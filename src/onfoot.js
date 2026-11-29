@@ -45,8 +45,42 @@ export const CAMERA = {
 // scaled to dist / backDist), so body and clip move together. The dodge lasts the clip (roll ~0.53 s, back hop ~0.51 s at these
 // speeds); blendOut s before its end it hands back to locomotion (characters.js endOnce crossfades 0.2 s over the clip's last
 // frames) and his last travel speed carries into the ground damping -- no stop dead, no pop. `time` = fallback if a clip is missing.
-export const DODGE = { dist: 4.6, time: 0.5, backDist: 3.8, backAngle: 1.9, inv: 0.55, cool: 0.6, rollSpeed: 2.2, backSpeed: 1.7, camKick: 0.08,
-  fadeIn: 0.05, blendOut: 0.2 };
+// b94 (Korajin MELEE.rollDur .92 / rollFree .45, no cooldown): the roll plays slower (rollSpeed 2.2 -> 1.7: ~0.69 s, it reads as a
+// dive, not a blink), the TAIL IS HIS -- past `free` of it the left stick runs him out of it, past `jumpFree` a jump cuts it -- a
+// flick that lands while one is running (or inside `cool`) is BUFFERED `buf` s and fires the moment it can, and cool 0.6 -> 0.15.
+export const DODGE = { dist: 4.6, time: 0.5, backDist: 3.8, backAngle: 1.9, inv: 0.55, cool: 0.15, rollSpeed: 1.7, backSpeed: 1.7, camKick: 0.08,
+  fadeIn: 0.05, blendOut: 0.2, free: 0.62, jumpFree: 0.45, buf: 0.2 };
+// b94 FLOW (his, Nov 29: "the movement in this game versus Korajin is so clunky... borrow the movement mechanics"): Korajin's MOVE
+// table + `integrate` + stepPlayer's jump, ported (MOVEMENT.md). Was: velocity snapped to one of TWO speeds (walk 4.2 / run 7.5 at a
+// 0.85 stick) on exp(-12), the body slerped at 14/s, 3 m/s^2 of air control, no coyote / buffer, a 150 ms dead start on every touch.
+//   SPEED   continuous: max x (mag - dead) / (1 - dead) (input.js already curves the stick ^1.4) -- every stick angle is a speed.
+//   GATHER  acceleration he HAS climbs push0 -> 1 over pushT s of asking; accFall thins it near the asked-for speed. Speeding up is
+//           ramped, slowing down is not (full `acc`); no stick = `drag` /s scrub.
+//   GRIP    on the ground the part of his velocity ACROSS where he is asked to go dies at `grip` /s (no ice in a turn).
+//   FACING  `heading` = the thumb, rate-limited `turn` rad/s; the BODY comes round at face0 standing -> face1 at a run (faceAim
+//           aiming); PLANT: at a walk the legs push where the thumb says, at a run along the body (plantAt..plantFull m/s), and a
+//           hard turn costs `turnBrake` of the speed -- the absence of this IS the moonwalk.
+//   AIR     airAcc toward the stick (airBrake against his travel; above airFast -- thrown, off the sleigh -- only airAcc), airDrag /s.
+//   JUMP    coyote s after walking off a lip is still a first jump; a tap that cannot be used is held jumpBuf s and fires on landing;
+//           a jump cuts any landing; the double jump SETS its speed.
+//   LAND    a standing landing plays the soft-landing clip compressed to landSoftT s; past landFree of it the stick runs him out.
+//           Landing moving (> landSoftMaxV or stick held) = no clip, the gait carries on (Korajin RUNLAND DIP's half).
+//   startLag false = a left touch walks at once (true = the b61 hold: a touch's first FLICK.ms never walks, so a flick can't step).
+export const FLOW = {
+  dead: 0.12, acc: 22, accFall: 0.86, push0: 0.34, pushT: 0.30, drag: 10, grip: 18,
+  turn: 14, airTurn: 6, face0: 11, face1: 8.8, faceAim: 14, plantAt: 1.5, plantFull: 4.5, turnBrake: 0.40,
+  airAcc: 9, airBrake: 14, airDrag: 0.25, airFast: 9,
+  coyote: 0.15, jumpBuf: 0.15, landSoftT: 0.42, landFree: 0.70, landSoftMaxV: 2.5,
+  startLag: false, on: true,   // on false = the b93 movement (A/B)
+};
+// b94 GAIT (Korajin GAIT): idle / walk / run weighted by MEASURED ground speed in a chain that always sums to 1 -- never a run flag.
+// The refs are each clip's own measured speed at his size (anim.js gaitMeasure x his hip height; FOOT.walkClip / runClip if a measure
+// fails). The walk OWNS the stick up to walkHi x its ref and hands over where it runs out; the run is pure from max(walkAt + gap,
+// runLo x its ref): a short crossfade, since a walk-run average never looks right. Rates clamp tsLo..tsHi; `fade` = the weight
+// table's crossfade (s, ~3 half-lives of Korajin's .055).
+export const GAIT = { idleAt: 0.5, walkHi: 1.15, runLo: 0.72, gap: 0.7, tsLo: 0.62, tsHi: 1.6, fade: 0.165 };
+const sm = (a, b, x) => { const t = THREE.MathUtils.clamp((x - a) / (b - a || 1), 0, 1); return t * t * (3 - 2 * t); };
+const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 const _look = new THREE.Vector3(), _X = new THREE.Vector3(1, 0, 0), _Y = new THREE.Vector3(0, 1, 0), _sq = new THREE.Quaternion(), _sq2 = new THREE.Quaternion(), _hip = new THREE.Vector3(), _hip2 = new THREE.Vector3();
 export function makeOnFoot({ scene, rig, input, camera, sfx, onSplat, onSlam, onDodge }) {
@@ -56,12 +90,12 @@ export function makeOnFoot({ scene, rig, input, camera, sfx, onSplat, onSlam, on
     camPitch: CAMERA.pitch0, straightT: 0, dodgeT: 0, dodgeCd: 0, inv: 0, dodgeDir: new THREE.Vector3(), dodgeBack: false };
   loadModels().then(M => {
     st.santa = makeSanta(M.santa, { role: 'idle', stance: 'foot' });
-    st.santa.anim.preload('idle', 'walk', 'run', 'air', 'fire', 'tipsy', 'getup', 'land', 'roll', 'dodgeBack', 'uidle', 'uwalk', 'urun');
+    st.santa.anim.preload('idle', 'walk', 'run', 'air', 'fire', 'tipsy', 'getup', 'land', 'roll', 'dodgeBack', 'uidle', 'uwalk', 'urun', 'landSoft');
     throwLayer();   // b91: the upper-body throw layer
     // the LEGS layer (src/loco.js): strafe / backpedal blends under the held upper-body pose while he aims
     { const H = st.santa.holder; H.updateMatrixWorld(true); const hp = st.santa.B.Hips?.getWorldPosition(new THREE.Vector3());
       const hipH = hp ? Math.max(0.5, hp.y - H.position.y) : 1.0;
-      st.legs = makeLegs({ rest: M.santa.scene, mixer: st.santa.anim.mixer, hipH }); }   // no first-use hitch when he changes gait
+      st.hipH = hipH; st.legs = makeLegs({ rest: M.santa.scene, mixer: st.santa.anim.mixer, hipH }); }   // no first-use hitch when he changes gait
     try { st.santa.setWeapon(localStorage.getItem('weapon') || 'gatling'); } catch (e) { st.santa.setWeapon('gatling'); }
     st.santa.holder.visible = false; scene.add(st.santa.holder); st.ready = true;
     jet.attach(st.santa);   // b81: the candy jetpack rides his Spine2
@@ -99,7 +133,7 @@ export function makeOnFoot({ scene, rig, input, camera, sfx, onSplat, onSlam, on
   function hopAction() {
     if (!st.ready) return;
     if (st.mode === 'seat') {   // stand up on the deck, a step behind the seat
-      st.local.set(0, FOOT.deckY, 1.1); st.face = rig.yaw; st.camYaw = rig.yaw; st.camPitch = CAMERA.pitch0; st.calling = false;
+      st.local.set(0, FOOT.deckY, 1.1); st.face = st.heading = rig.yaw; st.camYaw = rig.yaw; st.camPitch = CAMERA.pitch0; st.calling = false;
       setMode('deck'); sfx('whoosh', { vol: 0.4, rate: 1.3 });
     } else if (st.mode === 'deck') { setMode('seat'); sfx('ui_tap'); }
     else { st.calling = true; hop.textContent = 'CALLING…'; sfx('ui_start', { vol: 0.6 }); }
@@ -111,7 +145,7 @@ export function makeOnFoot({ scene, rig, input, camera, sfx, onSplat, onSlam, on
     sleighWorld(st.mode === 'seat' ? new THREE.Vector3(0, 1.4, -0.3) : st.local, st.pos);
     st.vel.copy(rig.SV).multiplyScalar(0.9);
     st.vel.y = Math.max(st.vel.y, 0) + 6 + power * 6; st.vel.x += (Math.random() - 0.5) * 6; st.vel.z += (Math.random() - 0.5) * 6;
-    st.tumble = 1.2; st.face = rig.yaw; st.camYaw = rig.yaw; st.calling = false; st.kick = 0.8; st.thrown = true;
+    st.tumble = 1.2; st.face = st.heading = rig.yaw; st.camYaw = rig.yaw; st.calling = false; st.kick = 0.8; st.thrown = true;
     // the camera picks up from where the chase cam IS and keeps him centred (his note b40: on a crash you couldn't tell where Santa
     // was, then it cracked into place)
     st.camPos.copy(camera.position); st.camLook.copy(st.pos).setY(st.pos.y + 1.2);
@@ -137,7 +171,7 @@ export function makeOnFoot({ scene, rig, input, camera, sfx, onSplat, onSlam, on
   }
 
   // ---- per frame ----------------------------------------------------------------------------------------------------------
-  const v3 = new THREE.Vector3(), fwd = new THREE.Vector3(), right = new THREE.Vector3(), deckW = new THREE.Vector3();
+  const _wn = new THREE.Vector3(), v3 = new THREE.Vector3(), fwd = new THREE.Vector3(), right = new THREE.Vector3(), deckW = new THREE.Vector3();
   function solidY(x, z, y) {   // ground or a roof under him
     let f = Math.max(groundH(x, z), rig.roadTop ? rig.roadTop(x, z) : -1e9);
     for (const c of (rig.colliders || [])) if ((x - c.x) ** 2 + (z - c.z) ** 2 < c.r * c.r && y > c.top - 1.5) f = Math.max(f, c.top);
@@ -154,7 +188,7 @@ export function makeOnFoot({ scene, rig, input, camera, sfx, onSplat, onSlam, on
     let rel = Math.atan2(_dd.x, _dd.z) - st.face; rel = Math.atan2(Math.sin(rel), Math.cos(rel));
     st.dodgeBack = Math.abs(rel) > DODGE.backAngle;
     st.dodgeDir.copy(_dd); st.dodgeT = DODGE.time; st.dodgeCd = DODGE.time + DODGE.cool; st.inv = DODGE.inv;
-    if (!st.dodgeBack) { st.face = Math.atan2(_dd.x, _dd.z); st.bodyQ.setFromAxisAngle(_Y, st.face); }   // the roll turns him that way at once
+    if (!st.dodgeBack) { st.face = st.heading = Math.atan2(_dd.x, _dd.z); st.bodyQ.setFromAxisAngle(_Y, st.face); }   // the roll turns him that way at once
     S.setFiring(false);
     const role = st.dodgeBack ? 'dodgeBack' : 'roll', speed = st.dodgeBack ? DODGE.backSpeed : DODGE.rollSpeed, info = S.anim.info?.(role);
     st.dodgeRole = role; st.dodgeSpeed = speed; st.dodgeF = 0;
@@ -217,6 +251,34 @@ export function makeOnFoot({ scene, rig, input, camera, sfx, onSplat, onSlam, on
     }
     if (a.time >= THROW.endAt) throwEnd();
   }
+  // b94 Korajin `integrate`'s horizontal half: the gather, speeding up ramped / slowing down not, grip, drag
+  function steer(dt, wx, wz, wantSp, grounded) {
+    const v = st.vel, sp0 = Math.hypot(v.x, v.z);
+    if (wantSp > 0) {
+      const ramp = 1 - FLOW.accFall * sm(0, 1, sp0 / Math.max(0.5, wantSp)), push = THREE.MathUtils.lerp(FLOW.push0, 1, THREE.MathUtils.clamp((st.goT || 0) / FLOW.pushT, 0, 1));
+      const acc = (grounded ? FLOW.acc : FLOW.airAcc) * push * Math.max(0.08, ramp);
+      const ex = wx * wantSp - v.x, ez = wz * wantSp - v.z, e = Math.hypot(ex, ez);
+      if (e > 1e-4) {
+        const along = (ex * v.x + ez * v.z) / (sp0 || 1);
+        const brake = grounded ? FLOW.acc : sp0 > FLOW.airFast ? FLOW.airAcc : FLOW.airBrake;
+        const k = Math.min(1, (along >= 0 ? acc : brake) * dt / e); v.x += ex * k; v.z += ez * k;
+      }
+      if (grounded && FLOW.grip > 0) {   // GRIP: the part across where he is asked to go dies fast
+        const al = v.x * wx + v.z * wz, g = 1 - Math.exp(-FLOW.grip * dt);
+        v.x -= (v.x - al * wx) * g; v.z -= (v.z - al * wz) * g;
+      }
+    } else { const k = Math.exp(-(grounded ? FLOW.drag : FLOW.airDrag) * dt); v.x *= k; v.z *= k; }
+  }
+  // b94 GAIT rows by measured speed: [[role, weight, ref m/s]] (idle not synced)
+  function gaitRows(sp) {
+    const S = st.santa, iR = S.gaitRole('idle'), wR = S.gaitRole('walk'), rR = S.gaitRole('run');
+    const ref = (r, fb) => { const g = S.anim.info?.(r)?.gait, v = g ? g.speed * (st.hipH || 1) : 0; return v > 0.5 && v < 15 ? v : fb; };
+    const rw = ref(wR, FOOT.walkClip), rr = ref(rR, FOOT.runClip);
+    const walkAt = rw * GAIT.walkHi, runAt = Math.max(walkAt + GAIT.gap, rr * GAIT.runLo);
+    const A = sm(0, GAIT.idleAt, sp), B = sm(walkAt, runAt, sp);
+    st.gaitInfo = { rw: +rw.toFixed(2), rr: +rr.toFixed(2), walkAt: +walkAt.toFixed(2), runAt: +runAt.toFixed(2) };
+    return [[iR, 1 - A, 0], [wR, A * (1 - B), rw], [rR, A * B, rr]];
+  }
   function update(dt, t) {
 
     if (input.tap) { input.tap = false; if (st.mode !== 'seat') jumpPress = true; }   // a tap on the right stick (unarmed) / above it = jump
@@ -226,22 +288,46 @@ export function makeOnFoot({ scene, rig, input, camera, sfx, onSplat, onSlam, on
     fwd.set(Math.sin(st.camYaw), 0, Math.cos(st.camYaw)); right.set(-fwd.z, 0, fwd.x);   // forward (sin h, cos h) -> right (-fz, fx)
     // THIRD-PERSON (b61): the stick moves him RELATIVE TO THE CAMERA (up = away from it) and he turns to face where he goes; the
     // camera never auto-turns after him. A flick's first FLICK.ms never starts a walk (input.moveHold); a dodge owns the legs.
-    const hold = st.stun > 0 || input.moveHold || st.dodgeT > 0;
+    // b94 CANCELS FIRST (Korajin m1668 / landFree / rollFree): a jump cuts a landing; past landFree of one the stick runs him out of
+    // it; past DODGE.free of a roll the stick runs him out, past DODGE.jumpFree a jump does
+    const rawMag = Math.min(1, Math.hypot(input.steer, input.climb)), lag = FLOW.on && !FLOW.startLag ? false : input.moveHold;
+    const pressed = jumpPress; let jumpNow = jumpPress || st.jbuf > 0, jumpUsed = false; jumpPress = false;
+    if (FLOW.on) {
+      if (st.stun > 0 && st.stunKind === 'slam' && (jumpNow || (rawMag > 0.3 && st.stun < FOOT.landT * (1 - FLOW.landFree)))) st.stun = 0;
+      if (st.land > 0) { st.land = Math.max(0, st.land - dt); if (jumpNow || (rawMag > 0.3 && st.land < FLOW.landSoftT * (1 - FLOW.landFree))) st.land = 0; }
+      if (st.dodgeT > 0 && st.mode === 'ground') { const u = 1 - st.dodgeT / st.dodgeLen; if ((jumpNow && u >= DODGE.jumpFree) || (rawMag > 0.3 && u >= DODGE.free)) st.dodgeT = 0; }
+    }
+    const hold = st.stun > 0 || lag || st.dodgeT > 0 || st.land > 0;
     const mx = hold ? 0 : input.steer, my = hold ? 0 : input.climb, mag = Math.min(1, Math.hypot(mx, my));
     const want = v3.copy(fwd).multiplyScalar(my).addScaledVector(right, mx);
-    const spd = mag > 0.85 ? FOOT.run : FOOT.walk;
-    if (mag > 0.15 && st.dodgeT <= 0) st.face = Math.atan2(want.x, want.z);
+    const wantN = _wn.copy(want); if (mag > 1e-4) wantN.divideScalar(mag);
+    // b94 continuous speed (FLOW.dead slack; input.js already curves ^1.4). The old two-speed switch stays for FLOW.on false
+    const spd = FLOW.on ? FOOT.run * THREE.MathUtils.clamp((mag - FLOW.dead) / (1 - FLOW.dead), 0, 1) : mag > 0.85 ? FOOT.run : FOOT.walk;
+    const hv0 = Math.hypot(st.vel.x, st.vel.z), inAir = st.mode === 'air';
+    if (st.heading == null) st.heading = st.face;
+    if (!FLOW.on) { if (mag > 0.15 && st.dodgeT <= 0) st.face = st.heading = Math.atan2(want.x, want.z); }
+    else if (mag > FLOW.dead) {   // HEADING = the thumb, rate-limited
+      st.goT = (st.goT || 0) + dt; const r = (inAir ? FLOW.airTurn : FLOW.turn) * dt;
+      st.heading += THREE.MathUtils.clamp(wrapA(Math.atan2(want.x, want.z) - st.heading), -r, r);
+    } else st.goT = 0;
     // his note b40: turning made the gun point odd ways + the left arm vanish -- on foot his BODY turns to the aim whenever he
     // shoots or aims (the gun only fine-aims within a small arc, CREW.footStance.aimYaw). b61: the legs keep the move direction
     // (strafe / backward clips below)
     // he faces the aim only with the gun LOCKED (aiming / shooting); unlocked he runs wherever the left stick goes
     // he turns to the crosshair while he SHOOTS (gun locked + thumb on the pad); otherwise he runs where the left stick points
     const aiming = st.dodgeT <= 0 && (st.firing || st.aiming);
-    if (aiming) { const a = rig.aimTarget; if (a) st.face = Math.atan2(a.x - st.pos.x, a.z - st.pos.z); }
-    const doJump = jumpPress && st.stun <= 0 && st.dodgeT <= 0; jumpPress = false;
-    // DODGE: a left flick (input.dodge), on the ground, not knocked down, off cooldown
-    const fl = input.dodge; input.dodge = null;
-    if (fl && st.mode === 'ground' && st.stun <= 0 && st.dodgeT <= 0 && st.dodgeCd <= 0) startDodge(fl);
+    if (!FLOW.on) { if (aiming) { const a = rig.aimTarget; if (a) st.face = Math.atan2(a.x - st.pos.x, a.z - st.pos.z); } }
+    else if (st.dodgeT <= 0) {   // the BODY comes round at its own rate: face0 standing -> face1 at a run, faceAim aiming
+      const a = aiming ? rig.aimTarget : null, tgt = a ? Math.atan2(a.x - st.pos.x, a.z - st.pos.z) : st.heading;
+      const fr = (a ? FLOW.faceAim : THREE.MathUtils.lerp(FLOW.face0, FLOW.face1, THREE.MathUtils.clamp(hv0 / FOOT.run, 0, 1))) * dt;
+      st.face += THREE.MathUtils.clamp(wrapA(tgt - st.face), -fr, fr);
+    }
+    const doJump = jumpNow && st.stun <= 0 && st.dodgeT <= 0;
+    // DODGE: a left flick (input.dodge), on the ground, not knocked down, off cooldown; b94: a flick that can't fire yet is held DODGE.buf s
+    let fl = input.dodge; input.dodge = null;
+    if (fl && FLOW.on) st.dodgeBuf = { fl, t: DODGE.buf };
+    if (!fl && st.dodgeBuf) { st.dodgeBuf.t -= dt; if (st.dodgeBuf.t > 0) fl = st.dodgeBuf.fl; else st.dodgeBuf = null; }
+    if (fl && st.mode === 'ground' && st.stun <= 0 && st.dodgeT <= 0 && st.dodgeCd <= 0) { st.dodgeBuf = null; st.land = 0; startDodge(fl); }
     st.dodgeCd = Math.max(0, st.dodgeCd - dt); st.inv = Math.max(0, st.inv - dt);
 
     if (st.mode === 'deck') {
@@ -249,7 +335,7 @@ export function makeOnFoot({ scene, rig, input, camera, sfx, onSplat, onSlam, on
       const inv = rig.sleigh.g.quaternion.clone().invert();
       const lv = want.clone().applyQuaternion(inv); lv.y = 0;
       st.local.addScaledVector(lv, spd * dt);
-      if (doJump) { st.mode = 'air'; st.jumps = 1; st.noCatch = FOOT.noCatch; st.peakY = st.pos.y; sleighWorld(st.local, st.pos); st.vel.copy(rig.SV).add(want.clone().multiplyScalar(spd)); st.vel.y += FOOT.jump; sfx('whoosh', { vol: 0.4, rate: 1.5 }); setMode('air'); }
+      if (doJump) { jumpUsed = true; st.mode = 'air'; st.jumps = 1; st.noCatch = FOOT.noCatch; st.peakY = st.pos.y; sleighWorld(st.local, st.pos); st.vel.copy(rig.SV).add(want.clone().multiplyScalar(spd)); st.vel.y += FOOT.jump; sfx('whoosh', { vol: 0.4, rate: 1.5 }); setMode('air'); }
       else if (Math.abs(st.local.x) > FOOT.deckX + 0.15 || st.local.z < FOOT.deckZ0 - 0.2 || st.local.z > FOOT.deckZ1 + 0.2) {
         sleighWorld(st.local, st.pos); st.vel.copy(rig.SV).add(want.clone().multiplyScalar(spd)); st.jumps = 1; st.noCatch = FOOT.noCatch; st.peakY = st.pos.y; setMode('air');   // walked off the edge
       } else sleighWorld(st.local, st.pos);
@@ -264,14 +350,31 @@ export function makeOnFoot({ scene, rig, input, camera, sfx, onSplat, onSlam, on
         const sp = dt > 0 ? (f - st.dodgeF) * d / dt : 0; st.dodgeF = f;
         st.vel.x = st.dodgeDir.x * sp; st.vel.z = st.dodgeDir.z * sp;
       } else if (onGround) {
-        const k = 1 - Math.exp(-12 * dt);
-        st.vel.x += (want.x * spd - st.vel.x) * k; st.vel.z += (want.z * spd - st.vel.z) * k;
-        if (doJump) { st.vel.y = FOOT.jump; st.jumps = 1; st.mode = 'air'; setMode('air'); sfx('whoosh', { vol: 0.3, rate: 1.6 }); }
+        if (FLOW.on) {
+          // PLANT: at a walk the legs push where the thumb says, at a run along the body; a hard turn costs speed
+          let wx = wantN.x, wz = wantN.z, wantSp = spd;
+          if (mag > FLOW.dead && !aiming) {
+            const plant = sm(FLOW.plantAt, FLOW.plantFull, hv0);
+            wx = THREE.MathUtils.lerp(wx, Math.sin(st.face), plant); wz = THREE.MathUtils.lerp(wz, Math.cos(st.face), plant);
+            const d = Math.hypot(wx, wz) || 1; wx /= d; wz /= d;
+            wantSp *= 1 - FLOW.turnBrake * sm(0.6, Math.PI, Math.abs(wrapA(Math.atan2(wantN.x, wantN.z) - st.face)));
+          }
+          steer(dt, wx, wz, wantSp, true);
+        } else {
+          const k = 1 - Math.exp(-12 * dt);
+          st.vel.x += (want.x * spd - st.vel.x) * k; st.vel.z += (want.z * spd - st.vel.z) * k;
+        }
+        if (doJump) { jumpUsed = true; st.land = 0; st.vel.y = FOOT.jump; st.jumps = 1; st.coyote = 0; st.mode = 'air'; setMode('air'); sfx('whoosh', { vol: 0.3, rate: 1.6 }); }
       } else {
-        // DOUBLE JUMP: a second press in the air = a front flip (one per jump; not while knocked out / cartwheeling)
-        if (doJump && st.jumps < 2 && st.tumble <= 0) {
-          st.jumps = 2; st.vel.y = Math.max(st.vel.y, 0) * 0.3 + FOOT.jump2; st.flip = FOOT.flipT;
-          if (mag > 0.15) { st.vel.x += (want.x * spd - st.vel.x) * 0.6; st.vel.z += (want.z * spd - st.vel.z) * 0.6; }
+        st.coyote = Math.max(0, (st.coyote || 0) - dt);
+        // b94 COYOTE: walked off a lip (jumps 0) a moment ago = still a first jump
+        if (doJump && FLOW.on && st.jumps === 0 && st.coyote > 0 && st.tumble <= 0) {
+          jumpUsed = true; st.jumps = 1; st.coyote = 0; st.vel.y = FOOT.jump; sfx('whoosh', { vol: 0.3, rate: 1.6 });
+        }
+        // DOUBLE JUMP: a second press in the air = a front flip (one per jump; not while knocked out / cartwheeling); b94: the speed is SET
+        else if (doJump && st.jumps < 2 && st.tumble <= 0) {
+          jumpUsed = true; st.jumps = 2; st.vel.y = FLOW.on ? FOOT.jump2 : Math.max(st.vel.y, 0) * 0.3 + FOOT.jump2; st.flip = FOOT.flipT;
+          if (mag > 0.15) { const sp2 = FLOW.on ? spd : FOOT.run; st.vel.x += (wantN.x * sp2 * (FLOW.on ? 1 : mag) - st.vel.x) * 0.6; st.vel.z += (wantN.z * sp2 * (FLOW.on ? 1 : mag) - st.vel.z) * 0.6; }
           sfx('whoosh', { vol: 0.5, rate: 1.2 });
         }
         // b81 JETPACK: a LEFT-stick hold that began in the air (input.lHold = when it landed), the switch on, fuel left
@@ -283,7 +386,8 @@ export function makeOnFoot({ scene, rig, input, camera, sfx, onSplat, onSlam, on
           const wx = fwd.x * input.climb + right.x * input.steer, wz = fwd.z * input.climb + right.z * input.steer;
           if (raw > 0.12) { const k = 1 - Math.exp(-JET.steer * dt); st.vel.x += (wx * JET.speed - st.vel.x) * k; st.vel.z += (wz * JET.speed - st.vel.z) * k; if (!aiming) st.face = Math.atan2(wx, wz); }
           else { st.vel.x *= Math.exp(-JET.drag * dt); st.vel.z *= Math.exp(-JET.drag * dt); }
-        } else { st.vel.x += want.x * 3 * dt; st.vel.z += want.z * 3 * dt; st.vel.x *= Math.exp(-0.3 * dt); st.vel.z *= Math.exp(-0.3 * dt); } }
+        } else if (FLOW.on && !st.thrown && st.tumble <= 0) steer(dt, wantN.x, wantN.z, spd, false);
+        else { st.vel.x += want.x * 3 * dt; st.vel.z += want.z * 3 * dt; st.vel.x *= Math.exp(-0.3 * dt); st.vel.z *= Math.exp(-0.3 * dt); } }
       st.vel.y -= FOOT.gravity * dt;
       if (st.jetting) st.vel.y = Math.min(st.vel.y, JET.maxUp);
       st.peakY = st.mode === 'air' ? Math.max(st.peakY, st.pos.y) : st.pos.y;
@@ -304,12 +408,17 @@ export function makeOnFoot({ scene, rig, input, camera, sfx, onSplat, onSlam, on
           // his rule (Nov 24): he LANDS ON HIS FEET from any jump / drop (out of the sleigh, off a roof, from way up) -- a big drop is a
           // superhero SLAM (crouch-land clip, shake, boom, powder burst). Only being THROWN (a crash; later: shot / blown up) lands him
           // on his back and plays the get-up
-          if (st.thrown && impact > FOOT.splat * 0.6) { st.stun = FOOT.getupT; S.playOnce('getup', FOOT.getupSpeed); onSplat?.(st.pos.clone(), impact); sfx('debris', { vol: 1, rate: 0.6 }); }
-          else if (drop > FOOT.slamDrop) { st.stun = FOOT.landT; S.playOnce('land', FOOT.landSpeed); onSlam?.(st.pos.clone(), impact, drop); }
-          else sfx('snow_puff', { vol: 0.7 });
+          if (st.thrown && impact > FOOT.splat * 0.6) { st.stun = FOOT.getupT; st.stunKind = 'getup'; S.playOnce('getup', FOOT.getupSpeed); onSplat?.(st.pos.clone(), impact); sfx('debris', { vol: 1, rate: 0.6 }); }
+          else if (drop > FOOT.slamDrop) { st.stun = FOOT.landT; st.stunKind = 'slam'; S.playOnce('land', FOOT.landSpeed); onSlam?.(st.pos.clone(), impact, drop); }
+          else {
+            sfx('snow_puff', { vol: 0.7 });
+            // b94 SOFT LANDING (Korajin landSoft): landing standing still = the clip, compressed to the state's length; moving = the gait carries on
+            const li = S.anim.info?.('landSoft');
+            if (FLOW.on && li && drop > 0.5 && Math.hypot(st.vel.x, st.vel.z) < FLOW.landSoftMaxV && rawMag < 0.3 && !st.throwSt) { st.land = FLOW.landSoftT; S.playOnce('landSoft', li.dur / FLOW.landSoftT); }
+          }
           st.thrown = false;
         }
-      } else if (st.mode === 'ground' && st.pos.y > floor + 0.4) { st.mode = 'air'; st.jumps = 1; st.dodgeT = 0; setMode('air'); }
+      } else if (st.mode === 'ground' && st.pos.y > floor + 0.4) { st.mode = 'air'; st.jumps = FLOW.on ? 0 : 1; st.coyote = FLOW.coyote; st.dodgeT = 0; st.land = 0; setMode('air'); }
       // catch the sleigh: its deck passes close -> he's on it
       sleighWorld(new THREE.Vector3(0, FOOT.deckY, 0), deckW);
       st.noCatch = Math.max(0, (st.noCatch || 0) - dt);
@@ -320,6 +429,8 @@ export function makeOnFoot({ scene, rig, input, camera, sfx, onSplat, onSlam, on
       }
     }
     st.stun = Math.max(0, st.stun - dt);
+    // b94 JUMP BUFFER (Korajin JBUF): a tap nothing could take is held FLOW.jumpBuf s and fires the frame it can (on landing)
+    if (jumpUsed) st.jbuf = 0; else if (pressed && FLOW.on) st.jbuf = FLOW.jumpBuf; else st.jbuf = Math.max(0, (st.jbuf || 0) - dt);
     st.tumble = Math.max(0, st.tumble - dt);
     // b81 jetpack fuel: refills on the ground / the deck (after JET.refillDelay s), never in the air
     if (st.mode !== 'air') { st.jetting = false; st.groundT += dt; if (st.groundT > JET.refillDelay) st.fuel = Math.min(JET.fuel, st.fuel + JET.fuel / JET.refill * dt); }
@@ -331,9 +442,9 @@ export function makeOnFoot({ scene, rig, input, camera, sfx, onSplat, onSlam, on
     const baseQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), st.face);
     // the body's facing eases on its OWN quaternion; air spins are applied on top every frame (they used to be blended back
     // into it, so flips stacked into a glitchy multi-spin). Knocked flat = the Getting Up clip, not a rotation at his feet.
-    st.bodyQ.slerp(baseQ, 1 - Math.exp(-14 * dt));
+    st.bodyQ.slerp(baseQ, 1 - Math.exp(-(FLOW.on ? 30 : 14) * dt));   // b94: the turn RATE lives in st.face now; this only smooths
     S.holder.quaternion.copy(st.bodyQ);
-    if (st.stun <= 0 && st.dodgeT <= (st.dodgeT > 0 ? DODGE.blendOut : 0) && S.busy && !st.throwSt) S.endOnce();   // a dodge hands back blendOut s early
+    if (st.stun <= 0 && !(st.land > 0) && st.dodgeT <= (st.dodgeT > 0 ? DODGE.blendOut : 0) && S.busy && !st.throwSt) S.endOnce();   // a dodge hands back blendOut s early
     // AIR SPINS turn round his HIPS, never his boots (his note): the cartwheel when he's thrown / hit, and the double-jump flip
     let spin = 0;
     if (st.tumble > 0) spin = st.tumbleA = (st.tumbleA || 0) + 9 * dt;                       // cartwheeling out
@@ -355,8 +466,10 @@ export function makeOnFoot({ scene, rig, input, camera, sfx, onSplat, onSlam, on
     const hv = Math.hypot(st.vel.x, st.vel.z), run = mag > 0.85;
     // the base role stays walk / run (the upper body + hips stance; characters.js twists the spine while it reads 'walk' / 'run');
     // AIMING, the LEGS layer (src/loco.js LOCO) takes the leg bones: fwd / back / strafe by travel vs facing, turn-in-place shuffle
-    S.setIdle(st.mode === 'air' || st.tumble > 0 ? 'air' : moving ? (run ? 'run' : 'walk') : 'idle');
-    if (!S.busy) S.anim.setSpeed(st.mode === 'air' || !moving ? 1 : THREE.MathUtils.clamp(hv / (run ? FOOT.runClip : FOOT.walkClip), 0.75, 1.8));
+    if (!FLOW.on || st.mode === 'air' || st.tumble > 0) {
+      S.setIdle(st.mode === 'air' || st.tumble > 0 ? 'air' : moving ? (run ? 'run' : 'walk') : 'idle');
+      if (!S.busy) S.anim.setSpeed(st.mode === 'air' || !moving ? 1 : THREE.MathUtils.clamp(hv / (run ? FOOT.runClip : FOOT.walkClip), 0.75, 1.8));
+    } else { const gsp = st.mode === 'deck' ? mag * FOOT.walk : hv; S.setGait(gaitRows(gsp), gsp, GAIT); }   // b94 the weighted, phase-synced gait
     { const q = st.bodyQ, yaw = 2 * Math.atan2(q.y, q.w); let dyaw = yaw - (st.prevYaw ?? yaw); dyaw = Math.atan2(Math.sin(dyaw), Math.cos(dyaw)); st.prevYaw = yaw;
       st.turnRate = dt > 0 ? dyaw / dt : 0;
       st.legs?.update(dt, { aim: aiming, grounded: st.mode === 'ground', busy: !!S.busy || st.dodgeT > 0, vel: st.vel, face: st.face, turnRate: st.turnRate }); }
@@ -430,7 +543,7 @@ export function makeOnFoot({ scene, rig, input, camera, sfx, onSplat, onSlam, on
       st.vel.set(dir.x * (big ? 12 : 7), big ? 8 : 4.5, dir.z * (big ? 12 : 7));
       st.mode = 'air'; setMode('air'); st.peakY = st.pos.y; st.jumps = 2; st.noCatch = FOOT.noCatch;
       if (big) { st.thrown = true; st.tumble = 0.9; st.kick = 0.6; } else st.kick = 0.25;
-      st.face = Math.atan2(-dir.x, -dir.z);   // knocked backwards, facing the brute
+      st.face = st.heading = Math.atan2(-dir.x, -dir.z);   // knocked backwards, facing the brute
       return true;
     },
     crashZoom(k) { st.kick = Math.max(st.kick, k); },

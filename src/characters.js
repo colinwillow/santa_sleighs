@@ -374,7 +374,7 @@ export function makeSanta(gltf, { role = 'idle', stance = 'seat', fit = ARMFIT[s
   // TUMBLES CARRY THE GUN (b68, his: "he does the roll and the gun doesn't rotate with him"): during a roll / back hop / get-up /
   // landing the clip owns his arms, so the gun stops being posed and RIDES HIS RIGHT HAND (the hand->gun offset is captured the
   // moment the move starts), then eases back into the posed hold when it's over
-  const FREE_ROLES = new Set(['roll', 'dodgeBack', 'getup', 'land', 'air']),   // b73: + 'air' (thrown by a crash / falling: the gun floated)
+  const FREE_ROLES = new Set(['roll', 'dodgeBack', 'getup', 'land', 'landSoft', 'air']),   // b73: + 'air' (thrown by a crash / falling: the gun floated)
   _rel = new THREE.Matrix4(), _m1 = new THREE.Matrix4(), _m2 = new THREE.Matrix4();
   let riding = false;
   function rideHand() {
@@ -471,6 +471,10 @@ export function makeSanta(gltf, { role = 'idle', stance = 'seat', fit = ARMFIT[s
       self.baseScale = next.g.scale.x; next.g.scale.multiplyScalar(CREW.handGunScale); pivot.remove(gun.g); gun = next; pivot.add(gun.g); self.pose = null;
     },
     setIdle(r) { if (!self.armed && UNARMED[r]) r = UNARMED[r]; idleRole = r; if (!firing && !self.busy) anim.play(r); },
+    /** b94: the role a base role becomes right now (unarmed swaps) */
+    gaitRole(r) { return !self.armed && UNARMED[r] ? UNARMED[r] : r; },
+    /** b94 THE GAIT (Korajin's weight table): rows [[role, w, ref]] already mapped by gaitRole; the dominant role is the base role */
+    setGait(rows, sp, lim) { let best = rows[0]; for (const r of rows) if (r[1] > best[1]) best = r; idleRole = best[0]; if (!firing && !self.busy) anim.gait(rows, sp, best[0], lim); },
     /** b75: armed = holding a gun (the posed hold); unarmed / grenade = his own arms from relaxed clips, the gun hidden */
     armed: true,
     /** b86: aiming / firing (onfoot.js) -- in the 'air' role it splits the body: air clip on the legs, the gun hold up top */

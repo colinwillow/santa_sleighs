@@ -11,6 +11,7 @@ export const CLIPS = {
     tipsy: 'Drunk_Idle', dance: 'Silly_Dancing', cheer: 'Cheering',
     uidle: 'Drunk_Idle', uwalk: 'Walking', urun: 'Standard_Run',   // b75 UNARMED (nothing on the ring / the grenade): his own arms, no gun hold
     roll: 'Sprinting_Forward_Roll', dodgeBack: 'Jump_Backward',   // b61 DODGE (in place; onfoot.js moves him). Strafe / backpedal legs: src/loco.js
+    landSoft: 'Fall_A_Land_To_Standing_Idle_01',   // b94 the SOFT landing (Korajin landing_soft: a standing landing, compressed to FLOW.landSoftT)
   },
   elf: {
     idle: 'Idle_14', happy: 'Happy_Idle', walk: 'Walking', run: 'Standard_Run', jump: 'Jumping_5', air: 'Falling_Idle',
@@ -23,7 +24,7 @@ export const CLIPS = {
 };
 
 // ONE-SHOT roles (everything else LOOPS): a loop gets its wrap closed (cleanClip), a one-shot only loses the duplicate first key.
-export const ONCE = { santa: ['jump', 'getup', 'land', 'cheer', 'roll', 'dodgeBack'], elf: ['jump', 'cheer', 'cheer_sit', 'wave'], snowman: [] };
+export const ONCE = { santa: ['jump', 'getup', 'land', 'landSoft', 'cheer', 'roll', 'dodgeBack'], elf: ['jump', 'cheer', 'cheer_sit', 'wave'], snowman: [] };
 // ROOT TRAVEL (b67 DODGE SYNC, his: "he moves before the animation"): these one-shots carry their own travel -- at bake the hips
 // path (holder frame) becomes a normalised travel curve (travelAt) and the hips' horizontal drift is pinned to the first key, so
 // the code moves him exactly as the clip moves (onfoot.js). dir = +1 forward / -1 backward: hips motion AGAINST dir is not travel
@@ -123,15 +124,54 @@ function loadSrc(stem) {
   return srcCache.get(stem);
 }
 
+/** GAIT MEASURE (b94, Korajin's `npm run gait` + GAIT.phase, measured at bake instead of by a tool): in the SOURCE clip, the
+ *  direction it walks (the planted foot's velocity relative to the hips, negated), its speed in hip heights / s, and the clip phase
+ *  where the LEFT foot is furthest forward along that direction -- so every moving clip can be laid on ONE shared phase (Korajin
+ *  m189 gaitSync: "two clocks" = one clip's feet forward while the other's are back = the stutter in every blend). */
+function gaitMeasure(scene, clip) {
+  const f = {}; scene.traverse(o => { if (/LeftFoot$/.test(o.name)) f.L = o; if (/RightFoot$/.test(o.name)) f.R = o; if (/Hips$/.test(o.name)) f.H = o; });
+  if (!f.L || !f.R || !f.H) return null;
+  const mixer = new THREE.AnimationMixer(scene), a = mixer.clipAction(clip); a.play();
+  const n = Math.max(12, Math.round(clip.duration * 60)), pL = [], pR = [], pH = [];
+  for (let i = 0; i <= n; i++) {
+    mixer.setTime(clip.duration * i / n); scene.updateMatrixWorld(true);
+    pL.push(f.L.getWorldPosition(new THREE.Vector3())); pR.push(f.R.getWorldPosition(new THREE.Vector3())); pH.push(f.H.getWorldPosition(new THREE.Vector3()));
+  }
+  a.stop(); mixer.uncacheRoot(scene);   // stop() restores the source's rest (it is shared with other bakes)
+  const minY = Math.min(...pL.map(p => p.y), ...pR.map(p => p.y)), hip0 = Math.max(1e-3, pH[0].y), dtF = clip.duration / n;
+  let vx = 0, vz = 0, c = 0;
+  for (let i = 0; i < n; i++) {
+    const low = pL[i].y < pR[i].y ? pL : pR;
+    if (low[i].y > minY + hip0 * 0.04) continue;
+    vx -= ((low[i + 1].x - pH[i + 1].x) - (low[i].x - pH[i].x)) / dtF; vz -= ((low[i + 1].z - pH[i + 1].z) - (low[i].z - pH[i].z)) / dtF; c++;
+  }
+  if (!c) return null;
+  vx /= c; vz /= c; const sp = Math.hypot(vx, vz); if (sp < 1e-4) return null;
+  const fx = vx / sp, fz = vz / sp;
+  let best = -1e9, bi = 0;
+  for (let i = 0; i < n; i++) { const d = (pL[i].x - pH[i].x) * fx + (pL[i].z - pH[i].z) * fz; if (d > best) { best = d; bi = i; } }
+  return { speed: sp / hip0, tMax: clip.duration * bi / n };
+}
+// the roles laid on the shared gait phase (b94); each is measured at bake
+export const GAIT_ROLES = { santa: ['walk', 'run', 'uwalk', 'urun'], elf: [], snowman: [] };
+
 /**
  * animator(kind, restScene, liveScene): restScene = an untouched copy of the character (never posed), liveScene = the
- * instance in the world. play(role) loads + retargets on first use, then crossfades.
+ * instance in the world. play(role) loads + retargets on first use, then blends.
+ * b94 THE WEIGHT TABLE (Korajin skinWeights): every action this animator owns has a target weight; each frame its weight is damped
+ * toward it on ONE half-life (so a table that sums to 1 keeps summing to 1 mid-blend -- a dip shows the bind pose). play(role) =
+ * { role: 1 } (half-life ~fade / 3, the old crossFadeTo length); gait(rows) = a weighted idle / walk / run blend whose moving clips
+ * share one phase (Korajin gaitSync): the phase advances at the weighted cycle rate, each clip's time is written from it plus its
+ * measured left-foot-forward offset, each clip's rate = ground speed / its measured speed (clamped tsLo..tsHi) -- feet in step.
  */
 export function animator(kind, restScene, liveScene) {
   const mixer = new THREE.AnimationMixer(liveScene);
   const baked = new Map();      // role -> Promise<AnimationAction>
-  const meta = new Map();       // role -> { dur, travel, clean } once baked
-  let current = null, currentRole = null;
+  const ready = new Map();      // role -> AnimationAction once baked
+  const meta = new Map();       // role -> { dur, travel, clean, gait } once baked
+  const W = new Map();          // action -> { cur, want }
+  let current = null, currentRole = null, hl = 0.06, gaitOn = false, gRows = null, gSp = 0, gLim = null, gph = 0;
+  const gaitActs = new Set();
   const action = role => {
     if (!baked.has(role)) baked.set(role, (async () => {
       const stem = CLIPS[kind][role]; if (!stem) throw new Error('no clip for ' + kind + '.' + role);
@@ -140,16 +180,30 @@ export function animator(kind, restScene, liveScene) {
       const clean = cleanClip(rc, { loop: !(ONCE[kind] || []).includes(role) });
       if (kind === 'santa') stillFingers(rc);   // his note (b88): the fingers jittered -- one held grip per clip
       const dir = ROOT[kind]?.[role], travel = dir ? rootTravel(rc, liveScene, dir) : null;
-      meta.set(role, { dur: rc.duration, travel, clean });
+      let gait = null;
+      if ((GAIT_ROLES[kind] || []).includes(role)) {
+        try { const g = gaitMeasure(scene, clip); if (g) { const tc = g.tMax - (clean.dropped || 0); gait = { speed: g.speed, phase: (((tc / rc.duration) % 1) + 1) % 1 }; } } catch (e) { console.warn('gait measure', role, e); }
+        console.log('gait', kind, role, stem, gait ? { hipH_s: +gait.speed.toFixed(3), phase: +gait.phase.toFixed(3) } : 'no measure');
+      }
+      meta.set(role, { dur: rc.duration, travel, clean, gait });
       if (clean.dropped || clean.wrapFixed || travel) console.log('anim', kind, role, stem, clean, travel ? { drift: travel.drift, peak: travel.peak } : '');
-      return mixer.clipAction(rc);
+      const a = mixer.clipAction(rc); ready.set(role, a); return a;
     })());
     return baked.get(role);
   };
+  function setTable(entries, fade) {
+    for (const v of W.values()) v.want = 0;
+    for (const [a, w] of entries) { let v = W.get(a); if (!v) { v = { cur: 0, want: 0 }; W.set(a, v); } v.want += w; }
+    hl = Math.max(0.015, fade / 3);
+  }
+  function leaveGait() {   // the moving clips fading out keep their last rate (never frozen mid-stride)
+    for (const a of gaitActs) a.timeScale = a.userData_ts || 1;
+    gaitActs.clear(); gaitOn = false;
+  }
   return {
     mixer, roles: Object.keys(CLIPS[kind]),
     get role() { return currentRole; },
-    /** baked facts for a role (null until it has loaded): { dur, travel, clean } */
+    /** baked facts for a role (null until it has loaded): { dur, travel, clean, gait } */
     info(role) { return meta.get(role) || null; },
     /** ROOT TRAVEL: the share (0..1) of the role's own travel done at clip time t (onfoot.js drives the dodge with it) */
     travelAt(role, t) {
@@ -160,19 +214,53 @@ export function animator(kind, restScene, liveScene) {
     },
     get current() { return current; },
     async play(role, fade = 0.18, { once = false, speed = 1 } = {}) {
-      if (role === currentRole) return current;
+      if (role === currentRole && !gaitOn) return current;
+      if (gaitOn) leaveGait();
       currentRole = role;
       const a = await action(role);
-      if (currentRole !== role) return a;              // a newer request won while this one loaded
-      a.reset(); a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); a.clampWhenFinished = once; a.timeScale = speed;
-      a.play();
-      if (current && current !== a) current.crossFadeTo(a, fade, false); else a.fadeIn(fade);
+      if (currentRole !== role || gaitOn) return a;    // a newer request won while this one loaded
+      const v = W.get(a);
+      if (once || !v || v.cur < 0.01) a.reset();       // re-entering a ONE-SHOT always rewinds; a loop still showing keeps its time (no pop)
+      a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); a.clampWhenFinished = once; a.timeScale = speed; a.paused = false;
+      setTable([[a, 1]], fade);
       current = a;
       return a;
     },
+    /** b94 the GAIT: rows [[role, weight, ref m/s (0 = not synced, plays at 1x)]], sp = ground speed (m/s), label = the role name
+     *  the rest of the code sees (the dominant one), lim = { tsLo, tsHi, fade }. Call every frame while it is the base. */
+    gait(rows, sp, label, lim) {
+      const entries = [];
+      let tot = 0;
+      for (const r of rows) { if (!(r[1] > 1e-4)) continue; const a = ready.get(r[0]); if (!a) { action(r[0]).catch(() => {}); continue; } entries.push([a, r[1], r]); tot += r[1]; }
+      if (!entries.length) { if (!gaitOn) this.play(label); return; }
+      if (!gaitOn) { gaitOn = true; for (const [a] of entries) { const v = W.get(a); if (!v || v.cur < 0.01) a.reset(); } }
+      currentRole = label; gRows = entries; gSp = sp; gLim = lim;
+      for (const [a] of entries) { a.setLoop(THREE.LoopRepeat, Infinity); a.clampWhenFinished = false; a.paused = false; }
+      setTable(entries.map(([a, w]) => [a, w / tot]), lim.fade ?? 0.165);
+      let best = entries[0]; for (const e of entries) if (e[1] > best[1]) best = e; current = best[0];
+    },
     /** playback speed of the current clip (legs matched to ground speed) */
-    setSpeed(s) { if (current) current.timeScale += (s - current.timeScale) * 0.2; },
+    setSpeed(s) { if (current && !gaitOn) current.timeScale += (s - current.timeScale) * 0.2; },
     preload(...roles) { return Promise.all(roles.map(action)); },
-    update(dt) { mixer.update(dt); writeAll(mixer); },
+    update(dt) {
+      if (gaitOn && gRows) {   // ONE PHASE for every moving clip (Korajin gaitSync)
+        let fw = 0, ww = 0;
+        for (const [a, w, r] of gRows) { if (!(r[2] > 0)) continue; const ts = THREE.MathUtils.clamp(gSp / r[2], gLim.tsLo, gLim.tsHi); a.userData_ts = ts; fw += w * ts / Math.max(0.05, a.getClip().duration); ww += w; }
+        if (ww > 0) {
+          gph = (gph + fw / ww * dt) % 1;
+          for (const [a, w, r] of gRows) {
+            if (r[2] > 0) { gaitActs.add(a); const d = a.getClip().duration, ph = meta.get(r[0])?.gait?.phase || 0; a.timeScale = 0; a.time = ((gph + ph) % 1) * d; }
+            else a.timeScale = 1;
+          }
+        }
+      }
+      const k = 1 - Math.pow(0.5, dt / hl);
+      for (const [a, v] of W) {
+        v.cur += (v.want - v.cur) * k;
+        if (v.want > 0 || v.cur > 0.002) { if (!a.isScheduled()) a.play(); a.enabled = true; a.setEffectiveWeight(v.cur); }
+        else { a.setEffectiveWeight(0); a.stop(); W.delete(a); gaitActs.delete(a); }
+      }
+      mixer.update(dt); writeAll(mixer);
+    },
   };
 }
