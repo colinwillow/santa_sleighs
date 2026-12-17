@@ -41,6 +41,21 @@ v1's snowflake minigun (`v1/models/weapons/guns_rigged.glb`): spin-up, a long be
 blocks apart fast (v1 lesson 7: a house should come down in seconds). Held on his weapon joints. It's his signature, so it should look and
 feel heavy.
 
+## Idea: DOWN THE CHIMNEY (his, Dec 17 -- not decided, not built)
+A bit of a Santa simulator: land on a roof, go DOWN THE CHIMNEY and inside the house, in real time, no loading. Houses stay small and simple
+outside but are BIG inside (a magical, beautiful Christmas interior). Watch Santa squeeze down the chimney, the chimney bulging around him.
+A bad house: drop a bomb down the chimney and the monsters come running out -- or go in and BUST OUT through a wall.
+
+How it can work (the "cave plane" trick he has seen is a portal):
+- POCKET INTERIORS: each interior is built somewhere out of sight (under the city, say) at its own big scale. Going down the chimney is a seamless
+  swap during the squeeze: the camera is inside the chimney with him, so the jump to the pocket can't be seen. Coming up the chimney = the reverse.
+- WINDOWS from outside show the inside without it existing there: an INTERIOR-MAPPING shader (a fake room behind the glass, the trick big
+  open-world games use for city windows) or a live render of the pocket room through the window. Small outside, big inside, both true.
+- BUST OUT: break an interior wall and you come out through the matching outside wall, its gingerbread chunks blasting outward.
+- THE SQUEEZE: the chimney is a soft mesh that bulges around Santa as he slides (a vertex bulge that follows him), plus a stuck-wiggle and a pop.
+- A first slice would be ONE house: chimney in with the squeeze, one Christmas room (tree, fireplace, stockings, milk + cookies), out by the chimney
+  or by busting a wall.
+
 ## Not decided yet (his call)
 - What ends a night (v1's idea was DAWN as the clock), and the win / fail.
 - Scoring: kids rescued, presents delivered, monsters slain, cookies.
