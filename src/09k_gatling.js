@@ -64,3 +64,60 @@ setTimeout(() => {
   if (window.JAX) window.JAX.gat = { GATLING, GAT, active: gatActive };
   if (typeof perfRow !== 'function') return; const b = document.createElement('button'), l = () => b.textContent = "SANTA'S GUN: " + (GATLING.on ? 'GATLING (spin-up, ~33 rps, block shredder)' : 'MG (Cyanide)'); l();
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); GATLING.on = !GATLING.on; try { localStorage.setItem('santa.gatling', GATLING.on ? '1' : '0'); } catch (er) {} l(); }); perfRow('PLAYER & MOVES', b); }, 0);
+// ================================================================ THE MODEL + THE HIP-FIRE HOLD (SANTA b135, lane B's models/guns/gatling.glb + GATLING.md)
+// The rifle clips tip the barrel up 19-28 deg and miss his support hand by 33-41 cm, so on HIM the gun is CODE-POSED (v1 lesson 4, HANDOVER): level and
+// CENTRED in front of his belly, its `grip` (the origin, the right-hand spade grip) GPOSE.f m forward of Spine1 and GPOSE.u up, turned with his heading
+// (the aim turn of the upper body is b117's AIM SPLIT); then BOTH hands IK'd (09 ik2) -- the right onto `grip`, the left onto `grip_l` (the fore-grip).
+// Kept centred on purpose: shifted right, the left hand crosses his belly. `barrels` spins about its local X with the spin; rounds + the flash leave the
+// file's own `muzzle`; brass from its `eject`. Runs LAST in the pose chain (after 09 rpgRestIK). The stand-in above is only the fallback while it loads.
+// GUN POSE SANDBOX (perf PLAYER & MOVES: GATLING POSE): sliders for every GPOSE number, saved (santa.gatpose), EXPORT copies them as JSON for the defaults.
+const GPOSE_DEF = { f: .2, u: .08, s: 0, yaw: 0, pitch: 0, roll: 0, scale: 1, reachK: 1, elbowR: .55, elbowL: .55, elbowDown: .6, noChest: 1, clav: .5 };
+const GPOSE = Object.assign({}, GPOSE_DEF, (() => { try { return JSON.parse(localStorage.getItem('santa.gatpose') || '{}') || {}; } catch (e) { return {}; } })());
+const GATM = { file: './models/guns/gatling.glb', root: null, barrels: null, pts: {}, ok: false, bones: null, rec: null };
+const _gmV = new THREE.Vector3(), _gmF = new THREE.Vector3(), _gmR = new THREE.Vector3(), _gmU = new THREE.Vector3(0, 1, 0), _gmX = new THREE.Vector3(), _gmZ = new THREE.Vector3(), _gmM = new THREE.Matrix4(), _gmQ = new THREE.Quaternion(), _gmE = new THREE.Euler(), _gmT = new THREE.Vector3(), _gmP = new THREE.Vector3();
+function gatModelLoad() { if (GATM.loading || typeof gltfLoader === 'undefined') return; GATM.loading = 1; gltfLoader.load(GATM.file + '?v=' + BUILD, g => { try {
+    const root = new THREE.Group(); root.name = 'gatling'; root.add(g.scene); g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } if (o.name === 'barrels') GATM.barrels = o; if (['grip', 'grip_tip', 'grip_l', 'grip_l_tip', 'muzzle', 'eject'].includes(o.name)) GATM.pts[o.name] = o; });
+    root.visible = false; scene.add(root); GATM.root = root; GATM.ok = !!(GATM.pts.grip && GATM.pts.muzzle); if (!GATM.ok) console.warn('[gatling] model points missing', Object.keys(GATM.pts));
+  } catch (e) { console.warn('[gatling] model', e); } }, undefined, e => console.warn('[gatling] model load', e)); }
+setTimeout(gatModelLoad, 0);
+function gatBones(rec) { if (GATM.rec === rec && GATM.bones) return GATM.bones; const B = {}; rec.scene.traverse(o => { if (!o.isBone) return; for (const k of ['Spine1', 'RightShoulder', 'RightArm', 'RightForeArm', 'RightHand', 'LeftShoulder', 'LeftArm', 'LeftForeArm', 'LeftHand']) if (!B[k] && o.name.endsWith(k) && !o.name.endsWith('_' + k + '_end')) B[k] = o; }); GATM.rec = rec; GATM.bones = B; return B; }
+function gatHoldOn() { return gatActive() && GATM.ok && !selecting && model && RECS.santa && model === RECS.santa.scene; }
+function gatHold() { const R = GATM.root; if (!R) return; if (!gatHoldOn()) { R.visible = false; return; }
+  const P = player, B = gatBones(RECS.santa); if (!B.Spine1 || !B.RightHand || !B.LeftHand) { R.visible = false; return; }
+  if (typeof LONG !== 'undefined' && LONG.mg && LONG.mg.obj) LONG.mg.obj.visible = false;   /* the hand-held MG (and the stand-in on it) gives way to the posed gun */
+  model.updateMatrixWorld(true); B.Spine1.getWorldPosition(_gmP);
+  _gmF.set(Math.sin(P.yaw), 0, Math.cos(P.yaw)); _gmR.set(-Math.cos(P.yaw), 0, Math.sin(P.yaw));
+  R.position.copy(_gmP).addScaledVector(_gmF, GPOSE.f).addScaledVector(_gmU, GPOSE.u).addScaledVector(_gmR, GPOSE.s);
+  _gmX.copy(_gmF).negate(); _gmZ.crossVectors(_gmX, _gmU); _gmM.makeBasis(_gmX, _gmU, _gmZ); R.quaternion.setFromRotationMatrix(_gmM);   /* the file's barrel is -X, top +Y */
+  _gmQ.setFromEuler(_gmE.set(GPOSE.roll, GPOSE.yaw, GPOSE.pitch)); R.quaternion.multiply(_gmQ); R.scale.setScalar(GPOSE.scale);
+  if (GATM.barrels) GATM.barrels.rotation.x = GAT.spinA; R.visible = true; R.updateMatrixWorld(true);
+  /* the collarbones help his short arms reach: each Shoulder bone swung GPOSE.clav of the way toward its grip, then both hands IK'd onto their grips (the elbows out to their own sides and down) */
+  for (const [sh, arm, pt] of [[B.RightShoulder, B.RightArm, GATM.pts.grip], [B.LeftShoulder, B.LeftArm, GATM.pts.grip_l]]) { if (!sh || !arm || !pt || !(GPOSE.clav > 0)) continue; const a = sh.getWorldPosition(new THREE.Vector3()), b = arm.getWorldPosition(new THREE.Vector3()), t = pt.getWorldPosition(new THREE.Vector3());
+    const want = b.clone().sub(a).normalize().lerp(t.clone().sub(a).normalize(), GPOSE.clav); swingBone(sh, b.clone().sub(a), want); sh.updateMatrixWorld(true); }
+
+  if (GATM.pts.grip && B.RightArm && B.RightForeArm) { GATM.pts.grip.getWorldPosition(_gmT); _gmV.copy(_gmR).multiplyScalar(GPOSE.elbowR).addScaledVector(_gmU, -GPOSE.elbowDown); ik2(B.RightArm, B.RightForeArm, B.RightHand, _gmT.lerp(B.RightHand.getWorldPosition(new THREE.Vector3()), 1 - GPOSE.reachK), _gmV); }
+  if (GATM.pts.grip_l && B.LeftArm && B.LeftForeArm) { GATM.pts.grip_l.getWorldPosition(_gmT); _gmV.copy(_gmR).multiplyScalar(-GPOSE.elbowL).addScaledVector(_gmU, -GPOSE.elbowDown); ik2(B.LeftArm, B.LeftForeArm, B.LeftHand, _gmT.lerp(B.LeftHand.getWorldPosition(new THREE.Vector3()), 1 - GPOSE.reachK), _gmV); }
+  model.updateMatrixWorld(true); }
+function gatMuzzleW(out) { if (!(GATM.root && GATM.root.visible && GATM.pts.muzzle)) return null; return GATM.pts.muzzle.getWorldPosition(out); }
+setTimeout(() => {
+  if (typeof rpgRestIK === 'function') rpgRestIK = (f => function () { const r = f.apply(this, arguments); try { gatHold(); } catch (e) { if (!GATM.err) { GATM.err = 1; console.warn('[gatling] hold', e); } } return r; })(rpgRestIK);
+  /* the rounds leave the posed gun's own muzzle (the hidden MG's is somewhere in his hand) */
+  if (typeof safeMuzzle === 'function') safeMuzzle = (f => function (m, dir, side) { const r = f.apply(this, arguments); try { if (gatHoldOn() && gatMuzzleW(_gmV)) { m.copy(_gmV); return m; } } catch (e) {} return r; })(safeMuzzle);
+  /* the aim layer's chest turn (09 aimChest) lines up the HAND-held gun's barrel; with the posed gun up it only twists his shoulders off the grips */
+  if (typeof aimSplitTurn === 'function') aimSplitTurn = (f => function (fix) { if (gatHoldOn() && GPOSE.noChest) return; return f.apply(this, arguments); })(aimSplitTurn);
+  if (window.JAX) window.JAX.gatm = { GATM, GPOSE, hold: gatHoldOn };
+  if (typeof perfRow === 'function') { const b = document.createElement('button'); b.textContent = 'GATLING POSE (sliders: the gun + the hand targets; EXPORT)'; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); gposePanel(); }); perfRow('PLAYER & MOVES', b); }
+}, 0);
+// ---- the GUN POSE SANDBOX: a small panel of sliders over the game (it keeps running behind, so the hold is set on the live pose)
+function gposeSave() { try { localStorage.setItem('santa.gatpose', JSON.stringify(GPOSE)); } catch (e) {} }
+function gposePanel() { let el = document.getElementById('gpose'); if (el) { el.remove(); return; } el = document.createElement('div'); el.id = 'gpose';
+  el.style.cssText = 'position:fixed;left:calc(env(safe-area-inset-left) + 8px);top:calc(env(safe-area-inset-top) + 70px);z-index:60;width:min(78vw,300px);padding:8px 10px;background:rgba(10,6,22,.86);border:1px solid #2ff;border-radius:10px;font:700 11px/1.3 system-ui,sans-serif;color:#cff;touch-action:none';
+  const R = { f: [-.2, .7, .01, 'FORWARD of Spine1 (m)'], u: [-.4, .4, .01, 'UP (m)'], s: [-.35, .35, .01, 'SIDE (m, + = his right)'], yaw: [-.8, .8, .01, 'YAW (rad)'], pitch: [-.8, .8, .01, 'PITCH (rad, + = muzzle up)'], roll: [-.8, .8, .01, 'ROLL (rad)'],
+    scale: [.6, 1.6, .01, 'SCALE'], reachK: [0, 1, .01, 'HANDS ON THE GRIPS (0 = the clip, 1 = full IK)'], elbowR: [-1, 1.5, .01, 'RIGHT ELBOW OUT'], elbowL: [-1, 1.5, .01, 'LEFT ELBOW OUT'], elbowDown: [-1, 1.5, .01, 'ELBOWS DOWN'], clav: [0, 1, .01, 'SHOULDERS REACH (collarbones toward the grips)'] };
+  for (const k in R) { const [a, b, st, nm] = R[k], row = document.createElement('label'); row.style.cssText = 'display:block;margin:3px 0'; const v = document.createElement('span'), i = document.createElement('input');
+    i.type = 'range'; i.min = a; i.max = b; i.step = st; i.value = GPOSE[k]; i.style.cssText = 'width:100%'; const lab = () => v.textContent = nm + ': ' + (+GPOSE[k]).toFixed(2); lab();
+    for (const ev of ['pointerdown', 'touchstart']) i.addEventListener(ev, e => e.stopPropagation()); i.addEventListener('input', () => { GPOSE[k] = +i.value; lab(); gposeSave(); }); row.append(v, i); el.appendChild(row); }
+  const btn = (t, f) => { const x = document.createElement('button'); x.textContent = t; x.style.cssText = 'margin:6px 6px 0 0;padding:6px 10px;font:800 11px system-ui;color:#fff;background:#2a1f4a;border:1px solid #2ff;border-radius:8px'; x.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); f(x); }); el.appendChild(x); };
+  btn('EXPORT', x => { const t = JSON.stringify(GPOSE); try { navigator.clipboard && navigator.clipboard.writeText(t); } catch (e) {} x.textContent = 'COPIED: ' + t.slice(0, 40) + '...'; console.log('[gatling] GPOSE', t); });
+  btn('RESET', () => { Object.assign(GPOSE, GPOSE_DEF); gposeSave(); el.remove(); gposePanel(); }); btn('CLOSE', () => el.remove());
+  el.addEventListener('pointerdown', e => e.stopPropagation()); document.body.appendChild(el); }
