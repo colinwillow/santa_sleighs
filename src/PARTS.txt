@@ -61,6 +61,7 @@
 09h_reload
 09i_gripedit
 09j_milkjug
+09k_gatling
 10_update
 10b_weather
 10c_goggles
