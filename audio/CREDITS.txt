@@ -1,0 +1,122 @@
+pistol_shot_1..4.mp3  four shots of a CZ pistol, cut from "cz.wav" in "Gunshot sounds" by Vincent Sevedge -- https://opengameart.org/content/gunshot-sounds
+                      CC-BY 3.0 (credit: Vincent Sevedge). Trimmed, faded, levelled.
+rifle_shot_1..3.mp3 / auto_shot_1..3.mp3  SKS shots (single, and a quick run of three cut short for the automatic), from "sks.wav" in the same
+                      "Gunshot sounds" by Vincent Sevedge -- CC-BY 3.0 (credit: Vincent Sevedge).
+impact_chip_a / chip_b / hit_a / knock_a.mp3  stone impacts, CC0 (from Korajin's audio/stone; sources in that CREDITS.txt:
+                      https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx , https://opengameart.org/content/80-cc0-rpg-sfx)
+impact_thud_a_1 / thud_a_2.mp3  body hits, from Korajin's audio/hit_sounds
+(build 52's two .22 shots from https://opengameart.org/content/gunshots (CC0) are replaced)
+ui_tick_1 / ui_tick_2.mp3  Korajin's menu tick -- "RPG Sound Pack" (inventory/metal-small1, 2), CC0. https://opengameart.org/content/rpg-sound-pack
+k_*.mp3  from Korajin's audio (his own game, same owner): k_slam = plasma_canon, k_ground_* = hit_sounds/hit_sound_ground, k_swoosh_* = swoosh_01..04,
+         k_hit_* = hit_sounds/hit_sound_01..03, k_boom = explosion_small, k_plasma_* = plasma_sounds/plasma_01..03, k_plasma_hit, k_zap = electricity_beam_01,
+         k_pop = metal_ping_01, k_powerup = powerup_01 -- sources and licences as listed in Korajin's audio credits
+
+metal_clang_01-03.mp3, metal_ping_01.mp3 -- from his KORAJIN audio library (colinwillow/korajin audio/), build 103
+imp_metal_hit_01-06, imp_rock_hit_01, imp_wood_hit_01-03, imp_glass_hit_01-02 -- "75 CC0 breaking / falling / hit sfx" (bfh1_*), CC0, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx (trimmed, mono, levelled), build 106
+stone_*.mp3 -- Korajin's CC0 stone set (see korajin audio/stone/CREDITS.txt), build 106
+step_wood_*, step_stone_* -- Kenney "Impact Sounds" (footstep_wood / concrete), CC0. https://kenney.nl/assets/impact-sounds (via Korajin audio/steps, build 114)
+step_grass_* -- "footsteps on different surfaces" by congusbongus, CC-BY 3.0 (derived from "footstep-grass.wav" by swuing, freesound 38874, CC-BY 3.0). CREDIT REQUIRED.
+step_metal_* -- "footsteps on different surfaces" by congusbongus, CC-BY 3.0 (derived from "boots on aluminum ladder 01" by Eelke, freesound 462598, CC-BY 3.0). CREDIT REQUIRED.
+stone_break_a/b -- "75 CC0 breaking / falling / hit sfx" (rock_breaking), CC0; stone_crack_b -- "Breaking rock" (rock_break), CC0 https://opengameart.org/content/breaking-rock; stone_rumble -- "Cave in" by StarNinjas (first 1.6 s), CC0 https://opengameart.org/content/cave-in (via Korajin audio/stone, build 125)
+(build 326 on: see audio/AUDIO.md)
+
+Pistol type sounds, build 730 (audio/gn_*.mp3: layered by tools/sfx_impacts.py)
+- "Sci-Fi Sounds" by Kenney (www.kenney.nl), CC0: https://opengameart.org/content/sci-fi-sounds
+  (laserLarge, laserSmall, slime, impactMetal, explosionCrunch, lowFrequency_explosion, forceField)
+- "Theremin Laser SFX" by Zane Little Music, CC0: https://opengameart.org/content/theremin-laser-sfx (real theremin takes: the RAY)
+- "Electricity game sound pack", CC0: https://opengameart.org/content/electricity-game-sound-pack (snaploop, groundhit, charge, chargestart)
+- "Electricity sound effects" by bmaczero, CC0: https://opengameart.org/content/electricity-sound-effects-0 (spark, continuousspark)
+- The game's own pistol_shot_1..4 (CZ 9 mm, Vincent Sevedge, CC-BY 3.0, credited above), sw_metal_* and bh_metal_* (earlier CC0 builds)
+- loop_footjet (build 731): Kenney Sci-Fi Sounds thrusterFire / spaceEngine / engineCircular (CC0, above) + rocket_l.mp3 (already credited)
+
+Machine-gun candidates, build 760 (audio/mg_<a..f>_start / _loop / _tail.mp3: built by tools/sfx_mg.py)
+- "The Free Firearm Sound Library", CC0: https://opengameart.org/content/the-free-firearm-sound-library
+  (real full-auto recordings: PPSh P_16P/P_18P/P_22P/P_34P, AK-47 C_27P/C_29P/C_34P/C_36P, Carl Gustav M45 G_22P/G_24P/G_33P/G_35P) -- the shots, the last-round echo tails
+- Kenney "Sci-Fi Sounds", CC0 (engineCircular / spaceEngineSmall: the spin-up + wind-down whirs; laserLarge: the plasma chaingun's body)
+- "Dull explosion", CC0 (the sub thump under each shot); "Electricity sound effects" spark, CC0; "Click Clips", CC0 (the chain-gun's mechanism clack) -- pages listed above / in AUDIO.md
+
+Robot sound sets, build 801 (audio/robot/rb_<set>_<event>_<n>.mp3: built by tools/sfx_robot.py; all CC0)
+- "UI Soundpack by m1chiboi - bleeps and clicks" (m1chiboi), CC0: https://opengameart.org/content/ui-soundpack-by-m1chiboi-bleeps-and-clicks (the bleep units)
+- "50 CC0 retro synth SFX" (rubberduck), CC0: https://opengameart.org/content/50-cc0-retro-synth-sfx (synth_beep_01..03, retro_die_01)
+- Kenney "Digital SFX" set, CC0: https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc (pepSound, twoTone, threeTone, zap, phaser, highUp/Down, lowDown, lowThreeTone)
+- Kenney "Sci-Fi Sounds", CC0: https://opengameart.org/content/sci-fi-sounds (computerNoise: the data warbles + servo zips)
+- "50 Free SciFi SFX" (blacklodgegames), CC0: https://opengameart.org/content/50-free-scifi-soundfx-192khz-64-bit-24576kbps-wav (blg_a_robo_01..07)
+- "Droid speech, 37 phrases (Fire Madness)" (eugeneloza), CC0: https://opengameart.org/content/droid-speech-37-phrases-fire-madness
+- "Machine shutting down" (cough-e), CC0: https://opengameart.org/content/machine-shutting-down (the power-down in the deaths)
+- "Click Clips", CC0 (servo clicks; listed above)
+
+Surface footsteps, build 807 (audio/st_<surface>_N.mp3 + ld_<surface>_N.mp3: built by tools/sfx_impacts.py)
+- "Fantozzi's footsteps (grass / sand / stone)" (qubodup), CC0: https://opengameart.org/content/fantozzis-footsteps-grasssand-stone (Stone -> asphalt, Sand -> dirt)
+- "Different steps on wood, stone, leaves, gravel and mud" (tinyworlds), CC0: https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud (gravel grit, mud)
+- "Water splash and sand footsteps" (peludo), CC0: https://opengameart.org/content/water-splash-and-sand-footsteps (splash1 / splash2 -> water)
+- concrete / metal / wood / grass reuse step_stone / _metal / _wood / _grass (credited above); glass adds our imp_glass; landings add our k_ground thump
+
+Slide surface beds, build 811 (audio/sl_<surface>.mp3: granular loops built by tools/sfx_slidesurf.py; all CC0)
+- "Scrapes", CC0: https://opengameart.org/content/scrapes (asphalt / concrete / wood)
+- "31 pings and metal filing sounds", CC0: https://opengameart.org/content/31-pings-and-metal-filing-sounds (metal / glass)
+- "202 more sound effects" (Cloth), CC0: https://opengameart.org/content/202-more-sound-effects + tinyworlds' leaves (grass)
+- peludo's sand footsteps + splashes, CC0 (dirt / water; listed above)
+
+SYNTH gun set, build 828 (audio/gs_*.mp3, mg_s_*.mp3): synthesised offline by tools/sfx_synthguns.py (oscillators, FM, filtered noise, sub, bitcrush, echo) --
+original to this project, no samples, no third-party sources.
+
+Rattle fix, build 834 (audio/pu_chime_1..3.mp3, deb_tok_1..3.mp3): synthesised offline by tools/sfx_chime.py -- original to this project, no samples.
+
+BRUTE voice set, build 870 (audio/bv_<slot>_N.mp3: the NEW HERO's deep big-man grunts, built by tools/sfx_voice_brute.py)
+- "Voice clip pack: male adventurer (RPG)", CC0: https://opengameart.org/content/voice-clip-pack-male-adventurer-rpg (also the xv_* MALE set, build 648). Each take was re-voiced with the WORLD vocoder (pyworld, MIT): pitch down to
+  ~90-135 Hz, spectral envelope (formants) warped down ~20% (a bigger vocal tract), raised aperiodicity (rasp) and an octave-down growl layer -- not a resample.
+ui_tick_1/2.mp3 -- "RPG Sound Pack" (inventory/metal-small1, 2), CC0. https://opengameart.org/content/rpg-sound-pack (the KORAJIN menu tink)
+
+CUTE voice set, build 914 (audio/qv_<slot>_N.mp3: PINK's small anime-girl voice, built by tools/sfx_voice_cute.py)
+- Cici Fyre's "RPG Voice Starter Pack", CC0 (Type 2 mostly, a few Type 1 takes; listed above). Each take was re-voiced with the WORLD vocoder (pyworld, MIT):
+  pitch up to ~470-650 Hz, formants up only ~7-9% (so not a chipmunk speed-up), sweeter breath, slightly quicker. The giggles (qv_taunt_1-3, qv_pickup_4) are built
+  from a short vowel of the "healed" takes, tiled into falling-pitch pulses.
+
+KILL CALLOUTS (audio/ann_*.mp3 the announcer, audio/kv_*.mp3 the heroes' kill lines), Dec 6 2026: synthesized with Piper TTS (github.com/rhasspy/piper, MIT),
+then pitch / compression / EQ / a short slap echo with ffmpeg. Only voices whose training data allows any use were picked:
+- announcer (ann_*): en_US "norman" (LibriVox, public domain), pitched down 8%
+- kv_xm (male): en_US "bryce" (public domain); kv_br (brute): en_US "john" (LibriVox, public domain), pitched down 16%
+- kv_cy / kv_pe / kv_ye / kv_qt (cute, pitched up 14%): en_US "libritts_r" speakers 15 / 12 / 10 / 9 (LibriTTS-R, CC BY 4.0: Koizumi et al. 2023, openslr.org/141)
+
+VOICE OVER (audio/vo/*.mp3: the announcer ann_* + every hero's lines vo_<hero>_*), Dec 6 2026: generated with ElevenLabs (elevenlabs.io) on Colin's
+account (eleven_v3 TTS + Sound Effects), from the script in docs/VOICE_LINES.md, by tools/vo_eleven.py. Voices: tools/vo_voices.json (ElevenLabs
+library voices). Use is under the account's ElevenLabs plan terms. Processed here (trim, pitch, robot / insect / arena treatment, loudness).
+- VO re-render: no pitch shifting. PINK (vo_pk_*): ElevenLabs Voice Library voice Aerisita (Colin's pick from auditions), eleven_v3.
+- BARKS (vo_<hero>_t1_* reacts for every hero, vo_pk_t2_* / vo_pk_t3_* PINK's bratty lines): ElevenLabs eleven_v3, the heroes' own voices (tools/vo_voices.json); ROACH's T1 = Sound Effects.
+
+FULL-CHARGE CLINK, build 1059 (audio/fc_clink.mp3): synthesised offline by tools/sfx_clink.py (a struck-bell 'ting' from inharmonic partials) -- original, no samples.
+- RELIC voice auditions (audio/vo_audition/relic_*.mp3): ElevenLabs Voice Library voices Alden, Gerald, Matthew Schmitz (Ancient Sage Dragon Wizard), eleven_v3.
+- RELIC voice-design previews (audio/vo_audition/relic_design_1..6.mp3): ElevenLabs Voice Design (eleven_ttv_v3), generated from text descriptions; not saved voices yet.
+- MOUSSA voice auditions (audio/vo_audition/moussa_*.mp3): ElevenLabs Voice Design (eleven_ttv_v3) previews + Voice Library voices LaSean Pickens, Chris (Clear & Friendly), Jaedon; eleven_v3.
+- RELIC (vo_re_*): ElevenLabs Voice Design voice "CYANIDE - RELIC spry (designed)" (saved from preview relic_spry_2), eleven_v3. RELIC spry previews (audio/vo_audition/relic_spry_*.mp3): Voice Design (eleven_ttv_v3), not saved.
+- CYAN voice-design previews (audio/vo_audition/cyan_design_1..9.mp3): ElevenLabs Voice Design (eleven_ttv_v3), not saved.
+- CYAN voice-design previews, round 2 (audio/vo_audition/cyan_tr_1..9.mp3): ElevenLabs Voice Design (eleven_ttv_v3), not saved.
+- MOUSSA auditions round 2 (audio/vo_audition/moussa_v2_*.mp3): ElevenLabs Voice Design (eleven_ttv_v3) previews + the library voice LaSean Pickens at varied eleven_v3 settings.
+- MOUSSA final comparison (audio/vo_audition/moussa_final_*.mp3): "CYANIDE - MOUSSA (designed)" (ElevenLabs Voice Design, saved) + 2 remixes of it + LaSean Pickens (library) at two settings; eleven_v3 / eleven_ttv_v3.
+- MOUSSA (vo_mo_*): ElevenLabs Voice Library voice LaSean Pickens (stability 0.0, speed 0.92, [warm, thoughtful]), eleven_v3.
+- CYAN (vo_cy_*): ElevenLabs voice "CYANIDE - CYAN v2 (designed)" (a remix of cyan_tr_3, saved from cyan_remix_2), eleven_v3, energy tags + polish. CYAN remix previews (audio/vo_audition/cyan_remix_*.mp3): remixes of it (eleven_ttv_v3), not saved.
+- VO POLISH (audio/vop/*.mp3): the same voice files mastered offline by tools/vo_polish.py (compression, presence lift, de-ess, short room, normalise).
+- audio/vo_audition/cyan_astro_1..6.mp3: ElevenLabs Voice Design previews (eleven_ttv_v3, designed voices, no real voice cloned), CYAN casting round 3 ("female Astro Boy" direction); VO POLISH applied.
+- audio/vo_audition/cyan_quip_1..13.mp3: ElevenLabs eleven_v3 TTS in the designed voice "CYANIDE - CYAN astro (designed)", CYAN quip auditions (Colin: "funnier"); VO POLISH applied.
+
+Goal boom, build 1805 (audio/goal_boom.mp3 / .jxa: built by tools/sfx_goal.py from real recordings, all CC0)
+- "Dull explosion" (explosion_dull.flac), CC0: https://opengameart.org/content/dull-explosion
+- Kenney "Sci-Fi Sounds" (lowFrequency_explosion_000, explosionCrunch_002 / _004), CC0: https://opengameart.org/content/sci-fi-sounds
+
+Real-sample swaps (build 1808+, tools/sfx_real.py; all CC0, OpenGameArt)
+- pu_bell_1..3 (the pickup, REAL SFX PICKUP): "Bell dings/chimes" bell_ding1..3 (public domain / CC0): https://opengameart.org/content/bell-dingschimes
+- sk_roll (the skate roll loop, REAL SFX SKATE): "30 CC0 SFX loops" rolling.ogg (CC0): https://opengameart.org/content/30-cc0-sfx-loops
+- sk_rumble (the skate floor rumble loop): "Bowling ball rolling" by qubodup (CC0), 0.8-3.3 s, low-passed, loop-crossfaded: https://opengameart.org/content/bowling-ball-rolling
+- sk_scrape (the T-stop drag loop): "Scrapes" scrape-1 + scrape-2 (CC0), middles joined, low-passed: https://opengameart.org/content/scrapes
+- bl_touch_1..3 (the ball's touch / bounce, REAL SFX BALL): "Ping pong sounds" pingpongboard / pingpongbat (CC0), slowed .45-.55x (a big hollow ball): https://opengameart.org/content/ping-pong-sounds
+- bl_kick_1..3 (the kick): qubodup "Punch" 02 / 03 / 04 (CC0) + a slowed ping-pong ring: https://opengameart.org/content/punch
+- bl_smash_1..2 (the smash): "37 hits/punches" hit20 / hit34 (independent.nu, CC0) + punch + ring: https://opengameart.org/content/37-hitspunches
+- pad_latch_1..2 (the Construct pad press, REAL SFX PAD; KORAJIN's clang layer): "100 CC0 metal and wood SFX" metal_slam_01 + metal_close_01 + door_open_01 (CC0), slowed .55-.6x: https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+- pad_rel (the pad release): same pack, metal_open_01 (CC0), slowed .7x
+- mech_* (THE MECHANICAL KIT, SFX.mech: lift up / down, conveyor loop / start / stop, lever, servo 1-3), built by tools/sfx_real.py mech from CC0 recordings:
+  "Motor sound effect" motor_looping by EZduzziteh: https://opengameart.org/content/motor-sound-effect
+  "Generator loop" loop_generator_1 by YCbCr: https://opengameart.org/content/generator-loop
+  "Defect motor loop" fan_interval by qubodup: https://opengameart.org/content/defect-motor-loop
+  "Machine shutting down" MachinePowerOff by Cough-E: https://opengameart.org/content/machine-shutting-down
+  "Mechanical sounds" clank1, lightclunk1-2, squeakyclick1-2, mechanical2, rattle1 by BMacZero: https://opengameart.org/content/mechanical-sounds
+  "10 clicks and switches" by StarNinjas: https://opengameart.org/content/10-clicks-and-switches

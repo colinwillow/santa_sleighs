@@ -1,0 +1,1220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>SANTA SLAYS</title>
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-ss100.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32-ss100.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192-ss100.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>/* APP FILL (his home-screen launches: a ~59 pt band at the bottom on the LOADING screen = the WebKit standalone bug where the layout viewport -- innerHeight,
+  100vh / 100lvh / 100%, fixed bottom:0 -- comes up short by safe-area-inset-top on some launches). In a home-screen app the app is sized from the SCREEN
+  (orientation-aware) instead: --appW / --appH on html + class appfill; html / body / #load / #select / the game canvas use them. Only when innerWidth matches
+  the screen's width (an iPad split / Stage Manager window is left alone). Re-fit on resize / rotation / pageshow / load / visible, + every 250 ms for 6 s. */
+(function () { var d = document.documentElement;
+  function sa() { try { return !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches); } catch (e) { return false; } }
+  function fit() { var sw = screen.width, sh = screen.height, p = matchMedia('(orientation: portrait)').matches, W = p ? Math.min(sw, sh) : Math.max(sw, sh), H = p ? Math.max(sw, sh) : Math.min(sw, sh), on = sa() && Math.abs(innerWidth - W) <= 2;
+    window.__APPFIT = { on: on, W: W, H: H, iw: innerWidth, ih: innerHeight, sw: sw, sh: sh, vh: window.visualViewport ? Math.round(visualViewport.height) : 0, sa: sa(), n: ((window.__APPFIT && window.__APPFIT.n) || 0) + 1 };
+    if (!on) { d.classList.remove('appfill'); return; } d.style.setProperty('--appW', W + 'px'); d.style.setProperty('--appH', H + 'px'); d.classList.add('appfill'); if (window.scrollX || window.scrollY) scrollTo(0, 0); }
+  window.__appFit = fit; fit();
+  ['resize', 'orientationchange', 'pageshow', 'load'].forEach(function (e) { addEventListener(e, function () { fit(); setTimeout(fit, 150); setTimeout(fit, 500); }); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { fit(); setTimeout(fit, 300); } });
+  var n = 0, iv = setInterval(function () { fit(); if (++n > 24) clearInterval(iv); }, 250); })();</script>
+<script>/* (1601, his: 'Cyan's card for 30 s, then Havoc, the game, then a loader AGAIN') THE LOADER LOG: every loader show / hide, every page load (with how it
+   was reached: navigate / reload / back-forward), the stale-page reload, navGo -- kept across reloads (localStorage santa.ldlog, last 24) so a reload or an iOS
+   restart shows up in it. JAX: window.LDLOG(); the perf chip shows the last loader event (LD ...) */
+(function () { function rd() { try { return JSON.parse(localStorage.getItem('santa.ldlog') || '[]'); } catch (e) { return []; } }
+  window.ldlog = function (ev) { try { var d = new Date(), L = rd(); L.push(('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2) + ' ' + ev); while (L.length > 24) L.shift(); localStorage.setItem('santa.ldlog', JSON.stringify(L)); window.LDLAST = ev; } catch (e) {} };
+  window.LDLOG = rd; var nav = ''; try { var n = performance.getEntriesByType('navigation')[0]; nav = n ? n.type : ''; } catch (e) {}
+  ldlog('PAGE ' + (nav || '?') + ' ' + location.search.replace(/[?&](b|t|fresh)=[^&]*/g, '').slice(0, 40) + (/[?&]fresh=/.test(location.search) ? ' (stale-page reload)' : '') + (navigator.standalone ? ' app' : ''));
+  addEventListener('pagehide', function (e) { ldlog('PAGEHIDE' + (e.persisted ? ' (bfcache)' : '')); }); addEventListener('pageshow', function (e) { if (e.persisted) ldlog('PAGESHOW from bfcache (old page resumed)'); }); })();</script>
+<script>/* (1593, his desktop pass: "buttons are super small and off to the side") ONE DESKTOP SCALE: on a wide window with a fine pointer (a desktop / laptop, not a
+   phone in landscape) <html> gets class dk and --dk = max(1, min(W / 1440, H / 810)) -- 1 up to ~1440 x 810, 1.33 at 1920 x 1080, 1.78 at 2560 x 1440. Fixed-pixel
+   controls size from it (calc(N px * var(--dk))); phones never get it (portrait + landscape unchanged). Perf LOOK: DESKTOP SCALE ON / OFF (santa.dkscale) */
+(function () { function dkSet() { var on = true; try { on = localStorage.getItem('santa.dkscale') !== '0'; } catch (e) {} var W = innerWidth, H = innerHeight, desk = on && W > H && !!(window.matchMedia && matchMedia('(pointer: fine)').matches && !matchMedia('(pointer: coarse)').matches);
+  var r = document.documentElement; r.classList.toggle('dk', desk); r.style.setProperty('--dk', desk ? Math.max(1, Math.min(W / 1440, H / 810)).toFixed(3) : '1'); window.DKS = desk ? Math.max(1, Math.min(W / 1440, H / 810)) : 1; }
+  window.dkSet = dkSet; dkSet(); addEventListener('resize', dkSet); })();</script>
+<meta name="apple-mobile-web-app-title" content="SANTA SLAYS">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0a14">
+<style>
+  /* (1001) the root background is DARK: on an iPhone home-screen web app the window runs past the layout viewport under the home indicator, and that strip
+     shows the ROOT background (it was the light sky blue #9cc4e4: a light-blue bar under the locker / the title). Dark = it reads as the panel / the night */
+  html { min-height: 100%; min-height: -webkit-fill-available; } body { min-height: 100dvh; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0a14; touch-action: none;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+  canvas { display: block; touch-action: none; }
+  /* APP FILL (the head script): a home-screen app sized from the SCREEN, not the (sometimes short) layout viewport */
+  html.appfill, html.appfill body { height: var(--appH) !important; min-height: var(--appH) !important; }
+  html.appfill #load, html.appfill #select { top: 0 !important; left: 0 !important; right: auto !important; bottom: auto !important; width: var(--appW) !important; height: var(--appH) !important; }
+  html.appfill canvas.maincv { position: fixed !important; left: 0 !important; top: 0 !important; width: var(--appW) !important; height: var(--appH) !important; }
+  #build { position: fixed; left: calc(env(safe-area-inset-left) + 10px); top: calc(env(safe-area-inset-top) + 8px); color: #2ff; font: 800 12px/1 system-ui, sans-serif;
+    letter-spacing: .06em; padding: 5px 9px; border-radius: 10px; background: rgba(0,0,0,.45); border: 1px solid rgba(40,255,255,.5); pointer-events: none; z-index: 5; }
+  #xhair { position: fixed; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; z-index: 4; pointer-events: none; display: none;
+    background: radial-gradient(circle, #fff 0 1.6px, transparent 2.2px), linear-gradient(#fff, #fff) 50% 0 / 2px 5px no-repeat, linear-gradient(#fff, #fff) 50% 100% / 2px 5px no-repeat,
+      linear-gradient(#fff, #fff) 0 50% / 5px 2px no-repeat, linear-gradient(#fff, #fff) 100% 50% / 5px 2px no-repeat; opacity: .85; }
+  #xhair.on { display: block; }
+  .fac #xhair { filter: drop-shadow(0 0 2px #ff3ad2) drop-shadow(0 0 5px #ff3ad2); } /* (FACTION CYAN vs MAGENTA) her crosshair glows magenta */
+  #xhair.ads { transform: scale(.62); opacity: 1; } /* (build 188) aim down sights: a tighter crosshair */
+  #xhair { transition: transform .12s; }
+  #perf { position: fixed; left: calc(env(safe-area-inset-left) + 10px); top: calc(env(safe-area-inset-top) + 34px); z-index: 6; display: none; color: #cff;
+    font: 700 11px/1.45 system-ui, sans-serif; background: rgba(0,0,0,.62); border: 1px solid rgba(40,255,255,.4); border-radius: 10px; padding: 7px 9px;
+    max-height: calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 44px); max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 44px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; } /* (his: "make the debug menu scroll -- it's so low I can't get to it") */
+  #perf.on { display: block; }
+  #tune { display: none; flex-direction: column; gap: 3px; } #tune.on { display: flex; }
+  #tune .trow { display: flex; align-items: center; gap: 5px; } #tune .trow span { flex: 1; font-size: 10px; } #tune .trow b { min-width: 52px; text-align: center; font-size: 11px; color: #2ff; }
+  #tune .trow button { padding: 3px 9px; font-size: 13px; text-align: center; } #perf b { color: #2ff; font-size: 15px; }
+  #perf .prow { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
+  /* (488) the panel's SECTIONS (08_select.js PSEC): big one-tap headers, their rows in a column */
+  #perf .psh { display: block; width: 100%; margin-top: 6px; padding: 10px 10px !important; font: 900 12px system-ui, sans-serif !important; letter-spacing: .14em; color: #2ff !important;
+    background: rgba(40,255,255,.08) !important; border: 1px solid rgba(40,255,255,.45) !important; border-radius: 8px; text-align: left; }
+  #perf .psb { display: flex; flex-direction: column; gap: 5px; margin: 5px 0 2px 8px; } #perf .psb[style*="none"] { display: none !important; }
+  #perf .psb button { padding: 8px 9px; font-size: 11px; }
+  #perf { max-height: calc(100vh - 60px); overflow-y: auto; z-index: 26 !important; touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  #perf .pspress { background: rgba(40,255,255,.3) !important; border-color: #2ff !important; } /* (491) the pressed look: shown on touch, acts only on a clean release */ /* (488) above the top HUD stack (20) while it is open */
+  #fpschip { position: fixed; left: calc(env(safe-area-inset-left) + 10px); top: calc(env(safe-area-inset-top) + 34px); z-index: 5; display: none; pointer-events: none;
+    font: 800 10px/1 ui-monospace, monospace; color: #2ff; background: rgba(0,0,0,.5); border: 1px solid rgba(40,255,255,.4); border-radius: 6px; padding: 3px 6px; }
+  #perf button { font: 800 10px system-ui, sans-serif; color: #fff; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.35); border-radius: 7px; padding: 5px 8px; text-align: left; touch-action: manipulation; }
+  #hud { position: fixed; right: 10px; top: calc(env(safe-area-inset-top) + 6px); display: flex; gap: 8px; z-index: 5; }
+  #hud button { font: 700 13px system-ui, sans-serif; color: #fff; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.4);
+    border-radius: 8px; padding: 7px 11px; touch-action: manipulation; }
+  /* the weapon switch: a small see-through pill tucked above the right thumb -- tap it to swap */
+  #wswap { position: fixed; right: calc(env(safe-area-inset-right) + 14px); bottom: calc(env(safe-area-inset-bottom) + 34%); z-index: 6;
+    display: flex; flex-direction: column; gap: 2px; padding: 4px; border-radius: 22px; background: rgba(10,14,10,.22);
+    border: 1px solid rgba(255,255,255,.22); touch-action: none; }
+  #wswap .slot { width: 40px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 16px; opacity: .38; transition: opacity .12s, background .12s; }
+  #wswap .slot.on { opacity: .95; background: rgba(255,255,255,.16); }
+  #wswap .slot { transition: transform .09s, opacity .09s, background .09s; }
+  #wswap.drag { background: rgba(10,14,30,.42); border-color: rgba(54,244,255,.6); }
+  #wswap .slot.hover { opacity: 1; background: rgba(54,244,255,.32); transform: scale(1.14); }
+  #wswap svg { width: 30px; height: 18px; fill: #fff; stroke: #fff; }
+  /* the camera toggle mirrors the weapon pill, above the left thumb */
+  #cam { position: fixed; left: calc(env(safe-area-inset-left) + 14px); bottom: calc(env(safe-area-inset-bottom) + 34%); z-index: 6;
+    width: 48px; height: 40px; border-radius: 20px; display: flex; align-items: center; justify-content: center;
+    background: rgba(10,14,10,.22); border: 1px solid rgba(255,255,255,.22); touch-action: none; }
+  #cam svg { width: 24px; height: 24px; fill: rgba(255,255,255,.6); }
+  #cam.on { background: rgba(255,255,255,.16); } #cam.on svg { fill: rgba(255,255,255,.95); }
+  /* (782) his camera badge; 785: only with SIDE BUTTONS: ART */ body.badgeart #cam { width: 54px !important; height: 54px !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: url(images/ui/cam_btn.webp) center/contain no-repeat !important; } body.badgeart #cam svg { display: none; } body.badgeart #cam.on { filter: none; opacity: 1 !important; } body.badgeart #gog { bottom: calc(env(safe-area-inset-bottom) + 34% - 60px) !important; }
+  #inv { position: fixed; left: calc(env(safe-area-inset-left) + 68px); bottom: calc(env(safe-area-inset-bottom) + 34% + 48px); z-index: 6; width: 40px; height: 40px; border-radius: 20px;
+    display: flex; align-items: center; justify-content: center; background: rgba(10,14,10,.22); border: 1px solid rgba(255,255,255,.22); touch-action: none; }
+  #inv svg { width: 20px; height: 20px; fill: rgba(255,255,255,.6); } #inv.on { background: rgba(255,255,255,.16); } #inv.on svg { fill: rgba(255,255,255,.95); }
+  body.selecting #inv { display: none !important; }
+  #ctrl, #look { position: fixed; left: calc(env(safe-area-inset-left) + 14px); z-index: 6; width: 48px; height: 40px; border-radius: 20px;
+    display: flex; align-items: center; justify-content: center; background: rgba(10,14,10,.22); border: 1px solid rgba(255,255,255,.22); touch-action: none; }
+  #ctrl { bottom: calc(env(safe-area-inset-bottom) + 34% + 48px); } #look { bottom: calc(env(safe-area-inset-bottom) + 34% + 96px); }
+  /* (build 388, his: "the middle icon has a button next to it that INVERTS it -- I want that gone, it should be in a menu"): RIGHT STICK (#ctrl) and
+     INVERT TURN (#inv) live only in OPTIONS now (the settings card's RIGHT STICK / INVERT TURN rows); GLOW LOOK (#look) drops into the gap */
+  /* (build 391, his revised plan): the left column keeps only the CAMERA SWITCH; the STAR (the KORAJIN render look, now the default -- OPTIONS >
+     TOON LOOK) and the twin-aim camera lock are gone */
+  #ctrl, #inv, #look { display: none !important; }
+  /* (build 429) THE TOP HUD STACK (src/08_select.js hudLayout): health, then POWER + VOLTS, then the zone readouts; under the BUILD / MENU row on a
+     phone, between them on a wide screen. The time-of-day pill is off the play HUD (OPTIONS > TIME) */
+  /* (build 478, his: "I wanted it bigger on DESKTOP, and it is; it's too big on MOBILE"): the bar + badges sizes -- PHONES (default: touch / small
+     screens, portrait + landscape) ~65% of build 465; a DESKTOP (a fine pointer, 900 px+) keeps 465's size exactly */
+  :root { --hudw: clamp(180px, 56vw, 250px); --hudsw: calc(var(--hudw) * .49); --hudvf: clamp(10px, 1.6vh, 13px); --hstack: 2px; --hline: 4px;
+    --stackw: clamp(170px, 50vw, 215px); --below: calc(env(safe-area-inset-top) + 10px + var(--stackw) * var(--stackar, .4917)); } /* (495) his top-left stack's width; --below: just under it */ /* (481) his frame art: the HEALTH frame's width, the POWER / VOLTS frames' width, their numbers */
+  @media (pointer: fine) and (min-width: 900px) { :root { --hudw: clamp(300px, 27vw, 420px); --hudvf: clamp(14px, 2vh, 19px); --hstack: 4px; --stackw: clamp(320px, 24vw, 440px); } }
+  /* (495) HIS TOP-LEFT STACK (04_enemies.js hudStack): health / power / volts in one image, the values under its windows; BUILD, the FPS chip and the
+     power-up chips step down under it; the zone row (cube switches...) sits under them on a phone, top-centre on a wide screen */
+  #hudstack { position: fixed; left: calc(env(safe-area-inset-left) + 6px); top: calc(env(safe-area-inset-top) + 6px); width: var(--stackw); aspect-ratio: 1743 / 857; z-index: 20; pointer-events: none; display: none; }
+  #hudstack > img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  body:not(.selecting) #build { top: var(--below); }
+  body.stackfold:not(.selecting) #build { top: calc(env(safe-area-inset-top) + 44px); } body.stackfold #hudtop { top: calc(env(safe-area-inset-top) + 108px) !important; } /* (568) the stack folded into its pill: BUILD / MENU step up */
+  body.stackfold:not(.selecting) #hud { top: calc(env(safe-area-inset-top) + 74px) !important; }
+  /* (564) THE TOP-RIGHT: the map in the corner (11b_map.js), MENU just left of it (smaller), REBUILD off the HUD (the R key / DEBUG panel), the FPS pill
+     under MENU, the landscape weapon row under the map */
+  #reset { display: none !important; }
+  /* (778) HIS TOP HUD (11b_map THUD): the old map frame / pill, the MENU button and the stack's pills step aside; the stack is his whole bar */
+  body.thud #hud, body.thud #stackpill, body.thud:not(.thudrim) #mapframe, body.thud:not(.thudrim) #mappill, body.thud:not(.thudrim) #mapexpand { display: none !important; } /* (784) OLD RIM keeps the old map frame */
+  body.thud #hudstack, #thudmap { opacity: var(--thudop, .7); } /* (785) TOP HUD OPACITY (perf DEBUG): the screen stays bare */
+  /* (build 568, his: "MENU floating randomly -- put it UNDER the BUILD number ... a little transparency on all the HUD ... bring the map down so its top
+     aligns with the top of the health bar"): MENU under BUILD in the left column (the power-up chips + zone row step down), HUD opacity var(--hudop)
+     (perf LOOK > HUD OPACITY), the map's top at the health frame's top, tap-to-pill folds (08_select.js HPILL) */
+  body:not(.selecting) #hud { left: calc(env(safe-area-inset-left) + 10px) !important; right: auto !important; top: calc(var(--below) + 30px) !important; }
+  #hudstack, #wswap, #bombbtn, #minimap, #mappill, #hud, #mapframe, .hpill, #cam { opacity: var(--hudop, .85); }
+  #minimap, #mappill, #mapframe { top: calc(env(safe-area-inset-top) + 6px + var(--stackw) * var(--stackar, .47) * .015) !important; } /* (582) the frame's first solid row = the health frame's (measured: within ~.5 px) */
+  @media (orientation: portrait) { #hudtop { top: calc(var(--below) + 64px) !important; } }
+  .hpill { position: fixed; z-index: 21; display: none; align-items: center; gap: 5px; height: 30px; padding: 0 10px; border-radius: 15px; touch-action: none;
+    background: rgba(10,6,22,.55); border: 1px solid rgba(255,255,255,.28); color: #fff; font: 800 12px/1 system-ui, sans-serif; letter-spacing: .06em; }
+  .hpill svg { width: 16px; height: 16px; }
+  #railfold { position: absolute; width: 22px; height: 22px; border-radius: 11px; background: rgba(10,6,22,.55); border: 1px solid rgba(255,255,255,.3); color: #fff;
+    font: 900 13px/20px system-ui; text-align: center; touch-action: none; }
+  #wswap #railfold { left: 50%; top: -26px; margin-left: -11px; } @media (orientation: landscape) { #wswap #railfold { left: -26px; top: 50%; margin: -11px 0 0 0; } }
+  /* QUARTER map: MENU tucks into the empty bottom-left corner of the map's square (outside the arc); ROUND map: MENU left of it */
+  #hud { right: calc(env(safe-area-inset-right) + var(--mapw, 10px)) !important; top: calc(env(safe-area-inset-top) + 4px) !important; }
+  #hud button { padding: 5px 9px !important; font-size: 11px !important; }
+  /* (his MENU art, 773) */ #hud #menu { width: 112px; height: 30px; padding: 0 !important; font-size: 0 !important; color: transparent; background: url(images/ui/menu_btn.webp) center/contain no-repeat !important; border: 0 !important; box-shadow: none !important; }
+  #fpschip { right: calc(env(safe-area-inset-right) + 6px) !important; top: calc(env(safe-area-inset-top) + var(--maph, 46px) + 2px) !important; max-width: 46vw; white-space: normal; }
+  /* (build 708) the 578 landscape rule (left 118px + right:auto !important) fought the 540 rule below (left:auto !important): left AND right both auto, so the chip fell to its static spot off-screen. Gone: landscape uses the portrait spot (top-right, under the map). */
+  @media (orientation: portrait) { #hudtop { left: calc(env(safe-area-inset-left) + 10px) !important; transform: none !important; align-items: flex-start !important; } } /* the zone row under the stack, clear of the map */
+  #fpschip { left: auto !important; right: calc(env(safe-area-inset-right) + 10px); text-align: right; z-index: 30 !important; } /* (his, 540: top-right under MENU / REBUILD, and shown over the open debug panel) -- top set in fpsChip */
+  #hudtop { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 50px); transform: translateX(-50%); display: none; flex-direction: column; align-items: center;
+    gap: var(--hstack); z-index: 20; pointer-events: none; }
+  #hudline { display: flex; gap: var(--hline); align-items: center; } #hudzone { display: flex; flex-direction: column; align-items: center; gap: 4px; } #hudzone:empty { display: none; }
+  #time { display: none !important; }
+  #hudtop { top: calc(var(--below) + 26px); } /* (495) portrait: under the stack + BUILD row */
+  @media (orientation: landscape) { #hudtop { top: calc(env(safe-area-inset-top) + 10px); } }
+  /* (build 396, his: "the weapon select is good on the RIGHT ... the grenade should be its own button just BELOW the rail"): the rail is back on the right,
+     GUNS ONLY (its grenade slot hidden -- the grenade button under it, 06_audio_input.js); a little higher in portrait to make room below it */
+  #wswap { bottom: calc(env(safe-area-inset-bottom) + 34% + 30px); } #wswap [data-w=grenade] { display: none; }
+  #ctrl svg, #look svg { width: 22px; height: 22px; fill: rgba(255,255,255,.6); }
+  #ctrl.on, #look.on { background: rgba(255,255,255,.16); } #ctrl.on svg, #look.on svg { fill: rgba(255,255,255,.95); }
+  body.selecting #cam, body.selecting #ctrl { display: none; }
+  #fuel { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 10px); transform: translateX(-50%); width: 34vw; max-width: 260px; height: 8px;
+    border-radius: 5px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.3); z-index: 5; pointer-events: none; }
+  #fuel > div { height: 100%; width: 100%; border-radius: 4px; background: #6fd8ff; }
+  #fuel.low > div { background: #ff8a3c; }
+  #fuel.on { border-color: rgba(255,200,120,.9); }
+  #fuel span { position: absolute; left: 50%; top: 11px; transform: translateX(-50%); font: 700 10px system-ui, sans-serif; color: rgba(255,255,255,.75); letter-spacing: .1em; }
+  /* CHARACTER SELECT: the world stays live behind it; the picked character stands in a close front view */
+  #select { position: fixed; inset: 0; z-index: 8; display: none; pointer-events: none;
+    background: radial-gradient(ellipse 80% 70% at 50% 50%, rgba(0,0,0,0) 55%, rgba(20,4,40,.5) 100%); }
+  body.selecting #select { display: block; }
+  body.selecting #time { display: none; } /* (build 169) the start screen is always night */
+  body.selecting #hud, body.selecting #wswap, body.selecting #hint, body.selecting #pads, body.selecting #fuel { display: none !important; }
+  body.selecting #minimap, body.selecting #mapframe, body.selecting #mappill, body.selecting #mapexpand, body.selecting #thudmap, body.selecting #bigmap, body.selecting #hudstack, body.selecting #stackpill, body.selecting #railpill, body.selecting #railfold, body.selecting #hudpill, body.selecting #bombbtn, body.selecting #pwrail, body.selecting #xhair, body.selecting #xh2, body.selecting #gog, body.selecting #equipprompt, body.selecting #bikeprompt, body.selecting #hp { display: none !important; } /* (867, his: 'the minimap frame shows on the start screen behind the logo') every gameplay HUD piece off until play starts */
+  /* POWER JACKED (his logo, build 75): the logo floats; neon controls -- cyan arrows, a magenta-to-cyan PLAY; glows are box-shadows on a
+     one-off screen (never CSS filters: iOS re-rasterises those every repaint) */
+  #select .title { position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 4%); width: min(92vw, 560px); transform: translateX(-50%);
+    animation: logoFloat 4.2s ease-in-out infinite; pointer-events: none; }
+  @keyframes logoFloat { 0%, 100% { transform: translateX(-50%) translateY(0) rotate(-1.2deg); } 50% { transform: translateX(-50%) translateY(6px) rotate(.6deg); } }
+  #select .row { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 25.5%); display: flex; align-items: center; justify-content: center; gap: 18px; }
+  #selname { min-width: 150px; text-align: center; color: #fff; font: 900 26px/1 system-ui, sans-serif; letter-spacing: .22em; font-style: italic;
+    text-shadow: 0 0 10px rgba(54,244,255,.85), 2px 2px 0 #ff3ad2; }
+  #select button { pointer-events: auto; touch-action: none; }
+  /* (1129) his hero NAME CARDS in place of the name text: scaled to the room between the arrows, never cropped (contain), capped in height for landscape */
+  #selcard { display: none; width: min(calc(100vw - 150px), 440px, 45vh); height: auto; aspect-ratio: 3 / 1; object-fit: contain; pointer-events: none; user-select: none;
+    filter: none; border-radius: 6px; box-shadow: 0 0 18px rgba(255,58,210,.45), 0 0 6px rgba(54,244,255,.5); }
+  body.namecard #selcard { display: block; }
+  body.ncard3d #selcard { visibility: hidden; } /* (08e) the 3-D name card on the plinth stands in for it (perf NAME CARD) */
+  body.namecard #selname { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); min-width: 0; }
+  body.namecard #select .row { gap: 10px; }
+  /* (1224, his: "the back button is on the rotating set of buttons -- confusing; we need a back button that's always there") the FIXED BACK: one spot on every
+     ring-menu screen, top-left under the BUILD badge and left of the CYANIDE logo; the arrows' look (a cyan ring), no filter */
+  #fixback { position: absolute; left: calc(env(safe-area-inset-left) + 8px); top: calc(env(safe-area-inset-top) + 40px); width: 48px; height: 48px; border-radius: 50%; border: 2px solid #36f4ff;
+    background: rgba(12,6,30,.6); color: #36f4ff; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 1px; padding: 0; z-index: 30; pointer-events: auto; touch-action: none;
+    box-shadow: 0 0 14px rgba(54,244,255,.55), inset 0 0 10px rgba(54,244,255,.3); font: 900 9px/1 system-ui, sans-serif; letter-spacing: .08em; }
+  #fixback svg { width: 18px; height: 18px; display: block; } #fixback:active { transform: scale(.92); }
+  body.fixback #fixback { display: flex; }
+  /* (1234, his art: "arrows for the left and right arrows on the start screen / the wheel of menu options") MENU ARROWS ART: his chunky gunmetal + pink arrows on the
+     hero arrows (#selprev / #selnext) and the ring's left / right (.rarr, placed on the wheel's arrow spots each frame). Press = a quick scale-down + the baked
+     LIT copy faded in (no filter). Perf LOOK: MENU ARROWS ART / RING (santa.marrows) */
+  body.artarrows #selprev, body.artarrows #selnext, .rarr { width: 66px; height: 51px; border: 0; border-radius: 0; box-shadow: none; color: transparent; font-size: 0; position: relative;
+    background: center / contain no-repeat; transition: transform .09s; -webkit-tap-highlight-color: transparent; padding: 0; }
+  body.artarrows #selprev, .rarr.l { background-image: url(./images/ui/arrow_left.webp); } body.artarrows #selnext, .rarr.r { background-image: url(./images/ui/arrow_right.webp); }
+  body.artarrows #selprev::after, body.artarrows #selnext::after, .rarr::after { content: ''; position: absolute; inset: 0; background: center / contain no-repeat; opacity: 0; transition: opacity .12s; }
+  body.artarrows #selprev::after, .rarr.l::after { background-image: url(./images/ui/arrow_left_lit.webp); } body.artarrows #selnext::after, .rarr.r::after { background-image: url(./images/ui/arrow_right_lit.webp); }
+  body.artarrows #selprev:active, body.artarrows #selnext:active, .rarr:active, body.artarrows #selprev.press, body.artarrows #selnext.press, .rarr.press { transform: scale(.88); }
+  body.artarrows #selprev:active::after, body.artarrows #selnext:active::after, .rarr:active::after, body.artarrows #selprev.press::after, body.artarrows #selnext.press::after, .rarr.press::after { opacity: 1; }
+  .rarr { position: absolute; z-index: 6; display: none; pointer-events: auto; touch-action: none; transform-origin: 50% 50%; margin: -25px 0 0 -33px; }
+  body.ringarr .rarr { display: block; }
+  /* (1237, his BACK art) the fixed BACK wears his graffiti BACK plate (151 x 44: an easy tap), placed under the CYANIDE logo (its live rect, rarrTick/backfTick) -- too wide
+     for the slot beside it; press = a squash + the baked lit copy */
+  body.artarrows #fixback { width: 151px; height: 44px; border: 0; border-radius: 0; box-shadow: none; background: url(./images/ui/back_btn.webp) center / contain no-repeat; }
+  body.artarrows #fixback svg, body.artarrows #fixback span { display: none; }
+  body.artarrows #fixback::after { content: ''; position: absolute; inset: 0; background: url(./images/ui/back_btn_lit.webp) center / contain no-repeat; opacity: 0; transition: opacity .12s; }
+  body.artarrows #fixback:active::after, body.artarrows #fixback.press::after { opacity: 1; } body.artarrows #fixback:active, body.artarrows #fixback.press { transform: scale(.9); }
+  /* (1446, his new BACK art: images/ui/back_btn_new.webp, cropped tight, its drop shadow baked in) top-left, tucked against the CYANIDE logo's left edge (his comp:
+     images/feedback/colin_back_button_comp_select.webp). Perf LOOK: BACK ART NEW / OLD (body.backnew) */
+  body.backnew #fixback { width: 106px; height: 42px; border: 0; border-radius: 0; box-shadow: none; background: url(./images/ui/back_btn_new.webp) center / contain no-repeat; top: calc(env(safe-area-inset-top) + 38px); left: calc(env(safe-area-inset-left) + 4px); }
+  body.backnew #fixback svg, body.backnew #fixback span { display: none; }
+  body.backnew #fixback::after { content: ''; position: absolute; inset: 0; background: url(./images/ui/back_btn_new_lit.webp) center / contain no-repeat; opacity: 0; transition: opacity .12s; }
+  body.backnew #fixback:active::after, body.backnew #fixback.press::after { opacity: 1; } body.backnew #fixback:active, body.backnew #fixback.press { transform: scale(.9); }
+  @media (orientation: landscape) { body.backnew #fixback { top: calc(env(safe-area-inset-top) + 34px); } }
+  /* (1446, his: "don't show the build number on the start / select screens"; in game only behind the debug menu) the BUILD badge is a tiny unlabelled PILL (top-left
+     corner, out of footage); tap it = the perf panel as before, and while the panel is open it shows BUILD n. The boot / loading screen keeps its own BUILD label */
+  #build:not(.full) { font-size: 0; padding: 0; width: 22px; height: 8px; border-radius: 4px; opacity: .5; background: rgba(40,255,255,.35); }
+  #build:not(.full)::before { content: ''; position: absolute; left: -10px; right: -10px; top: -12px; bottom: -14px; } /* a thumb-sized tap target round the little pill */
+  /* (1237, his: "the arrows don't move at all -- a little pulse, or a WAVE going through them in the arrow's direction that lights them up, like little chevrons")
+     ARROW FX, compositor-only: a slow pulse (the `scale` property -- the press keeps `transform`) + the lit copy breathing (::before opacity), and a light WAVE:
+     a soft-edged window (.wv, a static mask on itself) slides across the arrow in its pointing direction while the lit copy inside it (.wvi) counter-slides, so
+     the light stays registered on the art. Transforms + opacity only. Perf LOOK: ARROW FX (santa.arrowfx) */
+  .wv { display: none; position: absolute; left: 0; top: 0; width: 42%; height: 100%; overflow: hidden; pointer-events: none; will-change: transform;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%, #000 60%, transparent); mask-image: linear-gradient(90deg, transparent, #000 40%, #000 60%, transparent); }
+  .wvi { position: absolute; left: 0; top: 0; width: 238.1%; height: 100%; background: center / contain no-repeat; will-change: transform; }
+  body.arrowfx.artarrows #selprev .wv, body.arrowfx.artarrows #selnext .wv, body.arrowfx .rarr .wv { display: block; }
+  body.artarrows #selprev .wvi, .rarr.l .wvi { background-image: url(./images/ui/arrow_left_lit.webp); } body.artarrows #selnext .wvi, .rarr.r .wvi { background-image: url(./images/ui/arrow_right_lit.webp); }
+  @keyframes wvR { 0% { transform: translateX(-100%); } 62%, 100% { transform: translateX(240%); } } @keyframes wviR { 0% { transform: translateX(42%); } 62%, 100% { transform: translateX(-100.8%); } }
+  @keyframes wvL { 0% { transform: translateX(240%); } 62%, 100% { transform: translateX(-100%); } } @keyframes wviL { 0% { transform: translateX(-100.8%); } 62%, 100% { transform: translateX(42%); } }
+  body.arrowfx #selnext .wv, body.arrowfx .rarr.r .wv { animation: wvR 1.7s cubic-bezier(.45,0,.55,1) infinite; } body.arrowfx #selnext .wvi, body.arrowfx .rarr.r .wvi { animation: wviR 1.7s cubic-bezier(.45,0,.55,1) infinite; }
+  body.arrowfx #selprev .wv, body.arrowfx .rarr.l .wv { animation: wvL 1.7s cubic-bezier(.45,0,.55,1) infinite .45s; } body.arrowfx #selprev .wvi, body.arrowfx .rarr.l .wvi { animation: wviL 1.7s cubic-bezier(.45,0,.55,1) infinite .45s; }
+  @keyframes arPulse { 0%, 100% { scale: 1; } 50% { scale: 1.04; } } @keyframes arGlow { 0%, 100% { opacity: 0; } 50% { opacity: .32; } }
+  body.arrowfx.artarrows #selprev, body.arrowfx.artarrows #selnext, body.arrowfx .rarr { animation: arPulse 1.6s ease-in-out infinite; } body.arrowfx.artarrows #selprev, body.arrowfx .rarr.l { animation-delay: .8s; }
+  body.artarrows #selprev::before, body.artarrows #selnext::before, .rarr::before { content: ''; position: absolute; inset: 0; background: center / contain no-repeat; opacity: 0; pointer-events: none; }
+  body.artarrows #selprev::before, .rarr.l::before { background-image: url(./images/ui/arrow_left_lit.webp); } body.artarrows #selnext::before, .rarr.r::before { background-image: url(./images/ui/arrow_right_lit.webp); }
+  body.arrowfx.artarrows #selprev::before, body.arrowfx.artarrows #selnext::before, body.arrowfx .rarr::before { animation: arGlow 1.6s ease-in-out infinite; } body.arrowfx.artarrows #selprev::before, body.arrowfx .rarr.l::before { animation-delay: .8s; }
+  body.artarrows #select #selprev, body.artarrows #select #selnext { width: 66px !important; height: 51px !important; border-radius: 0 !important; } /* (1234) over the older size rules: the tap target stays >= 44 px */
+  @media (min-aspect-ratio: 1/1) { body.artarrows #select #selprev, body.artarrows #select #selnext { width: 58px !important; height: 45px !important; } }
+  body.artarrows #selcard { width: min(calc(100vw - 172px), 440px, 45vh); } /* room for the wider art arrows (66 px + gaps) on a 390 px phone */
+  #selprev, #selnext { width: 50px; height: 50px; border-radius: 50%; border: 2px solid #36f4ff; background: rgba(12,6,30,.55); color: #36f4ff; font-size: 17px;
+    box-shadow: 0 0 14px rgba(54,244,255,.55), inset 0 0 10px rgba(54,244,255,.3); }
+  /* START (his button art, build 76): the image IS the button -- a slow breathing scale, a squash on press */
+  /* his BOT drawing on the title (until it is 3-D): floats at her shoulder, bobbing + a slow sway (transform only -- no CSS filters) */
+  /* (532) HIS PAINTED CYANIDE on the title (08_select.js TART places it on the stand each frame): a slow breathe + float, a soft pulsing glow behind */
+  #selart { position: absolute; display: none; pointer-events: none; transform-origin: 50% 100%; }
+  #selart img { display: block; width: 100%; height: 100%; animation: tartBreathe 4.2s ease-in-out infinite; transform-origin: 50% 100%; }
+  #selart .glow { position: absolute; left: 10%; right: 10%; top: 4%; bottom: 2%; border-radius: 50%; background: radial-gradient(ellipse, rgba(255,60,180,.32), rgba(255,60,180,0) 70%); animation: tartGlow 3.1s ease-in-out infinite; }
+  @keyframes tartBreathe { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-1.2%) scale(1.012, 1.018); } }
+  @keyframes tartGlow { 0%, 100% { opacity: .55; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.04); } }
+  #selbot { position: absolute; right: 4%; top: 27%; width: min(26vw, 150px); pointer-events: none; animation: botBob 3.2s ease-in-out infinite; }
+  @keyframes botBob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-14px) rotate(2.5deg); } }
+  @media (orientation: landscape) { #selbot { right: auto; left: 40%; top: 18%; width: min(14vw, 150px); } }
+  #selplay { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 12%); width: min(78vw, 380px); padding: 0; border: 0; background: none;
+    transform: translateX(-50%); animation: startPulse 2.2s ease-in-out infinite; -webkit-tap-highlight-color: transparent; }
+  #selplay img { display: block; width: 100%; height: auto; pointer-events: none; transition: transform .08s; }
+  #selplay:active img { transform: scale(.92); }
+  @keyframes startPulse { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.045); } }
+  body.selecting #look, body.selecting #cam, body.selecting #ctrl, body.selecting #inv { display: none !important; }
+  /* the MENU ROW (his concept, build 82): three neon octagon-cut buttons under START; SETTINGS opens a card */
+  #selmenu { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 2.5%); display: flex; gap: 12px; }
+  #selmenu button { width: 84px; height: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #e9fbff;
+    background: rgba(18,10,34,.78); border: 2px solid #36f4ff; clip-path: polygon(12% 0, 88% 0, 100% 18%, 100% 82%, 88% 100%, 12% 100%, 0 82%, 0 18%);
+    font: 800 10px/1 system-ui, sans-serif; letter-spacing: .12em; box-shadow: inset 0 0 14px rgba(54,244,255,.35); }
+  /* (792) five buttons fit a 390 px phone */ #selmenu { gap: min(12px, 2vw); } #selmenu button { width: min(84px, 17.5vw) !important; }
+  #selmenu button:active { background: rgba(54,244,255,.25); }
+  #selmenu svg { width: 24px; height: 24px; }
+  #toast { position: absolute; left: 50%; bottom: 16%; transform: translateX(-50%); padding: 8px 16px; border-radius: 8px; background: rgba(18,10,34,.85); color: #fff;
+    font: 700 12px system-ui, sans-serif; letter-spacing: .1em; opacity: 0; transition: opacity .25s; pointer-events: none; border: 1px solid #ff3ad2; }
+  #toast.on { opacity: 1; }
+  #settings { position: fixed; inset: 0; z-index: 23; /* (his, 1263: OPTIONS opened UNDER the pause card and the HUD, so DEBUG MENU was unreachable) */ display: none; align-items: center; justify-content: center; background: rgba(8,4,18,.55); }
+  #settings.on { display: flex; }
+  #settings .card { width: min(92vw, 420px); padding: 16px 16px 20px; background: rgba(20,10,36,.96); border: 2px solid #ff3ad2; border-radius: 14px; color: #fff;
+    box-shadow: 0 0 30px rgba(255,58,210,.35); font: 700 12px system-ui, sans-serif; letter-spacing: .1em; }
+  /* (788, his: the menu doesn't fit in landscape) the card scrolls inside the screen */ #settings .card { max-height: calc(100vh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; box-sizing: border-box; }
+  /* (792, his: "a SANDBOX button on the start screen -- all our sandboxes / test levels in there") */
+  #sandboxes { position: fixed; inset: 0; z-index: 23; display: none; align-items: center; justify-content: center; background: rgba(8,4,18,.55); }
+  #sandboxes.on { display: flex; }
+  #sandboxes .card { width: min(92vw, 440px); max-height: calc(100dvh - 24px); overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; box-sizing: border-box; padding: 16px 16px 20px; background: rgba(20,10,36,.96); border: 2px solid #36f4ff; border-radius: 14px; color: #fff; font: 700 12px system-ui, sans-serif; letter-spacing: .1em; }
+  #sandboxes .hd { display: flex; justify-content: space-between; align-items: center; font: 900 italic 20px system-ui, sans-serif; letter-spacing: .2em; color: #36f4ff; margin-bottom: 10px; }
+  #sandboxes .hd button { padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.4); background: none; color: #fff; font: 800 12px system-ui, sans-serif; }
+  #sandboxes .sbx { display: block; width: 100%; text-align: left; margin: 8px 0 0; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(54,244,255,.45); background: rgba(54,244,255,.07); color: #fff; font: 900 14px system-ui, sans-serif; letter-spacing: .14em; }
+  #sandboxes .sbx small { display: block; margin-top: 4px; font: 600 11px system-ui, sans-serif; letter-spacing: .04em; color: #bfe9f0; opacity: .85; }
+  #settings .hd { display: flex; justify-content: space-between; align-items: center; font: 900 italic 20px system-ui, sans-serif; letter-spacing: .2em; color: #36f4ff; margin-bottom: 10px; }
+  #setclose { background: none; border: 0; color: #fff; font-size: 28px; line-height: 1; }
+  #settings .r { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.08); }
+  #settings .r span { flex: 1; color: #f3d6ff; }
+  #settings .r button { padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(54,244,255,.5); background: rgba(54,244,255,.08); color: #bff9ff; font: 800 11px system-ui, sans-serif; letter-spacing: .08em; }
+  #settings .r button.on { background: #36f4ff; color: #14081f; border-color: #36f4ff; }
+  #settings input[type=range] { flex: 1.4; accent-color: #ff3ad2; }
+  /* (build 652) HIS MOON BACKDROP (08 TQM): the hero stands on the art's skull pad (73 % down), so the controls sit BELOW her feet, a size down, and the
+     logo is smaller and top-LEFT (the moon is top right) -- clear of the tallest hero's head (ROBOTHEAD) and of the moon */
+  @media (orientation: portrait) {
+    body.tqmoon #select .title { width: min(70vw, 420px); top: calc(env(safe-area-inset-top) + 2.5%); } /* (build 654, his: 'why is the title not centered? it looks bad') centred again, the smaller size kept */
+    body.tqmoon #select .row { bottom: calc(env(safe-area-inset-bottom) * .5 + 18.5%); gap: 14px; }
+    body.tqmoon #selname { font-size: 21px; min-width: 130px; }
+    body.tqmoon #selprev, body.tqmoon #selnext { width: 40px; height: 40px; font-size: 14px; }
+    body.tqmoon #selplay { width: min(60vw, 290px); bottom: calc(env(safe-area-inset-bottom) * .5 + 8.6%); }
+    body.tqmoon #selmenu { bottom: calc(env(safe-area-inset-bottom) * .5 + 1.4%); gap: 9px; }
+    body.tqmoon #selmenu button { width: 74px; height: 50px; }
+    /* (build 666) centred WITHOUT a percentage translate (iOS froze the animated translateX(-50%) at the old width): auto margins + keyframes with no X */
+    body.tqmoon #select .title { left: 0; right: 0; margin: 0 auto; animation-name: logoFloatL; }
+    body.tqmoon #selplay { left: 0; right: 0; margin: 0 auto; animation-name: startPulseC; }
+  }
+  @keyframes startPulseC { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+  /* (build 656) WIDE: his wide art -- the hero centred on its pad, the moon upper right; so the logo + controls are a LEFT column (over the blossom /
+     the left platforms), clear of the moon and of every hero's head */
+  @media (orientation: landscape) {
+    body.tqmoon #select { --cx: 19%; --lw: min(30vw, 50vh, 420px); --pw: min(20vw, 30vh, 280px); --bh: clamp(34px, 4.6vh, 46px); }
+    body.tqmoon #select .title { left: var(--cx); top: 5%; width: var(--lw); }
+    body.tqmoon #select .row { left: var(--cx); top: calc(5% + var(--lw) * .394 + 3vh); }
+    body.tqmoon #selprev, body.tqmoon #selnext { width: var(--bh); height: var(--bh); }
+    body.tqmoon #selname { font-size: clamp(16px, 2.6vh, 24px); min-width: 120px; }
+    body.tqmoon #selplay { left: var(--cx); width: var(--pw); top: calc(5% + var(--lw) * .394 + 3vh + var(--bh) + 3vh); }
+    body.tqmoon #selmenu { left: var(--cx); gap: 8px; top: calc(5% + var(--lw) * .394 + 3vh + var(--bh) + 3vh + var(--pw) * .327 + 3vh); }
+    body.tqmoon #selmenu button { width: clamp(58px, 7.4vh, 84px); height: clamp(46px, 6vh, 62px); }
+  }
+  @keyframes logoFloatL { 0%, 100% { transform: translateY(0) rotate(-1.2deg); } 50% { transform: translateY(6px) rotate(.6deg); } }
+  /* (build 208, his: "on desktop the START button is huge, everything is huge, the arrangement is really weird"): WIDE = two halves -- she
+     stands on her pad in the left half (the camera frames her there, SELW), and ONE centred column on the right holds the logo, the character
+     picker, START and the menu row, each sized off the window's height as well as its width so a 1440x900 / 1920x1080 window reads calm */
+  @media (orientation: landscape) {
+    #select { --cx: min(71%, calc(100% - min(21vw, 280px) - 20px)); } /* (build 445) the right column's centre, never letting the 560 px panel / the logo run off the right edge */
+    #select .title { left: var(--cx); right: auto; top: 11%; width: min(40vw, 68vh, 600px); transform: translateX(-50%); }
+    #select .row { left: var(--cx); right: auto; width: auto; bottom: auto; top: calc(11% + min(40vw, 68vh, 600px) * .394 + 3vh); transform: translateX(-50%); gap: 14px; }
+    #selname { font-size: clamp(18px, 2.8vh, 26px); min-width: 130px; }
+    #selprev, #selnext { width: clamp(36px, 5vh, 48px); height: clamp(36px, 5vh, 48px); font-size: 15px; }
+    #selplay { left: var(--cx); width: min(24vw, 36vh, 340px); bottom: auto; top: calc(11% + min(40vw, 68vh, 600px) * .394 + 3vh + clamp(36px, 5vh, 48px) + 4vh); }
+    #selmenu { left: var(--cx); right: auto; transform: translateX(-50%); bottom: auto; gap: 10px;
+      top: calc(11% + min(40vw, 68vh, 600px) * .394 + 3vh + clamp(36px, 5vh, 48px) + 4vh + min(24vw, 36vh, 340px) * .327 + 4vh); }
+    #selmenu button { width: clamp(70px, 8vh, 92px); height: clamp(52px, 6.4vh, 66px); }
+    #selbot { right: auto; left: 33%; top: 22%; width: min(10vw, 16vh, 140px); }
+    #toast { left: var(--cx); bottom: 6%; }
+  }
+  /* THE PLAY MENU (build 364, src/08_select.js MM): one dark-glass panel of big neon tiles -- PLAY / ONLINE / PRIVATE / SURVIVAL / CHARACTER;
+     START opens it, the picker + START + menu row step aside while it is up. Portrait: the lower half; wide: the right column under the logo */
+  #mm { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 3%); transform: translateX(-50%); width: min(94vw, 470px); max-height: 58vh;
+    display: none; flex-direction: column; gap: 8px; padding: 12px 12px 14px; box-sizing: border-box; pointer-events: auto; color: #e9fbff;
+    background: linear-gradient(160deg, rgba(30,14,58,.88), rgba(10,6,26,.9)); border: 2px solid rgba(54,244,255,.75); border-radius: 4px;
+    clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px);
+    box-shadow: inset 0 0 26px rgba(54,244,255,.18), inset 0 0 2px #ff3ad2; font: 800 12px/1.2 system-ui, sans-serif; letter-spacing: .1em; }
+  body.mm #mm { display: flex; }
+  body.mm #selplay, body.mm #selmenu, body.mm #select .row { display: none; }
+  #mm .mmhd { display: flex; align-items: center; gap: 12px; }
+  #mm .mmtt { flex: 1; font: 900 italic 22px/1 system-ui, sans-serif; letter-spacing: .2em; color: #fff; text-shadow: 0 0 10px rgba(54,244,255,.9), 2px 2px 0 #ff3ad2; text-align: right; }
+  #mm .mmback { padding: 8px 12px; color: #36f4ff; background: rgba(54,244,255,.08); border: 1px solid rgba(54,244,255,.6); border-radius: 3px; font: 800 12px/1 system-ui, sans-serif; letter-spacing: .14em; }
+  #mm .mmst { color: #ffb0ec; font-weight: 700; font-size: 11px; text-align: right; min-height: 0; } #mm .mmst:empty { display: none; }
+  #mm .mmbody { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; overflow-y: auto; overflow-x: hidden; }
+  #mm, #mm * { scrollbar-width: none; -ms-overflow-style: none; } #mm::-webkit-scrollbar, #mm *::-webkit-scrollbar { display: none; width: 0; height: 0; } /* (his: no scroll bars in the menu -- they flashed with the gamepad focus) */
+  #mm .tile { position: relative; min-width: 0; overflow: hidden; overflow-wrap: break-word; min-height: 64px; padding: 10px 12px 10px 46px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 4px;
+    text-align: left; color: #e9fbff; background: linear-gradient(135deg, rgba(54,244,255,.14), rgba(255,58,210,.08) 70%, rgba(20,8,40,.4)); border: 2px solid rgba(54,244,255,.8);
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); box-shadow: inset 0 0 16px rgba(54,244,255,.22); transition: transform .08s, background .12s; }
+  #mm .tile:active { transform: scale(.97); background: rgba(54,244,255,.3); }
+  #mm .tile b { font: 900 italic 16px/1.05 system-ui, sans-serif; letter-spacing: .08em; color: #fff; text-shadow: 0 0 8px rgba(54,244,255,.7); }
+  #mm .tile i { font-style: normal; font-weight: 700; font-size: 10px; letter-spacing: .08em; color: #bfeaff; opacity: .85; }
+  #mm .tile svg { position: absolute; left: 11px; top: 50%; width: 26px; height: 26px; margin-top: -13px; color: #36f4ff; }
+  #mm .tile.wide { grid-column: 1 / -1; }
+  #mm .tile.big { min-height: 84px; padding-left: 14px; } #mm .tile.big b { font-size: 26px; } #mm .tile.big.sm b { font-size: 18px; } #mm .tile.big b { color: #fff; text-shadow: 0 0 12px #36f4ff, 2px 2px 0 #ff3ad2; }
+  #mm .tile.hot { border-color: #ff3ad2; background: linear-gradient(135deg, rgba(255,58,210,.32), rgba(54,244,255,.14)); box-shadow: inset 0 0 18px rgba(255,58,210,.35); }
+  #mm .tile.hot b { font-size: 21px; } #mm .tile.hot svg { color: #ff8be6; }
+  #mm .tile.soon { border-color: rgba(160,150,190,.4); background: rgba(40,34,60,.55); box-shadow: none; }
+  #mm .tile.soon b, #mm .tile.soon i, #mm .tile.soon svg { color: #8c86a3; text-shadow: none; }
+  #mm .tile em { order: -1; margin-bottom: 1px; font: 900 9px/1 system-ui, sans-serif; letter-spacing: .16em; font-style: normal; color: #14081f; background: #ffb0ec; padding: 3px 6px; border-radius: 2px; }
+  #mm .mmpick { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 16px; padding: 8px 0; }
+  #mm .mmpick .arrow { width: 50px; height: 50px; border-radius: 50%; border: 2px solid #36f4ff; background: rgba(12,6,30,.55); color: #36f4ff; font-size: 17px; box-shadow: 0 0 12px rgba(54,244,255,.5); }
+  #mm .mmpick b { min-width: 150px; text-align: center; font: 900 italic 26px/1 system-ui, sans-serif; letter-spacing: .22em; text-shadow: 0 0 10px rgba(54,244,255,.85), 2px 2px 0 #ff3ad2; }
+  #mm .mmcode { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 0 4px; }
+  #mm .mmcode b { font: 900 46px/1 ui-monospace, monospace; letter-spacing: .3em; padding-left: .3em; color: #fff; text-shadow: 0 0 14px #36f4ff, 3px 3px 0 #ff3ad2; }
+  #mm .mmcode i { font-style: normal; color: #bfeaff; font-size: 11px; }
+  #mm .mmslots { align-items: center; padding: 12px; cursor: text; } #mm .mmslots .slots { display: flex; gap: 10px; }
+  #mm .mmslots span { width: 46px; height: 56px; display: flex; align-items: center; justify-content: center; font: 900 32px/1 ui-monospace, monospace; color: #fff;
+    background: rgba(8,4,20,.7); border: 2px solid rgba(54,244,255,.5); border-radius: 3px; }
+  #mm .mmslots span.cur { border-color: #fff; box-shadow: 0 0 12px #36f4ff; }
+  #mm .mmslots input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; border: 0; padding: 0; background: none; color: transparent; }
+  #mm .mmfind { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px 6px; text-align: center; }
+  #mm .mmfind b { font: 900 italic 20px/1 system-ui, sans-serif; letter-spacing: .18em; color: #fff; text-shadow: 0 0 10px #36f4ff; }
+  #mm .mmfind i { font-style: normal; font-weight: 700; font-size: 11px; color: #bfeaff; min-height: 14px; }
+  #mm .spin { width: 38px; height: 38px; border-radius: 50%; border: 3px solid rgba(54,244,255,.25); border-top-color: #36f4ff; border-right-color: #ff3ad2; animation: mmspin .8s linear infinite; }
+  @keyframes mmspin { to { transform: rotate(360deg); } }
+  @media (max-width: 430px) { #mm .tile { padding-right: 8px; } #mm .tile b { font-size: 14px; letter-spacing: .04em; } #mm .tile.big b { font-size: 24px; } #mm .tile.big.sm b { font-size: 16px; } }
+  body.gpnav #mm .gpf { outline: 3px solid #fff; outline-offset: -5px; background: rgba(54,244,255,.36); }
+  body.gpnav #mm .tile.gpf { transform: scale(1.02); }
+  @media (orientation: landscape) {
+    #mm { left: var(--cx); bottom: auto; top: calc(11% + min(40vw, 68vh, 600px) * .394 + 2vh); width: min(42vw, 560px); max-height: calc(86vh - min(40vw, 68vh, 600px) * .394); }
+    #mm .tile { min-height: clamp(52px, 8vh, 72px); } #mm .tile.big { min-height: clamp(60px, 10vh, 92px); }
+  }
+  /* GAMEPAD / KEYBOARD FOCUS (build 208, his: "on desktop I can't press START or change menus at all with the gamepad"): the d-pad / stick /
+     arrow keys move this highlight, A / Enter presses, B / Esc backs out (src/08_select.js) -- shown only once a pad or key has been used */
+  body.gpnav #selplay.gpf::after { content: ''; position: absolute; left: 12%; right: 12%; bottom: -12px; height: 4px; border-radius: 2px; background: #fff;
+    box-shadow: 0 0 12px 2px #36f4ff, 0 0 4px #ff3ad2; }
+  body.gpnav #selplay.gpf img { transform: scale(1.06); }
+  body.gpnav #select .row.gpf #selprev, body.gpnav #select .row.gpf #selnext { border-color: #fff; color: #fff; box-shadow: 0 0 18px #36f4ff, 0 0 6px #ff3ad2, inset 0 0 10px rgba(54,244,255,.5); }
+  body.gpnav #select .row.gpf #selname { color: #fff; text-shadow: 0 0 14px #36f4ff, 0 0 4px #fff, 2px 2px 0 #ff3ad2; }
+  body.gpnav #selmenu button.gpf { background: rgba(54,244,255,.42); border-color: #fff; color: #fff; }
+  body.gpnav #settings .gpf { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 14px #36f4ff; }
+  #padhint { position: absolute; left: var(--cx, 50%); transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 1.2%); display: none; white-space: nowrap;
+    color: rgba(233,251,255,.8); font: 700 11px/1 system-ui, sans-serif; letter-spacing: .12em; pointer-events: none; }
+  #padhint b { display: inline-block; min-width: 16px; padding: 2px 4px; margin: 0 3px 0 10px; border-radius: 9px; background: rgba(54,244,255,.22); border: 1px solid rgba(54,244,255,.6); color: #fff; text-align: center; }
+  body.gpnav #padhint { display: block; }
+  @media (orientation: portrait) { #padhint { display: none !important; } }
+  /* (1595, desktop pass 3: SELECT) html.dk = a desktop (wide + fine pointer): the select screen's fixed-pixel controls size from --dk (1.33 at 1920 x 1080); phones never match */
+  html.dk #padhint { font-size: calc(11px * var(--dk)); } html.dk #padhint b { min-width: calc(16px * var(--dk)); padding: calc(2px * var(--dk)) calc(4px * var(--dk)); border-radius: calc(9px * var(--dk)); }
+  html.dk body.flowfighter #select .title { width: min(26vw, calc(300px * var(--dk))) !important; }
+  html.dk body.flowfighter #flowtitle { top: calc(4% + min(26vw, calc(300px * var(--dk))) * .394 + 10px * var(--dk)) !important; }
+  html.dk body.flowfighter #flowtitle img.stl { width: min(20vw, calc(210px * var(--dk))); }
+  html.dk body.flowfighter #selcard { width: min(26vw, calc(300px * var(--dk))) !important; }
+  html.dk body.artarrows #select #selprev, html.dk body.artarrows #select #selnext { width: calc(58px * var(--dk)) !important; height: calc(45px * var(--dk)) !important; }
+  html.dk #selskin button { transform: scale(var(--dk)); } html.dk #selskin span { font-size: calc(11px * var(--dk)); } html.dk #selskin span small { font-size: calc(9px * var(--dk)); }
+  html.dk #flowgo { width: min(26vw, calc(300px * var(--dk))); }
+  html.dk .rarr { width: calc(66px * var(--dk)); height: calc(51px * var(--dk)); margin: calc(-25px * var(--dk)) 0 0 calc(-33px * var(--dk)); }
+  html.dk body.backnew #fixback { width: calc(106px * var(--dk)); height: calc(42px * var(--dk)); }
+  /* (1595) GAMEPAD FOCUS on the hero choice (08 fpadAct): up / down = HERO <-> SKIN <-> SELECT, a white ring + a neon glow (outline / box-shadow, never a filter) */
+  body.gpnav[data-fpad=hero] #select #selprev, body.gpnav[data-fpad=hero] #select #selnext { outline: 3px solid #fff; outline-offset: 4px; border-radius: 12px; box-shadow: 0 0 18px #36f4ff, 0 0 6px #ff3ad2; }
+  body.gpnav[data-fpad=skin] #selskin button { outline: 3px solid #fff; outline-offset: 3px; box-shadow: 0 0 14px #36f4ff, 0 0 5px #ff3ad2; }
+  body.gpnav[data-fpad=go] #flowgo { outline: 3px solid #fff; outline-offset: 5px; border-radius: 16px; box-shadow: 0 0 24px #36f4ff, 0 0 8px #ff3ad2; }
+  /* TIME OF DAY: a small see-through segmented pill under REBUILD */
+  #time { position: fixed; right: calc(env(safe-area-inset-right) + 10px); top: calc(env(safe-area-inset-top) + 48px); z-index: 6; display: flex; gap: 2px; padding: 3px;
+    border-radius: 18px; background: rgba(10,14,10,.22); border: 1px solid rgba(255,255,255,.22); touch-action: none; }
+  /* (build 148, his: "in wide screen the weapon rack / bomb button get pushed by accident -- move the day / night panel so they can move up"):
+     LANDSCAPE: the time pill goes to the top-left beside the BUILD tag, and the weapon rack climbs to just under MENU / REBUILD (the bomb
+     button follows its foot, main.js), clear of the right thumb */
+  @media (orientation: landscape) {
+    #time { right: auto; left: calc(env(safe-area-inset-left) + 92px); top: calc(env(safe-area-inset-top) + 3px); }
+    #wswap { bottom: auto; top: calc(env(safe-area-inset-top) + 50px); }
+    /* (his, build 322: "in widescreen that weapons menu is starting to get long again -- put that weapons menu left or right in wide screen ... that way it
+       stops encroaching on your ability to put your thumbs where they need to go"): a ROW along the top, under MENU / REBUILD, the ammo under each icon */
+    #wswap { top: calc(env(safe-area-inset-top) + var(--maph, 46px) + 2px + var(--stackw) * var(--stackar, .47) * .015); flex-direction: row; gap: 1px; padding: 3px 4px; }
+    #wswap .slot { width: 36px; height: 38px; align-items: flex-start; padding-top: 4px; box-sizing: border-box; }
+    #wswap svg { width: 28px; height: 17px; }
+    #wswap .ammo { right: auto !important; left: 50%; transform: translateX(-50%); bottom: 1px !important; }
+  }
+  #time .t { width: 34px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center; opacity: .4; }
+  #time .t.on { opacity: .95; background: rgba(255,255,255,.16); }
+  #time svg { width: 18px; height: 18px; fill: #fff; stroke: #fff; }
+  #pads { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
+  .pad { position: absolute; width: 130px; height: 130px; margin: -65px 0 0 -65px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.45); background: rgba(0,0,0,.12); display: none; }
+  .knob { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%;
+    background: rgba(255,255,255,.55); left: 65px; top: 65px; }
+  .pad.fire { border-color: rgba(255,140,60,.8); }
+  #hint { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 10px); transform: translateX(-50%); color: rgba(255,255,255,.85);
+    font: 600 12px/1.35 system-ui, sans-serif; text-align: center; text-shadow: 0 1px 2px #000; pointer-events: none; z-index: 3; white-space: nowrap; }
+  /* the LOADING SCREEN (build 145, his art: ui/loading_bg.webp + the transparent frame ui/loading_frame.webp; the pink fill is drawn here
+     under the frame's empty slot -- 20.85..79.1 % across, 65.1..70.2 % down -- so the real progress drives it) */
+  #load { position: fixed; inset: 0; z-index: 10; background: #0f0d19 url(./ui/loading_bg.webp) center top / cover no-repeat; color: #fff;
+    font: 700 14px system-ui, sans-serif; transition: opacity .45s; }
+  #load.out { opacity: 0; pointer-events: none; }
+  #lbuild { position: absolute; left: calc(env(safe-area-inset-left) + 10px); top: calc(env(safe-area-inset-top) + 8px); color: #2ff; font: 800 12px/1 system-ui, sans-serif;
+    letter-spacing: .08em; padding: 6px 9px; border-radius: 10px; background: rgba(8,6,20,.55); border: 1px solid rgba(54,244,255,.45); } /* (build 196) the build number on the loading screen */
+  /* (build 191, his) wide screens (desktop / landscape) get his wide painting; tall phones keep the portrait one */
+  @media (min-aspect-ratio: 1/1) { #load { background-image: url(./ui/loading_bg_wide.webp); background-position: center center; } }
+  /* (build 532, his new art: images/ui/loading_cyanide.webp) portrait: full-bleed, focused on her face + glowing hand; wide: the whole painting at full
+     height over a blurred, darkened copy of itself; a dark gradient under the bar keeps the BUILD / bar / text readable */
+  #load { background: #0f0d19; } /* (1601) NO default art: the boot loader gets the palm (loadArt), the play loader the PICKED hero's card -- the old default was the Cyan painting, which showed whenever an art was slow or missing */
+  @media (min-aspect-ratio: 1/1) { #load { background: #0f0d19 url(./images/ui/loading_pink_palm_wide.webp?v=100) 46% 64% / cover no-repeat; } /* (1215) his widescreen palm art (loadArt places it exactly) */ /* (541) his WIDE art, focal on her face + hand */
+    #load #lbar { left: auto; right: 3%; transform: none; width: min(40vw, 520px, 90vh); bottom: calc(env(safe-area-inset-bottom) + 2vh); } /* the bar bottom-right, clear of her face + hand */
+    #load.emb #lmsg { top: auto; bottom: calc(8px - 2vh); line-height: 14px; } /* (1586) ENTERING THE CITY: it hung under the (hidden) bar, off the bottom edge -- now its bottom sits 8 px above the safe area, title + hero cards */ }
+  #load::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 38%; pointer-events: none; background: linear-gradient(to top, rgba(8,4,18,.85), rgba(8,4,18,0)); }
+  #lbar, #lbuild { z-index: 1; }
+  #recbtn { position: absolute; left: calc(env(safe-area-inset-left) + 6px); bottom: calc(env(safe-area-inset-bottom) + 6px); width: 34px; height: 34px; z-index: 4; opacity: .22; transition: opacity .3s; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  #recbtn svg { width: 34px; height: 34px; transform: rotate(-90deg); } #recbtn .rt { fill: none; stroke: rgba(255,255,255,.35); stroke-width: 2; } #recbtn .ra { fill: none; stroke: #ff3a5c; stroke-width: 3; stroke-linecap: round; } #recbtn .rd { fill: rgba(255,255,255,.55); }
+  #recbtn.hold { opacity: 1; } #recbtn.armed { opacity: .85; } #recbtn.armed .rd { fill: #ff3a5c; } #recbtn.flash { opacity: 1; }
+  #recbtn .rl { position: absolute; left: 40px; bottom: 9px; white-space: nowrap; font: 800 10px/1 system-ui, sans-serif; letter-spacing: .14em; color: #ff8aa0; text-shadow: 0 1px 2px #000; }
+  html.recmode #lbuild, html.recmode #build, html.recmode #fpschip, html.recmode #treschip, html.recmode #tdbg, html.recmode #spkc { display: none !important; }
+  html.dk #lbuild { transform: scale(var(--dk)); transform-origin: 0 0; }
+  html.dk #build:not(.full) { transform: scale(var(--dk)); transform-origin: 0 0; } /* (1594) desktop: the BUILD pill scales too */
+  #lmsg.padhint { font: 800 13px/18px system-ui, sans-serif; letter-spacing: .28em; color: #7ff; opacity: .95; text-shadow: 0 0 6px rgba(40,255,255,.7), 0 1px 2px #000; } html.dk #lmsg.padhint { font-size: calc(13px * var(--dk)); line-height: calc(18px * var(--dk)); } /* (1594) the pad's START hint */ html.dk #load.emb #lmsg { font-size: calc(11px * var(--dk)); line-height: calc(14px * var(--dk)); } /* (1593) desktop: the loader's badge + caption scale with the screen */
+  #lbar { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 4vh); transform: translateX(-50%); width: min(94vw, 620px); aspect-ratio: 3 / 1; }
+  #lbar img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #lfill { position: absolute; left: 20.9%; top: 65.2%; height: 5%; width: 0; max-width: 58.2%; border-radius: 2px;
+    clip-path: polygon(1.2% 50%, 2.4% 0, 100% 0, 100% 100%, 2.4% 100%);
+    background: linear-gradient(90deg, #0a6f8a, #22d8f2 60%, #a6f8ff 96%, #fff 100%); box-shadow: 0 0 10px #22e0ff; } /* (1044) the bar CYAN */
+  #lmsg { position: absolute; left: 0; right: 0; top: 100%; text-align: center; font: 600 11px system-ui, sans-serif; color: #ffb0e0; opacity: .8; }
+  #err { position: fixed; left: 8px; bottom: 40px; right: 8px; color: #f66; font: 12px monospace; z-index: 11; white-space: pre-wrap; pointer-events: none; }
+body.ringmenu #selplay, body.ringmenu #selmenu { display: none !important; } #selmenu [data-m=load] { display: none !important; } /* (1720) the OLD menu's LOAD was a dead end ('NO SAVES YET') */ /* (989) the RING menu replaces START + the side buttons */
+/* (1116) MENU FLOW STEPS: screen 1 = CHOOSE YOUR FIGHTER (the hero arrows + SELECT); screen 2 = the ring (no hero arrows) */
+#flowtitle, #flowgo { display: none; } body.flowfighter #flowtitle { display: flex; } body.flowfighter #flowgo { display: block; }
+body.flowsteps:not(.flowfighter) #select .row { display: none; }
+#flowtitle { position: absolute; left: 50%; transform: translateX(-50%); top: 60%; flex-direction: column; align-items: center; pointer-events: none; z-index: 3; white-space: nowrap; }
+#flowtitle b { font: italic 900 clamp(15px, 4.6vw, 26px) system-ui, -apple-system, sans-serif; letter-spacing: .1em; color: #f2fdff; text-shadow: 0 0 2px #fff, 0 0 8px #22e8ff, 0 0 16px rgba(255,58,210,.7), 2px 2px 0 #b0128c; }
+#flowgo { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 2.2vh); z-index: 4; width: max(176px, min(50vw, 300px)); /* (1227, his: "make the SELECT button smaller" -- the hero's name card goes full size between her feet and it; was 76vw at 4vh. 176 px min = 48 px tall: an easy tap) */ padding: 0; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#flowgo img { display: block; width: 100%; height: auto; pointer-events: none; transform-origin: 50% 55%; animation: flowPulse 1.6s ease-in-out infinite; }
+@keyframes flowPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+#flowgo.press img { animation: flowPress .32s cubic-bezier(.2,.8,.3,1); } @keyframes flowPress { 0% { transform: scale(1); opacity: 1; } 30% { transform: scale(1.06, .9); opacity: .75; } 60% { transform: scale(.97, 1.04); opacity: 1; } 100% { transform: scale(1); } }
+#flowgo.hit img { animation: flowHit .45s cubic-bezier(.2,.8,.3,1); } @keyframes flowHit { 0% { transform: scale(1); } 15% { transform: scale(1.12) translateX(-6px) rotate(-2deg); } 30% { transform: scale(1.06) translateX(5px) rotate(1.5deg); } 45% { transform: scale(1.03) translateX(-3px); } 65% { transform: translateX(2px); } 100% { transform: scale(1); } }
+@media (min-aspect-ratio: 1/1) { #flowgo { width: min(22vw, 42vh, 300px); bottom: calc(env(safe-area-inset-bottom) + 2.5vh); } } /* (chamber pass, his: 'SELECT is too big in landscape, it covers the hero') */
+@media (min-aspect-ratio: 1/1) { #flowtitle b { font-size: clamp(14px, 2.4vw, 24px); } }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+</head>
+<body>
+<div id="load"><div id="lbuild"></div><div id="lbar"><div id="lfill"></div><img src="./ui/loading_frame.webp" alt=""><div id="lmsg"></div></div></div>
+<script>/* (2026, Colin: "for footage: sound effects ON, music OFF -- I always forget") RECORD MODE: press + HOLD the small dot in the boot screen's bottom-left corner
+   (~1 s, a ring fills; a tap does nothing) = music muted everywhere, every SFX / voice / announcer kept, the build number + debug pills hidden. It holds for
+   this session (sessionStorage + ?rec=1 on every navGo); a fresh launch is normal. 00_core REC reads window.JAXREC; perf AUDIO: RECORD MODE ON / OFF. */
+(() => { let on = false; try { if (/[?&]rec=1\b/.test(location.search)) sessionStorage.setItem('santa.rec', '1'); on = sessionStorage.getItem('santa.rec') === '1'; } catch (e) {} window.JAXREC = on; if (on) document.documentElement.classList.add('recmode');
+  const L = document.getElementById('load'); if (!L) return; const b = document.createElement('div'); b.id = 'recbtn'; b.innerHTML = '<svg viewBox="0 0 40 40"><circle class="rt" cx="20" cy="20" r="16"/><circle class="ra" cx="20" cy="20" r="16"/><circle class="rd" cx="20" cy="20" r="5"/></svg><span class="rl"></span>'; L.appendChild(b);
+  const arc = b.querySelector('.ra'), lab = b.querySelector('.rl'), C = 2 * Math.PI * 16; arc.style.strokeDasharray = C; arc.style.strokeDashoffset = C; let t0 = 0, raf = 0;
+  const show = () => { b.classList.toggle('armed', !!window.JAXREC); lab.textContent = window.JAXREC ? 'REC MODE \u00b7 SFX ON \u00b7 MUSIC OFF' : ''; }; show();
+  const stop = () => { if (raf) cancelAnimationFrame(raf); raf = 0; t0 = 0; arc.style.strokeDashoffset = C; b.classList.remove('hold'); };
+  const done = () => { const v = !window.JAXREC; window.JAXREC = v; try { if (v) sessionStorage.setItem('santa.rec', '1'); else sessionStorage.removeItem('santa.rec'); } catch (e) {} document.documentElement.classList.toggle('recmode', v); try { if (window.JAX && JAX.rec) JAX.rec.set(v); } catch (e) {} try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} stop(); show(); b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 600); };
+  const tick = () => { const k = Math.min(1, (performance.now() - t0) / 1000); arc.style.strokeDashoffset = C * (1 - k); if (k >= 1) { done(); return; } raf = requestAnimationFrame(tick); };
+  addEventListener('pointerdown', e => { if (!e.target || !e.target.closest || !e.target.closest('#recbtn')) return; e.stopImmediatePropagation(); e.preventDefault(); t0 = performance.now(); b.classList.add('hold'); raf = requestAnimationFrame(tick); }, { capture: true, passive: false });   /* registered first: the first-tap eater (00 ftuEat) never sees it */
+  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (t0) { e.stopImmediatePropagation(); stop(); } }, { capture: true });
+  addEventListener('pointermove', e => { if (t0 && !(e.target && e.target.closest && e.target.closest('#recbtn'))) stop(); }, { capture: true });
+  window.JAXRECUI = show; })();
+</script>
+<script src="./splash.js?v=100"></script><!-- (2028) STUDIO MAJIA: the boot sting, on top of the boot loader (the game loads underneath); once per launch; santa.splash = OFF skips -->
+<script>/* (FILTER MENUS / LOADER / HUD, his on 1983: TOON+CRT "very retro... the whole vibe") THE CRT OVERLAY over the DOM layers: the 3-D picture is
+   filtered in look.js, but the loader / title / select cards + buttons are DOM. One fixed <canvas>, pointer-events none, drawn ONCE (per size / setting)
+   at device-pixel size: scanlines + the aperture mask (whole device px, so no moire) + a vignette; a soft ROLLING BAND is a gradient div moved by a CSS
+   transform (compositor only). No CSS filter / backdrop-filter. Here (inline) so the LOADER has it from the first paint; src/05zh_filter.js drives it
+   in the game (CRTOV.want). While it shows over the 3-D, look.js drops its own scanlines / mask / vignette so they are not doubled. */
+(function () { var c = document.createElement('canvas'), b = document.createElement('div'), sig = '', W = window;
+  c.id = 'crtov'; c.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483100;display:none';
+  b.style.cssText = 'position:fixed;left:0;top:-30vh;width:100vw;height:30vh;pointer-events:none;z-index:2147483101;display:none;opacity:.07;background:linear-gradient(rgba(255,255,255,0),rgba(200,255,255,.9) 50%,rgba(255,255,255,0));will-change:transform;animation:crtroll 7s linear infinite';
+  var st = document.createElement('style'); st.textContent = '@keyframes crtroll { from { transform: translateY(0); } to { transform: translateY(160vh); } }'; document.head.appendChild(st);
+  function g(k, d) { try { var v = localStorage.getItem('santa.flt' + k); return v == null ? d : v; } catch (e) { return d; } }
+  function draw(k, scan) { var d = Math.max(1, W.devicePixelRatio || 1), w = Math.round(innerWidth * d), h = Math.round(innerHeight * d), HO = (W.CRTOV && W.CRTOV.holes) || [], cv = W.CRTOV && W.CRTOV.curve != null ? !!W.CRTOV.curve : g('curve', '1') === '1', s = [w, h, k, scan, cv, HO.map(function (r) { return [Math.round(r[0]), Math.round(r[1]), Math.round(r[2]), Math.round(r[3])].join(':'); }).join('|')].join(',');   /* (2030) CRTOV.holes: css rects left clear (SELECT CARD CRT: OFF) */
+    if (s === sig) return; sig = s; c.width = w; c.height = h; var x = c.getContext('2d'); x.clearRect(0, 0, w, h);
+    var P = Math.max(2, Math.round(scan * d)), m = Math.max(1, Math.round(d)), t = document.createElement('canvas'); t.width = 3 * m; t.height = P; var y = t.getContext('2d');
+    for (var r = 0; r < P; r++) { var f = Math.abs(((r + .5) / P) - .5) * 2, a = k * .6 * Math.max(0, (f - .25) / .75); if (a > 0) { y.fillStyle = 'rgba(0,0,0,' + a.toFixed(3) + ')'; y.fillRect(0, r, 3 * m, 1); } }
+    var cols = ['255,60,60', '60,255,60', '60,60,255']; for (var i = 0; i < 3; i++) { y.fillStyle = 'rgba(' + cols[i] + ',' + (k * .07).toFixed(3) + ')'; y.fillRect(i * m, 0, m, P); }
+    x.fillStyle = x.createPattern(t, 'repeat'); x.fillRect(0, 0, w, h);
+    var gr = x.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .35, w / 2, h / 2, Math.hypot(w, h) * .55); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,' + (.25 + .45 * k).toFixed(3) + ')');
+    x.fillStyle = gr; x.fillRect(0, 0, w, h);
+    if (cv) { /* CRT CURVE ON: the tube's rounded corners + edge, as the 3-D pass's curve shows them (OFF = a flat screen, square corners) */
+      var R0 = Math.min(w, h) * .055; for (var j = 0; j < 3; j++) { var e = (2 - j) * .0025 * Math.min(w, h), R = R0 + e; x.beginPath(); x.rect(0, 0, w, h);
+        x.moveTo(e + R, e); x.arcTo(w - e, e, w - e, h - e, R); x.arcTo(w - e, h - e, e, h - e, R); x.arcTo(e, h - e, e, e, R); x.arcTo(e, e, w - e, e, R); x.closePath();
+        x.fillStyle = 'rgba(0,0,0,' + [.35, .6, .95][j] + ')'; x.fill('evenodd'); } }
+    for (var q = 0; q < HO.length; q++) x.clearRect(Math.floor(HO[q][0] * d), Math.floor(HO[q][1] * d), Math.ceil(HO[q][2] * d), Math.ceil(HO[q][3] * d)); }
+  var O = W.CRTOV = { el: c, band: b, on: false, want: null, holes: [], curve: null, /* curve: the game sets it from KL.flt.curve (CRT CURVE); null = the saved santa.fltcurve */
+    crt: function () { var m = g('', 'OFF'); return m === 'CRT' || m === 'TOON+CRT'; },
+    set: function (on, k, scan, roll) { if (on) draw(k, scan); c.style.display = on ? 'block' : 'none'; b.style.display = on && roll ? 'block' : 'none'; O.on = on; } };
+  function boot() { document.body.appendChild(c); document.body.appendChild(b);
+    (function tick() { if (O.want) return; /* the game drives it from here on */
+      var ld = !!document.getElementById('load'); O.set(ld && O.crt() && g('loader', '1') === '1', +g('k', .5), +g('scan', 3), true); if (ld || !O.want) requestAnimationFrame(tick); })(); }
+  if (document.body) boot(); else document.addEventListener('DOMContentLoaded', boot);
+  addEventListener('resize', function () { sig = ''; });
+})();
+</script>
+<script>/* (Colin on 1935: hub -> CUBE ARENA stacked a loading card, a "LOADING CUBE ARENA" spiral and then the lay-down) THE GATE WARP COVER: a page reached
+   through the hub's gate (?via=gate) shows the WARP TUNNEL (streaks rushing out, no text, no bar) from its very first paint; the hub page puts the same cover
+   up the moment it leaves (05za conGoTick -> window.cpwCover), so the warp runs on unbroken across the page load until the lay-down. */
+(function () { var st = document.createElement('style'); st.textContent = '.cpw{position:fixed;inset:0;z-index:2147483000;overflow:hidden;pointer-events:none;background:radial-gradient(circle at 50% 50%,#05010a 0%,#0c0220 35%,#22073e 70%,#07020f 100%)}'
+  + '#load.cpw{position:fixed;background:radial-gradient(circle at 50% 50%,#05010a 0%,#0c0220 35%,#22073e 70%,#07020f 100%)!important;overflow:hidden}#load.cpw::before,#load.cpw::after{display:none!important}#load.cpw>*{display:none!important}#load.cpw>.cpwl{display:block!important}'
+  + '.cpwl{position:absolute;inset:-60%;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(63,232,255,0) 0deg 3.1deg,rgba(63,232,255,.7) 3.1deg 3.35deg,rgba(255,79,216,0) 3.35deg 7.3deg,rgba(255,79,216,.65) 7.3deg 7.5deg,rgba(150,120,255,0) 7.5deg 11deg);'
+  + '-webkit-mask:radial-gradient(circle,transparent 6%,#000 20%,#000 44%,transparent 62%);mask:radial-gradient(circle,transparent 6%,#000 20%,#000 44%,transparent 62%);animation:cpwz .42s linear infinite}'
+  + '.cpwl.b{animation-delay:-.21s;transform:rotate(2deg)}@keyframes cpwz{from{transform:scale(.7);opacity:1}to{transform:scale(1.55);opacity:.15}}';
+  document.head.appendChild(st);
+  var lay = function (el) { for (var k = 0; k < 2; k++) { var d = document.createElement('div'); d.className = 'cpwl' + (k ? ' b' : ''); el.appendChild(d); } };
+  window.cpwCover = function () { if (document.getElementById('cpwcover')) return; var d = document.createElement('div'); d.id = 'cpwcover'; d.className = 'cpw'; d.style.opacity = '0'; d.style.transition = 'opacity .3s'; lay(d); document.body.appendChild(d); requestAnimationFrame(function () { requestAnimationFrame(function () { d.style.opacity = '1'; }); }); };
+  if (/[?&]via=gate\b/.test(location.search)) { var L = document.getElementById('load'); if (L) { L.classList.add('cpw'); lay(L); }
+    /* the PLAY loader (10 playLoad) makes a new #load (the hero card + LOADING emblem): covered the same way until she has arrived (05za CONVIA ph 2) */
+    var mo = new MutationObserver(function (ms) { var J = window.JAX && window.JAX.convia; if (J && J.ph >= 2) { mo.disconnect(); return; }
+      for (var i = 0; i < ms.length; i++) for (var j = 0; j < ms[i].addedNodes.length; j++) { var n = ms[i].addedNodes[j]; if (n.id === 'load' && !n.classList.contains('cpw')) { n.classList.add('cpw'); lay(n); } } });
+    mo.observe(document.body, { childList: true }); } })();</script>
+<script>
+// the bar: creeps on its own while the page's scripts download, then follows the real loading (window.LOADP from main.js); never goes back
+(function () { var f = document.getElementById('lfill'), shown = 0, t0 = performance.now();
+  window.LOADP = 0; window.LOADDONE = false;
+  (function tick(now) { var creep = Math.min(.28, (now - t0) / 9000), want = window.LOADDONE ? 1 : Math.max(creep, Math.min(.97, window.LOADP));
+    shown += (want - shown) * (window.LOADDONE ? .25 : .08); if (shown > want - .001 && !window.LOADDONE) shown = Math.max(shown, want - .001);
+    f.style.width = (58.2 * shown).toFixed(2) + '%'; window.LOADSHOWN = shown; if (document.getElementById('load')) requestAnimationFrame(tick); })(t0);
+})();
+</script>
+<script>/* (980, his on 973: "there's no real logic to how the lines move -- they're just scattered, then they form") THE EMBLEM, CHOREOGRAPHED: SOLID segmented SHAPES
+   (filled wedges, arc segments, triangle shards, chevrons, a diamond, tips; the arms + crosshair stay LINES), each GROUP with its own designed loop at its own rate
+   -- the spec is docs/EMBLEM_MOTION.md, every number lives in SPEC. LOADING = the loops (the triangles go out, spin a full turn, come back; the outer ring turns,
+   the solid ring ratchets the other way, the dotted ring breathes, the inner ring spins; the crosshair ticks push out in turn; the dot double-beats; pulses run
+   the arms + the triangle's perimeter, the chevrons march, the diamonds turn); READY (EMB.lock) = each group, in order, freezes its loop and eases to rest on its
+   nearest symmetric angle with a tick, then a latch; PRESS = it opens while held; RELEASE = the keystone burst. Attribute transforms + opacity only; the neon
+   is baked (a soft glow edge + a body + a hot rim); no CSS filter. Perf DEBUG: LOADING EMBLEM ON / OFF (santa.lemb). */
+/* (1044) MOUNTABLE: embMount(container, { prog, word }) builds one emblem into any loading screen and returns its controller -- the boot loader (window.EMB) and the
+   PLAY LOADER after START (playLoad, 10_update) share this one code path. prog(): 0..1 progress (default window.LOADSHOWN); the loop stops once its box leaves the page */
+window.embMount = function (L, opt) { opt = opt || {};
+  var on = true; try { on = localStorage.getItem('santa.lemb') !== '0'; } catch (e) {} if (!on || !L) return { on: false }; var ID = ++window.embMount.n, CYA = '#36f4ff', CYH = '#e6fdff'; /* (1044) the bar's cyan */
+  var EMB_glowWrap, EMB_glowEl, NS = 'http://www.w3.org/2000/svg', MG = '#ff3ad2', HOT = '#ffe2f7', CX = 500, CY = 175, WK = 2.7; /* WK: every stroke's weight (viewBox units scale with the screen) */
+  var st = document.getElementById('emb-style') || document.createElement('style'); st.id = 'emb-style'; st.textContent = '#emb { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 3vh); transform: translateX(-50%); width: min(94vw, 640px); z-index: 2; pointer-events: none; }'
+    + ' #emb svg { display: block; width: 100%; height: auto; overflow: visible; } #load.emb #lbar { visibility: hidden; } #load.emb #lmsg { visibility: visible; }'
+    + ' @media (min-aspect-ratio: 1/1) { #emb { width: min(62vw, 620px, 96vh); bottom: calc(env(safe-area-inset-bottom) + 2vh); } }'
+    + ' @keyframes embBlink { 0%, 58% { opacity: 1; } 59%, 100% { opacity: .12; } } #emb-pressimg.blink { animation: embBlink 1.05s steps(1, end) infinite; }'
+    + ' @keyframes embBreathe { 0%, 100% { opacity: 1; } 50% { opacity: .72; } } #emb-pressimg.blink.logo { animation-name: embBreathe; animation-timing-function: ease-in-out; }'
+    + ' @keyframes embGlim { 0% { transform: translateX(-140px); } 38%, 100% { transform: translateX(560px); } } #emb-glim.go { animation: embGlim 2.9s cubic-bezier(.4,0,.3,1) infinite; }';
+  if (!st.parentNode) document.head.appendChild(st); L.classList.add('emb');
+  var box = document.createElement('div'); box.id = 'emb'; var S = document.createElementNS(NS, 'svg'); S.setAttribute('viewBox', '0 0 1000 700'); box.appendChild(S); L.appendChild(box);
+  function el(t, a, par) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); (par || S).appendChild(e); return e; }
+  function neon(par, d, w, extra, col, hot) { w = (w || 3) * WK; var o = extra || {}, cap = { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, C = col || MG;
+    el('path', Object.assign({ d: d, stroke: C, 'stroke-width': w * 4.4, 'stroke-opacity': .1 }, cap, o), par); el('path', Object.assign({ d: d, stroke: C, 'stroke-width': w * 2.1, 'stroke-opacity': .26 }, cap, o), par);
+    el('path', Object.assign({ d: d, stroke: C, 'stroke-width': w }, cap, o), par); el('path', Object.assign({ d: d, stroke: hot || HOT, 'stroke-width': Math.max(.8, w * .34), 'stroke-opacity': .92 }, cap, o), par); }
+  function cybRngL(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function arc(r, a0, a1) { var p = function (a) { return (CX + Math.cos(a) * r).toFixed(1) + ' ' + (CY + Math.sin(a) * r).toFixed(1); }; return 'M ' + p(a0) + ' A ' + r + ' ' + r + ' 0 0 1 ' + p(a1); }
+  /* ---- (980) the GROUPS: solid, segmented shapes -- each group its own designed loop (docs/EMBLEM_MOTION.md; every number in SPEC) ---- */
+  var SPEC = { tri: { per: 4.8, out: 42, side: 46 }, frame: { lap: 2.4 }, ringO: { per: 16, n: 12, r0: 104, r1: 118, arc: 22 }, ring1: { step: 1.2, n: 8, r0: 70, r1: 80, arc: 36, ang: 45 },
+    ring2: { per: 3.2, n: 20, r: 54, lo: .84, hi: 1.12 }, ring3: { per: 6, n: 6, r0: 26, r1: 34, arc: 44 }, cross: { per: 1.6, push: 7 }, dot: { per: 1.6 }, arm: { per: 1.8 },
+    lockGap: 110, lockDur: 260,
+    /* (998) READY = armed + alive, all on ONE beat: a synced breathing glow, an energy wave from the dot out through the rings to the arms, the rings ticking in unison
+       (counter-wise, every `every` beats), the chevrons turned to point IN and marching toward the centre, a heartbeat on the keystone */
+    ready: { beat: 1.4, every: 2, ringO: 30, ring1: -45, ring3: 60, dia: 90, pulseR: 460, sig: 38, glowLo: .74, ease: .6 },
+    open: { ringO: 30, ring1: -42, ring2: 1.25, ring3: -75, tri: 46, frame: 18, arm: 70, cross: 14 } };
+  var D2R = Math.PI / 180;
+  /* (1448, his: the triangles "look old next to the new ring") LOAD TRI: NEW -- the triangles in the sigil's language: heavy cyan / white-core strokes broken by notches,
+     a hairline inner triangle, tick rows, corner brackets, a small eye; the inner parts move on their own (push first, pulse against the outer, ratchet out); a
+     circuit light runs the edges. They still never ROTATE (his standing rule). Perf DEBUG: LOAD TRI: NEW / OLD (santa.ltri, next loader) */
+  var TRINEW = (function () { try { return localStorage.getItem('santa.ltri') !== 'OLD'; } catch (e) { return true; } })();
+  function tline(par, d, w) { el('path', { d: d, fill: 'none', stroke: '#36f4ff', 'stroke-width': w * 2.8, 'stroke-opacity': .24, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, par); el('path', { d: d, fill: 'none', stroke: '#36f4ff', 'stroke-width': w, 'stroke-opacity': .95, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, par); el('path', { d: d, fill: 'none', stroke: '#e8feff', 'stroke-width': Math.max(.7, w * .38), 'stroke-opacity': .95, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, par); }
+  function solid(par, d, op) { /* a filled neon piece: a soft glow edge, a magenta body, a hot rim (all baked, no filter) */
+    el('path', { d: d, fill: 'none', stroke: MG, 'stroke-width': 16, 'stroke-opacity': .1, 'stroke-linejoin': 'round' }, par);
+    el('path', { d: d, fill: MG, 'fill-opacity': op == null ? .5 : op, stroke: MG, 'stroke-width': 4.5, 'stroke-linejoin': 'round' }, par);
+    el('path', { d: d, fill: 'none', stroke: HOT, 'stroke-width': 1.6, 'stroke-opacity': .9, 'stroke-linejoin': 'round' }, par); }
+  function sector(r0, r1, a0, a1) { var p = function (r, a) { return (CX + Math.cos(a) * r).toFixed(1) + ' ' + (CY + Math.sin(a) * r).toFixed(1); };
+    return 'M ' + p(r1, a0) + ' A ' + r1 + ' ' + r1 + ' 0 0 1 ' + p(r1, a1) + ' L ' + p(r0, a1) + ' A ' + r0 + ' ' + r0 + ' 0 0 0 ' + p(r0, a0) + ' Z'; }
+  var G = {};
+  /* FRAME: the big triangle as 3 filled edge bars (+ a perimeter pulse overlay) */
+  var TA = [CX, CY - 161.7], TB = [CX + 140, CY + 80.8], TC = [CX - 140, CY + 80.8];
+  G.frame = []; [[TA, TB], [TB, TC], [TC, TA]].forEach(function (e) { var ax = e[0][0], ay = e[0][1], bx = e[1][0], by = e[1][1], ex = bx - ax, ey = by - ay, len = Math.hypot(ex, ey), ux = ex / len, uy = ey / len;
+    var nx = uy, ny = -ux; if ((CX - ax) * nx + (CY - ay) * ny < 0) { nx = -nx; ny = -ny; } var s0 = 22, s1 = len - 22, w = 10, mx = (ax + bx) / 2, my = (ay + by) / 2;
+    var pt = function (s, k) { return (ax + ux * s + nx * k).toFixed(1) + ' ' + (ay + uy * s + ny * k).toFixed(1); };
+    var g = el('g', {}); if (!TRINEW) solid(g, 'M ' + pt(s0, 0) + ' L ' + pt(s1, 0) + ' L ' + pt(s1 - w, w) + ' L ' + pt(s0 + w, w) + ' Z', .55);
+    else { var L3 = (s1 - s0), gp = 7, d1 = ''; for (var q = 0; q < 3; q++) { var a0 = s0 + L3 * q / 3 + (q ? gp / 2 : 0), a1 = s0 + L3 * (q + 1) / 3 - (q < 2 ? gp / 2 : 0); d1 += 'M ' + pt(a0, 0) + ' L ' + pt(a1, 0) + ' '; } tline(g, d1, 4.2);   /* (1448) the heavy edge, notched into 3 segments */
+      tline(g, 'M ' + pt(s0 + 8, 10) + ' L ' + pt(s1 - 8, 10), .9); var d2 = ''; for (var sx = s0 + 14; sx <= s1 - 14; sx += 11) d2 += 'M ' + pt(sx, 4.2) + ' L ' + pt(sx, (Math.round((sx - s0) / 11) % 3 === 0) ? 8.5 : 6.5) + ' '; tline(g, d2, .7); }   /* a hairline inside + an even tick row */
+    var d0 = Math.hypot(mx - CX, my - CY); G.frame.push({ g: g, ux: (mx - CX) / d0, uy: (my - CY) / d0 }); });
+  G.frameIn = null; if (TRINEW) { G.frameIn = el('g', {}); var IK = .7, ip = function (P) { return [CX + (P[0] - CX) * IK, CY + (P[1] - CY) * IK]; }, IA = ip(TA), IB = ip(TB), IC = ip(TC), f1 = function (P) { return P[0].toFixed(1) + ' ' + P[1].toFixed(1); };
+    tline(G.frameIn, 'M ' + f1(IA) + ' L ' + f1(IB) + ' L ' + f1(IC) + ' Z', .8);   /* the INNER hairline triangle */
+    [IA, IB, IC].forEach(function (P) { var vx = P[0] - CX, vy = P[1] - CY, vl = Math.hypot(vx, vy), ux = vx / vl, uy = vy / vl, nx = -uy, ny = ux, b = 9, o = 6; /* a corner BRACKET just outside each inner tip */
+      tline(G.frameIn, 'M ' + f1([P[0] + ux * o + nx * b, P[1] + uy * o + ny * b]) + ' L ' + f1([P[0] + ux * (o + 5), P[1] + uy * (o + 5)]) + ' L ' + f1([P[0] + ux * o - nx * b, P[1] + uy * o - ny * b]), 1.4); }); }
+  G.pulse = el('path', { d: 'M ' + TA.join(' ') + ' L ' + TB.join(' ') + ' L ' + TC.join(' ') + ' Z', fill: 'none', stroke: TRINEW ? '#e8feff' : HOT, 'stroke-width': TRINEW ? 4 : 6, 'stroke-linecap': 'round', 'stroke-dasharray': '60 780', 'stroke-dashoffset': 0, opacity: .9 });
+  /* (1329, his rule: "anything TRIANGULAR must NEVER ROTATE ... triangles PULSE in and out from their centre, grow / shrink, or emit TRAILS / echoes") ECHOES:
+     two outlines of the big triangle that swell out of it and fade, half a cycle apart -- the frame's trail (it never turns) */
+  G.echo = [0, 1].map(function () { var g = el('g', { opacity: 0 }); var d = 'M ' + TA.join(' ') + ' L ' + TB.join(' ') + ' L ' + TC.join(' ') + ' Z';
+    el('path', { d: d, fill: 'none', stroke: MG, 'stroke-width': 7, 'stroke-opacity': .22, 'stroke-linejoin': 'round' }, g); el('path', { d: d, fill: 'none', stroke: HOT, 'stroke-width': 1.8, 'stroke-opacity': .9, 'stroke-linejoin': 'round' }, g); return g; });
+  SPEC.echo = { per: 2.6, grow: .62 };
+  /* TRIS: the 3 corner triangles, a set */
+  G.tri = [TA, TB, TC].map(function (c) { var dx = c[0] - CX, dy = c[1] - CY, d = Math.hypot(dx, dy), ux = dx / d, uy = dy / d, k = d - 52, cx = CX + ux * k, cy = CY + uy * k, s = SPEC.tri.side, h = s * .866;
+    var a = Math.atan2(uy, ux), p = function (r, t) { return (cx + Math.cos(a + t) * r).toFixed(1) + ' ' + (cy + Math.sin(a + t) * r).toFixed(1); }, R = h * 2 / 3;
+    var g = el('g', {}), gi = null; if (!TRINEW) solid(g, 'M ' + p(R, 0) + ' L ' + p(R, 2.094) + ' L ' + p(R, -2.094) + ' Z', .6);
+    else { tline(g, 'M ' + p(R, 0) + ' L ' + p(R, 2.094) + ' L ' + p(R, -2.094) + ' Z', 3.4); [0, 2.094, -2.094].forEach(function (t0) { tline(g, 'M ' + p(R + 6, t0 - .2) + ' L ' + p(R + 11, t0) + ' L ' + p(R + 6, t0 + .2), 1.3); });   /* a heavy outline + a bracket CAP off each tip */
+      gi = el('g', {}); tline(gi, 'M ' + p(R * .5, 0) + ' L ' + p(R * .5, 2.094) + ' L ' + p(R * .5, -2.094) + ' Z', .7); el('circle', { cx: cx.toFixed(1), cy: cy.toFixed(1), r: 2.6, fill: 'none', stroke: '#e8feff', 'stroke-width': .9 }, gi); el('circle', { cx: cx.toFixed(1), cy: cy.toFixed(1), r: 1.1, fill: '#e8feff' }, gi); }   /* inside: a hairline triangle + an EYE */
+    return { g: g, gi: gi, cx: cx, cy: cy, ux: ux, uy: uy }; });
+  /* the rings */
+  function ringG(sp, op, segs) { var g = el('g', {}); for (var k = 0; k < sp.n; k++) { var a0 = (k / sp.n) * 6.2832 - 1.5708, a1 = a0 + sp.arc * D2R, sg = segs ? el('g', {}, g) : g; solid(sg, sector(sp.r0, sp.r1, a0, a1), op); if (segs) segs.push({ g: sg, c: Math.cos((a0 + a1) / 2), s: Math.sin((a0 + a1) / 2), k: k }); } return g; }
+  G.ringOs = []; G.ringO = ringG(SPEC.ringO, .42, G.ringOs); /* (1059) its pieces each in a group: they BREATHE out + in */ G.ring1 = ringG(SPEC.ring1, .6); G.ring3 = ringG(SPEC.ring3, .7);
+  G.ring2 = el('g', {}); G.dots = []; for (var k = 0; k < SPEC.ring2.n; k++) { var a = k / SPEC.ring2.n * 6.2832, x = CX + Math.cos(a) * SPEC.ring2.r, y = CY + Math.sin(a) * SPEC.ring2.r;
+    el('circle', { cx: x, cy: y, r: 8, fill: MG, 'fill-opacity': .14 }, G.ring2); G.dots.push(el('circle', { cx: x, cy: y, r: 3.8, fill: HOT }, G.ring2)); }
+  /* (1347, his: "the DASHED ring segments ... render BEHIND the rest, so when they rotate they pass behind the triangles and circles") the three dashed rings go to the
+     back of the SVG (the compositor layers already stack them first) */
+  [G.ring3, G.ring1, G.ringO].forEach(function (g) { S.insertBefore(g, G.frame[0].g); });
+  /* (1419, his: "those big block segments of a ring kind of break up the illusion of a subtle 3-D particle effect ... like she's casting some crazy esoteric magic
+     pattern") LOAD RING: SIGIL (default) -- the outer ring is a SPELL CIRCLE: four thin layered discs in her cyan with a white-hot core, each tilted its own way
+     (an ellipse = a disc floating over her palm, in perspective) and spinning its own way at its own speed: a RUNE ring (two hairline circles, glyph marks
+     between: strokes, dots, small circles -- no triangles, they never turn), a fine TICK ring, a ring of MOTES, and a DISSOLVE ring of motes. When it expands
+     the solid rings thin out and the mote rings swell past them, so the pattern breaks into drifting particles that keep its shape. SEGMENTS = the old ring.
+     Perf DEBUG: LOAD RING (santa.lring, next loader) */
+  /* (1440, his notes on 1439: "the ovals are wrong" + "emanation, not glitz" + "keep it GEOMETRIC") LOAD RING: SIGIL -- every ring a TRUE CIRCLE, flat, concentric,
+     symmetric (glyphs in a fixed repeating sequence, evenly spaced): a steady RUNE ring turning slowly, and four RIPPLES -- a tick ring, a mote ring, a rune ring,
+     a fine mote ring -- each launched from near the centre with its own period + offset, carried outward, fading, relaunched: energy pulsing out of her palm in
+     staggered waves. The emanation sends them further + brighter. The middle ring's chunky segments become the same style (G.ring1: hairline circles + glyph
+     ticks; it keeps its ratchet turn). Perf DEBUG: LOAD RING: SIGIL / SEGMENTS (santa.lring, next loader) */
+  G.sigil = null; (function () { if ((function () { try { return localStorage.getItem('santa.lring') !== 'SEGMENTS'; } catch (e) { return true; } })()) {
+    G.ringO.style.display = 'none'; G.ringOs.length = 0; /* the old block ring: off */
+    var SC = '#36f4ff', SW = '#e8feff', f1 = function (v) { return v.toFixed(1); }, P = function (r, a) { return [CX + Math.cos(a) * r, CY + Math.sin(a) * r]; };
+    var circ = function (par, r, w, extra) { el('circle', Object.assign({ cx: CX, cy: CY, r: r, fill: 'none', stroke: SC, 'stroke-width': w * 3.2, 'stroke-opacity': .26 }, extra || {}), par); el('circle', Object.assign({ cx: CX, cy: CY, r: r, fill: 'none', stroke: SW, 'stroke-width': w, 'stroke-opacity': .88 }, extra || {}), par); };
+    var path = function (par, d, w) { el('path', { d: d, fill: 'none', stroke: SC, 'stroke-width': w * 3, 'stroke-opacity': .28, 'stroke-linecap': 'round' }, par); el('path', { d: d, fill: 'none', stroke: SW, 'stroke-width': w, 'stroke-opacity': .92, 'stroke-linecap': 'round' }, par); };
+    var seg = function (r0, r1, a) { var A = P(r0, a), B = P(r1, a); return 'M ' + f1(A[0]) + ' ' + f1(A[1]) + ' L ' + f1(B[0]) + ' ' + f1(B[1]) + ' '; };
+    var runes = function (par, r0, r1, n, w) { var d = '', rm = (r0 + r1) / 2, h = r1 - r0, da = function (x) { return x / rm; }; circ(par, r0, w * .9); circ(par, r1, w * .7);
+      for (var i = 0; i < n; i++) { var a = i / n * 6.2832, k = [0, 1, 2, 1][i % 4];   /* a fixed sequence: | -- || -- ^ -- || ... symmetric round the ring */
+        if (k === 0) { d += seg(r0 + h * .15, r1 - h * .15, a); d += seg(rm, rm, a); var C = P(rm, a - da(h * .25)), E = P(rm, a + da(h * .25)); d += 'M ' + f1(C[0]) + ' ' + f1(C[1]) + ' L ' + f1(E[0]) + ' ' + f1(E[1]) + ' '; }
+        else if (k === 1) { d += seg(r0 + h * .2, r1 - h * .2, a - da(h * .16)) + seg(r0 + h * .2, r1 - h * .2, a + da(h * .16)); }
+        else { var A2 = P(r0 + h * .2, a - da(h * .22)), B2 = P(r1 - h * .2, a), C2 = P(r0 + h * .2, a + da(h * .22)); d += 'M ' + f1(A2[0]) + ' ' + f1(A2[1]) + ' L ' + f1(B2[0]) + ' ' + f1(B2[1]) + ' L ' + f1(C2[0]) + ' ' + f1(C2[1]) + ' '; } }
+      path(par, d, w); };
+    var ticks = function (par, r, n, L, w) { var d = ''; for (var i = 0; i < n; i++) { var a = i / n * 6.2832, l = i % 6 === 0 ? L * 1.9 : i % 2 ? L * .6 : L; d += seg(r, r + l, a); } circ(par, r, w * .6); path(par, d, w); };
+    var motes = function (par, r, n, w) { circ(par, r, w, { 'stroke-dasharray': '0.1 ' + (6.2832 * r / n).toFixed(3), 'stroke-linecap': 'round' }); };
+    var mk = function () { var g = el('g', {}); S.insertBefore(g, G.frame[0].g); return g; };
+    var g0 = mk(); runes(g0, 104, 117, 24, .8);
+    var w1 = mk(); ticks(w1, 100, 72, 6, 1.0); var w2 = mk(); motes(w2, 100, 48, 3.4); var w3 = mk(); runes(w3, 94, 106, 24, .95); var w4 = mk(); motes(w4, 100, 96, 2.2);
+    // base: the steady rune ring; waves: [group, period s, phase 0-1, start scale, end scale, spin s/turn (sign = way)]
+    G.sigil = [{ g: g0, base: true, spin: 60 }].concat([[w1, 3.0, 0, .78, 2.1, -40], [w2, 3.0, .5, .82, 2.3, 30], [w3, 4.6, .25, .85, 2.0, 70], [w4, 4.6, .75, .75, 2.6, -50]].map(function (q) { return { g: q[0], per: q[1], ph: q[2], s0: q[3], s1: q[4], spin: q[5] }; }));
+    /* the MIDDLE ring in the same style (was 8 chunky sectors, r 70-80): hairline circles + 16 glyph ticks; G.ring1 keeps its ratchet turn + its expansion */
+    while (G.ring1.firstChild) G.ring1.removeChild(G.ring1.firstChild); runes(G.ring1, 70, 80, 16, .75); } })();
+  function sigWave(Q, t, e) { var u = ((t / Q.per + Q.ph) % 1 + 1) % 1, env = Math.min(1, u / .12) * (1 - Math.pow(u, 2.4));   /* bright as it travels, fading out at the end */ return [spr(Q.s0 + (Q.s1 * (1 + .5 * e) - Q.s0) * u), env * (.8 + .2 * e), t / Q.spin * 360]; } /* [scale, opacity, spin deg]: launched, carried out, faded */
+
+  /* CROSS: the vertical stroke (a line) + 4 filled tick bars */
+  G.vline = el('g', {}); /* (1043, his: the up/down lines at the triangle's top + bottom "cut the design in half" -- removed; the group stays for the animation code) */
+  G.ticks = [[0, -1], [1, 0], [0, 1], [-1, 0]].map(function (u) { var g = el('g', {}), px = -u[1], py = u[0], a = 40, b = 50, w = 4;
+    var q = function (r, s) { return (CX + u[0] * r + px * s).toFixed(1) + ' ' + (CY + u[1] * r + py * s).toFixed(1); }; solid(g, 'M ' + q(a, -w) + ' L ' + q(b, -w) + ' L ' + q(b, w) + ' L ' + q(a, w) + ' Z', .8); return { g: g, ux: u[0], uy: u[1] }; });
+  /* DOT */
+  G.dot = el('g', {}); el('circle', { cx: CX, cy: CY, r: 15, fill: 'none', stroke: MG, 'stroke-width': 2.5, 'stroke-opacity': .6 }, G.dot); el('circle', { cx: CX, cy: CY, r: 9, fill: MG }, G.dot); el('circle', { cx: CX, cy: CY, r: 4.6, fill: HOT }, G.dot);
+  /* ARMS: the lines + their pulse, 3 filled chevrons, a filled diamond, a filled tip -- each side */
+  G.arm = [-1, 1].map(function (s) { var x = function (v) { return CX + s * v; }, A = { s: s, line: el('g', {}), chev: [], dia: null, tip: null };
+    neon(A.line, 'M ' + x(150) + ' 175 L ' + x(222) + ' 175 M ' + x(300) + ' 175 L ' + x(336) + ' 175 M ' + x(372) + ' 175 L ' + x(420) + ' 175', 2.4);
+    neon(A.line, 'M ' + x(165) + ' 160 L ' + x(205) + ' 160 M ' + x(165) + ' 190 L ' + x(205) + ' 190', 2.2);
+    A.pulse = el('path', { d: 'M ' + x(150) + ' 175 L ' + x(440) + ' 175', fill: 'none', stroke: HOT, 'stroke-width': 7, 'stroke-linecap': 'round', 'stroke-dasharray': '34 600', 'stroke-dashoffset': 34, opacity: .95 });
+    [232, 254, 276].forEach(function (v) { var g = el('g', {}); solid(g, 'M ' + x(v) + ' 159 L ' + x(v + 14) + ' 175 L ' + x(v) + ' 191 L ' + x(v + 7) + ' 191 L ' + x(v + 21) + ' 175 L ' + x(v + 7) + ' 159 Z', .7); A.chev.push({ g: g, v: v }); });
+    A.dia = el('g', {}); solid(A.dia, 'M ' + x(338) + ' 175 L ' + x(355) + ' 158 L ' + x(372) + ' 175 L ' + x(355) + ' 192 Z', .5); el('path', { d: 'M ' + x(347) + ' 175 L ' + x(355) + ' 167 L ' + x(363) + ' 175 L ' + x(355) + ' 183 Z', fill: 'none', stroke: HOT, 'stroke-width': 2 }, A.dia);
+    A.tip = el('g', {}); solid(A.tip, 'M ' + x(448) + ' 175 L ' + x(422) + ' 160 L ' + x(428) + ' 175 L ' + x(422) + ' 190 Z', .7); return A; });
+  /* ---- the words, the bar, the circuits ---- */
+  var CAPON = (function () { try { return localStorage.getItem('santa.lcap') !== '0'; } catch (e) { return true; } })();
+  var W = {}; W.g = el('g', { transform: 'translate(500 394) scale(1.38) translate(-500 -394)' }); /* (1059) the words ~1.4x */
+  W.load = el('g', {}, W.g); /* (1214, his: "try this instead of the word LOADING ... might be too much, but let's try it out") his framed neon LOADING logo
+     (images/ui/menu/loading_logo.webp) in the word's slot: the same breathe (opacity; a compositor layer under LOADER MODE LAYERS), and at READY the same
+     fade-out as the START logo fades in over the same spot. Only for the word LOADING (a loader with its own word keeps text). Perf DEBUG: LOADING WORD LOGO / TEXT (santa.lword) */
+  var LWL = (opt.word || 'LOADING') === 'LOADING' && (function () { try { return localStorage.getItem('santa.lword') !== 'TEXT'; } catch (e) { return true; } })();
+  /* (1261, his: "remove the text of LOADING from the design and rebuild the design with our own pieces") with the CAP on, the word is TEXT ONLY -- loading_text.webp, cut
+     clean from his logo (rows 55-153 = between its band lines, x 95-872 = between its chevrons): one swappable image; the frame around it is ours (FR, below) */
+  /* (1369, his LOADING wordmark: images/ui/loading_word.webp, 2000 x 672, its letters at px 112-1895 x 222-455) ART (default): placed so its LETTERS fill the same box
+     as the cut text (570 units wide, centred in the slot) -- the arms / chevrons stay round it. TEXT: the cut lettering. Perf DEBUG: LOADER WORD (santa.lwordart, next loader) */
+  var LWART = (function () { try { return localStorage.getItem('santa.lwordart') !== 'TEXT'; } catch (e) { return true; } })();
+  if (LWL && CAPON && LWART) el('image', { href: './images/ui/loading_word.webp', x: 267.66, y: 314.18, width: 463.06, height: 155.59, preserveAspectRatio: 'xMidYMid meet' }, W.load);
+  else if (LWL && CAPON) el('image', { href: './images/ui/menu/loading_text.webp', x: 293.48, y: 366.27, width: 413.04, height: 52.56, preserveAspectRatio: 'xMidYMid meet' }, W.load);
+  else if (LWL) el('image', { href: './images/ui/menu/loading_logo.webp', x: 265, y: 345, width: 470, height: 100, preserveAspectRatio: 'xMidYMid meet' }, W.load);
+  else { [[22, .1], [12, .22], [5, .9]].forEach(function (k) { var tx = el('text', { x: CX + 15, y: 420, 'text-anchor': 'middle', 'font-family': "system-ui, -apple-system, 'Segoe UI', sans-serif", 'font-weight': 700, 'font-size': 58, 'letter-spacing': 30, fill: 'none', stroke: MG, 'stroke-width': k[0], 'stroke-opacity': k[1], 'stroke-linejoin': 'round' }, W.load); tx.textContent = opt.word || 'LOADING'; });
+  (function () { var tx = el('text', { x: CX + 15, y: 420, 'text-anchor': 'middle', 'font-family': "system-ui, -apple-system, 'Segoe UI', sans-serif", 'font-weight': 700, 'font-size': 58, 'letter-spacing': 30, fill: '#fff4fb' }, W.load); tx.textContent = opt.word || 'LOADING'; })(); }
+  W.start = el('g', CAPON ? { opacity: 0, transform: 'translate(500 392.551) translate(-500 -411.93)' } : { opacity: 0 }, W.g); /* (1258) START fits the patty slot (its lettering is taller than LOADING's) */
+  W.press = el('g', { id: 'emb-pressimg' }, W.start); /* (1213: class logo when it holds his START logo) */ /* (1093) HOLD (the press-and-hold charge), lettered in the neon: a cyan glow + body + a hot core */
+  var HOLDW = (function () { try { var v = localStorage.getItem('santa.holdstart'); return !!(v && v !== 'TAP'); } catch (e) { return false; } })(); /* (1213) */
+  if (HOLDW) [[16, .14], [8, .3], [3.2, 1]].forEach(function (k, ii) { var tx = el('text', { x: 493, y: 400, 'text-anchor': 'middle', 'font-family': "system-ui, -apple-system, 'Segoe UI', sans-serif", 'font-weight': 900, 'font-style': 'italic', 'font-size': 96, 'letter-spacing': 14,
+    fill: ii === 2 ? '#e8fdff' : 'none', stroke: ii === 2 ? '#7ff7ff' : '#22e8ff', 'stroke-width': k[0], 'stroke-opacity': k[1], 'stroke-linejoin': 'round' }, W.press); tx.textContent = 'HOLD'; }); /* (his: TAP is the default -- the word follows the HOLD TO START switch) */
+  /* (1213, his: "instead of the words PRESS and START it should just be the word START -- we don't need PRESS anymore, use this logo instead") his graffiti
+     START logo (images/ui/menu/start_logo.webp, glow + outline baked in) in the PRESS slot: it takes the pulse, the beat glow, the glimmer, the burst; HOLD mode keeps its word */
+  /* (1388, his: "try this out for the load screen press start instead of the other start -- the other one doesn't really match") his blue neon START (images/ui/menu/start_new.webp,
+     cropped tight round its glow) in the same slot, centred where the old logo's lettering sat; it takes the same pulse / glimmer / burst. Perf DEBUG: START ART NEW / OLD (santa.startart, next loader) */
+  var STNEW = (function () { try { return localStorage.getItem('santa.startart') !== 'OLD'; } catch (e) { return true; } })(), STA = STNEW ? { href: './images/ui/menu/start_new.webp', x: 285, y: CAPON ? 339.93 : 333, width: 430, height: 144 } : { href: './images/ui/menu/start_logo.webp', x: 278, y: 333, width: 430, height: 144 };
+  if (!HOLDW) el('image', Object.assign({ preserveAspectRatio: 'xMidYMid meet' }, STA), W.press); if (!HOLDW) W.press.classList.add('logo');
+  if (HOLDW) el('image', { href: './images/ui/start_word.webp', x: 324, y: 431, width: 358, height: 50, preserveAspectRatio: 'xMidYMid meet' }, W.start);
+  /* START's glimmer: a soft white band swept across, masked to the lettering (a luminance mask of the same image) */
+  var mk = el('mask', HOLDW ? { id: 'emb-sm' + ID, maskUnits: 'userSpaceOnUse', x: 300, y: 420, width: 420, height: 72 } : { id: 'emb-sm' + ID, maskUnits: 'userSpaceOnUse', x: 260, y: 320, width: 470, height: 170 }); el('image', HOLDW ? { href: './images/ui/start_word.webp', x: 324, y: 431, width: 358, height: 50 } : Object.assign({ preserveAspectRatio: 'xMidYMid meet' }, STA), mk);
+  var gl = el('linearGradient', { id: 'emb-gl' + ID, x1: 0, x2: 1, y1: 0, y2: 0 }); [[0, 0], [.5, .95], [1, 0]].forEach(function (s) { el('stop', { offset: s[0], 'stop-color': '#ffffff', 'stop-opacity': s[1] }, gl); });
+  var gm = el('g', { mask: 'url(#emb-sm' + ID + ')' }, W.start); W.glim = el('rect', { id: 'emb-glim', x: 220, y: HOLDW ? 426 : 326, width: 90, height: HOLDW ? 60 : 160, fill: 'url(#emb-gl' + ID + ')' }, gm);
+  var LOW = el('g', { transform: 'translate(0 ' + (CAPON ? 91.185 : 118) + ')' }), B = {}; /* (1258) STACKED: the bar's frame right under the LOADING logo's bottom diamond (the old 118 left a gap -- kept with the cap OFF) */ /* (1059) the bar a touch lower, under the bigger words */
+  B.frame = el('g', {}, LOW); neon(B.frame, 'M 230 425 L 252 408 L 748 408 L 770 425 L 748 442 L 252 442 Z', 1.7, null, MG, HOT); neon(B.frame, 'M 214 425 L 200 425 M 786 425 L 800 425', 1.6, null, MG, HOT); /* (his) the bar's frame stays PINK; only the fill is cyan */
+  var cp = el('clipPath', { id: 'emb-clip' + ID }); el('path', { d: 'M 238 425 L 256 412 L 744 412 L 762 425 L 744 438 L 256 438 Z' }, cp);
+  var gr = el('linearGradient', { id: 'emb-gr' + ID, x1: 0, x2: 0, y1: 0, y2: 1 }); el('stop', { offset: 0, 'stop-color': '#a6faff' }, gr); el('stop', { offset: .5, 'stop-color': CYA }, gr); el('stop', { offset: 1, 'stop-color': '#0b8aa6' }, gr);
+  B.fill = el('g', {}, LOW); var fg = el('g', { 'clip-path': 'url(#emb-clip' + ID + ')' }, B.fill); B.rect = el('rect', { x: 238, y: 412, width: 0, height: 26, fill: 'url(#emb-gr' + ID + ')' }, fg); B.hl = el('rect', { x: 238, y: 413, width: 0, height: 5, fill: CYH, 'fill-opacity': .6 }, fg);
+  B.sparks = []; [-1, 1].forEach(function (s) { var x = function (v) { return CX + s * v; }, g = B['c' + s] = el('g', {}, LOW);
+    [CAPON ? 'M ' + x(270) + ' 425 L ' + x(304) + ' 390.82 L ' + x(455) + ' 390.82' : 'M ' + x(270) + ' 425 L ' + x(300) + ' 392 L ' + x(455) + ' 392', 'M ' + x(300) + ' 425 L ' + x(470) + ' 425', 'M ' + x(130) + ' 520 L ' + x(195) + ' 485 L ' + x(300) + ' 485 L ' + x(330) + ' 470 L ' + x(470) + ' 470'].forEach(function (d) {
+      neon(g, d, 1.6); B.sparks.push(el('path', { d: d, fill: 'none', stroke: HOT, 'stroke-width': 7, 'stroke-linecap': 'round', 'stroke-dasharray': '26 900', 'stroke-dashoffset': 926 }, g)); });
+    neon(g, 'M ' + x(387) + ' 425 l 7 -7 l 7 7 l -7 7 z', 1.2); }); /* (1261) the stub he circled (the bridge off the old logo's bottom line) is gone; the side trace now starts OUTSIDE the frame, level with its bottom band */ /* (1258) the upper trace runs on from the LOADING frame's bottom line (it ends at X ~744) */
+  B.stem = el('g', {}, LOW); /* (1059, his: "the stem runs down and touches another line ... a little more of a design pattern down there, not just a line") a TERMINAL ORNAMENT: a short stem off the bar
+     (a gap under its frame), a diamond, a pair of chevrons pointing down, two mirrored curls with dashes, a tail ending in a dot -- every piece separated by a clean gap */
+  /* (1114, his: "a little bit lower, and some animation") the ornament sits 60 units lower (its stem starts lower, so it still never touches the bar), and it BREATHES with the
+     outer ring (the same 2.6 s phase): the diamond swells, the chevrons sink a touch, the curled wings open outward + back -- one calm motion */
+  var ORN = el('g', { transform: 'translate(0 ' + (CAPON ? 8 : 60) + ')' }, B.stem); /* (1258) stacked: the ornament seated right under the bar (the bottom of the bun) */ B.orn = { dia: el('g', {}, ORN), chev: el('g', {}, ORN), wl: el('g', {}, ORN), wr: el('g', {}, ORN), rest: el('g', {}, ORN) };
+  neon(B.orn.rest, 'M 500 446 L 500 467', 1.5); neon(B.orn.dia, 'M 500 471 L 508 479 L 500 487 L 492 479 Z', 1.4); neon(B.orn.chev, 'M 487 495 L 500 504 L 513 495 M 491 508 L 500 514 L 509 508', 1.4);
+  neon(B.orn.wl, 'M 480 500 Q 466 501 461 513 M 444 516 L 455 516', 1.3); neon(B.orn.wr, 'M 520 500 Q 534 501 539 513 M 545 516 L 556 516', 1.3); neon(B.orn.rest, 'M 500 521 L 500 532', 1.4);
+  el('circle', { cx: 500, cy: 538, r: 3.2, fill: HOT }, B.orn.rest); el('circle', { cx: 500, cy: 538, r: 7, fill: MG, 'fill-opacity': .18 }, B.orn.rest);
+  EMB_glowWrap = el('g', {}); EMB_glowEl = el('g', { opacity: 0 }, EMB_glowWrap); [[118, 10, .18], [118, 3, .9], [82, 6, .25], [82, 2, .8]].forEach(function (r) { el('circle', { cx: CX, cy: CY, r: r[0], fill: 'none', stroke: r[2] > .5 ? HOT : MG, 'stroke-width': r[1], 'stroke-opacity': r[2] }, EMB_glowEl); });
+  /* ---- the motion: one rAF loop; LOADING = each group's loop; READY = each group blends to rest in sequence; PRESS = open; RELEASE = burst ---- */
+  var cV = 0, spinA = 0, fullT = 0, state = 'loading', T0 = performance.now(), lockT = 0, readyT0 = 0, charge = 0, cT = 0, burstT = 0, done = null, lastQ = 0, sparks = [], lastNow = 0, par = { x: 0, y: 0, tx: 0, ty: 0 };
+  var EMB = { get charge() { return charge; }, glowWrap: EMB_glowWrap, glowEl: EMB_glowEl, on: true, SPEC: SPEC, G: G, W: W, B: B, get stage() { return state; }, sfx: function () {} };
+  /* (1238, his: "the LOADING word, the bar + the lower design used to sit LOWER -- I liked that; keep the emblem on her palm") the LOWER PARTS (the words incl. LOADING /
+     START, the bar + its frame, the ornament) ride one group; EMB.lowerDy(px) slides it DOWN (screen px) while the emblem stays on the palm (loadArt fit sets it) */
+  var LOWER = el('g', {}); LOWER.appendChild(W.g); LOWER.appendChild(LOW); EMB.lowerPx = 0;
+  /* (1256, his mock images/reference/ui/loader_cap_ref.png: "cap the bottom section" -- the dead space between the palm sigil and LOADING) the CAP: line art right on top
+     of the LOADING block -- a diamond on a short stem pointing UP at the sigil, a circuit-trace roof stepping out to both sides, a dotted line under it, a thin rule
+     across; it rides LOWER (so it stays on LOADING whatever the drop), drawn in the same baked neon strokes; running lights flow out along the roof + up the stem, the
+     diamond breathes with the ornament. Perf DEBUG: LOADER CAP (santa.lcap) */
+  /* (1258, his BURGER: the cap = the top bun, LOADING + its frame = the patty, the bar + its traces = the bottom bun -- ONE solid stack, no floating gaps) the cap
+     is short + wide and SEATED on the logo: its rule runs across right on the logo's top diamond (Y 336), the roof's step-downs land on the logo frame's ends (the top
+     line ends at X ~740, the chevrons at ~812), the stem points up at the palm. The bun + patty + bun all ride LOWER: one scale, one position, one drop */
+  /* (1259, his: "the space above LOADING vs below it is not even") EQUAL GAPS, measured from the LOADING logo's own alpha (>= 64 of 255) + the strokes' drawn
+     cores (width included): the logo spans Y 337.15 (its top diamond) .. 452.94 (its bottom diamond) in these units; the cap's rule core bottom sits 4 above (333.15),
+     the bar frame's core top 4 below (456.94). The cap rides up 3.86; the bar's LOW offset is 51.24 */
+  if (CAPON) { var CAP = el('g', { transform: 'translate(0 -49.9)' }, LOWER); B.cap = CAP; B.capDia = el('g', {}, CAP);
+    neon(CAP, 'M 500 305 L 500 268', 1.4); neon(CAP, 'M 492 276 L 500 268 L 508 276', 1.3);
+    neon(B.capDia, 'M 500 305 L 509 314 L 500 323 L 491 314 Z', 1.4); el('path', { d: 'M 500 309 L 505 314 L 500 319 L 495 314 Z', fill: HOT, 'fill-opacity': .85 }, B.capDia);
+    [-1, 1].forEach(function (s) { var x = function (v) { return CX + s * v; }, roof = 'M ' + x(13) + ' 314 L ' + x(56) + ' 314 L ' + x(68) + ' 303 L ' + x(268) + ' 303 L ' + x(290) + ' 325 L ' + x(346) + ' 325 L ' + x(360) + ' 336';
+      neon(CAP, roof, 1.5);
+      el('path', { d: 'M ' + x(84) + ' 316 L ' + x(260) + ' 316', fill: 'none', stroke: MG, 'stroke-width': 3.4, 'stroke-linecap': 'round', 'stroke-dasharray': '0.1 9', 'stroke-opacity': .9 }, CAP);
+      el('path', { d: 'M ' + x(84) + ' 316 L ' + x(260) + ' 316', fill: 'none', stroke: HOT, 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-dasharray': '0.1 9' }, CAP);
+      if (s > 0) neon(CAP, 'M ' + x(-360) + ' 336 L ' + x(360) + ' 336', .75); /* (1259) ONE unbroken rule: the logo's top diamond hangs under it exactly as its bottom diamond sits on the bar */
+      var rp = el('path', { d: roof, fill: 'none', stroke: HOT, 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-dasharray': '26 700', 'stroke-dashoffset': 726 }, CAP);
+      if (rp.animate) rp.animate([{ strokeDashoffset: 726 }, { strokeDashoffset: 0 }], { duration: 2600, iterations: Infinity, easing: 'ease-in' }); });
+    var sp0 = el('path', { d: 'M 500 305 L 500 268', fill: 'none', stroke: HOT, 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-dasharray': '14 300', 'stroke-dashoffset': 14 }, CAP); /* a light runs UP the stem toward the palm, once a beat */
+    if (sp0.animate) sp0.animate([{ strokeDashoffset: 14 }, { strokeDashoffset: 14, offset: .45 }, { strokeDashoffset: -40 }], { duration: 1300, iterations: Infinity, easing: 'ease-in' }); }
+  /* (1261) the PATTY's FRAME, rebuilt from our own pieces (was baked into his logo): the slot is sized for START at FULL size (its alpha: Y 310.2-473.8, X 228-772) with
+     LOADING (text only) the same width class; top + bottom BANDS (Y 302 / 482) that step in toward the chevrons at their ends, a DIAMOND on each band, the double
+     CHEVRONS << >> either side. Equal gaps (1260 rule, measured on drawn extents): the band diamonds reach Y 291.11 / 492.89; the cap's rule core ends 4 above,
+     the bar frame's core starts 4 below. Running lights flow out along both bands; the chevrons pulse outward */
+  if (CAPON) { var FR = el('g', {}, LOWER); B.fr = FR; B.frCh = [];
+    [302, 482].forEach(function (y) { neon(FR, 'M 500 ' + (y - 9) + ' L 509 ' + y + ' L 500 ' + (y + 9) + ' L 491 ' + y + ' Z', 1.4); el('path', { d: 'M 500 ' + (y - 4) + ' L 504 ' + y + ' L 500 ' + (y + 4) + ' L 496 ' + y + ' Z', fill: HOT, 'fill-opacity': .85 }, FR); });
+    [-1, 1].forEach(function (s) { var x = function (v) { return CX + s * v; };
+      [[302, 322], [482, 462]].forEach(function (b) { var d = 'M ' + x(13) + ' ' + b[0] + ' L ' + x(270) + ' ' + b[0] + ' L ' + x(290) + ' ' + b[1]; neon(FR, d, 1.5);
+        var lp = el('path', { d: d, fill: 'none', stroke: HOT, 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-dasharray': '24 520', 'stroke-dashoffset': 544 }, FR);
+        if (lp.animate) lp.animate([{ strokeDashoffset: 544 }, { strokeDashoffset: 0 }], { duration: 2200, iterations: Infinity, easing: 'ease-in', delay: b[0] > 400 ? 1100 : 0 }); });
+      var cg = el('g', {}, FR); [296, 318].forEach(function (v) { solid(cg, 'M ' + x(v) + ' 362 L ' + x(v + 24) + ' 392 L ' + x(v) + ' 422 L ' + x(v + 12) + ' 422 L ' + x(v + 36) + ' 392 L ' + x(v + 12) + ' 362 Z', .7); });
+      if (cg.animate) cg.animate([{ transform: 'translateX(0px)' }, { transform: 'translateX(' + (s * 7) + 'px)', offset: .3 }, { transform: 'translateX(0px)' }], { duration: 1800, iterations: Infinity, easing: 'ease-in-out' }); B.frCh.push(cg); }); }
+  /* (1329, his: "the TOP design should read as basically CIRCULAR ... its little LINES and OUTWARD-POINTING ARROWS make it busy -- MOVE them down to where the CHEVRONS
+     are") the ARMS (the lines, their running pulse, the three chevrons, the diamond, the tip) leave the sigil and flank LOADING, each side in a wrapper (scaled,
+     their own animation untouched): REPLACE CHEVRONS (default: in the << >> slots, the chevrons hidden), AT CHEVRONS (outside the << >>, smaller), OLD TOP (as before).
+     Perf DEBUG: LOADER ARROWS (santa.larms, next loader) */
+  EMB.armK = 1; EMB.arms = (function () { try { var v = localStorage.getItem('santa.larms'); return v === 'AT' || v === 'TOP' ? v : 'REPLACE'; } catch (e) { return 'REPLACE'; } })();
+  if (CAPON && EMB.arms !== 'TOP') { var ak = EMB.arms === 'AT' ? .45 : .58, ax = EMB.arms === 'AT' ? 362 : 290; EMB.armK = ak;
+    G.arm.forEach(function (A) { var sg = el('g', { transform: 'translate(' + (CX + A.s * ax) + ' 392) scale(' + ak + ') translate(' + (-(CX + A.s * 150)) + ' -175)' }, LOWER);
+      [A.line, A.pulse].concat(A.chev.map(function (C) { return C.g; }), [A.dia, A.tip]).forEach(function (g) { sg.appendChild(g); }); A.wrap = sg; });
+    if (EMB.arms === 'REPLACE' && B.frCh) B.frCh.forEach(function (g) { g.style.display = 'none'; }); }
+  EMB.lowerBot = function () { return LOWER.getBoundingClientRect().bottom - EMB.lowerPx; };
+  EMB.lowerTop = function () { return LOWER.getBoundingClientRect().top - EMB.lowerPx; }; /* (1585) the frame's top line (the cap's roof), unshifted */
+  EMB.sigilBot = function () { var b = 0; try { [G.frameIn, G.sigil && G.sigil[0] && G.sigil[0].g].concat(G.frame || []).forEach(function (g) { if (!g || !g.getBBox) return; var r = g.getBBox(); if (r.height) b = Math.max(b, r.y + r.height); }); } catch (e) {} return b || (CY + 95); }; /* (1585) the sigil's (triangle + its base ring) lowest point, viewBox units */ /* the lower parts' drawn bottom, unshifted */
+  EMB.lowerDy = function (px) { px = Math.max(-60, px || 0); if (Math.abs(px - EMB.lowerPx) < .5) return; EMB.lowerPx = px; var w = S.getBoundingClientRect().width || 1; LOWER.setAttribute('transform', 'translate(0 ' + (px * 1000 / w).toFixed(1) + ')');
+    if (EMB.layersOff && EMB.layers) { EMB.layersOff(); requestAnimationFrame(function () { if (EMB.layersOn) EMB.layersOn(); }); } };
+  box.__emb = EMB;
+  var snd = function (k, i, at) { setTimeout(function () { try { EMB.sfx(k, i); } catch (e) {} }, at || 0); };
+  var cl = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; }, ioC = function (u) { return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }, ioQ = function (u) { return u < .5 ? 8 * u * u * u * u : 1 - Math.pow(-2 * u + 2, 4) / 2; },
+    ioS = function (u) { return -(Math.cos(Math.PI * u) - 1) / 2; }, oC = function (u) { return 1 - Math.pow(1 - u, 3); }, oB = function (u) { var c = 1.7; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); };
+  var ORDERL = ['ring3', 'ring2', 'ring1', 'ringO', 'cross', 'tri', 'frame', 'arm'];
+  /* (1256, his: "the design is really coming out, dramatic ... more expansion, more transforming") SIGIL EMANATION BIG: a 5.6 s TRANSFORM cycle on top of each group's
+     own loop -- the layers split off one after another (inside out), push out to big radii (the outer ring to ~2.5x), the rings + the triangle set + the frame turn
+     against each other (each by a multiple of its own symmetry, so they re-lock exactly), the chevrons shoot out along the arms; then everything folds back in with a
+     snap (a back-ease: a touch past rest, then locked) and rests. emE(t, off) = [e: 0..1 out, R: 0..1 the turn]. Same curve in the SVG loop + the LAYERS keyframes.
+     SUBTLE = the old few-pixel breathing only. Perf DEBUG: SIGIL EMANATION (santa.lemana) */
+  /* (1444, his: "it spreads out TOO FAR and gets too big") LOAD RING SPREAD: every ring's outward push x this (scale = 1 + (scale - 1) x SPREAD): the sigil's base ring + ripples,
+     the middle / dotted / inner rings' emanation. Perf DEBUG: LOAD RING SPREAD (santa.lspread, default .7, next loader) */
+  var SPREAD = (function () { try { var v = parseFloat(localStorage.getItem('santa.lspread')); return isFinite(v) ? Math.max(.3, Math.min(1.5, v)) : .7; } catch (e) { return .7; } })(), spr = function (x) { return 1 + (x - 1) * SPREAD; };
+  var EMBIG = (function () { try { return localStorage.getItem('santa.lemana') !== 'SUBTLE'; } catch (e) { return true; } })(), EP = 5.6;
+  var EOFF = { dot: 0, ring3: .02, ring2: .035, triIn: .04, frameIn: .045, cross: .045, ring1: .05, tri: .07, frame: .08, ringO: .08, arm: .09 }; /* (1448) the triangles' inner parts push FIRST, the outer after */
+  function emE(t, off) { if (!EMBIG) return [0, 0]; var p = ((t / EP - off) % 1 + 1) % 1, a = .08, b = .3, c = .56, d = .8, e = 0, R = 0;
+    if (p < a) e = 0; else if (p < b) e = ioC((p - a) / (b - a)); else if (p < c) e = 1; else if (p < d) e = 1 - oB((p - c) / (d - c)); else e = 0;
+    R = p < a ? 0 : p < d ? ioS((p - a) / (d - a)) : 1; return [e * (innerWidth > innerHeight ? .6 : 1), R]; } /* landscape: the emblem sits close over LOADING -- 60 % of the push */
+  function triRat(t) { var q = (t / .5) % 4, st = Math.floor(q); return 1 + (st + oB(cl((q - st) / .22))) * .022; } /* (1448) the inner triangle steps OUT in clicks (a ratchet), 4 clicks then snaps home */
+  function triP(t) { var tp = (t % SPEC.tri.per) / SPEC.tri.per, d = 0, sc = 1; if (tp < .25) d = ioC(tp / .25); else if (tp < .7) { d = 1; var q = (tp - .25) / .45; sc = 1 + .32 * Math.pow(Math.sin(Math.PI * q * 2), 2); } else if (tp < .95) d = 1 - ioC((tp - .7) / .25); return [d * SPEC.tri.out, sc]; } /* (1329) [out, scale]: out -> two grow / shrink beats -> in */
+  function chShoot(t, i) { if (!EMBIG) return 0; var p = ((t / EP - EOFF.arm - .02 - i * .025) % 1 + 1) % 1; /* the chevrons SHOOT out along the arm (outer first), and come back */
+    return p < .14 ? 0 : p < .3 ? oC((p - .14) / .16) : p < .5 ? 1 : p < .72 ? 1 - ioC((p - .5) / .22) : 0; }
+  function lockK(name, now) { if (state === 'loading') return 0; var d = ORDERL.indexOf(name) * SPEC.lockGap, u = cl((now - lockT - d) / SPEC.lockDur); return u; }
+  function snapA(a, sym) { return Math.round(a / sym) * sym; }
+  function gT(name, t) { if (state === 'loading') return t; return Math.min(t, (lockT - T0) / 1000 + ORDERL.indexOf(name) * SPEC.lockGap / 1000); } /* each group's loop clock freezes when its lock step starts */
+  function rotBlend(aLoop, sym, u) { var to = snapA(aLoop, sym); return aLoop + (to - aLoop) * oB(u); }
+  function tr(g, s) { g.setAttribute('transform', s); }
+  function frame(now) { var t = window.__fakeT != null ? window.__fakeT : (now - T0) / 1000, /* __fakeT: a debug clock for frame grabs */ dt = Math.min(.1, lastNow ? (now - lastNow) / 1000 : .016); lastNow = now; var pr = cl(opt.prog ? opt.prog() : (window.LOADSHOWN || 0));
+    if (state === 'press' && EMB.holdT) { charge = Math.min(1, charge + dt / EMB.holdT); cV = 0; } else if (state === 'ready' && EMB.holdT) { var acc = -90 * charge - 2 * Math.sqrt(90) * .8 * cV; cV += acc * dt; charge = Math.max(0, charge + cV * dt); } /* (1093) HOLD charges linearly; let go = a damped spring back, never a snap */
+    else charge += (cT - charge) * Math.min(1, (state === 'press' ? 2.4 : 9) * dt); if (EMB.debugCharge != null) { charge = EMB.debugCharge; cV = 0; } /* (debug: a frame grab) */ var c = EMB.holdT ? ioS(charge) : charge; spinA += dt * (c * c * 540); if (EMB.onCharge) try { EMB.onCharge(charge, state); } catch (e) {}
+    if (EMB.holdT && state === 'press' && charge >= 1 && !fullT) { fullT = now; snd('latch', 0, 0); snd('tick', 6, 0); if (navigator.vibrate) try { navigator.vibrate(18); } catch (e) {} setTimeout(function () { EMB.release(EMB.onFull); }, 110); } /* FULL: the click, a haptic tick, then the burst */
+    if (state === 'press') { var qn = Math.floor(c * 4.2); if (qn > lastQ && qn <= 4) { lastQ = qn; snd('tick', 3 + qn); } }
+    par.x += (par.tx - par.x) * Math.min(1, dt * 5); par.y += (par.ty - par.y) * Math.min(1, dt * 5);
+    var bu = state === 'burst' ? Math.min(EMB.burstMax || 1, cl((now - burstT) / 720)) : 0, bk = bu * bu, fade = state === 'burst' ? 1 - cl(bu * 1.15) : 1, trem = c > .98 ? Math.sin(t * 46) * .8 : 0, O = SPEC.open;
+    var px = par.x * 6, py = par.y * 4; /* the finger's tilt */
+    var RD = SPEC.ready, rdy = (state === 'ready' || state === 'press') && readyT0 > 0 && now >= readyT0, rt = rdy ? (now - readyT0) / 1000 : 0, rph = rdy ? (rt % RD.beat) / RD.beat : 0, rk = rdy ? cl(rt / RD.ease) : 0;
+    var glow = rdy ? RD.glowLo + (1 - RD.glowLo) * (1 - (1 - (.5 + .5 * Math.cos(rph * 6.2832))) * rk) : 1; /* bright on the beat, dimming between */
+    var flash = function (R) { if (!rdy) return 0; var f = rph * RD.pulseR - R; return Math.exp(-f * f / (2 * RD.sig * RD.sig)) * rk; }; /* the wave front passing radius R */
+    var tickA = function (step) { if (!rdy) return 0; var P = RD.beat * RD.every, n = Math.floor(rt / P), fr = (rt % P) / P; return (n + oB(cl(fr / .22))) * step; }; /* a ratchet step every `every` beats, on the beat */
+    var fg = fade * Math.min(1, glow + .5 * c); var fl = fullT ? Math.max(0, 1 - (now - fullT) / 260) : 0; S.style.opacity = ''; if (EMB.glowEl) EMB.glowEl.setAttribute('opacity', (Math.max(c * .55, fl)).toFixed(3)); if (fl > 0 || c > 0) tr(EMB.glowWrap, 'translate(' + CX + ' ' + CY + ') scale(' + (1 + .08 * fl + .04 * c) + ') translate(' + (-CX) + ' ' + (-CY) + ')'); /* (1093) the charge glow + the full-charge flash / punch */
+    var EMv = function (nm) { var r = emE(gT(nm, t), EOFF[nm]), m = state === 'loading' ? 1 : 1 - oC(lockK(nm, now)); return [r[0] * m, r[1] * m]; }; /* (1256) the emanation, blended out by each group's lock */
+    var eO = EMv('ringO'), e1 = EMv('ring1'), e2 = EMv('ring2'), e3 = EMv('ring3'), eD = EMv('dot'), eC = EMv('cross'), eT = EMv('tri'), eF = EMv('frame'), eA = EMv('arm');
+    if (G.sigil) G.sigil.forEach(function (Q) { var sc, op, sp; if (Q.base) { sc = spr(1 + .35 * eO[0]); op = 1 - .3 * eO[0]; sp = t / Q.spin * 360; } else { var w = sigWave(Q, t, eO[0]); sc = w[0]; op = w[1]; sp = w[2]; }
+      sc = sc * (1 + bk * 3.2 + .22 * c); tr(Q.g, 'translate(' + (px * 1.3) + ' ' + (py * 1.3) + ') translate(' + CX + ' ' + CY + ') scale(' + sc.toFixed(4) + ') rotate(' + sp.toFixed(2) + ') translate(' + (-CX) + ' ' + (-CY) + ')'); Q.g.setAttribute('opacity', (op * fg).toFixed(3)); }); /* (1440) the base ring turns; the ripples launch, travel out, fade */
+    /* RING O: clockwise, linear */ var u = lockK('ringO', now), a = (gT('ringO', t) / SPEC.ringO.per) * 360; if (u) a = rotBlend(a, 360 / SPEC.ringO.n, u);
+    tr(G.ringO, 'translate(' + (px * 1.3) + ' ' + (py * 1.3) + ') rotate(' + (a + tickA(RD.ringO) + O.ringO * c + spinA + 40 * bk + 90 * eO[1]) + ' ' + CX + ' ' + CY + ') translate(' + CX + ' ' + CY + ') scale(' + ((1 + .22 * c + bk * 3.2 + .05 * flash(111)) * (1 + 1.5 * eO[0])) + ') translate(' + (-CX) + ' ' + (-CY) + ')'); G.ringO.setAttribute('opacity', fg * (1 - .3 * eO[0]));
+    { var ob = .5 - .5 * Math.cos(t / 2.6 * 6.2832); B.orn.dia.setAttribute('transform', 'translate(500 479) scale(' + (1 + .2 * ob).toFixed(3) + ') translate(-500 -479)'); B.orn.dia.setAttribute('opacity', (.75 + .25 * ob).toFixed(3));
+      B.orn.chev.setAttribute('transform', 'translate(0 ' + (2.5 * ob).toFixed(2) + ')'); if (B.capDia) { B.capDia.setAttribute('transform', 'translate(500 314) scale(' + (1 + .25 * ob).toFixed(3) + ') translate(-500 -314)'); B.capDia.setAttribute('opacity', (.7 + .3 * ob).toFixed(3)); } B.orn.wl.setAttribute('transform', 'translate(' + (-4 * ob).toFixed(2) + ' 0)'); B.orn.wr.setAttribute('transform', 'translate(' + (4 * ob).toFixed(2) + ' 0)'); } /* (1114) the ornament breathes with the ring */
+    /* (1059, his: "the outer ring pieces move further out and back in, every other one out of phase, like breathing, the glow swelling as they go out") a calm sine, 2.6 s; subtle while LOADING, full READY */
+    { var amp = (state === 'loading' ? 3 : 10) * (1 - bk), bt = t / 2.6 * 6.2832; for (var q = 0; q < G.ringOs.length; q++) { var R0 = G.ringOs[q], o = .5 - .5 * Math.cos(bt + (R0.k % 2 ? Math.PI : 0)), dd2 = o * amp; R0.g.setAttribute('transform', 'translate(' + (R0.c * dd2).toFixed(2) + ' ' + (R0.s * dd2).toFixed(2) + ')'); R0.g.setAttribute('opacity', (.72 + .28 * o).toFixed(3)); } }
+    /* RING 1: counter-clockwise RATCHET, 45 deg a step, out-back */ u = lockK('ring1', now); var st1 = gT('ring1', t) / SPEC.ring1.step, a1 = -(Math.floor(st1) + oB(cl((st1 % 1) / .45))) * SPEC.ring1.ang; if (u) a1 = rotBlend(a1, 360 / SPEC.ring1.n, u);
+    tr(G.ring1, 'translate(' + (px * 1.1) + ' ' + (py * 1.1) + ') rotate(' + (a1 + tickA(RD.ring1) + O.ring1 * c - spinA * 1.3 - 60 * bk - 90 * e1[1]) + ' ' + CX + ' ' + CY + ') translate(' + CX + ' ' + CY + ') scale(' + ((1 + bk * 2.6 + .05 * flash(75)) * spr(1 + 1.05 * e1[0])) + ') translate(' + (-CX) + ' ' + (-CY) + ')'); G.ring1.setAttribute('opacity', fg);
+    /* RING 2: the dotted ring BREATHES, a brightness wave running round */ u = lockK('ring2', now); var br = SPEC.ring2.lo + (SPEC.ring2.hi - SPEC.ring2.lo) * ioS(.5 + .5 * Math.sin(gT('ring2', t) / SPEC.ring2.per * 6.2832)); var sc2 = br + (1 - br) * oB(u);
+    tr(G.ring2, 'translate(' + px + ' ' + py + ') translate(' + CX + ' ' + CY + ') scale(' + (sc2 * (1 + (O.ring2 - 1) * c) * (1 + bk * 2.2) * (1 + .07 * flash(54)) * spr(1 + 1.9 * e2[0])) + ') translate(' + (-CX) + ' ' + (-CY) + ')'); G.ring2.setAttribute('opacity', fg);
+    for (var k = 0; k < G.dots.length; k++) { var w = .35 + .65 * Math.max(0, Math.cos((k / G.dots.length - t / SPEC.ring2.per) * 6.2832)); G.dots[k].setAttribute('opacity', (state === 'loading' ? w : Math.min(1, w + (1 - w) * u - .35 * rk + .6 * flash(54))).toFixed(2)); }
+    /* RING 3: clockwise, fast */ u = lockK('ring3', now); var a3 = (gT('ring3', t) / SPEC.ring3.per) * 360; if (u) a3 = rotBlend(a3, 60, u);
+    tr(G.ring3, 'translate(' + (px * .8) + ' ' + (py * .8) + ') rotate(' + (a3 + tickA(RD.ring3) + O.ring3 * c + spinA * 1.8 + 90 * bk + 120 * e3[1]) + ' ' + CX + ' ' + CY + ') translate(' + CX + ' ' + CY + ') scale(' + ((1 + .08 * flash(30)) * spr(1 + .7 * e3[0])) + ') translate(' + (-CX) + ' ' + (-CY) + ')'); G.ring3.setAttribute('opacity', fg);
+    /* CROSS: the ticks push out one after another */ u = lockK('cross', now);
+    var tc = gT('cross', t); G.ticks.forEach(function (T, i) { var ph = ((tc / SPEC.cross.per) - i * .25) % 1; ph = ph < 0 ? ph + 1 : ph; var p = Math.sin(Math.PI * cl(ph * 2)) * SPEC.cross.push * (1 - u) + 5 * flash(45) + O.cross * c + 300 * bk + trem + 70 * eC[0];
+      tr(T.g, 'translate(' + (T.ux * p + px * .7) + ' ' + (T.uy * p + py * .7) + ')'); T.g.setAttribute('opacity', fg); });
+    tr(G.vline, 'translate(' + (px * .7) + ' ' + (py * .7) + ')'); G.vline.setAttribute('opacity', fg);
+    /* DOT: a double heartbeat (still after the lock, a slow breathe) */ var hb = (t % SPEC.dot.per) / SPEC.dot.per, beat = hb < .12 ? Math.sin(hb / .12 * Math.PI) * .28 : hb > .2 && hb < .3 ? Math.sin((hb - .2) / .1 * Math.PI) * .14 : 0;
+    if (state !== 'loading') beat = rdy ? (rph < .12 ? Math.sin(rph / .12 * Math.PI) * .24 : rph > .18 && rph < .28 ? Math.sin((rph - .18) / .1 * Math.PI) * .11 : 0) * rk : 0; /* READY: the keystone's heartbeat, on the beat */ tr(G.dot, 'translate(' + (px * .5) + ' ' + (py * .5) + ') translate(' + CX + ' ' + CY + ') scale(' + (1 + beat + bk * 5 + .5 * eD[0]) + ') translate(' + (-CX) + ' ' + (-CY) + ')'); G.dot.setAttribute('opacity', fade);
+    /* TRIS (1329: they never rotate): out along their own lines -> a PULSE (each grows + shrinks about its own centre, twice) -> back */ u = lockK('tri', now); var tq = triP(gT('tri', t)), d = tq[0], tsc = tq[1];
+    if (u) { d = d * (1 - oC(u)); tsc = 1 + (tsc - 1) * (1 - oC(u)); }
+    var eTi = EMv('triIn'), eFi = EMv('frameIn'); G.tri.forEach(function (T) { var dd = d + 6 * flash(110) + O.tri * c + 520 * bk + trem + 120 * SPREAD * eT[0], s2 = tsc * (1 + .12 * flash(110));
+      if (T.gi) { var di = d + 520 * bk + 120 * SPREAD * eTi[0], si = (2 - tsc) * (1 + .1 * Math.sin(t * 3.1)); tr(T.gi, 'translate(' + (px * 1.2 + T.ux * di) + ' ' + (py * 1.2 + T.uy * di) + ') translate(' + T.cx + ' ' + T.cy + ') scale(' + si.toFixed(4) + ') translate(' + (-T.cx) + ' ' + (-T.cy) + ')'); T.gi.setAttribute('opacity', fg); } /* inside: counter-pulse, pushed first */ tr(T.g, 'translate(' + (px * 1.2 + T.ux * dd) + ' ' + (py * 1.2 + T.uy * dd) + ') translate(' + T.cx + ' ' + T.cy + ') scale(' + s2.toFixed(4) + ') translate(' + (-T.cx) + ' ' + (-T.cy) + ')'); T.g.setAttribute('opacity', fg); });
+    G.echo.forEach(function (Eg, i) { var q = ((t / SPEC.echo.per) + i * .5) % 1, sc = 1 + SPEC.echo.grow * q * (1 + eF[0]); tr(Eg, 'translate(' + (px * 1.15) + ' ' + (py * 1.15) + ') translate(' + CX + ' ' + CY + ') scale(' + sc.toFixed(4) + ') translate(' + (-CX) + ' ' + (-CY) + ')'); Eg.setAttribute('opacity', (.6 * Math.pow(1 - q, 1.6) * fade).toFixed(3)); });
+    /* FRAME: still bars, a pulse running the perimeter */ u = lockK('frame', now);
+    G.frame.forEach(function (F) { var dd = 3 * flash(95) + O.frame * c + 460 * bk + 110 * SPREAD * eF[0]; tr(F.g, 'translate(' + (F.ux * dd + px * 1.15) + ' ' + (F.uy * dd + py * 1.15) + ')'); F.g.setAttribute('opacity', fg); });
+    if (G.frameIn) { var fs = triRat(t) * (1 + .3 * SPREAD * eFi[0]) * (1 + bk * 2.4); tr(G.frameIn, 'translate(' + (px * 1.1) + ' ' + (py * 1.1) + ') translate(' + CX + ' ' + CY + ') scale(' + fs.toFixed(4) + ') translate(' + (-CX) + ' ' + (-CY) + ')'); G.frameIn.setAttribute('opacity', fg); } /* the inner triangle: ratchet clicks, pushed first */
+    G.pulse.setAttribute('stroke-dashoffset', (-((rdy ? rt / (RD.beat * 2) : t / SPEC.frame.lap) % 1) * 840).toFixed(1)); G.pulse.setAttribute('opacity', ((state === 'loading' ? .9 : rdy ? .55 * rk : .9 * (1 - u)) * fade * (1 - c)).toFixed(2)); /* READY: a slower lap, two beats a lap */ tr(G.pulse, 'translate(' + (px * 1.15) + ' ' + (py * 1.15) + ')');
+    /* ARMS: a pulse flows out along each line; the chevrons march with it; the diamond turns as it arrives; the tip nudges */ u = lockK('arm', now); var ta = gT('arm', t), ap = (ta % SPEC.arm.per) / SPEC.arm.per, live = state === 'loading' ? 1 : 1 - u;
+    G.arm.forEach(function (A) { var ext = (O.arm * c + 560 * bk + trem + 26 * eA[0]) * A.s, base = 'translate(' + (ext + px * 1.6) + ' ' + (py * 1.6) + ')';
+      tr(A.line, base); A.line.setAttribute('opacity', fg); var aw = rdy ? cl((rph * RD.pulseR - 150) / (RD.pulseR - 150)) : 0; /* READY: the wave runs out along the arm */
+      A.pulse.setAttribute('stroke-dashoffset', (34 - (rdy ? aw : ioS(ap)) * 324).toFixed(1)); A.pulse.setAttribute('opacity', ((rdy ? (aw > 0 && aw < 1 ? .95 * rk : 0) : .95 * live) * fade).toFixed(2)); tr(A.pulse, base);
+      A.chev.forEach(function (C, i) { var q = cl((ap - .18 - i * .12) / .2), m = Math.sin(Math.PI * q) * 10 * live;
+        if (rdy) { var q2 = cl((rph - .1 - (2 - i) * .1) / .22); m = -Math.sin(Math.PI * q2) * 9 * rk; } /* READY: they march IN, outer first -- toward the button */
+        var flip = 180 * oB(u), cx2 = CX + A.s * (C.v + 10.5); /* turned to point in as the arms lock */
+        var cs = chShoot(gT('arm', t), i) * (state === 'loading' ? 1 : 1 - oC(u)); tr(C.g, 'translate(' + (A.s * (m + 150 * cs) + ext + px * 1.6) + ' ' + (py * 1.6) + ') rotate(' + flip + ' ' + cx2 + ' 175)'); C.g.setAttribute('opacity', fg * (rdy ? .7 + .3 * (1 - Math.abs(m) / 9 * 0) : 1) * (1 - .55 * cs)); });
+      var dq = cl((ap - .55) / .22), turn = (Math.floor(ta / SPEC.arm.per) + oB(dq)) * 90; if (u) turn = rotBlend(turn, 90, u); turn += tickA(RD.dia); var dx = CX + A.s * 355;
+      tr(A.dia, base + ' rotate(' + (turn * A.s + 300 * bk) + ' ' + dx + ' 175) translate(' + dx + ' 175) scale(' + (1 + .12 * flash(355)) + ') translate(' + (-dx) + ' -175)'); A.dia.setAttribute('opacity', fg);
+      var tn = Math.sin(Math.PI * cl((ap - .78) / .16)) * 6 * live + 7 * flash(435); tr(A.tip, 'translate(' + (A.s * tn + ext + px * 1.6) + ' ' + (py * 1.6) + ')'); A.tip.setAttribute('opacity', fg); });
+    if (state === 'ready' || state === 'press') { var ps = 1.015 + .065 * Math.sin(t / 1.2 * 6.2832); W.press.setAttribute('transform', 'translate(493 369) scale(' + ps.toFixed(3) + ') translate(-493 -369)'); } /* (1059) PRESS pulses, 1.2 s */
+    if (state === 'loading') { var wv = 524 * pr; B.rect.setAttribute('width', wv.toFixed(1)); B.hl.setAttribute('width', wv.toFixed(1)); W.load.setAttribute('opacity', (.82 + .18 * Math.sin(t * 2.2)).toFixed(3)); }
+    for (var s = sparks.length - 1; s >= 0; s--) { var kk = sparks[s], u2 = (now - kk.t0) / 520; if (u2 >= 1) { kk.el.remove(); sparks.splice(s, 1); continue; } var d0 = 30 + u2 * 260, d1 = d0 + 26 * (1 - u2);
+      kk.el.setAttribute('d', 'M ' + (CX + kk.c * d0).toFixed(1) + ' ' + (CY + kk.s * d0).toFixed(1) + ' L ' + (CX + kk.c * d1).toFixed(1) + ' ' + (CY + kk.s * d1).toFixed(1)); kk.el.setAttribute('opacity', (1 - u2).toFixed(2)); }
+    if (state !== 'gone' && box.isConnected) requestAnimationFrame(frame); }
+  B.sparks.forEach(function (sp, i) { sp.animate([{ strokeDashoffset: 926 }, { strokeDashoffset: 0 }], { duration: 2400 + (i % 3) * 500, iterations: Infinity, delay: i * 260 }); });
+  L.addEventListener('pointermove', function (e) { par.tx = (e.clientX / innerWidth - .5) * 2; par.ty = (e.clientY / innerHeight - .5) * 2; }, { passive: true });
+  EMB.loading = function () { state = 'loading'; requestAnimationFrame(frame); };
+  EMB.lock = function () { if (state !== 'loading') return; state = 'ready'; lockT = performance.now();
+    ORDERL.forEach(function (n, i) { snd('tick', i % 3, i * SPEC.lockGap + SPEC.lockDur * .6); }); var end = ORDERL.length * SPEC.lockGap + SPEC.lockDur; snd('latch', 0, end); readyT0 = lockT + end; /* the armed loop starts as the latch lands */
+    B.rect.setAttribute('width', 524); B.hl.setAttribute('width', 524);
+    setTimeout(function () { if (state !== 'ready') return; W.load.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'forwards' });
+      W.start.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, delay: 140, fill: 'forwards' });
+      setTimeout(function () { W.press.style.animationDuration = SPEC.ready.beat + 's'; W.glim.style.animationDuration = (SPEC.ready.beat * 2) + 's'; W.press.classList.add('blink'); W.glim.classList.add('go'); }, 520); /* on the same beat: PRESS blinks each beat, START glimmers every two */ }, end); };
+  EMB.press = function () { if (state === 'loading') EMB.lock(); if (state !== 'ready') return; state = 'press'; cT = 1; lastQ = 0; fullT = 0; snd('unlatch', 0, 0); W.press.classList.remove('blink'); };
+  EMB.letGo = function () { if (state !== 'press' || fullT) return; state = 'ready'; cT = 0; cV = 0; lastQ = 0; W.press.classList.add('blink'); }; /* (1093) let go early: it retracts (the spring in the loop) */
+  EMB.release = function (cb) { if (state !== 'press' && state !== 'ready') return; if (state === 'ready') EMB.press(); done = cb; state = 'burst'; burstT = performance.now(); snd('tick', 6, 0); snd('latch', 1, 90);
+    for (var i = 0; i < 12; i++) { var a = i / 12 * 6.2832 + .26; sparks.push({ c: Math.cos(a), s: Math.sin(a), t0: burstT, el: el('path', { d: '', stroke: HOT, 'stroke-width': 5, 'stroke-linecap': 'round', fill: 'none' }) }); }
+    W.start.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }); [B.frame, B.fill].forEach(function (g) { g.animate([{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(30px)' }], { duration: 520, fill: 'forwards', easing: 'ease-in' }); });
+    B['c-1'].animate([{ opacity: 1, transform: 'translateX(0)' }, { opacity: 0, transform: 'translateX(-140px)' }], { duration: 560, fill: 'forwards', easing: 'ease-in' });
+    B['c1'].animate([{ opacity: 1, transform: 'translateX(0)' }, { opacity: 0, transform: 'translateX(140px)' }], { duration: 560, fill: 'forwards', easing: 'ease-in' });
+    B.stem.animate([{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(60px)' }], { duration: 560, fill: 'forwards', easing: 'ease-in' });
+    setTimeout(function () { var f = done; done = null; if (f) f(); setTimeout(function () { state = 'gone'; }, 600); }, 760); };
+  EMB.unlock = function (cb) { EMB.press(); setTimeout(function () { EMB.release(cb); }, 320); };
+  /* (1207, his: "the loading screen design hitches and stutters ... is there any way to get that motion fluid while it's loading?") LOADER MODE: LAYERS (default).
+     The emblem's motion was this SVG's JS loop (attribute transforms every frame) on the main thread -- every heavy load step (a GLB parse, texture uploads,
+     shader compiles) froze it. LAYERS: while it LOADS, each moving group is split off into its own small image layer (the group alone, cut to its rest-pose box,
+     drawn by the browser from a copy of this same SVG -- so it always matches the design) and animated with the Web Animations API on TRANSFORM + OPACITY
+     only: the compositor plays those off the main thread, so they keep moving while JS is blocked. Every loop is sampled from the same SPEC curves on the
+     same clock (startTime = T0), so at READY (EMB.lock) the layers vanish and the SVG -- kept in step underneath, hidden -- takes over in the same pose.
+     The progress bar, the frame + the static parts stay in the SVG. Not layered: the perimeter / arm pulses (stroke dash) and the outer ring's breathing.
+     SVG = the old all-JS loop. Perf DEBUG: LOADER MODE (santa.lmode) */
+  var LM = 'LAYERS'; try { LM = localStorage.getItem('santa.lmode') || 'LAYERS'; } catch (e) {} EMB.mode = LM; var LY = null;
+  function lySample(per, n, f) { var K = []; for (var i = 0; i <= n; i++) { var v = f(i / n * per); v.offset = i / n; K.push(v); } return K; }
+  function layersOn() { if (LM !== 'LAYERS' || LY || state !== 'loading' || !S.isConnected || !Element.prototype.animate) return;
+    var sr = S.getBoundingClientRect(); if (sr.width < 20) return; var k = sr.width / 1000, wrap = document.createElement('div'), list = [], hid = [], ser = new XMLSerializer(), urls = [];
+    wrap.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible;'; box.appendChild(wrap);
+    var strip = function (g) { var sv = []; [g].concat([].slice.call(g.querySelectorAll('g'))).forEach(function (q) { sv.push([q, q.getAttribute('transform'), q.getAttribute('opacity')]); q.removeAttribute('transform'); q.removeAttribute('opacity'); }); return sv; };
+    var unstrip = function (sv) { sv.forEach(function (r) { if (r[1] != null) r[0].setAttribute('transform', r[1]); if (r[2] != null) r[0].setAttribute('opacity', r[2]); }); };
+    /* one layer: the group alone (rest pose), cut to its box (+ its glow), an <img> over the same spot; `par` = a wrapper to put it in (the tri set) */
+    function layer(g, par) { var sv = strip(g), r = g.getBoundingClientRect(), m = 12, x = (r.left - sr.left) / k - m, y = (r.top - sr.top) / k - m, w = r.width / k + 2 * m, h = r.height / k + 2 * m;
+      g.setAttribute('data-ly', '1'); var c = S.cloneNode(true); g.removeAttribute('data-ly'); unstrip(sv); var tgt = c.querySelector('[data-ly]'); tgt.removeAttribute('data-ly');
+      [tgt].concat([].slice.call(tgt.querySelectorAll('g'))).forEach(function (q) { q.removeAttribute('transform'); q.removeAttribute('opacity'); q.style.visibility = ''; });
+      (function prune(n) { [].slice.call(n.children).forEach(function (ch) { if (ch === tgt || ch.tagName.toLowerCase() === 'defs') return; if (ch.contains(tgt)) prune(ch); else ch.remove(); }); })(c);
+      c.setAttribute('viewBox', [x, y, w, h].map(function (v) { return v.toFixed(1); }).join(' ')); c.setAttribute('width', (w * k).toFixed(1)); c.setAttribute('height', (h * k).toFixed(1)); c.removeAttribute('style');
+      var u = URL.createObjectURL(new Blob([ser.serializeToString(c)], { type: 'image/svg+xml' })); urls.push(u);
+      var im = new Image(); im.src = u; im.alt = ''; im.draggable = false; im.style.cssText = 'position:absolute;display:block;will-change:transform,opacity;left:' + (x / 10) + '%;top:' + (y / 7) + '%;width:' + (w / 10) + '%;height:' + (h / 7) + '%;';
+      (par || wrap).appendChild(im); g.style.visibility = 'hidden'; hid.push(g); return { im: im, x: x, y: y, w: w, h: h, org: function (ox, oy) { im.style.transformOrigin = ((ox - x) / w * 100).toFixed(2) + '% ' + ((oy - y) / h * 100).toFixed(2) + '%'; } }; }
+    var go = function (elm, K, per, off) { var a = elm.animate(K, { duration: per * 1000, iterations: Infinity, easing: 'linear' }); try { a.startTime = T0 + (off || 0) * 1000; } catch (e) {} list.push(a); };
+    var rot = function (deg) { return { transform: 'rotate(' + deg.toFixed(2) + 'deg)' }; };
+    /* (1256) EMANATION wrappers: a full-size div about the emblem centre carrying the emanation (scale / turn / push), the group's own loop on the image inside */
+    var EW = function (nm, f, par0) { if (!EMBIG) return par0 || null; var d = document.createElement('div'); d.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform,opacity;transform-origin:' + (CX / 10) + '% ' + (CY / 7) + '%;';
+      (par0 || wrap).appendChild(d); go(d, lySample(EP, 112, function (t) { var r = emE(t, EOFF[nm]); return f(r[0], r[1], t); }), EP); return d; };
+    var sr2 = function (sc, deg, op) { var o = { transform: 'rotate(' + (deg || 0).toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')' }; if (op != null) o.opacity = op.toFixed(3); return o; };
+    try {
+      /* the rings */ if (G.sigil) G.sigil.forEach(function (Q) { /* (1440) an expand wrapper (the emanation) > the ring: the base turns; each ripple's own launch -> out -> fade loop */
+        var ew = EW('ringO', function (e) { return Q.base ? sr2(spr(1 + .35 * e), 0, 1 - .3 * e) : sr2(spr(1 + .5 * e * .6), 0, .8 + .2 * e); }), Ls = layer(Q.g, ew); Ls.org(CX, CY);
+        if (Q.base) go(Ls.im, [rot(0), rot(Q.spin > 0 ? 360 : -360)], Math.abs(Q.spin));
+        else go(Ls.im, lySample(Q.per, 48, function (t) { var w = sigWave(Q, t, 0); return { transform: 'scale(' + w[0].toFixed(4) + ') rotate(' + w[2].toFixed(2) + 'deg)', opacity: Math.min(1, w[1] / .8).toFixed(3) }; }), Q.per); });
+      else { var L0 = layer(G.ringO, EW('ringO', function (e, R) { return sr2(1 + 1.5 * e, 90 * R, 1 - .3 * e); })); L0.org(CX, CY); go(L0.im, [rot(0), rot(360)], SPEC.ringO.per); }
+      var L3 = layer(G.ring3, EW('ring3', function (e, R) { return sr2(spr(1 + .7 * e), 120 * R); })); L3.org(CX, CY); go(L3.im, [rot(0), rot(360)], SPEC.ring3.per);
+      var L1 = layer(G.ring1, EW('ring1', function (e, R) { return sr2(spr(1 + 1.05 * e), -90 * R); })), n1 = Math.round(360 / SPEC.ring1.ang); L1.org(CX, CY); go(L1.im, lySample(SPEC.ring1.step * n1, n1 * 24, function (t) { var st = t / SPEC.ring1.step; return rot(-(Math.floor(st) + oB(cl((st % 1) / .45))) * SPEC.ring1.ang); }), SPEC.ring1.step * n1);
+      var L2 = layer(G.ring2, EW('ring2', function (e) { return sr2(spr(1 + 1.9 * e), 0); })); L2.org(CX, CY); go(L2.im, lySample(SPEC.ring2.per, 32, function (t) { return { transform: 'scale(' + (SPEC.ring2.lo + (SPEC.ring2.hi - SPEC.ring2.lo) * ioS(.5 + .5 * Math.sin(t / SPEC.ring2.per * 6.2832))).toFixed(4) + ')' }; }), SPEC.ring2.per);
+      /* the triangles: the SET turns about the centre (a wrapper), each one slides out along its own line */
+      var TW2 = document.createElement('div'); TW2.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform;transform-origin:' + (CX / 10) + '% ' + (CY / 7) + '%;'; (EW('tri', function () { return sr2(1, 0); }) || wrap).appendChild(TW2); /* (1329) the set never turns */
+      var triF = function (t) { var tp = (t % SPEC.tri.per) / SPEC.tri.per, d = 0, sp = 0; if (tp < .25) d = ioC(tp / .25); else if (tp < .7) { d = 1; sp = ioQ((tp - .25) / .45) * 360; } else { sp = 360; if (tp < .95) d = 1 - ioC((tp - .7) / .25); } return [d * SPEC.tri.out, sp]; }; /* (1224, his: "they do one full rotation, then speed back to their beginning position") after the turn the set HOLDS at 360 (= 0): the sampled 360 -> 0 step was tweened by the compositor into a one-frame unwind; the loop restarts at 0 = the same pose */
+      G.tri.forEach(function (T) { if (T.gi) { var Li = layer(T.gi, EW('triIn', function (e) { return { transform: 'translate(' + (T.ux * 120 * SPREAD * e * k).toFixed(2) + 'px,' + (T.uy * 120 * SPREAD * e * k).toFixed(2) + 'px)' }; }, TW2)); Li.org(T.cx, T.cy); /* (1448) inside: counter-pulse */
+          go(Li.im, lySample(SPEC.tri.per, 96, function (t) { var q = triP(t), si = (2 - q[1]) * (1 + .1 * Math.sin(t * 3.1)); return { transform: 'translate(' + (T.ux * q[0] * k).toFixed(2) + 'px,' + (T.uy * q[0] * k).toFixed(2) + 'px) scale(' + si.toFixed(4) + ')' }; }), SPEC.tri.per); }
+        var Lt = layer(T.g, EW('tri', function (e) { return { transform: 'translate(' + (T.ux * 120 * SPREAD * e * k).toFixed(2) + 'px,' + (T.uy * 120 * SPREAD * e * k).toFixed(2) + 'px)' }; }, TW2)); Lt.org(T.cx, T.cy);
+        go(Lt.im, lySample(SPEC.tri.per, 96, function (t) { var q = triP(t); return { transform: 'translate(' + (T.ux * q[0] * k).toFixed(2) + 'px,' + (T.uy * q[0] * k).toFixed(2) + 'px) scale(' + q[1].toFixed(4) + ')' }; }), SPEC.tri.per); }); /* (1329) out -> pulse -> in, never a turn (the old 360 turn's sampled ease was his hitch) */
+      G.echo.forEach(function (Eg, i) { var Le = layer(Eg); Le.org(CX, CY); go(Le.im, lySample(SPEC.echo.per, 48, function (t) { var q = ((t / SPEC.echo.per) + i * .5) % 1; return { transform: 'scale(' + (1 + SPEC.echo.grow * q).toFixed(4) + ')', opacity: (.6 * Math.pow(1 - q, 1.6)).toFixed(3) }; }), SPEC.echo.per); }); /* the echoes swell + fade */
+      /* the crosshair ticks push out in turn */
+      G.ticks.forEach(function (T, i) { var Lt = layer(T.g, EW('cross', function (e) { return { transform: 'translate(' + (T.ux * 70 * e * k).toFixed(2) + 'px,' + (T.uy * 70 * e * k).toFixed(2) + 'px)' }; })); go(Lt.im, lySample(SPEC.cross.per, 32, function (t) { var ph = ((t / SPEC.cross.per) - i * .25) % 1; ph = ph < 0 ? ph + 1 : ph; var q = Math.sin(Math.PI * cl(ph * 2)) * SPEC.cross.push; return { transform: 'translate(' + (T.ux * q * k).toFixed(2) + 'px,' + (T.uy * q * k).toFixed(2) + 'px)' }; }), SPEC.cross.per); });
+      /* the dot's double heartbeat */
+      var LD = layer(G.dot, EW('dot', function (e) { return sr2(1 + .5 * e, 0); })); LD.org(CX, CY); go(LD.im, lySample(SPEC.dot.per, 48, function (t) { var hb = (t % SPEC.dot.per) / SPEC.dot.per, b = hb < .12 ? Math.sin(hb / .12 * Math.PI) * .28 : hb > .2 && hb < .3 ? Math.sin((hb - .2) / .1 * Math.PI) * .14 : 0; return { transform: 'scale(' + (1 + b).toFixed(4) + ')' }; }), SPEC.dot.per);
+      /* the arms: chevrons march, the diamond turns (4 beats = a full turn), the tip nudges */
+      /* (1256) the frame bars + the arm lines layer too under BIG (they move now): the frame turns as a set, each bar pushed out on its own line */
+      { /* (1347) the frame is a layer in BOTH emanation modes: in the SVG it sat under every layer, behind the dashed rings */ var FW = EW('frame', function () { return sr2(1, 0); }); /* (1329) the frame never turns: its bars push out only */ G.frame.forEach(function (F) { layer(F.g, EW('frame', function (e) { return { transform: 'translate(' + (F.ux * 110 * SPREAD * e * k).toFixed(2) + 'px,' + (F.uy * 110 * SPREAD * e * k).toFixed(2) + 'px)' }; }, FW)); });
+        if (G.frameIn) { var LF = layer(G.frameIn, EW('frameIn', function (e) { return sr2(1 + .3 * SPREAD * e, 0); })); LF.org(CX, CY); go(LF.im, lySample(2, 160, function (t) { return { transform: 'scale(' + triRat(t).toFixed(4) + ')' }; }), 2); } }
+      var armW = function (A) { return EW('arm', function (e) { return { transform: 'translateX(' + (A.s * 26 * e * k * EMB.armK).toFixed(2) + 'px)' }; }); }; /* armK: the arms' scale where they sit (1329: smaller, down by LOADING) */
+      G.arm.forEach(function (A) { if (EMBIG) layer(A.line, armW(A));
+        A.chev.forEach(function (C, i) { var Lc = layer(C.g, EMBIG ? (function () { var d = armW(A), d2 = document.createElement('div'); d2.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform,opacity;'; d.appendChild(d2);
+          go(d2, lySample(EP, 112, function (t) { var cs = chShoot(t, i); return { transform: 'translateX(' + (A.s * 150 * cs * k * EMB.armK).toFixed(2) + 'px)', opacity: (1 - .55 * cs).toFixed(3) }; }), EP); return d2; })() : null); go(Lc.im, lySample(SPEC.arm.per, 36, function (t) { var ap = (t % SPEC.arm.per) / SPEC.arm.per, q = cl((ap - .18 - i * .12) / .2); return { transform: 'translateX(' + (A.s * Math.sin(Math.PI * q) * 10 * k).toFixed(2) + 'px)' }; }), SPEC.arm.per); });
+        var Ld = layer(A.dia, EMBIG ? armW(A) : null), dx = CX + A.s * 355; if (!A.wrap) Ld.org(dx, 175); /* (1347, his strays: since 1339 the arms sit down by LOADING (A.wrap) -- the old pivot (355, 175) was up at the sigil, so the diamond swung across the screen; its layer box is centred on it: the default 50 % 50 % IS its centre */ go(Ld.im, lySample(SPEC.arm.per * 4, 96, function (t) { var ap = (t % SPEC.arm.per) / SPEC.arm.per, dq = cl((ap - .55) / .22); return rot((Math.floor(t / SPEC.arm.per) + oB(dq)) * 90 * A.s); }), SPEC.arm.per * 4);
+        var Lp = layer(A.tip, EMBIG ? armW(A) : null); go(Lp.im, lySample(SPEC.arm.per, 36, function (t) { var ap = (t % SPEC.arm.per) / SPEC.arm.per; return { transform: 'translateX(' + (A.s * Math.sin(Math.PI * cl((ap - .78) / .16)) * 6 * k).toFixed(2) + 'px)' }; }), SPEC.arm.per); });
+      /* the ornament under the bar breathes; the LOADING word glows */
+      var ob = function (t) { return .5 - .5 * Math.cos(t / 2.6 * 6.2832); };
+      var Lo = layer(B.orn.dia); Lo.org(500, 479 + 60); go(Lo.im, lySample(2.6, 32, function (t) { return { transform: 'scale(' + (1 + .2 * ob(t)).toFixed(4) + ')', opacity: (.75 + .25 * ob(t)).toFixed(3) }; }), 2.6);
+      var Lch = layer(B.orn.chev); go(Lch.im, lySample(2.6, 32, function (t) { return { transform: 'translateY(' + (2.5 * ob(t) * k).toFixed(2) + 'px)' }; }), 2.6);
+      [[B.orn.wl, -4], [B.orn.wr, 4]].forEach(function (q) { var Lw = layer(q[0]); go(Lw.im, lySample(2.6, 32, function (t) { return { transform: 'translateX(' + (q[1] * ob(t) * k).toFixed(2) + 'px)' }; }), 2.6); });
+      if (B.capDia) { var Lcd = layer(B.capDia); go(Lcd.im, lySample(2.6, 32, function (t) { return { transform: 'scale(' + (1 + .25 * ob(t)).toFixed(4) + ')', opacity: (.7 + .3 * ob(t)).toFixed(3) }; }), 2.6); } /* (1256) the cap's diamond breathes */
+      var wp = 6.2832 / 2.2, wIm = W.load.querySelector('image'), Lw2; /* (1214) his LOADING logo: an SVG drawn as an image cannot load an outside picture, so its layer is a plain <img> of the WebP at the same spot */
+      if (wIm) { var ir = wIm.getBoundingClientRect(), x2 = (ir.left - sr.left) / k, y2 = (ir.top - sr.top) / k, w2 = ir.width / k, h2 = ir.height / k, li = new Image(); li.src = wIm.getAttribute('href'); li.alt = ''; li.draggable = false;
+        li.style.cssText = 'position:absolute;display:block;will-change:opacity;object-fit:contain;left:' + (x2 / 10) + '%;top:' + (y2 / 7) + '%;width:' + (w2 / 10) + '%;height:' + (h2 / 7) + '%;'; wrap.appendChild(li); W.load.style.visibility = 'hidden'; hid.push(W.load); Lw2 = { im: li }; }
+      else Lw2 = layer(W.load);
+      go(Lw2.im, lySample(wp, 32, function (t) { return { opacity: (.82 + .18 * Math.sin(t * 2.2)).toFixed(3) }; }), wp);
+      /* not layered: the pulses run on stroke dashes (main thread) -- hidden while layered, so they never stutter */
+      [G.pulse].concat(G.arm.map(function (A) { return A.pulse; })).forEach(function (g) { g.style.visibility = 'hidden'; hid.push(g); });
+    } catch (e) { EMB.lyErr = String(e && e.message || e); }
+    LY = { wrap: wrap, list: list, hid: hid, urls: urls, w: sr.width }; EMB.layers = list.length; }
+  function layersOff() { if (!LY) return; var Y = LY; LY = null; Y.list.forEach(function (a) { try { a.cancel(); } catch (e) {} }); Y.hid.forEach(function (g) { g.style.visibility = ''; }); Y.wrap.remove(); setTimeout(function () { Y.urls.forEach(function (u) { URL.revokeObjectURL(u); }); }, 100); }
+  EMB.layersOn = layersOn; EMB.layersOff = layersOff;
+  var lyFit = function () { if (!box.isConnected) { removeEventListener('resize', lyFit); return; } if (LY && Math.abs(S.getBoundingClientRect().width - LY.w) > 2) { layersOff(); layersOn(); } }; addEventListener('resize', lyFit);
+  var lock0 = EMB.lock; EMB.lock = function () { layersOff(); return lock0.apply(this, arguments); };
+  requestAnimationFrame(function () { layersOn(); });
+  EMB.loading(); return EMB;
+};
+window.embMount.n = 0;
+window.EMB = window.embMount(document.getElementById('load')); try { ldlog('BOOT LOADER (title art)'); } catch (e) {}
+/* (1047, his: PINK reaching her open palm at the camera -- "if I moved her hand in the middle, we could put the loading emblem over it") THE LOAD ART: his painting as the
+   background of BOTH loading screens, framed so her palm's glowing disc sits at the screen centre (portrait: cover-fit, offset to the palm; landscape: the whole
+   painting height-fit at the centre over a soft fill of itself -- a 48 px copy upscaled, so blurred with no filter), and the emblem placed so its triangle sits ON her
+   palm, as if she projects it; a dark gradient under the cyan bar. Perf DEBUG: LOAD ART ON / OFF (santa.loadart) */
+window.loadArt = function (L) { var on = true; try { on = localStorage.getItem('santa.loadart') !== '0'; } catch (e) {} if (!on || !L) return;
+  var LV = '?v=100' /* (1769) cache-bust the boot art; tools/bump.sh keeps it current */, IW = 608, IH = 1080, PX = .4931, PY = .5682, /* (his Dec 12 edit v3: palm core 464, 950 of 941 x 1672; already colour-graded by him, so the punch file = his file) */ /* (1054) the 9:16 art; PX / PY = her palm disc's centre as a FRACTION of the image (measured from its white core: 429.8, 1018.6 of 852 x 1847) -- one pair to change when the art changes */ ART = './images/ui/loading_pink_palm.webp' + LV, BLUR = './images/ui/loading_pink_palm_blur.webp' + LV,
+    /* (1215) his WIDESCREEN version for landscape (1672 x 941 source -> 1600 x 900): v2 (his: the hand centred) -- the palm's white core measured at 840.3, 614.7 of 1672 x 941; hand = her open hand's width as a fraction of the image */
+    WIDE = (function () { try { if (localStorage.getItem('santa.loadwide') === '0') return null; /* (Dec 11) his new WIDESCREEN Cyan palm art (palm core .5031, .6407 of 1672 x 941) */ } catch (e) {} return { ART: './images/ui/loading_pink_palm_wide.webp' + LV, BLUR: './images/ui/loading_pink_palm_wide_blur.webp' + LV, IW: 1600, IH: 900, PX: .5031, PY: .6407, hand: .32 }; })();
+  /* (1772, his: "the background pinks seem so washed out") checked: nothing of ours washes the art (the moon samples 189,126,161 in the file vs 187,120,156 on screen) -- the
+     painting's pinks are just low saturation (s .33-.45) beside the neon frame (s ~1). LOAD ART PUNCH (default ON): the boot art files are now baked +20 % saturation, gamma 1.1 darks
+     (no CSS filter); OFF loads the untouched originals (*_orig.webp). Perf TITLE (santa.ldpunch) */
+  var PUNCH = true; try { PUNCH = localStorage.getItem('santa.ldpunch') !== '0'; } catch (e) {} if (!PUNCH) { var unp = function (u) { return u.replace('.webp', '_orig.webp'); }; ART = unp(ART); BLUR = unp(BLUR); if (WIDE) { WIDE.ART = unp(WIDE.ART); WIDE.BLUR = unp(WIDE.BLUR); } }
+  var grad = document.createElement('div'); grad.className = 'lgrad'; grad.style.cssText = 'position:absolute;left:0;right:0;bottom:0;height:38%;background:linear-gradient(to top, rgba(6,4,14,.82), rgba(6,4,14,.45) 55%, rgba(6,4,14,0));z-index:1;pointer-events:none'; L.appendChild(grad);
+  function fit() { if (!L.isConnected) { removeEventListener('resize', fit); return; } var W = L.clientWidth || innerWidth, H = L.clientHeight || innerHeight, wide = W > H, s, ox, oy;
+    /* (1492, his per-hero LOADING CARDS) the SECOND loader (playLoad sets L.__card = { art, blur }): the picked hero's own dark card (720 x 1279) as the background --
+       portrait: COVER, cropped to keep the face (the upper third); landscape: HEIGHT-fit, centred, his blurred copy in the side bands. No palm here, so the
+       emblem + its LOADING / bar stack sit where they read without covering the face: portrait = the lower third, centred; landscape = the right-hand band */
+    var CD = L.__card; if (CD) { var cw = 720, ch = 1279, cs, cx2, cy2, box2 = L.querySelector('#emb'), artU = CD.art, blurU = CD.blur, aImg = null;
+      /* (1588) DESKTOP = a wide window without a coarse pointer (a phone in landscape keeps its 1585 layout, the sigil in the right-hand band); a WIDESCREEN card
+         (CD.wide, 1920 x 1080) is used past 1.3 : 1 -- cover-fit, or height-fit over its blur past 1.9 : 1 */
+      var desk = wide && !(window.matchMedia && matchMedia('(pointer: coarse)').matches), WC = wide && W / H > 1.3 && CD.wide ? CD.wide : null;
+      if (WC) { artU = WC.art; blurU = WC.blur || CD.blur; cw = 1920; ch = 1080; }
+      var bg, ax0, aw0; if (!wide) { cs = Math.max(W / cw, H / ch); cx2 = (W - cw * cs) / 2; cy2 = Math.min(0, Math.max(H - ch * cs, H * .3 - .3 * ch * cs)); bg = '#07050d'; }
+      else if (WC && W / H <= 1.9) { cs = Math.max(W / cw, H / ch); cx2 = (W - cw * cs) / 2; cy2 = (H - ch * cs) / 2; bg = 'url(' + blurU + ') center / cover no-repeat, #07050d'; }
+      else { cs = H / ch; cx2 = (W - cw * cs) / 2; cy2 = 0; bg = 'linear-gradient(rgba(8,5,16,.5), rgba(8,5,16,.5)), url(' + blurU + ') center / cover no-repeat, #07050d'; } /* the art CENTRED, height-fitted, its own blur in the sides */
+      /* (1588, his: 'Cyan's card first, then Havoc's') the sharp art is its own layer: the loader opens on THIS hero's blur (playLoad), the art fades in once decoded */
+      var AL = L.__artL; if (!AL) { AL = L.__artL = document.createElement('div'); AL.style.cssText = 'position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s ease-out;background-repeat:no-repeat'; L.insertBefore(AL, L.firstChild); }
+      AL.style.backgroundImage = 'url(' + artU + ')'; AL.style.backgroundPosition = cx2.toFixed(1) + 'px ' + cy2.toFixed(1) + 'px'; AL.style.backgroundSize = (cw * cs).toFixed(1) + 'px ' + (ch * cs).toFixed(1) + 'px';
+      if (wide) L.style.background = bg; else L.style.background = 'url(' + blurU + ') ' + cx2.toFixed(1) + 'px ' + cy2.toFixed(1) + 'px / ' + (cw * cs).toFixed(1) + 'px ' + (ch * cs).toFixed(1) + 'px no-repeat, #07050d';
+      if (AL.__u !== artU) { AL.__u = artU; AL.style.opacity = 0; var pre = L.__cardPre && L.__cardPre[artU], show = function () { if (AL.__u === artU) AL.style.opacity = 1; };
+        if (pre && pre.ok) { AL.style.transition = 'none'; show(); void AL.offsetWidth; AL.style.transition = 'opacity .35s ease-out'; } else { var im = pre ? pre.im : new Image(); if (!pre) im.src = artU; (im.decode ? im.decode() : Promise.resolve()).then(show, show); } }
+      ax0 = cx2; aw0 = cw * cs;
+      /* (1585, his: 'why is it so low on the second one?') the card used the OLD stack (sigil + LOADING frame together, the sigil's bottom on the frame's top lines).
+         Now as on the title: the SAME sigil size as the title screen at this size, the frame dropped to the title's bottom line, and the sigil ON the card's anchor
+         (CD.anchor = { sx, sy }: a fraction of the card image, 10 PLOAD.anchor) or, with none, centred just above the frame -- never closer than 3 % of the screen
+         height above the frame's top line. Perf LOOK: LOAD CARD SIGIL: CLEAR / OLD (santa.cardsig) */
+      var csOld = false; try { csOld = localStorage.getItem('santa.cardsig') === 'OLD'; } catch (e) {}
+      if (box2 && csOld) { var w2, px2, py2; if (!wide) { w2 = Math.min(W * .96, 460); px2 = W / 2; py2 = H * .66; w2 = Math.min(w2, (H - py2 - 8) / .56); }
+        else { var band = (W - cw * cs) / 2, bx = W - band / 2; w2 = Math.min(band * .98 + 40, 420, (H * .62) / .56); px2 = Math.max(bx, W - w2 / 2 - 6); py2 = H * .36; w2 = Math.min(w2, (H - py2 - 8) / .56); }
+        box2.style.width = w2.toFixed(1) + 'px'; box2.style.left = (px2 - w2 * .5).toFixed(1) + 'px'; box2.style.top = (py2 - w2 * .175).toFixed(1) + 'px'; box2.style.bottom = 'auto'; box2.style.transform = 'none';
+        if (box2.__emb && box2.__emb.lowerDy) box2.__emb.lowerDy(0); }
+      else if (box2) { var E2 = box2.__emb, tw, tpx, tpy, ts;
+        if (!wide) { ts = Math.max(W / IW, H / IH); tw = Math.min(W * .98, Math.max(260, IW * ts * .62 / .3)); }
+        else if (WIDE) { ts = H / WIDE.IH; tpy = WIDE.PY * WIDE.IH * ts; tw = Math.min(W * .98, Math.max(230, WIDE.IW * ts * WIDE.hand / .38)); tw = Math.max(200, Math.min(tw, (H - tpy - 6) / .525)); }
+        else { ts = H / IH * 1.12; tw = Math.min(W * .98, Math.max(230, IW * ts * .62 / .38)); } /* = the title's emblem width on this screen */
+        var A = WC ? WC.anchor : CD.anchor, ax = A ? cx2 + A.sx * cw * cs : W / 2, ay = A ? cy2 + A.sy * ch * cs : null;
+        if (wide && !A && !desk && !WC) { var band2 = (W - cw * cs) / 2; ax = Math.max(W - band2 / 2, W - tw / 2 - 6); } /* PHONE landscape, no anchor: the right-hand band (clear of the face) */
+        if (desk && !A) ax = ax0 + aw0 / 2; /* (1588) DESKTOP: the sigil + frame centred ON the art, not the window's edge band */
+        { var lb = L.querySelector('#lbar'); if (lb) { if (desk) { lb.style.right = 'auto'; lb.style.transform = 'none'; lb.style.left = (ax - lb.offsetWidth / 2).toFixed(1) + 'px'; } else { lb.style.left = lb.style.right = lb.style.transform = ''; } } } /* its caption (ENTERING THE CITY) under the frame, not in the window's corner */
+        ax = Math.max(tw * .5 + 4, Math.min(W - tw * .5 - 4, ax));
+        var sbU = E2 && E2.sigilBot ? E2.sigilBot() : 270, sigOff = (sbU - 175) / 1000 * tw, gap = H * .03, sb2 = 0; try { var pr2 = L.__sp || (L.__sp = (function () { var d = document.createElement('div'); d.style.cssText = 'position:absolute;left:0;bottom:0;width:1px;height:env(safe-area-inset-bottom);pointer-events:none;visibility:hidden'; L.appendChild(d); return d; })()); sb2 = pr2.offsetHeight || 0; } catch (e) {}
+        var place = function (ry) { box2.style.width = tw.toFixed(1) + 'px'; box2.style.left = (ax - tw * .5).toFixed(1) + 'px'; box2.style.top = (ry - tw * .175).toFixed(1) + 'px'; box2.style.bottom = 'auto'; box2.style.transform = 'none'; };
+        var ry = ay != null ? ay : H * .5; place(ry); var dy = 0, ft = H;
+        for (var it = 0; it < 3 && E2 && E2.lowerDy; it++) { E2.lowerDy(0); var wantB = H - sb2 - H * (wide ? .02 : .03) - 4 - (wide ? 16 : 0); /* landscape: room for the caption under the bar */ dy = wantB - E2.lowerBot(); E2.lowerDy(dy); ft = E2.lowerTop() + dy; /* the frame on the title's bottom line */
+          var maxRy = ft - gap - sigOff; var nry = ay != null ? Math.min(ay, maxRy) : maxRy; nry = Math.max(tw * .175 + 4, nry); if (Math.abs(nry - ry) < .5) break; ry = nry; place(ry); }
+        L.__cardSig = { w: Math.round(tw), ringY: Math.round(ry), sigBot: Math.round(ry + sigOff), frameTop: Math.round(ft), gapPct: +((ft - ry - sigOff) / H * 100).toFixed(1), anchor: !!A }; }
+      return; } /* (1054) the loader's OWN box (iOS: 100dvh / the safe areas vs innerHeight), not the window */
+    if (!wide) { s = Math.max(W / IW, H / IH); ox = Math.min(0, Math.max(W - IW * s, W / 2 - PX * IW * s)); oy = Math.min(0, Math.max(H - IH * s, H / 2 - PY * IH * s)); L.style.background = 'url(' + ART + ') ' + ox.toFixed(1) + 'px ' + oy.toFixed(1) + 'px / ' + (IW * s).toFixed(1) + 'px ' + (IH * s).toFixed(1) + 'px no-repeat, #0f0d19'; }
+    else if (WIDE) { /* (1215) his WIDESCREEN painting */ var iw = WIDE.IW, ih = WIDE.IH; s = H / ih; oy = 0; ox = iw * s > W ? Math.min(0, Math.max(W - iw * s, W / 2 - WIDE.PX * iw * s)) : (W - iw * s) / 2; /* HEIGHT-fit: her whole figure, face to palm, at any aspect (a phone wider than 16:9 shows its own blurred copy in the side bands; a narrower screen crops the sides toward the palm) */
+      L.style.background = 'url(' + WIDE.ART + ') ' + ox.toFixed(1) + 'px ' + oy.toFixed(1) + 'px / ' + (iw * s).toFixed(1) + 'px ' + (ih * s).toFixed(1) + 'px no-repeat, url(' + WIDE.BLUR + ') center / cover no-repeat, #0f0d19'; }
+    else { s = H / IH * 1.12; ox = W / 2 - PX * IW * s; oy = H / 2 - PY * IH * s; L.style.background = 'url(' + ART + ') ' + ox.toFixed(1) + 'px ' + oy.toFixed(1) + 'px / ' + (IW * s).toFixed(1) + 'px ' + (IH * s).toFixed(1) + 'px no-repeat, linear-gradient(rgba(10,6,20,.55), rgba(10,6,20,.55)), url(' + BLUR + ') center / cover no-repeat, #0f0d19'; }
+    var px = ox + (wide && WIDE ? WIDE.PX * WIDE.IW : PX * IW) * s, py = oy + (wide && WIDE ? WIDE.PY * WIDE.IH : PY * IH) * s, box = L.querySelector('#emb'); if (box) { var hand = wide && WIDE ? WIDE.IW * s * WIDE.hand : IW * s * .62, w = Math.min(W * .98, Math.max(wide ? 230 : 260, hand / (wide ? .38 : .3)));
+      if (wide) w = Math.max(200, Math.min(w, (H - py - 6) / .525)); /* (1215) the words + bar under the emblem stay on screen (the box runs .525 w below its ring centre) */ /* the triangle (~.3 of the emblem's width) about her hand's span */
+      box.style.width = w.toFixed(1) + 'px'; box.style.left = (px - w * .5).toFixed(1) + 'px'; box.style.top = (py - w * .175).toFixed(1) + 'px'; { var lb0 = L.querySelector('#lbar'); if (lb0) { if (wide && document.documentElement.classList.contains('dk')) { lb0.style.right = 'auto'; lb0.style.transform = 'none'; lb0.style.left = (px - lb0.offsetWidth / 2).toFixed(1) + 'px'; } else { lb0.style.left = lb0.style.right = lb0.style.transform = ''; } } } /* (1593) desktop: the caption under the emblem, not the window's right corner */ /* (1054) the emblem's CENTRE RING (viewBox 500, 175 of 1000 x 700 = .5 w, .175 w) ON the disc -- it was .25 w: the ring sat ~7% of the width above her palm */ box.style.bottom = 'auto'; box.style.transform = 'none';
+      /* (1238) LOADER LOWER PARTS: LOW (default) = the words / bar / ornament back down where the old bottom-anchored layout had them (the SVG's bottom at the
+         safe area + 3vh, 2vh landscape) -- the emblem stays on her palm; HIGH = everything moves with the emblem (1054). Perf LOOK (santa.lparts) */
+      var drop = .6; try { var dv = localStorage.getItem('santa.ldrop'); if (dv !== null && isFinite(+dv)) drop = Math.max(0, Math.min(1, +dv)); else if (localStorage.getItem('santa.lparts') === 'HIGH') drop = 0; } catch (e) {} /* (1239, his: 'a little too low') the share of the full drop: default 60 % */ if (box.__emb && box.__emb.lowerDy) { var sb = 0; try { var pr = L.__sp || (L.__sp = (function () { var d = document.createElement('div'); d.style.cssText = 'position:absolute;left:0;bottom:0;width:1px;height:env(safe-area-inset-bottom);pointer-events:none;visibility:hidden'; L.appendChild(d); return d; })()); sb = pr.offsetHeight || 0; } catch (e) {}
+        var wantBot = H - sb - H * (wide ? .02 : .03) - 4, cb = box.__emb.lowerBot(); var full = wantBot - cb; box.__emb.lowerDy(full < 0 ? full : full * drop); } } } /* the parts' drawn bottom onto the old bottom line (never under the home indicator; HIGH only lifts if it would overflow) */
+  /* (Colin, Dec 12, on the boot frame before the art loads: "I love how the design glows on that dark background... a radial gradient that darkens it around the
+     triangle-circle design with a really large falloff, so it's the focal point and the glow reads") LOAD FOCUS: a dark radial pool under the emblem, centred on
+     its ring, fading out wide. Perf TITLE: LOAD FOCUS ON / OFF (santa.ldfocus) */
+  var FOC = true; try { FOC = localStorage.getItem('santa.ldfocus') !== '0'; } catch (e) {}
+  var foc = null; if (FOC) { foc = document.createElement('div'); foc.className = 'lfocus'; foc.style.cssText = 'position:absolute;inset:0;z-index:1;pointer-events:none'; L.appendChild(foc); }
+  function focFit() { if (!foc) return; var bx = L.querySelector('#emb'); if (!bx) return; var r = bx.getBoundingClientRect(), lr = L.getBoundingClientRect(), w = r.width || 300,
+      cx = r.left - lr.left + w / 2, cy = r.top - lr.top + w * .175;
+    /* (Colin, Dec 14: "her hand is the hardest thing to see... it shouldn't be the darkest there -- a flat darkening, or a little lighter at the hand and the darkest
+       on the outside") LOAD FOCUS SHAPE (santa.ldfshape): RIM (default) = still dark at the hand but lighter there, darkest out at the edges; FLAT = one even
+       darkening; CENTRE = the old pool, darkest at the hand */
+    var fs = 'LINEAR'; try { fs = localStorage.getItem('santa.ldfshape') || 'LINEAR'; } catch (e) {} /* (Colin, Dec 14, after seeing Havoc's card: LINEAR (default) = darkest at the
+       bottom, light at the top, like the hero cards -- the bottom glow shines, her hand reads evenly, her face stays lit) */
+    var at = 'radial-gradient(circle at ' + cx.toFixed(0) + 'px ' + cy.toFixed(0) + 'px, ', px = function (k) { return (w * k).toFixed(0) + 'px'; };
+    if (fs === 'LINEAR') foc.style.background = 'linear-gradient(to top, rgba(6,4,14,.82) 0%, rgba(6,4,14,.6) 30%, rgba(6,4,14,.38) 60%, rgba(6,4,14,.12) 100%)';
+    else if (fs === 'FLAT') foc.style.background = 'rgba(6,4,14,.6)';
+    else if (fs === 'CENTRE') foc.style.background = at + 'rgba(6,4,14,.86) 0px, rgba(6,4,14,.8) ' + px(.32) + ', rgba(6,4,14,.5) ' + px(.7) + ', rgba(6,4,14,.18) ' + px(1.25) + ', rgba(6,4,14,0) ' + px(1.9) + ')';
+    else foc.style.background = at + 'rgba(6,4,14,.5) 0px, rgba(6,4,14,.56) ' + px(.32) + ', rgba(6,4,14,.66) ' + px(.7) + ', rgba(6,4,14,.78) ' + px(1.25) + ', rgba(6,4,14,.86) ' + px(1.9) + ')'; }
+  var fit0 = fit; fit = function () { fit0(); focFit(); };
+  fit(); addEventListener('resize', fit); setTimeout(fit, 0); setTimeout(focFit, 120); };
+/* (1602, his: "SANDBOXES / DEV PLACES always play Cyan for a while, then Havoc") a boot that goes STRAIGHT INTO PLAY (?go=1: a sandbox / DEV PLACE, autoGo) is a
+   fresh page: its first loader was this boot loader with the title art (her palm -- Cyan), then the play loader's card. Now that boot loader is the SAVED HERO's
+   card from the first frame (the key the select screen saves, santa.char; a variant -> its hero's card, as 10 plCardId); the title art only when the boot goes to the title */
+(function () { var L = document.getElementById('load'); if (!L || !/[?&]go=1(&|$)/.test(location.search)) return; try { if (localStorage.getItem('santa.loadcard') === 'PALM') return; } catch (e) {}
+  var id = 'cyanb'; try { id = localStorage.getItem('santa.char') || 'cyanb'; } catch (e) {}
+  var hv = true; try { hv = localStorage.getItem('santa.hvar') !== '0'; } catch (e) {}
+  var G = { cyanb: ['cyanb', 'cyanrobe', 'cyber2', 'cyberx', 'cyber', 'cyber3', 'cyan'], bunny: ['bunny', 'bunnybase', 'bunnymix'], pink: ['pink', 'pink2'] }, lead = /^bunny/.test(id) ? 'bunny' : id;
+  if (hv) for (var k in G) if (G[k].indexOf(id) >= 0) lead = k;
+  var CARDS = ['bug', 'bunny', 'cyanb', 'cyanrobe', 'cyber4', 'cyberx', 'havoc', 'hero_new', 'moussa', 'peaches', 'pink', 'pink2', 'r0h4', 'relic', 'roach', 'robot', 'rodeo', 'stretch', 'mammoth', 'kilo']; /* = 10 PLOAD.cards */
+  if (CARDS.indexOf(lead) < 0) { L.style.background = '#07050d'; try { ldlog('BOOT LOADER direct to play, no card for ' + id + ' (dark)'); } catch (e) {} L.__noPalm = 1; return; }
+  const V = 'v=100';
+  var b = './images/ui/hero_load/' + lead; /* V: tools/bump.sh keeps it = the build (the same ?v= the play loader's card uses: one cached copy) */
+  L.__card = { id: lead, art: b + '.webp?' + V, blur: b + '_blur.webp?' + V, anchor: null, wide: null };
+  L.style.background = 'url(' + L.__card.blur + ') center / cover no-repeat, #07050d'; try { ldlog('BOOT LOADER direct to play: card ' + lead + ' (saved ' + id + ')'); } catch (e) {} })();
+window.loadArt(document.getElementById('load'));
+
+</script>
+<div id="build">BUILD 100</div>
+<div id="hud"><button id="menu">MENU</button><button id="reset">REBUILD</button></div>
+<div id="time" aria-label="time of day">
+  <div class="t" data-t="DAY"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></div>
+  <div class="t" data-t="EVENING"><svg viewBox="0 0 24 24"><path d="M6.5 16a5.5 5.5 0 0 1 11 0z"/><path d="M3 18.5h18M12 6v3M5 10l2 1.6M19 10l-2 1.6" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></div>
+  <div class="t" data-t="NIGHT"><svg viewBox="0 0 24 24"><path d="M15.5 3.5a8.5 8.5 0 1 0 5 13.5A7 7 0 0 1 15.5 3.5z"/></svg></div>
+  <div class="t" data-t="DREAM"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="none" stroke-width="1.6"/><path d="M12 4.5a7.5 7.5 0 0 1 0 15z"/><circle cx="18.5" cy="5.5" r="1"/><circle cx="5" cy="17" r=".8"/></svg></div>
+</div>
+<div id="wswap" aria-label="swap weapon">
+  <div class="slot" data-w="pistol"><svg viewBox="0 0 48 24"><path d="M10 6h28v7H10z M14 13h8l-2 9h-7z M22 13h5v3h-5z"/></svg></div>
+  <div class="slot" data-w="dual"><svg viewBox="0 0 48 24"><path d="M4 4h20v5H4z M7 9h6l-2 7H6z M24 9h20v5H24z M27 14h6l-2 7h-5z"/></svg></div>
+  <div class="slot" data-w="uzi"><svg viewBox="0 0 48 24"><path d="M10 7h24v5H10z M34 8h7v3h-7z M16 12h5l-1 9h-4z M24 12h5v5h-5z M6 8h4v3H6z"/></svg></div>
+  <div class="slot" data-w="arc"><svg viewBox="0 0 48 24" style="fill:#7ff0ff;stroke:#7ff0ff"><path d="M10 7h22v6H10z M14 13h7l-2 8h-6z M32 9h4v2h-4z"/><path d="M38 10c4-5 8-3 8 1" fill="none" stroke-width="1.6"/></svg></div>
+  <div class="slot" data-w="ink"><svg viewBox="0 0 48 24" style="fill:#ff3fb4;stroke:#ff3fb4"><path d="M8 8h18v6H8z M12 14h6l-2 7h-5z M26 9.5h6v3h-6z M4 6h5v4H4z"/><circle cx="37" cy="11" r="2"/><circle cx="42" cy="9" r="1.6"/><circle cx="43" cy="14" r="1.4"/></svg></div>
+  <div class="slot" data-w="rifle"><svg viewBox="0 0 48 24"><path d="M3 10h30v3H3z M33 9h12v2H33z M8 13h6l-1 6H9z M18 13h4l2 5h-3z M14 6h10v3H14z"/></svg></div>
+  <div class="slot" data-w="rifle_auto"><svg viewBox="0 0 48 24"><path d="M5 9h28v5H5z M33 10h11v2H33z M10 14h5l-1 6h-4z M20 14h5v8h-4z M5 7h4v2H5z"/></svg></div>
+  <div class="slot" data-w="shotgun"><svg viewBox="0 0 48 24"><path d="M3 9h24v5H3z M27 9.5h18v3H27z M27 13h12v2H27z M7 14h6l-2 7H6z M15 14h7v2h-7z M3 7h6v2H3z"/></svg></div>
+  <div class="slot" data-w="mg"><svg viewBox="0 0 48 24"><path d="M2 8h30v7H2z M32 9.5h14v3H32z M32 13h11v1.5H32z M8 15h6l-1 6H8z M17 15h8v7h-8z M4 5h10v3H4z M26 5h4v3h-4z"/></svg></div>
+  <div class="slot on" data-w="rpg"><svg viewBox="0 0 48 24"><path d="M4 10h26v4H4z M30 8.5c5 0 9 1.6 13 3.5c-4 1.9-8 3.5-13 3.5z M12 14h3v5h-3z M18 6h4v4h-4z"/></svg></div>
+  <div class="slot" data-w="homing"><svg viewBox="0 0 48 24" style="fill:#ffb070;stroke:#ffb070"><path d="M2 11h20v3H2z M22 9.5c4 0 7 1.3 10 3c-3 1.7-6 3-10 3z M9 14h3v5H9z M4 7h12v3H4z"/><circle cx="40" cy="12" r="6" fill="none" stroke-width="1.6"/><path d="M40 4v4 M40 16v4 M32 12h4 M44 12h4" stroke-width="1.6" fill="none"/></svg></div>
+  <div class="slot" data-w="grenade" style="position:relative"><span id="nadeq" style="position:absolute;right:-4px;top:-3px;min-width:15px;height:15px;border-radius:8px;font:800 10px/15px system-ui;color:#101018;text-align:center"></span><svg viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="6.5" ry="7.5"/><path d="M9.5 4.5h5v3h-5z M14 5.5c3-2 5.5-1 6.5 1" stroke-width="1.6" fill="none"/></svg></div>
+</div>
+<div id="cam" aria-label="camera"><svg viewBox="0 0 24 24"><path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.4" fill="rgba(10,14,10,.6)"/></svg></div>
+<div id="ctrl" aria-label="controls"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M4.5 12l3-3v6zM19.5 12l-3-3v6zM12 4.5l-3 3h6z" /></svg></div>
+<div id="inv" aria-label="invert camera turn"><svg viewBox="0 0 24 24"><path d="M4 9h12l-3-3 1.4-1.4L20 10l-5.6 5.4L13 14l3-3H4zM20 15H8l3 3-1.4 1.4L4 14l5.6-5.4L11 10l-3 3h12z" transform="scale(.9) translate(1.3,1)"/></svg></div>
+<div id="look" aria-label="look"><svg viewBox="0 0 24 24"><path d="M12 3l2.4 5.6L20 9.3l-4.3 3.9 1.3 5.8L12 16l-5 3 1.3-5.8L4 9.3l5.6-.7z"/></svg></div>
+<div id="fuel" style="display:none"><div></div><span>JET</span></div>
+<div id="pads"><div class="pad" id="padL"><div class="knob"></div></div><div class="pad fire" id="padR"><div class="knob"></div></div></div>
+<div id="select">
+  <img class="title" id="logo" src="./images/logo_santa.webp" alt="SANTA SLAYS">
+  <div class="row"><button id="selprev" aria-label="previous">&#9664;</button><div id="selname">…</div><button id="selnext" aria-label="next">&#9654;</button></div>
+  <div id="selart"><div class="glow"></div><img src="./images/ui/title_cyanide.webp" alt=""></div> <!-- (build 532) his painted CYANIDE on the stand, in place of her 3-D model -->
+  <img id="selbot" src="./images/bot_orb.webp" alt=""> <!-- (his drawing: a bot that will be 3-D later; on the title it floats beside her) -->
+  <button id="selplay" aria-label="start"><img src="./images/start_button.webp" alt="START"></button>
+  <div id="selmenu">
+    <button data-m="load"><svg viewBox="0 0 24 24"><path d="M3 6.5h6l2 2h10v10.5H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>LOAD</span></button>
+    <button data-m="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>SETTINGS</span></button>
+    <button data-m="cube"><svg viewBox="0 0 24 24"><path d="M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z M12 12l8.5-4.7 M12 12v9.5 M12 12L3.5 7.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>CUBE ZONE</span></button>
+    <button data-m="sandbox"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6.5L4.6 18.2A1.8 1.8 0 0 0 6.1 21h11.8a1.8 1.8 0 0 0 1.5-2.8L14 9.5V3M7.2 15h9.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg><span>SANDBOX</span></button>
+    <button data-m="extras"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>EXTRAS</span></button>
+  </div>
+  <div id="mm"><div class="mmhd"><button class="mmback" aria-label="back">&#9664; BACK</button><span class="mmtt"></span></div><div class="mmst"></div><div class="mmbody"></div></div>
+  <div id="toast"></div>
+  <div id="padhint"><b>A</b>SELECT<b>B</b>BACK<b>LB</b><b>RB</b>CHARACTER<b>START</b>MENU</div>
+</div>
+<div id="sandboxes"><div class="card"><div class="hd"><span>SANDBOX</span><button id="sbclose">CLOSE</button></div><div id="sblist"></div></div></div>
+<div id="settings"><div class="card">
+  <div class="hd">SETTINGS<button id="setclose" aria-label="close">&times;</button></div>
+  <div class="r"><button id="setdebug" style="flex:1;padding:14px 10px;font:900 15px system-ui,sans-serif;letter-spacing:.18em;color:#fff;background:rgba(255,58,210,.28);border:2px solid #ff3ad2;border-radius:10px">&#9881; DEBUG MENU</button></div>
+  <div class="r"><span>CAMERA</span><button data-s="cam" data-v="top">FAR</button><button data-s="cam" data-v="close">CLOSE</button><button data-s="cam" data-v="auto">AUTO</button></div>
+  <div class="r"><span>INVERT TURN</span><button data-s="inv" data-v="0">OFF</button><button data-s="inv" data-v="1">ON</button></div>
+  <div class="r"><span>WALL RUN</span><button data-s="wallrun" data-v="1">ON</button><button data-s="wallrun" data-v="0">OFF</button></div>
+  <div class="r"><span>ROBOT MOTION</span><button data-s="rstep" data-v="0">SMOOTH</button><button data-s="rstep" data-v="1">STEPPED</button></div>
+  <div class="r"><span>TIME</span><button data-s="time" data-v="DAY">DAY</button><button data-s="time" data-v="EVENING">DUSK</button><button data-s="time" data-v="NIGHT">NIGHT</button><button data-s="time" data-v="DREAM">DREAM</button></div>
+  <div class="r"><span>TOON LOOK</span><button data-s="look" data-v="korajin">ON</button><button data-s="look" data-v="raw">OFF</button></div>
+  <div class="r"><span>MENU SHOTS</span><button data-s="mshot" data-v="1">ON</button><button data-s="mshot" data-v="0">OFF</button></div>
+  <div class="r"><span>VOLUME</span><input id="setvol" type="range" min="0" max="1" step="0.05"></div>
+  <div class="r" style="display:block;font:600 11px/1.5 system-ui;opacity:.85;text-align:left"><b>KEYS + MOUSE</b> (click the game to lock the mouse)<br>
+    MOVE W A S D · LOOK mouse · SHOOT left click · MELEE right click (held: aim down sights) · JUMP Space (hold: jet) · DODGE Shift / Q<br>
+    SLIDE C · SLAM V (air) · DOWN SHOT X (air) · MELEE F · GRENADE G (tap: quick throw, hold: aim) · WEAPONS 1-7, next E · REBUILD R<br>
+    <b>GAMEPAD</b> MOVE left stick · LOOK right stick · SHOOT RT · AIM LT · JUMP A (hold: jet) · DODGE B · MELEE X (air + stick down: slam) · PICK UP / EQUIP Y (hold; tap: next weapon)<br>
+    WEAPONS d-pad left / right · UNARMED d-pad down (trigger: punches + kicks) · GRENADE RB (hold: aim, release: throw) · SLIDE click a stick</div>
+</div></div>
+</div>
+<div id="err"></div>
+<script>
+  // page zoom stays locked (pinch / double-tap / ctrl-wheel)
+  for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
+  document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1 || e.scale && e.scale !== 1) e.preventDefault(); }, { passive: false });
+  window.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+  window.addEventListener('error', e => { document.getElementById('err').textContent += (e.message || e) + (e.filename ? '  [' + e.filename.split('/').slice(-2).join('/') + ':' + e.lineno + ']' : '') + '\n'; });
+  window.addEventListener('unhandledrejection', e => { document.getElementById('err').textContent += 'promise: ' + (e.reason && e.reason.message || e.reason) + '\n'; });
+</script>
+<script type="module">
+// THE GAME IS SPLIT (build 177, his: "do the split so multiple workers can work on it"): the code lives in src/ as ORDERED PARTS (src/PARTS.txt,
+// one system each -- core, world, mega, fx, enemies, props, audio+input, player, select, combat, update). They are ONE module: fetched,
+// joined in this order, and run from a blob URL -- exactly the old main.js, no build step. Relative imports are made absolute (a blob has no
+// folder) and 'three' points at the same file the import map does, so every module shares one THREE. The syntax gate: tools/check.sh.
+const V = 'v=100', PARTS = ['00_core', '00c_backdrop', '00d_skylife', '00b_gravity', '01_world', '01b_under', '01c_sewer', '02_mega', '02b_voxel', '02c_rapier', '03_fx', '03b_warp', '03c_ring', '03c_accent', '03d_faction', '03d_arrival', '03e_cosmetic', '03f_account', '03g_styfx', '04_enemies', '04b_flyer', '04c_eblocks', '05_props', '05i_barrel', '05j_spider', '05b_crane_look', '05c_crane_play', '05d_hive', '05k_shaft', '05e_cubezone', '05f_centipede', '05g_loot', '05k_beacon', '05h_puzzle', '05l_mount', '05m_bike', '05q_jet', '05v_jetsnd', '05n_rubik', '05o_secbeacon', '05p_robugs', '05r_arms', '05s_boombox', '05t_gridpow', '05u_freighter', '05w_helperbot', '05x_puck', '05y_arena', '05yg_goalseq', '05yf_arnfloor', '05z_blades', '05zs_skstreak', '05zt_skxform', '05za_construct', '05zb_rafters', '05zg_gatelights', '05zc_mood', '05zd_backdrops', '05ze_iris', '05zf_gatesign', '05zg_ringblocks', '05zh_filter', '05zi_colour', '05zj_atmos', '06_audio_input', '07_player', '07b_wallrun', '07c_grind', '07d_cosacc', '07e_cover', '08_select', '08b_locker', '08e_chamber', '08f_places', '08g_sigil', '08h_wake', '08i_splash3', '08c_cine', '08d_score', '09_combat', '09b_smash', '09b_chunks', '09c_throw', '09d_combo', '09e_emp', '09f_mwpn', '09g_wmel', '09f_scope', '09h_reload', '09i_gripedit', '10_update', '10b_weather', '10c_goggles', '10d_music', '11_net', '11b_map', '12_bots', '12b_hitfx', '12c_celebrate', '12d_sling', '12c_drone', '12e_energy', '12f_prof', '12g_hublife', '12h_territory', '12h_pool', '12i_cubepaint', '12j_paintkit', '12k_tervert'];
+const base = new URL('./', location.href).href;
+{ /* HIS STANDARD (v3 = his export of build 518, his phone). Seeded before the parts read them: a switch never set takes it; a switch still holding the
+     value the LAST standard seeded (santa.stdvals) moves to the new one; a switch he changed himself is left alone. Left out: (MELEE STYLE now IN: SMASH, his 550 ask)
+     FPS chip, panel open / sections, online room / mode / server, hero pick. Raise STD_V with each new export. */
+  /* v11 (Dec 16): + time DREAM, clouds DENSE, FILTER TOON+CRT at BLEND 100 % / CRT strength .3, the sky NEBULA MOON (his pink moon), the frame cap 30 (santa.perf); desktop look2 below */
+  const STD = {"santa.gwarp":"REVEAL","santa.acck":"1.5","santa.airk":"1.25","santa.xhair":"OFF","santa.slfx":"{\"master\":0.75,\"warp\":1.45,\"chroma\":0.95,\"part\":1.5,\"ring\":0.8}","santa.smash":"1","santa.cwarp":"1","santa.melexit":"1","santa.mAssistReach":"1.6","santa.ctrl":"orbit","santa.loadout":"two","santa.nboard2":"1","santa.time2":"DREAM","santa.centi":"1","santa.cam":"close","santa.weather":"STORM","santa.mAssistAng":"30","santa.acc":"1","santa.herohue":"ORIGINAL","santa.nboard":"0","santa.physics":"rapier","santa.revk":"2","santa.enemies":"1","santa.inv":"0","santa.swsnd":"1","santa.smSprite2":"SIDE","santa.melee3":"SWORD","santa.blift":"1","santa.gvar":"1","santa.wkm":"{\"slam\":1.85,\"melee\":1.8}","santa.look2":"{\"aa\":\"MSAA\",\"sharpen\":0.75,\"bloomK\":0.25,\"bloomT\":2.5,\"sat\":1.06,\"exposure\":0.5,\"vig\":0.3,\"giK\":1,\"giH\":5,\"dmax\":2}","santa.smLayer":"FRONT","santa.look4":"korajin","santa.hudtint":"violet","santa.perf":"{\"shadow\":2,\"res\":3,\"look\":1,\"gi\":1,\"fcap\":30,\"bloom\":4}","santa.gpaint":"1","santa.flourish":"1","santa.cubeFloat":"HIGH","santa.tcam":"{\"h\":0.85,\"p\":2}","santa.gscat2":"100","santa.clouds":"DENSE","santa.gfric":"1","santa.saber":"BLADE","santa.slsnd":"1","santa.bspd":"1.5","santa.skyturn":"-2.356194490192345","santa.gwarp3":"REVEAL","santa.look3":"korajin","santa.gwarp2":"SHEET","santa.skypick2":"NEBULA MOON","santa.flt":"TOON+CRT","santa.fltblend":"1","santa.fltk":"0.3"}, STD_V = '11', FORCE = {}; /* v9 = his MOBILE export of build 553 (Dec 2). He plans to tune desktop / gamepad separately later; desktop keeps its 547 overrides (crosshair ALWAYS etc.) because a value he changed is never moved */
+  try { if (localStorage.getItem('santa.stdv') !== STD_V) { let old = {}; try { old = JSON.parse(localStorage.getItem('santa.stdvals') || '{}'); } catch (e) {}
+      for (const k in STD) { const v = localStorage.getItem(k); if (v === null || (k in old && v === old[k])) localStorage.setItem(k, STD[k]); }
+      for (const k in FORCE) localStorage.setItem(k, FORCE[k]);
+      /* (v11, Dec 16: his DESKTOP export of 2086 -- 'tuned so desktop looks closest to mobile') a fine-pointer device's LOOK2 = his desktop values, if it still holds
+         the standard's (a fresh browser, or one he never tuned); a phone keeps the phone standard above */
+      if (matchMedia('(pointer: fine)').matches) { const lk = localStorage.getItem('santa.look2'); if (lk === null || lk === STD['santa.look2'] || lk === old['santa.look2'] || lk === old['santa.look2D'])
+        localStorage.setItem('santa.look2', '{"aa":"MSAA+FXAA","sharpen":0.8,"bloomK":1,"bloomT":2.5,"sat":1.04,"exposure":1,"vig":0.85,"giK":3.7,"giH":5,"dmax":1.6}'); } /* (his, 546: 'scatter on, not AUTO -- AUTO just turns them all off'; on DESKTOP 'the crosshair should be on, shadows were off, AA off') */
+      if (matchMedia('(pointer: fine)').matches && innerWidth >= 900) { localStorage.setItem('santa.xhair', 'ALWAYS');
+        try { const pf = JSON.parse(localStorage.getItem('santa.perf') || '{}'); if (!pf.shadow) pf.shadow = 2; localStorage.setItem('santa.perf', JSON.stringify(pf)); } catch (e) {}
+        try { const lk = JSON.parse(localStorage.getItem('santa.look2') || '{}'); if (!lk.aa || lk.aa === 'OFF') lk.aa = 'MSAA'; localStorage.setItem('santa.look2', JSON.stringify(lk)); } catch (e) {} } /* (his: 'I want centipede on and enemies on') written once per STD_V over his stored test values */ localStorage.setItem('santa.stdvals', JSON.stringify(STD)); localStorage.setItem('santa.stdv', STD_V); } } catch (e) {} }
+{ const b = document.getElementById('lbuild'); if (b) b.textContent = 'BUILD ' + V.slice(2); } // (build 196) shown from the first frame of the loading screen
+try {
+  const txt = await Promise.all(PARTS.map(p => fetch('./src/' + p + '.js?' + V, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('src/' + p + '.js ' + r.status); return r.text(); })));
+  /* (1576, his "BUILD 1417" sandbox: an OLD index.html booting TODAY's parts with its old part list -> "Cannot access 'DBG' before initialization") the page and
+     the code must be the same build: a mismatch reloads once with a fresh URL (no cached page), then says so instead of booting broken code */
+  { const cb = +((txt[0].match(/const BUILD = (\d+)/) || [])[1] || 0), pb = +V.slice(2); if (cb && cb !== pb) { let tried = null; try { tried = sessionStorage.getItem('santa.stalefix'); sessionStorage.setItem('santa.stalefix', String(cb)); } catch (e) {}
+      if (tried !== String(cb)) { try { ldlog('STALE-PAGE RELOAD page ' + pb + ' code ' + cb); } catch (e) {} const u = new URL(location.href); u.searchParams.set('fresh', String(Date.now())); location.replace(u.href); }
+      throw new Error('this page is build ' + pb + ' but the game code is build ' + cb + ' -- close the app fully and open it again'); } }
+  const code = txt.join('\n').replace(/(from\s+['"])\.\/(vendor\/(?!three\.)[^'"?]+\.js)/g, '$1./$2?' + V) /* (1275) the vendor loaders versioned too: a patched GLTFLoader must reach the phone */.replace(/(from\s+['"])\.\//g, '$1' + base).replace(/from\s+['"]three['"]/g, "from '" + base + "vendor/three.module.min.js'");
+  try { if (window.JAXSPLASHGATE) await window.JAXSPLASHGATE; } catch (e) {}   /* (2036, b2035 died 2.6 s into the boot under the splash) the game's GPU work waits for the sting to end / be skipped (the fetch above overlaps it: network only) */
+  await import(URL.createObjectURL(new Blob([code + '\n//# sourceURL=' + base + 'santa-game.js'], { type: 'text/javascript' })));
+} catch (e) { const el = document.getElementById('lmsg') || document.getElementById('err'); if (el) el.textContent = 'could not start: ' + (e.message || e); console.error(e); }
+</script>
+</body>
+</html>
