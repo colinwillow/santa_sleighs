@@ -21,6 +21,8 @@ function ncardSync() { const nm = (selName.textContent || '').replace(/\u2026|\.
   if (on && NCARD.cur !== id) { const want = id; NCARD.img.onerror = () => { NCARD.ok[want] = false; ncardSync(); }; NCARD.img.src = './images/ui/heroes/' + ((NCARD.file || {})[id] || id) + '.webp?v=' + BUILD; NCARD.img.alt = nm; NCARD.cur = id; }
   document.body.classList.toggle('namecard', on); }
 try { new MutationObserver(() => ncardSync()).observe(selName, { childList: true, characterData: true, subtree: true }); setTimeout(ncardSync, 0); for (const id of NCARD.ids) { const im = new Image(); im.src = './images/ui/heroes/' + ((NCARD.file || {})[id] || id) + '.webp?v=' + BUILD; } } catch (e) {}
+/* (SANTA b105) once: a pick saved before Santa joined the roster is forgotten, so he is the first thing Colin sees */
+try { if (!localStorage.getItem('santa.roster2')) { localStorage.setItem('santa.roster2', '1'); localStorage.removeItem('santa.char'); } } catch (e) {}
 try { const MOVED = { cyan: 'cyanb', cyber2: 'cyanb', cyber3: 'cyanb', jax: 'cyanb', gillie: 'cyanb' }; /* heroes out of the roster -> THE CYANIDE */ let saved = localStorage.getItem('santa.char'); if (HVAR.lead[saved] && HVAR.lead[saved] !== saved) { localStorage.setItem('santa.var.' + HVAR.lead[saved], saved); saved = HVAR.lead[saved]; } /* (1579) a saved VARIANT: its hero's card, that variant chosen */ if (MOVED[saved]) { saved = MOVED[saved]; localStorage.setItem('santa.char', saved); } const i = CHARS.findIndex(c => c.id === saved); if (i >= 0) selIdx = i; } catch (e) {}
 function selShow(i) {
   setTimeout(() => { try { voLoad(voKey()); } catch (e) {} }, 0); /* (1075) her lines start loading the moment she is shown */

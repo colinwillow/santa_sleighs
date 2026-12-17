@@ -159,6 +159,8 @@ const CHARS_ALL = [ /* (1371) the FULL list: a hidden hero can still lend its cl
   { id: 'jax', name: 'JAX', hidden: 1, file: './models/characters/jax.glb?v=' + BUILD }, /* (his, Dec 2: JAX + GILLIE out of the game for now -- kept in the repo; drop `hidden` to bring one back) */
   { id: 'gillie', name: 'GILLIE', hidden: 1, file: './models/characters/gillie.glb?v=' + BUILD },
   // (build 759) CYANIDE BASE: his newer CYANIDE with his OWN cloth rig (cyanide_base.glb: front + back chains, thigh colliders) -- the borrowed-clip path like CYANIDE
+  /* (SANTA b105) TOUGH SANTA, lane B's bake (models/characters/SANTA.md): his own 26 clips, so no clipsFrom / armOut; 1.75 m (headY 1.42 = v1's 2.0 m). First = the default pick */
+  { id: 'santa', name: 'SANTA', voice: 'brute', file: './models/characters/santa_tough.glb?v=' + BUILD, headY: 1.24, heft: 1.6 },
   { id: 'cyanb', name: 'CYANIDE', lampMount: 'head', danceArm: [13, 14], /* (dance arms: armfit.mjs) */ /* (his: THE CYANIDE now -- first in the roster = the default hero; id kept: her glow keys, skins, saved picks) */ file: './models/characters/cyanide_base.glb?v=' + BUILD, clipsFrom: 'cyber', cloth: true, leanFix: 9, /* measured 6.8 deg forward on the title, as CYANIDE */ poses: './models/characters/cybergirl_poses.glb?v=' + BUILD, headY: 1.517, titleLift: 30, voice: 'cyanide', ownIdle: true, kd: { backFrom: .2, backTo: 1.15, bellyFrom: .65, bellyTo: 1.95, speed: 1.2 } },
   // (build 738) THE NEW MAIN CYANIDE (his models/characters/cyanide.glb, Mixamo-named, no clips): FIRST in the order (a fresh link opens on her). The borrowed-clip
   // path like ULTRA -- CYANIDE CLASSIC's clips + stance retargeted at load (her rest corrected), head 1.517 m, the title lift, weapon joints + the thigh holster
@@ -288,8 +290,8 @@ if (HVAR.on) for (const L in HVAR.g) for (const v of HVAR.g[L]) HVAR.lead[v] = L
 function hvarDefs(lead) { return (HVAR.on && HVAR.g[lead] || [lead]).map(id => CHARS_ALL.find(c => c.id === id)).filter(c => c && (!c.dev || ROSTERF.dev)); } /* a dev variant (BUNNY MIX): only with DEV UNLOCK ALL */
 function hvarCur(lead) { if (lead && lead.id) lead = lead.id; const L = hvarDefs(lead); let v = null; try { v = localStorage.getItem('santa.var.' + lead); } catch (e) {} return L.find(c => c.id === v) || L[0] || CHARS_ALL.find(c => c.id === lead); }
 function hvarLeadOf(id) { return HVAR.lead[id] || id; }
-/* (SANTA b101) THE ROSTER: one hero -- Cyanide's own CYANIDE (cyanb) stands in until Santa lands (lane B). CHARS_ALL keeps the clip donors (clipsFrom). */
-const SANTA_ROSTER = ['cyanb'];
+/* (SANTA b101) THE ROSTER: SANTA (the default) + Cyanide's own CYANIDE (cyanb) as the second pick for now. CHARS_ALL keeps the clip donors (clipsFrom). */
+const SANTA_ROSTER = ['santa', 'cyanb'];
 const CHARS = CHARS_ALL.filter(c => SANTA_ROSTER.includes(c.id) && (HVAR.lead[c.id] ? HVAR.lead[c.id] === c.id : (c.id === 'bunnybase' ? ROSTERF.bb : !c.hidden)) && (!c.dev || ROSTERF.dev));   /* (BUNNY BASE) a dev hero: only with DEV UNLOCK ALL */
 // RETARGET (build 628): clips authored on one mixamorig skeleton played on another. Per bone, with R = the rest WORLD (model-space) rotation:
 // the target's world rotation follows the source's world delta from rest -- Wt = Ws * Rs^-1 * Rt -- which, through the chain, is a purely LOCAL
