@@ -160,7 +160,7 @@ const CHARS_ALL = [ /* (1371) the FULL list: a hidden hero can still lend its cl
   { id: 'gillie', name: 'GILLIE', hidden: 1, file: './models/characters/gillie.glb?v=' + BUILD },
   // (build 759) CYANIDE BASE: his newer CYANIDE with his OWN cloth rig (cyanide_base.glb: front + back chains, thigh colliders) -- the borrowed-clip path like CYANIDE
   /* (SANTA b108) NO-COAT SANTA (his pick, lane B b107; was TOUGH SANTA in b105) (models/characters/SANTA.md): his own 26 clips, so no clipsFrom / armOut; 1.75 m (headY 1.42 = v1's 2.0 m). First = the default pick */
-  { id: 'santa', name: 'SANTA', voice: 'brute', file: './models/characters/santa_nocoat.glb?v=' + BUILD, headY: 1.24, heft: 1.6 },
+  { id: 'santa', name: 'SANTA', hairChains: ['hat_01'], /* (lane B) his floppy hat: hat_01 > 02 > 03 > hat_tip on the hair chain sim */ voice: 'brute', file: './models/characters/santa_nocoat.glb?v=' + BUILD, headY: 1.24, heft: 1.6 },
   { id: 'cyanb', name: 'CYANIDE', lampMount: 'head', danceArm: [13, 14], /* (dance arms: armfit.mjs) */ /* (his: THE CYANIDE now -- first in the roster = the default hero; id kept: her glow keys, skins, saved picks) */ file: './models/characters/cyanide_base.glb?v=' + BUILD, clipsFrom: 'cyber', cloth: true, leanFix: 9, /* measured 6.8 deg forward on the title, as CYANIDE */ poses: './models/characters/cybergirl_poses.glb?v=' + BUILD, headY: 1.517, titleLift: 30, voice: 'cyanide', ownIdle: true, kd: { backFrom: .2, backTo: 1.15, bellyFrom: .65, bellyTo: 1.95, speed: 1.2 } },
   // (build 738) THE NEW MAIN CYANIDE (his models/characters/cyanide.glb, Mixamo-named, no clips): FIRST in the order (a fresh link opens on her). The borrowed-clip
   // path like ULTRA -- CYANIDE CLASSIC's clips + stance retargeted at load (her rest corrected), head 1.517 m, the title lift, weapon joints + the thigh holster
@@ -1658,6 +1658,7 @@ function loadChar1(def, srcRec) {
       if (def.cloth || def.hairChains || def.sashChains) gltf.cloth = clothBuild(gltf.scene, def.hairChains, def.sashChains, def.bodyCols, def.bodyArms, def.chainTune); // (759) his own cloth chains: under the hips, his colliders hidden + measured // (739) her waist ribbons, cut out + re-skinned onto dynamic chains
       if (def.tubes) { gltf.tubes = tubesBuild(gltf.scene, def.tubes); tubesRigid(gltf.scene, def.tubes); if (gltf.tubes) for (const T of gltf.tubes) T.live.material = T.src.material; } // (the body's material, once tubesRigid has given it) // (rtCache: the rest map, kept for her stance poses below)
       weaponJoints(srcRec.srcScene, gltf.scene, gltf.rtCache); }
+    if (!srcRec && (def.hairChains || def.sashChains)) gltf.cloth = clothBuild(gltf.scene, def.hairChains, def.sashChains, def.bodyCols, def.bodyArms, def.chainTune); /* (lane B, Santa's hat) a hero with his OWN clips gets his chains too (clothBuild ran only for borrowed-clip heroes) */
     gltf.orphans = skinOrphans(gltf.scene); // (894) verts on a bone no clip drives (PEACHES' collar on neutral_bone) re-skinned onto the body
     const rec = { def, scene: gltf.scene, act: {}, W: {}, B: {}, shoulderR: null, spine2: null };
     rec.armAuto = gltf.armAuto || null;

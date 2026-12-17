@@ -47,6 +47,9 @@ Pip bpy reads neither Draco nor WebP: `gltf-transform copy` + `gltf-transform pn
   (run legs, upper body 90 deg off): no shear band, no candy wrapper. One joint carrying 90 deg always pinches a little: the game should share
   the turn over the three spine joints.
 
+- **Swinging parts** (hats, hair, ears): a bone chain under the Head weighted with a falloff (root light, tip full), then `hairChains: ['<root>']`
+  on the row (head / neck / shoulder / arm colliders). Since b118, heroes with their own baked clips get chains too.
+
 ## 4. Weapon joints (write them into the GLB)
 `tools/rig_santa_joints.mjs in.glb out.glb` (run with `/home/user/arp/gt/node_modules` beside it). From the BIND pose of each hand, as the
 game's `fistFrames` does (`GUNMOUNT = { along .5, out .5, heel .3, tip .08 }`):

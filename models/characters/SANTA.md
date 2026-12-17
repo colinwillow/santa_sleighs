@@ -44,6 +44,16 @@ skeleton LEFT blue / RIGHT red), `santa_nocoat_hands.jpg` (Cyanide's pistol + ri
   **The decisive fix is lane A's**: the upper-body layer should hand the aim turn a third each to Spine / Spine1 / Spine2. With that, the
   same weights keep 96 % and the belt stops shearing (third row).
 
+## Dynamic hat (b118)
+- The chain v1 made is in the file and weighted with a clean falloff: `hat_01` (under Head, mean weight .06) > `hat_02` (.26) > `hat_03` (.66) >
+  `hat_tip` (the pompom, .79); nothing else rides them, the brim stays on the Head.
+- Driven by Cyanide's hair sim: the row carries `hairChains: ['hat_01']`, which sets up capsules round his head (r .27 m, the hat included),
+  shoulders and upper arms. One line in `src/07_player.js loadChar1` lets a hero with his OWN clips build chains too (it only ran for borrowed-clip
+  heroes). In game (headless): 1 chain, 4 bones, 0 cm inside any capsule through a run; it swings to the sim's 70 deg limit.
+- Frames: `images/feedback/santa_nocoat_hat.jpg` (stand, run, stop, turn, jump, land; headless runs ~3 fps, so it reads jerkier than the phone).
+- Feel = the shared `HAIR` numbers (k 3.2, damp 2.6, gravity .55, 70 deg). Hair chains have no per-hero tune yet; if he wants it heavier or
+  calmer, that's a `hairTune` on the row for lane A (perf LOOK HAIR STIFF already scales it live).
+
 ## Checked in the game (headless, a scratch copy with his row pointed at this file; nothing pushed outside lane B)
 - **His joints = the game's own**: the file's `weapon_root_*` vs the game's STANDARD re-seat (`rec.wOld` vs `rec.wStd`): **0 mm, 0.03 deg**, both hands.
 - **`JAX.gunMountStat()`**, STANDARD: pistol held **off 0 / tilt 0 / roll 0**, rifle **0 / 0 / 0**. Every couple of seconds the pistol swings
