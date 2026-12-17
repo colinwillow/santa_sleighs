@@ -50,6 +50,11 @@ $BL $P/bake.py $TAG/rig.glb $TAG/baked.glb $args
 # stand-still clips: NEVER Neutral_Idle (CLAUDE.md) -- calm = the action idle stance + Warrior breathing, idle2 = Warrior_Idle
 $BL $S/tools/rig_santa_idle.py $TAG/baked.glb $TAG/idle.glb
 $BL $S/tools/rig_santa_arms.py $TAG/idle.glb $TAG/arms.glb
+# the GATLING HOLD clips (gat_idle, gat_fire), authored offline on the Gatling's grip (tools/rig_santa_gat.py; the gun from tools/rig_gatling.py)
+if [ $TAG = nocoat ]; then
+  [ -f gat_plain.glb ] || { $GT copy $S/v1/models/weapons/guns_rigged.glb g0.glb && $GT png g0.glb guns_plain.glb && $BL $S/tools/rig_gatling.py guns_plain.glb gat_plain.glb 1.08; }
+  $BL $S/tools/rig_santa_gat.py bake $TAG/arms.glb gat_plain.glb $TAG/gat.glb && mv $TAG/gat.glb $TAG/arms.glb
+fi
 # 4. weapon joints + hand order
 cp $S/tools/rig_santa_joints.mjs /home/user/arp/gt/
 (cd /home/user/arp/gt && node rig_santa_joints.mjs $W/$TAG/arms.glb $W/$TAG/joints.glb)

@@ -69,6 +69,10 @@ skeleton LEFT blue / RIGHT red), `santa_nocoat_hands.jpg` (Cyanide's pistol + ri
   There are no vertex groups in glTF, and Draco reorders vertices, so find a bottle at load as the connected part whose bind-pose vertices fall in
   its box (then collapse its skin weights, or scale those vertices to 0, while it is in the air).
 
+## Gatling hold clips (b142): `gat_idle`, `gat_fire`
+A one-hand hip carry, authored offline by `tools/rig_santa_gat.py` on the 1.08 m Gatling. Notes, numbers and how to play them are in
+`models/guns/GATLING.md`; pictures `images/feedback/gatling_hold.jpg`.
+
 ## Checked in the game (headless, a scratch copy with his row pointed at this file; nothing pushed outside lane B)
 - **His joints = the game's own**: the file's `weapon_root_*` vs the game's STANDARD re-seat (`rec.wOld` vs `rec.wStd`): **0 mm, 0.03 deg**, both hands.
 - **`JAX.gunMountStat()`**, STANDARD: pistol held **off 0 / tilt 0 / roll 0**, rifle **0 / 0 / 0**. Every couple of seconds the pistol swings
