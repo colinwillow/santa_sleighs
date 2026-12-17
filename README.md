@@ -6,7 +6,7 @@ destructible gingerbread town. Twin-stick, mobile first, co-op and versus online
 v2 is built on the Cyanide engine (`colinwillow/jax`). Status and who is building what: `LANES.md`. Brief: `HANDOVER.md`.
 The old game (v1) is in `v1/` -- play it at `/v1/` on the site.
 
-## v2 engine: Cyanide's lean core (lane A, builds 100-103)
+## v2 engine: Cyanide's lean core (lane A, builds 100-106)
 The game is Cyanide's engine (`colinwillow/jax` build 2111) copied in and cut down: ONE ES module in ordered parts (`src/PARTS.txt`),
 fetched + joined by `index.html` (no build step). Gate: `bash tools/check.sh` (syntax + PARTS match), `bash tools/check.sh --boot`
 (the main game booted headless to play). Bump: `bash tools/bump.sh`. Combat smoke: `node tools/firstcontact.mjs` (bots, fire, blast, kill, KO).
@@ -15,7 +15,8 @@ fetched + joined by `index.html` (no build step). Gate: `bash tools/check.sh` (s
 - Storage keys are `santa.*` (Cyanide's `jax.*` renamed everywhere: same github.io origin).
 - Online: rooms `SS-XXXX` on Cyanide's ROBITS relay (`wss://robits-server.onrender.com`; it sleeps, the first join can take ~1 min).
   The Cloudflare relay is off for now: its match list is shared with Cyanide and would mix the two games' quick matches.
-- Roster: ONE hero, Cyanide's own CYANIDE (`cyanb`), until Santa is plugged in (`SANTA_ROSTER` in `07_player`). Bots use the roster.
+- Roster (`SANTA_ROSTER` in `07_player`): **SANTA** (lane B's `santa_tough.glb`, the default pick, b105) + Cyanide's CYANIDE (`cyanb`). Bots use the roster.
+- Blocks: lane C's gingerbread atlas drives Cyanide's PJ block paint (`ginPaint`, b106; `docs/GINGERBREAD_BLOCKS.md`).
 - PLAY on the title = the town (Cyanide's QUICK PLAY drop from the sky); the Construct hub is gone.
 
 ### Kept (67 parts)
@@ -51,4 +52,4 @@ the street plane at height 0).
 
 ### Assets
 Only what the kept code loads (a headless boot logged every request + every literal path): ~65 MB, not Cyanide's 1.5 GB. Characters:
-`cyanide_base.glb` + its clip donor `cybergirl.glb` / `cybergirl_poses.glb`. `images/` holds the UI / fx / sky art the core loads.
+`santa_tough.glb` (lane B), `cyanide_base.glb` + its clip donor `cybergirl.glb` / `cybergirl_poses.glb`. `images/` holds the UI / fx / sky art the core loads.
