@@ -5,18 +5,18 @@
 # every non-arm face of his body (3rd percentile per side, as armAuto reads it). Inside = ray parity in 6 directions, majority vote
 # (on his layered, open Tripo coat a face-normal sign is not reliable). Where spreading alone cannot clear, the arm also swings
 # FORWARD (0..30 deg); frames nothing clears stay as baked. Measured every STEP-th frame and interpolated, then held over neighbouring
-# frames and smoothed so it never pops; only frames that are too close open (armAuto's armMin). SKIP lists the clips left as baked.
+# frames and smoothed so it never pops; only frames that are too close open (armAuto's armMin). ONLY lists the clips it touches.
 # Prints the largest turns per clip per side and the clearance before -> after.
 import bpy, sys, math, re
 from mathutils import Vector, Matrix, Quaternion
 from mathutils.bvhtree import BVHTree
 a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 SRC, OUT = a[0], a[1]
-PAD, MAX, STEP = .004, 40, 3
-# left as baked: ground contact / tucks (flip, roll, the get-ups), and the RIFLE-HOLD clips (idle, the 8-way run, jump, swap, throw): there
-# his right forearm rests on the belly (-1..-8 cm at the elbow end, ~5 % of the arm skin) and any turn would pull the gun hand off the gun
-# and wobble across the 8-way blend; Cyanide's own rifle hold works on those
-SKIP = ('flip', 'roll', 'up_back', 'up_belly', 'idle', 'jump', 'swap', 'throw')
+PAD, MAX, STEP = .004, 30, 3
+# ONLY the clips whose arms hang free get the spread. Everything else is left as baked: the RIFLE-HOLD clips (idle, the 8-way run, jump, swap)
+# -- a turn there pulls the gun hand off the gun and wobbles across the 8-way blend; Cyanide's rifle hold works on those --, the pistol pack,
+# throw, the katana / melee / kick clips (a swing passes close on purpose), flips, rolls and the get-ups.
+ONLY = ('calm', 'idle2', 'walk', 'jog', 'legs_f', 'legs_b', 'legs_l', 'legs_r', 'land', 'float', 'float_back', 'float_belly', 'fall', 'chop', 'sweep')
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=SRC)
 arm = [o for o in bpy.data.objects if o.type == 'ARMATURE'][0]
@@ -82,7 +82,7 @@ def need(P, bvh, S, f_ax):
     return (0, 0), c0, c0   # nothing clears it: left as baked (reported)
 report = []
 for act in sorted(bpy.data.actions, key=lambda x: x.name):
-    if act.name in SKIP or act.name.startswith('run_'): report.append('%-8s left as baked' % act.name); print('[ARMS]', report[-1]); continue
+    if act.name not in ONLY: report.append('%-8s left as baked' % act.name); print('[ARMS]', report[-1]); continue
     use(act); f0, f1 = (int(round(v)) for v in act.frame_range); frames = list(range(f0, f1 + 1))
     want = {S: [] for S in armv}; before = {S: 9 for S in armv}; after = {S: 9 for S in armv}
     meas = frames[::STEP] + ([frames[-1]] if (len(frames) - 1) % STEP else [])

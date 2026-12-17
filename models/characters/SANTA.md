@@ -1,62 +1,70 @@
-# Tough Santa -- `santa_tough.glb` (lane B, b102)
+# Santa -- the game's Santa is NO-COAT Santa (`santa_nocoat.glb`, lane B, b107)
 
-Rebuilt by `bash tools/rig_santa.sh` from `v1/models/santa_tough_rig.glb` (his original `santa_tough.glb` and the v1 rig are untouched).
-Pose check: `images/feedback/santa_posecheck.jpg` + `santa_skeleton.jpg` (calm / run / rifle aim / chop / sweep, front + side, Gatling on
-`weapon_root_right`; skeleton LEFT blue, RIGHT red).
+Colin's playtest of b106 (Tough Santa): *"It's the wrong Santa. We were supposed to use the Santa WITHOUT his coat; the coat one rigs weird.
+His hand is super messed up when he holds the weapon."* So no-coat Santa replaces him. Tough Santa's file stays (bottom of this note).
+Every step below is the general recipe in `docs/NEW_CHARACTER.md`; `bash tools/rig_santa.sh` rebuilds him (`tough` as the argument
+rebuilds Tough Santa the same way).
+
+Pictures: `images/feedback/santa_nocoat_posecheck.jpg` + `santa_nocoat_skeleton.jpg` (calm / run / rifle aim / chop / sweep, front + side,
+skeleton LEFT blue / RIGHT red), `santa_nocoat_hands.jpg` (Cyanide's pistol + rifle on his weapon joint, four views).
 
 ## What is in the file
-- **Skin**: his Tripo mesh, 13,957 verts, one 2K colour map (WebP q88), Draco. 2.6 MB with the clips.
-- **Skeleton**: 76 bones, Mixamo names (`mixamorig_*`, fingers 1-4), `root` above Hips, hand mounts `weapon_root_right/left` +
-  `weapon_tip(_2)` + `gun_tip_right/left`, hat chain `hat_01 > hat_02 > hat_03 > hat_tip` (weighted, under Head).
-- **Height**: 1.75 m to the hat top in the file; head joint 1.241 m, hips 0.768 m. Torso half-width 0.43 m (coat + belly; Cyanide's
-  shared box is HALF 0.32).
-- **26 clips, baked** (blender-addons `pipeline/bake.py`, rest-aligned FK + foot pass; Y Bot library clips from retarget-anims), the same
-  list as Cyanide's `tools/rig_jax.sh` / `rig_gillie.sh`:
+- **Source**: v1's `santa_no_coat_rig.glb` (Auto-Rig Pro on his `santa_no_coat.glb`, fingers on the AI rerun at samples 6 / thresh .35, v1
+  `arp2mix.py` Mixamo names, hat chain). His original and the v1 rig are untouched.
+- **Skin**: 13,607 verts, one colour map (WebP q88), Draco. **5.1 MB** (59 clips; Tough Santa with 26 was 2.6).
+- **Size**: 1.75 m to the hat top in the file; head joint 1.324 m, hips 0.747 m.
+- **Skeleton**: 63 joints. Mixamo names, 3 bones per finger + thumb, each hand's children in **Mixamo order** (Pinky, Ring, Middle, Index,
+  Thumb, then the weapon root). Hat chain `hat_01 > hat_02 > hat_03 > hat_tip` under Head.
+- **Hands**: every finger segment carries its own weights (right hand: palm 225 verts, Index 17 / 56 / 32, Middle 29 / 19 / 46, Ring 12 / 22 / 35,
+  Pinky 15 / 6 / 52, Thumb 77 / 23 / 59). An 80 deg curl on every joint closes a fist without tearing (it is a chunky glove: the fist reads
+  mitten-like). His bones run along the fingers, which is what the game's FINGER GRIP needs (it works from joint positions and the palm normal).
+- **Weapon joints, written into the file** (`tools/rig_santa_joints.mjs`): `weapon_root_right > weapon_tip_2`, `weapon_root_left > weapon_tip`,
+  children of the hands, weighted to nothing, joints of the skin, placed by Cyanide's fist frame (`fistFrames` / `GUNMOUNT`, docs/WEAPON_JOINTS.md).
+  v1's old joints + `gun_tip_*` are gone, and no clip carries a track on a mount (1,062 dropped).
 
-| clip | Mixamo source | clip | Mixamo source |
-|---|---|---|---|
-| idle | Rifle Aiming Idle 1 | land | Fall A Land To Standing Idle 01 |
-| run_f / fl / fr | Run Forward / Forward Left / Forward Right | chop | Standing Melee Attack Downward |
-| run_l / r | Run Left / Right | sweep | Standing Melee Attack Horizontal |
-| run_b / bl / br | Run Backward 2 / Backward Left / Backward Right | legs_f / b / l / r | Standard Run / Running Backward / Left Strafe / Right Strafe |
-| jump | Rifle Jump | float | Floating |
-| fall | Falling Idle | throw | Throw |
-| flip | Running Forward Flip | calm | Neutral Idle |
-| roll | Running Dive Roll | swap | Grab Rifle From Behind Shoulder |
-| up_back / up_belly | Getting Up 2 / 3 | | |
+## Checked in the game (headless, a scratch copy with his row pointed at this file; nothing pushed outside lane B)
+- **His joints = the game's own**: the file's `weapon_root_*` vs the game's STANDARD re-seat (`rec.wOld` vs `rec.wStd`): **0 mm, 0.03 deg**, both hands.
+- **`JAX.gunMountStat()`**, STANDARD: pistol held **off 0 / tilt 0 / roll 0**, rifle **0 / 0 / 0**. Every couple of seconds the pistol swings
+  out (up to 71 deg, roll 180) and back: that is the game's pistol flourish (`FLOUR`). CYANIDE shows the identical series at the same moments.
+- **Finger grip** (`GRIP.stat`, rifle): thumb, index, middle and ring land on the gun, the pinky just short of it.
+- **Sockets** (docs/ATTACH_POINTS.md): all 18 resolve on his bones (headTop / face on Head, neck, chest / back on Spine2, shoulders, elbows,
+  wrists, hands, knees, soles).
+- **Head**: 1.235 m above his feet in game (row `headY: 1.24`), model scale 1.
 
-## How the A-pose was handled (v1 lesson 1)
-His rig's bone AXES don't run along the bones (the arm axes lie flat while the A-pose arms hang ~17 deg down; the neck is 40 deg off), so a
-plain import gave `bake.py` wrong rest directions. `tools/rig_santa_prep.py` imports with every tail on its child joint (the joints and
-the mesh don't move), and `bake.py`'s rest alignment then lines his A-pose up with Y Bot's T-pose before the transfer.
+## Clips (59, baked with blender-addons `pipeline/bake.py`, rest-aligned FK + foot pass)
+- **26 from the Y Bot library** (retarget-anims), the list Cyanide's `tools/rig_jax.sh` bakes: idle (Rifle Aiming Idle 1), run_f / fl / fr / l / r /
+  b / bl / br, jump, fall, flip, roll, land, chop, sweep, legs_f / b / l / r, float, throw, calm (Neutral Idle), swap, up_back, up_belly.
+- **33 from Cyanide's `cybergirl.glb`**: every other clip the game asks for, so nothing reads "missing clip". The melee set (katana_spin,
+  katana_slash_1, katana_combo3, katana_360h, katana_slash_3, katana_down, katana_jump_attack, katana_idle, melee_01 / 02 / 03 / 05,
+  flying_kick, hurricane_kick, slide_kick), walk, jog, float_back, float_belly, slide, hitback, hithead1 / 2, fallroll, idle2, the pistol
+  pack (p_idle, p_run, p_runb, p_strl, p_strr), tuck, flip_open, slam.
+- **Donors re-rested first** (`tools/rig_santa_donor.py`): `bake.py` aligns rests by bone TAIL directions. Her file's tails run 5-10 deg
+  off her limbs, and her hips 23 deg off the spine (the Y Bot clips 7 deg at the hips). That would have been a lean in every clip. Each
+  donor's tails now sit on their child joints, every frame re-keyed so the motion is unchanged (worst joint drift 0.00-1.4 mm).
 
-## Arm clearance (baked in: armAuto doesn't run on him)
-Cyanide's `armAuto` runs only for borrowed-clip heroes; a hero with his own clips reads `own clips` and gets no spread. So
-`tools/rig_santa_arms.py` does armAuto's job at bake time: per frame, the smallest outward upper-arm turn that keeps the forearm + hand
-skin 4 mm off the rest of his body (3rd percentile, like armAuto; coat skirt included: it is weighted to his thighs), only on frames that
-are too close, held + smoothed.
+## Arm clearance (baked in: the game's armAuto skips heroes with their own clips)
+`tools/rig_santa_arms.py` turns the upper arm out (up to 30 deg) only on frames where the forearm + hand would cut his body, only on the
+free-arm clips (calm, idle2, walk, jog, legs_*, land, float*, fall, chop, sweep). Before it, his hands sank into the milk bottles and pouches
+on his belt in calm and walk; after it, they hang clear (pictures checked).
+**The numbers in `santa_nocoat_clearance.txt` overstate "inside" on this mesh.** The test is ray parity, and his Tripo mesh is open where the
+arms join, so many readings are false (the paint-the-inside-red check showed almost nothing inside where the table says 50-70 %). Trust
+the pictures; a better inside test is the next refinement.
 
-| clip | spread L / R (max deg) | 3rd-percentile clearance before -> after (L / R cm) |
-|---|---|---|
-| calm | 26 / 38 | -10.7 / -10.1 -> +0.4 / +0.4 |
-| legs_f / b / l / r | 32/26, 30/30, 14/18, 24/10 | -9 .. -1 -> about +0.5 (legs_f R -1.1) |
-| land, float, sweep, chop | up to 40 | -10 .. -3 -> about +0.5 (chop R -0.6) |
+## Known, for his next look
+- **Rifle aim**: on his short arms, Y Bot's rifle idle brings the rifle up through his cheek and beard (hand strip, bottom row). The mount is
+  exact. It is the clip + the hold, a candidate for a Santa-own rifle pose (v1 lesson 4: a pose sandbox).
+- Melee clips come from a slim heroine: the swings pass close to his belly. Left as baked.
 
-Left as baked: **the rifle-hold clips** (idle, the 8-way run, jump, swap) and throw, flip, roll, the get-ups. In the rifle runs his right
-forearm rests on his belly (-1.4 .. -8.7 cm at the elbow end; up to a third of the right forearm + hand skin on the worst frame). Any
-turn there pulls the gun hand off the gun and wobbles across the 8-way blend, so Cyanide's rifle hold should take it. **Throw** crosses
-his left hand into the belly on the follow-through: a candidate for a fix once he sees it (Cyanide holds the cocked wind-up anyway).
-Full table, every clip: `models/characters/santa_clearance.txt` (`tools/rig_santa_check.py`).
-
-## Suggested `CHARS` row (for lane A, `src/07_player.js`)
+## `CHARS` row (lane A switches `src/07_player.js`)
 ```js
-  { id: 'santa', name: 'SANTA', voice: 'brute', file: './models/characters/santa_tough.glb?v=' + BUILD, headY: 1.24, heft: 1.6 },
+  { id: 'santa', name: 'SANTA', voice: 'brute', file: './models/characters/santa_nocoat.glb?v=' + BUILD, headY: 1.24, heft: 1.6 },
 ```
-- `headY: 1.24` keeps him at the cast's 1.75 m to the hat top (the file's own size). v1 had him at 2.0 m: `headY: 1.42` gives that.
-- `heft: 1.6`: heavy steps, dust, landing thump (he's built like a fridge).
-- No `clipsFrom`, `armOut`, `armAuto` or `leanFix`: his clips are his own (like JAX / GILLIE), so the arm spread is already in them.
-- Weapon joints: his own are kept but Cyanide's GUN MOUNT STANDARD re-seats them from the hand + finger joints at load (all Mixamo
-  fingers present). The exporter sorted each hand's children alphabetically (Index, Middle, Pinky, Ring, Thumb). That matters only to
-  `retargetClips` (borrowed clips), which he doesn't use.
-- Cigar: v1 put it on the Head bone, out of the side of the beard (`CIGAR.tough`). Cyanide's `CIG` (05d_hive) is the same kind of
-  bone-mounted prop, if lane A wants it back.
+- `headY: 1.24` keeps him at the cast's 1.75 m (to the hat top); `headY: 1.42` makes him v1's 2.0 m.
+- `heft: 1.6`: heavy steps. No `clipsFrom` / `armOut` / `leanFix`: his clips are his own, the arm spread is in them.
+
+---
+
+## Tough Santa (b102, replaced): `santa_tough.glb`
+Kept in the repo; `bash tools/rig_santa.sh tough` rebuilds it with the same pipeline (the old file is the b102 build: 26 clips, his own v1
+weapon joints). Pictures `images/feedback/santa_posecheck.jpg` / `santa_skeleton.jpg`, clearance `santa_tough_clearance.txt`. His rig's bone
+axes do not run along the bones (arms 17 deg, neck 40 deg off), and his fingers are the reason his hand broke on the gun.
