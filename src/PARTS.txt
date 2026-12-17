@@ -1,4 +1,5 @@
 00_core
+01d_snow
 00e_cut
 00c_backdrop
 00d_skylife

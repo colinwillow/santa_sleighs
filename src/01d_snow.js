@@ -1,0 +1,70 @@
+// ================================================================ SNOWC ON EVERYTHING (lane C, Santa Slays; his, Dec 17: "make it look like a snowy world on top of
+// the city we built: snowy buildings, snow in the air, mountains in the background"). No new geometry: ONE patch to three's shared shader chunks, so every lit
+// MeshStandard surface in the game (city blocks, the kit buildings, streets, props, the ground) takes a WORLD-UP SNOWC MASK in its own draw:
+//   * CAPS: a face turned up (world normal . up past SNOWC.cap) goes snow-white -- roofs, ledges, block tops, sills, the tops of crates and barrels; a slope
+//     gets less, a wall none. The edge is broken by world-space noise so a cap reads drifted, not cut.
+//   * DRIFTS: at street level (below SNOWC.groundY) the cover is patchy instead -- big wind-blown drifts (two noise octaves) with the ground between.
+//   * Snow is matte (roughness up, metalness down); emissive is left alone, so neon strips and lit windows still glow through it.
+// Skinned meshes (the heroes, the elves, the snowmen) never take it, nor anything a character carries (snowcSweep marks those materials NOSNOW).
+// The constants are baked into the chunk at load (no uniforms: the patch reaches materials it never sees). Perf LOOK: SNOWC ON / OFF (santa.snow), reload.
+// This part must sit right after 00_core in PARTS.txt: the chunks are patched before any program compiles.
+const SNOWC = { on: (() => { try { return localStorage.getItem('santa.snow') !== '0'; } catch (e) { return true; } })(),
+  cap: [.42, .78],        /* world-up of the face: no snow below the first, full cover past the second */
+  edge: .32,              /* how far the noise breaks the cap edge (in up units) */
+  groundY: .45, groundBand: .9, /* below groundY = street level: drifts, faded in over groundBand metres */
+  drift: [.38, .62], driftScale: .16, /* drift coverage: noise thresholds (lower = more snow) and the drift size (1 / m) */
+  col: [.92, .95, 1.0],    /* snow albedo (linear): a cold white; the night's lavender + the neon tint it */
+  lift: .05,              /* a faint moonlit glow on the snow (emissive), so it still reads white in the dark streets */
+  rough: .78, sweep: 3000, marked: 0 };
+if (SNOWC.on) { const C = THREE.ShaderChunk, f = v => (+v).toFixed(4);
+  /* declarations: both stages (STANDARD = MeshStandard / MeshPhysical only) */
+  C.common += `
+#ifdef STANDARD
+varying vec3 vSnW; varying float vSnK;
+float snH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float snN(vec2 p) { vec2 i = floor(p), q = fract(p); q = q * q * (3. - 2. * q);
+  return mix(mix(snH(i), snH(i + vec2(1., 0.)), q.x), mix(snH(i + vec2(0., 1.)), snH(i + vec2(1., 1.)), q.x), q.y); }
+#endif
+`;
+  /* vertex: the world position (batched / instanced included) and whether this draw takes snow at all */
+  C.project_vertex += `
+#ifdef STANDARD
+{ vec4 snP = vec4(transformed, 1.0);
+  #ifdef USE_BATCHING
+    snP = batchingMatrix * snP;
+  #endif
+  #ifdef USE_INSTANCING
+    snP = instanceMatrix * snP;
+  #endif
+  vSnW = (modelMatrix * snP).xyz; vSnK = 1.0;
+  #if defined(USE_SKINNING) || defined(NOSNOW)
+    vSnK = 0.0;
+  #endif
+}
+#endif
+`;
+  /* fragment: after the normal is final (normal maps included), before the lights read diffuseColor / roughness */
+  C.normal_fragment_maps += `
+#ifdef STANDARD
+if (vSnK > .5) {
+  vec3 snWN = normalize((vec4(normal, 0.0) * viewMatrix).xyz);
+  float snA = snN(vSnW.xz * 1.3) * .65 + snN(vSnW.xz * 5.1 + 7.3) * .35;
+  float snCap = smoothstep(${f(SNOWC.cap[0])}, ${f(SNOWC.cap[1])}, snWN.y + (snA - .5) * ${f(SNOWC.edge)});
+  float snG = 1.0 - smoothstep(${f(SNOWC.groundY)}, ${f(SNOWC.groundY + SNOWC.groundBand)}, vSnW.y);
+  float snD = snN(vSnW.xz * ${f(SNOWC.driftScale)} + snN(vSnW.xz * ${f(SNOWC.driftScale * .37)}) * 2.2) * .75 + snA * .25;
+  float snS = snCap * mix(1.0, smoothstep(${f(SNOWC.drift[0])}, ${f(SNOWC.drift[1])}, snD), snG);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${SNOWC.col.map(f).join(', ')}) * (.94 + .12 * snA), snS);
+  totalEmissiveRadiance += vec3(.80, .86, 1.0) * ${f(SNOWC.lift)} * snS;
+  roughnessFactor = mix(roughnessFactor, ${f(SNOWC.rough)}, snS); metalnessFactor = mix(metalnessFactor, 0.0, snS);
+}
+#endif
+`; }
+/* what a character carries (a gun on a hand mount, the milk jug, a hat prop) is not snowed on: every few seconds, any scene root holding a skinned mesh has its
+   other meshes' materials marked NOSNOW (a define: one recompile each, once) */
+function snowcSweep() { if (!SNOWC.on || typeof scene === 'undefined') return;
+  for (const R of scene.children) { let sk = false; R.traverse(o => { if (o.isSkinnedMesh) sk = true; }); if (!sk) continue;
+    R.traverse(o => { if (!o.isMesh || o.isSkinnedMesh) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+      if (!m || !m.isMeshStandardMaterial || (m.defines && 'NOSNOW' in m.defines)) continue; m.defines = Object.assign({}, m.defines, { NOSNOW: '' }); m.needsUpdate = true; SNOWC.marked++; } }); } }
+setInterval(snowcSweep, SNOWC.sweep);
+setTimeout(() => { if (window.JAX) window.JAX.SNOWC = SNOWC; if (typeof perfRow !== 'function') return; const b = document.createElement('button'), l = () => b.textContent = 'SNOWC: ' + (SNOWC.on ? 'ON (caps on every up face, drifts on the street)' : 'OFF') + ' -- reload'; l();
+  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); SNOWC.on = !SNOWC.on; l(); try { localStorage.setItem('santa.snow', SNOWC.on ? '1' : '0'); } catch (er) {} }); perfRow('LOOK', b); }, 0);
