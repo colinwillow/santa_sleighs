@@ -29,6 +29,10 @@ The old game (v1, build 94) lives in `v1/` (playable at `/v1/`, also tag `v1`): 
   (`blender-addons/pipeline/bake.py`), not retargeted at runtime. His original model files are never edited; ours are `_rig` / `_game` copies.
 - **A fix he likes becomes the CODE DEFAULT** (his, Dec 17): Cyanide hid many fixes behind perf / debug switches saved in his phone's
   localStorage, so a fresh copy of the code came up untuned. When he approves a setting, change the default in code; the switch stays only as an A/B.
+- **SOUNDS: real recorded CC0 files only** (his, Dec 17), from the open libraries Cyanide uses (jax `audio/AUDIO.md`: OpenGameArt CC0 packs etc.), credited
+  in `audio/CREDITS.txt`. NEVER procedural / synth sounds, and no synth fallbacks. Ship formats iOS Safari decodes.
+- **Held weapons: clips pose the arms** (his, Dec 17, on a forced two-hand IK Gatling: "arms cut through his body"). Never force both fists onto a gun
+  pinned to the body; author / bake a hold clip on the character instead (lane B), IK at most a few cm on the support hand.
 - **NEVER Mixamo's `Neutral_Idle`** (his, Dec 17: he hates it -- weight on one leg, hip shoved out, narrow slouched shoulders, hands through
   the body; it wrecks round characters). Stand-still clips are a planted, near-symmetric stance instead: an ACTION idle (left foot a little
   forward, right back, facing forward, arms asymmetric and ready) or a Dwarf Idle. `v1/` and Cyanide both used Neutral_Idle for `calm`: don't copy it.
