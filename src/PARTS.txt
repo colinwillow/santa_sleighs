@@ -24,6 +24,7 @@
 05d_hive
 05g_loot
 05k_beacon
+05s_hud
 05t_gridpow
 05w_helperbot
 05z_blades

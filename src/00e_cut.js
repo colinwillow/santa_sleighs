@@ -48,7 +48,6 @@ const CEN = { on: 0 };
 const centis = [];
 function craneHurt() {}
 const CR = { melee: 0 };
-function lcrRemove() {}
 const SFJ_VS = 'varying vec2 vU; void main(){ vU = vec2(uv.x, 1. - uv.y); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }';
 var ARNCEIL = { on: 0, minV: 0 };
 var ARN = { H: 0, rc: 0, g: { add: () => {} }, ax: 0, az: 0, c: { x: 0, z: 0 }, draws: 0, tris: 0, built: 0, err: 0 };
@@ -110,7 +109,6 @@ function ugTick() {}
 function arnTick() {}
 const HUBL = { err: 0 };
 function conTick() {}
-function lcrHolo() {}
 function bkPuppets() {}
 function bikePost() {}
 function jetPost() {}
