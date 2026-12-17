@@ -57,7 +57,7 @@ function voxGet(i, j, k) { const n = VOX.n; if (i < 0 || j < 0 || k < 0 || i >= 
 function voxMat(st) {
   const V = VOX; if (V.mats[st]) return V.mats[st];
   const m = new THREE.MeshStandardMaterial({ roughness: .72, metalness: .12, side: THREE.DoubleSide });   /* back faces = the SECTION fill: seen only through the cutaway, solid reads as solid */
-  m.onBeforeCompile = sh => { sh.uniforms.uStyle = { value: st }; sh.uniforms.uGT = GLOWU.uGT; sh.uniforms.uPJGrain = { value: GRAIN.tex }; sh.uniforms.uCZ = V.U.uCZ; sh.uniforms.uVS = V.U.uVS; sh.uniforms.uCut = V.U.uCut; sh.uniforms.uCamP = V.U.uCamP; sh.uniforms.uCutUp = V.U.uCutUp; for (const k in VW.U) sh.uniforms[k] = VW.U[k];
+  m.onBeforeCompile = sh => { sh.uniforms.uStyle = { value: st }; sh.uniforms.uGT = GLOWU.uGT; sh.uniforms.uPJGrain = { value: GRAIN.tex }; sh.uniforms.uGin = { value: GINTEX }; sh.uniforms.uGinG = { value: GINGLOW }; sh.uniforms.uCZ = V.U.uCZ; sh.uniforms.uVS = V.U.uVS; sh.uniforms.uCut = V.U.uCut; sh.uniforms.uCamP = V.U.uCamP; sh.uniforms.uCutUp = V.U.uCutUp; for (const k in VW.U) sh.uniforms[k] = VW.U[k];
     sh.vertexShader = 'varying vec3 vVW; varying vec3 vVN; varying float vVwS; varying vec4 vVwK;\n' + VWVS + '\n' + sh.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
       vec3 vwN0 = objectNormal, vwD = vec3(0.); vVwS = 0.; vVwK = vec4(0.); if (uVwOn > .5) vwWarp(position, objectNormal, vwD, vVwS, vVwK);`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
