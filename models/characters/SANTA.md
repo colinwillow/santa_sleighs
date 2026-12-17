@@ -32,6 +32,18 @@ skeleton LEFT blue / RIGHT red), `santa_nocoat_hands.jpg` (Cyanide's pistol + ri
   middle + pinky wrap all the way (105 deg) and the fist reads round and smooth. Rifle: its thick grip already crosses his straight fingers,
   so this solver cannot close them (the gun meshes are not closed, inside tests misread); the game's own grip has to show the rifle.
 
+## Waist, b114 (fix 3 of his b108 playtest: "when he shoots while running the torso and waist pinch and twist")
+- Cause: the game plays the legs from one clip (the run) and the upper body from another (the aim). So the whole turn between them lands at
+  the Spine joint, and his old weights went from Hips to Spine over a thin band: the belt sheared and the waist pinched.
+- `tools/rig_santa_weights.py` (WAIST): every torso point's Hips / Spine / Spine1 / Spine2 weights re-blended by HEIGHT (a smooth kernel over
+  the four joints, sigma 1.6 x their spacing = 19.5 cm), then 8 smoothing rounds; each point keeps its torso total, so leg and arm weights
+  do not change.
+- Proof `images/feedback/santa_nocoat_waist.jpg` (`tools/rig_santa_twist.py`: run_f legs, upper body 90 deg off, plain grey + cavity): before /
+  after / after + the turn shared over three joints. The weights soften it, but a 90 deg turn carried by ONE joint still pinches in linear-blend
+  skinning, whatever the weights (the narrowest slice keeps 90 % of its width either way).
+  **The decisive fix is lane A's**: the upper-body layer should hand the aim turn a third each to Spine / Spine1 / Spine2. With that, the
+  same weights keep 96 % and the belt stops shearing (third row).
+
 ## Checked in the game (headless, a scratch copy with his row pointed at this file; nothing pushed outside lane B)
 - **His joints = the game's own**: the file's `weapon_root_*` vs the game's STANDARD re-seat (`rec.wOld` vs `rec.wStd`): **0 mm, 0.03 deg**, both hands.
 - **`JAX.gunMountStat()`**, STANDARD: pistol held **off 0 / tilt 0 / roll 0**, rifle **0 / 0 / 0**. Every couple of seconds the pistol swings

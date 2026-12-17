@@ -42,6 +42,11 @@ Pip bpy reads neither Draco nor WebP: `gltf-transform copy` + `gltf-transform pn
   turn of the upper arm per frame, only on free-arm clips (never the gun holds, melee, flips, get-ups). Check it in renders; on open Tripo
   meshes the inside test over-reads.
 
+- **Waist weights** (`tools/rig_santa_weights.py` WAIST): upper body and legs play different clips, so the aim turn lands at the Spine. Blend
+  Hips / Spine / Spine1 / Spine2 by height over a wide band (sigma ~1.6 x the joint spacing) and smooth it. Check with `tools/rig_santa_twist.py`
+  (run legs, upper body 90 deg off): no shear band, no candy wrapper. One joint carrying 90 deg always pinches a little: the game should share
+  the turn over the three spine joints.
+
 ## 4. Weapon joints (write them into the GLB)
 `tools/rig_santa_joints.mjs in.glb out.glb` (run with `/home/user/arp/gt/node_modules` beside it). From the BIND pose of each hand, as the
 game's `fistFrames` does (`GUNMOUNT = { along .5, out .5, heel .3, tip .08 }`):

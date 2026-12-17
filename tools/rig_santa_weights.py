@@ -1,4 +1,4 @@
-# Skin-weight clean-up on the prepared rig, before the bake (bpy 5.x):   bl/bin/python rig_santa_weights.py rig.glb out.glb
+# Skin-weight clean-up on the prepared rig, before the bake (bpy 5.x): HANDS + WAIST.   bl/bin/python rig_santa_weights.py rig.glb out.glb
 # HANDS (Colin, b108: "make sure they're properly rigged, ARP struggles on thick characters ... a real grip, fingers wrapped, no warping").
 #   Measured first: every hand vertex already sits on the right finger (0 of 733 on another finger than the nearest), but the steps between the
 #   palm and each finger segment are hard, so a closed hand creases and facets at the knuckles. Smoothed here: N rounds of
@@ -62,6 +62,32 @@ for S in ('Left', 'Right'):
         W = new
     write(W, names)
     report.append('%s hand: %d points smoothed (%d rounds, k %.2f)' % (S, len(W), HAND_N, HAND_K))
+# WAIST (Colin, b108: "when he shoots while running the torso and waist pinch and twist"). The legs play one clip, the upper body another (aim
+# off the run direction), so the whole twist lands at the Spine joint; on a narrow Hips -> Spine weight band that is a pinch / candy wrapper.
+# Here every torso point (its weight on Hips + Spine + Spine1 + Spine2 >= .5) gets those four re-blended BY HEIGHT: a smooth kernel over the
+# four joints' heights (sigma = WAIST_S x their mean spacing) mixed WAIST_MIX with the old split, then WAIST_N smoothing rounds over the
+# torso; each point keeps its own torso total, so the leg / arm weights it carries do not change.
+import math
+WAIST_S, WAIST_MIX, WAIST_N, WAIST_K = 1.6, 1.0, 8, .5
+TOR = ['mixamorig_Hips', 'mixamorig_Spine', 'mixamorig_Spine1', 'mixamorig_Spine2']
+mw = arm.matrix_world
+hz = [(mw @ arm.data.bones[n].head_local).z for n in TOR]; sp = (hz[-1] - hz[0]) / 3; sig = WAIST_S * sp
+W = read(TOR); tot = {p: sum(d.values()) for p, d in W.items()}; T = {p: d for p, d in W.items() if tot[p] >= .5}
+for p, d in T.items():
+    z = (mesh.matrix_world @ me.vertices[pts[p][0]].co).z
+    k = [math.exp(-((z - h) / sig) ** 2) for h in hz]; ks = sum(k) or 1
+    tgt = {n: tot[p] * w / ks for n, w in zip(TOR, k)}
+    T[p] = {n: (1 - WAIST_MIX) * d.get(n, 0) + WAIST_MIX * tgt[n] for n in TOR}
+for _ in range(WAIST_N):
+    new = {}
+    for p, d in T.items():
+        ns = [T[q] for q in nb[p] if q in T]
+        if not ns: new[p] = d; continue
+        e = {n: (1 - WAIST_K) * d.get(n, 0) + WAIST_K * sum(q.get(n, 0) for q in ns) / len(ns) for n in TOR}
+        s_ = sum(e.values()) or 1; new[p] = {n: w * tot[p] / s_ for n, w in e.items()}
+    T = new
+W.update(T); write(W, TOR)
+report.append('waist: %d torso points re-blended by height over Hips / Spine / Spine1 / Spine2 (sigma %.3f m, mix %.1f, %d rounds)' % (len(T), sig, WAIST_MIX, WAIST_N))
 print('[WEIGHTS]', '; '.join(report))
 bpy.ops.object.select_all(action='SELECT')
 bpy.ops.export_scene.gltf(filepath=a[1], export_image_format='AUTO', export_animations=False)
