@@ -918,7 +918,7 @@ function fxBit(css, from, to, ms, ease = 'cubic-bezier(.2,.7,.3,1)') { ms *= MSH
 function muzzleXY() { const hb = typeof handBone === 'function' && handBone(); const v = new THREE.Vector3(); if (hb) hb.getWorldPosition(v); else selRoot.getWorldPosition(v).y += 1.2; v.project(camera);
   return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; }
 function menuShot(el, then) { if (!MSHOT.on || !selecting || !el || MSHOT.busy || !model) { then(); return; }
-  if (el.id === 'selplay' && TGA.on && !TGA.dead && TQ.pose !== 'AIM' && !tartActive()) { robotShot(then); return; } /* (841 / 842) START: she aims up and shoots the ROBOT */
+  if (el.id === 'selplay' && TGA.on && !TGA.dead && !TBOTHIDE.on && TQ.pose !== 'AIM' && !tartActive()) { robotShot(then); return; } /* (841 / 842) START: she aims up and shoots the ROBOT */
   const r = el.getBoundingClientRect(), hx = r.left + r.width / 2, hy = r.top + r.height / 2, big = el.id === 'selplay';
   // (854, his: "a bullet comes out of her RIGHT hand, which doesn't have a gun in it ... it should be with her GUN HAND"): with the title gun on, EVERY menu shot is the
   // gun hand's -- the arm (up already, or whipped up the same way) swings onto the pressed button by the same IK, the gun in it, the shot from ITS muzzle
@@ -1242,7 +1242,13 @@ function tbotLoad() { if (TBOT.loading) return; TBOT.loading = true; tbotStep('t
   }, undefined, e => { console.warn('title robot', e); TBOT.loading = false; }); }
 /* (1853) TITLE ROBOT 3D on phones: OFF by default (LOW / SAFE) -- the one title piece on in every title death (1826 / 1833 LOW + SAFE / 1852 LOW) and off in the run that
    survived (1852 SAFE); its 2D drawing stays. Perf TITLE: TITLE ROBOT 3D ON / OFF (santa.tbot3d) */
-const TBOT3D = { on: (() => { try { const v = localStorage.getItem('santa.tbot3d'); if (v === 'ON') return true; if (v === 'OFF') return false; } catch (e) {} return !SAFEBOOT.hard; })() }; /* (1855, step 1 back from the 1854 stopgap) ON again on phones; off after a real crash */
+/* (SANTA b118, his: the title's floating robot is Cyanide's) TITLE ROBOT HIDDEN (default): no 3-D title robot, no 2-D #selbot drawing, and START goes on
+   without shooting it. Perf TITLE: TITLE ROBOT HIDDEN / SHOWN (santa.tbothide, a reload). */
+const TBOTHIDE = { on: (() => { try { return localStorage.getItem('santa.tbothide') !== '0'; } catch (e) { return true; } })() };
+{ const st = document.createElement('style'); st.textContent = 'body.tbothide #selbot { display: none !important; }'; document.head.appendChild(st); document.body.classList.toggle('tbothide', TBOTHIDE.on); }
+setTimeout(() => { if (typeof perfRow !== 'function') return; const b = document.createElement('button'), l = () => b.textContent = 'TITLE ROBOT: ' + (TBOTHIDE.on ? 'HIDDEN (Cyanide\'s)' : 'SHOWN') + ' -- reload'; l();
+  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); TBOTHIDE.on = !TBOTHIDE.on; try { localStorage.setItem('santa.tbothide', TBOTHIDE.on ? '1' : '0'); } catch (er) {} l(); }); perfRow('TITLE', b); }, 0);
+const TBOT3D = { on: (() => { try { const v = localStorage.getItem('santa.tbot3d'); if (v === 'ON') return true; if (v === 'OFF') return false; } catch (e) {} return !SAFEBOOT.hard; })() && !TBOTHIDE.on }; /* (1855, step 1 back from the 1854 stopgap) ON again on phones; off after a real crash */
 function tbotStep(n) { try { if (selecting && !(typeof PLOAD !== 'undefined' && PLOAD.on) && (!BBSTEP.s || /^title/.test(BBSTEP.s))) { bbStep(n); clearTimeout(tbotStep.t); tbotStep.t = setTimeout(() => { if (BBSTEP.s === n) bbStep(''); }, 4000); } } catch (e) {} } /* (1855) the black box names the robot's phases */
 setTimeout(() => { if (typeof perfRow !== 'function') return; const b = document.createElement('button'), l = () => b.textContent = 'TITLE ROBOT 3D: ' + (TBOT3D.on ? 'ON' : 'OFF (the 2D drawing)') + ' -- reload'; l();
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); TBOT3D.on = !TBOT3D.on; try { localStorage.setItem('santa.tbot3d', TBOT3D.on ? 'ON' : 'OFF'); } catch (er) {} l(); }); perfRow('TITLE', b); }, 0);
