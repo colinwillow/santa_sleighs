@@ -1,0 +1,40 @@
+# The elf girls -- lane D (`elf_red.glb`, `elf_brown.glb`)
+
+Made by `docs/NEW_CHARACTER.md` (Santa's recipe), rebuilt with `bash tools/rig_elf.sh red|brown`. Sources are v1's rigs (his originals and
+v1's files untouched): `v1/models/elf_girl_red_rig.glb` / `elf_girl_brown_rig.glb` (his elf + `jiggle_L/R` + v1 hand mounts).
+
+## Choices shared by both
+- **Size, in the file**: 1.575 m to the top of the hair (v1: elves 1.8 m to Santa's 2.0; Santa's file is 1.75 m, so 0.9 of him). An
+  own-clip hero is NOT resized by the row's `headY` (07_player only scales `clipsFrom` heroes), so the file is the size she plays at.
+- **Stand-still clips: lane B's pick for Santa (b111), never `Neutral_Idle`** (his rule): `calm` = Mixamo's action idle stance (frame 0 of
+  Action_Idle_To_Standing_Idle: left foot a little forward, right back, facing forward, arms ready) held + a made 3 s breath, `idle2` =
+  Warrior_Idle (`tools/rig_santa_idle.py`). (Before b111 landed, ten idles were tried on the red elf; Dwarf_Idle_3 was the best of those --
+  kept as a fallback note.)
+- **Hand weights smoothed** with lane B's `tools/rig_santa_weights.py` (palm <-> finger steps softened, never across fingers).
+- **Torso weights smoothed** (`tools/rig_elf_torso.py`): v1's rigs put the waist almost all on Spine1 (Spine2 owned no vertex), so the aim
+  layer's twist landed in one ring. The Hips..Spine2 share of every torso vertex is now re-dealt by height between the bone centres
+  (smoothstep); legs, arms, neck, head, jiggle untouched. Picture `images/feedback/elf_*_twist.jpg`: upper body turned 90 deg against the
+  legs (30 per spine bone) + a lean, before / after.
+- **Fingers**: thumb + 4, 3 bones each, Mixamo names, each hand's children in Mixamo order (Pinky, Ring, Middle, Index, Thumb, weapon root).
+  Every segment carries its own weights. Fist test (`tools/rig_elf_fist.py`, 80 deg per joint, thumb 40) closes without tearing:
+  `images/feedback/elf_*_fist.jpg`.
+- **Weapon joints written into the file** (`tools/rig_santa_joints.mjs`, lane B's: Cyanide's fist frame / GUNMOUNT): `weapon_root_right >
+  weapon_tip_2`, `weapon_root_left > weapon_tip`; v1's old mounts + `gun_tip_*` removed, no clip track on a mount.
+- **Jiggle kept**: `jiggle_L` / `jiggle_R` (Spine2 children, v1's falloff weights). No clip drives them; the game can spring them (v1 `makeJiggle`).
+- **Clips**: the 59 lane B bakes on Santa (26 Y Bot library + 33 from Cyanide's cybergirl, donors re-rested), same list as `tools/rig_santa.sh`.
+  Arm clearance baked on the free-arm clips (`tools/rig_santa_arms.py`); table in `elf_*_clearance.txt` (ray parity over-reads on open meshes, trust the pictures).
+- **Sockets**: every bone `05g_loot.js` measures from is there (Head, Neck, Spine2, shoulders, elbows, wrists, hands, knees, feet). Not yet
+  looked at in the game (ATTACH SOCKETS); her big chibi head may want an authored `socket_headTop` -- check when she's wired in.
+
+## RED ELF -- `elf_red.glb` (shipped b116)
+- 13,656 verts, one colour map (WebP q88), Draco, 5.3 MB. 72 joints (65 Mixamo incl. fingers + 4 weapon + 2 jiggle + root).
+- Bind: head joint 1.239 m, hips 0.84 m, 1.575 m to the hair top (1.52 m in calm).
+- Finger weights (verts dominated, segments 1 / 2 / 3): right palm 81, Thumb 33 / 41 / 46, Index 38 / 30 / 30, Middle 29 / 30 / 30, Ring 19 / 30 / 30,
+  Pinky 28 / 31 / 34 (left about the same). Torso: dominated by Hips / Spine / Spine1 / Spine2 was 406 / 44 / 421 / **0**, now 347 / 131 / 261 / 276.
+- Pictures: `images/feedback/elf_red_posecheck.jpg`, `_skeleton.jpg` (calm / run / rifle aim / chop / sweep, front + side -- the check Gatling
+  is Santa-sized, it's only there to show the hand), `_hands.jpg` (Cyanide pistol + rifle on her joint), `_fist.jpg`, `_twist.jpg`.
+
+```js
+  { id: 'elf_red', name: 'RED ELF', voice: 'cute', file: './models/characters/elf_red.glb?v=' + BUILD, headY: 1.24 },
+```
+(`headY` = her bind head joint, informational for an own-clip hero; no `clipsFrom` / `armOut`; no `heft` = a light hero.)
