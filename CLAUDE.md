@@ -16,6 +16,7 @@ The old game (v1, build 94) lives in `v1/` (playable at `/v1/`, also tag `v1`): 
 ## Parallel sessions (the producer runs these)
 - The producer session splits work into LANES (`LANES.md`); each lane is its own visible cloud session that owns a disjoint set of files.
 - A lane touches only its own files. A change that must reach another lane's file is kept small and named in the commit message.
+- **Don't wait** (his, Dec 17): an independent idea gets its own lane right away; different workers do different things at the same time.
 - On a rebase conflict over the build number, take the next number and push again.
 - When a lane finishes a slice, update its row in `LANES.md` (status + one line) in the same push.
 
