@@ -1503,28 +1503,11 @@ lookSet(LOOK.mode);
 /* (792, his: "any test stuff -- a SANDBOX button on the start screen, all our sandboxes / test levels / new dynamics in there, so we can always find it")
    SANDBOXES: one row per test level. A new sandbox = one row here (id = its ?sb= / query, name, one line of what it is). */
 const SANDBOXES = [
-  { q: 'sb=jet', name: 'JET', d: 'the hover craft parked right in front of her: hold to get on; left stick = fly + turn, right thumb held = up (let go = sink), its x = strafe, push it up = guns; EXIT button to get off' },
-  { q: 'sb=bike', name: 'MOTORCYCLE', d: 'the bike track: an oval with banked turns, quarter-pipes, a loop, crates to smash, golems' },
   { q: 'sb=hive', name: 'HIVE BASE', d: 'a wasp base: generators, the core, the lid' },
-  { q: 'sb=shaft', name: 'SHAFT', d: 'the pitch-black shaft down to a buried generator (goggles)' },
-  { q: 'sb=crane', name: 'CRANE', d: 'the tower crane + sky bridge' },
   { q: 'sb=orbit', name: 'GRAVITY ORBIT', d: 'the flat world + floating cubes with their own gravity' },
-  { q: 'sb=beacon', name: 'SECTOR BEACON', d: 'clear the bases, take the crystal: the beacon lights up, READY to arm' },
-  { q: 'sb=cubehive', name: 'CUBE HIVE', d: 'the centipede\'s floating cube hive over the city: pad, ports, finale' },
-  { q: 'sb=rubik', name: 'RUBIK CUBE', d: 'a floating 3x3 cube: shoot stickers to recolour, lock a face, bomb its port' },
-  { q: 'sb=puzzles', name: 'PUZZLES', d: 'the puzzle kit on the bare cube faces' },
-  { q: 'zone=cube', name: 'CUBE ZONE', d: 'the cube planet prototype' },
   { q: 'sb=voxel', name: 'VOXEL MESHER', d: 'the voxel mesher test' },
   { q: 'sb=emp', name: 'EMP vs MISSILES', d: 'turrets fire homing rockets: hear the lock tone, EMP them at the last second (09e)' },
   { q: 'sb=grind', name: 'GRIND RAILS', d: 'the generated city with rails grown on every roof edge, ledge and cable: land on one to grind (07c)' },
-  { q: 'sb=boombox', name: 'BOOMBOX', d: 'the deployable boombox kit on a turntable: every piece on its own pivot. perf MISC: BOOMBOX VIEW / TURNTABLE / PIECES (05s)' },
-  { q: 'sb=armlab', name: 'ARM LAB', d: 'the assembly chamber robotic arms: rigged, IK, grab / place / weld (05r)' },
-  { q: 'sb=construct', name: 'THE CONSTRUCT', d: 'slice 1: the white home hall -- hub tower + turning ring (walkable) + beam, 6 portal arches (empty frames), floating + hop cubes, galleries at 8 / 16 m. perf LOOK: CONSTRUCT ... (05za)' },
-  { q: 'sb=arena', name: 'BALL ARENA', d: 'slice 1: the stadium (a skate-bowl curve all round, two goals, an energy dome) + the giant machine ball -- melee it, shoot it, rocket it, slam it, run into it; score = a stylized goal burst (05y)' },
-  { q: 'sb=sewer', name: 'SEWERS', d: 'break the manhole, drop 13 m into the arched sewer: the water channel, the lamps, her head lamps, the lived-in junction + the crystal; the pad under the far hole pops her back up (01c)' },
-  { q: 'sb=tunnel', name: 'TUNNELS', d: 'manholes into the underground: shoot the plug, drop in, walk the tunnel (01b)' },
-  { q: 'sb=cubepaint', name: 'CUBE PAINT', d: '2v2 on the cube: walk = paint, close a loop = take what it holds, fill a face = it locks, lock their home face = they are out; see-through cube (12i)' },
-  { q: 'sb=territory', name: 'TERRITORY', d: 'the DOMINATION test, step (a): the plus map (4 arms, a contested middle), the 8 m tile board, 4 colour teams vs bots, a 5 / 10 / 15 min clock (12h)' },
   { q: 'sb=chamber', name: 'ASSEMBLY CHAMBER', d: 'the start-screen set (title / locker / drops): ring, platform, beam, cables, consoles, holograms. perf LOOK: CHAMBER VIEW TITLE / WIDE / KIT (08e)', title: 1 },
 ];
 // (874) the sandbox this page is (by its query), and a small label at the top in play -- "SANDBOX · NAME" (he forgets he's in one). Hidden on the title and in

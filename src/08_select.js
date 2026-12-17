@@ -568,15 +568,15 @@ const MMIC = { play: 'M8 5.5v13l10.5-6.5z', globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0
   door: 'M5 21V4h10v17M15 6h4v15M11 12.5h.1', plus: 'M12 5v14M5 12h14', team: 'M8 6.5a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6zM16.5 7.5a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8zM2.8 19c.5-3 2.6-4.9 5.2-4.9s4.7 1.9 5.2 4.9M13.6 15c2.6-.6 5.4.7 6.2 4' };
 const MMODES = [['1v1', '1v1', 'one on one'], ['2v2', '2v2', 'teams of two'], ['3v3', '3v3', 'teams of three'], ['ffa4', 'FREE-FOR-ALL', 'four players, all against all', 1]];
 const MMS = {
-  main: { t: 'PLAY', tiles: [{ l: 'JACK IN', s: 'the Construct: the hub -- every world from its pads', ic: 'play', wide: 1, hot: 1, f: () => { try { sfxSet('ui', .5, 1.1, 1.2); SFX.mech.lever(.6); } catch (e) {} let woke = false; try { woke = typeof wakeGo === 'function' && wakeGo(); } catch (e) {} /* (1932) SELECT WAKE: the set wakes into the hub over the shot */ const go = () => { const nav = () => navGo('./index.html?sb=construct&go=1&hub=1'); if (woke) wakeAfter(nav); else nav(); }; if (selecting && typeof TGA !== 'undefined' && TGA.on) selConfirm(go); else go(); } /* (1931, Colin: 'she no longer shoots the robot' -- 1747 swapped PLAY STORY's selGo() for a bare navGo: the final beat (selConfirm: she shoots the ROBOT + her line) is back before the hub boots) */ } /* (Colin, Dec 12: the Construct IS THE HUB; the rest are quick shortcuts) */,
+  main: { t: 'PLAY', tiles: [{ l: 'PLAY', s: 'the town: drop in from the sky', ic: 'play', wide: 1, hot: 1, f: () => qdGo('story') } /* (SANTA b101) was JACK IN = the Construct hub (cut) */,
     { l: 'QUICK PLAY', s: 'shortcut: drop straight into a world', ic: 'play', go: 'quick' } /* (1830, Colin: QUICK PLAY TRAPDOOR -- was PLAY STORY: selGo() straight in) */, { l: 'ONLINE', s: 'quick play · friends', ic: 'globe', go: 'online' },
-    { l: 'ROBUGS', s: 'hold the beacon against the waves', ic: 'skull', go: 'robugs' }, { l: 'CHARACTER', s: 'pick your hero', ic: 'user', go: 'char' }, { l: 'OPTIONS', s: 'controls · sound · look', ic: 'gear', f: () => mmOptions() }] },
+    { l: 'CHARACTER', s: 'pick your hero', ic: 'user', go: 'char' }, { l: 'OPTIONS', s: 'controls · sound · look', ic: 'gear', f: () => mmOptions() }] },
   online: { t: 'ONLINE', sub: 'QUICK PLAY: an open match, or a new one with bots', tiles: [...MMODES.map(([mo, l, s, sm]) => ({ l, s, sm, big: 1, f: () => mmQuick(mo) })),
     { l: 'PRIVATE MATCH', s: 'host or join friends', ic: 'lock', go: 'private' }, { l: 'CO-OP', s: 'the city together, 2 - 4', ic: 'team', go: 'coop' }] },
   /* (CO-OP build step 1, docs/COOP.md: his "do we have a co-op mode online?") the host-run co-op (11_net STAGE 3: the host runs the enemies, hives and crates) from the
      menu: HOST = a co-op room (its code + the invite link `?match=CODE&mode=coop`), JOIN = the same code screen as a private match (the joiner takes the host's mode). */
   coop: { t: 'CO-OP', sub: 'the open city with friends -- the host runs the enemies', tiles: [{ l: 'HOST CO-OP', s: 'free roam · share the invite', ic: 'plus', wide: 1, hot: 1, f: () => mmHost('coop') },
-    { l: 'JOIN', s: 'type a friend\'s code', ic: 'door', go: 'join' }, { l: 'QUICK CO-OP', s: 'an open co-op room, or a new one', ic: 'globe', f: () => mmQuick('coop') }, { l: 'ROBUGS', s: 'hold the beacon together', f: () => mmHostRb(), ic: 'skull', soon: 1 }] },
+    { l: 'JOIN', s: 'type a friend\'s code', ic: 'door', go: 'join' }, { l: 'QUICK CO-OP', s: 'an open co-op room, or a new one', ic: 'globe', f: () => mmQuick('coop') }] },
   private: { t: 'PRIVATE MATCH', tiles: [{ l: 'HOST', s: 'pick a mode, share the invite', ic: 'plus', go: 'host' }, { l: 'JOIN', s: 'type a friend\'s code', ic: 'door', go: 'join' }] },
   host: { t: 'HOST A MATCH', sub: 'pick the mode', tiles: MMODES.map(([mo, l, s, sm]) => ({ l, s, sm, big: 1, f: () => mmHost(mo) })) },
   robugs: { t: 'ROBUGS', sub: 'the robugs pour out of the hive: hold the beacon', tiles: [{ l: 'SOLO', s: 'just you', ic: 'user', wide: 1, hot: 1, f: () => mmRobugs() }, { l: 'ONLINE', s: '2 - 4 players · share the invite', ic: 'team', f: () => mmHostRb() }] },
@@ -2811,8 +2811,7 @@ setTimeout(() => { if (typeof perfRow !== 'function') return; const r = document
    when it is done she is put ~38 m over the city, falling for real; the cover fades as she falls (the city "materialises"; plain fade until the build-in wave
    lands) and she lands with the hero landing. Perf TITLE: QUICK PLAY DROP: ON / OFF (santa.qdrop; OFF = the old straight-in + loading screen) */
 const QDROP = { on: (() => { try { return localStorage.getItem('santa.qdrop') !== 'OFF'; } catch (e) { return true; } })(), ph: null, t: 0, g: null, blades: [], sky: null, y0: 0, cam0: null, log: [] };
-MMS.quick = { t: 'QUICK PLAY', sub: 'pick a world: you drop straight in', tiles: [{ l: 'HAZARD CITY', s: 'the city: drop in from the sky', ic: 'play', big: 1, hot: 1, f: () => qdGo('story') },
-  { l: 'ARENA', s: 'soon', ic: 'skull', soon: 1 }, { l: 'CUBE ZONE', s: 'soon', ic: 'plus', soon: 1 }] };
+MMS.quick = { t: 'QUICK PLAY', sub: 'pick a world: you drop straight in', tiles: [{ l: 'HAZARD CITY', s: 'the city: drop in from the sky', ic: 'play', big: 1, hot: 1, f: () => qdGo('story') }] };
 function qdGo(dest) { if (!selecting || QDROP.ph) return; if (!QDROP.on) { selGo(); return; } QDROP.dest = dest; mmClose(true);
   const go = () => { try { qdIris(); } catch (e) { console.warn('[qdrop]', e); QDROP.ph = null; selGoNow(); } };
   if (selGo.direct || TW.finalDone || !(typeof TGA !== 'undefined' && TGA.on)) go(); else selConfirm(go); } /* her shot first, as every PLAY */

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>JAX building kit</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1c2030; touch-action: none; -webkit-user-select: none; user-select: none; }
+  canvas { display: block; touch-action: none; }
+  #top { position: fixed; left: calc(env(safe-area-inset-left) + 12px); top: calc(env(safe-area-inset-top) + 10px); color: #f3c66a;
+    font: 800 15px/1.2 system-ui, sans-serif; letter-spacing: .14em; pointer-events: none; }
+  #top small { display: block; color: #cfc4d8; font-weight: 600; font-size: 11px; letter-spacing: .1em; margin-top: 3px; }
+  #rows { position: fixed; right: calc(env(safe-area-inset-right) + 10px); top: calc(env(safe-area-inset-top) + 10px); display: flex; flex-direction: column; gap: 5px; }
+  #rows button { background: rgba(20,22,34,.7); color: #e9dff0; border: 1px solid rgba(255,255,255,.25); border-radius: 14px; padding: 5px 10px;
+    font: 700 10px/1 system-ui, sans-serif; letter-spacing: .1em; text-align: right; }
+  #rows button.on { background: rgba(238,161,31,.85); color: #1c1a24; }
+  #build { position: fixed; left: calc(env(safe-area-inset-left) + 12px); bottom: calc(env(safe-area-inset-bottom) + 10px); color: #5ff8f0; font: 800 11px system-ui; letter-spacing: .12em; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+</head>
+<body>
+<div id="top">BUILDING KIT<small>DRAG TO TURN · PINCH TO ZOOM · TAP A ROW</small></div>
+<div id="rows"></div>
+<div id="build">KIT · BUILD 51</div>
+<button id="kback" aria-label="back to the title">&#9664; BACK</button>
+<style>#kback { position: fixed; left: calc(env(safe-area-inset-left) + 12px); top: calc(env(safe-area-inset-top) + 58px); z-index: 5; background: rgba(20,22,34,.8); color: #fff; border: 2px solid #36f4ff; border-radius: 14px; padding: 8px 14px; font: 800 12px/1 system-ui, sans-serif; letter-spacing: .14em; }</style>
+<script>/* (1720, his: the old KIT had no BACK) BACK / Escape / a pad's B or START -> the title (the sandbox list's page) */
+(function () { const go = () => { location.href = './index.html?t=' + Date.now(); }; document.getElementById('kback').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); go(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'Backspace') go(); });
+  let was = false; (function poll() { requestAnimationFrame(poll); const g = [...(navigator.getGamepads ? navigator.getGamepads() : [])].find(p => p && p.connected); const b = !!(g && ((g.buttons[1] && g.buttons[1].pressed) || (g.buttons[9] && g.buttons[9].pressed))); if (b && !was) go(); was = b; })(); })();</script>
+<script type="module">
+import * as THREE from 'three';
+import { KIT, KIT_CATS, kitBuild, kitTick, kitMats } from './kit.js?v=51';
+import { KL, kSweep, postDraw } from './look.js?v=51';
+
+const R = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setSize(innerWidth, innerHeight);
+R.toneMapping = THREE.ACESFilmicToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(R.domElement);
+const S = new THREE.Scene(); S.background = new THREE.Color(0x1c2030); S.fog = new THREE.Fog(0x1c2030, 60, 160);
+const cam = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, .1, 300);
+S.add(new THREE.HemisphereLight(0xb8c8ff, 0x3a3048, .95));
+const sun = new THREE.DirectionalLight(0xffe2c0, 2.1); sun.position.set(-8, 14, 10); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 80 }); sun.shadow.bias = -.0004;
+S.add(sun, sun.target);
+const rim = new THREE.DirectionalLight(0x7fd8ff, .8); rim.position.set(6, 5, -10); S.add(rim);
+// the table: a dark tiled floor
+{ const g = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: 0x262a3a, roughness: .95 }));
+  g.rotation.x = -Math.PI / 2; g.receiveShadow = true; S.add(g); }
+
+function label(text, small) {
+  const cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = 512; cv.height = 64;
+  g.font = `800 ${small ? 30 : 40}px system-ui, sans-serif`; g.fillStyle = small ? '#e9dff0' : '#f3c66a'; g.textAlign = small ? 'center' : 'left'; g.textBaseline = 'middle';
+  g.fillText(text, small ? 256 : 6, 32);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(small ? 2 : 4, small ? .25 : .5), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2.6; return m;
+}
+// rows of pieces by category, laid out like his sheet; a long category wraps onto a second line (MAXW)
+const MAXW = innerHeight > innerWidth ? 8 : 15, rowZ = {}; let z = 0; const kit = new THREE.Group(); S.add(kit); let maxW = 0;
+for (const [cat, title] of KIT_CATS) {
+  const ids = Object.keys(KIT).filter(k => KIT[k].cat === cat);
+  const lines = [[]]; let x = 0;
+  for (const id of ids) { const w = Math.max(KIT[id].size[0], 1.2) + .6; if (x + w > MAXW && lines.at(-1).length) { lines.push([]); x = 0; } lines.at(-1).push(id); x += w; }
+  const T = label(title); T.position.set(2, .02, z - .3); kit.add(T); z += 1.1;
+  const z0 = z;
+  for (const line of lines) {
+    let depth = 0; for (const id of line) depth = Math.max(depth, KIT[id].size[2]);
+    z += depth / 2; x = 0;
+    for (const id of line) {
+      const p = KIT[id], w = Math.max(p.size[0], 1.2);
+      const g = kitBuild(id); g.position.set(x + w / 2, 0, z); kit.add(g);
+      const L = label(p.name, true); L.position.set(x + w / 2, .02, z + depth / 2 + .35); kit.add(L);
+      x += w + .6;
+    }
+    maxW = Math.max(maxW, x); z += depth / 2 + 1.3;
+  }
+  rowZ[cat] = { z: (z0 + z - 1.3) / 2, w: MAXW, d: z - z0 }; z += .9;
+}
+kSweep(S);
+// rows panel
+const rows = document.getElementById('rows');
+let focus = null;
+for (const [cat, title] of KIT_CATS) { const b = document.createElement('button'); b.textContent = title; rows.appendChild(b);
+  b.addEventListener('pointerdown', e => { e.stopPropagation(); for (const o of rows.children) o.classList.remove('on'); if (focus === cat) { focus = null; aimAll(); } else { focus = cat; b.classList.add('on'); aimRow(cat); } }); }
+// the camera: orbit target + yaw/pitch/dist (eased)
+const O = { tx: 0, ty: .6, tz: 0, yaw: -.5, pitch: .55, dist: 18 }, C = { ...O };
+// frame a w x d patch of the table from the front at pitch p: far enough that both its width and its (foreshortened) depth fit the screen
+function fit(w, d, p) { const vf = cam.fov * Math.PI / 360, hf = Math.atan(Math.tan(vf) * innerWidth / innerHeight);
+  return Math.max((w / 2 + .5) / Math.tan(hf), (d * Math.sin(p) / 2 + 1.2) / Math.tan(vf)); }
+function aimAll() { O.tx = maxW / 2; O.tz = (z - .9) / 2 - .3; O.pitch = 1.05; O.yaw = 0; O.dist = fit(maxW, z, O.pitch); }
+function aimRow(cat) { const r = rowZ[cat]; O.tx = maxW / 2; O.tz = r.z + .2; O.pitch = .7; O.yaw = 0; O.dist = fit(maxW, r.d + 1, O.pitch); }
+aimAll(); Object.assign(C, O);
+const ptr = new Map(); let pinch0 = 0, dist0 = 0;
+addEventListener('pointerdown', e => { ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); dist0 = O.dist; } });
+addEventListener('pointermove', e => { const p = ptr.get(e.pointerId); if (!p) return;
+  if (ptr.size === 1) { O.yaw -= (e.clientX - p.x) * .006; O.pitch = Math.min(1.45, Math.max(.08, O.pitch + (e.clientY - p.y) * .005)); }
+  p.x = e.clientX; p.y = e.clientY;
+  if (ptr.size === 2) { const [a, b] = [...ptr.values()]; O.dist = Math.min(140, Math.max(2.5, dist0 * pinch0 / Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)))); } });
+const up = e => ptr.delete(e.pointerId); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+addEventListener('wheel', e => { O.dist = Math.min(140, Math.max(2.5, O.dist * Math.exp(e.deltaY * .001))); }, { passive: true });
+addEventListener('resize', () => { R.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); focus ? aimRow(focus) : aimAll(); });
+// a slow drift of the panning target in x lets a long row be swept with one finger: drag sideways while zoomed in moves along the row
+let t = 0, last = performance.now();
+window.KIT = { O, S, R, cam };
+R.setAnimationLoop(() => {
+  const now = performance.now(), dt = Math.min(.05, (now - last) / 1000); last = now; t += dt;
+  const k = 1 - Math.exp(-6 * dt); for (const key in O) C[key] += (O[key] - C[key]) * k;
+  cam.position.set(C.tx + Math.sin(C.yaw) * Math.cos(C.pitch) * C.dist, C.ty + Math.sin(C.pitch) * C.dist, C.tz + Math.cos(C.yaw) * Math.cos(C.pitch) * C.dist);
+  cam.lookAt(C.tx, C.ty, C.tz);
+  sun.position.set(C.tx - 8, 18, C.tz + 10); sun.target.position.set(C.tx, 0, C.tz);
+  kitTick(kit, t, dt);
+  if (KL.on) postDraw(R, S, cam); else R.render(S, cam);
+});
+</script>
+</body>
+</html>
