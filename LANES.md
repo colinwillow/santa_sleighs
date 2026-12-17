@@ -14,8 +14,12 @@ Keep Cyanide's dystopian neon world for now -- "dystopian Santa", a hybrid; he'l
 no Cyan, no Cyanide name / logo / loader / select art. Characters: Santa (no-coat), the elf girls (helpers or playable, undecided).
 Enemies: the snowman monster first, more coming from him.
 
+## Now (Dec 17, evening) -- see DESIGN.md for the loop
+- B: the Gatling model (v1 guns_rigged.glb -> models/guns/gatling.glb, Cyanide grip joints) + Santa's hold check.
+- A: the Gatling as Santa's weapon (code), on B's model.
+- D: the sleigh model, game-ready (models/sleigh/).
+- E (new): the sleigh flight, Cyanide's jet-bike controls, get on / off, autopilot, bomb drop (src/05q_sleigh.js).
+- C: menu art: cookie label, loader, name cards for Santa + elves.
+
 ## Next up (not started)
-- Santa as the playable hero (needs A + B) -- one line in Cyanide's `CHARS`.
-- One gingerbread house from Cyanide's breakable blocks, shot to pieces with the Gatling (needs A + C).
-- The sleigh (port v1's flight feel onto Cyanide's physics).
-- Enemies re-skinned: snowman monster first. Modes: Cyanide's FFA / 1v1 / 2v2 / zombies, Christmas-themed.
+- Balloon rescue (kids, carabiner, float, collect by sleigh). Safe houses + present delivery. The new world around the loop.
