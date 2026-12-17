@@ -18,6 +18,7 @@
 04_enemies
 04b_flyer
 04c_eblocks
+04d_snowman
 05_props
 05i_barrel
 05j_spider
