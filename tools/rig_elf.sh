@@ -45,7 +45,8 @@ CLIPS="idle:Rifle_Aiming_Idle_1 run_f:Run_Forward run_fl:Run_Forward_Left run_fr
  roll:Running_Dive_Roll land:Fall_A_Land_To_Standing_Idle_01 chop:Standing_Melee_Attack_Downward sweep:Standing_Melee_Attack_Horizontal
  legs_f:Standard_Run legs_b:Running_Backward legs_l:Left_Strafe legs_r:Right_Strafe float:Floating throw:Throw calm_pose:Action_Idle_To_Standing_Idle calm_breath:Warrior_Idle swap:Grab_Rifle_From_Behind_Shoulder up_back:Getting_Up_2 up_belly:Getting_Up_3"
 [ $WHO = snowman ] && CLIPS="$CLIPS e_idle:Mutant_Breathing_Idle e_roar:Mutant_Roaring e_hit:Hit_Reaction e_die:Mutant_Dying e_walk:Mutant_Walking
- e_run:Mutant_Run e_swipe:Mutant_Swiping e_punch:Mutant_Punch e_jump:Mutant_Jump_Attack e_flex:Mutant_Flexing_Muscles_1 e_scoop:Pick_Up_Item e_throw:Throw e_getup:Getting_Up"
+ e_run:Mutant_Run e_swipe:Mutant_Swiping e_punch:Mutant_Punch e_jump:Mutant_Jump_Attack e_flex:Mutant_Flexing_Muscles_1 e_scoop:Pick_Up_Item e_throw:Throw e_getup:Getting_Up
+ e_look:Unarmed_Idle_Looking_Ver_1 e_stumble:Walking_Hit_Reaction"
 CG="katana_spin katana_slash_1 katana_combo3 katana_360h katana_slash_3 katana_down katana_jump_attack katana_idle melee_01 melee_02 melee_03 melee_05
  flying_kick hurricane_kick slide_kick walk jog float_back float_belly slide hitback hithead1 hithead2 fallroll p_idle p_run p_runb p_strl p_strr tuck flip_open slam"
 cp $U/jax/tools/skinify.mjs /home/user/arp/gt/; args=""
