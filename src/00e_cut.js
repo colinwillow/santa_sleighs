@@ -4,7 +4,7 @@
 const CZFR = [];
 const UGU = { uUGH: { value: Array.from({ length: 8 }, () => new THREE.Vector4(1e9, 1e9, -1e9, -1e9)) } };
 const UGHFS = 'uniform vec4 uUGH[8];\nbool ugHoleHit(vec2 p) { for (int i = 0; i < 8; i++) { vec4 r = uUGH[i]; if (p.x > r.x && p.x < r.z && p.y > r.y && p.y < r.w) return true; } return false; }\n';
-const CZ = { on: 0, built: 0, body: { geometry: 0, position: 0 }, h: 0, mats: [], c: new THREE.Vector3(), bare: 0, floatBtn: 0, float: 0 };
+const CZ = { on: 0, built: 0, body: null, h: 0, mats: [], c: new THREE.Vector3(), bare: 0, floatBtn: 0, float: 0 };
 function cubeZoneBuild() {}
 function puzzleBuild() {}
 function terSkip() {}
@@ -14,7 +14,7 @@ function ugChunk() {}
 function jkChunk() {}
 const ugDeep = () => false;
 function ugFloor() { return 0; }
-function bkGroundAt() {}
+function bkGroundAt() { return 0; }
 function craneBlast() {}
 function cpBlast() {}
 function towerBlast() {}
