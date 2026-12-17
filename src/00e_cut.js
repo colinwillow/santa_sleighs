@@ -50,7 +50,7 @@ var ARN = { H: 0, rc: 0, g: { add: () => {} }, ax: 0, az: 0, c: { x: 0, z: 0 }, 
 var RIDE = { tq: 0 };
 var ABK = { on: 0 };
 function arnLater() {}
-var BCAM = null;
+var BCAM = { on: 0 };
 var CON = { on: 0, st: 0, err: 0 };
 const CONIN = { ph: 0, want: 0, t: { toFixed: () => {} } };
 const BIKE = { on: 0, city: 0, err: 0 };

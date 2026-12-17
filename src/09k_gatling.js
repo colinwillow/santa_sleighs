@@ -61,7 +61,7 @@ setTimeout(() => {
       const now = performance.now() / 1000; if (now - GAT.shotT >= GATLING.vol.every) { GAT.shotT = now; gatPlay('shot_' + (1 + Math.floor(Math.random() * 4)), GATLING.vol.shot, .92 + Math.random() * .16); }
       if (Math.random() < GATLING.vol.casingP) gatPlay('casing_' + (1 + Math.floor(Math.random() * 3)), GATLING.vol.casing, .9 + Math.random() * .2, .12 + Math.random() * .25); } catch (e) {} } return r; })(mgShot);
   if (typeof wlblName === 'function') wlblName = (f => function () { if (gatActive()) return 'GATLING'; return f.apply(this, arguments); })(wlblName);   /* the HUD's weapon name */
-  if (window.JAX) window.JAX.gat = { GATLING, GAT, active: gatActive };
+  if (window.JAX) window.JAX.gat = { GATLING, GAT, active: gatActive, setW: i => setWeapon(i), W: () => WEAPONS.slice(), cur: () => weapon() };
   if (typeof perfRow !== 'function') return; const b = document.createElement('button'), l = () => b.textContent = "SANTA'S GUN: " + (GATLING.on ? 'GATLING (spin-up, ~33 rps, block shredder)' : 'MG (Cyanide)'); l();
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); GATLING.on = !GATLING.on; try { localStorage.setItem('santa.gatling', GATLING.on ? '1' : '0'); } catch (er) {} l(); }); perfRow('PLAYER & MOVES', b); }, 0);
 // ================================================================ THE MODEL + THE HIP-FIRE HOLD (SANTA b135, lane B's models/guns/gatling.glb + GATLING.md)
