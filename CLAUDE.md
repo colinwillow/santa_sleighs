@@ -26,4 +26,7 @@ The old game (v1, build 94) lives in `v1/` (playable at `/v1/`, also tag `v1`): 
 - localStorage keys use the `santa.` prefix (never `jax.`): both games are served from the same github.io origin.
 - Characters: Mixamo bone names + hand mounts (`weapon_root_right/left` ...); clips BAKED onto each rig the Cyanide way
   (`blender-addons/pipeline/bake.py`), not retargeted at runtime. His original model files are never edited; ours are `_rig` / `_game` copies.
+- **NEVER Mixamo's `Neutral_Idle`** (his, Dec 17: he hates it -- weight on one leg, hip shoved out, narrow slouched shoulders, hands through
+  the body; it wrecks round characters). Stand-still clips are a planted, near-symmetric stance instead: an ACTION idle (left foot a little
+  forward, right back, facing forward, arms asymmetric and ready) or a Dwarf Idle. `v1/` and Cyanide both used Neutral_Idle for `calm`: don't copy it.
 - Naughty gags stay behind `CONTENT.level` (off on iOS), implied only, every such character clearly adult.
