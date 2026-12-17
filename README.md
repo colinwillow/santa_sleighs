@@ -53,3 +53,29 @@ the street plane at height 0).
 ### Assets
 Only what the kept code loads (a headless boot logged every request + every literal path): ~65 MB, not Cyanide's 1.5 GB. Characters:
 `santa_tough.glb` (lane B), `cyanide_base.glb` + its clip donor `cybergirl.glb` / `cybergirl_poses.glb`. `images/` holds the UI / fx / sky art the core loads.
+
+## Rescued from the cut (b113-b114)
+Cyanide parked general fixes in whatever part a worker was in, so cutting those parts (b103) lost them silently (his b108 playtest: the
+weapon fold button back, the flat grenade line, the untuned grid warp). All 43 cut parts were read line by line; everything general is back:
+
+| fix | came from (Cyanide `src/`) | lives now |
+|---|---|---|
+| WEAPON FOLD BUTTON off (`#railfold` hidden) | `05s_boombox` 623-628 | `05s_hud` |
+| FOOTBALL THROW + START+RING guide (arc start + landing ring), throw pose, throw failsafe, air-throw angle aim, sling cook, ball grip | `05s_boombox` 738-992, 1129-1145, 1244-1293 | `05s_hud` |
+| SAFE AREAS (`--sal/--sar/--sat/--sab`), HUD placement (PEZ, HUDL core bar / dock, LEFT COLUMN ONE), HUD clearance, reload button (RLB), paired buttons (WPAIR), interact spot, HUD surge + break-off, reload bar slim, canvas fill, HUD layout rule | `05s_boombox` 547-732, 1014-1047, 1073-1128, 1458-1492, 1588-1600, 1704-1938 | `05s_hud` |
+| grid warp: WARP CAP (the context-loss fix), WARP IDLE SKIP, WEAPON WARP CHARACTER, perfect-reload fx | `05s_boombox` 1146-1310 | `05s_hud` |
+| pickup look (beacon light cone), loot crates + loot falls (`models/powerups/crate*.glb` restored) | `05s_boombox` 1348-1457 | `05s_hud` |
+| their perf rows (PLAYER & MOVES, MISC) | `05s_boombox` 1494-1561 | `05s_hud` |
+| JUMP KIT (city kickers / launches / big ramps) + SLIDE OFF JUMPS | `05m_bike` 236-237, 875-954 | `05m_jumpkit` |
+| RING PLATFORM: BLOCKS (his default arrival platform) | `05zg_ringblocks` (whole) | `05zg_ringblocks` |
+| first-tap music (FTU ate the tap that should start the song) | `05za_construct` 1141-1164 | `12z_rescue` |
+| trapdoor iris tones (`conTone`) | `05za_construct` 2715-2718 | `12z_rescue` |
+| SPLASH perf rows (on / off, play now, style) | `08h_wake` 86-90 | `12z_rescue` |
+| score CALLOUTS (combo x10 / x20, triple slam, rail gunner, hive / core down) | `08d_score` 8-74 (not the account XP) | `12z_rescue` |
+| SKATE TILT (lean on ramps / walls, air flips turn the body) | `05y_arena` 590, 632-653 | `12z_rescue` |
+| CHUNK FREE load-end marker (shared kit tables never freed) | `12g_hublife` 288 | end of `12z_rescue` |
+| new: EXPORT SETTINGS (perf DEBUG: every `santa.*` key as JSON) | -- | `12z_rescue` |
+
+Left cut on purpose (features of the cut systems, not fixes): the Construct's skydive arrival and level wave-in (QUICK PLAY's drop falls back to
+a fade), the hub's draw-time warm-up, the hero key-green spot colour, Cyanide's locker / XP / accounts, the boombox itself, the vehicles.
+`JAX.hud` exposes the rescued switches for headless checks.

@@ -8,10 +8,8 @@ const CZ = { on: 0, built: 0, body: null, h: 0, mats: [], c: new THREE.Vector3()
 function cubeZoneBuild() {}
 function puzzleBuild() {}
 function terSkip() {}
-function jkUnload() {}
 function bkChunkSkip() {}
 function ugChunk() {}
-function jkChunk() {}
 const ugDeep = () => false;
 function ugFloor() { return 0; }
 function bkGroundAt() { return 0; }
@@ -36,7 +34,6 @@ function ugAir() { return false; }
 function craneAt() {}
 var CP = { on: 0 };
 function secHost() {}
-function cyScore() {}
 function secTick() {}
 function rbgTick() {}
 function secDomeAt() {}
@@ -55,9 +52,6 @@ var RIDE = { tq: 0 };
 var ABK = { on: 0 };
 function arnLater() {}
 var BCAM = null;
-function jkMats() { if (JK.mat) return; JK.mat = JK.tex === false ? new THREE.MeshStandardMaterial({ color: 0x35304c, roughness: .5, metalness: .35 }) : new THREE.MeshStandardMaterial({ color: 0x9a92ae, roughness: .88, metalness: .08, map: typeof STREETTEX !== 'undefined' ? STREETTEX.walk : null });   /* (Colin, Dec 16: 'they just look like shiny blackness') the ramps take the painted sidewalk concrete, matte; RAMP TEXTURE OFF = the old */ JK.mat.name = 'jump kit';
-  JK.glow = new THREE.MeshBasicMaterial({ color: new THREE.Color(.35, 2.6, 3.0), toneMapped: false }); JK.glow.name = 'jump kit lip'; JK.haz = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.5, .12), toneMapped: false }); JK.haz.name = 'jump kit chevrons'; }
-const JK = { on: 0, tex: true, mat: null, glow: null, haz: null };
 var CON = { on: 0, st: 0, err: 0 };
 const CONIN = { ph: 0, want: 0, t: { toFixed: () => {} } };
 const BIKE = { on: 0, city: 0, err: 0 };
@@ -70,7 +64,6 @@ function cubeZoneEnter() {}
 const BBG = { b: 0 };
 function wakeAfter() {}
 function rbgStart() {}
-function conTone() {}
 const CONSD = { ph: 0 };
 const _cw = new THREE.Vector3();
 function cpMelee() {}

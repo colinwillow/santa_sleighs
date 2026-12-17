@@ -24,12 +24,14 @@
 05d_hive
 05g_loot
 05k_beacon
+05m_jumpkit
 05s_hud
 05t_gridpow
 05w_helperbot
 05z_blades
 05zs_skstreak
 05zt_skxform
+05zg_ringblocks
 05zh_filter
 05zi_colour
 05zj_atmos
@@ -66,3 +68,4 @@
 12e_energy
 12f_prof
 12h_pool
+12z_rescue
