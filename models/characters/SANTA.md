@@ -1,4 +1,4 @@
-# Santa -- the game's Santa is NO-COAT Santa (`santa_nocoat.glb`, lane B, b107)
+# Santa -- the game's Santa is NO-COAT Santa (`santa_nocoat.glb`, lane B, b107; idle b111)
 
 Colin's playtest of b106 (Tough Santa): *"It's the wrong Santa. We were supposed to use the Santa WITHOUT his coat; the coat one rigs weird.
 His hand is super messed up when he holds the weapon."* So no-coat Santa replaces him. Tough Santa's file stays (bottom of this note).
@@ -41,6 +41,18 @@ skeleton LEFT blue / RIGHT red), `santa_nocoat_hands.jpg` (Cyanide's pistol + ri
 - **Donors re-rested first** (`tools/rig_santa_donor.py`): `bake.py` aligns rests by bone TAIL directions. Her file's tails run 5-10 deg
   off her limbs, and her hips 23 deg off the spine (the Y Bot clips 7 deg at the hips). That would have been a lean in every clip. Each
   donor's tails now sit on their child joints, every frame re-keyed so the motion is unchanged (worst joint drift 0.00-1.4 mm).
+
+## Stand-still clips (b111): NEVER Neutral_Idle
+His b108 playtest: Mixamo's Neutral_Idle (the old `calm`) puts the weight on one leg, shoves the hip out and slouches; terrible on a round
+body. `tools/rig_santa_idle.py`:
+- **`calm`** (the plain stand: pistol down, grenade, the title) = Mixamo's **action idle** stance (the first frame of
+  Action_Idle_To_Standing_Idle: left foot a little forward, right foot back, facing forward, arms asymmetric and ready), held, plus a 3 s breath
+  made on the chest, neck and arms. The feet never move.
+- **`idle2`** (the game's second idle, after standing still with a grenade) = **Warrior_Idle** (square, symmetric; hip .04 in the library's
+  idle ratings, Neutral .62). Its upper body flings the arms out once mid-loop, which is fine for a fidget but is why `calm` doesn't borrow it.
+- The rifle stance `idle` stays Rifle Aiming Idle (upper body only in game).
+- Choices for Colin: `images/feedback/santa_nocoat_idles.jpg`: A action idle (the default now), B Warrior, C Ready (fists up), D Dwarf Idle 2,
+  E Fighting, F Great Sword, x Neutral (gone). Any of them can become `calm` by its library name in `tools/rig_santa.sh` (`calm_pose:`).
 
 ## Arm clearance (baked in: the game's armAuto skips heroes with their own clips)
 `tools/rig_santa_arms.py` turns the upper arm out (up to 30 deg) only on frames where the forearm + hand would cut his body, only on the

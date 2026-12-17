@@ -7,7 +7,7 @@
 #  2. donors re-rested (tools/rig_santa_donor.py: every tail on its main child, motion kept): the 26 Y Bot library clips (retarget-anims,
 #     the list Cyanide's tools/rig_jax.sh bakes) + Cyanide's cybergirl.glb for every other clip the game asks for (katana_*, melee_*, kicks,
 #     walk / jog, hit reacts, the pistol pack, tuck / flip_open / slam)
-#  3. blender-addons pipeline/bake.py (rest-aligned FK + foot pass) -> tools/rig_santa_arms.py (arm clearance; armAuto skips own-clip heroes)
+#  3. blender-addons pipeline/bake.py (rest-aligned FK + foot pass) -> tools/rig_santa_idle.py (calm / idle2, no Neutral_Idle) -> tools/rig_santa_arms.py (arm clearance; armAuto skips own-clip heroes)
 #  4. tools/rig_santa_joints.mjs: weapon joints from the fist frame (Cyanide's fistFrames / GUNMOUNT), Mixamo hand order, no mount tracks
 #  5. WebP + Draco -> pose check (tools/rig_santa_check.py renders + clearance, tools/rig_santa_strip.py strips)
 # Needs beside this repo in /home/user: blender-addons, retarget-anims, jax (tools/skinify.mjs, models/characters/cybergirl.glb), and
@@ -29,9 +29,9 @@ $BL $S/tools/rig_santa_prep.py $TAG/plain.glb $TAG/rig.glb 1.75
 CLIPS="idle:Rifle_Aiming_Idle_1 run_f:Run_Forward run_fl:Run_Forward_Left run_fr:Run_Forward_Right run_l:Run_Left run_r:Run_Right
  run_b:Run_Backward_2 run_bl:Run_Backward_Left run_br:Run_Backward_Right jump:Rifle_Jump fall:Falling_Idle flip:Running_Forward_Flip
  roll:Running_Dive_Roll land:Fall_A_Land_To_Standing_Idle_01 chop:Standing_Melee_Attack_Downward sweep:Standing_Melee_Attack_Horizontal
- legs_f:Standard_Run legs_b:Running_Backward legs_l:Left_Strafe legs_r:Right_Strafe float:Floating throw:Throw calm:Neutral_Idle swap:Grab_Rifle_From_Behind_Shoulder up_back:Getting_Up_2 up_belly:Getting_Up_3"
+ legs_f:Standard_Run legs_b:Running_Backward legs_l:Left_Strafe legs_r:Right_Strafe float:Floating throw:Throw calm_pose:Action_Idle_To_Standing_Idle calm_breath:Warrior_Idle swap:Grab_Rifle_From_Behind_Shoulder up_back:Getting_Up_2 up_belly:Getting_Up_3"
 CG="katana_spin katana_slash_1 katana_combo3 katana_360h katana_slash_3 katana_down katana_jump_attack katana_idle melee_01 melee_02 melee_03 melee_05
- flying_kick hurricane_kick slide_kick walk jog float_back float_belly slide hitback hithead1 hithead2 fallroll idle2 p_idle p_run p_runb p_strl p_strr tuck flip_open slam"
+ flying_kick hurricane_kick slide_kick walk jog float_back float_belly slide hitback hithead1 hithead2 fallroll p_idle p_run p_runb p_strl p_strr tuck flip_open slam"
 cp $U/jax/tools/skinify.mjs /home/user/arp/gt/; args=""
 for pair in $CLIPS; do a=${pair%%:*}; s=${pair#*:}
   [ -f donors/$s.glb ] || (cd /home/user/arp/gt && node skinify.mjs $LIB/$s.glb $W/donors/$s.glb)
@@ -44,7 +44,9 @@ fi
 args="$args --donor donors_r/cybergirl.glb $CG"
 # 3. bake + arms
 $BL $P/bake.py $TAG/rig.glb $TAG/baked.glb $args
-$BL $S/tools/rig_santa_arms.py $TAG/baked.glb $TAG/arms.glb
+# stand-still clips: NEVER Neutral_Idle (CLAUDE.md) -- calm = the action idle stance + Warrior breathing, idle2 = Warrior_Idle
+$BL $S/tools/rig_santa_idle.py $TAG/baked.glb $TAG/idle.glb
+$BL $S/tools/rig_santa_arms.py $TAG/idle.glb $TAG/arms.glb
 # 4. weapon joints + hand order
 cp $S/tools/rig_santa_joints.mjs /home/user/arp/gt/
 (cd /home/user/arp/gt && node rig_santa_joints.mjs $W/$TAG/arms.glb $W/$TAG/joints.glb)

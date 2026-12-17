@@ -28,6 +28,11 @@ Pip bpy reads neither Draco nor WebP: `gltf-transform copy` + `gltf-transform pn
 - The clip set: the 26 Y Bot library clips Cyanide's `tools/rig_jax.sh` lists (`retarget-anims/library/clips`, `jax/tools/skinify.mjs` adds the
   stub skin Blender needs), plus every other clip the game asks for (`CLIPS` in `src/07_player.js`: the melee set, walk / jog, hits, pistol
   pack, tuck / flip_open / slam) from Cyanide's `models/characters/cybergirl.glb`. The game warns `missing clip` for any it can't find.
+- **Idles: NEVER Mixamo's `Neutral_Idle`** (Colin hates it: weight on one leg, hip out, slouched, hands through a round body). Cyanide and v1
+  baked `calm` from it, so don't copy that line. Santa's `calm` = the action idle stance (frame 0 of Action_Idle_To_Standing_Idle) held + a made
+  breath (`tools/rig_santa_idle.py`); `idle2` = Warrior_Idle. Check `retarget-anims/library/ratings/idles.json` (`hip` = hip pushed out, in hip
+  widths; under ~.15 reads square), but LOOK at it on the body too: Warrior_Idle rates square yet flings its arms out mid-loop, and the Dwarf
+  idles rate .84 because they shift onto one leg. Render 4-6 candidates front + side on the character before picking.
 - **Re-rest every donor first** (`tools/rig_santa_donor.py`): `bake.py` lines rests up by tail directions, so a donor whose tails miss its
   joints (the hips by 7-23 deg) tilts every clip. The script moves the tails onto the joints and re-keys each frame; the motion is unchanged.
 - **Arm clearance**: the game's `armAuto` skips heroes with their own clips, so bake it (`tools/rig_santa_arms.py`): the smallest outward
