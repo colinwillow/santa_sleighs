@@ -1036,6 +1036,16 @@ setTimeout(() => { if (typeof perfRow !== 'function') return; const b = document
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); LGFIX.on = !LGFIX.on; try { localStorage.setItem('santa.lgfix', LGFIX.on ? '1' : '0'); } catch (er) {} lb(); }); perfRow('PLAYER & MOVES', b); }, 0);
 /* (debug, headless pose checks) the held gun's barrel in WORLD, as aimChest / aimDown measure it: JAX.barrelW() -> [x, y, z] */
 setTimeout(() => { if (window.JAX) window.JAX.barrelW = () => { const wr = handBone(); if (!wr || !model) return null; model.updateMatrixWorld(true); const v = new THREE.Vector3(); if (!((gripPis() || gripDual()) && gripBarrel('Right', v))) wrBarrel(wr, v); return v.normalize().toArray(); }; }, 0);
+/* (SANTA b116, lane B for Santa's re-weighted waist) AIM SPLIT: the upper body's heading fix against the legs is shared over Spine / Spine1 / Spine2
+   (AIMSPLIT.w, a third each) instead of all on the chest: each joint twists a share, the chest still ends on the same heading, and the narrowest waist
+   slice keeps 96 % of its width (90 % chest-only; images/feedback/santa_nocoat_waist.jpg). Every hero. A missing bone's share goes to the chest.
+   Perf PLAYER & MOVES: AIM SPLIT SPINE (OFF = the old chest-only turn). */
+const AIMSPLIT = { on: (() => { try { return localStorage.getItem('santa.aimsplit') !== '0'; } catch (e) { return true; } })(), w: [1 / 3, 1 / 3, 1 / 3] };
+function aimSplitTurn(fix) { const rc = RECS[charId], B = AIMSPLIT.on && rc ? [rc.spine, rc.spine1, spine2] : [null, null, spine2]; let left = 1;
+  for (let i = 0; i < 3; i++) { const b = B[i]; if (!b) continue; const k = i === 2 ? left : AIMSPLIT.w[i]; left -= k;
+    _dq.setFromAxisAngle(_up, -fix * k); b.getWorldQuaternion(_wq); b.parent.getWorldQuaternion(_pq); b.quaternion.copy(_pq.invert().multiply(_dq.multiply(_wq))); b.updateMatrixWorld(true); } }
+setTimeout(() => { if (typeof perfRow !== 'function') return; const b = document.createElement('button'), lb = () => b.textContent = 'AIM SPLIT SPINE ' + (AIMSPLIT.on ? 'ON (the aim turn a third each on Spine / Spine1 / Spine2)' : 'OFF (old: all on the chest)'); lb();
+  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); AIMSPLIT.on = !AIMSPLIT.on; try { localStorage.setItem('santa.aimsplit', AIMSPLIT.on ? '1' : '0'); } catch (er) {} lb(); }); perfRow('PLAYER & MOVES', b); }, 0);
 function aimChest() {
   const P = player, wr = handBone(), dt = P.dtLast || .016;
   const on = (P.holdUp || P.downT > 0) && spine2 && wr && !(P.swapT < SWAP.half * 2) && (((weapon() === 'pistol' || weapon() === 'uzi') /* (build 824) the uzi's barrel turned onto her heading too (it pointed 40 deg left) */ && PISTOL.glb && !pick.visible) || P.posedRpg || (isLong() && P.posed && !pick.visible));
@@ -1049,8 +1059,7 @@ function aimChest() {
     const h = Math.atan2(_a.x, _a.z), hl = Math.hypot(_a.x, _a.z), back = longFix ? hl < .55 && Math.cos(h - P.yaw) < 0 : Math.cos(h - P.yaw) < 0;
     const err = hl < .3 || back ? 0 : Math.atan2(Math.sin(h - P.yaw), Math.cos(h - P.yaw)) * Math.min(1, (hl - .3) / .3); /* (862) a barrel tipped back over her head has a BACKWARD heading: never twist her round to it */ /* (build 520) a barrel near vertical (aiming steeply up / down) has no heading: no twist, rather than a +-180 flip */
     let fix; if (longFix) { fix = clamp(err, -2.6, 2.6); P.aimFix = pass === 0 ? fix : P.aimFix + fix; } else { P.aimFix = damp(P.aimFix || 0, clamp(err, -1.4, 1.4), 14, dt); fix = P.aimFix; } if (!isFinite(fix)) { fix = 0; P.aimFix = 0; }
-    _dq.setFromAxisAngle(_up, -fix); spine2.getWorldQuaternion(_wq); spine2.parent.getWorldQuaternion(_pq);
-    spine2.quaternion.copy(_pq.invert().multiply(_dq.multiply(_wq))); spine2.updateMatrixWorld(true); }
+    aimSplitTurn(fix); }
   aimDown(wr, dt);
 }
 // (1348, Colin on BUNNY BASE: "the MINIGUN is rolled sideways like a barrel roll -- it should sit upright: the handle down, the top up") a long gun's roll is whatever
