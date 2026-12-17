@@ -55,7 +55,6 @@ var BCAM = null;
 var CON = { on: 0, st: 0, err: 0 };
 const CONIN = { ph: 0, want: 0, t: { toFixed: () => {} } };
 const BIKE = { on: 0, city: 0, err: 0 };
-const JETV = { pad: 0, err: 0, root: 0, ride: 0, _farHid: 0 };
 function bkOverlaps() {}
 function conOverlaps() {}
 const PZ = { arm: 0, fore: 0, bar: 0 };
@@ -67,7 +66,6 @@ function rbgStart() {}
 const CONSD = { ph: 0 };
 const _cw = new THREE.Vector3();
 function cpMelee() {}
-const JV = { sprK: 0 };
 function towerShot() {}
 function paintShot() {}
 function cpShot() {}
@@ -77,7 +75,6 @@ function centiShot() {}
 function centiBullet() {}
 function craneRopeHurt() {}
 const PK = { err: 0 };
-function jetPre() {}
 function bikePre() {}
 function bcamYaw() {}
 function conPush() {}
@@ -104,7 +101,6 @@ const HUBL = { err: 0 };
 function conTick() {}
 function bkPuppets() {}
 function bikePost() {}
-function jetPost() {}
 const SHAFT = { on: 0, err: 0 };
 function shaftCam() {}
 function spl3Frame() {}
