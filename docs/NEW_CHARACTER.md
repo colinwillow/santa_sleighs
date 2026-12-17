@@ -20,6 +20,9 @@ Pip bpy reads neither Draco nor WebP: `gltf-transform copy` + `gltf-transform pn
 - Thumb + 4 fingers per hand, 3 bones each, Mixamo names (`*HandIndex1..3` ...). Each hand's children in **Mixamo order: Pinky, Ring, Middle,
   Index, Thumb**, then the weapon root. Blender's exporter sorts them alphabetically, so the joint step (4) re-orders them in the GLB.
 - Every segment must carry its own weights: count the vertices dominated by each finger bone (none at 0).
+- Smooth the hand weights (`tools/rig_santa_weights.py`): along each finger and into the palm, never across fingers, total hand weight kept,
+  seam duplicates as one point. Hard palm/segment steps crease a closed fist even when every vertex sits on the right finger.
+- Grip test: `tools/rig_santa_grip.py` (the pistol + rifle on the joint, fingers closing until they touch). The pistol must read as a round fist.
 - Fist test: curl every finger joint 80 deg toward the palm (thumb about half) and render the hand. No tearing, no finger poking through.
   Auto-Rig Pro's finger AI fails now and then (thumbs): rerun with `arp_smart_AI_samples` 6 / `arp_smart_AI_thresh` .35.
 

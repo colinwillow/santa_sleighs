@@ -22,6 +22,16 @@ skeleton LEFT blue / RIGHT red), `santa_nocoat_hands.jpg` (Cyanide's pistol + ri
   children of the hands, weighted to nothing, joints of the skin, placed by Cyanide's fist frame (`fistFrames` / `GUNMOUNT`, docs/WEAPON_JOINTS.md).
   v1's old joints + `gun_tip_*` are gone, and no clip carries a track on a mount (1,062 dropped).
 
+## Hands, b112 (fix 2 of his b108 playtest: "a real grip, fingers wrapped, no warping")
+- Measured first: the segmentation was already right (0 of 733 hand vertices on a different finger than the one they sit on), but the steps
+  palm -> finger segment were hard, so a closing hand creased and faceted. `tools/rig_santa_weights.py` smooths the hand + finger weights
+  (6 rounds, k .5) along each finger and into the palm only, never across to the next finger, keeping each vertex's total hand weight (the
+  wrist blend does not move) and treating UV-seam duplicates as one point (no cracks).
+- Proof `images/feedback/santa_nocoat_grip.jpg`: Cyanide's pistol + rifle on the joint, fingers starting straight and closing until they touch
+  (`tools/rig_santa_grip.py`, an approximation of the game's FINGER GRIP). Pistol: before, ring + pinky stop at 36 / 39 deg, after,
+  middle + pinky wrap all the way (105 deg) and the fist reads round and smooth. Rifle: its thick grip already crosses his straight fingers,
+  so this solver cannot close them (the gun meshes are not closed, inside tests misread); the game's own grip has to show the rifle.
+
 ## Checked in the game (headless, a scratch copy with his row pointed at this file; nothing pushed outside lane B)
 - **His joints = the game's own**: the file's `weapon_root_*` vs the game's STANDARD re-seat (`rec.wOld` vs `rec.wStd`): **0 mm, 0.03 deg**, both hands.
 - **`JAX.gunMountStat()`**, STANDARD: pistol held **off 0 / tilt 0 / roll 0**, rifle **0 / 0 / 0**. Every couple of seconds the pistol swings

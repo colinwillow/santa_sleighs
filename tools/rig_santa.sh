@@ -4,6 +4,7 @@
 #   bash tools/rig_santa.sh tough      -> models/characters/santa_tough.glb   (Tough Santa, b102; v1/models/santa_tough_rig.glb)
 # Steps (docs/NEW_CHARACTER.md is the same list for every character):
 #  1. undo Draco + WebP (pip bpy reads neither) -> tools/rig_santa_prep.py: tails onto the joints, ARP dummy out, 1.75 m
+#     -> tools/rig_santa_weights.py: hand + waist skin weights
 #  2. donors re-rested (tools/rig_santa_donor.py: every tail on its main child, motion kept): the 26 Y Bot library clips (retarget-anims,
 #     the list Cyanide's tools/rig_jax.sh bakes) + Cyanide's cybergirl.glb for every other clip the game asks for (katana_*, melee_*, kicks,
 #     walk / jog, hit reacts, the pistol pack, tuck / flip_open / slam)
@@ -24,7 +25,9 @@ esac
 mkdir -p $W/donors $W/donors_r $W/$TAG; cd $W
 # 1. the rig
 $GT copy $SRC $TAG/p0.glb && $GT png $TAG/p0.glb $TAG/plain.glb
-$BL $S/tools/rig_santa_prep.py $TAG/plain.glb $TAG/rig.glb 1.75
+$BL $S/tools/rig_santa_prep.py $TAG/plain.glb $TAG/rig0.glb 1.75
+# skin weights: hands smoothed along each finger + into the palm (never across fingers); the waist spread over Hips..Spine2
+$BL $S/tools/rig_santa_weights.py $TAG/rig0.glb $TAG/rig.glb
 # 2. donors (made once, kept in the work folder)
 CLIPS="idle:Rifle_Aiming_Idle_1 run_f:Run_Forward run_fl:Run_Forward_Left run_fr:Run_Forward_Right run_l:Run_Left run_r:Run_Right
  run_b:Run_Backward_2 run_bl:Run_Backward_Left run_br:Run_Backward_Right jump:Rifle_Jump fall:Falling_Idle flip:Running_Forward_Flip
