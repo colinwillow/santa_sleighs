@@ -290,8 +290,8 @@ if (HVAR.on) for (const L in HVAR.g) for (const v of HVAR.g[L]) HVAR.lead[v] = L
 function hvarDefs(lead) { return (HVAR.on && HVAR.g[lead] || [lead]).map(id => CHARS_ALL.find(c => c.id === id)).filter(c => c && (!c.dev || ROSTERF.dev)); } /* a dev variant (BUNNY MIX): only with DEV UNLOCK ALL */
 function hvarCur(lead) { if (lead && lead.id) lead = lead.id; const L = hvarDefs(lead); let v = null; try { v = localStorage.getItem('santa.var.' + lead); } catch (e) {} return L.find(c => c.id === v) || L[0] || CHARS_ALL.find(c => c.id === lead); }
 function hvarLeadOf(id) { return HVAR.lead[id] || id; }
-/* (SANTA b101) THE ROSTER: SANTA (the default) + Cyanide's own CYANIDE (cyanb) as the second pick for now. CHARS_ALL keeps the clip donors (clipsFrom). */
-const SANTA_ROSTER = ['santa', 'cyanb'];
+/* (SANTA b101) THE ROSTER: SANTA only (b109, his: no Cyan) until the elves land. CHARS_ALL keeps the clip donors. CHARS_ALL keeps the clip donors (clipsFrom). */
+const SANTA_ROSTER = ['santa'];
 const CHARS = CHARS_ALL.filter(c => SANTA_ROSTER.includes(c.id) && (HVAR.lead[c.id] ? HVAR.lead[c.id] === c.id : (c.id === 'bunnybase' ? ROSTERF.bb : !c.hidden)) && (!c.dev || ROSTERF.dev));   /* (BUNNY BASE) a dev hero: only with DEV UNLOCK ALL */
 // RETARGET (build 628): clips authored on one mixamorig skeleton played on another. Per bone, with R = the rest WORLD (model-space) rotation:
 // the target's world rotation follows the source's world delta from rest -- Wt = Ws * Rs^-1 * Rt -- which, through the chain, is a purely LOCAL
