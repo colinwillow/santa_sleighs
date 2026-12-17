@@ -46,6 +46,6 @@ ims = [[Image.open(p).convert('RGB') for p in r] for r in tiles]; w, h = ims[0][
 S = Image.new('RGB', (w * 3, h * 2 + 28), (30, 30, 36)); d = ImageDraw.Draw(S)
 for r, row in enumerate(ims):
     for c, im in enumerate(row): S.paste(im, (c * w, 28 + r * h))
-    d.rectangle((0, 28 + r * h, 190, 46 + r * h), fill=(0, 0, 0)); d.text((6, 32 + r * h), ('BEFORE (v1 weights)', 'AFTER (smoothed torso)')[r], fill=(255, 220, 80))
+    d.rectangle((0, 28 + r * h, 330, 46 + r * h), fill=(0, 0, 0)); d.text((6, 32 + r * h), ('BEFORE rig_elf_torso (v1 + lane B hand/waist pass)', 'AFTER rig_elf_torso')[r], fill=(255, 220, 80))
 d.text((6, 8), LABEL + '  upper body turned 90 deg against the legs (30 per spine bone) + 10 deg lean: front / 3-4 / side', fill=(255, 255, 255))
 S.save(OUT, quality=88); print('TWIST', OUT)

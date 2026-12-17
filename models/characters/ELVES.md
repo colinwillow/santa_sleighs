@@ -10,11 +10,12 @@ v1's files untouched): `v1/models/elf_girl_red_rig.glb` / `elf_girl_brown_rig.gl
   Action_Idle_To_Standing_Idle: left foot a little forward, right back, facing forward, arms ready) held + a made 3 s breath, `idle2` =
   Warrior_Idle (`tools/rig_santa_idle.py`). (Before b111 landed, ten idles were tried on the red elf; Dwarf_Idle_3 was the best of those --
   kept as a fallback note.)
-- **Hand weights smoothed** with lane B's `tools/rig_santa_weights.py` (palm <-> finger steps softened, never across fingers).
-- **Torso weights smoothed** (`tools/rig_elf_torso.py`): v1's rigs put the waist almost all on Spine1 (Spine2 owned no vertex), so the aim
-  layer's twist landed in one ring. The Hips..Spine2 share of every torso vertex is now re-dealt by height between the bone centres
-  (smoothstep); legs, arms, neck, head, jiggle untouched. Picture `images/feedback/elf_*_twist.jpg`: upper body turned 90 deg against the
-  legs (30 per spine bone) + a lean, before / after.
+- **Hand weights smoothed** with lane B's `tools/rig_santa_weights.py` (palm <-> finger steps softened, never across fingers; since b114 it
+  also re-blends a band of waist points).
+- **Torso weights smoothed** (`tools/rig_elf_torso.py`, after lane B's pass): v1's rigs put the waist almost all on Spine1 (Spine2 owned no
+  vertex), so the aim layer's twist landed in one ring. The Hips..Spine2 share of EVERY torso vertex (not only a waist band) is re-dealt by
+  height between the bone centres (smoothstep); legs, arms, neck, head, jiggle untouched. Picture `images/feedback/elf_*_twist.jpg`: upper
+  body turned 90 deg against the legs (30 per spine bone) + a lean, before / after this pass.
 - **Fingers**: thumb + 4, 3 bones each, Mixamo names, each hand's children in Mixamo order (Pinky, Ring, Middle, Index, Thumb, weapon root).
   Every segment carries its own weights. Fist test (`tools/rig_elf_fist.py`, 80 deg per joint, thumb 40) closes without tearing:
   `images/feedback/elf_*_fist.jpg`.
@@ -38,3 +39,20 @@ v1's files untouched): `v1/models/elf_girl_red_rig.glb` / `elf_girl_brown_rig.gl
   { id: 'elf_red', name: 'RED ELF', voice: 'cute', file: './models/characters/elf_red.glb?v=' + BUILD, headY: 1.24 },
 ```
 (`headY` = her bind head joint, informational for an own-clip hero; no `clipsFrom` / `armOut`; no `heft` = a light hero.)
+
+## BROWN ELF -- `elf_brown.glb` (shipped b121)
+- 16,275 verts, one colour map (WebP q88), Draco, 4.9 MB. 71 joints (65 Mixamo incl. fingers + 4 weapon + 2 jiggle; no `root`).
+- Bind: head joint 1.303 m, hips 0.88 m, 1.575 m to the hair top. Her arms rest 49 deg below horizontal (v1 lesson 1); the bake's rest
+  alignment handles it -- the strips show no arm through the body.
+- **Fingers re-weighted** (`tools/rig_elf_fingers.py`, her only): v1's ARP weights left knuckle segments nearly empty (Middle 1 / 2 owned
+  4 + 3 verts, Pinky2 0-9), so a curl bent only the fingertips -- a claw. Every hand vertex's hand share is re-dealt to its nearest palm or
+  finger segment, blended with the parent over the first quarter (no finger shares with another), then lane B's smoothing. The fist now
+  closes (`elf_brown_fist.jpg`). Dominated-vertex counts after the smoothing (right): palm 86, Thumb 22 / 22 / 41, Index 46 / 25 / 21,
+  Middle 31 / 11 / 27, Ring 2 / 17 / 26, Pinky 44 / 0 / 26 -- Ring1 + Pinky2 still carry weight but no longer DOMINATE any vertex (the
+  smoothing spreads them); the left hand is the same story (Middle2 0, Ring1 0). Watch her pinky / ring on the gun in the game.
+- Torso: dominated by Hips / Spine / Spine1 / Spine2 was 262 / 453 / 154 / 69 (after lane B's pass), now 633 / 310 / 131 / 130.
+- Pictures: `images/feedback/elf_brown_posecheck.jpg`, `_skeleton.jpg`, `_hands.jpg`, `_fist.jpg`, `_twist.jpg`.
+
+```js
+  { id: 'elf_brown', name: 'BROWN ELF', voice: 'cute', file: './models/characters/elf_brown.glb?v=' + BUILD, headY: 1.30 },
+```

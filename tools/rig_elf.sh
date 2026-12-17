@@ -6,7 +6,7 @@
 # Steps:
 #  1. undo Draco + WebP -> tools/rig_santa_prep.py (tails onto the joints, ARP dummy out, scaled to the cast: Santa 1.75 m = v1's 2.0,
 #     so the elves (v1 1.8) 1.575 m and the snowman (v1 2.6) 2.275 m -- an own-clip hero is NOT resized by the row's headY, the file is the size)
-#  2. weights: tools/rig_santa_weights.py (lane B's hand + finger smoothing) -> tools/rig_elf_torso.py (the Hips..Spine2 share of every
+#  2. weights: (brown only) tools/rig_elf_fingers.py, then tools/rig_santa_weights.py (lane B's hand + finger smoothing + waist) -> tools/rig_elf_torso.py (the Hips..Spine2 share of every
 #     torso vertex re-dealt by height: no waist pinch under the aim layer's twist)
 #  3. donors re-rested (tools/rig_santa_donor.py), the SAME set lane B bakes on Santa (b111: never Neutral_Idle; calm = the action idle
 #     stance held + a made breath, idle2 = Warrior_Idle, tools/rig_santa_idle.py); the snowman also gets v1's snowman roles as e_*
@@ -21,7 +21,7 @@ S=$(cd "$(dirname "$0")/.." && pwd); U=$(dirname "$S"); P=$U/blender-addons/pipe
 W=${W:-$U/work_chars}; BL=/home/user/arp/bl/bin/python; GT=/home/user/arp/gt/node_modules/.bin/gltf-transform
 case $WHO in
   red)     SRC=$S/v1/models/elf_girl_red_rig.glb;   OUT=$S/models/characters/elf_red.glb;   H=1.575; TAG=elf_red;   LABEL='RED ELF' ;;
-  brown)   SRC=$S/v1/models/elf_girl_brown_rig.glb; OUT=$S/models/characters/elf_brown.glb; H=1.575; TAG=elf_brown; LABEL='BROWN ELF' ;;
+  brown)   SRC=$S/v1/models/elf_girl_brown_rig.glb; OUT=$S/models/characters/elf_brown.glb; H=1.575; TAG=elf_brown; LABEL='BROWN ELF'; FING=1 ;;
   snowman) SRC=$S/v1/models/enemies/snowman_monster_rig.glb; OUT=$S/models/enemies/snowman.glb; H=2.275; TAG=snowman; LABEL='SNOWMAN MONSTER' ;;
   *) echo "usage: rig_elf.sh [red|brown|snowman]"; exit 1 ;;
 esac
@@ -29,7 +29,9 @@ mkdir -p $W/donors $W/donors_r $W/$TAG; cd $W
 # 1. the rig  2. the torso
 $GT copy $SRC $TAG/p0.glb && $GT png $TAG/p0.glb $TAG/plain.glb
 $BL $S/tools/rig_santa_prep.py $TAG/plain.glb $TAG/prep.glb $H
-$BL $S/tools/rig_santa_weights.py $TAG/prep.glb $TAG/hands.glb
+# (brown: her v1 finger weights are thin -- whole knuckle segments empty -- so they are re-dealt by geometry first, tools/rig_elf_fingers.py)
+if [ -n "$FING" ]; then $BL $S/tools/rig_elf_fingers.py $TAG/prep.glb $TAG/fing.glb; else cp $TAG/prep.glb $TAG/fing.glb; fi
+$BL $S/tools/rig_santa_weights.py $TAG/fing.glb $TAG/hands.glb
 $BL $S/tools/rig_elf_torso.py $TAG/hands.glb $TAG/rig.glb
 # 3. donors (made once, shared by all three in the work folder)
 CLIPS="idle:Rifle_Aiming_Idle_1 run_f:Run_Forward run_fl:Run_Forward_Left run_fr:Run_Forward_Right run_l:Run_Left run_r:Run_Right
