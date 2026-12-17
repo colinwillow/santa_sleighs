@@ -159,8 +159,8 @@ const CHARS_ALL = [ /* (1371) the FULL list: a hidden hero can still lend its cl
   { id: 'jax', name: 'JAX', hidden: 1, file: './models/characters/jax.glb?v=' + BUILD }, /* (his, Dec 2: JAX + GILLIE out of the game for now -- kept in the repo; drop `hidden` to bring one back) */
   { id: 'gillie', name: 'GILLIE', hidden: 1, file: './models/characters/gillie.glb?v=' + BUILD },
   // (build 759) CYANIDE BASE: his newer CYANIDE with his OWN cloth rig (cyanide_base.glb: front + back chains, thigh colliders) -- the borrowed-clip path like CYANIDE
-  /* (SANTA b105) TOUGH SANTA, lane B's bake (models/characters/SANTA.md): his own 26 clips, so no clipsFrom / armOut; 1.75 m (headY 1.42 = v1's 2.0 m). First = the default pick */
-  { id: 'santa', name: 'SANTA', voice: 'brute', file: './models/characters/santa_tough.glb?v=' + BUILD, headY: 1.24, heft: 1.6 },
+  /* (SANTA b108) NO-COAT SANTA (his pick, lane B b107; was TOUGH SANTA in b105) (models/characters/SANTA.md): his own 26 clips, so no clipsFrom / armOut; 1.75 m (headY 1.42 = v1's 2.0 m). First = the default pick */
+  { id: 'santa', name: 'SANTA', voice: 'brute', file: './models/characters/santa_nocoat.glb?v=' + BUILD, headY: 1.24, heft: 1.6 },
   { id: 'cyanb', name: 'CYANIDE', lampMount: 'head', danceArm: [13, 14], /* (dance arms: armfit.mjs) */ /* (his: THE CYANIDE now -- first in the roster = the default hero; id kept: her glow keys, skins, saved picks) */ file: './models/characters/cyanide_base.glb?v=' + BUILD, clipsFrom: 'cyber', cloth: true, leanFix: 9, /* measured 6.8 deg forward on the title, as CYANIDE */ poses: './models/characters/cybergirl_poses.glb?v=' + BUILD, headY: 1.517, titleLift: 30, voice: 'cyanide', ownIdle: true, kd: { backFrom: .2, backTo: 1.15, bellyFrom: .65, bellyTo: 1.95, speed: 1.2 } },
   // (build 738) THE NEW MAIN CYANIDE (his models/characters/cyanide.glb, Mixamo-named, no clips): FIRST in the order (a fresh link opens on her). The borrowed-clip
   // path like ULTRA -- CYANIDE CLASSIC's clips + stance retargeted at load (her rest corrected), head 1.517 m, the title lift, weapon joints + the thigh holster
