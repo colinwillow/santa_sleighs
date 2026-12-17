@@ -93,7 +93,7 @@ function jvBuild() { const J = JETV; if (J.root) return; const R = new THREE.Gro
     const bar = new THREE.Mesh(new THREE.CylinderGeometry(.025, .03, .42, 8).rotateX(Math.PI / 2), mDark); bar.position.z = .2; pit.add(bar); const tip = new THREE.Object3D(); tip.position.z = .43; pit.add(tip);
     box(.06, .03, .03, gC, 0, .05, .05, pit); J.tur = { root: T, yaw, pit, tip }; T.visible = false; }
   R.traverse(o => { if (o.isMesh) { o.userData.shKeep = 1; o.receiveShadow = !o.material.isMeshBasicMaterial; } }); R.scale.setScalar(JV.scale);
-  scene.add(R); J.root = R; for (const k of ['armL', 'armR', 'gimL', 'gimR', 'podL', 'podR', 'tail', 'bank', 'pitch']) J.sp[k] = { x: 0, v: 0 }; jvPark(true); jvGlb(); }
+  scene.add(R); J.root = R; for (const k of ['armL', 'armR', 'gimL', 'gimR', 'podL', 'podR', 'tail', 'bank', 'pitch']) J.sp[k] = { x: 0, v: 0 }; jvDeckSet(); jvPark(true); jvGlb(); }
 // ---- (b) LANE D's MODEL (models/sleigh/sleigh.glb, SLEIGH.md): his v1 sleigh, 5.25 m, in the jet's frame (+Z nose, +X left), runners on y = 0.
 // It loads over the primitive one (which flies until it lands, and stays if the file fails): the model sits under the root shifted by its `centre`
 // empty (the jet's hull-centre origin), so the flight code is untouched. The primitive's meshes hide; its JOINTS keep running (the springs) and drive
@@ -114,7 +114,7 @@ function jvGlbIn(S) { const J = JETV, R = J.root, N = n => S.getObjectByName(n);
   R.traverse(o => { if (o.isMesh && !keep(o) && o !== J.jt.podL.userData.flame && o !== J.jt.podR.userData.flame) o.visible = false; });
   R.add(S); J.glbM = S;
   const at = n => N(n).position.clone().sub(c);
-  J.seat = N('seat_santa'); J.gripL = N('reins_L'); J.gripR = N('reins_R'); J.pegL = N('peg_L'); J.pegR = N('peg_R'); J.drop = N('drop'); J.deck = N('deck');
+  J.seat = N('seat_santa'); J.gripL = N('reins_L'); J.gripR = N('reins_R'); J.pegL = N('peg_L'); J.pegR = N('peg_R'); J.drop = N('drop'); J.deck = N('deck'); jvDeckSet(c, J.deck);
   for (const s of [1, -1]) { const L = s > 0, B = N(L ? 'booster_L' : 'booster_R'), F = N(L ? 'flame_L' : 'flame_R'), f = J.jt[L ? 'podL' : 'podR'].userData.flame;
     B.userData.p0 = B.position.clone(); B.userData.q0 = B.quaternion.clone(); J.jt[L ? 'bL' : 'bR'] = B;
     const arm = J.jt[L ? 'armL' : 'armR'], bp = at(L ? 'booster_L' : 'booster_R'); arm.position.set(bp.x - .82 * s, bp.y, bp.z);   /* the hidden pod sits on the booster's pivot */
@@ -129,6 +129,61 @@ function jvGlbJoints() { const J = JETV, T = J.jt; if (!J.glb) return;
     B.quaternion.copy(B.userData.q0).multiply(_jvQ1).multiply(_jvQ2); B.position.copy(B.userData.p0); B.position.y += s * Math.sin(arm.rotation.z) * SLGM.lift; }
   if (T.sack) { T.sack.rotation.y = T.tail.rotation.y * SLGM.sway; T.sack.rotation.z = -J.bank * .25 * SLGM.sway; } }
 const _jvQ1 = new THREE.Quaternion(), _jvQ2 = new THREE.Quaternion(), _jvQE = new THREE.Euler();
+// ---- (c) AUTOPILOT + CALL (DESIGN.md: "set it to fly forward on its own, get out, walk around on it or jump off, and fight ... Call it back to get on";
+// v1 onfoot.js had the call). While he flies, AUTO (or T) locks the sleigh on its heading, speed and height and stands Santa up on its DECK, on foot:
+// he walks it, fights from it, or jumps off. Hold FLY by the seat (from the deck) or jump onto it = back in the seat, autopilot off. CALL (or T, on foot,
+// the sleigh away or flying itself) = it flies to him (high over the town when far, its rest height near), stops SLAP.callR short of him and parks;
+// stuck longer than SLAP.warpT s it is just brought to a clear spot by him. The DECK is ground (bkGroundAt: groundUnder's hook from the cut bike's track,
+// 03_fx): lane D's `deck` box, or the primitive's tub floor; whatever stands on it rides along (jetPre carries his feet by the sleigh's move + turn).
+const SLAP = { callR: 3.6, callH: 12, callFar: 22, warpT: 18, maxR: 220, standZ: .3, btnFar: 10 };
+const _jvG = new THREE.Vector3(), _jvH = new THREE.Vector3();
+var SLDK = null;   /* (a var: groundUnder runs at load, before this part; JETV is not readable then) */
+function jvDeckSet(c, d) { const J = JETV; SLDK = J; J.deckB = d ? { cx: d.position.x - c.x, hx: d.scale.x, z0: d.position.z - c.z - d.scale.z, z1: d.position.z - c.z + d.scale.z, top: d.position.y - c.y + d.scale.y } : { cx: 0, hx: .42, z0: -.95, z1: .95, top: -.16 }; }
+/* the deck's top under (x, z), or -1e9: called by every groundUnder (cheap out first) */
+function bkGroundAt(x, z, y) { if (!SLDK || SLDK.noDeck) return -1e9; const J = SLDK, D = J.deckB, R = J.root; if (!D || !R || J.ride || J.state === 'dead' || !R.visible) return -1e9;
+  const dx = x - J.pos.x, dz = z - J.pos.z, sc = R.scale.x || 1; if (dx * dx + dz * dz > 9 * sc * sc) return -1e9;
+  const c = Math.cos(J.yaw), s = Math.sin(J.yaw), lx = (c * dx - s * dz) / sc, lz = (s * dx + c * dz) / sc; if (Math.abs(lx - D.cx) > D.hx || lz < D.z0 || lz > D.z1) return -1e9;
+  const t = _jvH.set(lx, D.top, lz).applyMatrix4(R.matrixWorld).y; return t <= y + .3 ? t : -1e9; }
+/* the deck as a BOX for the bodies' collision (07 overlaps: the player, bots): a slab .3 m thick under the box's centre while it is over the deck
+   (the sleigh turns, the slab never does: it is only ever as wide as the body asking), so feet land on it, walk on it and step off its edge */
+function bkOverlaps(minx, miny, minz, maxx, maxy, maxz, out) { if (!SLDK || SLDK.noDeck) return; const cx = (minx + maxx) / 2, cz = (minz + maxz) / 2, t = bkGroundAt(cx, cz, maxy);
+  if (t < -1e8 || t < miny || t - .3 > maxy) return; out.push(minx - .01, t - .3, minz - .01, maxx + .01, t, maxz + .01); }
+function jvOnDeck(P) { const J = JETV; if (!P.grounded || J.ride) return false; const nd = J.noDeck; J.noDeck = 0; const t = bkGroundAt(P.pos.x, P.pos.z, P.pos.y + .5); J.noDeck = nd; return t > -1e8 && Math.abs(P.pos.y - t) < .25; }
+function jvStandPt(out) { const J = JETV, D = J.deckB; J.root.updateMatrixWorld(true); return out.set(D.cx, D.top + .02, D.z1 - SLAP.standZ).applyMatrix4(J.root.matrixWorld); }
+function jvAutoOn(P) { const J = JETV; if (!J.ride || flipMountActive() || J.state !== 'fly') return false; (J.apV || (J.apV = new THREE.Vector3())).set(J.vel.x, 0, J.vel.z); J.apY = J.pos.y; J.ejWhy = 'auto'; jvEject(P, false);
+  J.auto = 1; J.autos = (J.autos || 0) + 1; jvStandPt(P.pos); P.vel.set(0, 0, 0); P.grounded = true; P.air = 0; try { sfxSet('ui', .4, 1.2, 1.3); } catch (e) {} return true; }
+function jvCall(P) { const J = JETV; if (J.ride || !J.root || J.state === 'dead' || J.auto === 2 || jvOnDeck(P)) return false; J.auto = 2; J.callT = 0; J.callUp = 0; J.state = 'fly'; J.calls = (J.calls || 0) + 1; try { sfxSet('ui', .5, .9, 1); } catch (e) {} return true; }
+function jvCallWarp(P) { const J = JETV, s = jvSpot(P.pos, 4, 30); if (s) { J.home = s; J.homeYaw = P.yaw || 0; } jvPark(false); J.warps = (J.warps || 0) + 1; try { puff(J.pos.clone(), new THREE.Vector3(0, 3, 0), .5, .6, 1, 0xffffff, 0xffd36a, true, 1, 8); } catch (e) {} }
+function jvAutoFly(dt, P) { const J = JETV, A = SLAP; let tx = 0, tz = 0, ty = J.apY, yrT = 0, land = false, hh = 0;
+  if (J.auto === 1) { tx = J.apV.x; tz = J.apV.z; if (Math.hypot(J.pos.x - P.pos.x, J.pos.z - P.pos.z) > A.maxR) tx = tz = 0; }
+  else if (jvOnDeck(P)) { J.auto = 1; J.apV.set(0, 0, 0); J.apY = J.pos.y; }   /* he got on it while it came: it just hovers */
+  else { J.callT += dt; if (J.callT > A.warpT) { jvCallWarp(P); return; } J.callUp = Math.max(0, J.callUp - dt);
+    let ox = J.pos.x - P.pos.x, oz = J.pos.z - P.pos.z; const od = Math.hypot(ox, oz) || 1; ox /= od; oz /= od;
+    const gx = P.pos.x + ox * A.callR, gz = P.pos.z + oz * A.callR, dx = gx - J.pos.x, dz = gz - J.pos.z, d = Math.hypot(dx, dz), sp = Math.min(JV.vF, d * 1.1);
+    if (d > .3) { tx = dx / d * sp; tz = dz / d * sp; } const gY = floorBelow(J.pos.x, J.pos.z, J.pos.y + 1.5);
+    if (d > A.callFar) ty = Math.max(P.pos.y + A.callH, gY + 6); else if (d > 2.5) ty = Math.max(P.pos.y, gY) + jvRest() + 2; else land = true; hh = J.pos.y - gY - jvRest();
+    if (J.callUp > 0) { ty = J.pos.y + 6; land = false; }
+    if (d > 4) { const want = Math.atan2(dx, dz); yrT = clamp(Math.atan2(Math.sin(want - J.yaw), Math.cos(want - J.yaw)) * 2.5, -JV.turn, JV.turn); } }
+  J.yr += (yrT - J.yr) * Math.min(1, JV.turnIn * dt); J.yaw += J.yr * dt;
+  const k = 1 - Math.exp(-JV.acc * dt); J.vel.x += (tx - J.vel.x) * k; J.vel.z += (tz - J.vel.z) * k;
+  const vyT = land ? -clamp(hh * 1.5, 1.5, JV.down * .6) : clamp((ty - J.pos.y) * 1.5, -JV.down, JV.up); J.vel.y += (vyT - J.vel.y) * (1 - Math.exp(-JV.vAcc * dt));
+  const fx = Math.sin(J.yaw), fz = Math.cos(J.yaw), vf0 = J.vf || 0; J.vf = J.vel.x * fx + J.vel.z * fz; J.vl = J.vel.x * fz - J.vel.z * fx; J.accF += ((J.vf - vf0) / Math.max(dt, 1e-3) - J.accF) * Math.min(1, 8 * dt);
+  const b0 = J.bumps || 0; jvMove(dt, J.vel.y > 1, true); if ((J.bumps || 0) > b0 && J.auto === 2) J.callUp = 1.2;
+  if (J.state === 'park') { if (J.auto === 2) { J.home = J.pos.clone(); J.homeYaw = J.yaw; J.arrivals = (J.arrivals || 0) + 1; } J.auto = 0; } }
+/* the button: AUTO while he flies (left of EXIT), CALL on foot (where EXIT sits) */
+function jvAutoBtn() { const J = JETV; if (J.autoEl) return J.autoEl; const b = document.createElement('div'); b.id = 'slAuto';
+  b.style.cssText = 'position:fixed;left:0;top:0;width:52px;height:52px;border-radius:50%;border:2px solid #ffce54;background:rgba(60,8,12,.6);color:#fff4dc;display:none;align-items:center;justify-content:center;font:800 10px ui-monospace,Menlo,monospace;letter-spacing:1px;z-index:7;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent';
+  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); jvAutoTap(); }); b.addEventListener('touchstart', e => e.stopPropagation(), { passive: true }); document.body.appendChild(b); return (J.autoEl = b); }
+function jvAutoTap() { const J = JETV, P = player; if (J.ride) return jvAutoOn(P); return jvCall(P); }
+addEventListener('keydown', e => { if (e.code === 'KeyT' && !e.repeat && !selecting) jvAutoTap(); });
+function jvAutoUI() { const J = JETV, b = jvAutoBtn(), P = player; let t = '';
+  if (J.ride && !flipMountActive() && J.state === 'fly') t = 'AUTO';
+  else if (!J.ride && J.root && J.state !== 'dead' && !selecting && !jvOnDeck(P)) { if (J.auto === 2) t = 'COMING'; else if (J.auto === 1 || J.pos.distanceTo(P.pos) > SLAP.btnFar) t = 'CALL'; }
+  if (!t) { if (b.style.display !== 'none') b.style.display = 'none'; return; } if (b.textContent !== t) b.textContent = t; if (b.style.display !== 'flex') b.style.display = 'flex';
+  J.autoN = (J.autoN || 0) + 1; if (J.autoN % 15 !== 1 && J.autoAt === t) return; J.autoAt = t; const W = innerWidth, H = innerHeight, vis = e => !!e && e.style.display !== 'none' && e.getBoundingClientRect().width > 0;
+  const ex = typeof RIDE_EXIT !== 'undefined' && RIDE_EXIT.el, ws = document.getElementById('wswap'); let x, y;
+  if (J.ride && vis(ex)) { const r = ex.getBoundingClientRect(); x = r.left - 60; y = r.top + 1; } else if (vis(ws)) { const r = ws.getBoundingClientRect(); x = r.right - 52; y = r.top + r.height / 2 > H * .45 ? r.top - 110 : r.bottom + 16; } else { x = W - 66; y = H * .3; }
+  b.style.left = Math.round(clamp(x, 8, W - 60)) + 'px'; b.style.top = Math.round(clamp(y, 8, H * .62 - 52)) + 'px'; }
 // the EXIT button (the right thumb is the elevator now, so the hold cannot also be the way out)
 function jvExitBtn() { const J = JETV; if (J.exitEl) return J.exitEl; const b = document.createElement('div'); b.id = 'jvExit'; b.textContent = 'EXIT';
   b.style.cssText = 'position:fixed;right:14px;top:34%;width:56px;height:56px;border-radius:50%;border:2px solid #ffce54;background:rgba(60,8,12,.55);color:#fff4dc;display:none;align-items:center;justify-content:center;font:700 13px ui-monospace,monospace;letter-spacing:1px;z-index:40;touch-action:none;user-select:none;-webkit-user-select:none';
@@ -141,7 +196,7 @@ function jvSpot(c, r0, r1) { for (let r = r0; r <= r1; r += 2) for (let a = 0; a
     const hw = JETV.glb ? 3 : 2.4; for (let dx = -hw; dx <= hw && ok; dx += hw / 2) for (let dz = -hw; dz <= hw && ok; dz += hw / 2) for (const h of [.4, 1.2, 2.2, 3.2]) if (solidAt(_jvA.set(x + dx, y + h, z + dz))) { ok = false; break; }
     if (ok) return new THREE.Vector3(x, y, z); } return null; }
 function jvPark(first) { const J = JETV; if (!J.root) return; if (first || !J.home) { const P = player, s = jvSpot(P.pos, J.sb ? 5 : 9, 60); J.home = s || P.pos.clone().add(_jvA.set(0, 0, 6)); J.homeYaw = P.yaw || 0; }
-  J.pos.copy(J.home); J.pos.y = floorBelow(J.pos.x, J.pos.z, J.pos.y + 2) + jvRest(); J.yaw = J.homeYaw; J.yr = 0; J.pitch = J.bank = 0; J.vel.set(0, 0, 0); J.thr = 0; J.state = 'park'; J.root.visible = true; jvOrient(); }
+  J.pos.copy(J.home); J.pos.y = floorBelow(J.pos.x, J.pos.z, J.pos.y + 2) + jvRest(); J.yaw = J.homeYaw; J.yr = 0; J.pitch = J.bank = 0; J.vel.set(0, 0, 0); J.thr = 0; J.state = 'park'; J.auto = 0; J.root.visible = true; jvOrient(); }
 /* (for the vehicle cube, boombox) put the craft here, facing yaw: the new home it comes back to */
 function jetSpawn(pos, yaw) { const J = JETV; J.on = true; if (!J.root) jvBuild(); if (J.ride) jvEject(player, false); J.home = pos.clone(); J.homeYaw = yaw || 0; jvPark(false); return J.root; }
 function jvOrient() { const J = JETV, o = J.root; o.position.copy(J.pos); o.position.y += J.bobY || 0; o.rotation.order = 'YXZ'; o.rotation.set(-J.pitch, J.yaw, -J.bank - (J.rollT > 0 ? (J.rollDir || 1) * 2 * Math.PI * (1 - J.rollT / JVPAD.rollT) : 0));   /* (2086) + the BARREL ROLL's turn */ o.updateMatrixWorld(true);
@@ -150,7 +205,7 @@ function jvOrient() { const J = JETV, o = J.root; o.position.copy(J.pos); o.posi
 // ---- get on / off (the bike's hold + prompt ring for getting ON; EXIT / G for off)
 function jvHold(P, dt) { const J = JETV, R = pads.R, keyH = !!(keys.KeyG || LOAD.padHold); if (J.keyLock && !keyH) J.keyLock = false;
   const thumb = !J.ride && R.id !== null && !R.pend && R.trav < .35 && R.t0 > J.armT, held = thumb || (keyH && !J.keyLock);
-  J.near = !J.ride && J.state === 'park' && !P.kd && !GF.local && P.grounded && J.pos.distanceTo(P.pos) < (J.glb ? SLGM.near : 4);
+  J.near = !J.ride && !P.kd && !GF.local && P.grounded && (J.state === 'park' ? J.pos.distanceTo(P.pos) < (J.glb ? SLGM.near : 4) : J.auto === 1 && !!J.seat && J.seat.getWorldPosition(_jvG).distanceTo(P.pos) < 2.6);   /* (c) on the autopilot's deck: by the seat */
   J.offT = Math.max(0, (J.offT || 0) - dt); if (!J.ride && !(J.offT > 0) && J.root && J.state === 'park' && !P.kd && !GF.local && typeof seatLandCheck === 'function' && J.seat && seatLandCheck(P, J.seat.getWorldPosition(new THREE.Vector3()))) { jvBoard(P, false); J.jumpOns = (J.jumpOns || 0) + 1; return; }   /* (1281) JUMP ON (05l): land on the saddle = aboard, no flip */
   if (!J.ride && !(J.offT > 0) && J.root && J.state === 'park' && P.slideT > 0 && !P.kd && !GF.local && Math.hypot(J.pos.x - P.pos.x, J.pos.z - P.pos.z) < (typeof LOAD !== 'undefined' ? LOAD.slideR : 1.6) + .8 && Math.abs(J.pos.y - P.pos.y) < 2 && (typeof rideSlideAhead !== 'function' || rideSlideAhead(P, J.pos.x, J.pos.z))) { J.slideIns = (J.slideIns || 0) + 1; jvBoard(P); return; }   /* (Colin, Dec 10) SLIDE INTO IT = the mount jump (the slide's pickup reach + the jet's size) */
   if ((J.near || J.ride) && held) { J.hold += dt; if (J.hold >= JV.holdT) { J.hold = 0; J.armT = R.id !== null ? R.t0 : performance.now(); J.keyLock = keyH; if (J.ride) { J.ejWhy = 'key'; jvEject(P, false); } else jvBoard(P); } }
@@ -159,7 +214,7 @@ function jvPrompt() { const J = JETV, R = pads.R; if (typeof bkP === 'undefined'
   J.promptOn = true; if (bkP.style.display !== 'flex') bkP.style.display = 'flex'; bkP.style.left = (R.ox > 0 ? R.ox : innerWidth * .8) + 'px'; bkP.style.top = (R.oy > 0 ? R.oy : innerHeight * .72) + 'px';
   const u = clamp(J.hold / JV.holdT, 0, 1); bkPf.setAttribute('stroke-dashoffset', (402.1 * (1 - u)).toFixed(1)); if (bkPt.textContent !== 'FLY') bkPt.textContent = 'FLY'; }
 function jvSeatTarget(out) { /* where her ROOT (her feet) goes so her hips land on the saddle; + the flip's .75 drop (05l) */ JETV.seat.getWorldPosition(out); out.y += -JETV.hipH + .75; return out; }
-function jvBoard(P, flip = true) { const J = JETV; if (J.ride || !J.root) return; try { if (typeof jvSnd === 'function') jvSnd('board'); } catch (e) {} /* (sound, 05v) the spool-up */ J.ride = true; J.hol0 = HOL.on; HOL.on = true; J.state = 'fly'; J.yr = 0; J.near = false; J.camSnap = true; J.camYaw = J.yaw;
+function jvBoard(P, flip = true) { const J = JETV; if (J.ride || !J.root) return; try { if (typeof jvSnd === 'function') jvSnd('board'); } catch (e) {} /* (sound, 05v) the spool-up */ J.auto = 0; J.ride = true; J.hol0 = HOL.on; HOL.on = true; J.state = 'fly'; J.yr = 0; J.near = false; J.camSnap = true; J.camYaw = J.yaw;
   try { const bn = typeof bkBones === 'function' ? bkBones() : null; if (bn && bn.hips && P.grounded) { root.updateMatrixWorld(true); J.hipH = clamp(bn.hips.getWorldPosition(_jvA).y - root.position.y, .6, 1.3); } else if (typeof BIKE !== 'undefined' && BIKE.hipH) J.hipH = clamp(BIKE.hipH, .6, 1.3); /* (1281) a JUMP-ON boards mid-air: keep her standing hip height */ } catch (e) {}
   camEaseStart(camera, 'jet'); flipMountStart(P, jvSeatTarget(_jvA), flip); jvExitBtn().style.display = 'none'; /* (1301) the shared EXIT button (05l rideExitReg) replaces the jet's own ring; jvExitBtn still makes the reticle */ J.cy = J.yaw; J.cpch = -.12; J.locks.length = 0; J.skipRel = pads.R.id !== null; J.held = false; try { sfxSet('clang', .35, .7, .8); } catch (e) {} }
 function jvEject(P, crash) { const J = JETV; if (!J.ride) return; try { if (typeof jvSnd === 'function') jvSnd('off'); } catch (e) {} /* (sound, 05v) the spool-down */ J.ride = false; J.offT = .8; flipMountStop(); camEaseStart(camera, 'jet'); HOL.on = J.hol0; J.hold = 0; J.ejects += crash ? 0 : 1; if (J.exitEl) J.exitEl.style.display = 'none'; if (J.retEl) J.retEl.style.display = 'none'; J.held = false; J.locks.length = 0;
@@ -167,7 +222,7 @@ function jvEject(P, crash) { const J = JETV; if (!J.ride) return; try { if (type
   try { JET.fuel = JET.max; } catch (e) {} camYaw = J.yaw; P.yaw = J.yaw; root.rotation.set(0, P.yaw, 0); /* (1301) no quaternion.setFromEuler: it flipped the Euler to (180, 180 - yaw, 180) past 90 deg of yaw and she ran sideways after the jet (05l resetOnFoot) */ if (model) { model.position.set(0, 0, 0); model.rotation.set(0, 0, 0); }
   try { if (typeof resetOnFoot === 'function') resetOnFoot(P, J.yaw); } catch (e) {} J.ejWhy = ''; /* (1301) the shared clean on-foot state (05l); the reason is used up (a later EXIT kept the double tap's momentum) */
   try { sfxSet('whoosh', .5, .8, .9); } catch (e) {} }
-function jvCrash(why) { const J = JETV; if (J.state === 'dead') return; J.crashes++; const p = J.pos.clone(), rode = J.ride; J.whyLast = why;
+function jvCrash(why) { const J = JETV; if (J.state === 'dead') return; J.crashes++; J.auto = 0; const p = J.pos.clone(), rode = J.ride; J.whyLast = why;
   if (rode) jvEject(player, true); J.state = 'dead'; J.deadAt = performance.now(); J.root.visible = false;
   if (rode) player.grace = Math.max(player.grace || 0, .3); try { explode(p, 3, 1.4, 1, false, 'boom'); } catch (e) {} try { netBoom(p, 3, 1.4, 'boom'); } catch (e) {}
   for (let i = 0; i < 18; i++) spawnDebris(p.x + rand(-1, 1), p.y + rand(-.5, .5), p.z + rand(-1, 1), J.vel.x * .3 + rand(-7, 7), rand(3, 9), J.vel.z * .3 + rand(-7, 7), i % 3 ? 0xb3121b : 0xd8a030, rand(.1, .35), rand(2, 3.5), 10);
@@ -412,17 +467,22 @@ function jvInput(dt) { const J = JETV, R = pads.R, I = J.inp, t = R.id !== null;
   I.fire = (t && R.y < -.55) || !!keys.KeyF || !!(mouse.active && mouse.down) || J.dbgFire; I.down = (t && R.y > .55) || !!keys.KeyC; if (I.down) I.lift = false;
   if (J.dbgMove) { I.mx = J.dbgMove[0]; I.my = J.dbgMove[1]; } if (J.dbgR) Object.assign(I, J.dbgR); return I; }
 if (typeof rideExitReg === 'function') rideExitReg('jet', () => JETV.ride, () => { JETV.ejWhy = 'button'; jvEject(player, false); });
-function jetPre(P, dt) { const J = JETV; try { if (typeof rideExitTick === 'function') rideExitTick(dt, true); /* (santa) the watchdog's one caller: the bike (its old caller) is cut */ } catch (e) {} if (selecting || !J.on) return; J.t = (J.t || 0) + dt; if (J.rollT > 0) J.rollT = Math.max(0, J.rollT - dt); J.padAimK = (J.padAimK || 1) + ((J.padAim ? JVPAD.camK : 1) - (J.padAimK || 1)) * Math.min(1, 6 * dt); if (!J.root) { jvBuild(); return; }
+/* (c) the sleigh's own floor / spot / bomb / camera tests never see its own deck: it is ground only for the rest of the frame (his feet, enemies) */
+function jetPre(P, dt) { JETV.noDeck = 1; try { jetPre0(P, dt); } finally { JETV.noDeck = 0; } }
+function jetPost(cam, P, dt) { JETV.noDeck = 1; try { jetPost0(cam, P, dt); } finally { JETV.noDeck = 0; } }
+function jetPre0(P, dt) { const J = JETV; try { if (typeof rideExitTick === 'function') rideExitTick(dt, true); /* (santa) the watchdog's one caller: the bike (its old caller) is cut */ } catch (e) {} if (selecting || !J.on) return; J.t = (J.t || 0) + dt; if (J.rollT > 0) J.rollT = Math.max(0, J.rollT - dt); J.padAimK = (J.padAimK || 1) + ((J.padAim ? JVPAD.camK : 1) - (J.padAimK || 1)) * Math.min(1, 6 * dt); if (!J.root) { jvBuild(); return; }
   if (J.state === 'dead') { if (performance.now() - (J.deadAt || 0) > JV.respawn * 1000) jvPark(false); jvHold(P, dt); return; }
   if (J.ride && ((P.hp ?? 1) <= 0 || GF.local)) { J.ejWhy = (P.hp ?? 1) <= 0 ? 'hp' : 'gf'; jvEject(P, true); }
   if (J.ride && typeof rideJumpTap === 'function' && rideJumpTap()) { J.ejWhy = 'jump'; jvEject(P, false); input.jump = false; }   /* (1299) DOUBLE-TAP JUMP = she jumps off, mid-air too (05l); the jet then sinks at JV.sink and parks */
   let I = J.inp; if (J.ride) { I = jvInput(dt); input.move.set(0, 0); input.jump = input.roll = input.swing = input.slide = input.slam = input.aiming = input.firing = input.fist = input.downShot = input.tpsAim = false;
     input.turn = 0; input.rollQ = 0; input.swingQ = 0; P.jumpBuf = 0; }
   jvHold(P, dt);
-  J.msT -= dt; if (J.state === 'fly') { jvFly(dt, I); if (J.state === 'dead') return; jvGuns(dt, J.ride && I.fire); } try { if (typeof jvSndTick === 'function') jvSndTick(dt); } catch (e) {} /* (sound, 05v) */ jvLock(dt, I); jvBombs(dt);
+  const onDeck = jvOnDeck(P), d0x = J.pos.x, d0y = J.pos.y, d0z = J.pos.z, d0w = J.yaw;   /* (c) his feet ride the deck */
+  J.msT -= dt; if (J.state === 'fly') { if (!J.ride && J.auto) jvAutoFly(dt, P); else jvFly(dt, I); if (J.state === 'dead') return; jvGuns(dt, J.ride && I.fire); } try { if (typeof jvSndTick === 'function') jvSndTick(dt); } catch (e) {} /* (sound, 05v) */ jvLock(dt, I); jvBombs(dt);
   jvOrient();
+  if (onDeck && J.state !== 'dead') { const dw = J.yaw - d0w, s = Math.sin(dw), c = Math.cos(dw), rx = P.pos.x - d0x, rz = P.pos.z - d0z; P.pos.x = J.pos.x + c * rx + s * rz; P.pos.z = J.pos.z - s * rx + c * rz; P.pos.y += J.pos.y - d0y; P.yaw += dw; J.deckT = (J.deckT || 0) + dt; }
   if (J.ride) { J.seat.getWorldPosition(_jvA); P.pos.copy(_jvA); P.pos.y -= .9; P.vel.set(0, 0, 0); P.yaw = J.yaw; P.grounded = true; P.air = 0; P.jumps = 0; P.rollT = 0; P.slideT = 0; camYaw = J.yaw; } }
-function jetPost(cam, P, dt) { const J = JETV; if (!J.root || selecting || !J.on) return; if (J.state === 'dead' && performance.now() - (J.deadAt || 0) > JV.respawn * 1000) jvPark(false); jvPrompt();
+function jetPost0(cam, P, dt) { const J = JETV; if (!J.root || selecting || !J.on) return; if (J.state === 'dead' && performance.now() - (J.deadAt || 0) > JV.respawn * 1000) jvPark(false); jvPrompt(); jvAutoUI();
   if (J.state !== 'dead') { jvJoints(dt); jvGlbJoints(); jvOrient(); }
   if (!J.ride) { if (J.ret && J.ret.visible) { J.ret.visible = false; J.magSlow = 1; } camEaseApply(cam, dt, 'jet'); return; }
   if (!flipMountTick(P, dt, jvSeatTarget(_jvA), J.root.quaternion)) jvPose(P);
@@ -464,4 +524,4 @@ setTimeout(() => { if (typeof perfRow !== 'function') return; const tog = (lbl, 
   { const c = document.createElement('button'), lc = () => c.textContent = 'SLEIGH MODEL (reload to apply): ' + (SLGM.on ? "LANE D's GLB" : 'PRIMITIVE'); lc(); c.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); SLGM.on = SLGM.on ? 0 : 1; try { localStorage.setItem('santa.sleighglb', SLGM.on ? '1' : '0'); } catch (er) {} lc(); }); perfRow('BIKE', c); }
   const b = document.createElement('button'); b.textContent = 'SLEIGH: BACK TO ITS SPOT'; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (JETV.ride) jvEject(player, false); jvPark(false); }); perfRow('BIKE', b); }, 0);
 setTimeout(() => { if (window.JAX) window.JAX.sleigh = window.JAX.jet = { JETV, JV, SLGM, board: () => jvBoard(player), eject: () => jvEject(player, false), park: () => jvPark(true), spawn: (x, y, z, yaw) => jetSpawn(new THREE.Vector3(x, y, z), yaw),
-  move: (x, y) => { JETV.dbgMove = x == null ? null : [x, y]; }, cam: (y, p) => { JETV.dbgCam = y == null ? null : [y, p]; }, hold: on => { JETV.dbgHold = !!on; }, bomb: () => jvBombDrop(), ctl: v => { JV.ctl3 = v === true ? 1 : v === false ? 0 : +v; }, guns: v => { JV.guns = v; }, aim: v => { JETV.dbgAim = v == null ? null : v; }, flap: () => jvFlap(), rpad: o => { JETV.dbgR = o || null; }, fire: on => { JETV.dbgFire = !!on; } }; }, 0);
+  move: (x, y) => { JETV.dbgMove = x == null ? null : [x, y]; }, cam: (y, p) => { JETV.dbgCam = y == null ? null : [y, p]; }, hold: on => { JETV.dbgHold = !!on; }, bomb: () => jvBombDrop(), auto: () => jvAutoOn(player), call: () => jvCall(player), onDeck: () => jvOnDeck(player), SLAP, put: (x, z) => { player.pos.set(x, floorBelow(x, z, 40), z); player.vel.set(0, 0, 0); }, me: () => ({ pos: player.pos.toArray().map(v => +v.toFixed(2)), g: !!player.grounded, vy: +player.vel.y.toFixed(2), deckY: +bkGroundAt(player.pos.x, player.pos.z, player.pos.y + .5).toFixed(2) }), ctl: v => { JV.ctl3 = v === true ? 1 : v === false ? 0 : +v; }, guns: v => { JV.guns = v; }, aim: v => { JETV.dbgAim = v == null ? null : v; }, flap: () => jvFlap(), rpad: o => { JETV.dbgR = o || null; }, fire: on => { JETV.dbgFire = !!on; } }; }, 0);

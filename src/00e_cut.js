@@ -12,7 +12,6 @@ function bkChunkSkip() {}
 function ugChunk() {}
 const ugDeep = () => false;
 function ugFloor() { return 0; }
-function bkGroundAt() { return 0; }
 function craneBlast() {}
 function cpBlast() {}
 function towerBlast() {}
@@ -55,7 +54,6 @@ var BCAM = null;
 var CON = { on: 0, st: 0, err: 0 };
 const CONIN = { ph: 0, want: 0, t: { toFixed: () => {} } };
 const BIKE = { on: 0, city: 0, err: 0 };
-function bkOverlaps() {}
 function conOverlaps() {}
 const PZ = { arm: 0, fore: 0, bar: 0 };
 const RB = {};
