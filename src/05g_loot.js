@@ -664,7 +664,7 @@ function lootFloor(x, y, z) { if (PSEAT.on) return pickFloor(x, z, y + .2); /* (
   return f; }
 // ---- taking one
 function lootTake(D) { const P = player; let txt = '', c = LOOT.col[D.sub || D.type] || 0xffffff;
-  if (D.type === 'volts') { LOOT.volts += cmbVolts(); /* (09d) x the COMBO rank */ vbZap(D); sfxVolt(); /* (build 375) the coin ladder */ if (toastT <= 0 || toastEl.textContent.indexOf('VOLT') >= 0) { D.chain = (lootTake.vn = (toastT > 0 ? (lootTake.vn || 0) : 0) + 1); txt = '+' + D.chain + ' VOLTS'; } }
+  if (D.type === 'volts') { LOOT.volts += cmbVolts(); /* (09d) x the COMBO rank */ vbZap(D); sfxVolt(); /* (build 375) the coin ladder */ if (toastT <= 0 || toastEl.textContent.indexOf(lootCoinName()) >= 0) { D.chain = (lootTake.vn = (toastT > 0 ? (lootTake.vn || 0) : 0) + 1); txt = '+' + D.chain + ' ' + lootCoinName(); } }
   else if (D.type === 'health') { hpHeal(3); txt = '+ HEALTH'; sfxPickup(); }
   else if (D.type === 'ammo') { const g = D.sub, n = Math.min(AMMO_MAX[g] - AMMO[g], AMMO_GIVE[g]); AMMO[g] += n; txt = '+' + n + ' ' + AMMO_NAME[g] + ' AMMO'; sfxAmmo(); } /* (build 375) a clip-in click + shimmer */
   else if (D.type === 'weapon') { const g = D.sub; if (g in AMMO) AMMO[g] = Math.min(AMMO_MAX[g], AMMO[g] + AMMO_GIVE[g] * 2); txt = (AMMO_NAME[g] || g.toUpperCase()) + '!'; sfxEquip(g); sfxSet('powerup', .3, 1.15, 1.25); /* (build 375) the gun's own rack + a bright lift */

@@ -23,6 +23,7 @@
 05j_spider
 05d_hive
 05g_loot
+05g2_cookies
 05k_beacon
 05m_jumpkit
 05s_hud
