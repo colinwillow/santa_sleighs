@@ -1,0 +1,41 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Menu art: character render</title>
+<style>html,body{margin:0;background:transparent;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/" } }</script></head>
+<body>
+<script type="module">
+/* MENU ART RENDER (lane C): one of his characters, posed on a clip frame, lit like the neon city, on a TRANSPARENT background.
+   ?id=santa|elf_red|elf_brown &clip=idle2 &t=.4 (s into the clip) &w=&h= &yaw= (deg, model turn) &frame=bust|full &fov=
+   node tools/menu_art.mjs drives it (the renders feed the name cards + loader). */
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/DRACOLoader.js';
+const Q = new URLSearchParams(location.search), ID = Q.get('id') || 'santa', W = +Q.get('w') || 1024, H = +Q.get('h') || 1024;
+const FILE = { santa: 'santa_nocoat', elf_red: 'elf_red', elf_brown: 'elf_brown' }[ID];
+const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setSize(W, H); R.setPixelRatio(1); R.setClearColor(0, 0);
+R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = +(Q.get('exp') || 1.1); R.outputColorSpace = THREE.SRGBColorSpace; document.body.appendChild(R.domElement);
+const S = new THREE.Scene();
+S.add(new THREE.HemisphereLight(0xcfd8ff, 0x3a2040, 1.1));
+const key = new THREE.DirectionalLight(0xfff0e0, 2.6); key.position.set(-1.6, 2.4, 2.6); S.add(key);
+const rimL = new THREE.DirectionalLight(+(Q.get('rimA') || 0xff3ad2), 3.2); rimL.position.set(-2.5, 1.2, -2); S.add(rimL);
+const rimR = new THREE.DirectionalLight(+(Q.get('rimB') || 0x40e8ff), 3.0); rimR.position.set(2.6, 1.6, -1.6); S.add(rimR);
+const fill = new THREE.DirectionalLight(0xffc890, .6); fill.position.set(2, .3, 2); S.add(fill);
+const dl = new DRACOLoader().setDecoderPath('./vendor/draco/'), gl = new GLTFLoader().setDRACOLoader(dl);
+gl.load(`./models/characters/${FILE}.glb`, g => {
+  const m = g.scene; S.add(m); m.rotation.y = (+(Q.get('yaw') || 0)) * Math.PI / 180;
+  m.traverse(o => { if (o.isMesh) { o.frustumCulled = false; const mm = o.material; if (mm && mm.isMeshStandardMaterial) { mm.envMapIntensity = 1; } } });
+  const clip = g.animations.find(a => a.name === (Q.get('clip') || 'idle2')) || g.animations[0];
+  if (clip) { const mx = new THREE.AnimationMixer(m); mx.clipAction(clip).play(); mx.update(+(Q.get('t') || .4)); }
+  m.updateMatrixWorld(true);
+  /* frame from the skinned bones: the head bone and the hips */
+  let head = null, hips = null; m.traverse(o => { if (/Head$/.test(o.name) && !head) head = o; if (/Hips$/.test(o.name) && !hips) hips = o; });
+  const hp = new THREE.Vector3(), hi = new THREE.Vector3(); head.getWorldPosition(hp); hips.getWorldPosition(hi);
+  const full = Q.get('frame') === 'full', fov = +(Q.get('fov') || 24), cam = new THREE.PerspectiveCamera(fov, W / H, .05, 50);
+  const tgt = full ? new THREE.Vector3(hi.x, hp.y * .55, hi.z) : new THREE.Vector3(hp.x, hp.y - (hp.y - hi.y) * +(Q.get('down') || .45), hp.z);
+  const span = full ? hp.y * 1.25 : (hp.y - hi.y) * +(Q.get('span') || 1.9), d = span / 2 / Math.tan(fov * Math.PI / 360);
+  const cy = +(Q.get('camYaw') || 0) * Math.PI / 180;
+  cam.position.set(tgt.x + Math.sin(cy) * d, tgt.y + span * +(Q.get('up') || .08), tgt.z + Math.cos(cy) * d); cam.lookAt(tgt);
+  cam.setViewOffset(W, H, +(Q.get('ox') || 0) * W, +(Q.get('oy') || 0) * H, W, H);
+  R.render(S, cam); window.READY = true;
+}, undefined, e => { console.error('load', e); window.READY = 'fail'; });
+</script></body></html>

@@ -1,0 +1,48 @@
+# Menu + HUD art (lane C)
+
+This art replaces the Cyanide stand-ins lane A left. The sheet is `images/feedback/menu_sheet.jpg`.
+
+Haunted neon Christmas, in Cyanide's own layouts. Everything is painted by the image API (gpt-image-2) from **renders of the real
+models**: `models/characters/santa_nocoat.glb`, `elf_red.glb` and `elf_brown.glb`, three r180 headless, the `idle2` frame. Cyanide's
+GRIM card was the layout reference. So the costumes, goggles, milk bottles, snowflake buckle and hair match the game models.
+
+## Already wired: pure file swaps (same path, same size)
+
+| file | size | was | now |
+|---|---|---|---|
+| `images/ui/hud_stack_v3.webp` | 900 × 424 RGBA | the bottom bar's painted label read **VOLTS**, with a yellow diamond | **COOKIES** with a chocolate-chip cookie icon. Only the icon circle and the label plate are repainted; every other pixel and the whole alpha are his original (kept in `images/feedback/menu_hud_orig.webp`). The bar window (`HUDWIN.v3.volts`) is unchanged. |
+| `images/ui/hero_load/santa_wide.webp` | 1920 × 1080 | v1's portrait cover centred on its own blur | the play loader's wide Santa card: the snowy neon city, Santa with the Gatling in the centre third, both elves flanking him, snow monsters in the fog. The bottom 30 % is calm for the frame / bar. |
+| `images/ui/hero_load/santa_wide_blur.webp` | 160 × 90 | its blur | blur of the new art |
+| `images/ui/load_santa_wide.webp` | 1600 × 900 | the boot loader: the same cover-on-blur | the same key art |
+| `images/ui/load_santa_wide_blur.webp` | 48 × 27 | its blur | blur of the new art |
+
+The portrait loaders (`images/ui/hero_load/santa.webp` 720 × 1279, `images/ui/load_santa.webp` 608 × 1080) stay v1's cover. It's
+Santa Slays art already, with the logo.
+
+## New files lane A wires (one line)
+
+| file | size | wire |
+|---|---|---|
+| `images/ui/heroes/santa.webp` | 1200 × 400 RGB | `src/08_select.js` line 18: `NCARD.ids = ['santa', 'elf_red', 'elf_brown']`. Cyanide already loads `./images/ui/heroes/<id>.webp` for the ids listed, so nothing else changes. |
+| `images/ui/heroes/elf_red.webp` | 1200 × 400 RGB | (same line) |
+| `images/ui/heroes/elf_brown.webp` | 1200 × 400 RGB | (same line) |
+
+**Optional:**
+- **Sigil position.** `PLOAD.anchor.santa` / `cardsWide.santa.anchor` in `src/10_update.js` is `{ sx: .5, sy: .62 }`, which was placed for v1's cover. On the new wide art that point is Santa's trousers. `{ sx: .55, sy: .37 }` puts the loading sigil on his snowflake belt buckle.
+- **Elves on the play loader.** They have no own loader card (`PLOAD.cards` is `['santa']`), so picking an elf shows the boot art. The key art already has both elves in it. Adding `'elf_red', 'elf_brown'` with this same wide image is lane A's call; ask me for per-elf cards.
+
+## Regenerate
+
+```
+node tools/menu_shot.mjs out.png "id=santa&clip=idle2&t=.5&w=1024&h=1024&yaw=28&span=2.5&down=.3&up=.02"
+                                   # a model render on transparent (tools/menu_render.html; the elves use span=2.4)
+python3 tools/menu_gen.py <job> raw.png <render.png> <layout ref.png>
+                                   # jobs + prompts in tools/menu_prompts.json:
+                                   #   card_santa / card_elf_red / card_elf_brown  (render + jax images/ui/heroes/grim.webp)
+                                   #   loader_santa_wide                           (Santa render + the two elf renders)
+                                   #   hud_cookies                                 (a masked edit; see the note in the json)
+python3 tools/menu_art.py          # images/feedback/menu_raw_*.webp -> the game files above + menu_sheet.jpg
+```
+
+The raw results are kept as `images/feedback/menu_raw_*.webp`, so `menu_art.py` re-fits without calling the API. The renders used are
+`images/feedback/menu_render_*.webp`.
