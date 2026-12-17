@@ -54,6 +54,21 @@ skeleton LEFT blue / RIGHT red), `santa_nocoat_hands.jpg` (Cyanide's pistol + ri
 - Feel = the shared `HAIR` numbers (k 3.2, damp 2.6, gravity .55, 70 deg). Hair chains have no per-hero tune yet; if he wants it heavier or
   calmer, that's a `hairTune` on the row for lane A (perf LOOK HAIR STIFF already scales it live).
 
+## Milk jug grenade prop (b119): `models/props/milk_jug.glb`
+- Cut from his own belt bottle by `tools/rig_santa_jug.py` (his body file is not changed): 246 verts, 172 faces, 1 mesh / 1 material = 1 draw,
+  its own 256 px texture baked from his atlas onto a compact UV layout, 20 KB. Standing up (+Y), 0.28 m tall at his 1.75 m file size (the game
+  scales the prop, not his model).
+- **Origin = `grip` = the neck** (held like a Molotov); `grip_tip` 6 cm down the bottle's axis. That's the handle line of docs/WEAPON_JOINTS.md, so it
+  goes on `weapon_root_right` like a gun (09 gunJoints reads `grip` / `grip_tip`). Picture: `images/feedback/santa_milk_jug.jpg`. The back carries the dark
+  patch Tripo painted where it sat against his hip.
+- **His belt bottles** (for lane A, to hide one while it is thrown): three cow-face bottles on his RIGHT hip, each a loose part of the body mesh
+  weighted to RightUpLeg. Rest-pose boxes in his file (glTF metres, model space, 1.75 m tall, before `headY`):
+  - bottle 0 (the prop): 246 verts, min (-0.330, 0.613, 0.242) max (-0.180, 0.902, 0.391)
+  - bottle 1: 245 verts, min (-0.439, 0.623, -0.062) max (-0.269, 0.916, 0.305)
+  - bottle 2: 203 verts, min (-0.432, 0.652, 0.039) max (-0.302, 0.903, 0.153)
+  There are no vertex groups in glTF, and Draco reorders vertices, so find a bottle at load as the connected part whose bind-pose vertices fall in
+  its box (then collapse its skin weights, or scale those vertices to 0, while it is in the air).
+
 ## Checked in the game (headless, a scratch copy with his row pointed at this file; nothing pushed outside lane B)
 - **His joints = the game's own**: the file's `weapon_root_*` vs the game's STANDARD re-seat (`rec.wOld` vs `rec.wStd`): **0 mm, 0.03 deg**, both hands.
 - **`JAX.gunMountStat()`**, STANDARD: pistol held **off 0 / tilt 0 / roll 0**, rifle **0 / 0 / 0**. Every couple of seconds the pistol swings

@@ -63,3 +63,7 @@ python3 $S/tools/rig_santa_strip.py $TAG/pc $S/images/feedback santa_${TAG}
 # hand close-ups: Cyanide's pistol + rifle on weapon_root_right by the GUN MOUNT STANDARD
 $BL -c "import PIL" 2>/dev/null || $BL -m pip install -q pillow
 $BL $S/tools/rig_santa_hands.py $TAG/joints.glb $S $TAG/hands && cp $TAG/hands/hands.jpg $S/images/feedback/santa_${TAG}_hands.jpg
+# the MILK JUG grenade prop, cut from his own belt bottle (his body file unchanged) -> models/props/milk_jug.glb (nocoat only)
+if [ $TAG = nocoat ]; then
+  $BL $S/tools/rig_santa_jug.py $TAG/rig.glb jug_plain.glb 0 && $GT webp jug_plain.glb jug_t.glb --quality 90 && $GT draco jug_t.glb $S/models/props/milk_jug.glb
+fi
