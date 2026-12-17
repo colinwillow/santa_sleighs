@@ -22,7 +22,7 @@ W=${W:-$U/work_chars}; BL=/home/user/arp/bl/bin/python; GT=/home/user/arp/gt/nod
 case $WHO in
   red)     SRC=$S/v1/models/elf_girl_red_rig.glb;   OUT=$S/models/characters/elf_red.glb;   H=1.575; TAG=elf_red;   LABEL='RED ELF' ;;
   brown)   SRC=$S/v1/models/elf_girl_brown_rig.glb; OUT=$S/models/characters/elf_brown.glb; H=1.575; TAG=elf_brown; LABEL='BROWN ELF'; FING=1 ;;
-  snowman) SRC=$S/v1/models/enemies/snowman_monster_rig.glb; OUT=$S/models/enemies/snowman.glb; H=2.275; TAG=snowman; LABEL='SNOWMAN MONSTER' ;;
+  snowman) SRC=$S/v1/models/enemies/snowman_monster_rig.glb; OUT=$S/models/enemies/snowman.glb; H=2.275; TAG=snowman; LABEL='SNOWMAN MONSTER'; FING=snow ;;
   *) echo "usage: rig_elf.sh [red|brown|snowman]"; exit 1 ;;
 esac
 mkdir -p $W/donors $W/donors_r $W/$TAG; cd $W
@@ -30,9 +30,15 @@ mkdir -p $W/donors $W/donors_r $W/$TAG; cd $W
 $GT copy $SRC $TAG/p0.glb && $GT png $TAG/p0.glb $TAG/plain.glb
 $BL $S/tools/rig_santa_prep.py $TAG/plain.glb $TAG/prep.glb $H
 # (brown: her v1 finger weights are thin -- whole knuckle segments empty -- so they are re-dealt by geometry first, tools/rig_elf_fingers.py)
-if [ -n "$FING" ]; then $BL $S/tools/rig_elf_fingers.py $TAG/prep.glb $TAG/fing.glb; else cp $TAG/prep.glb $TAG/fing.glb; fi
+# (snowman: v1's ARP finger joints don't follow his glove, so the fingers are RE-RIGGED from the mesh, tools/rig_snowman_fingers.py)
+case "$FING" in
+  1)    $BL $S/tools/rig_elf_fingers.py $TAG/prep.glb $TAG/fing.glb ;;
+  snow) $BL $S/tools/rig_snowman_fingers.py $TAG/prep.glb $TAG/fing.glb ;;
+  *)    cp $TAG/prep.glb $TAG/fing.glb ;;
+esac
 $BL $S/tools/rig_santa_weights.py $TAG/fing.glb $TAG/hands.glb
-$BL $S/tools/rig_elf_torso.py $TAG/hands.glb $TAG/rig.glb
+# (snowman: NOT run -- his twist strip showed this pass shearing the floating coal buttons on his belly; lane B's waist band alone twists him clean)
+if [ $WHO = snowman ]; then cp $TAG/hands.glb $TAG/rig.glb; else $BL $S/tools/rig_elf_torso.py $TAG/hands.glb $TAG/rig.glb; fi
 # 3. donors (made once, shared by all three in the work folder)
 CLIPS="idle:Rifle_Aiming_Idle_1 run_f:Run_Forward run_fl:Run_Forward_Left run_fr:Run_Forward_Right run_l:Run_Left run_r:Run_Right
  run_b:Run_Backward_2 run_bl:Run_Backward_Left run_br:Run_Backward_Right jump:Rifle_Jump fall:Falling_Idle flip:Running_Forward_Flip
@@ -68,6 +74,8 @@ $BL $S/tools/rig_santa_check.py $TAG/joints.glb guns_plain.glb $TAG/pc
 CL=$(dirname $OUT)/${TAG}_clearance.txt; cp $TAG/pc/clearance.txt $CL
 python3 $S/tools/rig_santa_strip.py $TAG/pc $S/images/feedback $TAG
 sed "s/NO-COAT SANTA/$LABEL/" $S/tools/rig_santa_hands.py > hands_$TAG.py
-$BL hands_$TAG.py $TAG/joints.glb $S $TAG/hands && cp $TAG/hands/hands.jpg $S/images/feedback/${TAG}_hands.jpg
+[ $WHO != snowman ] || sed -i "s/ortho_scale = .5/ortho_scale = .9/; s/clip_start = 2 - .18; cam.data.clip_end = 2 + .18/clip_start = 2 - .3; cam.data.clip_end = 2 + .3/; s/a 36 cm slab/a 60 cm slab/" hands_$TAG.py
+# (snowman: no gun close-up -- at his size the slab round the fist is full of his head and hat; the fist test shows his hands)
+if [ $WHO != snowman ]; then $BL hands_$TAG.py $TAG/joints.glb $S $TAG/hands && cp $TAG/hands/hands.jpg $S/images/feedback/${TAG}_hands.jpg; fi
 $BL $S/tools/rig_elf_fist.py $TAG/joints.glb $S/images/feedback/${TAG}_fist.jpg "$LABEL"
-$BL $S/tools/rig_elf_twist.py $TAG/hands.glb $TAG/rig.glb $S/images/feedback/${TAG}_twist.jpg "$LABEL"
+[ $WHO = snowman ] || $BL $S/tools/rig_elf_twist.py $TAG/hands.glb $TAG/rig.glb $S/images/feedback/${TAG}_twist.jpg "$LABEL"
