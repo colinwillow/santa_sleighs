@@ -6,7 +6,7 @@ Each lane is its own cloud session, owns the files listed, pushes to main. Updat
 |---|---|---|---|
 | A. core port | root `index.html`, `src/`, `vendor/`, `tools/` (Cyanide's), `ui/`, `audio/`, `models/` except `models/characters/santa*` + `models/characters/elf*` | Cyanide's lean core copied in, cyber-only systems stripped, boots on a phone | started Dec 17 |
 | B. santa bake | `models/characters/santa*`, `tools/rig_santa*`, `images/feedback/santa_*` | Tough Santa with Cyanide's clip set baked on, Gatling on his hand mount, posecheck strip | started Dec 17 |
-| C. gingerbread blocks | `textures/gingerbread/`, `tools/ginger_*`, `docs/GINGERBREAD_BLOCKS.md` | gingerbread block textures / atlas in Cyanide's block format + how to plug them in | started Dec 17 |
+| C. gingerbread blocks | `textures/gingerbread/`, `tools/ginger_*`, `docs/GINGERBREAD_BLOCKS.md` | gingerbread block textures / atlas in Cyanide's block format + how to plug them in | **b101 shipped unverified**: 4x4 gingerbread atlas (16 tiles: cookie x4, crumb, choc shingle, icing trim, candy stripe, peppermint, gumdrop, cookie stone, glowing window, snow top / cap, sugar cookie, rope pillar) + glow / rough maps + a 2x2 block_atlas drop-in; `ginPaint` GLSL drops into `pjPaint` (lane A's 4-step diff in `docs/GINGERBREAD_BLOCKS.md`) |
 
 ## Next up (not started)
 - Santa as the playable hero (needs A + B) -- one line in Cyanide's `CHARS`.

@@ -1,0 +1,123 @@
+{
+ "atlas": "ginger_atlas.webp",
+ "size": 2048,
+ "grid": 4,
+ "cell": 512,
+ "gutter": 16,
+ "face": 480,
+ "order": "index = row * 4 + col, row 0 at the image top (uv v = 1 after flipY)",
+ "tiles": [
+  {
+   "i": 0,
+   "name": "cookie",
+   "row": 0,
+   "col": 0,
+   "role": "plain gingerbread wall (PJ 0, 13)"
+  },
+  {
+   "i": 1,
+   "name": "cookie_iced",
+   "row": 0,
+   "col": 1,
+   "role": "wall variant: piped icing panel"
+  },
+  {
+   "i": 2,
+   "name": "cookie_swirl",
+   "row": 0,
+   "col": 2,
+   "role": "wall variant: icing swirls"
+  },
+  {
+   "i": 3,
+   "name": "cookie_snowflake",
+   "row": 0,
+   "col": 3,
+   "role": "wall variant: iced snowflake"
+  },
+  {
+   "i": 4,
+   "name": "crumb",
+   "row": 1,
+   "col": 0,
+   "role": "broken face / debris inside (PJ 11)"
+  },
+  {
+   "i": 5,
+   "name": "choc_shingle",
+   "row": 1,
+   "col": 1,
+   "role": "scalloped glossy chocolate roof (PJ 3)"
+  },
+  {
+   "i": 6,
+   "name": "icing_trim",
+   "row": 1,
+   "col": 2,
+   "role": "icing drape band (PJ 2)"
+  },
+  {
+   "i": 7,
+   "name": "candy_stripe",
+   "row": 1,
+   "col": 3,
+   "role": "candy cane (PJ 1, 9, 10)"
+  },
+  {
+   "i": 8,
+   "name": "peppermint",
+   "row": 2,
+   "col": 0,
+   "role": "peppermint accent (PJ 7)"
+  },
+  {
+   "i": 9,
+   "name": "gumdrop",
+   "row": 2,
+   "col": 1,
+   "role": "sugared gumdrop block (PJ 8)"
+  },
+  {
+   "i": 10,
+   "name": "cookie_stone",
+   "row": 2,
+   "col": 2,
+   "role": "cookie-stone base (PJ 5)"
+  },
+  {
+   "i": 11,
+   "name": "window_glow",
+   "row": 2,
+   "col": 3,
+   "role": "frosted glowing window (PJ 4, glow map)"
+  },
+  {
+   "i": 12,
+   "name": "snow_top",
+   "row": 3,
+   "col": 0,
+   "role": "snow, every top face (PJ 15 all faces)"
+  },
+  {
+   "i": 13,
+   "name": "snow_cap_side",
+   "row": 3,
+   "col": 1,
+   "role": "snow cap + drips, side of a top course (PJ 12)"
+  },
+  {
+   "i": 14,
+   "name": "cookie_top",
+   "row": 3,
+   "col": 2,
+   "role": "sugar-dusted cookie top (PJ 14)"
+  },
+  {
+   "i": 15,
+   "name": "rope_pillar",
+   "row": 3,
+   "col": 3,
+   "role": "twisted cookie rope pillar (PJ 6)"
+  }
+ ]
+}
