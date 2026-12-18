@@ -151,9 +151,8 @@ gat_spinup, gat_spin_loop, gat_spindown (b150, replacing v1's sci-fi-engine + sy
 COOKIE CRUNCH (Santa v2, audio/ck_crunch_1..4; runtime src/05g2_cookies.js cookieCrunch), replacing a noise-bite synth:
 v1's crunch_1..4 (v1/audio/CREDITS.txt): "Crunch sounds (burnt toast)" crunch_8 / crunch_10 by cogitollc, "7 Eating Crunches" crunch.4 by StarNinjas,
 "5 break, crunch impacts" impactcrunch03 by qubodup -- all CC0 (OpenGameArt). Pitched up x1.08-1.25, highpassed 180 Hz, <= 0.55 s (v1's prep).
-<<<<<<< Updated upstream
 - (lane E sound audit) the WASP drone (04 buzzTick) = mech_conv_loop (the mechanical kit's motor loop, credited above), sped up x2.1-2.9: its synth saws are gone.
-=======
+
 
 BALLOON RESCUE (Santa v2, audio/rs_*; runtime src/12x_rescue.js), all real recordings, CC0:
 rs_snap   -- "Equipment Clicks II" (equipmentclicks.wav, recorded equipment clicks), CC0: https://opengameart.org/content/equipment-clicks-ii
@@ -161,4 +160,3 @@ rs_snap   -- "Equipment Clicks II" (equipmentclicks.wav, recorded equipment clic
 rs_squeak -- "Balloon Sounds" (balloon_inflate: 'Balloon inflate' by d.n.audio.uk), CC0: https://opengameart.org/content/balloon-sounds
              0.15-1.1 s of the take at x1.25 (the rubber stretching), faded, -18 dBFS.
 rs_pop    -- the same pack (balloon_pop: 'Balloon pop' by Gniffelbaf), CC0: cut at the pop, 0.45 s, -12 dBFS.
->>>>>>> Stashed changes
