@@ -18,12 +18,12 @@ const GATLING = {
 };
 const GAT = { armed: false, mg0: null, sb: null, hub: null, buf: {}, loop: null, loopG: null, held: false, shotT: 0, spinA: 0 };
 function gatActive() { return GATLING.on && typeof charId !== 'undefined' && charId === 'santa' && weapon() === 'mg'; }
-// ---- the sounds: v1's files, decoded once, played on the game's own output
+// ---- the sounds, decoded once, played on the game's own output: shots = real AK-47 recordings, casings = real metal impacts (v1), spin-up / loop / wind-down = a real cordless drill (b150, CC0 "68 Workshop Sounds"; audio/CREDITS.txt). No synth.
 function gatLoad() { if (GAT.loading || !AC) return; GAT.loading = 1;
   for (const n of ['spinup', 'spin_loop', 'spindown', 'shot_1', 'shot_2', 'shot_3', 'shot_4', 'casing_1', 'casing_2', 'casing_3'])
     fetch('./audio/gat_' + n + '.mp3?v=' + BUILD).then(r => r.arrayBuffer()).then(a => AC.decodeAudioData(a)).then(b => { GAT.buf[n] = b; }).catch(e => console.warn('[gatling] sound', n, e)); }
 function gatPlay(n, vol, rate = 1, when = 0) { const b = GAT.buf[n]; if (!b || !AC) return null; try { const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g); g.connect(OUT()); s.start(AC.currentTime + when); return { s, g }; } catch (e) { return null; } }
-function gatLoopSet(on, spin) { if (on && !GAT.loop && GAT.buf.spin_loop) { try { const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = GAT.buf.spin_loop; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(OUT()); s.start(); GAT.loop = s; GAT.loopG = g; } catch (e) {} }
+function gatLoopSet(on, spin) { if (on && !GAT.loop && GAT.buf.spin_loop) { try { const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = GAT.buf.spin_loop; s.loop = true; s.loopStart = .1; s.loopEnd = .1 + 2.55; g.gain.value = 0; s.connect(g); g.connect(OUT()); s.start(0, .1); GAT.loop = s; GAT.loopG = g; } catch (e) {} }
   if (GAT.loop) { const t = AC.currentTime; GAT.loopG.gain.setTargetAtTime(on ? GATLING.vol.spin * spin : 0, t, .05); GAT.loop.playbackRate.setTargetAtTime(.7 + .5 * spin, t, .05); if (!on && spin <= .01) { try { GAT.loop.stop(t + .2); } catch (e) {} GAT.loop = null; } } }
 // ---- the stand-in model: a body + six barrels round a hub, in the MG model's own frame (its barrel runs to its muzzle), the hub spins
 function gatStandIn() { if (GAT.sb || typeof LONG === 'undefined' || !LONG.mg || !LONG.mg.obj) return; const w = LONG.mg.obj, S = GATLING.standIn;
@@ -50,7 +50,8 @@ function gatTick(dt) { const on = gatActive(), P = player;
   if (!on) { if (GAT.held || GAT.loop) { GAT.held = false; gatLoopSet(false, 0); } return; }
   if (AC) gatLoad();
   const held = typeof input !== 'undefined' && input.firing && !MG.over && !selecting, spin = MG.spin || 0;
-  if (held && !GAT.held) gatPlay('spinup', GATLING.vol.up, 1); if (!held && GAT.held && spin > .3) gatPlay('spindown', GATLING.vol.down * spin, 1);
+  if ((held && !GAT.held) || (!held && GAT.held)) { const o = held ? GAT.dnV : GAT.upV; if (o && AC) { try { const t = AC.currentTime; o.g.gain.setTargetAtTime(0, t, .04); o.s.stop(t + .25); } catch (e) {} } if (held) GAT.dnV = null; else GAT.upV = null; }   /* (the loop file = a 2.55 s seamless loop + .2 s of its own head: looping [.1, 2.65] skips the mp3 encoder padding on iOS) a new pull cuts the old wind-down tail (2.9 s, real drill) and a release cuts the spin-up */
+  if (held && !GAT.held) GAT.upV = gatPlay('spinup', GATLING.vol.up, 1); if (!held && GAT.held && spin > .3) GAT.dnV = gatPlay('spindown', GATLING.vol.down * spin, 1);
   GAT.held = held; gatLoopSet(spin > .05, spin);
   GAT.spinA += dt * spin * GATLING.barrelRPS * Math.PI * 2; if (GAT.hub) GAT.hub.rotation.y = GAT.spinA;   /* the hub's own Y = the barrel axis */
   if (held && spin >= .999 && P.grounded) { const k = GATLING.push * dt; P.vel.x -= Math.sin(P.yaw) * k; P.vel.z -= Math.cos(P.yaw) * k; } }

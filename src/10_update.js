@@ -2250,19 +2250,7 @@ setTimeout(() => { const cyc = ['OFF', 'LAND', 'BOTH'], nm = m => m === 'OFF' ? 
   for (const ev of ['pointerdown', 'touchstart']) r.addEventListener(ev, e => e.stopPropagation(), { passive: true });
   d.append(l, r); perfRow('AUDIO', d); }
 
-// GUN SOUNDS (perf panel > AUDIO, build 827): SYNTH = the synthwave / arcade gun set (06 GSYN; default) / CLASSIC = the recorded guns. Tap = switch + a sample shot.
-// A preview row: one button per SYNTH sound (pistol / uzi / auto / rifle / shotgun / MG / rocket / seekers / boom / throw). (santa.gunsyn)
-{ const b = document.createElement('button'); const lbl = () => b.textContent = 'GUN SOUNDS: ' + (GSYN.on ? 'SYNTH' : 'CLASSIC'); lbl();
-  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audio(); GSYN.on = !GSYN.on; try { localStorage.setItem('santa.gunsyn2', GSYN.on ? '1' : '0'); } catch (er) {} lbl();
-    if (!gsynFire(GUNS.pistol)) sfxPistol(); });
-  perfRow('AUDIO', b);
-  const d = document.createElement('div'); d.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;align-items:center'; const lab = document.createElement('span'); lab.textContent = 'SYNTH PREVIEW: '; d.appendChild(lab);
-  const P = { PISTOL: () => gsyn('gs_pistol', .55, .94, 1.06), UZI: () => gsyn('gs_uzi', .3, .93, 1.08), AUTO: () => gsyn('gs_auto', .42, .94, 1.06), RIFLE: () => gsyn('gs_rifle', .6, .96, 1.04),
-    SHOTGUN: () => gsyn('gs_shotgun', .75, .95, 1.05), MG: () => { sfxMG('s', 'start'); let n = 0; const iv = setInterval(() => { if (++n > 18) { clearInterval(iv); sfxMG('s', 'stop'); } else sfxMG('s', 'loop'); }, 100); return true; },
-    ROCKET: () => gsyn('gs_rocket', .75, .94, 1.06), SEEKERS: () => gsyn('gs_seek', .55, .96, 1.04), BOOM: () => gsyn('gs_boom', .8, .95, 1.05), THROW: () => gsyn('gs_throw', .5, .92, 1.08) };
-  for (const k in P) { const q = document.createElement('button'); q.textContent = k; d.appendChild(q);
-    q.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audio(); const on = GSYN.on; GSYN.on = true; try { P[k](); } catch (er) {} GSYN.on = on; }); }
-  perfRow('AUDIO', d); }
+/* (b150) the GUN SOUNDS: SYNTH / CLASSIC switch and its SYNTH PREVIEW row are gone (real recorded sounds only) */
 
 // RATTLE SOUNDS (perf panel > AUDIO, build 832): NEW = the power-up chime + one soft throttled 'tok' per landing robot plate; OLD = k_powerup + the
 // unthrottled stone knocks (the 'snake rattle'). Each tap previews the power-up sound of the chosen side. (santa.rattle, 06 RATTLE)
@@ -2412,7 +2400,7 @@ setTimeout(() => { if (window.JAX) { window.JAX.padDbg = crumbPad; window.JAX.LO
 { const o = document.createElement('div'); o.textContent = 'AUDIO DEBUG: -'; perfRow('AUDIO', o);
   setInterval(() => { o.textContent = 'AUDIO DEBUG: ' + (AC ? AC.state : 'locked') + ' | voices ' + AG.live + ' (peak ' + AG.peak + ') | dropped ' + AG.drop + ' | NaN ' + AG.nan + ' | rebuilds ' + AG.rebuilds + ' | resumes ' + AG.resumes + ' | starts/s peak ' + AG.rateMax; }, 500);
   const b = document.createElement('button'); b.textContent = 'AUDIO STRESS (10 s)';
-  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audio(); const t0 = performance.now(), sets = ['xboom', 'boom', 'gs_boom', 'shot', 'auto', 'rifle', 'gs_pistol', 'gs_uzi', 'gs_auto', 'imp_knock', 'deb_tok', 'bh_metal', 'bh_stone', 'clang', 'crash'];
+  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audio(); const t0 = performance.now(), sets = ['xboom', 'boom', 'shot', 'auto', 'rifle', 'imp_knock', 'deb_tok', 'bh_metal', 'bh_stone', 'clang', 'crash'];
     const iv = setInterval(() => { if (performance.now() - t0 > 10000) { clearInterval(iv); b.textContent = 'AUDIO STRESS (10 s) -- done'; return; } b.textContent = 'AUDIO STRESS: ' + Math.ceil(10 - (performance.now() - t0) / 1000) + ' s';
       for (let i = 0; i < 20; i++) { const s = sets[Math.floor(Math.random() * sets.length)]; if (SNDS[s]) sfxSet(s, rand(.2, .9), rand(.4, 1.6), rand(.4, 1.6)); }
       try { sfxBoom(rand(.5, 1.5), rand(0, 30)); sfxDebris(null); robotSfx('hurt', null, { force: true }); } catch (er) {} }, 100); });

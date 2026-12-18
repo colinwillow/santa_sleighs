@@ -208,9 +208,6 @@ const SNDS = { ui: ['ui_tick_1', 'ui_tick_2'], fc_clink: ['fc_clink'], /* (1059)
   step_grass: ['step_grass_1', 'step_grass_2', 'step_grass_3', 'step_grass_4'], step_stone: ['step_stone_1', 'step_stone_2', 'step_stone_3', 'step_stone_4'],
   // (build 834) the RATTLE fix: the power-up chime + the plating tok (tools/sfx_chime.py)
   pu_chime: ['pu_chime_1', 'pu_chime_2', 'pu_chime_3'], pu_bell: ['pu_bell_1', 'pu_bell_2', 'pu_bell_3'], /* (1808) the REAL pickup: recorded bells, CC0 */ sk_real: ['sk_roll', 'sk_rumble', 'sk_scrape'], /* (1809) the REAL skate loops (SKSND), CC0 */ bl_touch: ['bl_touch_1', 'bl_touch_2', 'bl_touch_3'], bl_kick: ['bl_kick_1', 'bl_kick_2', 'bl_kick_3'], bl_smash: ['bl_smash_1', 'bl_smash_2'], mech: ['mech_lift_up', 'mech_lift_down', 'mech_conv_loop', 'mech_conv_start', 'mech_conv_stop', 'mech_lever', 'mech_servo_1', 'mech_servo_2', 'mech_servo_3'], /* (2015) the MECHANICAL KIT (SFX.mech), CC0 */ pad_latch: ['pad_latch_1', 'pad_latch_2'], pad_rel: ['pad_rel'], /* (1964) the REAL pad: a recorded heavy plate + latch (CC0) */ /* (1847) the REAL ball (sfxBall), CC0 */ deb_tok: ['deb_tok_1', 'deb_tok_2', 'deb_tok_3'],
-  // (build 828) GUN SOUNDS: SYNTH (tools/sfx_synthguns.py)
-  ...Object.fromEntries([['pistol', 4], ['uzi', 4], ['auto', 4], ['rifle', 3], ['shotgun', 3], ['rocket', 2], ['seek', 2], ['boom', 3], ['throw', 2]].map(([k, n]) => ['gs_' + k, Array.from({ length: n }, (_, q) => `gs_${k}_${q + 1}`)])),
-  mg_s_start: ['mg_s_start'], mg_s_loop: ['mg_s_loop'], mg_s_tail: ['mg_s_tail'],
   // (build 811) SLIDE SURFACE beds (sfxSlideTick -> slsTick)
   ...Object.fromEntries(['asphalt', 'concrete', 'metal', 'wood', 'grass', 'dirt', 'glass', 'water'].map(k => ['sl_' + k, ['sl_' + k]])),
   // (build 807) SURFACE FOOTSTEPS: the new surfaces' steps + every surface's landing (05 sfxStep)
@@ -783,7 +780,7 @@ function sfxGun(type = 'classic', ev = 'fire', o = {}) { if (!AC) return null; t
 // tools/sfx_synthguns.py (no runtime synthesis): pistol / dual (the pistol set, lighter + higher) / uzi / auto rifle / rifle (the big release 'pew-THOOM') /
 // shotgun (a chunky burst) / the MG (its own synth start / loop / tail, sfxMG kind 's') / rocket launch / the seekers (whoosh + lock beeps) / the
 // explosion / the grenade throw. Levelled to the classic sets (GSYN.g trims the rest); +-pitch per shot. Bots + other players' shots follow the switch.
-const GSYN = { on: (() => { try { return localStorage.getItem('santa.gunsyn2') === '1'; } catch (e) { return false; } })(), /* (build 830, his: 'I don't like the new sound... switched to classic and it still doesn't change') CLASSIC is the default again, under a fresh key so every phone resets to it */
+const GSYN = { on: false, /* (b150, house rule: real recorded CC0 sounds only, no synth) the SYNTH gun set is gone: files, switch and preview; gsyn() is always false */ /* (build 830, his: 'I don't like the new sound... switched to classic and it still doesn't change') CLASSIC is the default again, under a fresh key so every phone resets to it */
   g: { gs_pistol: 1.7, gs_uzi: 1.3, gs_auto: 1.4, gs_rifle: 1.55, gs_shotgun: 1.4, gs_rocket: 1.35, gs_seek: 1.35, gs_boom: 1.45, gs_throw: 1.25 } };
 function gsyn(set, vol, r0, r1) { if (!GSYN.on) return false; return !!sfxSet(set, vol * (GSYN.g[set] || 1), r0, r1); }
 // a gun's shot in SYNTH (v = the distance factor for others' shots); false = CLASSIC (or the file not decoded yet) -> the caller plays its own
@@ -801,9 +798,9 @@ function gsynFire(GN, v = 1) { if (!GSYN.on || typeof GUNS === 'undefined' || !G
 // shots sliced from PPSh / AK-47 / Carl Gustav bursts, re-sequenced at each kind's cyclic rate with per-shot pitch / gain / timing jitter, looped
 // seamlessly (the loop plays [MGSND.pad, MGSND.pad + len]).
 const MGSND = { pad: .1, dog: .35, vol: .8, v: null,
-  pick: (() => { try { return localStorage.getItem('santa.mgsnd') || 'a'; } catch (e) { return 'a'; } })(), /* (build 775, his: MINIGUN is the one) the default when no preview pick is saved */
+  pick: (() => { try { const k = localStorage.getItem('santa.mgsnd') || 'a'; return k === 's' ? 'a' : k; } catch (e) { return 'a'; } })(), /* (build 775, his: MINIGUN is the one) the default when no preview pick is saved */
   K: { a: { name: 'MINIGUN', lead: .51, len: 1.4 }, b: { name: 'LMG', lead: .3, len: 1.6 }, c: { name: 'PLASMA CHAINGUN', lead: .255, len: 1.615 },
-       d: { name: 'CHAIN-GUN', lead: .825, len: 1.575 }, e: { name: 'DEEP BRRRT', lead: .0501, len: 1.4028 }, f: { name: 'HEAVY ROTARY', lead: .399, len: 1.386 }, s: { name: 'SYNTH', lead: .47, len: 1.4 } }, /* (build 828) s = the SYNTH gun set's MG */
+       d: { name: 'CHAIN-GUN', lead: .825, len: 1.575 }, e: { name: 'DEEP BRRRT', lead: .0501, len: 1.4028 }, f: { name: 'HEAVY ROTARY', lead: .399, len: 1.386 } },
   alias: { minigun: 'a', lmg: 'b', plasma: 'c', chain: 'd', chaingun: 'd', deep: 'e', brrrt: 'e', rotary: 'f' } };
 function mgKind(k) { k = String(k || MGSND.pick).toLowerCase(); k = MGSND.alias[k] || k; return MGSND.K[k] ? k : 'f'; }
 function mgBuf(k, part) { const L = SNDS['mg_' + k + '_' + part]; return L ? sndGet(L[0]) : null; }

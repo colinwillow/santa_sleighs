@@ -57,8 +57,7 @@ Slide surface beds, build 811 (audio/sl_<surface>.mp3: granular loops built by t
 - "202 more sound effects" (Cloth), CC0: https://opengameart.org/content/202-more-sound-effects + tinyworlds' leaves (grass)
 - peludo's sand footsteps + splashes, CC0 (dirt / water; listed above)
 
-SYNTH gun set, build 828 (audio/gs_*.mp3, mg_s_*.mp3): synthesised offline by tools/sfx_synthguns.py (oscillators, FM, filtered noise, sub, bitcrush, echo) --
-original to this project, no samples, no third-party sources.
+(SYNTH gun set, build 828, audio/gs_* + mg_s_*: DELETED in Santa Slays b150 -- house rule: real recorded CC0 sounds only.)
 
 Rattle fix, build 834 (audio/pu_chime_1..3.mp3, deb_tok_1..3.mp3): synthesised offline by tools/sfx_chime.py -- original to this project, no samples.
 
@@ -121,6 +120,7 @@ Real-sample swaps (build 1808+, tools/sfx_real.py; all CC0, OpenGameArt)
   "Mechanical sounds" clank1, lightclunk1-2, squeakyclick1-2, mechanical2, rattle1 by BMacZero: https://opengameart.org/content/mechanical-sounds
   "10 clicks and switches" by StarNinjas: https://opengameart.org/content/10-clicks-and-switches
 
+<<<<<<< Updated upstream
 SANTA b148 (lane E) -- THE SLEIGH + DELIVERY, recorded CC0 only (the synth sleigh sound, Cyanide's 05v_jetsnd, is gone):
 - the sleigh ENGINE = loop_footjet (Kenney Sci-Fi Sounds thrusterFire / spaceEngine / engineCircular, CC0: credited above), its pitch + level following the throttle;
   events reuse sets already credited here (launch, whoosh, fj_pfft, throw, gs_uzi) and the minigun's recorded mg_* sets.
@@ -129,3 +129,16 @@ SANTA b148 (lane E) -- THE SLEIGH + DELIVERY, recorded CC0 only (the synth sleig
 - dv_merry_2 ("... Merry Christmas, Happy New Year!"): "Merry Christmas and Happy New Year" (ChristmasSatellite.mp3, a ham-radio satellite
   recording), CC0: https://opengameart.org/content/merry-christmas-and-happy-new-year -- 1.1-3.55 s, high-passed 180 Hz, normalised.
 - Sleigh bells: none yet. No CC0 sleigh-bell recording was found on OpenGameArt; v1's sleigh_bells_loop was synthesized, so it is not used.
+=======
+SANTA'S GATLING (Santa Slays v2, audio/gat_*.mp3; runtime src/09k_gatling.js)
+gat_shot_1..4     -- from v1 (gun_shot_1..4): "The Free Firearm Sound Library" (AK-47, C_28P.wav: near single shots), CC0.
+                     https://opengameart.org/content/the-free-firearm-sound-library  -- cut to 0.13 s each.
+gat_casing_1..3   -- from v1 (casing_1..3): Kenney "Impact Sounds" (impactMetal_light_004 / 001 / 002), CC0. https://kenney.nl/assets/impact-sounds
+gat_spinup, gat_spin_loop, gat_spindown (b150, replacing v1's sci-fi-engine + synthesized-click versions)
+                  -- "68 Workshop Sounds" ("workshop - drill long.wav", a real cordless drill recorded in a garage), CC0.
+                     https://opengameart.org/content/68-workshop-sounds
+                     Varispeed x0.75 (a heavier motor), DC/rumble highpass 40 Hz, levelled to v1's files (-19 / -22 / -20.5 dBFS RMS).
+                     spinup = the trigger pull (0.05-0.95 s of the take), spindown = its run-out (3.0-5.2 s), spin_loop = the steady run
+                     (0.9-3.0 s) made seamless with a 0.25 s equal-power crossfade: 2.55 s of loop + 0.2 s of its own head (the game loops
+                     [0.1 s, 2.65 s], past the mp3 encoder padding).
+>>>>>>> Stashed changes
