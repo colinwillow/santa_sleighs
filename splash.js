@@ -44,28 +44,13 @@
       try { const p = vd.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
     root.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('#recbtn')) return; e.preventDefault(); try { snd.ac && snd.ac.state !== 'running' && snd.ac.resume(); } catch (er) {} finish(true); });   /* a tap skips */
     // ---- the sound, keyed to the clip's own clock (the scene's timeline: light .08-.55 | arms .15-.7 | draw .7-2.5 | fill 2.55 | retract 3.0 | glitch 3.45 | out 3.85)
-    const snd = (() => { let ac = null, out = null; try { const C = window.AudioContext || window.webkitAudioContext; ac = new C(); out = ac.createGain(); out.gain.value = .9; out.connect(ac.destination); if (ac.state !== 'running') ac.resume().catch(() => {}); } catch (e) { return { stop() {}, tick() {} }; }
-      const live = () => ac.state === 'running', fired = new Set(), N = (() => { const b = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; })();
-      const tone = (type, f0, f1, dur, v, lp = 4000, at = 0) => { const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); f.type = 'lowpass'; f.frequency.value = lp; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + Math.min(.02, dur * .2)); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(f); f.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .05); };
-      const burst = (f, q, dur, v, at = 0) => { const t = ac.currentTime + at, s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = N; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(b); b.connect(g); g.connect(out); s.start(t, Math.random() * .5); s.stop(t + dur + .02); };
-      const loop = (mk) => { const g = ac.createGain(); g.gain.value = 0; const n = mk(g); g.connect(out); return { g, n }; };
-      let hum = null, servo = null, hiss = null;
-      const start = () => { hum = loop(g => { const a = ac.createOscillator(), b = ac.createOscillator(), f = ac.createBiquadFilter(); a.frequency.value = 60; b.frequency.value = 120; b.type = 'sawtooth'; f.type = 'lowpass'; f.frequency.value = 380; a.connect(g); b.connect(f); f.connect(g); a.start(); b.start(); return [a, b]; });   /* the room's mains hum + the tube buzz */
-        servo = loop(g => { const o = ac.createOscillator(), f = ac.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = 170; f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 4; o.connect(f); f.connect(g); o.start(); servo && 0; return [o, f]; });
-        hiss = loop(g => { const s = ac.createBufferSource(), f = ac.createBiquadFilter(); s.buffer = N; s.loop = true; f.type = 'bandpass'; f.frequency.value = 4600; f.Q.value = 1.1; s.connect(f); f.connect(g); s.start(); return [s]; }); };
-      const at = (k, t, c, f) => { if (c >= t && !fired.has(k)) { fired.add(k); f(); } };
-      return { ac, stop() { try { for (const L of [hum, servo, hiss]) if (L) L.g.gain.setTargetAtTime(0, ac.currentTime, .05); setTimeout(() => { try { ac.close(); } catch (e) {} }, 400); } catch (e) {} },
-        tick(c) { if (!live()) return; if (!hum) start(); const ct = ac.currentTime;
-          const hit = () => { tone('sine', 98, 33, 1.4, .6, 360); tone('square', 49, 40, .45, .09, 240); burst(2600, .8, .25, .2); for (const f of [392, 587.3, 784, 1174.7]) tone('sawtooth', f, f * .998, 1.7, .04, 2200); };   /* THE beat: a low drop + an open chord */
-          if (SIMPLE) { hum.g.gain.setTargetAtTime(c < 2.1 ? .03 : 0, ct, .15); at('hit', .45, c, hit); return; }
-          /* (2084) the scene, ~5.35 s: the room hum; the BOLT (.15-.45); the swirl POP (.45); a soft SHIMMER through the field's swirl and the pulls home (.45-4.2);
-             ONE hit as the seated swarm SOLIDIFIES into the logo (3.55); the room tone dips as the scene leaves it */
-          hum.g.gain.setTargetAtTime(c < 3.57 ? .04 : c < 4.0 ? .015 : 0, ct, c < 3.57 ? .1 : .2);
-          at('bolt', .15, c, () => { tone('sawtooth', 180, 1400, .32, .05, 3000); burst(2400, 1.5, .32, .06); });
-          at('blast', .45, c, () => { tone('sine', 90, 30, .9, .35, 300); burst(900, .8, .5, .22); for (let i = 0; i < 5; i++) burst(1500 + Math.random() * 4000, 7, .05, .1, .05 + i * .07); });
-          const sh = c > .45 && c < 3.55 ? Math.sin(Math.min(1, (c - .45) / 3.1) * Math.PI) : 0; hiss.g.gain.setTargetAtTime(.03 * sh, ct, .08);
-          servo.g.gain.setTargetAtTime(.01 * sh, ct, .1); servo.n[0].frequency.setTargetAtTime(240 + 360 * Math.min(1, Math.max(0, (c - .45) / 3.1)), ct, .12);
-          at('hit', 3.55, c, hit); } }; })();   /* (2069) the lock moved to 2.05 */
+    /* (santa, lane E sound audit: recorded CC0 only) the sting's sound is ONE pre-mixed RECORDED track (audio/majia_scene.mp3, majia_simple.mp3: the motor
+       room hum, a swoosh bolt, a thud + ornament glass blast, the sleigh bells shimmer, a thud + clang + three bells on THE hit -- all CC0, audio/CREDITS.txt),
+       started at the clip's own clock; the oscillators + generated noise are deleted. Silent where the browser won't start audio before a tap. */
+    const snd = (() => { let ac = null, out = null, buf = null, src = null; try { const C = window.AudioContext || window.webkitAudioContext; ac = new C(); out = ac.createGain(); out.gain.value = .9; out.connect(ac.destination); if (ac.state !== 'running') ac.resume().catch(() => {}); } catch (e) { return { stop() {}, tick() {} }; }
+      fetch('./audio/majia_' + (SIMPLE ? 'simple' : 'scene') + '.mp3?v=' + V).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).then(b => { buf = b; }).catch(() => {});
+      return { ac, stop() { try { if (src) out.gain.setTargetAtTime(0, ac.currentTime, .05); setTimeout(() => { try { ac.close(); } catch (e) {} }, 400); } catch (e) {} },
+        tick(c) { if (src || !buf || ac.state !== 'running' || c >= buf.duration - .05) return; src = ac.createBufferSource(); src.buffer = buf; src.connect(out); src.start(0, Math.max(0, c)); } }; })();
     const loopT = () => { if (done) return; try { snd.tick(clock()); } catch (e) {} requestAnimationFrame(loopT); }; requestAnimationFrame(loopT);
   };
   window.majiaPlay = () => play();

@@ -184,17 +184,18 @@ function hbMood(face, pri, hold, beep = false) { const now = HB.t; if (!HBM.auto
 function hbEvent(kind, p, k = 1) { if (!HB.ready || !HB.g || !HB.g.visible) return;
   if (kind === 'pickup') hbMood('excited', 3, 1.6, true); else if (kind === 'kill') hbMood('happy', 3, 1.5, true); else if (kind === 'hit') { HBM.hitBeep = true; hbMood(k > 1.5 ? 'dazed' : 'scared', 4, k > 1.5 ? HBM.dazed : 1.4, true); HBM.hitBeep = false; }
   else if (kind === 'blast') { const d = p ? p.distanceTo(HB.g.position) : 99; if (d < 6) hbMood('scared', 4, 1.5); else if (d < 22) hbMood('surprised', 3, 1.1); } }
-// ---- the beeps: made once (a tiny additive synth into a buffer), played through the sound table
+// ---- the beeps: the names below (their old synth recipes are unused now: hbRec plays recordings)
 const HB_BEEPS = { alert: [[1400, 2100, .06, 1], [0, 0, .03], [1500, 2300, .07, 1]], scared: [[1700, 700, .14, 2, 38], [900, 500, .1, 2, 30]], happy: [[900, 1300, .05], [1300, 1700, .05], [1100, 1900, .08, 0, 18]],
   excited: [[1000, 1600, .04], [1600, 1200, .04], [1300, 2200, .07, 0, 24]], curious: [[700, 900, .07], [900, 1500, .12, 0, 9]], surprised: [[600, 2400, .11, 1]], dazed: [[1200, 400, .35, 2, 7]], thinking: [[800, 760, .06], [0, 0, .04], [820, 860, .06]], searching: [[1000, 1400, .06], [1400, 1000, .06]],
   whirr: [[210, 520, .26, 2, 26]], whirrDn: [[520, 200, .24, 2, 26]], click: [[2600, 1700, .012, 1], [0, 0, .018], [3100, 2200, .01, 1]] };   /* (the hand summon's servo whirr + stage clicks) */
-function hbSfx(name, v, a, b) { try { if (hbBeepBuf(name)) sfxSet('hb_' + name, v, a, b); } catch (e) {} }
-function hbBeepBuf(name) { if (typeof AC === 'undefined' || !AC || typeof SND === 'undefined') return false; const key = 'hb_' + name; if (SND[key]) return true; const segs = HB_BEEPS[name]; if (!segs) return false;
-  const sr = AC.sampleRate, n = Math.ceil(sr * (segs.reduce((a, q) => a + q[2], 0) + .03)), b = AC.createBuffer(1, n, sr), d = b.getChannelData(0); let i0 = 0, ph = 0;
-  for (const [f0, f1, dur, wav = 0, vib = 0] of segs) { const m = Math.floor(dur * sr); for (let i = 0; i < m && i0 + i < n; i++) { const u = i / m, f = f0 + (f1 - f0) * u + (vib ? Math.sin(i / sr * vib * 6.283) * f0 * .12 : 0); ph += f / sr;
-      const env = Math.min(1, i / (sr * .004)) * Math.min(1, (m - i) / (sr * .012)), x = ph % 1, w = wav === 1 ? (x < .5 ? 1 : -1) * .55 : wav === 2 ? (2 * x - 1) * .6 : Math.sin(ph * 6.283); d[i0 + i] = f0 ? w * env * .5 : 0; } i0 += m; }
-  SND[key] = b; SNDS[key] = [key]; return true; }
-function hbBeep(name) { if (name.startsWith('hint_')) name = (HB_HINTS[name.slice(5)] || {}).beep || 'curious'; const last = (HBM.lastB = HBM.lastB || {})[name] ?? -99; if (!HBM.hitBeep && (HB.t - HBM.beepT < HBM.beepGap || HB.t - last < 8)) return; HBM.lastB[name] = HB.t; const nm = HB_BEEPS[name] ? name : null; if (!nm) return; try { if (hbBeepBuf(nm)) { HBM.beepT = HB.t; sfxSet('hb_' + nm, .28, .96, 1.05); } } catch (e) {} }
+function hbSfx(name, v, a, b) { hbRec(name, v, a, b); }
+/* (santa, lane E sound audit: recorded CC0 only) the beeps are no longer synthesised into buffers: each name plays a RECORDED sound -- the robot voice sets (06 robotSfx:
+   alert / idle / hurt / windup), the mechanical kit's servo for the summon whirrs, the small-metal tink for the stage clicks. hbBeepBuf is kept as a stub (false). */
+const HB_REC = { alert: 'alert', scared: 'hurt', happy: 'idle', excited: 'alert', curious: 'idle', surprised: 'windup', dazed: 'hurt', thinking: 'idle', searching: 'idle', whirr: 'servo', whirrDn: 'servo', click: 'ui' };
+function hbBeepBuf(name) { return false; }
+function hbRec(name, v, a = .96, b = 1.05) { const ev = HB_REC[name]; if (!ev) return false; try { if (ev === 'servo') return !!(SFX.mech && SFX.mech.servo(v * 1.4)); if (ev === 'ui') return !!sfxSet('ui', v, a, b);
+    return !!robotSfx(ev, HB.g ? HB.g.position : null, { vol: v * 2.2, force: true, who: 'hb', rate: (a + b) / 2 }); } catch (e) { return false; } }
+function hbBeep(name) { if (name.startsWith('hint_')) name = (HB_HINTS[name.slice(5)] || {}).beep || 'curious'; const last = (HBM.lastB = HBM.lastB || {})[name] ?? -99; if (!HBM.hitBeep && (HB.t - HBM.beepT < HBM.beepGap || HB.t - last < 8)) return; HBM.lastB[name] = HB.t; const nm = HB_BEEPS[name] ? name : null; if (!nm) return; if (hbRec(nm, .28)) HBM.beepT = HB.t; }
 // ---- hits
 function hbBody(out) { return out.set(HB.g.position.x, HB.g.position.y + .55 * HB.scale, HB.g.position.z); }
 function hbHit(dir, k, p) { if (!HB.ready || !HB.g.visible) return; const S = HBM; HBM.hitN++;

@@ -160,3 +160,10 @@ rs_snap   -- "Equipment Clicks II" (equipmentclicks.wav, recorded equipment clic
 rs_squeak -- "Balloon Sounds" (balloon_inflate: 'Balloon inflate' by d.n.audio.uk), CC0: https://opengameart.org/content/balloon-sounds
              0.15-1.1 s of the take at x1.25 (the rubber stretching), faded, -18 dBFS.
 rs_pop    -- the same pack (balloon_pop: 'Balloon pop' by Gniffelbaf), CC0: cut at the pop, 0.45 s, -12 dBFS.
+- (lane E sound audit, b170+) dv_cheer_1.jxa / dv_merry_2.jxa: the same recordings packed (jxa_pack) so the boot stops asking for a missing .jxa.
+- the skate voice's filters (06 skBuild) shape the recorded scrape loop (sk_scrape, credited above) -- its generated noise bed is gone.
+- the duplicate-gun payout reel (05g dupPayout) = ui tinks (RPG Sound Pack, credited above) + an imp_glass clink, then the recorded coins.
+- the helper robot's beeps (05w hbRec) = the recorded robot voice sets + the mechanical kit's servo + ui tinks (all credited above); no synthesised beeps.
+- majia_scene.mp3 / majia_simple.mp3 (the STUDIO MAJIA boot sting's sound, splash.js): mixed offline from CC0 recordings already credited here --
+  mech_conv_loop (the room hum, slowed .5x), k_swoosh_1 (the bolt), impact_thud_a_1 + imp_glass_hit_01 (the blast, ornament glass), sl_bells_loop (the
+  shimmer: Wikimedia Commons 'Sleigh bells.wav', CC0), and on THE hit impact_thud_a_1 + metal_clang_01 + pu_bell_1 / pu_bell_2 (bells). No synthesis.
