@@ -1,0 +1,32 @@
+// lane F: boot the game headless, put Santa on the chimney house's roof, run DOWN THE CHIMNEY + back UP, and save a frame strip.
+//   node tools/chimney_shot.mjs [outdir]   (frames + images/feedback/chimney_strip.jpg via tools/chimney_strip.py)
+import { createRequire } from 'module'; import { spawn } from 'child_process'; import { join, dirname } from 'path'; import { fileURLToPath } from 'url'; import { mkdirSync } from 'fs';
+const require = createRequire(import.meta.url), pw = require('playwright'), ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), W = ms => new Promise(r => setTimeout(r, ms));
+const OUT = process.argv[2] || '/tmp/chim', PORT = 7600 + Math.floor(Math.random() * 90), srv = spawn('python3', ['-m', 'http.server', String(PORT)], { cwd: ROOT, stdio: 'ignore' }); mkdirSync(OUT, { recursive: true });
+const VW = +(process.env.VW || 844), VH = +(process.env.VH || 390), DPR = +(process.env.DPR || 1);
+(async () => { await W(800); const b = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const c = await b.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: DPR, isMobile: true, hasTouch: true }), p = await c.newPage(), errs = [];
+  p.on('pageerror', e => { errs.push(e.message.slice(0, 200)); console.log('PAGEERROR', (e.stack || '').slice(0, 600)); }); p.on('console', m => { const t = m.text(); if (m.type() === 'error' || /chimney|RBD/.test(t)) console.log('page:', t.slice(0, /RBD/.test(t) ? 3000 : 200)); });
+  await p.goto(`http://localhost:${PORT}/index.html?go=1`);
+  for (let w = 0; w < 400; w++) { if (await p.evaluate(() => !!(window.JAX && JAX.sess && !JAX.sess.sel() && JAX.WARMUP && !JAX.WARMUP.hold)).catch(() => false)) break; await W(1000); }
+  for (let w = 0; w < 60; w++) { if (await p.evaluate(() => !!(JAX.chim && JAX.chim.CHIM.built))) break; await W(1000); }
+  console.log('built', await p.evaluate(() => [JAX.chim.CHIM.H && [JAX.chim.CHIM.H.x, JAX.chim.CHIM.H.z, JAX.chim.CHIM.H.yaw], JAX.chim.top()]));
+  await p.evaluate(() => { const d = document.getElementById('err'); if (d) d.style.display = 'none'; setInterval(() => { for (const e of document.querySelectorAll('body > div')) if (e.id === 'fpschip' || /^SPIKE CATCHER/.test(e.textContent || '')) e.style.visibility = 'hidden'; }, 200); });
+  const shot = async n => { await p.screenshot({ path: `${OUT}/${n}.png` }); console.log('shot', n, await p.evaluate(() => [JAX.chim.st(), +JAX.chim.CHIM.t.toFixed(2), JAX.chim.CHIM.s && +JAX.chim.CHIM.s.toFixed(2)])); };
+  const at = async (T, n) => { await p.evaluate(T => { JAX.chim.CHIM.dbgT = T; }, T); for (let i = 0; i < 200; i++) { const ok = await p.evaluate(T => JAX.chim.CHIM.t >= T - .001 || !JAX.chim.CHIM.st, T); if (ok) break; await W(100); } await W(500); await shot(n); };
+  /* an outside view first: walk to the roof */
+  await p.evaluate(() => { const tag = () => JAX.chim.S().traverse(o => { if (o.isMesh || o.isPoints || o.isSprite || o.isLine) { if (!o.__tg) { o.__tg = 1; const f = o.onBeforeRender; o.onBeforeRender = function () { window.__lo = o; return f.apply(this, arguments); }; } } }); tag(); setInterval(tag, 300);
+    window.addEventListener('error', () => { const o = window.__lo; if (o && !window.__rb) { window.__rb = 1; const m = [].concat(o.material)[0]; console.log('RBD FAIL', o.name, o.type, m && m.type, m && m.name, o.parent && o.parent.name, o.parent && o.parent.parent && o.parent.parent.name, (() => { const out = []; try { const un = JAX.chim.R().properties.get(m).uniforms || {}; for (const k in un) { const v = un[k] && un[k].value; if (Array.isArray(v)) out.push(k + '[' + v.length + ']=' + v.slice(0, 3).map(x => x && x.constructor ? x.constructor.name + (x.toArray ? '' : '!') : typeof x).join('/')); } } catch (e) { out.push('ERR ' + e.message); } return out.join(' '); })()); } }); });
+  await p.evaluate(() => { const R = JAX.chim.R(), f = R.renderBufferDirect; R.renderBufferDirect = function (cam, sc, g, m, o, gr) { try { return f.apply(this, arguments); } catch (e) { if (!window.__rb2) { window.__rb2 = 1; const out = []; try { const un = R.properties.get(m).uniforms || {}; for (const k in un) { const v = un[k] && un[k].value; if (Array.isArray(v)) out.push(k + '[' + v.length + ']=' + v.slice(0, 3).map(x => x && x.constructor ? x.constructor.name + (x.toArray ? '' : '!') : typeof x).join('/')); } } catch (e2) {} console.log('RBD2 FAIL', o.name, o.type, m.type, m.name, o.parent && o.parent.name, out.join(' ')); } throw e; } }; });
+  await p.evaluate(() => JAX.chim.roof()); await W(4000); await shot('00_roof'); console.log('near', await p.evaluate(() => JAX.chim.near()));
+  await p.evaluate(() => { JAX.chim.CHIM.dbgT = 0; JAX.chim.go(); }); await W(600);
+  const seq = (process.env.SEQ || '.2,.45,.9,1.4,1.8,2.2,2.5,2.62,2.75,2.95,3.3,3.8,4.4').split(',').map(Number); let i = 1;
+  for (const T of seq) await at(T, String(i++).padStart(2, '0') + '_down');
+  if (process.env.PROBE2) { await at(2.75, 'p0'); await shot('p1'); await p.evaluate(() => { const T = JAX.THREE; JAX.chim.CHIM.chIn.children[0].material = new T.MeshBasicMaterial({ color: 0x00ff00, side: T.BackSide }); }); await W(1500); await shot('p2');
+    await p.evaluate(() => { for (const o of JAX.chim.CHIM.H.pocket.children) if (o !== JAX.chim.CHIM.chIn) o.visible = false; }); await W(1500); await shot('p3'); }
+  await p.evaluate(() => { JAX.chim.CHIM.dbgT = null; }); await W(5000); await shot('20_room'); console.log('near', await p.evaluate(() => JAX.chim.near()));
+  if (!process.env.NOUP) { await p.evaluate(() => { JAX.chim.CHIM.dbgT = 0; JAX.chim.go(); }); await W(600); i = 21;
+    for (const T of (process.env.SEQU || '.25,.6,.9,1.3,1.7,2.1,2.5,2.9').split(',').map(Number)) await at(T, String(i++) + '_up');
+    await p.evaluate(() => { JAX.chim.CHIM.dbgT = null; }); await W(4000); await shot('40_back'); }
+  if (process.env.PROBE) console.log('PROBE', JSON.stringify(await p.evaluate(() => { const C = JAX.chim.CHIM, f = C.chIn, v = new (JAX.THREE.Vector3)(); f.getWorldPosition(v); return { vis: f.visible, pvis: C.H.pocket.visible, par: f.parent === C.H.pocket, wp: v.toArray(), kids: f.children.map(c => [c.type, c.visible, c.material.side, c.geometry.attributes.position.count, c.frustumCulled]), cam: JAX.chim.R && null }; })));
+  console.log('errors', errs.slice(0, 6)); await b.close(); srv.kill(); process.exit(0); })().catch(e => { console.error(e); srv.kill(); process.exit(1); });

@@ -41,6 +41,7 @@
 05zh_filter
 05zi_colour
 05zj_atmos
+05zz_chimney
 06_audio_input
 07_player
 07b_wallrun

@@ -63,6 +63,7 @@ function update(dt) {
   if (selecting || player.kd || player.readyT > 0 || WARMUP.hold) { input.move.set(0, 0); /* readyT: READY... GO! after a respawn (12b) */ input.aiming = input.firing = input.jump = input.roll = input.swing = false; throwReq.set(0, 0, 0); }
   const P = player; P.dtLast = dt;
   try { jetPre(P, dt); } catch (e) { if (!JETV.err) { JETV.err = 1; console.warn('jet', e); } } /* (05q) THE JET: parked in the city; the ride eats the sticks first */
+  try { if (typeof chimPre === 'function') chimPre(P, dt); } catch (e) {} /* (05zz, lane F) DOWN THE CHIMNEY: the house, its button, the squeeze owns the sticks */
   if (BIKE.on || BIKE.city) { try { bikePre(P, dt); } catch (e) { if (!BIKE.err) { BIKE.err = 1; console.warn('bike', e); } } } /* (05m) ?sb=bike: the ride eats the sticks first; she sits on it */
   gravTick(dt, P); // (build 224/226) the gravity field: off the flat world she moves in the LOCAL frame of the face she is on (00b_gravity). FLAT: returns at once
   if (typeof bcamOwn === 'function' && bcamOwn()) bcamYaw(P, dt); else { const dY = (input.turn || 0) * CTRL.rate * dt * camTurnDir(); camYaw += dY; const R = pads.R; if (R.id !== null) { R.turnT = (R.turnT || 0) + dt; if (R.turnT < SWK.win) R.turnAcc = (R.turnAcc || 0) + dY; else R.turnAcc = 0; } } /* (06 SWK) a young touch's turn is kept on account: a swipe gives it back */ // default: stick right swings the view right; the ⇄ button flips it
