@@ -352,7 +352,7 @@ function jvDropPt(out) { const J = JETV; if (J.glb && J.drop) { J.root.updateMat
 function jvBombDrop() { const J = JETV; if (!J.ride || flipMountActive() || J.bombT > 0) return false; J.bombT = JV.bombCd; J.drops++;
   const kind = slbNext(); if (kind !== 'gift') SLBOMB.n++; else J.gifts = (J.gifts || 0) + 1; let b = J.bombs.find(x => !x.live && !(x.sitT > 0) && x.kind === kind); if (!b) { const m = slbMesh(kind); scene.add(m); b = { m, v: new THREE.Vector3(), live: false, kind }; J.bombs.push(b); }
   if (kind === 'orn') { b.col = SLBOMB.cols[(SLBOMB.n >> 1) % SLBOMB.cols.length]; b.m.userData.ball.material.color.setHex(b.col); }
-  b.live = true; b.age = 0; b.bnc = 0; b.sitT = 0; b.m.visible = true; jvDropPt(b.m.position); b.m.rotation.set(rand(-.3, .3), rand(0, 6.28), 0); b.v.copy(J.vel).add(_jvA.set(0, -2, 0)); try { sfxSet('clang', .3, .5, .6); } catch (e) {} try { if (typeof jvSnd === 'function') jvSnd('bomb'); } catch (e) {} /* (sound, 05v) the whistle */ return true; }
+  b.live = true; b.age = 0; b.bnc = 0; b.sitT = 0; b.m.visible = true; jvDropPt(b.m.position); b.m.rotation.set(rand(-.3, .3), rand(0, 6.28), 0); b.v.copy(J.vel).add(_jvA.set(0, -2, 0)); slnDropSend(b); try { sfxSet('clang', .3, .5, .6); } catch (e) {} try { if (typeof jvSnd === 'function') jvSnd('bomb'); } catch (e) {} /* (sound, 05v) the whistle */ return true; }
 function slbBoom(p, b) { if (b.kind === 'milk') { try { if (typeof jugShatter === 'function') jugShatter(p.clone()); } catch (e) {} return; }
   try { for (let i = 0; i < SLBOMB.shards; i++) spawnDebris(p.x, p.y + .2, p.z, rand(-6, 6), rand(3, 8), rand(-6, 6), i % 3 ? b.col : 0xd8a030, rand(.04, .1), rand(.7, 1.3), 14);
     for (let i = 0; i < SLBOMB.glitter; i++) puff(p.clone(), new THREE.Vector3(rand(-1, 1), rand(.3, 1.6), rand(-1, 1)).multiplyScalar(rand(3, 7)), rand(.12, .25), .1, .7, i % 2 ? 0xfff2c0 : b.col, 0xffffff, true, 1, 3);
@@ -524,6 +524,7 @@ function jetPre0(P, dt) { const J = JETV; try { if (typeof rideExitTick === 'fun
   if (J.ride) { J.seat.getWorldPosition(_jvA); P.pos.copy(_jvA); P.pos.y -= .9; P.vel.set(0, 0, 0); P.yaw = J.yaw; P.grounded = true; P.air = 0; P.jumps = 0; P.rollT = 0; P.slideT = 0; camYaw = J.yaw; } }
 function jetPost0(cam, P, dt) { const J = JETV; if (!J.root || selecting || !J.on) return; if (J.state === 'dead' && performance.now() - (J.deadAt || 0) > JV.respawn * 1000) jvPark(false); jvPrompt(); jvAutoUI(); slbChipTick();
   if (J.state !== 'dead') { jvJoints(dt); jvGlbJoints(); jvOrient(); }
+  try { if (SLGHOST.length) slnDropTick(dt); } catch (e) {}
   if (!J.ride) { if (J.ret && J.ret.visible) { J.ret.visible = false; J.magSlow = 1; } camEaseApply(cam, dt, 'jet'); return; }
   if (!flipMountTick(P, dt, jvSeatTarget(_jvA), J.root.quaternion)) jvPose(P);
   if (J.retEl) { const on = JV.ctl3 > 0 && !flipMountActive() && !(JV.retD && JV.ctl3 >= 2); if ((J.retEl.style.display === 'block') !== on) J.retEl.style.display = on ? 'block' : 'none'; }   /* (C / D: the DEPTH reticle below; B keeps the screen ring) */
@@ -584,15 +585,45 @@ function slnMake(glb) { const J = JETV; if (!J.root) return null; const R = J.ro
   R.traverse(o => { if (o.isMesh && o.material && o.material.uniforms && o.material.uniforms.uK) C.flames.push(o); });
   scene.add(R); return C; }
 function slnIn(P, v, dt) { const id = String(P.id != null ? P.id : P.pid != null ? P.pid : P); let C = SLNET.clones.get(id);
-  if (!v) { if (C) C.root.visible = false; return; }
+  if (!v) { if (C) { C.root.visible = false; slnSndFree(C); } return; }
   if (C && C.glb !== !!v.g && JETV.glb === !!v.g) { scene.remove(C.root); C = null; }   /* the local model changed (the GLB landed): rebuild the clone */
   if (!C) { C = slnMake(!!v.g && JETV.glb); if (!C) return; C.id = id; SLNET.clones.set(id, C); }
   C.seen = performance.now(); C.v = v; const R = C.root; R.visible = true; const k = C.first ? 1 : 1 - Math.exp(-SLNET.k * dt); C.first = false;
   C.p.set(v.p[0], v.p[1], v.p[2]); R.position.lerp(C.p, k);
   _snE.set(-v.pi, v.y, -v.b); _snQ.setFromEuler(_snE); R.quaternion.slerp(_snQ, k);
   if (v.j && C.glb && C.bL && v.j.length >= 8) { C.bL.quaternion.slerp(_snQ.fromArray(v.j, 0), k); C.bR.quaternion.slerp(_snQ.fromArray(v.j, 4), k); if (C.sack) { C.sack.rotation.y = v.j[8]; C.sack.rotation.z = v.j[9]; } }
+  try { slnSnd(C, v); } catch (e) {}
   const t = performance.now() / 1000; for (const f of C.flames) { const u = f.material.uniforms; u.uT.value = t; u.uK.value += ((v.t || 0) - u.uK.value) * k; f.visible = u.uK.value > .02; if (f.userData.len) f.scale.z = f.userData.len * (.45 + .55 * u.uK.value) * (1 + Math.sin(t * 23 + f.id) * .07); } }
 function slnSweep() { if (!SLNET.clones.size) return; const live = typeof NET !== 'undefined' && NET.on ? NET.peers : {};
-  for (const [id, C] of SLNET.clones) { if (live[id] && performance.now() - (C.seen || 0) < 4000) continue; scene.remove(C.root); SLNET.clones.delete(id); } }
+  for (const [id, C] of SLNET.clones) { if (live[id] && performance.now() - (C.seen || 0) < 4000) continue; slnSndFree(C); scene.remove(C.root); SLNET.clones.delete(id); } }
 setTimeout(() => { if (typeof NETX === 'undefined') return; NETX.out.sl = slnOut; NETX.in.sl = slnIn; }, 0);
 setInterval(() => { try { slnSweep(); } catch (e) {} }, 1000);
+// ---- (MP 2) THE DROPS ON THE OTHER PHONES: a bomb / jug / present leaving the bay sends 'sb' (where, its velocity, kind, an ornament's colour); the
+// others draw a GHOST falling on the same arc (visual only: the blast comes through netBoom, the jug's shatter through 09j 'jg', a delivery through 12w).
+// A ghost bomb / jug goes on its first touch; a ghost present bounces once and sits DELIVER.sitT s, like the real one.
+const SLGHOST = [];
+function slnDropSend(b) { try { if (typeof NET === 'undefined' || !NET.on || NET.myId == null || NET.replay) return; const r2 = v => Math.round(v * 100) / 100, p = b.m.position;
+    netEv('sb', { p: [r2(p.x), r2(p.y), r2(p.z)], v: [r2(b.v.x), r2(b.v.y), r2(b.v.z)], k: b.kind, c: b.col || 0 }); } catch (e) {} }
+function slnDropIn(m) { const kind = m.k === 'gift' || m.k === 'milk' ? m.k : 'orn'; let G = SLGHOST.find(g => !g.live && !(g.sitT > 0) && g.kind === kind);
+  if (!G) { G = { m: slbMesh(kind), v: new THREE.Vector3(), kind }; scene.add(G.m); SLGHOST.push(G); }
+  if (kind === 'orn' && G.m.userData.ball && m.c) G.m.userData.ball.material.color.setHex(m.c);
+  G.live = true; G.age = 0; G.bnc = 0; G.sitT = 0; G.m.visible = true; G.m.position.set(m.p[0], m.p[1], m.p[2]); G.v.set(m.v[0], m.v[1], m.v[2]); try { if (typeof jvSnd === 'function') jvSnd('bomb'); } catch (e) {} }
+function slnDropTick(dt) { for (const G of SLGHOST) { if (G.sitT > 0) { G.sitT -= dt; if (G.sitT <= 0) G.m.visible = false; } if (!G.live) continue; G.age += dt; G.v.y -= 18 * dt; const p = G.m.position; p.addScaledVector(G.v, dt); G.m.rotation.x += dt * 3;
+    if (!(G.age > 8 || solidAt(p) || p.y <= floorBelow(p.x, p.z, p.y + 1) + .15)) continue;
+    if (G.kind !== 'gift') { G.live = false; G.m.visible = false; continue; }
+    if (!G.bnc && G.age < 8) { G.bnc = 1; p.y = Math.max(p.y, floorBelow(p.x, p.z, p.y + 1) + .2); G.v.set(G.v.x * .4, Math.abs(G.v.y) * .3 + 1.5, G.v.z * .4); continue; }
+    G.live = false; G.sitT = typeof DELIVER !== 'undefined' ? DELIVER.sitT : 20; p.y = floorBelow(p.x, p.z, p.y + 1) + .19; G.m.rotation.set(0, G.m.rotation.y, 0); } }
+/* a delivered present (12w): its ghost goes at once */
+function slnGiftGone(p) { for (const G of SLGHOST) if (G.kind === 'gift' && (G.live || G.sitT > 0) && G.m.position.distanceTo(p) < 3) { G.live = false; G.sitT = 0; G.m.visible = false; } }
+setTimeout(() => { if (typeof netEvent3 === 'function') netEvent3 = (f => function (P, m) { if (m && m.e === 'sb') { try { if (m.p && m.v) slnDropIn(m); } catch (e) {} return; } return f.apply(this, arguments); })(netEvent3); }, 0);
+// ---- (MP 3) A PEER's SLEIGH SOUNDS: the same recorded thruster loop + sleigh bells as our own (05q_sleighsnd), driven by that peer's streamed throttle +
+// speed (sl.t / sl.s), only while it flies (ridden or on autopilot), faded by its distance from our camera; freed when it parks, hides or leaves.
+function slnSnd(C, v) { let ac; try { ac = audio(); } catch (e) { return; } if (!ac || ac.state !== 'running') return;
+  const fly = !!(v.r || v.a) && C.root.visible, d = camera ? camera.position.distanceTo(C.root.position) : 0, near = clamp(1 - d / JSND.far, 0, 1);
+  if (!fly || near <= 0) { slnSndFree(C); return; }
+  if (!C.snd) { const g = ac.createGain(), bg = ac.createGain(); g.gain.value = 0; bg.gain.value = 0; g.connect(OUT()); bg.connect(OUT()); const src = sndLoop('loop_footjet', g), bs = sndLoop('sl_bells', bg); if (!src && !bs) { g.disconnect(); bg.disconnect(); return; } C.snd = { g, bg, src, bs }; }
+  const S = C.snd, t = ac.currentTime, sp = clamp((v.s || 0) / JV.vF, 0, 1), th = clamp(v.t || 0, 0, 1), n2 = near * near;
+  if (S.src) { S.src.playbackRate.setTargetAtTime(JSND.rate[0] + (JSND.rate[1] - JSND.rate[0]) * clamp(.6 * th + .4 * sp, 0, 1), t, .12); S.g.gain.setTargetAtTime(JSND.vol.engine * (JSND.gain[0] + (JSND.gain[1] - JSND.gain[0]) * th) * n2, t, .1); }
+  if (S.bs) { S.bg.gain.setTargetAtTime(JSND.vol.bells * (JSND.bellK[0] + (JSND.bellK[1] - JSND.bellK[0]) * Math.pow(sp, .8)) * n2, t, .15); S.bs.playbackRate.setTargetAtTime(JSND.bellRate[0] + (JSND.bellRate[1] - JSND.bellRate[0]) * sp, t, .2); } }
+function slnSndFree(C) { const S = C && C.snd; if (!S) return; C.snd = null; try { const ac = audio(), t = ac.currentTime; S.g.gain.setTargetAtTime(0, t, .08); S.bg.gain.setTargetAtTime(0, t, .08); setTimeout(() => { try { if (S.src) S.src.stop(); if (S.bs) S.bs.stop(); S.g.disconnect(); S.bg.disconnect(); } catch (e) {} }, 400); } catch (e) {} }
+setTimeout(() => { if (window.JAX && window.JAX.sleigh) Object.assign(window.JAX.sleigh, { SLNET, SLGHOST }); }, 0);
