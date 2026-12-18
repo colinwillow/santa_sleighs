@@ -304,6 +304,7 @@ function animate(dt, moveLocal, speed01) {
   P.posed = !!pk; P.posedRpg = pk === 'pose_rpg';
   P.skIdle = skIdle; /* (05z SKST: the plain-stand pass) */
   P.holdUp = holdUp && !skIdle; /* (1667) the skate idle: the gun down at her side, no arm IK raising it */
+  if (typeof gatUpper === 'function') gatUpper(P, up, over); /* (Santa, 09k) the Gatling's baked hip carry owns the upper layer while it is out */
   // smooth each layer's weights, then normalise each to one (a zero sum would show the bind pose)
   // BLENDS (his, build 54: "none of the animations are blending... every animation should blend the end of its sequence into the next"):
   // the rates were 24-45 (a ~.05-.1 s near-cut); now every change is a crossfade of ~.2-.3 s (damp rate k: ~95% at 3/k s). Entering a
@@ -335,7 +336,7 @@ function animate(dt, moveLocal, speed01) {
     else if (n === 'dance') t = (t + dt * DANCEB.rate()) % d;
     else if (n === 'groove' || n === 'happy') t = (t + dt * (n === 'groove' ? danceSpeed(rc && rc.danceKey ? rc.danceKey.groove : '') : 1)) % d; /* (MORE DANCES) at their own tempo */ /* (769) the title dance: on its own clock, at the song's tempo (a jig sets its slice above) */
     else if (n === 'idle' || n === 'p_idle') t = d * (.5 - .5 * Math.cos(Math.PI * clock / d));
-    else if (n === 'calm' || n === 'idle2') t = (t + dt) % d;
+    else if (n === 'calm' || n === 'idle2' || n === 'gat_idle' || n === 'gat_fire') t = (t + dt) % d; /* (Santa) the Gatling hold clips loop */
     else if (rc && rc.loopPose && rc.loopPose[n]) t = (t + dt) % d; /* (build 660) his own stance clips loop */
     else if (n === 'swap') t = P.swapT < SWAP.half ? SWAP.from + P.swapT * SWAP.speed : Math.max(SWAP.from, SWAP.peak - (P.swapT - SWAP.half) * SWAP.speed);
     else if (n === 'throw') t = P.throwT < THROW.end ? THROW.cock + P.throwT * THROW.speed : Math.min(P.cockT || 0, THROW.cock);

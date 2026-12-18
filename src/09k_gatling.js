@@ -72,11 +72,11 @@ setTimeout(() => {
 // Kept centred on purpose: shifted right, the left hand crosses his belly. `barrels` spins about its local X with the spin; rounds + the flash leave the
 // file's own `muzzle`; brass from its `eject`. Runs LAST in the pose chain (after 09 rpgRestIK). The stand-in above is only the fallback while it loads.
 // GUN POSE SANDBOX (perf PLAYER & MOVES: GATLING POSE): sliders for every GPOSE number, saved (santa.gatpose), EXPORT copies them as JSON for the defaults.
-/* (b155, his playtest: the two-hand IK hold "cuts through his body, forced") mount: 1 = the gun RIDES HIS RIGHT-HAND MOUNT where the hidden MG sits (its grip on the
-   MG's origin, the barrel along his aim: yaw + the rounds' pitch), the rifle clip poses both arms, no collarbone swing, no IK. mf / mu / ms nudge it in the mount's frame (along the barrel / up /
+/* (b155, his playtest: the two-hand IK hold "cuts through his body, forced") mount: 1 = the gun RIDES HIS RIGHT-HAND MOUNT where the hidden MG sits (its grip = the
+   file's origin, on weapon_root_right, aimed by the mount), lane B's baked hold clips pose the arms (gatUpper), no collarbone swing, no IK. mf / mu / ms nudge it in the mount's frame (along the barrel / up /
    side). mount: 0 = the old body-pinned two-hand IK hold (an A/B only). Lane B's baked Gatling hold clips replace the clip pose when they land. */
-const GPOSE_DEF = { mount: 1, mf: 0, mu: 0, ms: 0, f: .2, u: .08, s: 0, yaw: 0, pitch: 0, roll: 0, scale: 1, reachK: 1, elbowR: .55, elbowL: .55, elbowDown: .6, noChest: 1, clav: .5 };
-const GPOSE = Object.assign({}, GPOSE_DEF, (() => { try { return JSON.parse(localStorage.getItem('santa.gatpose2') || '{}') || {}; } catch (e) { return {}; } })());
+const GPOSE_DEF = { mount: 1, mf: 0, mu: 0, ms: 0, pitchK: .5, pitchMax: .3, clips: 1, f: .2, u: .08, s: 0, yaw: 0, pitch: 0, roll: 0, scale: 1, reachK: 1, elbowR: .55, elbowL: .55, elbowDown: .6, noChest: 1, clav: .5 };
+const GPOSE = Object.assign({}, GPOSE_DEF, (() => { try { return JSON.parse(localStorage.getItem('santa.gatpose3') || '{}') || {}; } catch (e) { return {}; } })());
 const GATM = { file: './models/guns/gatling.glb', root: null, barrels: null, pts: {}, ok: false, bones: null, rec: null };
 const _gmV = new THREE.Vector3(), _gmF = new THREE.Vector3(), _gmR = new THREE.Vector3(), _gmU = new THREE.Vector3(0, 1, 0), _gmX = new THREE.Vector3(), _gmZ = new THREE.Vector3(), _gmM = new THREE.Matrix4(), _gmQ = new THREE.Quaternion(), _gmE = new THREE.Euler(), _gmT = new THREE.Vector3(), _gmP = new THREE.Vector3(), _gmQ2 = new THREE.Quaternion(), _gmS = new THREE.Vector3();
 function gatModelLoad() { if (GATM.loading || typeof gltfLoader === 'undefined') return; GATM.loading = 1; gltfLoader.load(GATM.file + '?v=' + BUILD, g => { try {
@@ -92,13 +92,14 @@ function gatHold() { const R = GATM.root; if (!R) return; if (!gatHoldOn()) { R.
   if (GPOSE.mount) { if (!GATM.pts.grip) { R.visible = false; return; }
     if (!GATM.mountB || GATM.mountRec !== RECS.santa) { GATM.mountB = null; GATM.mountRec = RECS.santa; B.RightHand.traverse(o => { if (!GATM.mountB && o.name === 'weapon_root_right') GATM.mountB = o; }); }
     const w = GATM.mountB || B.RightHand; model.updateMatrixWorld(true); w.getWorldPosition(_gmP);   /* the grip on his palm (the right-hand mount) */
-    /* the barrel points where he shoots: the last rounds' direction (yaw + the aim pitch) while firing, else level along his facing; smoothed (the spread jitters) */
-    const P = player, now = performance.now(), dt = Math.min(.1, (now - (GAT.hT || now)) / 1000); GAT.hT = now; _gmF.set(Math.sin(P.yaw), 0, Math.cos(P.yaw));
-    if (GAT.aimD && now - (GAT.aimT || 0) < 350) _gmF.copy(GAT.aimD); if (!GAT.bd) GAT.bd = _gmF.clone(); else GAT.bd.lerp(_gmF, 1 - Math.exp(-14 * dt)).normalize();
-    _gmX.copy(GAT.bd).negate(); _gmZ.crossVectors(_gmX, _gmU).normalize(); _gmT.crossVectors(_gmZ, _gmX).normalize(); _gmM.makeBasis(_gmX, _gmT, _gmZ); R.quaternion.setFromRotationMatrix(_gmM);   /* the file's barrel is -X, top +Y */
-    R.quaternion.multiply(_gmQ.setFromEuler(_gmE.set(GPOSE.roll, GPOSE.yaw, GPOSE.pitch))); R.scale.setScalar(GPOSE.scale);
-    if (!GATM.gripL) { R.updateMatrixWorld(true); GATM.gripL = R.worldToLocal(GATM.pts.grip.getWorldPosition(new THREE.Vector3())).divideScalar(GPOSE.scale || 1); }   /* the grip in the gun's own frame */
-    _gmV.copy(GATM.gripL).multiplyScalar(GPOSE.scale).applyQuaternion(R.quaternion); _gmT.set(-GPOSE.mf, GPOSE.mu, GPOSE.ms).applyQuaternion(R.quaternion);
+    /* (lane B b142 GUN MOUNT STANDARD) the gun's origin IS its grip: it takes weapon_root_right's own transform (the baked hip carry aims it), plus at most a
+       light aim pitch (GPOSE.pitchK of the rounds' vertical angle, capped at GPOSE.pitchMax) about his right axis while firing */
+    w.getWorldQuaternion(R.quaternion); w.getWorldScale(_gmS); const now = performance.now(), dt = Math.min(.1, (now - (GAT.hT || now)) / 1000); GAT.hT = now;
+    const want = GAT.aimD && now - (GAT.aimT || 0) < 350 ? clamp(Math.asin(clamp(GAT.aimD.y, -1, 1)) * GPOSE.pitchK, -GPOSE.pitchMax, GPOSE.pitchMax) : 0;
+    GAT.pit = (GAT.pit || 0) + (want - (GAT.pit || 0)) * (1 - Math.exp(-10 * dt)); _gmF.set(Math.sin(P.yaw), 0, Math.cos(P.yaw)); _gmZ.crossVectors(_gmF, _gmU).normalize();
+    if (Math.abs(GAT.pit) > 1e-4) R.quaternion.premultiply(_gmQ2.setFromAxisAngle(_gmZ, GAT.pit));
+    R.quaternion.multiply(_gmQ.setFromEuler(_gmE.set(GPOSE.roll, GPOSE.yaw, GPOSE.pitch))); R.scale.setScalar(GPOSE.scale * (_gmS.x || 1));   /* as a child of the mount would be */
+    _gmV.set(0, 0, 0); _gmT.set(-GPOSE.mf, GPOSE.mu, GPOSE.ms).applyQuaternion(R.quaternion);
     R.position.copy(_gmP).sub(_gmV).add(_gmT); if (GATM.barrels) GATM.barrels.rotation.x = GAT.spinA; R.visible = true; R.updateMatrixWorld(true); return; }
   model.updateMatrixWorld(true); B.Spine1.getWorldPosition(_gmP);
   _gmF.set(Math.sin(P.yaw), 0, Math.cos(P.yaw)); _gmR.set(-Math.cos(P.yaw), 0, Math.sin(P.yaw));
@@ -113,6 +114,11 @@ function gatHold() { const R = GATM.root; if (!R) return; if (!gatHoldOn()) { R.
   if (GATM.pts.grip && B.RightArm && B.RightForeArm) { GATM.pts.grip.getWorldPosition(_gmT); _gmV.copy(_gmR).multiplyScalar(GPOSE.elbowR).addScaledVector(_gmU, -GPOSE.elbowDown); ik2(B.RightArm, B.RightForeArm, B.RightHand, _gmT.lerp(B.RightHand.getWorldPosition(new THREE.Vector3()), 1 - GPOSE.reachK), _gmV); }
   if (GATM.pts.grip_l && B.LeftArm && B.LeftForeArm) { GATM.pts.grip_l.getWorldPosition(_gmT); _gmV.copy(_gmR).multiplyScalar(-GPOSE.elbowL).addScaledVector(_gmU, -GPOSE.elbowDown); ik2(B.LeftArm, B.LeftForeArm, B.LeftHand, _gmT.lerp(B.LeftHand.getWorldPosition(new THREE.Vector3()), 1 - GPOSE.reachK), _gmV); }
   model.updateMatrixWorld(true); }
+/* (lane B b142) THE HOLD CLIPS: while the Gatling is out, gat_idle owns the UPPER layer (Spine and up) at weight 1 over whatever the legs play; gat_fire while
+   firing (the engine's own crossfade). Skipped during an overlay move (roll / melee / throw / swap / hit) so those still read. GPOSE.clips 0 = the A/B without them */
+const GATUP_OK = new Set(['jump', 'fall', 'float', 'land']);
+function gatUpper(P, up, over) { if (!GPOSE.clips || !GPOSE.mount || !gatHoldOn() || !act.gat_idle || (over && !GATUP_OK.has(over))) return;
+  const f = !!(input.firing && act.gat_fire); for (const k in up) up[k] = 0; up[f ? 'gat_fire' : 'gat_idle'] = 1; }
 function gatMuzzleW(out) { if (!(GATM.root && GATM.root.visible && GATM.pts.muzzle)) return null; return GATM.pts.muzzle.getWorldPosition(out); }
 setTimeout(() => {
   if (typeof rpgRestIK === 'function') rpgRestIK = (f => function () { const r = f.apply(this, arguments); try { gatHold(); } catch (e) { if (!GATM.err) { GATM.err = 1; console.warn('[gatling] hold', e); } } return r; })(rpgRestIK);
@@ -120,14 +126,14 @@ setTimeout(() => {
   if (typeof safeMuzzle === 'function') safeMuzzle = (f => function (m, dir, side) { const r = f.apply(this, arguments); try { if (gatHoldOn() && gatMuzzleW(_gmV)) { m.copy(_gmV); return m; } } catch (e) {} return r; })(safeMuzzle);
   /* the aim layer's chest turn (09 aimChest) lines up the HAND-held gun's barrel; with the posed gun up it only twists his shoulders off the grips */
   if (typeof aimSplitTurn === 'function') aimSplitTurn = (f => function (fix) { if (gatHoldOn() && GPOSE.noChest && !GPOSE.mount) return; return f.apply(this, arguments); })(aimSplitTurn);
-  if (window.JAX) window.JAX.gatm = { GATM, GPOSE, hold: gatHoldOn };
+  if (window.JAX) window.JAX.gatm = { GATM, GPOSE, hold: gatHoldOn, upW: () => Object.fromEntries(Object.keys(W).filter(k => W[k].up > .05).map(k => [k, +W[k].up.toFixed(2)])), hasClips: () => !!(act.gat_idle && act.gat_fire) };
   if (typeof perfRow === 'function') { const b = document.createElement('button'); b.textContent = 'GATLING POSE (sliders: the gun + the hand targets; EXPORT)'; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); gposePanel(); }); perfRow('PLAYER & MOVES', b); }
 }, 0);
 // ---- the GUN POSE SANDBOX: a small panel of sliders over the game (it keeps running behind, so the hold is set on the live pose)
-function gposeSave() { try { localStorage.setItem('santa.gatpose2', JSON.stringify(GPOSE)); } catch (e) {} }
+function gposeSave() { try { localStorage.setItem('santa.gatpose3', JSON.stringify(GPOSE)); } catch (e) {} }
 function gposePanel() { let el = document.getElementById('gpose'); if (el) { el.remove(); return; } el = document.createElement('div'); el.id = 'gpose';
   el.style.cssText = 'position:fixed;left:calc(env(safe-area-inset-left) + 8px);top:calc(env(safe-area-inset-top) + 70px);z-index:60;width:min(78vw,300px);padding:8px 10px;background:rgba(10,6,22,.86);border:1px solid #2ff;border-radius:10px;font:700 11px/1.3 system-ui,sans-serif;color:#cff;touch-action:none';
-  const R = { mount: [0, 1, 1, 'ON HIS RIGHT-HAND MOUNT (1) / OLD BODY-PINNED IK (0)'], mf: [-.4, .4, .01, 'MOUNT: ALONG THE BARREL (m)'], mu: [-.3, .3, .01, 'MOUNT: UP (m)'], ms: [-.3, .3, .01, 'MOUNT: SIDE (m)'], f: [-.2, .7, .01, 'OLD: FORWARD of Spine1 (m)'], u: [-.4, .4, .01, 'UP (m)'], s: [-.35, .35, .01, 'SIDE (m, + = his right)'], yaw: [-.8, .8, .01, 'YAW (rad)'], pitch: [-.8, .8, .01, 'PITCH (rad, + = muzzle up)'], roll: [-.8, .8, .01, 'ROLL (rad)'],
+  const R = { mount: [0, 1, 1, 'ON HIS RIGHT-HAND MOUNT (1) / OLD BODY-PINNED IK (0)'], clips: [0, 1, 1, "LANE B'S HOLD CLIPS (1) / THE RIFLE CLIP (0)"], pitchK: [0, 1, .01, 'AIM PITCH ON THE GUN (x the rounds)'], pitchMax: [0, .8, .01, 'AIM PITCH CAP (rad)'], mf: [-.4, .4, .01, 'MOUNT: ALONG THE BARREL (m)'], mu: [-.3, .3, .01, 'MOUNT: UP (m)'], ms: [-.3, .3, .01, 'MOUNT: SIDE (m)'], f: [-.2, .7, .01, 'OLD: FORWARD of Spine1 (m)'], u: [-.4, .4, .01, 'UP (m)'], s: [-.35, .35, .01, 'SIDE (m, + = his right)'], yaw: [-.8, .8, .01, 'YAW (rad)'], pitch: [-.8, .8, .01, 'PITCH (rad, + = muzzle up)'], roll: [-.8, .8, .01, 'ROLL (rad)'],
     scale: [.6, 1.6, .01, 'SCALE'], reachK: [0, 1, .01, 'HANDS ON THE GRIPS (0 = the clip, 1 = full IK)'], elbowR: [-1, 1.5, .01, 'RIGHT ELBOW OUT'], elbowL: [-1, 1.5, .01, 'LEFT ELBOW OUT'], elbowDown: [-1, 1.5, .01, 'ELBOWS DOWN'], clav: [0, 1, .01, 'SHOULDERS REACH (collarbones toward the grips)'] };
   for (const k in R) { const [a, b, st, nm] = R[k], row = document.createElement('label'); row.style.cssText = 'display:block;margin:3px 0'; const v = document.createElement('span'), i = document.createElement('input');
     i.type = 'range'; i.min = a; i.max = b; i.step = st; i.value = GPOSE[k]; i.style.cssText = 'width:100%'; const lab = () => v.textContent = nm + ': ' + (+GPOSE[k]).toFixed(2); lab();

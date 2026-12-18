@@ -160,7 +160,7 @@ const CHARS_ALL = [ /* (1371) the FULL list: a hidden hero can still lend its cl
   { id: 'gillie', name: 'GILLIE', hidden: 1, file: './models/characters/gillie.glb?v=' + BUILD },
   // (build 759) CYANIDE BASE: his newer CYANIDE with his OWN cloth rig (cyanide_base.glb: front + back chains, thigh colliders) -- the borrowed-clip path like CYANIDE
   /* (SANTA b108) NO-COAT SANTA (his pick, lane B b107; was TOUGH SANTA in b105) (models/characters/SANTA.md): his own 26 clips, so no clipsFrom / armOut; 1.75 m (headY 1.42 = v1's 2.0 m). First = the default pick */
-  { id: 'santa', name: 'SANTA', hairChains: ['hat_01'], /* (lane B) his floppy hat: hat_01 > 02 > 03 > hat_tip on the hair chain sim */ voice: 'brute', file: './models/characters/santa_nocoat.glb?v=' + BUILD, headY: 1.24, heft: 1.6 },
+  { id: 'santa', name: 'SANTA', extraClips: ['gat_idle', 'gat_fire'], /* (lane B b142) his Gatling hip-carry, baked on his rig: played on the upper layer by 09k gatUpper */ hairChains: ['hat_01'], /* (lane B) his floppy hat: hat_01 > 02 > 03 > hat_tip on the hair chain sim */ voice: 'brute', file: './models/characters/santa_nocoat.glb?v=' + BUILD, headY: 1.24, heft: 1.6 },
   /* (SANTA b123) THE ELF GIRLS, lane D (models/characters/ELVES.md): own 59 clips, 1.575 m in the file (an own-clip hero plays at the file's size; headY informational) */
   { id: 'elf_red', name: 'RED ELF', voice: 'cute', file: './models/characters/elf_red.glb?v=' + BUILD, headY: 1.24 },
   { id: 'elf_brown', name: 'BROWN ELF', voice: 'cute', file: './models/characters/elf_brown.glb?v=' + BUILD, headY: 1.30 },
@@ -1818,7 +1818,7 @@ function loadChar1(def, srcRec) {
     /* (1562, his title deaths: the JS heap swung to 117-256 MB flipping heroes -- each landing built all 62 clip pairs: retarget, mirror, seam, two halves +
        actions) CLIP LAZY: on the select screen only CLIPLAZY.title are built (the title plays idle + its own dance); the rest are built when the hero is first
        needed in play (heroClipsFull: the play loader, or loadChar outside the title), time-sliced the same way. Perf PERFORMANCE: HERO CLIPS ON SELECT. */
-    const lazy = CLIPLAZY.on && selecting, first = lazy ? CLIPS.filter(n => CLIPLAZY.title.includes(n)) : CLIPS, later = lazy ? CLIPS.filter(n => !CLIPLAZY.title.includes(n)) : [];
+    const CL = def.extraClips ? CLIPS.concat(def.extraClips.filter(n => gltf.animations.some(a => a.name === n))) : CLIPS; /* (Santa) a hero's own extra clips (def.extraClips) */ const lazy = CLIPLAZY.on && selecting, first = lazy ? CL.filter(n => CLIPLAZY.title.includes(n)) : CL, later = lazy ? CL.filter(n => !CLIPLAZY.title.includes(n)) : [];
     const sliced = async L => { let t0 = performance.now(); for (const name of L) { await clipStep(name); if (CLIPSLICE.on && performance.now() - t0 > CLIPSLICE.ms) { await clipYield(); t0 = performance.now(); } } };
     if (later.length) { rec.clipRest = () => sliced(later); CLIPLAZY.lazy++; }
     (async () => { await sliced(first); rest(); })().catch(e => { console.warn(def.id, 'clip setup', e); fail(e); });
