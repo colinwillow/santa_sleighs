@@ -1,6 +1,6 @@
 /* ===== 12w_deliver: SAFE HOUSES + PRESENT DELIVERY (DESIGN.md, 'Deliver = drop presents at safe houses'). Lane E.
    Step 1 (b141): SAFE HOUSES. As the city streams in, every generated building (02 megaEmit: its tiles, door faces and roof) is recorded; a
-   spread-out few (DELIVER.p of the candidates, none within DELIVER.gap of another, none with a snowman within DELIVER.clearR) become SAFE
+   spread-out few (MP 4: picked the same on every phone, by chunk + position hashes: see safeTick) become SAFE
    HOUSES: warm lit window panes on every outside face, a wreath + a warm lamp over each door, a floating PRESENT icon over the roof, a gold
    TARGET RING on the roof (the chimney target: the top of a tile roof, or the deck of the tallest tile), and a present glyph on the minimap.
    Outside only (lane F makes the one house you go into). Records: SAFEH[i] = { sid, ch, x, z, roof, ring, doors, g, ... }; they go with
@@ -19,9 +19,8 @@
    Debug: JAX.deliver. ===== */
 const DELIVER = {
   on: (() => { try { return localStorage.getItem('santa.safehouses') !== '0'; } catch (e) { return true; } })(),
-  p: .7,             /* share of the candidate buildings that become safe houses (before the gap rule) */
-  gap: 46,            /* no safe house within this of another (m) */
-  clearR: 12,         /* a live snowman this close when the house is set up: not safe */
+  pChunk: .8,        /* (MP 4) a chunk's chance to hold a safe house (then: no edge-neighbour chunk with a lower passing hash) */
+  settle: 1.5,        /* s with no new building in a chunk before its safe house is picked */
   maxLv: 5,           /* candidates: at most this many levels (a short tower counts; no sky towers) */
   minTiles: 2,
   win: 0xffb55a,      /* the warm window glow */
@@ -60,6 +59,9 @@ function shRecord(Pl, out) { try {
     const st = Pl.st && Object.keys(MSTYLE).find(k => MSTYLE[k] === Pl.st), rec = { Pl, ch: CUR, sid: CUR && CUR.sids ? CUR.sids[CUR.sids.length - 1] : 0, x0, x1, z0, z1, x: (x0 + x1) / 2, z: (z0 + z1) / 2, lv, tiles: H.size, style: st || Pl.pal.name, hat: !!(Pl.st && Pl.st.hat), tower: !!Pl.tower };
     HOUSEC.push(rec); SAFEM.seen++; const k = rec.style + ' lv' + rec.lv + (rec.tower ? ' tower' : ''); (SAFEM.kinds || (SAFEM.kinds = {}))[k] = (SAFEM.kinds[k] || 0) + 1; } catch (e) { if (!SAFEM.recErr) { SAFEM.recErr = 1; console.warn('safehouse record', e); } } }
 megaEmit = (f => function (Pl, skip) { const r = f.apply(this, arguments); if (recording) shRecord(Pl, r); return r; })(megaEmit);   /* (city blocks pass their bridge skip set: still a building) */
+function shH(a, b) { return hash01((((a * 7919 + b * 104729) % 99991) + 99991) % 99991 + 3); }
+function shChunkOK(cx, cz) { const me = shH(cx, cz); if (me > DELIVER.pChunk) return false; for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const o = shH(cx + dx, cz + dz); if (o <= DELIVER.pChunk && o < me) return false; } return true; }
+function shScore(R) { return hash01(((Math.round(R.x * 2) * 73 + Math.round(R.z * 2) * 151) % 99991 + 99991) % 99991 + 7); }
 function shCandidate(R) { return R.lv <= DELIVER.maxLv && R.tiles >= DELIVER.minTiles && R.style !== 'ruin'; }
 function shSnowNear(x, z, r) { try { for (const G of golems) if (G && G.alive && G.snow && G.pos && Math.hypot(G.pos.x - x, G.pos.z - z) < r) return true; } catch (e) {} return false; }
 /* ---- the look */
@@ -102,15 +104,22 @@ function shBuild(R) { const g = new THREE.Group(); g.name = 'safehouse'; R.g = g
   const ic = new THREE.Sprite(new THREE.SpriteMaterial({ map: shPresentTex(), transparent: true, depthWrite: false, fog: false })); ic.renderOrder = 6; ic.position.set(R.roof.x, R.roof.y + DELIVER.iconY, R.roof.z); g.add(ic); R.icon = ic;
   const rm = SAFEM.ringMat || (SAFEM.ringMat = new THREE.MeshBasicMaterial({ color: DELIVER.ringCol, toneMapped: false, transparent: true, opacity: .8, depthWrite: false, side: THREE.DoubleSide }));
   const ring = new THREE.Mesh(new THREE.RingGeometry(R.roof.r * .8, R.roof.r, 32).rotateX(-Math.PI / 2), rm); ring.position.set(R.roof.x, R.roof.y + .04, R.roof.z); ring.renderOrder = 4; g.add(ring); R.ring = ring;
-  scene.add(g); R.safe = true; R.id = ++SAFEM.made; R.t = Math.random() * 9; SAFEH.push(R); }
+  R.hid = Math.round(R.x * 2) + ',' + Math.round(R.z * 2);   /* (MP) the house's id on every phone: its centre, half-metre grid */
+  scene.add(g); R.safe = true; R.id = ++SAFEM.made; { const dk = SAFEM.doneIds && SAFEM.doneIds.get(R.hid); if (dk) dvDoneLook(R, dk); } R.t = Math.random() * 9; SAFEH.push(R); }
 function shDrop(R) { const i = SAFEH.indexOf(R); if (i >= 0) SAFEH.splice(i, 1); if (R.g) { scene.remove(R.g); try { if (R.win) R.win.geometry.dispose(); R.ring.geometry.dispose(); R.icon.material.dispose(); } catch (e) {} R.g = null; } R.safe = false; }   /* (the wreath + the textures are shared: kept) */
 function shAlive(R) { return !!R.ch && chunks.get(R.ch.cx + ',' + R.ch.cz) === R.ch; }
 /* ---- every frame: pick new ones out of the freshly recorded, drop the unloaded, bob the icons */
 function safeTick(dt) { if (!DELIVER.on) { HOUSEC.length = 0; if (SAFEH.length) for (const R of SAFEH.slice()) shDrop(R); return; } if (typeof selecting !== 'undefined' && selecting) return;
   const no = SAFEM.no || (SAFEM.no = { gone: 0, kind: 0, roll: 0, gap: 0, snow: 0 });
-  for (let n = 0; n < 6 && HOUSEC.length; n++) { const R = HOUSEC.shift(); if (!shAlive(R)) { no.gone++; continue; } if (!shCandidate(R)) { no.kind++; continue; }
-    if (hash01((Math.round(R.x) * 73 + Math.round(R.z) * 151) % 99991 + 7) > DELIVER.p) { no.roll++; continue; }
-    if (SAFEH.some(S => Math.hypot(S.x - R.x, S.z - R.z) < DELIVER.gap)) { no.gap++; continue; } if (shSnowNear(R.x, R.z, DELIVER.clearR)) { no.snow++; continue; } shBuild(R); }
+  /* (MP 4) THE SAME SAFE HOUSES ON EVERY PHONE: nothing here depends on load order or on where the snowmen happen to be. A chunk may hold ONE safe house
+     when its own coordinate hash passes DELIVER.pChunk and no edge-neighbour chunk's passing hash is lower (a deterministic spread, ~45 m+ apart); in it, the
+     candidate building with the lowest position hash, picked once the chunk has stopped emitting buildings (DELIVER.settle s). The city itself is seeded. */
+  const now = performance.now(), PD = SAFEM.pend || (SAFEM.pend = new Map());
+  while (HOUSEC.length) { const R = HOUSEC.shift(); if (!shAlive(R)) { no.gone++; continue; } if (!shCandidate(R)) { no.kind++; continue; }
+    const k = R.ch.cx + ',' + R.ch.cz; let E = PD.get(k); if (!E) PD.set(k, E = { ch: R.ch, c: [], t: now }); E.c.push(R); E.t = now; }
+  for (const [k, E] of PD) { if (now - E.t < DELIVER.settle * 1000) continue; PD.delete(k); if (chunks.get(k) !== E.ch) { no.gone++; continue; }
+    if (!shChunkOK(E.ch.cx, E.ch.cz)) { no.roll += E.c.length; continue; }
+    let best = null; for (const R of E.c) { R.score = shScore(R); if (!best || R.score < best.score) best = R; } if (best) shBuild(best); }
   const cam = typeof camera !== 'undefined' ? camera : null;
   for (let i = SAFEH.length - 1; i >= 0; i--) { const R = SAFEH[i]; if (!shAlive(R)) { shDrop(R); continue; } R.t += dt;
     if (R.fam) { const F = R.fam; F.t += dt; const u = F.t < .35 ? F.t / .35 : 1, pop = F.t < .35 ? 1.25 * Math.sin(u * Math.PI / 2) : 1 + .05 * Math.sin(F.t * 8), fade = F.t > DELIVER.famT ? Math.max(0, 1 - (F.t - DELIVER.famT) / .6) : 1; F.m.scale.set(DELIVER.famS * 1.33 * pop, DELIVER.famS * pop, 1); F.m.material.opacity = fade; if (fade <= 0) { R.g.remove(F.m); F.m.material.dispose(); R.fam = null; } }
@@ -118,7 +127,7 @@ function safeTick(dt) { if (!DELIVER.on) { HOUSEC.length = 0; if (SAFEH.length) 
     const d = cam ? cam.position.distanceTo(R.icon.position) : 0, s = DELIVER.iconS * Math.max(1, d * DELIVER.iconGrow); R.icon.visible = d < DELIVER.iconFar;
     R.icon.scale.set(s, s, 1); R.icon.position.y = R.roof.y + DELIVER.iconY + Math.sin(R.t * 1.8) * .25; R.icon.material.rotation = Math.sin(R.t * 1.3) * .08;
     R.ring.scale.setScalar(1 + Math.sin(R.t * 3) * .06); }
-  if (SAFEM.ringMat) SAFEM.ringMat.opacity = .6 + .25 * Math.sin(performance.now() * .004); dvHud(false); dvFootTick(dt); }
+  if (SAFEM.ringMat) SAFEM.ringMat.opacity = .6 + .25 * Math.sin(performance.now() * .004); dvHud(false); dvFootTick(dt); try { dvNetTick(dt); } catch (e) {} }
 /* ---- DELIVERY: where a present touched down (p), 'drop' (the sleigh) or 'foot' (12w step 3) */
 function dvLand(p, how) { if (!DELIVER.on) return false; let best = null;
   for (const R of SAFEH) { if (R.done) continue; const rr = R.roof;
@@ -132,11 +141,11 @@ function dvFamTex() { if (SAFEM.fam) return SAFEM.fam; const c = document.create
     if (wave) { g.lineWidth = 11 * s; g.lineCap = 'round'; g.strokeStyle = '#2a140c'; g.beginPath(); g.moveTo(x + 22 * s, 192 - 80 * s); g.lineTo(x + 44 * s, 192 - 140 * s); g.stroke(); g.beginPath(); g.arc(x + 46 * s, 192 - 146 * s, 8 * s, 0, 6.283); g.fill(); } };
   guy(70, 1.15, false); guy(186, 1.1, true); guy(128, .8, true);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; SAFEM.fam = t; return t; }
-function dvDeliver(R, kind, p, how) { R.done = kind; SAFEM.done++; if (kind === 'chimney') SAFEM.chim++; const chim = kind === 'chimney', n = chim ? DELIVER.payChim : DELIVER.pay;
+function dvDeliver(R, kind, p, how, remote) { R.done = kind; (SAFEM.doneIds || (SAFEM.doneIds = new Map())).set(R.hid, kind); if (!remote) { SAFEM.done++; if (kind === 'chimney') SAFEM.chim++; dvNetSend(R, kind, p); } else { try { if (typeof slnGiftGone === 'function') slnGiftGone(p); } catch (e) {} } const chim = kind === 'chimney', n = chim ? DELIVER.payChim : DELIVER.pay;
   if (R.win) { R.win.material = new THREE.MeshBasicMaterial({ color: DELIVER.winDone, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 }); }
   R.icon.visible = false; R.ring.visible = false; R.iconOff = true;
-  setTimeout(() => { try { const P = player; for (let i = 0; i < n; i++) lootDrop('volts', P.pos.clone().add(new THREE.Vector3(rand(-1, 1), 1.6 + rand(0, .6), rand(-1, 1))), null, i / n); } catch (e) {} }, DELIVER.payDelay * 1000);   /* (after the toast has been read: their pickups write the same toast) */
-  try { lootToast(chim ? 'CHIMNEY!  +' + n + ' ' + lootCoinName() : '+1 DELIVERED  +' + n + ' ' + lootCoinName(), chim ? 0xffd36a : 0xff6a6a); } catch (e) {}
+  if (!remote) setTimeout(() => { try { const P = player; for (let i = 0; i < n; i++) lootDrop('volts', P.pos.clone().add(new THREE.Vector3(rand(-1, 1), 1.6 + rand(0, .6), rand(-1, 1))), null, i / n); } catch (e) {} }, DELIVER.payDelay * 1000);   /* (after the toast has been read: their pickups write the same toast) */
+  if (!remote) try { lootToast(chim ? 'CHIMNEY!  +' + n + ' ' + lootCoinName() : '+1 DELIVERED  +' + n + ' ' + lootCoinName(), chim ? 0xffd36a : 0xff6a6a); } catch (e) {}
   try { sfxSet(chim ? 'jingle' : 'pu_bell', chim ? .8 : .6, .95, 1.05, p); if (chim) sfxSet('pu_bell', .5, 1.1, 1.2, p); } catch (e) {}
   setTimeout(() => { try { sfxSet('dv_cheer', DELIVER.cheerV, .95, 1.08, p); } catch (e) {} }, 250); if (chim || Math.random() < DELIVER.merryP) setTimeout(() => { try { sfxSet('dv_merry', DELIVER.merryV, .97, 1.03, p); } catch (e) {} }, 1100);   /* the family: a real kids' cheer + a 'Merry Christmas!' (CC0, audio/CREDITS.txt) */
   const cols = [0xd8121b, 0x1f8a3a, 0xffd36a, 0xffffff, 0x2a5ad8];
@@ -144,16 +153,31 @@ function dvDeliver(R, kind, p, how) { R.done = kind; SAFEM.done++; if (kind === 
   /* the family: at the window facing him (the lowest level first) */
   const P = player, W = (R.wins || []).slice().sort((a, b) => ((b.nx * (P.pos.x - b.x) + b.nz * (P.pos.z - b.z)) / (Math.hypot(P.pos.x - b.x, P.pos.z - b.z) || 1) - b.L0 * .35) - ((a.nx * (P.pos.x - a.x) + a.nz * (P.pos.z - a.z)) / (Math.hypot(P.pos.x - a.x, P.pos.z - a.z) || 1) - a.L0 * .35))[0];
   if (W) { const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: dvFamTex(), transparent: true, depthWrite: false })); f.position.set(W.x + W.nx * .12, W.y, W.z + W.nz * .12); f.scale.set(.01, .01, 1); f.renderOrder = 6; R.g.add(f); R.fam = { m: f, t: 0 }; }
-  if (typeof scoreCall === 'function') try { scoreCall(chim ? 'CHIMNEY DELIVERY' : 'DELIVERED', chim ? 250 : 100, true); } catch (e) {}
-  dvHud(true); }
+  if (!remote && typeof scoreCall === 'function') try { scoreCall(chim ? 'CHIMNEY DELIVERY' : 'DELIVERED', chim ? 250 : 100, true); } catch (e) {}
+  if (!remote) dvHud(true); }
+/* ---- (MP 5) DELIVERIES ON EVERY PHONE: a delivery sends 'dv' (the house id = its centre, half-metre grid; chimney / roof / door; where): the house lights up
+   on every phone (the family, confetti, the sounds; the cookies + the toast + the count are the deliverer's own). A house delivered before it loaded here, or
+   before an unload, is lit as it is built (SAFEM.doneIds). Each phone tells its count ('dn') and, every 6 s, its delivered list ('dl': late joiners). The PRESENTS
+   chip: my own count in co-op, my TEAM's total in team play (a match with teams), as the RESCUED chip (12x). */
+const DVNET = { cnt: {}, sentN: -1, t: 0 };
+function dvNetOn() { return typeof NET !== 'undefined' && NET.on && NET.myId != null && !NET.replay; }
+function dvNetSend(R, kind, p) { if (!dvNetOn()) return; try { netEv('dv', { h: R.hid, k: kind, p: [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)] }); } catch (e) {} }
+function dvDoneLook(R, kind) { R.done = kind; if (R.win) R.win.material = new THREE.MeshBasicMaterial({ color: DELIVER.winDone, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 }); if (R.icon) R.icon.visible = false; if (R.ring) R.ring.visible = false; R.iconOff = true; }
+function dvNetIn(src, m) { const D = SAFEM.doneIds || (SAFEM.doneIds = new Map());
+  if (m.e === 'dn') { DVNET.cnt[src] = +m.n || 0; return; }
+  if (m.e === 'dl') { for (const [h, k] of (m.L || [])) if (!D.has(h)) { D.set(h, k); const R = SAFEH.find(r => r.hid === h); if (R && !R.done) dvDoneLook(R, k); } return; }
+  if (m.e === 'dv' && m.h) { const R = SAFEH.find(r => r.hid === m.h); if (R && !R.done) dvDeliver(R, m.k || 'door', new THREE.Vector3(...(m.p || [R.x, 1, R.z])), 'net', true); else D.set(m.h, m.k || 'door'); } }
+function dvNetTick(dt) { if (!dvNetOn()) return; DVNET.t -= dt; if (DVNET.sentN !== SAFEM.done) { DVNET.sentN = SAFEM.done; try { netEv('dn', { n: SAFEM.done }); } catch (e) {} }
+  if (DVNET.t <= 0) { DVNET.t = 6; const D = SAFEM.doneIds; if (D && D.size) try { netEv('dl', { L: [...D].slice(-40) }); } catch (e) {} if (SAFEM.done) try { netEv('dn', { n: SAFEM.done }); } catch (e) {} } }
+function dvCount() { if (!dvNetOn() || !(NET.match && NET.match.teams) || typeof netMate !== 'function') return SAFEM.done; let n = SAFEM.done; for (const id in DVNET.cnt) if (NET.peers[id] && netMate(id)) n += DVNET.cnt[id]; return n; }
 /* the PRESENTS count, beside the cookie count (05g voltsEl: lane A's HUD counter area) -- the hook: dvHudPlace() reads voltsEl's rect, nothing of theirs changes */
 function dvHudEl() { if (SAFEM.hud) return SAFEM.hud; const d = document.createElement('div'); d.id = 'dvCount';
   d.style.cssText = 'position:fixed;left:0;top:0;height:24px;padding:0 9px 0 4px;border-radius:12px;background:rgba(40,8,10,.62);border:1.5px solid #ffce54;display:none;align-items:center;gap:5px;z-index:20;pointer-events:none;font:900 italic 14px/1 system-ui,sans-serif;color:#fff;text-shadow:0 0 6px #ff4a5a,0 1px 2px #000;transition:transform .12s';
   const img = document.createElement('img'); img.style.cssText = 'width:20px;height:20px'; try { img.src = shPresentTex().image.toDataURL(); } catch (e) {} const b = document.createElement('b'); b.textContent = '0'; d.append(img, b); document.body.appendChild(d); SAFEM.hudV = b; return (SAFEM.hud = d); }
 function dvHudPlace(d) { let x = innerWidth / 2 + 60, y = 52; try { if (typeof voltsEl !== 'undefined' && voltsEl.style.display !== 'none') { const r = voltsEl.getBoundingClientRect(); if (r.width) { x = r.right + 6; y = r.top + (r.height - 24) / 2; } } } catch (e) {}
   d.style.left = Math.round(Math.min(x, innerWidth - 70)) + 'px'; d.style.top = Math.round(y) + 'px'; }
-function dvHud(kick) { const d = dvHudEl(), on = DELIVER.on && DELIVER.hudOn && SAFEM.done > 0 && !(typeof selecting !== 'undefined' && selecting);
-  if (!on) { if (d.style.display !== 'none') d.style.display = 'none'; return; } if (d.style.display !== 'flex') d.style.display = 'flex'; SAFEM.hudV.textContent = SAFEM.done;
+function dvHud(kick) { const d = dvHudEl(), on = DELIVER.on && DELIVER.hudOn && dvCount() > 0 && !(typeof selecting !== 'undefined' && selecting);
+  if (!on) { if (d.style.display !== 'none') d.style.display = 'none'; return; } if (d.style.display !== 'flex') d.style.display = 'flex'; SAFEM.hudV.textContent = dvCount();
   if (kick) { d.style.transform = 'scale(1.25)'; setTimeout(() => { d.style.transform = 'none'; }, 130); } if (kick || (SAFEM.hn = (SAFEM.hn || 0) + 1) % 20 === 1) dvHudPlace(d); }
 /* ---- ON FOOT: the present on his back, the DELIVER button by a door, the toss */
 const DVF = { carry: 0, m: null, bone: null, boneM: null, btn: null, door: null, toss: null, foot: 0, given: 0 };
@@ -185,7 +209,7 @@ function dvFootTick(dt) { const P = player; if (typeof player === 'undefined' ||
 /* ---- (step 4) the table, live in the perf panel (never saved) */
 function dvPerf() { const sec = 'PLAYER & MOVES', tog = (lbl, k) => { const b = document.createElement('button'), lb = () => b.textContent = lbl + ': ' + (DELIVER[k] ? 'ON' : 'OFF'); lb(); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); DELIVER[k] = DELIVER[k] ? 0 : 1; lb(); }); perfRow(sec, b); };
   tog('DELIVER: PICK UP A MISSED PRESENT ON FOOT', 'pickup'); tog('DELIVER: PRESENTS COUNT ON THE HUD', 'hudOn'); tog('DELIVER: START CARRYING ONE', 'startGift');
-  if (typeof perfStep === 'function') for (const [l, k, st, lo, hi] of [['DELIVER: SAFE HOUSE SHARE (new houses)', 'p', .05, 0, 1], ['DELIVER: SAFE HOUSE GAP (m)', 'gap', 2, 10, 120], ['DELIVER: SNOWMAN CLEAR (m)', 'clearR', 1, 0, 40], ['DELIVER: MAX LEVELS', 'maxLv', 1, 1, 10],
+  if (typeof perfStep === 'function') for (const [l, k, st, lo, hi] of [['DELIVER: SAFE HOUSE CHANCE PER CHUNK (new chunks)', 'pChunk', .05, 0, 1], ['DELIVER: MAX LEVELS', 'maxLv', 1, 1, 10],
     ['DELIVER: COOKIES: DOORSTEP / ROOF', 'pay', 1, 0, 40], ['DELIVER: COOKIES: CHIMNEY', 'payChim', 1, 0, 60], ['DELIVER: CHIMNEY RING CATCH (x its size)', 'ringK', .05, .5, 3], ['DELIVER: CHIMNEY RING HEIGHT WINDOW (m)', 'ringY', .1, .2, 4],
     ['DELIVER: DOORSTEP REACH (m)', 'doorR', .1, .5, 6], ['DELIVER: ON-FOOT DELIVER REACH (m)', 'footR', .1, .5, 6], ['DELIVER: MISSED PRESENT STAYS (s)', 'sitT', 1, 0, 120], ['DELIVER: FAMILY AT THE WINDOW (s)', 'famT', .5, .5, 12],
     ['DELIVER: PRESENT ICON HEIGHT (m)', 'iconY', .1, 0, 8], ['DELIVER: PRESENT ICON SIZE', 'iconS', .1, .4, 5], ['DELIVER: CONFETTI', 'confetti', 5, 0, 150]])
@@ -197,9 +221,10 @@ function shMapMarks(g, sx, sy, Cx, Cy, Rp, sc) { for (const R of SAFEH) { if (R.
     g.fillStyle = DELIVER.mapCol; g.fillRect(x - r, y - r, 2 * r, 2 * r); g.lineWidth = 1; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeRect(x - r, y - r, 2 * r, 2 * r);
     g.fillStyle = DELIVER.mapRib; g.fillRect(x - r * .22, y - r, r * .44, 2 * r); g.fillRect(x - r, y - r * .22, 2 * r, r * .44); } }
 setTimeout(() => {
+  if (typeof netEvent3 === 'function') netEvent3 = (f => function (P, m) { const e = m && m.e; if (e === 'dv' || e === 'dn' || e === 'dl') { try { if (String(m.id) !== String(NET.myId)) dvNetIn(String(m.id), m); } catch (er) {} return; } return f.apply(this, arguments); })(netEvent3);
   if (typeof mapMarks === 'function') mapMarks = (f => function (g, sx, sy, Cx, Cy, Rp, sc) { const r = f.apply(this, arguments); try { shMapMarks(g, sx, sy, Cx, Cy, Rp, sc); } catch (e) {} return r; })(mapMarks);
   if (typeof update === 'function') update = (f => function (dt) { const r = f.apply(this, arguments); try { safeTick(Math.min(.1, dt || 0)); } catch (e) { if (!DELIVER.err) { DELIVER.err = 1; console.warn('safehouses', e); } } return r; })(update);
   if (typeof perfRow === 'function') { const b = document.createElement('button'), lb = () => b.textContent = 'SAFE HOUSES: ' + (DELIVER.on ? 'ON' : 'OFF'); lb();
     b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); DELIVER.on = !DELIVER.on; try { localStorage.setItem('santa.safehouses', DELIVER.on ? '1' : '0'); } catch (er) {} lb(); }); perfRow('PLAYER & MOVES', b); dvPerf(); }
-  if (window.JAX) window.JAX.deliver = { DELIVER, SAFEH, SAFEM, pending: () => HOUSEC.length, kinds: () => SAFEM.kinds, no: () => SAFEM.no, land: (x, y, z) => dvLand(new THREE.Vector3(x, y, z), 'debug'), DVF, foot: () => dvFootGo(), give: () => dvGive('debug'), list: () => SAFEH.map(R => ({ done: R.done || '', id: R.id, x: +R.x.toFixed(1), z: +R.z.toFixed(1), style: R.style, lv: R.lv, roof: R.roof, doors: R.doors.length })) };
+  if (window.JAX) window.JAX.deliver = { DELIVER, SAFEH, SAFEM, pending: () => HOUSEC.length, kinds: () => SAFEM.kinds, no: () => SAFEM.no, land: (x, y, z) => dvLand(new THREE.Vector3(x, y, z), 'debug'), DVNET, count: () => dvCount(), DVF, foot: () => dvFootGo(), give: () => dvGive('debug'), list: () => SAFEH.map(R => ({ hid: R.hid, done: R.done || '', id: R.id, x: +R.x.toFixed(1), z: +R.z.toFixed(1), style: R.style, lv: R.lv, roof: R.roof, doors: R.doors.length })) };
 }, 0);
