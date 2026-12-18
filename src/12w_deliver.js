@@ -13,6 +13,8 @@
    Step 3 (b145): ON FOOT. Santa carries ONE present on his back: he starts with one and takes one each time he gets off the sleigh (and picks a
    missed one up when DELIVER.pickup is on). By a safe house's door (DELIVER.footR) a DELIVER button shows (or V): he tosses it onto the doorstep =
    DELIVERED, the same pay-out as a doorstep drop.
+   Step 4 (b146): THE DELIVER TABLE in the perf panel (PLAYER & MOVES, rows 'DELIVER: ...'): every number above as a live slider + the switches, NOT saved (a reload is the
+   code's defaults again: CLAUDE.md, an approved value becomes the code default); COPY DELIVER TABLE puts the current values on the clipboard as JSON.
    Debug: JAX.deliver. ===== */
 const DELIVER = {
   on: (() => { try { return localStorage.getItem('santa.safehouses') !== '0'; } catch (e) { return true; } })(),
@@ -175,6 +177,16 @@ function dvFootTick(dt) { const P = player; if (typeof player === 'undefined' ||
   dvBack(dt); dvToss(dt);
   DVF.door = !ride && DVF.carry && !DVF.toss && DELIVER.on ? dvDoorNear(P) : null; const b = dvBtnEl(), on = !!DVF.door && !(typeof selecting !== 'undefined' && selecting);
   if ((b.style.display === 'flex') !== on) b.style.display = on ? 'flex' : 'none'; }
+/* ---- (step 4) the table, live in the perf panel (never saved) */
+function dvPerf() { const sec = 'PLAYER & MOVES', tog = (lbl, k) => { const b = document.createElement('button'), lb = () => b.textContent = lbl + ': ' + (DELIVER[k] ? 'ON' : 'OFF'); lb(); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); DELIVER[k] = DELIVER[k] ? 0 : 1; lb(); }); perfRow(sec, b); };
+  tog('DELIVER: PICK UP A MISSED PRESENT ON FOOT', 'pickup'); tog('DELIVER: PRESENTS COUNT ON THE HUD', 'hudOn'); tog('DELIVER: START CARRYING ONE', 'startGift');
+  if (typeof perfStep === 'function') for (const [l, k, st, lo, hi] of [['DELIVER: SAFE HOUSE SHARE (new houses)', 'p', .05, 0, 1], ['DELIVER: SAFE HOUSE GAP (m)', 'gap', 2, 10, 120], ['DELIVER: SNOWMAN CLEAR (m)', 'clearR', 1, 0, 40], ['DELIVER: MAX LEVELS', 'maxLv', 1, 1, 10],
+    ['DELIVER: COOKIES: DOORSTEP / ROOF', 'pay', 1, 0, 40], ['DELIVER: COOKIES: CHIMNEY', 'payChim', 1, 0, 60], ['DELIVER: CHIMNEY RING CATCH (x its size)', 'ringK', .05, .5, 3], ['DELIVER: CHIMNEY RING HEIGHT WINDOW (m)', 'ringY', .1, .2, 4],
+    ['DELIVER: DOORSTEP REACH (m)', 'doorR', .1, .5, 6], ['DELIVER: ON-FOOT DELIVER REACH (m)', 'footR', .1, .5, 6], ['DELIVER: MISSED PRESENT STAYS (s)', 'sitT', 1, 0, 120], ['DELIVER: FAMILY AT THE WINDOW (s)', 'famT', .5, .5, 12],
+    ['DELIVER: PRESENT ICON HEIGHT (m)', 'iconY', .1, 0, 8], ['DELIVER: PRESENT ICON SIZE', 'iconS', .1, .4, 5], ['DELIVER: CONFETTI', 'confetti', 5, 0, 150]])
+    perfStep(l, () => DELIVER[k], v => { DELIVER[k] = v; }, st, lo, hi, v => (+v).toFixed(st < 1 ? 2 : 0), sec);
+  const c = document.createElement('button'); c.textContent = 'DELIVER: COPY THE TABLE (JSON)'; c.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); const j = JSON.stringify(DELIVER);
+    try { navigator.clipboard.writeText(j).then(() => { c.textContent = 'COPIED'; }, () => { c.textContent = j.slice(0, 60) + '...'; }); } catch (er) { console.log(j); } setTimeout(() => { c.textContent = 'DELIVER: COPY THE TABLE (JSON)'; }, 1800); }); perfRow(sec, c); }
 /* ---- the minimap: a little present on each safe house */
 function shMapMarks(g, sx, sy, Cx, Cy, Rp, sc) { for (const R of SAFEH) { if (R.done) continue; const x = sx(R.x, R.z), y = sy(R.x, R.z); if (Rp && Math.hypot(x - Cx, y - Cy) > Rp - 4) continue; const r = 3.6 * (sc || 1);
     g.fillStyle = DELIVER.mapCol; g.fillRect(x - r, y - r, 2 * r, 2 * r); g.lineWidth = 1; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeRect(x - r, y - r, 2 * r, 2 * r);
@@ -183,6 +195,6 @@ setTimeout(() => {
   if (typeof mapMarks === 'function') mapMarks = (f => function (g, sx, sy, Cx, Cy, Rp, sc) { const r = f.apply(this, arguments); try { shMapMarks(g, sx, sy, Cx, Cy, Rp, sc); } catch (e) {} return r; })(mapMarks);
   if (typeof update === 'function') update = (f => function (dt) { const r = f.apply(this, arguments); try { safeTick(Math.min(.1, dt || 0)); } catch (e) { if (!DELIVER.err) { DELIVER.err = 1; console.warn('safehouses', e); } } return r; })(update);
   if (typeof perfRow === 'function') { const b = document.createElement('button'), lb = () => b.textContent = 'SAFE HOUSES: ' + (DELIVER.on ? 'ON' : 'OFF'); lb();
-    b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); DELIVER.on = !DELIVER.on; try { localStorage.setItem('santa.safehouses', DELIVER.on ? '1' : '0'); } catch (er) {} lb(); }); perfRow('PLAYER & MOVES', b); }
+    b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); DELIVER.on = !DELIVER.on; try { localStorage.setItem('santa.safehouses', DELIVER.on ? '1' : '0'); } catch (er) {} lb(); }); perfRow('PLAYER & MOVES', b); dvPerf(); }
   if (window.JAX) window.JAX.deliver = { DELIVER, SAFEH, SAFEM, pending: () => HOUSEC.length, kinds: () => SAFEM.kinds, no: () => SAFEM.no, land: (x, y, z) => dvLand(new THREE.Vector3(x, y, z), 'debug'), DVF, foot: () => dvFootGo(), give: () => dvGive('debug'), list: () => SAFEH.map(R => ({ done: R.done || '', id: R.id, x: +R.x.toFixed(1), z: +R.z.toFixed(1), style: R.style, lv: R.lv, roof: R.roof, doors: R.doors.length })) };
 }, 0);
