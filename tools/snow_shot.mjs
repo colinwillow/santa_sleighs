@@ -15,5 +15,6 @@ const PORT = 7800 + Math.floor(Math.random() * 90), srv = spawn('python3', ['-m'
     console.log(`in play: ${inPlay} after ${Math.round((Date.now() - t0) / 1000)} s`); let last = 0;
     const hide = () => p.evaluate(() => { for (const d of document.querySelectorAll('div, pre')) { const t = d.textContent || ''; if (d.children.length < 8 && /SPIKE CATCHER|FPS ·|HITCHES|MEM \d/.test(t)) d.style.display = 'none'; } }).catch(() => {});
     for (const t of TS.split(',').map(Number)) { await W((t - last) * 1000); last = t; await hide(); await p.screenshot({ path: `${OUT}_${t}.png` }); console.log(`${OUT}_${t}.png`); }
+    if (process.env.EVAL) console.log('eval:', await p.evaluate(process.env.EVAL).catch(e => 'ERR ' + e.message));
     if (errs.length) console.log('errors:', [...new Set(errs)].slice(0, 6).join(' | '));
   } finally { await b.close(); srv.kill(); } })().catch(e => { console.error('snow_shot:', e.message); srv.kill(); process.exit(1); });

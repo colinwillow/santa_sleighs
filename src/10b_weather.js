@@ -7,9 +7,13 @@
 //  * STORM: heavier, windier rain, a darker sky (WX.dark), and LIGHTNING every 6-20 s: a flicker of sky + fog light (WX.flash, 00_core timeTick), the
 //    clouds (504) flash from inside, a jagged glowing BOLT far out in the backdrop (drawn only while it lives), then a low rumble ~1-3 s later.
 // Works in DAY / EVENING / NIGHT / DREAM (it reads TIME.f for the neon). Budget: 2 draws (3 during a bolt), all vertex math, small fragments.
-const WXC = { mode: (() => { try { const v = localStorage.getItem('santa.weather'); return ['CLEAR', 'RAIN', 'STORM'].includes(v) ? v : 'CLEAR'; } catch (e) { return 'CLEAR'; } })(),
+// (SANTA b139, lane C, his: "snow in the air") SNOW (the default) + BLIZZARD join CLEAR / RAIN / STORM. A new key (santa.wx), so a phone that saved CLEAR
+// under the old one still wakes up to snow. SNOW: soft flakes (one instanced draw, the GPU sways + drifts them, world-stable round the camera like the rain),
+// a gusting wind that leans them and thickens the fall, a few low lavender MIST puffs drifting over the street (one more draw); the fog pulls in a little.
+// BLIZZARD: three times the flakes, hard wind, flakes stretched by speed, the fog in close + a touch of gloom. Neither makes the ground wet. Tunables: WXN.
+const WXC = { mode: (() => { try { const v = localStorage.getItem('santa.wx'); return ['SNOW', 'BLIZZARD', 'CLEAR', 'RAIN', 'STORM'].includes(v) ? v : 'SNOW'; } catch (e) { return 'SNOW'; } })(),
   box: new THREE.Vector3(34, 22, 34), drops: { RAIN: 1500, STORM: 2600 }, fall: { RAIN: 15, STORM: 21 }, wind: { RAIN: 3, STORM: 8 }, splash: 110,
-  fogK: { CLEAR: 1, RAIN: .72, STORM: .58 }, fk: 1, k: 0, wet: 0, storm: 0, windA: .7, next: 4, strike: -1, t: 0 };
+  fogK: { CLEAR: 1, RAIN: .72, STORM: .58, SNOW: 1, BLIZZARD: 1 }, fk: 1, k: 0, wet: 0, storm: 0, windA: .7, next: 4, strike: -1, t: 0 };
 const WXS = { life: .6, rate: 170, r: 8, i: 0, acc: 0, ms: 0, roof: 0, ref: [], rides: 0 };
 // (build 663, his: "the rain should interact with buildings like it does the ground -- hit and drop splashes on the buildings, the blocks") WHERE A DROP
 // LANDS: the TOP of its column, looked down from above the camera (the rain box's top) -- the highest static top / block top / arrival-piece top
@@ -87,7 +91,7 @@ function wxBuildBolt() { const g = wxBolt.geometry, P = g.attributes.position.ar
   pts.forEach((L, k) => { const w = k ? .55 : 1; for (let i = 0; i < L.length - 1; i++) { quad(L[i], L[i + 1], 1.3 * w, 1); quad(L[i], L[i + 1], 9 * w, 0); } });
   g.attributes.position.needsUpdate = g.attributes.aU.needsUpdate = true; g.setDrawRange(0, qn * 6); return dist; }
 // ---- the tick (called from the backdrop tick every frame; returns at once when CLEAR and everything has dried / faded)
-WX.tick = dt => { const M = WXC.mode, on = M !== 'CLEAR', st = M === 'STORM';
+const wxRainTick = dt => { const M = WXC.snowy ? 'CLEAR' : WXC.mode, on = M !== 'CLEAR', st = M === 'STORM';
   if (!on && WXC.k < .001 && WXC.wet < .002 && WXC.storm < .001 && WXC.strike < 0) { if (wxRain.visible) { wxRain.visible = wxSplash.visible = wxBolt.visible = false; WETU.uWet.value = WETU.uStorm.value = WX.dark = WX.flash = WETU.uFlash.value = 0; WX.fogK = 1; } return; }   /* CLEAR: zero cost */
   WXC.k = damp(WXC.k, on ? 1 : 0, 1.2, dt); WXC.storm = damp(WXC.storm, st ? 1 : 0, .8, dt); WXC.wet = damp(WXC.wet, on ? 1 : 0, on ? .25 : .06, dt);   /* wet in ~8 s, dries over ~40 */
   WETU.uWet.value = WXC.wet < .002 ? 0 : WXC.wet; WETU.uStorm.value = WXC.storm; WX.dark = WXC.storm; WXC.fk = damp(WXC.fk, WXC.fogK[M], 1, dt); WX.fogK = WXC.fk;
@@ -121,10 +125,63 @@ WX.tick = dt => { const M = WXC.mode, on = M !== 'CLEAR', st = M === 'STORM';
     const delay = 700 + d * 4 + Math.random() * 900; setTimeout(() => { if (WXC.mode === 'STORM' && !selecting && !(typeof PLOAD !== 'undefined' && PLOAD.on) && (typeof thunderOk !== 'function' || thunderOk())) { sfxSet('boom', .55, .36, .46); setTimeout(() => sfxSet('boom', .3, .3, .38), 260 + Math.random() * 300); } }, delay); }
   if (!st && WXC.strike < 0) wxBolt.visible = false;
   WX.flash = fl * WXC.storm; WETU.uFlash.value = WX.flash; };
+// ---- the SNOW (SANTA b139, lane C): flakes + ground mist. Tunables per mode; wind gusts on a slow two-sine clock.
+const WXN = { box: new THREE.Vector3(30, 18, 30), flakes: { SNOW: 2400, BLIZZARD: 5200 }, fall: { SNOW: 1.25, BLIZZARD: 2.6 }, wind: { SNOW: [.6, 2.6], BLIZZARD: [5, 7.5] },
+  size: { SNOW: 1, BLIZZARD: .85 }, stretch: { SNOW: 0, BLIZZARD: 1.8 }, sway: .45, fogK: { SNOW: .86, BLIZZARD: .5 }, dark: { SNOW: 0, BLIZZARD: .35 },
+  mist: 34, mistBox: 56, mistK: { SNOW: 1, BLIZZARD: 1.6 }, gustT: [.17, .41], k: 0, bz: 0, t: 0, gust: 0, fk: 1 };
+const WXNU = { uT: { value: 0 }, uCam: { value: new THREE.Vector3() }, uB: { value: WXN.box }, uVel: { value: new THREE.Vector3(0, -1.2, 0) }, uNight: { value: 0 }, uK: { value: 0 },
+  uSz: { value: 1 }, uStr: { value: 0 }, uSw: { value: WXN.sway }, uMB: { value: WXN.mistBox }, uMK: { value: 0 } };
+const wxSnow = (() => { const N = WXN.flakes.BLIZZARD, g = new THREE.InstancedBufferGeometry(), P = new THREE.PlaneGeometry(1, 1); g.index = P.index; g.setAttribute('position', P.attributes.position);
+  const a = new Float32Array(N * 4); for (let i = 0; i < N * 4; i++) a[i] = Math.random(); g.setAttribute('aS', new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = WXN.flakes.SNOW;
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: WXNU, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide,   /* the quad's basis follows the fall: a downward fall mirrors it, so never cull it */
+    vertexShader: `attribute vec4 aS; uniform float uT, uSz, uStr, uSw; uniform vec3 uCam, uB, uVel; varying vec2 vU; varying float vA, vS;
+      void main() { vec3 v = uVel * vec3(1., .75 + .5 * aS.w, 1.);
+        vec3 sw = vec3(sin(uT * (.7 + aS.w * .9) + aS.x * 41.), 0., cos(uT * (.55 + aS.y * .8) + aS.z * 37.)) * uSw * (.5 + aS.w);   /* each flake's own lazy flutter */
+        vec3 rel = mod(aS.xyz * uB + v * uT + sw - uCam + uB * .5, uB) - uB * .5, p = uCam + rel;
+        vec4 mv = viewMatrix * vec4(p, 1.); float d = -mv.z;
+        vec2 dir = (mat3(viewMatrix) * v).xy; float sp = length(dir); dir = sp > 1e-3 ? dir / sp : vec2(0., 1.);
+        float sz = (.13 + .2 * aS.w * aS.w) * uSz * (1. + d * .01);   /* sized for his camera (~19 m back): big soft flakes, far ones a touch bigger so they don't alias away */
+        mv.xy += dir * position.y * sz * (1. + uStr * min(sp, 8.) * .25) + vec2(-dir.y, dir.x) * position.x * sz;
+        vU = position.xy + .5; vS = aS.w;
+        vA = smoothstep(uB.x * .5, uB.x * .32, length(rel.xz)) * smoothstep(uB.y * .5, uB.y * .3, abs(rel.y)) * smoothstep(.5, 2.2, d);   /* soft box edges, none on the lens */
+        gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform float uNight, uK; varying vec2 vU; varying float vA, vS;
+      void main() { float r = length(vU - .5) * 2.; if (r > 1.) discard; float a = pow(1. - smoothstep(.0, 1., r), 1.5);   /* all falloff, no hard rim (the look pass sharpens hard rims into dark rings) */
+        vec3 neon = mix(vec3(.55, .9, 1.), vec3(1., .6, .9), step(.7, vS));
+        vec3 c = mix(vec3(.92, .94, 1.), mix(vec3(.78, .8, .95), neon, .28), uNight);   /* white by day; at night a cold lavender that catches the neon */
+        gl_FragColor = vec4(c, a * vA * uK * .85); }` }));
+  m.frustumCulled = false; m.renderOrder = 6; m.visible = false; scene.add(m); return m; })();
+const wxMist = (() => { const N = WXN.mist, g = new THREE.InstancedBufferGeometry(), P = new THREE.PlaneGeometry(1, 1); g.index = P.index; g.setAttribute('position', P.attributes.position);
+  const a = new Float32Array(N * 4); for (let i = 0; i < N * 4; i++) a[i] = Math.random(); g.setAttribute('aS', new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = N;
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: WXNU, transparent: true, depthWrite: false, fog: false,
+    vertexShader: `attribute vec4 aS; uniform float uT, uMB; uniform vec3 uCam, uVel; varying vec2 vU; varying float vA;
+      void main() { vec2 dr = vec2(uVel.x, uVel.z) * .35 * uT, rel = mod(aS.xz * uMB + dr - uCam.xz + uMB * .5, uMB) - uMB * .5;
+        vec3 p = vec3(uCam.x + rel.x, .25 + aS.y * .9, uCam.z + rel.y); float s = 6. + aS.w * 7.;
+        vec4 mv = viewMatrix * vec4(p, 1.); mv.xy += position.xy * vec2(s, s * .38);
+        vU = position.xy + .5; vA = smoothstep(uMB * .5, uMB * .28, length(rel)) * smoothstep(3., 9., -mv.z) * (.6 + .4 * sin(uT * .2 + aS.x * 20.));
+        gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform float uNight, uMK; varying vec2 vU; varying float vA;
+      void main() { vec2 q = (vU - .5) * 2.; float a = (1. - smoothstep(.0, 1., dot(q, q))) * smoothstep(.0, .35, vU.y);   /* a soft puff, its foot faded so it never cuts the street */
+        gl_FragColor = vec4(mix(vec3(.82, .84, .95), vec3(.5, .46, .72), uNight), a * vA * uMK * .085); }` }));
+  m.frustumCulled = false; m.renderOrder = 4; m.visible = false; scene.add(m); return m; })();
+function wxSnowTick(dt) { const M = WXC.mode, sn = M === 'SNOW' || M === 'BLIZZARD', bz = M === 'BLIZZARD'; WXC.snowy = sn;
+  WXN.k = damp(WXN.k, sn ? 1 : 0, 1.1, dt); WXN.bz = damp(WXN.bz, bz ? 1 : 0, .7, dt);
+  if (WXN.k < .002 && !sn) { if (wxSnow.visible) { wxSnow.visible = wxMist.visible = false; WXN.fk = 1; } return; }   /* not snowing: zero cost */
+  const vis = !selecting && !(typeof SEW !== 'undefined' && SEW.on && SEW.k > .4); wxSnow.visible = wxMist.visible = vis;
+  const L = (o) => o.SNOW + (o.BLIZZARD - o.SNOW) * WXN.bz; WXN.t += dt;
+  WXN.gust = Math.max(0, Math.sin(WXN.t * WXN.gustT[0]) * Math.sin(WXN.t * WXN.gustT[1] + 1.3)) * (.6 + .4 * Math.sin(WXN.t * .9));   /* calm spells, then a gust */
+  WXC.windA += dt * .03 * Math.sin(WXN.t * .05); const wnd = WXN.wind.SNOW[0] + (WXN.wind.BLIZZARD[0] - WXN.wind.SNOW[0]) * WXN.bz + (WXN.wind.SNOW[1] + (WXN.wind.BLIZZARD[1] - WXN.wind.SNOW[1]) * WXN.bz) * WXN.gust;
+  WXNU.uT.value = WXN.t; WXNU.uCam.value.copy(camera.position); WXNU.uNight.value = TIME.f; WXNU.uK.value = WXN.k;
+  WXNU.uVel.value.set(Math.sin(WXC.windA) * wnd, -L(WXN.fall) * (1 + WXN.gust * .3), Math.cos(WXC.windA) * wnd);
+  WXNU.uSz.value = L(WXN.size); WXNU.uStr.value = L(WXN.stretch); WXNU.uMK.value = WXN.k * L(WXN.mistK);
+  wxSnow.geometry.instanceCount = Math.round(L(WXN.flakes) * (.7 + .45 * WXN.gust));   /* denser in the gusts */
+  WXN.fk = damp(WXN.fk, sn ? L(WXN.fogK) * (1 - WXN.gust * .08) : 1, .8, dt); }
+WX.tick = dt => { wxSnowTick(dt); wxRainTick(dt); const rainOn = WXC.k > .001 || WXC.storm > .001, sd = WXN.bz * WXN.dark.BLIZZARD * WXN.k;   /* the rain sets fog + gloom each frame while it falls; otherwise the snow does */
+  if (rainOn) { WX.fogK = Math.min(WX.fogK, WXN.fk); WX.dark = Math.max(WX.dark, sd); } else { WX.fogK = WXN.fk; WX.dark = sd; } };
 // ---- the switch (perf panel, LOOK)
 setTimeout(() => { const b = document.createElement('button'), lbl = () => { b.textContent = 'WEATHER: ' + WXC.mode + ' (tap = next)'; }; lbl();
-  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); const M = ['CLEAR', 'RAIN', 'STORM']; WXC.mode = M[(M.indexOf(WXC.mode) + 1) % M.length];
-    try { localStorage.setItem('santa.weather', WXC.mode); } catch (e) {} if (WXC.mode === 'STORM') WXC.next = 2.5; lbl(); });
+  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); const M = ['SNOW', 'BLIZZARD', 'CLEAR', 'RAIN', 'STORM']; WXC.mode = M[(M.indexOf(WXC.mode) + 1) % M.length];
+    try { localStorage.setItem('santa.wx', WXC.mode); } catch (e) {} if (WXC.mode === 'STORM') WXC.next = 2.5; lbl(); });
   perfRow('LOOK', b);
   for (const [n, key, c, lo, hi] of [['RAIN WIDTH', 'santa.rainW', 'x', .3, 2], ['RAIN LENGTH', 'santa.rainL', 'y', .5, 1.5]]) {
     const r = document.createElement('label'); Object.assign(r.style, { display: 'flex', alignItems: 'center', gap: '6px', color: '#cff', font: '800 10px system-ui, sans-serif', padding: '2px 0' });
@@ -133,4 +190,4 @@ setTimeout(() => { const b = document.createElement('button'), lbl = () => { b.t
     for (const ev of ['pointerdown', 'touchstart']) i.addEventListener(ev, e => e.stopPropagation());
     i.addEventListener('input', () => { WXU.uSz.value[c] = +i.value; lb(); try { localStorage.setItem(key, i.value); } catch (e) {} });
     r.append(t, i); perfRow('LOOK', r); } }, 0);
-window.JAX && (window.JAX.wx = WXC, window.JAX.wxM = { rain: wxRain, splash: wxSplash, bolt: wxBolt, U: WXU, S: WXS, top: wxTop });
+window.JAX && (window.JAX.wx = WXC, window.JAX.wxM = { rain: wxRain, splash: wxSplash, bolt: wxBolt, U: WXU, S: WXS, top: wxTop, snow: wxSnow, mist: wxMist, N: WXN, NU: WXNU });
