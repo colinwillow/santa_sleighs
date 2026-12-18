@@ -130,6 +130,9 @@ setTimeout(() => {
       const e = GATM.pts.eject.getWorldPosition(_gmT); GAT.brassN = (GAT.brassN || 0) + 1; (GAT.brassP || (GAT.brassP = new THREE.Vector3())).copy(e); const P = player, rx = -Math.cos(P.yaw), rz = Math.sin(P.yaw), k = GATLING.brass, pv = P.vel || { x: 0, y: 0, z: 0 };
       return f.call(this, e.x, e.y, e.z, rx * rand(k.out[0], k.out[1]) + rand(-.3, .3) + pv.x, rand(k.up[0], k.up[1]) + pv.y * .5, rz * rand(k.out[0], k.out[1]) + rand(-.3, .3) + pv.z, color, size * k.size, life, spin, fam); } catch (er) {} }
     return f.apply(this, arguments); })(spawnDebris);
+  /* (b176) ONLINE: a remote Santa's Gatling is his gear #9 (11 netGear); its barrels spin on the puppet while that player fires (the pose stream's f flag) */
+  if (typeof netDraw === 'function') netDraw = (f => function (dt, now) { const r = f.apply(this, arguments); try { for (const id in NET.peers) { const P = NET.peers[id], C = P.gear && P.gear[9]; if (!C || !C.o.visible) continue;
+      if (C.bar === undefined) C.bar = C.o.getObjectByName('barrels') || null; if (!C.bar) continue; P.gatW = (P.gatW || 0) + ((P.f ? GATLING.barrelRPS * 6.283 : 0) - (P.gatW || 0)) * (1 - Math.exp(-(P.f ? 4 : 1.2) * dt)); C.bar.rotation.x += P.gatW * dt; } } catch (e) {} return r; })(netDraw);
   if (typeof safeMuzzle === 'function') safeMuzzle = (f => function (m, dir, side) { const r = f.apply(this, arguments); try { if (gatHoldOn() && gatMuzzleW(_gmV)) { m.copy(_gmV); return m; } } catch (e) {} return r; })(safeMuzzle);
   /* the aim layer's chest turn (09 aimChest) lines up the HAND-held gun's barrel; with the posed gun up it only twists his shoulders off the grips */
   if (typeof aimSplitTurn === 'function') aimSplitTurn = (f => function (fix) { if (gatHoldOn() && GPOSE.noChest && !GPOSE.mount) return; return f.apply(this, arguments); })(aimSplitTurn);

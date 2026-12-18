@@ -76,8 +76,9 @@ function kidBubbleTex() { if (KIDM.bub) return KIDM.bub; const c = document.crea
   g.fillStyle = '#d8322c'; g.font = '900 64px ui-rounded, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('HELP!', 128, 66);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; KIDM.bub = t; return t; }
 
-function kidBuild() { const G = kidGeo(), pick = a => a[(Math.random() * a.length) | 0];
-  const coat = pick(RESCUE.coats), skin = pick(RESCUE.skins), hatC = pick(RESCUE.hats), scarfC = pick(RESCUE.coats.filter(c => c !== coat)), pants = 0x2a2f45, dark = 0x1b1410;
+function kidBuild(col) { const G = kidGeo(), ri = a => (Math.random() * a.length) | 0;
+  const ci = col || [ri(RESCUE.coats), ri(RESCUE.skins), ri(RESCUE.hats), ri(RESCUE.coats)]; if (ci[3] === ci[0]) ci[3] = (ci[3] + 1) % RESCUE.coats.length;   /* the colour indices: sent to the other phones */
+  const coat = RESCUE.coats[ci[0]], skin = RESCUE.skins[ci[1]], hatC = RESCUE.hats[ci[2]], scarfC = RESCUE.coats[ci[3]], pants = 0x2a2f45, dark = 0x1b1410;
   const root = new THREE.Group(), hip = new THREE.Group(), chest = new THREE.Group(), head = new THREE.Group(); root.add(hip); hip.add(chest); chest.add(head);
   hip.position.y = .36; chest.position.y = .08; head.position.y = .42;
   kidMesh(G.body, kidMat(coat), 0, .17, 0, chest);
@@ -96,7 +97,7 @@ function kidBuild() { const G = kidGeo(), pick = a => a[(Math.random() * a.lengt
   const bub = new THREE.Sprite(new THREE.SpriteMaterial({ map: kidBubbleTex(), transparent: true, depthWrite: false }));
   bub.scale.set(RESCUE.bubbleW, RESCUE.bubbleW * .625, 1); bub.position.y = RESCUE.bubbleY; bub.renderOrder = 5; root.add(bub);
   root.scale.setScalar(RESCUE.scale);
-  return { root, rig: { hip, chest, head, armL, armR, legL, legR, hat }, bub }; }
+  return { root, rig: { hip, chest, head, armL, armR, legL, legR, hat }, bub, col: ci }; }
 
 function kidSpot(G) { for (let k = 0; k < 10; k++) { const a = Math.random() * 6.283, d = RESCUE.near[0] + Math.random() * (RESCUE.near[1] - RESCUE.near[0]);
     let x = G.pos.x + Math.cos(a) * d, z = G.pos.z + Math.sin(a) * d; try { const c = golemClearSpot(x, z); x = c[0]; z = c[1]; } catch (e) {}
@@ -106,14 +107,14 @@ function kidSpot(G) { for (let k = 0; k < 10; k++) { const a = Math.random() * 6
   return null; }
 function kidAdd(G) { const s = kidSpot(G); if (!s) return null; const B = kidBuild();
   B.root.position.set(s[0], s[1], s[2]); scene.add(B.root);
-  const K = { m: B.root, pos: B.root.position, rig: B.rig, bub: B.bub, snow: G, state: 'wait', t: Math.random() * 9, yaw: Math.atan2(G.pos.x - s[0], G.pos.z - s[2]), wave: 0, id: ++KIDM.made, ph: Math.random() * 6.283 };
+  const K = { m: B.root, pos: B.root.position, rig: B.rig, bub: B.bub, col: B.col, snow: G, state: 'wait', t: Math.random() * 9, yaw: Math.atan2(G.pos.x - s[0], G.pos.z - s[2]), wave: 0, id: ++KIDM.made, ph: Math.random() * 6.283 };
   B.root.rotation.y = K.yaw; KIDS.push(K); return K; }
 function kidRemove(K) { try { kidBalloonDrop(K); } catch (e) {} const i = KIDS.indexOf(K); if (i >= 0) KIDS.splice(i, 1); if (K.m.parent) K.m.parent.remove(K.m); try { K.bub.material.dispose(); } catch (e) {} }
 function kidsClear() { while (KIDS.length) kidRemove(KIDS[KIDS.length - 1]); }
 
 function kidSpawnTick(dt) { KIDM.cd -= dt; if (KIDM.cd > 0) return; KIDM.cd = RESCUE.spawnCd;
   if (KIDS.filter(K => K.state === 'wait').length >= RESCUE.kids || typeof golems === 'undefined') return;
-  const S = golems.filter(G => G && G.alive && G.snow && G.pos && KIDS.filter(K => K.snow === G).length < RESCUE.perSnow); if (!S.length) return;
+  const S = golems.filter(G => G && G.alive && G.snow && G.pos && G.nsrc == null && KIDS.filter(K => K.snow === G).length < RESCUE.perSnow);   /* online: only near my own snowmen (a mirrored one is another phone's: it puts its kids there) */ if (!S.length) return;
   kidAdd(S[(Math.random() * S.length) | 0]); }
 
 /* the pose: cower (crouched, head tucked, mitts over the hat, trembling) <-> stand and wave; the head peeks at what scares it */
@@ -141,7 +142,7 @@ function kidBalloonTex(kind) { const k = 'bt_' + kind; if (KIDM[k]) return KIDM[
   if (kind === 'candy') { g.fillStyle = '#ffffff'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#d8222e'; for (let x = -128; x < 256; x += 48) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 24, 0); g.lineTo(x + 24 + 128, 128); g.lineTo(x + 128, 128); g.closePath(); g.fill(); } }
   else { g.fillStyle = kind === 'gold' ? '#f2b632' : '#d8222e'; g.fillRect(0, 0, 256, 128); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; KIDM[k] = t; return t; }
-function kidBalloon(K) { const kind = RESCUE.balloons[(Math.random() * RESCUE.balloons.length) | 0], R = RESCUE.balloonR, G = new THREE.Group();
+function kidBalloon(K, ki) { const kind = RESCUE.balloons[ki != null ? ki : (Math.random() * RESCUE.balloons.length) | 0], R = RESCUE.balloonR, G = new THREE.Group();
   const mat = new THREE.MeshStandardMaterial({ map: kidBalloonTex(kind), roughness: .25, metalness: kind === 'gold' ? .55 : .05, emissive: kind === 'gold' ? 0x3a2400 : 0x200000 });
   const b = new THREE.Mesh(new THREE.SphereGeometry(R, 20, 16), mat); b.scale.set(1, 1.18, 1); b.position.y = R * 1.18; b.castShadow = true; G.add(b);
   const knot = new THREE.Mesh(new THREE.ConeGeometry(R * .14, R * .2, 8), mat); knot.position.y = R * .02; knot.rotation.x = Math.PI; G.add(knot);
@@ -174,7 +175,7 @@ function rescueBtn() { if (KIDM.btn) return KIDM.btn; const b = document.createE
   b.addEventListener('pointerdown', go); b.addEventListener('touchstart', e => { e.stopPropagation(); }, { passive: true }); document.body.appendChild(b); KIDM.btn = b; return b; }
 function rescueBtnTick() { const b = rescueBtn(), K = (typeof selecting !== 'undefined' && selecting) ? null : rescueNear(), on = !!K; if (on !== !!KIDM.btnOn) { KIDM.btnOn = on; b.style.display = on ? 'flex' : 'none'; }
   if (on) b.style.transform = 'scale(' + (1 + .05 * Math.sin(performance.now() / 160)).toFixed(3) + ')'; }
-function rescueClip(K) { if (!K || K.state !== 'wait') return; K.state = 'clip'; K.st = 0; { const L = rescueTossLen(); K.clipT = L > 0 ? (RESCUE.tossRelease != null ? RESCUE.tossRelease : L * .45) : RESCUE.clipT; if (L > 0) RSC.tossT = 0; } K.gy = K.pos.y; K.home = new THREE.Vector3(K.pos.x, K.pos.y, K.pos.z); K.vy = 0; K.bub.visible = false; kidBalloon(K);
+function rescueClip(K) { if (!K || K.state !== 'wait') return; if (K.mir) { rsnClipAsk(K); return; } K.state = 'clip'; K.st = 0; { const L = rescueTossLen(); K.clipT = L > 0 ? (RESCUE.tossRelease != null ? RESCUE.tossRelease : L * .45) : RESCUE.clipT; if (L > 0) RSC.tossT = 0; } K.gy = K.pos.y; K.home = new THREE.Vector3(K.pos.x, K.pos.y, K.pos.z); K.vy = 0; K.bub.visible = false; kidBalloon(K);
   try { sfxSet('rs_snap', RESCUE.vol.snap, .95, 1.05, K.pos); } catch (e) {} setTimeout(() => { try { sfxSet('rs_squeak', RESCUE.vol.squeak, .95, 1.08, K.pos); } catch (e) {} }, 90);
   try { if (typeof haptic === 'function') haptic(15); } catch (e) {} RESCUE.clipped = (RESCUE.clipped || 0) + 1; }
 /* the hanging pose: hands up on the string, legs kicking, the body swinging a little under the balloon */
@@ -192,7 +193,7 @@ function rescueStep(K, dt) { const R = RESCUE; K.t += dt; K.st = (K.st || 0) + d
     else K.pos.y = K.fy + Math.sin(K.t * 1.3 + K.ph) * R.bob;
     const sw = Math.min(1, (K.pos.y - K.gy) / 3) * R.sway; K.pos.x = K.home.x + Math.sin(wph) * sw; K.pos.z = K.home.z + Math.cos(wph * .7) * sw * .6;
     kidHangPose(K, dt, 1); kidBalloonPose(K, dt, 1);
-    { const S = rescueSleigh(); if (S && Math.hypot(S.x - K.pos.x, S.y - (K.pos.y + .5), S.z - K.pos.z) < R.collectR) { rescueCollect(K); return; } }
+    { const S = rescueSleigh(); if (S && !K.mir && Math.hypot(S.x - K.pos.x, S.y - (K.pos.y + .5), S.z - K.pos.z) < R.collectR) { rescueCollect(K); return; } }
     if (R.driftOn && K.state === 'float' && K.st > R.driftT) { K.state = 'lost'; K.st = 0; }
     if (R.popOn && typeof SNOWB !== 'undefined' && K.bal) { const bp = K.bal.b.getWorldPosition(new THREE.Vector3()); for (const S of SNOWB) if (S.p.distanceTo(bp) < R.balloonR * 1.3 + .2) { rescuePop(K, true); break; } } }
   else if (K.state === 'sack') { rescueSackStep(K, dt); return; }
@@ -215,8 +216,8 @@ function rescueSackStep(K, dt) { const S = rescueSleigh() || K.from, u = Math.mi
 function rescueChip() { if (!RSC.chip) { const d = document.createElement('div'); d.id = 'rsCount';
     d.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translateX(-50%);padding:3px 10px 3px 8px;border-radius:12px;border:1.5px solid #ffd36a;background:rgba(70,10,16,.6);color:#fff4dc;font:800 12px ui-rounded,system-ui,sans-serif;letter-spacing:.5px;z-index:39;display:none;pointer-events:none;align-items:center;gap:5px';
     d.innerHTML = '<svg viewBox="0 0 24 32" width="11" height="15"><ellipse cx="12" cy="11" rx="8.5" ry="10" fill="#ffd36a"/><path d="M12 21 q-3 5 0 10" stroke="#fff" stroke-width="1.6" fill="none"/></svg><span></span>'; document.body.appendChild(d); RSC.chip = d; }
-  const on = RSC.saved > 0 && !(typeof selecting !== 'undefined' && selecting); RSC.chip.style.display = on ? 'flex' : 'none';
-  if (on && RSC.shown !== RSC.saved) { RSC.shown = RSC.saved; RSC.chip.lastChild.textContent = 'RESCUED ' + RSC.saved; RSC.chip.animate([{ transform: 'translateX(-50%) scale(1.35)' }, { transform: 'translateX(-50%) scale(1)' }], { duration: 320, easing: 'ease-out' }); } }
+  const n = rsnCount(), team = rsnOn() && NET.match && NET.match.teams, on = n > 0 && !(typeof selecting !== 'undefined' && selecting); RSC.chip.style.display = on ? 'flex' : 'none';
+  if (on && RSC.shown !== n) { RSC.shown = n; RSC.chip.lastChild.textContent = (team ? 'TEAM RESCUED ' : 'RESCUED ') + n; RSC.chip.animate([{ transform: 'translateX(-50%) scale(1.35)' }, { transform: 'translateX(-50%) scale(1)' }], { duration: 320, easing: 'ease-out' }); } }
 
 /* (b170) A NEW MATCH = the title -> play edge (selecting true -> false): the RESCUED counter and any kids left from the last match reset; it keeps through a match */
 function rescueMatchEdge() { const sel = typeof selecting !== 'undefined' && !!selecting; if (RSC.wasSel === true && !sel) { RSC.saved = 0; RESCUE.saved = 0; RSC.shown = -1; kidsClear(); RSC.matches = (RSC.matches || 0) + 1; } RSC.wasSel = sel; }
@@ -225,10 +226,50 @@ function rescueUpper(P, up, over) { if (!(RSC.tossT >= 0) || !act.rescue_toss) r
 function rescueTossLen() { const A = typeof act !== 'undefined' && act.rescue_toss; return A ? A.up.getClip().duration : 0; }
 function rescueTossTick(dt) { if (!(RSC.tossT >= 0)) return; RSC.tossT += dt; if (RSC.tossT >= rescueTossLen()) RSC.tossT = -1; }
 
+/* ---- (b176, the multiplayer audit) ONLINE CO-OP: the kids, their balloons, the collect, the counter ----
+   Every phone OWNS the kids it put down (only near its own snowmen: a mirrored snowman is another phone's) and streams them, RNET.hz times a second, to the
+   others ('rk': id, where, facing, state, colours, balloon); the others draw MIRRORS (K.mir = the owner's id), eased to the stream, posed locally from the
+   state. A RESCUE tap on a mirror asks its owner ('rc'); the owner clips it and the stream carries the balloon. A sleigh passing a mirror in the air CLAIMS it
+   ('rv'): the claimer is credited, its owner sends it into the sack. The RESCUED counter: each player's own in co-op; in team play (a match with teams) the
+   chip shows the TEAM's total (each phone tells its count, 'rn'). The owner leaving takes its kids with it (its mirrors go). */
+const RNET = { hz: 5, t: 0, cnt: {}, gone: new Set(), sentN: -1 };
+const RSN_ST = { wait: 'w', clip: 'c', up: 'u', float: 'f', sack: 's', lost: 'l', drop: 'd' }, RSN_ST2 = Object.fromEntries(Object.entries(RSN_ST).map(([a, b]) => [b, a]));
+function rsnOn() { return typeof NET !== 'undefined' && NET.on && NET.coop && NET.myId != null; }
+function rsnTick(dt) { if (!rsnOn()) { for (const K of KIDS.slice()) if (K.mir) kidRemove(K); return; }
+  RNET.t -= dt; if (RNET.t > 0) return; RNET.t = 1 / RNET.hz; if (!Object.keys(NET.peers).length) return;
+  const L = []; for (const K of KIDS) { if (K.mir || K.state === 'sack') continue; L.push([K.id, +K.pos.x.toFixed(2), +K.pos.y.toFixed(2), +K.pos.z.toFixed(2), +K.yaw.toFixed(2), RSN_ST[K.state] || 'w', ...K.col, K.bal ? RESCUE.balloons.indexOf(K.bal.kind) : -1]); }
+  netEv('rk', { L }); if (RNET.sentN !== RSC.saved) { RNET.sentN = RSC.saved; netEv('rn', { n: RSC.saved }); } }
+function rsnIn(src, L) { const now = performance.now(), have = new Set();
+  for (const e of L) { const [n, x, y, z, yaw, st] = e, key = src + '|' + n; have.add(key); if (RNET.gone.has(key)) continue; let K = KIDS.find(k => k.mir === src && k.id === n);
+    if (!K) { const B = kidBuild(e.slice(6, 10)); B.root.position.set(x, y, z); scene.add(B.root); K = { m: B.root, pos: B.root.position, rig: B.rig, bub: B.bub, col: B.col, snow: null, state: 'wait', t: Math.random() * 9, yaw, wave: 0, id: n, ph: Math.random() * 6.283, mir: src, gy: y }; KIDS.push(K); }
+    K.tgt = [x, y, z]; K.tyaw = yaw; K.seen = now; const ns = RSN_ST2[st] || 'wait';
+    if (ns !== 'wait' && ns !== 'drop' && !K.bal && e[10] >= 0) { kidBalloon(K, e[10]); K.bub.visible = false; try { sfxSet('rs_snap', RESCUE.vol.snap * .7, .95, 1.05, K.pos); } catch (er) {} }
+    if ((ns === 'wait' || ns === 'drop') && K.bal) { rescuePop(K, false); K.bub.visible = true; }
+    if (ns === 'wait' && K.state !== 'wait') K.gy = y; K.state = ns; }
+  for (const K of KIDS.slice()) if (K.mir === src && !have.has(src + '|' + K.id) && K.state !== 'sack') { if (K.bal) rescuePop(K, false); kidRemove(K); } }
+function rsnMirStep(K, dt) { K.t += dt; if (K.state === 'sack') { K.st = (K.st || 0) + dt; rescueSackStep(K, dt); return; }
+  if (performance.now() - (K.seen || 0) > 3000 || !NET.peers[K.mir]) { kidRemove(K); return; }
+  const k = 1 - Math.exp(-8 * dt); if (K.tgt) { K.pos.x += (K.tgt[0] - K.pos.x) * k; K.pos.y += (K.tgt[1] - K.pos.y) * k; K.pos.z += (K.tgt[2] - K.pos.z) * k; }
+  if (K.state === 'wait') { K.yaw = K.tyaw != null ? K.tyaw : K.yaw; kidPose(K, dt); return; }
+  K.wind = Math.sin(K.t * 6.283 / RESCUE.swayT + K.ph); kidHangPose(K, dt, K.state === 'clip' ? .3 : 1); kidBalloonPose(K, dt, 1); kidBeacon(K);
+  { const S = rescueSleigh(); if (S && (K.state === 'up' || K.state === 'float') && Math.hypot(S.x - K.pos.x, S.y - (K.pos.y + .5), S.z - K.pos.z) < RESCUE.collectR) rsnClaim(K); } }
+function rsnClipAsk(K) { if (K.asked && performance.now() - K.asked < 1500) return; K.asked = performance.now(); netEv('rc', { to: K.mir, n: K.id }); try { sfxSet('rs_snap', RESCUE.vol.snap, .95, 1.05, K.pos); } catch (e) {} try { if (typeof haptic === 'function') haptic(15); } catch (e) {} }
+function rsnClaim(K) { const key = K.mir + '|' + K.id; RNET.gone.add(key); netEv('rv', { to: K.mir, n: K.id }); rescueCollect(K); }
+setTimeout(() => {
+  if (typeof netEvent3 === 'function') netEvent3 = (f => function (P, m) { const e = m && m.e; if (e === 'rk' || e === 'rc' || e === 'rv' || e === 'rn') { try { const src = String(m.id), me = String(NET.myId);
+      if (e === 'rk') rsnIn(src, m.L || []);
+      else if (e === 'rn') RNET.cnt[src] = +m.n || 0;
+      else if (String(m.to) === me) { const K = KIDS.find(k => !k.mir && k.id === m.n); if (K) { if (e === 'rc' && K.state === 'wait') rescueClip(K); else if (e === 'rv' && (K.state === 'up' || K.state === 'float')) { rescuePop(K, false); K.state = 'sack'; K.st = 0; K.from = K.pos.clone(); } } }
+    } catch (er) { if (!RNET.err) { RNET.err = 1; console.warn('rescue net', er); } } return; } return f.apply(this, arguments); })(netEvent3);
+}, 0);
+/* the chip's number: my own (co-op), or my team's total (a match with teams) */
+function rsnCount() { if (!rsnOn() || !(NET.match && NET.match.teams) || typeof netMate !== 'function') return RSC.saved; let n = RSC.saved; for (const id in RNET.cnt) if (NET.peers[id] && netMate(id)) n += RNET.cnt[id]; return n; }
+
 function rescueTick(dt) { rescueMatchEdge(); if (!RESCUE.on) { if (KIDS.length) kidsClear(); if (KIDM.btnOn) rescueBtnTick(); return; }
   if (typeof selecting !== 'undefined' && selecting) { if (KIDM.btnOn) rescueBtnTick(); if (RSC.chip) rescueChip(); return; }
   kidSpawnTick(dt); rescueBtnTick(); rescueChip(); rescueTossTick(dt);
-  for (const K of KIDS.slice()) { if (K.state === 'wait') kidPose(K, dt); else rescueStep(K, dt); } }
+  rsnTick(dt);
+  for (const K of KIDS.slice()) { if (K.mir) { rsnMirStep(K, dt); continue; } if (K.state === 'wait') kidPose(K, dt); else rescueStep(K, dt); } }
 
 setTimeout(() => {
   if (typeof update === 'function') update = (f => function (dt) { const r = f.apply(this, arguments); try { rescueTick(Math.min(.1, dt || 0)); } catch (e) { if (!RESCUE.err) { RESCUE.err = 1; console.warn('rescue', e); } } return r; })(update);
