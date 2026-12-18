@@ -86,7 +86,7 @@ function gatModelLoad() { if (GATM.loading || typeof gltfLoader === 'undefined')
   } catch (e) { console.warn('[gatling] model', e); } }, undefined, e => console.warn('[gatling] model load', e)); }
 setTimeout(gatModelLoad, 0);
 function gatBones(rec) { if (GATM.rec === rec && GATM.bones) return GATM.bones; const B = {}; rec.scene.traverse(o => { if (!o.isBone) return; for (const k of ['Spine1', 'RightShoulder', 'RightArm', 'RightForeArm', 'RightHand', 'LeftShoulder', 'LeftArm', 'LeftForeArm', 'LeftHand']) if (!B[k] && o.name.endsWith(k) && !o.name.endsWith('_' + k + '_end')) B[k] = o; }); GATM.rec = rec; GATM.bones = B; return B; }
-function gatHoldOn() { return gatActive() && GATM.ok && !selecting && model && RECS.santa && model === RECS.santa.scene; }
+function gatHoldOn() { return gatActive() && GATM.ok && !selecting && model && RECS.santa && model === RECS.santa.scene && !(typeof RSC !== 'undefined' && RSC.tossT >= 0); }   /* (b177) slung while he tosses a rescued kid (12x rescue_toss uses both hands) */
 function gatHold() { const R = GATM.root; if (!R) return; if (!gatHoldOn()) { R.visible = false; return; }
   const P = player, B = gatBones(RECS.santa); if (!B.Spine1 || !B.RightHand || !B.LeftHand) { R.visible = false; return; }
   if (typeof LONG !== 'undefined' && LONG.mg && LONG.mg.obj) LONG.mg.obj.visible = false;   /* the hand-held MG (and the stand-in on it) gives way to the posed gun */

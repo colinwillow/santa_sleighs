@@ -51,7 +51,11 @@ const RESCUE = {
   sackUp: .6,         /* the sack's height over the sleigh's origin */
   /* (b170) lane B's rescue_toss clip (upper body, Santa + elves): played on RESCUE when the hero's rig has it; the kid is held on the clip until
      tossRelease s into it, then launched. null = 45 % of the clip (until lane B gives the release frame) */
-  tossRelease: null,
+  tossRelease: 1.0,   /* lane B b171: the kid leaves the hands 1.00 s in (frame 24 of 30 at 24 fps) */
+  rideA: .3,          /* until then the hands are at the belt (the clip-on): the kid rides the hands' midpoint from here to the release */
+  rideIn: .12,        /* the ease onto the hands (s) */
+  holdY: .5,          /* the hands hold the kid this far above its feet (the waist) */
+  handK: .6,          /* x the hands' own velocity added to the launch */
 };
 const KIDS = [];
 const KIDM = { mats: null, geo: null, bub: null, cd: 0, made: 0 };
@@ -175,7 +179,7 @@ function rescueBtn() { if (KIDM.btn) return KIDM.btn; const b = document.createE
   b.addEventListener('pointerdown', go); b.addEventListener('touchstart', e => { e.stopPropagation(); }, { passive: true }); document.body.appendChild(b); KIDM.btn = b; return b; }
 function rescueBtnTick() { const b = rescueBtn(), K = (typeof selecting !== 'undefined' && selecting) ? null : rescueNear(), on = !!K; if (on !== !!KIDM.btnOn) { KIDM.btnOn = on; b.style.display = on ? 'flex' : 'none'; }
   if (on) b.style.transform = 'scale(' + (1 + .05 * Math.sin(performance.now() / 160)).toFixed(3) + ')'; }
-function rescueClip(K) { if (!K || K.state !== 'wait') return; if (K.mir) { rsnClipAsk(K); return; } K.state = 'clip'; K.st = 0; { const L = rescueTossLen(); K.clipT = L > 0 ? (RESCUE.tossRelease != null ? RESCUE.tossRelease : L * .45) : RESCUE.clipT; if (L > 0) RSC.tossT = 0; } K.gy = K.pos.y; K.home = new THREE.Vector3(K.pos.x, K.pos.y, K.pos.z); K.vy = 0; K.bub.visible = false; kidBalloon(K);
+function rescueClip(K, remote) { if (!K || K.state !== 'wait') return; if (K.mir) { rsnClipAsk(K); return; } K.state = 'clip'; K.st = 0; { const L = remote ? 0 : rescueTossLen(); K.clipT = L > 0 ? (RESCUE.tossRelease != null ? RESCUE.tossRelease : L * .45) : RESCUE.clipT; if (L > 0) { RSC.tossT = 0; K.toss = 1; rescueFace(K); } }   /* remote = another player's request: no toss on my Santa */ K.gy = K.pos.y; K.home = new THREE.Vector3(K.pos.x, K.pos.y, K.pos.z); K.vy = 0; K.bub.visible = false; kidBalloon(K);
   try { sfxSet('rs_snap', RESCUE.vol.snap, .95, 1.05, K.pos); } catch (e) {} setTimeout(() => { try { sfxSet('rs_squeak', RESCUE.vol.squeak, .95, 1.08, K.pos); } catch (e) {} }, 90);
   try { if (typeof haptic === 'function') haptic(15); } catch (e) {} RESCUE.clipped = (RESCUE.clipped || 0) + 1; }
 /* the hanging pose: hands up on the string, legs kicking, the body swinging a little under the balloon */
@@ -186,9 +190,11 @@ function kidHangPose(K, dt, kick) { const R = K.rig, t = K.t;
   const k = Math.sin(t * 8.5 + K.ph) * .7 * kick; R.legL.rotation.set(k - .15, 0, .08); R.legR.rotation.set(-k - .15, 0, -.08); for (const L of [R.legL, R.legR]) L.children[1].rotation.x = 0;
   K.m.rotation.z = -(K.wind || 0) * .18; }
 function rescueStep(K, dt) { const R = RESCUE; K.t += dt; K.st = (K.st || 0) + dt;
-  if (K.state === 'clip') { const u = Math.min(1, K.st / (K.clipT || R.clipT)); kidHangPose(K, dt, .3); kidBalloonPose(K, dt, u); if (u >= 1) { K.state = 'up'; K.vy = R.tossV; K.st = 0; } }
+  if (K.state === 'clip') { const u = Math.min(1, K.st / (K.clipT || R.clipT)); if (K.toss) rescueRide(K, dt); kidHangPose(K, dt, .3); kidBalloonPose(K, dt, u);
+    if (u >= 1) { K.state = 'up'; K.vy = R.tossV; K.st = 0; if (K.toss && K.hv) { K.vy += Math.max(0, K.hv.y) * R.handK; K.hvx = K.hv.x * R.handK; K.hvz = K.hv.z * R.handK; K.home.set(K.pos.x, K.pos.y, K.pos.z); } } }
   else if (K.state === 'up' || K.state === 'float') {
     const wph = K.t * 6.283 / R.swayT + K.ph; K.wind = Math.sin(wph);
+    if (K.hvx || K.hvz) { K.home.x += (K.hvx || 0) * dt; K.home.z += (K.hvz || 0) * dt; const d = Math.exp(-2.5 * dt); K.hvx *= d; K.hvz *= d; }
     if (K.state === 'up') { K.vy += (R.rise - K.vy) * (1 - Math.exp(-R.riseK * dt)); K.pos.y += K.vy * dt; if (K.pos.y >= K.gy + R.floatH) { K.state = 'float'; K.st = 0; K.fy = K.gy + R.floatH; } }
     else K.pos.y = K.fy + Math.sin(K.t * 1.3 + K.ph) * R.bob;
     const sw = Math.min(1, (K.pos.y - K.gy) / 3) * R.sway; K.pos.x = K.home.x + Math.sin(wph) * sw; K.pos.z = K.home.z + Math.cos(wph * .7) * sw * .6;
@@ -253,17 +259,30 @@ function rsnMirStep(K, dt) { K.t += dt; if (K.state === 'sack') { K.st = (K.st |
   if (K.state === 'wait') { K.yaw = K.tyaw != null ? K.tyaw : K.yaw; kidPose(K, dt); return; }
   K.wind = Math.sin(K.t * 6.283 / RESCUE.swayT + K.ph); kidHangPose(K, dt, K.state === 'clip' ? .3 : 1); kidBalloonPose(K, dt, 1); kidBeacon(K);
   { const S = rescueSleigh(); if (S && (K.state === 'up' || K.state === 'float') && Math.hypot(S.x - K.pos.x, S.y - (K.pos.y + .5), S.z - K.pos.z) < RESCUE.collectR) rsnClaim(K); } }
-function rsnClipAsk(K) { if (K.asked && performance.now() - K.asked < 1500) return; K.asked = performance.now(); netEv('rc', { to: K.mir, n: K.id }); try { sfxSet('rs_snap', RESCUE.vol.snap, .95, 1.05, K.pos); } catch (e) {} try { if (typeof haptic === 'function') haptic(15); } catch (e) {} }
+function rsnClipAsk(K) { if (K.asked && performance.now() - K.asked < 1500) return; K.asked = performance.now(); if (rescueTossLen() > 0) { RSC.tossT = 0; rescueFace(K); }   /* the gesture plays here; the owner lifts the kid */ netEv('rc', { to: K.mir, n: K.id }); try { sfxSet('rs_snap', RESCUE.vol.snap, .95, 1.05, K.pos); } catch (e) {} try { if (typeof haptic === 'function') haptic(15); } catch (e) {} }
 function rsnClaim(K) { const key = K.mir + '|' + K.id; RNET.gone.add(key); netEv('rv', { to: K.mir, n: K.id }); rescueCollect(K); }
 setTimeout(() => {
   if (typeof netEvent3 === 'function') netEvent3 = (f => function (P, m) { const e = m && m.e; if (e === 'rk' || e === 'rc' || e === 'rv' || e === 'rn') { try { const src = String(m.id), me = String(NET.myId);
       if (e === 'rk') rsnIn(src, m.L || []);
       else if (e === 'rn') RNET.cnt[src] = +m.n || 0;
-      else if (String(m.to) === me) { const K = KIDS.find(k => !k.mir && k.id === m.n); if (K) { if (e === 'rc' && K.state === 'wait') rescueClip(K); else if (e === 'rv' && (K.state === 'up' || K.state === 'float')) { rescuePop(K, false); K.state = 'sack'; K.st = 0; K.from = K.pos.clone(); } } }
+      else if (String(m.to) === me) { const K = KIDS.find(k => !k.mir && k.id === m.n); if (K) { if (e === 'rc' && K.state === 'wait') rescueClip(K, true); else if (e === 'rv' && (K.state === 'up' || K.state === 'float')) { rescuePop(K, false); K.state = 'sack'; K.st = 0; K.from = K.pos.clone(); } } }
     } catch (er) { if (!RNET.err) { RNET.err = 1; console.warn('rescue net', er); } } return; } return f.apply(this, arguments); })(netEvent3);
 }, 0);
 /* the chip's number: my own (co-op), or my team's total (a match with teams) */
 function rsnCount() { if (!rsnOn() || !(NET.match && NET.match.teams) || typeof netMate !== 'function') return RSC.saved; let n = RSC.saved; for (const id in RNET.cnt) if (NET.peers[id] && netMate(id)) n += RNET.cnt[id]; return n; }
+
+/* (b177) lane B's rescue_toss: the kid rides the midpoint of his two hand mounts (weapon_root_right / _left, the fist centres) from RESCUE.rideA s to the
+   release, held at the waist (RESCUE.holdY), facing him; the hands' velocity is measured for the launch */
+function rescueFace(K) { const P = player; if (!P) return; P.yaw = Math.atan2(K.pos.x - P.pos.x, K.pos.z - P.pos.z); }
+function rescueHands() { const rec = typeof charId !== 'undefined' && RECS[charId]; if (!rec || !model || model !== rec.scene) return null;
+  if (!RSC.hands || RSC.handsRec !== rec) { let r = null, l = null; rec.scene.traverse(o => { if (o.name === 'weapon_root_right') r = r || o; else if (o.name === 'weapon_root_left') l = l || o; }); RSC.hands = r && l ? [r, l] : null; RSC.handsRec = rec; }
+  return RSC.hands; }
+function rescueRide(K, dt) { const H = rescueHands(), t = RSC.tossT; if (!H || !(t >= 0)) return; const R = RESCUE;
+  model.updateMatrixWorld(true); const a = H[0].getWorldPosition(new THREE.Vector3()), b = H[1].getWorldPosition(new THREE.Vector3()), m = a.add(b).multiplyScalar(.5);
+  if (K.hp0 && dt > 0) { const v = m.clone().sub(K.hp0).divideScalar(dt); K.hv = K.hv ? K.hv.lerp(v, 1 - Math.exp(-25 * dt)) : v; } K.hp0 = m.clone();
+  const w = THREE.MathUtils.smoothstep(t, R.rideA, R.rideA + R.rideIn); if (w <= 0) return;
+  K.pos.x = K.home.x + (m.x - K.home.x) * w; K.pos.y = K.home.y + (m.y - R.holdY - K.home.y) * w; K.pos.z = K.home.z + (m.z - K.home.z) * w;
+  const P = player; K.yaw = Math.atan2(P.pos.x - K.pos.x, P.pos.z - K.pos.z); K.m.rotation.y = K.yaw; }
 
 function rescueTick(dt) { rescueMatchEdge(); if (!RESCUE.on) { if (KIDS.length) kidsClear(); if (KIDM.btnOn) rescueBtnTick(); return; }
   if (typeof selecting !== 'undefined' && selecting) { if (KIDM.btnOn) rescueBtnTick(); if (RSC.chip) rescueChip(); return; }
