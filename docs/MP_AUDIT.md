@@ -14,7 +14,7 @@ co-op enemies are owner-authoritative per zone, mirrored on the others; events f
 | helper elves | A | local, **off online** | same (by design) | `helpActive()` is false while NET.on: the open slots are the net layer's bots |
 | milk-jug grenade in flight | A | **desync** (a plain grenade) | **syncs** (b176) | `netGhostMesh('g')` draws the jug |
 | jug shatter + burning puddle | A | **local** (others saw a blast only) | **syncs** (b176) | event `jg`: shards, splash, sounds and the puddle replay; a remote puddle is visual only (it burns on its thrower's phone) |
-| cookies (pickups) | A | local | local (inherited) | Cyanide never synced the volt pickups either: each player has their own |
+| cookies (pickups) | A | local (inherited: Cyanide never synced volt pickups) | **syncs** (b179) | the dropping phone owns a cookie and announces it ('ck': id, where, launch); a replayed smash / kill drops none; a take ('cx') removes it everywhere; count per player, TEAM total by the cookie frame in team play ('cn') |
 | snowmen | A | **syncs** (positions, health, deaths) | same | Cyanide's mech mirroring; NOTE each phone runs a mirror's AI, so its snowballs are simulated per phone (Cyanide's mech rule) |
 | rescue kids | A | **desync** (every phone had its own kids) | **syncs** (b176) | each phone owns the kids it puts down (near its own snowmen), streams `rk` at 5 Hz; the others draw mirrors |
 | clip + balloon + float | A | local | **syncs** (b176) | the balloon + state ride `rk`; a RESCUE tap on a mirror asks its owner (`rc`) |
