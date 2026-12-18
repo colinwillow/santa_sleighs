@@ -51,4 +51,9 @@ if os.path.exists(P('images/feedback/menu_raw_loader_tall.webp')):
     fitsave(T, 'images/ui/hero_load/santa.webp', 720, 1279); save(blur(T, 90, 160), 'images/ui/hero_load/santa_blur.webp', 85)   # Santa's play-loader card, portrait
     fitsave(T, 'ui/loading_bg.webp', 941, 1672); fitsave(L, 'ui/loading_bg_wide.webp', 1672, 941)                          # the old CSS loader art (was Cyanide's Cyan)
 for n, path, w, h in [('title_moon_tall', 'images/title_bg_moon.webp', 941, 1672), ('title_moon_wide', 'images/title_bg_moon_wide.webp', 1672, 941), ('title_bg_tall', 'images/title_bg.webp', 941, 1672)]:
-    if os.path.exists(P('images/feedback/menu_raw_' + n + '.webp')): fitsave(raw(n), path, w, h, 90)   # the title backdrops: his layouts repainted snowy (the pads where they were)
+    if not os.path.exists(P('images/feedback/menu_raw_' + n + '.webp')): continue
+    im = raw(n).convert('RGB')
+    if n.startswith('title_moon'):   # (the MOON title is the default backdrop now and read dark behind the hero's tube) lift it: gamma opens the darks, then a touch brighter
+        from PIL import ImageEnhance
+        im = im.point(lambda v: int(255 * (v / 255) ** .78)); im = ImageEnhance.Brightness(im).enhance(1.08)
+    fitsave(im, path, w, h, 90)   # the title backdrops: his layouts repainted snowy (the pads where they were)

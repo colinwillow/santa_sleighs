@@ -16,6 +16,7 @@ if refs:
     for r in refs: cmd += ['-F', 'image[]=@' + r]
 else:
     body = {k: J[k] for k in ('prompt',)}; body.update(model=J.get('model', 'gpt-image-2'), size=J.get('size', '1536x1024'), quality=J.get('quality', 'high'), n=1)
+    if J.get('background'): body.update(background=J['background'], output_format='png')   # transparent art (plates, banners)
     cmd = ['curl', '-sS', '--max-time', '600', 'https://api.openai.com/v1/images/generations', '-H', 'Authorization: Bearer ' + key, '-H', 'Content-Type: application/json', '-d', json.dumps(body)]
 res = subprocess.run(cmd, capture_output=True, text=True)
 try: d = json.loads(res.stdout)

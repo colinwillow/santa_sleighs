@@ -21,9 +21,11 @@ const rimL = new THREE.DirectionalLight(+(Q.get('rimA') || 0xff3ad2), 3.2); rimL
 const rimR = new THREE.DirectionalLight(+(Q.get('rimB') || 0x40e8ff), 3.0); rimR.position.set(2.6, 1.6, -1.6); S.add(rimR);
 const fill = new THREE.DirectionalLight(0xffc890, .6); fill.position.set(2, .3, 2); S.add(fill);
 const dl = new DRACOLoader().setDecoderPath('./vendor/draco/'), gl = new GLTFLoader().setDRACOLoader(dl);
-gl.load(`./models/characters/${FILE}.glb`, g => {
+gl.load(`./models/characters/${FILE}.glb`, async g => {
   const m = g.scene; S.add(m); m.rotation.y = (+(Q.get('yaw') || 0)) * Math.PI / 180;
-  m.traverse(o => { if (o.isMesh) { o.frustumCulled = false; const mm = o.material; if (mm && mm.isMeshStandardMaterial) { mm.envMapIntensity = 1; } } });
+  const SIL = Q.get('sil') === '1';   /* ?sil=1: a flat white SILHOUETTE (images/ui/sil/<id>.png, the title's side holograms) */
+  m.traverse(o => { if (o.isMesh) { o.frustumCulled = false; const mm = o.material; if (SIL) o.material = new THREE.MeshBasicMaterial({ color: 0xffffff }); else if (mm && mm.isMeshStandardMaterial) { mm.envMapIntensity = 1; } } });
+  if (Q.get('skin')) { const t = new THREE.TextureLoader().load('./' + Q.get('skin')); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; m.traverse(o => { if (o.isMesh && o.material && o.material.map) { o.material.map = t; o.material.needsUpdate = true; } }); await new Promise(r => { const c = () => t.image ? r() : setTimeout(c, 50); c(); }); }   /* ?skin=images/skins/<id>/<n>.webp: a drop-in skin on his UVs */
   const clip = g.animations.find(a => a.name === (Q.get('clip') || 'idle2')) || g.animations[0];
   if (clip) { const mx = new THREE.AnimationMixer(m); mx.clipAction(clip).play(); mx.update(+(Q.get('t') || .4)); }
   m.updateMatrixWorld(true);
@@ -31,8 +33,9 @@ gl.load(`./models/characters/${FILE}.glb`, g => {
   let head = null, hips = null; m.traverse(o => { if (/Head$/.test(o.name) && !head) head = o; if (/Hips$/.test(o.name) && !hips) hips = o; });
   const hp = new THREE.Vector3(), hi = new THREE.Vector3(); head.getWorldPosition(hp); hips.getWorldPosition(hi);
   const full = Q.get('frame') === 'full', fov = +(Q.get('fov') || 24), cam = new THREE.PerspectiveCamera(fov, W / H, .05, 50);
-  const tgt = full ? new THREE.Vector3(hi.x, hp.y * .55, hi.z) : new THREE.Vector3(hp.x, hp.y - (hp.y - hi.y) * +(Q.get('down') || .45), hp.z);
-  const span = full ? hp.y * 1.25 : (hp.y - hi.y) * +(Q.get('span') || 1.9), d = span / 2 / Math.tan(fov * Math.PI / 360);
+  const BB = full ? new THREE.Box3().setFromObject(m, true) : null, bc = BB ? BB.getCenter(new THREE.Vector3()) : null, bs = BB ? BB.getSize(new THREE.Vector3()) : null;   /* full: frame the posed mesh's own box */
+  const tgt = full ? bc : new THREE.Vector3(hp.x, hp.y - (hp.y - hi.y) * +(Q.get('down') || .45), hp.z);
+  const span = full ? Math.max(bs.y, bs.x * H / W) * 1.08 : (hp.y - hi.y) * +(Q.get('span') || 1.9), d = span / 2 / Math.tan(fov * Math.PI / 360);
   const cy = +(Q.get('camYaw') || 0) * Math.PI / 180;
   cam.position.set(tgt.x + Math.sin(cy) * d, tgt.y + span * +(Q.get('up') || .08), tgt.z + Math.cos(cy) * d); cam.lookAt(tgt);
   cam.setViewOffset(W, H, +(Q.get('ox') || 0) * W, +(Q.get('oy') || 0) * H, W, H);

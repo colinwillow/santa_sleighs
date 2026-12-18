@@ -8,7 +8,7 @@ import { dirname, join, extname, resolve } from 'node:path';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg' };
 export async function shots(list) {   /* list: [[outPath, query], ...] */
-  const srv = createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]), f = u.startsWith('/vendor/') || u.startsWith('/models/') ? join(root, u) : join(root, 'tools', u);
+  const srv = createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]), f = u.startsWith('/vendor/') || u.startsWith('/models/') || u.startsWith('/images/') ? join(root, u) : join(root, 'tools', u);
     if (!existsSync(f)) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': MIME[extname(f)] || 'application/octet-stream' }); r.end(readFileSync(f)); });
   await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); const base = `http://127.0.0.1:${srv.address().port}`;
   const { chromium } = createRequire(import.meta.url)('playwright');

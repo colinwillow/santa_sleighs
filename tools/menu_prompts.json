@@ -55,5 +55,234 @@
   "refs": [],
   "note": "images/edits of images/title_bg.webp (the stage backdrop)",
   "prompt": "This is a tall title-screen stage background painting. Keep the EXACT same composition, layout, camera, horizon and every shape's position and size. Turn it into a haunted dystopian neon CHRISTMAS winter night: everything under fresh snow (snow on every ledge, roof and the floor, frosted railings, icicles), the pink moon becomes an icy pale blue-white moon with a cold halo, the sky cold blue-violet with a faint aurora and falling snow, keep the cyan and hot pink NEON lights glowing through the snow, add strings of Christmas lights and a few candy-cane lamp posts, the water and waterfalls become frozen ice with glowing neon reflections. Cherry blossoms become falling snowflakes. No people, no characters, no text. Painterly anime game background, high detail, same style."
+ },
+ "plate_1v1": {
+  "size": "1536x512",
+  "refs": [],
+  "out": "images/ui/menu/plates/1v1.webp",
+  "fit": [
+   640,
+   212
+  ],
+  "prompt": "A single game MENU BUTTON LABEL on a perfectly flat, uniform, solid pure chroma-key GREEN (#00FF00) background (nothing else in the background, no gradient, no shadow on it): the word \"1V1\" (exactly this text, spelled exactly) in bold hand-painted graffiti brush lettering, slanted, icy cyan-white letters with a hot-pink and candy-cane-red neon outline glow, set on a slim dark metal neon plate with cut corners like a cyberpunk menu plate, a little snow piled along the top edge of the plate with tiny icicles, a small sprig of holly with red berries at one end, a tiny glowing snowflake emblem centred above the word. Wide 3:1 label, the plate filling the width, centred. Clean cut-out edges, nothing on the green but the label, no scenery, no other text or letters. Santa Slays haunted neon Christmas game UI, crisp.",
+  "key": "#00ff00"
+ },
+ "plate_2v2": {
+  "size": "1536x512",
+  "refs": [],
+  "out": "images/ui/menu/plates/2v2.webp",
+  "fit": [
+   640,
+   212
+  ],
+  "prompt": "A single game MENU BUTTON LABEL on a perfectly flat, uniform, solid pure chroma-key GREEN (#00FF00) background (nothing else in the background, no gradient, no shadow on it): the word \"2V2\" (exactly this text, spelled exactly) in bold hand-painted graffiti brush lettering, slanted, icy cyan-white letters with a hot-pink and candy-cane-red neon outline glow, set on a slim dark metal neon plate with cut corners like a cyberpunk menu plate, a little snow piled along the top edge of the plate with tiny icicles, a small sprig of holly with red berries at one end, a tiny glowing snowflake emblem centred above the word. Wide 3:1 label, the plate filling the width, centred. Clean cut-out edges, nothing on the green but the label, no scenery, no other text or letters. Santa Slays haunted neon Christmas game UI, crisp.",
+  "key": "#00ff00"
+ },
+ "plate_3v3": {
+  "size": "1536x512",
+  "refs": [],
+  "out": "images/ui/menu/plates/3v3.webp",
+  "fit": [
+   640,
+   212
+  ],
+  "prompt": "A single game MENU BUTTON LABEL on a perfectly flat, uniform, solid pure chroma-key GREEN (#00FF00) background (nothing else in the background, no gradient, no shadow on it): the word \"3V3\" (exactly this text, spelled exactly) in bold hand-painted graffiti brush lettering, slanted, icy cyan-white letters with a hot-pink and candy-cane-red neon outline glow, set on a slim dark metal neon plate with cut corners like a cyberpunk menu plate, a little snow piled along the top edge of the plate with tiny icicles, a small sprig of holly with red berries at one end, a tiny glowing snowflake emblem centred above the word. Wide 3:1 label, the plate filling the width, centred. Clean cut-out edges, nothing on the green but the label, no scenery, no other text or letters. Santa Slays haunted neon Christmas game UI, crisp.",
+  "key": "#00ff00"
+ },
+ "plate_co_op": {
+  "size": "1536x512",
+  "refs": [],
+  "out": "images/ui/menu/plates/co_op.webp",
+  "fit": [
+   640,
+   212
+  ],
+  "prompt": "A single game MENU BUTTON LABEL on a perfectly flat, uniform, solid pure chroma-key GREEN (#00FF00) background (nothing else in the background, no gradient, no shadow on it): the word \"CO-OP\" (exactly this text, spelled exactly) in bold hand-painted graffiti brush lettering, slanted, icy cyan-white letters with a hot-pink and candy-cane-red neon outline glow, set on a slim dark metal neon plate with cut corners like a cyberpunk menu plate, a little snow piled along the top edge of the plate with tiny icicles, a small sprig of holly with red berries at one end, a tiny glowing snowflake emblem centred above the word. Wide 3:1 label, the plate filling the width, centred. Clean cut-out edges, nothing on the green but the label, no scenery, no other text or letters. Santa Slays haunted neon Christmas game UI, crisp.",
+  "key": "#00ff00"
+ },
+ "plate_free_for_all": {
+  "size": "1536x512",
+  "refs": [],
+  "out": "images/ui/menu/plates/free_for_all.webp",
+  "fit": [
+   640,
+   212
+  ],
+  "prompt": "A single game MENU BUTTON LABEL on a perfectly flat, uniform, solid pure chroma-key GREEN (#00FF00) background (nothing else in the background, no gradient, no shadow on it): the word \"FREE FOR ALL\" (exactly this text, spelled exactly) in bold hand-painted graffiti brush lettering, slanted, icy cyan-white letters with a hot-pink and candy-cane-red neon outline glow, set on a slim dark metal neon plate with cut corners like a cyberpunk menu plate, a little snow piled along the top edge of the plate with tiny icicles, a small sprig of holly with red berries at one end, a tiny glowing snowflake emblem centred above the word. Wide 3:1 label, the plate filling the width, centred. Clean cut-out edges, nothing on the green but the label, no scenery, no other text or letters. Santa Slays haunted neon Christmas game UI, crisp.",
+  "key": "#00ff00"
+ },
+ "plate_hazard_city": {
+  "size": "1536x512",
+  "refs": [],
+  "out": "images/ui/menu/plates/hazard_city.webp",
+  "fit": [
+   640,
+   212
+  ],
+  "prompt": "A single game MENU BUTTON LABEL on a perfectly flat, uniform, solid pure chroma-key GREEN (#00FF00) background (nothing else in the background, no gradient, no shadow on it): the word \"HAZARD CITY\" (exactly this text, spelled exactly) in bold hand-painted graffiti brush lettering, slanted, icy cyan-white letters with a hot-pink and candy-cane-red neon outline glow, set on a slim dark metal neon plate with cut corners like a cyberpunk menu plate, a little snow piled along the top edge of the plate with tiny icicles, a small sprig of holly with red berries at one end, a tiny glowing snowflake emblem centred above the word. Wide 3:1 label, the plate filling the width, centred. Clean cut-out edges, nothing on the green but the label, no scenery, no other text or letters. Santa Slays haunted neon Christmas game UI, crisp.",
+  "key": "#00ff00"
+ },
+ "plate_host": {
+  "size": "1536x512",
+  "refs": [],
+  "out": "images/ui/menu/plates/host.webp",
+  "fit": [
+   640,
+   212
+  ],
+  "prompt": "A single game MENU BUTTON LABEL on a perfectly flat, uniform, solid pure chroma-key GREEN (#00FF00) background (nothing else in the background, no gradient, no shadow on it): the word \"HOST\" (exactly this text, spelled exactly) in bold hand-painted graffiti brush lettering, slanted, icy cyan-white letters with a hot-pink and candy-cane-red neon outline glow, set on a slim dark metal neon plate with cut corners like a cyberpunk menu plate, a little snow piled along the top edge of the plate with tiny icicles, a small sprig of holly with red berries at one end, a tiny glowing snowflake emblem centred above the word. Wide 3:1 label, the plate filling the width, centred. Clean cut-out edges, nothing on the green but the label, no scenery, no other text or letters. Santa Slays haunted neon Christmas game UI, crisp.",
+  "key": "#00ff00"
+ },
+ "plate_host_co_op": {
+  "size": "1536x512",
+  "refs": [],
+  "out": "images/ui/menu/plates/host_co_op.webp",
+  "fit": [
+   640,
+   212
+  ],
+  "prompt": "A single game MENU BUTTON LABEL on a perfectly flat, uniform, solid pure chroma-key GREEN (#00FF00) background (nothing else in the background, no gradient, no shadow on it): the word \"HOST CO-OP\" (exactly this text, spelled exactly) in bold hand-painted graffiti brush lettering, slanted, icy cyan-white letters with a hot-pink and candy-cane-red neon outline glow, set on a slim dark metal neon plate with cut corners like a cyberpunk menu plate, a little snow piled along the top edge of the plate with tiny icicles, a small sprig of holly with red berries at one end, a tiny glowing snowflake emblem centred above the word. Wide 3:1 label, the plate filling the width, centred. Clean cut-out edges, nothing on the green but the label, no scenery, no other text or letters. Santa Slays haunted neon Christmas game UI, crisp.",
+  "key": "#00ff00"
+ },
+ "plate_join": {
+  "size": "1536x512",
+  "refs": [],
+  "out": "images/ui/menu/plates/join.webp",
+  "fit": [
+   640,
+   212
+  ],
+  "prompt": "A single game MENU BUTTON LABEL on a perfectly flat, uniform, solid pure chroma-key GREEN (#00FF00) background (nothing else in the background, no gradient, no shadow on it): the word \"JOIN\" (exactly this text, spelled exactly) in bold hand-painted graffiti brush lettering, slanted, icy cyan-white letters with a hot-pink and candy-cane-red neon outline glow, set on a slim dark metal neon plate with cut corners like a cyberpunk menu plate, a little snow piled along the top edge of the plate with tiny icicles, a small sprig of holly with red berries at one end, a tiny glowing snowflake emblem centred above the word. Wide 3:1 label, the plate filling the width, centred. Clean cut-out edges, nothing on the green but the label, no scenery, no other text or letters. Santa Slays haunted neon Christmas game UI, crisp.",
+  "key": "#00ff00"
+ },
+ "plate_play": {
+  "size": "1536x512",
+  "refs": [],
+  "out": "images/ui/menu/plates/play.webp",
+  "fit": [
+   640,
+   212
+  ],
+  "prompt": "A single game MENU BUTTON LABEL on a perfectly flat, uniform, solid pure chroma-key GREEN (#00FF00) background (nothing else in the background, no gradient, no shadow on it): the word \"PLAY\" (exactly this text, spelled exactly) in bold hand-painted graffiti brush lettering, slanted, icy cyan-white letters with a hot-pink and candy-cane-red neon outline glow, set on a slim dark metal neon plate with cut corners like a cyberpunk menu plate, a little snow piled along the top edge of the plate with tiny icicles, a small sprig of holly with red berries at one end, a tiny glowing snowflake emblem centred above the word. Wide 3:1 label, the plate filling the width, centred. Clean cut-out edges, nothing on the green but the label, no scenery, no other text or letters. Santa Slays haunted neon Christmas game UI, crisp.",
+  "key": "#00ff00"
+ },
+ "plate_private_match": {
+  "size": "1536x512",
+  "refs": [],
+  "out": "images/ui/menu/plates/private_match.webp",
+  "fit": [
+   640,
+   212
+  ],
+  "prompt": "A single game MENU BUTTON LABEL on a perfectly flat, uniform, solid pure chroma-key GREEN (#00FF00) background (nothing else in the background, no gradient, no shadow on it): the word \"PRIVATE MATCH\" (exactly this text, spelled exactly) in bold hand-painted graffiti brush lettering, slanted, icy cyan-white letters with a hot-pink and candy-cane-red neon outline glow, set on a slim dark metal neon plate with cut corners like a cyberpunk menu plate, a little snow piled along the top edge of the plate with tiny icicles, a small sprig of holly with red berries at one end, a tiny glowing snowflake emblem centred above the word. Wide 3:1 label, the plate filling the width, centred. Clean cut-out edges, nothing on the green but the label, no scenery, no other text or letters. Santa Slays haunted neon Christmas game UI, crisp.",
+  "key": "#00ff00"
+ },
+ "plate_quick_co_op": {
+  "size": "1536x512",
+  "refs": [],
+  "out": "images/ui/menu/plates/quick_co_op.webp",
+  "fit": [
+   640,
+   212
+  ],
+  "prompt": "A single game MENU BUTTON LABEL on a perfectly flat, uniform, solid pure chroma-key GREEN (#00FF00) background (nothing else in the background, no gradient, no shadow on it): the word \"QUICK CO-OP\" (exactly this text, spelled exactly) in bold hand-painted graffiti brush lettering, slanted, icy cyan-white letters with a hot-pink and candy-cane-red neon outline glow, set on a slim dark metal neon plate with cut corners like a cyberpunk menu plate, a little snow piled along the top edge of the plate with tiny icicles, a small sprig of holly with red berries at one end, a tiny glowing snowflake emblem centred above the word. Wide 3:1 label, the plate filling the width, centred. Clean cut-out edges, nothing on the green but the label, no scenery, no other text or letters. Santa Slays haunted neon Christmas game UI, crisp.",
+  "key": "#00ff00"
+ },
+ "plate_quick_play": {
+  "size": "1536x512",
+  "refs": [],
+  "out": "images/ui/menu/plates/quick_play.webp",
+  "fit": [
+   640,
+   212
+  ],
+  "prompt": "A single game MENU BUTTON LABEL on a perfectly flat, uniform, solid pure chroma-key GREEN (#00FF00) background (nothing else in the background, no gradient, no shadow on it): the word \"QUICK PLAY\" (exactly this text, spelled exactly) in bold hand-painted graffiti brush lettering, slanted, icy cyan-white letters with a hot-pink and candy-cane-red neon outline glow, set on a slim dark metal neon plate with cut corners like a cyberpunk menu plate, a little snow piled along the top edge of the plate with tiny icicles, a small sprig of holly with red berries at one end, a tiny glowing snowflake emblem centred above the word. Wide 3:1 label, the plate filling the width, centred. Clean cut-out edges, nothing on the green but the label, no scenery, no other text or letters. Santa Slays haunted neon Christmas game UI, crisp.",
+  "key": "#00ff00"
+ },
+ "plate_solo": {
+  "size": "1536x512",
+  "refs": [],
+  "out": "images/ui/menu/plates/solo.webp",
+  "fit": [
+   640,
+   212
+  ],
+  "prompt": "A single game MENU BUTTON LABEL on a perfectly flat, uniform, solid pure chroma-key GREEN (#00FF00) background (nothing else in the background, no gradient, no shadow on it): the word \"SOLO\" (exactly this text, spelled exactly) in bold hand-painted graffiti brush lettering, slanted, icy cyan-white letters with a hot-pink and candy-cane-red neon outline glow, set on a slim dark metal neon plate with cut corners like a cyberpunk menu plate, a little snow piled along the top edge of the plate with tiny icicles, a small sprig of holly with red berries at one end, a tiny glowing snowflake emblem centred above the word. Wide 3:1 label, the plate filling the width, centred. Clean cut-out edges, nothing on the green but the label, no scenery, no other text or letters. Santa Slays haunted neon Christmas game UI, crisp.",
+  "key": "#00ff00"
+ },
+ "panel_play": {
+  "size": "1536x512",
+  "refs": [],
+  "out": "images/ui/menu/panel/play.webp",
+  "fit": [
+   640,
+   212
+  ],
+  "prompt": "A single game MENU BUTTON on a perfectly flat, uniform, solid pure chroma-key GREEN (#00FF00) background (nothing else in the background, no gradient, no shadow on it): a dark glossy slab button with angled cut corners, a cyan neon rim, a hot-pink stripe across its top-left edge and a row of small pink slanted dashes along the bottom, a little snow on its top edge; inside it the word \"PLAY\" (exactly) in bold clean italic sans capitals, bright icy cyan. Wide 3:1, filling the width, centred. Clean cut-out edges, nothing on the green but the label, no other text. Haunted neon Christmas game UI, crisp.",
+  "key": "#00ff00"
+ },
+ "banner_go": {
+  "size": "1536x512",
+  "refs": [],
+  "out": "images/ui/banner_go.webp",
+  "crop": true,
+  "prompt": "A big on-screen ANNOUNCEMENT WORD for a game, on a perfectly flat, uniform, solid pure chroma-key GREEN (#00FF00) background (nothing else in the background, no gradient, no shadow on it): the word \"GO\" (exactly this text, spelled exactly) in huge bold hand-painted graffiti brush lettering, slanted and punchy, cream-white letters with a thick dark outline and a icy cyan and gold neon edge glow, snow and icing drips on the tops of the letters, a couple of small snowflake sparkles. Centred, filling the width. No frame, no plate, nothing on the green but the label, no other text. Santa Slays haunted neon Christmas game UI, crisp clean cut-out edges.",
+  "key": "#00ff00"
+ },
+ "banner_ready": {
+  "size": "1536x512",
+  "refs": [],
+  "out": "images/ui/banner_ready.webp",
+  "crop": true,
+  "prompt": "A big on-screen ANNOUNCEMENT WORD for a game, on a perfectly flat, uniform, solid pure chroma-key GREEN (#00FF00) background (nothing else in the background, no gradient, no shadow on it): the word \"READY\" (exactly this text, spelled exactly) in huge bold hand-painted graffiti brush lettering, slanted and punchy, cream-white letters with a thick dark outline and a icy cyan and white neon edge glow, snow and icing drips on the tops of the letters, a couple of small snowflake sparkles. Centred, filling the width. No frame, no plate, nothing on the green but the label, no other text. Santa Slays haunted neon Christmas game UI, crisp clean cut-out edges.",
+  "key": "#00ff00"
+ },
+ "banner_ko": {
+  "size": "1536x512",
+  "refs": [],
+  "out": "images/ui/banner_ko.webp",
+  "crop": true,
+  "prompt": "A big on-screen ANNOUNCEMENT WORD for a game, on a perfectly flat, uniform, solid pure chroma-key GREEN (#00FF00) background (nothing else in the background, no gradient, no shadow on it): the word \"KO\" (exactly this text, spelled exactly) in huge bold hand-painted graffiti brush lettering, slanted and punchy, cream-white letters with a thick dark outline and a blood red and hot pink neon edge glow, snow and icing drips on the tops of the letters, a couple of small snowflake sparkles. Centred, filling the width. No frame, no plate, nothing on the green but the label, no other text. Santa Slays haunted neon Christmas game UI, crisp clean cut-out edges.",
+  "key": "#00ff00"
+ },
+ "banner_down": {
+  "size": "1536x512",
+  "refs": [],
+  "out": "images/ui/banner_down.webp",
+  "crop": true,
+  "prompt": "A big on-screen ANNOUNCEMENT WORD for a game, on a perfectly flat, uniform, solid pure chroma-key GREEN (#00FF00) background (nothing else in the background, no gradient, no shadow on it): the word \"DOWN\" (exactly this text, spelled exactly) in huge bold hand-painted graffiti brush lettering, slanted and punchy, cream-white letters with a thick dark outline and a hot pink and violet neon edge glow, snow and icing drips on the tops of the letters, a couple of small snowflake sparkles. Centred, filling the width. No frame, no plate, nothing on the green but the label, no other text. Santa Slays haunted neon Christmas game UI, crisp clean cut-out edges.",
+  "key": "#00ff00"
+ },
+ "banner_destroyed": {
+  "size": "1536x512",
+  "refs": [],
+  "out": "images/ui/banner_destroyed.webp",
+  "crop": true,
+  "prompt": "A big on-screen ANNOUNCEMENT WORD for a game, on a perfectly flat, uniform, solid pure chroma-key GREEN (#00FF00) background (nothing else in the background, no gradient, no shadow on it): the word \"DESTROYED\" (exactly this text, spelled exactly) in huge bold hand-painted graffiti brush lettering, slanted and punchy, cream-white letters with a thick dark outline and a red-orange and candy red neon edge glow, snow and icing drips on the tops of the letters, a couple of small snowflake sparkles. Centred, filling the width. No frame, no plate, nothing on the green but the label, no other text. Santa Slays haunted neon Christmas game UI, crisp clean cut-out edges.",
+  "key": "#00ff00"
+ },
+ "banner_direct_hit": {
+  "size": "1536x512",
+  "refs": [],
+  "out": "images/ui/banner_direct_hit.webp",
+  "crop": true,
+  "prompt": "A big on-screen ANNOUNCEMENT WORD for a game, on a perfectly flat, uniform, solid pure chroma-key GREEN (#00FF00) background (nothing else in the background, no gradient, no shadow on it): the word \"DIRECT HIT\" (exactly this text, spelled exactly) in huge bold hand-painted graffiti brush lettering, slanted and punchy, cream-white letters with a thick dark outline and a fiery orange and gold neon edge glow, snow and icing drips on the tops of the letters, a couple of small snowflake sparkles. Centred, filling the width. No frame, no plate, nothing on the green but the label, no other text. Santa Slays haunted neon Christmas game UI, crisp clean cut-out edges.",
+  "key": "#00ff00"
+ },
+ "banner_treasure": {
+  "size": "1536x512",
+  "refs": [],
+  "out": "images/ui/banner_treasure.webp",
+  "crop": true,
+  "prompt": "A big on-screen ANNOUNCEMENT WORD for a game, on a perfectly flat, uniform, solid pure chroma-key GREEN (#00FF00) background (nothing else in the background, no gradient, no shadow on it): the word \"TREASURE\" (exactly this text, spelled exactly) in huge bold hand-painted graffiti brush lettering, slanted and punchy, cream-white letters with a thick dark outline and a gold and warm yellow neon edge glow, snow and icing drips on the tops of the letters, a couple of small snowflake sparkles. Centred, filling the width. No frame, no plate, nothing on the green but the label, no other text. Santa Slays haunted neon Christmas game UI, crisp clean cut-out edges.",
+  "key": "#00ff00"
+ },
+ "banner_crystal": {
+  "size": "1536x512",
+  "refs": [],
+  "out": "images/ui/banner_crystal.webp",
+  "crop": true,
+  "prompt": "A big on-screen ANNOUNCEMENT WORD for a game, on a perfectly flat, uniform, solid pure chroma-key GREEN (#00FF00) background (nothing else in the background, no gradient, no shadow on it): the word \"CRYSTAL\" (exactly this text, spelled exactly) in huge bold hand-painted graffiti brush lettering, slanted and punchy, cream-white letters with a thick dark outline and a icy cyan and pale blue neon edge glow, snow and icing drips on the tops of the letters, a couple of small snowflake sparkles. Centred, filling the width. No frame, no plate, nothing on the green but the label, no other text. Santa Slays haunted neon Christmas game UI, crisp clean cut-out edges.",
+  "key": "#00ff00"
  }
 }

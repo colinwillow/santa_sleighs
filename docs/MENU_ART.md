@@ -30,6 +30,19 @@ GRIM card was the layout reference. So the costumes, goggles, milk bottles, snow
 
 **Not a file slot:** the title / select screen Colin sees by default is the 3-D TITLE CHAMBER (08e, `santa.chamber2`) over TITLE BG: BAY (08_select `TQ.bg`). Both are procedural sets in lane A's code. The snowy art above shows with TITLE CHAMBER OFF + TITLE BG MOON. Making that the default, or snowing the chamber, is lane A's call.
 
+**The slots that 404'd at boot (b162)** -- new art at the paths + sizes the code asks for, no code change:
+
+| files | size | what |
+|---|---|---|
+| `images/ui/menu/plates/{play,solo,co_op,host,join,1v1,2v2,3v3,quick_play,quick_co_op,host_co_op,private_match,free_for_all,hazard_city}.webp` | 640 x 212 RGBA | the ring menu's word plates: graffiti neon words on a snowy neon plate, holly, a snowflake emblem (`tools/menu_slots.py`) |
+| `images/ui/menu/panel/play.webp` | 640 x 212 RGBA | the PANEL-style PLAY button |
+| `images/ui/banner_{go,ready,ko,down,destroyed,direct_hit,treasure,crystal}.webp` | h 200, own width, RGBA | the centre announcements (05d `BANNER`, 12b `pfbCardShow`; shown by height) |
+| `images/ui/sil/{santa,elf_red,elf_brown}.png` | 128 x 256 RGBA | the title's side-hologram silhouettes, rendered from the real models (`tools/menu_render.html` `?sil=1`) |
+| `images/skins/santa/1.webp` + `skins.json` | 2048 x 2048 | FROST SANTA: his own texture with the costume reds turned icy blue, his skin / beard / leather / gold untouched (`tools/menu_skin.py`); skins.json names it FROST |
+| `images/splash/majia_{p,l}.{mp4,webp}` | 720 x 1280 / 1280 x 720 | his Majia studio sting, copied unchanged from Cyanide (`colinwillow/jax`) |
+
+The MOON title backdrop (now the default, lane A b156) is lifted a little (gamma .78, +8 %) in `tools/menu_art.py`.
+
 ## New files lane A wires (one line)
 
 | file | size | wire |
