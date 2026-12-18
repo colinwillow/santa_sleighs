@@ -9,11 +9,10 @@ for (const ev of ['touchend', 'click']) addEventListener(ev, () => { if (!(typeo
 setTimeout(() => { try { if (typeof audio === 'function') { const a0 = audio; let inA = false; audio = function () { const r = a0.apply(this, arguments);
       if (!inA && typeof FTU !== 'undefined' && FTU.eating && typeof MUSIC !== 'undefined' && MUSIC.on && !MUSIC.started && typeof musicStart === 'function') { inA = true; try { musTry('ftu'); } catch (e) {} inA = false; } return r; }; } } catch (e) {} }, 0);
 
-// ---- conTone (from 05za_construct 2715-2718): the synth one-shot the QUICK PLAY trapdoor's iris tones play (08 qdTick); was a silent stub
-function conTone(type, f0, f1, dur, vol, lp = 1800, dest = null) { try { if (!AC) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(), fl = AC.createBiquadFilter();
-    o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); fl.type = 'lowpass'; fl.frequency.value = lp;
-    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(.08, dur * .25)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-    o.connect(fl); fl.connect(g); g.connect(dest || OUT()); o.start(t); o.stop(t + dur + .05); } catch (e) {} }
+// ---- conTone (from 05za_construct 2715-2718): the QUICK PLAY trapdoor iris tones (08 qdTick) -- recorded now (lane E sound audit)
+function conTone(type, f0, f1, dur, vol, lp = 1800, dest = null) { try { if (!AC) return; const now = performance.now(); if (now - (conTone.t || 0) < 200) return; conTone.t = now;   /* (santa, lane E sound audit: recorded CC0 only: the trapdoor iris's tones are
+     the recorded mechanical LIFT (mech_lift_up when the call rises, _down when it falls), over its time; the oscillator is deleted, and two calls at once play one) */
+    mechOne(f1 >= f0 ? 'mech_lift_up' : 'mech_lift_down', clamp(vol * 10, .25, .6), 0, clamp(dur, .2, 2.5)); } catch (e) {} }
 
 // ---- SPLASH perf rows (from 08h_wake 86-90): splash.js reads santa.splash / santa.splashStyle, but nothing could set them
 setTimeout(() => { if (typeof perfRow !== 'function') return; const b = document.createElement('button'), l = () => { let off = false; try { off = localStorage.getItem('santa.splash') === 'OFF'; } catch (e) {} b.textContent = 'SPLASH: ' + (off ? 'OFF' : 'ON (the MAJIA sting, once per launch)'); }; l();   /* (2028) splash.js */

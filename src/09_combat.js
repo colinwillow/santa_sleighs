@@ -503,10 +503,7 @@ function swordGlow(dt) { const on = pick.visible && swordParts.visible && !selec
   SWORDM.vw = (SWORDM.vw || 0) - dt;
 }
 function sfxVwoom(k) { sfxSet('swing', .45 + k * .35, 1.05 - k * .2, 1.2 - k * .2); sfxSet('whoosh', .2, 1.1, 1.3); } /* (build 329) a recorded heavy air cut (was a sawtooth sweep); faster = lower + louder */
-function sfxSaberHit(fin) { if (!AC) return; const t = AC.currentTime, n = AC.createBufferSource(), b = AC.createBuffer(1, AC.sampleRate * .25 | 0, AC.sampleRate), d = b.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2.5) * (Math.random() < .08 ? 1 : .45); n.buffer = b;
-  const f = AC.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 1200; const g = AC.createGain(); g.gain.value = fin ? .32 : .22; n.connect(f); f.connect(g); g.connect(OUT()); n.start(t);
-  const o = AC.createOscillator(), og = AC.createGain(); o.type = 'square'; o.frequency.setValueAtTime(fin ? 220 : 320, t); o.frequency.exponentialRampToValueAtTime(60, t + .18); og.gain.setValueAtTime(.12, t); og.gain.exponentialRampToValueAtTime(.0001, t + .2); o.connect(og); og.connect(OUT()); o.start(t); o.stop(t + .22); }
+function sfxSaberHit(fin) { if (!AC) return; try { sfxSet('sw_metal', fin ? .75 : .55, fin ? .85 : .95, fin ? .92 : 1.05); if (fin) sfxSet('clang', .35, .8, .9); } catch (e) {} }   /* (santa, lane E sound audit: recorded CC0 only: the recorded sword-on-metal clash (+ a clang on a finisher); its noise burst + square sweep are deleted) */
 function saberHitFx(at, dir, fin) { const n = fin ? 30 : 18;
   for (let q = 0; q < n; q++) spark(at, new THREE.Vector3(rand(-1, 1), rand(-.3, 1.2), rand(-1, 1)).normalize().multiplyScalar(rand(4, 11)), rand(.25, .45), rand(.15, .3), q % 3 ? Math.floor(rand(0, 4)) : 8 + Math.floor(rand(0, 4)), q % 2 ? facH([1.9, .55, 1.5]) : facH([.6, 1.6, 2.2]), { drag: 3, rise: -8 });
   for (const s of [1.6, 2.6]) spark(at, new THREE.Vector3(), .16, s * (fin ? 1.4 : 1), 0, facH([2.4, 1.4, 2.4]), { spin: 0, drag: 0 }); // the white-pink slash flash

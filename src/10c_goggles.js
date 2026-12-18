@@ -59,10 +59,7 @@ function gogSwap() { const skip = new Set(gogSkipRoots());
     const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); const r = g.boundingSphere ? g.boundingSphere.radius * Math.max(o.scale.x, o.scale.z) : 0; if (r < 60) return;
     GOGE.hid.set(o, o.visible); o.visible = false; }); }
 function gogUnswap() { for (const [o, m] of GOGE.mats) if (o.material === GOGE.mat || (Array.isArray(o.material) && o.material[0] === GOGE.mat)) o.material = m; GOGE.mats.clear(); for (const [o, v] of GOGE.hid) o.visible = v; GOGE.hid.clear(); }
-function gogPing() { try { if (!AC) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(), o2 = AC.createOscillator(), g2 = AC.createGain();
-  o.type = 'sine'; o.frequency.setValueAtTime(1180, t); o.frequency.exponentialRampToValueAtTime(620, t + .5); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.11, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + .9);
-  o2.type = 'triangle'; o2.frequency.setValueAtTime(590, t); o2.frequency.exponentialRampToValueAtTime(310, t + .6); g2.gain.setValueAtTime(.0001, t); g2.gain.exponentialRampToValueAtTime(.05, t + .02); g2.gain.exponentialRampToValueAtTime(.0001, t + 1.1);
-  o.connect(g); o2.connect(g2); g.connect(OUT()); g2.connect(OUT()); o.start(t); o2.start(t); o.stop(t + 1); o2.stop(t + 1.2); } catch (e) {} }
+function gogPing() { try { if (!AC) return; sfxSet('pu_chime', .22, .5, .55); } catch (e) {} }   /* (santa, lane E sound audit: recorded CC0 only: the x-ray sonar PING is a recorded bell, pitched low; the sine / triangle glides are deleted) */
 // the tint: dst * tint (multiply), clip-space quad, drawn after everything else in the world
 const gogTint = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: GOGU, depthTest: false, depthWrite: false, transparent: true, toneMapped: false, fog: false,
   blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.DstColorFactor, blendDst: THREE.ZeroFactor,
