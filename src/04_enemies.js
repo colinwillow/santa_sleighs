@@ -945,10 +945,7 @@ function mechQuirk(G, dt) { G.qT = (G.qT ?? 3) - dt; let k = 1, yaw = 0;
   return { k, yaw }; }
 // OOPSIE: its bolt hit a friend -- a beep-boop, the head tilts, it stands a beat
 function mechOops(G) { if (!G || !G.alive || G.oops > 0) return; G.oops = 1.1; G.q = null;
-  const A = typeof AC !== 'undefined' && AC; if (!A || G.pos.distanceTo(player.pos) > 30) return; if (robotSfx('idle', G.pos, { vol: 1.6, force: true })) return; /* (build 801) the chosen ROBOT SOUND set; the square beep-boop below = OLD */
-  try { const t = A.currentTime, v = .1 * clamp(1 - G.pos.distanceTo(player.pos) / 30, .2, 1);
-    for (const [f0, f1, at, d] of [[880, 1180, 0, .09], [700, 520, .12, .14]]) { const o = A.createOscillator(), g = A.createGain(); o.type = 'square'; o.frequency.setValueAtTime(f0, t + at); o.frequency.exponentialRampToValueAtTime(f1, t + at + d);
-      g.gain.setValueAtTime(0, t + at); g.gain.linearRampToValueAtTime(v, t + at + .005); g.gain.exponentialRampToValueAtTime(.001, t + at + d); o.connect(g); g.connect(OUT()); o.start(t + at); o.stop(t + at + d + .05); } } catch (e) {} }
+  const A = typeof AC !== 'undefined' && AC; if (!A || G.pos.distanceTo(player.pos) > 30) return; robotSfx('idle', G.pos, { vol: 1.6, force: true }); }   /* (santa, lane E sound audit) the chosen RECORDED robot set only: its square-wave beep-boop fallback is deleted (real recorded sounds only) */
 // HIT: the arm jerks up and lets a STRAY bolt go somewhere it was not aiming
 function mechStray(G) { if (!G.rig || Math.random() > MLIFE.stray || G.wind > 0) return; G.aimHold = .5; G.aimKick = 1;
   setTimeout(() => { if (!G.alive || !G.rig) return; const f = G.rig.armR.localToWorld(new THREE.Vector3(-.05, -.4, .25)), a = rand(0, 6.283);
@@ -1229,18 +1226,20 @@ let _buzz = null;
 // (build 327, his: "that wasp noise is so annoying, it goes nonstop -- 100% of the time if they're around") THE BUZZ IS AN EVENT, NOT A DRONE: one shared
 // voice (the cap), loud only for a wasp that is ATTACKING (winding up / diving), fading with its distance (squared falloff, silent past BUZZ.far); a wasp
 // just circling makes at most a short PASS now and then (a ~.7 s swell, BUZZ.gap s apart) when it is close. Paused / no wasps = silence.
-const BUZZ = { far: 18, vol: .09, pass: .7, passR: 11, passVol: .045, gap: [5, 10] };
+const BUZZ = { far: 18, vol: .09, pass: .7, passR: 11, passVol: .045, gap: [5, 10], rate: [2.1, 2.9], volK: 3 };
 function buzzTick(near, angry, idle = 99, dt = 0) { // near: the nearest ATTACKING wasp; idle: the nearest circling one
-  if (!AC) return; if (!_buzz) { const o = AC.createOscillator(), o2 = AC.createOscillator(), lf = AC.createOscillator(), lg = AC.createGain(), f = AC.createBiquadFilter(), g = AC.createGain();
-    o.type = 'sawtooth'; o2.type = 'sawtooth'; o.frequency.value = 170; o2.frequency.value = 173.5; lf.frequency.value = 28; lg.gain.value = 22; lf.connect(lg); lg.connect(o.frequency); lg.connect(o2.frequency);
-    f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = .9; g.gain.value = 0; o.connect(f); o2.connect(f); f.connect(g); g.connect(OUT()); o.start(); o2.start(); lf.start(); _buzz = { o, o2, g, f }; }
+  /* (santa, lane E sound audit) RECORDED: the drone is the mechanical kit's motor loop (mech_conv_loop: 'Motor sound effect' + 'Generator loop', CC0,
+     audio/CREDITS.txt) sped up into a wasp-drone buzz (BUZZ.rate, angrier = faster); the two detuned saws + LFO are deleted. Silent until it has loaded. */
+  if (!AC) return; if (!_buzz) { if (AC.state !== 'running') return; const b = sndGet('mech_conv_loop'); if (!b) return; const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+    s.buffer = b; s.loop = true; s.loopStart = .1; s.loopEnd = b.duration - .1; s.playbackRate.value = BUZZ.rate[0]; f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = .7; g.gain.value = 0;
+    s.connect(f); f.connect(g); g.connect(OUT()); s.start(0, .1); _buzz = { s, g, f }; }
   if (!isFinite(near)) near = 99; /* (build 303) a NaN wasp position made this NaN and setTargetAtTime THREW 'non-finite' -- the throw stopped the frame loop (his freeze) */
   if (!isFinite(idle)) idle = 99; const B = _buzz; B.cd = (B.cd ?? rand(...BUZZ.gap)) - dt; B.pt = Math.max(0, (B.pt || 0) - dt);
   if (B.pt <= 0 && B.cd <= 0 && idle < BUZZ.passR) { B.pt = BUZZ.pass; B.cd = rand(...BUZZ.gap); B.pd = idle; } /* a circling wasp swings close: one short pass */
   const fall = d => { const k = clamp(1 - d / BUZZ.far, 0, 1); return k * k; };
   let v = near < 99 ? fall(near) * BUZZ.vol : 0; if (B.pt > 0) v = Math.max(v, fall(Math.min(idle, B.pd)) * BUZZ.passVol * Math.sin(Math.PI * B.pt / BUZZ.pass) * 2.2);
   const t = AC.currentTime;
-  _buzz.g.gain.setTargetAtTime(v, t, .08); _buzz.o.frequency.setTargetAtTime(angry ? 250 : 170, t, .1); _buzz.o2.frequency.setTargetAtTime(angry ? 254 : 173.5, t, .1); _buzz.f.frequency.setTargetAtTime(angry ? 1500 : 900, t, .1);
+  _buzz.g.gain.setTargetAtTime(v * BUZZ.volK, t, .08); _buzz.s.playbackRate.setTargetAtTime(angry ? BUZZ.rate[1] : BUZZ.rate[0], t, .1); _buzz.f.frequency.setTargetAtTime(angry ? 1500 : 900, t, .1);
 }
 const _wsq = new THREE.Quaternion(), _wsx = new THREE.Vector3(1, 0, 0), _wsy = new THREE.Vector3(0, 1, 0), _wsz = new THREE.Vector3(0, 0, 1);
 function updateWasps(dt) {
