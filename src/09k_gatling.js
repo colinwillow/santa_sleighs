@@ -9,6 +9,7 @@ const GATLING = {
   on: (() => { try { return localStorage.getItem('santa.gatling') !== '0'; } catch (e) { return true; } })(),
   spinUp: .55, spinDown: 1.1,          /* s to full speed before the first round / to a stop after (Cyanide's MG: .2 / .45) */
   rateK: 1.8,                          /* x the MG's rate (its cd .055 s -> ~33 rounds a second) */
+  brass: { out: [1.6, 2.8], up: [.4, 1.4], size: 1.15 },   /* (b170) the casings from the gun's eject point: sideways (to his right) / up speed (m/s), x the MG's brass size */
   dmg: 1.0, kick: .45,                 /* per round (the MG: .55 / .32): blocks + enemies */
   heatPer: .0035,                      /* heat per round (the MG .0125: it overheated in ~3 s; this is ~9 s of hold) */
   shake: .16, push: .9,                /* camera shake per round; her shove back per second while firing (m/s) */
@@ -58,7 +59,7 @@ function gatTick(dt) { const on = gatActive(), P = player;
 setTimeout(() => {
   if (typeof mgTick === 'function') mgTick = (f => function (dt) { try { gatTick(dt); } catch (e) { if (!GAT.err) { GAT.err = 1; console.warn('[gatling]', e); } } return f.apply(this, arguments); })(mgTick);
   if (typeof sfxMG === 'function') sfxMG = (f => function () { if (gatActive()) return null; return f.apply(this, arguments); })(sfxMG);   /* his gun: v1's sounds (gatTick), not Cyanide's MG voice */
-  if (typeof mgShot === 'function') mgShot = (f => function (U, GN) { const r = f.apply(this, arguments); if (gatActive()) { try { if (U && U.v) { (GAT.aimD || (GAT.aimD = new THREE.Vector3())).copy(U.v).normalize(); GAT.aimT = performance.now(); } } catch (e) {} try { shake = Math.max(shake, GATLING.shake);
+  if (typeof mgShot === 'function') mgShot = (f => function (U, GN) { GAT.inShot = gatHoldOn() && !!GATM.pts.eject; let r; try { r = f.apply(this, arguments); } finally { GAT.inShot = false; } if (gatActive()) { try { if (U && U.v) { (GAT.aimD || (GAT.aimD = new THREE.Vector3())).copy(U.v).normalize(); GAT.aimT = performance.now(); } } catch (e) {} try { shake = Math.max(shake, GATLING.shake);
       const now = performance.now() / 1000; if (now - GAT.shotT >= GATLING.vol.every) { GAT.shotT = now; gatPlay('shot_' + (1 + Math.floor(Math.random() * 4)), GATLING.vol.shot, .92 + Math.random() * .16); }
       if (Math.random() < GATLING.vol.casingP) gatPlay('casing_' + (1 + Math.floor(Math.random() * 3)), GATLING.vol.casing, .9 + Math.random() * .2, .12 + Math.random() * .25); } catch (e) {} } return r; })(mgShot);
   if (typeof wlblName === 'function') wlblName = (f => function () { if (gatActive()) return 'GATLING'; return f.apply(this, arguments); })(wlblName);   /* the HUD's weapon name */
@@ -123,6 +124,12 @@ function gatMuzzleW(out) { if (!(GATM.root && GATM.root.visible && GATM.pts.muzz
 setTimeout(() => {
   if (typeof rpgRestIK === 'function') rpgRestIK = (f => function () { const r = f.apply(this, arguments); try { gatHold(); } catch (e) { if (!GATM.err) { GATM.err = 1; console.warn('[gatling] hold', e); } } return r; })(rpgRestIK);
   /* the rounds leave the posed gun's own muzzle (the hidden MG's is somewhere in his hand) */
+  /* (b170) THE BRASS from the file's own 'eject' point (under the body, by the belt): the MG's casing (05g mgShot -> spawnDebris, brass colour) is moved
+     there while the posed Gatling is held, thrown out to his right and a little down, with his own speed */
+  if (typeof spawnDebris === 'function') spawnDebris = (f => function (x, y, z, vx, vy, vz, color, size, life, spin, fam) { if (GAT.inShot && color === 0xd8a03a) { try {
+      const e = GATM.pts.eject.getWorldPosition(_gmT); GAT.brassN = (GAT.brassN || 0) + 1; (GAT.brassP || (GAT.brassP = new THREE.Vector3())).copy(e); const P = player, rx = -Math.cos(P.yaw), rz = Math.sin(P.yaw), k = GATLING.brass, pv = P.vel || { x: 0, y: 0, z: 0 };
+      return f.call(this, e.x, e.y, e.z, rx * rand(k.out[0], k.out[1]) + rand(-.3, .3) + pv.x, rand(k.up[0], k.up[1]) + pv.y * .5, rz * rand(k.out[0], k.out[1]) + rand(-.3, .3) + pv.z, color, size * k.size, life, spin, fam); } catch (er) {} }
+    return f.apply(this, arguments); })(spawnDebris);
   if (typeof safeMuzzle === 'function') safeMuzzle = (f => function (m, dir, side) { const r = f.apply(this, arguments); try { if (gatHoldOn() && gatMuzzleW(_gmV)) { m.copy(_gmV); return m; } } catch (e) {} return r; })(safeMuzzle);
   /* the aim layer's chest turn (09 aimChest) lines up the HAND-held gun's barrel; with the posed gun up it only twists his shoulders off the grips */
   if (typeof aimSplitTurn === 'function') aimSplitTurn = (f => function (fix) { if (gatHoldOn() && GPOSE.noChest && !GPOSE.mount) return; return f.apply(this, arguments); })(aimSplitTurn);

@@ -9,6 +9,7 @@
    Step 3 (b168): COLLECT BY SLEIGH. Riding the sleigh within RESCUE.collectR of a kid in the air: the balloon pops, the kid flies into the sack
    (a quick arc into the sleigh, shrinking), lane E's recorded children's cheer, a '+1 RESCUED' toast and a RESCUED counter on the HUD.
    Reads lane E's exported sleigh state only (JETV.ride / JETV.pos); no edits to 05q_sleigh*.
+   The RESCUED counter keeps through a match and resets on a new one (the title -> play edge).
    States: wait -> clip -> up -> float -> sack (collected). Open questions are switches, default OFF: RESCUE.popOn (snowballs
    pop a floating kid's balloon: the kid drops back down), RESCUE.driftOn (a kid not collected in RESCUE.driftT s drifts away, lost).
    The clip / toss / float and the collect-by-sleigh (step 3) build on these records: KIDS[i] = { m, pos, rig, state, ... }.
@@ -48,6 +49,9 @@ const RESCUE = {
   collectR: 3.2,      /* the sleigh this close to a kid in the air collects them */
   sackT: .45,         /* the hop into the sack */
   sackUp: .6,         /* the sack's height over the sleigh's origin */
+  /* (b170) lane B's rescue_toss clip (upper body, Santa + elves): played on RESCUE when the hero's rig has it; the kid is held on the clip until
+     tossRelease s into it, then launched. null = 45 % of the clip (until lane B gives the release frame) */
+  tossRelease: null,
 };
 const KIDS = [];
 const KIDM = { mats: null, geo: null, bub: null, cd: 0, made: 0 };
@@ -170,7 +174,7 @@ function rescueBtn() { if (KIDM.btn) return KIDM.btn; const b = document.createE
   b.addEventListener('pointerdown', go); b.addEventListener('touchstart', e => { e.stopPropagation(); }, { passive: true }); document.body.appendChild(b); KIDM.btn = b; return b; }
 function rescueBtnTick() { const b = rescueBtn(), K = (typeof selecting !== 'undefined' && selecting) ? null : rescueNear(), on = !!K; if (on !== !!KIDM.btnOn) { KIDM.btnOn = on; b.style.display = on ? 'flex' : 'none'; }
   if (on) b.style.transform = 'scale(' + (1 + .05 * Math.sin(performance.now() / 160)).toFixed(3) + ')'; }
-function rescueClip(K) { if (!K || K.state !== 'wait') return; K.state = 'clip'; K.st = 0; K.gy = K.pos.y; K.home = new THREE.Vector3(K.pos.x, K.pos.y, K.pos.z); K.vy = 0; K.bub.visible = false; kidBalloon(K);
+function rescueClip(K) { if (!K || K.state !== 'wait') return; K.state = 'clip'; K.st = 0; { const L = rescueTossLen(); K.clipT = L > 0 ? (RESCUE.tossRelease != null ? RESCUE.tossRelease : L * .45) : RESCUE.clipT; if (L > 0) RSC.tossT = 0; } K.gy = K.pos.y; K.home = new THREE.Vector3(K.pos.x, K.pos.y, K.pos.z); K.vy = 0; K.bub.visible = false; kidBalloon(K);
   try { sfxSet('rs_snap', RESCUE.vol.snap, .95, 1.05, K.pos); } catch (e) {} setTimeout(() => { try { sfxSet('rs_squeak', RESCUE.vol.squeak, .95, 1.08, K.pos); } catch (e) {} }, 90);
   try { if (typeof haptic === 'function') haptic(15); } catch (e) {} RESCUE.clipped = (RESCUE.clipped || 0) + 1; }
 /* the hanging pose: hands up on the string, legs kicking, the body swinging a little under the balloon */
@@ -181,7 +185,7 @@ function kidHangPose(K, dt, kick) { const R = K.rig, t = K.t;
   const k = Math.sin(t * 8.5 + K.ph) * .7 * kick; R.legL.rotation.set(k - .15, 0, .08); R.legR.rotation.set(-k - .15, 0, -.08); for (const L of [R.legL, R.legR]) L.children[1].rotation.x = 0;
   K.m.rotation.z = -(K.wind || 0) * .18; }
 function rescueStep(K, dt) { const R = RESCUE; K.t += dt; K.st = (K.st || 0) + dt;
-  if (K.state === 'clip') { const u = Math.min(1, K.st / R.clipT); kidHangPose(K, dt, .3); kidBalloonPose(K, dt, u); if (u >= 1) { K.state = 'up'; K.vy = R.tossV; K.st = 0; } }
+  if (K.state === 'clip') { const u = Math.min(1, K.st / (K.clipT || R.clipT)); kidHangPose(K, dt, .3); kidBalloonPose(K, dt, u); if (u >= 1) { K.state = 'up'; K.vy = R.tossV; K.st = 0; } }
   else if (K.state === 'up' || K.state === 'float') {
     const wph = K.t * 6.283 / R.swayT + K.ph; K.wind = Math.sin(wph);
     if (K.state === 'up') { K.vy += (R.rise - K.vy) * (1 - Math.exp(-R.riseK * dt)); K.pos.y += K.vy * dt; if (K.pos.y >= K.gy + R.floatH) { K.state = 'float'; K.st = 0; K.fy = K.gy + R.floatH; } }
@@ -199,7 +203,7 @@ function rescueStep(K, dt) { const R = RESCUE; K.t += dt; K.st = (K.st || 0) + d
 function rescuePop(K, drop) { try { sfxSet('rs_pop', RESCUE.vol.pop, .95, 1.05, K.pos); } catch (e) {} kidBalloonDrop(K); if (drop) { K.state = 'drop'; K.vy = 0; } }
 
 /* ---- step 3: COLLECT BY SLEIGH ---- */
-const RSC = { saved: 0, chip: null, shown: -1 };
+const RSC = { saved: 0, chip: null, shown: -1, tossT: -1 };
 function rescueSleigh() { return typeof JETV !== 'undefined' && JETV.ride && JETV.pos ? JETV.pos : null; }
 function rescueCollect(K) { rescuePop(K, false); K.state = 'sack'; K.st = 0; K.from = K.pos.clone(); K.m.rotation.z = 0;
   setTimeout(() => { try { sfxSet('dv_cheer', RESCUE.vol.cheer, .97, 1.08); } catch (e) {} }, 120);
@@ -214,9 +218,16 @@ function rescueChip() { if (!RSC.chip) { const d = document.createElement('div')
   const on = RSC.saved > 0 && !(typeof selecting !== 'undefined' && selecting); RSC.chip.style.display = on ? 'flex' : 'none';
   if (on && RSC.shown !== RSC.saved) { RSC.shown = RSC.saved; RSC.chip.lastChild.textContent = 'RESCUED ' + RSC.saved; RSC.chip.animate([{ transform: 'translateX(-50%) scale(1.35)' }, { transform: 'translateX(-50%) scale(1)' }], { duration: 320, easing: 'ease-out' }); } }
 
-function rescueTick(dt) { if (!RESCUE.on) { if (KIDS.length) kidsClear(); if (KIDM.btnOn) rescueBtnTick(); return; }
+/* (b170) A NEW MATCH = the title -> play edge (selecting true -> false): the RESCUED counter and any kids left from the last match reset; it keeps through a match */
+function rescueMatchEdge() { const sel = typeof selecting !== 'undefined' && !!selecting; if (RSC.wasSel === true && !sel) { RSC.saved = 0; RESCUE.saved = 0; RSC.shown = -1; kidsClear(); RSC.matches = (RSC.matches || 0) + 1; } RSC.wasSel = sel; }
+/* (b170) THE TOSS CLIP: while RSC.tossT runs, rescue_toss owns the upper layer (08 animate calls this after gatUpper) */
+function rescueUpper(P, up, over) { if (!(RSC.tossT >= 0) || !act.rescue_toss) return; for (const k in up) up[k] = 0; up.rescue_toss = 1; }
+function rescueTossLen() { const A = typeof act !== 'undefined' && act.rescue_toss; return A ? A.up.getClip().duration : 0; }
+function rescueTossTick(dt) { if (!(RSC.tossT >= 0)) return; RSC.tossT += dt; if (RSC.tossT >= rescueTossLen()) RSC.tossT = -1; }
+
+function rescueTick(dt) { rescueMatchEdge(); if (!RESCUE.on) { if (KIDS.length) kidsClear(); if (KIDM.btnOn) rescueBtnTick(); return; }
   if (typeof selecting !== 'undefined' && selecting) { if (KIDM.btnOn) rescueBtnTick(); if (RSC.chip) rescueChip(); return; }
-  kidSpawnTick(dt); rescueBtnTick(); rescueChip();
+  kidSpawnTick(dt); rescueBtnTick(); rescueChip(); rescueTossTick(dt);
   for (const K of KIDS.slice()) { if (K.state === 'wait') kidPose(K, dt); else rescueStep(K, dt); } }
 
 setTimeout(() => {
