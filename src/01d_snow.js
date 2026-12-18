@@ -15,6 +15,9 @@ const SNOWC = { on: (() => { try { return localStorage.getItem('santa.snow') !==
   drift: [.38, .62], driftScale: .16, /* drift coverage: noise thresholds (lower = more snow) and the drift size (1 / m) */
   col: [.92, .95, 1.0],    /* snow albedo (linear): a cold white; the night's lavender + the neon tint it */
   lift: .05,              /* a faint moonlit glow on the snow (emissive), so it still reads white in the dark streets */
+  frost: .42,             /* the open ground (the grid plaza): this much frost everywhere, + the drifts */
+  packed: .5,             /* the roads: packed snow this thick, + slush */
+  glint: .012,            /* share of snow texels (4 cm cells) that sparkle */
   rough: .78, sweep: 3000, marked: 0 };
 if (SNOWC.on) { const C = THREE.ShaderChunk, f = v => (+v).toFixed(4);
   /* declarations: both stages (STANDARD = MeshStandard / MeshPhysical only) */
@@ -46,6 +49,7 @@ float snN(vec2 p) { vec2 i = floor(p), q = fract(p); q = q * q * (3. - 2. * q);
   /* fragment: after the normal is final (normal maps included), before the lights read diffuseColor / roughness */
   C.normal_fragment_maps += `
 #ifdef STANDARD
+float snS0 = 0.0; vec3 snC0 = vec3(0.0); float snGl0 = 0.0, snUp0 = 0.0;
 if (vSnK > .5) {
   vec3 snWN = normalize((vec4(normal, 0.0) * viewMatrix).xyz);
   float snA = snN(vSnW.xz * 1.3) * .65 + snN(vSnW.xz * 5.1 + 7.3) * .35;
@@ -53,18 +57,46 @@ if (vSnK > .5) {
   float snG = 1.0 - smoothstep(${f(SNOWC.groundY)}, ${f(SNOWC.groundY + SNOWC.groundBand)}, vSnW.y);
   float snD = snN(vSnW.xz * ${f(SNOWC.driftScale)} + snN(vSnW.xz * ${f(SNOWC.driftScale * .37)}) * 2.2) * .75 + snA * .25;
   float snS = snCap * mix(1.0, smoothstep(${f(SNOWC.drift[0])}, ${f(SNOWC.drift[1])}, snD), snG);
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${SNOWC.col.map(f).join(', ')}) * (.94 + .12 * snA), snS);
-  totalEmissiveRadiance += vec3(.80, .86, 1.0) * ${f(SNOWC.lift)} * snS;
+  vec3 snC = vec3(${SNOWC.col.map(f).join(', ')}) * (.94 + .12 * snA); float snGl = 1.0;
+  #ifdef SNOW_GROUND
+    snS = max(snS, snCap * (${f(SNOWC.frost)} + .22 * snA));   /* the open ground: a FROST film everywhere, the drifts heaped on it */
+    snC = mix(vec3(.74, .8, .96), snC, smoothstep(.45, .8, snS));
+  #endif
+  #ifdef SNOW_STREET
+    float snSl = smoothstep(.5, .74, snN(vSnW.xz * .3 + 3.1) * .7 + snA * .3);   /* PACKED snow on the roads, with dark slush where the traffic churned it */
+    snS = max(snS * .55, snCap * (${f(SNOWC.packed)} + .18 * snA)); snC = mix(vec3(.66, .68, .82), vec3(.3, .3, .42), snSl) * (.92 + .16 * snA); snGl = .25;
+    #ifdef SNOW_RUTS
+    { float rx = vSU.x * SNOW_RUTS, wob = (snN(vec2(vSU.y * 4.2, 1.7)) - .5) * .3, ln = SNOW_RUTS * .25;   /* the road's own across / along (vSU: x 0..1 across, y in 6 m): two tyre RUTS per lane */
+      float dr = min(min(abs(rx - ln + .8 + wob), abs(rx - ln - .8 + wob)), min(abs(rx - 3. * ln + .8 + wob), abs(rx - 3. * ln - .8 + wob)));
+      float rut = (1. - smoothstep(.16, .34, dr)) * snCap, kerb = (1. - smoothstep(.35, 1.2, min(rx, SNOW_RUTS - rx) + (snA - .5) * .4)) * snCap;   /* + snow heaped along the kerbs */
+      snC = mix(snC, vec3(.2, .2, .3), rut * .8); snS = max(snS, rut * .8); snC = mix(snC, vec3(.86, .89, 1.), kerb); snS = max(snS, kerb); }
+    #endif
+  #endif
+  snS0 = snS; snC0 = snC; snGl0 = snGl; snUp0 = snWN.y;   /* applied in lights_physical_fragment, AFTER every later paint (the grid warp's dark board on the roads ...) */
   roughnessFactor = mix(roughnessFactor, ${f(SNOWC.rough)}, snS); metalnessFactor = mix(metalnessFactor, 0.0, snS);
 }
 #endif
-`; }
+`;
+  /* the snow goes on LAST, just before the lights read the material: whatever paint ran after the normals (03b's neon board darkens the roads to near-black)
+     is snowed over; emissive added there (his grid lines, the neon lanes) still glows through */
+  C.lights_physical_fragment = `
+#ifdef STANDARD
+if (snS0 > .001) { diffuseColor.rgb = mix(diffuseColor.rgb, snC0, snS0);
+  totalEmissiveRadiance += vec3(.80, .86, 1.0) * ${f(SNOWC.lift)} * snS0;
+  totalEmissiveRadiance += vec3(.9, .95, 1.0) * step(${f(1 - SNOWC.glint)}, snH(floor(vSnW.xz * 23.) + floor(vSnW.y * 23.) * 7.1)) * smoothstep(.6, .9, snS0) * snUp0 * .5 * snGl0; }   /* sparkles */
+#endif
+` + C.lights_physical_fragment; }
 /* what a character carries (a gun on a hand mount, the milk jug, a hat prop) is not snowed on: every few seconds, any scene root holding a skinned mesh has its
    other meshes' materials marked NOSNOW (a define: one recompile each, once) */
 function snowcSweep() { if (!SNOWC.on || typeof scene === 'undefined') return;
   for (const R of scene.children) { let sk = false; R.traverse(o => { if (o.isSkinnedMesh) sk = true; }); if (!sk) continue;
     R.traverse(o => { if (!o.isMesh || o.isSkinnedMesh) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
       if (!m || !m.isMeshStandardMaterial || (m.defines && 'NOSNOW' in m.defines)) continue; m.defines = Object.assign({}, m.defines, { NOSNOW: '' }); m.needsUpdate = true; SNOWC.marked++; } }); } }
-setInterval(snowcSweep, SNOWC.sweep);
+/* the GROUND + the ROADS take their own snow (defines on their materials, set once each; a road material made later is caught by the next sweep) */
+function snowcMark() { if (!SNOWC.on) return; const mk = (m, k) => { if (!m || !m.isMeshStandardMaterial || (m.defines && k in m.defines)) return; m.defines = Object.assign({}, m.defines, { [k]: '' }); m.needsUpdate = true; SNOWC.marked++; };
+  try { mk(ground.material, 'SNOW_GROUND'); } catch (e) {}
+  try { for (const k in STREETM) { const R = STREETM[k].road; mk(R, 'SNOW_STREET'); mk(STREETM[k].flat, 'SNOW_STREET');
+    if (R && R.defines && !('SNOW_RUTS' in R.defines) && +k > 0) { R.defines.SNOW_RUTS = (+k).toFixed(2); R.needsUpdate = true; } } } catch (e) {} }   /* the road material knows its width (STREETM's key): its ruts sit in its lanes */
+setTimeout(snowcMark, 0); setInterval(() => { snowcMark(); snowcSweep(); }, SNOWC.sweep);
 setTimeout(() => { if (window.JAX) window.JAX.SNOWC = SNOWC; if (typeof perfRow !== 'function') return; const b = document.createElement('button'), l = () => b.textContent = 'SNOWC: ' + (SNOWC.on ? 'ON (caps on every up face, drifts on the street)' : 'OFF') + ' -- reload'; l();
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); SNOWC.on = !SNOWC.on; l(); try { localStorage.setItem('santa.snow', SNOWC.on ? '1' : '0'); } catch (er) {} }); perfRow('LOOK', b); }, 0);
