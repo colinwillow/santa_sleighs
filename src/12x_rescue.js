@@ -6,7 +6,10 @@
    and a balloon (red / gold / candy-stripe) inflates; the kid is tossed up, then floats up slowly to RESCUE.floatH, swaying in the wind, legs
    kicking, hands up on the string, with a gold beacon beam + ring under them and a balloon icon on the map. Sounds: real recordings (CC0,
    audio/CREDITS.txt): rs_snap (an equipment click), rs_squeak (a balloon being stretched), rs_pop (kept for step 3).
-   States: wait -> clip -> up -> float (-> step 3: collected by the sleigh). Open questions are switches, default OFF: RESCUE.popOn (snowballs
+   Step 3 (b168): COLLECT BY SLEIGH. Riding the sleigh within RESCUE.collectR of a kid in the air: the balloon pops, the kid flies into the sack
+   (a quick arc into the sleigh, shrinking), lane E's recorded children's cheer, a '+1 RESCUED' toast and a RESCUED counter on the HUD.
+   Reads lane E's exported sleigh state only (JETV.ride / JETV.pos); no edits to 05q_sleigh*.
+   States: wait -> clip -> up -> float -> sack (collected). Open questions are switches, default OFF: RESCUE.popOn (snowballs
    pop a floating kid's balloon: the kid drops back down), RESCUE.driftOn (a kid not collected in RESCUE.driftT s drifts away, lost).
    The clip / toss / float and the collect-by-sleigh (step 3) build on these records: KIDS[i] = { m, pos, rig, state, ... }.
    Switch: perf 'BALLOON RESCUE KIDS' (santa.rescue). Debug: JAX.rescue. ===== */
@@ -40,7 +43,11 @@ const RESCUE = {
   popOn: false,       /* (open question, OFF) snowballs pop a floating kid's balloon: the kid drops back down */
   driftOn: false,     /* (open question, OFF) a kid not collected in driftT s drifts away, lost */
   driftT: 60,
-  vol: { snap: .8, squeak: .55 },
+  vol: { snap: .8, squeak: .55, pop: .8, cheer: .7 },
+  /* step 3: the collect */
+  collectR: 3.2,      /* the sleigh this close to a kid in the air collects them */
+  sackT: .45,         /* the hop into the sack */
+  sackUp: .6,         /* the sack's height over the sleigh's origin */
 };
 const KIDS = [];
 const KIDM = { mats: null, geo: null, bub: null, cd: 0, made: 0 };
@@ -181,17 +188,35 @@ function rescueStep(K, dt) { const R = RESCUE; K.t += dt; K.st = (K.st || 0) + d
     else K.pos.y = K.fy + Math.sin(K.t * 1.3 + K.ph) * R.bob;
     const sw = Math.min(1, (K.pos.y - K.gy) / 3) * R.sway; K.pos.x = K.home.x + Math.sin(wph) * sw; K.pos.z = K.home.z + Math.cos(wph * .7) * sw * .6;
     kidHangPose(K, dt, 1); kidBalloonPose(K, dt, 1);
+    { const S = rescueSleigh(); if (S && Math.hypot(S.x - K.pos.x, S.y - (K.pos.y + .5), S.z - K.pos.z) < R.collectR) { rescueCollect(K); return; } }
     if (R.driftOn && K.state === 'float' && K.st > R.driftT) { K.state = 'lost'; K.st = 0; }
     if (R.popOn && typeof SNOWB !== 'undefined' && K.bal) { const bp = K.bal.b.getWorldPosition(new THREE.Vector3()); for (const S of SNOWB) if (S.p.distanceTo(bp) < R.balloonR * 1.3 + .2) { rescuePop(K, true); break; } } }
+  else if (K.state === 'sack') { rescueSackStep(K, dt); return; }
   else if (K.state === 'lost') { K.pos.y += 2.5 * dt; K.pos.x += dt * 1.2; kidHangPose(K, dt, 1); kidBalloonPose(K, dt, 1); if (K.st > 6) { kidBalloonDrop(K); kidRemove(K); return; } }
   else if (K.state === 'drop') { K.vy -= 18 * dt; K.pos.y += K.vy * dt; if (K.pos.y <= K.gy) { K.pos.y = K.gy; K.state = 'wait'; K.bub.visible = true; K.m.rotation.z = 0; } }
   kidBeacon(K); }
 /* a balloon pops (step 3's collect uses it too): drop = the kid falls back to the street (the popOn switch) */
-function rescuePop(K, drop) { try { sfxSet('rs_pop', .8, .95, 1.05, K.pos); } catch (e) {} kidBalloonDrop(K); if (drop) { K.state = 'drop'; K.vy = 0; } }
+function rescuePop(K, drop) { try { sfxSet('rs_pop', RESCUE.vol.pop, .95, 1.05, K.pos); } catch (e) {} kidBalloonDrop(K); if (drop) { K.state = 'drop'; K.vy = 0; } }
+
+/* ---- step 3: COLLECT BY SLEIGH ---- */
+const RSC = { saved: 0, chip: null, shown: -1 };
+function rescueSleigh() { return typeof JETV !== 'undefined' && JETV.ride && JETV.pos ? JETV.pos : null; }
+function rescueCollect(K) { rescuePop(K, false); K.state = 'sack'; K.st = 0; K.from = K.pos.clone(); K.m.rotation.z = 0;
+  setTimeout(() => { try { sfxSet('dv_cheer', RESCUE.vol.cheer, .97, 1.08); } catch (e) {} }, 120);
+  RSC.saved++; RESCUE.saved = RSC.saved; try { if (typeof lootToast === 'function') lootToast('+1 RESCUED', 0xffd36a); } catch (e) {} try { if (typeof haptic === 'function') haptic(25); } catch (e) {} }
+function rescueSackStep(K, dt) { const S = rescueSleigh() || K.from, u = Math.min(1, K.st / RESCUE.sackT), e = u * u * (3 - 2 * u);
+  K.pos.lerpVectors(K.from, new THREE.Vector3(S.x, S.y + RESCUE.sackUp, S.z), e); K.pos.y += Math.sin(u * Math.PI) * 1.2;
+  K.m.scale.setScalar(RESCUE.scale * (1 - .75 * e)); K.m.rotation.y += dt * 9; kidHangPose(K, dt, 1);
+  if (u >= 1) kidRemove(K); }
+function rescueChip() { if (!RSC.chip) { const d = document.createElement('div'); d.id = 'rsCount';
+    d.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translateX(-50%);padding:3px 10px 3px 8px;border-radius:12px;border:1.5px solid #ffd36a;background:rgba(70,10,16,.6);color:#fff4dc;font:800 12px ui-rounded,system-ui,sans-serif;letter-spacing:.5px;z-index:39;display:none;pointer-events:none;align-items:center;gap:5px';
+    d.innerHTML = '<svg viewBox="0 0 24 32" width="11" height="15"><ellipse cx="12" cy="11" rx="8.5" ry="10" fill="#ffd36a"/><path d="M12 21 q-3 5 0 10" stroke="#fff" stroke-width="1.6" fill="none"/></svg><span></span>'; document.body.appendChild(d); RSC.chip = d; }
+  const on = RSC.saved > 0 && !(typeof selecting !== 'undefined' && selecting); RSC.chip.style.display = on ? 'flex' : 'none';
+  if (on && RSC.shown !== RSC.saved) { RSC.shown = RSC.saved; RSC.chip.lastChild.textContent = 'RESCUED ' + RSC.saved; RSC.chip.animate([{ transform: 'translateX(-50%) scale(1.35)' }, { transform: 'translateX(-50%) scale(1)' }], { duration: 320, easing: 'ease-out' }); } }
 
 function rescueTick(dt) { if (!RESCUE.on) { if (KIDS.length) kidsClear(); if (KIDM.btnOn) rescueBtnTick(); return; }
-  if (typeof selecting !== 'undefined' && selecting) { if (KIDM.btnOn) rescueBtnTick(); return; }
-  kidSpawnTick(dt); rescueBtnTick();
+  if (typeof selecting !== 'undefined' && selecting) { if (KIDM.btnOn) rescueBtnTick(); if (RSC.chip) rescueChip(); return; }
+  kidSpawnTick(dt); rescueBtnTick(); rescueChip();
   for (const K of KIDS.slice()) { if (K.state === 'wait') kidPose(K, dt); else rescueStep(K, dt); } }
 
 setTimeout(() => {
@@ -203,5 +228,5 @@ setTimeout(() => {
     let x = sx(K.pos.x, K.pos.z), y = sy(K.pos.x, K.pos.z); const dx = x - Cx, dy = y - Cy, L = Math.hypot(dx, dy), M = Rp - 7; if (Rp && L > M) { x = Cx + dx / L * M; y = Cy + dy / L * M; }
     const s = 3.2 * (sc || 1); g.beginPath(); g.ellipse(x, y - s * .6, s, s * 1.2, 0, 0, 6.2832); g.fillStyle = RESCUE.mapCol; g.fill(); g.lineWidth = 1; g.strokeStyle = 'rgba(0,0,0,.8)'; g.stroke();
     g.beginPath(); g.moveTo(x, y + s * .6); g.lineTo(x, y + s * 1.8); g.strokeStyle = '#fff'; g.stroke(); } } catch (e) {} return r; })(mapMarks);
-  if (window.JAX) window.JAX.rescue = { RESCUE, KIDS, add: () => { const S = golems.filter(G => G.alive && G.snow); return S.length ? kidAdd(S[0]) : null; }, clear: kidsClear, near: rescueNear, clip: K => rescueClip(K || rescueNear()), pop: rescuePop };
+  if (window.JAX) window.JAX.rescue = { RESCUE, KIDS, add: () => { const S = golems.filter(G => G.alive && G.snow); return S.length ? kidAdd(S[0]) : null; }, clear: kidsClear, near: rescueNear, RSC, collect: rescueCollect, clip: K => rescueClip(K || rescueNear()), pop: rescuePop };
 }, 0);
