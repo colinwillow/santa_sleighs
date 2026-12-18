@@ -50,6 +50,7 @@
 07e_cover
 08_select
 08e_chamber
+08f_chamber_snow
 08g_sigil
 09_combat
 09b_smash
