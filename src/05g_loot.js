@@ -1213,10 +1213,9 @@ function dupAmmo(D) { const i = drops.indexOf(D); if (i < 0) return; drops.splic
     sfxSet('clang', .3, 1.5, 1.7); dupPayout(n); const name = AMMO_NAME[g] || (GB && GB.gunName && GB.gunName[g]) || g.toUpperCase();
     lootToast(g in AMMO ? '+' + n + ' ' + name + ' AMMO' + (n === 0 ? ' (FULL)' : '') : name + ' \u2713 (NO AMMO TO FILL)', col); dupPop(g, g in AMMO ? '+' + n : '\u2713'); }, { col, flips: 2, shrink: .5, h: 1.3 }); }
 /* the payout: a ratchet roll (clicks speeding up, a reel), then the casino coins + bell (06 sfxVolt big) */
-function dupPayout(n) { try { if (typeof IMPMUTE !== 'undefined' && IMPMUTE) return; if (!AC) return; const t0 = AC.currentTime, len = 12;
-    for (let k = 0; k < len; k++) { const t = t0 + .3 * Math.pow(k / len, .7), b = AC.createBuffer(1, Math.floor(AC.sampleRate * .012), AC.sampleRate), d = b.getChannelData(0);
-      for (let j = 0; j < d.length; j++) d[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / d.length, 3); const src = AC.createBufferSource(), f = AC.createBiquadFilter(), gn = AC.createGain();
-      src.buffer = b; f.type = 'bandpass'; f.frequency.value = 2400 + k * 120; f.Q.value = 6; gn.gain.value = .32; src.connect(f).connect(gn).connect(AC.destination); src.start(t); }
+function dupPayout(n) { try { if (typeof IMPMUTE !== 'undefined' && IMPMUTE) return; if (!AC) return; const len = 12;   /* (santa, lane E sound audit: recorded CC0 only -- the reel's
+     generated noise clicks are deleted: each tooth is the recorded small-metal tink (ui), rising, with an ornament clink at the top; then the recorded coins + bell) */
+    for (let k = 0; k < len; k++) setTimeout(() => { try { sfxSet('ui', .26, 1.2 + k * .05, 1.24 + k * .05); if (k === len - 1) sfxSet('imp_glass', .2, 1.8, 2); } catch (e) {} }, 300 * Math.pow(k / len, .7));
     setTimeout(() => { try { sfxVolt(1, true); setTimeout(() => sfxVolt(1, false), 110); } catch (e) {} }, 300); } catch (e) {} }
 /* +N floating up off that gun's rack button (its ammo readout), gold */
 function dupPop(g, txt) { const el = document.querySelector('#wswap [data-w="' + g + '"]') || document.querySelector('#wswap'); if (!el) return; const r = el.getBoundingClientRect(), f = document.createElement('div');

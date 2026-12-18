@@ -1725,10 +1725,9 @@ const SKSND = { on: (() => { try { return localStorage.getItem('santa.skroll') !
   vol: (() => { try { const v = parseFloat(localStorage.getItem('santa.skrollv')); return isFinite(v) ? v : 1; } catch (e) { return 1; } })(),
   ac: null, n: null, hdg: null, sp: 0, gnd: false, skidAt: 22, lastT: 0, skid: 0, wall: 0,
   rv: [.08, .3, .1, .16, .4] };   /* (1809) the REAL loops' levels: roll base + by speed, rumble base + by speed, scrape */
-function skBuild(ac) { const S = SKSND, len = ac.sampleRate * 2, b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0); let br = 0;
-  for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; br = br * .97 + w * .03; d[i] = w * .6 + br * 2.2; }   /* white + a brownish bed */
-  const f = 32; for (let i = 0; i < f; i++) { const k = i / f; d[i] *= k; d[len - 1 - i] *= k; }   /* the loop seam faded (2 s noise: no audible period) */
-  const src = ac.createBufferSource(); src.buffer = b; src.loop = true; const o = OUT();
+function skBuild(ac) { const S = SKSND, b = sndGet('sk_scrape'); if (!b || b.duration < .4) return;   /* (santa, lane E sound audit: recorded CC0 only -- the generated white + brown
+     noise bed is deleted: the hiss / skid / wall / grit / drag filters now shape the RECORDED scrape loop (sk_scrape, CC0); nothing is built until it has loaded) */
+  const src = ac.createBufferSource(); src.buffer = b; src.loop = true; src.loopStart = .1; src.loopEnd = b.duration - .1; const o = OUT();
   const mk = (type, f, q, out = o) => { const bf = ac.createBiquadFilter(), g = ac.createGain(); bf.type = type; bf.frequency.value = f; bf.Q.value = q; g.gain.value = 0; src.connect(bf); bf.connect(g); g.connect(out); return { bf, g }; };
   /* (1689) the T-STOP drag: urethane on the floor (a low, rubbery bandpass) + grit (a flickering highpass), panned to the dragged skate */
   const pan = ac.createStereoPanner ? ac.createStereoPanner() : null; if (pan) pan.connect(o); const po = pan || o;
@@ -1737,7 +1736,7 @@ function skBuild(ac) { const S = SKSND, len = ac.sampleRate * 2, b = ac.createBu
      rate + level still driven by her speed / the T-stop each frame; the synth roll / rumble / drag go silent under them (hiss, wall, skid, grit stay) */
   const rl = (nm, out) => { const b = sndGet(nm); if (!b || b.duration < .4) return null; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.loop = true; s.loopStart = .1; s.loopEnd = b.duration - .1; g.gain.value = 0; s.connect(g); g.connect(out); s.start(0, .1 + Math.random() * (b.duration - .3)); return { src: s, g }; };
   S.n.real = false; if (REAL.skate) { S.n.rR = rl('sk_roll', o); S.n.rM = rl('sk_rumble', o); S.n.rS = rl('sk_scrape', po); S.n.real = !!(S.n.rR && S.n.rM && S.n.rS); }
-  src.start(); S.ac = ac; S.mas = o; S.realOn = REAL.skate; }
+  src.start(0, .1); S.ac = ac; S.mas = o; S.realOn = REAL.skate; }
 function skPreview() { /* (1809) the perf REAL SFX SKATE tap: NEW = 1.4 s of the recorded roll speeding up, then a T-stop scrape; OLD = nothing (the synth needs her moving) */
   if (!REAL.skate || !AC || AC.state !== 'running') return; const ac = AC, t = ac.currentTime + .02, V = SKSND.vol;   /* OUT() = MASTER: VOL already on it */
   const one = (nm, t0, dur, r0, r1, peak) => { const b = sndGet(nm); if (!b) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.loop = true; s.loopStart = .1; s.loopEnd = b.duration - .1;
@@ -1747,7 +1746,7 @@ function skPreview() { /* (1809) the perf REAL SFX SKATE tap: NEW = 1.4 s of the
 function skStop(N, t) { if (!N) return; for (const x of [N.src, N.rR && N.rR.src, N.rM && N.rM.src, N.rS && N.rS.src]) if (x) try { x.stop(t); } catch (e) {} }
 function skSet(p, v, t, tc = .06) { try { p.setTargetAtTime(v, t, tc); } catch (e) {} }
 function skRollTick(dt, on) { const S = SKSND, ac = AC, P = typeof player !== 'undefined' ? player : null; if (!ac || ac.state !== 'running' || sndLoadHold()) return; S.lastT = performance.now();
-  const sk = on && SKSND.on && P && P.sk && !selecting ? P.sk : null; if (!sk && !S.n) return; if (!S.n || S.ac !== ac || S.mas !== MASTER || S.realOn !== REAL.skate) { if (!sk) return; skStop(S.n, 0); S.n = null; skBuild(ac); } /* a replaced context / master (agRebuild), or the REAL switch flipped: built anew */
+  const sk = on && SKSND.on && P && P.sk && !selecting ? P.sk : null; if (!sk && !S.n) return; if (!S.n || S.ac !== ac || S.mas !== MASTER || S.realOn !== REAL.skate) { if (!sk) return; skStop(S.n, 0); S.n = null; skBuild(ac); if (!S.n) return; } /* a replaced context / master (agRebuild), or the REAL switch flipped: built anew */
   const t = ac.currentTime, N = S.n, V = S.vol, v = sk ? sk.v : null, sp = v ? Math.hypot(v.x, v.y, v.z) : 0, gnd = !!(sk && sk.gnd);
   /* the landing clack */ if (sk && gnd && !S.gnd) { try { sfxSet('imp_knock', Math.min(.45, .12 + S.sp * .012) * V, 1.5, 1.7); sfxSet('deb_tok', .25 * V, 1.6, 1.8); } catch (e) {} } S.gnd = gnd;
   const k = gnd ? Math.min(1, sp / 40) : 0, a = gnd && sp > .6 ? Math.min(1, (sp - .6) / 6) : 0;   /* a: silent when stopped, fades in over the first few m/s */
