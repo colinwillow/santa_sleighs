@@ -4,7 +4,7 @@
 //  ENGINE   one recorded THRUSTER loop (loop_footjet: Kenney Sci-Fi Sounds thrusterFire / spaceEngine, CC0, audio/CREDITS.txt) while he rides it or it flies
 //           itself: its playback rate (pitch) and level follow the throttle (JETV.thr) and the speed; faded by the camera's distance; a WATCHDOG frees it
 //           when the ticks stop (no stuck hum).
-//  EVENTS   board = 'launch' (a rocket ignition) | off = 'whoosh' | flap = 'fj_pfft' (the jet-feet puff) | bomb = 'throw' (the release) | tur = 'gs_uzi'.
+//  EVENTS   board = 'launch' (a rocket ignition) | off = 'whoosh' | flap = 'fj_pfft' (the jet-feet puff) | bomb = 'throw' (the release) | tur = 'auto' (recorded; gs_uzi was synth, deleted b150).
 //  GUNS     the nose Gatlings = the minigun's recorded spin-up / loop / spin-down (06 sfxMG, a recorded kind, fed every frame while they fire).
 //  BELLS    none yet: no CC0 sleigh-bell recording is reachable from here (v1's sleigh_bells_loop was synthesized: not allowed). JSND.bells is the hook.
 // Volumes: perf AUDIO 'SLEIGH ENGINE / EVENTS / GUNS' (santa.sleighsnd2).
@@ -16,7 +16,7 @@ function jvSnd(ev, a) { const V = JSND.vol, at = typeof JETV !== 'undefined' && 
     else if (ev === 'off') sfxSet('whoosh', .5 * V.takeoff, .7, .8, at);
     else if (ev === 'flap') sfxSet('fj_pfft', .5 * V.takeoff, .9, 1.05, at);
     else if (ev === 'bomb') sfxSet('throw', .45 * V.takeoff, .7, .8, at);
-    else if (ev === 'tur') sfxSet('gs_uzi', .3 * V.guns, .95, 1.05, at);
+    else if (ev === 'tur') sfxSet('auto', .3 * V.guns, .95, 1.05, at);
   } catch (e) {} }
 function jsEngBuild(ac) { const g = ac.createGain(); g.gain.value = 0; g.connect(OUT()); const src = sndLoop('loop_footjet', g); if (!src) { g.disconnect(); return null; } JSND.eng = { g, src }; return JSND.eng; }
 function jsEngFree() { const E = JSND.eng; if (!E) return; JSND.eng = null; try { const ac = jsAC(), t = ac ? ac.currentTime : 0; E.g.gain.setTargetAtTime(0, t, .08); setTimeout(() => { try { E.src.stop(); E.src.disconnect(); E.g.disconnect(); } catch (e) {} }, 400); } catch (e) {} }
