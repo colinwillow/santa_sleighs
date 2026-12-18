@@ -26,6 +26,8 @@ GRIM card was the layout reference. So the costumes, goggles, milk bottles, snow
 | `images/title_bg_moon.webp`, `images/title_bg_moon_wide.webp` | 941 × 1672, 1672 × 941 | TITLE BG: MOON. His layout repainted as a snowy Christmas night: icy moon, aurora, snow, candy-cane lamps; the skull pad is now a neon wreath in the same spot (`TQM` padX / padY still hold) |
 | `images/title_bg.webp` | 941 × 1672 | the stage backdrop (07 `STAGEBG`): the same repaint (frozen falls) |
 
+**HUD sets (b157, `tools/menu_hud.py`):** `images/ui/hud_bars_slant.webp` (+ `_w`, the live one), `hud_bars_square`, `hud_bars_strip`, `hud_stack`, `hud_top_open`, `hud_top_closed`: the volts diamond is a cookie in every set, and a painted VOLTS label reads COOKIES. Same files, same sizes; originals in `images/feedback/menu_hud_orig_*.webp`.
+
 **Not a file slot:** the title / select screen Colin sees by default is the 3-D TITLE CHAMBER (08e, `santa.chamber2`) over TITLE BG: BAY (08_select `TQ.bg`). Both are procedural sets in lane A's code. The snowy art above shows with TITLE CHAMBER OFF + TITLE BG MOON. Making that the default, or snowing the chamber, is lane A's call.
 
 ## New files lane A wires (one line)
