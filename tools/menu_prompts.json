@@ -31,5 +31,29 @@
   "refs": [],
   "note": "images/edits of images/sky_nebula.webp (his NEBULA MOON pano, 2:1 equirect) at 2048x1024; tools/snow_sky.py fixes the seam + writes images/sky_snownight.webp",
   "prompt": "This is a 360-degree equirectangular night sky panorama for a game. Keep the EXACT same composition, layout, horizon line, cloud shapes and the moon's position and size, and keep it a seamless 2:1 panorama. Turn it into a COLD WINTER NIGHT: the moon becomes an icy pale blue-white moon with a soft cold halo, the clouds become cold deep blue, indigo and violet snow clouds with frosty silver edges, a faint green-cyan aurora ribbon across the upper sky, a few stars, gentle falling snowflakes, and keep the electric NEON glow in the clouds -- cyan and some hot pink lightning-like wisps, toned down a little, so it still reads neon and dystopian. Near the horizon, a soft lavender-blue haze. No ground, no buildings, no text. Painterly anime game skybox, rich, high detail."
+ },
+ "loader_santa_tall": {
+  "size": "1088x1920",
+  "refs": [],
+  "note": "refs: the Santa render + the two elf renders (images/feedback/menu_render_*.webp); tools/menu_art.py fits it to the portrait loaders",
+  "prompt": "A TALL PORTRAIT 9:16 phone game LOADING SCREEN illustration for 'Santa Slays', no text, no logo. A haunted, dystopian neon CHRISTMAS city at night under heavy snow: dark towers with pink and cyan neon signs, frosted fire escapes, strings of Christmas lights, a huge pale moon, candy-cane street lamps, glowing gingerbread-house windows. IN THE MIDDLE, filling the upper two thirds: the buff white-bearded Santa from the reference render (red hat with gold goggles, cream undershirt with rolled sleeves, brown suspenders, gold snowflake belt buckle, milk bottles on his belt, red trousers), full figure from the knees up, standing heroic and menacing on a snowy rooftop, a lit cigar, holding a huge brass and red snowflake-decorated GATLING minigun at the hip with a long ammo belt, steam and snow swirling. His two adult ELF GIRLS from the second reference stand a little behind him on either side, smaller (left: flame-red hair, red fur-trimmed bodysuit; right: brown skin, curly hair, green capelet), confident, armed with candy-cane blasters. Hulking SNOW MONSTERS with glowing eyes lurk in the fog far behind. Keep the characters' designs and colours exactly. The BOTTOM 35% of the picture must be calm and dark (snowy rooftop and soft fog, no detail) for a loading bar. Painterly anime game key art, rim lights in neon pink and cyan, cozy but creepy, high detail."
+ },
+ "title_moon_tall": {
+  "size": "1088x1920",
+  "refs": [],
+  "note": "images/edits of images/title_bg_moon.webp (pad at .51 / .733 kept)",
+  "prompt": "This is a tall title-screen background painting. Keep the EXACT same composition, layout, camera, horizon and every shape's position and size (the round landing pad / the floor circle stays exactly where it is, same size and perspective). Turn it into a haunted dystopian neon CHRISTMAS winter night: everything under fresh snow (snow on every ledge, roof and the floor, frosted railings, icicles), the pink moon becomes an icy pale blue-white moon with a cold halo, the sky cold blue-violet with a faint aurora and falling snow, keep the cyan and hot pink NEON lights glowing through the snow, add strings of Christmas lights and a few candy-cane lamp posts, the floor circle becomes a glowing neon WREATH ring in the snow (holly and red berries) in the same place. Cherry blossoms become falling snowflakes. No people, no characters, no text. Painterly anime game background, high detail, same style."
+ },
+ "title_moon_wide": {
+  "size": "1920x1088",
+  "refs": [],
+  "note": "images/edits of images/title_bg_moon_wide.webp (pad at .505 / .845 kept)",
+  "prompt": "This is a wide title-screen background painting. Keep the EXACT same composition, layout, camera, horizon and every shape's position and size (the round landing pad / the floor circle stays exactly where it is, same size and perspective). Turn it into a haunted dystopian neon CHRISTMAS winter night: everything under fresh snow (snow on every ledge, roof and the floor, frosted railings, icicles), the pink moon becomes an icy pale blue-white moon with a cold halo, the sky cold blue-violet with a faint aurora and falling snow, keep the cyan and hot pink NEON lights glowing through the snow, add strings of Christmas lights and a few candy-cane lamp posts, the floor circle becomes a glowing neon WREATH ring in the snow (holly and red berries) in the same place. Cherry blossoms become falling snowflakes. No people, no characters, no text. Painterly anime game background, high detail, same style."
+ },
+ "title_bg_tall": {
+  "size": "1088x1920",
+  "refs": [],
+  "note": "images/edits of images/title_bg.webp (the stage backdrop)",
+  "prompt": "This is a tall title-screen stage background painting. Keep the EXACT same composition, layout, camera, horizon and every shape's position and size. Turn it into a haunted dystopian neon CHRISTMAS winter night: everything under fresh snow (snow on every ledge, roof and the floor, frosted railings, icicles), the pink moon becomes an icy pale blue-white moon with a cold halo, the sky cold blue-violet with a faint aurora and falling snow, keep the cyan and hot pink NEON lights glowing through the snow, add strings of Christmas lights and a few candy-cane lamp posts, the water and waterfalls become frozen ice with glowing neon reflections. Cherry blossoms become falling snowflakes. No people, no characters, no text. Painterly anime game background, high detail, same style."
  }
 }

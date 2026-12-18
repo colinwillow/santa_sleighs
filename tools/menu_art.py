@@ -40,3 +40,15 @@ for x, y, t in [(10, 1240, 'name cards 1200x400: images/ui/heroes/santa | elf_re
     except Exception: F = ImageFont.load_default()
     y = y - 10; w = dr.textlength(t, font=F); dr.rectangle([x - 6, y - 3, x + w + 6, y + 27], fill=(30, 15, 10)); dr.text((x, y), t, fill=(255, 255, 255), font=F)
 S.save(P('images/feedback/menu_sheet.jpg'), quality=88); print('images/feedback/menu_sheet.jpg')
+# 5. PORTRAIT + TITLE (lane C, the portrait pass): every slot at its own size, from the raws if present
+def fitsave(src, path, w, h, q=88):
+    im = src.convert('RGB'); a, b = im.size[0] / im.size[1], w / h
+    if abs(a - b) > .02: im = im.crop(((im.size[0] - im.size[1] * b) / 2, 0, (im.size[0] + im.size[1] * b) / 2, im.size[1])) if a > b else im.crop((0, (im.size[1] - im.size[0] / b) / 2, im.size[0], (im.size[1] + im.size[0] / b) / 2))
+    save(im.resize((w, h), Image.LANCZOS), path, q); return im
+if os.path.exists(P('images/feedback/menu_raw_loader_tall.webp')):
+    T = raw('loader_tall').convert('RGB')
+    fitsave(T, 'images/ui/load_santa.webp', 608, 1080); save(blur(T, 48, 85), 'images/ui/load_santa_blur.webp', 85)        # the boot loader, portrait
+    fitsave(T, 'images/ui/hero_load/santa.webp', 720, 1279); save(blur(T, 90, 160), 'images/ui/hero_load/santa_blur.webp', 85)   # Santa's play-loader card, portrait
+    fitsave(T, 'ui/loading_bg.webp', 941, 1672); fitsave(L, 'ui/loading_bg_wide.webp', 1672, 941)                          # the old CSS loader art (was Cyanide's Cyan)
+for n, path, w, h in [('title_moon_tall', 'images/title_bg_moon.webp', 941, 1672), ('title_moon_wide', 'images/title_bg_moon_wide.webp', 1672, 941), ('title_bg_tall', 'images/title_bg.webp', 941, 1672)]:
+    if os.path.exists(P('images/feedback/menu_raw_' + n + '.webp')): fitsave(raw(n), path, w, h, 90)   # the title backdrops: his layouts repainted snowy (the pads where they were)

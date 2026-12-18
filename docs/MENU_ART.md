@@ -16,8 +16,17 @@ GRIM card was the layout reference. So the costumes, goggles, milk bottles, snow
 | `images/ui/load_santa_wide.webp` | 1600 × 900 | the boot loader: the same cover-on-blur | the same key art |
 | `images/ui/load_santa_wide_blur.webp` | 48 × 27 | its blur | blur of the new art |
 
-The portrait loaders (`images/ui/hero_load/santa.webp` 720 × 1279, `images/ui/load_santa.webp` 608 × 1080) stay v1's cover. It's
-Santa Slays art already, with the logo.
+**Portrait pass (b150):**
+
+| file | size | now |
+|---|---|---|
+| `images/ui/load_santa.webp` + `_blur` | 608 × 1080, 48 × 85 | the boot loader in portrait: new tall key art (Santa + Gatling + both elves, snowy neon city, calm bottom 35 %). The emblem's spot (`loadArt` PX .49 / PY .57) lands at the top of the calm band. |
+| `images/ui/hero_load/santa.webp` + `_blur` | 720 × 1279, 90 × 160 | Santa's play-loader card in portrait: the same art |
+| `ui/loading_bg.webp`, `ui/loading_bg_wide.webp` | 941 × 1672, 1672 × 941 | the old CSS loader art (was Cyanide's Cyan): the tall / wide key art |
+| `images/title_bg_moon.webp`, `images/title_bg_moon_wide.webp` | 941 × 1672, 1672 × 941 | TITLE BG: MOON. His layout repainted as a snowy Christmas night: icy moon, aurora, snow, candy-cane lamps; the skull pad is now a neon wreath in the same spot (`TQM` padX / padY still hold) |
+| `images/title_bg.webp` | 941 × 1672 | the stage backdrop (07 `STAGEBG`): the same repaint (frozen falls) |
+
+**Not a file slot:** the title / select screen Colin sees by default is the 3-D TITLE CHAMBER (08e, `santa.chamber2`) over TITLE BG: BAY (08_select `TQ.bg`). Both are procedural sets in lane A's code. The snowy art above shows with TITLE CHAMBER OFF + TITLE BG MOON. Making that the default, or snowing the chamber, is lane A's call.
 
 ## New files lane A wires (one line)
 
