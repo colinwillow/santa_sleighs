@@ -13,6 +13,7 @@
    Step 3 (b145): ON FOOT. Santa carries ONE present on his back: he starts with one and takes one each time he gets off the sleigh (and picks a
    missed one up when DELIVER.pickup is on). By a safe house's door (DELIVER.footR) a DELIVER button shows (or V): he tosses it onto the doorstep =
    DELIVERED, the same pay-out as a doorstep drop.
+   Sounds (b148): the family CHEERS (a recorded kids' cheer) and, on a chimney (else half the time), says 'Merry Christmas!' (a CC0 recording).
    Step 4 (b146): THE DELIVER TABLE in the perf panel (PLAYER & MOVES, rows 'DELIVER: ...'): every number above as a live slider + the switches, NOT saved (a reload is the
    code's defaults again: CLAUDE.md, an approved value becomes the code default); COPY DELIVER TABLE puts the current values on the clipboard as JSON.
    Debug: JAX.deliver. ===== */
@@ -38,6 +39,7 @@ const DELIVER = {
   winDone: 0xfff0b8,  /* a delivered house's windows */
   famT: 4, famS: 1.05, /* the family at the window: seconds, size (m) */
   confetti: 40,
+  cheerV: .8, merryV: .75, merryP: .5,   /* the family's cheer, the 'Merry Christmas!' (always on a chimney, else this share) */
   sitT: 20,           /* a missed present sits this long */
   pickup: 0,          /* a missed present can be picked up on foot (off) */
   hudOn: 1,
@@ -48,6 +50,8 @@ const DELIVER = {
   backOff: .3, backUp: .05, carryS: .8,   /* the present on his back: behind / up from his Spine2, its size */
 };
 const SAFEH = [], HOUSEC = [];
+/* the family's two recorded sounds (audio/dv_*.mp3, CC0): registered into 06's SNDS and fetched here (06 fetched its own list at load) */
+try { SNDS.dv_cheer = ['dv_cheer_1']; SNDS.dv_merry = ['dv_merry_2']; for (const n of ['dv_cheer_1', 'dv_merry_2']) sndFetch(n).then(r => r.arrayBuffer()).then(b => { SNDRAW[n] = b; }).catch(() => {}); } catch (e) {}
 const SAFEM = { made: 0, seen: 0, tex: null, winMat: null, ringMat: null, wreath: null, done: 0, chim: 0, misses: 0 };
 /* ---- recording: every building the generator emits (its own plan + where in the world) */
 function shRecord(Pl, out) { try {
@@ -134,6 +138,7 @@ function dvDeliver(R, kind, p, how) { R.done = kind; SAFEM.done++; if (kind === 
   setTimeout(() => { try { const P = player; for (let i = 0; i < n; i++) lootDrop('volts', P.pos.clone().add(new THREE.Vector3(rand(-1, 1), 1.6 + rand(0, .6), rand(-1, 1))), null, i / n); } catch (e) {} }, DELIVER.payDelay * 1000);   /* (after the toast has been read: their pickups write the same toast) */
   try { lootToast(chim ? 'CHIMNEY!  +' + n + ' ' + lootCoinName() : '+1 DELIVERED  +' + n + ' ' + lootCoinName(), chim ? 0xffd36a : 0xff6a6a); } catch (e) {}
   try { sfxSet(chim ? 'jingle' : 'pu_bell', chim ? .8 : .6, .95, 1.05, p); if (chim) sfxSet('pu_bell', .5, 1.1, 1.2, p); } catch (e) {}
+  setTimeout(() => { try { sfxSet('dv_cheer', DELIVER.cheerV, .95, 1.08, p); } catch (e) {} }, 250); if (chim || Math.random() < DELIVER.merryP) setTimeout(() => { try { sfxSet('dv_merry', DELIVER.merryV, .97, 1.03, p); } catch (e) {} }, 1100);   /* the family: a real kids' cheer + a 'Merry Christmas!' (CC0, audio/CREDITS.txt) */
   const cols = [0xd8121b, 0x1f8a3a, 0xffd36a, 0xffffff, 0x2a5ad8];
   try { for (let i = 0; i < DELIVER.confetti * (chim ? 1.6 : 1); i++) puff(p.clone(), new THREE.Vector3(rand(-1, 1), rand(.6, 2), rand(-1, 1)).multiplyScalar(rand(2, 6)), rand(.07, .16), .1, rand(.8, 1.6), cols[i % cols.length], 0xffffff, true, 1, 2.5, -4); } catch (e) {}
   /* the family: at the window facing him (the lowest level first) */
