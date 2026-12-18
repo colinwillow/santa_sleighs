@@ -7,7 +7,7 @@ const COOKIE = {
   on: (() => { try { return localStorage.getItem('santa.cookies') !== '0'; } catch (e) { return true; } })(),
   r: .15, thick: .05, chips: 9, chipR: .022,
   dough: 0xc8843c, doughGlow: 0x3a1c06, chip: 0x2a140a,
-  crunch: { vol: .45, bites: 4, gap: .028, f0: 1700, f1: 3400 },
+  crunch: { vol: .7 },   /* the recorded crunch's level (sfxSet) */
 };
 function lootCoinName() { return COOKIE.on ? 'COOKIES' : 'VOLTS'; }
 function cookieGeo() { const P = [[0, -.5], [.86, -.5], [.97, -.38], [1, -.15], [1, .15], [.95, .4], [.82, .5], [0, .5]].map(([r, y]) => new THREE.Vector2(r * COOKIE.r, y * COOKIE.thick));
@@ -25,13 +25,8 @@ function cookieApply() { if (!COOKIE.on || typeof VB === 'undefined' || !VB.body
     VB.arcN = 0; if (VB.arc) VB.arc.visible = false;   /* no electric arcs (and so no arc pops) round a resting cookie */
   } catch (e) { console.warn('[cookies]', e); } }
 cookieApply();
-// the CRUNCH: a few short band-passed noise bites, each a touch lower, over ~0.12 s (in place of the volt chime)
-let _ckNB = null;
-function cookieCrunch(k = 1) { try { if (!AC) return; const C = COOKIE.crunch, t0 = AC.currentTime;
-    if (!_ckNB) { const n = AC.sampleRate * .06 | 0, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.2); _ckNB = b; }
-    for (let i = 0; i < C.bites; i++) { const t = t0 + i * C.gap * (.8 + Math.random() * .5), s = AC.createBufferSource(), bp = AC.createBiquadFilter(), g = AC.createGain();
-      s.buffer = _ckNB; s.playbackRate.value = .8 + Math.random() * .5; bp.type = 'bandpass'; bp.frequency.value = C.f1 - (C.f1 - C.f0) * i / Math.max(1, C.bites - 1); bp.Q.value = 1.4;
-      g.gain.value = C.vol * k * (1 - i * .15); s.connect(bp); bp.connect(g); g.connect(OUT()); s.start(t); } } catch (e) {} }
+// the CRUNCH (b161, real recorded sounds only): v1's recorded biscuit crunches (audio/ck_crunch_1..4, CC0), in place of the volt chime; the old noise-bite synth is gone
+function cookieCrunch(k = 1) { try { sfxSet('ck_crunch', COOKIE.crunch.vol * k, .94, 1.1); } catch (e) {} }
 setTimeout(() => { if (typeof sfxVolt === 'function') sfxVolt = (f => function (k = 1, big = false) { if (!COOKIE.on) return f.apply(this, arguments); cookieCrunch(big ? 1.3 : 1); })(sfxVolt);
   if (window.JAX) window.JAX.cookie = { COOKIE, crunch: cookieCrunch };
   if (typeof perfRow !== 'function') return; const b = document.createElement('button'), l = () => b.textContent = 'PICKUPS: ' + (COOKIE.on ? 'COOKIES (crunch)' : 'VOLTS (Cyanide)') + ' -- reload'; l();

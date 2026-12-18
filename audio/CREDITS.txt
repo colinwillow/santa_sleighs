@@ -30,6 +30,7 @@ Pistol type sounds, build 730 (audio/gn_*.mp3: layered by tools/sfx_impacts.py)
 - loop_footjet (build 731): Kenney Sci-Fi Sounds thrusterFire / spaceEngine / engineCircular (CC0, above) + rocket_l.mp3 (already credited)
 
 Machine-gun candidates, build 760 (audio/mg_<a..f>_start / _loop / _tail.mp3: built by tools/sfx_mg.py)
+  (Santa b161: kinds a / c / d / f DELETED -- their spin whirs were Kenney Sci-Fi Sounds and c's body a laser; every MG voice now plays b LMG or e DEEP BRRRT: recorded shots only.)
 - "The Free Firearm Sound Library", CC0: https://opengameart.org/content/the-free-firearm-sound-library
   (real full-auto recordings: PPSh P_16P/P_18P/P_22P/P_34P, AK-47 C_27P/C_29P/C_34P/C_36P, Carl Gustav M45 G_22P/G_24P/G_33P/G_35P) -- the shots, the last-round echo tails
 - Kenney "Sci-Fi Sounds", CC0 (engineCircular / spaceEngineSmall: the spin-up + wind-down whirs; laserLarge: the plasma chaingun's body)
@@ -59,7 +60,9 @@ Slide surface beds, build 811 (audio/sl_<surface>.mp3: granular loops built by t
 
 (SYNTH gun set, build 828, audio/gs_* + mg_s_*: DELETED in Santa Slays b150 -- house rule: real recorded CC0 sounds only.)
 
-Rattle fix, build 834 (audio/pu_chime_1..3.mp3, deb_tok_1..3.mp3): synthesised offline by tools/sfx_chime.py -- original to this project, no samples.
+Rattle fix, build 834: Santa b161 replaced both synthesised sets with recordings. pu_chime now plays the recorded pu_bell_1..3 (files deleted);
+  deb_tok_1..3 = "68 Workshop Sounds" ('wood clap', 'wood clap 2', 'wood on wood thuds': a real wood tok each), CC0: https://opengameart.org/content/68-workshop-sounds
+  (0.2 s from the strike, highpass 150 Hz, -18 dBFS).
 
 BRUTE voice set, build 870 (audio/bv_<slot>_N.mp3: the NEW HERO's deep big-man grunts, built by tools/sfx_voice_brute.py)
 - "Voice clip pack: male adventurer (RPG)", CC0: https://opengameart.org/content/voice-clip-pack-male-adventurer-rpg (also the xv_* MALE set, build 648). Each take was re-voiced with the WORLD vocoder (pyworld, MIT): pitch down to
@@ -83,7 +86,8 @@ library voices). Use is under the account's ElevenLabs plan terms. Processed her
 - VO re-render: no pitch shifting. PINK (vo_pk_*): ElevenLabs Voice Library voice Aerisita (Colin's pick from auditions), eleven_v3.
 - BARKS (vo_<hero>_t1_* reacts for every hero, vo_pk_t2_* / vo_pk_t3_* PINK's bratty lines): ElevenLabs eleven_v3, the heroes' own voices (tools/vo_voices.json); ROACH's T1 = Sound Effects.
 
-FULL-CHARGE CLINK, build 1059 (audio/fc_clink.mp3): synthesised offline by tools/sfx_clink.py (a struck-bell 'ting' from inharmonic partials) -- original, no samples.
+FULL-CHARGE CLINK (audio/fc_clink): Santa b161 -- "68 Workshop Sounds" ('workshop - clink.wav', a real struck metal ting), CC0: https://opengameart.org/content/68-workshop-sounds
+  (cut at the strike, highpass 300 Hz, levelled to the old clink). The old synthesised clink is gone.
 - RELIC voice auditions (audio/vo_audition/relic_*.mp3): ElevenLabs Voice Library voices Alden, Gerald, Matthew Schmitz (Ancient Sage Dragon Wizard), eleven_v3.
 - RELIC voice-design previews (audio/vo_audition/relic_design_1..6.mp3): ElevenLabs Voice Design (eleven_ttv_v3), generated from text descriptions; not saved voices yet.
 - MOUSSA voice auditions (audio/vo_audition/moussa_*.mp3): ElevenLabs Voice Design (eleven_ttv_v3) previews + Voice Library voices LaSean Pickens, Chris (Clear & Friendly), Jaedon; eleven_v3.
@@ -143,3 +147,7 @@ gat_spinup, gat_spin_loop, gat_spindown (b150, replacing v1's sci-fi-engine + sy
                      spinup = the trigger pull (0.05-0.95 s of the take), spindown = its run-out (3.0-5.2 s), spin_loop = the steady run
                      (0.9-3.0 s) made seamless with a 0.25 s equal-power crossfade: 2.55 s of loop + 0.2 s of its own head (the game loops
                      [0.1 s, 2.65 s], past the mp3 encoder padding).
+
+COOKIE CRUNCH (Santa v2, audio/ck_crunch_1..4; runtime src/05g2_cookies.js cookieCrunch), replacing a noise-bite synth:
+v1's crunch_1..4 (v1/audio/CREDITS.txt): "Crunch sounds (burnt toast)" crunch_8 / crunch_10 by cogitollc, "7 Eating Crunches" crunch.4 by StarNinjas,
+"5 break, crunch impacts" impactcrunch03 by qubodup -- all CC0 (OpenGameArt). Pitched up x1.08-1.25, highpassed 180 Hz, <= 0.55 s (v1's prep).

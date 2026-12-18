@@ -189,12 +189,12 @@ async function sndPrebuild(frame) { const t0 = performance.now(); let k = null; 
   const L = new Set([...core, ...hv.map(voPath), ...ann.map(voPath)]); let i = 0;
   for (const n of L) { if (SND[n] || !jxaIs(SNDRAW[n])) continue; sndGet(n); SNDT.pre++; if (++i % 24 === 0) await frame(); } SNDT.ms = Math.round(performance.now() - t0); }
 function sndFetch(n) { const mp3 = () => fetch('./audio/' + n + '.mp3?v=' + BUILD); if (AUDM.lean) return mp3(); return fetch('./audio/' + n + '.jxa?v=' + BUILD).then(r => r.ok ? r : mp3()).catch(mp3); }
-const SNDS = { ui: ['ui_tick_1', 'ui_tick_2'], fc_clink: ['fc_clink'], /* (1059) the FULL-CHARGE CLINK (tools/sfx_clink.py) */ fc_revolver: ['fc_revolver'], fc_cock: ['fc_cock'], goal_boom: ['goal_boom'], /* (1805) the arena GOAL: a reversed-explosion build + a real BOOM (tools/sfx_goal.py, CC0) */ /* (1481) the CHARGE CLICK: hammer + cylinder ratchet + 'ka-CHUNK' (tools/sfx_cock.py) */ /* (Dec 9) the slam charge's FULL: a revolver cylinder clicking into place (tools/sfx_revolver.py) */
+const SNDS = { ui: ['ui_tick_1', 'ui_tick_2'], fc_clink: ['fc_clink'], /* (1059) the FULL-CHARGE CLINK -- (Santa b161) a real struck-metal ting, CC0 (audio/CREDITS.txt) */ fc_revolver: ['fc_revolver'], fc_cock: ['fc_cock'], goal_boom: ['goal_boom'], /* (1805) the arena GOAL: a reversed-explosion build + a real BOOM (tools/sfx_goal.py, CC0) */ /* (1481) the CHARGE CLICK: hammer + cylinder ratchet + 'ka-CHUNK' (tools/sfx_cock.py) */ /* (Dec 9) the slam charge's FULL: a revolver cylinder clicking into place (tools/sfx_revolver.py) */
   // (KILL CALLOUTS, 12b KF) the ANNOUNCER's lines + each voice set's KILL lines (audio/ann_* / kv_*: Piper TTS, public-domain / CC0 / CC BY voices, audio/CREDITS.txt)
   ann_shatter: ['ann_shatter_1'], ann_double: ['ann_double_1'], ann_triple: ['ann_triple_1'], ann_multi: ['ann_multi_1'], ann_spree: ['ann_spree_1'], ann_revenge: ['ann_revenge_1'], ann_first: ['ann_first_1'],
   kv_cy: ['kv_cy_1', 'kv_cy_2', 'kv_cy_3'], kv_pe: ['kv_pe_1', 'kv_pe_2', 'kv_pe_3'], kv_ye: ['kv_ye_1', 'kv_ye_2', 'kv_ye_3'], kv_qt: ['kv_qt_1', 'kv_qt_2', 'kv_qt_3'], kv_xm: ['kv_xm_1', 'kv_xm_2', 'kv_xm_3'], kv_br: ['kv_br_1', 'kv_br_2', 'kv_br_3'],
   // (build 760) the MACHINE-GUN candidates (sfxMG): start / seamless loop / tail per kind, tools/sfx_mg.py
-  ...Object.fromEntries(['a', 'b', 'c', 'd', 'e', 'f'].flatMap(k => ['start', 'loop', 'tail'].map(p => ['mg_' + k + '_' + p, ['mg_' + k + '_' + p]]))),
+  ...Object.fromEntries(['b', 'e'].flatMap(k => ['start', 'loop', 'tail'].map(p => ['mg_' + k + '_' + p, ['mg_' + k + '_' + p]]))),
   // (build 730) the PISTOL TYPES (sfxGun): layered recorded one-shots, tools/sfx_impacts.py
   ...Object.fromEntries(['plasma', 'plasma_hit', 'laser', 'laser_hit', 'rail', 'rail_hit', 'ray', 'ray_hit'].map(k => ['gn_' + k, [1, 2, 3].map(n => 'gn_' + k + '_' + n)])), gn_rail_charge: ['gn_rail_charge_1'],
   // KORAJIN'S ACTION SOUNDS (build 80, his: "steal the ones from my other game")
@@ -207,7 +207,7 @@ const SNDS = { ui: ['ui_tick_1', 'ui_tick_2'], fc_clink: ['fc_clink'], /* (1059)
   // FOOTSTEPS (build 114, his: "borrow footsteps from my last game and link them to her actual steps") -- Korajin's audio/steps (see CREDITS)
   step_grass: ['step_grass_1', 'step_grass_2', 'step_grass_3', 'step_grass_4'], step_stone: ['step_stone_1', 'step_stone_2', 'step_stone_3', 'step_stone_4'],
   // (build 834) the RATTLE fix: the power-up chime + the plating tok (tools/sfx_chime.py)
-  pu_chime: ['pu_chime_1', 'pu_chime_2', 'pu_chime_3'], pu_bell: ['pu_bell_1', 'pu_bell_2', 'pu_bell_3'], /* (1808) the REAL pickup: recorded bells, CC0 */ sk_real: ['sk_roll', 'sk_rumble', 'sk_scrape'], /* (1809) the REAL skate loops (SKSND), CC0 */ bl_touch: ['bl_touch_1', 'bl_touch_2', 'bl_touch_3'], bl_kick: ['bl_kick_1', 'bl_kick_2', 'bl_kick_3'], bl_smash: ['bl_smash_1', 'bl_smash_2'], mech: ['mech_lift_up', 'mech_lift_down', 'mech_conv_loop', 'mech_conv_start', 'mech_conv_stop', 'mech_lever', 'mech_servo_1', 'mech_servo_2', 'mech_servo_3'], /* (2015) the MECHANICAL KIT (SFX.mech), CC0 */ pad_latch: ['pad_latch_1', 'pad_latch_2'], pad_rel: ['pad_rel'], /* (1964) the REAL pad: a recorded heavy plate + latch (CC0) */ /* (1847) the REAL ball (sfxBall), CC0 */ deb_tok: ['deb_tok_1', 'deb_tok_2', 'deb_tok_3'],
+  pu_chime: ['pu_bell_1', 'pu_bell_2', 'pu_bell_3'], ck_crunch: ['ck_crunch_1', 'ck_crunch_2', 'ck_crunch_3', 'ck_crunch_4'], /* (Santa) the cookie pickup: v1's recorded biscuit crunches, CC0 */ /* (Santa b161) the synth chime is gone: the set now plays the recorded bells */ pu_bell: ['pu_bell_1', 'pu_bell_2', 'pu_bell_3'], /* (1808) the REAL pickup: recorded bells, CC0 */ sk_real: ['sk_roll', 'sk_rumble', 'sk_scrape'], /* (1809) the REAL skate loops (SKSND), CC0 */ bl_touch: ['bl_touch_1', 'bl_touch_2', 'bl_touch_3'], bl_kick: ['bl_kick_1', 'bl_kick_2', 'bl_kick_3'], bl_smash: ['bl_smash_1', 'bl_smash_2'], mech: ['mech_lift_up', 'mech_lift_down', 'mech_conv_loop', 'mech_conv_start', 'mech_conv_stop', 'mech_lever', 'mech_servo_1', 'mech_servo_2', 'mech_servo_3'], /* (2015) the MECHANICAL KIT (SFX.mech), CC0 */ pad_latch: ['pad_latch_1', 'pad_latch_2'], pad_rel: ['pad_rel'], /* (1964) the REAL pad: a recorded heavy plate + latch (CC0) */ /* (1847) the REAL ball (sfxBall), CC0 */ deb_tok: ['deb_tok_1', 'deb_tok_2', 'deb_tok_3'],
   // (build 811) SLIDE SURFACE beds (sfxSlideTick -> slsTick)
   ...Object.fromEntries(['asphalt', 'concrete', 'metal', 'wood', 'grass', 'dirt', 'glass', 'water'].map(k => ['sl_' + k, ['sl_' + k]])),
   // (build 807) SURFACE FOOTSTEPS: the new surfaces' steps + every surface's landing (05 sfxStep)
@@ -798,11 +798,10 @@ function gsynFire(GN, v = 1) { if (!GSYN.on || typeof GUNS === 'undefined' || !G
 // shots sliced from PPSh / AK-47 / Carl Gustav bursts, re-sequenced at each kind's cyclic rate with per-shot pitch / gain / timing jitter, looped
 // seamlessly (the loop plays [MGSND.pad, MGSND.pad + len]).
 const MGSND = { pad: .1, dog: .35, vol: .8, v: null,
-  pick: (() => { try { const k = localStorage.getItem('santa.mgsnd') || 'a'; return k === 's' ? 'a' : k; } catch (e) { return 'a'; } })(), /* (build 775, his: MINIGUN is the one) the default when no preview pick is saved */
-  K: { a: { name: 'MINIGUN', lead: .51, len: 1.4 }, b: { name: 'LMG', lead: .3, len: 1.6 }, c: { name: 'PLASMA CHAINGUN', lead: .255, len: 1.615 },
-       d: { name: 'CHAIN-GUN', lead: .825, len: 1.575 }, e: { name: 'DEEP BRRRT', lead: .0501, len: 1.4028 }, f: { name: 'HEAVY ROTARY', lead: .399, len: 1.386 } },
-  alias: { minigun: 'a', lmg: 'b', plasma: 'c', chain: 'd', chaingun: 'd', deep: 'e', brrrt: 'e', rotary: 'f' } };
-function mgKind(k) { k = String(k || MGSND.pick).toLowerCase(); k = MGSND.alias[k] || k; return MGSND.K[k] ? k : 'f'; }
+  pick: (() => { try { const k = localStorage.getItem('santa.mgsnd') || 'b'; return ['b', 'e'].includes(k) ? k : 'b'; } catch (e) { return 'b'; } })(), /* (Santa b161, real recorded sounds only) LMG = the default: the MINIGUN / PLASMA / CHAIN-GUN / HEAVY ROTARY voices used Kenney sci-fi whirs + a laser body and are deleted */
+  K: { b: { name: 'LMG', lead: .3, len: 1.6 }, e: { name: 'DEEP BRRRT', lead: .0501, len: 1.4028 } },
+  alias: { a: 'b', c: 'b', d: 'b', f: 'b', minigun: 'b', lmg: 'b', plasma: 'b', chain: 'b', chaingun: 'b', deep: 'e', brrrt: 'e', rotary: 'b' } };
+function mgKind(k) { k = String(k || MGSND.pick).toLowerCase(); k = MGSND.alias[k] || k; return MGSND.K[k] ? k : 'b'; }
 function mgBuf(k, part) { const L = SNDS['mg_' + k + '_' + part]; return L ? sndGet(L[0]) : null; }
 function mgStopNow(V, t, tail) { if (!V || V.done) return; V.done = true; clearTimeout(V.dogT);
   try { V.g.gain.cancelScheduledValues(t); V.g.gain.setValueAtTime(V.g.gain.value, t); V.g.gain.linearRampToValueAtTime(0, t + .04); } catch (e) {}
