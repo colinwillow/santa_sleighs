@@ -25,5 +25,11 @@
   "refs": [],
   "note": "images/edits on a 5.12x crop of images/ui/hud_stack_v3.webp (8,324)-(308,424) with tools/menu_art.py mask: only the icon circle + the label plate repaint",
   "prompt": "Repaint ONLY the transparent masked areas of this hand-painted neon game HUD bar, matching the existing art exactly (same thick dark outlines, same flat cel shading, same scale). In the octagon socket: replace the yellow diamond icon with a round golden-brown CHOCOLATE CHIP COOKIE icon (a bite taken out of one side, dark chocolate chips, a thin warm yellow glow), same size as the diamond was. On the slanted dark label plate: replace the word with the word COOKIES in the same bright yellow chunky hand-lettered comic italic capitals with a dark outline, filling the plate the same way. Keep the dark plate, the yellow bar lines and everything else unchanged."
+ },
+ "sky_snownight": {
+  "size": "2048x1024",
+  "refs": [],
+  "note": "images/edits of images/sky_nebula.webp (his NEBULA MOON pano, 2:1 equirect) at 2048x1024; tools/snow_sky.py fixes the seam + writes images/sky_snownight.webp",
+  "prompt": "This is a 360-degree equirectangular night sky panorama for a game. Keep the EXACT same composition, layout, horizon line, cloud shapes and the moon's position and size, and keep it a seamless 2:1 panorama. Turn it into a COLD WINTER NIGHT: the moon becomes an icy pale blue-white moon with a soft cold halo, the clouds become cold deep blue, indigo and violet snow clouds with frosty silver edges, a faint green-cyan aurora ribbon across the upper sky, a few stars, gentle falling snowflakes, and keep the electric NEON glow in the clouds -- cyan and some hot pink lightning-like wisps, toned down a little, so it still reads neon and dystopian. Near the horizon, a soft lavender-blue haze. No ground, no buildings, no text. Painterly anime game skybox, rich, high detail."
  }
 }

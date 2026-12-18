@@ -91,7 +91,7 @@ const NET = { url: 'wss://robits-server.onrender.com', prefix: 'SS-', hz: 15, de
 const SLOW = { t: 0, k: .3 }; /* (12b) the death's slow-motion beat: real seconds left + the time scale -- read by 10's loop */
 const BOT = { n: 0, match: null, list: [], bul: [], diff: 'medium', youTeam: 0, youK: 0, youD: 0, shooter: null, lastBy: null, lastByT: 0, err: '' };
 // SANTA SLAYS v2: built on the Cyanide engine (colinwillow/jax build 2111); Santa's builds start at 100.
-const BUILD = 148;
+const BUILD = 149;
 /* (2010, Colin for footage: "every page needs a new tap before audio plays ... if he does tap, the tap makes his hero JUMP") FIRST TAP UNLOCK ONLY: while
    this page's audio has never run, the FIRST gesture (touch / pointer / mouse / key) ONLY unlocks audio: it resumes the AudioContext inside the gesture and
    is swallowed whole (down, moves, up and the synthesised mouse / click, until 400 ms after the last finger lifts) before any game handler sees it -- no jump,
@@ -284,9 +284,9 @@ scene.add(sun, sun.target);
 // light (prefiltered). Its painted sun sits at u .272 / ~18 deg up (Korajin's RWSKY.DAY), so the sun light comes from there.
 /* SKY PANO switch (his, Dec 1: "try this HDRI" -- the pink-moon machine sky; the old sunset one stays on the switch). Picked + turned from the
    perf panel (SKY / SKY TURN), remembered per phone. */
-const SKYS = { 'NEBULA MOON': './images/sky_nebula.webp', 'RUINS': './images/sky_ruins.webp', 'PINK MOON': './images/sky_pinkmoon.webp', SUNSET: './images/sky_sunset.webp' }; /* (build 320) his second pano: the floating ruins + waterfalls + pink moon -- the new default */
-const SKYPICK = (() => { try { const k = localStorage.getItem('santa.skypick2'); return SKYS[k] ? k : 'NEBULA MOON'; } catch (e) { return 'NEBULA MOON'; } /* (build 321, his: 'actually, this is probably the one we want') a new key so every phone starts on it */ })();
-const SKYTURN = (() => { try { const v = parseFloat(localStorage.getItem('santa.skyturn')); return isFinite(v) ? v : (SKYPICK === 'NEBULA MOON' ? -135 * Math.PI / 180 : null); } catch (e) { return null; } })(); /* (build 340, his standard: NEBULA MOON turned -135 deg) */
+const SKYS = { 'SNOW NIGHT': './images/sky_snownight.webp', 'NEBULA MOON': './images/sky_nebula.webp', 'RUINS': './images/sky_ruins.webp', 'PINK MOON': './images/sky_pinkmoon.webp', SUNSET: './images/sky_sunset.webp' }; /* (build 320) his second pano: the floating ruins + waterfalls + pink moon -- the new default */
+const SKYPICK = (() => { try { const k = localStorage.getItem('santa.skypick2'); return SKYS[k] ? k : 'SNOW NIGHT'; } catch (e) { return 'SNOW NIGHT'; } /* (SANTA b147, lane C) SNOW NIGHT: his NEBULA MOON repainted as a cold winter night (same layout, so his -135 turn holds) */ /* (build 321, his: 'actually, this is probably the one we want') a new key so every phone starts on it */ })();
+const SKYTURN = (() => { try { const v = parseFloat(localStorage.getItem('santa.skyturn')); return isFinite(v) ? v : (SKYPICK === 'NEBULA MOON' || SKYPICK === 'SNOW NIGHT' ? -135 * Math.PI / 180 : null); } catch (e) { return null; } })(); /* (build 340, his standard: NEBULA MOON turned -135 deg) */
 const SKY = { file: SKYS[SKYPICK], env: .65, u: .272, el: 18 * Math.PI / 180, turn: -2.35 }; // (build 199, his: "rotate the sky so the planet is ahead"): the painted sky, its light, the sun and the sky rings all turn by `turn` about Y
 // ---------------------------------------------------------------- TIME OF DAY: DAY / EVENING / NIGHT (the pill top right), eased between.
 // Palettes after Korajin's NIGHT.pal (dusk sun / fog / hemi, the night's cold moon, blue hemi, deep fog, lowered exposure and env). At NIGHT
@@ -325,7 +325,7 @@ const NSU = NIGHTSKY.U, AUG = NIGHTSKY.AU.uGain.value;
    (premultiplied blend: one draw), drops its own moon (the pano has one) and its black monoliths. SUNSET keeps the old dome. SKYFOG: the fog / haze /
    horizon per sky and time [DAY, EVENING, NIGHT], sampled from the pano's horizon band, so the city and the far mountains melt into it */
 const SKYADD = SKYPICK !== 'SUNSET';
-const SKYFOG = { 'NEBULA MOON': [0x9a88c8, 0x8a66ae, 0x2a1f4a], 'RUINS': [0x8e94c4, 0x7e7aac, 0x1e2244], 'PINK MOON': [0x8a6a96, 0x7a4a72, 0x24142a] };
+const SKYFOG = { 'SNOW NIGHT': [0x7a82bc, 0x6a6aa4, 0x1a2044], 'NEBULA MOON': [0x9a88c8, 0x8a66ae, 0x2a1f4a], 'RUINS': [0x8e94c4, 0x7e7aac, 0x1e2244], 'PINK MOON': [0x8a6a96, 0x7a4a72, 0x24142a] };
 if (SKYADD) { NSU.uAdd.value = 1; NSU.uNoMoon.value = 1; const dm = NIGHTSKY.dome.material; dm.blending = THREE.CustomBlending; dm.blendSrc = THREE.OneFactor; dm.blendDst = THREE.OneMinusSrcAlphaFactor; dm.needsUpdate = true; }
 if (SKYFOG[SKYPICK]) ['DAY', 'EVENING', 'NIGHT'].forEach((k, i) => { TIME.P[k].fog = SKYFOG[SKYPICK][i]; });
 const MOON_OFF = new THREE.Vector3(...NIGHTSKY.moon.dir).normalize(); MOON_OFF.y = Math.max(MOON_OFF.y, .5); MOON_OFF.normalize().multiplyScalar(45); // raised so shadows stay sane

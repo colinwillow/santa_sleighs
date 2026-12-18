@@ -143,7 +143,7 @@ const wxSnow = (() => { const N = WXN.flakes.BLIZZARD, g = new THREE.InstancedBu
         float sz = (.13 + .2 * aS.w * aS.w) * uSz * (1. + d * .01);   /* sized for his camera (~19 m back): big soft flakes, far ones a touch bigger so they don't alias away */
         mv.xy += dir * position.y * sz * (1. + uStr * min(sp, 8.) * .25) + vec2(-dir.y, dir.x) * position.x * sz;
         vU = position.xy + .5; vS = aS.w;
-        vA = smoothstep(uB.x * .5, uB.x * .32, length(rel.xz)) * smoothstep(uB.y * .5, uB.y * .3, abs(rel.y)) * smoothstep(.5, 2.2, d);   /* soft box edges, none on the lens */
+        vA = smoothstep(uB.x * .5, uB.x * .32, length(rel.xz)) * smoothstep(uB.y * .5, uB.y * .3, abs(rel.y)) * smoothstep(2., 6., d);   /* soft box edges, none on the lens (a big flake a metre off reads as a blob) */
         gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `uniform float uNight, uK; varying vec2 vU; varying float vA, vS;
       void main() { float r = length(vU - .5) * 2.; if (r > 1.) discard; float a = pow(1. - smoothstep(.0, 1., r), 1.5);   /* all falloff, no hard rim (the look pass sharpens hard rims into dark rings) */

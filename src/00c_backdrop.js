@@ -85,7 +85,7 @@ function cybLights(P) { const g = new THREE.BufferGeometry(), ph = new Float32Ar
       for (const g of part) { g.rotateY(bear + Math.PI); g.translate(x0, 84, z0); F.push(g); } }
     const fl = new THREE.Mesh(mergeGeometries(F), cybMat(.1, 200)); fl.frustumCulled = false; fl.renderOrder = -3; CYB.float = fl;
     cybL[2].add(ring, band, fl); } }
-function cybTick(dt) { CYB.t += dt; CYBU.uT.value = CYB.t; cldTick(); blfTick(); sklTick(); if (WX.tick) WX.tick(dt); if (WX.gtick) WX.gtick(dt); if (BACKDROP !== 'CYBER' && BACKDROP !== 'HORIZON' && BACKDROP !== 'SKYLINE') return;
+function cybTick(dt) { CYB.t += dt; CYBU.uT.value = CYB.t; try { snpTick(); } catch (e) {} cldTick(); blfTick(); sklTick(); if (WX.tick) WX.tick(dt); if (WX.gtick) WX.gtick(dt); if (BACKDROP !== 'CYBER' && BACKDROP !== 'HORIZON' && BACKDROP !== 'SKYLINE') return;
   cybL.forEach((g, i) => { const s = CYB.par[i], cl = CYB.parMax[i]; let ox = -camera.position.x * s, oz = -camera.position.z * s; const d = Math.hypot(ox, oz); if (d > cl) { ox *= cl / d; oz *= cl / d; }
     g.position.set(camera.position.x + ox, 0, camera.position.z + oz); });
   if (CYB.ring) { CYB.ring.rotation.z = .18 + CYB.t * .012; /* a slow turn about its own axis (~9 min a revolution) */ CYB.band.rotation.z = CYB.ring.rotation.z; CYB.float.position.y = Math.sin(CYB.t * .12) * 3; } }
@@ -642,7 +642,7 @@ if (BACKDROP === 'SKYLINE') { const g = new THREE.CylinderGeometry(640, 640, 1, 
 // eases toward a DARK violet (mid violet by day, near-black blue at night), so the ground under the horizon reads as a night city floor and the skyline
 // cards (their own shading, unfogged) stand out against it. At street level nothing changes. Called after the time of day (00 timeTick).
 const _hzF = new THREE.Color();
-function hznFog() { if (BACKDROP !== 'SKYLINE' || !HZN.cards) return; const cy = HZN.dbgY ?? camera.position.y, k = Math.max(HZN.fogStreet, Math.min(1, Math.max(0, (cy - 20) / 70)));   /* (Colin, 1505 street: the fogged ground at the street's end read as a PALE band) part-dark at street level too */
+function hznFog() { try { snowFogTint(); } catch (e) {} /* (SANTA b147) the cold snowy fog first, every backdrop */ if (BACKDROP !== 'SKYLINE' || !HZN.cards) return; const cy = HZN.dbgY ?? camera.position.y, k = Math.max(HZN.fogStreet, Math.min(1, Math.max(0, (cy - 20) / 70)));   /* (Colin, 1505 street: the fogged ground at the street's end read as a PALE band) part-dark at street level too */
   const n = TIME.f; _hzF.copy(scene.fog.color).multiplyScalar(.46 - .2 * n); _hzF.r *= .95; _hzF.g *= .82; _hzF.b *= 1.04; scene.fog.color.lerp(_hzF, k * k * (3 - 2 * k)); }
 function hznTick() { const on = BACKDROP === 'SKYLINE'; sktTick();
   const cy = HZN.dbgY ?? camera.position.y;   /* (dbgY: a headless test's eye height) */
@@ -663,3 +663,54 @@ setTimeout(() => { if (window.JAX) window.JAX.hzn = { HZN, stat: () => ({ cards:
   if (typeof perfRow !== 'function' || BACKDROP !== 'SKYLINE') return;
   for (const id of HZN.ids) { const b = document.createElement('button'), lb = () => b.textContent = 'HORIZON ' + id.toUpperCase() + ' ' + (HZN.on[id] ? 'ON' : 'OFF') + (id === 'floor' ? ' (' + HZN.draws + ' draws, ' + Math.round(HZN.tris / 1000) + 'k tris all layers)' : ''); lb(); setTimeout(lb, 8000);
     b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); HZN.on[id] = !HZN.on[id]; try { localStorage.setItem('santa.hzn.' + id, HZN.on[id] ? '1' : '0'); } catch (er) {} lb(); }); perfRow('LOOK', b); } }, 0);
+// ================================================================ THE SNOWY RANGE + THE COLD FOG (SANTA b147, lane C; his, Dec 17: "mountains in the background ... similar
+// to the original (v1) but much better"). A ring of jagged SNOW PEAKS far beyond the city (SNP.r .. r + depth, under the camera's 700 m far plane), behind every
+// backdrop mode: one merged mesh, one draw. Each column of the ring is a slope from its foot up to a ridged crest (sharp peaks from folded sines, gullies down
+// the faces); the shader caps it with snow above a broken snowline and on every gentle slope, dark violet rock in the steep faces and gullies, moonlit from the
+// upper left, a neon city glow on the feet at night, the feet melting into the fog like the other layers. Calm parallax (it rides the camera, a little lag).
+// Drawn in the TRANSPARENT queue at renderOrder -2.5 (opaque colour, writes depth): after the night dome (-3) so its stars never paint over the peaks, and
+// <= -2 so the hero pass counts it as backdrop. COLD FOG: right after 00_core sets the fog from the time of day, snowFogTint leans it toward a cold
+// lavender-blue (v1's haze #8a84b8 by day / dream, a deep indigo at night), SNP.fogK of the way. Perf LOOK: SNOW PEAKS ON / OFF (santa.snowpeaks).
+const SNP = { on: (() => { try { return localStorage.getItem('santa.snowpeaks') !== '0'; } catch (e) { return true; } })(), r: 455, depth: 125, n: 540, rows: 7,
+  hMin: 55, hMax: 235, snowY: 70, par: .02, parMax: 8, fogK: .5, fogDay: 0x8a84b8, fogNight: 0x1c1e44, m: null };
+const SNPU = { ...CYBU, uY0: { value: CYB.y0 }, uSnowY: { value: SNP.snowY } };
+function snpBuild() { const R = cybRng(4507), N = SNP.n, J = SNP.rows, fr = [2, 3, 5, 7, 11, 17, 29], A = fr.map((f, i) => 1 / Math.pow(i + 1, .75)), P = fr.map(() => R() * 6.283);
+  const ridge = a => { let v = 0, w = 0; fr.forEach((f, k) => { const s = 1 - Math.abs(Math.sin(f * a * .5 + P[k])); v += A[k] * s * s; w += A[k]; }); return v / w; };   /* folded sines: sharp crests, soft saddles */
+  const H = [], RR = []; let lo = 1e9, hi = -1e9; for (let i = 0; i < N; i++) { const a = i / N * 6.2832, v = ridge(a); H.push(v); lo = Math.min(lo, v); hi = Math.max(hi, v); RR.push(SNP.r + 38 * Math.sin(a * 3 + P[0]) + 22 * Math.sin(a * 7 + P[2])); }
+  const pos = [], idx = [], W = J + 1;
+  for (let i = 0; i <= N; i++) { const a = i / N * 6.2832, ii = i % N, h = SNP.hMin + (SNP.hMax - SNP.hMin) * Math.pow((H[ii] - lo) / (hi - lo), 1.6), r0 = RR[ii];
+    for (let j = 0; j <= J; j++) { const t = j / J, gul = Math.sin(a * 190 + t * 2.3 + P[3]) * Math.sin(a * 67 + P[4]) * 7 * t * (1 - t) * 4;   /* gullies down each face */
+      const r = r0 + SNP.depth * t, y = CYB.y0 + h * Math.pow(t, .85) + gul; pos.push(Math.sin(a) * r, y, Math.cos(a) * r); } }
+  for (let i = 0; i < N; i++) for (let j = 0; j < J; j++) { const a = i * W + j, b = (i + 1) * W + j; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: SNPU, fog: false, side: THREE.DoubleSide, transparent: true, depthWrite: true,
+    vertexShader: 'varying vec3 vN, vW; void main() { vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: `uniform vec3 uFog; uniform float uNight, uEve, uT, uY0, uSnowY; varying vec3 vN, vW;
+      float h1(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float n2(vec2 p) { vec2 i = floor(p), q = fract(p); q = q * q * (3. - 2. * q); return mix(mix(h1(i), h1(i + vec2(1, 0)), q.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), q.x), q.y); }
+      void main() { vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n; float y = vW.y - uY0;
+        float nz = n2(vW.xz * .045) * .6 + n2(vW.xz * .17 + vW.y * .05) * .4;
+        float st = n2(vec2(atan(vW.x, vW.z) * 260., vW.y * .055)) * .65 + n2(vec2(atan(vW.x, vW.z) * 900., vW.y * .16)) * .35;   /* rock STRIATIONS down the faces */
+        float snow = smoothstep(uSnowY - 18., uSnowY + 14., y + (nz - .5) * 60.) * smoothstep(.3, .62, n.y + (nz - .5) * .3);   /* above the snowline, on what isn't a cliff */
+        snow = max(snow, smoothstep(.6, .85, n.y) * smoothstep(20., 60., y));   /* every gentle shelf holds snow lower down */
+        snow *= smoothstep(.28, .55, st + n.y * .35);   /* the striations break it into streaks + bare ribs */
+        vec3 rock = mix(mix(vec3(.11, .1, .19), vec3(.15, .09, .15), uEve), vec3(.03, .035, .075), uNight) * (.65 + .6 * st);
+        float lit = max(dot(n, normalize(vec3(-.55, .62, -.35))), 0.);   /* moon / sun from the upper left */
+        vec3 snL = mix(mix(vec3(.7, .74, .88), vec3(.84, .7, .76), uEve), vec3(.36, .42, .68), uNight), snS = mix(vec3(.34, .38, .62), vec3(.1, .12, .3), uNight);   /* lit snow / blue snow in shade */
+        vec3 c = mix(rock * (.45 + .8 * lit), mix(snS, snL, smoothstep(.0, .7, lit)), snow);
+        float hz = pow(1. - clamp(y / 90., 0., 1.), 2.4);   /* the feet melt into the fog */
+        vec3 neon = mix(vec3(.25, .85, 1.), vec3(1., .3, .8), .5 + .5 * sin(atan(vW.x, vW.z) * 3.));
+        c = mix(c, uFog, .14 + .08 * uNight) + neon * pow(1. - clamp(y / 90., 0., 1.), 3.) * .16 * uNight;
+        c = mix(c, uFog, hz);
+        gl_FragColor = vec4(c, 1.);
+        #include <colorspace_fragment>
+      }` }));
+  m.frustumCulled = false; m.renderOrder = -2.5; m.castShadow = m.receiveShadow = false; m.userData.noLook = true; m.visible = SNP.on; scene.add(m); SNP.m = m; SNP.tris = idx.length / 3; }
+try { snpBuild(); } catch (e) { console.warn('snow peaks', e); }
+function snpTick() { const m = SNP.m; if (!m) return; m.visible = SNP.on; if (!SNP.on) return;
+  let ox = -camera.position.x * SNP.par, oz = -camera.position.z * SNP.par; const d = Math.hypot(ox, oz); if (d > SNP.parMax) { ox *= SNP.parMax / d; oz *= SNP.parMax / d; }
+  m.position.set(camera.position.x + ox, 0, camera.position.z + oz); }
+const _snF = new THREE.Color(), _snD = new THREE.Color(SNP.fogDay), _snN = new THREE.Color(SNP.fogNight);
+function snowFogTint() { if (!SNP.fogK) return; _snF.copy(_snD).lerp(_snN, TIME.f); scene.fog.color.lerp(_snF, SNP.fogK); }
+setTimeout(() => { if (window.JAX) window.JAX.SNP = SNP; if (typeof perfRow !== 'function') return; const b = document.createElement('button'), l = () => b.textContent = 'SNOW PEAKS: ' + (SNP.on ? 'ON (the snowy range, 1 draw, ' + Math.round((SNP.tris || 0) / 1000) + 'k tris)' : 'OFF'); l();
+  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); SNP.on = !SNP.on; l(); try { localStorage.setItem('santa.snowpeaks', SNP.on ? '1' : '0'); } catch (er) {} }); perfRow('LOOK', b); }, 0);

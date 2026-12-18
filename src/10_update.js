@@ -1594,7 +1594,7 @@ function enemyHide() { for (const G of golems) if (G.m && G.m.visible) G.m.visib
   if (row) { const keys = Object.keys(SKYS);
     let skyNow = SKYPICK; const b = document.createElement('button'), bl = () => b.textContent = 'SKY ' + skyNow + ' (tap = next, live)'; bl(); row.insertBefore(b, row.firstChild);
     b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); const n = keys[(keys.indexOf(skyNow) + 1) % keys.length]; skyNow = n;   /* (Dec 16) LIVE: no reload (00_core skyLoad) */
-      try { localStorage.setItem('santa.skypick2', n); localStorage.removeItem('santa.skyturn'); } catch (e) {} skyLoad(SKYS[n], n === 'NEBULA MOON' ? -135 * Math.PI / 180 : null); bl(); });
+      try { localStorage.setItem('santa.skypick2', n); localStorage.removeItem('santa.skyturn'); } catch (e) {} skyLoad(SKYS[n], n === 'NEBULA MOON' || n === 'SNOW NIGHT' ? -135 * Math.PI / 180 : null); bl(); });
     const nxt = BACKDROPS[(BACKDROPS.indexOf(BACKDROP) + 1) % BACKDROPS.length], bd = document.createElement('button'); bd.textContent = 'BACKDROP: ' + BACKDROP + ' (tap = ' + nxt + ', reloads)'; row.insertBefore(bd, b.nextSibling);
     bd.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); try { localStorage.setItem('santa.backdrop2', nxt); } catch (e) {} location.reload(); });
     { const sk = document.createElement('button'); sk.textContent = 'SKYLINE: ' + SKYLINE + (SKYLINE === 'CYBER' ? ' (black towers + squid; tap = MOUNTAINS, the old, reloads)' : ' (old; BACKDROP picks which -- tap = CYBER, reloads)'); row.insertBefore(sk, b.nextSibling); /* (1262) */
