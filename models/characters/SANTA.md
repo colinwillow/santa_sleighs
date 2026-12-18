@@ -73,6 +73,16 @@ skeleton LEFT blue / RIGHT red), `santa_nocoat_hands.jpg` (Cyanide's pistol + ri
 A one-hand hip carry, authored offline by `tools/rig_santa_gat.py` on the 1.08 m Gatling. Notes, numbers and how to play them are in
 `models/guns/GATLING.md`; pictures `images/feedback/gatling_hold.jpg`.
 
+## rescue_toss (b171): the balloon rescue
+- **`rescue_toss`**: 30 frames at 24 fps = **1.21 s**, UPPER BODY ONLY (Spine and up: spine, neck, head, shoulders, arms, hands, fingers; no Hips /
+  leg tracks, so the legs keep their own clip). Made by `tools/rig_santa_toss.py` from Mixamo **Throw In** (Y Bot library), in `tools/rig_santa.sh`.
+- Timing: 0-0.30 s hands at the belt (clipping the carabiner on), 0.30-1.00 s the scoop and the lift, **the kid leaves his hands at frame 24 =
+  1.00 s** (hands in front of his face, still rising: 1.48 m on Santa), then 0.2 s of follow-through up to 1.58 m.
+- Also on the **red + brown elves** (lane D's files; only the clip was added, nothing else in them changed): baked on their skeleton by lane D's
+  own recipe (prep + weights steps of `tools/rig_elf.sh`, then the same toss step), merged in by `tools/rig_santa_addclip.mjs`. Their rest poses
+  match the bake to 0.04 deg. Release the same frame 24 = 1.00 s (red's hands 1.27 m, brown's 1.03 m: her face height).
+- Picture: `images/feedback/santa_rescue_toss.jpg`.
+
 ## Checked in the game (headless, a scratch copy with his row pointed at this file; nothing pushed outside lane B)
 - **His joints = the game's own**: the file's `weapon_root_*` vs the game's STANDARD re-seat (`rec.wOld` vs `rec.wStd`): **0 mm, 0.03 deg**, both hands.
 - **`JAX.gunMountStat()`**, STANDARD: pistol held **off 0 / tilt 0 / roll 0**, rifle **0 / 0 / 0**. Every couple of seconds the pistol swings

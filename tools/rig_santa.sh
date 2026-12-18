@@ -32,7 +32,7 @@ $BL $S/tools/rig_santa_weights.py $TAG/rig0.glb $TAG/rig.glb
 CLIPS="idle:Rifle_Aiming_Idle_1 run_f:Run_Forward run_fl:Run_Forward_Left run_fr:Run_Forward_Right run_l:Run_Left run_r:Run_Right
  run_b:Run_Backward_2 run_bl:Run_Backward_Left run_br:Run_Backward_Right jump:Rifle_Jump fall:Falling_Idle flip:Running_Forward_Flip
  roll:Running_Dive_Roll land:Fall_A_Land_To_Standing_Idle_01 chop:Standing_Melee_Attack_Downward sweep:Standing_Melee_Attack_Horizontal
- legs_f:Standard_Run legs_b:Running_Backward legs_l:Left_Strafe legs_r:Right_Strafe float:Floating throw:Throw calm_pose:Action_Idle_To_Standing_Idle calm_breath:Warrior_Idle swap:Grab_Rifle_From_Behind_Shoulder up_back:Getting_Up_2 up_belly:Getting_Up_3"
+ legs_f:Standard_Run legs_b:Running_Backward legs_l:Left_Strafe legs_r:Right_Strafe float:Floating throw:Throw toss_src:Throw_In calm_pose:Action_Idle_To_Standing_Idle calm_breath:Warrior_Idle swap:Grab_Rifle_From_Behind_Shoulder up_back:Getting_Up_2 up_belly:Getting_Up_3"
 CG="katana_spin katana_slash_1 katana_combo3 katana_360h katana_slash_3 katana_down katana_jump_attack katana_idle melee_01 melee_02 melee_03 melee_05
  flying_kick hurricane_kick slide_kick walk jog float_back float_belly slide hitback hithead1 hithead2 fallroll p_idle p_run p_runb p_strl p_strr tuck flip_open slam"
 cp $U/jax/tools/skinify.mjs /home/user/arp/gt/; args=""
@@ -49,6 +49,8 @@ args="$args --donor donors_r/cybergirl.glb $CG"
 $BL $P/bake.py $TAG/rig.glb $TAG/baked.glb $args
 # stand-still clips: NEVER Neutral_Idle (CLAUDE.md) -- calm = the action idle stance + Warrior breathing, idle2 = Warrior_Idle
 $BL $S/tools/rig_santa_idle.py $TAG/baked.glb $TAG/idle.glb
+# rescue_toss (the balloon rescue: clip the kid on at the belt, toss it up; release at frame 24 = 1.00 s), upper body only, from Throw_In
+$BL $S/tools/rig_santa_toss.py $TAG/idle.glb $TAG/toss.glb && mv $TAG/toss.glb $TAG/idle.glb
 $BL $S/tools/rig_santa_arms.py $TAG/idle.glb $TAG/arms.glb
 # the GATLING HOLD clips (gat_idle, gat_fire), authored offline on the Gatling's grip (tools/rig_santa_gat.py; the gun from tools/rig_gatling.py)
 if [ $TAG = nocoat ]; then
