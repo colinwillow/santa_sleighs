@@ -12,7 +12,7 @@ const VW = +(process.env.VW || 844), VH = +(process.env.VH || 390), DPR = +(proc
   for (let w = 0; w < 60; w++) { if (await p.evaluate(() => !!(JAX.chim && JAX.chim.CHIM.built))) break; await W(1000); }
   console.log('built', await p.evaluate(() => [JAX.chim.CHIM.H && [JAX.chim.CHIM.H.x, JAX.chim.CHIM.H.z, JAX.chim.CHIM.H.yaw], JAX.chim.top()]));
   await p.evaluate(() => { const d = document.getElementById('err'); if (d) d.style.display = 'none'; setInterval(() => { for (const e of document.querySelectorAll('body > div')) if (e.id === 'fpschip' || /^SPIKE CATCHER/.test(e.textContent || '')) e.style.visibility = 'hidden'; }, 200); });
-  const shot = async n => { await p.screenshot({ path: `${OUT}/${n}.png` }); console.log('shot', n, await p.evaluate(() => [JAX.chim.st(), +JAX.chim.CHIM.t.toFixed(2), JAX.chim.CHIM.s && +JAX.chim.CHIM.s.toFixed(2)])); };
+  const shot = async n => { await p.screenshot({ path: `${OUT}/${n}.png` }); console.log('shot', n, await p.evaluate(() => [JAX.chim.st(), +JAX.chim.CHIM.t.toFixed(2), JAX.chim.CHIM.s && +JAX.chim.CHIM.s.toFixed(2), JSON.stringify(JAX.chim.NETS), JAX.chim.CHIM.puffed])); };
   const at = async (T, n) => { await p.evaluate(T => { JAX.chim.CHIM.dbgT = T; }, T); for (let i = 0; i < 200; i++) { const ok = await p.evaluate(T => JAX.chim.CHIM.t >= T - .001 || !JAX.chim.CHIM.st, T); if (ok) break; await W(100); } await W(500); await shot(n); };
   /* an outside view first: walk to the roof */
   await p.evaluate(() => { const tag = () => JAX.chim.S().traverse(o => { if (o.isMesh || o.isPoints || o.isSprite || o.isLine) { if (!o.__tg) { o.__tg = 1; const f = o.onBeforeRender; o.onBeforeRender = function () { window.__lo = o; return f.apply(this, arguments); }; } } }); tag(); setInterval(tag, 300);

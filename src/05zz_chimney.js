@@ -74,7 +74,6 @@ function chStatic(O, x0, y0, z0, x1, y1, z1, list, surf = 'wood') { chW(O, x0, y
 /* a clear lot near the start: no block / static box over the footprint (+1 m), on the street, clear of the parked sleigh */
 function chimSpot() { const c = new THREE.Vector3(...SLICE.spawn); const hw = CHMH.w / 2 + 1.2, hd = CHMH.d / 2 + 1.2, R = Math.max(hw, hd);
   for (let r = 12; r <= 70; r += 3) for (let a = 0; a < 6.283; a += .3) { const x = c.x + Math.sin(a) * r, z = c.z + Math.cos(a) * r; let ok = true;
-    if (typeof JETV !== 'undefined' && JETV.home && Math.hypot(JETV.home.x - x, JETV.home.z - z) < R + 4) continue;
     for (let u = -R; u <= R && ok; u += .9) for (let v = -R; v <= R && ok; v += .9) { if (floorBelow(x + u, z + v, 8) > .3) ok = false; else if (cellAt(x + u, .25, z + v) || cellAt(x + u, 2, z + v)) ok = false; }
     if (ok) for (const b of STATIC) if (b.max.x > x - R && b.min.x < x + R && b.max.z > z - R && b.min.z < z + R && b.max.y > .05) { ok = false; break; }
     if (ok) { const yaw = Math.round(Math.atan2(c.x - x, c.z - z) / (Math.PI / 2)) * Math.PI / 2; return { x, z, yaw }; } }
@@ -146,6 +145,7 @@ function chimMake() { const H = CHIM.H; const hs = new THREE.Group(), pk = new T
   for (const [g, o] of [[hs, H.O], [pk, H.P]]) { g.position.copy(o); g.rotation.y = H.yaw; scene.add(g); }
   H.house = hs; H.pocket = pk; H.statics = []; chimHouse(hs, H.O, H.statics); chimRoom(pk, H.P, H.statics); pk.visible = false; hs.updateMatrixWorld(true); pk.updateMatrixWorld(true);
   try { if (typeof pickWarm === 'function') { pickWarm(pk); pickWarm(hs); } } catch (e) {}
+  try { if (typeof JETV !== 'undefined' && JETV.home && Math.hypot(JETV.home.x - H.x, JETV.home.z - H.z) < 7 && typeof jvPark === 'function' && !JETV.ride) jvPark(true); } catch (e) {}
   CHIM.built = true; console.log('[chimney] house at', H.x.toFixed(1), H.z.toFixed(1), 'yaw', (H.yaw * 180 / Math.PI).toFixed(0)); }
 // ---- the shafts: the outside chimney's top + the pocket flue's top (world), and the point d m below each
 function chTopOut(out) { return chW(CHIM.H.O, CHMH.cx, CHMH.top, CHMH.cz, out); }
@@ -160,9 +160,9 @@ function chimBtnShow(on, label) { const b = chimBtn(); if (on && b.textContent !
 function chNearTop(P) { const H = CHIM.H; if (!H) return false; chL(H.O, P.pos, _chA); const d = Math.hypot(_chA.x - CHMH.cx, _chA.z - CHMH.cz); return d < 1.9 && _chA.y > CHMH.eave + .2 && _chA.y < CHMH.top + 1.2 && Math.abs(_chA.x) < CHMH.w / 2 + 1 && Math.abs(_chA.z) < CHMH.d / 2 + 1; }
 function chNearHearth(P) { const H = CHIM.H; if (!H) return false; chL(H.P, P.pos, _chA); return Math.abs(_chA.y) < 1 && Math.abs(_chA.x) < 1.9 && _chA.z < CHMR.hearthZ + 1.6 && _chA.z > -5.9; }
 // ---- the sequences
-function chStart(st) { const C = CHIM; C.st = st; C.t = 0; C.n++; C.prevHook = DBG.camHook; DBG.camHook = chimCam; C.camP.copy(camera.position); C.camQ.copy(camera.quaternion); C.fov0 = camera.fov;
+function chStart(st) { const C = CHIM; C.st = st; C.t = 0; C.inited = false; C.landed = false; C.feetFinal = false; C.n++; C.prevHook = DBG.camHook; DBG.camHook = chimCam; C.camP.copy(camera.position); C.camQ.copy(camera.quaternion); C.fov0 = camera.fov;
   const i = STATIC.indexOf(C.grate); if (i >= 0) STATIC.splice(i, 1); C.from = player.pos.clone(); C.yaw0 = player.yaw; chimBtnShow(false); }
-function chEnd(where) { const C = CHIM; C.where = where; C.st = ''; if (STATIC.indexOf(C.grate) < 0) STATIC.push(C.grate); C.easeT = 0; C.easeP.copy(camera.position); C.easeQ.copy(camera.quaternion);
+function chEnd(where) { const C = CHIM; C.where = where; C.st = ''; C.netB = null; if (STATIC.indexOf(C.grate) < 0) STATIC.push(C.grate); C.easeT = 0; C.easeP.copy(camera.position); C.easeQ.copy(camera.quaternion);
   if (C.chIn) C.chIn.visible = false; C.H.pocket.visible = where === 'in'; for (const ch of [C.chOut, C.chIn]) chBulge(ch, -99, 0, 0); player.vel.set(0, 0, 0); }
 function chFreeze(P) { input.move.set(0, 0); input.jump = input.roll = input.swing = input.slide = input.slam = input.aiming = input.firing = input.fist = input.downShot = input.tpsAim = false; input.turn = 0; P.jumpBuf = 0; P.vel.set(0, 0, 0); }
 const ease = u => u * u * (3 - 2 * u);
@@ -170,7 +170,7 @@ const ease = u => u * u * (3 - 2 * u);
 function chimStep(P, dt) { const C = CHIM, H = C.H; C.t += dt; const t = C.t, tO = chTopOut(_chC).clone(), tI = chTopIn(new THREE.Vector3()), F = C.feet || (C.feet = new THREE.Vector3()), E = C.eye || (C.eye = new THREE.Vector3()), L = C.look || (C.look = new THREE.Vector3());
   const camSide = C.side || (C.side = new THREE.Vector3()), fwd = chW(H.O, 0, 0, 1, new THREE.Vector3()).sub(H.O); C.up = fwd; let wig = 0, amp = 0, ch = C.chOut;
   if (C.st === 'down') {
-    if (t < .02) { camSide.set(C.camP.x - tO.x, 0, C.camP.z - tO.z); if (camSide.lengthSq() < .01) camSide.copy(fwd); camSide.normalize(); C.yawFace = Math.atan2(camSide.x, camSide.z); C.swapped = false; C.puffed = 0; }
+    if (!C.inited) { C.inited = true; camSide.set(C.camP.x - tO.x, 0, C.camP.z - tO.z); if (camSide.lengthSq() < .01) camSide.copy(fwd); camSide.normalize(); C.yawFace = Math.atan2(camSide.x, camSide.z); C.swapped = false; C.puffed = 0; }
     const T1 = CHMT.hop, T2 = T1 + CHMT.slide, T3 = T2 + CHMT.stuck, T4 = T3 + CHMT.pop;
     const shot = (C.shot || (C.shot = new THREE.Vector3())).copy(tO).addScaledVector(camSide, 3.4).add(_chB.set(0, 1.5, 0)), shotL = (C.shotL || (C.shotL = new THREE.Vector3())).copy(tO).add(_chC.set(0, -.4, 0));
     if (t < T1) { const u = ease(t / T1); F.lerpVectors(C.from, tO, u); F.y += Math.sin(u * Math.PI) * 1.0 + .02 * u; C.s = 0; E.lerpVectors(C.camP, shot, u); L.copy(shotL); C.camLerpQ = 1 - u; }
@@ -179,7 +179,7 @@ function chimStep(P, dt) { const C = CHIM, H = C.H; C.t += dt; const t = C.t, tO
       if (Math.random() < dt * 9) puff(tO.clone().add(_chA.set(rand(-.4, .4), .1, rand(-.4, .4))), new THREE.Vector3(rand(-.4, .4), rand(.6, 1.4), rand(-.4, .4)), rand(.4, .7), .12, .4, 0x2a2622, 0x6a625a, false, .7, 1.5, .4);
       if (C.puffed < 2 && u > .3) { C.puffed = 2; try { sfxSet('imp_wood', .3, .6, .7); } catch (e) {} } if (C.puffed < 3 && u > .7) { C.puffed = 3; try { sfxSet('imp_wood', .3, .55, .65); } catch (e) {} } }
     else if (!C.swapped) { const u = Math.min(1, (t - T3) / CHMT.pop); if (C.puffed < 4) { C.puffed = 4; try { sfxSet('pop', .6, .8, .9); } catch (e) {} try { shake = Math.max(shake, .25); } catch (e) {}
-        for (let i = 0; i < 14; i++) puff(tO.clone().add(_chA.set(rand(-.3, .3), .2, rand(-.3, .3))), new THREE.Vector3(rand(-1.5, 1.5), rand(2, 5), rand(-1.5, 1.5)), rand(.6, 1.1), .25, .9, 0x1c1a18, 0x5a5650, false, .85, 2, .6); }
+        chSoot(tO, true); }
       C.s = CHMT.stuckS + (2.6 - CHMT.stuckS) * u * u; amp = CHMT.bulgeA * (1 - u * .5);
       if (!C.popE) C.popE = new THREE.Vector3(); if (C.puffed === 4) { C.puffed = 5; C.popE.copy(C.eyeLast || E); } const k = ease(Math.min(1, u * 1.3));
       E.x = C.popE.x + (tO.x - C.popE.x) * k; E.z = C.popE.z + (tO.z - C.popE.z) * k; E.y = Math.max(C.popE.y + (tO.y - CHMT.camIn - C.popE.y) * k, tO.y - C.s + 2.45, tO.y + .35 * (1 - k), tO.y - CHMT.camIn); L.copy(tO).add(_chC.set(0, -6, 0)).addScaledVector(camSide, .02);
@@ -197,7 +197,7 @@ function chimStep(P, dt) { const C = CHIM, H = C.H; C.t += dt; const t = C.t, tO
     if (!C.swapped) { F.copy(tO); F.y -= C.s; if (t < T1) F.lerpVectors(C.from, tO, ease(t / T1)).y += Math.sin(ease(t / T1) * Math.PI) * 1.0; }
     C.eyeLast = (C.eyeLast || new THREE.Vector3()).copy(E); }
   else if (C.st === 'up') {
-    if (t < .02) { C.swapped = false; C.puffed = 0; C.vS = 0; C.yawFace = H.yaw + Math.PI; C.landed = false; }
+    if (!C.inited) { C.inited = true; C.swapped = false; C.puffed = 0; C.vS = 0; C.yawFace = H.yaw + Math.PI; C.landed = false; }
     const T1 = CHMT.walkIn, fire = chW(H.P, 0, 0, CHMR.fz, new THREE.Vector3());
     if (t < T1) { const u = ease(t / T1); F.lerpVectors(C.from, fire, u); E.lerpVectors(C.camP, chW(H.P, 0, 1.7, -2.6, _chA), u); L.copy(F).y += 1.4; C.up = _chUp.set(0, 1, 0); C.camLerpQ = 1 - u; C.s = CHMR.fTop; }
     else if (!C.swapped) { const d = t - T1; if (!C.puffed) { C.puffed = 1; C.flueIn = true; if (C.chIn) C.chIn.visible = true; try { sfxSet('whoosh', .5, .7, .8); } catch (e) {} }
@@ -208,7 +208,7 @@ function chimStep(P, dt) { const C = CHIM, H = C.H; C.t += dt; const t = C.t, tO
       if (d < T2) C.s = C.sO + (sTop - C.sO) * ease(d / T2);
       else if (d < T3) { C.s = sTop + .05 * Math.sin(d * 25); wig = d * 12; if (C.puffed < 2) { C.puffed = 2; try { sfxSet('imp_wood', .3, .6, .7); } catch (e) {} } }
       else if (d < T4) { const u = (d - T3) / .3; C.s = sTop - (sTop + 1.2) * u; if (C.puffed < 3) { C.puffed = 3; try { sfxSet('pop', .6, .9, 1.0); } catch (e) {} try { shake = Math.max(shake, .25); } catch (e) {}
-          for (let i = 0; i < 14; i++) puff(tO.clone().add(_chA.set(rand(-.3, .3), .2, rand(-.3, .3))), new THREE.Vector3(rand(-1.5, 1.5), rand(2, 5), rand(-1.5, 1.5)), rand(.6, 1.1), .25, .9, 0x1c1a18, 0x5a5650, false, .85, 2, .6); } }
+          chSoot(tO, true); } }
       amp = C.s > -.6 ? CHMT.bulgeA * (C.s > sTop - .1 ? 1.1 : .8) : 0;
       if (d < T4) { F.copy(tO).y -= C.s; E.copy(tO); E.y -= Math.max(CHMT.camIn, Math.min(C.s + .9, 2.8)); L.copy(F).y += 6; L.addScaledVector(fwd, .02); (C.eyeOut || (C.eyeOut = new THREE.Vector3())).copy(E); }
       else { const u = Math.min(1, (d - T4) / CHMT.out); const land = C.roofSpot ? C.roofSpot.clone() : chW(H.O, CHMH.cx, CHMH.top, CHMH.cz + 1.6, new THREE.Vector3()).setY(0);
@@ -216,7 +216,7 @@ function chimStep(P, dt) { const C = CHIM, H = C.H; C.t += dt; const t = C.t, tO
         const sh = chW(H.O, CHMH.cx, CHMH.top + 3.2, CHMH.cz + 4.5, _chB); E.lerpVectors(C.eyeOut, sh, ease(Math.min(1, u * 1.3))); L.copy(F).y += 1; C.up = _chUp.set(0, 1, 0); C.yawFace = H.yaw;
         if (u >= 1) { P.pos.copy(F); chEnd('out'); return; } } } }
   chBulge(C.chOut, -99, 0, 0); if (C.chIn) chBulge(C.chIn, -99, 0, 0);
-  const tch = ch === C.chIn ? tI : tO, feetL = (F.y - tch.y) + (ch === C.chIn ? CHMR.fTop : CHMH.top); if (amp > 0) chBulge(ch, feetL, amp, wig);
+  const tch = ch === C.chIn ? tI : tO, feetL = (F.y - tch.y) + (ch === C.chIn ? CHMR.fTop : CHMH.top); if (amp > 0) chBulge(ch, feetL, amp, wig); C.netB = amp > 0 && ch === C.chOut ? [+feetL.toFixed(2), +amp.toFixed(2), +wig.toFixed(1)] : null;
   C.wig = wig; }
 // the frame's hook (10_update, after jetPre): place the house once, the button, the sequences own the sticks
 function chimPre(P, dt) { const C = CHIM; if (!C.on || selecting) return;
@@ -250,3 +250,19 @@ setTimeout(() => { if (typeof perfRow !== 'function') return; const b = document
 setTimeout(() => { if (window.JAX) window.JAX.chim = { CHIM, CHMT, CHMH, CHMR, go: () => { CHIM.dbgGo = true; }, R: () => renderer, S: () => scene, st: () => CHIM.st || CHIM.where,
   roof: () => { if (!CHIM.H) return false; chW(CHIM.H.O, CHMH.cx, 0, CHMH.cz + 1.3, player.pos); player.pos.y = floorBelow(player.pos.x, player.pos.z, CHMH.top) + .05; player.vel.set(0, 0, 0); return player.pos.toArray(); },
   top: () => CHIM.H ? chTopOut(new THREE.Vector3()).toArray() : null, near: () => CHIM.H ? [chNearTop(player), chNearHearth(player)] : null }; }, 0);
+// ---- MULTIPLAYER (producer + lane A's MP_AUDIT, b176: NETX rides the pose stream). Every phone puts the house on the same lot (it depends only on the
+// city + the spawn), so the chimney is shared by position. ch on the pose stream: {p: 1} while this player is in the pocket (the others hide the puppet:
+// it would hang in their sky at y 480), {b: [feet y (house local), amp, wig], h: [x, z]} while he squeezes through the OUTSIDE chimney (the others bulge
+// their copy of it round his puppet, which their phone already draws on the roof). Event 'cs' = the soot POP at the rim (puffs + the pop sound there).
+function chSoot(at, send) { for (let i = 0; i < 14; i++) puff(at.clone().add(_chA.set(rand(-.3, .3), .2, rand(-.3, .3))), new THREE.Vector3(rand(-1.5, 1.5), rand(2, 5), rand(-1.5, 1.5)), rand(.6, 1.1), .25, .9, 0x1c1a18, 0x5a5650, false, .85, 2, .6);
+  if (!send) { try { sfxSet('pop', .5, .8, .95, at); } catch (e) {} return; }
+  CHNET.tries++; try { if (typeof NET !== 'undefined' && NET.on && NET.myId != null && !NET.replay) { CHNET.sent++; netEv('cs', { p: [+at.x.toFixed(2), +at.y.toFixed(2), +at.z.toFixed(2)] }); } } catch (e) { CHNET.sendErr = String(e && e.message); } }
+const CHNET = { hidN: 0, bulgeN: 0, pops: 0, err: 0, tries: 0, sent: 0 };
+setTimeout(() => { if (typeof NETX === 'undefined') return;
+  NETX.out.ch = () => { const C = CHIM; if (!C.H) return undefined; if (player.pos.y > CHMT.pocketY - 60) return { p: 1 }; if (C.netB) return { b: C.netB, h: [+C.H.x.toFixed(1), +C.H.z.toFixed(1)] }; return undefined; };
+  NETX.in.ch = (P, v) => { const C = CHIM; const inP = !!(v && v.p);
+    if (inP) { P.hid = 1; if (!P.chHid) { P.chHid = 1; CHNET.hidN++; } } else if (P.chHid) { P.chHid = 0; P.hid = 0; }
+    const b = v && v.b, mine = !!(C.H && b && v.h && Math.hypot(v.h[0] - C.H.x, v.h[1] - C.H.z) < 2 && !C.st);
+    if (mine) { chBulge(C.chOut, b[0], b[1], b[2]); P.chB = 1; CHNET.bulgeN++; } else if (P.chB) { P.chB = 0; if (C.chOut && !C.st) chBulge(C.chOut, -99, 0, 0); } };
+  if (typeof netEvent3 === 'function') netEvent3 = (f => function (P, m) { if (m && m.e === 'cs') { try { if (CHIM.H && m.p) { CHNET.pops++; chSoot(new THREE.Vector3(m.p[0], m.p[1], m.p[2]), false); } } catch (e) { if (!CHNET.err) { CHNET.err = 1; console.warn('chimney net', e); } } return; } return f.apply(this, arguments); })(netEvent3);
+  if (window.JAX && window.JAX.chim) window.JAX.chim.NETS = CHNET; }, 0);
