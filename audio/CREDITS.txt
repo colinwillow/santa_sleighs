@@ -127,7 +127,10 @@ SANTA b148 (lane E) -- THE SLEIGH + DELIVERY, recorded CC0 only (the synth sleig
   https://opengameart.org/content/children-voices -- the 1.3-4.2 s peak, mono 22 kHz, faded + loudness-normalised.
 - dv_merry_2 ("... Merry Christmas, Happy New Year!"): "Merry Christmas and Happy New Year" (ChristmasSatellite.mp3, a ham-radio satellite
   recording), CC0: https://opengameart.org/content/merry-christmas-and-happy-new-year -- 1.1-3.55 s, high-passed 180 Hz, normalised.
-- Sleigh bells: none yet. No CC0 sleigh-bell recording was found on OpenGameArt; v1's sleigh_bells_loop was synthesized, so it is not used.
+- Sleigh bells: v1's sleigh_bells_loop was synthesized, so it is not used (see sl_bells_loop below).
+- sl_bells_loop (the sleigh's bells, jingling with its speed): "Sleigh bells.wav" by The Midnite Wolf (recorded through an AKG C414), CC0,
+  Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Sleigh_bells.wav -- 0.2-6.6 s, a 0.35 s equal-power crossfade loop (6.05 s), peak -3 dB;
+  .jxa packed with Cyanide's tools/jxa_pack.py (+ the .mp3 for LEAN audio).
 
 SANTA'S GATLING (Santa Slays v2, audio/gat_*.mp3; runtime src/09k_gatling.js)
 gat_shot_1..4     -- from v1 (gun_shot_1..4): "The Free Firearm Sound Library" (AK-47, C_28P.wav: near single shots), CC0.
