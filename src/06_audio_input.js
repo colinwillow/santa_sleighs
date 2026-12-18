@@ -647,19 +647,7 @@ const RB_OLD = { jump: 'light', djump: 'light', pickup: 'light', taunt: 'big' };
 // lowpass + a sine an octave up, a 4 ms attack, each pattern transposed a random step so it never repeats exactly. Per slot: the kiai = a quick 3-note
 // arpeggio up, the finisher = 4 notes up + a slide, a light effort / jump = one rising bloop, a light hurt = 'bip-boop' down, a heavy hurt = notes
 // tumbling down into a short buzz, the K.O. = a power-down sweep + three Morse dits.
-const RBV = { vol: .2, base: 880, pent: [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24] };
-function rbNote(t, f, d, v, f1 = f, type = 'square') { const o = AC.createOscillator(), o2 = AC.createOscillator(), lp = AC.createBiquadFilter(), g = AC.createGain();
-  o.type = type; o2.type = 'sine'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + d); o2.frequency.setValueAtTime(f * 2, t); o2.frequency.exponentialRampToValueAtTime(Math.max(60, f1 * 2), t + d);
-  lp.type = 'lowpass'; lp.frequency.value = 3200; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .004); g.gain.setTargetAtTime(0, t + d * .6, d * .25);
-  const g2 = AC.createGain(); g2.gain.value = .35; o.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(OUT()); o.start(t); o2.start(t); o.stop(t + d + .15); o2.stop(t + d + .15); }
-function robotVoice(slot, vol = 1) { if (!AC) return; if (ROBOTSND.set !== 'old' && robotSfx(RB_SLOT[slot] || 'idle', null, { vol: Math.min(1.4, vol / .6 || 1) * (slot === 'hurth' ? 1.2 : 1), who: 'hero', force: true })) return; /* (build 801) the chosen recorded set; the synth below = OLD (or until the set has loaded) */ const t = AC.currentTime + .005, v = RBV.vol * Math.min(1.4, vol / .6 || 1), sh = RBV.pent[Math.floor(Math.random() * 4)];
-  slot = RB_OLD[slot] || slot; const n = i => RBV.base * Math.pow(2, (RBV.pent[Math.min(RBV.pent.length - 1, i)] + sh - 12) / 12);
-  if (slot === 'kiai') { [2, 4, 6].forEach((k, i) => rbNote(t + i * .055, n(k), .05, v)); }
-  else if (slot === 'big') { [2, 4, 6, 8].forEach((k, i) => rbNote(t + i * .05, n(k), .045, v)); rbNote(t + .21, n(8), .16, v, n(10) * 1.06, 'triangle'); }
-  else if (slot === 'light') rbNote(t, n(1), .09, v * .8, n(5), 'triangle');
-  else if (slot === 'hurtl') { rbNote(t, n(6), .06, v); rbNote(t + .075, n(3), .09, v, n(2)); }
-  else if (slot === 'hurth') { [7, 5, 3, 1].forEach((k, i) => rbNote(t + i * .05, n(k), .045, v)); rbNote(t + .21, 110, .12, v * .7, 90, 'sawtooth'); }
-  else if (slot === 'down') { rbNote(t, n(8), .7, v, 70, 'square'); [0, 1, 2].forEach(i => rbNote(t + .85 + i * .13, n(4), i === 1 ? .1 : .04, v * .7)); } }
+function robotVoice(slot, vol = 1) { if (!AC) return; robotSfx(RB_SLOT[slot] || 'idle', null, { vol: Math.min(1.4, vol / .6 || 1) * (slot === 'hurth' ? 1.2 : 1), who: 'hero', force: true }); }   /* (santa, lane E sound audit: recorded CC0 only) the recorded robot set only: the pentatonic synth chirps (rbNote) are deleted; OLD = silent */
 const HURTSND = { big: 3, gap: .35, t: -9, goAt: 1.0, hb: null };
 function sfxHurt(amount = 1) { if (!AC) return; const now = AC.currentTime; if (now - HURTSND.t < HURTSND.gap) return; HURTSND.t = now;
   const heavy = amount >= HURTSND.big; voicePlay(heavy ? 'hurth' : 'hurtl', heavy ? .85 : .65, .97, 1.04); } /* (build 648) the current hero's voice */
@@ -718,14 +706,13 @@ const FJSND = { on: (() => { try { return localStorage.getItem('santa.fjsnd') !=
 // dash), a slow, shallow shimmer (FJSND.lfo Hz, +-6% level) instead of the wobble, softer fades (in ~.15 s, out ~.3 s), quieter in the hover hang.
 function sfxFootJet(k = 1, up = 0) { if (!AC) return; const t = AC.currentTime, want = FJSND.on ? clamp(k, 0, 1) : 0;
   if (want < .05) { if (FJSND.v) { const g = FJSND.v.g.gain; g.cancelScheduledValues(t); g.setTargetAtTime(0, t, .1); } FJSND.lit = false; return; }
-  if (!FJSND.v) { const f = AC.createBiquadFilter(), g = AC.createGain(), lfo = AC.createOscillator(), lf = AC.createGain(), lg = AC.createGain(); f.type = 'lowpass'; f.Q.value = .5; f.frequency.value = 2400; g.gain.value = 0;
+  if (!FJSND.v) { const f = AC.createBiquadFilter(), g = AC.createGain(); f.type = 'lowpass'; f.Q.value = .5; f.frequency.value = 2400; g.gain.value = 0;
     const w = AC.createGain(); w.gain.value = 1; f.connect(g); g.connect(w); const src = sndLoop('loop_footjet', f); if (!src) return; w.connect(OUT());
-    lfo.frequency.value = FJSND.lfo; lf.gain.value = 250; lg.gain.value = .06; lfo.connect(lf); lf.connect(f.frequency); lfo.connect(lg); lg.connect(w.gain); lfo.start(); /* a gentle shimmer on a SECOND gain stage, so main 0 = true silence */
-    FJSND.v = { src, f, g, lfo }; }
+    FJSND.v = { src, f, g }; }   /* (santa, lane E sound audit: recorded CC0 only) the LFO shimmer oscillator is gone: only the recorded loop */
   if (!FJSND.lit) { FJSND.lit = true; sfxPick('fj_pfft', .2, .85, .95, .1); }
   const V = FJSND.v, lift = clamp(up / 6, 0, 1), g = V.g.gain;
   g.cancelScheduledValues(t); g.setTargetAtTime(FJSND.vol * (.45 + .55 * want), t, .05); g.setTargetAtTime(0, t + .25, .1); /* in ~.15 s; the watchdog fade (~.3 s) if no tick follows */
-  V.src.playbackRate.setTargetAtTime(.9 + .16 * want + .08 * lift, t, .1); V.f.frequency.setTargetAtTime(1500 + 3500 * want + 1000 * lift, t, .1); V.lfo.frequency.setTargetAtTime(FJSND.lfo + .8 * want, t, .3); }
+  V.src.playbackRate.setTargetAtTime(.9 + .16 * want + .08 * lift, t, .1); V.f.frequency.setTargetAtTime(1500 + 3500 * want + 1000 * lift, t, .1); }
 // HER MELEE VOICE (build 564, his: "little noises for her when she does a melee -- action noises, like she's doing karate... NOT those hurt noises"):
 // sfxMeleeVoice(kind) -- 'kiai' (a SMASH launch: the kick / punch), 'fin' (the smash FINISHER: always, a sharper, louder kiai), 'swing' (a sword / regular
 // melee swing: a kiai or a light effort), 'light' (the air slam, the slide tackle start, the lip pop: a light effort / breath). Never on every move:
@@ -746,7 +733,6 @@ function sfxCrateOpen() { sfxPick('crate_open', .7, .96, 1.05); }
 function sfxPistol() { // his: "doesn't sound like a gun" (two .22s) -> four shots of a real 9 mm (CZ), rotated
   sfxSet('shot', .55, .95, 1.05);
 }
-function noiseBuf(sec) { const b = AC.createBuffer(1, AC.sampleRate * sec, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
 // PISTOL TYPES (build 687; RECORDED since build 730 -- his, on the 687 synths: "really stupid... did you pull those from our sound library or just make
 // them with like 10-bit whatever?"). sfxGun(type, ev, o) -- type 'classic' | 'plasma' | 'laser' | 'rail' | 'ray'; ev 'fire' | 'hit' | 'charge' (rail:
 // returns a handle {stop()}) | 'cancel'. o (optional): { d: metres from the player (quieter with distance, silent past 45 m), mat: the surface for
@@ -861,69 +847,22 @@ function sfxChargeClick() { if (!AC || AC.state !== 'running') return false; con
 // CHOKES the last (15 ms fade), so fast flicks never stack. Levels sit under the menu music. Perf AUDIO > CARD SOUND ON / OFF (santa.cardsnd).
 const CARDSND = { on: (() => { try { return localStorage.getItem('santa.cardsnd') !== '0'; } catch (e) { return true; } })(), vol: .55, bus: null, nb: null,
   style: (() => { try { return localStorage.getItem('santa.cardstyle') === 'SERVO' ? 'SERVO' : 'THROATY'; } catch (e) { return 'THROATY'; } })(), styles: ['THROATY', 'SERVO'] }; /* (his: "a better, THROATIER option") THROATY = cardThroat (default), SERVO = the 1230 whirr */
-function sfxCard(kind, dur = .2) { if (!CARDSND.on) return; let ac; try { ac = audio(); } catch (e) { return; } if (!ac || ac.state !== 'running') return;
-  const t0 = ac.currentTime + .004, V = CARDSND.vol;
-  if (kind !== 'latch' && CARDSND.bus) { const b = CARDSND.bus; try { b.gain.cancelScheduledValues(t0); b.gain.setValueAtTime(b.gain.value, t0); b.gain.linearRampToValueAtTime(0, t0 + .015); } catch (e) {} setTimeout(() => { try { b.disconnect(); } catch (e) {} }, 120); }
-  const bus = ac.createGain(); bus.gain.value = 1; bus.connect(OUT()); if (kind !== 'latch') CARDSND.bus = bus;
-  if (!CARDSND.nb) { const b = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; CARDSND.nb = b; }
-  const end = t0 + dur, stop = [];
-  if (CARDSND.style === 'THROATY') { cardThroat(ac, bus, kind, t0, dur, V); return; }
-  if (kind === 'latch') { /* a low chunk: a short lowpassed noise thump + a dropping sine */
-    const s = ac.createBufferSource(), lp = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = CARDSND.nb; lp.type = 'lowpass'; lp.frequency.value = 520; g.gain.setValueAtTime(.5 * V, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + .07);
-    s.connect(lp); lp.connect(g); g.connect(bus); s.start(t0); s.stop(t0 + .08);
-    const o = ac.createOscillator(), g2 = ac.createGain(); o.frequency.setValueAtTime(110, t0); o.frequency.exponentialRampToValueAtTime(55, t0 + .06); g2.gain.setValueAtTime(.35 * V, t0); g2.gain.exponentialRampToValueAtTime(.0001, t0 + .08);
-    o.connect(g2); g2.connect(bus); o.start(t0); o.stop(t0 + .09); return; }
-  const upK = kind === 'up', env = (g, peak) => { g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(peak, t0 + .018); g.gain.setValueAtTime(peak, Math.max(t0 + .02, end - .05)); g.gain.exponentialRampToValueAtTime(.0001, end + .02); };
-  /* the servo: a saw through a lowpass, sweeping */
-  const o = ac.createOscillator(), lp = ac.createBiquadFilter(), go = ac.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(upK ? 95 : 210, t0); o.frequency.exponentialRampToValueAtTime(upK ? 230 : 85, end);
-  lp.type = 'lowpass'; lp.frequency.setValueAtTime(upK ? 700 : 1400, t0); lp.frequency.exponentialRampToValueAtTime(upK ? 1500 : 500, end); lp.Q.value = 4; env(go, .16 * V); o.connect(lp); lp.connect(go); go.connect(bus); stop.push(o);
-  /* the conveyor rattle: band noise chopped by a square LFO (gear teeth) */
-  const s = ac.createBufferSource(), bp = ac.createBiquadFilter(), gn = ac.createGain(), am = ac.createGain(), lfo = ac.createOscillator(), ld = ac.createGain();
-  s.buffer = CARDSND.nb; s.loop = true; bp.type = 'bandpass'; bp.Q.value = 2.2; bp.frequency.setValueAtTime(upK ? 900 : 2600, t0); bp.frequency.exponentialRampToValueAtTime(upK ? 2400 : 800, end);
-  lfo.type = 'square'; lfo.frequency.setValueAtTime(upK ? 38 : 64, t0); lfo.frequency.linearRampToValueAtTime(upK ? 72 : 34, end); ld.gain.value = .5; am.gain.value = .5; lfo.connect(ld); ld.connect(am.gain);
-  env(gn, .3 * V); s.connect(bp); bp.connect(am); am.connect(gn); gn.connect(bus); stop.push(s, lfo);
-  for (const n of stop) { n.start(t0); n.stop(end + .05); }
-  if (upK) { /* the settle tick at the top */ const k = ac.createBufferSource(), hp = ac.createBiquadFilter(), gk = ac.createGain(); k.buffer = CARDSND.nb; hp.type = 'bandpass'; hp.frequency.value = 3800; hp.Q.value = 3;
-    gk.gain.setValueAtTime(.0001, end - .01); gk.gain.exponentialRampToValueAtTime(.28 * V, end); gk.gain.exponentialRampToValueAtTime(.0001, end + .025); k.connect(hp); hp.connect(gk); gk.connect(bus); k.start(end - .01); k.stop(end + .04); } }
+function sfxCard(kind, dur = .2) { if (!CARDSND.on) return; let ac; try { ac = audio(); } catch (e) { return; } if (!ac || ac.state !== 'running') return;   /* (santa, lane E sound audit: recorded CC0 only) */
+  const V = CARDSND.vol; if (kind === 'latch') { try { sfxSet('pad_latch', .5 * V, .95, 1.05); } catch (e) {} return; }   /* the latch: the recorded heavy plate latch */
+  try { mechOne(kind === 'up' ? 'mech_lift_up' : 'mech_lift_down', .5 * V, 0, clamp(dur, .15, 2.5), clamp(.6 / Math.max(.15, dur), .85, 1.25)); } catch (e) {} }   /* up / down: the recorded mechanical LIFT (the servo saw + noise rattle synth is deleted) */
 // THROATY (his, on 1230's servo whirr: "a better, THROATIER option"): an industrial LIFT, not a servo. A geared MOTOR GROWL (two detuned saws + a sub
 // square at ~45-90 Hz through a resonant lowpass, soft-clipped for grit) under a chunky RATCHET of the conveyor links (discrete teeth: a lowpassed noise knock +
 // a little low thump each, slow + big, spaced wider as the drop slows / tighter as the lift strains up); 'latch' = a HEAVY thunk (a deep sine drop + a low
 // noise slam + a dull metal clank); 'up' = the growl rising and STRAINING (pitch climbs, the filter opens, a slight wobble), ending on a low settle clunk.
-function cardThroat(ac, bus, kind, t0, dur, V) { const nb = CARDSND.nb, end = t0 + dur, r = () => .96 + Math.random() * .08;
-  const knock = (at, f, peak, d = .05, type = 'lowpass') => { const s = ac.createBufferSource(), bf = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = nb; s.loop = true; bf.type = type; bf.frequency.value = f; bf.Q.value = type === 'bandpass' ? 2.5 : .9;
-    g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(peak, at + .003); g.gain.exponentialRampToValueAtTime(.0001, at + d); s.connect(bf); bf.connect(g); g.connect(bus); s.start(at, Math.random() * .6); try { s.stop(at + d + .02); } catch (e) {} };
-  const thump = (at, f0, f1, peak, d) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(f0, at); o.frequency.exponentialRampToValueAtTime(f1, at + d * .8); g.gain.setValueAtTime(peak, at); g.gain.exponentialRampToValueAtTime(.0001, at + d); o.connect(g); g.connect(bus); o.start(at); o.stop(at + d + .02); };
-  if (kind === 'latch') { const k = r(); thump(t0, 95 * k, 36 * k, .62 * V, .17); knock(t0, 320 * k, .55 * V, .11); knock(t0 + .004, 720 * k, .18 * V, .045, 'bandpass'); knock(t0 + .03, 260 * k, .14 * V, .07); return; }
-  const up = kind === 'up', k = r();
-  /* the motor */
-  const sh = ac.createWaveShaper(); { const n = 512, c = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; c[i] = Math.tanh(x * 2.6); } sh.curve = c; }
-  const lp = ac.createBiquadFilter(), gm = ac.createGain(); lp.type = 'lowpass'; lp.Q.value = 7;
-  lp.frequency.setValueAtTime((up ? 150 : 420) * k, t0); lp.frequency.exponentialRampToValueAtTime((up ? 460 : 170) * k, end);
-  const f0 = (up ? 44 : 88) * k, f1 = (up ? 92 : 46) * k, oscs = [['sawtooth', 1], ['sawtooth', 1.012], ['square', .5]].map(([ty, m]) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = ty; o.frequency.setValueAtTime(f0 * m, t0); o.frequency.exponentialRampToValueAtTime(f1 * m, end); g.gain.value = ty === 'square' ? .5 : .45; o.connect(g); g.connect(sh); return o; });
-  if (up) { const w = ac.createOscillator(), wg = ac.createGain(); w.frequency.value = 9; wg.gain.value = 3 * k; w.connect(wg); for (const o of oscs) wg.connect(o.frequency); oscs.push(w); } /* the strain: a slight wobble */
-  sh.connect(lp); lp.connect(gm); gm.connect(bus);
-  gm.gain.setValueAtTime(.0001, t0); gm.gain.exponentialRampToValueAtTime(.34 * V, t0 + .025); gm.gain.setValueAtTime(.34 * V, Math.max(t0 + .03, end - .05)); gm.gain.exponentialRampToValueAtTime(.0001, end + .03);
-  for (const o of oscs) { o.start(t0); o.stop(end + .05); }
-  /* the ratchet: discrete conveyor teeth */
-  let t = t0 + .01, per = (up ? .095 : .055) * k; while (t < end - .015) { const u = (t - t0) / dur; knock(t, (up ? 700 + 500 * u : 1100 - 450 * u) * k, .3 * V, .045); thump(t, 140 * k, 90 * k, .16 * V, .04); t += per; per *= up ? .86 : 1.22; }
-  if (up) { thump(end, 120 * k, 60 * k, .3 * V, .08); knock(end, 400 * k, .22 * V, .06); } }
 // ACTIVE RELOAD STINGERS (09h arSfx -> sfxAR(k)): synth, each detuned a little per play. 'perfect' = a crisp bright PING (a struck-bell pair, 1.76 / 4.86 kHz,
 // + a quick upward sparkle + a hard click, then a smaller ping a fifth up 60 ms later: the reward); 'good' = a softer two-note confirm (triangle, short);
 // 'jam' = a dull metal CLUNK (a low noise slam + a dropping 140 Hz body + a dead bandpassed clank, then a grinding after-knock); 'done' = a light mag-seat
 // click-click. Returns false without audio (the caller keeps its old sound).
-function sfxAR(k) { let ac; try { ac = audio(); } catch (e) { return false; } if (!ac || ac.state !== 'running') return false;
-  if (!CARDSND.nb) { const b = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; CARDSND.nb = b; }
+function sfxAR(k) { let ac; try { ac = audio(); } catch (e) { return false; } if (!ac || ac.state !== 'running') return false;   /* (santa, lane E sound audit: recorded CC0 only) */
   if (k === 'perfect' || k === 'good') sfxReloadCut(); /* the reload finished early: its mechanism sound stops */
-  const t0 = ac.currentTime + .004, o = OUT(), r = .96 + Math.random() * .08;
-  const tone = (at, f, peak, d, type = 'sine', f1 = null) => { const os = ac.createOscillator(), g = ac.createGain(); os.type = type; os.frequency.setValueAtTime(f * r, t0 + at); if (f1) os.frequency.exponentialRampToValueAtTime(f1 * r, t0 + at + d * .6);
-    g.gain.setValueAtTime(.0001, t0 + at); g.gain.exponentialRampToValueAtTime(peak, t0 + at + .003); g.gain.exponentialRampToValueAtTime(.0001, t0 + at + d); os.connect(g); g.connect(o); os.start(t0 + at); os.stop(t0 + at + d + .02); };
-  const nz = (at, f, q, peak, d, type = 'bandpass') => { const s = ac.createBufferSource(), bf = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = CARDSND.nb; s.loop = true; bf.type = type; bf.frequency.value = f * r; bf.Q.value = q;
-    g.gain.setValueAtTime(.0001, t0 + at); g.gain.exponentialRampToValueAtTime(peak, t0 + at + .002); g.gain.exponentialRampToValueAtTime(.0001, t0 + at + d); s.connect(bf); bf.connect(g); g.connect(o); s.start(t0 + at, Math.random() * .6); try { s.stop(t0 + at + d + .02); } catch (e) {} };
-  if (k === 'perfect') { nz(0, 5200, 3, .3, .012); tone(0, 1760, .2, .38); tone(0, 4860, .07, .16); tone(0, 2200, .06, .05, 'triangle', 3300); tone(.06, 2640, .13, .3); tone(.06, 7290, .035, .1); }
-  else if (k === 'good') { nz(0, 3800, 3, .16, .01); tone(0, 1175, .1, .14, 'triangle'); tone(.05, 1568, .08, .16, 'triangle'); }
-  else if (k === 'jam') { nz(0, 380, .8, .5, .12, 'lowpass'); tone(0, 140, .34, .16, 'sine', 70); nz(.004, 620, 4, .22, .07); nz(.09, 300, .9, .2, .07, 'lowpass'); nz(.15, 260, .9, .14, .06, 'lowpass'); }
-  else { nz(0, 3400, 4, .2, .009); nz(.035, 2600, 4, .15, .01); tone(.035, 180, .08, .04); }
-  return true; }
+  let ok = null; try { if (k === 'perfect') { ok = sfxSet('pu_chime', .75, 1.18, 1.24); sfxSet('fc_clink', .5, 1.05, 1.1); }   /* PERFECT: a bright Christmas bell + a struck-metal ting */
+    else if (k === 'good') ok = sfxSet('pu_chime', .45, .92, .98); else if (k === 'jam') ok = sfxSet('clang', .6, .6, .68); else ok = sfxSet('fc_cock', .45, 1.25, 1.35); } catch (e) {}
+  return !!ok; }
 setTimeout(() => { if (window.JAX) window.JAX.oscg = OSCG; if (window.JAX) { window.JAX.sfxtest = (s, v) => sfxSet(s || 'powerup', v || .8); window.JAX.agline = agLine; window.JAX.agt = AGT; window.JAX.ag = AG; window.JAX.master = () => MASTER; window.JAX.cclk = () => sfxChargeClick(); window.JAX.ball = { BALLSND, play: (k, v) => sfxBall(k, v, null) }; window.JAX.sndbuf = n => sndGet(n); window.JAX.skroll = SKSND; window.JAX.hubg = HUBG; window.JAX.ftu = FTU; window.JAX.mech = MECH; window.JAX.lateq = LATEQ; window.JAX.thuna = THUNA; window.JAX.ftuP = () => { let ci = ''; try { ci = (CONIN.ph || (CONIN.want ? 'want' : '')) + (CONIN.ph ? ':' + CONIN.t.toFixed(2) : ''); } catch (e) {} return { y: +player.pos.y.toFixed(3), vy: +player.vel.y.toFixed(3), gnd: !!player.grounded, conin: ci, ac: AC ? AC.state : 'none' }; }; window.JAX.cueq = CUEQ; window.JAX.goalsnd = GOALSND; window.JAX.pad = { PADSND, press: () => padMechPress(), release: () => padMechRelease(), arm: () => padMechArm() }; window.JAX.sndname = b => { for (const n in SND) if (SND[n] === b) return n; return '?'; }; window.JAX.lhush = LHUSH; window.JAX.lockclk = { LOCKCLK, play: w => sfxLockClick(w), peak: () => { const b = sndGet('fc_cock'); if (!b) return -1; const d = b.getChannelData(0); let m = 0; for (let i = 0; i < d.length; i++) m = Math.max(m, Math.abs(d[i])); return m; } }; window.JAX.sndt = () => ({ ...SNDT, raw: Object.values(SNDS).flat().filter(n => jxaIs(SNDRAW[n])).length, all: Object.values(SNDS).flat().length, rawMB: +(Object.values(SNDRAW).reduce((a, b) => a + ((b && b.byteLength) || 0), 0) / 1e6).toFixed(2) }); window.JAX.sndcat = c => { const P = player.pos; switch (c) { /* (1507) a debug probe: one REAL call per sound category (the restore test) */
     case 'explosion': sfxBoom(1.2, 4); return true; case 'boom set': return !!sfxSet('boom', .9); case 'gun synth sub': return !!gsyn('gs_boom', .9, .9, 1);
     case 'gun': return !!sfxGun('classic', 'fire'); case 'rifle': return !!sfxSet('rifle', .8); case 'impact': return !!sfxImpact('stone', true); case 'bullet hit': sfxBullet('metal', 3); return true;
@@ -936,22 +875,8 @@ setTimeout(() => { if (window.JAX) window.JAX.oscg = OSCG; if (window.JAX) { win
 // soft hand/leather RUSTLE under it. Every call is detuned a few % at random so the repeat never tires. Levels sit well under the menu music.
 // Perf AUDIO > TOSS SOUNDS ON / OFF (santa.tosssnd; OFF = the old whoosh + latch).
 const TOSSND = { on: (() => { try { return localStorage.getItem('santa.tosssnd') !== '0'; } catch (e) { return true; } })(), vol: .5 };
-function sfxToss(kind, T = .75) { if (!TOSSND.on) return; let ac; try { ac = audio(); } catch (e) { return; } if (!ac || ac.state !== 'running') return;
-  if (!CARDSND.nb) { const b = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; CARDSND.nb = b; }
-  const t0 = ac.currentTime + .004, V = TOSSND.vol, r = () => .94 + Math.random() * .12, o = OUT();
-  const nz = (at, dur, type, f, q, peak, att = .004, fEnd = null) => { const s = ac.createBufferSource(), bf = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = CARDSND.nb; s.loop = true; s.playbackRate.value = r(); /* loop: the AG guard drops a 4th one-shot of one buffer inside .1 s (the catch layers 4); stop() bounds it */
-    bf.type = type; bf.Q.value = q; bf.frequency.setValueAtTime(f, t0 + at); if (fEnd) bf.frequency.exponentialRampToValueAtTime(fEnd, t0 + at + dur);
-    g.gain.setValueAtTime(.0001, t0 + at); g.gain.exponentialRampToValueAtTime(peak, t0 + at + att); g.gain.exponentialRampToValueAtTime(.0001, t0 + at + dur);
-    s.connect(bf); bf.connect(g); g.connect(o); s.start(t0 + at, Math.random() * .5); try { s.stop(t0 + at + dur + .02); } catch (e) {} return bf; };
-  if (kind === 'throw') { const h = clamp(T / .75, .6, 1.5), k = r(), d = .26 * Math.sqrt(h);
-    const bf = nz(0, d, 'bandpass', 700 * k, 1.6, .16 * V * Math.min(1.2, h), d * .45); bf.frequency.exponentialRampToValueAtTime(2600 * k / Math.sqrt(h), t0 + d * .45); bf.frequency.exponentialRampToValueAtTime(1000 * k, t0 + d);
-    nz(.03, d * .7, 'highpass', 4500 * k, .7, .03 * V, d * .3); return; }
-  if (kind === 'catch') { const k = r();
-    nz(0, .035, 'bandpass', 2400 * k, .9, .34 * V, .0015);               /* the palm SMACK */
-    { const os = ac.createOscillator(), g = ac.createGain(); os.frequency.setValueAtTime(190 * k, t0); os.frequency.exponentialRampToValueAtTime(95 * k, t0 + .045); g.gain.setValueAtTime(.22 * V, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + .06); os.connect(g); g.connect(o); os.start(t0); os.stop(t0 + .07); } /* its body */
-    nz(.012, .11, 'bandpass', 1300 * k, .6, .05 * V, .02);               /* the hand / leather rustle under it */
-    const c = .045 * r(); nz(c, .012, 'bandpass', 4300 * k, 4, .16 * V, .001); nz(c + .016 * r(), .012, 'bandpass', 6100 * k, 5, .1 * V, .001); /* the CLICK-settle: two ticks */
-    { const os = ac.createOscillator(), g = ac.createGain(); os.type = 'triangle'; os.frequency.value = 3150 * k; g.gain.setValueAtTime(.035 * V, t0 + c); g.gain.exponentialRampToValueAtTime(.0001, t0 + c + .03); os.connect(g); g.connect(o); os.start(t0 + c); os.stop(t0 + c + .035); } } }
+function sfxToss(kind, T = .75) { if (!TOSSND.on) return; let ac; try { ac = audio(); } catch (e) { return; } if (!ac || ac.state !== 'running') return;   /* (santa, lane E sound audit: recorded CC0 only) */
+  const V = TOSSND.vol, h = clamp(T / .75, .6, 1.5); try { if (kind === 'throw') sfxSet('whoosh', .32 * V * Math.min(1.2, h), 1.25 / Math.sqrt(h), 1.4 / Math.sqrt(h)); else if (kind === 'catch') sfxSet('eq_pistol', .5 * V, 1.05, 1.15); } catch (e) {} }
 
 // ROCKET FULL CLICK (his: "a big, satisfying METAL GEAR CLICKING INTO PLACE ... so he knows to let go"): the rising rocket's charge (05g) calls rktFull(old)
 // ONCE at full. Synth: three quick ratchet teeth closing in (bandpassed noise ticks, accelerating), then the LOCK: a heavy low clunk (a lowpassed noise slam
@@ -959,19 +884,8 @@ function sfxToss(kind, T = .75) { if (!TOSSND.on) return; let ac; try { ac = aud
 // Punchy + distinct from the charge's rising 'powerup' ticks (they already drop to 55 % once full). Perf AUDIO > ROCKET FULL CLICK ON / OFF (santa.rktfull);
 // OFF = the old FULL-CHARGE CLINK path (the old() it is handed).
 const RKTFULL = { on: (() => { try { return localStorage.getItem('santa.rktfull') !== '0'; } catch (e) { return true; } })(), vol: .8 };
-function rktFull(old) { if (!RKTFULL.on) { if (old) old(); return; } let ac; try { ac = audio(); } catch (e) { ac = null; } if (!ac || ac.state !== 'running') { if (old) old(); return; }
-  if (!CARDSND.nb) { const b = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; CARDSND.nb = b; }
-  const t0 = ac.currentTime + .004, V = RKTFULL.vol, o = OUT(), r = .97 + Math.random() * .06;
-  const nz = (at, d, type, f, q, peak) => { const s = ac.createBufferSource(), bf = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = CARDSND.nb; s.loop = true; bf.type = type; bf.frequency.value = f * r; bf.Q.value = q;
-    g.gain.setValueAtTime(.0001, t0 + at); g.gain.exponentialRampToValueAtTime(peak * V, t0 + at + .002); g.gain.exponentialRampToValueAtTime(.0001, t0 + at + d); s.connect(bf); bf.connect(g); g.connect(o); s.start(t0 + at, Math.random() * .6); try { s.stop(t0 + at + d + .02); } catch (e) {} };
-  const tone = (at, d, type, f0, f1, peak, att = .003) => { const os = ac.createOscillator(), g = ac.createGain(); os.type = type; os.frequency.setValueAtTime(f0 * r, t0 + at); if (f1) os.frequency.exponentialRampToValueAtTime(f1 * r, t0 + at + d * .8);
-    g.gain.setValueAtTime(.0001, t0 + at); g.gain.exponentialRampToValueAtTime(peak * V, t0 + at + att); g.gain.exponentialRampToValueAtTime(.0001, t0 + at + d); os.connect(g); g.connect(o); os.start(t0 + at); os.stop(t0 + at + d + .02); return os; };
-  for (const [at, f] of [[0, 2000], [.032, 2300], [.056, 2600]]) nz(at, .018, 'bandpass', f, 5, .32);          /* the ratchet teeth */
-  const L = .075; nz(L, .14, 'lowpass', 380, .9, .75); tone(L, .18, 'sine', 110, 45, .55);                       /* the LOCK: the heavy clunk */
-  nz(L + .002, .09, 'bandpass', 950, 3, .35); nz(L + .004, .32, 'bandpass', 2350, 24, .22);                       /* the steel clank + its ring */
-  { const os = tone(L + .1, .26, 'sawtooth', 520, 1350, .05, .03), bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 3; os.disconnect(); const g = ac.createGain();
-    g.gain.setValueAtTime(.0001, t0 + L + .1); g.gain.exponentialRampToValueAtTime(.06 * V, t0 + L + .13); g.gain.exponentialRampToValueAtTime(.0001, t0 + L + .36); os.connect(bp); bp.connect(g); g.connect(o); } /* the servo whine tail */
-  try { if (typeof haptic === 'function') setTimeout(() => haptic(12), 75); } catch (e) {} }
+function rktFull(old) { if (!RKTFULL.on) { if (old) old(); return; } let ac; try { ac = audio(); } catch (e) { ac = null; } if (!ac || ac.state !== 'running') { if (old) old(); return; }   /* (santa, lane E sound audit: recorded CC0 only) */
+  let ok = null; try { ok = sfxSet('pad_latch', .75 * RKTFULL.vol, 1.12, 1.2); sfxSet('clang', .3 * RKTFULL.vol, 1.35, 1.45); } catch (e) {} if (!ok && old) old(); }   /* the GEAR LOCK: the recorded heavy latch + a metal clang (the ratchet / clunk / servo synth is deleted) */
 function sfxLaunch() { sfxSet('launch', .75, .92, 1.08); } /* (build 329) a punch + the motor roar (was a noise sweep) */
 
 // ---------------------------------------------------------------- input: two floating pads (left = body, right = verb) + keyboard/mouse
@@ -1756,11 +1670,6 @@ const BALLSND = { on: (() => { try { return localStorage.getItem('santa.ballsnd'
   t: { med: 7, hard: 18 }, bmin: 2.5, far: 45, cd: { touch: .09, med: .07, hard: .06, shot: .035, bounce: .08 }, last: {}, vi: {}, n: 0,
   rv: { touch: .55, bounce: .6, kick: .8, smash: .95 },   /* (1847) the REAL ball's levels (x the distance / speed k, x BALL SOUND VOL) */
   V: { touch: [[180, 1, .09], [150, .9, .1], [210, 1.1, .08]], med: [[125, 1, .18], [110, .92, .2], [135, 1.08, .16]], hard: [[118, 1, .2], [104, .94, .22], [130, 1.05, .19]] }, nb: null };
-function ballNoise(ac) { if (!BALLSND.nb) { const n = Math.floor(ac.sampleRate * .3), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; BALLSND.nb = b; } return BALLSND.nb; }
-function ballOsc(ac, o, type, f0, f1, t0, glide, dur, peak) { const s = ac.createOscillator(), g = ac.createGain(); s.type = type; s.frequency.setValueAtTime(f0, t0); s.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t0 + glide);
-  g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(peak, t0 + .004); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur); s.connect(g); g.connect(o); s.start(t0); s.stop(t0 + dur + .02); }
-function ballNz(ac, o, t0, dur, type, f, q, peak) { const s = ac.createBufferSource(), bf = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = ballNoise(ac); bf.type = type; bf.frequency.value = f; bf.Q.value = q;
-  g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(peak, t0 + .002); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur); s.connect(bf); bf.connect(g); g.connect(o); s.start(t0, Math.random() * .2); s.stop(t0 + dur + .02); }
 function sfxBall(kind, speed, at) { if (!BALLSND.on) return false; const ac = AC; if (!ac || ac.state !== 'running') return false;
   let tier = kind === 'shot' ? 'shot' : speed >= BALLSND.t.hard ? 'hard' : speed >= BALLSND.t.med ? 'med' : 'touch', k = 1;
   if (kind === 'bounce') { if (!(speed >= BALLSND.bmin)) return false; tier = speed >= BALLSND.t.hard ? 'med' : 'touch'; k = Math.min(1, .25 + speed / 22) * .75; }
@@ -1778,12 +1687,7 @@ function sfxBall(kind, speed, at) { if (!BALLSND.on) return false; const ac = AC
   try { if (tier === 'touch') sfxSet('stone', (kind === 'bounce' ? Math.min(.4, speed * .03) : .25) * BALLSND.vol * (kind === 'bounce' ? k / Math.max(.01, Math.min(1, .25 + speed / 22) * .75) : 1), kind === 'bounce' ? .7 : 1.1, kind === 'bounce' ? .85 : 1.3);
     else if (tier === 'med') sfxSet(kind === 'bounce' ? 'stone' : 'body', (kind === 'bounce' ? .4 : .45) * k * BALLSND.vol, .7, .8);
     else if (tier === 'hard') { sfxSet('body', .55 * k * BALLSND.vol, .7, .8); sfxSet('crash', .3 * k * BALLSND.vol, 1.3, 1.5); } } catch (e) {}
-  if (tier === 'shot') { ballOsc(ac, o, 'sine', 2900 * r, 2300 * r, t0, .04, .045, .16 * V); ballNz(ac, o, t0, .009, 'highpass', 4200, .7, .22 * V); BALLSND.n++; return true; }
-  const L = BALLSND.V[tier]; let i = Math.floor(Math.random() * L.length); if (i === BALLSND.vi[tier]) i = (i + 1) % L.length; BALLSND.vi[tier] = i; const [f0, mix, dur] = L[i], F = f0 * r;
-  if (tier === 'touch') { ballOsc(ac, o, 'sine', F, 70 * r, t0, .06, dur, .5 * V); ballNz(ac, o, t0, .03, 'lowpass', 900 * mix, .7, .12 * V); }
-  else { ballOsc(ac, o, 'sine', F, 45 * r, t0, .11, dur, .75 * V); ballOsc(ac, o, 'triangle', F * 2, F * .9, t0, .07, .09, .28 * mix * V); ballNz(ac, o, t0, .018, 'bandpass', 1800 * mix, 1.1, .3 * V);
-    if (tier === 'hard') { ballOsc(ac, o, 'sine', 70 * r, 35 * r, t0, .2, .26, .8 * V); ballNz(ac, o, t0, .025, 'highpass', 2500, .7, .45 * V);
-      for (const [p, a] of [[880, .09], [1335, .06], [2015, .04]]) ballOsc(ac, o, 'sine', p * r * mix, p * r * mix * .94, t0 + .01, .35, .35, a * V); } }
+  /* (santa, lane E sound audit: recorded CC0 only) the synth tiers + the shot tick are deleted: the recorded layers above only */
   BALLSND.n++; return true; }
 /* (1623, Colin: every PRESS-AND-RELEASE gun needs "a really satisfying, slightly metallic click or clink" the moment it is READY, so he knows when to let go)
    THE LOCK CLICK: built on the slam charge's revolver-hammer cue (fc_cock, tools/sfx_cock.py), straight to the output (past the limiter, like CCLK),
@@ -1802,14 +1706,11 @@ function sfxLockClick(w) { if (!LOCKCLK.on || !AC || AC.state !== 'running') ret
   if (w === 'homing') { /* (1665, Colin: the TRIPLE heat-seeker = one click PER rocket: clink, clink, clink) three quick clinks 90 ms apart, rising (1.0 / 1.08 / 1.17x), the CHUNK only, + the knock on the last */
     const ac = AC, V = LOCKCLK.vol * (VOL > 0 ? VOL : 0) * .8; [1, 1.08, 1.17].forEach((r, i) => { const g = ac.createGain(), s = ac.createBufferSource(), t = ac.currentTime + .002 + i * .09; g.gain.value = V * (.85 + .1 * i); g.connect(ac.destination);
       s.buffer = buf; s.playbackRate.value = r * 1.05; s.connect(g); s.onended = () => { try { g.disconnect(); } catch (e) {} }; s.start(t, .16); s.stop(t + .16); });
-    { const o = ac.createOscillator(), og = ac.createGain(), t = ac.currentTime + .19; o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(95, t + .07); og.gain.setValueAtTime(.0001, t); og.gain.exponentialRampToValueAtTime(.45 * V, t + .003); og.gain.exponentialRampToValueAtTime(.0001, t + .08); o.connect(og); og.connect(ac.destination); o.start(t); o.stop(t + .1); }
     LOCKCLK.n++; LOCKCLK.last = w; try { haptic(10); setTimeout(() => haptic(8), 90); setTimeout(() => haptic(12), 180); } catch (e) {} return true; }
   const ac = AC, t0 = ac.currentTime + .002, V = LOCKCLK.vol * (VOL > 0 ? VOL : 0) * P[1], g = ac.createGain(); g.gain.value = V; g.connect(ac.destination);
   const s = ac.createBufferSource(); s.buffer = buf; s.playbackRate.value = P[0] * (.99 + Math.random() * .02); s.connect(g); s.onended = () => { try { g.disconnect(); } catch (e) {} };
   s.start(t0, .1);   /* from .1 s in (past the 'ka' + the first ratchet ticks): the last tick + the CHUNK, not the whole wind-up */
-  const osc = (f0, f1, dur, peak, type = 'sine') => { const o = ac.createOscillator(), og = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t0 + .06 / P[0]); o.frequency.exponentialRampToValueAtTime(f1, t0 + .06 / P[0] + dur);
-    og.gain.setValueAtTime(.0001, t0 + .06 / P[0]); og.gain.exponentialRampToValueAtTime(peak * V, t0 + .06 / P[0] + .003); og.gain.exponentialRampToValueAtTime(.0001, t0 + .06 / P[0] + dur); o.connect(og); og.connect(ac.destination); o.start(t0 + .06 / P[0]); o.stop(t0 + .06 / P[0] + dur + .02); };
-  if (P[2] === 'tick') osc(3400, 3100, .03, .22); else if (P[2] === 'knock') osc(160, 90, .07, .5); else if (P[2] === 'clunk') { osc(95, 45, .13, .8); osc(220, 120, .06, .3, 'triangle'); }
+  /* (santa, lane E sound audit: recorded CC0 only) the recorded hammer only: its tick / knock / clunk oscillators are deleted */
   LOCKCLK.n++; LOCKCLK.last = w; try { haptic(w === 'rpg' ? 14 : 8); } catch (e) {} return true; }
 /* (1666, Colin: a ROLLING SOUND for her skates, "something satisfying to the ear") THE SKATE VOICE: ONE persistent synth graph (not per wheel), driven every
    frame from 05z bladesTick by her ground speed, carve rate, contact and the surface angle:
@@ -1904,19 +1805,9 @@ const PADSND = { mech: (() => { try { return localStorage.getItem('santa.padsnd'
    its clang layer (+ its 'body' thud), MECH plays it over the plate's low sink thump; the releases play pad_rel (the latch letting go). OLD = the synth / 'clang'. */
 function padReal() { try { return REAL.pad && !!SNDS.pad_latch && !!sndGet('pad_latch_1'); } catch (e) { return false; } }
 function padRealPreview() { try { sfxSet('pad_latch', .62, .97, 1.03); sfxSet('body', .55, .5, .5); setTimeout(() => { try { sfxSet('body', .3, .8, .8); sfxSet('pad_rel', .32, .95, 1.05); } catch (e) {} }, 1100); } catch (e) {} }
-function padMechPress() { const ac = AC; if (!ac || ac.state !== 'running' || sndLoaderQuiet()) return; const o = OUT(), t = ac.currentTime + .003, V = PADSND.vol, r = .97 + Math.random() * .06;
-  if (padReal()) { ballOsc(ac, o, 'sine', 85 * r, 40 * r, t, .3, .38, .5 * V); try { sfxSet('pad_latch', .65 * V, .97, 1.03); } catch (e) {} return; }
-  ballOsc(ac, o, 'sine', 85 * r, 40 * r, t, .3, .38, .7 * V); ballNz(ac, o, t, .26, 'lowpass', 420, .7, .22 * V); ballNz(ac, o, t + .02, .16, 'bandpass', 900 * r, 4, .06 * V);   /* the plate sinks */
-  const L = t + .2; ballOsc(ac, o, 'sine', 160 * r, 70 * r, L, .06, .09, .75 * V); ballNz(ac, o, L, .035, 'bandpass', 1200 * r, 1, .38 * V); ballOsc(ac, o, 'triangle', 330 * r, 150 * r, L, .05, .07, .18 * V);   /* the latch CLUNK */
-  setTimeout(() => { try { sfxSet('imp_metal', .38 * V, .55, .62); } catch (e) {} }, 200);
-  for (const [f, a, d] of [[2630, .07, .25], [3940, .04, .18]]) ballOsc(ac, o, 'sine', f * r, f * r * .995, L + .03, .25, d, a * V); }   /* the TINK on lock */
-function padMechRelease() { const ac = AC; if (!ac || ac.state !== 'running' || sndLoaderQuiet()) return; const o = OUT(), t = ac.currentTime + .003, V = PADSND.vol * .6, r = .97 + Math.random() * .06;
-  if (padReal()) { try { sfxSet('pad_rel', .4 * V / .6, .95, 1.05); } catch (e) {} ballOsc(ac, o, 'sine', 70 * r, 95 * r, t + .06, .22, .26, .3 * V); return; }
-  for (const [f, a, d] of [[2630, .05, .16], [3940, .03, .12]]) ballOsc(ac, o, 'sine', f * r, f * r * .995, t, .16, d, a * V); ballNz(ac, o, t, .02, 'bandpass', 1500, 1.2, .2 * V);   /* the latch lets go */
-  ballOsc(ac, o, 'sine', 70 * r, 95 * r, t + .06, .22, .26, .45 * V); ballNz(ac, o, t + .06, .14, 'bandpass', 850 * r, 4, .05 * V); }   /* the plate lifts */
-function padMechArm() { const ac = AC; if (!ac || ac.state !== 'running' || sndLoaderQuiet()) return; const o = OUT(), t = ac.currentTime + .003, V = PADSND.vol;
-  for (const [type, f, a] of [['sine', 60, .06], ['sine', 120, .045], ['sawtooth', 120, .012]]) { const s = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter(); s.type = type; s.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = 320;
-    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(a * V, t + .08); g.gain.exponentialRampToValueAtTime(.0001, t + .65); s.connect(lp); lp.connect(g); g.connect(o); s.start(t); s.stop(t + .7); } }
+function padMechPress() { const ac = AC; if (!ac || ac.state !== 'running' || sndLoaderQuiet()) return; const V = PADSND.vol; try { sfxSet('pad_latch', .65 * V, .97, 1.03); sfxSet('body', .45 * V, .5, .55); } catch (e) {} }   /* (santa, lane E sound audit: recorded CC0 only) */
+function padMechRelease() { const ac = AC; if (!ac || ac.state !== 'running' || sndLoaderQuiet()) return; try { sfxSet('pad_rel', .4 * PADSND.vol, .95, 1.05); } catch (e) {} }   /* (santa, lane E sound audit: recorded CC0 only) */
+function padMechArm() {}   /* (santa, lane E sound audit: recorded CC0 only) the pads' hologram HUM (60 / 120 Hz oscillators) is gone: the Construct pads are cut, so silent */
 /* (1805, Colin: the goal sound "is just weird" -- the 05yg stinger file never existed, so every goal played its synth fallback (a kick + noise + two rising saw
    sweeps); he wants Rocket League's "distinct BUILD-UP and then a BOOM") GOAL SOUND: BOOM -- audio/goal_boom (tools/sfx_goal.py: REAL CC0 explosion
    recordings: the explosion reversed as a .5 s swell, then the sub + crack + dull punch + a debris crunch through a short stadium reverb), 16-bit, straight
