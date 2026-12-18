@@ -10,7 +10,10 @@
    its windows burn brighter, the family pops up waving at the window that faces him, confetti + sparkles, a bell (a jingle for a chimney), cookies
    pay out (05g lootDrop 'volts': they fly to him), '+1 DELIVERED' / 'CHIMNEY!' on the pickup toast, and the PRESENTS count by the cookies (HUD).
    Anywhere else it bounces once and sits there DELIVER.sitT s (picking it up on foot: DELIVER.pickup, off).
-   Debug: JAX.deliver. Next: the on-foot carry to a door. ===== */
+   Step 3 (b145): ON FOOT. Santa carries ONE present on his back: he starts with one and takes one each time he gets off the sleigh (and picks a
+   missed one up when DELIVER.pickup is on). By a safe house's door (DELIVER.footR) a DELIVER button shows (or V): he tosses it onto the doorstep =
+   DELIVERED, the same pay-out as a doorstep drop.
+   Debug: JAX.deliver. ===== */
 const DELIVER = {
   on: (() => { try { return localStorage.getItem('santa.safehouses') !== '0'; } catch (e) { return true; } })(),
   p: .7,             /* share of the candidate buildings that become safe houses (before the gap rule) */
@@ -36,6 +39,11 @@ const DELIVER = {
   sitT: 20,           /* a missed present sits this long */
   pickup: 0,          /* a missed present can be picked up on foot (off) */
   hudOn: 1,
+  /* on foot */
+  startGift: 1,       /* he starts carrying one */
+  footR: 2.8,         /* the DELIVER button shows this close to an undelivered door */
+  tossT: .45,         /* the toss onto the doorstep (s) */
+  backOff: .3, backUp: .05, carryS: .8,   /* the present on his back: behind / up from his Spine2, its size */
 };
 const SAFEH = [], HOUSEC = [];
 const SAFEM = { made: 0, seen: 0, tex: null, winMat: null, ringMat: null, wreath: null, done: 0, chim: 0, misses: 0 };
@@ -104,7 +112,7 @@ function safeTick(dt) { if (!DELIVER.on) { HOUSEC.length = 0; if (SAFEH.length) 
     const d = cam ? cam.position.distanceTo(R.icon.position) : 0, s = DELIVER.iconS * Math.max(1, d * DELIVER.iconGrow); R.icon.visible = d < DELIVER.iconFar;
     R.icon.scale.set(s, s, 1); R.icon.position.y = R.roof.y + DELIVER.iconY + Math.sin(R.t * 1.8) * .25; R.icon.material.rotation = Math.sin(R.t * 1.3) * .08;
     R.ring.scale.setScalar(1 + Math.sin(R.t * 3) * .06); }
-  if (SAFEM.ringMat) SAFEM.ringMat.opacity = .6 + .25 * Math.sin(performance.now() * .004); dvHud(false); }
+  if (SAFEM.ringMat) SAFEM.ringMat.opacity = .6 + .25 * Math.sin(performance.now() * .004); dvHud(false); dvFootTick(dt); }
 /* ---- DELIVERY: where a present touched down (p), 'drop' (the sleigh) or 'foot' (12w step 3) */
 function dvLand(p, how) { if (!DELIVER.on) return false; let best = null;
   for (const R of SAFEH) { if (R.done) continue; const rr = R.roof;
@@ -140,6 +148,33 @@ function dvHudPlace(d) { let x = innerWidth / 2 + 60, y = 52; try { if (typeof v
 function dvHud(kick) { const d = dvHudEl(), on = DELIVER.on && DELIVER.hudOn && SAFEM.done > 0 && !(typeof selecting !== 'undefined' && selecting);
   if (!on) { if (d.style.display !== 'none') d.style.display = 'none'; return; } if (d.style.display !== 'flex') d.style.display = 'flex'; SAFEM.hudV.textContent = SAFEM.done;
   if (kick) { d.style.transform = 'scale(1.25)'; setTimeout(() => { d.style.transform = 'none'; }, 130); } if (kick || (SAFEM.hn = (SAFEM.hn || 0) + 1) % 20 === 1) dvHudPlace(d); }
+/* ---- ON FOOT: the present on his back, the DELIVER button by a door, the toss */
+const DVF = { carry: 0, m: null, bone: null, boneM: null, btn: null, door: null, toss: null, foot: 0, given: 0 };
+function dvGiftMesh() { if (typeof slbGiftMesh === 'function') return slbGiftMesh(); const m = new THREE.Mesh(new THREE.BoxGeometry(.44, .38, .44), new THREE.MeshStandardMaterial({ color: 0xd8121b })); return m; }
+function dvGive(why) { if (DVF.carry) return; DVF.carry = 1; DVF.given++; DVF.why = why; }
+function dvBack(dt) { const P = player, show = DVF.carry && !!model && !(typeof JETV !== 'undefined' && JETV.ride) && !(typeof selecting !== 'undefined' && selecting);
+  if (!DVF.m) { DVF.m = dvGiftMesh(); DVF.m.scale.setScalar(DELIVER.carryS); scene.add(DVF.m); } DVF.m.visible = show; if (!show) return;
+  if (DVF.boneM !== model) { DVF.boneM = model; DVF.bone = null; model.traverse(o => { if (!DVF.bone && o.isBone && /Spine2$/.test(o.name)) DVF.bone = o; }); }
+  const y = P.yaw || 0, bx = -Math.sin(y), bz = -Math.cos(y); if (DVF.bone) DVF.bone.getWorldPosition(DVF.m.position); else DVF.m.position.set(P.pos.x, P.pos.y + 1.2, P.pos.z);
+  DVF.m.position.x += bx * DELIVER.backOff; DVF.m.position.z += bz * DELIVER.backOff; DVF.m.position.y += DELIVER.backUp; DVF.m.rotation.set(.15, y, 0); }
+function dvBtnEl() { if (DVF.btn) return DVF.btn; const b = document.createElement('div'); b.id = 'dvDeliver';
+  b.style.cssText = 'position:fixed;right:calc(env(safe-area-inset-right) + 96px);bottom:34%;height:44px;padding:0 14px 0 6px;border-radius:22px;border:2px solid #ffce54;background:rgba(60,8,12,.7);color:#fff4dc;display:none;align-items:center;gap:6px;font:900 13px ui-monospace,Menlo,monospace;letter-spacing:1.5px;z-index:8;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent';
+  const img = document.createElement('img'); img.style.cssText = 'width:32px;height:32px'; try { img.src = shPresentTex().image.toDataURL(); } catch (e) {} const t = document.createElement('span'); t.textContent = 'DELIVER'; b.append(img, t);
+  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); dvFootGo(); }); b.addEventListener('touchstart', e => e.stopPropagation(), { passive: true }); document.body.appendChild(b); return (DVF.btn = b); }
+addEventListener('keydown', e => { if (e.code === 'KeyV' && !e.repeat) dvFootGo(); });
+/* the nearest undelivered door he stands by, or null */
+function dvDoorNear(P) { if (!P.grounded) return null; let best = null, bd = DELIVER.footR; for (const R of SAFEH) { if (R.done) continue; for (const D of R.doors) { const d = Math.hypot(P.pos.x - D.x, P.pos.z - D.z); if (d < bd && Math.abs(P.pos.y - D.y) < 1.6) { bd = d; best = { R, D }; } } } return best; }
+function dvFootGo() { const P = player; if (!DVF.carry || DVF.toss || !DVF.door || (typeof JETV !== 'undefined' && JETV.ride)) return false; const { R, D } = DVF.door;
+  DVF.carry = 0; const m = dvGiftMesh(); m.position.copy(DVF.m.position); scene.add(m); DVF.toss = { m, a: m.position.clone(), b: new THREE.Vector3(D.x + D.nx * .7, D.y - .3, D.z + D.nz * .7), t: 0, R }; try { sfxSet('throw', .4, 1.1, 1.2); } catch (e) {} return true; }
+function dvToss(dt) { const T = DVF.toss; if (!T) return; T.t += dt; const u = Math.min(1, T.t / DELIVER.tossT); T.m.position.lerpVectors(T.a, T.b, u); T.m.position.y += Math.sin(u * Math.PI) * 1.2; T.m.rotation.x += dt * 8;
+  if (u < 1) return; DVF.toss = null; DVF.foot++; const p = T.b.clone(); p.y = Math.max(p.y, .2); scene.remove(T.m); if (!dvLand(p, 'foot')) { DVF.carry = 1; } }
+function dvFootTick(dt) { const P = player; if (typeof player === 'undefined' || !P) return; const J = typeof JETV !== 'undefined' ? JETV : null, ride = !!(J && J.ride);
+  if (!DVF.started && model && !(typeof selecting !== 'undefined' && selecting)) { DVF.started = 1; if (DELIVER.startGift) dvGive('start'); }
+  if (J) { if (DVF.wasRide && !ride) dvGive('sleigh'); DVF.wasRide = ride; }
+  if (DELIVER.pickup && !DVF.carry && J && J.bombs) for (const b of J.bombs) if (b.kind === 'gift' && b.sitT > 0 && b.m.position.distanceTo(P.pos) < 1.4) { b.sitT = 0; b.m.visible = false; dvGive('pickup'); break; }
+  dvBack(dt); dvToss(dt);
+  DVF.door = !ride && DVF.carry && !DVF.toss && DELIVER.on ? dvDoorNear(P) : null; const b = dvBtnEl(), on = !!DVF.door && !(typeof selecting !== 'undefined' && selecting);
+  if ((b.style.display === 'flex') !== on) b.style.display = on ? 'flex' : 'none'; }
 /* ---- the minimap: a little present on each safe house */
 function shMapMarks(g, sx, sy, Cx, Cy, Rp, sc) { for (const R of SAFEH) { if (R.done) continue; const x = sx(R.x, R.z), y = sy(R.x, R.z); if (Rp && Math.hypot(x - Cx, y - Cy) > Rp - 4) continue; const r = 3.6 * (sc || 1);
     g.fillStyle = DELIVER.mapCol; g.fillRect(x - r, y - r, 2 * r, 2 * r); g.lineWidth = 1; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeRect(x - r, y - r, 2 * r, 2 * r);
@@ -149,5 +184,5 @@ setTimeout(() => {
   if (typeof update === 'function') update = (f => function (dt) { const r = f.apply(this, arguments); try { safeTick(Math.min(.1, dt || 0)); } catch (e) { if (!DELIVER.err) { DELIVER.err = 1; console.warn('safehouses', e); } } return r; })(update);
   if (typeof perfRow === 'function') { const b = document.createElement('button'), lb = () => b.textContent = 'SAFE HOUSES: ' + (DELIVER.on ? 'ON' : 'OFF'); lb();
     b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); DELIVER.on = !DELIVER.on; try { localStorage.setItem('santa.safehouses', DELIVER.on ? '1' : '0'); } catch (er) {} lb(); }); perfRow('PLAYER & MOVES', b); }
-  if (window.JAX) window.JAX.deliver = { DELIVER, SAFEH, SAFEM, pending: () => HOUSEC.length, kinds: () => SAFEM.kinds, no: () => SAFEM.no, land: (x, y, z) => dvLand(new THREE.Vector3(x, y, z), 'debug'), list: () => SAFEH.map(R => ({ done: R.done || '', id: R.id, x: +R.x.toFixed(1), z: +R.z.toFixed(1), style: R.style, lv: R.lv, roof: R.roof, doors: R.doors.length })) };
+  if (window.JAX) window.JAX.deliver = { DELIVER, SAFEH, SAFEM, pending: () => HOUSEC.length, kinds: () => SAFEM.kinds, no: () => SAFEM.no, land: (x, y, z) => dvLand(new THREE.Vector3(x, y, z), 'debug'), DVF, foot: () => dvFootGo(), give: () => dvGive('debug'), list: () => SAFEH.map(R => ({ done: R.done || '', id: R.id, x: +R.x.toFixed(1), z: +R.z.toFixed(1), style: R.style, lv: R.lv, roof: R.roof, doors: R.doors.length })) };
 }, 0);
