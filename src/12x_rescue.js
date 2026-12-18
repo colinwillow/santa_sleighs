@@ -2,7 +2,13 @@
    Step 1 (b137): the KIDS. Stand-in children (primitive, cute: a big head, a beanie with a pompom, a puffy coat, a scarf) put down
    a few metres from the snowmen, in the sieged streets. Each one cowers (crouched, arms over the head, trembling, peeking at the
    nearest snowman); when Santa comes close the kid stands up and waves both arms. A little HELP! bubble bobs over each one.
-   The clip / toss / float (step 2) and the collect-by-sleigh (step 3) build on these records: KIDS[i] = { m, pos, rig, state, ... }.
+   Step 2 (b164): CLIP + TOSS. Walk up to a kid: a RESCUE button appears (right side of the HUD). Tap it: a carabiner snaps onto the kid's coat
+   and a balloon (red / gold / candy-stripe) inflates; the kid is tossed up, then floats up slowly to RESCUE.floatH, swaying in the wind, legs
+   kicking, hands up on the string, with a gold beacon beam + ring under them and a balloon icon on the map. Sounds: real recordings (CC0,
+   audio/CREDITS.txt): rs_snap (an equipment click), rs_squeak (a balloon being stretched), rs_pop (kept for step 3).
+   States: wait -> clip -> up -> float (-> step 3: collected by the sleigh). Open questions are switches, default OFF: RESCUE.popOn (snowballs
+   pop a floating kid's balloon: the kid drops back down), RESCUE.driftOn (a kid not collected in RESCUE.driftT s drifts away, lost).
+   The clip / toss / float and the collect-by-sleigh (step 3) build on these records: KIDS[i] = { m, pos, rig, state, ... }.
    Switch: perf 'BALLOON RESCUE KIDS' (santa.rescue). Debug: JAX.rescue. ===== */
 const RESCUE = {
   on: (() => { try { return localStorage.getItem('santa.rescue') !== '0'; } catch (e) { return true; } })(),
@@ -20,6 +26,21 @@ const RESCUE = {
   coats: [0xd8322c, 0x2f8f4e, 0x2d6fd0, 0xf2b632, 0x8b4fc9, 0xe8732a],
   skins: [0xf6d2b8, 0xe8b894, 0xc98e62, 0x9a6440, 0x6e4428],
   hats: [0xffffff, 0xd8322c, 0x2f8f4e, 0x2d6fd0, 0xf2b632],
+  /* step 2: the clip + toss + float (metres, seconds) */
+  clipR: 2.6,         /* the RESCUE button shows within this of a waiting kid */
+  clipT: .45,         /* the snap + the balloon inflating, before the toss */
+  tossV: 6.5,         /* the toss: upward speed */
+  rise: 1.1,          /* then the float's own climb speed */
+  riseK: 1.6,         /* how fast the toss speed eases into the climb (exp damping) */
+  floatH: 9,          /* the safe height above the ground he was standing on */
+  sway: .55, swayT: 3.4, bob: .14,  /* the wind: side-to-side metres, period; vertical bob */
+  balloonR: .42, stringL: 1.05,
+  balloons: ['red', 'gold', 'candy'],
+  beaconH: 1, beaconCol: 0xffd36a, mapCol: '#ffd36a',
+  popOn: false,       /* (open question, OFF) snowballs pop a floating kid's balloon: the kid drops back down */
+  driftOn: false,     /* (open question, OFF) a kid not collected in driftT s drifts away, lost */
+  driftT: 60,
+  vol: { snap: .8, squeak: .55 },
 };
 const KIDS = [];
 const KIDM = { mats: null, geo: null, bub: null, cd: 0, made: 0 };
@@ -76,7 +97,7 @@ function kidAdd(G) { const s = kidSpot(G); if (!s) return null; const B = kidBui
   B.root.position.set(s[0], s[1], s[2]); scene.add(B.root);
   const K = { m: B.root, pos: B.root.position, rig: B.rig, bub: B.bub, snow: G, state: 'wait', t: Math.random() * 9, yaw: Math.atan2(G.pos.x - s[0], G.pos.z - s[2]), wave: 0, id: ++KIDM.made, ph: Math.random() * 6.283 };
   B.root.rotation.y = K.yaw; KIDS.push(K); return K; }
-function kidRemove(K) { const i = KIDS.indexOf(K); if (i >= 0) KIDS.splice(i, 1); if (K.m.parent) K.m.parent.remove(K.m); try { K.bub.material.dispose(); } catch (e) {} }
+function kidRemove(K) { try { kidBalloonDrop(K); } catch (e) {} const i = KIDS.indexOf(K); if (i >= 0) KIDS.splice(i, 1); if (K.m.parent) K.m.parent.remove(K.m); try { K.bub.material.dispose(); } catch (e) {} }
 function kidsClear() { while (KIDS.length) kidRemove(KIDS[KIDS.length - 1]); }
 
 function kidSpawnTick(dt) { KIDM.cd -= dt; if (KIDM.cd > 0) return; KIDM.cd = RESCUE.spawnCd;
@@ -103,14 +124,84 @@ function kidPose(K, dt) { const R = K.rig, P = player, t = K.t += dt;
   const b = K.bub, cam = typeof camera !== 'undefined' ? camera : null, dc = cam ? cam.position.distanceTo(K.pos) : 0;
   b.visible = dc < RESCUE.bubbleR; if (b.visible) { const pulse = 1 + Math.sin(t * 5 + K.ph) * .06 + w * .12; b.scale.set(RESCUE.bubbleW * pulse, RESCUE.bubbleW * .625 * pulse, 1); b.position.y = RESCUE.bubbleY - .2 * c + Math.sin(t * 2.2 + K.ph) * .05; } }
 
-function rescueTick(dt) { if (!RESCUE.on) { if (KIDS.length) kidsClear(); return; }
-  if (typeof selecting !== 'undefined' && selecting) return;
-  kidSpawnTick(dt);
-  for (const K of KIDS) { if (K.state === 'wait') kidPose(K, dt); } }
+
+/* ---- step 2: THE BALLOON, the carabiner, the beacon ---- */
+function kidBalloonTex(kind) { const k = 'bt_' + kind; if (KIDM[k]) return KIDM[k]; const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d');
+  if (kind === 'candy') { g.fillStyle = '#ffffff'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#d8222e'; for (let x = -128; x < 256; x += 48) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 24, 0); g.lineTo(x + 24 + 128, 128); g.lineTo(x + 128, 128); g.closePath(); g.fill(); } }
+  else { g.fillStyle = kind === 'gold' ? '#f2b632' : '#d8222e'; g.fillRect(0, 0, 256, 128); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; KIDM[k] = t; return t; }
+function kidBalloon(K) { const kind = RESCUE.balloons[(Math.random() * RESCUE.balloons.length) | 0], R = RESCUE.balloonR, G = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ map: kidBalloonTex(kind), roughness: .25, metalness: kind === 'gold' ? .55 : .05, emissive: kind === 'gold' ? 0x3a2400 : 0x200000 });
+  const b = new THREE.Mesh(new THREE.SphereGeometry(R, 20, 16), mat); b.scale.set(1, 1.18, 1); b.position.y = R * 1.18; b.castShadow = true; G.add(b);
+  const knot = new THREE.Mesh(new THREE.ConeGeometry(R * .14, R * .2, 8), mat); knot.position.y = R * .02; knot.rotation.x = Math.PI; G.add(knot);
+  const shine = new THREE.Mesh(new THREE.SphereGeometry(R * .16, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .55 })); shine.position.set(-R * .38, R * 1.65, R * .62); G.add(shine);
+  const str = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, 1, 4), new THREE.MeshBasicMaterial({ color: 0xf4f0e8 })); /* the string: unit length, scaled to fit each frame */
+  const clip = new THREE.Mesh(new THREE.TorusGeometry(.045, .012, 6, 14, Math.PI * 1.7), new THREE.MeshStandardMaterial({ color: 0xc8ccd4, metalness: .9, roughness: .3 }));   /* the carabiner, on his coat's back */
+  clip.position.set(0, .78, -.17); clip.rotation.y = Math.PI / 2; K.m.add(clip);
+  G.scale.setScalar(.01); K.m.add(G); K.m.add(str);
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(.18, .32, 1, 14, 1, true), new THREE.MeshBasicMaterial({ color: RESCUE.beaconCol, transparent: true, opacity: .22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.5, .035, 6, 32), new THREE.MeshBasicMaterial({ color: RESCUE.beaconCol, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false }));
+  ring.rotation.x = Math.PI / 2; beam.visible = ring.visible = false; scene.add(beam); scene.add(ring);
+  K.bal = { G, b, str, clip, beam, ring, kind, mat }; }
+function kidBalloonDrop(K) { const B = K.bal; if (!B) return; for (const o of [B.G, B.str, B.clip]) if (o.parent) o.parent.remove(o); for (const o of [B.beam, B.ring]) if (o.parent) o.parent.remove(o); K.bal = null; }
+/* the string from the carabiner up to the knot, and the balloon lagging the sway (a little behind, tilted with the wind) */
+function kidBalloonPose(K, dt, grow) { const B = K.bal; if (!B) return; const R = RESCUE;
+  const lean = K.wind || 0; B.G.scale.setScalar(Math.max(.01, grow)); B.G.position.set(lean * .35, .95 + R.stringL * Math.min(1, grow * 1.4), -.12); B.G.rotation.z = -lean * .25;
+  const a = new THREE.Vector3(0, .8, -.17), b = B.G.position, mid = a.clone().add(b).multiplyScalar(.5), L = a.distanceTo(b);
+  B.str.position.copy(mid); B.str.scale.set(1, Math.max(.01, L), 1); B.str.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); }
+function kidBeacon(K) { const B = K.bal; if (!B) return; const on = K.state === 'up' || K.state === 'float'; B.beam.visible = B.ring.visible = on; if (!on) return;
+  const h = Math.max(.1, K.pos.y - K.gy); B.beam.position.set(K.pos.x, K.gy + h / 2, K.pos.z); B.beam.scale.set(1, h, 1);
+  const p = .5 + .5 * Math.sin(K.t * 4); B.ring.position.set(K.pos.x, K.pos.y + .45, K.pos.z); B.ring.scale.setScalar(1 + p * .25); B.ring.material.opacity = .45 + .4 * p; B.beam.material.opacity = .14 + .1 * p; }
+
+/* ---- step 2: the CLIP (the button) ---- */
+function rescueNear() { const P = player; if (!P || (typeof JETV !== 'undefined' && JETV.ride) || P.kd) return null; let best = null, bd = RESCUE.clipR;
+  for (const K of KIDS) { if (K.state !== 'wait') continue; const d = Math.hypot(P.pos.x - K.pos.x, P.pos.z - K.pos.z); if (d < bd && Math.abs(P.pos.y - K.pos.y) < 1.6) { bd = d; best = K; } } return best; }
+function rescueBtn() { if (KIDM.btn) return KIDM.btn; const b = document.createElement('div'); b.id = 'rsBtn';
+  b.innerHTML = '<svg viewBox="0 0 24 32" width="22" height="28"><ellipse cx="12" cy="11" rx="8.5" ry="10" fill="#e8323a" stroke="#fff3" stroke-width="1"/><path d="M12 21 l-2 3 h4z" fill="#e8323a"/><path d="M12 24 q-3 4 0 7" stroke="#fff" stroke-width="1.4" fill="none"/><ellipse cx="8.5" cy="7" rx="2" ry="3" fill="#fff8"/></svg><span>RESCUE</span>';
+  b.style.cssText = 'position:fixed;right:calc(env(safe-area-inset-right) + 16px);bottom:44%;width:74px;height:74px;border-radius:50%;border:2px solid #ffd36a;background:rgba(70,10,16,.62);color:#fff4dc;display:none;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:800 11px ui-rounded,system-ui,sans-serif;letter-spacing:.5px;z-index:41;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 0 10px #ffd36a88';
+  const go = e => { e.preventDefault(); e.stopPropagation(); const K = rescueNear(); if (K) rescueClip(K); };
+  b.addEventListener('pointerdown', go); b.addEventListener('touchstart', e => { e.stopPropagation(); }, { passive: true }); document.body.appendChild(b); KIDM.btn = b; return b; }
+function rescueBtnTick() { const b = rescueBtn(), K = (typeof selecting !== 'undefined' && selecting) ? null : rescueNear(), on = !!K; if (on !== !!KIDM.btnOn) { KIDM.btnOn = on; b.style.display = on ? 'flex' : 'none'; }
+  if (on) b.style.transform = 'scale(' + (1 + .05 * Math.sin(performance.now() / 160)).toFixed(3) + ')'; }
+function rescueClip(K) { if (!K || K.state !== 'wait') return; K.state = 'clip'; K.st = 0; K.gy = K.pos.y; K.home = new THREE.Vector3(K.pos.x, K.pos.y, K.pos.z); K.vy = 0; K.bub.visible = false; kidBalloon(K);
+  try { sfxSet('rs_snap', RESCUE.vol.snap, .95, 1.05, K.pos); } catch (e) {} setTimeout(() => { try { sfxSet('rs_squeak', RESCUE.vol.squeak, .95, 1.08, K.pos); } catch (e) {} }, 90);
+  try { if (typeof haptic === 'function') haptic(15); } catch (e) {} RESCUE.clipped = (RESCUE.clipped || 0) + 1; }
+/* the hanging pose: hands up on the string, legs kicking, the body swinging a little under the balloon */
+function kidHangPose(K, dt, kick) { const R = K.rig, t = K.t;
+  R.hip.position.set(0, .36, 0); R.hip.rotation.x = 0; R.chest.rotation.set(-.05, 0, Math.sin(t * 2.3 + K.ph) * .06);
+  R.head.rotation.set(-.35 + Math.sin(t * 1.7) * .08, Math.sin(t * .9 + K.ph) * .35, 0);
+  R.armL.rotation.set(-.2, 0, 2.75); R.armR.rotation.set(-.2, 0, -2.75);
+  const k = Math.sin(t * 8.5 + K.ph) * .7 * kick; R.legL.rotation.set(k - .15, 0, .08); R.legR.rotation.set(-k - .15, 0, -.08); for (const L of [R.legL, R.legR]) L.children[1].rotation.x = 0;
+  K.m.rotation.z = -(K.wind || 0) * .18; }
+function rescueStep(K, dt) { const R = RESCUE; K.t += dt; K.st = (K.st || 0) + dt;
+  if (K.state === 'clip') { const u = Math.min(1, K.st / R.clipT); kidHangPose(K, dt, .3); kidBalloonPose(K, dt, u); if (u >= 1) { K.state = 'up'; K.vy = R.tossV; K.st = 0; } }
+  else if (K.state === 'up' || K.state === 'float') {
+    const wph = K.t * 6.283 / R.swayT + K.ph; K.wind = Math.sin(wph);
+    if (K.state === 'up') { K.vy += (R.rise - K.vy) * (1 - Math.exp(-R.riseK * dt)); K.pos.y += K.vy * dt; if (K.pos.y >= K.gy + R.floatH) { K.state = 'float'; K.st = 0; K.fy = K.gy + R.floatH; } }
+    else K.pos.y = K.fy + Math.sin(K.t * 1.3 + K.ph) * R.bob;
+    const sw = Math.min(1, (K.pos.y - K.gy) / 3) * R.sway; K.pos.x = K.home.x + Math.sin(wph) * sw; K.pos.z = K.home.z + Math.cos(wph * .7) * sw * .6;
+    kidHangPose(K, dt, 1); kidBalloonPose(K, dt, 1);
+    if (R.driftOn && K.state === 'float' && K.st > R.driftT) { K.state = 'lost'; K.st = 0; }
+    if (R.popOn && typeof SNOWB !== 'undefined' && K.bal) { const bp = K.bal.b.getWorldPosition(new THREE.Vector3()); for (const S of SNOWB) if (S.p.distanceTo(bp) < R.balloonR * 1.3 + .2) { rescuePop(K, true); break; } } }
+  else if (K.state === 'lost') { K.pos.y += 2.5 * dt; K.pos.x += dt * 1.2; kidHangPose(K, dt, 1); kidBalloonPose(K, dt, 1); if (K.st > 6) { kidBalloonDrop(K); kidRemove(K); return; } }
+  else if (K.state === 'drop') { K.vy -= 18 * dt; K.pos.y += K.vy * dt; if (K.pos.y <= K.gy) { K.pos.y = K.gy; K.state = 'wait'; K.bub.visible = true; K.m.rotation.z = 0; } }
+  kidBeacon(K); }
+/* a balloon pops (step 3's collect uses it too): drop = the kid falls back to the street (the popOn switch) */
+function rescuePop(K, drop) { try { sfxSet('rs_pop', .8, .95, 1.05, K.pos); } catch (e) {} kidBalloonDrop(K); if (drop) { K.state = 'drop'; K.vy = 0; } }
+
+function rescueTick(dt) { if (!RESCUE.on) { if (KIDS.length) kidsClear(); if (KIDM.btnOn) rescueBtnTick(); return; }
+  if (typeof selecting !== 'undefined' && selecting) { if (KIDM.btnOn) rescueBtnTick(); return; }
+  kidSpawnTick(dt); rescueBtnTick();
+  for (const K of KIDS.slice()) { if (K.state === 'wait') kidPose(K, dt); else rescueStep(K, dt); } }
 
 setTimeout(() => {
   if (typeof update === 'function') update = (f => function (dt) { const r = f.apply(this, arguments); try { rescueTick(Math.min(.1, dt || 0)); } catch (e) { if (!RESCUE.err) { RESCUE.err = 1; console.warn('rescue', e); } } return r; })(update);
   if (typeof perfRow === 'function') { const b = document.createElement('button'), lb = () => b.textContent = 'BALLOON RESCUE KIDS: ' + (RESCUE.on ? 'ON' : 'OFF'); lb();
     b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); RESCUE.on = !RESCUE.on; try { localStorage.setItem('santa.rescue', RESCUE.on ? '1' : '0'); } catch (er) {} lb(); }); perfRow('PLAYER & MOVES', b); }
-  if (window.JAX) window.JAX.rescue = { RESCUE, KIDS, add: () => { const S = golems.filter(G => G.alive && G.snow); return S.length ? kidAdd(S[0]) : null; }, clear: kidsClear };
+  /* the map: a balloon icon for every kid in the air (an arrow on the rim when off the map) */
+  if (typeof mapMarks === 'function') mapMarks = (f => function (g, sx, sy, Cx, Cy, Rp, sc) { const r = f.apply(this, arguments); try { for (const K of KIDS) { if (K.state !== 'up' && K.state !== 'float') continue;
+    let x = sx(K.pos.x, K.pos.z), y = sy(K.pos.x, K.pos.z); const dx = x - Cx, dy = y - Cy, L = Math.hypot(dx, dy), M = Rp - 7; if (Rp && L > M) { x = Cx + dx / L * M; y = Cy + dy / L * M; }
+    const s = 3.2 * (sc || 1); g.beginPath(); g.ellipse(x, y - s * .6, s, s * 1.2, 0, 0, 6.2832); g.fillStyle = RESCUE.mapCol; g.fill(); g.lineWidth = 1; g.strokeStyle = 'rgba(0,0,0,.8)'; g.stroke();
+    g.beginPath(); g.moveTo(x, y + s * .6); g.lineTo(x, y + s * 1.8); g.strokeStyle = '#fff'; g.stroke(); } } catch (e) {} return r; })(mapMarks);
+  if (window.JAX) window.JAX.rescue = { RESCUE, KIDS, add: () => { const S = golems.filter(G => G.alive && G.snow); return S.length ? kidAdd(S[0]) : null; }, clear: kidsClear, near: rescueNear, clip: K => rescueClip(K || rescueNear()), pop: rescuePop };
 }, 0);
