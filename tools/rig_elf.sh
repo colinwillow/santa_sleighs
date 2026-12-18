@@ -11,7 +11,7 @@
 #  3. donors re-rested (tools/rig_santa_donor.py), the SAME set lane B bakes on Santa (b111: never Neutral_Idle; calm = the action idle
 #     stance held + a made breath, idle2 = Warrior_Idle, tools/rig_santa_idle.py); the snowman also gets v1's snowman roles as e_*
 #     (Mutant set, hit, scoop, throw, get-up)
-#  4. blender-addons pipeline/bake.py -> tools/rig_santa_idle.py -> tools/rig_santa_arms.py (arm clearance on the free-arm clips)
+#  4. blender-addons pipeline/bake.py -> tools/rig_santa_idle.py -> tools/rig_santa_toss.py (rescue_toss) -> tools/rig_santa_arms.py (arm clearance on the free-arm clips)
 #  5. tools/rig_santa_joints.mjs: weapon joints from the fist frame, Mixamo hand order, no mount tracks (jiggle bones kept)
 #  6. WebP + Draco -> checks: pose strips, hand close-ups, the fist test (tools/rig_elf_fist.py), the twist strip (tools/rig_elf_twist.py)
 # Needs beside this repo in /home/user: blender-addons, retarget-anims, jax, and /home/user/arp/{bl,gt} (blender-addons/pipeline/setup.sh).
@@ -43,7 +43,7 @@ if [ $WHO = snowman ]; then cp $TAG/hands.glb $TAG/rig.glb; else $BL $S/tools/ri
 CLIPS="idle:Rifle_Aiming_Idle_1 run_f:Run_Forward run_fl:Run_Forward_Left run_fr:Run_Forward_Right run_l:Run_Left run_r:Run_Right
  run_b:Run_Backward_2 run_bl:Run_Backward_Left run_br:Run_Backward_Right jump:Rifle_Jump fall:Falling_Idle flip:Running_Forward_Flip
  roll:Running_Dive_Roll land:Fall_A_Land_To_Standing_Idle_01 chop:Standing_Melee_Attack_Downward sweep:Standing_Melee_Attack_Horizontal
- legs_f:Standard_Run legs_b:Running_Backward legs_l:Left_Strafe legs_r:Right_Strafe float:Floating throw:Throw calm_pose:Action_Idle_To_Standing_Idle calm_breath:Warrior_Idle swap:Grab_Rifle_From_Behind_Shoulder up_back:Getting_Up_2 up_belly:Getting_Up_3"
+ legs_f:Standard_Run legs_b:Running_Backward legs_l:Left_Strafe legs_r:Right_Strafe float:Floating throw:Throw toss_src:Throw_In calm_pose:Action_Idle_To_Standing_Idle calm_breath:Warrior_Idle swap:Grab_Rifle_From_Behind_Shoulder up_back:Getting_Up_2 up_belly:Getting_Up_3"
 [ $WHO = snowman ] && CLIPS="$CLIPS e_idle:Mutant_Breathing_Idle e_roar:Mutant_Roaring e_hit:Hit_Reaction e_die:Mutant_Dying e_walk:Mutant_Walking
  e_run:Mutant_Run e_swipe:Mutant_Swiping e_punch:Mutant_Punch e_jump:Mutant_Jump_Attack e_flex:Mutant_Flexing_Muscles_1 e_scoop:Pick_Up_Item e_throw:Throw e_getup:Getting_Up
  e_look:Unarmed_Idle_Looking_Ver_1 e_stumble:Walking_Hit_Reaction"
@@ -62,6 +62,8 @@ args="$args --donor donors_r/cybergirl.glb $CG"
 # 4. bake + arms
 $BL $P/bake.py $TAG/rig.glb $TAG/baked.glb $args
 $BL $S/tools/rig_santa_idle.py $TAG/baked.glb $TAG/idle.glb
+# rescue_toss (lane B b171, the balloon rescue: clip the kid on at the belt, toss it up; release at frame 24 = 1.00 s), upper body only, from Throw_In
+$BL $S/tools/rig_santa_toss.py $TAG/idle.glb $TAG/toss.glb && mv $TAG/toss.glb $TAG/idle.glb
 $BL $S/tools/rig_santa_arms.py $TAG/idle.glb $TAG/arms.glb
 # 5. weapon joints + hand order
 cp $S/tools/rig_santa_joints.mjs /home/user/arp/gt/

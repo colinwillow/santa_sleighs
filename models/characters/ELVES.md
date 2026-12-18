@@ -22,7 +22,8 @@ v1's files untouched): `v1/models/elf_girl_red_rig.glb` / `elf_girl_brown_rig.gl
 - **Weapon joints written into the file** (`tools/rig_santa_joints.mjs`, lane B's: Cyanide's fist frame / GUNMOUNT): `weapon_root_right >
   weapon_tip_2`, `weapon_root_left > weapon_tip`; v1's old mounts + `gun_tip_*` removed, no clip track on a mount.
 - **Jiggle kept**: `jiggle_L` / `jiggle_R` (Spine2 children, v1's falloff weights). No clip drives them; the game can spring them (v1 `makeJiggle`).
-- **Clips**: the 59 lane B bakes on Santa (26 Y Bot library + 33 from Cyanide's cybergirl, donors re-rested), same list as `tools/rig_santa.sh`.
+- **Clips**: the 59 lane B bakes on Santa (26 Y Bot library + 33 from Cyanide's cybergirl, donors re-rested), same list as `tools/rig_santa.sh`,
+  + `rescue_toss` (lane B b171, the balloon rescue: 30 frames at 24 fps, release at frame 24, upper body only; `tools/rig_santa_toss.py` from Throw_In) = 60.
   Arm clearance baked on the free-arm clips (`tools/rig_santa_arms.py`); table in `elf_*_clearance.txt` (ray parity over-reads on open meshes, trust the pictures).
 - **Sockets**: every bone `05g_loot.js` measures from is there (Head, Neck, Spine2, shoulders, elbows, wrists, hands, knees, feet). Not yet
   looked at in the game (ATTACH SOCKETS); her big chibi head may want an authored `socket_headTop` -- check when she's wired in.
