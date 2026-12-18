@@ -104,6 +104,8 @@ const SLGM = { on: 1, url: './models/sleigh/sleigh.glb', tilt: .6, lift: .5, swa
   probes0: { hull: [[0, .1, 1.5], [0, .3, -1.3], [1.35, 0, 0], [-1.35, 0, 0], [.9, .1, .9], [-.9, .1, .9]], head: [0, 1.9, -.15] },
   probes: { hull: [[0, -.2, 2.55], [0, .1, -2.0], [0, 1.1, -1.2], [1.75, .1, -1.4], [-1.75, .1, -1.4], [1.1, -.3, 1.6], [-1.1, -.3, 1.6], [.75, -.95, 2.3], [-.75, -.95, 2.3], [.7, -.95, -.9], [-.7, -.95, -.9]], head: [-.4, 1.05, .25] } };
 try { if (localStorage.getItem('santa.sleighglb') === '0') SLGM.on = 0; } catch (e) {}
+/* (MP) online, each phone starts its park-spot search at its own angle (from its net id), so two players' sleighs never park on top of each other */
+function jvNetAng() { try { if (typeof NET === 'undefined' || !NET.on || NET.myId == null) return 0; let h = 0; for (const ch of String(NET.myId)) h = (h * 31 + ch.charCodeAt(0)) % 997; return h / 997 * 6.283; } catch (e) { return 0; } }
 function jvRest() { return JETV.glb ? SLGM.rest : JV.rest; }
 function jvCs() { return JETV.glb ? SLGM.cs : 1; }
 function jvGlb() { const J = JETV; if (!SLGM.on || J.glbLoad || J.glb) return; J.glbLoad = 1;
@@ -192,10 +194,10 @@ function jvExitBtn() { const J = JETV; if (J.exitEl) return J.exitEl; const b = 
   const r = document.createElement('div'); r.id = 'jvRet'; r.style.cssText = 'position:fixed;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border:2px solid #ffd36a;border-radius:50%;box-shadow:0 0 6px #ffd36a;pointer-events:none;display:none;z-index:39';
   r.innerHTML = '<div style="position:absolute;left:15px;top:15px;width:4px;height:4px;background:#e8242c;border-radius:50%"></div>'; document.body.appendChild(r); J.retEl = r; return b; }
 // a clear spot on the street: no block in a 3 m disc up to 3 m
-function jvSpot(c, r0, r1) { for (let r = r0; r <= r1; r += 2) for (let a = 0; a < 6.283; a += .4) { const x = c.x + Math.sin(a) * r, z = c.z + Math.cos(a) * r, y = floorBelow(x, z, 30); if (y > 1) continue; let ok = true;
+function jvSpot(c, r0, r1, a0 = 0) { for (let r = r0; r <= r1; r += 2) for (let a = 0; a < 6.283; a += .4) { const x = c.x + Math.sin(a + a0) * r, z = c.z + Math.cos(a + a0) * r, y = floorBelow(x, z, 30); if (y > 1) continue; let ok = true;
     const hw = JETV.glb ? 3 : 2.4; for (let dx = -hw; dx <= hw && ok; dx += hw / 2) for (let dz = -hw; dz <= hw && ok; dz += hw / 2) for (const h of [.4, 1.2, 2.2, 3.2]) if (solidAt(_jvA.set(x + dx, y + h, z + dz))) { ok = false; break; }
     if (ok) return new THREE.Vector3(x, y, z); } return null; }
-function jvPark(first) { const J = JETV; if (!J.root) return; if (first || !J.home) { const P = player, s = jvSpot(P.pos, J.sb ? 5 : 9, 60); J.home = s || P.pos.clone().add(_jvA.set(0, 0, 6)); J.homeYaw = P.yaw || 0; }
+function jvPark(first) { const J = JETV; if (!J.root) return; if (first || !J.home) { const P = player, s = jvSpot(P.pos, J.sb ? 5 : 9, 60, jvNetAng()); J.home = s || P.pos.clone().add(_jvA.set(0, 0, 6)); J.homeYaw = P.yaw || 0; }
   J.pos.copy(J.home); J.pos.y = floorBelow(J.pos.x, J.pos.z, J.pos.y + 2) + jvRest(); J.yaw = J.homeYaw; J.yr = 0; J.pitch = J.bank = 0; J.vel.set(0, 0, 0); J.thr = 0; J.state = 'park'; J.auto = 0; J.root.visible = true; jvOrient(); }
 /* (for the vehicle cube, boombox) put the craft here, facing yaw: the new home it comes back to */
 function jetSpawn(pos, yaw) { const J = JETV; J.on = true; if (!J.root) jvBuild(); if (J.ride) jvEject(player, false); J.home = pos.clone(); J.homeYaw = yaw || 0; jvPark(false); return J.root; }
@@ -564,3 +566,33 @@ setTimeout(() => { if (typeof perfRow !== 'function') return; const tog = (lbl, 
   const b = document.createElement('button'); b.textContent = 'SLEIGH: BACK TO ITS SPOT'; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (JETV.ride) jvEject(player, false); jvPark(false); }); perfRow('BIKE', b); }, 0);
 setTimeout(() => { if (window.JAX) window.JAX.sleigh = window.JAX.jet = { JETV, JV, SLGM, board: () => jvBoard(player), eject: () => jvEject(player, false), park: () => jvPark(true), spawn: (x, y, z, yaw) => jetSpawn(new THREE.Vector3(x, y, z), yaw),
   move: (x, y) => { JETV.dbgMove = x == null ? null : [x, y]; }, cam: (y, p) => { JETV.dbgCam = y == null ? null : [y, p]; }, hold: on => { JETV.dbgHold = !!on; }, bomb: () => jvBombDrop(), SLBOMB, gift: on => slbGiftSet(on), auto: () => jvAutoOn(player), call: () => jvCall(player), onDeck: () => jvOnDeck(player), SLAP, put: (x, z) => { player.pos.set(x, floorBelow(x, z, 40), z); player.vel.set(0, 0, 0); }, me: () => ({ pos: player.pos.toArray().map(v => +v.toFixed(2)), g: !!player.grounded, vy: +player.vel.y.toFixed(2), deckY: +bkGroundAt(player.pos.x, player.pos.z, player.pos.y + .5).toFixed(2) }), ctl: v => { JV.ctl3 = v === true ? 1 : v === false ? 0 : +v; }, guns: v => { JV.guns = v; }, aim: v => { JETV.dbgAim = v == null ? null : v; }, flap: () => jvFlap(), rpad: o => { JETV.dbgR = o || null; }, fire: on => { JETV.dbgFire = !!on; } }; }, 0);
+// ---- (MP 1, the multiplayer audit, docs/MP_AUDIT.md) THE SLEIGH ON THE OTHER PHONES. NETX.out.sl streams this phone's sleigh with the pose (11 NETX):
+// its place, yaw / pitch / bank, whether it is ridden / on autopilot, speed + throttle (for the far side's sound), and the parts that move (lane D's two
+// boosters' turn + the sack's sway, or the primitive's pods). NETX.in.sl gives every peer a CLONE of the sleigh (its own flame materials), eased onto that
+// pose, hidden on null; a peer that leaves loses it. The rider's puppet already sits in the seat (the pose stream carries his bones + root).
+const SLNET = { k: 14, clones: new Map(), q: [] };
+const _snQ = new THREE.Quaternion(), _snE = new THREE.Euler(0, 0, 0, 'YXZ');
+function slnOut() { const J = JETV; if (!J.root || !J.on || J.state === 'dead' || !J.root.visible) return undefined; const r2 = v => Math.round(v * 100) / 100, T = J.jt;
+  const o = { p: [r2(J.pos.x), r2(J.pos.y + (J.bobY || 0)), r2(J.pos.z)], y: r2(J.yaw), pi: r2(J.pitch), b: r2(J.bank), r: J.ride ? 1 : 0, a: J.auto || 0, s: r2(J.speed || 0), t: r2(J.thr || 0), g: J.glb ? 1 : 0 };
+  if (J.glb && T.bL) o.j = [...T.bL.quaternion.toArray(), ...T.bR.quaternion.toArray(), T.sack ? T.sack.rotation.y : 0, T.sack ? T.sack.rotation.z : 0].map(r2);
+  else if (T.podL) o.j = [T.podL.rotation.x, T.podR.rotation.x, T.gimL.rotation.z, T.gimR.rotation.z, T.armL.rotation.z, T.armR.rotation.z, T.tail.rotation.y].map(r2);
+  return o; }
+function slnMake(glb) { const J = JETV; if (!J.root) return null; const R = J.root.clone(true); R.name = 'sleighPeer';
+  R.traverse(o => { if (o.isMesh && o.material && o.material.isShaderMaterial) o.material = o.material.clone(); if (o.userData && o.userData.slKeep === 'tur') o.visible = false; });
+  const C = { root: R, glb, bL: R.getObjectByName('booster_L'), bR: R.getObjectByName('booster_R'), sack: null, flames: [], p: new THREE.Vector3(), first: true };
+  if (glb) { const sk = R.getObjectByName('sack'); C.sack = sk && sk.parent; }
+  R.traverse(o => { if (o.isMesh && o.material && o.material.uniforms && o.material.uniforms.uK) C.flames.push(o); });
+  scene.add(R); return C; }
+function slnIn(P, v, dt) { const id = String(P.id != null ? P.id : P.pid != null ? P.pid : P); let C = SLNET.clones.get(id);
+  if (!v) { if (C) C.root.visible = false; return; }
+  if (C && C.glb !== !!v.g && JETV.glb === !!v.g) { scene.remove(C.root); C = null; }   /* the local model changed (the GLB landed): rebuild the clone */
+  if (!C) { C = slnMake(!!v.g && JETV.glb); if (!C) return; C.id = id; SLNET.clones.set(id, C); }
+  C.seen = performance.now(); C.v = v; const R = C.root; R.visible = true; const k = C.first ? 1 : 1 - Math.exp(-SLNET.k * dt); C.first = false;
+  C.p.set(v.p[0], v.p[1], v.p[2]); R.position.lerp(C.p, k);
+  _snE.set(-v.pi, v.y, -v.b); _snQ.setFromEuler(_snE); R.quaternion.slerp(_snQ, k);
+  if (v.j && C.glb && C.bL && v.j.length >= 8) { C.bL.quaternion.slerp(_snQ.fromArray(v.j, 0), k); C.bR.quaternion.slerp(_snQ.fromArray(v.j, 4), k); if (C.sack) { C.sack.rotation.y = v.j[8]; C.sack.rotation.z = v.j[9]; } }
+  const t = performance.now() / 1000; for (const f of C.flames) { const u = f.material.uniforms; u.uT.value = t; u.uK.value += ((v.t || 0) - u.uK.value) * k; f.visible = u.uK.value > .02; if (f.userData.len) f.scale.z = f.userData.len * (.45 + .55 * u.uK.value) * (1 + Math.sin(t * 23 + f.id) * .07); } }
+function slnSweep() { if (!SLNET.clones.size) return; const live = typeof NET !== 'undefined' && NET.on ? NET.peers : {};
+  for (const [id, C] of SLNET.clones) { if (live[id] && performance.now() - (C.seen || 0) < 4000) continue; scene.remove(C.root); SLNET.clones.delete(id); } }
+setTimeout(() => { if (typeof NETX === 'undefined') return; NETX.out.sl = slnOut; NETX.in.sl = slnIn; }, 0);
+setInterval(() => { try { slnSweep(); } catch (e) {} }, 1000);
