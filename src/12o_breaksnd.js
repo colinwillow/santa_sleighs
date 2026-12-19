@@ -17,6 +17,8 @@ const BRK = {
   landMin: 1.6,                          /* impacts slower than this (m/s) are silent */
   thudSize: .35,                         /* a landing this big (half size, m) adds the low THUD */
   wallMat: { house_a: 'wood', house_b: 'wood', house_c: 'brick' },
+  houseMat: { house_g: 'ginger' },      /* (lane G b186) the gingerbread cottage: every part a cookie crunch ... */
+  keepPart: { glass: 1, snow: 1, ice: 1 },   /* ... except these, which keep their own sound */
   part: { wall: null, roof: 'shingle', trim: 'wood', shutter: 'wood', door: 'wood', post: 'wood', floor: 'wood', found: 'brick', chimney: 'brick', glass: 'glass', snow: 'snow', ice: 'ice' },
   /* per material: [set, volume, rate lo, rate hi] layers for each event */
   S: {
@@ -35,7 +37,8 @@ const BRKF = { br_wood: 4, br_woodfall: 2, br_glass: 6, br_glassfall: 4, br_rock
 try { for (const k in BRKF) SNDS[k] = Array.from({ length: BRKF[k] }, (_, i) => k + '_' + (i + 1)); } catch (e) {}
 function brkPreload() { if (BRK.pre) return; BRK.pre = 1; try { for (const k in BRKF) for (const n of SNDS[k]) if (!SNDRAW[n] && !SND[n]) sndFetch(n).then(r => r.arrayBuffer()).then(b => { SNDRAW[n] = b; }).catch(() => {}); } catch (e) {} }
 function brkMat(H, i) { let k = null; try { const b = i >= 0 && H && H.J && H.J.big[i]; k = b && H.J.parts[b.p] && H.J.parts[b.p].k; } catch (e) {}
-  const m = k ? BRK.part[k] : null; if (m) return m; const nm = H && (H.name || (H.J && H.J.name)) || ''; for (const key in BRK.wallMat) if (String(nm).includes(key)) return BRK.wallMat[key]; return 'wood'; }
+  const nm = String(H && (H.name || (H.J && H.J.name)) || ''); for (const key in BRK.houseMat) if (nm.includes(key) && !(k && BRK.keepPart[k])) return BRK.houseMat[key];   /* (b186) a whole-house material (the gingerbread cottage) wins over the part table, but glass / snow / ice keep theirs */
+  const m = k ? BRK.part[k] : null; if (m) return m; for (const key in BRK.wallMat) if (nm.includes(key)) return BRK.wallMat[key]; return 'wood'; }
 function brkChunkP(H, i, out) { try { const b = H.J.big[i]; return out.set(H.x + b.c[0], b.c[1], H.z + b.c[2]); } catch (e) { return out.set(H ? H.x : 0, 1, H ? H.z : 0); } }
 const _brkP = new THREE.Vector3();
 /* the budget: true = this voice may play now */
