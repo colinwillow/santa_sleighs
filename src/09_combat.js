@@ -2548,7 +2548,7 @@ function cellSurf(cl) { // the surface a block sounds like
   if (_hsl.s > .25 && hd > 15 && hd < 45 && _hsl.l < .55) return 'wood'; if (hd > 170 && hd < 230 && _hsl.l > .5) return 'glass'; if (_hsl.s < .12 && _hsl.l < .45) return 'metal'; return 'rock'; }
 /* (Santa b219) FAIL-SAFE SHOTS (see 03 XERR): if bulletHit throws before its block test, the round still knocks the block it hit out (+ the collapse) */
 function bulletCellOnly(p) { const cl = cells.get(key(Math.floor(p.x / CELL), Math.floor(p.y / CELL), Math.floor(p.z / CELL))); if (!cl) return false; const sid = cl.sid; removeCell(cl); try { colQueue(sid); markHit([sid]); cellsDirty(); } catch (e) { xerr('shot', e); } return 'block_stone'; }
-queueMicrotask(() => { bulletHit = (f => function (p, dir, dmg) { XERR.shotCell = 0; try { return f.apply(this, arguments); } catch (e) { xerr('shot', e); if (!XERR.shotCell && p) try { return bulletCellOnly(p); } catch (er) { xerr('shot', er); } return false; } })(bulletHit); });
+queueMicrotask(() => { bulletHit = (f => function (p, dir, dmg) { XERR.shotCell = 0; try { const r = f.apply(this, arguments); if (XERR.tally && r) XERR.tally[r] = (XERR.tally[r] || 0) + 1; return r; }   /* XERR.tally = {} (debug): what the rounds hit */ catch (e) { xerr('shot', e); if (!XERR.shotCell && p) try { return bulletCellOnly(p); } catch (er) { xerr('shot', er); } return false; } })(bulletHit); });
 function bulletHit(p, dir, dmg = PISTOL.dmg) {
   if (typeof PKIT !== 'undefined') { if (towerShot(p, dmg)) return 'block_metal'; paintShot(p); } /* (12j) TURRET TOWERS + PAINT SHOTS */
   if (typeof arnShot === 'function' && arnShot(p, dir, dmg)) return 'block_metal'; /* (05y) the arena ball: every gun pushes it */
