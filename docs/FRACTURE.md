@@ -41,6 +41,20 @@ snowflake plaques, a chocolate door with a wreath, gumdrops along the ridge and 
 CHIMNEY on an attic floor. Standing to the right of the townhouse in `?sb=fracture`. Its colours are white (lane C's tiles are true colour).
 Later: lane F's chimney house could be this one (down the chimney AND blow it apart) -- ask the producer first. Frame: `images/feedback/frx_gingerbread.jpg`.
 
+## In the city (push d)
+The MAIN game (no `?sb`), perf MISC: FRACTURE HOUSES IN THE CITY (on by default, `santa.frxcity`, reload). Cyanide's CITY_GRID 2b rule:
+a lot holds a BLOCK building OR a pre-fractured house. Here a lot = one generated superstructure PLAN (02 `megaEmit`): a city block's
+quadrant round its plaza (13 m apart) or a chunk's satellite. 12n wraps `megaEmit` OUTERMOST (after lane E's safe-house recorder, so a house
+lot is never a safe house). Past 105 m from the start, 40 % of the plain plans (seeded by position: every phone picks the same lots) roll a house,
+of a seeded type (colonial / bungalow / townhouse / gingerbread) and siding tint, centred on the plan. Kept as BLOCKS: the styled town / ruin /
+works plans (8 m slots), a plan a sky-bridge enters, any lot while the types are still loading, and past the cap (4 live on a phone, 8 desktop).
+A house is freed once you are 106 m away (its chunk has unloaded by then) and comes back whole with the chunk.
+The types load 2.5 s after boot (4 glb + json, ~4.3 MB), the atlas is 256 px on a phone (9 MB).
+
+Headless (`node tools/frxcity.mjs`, iPhone 13 emulation, swiftshader): a walk out of town placed 12 houses (some blocks turn into 2-4 houses =
+a little street), all freed behind; in view of one house the frame is 234 draws / 354k tris (the city's own load); one blast: ~300 draws /
+450k tris, physics 3.7 ms, back to 3.4 ms as it settles. The frame ms there is the software renderer, not a phone.
+Not yet: houses turned to face their road (they all face +z), saved damage, the townhouse / bungalow on a slope (the city is flat).
+
 ## Next (the brief)
-(d) a few on real city lots (Cyanide CITY_GRID 2b: a lot holds a block building OR a fractured house), frame time on a mid phone budget.
 Later: furniture inside, snowy streets; the gingerbread house as lane F's chimney house (ask the producer first).
