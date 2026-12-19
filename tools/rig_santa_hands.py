@@ -12,6 +12,7 @@ SRC, ROOT, OUT = a[0], a[1], a[2]
 os.makedirs(OUT, exist_ok=True)
 GUNPTS = {'pistol': dict(h0=(.057, -.032, .0005), d=(.33, -.94, 0), bar=(-1, 0, 0)), 'rifle': dict(h0=(.029, -.025, -.006), d=(.47, -.88, 0), bar=(-.983, -.183, 0))}
 GM = dict(along=.5, out=.5, heel=.3, tip=.08)
+FIST_DIAG = 27.9  # (lane B) = src/07_player.js santa row fistDiag: the fist's diagonal set, not read off his knuckles (None = the plain GUNMOUNT.heel rule)
 cv = lambda v: Vector((v[0], -v[2], v[1]))   # glTF (Y up) -> Blender (Z up)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=SRC)
@@ -25,6 +26,8 @@ def fist(side):  # bind-pose joint frame, world (fistFrames)
     if side == 'Left': n = -n
     n = (n - x * n.dot(x)).normalized()
     A = (k1 - x * (GM['heel'] * L)) - i1; A = (A - n * A.dot(n)).normalized()
+    if FIST_DIAG is not None:  # his fist's diagonal SET (07 def.fistDiag = CYANIDE's 27.9 deg): his bind knuckles read 1.9
+        _c = k1 - i1; _c = _c - n * _c.dot(n); _c = _c - x * _c.dot(x); _c.normalize(); _d = math.radians(FIST_DIAG); A = (_c * math.cos(_d) - x * math.sin(_d)).normalized()
     F = (x - A * x.dot(A)).normalized(); root = h + x * (GM['along'] * L) + n * (GM['out'] * L)
     X, Y = -F, -A; Z = X.cross(Y)
     M = Matrix((X, Y, Z)).transposed().to_4x4(); M.translation = root; return M

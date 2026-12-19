@@ -8,6 +8,7 @@ from mathutils import Vector, Matrix
 a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 SRC, GUN, OUT = a[0], a[1], a[2]; os.makedirs(OUT, exist_ok=True)
 GM = dict(along=.5, out=.5, heel=.3)
+FIST_DIAG = 27.9  # (lane B) = src/07_player.js santa row fistDiag: the fist's diagonal set, not read off his knuckles (None = the plain GUNMOUNT.heel rule)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=SRC)
 arm = [o for o in bpy.data.objects if o.type == 'ARMATURE'][0]; mw = arm.matrix_world; B = arm.data.bones; arm.animation_data_create()
@@ -17,6 +18,8 @@ def fist(side):
     L = (m1 - h).length; x = (m1 - h).normalized(); n = x.cross(k1 - i1)
     if side == 'Left': n = -n
     n = (n - x * n.dot(x)).normalized(); A = (k1 - x * (GM['heel'] * L)) - i1; A = (A - n * A.dot(n)).normalized()
+    if FIST_DIAG is not None:  # his fist's diagonal SET (07 def.fistDiag = CYANIDE's 27.9 deg): his bind knuckles read 1.9
+        _c = k1 - i1; _c = _c - n * _c.dot(n); _c = _c - x * _c.dot(x); _c.normalize(); _d = math.radians(FIST_DIAG); A = (_c * math.cos(_d) - x * math.sin(_d)).normalized()
     F = (x - A * x.dot(A)).normalized(); root = h + x * (GM['along'] * L) + n * (GM['out'] * L)
     X, Y = -F, -A; M = Matrix((X, Y, X.cross(Y))).transposed().to_4x4(); M.translation = root; return M
 JR, JL = fist('Right'), fist('Left'); HR0 = mw @ B['mixamorig_RightHand'].matrix_local; HL0 = mw @ B['mixamorig_LeftHand'].matrix_local

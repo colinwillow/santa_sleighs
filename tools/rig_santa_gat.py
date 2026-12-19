@@ -20,6 +20,7 @@ MODE, SRC, GUN = a[0], a[1], a[2]; OUT = a[3] if len(a) > 3 else None
 # into his belly; a chest twist (v1's gunner stance) let the left reach but then the right could not (25 cm short).
 HOLD = json.loads(os.environ.get("GATHOLD", "{\"right\": 0.48, \"fwd\": 0.25, \"up\": 0.2, \"scale\": 1.0, \"pitch\": 0, \"pole\": [0.3, 0.6, -0.6], \"left\": \"free\", \"twist\": 0}"))
 GM = dict(along=.5, out=.5, heel=.3)
+FIST_DIAG = 27.9  # (lane B) = src/07_player.js santa row fistDiag: the fist's diagonal set, not read off his knuckles (None = the plain GUNMOUNT.heel rule)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=SRC)
 arm = [o for o in bpy.data.objects if o.type == 'ARMATURE'][0]; mw = arm.matrix_world; mwi = mw.inverted(); B = arm.data.bones
@@ -31,6 +32,8 @@ def fist(side):
     L = (m1 - h).length; x = (m1 - h).normalized(); n = x.cross(k1 - i1)
     if side == 'Left': n = -n
     n = (n - x * n.dot(x)).normalized(); A = (k1 - x * (GM['heel'] * L)) - i1; A = (A - n * A.dot(n)).normalized()
+    if FIST_DIAG is not None:  # his fist's diagonal SET (07 def.fistDiag = CYANIDE's 27.9 deg): his bind knuckles read 1.9
+        _c = k1 - i1; _c = _c - n * _c.dot(n); _c = _c - x * _c.dot(x); _c.normalize(); _d = math.radians(FIST_DIAG); A = (_c * math.cos(_d) - x * math.sin(_d)).normalized()
     F = (x - A * x.dot(A)).normalized(); root = h + x * (GM['along'] * L) + n * (GM['out'] * L)
     X, Y = -F, -A; M = Matrix((X, Y, X.cross(Y))).transposed().to_4x4(); M.translation = root; return M
 JR, JL = fist('Right'), fist('Left'); HR0 = mw @ B['mixamorig_RightHand'].matrix_local; HL0 = mw @ B['mixamorig_LeftHand'].matrix_local

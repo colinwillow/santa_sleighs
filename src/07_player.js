@@ -160,7 +160,7 @@ const CHARS_ALL = [ /* (1371) the FULL list: a hidden hero can still lend its cl
   { id: 'gillie', name: 'GILLIE', hidden: 1, file: './models/characters/gillie.glb?v=' + BUILD },
   // (build 759) CYANIDE BASE: his newer CYANIDE with his OWN cloth rig (cyanide_base.glb: front + back chains, thigh colliders) -- the borrowed-clip path like CYANIDE
   /* (SANTA b108) NO-COAT SANTA (his pick, lane B b107; was TOUGH SANTA in b105) (models/characters/SANTA.md): his own 26 clips, so no clipsFrom / armOut; 1.75 m (headY 1.42 = v1's 2.0 m). First = the default pick */
-  { id: 'santa', name: 'SANTA', extraClips: ['gat_idle', 'gat_fire', 'rescue_toss'], /* (lane B b142) his Gatling hip-carry, baked on his rig: played on the upper layer by 09k gatUpper */ hairChains: ['hat_01'], /* (lane B) his floppy hat: hat_01 > 02 > 03 > hat_tip on the hair chain sim */ voice: 'brute', file: './models/characters/santa_nocoat.glb?v=' + BUILD, headY: 1.24, heft: 1.6 },
+  { id: 'santa', name: 'SANTA', extraClips: ['gat_idle', 'gat_fire', 'rescue_toss'], /* (lane B b142) his Gatling hip-carry, baked on his rig: played on the upper layer by 09k gatUpper */ hairChains: ['hat_01'], /* (lane B) his floppy hat: hat_01 > 02 > 03 > hat_tip on the hair chain sim */ voice: 'brute', file: './models/characters/santa_nocoat.glb?v=' + BUILD, poses: './models/characters/santa_poses.glb?v=' + BUILD, /* (lane B) CYANIDE's gun stances (pose_rifle / pose_pistol / pose_rpg) baked on his rig: they own the gun hold while a gun is up, as on her */ fistDiag: 27.9, /* (lane B) his fist's diagonal = CYANIDE's measured (07 fistFrames) */ headY: 1.24, heft: 1.6 },
   /* (SANTA b123) THE ELF GIRLS, lane D (models/characters/ELVES.md): own 59 clips, 1.575 m in the file (an own-clip hero plays at the file's size; headY informational) */
   { id: 'elf_red', extraClips: ['rescue_toss'], name: 'RED ELF', voice: 'cute', file: './models/characters/elf_red.glb?v=' + BUILD, headY: 1.24 },
   { id: 'elf_brown', extraClips: ['rescue_toss'], name: 'BROWN ELF', voice: 'cute', file: './models/characters/elf_brown.glb?v=' + BUILD, headY: 1.30 },
@@ -654,7 +654,7 @@ function weaponJoints(srcScene, tgtScene, cache) {
 // OLD keeps the per-hero joints as before. rec.wStd: the computed frames (both modes, for the measurement); rec.wOld: the joints as they were.
 const GUNMOUNT = { mode: (() => { try { return localStorage.getItem('santa.gunmount') === 'OLD' ? 'OLD' : 'STANDARD'; } catch (e) { return 'STANDARD'; } })(), along: .5, out: .5, heel: .3, tip: .08 };
 const gmStd = () => GUNMOUNT.mode === 'STANDARD';
-function fistFrames(sc) { sc.updateMatrixWorld(true); const out = {};
+function fistFrames(sc, diagDeg) { sc.updateMatrixWorld(true); const out = {};
   for (const side of ['Right', 'Left']) {
     const f = n => { const re = new RegExp('mixamorig_?' + side + n + '$'); let r = null; sc.traverse(o => { if (!r && o.isBone && re.test(o.name)) r = o; }); return r; };
     const H = f('Hand'), I = f('HandIndex1'), M = f('HandMiddle1') || I, P = f('HandPinky1') || f('HandRing1'); if (!H || !I || !P) continue;
@@ -663,12 +663,13 @@ function fistFrames(sc) { sc.updateMatrixWorld(true); const out = {};
     const hm = BW(H), p = b => new THREE.Vector3().setFromMatrixPosition(BW(b)), h = p(H), i1 = p(I), m1 = p(M), k1 = p(P);
     const L = m1.distanceTo(h), x = m1.clone().sub(h).normalize(), n = new THREE.Vector3().crossVectors(x, k1.clone().sub(i1)); if (side === 'Left') n.negate(); n.addScaledVector(x, -n.dot(x)).normalize();
     const A = k1.clone().addScaledVector(x, -GUNMOUNT.heel * L).sub(i1); A.addScaledVector(n, -A.dot(n)).normalize();
+    if (diagDeg != null) { const c = k1.clone().sub(i1); c.addScaledVector(n, -c.dot(n)).addScaledVector(x, -c.dot(x)).normalize(); const d = diagDeg / 57.2958; A.copy(c).multiplyScalar(Math.cos(d)).addScaledVector(x, -Math.sin(d)).normalize(); } /* (lane B, Santa: def.fistDiag) the fist's diagonal SET, not read off his knuckles: his bind knuckle line is near square to the hand (1.9 deg; Mixamo's / CYANIDE's 27.9) and the gun lay along his hand -- the rifle tipped up ~26 deg in every clip */
     const F = x.clone().addScaledVector(A, -x.dot(A)).normalize(), root = h.clone().addScaledVector(x, GUNMOUNT.along * L).addScaledVector(n, GUNMOUNT.out * L);
     const X = F.clone().negate(), Y = A.clone().negate(), Z = new THREE.Vector3().crossVectors(X, Y), qW = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z));
     const tp = new THREE.Vector3(), hq = new THREE.Quaternion(), hs = new THREE.Vector3(); hm.decompose(tp, hq, hs);
     out[side] = { hand: H, pos: root.applyMatrix4(hm.clone().invert()), q: hq.invert().multiply(qW), L: +L.toFixed(4), diag: +(Math.acos(Math.min(1, Math.abs(A.dot(new THREE.Vector3().crossVectors(n, x).normalize())))) * 57.3).toFixed(1) }; }
   return out; }
-function wjStd(rec) { const sc = rec.scene, FF = fistFrames(sc); rec.wStd = FF; rec.wOld = {};
+function wjStd(rec) { const sc = rec.scene, FF = fistFrames(sc, rec.def && rec.def.fistDiag); rec.wStd = FF; rec.wOld = {};
   for (const [side, nm] of [['Right', 'weapon_root_right'], ['Left', 'weapon_root_left']]) { const S = FF[side]; if (!S) continue;
     let b = S.hand.children.find(c => c.name.endsWith(nm)); if (b) rec.wOld[side] = new THREE.Matrix4().compose(b.position, b.quaternion, b.scale);
     if (!gmStd()) continue;

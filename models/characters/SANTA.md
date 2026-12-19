@@ -141,3 +141,13 @@ the pictures; a better inside test is the next refinement.
 Kept in the repo; `bash tools/rig_santa.sh tough` rebuilds it with the same pipeline (the old file is the b102 build: 26 clips, his own v1
 weapon joints). Pictures `images/feedback/santa_posecheck.jpg` / `santa_skeleton.jpg`, clearance `santa_tough_clearance.txt`. His rig's bone
 axes do not run along the bones (arms 17 deg, neck 40 deg off), and his fingers are the reason his hand broke on the gun.
+
+## b207 weapon hold fix (Colin's rifle-up screenshots, b19x)
+- Audit: `node tools/rig_santa_audit.mjs <repo copy> <out> <tag> santa` (and `AUD_PFX=jax ... <jax clone> ... cyanb` for CYANIDE in the same engine), joined by
+  `tools/rig_santa_audit_strip.py` into `images/feedback/santa_hold_audit_{pistol,rifle,gatling,melee_jug}.jpg` (columns: before / after / CYANIDE).
+- ROOT CAUSE: the GUN MOUNT STANDARD (07 fistFrames) reads the fist's diagonal off the bind knuckles; on Santa it measured 1.9 deg (CYANIDE 27.9): his
+  knuckle line is square to his hand, so the barrel ran straight along wrist -> knuckle, and every Mixamo-authored clip (made for a 28 deg fist) tipped the
+  rifle ~26 deg up. Second: he had no `poses` (CYANIDE's hand-posed gun stances own the hold while a gun is up), so the raw clips held it.
+- FIX: the row's `fistDiag: 27.9` (fistFrames sets the diagonal instead of reading it; the offline tools use FIST_DIAG = the same) + `santa_poses.glb`
+  (cybergirl_poses.glb baked on his rig, tools/rig_santa.sh); the Gatling's gat_idle / gat_fire re-baked on the new frame.
+- Still open: the rifle's support (left) hand sits near, not on, the fore-stock (as the clips leave it; no IK added).

@@ -47,6 +47,15 @@ fi
 args="$args --donor donors_r/cybergirl.glb $CG"
 # 3. bake + arms
 $BL $P/bake.py $TAG/rig.glb $TAG/baked.glb $args
+# HIS GUN POSES: CYANIDE's hand-posed stances (jax cybergirl_poses.glb: pose_rifle / pose_pistol / pose_rpg) on her skeleton (+ her mesh, for the
+# re-rest), baked on his rig -> models/characters/santa_poses.glb (skeleton + 3 clips; the santa row's `poses`: they own the gun hold while a gun is up)
+if [ $TAG = nocoat ]; then
+  if [ ! -f donors_r/cgposes.glb ]; then cp $S/tools/rig_santa_addclip.mjs /home/user/arp/gt/; for c in pose_rifle pose_pistol pose_rpg; do
+    [ -f donors/cgp.glb ] || cp donors/cybergirl.glb donors/cgp.glb; (cd /home/user/arp/gt && node rig_santa_addclip.mjs $W/donors/cgp.glb $U/jax/models/characters/cybergirl_poses.glb $c $W/donors/cgp_n.glb) && mv donors/cgp_n.glb donors/cgp.glb; done
+    $GT copy donors/cgp.glb donors/cgposes.glb && $BL $S/tools/rig_santa_donor.py donors/cgposes.glb donors_r/cgposes.glb; fi
+  $BL $P/bake.py $TAG/rig.glb $TAG/poses_baked.glb --donor donors_r/cgposes.glb pose_rifle pose_pistol pose_rpg
+  cp $S/tools/rig_santa_poses.mjs /home/user/arp/gt/ && (cd /home/user/arp/gt && node rig_santa_poses.mjs $W/$TAG/poses_baked.glb $S/models/characters/santa_poses.glb)
+fi
 # stand-still clips: NEVER Neutral_Idle (CLAUDE.md) -- calm = the action idle stance + Warrior breathing, idle2 = Warrior_Idle
 $BL $S/tools/rig_santa_idle.py $TAG/baked.glb $TAG/idle.glb
 # rescue_toss (the balloon rescue: clip the kid on at the belt, toss it up; release at frame 24 = 1.00 s), upper body only, from Throw_In

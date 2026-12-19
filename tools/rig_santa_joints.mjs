@@ -14,6 +14,7 @@ const [inp, out] = process.argv.slice(2);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 const doc = await io.read(inp); const root = doc.getRoot();
 const GM = { along: .5, out: .5, heel: .3, tip: .08 };
+const FIST_DIAG = 27.9;   // (lane B) = src/07_player.js santa row fistDiag (07 fistFrames): the fist's diagonal set; null = the plain heel rule
 // -- tiny column-major mat4 / vec3 helpers
 const mul = (a, b) => { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; };
 function inv(m) { const a = m, o = new Array(16);
@@ -53,7 +54,8 @@ for (const [side, rootName, tipName] of [['Right', 'weapon_root_right', 'weapon_
   const hm = bindW(H), h = pos(hm), i1 = pos(bindW(I)), m1 = pos(bindW(M)), k1 = pos(bindW(P));
   const L = V.len(V.sub(m1, h)), x = V.norm(V.sub(m1, h));
   let n = V.cross(x, V.sub(k1, i1)); if (side === 'Left') n = V.k(n, -1); n = V.norm(V.perp(n, x));
-  const A = V.norm(V.perp(V.sub(V.add(k1, V.k(x, -GM.heel * L)), i1), n));
+  let A = V.norm(V.perp(V.sub(V.add(k1, V.k(x, -GM.heel * L)), i1), n));
+  if (FIST_DIAG != null) { const c = V.norm(V.perp(V.perp(V.sub(k1, i1), n), x)), d = FIST_DIAG / 57.2958; A = V.norm(V.add(V.k(c, Math.cos(d)), V.k(x, -Math.sin(d)))); }
   const F = V.norm(V.perp(x, A)), rootW = V.add(V.add(h, V.k(x, GM.along * L)), V.k(n, GM.out * L));
   const X = V.k(F, -1), Y = V.k(A, -1), Z = V.cross(X, Y);
   const jw = basis(X, Y, Z, rootW);   // the joint's world bind matrix, scale 1
