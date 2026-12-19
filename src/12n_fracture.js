@@ -35,13 +35,13 @@ for (const [k, key, lo, hi] of [['lvl', 'santa.frxlvl', 1, 2], ['cap', 'santa.fr
 try { const v = localStorage.getItem('santa.frxphys'); if (v === 'OWN' || v === 'OFF' || v === 'RAPIER') FRX.phys = v; } catch (e) {}
 function frxShk(d) { try { shake = Math.max(shake, .35 * Math.max(0, 1 - d / 30)); } catch (e) {} }   /* (Santa) a collapse shakes the camera (Cyanide's shk 'collapse') */
 function frxSkip(cx, cz) { if (!FRX.on) return false; const cs = CH.size; return Math.abs(cx * cs - FRX.C[0]) < 44 + cs / 2 && Math.abs(cz * cs - FRX.C[1]) < 30 + cs / 2; }
-const FRXH = [{ f: 'house_a', x: -14, z: 2 }, { f: 'house_b', x: 1, z: 1 }, { f: 'house_c', x: 15.5, z: 2 }];   /* (Santa, lane G) the three 2128 houses: the colonial, the bungalow, the townhouse */
+const FRXH = [{ f: 'house_a', x: -14, z: 2 }, { f: 'house_b', x: 1, z: 1 }, { f: 'house_c', x: 15.5, z: 2 }, { f: 'house_g', x: 29, z: 2 }];   /* (push c) + the GINGERBREAD cottage */   /* (Santa, lane G) the three 2128 houses: the colonial, the bungalow, the townhouse */
 const FRXT = { SIDING: 0, SHINGLE: 1, BRICK: 2, PAINT: 3, PLASTER: 4, WOOD: 5, TRIM: 6, GLASS: 7, DOOR: 8, CONCRETE: 9, BRICKCUT: 10, FLOOR: 11, GLOWWIN: 12 };
 const FRXWEAK = { glass: 1, trim: 1, shutter: 1, door: 1, ac: 1, pipe: 1, neon: 1, sign: 1, snow: 1, ice: 1 };
 const FRXSND = { wall: 'imp_wood', roof: 'imp_wood', floor: 'imp_wood', trim: 'imp_wood', shutter: 'imp_wood', door: 'imp_wood', post: 'imp_wood', glass: 'imp_glass', found: 'imp_rock', chimney: 'imp_rock' };
 
 // ---------------------------------------------------------------- THE SURFACES: one texture array, 12 layers of 512 px, drawn once (all tinted by the vertex colour)
-function frxAtlas() { if (FRX.atlas) return FRX.atlas; const S = 384, N = 16, data = new Uint8Array(S * S * 4 * N), cv = document.createElement('canvas'); cv.width = cv.height = S;
+function frxAtlas() { if (FRX.atlas) return FRX.atlas; const S = 320, N = 27, data = new Uint8Array(S * S * 4 * N), cv = document.createElement('canvas'); cv.width = cv.height = S;
   const g = cv.getContext('2d', { willReadFrequently: true }); let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
   const grit = (n, a, s0 = 1, s1 = 3, dark = true) => { for (let i = 0; i < n; i++) { const v = dark ? Math.floor(rnd() * 90) : 160 + Math.floor(rnd() * 95); g.fillStyle = `rgba(${v},${v},${v},${a * (.4 + rnd() * .6)})`; const s = s0 + rnd() * (s1 - s0); g.fillRect(rnd() * S, rnd() * S, s, s); } };
   const base = v => { g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(0, 0, S, S); };
@@ -77,6 +77,13 @@ function frxAtlas() { if (FRX.atlas) return FRX.atlas; const S = 384, N = 16, da
     () => { const gr = g.createLinearGradient(0, 0, S, 0); gr.addColorStop(0, '#c8d6e6'); gr.addColorStop(.35, '#ffffff'); gr.addColorStop(.55, '#a9bdd4'); gr.addColorStop(1, '#e2ecf6'); g.fillStyle = gr; g.fillRect(0, 0, S, S);
       for (let i = 0; i < 70; i++) { g.strokeStyle = `rgba(255,255,255,${.15 + rnd() * .3})`; g.lineWidth = 1 + rnd() * 3; const x = rnd() * S; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + rnd() * 10 - 5, S); g.stroke(); } },
     () => { base(120); for (let i = 0; i < 2600; i++) { const v = 70 + Math.floor(rnd() * 150), x = rnd() * S, y = rnd() * S, a = rnd() * 6.3, l = 6 + rnd() * 14; g.strokeStyle = `rgba(${v},${v},${v},.8)`; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); } });
+  // (Santa, lane G, push c) 16-26 = lane C's GINGERBREAD tiles (textures/gingerbread/ginger_atlas_1k.webp: 4 x 4 cells of 256 px, an 8 px gutter): cookie, iced
+  // panel, snowflake, crumb, chocolate shingles, icing drape, candy stripe, peppermint, gumdrop (greyed: the vertex colour tints it), cookie stone, frosted
+  // window. True colour (the houses' vertex colour is white on them), flipped so the image's top is the face's top. No image (offline): flat stand-ins.
+  for (const [ti, fb, grey] of [[0, '#b8743c'], [1, '#b8743c'], [3, '#b8743c'], [4, '#d9b07a'], [5, '#5a3018'], [6, '#f4efe6'], [7, '#e23a3a'], [8, '#e23a3a'], [9, '#cfcfcf', 1], [10, '#9a5e30'], [11, '#ffd27a']])
+    L.push(() => { const im = FRX.ginImg; if (!im) { g.fillStyle = fb; g.fillRect(0, 0, S, S); grit(900, .1, 1, 3); return; }
+      g.save(); g.translate(0, S); g.scale(1, -1); g.drawImage(im, (ti % 4) * 256 + 8, Math.floor(ti / 4) * 256 + 8, 240, 240, 0, 0, S, S); g.restore();
+      if (grey) { const d = g.getImageData(0, 0, S, S), a = d.data; for (let i = 0; i < a.length; i += 4) { const l = Math.min(255, (a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11) * 1.45); a[i] = a[i + 1] = a[i + 2] = l; } g.putImageData(d, 0, 0); } });
   for (let i = 0; i < N; i++) { g.clearRect(0, 0, S, S); L[i](); data.set(g.getImageData(0, 0, S, S).data, i * S * S * 4); }
   const T = new THREE.DataArrayTexture(data, S, S, N); T.format = THREE.RGBAFormat; T.type = THREE.UnsignedByteType; T.colorSpace = THREE.SRGBColorSpace;
   T.wrapS = T.wrapT = THREE.RepeatWrapping; T.minFilter = THREE.LinearMipmapLinearFilter; T.magFilter = THREE.LinearFilter; T.generateMipmaps = true; T.anisotropy = FRX.phone ? 2 : 4; T.needsUpdate = true;
@@ -97,8 +104,8 @@ function frxMat(poseTex, W, tint, self) { const A = frxAtlas(), TN = new THREE.V
     sh.vertexShader = frxPatchV(sh.vertexShader, false);
     sh.fragmentShader = 'uniform highp sampler2DArray uFrxAtlas; uniform vec3 uFrxTint; uniform float uFrxLift, uFrxSelf; varying float vFrxTile; varying vec2 vFrxUv;\n' + sh.fragmentShader
       .replace('#include <map_fragment>', '#include <map_fragment>\n vec4 frxT = texture(uFrxAtlas, vec3(vFrxUv, floor(vFrxTile + .5))); diffuseColor.rgb *= frxT.rgb * (abs(vFrxTile) < .5 ? uFrxTint : vec3(1.));')   /* (pass 4) the facade tinted per building */
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n { float frxL = floor(vFrxTile + .5); totalEmissiveRadiance += diffuseColor.rgb * ((frxL == 12. ? .75 : frxL == 13. ? .1 : 0.) + uFrxLift + uFrxSelf); }')   /* (pass 2) LIT windows, NEON, signs glow */
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = abs(vFrxTile - 7.0) < .5 || abs(vFrxTile - 14.0) < .5 ? .12 : clamp(roughnessFactor * (1.15 - .35 * frxT.g), .35, 1.0);'); };
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n { float frxL = floor(vFrxTile + .5); totalEmissiveRadiance += diffuseColor.rgb * ((frxL == 12. ? .75 : frxL == 13. ? .1 : frxL == 26. ? .85 : 0.) + uFrxLift + uFrxSelf); }')   /* (pass 2) LIT windows, NEON, signs glow */
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = abs(vFrxTile - 7.0) < .5 || abs(vFrxTile - 14.0) < .5 ? .12 : vFrxTile > 19.5 && vFrxTile < 24.5 ? .38 : clamp(roughnessFactor * (1.15 - .35 * frxT.g), .35, 1.0);'); };
   m.customProgramCacheKey = () => 'frx1';
   const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
   d.onBeforeCompile = sh => { sh.uniforms.uFrxPose = { value: poseTex }; sh.uniforms.uFrxW = { value: W }; sh.vertexShader = frxPatchV(sh.vertexShader, false); sh.fragmentShader = 'varying float vFrxTile; varying vec2 vFrxUv;\n' + sh.fragmentShader; };
@@ -109,6 +116,7 @@ function frxPoseTex(n) { const W = 64, H = Math.max(1, Math.ceil(n / W)), a = ne
 // ---------------------------------------------------------------- loading: the glb (Draco) + json per house; the rubble grid; the lawn
 async function frxLoad() { if (FRX.loading || FRX.ready) return; FRX.loading = true; const t0 = performance.now();
   try {
+    await new Promise(res => { const im = new Image(); im.onload = () => { FRX.ginImg = im; res(); }; im.onerror = () => { console.warn('[fracture] no gingerbread atlas'); res(); }; im.src = './textures/gingerbread/ginger_atlas_1k.webp?v=' + BUILD; });   /* (push c) lane C's tiles, before the atlas is drawn */
     frxAtlas(); const ox = FRX.C[0], oz = FRX.C[1];
     const files = {}; for (const D of FRXH) if (!files[D.f]) files[D.f] = Promise.all([fetch('./models/fracture/' + D.f + '.json?v=' + BUILD).then(r => r.json()),   /* each asset ONCE: instances share its geometry (GPU buffers) */
       new Promise((res, rej) => gltfLoader.load('./models/fracture/' + D.f + '.glb?v=' + BUILD, res, undefined, rej))]);

@@ -55,10 +55,12 @@ EPS = 1e-6
 
 # ---------------------------------------------------------------- surfaces: atlas layer + tile size (m per repeat). The runtime draws the layers (12n).
 # (SANTA SLAYS, lane G) the slice-1 (2128) house layers 0-11 + 12 = a warm LIT window (emissive). Cyanide's city set (neon, signs, metal) is not here.
-T = dict(SIDING=0, SHINGLE=1, BRICK=2, PAINT=3, PLASTER=4, WOOD=5, TRIM=6, GLASS=7, DOOR=8, CONCRETE=9, BRICKCUT=10, FLOOR=11, GLOWWIN=12, SNOW=13, ICE=14, NEEDLE=15)  # 13-15: (b) winter
+T = dict(SIDING=0, SHINGLE=1, BRICK=2, PAINT=3, PLASTER=4, WOOD=5, TRIM=6, GLASS=7, DOOR=8, CONCRETE=9, BRICKCUT=10, FLOOR=11, GLOWWIN=12, SNOW=13, ICE=14, NEEDLE=15,  # 13-15: (b) winter
+         G_COOKIE=16, G_ICED=17, G_FLAKE=18, G_CRUMB=19, G_CHOC=20, G_ICING=21, G_CANDY=22, G_MINT=23, G_GUM=24, G_STONE=25, G_WIN=26)  # 16-26: (c) lane C's gingerbread tiles (textures/gingerbread)
 T.update(CLAP=T['SIDING'], SHING=T['SHINGLE'], PDOOR=T['DOOR'], PTRIM=T['TRIM'])  # (Santa) Cyanide pass 4's names for the 2128 house surfaces = the slice-1 layers themselves
-TILE_M = {0: 2.0, 1: 2.0, 2: 1.6, 3: 2.0, 4: 1.2, 5: 1.4, 6: 1.0, 7: 1.0, 8: 1.0, 9: 1.8, 10: 1.0, 11: 1.6, 12: 1.0, 13: 1.6, 14: .5, 15: .6}  # slice 1 (2128) + the lit window
-FIT = {T['GLASS'], T['GLOWWIN'], T['DOOR']}
+TILE_M = {0: 2.0, 1: 2.0, 2: 1.6, 3: 2.0, 4: 1.2, 5: 1.4, 6: 1.0, 7: 1.0, 8: 1.0, 9: 1.8, 10: 1.0, 11: 1.6, 12: 1.0, 13: 1.6, 14: .5, 15: .6, 16: .9, 17: 1.0, 18: 1.0, 19: .6, 20: .6, 21: .35, 22: .5, 23: 1.0, 24: .3, 25: .8, 26: 1.0}  # slice 1 (2128) + the lit window
+FIT = {T['GLASS'], T['GLOWWIN'], T['DOOR'], T['G_ICED'], T['G_FLAKE'], T['G_MINT'], T['G_WIN']}
+FITV = {T['G_ICING']}  # (c) fit across the face's HEIGHT only, square tiles along it (the icing drape runs along a band)
 # (pass 4) the helpers' tiles by style: the CITY set (metal trim, ribbed roofs, roll-shutter slats) or a HOUSE (painted trim, shingles, panelled shutters),
 # + for a house a share of its windows LIT (warm) so it reads at night
 CITYTT = dict(trim=T['TRIM'], roof=T['SHINGLE'], shut=T['DOOR'], glowp=0.0); HOUSETT = dict(trim=T['PTRIM'], roof=T['SHING'], shut=T['PDOOR'], glowp=.42)
@@ -232,7 +234,7 @@ def add_wall(H, axis, plane, t, outer_sign, a0, a1, y0, y1, holes, ext, inn, cor
         H.part(P, kind, {ro: ext, ri: inn}, core, area_per=0.85, small_v=0.014,
                col=[(bounds(P)[0][:], bounds(P)[1][:])])
 
-def add_window(H, axis, plane, t, s, u0, u1, v0, v1, C, mull=True, shutters=None, sill=True, lintel=None, glow=None, roll=None):
+def add_window(H, axis, plane, t, s, u0, u1, v0, v1, C, mull=True, shutters=None, sill=True, lintel=None, glow=None, roll=None, pane=None):
     """frame + glass (+ mullions, sill, shutters, lintel) in the hole u0..u1, v0..v1 of a wall (axis / plane / t / outer sign s as add_wall)"""
     fw, fd = .07, t + .04
     def B(a0, a1, y0, y1, d0, d1):  # d measured outward from the wall's inner face
@@ -248,7 +250,7 @@ def add_window(H, axis, plane, t, s, u0, u1, v0, v1, C, mull=True, shutters=None
     for P in (B(u0, u1, v0, v0 + fw, -.02, fd - .02), B(u0, u1, v1 - fw, v1, -.02, fd - .02), B(u0, u0 + fw, v0 + fw, v1 - fw, -.02, fd - .02), B(u1 - fw, u1, v0 + fw, v1 - fw, -.02, fd - .02)):
         H.part(P, 'trim', {r: trim for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, wood, weak=True, grain='long', area_per=.25, small_v=.004)
     gd = t * .55
-    gl = (T['GLOWWIN'], glow) if glow else (T['GLASS'], C['glass'])
+    gl = pane if pane else (T['GLOWWIN'], glow) if glow else (T['GLASS'], C['glass'])   # (c) pane: a tile of its own (the gingerbread's iced window)
     H.part(B(u0 + fw, u1 - fw, v0 + fw, v1 - fw, gd, gd + .025), 'glass', {r: gl for r in ('+x', '-x', '+z', '-z')}, (T['GLASS'], C['glasscut']),
            weak=True, area_per=.22, small_v=.0006, cluster=.5)
     if mull:
@@ -278,7 +280,7 @@ def add_roof_slab(H, pts, thick, C, oh_dir=None):
     if n.y < 0: n = -n
     P = prism(pts, n * -thick, top_role='b', base_role='a')
     # roles: the original polygon (a) is the top, outward = +n
-    mats = {'a': (TT['roof'], C['roof']), 'b': (T['WOOD'], C['soffit']), 's': (TT['trim'], C['fascia'])}
+    mats = {'a': (getattr(H, 'roofT', None) or TT['roof'], C['roof']), 'b': (T['WOOD'], C['soffit']), 's': (TT['trim'], C['fascia'])}
     lo, hi = bounds(P)
     # her collision: a few stacked boxes under the slope (a box per 0.6 m of rise)
     col = []; ys = [p.y for p in pts]; y0, y1 = min(ys), max(ys); steps = max(1, int((y1 - y0) / .6))
@@ -333,11 +335,12 @@ def add_icicles(H, a, b, n, drop, rng, every=.34):
     for i in range(k):
         if rng.random() < .35: continue
         t = (i + .5 + rng.uniform(-.3, .3)) / k; p = a + (b - a) * t - n * (drop * .5)
-        w = rng.uniform(.035, .06); h = rng.uniform(.12, .5) * (1.0 if rng.random() < .8 else 1.6)
+        w = rng.uniform(.035, .06); h = rng.uniform(.12, .5) * (1.0 if rng.random() < .8 else 1.6) * getattr(H, 'dripk', 1.0)
         base = [V(p.x - w, p.y, p.z - w), V(p.x + w, p.y, p.z - w), V(p.x + w, p.y, p.z + w), V(p.x - w, p.y, p.z + w)]
         tip = V(p.x + rng.uniform(-.01, .01), p.y - h, p.z + rng.uniform(-.01, .01))
         F = [[list(base), 'u']] + [[[base[j], base[(j + 1) % 4], tip], 's'] for j in range(4)]
-        H.part(orient(F), 'ice', {'u': (T['ICE'], ICEC), 's': (T['ICE'], ICEC)}, (T['ICE'], ICEC), weak=True, area_per=.05, small_v=.0004, nbig=1)
+        dr = getattr(H, 'drip', None) or (T['ICE'], ICEC)   # (c) the gingerbread house drips ICING
+        H.part(orient(F), 'ice', {'u': dr, 's': dr}, dr, weak=True, area_per=.05, small_v=.0004, nbig=1)
 def add_wreath(H, cx, cy, z, s=1, r=.24):
     """a wreath hung on the door's face at z (s = which way the face looks): 8 boxes of needles round a ring + a red bow"""
     if not WINTER: return
@@ -545,6 +548,102 @@ def house_c():
     return H
 
 
+
+# ---------------------------------------------------------------- (Santa, lane G, push c) HOUSE G: the GINGERBREAD COTTAGE. The same tool, lane C's tiles
+# (textures/gingerbread: cookie walls, crumb where it breaks, scalloped chocolate shingles, an icing drape, candy-cane corners, peppermints, gumdrops,
+# cookie-stone footing, frosted glowing windows). Its colours are WHITE: lane C's tiles are true colour (the gumdrops' tile is greyed at load and tinted).
+# A front gable over the door (ridge front-to-back), a candy-stripe chimney (lane F's chimney house, later), snow + icing drips from push b.
+def oct_frustum(cx, cz, r0, r1, y0, y1, n=8):
+    a = [V(cx + math.cos(k * 2 * math.pi / n + .39) * r0, y0, cz + math.sin(k * 2 * math.pi / n + .39) * r0) for k in range(n)]
+    b = [V(cx + math.cos(k * 2 * math.pi / n + .39) * r1, y1, cz + math.sin(k * 2 * math.pi / n + .39) * r1) for k in range(n)]
+    F = [[list(a), 'u'], [list(b), 't']] + [[[a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]], 's'] for k in range(n)]
+    return orient(F)
+def add_gumdrop(H, x, y, z, col, r=.13):
+    H.part(oct_frustum(x, z, r, r * .55, y + .002, y + r * 1.25), 'trim', {q: (T['G_GUM'], col) for q in SNOW_ALL}, (T['G_GUM'], col), weak=True, area_per=.05, small_v=.0008, nbig=1)
+def house_g():
+    style(HOUSETT, 61); H = House('house_g', 53)
+    WH = (1, 1, 1)
+    C = dict(trim=hexc('fbf7f0'), paint=hexc('f1dcc0'), plaster=WH, wood=hexc('c08a55'), roof=WH, soffit=hexc('e9cfa8'), fascia=hexc('fbf7f0'),
+             glass=hexc('2a3a48'), glasscut=hexc('f6efe4'), door=hexc('6e3a1c'), conc=WH, stonecut=WH, floor=hexc('b07a48'))
+    H.drip = (T['SNOW'], hexc('fffdf8')); H.dripk = .55   # icing drips under the eaves (shorter than icicles)
+    W, D, t, fb = 7.0, 6.0, .3, .42
+    top = fb + 3.0; pitch = math.radians(52); oh = .45
+    ext = (T['G_COOKIE'], WH); inn = (T['PAINT'], C['paint']); core = (T['G_CRUMB'], WH); stone = (T['G_STONE'], WH)
+    icing = {r: (T['TRIM'], C['trim']) for r in SNOW_ALL}
+    # cookie-stone footing
+    H.part(box(-W / 2 - .08, 0, -D / 2 - .08, W / 2 + .08, fb, D / 2 + .08), 'found', {r: stone for r in SNOW_ALL}, core, area_per=1.4, small_v=.03,
+           col=[((-W / 2 - .08, 0, -D / 2 - .08), (W / 2 + .08, fb, D / 2 + .08))])
+    # walls: front (z+) a door + two windows, back one window, the sides two each
+    wy0, wy1 = fb + .95, fb + 2.15
+    fh = [(-.55, .55, fb, fb + 2.15), (-2.55, -1.45, wy0, wy1), (1.45, 2.55, wy0, wy1)]
+    bh = [(-.6, .6, wy0, wy1)]
+    sh = [(-1.9, -.9, wy0, wy1), (.9, 1.9, wy0, wy1)]
+    add_wall(H, 'x', D / 2, t, +1, -W / 2, W / 2, fb, top, fh, ext, inn, core)
+    add_wall(H, 'x', -D / 2, t, -1, -W / 2, W / 2, fb, top, bh, ext, inn, core)
+    add_wall(H, 'z', W / 2, t, +1, -D / 2 + t, D / 2 - t, fb, top, sh, ext, inn, core)
+    add_wall(H, 'z', -W / 2, t, -1, -D / 2 + t, D / 2 - t, fb, top, sh, ext, inn, core)
+    win = (T['G_WIN'], WH)
+    for h in fh[1:]: add_window(H, 'x', D / 2, t, +1, *h, C, mull=False, pane=win)
+    for h in bh: add_window(H, 'x', -D / 2, t, -1, *h, C, mull=False, pane=win)
+    for h in sh: add_window(H, 'z', W / 2, t, +1, *h, C, mull=False, pane=win); add_window(H, 'z', -W / 2, t, -1, *h, C, mull=False, pane=win)
+    # the door: a chocolate slab in an icing frame
+    d0, d1, dy0, dy1 = fh[0]
+    H.part(box(d0 + .06, dy0, D / 2 - t * .6, d1 - .06, dy1 - .06, D / 2 - t * .6 + .06), 'door', {'+z': (T['DOOR'], C['door']), '-z': (T['DOOR'], C['door'])}, (T['G_CRUMB'], WH), weak=True, grain='y', area_per=.5, small_v=.004)
+    for P in (box(d0, dy0, D / 2 - t - .02, d0 + .07, dy1, D / 2 + .05), box(d1 - .07, dy0, D / 2 - t - .02, d1, dy1, D / 2 + .05), box(d0 - .08, dy1 - .06, D / 2 - t - .02, d1 + .08, dy1 + .12, D / 2 + .05)):
+        H.part(P, 'trim', icing, (T['G_CRUMB'], WH), weak=True, grain='long', area_per=.3, small_v=.004)
+    # CANDY-CANE corners (full height) + the ICING drape along the eave walls' tops
+    for x in (-W / 2, W / 2):
+        for z in (-D / 2, D / 2):
+            sx, sz = (1 if x > 0 else -1), (1 if z > 0 else -1)
+            H.part(box(min(x - sx * .1, x + sx * .08), 0, min(z - sz * .1, z + sz * .08), max(x - sx * .1, x + sx * .08), top + .05, max(z - sz * .1, z + sz * .08)), 'post', {r: (T['G_CANDY'], WH) for r in SNOW_ALL}, (T['G_CRUMB'], WH), grain='y', area_per=.35, small_v=.004)
+    for x, s in ((W / 2, 1), (-W / 2, -1)):
+        H.part(box(min(x, x + s * .05), top - .36, -D / 2 + .1, max(x, x + s * .05), top, D / 2 - .1), 'trim', {r: (T['G_ICING'], WH) for r in SNOW_ALL}, (T['G_CRUMB'], WH), weak=True, grain='z', area_per=.5, small_v=.004)
+    # the ceiling (an attic floor on the wall tops): the chimney stands on it
+    H.part(box(-W / 2 + t, top - .2, -D / 2 + t, W / 2 - t, top, D / 2 - t), 'floor', {'+y': (T['G_COOKIE'], WH), '-y': (T['PAINT'], C['paint'])}, core, grain='x', area_per=1.6, small_v=.02,
+           col=[((-W / 2 + t, top - .2, -D / 2 + t), (W / 2 - t, top, D / 2 - t))])
+    # the GABLES front + back (ridge runs front-to-back), each with an icing drape at its foot
+    rise = (W / 2) * math.tan(pitch); ry = top + rise
+    for z, s in ((D / 2, 1), (-D / 2, -1)):
+        zi = z - s * t
+        base = [V(-W / 2, top, zi), V(W / 2, top, zi), V(0, ry, zi)]
+        H.part(prism(base, V(0, 0, z - zi), top_role='o', base_role='i'), 'wall', {'o': ext, 'i': inn}, core, area_per=.85, small_v=.014,
+               col=[((-W / 2, top, min(z, zi)), (W / 2, top + rise * .5, max(z, zi)))])
+        H.part(box(-W / 2 + .1, top - .36, min(z, z + s * .05), W / 2 - .1, top, max(z, z + s * .05)), 'trim', {r: (T['G_ICING'], WH) for r in SNOW_ALL}, (T['G_CRUMB'], WH), weak=True, grain='x', area_per=.5, small_v=.004)
+    # the roof: chocolate shingles on both slopes, the eaves along the sides (snow + icing drips come with add_roof_slab)
+    e = oh; ey = top - e * math.tan(pitch); zo = D / 2 + .4
+    Cr = dict(C); Cr['roof'] = WH; Cr['soffit'] = hexc('8a5a32'); Cr['fascia'] = hexc('fbf7f0')
+    H.roofT = T['G_CHOC']
+    for s in (1, -1):
+        add_roof_slab(H, [V(s * (W / 2 + e), ey, zo), V(s * (W / 2 + e), ey, -zo), V(0, ry + .1, -zo), V(0, ry + .1, zo)], .17, Cr)
+    H.roofT = None
+    H.part(box(-.15, ry - .02, -zo - .02, .15, ry + .2, zo + .02), 'trim', icing, (T['G_CRUMB'], WH), weak=True, grain='z', area_per=.8, small_v=.006)
+    # GUMDROPS along the ridge + by the steps
+    gum = [hexc(c) for c in ('e8333a', '3fbf5a', 'f2c22e', '9b4fd6', 'ff8a2a', 'ff6fae')]
+    for k in range(9): add_gumdrop(H, 0, ry + .2, -zo + .3 + k * (2 * zo - .6) / 8, gum[k % len(gum)])
+    for k, (x, z) in enumerate(((-1.15, D / 2 + .35), (-1.2, D / 2 + .85), (1.15, D / 2 + .35), (1.2, D / 2 + .85))): add_gumdrop(H, x, 0, z, gum[(k + 2) % len(gum)], r=.17)   # lining the path
+    # PLAQUES: a peppermint on the front gable, iced panels between the side windows, a snowflake on the back
+    def plaque(x0, x1, y0, y1, z0, z1, tile, axis='z'):
+        H.part(box(x0, y0, z0, x1, y1, z1), 'trim', {r: (tile, WH) for r in SNOW_ALL} | ({'+y': (T['G_COOKIE'], WH), '-y': (T['G_COOKIE'], WH)}), (T['G_CRUMB'], WH), weak=True, area_per=.3, small_v=.003)
+    pm = top + rise * .42
+    plaque(-.42, .42, pm - .42, pm + .42, D / 2, D / 2 + .05, T['G_MINT'])
+    plaque(-.55, .55, top + rise * .3, top + rise * .3 + 1.1, -D / 2 - .05, -D / 2, T['G_FLAKE'])
+    for x, s in ((W / 2, 1), (-W / 2, -1)):
+        x0, x1 = (x, x + .05) if s > 0 else (x - .05, x)
+        plaque(x0, x1, wy0 - .05, wy1 + .05, -.55, .55, T['G_ICED'])
+    # the CHIMNEY: a candy-stripe stack through the right slope (lane F's chimney house, later)
+    cx0, cx1, cz0, cz1 = 1.1, 1.8, -1.6, -.9
+    H.part(box(cx0, top, cz0, cx1, ry + .9, cz1), 'chimney', {r: (T['G_CANDY'], WH) for r in SNOW_ALL}, core, area_per=.6, small_v=.012,
+           col=[((cx0, top, cz0), (cx1, ry + .9, cz1))])
+    H.part(box(cx0 - .07, ry + .9, cz0 - .07, cx1 + .07, ry + 1.04, cz1 + .07), 'trim', icing, (T['G_CRUMB'], WH), weak=True, area_per=.5, small_v=.004)
+    # steps: two cookie-stone slabs
+    pz = D / 2 + .08
+    for k in range(2):
+        H.part(box(-.85, 0, pz + k * .34, .85, fb * (2 - k) / 2, pz + .34 + k * .34), 'found', {r: stone for r in SNOW_ALL}, core, area_per=1.0, small_v=.02,
+               col=[((-.85, 0, pz + k * .34), (.85, fb * (2 - k) / 2, pz + .34 + k * .34))])
+    winter_caps(H); add_wreath(H, (d0 + d1) / 2, dy1 - .62, D / 2 - t * .6 + .06)
+    if WINTER: add_snow_top(H, -.83, pz + .36, .83, pz + .66, fb / 2, .05)
+    return H
+
 # ---------------------------------------------------------------- fracture one house
 GRAIN = {'x': (0.35, 1, 1), 'y': (1, 0.35, 1), 'z': (1, 1, 0.35)}
 
@@ -641,6 +740,9 @@ def uv_of(p, n, tile, fit=None):
     if abs(n.y) > .95: u, v = V(1, 0, 0), V(0, 0, 1)
     else:
         u = V(0, 1, 0).cross(n).normalized(); v = n.cross(u).normalized()
+    if fit and tile in FITV:
+        (u0, u1, v0, v1) = fit; h = max(1e-6, v1 - v0)
+        return ((p.dot(u) - u0) / h, (p.dot(v) - v0) / h)
     if fit:
         (u0, u1, v0, v1) = fit
         return ((p.dot(u) - u0) / max(1e-6, u1 - u0), (p.dot(v) - v0) / max(1e-6, v1 - v0))
@@ -676,7 +778,7 @@ def emit(M, P, part, chunk, origin, rng, orig=None):
     jit = rng.uniform(.93, 1.05)
     for vs, role in P:
         n = face_normal(vs).normalized(); tile, colr = surface(part, role)
-        fit = fit_rect(part, orig or P, n) if tile in FIT and role != 'cut' else None
+        fit = fit_rect(part, orig or P, n) if (tile in FIT or tile in FITV) and role != 'cut' else None
         j = jit * (rng.uniform(.9, 1.04) if role == 'cut' else 1.0)
         M.face(vs, n, tile, colr, chunk, origin, fit, j)
 
@@ -761,7 +863,7 @@ def write_glb(path, meshes):
 if __name__ == '__main__':
     os.makedirs(WORK, exist_ok=True); os.makedirs(OUT, exist_ok=True)
     want = [a for a in sys.argv[1:] if not a.startswith('-')]
-    for Hf in (house_a, house_b, house_c):
+    for Hf in (house_a, house_b, house_c, house_g):
         if want and Hf.__name__ not in want: continue
         H, intact, big, small, meta = build(Hf)
         write_glb(os.path.join(WORK, H.name + '.glb'), [('intact', intact), ('big', big), ('small', small)])

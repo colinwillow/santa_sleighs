@@ -24,7 +24,9 @@ Three one-line hooks in lane A's files: the melee sweep (`09_combat` melSweep), 
 
 ## Surfaces (atlas layers, drawn at load in 12n frxAtlas)
 0 siding (tinted per house) · 1 shingles · 2 brick · 3 paint · 4 broken plaster · 5 wood · 6 trim · 7 glass · 8 panelled door · 9 concrete ·
-10 broken brick · 11 floor boards · 12 a warm lit window (emissive) · 13 SNOW · 14 ICE · 15 fir NEEDLES. 16 layers x 384 px = 12 MB.
+10 broken brick · 11 floor boards · 12 a warm lit window (emissive) · 13 SNOW · 14 ICE · 15 fir NEEDLES ·
+16-26 lane C's GINGERBREAD tiles, read at load from `textures/gingerbread/ginger_atlas_1k.webp` (cookie, iced panel, snowflake, crumb, chocolate
+shingles, icing drape, candy stripe, peppermint, gumdrop (greyed + tinted), cookie stone, frosted window (glows)). 27 layers x 320 px = 14 MB.
 
 ## Winter (push b)
 Real geometry, each a WEAK part (held by what it lies on, never holding): a snow layer on every roof slab (porch roofs too), snow on every
@@ -32,7 +34,13 @@ sill, chimney top, the townhouse's flat roof + parapet caps; icicles along every
 In houses.py: `add_snow_poly` / `add_snow_top` / `add_icicles` / `add_wreath` / `winter_caps`. `python3 tools/fracture/houses.py --summer` builds them bare.
 Frames: `images/feedback/frx_winter_*.jpg`.
 
+## The gingerbread cottage (push c, `house_g`)
+The same tool, lane C's tiles: cookie walls (crumb where they break), a front gable over the door with a peppermint, chocolate shingles under
+snow, icing drips under the eaves (the icicles in icing), an icing drape round the top, candy-cane corners, frosted glowing windows, iced /
+snowflake plaques, a chocolate door with a wreath, gumdrops along the ridge and the path, cookie-stone footing + steps, a candy-stripe
+CHIMNEY on an attic floor. Standing to the right of the townhouse in `?sb=fracture`. Its colours are white (lane C's tiles are true colour).
+Later: lane F's chimney house could be this one (down the chimney AND blow it apart) -- ask the producer first. Frame: `images/feedback/frx_gingerbread.jpg`.
+
 ## Next (the brief)
-(c) a GINGERBREAD house from the same tool (lane C's palette, `docs/GINGERBREAD_BLOCKS.md`) ·
 (d) a few on real city lots (Cyanide CITY_GRID 2b: a lot holds a block building OR a fractured house), frame time on a mid phone budget.
 Later: furniture inside, snowy streets; the gingerbread house as lane F's chimney house (ask the producer first).

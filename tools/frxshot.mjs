@@ -38,7 +38,7 @@ try {
       if (wide) { cam.position.set(H.x + 2, 9, zf + 22); cam.lookAt(H.x, 2.5, H.z); } else { cam.position.set(H.x + 7.5, 3.0, zf + 11); cam.lookAt(H.x - .5, 4.8, H.z); } const f = wide ? 62 : 62; if (cam.fov !== f) { cam.fov = f; cam.updateProjectionMatrix(); } }; }, [i, !!wide]);
   if (arg('eval')) { await stand(0); await W(2500); console.log('EVAL', JSON.stringify(await page.evaluate(arg('eval')))); await shot('probe'); process.exitCode = 0; throw 'done'; }
   const rows = [];
-  for (const i of [0, 1, 2]) {
+  for (const i of (await page.evaluate(() => JAX.frx.houses.map((H, i) => i)))) {
     await stand(i); await W(1500); await page.evaluate(() => window.__fs.frames.splice(0)); await W(1000);
     const calm = await hud(); await shot(`h${i}_intact`);
     await page.evaluate(i => { const H = JAX.frx.houses[i]; JAX.frxBlast(H.x - 1.2, 1.2, H.z + H.J.hi[2] - .6, 2.6, 1.2); }, i);
