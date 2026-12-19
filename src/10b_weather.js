@@ -128,7 +128,8 @@ const wxRainTick = dt => { const M = WXC.snowy ? 'CLEAR' : WXC.mode, on = M !== 
 // ---- the SNOW (SANTA b139, lane C): flakes + ground mist. Tunables per mode; wind gusts on a slow two-sine clock.
 const WXN = { box: new THREE.Vector3(30, 18, 30), flakes: { SNOW: 2400, BLIZZARD: 5200 }, fall: { SNOW: 1.25, BLIZZARD: 2.6 }, wind: { SNOW: [.6, 2.6], BLIZZARD: [5, 7.5] },
   size: { SNOW: 1, BLIZZARD: .85 }, stretch: { SNOW: 0, BLIZZARD: 1.8 }, sway: .45, fogK: { SNOW: .86, BLIZZARD: .5 }, dark: { SNOW: 0, BLIZZARD: .35 },
-  mist: 34, mistBox: 56, mistK: { SNOW: 1, BLIZZARD: 1.6 }, gustT: [.17, .41], k: 0, bz: 0, t: 0, gust: 0, fk: 1 };
+  mist: 14, mistBox: 56,   /* (b196, cost) 34 -> 14 puffs, smaller: big soft quads are pure overdraw on a phone */
+  mistK: { SNOW: 1, BLIZZARD: 1.6 }, gustT: [.17, .41], k: 0, bz: 0, t: 0, gust: 0, fk: 1 };
 const WXNU = { uT: { value: 0 }, uCam: { value: new THREE.Vector3() }, uB: { value: WXN.box }, uVel: { value: new THREE.Vector3(0, -1.2, 0) }, uNight: { value: 0 }, uK: { value: 0 },
   uSz: { value: 1 }, uStr: { value: 0 }, uSw: { value: WXN.sway }, uMB: { value: WXN.mistBox }, uMK: { value: 0 } };
 const wxSnow = (() => { const N = WXN.flakes.BLIZZARD, g = new THREE.InstancedBufferGeometry(), P = new THREE.PlaneGeometry(1, 1); g.index = P.index; g.setAttribute('position', P.attributes.position);
@@ -156,7 +157,7 @@ const wxMist = (() => { const N = WXN.mist, g = new THREE.InstancedBufferGeometr
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: WXNU, transparent: true, depthWrite: false, fog: false,
     vertexShader: `attribute vec4 aS; uniform float uT, uMB; uniform vec3 uCam, uVel; varying vec2 vU; varying float vA;
       void main() { vec2 dr = vec2(uVel.x, uVel.z) * .35 * uT, rel = mod(aS.xz * uMB + dr - uCam.xz + uMB * .5, uMB) - uMB * .5;
-        vec3 p = vec3(uCam.x + rel.x, .25 + aS.y * .9, uCam.z + rel.y); float s = 6. + aS.w * 7.;
+        vec3 p = vec3(uCam.x + rel.x, .25 + aS.y * .9, uCam.z + rel.y); float s = 5. + aS.w * 4.;
         vec4 mv = viewMatrix * vec4(p, 1.); mv.xy += position.xy * vec2(s, s * .38);
         vU = position.xy + .5; vA = smoothstep(uMB * .5, uMB * .28, length(rel)) * smoothstep(3., 9., -mv.z) * (.6 + .4 * sin(uT * .2 + aS.x * 20.));
         gl_Position = projectionMatrix * mv; }`,

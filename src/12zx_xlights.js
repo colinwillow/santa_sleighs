@@ -11,6 +11,8 @@
 //       (WORLD metres, or LOCAL to `parent`, an Object3D the string then follows every frame -- it breaks away, it moves, the bulbs go with it; a parent
 //       taken out of the scene or hidden hides its strings). scheme: 'classic' | 'warm' | 'candy' | 'blue' | [hex, hex, ...]. spacing: m between bulbs
 //       (.25). sag: m the string dips between two points (.06). house: any key -- the house this string belongs to, for setState (default: its own id).
+//   XLIGHTS.addLoop(points, o) | addWindow(centre, w, h, normal, o) | addEaves(min, max, o) | addPorch(a, b, h, o): the same, shaped for a house (closed outline /
+//       a frame round a window or door / the 4 top edges of a box / scalloped swags between two posts)
 //   XLIGHTS.remove(id) / XLIGHTS.removeHouse(house)
 //   XLIGHTS.setState(house, state)   'on' | 'off' | 'safe' | 'sieged' | 'cursed' | 'delivered'   (XLIGHTS.stateOf(house); clearState(house) = back to automatic)
 //   XLIGHTS.cityHouse(sid) -> the house key of a city building (its structure id), so a lane can set the state of a building it found by sid
@@ -19,20 +21,20 @@
 // from the first, then a chase + a sparkle burst | OFF = dark. Each bulb carries its house's state + when it changed (aS). Perf LOOK: XMAS LIGHTS ON / OFF
 // (santa.xlights). Debug: JAX.XL (.stat()).
 const XL = { on: (() => { try { return localStorage.getItem('santa.xlights') !== '0'; } catch (e) { return true; } })(),
-  cap: 30000, per: 2, minH: 2.5, out: .04, down: .07, sag: .09, span: 1, size: .15, sizeFar: .008, scanMs: 500, glow: 3, day: .55,
+  cap: 30000, per: 2, minH: 2.5, out: .04, down: .07, sag: .09, span: 1, size: .13, minPx: 3, lodPx: 5.5, scanMs: 500, glow: 2.3, day: .6,
   schemes: [[0xff2a2a, 0x22ff4a, 0xffd28a], [0xffcf86, 0xffd9a0, 0xffc070], [0xff2a2a, 0xfff2e6], [0xff2a2a, 0x22ff4a, 0xffd28a, 0x3aa0ff]],
   schemeN: { classic: 0, warm: 1, candy: 2, blue: 3 },
   schemeW: [.5, .25, .15, .1],   /* how often each scheme is picked for a city house (classic RGW, warm white, candy, classic + blue) */
   ST: { on: 0, off: 1, safe: 2, sieged: 3, cursed: 4, delivered: 5 },
   auto: true, autoMs: 1000, siegeR: 8, cursedP: .07, manual: new Set(), lastAuto: 0, autoN: {},   /* SLICE 3: the city's houses pick their own state (xlAuto) */
   sets: new Map(), ext: new Map(), state: new Map(), extId: 1, n: 0, dirty: false, t: 0, last: 0, scans: 0, mesh: null };
-const XLU = { uT: { value: 0 }, uNight: { value: 0 }, uK: { value: 1 }, uS: { value: new THREE.Vector2(XL.size, XL.sizeFar) } };
+const XLU = { uT: { value: 0 }, uNight: { value: 0 }, uK: { value: 1 }, uS: { value: new THREE.Vector2(XL.size, XL.minPx) }, uPx: { value: 1000 } };   /* uPx: screen pixels per metre at 1 m (from the drawing buffer + fov) */
 { const N = XL.cap, g = new THREE.InstancedBufferGeometry(), P = new THREE.PlaneGeometry(1, 1); g.index = P.index; g.setAttribute('position', P.attributes.position);
   g.setAttribute('aP', new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3).setUsage(THREE.DynamicDrawUsage));
   g.setAttribute('aC', new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4).setUsage(THREE.DynamicDrawUsage));   /* rgb + its own phase */
   g.setAttribute('aS', new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3).setUsage(THREE.DynamicDrawUsage)); g.instanceCount = 0;   /* state, when it was set, its order along the string */
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: XLU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide,
-    vertexShader: `attribute vec3 aP; attribute vec4 aC; attribute vec3 aS; uniform float uT; uniform vec2 uS; varying vec2 vU; varying vec3 vC; varying float vB;
+    vertexShader: `attribute vec3 aP; attribute vec4 aC; attribute vec3 aS; uniform float uT, uPx; uniform vec2 uS; varying vec2 vU; varying vec3 vC; varying float vB;
       float xh(float n) { return fract(sin(n) * 43758.5453); }
       void main() { vec4 mv = viewMatrix * vec4(aP, 1.); float d = -mv.z, ph = aC.a, st = aS.x, age = uT - aS.y, ord = aS.z; vec3 col = aC.rgb;
         float b = .74 + .26 * sin(uT * (.9 + ph * 1.6) + ph * 40.);   /* each bulb's own slow twinkle */
@@ -44,13 +46,17 @@ const XLU = { uT: { value: 0 }, uNight: { value: 0 }, uK: { value: 1 }, uS: { va
         else if (st > 3.5 && st < 4.5) { col = mix(vec3(.4, 1., .12), vec3(.7, .12, 1.), step(.5, fract(ord * .5))); float p = .5 + .5 * sin(uT * .9 - ord * .14); b = .12 + 1.15 * p * p; }   /* CURSED: sickly green / purple, a slow pulse rolling along */
         else if (st > 4.5) { float on = smoothstep(0., .25, age - ord * .025), chase = step(.62, fract(ord * .2 - uT * 1.5)), burst = exp(-age * 1.1) * (.5 + .5 * sin(uT * 31. + ph * 20.));
           b = on * (1.05 + .55 * chase + 2.6 * burst); }                                                   /* DELIVERED: lights up bulb by bulb, then a chase + a sparkle burst */
-        vB = b; vC = col; vU = position.xy + .5;
-        mv.xy += position.xy * (uS.x + d * uS.y) * step(.001, b);   /* a dark bulb draws nothing; a far one grows a little so it never drops under a pixel */
+        /* (b196, his phone: "long smeared white bars") SIZE BY PIXELS: a real ~11 cm bulb, never under uS.y px -- and when the bulbs of a string would crowd
+           closer than ${XL.lodPx} px apart, every other one goes (then 3 of 4), so far strings stay a row of DOTS instead of overlapping into a bar */
+        float ppm = uPx / max(d, .1), gap = ${(CELL / XL.per).toFixed(3)} * ppm;
+        float keep = gap > ${XL.lodPx.toFixed(1)} ? 1. : gap > ${(XL.lodPx / 2).toFixed(1)} ? step(fract(ord * .5), .25) : step(fract(ord * .25), .1);
+        b *= keep; vB = b; vC = col; vU = position.xy + .5;
+        mv.xy += position.xy * max(uS.x, uS.y / ppm) * step(.001, b);   /* a dark bulb draws nothing */
         gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `uniform float uNight, uK; varying vec2 vU; varying vec3 vC; varying float vB;
       void main() { vec2 q = vU - .5; float r2 = dot(q, q) * 4.; if (r2 > 1.) discard;
-        float core = exp(-r2 * 7.), halo = exp(-r2 * 2.2) * .55;
-        vec3 c = vC * (core * 2.2 + halo) + vec3(1.) * core * core * .6;   /* the hot white heart of the bulb */
+        float core = exp(-r2 * 6.), halo = exp(-r2 * 3.) * .35;
+        vec3 c = vC * (core * 1.9 + halo) + vec3(1.) * core * core * .22;   /* the COLOUR carries it; only a small white heart (more white bloomed every string to a white bar) */
         gl_FragColor = vec4(c * vB * uK * mix(${XL.day.toFixed(2)}, 1., uNight) * ${XL.glow.toFixed(2)}, 1.); }` }));
   m.frustumCulled = false; m.renderOrder = 6; m.visible = XL.on; scene.add(m); XL.mesh = m; }
 const xlHash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -74,7 +80,7 @@ function xlScan() { if (typeof structs === 'undefined' || (typeof GF !== 'undefi
   for (const sid of XL.sets.keys()) if (!structs.has(sid) || !structs.get(sid).size) { XL.sets.delete(sid); ch = true; }
   if (ch) XL.dirty = true; XL.scans++; }
 /* an API string: its bulbs laid along the polyline (local to its parent when it has one) */
-const _xlV = new THREE.Vector3();
+const _xlV = new THREE.Vector3(), _xlB = new THREE.Vector2();
 function xlLay(E) { const pts = E.pts, pal = E.pal, out = [], M = E.parent ? E.parent.matrixWorld : null; let along = 0;
   for (let i = 0; i + 1 < pts.length; i++) { const a = pts[i], b = pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); if (L < 1e-4) continue;
     const n = Math.max(1, Math.round(L / E.spacing));
@@ -93,6 +99,7 @@ function xlFollow() { for (const E of XL.ext.values()) { if (!E.parent) continue
     if (E.parent.matrixWorld.elements.join() !== E.sig) { xlLay(E); XL.dirty = true; } } }
 function xlTick(dt) { if (!XL.mesh) return; XL.mesh.visible = XL.on && !(typeof selecting !== 'undefined' && selecting); if (!XL.mesh.visible) return;
   XL.t += dt; XLU.uT.value = XL.t; XLU.uNight.value = typeof TIME !== 'undefined' ? TIME.f : 1;
+  try { renderer.getDrawingBufferSize(_xlB); XLU.uPx.value = _xlB.y / (2 * Math.tan((camera.fov || 50) * Math.PI / 360)); } catch (e) {}
   const now = performance.now(); if (now - XL.last > XL.scanMs) { XL.last = now; try { xlScan(); } catch (e) { console.warn('xlights', e); } }
   if (XL.auto && now - XL.lastAuto > XL.autoMs) { XL.lastAuto = now; try { xlAuto(); } catch (e) { console.warn('xlights auto', e); } }
   if (XL.ext.size) try { xlFollow(); } catch (e) {} if (XL.dirty) xlUpload(); }
@@ -117,6 +124,16 @@ const XLIGHTS = window.XLIGHTS = {
   addString(points, o = {}) { const id = XL.extId++, pts = (points || []).map(p => Array.isArray(p) ? [+p[0], +p[1], +p[2]] : [p.x, p.y, p.z]);
     const E = { id, pts, pal: xlPal(o.scheme || 'classic'), house: o.house != null ? o.house : 'x' + id, parent: o.parent || null, spacing: Math.max(.05, o.spacing || .25), sag: o.sag ?? .06, hidden: false };
     xlLay(E); XL.ext.set(id, E); XL.dirty = true; return id; },
+  /* shapes for real houses (lane G's neighbourhood): each returns an id like addString; same options (+ parent: the coords are then local to it) */
+  addLoop(points, o = {}) { const P = (points || []).map(p => Array.isArray(p) ? p : [p.x, p.y, p.z]); return P.length ? this.addString(P.concat([P[0]]), o) : 0; },   /* a closed outline */
+  addWindow(c, w, h, n = [0, 0, 1], o = {}) { const C = Array.isArray(c) ? c : [c.x, c.y, c.z], N = Array.isArray(n) ? n : [n.x, n.y, n.z], up = [0, 1, 0];   /* a frame round a window / door: centre, width, height, its outward normal */
+    let rx = up[1] * N[2] - up[2] * N[1], rz = up[0] * N[1] - up[1] * N[0], ry = up[2] * N[0] - up[0] * N[2]; const L = Math.hypot(rx, ry, rz) || 1; rx /= L; ry /= L; rz /= L;
+    const off = o.out ?? .04, cx = C[0] + N[0] * off, cy = C[1] + N[1] * off, cz = C[2] + N[2] * off, hw = w / 2, hh = h / 2, pt = (a, b) => [cx + rx * a, cy + b, cz + rz * a];
+    return this.addLoop([pt(-hw, -hh), pt(hw, -hh), pt(hw, hh), pt(-hw, hh)], Object.assign({ sag: 0, spacing: .18 }, o)); },
+  addEaves(min, max, o = {}) { const a = Array.isArray(min) ? min : [min.x, min.y, min.z], b = Array.isArray(max) ? max : [max.x, max.y, max.z], e = o.out ?? .05, y = b[1] - (o.down ?? .06);   /* the 4 top edges of a box (a roof line, a porch roof) */
+    return this.addLoop([[a[0] - e, y, a[2] - e], [b[0] + e, y, a[2] - e], [b[0] + e, y, b[2] + e], [a[0] - e, y, b[2] + e]], Object.assign({ sag: .07, spacing: .3 }, o)); },
+  addPorch(a, b, h, o = {}) { const A = Array.isArray(a) ? a : [a.x, a.y, a.z], B = Array.isArray(b) ? b : [b.x, b.y, b.z], n = Math.max(1, Math.round(Math.hypot(B[0] - A[0], B[2] - A[2]) / (o.drop || 1.2))), P = [];   /* swags between posts: a scalloped line from a to b, h above them */
+    for (let i = 0; i <= n; i++) { const u = i / n; P.push([A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u + (h || 0), A[2] + (B[2] - A[2]) * u]); } return this.addString(P, Object.assign({ sag: .16, spacing: .22 }, o)); },
   remove(id) { if (XL.ext.delete(id)) XL.dirty = true; },
   removeHouse(house) { for (const [id, E] of XL.ext) if (E.house === house) XL.ext.delete(id); XL.dirty = true; },
   setState(house, state) { const s = typeof state === 'number' ? state : XL.ST[String(state).toLowerCase()]; if (s == null) return; XL.manual.add(house); const cur = XL.state.get(house);

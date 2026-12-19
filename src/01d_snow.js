@@ -50,12 +50,12 @@ float snN(vec2 p) { vec2 i = floor(p), q = fract(p); q = q * q * (3. - 2. * q);
   C.normal_fragment_maps += `
 #ifdef STANDARD
 float snS0 = 0.0; vec3 snC0 = vec3(0.0); float snGl0 = 0.0, snUp0 = 0.0;
-if (vSnK > .5) {
-  vec3 snWN = normalize((vec4(normal, 0.0) * viewMatrix).xyz);
-  float snA = snN(vSnW.xz * 1.3) * .65 + snN(vSnW.xz * 5.1 + 7.3) * .35;
+vec3 snWN = vSnK > .5 ? normalize((vec4(normal, 0.0) * viewMatrix).xyz) : vec3(0.0);
+if (vSnK > .5 && snWN.y > ${f(SNOWC.cap[0] - SNOWC.edge * .5)}) {   /* (b196, cost) walls + undersides can't hold snow: they skip all of it (no noise) */
+  float snA = snN(vSnW.xz * 2.1);   /* (b196) one octave (was two) */
   float snCap = smoothstep(${f(SNOWC.cap[0])}, ${f(SNOWC.cap[1])}, snWN.y + (snA - .5) * ${f(SNOWC.edge)});
   float snG = 1.0 - smoothstep(${f(SNOWC.groundY)}, ${f(SNOWC.groundY + SNOWC.groundBand)}, vSnW.y);
-  float snD = snN(vSnW.xz * ${f(SNOWC.driftScale)} + snN(vSnW.xz * ${f(SNOWC.driftScale * .37)}) * 2.2) * .75 + snA * .25;
+  float snD = snG > .001 ? snN(vSnW.xz * ${f(SNOWC.driftScale)} + snA * 1.6) * .75 + snA * .25 : 0.0;   /* (b196) one noise, warped by snA (was a nested pair), and only at street level */
   float snS = snCap * mix(1.0, smoothstep(${f(SNOWC.drift[0])}, ${f(SNOWC.drift[1])}, snD), snG);
   vec3 snC = vec3(${SNOWC.col.map(f).join(', ')}) * (.94 + .12 * snA); float snGl = 1.0;
   #ifdef SNOW_GROUND
