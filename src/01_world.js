@@ -1327,6 +1327,7 @@ function updateChunks() {
   for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) {
     const cx = pcx + dx, cz = pcz + dz;
     if (hubStrip(cx, cz)) continue;   /* (build 619) only the plus's cross is authored */
+    if (typeof FRX !== 'undefined' && FRX.on && frxSkip(cx, cz)) continue;   /* (lane G, 12n FRACTURE) the lot is the houses' */
     if (typeof TER !== 'undefined' && TER.on && terSkip(cx, cz)) continue;   /* (12h TERRITORY) only the map's plus is generated */
     if (chunks.has(cx + ',' + cz)) continue;
     const d = Math.hypot(cx * cs - P.pos.x, cz * cs - P.pos.z), dl = Math.hypot(cx * cs - ax, cz * cs - az);

@@ -1,0 +1,32 @@
+# FRACTURE HOUSES (lane G)
+
+Real-geometry houses that blow apart, from Cyanide (`colinwillow/jax`): the code is its newest (`src/12n_fracture.js` at head: pass 2-4 bug
+fixes + CRUMBLE collapse), the LOOK is its slice 1 (build 2128, commit 3de3f88): the clapboard colonial (red door, green shutters, brick
+chimney), the hip-roof bungalow, the brick townhouse. No neon strips, no signs, no city set. Warm lit windows stay.
+
+## Play it
+SANDBOXES > FRACTURE HOUSES (`?sb=fracture&go=1`). Gatling, milk jugs, the sleigh's bombs, melee, the slam and the slide tackle all break them.
+Top-left HUD: bodies / debris / chunks / draws / tris / frame ms / physics ms + RESET. Perf MISC: FRACTURE LEVEL / caps / lifetime / PHYSICS / COLLAPSE.
+
+## Files
+| file | what |
+|---|---|
+| `src/12n_fracture.js` | the runtime (one shader, chunk poses in a float texture, support graph, Rapier + the light solver, CRUMBLE) + the hooks at its end |
+| `tools/fracture/houses.py` | the offline fracture (plain `python3`, no Blender needed): the houses as convex parts, Voronoi at two levels, the json |
+| `tools/fracture/build.sh` | houses.py + Draco (`GT=.../gltf-transform`, or npx) -> `models/fracture/house_{a,b,c}.{glb,json}` |
+| `tools/frxshot.mjs` | headless frames + numbers per house (`--rapier=DIR` serves rapier3d-compat 0.21 locally when jsDelivr is blocked) |
+
+## Hooks (how the rest of the game reaches it)
+Only in `?sb=fracture` (off the sandbox nothing is wrapped). 12n WRAPS lane A's functions instead of adding lines to them:
+`explode` -> frxBlast (rockets, grenades, MILK JUGS, the SLEIGH's bombs + crash, barrels), `bulletHit` -> frxShot (the GATLING's rounds, every gun),
+`slamImpact` / `slideTackle` -> frxImpact, `solidAt` / `laserTouch` / `wSolid` -> frxAt (standing chunks stop rockets, jugs, rays), `update` -> frxTick.
+Three one-line hooks in lane A's files: the melee sweep (`09_combat` melSweep), the city lot skip (`01_world` updateChunks), the SANDBOXES row (`10_update`).
+
+## Surfaces (atlas layers, drawn at load in 12n frxAtlas)
+0 siding (tinted per house) · 1 shingles · 2 brick · 3 paint · 4 broken plaster · 5 wood · 6 trim · 7 glass · 8 panelled door · 9 concrete ·
+10 broken brick · 11 floor boards · 12 a warm lit window (emissive). 13 layers x 384 px = 9.7 MB.
+
+## Next (the brief)
+(b) snow on the roofs + sills, winter dressing · (c) a GINGERBREAD house from the same tool (lane C's palette, `docs/GINGERBREAD_BLOCKS.md`) ·
+(d) a few on real city lots (Cyanide CITY_GRID 2b: a lot holds a block building OR a fractured house), frame time on a mid phone budget.
+Later: furniture inside, snowy streets; the gingerbread house as lane F's chimney house (ask the producer first).

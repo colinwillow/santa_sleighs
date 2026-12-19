@@ -670,6 +670,7 @@ function melSweep(m) {
     { const dh = typeof drnMelee === 'function' ? drnMelee(a, b, m, push) : null; if (dh) { at.copy(dh); hit++; hm = 'metal'; } } /* (1138) a hostile DRONE (12c) */
     { if (typeof hbMelee === 'function' && !m.hitT.has(HB) && hbMelee(b, push)) { m.hitT.set(HB, m.t); at.copy(b); hit++; hm = 'metal'; } } /* (Dec 9) her melee knocks the helper robot (05w) */
     { const CC = craneAt(b, .15); if (CC && !m.hitT.has(CC)) { m.hitT.set(CC, m.t); craneHurt(CC, CR.melee, b.clone()); at.copy(b); hit++; hm = 'metal'; } } // (build 202) the crane (05c)
+    if (typeof FRX !== 'undefined' && FRX.on && !m.hitT.has(FRX)) { const fn = frxImpact(b, sword ? .5 : m.sm ? .75 : .55, m.fin || m.sm ? 1.5 : 1, push); if (fn) { m.hitT.set(FRX, m.t); at.copy(b); cut += Math.min(4, fn); hm = hm || 'stone'; } }   /* (lane G, 12n) the fractured houses take his melee */
     { const HV = hiveAt(b, .15); if (HV && !m.hitT.has(HV)) { m.hitT.set(HV, m.t); hiveHurt(HV, 3, b.clone()); at.copy(b); hit++; hm = 'robot'; } } // (build 216) the hive (05d)
     // the blocks it passes through (the sword cuts; fists knock out a few)
     for (let s = 0; s <= 2; s++) { const q = _k.copy(a).lerp(b, s / 2), R = sword ? .32 : .24;

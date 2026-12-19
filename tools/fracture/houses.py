@@ -1,0 +1,700 @@
+# FRACTURE SANDBOX houses, pre-fractured OFFLINE (Colin, Dec 17: "houses that look like normal houses and blow apart into huge numbers of varied pieces,
+# SANTA SLAYS (lane G): Cyanide's tool (colinwillow/jax, pass 4) cut down to the three 2128 houses, their own slice-1 surfaces, no neon / signs.
+# Runs on plain python3 (the mathutils fallback below); Draco via gltf-transform in build.sh.
+# still running on a phone"). Run headless under the Blender pipeline's Python (bpy 5.3, blender-addons/pipeline/setup.sh):
+#     /home/user/arp/bl/bin/python tools/fracture/houses.py            (writes work/fracture/house_*.glb + models/fracture/house_*.json)
+#     bash tools/fracture/build.sh                                     (the above + Draco via gltf-transform -> models/fracture/house_*.glb)
+# WHAT IT MAKES, per house:
+#   - the house as normal meshes: convex PARTS (wall pieces between the openings, gables, roof slabs, floors, trim, frames, sills, glass, door, shutters,
+#     posts, chimney, foundation, steps), each face with its own surface (outside siding / brick, inside paint, the cut core: plaster / brick / wood / glass)
+#   - LEVEL 1 (big chunks): every part cut into Voronoi cells (seeds by area; wood stretched along its grain so it splinters)
+#   - LEVEL 2 (small chunks): every big chunk cut AGAIN into its own Voronoi cells
+#   - the cut faces get the part's CORE surface (broken plaster, broken brick, raw wood, concrete, glass)
+#   - a SUPPORT GRAPH over the big chunks: who touches whom (same-part cell faces + part-to-part contact), who stands on the ground, which parts are
+#     WEAK (glass, trim, shutters: they are held, they never hold anything up)
+# THE CELL CUT is a convex clipper (each part is convex, so each Voronoi cell is the part clipped by the bisector half-spaces of its nearer seeds -- the
+# same algorithm as Blender's Cell Fracture add-on, which is not in the bpy module build). mathutils from Blender does the vector maths.
+# OUTPUT (one glb, three meshes, ONE primitive each; every face a fan of its own corners, flat normals):
+#   intact  -- the unbroken house, house space
+#   big     -- the level-1 chunks, each vertex RELATIVE to its chunk's centre; _CHUNK = the chunk id
+#   small   -- the level-2 chunks, the same; ordered by parent big chunk (and the big chunks by a Morton code of their centre, so a blast's chunks lie
+#              in one short index range: the runtime draws only that range of the small mesh)
+#   attributes: POSITION, TEXCOORD_0 (no normals: flat-shaded at runtime) (metres / the surface's tile size), COLOR_0 (tint, baked ground darkening), _TILE (the atlas layer), _CHUNK
+#   the json: per big chunk: centre, box, volume, part, neighbours, anchored, its small range; per small: centre, half size, volume; per part: kind,
+#   weak, collision boxes for her (stepped for the roofs).
+import json, math, os, random, struct, sys
+try:
+    import bpy  # noqa: F401  (the pipeline's headless Blender: proves we run where the brief says)
+    from mathutils import Vector
+except Exception:  # plain python fallback (same maths)
+    Vector = None
+if Vector is None:
+    class Vector(tuple):
+        def __new__(c, v): return tuple.__new__(c, (float(v[0]), float(v[1]), float(v[2])))
+        def __add__(a, b): return Vector((a[0] + b[0], a[1] + b[1], a[2] + b[2]))
+        def __sub__(a, b): return Vector((a[0] - b[0], a[1] - b[1], a[2] - b[2]))
+        def __mul__(a, s): return Vector((a[0] * s, a[1] * s, a[2] * s))
+        __rmul__ = __mul__
+        def __truediv__(a, s): return Vector((a[0] / s, a[1] / s, a[2] / s))
+        def __neg__(a): return Vector((-a[0], -a[1], -a[2]))
+        def dot(a, b): return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+        def cross(a, b): return Vector((a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]))
+        @property
+        def length(a): return math.sqrt(a.dot(a))
+        def normalized(a): l = a.length or 1.0; return a / l
+        @property
+        def x(a): return a[0]
+        @property
+        def y(a): return a[1]
+        @property
+        def z(a): return a[2]
+V = lambda x, y, z: Vector((x, y, z))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+WORK = os.path.join(ROOT, 'work', 'fracture'); OUT = os.path.join(ROOT, 'models', 'fracture')
+EPS = 1e-6
+
+# ---------------------------------------------------------------- surfaces: atlas layer + tile size (m per repeat). The runtime draws the layers (12n).
+# (SANTA SLAYS, lane G) the slice-1 (2128) house layers 0-11 + 12 = a warm LIT window (emissive). Cyanide's city set (neon, signs, metal) is not here.
+T = dict(SIDING=0, SHINGLE=1, BRICK=2, PAINT=3, PLASTER=4, WOOD=5, TRIM=6, GLASS=7, DOOR=8, CONCRETE=9, BRICKCUT=10, FLOOR=11, GLOWWIN=12)
+T.update(CLAP=T['SIDING'], SHING=T['SHINGLE'], PDOOR=T['DOOR'], PTRIM=T['TRIM'])  # (Santa) Cyanide pass 4's names for the 2128 house surfaces = the slice-1 layers themselves
+TILE_M = {0: 2.0, 1: 2.0, 2: 1.6, 3: 2.0, 4: 1.2, 5: 1.4, 6: 1.0, 7: 1.0, 8: 1.0, 9: 1.8, 10: 1.0, 11: 1.6, 12: 1.0}  # slice 1 (2128) + the lit window
+FIT = {T['GLASS'], T['GLOWWIN'], T['DOOR']}
+# (pass 4) the helpers' tiles by style: the CITY set (metal trim, ribbed roofs, roll-shutter slats) or a HOUSE (painted trim, shingles, panelled shutters),
+# + for a house a share of its windows LIT (warm) so it reads at night
+CITYTT = dict(trim=T['TRIM'], roof=T['SHINGLE'], shut=T['DOOR'], glowp=0.0); HOUSETT = dict(trim=T['PTRIM'], roof=T['SHING'], shut=T['PDOOR'], glowp=.42)
+TT = dict(CITYTT); GLOWRNG = random.Random(3)
+def style(tt, seed=3):
+    TT.clear(); TT.update(tt); GLOWRNG.seed(seed)  # these map 0..1 across the part's own face
+
+def hexc(h): h = h.lstrip('#'); return (int(h[0:2], 16) / 255, int(h[2:4], 16) / 255, int(h[4:6], 16) / 255)
+
+# ---------------------------------------------------------------- convex polytopes: a list of faces [verts (CCW from outside), role]
+def poly_centroid(P):
+    pts = [v for f in P for v in f[0]]; s = V(0, 0, 0)
+    for p in pts: s = s + p
+    return s / max(1, len(pts))
+
+def face_normal(vs):
+    n = V(0, 0, 0)
+    for i in range(len(vs)):  # Newell
+        a, b = vs[i], vs[(i + 1) % len(vs)]
+        n = n + V((a.y - b.y) * (a.z + b.z), (a.z - b.z) * (a.x + b.x), (a.x - b.x) * (a.y + b.y))
+    return n
+
+def orient(P):
+    c = poly_centroid(P); out = []
+    for vs, role in P:
+        n = face_normal(vs); fc = V(0, 0, 0)
+        for v in vs: fc = fc + v
+        fc = fc / len(vs)
+        if n.dot(fc - c) < 0: vs = list(reversed(vs))
+        out.append([vs, role])
+    return out
+
+def box(x0, y0, z0, x1, y1, z1):
+    a = [V(x0, y0, z0), V(x1, y0, z0), V(x1, y1, z0), V(x0, y1, z0), V(x0, y0, z1), V(x1, y0, z1), V(x1, y1, z1), V(x0, y1, z1)]
+    F = [([0, 3, 7, 4], '-x'), ([1, 5, 6, 2], '+x'), ([0, 4, 5, 1], '-y'), ([3, 2, 6, 7], '+y'), ([0, 1, 2, 3], '-z'), ([4, 7, 6, 5], '+z')]
+    return orient([[[a[i] for i in f], r] for f, r in F])
+
+def prism(base, ext, top_role='b', base_role='a', side_role='s'):
+    """base: planar convex polygon (list of Vectors); ext: extrusion vector"""
+    top = [p + ext for p in base]; n = len(base)
+    F = [[list(base), base_role], [list(top), top_role]]
+    for i in range(n): F.append([[base[i], base[(i + 1) % n], top[(i + 1) % n], top[i]], side_role])
+    return orient(F)
+
+def volume(P):
+    c = poly_centroid(P); vol = 0.0
+    for vs, _ in P:
+        for i in range(1, len(vs) - 1):
+            vol += (vs[0] - c).dot((vs[i] - c).cross(vs[i + 1] - c)) / 6.0
+    return abs(vol)
+
+def bounds(P):
+    pts = [v for f in P for v in f[0]]
+    return V(min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)), V(max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts))
+
+def clip(P, n, d, cut_role):
+    """keep n.x <= d; returns the clipped polytope (or None) and the new cap face"""
+    out, cap = [], []
+    for vs, role in P:
+        res = []; m = len(vs)
+        for i in range(m):
+            a, b = vs[i], vs[(i + 1) % m]; da, db = n.dot(a) - d, n.dot(b) - d
+            if da <= EPS: res.append(a)
+            if (da < -EPS and db > EPS) or (da > EPS and db < -EPS):
+                t = da / (da - db); q = a + (b - a) * t; res.append(q); cap.append(q)
+            elif abs(da) <= EPS: cap.append(a)
+        # drop near-duplicate verts
+        r2 = []
+        for p in res:
+            if not r2 or (p - r2[-1]).length > 1e-5: r2.append(p)
+        if len(r2) > 1 and (r2[0] - r2[-1]).length <= 1e-5: r2.pop()
+        if len(r2) >= 3 and face_normal(r2).length > 1e-9: out.append([r2, role])
+    if not out: return None
+    # the cap: the points on the plane, sorted round their centre
+    pts = []
+    for p in cap:
+        if all((p - q).length > 1e-5 for q in pts): pts.append(p)
+    if len(pts) >= 3:
+        c = V(0, 0, 0)
+        for p in pts: c = c + p
+        c = c / len(pts); u = (pts[0] - c).normalized(); w = n.cross(u)
+        pts.sort(key=lambda p: math.atan2((p - c).dot(w), (p - c).dot(u)))
+        if face_normal(pts).dot(n) < 0: pts.reverse()
+        if face_normal(pts).length > 1e-9: out.append([pts, cut_role])
+    if len(out) < 4: return None
+    return out
+
+def cells(P, seeds, metric, cut_role):
+    """Voronoi cells of the seeds inside convex P (metric: per-axis stretch; the bisector of an anisotropic metric is still a plane)"""
+    M = metric; res = []
+    for i, s in enumerate(seeds):
+        C = P; order = sorted(range(len(seeds)), key=lambda j: ((seeds[j] - s).x * M[0]) ** 2 + ((seeds[j] - s).y * M[1]) ** 2 + ((seeds[j] - s).z * M[2]) ** 2)
+        for j in order:
+            if j == i: continue
+            t = seeds[j]; dv = t - s
+            # plane: |M(x-s)|^2 <= |M(x-t)|^2  ->  2 (M^2 (t-s)) . x <= |Mt|^2 - |Ms|^2
+            n = V(dv.x * M[0] ** 2, dv.y * M[1] ** 2, dv.z * M[2] ** 2) * 2.0
+            d = (t.x ** 2 - s.x ** 2) * M[0] ** 2 + (t.y ** 2 - s.y ** 2) * M[1] ** 2 + (t.z ** 2 - s.z ** 2) * M[2] ** 2
+            ln = n.length
+            if ln < 1e-12: continue
+            n2, d2 = n / ln, d / ln
+            # early out: the plane is past every vertex of the cell
+            if all(n2.dot(v) - d2 <= 1e-7 for f in C for v in f[0]):
+                # all of this cell lies on the keep side; farther seeds (in metric order) may still cut, but once the half-distance in metric
+                # space passes the cell's radius in metric space nothing farther can
+                rad = max(math.sqrt(((v - s).x * M[0]) ** 2 + ((v - s).y * M[1]) ** 2 + ((v - s).z * M[2]) ** 2) for f in C for v in f[0])
+                if math.sqrt((dv.x * M[0]) ** 2 + (dv.y * M[1]) ** 2 + (dv.z * M[2]) ** 2) / 2 > rad: break
+                continue
+            C = clip(C, n2, d2, cut_role)
+            if C is None: break
+        if C is not None and volume(C) > 1e-6: res.append((i, C))
+    return res
+
+def seeds_in(P, n, rng, cluster=0.0):
+    lo, hi = bounds(P); out = []; tries = 0
+    planes = []
+    for vs, _ in P:
+        nn = face_normal(vs).normalized(); planes.append((nn, nn.dot(vs[0])))
+    hubs = [V(rng.uniform(lo.x, hi.x), rng.uniform(lo.y, hi.y), rng.uniform(lo.z, hi.z)) for _ in range(2)]
+    while len(out) < n and tries < n * 400:
+        tries += 1
+        if cluster > 0 and rng.random() < cluster:  # some seeds clustered: varied sizes (a few big slabs + a spray of small)
+            h = hubs[rng.randrange(len(hubs))]; sz = hi - lo
+            p = h + V(rng.gauss(0, sz.x * .12), rng.gauss(0, sz.y * .12), rng.gauss(0, sz.z * .12))
+        else:
+            p = V(rng.uniform(lo.x, hi.x), rng.uniform(lo.y, hi.y), rng.uniform(lo.z, hi.z))
+        if all(nn.dot(p) - d < -1e-4 for nn, d in planes): out.append(p)
+    return out
+
+# ---------------------------------------------------------------- the house builder
+class House:
+    def __init__(s, name, seed):
+        s.name = name; s.parts = []; s.rng = random.Random(seed)
+    dens = 1.0   # (mixed styles) a section's chunk-size multiplier: the tower's upper shell breaks into bigger pieces
+    anchor = False  # (mixed styles) every part added while set holds the object up (a floating platform's core, a carrier's engines)
+    def part(s, P, kind, mats, core, weak=False, grain=None, area_per=0.9, small_v=0.016, col=None, cluster=0.25, nbig=None, anchor=None):
+        """mats: role -> (tile, colour); core: (tile, colour) for the cut faces"""
+        s.parts.append(dict(P=P, kind=kind, mats=mats, core=core, weak=weak, grain=grain, area_per=area_per * s.dens, small_v=small_v * s.dens, col=col, cluster=cluster, nbig=nbig, anchor=s.anchor if anchor is None else anchor))
+
+def wall_pieces(a0, a1, y0, y1, holes):
+    """a 1-D wall from a0..a1 (along its own axis), y0..y1, with rectangular holes [(h0, h1, hy0, hy1)] -> solid rectangles"""
+    xs = sorted(set([a0, a1] + [h[0] for h in holes] + [h[1] for h in holes]))
+    out = []
+    for i in range(len(xs) - 1):
+        u0, u1 = xs[i], xs[i + 1]
+        if u1 - u0 < 1e-4: continue
+        gaps = sorted([(h[2], h[3]) for h in holes if h[0] <= u0 + 1e-6 and h[1] >= u1 - 1e-6])
+        y = y0
+        for g0, g1 in gaps:
+            if g0 > y + 1e-4: out.append((u0, u1, y, g0))
+            y = max(y, g1)
+        if y1 > y + 1e-4: out.append((u0, u1, y, y1))
+    # merge vertical neighbours of the same height band into wide pieces (fewer slivers)
+    out.sort(key=lambda r: (r[2], r[3], r[0]))
+    merged = []
+    for r in out:
+        if merged and abs(merged[-1][2] - r[2]) < 1e-6 and abs(merged[-1][3] - r[3]) < 1e-6 and abs(merged[-1][1] - r[0]) < 1e-6:
+            m = merged[-1]; merged[-1] = (m[0], r[1], m[2], m[3])
+        else: merged.append(r)
+    return merged
+
+def add_wall(H, axis, plane, t, outer_sign, a0, a1, y0, y1, holes, ext, inn, core, kind='wall'):
+    """axis 'x': the wall runs along x, its outer face at z = plane (+outer_sign); 'z': runs along z, outer face at x = plane"""
+    for (u0, u1, v0, v1) in wall_pieces(a0, a1, y0, y1, holes):
+        if axis == 'x':
+            z0, z1 = (plane - t, plane) if outer_sign > 0 else (plane, plane + t)
+            P = box(u0, v0, z0, u1, v1, z1); ro, ri = ('+z', '-z') if outer_sign > 0 else ('-z', '+z')
+        else:
+            x0, x1 = (plane - t, plane) if outer_sign > 0 else (plane, plane + t)
+            P = box(x0, v0, u0, x1, v1, u1); ro, ri = ('+x', '-x') if outer_sign > 0 else ('-x', '+x')
+        H.part(P, kind, {ro: ext, ri: inn}, core, area_per=0.85, small_v=0.014,
+               col=[(bounds(P)[0][:], bounds(P)[1][:])])
+
+def add_window(H, axis, plane, t, s, u0, u1, v0, v1, C, mull=True, shutters=None, sill=True, lintel=None, glow=None, roll=None):
+    """frame + glass (+ mullions, sill, shutters, lintel) in the hole u0..u1, v0..v1 of a wall (axis / plane / t / outer sign s as add_wall)"""
+    fw, fd = .07, t + .04
+    def B(a0, a1, y0, y1, d0, d1):  # d measured outward from the wall's inner face
+        if axis == 'x':
+            zi = plane - t if s > 0 else plane + t
+            za, zb = (zi + d0, zi + d1) if s > 0 else (zi - d1, zi - d0)
+            return box(a0, y0, za, a1, y1, zb)
+        xi = plane - t if s > 0 else plane + t
+        xa, xb = (xi + d0, xi + d1) if s > 0 else (xi - d1, xi - d0)
+        return box(xa, y0, a0, xb, y1, a1)
+    trim = (TT['trim'], C['trim']); wood = (T['WOOD'], C['wood'])
+    if glow is None and TT['glowp'] and GLOWRNG.random() < TT['glowp']: glow = hexc(GLOWRNG.choice(['ffd27a', 'ffc266', 'ffe0a0', 'ffb36b']))   # a lit room
+    for P in (B(u0, u1, v0, v0 + fw, -.02, fd - .02), B(u0, u1, v1 - fw, v1, -.02, fd - .02), B(u0, u0 + fw, v0 + fw, v1 - fw, -.02, fd - .02), B(u1 - fw, u1, v0 + fw, v1 - fw, -.02, fd - .02)):
+        H.part(P, 'trim', {r: trim for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, wood, weak=True, grain='long', area_per=.25, small_v=.004)
+    gd = t * .55
+    gl = (T['GLOWWIN'], glow) if glow else (T['GLASS'], C['glass'])
+    H.part(B(u0 + fw, u1 - fw, v0 + fw, v1 - fw, gd, gd + .025), 'glass', {r: gl for r in ('+x', '-x', '+z', '-z')}, (T['GLASS'], C['glasscut']),
+           weak=True, area_per=.22, small_v=.0006, cluster=.5)
+    if mull:
+        cu, cv = (u0 + u1) / 2, (v0 + v1) / 2
+        H.part(B(cu - .025, cu + .025, v0 + fw, v1 - fw, gd + .025, gd + .06), 'trim', {r: trim for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, wood, weak=True, grain='long', area_per=.3, small_v=.003)
+        H.part(B(u0 + fw, cu - .025, cv - .025, cv + .025, gd + .025, gd + .06), 'trim', {r: trim for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, wood, weak=True, grain='long', area_per=.3, small_v=.003)
+        H.part(B(cu + .025, u1 - fw, cv - .025, cv + .025, gd + .025, gd + .06), 'trim', {r: trim for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, wood, weak=True, grain='long', area_per=.3, small_v=.003)
+    if sill:
+        H.part(B(u0 - .08, u1 + .08, v0 - .06, v0, -.02, t + .12), 'trim', {r: trim for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, wood, weak=True, grain='long', area_per=.3, small_v=.004)
+    if lintel:
+        H.part(B(u0 - .1, u1 + .1, v1, v1 + .22, t - .02, t + .04), 'trim', {r: lintel for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['CONCRETE'], C['stonecut']), weak=True, area_per=.25, small_v=.006)
+    if roll:  # a ROLL SHUTTER part-way down over the opening (its box + the housing on top)
+        k = roll
+        H.part(B(u0 - .02, u1 + .02, v1 - (v1 - v0) * k, v1, t + .01, t + .05), 'shutter', {r: (T['DOOR'], C['shutter']) for r in ('+x', '-x', '+z', '-z')} | {r: (T['TRIM'], C['shutter']) for r in ('+y', '-y')},
+               (T['TRIM'], C['metalcut']), weak=True, grain='x', area_per=.4, small_v=.004)
+        H.part(B(u0 - .06, u1 + .06, v1, v1 + .2, t, t + .2), 'trim', {r: (T['TRIM'], C['metal']) for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['TRIM'], C['metalcut']), weak=True, grain='x', area_per=.5, small_v=.004)
+    if shutters:
+        w = (u1 - u0) * .42
+        for a0, a1 in ((u0 - w - .04, u0 - .04), (u1 + .04, u1 + w + .04)):
+            H.part(B(a0, a1, v0, v1, t, t + .04), 'shutter', {r: (TT['shut'], shutters) for r in ('+x', '-x', '+z', '-z')} | {r: (T['WOOD'], shutters) for r in ('+y', '-y')},
+                   wood, weak=True, grain='y', area_per=.35, small_v=.003)
+
+def add_roof_slab(H, pts, thick, C, oh_dir=None):
+    """pts: the roof's TOP polygon (convex, planar); the slab hangs thick below it"""
+    n = face_normal(pts).normalized()
+    if n.y < 0: n = -n
+    P = prism(pts, n * -thick, top_role='b', base_role='a')
+    # roles: the original polygon (a) is the top, outward = +n
+    mats = {'a': (TT['roof'], C['roof']), 'b': (T['WOOD'], C['soffit']), 's': (TT['trim'], C['fascia'])}
+    lo, hi = bounds(P)
+    # her collision: a few stacked boxes under the slope (a box per 0.6 m of rise)
+    col = []; ys = [p.y for p in pts]; y0, y1 = min(ys), max(ys); steps = max(1, int((y1 - y0) / .6))
+    for k in range(steps):
+        yk0 = y0 + (y1 - y0) * k / steps; yk1 = y0 + (y1 - y0) * (k + 1) / steps
+        # the slab's horizontal extent above yk0: the polygon's points at heights >= yk0, projected
+        sub = [p for p in pts if p.y >= yk0 - 1e-6]
+        for i in range(len(pts)):
+            a, b = pts[i], pts[(i + 1) % len(pts)]
+            if (a.y - yk0) * (b.y - yk0) < 0: t = (yk0 - a.y) / (b.y - a.y); sub.append(a + (b - a) * t)
+        if len(sub) < 2: continue
+        col.append(((min(p.x for p in sub), yk0 - thick, min(p.z for p in sub)), (max(p.x for p in sub), yk1, max(p.z for p in sub))))
+    H.part(P, 'roof', mats, (T['WOOD'], C['wood']), grain='slope', area_per=1.1, small_v=.012, col=col)
+
+def add_gable(H, x, t, outer_sign, zl, zr, y0, apex_z, apex_y, C, ext):
+    """a triangular gable wall at x (outer face) from z = zl..zr at y0 up to the apex"""
+    xi = x - t if outer_sign > 0 else x + t
+    base = [V(xi, y0, zl), V(xi, y0, zr), V(xi, apex_y, apex_z)]
+    P = prism(base, V(x - xi, 0, 0), top_role='o', base_role='i')
+    H.part(P, 'wall', {'o': ext, 'i': (T['PAINT'], C['paint'])}, (T['PLASTER'], C['plaster']), area_per=.85, small_v=.014,
+           col=[((min(xi, x), y0, zl), (max(xi, x), y0 + (apex_y - y0) * .5, zr))])
+
+def finish(H):
+    return H
+
+# ---------------------------------------------------------------- HOUSE A: the two-storey colonial (clapboard, gable roof, porch, chimney, shutters)
+def house_a():
+    style(HOUSETT, 49); H = House('house_a', 11)
+    C = dict(siding=hexc('a9c4d6'), trim=hexc('f2efe6'), paint=hexc('e8dcc8'), plaster=hexc('c8bca8'), wood=hexc('b48a5e'), roof=hexc('4d4f57'), soffit=hexc('e9e4d8'),
+             fascia=hexc('f2efe6'), glass=hexc('2a3a48'), glasscut=hexc('8fb4c4'), door=hexc('8c2a24'), shutter=hexc('2f4a3a'), brick=hexc('9a4a36'), brickcut=hexc('c0644a'),
+             conc=hexc('a6a39c'), stonecut=hexc('c9c5bc'), floor=hexc('9c6f45'))
+    W, D, t, fb = 8.4, 6.6, .24, .45  # width (x), depth (z), wall, foundation height
+    st = 2.8; top = fb + 2 * st; pitch = math.radians(36); oh = .4
+    ext = (T['CLAP'], C['siding']); inn = (T['PAINT'], C['paint']); core = (T['PLASTER'], C['plaster'])
+    conc = (T['CONCRETE'], C['conc'])
+    # foundation (concrete) + ground floor + upper floor
+    H.part(box(-W / 2 - .06, 0, -D / 2 - .06, W / 2 + .06, fb, D / 2 + .06), 'found', {r: conc for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['CONCRETE'], C['stonecut']), area_per=1.6, small_v=.03,
+           col=[((-W / 2 - .06, 0, -D / 2 - .06), (W / 2 + .06, fb, D / 2 + .06))])
+    H.part(box(-W / 2 + t, fb + st - .22, -D / 2 + t, W / 2 - t, fb + st, D / 2 - t), 'floor', {'+y': (T['FLOOR'], C['floor']), '-y': (T['PAINT'], C['soffit'])}, (T['WOOD'], C['wood']),
+           grain='x', area_per=1.5, small_v=.02, col=[((-W / 2 + t, fb + st - .22, -D / 2 + t), (W / 2 - t, fb + st, D / 2 - t))])
+    # front (z+): door centre, a window each side; upper: 3 windows
+    wy0, wy1 = fb + .85, fb + 2.25; uy0, uy1 = fb + st + .75, fb + st + 2.15
+    fh = [(-.5, .5, fb, fb + 2.15), (-3.0, -1.9, wy0, wy1), (1.9, 3.0, wy0, wy1), (-3.0, -1.9, uy0, uy1), (-.55, .55, uy0, uy1), (1.9, 3.0, uy0, uy1)]
+    bh = [(-3.0, -1.9, wy0, wy1), (1.9, 3.0, wy0, wy1), (-.5, .5, wy0 + .3, wy1), (-3.0, -1.9, uy0, uy1), (1.9, 3.0, uy0, uy1)]
+    sh = [(-1.6, -.6, wy0, wy1), (.9, 1.9, wy0, wy1), (-.5, .5, uy0, uy1)]
+    add_wall(H, 'x', D / 2, t, +1, -W / 2, W / 2, fb, top, fh, ext, inn, core)
+    add_wall(H, 'x', -D / 2, t, -1, -W / 2, W / 2, fb, top, bh, ext, inn, core)
+    add_wall(H, 'z', W / 2, t, +1, -D / 2 + t, D / 2 - t, fb, top, sh, ext, inn, core)
+    add_wall(H, 'z', -W / 2, t, -1, -D / 2 + t, D / 2 - t, fb, top, [h for h in sh if h[0] > 0], ext, inn, core)
+    for h in fh[1:]: add_window(H, 'x', D / 2, t, +1, *h, C, shutters=C['shutter'])
+    for h in bh: add_window(H, 'x', -D / 2, t, -1, *h, C, mull=h[1] - h[0] > .9)
+    for h in sh: add_window(H, 'z', W / 2, t, +1, *h, C)
+    for h in [h for h in sh if h[0] > 0]: add_window(H, 'z', -W / 2, t, -1, *h, C)
+    # the door: slab + frame + transom trim
+    d0, d1, dy0, dy1 = fh[0]
+    H.part(box(d0 + .06, dy0, D / 2 - t * .6, d1 - .06, dy1 - .06, D / 2 - t * .6 + .06), 'door', {'+z': (T['PDOOR'], C['door']), '-z': (T['PDOOR'], C['door'])}, (T['WOOD'], C['wood']), weak=True, grain='y', area_per=.5, small_v=.004)
+    for P in (box(d0, dy0, D / 2 - t - .02, d0 + .06, dy1, D / 2 + .05), box(d1 - .06, dy0, D / 2 - t - .02, d1, dy1, D / 2 + .05), box(d0 - .08, dy1 - .06, D / 2 - t - .02, d1 + .08, dy1 + .12, D / 2 + .06)):
+        H.part(P, 'trim', {r: (T['PTRIM'], C['trim']) for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['WOOD'], C['wood']), weak=True, grain='long', area_per=.3, small_v=.004)
+    # corner boards + the frieze board under the eaves
+    for x in (-W / 2, W / 2):
+        for z in (-D / 2, D / 2):
+            sx, sz = (1 if x > 0 else -1), (1 if z > 0 else -1)
+            H.part(box(min(x, x + sx * .05), fb, min(z - sz * .16, z + sz * .05), max(x, x + sx * .05), top, max(z - sz * .16, z + sz * .05)), 'trim', {r: (T['PTRIM'], C['trim']) for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['WOOD'], C['wood']), weak=True, grain='y', area_per=.6, small_v=.004)
+    for z, s in ((D / 2, 1), (-D / 2, -1)):
+        H.part(box(-W / 2 - .05, top - .28, min(z, z + s * .04), W / 2 + .05, top, max(z, z + s * .04)), 'trim', {r: (T['PTRIM'], C['trim']) for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['WOOD'], C['wood']), weak=True, grain='x', area_per=.6, small_v=.004)
+    # gables (x ends) + roof (ridge along x)
+    rise = (D / 2) * math.tan(pitch); ry = top + rise
+    for x, s in ((W / 2, 1), (-W / 2, -1)):
+        add_gable(H, x, t, s, -D / 2, D / 2, top, 0, ry, C, ext)
+    e = oh; ey = top - e * math.tan(pitch); xo = W / 2 + .35
+    for s in (1, -1):
+        add_roof_slab(H, [V(-xo, ey, s * (D / 2 + e)), V(xo, ey, s * (D / 2 + e)), V(xo, ry + .1, s * -.0), V(-xo, ry + .1, s * -.0)], .17, C)
+    H.part(box(-xo - .02, ry - .02, -.14, xo + .02, ry + .2, .14), 'trim', {r: (T['SHING'], C['roof']) for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['WOOD'], C['wood']), weak=True, grain='x', area_per=.8, small_v=.006)
+    # chimney (brick, outside the -x gable, through the overhang) + cap
+    cx0, cx1 = -W / 2 - .62, -W / 2 - .02
+    H.part(box(cx0, 0, -.5, cx1, ry + 1.0, .5), 'chimney', {r: (T['BRICK'], C['brick']) for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['BRICKCUT'], C['brickcut']), area_per=.7, small_v=.012,
+           col=[((cx0, 0, -.5), (cx1, ry + 1.0, .5))])
+    H.part(box(cx0 - .06, ry + 1.0, -.56, cx1 + .06, ry + 1.14, .56), 'trim', {r: conc for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['CONCRETE'], C['stonecut']), weak=True, area_per=.5, small_v=.004)
+    # porch: deck, 2 posts, beam, a shed roof
+    pz = D / 2 + 1.55
+    H.part(box(-1.5, fb - .2, D / 2 + .06, 1.5, fb - .02, pz + .1), 'floor', {'+y': (T['FLOOR'], C['floor'])}, (T['WOOD'], C['wood']), grain='x', area_per=1.0, small_v=.01, col=[((-1.5, 0, D / 2), (1.5, fb - .02, pz + .1))])
+    for x in (-1.3, 1.3):
+        H.part(box(x - .08, fb - .02, pz - .16, x + .08, fb + 2.55, pz), 'post', {r: (T['PTRIM'], C['trim']) for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['WOOD'], C['wood']), grain='y', area_per=.35, small_v=.003)
+    H.part(box(-1.55, fb + 2.55, pz - .2, 1.55, fb + 2.75, pz + .04), 'post', {r: (T['PTRIM'], C['trim']) for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['WOOD'], C['wood']), grain='x', area_per=.5, small_v=.004)
+    add_roof_slab(H, [V(-1.75, fb + 2.75, pz + .3), V(1.75, fb + 2.75, pz + .3), V(1.75, fb + 3.35, D / 2 + .02), V(-1.75, fb + 3.35, D / 2 + .02)], .12, C)
+    for k in range(3):  # steps
+        H.part(box(-.9, 0, pz + .1 + k * .32, .9, (fb - .02) * (3 - k) / 3, pz + .42 + k * .32), 'found', {r: conc for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['CONCRETE'], C['stonecut']), area_per=.6, small_v=.01,
+               col=[((-.9, 0, pz + .1 + k * .32), (.9, (fb - .02) * (3 - k) / 3, pz + .42 + k * .32))])
+    return H
+
+# ---------------------------------------------------------------- HOUSE B: the bungalow (one storey, hip roof, a long porch, picture window)
+def house_b():
+    style(HOUSETT, 49); H = House('house_b', 23)
+    C = dict(siding=hexc('a7b58f'), trim=hexc('efe9dc'), paint=hexc('efe2c9'), plaster=hexc('c9bda9'), wood=hexc('b98d60'), roof=hexc('5b4436'), soffit=hexc('ece6d8'),
+             fascia=hexc('efe9dc'), glass=hexc('283846'), glasscut=hexc('94b8c8'), door=hexc('2c4f6e'), shutter=hexc('6a3e2a'), brick=hexc('8e4636'), brickcut=hexc('bf6650'),
+             conc=hexc('a3a097'), stonecut=hexc('c8c3b8'), floor=hexc('a07448'))
+    W, D, t, fb = 9.6, 7.2, .24, .5
+    top = fb + 3.0; ext = (T['CLAP'], C['siding']); inn = (T['PAINT'], C['paint']); core = (T['PLASTER'], C['plaster']); conc = (T['CONCRETE'], C['conc'])
+    H.part(box(-W / 2 - .06, 0, -D / 2 - .06, W / 2 + .06, fb, D / 2 + .06), 'found', {r: (T['BRICK'], C['brick']) for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['BRICKCUT'], C['brickcut']), area_per=1.4, small_v=.03,
+           col=[((-W / 2 - .06, 0, -D / 2 - .06), (W / 2 + .06, fb, D / 2 + .06))])
+    wy0, wy1 = fb + .8, fb + 2.3
+    fh = [(1.2, 2.1, fb, fb + 2.2), (-3.8, -1.0, wy0 - .1, wy1), (2.9, 3.9, wy0, wy1)]
+    bh = [(-3.6, -2.6, wy0, wy1), (-.6, .4, wy0 + .4, wy1), (2.2, 3.4, wy0, wy1)]
+    sh = [(-2.2, -1.2, wy0, wy1), (1.0, 2.0, wy0, wy1)]
+    add_wall(H, 'x', D / 2, t, +1, -W / 2, W / 2, fb, top, fh, ext, inn, core)
+    add_wall(H, 'x', -D / 2, t, -1, -W / 2, W / 2, fb, top, bh, ext, inn, core)
+    add_wall(H, 'z', W / 2, t, +1, -D / 2 + t, D / 2 - t, fb, top, sh, ext, inn, core)
+    add_wall(H, 'z', -W / 2, t, -1, -D / 2 + t, D / 2 - t, fb, top, sh, ext, inn, core)
+    add_window(H, 'x', D / 2, t, +1, *fh[1], C, mull=True)  # the picture window
+    add_window(H, 'x', D / 2, t, +1, *fh[2], C, shutters=C['shutter'])
+    for h in bh: add_window(H, 'x', -D / 2, t, -1, *h, C)
+    for h in sh: add_window(H, 'z', W / 2, t, +1, *h, C); add_window(H, 'z', -W / 2, t, -1, *h, C)
+    d0, d1, dy0, dy1 = fh[0]
+    H.part(box(d0 + .06, dy0, D / 2 - t * .6, d1 - .06, dy1 - .06, D / 2 - t * .6 + .06), 'door', {'+z': (T['PDOOR'], C['door']), '-z': (T['PDOOR'], C['door'])}, (T['WOOD'], C['wood']), weak=True, grain='y', area_per=.5, small_v=.004)
+    for P in (box(d0, dy0, D / 2 - t - .02, d0 + .06, dy1, D / 2 + .05), box(d1 - .06, dy0, D / 2 - t - .02, d1, dy1, D / 2 + .05), box(d0 - .08, dy1 - .06, D / 2 - t - .02, d1 + .08, dy1 + .1, D / 2 + .06)):
+        H.part(P, 'trim', {r: (T['PTRIM'], C['trim']) for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['WOOD'], C['wood']), weak=True, grain='long', area_per=.3, small_v=.004)
+    for x in (-W / 2, W / 2):
+        for z in (-D / 2, D / 2):
+            sx, sz = (1 if x > 0 else -1), (1 if z > 0 else -1)
+            H.part(box(min(x, x + sx * .05), fb, min(z - sz * .16, z + sz * .05), max(x, x + sx * .05), top, max(z - sz * .16, z + sz * .05)), 'trim', {r: (T['PTRIM'], C['trim']) for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['WOOD'], C['wood']), weak=True, grain='y', area_per=.6, small_v=.004)
+    # a ceiling / attic floor so the hip roof has something under it
+    H.part(box(-W / 2 + t, top - .16, -D / 2 + t, W / 2 - t, top, D / 2 - t), 'floor', {'+y': (T['WOOD'], C['wood']), '-y': (T['PAINT'], C['soffit'])}, (T['WOOD'], C['wood']), grain='x', area_per=1.6, small_v=.02,
+           col=[((-W / 2 + t, top - .16, -D / 2 + t), (W / 2 - t, top, D / 2 - t))])
+    # the hip roof: 4 slabs
+    pitch = math.radians(30); oh = .5; ex, ez = W / 2 + oh, D / 2 + oh; ey = top - oh * math.tan(pitch); rise = ez * math.tan(pitch); ry = ey + rise; rx = ex - ez
+    add_roof_slab(H, [V(-ex, ey, ez), V(ex, ey, ez), V(rx, ry, 0), V(-rx, ry, 0)], .16, C)
+    add_roof_slab(H, [V(ex, ey, -ez), V(-ex, ey, -ez), V(-rx, ry, 0), V(rx, ry, 0)], .16, C)
+    add_roof_slab(H, [V(ex, ey, ez), V(ex, ey, -ez), V(rx, ry, 0)], .16, C)
+    add_roof_slab(H, [V(-ex, ey, -ez), V(-ex, ey, ez), V(-rx, ry, 0)], .16, C)
+    H.part(box(-rx - .05, ry - .04, -.12, rx + .05, ry + .14, .12), 'trim', {r: (T['SHING'], C['roof']) for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['WOOD'], C['wood']), weak=True, grain='x', area_per=.8, small_v=.006)
+    # chimney through the roof (brick) + cap
+    H.part(box(-2.3, top - .16, -1.4, -1.6, ry + 1.0, -.7), 'chimney', {r: (T['BRICK'], C['brick']) for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['BRICKCUT'], C['brickcut']), area_per=.6, small_v=.012,
+           col=[((-2.3, top - .16, -1.4), (-1.6, ry + 1.0, -.7))])
+    H.part(box(-2.36, ry + 1.0, -1.46, -1.54, ry + 1.12, -.64), 'trim', {r: conc for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['CONCRETE'], C['stonecut']), weak=True, area_per=.5, small_v=.004)
+    # the long porch: deck, 4 posts, beam, shed roof
+    pz = D / 2 + 1.9
+    H.part(box(-W / 2 + .3, fb - .2, D / 2 + .06, W / 2 - .3, fb - .02, pz + .12), 'floor', {'+y': (T['FLOOR'], C['floor'])}, (T['WOOD'], C['wood']), grain='x', area_per=1.2, small_v=.012, col=[((-W / 2 + .3, 0, D / 2), (W / 2 - .3, fb - .02, pz + .12))])
+    for x in (-W / 2 + .5, -1.4, 1.4, W / 2 - .5):
+        H.part(box(x - .1, fb - .02, pz - .2, x + .1, top - .1, pz), 'post', {r: (T['PTRIM'], C['trim']) for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['WOOD'], C['wood']), grain='y', area_per=.35, small_v=.004)
+    H.part(box(-W / 2 + .3, top - .1, pz - .24, W / 2 - .3, top + .1, pz + .04), 'post', {r: (T['PTRIM'], C['trim']) for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['WOOD'], C['wood']), grain='x', area_per=.6, small_v=.005)
+    add_roof_slab(H, [V(-W / 2 + .1, top + .1, pz + .35), V(W / 2 - .1, top + .1, pz + .35), V(W / 2 - .1, ey - .05, D / 2 + .3), V(-W / 2 + .1, ey - .05, D / 2 + .3)], .12, C)
+    for k in range(3):
+        H.part(box(d0 - .3, 0, pz + .12 + k * .32, d1 + .3, (fb - .02) * (3 - k) / 3, pz + .44 + k * .32), 'found', {r: conc for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['CONCRETE'], C['stonecut']), area_per=.6, small_v=.01,
+               col=[((d0 - .3, 0, pz + .12 + k * .32), (d1 + .3, (fb - .02) * (3 - k) / 3, pz + .44 + k * .32))])
+    return H
+
+# ---------------------------------------------------------------- HOUSE C: the brick townhouse (3 storeys, flat roof, parapet + cornice, a stoop)
+def house_c():
+    style(HOUSETT, 49); H = House('house_c', 37)
+    C = dict(siding=hexc('a5503c'), trim=hexc('ece6da'), paint=hexc('e4d6bd'), plaster=hexc('c6baa6'), wood=hexc('ab8058'), roof=hexc('3c3d42'), soffit=hexc('e8e2d6'),
+             fascia=hexc('ece6da'), glass=hexc('26343f'), glasscut=hexc('90b0c0'), door=hexc('1f3a2c'), shutter=hexc('1f3a2c'), brick=hexc('a5503c'), brickcut=hexc('c8705a'),
+             conc=hexc('b9b4aa'), stonecut=hexc('d3cec4'), floor=hexc('94693f'))
+    W, D, t, fb = 6.2, 8.0, .3, .6
+    st = 3.0; top = fb + 3 * st; brick = (T['BRICK'], C['brick']); inn = (T['PAINT'], C['paint']); core = (T['BRICKCUT'], C['brickcut']); conc = (T['CONCRETE'], C['conc'])
+    H.part(box(-W / 2 - .05, 0, -D / 2 - .05, W / 2 + .05, fb, D / 2 + .05), 'found', {r: conc for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['CONCRETE'], C['stonecut']), area_per=1.5, small_v=.03,
+           col=[((-W / 2 - .05, 0, -D / 2 - .05), (W / 2 + .05, fb, D / 2 + .05))])
+    for k in (1, 2):
+        y = fb + k * st
+        H.part(box(-W / 2 + t, y - .24, -D / 2 + t, W / 2 - t, y, D / 2 - t), 'floor', {'+y': (T['FLOOR'], C['floor']), '-y': (T['PAINT'], C['soffit'])}, (T['WOOD'], C['wood']), grain='z', area_per=1.5, small_v=.02,
+               col=[((-W / 2 + t, y - .24, -D / 2 + t), (W / 2 - t, y, D / 2 - t))])
+    holes_f, holes_b, holes_s = [(.9, 1.95, fb, fb + 2.5)], [], []
+    for k in range(3):
+        y0 = fb + k * st + .9; y1 = y0 + 1.75
+        if k == 0: holes_f += [(-2.3, -1.2, y0, y1), (-.6, .5, y0, y1)]
+        else: holes_f += [(-2.3, -1.2, y0, y1), (-.55, .55, y0, y1), (1.2, 2.3, y0, y1)]
+        holes_b += [(-2.0, -.9, y0, y1), (.9, 2.0, y0, y1)]
+        holes_s += [(-1.0, .2, y0, y1)] if k else []
+    add_wall(H, 'x', D / 2, t, +1, -W / 2, W / 2, fb, top + .9, holes_f, brick, inn, core)
+    add_wall(H, 'x', -D / 2, t, -1, -W / 2, W / 2, fb, top + .9, holes_b, brick, inn, core)
+    add_wall(H, 'z', W / 2, t, +1, -D / 2 + t, D / 2 - t, fb, top + .9, holes_s, brick, inn, core)
+    add_wall(H, 'z', -W / 2, t, -1, -D / 2 + t, D / 2 - t, fb, top + .9, [], brick, inn, core)
+    lint = (T['CONCRETE'], C['conc'])
+    for h in holes_f[1:]: add_window(H, 'x', D / 2, t, +1, *h, C, mull=True, lintel=lint)
+    for h in holes_b: add_window(H, 'x', -D / 2, t, -1, *h, C, lintel=lint)
+    for h in holes_s: add_window(H, 'z', W / 2, t, +1, *h, C, lintel=lint)
+    d0, d1, dy0, dy1 = holes_f[0]
+    H.part(box(d0 + .07, dy0, D / 2 - t * .6, d1 - .07, dy1 - .5, D / 2 - t * .6 + .06), 'door', {'+z': (T['PDOOR'], C['door']), '-z': (T['PDOOR'], C['door'])}, (T['WOOD'], C['wood']), weak=True, grain='y', area_per=.5, small_v=.004)
+    H.part(box(d0 + .07, dy1 - .44, D / 2 - t * .55, d1 - .07, dy1 - .07, D / 2 - t * .55 + .025), 'glass', {r: (T['GLASS'], C['glass']) for r in ('+z', '-z')}, (T['GLASS'], C['glasscut']), weak=True, area_per=.2, small_v=.0006)
+    for P in (box(d0, dy0, D / 2 - t - .02, d0 + .07, dy1, D / 2 + .05), box(d1 - .07, dy0, D / 2 - t - .02, d1, dy1, D / 2 + .05), box(d0 + .07, dy1 - .5, D / 2 - t - .02, d1 - .07, dy1 - .44, D / 2 + .02), box(d0 - .14, dy1, D / 2 - .02, d1 + .14, dy1 + .26, D / 2 + .1)):
+        H.part(P, 'trim', {r: (T['PTRIM'], C['trim']) for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['WOOD'], C['wood']), weak=True, grain='long', area_per=.3, small_v=.004)
+    # the flat roof (inside the parapet) + the cornice band + the parapet cap
+    H.part(box(-W / 2 + t, top - .26, -D / 2 + t, W / 2 - t, top, D / 2 - t), 'roof', {'+y': (T['CONCRETE'], C['roof']), '-y': (T['PAINT'], C['soffit'])}, (T['WOOD'], C['wood']), grain='z', area_per=1.6, small_v=.02,
+           col=[((-W / 2 + t, top - .26, -D / 2 + t), (W / 2 - t, top, D / 2 - t))])
+    for z, s in ((D / 2, 1), (-D / 2, -1)):
+        H.part(box(-W / 2 - .12, top - .35, min(z, z + s * .22), W / 2 + .12, top - .05, max(z, z + s * .22)), 'trim', {r: (T['PTRIM'], C['trim']) for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['WOOD'], C['wood']), weak=True, grain='x', area_per=.6, small_v=.006)
+        H.part(box(-W / 2 - .04, top + .9, min(z - s * t, z + s * .05), W / 2 + .04, top + 1.02, max(z - s * t, z + s * .05)), 'trim', {r: conc for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['CONCRETE'], C['stonecut']), weak=True, grain='x', area_per=.6, small_v=.006)
+    for x, s in ((W / 2, 1), (-W / 2, -1)):
+        H.part(box(min(x - s * t, x + s * .05), top + .9, -D / 2 + t, max(x - s * t, x + s * .05), top + 1.02, D / 2 - t), 'trim', {r: conc for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['CONCRETE'], C['stonecut']), weak=True, grain='z', area_per=.6, small_v=.006)
+    # the stoop: 4 concrete steps + a landing
+    for k in range(4):
+        H.part(box(d0 - .35, 0, D / 2 + .05 + k * .3, d1 + .35, fb * (4 - k) / 4, D / 2 + .35 + k * .3), 'found', {r: conc for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['CONCRETE'], C['stonecut']), area_per=.6, small_v=.01,
+               col=[((d0 - .35, 0, D / 2 + .05 + k * .3), (d1 + .35, fb * (4 - k) / 4, D / 2 + .35 + k * .3))])
+    # a chimney stack on the side wall's top
+    H.part(box(-W / 2 + .05, top - .26, -1.6, -W / 2 + .85, top + 2.0, -.6), 'chimney', {r: brick for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, core, area_per=.6, small_v=.012,
+           col=[((-W / 2 + .05, top - .26, -1.6), (-W / 2 + .85, top + 2.0, -.6))])
+    return H
+
+
+# ---------------------------------------------------------------- fracture one house
+GRAIN = {'x': (0.35, 1, 1), 'y': (1, 0.35, 1), 'z': (1, 1, 0.35)}
+
+def metric_for(part, P):
+    g = part['grain']
+    if g is None: return (1, 1, 1)
+    if g in GRAIN: return GRAIN[g]
+    lo, hi = bounds(P); sz = hi - lo
+    if g == 'long':
+        ax = max(range(3), key=lambda i: sz[i]); m = [1, 1, 1]; m[ax] = .35; return tuple(m)
+    if g == 'slope':  # roof boards run down the slope: stretch along the slab's longest horizontal-ish extent
+        ax = 0 if sz.x > sz.z else 2; m = [1, 1, 1]; m[2 - ax if ax == 0 else 0] = .55; return tuple(m)
+    return (1, 1, 1)
+
+def major_area(P):
+    lo, hi = bounds(P); s = sorted([hi.x - lo.x, hi.y - lo.y, hi.z - lo.z]); return s[1] * s[2], s[0]
+
+# the piece budget, per kind (x the part's own numbers): small_v = target small-chunk volume, area = target big-chunk face area
+KSV = dict(wall=2.0, roof=2.0, glass=2.2, trim=2.0, found=2.4, floor=2.0, chimney=2.0, shutter=1.6, post=1.5, door=1.6, ac=1.6, pipe=1.6, neon=2.0, sign=1.6)
+KA = dict(trim=1.6, glass=1.4, found=1.3, wall=1.15, roof=1.1)
+def fracture(H):
+    rng = H.rng; bigs = []; smalls = []
+    for pi, part in enumerate(H.parts):
+        P = part['P']; A, thin = major_area(P)
+        n = part['nbig'] or max(1, int(round(A / (part['area_per'] * KA.get(part['kind'], 1)) * rng.uniform(.85, 1.15))))
+        M = metric_for(part, P)
+        seeds = seeds_in(P, n, rng, part['cluster'] * .5) if n > 1 else []
+        cl = cells(P, seeds, M, 'cut') if len(seeds) > 1 else [(0, P)]
+        for _, Cb in cl:
+            vb = volume(Cb)
+            ns = max(2, min(18, int(round(vb / (part['small_v'] * KSV.get(part['kind'], 1)) * rng.uniform(.8, 1.25)))))
+            ss = seeds_in(Cb, ns, rng, part['cluster'])
+            sc = cells(Cb, ss, M, 'cut') if len(ss) > 1 else [(0, Cb)]
+            b = dict(P=Cb, part=pi, vol=vb, smalls=[c for _, c in sc])
+            bigs.append(b)
+    print(H.name, 'parts', len(H.parts), 'big', len(bigs), 'small', sum(len(b['smalls']) for b in bigs))
+    return bigs
+
+def centroid_vol(P):
+    c = poly_centroid(P); tot = 0.0; acc = V(0, 0, 0)
+    for vs, _ in P:
+        for i in range(1, len(vs) - 1):
+            v = (vs[0] - c).dot((vs[i] - c).cross(vs[i + 1] - c)) / 6.0; g = (c + vs[0] + vs[i] + vs[i + 1]) / 4.0
+            tot += v; acc = acc + g * v
+    return (acc / tot) if abs(tot) > 1e-12 else c
+
+def morton(p, lo, hi):
+    def spread(v):
+        v = int(max(0, min(1023, v))); r = 0
+        for i in range(10): r |= ((v >> i) & 1) << (3 * i)
+        return r
+    q = [(p[i] - lo[i]) / max(1e-6, hi[i] - lo[i]) * 1023 for i in range(3)]
+    return spread(q[0]) | (spread(q[1]) << 1) | (spread(q[2]) << 2)
+
+def neighbours(bigs, parts):
+    """two big chunks touch: a face of one lies on a face of the other (coplanar, opposite normals, overlapping) -- within a part (the Voronoi
+    faces) and between parts (a wall piece on the foundation, a window frame in its hole, the roof on the wall tops)"""
+    F = []
+    for bi, b in enumerate(bigs):
+        lo, hi = bounds(b['P']); b['lo'], b['hi'] = lo, hi
+        for vs, _ in b['P']:
+            n = face_normal(vs).normalized(); F.append((bi, n, n.dot(vs[0]), vs))
+    # a coarse grid over the box of every chunk to find candidates
+    cand = set(); cell = .6; grid = {}
+    for bi, b in enumerate(bigs):
+        lo, hi = b['lo'], b['hi']
+        for gx in range(int(math.floor((lo.x - .03) / cell)), int(math.floor((hi.x + .03) / cell)) + 1):
+            for gy in range(int(math.floor((lo.y - .03) / cell)), int(math.floor((hi.y + .03) / cell)) + 1):
+                for gz in range(int(math.floor((lo.z - .03) / cell)), int(math.floor((hi.z + .03) / cell)) + 1):
+                    grid.setdefault((gx, gy, gz), []).append(bi)
+    for L in grid.values():
+        for i in range(len(L)):
+            for j in range(i + 1, len(L)):
+                a, b = L[i], L[j]
+                if a == b: continue
+                A, B = bigs[a], bigs[b]
+                if A['lo'].x > B['hi'].x + .03 or B['lo'].x > A['hi'].x + .03 or A['lo'].y > B['hi'].y + .03 or B['lo'].y > A['hi'].y + .03 or A['lo'].z > B['hi'].z + .03 or B['lo'].z > A['hi'].z + .03: continue
+                cand.add((min(a, b), max(a, b)))
+    nb = [set() for _ in bigs]
+    for a, b in cand:
+        # contact: a vertex of one within 2 cm of the other's convex volume (all face planes), both ways -- a cheap "they touch" test
+        def inside(p, P, tol):
+            for vs, _ in P:
+                n = face_normal(vs).normalized()
+                if n.dot(p) - n.dot(vs[0]) > tol: return False
+            return True
+        A, B = bigs[a]['P'], bigs[b]['P']
+        hits = sum(1 for f in A for p in f[0] if inside(p, B, .02)) + sum(1 for f in B for p in f[0] if inside(p, A, .02))
+        if hits >= 3: nb[a].add(b); nb[b].add(a)
+    return nb
+
+def uv_of(p, n, tile, fit=None):
+    m = TILE_M.get(tile, 1.5)
+    if abs(n.y) > .95: u, v = V(1, 0, 0), V(0, 0, 1)
+    else:
+        u = V(0, 1, 0).cross(n).normalized(); v = n.cross(u).normalized()
+    if fit:
+        (u0, u1, v0, v1) = fit
+        return ((p.dot(u) - u0) / max(1e-6, u1 - u0), (p.dot(v) - v0) / max(1e-6, v1 - v0))
+    return (p.dot(u) / m, p.dot(v) / m)
+
+class Mesh:
+    def __init__(s): s.pos, s.nrm, s.uv, s.col, s.tile, s.chunk, s.idx = [], [], [], [], [], [], []
+    def face(s, vs, n, tile, colr, chunk, origin, fit, jitter=1.0):
+        b = len(s.pos) // 3
+        for p in vs:
+            uu = uv_of(p, n, tile, fit)
+            q = p - origin; s.pos += [q.x, q.y, q.z]; s.nrm += [n.x, n.y, n.z]; s.uv += [uu[0], uu[1]]
+            # baked grounding: the outside darkens a little toward the ground (AO-ish), every chunk a hair different
+            g = .78 + .22 * min(1.0, max(0.0, p.y / 1.4)); k = g * jitter
+            s.col += [max(0, min(255, int(c * k * 255 + .5))) for c in colr] + [255]
+            s.tile.append(float(tile)); s.chunk.append(float(chunk))
+        for i in range(1, len(vs) - 1): s.idx += [b, b + i, b + i + 1]
+
+def surface(part, role):
+    if role == 'cut': return part['core']
+    return part['mats'].get(role, part['core'])
+
+def fit_rect(part, P, n):
+    """for FIT tiles: the part's face extent in that face's own (u, v)"""
+    if abs(n.y) > .95: u, v = V(1, 0, 0), V(0, 0, 1)
+    else: u = V(0, 1, 0).cross(n).normalized(); v = n.cross(u).normalized()
+    pts = [p for f in P for p in f[0]]
+    us = [p.dot(u) for p in pts]; vs = [p.dot(v) for p in pts]
+    return (min(us), max(us), min(vs), max(vs))
+
+def emit(M, P, part, chunk, origin, rng, orig=None):
+    """orig: the part's original polytope (FIT tiles measure across IT, so a broken door's pieces still show their bit of the panels)"""
+    jit = rng.uniform(.93, 1.05)
+    for vs, role in P:
+        n = face_normal(vs).normalized(); tile, colr = surface(part, role)
+        fit = fit_rect(part, orig or P, n) if tile in FIT and role != 'cut' else None
+        j = jit * (rng.uniform(.9, 1.04) if role == 'cut' else 1.0)
+        M.face(vs, n, tile, colr, chunk, origin, fit, j)
+
+def place(H):
+    """(mixed styles) H.lift (m up) + H.rot90 (a quarter turn about Y): baked into every part (its faces keep their surfaces) and its collision boxes"""
+    lift, rot = getattr(H, 'lift', 0.0), getattr(H, 'rot90', False)
+    if not lift and not rot: return
+    tf = (lambda p: V(p.z, p.y + lift, -p.x)) if rot else (lambda p: V(p.x, p.y + lift, p.z))
+    for part in H.parts:
+        part['P'] = [[[tf(v) for v in vs], role] for vs, role in part['P']]
+        if part['col']:
+            nc = []
+            for a, b in part['col']:
+                pts = [tf(V(x, y, z)) for x in (a[0], b[0]) for y in (a[1], b[1]) for z in (a[2], b[2])]
+                nc.append(((min(q.x for q in pts), min(q.y for q in pts), min(q.z for q in pts)), (max(q.x for q in pts), max(q.y for q in pts), max(q.z for q in pts))))
+            part['col'] = nc
+def build(Hf):
+    H = Hf(); place(H); bigs = fracture(H); rng = random.Random(7)
+    # order the big chunks by a Morton code of their centre (a blast's chunks then sit in one short index range)
+    for b in bigs: b['c'] = centroid_vol(b['P'])
+    lo = V(min(b['c'].x for b in bigs), min(b['c'].y for b in bigs), min(b['c'].z for b in bigs)); hi = V(max(b['c'].x for b in bigs), max(b['c'].y for b in bigs), max(b['c'].z for b in bigs))
+    bigs.sort(key=lambda b: morton(b['c'], lo, hi))
+    nb = neighbours(bigs, H.parts)
+    intact, big, small = Mesh(), Mesh(), Mesh()
+    O = V(0, 0, 0)
+    for part in H.parts: emit(intact, part['P'], part, 0, O, rng)
+    meta_b, meta_s, sidx = [], [], 0
+    for bi, b in enumerate(bigs):
+        part = H.parts[b['part']]; c = b['c'] = V(round(b['c'].x, 4), round(b['c'].y, 4), round(b['c'].z, 4))
+        emit(big, b['P'], part, bi, c, rng, part['P'])
+        i0 = sidx; t0 = len(small.idx)
+        for sP in b['smalls']:
+            sc = centroid_vol(sP); sc = V(round(sc.x, 3), round(sc.y, 3), round(sc.z, 3)); emit(small, sP, part, sidx, sc, rng, part['P'])  # the json centre exactly
+            slo, shi = bounds(sP)
+            meta_s.append(dict(c=[round(sc.x, 3), round(sc.y, 3), round(sc.z, 3)], h=[round((shi.x - slo.x) / 2, 3), round((shi.y - slo.y) / 2, 3), round((shi.z - slo.z) / 2, 3)], b=bi))
+            sidx += 1
+        lo_, hi_ = b['lo'], b['hi']
+        meta_b.append(dict(c=[round(c.x, 4), round(c.y, 4), round(c.z, 4)], lo=[round(lo_.x - c.x, 3), round(lo_.y - c.y, 3), round(lo_.z - c.z, 3)], hi=[round(hi_.x - c.x, 3), round(hi_.y - c.y, 3), round(hi_.z - c.z, 3)],
+                           v=round(b['vol'], 5), p=b['part'], n=sorted(nb[bi]), a=1 if (lo_.y < .03 or H.parts[b['part']].get('anchor')) else 0, bb=1 if any(abs(lo_.y - y) < .04 for y in getattr(H, 'btops', [])) else 0, s0=i0, sn=sidx - i0, i0=t0, i1=len(small.idx)))
+    parts = []
+    for part in H.parts:
+        lo_, hi_ = bounds(part['P'])
+        parts.append(dict(k=part['kind'], w=1 if part['weak'] else 0, col=[[list(map(lambda q: round(q, 3), a)), list(map(lambda q: round(q, 3), b))] for a, b in (part['col'] or [])],
+                          lo=[round(lo_.x, 3), round(lo_.y, 3), round(lo_.z, 3)], hi=[round(hi_.x, 3), round(hi_.y, 3), round(hi_.z, 3)]))
+    allp = [p for part in H.parts for f in part['P'] for p in f[0]]
+    meta = dict(name=H.name, lo=[round(min(p.x for p in allp), 3), round(min(p.y for p in allp), 3), round(min(p.z for p in allp), 3)],
+                hi=[round(max(p.x for p in allp), 3), round(max(p.y for p in allp), 3), round(max(p.z for p in allp), 3)],
+                parts=parts, blocks=[[round(v, 3) for v in b[:6]] + [b[6]] for b in getattr(H, 'blocks', [])], big=meta_b, small=meta_s, tris=dict(intact=len(intact.idx) // 3, big=len(big.idx) // 3, small=len(small.idx) // 3),
+                verts=dict(intact=len(intact.pos) // 3, big=len(big.pos) // 3, small=len(small.pos) // 3))
+    return H, intact, big, small, meta
+
+# ---------------------------------------------------------------- a plain glb writer (three meshes, one primitive each, every attribute exactly as wanted)
+def write_glb(path, meshes):
+    bins = bytearray(); views, accs, gmeshes, nodes = [], [], [], []
+    def add(data, fmt, comp, typ, count, target=None, norm=False, mm=None):
+        while len(bins) % 4: bins.append(0)
+        off = len(bins); bins.extend(struct.pack('<%d%s' % (len(data), fmt), *data))
+        v = dict(buffer=0, byteOffset=off, byteLength=len(bins) - off)
+        if target: v['target'] = target
+        views.append(v); a = dict(bufferView=len(views) - 1, componentType=comp, count=count, type=typ)
+        if norm: a['normalized'] = True
+        if mm: a['min'], a['max'] = mm
+        accs.append(a); return len(accs) - 1
+    for name, M in meshes:
+        n = len(M.pos) // 3
+        xs, ys, zs = M.pos[0::3], M.pos[1::3], M.pos[2::3]
+        attrs = dict(POSITION=add(M.pos, 'f', 5126, 'VEC3', n, 34962, mm=([min(xs), min(ys), min(zs)], [max(xs), max(ys), max(zs)])),
+                     TEXCOORD_0=add(M.uv, 'f', 5126, 'VEC2', n, 34962),  # no NORMAL: every face is flat, the runtime shades flat (flatShading = screen-space derivatives) -- 12 bytes a vertex saved
+                     COLOR_0=add(M.col, 'B', 5121, 'VEC4', n, 34962, norm=True), _TILE=add(M.tile, 'f', 5126, 'SCALAR', n, 34962), _CHUNK=add(M.chunk, 'f', 5126, 'SCALAR', n, 34962))
+        ind = add(M.idx, 'I', 5125, 'SCALAR', len(M.idx), 34963)
+        gmeshes.append(dict(name=name, primitives=[dict(attributes=attrs, indices=ind, mode=4)])); nodes.append(dict(name=name, mesh=len(gmeshes) - 1))
+    while len(bins) % 4: bins.append(0)
+    J = dict(asset=dict(version='2.0', generator='jax tools/fracture/houses.py'), scene=0, scenes=[dict(nodes=list(range(len(nodes))))], nodes=nodes, meshes=gmeshes,
+             accessors=accs, bufferViews=views, buffers=[dict(byteLength=len(bins))])
+    js = json.dumps(J, separators=(',', ':')).encode()
+    while len(js) % 4: js += b' '
+    with open(path, 'wb') as f:
+        f.write(struct.pack('<III', 0x46546C67, 2, 12 + 8 + len(js) + 8 + len(bins)))
+        f.write(struct.pack('<II', len(js), 0x4E4F534A)); f.write(js)
+        f.write(struct.pack('<II', len(bins), 0x004E4942)); f.write(bins)
+
+if __name__ == '__main__':
+    os.makedirs(WORK, exist_ok=True); os.makedirs(OUT, exist_ok=True)
+    want = [a for a in sys.argv[1:] if not a.startswith('-')]
+    for Hf in (house_a, house_b, house_c):
+        if want and Hf.__name__ not in want: continue
+        H, intact, big, small, meta = build(Hf)
+        write_glb(os.path.join(WORK, H.name + '.glb'), [('intact', intact), ('big', big), ('small', small)])
+        with open(os.path.join(OUT, H.name + '.json'), 'w') as f: json.dump(meta, f, separators=(',', ':'))
+        print(H.name, 'tris', meta['tris'], 'verts', meta['verts'])
