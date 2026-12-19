@@ -253,6 +253,9 @@ def add_window(H, axis, plane, t, s, u0, u1, v0, v1, C, mull=True, shutters=None
     gl = pane if pane else (T['GLOWWIN'], glow) if glow else (T['GLASS'], C['glass'])   # (c) pane: a tile of its own (the gingerbread's iced window)
     H.part(B(u0 + fw, u1 - fw, v0 + fw, v1 - fw, gd, gd + .025), 'glass', {r: gl for r in ('+x', '-x', '+z', '-z')}, (T['GLASS'], C['glasscut']),
            weak=True, area_per=.22, small_v=.0006, cluster=.5)
+    # (b216) the window for lane C's lights (json 'wins': its outer face centre, w, h, the outward normal x / z, the glass part)
+    oc = B((u0 + u1) / 2, (u0 + u1) / 2, (v0 + v1) / 2, (v0 + v1) / 2, t + .02, t + .02); lo_, hi_ = bounds(oc)
+    H.wins = getattr(H, 'wins', []) + [[round((lo_.x + hi_.x) / 2, 3), round((lo_.y + hi_.y) / 2, 3), round((lo_.z + hi_.z) / 2, 3), round(u1 - u0 + .12, 3), round(v1 - v0 + .12, 3), (s if axis == 'z' else 0), (s if axis == 'x' else 0), len(H.parts) - 1]]
     if mull:
         cu, cv = (u0 + u1) / 2, (v0 + v1) / 2
         H.part(B(cu - .025, cu + .025, v0 + fw, v1 - fw, gd + .025, gd + .06), 'trim', {r: trim for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, wood, weak=True, grain='long', area_per=.3, small_v=.003)
@@ -570,8 +573,8 @@ def oct_frustum(cx, cz, r0, r1, y0, y1, n=8):
     return orient(F)
 def add_gumdrop(H, x, y, z, col, r=.13):
     H.part(oct_frustum(x, z, r, r * .55, y + .002, y + r * 1.25), 'trim', {q: (T['G_GUM'], col) for q in SNOW_ALL}, (T['G_GUM'], col), weak=True, area_per=.05, small_v=.0008, nbig=1)
-def house_g():
-    style(HOUSETT, 61); H = House('house_g', 53)
+def house_g(chim=True, name='house_g'):
+    style(HOUSETT, 61); H = House(name, 53)
     WH = (1, 1, 1)
     C = dict(trim=hexc('fbf7f0'), paint=hexc('f1dcc0'), plaster=WH, wood=hexc('c08a55'), roof=WH, soffit=hexc('e9cfa8'), fascia=hexc('fbf7f0'),
              glass=hexc('2a3a48'), glasscut=hexc('f6efe4'), door=hexc('6e3a1c'), conc=WH, stonecut=WH, floor=hexc('b07a48'))
@@ -642,9 +645,13 @@ def house_g():
         plaque(x0, x1, wy0 - .05, wy1 + .05, -.55, .55, T['G_ICED'])
     # the CHIMNEY: a candy-stripe stack through the right slope (lane F's chimney house, later)
     cx0, cx1, cz0, cz1 = 1.1, 1.8, -1.6, -.9
-    H.part(box(cx0, top, cz0, cx1, ry + .9, cz1), 'chimney', {r: (T['G_CANDY'], WH) for r in SNOW_ALL}, core, area_per=.6, small_v=.012,
+    if not chim:   # (b216) the CHIMNEY HOUSE (house_gc): no chimney of its own -- lane F's soft chimney stands here (json 'chim', the house's frame)
+        cx, cz = (cx0 + cx1) / 2, (cz0 + cz1) / 2; ys = lambda x: ry + .1 - abs(x) * math.tan(pitch)   # the slab's top at x (+ the snow on it)
+        H.chim = dict(top=[cx, round(ry + .9, 3), cz], base=round(ys(cx), 3), w=[cx1 - cx0, cz1 - cz0],
+                      spot=[round(cx - .75, 3), round(ys(cx - .75) + .12, 3), round(cz + 1.0, 3)], ridge=[0, round(ry + .45, 3), 0])
+    if chim: H.part(box(cx0, top, cz0, cx1, ry + .9, cz1), 'chimney', {r: (T['G_CANDY'], WH) for r in SNOW_ALL}, core, area_per=.6, small_v=.012,
            col=[((cx0, top, cz0), (cx1, ry + .9, cz1))])
-    H.part(box(cx0 - .07, ry + .9, cz0 - .07, cx1 + .07, ry + 1.04, cz1 + .07), 'trim', icing, (T['G_CRUMB'], WH), weak=True, area_per=.5, small_v=.004)
+    if chim: H.part(box(cx0 - .07, ry + .9, cz0 - .07, cx1 + .07, ry + 1.04, cz1 + .07), 'trim', icing, (T['G_CRUMB'], WH), weak=True, area_per=.5, small_v=.004)
     # steps: two cookie-stone slabs
     pz = D / 2 + .08
     for k in range(2):
@@ -940,7 +947,7 @@ def build(Hf):
     allp = [p for part in H.parts for f in part['P'] for p in f[0]]
     meta = dict(name=H.name, lo=[round(min(p.x for p in allp), 3), round(min(p.y for p in allp), 3), round(min(p.z for p in allp), 3)],
                 hi=[round(max(p.x for p in allp), 3), round(max(p.y for p in allp), 3), round(max(p.z for p in allp), 3)],
-                parts=parts, eaves=getattr(H, 'eaves', []), blocks=[[round(v, 3) for v in b[:6]] + [b[6]] for b in getattr(H, 'blocks', [])], big=meta_b, small=meta_s, tris=dict(intact=len(intact.idx) // 3, big=len(big.idx) // 3, small=len(small.idx) // 3),
+                parts=parts, eaves=getattr(H, 'eaves', []), wins=getattr(H, 'wins', []), chim=getattr(H, 'chim', None), blocks=[[round(v, 3) for v in b[:6]] + [b[6]] for b in getattr(H, 'blocks', [])], big=meta_b, small=meta_s, tris=dict(intact=len(intact.idx) // 3, big=len(big.idx) // 3, small=len(small.idx) // 3),
                 verts=dict(intact=len(intact.pos) // 3, big=len(big.pos) // 3, small=len(small.pos) // 3))
     return H, intact, big, small, meta
 
@@ -977,7 +984,8 @@ def write_glb(path, meshes):
 if __name__ == '__main__':
     os.makedirs(WORK, exist_ok=True); os.makedirs(OUT, exist_ok=True)
     want = [a for a in sys.argv[1:] if not a.startswith('-')]
-    for Hf in (house_a, house_b, house_c, house_g, yard_1, yard_2):
+    def house_gc(): return house_g(False, 'house_gc')
+    for Hf in (house_a, house_b, house_c, house_g, house_gc, yard_1, yard_2):
         if want and Hf.__name__ not in want: continue
         H, intact, big, small, meta = build(Hf)
         write_glb(os.path.join(WORK, H.name + '.glb'), [('intact', intact), ('big', big), ('small', small)])

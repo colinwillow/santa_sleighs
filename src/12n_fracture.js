@@ -148,7 +148,8 @@ function frxYawJ(J, k) { k = ((k % 4) + 4) % 4; if (!k) return J; J._yaw = J._ya
     parts: J.parts.map(q => { const [l, h] = Bx(q.lo, q.hi); return Object.assign({}, q, { lo: l, hi: h, col: (q.col || []).map(([a0, b0]) => Bx(a0, b0)) }); }),
     big: J.big.map(b => { const [l, h] = Bx(b.lo, b.hi); return Object.assign({}, b, { c: P(b.c), lo: l, hi: h }); }),
     small: J.small.map(q => Object.assign({}, q, { c: P(q.c), h: k % 2 ? [q.h[2], q.h[1], q.h[0]] : q.h })),
-    eaves: (J.eaves || []).map(e => { const a = P([e[0], e[1], e[2]]), b = P([e[3], e[4], e[5]]); return [...a, ...b, e[6]]; }) });
+    eaves: (J.eaves || []).map(e => { const a = P([e[0], e[1], e[2]]), b = P([e[3], e[4], e[5]]); return [...a, ...b, e[6]]; }),
+    wins: (J.wins || []).map(w => { const c0 = P([w[0], w[1], w[2]]), n = R(w[5], w[6]); return [...c0, w[3], w[4], n[0], n[1], w[7], w[5], w[6]]; }) });
   return (J._yaw[k] = Y); }
 function frxHulls(J, G) { const Jb = J._base || J; if (!Jb._hull) { let src = null; G.scene.traverse(o => { if (o.isMesh && o.name === 'big') src = o; }); const g = src.geometry, pos = g.attributes.position, ch = g.attributes._chunk, n = Jb.big.length, L = Array.from({ length: n }, () => []);
     for (let i = 0; i < pos.count; i++) { const c = Math.round(ch.getX(i)); if (c >= 0 && c < n) L[c].push(pos.getX(i), pos.getY(i), pos.getZ(i)); } Jb._hull = L.map(a => { const f = new Float32Array(a.length); f.set(a); return f; }); }
@@ -566,7 +567,7 @@ function frxTick(dt) { if (!FRX.on) return; if (!FRX.ready) { if (!FRX.loading &
   if (FRX.placed) FRX.placedT = (FRX.placedT || 0) + dt;
   for (const H of FRX.houses) if (H.warmF && (H.warmT += dt) > .1 && (H.broken || (H.warmB > 1 && H.warmS > 1) || H.warmT > 20)) { H.warmF = 0; FRX.warmMs = Math.round(H.warmT * 1000);   /* only once each mesh has really been DRAWN (uploaded) */
     H.B.m.onAfterRender = H.S.m.onAfterRender = () => {}; if (!H.broken) { H.S.m.geometry.clearGroups(); H.B.m.visible = H.S.m.visible = false; frxRestPoses(H); } }
-  if (FRX.city) frxCityTick(dt); frxNetTick(dt); frxLightsTick(dt);
+  if (FRX.city) { frxCityTick(dt); frxStreetTick(dt); } frxNetTick(dt); frxLightsTick(dt);
   FRXLIFT.value = .16 * (typeof TIME !== 'undefined' ? TIME.f || 0 : 0); frxIvyTick(dt); if ((FRX.blkT = (FRX.blkT || 0) + dt) > .4) { FRX.blkT = 0; frxBlkCheck(); } frxColPump(); if (FRX.dirty) frxSupport(); frxStep(Math.min(dt, .1)); if (FRX.dirty) frxSupport(); if (FRX.sb) frxHud(); }
 function frxCount() { let n = 0; for (const H of FRX.houses) { if (!H.broken) { n++; continue; } for (let i = 0; i < H.nb; i++) if (H.bSt[i] === 0 || H.bSt[i] === 2) n++; for (let i = 0; i < H.ns; i++) if (H.sSt[i] >= 1 && H.sSt[i] <= 3) n++; } return n; }
 function frxHud() { const now = performance.now(); if (FRX.fT) { const ms = now - FRX.fT; FRX.fmsS = FRX.fmsS ? FRX.fmsS * .9 + ms * .1 : ms; } FRX.fT = now;
@@ -578,7 +579,7 @@ function frxHud() { const now = performance.now(); if (FRX.fT) { const ms = now 
   const sp = FRX.hud.querySelector('span'); if (sp) sp.innerHTML = `<b>FRACTURE</b> L${FRX.lvl} ${FRX.phys}${FRX.phys === 'RAPIER' && !FRX.wReady ? ' (loading)' : ''}\nbodies ${frxActive()}/${FRX.cap}  rubble ${FRX.bodies.length - frxActive()}\ndebris ${FRX.debris.length - FRX.sinking}/${FRX.dcap}  chunks ${frxCount()}\ndraws ${FRX.dpf || 0}  tris ${Math.round((FRX.tpf || 0) / 1000)}k\nframe ${FRX.fmsS.toFixed(1)} ms  phys ${FRX.msPhS.toFixed(2)} ms`;
 }
 // last frame's draws / tris: renderer.info is reset by hand at each frame's start (10 frame loop); read it just before that
-if (FRX.on) { const I = renderer.info, r0 = I.reset; I.reset = function () { FRX.lastCalls = this.render.calls; FRX.lastTris = this.render.triangles; return r0.apply(this, arguments); }; }
+{ const I = renderer.info, r0 = I.reset; I.reset = function () { FRX.lastCalls = this.render.calls; FRX.lastTris = this.render.triangles; return r0.apply(this, arguments); }; }
 // the perf panel (MISC): the switches
 setTimeout(() => { if (!FRX.on) return; const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   if (typeof perfStep === 'function') {
@@ -601,7 +602,7 @@ try { if (window.JAX) window.JAX.frxIvy = (x, z, o) => frxIvy(x, z, o); } catch 
 // per lot), centred on the plan. Not the styled town plans (8 m slots), not a plan a sky-bridge enters. The plan was already drawn, so the chunk is otherwise the same.
 // FALLBACK (2b): the houses not loaded yet, or FRXCITY.max standing already -> the block building, as before. A house is FREED (frxFree) once she is past
 // freeR (its chunk has unloaded by then); the chunk built again = the house again, whole. Not yet: turned to face the road (they face +z), saved damage.
-const FRXCITY = { types: ['house_a', 'house_b', 'house_c', 'house_g'], yards: ['yard_1', 'yard_2'], q: .2, p: .75, minR: 105, max: FRX.phone ? 10 : 14, freeR: CH.unload + 26, lots: new Map(), log: [], n: { placed: 0, full: 0, freed: 0, early: 0 }, t: 0,
+const FRXCITY = { types: ['house_a', 'house_b', 'house_c', 'house_g', 'house_gc'], yards: ['yard_1', 'yard_2'], q: .2, p: .75, minR: 105, max: FRX.phone ? 10 : 14, freeR: CH.unload + 26, lots: new Map(), log: [], n: { placed: 0, full: 0, freed: 0, early: 0 }, t: 0,
   tints: [[1, 1, 1], [1.08, .96, .86], [.86, .98, 1.08], [1.06, 1.02, .82], [.92, 1.06, .94], [1.1, .9, .92]] };
 function frxHash(x, z, k) { const v = Math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453; return v - Math.floor(v); }
 function frxCityLot(Pl, skip) { const C = FRXCITY; C.n.calls = (C.n.calls || 0) + 1;
@@ -614,7 +615,7 @@ function frxCityLot(Pl, skip) { const C = FRXCITY; C.n.calls = (C.n.calls || 0) 
   if (frxHash(Math.round(cx), Math.round(cz), 1) > C.p) { C.n.roll = (C.n.roll || 0) + 1; return null; }
   if (skip && skip.size) for (const k of skip) { const a = k.split(','), I = +a[0], K = +a[2]; if (I >= Pl.I0 - 2 && I < Pl.I0 + span + 2 && K >= Pl.K0 - 2 && K < Pl.K0 + span + 2) { C.n.bridge = (C.n.bridge || 0) + 1; return null; } }   /* a sky-bridge comes in: block */
   if (!had) { if (!FRX.ready) { C.n.early++; return null; } if (FRX.houses.filter(q => q.lot).length >= C.max) { C.n.full++; console.warn('[fracture] city safety cap hit', C.max); return null; } }
-  let H = had; if (!H) { const f = C.types[Math.floor(frxHash(Math.round(cx), Math.round(cz), 2) * C.types.length)], T = FRX.types[f]; if (!T) return null;
+  let H = had; if (!H) { const LT = C.types.filter(q => q !== 'house_gc'), f = LT[Math.floor(frxHash(Math.round(cx), Math.round(cz), 2) * LT.length)], T = FRX.types[f]; if (!T) return null;
     /* (b194) FACING THE ROAD: the front turned out of the chunk (its streets run round it): the axis it sits further out on (a tie: seeded) */
     const cs = CH.size, dx = cx - Math.round(cx / cs) * cs, dz = cz - Math.round(cz / cs) * cs, ax = Math.abs(dx) > Math.abs(dz) + 1 ? 'x' : Math.abs(dz) > Math.abs(dx) + 1 ? 'z' : frxHash(Math.round(cx), Math.round(cz), 4) < .5 ? 'x' : 'z';
     const k = ax === 'z' ? (dz >= 0 ? 0 : 2) : (dx >= 0 ? 1 : 3), J = frxYawJ(T.J, k);
@@ -623,7 +624,7 @@ function frxCityLot(Pl, skip) { const C = FRXCITY; C.n.calls = (C.n.calls || 0) 
 function frxCityTick(dt) { const C = FRXCITY; if ((C.t += dt) < .5) return; C.t = 0; if (typeof player === 'undefined' || !player) return; const P = player.pos;
   for (const H of FRX.houses.slice()) if (H.lot && Math.hypot(H.x - P.x, H.z - P.z) > C.freeR) { C.lots.delete(H.lot); if (H.yard) frxFree(H.yard); frxFree(H); C.n.freed++; } }
 if (FRX.city) { setTimeout(() => { megaEmit = (f => function (Pl, skip) { try { const r = frxCityLot(Pl, skip); if (r) return r; } catch (e) { FRX.err = String(e && e.message || e); console.warn('[fracture] lot', e); } return f.apply(this, arguments); })(megaEmit); }, 0);   /* OUTERMOST (after 12w's wrap): a house lot never reaches the safe-house recorder */
-  setTimeout(() => { if (!FRX.ready && !FRX.loading) frxLoad(); }, 2500); }   /* the house types load early (under the title), so the first lots out of town have them */
+  setTimeout(() => { if (!FRX.ready && !FRX.loading) frxLoad(); }, 300); }   /* the house types load early (under the title), so the first lots out of town have them */
 setTimeout(() => { if (typeof perfRow !== 'function' || (/[?&]sb=/.test(location.search) && !FRX.sb)) return; const b = document.createElement('button'); let on = FRX.city || FRX.sb;
   try { on = localStorage.getItem('santa.frxcity') !== '0'; } catch (e) {}
   const lb = () => b.textContent = 'FRACTURE HOUSES IN THE CITY: ' + (on ? 'ON' : 'OFF') + ' (reload; some out-of-town lots are real houses: lane G)'; lb();
@@ -631,23 +632,61 @@ setTimeout(() => { if (typeof perfRow !== 'function' || (/[?&]sb=/.test(location
 
 
 
+
+// ---------------------------------------------------------------- (b216) THE WINTER STREET AT THE START (the producer, from his phone: "he only ever saw block houses"). In the main
+// game, the open strip behind the spawn (SLICE.spawn, south) becomes a residential street: FRXSTREET.lots, three houses a side with their yards, all facing
+// the street, never freed (they are not city lots). A lot is skipped if a block / box (not lane F's placeholder, not ours) stands in its footprint. Placed
+// on the first frame of play (the start's chunks are in by then); the player is turned once to look down it. The middle house on the right is the
+// CHIMNEY HOUSE (house_gc: the gingerbread cottage without a chimney of its own; lane F's soft chimney, squeeze and pocket room go there): window.FRXCHIM.
+const FRXSTREET = { on: true, x: 16, slide: [0, -3, 3, -6, 6, -9], lots: [[-1, -4, 'house_a', 'yard_1'], [-1, -19, 'house_b', 'yard_2'], [-1, -34, 'house_c', 'yard_1'], [1, -4, 'house_b', 'yard_1'], [1, -19, 'house_gc', 'yard_2', 1], [1, -34, 'house_a', 'yard_2']],
+  done: false, placed: [], skipped: [], why: [], turnT: 0 };
+function frxClear(x0, z0, x1, z1) { for (const S of STATIC) { if (S.frx || S.chim || S.max.y < .3) continue; if (S.max.x > x0 && S.min.x < x1 && S.max.z > z0 && S.min.z < z1) { FRXSTREET.why.push(['box', S.surf || '', S.min.toArray().map(Math.round), S.max.toArray().map(Math.round), Object.keys(S).join('/')]); return false; } }
+  for (let x = x0; x <= x1; x += CELL) for (let z = z0; z <= z1; z += CELL) for (const y of [.25, 1.25, 2.75]) { const c = cellAt(x, y, z); if (c) { FRXSTREET.why.push(['cell', Math.round(x), Math.round(y), Math.round(z), c.fam || c.f || '']); return false; } } return true; }
+function frxStreet() { const S = FRXSTREET; if (S.done || !FRX.city || !S.on || !FRX.ready) return; if (typeof selecting !== 'undefined' && selecting) return; if (typeof WARMUP !== 'undefined' && WARMUP.hold) return;
+  S.done = true; const sp = typeof SLICE !== 'undefined' ? SLICE.spawn : [0, 0, 0];
+  for (const [side, dz, f, yf, chim] of S.lots) { const T = FRX.types[f], TY = FRX.types[yf]; if (!T) continue; const k = side < 0 ? 1 : 3, J = frxYawJ(T.J, k);
+    const cx = sp[0] + side * S.x, yd = TY ? TY.J.hi[2] + .2 : 0, x = cx - (J.lo[0] + J.hi[0]) / 2;   /* yd: the yard's reach toward the street, past the house's front */
+    const ex = side < 0 ? [x + J.lo[0] - .5, x + J.hi[0] + yd] : [x + J.lo[0] - yd, x + J.hi[0] + .5]; let z = null;
+    for (const sl of S.slide) { const zz = sp[2] + dz + sl - (J.lo[2] + J.hi[2]) / 2; if (S.placed.some(Q => Q.street && Math.sign(Q.x - sp[0]) === side && Math.abs(Q.z - zz) < 10.5)) continue; if (frxClear(ex[0], zz + J.lo[2] - .5, ex[1], zz + J.hi[2] + .5)) { z = zz; break; } }   /* slid along the street to clear ground */
+    if (z == null) { S.skipped.push(f + '@' + Math.round(cx) + ',' + Math.round(sp[2] + dz)); continue; }
+    const H = frxPlace({ f, k, tint: FRXCITY.tints[(S.placed.length * 2 + 1) % FRXCITY.tints.length] }, x, z); if (!H) continue; H.street = 1; S.placed.push(H);
+    if (TY) H.yard = frxYard(H, yf);
+    if (chim) { H.xlKeyWant = 'chimhouse'; frxChimSet(H); } }
+  console.log('[fracture] winter street:', S.placed.length, 'houses', S.skipped.length ? 'skipped ' + S.skipped.join(' ') : '');
+  try { const P = player; if (Math.hypot(P.pos.x - sp[0], P.pos.z - sp[2]) < 10) S.turnT = .6; } catch (e) {} }
+function frxStreetTick(dt) { frxStreet(); const S = FRXSTREET; if (S.turnT > 0) { S.turnT -= dt; try { player.yaw = Math.PI; camYaw = Math.PI; } catch (e) {} } frxChimTick(); }
+// THE CHIMNEY HOUSE handle for lane F (05zz_chimney reads it every frame): world coordinates, the house's own quarter turns.
+//   ready, top [x, y, z] (the chimney mouth's centre at the rim), base (y where it meets the roof), w [x, z] (its section, turned), yaw (quarter turns),
+//   roofSpot [x, y, z] (a walkable spot on the roof by it), ridge [x, y, z] (for the star), H (the house), broken (the roof round it gone), gen (+1 each placing)
+const FRXCHIM = window.FRXCHIM = { ready: false, top: null, base: 0, w: null, yaw: 0, roofSpot: null, ridge: null, H: null, broken: false, gen: 0, key: 'chimhouse' };
+function frxChimSet(H) { const c = H.J._base ? H.J._base.chim : H.J.chim; if (!c) return; const k = H.D.k || 0, a = k * Math.PI / 2, co = Math.round(Math.cos(a)), sn = Math.round(Math.sin(a));
+  const W = v => [H.x + v[0] * co + v[2] * sn, v[1], H.z - v[0] * sn + v[2] * co];
+  Object.assign(FRXCHIM, { top: W(c.top), base: c.base, w: k % 2 ? [c.w[1], c.w[0]] : c.w.slice(), yaw: k, roofSpot: W(c.spot), ridge: W(c.ridge), H, broken: false, gen: FRXCHIM.gen + 1 });
+  const t = FRXCHIM.top, lt = [t[0] - H.x, t[2] - H.z]; H.chimRoof = [];   /* the roof chunks under the chimney: when any goes, the house is open there */
+  H.J.big.forEach((b, i) => { const q = H.J.parts[b.p].k; if ((q === 'roof' || q === 'floor') && lt[0] > b.c[0] + b.lo[0] - .5 && lt[0] < b.c[0] + b.hi[0] + .5 && lt[1] > b.c[2] + b.lo[2] - .5 && lt[1] < b.c[2] + b.hi[2] + .5) H.chimRoof.push(i); });
+  FRXCHIM.ready = true; }
+function frxChimTick() { const H = FRXCHIM.H; if (!H) return; if (FRX.houses.indexOf(H) < 0) { FRXCHIM.ready = false; FRXCHIM.H = null; return; } FRXCHIM.broken = !!(H.broken && H.chimRoof.some(i => H.bSt[i] !== 0)); }
+
 // ---------------------------------------------------------------- (b214) CHRISTMAS LIGHTS on the eaves (lane C's window.XLIGHTS, 12zx). The tool records each roof's eave line
 // (just under the slab's lip, a hair out: the json's 'eaves'); here each eave is cut into ONE STRING PER ROOF CHUNK it runs along, so when that chunk breaks or
 // falls its string goes dark with a spit of sparks (frxLightsTick, the chunk states: synced online, so the lights go the same way everywhere). The house's key
 // for XLIGHTS.setState is H.xlKey ('frx:' + its lot). Scheme seeded per house (the gingerbread cottage: candy).
 function frxLights(H) { if (typeof XLIGHTS === 'undefined' || !H.J.eaves || !H.J.eaves.length) return; const J = H.J;
-  H.xlKey = 'frx:' + (H.lot || (Math.round(H.x) + ',' + Math.round(H.z))); H.xl = [];
-  const sch = J.name === 'house_g' ? 'candy' : ['classic', 'warm', 'candy', 'blue', 'classic'][Math.floor(frxHash(Math.round(H.x), Math.round(H.z), 9) * 5)];
+  H.xlKey = H.xlKeyWant || ('frx:' + (H.lot || (Math.round(H.x) + ',' + Math.round(H.z)))); H.xl = [];
+  const sch = /^house_g/.test(J.name) ? 'candy' : ['classic', 'warm', 'candy', 'blue', 'classic'][Math.floor(frxHash(Math.round(H.x), Math.round(H.z), 9) * 5)];
   for (const e of J.eaves) { const pi = e[6], cand = H.partBigs[pi] || [], L = Math.hypot(e[3] - e[0], e[4] - e[1], e[5] - e[2]), n = Math.max(2, Math.ceil(L / .45)); let run = null;
     const at = (x, z) => { let bi = -1, bd = 1e9; for (const i of cand) { const b = J.big[i], cx = b.c[0], cz = b.c[2]; if (x < cx + b.lo[0] - .3 || x > cx + b.hi[0] + .3 || z < cz + b.lo[2] - .3 || z > cz + b.hi[2] + .3) continue; const d = Math.hypot(x - cx, z - cz); if (d < bd) { bd = d; bi = i; } } return bi; };
-    const flush = () => { if (run && run.pts.length > 1) H.xl.push({ i: run.i, pts: run.pts, id: XLIGHTS.addString(run.pts, { scheme: sch, house: H.xlKey, spacing: .3, sag: .06 }) }); };
+    const flush = () => { if (run && run.pts.length > 1) H.xl.push({ ids: [run.i], pts: run.pts, id: XLIGHTS.addString(run.pts, { scheme: sch, house: H.xlKey, spacing: .3, sag: .06 }) }); };
     for (let k = 0; k <= n; k++) { const u = k / n, x = e[0] + (e[3] - e[0]) * u, y = e[1] + (e[4] - e[1]) * u, z = e[2] + (e[5] - e[2]) * u, i = at(x, z), p = [H.x + x, y, H.z + z];
       if (!run || i !== run.i) { if (run) run.pts.push(p); flush(); run = { i, pts: [p] }; } else run.pts.push(p); }
-    flush(); } }
+    flush(); }
+  /* (b216) a frame of bulbs round each FRONT window (its local normal +z: the street side); dies with any chunk of its glass */
+  for (const w of J.wins || []) { if (!(w[10] > .5)) continue; const ids = H.partBigs[w[7]] || [], c = [H.x + w[0], w[1], H.z + w[2]];
+    H.xl.push({ ids, pts: [c], id: XLIGHTS.addWindow(c, w[3], w[4], [w[5], 0, w[6]], { scheme: sch, house: H.xlKey }) }); } }
 function frxLightsOff(H) { if (typeof XLIGHTS !== 'undefined' && H.xlKey) XLIGHTS.removeHouse(H.xlKey); H.xl = null; }
 function frxLightsTick(dt) { if ((FRX.xlT = (FRX.xlT || 0) + dt) < .25 || typeof XLIGHTS === 'undefined') return; FRX.xlT = 0;
   for (const H of FRX.houses) { if (!H.xl) { if (!H.xlTried) { H.xlTried = 1; frxLights(H); } continue; } if (!H.broken) continue;
-    for (const E of H.xl) if (E.id && (E.i < 0 || H.bSt[E.i] !== 0)) { XLIGHTS.remove(E.id); E.id = 0; let q = 0;   /* the chunk went: the string dies, spitting sparks */
+    for (const E of H.xl) if (E.id && E.ids.some(i => i < 0 || H.bSt[i] !== 0)) { XLIGHTS.remove(E.id); E.id = 0; let q = 0;   /* the chunk went: the string dies, spitting sparks */
       for (const p of E.pts) for (let s = 0; s < 2 && q < 10; s++, q++) try { spark(new THREE.Vector3(p[0], p[1], p[2]), new THREE.Vector3(rand(-2.5, 2.5), rand(.5, 3.5), rand(-2.5, 2.5)), rand(.25, .55), rand(.14, .26), 8 + (q % 4), [2.6, 1.7, .7], { drag: 2 }); } catch (e) {} } } }
 
 // ---------------------------------------------------------------- (b203) MULTIPLAYER: a house broken on one phone is broken on every phone. Every impact that HITS a
@@ -692,4 +731,4 @@ if (FRX.on) {
   wSolid = (f => function (p) { const r = f.apply(this, arguments); return r || (FRX.ready && frxAt(p)) || r; })(wSolid);
   update = (f => function (dt) { const r = f.apply(this, arguments); try { frxTick(dt); } catch (e) { frxE('tick', e); } return r; })(update);
 }
-try { if (window.JAX) Object.assign(window.JAX, { frxImpact: (...a) => frxImpact(...a), frxCity: FRXCITY, frxNet: FRXNET, frxNetSt: () => (typeof NET !== 'undefined' ? [NET.on, NET.myId, Object.keys(NET.peers || {}).length] : null), frxNetApply: m => frxNetApply(m), frxPlaceAt: (f, x, z, k = 0) => frxPlace({ f, k }, x, z), frxPlayer: () => player, frxSpawn: () => (typeof SLICE !== 'undefined' ? SLICE.spawn : [0, 0, 0]), frxInfo: () => ({ calls: FRX.lastCalls, tris: FRX.lastTris }), frxChunks: () => { const t = {}; for (const ch of chunks.values()) t[ch.theme || '?'] = (t[ch.theme || '?'] || 0) + 1; return t; } }); } catch (e) {}   /* (debug handles: LAST, every const above is live) */
+try { if (window.JAX) Object.assign(window.JAX, { frxImpact: (...a) => frxImpact(...a), frxCity: FRXCITY, frxStreet: FRXSTREET, frxNet: FRXNET, frxNetSt: () => (typeof NET !== 'undefined' ? [NET.on, NET.myId, Object.keys(NET.peers || {}).length] : null), frxNetApply: m => frxNetApply(m), frxPlaceAt: (f, x, z, k = 0) => frxPlace({ f, k }, x, z), frxPlayer: () => player, frxSpawn: () => (typeof SLICE !== 'undefined' ? SLICE.spawn : [0, 0, 0]), frxInfo: () => ({ calls: FRX.lastCalls, tris: FRX.lastTris }), frxCells: () => cells.size, frxOcc: (x0, z0, R, s) => { const n = Math.round(2 * R / s), A = new Uint8Array(n * n); for (const c of cells.values()) { const a = Math.floor((c.i * CELL - x0 + R) / s), b = Math.floor((c.k * CELL - z0 + R) / s); if (a >= 0 && b >= 0 && a < n && b < n) A[b * n + a] = Math.max(A[b * n + a], Math.min(255, 40 + c.j * 8)); } for (const S of STATIC) { if (S.max.y < .3) continue; for (let x = S.min.x; x <= S.max.x; x += s * .5) for (let z = S.min.z; z <= S.max.z; z += s * .5) { const a = Math.floor((x - x0 + R) / s), b = Math.floor((z - z0 + R) / s); if (a >= 0 && b >= 0 && a < n && b < n && !A[b * n + a]) A[b * n + a] = 30; } } return Array.from(A); }, frxCellNear: (x, z, r) => { for (const c of cells.values()) if (c.j > 3 && Math.hypot(c.i * CELL - x, c.k * CELL - z) < r) return [(c.i + .5) * CELL, (c.j + .5) * CELL, (c.k + .5) * CELL]; return null; }, frxChunks: () => { const t = {}; for (const ch of chunks.values()) t[ch.theme || '?'] = (t[ch.theme || '?'] || 0) + 1; return t; } }); } catch (e) {}   /* (debug handles: LAST, every const above is live) */

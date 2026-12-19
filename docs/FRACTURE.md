@@ -86,5 +86,24 @@ along, so when that chunk breaks or falls its string dies with a spit of warm sp
 Scheme seeded per house (the gingerbread cottage: candy). `H.xlKey` ('frx:' + its lot) is the house's key for `XLIGHTS.setState`.
 Frame: `images/feedback/frx_lights.jpg` (lit; the porch roof blown off, its strings dead).
 
+## The winter street at the start (b216)
+The producer, from Colin's phone: he only ever saw block houses. Now in the MAIN game the open strip SOUTH of the spawn (`SLICE.spawn`, behind
+where he lands) is a residential street on the existing neon road: `FRXSTREET.lots`, 3 lots a side, 16 m off the road's middle, houses + their
+yards facing the street, never freed. A lot slides up to 9 m along the street to clear ground; one that still finds a block building / box in its
+footprint stays the block (CITY_GRID 2b) -- today the left middle one (a pj5 building at x -22). Placed on the first frame of play (the start's
+chunks are in), the player turned once to look down it. The house types load 0.3 s after boot.
+Lights: the eave strings + a frame of bulbs round every FRONT window (json 'wins'), each dying with its own chunks.
+Numbers (headless, iPhone 13 emulation, the street view from the spawn): 283 draws / 388k tris with the street, 274 / 388k without (the houses
+replace what stood there); the frame ms there is the software renderer, not a phone.
+Frames: `images/feedback/frx_street_spawn.jpg` (looking down the street from the spawn), `frx_street_spawnview.jpg` (the player's own first view:
+the arrival ring platform's blocks round him hide it until he steps off; that platform is lane A's).
+
+## The chimney house (b216, with lane F)
+The street's middle-right house is `house_gc`: the gingerbread cottage built WITHOUT a chimney (houses.py `house_g(chim=False)`; its json `chim`
+holds the chimney's spot). Lane F's soft chimney, squeeze, star and pocket room go there, read from `window.FRXCHIM`:
+`{ ready, top: [x, y, z] (the mouth's centre at the rim), base (y where it meets the roof), w: [x, z] (its section), yaw (quarter turns),
+roofSpot: [x, y, z] (on the roof by it), ridge: [x, y, z], H, broken (a roof / ceiling chunk under it gone), gen (+1 each placing), key: 'chimhouse' }`.
+Its XLIGHTS house key is 'chimhouse'. Never freed; `ready` goes false if it ever is.
+
 ## Next (the brief)
 Later: furniture inside, snowy streets; the gingerbread house as lane F's chimney house (ask the producer first).
