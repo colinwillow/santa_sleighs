@@ -79,5 +79,12 @@ lumpy segments, a ploughed pile, a lit iron lamp post, a parked car (red / blue)
 side, lit head / tail lights), the lawns under snow. Frame: `images/feedback/frx_yards.jpg` (left: before the pile moved off the lamp;
 right: a yard blown up).
 
+## Christmas lights (b214)
+Lane C's `window.XLIGHTS` (12zx) on every fracture house's eaves: the tool records each roof's eave line (just under the slab's lip; the
+townhouse's along its front cornice) in the json `eaves`, turned with the house; 12n cuts each eave into one string per roof chunk it runs
+along, so when that chunk breaks or falls its string dies with a spit of warm sparks (chunk states sync online, so the lights do too).
+Scheme seeded per house (the gingerbread cottage: candy). `H.xlKey` ('frx:' + its lot) is the house's key for `XLIGHTS.setState`.
+Frame: `images/feedback/frx_lights.jpg` (lit; the porch roof blown off, its strings dead).
+
 ## Next (the brief)
 Later: furniture inside, snowy streets; the gingerbread house as lane F's chimney house (ask the producer first).

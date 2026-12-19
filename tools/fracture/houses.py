@@ -293,10 +293,15 @@ def add_roof_slab(H, pts, thick, C, oh_dir=None):
             if (a.y - yk0) * (b.y - yk0) < 0: t = (yk0 - a.y) / (b.y - a.y); sub.append(a + (b - a) * t)
         if len(sub) < 2: continue
         col.append(((min(p.x for p in sub), yk0 - thick, min(p.z for p in sub)), (max(p.x for p in sub), yk1, max(p.z for p in sub))))
-    H.part(P, 'roof', mats, (T['WOOD'], C['wood']), grain='slope', area_per=1.1, small_v=.012, col=col)
+    H.part(P, 'roof', mats, (T['WOOD'], C['wood']), grain='slope', area_per=1.1, small_v=.012, col=col); ri = len(H.parts) - 1
     add_snow_poly(H, pts)
     ys = [q.y for q in pts]; m = min(ys); low = [q for q in pts if q.y < m + .02]   # (b) the eave: the slab's lowest edge
     if len(low) == 2: add_icicles(H, low[0], low[1], n, thick, H.rng)
+    if len(low) == 2:   # (b214) the EAVE for lane C's Christmas lights: just under the slab's lip and a hair out (the json's 'eaves': a, b, the roof part)
+        ho = V(n.x, 0, n.z); ho = ho.normalized() * .07 if ho.length > 1e-3 else V(0, 0, 0)
+        a, b = low[0] - n * (thick * .55) + ho, low[1] - n * (thick * .55) + ho
+        if not hasattr(H, 'eaves'): H.eaves = []
+        H.eaves.append([round(a.x, 3), round(a.y, 3), round(a.z, 3), round(b.x, 3), round(b.y, 3), round(b.z, 3), ri])
 
 def add_gable(H, x, t, outer_sign, zl, zr, y0, apex_z, apex_y, C, ext):
     """a triangular gable wall at x (outer face) from z = zl..zr at y0 up to the apex"""
@@ -545,6 +550,11 @@ def house_c():
         for part in [q for q in H.parts if q['kind'] == 'trim']:
             lo, hi = bounds(part['P'])
             if abs(lo.y - (top + .9)) < .02 and abs(hi.y - (top + 1.02)) < .02: add_snow_top(H, lo.x + .02, lo.z + .02, hi.x - .02, hi.z - .02, hi.y, .08)
+    # (b214) the townhouse's EAVE for the lights: along the front of the cornice band (its part = the cornice trim on the front)
+    for pi, part in enumerate(H.parts):
+        lo, hi = bounds(part['P'])
+        if part['kind'] == 'trim' and abs(lo.y - (top - .35)) < .02 and hi.z > D / 2 + .1:
+            H.eaves = getattr(H, 'eaves', []) + [[round(lo.x + .05, 3), round(lo.y - .04, 3), round(hi.z + .04, 3), round(hi.x - .05, 3), round(lo.y - .04, 3), round(hi.z + .04, 3), pi]]
     return H
 
 
@@ -930,7 +940,7 @@ def build(Hf):
     allp = [p for part in H.parts for f in part['P'] for p in f[0]]
     meta = dict(name=H.name, lo=[round(min(p.x for p in allp), 3), round(min(p.y for p in allp), 3), round(min(p.z for p in allp), 3)],
                 hi=[round(max(p.x for p in allp), 3), round(max(p.y for p in allp), 3), round(max(p.z for p in allp), 3)],
-                parts=parts, blocks=[[round(v, 3) for v in b[:6]] + [b[6]] for b in getattr(H, 'blocks', [])], big=meta_b, small=meta_s, tris=dict(intact=len(intact.idx) // 3, big=len(big.idx) // 3, small=len(small.idx) // 3),
+                parts=parts, eaves=getattr(H, 'eaves', []), blocks=[[round(v, 3) for v in b[:6]] + [b[6]] for b in getattr(H, 'blocks', [])], big=meta_b, small=meta_s, tris=dict(intact=len(intact.idx) // 3, big=len(big.idx) // 3, small=len(small.idx) // 3),
                 verts=dict(intact=len(intact.pos) // 3, big=len(big.pos) // 3, small=len(small.pos) // 3))
     return H, intact, big, small, meta
 
