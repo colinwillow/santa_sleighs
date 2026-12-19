@@ -71,5 +71,13 @@ Not yet: saved damage, the townhouse / bungalow on a slope (the city is flat).
   chunks broken where A has 11 / 318 / 23.
 - Not yet: a phone that joins late sees the houses whole.
 
+## Snowy streets (b213)
+A YARD in front of every house (sandbox and city), from the same tool (`yard_1` / `yard_2`, ~145 big chunks, 0.25 MB each), placed on the
+house's front line and turned with it, freed with it, breakable and synced like the houses: a white picket fence (snow on its rails and posts)
+with a gap for the path, a mailbox (red flag), a front-yard snowman (hat, carrot, coal, stick arms), the ploughed snowbank along the curb in
+lumpy segments, a ploughed pile, a lit iron lamp post, a parked car (red / blue) snowed in on the street (a fat roof cap, drift against its
+side, lit head / tail lights), the lawns under snow. Frame: `images/feedback/frx_yards.jpg` (left: before the pile moved off the lamp;
+right: a yard blown up).
+
 ## Next (the brief)
 Later: furniture inside, snowy streets; the gingerbread house as lane F's chimney house (ask the producer first).

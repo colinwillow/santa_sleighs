@@ -40,7 +40,7 @@ for (const [k, key, lo, hi] of [['lvl', 'santa.frxlvl', 1, 2], ['cap', 'santa.fr
 try { const v = localStorage.getItem('santa.frxphys'); if (v === 'OWN' || v === 'OFF' || v === 'RAPIER') FRX.phys = v; } catch (e) {}
 function frxShk(d) { try { shk('collapse', .35 * Math.max(0, 1 - d / 30), d); } catch (e) {} }   /* (Santa) a collapse shakes the camera (Cyanide's shk 'collapse') */
 function frxSkip(cx, cz) { if (!FRX.sb) return false; const cs = CH.size; return Math.abs(cx * cs - FRX.C[0]) < 44 + cs / 2 && Math.abs(cz * cs - FRX.C[1]) < 30 + cs / 2; }
-const FRXH = [{ f: 'house_a', x: -14, z: 2 }, { f: 'house_b', x: 1, z: 1 }, { f: 'house_c', x: 15.5, z: 2 }, { f: 'house_g', x: 29, z: 2 }];   /* (push c) + the GINGERBREAD cottage */   /* (Santa, lane G) the three 2128 houses: the colonial, the bungalow, the townhouse */
+const FRXH = [{ f: 'house_a', x: -14, z: 2, y: 'yard_1' }, { f: 'house_b', x: 1, z: 1, y: 'yard_2' }, { f: 'house_c', x: 15.5, z: 2, y: 'yard_1' }, { f: 'house_g', x: 29, z: 2, y: 'yard_2' }];   /* (b213) + a snowy YARD in front of each */   /* (push c) + the GINGERBREAD cottage */   /* (Santa, lane G) the three 2128 houses: the colonial, the bungalow, the townhouse */
 const FRXT = { SIDING: 0, SHINGLE: 1, BRICK: 2, PAINT: 3, PLASTER: 4, WOOD: 5, TRIM: 6, GLASS: 7, DOOR: 8, CONCRETE: 9, BRICKCUT: 10, FLOOR: 11, GLOWWIN: 12 };
 const FRXWEAK = { glass: 1, trim: 1, shutter: 1, door: 1, ac: 1, pipe: 1, neon: 1, sign: 1, snow: 1, ice: 1 };
 const FRXSND = { wall: 'imp_wood', roof: 'imp_wood', floor: 'imp_wood', trim: 'imp_wood', shutter: 'imp_wood', door: 'imp_wood', post: 'imp_wood', glass: 'imp_glass', found: 'imp_rock', chimney: 'imp_rock' };
@@ -123,11 +123,11 @@ async function frxLoad() { if (FRX.loading || FRX.ready) return; FRX.loading = t
   try {
     await new Promise(res => { const im = new Image(); im.onload = () => { FRX.ginImg = im; res(); }; im.onerror = () => { console.warn('[fracture] no gingerbread atlas'); res(); }; im.src = './textures/gingerbread/ginger_atlas_1k.webp?v=' + BUILD; });   /* (push c) lane C's tiles, before the atlas is drawn */
     frxAtlas(); const ox = FRX.C[0], oz = FRX.C[1];
-    const types = FRX.sb ? [...new Set(FRXH.map(D => D.f))] : FRXCITY.types;
+    const types = FRX.sb ? [...new Set(FRXH.flatMap(D => [D.f, D.y].filter(Boolean)))] : FRXCITY.types.concat(FRXCITY.yards);
     await Promise.all(types.map(f => Promise.all([fetch('./models/fracture/' + f + '.json?v=' + BUILD).then(r => r.json()),   /* each asset ONCE: instances share its geometry (GPU buffers) */
       new Promise((res, rej) => gltfLoader.load('./models/fracture/' + f + '.glb?v=' + BUILD, res, undefined, rej))]).then(([J, G]) => { FRX.types[f] = { J, G }; })));
     FRXG.st = new Map(); FRXG.rub = new Map();
-    if (FRX.sb) { for (const D of FRXH) frxPlace(D, ox + D.x, oz + D.z);
+    if (FRX.sb) { for (const D of FRXH) { const H = frxPlace(D, ox + D.x, oz + D.z); if (H && D.y) H.yard = frxYard(H, D.y); }
       FRX.houses.forEach((H, hi) => { if (H.J.blocks && H.J.blocks.length) frxBlocks(H, hi); });   /* (pass 3) BLOCK + FRACTURE: its blocks, the game's own cells */
       frxLawn(); try { TIME.mode = 'NIGHT'; } catch (e) {} }   /* (pass 2) the sandbox at NIGHT (in memory: his saved time is untouched; his weather stands) */
     FRX.ready = true; FRX.loadMs = Math.round(performance.now() - t0);
@@ -153,6 +153,11 @@ function frxHulls(J, G) { const Jb = J._base || J; if (!Jb._hull) { let src = nu
     for (let i = 0; i < pos.count; i++) { const c = Math.round(ch.getX(i)); if (c >= 0 && c < n) L[c].push(pos.getX(i), pos.getY(i), pos.getZ(i)); } Jb._hull = L.map(a => { const f = new Float32Array(a.length); f.set(a); return f; }); }
   if (J === Jb) return Jb._hull; if (!J._hull) { const k = J._k, a = k * Math.PI / 2, c = Math.round(Math.cos(a)), sn = Math.round(Math.sin(a));
     J._hull = Jb._hull.map(f => { const o = new Float32Array(f.length); for (let i = 0; i < f.length; i += 3) { o[i] = f[i] * c + f[i + 2] * sn; o[i + 1] = f[i + 1]; o[i + 2] = -f[i] * sn + f[i + 2] * c; } return o; }); } return J._hull; }
+// (b213) SNOWY STREETS: a YARD (tools/fracture/houses.py yard_1 / yard_2: a picket fence, a mailbox, a snowman, the ploughed snowbank along the curb, a
+// pile, a lit lamp post, a parked car snowed in) in front of a house: the house's front line + .2 m, turned with it. Its own instance (1 draw intact),
+// breakable + synced like the houses; freed with its house.
+function frxYard(H, f) { const T = FRX.types[f], Tb = FRX.types[H.D.f]; if (!T || !Tb) return null; const k = H.D.k || 0, a = k * Math.PI / 2, c = Math.round(Math.cos(a)), sn = Math.round(Math.sin(a)), hz = Tb.J.hi[2] + .2;
+  const Y = frxPlace({ f, k }, H.x + hz * sn, H.z + hz * c); if (Y) Y.yardOf = H; return Y; }
 function frxPlace(D, x, z) { const T = FRX.types[D.f]; if (!T) return null;
   const H = frxHouse(D, frxYawJ(T.J, D.k || 0), T.G, x, z); H.D = D; FRX.houses.push(H); frxGridAdd(H);
   if (!T.warm) { T.warm = 1; const A = H.B.P.a; for (let i = 0; i < H.nb; i++) A[i * 8 + 3] = 0; H.B.P.t.needsUpdate = true; H.B.m.visible = H.S.m.visible = true; H.S.m.geometry.addGroup(0, 3, 0);
@@ -595,7 +600,7 @@ try { if (window.JAX) window.JAX.frxIvy = (x, z, o) => frxIvy(x, z, o); } catch 
 // per lot), centred on the plan. Not the styled town plans (8 m slots), not a plan a sky-bridge enters. The plan was already drawn, so the chunk is otherwise the same.
 // FALLBACK (2b): the houses not loaded yet, or FRXCITY.max standing already -> the block building, as before. A house is FREED (frxFree) once she is past
 // freeR (its chunk has unloaded by then); the chunk built again = the house again, whole. Not yet: turned to face the road (they face +z), saved damage.
-const FRXCITY = { types: ['house_a', 'house_b', 'house_c', 'house_g'], q: .2, p: .75, minR: 105, max: FRX.phone ? 10 : 14, freeR: CH.unload + 26, lots: new Map(), log: [], n: { placed: 0, full: 0, freed: 0, early: 0 }, t: 0,
+const FRXCITY = { types: ['house_a', 'house_b', 'house_c', 'house_g'], yards: ['yard_1', 'yard_2'], q: .2, p: .75, minR: 105, max: FRX.phone ? 10 : 14, freeR: CH.unload + 26, lots: new Map(), log: [], n: { placed: 0, full: 0, freed: 0, early: 0 }, t: 0,
   tints: [[1, 1, 1], [1.08, .96, .86], [.86, .98, 1.08], [1.06, 1.02, .82], [.92, 1.06, .94], [1.1, .9, .92]] };
 function frxHash(x, z, k) { const v = Math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453; return v - Math.floor(v); }
 function frxCityLot(Pl, skip) { const C = FRXCITY; C.n.calls = (C.n.calls || 0) + 1;
@@ -607,15 +612,15 @@ function frxCityLot(Pl, skip) { const C = FRXCITY; C.n.calls = (C.n.calls || 0) 
   if (frxHash(Math.round(cx / CH.size), Math.round(cz / CH.size), 7) > C.q) { C.n.notres = (C.n.notres || 0) + 1; return null; }
   if (frxHash(Math.round(cx), Math.round(cz), 1) > C.p) { C.n.roll = (C.n.roll || 0) + 1; return null; }
   if (skip && skip.size) for (const k of skip) { const a = k.split(','), I = +a[0], K = +a[2]; if (I >= Pl.I0 - 2 && I < Pl.I0 + span + 2 && K >= Pl.K0 - 2 && K < Pl.K0 + span + 2) { C.n.bridge = (C.n.bridge || 0) + 1; return null; } }   /* a sky-bridge comes in: block */
-  if (!had) { if (!FRX.ready) { C.n.early++; return null; } if (FRX.houses.length >= C.max) { C.n.full++; console.warn('[fracture] city safety cap hit', C.max); return null; } }
+  if (!had) { if (!FRX.ready) { C.n.early++; return null; } if (FRX.houses.filter(q => q.lot).length >= C.max) { C.n.full++; console.warn('[fracture] city safety cap hit', C.max); return null; } }
   let H = had; if (!H) { const f = C.types[Math.floor(frxHash(Math.round(cx), Math.round(cz), 2) * C.types.length)], T = FRX.types[f]; if (!T) return null;
     /* (b194) FACING THE ROAD: the front turned out of the chunk (its streets run round it): the axis it sits further out on (a tie: seeded) */
     const cs = CH.size, dx = cx - Math.round(cx / cs) * cs, dz = cz - Math.round(cz / cs) * cs, ax = Math.abs(dx) > Math.abs(dz) + 1 ? 'x' : Math.abs(dz) > Math.abs(dx) + 1 ? 'z' : frxHash(Math.round(cx), Math.round(cz), 4) < .5 ? 'x' : 'z';
     const k = ax === 'z' ? (dz >= 0 ? 0 : 2) : (dx >= 0 ? 1 : 3), J = frxYawJ(T.J, k);
-    H = frxPlace({ f, k, tint: C.tints[Math.floor(frxHash(Math.round(cx), Math.round(cz), 3) * C.tints.length)] }, cx - (J.lo[0] + J.hi[0]) / 2, cz - (J.lo[2] + J.hi[2]) / 2); if (!H) return null; H.lot = key; C.lots.set(key, H); C.n.placed++; C.log.push([f, Math.round(H.x), Math.round(H.z), k]); if (C.log.length > 30) C.log.shift(); }
+    H = frxPlace({ f, k, tint: C.tints[Math.floor(frxHash(Math.round(cx), Math.round(cz), 3) * C.tints.length)] }, cx - (J.lo[0] + J.hi[0]) / 2, cz - (J.lo[2] + J.hi[2]) / 2); if (!H) return null; H.lot = key; C.lots.set(key, H); C.n.placed++; H.yard = frxYard(H, C.yards[Math.floor(frxHash(Math.round(cx), Math.round(cz), 5) * C.yards.length)]); C.log.push([f, Math.round(H.x), Math.round(H.z), k]); if (C.log.length > 30) C.log.shift(); }
   return { n: 0, top: { x: cx, z: cz, y: H.J.hi[1] }, tiles: 0, pal: 'frx', frx: H }; }
 function frxCityTick(dt) { const C = FRXCITY; if ((C.t += dt) < .5) return; C.t = 0; if (typeof player === 'undefined' || !player) return; const P = player.pos;
-  for (const H of FRX.houses.slice()) if (H.lot && Math.hypot(H.x - P.x, H.z - P.z) > C.freeR) { C.lots.delete(H.lot); frxFree(H); C.n.freed++; } }
+  for (const H of FRX.houses.slice()) if (H.lot && Math.hypot(H.x - P.x, H.z - P.z) > C.freeR) { C.lots.delete(H.lot); if (H.yard) frxFree(H.yard); frxFree(H); C.n.freed++; } }
 if (FRX.city) { setTimeout(() => { megaEmit = (f => function (Pl, skip) { try { const r = frxCityLot(Pl, skip); if (r) return r; } catch (e) { FRX.err = String(e && e.message || e); console.warn('[fracture] lot', e); } return f.apply(this, arguments); })(megaEmit); }, 0);   /* OUTERMOST (after 12w's wrap): a house lot never reaches the safe-house recorder */
   setTimeout(() => { if (!FRX.ready && !FRX.loading) frxLoad(); }, 2500); }   /* the house types load early (under the title), so the first lots out of town have them */
 setTimeout(() => { if (typeof perfRow !== 'function' || (/[?&]sb=/.test(location.search) && !FRX.sb)) return; const b = document.createElement('button'); let on = FRX.city || FRX.sb;

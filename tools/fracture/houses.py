@@ -644,6 +644,110 @@ def house_g():
     if WINTER: add_snow_top(H, -.83, pz + .36, .83, pz + .66, fb / 2, .05)
     return H
 
+
+# ---------------------------------------------------------------- (Santa, lane G, b213) SNOWY STREETS: a YARD in front of a house, in the house's own frame (z = 0 is the
+# house's front line, +z out to the street; x across, the path to the door at x = 0). Everything real geometry, pre-fractured, breakable: a picket fence,
+# a mailbox, a front-yard snowman, the ploughed snowbank along the curb (a gap for the path), a ploughed pile, a lamp post (lit), a parked car snowed in.
+# Two variants (yard_1 / yard_2); the runtime places one in front of each house, turned with it.
+def beam(p0, p1, w, h=None):
+    """a square-section bar from p0 to p1 (any direction): convex"""
+    h = h or w; d = (p1 - p0).normalized(); up = V(0, 1, 0) if abs(d.y) < .95 else V(1, 0, 0)
+    a = d.cross(up).normalized() * (w / 2); b = a.cross(d).normalized() * (h / 2)
+    c = [p0 - a - b, p0 + a - b, p0 + a + b, p0 - a + b]; e = [q + (p1 - p0) for q in c]
+    F = [[list(c), 'u'], [list(e), 't']] + [[[c[k], c[(k + 1) % 4], e[(k + 1) % 4], e[k]], 's'] for k in range(4)]
+    return orient(F)
+def wheel(cx, cy, z0, z1, r, n=8):
+    base = [V(cx + math.cos(k * 2 * math.pi / n + .39) * r, cy + math.sin(k * 2 * math.pi / n + .39) * r, z0) for k in range(n)]
+    return prism(base, V(0, 0, z1 - z0), top_role='t', base_role='u')
+def trap_x(x0, x1, z0, z1, h, top=.45):
+    """a ploughed snowbank segment: a trapezoid section (z0..z1 at the foot, narrower on top) run along x"""
+    zc, hw = (z0 + z1) / 2, (z1 - z0) / 2 * top
+    base = [V(x0, 0, z0), V(x0, 0, z1), V(x0, h, zc + hw), V(x0, h, zc - hw)]
+    return prism(base, V(x1 - x0, 0, 0), top_role='t', base_role='u')
+def add_snowman(H, x, z, s=1.0, rng=None):
+    snow = {q: (T['SNOW'], SNOWC) for q in SNOW_ALL}
+    y = 0
+    for r in (.42 * s, .31 * s, .22 * s):   # three balls, each two frustums (a squashed sphere)
+        H.part(oct_frustum(x, z, r * .7, r, y + .002, y + r * .9), 'snow', snow, (T['SNOW'], SNOWCUT), weak=True, area_per=.4, small_v=.004)
+        H.part(oct_frustum(x, z, r, r * .62, y + r * .9, y + r * 1.75), 'snow', snow, (T['SNOW'], SNOWCUT), weak=True, area_per=.4, small_v=.004)
+        y += r * 1.72
+    hy = y; coal = {q: (T['TRIM'], hexc('1b1b1f')) for q in SNOW_ALL}
+    H.part(oct_frustum(x, z, .17 * s, .17 * s, hy - .02, hy + .03), 'trim', coal, (T['TRIM'], hexc('1b1b1f')), weak=True, area_per=.05, small_v=.001, nbig=1)   # the hat's brim
+    H.part(oct_frustum(x, z, .11 * s, .11 * s, hy + .03, hy + .26 * s), 'trim', coal, (T['TRIM'], hexc('1b1b1f')), weak=True, area_per=.05, small_v=.001, nbig=1)
+    hc = hy - .22 * s * .8   # the head's middle
+    H.part(beam(V(x, hc, z + .2 * s), V(x, hc - .02, z + .38 * s), .05), 'trim', {q: (T['TRIM'], hexc('ee7a22')) for q in SNOW_ALL}, (T['TRIM'], hexc('c85a12')), weak=True, area_per=.05, small_v=.0005, nbig=1)   # carrot
+    for ex in (-.07, .07): H.part(box(x + ex * s - .025, hc + .06 * s, z + .19 * s, x + ex * s + .025, hc + .11 * s, z + .23 * s), 'trim', coal, (T['TRIM'], hexc('1b1b1f')), weak=True, area_per=.05, small_v=.0005, nbig=1)
+    my = .42 * s * 1.72 + .31 * s * .9; stick = {q: (T['WOOD'], hexc('5a3a22')) for q in SNOW_ALL}
+    for sx in (-1, 1): H.part(beam(V(x + sx * .26 * s, my, z), V(x + sx * .72 * s, my + .3 * s, z + .05), .04), 'trim', stick, (T['WOOD'], hexc('5a3a22')), weak=True, area_per=.05, small_v=.0006, nbig=1)
+    for k in range(3): H.part(box(x - .025, my - .12 + k * .14 - .025, z + .3 * s, x + .025, my - .12 + k * .14 + .025, z + .33 * s), 'trim', coal, (T['TRIM'], hexc('1b1b1f')), weak=True, area_per=.05, small_v=.0005, nbig=1)   # coal buttons
+def add_fence(H, x0, x1, z, h=.95, col=hexc('f4f1ea'), gap=.2):
+    paint = {q: (T['TRIM'], col) for q in SNOW_ALL}; wood = (T['WOOD'], hexc('b48a5e'))
+    n = max(1, int(round((x1 - x0) / 1.8)))
+    for k in range(n + 1):
+        x = x0 + (x1 - x0) * k / n
+        H.part(box(x - .05, 0, z - .05, x + .05, h + .08, z + .05), 'post', paint, wood, grain='y', area_per=.2, small_v=.002, col=[((x - .05, 0, z - .05), (x + .05, h + .08, z + .05))])
+        if WINTER: add_snow_top(H, x - .045, z - .045, x + .045, z + .045, h + .08, .05)
+    for y in (.28, h - .2): H.part(box(x0 + .05, y, z - .085, x1 - .05, y + .07, z - .05), 'post', paint, wood, grain='x', area_per=.6, small_v=.002)
+    x = x0 + .12
+    while x < x1 - .1:
+        H.part(box(x - .04, .1, z - .11, x + .04, h, z - .085), 'trim', paint, wood, weak=True, grain='y', area_per=.2, small_v=.0008, nbig=1)
+        x += gap
+    if WINTER: add_snow_top(H, x0 + .05, z - .085, x1 - .05, z - .05, h - .13, .04)
+def add_mailbox(H, x, z, col=hexc('2a3f6e')):
+    H.part(box(x - .05, 0, z - .05, x + .05, 1.0, z + .05), 'post', {q: (T['WOOD'], hexc('6e4a2c')) for q in SNOW_ALL}, (T['WOOD'], hexc('8a6038')), grain='y', area_per=.2, small_v=.002)
+    H.part(box(x - .13, 1.0, z - .26, x + .13, 1.24, z + .26), 'trim', {q: (T['TRIM'], col) for q in SNOW_ALL}, (T['TRIM'], hexc('707680')), area_per=.15, small_v=.0015, nbig=1)
+    H.part(box(x + .13, 1.1, z - .02, x + .16, 1.42, z + .04), 'trim', {q: (T['TRIM'], hexc('d42a2a')) for q in SNOW_ALL}, (T['TRIM'], hexc('a01818')), weak=True, area_per=.05, small_v=.0005, nbig=1)
+    if WINTER: add_snow_top(H, x - .12, z - .25, x + .12, z + .25, 1.24, .07)
+def add_lamp(H, x, z, ax=-1):
+    iron = {q: (T['TRIM'], hexc('26282c')) for q in SNOW_ALL}; ic = (T['TRIM'], hexc('3a3c40'))
+    H.part(oct_frustum(x, z, .14, .1, 0, .35), 'post', iron, ic, area_per=.3, small_v=.004, col=[((x - .14, 0, z - .14), (x + .14, 3.6, z + .14))])
+    H.part(oct_frustum(x, z, .06, .05, .35, 3.5), 'post', iron, ic, grain='y', area_per=.5, small_v=.003)
+    H.part(beam(V(x, 3.4, z), V(x + ax * .7, 3.55, z), .06), 'post', iron, ic, area_per=.2, small_v=.002)
+    lx = x + ax * .7
+    H.part(oct_frustum(lx, z, .14, .2, 3.18, 3.42), 'glass', {q: (T['GLOWWIN'], hexc('ffd28a')) for q in SNOW_ALL}, (T['GLASS'], hexc('c8b08a')), weak=True, area_per=.1, small_v=.001, nbig=1)
+    H.part(oct_frustum(lx, z, .24, .05, 3.42, 3.6), 'trim', iron, ic, weak=True, area_per=.1, small_v=.001, nbig=1)
+    if WINTER: H.part(oct_frustum(lx, z, .23, .08, 3.6, 3.66), 'snow', {q: (T['SNOW'], SNOWC) for q in SNOW_ALL}, (T['SNOW'], SNOWCUT), weak=True, area_per=.1, small_v=.001, nbig=1)
+def add_car(H, x, z, col, rng, L=4.2, Wd=1.8):
+    """a parked car along x (its length), centred at (x, z), snowed in: body, cabin, glass, four wheels, lights, snow on the roof / hood / boot"""
+    paint = {q: (T['TRIM'], col) for q in SNOW_ALL}; core = (T['TRIM'], hexc('5c6066')); x0, x1, z0, z1 = x - L / 2, x + L / 2, z - Wd / 2, z + Wd / 2
+    tyre = {q: (T['TRIM'], hexc('1d1d20')) for q in SNOW_ALL}
+    for wx in (x0 + .75, x1 - .75):
+        for zz in ((z0 - .02, z0 + .24), (z1 - .24, z1 + .02)): H.part(wheel(wx, .33, zz[0], zz[1], .33), 'post', tyre, (T['TRIM'], hexc('2a2a2e')), area_per=.2, small_v=.004, nbig=1)
+    H.part(box(x0, .3, z0, x1, .82, z1), 'car', paint, core, area_per=1.1, small_v=.02, col=[((x0, 0, z0), (x1, .82, z1))])
+    cx0, cx1, ch = x0 + 1.15, x1 - .9, .82 + .52
+    cab = [V(cx0 - .35, .82, z0 + .08), V(cx1 + .25, .82, z0 + .08), V(cx1 - .1, ch, z0 + .16), V(cx0 + .1, ch, z0 + .16)]
+    H.part(prism(cab, V(0, 0, (z1 - .08) - (z0 + .08)), top_role='o', base_role='i'), 'car', paint | {'s': (T['GLASS'], hexc('2a3640'))}, core, area_per=.9, small_v=.015, col=[((cx0, .82, z0), (cx1, ch, z1))])
+    for zz in (z0 - .01, z1 - .02):   # side windows
+        H.part(box(cx0 + .12, .9, zz, cx1 - .08, ch - .08, zz + .03), 'glass', {q: (T['GLASS'], hexc('2a3640')) for q in SNOW_ALL}, (T['GLASS'], hexc('8fb4c4')), weak=True, area_per=.3, small_v=.0006)
+    for zz in (z0 + .25, z1 - .45):   # head + tail lights
+        H.part(box(x1 - .02, .55, zz, x1 + .02, .7, zz + .2), 'glass', {q: (T['GLOWWIN'], hexc('fff2c8')) for q in SNOW_ALL}, (T['GLASS'], hexc('c8c0a8')), weak=True, area_per=.05, small_v=.0005, nbig=1)
+        H.part(box(x0 - .02, .55, zz, x0 + .02, .7, zz + .2), 'glass', {q: (T['GLOWWIN'], hexc('ff3a2a')) for q in SNOW_ALL}, (T['GLASS'], hexc('a83020')), weak=True, area_per=.05, small_v=.0005, nbig=1)
+    if WINTER:
+        add_snow_top(H, cx0 + .12, z0 + .2, cx1 - .12, z1 - .2, ch, .2)   # the roof under a fat cap
+        add_snow_top(H, x1 - .85, z0 + .1, x1 - .05, z1 - .1, .82, .12); add_snow_top(H, x0 + .05, z0 + .1, x0 + .7, z1 - .1, .82, .1)   # hood + boot
+        H.part(trap_x(x0 - .2, x1 + .2, z0 - .55, z0 + .05, .45), 'snow', {q: (T['SNOW'], SNOWC) for q in SNOW_ALL}, (T['SNOW'], SNOWCUT), weak=True, area_per=1.0, small_v=.01)   # drifted against its side
+def yard(name, seed, car_col, lamp_x, man_x, pile_x):
+    style(HOUSETT, seed); H = House(name, seed); rng = random.Random(seed)
+    snow = {q: (T['SNOW'], SNOWC) for q in SNOW_ALL}; sc = (T['SNOW'], SNOWCUT)
+    add_fence(H, -5.2, -.9, 1.9); add_fence(H, .9, 5.2, 1.9)
+    add_mailbox(H, 1.35, 2.45)
+    add_snowman(H, man_x, .95, 1.0, rng)
+    # the ploughed snowbank along the curb (a gap for the path), lumpy: segments of their own heights
+    for (a0, a1) in ((-5.6, -.9), (.9, 5.6)):
+        x = a0
+        while x < a1 - .1:
+            w = min(a1 - x, rng.uniform(.9, 1.5)); H.part(trap_x(x, x + w, 3.05, 3.95, rng.uniform(.45, .75), rng.uniform(.35, .55)), 'snow', snow, sc, weak=True, area_per=.9, small_v=.012,
+                                                           col=[((x, 0, 3.15), (x + w, .45, 3.85))]); x += w
+    # a ploughed pile at one end (three heaps)
+    for (dx, dz, r, h) in ((0, 0, .95, .9), (.55, .35, .7, .7), (-.5, .4, .6, .55)):
+        H.part(oct_frustum(pile_x + dx, 3.5 + dz, r, r * .35, 0, h), 'snow', snow, sc, weak=True, area_per=.8, small_v=.012, col=[((pile_x + dx - r * .6, 0, 3.5 + dz - r * .6), (pile_x + dx + r * .6, h * .7, 3.5 + dz + r * .6))])
+    add_lamp(H, lamp_x, 4.15, -1 if lamp_x > 0 else 1)
+    add_car(H, -1.2 if pile_x > 0 else 1.2, 5.45, car_col, rng)   # on the street, clear of the pile
+    if WINTER: add_snow_top(H, -5.2, .05, -1.2, 1.6, 0, .09); add_snow_top(H, 1.2, .05, 5.2, 1.6, 0, .09)   # the lawns under snow (a path left clear)
+    return H
+def yard_1(): return yard('yard_1', 71, hexc('b8242a'), 4.6, -2.9, -4.6)
+def yard_2(): return yard('yard_2', 83, hexc('2f5a8c'), -4.6, 3.0, 4.6)
+
 # ---------------------------------------------------------------- fracture one house
 GRAIN = {'x': (0.35, 1, 1), 'y': (1, 0.35, 1), 'z': (1, 1, 0.35)}
 
@@ -662,7 +766,7 @@ def major_area(P):
     lo, hi = bounds(P); s = sorted([hi.x - lo.x, hi.y - lo.y, hi.z - lo.z]); return s[1] * s[2], s[0]
 
 # the piece budget, per kind (x the part's own numbers): small_v = target small-chunk volume, area = target big-chunk face area
-KSV = dict(wall=2.0, roof=2.0, glass=2.2, trim=2.0, found=2.4, floor=2.0, chimney=2.0, shutter=1.6, post=1.5, door=1.6, ac=1.6, pipe=1.6, neon=2.0, sign=1.6, snow=1.4, ice=1.0)
+KSV = dict(wall=2.0, roof=2.0, glass=2.2, trim=2.0, found=2.4, floor=2.0, chimney=2.0, shutter=1.6, post=1.5, door=1.6, ac=1.6, pipe=1.6, neon=2.0, sign=1.6, snow=1.4, ice=1.0, car=1.6)
 KA = dict(trim=1.6, glass=1.4, found=1.3, wall=1.15, roof=1.1)
 def fracture(H):
     rng = H.rng; bigs = []; smalls = []
@@ -863,7 +967,7 @@ def write_glb(path, meshes):
 if __name__ == '__main__':
     os.makedirs(WORK, exist_ok=True); os.makedirs(OUT, exist_ok=True)
     want = [a for a in sys.argv[1:] if not a.startswith('-')]
-    for Hf in (house_a, house_b, house_c, house_g):
+    for Hf in (house_a, house_b, house_c, house_g, yard_1, yard_2):
         if want and Hf.__name__ not in want: continue
         H, intact, big, small, meta = build(Hf)
         write_glb(os.path.join(WORK, H.name + '.glb'), [('intact', intact), ('big', big), ('small', small)])
