@@ -24,9 +24,15 @@ Three one-line hooks in lane A's files: the melee sweep (`09_combat` melSweep), 
 
 ## Surfaces (atlas layers, drawn at load in 12n frxAtlas)
 0 siding (tinted per house) · 1 shingles · 2 brick · 3 paint · 4 broken plaster · 5 wood · 6 trim · 7 glass · 8 panelled door · 9 concrete ·
-10 broken brick · 11 floor boards · 12 a warm lit window (emissive). 13 layers x 384 px = 9.7 MB.
+10 broken brick · 11 floor boards · 12 a warm lit window (emissive) · 13 SNOW · 14 ICE · 15 fir NEEDLES. 16 layers x 384 px = 12 MB.
+
+## Winter (push b)
+Real geometry, each a WEAK part (held by what it lies on, never holding): a snow layer on every roof slab (porch roofs too), snow on every
+sill, chimney top, the townhouse's flat roof + parapet caps; icicles along every eave; a wreath (fir + a red bow) on each front door.
+In houses.py: `add_snow_poly` / `add_snow_top` / `add_icicles` / `add_wreath` / `winter_caps`. `python3 tools/fracture/houses.py --summer` builds them bare.
+Frames: `images/feedback/frx_winter_*.jpg`.
 
 ## Next (the brief)
-(b) snow on the roofs + sills, winter dressing · (c) a GINGERBREAD house from the same tool (lane C's palette, `docs/GINGERBREAD_BLOCKS.md`) ·
+(c) a GINGERBREAD house from the same tool (lane C's palette, `docs/GINGERBREAD_BLOCKS.md`) ·
 (d) a few on real city lots (Cyanide CITY_GRID 2b: a lot holds a block building OR a fractured house), frame time on a mid phone budget.
 Later: furniture inside, snowy streets; the gingerbread house as lane F's chimney house (ask the producer first).

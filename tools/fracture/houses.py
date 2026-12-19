@@ -55,9 +55,9 @@ EPS = 1e-6
 
 # ---------------------------------------------------------------- surfaces: atlas layer + tile size (m per repeat). The runtime draws the layers (12n).
 # (SANTA SLAYS, lane G) the slice-1 (2128) house layers 0-11 + 12 = a warm LIT window (emissive). Cyanide's city set (neon, signs, metal) is not here.
-T = dict(SIDING=0, SHINGLE=1, BRICK=2, PAINT=3, PLASTER=4, WOOD=5, TRIM=6, GLASS=7, DOOR=8, CONCRETE=9, BRICKCUT=10, FLOOR=11, GLOWWIN=12)
+T = dict(SIDING=0, SHINGLE=1, BRICK=2, PAINT=3, PLASTER=4, WOOD=5, TRIM=6, GLASS=7, DOOR=8, CONCRETE=9, BRICKCUT=10, FLOOR=11, GLOWWIN=12, SNOW=13, ICE=14, NEEDLE=15)  # 13-15: (b) winter
 T.update(CLAP=T['SIDING'], SHING=T['SHINGLE'], PDOOR=T['DOOR'], PTRIM=T['TRIM'])  # (Santa) Cyanide pass 4's names for the 2128 house surfaces = the slice-1 layers themselves
-TILE_M = {0: 2.0, 1: 2.0, 2: 1.6, 3: 2.0, 4: 1.2, 5: 1.4, 6: 1.0, 7: 1.0, 8: 1.0, 9: 1.8, 10: 1.0, 11: 1.6, 12: 1.0}  # slice 1 (2128) + the lit window
+TILE_M = {0: 2.0, 1: 2.0, 2: 1.6, 3: 2.0, 4: 1.2, 5: 1.4, 6: 1.0, 7: 1.0, 8: 1.0, 9: 1.8, 10: 1.0, 11: 1.6, 12: 1.0, 13: 1.6, 14: .5, 15: .6}  # slice 1 (2128) + the lit window
 FIT = {T['GLASS'], T['GLOWWIN'], T['DOOR']}
 # (pass 4) the helpers' tiles by style: the CITY set (metal trim, ribbed roofs, roll-shutter slats) or a HOUSE (painted trim, shingles, panelled shutters),
 # + for a house a share of its windows LIT (warm) so it reads at night
@@ -258,6 +258,7 @@ def add_window(H, axis, plane, t, s, u0, u1, v0, v1, C, mull=True, shutters=None
         H.part(B(cu + .025, u1 - fw, cv - .025, cv + .025, gd + .025, gd + .06), 'trim', {r: trim for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, wood, weak=True, grain='long', area_per=.3, small_v=.003)
     if sill:
         H.part(B(u0 - .08, u1 + .08, v0 - .06, v0, -.02, t + .12), 'trim', {r: trim for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, wood, weak=True, grain='long', area_per=.3, small_v=.004)
+        if WINTER: snow_part(H, B(u0 - .06, u1 + .06, v0, v0 + .05, t - .02, t + .1), area_per=.25, small_v=.002)   # (b) snow on the sill
     if lintel:
         H.part(B(u0 - .1, u1 + .1, v1, v1 + .22, t - .02, t + .04), 'trim', {r: lintel for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['CONCRETE'], C['stonecut']), weak=True, area_per=.25, small_v=.006)
     if roll:  # a ROLL SHUTTER part-way down over the opening (its box + the housing on top)
@@ -291,6 +292,9 @@ def add_roof_slab(H, pts, thick, C, oh_dir=None):
         if len(sub) < 2: continue
         col.append(((min(p.x for p in sub), yk0 - thick, min(p.z for p in sub)), (max(p.x for p in sub), yk1, max(p.z for p in sub))))
     H.part(P, 'roof', mats, (T['WOOD'], C['wood']), grain='slope', area_per=1.1, small_v=.012, col=col)
+    add_snow_poly(H, pts)
+    ys = [q.y for q in pts]; m = min(ys); low = [q for q in pts if q.y < m + .02]   # (b) the eave: the slab's lowest edge
+    if len(low) == 2: add_icicles(H, low[0], low[1], n, thick, H.rng)
 
 def add_gable(H, x, t, outer_sign, zl, zr, y0, apex_z, apex_y, C, ext):
     """a triangular gable wall at x (outer face) from z = zl..zr at y0 up to the apex"""
@@ -299,6 +303,63 @@ def add_gable(H, x, t, outer_sign, zl, zr, y0, apex_z, apex_y, C, ext):
     P = prism(base, V(x - xi, 0, 0), top_role='o', base_role='i')
     H.part(P, 'wall', {'o': ext, 'i': (T['PAINT'], C['paint'])}, (T['PLASTER'], C['plaster']), area_per=.85, small_v=.014,
            col=[((min(xi, x), y0, zl), (max(xi, x), y0 + (apex_y - y0) * .5, zr))])
+
+# ---------------------------------------------------------------- (Santa, lane G, push b) WINTER: real snow + ice + a wreath, each its own WEAK part (held by what
+# it lies on, never holding): snow layers on every roof slab, sill, chimney top + the flat roof; icicles along the eaves; a wreath on the front door.
+# WINTER = False (or --summer) builds the houses bare.
+WINTER = '--summer' not in sys.argv
+SNOWC, SNOWCUT, ICEC = hexc('f4f8ff'), hexc('d9e3f1'), hexc('cfe8ff')
+SNOW_ALL = ('+x', '-x', '+y', '-y', '+z', '-z', 't', 'u', 's')
+def snow_part(H, P, area_per=.8, small_v=.004, kind='snow'):
+    H.part(P, kind, {r: (T['SNOW'], SNOWC) for r in SNOW_ALL}, (T['SNOW'], SNOWCUT), weak=True, area_per=area_per, small_v=small_v)
+def add_snow_poly(H, pts, th=.11, inset=.04):
+    """a snow layer lying on a roof's top polygon: inset a little from its edges, th thick along the roof's normal"""
+    if not WINTER: return
+    n = face_normal(pts).normalized()
+    if n.y < 0: n = -n
+    c = V(0, 0, 0)
+    for q in pts: c = c + q
+    c = c / len(pts)
+    q = [p + (c - p).normalized() * inset + n * .004 for p in pts]
+    snow_part(H, prism(q, n * th, top_role='t', base_role='u'), area_per=1.5, small_v=.012)
+def add_snow_top(H, x0, z0, x1, z1, y, th=.07):
+    """a snow cap on a flat top (sills, chimney caps, parapets, the flat roof)"""
+    if not WINTER or x1 - x0 < .04 or z1 - z0 < .04: return
+    snow_part(H, box(x0, y + .002, z0, x1, y + th, z1), area_per=.5 if (x1 - x0) * (z1 - z0) < 1 else 1.2, small_v=.003)
+def add_icicles(H, a, b, n, drop, rng, every=.34):
+    """icicles hanging under an eave edge a..b (the slab's lower edge), n = the roof's normal, drop = how far below the edge the slab's underside is"""
+    if not WINTER: return
+    L = (b - a).length; k = int(L / every)
+    for i in range(k):
+        if rng.random() < .35: continue
+        t = (i + .5 + rng.uniform(-.3, .3)) / k; p = a + (b - a) * t - n * (drop * .5)
+        w = rng.uniform(.035, .06); h = rng.uniform(.12, .5) * (1.0 if rng.random() < .8 else 1.6)
+        base = [V(p.x - w, p.y, p.z - w), V(p.x + w, p.y, p.z - w), V(p.x + w, p.y, p.z + w), V(p.x - w, p.y, p.z + w)]
+        tip = V(p.x + rng.uniform(-.01, .01), p.y - h, p.z + rng.uniform(-.01, .01))
+        F = [[list(base), 'u']] + [[[base[j], base[(j + 1) % 4], tip], 's'] for j in range(4)]
+        H.part(orient(F), 'ice', {'u': (T['ICE'], ICEC), 's': (T['ICE'], ICEC)}, (T['ICE'], ICEC), weak=True, area_per=.05, small_v=.0004, nbig=1)
+def add_wreath(H, cx, cy, z, s=1, r=.24):
+    """a wreath hung on the door's face at z (s = which way the face looks): 8 boxes of needles round a ring + a red bow"""
+    if not WINTER: return
+    g, bw, d = hexc('2e6b3a'), .085, .07
+    z0, z1 = (z, z + s * d) if s > 0 else (z + s * d, z)
+    z0, z1 = min(z0, z1), max(z0, z1)
+    for k in range(8):
+        a = k * math.pi / 4; x, y = cx + math.cos(a) * r, cy + math.sin(a) * r
+        H.part(box(x - bw, y - bw, z0, x + bw, y + bw, z1), 'trim', {q: (T['NEEDLE'], g) for q in SNOW_ALL}, (T['NEEDLE'], hexc('1f4a28')), weak=True, area_per=.05, small_v=.0006, nbig=1)
+    H.part(box(cx - .1, cy - r - .07, z0 + (.0 if s > 0 else -.02), cx + .1, cy - r + .05, z1 + (.02 if s > 0 else 0)), 'trim', {q: (T['TRIM'], hexc('c0202a')) for q in SNOW_ALL}, (T['WOOD'], hexc('8a1820')), weak=True, area_per=.05, small_v=.0006, nbig=1)
+def winter_caps(H, kinds=('chimney',)):
+    """snow on top of each chimney: on the highest thing over its footprint (its cap if it has one)"""
+    if not WINTER: return
+    for part in list(H.parts):
+        if part['kind'] not in kinds: continue
+        lo, hi = bounds(part['P']); top = hi.y; x0, z0, x1, z1 = lo.x, lo.z, hi.x, hi.z
+        for q in H.parts:
+            if q['kind'] in ('snow', 'ice'): continue
+            l2, h2 = bounds(q['P'])
+            if l2.x <= hi.x and h2.x >= lo.x and l2.z <= hi.z and h2.z >= lo.z and h2.y > top - .01 and l2.y >= top - .3:
+                top = h2.y; x0, z0, x1, z1 = min(x0, l2.x), min(z0, l2.z), max(x1, h2.x), max(z1, h2.z)
+        add_snow_top(H, x0 + .03, z0 + .03, x1 - .03, z1 - .03, top, .1)
 
 def finish(H):
     return H
@@ -366,6 +427,7 @@ def house_a():
     for k in range(3):  # steps
         H.part(box(-.9, 0, pz + .1 + k * .32, .9, (fb - .02) * (3 - k) / 3, pz + .42 + k * .32), 'found', {r: conc for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['CONCRETE'], C['stonecut']), area_per=.6, small_v=.01,
                col=[((-.9, 0, pz + .1 + k * .32), (.9, (fb - .02) * (3 - k) / 3, pz + .42 + k * .32))])
+    winter_caps(H); add_wreath(H, (d0 + d1) / 2, dy1 - .62, D / 2 - t * .6 + .06)   # (b) snow on the chimney, a wreath on the red door
     return H
 
 # ---------------------------------------------------------------- HOUSE B: the bungalow (one storey, hip roof, a long porch, picture window)
@@ -422,6 +484,7 @@ def house_b():
     for k in range(3):
         H.part(box(d0 - .3, 0, pz + .12 + k * .32, d1 + .3, (fb - .02) * (3 - k) / 3, pz + .44 + k * .32), 'found', {r: conc for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['CONCRETE'], C['stonecut']), area_per=.6, small_v=.01,
                col=[((d0 - .3, 0, pz + .12 + k * .32), (d1 + .3, (fb - .02) * (3 - k) / 3, pz + .44 + k * .32))])
+    winter_caps(H); add_wreath(H, (d0 + d1) / 2, dy1 - .62, D / 2 - t * .6 + .06)
     return H
 
 # ---------------------------------------------------------------- HOUSE C: the brick townhouse (3 storeys, flat roof, parapet + cornice, a stoop)
@@ -473,6 +536,12 @@ def house_c():
     # a chimney stack on the side wall's top
     H.part(box(-W / 2 + .05, top - .26, -1.6, -W / 2 + .85, top + 2.0, -.6), 'chimney', {r: brick for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, core, area_per=.6, small_v=.012,
            col=[((-W / 2 + .05, top - .26, -1.6), (-W / 2 + .85, top + 2.0, -.6))])
+    winter_caps(H); add_wreath(H, (d0 + d1) / 2, dy1 - 1.05, D / 2 - t * .6 + .06)
+    if WINTER:   # (b) the flat roof under snow + snow along the parapet caps
+        add_snow_top(H, -W / 2 + t + .02, -D / 2 + t + .02, W / 2 - t - .02, D / 2 - t - .02, top, .16)
+        for part in [q for q in H.parts if q['kind'] == 'trim']:
+            lo, hi = bounds(part['P'])
+            if abs(lo.y - (top + .9)) < .02 and abs(hi.y - (top + 1.02)) < .02: add_snow_top(H, lo.x + .02, lo.z + .02, hi.x - .02, hi.z - .02, hi.y, .08)
     return H
 
 
@@ -494,7 +563,7 @@ def major_area(P):
     lo, hi = bounds(P); s = sorted([hi.x - lo.x, hi.y - lo.y, hi.z - lo.z]); return s[1] * s[2], s[0]
 
 # the piece budget, per kind (x the part's own numbers): small_v = target small-chunk volume, area = target big-chunk face area
-KSV = dict(wall=2.0, roof=2.0, glass=2.2, trim=2.0, found=2.4, floor=2.0, chimney=2.0, shutter=1.6, post=1.5, door=1.6, ac=1.6, pipe=1.6, neon=2.0, sign=1.6)
+KSV = dict(wall=2.0, roof=2.0, glass=2.2, trim=2.0, found=2.4, floor=2.0, chimney=2.0, shutter=1.6, post=1.5, door=1.6, ac=1.6, pipe=1.6, neon=2.0, sign=1.6, snow=1.4, ice=1.0)
 KA = dict(trim=1.6, glass=1.4, found=1.3, wall=1.15, roof=1.1)
 def fracture(H):
     rng = H.rng; bigs = []; smalls = []

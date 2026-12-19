@@ -37,11 +37,11 @@ function frxShk(d) { try { shake = Math.max(shake, .35 * Math.max(0, 1 - d / 30)
 function frxSkip(cx, cz) { if (!FRX.on) return false; const cs = CH.size; return Math.abs(cx * cs - FRX.C[0]) < 44 + cs / 2 && Math.abs(cz * cs - FRX.C[1]) < 30 + cs / 2; }
 const FRXH = [{ f: 'house_a', x: -14, z: 2 }, { f: 'house_b', x: 1, z: 1 }, { f: 'house_c', x: 15.5, z: 2 }];   /* (Santa, lane G) the three 2128 houses: the colonial, the bungalow, the townhouse */
 const FRXT = { SIDING: 0, SHINGLE: 1, BRICK: 2, PAINT: 3, PLASTER: 4, WOOD: 5, TRIM: 6, GLASS: 7, DOOR: 8, CONCRETE: 9, BRICKCUT: 10, FLOOR: 11, GLOWWIN: 12 };
-const FRXWEAK = { glass: 1, trim: 1, shutter: 1, door: 1, ac: 1, pipe: 1, neon: 1, sign: 1 };
+const FRXWEAK = { glass: 1, trim: 1, shutter: 1, door: 1, ac: 1, pipe: 1, neon: 1, sign: 1, snow: 1, ice: 1 };
 const FRXSND = { wall: 'imp_wood', roof: 'imp_wood', floor: 'imp_wood', trim: 'imp_wood', shutter: 'imp_wood', door: 'imp_wood', post: 'imp_wood', glass: 'imp_glass', found: 'imp_rock', chimney: 'imp_rock' };
 
 // ---------------------------------------------------------------- THE SURFACES: one texture array, 12 layers of 512 px, drawn once (all tinted by the vertex colour)
-function frxAtlas() { if (FRX.atlas) return FRX.atlas; const S = 384, N = 13, data = new Uint8Array(S * S * 4 * N), cv = document.createElement('canvas'); cv.width = cv.height = S;
+function frxAtlas() { if (FRX.atlas) return FRX.atlas; const S = 384, N = 16, data = new Uint8Array(S * S * 4 * N), cv = document.createElement('canvas'); cv.width = cv.height = S;
   const g = cv.getContext('2d', { willReadFrequently: true }); let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
   const grit = (n, a, s0 = 1, s1 = 3, dark = true) => { for (let i = 0; i < n; i++) { const v = dark ? Math.floor(rnd() * 90) : 160 + Math.floor(rnd() * 95); g.fillStyle = `rgba(${v},${v},${v},${a * (.4 + rnd() * .6)})`; const s = s0 + rnd() * (s1 - s0); g.fillRect(rnd() * S, rnd() * S, s, s); } };
   const base = v => { g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(0, 0, S, S); };
@@ -71,6 +71,12 @@ function frxAtlas() { if (FRX.atlas) return FRX.atlas; const S = 384, N = 13, da
   L.push(() => { const gr = g.createLinearGradient(0, 0, 0, S); gr.addColorStop(0, '#f4f4f4'); gr.addColorStop(1, '#b8b8b8'); g.fillStyle = gr; g.fillRect(0, 0, S, S);   /* 12 A LIT WINDOW (emissive): blinds, a few dark shapes inside */
       g.fillStyle = 'rgba(0,0,0,.12)'; for (let y = 0; y < S * .55; y += 9) g.fillRect(0, y, S, 3); g.fillStyle = 'rgba(10,10,20,.55)'; for (let i = 0; i < 3; i++) { const w = 30 + rnd() * 70, h = 40 + rnd() * 120; g.fillRect(rnd() * (S - w), S - h, w, h); }
       g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, 0, S, 8); g.fillRect(0, S - 8, S, 8); g.fillRect(0, 0, 8, S); g.fillRect(S - 8, 0, 8, S); });
+  // (Santa, lane G, push b) WINTER: 13 = SNOW (soft drifts, blue hollows, sparkle), 14 = ICE (icicles: streaky, clear), 15 = NEEDLES (a wreath's fir)
+  L.push(() => { base(246); for (let i = 0; i < 60; i++) { const x = rnd() * S, y = rnd() * S, r = 20 + rnd() * 70, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(150,165,200,.16)'); gr.addColorStop(1, 'rgba(150,165,200,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
+      for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(255,255,255,${.5 + rnd() * .5})`; g.fillRect(rnd() * S, rnd() * S, 1 + rnd() * 1.5, 1 + rnd() * 1.5); } grit(500, .05, 1, 2); },
+    () => { const gr = g.createLinearGradient(0, 0, S, 0); gr.addColorStop(0, '#c8d6e6'); gr.addColorStop(.35, '#ffffff'); gr.addColorStop(.55, '#a9bdd4'); gr.addColorStop(1, '#e2ecf6'); g.fillStyle = gr; g.fillRect(0, 0, S, S);
+      for (let i = 0; i < 70; i++) { g.strokeStyle = `rgba(255,255,255,${.15 + rnd() * .3})`; g.lineWidth = 1 + rnd() * 3; const x = rnd() * S; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + rnd() * 10 - 5, S); g.stroke(); } },
+    () => { base(120); for (let i = 0; i < 2600; i++) { const v = 70 + Math.floor(rnd() * 150), x = rnd() * S, y = rnd() * S, a = rnd() * 6.3, l = 6 + rnd() * 14; g.strokeStyle = `rgba(${v},${v},${v},.8)`; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); } });
   for (let i = 0; i < N; i++) { g.clearRect(0, 0, S, S); L[i](); data.set(g.getImageData(0, 0, S, S).data, i * S * S * 4); }
   const T = new THREE.DataArrayTexture(data, S, S, N); T.format = THREE.RGBAFormat; T.type = THREE.UnsignedByteType; T.colorSpace = THREE.SRGBColorSpace;
   T.wrapS = T.wrapT = THREE.RepeatWrapping; T.minFilter = THREE.LinearMipmapLinearFilter; T.magFilter = THREE.LinearFilter; T.generateMipmaps = true; T.anisotropy = FRX.phone ? 2 : 4; T.needsUpdate = true;
@@ -91,8 +97,8 @@ function frxMat(poseTex, W, tint, self) { const A = frxAtlas(), TN = new THREE.V
     sh.vertexShader = frxPatchV(sh.vertexShader, false);
     sh.fragmentShader = 'uniform highp sampler2DArray uFrxAtlas; uniform vec3 uFrxTint; uniform float uFrxLift, uFrxSelf; varying float vFrxTile; varying vec2 vFrxUv;\n' + sh.fragmentShader
       .replace('#include <map_fragment>', '#include <map_fragment>\n vec4 frxT = texture(uFrxAtlas, vec3(vFrxUv, floor(vFrxTile + .5))); diffuseColor.rgb *= frxT.rgb * (abs(vFrxTile) < .5 ? uFrxTint : vec3(1.));')   /* (pass 4) the facade tinted per building */
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n { float frxL = floor(vFrxTile + .5); totalEmissiveRadiance += diffuseColor.rgb * ((frxL == 12. ? .75 : 0.) + uFrxLift + uFrxSelf); }')   /* (pass 2) LIT windows, NEON, signs glow */
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = abs(vFrxTile - 7.0) < .5 ? .1 : clamp(roughnessFactor * (1.15 - .35 * frxT.g), .35, 1.0);'); };
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n { float frxL = floor(vFrxTile + .5); totalEmissiveRadiance += diffuseColor.rgb * ((frxL == 12. ? .75 : frxL == 13. ? .1 : 0.) + uFrxLift + uFrxSelf); }')   /* (pass 2) LIT windows, NEON, signs glow */
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = abs(vFrxTile - 7.0) < .5 || abs(vFrxTile - 14.0) < .5 ? .12 : clamp(roughnessFactor * (1.15 - .35 * frxT.g), .35, 1.0);'); };
   m.customProgramCacheKey = () => 'frx1';
   const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
   d.onBeforeCompile = sh => { sh.uniforms.uFrxPose = { value: poseTex }; sh.uniforms.uFrxW = { value: W }; sh.vertexShader = frxPatchV(sh.vertexShader, false); sh.fragmentShader = 'varying float vFrxTile; varying vec2 vFrxUv;\n' + sh.fragmentShader; };
@@ -515,8 +521,7 @@ function frxHud() { const now = performance.now(); if (FRX.fT) { const ms = now 
   if (now - FRX.hudT < 250) return; FRX.hudT = now;
   if (!FRX.hud) { const el = FRX.hud = document.createElement('div'); el.id = 'frxhud'; document.body.appendChild(el);
     const st = document.createElement('style'); st.textContent = '#frxhud { position: fixed; left: calc(env(safe-area-inset-left) + 8px); top: calc(env(safe-area-inset-top) + 96px); z-index: 7; font: 700 10px/1.35 ui-monospace, Menlo, monospace; color: #e9fbff; background: rgba(4,14,22,.55); border: 1px solid rgba(160,230,255,.25); border-radius: 8px; padding: 5px 7px; pointer-events: auto; white-space: pre; } #frxhud b { color: #7ff0ff; } #frxhud button { margin-top: 4px; font: 800 10px system-ui, sans-serif; letter-spacing: .1em; color: #04121a; background: #9ff3ff; border: 0; border-radius: 6px; padding: 5px 10px; } body.film #frxhud, body.sel #frxhud { display: none; }';
-    document.head.appendChild(st); el.innerHTML = '<span></span><br><button>RESET</button> <button>PLANT IVY</button>'; const bs = el.querySelectorAll('button'); bs[0].addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); frxReset(); });
-    bs[1].addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); const P = player; frxIvy(P.pos.x + Math.sin(P.yaw) * 4, P.pos.z + Math.cos(P.yaw) * 4); }); }   /* (mixed styles) ivy up the face in front of her */
+    document.head.appendChild(st); el.innerHTML = '<span></span><br><button>RESET</button>';   /* (Santa) Cyanide's PLANT IVY button is off (no nature here; frxIvy stays for later) */ const bs = el.querySelectorAll('button'); bs[0].addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); frxReset(); }); }
   const sp = FRX.hud.querySelector('span'); if (sp) sp.innerHTML = `<b>FRACTURE</b> L${FRX.lvl} ${FRX.phys}${FRX.phys === 'RAPIER' && !FRX.wReady ? ' (loading)' : ''}\nbodies ${frxActive()}/${FRX.cap}  rubble ${FRX.bodies.length - frxActive()}\ndebris ${FRX.debris.length - FRX.sinking}/${FRX.dcap}  chunks ${frxCount()}\ndraws ${FRX.dpf || 0}  tris ${Math.round((FRX.tpf || 0) / 1000)}k\nframe ${FRX.fmsS.toFixed(1)} ms  phys ${FRX.msPhS.toFixed(2)} ms`;
 }
 // last frame's draws / tris: renderer.info is reset by hand at each frame's start (10 frame loop); read it just before that
