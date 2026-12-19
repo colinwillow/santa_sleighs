@@ -78,7 +78,7 @@ function updateSky(dt) { const Pl = player;
 function padHurt(P, dmg) { if (P.broken) return; P.hp = (P.hp ?? SKYP.hp) - dmg; P.g.position.y -= .06; sfxSet('imp_metal', .5, .9, 1.1);
   if (P.hp > 0) return; P.broken = true; P.g.visible = false; const i = STATIC.indexOf(P.st); if (i >= 0) STATIC.splice(i, 1); const p = P.g.position;
   for (let q = 0; q < 16; q++) spawnDebris(p.x + rand(-1.2, 1.2), p.y, p.z + rand(-1.2, 1.2), rand(-4, 4), rand(1, 6), rand(-4, 4), q % 3 ? 0x3a3646 : 0xd49a2a, rand(.15, .35), rand(2, 4), 12);
-  explode(p.clone(), 1.6, .7, .5, false, 'plasma'); sfxSet('clang', .7, .7, .85);
+  explode(p.clone(), 1.6, .7, .5, false, LASERFIX.on ? 'crash' : 'plasma', 'plasma'); sfxSet('clang', .7, .7, .85);
   setTimeout(() => { if (!skyPads.includes(P)) return; P.broken = false; P.hp = SKYP.hp; P.g.visible = true; STATIC.push(P.st); }, SKYP.back * 1000); }
 function padAt(p, pad = .25) { for (const P of skyPads) { if (P.broken || P.blocks) continue; const a = P.st.min, b = P.st.max; if (p.x > a.x - pad && p.x < b.x + pad && p.y > a.y - pad - .4 && p.y < b.y + pad && p.z > a.z - pad && p.z < b.z + pad) return P; } return null; }
 function skyUnload(ch) { for (const P of ch.skies || []) { scene.remove(P.g); if (P.sid) ANCHSID.delete(P.sid); const i = STATIC.indexOf(P.st); if (i >= 0) STATIC.splice(i, 1); const j = skyPads.indexOf(P); if (j >= 0) skyPads.splice(j, 1); } }

@@ -176,3 +176,5 @@ FRACTURE BREAK SOUNDS (lane E, src/12o_breaksnd.js) -- recorded CC0 only:
 - br_snowwet_1..4: "9 wet snow steps" by qubodup, CC0: https://opengameart.org/content/9-wet-snow-steps (4 of the steps)
 - plus sets already credited above: crash / imp_rock / sw_rubble / rumble (masonry), bh_wood / imp_wood (wood), imp_glass, deb_tok, body (the landing thud),
   ck_crunch (gingerbread, for later).
+- el_spark_1..2 (the LASER AUDIT's lamp-bulb pop, 06 sfxSparkX): "Electricity sound effects" by BMacZero (recorded from a small Tesla generator), CC0:
+  https://opengameart.org/content/electricity-sound-effects-0 (spark.wav, continuousspark.wav), mono 22 kHz, levelled.

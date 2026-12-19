@@ -642,6 +642,16 @@ function robotSfx(ev, pos = null, o = {}) { if (!AC || sndLoaderQuiet()) return 
   const buf = sndGet(`robot/rb_${s}_${ev}_${i}`); if (!buf) return false; ROBOTSND.last[lk] = i; ROBOTSND.t[key] = now;
   const g = AC.createGain(); g.gain.value = ROBOTSND.vol * ROBOTSND.lvl[ev] * (o.vol || 1) * (.15 + .85 * k) * (ev === 'idle' && ECHAT.on ? ECHAT.k : 1); g.connect(OUT());
   const src = AC.createBufferSource(); src.buffer = buf; src.playbackRate.value = rand(.96, 1.04) * (o.rate || 1); src.connect(g); src.start(); return true; }
+/* (santa, lane E -- Cyanide 2228 THE LASER AUDIT, jax 838b0ec; the producer's pass) k_slam ('slam': a falling sweep that reads as a laser blast) and k_plasma /
+   k_plasma_hit were the stand-in for heavy thuds, deaths, breaks, pickups, scans and shield bounces. Each non-weapon use plays a sound that fits: sfxSlamX = a
+   heavy body thud (the recorded 'land' + a stone knock, no sweep); sfxSparkX = a lamp bulb popping (a RECORDED spark, el_spark: BMacZero's Tesla generator,
+   CC0, + a little bulb glass -- Cyanide's noise crackle is not ported). Guns, Santa's SLAM / SMASH attacks and the plasma bomb keep theirs. LASERFIX.on is
+   the code default (no saved switch). */
+const LASERFIX = { on: true, n: 0 };
+try { SNDS.el_spark = ['el_spark_1', 'el_spark_2']; } catch (e) {}
+function sfxSlamX(vol, r0 = .6, r1 = .7, at = null) { if (!LASERFIX.on) return sfxSet('slam', vol, r0, r1, at); LASERFIX.n++; const r = (r0 + r1) / 2;
+  const a = sfxSet('land', vol * .85, r * 1.1, r * 1.25, at); sfxSet('imp_knock', vol * .45, r * .9, r * 1.05, at); return a; }
+function sfxSparkX(vol) { if (!AC || AC.state !== 'running') return false; LASERFIX.n++; const a = sfxSet('el_spark', vol * 1.6, .9, 1.15); sfxSet('imp_glass', vol * .5, 1.6, 1.9); return a; }
 // ROBOTHEAD's voice slots -> the set's events (OLD = the synth chirps below)
 const RB_SLOT = { kiai: 'alert', big: 'windup', light: 'idle', hurtl: 'hurt', hurth: 'hurt', down: 'death', jump: 'idle', djump: 'alert', land: 'step', pickup: 'idle', taunt: 'alert' }; /* (870) + the optional slots */
 const RB_OLD = { jump: 'light', djump: 'light', pickup: 'light', taunt: 'big' }; /* the OLD synth's stand-ins (a 'land' stays silent there) */

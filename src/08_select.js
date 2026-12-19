@@ -1448,7 +1448,7 @@ function twRevealTick(dt) { const R = TW.rv; if (!R.on) { if (R.t >= 0) twReveal
   if (R.pend && R.t >= 0 && R.model === model) R.pend = false; /* already building this one */
   if (R.pend && model && model.visible && tRec() && model === tRec().scene) { R.pend = false; R.t = 0; R.model = model; R.wall = performance.now(); const rec = tRec();
     if (!rec.twH) { let h = null; model.traverse(o => { if (!h && o.isBone && /Head$/.test(o.name)) h = o; }); tAnc().updateMatrixWorld(true); rec.twH = h ? h.getWorldPosition(new THREE.Vector3()).y - tAnc().getWorldPosition(new THREE.Vector3()).y + .22 : 1.75; }
-    R.h = rec.twH; try { sfxSet('plasma', .22, 1.55, 1.7); } catch (e) {} }
+    R.h = rec.twH; try { if (LASERFIX.on) sfxSet('whoosh', .2, 1.5, 1.7); else sfxSet('plasma', .22, 1.55, 1.7); } catch (e) {} }
   if (R.t >= 0 && (R.model !== model || performance.now() - (R.wall || 0) > 1500 * (TGA.slow || 1) * Math.max(1, (R.scan + R.flash + R.end) / 1))) { twRevealEnd(); return; } /* (909) the plane ALWAYS resets: a hero swap, or 1.5 s of wall clock (slow frames no longer leave her clipped) */
   if (R.t < 0) return; R.t += dt; const F = twRevealFx(), T = R.flash + R.scan + R.end, u = R.t, base = tAnc().getWorldPosition(new THREE.Vector3());
   const sm = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };

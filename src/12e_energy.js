@@ -20,7 +20,7 @@ function enSplit(en, dmg, kind) { if (!EN.on || en <= 0) return { en: Math.max(0
   const take = Math.min(en, dmg); return { en: en - take, hp: dmg - take, broke: take > 0 && en - take <= 1e-6 }; }
 // HER: called from 04 hpTick with the hit's damage; returns what reaches health
 function enAbsorbMe(dmg, kind) { if (!EN.on) return dmg; const P = player, R = enSplit(EN.me, dmg, kind); EN.me = R.en; EN.hitT = clock; EN.regenOn = false;
-  if (R.broke) enBreakFx(); else if (R.hp <= 0) { try { if (!sfxSet('plasmaHit', .35, 1.5, 1.7)) sfxSet('ping', .3, 1.5, 1.7); } catch (e) {} }
+  if (R.broke) enBreakFx(); else if (R.hp <= 0) { try { if (!sfxSet('imp_metal', .35, 1.3, 1.5)) sfxSet('ping', .3, 1.5, 1.7);   /* (laser audit) a shield hit = a metal knock */ } catch (e) {} }
   enDraw(); return R.hp; }
 // A BOT (12 botHurt)
 function enAbsorbBot(B, dmg, kind) { if (!EN.on) return dmg; if (B.en == null) B.en = EN.max; const R = enSplit(B.en, dmg, kind); B.en = R.en; B.enT = BOT.t; B.tagDirty = 1;
@@ -62,7 +62,7 @@ function enDraw() { const sup = enSuper(), L = sup > 0 ? enSegs.length : Math.ro
   /* refilled to the cap: a white shine sweeps across what is lit */
   if (sup <= 0 && L > was && EN.me >= EN.max - 1e-6) { const wPct = Math.max(.1, L / enSegs.length); enShine.animate([{ opacity: 0, left: '-20%' }, { opacity: 1, offset: .2 }, { opacity: 1, offset: .8 }, { opacity: 0, left: (wPct * 100 - 4) + '%' }], { duration: 520, easing: 'ease-in-out' }); } }
 // the break: a white flash, the bar shakes, glass shards fly off it, the glass-zap
-function enBreakFx() { try { sfxSet('imp_glass', .55, 1.1, 1.3); if (!sfxSet('plasmaHit', .4, .7, .8)) sfxSet('ping', .3, .7, .8); } catch (e) {} haptic(35);
+function enBreakFx() { try { sfxSet('imp_glass', .55, 1.1, 1.3); if (!sfxSet('imp_metal', .45, .7, .8)) sfxSet('ping', .3, .7, .8); sfxSet('body', .4, .8, .9);   /* (laser audit) the shield breaks: a low metal hit + a thump */ } catch (e) {} haptic(35);
   enFlash.animate([{ opacity: .95 }, { opacity: 0 }], { duration: 260, easing: 'ease-out' }); enEl.animate([{ translate: '0 0' }, { translate: '-5px 2px' }, { translate: '4px -2px' }, { translate: '-2px 1px' }, { translate: '0 0' }], { duration: 240 });
   const r = enEl.getBoundingClientRect(); if (!r.width) return; for (let k = 0; k < 9; k++) { const s = document.createElement('div'), sz = 3 + Math.random() * 6, x = r.left + Math.random() * r.width, a = (Math.random() - .5) * Math.PI;
     s.style.cssText = `position:fixed;left:${x}px;top:${r.top + r.height / 2}px;width:${sz}px;height:${sz}px;z-index:21;pointer-events:none;background:${k % 2 ? '#fff' : '#7ff0ff'};clip-path:polygon(50% 0,100% 100%,0 70%)`;
@@ -144,7 +144,7 @@ function shTick(dt) { const P = player, R = pads.R; if (!SHD.on || selecting || 
   const mv = typeof FSPR !== 'undefined' && FSPR.mode === 'HOLD' && P.grounded && !P.sk && Math.hypot(input.move.x, input.move.y) > SPRINT.move;   /* (Dec 14, 07b SPRINT: HOLD) moving on the still hold = the SPRINT; the shield is the standing hold */
   if (mv && SHD.up && still) SHD.up = false;
   SHD.holdT = still && !busy && airOK && !mv && !P.sk /* (1629) on blades that hold is the SPRINT SKATE */ && !shdNear() && !SHD.lock && SHD.breakT <= 0 && SHD.cur > .5 ? SHD.holdT + dt : 0;
-  if (!SHD.up && SHD.holdT >= SHD.raiseT) { SHD.up = true; try { const b = shdBack(new THREE.Vector3()); for (let q = 0; q < 14; q++) spark(b, new THREE.Vector3(rand(-1.5, 1.5) - Math.sin(P.yaw) * 2, rand(.5, 3), rand(-1.5, 1.5) - Math.cos(P.yaw) * 2), rand(.3, .5), rand(.05, .1), 8, [.7, 1.9, 2.4], { drag: 2 }); sfxSet('plasma', .28, 1.5, 1.6); } catch (e) {} }
+  if (!SHD.up && SHD.holdT >= SHD.raiseT) { SHD.up = true; try { const b = shdBack(new THREE.Vector3()); for (let q = 0; q < 14; q++) spark(b, new THREE.Vector3(rand(-1.5, 1.5) - Math.sin(P.yaw) * 2, rand(.5, 3), rand(-1.5, 1.5) - Math.cos(P.yaw) * 2), rand(.3, .5), rand(.05, .1), 8, [.7, 1.9, 2.4], { drag: 2 }); sfxSet('whoosh', .3, 1.4, 1.55); } catch (e) {} }   /* (laser audit) raising the shield: a soft whoosh, not a laser */
   if (SHD.up && (R.id === null || !still)) SHD.up = false;
   // the meter: refills SHD.delay s after the last hit (x2 while lowered)
   if (clock - SHD.hitT > SHD.delay && SHD.breakT <= 0) SHD.cur = Math.min(SHD.max, SHD.cur + SHD.rate * (SHD.up ? 1 : 2) * dt);

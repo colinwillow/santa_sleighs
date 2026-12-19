@@ -832,7 +832,7 @@ function updateRobots(dt) {
       const [k0, k1] = ROBOANIM.jk || [.2, .55], w = clamp((u - k0) / (k1 - k0), 0, 1); if (u > k0 && u < k1 + .02) { rp.x = R.jFrom.x + (R.jTo.x - R.jFrom.x) * w; rp.z = R.jFrom.z + (R.jTo.z - R.jFrom.z) * w; }
       rp.y = damp(rp.y, groundUnder(rp.x, rp.z, rp.y + 3), 14, dt); // (the clip carries the rise + fall)
       if (u >= k1 && !R.hitDone) { R.hitDone = true; const p = rp.clone().setY(rp.y + .4); robotCrush(R, rp.x, rp.z, 2.6);
-        explode(p, 2.6, 1, 1, false, 'boom', 'robot'); shk('misc', .5); sfxSet('slam', .8, .6, .7);
+        explode(p, 2.6, 1, 1, false, 'boom', 'robot'); shk('misc', .5); sfxSlamX(.8, .6, .7);   /* (2228) the laser sweep -> a heavy thud */
         if (Math.hypot(P.pos.x - rp.x, P.pos.z - rp.z) < 4.5 && !P.kd) { const k = P.pos.clone().sub(rp).setY(0).normalize(); P.vel.x += k.x * 11; P.vel.z += k.z * 11; P.vel.y = Math.max(P.vel.y, 7); P.grounded = false; P.blastT = .4; P.hitT = .55; P.hitKind = 'melee'; P.hitN++; P.hitDmg = Math.max(P.hitDmg || 0, 3); } }
       if (u > Math.min(.95, (ROBOANIM.jk ? ROBOANIM.jk[1] : .55) + .12)) { R.act = null; R.hitDone = false; } }
     else if (R.act === 'laser') { R.at += dt; const t = R.at, eye = R.eye.getWorldPosition(new THREE.Vector3());
@@ -1040,7 +1040,7 @@ function kasaDie(K, push) {
   K.alive = false; K.G.alive = false; powerBurst(K.root.position.clone().setY(K.root.position.y + 1.4), POWER.per.kasa); const i = golems.indexOf(K.G); if (i >= 0) golems.splice(i, 1);
   const c = K.root.position.clone().setY(K.root.position.y + .55 * KASA.S);
   for (let q = 0; q < 26; q++) puff(c, new THREE.Vector3(rand(-1, 1), rand(-.4, 1.2), rand(-1, 1)).multiplyScalar(rand(3, 8)), rand(.4, .8), .5, 1.6, facE(0xe0fff4), facE(0x20e0a0), true, .95, 2.2);
-  flash.color.setHex(facE(0x40ffc0)); /* (ENEMY CYAN) */ flash.position.copy(c); flash.intensity = 50; shk('misc', .35); sfxSet('plasmaHit', .8, .7, .85); sfxSet('boom', .5, .9, 1.05);
+  flash.color.setHex(facE(0x40ffc0)); /* (ENEMY CYAN) */ flash.position.copy(c); flash.intensity = 50; shk('misc', .35); if (LASERFIX.on) sfxSet('crash', .6, .7, .85); else sfxSet('plasmaHit', .8, .7, .85); sfxSet('boom', .5, .9, 1.05);
   // (build 154, his: "the first flying enemy does the same thing -- it needs to blow into pieces"): the BODY (one mesh) is CUT into chunks
   // (its triangles by sector round its axis x top / bottom, once per model -- kasaCuts) and every chunk, rock, ribbon and banner flies off
   // spinning, lands, then sinks / fizzles / dusts like the robot parts; the flames burst into green sparks.
@@ -1408,7 +1408,7 @@ function mechBlowApart(G, push) { // every piece flies off on its own
   for (const o of parts) { const d = o.getWorldPosition(new THREE.Vector3()).sub(c); d.y = Math.max(0, d.y) + .4; d.normalize();
     robotBits.push({ o, v: d.multiplyScalar(rand(3, 8)).add(new THREE.Vector3(push.x * 3, rand(2, 5), push.z * 3)), w: new THREE.Vector3(rand(-9, 9), rand(-7, 7), rand(-9, 9)), t: 0, small: 1 }); }
   for (let q = 0; q < 18; q++) spark(c, new THREE.Vector3(rand(-6, 6), rand(1, 7), rand(-6, 6)), rand(.4, .7), rand(.3, .6), 8 + Math.floor(rand(0, 4)), facE([1.8, .6, 1.4]), { drag: 2, rise: -6 });
-  explode(c, 1.6, .8, .6, false, 'plasma'); sfxSet('clang', .6, .8, 1); sfxSet('imp_metal', .6, .8, 1);
+  explode(c, 1.6, .8, .6, false, LASERFIX.on ? 'boom' : 'plasma', 'plasma'); sfxSet('clang', .6, .8, 1); sfxSet('imp_metal', .6, .8, 1);
 }
 function mechThink(G, dt, d, dx, dz) { // the ranged PLASMA BOLT: wind-up (arm up, plasma gathering in the fist), then a straight bolt
   const SH = MECH2.shot;

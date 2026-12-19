@@ -160,7 +160,7 @@ function shellHit(P, dmg = 1) { /* the hit side: against her knock-back (the sho
   _shP.copy(gravPt(_lootA.set(P.pos.x, P.pos.y + 1.1, P.pos.z))).addScaledVector(gravDir(_shV.clone()), .3);
   SHL.mat.uniforms.uHit.value[SHL.hits++ % 4].set(_shP.x, _shP.y, _shP.z, SHL.mat.uniforms.uT.value);
   for (let q = 0; q < 10 + dmg * 4; q++) spark(_shP, gravDir(_shV.clone()).multiplyScalar(rand(1.5, 4)).add(new THREE.Vector3(rand(-1.5, 1.5), rand(-.5, 2), rand(-1.5, 1.5))), rand(.2, .35), rand(.08, .15), 8 + (q % 4), q % 3 ? [.4, 1.8, 2.6] : [2.2, .5, 1.9], { drag: 3 });
-  if (!sfxSet('plasmaHit', .3, 1.6, 1.85)) sfxSet('ping', .25, 1.4, 1.6); }
+  if (LASERFIX.on) sfxSet('imp_metal', .3, 1.15, 1.35); else if (!sfxSet('plasmaHit', .3, 1.6, 1.85)) sfxSet('ping', .25, 1.4, 1.6); }
 function shellShatter() { const up = gravDir(_shV.set(0, 1, 0)).clone(); _lootA.copy(gravPt(_shP.set(player.pos.x, player.pos.y + 1, player.pos.z)));
   for (const m of SHL.list) { if (!m.userData.src.visible) continue; m.visible = true; const n = m.geometry.attributes.position.count, k = Math.max(8, Math.round(48 / SHL.list.length));
     for (let q = 0; q < k; q++) { m.getVertexPosition(Math.floor(Math.random() * n), _shP); _shP.applyMatrix4(m.matrixWorld);
@@ -285,7 +285,7 @@ function invUse(id, b) { if (!(INV.n[id] > 0) || selecting || b._busy) return; I
   setTimeout(() => { const r = b.getBoundingClientRect(); b._busy = false; b._t.style.display = 'none'; b._tc.getAnimations().forEach(a => a.cancel());
     b.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.4)', opacity: 0, offset: .4 }, { transform: 'scale(1)', opacity: 1 }], { duration: 700 });
     if (U.drone) { U.apply(); lootToast(U.name + '!', U.c); haptic(20); invDraw(); return; } /* (1029) a drone: no tile into her chest -- she throws it (12c) */
-    pwTileLaunch(id, r, () => { U.apply(); CHG.c.set(U.c); CHG.t = 1; lootToast(U.name + '!', U.c); if (!sfxSet('powerup', .65, 1.1, 1.25)) sfxPickup(); sfxSet('plasmaHit', .25, 1.5, 1.7); haptic(20); }); }, INV.charge * 1000); }
+    pwTileLaunch(id, r, () => { U.apply(); CHG.c.set(U.c); CHG.t = 1; lootToast(U.name + '!', U.c); if (!sfxSet('powerup', .65, 1.1, 1.25)) sfxPickup(); if (LASERFIX.on) sfxSet('whoosh', .25, 1.3, 1.5); else sfxSet('plasmaHit', .25, 1.5, 1.7); haptic(20); }); }, INV.charge * 1000); }
 // THE POWER TILE: one shared box geometry, his art on the two big faces, its colour round the edges; textures loaded once per icon
 const PWT = { live: [], geo: new THREE.BoxGeometry(.35, .35, .06), tex: {}, mats: {}, edge: {} };
 function pwTileMats(id) { if (PWT.mats[id]) return PWT.mats[id]; const U = POWERUPS[id]; const t = PWT.tex[id] || (PWT.tex[id] = new THREE.TextureLoader().load(pwIcon(id))); t.colorSpace = THREE.SRGBColorSpace;

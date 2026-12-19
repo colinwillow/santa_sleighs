@@ -730,7 +730,7 @@ function smashProp(R, push, fall) { /* (build 383) fall: a set piece that lost i
     for (const b of L) chunked = debrisBox(b.min, b.max, pal, pv, { n: Math.max(2, Math.floor(16 / L.length)), shrink: R.id === 'arch' ? .7 : .88 }) || chunked; } /* (build 383 RAPIER / 386 OWN) the piece breaks into real chunks (02c debrisBox) */
   for (let q = 0; q < (chunked ? 6 : R.id === 'crates' ? 22 : 14); q++) spawnDebris(R.st.min.x + Math.random() * s.x, R.st.min.y + Math.random() * s.y, R.st.min.z + Math.random() * s.z,
     pv.x * 2 + rand(-4, 4), rand(3, 8), pv.z * 2 + rand(-4, 4), pickOf(Math.random, R.dcol !== undefined ? [R.dcol, R.dcol, 0x4a4250, 0x6a6070] : R.id === 'tank' ? [0xa0204c, 0x7a1438, 0xd08a2a, 0x3a3a44] : [0x9a6a38, 0xb07c44, 0x7a5228, 0xc49056]), rand(.08, .22), rand(2.5, 4.5), 12);
-  if (R.id === 'tank') { explode(R.c.clone(), 2.8, 1.2, 1, false, 'plasma'); sfxSet('clang', .7, .7, .85); } // (build 155) a tank goes up in a plasma blast
+  if (R.id === 'tank') { explode(R.c.clone(), 2.8, 1.2, 1, false, LASERFIX.on ? 'boom' : 'plasma', 'plasma'); sfxSet('clang', .7, .7, .85); } // (build 155) a tank goes up in a plasma blast
   for (let q = 0; q < 6; q++) puff(R.c.clone(), new THREE.Vector3(rand(-3, 3), rand(.5, 3), rand(-3, 3)), rand(.6, 1), .3, 1.1, facH(0xd8c4a0), facH(0x8a7a5a), false, .5, 2);
   sfxSet('imp_wood', .8, .7, .85); sfxSet('stone', .4, .8, 1); shk('melee', .1);
   if (R.kind === 'set') chkCollapse(R); /* (build 383) what it held up falls */
@@ -2443,7 +2443,7 @@ function enemyHitFx(G, dmg, dir, p, killed, o = {}) { if (killed && typeof cosSt
   puff(p.clone(), back.clone().multiplyScalar(1.2).add(new THREE.Vector3(0, .5, 0)), rand(.35, .55), .08, .3, facH(0xb8c4c8), facH(0x6a7478), false, .4, 2.5); // a little grit
   if (dmg >= 1) HST.t = Math.max(HST.t, Math.min(.05, .012 + .014 * dmg)); shk('bhit', Math.min(.2, .05 + .035 * dmg)); haptic(killed ? 30 : 8);
   sfxSet('mhit', (killed ? .55 : .32) * v, killed ? .8 : 1.2, killed ? .9 : 1.4);
-  if (killed) sfxSet('plasmaHit', .45 * v, 1.1, 1.3);
+  if (killed) { if (LASERFIX.on) sfxSet('imp_knock', .45 * v, .8, .95); else sfxSet('plasmaHit', .45 * v, 1.1, 1.3); }
 }
 // IMPACTS: by what was hit -- stone sparks + grit + a chip sound, a golem a dull thud; loudness falls off with distance
 function impactFx(p, dir, what) {

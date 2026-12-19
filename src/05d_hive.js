@@ -386,7 +386,7 @@ function beaconTick(S, dt) { for (const H of S.hubs) conduitTick(S, H, dt);
       const onDrum = P.pos.y > S.c.y + 1.3 && Math.hypot(P.pos.x - S.c.x, P.pos.z - S.c.z) < 3.4; /* up on the drum = touching it */
       if ((d < HVC.shield + .45 || onDrum) && d > .01) { q.multiplyScalar(1 / d); hiveRipple(S, ctr.clone().addScaledVector(q, HVC.shield), 1.3); S.kbT = .5;
         P.vel.set(q.x * HVC.kick, Math.max(HVC.kickUp, q.y * HVC.kick + HVC.kickUp * .6), q.z * HVC.kick); P.pos.addScaledVector(q, .15); P.grounded = false; P.air = Math.max(P.air || 0, .01);
-        if (!sfxSet('plasmaHit', .55, 1.2, 1.4)) sfxSet('imp_metal', .5, 1.5, 1.7); sfxSet('whoosh', .4, 1.3, 1.5); shk('misc', .2); haptic(30);
+        if (LASERFIX.on) sfxSet('mhit', .5, .8, .9); else if (!sfxSet('plasmaHit', .55, 1.2, 1.4)) sfxSet('imp_metal', .5, 1.5, 1.7); sfxSet('whoosh', .4, 1.3, 1.5); shk('misc', .2); haptic(30);
         const at = ctr.clone().addScaledVector(q, HVC.shield); for (let k = 0; k < 14; k++) spark(at, q.clone().multiplyScalar(rand(3, 8)).add(new THREE.Vector3(rand(-3, 3), rand(-1, 3), rand(-3, 3))), rand(.2, .4), rand(.25, .45), k % 4, facE([.6, 2.2, 2.8]), { drag: 3 }); } } }
   if (S.bst === 'opening') { S.ot += dt;
     beaconFold(S, Math.min(1, S.ot / HVC.foldT)); if (!S.clank && S.ot > HVC.foldT * .8) { S.clank = 1; sfxSet('clang', .6, .6, .7); shk('misc', .25); }

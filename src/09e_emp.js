@@ -165,7 +165,7 @@ function empFxTick(dt) { for (let i = EMP.fx.length - 1; i >= 0; i--) { const F 
         else { const a = B.a + (f - .5) * B.len, rr = r + (Math.random() - .5) * .45; x = Math.sin(a) * rr; z = Math.cos(a) * rr; y = B.y * .4 + (Math.random() - .5) * .35; }
         if (s > 0) { pos[o++] = px; pos[o++] = py; pos[o++] = pz; pos[o++] = x; pos[o++] = y; pos[o++] = z; } px = x; py = y; pz = z; } }
     F.L.geometry.attributes.position.needsUpdate = true; } }
-function empThoom(big) { if (!AC) return; try { sfxSet('slam', big ? .55 : .4, big ? .62 : .72, big ? .68 : .8); } catch (e) {} }   /* (santa, lane E sound audit: recorded CC0 only: the THOOM is the recorded slam, pitched down; the sawtooth drop is deleted) */
+function empThoom(big) { if (!AC) return; try { sfxSlamX(big ? .55 : .4, big ? .62 : .72, big ? .68 : .8); } catch (e) {} }   /* (santa, lane E sound audit: recorded CC0 only: the THOOM is the recorded slam, pitched down; the sawtooth drop is deleted) */
 // ---- THE MOVE: gather (catch) -> thrust (pulse)
 function empCatch(M) { if (M.held) return; const d = M.m.position.distanceTo(empChest(_ew)); M.held = { p: M.m.position.clone(), t: 0, pf: d <= EMP.perfect, d, burst: -1 }; EMP.caught.push(M);
   try { sfxVolt(.6, false); } catch (e) {} }

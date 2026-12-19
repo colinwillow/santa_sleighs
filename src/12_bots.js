@@ -217,7 +217,7 @@ function botHurt(B, dmg, dir, by, kind, at) { if (B.down) return false; if (B.gr
 function botDie(B, by) { B.hp = 0; B.down = BOTX.downT; B.d++; B.tagDirty = 1; B.I.fire = false; botOnce(B, 'hitback', BOTX.downT);
   if (NETKO.botBurst) { try { netBodyBurst(B.root, false); netDeathGun(B.w, B.pos, B.vel); } catch (e) {} B.root.visible = false; B.goneFx = 1; B.koT = performance.now(); } /* (Colin) a bot SHATTERS like a hero, its gun with it (11_net); hidden until it respawns (botSpawn) */
   if (by === BOT.you) { try { kfKill(B.name, 'b' + B.i); } catch (e) {} /* KILL CALLOUT (12b) */ BOT.youK++; sfxSet('clang', .7, .6, .7); haptic(30); } else if (by && by !== B && by.k != null) by.k++;
-  B.vel.y = Math.max(B.vel.y, 5); B.grounded = false; sfxSet('slam', .5 * clamp(1 - B.pos.distanceTo(player.pos) / 40, 0, 1), .8, .9);
+  B.vel.y = Math.max(B.vel.y, 5); B.grounded = false; sfxSlamX(.5 * clamp(1 - B.pos.distanceTo(player.pos) / 40, 0, 1), .8, .9);
   for (let q = 0; q < 14; q++) spark(_bV.set(B.pos.x, B.pos.y + 1, B.pos.z).clone(), new THREE.Vector3(rand(-3, 3), rand(0, 4), rand(-3, 3)), rand(.3, .6), rand(.25, .4), 8 + Math.floor(rand(0, 4)), [1.6, .4, .8], { drag: 2 }); }
 function botHurtPlayer(B, dmg, dir, kind) { const P = player; if (P.down || selecting) return; const l = Math.hypot(dir.x, dir.z) || 1, k = BOTX.push[kind] || 3;
   P.vel.x += dir.x / l * k; P.vel.z += dir.z / l * k; if (kind !== 'bullet') { P.vel.y = Math.max(P.vel.y, kind === 'blast' ? 7 : 4); P.grounded = false; P.blastT = .3; }
@@ -660,7 +660,7 @@ function vsmBlow(ref, m, hp) { if (!VSM.on) return { dmg: 2 * (m.fin ? 1.5 : 1) 
   VSM.S.set(ref, { n: ln ? 0 : n, t: clock }); VSM.lastRef = ln ? null : ref; VSM.lastT = clock;
   if (VSM.log) VSM.log.push({ n, dmg, ln, t: +clock.toFixed(2) });
   if (VSM.hs > 0) HST.t = Math.max(HST.t, ln ? VSM.hsL * VSM.hs / .07 : VSM.hs); /* the HIT-STOP: every blow lands with weight */ shk('melee', ln ? .45 : .18);
-  if (ln) { haptic(45); try { sfxSet('slam', .55, .9, 1); } catch (e) {} } else haptic(18); return { dmg, st: ln ? 0 : VSM.stun, ln, n }; }
+  if (ln) { haptic(45); try { sfxSlamX(.55, .9, 1); } catch (e) {} } else haptic(18); return { dmg, st: ln ? 0 : VSM.stun, ln, n }; }
 // a bot takes it: hitstun + a small shove, or the LAUNCH
 function vsmBot(B, X, dir) { if (!X || B.down) return; const l = Math.hypot(dir.x, dir.z) || 1, ux = dir.x / l, uz = dir.z / l;
   if (X.ln) { B.vel.x = ux * VSM.launch; B.vel.z = uz * VSM.launch; B.vel.y = Math.max(B.vel.y, VSM.up); B.grounded = false; B.mstunT = 0; B.launchT = 1.6; B.kd = { ph: 'fly', t: 0, back: true }; vsmBoom(_bV.set(B.pos.x, B.pos.y + 1, B.pos.z), dir); }
@@ -670,7 +670,7 @@ function vsmBoom(at, dir) { const l = Math.hypot(dir.x, dir.z) || 1; for (let q 
 // a launched bot off a wall: bounces back with a thud
 botStep = (f => function (B, dt) { const vx = B.vel.x, vz = B.vel.z; f(B, dt);
   if (B.launchT > 0) { B.launchT -= dt; if (VSM.bounce && B.hitWall && !B.bounced && Math.hypot(vx, vz) > 5) { B.bounced = 1; if (!B.vel.x) B.vel.x = -vx * .5; if (!B.vel.z) B.vel.z = -vz * .5; B.vel.y = Math.max(B.vel.y, 4);
-      try { sfxSet('slam', .5, .7, .8); } catch (e) {} shk('melee', .3); vsmBoom(_bV.set(B.pos.x, B.pos.y + 1, B.pos.z), new THREE.Vector3(-vx, 0, -vz)); if (!B.down) botHurt(B, 1, new THREE.Vector3(-vx, 0, -vz), BOT.you, 'bullet', null); }
+      try { sfxSlamX(.5, .7, .8); } catch (e) {} shk('melee', .3); vsmBoom(_bV.set(B.pos.x, B.pos.y + 1, B.pos.z), new THREE.Vector3(-vx, 0, -vz)); if (!B.down) botHurt(B, 1, new THREE.Vector3(-vx, 0, -vz), BOT.you, 'bullet', null); }
     if (B.launchT <= 0) B.bounced = 0; } })(botStep);
 setTimeout(() => { if (typeof perfRow !== 'function' || typeof smNumRow !== 'function') return; const save = () => { try { const o = {}; for (const k of ['on', 'r', 'cone', 'str', 'stun', 'dmg', 'bounce', 'hs', 'launch']) o[k] = VSM[k]; localStorage.setItem('santa.vsm2', JSON.stringify(o)); } catch (e) {} };
   const b = document.createElement('button'), lb = () => b.textContent = 'MELEE MAGNET + STRINGS: ' + (VSM.on ? 'ON (snap + lunge, hitstun, launch)' : 'OFF (the old melee)'); lb(); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); VSM.on = !VSM.on; lb(); save(); }); perfRow('PLAYER & MOVES', b);
