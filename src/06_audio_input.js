@@ -1298,7 +1298,12 @@ const PADCAM = { match: (() => { try { return localStorage.getItem('santa.padcam
 const padCamMatch = () => PADCAM.match && TPS.on && TPS.pad && !selecting;
 setTimeout(() => { if (window.JAX) window.JAX.PADCAM = PADCAM; if (typeof perfRow !== 'function') return; const b = document.createElement('button'), l = () => b.textContent = 'PAD CAMERA: ' + (PADCAM.match ? 'MATCH MOBILE (the phone framing)' : 'SHOULDER (the old over-the-shoulder rig)'); l();
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); PADCAM.match = !PADCAM.match; try { localStorage.setItem('santa.padcam', PADCAM.match ? 'MATCH' : 'SHOULDER'); } catch (er) {} l(); }); perfRow('GAMEPAD', b); }, 0);
-const faClassicCam = () => (faOn() && FA.cam === 'CLASSIC') || LI.locked || !!PU.pitch || padCamMatch();   /* LOCK-IN locked: the normal camera, tilted by the aim */
+/* (his, on 2271: 'pressing UP on the right stick to start a shot subtly TILTS THE CAMERA UP') SHOT CAM TILT: OFF (default) -- the PUSH-UP aim's pitch stays on the gun /
+   the reticle, the camera keeps its pitch. OLD -- the camera tilts with the whole aim (1968).
+   Measured: a push 120 px up the screen after the shot starts = the aim 34 deg up, the camera +12.4 deg (OLD) */
+const SHOTCAM = { mode: (() => { try { return localStorage.getItem('santa.shotcam') === 'OLD' ? 'OLD' : 'OFF'; } catch (e) { return 'OFF'; } })(), margin: 8 };
+function puCamPitch() { return SHOTCAM.mode === 'OLD' ? PU.pitch : 0; }   /* OFF: the camera keeps its pitch (the aim's pitch lives on the gun + the reticle: 09 tpsPitch / the shot) */
+const faClassicCam = () => (faOn() && FA.cam === 'CLASSIC') || LI.locked || !!puCamPitch() || padCamMatch();   /* LOCK-IN locked: the normal camera, tilted by the aim */
 /* (his: 'holding down keeps pitching ... round behind her ... she isn't on screen') LOCKED: the camera's FINAL pitch = the locked pitch exactly (the tilt is the
    camera's own base pitch - LI.pitch), so the view, the reticle and the aim share LI's clamp (+LI.upDeg / -LI.downDeg) -- never past it, she stays on screen */
 const _faD = new THREE.Vector3();
@@ -1310,8 +1315,8 @@ function faKeep(th) { const P = player; camera.updateMatrixWorld(); const e = ca
   const hi = Math.max(0, rel(P.pos.y + .05) - Math.atan((FAKEEP.bot + e9) / e5)), lo = Math.min(0, rel(P.pos.y + 1.85) - Math.atan((FAKEEP.top + e9) / e5)); FAKEEP.lo = lo; FAKEEP.hi = hi; { const d = FAKEEP._a; camera.getWorldDirection(d); FAKEEP.base = Math.asin(clamp(d.y, -1, 1)); FAKEEP.pk = FA.pk; }
   return clamp(th, lo, hi); }
 function faCam(dt) { const on = faClassicCam(); let tgt = on ? clamp(TPS.pitch - FA.p0, -1.4, 1.4) : 0;
-  if (LI.locked) { camera.updateMatrixWorld(); camera.getWorldDirection(_faD); tgt = Math.asin(clamp(_faD.y, -1, 1)) - LI.pitch; } else if (PU.pitch) tgt = -PU.pitch; /* (PUSH-UP) the camera tilts with the aim, on top of its own pitch */
-  if ((LI.locked && LI.htf) || PU.pitch) tgt = -faKeep(-tgt);   /* (3D aim) the camera's tilt only as far as keeps her whole body in frame (the aim itself keeps its limit) */
+  if (LI.locked) { camera.updateMatrixWorld(); camera.getWorldDirection(_faD); tgt = Math.asin(clamp(_faD.y, -1, 1)) - LI.pitch; } else if (puCamPitch()) tgt = -puCamPitch(); /* (PUSH-UP) the camera tilts with the aim, on top of its own pitch (SHOT CAM TILT OFF: only past the frame) */
+  if ((LI.locked && LI.htf) || puCamPitch()) tgt = -faKeep(-tgt);   /* (3D aim) the camera's tilt only as far as keeps her whole body in frame (the aim itself keeps its limit) */
   FA.pk = damp(FA.pk, tgt, LI.locked ? 30 : 14, dt); if (Math.abs(FA.pk) < 1e-4) return; camera.rotateX(-FA.pk); camera.updateMatrixWorld(); }
 /* THE FIRE BUTTON'S PLACE: ONE rect (FA.rect = { x, y, r } px, its centre + radius), from faRect() only -- a later calibration / drag-to-place just writes it.
    PORTRAIT: the right thumb's natural spot (64 % across, 70 % down), stepped LEFT then UP until it overlaps no HUD control (the weapon / grenade cluster, the
@@ -1444,6 +1449,9 @@ setTimeout(() => { if (typeof perfRow !== 'function') return; const b = document
     perfStep('LOCK-IN PITCH DOWN (deg; 90 = straight down)', () => LI.downDeg, v => { LI.downDeg = v; try { localStorage.setItem('santa.liDown', v); } catch (e) {} }, 5, 10, 89, v => Math.round(v) + '');
     perfStep('LOCK-IN YAW SPEED (rad/s at the edge)', () => LI.yawRate, v => { LI.yawRate = v; try { localStorage.setItem('santa.liYaw', v); } catch (e) {} }, .1, .5, 6, v => (+v).toFixed(1));
     perfStep('FLICK SPEED (pad travel in .16 s that makes a swipe; lower = swipes easier, drags read as swipes sooner)', () => FLICK.at, v => { FLICK.at = v; }, .05, .4, 1.4, v => (+v).toFixed(2)); }
+  try { if (typeof perfRow === 'function') { const b = document.createElement('button'), l = () => b.textContent = 'SHOT CAM TILT: ' + (SHOTCAM.mode === 'OFF' ? 'OFF (the push-up aim tilts the gun, not the camera)' : 'OLD (the camera tilts with the aim)'); l();
+    b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); SHOTCAM.mode = SHOTCAM.mode === 'OFF' ? 'OLD' : 'OFF'; try { localStorage.setItem('santa.shotcam', SHOTCAM.mode); } catch (er) {} l(); }); perfRow('PLAYER & MOVES', b); } } catch (e) {}
+  if (window.JAX) window.JAX.shotCam = { SHOTCAM, set: m => { SHOTCAM.mode = m === 'OLD' ? 'OLD' : 'OFF'; }, cam: () => puCamPitch() };
   if (window.JAX) { window.JAX.fa = FA; window.JAX.li = LI; window.JAX.HTF = HTF; window.JAX.PU = PU; window.JAX.FAKEEP = FAKEEP; window.JAX.AIM3D = AIM3D; window.JAX.jetHeld = () => jetHeldNow(); window.JAX.faYaw = () => camYaw; } }, 0);
 const GP = { prev: [], idx: -1, id: '', conn: false, lastT: 0, n: 0, why: '', toasted: false, gone: 0 };
 cv.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && !document.pointerLockElement && !selecting) { try { const r = cv.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (er) {} } });
