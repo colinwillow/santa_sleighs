@@ -77,6 +77,21 @@ The core verbs: SLAY monsters, DELIVER presents, RESCUE kids, all on one night. 
 - BOSSES on some nights: the abominable snowman, a giant gingerbread house that walks, Krampus.
 - PROGRESSION: cookies buy Gatling upgrades, sleigh parts, suits (FROST SANTA); new elves join after rescues.
 
+## Idea: NAUGHTY vs NICE, two factions (multiplayer) -- his, Dec 19, not decided (he liked all of it; via lane D)
+- NICE: Santa + the elves. Deliver presents to safe houses, rescue kids by balloon, slay monsters.
+- NAUGHTY: evil elves + other nefarious Christmas characters ("our own kind of twist", nothing copyrighted). They steal presents (from
+  houses, or from the sleigh's sack mid-flight), curse houses (lights out, the parents turn into monsters), pop the rescue balloons (already
+  a switch in 12x_rescue), and SUMMON monsters around a house (spend stolen presents / coal).
+- Shooter AND strategy through ROLES. Nice: sleigh pilot, gunner, ground rescuer. Naughty: fast thief, summoner (spawns waves, like
+  Cyanide's zombies mode), brute = play AS a monster (the snowman already has the full hero clip set).
+- Score: a tug of war over houses, each lit (delivered / saved) or dark (robbed / cursed); dawn ends the night, more lit houses wins.
+  Bots fill empty seats.
+- Cheap first version: 2v2, Santa + an elf vs two snowmen (every model exists). Next: evil elves as dark recolours of his two elves.
+- "Naughty" has a double meaning he likes (in the spirit of his haggard, cigar-smoking, milk-and-cookies "bad Santa"): a cheeky
+  naughty-side character, under the CONTENT.level rule: implied only, clearly adult, off on iOS.
+- Lore + copyright: Krampus (Alpine), Belsnickel (German) and Jack Frost (English) are centuries-old folklore, free to use; only specific
+  film designs are owned. Avoid the Grinch (Dr. Seuss, copyrighted). He'd rather invent his own villains; folklore is just inspiration.
+
 ## Not decided yet (his call)
 - What ends a night (v1's idea was DAWN as the clock), and the win / fail.
 - Scoring: kids rescued, presents delivered, monsters slain, cookies.
