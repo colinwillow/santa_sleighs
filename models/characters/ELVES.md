@@ -58,15 +58,16 @@ v1's files untouched): `v1/models/elf_girl_red_rig.glb` / `elf_girl_brown_rig.gl
   { id: 'elf_brown', name: 'BROWN ELF', voice: 'cute', file: './models/characters/elf_brown.glb?v=' + BUILD, headY: 1.30 },
 ```
 
-## Gun poses + the rifle SUPPORT HAND (lane B's b218 recipe) -- files made, NOT switched on (rows unchanged)
-- `elf_red_poses.glb` / `elf_brown_poses.glb`: CYANIDE's hand-posed stances (jax `cybergirl_poses.glb`: pose_rifle / pose_pistol / pose_rpg) baked on each
-  elf, cut to skeleton + clips (`tools/rig_santa_poses.mjs`), as Santa's `santa_poses.glb`. `tools/rig_elf.sh` makes them on every rebuild.
-- pose_rifle's LEFT arm re-solved (`tools/rig_elf_support.py` = lane B's `rig_santa_support.py` with `--diag none`, the elves' rows have no fistDiag;
-  their fist diagonals read 29.5 / 28.1 deg, fine) from each elf's own in-game measure (`tools/rig_santa_relmeasure.mjs`, settled tail, posed only):
-  red left joint was (-0.186, 0.123, 0.004) in her right joint's frame, brown (-0.157, 0.138, -0.011); CYANIDE's grip is (-0.188, 0.101, 0.012).
-- **In game after (rows pointed at these files in a scratch copy): red 0.0 cm / 0.1 deg, brown 0.0 cm / 0.2 deg off CYANIDE's place** -- the support hand is ON the rifle.
-- **But not switched on**, because with the poses the elves hold the guns WORSE in game: the rifle hangs at the hip pointing at the ground (idle, fire), the
-  red elf runs with the pistol pointing down (`images/feedback/elf_hold_audit_{rifle,pistol,gatling,melee_jug}.jpg`: RED / BROWN, BEFORE = today's raw
-  clips, AFTER = with the poses). Offline the same pose holds the rifle LEVEL at her chest, both hands on it (`elf_red_pose_rifle_offline.jpg`), so the
-  bake is right and the tilt comes from the game's own layers on the right hand: measured D = 28.6 deg (red), 64.9 deg (brown) vs Santa's 12.5. Lane B
-  is asked why. To switch on later: `poses: './models/characters/elf_red_poses.glb?v=' + BUILD` (and brown) in the rows.
+## Gun poses + the rifle SUPPORT HAND (lane B's b218 recipe) -- ON since b224
+- Rows: `poses: './models/characters/elf_red_poses.glb?v=' + BUILD` (and brown). The files = CYANIDE's hand-posed stances (jax `cybergirl_poses.glb`:
+  pose_rifle / pose_pistol / pose_rpg) baked on each elf, cut to skeleton + clips (`tools/rig_santa_poses.mjs`). `tools/rig_elf.sh` rebuilds them.
+- **Chest upright** (`tools/rig_elf_upright.py`; lane B found the cause): the game's spineStab (09_combat STAB, w .85) turns Spine / Spine1 / Spine2 while a
+  gun is up so the chest line Spine2 -> Neck points up. CYANIDE's pose reads +0.1 deg there, but baked on the elves' chibi spines the chest leaned BACK
+  (red rifle -25.9, pistol -34.8; brown -52.5 / -70.1 deg), so the stab threw them forward and the rifle hung at the hip pointing down (b223 audit).
+  Now every pose has Spine / Spine1 / Spine2 pitched forward (split .3 / .35 / .35, the stab's own) to 0.0 deg, the shoulders and the neck kept at their
+  world rotation, so the arms, gun and head keep their pose (`images/feedback/elf_poses_upright.jpg`: the four stances after).
+- **Support hand** (`tools/rig_elf_support.py` = lane B's `rig_santa_support.py` with `--diag none` + `--rgame`): pose_rifle's left arm re-solved from
+  each elf's in-game measure on the upright poses (lane B's `tools/rig_santa_relmeasure.mjs`). **In game: red 0.0 cm / 0.1 deg, brown 0.0 cm / 0.2 deg
+  off CYANIDE's grip** (Santa 0.2 / 0.2).
+- Audit (`tools/rig_santa_audit.mjs`, before = the raw clips, after = the poses): `images/feedback/elf_hold_audit_{rifle,pistol,gatling,melee_jug}.jpg`.
+  Rifle: up at idle like CYANIDE's, both hands on it, level running and firing. Pistol: aimed forward, no more pointing down on the run.

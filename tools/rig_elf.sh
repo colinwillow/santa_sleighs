@@ -12,7 +12,7 @@
 #     stance held + a made breath, idle2 = Warrior_Idle, tools/rig_santa_idle.py); the snowman also gets v1's snowman roles as e_*
 #     (Mutant set, hit, scoop, throw, get-up)
 #  4. blender-addons pipeline/bake.py -> tools/rig_santa_idle.py -> tools/rig_santa_toss.py (rescue_toss) -> tools/rig_santa_arms.py (arm clearance on the free-arm clips)
-#  4b. (elves) the gun poses: cybergirl_poses baked on, the rifle's support hand re-solved (tools/rig_elf_support.py) -> <tag>_poses.glb
+#  4b. (elves) the gun poses: cybergirl_poses baked on, the chest stood upright (tools/rig_elf_upright.py), the rifle's support hand re-solved (tools/rig_elf_support.py) -> <tag>_poses.glb
 #  5. tools/rig_santa_joints.mjs: weapon joints from the fist frame, Mixamo hand order, no mount tracks (jiggle bones kept)
 #  6. WebP + Draco -> checks: pose strips, hand close-ups, the fist test (tools/rig_elf_fist.py), the twist strip (tools/rig_elf_twist.py)
 # Needs beside this repo in /home/user: blender-addons, retarget-anims, jax, and /home/user/arp/{bl,gt} (blender-addons/pipeline/setup.sh).
@@ -22,9 +22,9 @@ S=$(cd "$(dirname "$0")/.." && pwd); U=$(dirname "$S"); P=$U/blender-addons/pipe
 W=${W:-$U/work_chars}; BL=/home/user/arp/bl/bin/python; GT=/home/user/arp/gt/node_modules/.bin/gltf-transform
 case $WHO in
   red)     SRC=$S/v1/models/elf_girl_red_rig.glb;   OUT=$S/models/characters/elf_red.glb;   H=1.575; TAG=elf_red;   LABEL='RED ELF'
-           RGAME=-0.1864,0.1226,0.0042,0.7267,0.4779,-0.3674,0.3254 ;;
+           RGAME=-0.1934,0.1055,0.0086,0.7273,0.4773,-0.3668,0.3257 ;;
   brown)   SRC=$S/v1/models/elf_girl_brown_rig.glb; OUT=$S/models/characters/elf_brown.glb; H=1.575; TAG=elf_brown; LABEL='BROWN ELF'; FING=1
-           RGAME=-0.1571,0.1382,-0.0108,0.8282,0.3619,-0.2085,0.3704 ;;
+           RGAME=-0.1617,0.1087,0.0194,0.7916,0.4168,-0.2577,0.3616 ;;
   snowman) SRC=$S/v1/models/enemies/snowman_monster_rig.glb; OUT=$S/models/enemies/snowman.glb; H=2.275; TAG=snowman; LABEL='SNOWMAN MONSTER'; FING=snow ;;
   *) echo "usage: rig_elf.sh [red|brown|snowman]"; exit 1 ;;
 esac
@@ -66,13 +66,16 @@ args="$args --donor donors_r/cybergirl.glb $CG"
 $BL $P/bake.py $TAG/rig.glb $TAG/baked.glb $args
 # THE GUN POSES (the elves only; lane B's Santa recipe, b218): CYANIDE's hand-posed stances (jax cybergirl_poses.glb: pose_rifle / pose_pistol /
 # pose_rpg) baked on her rig -> models/characters/<tag>_poses.glb (the row's `poses`), with the RIFLE SUPPORT HAND re-solved onto CYANIDE's grip
-# (tools/rig_elf_support.py; RGAME = her left joint in her right joint's frame measured in game on the un-corrected poses, tools/rig_santa_relmeasure.mjs)
+# (tools/rig_elf_support.py; RGAME = her left joint in her right joint's frame measured in game on the UPRIGHT poses before the support pass,
+# tools/rig_santa_relmeasure.mjs). First the chest is stood upright (tools/rig_elf_upright.py): the game's spineStab straightens Spine2 -> Neck while a
+# gun is up, and the bake left the elves' chests leaning back (red -26, brown -52 deg), so the stab tipped them and the gun forward ~20 deg (lane B found it)
 if [ -n "$RGAME" ]; then
   if [ ! -f donors_r/cgposes.glb ]; then cp $S/tools/rig_santa_addclip.mjs /home/user/arp/gt/; for c in pose_rifle pose_pistol pose_rpg; do
     [ -f donors/cgp.glb ] || cp donors/cybergirl.glb donors/cgp.glb; (cd /home/user/arp/gt && node rig_santa_addclip.mjs $W/donors/cgp.glb $U/jax/models/characters/cybergirl_poses.glb $c $W/donors/cgp_n.glb) && mv donors/cgp_n.glb donors/cgp.glb; done
     $GT copy donors/cgp.glb donors/cgposes.glb && $BL $S/tools/rig_santa_donor.py donors/cgposes.glb donors_r/cgposes.glb; fi
   $BL $P/bake.py $TAG/rig.glb $TAG/poses_baked.glb --donor donors_r/cgposes.glb pose_rifle pose_pistol pose_rpg
-  $BL $S/tools/rig_elf_support.py $TAG/poses_baked.glb $TAG/poses_sup.glb --rgame $RGAME
+  $BL $S/tools/rig_elf_upright.py $TAG/poses_baked.glb $TAG/poses_up.glb
+  $BL $S/tools/rig_elf_support.py $TAG/poses_up.glb $TAG/poses_sup.glb --rgame $RGAME
   cp $S/tools/rig_santa_poses.mjs /home/user/arp/gt/ && (cd /home/user/arp/gt && node rig_santa_poses.mjs $W/$TAG/poses_sup.glb $S/models/characters/${TAG}_poses.glb)
 fi
 $BL $S/tools/rig_santa_idle.py $TAG/baked.glb $TAG/idle.glb
