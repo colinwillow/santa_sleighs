@@ -107,6 +107,7 @@ function rphRefresh(now) {
     RPH.statics.set(b, { t: now, col: W.createCollider(R.ColliderDesc.cuboid(hx, hy, hz).setTranslation(b.min.x + hx, b.min.y + hy, b.min.z + hz).setFriction(.8)) }); }
 }
 // the fixed step (03_fx updateDebris calls this first)
+const _rpHit = new THREE.Vector3();
 function rphStep(dt) {
   if (!RPH.ready) return; const B = RPH.bodies;
   if (!B.length) { RPH.acc = 0; if (RPH.statics.size || RPH.cellCols.size) rphClearStatics(); return; }
@@ -116,6 +117,8 @@ function rphStep(dt) {
   RPH.acc += Math.min(dt, .1); RPH.steps = 0;
   while (RPH.acc >= 1 / 60 && RPH.steps < 2) { RPH.world.step(); RPH.acc -= 1 / 60; RPH.steps++; }
   if (RPH.acc >= 1 / 60) RPH.acc = 0; /* a slow frame drops the rest, never a spiral */
+  if (RPH.steps) for (const d of B) { if (!d.body) continue; let v; try { v = d.body.linvel(); } catch (e) { continue; } const pv = d.pvy ?? 0;   /* (2226) RUBBLE IMPACTS on the Rapier path: a fall stopped hard (vy jumped up by > 3 m/s from below -3) = it hit; the SAME sfxRubble window + caps as the own debris (06) */
+    if (pv < -3 && v.y - pv > 3) { try { const t = d.body.translation(); sfxRubble(_rpHit.set(t.x, t.y, t.z), d.size, -pv); } catch (e) {} } d.pvy = v.y; }
   const ms = performance.now() - t0; RPH.ms += (ms - RPH.ms) * .1; RPH.msPeak = Math.max(RPH.msPeak * .995, ms);
 }
 // THE LOOK (build 476, his: "instead of being textured and shaped like cubes they turn into SPHERES ... they go completely GREEN instead of textured

@@ -149,7 +149,7 @@ function updateDebris(dt) {
       d.p.addScaledVector(d.v, dt);
       const base = floorBelowFx(d.p.x, d.p.z, d.p.y + d.size), floor = base + pileAt(d.p.x, d.p.z, d.size) + d.size * .5;
       if (d.p.y < floor) {
-        d.p.y = floor;
+        d.p.y = floor; if (d.v.y < -3) { try { sfxRubble(d.p, d.size, -d.v.y); } catch (e) {} }   /* (2225) RUBBLE IMPACTS (06) */
         if (Math.abs(d.v.y) < 2.2) { d.v.set(0, 0, 0); d.w.multiplyScalar(0); d.rest = true; d.life = Math.min(d.life, d.age + 1.5); if (d.size > .12) { pileAdd(d, 1); d.piled = true; } } /* (build 387, his: 'they don't really go away when you explode them'): a piece at rest sinks away within 1.5 s -- rubble never piles up for good */
         else { d.v.y *= -.32; d.v.x *= .6; d.v.z *= .6; d.w.multiplyScalar(.6); }
       }

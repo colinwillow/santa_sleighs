@@ -1373,6 +1373,10 @@ function longGunUpdate() { // in the right hand (as he aligned it) while a rifle
   if (on && longGun.parent !== wr) wr.add(longGun);
   longGun.visible = !!on; for (const n in LONG) LONG[n].obj.visible = on && n === w;
   longGun.position.set(0, 0, 0); longGun.quaternion.identity(); if (on && typeof geJoint === 'function') geJoint(longGun, LONG[w] && LONG[w].bar); /* (09i GRIP EDITOR) the long gun nudged on its joint */
+  /* (LONG PITCH) a hero row's longPitch (deg): the long gun turned muzzle-UP by that much about her grip (the joint), on the axis across the barrel -- for a skin whose
+     borrowed clips hold every rifle tipped down (MINIMAL: -9.7 deg vs CYANIDE's -3.7, measured with tools/holdshot.mjs). Long guns only: the pistol + melee are untouched */
+  { const lp = on && RECS[charId] && RECS[charId].def.longPitch; if (lp) { wr.updateWorldMatrix(true, false); const bl = (LONG[w] && LONG[w].bar ? LONG[w].bar.clone() : new THREE.Vector3(-1, 0, 0)).applyQuaternion(longGun.quaternion).normalize();
+    const ul = new THREE.Vector3(0, 1, 0).applyQuaternion(wr.getWorldQuaternion(new THREE.Quaternion()).invert()).normalize(), ax = bl.cross(ul); if (ax.lengthSq() > 1e-6) { const q = new THREE.Quaternion().setFromAxisAngle(ax.normalize(), lp * Math.PI / 180); longGun.quaternion.premultiply(q); longGun.position.applyQuaternion(q); } } }
 }
 // UP / DOWN ONLY (his, build 58: "I don't want any auto aim" -- it turned shots left / right; build 59: the rockets still went over their
 // heads): a golem straight ahead (inside PISTOL.assist) tilts the shot to its chest; the heading is always exactly where she faces

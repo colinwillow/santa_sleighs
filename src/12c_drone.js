@@ -43,7 +43,7 @@ function drnRadarMesh() { const root = new THREE.Group(), body = new THREE.Group
 function drnRadarPose(m, u, dt, spin) { const U = m.userData, e = u * u * (3 - 2 * u);
   for (const t of U.arms) t.rotation.z = -(1 - e) * 1.75; for (const r of U.rotors) r.rotation.y += dt * spin;
   U.body.scale.set(1, 1 - .42 * e, 1); U.dishP.position.y = -.12 - .14 * e; U.dishP.scale.setScalar(.2 + .8 * e); U.dishP.rotation.y += dt * 2.2 * e; }
-function drnMesh(kind) { return kind === 'helper' && typeof drnHelperMesh === 'function' ? drnHelperMesh() : drnRadarMesh(); }
+function drnMesh(kind) { if (kind === 'radar' && typeof drnRadarBattle === 'function') { const m = drnRadarBattle(); if (m) return m; } return kind === 'helper' && typeof drnHelperMesh === 'function' ? drnHelperMesh() : drnRadarMesh(); }
 // ---- owners + hostility (shooter refs: BOT.you, a bot, 'enemy'; a ghost's owner = its phone's key)
 function drnOwner(D) { return D.bot || BOT.you; }
 function drnFoe(sh, D) { if (sh === 'enemy') return true;
@@ -76,7 +76,8 @@ function droneTick(dt) { if (DRB.length) drnBullets(dt); if (!DRN.list.length &&
   if (NET.on && NET.myId != null && now - DRN.netT > DRN.hz) { DRN.netT = now; const L = []; for (const D of DRN.list) if (!D.dead) L.push([D.uid, D.kind, r4(D.pos.x), r4(D.pos.y), r4(D.pos.z), r4(D.yaw), r4(D.bank), Math.round(D.u * 100) / 100, D.hp, D.bot ? D.bot.i : -1]);
     if (L.length) netEv('drn', { L }); } }
 function drnLook(D, dt) { const m = D.m; m.rotation.set(0, 0, 0); m.rotateY(D.yaw); m.rotateZ(D.bank); m.rotateX(D.pitch || 0);
-  if (D.kind === 'radar') { drnRadarPose(m, D.u, dt, 40 * D.u); if (D.ph === 'ball' && !D.ghost) { m.rotateX(D.t * 9); } m.scale.setScalar(.75 + (RADAR.scale - .75) * D.u * (D.leaveK ?? 1)); }
+  if (D.kind === 'radar' && m.userData.battle) { drnBattleRadarPose(D, dt); }
+  else if (D.kind === 'radar') { drnRadarPose(m, D.u, dt, 40 * D.u); if (D.ph === 'ball' && !D.ghost) { m.rotateX(D.t * 9); } m.scale.setScalar(.75 + (RADAR.scale - .75) * D.u * (D.leaveK ?? 1)); }
   else if (typeof drnHelperPose === 'function') drnHelperPose(D, dt);
   const U = m.userData; if (U.lamp) U.lamp.visible = Math.sin((clock + (D.seed || 0)) * 7) > .3;
   if (U.hullM) { D.flash = Math.max(0, (D.flash || 0) - dt * 6); U.hullM.emissive.setRGB(D.flash * 1.6, D.flash * 1.6, D.flash * 1.8); } }
@@ -88,15 +89,32 @@ function drnRadarStep(D, dt) { const own = D.bot ? D.bot.pos : player.pos;
   if (D.ph === 'open') { D.pt += dt; D.u = Math.min(1, D.pt / RADAR.unfold); D.vel.multiplyScalar(Math.exp(-4 * dt)); D.pos.addScaledVector(D.vel, dt); D.yaw += dt * 3 * (1 - D.u);
     if (D.u >= 1) { D.ph = 'fly'; D.ang = Math.atan2(D.pos.x - D.c.x, D.pos.z - D.c.z); } drnRadarReveal(1, drnTeamOf(D)); return; }
   const left = D.dur - D.t; if (left <= 0 && D.ph !== 'leave') { D.ph = 'leave'; D.lt = 0; }
-  if (D.ph === 'leave') { D.lt += dt; D.pos.y += dt * (4 + D.lt * 8); D.leaveK = Math.max(0, 1 - D.lt / 1.6); if (D.lt > 1.6) drnGone(D, false); return; }
-  D.ang += RADAR.w * dt; const R = RADAR.r, ty = D.c.y + RADAR.alt + Math.sin(D.t * 1.3) * .35;
-  const tx = D.c.x + Math.sin(D.ang) * R, tz = D.c.z + Math.cos(D.ang) * R;
-  const ax = (tx - D.pos.x) * 6 - D.vel.x * 3.2, ay = (ty - D.pos.y) * 4 - D.vel.y * 3, az = (tz - D.pos.z) * 6 - D.vel.z * 3.2;
+  if (D.ph === 'leave') { drnLeaveStep(D, dt, 0x3aff9a); return; }
+  D.ang += RADAR.w * dt; let tx, ty, tz, K = 6, C = 3.2, fx = 0, fz = 0;
+  if (!D.bot && !D.ghost && RADAR.near) { const r = drnRadarSpot(D, own); tx = r.x; ty = r.y; tz = r.z; K = 10; C = 5; const ov = player.vel || _dV3.set(0, 0, 0); fx = ov.x; fz = ov.z; }   /* (Dec 18) HERS: over + behind her shoulder, in frame */
+  else { const R = RADAR.r; ty = D.c.y + RADAR.alt + Math.sin(D.t * 1.3) * .35; tx = D.c.x + Math.sin(D.ang) * R; tz = D.c.z + Math.cos(D.ang) * R; }
+  const ax = (tx - D.pos.x) * K - (D.vel.x - fx) * C, ay = (ty - D.pos.y) * 4 - D.vel.y * 3, az = (tz - D.pos.z) * K - (D.vel.z - fz) * C;
   D.vel.x += ax * dt; D.vel.y += ay * dt; D.vel.z += az * dt; D.pos.addScaledVector(D.vel, dt);
   if (wSolid(D.pos)) { D.pos.y += 3 * dt; D.vel.y = Math.max(D.vel.y, 2); D.c.y += 2 * dt; }
   const hs = Math.hypot(D.vel.x, D.vel.z); if (hs > .3) D.yaw = damp(D.yaw + wrapA(Math.atan2(D.vel.x, D.vel.z) - D.yaw), Math.atan2(D.vel.x, D.vel.z), 3, dt);
   D.bank = damp(D.bank, -clamp(hs * RADAR.w * .12, 0, .35), 3, dt);
   drnRadarReveal(1, drnTeamOf(D)); }
+/* (Colin, Dec 18: "isn't it supposed to help me and stick around?" -- it climbed RADAR.alt 11 m and was never seen again.) HER radar drone now hovers in the
+   camera's frame over and behind her LEFT shoulder (the helper takes the right): RADAR.sx / sy of the screen out from the centre, a little nearer than her,
+   held 2.6..5 m over her head, a slow small circle round that spot; if that spot is off screen it takes the unclamped in-frame spot. RADAR.near false = the old high orbit. */
+Object.assign(RADAR, { near: true, sx: -.36, sy: .5, lo: 2.6, hi: 5, circ: .7 });
+const _rsV = new THREE.Vector3();
+function drnRadarSpot(D, own) { const cp = camera.position; camera.updateMatrixWorld(); const dep = Math.max(2.4, cp.distanceTo(_rsV.set(own.x, own.y + 1.2, own.z)) - .6), tv = Math.tan(camera.fov * Math.PI / 360), th = tv * camera.aspect;
+  const v = new THREE.Vector3(RADAR.sx * th * dep + Math.sin(D.ang) * RADAR.circ, RADAR.sy * tv * dep + Math.cos(D.ang * 1.3) * .2, -dep).applyMatrix4(camera.matrixWorld);
+  const raw = v.y; v.y = clamp(v.y, own.y + RADAR.lo, own.y + RADAR.hi) + Math.sin(D.t * 1.3) * .15;
+  _rsV.copy(v).project(camera); if (!(_rsV.z < 1 && Math.abs(_rsV.x) < .9 && Math.abs(_rsV.y) < .88)) v.y = Math.max(own.y + 1.6, raw);
+  return v; }
+/* the LEAVE, both kinds (it must be SEEN going): it stops, spins up, rises a little, a glint ring, shrinks to nothing in a puff of its colour -- on screen */
+function drnLeaveStep(D, dt, col) { D.lt += dt; const T = 1.3; D.vel.multiplyScalar(Math.exp(-4 * dt)); D.pos.addScaledVector(D.vel, dt); D.pos.y += dt * .9; D.yaw += dt * (4 + D.lt * 16);
+  if (D.kind !== 'radar') D.u = 1; D.leaveK = Math.max(0, 1 - Math.max(0, D.lt - .55) / (T - .55));
+  if (!D.lsfx && D.lt > .5) { D.lsfx = 1; drnSfx(D, 'open'); }
+  if (D.lt > T) { try { puff(D.pos.clone(), _dV.set(0, 1, 0), .5, .3, .6, 0xffffff, col, true, .7, 2.4); } catch (e) {} try { for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283; spark(D.pos.clone(), new THREE.Vector3(Math.cos(a) * 3, 1.5, Math.sin(a) * 3), .35, .1, k, (c => [c.r * 3, c.g * 3, c.b * 3])(new THREE.Color(col)), { drag: 3 }); } } catch (e) {}
+    if (!D.bot && !D.ghost) try { lootToast(D.kind === 'radar' ? 'RADAR DRONE DONE' : 'DRONE DONE', col); } catch (e) {} drnGone(D, false); } }
 // ---- THE REVEAL (JAX.radarReveal(seconds, team)): the minimap shows every enemy while it runs. `team` = whose maps (omitted = mine).
 function drnTeamKey() { return NET.on && NET.match && NET.match.teams ? netTeam(NET.myId) : BOT.youTeam; }
 function drnTeamOf(D) { return D.bot ? (botHostile(BOT.you, D.bot) ? 'foe' : drnTeamKey()) : drnTeamKey(); }
@@ -245,6 +263,17 @@ function dmodMesh() { const root = new THREE.Group(), body = new THREE.Group(); 
   const mesh = new THREE.Mesh(DMOD.geo, hullM); mesh.castShadow = true; body.add(mesh); const guns = [];
   for (const sd of ['L', 'R']) { const g = new THREE.Group(), T = DMOD.muz[sd]; body.add(g); g.userData.tips = T.length ? T.map(v => v.clone()) : [new THREE.Vector3(sd === 'L' ? -.25 : .25, 0, .1)]; g.userData.k = 0; guns.push(g); }
   root.userData = { body, hullM, guns, mesh, battle: true }; return root; }
+/* (Dec 18) the RADAR drone is his battle_drone_01 too, told apart by a GREEN scan ring turning under it + a green beacon (the helper has none) */
+function drnRadarBattle() { if (DMOD.mode !== 'BATTLE' || !DMOD.geo) return null; try { const m = dmodMesh(), U = m.userData, acc = drnAccent('radar');
+    const scan = new THREE.Mesh(new THREE.TorusGeometry(.36, .022, 6, 32), acc); scan.rotation.x = Math.PI / 2; scan.position.y = -.2; U.body.add(scan);
+    const tick = new THREE.Mesh(new THREE.BoxGeometry(.05, .03, .2), acc); tick.position.set(0, 0, .36); const sw = new THREE.Group(); sw.position.y = -.2; sw.add(tick); U.body.add(sw);
+    const lamp = new THREE.Mesh(DRG.lamp, acc); lamp.position.y = .2; U.body.add(lamp); Object.assign(U, { scan, sw, lamp, radar: true }); for (const g of U.guns) g.visible = false; return m; } catch (e) { DMOD.err = String(e); return null; } }
+function drnBattleRadarPose(D, dt) { const m = D.m, U = m.userData, u = D.u, e = u * u * (3 - 2 * u);
+  U.body.position.y = Math.sin((clock + D.seed) * 1.6) * .07 * e; const sy = Math.sin(D.yaw || 0), cy = Math.cos(D.yaw || 0), vx = D.vel ? D.vel.x : 0, vz = D.vel ? D.vel.z : 0, fw = vx * sy + vz * cy, sdv = vx * cy - vz * sy;
+  U.body.rotation.x = damp(U.body.rotation.x, clamp(fw * .045, -.4, .4), 5, dt); U.body.rotation.z = damp(U.body.rotation.z, clamp(-sdv * .045, -.4, .4), 5, dt);
+  U.sw.rotation.y += dt * 3.2 * e; U.scan.scale.setScalar(.3 + .7 * e);
+  if (D.ph === 'ball' && !D.ghost) m.rotateY(D.t * 14);
+  m.scale.setScalar(HELPER.scale * (.55 + .45 * e) * (D.leaveK ?? 1)); }
 drnHelperMesh = (hm => function () { if (DMOD.mode === 'BATTLE' && DMOD.geo) try { return dmodMesh(); } catch (e) { DMOD.err = String(e); } return hm.apply(this, arguments); })(drnHelperMesh);
 setTimeout(() => { if (typeof perfRow !== 'function') return; const b = document.createElement('button'), l = () => b.textContent = 'DRONE MODEL: ' + (DMOD.mode === 'BATTLE' ? 'BATTLE DRONE (his model, ' + (DMOD.geo ? Math.round(DMOD.tris) + ' tris, ' + DMOD.draws + ' draw' : DMOD.err ? 'failed: ' + DMOD.err.slice(0, 40) : 'loading') + ')' : 'PROCEDURAL (the disc)'); l();
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); DMOD.mode = DMOD.mode === 'BATTLE' ? 'PROC' : 'BATTLE'; try { localStorage.setItem('santa.dronemodel', DMOD.mode); } catch (er) {} l(); }); perfRow('PLAYER & MOVES', b); setInterval(l, 2000); }, 0);
@@ -279,7 +308,7 @@ function drnHelperStep(D, dt) { const own = D.bot ? D.bot.pos : player.pos, ov =
   if (D.ph === 'ball') { D.vel.y -= 20 * dt; D.pos.addScaledVector(D.vel, dt); if (D.vel.y <= 2 || D.t > .8) { D.ph = 'open'; D.pt = 0; drnSfx(D, 'open'); drnHelperSplit(D); } return; }
   if (D.ph === 'open') { D.pt += dt; D.u = Math.min(1, D.pt / HELPER.open); D.vel.multiplyScalar(Math.exp(-5 * dt)); D.pos.addScaledVector(D.vel, dt); D.yaw += dt * 9 * (1 - D.u); if (D.u >= 1) D.ph = 'fly'; return; }
   if (D.t > D.dur && D.ph !== 'leave') { D.ph = 'leave'; D.lt = 0; drnSfx(D, 'open'); }
-  if (D.ph === 'leave') { D.lt += dt; D.u = Math.max(0, 1 - D.lt / .5); D.vel.y -= 14 * dt; D.vel.multiplyScalar(Math.exp(-1.5 * dt)); D.pos.addScaledVector(D.vel, dt); D.leaveK = Math.max(0, 1 - Math.max(0, D.lt - .45) / .4); if (D.lt > .85) { puff(D.pos.clone(), _dV.set(0, 1, 0), .4, .25, .5, 0xffffff, 0xffbe3c, true, .6, 2); drnGone(D, false); } return; }
+  if (D.ph === 'leave') { drnLeaveStep(D, dt, 0xffbe3c); return; }
   // the target, re-picked 4 times a second
   D.scanT -= dt; if (D.scanT <= 0) { D.scanT = .25 + Math.random() * .08; D.tgt = drnHelperScan(D); }
   const T = D.tgt; if (T && T.ref && (T.ref.alive === false || T.ref.down || T.ref.dead)) D.tgt = null;
