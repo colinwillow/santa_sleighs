@@ -97,4 +97,4 @@ as-is: our parts are Cyanide's lines, so most hunks still match).
 159fa71e aa51e51d 2defc3bc 0d4728f7 d62d218f 401216fa 5e3296ac 2c588a89 e7fb9eb6 877e05f7 92b1c3cd 126ae7ed 08dc0e4e 669f9b3d
 
 ## Progress
-- b196: screen shake. b199: self-light. then #1 shot cam tilt. Next:, #2-4 step glide, then the perf set (#8-12) with lane A.
+- b196 screen shake. b199 self-light. b201 #1 shot cam tilt. Then #2-4 + #22-23 step glide, ramp tilt, slide launches, slam cam (07f_stepglide = jax HEAD; the 05z step-assist hunks of 3150efbc wait for the skates set #18-20). Next: #5 throw fixes, #6-7, then the perf set.

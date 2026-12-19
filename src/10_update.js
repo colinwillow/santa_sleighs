@@ -202,7 +202,7 @@ function update(dt) {
   if (P.slideT > 0 && P.grounded && wish.lengthSq() > .16 && slideV() * Math.max(.15, P.slideT / SLIDE.dur) <= RUN * 1.02) { const sp = Math.max(RUN, Math.hypot(P.vel.x, P.vel.z));
     P.slideT = 0; sfxSlideEnd(); const w = wish.clone().setY(0).normalize(), d = P.slideDir.clone().lerp(w, .5).normalize(); P.vel.x = d.x * sp; P.vel.z = d.z * sp; P.pushT = MV.pushT; }
   if (bdTick(P, dt)) {} /* (build 552) the BOOT DASH owns her velocity for its .3 s (07b) */
-  else if (P.slideT > 0) { const k = Math.max(.15, P.slideT / SLIDE.dur) * (1 - (P.slideLoss || 0)) * (P.slideStill ? 0 : 1); /* (1700 SLIDE FROM STILL: IN PLACE) */ /* (build 617) each block the tunnel broke costs a little (09 SLT.loss) */ P.vel.x = damp(P.vel.x, P.slideDir.x * slideV() * k, 20, dt); P.vel.z = damp(P.vel.z, P.slideDir.z * slideV() * k, 20, dt); }
+  else if (P.slideT > 0) { const k = Math.max(.15, P.slideT / SLIDE.dur) * (1 - (P.slideLoss || 0)) * (P.slideStill ? 0 : 1); /* (1700 SLIDE FROM STILL: IN PLACE) */ /* (build 617) each block the tunnel broke costs a little (09 SLT.loss) */ { const bk = P.slBoost || 1; /* (07f SLIDE LAUNCH) */ P.vel.x = damp(P.vel.x, P.slideDir.x * slideV() * k * bk, 20, dt); P.vel.z = damp(P.vel.z, P.slideDir.z * slideV() * k * bk, 20, dt); } }
   else if (P.rollT > 0) { P.vel.x = damp(P.vel.x, target.x, 30, dt); P.vel.z = damp(P.vel.z, target.z, 30, dt); }
   else if (P.evadeT > 0 && !P.grounded) { P.evadeT -= dt; if (P.evadeT <= 0 && P.evadeH) { P.vel.x *= AIRSW.endKeep; P.vel.z *= AIRSW.endKeep; P.evadeH = 0; } /* (07b JET FEET SWIPE) the push settles */ const k = Math.max(.75, P.evadeT / EVADE.t), H = P.evadeH || EVADE.h; const cx = P.skEvade && P.evadeCarry ? P.evadeCarry.x : 0, cz = P.skEvade && P.evadeCarry ? P.evadeCarry.z : 0; P.vel.x = damp(P.vel.x, P.evadeDir.x * H * k + cx, 25, dt); P.vel.z = damp(P.vel.z, P.evadeDir.z * H * k + cz, 25, dt); } // (build 167) the evade carries
   else {
@@ -282,6 +282,7 @@ function update(dt) {
   if (CON.on) conPush(P); /* (05za) the Construct's rotated blocks + its round wall */
   // stick to the floor when walking off small drops
   if (!P.grounded && wasGrounded && P.vel.y <= 0) { overlaps(P.pos.x - HALF, P.pos.y - .12, P.pos.z - HALF, P.pos.x + HALF, P.pos.y, P.pos.z + HALF, OV); if (OV.length || (P.pos.y < ugFloor(P.pos.x, P.pos.z, P.pos.y) + .12 && !voxDeep())) { P.grounded = true; } }
+  if (typeof stepGlide === 'function') try { stepGlide(P, dt, wasGrounded, onRail); } catch (e) {} /* (07f 2210) STEP DOWN + the damped drawn / camera height */
   /* (1378, his: the slam stopped on the first floor it met) landing ON BLOCKS mid-slam with SLAM BREAKS BLOCKS on: they go and she keeps driving down (09 slamDig) --
      the slam ends only on the street / a static floor / nothing left to break */
   if (P.grounded && P.slam && typeof slamDig === 'function' && slamDig(P)) { P.grounded = false; P.vel.y = Math.min(P.vel.y, -SLAM.v); }
@@ -375,7 +376,7 @@ function update(dt) {
 
   // drive the model
   gravPoseIn(); // (build 240) off the flat world: her body is posed in her own frame (00b)
-  root.position.copy(P.pos); try { root.position.y += surfLift(P, dt); } catch (e) {} if (P.sk || (typeof cskOn === 'function' && cskOn())) root.position.y += (BLADES.lift + (typeof skLift === 'function' ? skLift() : 0)) * Math.min(1, (typeof SKFD !== 'undefined' ? SKFD.k : 1)); /* (05z WHEEL CONTACT) + her own learned correction */ /* (05z) on blades: her soles ride the skates' height (her root sits inside the tilt: on a wall this lifts off the wall) */ /* (05, 1403) her feet on the drawn sidewalk (no collider under it) */
+  root.position.copy(P.pos); root.position.y += P.stepDy || 0; /* (07f STEP GLIDE) */ try { root.position.y += surfLift(P, dt); } catch (e) {} if (P.sk || (typeof cskOn === 'function' && cskOn())) root.position.y += (BLADES.lift + (typeof skLift === 'function' ? skLift() : 0)) * Math.min(1, (typeof SKFD !== 'undefined' ? SKFD.k : 1)); /* (05z WHEEL CONTACT) + her own learned correction */ /* (05z) on blades: her soles ride the skates' height (her root sits inside the tilt: on a wall this lifts off the wall) */ /* (05, 1403) her feet on the drawn sidewalk (no collider under it) */
   if (!(P.kd && P.kd.ph === 'fly')) brIdle(); else if (brTick(P, dt)) { /* (1133) BLAST RECOVER: mashed out of the launch -- the flip takes over */ }
   if (P.kd) {
     const K = P.kd; K.t += dt;
@@ -396,6 +397,7 @@ function update(dt) {
       K.vyPrev = P.vel.y;
     } else { const kw = kdW(); if (K.t >= (K.back ? (kw.backTo - kw.backFrom) : (kw.bellyTo - kw.bellyFrom)) / kw.speed) P.kd = null; }
   }
+  if (typeof rampTiltUndo === 'function') rampTiltUndo(); /* (07f) last frame's ramp tilt off before the yaw */
   if (Math.abs(root.rotation.x) > 1.5 || Math.abs(root.rotation.z) > 1.5) root.rotation.set(0, P.yaw, 0); else root.rotation.y = P.yaw;   /* (1301) a quaternion write (a vehicle's seat pose) leaves the Euler as (180, 180 - yaw, 180) past 90 deg of yaw: setting only .y then turns her sideways -- clear it */
   // WEIGHT: he leans into speeding up / slowing down and banks into turns, and dips on a landing (all damped, all small)
   if (model && !selecting) {
@@ -481,7 +483,7 @@ function update(dt) {
     }
     { launcher.getWorldQuaternion(_wq); P.tubeEl = gunElv(_a.set(0, 0, 1).applyQuaternion(_wq)); } /* (862) signed in her plane: no fold past vertical (09 gunElv) */ /* (build 509) the barrel as placed: tubeArmAim's feedback next frame */
     if (launcher.visible && P.holdUp && !P.posedRpg) rpgHold(gravVis(right.clone()), gravVis(new THREE.Vector3(fx, 0, fz)));
-    pistolDraw(gravVis(right.clone()), gravVis(new THREE.Vector3(fx, 0, fz))); longGunUpdate(); if ((isPis() && weapon() !== 'dual') || isLong()) { const ge = gunEls(); P.gunEl = ge.length ? ge[0] : null; } /* (612) the barrel as drawn: gunArmAim's feedback */ flourishTick(dt); celeApply(dt) /* (12c) the kill celebration on the guns */; slingTick(dt) /* (12d) the slingshot: arms + band */; /* (09) the swap flourish, on the weapon's bone */ gunCatchArm(); /* (build 363) the equip catch pose (05g) */ gunLights(dt); if (typeof skxfTick === 'function') skxfTick(dt); /* (05zt) the skates' fold-on / fold-off hop */ if (typeof skLandBendUndo === 'function') skLandBendUndo(); if (typeof skCrouch === 'function') skCrouch(dt); if (typeof skTstop === 'function') skTstop(dt); if (typeof skStand === 'function') skStand(dt); if (typeof skPump === 'function') skPump(dt); /* (05z COAST PUMP) */ if (typeof skCharge === 'function') skCharge(dt); /* (05z BLADE CHARGE TUCK) */ if (typeof skLandBend === 'function') skLandBend(dt); /* (05z SKATE LAND BEND) */ if (typeof skRace === 'function') skRace(dt); /* (05z BOOST STRIDE) */ if (typeof skAirSwing === 'function') skAirSwing(dt); /* (05z AIR SHOOT LEG SWING) */ /* (05z 1683) the RL air crouch, before the pin / the skates */ if (typeof ridePin === 'function') ridePin(); /* (05y 1631) the blades' air tilt re-pinned to the hips she is drawn with */ headLamps(dt); if (typeof skateFeet === 'function') skateFeet(dt); /* (05z) the skates on her feet, from her foot bones */
+    pistolDraw(gravVis(right.clone()), gravVis(new THREE.Vector3(fx, 0, fz))); longGunUpdate(); if ((isPis() && weapon() !== 'dual') || isLong()) { const ge = gunEls(); P.gunEl = ge.length ? ge[0] : null; } /* (612) the barrel as drawn: gunArmAim's feedback */ flourishTick(dt); celeApply(dt) /* (12c) the kill celebration on the guns */; slingTick(dt) /* (12d) the slingshot: arms + band */; /* (09) the swap flourish, on the weapon's bone */ gunCatchArm(); /* (build 363) the equip catch pose (05g) */ gunLights(dt); if (typeof skxfTick === 'function') skxfTick(dt); /* (05zt) the skates' fold-on / fold-off hop */ if (typeof skLandBendUndo === 'function') skLandBendUndo(); if (typeof skCrouch === 'function') skCrouch(dt); if (typeof skTstop === 'function') skTstop(dt); if (typeof skStand === 'function') skStand(dt); if (typeof skPump === 'function') skPump(dt); /* (05z COAST PUMP) */ if (typeof skCharge === 'function') skCharge(dt); /* (05z BLADE CHARGE TUCK) */ if (typeof skLandBend === 'function') skLandBend(dt); /* (05z SKATE LAND BEND) */ if (typeof skRace === 'function') skRace(dt); /* (05z BOOST STRIDE) */ if (typeof skAirSwing === 'function') skAirSwing(dt); /* (05z AIR SHOOT LEG SWING) */ /* (05z 1683) the RL air crouch, before the pin / the skates */ if (typeof rampTilt === 'function') try { rampTilt(dt); } catch (e) {} /* (07f 2232) RAMP TILT ON FOOT */ if (typeof ridePin === 'function') ridePin(); /* (05y 1631) the blades' air tilt re-pinned to the hips she is drawn with */ headLamps(dt); if (typeof skateFeet === 'function') skateFeet(dt); /* (05z) the skates on her feet, from her foot bones */
   } else { launcher.visible = false; pick.visible = false; swordGlow(dt); }
   try { gripCurl(dt, false); } catch (e) { if (!GRIP.err) { GRIP.err = 1; console.warn('finger grip', e); } } try { if (!selecting) geFingers(); } catch (e) {} /* (09i GRIP EDITOR) the fingers */ /* (09, his 864) the FINGER GRIP: after every arm / hand / gun placement of the frame */
 
@@ -495,6 +497,7 @@ function update(dt) {
     const c = CAMS.close, t = CAMS.top; for (const k in c) A.blend[k] = c[k] + (t[k] - c[k]) * e;
     camTo = A.blend; camRate = 8; }
   for (const k in camTo) CAM[k] = damp(CAM[k], camTo[k], camRate, dt);
+  const _stDy = !selecting && P.stepDy ? P.stepDy : 0; P.pos.y += _stDy; /* (07f STEP GLIDE) the camera, through to the safe frame, follows her GLIDED height -- restored below */
   // camera: high three-quarter view, leading a little toward the aim
   // (his, build 76: "her origin is well behind her... spin the left stick in the air"): the look point used to lead along the STICK, so
   // spinning it swung the camera's aim in a circle round her and she seemed to orbit a point behind. Now it leads along where she is
@@ -513,7 +516,7 @@ function update(dt) {
   // her, or faster than CAMDROP.fast m/s; a jump / double jump keeps the old gentle follow. And it EASES OUT over the last CAMDROP.ease m above the ground
   // (no jolt into the landing).
   { const hg = Math.max(0, P.pos.y - floorBelow(P.pos.x, P.pos.z, P.pos.y + .1)); if (P.grounded) P.dropPeak = 0; else P.dropPeak = Math.max(P.dropPeak || 0, hg);
-    P.bigDrop = !P.grounded && (!!P.slam || (P.dropPeak >= CAMDROP.high && P.vel.y < -2) || P.vel.y < CAMDROP.fast); /* (build 503) only while she is coming DOWN: a jetpack climb past 6 m switched the drop camera on and pitched the view DOWN under her as she rose */ P.dropEase = 1; }
+    P.bigDrop = !P.grounded && ((!!P.slam && (typeof slamCamWants !== 'function' || slamCamWants(P))) /* (07f SLAM CAM) */ || (P.dropPeak >= CAMDROP.high && P.vel.y < -2) || P.vel.y < CAMDROP.fast); /* (build 503) only while she is coming DOWN: a jetpack climb past 6 m switched the drop camera on and pitched the view DOWN under her as she rose */ P.dropEase = 1; }
   /* (build 432, his: "falling from 50 feet up, the last 5 or 10 feet felt like she SPED UP right before hitting the ground"): her body falls on pure
      gravity to the ground (sim: +.011 m/frame every frame, no snap), but 396's ease-out let go of the drop camera over the last CAMDROP.ease m -- at
      33 m/s that is the last 2 frames, and she lurched down the screen (screen-y speed .02 -> 1.0 -> 2.2 /s) right before touchdown. A big drop now
@@ -575,6 +578,7 @@ function update(dt) {
     if (over > 0 && TPS.k < .5) P.camRaise = Math.min(CAMSAFE.max || 6, (P.camRaise || 0) + over * H * 1.3 * (1 - Math.exp(-CAMSAFE.in * dt))); /* (build 520) bounded, and not under the over-the-shoulder camera: it grew without end there (her head sits high when you look UP) and leaked through TPS.k's last 0.1 % -- the camera drifted off and the aim flipped BACKWARDS */
     else if (TPS.k >= .5) P.camRaise = (P.camRaise || 0) * Math.exp(-CAMSAFE.out * dt);
     else if (_t.y < CAMSAFE.rel || P.grounded) P.camRaise = (P.camRaise || 0) * Math.exp(-CAMSAFE.out * dt); }
+  P.pos.y -= _stDy;
   selLights(selecting, dt);
   if (selecting) { // the select stage: a close, slightly low view; he stands turned 3/4 (SEL.yaw) so the shouldered RPG reads side-on
     const portraitS = innerHeight >= innerWidth, back = (portraitS ? SELW.pBack : SELW.back) / (SELW.zoom || 1) * (typeof selWideBack === 'function' ? selWideBack() : 1) /* (1611) SELECT WIDE CENTRED: a step back, head-room under the logo */ /* (build 767) TITLE HERO SIZE */ / (!portraitS && typeof CHB !== 'undefined' && CHB.live && CHB.view === 'TITLE' ? CHB.wZoom : 1) /* (08e, his: 'the hero BIGGER in landscape, filling the tube') */, t = clock * .15;

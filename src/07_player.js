@@ -51,7 +51,7 @@ function moveAxis(ax, d, P = player) { /* (BOTS, 12_bots) any body: the player b
          ground, then EASES UP"): this lift glide wrote to the PLAYER whichever body stepped -- every BOT (12_bots, which moves through this same moveAxis)
          climbing a block anywhere on the map dropped her model by its step (.5 m) and eased her back up. Now only her own step glides her, and a
          sub-5 cm settle snaps (no glide for a hair) */
-      if (!OV.length) { if (P === player) { if (p.y - y0 > .05) P.visDy = (P.visDy || 0) - (p.y - y0); if (P.air > .1 && p.y - y0 > .2) P.mantle = { ax, s: Math.sign(d), y: p.y, t: 0 }; } /* (build 410) caught in the air: the MANTLE pose (07b) */ /* (build 408) the step / lip lift: the body + camera glide up it (07b wrPose), no teleport */ P.grounded = true; return false; }
+      if (!OV.length) { if (P === player) { if (p.y - y0 > .05 && !(typeof STPG !== 'undefined' && STPG.on && P.wasGnd)) P.visDy = (P.visDy || 0) - (p.y - y0); if (P.air > .1 && p.y - y0 > .2) P.mantle = { ax, s: Math.sign(d), y: p.y, t: 0 }; } /* (build 410) caught in the air: the MANTLE pose (07b) */ /* (build 408) the step / lip lift: the body + camera glide up it (07b wrPose), no teleport */ P.grounded = true; return false; }
       p.y = y0; overlaps(...box(p), OV);
     }
     for (let o = 0; o < OV.length; o += 6) {

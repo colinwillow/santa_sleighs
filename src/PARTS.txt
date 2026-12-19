@@ -50,6 +50,7 @@
 07c_grind
 07d_cosacc
 07e_cover
+07f_stepglide
 08_select
 08e_chamber
 08f_chamber_snow
