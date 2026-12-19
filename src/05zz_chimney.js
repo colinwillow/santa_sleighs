@@ -117,7 +117,8 @@ function chimHouse(G, O, list) { const W = CHMH.w / 2, D = CHMH.d / 2, add = (ge
     CHIM.grate = chStatic(O, cx - i, y1 - .1, cz - i, cx + i, y1, cz + i, list, 'stone'); }
   const ch = chimBuild(CHMH.bot, CHMH.top); ch.position.set(CHMH.cx, 0, CHMH.cz); G.add(ch); CHIM.chOut = ch; }
 // ---- THE POCKET ROOM (slice a: the shell + the fireplace + its flue; slice b dresses it)
-function chimRoom(G, O, list) { const R = CHMR, add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.receiveShadow = true; G.add(m); return m; };
+/* (b) the room's LOOK lives in 05zz_chimroom (chimDress: furniture, fire, tree, lights); this builds the colliders, the flue and, without it, the plain stand-in shell */
+function chimRoom(G, O, list) { const R = CHMR, dress = typeof chimDress === 'function', add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.receiveShadow = true; if (!dress) G.add(m); return m; };
   const mFloor = new THREE.MeshBasicMaterial({ color: 0x6a3e22 }), mWall = new THREE.MeshBasicMaterial({ color: 0x8e3226, side: THREE.BackSide });
   const mBrick = chimGinMat(2, 2, .7, 0xffffff, { emissive: 0x241008 }), mMantel = new THREE.MeshStandardMaterial({ color: 0x5a3018, roughness: .6, emissive: 0x1a0a04 });
   const W = R.x1 - R.x0, D = R.z1 - R.z0, cz = (R.z0 + R.z1) / 2;
@@ -140,7 +141,8 @@ function chimRoom(G, O, list) { const R = CHMR, add = (geo, mat, x, y, z) => { c
   chStatic(O, R.x0 - .5, 0, R.z0 - .5, R.x0, R.h, R.z1 + .5, list); chStatic(O, R.x1, 0, R.z0 - .5, R.x1 + .5, R.h, R.z1 + .5, list);
   chStatic(O, R.x0, 0, R.z0 - .5, R.x1, R.h, R.z0, list); chStatic(O, R.x0, 0, R.z1, R.x1, R.h, R.z1 + .5, list);
   /* the flue: the same tube as outside (inner only: it only shows while he is in it) */
-  const fl = chimBuild(R.fBot, R.fTop, false); fl.position.set(0, 0, R.fz); fl.visible = false; G.add(fl); CHIM.chIn = fl; }
+  const fl = chimBuild(R.fBot, R.fTop, false); fl.position.set(0, 0, R.fz); fl.visible = false; G.add(fl); CHIM.chIn = fl;
+  if (dress) { CHIM.flames = []; try { chimDress(G, O, list); } catch (e) { console.warn('chimney room', e && e.stack); } } }
 function chimMake() { const H = CHIM.H; const hs = new THREE.Group(), pk = new THREE.Group(); H.O = new THREE.Vector3(H.x, 0, H.z); H.P = new THREE.Vector3(H.x, CHMT.pocketY, H.z);
   for (const [g, o] of [[hs, H.O], [pk, H.P]]) { g.position.copy(o); g.rotation.y = H.yaw; scene.add(g); }
   H.house = hs; H.pocket = pk; H.statics = []; chimHouse(hs, H.O, H.statics); chimRoom(pk, H.P, H.statics); pk.visible = false; hs.updateMatrixWorld(true); pk.updateMatrixWorld(true);
@@ -222,6 +224,8 @@ function chimStep(P, dt) { const C = CHIM, H = C.H; C.t += dt; const t = C.t, tO
 function chimPre(P, dt) { const C = CHIM; if (!C.on || selecting) return;
   if (!C.built) { if ((C.tries++ % 30) !== 5) return; const s = chimSpot(); if (!s) { if (C.tries > 600) C.on = false; return; } C.H = s; chimMake(); }
   if (C.star) C.star.rotation.y += dt * .8;
+  if (typeof crWeather === 'function') crWeather(!!(C.H && player.pos.y > CHMT.pocketY - 60));
+  if (C.H && C.H.pocket.visible && typeof chimRoomTick === 'function') { try { chimRoomTick(dt); } catch (e) { if (!C.rerr) { C.rerr = 1; console.warn('chimney room tick', e); } } }
   for (const f of C.flames || []) { f.scale.set(1 + .12 * Math.sin(performance.now() * .021 + f.id), 1 + .25 * Math.sin(performance.now() * .017 + f.id * 2), 1); }
   if (C.st) { chFreeze(P); try { chimStep(P, C.dbgT != null ? clamp(C.dbgT - C.t, 0, .05) : dt); } catch (e) { if (!C.err) { C.err = 1; console.warn('chimney', e && e.stack); } chEnd(C.where); }
     if (C.st && !isFinite(C.feet.x + C.feet.y + C.feet.z)) { if (C.err < 2) { C.err = 2; console.warn('chimney: non-finite feet', C.st, C.t); } chEnd(C.where); P.pos.copy(C.from || P.pos); }
