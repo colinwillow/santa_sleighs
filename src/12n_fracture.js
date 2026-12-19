@@ -38,7 +38,7 @@ FRX.on = FRX.sb || FRX.city; FRX.types = {};
 FRX.cap = FRX.phone ? 40 : 100; FRX.dcap = FRX.phone ? 450 : 1200;
 for (const [k, key, lo, hi] of [['lvl', 'santa.frxlvl', 1, 2], ['cap', 'santa.frxcap', 4, 400], ['dcap', 'santa.frxdcap', 0, 4000], ['life', 'santa.frxlife', .5, 30]]) try { const v = parseFloat(localStorage.getItem(key)); if (v >= lo && v <= hi) FRX[k] = v; } catch (e) {}
 try { const v = localStorage.getItem('santa.frxphys'); if (v === 'OWN' || v === 'OFF' || v === 'RAPIER') FRX.phys = v; } catch (e) {}
-function frxShk(d) { try { shake = Math.max(shake, .35 * Math.max(0, 1 - d / 30)); } catch (e) {} }   /* (Santa) a collapse shakes the camera (Cyanide's shk 'collapse') */
+function frxShk(d) { try { shk('collapse', .35 * Math.max(0, 1 - d / 30), d); } catch (e) {} }   /* (Santa) a collapse shakes the camera (Cyanide's shk 'collapse') */
 function frxSkip(cx, cz) { if (!FRX.sb) return false; const cs = CH.size; return Math.abs(cx * cs - FRX.C[0]) < 44 + cs / 2 && Math.abs(cz * cs - FRX.C[1]) < 30 + cs / 2; }
 const FRXH = [{ f: 'house_a', x: -14, z: 2 }, { f: 'house_b', x: 1, z: 1 }, { f: 'house_c', x: 15.5, z: 2 }, { f: 'house_g', x: 29, z: 2 }];   /* (push c) + the GINGERBREAD cottage */   /* (Santa, lane G) the three 2128 houses: the colonial, the bungalow, the townhouse */
 const FRXT = { SIDING: 0, SHINGLE: 1, BRICK: 2, PAINT: 3, PLASTER: 4, WOOD: 5, TRIM: 6, GLASS: 7, DOOR: 8, CONCRETE: 9, BRICKCUT: 10, FLOOR: 11, GLOWWIN: 12 };

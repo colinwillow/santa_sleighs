@@ -108,7 +108,7 @@ function spiderUpdate(G, dt) { const S = G.spider, P = player, sc = SPIDER.scale
       spiderJetFx(G, dt); if (S.jet <= 0) spiderJetFx(G, 0, true); }
     const v = S.vel.length(), hit = v > 1e-3 ? worldRay(S.P, _spD.copy(S.vel).divideScalar(v), v * dt + .05) : null;
     if (hit && hit.n.dot(S.vel) < 0 && hit.n.y > -.5) { S.P.copy(hit.p); S.Ut.copy(hit.n); S.air = false; S.jet = 0; S.hopTgt = null; spiderJetFx(G, 0, true); S.vel.set(0, 0, 0); sfxThud(); if (S.ball && S.ball.ph === 'fall') { S.ball.ph = 'roll'; }
-      const pd = player.pos.distanceTo(S.P); if (pd < 12) shake = Math.max(shake, .06 * (1 - pd / 12)); for (let q = 0; q < 5; q++) puff(S.P.clone(), new THREE.Vector3(rand(-1.5, 1.5), rand(.2, .8), rand(-1.5, 1.5)), .5, .2, .7, 0xbdb3c3, 0x6a6478, false, .5, 2); }
+      const pd = player.pos.distanceTo(S.P); if (pd < 12) shk('misc', .06 * (1 - pd / 12)); for (let q = 0; q < 5; q++) puff(S.P.clone(), new THREE.Vector3(rand(-1.5, 1.5), rand(.2, .8), rand(-1.5, 1.5)), .5, .2, .7, 0xbdb3c3, 0x6a6478, false, .5, 2); }
     else if (hit && hit.n.y <= -.5) { S.vel.y = Math.min(S.vel.y, 0); }   // a ceiling: a bonk, not a landing
     else { S.P.addScaledVector(S.vel, dt); S.Ut.set(0, 1, 0); }
     if (S.P.y < -20) { removeGolem(G); return; } }
@@ -149,7 +149,7 @@ function spiderUpdate(G, dt) { const S = G.spider, P = player, sc = SPIDER.scale
   G.cd -= dt;
   if (chase && !S.ball && dd < GOLEM.reach + .35 && G.cd <= 0 && !P.kd) { const dx = P.pos.x - G.c.x, dz = P.pos.z - G.c.z, dh = Math.hypot(dx, dz) || 1; G.cd = GOLEM.cd; G.lunge = .25;
     P.vel.x += dx / dh * GOLEM.shove; P.vel.z += dz / dh * GOLEM.shove; P.vel.y = Math.max(P.vel.y, GOLEM.shoveUp); P.grounded = false; P.blastT = .25;
-    shake = Math.max(shake, .2); sfxThud(); P.hitT = .55; P.hitN++; P.hitDmg = Math.max(P.hitDmg || 0, 1); }
+    shk('hurt', .2); sfxThud(); P.hitT = .55; P.hitN++; P.hitDmg = Math.max(P.hitDmg || 0, 1); }
   G.flinch = Math.max(0, (G.flinch || 0) - dt * 3.2); G.flash = Math.max(0, G.flash - dt); G.body.scale.setScalar(1 + G.flash * .8);
   spiderPlace(G); spiderTick(G, moved / Math.max(dt, 1e-4), dt); }
 function spiderTick(G, sp, dt) { const S = G.spider; if (!S) return; S.t += dt; const L = S.n, run = Math.min(1, sp / SPIDER.skitter);

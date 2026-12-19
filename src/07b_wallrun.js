@@ -430,7 +430,7 @@ const HLAND = { h: 6.5, vMin: -12 /* a slow hover / jet descent from up high lan
    and it runs before the landing check, so the hard landing's hold died the frame after it started (her crouch never showed). Its own clock now: P.hrdT. */
 function hlStart(P, k) { P.hlInT = 0; const hold = HERO.hs * (.7 + .6 * k); P.hlHold = hold; P.hlRise = .3; P.hlDur = HLAND.inT + hold + P.hlRise; P.hrdT = P.hlDur; P.hlK = k; P.frollT = 0; /* (937) ~1 s, by the height */
   heroLand(P, k); /* (916) THE HERO LANDING's extras: hit-stop, camera dip, the crack decal / surface FX, the layered crunch (below) */
-  shake = Math.max(shake, .16 + k * .26); sfxThud(); sfxSet('land', .9, .62 - k * .1, .72 - k * .1); sfxSet('mhit', .25 + .2 * k, .5, .62);
+  shk('land', .16 + k * .26); sfxThud(); sfxSet('land', .9, .62 - k * .1, .72 - k * .1); sfxSet('mhit', .25 + .2 * k, .5, .62);
   gravFx(() => { if ((P.lastVy || 0) > HARD.at + .5 * (HARD.big - HARD.at)) groundFx(P.pos, 'land', .75 + .25 * k, 2.3 + k); /* (a faster one already got it from HARD, 10) */
     const g = P.pos.clone().setY(P.pos.y + .1), n = 18 + Math.round(k * 10);
     for (let q = 0; q < n; q++) { const a = q / n * 6.283 + rand(-.08, .08), sp = rand(6, 9) * (1 + k * .5); puff(g, new THREE.Vector3(Math.sin(a) * sp, rand(0, .3), Math.cos(a) * sp), rand(.3, .45), .3, 1 + k * .6, facH(0xe0fbff), facH(0x30d8ff), true, .85, 2.4); } /* the impact ring */
@@ -576,7 +576,7 @@ function heroCrackTex() { if (HERO.tex) return HERO.tex; const c = document.crea
   const rg = g.createRadialGradient(0, 0, 0, 0, 0, 34); rg.addColorStop(0, 'rgba(10,10,14,.55)'); rg.addColorStop(1, 'rgba(10,10,14,0)'); g.fillStyle = rg; g.fillRect(-40, -40, 80, 80);
   HERO.tex = new THREE.CanvasTexture(c); HERO.tex.colorSpace = THREE.SRGBColorSpace; return HERO.tex; }
 function heroLand(P, k) { if (!HERO.on) return;
-  HST.t = Math.max(HST.t, .04 + .03 * k); P.hlCam = Math.max(P.hlCam || 0, .22 + .38 * k); shake = Math.max(shake, .2 + k * .3); if (typeof haptic === 'function') haptic(20 + Math.round(k * 25));
+  HST.t = Math.max(HST.t, .04 + .03 * k); P.hlCam = Math.max(P.hlCam || 0, .22 + .38 * k); shk('land', .2 + k * .3); if (typeof haptic === 'function') haptic(20 + Math.round(k * 25));
   const surf = typeof surfAt === 'function' ? surfAt(P.pos.x, P.pos.y + .05, P.pos.z) : 'concrete', soft = surf === 'dirt' || surf === 'grass', metal = surf === 'metal';
   sfxSet('crash', .28 + .3 * k, .5 - .08 * k, .6 - .08 * k); if (typeof sfxImpact === 'function') sfxImpact(metal ? 'metal' : soft ? 'rubble' : 'stone', k > .5, .6 + .4 * k);
   gravFx(() => { const g = P.pos.clone().setY(P.pos.y + .06);

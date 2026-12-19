@@ -124,7 +124,7 @@ function shdBreak() { const P = player; SHD.up = false; SHD.cur = 0; SHD.breakT 
    red vignette / arc / shake; 08 animate: the hithead flinch). Blocks from the moment it is UP (was: from half-revealed, ~.35 s after the press) */
 function shWouldBlock(P) { return SHD.on && SHD.up && SHD.cur > 0 && P.hitKind !== 'melee'; }
 function shBlock(P) { if (!shWouldBlock(P)) return false; const dmg = Math.max(1, P.hitDmg || 1);
-  const kick = new THREE.Vector3().subVectors(P.vel, SHD.vel); P.vel.copy(SHD.vel); if (P.kd && P.kd !== SHD.kd0) P.kd = null; P.hitT = 0; P.blastT = 0; P.shBlockedN = P.hitN || 0; if (typeof shake !== 'undefined') shake = Math.min(shake, SHD.shake0 + .02);   /* no flinch / blast state / shake from it */   /* its knockback + a fresh knockdown, cancelled */
+  const kick = new THREE.Vector3().subVectors(P.vel, SHD.vel); P.vel.copy(SHD.vel); if (P.kd && P.kd !== SHD.kd0) P.kd = null; P.hitT = 0; P.blastT = 0; P.shBlockedN = P.hitN || 0; if (typeof shake !== 'undefined') shake = Math.min(shake, SHD.shake0 + .02); SHK.t = Math.min(SHK.t, .1);   /* no flinch / blast state / shake from it */   /* its knockback + a fresh knockdown, cancelled */
   const from = kick.lengthSq() > .01 ? kick.normalize().negate() : new THREE.Vector3(rand(-1, 1), 0, rand(-1, 1)).normalize();
   const at = new THREE.Vector3(P.pos.x, P.pos.y + 1.1, P.pos.z).addScaledVector(from, .35); const U = SHD.mat && SHD.mat.userData.U;
   if (U) { const i = SHD.slot++ % 4; U.uHit.value[i].copy(at); U.uHitT.value[i] = U.uT.value; }

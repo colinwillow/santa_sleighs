@@ -101,7 +101,7 @@ function mslTick(dt) { const P = player, c = empChest(_ew);
     if (EMP.ph === 'gather' && M.d <= EMP.R && !hit) { empCatch(M); continue; } /* flew into the gather: caught too */
     if (Math.random() < .9) puff(p.clone().addScaledVector(dir, -.4), new THREE.Vector3(rand(-.3, .3), rand(0, .4), rand(-.3, .3)), rand(.6, 1.1), .12, .55, facH(0xd8d2c8), facH(0x7a756e), false, .55, 1.5, .6);
     puff(p.clone().addScaledVector(dir, -.38), new THREE.Vector3(), .05, .18, .08, facH(0xfff0a0), facH(0xff6010), true);
-    if (hit === 'her') { mslBoom(M, i, 'her'); if (!P.kd) { const k = M.v.clone().setY(0).normalize(); P.vel.x += k.x * MSL.push; P.vel.z += k.z * MSL.push; P.vel.y = Math.max(P.vel.y, 5); P.grounded = false; P.blastT = .35; P.hitT = .55; P.hitN++; P.hitDmg = Math.max(P.hitDmg || 0, MSL.dmg); shake = Math.max(shake, .35); } }
+    if (hit === 'her') { mslBoom(M, i, 'her'); if (!P.kd) { const k = M.v.clone().setY(0).normalize(); P.vel.x += k.x * MSL.push; P.vel.z += k.z * MSL.push; P.vel.y = Math.max(P.vel.y, 5); P.grounded = false; P.blastT = .35; P.hitT = .55; P.hitN++; P.hitDmg = Math.max(P.hitDmg || 0, MSL.dmg); shk('hurt', .35); } }
     else if (hit) mslBoom(M, i, 'wall'); else if (M.age > MSL.life) mslBoom(M, i, 'out'); } }
 /* THE RAMP: one turret at a time, round-robin; the next one shows its tell .6 s ahead; nothing fires while the cap is full */
 function turTick(dt) { const P = player; MTUR.clock += dt; const R = rampNow(), L = MTUR.list; if (!L.length) return;
@@ -183,7 +183,7 @@ function empPulse() { const P = player, c = empChest().clone(), perfect = EMP.ca
   ringFx(c.clone().setY(P.pos.y + .25), { kind: 'shock', r: R, T, normal: U, tint: big ? [1.3, 1.9, 2.2] : [.8, 1.6, 2], sparks: big ? 20 : 10 });
   ringFx(c.clone(), { kind: 'shock', r: R * .9, T: T * 1.1, normal: camera.position.clone().sub(c).normalize(), tint: big ? [1, 1.7, 2.2] : [.6, 1.4, 1.9], sparks: 0, a: .8 }); /* upright, facing the camera: the sphere's read */
   try { WRINGS.push({ p: c.clone(), t: 0, life: .7, str: big ? 2.6 : 1.8, v: 15, w: .9, chs: big ? 2 : 1.4 }); if (WRINGS.length > 16) WRINGS.shift(); } catch (e) {} /* the screen-space ripple (03b) */
-  empCrackle(c, R, big); empThoom(big); try { sfxVolt(1, true); } catch (e) {} shake = Math.max(shake, big ? .3 : .15);
+  empCrackle(c, R, big); empThoom(big); try { sfxVolt(1, true); } catch (e) {} shk('misc', big ? .3 : .15);
   const s0 = CMBX.src; CMBX.src = 'blast';
   try { for (const G of [...golems]) { if (!G.alive || G.robot || G.drop > 0) continue; const gp = G.pos || (G.m && G.m.position); if (!gp) continue; const dx = gp.x - c.x, dz = gp.z - c.z, d = Math.hypot(dx, dz);
       if (d > R || Math.abs(gp.y - P.pos.y) > 3) continue; hurtGolem(G, big ? 1 : .5, new THREE.Vector3(dx, 0, dz), gp.clone()); } } finally { CMBX.src = s0; }

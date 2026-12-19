@@ -180,7 +180,7 @@ function chimStep(P, dt) { const C = CHIM, H = C.H; C.t += dt; const t = C.t, tO
     else if (t < T3) { const u = (t - T2) / CHMT.stuck; wig = t * 11; C.s = CHMT.stuckS + .06 * Math.sin(t * 23) * (1 - u * .5) - .03; amp = CHMT.bulgeA * (1.1 + .25 * Math.sin(t * 17)); E.copy(shot).lerp(_chC.copy(tO).addScaledVector(camSide, 2.5).add(_chA.set(0, 1.3, 0)), ease(u)); L.copy(shotL);
       if (Math.random() < dt * 9) puff(tO.clone().add(_chA.set(rand(-.4, .4), .1, rand(-.4, .4))), new THREE.Vector3(rand(-.4, .4), rand(.6, 1.4), rand(-.4, .4)), rand(.4, .7), .12, .4, 0x2a2622, 0x6a625a, false, .7, 1.5, .4);
       if (C.puffed < 2 && u > .3) { C.puffed = 2; try { sfxSet('imp_wood', .3, .6, .7); } catch (e) {} } if (C.puffed < 3 && u > .7) { C.puffed = 3; try { sfxSet('imp_wood', .3, .55, .65); } catch (e) {} } }
-    else if (!C.swapped) { const u = Math.min(1, (t - T3) / CHMT.pop); if (C.puffed < 4) { C.puffed = 4; try { sfxSet('pop', .6, .8, .9); } catch (e) {} try { shake = Math.max(shake, .25); } catch (e) {}
+    else if (!C.swapped) { const u = Math.min(1, (t - T3) / CHMT.pop); if (C.puffed < 4) { C.puffed = 4; try { sfxSet('pop', .6, .8, .9); } catch (e) {} try { shk('land', .25); } catch (e) {}
         chSoot(tO, true); }
       C.s = CHMT.stuckS + (2.6 - CHMT.stuckS) * u * u; amp = CHMT.bulgeA * (1 - u * .5);
       if (!C.popE) C.popE = new THREE.Vector3(); if (C.puffed === 4) { C.puffed = 5; C.popE.copy(C.eyeLast || E); } const k = ease(Math.min(1, u * 1.3));
@@ -189,7 +189,7 @@ function chimStep(P, dt) { const C = CHIM, H = C.H; C.t += dt; const t = C.t, tO
     if (C.swapped) { ch = C.chIn; const d = (t - C.tSwap); C.vS += 16 * dt; C.s = Math.min(CHMR.fTop, C.s + C.vS * dt); amp = C.s < CHMR.fTop - 2.6 ? CHMT.bulgeA * .7 : 0;
       F.copy(tI).y -= C.s; const floorY = H.P.y; const fall = C.s < CHMR.fTop - .02;
       if (fall) { E.copy(tI); E.y -= Math.max(CHMT.camIn, Math.min(C.s - 2.6, CHMR.fTop - CHMR.fBot - .6)); L.copy(F).add(_chC.set(0, -3, 0)).addScaledVector(camSide, .02); C.tLand = t; }
-      else { const u = Math.min(1, (t - C.tLand) / CHMT.land); if (!C.landed) { C.landed = true; try { sfxSet('land', .6, .8, .9); } catch (e) {} try { shake = Math.max(shake, .3); } catch (e) {}
+      else { const u = Math.min(1, (t - C.tLand) / CHMT.land); if (!C.landed) { C.landed = true; try { sfxSet('land', .6, .8, .9); } catch (e) {} try { shk('land', .3); } catch (e) {}
           for (let i = 0; i < 16; i++) puff(chW(H.P, rand(-.8, .8), .2, CHMR.fz + rand(-.3, .5), new THREE.Vector3()), new THREE.Vector3(rand(-2, 2), rand(.5, 2.5), rand(0, 3)).applyAxisAngle(_chUp.set(0, 1, 0), H.yaw), rand(.7, 1.2), .3, 1.1, 0x3a3430, 0x8a8078, false, .8, 2, .3); }
         const a = chW(H.P, 0, CHMR.fBot + .5, -4.85, _chA), c = chW(H.P, 0, 1.0, -3.4, _chB), e = chW(H.P, 0, 2.4, .2, _chC), w = 1 - ease(u), k = ease(u); E.set(w * w * a.x + 2 * w * k * c.x + k * k * e.x, w * w * a.y + 2 * w * k * c.y + k * k * e.y, w * w * a.z + 2 * w * k * c.z + k * k * e.z);
         L.copy(F).y += 1.1; C.up = _chUp.set(0, 1, 0);
@@ -209,7 +209,7 @@ function chimStep(P, dt) { const C = CHIM, H = C.H; C.t += dt; const t = C.t, tO
     if (C.swapped) { ch = C.chOut; const d = t - C.tSwap, sTop = CHMT.stuckS, T2 = .25, T3 = T2 + CHMT.upStuck, T4 = T3 + .3;
       if (d < T2) C.s = C.sO + (sTop - C.sO) * ease(d / T2);
       else if (d < T3) { C.s = sTop + .05 * Math.sin(d * 25); wig = d * 12; if (C.puffed < 2) { C.puffed = 2; try { sfxSet('imp_wood', .3, .6, .7); } catch (e) {} } }
-      else if (d < T4) { const u = (d - T3) / .3; C.s = sTop - (sTop + 1.2) * u; if (C.puffed < 3) { C.puffed = 3; try { sfxSet('pop', .6, .9, 1.0); } catch (e) {} try { shake = Math.max(shake, .25); } catch (e) {}
+      else if (d < T4) { const u = (d - T3) / .3; C.s = sTop - (sTop + 1.2) * u; if (C.puffed < 3) { C.puffed = 3; try { sfxSet('pop', .6, .9, 1.0); } catch (e) {} try { shk('land', .25); } catch (e) {}
           chSoot(tO, true); } }
       amp = C.s > -.6 ? CHMT.bulgeA * (C.s > sTop - .1 ? 1.1 : .8) : 0;
       if (d < T4) { F.copy(tO).y -= C.s; E.copy(tO); E.y -= Math.max(CHMT.camIn, Math.min(C.s + .9, 2.8)); L.copy(F).y += 6; L.addScaledVector(fwd, .02); (C.eyeOut || (C.eyeOut = new THREE.Vector3())).copy(E); }

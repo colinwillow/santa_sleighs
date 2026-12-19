@@ -228,7 +228,7 @@ function jvCrash(why) { const J = JETV; if (J.state === 'dead') return; J.crashe
   if (rode) jvEject(player, true); J.state = 'dead'; J.deadAt = performance.now(); J.root.visible = false;
   if (rode) player.grace = Math.max(player.grace || 0, .3); try { explode(p, 3, 1.4, 1, false, 'boom'); } catch (e) {} try { netBoom(p, 3, 1.4, 'boom'); } catch (e) {}
   for (let i = 0; i < 18; i++) spawnDebris(p.x + rand(-1, 1), p.y + rand(-.5, .5), p.z + rand(-1, 1), J.vel.x * .3 + rand(-7, 7), rand(3, 9), J.vel.z * .3 + rand(-7, 7), i % 3 ? 0xb3121b : 0xd8a030, rand(.1, .35), rand(2, 3.5), 10);
-  shake = Math.max(shake, .4); }
+  shk('big', .4); }
 // ---- flight (a hover craft: it goes where the sticks say, not always forward)
 function jvLocal(lx, ly, lz, out) { const J = JETV, s = Math.sin(J.yaw), c = Math.cos(J.yaw); return out.set(J.pos.x + c * lx + s * lz, J.pos.y + ly, J.pos.z - s * lx + c * lz); }   /* yaw-only frame (the collision probes) */
 function jvHit() { const J = JETV, G = J.glb ? SLGM.probes : SLGM.probes0; for (const [x, y, z] of G.hull) if (solidAt(jvLocal(x, y, z, _jvC))) return true;
@@ -363,7 +363,7 @@ function jvBombs(dt) { const J = JETV; J.bombT -= dt;
     if (hit && b.kind === 'gift') { hit = false; let dv = false; if (!b.bnc) try { dv = typeof dvLand === 'function' && dvLand(p.clone(), 'drop', b); } catch (e) {}
       if (dv) { b.live = false; b.m.visible = false; continue; } if (!b.bnc && b.age < 8) { b.bnc = 1; p.y = Math.max(p.y, floorBelow(p.x, p.z, p.y + 1) + .2); b.v.set(b.v.x * .4, Math.abs(b.v.y) * .3 + 1.5, b.v.z * .4); try { sfxSet('crate_open', .3, 1.2, 1.4, p); } catch (e) {} continue; }
       b.live = false; b.sitT = typeof DELIVER !== 'undefined' ? DELIVER.sitT : 20; p.y = floorBelow(p.x, p.z, p.y + 1) + .19; b.m.rotation.set(0, b.m.rotation.y, 0); J.sat = (J.sat || 0) + 1; continue; }
-    if (hit) { b.live = false; b.m.visible = false; J.booms++; if (J.ride || J.pos.distanceTo(player.pos) < JV.bombR + 2) player.grace = Math.max(player.grace || 0, .15); try { explode(p.clone(), JV.bombR, JV.bombP, 1, false, 'boom'); } catch (e) {} slbBoom(p, b);   /* (her own bomb: her damage grace, not NET.noHurt -- that one turns ALL the damage off) */ try { netBoom(p.clone(), JV.bombR, JV.bombP, 'boom'); } catch (e) {} shake = Math.max(shake, .25); } }
+    if (hit) { b.live = false; b.m.visible = false; J.booms++; if (J.ride || J.pos.distanceTo(player.pos) < JV.bombR + 2) player.grace = Math.max(player.grace || 0, .15); try { explode(p.clone(), JV.bombR, JV.bombP, 1, false, 'boom'); } catch (e) {} slbBoom(p, b);   /* (her own bomb: her damage grace, not NET.noHurt -- that one turns ALL the damage off) */ try { netBoom(p.clone(), JV.bombR, JV.bombP, 'boom'); } catch (e) {} shk('misc', .25); } }
   if (!J.mark) { J.mark = new THREE.Mesh(new THREE.RingGeometry(.7, .9, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd36a, toneMapped: false, transparent: true, opacity: .7, depthWrite: false })); J.mark.renderOrder = 8; scene.add(J.mark); }
   J.mark.visible = false; if (!J.ride || flipMountActive() || J.onGround) return; { const nk = slbNext(); J.mark.material.color.setHex(nk === 'gift' ? 0xff4a5a : nk === 'milk' ? 0xfff6e8 : 0xffd36a); }
   jvDropPt(_jvA); _jvC.copy(J.vel).add(_jvB.set(0, -2, 0));   /* where a bomb dropped now would land */

@@ -182,12 +182,12 @@ function smashLaunch(G, push, m) { const A = m.sm; if (!G || !G.vel || G.robot |
 // the impact feel, once per frame that connected (melSweep): hit-stop, camera kick, flash, the flare, the sound
 function smashHit(m, at, push, hit, cut, hm, kill, Gs) {
   const fin = m.fin; m.any = true; if (Gs && Gs[0]) { player.melTgt = Gs[0]; player.melTgtT = clock; } /* the COMBO target */
-  if (hit) { HST.t = Math.max(HST.t, fin || kill ? SMASH.finHs : SMASH.hs); shake = Math.max(shake, fin || kill ? .4 : .28); haptic(fin ? 40 : 26);
+  if (hit) { HST.t = Math.max(HST.t, fin || kill ? SMASH.finHs : SMASH.hs); shk('melee', fin || kill ? .4 : .28); haptic(fin ? 40 : 26);
     SMK.v.copy(push).multiplyScalar(fin ? .5 : .35).add(_smV.set(0, -.12, 0));
     for (const G of Gs) if (G && G.m) enemyHitFx(G, 3, push, at, false, { blast: true }); /* the mesh FLASH only (09 EHIT) -- the flare is ours */
     if (!smashSheet(smHit(), at, { size: SMSHEET[smHit()].size * (fin ? 1.3 : 1), dir: push })) smashFlare(at, fin ? 1.15 : .88, true);
     if (!sfxImpact(hm || 'robot', true, 1.1)) sfxClink(); sfxSet('mhit', .85, fin ? .62 : .72, fin ? .7 : .82); sfxSet('body', .7, .7, .85); if (fin) sfxSet('slam', .45, 1.25, 1.4); }
-  else { shake = Math.max(shake, .16); if (!smashSheet(smHit(), at, { size: SMSHEET[smHit()].size * .7, dir: push })) smashFlare(at, .7, false); sfxImpact(cut >= 3 ? 'stone' : 'rubble', true, .9); haptic(14); }
+  else { shk('melee', .16); if (!smashSheet(smHit(), at, { size: SMSHEET[smHit()].size * .7, dir: push })) smashFlare(at, .7, false); sfxImpact(cut >= 3 ? 'stone' : 'rubble', true, .9); haptic(14); }
 }
 // THREE WHOOSHES, three shapes: the KICK a heavy low air-cut + a bright tail; the PUNCH short, sharp, high; the FLIP a low whirl on takeoff, a crack at the kick
 // TWO BEATS per attack (his: "there's no noise for the punch, only for the initial launch"): part 0 = the LAUNCH whoosh, part 1 = the STRIKE crack on the
@@ -326,7 +326,7 @@ function smashStage(m) { const A = m.sm, v2 = SMSTY.sheets === 'V2', sn = smSwip
 function smashCam() { const rn = performance.now() / 1000, rdt = DBG.dt || Math.min(.05, rn - (smFx.last || rn)); smFx.last = rn; const now = smFx.clk += rdt; /* DBG.dt: a fixed step for frame captures */
   if (SMCH.t > 0 && typeof arnRL === 'function' && arnRL()) SMCH.t = 0; /* (1671) the RL arena cam: a melee never turns the camera */
   if (SMCH.t > 0) { SMCH.t -= rdt; camYaw += Math.atan2(Math.sin(SMCH.tgt - camYaw), Math.cos(SMCH.tgt - camYaw)) * (1 - Math.exp(-9 * rdt)); }
-  if (SMK.v.lengthSq() > 1e-6) { camera.position.add(SMK.v); SMK.v.multiplyScalar(Math.exp(-16 * rdt)); }
+  if (SMK.v.lengthSq() > 1e-6) { if (SHK.mode === 'FULL') camera.position.add(SMK.v); /* (SCREEN SHAKE) the melee camera KICK is a shake too: FULL only */ SMK.v.multiplyScalar(Math.exp(-16 * rdt)); }
   const S = smFx.segs; while (S.length && now - S[0].ta > smFx.life) S.shift();
   smFx.mesh.visible = S.length > 0 && !SMSHEET[smSwipe()].ok; /* his painted swipe replaces the ribbon */ smashCards(rdt);
   if (S.length) { const pos = smFx.geo.attributes.position.array, col = smFx.geo.attributes.color.array, view = _smC; let o = 0;

@@ -115,7 +115,7 @@ function updateGolems(dtAll) { let dt = dtAll;
     if (G.drop > 0) { // falling in from the sky
       G.drop -= dt; const floor = groundUnder(G.pos.x, G.pos.z, G.pos.y);
       G.pos.y = Math.max(floor, G.pos.y - dt * 24);
-      if (G.pos.y <= floor + .01 && G.drop > 0) { G.drop = 0; shake = Math.max(shake, .08); puff(G.pos.clone(), new THREE.Vector3(0, .5, 0), .7, .4, 1.4, facH(0xcfc4b0), facH(0x9a907f), false, .5, 2); }
+      if (G.pos.y <= floor + .01 && G.drop > 0) { G.drop = 0; shk('land', .08); puff(G.pos.clone(), new THREE.Vector3(0, .5, 0), .7, .4, 1.4, facH(0xcfc4b0), facH(0x9a907f), false, .5, 2); }
       continue;
     }
     const dx = P.pos.x - G.pos.x, dz = P.pos.z - G.pos.z, d = Math.hypot(dx, dz);
@@ -143,7 +143,7 @@ function updateGolems(dtAll) { let dt = dtAll;
     if (G.state === 'chase' && d < GOLEM.reach && Math.abs(P.pos.y - G.pos.y) < 1.2 && G.cd <= 0 && !P.kd) {
       G.cd = GOLEM.cd; G.lunge = .25;
       P.vel.x += dx / (d || 1) * GOLEM.shove; P.vel.z += dz / (d || 1) * GOLEM.shove; P.vel.y = Math.max(P.vel.y, GOLEM.shoveUp); P.grounded = false; P.blastT = .25;
-      shake = Math.max(shake, .2); sfxThud(); P.hitT = .55; P.hitN++; P.hitDmg = Math.max(P.hitDmg || 0, 1);
+      shk('hurt', .2); sfxThud(); P.hitT = .55; P.hitN++; P.hitDmg = Math.max(P.hitDmg || 0, 1);
       if (G.mech) { const hp = P.pos.clone().setY(P.pos.y + .9); for (let q = 0; q < 16; q++) spark(hp, new THREE.Vector3(rand(-4, 4), rand(0, 4), rand(-4, 4)), rand(.3, .5), rand(.3, .6), q < 4 ? q : 12 + (q % 4), facH([1.6, .6, 2]), { drag: 3 }); sfxSet('plasmaHit', .6, 1, 1.2); } // the PLASMA PUNCH
     }
     // the waddle: a rock side to side and a bob in step with its speed, a lean into a lunge, a white flash when hit
@@ -618,7 +618,7 @@ function updateSteps(dt) {
       if (typeof FSPR !== 'undefined' && FSPR.feel.DUST && fsprK() > .5) for (let q = 0; q < 4; q++) { const bx = -Math.sin(P.yaw), bz = -Math.cos(P.yaw); puff(new THREE.Vector3(_t.x, P.pos.y + .05, _t.z), new THREE.Vector3(bx * rand(.8, 2) + rand(-.5, .5), rand(.2, .6), bz * rand(.8, 2) + rand(-.5, .5)), rand(.3, .45), .07, .22, 0xcfc4b0, 0x8a8174, false, .4, 3); }   /* (07b SPRINT DUST) a kick back off each footfall */
       if (h) { HEFT.n++; sfxSet('land', sv * HEFT.step.thud * h, .6, .7); /* (HEFT) the low thud under a heavy step */
         for (let q = 0; q < HEFT.step.dust; q++) { const a = Math.random() * 6.283, r = rand(.4, 1.1) * (.6 + h); puff(new THREE.Vector3(_t.x, P.pos.y + .05, _t.z), new THREE.Vector3(Math.cos(a) * r, rand(.15, .45), Math.sin(a) * r), rand(.35, .55), .08, .3 + .2 * h, 0xcfc4b0, 0x8a8174, false, .4, 3); }
-        if (HEFT.cam && sp > RUN * .5) shake = Math.max(shake, HEFT.step.shake * h); } }
+        if (HEFT.cam && sp > RUN * .5) shk('land', HEFT.step.shake * h); } }
     else if (y < STEPS.down) STEPS.st[i] = 0; });
 }
 function updateThrow(dt) {
@@ -817,7 +817,7 @@ function portalArrive() { const P = PORTAL, pl = player;
   for (let q = 0; q < 26; q++) { const a = rand(0, 6.283), rr = P.r * P.S * rand(.3, 1);
     puff(new THREE.Vector3(c.x + Math.cos(a) * rr, c.y + Math.sin(a) * rr, c.z), fw.clone().multiplyScalar(rand(4, 10)).add(new THREE.Vector3(rand(-1.5, 1.5), rand(-1, 2), rand(-1.5, 1.5))),
       rand(.35, .7), .09, .02, q % 2 ? facH(0x9ff8ff) : facH(0xff8ae8), q % 2 ? facH(0x30c0ff) : facH(0xc020a0), true, 1, 2.5); }
-  shake = Math.max(shake, .12); sfxSet('powerup', .8, .7, .8) || sfxSet('boom', .4, 1.4, 1.6); }
+  shk('misc', .12); sfxSet('powerup', .8, .7, .8) || sfxSet('boom', .4, 1.4, 1.6); }
 function portalTick(dt) { const P = PORTAL; if (!P.g) return; P.U.uT.value += dt; P.flare = Math.max(0, P.flare - dt * .9); P.U.uF.value = P.flare * P.flare;
   if (P.ring.visible) { const k = 1 - P.flare; P.ring.scale.setScalar(P.r * P.S * (1 + k * 2.6)); P.ring.position.z = P.disc.position.z + Math.cos(P.yaw) * k * 6;
     P.ring.u = .2 + .75 * (1 - P.flare); P.ring.a = Math.min(1, P.flare * 1.5); if (P.flare <= 0) P.ring.visible = false; } }

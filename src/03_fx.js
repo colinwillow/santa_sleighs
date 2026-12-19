@@ -211,6 +211,33 @@ function puffBatch() { const B = PUFFB, cp = camera.position, ord = B.order; ord
 // blast light + ground scorch ring
 const flash = new THREE.PointLight(0xffa040, 0, 18, 1.6); scene.add(flash);
 let shake = 0;
+/* ONE SHAKE SYSTEM (Colin, Dec 17: the Reddit trailer -- "atrocious", "made me sick"). Every shake goes through shk(kind, v, d, power):
+     FULL   = the old feel exactly (shake = max(shake, v): a .45 m POSITION jitter at ~10 + 24 Hz, decay 7/s), kept to compare.
+     SUBTLE = (default) a TRAUMA value 0..SHK.cap that events ADD to; shake = trauma^2 (small adds barely register); smooth low-frequency noise
+              (~4-9 Hz sums of sines, not a fresh random per frame) as mostly ROTATION (yaw / pitch / a little roll) + a few cm of position;
+              linear decay SHK.decay / s. RESERVED: only these kinds shake --
+                boom  (an explosion NEAR her: falls to 0 at SHK.boomR m),  hurt (a HEAVY hit taken: v >= .3),
+                big   (a set piece: a core / beacon / cube going up, the crane's cable, a goal),  super (her ground slam / crash),
+                collapse (a building coming down close by: 12n)
+              -- and nothing for her own guns, bullet / melee hits she deals, steps, landings, boosts, pickups, clunks (gun, bhit, melee, land, boost, misc).
+     OFF    = none (also for recording).
+   The rotation is put on for the DRAW only (12o wraps lookRender): aim, rays and the camera rig never see it. Perf CAMERA: SCREEN SHAKE. */
+var SHK = { mode: (() => { try { const v = localStorage.getItem('santa.shake'); return v === 'OFF' || v === 'FULL' ? v : 'SUBTLE'; } catch (e) { return 'SUBTLE'; } })(),
+  t: 0, cap: .6, decay: 1.5, boomR: 16, rot: [.035, .035, .05], pos: .05, ph: [Math.random() * 9, Math.random() * 9, Math.random() * 9, Math.random() * 9], clk: 0,
+  n: {}, last: '',
+  boomMin: 1.4, kinds: { boom: 1, hurt: 0, big: 1, super: 0, collapse: 1 } };
+/* (Santa, Colin Dec 19: "no screen shake unless it's like a really big explosion") SUBTLE also needs a blast of power >= SHK.boomMin (a sleigh crash 1.4,
+   a robot / hive death 1.8+, the sleigh bomb, the vortex; NOT a grenade 1.35, a milk jug 1.2, a rocket 1), and SHK.kinds switches a kind off: hurt + super (slam)
+   are off, big set pieces + a fracture collapse close by stay. Perf CAMERA: SHAKE BLAST MIN. */
+function shk(kind, v, d, power = 1) { if (!(v > 0)) return; SHK.n[kind] = (SHK.n[kind] || 0) + 1;
+  if (SHK.mode === 'FULL') { shake = Math.max(shake, v); return; } if (SHK.mode === 'OFF') return;
+  let a = 0; if (!SHK.kinds[kind]) return;
+  if (kind === 'boom') { const dd = d == null ? 99 : d; if (dd < SHK.boomR && power >= SHK.boomMin) a = .45 * Math.min(1.3, power) * Math.pow(1 - dd / SHK.boomR, 1.5); }
+  else if (kind === 'hurt') { if (v >= .3) a = .3 + .2 * Math.min(1, (v - .3) / .3); }
+  else if (kind === 'big') a = (.3 + .3 * Math.min(1, v)) * (d == null ? 1 : Math.max(0, 1 - d / 40));
+  else if (kind === 'super') a = .25 + .2 * Math.min(1, v);
+  else if (kind === 'collapse') a = .35 * (d == null ? 1 : Math.max(0, 1 - d / 30));
+  if (a > 0) { SHK.t = Math.min(SHK.cap, SHK.t + a); SHK.last = kind + ' +' + a.toFixed(2); } }
 
 // ---------------------------------------------------------------- explosions
 // GROUND FX (his, build 132: "the bazooka, the robot slam, shooting down at the ground all make this yellow 2-D ring... they should all be
@@ -272,7 +299,7 @@ function explode(p, R = 2.3, power = 1, launch = 1, knock = false, snd = 'boom',
   for (let i = 0; i < 18 * pn; i++) puff(p, new THREE.Vector3(rand(-1, 1), rand(.2, 1.5), rand(-1, 1)).multiplyScalar(rand(8, 16)), rand(.25, .5), .18, .05, facH(0xffffd0), facH(0xff8020), true, 1, 1.5, -12);
   flash.color.setHex(0xffa040); flash.position.copy(p).y += .6; flash.intensity = 60 * power;
   if (!cheap && !styQ) groundFx(p, fx || (snd === 'plasma' ? 'plasma' : snd === 'pop' ? 'pop' : 'blast'), power, R);
-  const dCam = player.pos.distanceTo(p); shake = Math.max(shake, clamp(1.1 - dCam / 25, .15, 1) * power);
+  const dCam = player.pos.distanceTo(p); shk('boom', clamp(1.1 - dCam / 25, .15, 1) * power, dCam, power);
   { const v = clamp(1.15 - dCam / 45, .2, 1) * Math.min(1.2, power); // the recorded blast by kind (plasma / zap / pop), the synth only until it decodes
     if (snd === 'boom' && typeof gsyn === 'function' && gsyn('gs_boom', .9 * v, power > 1.2 ? .85 : .95, power > 1.2 ? .93 : 1.06)) {} /* (build 828) GUN SOUNDS: SYNTH */ else { const W = SFXW.fall, vv = W ? Math.min(1.2, power) : v, at = W ? p : null; if (!sfxSet(snd, .9 * vv, snd === 'pop' ? 1.2 : .9, snd === 'pop' ? 1.5 : 1.08, at, true)) sfxBoom(power, dCam, at); else if (snd === 'boom' && power > .75) sfxBoom(power * (power > 1 ? .8 : .55), dCam, at); } }   /* (2032) a world blast: local hearing, the BIG reach */ /* (build 329) the recorded blast's weight (crack + sub + rolling tail) under every real explosion */
 

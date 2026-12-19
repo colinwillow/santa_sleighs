@@ -139,7 +139,7 @@ function drnShatter(m, at) { m.updateMatrixWorld(true); const parts = []; m.trav
   for (let q = 0; q < 16; q++) spark(c.clone(), new THREE.Vector3(rand(-6, 6), rand(-1, 6), rand(-6, 6)), rand(.3, .6), rand(.18, .3), 8 + (q % 4), q % 3 ? [1.8, 1.2, .5] : [2.2, 2, 1.6], { drag: 2, rise: -8 });
   for (let q = 0; q < 10; q++) spawnDebris(c.x + rand(-.3, .3), c.y + rand(-.2, .2), c.z + rand(-.3, .3), rand(-5, 5), rand(1, 6), rand(-5, 5), q % 3 ? 0x2a2d36 : 0x15171d, rand(.05, .14), rand(2, 3.5), 12);
   const v = clamp(1 - c.distanceTo(player.pos) / 50, .15, 1); try { sfxSet('clang', .5 * v, .9, 1.1); sfxSet('imp_glass', .4 * v, 1, 1.2); sfxSet('crash', .35 * v, 1.1, 1.3); } catch (e) {}
-  if (c.distanceTo(player.pos) < 14) shake = Math.max(shake, .08); }
+  if (c.distanceTo(player.pos) < 14) shk('misc', .08); }
 function drnGone(D, shattered) { if (D.dead) return; D.dead = true; if (shattered) drnShatter(D.m, D.pos.clone().add(_dV.set(rand(-1, 1), 1, rand(-1, 1)))); scene.remove(D.m);
   if (!D.ghost && NET.on && NET.myId != null) netEv('drnx', { u: D.uid, x: shattered ? 1 : 0 });
   if (!D.ghost && !D.bot && shattered) { try { lootToast(D.kind === 'radar' ? 'RADAR DRONE DOWN' : 'DRONE DOWN', 0xff6a5a); } catch (e) {} } }

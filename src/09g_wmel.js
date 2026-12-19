@@ -71,7 +71,7 @@ function wmelFx(R, m) { const P = player, h = m.h, f = new THREE.Vector3(Math.si
   else if (R.style === 'smash') { /* its ring + dust land on the strike (wmelImpact) or the ground ahead at the cut's end */ const g = new THREE.Vector3(P.pos.x + f.x * 1.3, P.pos.y + .05, P.pos.z + f.z * 1.3); setTimeout(() => { if (!selecting) wmelImpact(R, g, f, true); }, (m.dur * (mwpW().cut[1] - mwpW().cut[0])) * 1000); } }
 function wmelImpact(R, at, push, ground = false) { const t = R.tint;
   if (R.style === 'smash' || ground) { const g = at.clone(); if (!ground) g.y = Math.max(player.pos.y, at.y - .9) + .05; const o = wfxGet('ring', t[0]); o.position.copy(g); o.rotation.set(-Math.PI / 2, 0, 0); o.scale.setScalar(1); wfxLive(o, .3, 4.2, .9);
-    for (let q = 0; q < 10; q++) puff(g.clone(), new THREE.Vector3(rand(-2.5, 2.5), rand(.3, 1.6), rand(-2.5, 2.5)), rand(.5, .9), .25, .9, 0xd8d0c0, 0x6a645c, false, .6, 2); shake = Math.max(shake, .25); }
+    for (let q = 0; q < 10; q++) puff(g.clone(), new THREE.Vector3(rand(-2.5, 2.5), rand(.3, 1.6), rand(-2.5, 2.5)), rand(.5, .9), .25, .9, 0xd8d0c0, 0x6a645c, false, .6, 2); shk('melee', .25); }
   for (let q = 0; q < 8; q++) spark(at.clone(), new THREE.Vector3(push.x * rand(2, 6) + rand(-2, 2), rand(.5, 3.5), push.z * rand(2, 6) + rand(-2, 2)), rand(.15, .3), rand(.08, .14), 8 + (q % 4), [2.4, 1.6, 2.6], { drag: 3 }); }
 function wmelFxTick(dt) { for (let i = WMEL.live.length - 1; i >= 0; i--) { const o = WMEL.live[i], U = o.userData; U.t += dt; const u = U.t / U.T;
     if (u >= 1 || selecting) { o.visible = false; U.live = false; WMEL.live.splice(i, 1); continue; } o.material.opacity = U.op * (1 - u) * (1 - u); o.scale.setScalar(U.s0 * (1 + (U.grow - 1) * u)); } }

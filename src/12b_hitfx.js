@@ -98,7 +98,7 @@ document.body.appendChild(pfbCard);
 function pfbCardShow(txt, col, glow) { const img = typeof bannerImg === 'function' ? bannerImg(txt.replace(/[^A-Za-z]/g, '')) : null; /* (760) its WORD as an image when images/ui/banner_<ko|ready|go>.webp exists */ if (img) pfbCard.innerHTML = `<img src="${img}" alt="${txt}" style="height:min(10vw,55px);width:auto;display:block">`; else pfbCard.textContent = txt; pfbCard.style.color = col; pfbCard.style.textShadow = `0 0 18px ${glow}, 0 0 4px #000, 0 3px 0 rgba(0,0,0,.6)`; PFB.cardT = 0; }
 function pfbHurt(P, dmg) { const now = performance.now();
   sfxHurt(Math.max(1, dmg)); /* her grunt: the sound session's hurt set (06, build 449; it throttles itself) */
-  PFB.vig = Math.min(.9, .6 + dmg * .1); shake = Math.max(shake, .1 + Math.min(.15, dmg * .04));
+  PFB.vig = Math.min(.9, .6 + dmg * .1); shk('hurt', .1 + Math.min(.15, dmg * .04));
   try { hpEl.animate([{ transform: 'translateX(-50%)' }, { transform: 'translateX(calc(-50% - 5px))' }, { transform: 'translateX(calc(-50% + 5px))' }, { transform: 'translateX(calc(-50% - 3px))' }, { transform: 'translateX(-50%)' }], { duration: 260 }); } catch (e) {}
   // where it came from: the shooter (bots / players say), else against the push the blow gave her
   let fx = 0, fz = 0; if (P.hitFrom && now - (P.hitFromT || 0) < 400) { fx = P.hitFrom.x - P.pos.x; fz = P.hitFrom.z - P.pos.z; }
@@ -201,7 +201,7 @@ function armBreak(m, T) { m.getWorldPosition(_armP); m.getWorldScale(_armS); con
   for (let q = 0; q < 14; q++) spark(_armP.clone(), new THREE.Vector3(rand(-4, 4), rand(1, 5), rand(-4, 4)), rand(.25, .5), rand(.2, .35), 8 + (q % 4), [2.6, 1.6, .6], { drag: 2.2 }); }
 function armThud(root, T, broke) { root.getWorldPosition(_armP); _armP.y += T * 3; const d = _armP.distanceTo(camera.position), v = clamp(1 - d / 45, .15, 1);
   for (let q = 0; q < (broke ? 6 : 9); q++) spark(_armP.clone().add(new THREE.Vector3(rand(-.2, .2), rand(-.3, .3), rand(-.2, .2))), new THREE.Vector3(rand(-3, 3), rand(0, 3), rand(-3, 3)), rand(.2, .4), rand(.15, .3), 8 + (q % 4), [2.4, 1.8, 1], { drag: 2.5 });
-  sfxSet('imp_metal', (broke ? .85 : .6) * v, .55, .7); if (typeof sfxThud === 'function') sfxThud(); if (broke) { sfxSet('slam', .45 * v, .9, 1.05); if (d < 25) shake = Math.max(shake, .06); } }
+  sfxSet('imp_metal', (broke ? .85 : .6) * v, .55, .7); if (typeof sfxThud === 'function') sfxThud(); if (broke) { sfxSet('slam', .45 * v, .9, 1.05); if (d < 25) shk('misc', .06); } }
 // every frame: hers, every puppet's, every bot's
 function armTick() { const show = !selecting;
   if (model) { armHp(model, player.hp ?? HP.max, HP.max, show && !NET.koHid); }
@@ -242,7 +242,7 @@ function kfSlam(word, sub, col, big) { let el = KF.el; if (!el) { el = KF.el = d
   if (KF.anim) KF.anim.cancel(); if (KF.anim2) KF.anim2.cancel(); const T = big ? 1400 : 1100;
   KF.anim = KF.w.animate([{ transform: 'scale(2.4) rotate(-5deg)', opacity: 0 }, { transform: 'scale(.9) rotate(0deg)', opacity: 1, offset: .1 }, { transform: 'scale(1.06)', offset: .17 }, { transform: 'scale(1)', offset: .24 }, { transform: 'scale(1)', opacity: 1, offset: .78 }, { transform: 'translateY(-12px) scale(1.03)', opacity: 0 }], { duration: T, easing: 'ease-out' });
   KF.anim2 = KF.s.animate([{ opacity: 0 }, { opacity: 0, offset: .12 }, { opacity: .95, offset: .22 }, { opacity: .95, offset: .78 }, { opacity: 0 }], { duration: T });
-  KF.anim.onfinish = () => { el.style.display = 'none'; }; shake = Math.max(shake, big ? .3 : .2); if (KF.stop > 0 && typeof HST !== 'undefined') HST.t = Math.max(HST.t, KF.stop / 1000); haptic(big ? 50 : 30); }
+  KF.anim.onfinish = () => { el.style.display = 'none'; }; shk('melee', big ? .3 : .2); if (KF.stop > 0 && typeof HST !== 'undefined') HST.t = Math.max(HST.t, KF.stop / 1000); haptic(big ? 50 : 30); }
 // THE KILL STING: a recorded thud + the metal clang (+ the slam): recorded sets only
 function kfSting(big) { if (typeof AC === 'undefined' || !AC) return; try { sfxSet('body', .6 * KF.vol, .5, .55); sfxSet('clang', .5 * KF.vol, .55, .62); if (big) sfxSet('slam', .55 * KF.vol, .7, .78); } catch (e) {} }   /* (santa, lane E sound audit: recorded CC0 only: the kill sting = a recorded low thud + the clang (+ the slam when big); its sine sub drop + noise crack are deleted) */
 setTimeout(() => { if (typeof perfRow !== 'function') return; const save = () => { try { localStorage.setItem('santa.kf', JSON.stringify({ on: KF.on, ann: KF.ann, hero: KF.hero, vol: KF.vol, stop: KF.stop })); } catch (e) {} };

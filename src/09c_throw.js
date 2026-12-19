@@ -158,7 +158,7 @@ function cookOver() { const P = player;
   if (typeof gb !== 'undefined' && gb) { if (gb.stick) gsShow(false); gb = null; } nadeCd = .9; P.nadePend = null;
   explode(at, 1.7, .55, .6, false, 'boom'); const back = gravDir(new THREE.Vector3(-Math.sin(P.yaw), 0, -Math.cos(P.yaw)));
   P.vel.x += back.x * 7; P.vel.z += back.z * 7; P.vel.y = Math.max(P.vel.y, 5); P.grounded = false; P.blastT = .4; P.hitT = .55; P.hitN = (P.hitN || 0) + 1; P.hitDmg = Math.max(P.hitDmg || 0, 1);
-  shake = Math.max(shake, .35); haptic(45); }
+  shk('misc', .35); haptic(45); }
 setTimeout(() => { if (window.JAX) Object.assign(window.JAX, { COOK, cookTick }); }, 0);
 // ---------------------------------------------------------------- AIR GRENADE AIM: ARC+DOWN (his: "you press and hold on the grenade, so you can still throw the grenade
 // normally ... she still does the flying float and the little arc comes out and you can move it around -- but if you bring your thumb to the down position, the arc
@@ -210,7 +210,7 @@ function wlsTick(dt) { const A = WLS.act, P = player; if (!A) return; A.t += dt;
   if (cut < WLS.cap) { const vn = voxMelee(new THREE.Vector3(P.pos.x, P.pos.y + HEIGHT + .2, P.pos.z), R * .8, null, 8); if (vn) { cut += vn; at.set(P.pos.x, P.pos.y + HEIGHT + .2, P.pos.z); } }
   if (window.WLOGON) (window.WLOG = window.WLOG || []).push([+A.t.toFixed(3), +P.pos.y.toFixed(2), +y0.toFixed(2), +y1.toFixed(2), cut]);
   if (!cut) return; if (touched.size) { collapse(touched); markHit(touched); cellsDirty(); }
-  A.n += cut; shake = Math.max(shake, A.hit ? .18 : .3); haptic(A.hit ? 12 : 26); sfxImpact(metal * 2 > cut ? 'metal' : 'stone', !A.hit || cut >= 4, 1);
+  A.n += cut; shk('melee', A.hit ? .18 : .3); haptic(A.hit ? 12 : 26); sfxImpact(metal * 2 > cut ? 'metal' : 'stone', !A.hit || cut >= 4, 1);
   if (!A.hit) { A.hit = true; smashSheet(smHit(), at.clone(), { size: SMSHEET[smHit()].size * .9 }); HST.t = Math.max(HST.t, .05); } }
 setTimeout(() => { if (window.JAX) Object.assign(window.JAX, { WLS }); }, 0);
 setTimeout(() => { if (window.JAX) window.JAX.wlsTest = { build() { const P = player, i0 = Math.floor(P.pos.x / CELL), k0 = Math.floor(P.pos.z / CELL), sid = nextSid++, S = { wall: [], over: [], para: [] };

@@ -298,7 +298,7 @@ function update(dt) {
     /* (build 594, his: "when you jump and fall to the ground, the camera JOLTS at the ground ... right as you're about to hit the ground"): EVERY landing faster than
        HARD.at (11 m/s) shook the camera -- a plain jump lands at ~13.5 m/s (shake .18), a double at ~19 (shake .3): a random jolt on every touchdown. Now the
        shake is only for a BIG drop (6 m+ above the floor, P.dropPeak), and subtle; the dust + thud stay */
-    if ((P.dropPeak || 0) >= CAMDROP.high) shake = Math.max(shake, .05 + k * .12); sfxSet('land', (.45 + k * .45) * (1 + hk * HEFT.land.vol), (1 - k * .2) * (1 - hk * HEFT.land.pitch), (1.1 - k * .2) * (1 - hk * HEFT.land.pitch)); if (hk && HEFT.cam) shake = Math.max(shake, HEFT.land.shake * hk * (.5 + k)); sfxVoiceLand(k); /* (870) */ try { sfxStep(P.pos.x, P.pos.y, P.pos.z, .6 + k * .5, true, 1 - hk * HEFT.land.pitch); } catch (e) {} /* (build 807) + the surface's own plant (05 sfxStep) */ if (k > .5 - .3 * hk) groundFx(P.pos, 'land', Math.max(k, .5 * hk)); });
+    if ((P.dropPeak || 0) >= CAMDROP.high) shk('land', .05 + k * .12); sfxSet('land', (.45 + k * .45) * (1 + hk * HEFT.land.vol), (1 - k * .2) * (1 - hk * HEFT.land.pitch), (1.1 - k * .2) * (1 - hk * HEFT.land.pitch)); if (hk && HEFT.cam) shk('land', HEFT.land.shake * hk * (.5 + k)); sfxVoiceLand(k); /* (870) */ try { sfxStep(P.pos.x, P.pos.y, P.pos.z, .6 + k * .5, true, 1 - hk * HEFT.land.pitch); } catch (e) {} /* (build 807) + the surface's own plant (05 sfxStep) */ if (k > .5 - .3 * hk) groundFx(P.pos, 'land', Math.max(k, .5 * hk)); });
   }
   if (!P.grounded) P.lastVy = P.vel.y;
   gravSnapCheck(P, snapY0, snapV0, dt); // (build 285, his: "jump off a ledge, it goes, then SNAPS to the ground") a drop faster than her fall: logged with what she was doing
@@ -389,10 +389,10 @@ function update(dt) {
       // (his, build 134: "I fly through the air and hit something -- it should make a noise when I hit the ground") a body-hits-ground THUD from
       // the recorded set (Korajin's ground hits + a stone knock), louder with the impact speed, a dust skirt; and a SMACK when the flight slams
       // her into a wall (her sideways speed collapses mid-air)
-      if (K.hsPrev !== undefined && K.hsPrev - hs > 4.5 && !P.grounded) { const w = clamp((K.hsPrev - hs) / 12, .35, 1); sfxSet('land', .7 * w, .75, .9); sfxSet('imp_knock', .6 * w, .8, 1); shake = Math.max(shake, .2 * w); }
+      if (K.hsPrev !== undefined && K.hsPrev - hs > 4.5 && !P.grounded) { const w = clamp((K.hsPrev - hs) / 12, .35, 1); sfxSet('land', .7 * w, .75, .9); sfxSet('imp_knock', .6 * w, .8, 1); shk('land', .2 * w); }
       K.hsPrev = hs;
       if (P.grounded && K.t > .12) { K.ph = 'up'; K.t = 0; K.res = Math.min(K.tilt, KD.tiltMax) - Math.PI / 2; const w = clamp((-(K.vyPrev || 0) + (K.hsPrev || 0) * .4) / 14, .4, 1);
-        P.vel.x *= .2; P.vel.z *= .2; shake = Math.max(shake, .25 + .2 * w); sfxThud(); sfxSet('land', .75 + .25 * w, .7, .85); sfxSet('imp_knock', .45 * w, .7, .9); sfxSet('mhit', .3 * w, .6, .75); gravFx(() => groundFx(P.pos, 'land', w)); }
+        P.vel.x *= .2; P.vel.z *= .2; shk('land', .25 + .2 * w); sfxThud(); sfxSet('land', .75 + .25 * w, .7, .85); sfxSet('imp_knock', .45 * w, .7, .9); sfxSet('mhit', .3 * w, .6, .75); gravFx(() => groundFx(P.pos, 'land', w)); }
       K.vyPrev = P.vel.y;
     } else { const kw = kdW(); if (K.t >= (K.back ? (kw.backTo - kw.backFrom) : (kw.bellyTo - kw.bellyFrom)) / kw.speed) P.kd = null; }
   }

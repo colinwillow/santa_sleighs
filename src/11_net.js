@@ -233,7 +233,7 @@ function netHurt(m) { const P = player; NET.hitsIn = (NET.hitsIn || 0) + 1; if (
   if (m.k !== 'bullet' && !caught && typeof MELV !== 'undefined' && MELV.block && melDodgeMe()) { netEv('mpar', { to: m.by || m.id }); sfxSet('clang', .5, .6, .7); try { hiveToast('DODGED', 'COUNTER'); } catch (e) {} return; } /* (12 MELV) a dodge mid-blow: nothing lands, the attacker staggers */
   const k = m.ln ? m.ln[0] : m.st ? 2 : NETVS.push[m.k] || 4, d = m.d || [0, 0]; P.vel.x += d[0] * k; P.vel.z += d[1] * k; if (m.k !== 'bullet') { P.vel.y = Math.max(P.vel.y, m.ln ? m.ln[1] : m.st ? 2.5 : m.k === 'blast' ? 7 : 4); P.grounded = false; P.blastT = .3; }
   if (m.st) { P.mstunT = clock + m.st; P.melLockT = Math.max(P.melLockT || 0, clock + m.st * .6); }
-  if (m.ln) { if (!P.kd) P.kd = { ph: 'fly', t: 0, back: true }; P.mstunT = 0; shake = Math.max(shake, .5); haptic(60); } /* (L) LAUNCHED: flies on her back */
+  if (m.ln) { if (!P.kd) P.kd = { ph: 'fly', t: 0, back: true }; P.mstunT = 0; shk('hurt', .5); haptic(60); } /* (L) LAUNCHED: flies on her back */
   P.hitT = .55; P.hitN = (P.hitN || 0) + 1; P.hitDmg = Math.max(P.hitDmg || 0, m.dmg || 1); P.netHit = 1; P.hitKind = m.k; NET.lastBy = m.by || m.id; NET.lastByT = performance.now();
   { const S = NET.peers[String(m.by || m.id)] || NET.peers[String(m.id)]; if (S && S.model) { P.hitFrom = (P.hitFrom || new THREE.Vector3()).copy(S.model.position); P.hitFrom.y += 1.1; P.hitFromT = performance.now(); } } /* (12b 454) the damage arc points at the real shooter: their puppet (or the host bot's) */ }
 // (04 hpTick) her HP hit 0: online versus = a KO for whoever hit her last, down NETVS.downT s, then up at the spawn point furthest from the others
@@ -620,10 +620,10 @@ function heroBoom(c, mine) { const d = c.distanceTo(player.pos), v = clamp(1.15 
   for (let q = 0; q < 12; q++) spawnDebris(c.x + rand(-.3, .3), c.y + rand(-.3, .4), c.z + rand(-.3, .3), rand(-7, 7), rand(5, 11), rand(-7, 7), jitter(q % 3 ? 0x2c2c32 : 0x6a6a72, .15), rand(.08, .2), rand(1.8, 2.8), 10);
   for (let q = 0; q < 10; q++) puff(c.clone(), new THREE.Vector3(rand(-1, 1), rand(0, 1.3), rand(-1, 1)).multiplyScalar(rand(1, 3.5)), rand(1.3, 2.2), 1, 3.2, facH(0x5a5048), facH(0x2c2a28), false, .7, 1.6, 1.2);
   flash.color.setHex(0xffa040); flash.position.copy(c); flash.intensity = 70;
-  shake = Math.max(shake, mine ? 1 : clamp(1.1 - d / 25, .15, .9)); if (mine || d < 10) haptic(mine ? 80 : 40);
+  shk('boom', mine ? 1 : clamp(1.1 - d / 25, .15, .9), mine ? 0 : d, mine ? 1.3 : 1); if (mine || d < 10) haptic(mine ? 80 : 40);
   if (v > 0) { if (!(typeof gsyn === 'function' && gsyn('gs_boom', .9 * v, .85, .95)) && !sfxSet('boom', .9 * v, .88, 1)) sfxBoom(1.3, d); }
   setTimeout(() => { if (selecting) return; for (let q = 0; q < 10; q++) spark(c.clone().add(new THREE.Vector3(rand(-.6, .6), rand(0, .6), rand(-.6, .6))), new THREE.Vector3(rand(-6, 6), rand(1, 7), rand(-6, 6)), rand(.25, .5), rand(.2, .35), 8 + (q % 4), [2.4, 1.2, .4], { drag: 2 });
-    shake = Math.max(shake, mine ? .5 : .3 * v); if (v > 0) sfxSet('boom', .45 * v, 1.1, 1.25); }, 220); }
+    shk('misc', mine ? .5 : .3 * v); if (v > 0) sfxSet('boom', .45 * v, 1.1, 1.25); }, 220); }
 setTimeout(() => { if (typeof perfRow !== 'function') return; const b = document.createElement('button'), lb = () => b.textContent = 'HERO DEATH BOOM: ' + (HDX.on ? 'ON (explosion + shatter)' : 'OFF (shatter only)'); lb();
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); HDX.on = !HDX.on; lb(); try { localStorage.setItem('santa.hdx', HDX.on ? '1' : '0'); } catch (er) {} }); perfRow('ENEMIES', b); }, 0);
 function netBodyBurst(root, mine) { if (!root) return; root.updateMatrixWorld(true); const c = root.getWorldPosition(new THREE.Vector3()); c.y += 1;
@@ -639,7 +639,7 @@ function netBodyBurst(root, mine) { if (!root) return; root.updateMatrixWorld(tr
   for (let q = 0; q < 22; q++) spark(c.clone(), new THREE.Vector3(rand(-4, 4), rand(0, 5), rand(-4, 4)), rand(.3, .6), rand(.2, .4), 8 + (q % 4), q % 3 ? [1.6, .5, .9] : [.5, 1.6, 2.2], { drag: 2 });
   for (let q = 0; q < 8; q++) puff(c.clone(), new THREE.Vector3(rand(-2, 2), rand(0, 2), rand(-2, 2)), rand(.5, .9), .3, 1, 0xd8d0c0, 0x6a645c, false, .6, 2);
   flash.color.setHex(0xff7a9a); flash.position.copy(c); flash.intensity = 30; if (HDX.on) heroBoom(c, mine); /* (M) HERO DEATH EXPLOSION */
-  const d = c.distanceTo(player.pos), v = clamp(1 - d / 40, 0, 1); if (v > 0) { shake = Math.max(shake, mine ? .45 : .3 * v); if ((mine || d < 14) && typeof KF !== 'undefined' && KF.stop > 0) HST.t = Math.max(HST.t, Math.min(NETKO.beat, KF.stop / 1000)); /* (E) the shatter's beat: only with KILL HITSTOP on, never longer than it */ sfxSet('slam', .6 * v + (mine ? .3 : 0), .75, .85); sfxSet('imp_metal', .45 * v, .8, .95); } }
+  const d = c.distanceTo(player.pos), v = clamp(1 - d / 40, 0, 1); if (v > 0) { shk('boom', mine ? .45 : .3 * v, mine ? 0 : d, .8); if ((mine || d < 14) && typeof KF !== 'undefined' && KF.stop > 0) HST.t = Math.max(HST.t, Math.min(NETKO.beat, KF.stop / 1000)); /* (E) the shatter's beat: only with KILL HITSTOP on, never longer than it */ sfxSet('slam', .6 * v + (mine ? .3 : 0), .75, .85); sfxSet('imp_metal', .45 * v, .8, .95); } }
 function netKoBurstMe() { if (!model) return; netBodyBurst(model, true); try { netDeathGun(weapon(), player.pos, player.vel); } catch (e) {} const L = NET.koHid = [], gear = netGearMeshes(model); model.traverse(o => { if (o.isSkinnedMesh && o.visible) { o.visible = false; L.push(o); } }); for (const o of gear) { o.visible = false; L.push(o); } } /* her guns hide with her (they burst above), mesh by mesh: the weapon code only toggles their groups */
 function netKoShow() { for (const o of NET.koHid || []) o.visible = true; NET.koHid = null; for (const o of NETDH.hid) o.visible = true; NETDH.hid.clear(); for (const [o, v] of NETDH.li) o.intensity = v; NETDH.li.clear(); }
 // (N) DEATH LEFTOVERS (Colin, Dec 6, online: "my gun and headlamps went with my invisible body as it fell"). Her guns (launcher, pistols, long gun), the

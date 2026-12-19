@@ -140,7 +140,7 @@ function slamCarve(P, dt) {
   if (typeof voxCarve === 'function' && typeof VOX !== 'undefined' && VOX && VOX.on && voxCarve(_sP.set(x, P.pos.y - .4, z), .7, new THREE.Vector3(0, -1, 0), 16)) n++;
   if (n) { SLB.n += n; markHit(hit); cellsDirty(); if (gone.length && typeof netTunnel === 'function') netTunnel(gone);
     if (SLSND.on) sfxImpact(mat === 'metal' ? 'metal' : mat === 'wood' ? 'wood' : 'stone', n >= 6); else sfxSet('crash', .5, .9, 1.1); /* (06 throttles it) */
-    shake = Math.max(shake, .25); SLB.kickT -= dt;
+    shk('misc', .25); SLB.kickT -= dt;
     if (SLB.kickT <= 0) { SLB.kickT = SLB.kick; if (typeof warpBlast === 'function') { WARP.slide = true; warpBlast(_sP.set(x, P.pos.y - .3, z), 1.3, .5, 'plasma', '', 1); WARP.slide = false; }
       for (let q = 0; q < 6; q++) { const a = rand(0, 6.283); puff(_sP.set(x, P.pos.y, z), new THREE.Vector3(Math.sin(a) * rand(2, 4), rand(0, 1.5), Math.cos(a) * rand(2, 4)), rand(.4, .7), .25, .9, SLAMFX.dust[0], SLAMFX.dust[1], false, .55, 3); } } }
   const ms = performance.now() - t0; SLB.ms += ms; SLB.msMax = Math.max(SLB.msMax, ms); }
@@ -149,7 +149,7 @@ function slamDig(P) { if (!SLB.on || GF.local || !P.slam || P.slam.t < SLAM.hang
   for (const y of [P.pos.y - .2, P.pos.y - .2 - CELL]) for (const sx of SLB.w) for (const sz of SLB.w) { const ci = Math.floor((x + sx) / CELL), cj = Math.floor(y / CELL), ck = Math.floor((z + sz) / CELL); if (cj < 0) continue;
     const cl = cells.get(key(ci, cj, ck)); if (!cl) continue; const cx = (ci + .5) * CELL, cy = (cj + .5) * CELL, cz = (ck + .5) * CELL;
     spawnDebris(cx, cy, cz, (cx - x) * rand(4, 8), rand(1.5, 5), (cz - z) * rand(4, 8), cl.color, CELL * rand(.35, .65), rand(1.5, 3), 10, cl.fam); lootCell(cl, cx, cy, cz); hit.add(cl.sid); SLB.sids.add(cl.sid); gone.push(ci, cj, ck); removeCell(cl); n++; }
-  if (n) { SLB.n += n; markHit(hit); cellsDirty(); if (typeof netTunnel === 'function') netTunnel(gone); shake = Math.max(shake, .25); } return n > 0; }
+  if (n) { SLB.n += n; markHit(hit); cellsDirty(); if (typeof netTunnel === 'function') netTunnel(gone); shk('misc', .25); } return n > 0; }
 /* (2042, Colin on live 2041: "he never meant pass through them") BUILDINGS: she COLLIDES as always (the skates' wall test is now SWEPT: no tunnelling through a thin wall
    at speed, no popping out on top). Faster than CRASH.v (x sqrt of the hero's mass) a wall hit CRASHES: the blocks there break -- a hole CRASH.dent m a m/s over
    the threshold, x mass, up to CRASH.dentMax m -- and she stops with a bounce + a camera kick. The WRECKING BALL: during a melee swing or a slide, faster than
@@ -162,13 +162,13 @@ function crashBox(x0, y0, z0, x1, y1, z1, vx, vz) { let n = 0; const i0 = Math.f
   for (let i = i0; i <= i1; i++) for (let k = k0; k <= k1; k++) for (let j = j0; j <= j1; j++) { const cl = cells.get(key(i, j, k)); if (!cl) continue; const cx = (i + .5) * CELL, cy = (j + .5) * CELL, cz = (k + .5) * CELL;
     if (n < 18) spawnDebris(cx, cy, cz, vx * rand(.35, .75) + rand(-2.5, 2.5), rand(1, 4.5), vz * rand(.35, .75) + rand(-2.5, 2.5), cl.color, CELL * rand(.35, .6), rand(1.5, 3), 10, cl.fam);
     try { lootCell(cl, cx, cy, cz); } catch (e) {} CRASH.sids.add(cl.sid); removeCell(cl); n++; }
-  if (n) { CRASH.n += n; CRASH.hits++; cellsDirty(); shake = Math.max(shake, Math.min(.6, .2 + n * .02)); try { sfxSet('imp_knock', Math.min(1, .45 + n * .03), .75, .95); } catch (e) {} haptic(30);
+  if (n) { CRASH.n += n; CRASH.hits++; cellsDirty(); shk('misc', Math.min(.6, .2 + n * .02)); try { sfxSet('imp_knock', Math.min(1, .45 + n * .03), .75, .95); } catch (e) {} haptic(30);
     setTimeout(() => { if (CRASH.sids.size) { const S = new Set(CRASH.sids); CRASH.sids.clear(); try { markHit(S); collapse(S); } catch (e) {} } }, 0); }
   return n; }
 /* along a direction from (x, z): break a body-sized hole len m deep (stops at a static structure): the blocks broken */
 function crashLine(x, y, z, ux, uz, len, vx, vz) { let n = 0; for (let d = 0; d <= len; d += .4) { const cx = x + ux * d, cz = z + uz * d, r = .5; if (crashStaticAt(cx - r, y + .15, cz - r, cx + r, y + 1.95, cz + r)) break; n += crashBox(cx - r, y + .15, cz - r, cx + r, y + 1.95, cz + r, vx, vz); } return n; }
 function crashFx(x, y, z, ux, uz, big) { const now = performance.now(); if (now - CRASH.fxT < 250) return; CRASH.fxT = now; try { ringFx(new THREE.Vector3(x, y + 1, z), { kind: 'shock', r: big ? 2.6 : 1.6, T: big ? .4 : .3, normal: new THREE.Vector3(-ux, 0, -uz), tint: facH([1.6, .95, .55]), sparks: big ? 12 : 6 }); } catch (e) {}
-  shake = Math.max(shake, big ? .7 : .45); try { sfxSet('imp_knock', big ? 1 : .8, .7, .9); if (big) sfxBoom(.6, 4); } catch (e) {} haptic(big ? 60 : 35); }
+  shk('super', big ? .7 : .45); try { sfxSet('imp_knock', big ? 1 : .8, .7, .9); if (big) sfxBoom(.6, 4); } catch (e) {} haptic(big ? 60 : 35); }
 /* (on foot / a melee strike off the skates) the WRECKING BALL ahead of her this step: before she moves into it */
 function crashSmashFoot(P, dt) { if (!CRASH.on || !(P.mel || P.swingT < SWING.dur || P.slideT > 0)) return; const hs = Math.hypot(P.vel.x, P.vel.z), m = crashMass(); if (hs * Math.sqrt(m) < CRASH.vSmash) return; const ux = P.vel.x / hs, uz = P.vel.z / hs, ahead = hs * dt + .6;
   const hx = P.pos.x + ux * ahead, hz = P.pos.z + uz * ahead; if (!solidAt(new THREE.Vector3(hx, P.pos.y + 1, hz))) return; const n = crashLine(P.pos.x + ux * .3, P.pos.y, P.pos.z + uz * .3, ux, uz, ahead + 1.2, P.vel.x, P.vel.z);
@@ -213,7 +213,7 @@ function slamImpact(p, h = 1) { try { if (typeof arnBlast === 'function') arnBla
   // rock chunks
   const nr = 10 + Math.round(k * 14); for (let q = 0; q < nr; q++) spawnDebris(p.x + rand(-.6, .6), p.y + .1, p.z + rand(-.6, .6), rand(-5, 5) * (1 + k), rand(5, 9) * (1 + k * .6), rand(-5, 5) * (1 + k), jitter(0x5f4a30, .08), rand(.1, .25) * (1 + k * .6), rand(1.5, 3), 12);
   flash.color.setHex(F.edge); flash.position.copy(p).y += .8; flash.intensity = 25 + k * 90;
-  shake = Math.max(shake, .45 + k * .7);
+  shk('super', .45 + k * .7);
   sfxSet('slam', .75 + k * .25, .85 - k * .25, .95 - k * .25); sfxSet('land', .8, .7, .8); sfxSet('stone', .6 + k * .4, .6 - k * .15, .8 - k * .2); // (his: "a much more dramatic noise")
   if (k > .35) sfxSet('boom', .45 + k * .45, .75, .9); // a big drop adds a deep blast under it
 }
@@ -238,7 +238,7 @@ function pickHit(sweep) {
   if (n || hard) {
     for (let q = 0; q < 8; q++) puff(c, new THREE.Vector3(rand(-3, 3), rand(1, 4), rand(-3, 3)), rand(.15, .3), .1, .03, facH(0xffffd0), facH(0xffa040), true, 1, 1, -10);
     puff(c, new THREE.Vector3(0, .5, 0), .8, .3, 1, facH(0xbdb3a3), facH(0x8a8174), false, .6, 2);
-    shake = Math.max(shake, n ? .18 : .1); if (!sfxSet('mhit', .55, .9, 1.1)) sfxClink(); if (n) sfxSet('stone', .45, .9, 1.1);
+    shk('melee', n ? .18 : .1); if (!sfxSet('mhit', .55, .9, 1.1)) sfxClink(); if (n) sfxSet('stone', .45, .9, 1.1);
     P.swingT = Math.max(P.swingT - .04, 0); // a tiny hit-stop: the swing hangs on the impact
   }
 }
@@ -687,13 +687,13 @@ function melSweep(m) {
     const hot = sword ? [0xd8ffff, 0x40e8ff] : [0xffffd0, 0xffa040];
     for (let q = 0; q < (hit ? 12 : 5); q++) puff(at, new THREE.Vector3(rand(-4, 4), rand(1, 5), rand(-4, 4)), rand(.12, .28), .09, .02, hot[0], hot[1], true, 1, 1, -10);
     const nu = sword && SWSND.on; /* (build 329) the NEW material impacts; OLD = the perf panel's A/B back to the hiss + tink + pinged chips */
-    if (hit && sword) { saberHitFx(at, push, m.fin); if (!nu) sfxSaberHit(m.fin); haptic(m.fin ? 35 : 18); HST.t = Math.max(HST.t, m.fin ? .14 : .09); shake = Math.max(shake, m.fin ? .38 : .22); }
+    if (hit && sword) { saberHitFx(at, push, m.fin); if (!nu) sfxSaberHit(m.fin); haptic(m.fin ? 35 : 18); HST.t = Math.max(HST.t, m.fin ? .14 : .09); shk('melee', m.fin ? .38 : .22); }
     if (nu) { const cm = cutMetal * 2 > cut ? 'metal' : cutRub * 2 > cut ? 'rubble' : 'stone';
-      if (hit) { HST.t = Math.max(HST.t, m.fin ? MEL.finStop : MEL.hitStop); shake = Math.max(shake, m.fin || kill ? .34 : .2); if (!sfxImpact(hm || 'robot', kill || m.fin)) sfxClink(); }
-      if (cut) { const big = cut >= 4 || m.fin; if (!hit) shake = Math.max(shake, big ? .2 : .13); sfxImpact(cm, big && !hit, hit ? .6 : 1); haptic(big ? 22 : 12); } }
-    else if (hit) { HST.t = Math.max(HST.t, m.fin ? MEL.finStop : MEL.hitStop); shake = Math.max(shake, m.fin ? .28 : .16); if (!sfxSet('mhit', .6, m.fin ? .75 : .95, m.fin ? .9 : 1.15)) sfxClink();
+      if (hit) { HST.t = Math.max(HST.t, m.fin ? MEL.finStop : MEL.hitStop); shk('melee', m.fin || kill ? .34 : .2); if (!sfxImpact(hm || 'robot', kill || m.fin)) sfxClink(); }
+      if (cut) { const big = cut >= 4 || m.fin; if (!hit) shk('melee', big ? .2 : .13); sfxImpact(cm, big && !hit, hit ? .6 : 1); haptic(big ? 22 : 12); } }
+    else if (hit) { HST.t = Math.max(HST.t, m.fin ? MEL.finStop : MEL.hitStop); shk('melee', m.fin ? .28 : .16); if (!sfxSet('mhit', .6, m.fin ? .75 : .95, m.fin ? .9 : 1.15)) sfxClink();
       sfxSet(sword ? 'clang' : 'ping', sword ? .5 : .25, sword ? .95 : 1.2, sword ? 1.15 : 1.4); }
-    else { shake = Math.max(shake, .08); sfxSet('stone', .4, 1, 1.2); if (sword) sfxSet('ping', .22, 1.3, 1.6); }
+    else { shk('melee', .08); sfxSet('stone', .4, 1, 1.2); if (sword) sfxSet('ping', .22, 1.3, 1.6); }
   }
 }
 
@@ -720,7 +720,7 @@ function smashProp(R, push, fall) { /* (build 383) fall: a set piece that lost i
     pv.x * 2 + rand(-4, 4), rand(3, 8), pv.z * 2 + rand(-4, 4), pickOf(Math.random, R.dcol !== undefined ? [R.dcol, R.dcol, 0x4a4250, 0x6a6070] : R.id === 'tank' ? [0xa0204c, 0x7a1438, 0xd08a2a, 0x3a3a44] : [0x9a6a38, 0xb07c44, 0x7a5228, 0xc49056]), rand(.08, .22), rand(2.5, 4.5), 12);
   if (R.id === 'tank') { explode(R.c.clone(), 2.8, 1.2, 1, false, 'plasma'); sfxSet('clang', .7, .7, .85); } // (build 155) a tank goes up in a plasma blast
   for (let q = 0; q < 6; q++) puff(R.c.clone(), new THREE.Vector3(rand(-3, 3), rand(.5, 3), rand(-3, 3)), rand(.6, 1), .3, 1.1, facH(0xd8c4a0), facH(0x8a7a5a), false, .5, 2);
-  sfxSet('imp_wood', .8, .7, .85); sfxSet('stone', .4, .8, 1); shake = Math.max(shake, .1);
+  sfxSet('imp_wood', .8, .7, .85); sfxSet('stone', .4, .8, 1); shk('melee', .1);
   if (R.kind === 'set') chkCollapse(R); /* (build 383) what it held up falls */
   if (R.kind !== 'set') lootBreak(R); /* (build 379: a wall / arch stone drops no loot) (build 246) THE LOOT: a weighted roll (volts / ammo / health / a power orb / a gun) + the break's hit-stop and burst (05g) */
   setTimeout(() => { if (!selecting && PROPS.includes(R)) { R.alive = true; R.hp = R.hp0 || (R.id === 'crates' ? 3 : 2); R.g.visible = true; STATIC.push(...(R.cols || [R.st])); } }, 45000); // it comes back in a while
@@ -2175,7 +2175,7 @@ function relShot(dir, GN, muzzle) { RF.nShot = (RF.nShot || 0) + 1; if (scopeSho
   RF.last = { off: +off.toFixed(1), tgt: C ? (C.ref && C.ref.flyer ? 'flyer' : C.ref && C.ref.wasp ? 'wasp' : C.ref && C.ref.kasa ? 'kasa' : C.name) : 'none', led: +led.toFixed(2), q: +q.toFixed(2), res: '...' }; rfChip();
   if (q < .3) { const s = .05 * (1 - q / .3); dir.add(new THREE.Vector3(rand(-1, 1), rand(-.5, .5), rand(-1, 1)).multiplyScalar(s)).normalize(); }
   const k = perfect ? 1.35 : q < .3 ? .85 : 1;
-  sfxSet(weapon() === 'shotgun' ? 'rifle' : 'rifle', perfect ? .5 : .32, perfect ? .78 : .9, perfect ? .84 : .98); shake = Math.max(shake, perfect ? .16 : .1);
+  sfxSet(weapon() === 'shotgun' ? 'rifle' : 'rifle', perfect ? .5 : .32, perfect ? .78 : .9, perfect ? .84 : .98); shk('gun', perfect ? .16 : .1);
   if (perfect) { sfxSet('ping', .45, 1.5, 1.6); RF.perfT = .3; }
   const life = RF.lockD ? Math.max(PISTOL.life, RF.lockD / ((GN.speed || 70) * BSPD.mult) + .2) : 0; /* (build 822) a far lock: the bullet lives long enough to get there (the pistol's .6 s is 42 m) */
   return Object.assign({}, GN, { dmg: GN.dmg * k, rf: perfect ? 2 : 1, rfC: C || null, life }); }
@@ -2418,14 +2418,14 @@ function enemyHitFx(G, dmg, dir, p, killed, o = {}) { if (killed && typeof cosSt
   let S = EHIT.slots.find(s => s.G === G && s.k > .004); if (!S) S = EHIT.slots.reduce((a, b) => b.k < a.k ? b : a);
   S.G = killed ? null : G; S.p.copy(p); S.off.copy(p).sub(G.pos); S.r = .05 * sc; S.r1 = (killed ? .6 : .32) * sc; S.grow = 2.6 * sc;
   S.k = Math.max(S.k * .5, killed ? 2.4 : Math.min(1.7, .9 + dmg * .3)); EHU.uEB.value[EHIT.slots.indexOf(S)] = (killed ? 1.5 : .85) * sc;
-  if (killed) { HST.t = Math.max(HST.t, EHIT.kill.hs); shake = Math.max(shake, EHIT.kill.shake); haptic(30); }
+  if (killed) { HST.t = Math.max(HST.t, EHIT.kill.hs); shk('bhit', EHIT.kill.shake); haptic(30); }
   if (o.blast) return;
   const back = dir.clone().multiplyScalar(-1), v = Math.max(.15, 1 - p.distanceTo(player.pos) / 30), N = killed ? 22 : Math.round(5 + dmg * 4);
   for (let q = 0; q < N; q++) { const sp = back.clone().multiplyScalar(rand(1.5, killed ? 7 : 5)).add(new THREE.Vector3(rand(-2.5, 2.5), rand(-.5, 3), rand(-2.5, 2.5)));
     spark(p, sp, rand(.18, killed ? .5 : .32), rand(.12, killed ? .38 : .26), q % 3 ? 8 + Math.floor(rand(0, 4)) : Math.floor(rand(0, 4)), q % 5 === 4 ? facH([2, .5, 1.7]) : facH([.5, 1.7, 2.3]), { drag: 3.5, rise: -5 }); }
   puff(p.clone(), back.clone().multiplyScalar(.6), .12, .05, killed ? .55 : .28, facH(0xe8ffff), facH(0x30d8ff), true, .9, 4); // the white-cyan pop at the point
   puff(p.clone(), back.clone().multiplyScalar(1.2).add(new THREE.Vector3(0, .5, 0)), rand(.35, .55), .08, .3, facH(0xb8c4c8), facH(0x6a7478), false, .4, 2.5); // a little grit
-  if (dmg >= 1) HST.t = Math.max(HST.t, Math.min(.05, .012 + .014 * dmg)); shake = Math.max(shake, Math.min(.2, .05 + .035 * dmg)); haptic(killed ? 30 : 8);
+  if (dmg >= 1) HST.t = Math.max(HST.t, Math.min(.05, .012 + .014 * dmg)); shk('bhit', Math.min(.2, .05 + .035 * dmg)); haptic(killed ? 30 : 8);
   sfxSet('mhit', (killed ? .55 : .32) * v, killed ? .8 : 1.2, killed ? .9 : 1.4);
   if (killed) sfxSet('plasmaHit', .45 * v, 1.1, 1.3);
 }
@@ -2851,7 +2851,7 @@ function blockCarve(pw, dir, up, right, from, reach, ws, h0, dt, st, big = 1) {
   for (let f = Math.max(.6, from); f <= reach + .2; f += .5) for (const hh of [.35, .9, 1.45]) { if (hh > h0 + .2) continue; _sP.copy(pw).addScaledVector(dir, f).addScaledVector(up, hh); const R = typeof propAt === 'function' && propAt(_sP, .1); if (R && R.alive) { hurtProp(R, 6, dir.clone().multiplyScalar(2)); impactFx(_sP.clone(), dir.clone(), 'block_wood'); broke++; } }
   if (typeof voxCarve === 'function' && typeof VOX !== 'undefined' && VOX && VOX.on) for (const hh of [.6, 1.3]) if (hh < h0 + .3) broke += voxCarve(_sP.copy(pw).addScaledVector(dir, (from + reach) / 2).addScaledVector(up, hh), .8 * big, dir.clone(), 24) ? 1 : 0;
   if (gone.length && typeof netTunnel === 'function') netTunnel(gone);
-  if (broke) { shake = Math.max(shake, .22 * slK('master') * big); if (SLSND.on) { const m = String(mat || 'block_rock').replace('block_', ''); sfxImpact(m === 'metal' ? 'metal' : m === 'wood' ? 'wood' : 'stone', broke >= 4); } else sfxSet('crash', .5, .9, 1.1); /* (build 388) the material smash (throttled in 06) */
+  if (broke) { shk('melee', .22 * slK('master') * big); if (SLSND.on) { const m = String(mat || 'block_rock').replace('block_', ''); sfxImpact(m === 'metal' ? 'metal' : m === 'wood' ? 'wood' : 'stone', broke >= 4); } else sfxSet('crash', .5, .9, 1.1); /* (build 388) the material smash (throttled in 06) */
     st.front = (st.front || 0) - dt; if (st.front <= 0 && typeof warpBlast === 'function') { st.front = SLT.frontEvery; WARP.slide = true; warpBlast(_sP.copy(pw).addScaledVector(dir, Math.min(reach, 1)).addScaledVector(up, .8), 1.4 * big, .6 * big, 'plasma', '', 1); WARP.slide = false; } }
   return broke; }
 function slideTackle(P, dt) { /* (10, while P.slideT > 0, in her frame) the hits + the FX, in the world */
@@ -2862,9 +2862,9 @@ function slideTackle(P, dt) { /* (10, while P.slideT > 0, in her frame) the hits
   for (const G of golems) { if (!G.alive || P.slideHit.has(G) || G.drop > 0) continue; if (G.pos.distanceTo(pw) > SLT.reach + (G.r || .5) * .5) continue;
     P.slideHit.add(G); hurtGolem(G, SLT.dmg, dir.clone().multiplyScalar(2.2)); G.vel.y = Math.max(G.vel.y || 0, SLT.knock); if (G.vel) G.vel.addScaledVector(dir, 4);
     const hp = G.pos.clone().addScaledVector(up, .6); if (typeof enemyHitFx === 'function') enemyHitFx(G, SLT.dmg, dir, hp, !G.alive);
-    if (typeof warpBlast === 'function') { WARP.slide = true; warpBlast(hp, 1.6, 1, 'plasma', '', 1); WARP.slide = false; } sfxSet('mhit', .6, .8, .95); if (SLSND.on) sfxImpact(melMat(G), !G.alive); /* (build 388) + the material smash */ shake = Math.max(shake, .3 * slK('master')); HST.t = Math.max(HST.t, SLT.hs); if (typeof haptic === 'function') haptic(25);
+    if (typeof warpBlast === 'function') { WARP.slide = true; warpBlast(hp, 1.6, 1, 'plasma', '', 1); WARP.slide = false; } sfxSet('mhit', .6, .8, .95); if (SLSND.on) sfxImpact(melMat(G), !G.alive); /* (build 388) + the material smash */ shk('melee', .3 * slK('master')); HST.t = Math.max(HST.t, SLT.hs); if (typeof haptic === 'function') haptic(25);
     for (let q = 0; q < 6; q++) slideSpike(hp.clone().addScaledVector(up, -.6).addScaledVector(right, rand(-.5, .5)), up, right.clone().multiplyScalar(q % 2 ? 1 : -1), dir, rand(.9, 1.4)); }
-  /* HEROES in her path (Colin): a bot / another player, once per slide (12 heroHurt) */ if (typeof heroBodies === 'function') for (const H of heroBodies()) { if (P.slideHit.has(H.ref) || H.p.distanceTo(pw) > SLT.reach + .3) continue; P.slideHit.add(H.ref); heroHurt(H, 3, dir.clone(), 'melee', SLT.knock * .6); shake = Math.max(shake, .3); sfxSet('mhit', .6, .8, .95); }
+  /* HEROES in her path (Colin): a bot / another player, once per slide (12 heroHurt) */ if (typeof heroBodies === 'function') for (const H of heroBodies()) { if (P.slideHit.has(H.ref) || H.p.distanceTo(pw) > SLT.reach + .3) continue; P.slideHit.add(H.ref); heroHurt(H, 3, dir.clone(), 'melee', SLT.knock * .6); shk('melee', .3); sfxSet('mhit', .6, .8, .95); }
   /* THE TUNNEL (build 617, his: "it should just DESTROY THROUGH BLOCKS ... smash through even four or five layers: however long you go, that's your POWER
      SMASH ... really break INTO buildings, or break out"): every block in a box ahead of her breaks as she passes -- her width (SLT.tunnel.w offsets) x her
      WHOLE collision height (07 HEIGHT 1.7: the old 1.2 m tunnel left a row at chest height that stopped her dead at the first wall) x the step ahead (its

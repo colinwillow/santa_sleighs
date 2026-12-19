@@ -635,7 +635,7 @@ function melDodgeMe() { const P = player; return !!(P.rollT > 0 || P.aflip || P.
 function melDodgeBot(B) { return !!(B.once && /flip|roll|dodge/.test(B.once)); }
 // she got countered: knocked back from `from`, no melee for a beat
 function melStagger(from) { const P = player; P.melLockT = clock + MELV.stag; if (from) { const dx = P.pos.x - from.x, dz = P.pos.z - from.z, l = Math.hypot(dx, dz) || 1; P.vel.x += dx / l * 7; P.vel.z += dz / l * 7; P.vel.y = Math.max(P.vel.y, 3); P.grounded = false; }
-  shake = Math.max(shake, .25); sfxSet('clang', .6, .5, .6); try { hiveToast('COUNTERED', ''); } catch (e) {} haptic(40); }
+  shk('melee', .25); sfxSet('clang', .6, .5, .6); try { hiveToast('COUNTERED', ''); } catch (e) {} haptic(40); }
 function melCountered(B) { if (!B) return; for (let q = 0; q < 10; q++) spark(_bV.set(B.pos.x, B.pos.y + 1, B.pos.z).clone(), new THREE.Vector3(rand(-3, 3), rand(1, 4), rand(-3, 3)), rand(.25, .45), rand(.2, .35), 8 + (q % 4), [1.2, 2.2, 2.6], { drag: 2 }); melStagger(B.pos); }
 // ---------------------------------------------------------------- (L) MELEE THAT DOMINATES UP CLOSE (Colin, Dec 6: "up close you should be incentivized to use
 // your swipes... string attacks... if they get in your clutches you should be able to swipe and really mess them up in 2-3 hits and send them flying").
@@ -659,7 +659,7 @@ function vsmBlow(ref, m, hp) { if (!VSM.on) return { dmg: 2 * (m.fin ? 1.5 : 1) 
   const ln = n >= VSM.links || !!m.fin || (hp != null && hp - dmg <= 0); if (ln && (n >= VSM.links || m.fin)) dmg *= VSM.fin;
   VSM.S.set(ref, { n: ln ? 0 : n, t: clock }); VSM.lastRef = ln ? null : ref; VSM.lastT = clock;
   if (VSM.log) VSM.log.push({ n, dmg, ln, t: +clock.toFixed(2) });
-  if (VSM.hs > 0) HST.t = Math.max(HST.t, ln ? VSM.hsL * VSM.hs / .07 : VSM.hs); /* the HIT-STOP: every blow lands with weight */ shake = Math.max(shake, ln ? .45 : .18);
+  if (VSM.hs > 0) HST.t = Math.max(HST.t, ln ? VSM.hsL * VSM.hs / .07 : VSM.hs); /* the HIT-STOP: every blow lands with weight */ shk('melee', ln ? .45 : .18);
   if (ln) { haptic(45); try { sfxSet('slam', .55, .9, 1); } catch (e) {} } else haptic(18); return { dmg, st: ln ? 0 : VSM.stun, ln, n }; }
 // a bot takes it: hitstun + a small shove, or the LAUNCH
 function vsmBot(B, X, dir) { if (!X || B.down) return; const l = Math.hypot(dir.x, dir.z) || 1, ux = dir.x / l, uz = dir.z / l;
@@ -670,7 +670,7 @@ function vsmBoom(at, dir) { const l = Math.hypot(dir.x, dir.z) || 1; for (let q 
 // a launched bot off a wall: bounces back with a thud
 botStep = (f => function (B, dt) { const vx = B.vel.x, vz = B.vel.z; f(B, dt);
   if (B.launchT > 0) { B.launchT -= dt; if (VSM.bounce && B.hitWall && !B.bounced && Math.hypot(vx, vz) > 5) { B.bounced = 1; if (!B.vel.x) B.vel.x = -vx * .5; if (!B.vel.z) B.vel.z = -vz * .5; B.vel.y = Math.max(B.vel.y, 4);
-      try { sfxSet('slam', .5, .7, .8); } catch (e) {} shake = Math.max(shake, .3); vsmBoom(_bV.set(B.pos.x, B.pos.y + 1, B.pos.z), new THREE.Vector3(-vx, 0, -vz)); if (!B.down) botHurt(B, 1, new THREE.Vector3(-vx, 0, -vz), BOT.you, 'bullet', null); }
+      try { sfxSet('slam', .5, .7, .8); } catch (e) {} shk('melee', .3); vsmBoom(_bV.set(B.pos.x, B.pos.y + 1, B.pos.z), new THREE.Vector3(-vx, 0, -vz)); if (!B.down) botHurt(B, 1, new THREE.Vector3(-vx, 0, -vz), BOT.you, 'bullet', null); }
     if (B.launchT <= 0) B.bounced = 0; } })(botStep);
 setTimeout(() => { if (typeof perfRow !== 'function' || typeof smNumRow !== 'function') return; const save = () => { try { const o = {}; for (const k of ['on', 'r', 'cone', 'str', 'stun', 'dmg', 'bounce', 'hs', 'launch']) o[k] = VSM[k]; localStorage.setItem('santa.vsm2', JSON.stringify(o)); } catch (e) {} };
   const b = document.createElement('button'), lb = () => b.textContent = 'MELEE MAGNET + STRINGS: ' + (VSM.on ? 'ON (snap + lunge, hitstun, launch)' : 'OFF (the old melee)'); lb(); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); VSM.on = !VSM.on; lb(); save(); }); perfRow('PLAYER & MOVES', b);

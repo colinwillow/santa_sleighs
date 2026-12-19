@@ -101,7 +101,7 @@ function hurtGolem(G, dmg, push, at) {
   if (G.mech) robotSfx(G.hp > 0 ? 'hurt' : 'death', G.pos, { who: 'M', force: G.hp <= 0 }); /* (build 801) ROBOT SOUND (06) */
   if (G.hp > 0) { sfxThud(); if (G.spider) spiderHit(G, push); /* (05j) knocked off a wall: the ball */ if (G.mech && !netMirrored(G)) mechStray(G); /* the arm jerks off + fires a stray (MLIFE) */ return; }
   // SHATTER: the golem comes apart into its own stone blocks
-  if (G.spider) { G.alive = false; powerBurst(G.pos.clone().setY(G.pos.y + .6), POWER.per.fodder); spiderDie(G, push); const i = golems.indexOf(G); if (i >= 0) golems.splice(i, 1); if (G.cid) HIVE.gone.add(G.cid); sfxThud(); shake = Math.max(shake, .15); return; } /* the spider walker: its legs fly off (05j) */
+  if (G.spider) { G.alive = false; powerBurst(G.pos.clone().setY(G.pos.y + .6), POWER.per.fodder); spiderDie(G, push); const i = golems.indexOf(G); if (i >= 0) golems.splice(i, 1); if (G.cid) HIVE.gone.add(G.cid); sfxThud(); shk('misc', .15); return; } /* the spider walker: its legs fly off (05j) */
   if (G.mech) { G.alive = false; powerBurst(G.pos.clone().setY(G.pos.y + .9), POWER.per.fodder); mechBlowApart(G, push); scene.remove(G.m); const i = golems.indexOf(G); if (i >= 0) golems.splice(i, 1);
     if (G.cid) HIVE.gone.add(G.cid); /* (build 553) a chunk's golem, killed = never generated again */ if (G.home && HIVE.endless) setTimeout(() => { if (!selecting) { const N = addGolem(G.home[0], G.home[1], 1.5); N.home = G.home; } }, GOLEM.respawn * 1000); return; }
   G.alive = false; scene.remove(G.m); powerBurst(G.pos.clone().setY(G.pos.y + .9), POWER.per.fodder);
@@ -109,7 +109,7 @@ function hurtGolem(G, dmg, push, at) {
     push.x * rand(2, 6) + rand(-3, 3), rand(3, 9), push.z * rand(2, 6) + rand(-3, 3), pickOf(Math.random, [0x8d877d, 0x9a948a, 0x7d776e, 0x5f8a3c]), rand(.15, .35), rand(2.5, 4.5), 9);
   for (let i = 0; i < 6; i++) puff(G.pos.clone().setY(G.pos.y + .7), new THREE.Vector3(rand(-2, 2), rand(.5, 2.5), rand(-2, 2)), rand(.5, .9), .3, 1, facE(0xbdb3a3), facE(0x8a8174), false, .55, 2);
   puff(G.pos.clone().setY(G.pos.y + 1.15), new THREE.Vector3(0, 1, 0), .25, .4, .05, facE(0xffd070), facE(0xff8020), true); // the eyes go out
-  if (!sfxSet('stone', .7, .7, .85)) sfxThud(); sfxThud(); shake = Math.max(shake, .15); // (his: the "stupid tingle" -- a stone crack now)
+  if (!sfxSet('stone', .7, .7, .85)) sfxThud(); sfxThud(); shk('misc', .15); // (his: the "stupid tingle" -- a stone crack now)
   const i = golems.indexOf(G); if (i >= 0) golems.splice(i, 1);
   if (G.cid) HIVE.gone.add(G.cid); /* (build 553) a chunk's golem, killed = never generated again */ if (G.home && HIVE.endless) setTimeout(() => { if (!selecting) { const N = addGolem(G.home[0], G.home[1], 1.5); N.home = G.home; } }, GOLEM.respawn * 1000);
 }
@@ -361,7 +361,7 @@ function robotDetach(R, sec, push) {   // a whole section off: every piece left 
   explodeSmall(j.getWorldPosition(new THREE.Vector3())); sfxSet('boom', .5, 1.2, 1.4);
   if (sec === 'head') R.eye.visible = false;
 }
-function explodeSmall(p) { for (let i = 0; i < 10; i++) puff(p, new THREE.Vector3(rand(-1, 1), rand(0, 1.2), rand(-1, 1)).multiplyScalar(rand(2, 5)), rand(.3, .5), .3, .9, facE(0xffe9a0), facE(0xff4a10), true, 1, 2); shake = Math.max(shake, .18); }
+function explodeSmall(p) { for (let i = 0; i < 10; i++) puff(p, new THREE.Vector3(rand(-1, 1), rand(0, 1.2), rand(-1, 1)).multiplyScalar(rand(2, 5)), rand(.3, .5), .3, .9, facE(0xffe9a0), facE(0xff4a10), true, 1, 2); shk('misc', .18); }
 // THE POWER CORE (build 123, his: "a glowing orb in the middle... a little machine that's glowing -- after you kill him you go collect it"): his chest's
 // reactor -- a glowing orb in a chrome cage of spinning rings -- drops when he dies and hovers; walk into it: a VORTEX charge + a burst
 const CORES = [];
@@ -723,7 +723,7 @@ function updateCores(dt) { const P = player; pickLightTick();
       for (let q = 0; q < 34; q++) spark(g.position, new THREE.Vector3(rand(-5, 5), rand(1, 8), rand(-5, 5)), rand(.5, .9), rand(.35, .7), 8 + Math.floor(rand(0, 4)), 1.3, { drag: 2, rise: -6 });
       for (let q = 0; q < 16; q++) spark(new THREE.Vector3(g.position.x, gy + rand(0, 8), g.position.z), new THREE.Vector3(rand(-.5, .5), rand(5, 10), rand(-.5, .5)), rand(.5, .8), rand(.8, 1.4), 12 + Math.floor(rand(0, 4)), 1, { drag: .5 });
       for (let q = 0; q < 6; q++) spark(g.position, new THREE.Vector3(0, 0, 0), .45, 2 + q * .5, q % 4, 1.8, { spin: 0 });
-      if (!sfxSet('powerup', .8)) sfxPickup(); shake = Math.max(shake, .2); } }
+      if (!sfxSet('powerup', .8)) sfxPickup(); shk('misc', .2); } }
 }
 function robotDie(R, push) {
   if (!R.alive) return; R.alive = false; R.G.alive = false; try { celeKill(); } catch (e) {} /* (12c) a big robot down: her kill celebration */ powerBurst(R.root.position.clone().setY(R.root.position.y + ROBOT.S * .55), POWER.per.robot); const i = golems.indexOf(R.G); if (i >= 0) golems.splice(i, 1);
@@ -774,7 +774,7 @@ function updateRobots(dt) {
     R.animT += dt; R.clipT = (R.clipT || 0) + dt; if (!ROBOT.stepped || R.animT >= 1 / ROBOT.fps) { R.mx.update(R.animT); R.animT = 0; } // (build 120: smooth by default; MENU > ROBOT MOTION: STEPPED = the stop-motion)
     // FOOTFALLS: a foot that lifts and comes down = a stomp: the body DROPS and springs back (recoil + rebound), a thud, the camera feels it near
     R.feet.forEach((f, i) => { if (!f) return; const y = f.getWorldPosition(_t).y - rp.y; if (y > .55) R.fst[i] = 1; else if (y < .32 && R.fst[i]) { R.fst[i] = 0;
-      if (R.cur === 'run' || R.cur === 'jump') { R.bv = -2.4; const near = 1 - clamp(Math.hypot(P.pos.x - rp.x, P.pos.z - rp.z) / 30, 0, 1); if (near > 0) { shake = Math.max(shake, .1 * near); sfxSet('land', .45 * near, .4, .55); } robotSfx('step', rp, { who: 'R', vol: 1.4, rate: .85 }); try { enemyStep(rp.x, rp.y, rp.z, ESTEP.kind.robot.size); } catch (e) {} /* (build 812) its foot on the surface */ } } });
+      if (R.cur === 'run' || R.cur === 'jump') { R.bv = -2.4; const near = 1 - clamp(Math.hypot(P.pos.x - rp.x, P.pos.z - rp.z) / 30, 0, 1); if (near > 0) { shk('misc', .1 * near); sfxSet('land', .45 * near, .4, .55); } robotSfx('step', rp, { who: 'R', vol: 1.4, rate: .85 }); try { enemyStep(rp.x, rp.y, rp.z, ESTEP.kind.robot.size); } catch (e) {} /* (build 812) its foot on the surface */ } } });
     R.bv += (-R.by * 140 - R.bv * 11) * dt; R.by += R.bv * dt; R.rs.position.y = R.by;
     if (R.dying) { R.dying += dt; const u = R.dying, dd = ROBOANIM.clips.die.duration;
       if (Math.random() < .5) { const p = R.J.chest.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(rand(-1, 1), rand(-.5, 1), rand(-1, 1))); for (let q = 0; q < 5; q++) puff(p, new THREE.Vector3(rand(-4, 4), rand(1, 5), rand(-4, 4)), rand(.2, .35), .07, .01, facE(0xffffd0), facE(0xff8020), true, 1, 1, -12); }
@@ -824,14 +824,14 @@ function updateRobots(dt) {
     const cd = R.acts[R.cur] ? ROBOANIM.clips[R.cur].duration / (ROBOT.ts[R.cur] || 1) : 1, u = R.clipT / cd;
     if (R.act === 'punch' || R.act === 'swipe') {
       if (u >= (R.act === 'punch' ? .42 : .5) && !R.hitDone) { R.hitDone = true; const fx = Math.sin(R.yaw), fz = Math.cos(R.yaw), ahead = dx * fx + dz * fz;
-        if (d < ROBOT.punchR + .8 && ahead > 0 && Math.abs(P.pos.y - rp.y) < 3 && !P.kd) { P.vel.x += fx * 13; P.vel.z += fz * 13; P.vel.y = Math.max(P.vel.y, 6); P.grounded = false; P.blastT = .4; P.hitT = .55; P.hitKind = 'melee'; /* (SHIELD) a punch is melee: it goes through */ P.hitN++; P.hitDmg = Math.max(P.hitDmg || 0, 3); shake = Math.max(shake, .35); sfxSet('mhit', .8, .7, .8); sfxSet('clang', .5, .7, .8); }
+        if (d < ROBOT.punchR + .8 && ahead > 0 && Math.abs(P.pos.y - rp.y) < 3 && !P.kd) { P.vel.x += fx * 13; P.vel.z += fz * 13; P.vel.y = Math.max(P.vel.y, 6); P.grounded = false; P.blastT = .4; P.hitT = .55; P.hitKind = 'melee'; /* (SHIELD) a punch is melee: it goes through */ P.hitN++; P.hitDmg = Math.max(P.hitDmg || 0, 3); shk('hurt', .35); sfxSet('mhit', .8, .7, .8); sfxSet('clang', .5, .7, .8); }
         else sfxSet('whoosh', .55, .55, .7); robotCrush(R, rp.x + Math.sin(R.yaw) * 2.6, rp.z + Math.cos(R.yaw) * 2.6, 1.4); }
       if (u > .92) { R.act = null; R.hitDone = false; } }
     else if (R.act === 'jump') { // the LEAP: it flies the arc at her (the clip rises + drops), and lands in a crushing SLAM
       const [k0, k1] = ROBOANIM.jk || [.2, .55], w = clamp((u - k0) / (k1 - k0), 0, 1); if (u > k0 && u < k1 + .02) { rp.x = R.jFrom.x + (R.jTo.x - R.jFrom.x) * w; rp.z = R.jFrom.z + (R.jTo.z - R.jFrom.z) * w; }
       rp.y = damp(rp.y, groundUnder(rp.x, rp.z, rp.y + 3), 14, dt); // (the clip carries the rise + fall)
       if (u >= k1 && !R.hitDone) { R.hitDone = true; const p = rp.clone().setY(rp.y + .4); robotCrush(R, rp.x, rp.z, 2.6);
-        explode(p, 2.6, 1, 1, false, 'boom', 'robot'); shake = Math.max(shake, .5); sfxSet('slam', .8, .6, .7);
+        explode(p, 2.6, 1, 1, false, 'boom', 'robot'); shk('misc', .5); sfxSet('slam', .8, .6, .7);
         if (Math.hypot(P.pos.x - rp.x, P.pos.z - rp.z) < 4.5 && !P.kd) { const k = P.pos.clone().sub(rp).setY(0).normalize(); P.vel.x += k.x * 11; P.vel.z += k.z * 11; P.vel.y = Math.max(P.vel.y, 7); P.grounded = false; P.blastT = .4; P.hitT = .55; P.hitKind = 'melee'; P.hitN++; P.hitDmg = Math.max(P.hitDmg || 0, 3); } }
       if (u > Math.min(.95, (ROBOANIM.jk ? ROBOANIM.jk[1] : .55) + .12)) { R.act = null; R.hitDone = false; } }
     else if (R.act === 'laser') { R.at += dt; const t = R.at, eye = R.eye.getWorldPosition(new THREE.Vector3());
@@ -856,7 +856,7 @@ function robotCrush(R, x, z, r = 1.3) {
     if (Math.hypot((i + .5) * CELL - x, (k + .5) * CELL - z) > r) continue;
     for (let j = Math.max(0, Math.floor(y0 / CELL)); j <= Math.floor(y1 / CELL) && n < ROBOT.crush; j++) { const cl = cells.get(key(i, j, k)); if (!cl) continue;
       touched.add(cl.sid); spawnDebris((i + .5) * CELL, (j + .5) * CELL, (k + .5) * CELL, Math.sin(R.yaw) * rand(3, 7) + rand(-2, 2), rand(2, 6), Math.cos(R.yaw) * rand(3, 7) + rand(-2, 2), cl.color, CELL * rand(.5, .85), rand(2.5, 4.5), 8, cl.fam); removeCell(cl); n++; } }
-  if (touched.size) { collapse(touched); markHit(touched); cellsDirty(); shake = Math.max(shake, .12);
+  if (touched.size) { collapse(touched); markHit(touched); cellsDirty(); shk('misc', .12);
     // (build 125, his: "when he breaks through walls it should make a noise -- like he's breaking through walls") a stone-break CRASH (at most every .3 s),
     // louder the more came down; a big breach adds the cave-in rumble
     const near = 1 - clamp(Math.hypot(player.pos.x - x, player.pos.z - z) / 40, 0, 1);
@@ -872,7 +872,7 @@ function updateBolts(dt) { const P = player;
     B.m.scale.setScalar(.85 + .3 * Math.sin(B.t * 40)); puff(p.clone(), B.v.clone().multiplyScalar(-.08), .35, .3, .05, facE(0xffb0f0), facE(0xff2090), true, .9, 2);
     const hitP = P.pos.distanceTo(_v.copy(p).setY(p.y - 1)) < .9 && !P.kd, hitW = solidAt(p) || p.y < groundUnder(p.x, p.z, p.y + 1);
     if (hitP || hitW || B.t > BOLT.life) { scene.remove(B.m); BOLTS.splice(i, 1);
-      if (hitP) { const k = B.v.clone().setY(0).normalize(); P.vel.x += k.x * 7; P.vel.z += k.z * 7; P.vel.y = Math.max(P.vel.y, 4); P.grounded = false; P.blastT = .3; P.hitT = .55; P.hitN++; P.hitDmg = Math.max(P.hitDmg || 0, 2); shake = Math.max(shake, .25); }
+      if (hitP) { const k = B.v.clone().setY(0).normalize(); P.vel.x += k.x * 7; P.vel.z += k.z * 7; P.vel.y = Math.max(P.vel.y, 4); P.grounded = false; P.blastT = .3; P.hitT = .55; P.hitN++; P.hitDmg = Math.max(P.hitDmg || 0, 2); shk('hurt', .25); }
       explode(p.clone(), 1.3, .7, .6, false); } } }
 function robotLine(m, a, b) { const d = b.clone().sub(a), L = d.length(); m.position.copy(a).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(_up, d.normalize()); m.scale.set(1, L, 1); }
 // THE ROCKET FIST: the hand section flies an arc to the spot, digs in with a blast, waits, flies back and re-attaches
@@ -1039,7 +1039,7 @@ function kasaDie(K, push) {
   K.alive = false; K.G.alive = false; powerBurst(K.root.position.clone().setY(K.root.position.y + 1.4), POWER.per.kasa); const i = golems.indexOf(K.G); if (i >= 0) golems.splice(i, 1);
   const c = K.root.position.clone().setY(K.root.position.y + .55 * KASA.S);
   for (let q = 0; q < 26; q++) puff(c, new THREE.Vector3(rand(-1, 1), rand(-.4, 1.2), rand(-1, 1)).multiplyScalar(rand(3, 8)), rand(.4, .8), .5, 1.6, facE(0xe0fff4), facE(0x20e0a0), true, .95, 2.2);
-  flash.color.setHex(facE(0x40ffc0)); /* (ENEMY CYAN) */ flash.position.copy(c); flash.intensity = 50; shake = Math.max(shake, .35); sfxSet('plasmaHit', .8, .7, .85); sfxSet('boom', .5, .9, 1.05);
+  flash.color.setHex(facE(0x40ffc0)); /* (ENEMY CYAN) */ flash.position.copy(c); flash.intensity = 50; shk('misc', .35); sfxSet('plasmaHit', .8, .7, .85); sfxSet('boom', .5, .9, 1.05);
   // (build 154, his: "the first flying enemy does the same thing -- it needs to blow into pieces"): the BODY (one mesh) is CUT into chunks
   // (its triangles by sector round its axis x top / bottom, once per model -- kasaCuts) and every chunk, rock, ribbon and banner flies off
   // spinning, lands, then sinks / fizzles / dusts like the robot parts; the flames burst into green sparks.
@@ -1097,7 +1097,7 @@ function updateKasas(dt) {
     const hitP = B.p.distanceTo(P.pos.clone().setY(P.pos.y + 1)) < KASA.bolt.r && !P.kd, gnd = B.p.y < groundUnder(B.p.x, B.p.z, B.p.y + .5) + .1;
     if (hitP || gnd || B.t > KASA.bolt.life || B.dead) {
       for (let q = 0; q < 14; q++) puff(B.p, new THREE.Vector3(rand(-3, 3), rand(0, 3), rand(-3, 3)), rand(.3, .5), .35, .05, facE(0xe8fff4), facE(0x20e8a0), true, 1, 2);
-      if (hitP) { const k = B.v.clone().setY(0).normalize(); P.vel.x += k.x * KASA.bolt.push; P.vel.z += k.z * KASA.bolt.push; P.vel.y = Math.max(P.vel.y, 5); P.grounded = false; P.blastT = .35; P.hitT = .55; P.hitN++; P.hitDmg = Math.max(P.hitDmg || 0, 2); shake = Math.max(shake, .3); sfxSet('plasmaHit', .7, .9, 1.1); }
+      if (hitP) { const k = B.v.clone().setY(0).normalize(); P.vel.x += k.x * KASA.bolt.push; P.vel.z += k.z * KASA.bolt.push; P.vel.y = Math.max(P.vel.y, 5); P.grounded = false; P.blastT = .35; P.hitT = .55; P.hitN++; P.hitDmg = Math.max(P.hitDmg || 0, 2); shk('hurt', .3); sfxSet('plasmaHit', .7, .9, 1.1); }
       else sfxSet('plasmaHit', .35, 1.1, 1.3);
       kbolts.splice(i, 1); }
   }
@@ -1206,7 +1206,7 @@ function waspDie(W, push) {
   const c = W.root.position.clone().setY(W.root.position.y + .3);
   for (let q = 0; q < 16; q++) puff(c, new THREE.Vector3(rand(-4, 4), rand(-1, 4), rand(-4, 4)), rand(.3, .55), .18, .5, facE(0xfff080), facE(0xc08a10), false, .9, 2.5, -6); // ichor
   for (let q = 0; q < 10; q++) puff(c, new THREE.Vector3(rand(-6, 6), rand(0, 5), rand(-6, 6)), rand(.2, .35), .1, .02, facE(0xffffff), facE(0xffd040), true, 1, 1.5, -10);
-  sfxSet('imp_knock', .6, 1.1, 1.3, c); sfxSet('mhit', .6, .8, .95, c); shake = Math.max(shake, .12);   /* (2033) local hearing */
+  sfxSet('imp_knock', .6, 1.1, 1.3, c); sfxSet('mhit', .6, .8, .95, c); shk('misc', .12);   /* (2033) local hearing */
   // (build 153, his: "the wings come off, the body falls and then just disappears -- break it up"): it BURSTS APART. Every rigid piece
   // (wings, antennae, scythe blades, claws) and the body cut into HEAD / THORAX / ABDOMEN (each vertex goes with the bone it follows most;
   // the cut is made once per model, waspCuts) fly off with their own spin, land, and go the robot-parts way (sink / fizzle / dust).
@@ -1275,7 +1275,7 @@ function updateWasps(dt) {
       if (W.st_t > WASP.wind) { W.st = 'dive'; W.st_t = 0; W.aim = P.pos.clone().add(new THREE.Vector3(0, .9, 0)).sub(r).normalize(); W.vel.copy(W.aim).multiplyScalar(WASP.dive); sfxSet('whoosh', .5, 1.3, 1.5, r); } }   /* (2033) local hearing + the voice cap */
     else if (W.st === 'dive') { curl = 1; flapK = 1.4; angry = true; face = Math.atan2(W.aim.x, W.aim.z);
       const hb = r.clone().add(W.aim.clone().multiplyScalar(.6));
-      if (hb.distanceTo(P.pos.clone().setY(P.pos.y + .9)) < .95 && !P.kd) { const k = W.aim.clone().setY(0).normalize(); P.vel.x += k.x * WASP.push; P.vel.z += k.z * WASP.push; P.vel.y = Math.max(P.vel.y, 4.5); P.grounded = false; P.blastT = .3; P.hitT = .55; P.hitN++; P.hitDmg = Math.max(P.hitDmg || 0, 1); shake = Math.max(shake, .25); sfxSet('mhit', .7, .9, 1.1); W.st = 'recover'; W.st_t = 0; }
+      if (hb.distanceTo(P.pos.clone().setY(P.pos.y + .9)) < .95 && !P.kd) { const k = W.aim.clone().setY(0).normalize(); P.vel.x += k.x * WASP.push; P.vel.z += k.z * WASP.push; P.vel.y = Math.max(P.vel.y, 4.5); P.grounded = false; P.blastT = .3; P.hitT = .55; P.hitN++; P.hitDmg = Math.max(P.hitDmg || 0, 1); shk('hurt', .25); sfxSet('mhit', .7, .9, 1.1); W.st = 'recover'; W.st_t = 0; }
       if (W.st_t > .55 || r.y < gy + .6) { W.st = 'recover'; W.st_t = 0; } }
     else if (W.st === 'recover') { want.y = clamp((W.tgtY - r.y) * 2, -4, WASP.climb); flapK = 1.2; if (W.st_t > .8) { W.st = 'circle'; W.cd = rand(...WASP.cd); W.rad = rand(...WASP.ring); W.ang = Math.atan2(r.x - P.pos.x, r.z - P.pos.z); } }
     if (W.st !== 'dive') { W.vel.x = damp(W.vel.x, want.x, 3, dt); W.vel.z = damp(W.vel.z, want.z, 3, dt); W.vel.y = damp(W.vel.y, want.y, 3, dt); }
@@ -1360,7 +1360,7 @@ function updateGreens(dt) { const P = player;
     if (C.rest && P.pos.distanceTo(_v.copy(g.position).setY(g.position.y - .3)) < 1.6) { dropFree(g); GREENS.splice(i, 1); hpHeal(HP.max); // (build 142) the POWER OF GREEN = full health
       for (let q = 0; q < 30; q++) spark(g.position.clone().setY(g.position.y + .5), new THREE.Vector3(rand(-5, 5), rand(1, 7), rand(-5, 5)), rand(.5, .9), rand(.3, .6), 8 + Math.floor(rand(0, 4)), facE([.5, 1.7, .8]), { drag: 2, rise: -6 });
       for (let q = 0; q < 12; q++) spark(g.position.clone().setY(g.position.y + .5), new THREE.Vector3(rand(-1, 1), rand(3, 7), rand(-1, 1)), rand(.6, .9), rand(.7, 1.2), 12 + Math.floor(rand(0, 4)), facE([.4, 1.5, .6]), { drag: .6 });
-      if (!sfxSet('powerup', .8, 1.1, 1.2)) sfxPickup(); shake = Math.max(shake, .15); } }
+      if (!sfxSet('powerup', .8, 1.1, 1.2)) sfxPickup(); shk('misc', .15); } }
 }
 // ---------------------------------------------------------------- MECH-02 (his models/mech_02.glb, build 140: "hard surface... a bunch of separate
 // pieces so we can blow it apart... stand in for the golems... shoot plasma at you, or a plasma punch"). Each of its 87 Tripo pieces welded on
@@ -1428,7 +1428,7 @@ function updateMechShots(dt) { const P = player;
     const hitP = B.p.distanceTo(_v.copy(P.pos).setY(P.pos.y + .9)) < MECH2.shot.r && !P.kd, gnd = B.p.y < groundUnder(B.p.x, B.p.z, B.p.y + .5) + .05 || !!cellAt(B.p.x, B.p.y, B.p.z) || STATIC.some(S => !S.sky && B.p.x > S.min.x && B.p.x < S.max.x && B.p.y > S.min.y && B.p.y < S.max.y && B.p.z > S.min.z && B.p.z < S.max.z); /* (build 659) a bolt stops on blocks / walls */
     if (hitP || gnd || B.t > MECH2.shot.life || B.dead) {
       for (let q = 0; q < 12; q++) spark(B.p, new THREE.Vector3(rand(-4, 4), rand(0, 4), rand(-4, 4)), rand(.3, .5), rand(.3, .5), 8 + Math.floor(rand(0, 8)), facE([1.6, .6, 2]), { drag: 2.5 });
-      if (hitP) { const k = B.v.clone().setY(0).normalize(); P.vel.x += k.x * MECH2.shot.push; P.vel.z += k.z * MECH2.shot.push; P.vel.y = Math.max(P.vel.y, 4); P.grounded = false; P.blastT = .3; P.hitT = .55; P.hitN++; P.hitDmg = Math.max(P.hitDmg || 0, 1); shake = Math.max(shake, .25); sfxSet('plasmaHit', .7, .9, 1.1); }
+      if (hitP) { const k = B.v.clone().setY(0).normalize(); P.vel.x += k.x * MECH2.shot.push; P.vel.z += k.z * MECH2.shot.push; P.vel.y = Math.max(P.vel.y, 4); P.grounded = false; P.blastT = .3; P.hitT = .55; P.hitN++; P.hitDmg = Math.max(P.hitDmg || 0, 1); shk('hurt', .25); sfxSet('plasmaHit', .7, .9, 1.1); }
       mshots.splice(i, 1); } }
 }
 

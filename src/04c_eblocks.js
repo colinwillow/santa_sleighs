@@ -43,7 +43,7 @@ function ebkTick(dt) { if (!EBK.list.length && !EBK.fall.length) return; const M
   for (let q = EBK.fall.length - 1; q >= 0; q--) { const F = EBK.fall[q]; F.t += dt; F.vy -= EBK.g * dt; const y1 = F.y + F.vy * dt, fl = ebkFloor(F.x, F.z, F.y + .5);
     if (y1 - .5 <= fl || F.t > 6) { EBK.fall.splice(q, 1); const j = Math.max(0, Math.round(fl / CELL)); ebkPlace(F.i, j, F.k, F.kind);   /* LANDED: it becomes cells, with a thud */
       sfxSet('stone', .45, .7, .85); sfxSet('body', .3, .6, .7); const at = new THREE.Vector3(F.x, fl + .1, F.z); for (let s = 0; s < 10; s++) puff(at, new THREE.Vector3(rand(-3, 3), rand(.3, 1.6), rand(-3, 3)), rand(.4, .7), .35, 1.2, 0xd8c8d8, 0x6a5a70, false, .5, 2);
-      if (at.distanceTo(player.pos) < 14) shake = Math.max(shake, .06); continue; }
+      if (at.distanceTo(player.pos) < 14) shk('misc', .06); continue; }
     F.y = y1; F.a.addScaledVector(F.rot, dt); _ebE.set(F.a.x, F.a.y, F.a.z); if (n < EBK.cap) { M.setMatrixAt(n, _ebM.compose(_ebS.set(F.x, F.y, F.z), _ebQ.setFromEuler(_ebE), _ebS.clone().set(1, 1, 1))); M.setColorAt(n, _ebC.setHex(ebkCol(F.kind)).multiplyScalar(.75)); n++; } }
   M.count = Math.max(1, n); if (!n) M.setMatrixAt(0, _ebM.makeTranslation(0, -80, 0)); M.instanceMatrix.needsUpdate = true; if (M.instanceColor) M.instanceColor.needsUpdate = true;
   for (let q = EBK.list.length - 1; q >= 0; q--) { const B = EBK.list[q]; B.t += dt; let live = 0; for (const K of B.keys) if (cells.has(K)) live++;

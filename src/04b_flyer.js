@@ -125,7 +125,7 @@ function flyerDie(F, push, how) {
   while (robotBits.length > 70) { const b = robotBits.shift(); bitFree(b); }
   for (let q = 0; q < 16; q++) spark(c, new THREE.Vector3(rand(-6, 6), rand(0, 6), rand(-6, 6)), rand(.3, .55), rand(.2, .4), 8 + Math.floor(rand(0, 4)), q % 3 ? facE([2, .45, 1.6]) : facE([.5, 1.7, 2.3]), { drag: 2, rise: -6 });
   for (let q = 0; q < 6; q++) puff(c, new THREE.Vector3(rand(-2, 2), rand(.5, 2.5), rand(-2, 2)), rand(.6, 1), .2, .9, facE(0x5a5048), facE(0x2c2a28), false, .6, 1.6, .5);
-  explodeSmall(c); sfxSet('boom', .5, 1.25, 1.45); sfxSet('imp_metal', .55, .8, 1); shake = Math.max(shake, .14);
+  explodeSmall(c); sfxSet('boom', .5, 1.25, 1.45); sfxSet('imp_metal', .55, .8, 1); shk('misc', .14);
   scene.remove(F.root); skelFree(F.root); F.deadT = 0;
 }
 function fbombBlow(B) {

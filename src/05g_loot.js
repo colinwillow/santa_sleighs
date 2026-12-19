@@ -166,7 +166,7 @@ function shellShatter() { const up = gravDir(_shV.set(0, 1, 0)).clone(); _lootA.
     for (let q = 0; q < k; q++) { m.getVertexPosition(Math.floor(Math.random() * n), _shP); _shP.applyMatrix4(m.matrixWorld);
       const out = _shP.clone().sub(_lootA).normalize(); spark(_shP, out.multiplyScalar(rand(1.5, 4.5)).addScaledVector(up, rand(.5, 2)), rand(.45, .8), rand(.12, .22), 8 + (q % 4), q % 4 ? [.4, 1.8, 2.6] : [2.2, .5, 1.9], { drag: 2, rise: -4 }); }
     m.visible = false; }
-  sfxSet('imp_glass', .5, 1.1, 1.3); shake = Math.max(shake, .12); }
+  sfxSet('imp_glass', .5, 1.1, 1.3); shk('bhit', .12); }
 // the HUD chips (left, under the time buttons)
 const pwHud = document.createElement('div');
 pwHud.style.cssText = 'position:fixed;left:calc(env(safe-area-inset-left) + 12px);top:calc(var(--below, 60px) + 96px);z-index:20;pointer-events:none;display:flex;flex-direction:column;gap:5px';
@@ -426,7 +426,7 @@ function mgFlashTick(dt) { const A = MGF.m.geometry.attributes; let n = 0;
 const _mgM2 = new THREE.Matrix4(), _mgM3 = new THREE.Matrix4(), _mgC = new THREE.Color(1, .55, .2), _mgW = new THREE.Color(1, 1, 1);
 function mgSnd(ev) { if (typeof sfxMG !== 'function') return false; try { sfxMG(typeof GSYN !== 'undefined' && GSYN.on ? 's' : typeof MGSND !== 'undefined' ? MGSND.pick : undefined, ev, {}); /* (build 828) SYNTH = its synth MG */ return true; } catch (e) { return false; } }
 function mgShot(U, GN) { if (!U) return; MG.heat = Math.min(1, MG.heat + MG.heatPer); const p = U.o || U.m.position, dir = _mgV.copy(U.v).normalize().clone();
-  mgFlash(p, dir); flashLight.color.copy(_mgC); flashT = FLASH.t * 1.3; shake = Math.max(shake, .07 + .05 * MG.flashK);
+  mgFlash(p, dir); flashLight.color.copy(_mgC); flashT = FLASH.t * 1.3; shk('gun', .07 + .05 * MG.flashK);
   puff(p.clone().addScaledVector(dir, .3), dir.clone().multiplyScalar(1.5).add(new THREE.Vector3(0, .5, 0)), .35, .08, .3, 0xcfc8be, 0x7a756e, false, .35, 2.2); /* a smoke wisp */
   if (Math.random() < .8) { const P = player, r = new THREE.Vector3(-Math.cos(P.yaw), 0, Math.sin(P.yaw)), e = p.clone().addScaledVector(dir, -.55).addScaledVector(r, .08); /* brass out of the right side */
     spawnDebris(e.x, e.y, e.z, r.x * rand(2, 3.5) + rand(-.4, .4), rand(2.5, 4), r.z * rand(2, 3.5) + rand(-.4, .4), 0xd8a03a, .035, rand(1.2, 2), 14); }
@@ -470,7 +470,7 @@ function sgShot(U, GN) { if (!U) return; const d = _sgD.copy(U.v).normalize(), s
     const m = new THREE.Mesh(bulGeo, bulMat); m.position.copy(U.o); m.lookAt(U.o.clone().add(v)); m.scale.z = .7; scene.add(m);
     bullets.push({ m, o: U.o.clone(), v: v.multiplyScalar(sp * rand(.92, 1.05)), age: 0, dmg: U.dmg, dmg0: U.dmg, sg: 1, life: U.life }); }
   const k = MG.flashK; MG.flashK = 1.55; mgFlash(U.o, d); MG.flashK = k; flashLight.color.copy(_mgC); flashT = FLASH.t * 1.6;
-  shake = Math.max(shake, .3); player.recoil = Math.max(player.recoil || 0, 1.3); sfxSet('boom', .35, 1.55, 1.75); haptic(18);
+  shk('gun', .3); player.recoil = Math.max(player.recoil || 0, 1.3); sfxSet('boom', .35, 1.55, 1.75); haptic(18);
   puff(U.o.clone().addScaledVector(d, .4), d.clone().multiplyScalar(2).add(new THREE.Vector3(0, .5, 0)), .5, .12, .5, 0xcfc8be, 0x7a756e, false, .45, 2);
   SG.pumpT = 0; setTimeout(() => sfxSet('eq_rifle', .45, 1.25, 1.35), SG.pump * 1000 * .35); setTimeout(() => sfxSet('eq_rifle', .4, 1.45, 1.55), SG.pump * 1000 * .75); }
 function sgTick(dt) { for (const U of bullets) if (U.sg) { const dist = U.age * U.v.length(); U.dmg = U.dmg0 * (dist < SG.near ? 1 : Math.max(SG.floor, 1 - (dist - SG.near) / (SG.far - SG.near) * (1 - SG.floor))); }
@@ -556,7 +556,7 @@ function ptypeFire(U, from, dir, GN) { const k = PTYPE.k, D = PTYPE.D[k]; if (!D
     else if (k === 'ray') { ringFx(p, { kind: 'impact', r: .4, tint: [.6, 1.6, 1.3] }); for (let q = 0; q < 4; q++) spark(p, new THREE.Vector3(rand(-2, 2), rand(0, 2.5), rand(-2, 2)), rand(.2, .3), rand(.08, .12), q % 4, [.5, 2.2, 1.7], { drag: 2 }); } });
   if (k === 'laser') { ptBeam('beam', from, end, D.w, col, D.life, 1.2); ptBeam('beam', from, end, D.w * .4, 0xffffff, D.life, 1); }
   else if (k === 'rail') { ptBeam('beam', from, end, D.w, col, D.life * .5, 1.3); ptBeam('beam', from, end, D.w * .35, 0xffffff, D.life * .4, 1); ptBeam('helix', from, end, .07, col, D.life * 1.6, .9, rand(0, 6.28));
-    shake = Math.max(shake, D.shake); player.recoil = Math.max(player.recoil || 0, 1.4); ringFx(from.clone().addScaledVector(dir, .25), { kind: 'impact', r: .35, normal: dir, tint: [1.3, .6, 1.8] }); }
+    shk('gun', D.shake); player.recoil = Math.max(player.recoil || 0, 1.4); ringFx(from.clone().addScaledVector(dir, .25), { kind: 'impact', r: .35, normal: dir, tint: [1.3, .6, 1.8] }); }
   else if (k === 'ray') { const L = from.distanceTo(end); for (const r of [0, Math.PI / 2]) ptBeam('wave', from, end, .07, col, D.life, 1, r); ptBeam('beam', from, end, D.w * .5, 0xd8fff4, D.life * .8, .8);
     for (let q = 1; q <= 3; q++) ringFx(from.clone().addScaledVector(dir, Math.min(L, 1.2) * q / 3 + .2), { kind: 'impact', r: .18 + q * .06, T: .16, normal: dir, tint: [.5, 1.6, 1.3] }); }
   return true; }
@@ -676,7 +676,7 @@ function lootTake(D) { const P = player; let txt = '', c = LOOT.col[D.sub || D.t
 // ---- the break: a hit-stop beat, more debris in its colours, a crack + thud, then the roll (called from smashProp for every loot crate / stack / tank)
 const LBRK = { crate: [0xff9a2a, 0xffc060, 0x3a2a1a, 0x24222a], tank: [0xa0204c, 0xff3ab0, 0x3a3a44, 0xd08a2a] };
 function lootBreak(R) { const big = R.id === 'crates' || R.id === 'tank', cols = R.id === 'tank' ? LBRK.tank : LBRK.crate;
-  HST.t = Math.max(HST.t, big ? .085 : .065); shake = Math.max(shake, big ? .26 : .2); haptic(24);
+  HST.t = Math.max(HST.t, big ? .085 : .065); shk('misc', big ? .26 : .2); haptic(24);
   for (let q = 0; q < 14; q++) spawnDebris(R.c.x + rand(-.3, .3), R.c.y + rand(-.2, .3), R.c.z + rand(-.3, .3), rand(-5, 5), rand(4, 9), rand(-5, 5), pickOf(Math.random, cols), rand(.06, .16), rand(2, 3.5), 14);
   for (let q = 0; q < 10; q++) puff(R.c.clone(), new THREE.Vector3(rand(-5, 5), rand(1, 5), rand(-5, 5)), rand(.15, .3), .1, .02, 0xffffff, cols[q % 2], true, 1, 2, -6);
   sfxSet('crash', .45, 1.05, 1.25); sfxSet('body', .5, .7, .85); sfxCrateOpen(); /* (build 375) the latch + hiss + reveal sparkle */
@@ -787,7 +787,7 @@ function pickSplash(p, col = 0x40e8ff) { const c = new THREE.Color(col), cs = [c
     spark(p, v, rand(.3, .45), rand(.14, .24), 8 + (q % 4), cs, { drag: 3.5 }); }
   for (let q = 0; q < 10; q++) spark(p, up.clone().multiplyScalar(rand(2, 5)).add(new THREE.Vector3(rand(-1.5, 1.5), rand(-1, 1), rand(-1.5, 1.5))), rand(.25, .45), rand(.1, .2), q % 4, [.6, 2, 2.4], { drag: 2.5, rise: -3 });
   ringFx(p, { kind: 'shock', r: 1.05, T: .42, normal: up, tint: [.75 + c.r * .5, .75 + c.g * .5, .75 + c.b * .5], sparks: 0 }); /* (build 449) the shared ring (03c), flat round the socket */
-  sfxSet('clang', .32, 1.5, 1.7); sfxSet('ping', .3, 1.7, 1.9); shake = Math.max(shake, .12); haptic(22); }
+  sfxSet('clang', .32, 1.5, 1.7); sfxSet('ping', .3, 1.7, 1.9); shk('bhit', .12); haptic(22); }
 function pickJet(J) { // from updateJet (09): true = the flourish has it (fuel on arrival)
   if (!PFL.on) return false; const rec = RECS[charId]; try { jetMount(rec); } catch (e) {} const R = JETPK.root;
   if (!R) { const m = skClone(J.m); m.position.copy(J.m.position); m.scale.copy(J.m.scale); scene.add(m); pickFly(m, pfSock.back, () => { JET.fuel = JET.max; sfxPickup(); }, { shrink: .6 }); return true; }
@@ -797,7 +797,7 @@ function pickJet(J) { // from updateJet (09): true = the flourish has it (fuel o
   R.updateMatrixWorld(true); const m = skClone(R); m.matrixAutoUpdate = true; m.visible = true; m.traverse(o => { o.visible = true; });
   const tp = new THREE.Vector3(), tq = new THREE.Quaternion(), ts = new THREE.Vector3(); R.matrixWorld.decompose(tp, tq, ts);
   m.position.copy(J.m.position); m.quaternion.copy(tq); m.scale.copy(ts).multiplyScalar(1.5); scene.add(m);
-  const F = pickFly(m, (out) => out.setFromMatrixPosition(JETPK.root.matrixWorld), () => { JET.fuel = JET.max; if (JETPK.root) JETPK.root.visible = true; sfxPickup(); shake = Math.max(shake, .1); }, { shrink: 1 });
+  const F = pickFly(m, (out) => out.setFromMatrixPosition(JETPK.root.matrixWorld), () => { JET.fuel = JET.max; if (JETPK.root) JETPK.root.visible = true; sfxPickup(); shk('misc', .1); }, { shrink: 1 });
   F.seek = true; F.mount = true; F.v = new THREE.Vector3(0, 0, 0); F.T = 9; F.ts0 = m.scale.clone();
   /* (852) the flight's fixed frame: start pose, the ONE flip axis (horizontal, across its line of travel), its duration */
   F.p0 = m.position.clone(); F.q0 = tq.clone(); const dir = tp.clone().sub(F.p0); dir.y = 0; if (dir.lengthSq() < 1e-4) dir.set(1, 0, 0); dir.normalize();
@@ -1209,7 +1209,7 @@ function gunDup(g) { const S = LOAD.slots; if ((g === 'pistol' || g === 'uzi' ||
 function dupAmmo(D) { const i = drops.indexOf(D); if (i < 0) return; drops.splice(i, 1); D.dupFly = true; if (D.rim) D.rim.uRim.value = 0; if (D.hull) for (const h of D.hull) h.visible = false;
   const g = D.sub, col = 0xffc23a; sfxSet('whoosh', .35, 1.3, 1.45);
   pickFly(D.m, pfSock.hand, () => { let n = 0; if (g in AMMO) { n = Math.min(AMMO_MAX[g] - AMMO[g], AMMO_GIVE[g] * 2); AMMO[g] += n; ammoHud(); }
-    pfSock.hand(_pfB); ringFx(_pfB.clone(), { kind: 'impact', r: .35, tint: [2.2, 1.5, .4] }); shake = Math.max(shake, .08); haptic(18);
+    pfSock.hand(_pfB); ringFx(_pfB.clone(), { kind: 'impact', r: .35, tint: [2.2, 1.5, .4] }); shk('bhit', .08); haptic(18);
     sfxSet('clang', .3, 1.5, 1.7); dupPayout(n); const name = AMMO_NAME[g] || (GB && GB.gunName && GB.gunName[g]) || g.toUpperCase();
     lootToast(g in AMMO ? '+' + n + ' ' + name + ' AMMO' + (n === 0 ? ' (FULL)' : '') : name + ' \u2713 (NO AMMO TO FILL)', col); dupPop(g, g in AMMO ? '+' + n : '\u2713'); }, { col, flips: 2, shrink: .5, h: 1.3 }); }
 /* the payout: a ratchet roll (clicks speeding up, a reel), then the casino coins + bell (06 sfxVolt big) */
@@ -1503,7 +1503,7 @@ function rktTick(dt) { const P = player; if (P.dlaunch) { P.dlT = (P.dlT || 0) +
       rkfTick(P, dt, k, true); rklTick(P, dt, !!RKT.fullFx); if (!rkfOn() && (RKT.ringT -= dt) <= 0) { RKT.ringT = .16 - .08 * k; ringFx(P.pos.clone().setY(P.pos.y + .05).addScaledVector(RKT.aimS, .25 + .35 * k), { kind: 'pulse', r: 1.6 - 1.1 * k, normal: new THREE.Vector3(0, 1, 0).addScaledVector(RKT.aimS, .45).normalize(), tint: [1.2 + k, .6 + 1.2 * k, 2.4] }); }   /* (aim) the rings slide + tilt toward it */
       if (!rkfOn() && Math.random() < .5 + k) { const a = rand(0, 6.283), r = rand(.3, .7); spark(P.pos.clone().add(new THREE.Vector3(Math.cos(a) * r, rand(0, .4), Math.sin(a) * r)), new THREE.Vector3(-Math.cos(a) * r * 2, rand(2, 4) + 4 * k, -Math.sin(a) * r * 2), rand(.25, .45), rand(.08, .14) + .06 * k, 8 + Math.floor(rand(0, 4)), [.8 + k, 1.4 + .8 * k, 2.4], { drag: 2 }); }
       if ((RKT.sndT = (RKT.sndT || 0) - dt) <= 0) { RKT.sndT = RKT.fullFx ? .2 : .14; sfxSet('powerup', (.12 + .2 * k) * (RKT.fullFx ? .55 : 1), .6 + .9 * k, .65 + .9 * k); } /* (1059) after FULL the whine settles: a steady, quieter hold tone */
-      if (k >= 1 && !RKT.fullFx) { RKT.fullFx = true; RKT.fullN = (RKT.fullN || 0) + 1; try { RKT.fullAC = AC ? AC.state : 'none'; } catch (e) { RKT.fullAC = '?'; } if (rkfOn()) rkfFlash(P.pos.clone().setY(P.pos.y + 1.05), 2.6); else ringFx(P.pos.clone().setY(P.pos.y + .1), { kind: 'shock', r: 1.4, normal: new THREE.Vector3(0, 1, 0), tint: [2.4, 2.2, 1] }); if (SLAMCUE.mode === 'NEW') { if (!(typeof sfxChargeClick === 'function' && CCLK.mode === 'NEW' && sfxChargeClick()) && !sfxSet('fc_revolver', SLAMCUE.vol, .99, 1.01)) rktFull(() => sfxFullCharge(() => sfxSet('ui', .6, 1.6, 1.7))); RKT.sndT = SLAMCUE.hush; rklStart(); haptic(35); } else { rktFull(() => sfxFullCharge(() => sfxSet('ui', .6, 1.6, 1.7))); haptic(20); } shake = Math.max(shake, .08); } /* (1059) the FULL-CHARGE CLINK (06) */
+      if (k >= 1 && !RKT.fullFx) { RKT.fullFx = true; RKT.fullN = (RKT.fullN || 0) + 1; try { RKT.fullAC = AC ? AC.state : 'none'; } catch (e) { RKT.fullAC = '?'; } if (rkfOn()) rkfFlash(P.pos.clone().setY(P.pos.y + 1.05), 2.6); else ringFx(P.pos.clone().setY(P.pos.y + .1), { kind: 'shock', r: 1.4, normal: new THREE.Vector3(0, 1, 0), tint: [2.4, 2.2, 1] }); if (SLAMCUE.mode === 'NEW') { if (!(typeof sfxChargeClick === 'function' && CCLK.mode === 'NEW' && sfxChargeClick()) && !sfxSet('fc_revolver', SLAMCUE.vol, .99, 1.01)) rktFull(() => sfxFullCharge(() => sfxSet('ui', .6, 1.6, 1.7))); RKT.sndT = SLAMCUE.hush; rklStart(); haptic(35); } else { rktFull(() => sfxFullCharge(() => sfxSet('ui', .6, 1.6, 1.7))); haptic(20); } shk('gun', .08); } /* (1059) the FULL-CHARGE CLINK (06) */
       return; }
     /* RELEASED */ const k = Math.min(1, RKT.c / RKT.full); RKT.c = 0; RKT.fullFx = false; if (k * RKT.full < RKT.min) { P.hrdT = Math.min(P.hrdT, P.hlRise); return; } /* a cancel EASES back up (the kneel's .3 s rise), never a pop */ P.hrdT = 0; rktLaunch(P, k, rktWish(new THREE.Vector3())); /* the left stick AT the release: held = the directional launch */ return; }
   if (hold && P.grounded && !rktBusy(P) && !(P.hrdT > 0)) { /* START: her hard-landing kneel, no landing FX */ RKT.aimS.set(0, 0, 0); RKT.c = 1e-4; RKT.ringT = 0; RKT.settled = false; const holdT = 9; P.hlInT = RKT.inT; P.hlDip = RKT.dip; P.hlHold = holdT; P.hlRise = .3; P.hlDur = P.hlInT + holdT + P.hlRise; P.hrdT = P.hlDur; P.hlK = 1; P.frollT = 0; sfxSet('mhit', .25, .55, .6); }
@@ -1538,7 +1538,7 @@ function rktLaunch(P, k, dir) { RKT.hits = 0; RKT.blocks = 0; const full = k >= 
   if (RKTB.on) { try { const R = RKTB.r0 + RKTB.r1 * k; RKTB.cells0 = typeof cells !== 'undefined' ? cells.size : 0; explode(P.pos.clone().setY(P.pos.y - RKTB.dy), R, .55 + .55 * k, 0, false, 'boom'); RKTB.last = { R: +R.toFixed(2), carved: RKTB.cells0 - (typeof cells !== 'undefined' ? cells.size : 0) }; } catch (e) { RKTB.err = String(e); } }
   ringFx(P.pos.clone().setY(P.pos.y + .08), { kind: 'shock', r: 1.6 + 2.2 * k, normal: new THREE.Vector3(0, 1, 0), tint: [2.2, 1.6, .8] });
   const g = P.pos.clone().setY(P.pos.y + .1); for (let q = 0; q < 16 + 18 * k; q++) { const a = q / (16 + 18 * k) * 6.283, sp = rand(5, 9) * (1 + k * .6); puff(g, new THREE.Vector3(Math.sin(a) * sp, rand(0, .5), Math.cos(a) * sp), rand(.3, .5), .3, 1 + k * .8, facH(0xfff0e0), facH(0x806a5a), true, .85, 2.4); }
-  shake = Math.max(shake, .2 + .35 * k); sfxThud(); sfxSet('land', .9, .55, .62); sfxSet('whoosh', .6, .7, .8); if (full) sfxSet('boom', .7, .8, .9); haptic(full ? 40 : 20);
+  shk('boost', .2 + .35 * k); sfxThud(); sfxSet('land', .9, .55, .62); sfxSet('whoosh', .6, .7, .8); if (full) sfxSet('boom', .7, .8, .9); haptic(full ? 40 : 20);
   if (DL.on && dir && Math.hypot(dir.x, dir.z) > DL.dead) { const A = DL.ang * Math.PI / 180, R = DL.range * (.25 + .75 * k), g = GRAV * (typeof gravMul === 'function' ? gravMul(1) : 1), fk = 1 + 1 / Math.sqrt(MV.fallK || 1),
       sp = Math.sqrt(R * g / (Math.sin(A) * Math.cos(A) * fk)), h = Math.hypot(dir.x, dir.z), ux = dir.x / h, uz = dir.z / h;
     { const t = _rkLT.set(ux, 0, uz).addScaledVector(N, -(ux * N.x + uz * N.z)); if (t.lengthSq() < 1e-4) t.set(ux, 0, uz); t.normalize(); P.vel.copy(t).multiplyScalar(sp * Math.cos(A)).addScaledVector(N, sp * Math.sin(A)); }   /* (1874) the stick's direction laid onto the surface, the climb off it */ P.yaw = Math.atan2(ux, uz); P.dlaunch = true; P.dlT = 0; DL.last = { k: +k.toFixed(2), sp: +sp.toFixed(1), R: +R.toFixed(1), from: [+P.pos.x.toFixed(1), +P.pos.z.toFixed(1)], dir: [+ux.toFixed(2), +uz.toFixed(2)] }; RKT.aimLast = null; }
@@ -1578,10 +1578,10 @@ function rktRise(P, dt) { const S = RKT.st; S.t += dt; if ((P.grounded && S.t > 
   /* BLOCKS: through the ceiling */ { const Rb = R + RKT.blockR, touched = new Set(); for (let i = Math.floor((x - Rb) / CELL); i <= Math.floor((x + Rb) / CELL); i++) for (let j = Math.max(0, Math.floor(y0 / CELL)); j <= Math.floor((y1 + .3) / CELL); j++) for (let k = Math.floor((z - Rb) / CELL); k <= Math.floor((z + Rb) / CELL); k++) {
       const cl = cells.get(key(i, j, k)); if (!cl) continue; const cx = (i + .5) * CELL, cz = (k + .5) * CELL; if (Math.hypot(cx - x, cz - z) > Rb + CELL * .5) continue;
       touched.add(cl.sid); for (let q = 0; q < 2; q++) spawnDebris(cx, (j + .5) * CELL, cz, rand(-3, 3), rand(4, 9), rand(-3, 3), cl.color, CELL * rand(.25, .5), rand(2, 4), 10, cl.fam); try { lootCell(cl, cx, (j + .5) * CELL, cz); } catch (e) {} removeCell(cl); nb++; }
-    if (touched.size) { collapse(touched); markHit(touched); cellsDirty(); shake = Math.max(shake, .16); sfxSet('stone', .55, .9, 1.05); RKT.blocks = (RKT.blocks || 0) + nb; P.vel.y = Math.max(P.vel.y * .97, RKT.vMin); } }
+    if (touched.size) { collapse(touched); markHit(touched); cellsDirty(); shk('misc', .16); sfxSet('stone', .55, .9, 1.05); RKT.blocks = (RKT.blocks || 0) + nb; P.vel.y = Math.max(P.vel.y * .97, RKT.vMin); } }
   try { if (typeof missiles !== 'undefined') for (let i = missiles.length - 1; i >= 0; i--) { const M = missiles[i], mp = M.m && M.m.position; if (mp && Math.hypot(mp.x - x, mp.z - z) < RKT.mslR && mp.y > y0 - 1 && mp.y < y1 + 1.5) { mslBoom(M, i, 'rocket'); RKT.msl = (RKT.msl || 0) + 1; } } } catch (e) {}
   if (kick) { S.kicks = (S.kicks || 0) + 1; if (S.kicks <= 3) { P.vel.y = Math.max(P.vel.y, RKT.kick * (.6 + .4 * S.k)); P.jumps = 0; }
-    try { smashSheet(smHit(), kick.clone(), { size: 1.6 + .6 * S.k }); } catch (e) {} ringFx(kick.clone(), { kind: 'impact', r: .9, tint: cosC('melee', [2.4, 1.8, .6]) }); sfxSet('mhit', .75, .85, 1); shake = Math.max(shake, .25); try { HST.t = Math.max(HST.t, .05 + .04 * S.k); } catch (e) {} } }
+    try { smashSheet(smHit(), kick.clone(), { size: 1.6 + .6 * S.k }); } catch (e) {} ringFx(kick.clone(), { kind: 'impact', r: .9, tint: cosC('melee', [2.4, 1.8, .6]) }); sfxSet('mhit', .75, .85, 1); shk('melee', .25); try { HST.t = Math.max(HST.t, .05 + .04 * S.k); } catch (e) {} } }
 /* THE UPPERCUT POSE (every hero, after the mixer: 10_update calls it after the arm IK): while the capsule is live, the RIGHT fist drives straight up overhead
    (two-bone IK: the hand over the shoulder at RKT.armUp of the arm's length, a touch forward), the LEFT arm tucks to the chest, and her body twists a spiral
    (yaw RKT.spin turns over the rise). Eased in over .08 s and out as the rise ends */
