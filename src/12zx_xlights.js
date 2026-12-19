@@ -12,7 +12,7 @@
 //       taken out of the scene or hidden hides its strings). scheme: 'classic' | 'warm' | 'candy' | 'blue' | [hex, hex, ...]. spacing: m between bulbs
 //       (.25). sag: m the string dips between two points (.06). house: any key -- the house this string belongs to, for setState (default: its own id).
 //   XLIGHTS.remove(id) / XLIGHTS.removeHouse(house)
-//   XLIGHTS.setState(house, state)   'on' | 'off' | 'safe' | 'sieged' | 'cursed' | 'delivered'   (XLIGHTS.stateOf(house))
+//   XLIGHTS.setState(house, state)   'on' | 'off' | 'safe' | 'sieged' | 'cursed' | 'delivered'   (XLIGHTS.stateOf(house); clearState(house) = back to automatic)
 //   XLIGHTS.cityHouse(sid) -> the house key of a city building (its structure id), so a lane can set the state of a building it found by sid
 // THE STATES (slice 3 sets them on the city's houses on its own): SAFE = steady warm, no twinkle (deliver here) | SIEGED = half the bulbs dead and spitting
 // sparks, the rest flickering red | CURSED = sickly green / purple, a slow evil pulse rolling along the string | DELIVERED = the string lights up bulb by bulb
@@ -24,6 +24,7 @@ const XL = { on: (() => { try { return localStorage.getItem('santa.xlights') !==
   schemeN: { classic: 0, warm: 1, candy: 2, blue: 3 },
   schemeW: [.5, .25, .15, .1],   /* how often each scheme is picked for a city house (classic RGW, warm white, candy, classic + blue) */
   ST: { on: 0, off: 1, safe: 2, sieged: 3, cursed: 4, delivered: 5 },
+  auto: true, autoMs: 1000, siegeR: 8, cursedP: .07, manual: new Set(), lastAuto: 0, autoN: {},   /* SLICE 3: the city's houses pick their own state (xlAuto) */
   sets: new Map(), ext: new Map(), state: new Map(), extId: 1, n: 0, dirty: false, t: 0, last: 0, scans: 0, mesh: null };
 const XLU = { uT: { value: 0 }, uNight: { value: 0 }, uK: { value: 1 }, uS: { value: new THREE.Vector2(XL.size, XL.sizeFar) } };
 { const N = XL.cap, g = new THREE.InstancedBufferGeometry(), P = new THREE.PlaneGeometry(1, 1); g.index = P.index; g.setAttribute('position', P.attributes.position);
@@ -68,7 +69,8 @@ function xlString(sid, set) { const out = []; let jMin = 1e9, jMax = -1e9;
         out.push(x, y, z, pal[((Math.round(along * XL.per) % pal.length) + pal.length) % pal.length], xlHash(x * 3.1 + z * 7.7 + y)); } } }
   return out; }
 function xlScan() { if (typeof structs === 'undefined' || (typeof GF !== 'undefined' && GF.local)) return; let ch = false;
-  for (const [sid, set] of structs) { const S = XL.sets.get(sid); if (S && S.size === set.size) continue; XL.sets.set(sid, { size: set.size, b: xlString(sid, set) }); ch = true; }
+  for (const [sid, set] of structs) { const S = XL.sets.get(sid); if (S && S.size === set.size) continue; const b = xlString(sid, set); let cx = 0, cz = 0;
+    for (let q = 0; q < b.length; q += 5) { cx += b[q]; cz += b[q + 2]; } const nb = b.length / 5; XL.sets.set(sid, { size: set.size, b, cx: nb ? cx / nb : 0, cz: nb ? cz / nb : 0 }); ch = true; }
   for (const sid of XL.sets.keys()) if (!structs.has(sid) || !structs.get(sid).size) { XL.sets.delete(sid); ch = true; }
   if (ch) XL.dirty = true; XL.scans++; }
 /* an API string: its bulbs laid along the polyline (local to its parent when it has one) */
@@ -92,7 +94,24 @@ function xlFollow() { for (const E of XL.ext.values()) { if (!E.parent) continue
 function xlTick(dt) { if (!XL.mesh) return; XL.mesh.visible = XL.on && !(typeof selecting !== 'undefined' && selecting); if (!XL.mesh.visible) return;
   XL.t += dt; XLU.uT.value = XL.t; XLU.uNight.value = typeof TIME !== 'undefined' ? TIME.f : 1;
   const now = performance.now(); if (now - XL.last > XL.scanMs) { XL.last = now; try { xlScan(); } catch (e) { console.warn('xlights', e); } }
+  if (XL.auto && now - XL.lastAuto > XL.autoMs) { XL.lastAuto = now; try { xlAuto(); } catch (e) { console.warn('xlights auto', e); } }
   if (XL.ext.size) try { xlFollow(); } catch (e) {} if (XL.dirty) xlUpload(); }
+/* SLICE 3, LIGHTS SAY WHAT A HOUSE IS (once a second, from this part only -- no other lane's file edited, every read typeof-guarded):
+   SAFE / DELIVERED = lane E's safe houses (12w SAFEH: every lit structure whose centre is inside a record's footprint takes it; R.done = delivered, on this phone
+   or sent by another: 'dv'); SIEGED = any house with a live SNOWMAN within XL.siegeR m (04d G.snow); CURSED = a fixed XL.cursedP share of the other houses, picked
+   by a hash of the house's position (the same houses on every phone); the rest plain twinkling. A state set through XLIGHTS.setState is MANUAL: auto never
+   overrides it. Versus (DESIGN.md Naughty vs Nice: lit vs dark) can set states the same way. */
+function xlAutoSet(h, s) { if (XL.manual.has(h)) return; const cur = XL.state.get(h); if (s === 0) { if (cur) { XL.state.delete(h); XL.dirty = true; } return; } if (cur && cur.s === s) return; XL.state.set(h, { s, t: XL.t }); XL.dirty = true; }
+function xlAuto() { const want = new Map(), n = { safe: 0, delivered: 0, sieged: 0, cursed: 0 };
+  try { if (typeof SAFEH !== 'undefined') for (const R of SAFEH) { if (R.x0 == null) continue; const s = R.done ? XL.ST.delivered : XL.ST.safe;
+      for (const [sid, S] of XL.sets) if (S.b.length && S.cx >= R.x0 - .3 && S.cx <= R.x1 + .3 && S.cz >= R.z0 - .3 && S.cz <= R.z1 + .3) want.set(sid, s); } } catch (e) {}
+  let snow = []; try { if (typeof golems !== 'undefined') snow = golems.filter(G => G && G.alive && G.snow && G.pos); } catch (e) {}
+  for (const [sid, S] of XL.sets) { if (!S.b.length) continue; let s = want.get(sid);
+    if (s == null && snow.length) for (const G of snow) if (Math.hypot(G.pos.x - S.cx, G.pos.z - S.cz) < XL.siegeR) { s = XL.ST.sieged; break; }
+    if (s == null && xlHash(Math.round(S.cx / 2) * 73.1 + Math.round(S.cz / 2) * 151.7) < XL.cursedP) s = XL.ST.cursed;
+    if (s == null) s = 0; xlAutoSet('sid:' + sid, s); for (const k in n) if (s === XL.ST[k]) n[k]++; }
+  for (const h of [...XL.state.keys()]) if (h.startsWith('sid:') && !XL.sets.has(+h.slice(4)) && !XL.manual.has(h)) XL.state.delete(h);
+  XL.autoN = n; }
 /* ticked once a frame from the backdrop tick (00c cybTick, lane C's own part) */
 const XLIGHTS = window.XLIGHTS = {
   addString(points, o = {}) { const id = XL.extId++, pts = (points || []).map(p => Array.isArray(p) ? [+p[0], +p[1], +p[2]] : [p.x, p.y, p.z]);
@@ -100,11 +119,12 @@ const XLIGHTS = window.XLIGHTS = {
     xlLay(E); XL.ext.set(id, E); XL.dirty = true; return id; },
   remove(id) { if (XL.ext.delete(id)) XL.dirty = true; },
   removeHouse(house) { for (const [id, E] of XL.ext) if (E.house === house) XL.ext.delete(id); XL.dirty = true; },
-  setState(house, state) { const s = typeof state === 'number' ? state : XL.ST[String(state).toLowerCase()]; if (s == null) return; const cur = XL.state.get(house);
+  setState(house, state) { const s = typeof state === 'number' ? state : XL.ST[String(state).toLowerCase()]; if (s == null) return; XL.manual.add(house); const cur = XL.state.get(house);
     if (cur && cur.s === s) return; XL.state.set(house, { s, t: XL.t }); XL.dirty = true; },
+  clearState(house) { XL.manual.delete(house); XL.state.delete(house); XL.dirty = true; },   /* back to automatic */
   stateOf(house) { const c = XL.state.get(house); return c ? Object.keys(XL.ST).find(k => XL.ST[k] === c.s) : 'on'; },
   cityHouse: sid => 'sid:' + sid,
   schemes: Object.keys(XL.schemeN), states: Object.keys(XL.ST) };
-setTimeout(() => { if (window.JAX) window.JAX.XL = Object.assign(XL, { api: XLIGHTS, stat: () => ({ bulbs: XL.n, houses: [...XL.sets.values()].filter(S => S.b.length).length, strings: XL.ext.size, states: XL.state.size, scans: XL.scans }) });
+setTimeout(() => { if (window.JAX) window.JAX.XL = Object.assign(XL, { api: XLIGHTS, stat: () => ({ bulbs: XL.n, houses: [...XL.sets.values()].filter(S => S.b.length).length, strings: XL.ext.size, states: XL.state.size, auto: XL.autoN, scans: XL.scans }) });
   if (typeof perfRow !== 'function') return; const b = document.createElement('button'), l = () => b.textContent = 'XMAS LIGHTS: ' + (XL.on ? 'ON (' + XL.n + ' bulbs, 1 draw)' : 'OFF'); l(); setInterval(l, 3000);
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); XL.on = !XL.on; l(); try { localStorage.setItem('santa.xlights', XL.on ? '1' : '0'); } catch (er) {} }); perfRow('LOOK', b); }, 0);
