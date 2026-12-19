@@ -85,7 +85,7 @@ function cybLights(P) { const g = new THREE.BufferGeometry(), ph = new Float32Ar
       for (const g of part) { g.rotateY(bear + Math.PI); g.translate(x0, 84, z0); F.push(g); } }
     const fl = new THREE.Mesh(mergeGeometries(F), cybMat(.1, 200)); fl.frustumCulled = false; fl.renderOrder = -3; CYB.float = fl;
     cybL[2].add(ring, band, fl); } }
-function cybTick(dt) { CYB.t += dt; CYBU.uT.value = CYB.t; try { snpTick(); } catch (e) {} cldTick(); blfTick(); sklTick(); if (WX.tick) WX.tick(dt); if (WX.gtick) WX.gtick(dt); if (BACKDROP !== 'CYBER' && BACKDROP !== 'HORIZON' && BACKDROP !== 'SKYLINE') return;
+function cybTick(dt) { CYB.t += dt; CYBU.uT.value = CYB.t; try { snpTick(); } catch (e) {} if (typeof xlTick === 'function') try { xlTick(dt); } catch (e) {} /* (12zx) the Christmas lights */ cldTick(); blfTick(); sklTick(); if (WX.tick) WX.tick(dt); if (WX.gtick) WX.gtick(dt); if (BACKDROP !== 'CYBER' && BACKDROP !== 'HORIZON' && BACKDROP !== 'SKYLINE') return;
   cybL.forEach((g, i) => { const s = CYB.par[i], cl = CYB.parMax[i]; let ox = -camera.position.x * s, oz = -camera.position.z * s; const d = Math.hypot(ox, oz); if (d > cl) { ox *= cl / d; oz *= cl / d; }
     g.position.set(camera.position.x + ox, 0, camera.position.z + oz); });
   if (CYB.ring) { CYB.ring.rotation.z = .18 + CYB.t * .012; /* a slow turn about its own axis (~9 min a revolution) */ CYB.band.rotation.z = CYB.ring.rotation.z; CYB.float.position.y = Math.sin(CYB.t * .12) * 3; } }
