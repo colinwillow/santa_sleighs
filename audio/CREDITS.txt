@@ -167,3 +167,12 @@ rs_pop    -- the same pack (balloon_pop: 'Balloon pop' by Gniffelbaf), CC0: cut 
 - majia_scene.mp3 / majia_simple.mp3 (the STUDIO MAJIA boot sting's sound, splash.js): mixed offline from CC0 recordings already credited here --
   mech_conv_loop (the room hum, slowed .5x), k_swoosh_1 (the bolt), impact_thud_a_1 + imp_glass_hit_01 (the blast, ornament glass), sl_bells_loop (the
   shimmer: Wikimedia Commons 'Sleigh bells.wav', CC0), and on THE hit impact_thud_a_1 + metal_clang_01 + pu_bell_1 / pu_bell_2 (bells). No synthesis.
+
+FRACTURE BREAK SOUNDS (lane E, src/12o_breaksnd.js) -- recorded CC0 only:
+- br_wood_1..4, br_woodfall_1..2, br_glass_1..6, br_glassfall_1..4, br_rock_1..3, br_rockfall_1..9: "75 CC0 breaking / falling / hit sfx" (bfh1_wood_breaking,
+  wood_falling, glass_breaking, glass_falling, rock_breaking, rock_falling), CC0: https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+  (mono 22 kHz, silence trimmed, levelled to -18 LUFS; .jxa packed + .mp3 for LEAN audio). Shingle clatter + ice = the rock / glass falls pitched up.
+- br_snow_1..4: "4 dry snow steps" by Iwan 'qubodup' Gabovitch (recorded in Berlin), CC0: https://opengameart.org/content/4-dry-snow-steps (the 4 steps cut apart)
+- br_snowwet_1..4: "9 wet snow steps" by qubodup, CC0: https://opengameart.org/content/9-wet-snow-steps (4 of the steps)
+- plus sets already credited above: crash / imp_rock / sw_rubble / rumble (masonry), bh_wood / imp_wood (wood), imp_glass, deb_tok, body (the landing thud),
+  ck_crunch (gingerbread, for later).
