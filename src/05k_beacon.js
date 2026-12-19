@@ -106,8 +106,8 @@ function gbHoloTick(dt) { GB.uT.value = clock; const H = GB.holo, P = player.pos
     _gbM.compose(B.p, _gbQ.identity(), _gbS.set(vis ? .9 : 0, vis ? cy - B.p.y + .32 : 0, vis ? .9 : 0)); set(H.lines, _gbM);
     _gbQ.setFromAxisAngle(_gbS.set(0, 1, 0), B.spin * .35); _gbM.compose(_gbP.set(B.p.x, cy, B.p.z), _gbQ, _gbS.set(vis ? .95 * sc : 0, vis ? .5 * sc : 0, vis ? .5 * sc : 0)); set(H.cage, _gbM);
     _gbM.compose(_gbP.set(B.p.x, cy + .23 * Math.sin(clock * 1.7 + (B.spin * .1 % 1) * 6.2832), B.p.z), _gbQ, _gbS.set(vis ? .95 * sc : 0, 1, vis ? .5 * sc : 0)); set(H.plane, _gbM); n++; }
-  for (const k of ['base', 'lines', 'cage', 'plane']) { const I = H[k]; I.count = n; I.instanceMatrix.needsUpdate = true; for (const a of ['aC', 'aK', 'aL']) I.geometry.attributes[a].needsUpdate = true; }
-  H.sky.count = ns; if (ns) { H.sky.instanceMatrix.needsUpdate = true; H.sky.geometry.attributes.aC.needsUpdate = true; H.sky.geometry.attributes.aK.needsUpdate = true; }
+  for (const k of ['base', 'lines', 'cage', 'plane']) { const I = H[k]; I.count = n; upN(I.instanceMatrix, n); for (const a of ['aC', 'aK', 'aL']) upN(I.geometry.attributes[a], n); }
+  H.sky.count = ns; if (ns) { upN(H.sky.instanceMatrix, ns); upN(H.sky.geometry.attributes.aC, ns); upN(H.sky.geometry.attributes.aK, ns); }
   /* the label */ const L = GB.lab; if (best && best.u > .35) { if (GB.labB !== best || L.style.display === 'none') { GB.labB = best; const T = GB.tier[best.gun] || 0; L.querySelector('.n').textContent = GB.gunName[best.gun] || best.gun.toUpperCase();
       const r = L.querySelector('.r'); r.textContent = GB.tierName[T]; r.style.color = GB.tierCss[T]; L.style.borderColor = GB.tierCss[T] + '99'; L.style.display = 'block';
       L.animate([{ opacity: 0, scale: '.6' }, { opacity: 1, scale: '1.08', offset: .6 }, { opacity: 1, scale: '1' }], { duration: 260, easing: 'ease-out' }); }
@@ -153,7 +153,7 @@ function gbTick(dt) { GB.beamM.uniforms.uT.value = clock; const P = player.pos, 
     _gbM.compose(B.p, _gbQ.identity(), _gbS.set(1, 1, 1)); I.ped.setMatrixAt(n, _gbM);
     _gbM.compose(_gbP.set(B.p.x, B.p.y + .12 + Math.sin(clock * 2 + B.spin) * .03, B.p.z), _gbQ.setFromAxisAngle(_gbS.set(0, 1, 0), B.spin), _gbS.setScalar(B.D ? 1 : .6)); I.cra.setMatrixAt(n, _gbM);
     _gbM.compose(_gbP.set(B.p.x, B.p.y + .05, B.p.z), _gbQ.identity(), _gbS.setScalar(far || !B.D ? (far ? 1 : .35) : 1)); I.beam.setMatrixAt(n, _gbM); n++; }
-  for (const k in I) { I[k].count = n; if (upd || n < 8) I[k].instanceMatrix.needsUpdate = true; }
+  for (const k in I) { I[k].count = n; if (upd || n < 8) upN(I[k].instanceMatrix, n); }
   if (GB.plinth === 'holo') gbHoloTick(dt); else { for (const k in GB.holo) GB.holo[k].count = 0; GB.lab.style.display = 'none'; gbShardTick(dt); } }
 /* (GUN DROPS) an enemy that dies drops a gun now and then */
 function gbKills() { if (!GB.on || GB.dropP <= 0) return; for (const G of golems) { if (G.alive || GB.seen.has(G)) continue; GB.seen.add(G); if (Math.random() < GB.dropP && G.pos) { try { const D = worldGun(gbPick(Math.random, GB.w), G.pos.clone().setY(G.pos.y + 1)); D.v.set(Math.random() - .5, 4, Math.random() - .5); } catch (e) {} } }

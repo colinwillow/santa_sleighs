@@ -36,10 +36,12 @@ function rbkBuild(A) { rbkDrop(); RBK.A = A; const sm = A.sm, W = A.W, I = A.idx
   RBK.mesh = new THREE.InstancedMesh(cellGeo, cellMat, Math.max(1, nb)); RBK.trim = new THREE.InstancedMesh(cellGeo, new THREE.MeshBasicMaterial({ toneMapped: false, fog: false }), Math.max(1, nt));
   let a = 0, b2 = 0; for (const b of RBK.B) { if (b.rim) { b.m = RBK.trim; b.idx = b2++; RBK.trim.setColorAt(b.idx, _rgbC.setHex(b.col).multiplyScalar(1.8)); } else { b.m = RBK.mesh; b.idx = a++; RBK.mesh.setColorAt(b.idx, _rgbC.setHex(b.col)); } }
   for (const m of [RBK.mesh, RBK.trim]) { m.frustumCulled = false; m.castShadow = false; m.receiveShadow = true; scene.add(m); }
-  RBK.tris = RBK.B.length * (cellGeo.index ? cellGeo.index.count : cellGeo.attributes.position.count) / 3; RBK.draws = 2; rbkPose(); rbkShow(); }
+  RBK.tris = RBK.B.length * (cellGeo.index ? cellGeo.index.count : cellGeo.attributes.position.count) / 3; RBK.draws = 2; RBK.sig = NaN; rbkPose(); rbkShow(); }
 function rbkBones() { const A = RBK.A; return A && A.sm.skeleton ? A.sm.skeleton.bones : []; }
 /* every block posed from its bone each frame (its grow scale for the regrow pop) */
-function rbkPose() { const bones = rbkBones(); for (const b of RBK.B) { if (b.bi >= 0) _rgbM.multiplyMatrices(bones[b.bi].matrixWorld, b.off); else _rgbM.copy(b.off);
+function rbkPose() { const bones = rbkBones(); let sig = RBK.lost * 7.31; for (const b of RBK.B) if (b.grow < 1) sig += b.grow; for (let i = 0; i < bones.length; i++) { const e = bones[i].matrixWorld.elements; sig += (e[12] + e[13] * 1.7 + e[14] * 2.3 + e[0] + e[5] * 1.3 + e[10] * 1.9 + e[1] * 3.1 + e[8] * 2.9) * (1 + i * .013); }
+  if (sig === RBK.sig) return; RBK.sig = sig; /* (idle uploads) nothing moved: no re-pose, no 1848-instance upload */
+  for (const b of RBK.B) { if (b.bi >= 0) _rgbM.multiplyMatrices(bones[b.bi].matrixWorld, b.off); else _rgbM.copy(b.off);
     b.w.setFromMatrixPosition(_rgbM); const g = b.alive ? b.grow : 0; if (g < 1) { _rgbM.decompose(_rgbV, _rgbQ, _rgbS); _rgbS.multiplyScalar(Math.max(1e-4, g)); _rgbM.compose(_rgbV, _rgbQ, _rgbS); } b.m.setMatrixAt(b.idx, _rgbM); }
   RBK.mesh.instanceMatrix.needsUpdate = true; RBK.trim.instanceMatrix.needsUpdate = true; }
 function rbkShow() { const A = ARR.cur; if (!A) return; const on = RBK.on && RBK.A === A; if (on) { A.fill.visible = A.wire.visible = A.body.visible = A.edge.visible = false; } if (RBK.mesh) RBK.mesh.visible = RBK.trim.visible = on; }

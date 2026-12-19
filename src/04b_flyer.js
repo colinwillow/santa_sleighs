@@ -37,9 +37,13 @@ function flyPrep(g) { // once per GLB: the baked part geometries, the measured p
   const hc = s => { raw['hd' + s].computeBoundingBox(); return raw['hd' + s].boundingBox.getCenter(new THREE.Vector3()); };
   P.bomb = hc('L').add(hc('R')).multiplyScalar(.5); // the bomb sits between the claws
   FLYGLB.rig = { P, G, mat }; console.log('[flyer] pivots', JSON.stringify(Object.fromEntries(Object.entries(P).map(([k, v]) => [k, v.toArray().map(x => +x.toFixed(3))])))); }
+/* (growth over time, Colin: "it gets slower the longer I play") every bomb a flyer fetched made its own ring (03c RFX.single: a new geometry) and a spent bomb
+   only took it out of the scene -- never disposed: ~700 orphan GPU geometries in 6 min of fighting. Spent rings go back to FBRING; past 24 spare, freed. */
+const FBRING = []; const FBRING_NONE = { visible: false, position: new THREE.Vector3(), scale: new THREE.Vector3(), quaternion: new THREE.Quaternion(), isStub: 1 };   /* a blown bomb's ring slot: no longer its own */
+function fbRingFree(r) { if (!r || r.isStub) return; if (!r) return; scene.remove(r); if (FBRING.length < 24 && !FBRING.includes(r)) FBRING.push(r); else r.geometry.dispose(); }
 function makeFBomb() { // the bomb: a dark shell + cap, a band that blinks (two shared materials swapped, no per-bomb material)
   const g = new THREE.Group(), sh = new THREE.Mesh(fbShellGeo, fbShellMat), band = new THREE.Mesh(fbBandGeo, fbLedOff); sh.castShadow = true; g.add(sh, band); g.scale.setScalar(FLYER.br);
-  const ring = RFX.single('mark', { ground: true, tint: [1.8, .45, .55] }); ring.u = 1; ring.visible = false; ring.renderOrder = 2; scene.add(ring); /* (build 449) the shared ring (03c): the blast-radius telegraph */
+  const ring = FBRING.pop() || RFX.single('mark', { ground: true, tint: [1.8, .45, .55] }); ring.u = 1; ring.visible = false; ring.renderOrder = 2; ring.scale.setScalar(1); ring.quaternion.identity(); scene.add(ring);   /* (growth fix) a spent bomb's ring is REUSED (FBRING) */ /* (build 449) the shared ring (03c): the blast-radius telegraph */
   return { g, band, ring, st: 'held', v: new THREE.Vector3(), t: 0, fuse: 0, blink: 0, owner: null }; }
 function spawnFlyer(x, z, home) {
   if (!FLYGLB) { if (FLYER.loading) { FLYER.loading.push([x, z, home]); return; } FLYER.loading = [[x, z, home]];
@@ -116,8 +120,10 @@ function flyerDie(F, push, how) {
   if (F.bomb) { const B = flyRelease(F, new THREE.Vector3(push.x, -1, push.z)); if (how) { B.st = 'rest'; B.fuse = how === 'bomb' ? 0 : .12; B.now = how === 'bomb' ? 1 : 0; } }
   // SEGMENTED: every part flies off as its own piece -- the body pieces (body / spike / nub, split back out of the merged torso), arms, claws
   F.model.updateMatrixWorld(true); const R = FLYGLB.rig, c = F.root.localToWorld(new THREE.Vector3(0, .5 * FLYER.S, 0));
-  const mk = (geo, wm) => { const g2 = geo.clone(); g2.userData.bitOwn = 1; g2.computeBoundingBox(); const ctr = g2.boundingBox.getCenter(new THREE.Vector3()); g2.translate(-ctr.x, -ctr.y, -ctr.z);
-    const m = new THREE.Mesh(g2, R.mat); m.castShadow = true; wm.clone().multiply(new THREE.Matrix4().makeTranslation(ctr.x, ctr.y, ctr.z)).decompose(m.position, m.quaternion, m.scale); scene.add(m); return m; };
+  /* (FXOPT) each part's CENTRED geometry is made once and shared by every death (it was cloned + measured 9x per kill, and disposed with the bit) */
+  const mk = (geo, wm) => { let g2, ctr; if (FXO.on) { const C = geo.userData.fxoC || (geo.userData.fxoC = (() => { const q = geo.clone(); q.computeBoundingBox(); const c = q.boundingBox.getCenter(new THREE.Vector3()); q.translate(-c.x, -c.y, -c.z); q.computeBoundingSphere(); return { q, c }; })()); g2 = C.q; ctr = C.c; }
+    else { g2 = geo.clone(); g2.userData.bitOwn = 1; g2.computeBoundingBox(); ctr = g2.boundingBox.getCenter(new THREE.Vector3()); g2.translate(-ctr.x, -ctr.y, -ctr.z); }
+    const m = new THREE.Mesh(g2, R.mat); m.castShadow = !FXO.on || R.G.bodyPieces.includes(geo);   /* (FXOPT) the 3 body pieces cast; the 6 small arm / claw bits not (a shadow draw each) */ wm.clone().multiply(new THREE.Matrix4().makeTranslation(ctr.x, ctr.y, ctr.z)).decompose(m.position, m.quaternion, m.scale); scene.add(m); return m; };
   const k = how === 'bomb' || how === 'chain' ? 1.6 : 1, fling = o => { const d = o.position.clone().sub(c); d.y = Math.max(d.y, 0) + .3; d.normalize();
     robotBits.push({ o, v: d.multiplyScalar(rand(3, 7) * k).add(new THREE.Vector3(push.x * 3 + F.vel.x * .4, rand(2, 5), push.z * 3 + F.vel.z * .4)), w: new THREE.Vector3(rand(-10, 10), rand(-8, 8), rand(-10, 10)), t: 0, small: 1 }); };
   for (const geo of R.G.bodyPieces) fling(mk(geo, F.torso.matrixWorld));
@@ -129,7 +135,7 @@ function flyerDie(F, push, how) {
   scene.remove(F.root); skelFree(F.root); F.deadT = 0;
 }
 function fbombBlow(B) {
-  const p = B.g.getWorldPosition(new THREE.Vector3()); B.gone = true; scene.remove(B.g); scene.remove(B.ring); if (B.owner && B.owner.bomb === B) B.owner.bomb = null;
+  const p = B.g.getWorldPosition(new THREE.Vector3()); B.gone = true; scene.remove(B.g); fbRingFree(B.ring); B.ring = FBRING_NONE; if (B.owner && B.owner.bomb === B) B.owner.bomb = null;
   explode(p, FLYER.blastR, .85, .7, false); const P = player;
   if (P.pos.clone().setY(P.pos.y + .9).distanceTo(p) < FLYER.blastR + .4 && !P.kd) { P.hitT = .55; P.hitN++; P.hitDmg = Math.max(P.hitDmg || 0, 2); } }
 const _fq = new THREE.Vector3();
@@ -145,7 +151,7 @@ function updateFlyers(dt) {
     // over where she is in the air. She jetpacks up level with / above them = they hold the band (capped), strafe faster and DIP away: shootable at eye
     // level or from above. A bomb run only when she is below them.
     if (P.grounded || F.herY === undefined) F.herY = P.pos.y;
-    const gy = groundUnder(r.x, r.z, r.y + 1), floor = Math.max(gy, see ? Math.min(F.herY, r.y + 2) : gy), above = see && P.pos.y > r.y - 1.2; let want = new THREE.Vector3(), face = Math.atan2(dx, dz), spd = FLYER.speed;
+    const gy = groundUnderFx(r.x, r.z, r.y + 1), floor = Math.max(gy, see ? Math.min(F.herY, r.y + 2) : gy), above = see && P.pos.y > r.y - 1.2; let want = new THREE.Vector3(), face = Math.atan2(dx, dz), spd = FLYER.speed;
     if (F.st === 'ring') { // keep a ring round her, strafing; hold the bomb, wait a turn
       if (see) { F.ang += dt * .45 * F.dir * (5 / F.rad) * 2 * (above ? 2 : 1); if (Math.random() < dt * .15) F.dir *= -1;
         const tx = P.pos.x - Math.sin(F.ang) * F.rad, tz = P.pos.z - Math.cos(F.ang) * F.rad; want.set(tx - r.x, 0, tz - r.z); if (want.length() > 1) want.setLength(spd); else want.multiplyScalar(spd);
@@ -186,7 +192,7 @@ function updateFlyers(dt) {
       B.pop = Math.min(1, B.pop + dt * 5); B.g.scale.setScalar(FLYER.br * (B.pop < 1 ? 1 + Math.sin(B.pop * Math.PI) * .4 : 1) * Math.max(.05, B.pop));
       const hz = F.st === 'arm' ? 9 : F.st === 'run' ? 4 : 1.2, on = (F.t * hz) % 1 < .45; if (on && B.band.material !== fbLedOn && F.st === 'arm') flyBeep(r, 1700, .13, true);
       B.band.material = on ? fbLedOn : fbLedOff; B.ring.visible = F.st === 'arm';
-      if (B.ring.visible) { const gg = groundUnder(r.x, r.z, r.y); B.ring.position.set(r.x, gg + .04, r.z); B.ring.scale.setScalar(FLYER.blastR * (.85 + .15 * Math.sin(F.t * 18))); } }
+      if (B.ring.visible) { const gg = groundUnderFx(r.x, r.z, r.y); B.ring.position.set(r.x, gg + .04, r.z); B.ring.scale.setScalar(FLYER.blastR * (.85 + .15 * Math.sin(F.t * 18))); } }
     F.G.pos.set(r.x, r.y + F.model.position.y, r.z); F.G.yaw = F.yaw;
   };
   for (let i = flyers.length - 1; i >= 0; i--) { const F = flyers[i];
@@ -198,11 +204,11 @@ function updateFlyers(dt) {
   // dropped bombs: fall, land (ground or a block), blink, BOOM
   const bstep = B => { B.t += dt; const g = B.g, p = g.position, rr = FLYER.br * FLYER.S;
     if (B.st === 'fall') { B.v.y -= 18 * dt; p.addScaledVector(B.v, dt); g.rotation.x += dt * 3; g.rotation.z += dt * 2;
-      const gy = groundUnder(p.x, p.z, p.y + .5); if (p.y - rr <= gy || cellAt(p.x, p.y - rr, p.z)) { if (p.y - rr < gy) p.y = gy + rr; B.st = 'rest'; B.fuse = Math.max(B.fuse || 0, FLYER.fuse); B.v.set(0, 0, 0); sfxThud(); flyBeep(p, 2000, .14); } }
+      const gy = groundUnderFx(p.x, p.z, p.y + .5); if (p.y - rr <= gy || cellAt(p.x, p.y - rr, p.z)) { if (p.y - rr < gy) p.y = gy + rr; B.st = 'rest'; B.fuse = Math.max(B.fuse || 0, FLYER.fuse); B.v.set(0, 0, 0); sfxThud(); flyBeep(p, 2000, .14); } }
     if (B.t > 6) { B.st = 'rest'; B.fuse = 0; } // never lost in a hole
     if (B.st === 'rest') { B.fuse -= dt; if (B.fuse <= 0 || B.now) return 'blow'; }
     const on = (B.t * (B.st === 'rest' ? 14 : 9)) % 1 < .5; B.band.material = on ? fbLedOn : fbLedOff;
-    const gg = groundUnder(p.x, p.z, p.y); B.ring.visible = true; B.ring.position.set(p.x, gg + .04, p.z); B.ring.scale.setScalar(FLYER.blastR * (.9 + .1 * Math.sin(B.t * 22))); };
+    const gg = groundUnderFx(p.x, p.z, p.y); B.ring.visible = true; B.ring.position.set(p.x, gg + .04, p.z); B.ring.scale.setScalar(FLYER.blastR * (.9 + .1 * Math.sin(B.t * 22))); };
   for (let i = fbombs.length - 1; i >= 0; i--) { const B = fbombs[i]; if (B.gone) { fbombs.splice(i, 1); continue; }
     const res = B.Q && GF.kind !== 'flat' ? bombFramed(B, () => bstep(B)) : bstep(B); // (build 234) a bomb falls toward the face it was dropped over
     if (res === 'blow') { fbombBlow(B); fbombs.splice(i, 1); } }

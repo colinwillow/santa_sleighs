@@ -357,10 +357,11 @@ function updateFire(dt) {
   for (const b of barrels) { if (!b.alive) continue; const d2 = b.pos.distanceToSquared(player.pos); if (d2 > 1600) continue;
     const fuse = b.fuse >= 0, rate = fuse ? FLAME.fuseRate : FLAME.rate; b.fireAcc = (b.fireAcc || 0) + dt * rate;
     while (b.fireAcc >= 1) { b.fireAcc--; fireEmit(b.pos.x, b.pos.y + .5, b.pos.z, fuse ? 1.6 : 1); } }
-  for (let i = 0; i < FLAME.max; i++) { if (FLAME.age[i] >= FLAME.lf[i]) { FLAME.alp[i] = 0; continue; } FLAME.age[i] += dt; const u = FLAME.age[i] / FLAME.lf[i];
+  let live = 0; for (let i = 0; i < FLAME.max; i++) { if (FLAME.age[i] >= FLAME.lf[i]) { FLAME.alp[i] = 0; continue; } live++; FLAME.age[i] += dt; const u = FLAME.age[i] / FLAME.lf[i];
     FLAME.pos[i * 3] += FLAME.vx[i] * dt; FLAME.pos[i * 3 + 1] += FLAME.vy[i] * dt; FLAME.pos[i * 3 + 2] += FLAME.vz[i] * dt;
     FLAME.frm[i] = Math.min(15.99, u * 16); FLAME.siz[i] = FLAME.s0[i] * (.7 + .5 * u); FLAME.alp[i] = Math.min(1, u * 8) * (1 - Math.max(0, u - .75) * 4); }
-  const g = FLAME.pts.geometry; for (const k of ['position', 'aSize', 'aFrame', 'aAlpha']) g.attributes[k].needsUpdate = true;
+  /* (idle uploads) all flames dead and already sent dead: no re-upload of the 700-sprite pool */
+  if (!live && FLAME.idle) return; FLAME.idle = !live; const g = FLAME.pts.geometry; for (const k of ['position', 'aSize', 'aFrame', 'aAlpha']) g.attributes[k].needsUpdate = true;
 }
 
 // ---------------------------------------------------------------- grenades

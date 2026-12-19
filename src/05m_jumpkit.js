@@ -43,8 +43,21 @@ function jkWedge(R) { const w = R.wid / 2, L = R.len, H = R.H, h = s2 => H * (s2
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(tri.flat()), 3)); g.computeVertexNormals(); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(tri.length * 2), 2)); return g; }
 function jkStrip(w, h, d, x, y, z, rx) { const g = new THREE.BoxGeometry(w, h, d); if (rx) g.rotateX(rx); g.translate(x, y, z); return g; }
 /* the corridor: no cell, no static box (a lamp, a kit prop, a skyway wall) over the run-up, the ramp and the landing */
-function jkClear(x0, z0, dx, dz, u0, u1, hw, ys = [.3, 1.2, 2.2]) { const P = new THREE.Vector3(); for (let u = u0; u <= u1; u += .8) for (let v = -hw; v <= hw; v += .8) for (const y of ys) { P.set(x0 + dx * u + dz * v, y, z0 + dz * u - dx * v); if (solidAt(P)) return false; }
+/* (CHUNKS spike, Colin's "Chunks 208 ms" mid-fight) jkClear sampled solidAt ~hundreds of times per ramp, and solidAt walks EVERY static box, every enemy and every
+   barrel each time (and a sample on a barrel LIT ITS FUSE: placing a ramp could blow up a barrel). jkSolid = the same tests in the same order on the boxes / enemies /
+   barrels near the ramp's area only, and a barrel there just counts as solid. One chunk's jump kit: ~43 ms -> a few ms headless. */
+function jkSolidFn(lx, hx, lz, hz) { if (GF.local) return p => solidAt(p); const m = 1.2, S = STATIC.filter(b => b.max.x > lx - .01 && b.min.x < hx + .01 && b.max.z > lz - .01 && b.min.z < hz + .01),
+    G = golems.filter(g => g.alive && g.pos.x > lx - m - (g.r || .55) && g.pos.x < hx + m + (g.r || .55) && g.pos.z > lz - m - (g.r || .55) && g.pos.z < hz + m + (g.r || .55)), B = barrels.filter(b => b.alive && b.pos.x > lx - .6 && b.pos.x < hx + .6 && b.pos.z > lz - .6 && b.pos.z < hz + .6);
+  return p => { for (const g of G) if (g.alive && g.drop <= 0 && Math.hypot(p.x - g.pos.x, p.z - g.pos.z) < (g.r || .55) && p.y > g.pos.y && p.y < g.pos.y + (g.h || 1.4)) return true;
+    if (p.y <= 0 && !ugAir(p.x, p.y, p.z)) return true; if (GF.kind === 'cube') { const c = GF.cube.c, h = GF.cube.h; if (Math.abs(p.x - c.x) < h && Math.abs(p.y - c.y) < h && Math.abs(p.z - c.z) < h) return true; }
+    if (cellAt(p.x, p.y, p.z)) return true; if (typeof arnSolid === 'function' && arnSolid(p)) return true; if (typeof conSolid === 'function' && conSolid(p)) return true; if (craneAt(p)) return true;
+    if (typeof FRX !== 'undefined' && FRX.on && frxAt(p)) return true; if (hiveSolid(p)) return true;
+    for (const b of S) if (p.x > b.min.x && p.x < b.max.x && p.y > b.min.y && p.y < b.max.y && p.z > b.min.z && p.z < b.max.z) return true;
+    for (const b of B) if (Math.hypot(p.x - b.pos.x, p.z - b.pos.z) < .5 && Math.abs(p.y - b.pos.y) < .6) return true; return false; }; }
+function jkClear(x0, z0, dx, dz, u0, u1, hw, ys = [.3, 1.2, 2.2]) { const P = new THREE.Vector3();
   const ax = [x0 + dx * u0, x0 + dx * u1], az = [z0 + dz * u0, z0 + dz * u1], lx = Math.min(...ax) - (dz ? hw : 0), hx = Math.max(...ax) + (dz ? hw : 0), lz = Math.min(...az) - (dx ? hw : 0), hz = Math.max(...az) + (dx ? hw : 0);
+  const sol = CHSTG.fine ? jkSolidFn(lx - .9, hx + .9, lz - .9, hz + .9) : solidAt;   /* (the samples reach hw + .8 sideways at most: the area padded) */
+  for (let u = u0; u <= u1; u += .8) for (let v = -hw; v <= hw; v += .8) for (const y of ys) { P.set(x0 + dx * u + dz * v, y, z0 + dz * u - dx * v); if (sol(P)) return false; }
   const yTop = ys[ys.length - 1] + .4; for (const b of STATIC) if (b.max.x > lx && b.min.x < hx && b.max.z > lz && b.min.z < hz && b.max.y > .3 && b.min.y < yTop) return false;
   return Math.abs(ugFloor(x0 + dx * (u0 + u1) / 2, z0 + dz * (u0 + u1) / 2, 2)) < .2; }
 function jkChunk(ch) { if (!JK.on || ch.skip) return; const cs = CH.size, x0 = ch.cx * cs - cs / 2, z0 = ch.cz * cs - cs / 2, H = GRID.road / 2 + GRID.side, seed = ch.cx * 73.13 + ch.cz * 19.7;

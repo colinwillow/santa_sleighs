@@ -41,6 +41,25 @@ function groundUnder(x, z, y) { // highest solid top at or below y (static boxes
   top = Math.max(top, bkGroundAt(x, z, y)); /* (05m) the bike track's surface (?sb=bike) */
   return top;
 }
+/* (fight perf, Colin Dec 18: "big fights got hot and slow") FXOPT: the fight's FX cuts, one switch (perf MISC: FIGHT FX OPT ON / OFF).
+   groundUnderFx = groundUnder for the PIECES only (debris landing, the death breakup's bits): the same tops, but the static boxes come from a 4 m grid
+   (rebuilt when STATIC changes size, else every .5 s) instead of a walk over every box in the city -- several hundred boxes, a few hundred calls a frame
+   in a big fight. Her, the enemies, the AI keep the exact groundUnder. */
+const FXO = { on: (() => { try { return localStorage.getItem('santa.fxopt') !== 'OFF'; } catch (e) { return true; } })(), c: 4, m: new Map(), big: [], n: -1, t: 0, hit: 0 };
+function fxoGrid() { const c = FXO.c, M = FXO.m; M.clear(); FXO.big.length = 0;
+  for (const b of STATIC) { if (b.jk) continue; const i0 = Math.floor(b.min.x / c), i1 = Math.floor(b.max.x / c), k0 = Math.floor(b.min.z / c), k1 = Math.floor(b.max.z / c);
+    if ((i1 - i0 + 1) * (k1 - k0 + 1) > 48) { FXO.big.push(b); continue; } for (let i = i0; i <= i1; i++) for (let k = k0; k <= k1; k++) { const K = i * 73856093 ^ k * 19349663; let L = M.get(K); if (!L) M.set(K, L = []); L.push(b); } }
+  FXO.n = STATIC.length; FXO.t = performance.now(); }
+function groundUnderFx(x, z, y) { if (!FXO.on || GF.local) return groundUnder(x, z, y); if (STATIC.length !== FXO.n || performance.now() - FXO.t > 500) fxoGrid(); FXO.hit++;
+  let top = ugFloor(x, z, y); const L = FXO.m.get(Math.floor(x / FXO.c) * 73856093 ^ Math.floor(z / FXO.c) * 19349663), y3 = y + .3;
+  if (L) for (const b of L) if (x > b.min.x && x < b.max.x && z > b.min.z && z < b.max.z && b.max.y <= y3 && b.max.y > top) top = b.max.y;
+  for (const b of FXO.big) if (x > b.min.x && x < b.max.x && z > b.min.z && z < b.max.z && b.max.y <= y3 && b.max.y > top) top = b.max.y;
+  if (jkH) { const h = jkH(x, z); if (h !== null && h <= y3 && h > top) top = h; }
+  top = Math.max(top, arrGround(x, z, y)); top = Math.max(top, bkGroundAt(x, z, y)); return top; }
+setTimeout(() => { if (window.JAX) window.JAX.FXO = FXO; if (typeof perfRow !== 'function') return; const b = document.createElement('button'), lb = () => b.textContent = 'FIGHT FX OPT: ' + (FXO.on ? 'ON (grid ground for debris / bits, no per-death geometry copies, lean debris push)' : 'OFF (the old paths)'); lb();
+  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); FXO.on = !FXO.on; try { localStorage.setItem('santa.fxopt', FXO.on ? 'ON' : 'OFF'); } catch (er) {} lb(); }); perfRow('MISC', b); }, 1600);
+function floorBelowFx(x, z, y) { if (!FXO.on) return floorBelow(x, z, y); let top = groundUnderFx(x, z, y);
+  for (let j = Math.floor(y / CELL); j >= 0 && (j + 1) * CELL > top; j--) if (cellAt(x, (j + .5) * CELL, z)) { top = Math.max(top, (j + 1) * CELL); break; } return top; }
 // ---------------------------------------------------------------- PICKUP SEAT (his, Dec 9: "pickups sometimes sit half inside the ground ... where there's a
 // layer of blocks on the floor ... a smart general fix"). groundUnder sees the street + the solid boxes but NOT the breakable voxel CELLS (the block layers),
 // so a pickup seated by it sat inside them. pickFloor = the highest real top at or below y under a pickup's FOOTPRINT (its centre + 4 points PSEAT.r out):
@@ -103,15 +122,19 @@ function pileAdd(d, sign) { const r = Math.max(0, Math.floor(d.size / 2 / PILE.c
   for (let i = i0 - r; i <= i0 + r; i++) for (let k = k0 - r; k <= k0 + r; k++) { const K = pk(i, k), v = Math.max(0, (pileH.get(K) || 0) + sign * d.size * PILE.fill); if (v > 1e-3) pileH.set(K, v); else pileH.delete(K); } }
 const _hash = new Map();
 function debrisPush() {
-  _hash.clear(); const H = PILE.hash;
+  /* (FXOPT) the cells' arrays are KEPT and emptied (a fight re-made hundreds of arrays a frame), and a crowded cell pushes its first 12 apart (not n x n) */
+  const H = PILE.hash, fo = FXO.on; if (!fo || _hash.size > 3000) _hash.clear(); else for (const a of _hash.values()) a.length = 0;
   for (const d of debris) if (d && !d.rest) { const K = pk(Math.floor(d.p.x / H), Math.floor(d.p.z / H)) ^ Math.floor(d.p.y / H) * 83492791; let a = _hash.get(K); if (!a) _hash.set(K, a = []); a.push(d); }
-  for (const a of _hash.values()) for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) {
+  for (const a of _hash.values()) { const m = fo ? Math.min(a.length, 12) : a.length; for (let i = 0; i < m; i++) for (let j = i + 1; j < m; j++) {
     const A = a[i], B = a[j]; _v.subVectors(B.p, A.p); const want = (A.size + B.size) * .48, d2 = _v.lengthSq();
     if (d2 >= want * want) continue; const dd = Math.sqrt(d2) || 1e-3; if (d2 < 1e-6) _v.set(rand(-1, 1), rand(0, 1), rand(-1, 1)).normalize(); else _v.divideScalar(dd);
     const push = (want - dd) * .5; A.p.addScaledVector(_v, -push); B.p.addScaledVector(_v, push);
     const rel = (B.v.x - A.v.x) * _v.x + (B.v.y - A.v.y) * _v.y + (B.v.z - A.v.z) * _v.z; if (rel < 0) { A.v.addScaledVector(_v, rel * .5); B.v.addScaledVector(_v, -rel * .5); }
-  }
+  } }
 }
+/* (idle uploads) upN: send only the first n instances of an attribute to the GPU, and nothing when n is 0
+   (a 0-count mesh draws nothing, so its stale buffer is never read). Was a full-buffer re-upload every frame. */
+function upN(a, n) { if (!a || !(n > 0)) return; a.clearUpdateRanges(); a.addUpdateRange(0, Math.min(a.count, n) * a.itemSize); a.needsUpdate = true; }
 function updateDebris(dt) {
   let n = 0; rphStep(dt); /* (build 383) PHYSICS: RAPIER bodies step first (02c) */
   debrisPush();
@@ -124,7 +147,7 @@ function updateDebris(dt) {
     else if (!d.rest) {
       d.v.y -= 24 * dt;
       d.p.addScaledVector(d.v, dt);
-      const base = floorBelow(d.p.x, d.p.z, d.p.y + d.size), floor = base + pileAt(d.p.x, d.p.z, d.size) + d.size * .5;
+      const base = floorBelowFx(d.p.x, d.p.z, d.p.y + d.size), floor = base + pileAt(d.p.x, d.p.z, d.size) + d.size * .5;
       if (d.p.y < floor) {
         d.p.y = floor;
         if (Math.abs(d.v.y) < 2.2) { d.v.set(0, 0, 0); d.w.multiplyScalar(0); d.rest = true; d.life = Math.min(d.life, d.age + 1.5); if (d.size > .12) { pileAdd(d, 1); d.piled = true; } } /* (build 387, his: 'they don't really go away when you explode them'): a piece at rest sinks away within 1.5 s -- rubble never piles up for good */
@@ -142,8 +165,8 @@ function updateDebris(dt) {
   if (debris.length > 64 && n < debris.length * .5) { const live = debris.filter(Boolean); debris.length = 0; debris.push(...live); debHead = 0; }
   n = rphDraw(n); /* (build 383) the Rapier bodies draw in these same meshes (02c) */
   debMesh.count = n;
-  debMesh.instanceMatrix.needsUpdate = true; if (debMesh.instanceColor) debMesh.instanceColor.needsUpdate = true;
-  for (const f in FAMDEB) { const F = FAMDEB[f]; F.count = F.userData.n; F.instanceMatrix.needsUpdate = true; }
+  upN(debMesh.instanceMatrix, n); upN(debMesh.instanceColor, n);
+  for (const f in FAMDEB) { const F = FAMDEB[f]; F.count = F.userData.n; upN(F.instanceMatrix, F.count); }
 }
 
 // ---------------------------------------------------------------- particles (fire, smoke, sparks) -- one pool of sprites
@@ -284,6 +307,7 @@ setTimeout(() => { if (window.JAX) { window.JAX.BFX = BFX; window.JAX.explode = 
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); BFX.on = !BFX.on; lb(); try { localStorage.setItem('santa.bfxcap', BFX.on ? '1' : '0'); } catch (er) {} }); perfRow('PERFORMANCE', b); }, 0);
 setTimeout(() => { if (window.JAX) window.JAX.BLB = BLB; if (typeof perfRow !== 'function') return; const b = document.createElement('button'), lb = () => b.textContent = 'BLAST BUDGET: ' + (BLB.on ? 'ON (3rd+ blast in ' + BLB.win + ' s cheap: no warp / ring / ground fx, 1/4 puffs; ' + BLB.frame + ' barrels a frame; ' + BLB.cheap + ' of ' + BLB.n + ' cheap)' : 'OFF (every blast full)'); lb(); setInterval(lb, 2000);
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); BLB.on = !BLB.on; lb(); try { localStorage.setItem('santa.blb', BLB.on ? '1' : '0'); } catch (er) {} }); perfRow('PERFORMANCE', b); }, 0);
+const _xpV = new THREE.Vector3();   /* (fight perf) the blast's puffs share one velocity vector: puff copies it */
 function explode(p, R = 2.3, power = 1, launch = 1, knock = false, snd = 'boom', fx = null) { const cheap = blbCheap(); try { if (typeof hublBoom === 'function') hublBoom(p, R, power); } catch (e) {} /* (12g) the hub's NPCs stagger from it */
   for (const SP of [...skyPads]) if (!SP.broken && SP.g.position.distanceTo(p) < R + SKYP.r) padHurt(SP, 3); // (build 171) a blast breaks pads
   const nh = NET.noHurt; /* ONLINE (11_net): a blast replayed from another phone carves + shows, but hurts / pushes nothing here */ if (!nh) { craneBlast(p, R); hiveBlast(p, R); try { if (typeof hbBlast === 'function') hbBlast(p, R); } catch (e) {} try { if (typeof sfCargoBlast === 'function') sfCargoBlast(p, R); } catch (e) {} /* (Dec 8) the freighter's cargo (05u) */ if (BOT.list.length) botBlast(p, R, power); if (typeof CP !== 'undefined' && CP.on) cpBlast(p, R); /* (12i) */ if (typeof PKIT !== 'undefined') { towerBlast(p, R); paintExplode(p, R); } /* (12j) TOWERS + WHAT PAINTS: EXPLOSIONS */ /* BOT PLAYERS (12_bots) */ } voxBlast(p, R, power); /* (build 250) the voxel sandbox (02b) */ puzzleBlast(p, R); /* the puzzle kit: boxes, keyed doors, cracks (05h) */ if (!cheap) warpBlast(p, R, power, fx, snd, launch); /* GRID WARP (03b) */ // (build 202) and crane parts (05c), (build 216) the hive (05d)
@@ -294,9 +318,9 @@ function explode(p, R = 2.3, power = 1, launch = 1, knock = false, snd = 'boom',
   if (!nh) try { if (typeof conBlast === 'function') conBlast(p, R, power); } catch (e) {} /* (05za) and the Construct's loose cubes */
   // fireball + smoke + sparks
   const bcap = cheap && BFX.capped, pn = styQ || bcap ? 0 : cheap ? .25 : 1;
-  for (let i = 0; i < 16 * pn; i++) puff(p, new THREE.Vector3(rand(-1, 1), rand(-.3, 1.2), rand(-1, 1)).multiplyScalar(rand(2, 6) * power), rand(.35, .6), .8 * R * .5, R * 1.3, facH(0xffe9a0), facH(0xff4a10), true, 1, 3.5);
-  for (let i = 0; i < 14 * pn; i++) puff(p, new THREE.Vector3(rand(-1, 1), rand(0, 1.4), rand(-1, 1)).multiplyScalar(rand(1, 4) * power), rand(1.4, 2.6), R * .5, R * 1.8, facH(0x5a5048), facH(0x2c2a28), false, .75, 1.6, 1.2);
-  for (let i = 0; i < 18 * pn; i++) puff(p, new THREE.Vector3(rand(-1, 1), rand(.2, 1.5), rand(-1, 1)).multiplyScalar(rand(8, 16)), rand(.25, .5), .18, .05, facH(0xffffd0), facH(0xff8020), true, 1, 1.5, -12);
+  for (let i = 0; i < 16 * pn; i++) puff(p, _xpV.set(rand(-1, 1), rand(-.3, 1.2), rand(-1, 1)).multiplyScalar(rand(2, 6) * power), rand(.35, .6), .8 * R * .5, R * 1.3, facH(0xffe9a0), facH(0xff4a10), true, 1, 3.5);
+  for (let i = 0; i < 14 * pn; i++) puff(p, _xpV.set(rand(-1, 1), rand(0, 1.4), rand(-1, 1)).multiplyScalar(rand(1, 4) * power), rand(1.4, 2.6), R * .5, R * 1.8, facH(0x5a5048), facH(0x2c2a28), false, .75, 1.6, 1.2);
+  for (let i = 0; i < 18 * pn; i++) puff(p, _xpV.set(rand(-1, 1), rand(.2, 1.5), rand(-1, 1)).multiplyScalar(rand(8, 16)), rand(.25, .5), .18, .05, facH(0xffffd0), facH(0xff8020), true, 1, 1.5, -12);
   flash.color.setHex(0xffa040); flash.position.copy(p).y += .6; flash.intensity = 60 * power;
   if (!cheap && !styQ) groundFx(p, fx || (snd === 'plasma' ? 'plasma' : snd === 'pop' ? 'pop' : 'blast'), power, R);
   const dCam = player.pos.distanceTo(p); shk('boom', clamp(1.1 - dCam / 25, .15, 1) * power, dCam, power);

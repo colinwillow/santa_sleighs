@@ -869,7 +869,7 @@ function pklTick(dt) { pklBuild(); PKL.uT.value += dt; if (typeof GB === 'undefi
     const col = GB.tierCol[GB.tier[B.gun] || 0] || [.4, 1.6, 1.8], k = .8;
     if (PKL.mode === 'CONE') { _pklM.compose(B.p, _pklQ.identity(), _pklS.set(1, (GB.hip + .55) / 1.75, 1)); PKL.cone.setMatrixAt(n, _pklM); C.setXYZ(n, col[0] * k, col[1] * k, col[2] * k); }
     for (let i = 0; i < PKL.P; i++, m++) { A.setXYZW(m, B.p.x, B.p.y, B.p.z, ((B.spin || 0) * .013 + i / PKL.P + (B.p.x * .17 % 1)) % 1); D.setXYZ(m, col[0], col[1], col[2]); } n++; }
-  PKL.cone.count = PKL.mode === 'CONE' ? n : 0; PKL.dots.count = m; if (n) { PKL.cone.instanceMatrix.needsUpdate = true; C.needsUpdate = true; } if (m) { A.needsUpdate = true; D.needsUpdate = true; } }
+  PKL.cone.count = PKL.mode === 'CONE' ? n : 0; PKL.dots.count = m; if (n) { upN(PKL.cone.instanceMatrix, n); upN(C, n); } if (m) { upN(A, m); upN(D, m); } }
 // ---- CANVAS FILL, v2 (his: the home-screen app launches three ways -- a bar at the BOTTOM, a bar at the TOP, or truly full screen; he wants full every time).
 // The launch-time size race: 00 rszApply sized the canvas from innerWidth / innerHeight, which iOS can report before the standalone window is final (minus
 // the status-bar strip or the home-indicator strip). In a HOME-SCREEN app now:

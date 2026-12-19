@@ -208,7 +208,7 @@ function mbatTick() { if (!MBAT.on || selecting) { if (MBAT.n) mbatOff(); return
     G.m.updateMatrixWorld(true);
     for (let j = 0; j < 6; j++) { const p = parts[j]; if (!p) continue; MBAT.I[MBAT.K[j]].setMatrixAt(n, p.matrixWorld); if (p.visible) { p.visible = false; MBAT.hid.add(p); } } n++; }
   for (const p of MBAT.hid) { let live = false; for (let q = p; q; q = q.parent) if (q === scene) { live = true; break; } if (!live) MBAT.hid.delete(p); }   /* a dead mech's parts: let go */
-  for (const k of MBAT.K) { const I = MBAT.I[k]; if (!I) continue; I.count = n; I.instanceMatrix.needsUpdate = true; I.visible = n > 0; } MBAT.n = n; }
+  for (const k of MBAT.K) { const I = MBAT.I[k]; if (!I) continue; I.count = n; upN(I.instanceMatrix, n); I.visible = n > 0; } MBAT.n = n; }
 function mbatOff() { for (const p of MBAT.hid) p.visible = true; MBAT.hid.clear(); if (MBAT.I) for (const k in MBAT.I) { MBAT.I[k].count = 0; MBAT.I[k].visible = false; } MBAT.n = 0; }
 /* the hidden parts must be SHOWN for anything that renders the mech another way (a warm, the goggles' x-ray) -- they are hidden only for the draw */
 lookRender = (f => function (sc) { if (sc === scene) try { mbatTick(); } catch (e) { if (!MBAT.err) { MBAT.err = 1; console.warn('[mbatch]', e); } } return f.apply(this, arguments); })(lookRender);

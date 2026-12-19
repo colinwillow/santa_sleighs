@@ -80,7 +80,10 @@ function megaBuild(cx, cz, R, o) { return megaEmit(megaPlan(cx, cz, R, o)); }
 // CITY BLOCK (build 159): 2-4 smaller superstructures round a plaza in one chunk, and SKY-BRIDGES between neighbours' tallest tiles: a 1.5 m
 // deck at the LOWER of the two roofs (a floor slab of the taller one), L-routed, neon rails where it hangs in the air, and a 2 m doorway
 // carved through every wall it enters. Climb one, cross, keep going up.
-function cityBlock(cx, cz, R, DH) {   /* (2002) DH: a district's height profile (01 DISTRICTS .h: { small, big }) */
+/* (CHUNKS spike, Colin's b2220 overlay: one frame "Chunks 208 ms") a city block's 2-4 tiles are emitted one per STEP when a staged chunk build passes Y
+   (its pause / resume: the same recording hand-off as genChunkG's own stages); called plainly it runs to the end in one go, the same seeded result */
+function cityBlock(cx, cz, R, DH) { const g = cityBlockG(cx, cz, R, DH, null); let r; do { r = g.next(); } while (!r.done); return r.value; }
+function* cityBlockG(cx, cz, R, DH, Y) {   /* (2002) DH: a district's height profile (01 DISTRICTS .h: { small, big }) */
   const T = MEGA.tile, Lc = MEGA.lvl, Q = [[-1, -1], [1, -1], [1, 1], [-1, 1]], plans = [];
   const k = 2 + Math.floor(R() * 3), start = Math.floor(R() * 4);
   for (let q = 0; q < k; q++) { const [sx, sz] = Q[(start + q) % 4], big = R() < .4;
@@ -93,7 +96,7 @@ function cityBlock(cx, cz, R, DH) {   /* (2002) DH: a district's height profile 
     for (const [i, kk, ax] of path) for (let w = -1; w <= 1; w++) { const I = ax === 'x' ? i : i + w, K = ax === 'x' ? kk + w : kk;
       deck.push([I, y, K]); for (let h = 1; h <= 4; h++) skip.add(I + ',' + (y + h) + ',' + K); }
     for (const [i, kk, ax] of path) for (const w of [-2, 2]) rails.push([ax === 'x' ? i : i + w, y + 1, ax === 'x' ? kk + w : kk]); }
-  const out = plans.map(P => megaEmit(P, skip)), sid = newSid();
+  const out = []; for (let q = 0; q < plans.length; q++) { if (q && Y) { Y.pause(); yield 1; Y.resume(); } out.push(megaEmit(plans[q], skip)); } if (Y) { Y.pause(); yield 1; Y.resume(); } const sid = newSid();
   for (const [I, y, K] of deck) if (!cells.has(key(I, y, K))) addCell(I, y, K, FAMCOL.pj0, sid, 'pj0');
   const deckSet = new Set(deck.map(d => d.join(',')));
   for (const [I, y, K] of rails) if (!deckSet.has(I + ',' + (y - 1) + ',' + K) && !cells.has(key(I, y - 1, K)) && !cells.has(key(I, y, K)) && !skip.has(I + ',' + y + ',' + K)) addCell(I, y, K, FAMCOL.pj9, sid, 'pj9'); // rails only where the deck hangs in the air
@@ -311,12 +314,13 @@ function* genChunkG(cx, cz) {
   CURV.mask = null;   /* (2013) a build stopped mid-way never left its mask on */
   if (bkChunkSkip(cx, cz) || (typeof arnChunkSkip === 'function' && arnChunkSkip(cx, cz)) || (typeof conChunkSkip === 'function' && conChunkSkip(cx, cz)) /* (05za) the Construct: its own dimension */) { ch.skip = 1; return ch; }   /* + (05y) the ball arena's ground */   /* (05m) the bike's track zone (?sb=bike) stays clear */   /* (05m) the bike's track zone (?sb=bike) stays clear */
   CUR = ch; recording = true; const gt0 = performance.now(), GT = GENT.last = { at: gt0, id: cx + ',' + cz }; let gt = gt0; const gm = k => { const t = performance.now(); GT[k] = (GT[k] || 0) + t - gt; gt = t; };
+  const FS = CHSTG.fine, Y = FS ? { pause: () => { recording = false; CUR = null; }, resume: () => { CUR = ch; recording = true; gt = performance.now(); } } : null;   /* (CHUNKS spike) finer steps: CHUNK STEPS FINE */
   const themeName = themePick(R, distTW(cx, cz)), T = THEMES[themeName]; // (build 200) weighted: mostly city   /* (2002) its DISTRICT's weights (01 distTW) */
   const DD = distR(cx, cz), DH = distH(cx, cz); ch.dist = distOf(cx, cz);
-  groundPatch(cx * cs, cz * cs, cs * between(R, .7, .95), cs * between(R, .7, .95), PATCH[T.floor], R);
+  groundPatch(cx * cs, cz * cs, cs * between(R, .7, .95), cs * between(R, .7, .95), PATCH[T.floor], R); if (Y) { gm('pre'); Y.pause(); yield 1; Y.resume(); }
   ch.theme = themeName;
   ch.streets = streetGrid(cx, cz); CURV.mask = curvMaskFor(cx, cz);   /* (2013) the bent roads round it: no blocks there (01 addCell) */
-  ugChunk(ch); /* (958) THE UNDERGROUND: its tunnel piece + manhole plugs (01b) */
+  if (Y) { gm('pre'); Y.pause(); yield 1; Y.resume(); } ugChunk(ch); /* (958) THE UNDERGROUND: its tunnel piece + manhole plugs (01b) */ if (Y) { gm('pre'); Y.pause(); yield 1; Y.resume(); }
   // (build 163) streets round the chunk: its slots pull in so nothing (barrels, lamps, golems, pieces) sits on a road or a junction
   const stOn = ch.streets || cityAt(cx, cz) || cityAt(cx + 1, cz) || cityAt(cx, cz + 1) || cityAt(cx - 1, cz) || cityAt(cx, cz - 1), S0 = stOn ? 6.5 : 4, SP = stOn ? 6.33 : 8; // (build 160) the neon avenue grid round city chunks
   // a 4x4 grid of 8 m slots; a few stay empty so there is room to run and fight
@@ -325,7 +329,7 @@ function* genChunkG(cx, cz) {
   let n = 5 + Math.floor(R() * 4);
   if (T.mega || R() < .3) { // (build 158) a generated SUPERSTRUCTURE: in the middle for the mega themes, else a smaller satellite in a corner
     const sat = stOn ? [10.5, 21.5] : [8, 24], mx = T.mega ? cx * cs + between(R, -2, 2) : x0 + (R() < .5 ? sat[0] : sat[1]), mz = T.mega ? cz * cs + between(R, -2, 2) : z0 + (R() < .5 ? sat[0] : sat[1]);
-    gm('pre'); recording = false; CUR = null; yield 1; CUR = ch; recording = true; gt = performance.now(); const M = T.mega ? cityBlock(mx, mz, R, DH) : megaBuild(mx, mz, R, DH ? DH.big : { box: 3, maxT: 6 }); ch.mega = M; gm(T.mega ? 'city' : 'mega'); recording = false; CUR = null; yield 1; CUR = ch; recording = true; gt = performance.now();
+    gm('pre'); recording = false; CUR = null; yield 1; CUR = ch; recording = true; gt = performance.now(); const M = T.mega ? (Y ? yield* cityBlockG(mx, mz, R, DH, { pause: () => { GT.city = (GT.city || 0) + performance.now() - gt; Y.pause(); }, resume: Y.resume }) : cityBlock(mx, mz, R, DH)) : megaBuild(mx, mz, R, DH ? DH.big : { box: 3, maxT: 6 }); ch.mega = M; gm(T.mega ? 'city' : 'mega'); recording = false; CUR = null; yield 1; CUR = ch; recording = true; gt = performance.now();
     if (R() < .35) addJetPickup(M.top.x, M.top.z); // a reward on the roof
     const reach = T.mega ? 15 : 7, free = slots.filter(([a, b]) => !(Math.abs(x0 + S0 + a * SP - mx) < reach && Math.abs(z0 + S0 + b * SP - mz) < reach));
     if (!free.length) free.push([0, 0]);
@@ -338,17 +342,17 @@ function* genChunkG(cx, cz) {
   }
   gm('pieces'); recording = false; CUR = null; yield 1; CUR = ch; recording = true; gt = performance.now();
   for (let b = 0; b < T.barrels; b++) { const [a, c] = slots[n + (b % (16 - n))] || slots[15]; addBarrel(x0 + S0 + a * SP + between(R, -3, 3), z0 + S0 + c * SP + between(R, -3, 3)); }
-  if (R() < .15) { const [a, c] = slots[15]; addJetPickup(x0 + S0 + a * SP, z0 + S0 + c * SP); }
+  if (Y) { gm('props'); Y.pause(); yield 1; Y.resume(); } if (R() < .15) { const [a, c] = slots[15]; addJetPickup(x0 + S0 + a * SP, z0 + S0 + c * SP); }
   if (themeName === 'ruins' || themeName === 'forest' || R() < .25) { const [a, c] = slots[(n + 10) % 16]; addCrystals(x0 + S0 + a * SP - 2, z0 + S0 + c * SP - 2); }
   for (let l = 0; l < (themeName === 'town' || themeName === 'outpost' ? 3 : 1); l++) { const [a, c] = slots[(n + 7 + l) % 16]; addLamp(x0 + S0 + a * SP + 3, z0 + S0 + c * SP + 3); }
-  const ng = Math.round((2 + Math.floor(R() * 3)) * DD.ground); for (let g2 = 0; g2 < ng; g2++) { const [a, c] = slots[(n + 3 + g2) % 16]; if (quietAt(x0 + S0 + a * SP, z0 + S0 + c * SP)) continue; const gx = x0 + S0 + a * SP + between(R, -2, 2), gz = z0 + S0 + c * SP + between(R, -2, 2), cid = cx + ',' + cz + ':' + g2; if (HIVE.gone.has(cid)) continue; addGolem(gx, gz, 1.2 + g2 * .4).cid = cid; } /* (build 553) a killed chunk golem is remembered: never back */
-  if (T.mega ? R() < .8 : R() < .35) { const [a, c] = slots[(n + 5) % 16]; skyRoute(x0 + S0 + a * SP, z0 + S0 + c * SP, R); } // (build 165) a SKY ROUTE of jet platforms
-  gm('props'); recording = false; CUR = null; yield 1; gt = performance.now(); { const K = ch.keys, B = CHSTG.faceB; if (CHSTG.live && K.length > B) { for (let i = 0; i < K.length; i += B) { cellFacesKeys(K.slice(i, i + B)); gm('faces'); yield 1; gt = performance.now(); } } else { cellFacesKeys(K); gm('faces'); } } /* (01 BLOCK FACES) the chunk's cells faced in one pass, now its neighbours exist */
+  if (Y) { gm('props'); Y.pause(); yield 1; Y.resume(); } const ng = Math.round((2 + Math.floor(R() * 3)) * DD.ground); for (let g2 = 0; g2 < ng; g2++) { const [a, c] = slots[(n + 3 + g2) % 16]; if (quietAt(x0 + S0 + a * SP, z0 + S0 + c * SP)) continue; const gx = x0 + S0 + a * SP + between(R, -2, 2), gz = z0 + S0 + c * SP + between(R, -2, 2), cid = cx + ',' + cz + ':' + g2; if (HIVE.gone.has(cid)) continue; addGolem(gx, gz, 1.2 + g2 * .4).cid = cid; } /* (build 553) a killed chunk golem is remembered: never back */
+  if (Y) { gm('props'); Y.pause(); yield 1; Y.resume(); } if (T.mega ? R() < .8 : R() < .35) { const [a, c] = slots[(n + 5) % 16]; skyRoute(x0 + S0 + a * SP, z0 + S0 + c * SP, R); } // (build 165) a SKY ROUTE of jet platforms
+  gm('props'); recording = false; CUR = null; yield 1; gt = performance.now(); { const K = ch.keys, B = CHSTG.fine ? CHSTG.faceB >> 1 : CHSTG.faceB; if (CHSTG.live && K.length > B) { for (let i = 0; i < K.length; i += B) { cellFacesKeys(K.slice(i, i + B)); gm('faces'); yield 1; gt = performance.now(); } } else { cellFacesKeys(K); gm('faces'); } } /* (01 BLOCK FACES) the chunk's cells faced in one pass, now its neighbours exist */
   yield 1; gt = performance.now(); hiveChunk(ch); gm('hive'); yield 1; gt = performance.now(); /* (build 553) a HIVE SECTOR, its own seeded roll (05d) */
   try { gunBeaconChunk(ch); } catch (e) { (window.__gbq = window.__gbq || []).push(ch); }
-  try { grEmit(ch); } catch (e) { if (e instanceof ReferenceError) (window.__grq = window.__grq || []).push(ch); else console.warn('grind rails', e); } /* (968) THE RAIL GENERATOR: rails grown from this chunk's blocks (07c; off unless ?sb=grind or GRIND RAILS IN CITY) */ /* GUN BEACONS: its own seeded roll (05k); a chunk made before 05k has run is queued */
-  try { qpChunk(ch); } catch (e) { if (e instanceof ReferenceError) (window.__qpq = window.__qpq || []).push(ch); else console.warn('vert walls', e); } /* (2020) VERT WALLS at building bases (05z) */
-  try { jkChunk(ch); } catch (e) { if (e instanceof ReferenceError) (window.__jkq = window.__jkq || []).push(ch); else console.warn('jump kit', e); } /* (1999) THE JUMP KIT: kickers + launches on its roads (05m) */
+  if (Y) { gm('beacons'); yield 1; gt = performance.now(); } try { grEmit(ch); } catch (e) { if (e instanceof ReferenceError) (window.__grq = window.__grq || []).push(ch); else console.warn('grind rails', e); } /* (968) THE RAIL GENERATOR: rails grown from this chunk's blocks (07c; off unless ?sb=grind or GRIND RAILS IN CITY) */ /* GUN BEACONS: its own seeded roll (05k); a chunk made before 05k has run is queued */
+  if (Y) { gm('rails'); yield 1; gt = performance.now(); } try { qpChunk(ch); } catch (e) { if (e instanceof ReferenceError) (window.__qpq = window.__qpq || []).push(ch); else console.warn('vert walls', e); } /* (2020) VERT WALLS at building bases (05z) */
+  if (Y) { gm('vert'); yield 1; gt = performance.now(); } try { jkChunk(ch); } catch (e) { if (e instanceof ReferenceError) (window.__jkq = window.__jkq || []).push(ch); else console.warn('jump kit', e); } /* (1999) THE JUMP KIT: kickers + launches on its roads (05m) */
   gm('beacons+rails'); yield 1; gt = performance.now(); ch.appear = 0; appearing.push(ch); appearStep(ch, 0); gm('appear0'); GT.cells = ch.keys.length; GT.ms = Object.keys(GT).reduce((a, k) => a + (k !== 'at' && typeof GT[k] === 'number' ? GT[k] : 0), 0); GT.wall = performance.now() - gt0; GENT.log.push(GT); if (GENT.log.length > 40) GENT.log.shift(); // it builds itself in: blocks drop from the sky, props after
   CURV.mask = null; cellsDirty(); return ch;
 }
@@ -356,7 +360,9 @@ function* genChunkG(cx, cz) {
    props 7) CHUNK BUILD STAGED: genChunk is a generator, its stages in the same order (the same seeded roll); in play updateChunks advances the chunk being
    built within CHSTG.ms a frame (at least one stage), faces in batches of CHSTG.faceB cells. Elsewhere (boot / robugs) genChunk runs it to the end at once.
    Perf PERFORMANCE: CHUNK BUILD STAGED ON / OFF + budget (santa.chstg) */
-const CHSTG = { on: (() => { try { return localStorage.getItem('santa.chstg') !== '0'; } catch (e) { return true; } })(), ms: 8, faceB: 260, live: false, g: null, ch: null, n: 0 };
+const CHSTG = { on: (() => { try { return localStorage.getItem('santa.chstg') !== '0'; } catch (e) { return true; } })(), ms: 8, faceB: 260, live: false, g: null, ch: null, n: 0 , fine: (() => { try { return localStorage.getItem('santa.chfine') !== '0'; } catch (e) { return true; } })() };
+setTimeout(() => { if (typeof perfRow !== 'function') return; const b = document.createElement('button'), l = () => b.textContent = 'CHUNK STEPS FINE: ' + (CHSTG.fine ? 'ON (a city block one tile a step, the prep / props / rails split, faces ' + (CHSTG.faceB >> 1) + ' cells a step)' : 'OFF (the old stages)'); l();
+  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); CHSTG.fine = !CHSTG.fine; l(); try { localStorage.setItem('santa.chfine', CHSTG.fine ? '1' : '0'); } catch (er) {} }); perfRow('PERFORMANCE', b); }, 0);
 setTimeout(() => { if (typeof perfRow !== 'function') return; const b = document.createElement('button'), l = () => b.textContent = 'CHUNK BUILD STAGED: ' + (CHSTG.on ? 'ON (' + CHSTG.ms + ' ms a frame, ' + CHSTG.n + ' built)' : 'OFF (one chunk in one frame)'); l();
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); CHSTG.on = !CHSTG.on; try { localStorage.setItem('santa.chstg', CHSTG.on ? '1' : '0'); } catch (er) {} l(); }); perfRow('PERFORMANCE', b); if (window.JAX) window.JAX.CHSTG = CHSTG; }, 0);
 /* (1938, for the Construct's warp tunnel) CHSTG.prebuild(list, opt): build the chunks in list ([[cx, cz], ...], nearest first is the caller's order) over frames,
@@ -483,8 +489,8 @@ function updateRebuild(dt) {
     _m.compose(_v.set(x, yy, z), _q, _s.set(1, gy, 1)); rainMesh.setMatrixAt(n, _m);
     _c.setHex(c.color); rainMesh.setColorAt(n, _c); n++;
   }
-  scanMesh.count = sn; scanMesh.visible = sn > 0; if (sn) { scanMesh.instanceMatrix.needsUpdate = true; scanMesh.instanceColor.needsUpdate = true; }
-  rainMesh.count = n; rainMesh.instanceMatrix.needsUpdate = true; if (rainMesh.instanceColor) rainMesh.instanceColor.needsUpdate = true;
+  scanMesh.count = sn; scanMesh.visible = sn > 0; if (sn) { upN(scanMesh.instanceMatrix, sn); upN(scanMesh.instanceColor, sn); }
+  rainMesh.count = n; upN(rainMesh.instanceMatrix, n); upN(rainMesh.instanceColor, n);
   if (landed) { cellsDirty(); }
 }
 

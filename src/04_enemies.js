@@ -605,14 +605,15 @@ function landTick() { hlumTick(); const P = player, air = !P.grounded && !select
     LANDM.material.uniforms.uK.value = clamp(1 - h / 6, 0, 1); LANDM.scale.setScalar(.8 + Math.min(h, 8) * .06); return; }
   const top = floorBelow(P.pos.x, P.pos.z, P.pos.y + .05), h = P.pos.y - top; alignDecal(LANDM, _hsfP.set(P.pos.x, top, P.pos.z), hsurfN(P.pos.x, top, P.pos.z, _hsfN), .03);
   LANDM.material.uniforms.uK.value = clamp(1 - h / 6, 0, 1); LANDM.scale.setScalar(.8 + Math.min(h, 8) * .06); }
+const _pwTo = new THREE.Vector3(), _pwSv = new THREE.Vector3();   /* (fight perf) no 2 new vectors per mote per frame */
 function powerTick(dt) { const P = player, chest = _v.set(P.pos.x, P.pos.y + 1.1, P.pos.z);
   { const want = selecting ? 'none' : 'block'; if (powEl.style.display !== want) { powEl.style.display = want; powDraw(); } }
   for (let i = POWER.motes.length - 1; i >= 0; i--) { const M = POWER.motes[i]; M.t += dt; if (M.t < 0) continue;
     if (M.t < .35) { M.v.multiplyScalar(Math.exp(-4 * dt)); M.v.y -= 4 * dt; } // the burst hangs a beat
-    else { const to = chest.clone().sub(M.p), d = to.length(), sp = 6 + (M.t - .35) * 30; M.v.lerp(to.normalize().multiplyScalar(sp), 1 - Math.exp(-8 * dt)); // then streams in, faster and faster
+    else { const to = _pwTo.copy(chest).sub(M.p), d = to.length(), sp = 6 + (M.t - .35) * 30; M.v.lerp(to.normalize().multiplyScalar(sp), 1 - Math.exp(-8 * dt)); // then streams in, faster and faster
       if (d < .5 || M.t > 3) { POWER.motes.splice(i, 1); POWER.n += Math.round(M.amt) || 1; powDraw(true); sfxVolt(.75, (M.amt || 1) >= 5); continue; } /* (build 375) the power motes climb the coin ladder */ }
     M.p.addScaledVector(M.v, dt);
-    spark(M.p, M.v.clone().multiplyScalar(-.08), .22, M.big ? .55 : .38, Math.random() < .5 ? Math.floor(rand(0, 4)) : 4 + Math.floor(rand(0, 4)), facE([1.9, .7, 1.6]), { drag: 3, spin: rand(-3, 3) });
+    spark(M.p, _pwSv.copy(M.v).multiplyScalar(-.08), .22, M.big ? .55 : .38, Math.random() < .5 ? Math.floor(rand(0, 4)) : 4 + Math.floor(rand(0, 4)), facE([1.9, .7, 1.6]), { drag: 3, spin: rand(-3, 3) });
   }
 }
 // SPARKS (build 138, his: "generate a sprite sheet, could be kind of cool"): textures/spark_sheet.webp -- a hand-painted 4x4 sheet
@@ -741,7 +742,7 @@ function updateRobotBits(dt) {
      as they would anyway); past 100 the oldest go at once. */
   if (robotBits.length > 70) { for (let i = 0, n = robotBits.length - 70; i < n; i++) { const b = robotBits[i]; if (b.die !== undefined && b.t < b.die) b.die = b.t; }
     while (robotBits.length > 100) { const b = robotBits.shift(); bitFree(b); } }
-  for (let i = robotBits.length - 1; i >= 0; i--) { const b = robotBits[i]; b.t += dt; const fl = groundUnder(b.o.position.x, b.o.position.z, b.o.position.y + 1) + .25;
+  for (let i = robotBits.length - 1; i >= 0; i--) { const b = robotBits[i]; b.t += dt; const fl = groundUnderFx(b.o.position.x, b.o.position.z, b.o.position.y + 1) + .25;   /* (FXOPT) the grid lookup */
     const sinking = b.mode === 'sink' && b.t > b.die;
     if (!sinking && (b.o.position.y > fl || b.v.y > 0)) { b.v.y -= 24 * dt; b.o.position.addScaledVector(b.v, dt); b.o.rotateX(b.w.x * dt); b.o.rotateY(b.w.y * dt); b.o.rotateZ(b.w.z * dt); }
     if (!sinking && b.o.position.y < fl && b.v.y < 0) { b.o.position.y = fl; if (b.v.y < -3) { sfxDebris(b.o.position); /* (build 834) was sfxThud() per bounce: the rattle */ puff(b.o.position.clone(), new THREE.Vector3(0, .5, 0), .5, .3, 1, facE(0xcfc4b0), facE(0x9a907f), false, .5, 2); } b.v.y *= -.25; b.v.x *= .5; b.v.z *= .5; b.w.multiplyScalar(.4); }
@@ -1402,6 +1403,8 @@ function mechBlowApart(G, push) { // every piece flies off on its own
   const parts = []; // (build 170) the merged parts break back into their real pieces here
   for (const k in G.rig) { const R = G.rig[k]; R.updateMatrixWorld(true); for (const pc of MECH2.pieces[k] || []) { const o = new THREE.Mesh(pc.geo, MECH2.mat); o.castShadow = true;
       R.matrixWorld.clone().multiply(pc.m4).decompose(o.position, o.quaternion, o.scale); scene.add(o); parts.push(o); } }
+  /* (FXOPT, the breakup draw spike) only the 6 BIGGEST pieces of a death cast shadows (each caster is one more draw in the shadow pass every frame it lives) */
+  if (FXO.on && parts.length > 6) { const r = o => { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); return g.boundingSphere.radius * o.scale.x; }; const big = parts.slice().sort((a, b) => r(b) - r(a)).slice(0, 6); for (const o of parts) o.castShadow = big.includes(o); }
   for (const o of parts) { const d = o.getWorldPosition(new THREE.Vector3()).sub(c); d.y = Math.max(0, d.y) + .4; d.normalize();
     robotBits.push({ o, v: d.multiplyScalar(rand(3, 8)).add(new THREE.Vector3(push.x * 3, rand(2, 5), push.z * 3)), w: new THREE.Vector3(rand(-9, 9), rand(-7, 7), rand(-9, 9)), t: 0, small: 1 }); }
   for (let q = 0; q < 18; q++) spark(c, new THREE.Vector3(rand(-6, 6), rand(1, 7), rand(-6, 6)), rand(.4, .7), rand(.3, .6), 8 + Math.floor(rand(0, 4)), facE([1.8, .6, 1.4]), { drag: 2, rise: -6 });
