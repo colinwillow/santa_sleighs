@@ -1831,7 +1831,7 @@ function useChar(id) {
   model = rec.scene; mixer = rec.mixer; shoulderR = rec.shoulderR; spine2 = rec.spine2;
   for (const o of [act, W, B]) for (const k in o) delete o[k];
   Object.assign(act, rec.act); Object.assign(W, rec.W); Object.assign(B, rec.B);
-  (selecting ? selRoot : root).add(model);
+  (selecting ? selRoot : root).add(model); if (selecting) try { heroStageFix(model); } catch (e) {} /* (quit fix) PLAYER HI-RES left her on its layer 5 after play: the stage camera draws layer 0 -- every hero put on the stage is back on 0 */
   if (rec.pick && B.RightHand) { (rec.pick.bone || B.RightHand).add(pick); pick.quaternion.copy(rec.pick.q); pick.scale.copy(rec.pick.s); pick.position.copy(rec.pick.p); }
   swordPivot.quaternion.copy(rec.swordQ || _ID); // (build 151) the blade on the heroine's katana line
   charId = id; try { localStorage.setItem('santa.char', id); } catch (e) {} if (selecting) try { plCardPre(id); } catch (e) {} /* (1588) her loading card, fetched + decoded on the pick */

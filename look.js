@@ -249,8 +249,8 @@ function hiPass(R, S, cam, q, W, H, hf, ms) { const k = KL.hiK, Wl = Math.max(1,
 function fltMat() { const VS = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
   return new THREE.ShaderMaterial({ defines: {}, depthTest: false, depthWrite: false, toneMapped: false, vertexShader: VS,
     uniforms: { tC: { value: null }, tP: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uLo: { value: new THREE.Vector2(1, 1) }, uPx: { value: 3 }, uOff: { value: new THREE.Vector2() },
-      uK: { value: .5 }, uScan: { value: 3 }, uMask: { value: 1 }, uCurve: { value: 1 }, uGhost: { value: 0 }, uNoSM: { value: 0 }, uBlend: { value: 1 }, tZ: { value: null }, tZw: { value: null }, uInk: { value: 0 }, uNF: { value: new THREE.Vector2(.1, 700) } },
-    fragmentShader: `uniform sampler2D tC, tP, tZ, tZw; uniform vec2 uRes, uLo, uOff, uNF; uniform float uPx, uK, uScan, uMask, uCurve, uGhost, uInk, uNoSM, uBlend; varying vec2 vUv;
+      uK: { value: .5 }, uScan: { value: 3 }, uMask: { value: 1 }, uCurve: { value: 1 }, uGhost: { value: 0 }, uNoSM: { value: 0 }, uBlend: { value: 1 }, tZ: { value: null }, tZw: { value: null }, tFx: { value: null }, uFxM: { value: 0 }, uInk: { value: 0 }, uNF: { value: new THREE.Vector2(.1, 700) } },
+    fragmentShader: `uniform sampler2D tC, tP, tZ, tZw, tFx; uniform float uFxM; uniform vec2 uRes, uLo, uOff, uNF; uniform float uPx, uK, uScan, uMask, uCurve, uGhost, uInk, uNoSM, uBlend; varying vec2 vUv;
       vec3 C(vec2 u) { return texture2D(tC, u).rgb; }
       #ifdef TOON
       /* the INK: inverse depth is linear across any plane, so its laplacian is ~0 on flat faces and large at a silhouette (depth jump) or a crease
@@ -262,13 +262,15 @@ function fltMat() { const VS = 'varying vec2 vUv; void main() { vUv = uv; gl_Pos
         float ex = abs(il + ir - 2.0 * i0), ey = abs(id + iu - 2.0 * i0), e = max(ex, ey) / max(i0, 1e-6);
         bool near = (ex >= ey) ? (i0 >= 0.5 * (il + ir)) : (i0 >= 0.5 * (id + iu));
         float k = smoothstep(0.035, 0.1, e) * (near ? 1.0 : 0.0) * (1.0 - smoothstep(60.0, 160.0, 1.0 / max(i0, 1e-6)));   /* fades out in the far distance (no hatching on the skyline) */
+        if (uFxM > 0.5) { vec4 fm = texture2D(tFx, uv); float cov = max(fm.a, max(fm.r, max(fm.g, fm.b)) * 1.6); k *= 1. - smoothstep(0.04, 0.22, cov); }   /* (Dec 17, his 'x-ray': the ground's outline drawn THROUGH fire / puffs) no ink under a visible transparent pixel: the fx layer's own coverage */
         return mix(c, c * vec3(0.16, 0.1, 0.3) + vec3(0.02, 0.012, 0.05), k); }
       #endif
       void main() {
+        vec2 bu = vUv; float bE = 1.0;   /* (his, 2210: 'doubled lines' at FILTER BLEND 50 %) the lens bend applies to the WHOLE result: the blend's unfiltered sample goes through the SAME bent uv + edge */
       #ifdef CRT
         vec2 uv = vUv; float edge = 1.0;
-        if (uCurve > 0.5) { vec2 q = uv * 2.0 - 1.0; q *= 1.0 + vec2(q.y * q.y * 0.045, q.x * q.x * 0.065); uv = q * 0.5 + 0.5;
-          vec2 e = smoothstep(vec2(0.0), vec2(0.006, 0.008), uv) * smoothstep(vec2(0.0), vec2(0.006, 0.008), 1.0 - uv); edge = e.x * e.y; }
+        if (uCurve > 0.001) { vec2 q = uv * 2.0 - 1.0; q *= 1.0 + vec2(q.y * q.y * 0.045, q.x * q.x * 0.065) * uCurve; uv = q * 0.5 + 0.5;   /* uCurve: the CRT CURVE AMOUNT 0..1 */
+          vec2 e = smoothstep(vec2(0.0), vec2(0.006, 0.008), uv) * smoothstep(vec2(0.0), vec2(0.006, 0.008), 1.0 - uv); edge = e.x * e.y; } bu = uv; bE = edge;
         vec2 px = 1.0 / uRes; float ca = (0.6 + 1.4 * length(uv - 0.5)) * uK * 1.6 * px.x * uMask;
         vec3 c = vec3(C(uv + vec2(ca, 0.0)).r, C(uv).g, C(uv - vec2(ca, 0.0)).b);
         vec3 bl = (C(uv + vec2(2.0, 0.0) * px * uMask) + C(uv - vec2(2.0, 0.0) * px * uMask) + C(uv + vec2(4.5, 0.0) * px * uMask) + C(uv - vec2(4.5, 0.0) * px * uMask)) * 0.25;
@@ -295,7 +297,7 @@ function fltMat() { const VS = 'varying vec2 vUv; void main() { vUv = uv; gl_Pos
         gl_FragColor = vec4(c, 1.0);
       #endif
       #ifndef PIXEL
-        if (uBlend < 0.999) gl_FragColor.rgb = mix(C(vUv), gl_FragColor.rgb, uBlend);   /* FILTER BLEND: the unfiltered look frame <-> the filtered one (PIXEL has no full-res unfiltered frame) */
+        if (uBlend < 0.999) gl_FragColor.rgb = mix(C(bu) * bE, gl_FragColor.rgb, uBlend);   /* FILTER BLEND: the unfiltered look frame <-> the filtered one (PIXEL has no full-res unfiltered frame) */
       #endif
       }` }); }
 /* the palettes (sRGB): ramps of the game's look -- violet-navy shade, cyan, magenta, neutrals, warm skin / brick, orange-yellow, a little green */
@@ -306,12 +308,32 @@ function fltPal(n) { const h = x => [parseInt(x.slice(0, 2), 16) / 255, parseInt
   if (n === 16) return FLT_P16.map(h); const R = FLT_R.map(r => r.map(h)), P = [].concat(...R); if (n === 32) return P.slice(0, 32);
   const out = R.map(r => r.slice()); let k = 0; while (out.reduce((a, r) => a + r.length, 0) < 64) { const r = out[k % out.length], R0 = R[k % R.length]; const j = (Math.floor(k / out.length) % Math.max(1, R0.length - 1));
     const a = R0[j], b = R0[Math.min(j + 1, R0.length - 1)]; r.push([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]); k++; } return [].concat(...out).slice(0, 64); }
+/* INK FX MASK (TOON ink on only): every world object drawing a TRANSPARENT / no-depth / additive material (fire sheets, puffs, sparks, glass, holograms)
+   joins layer 6 (the hero hi-res fx layer: the same rule as 10 hiresTick, swept here every 30 frames so it works on the plain path too; sky domes and
+   other huge things -- radius > 60 m -- left out or they would mask everything); that layer is drawn again at HALF res into q.fm over the world's own
+   depth (copied in), so only what is IN FRONT survives, and the ink is skipped wherever it covers. One extra pass of just those objects. */
+const INKFX = { L: 6, t: 0, on: true };
+KL.inkfx = INKFX;
+function inkFxMat(m) { return !!m && m.visible !== false && (m.transparent || m.depthWrite === false || (m.blending !== undefined && m.blending !== THREE.NormalBlending && m.blending !== THREE.NoBlending)); }
+function inkMask(R, S, cam, q, W, H, hi) { const L = INKFX.L;
+  if ((INKFX.t -= 1) <= 0) { INKFX.t = 30; S.traverse(o => { if (!o.material || o.userData.noInkMask || !o.layers.isEnabled(0)) return; const g = o.geometry; if (g && !o.isSprite) { if (!g.boundingSphere) try { g.computeBoundingSphere(); } catch (e) { return; }
+      const r = g.boundingSphere ? g.boundingSphere.radius * Math.max(o.scale.x, o.scale.y, o.scale.z) : 0; if (r > 60 || !isFinite(r)) return; }
+    if (Array.isArray(o.material) ? o.material.some(inkFxMat) : inkFxMat(o.material)) o.layers.enable(L); }); }
+  const w = Math.max(1, W >> 1), h = Math.max(1, H >> 1);
+  if (!q.fm || q.fm.width !== w || q.fm.height !== h) { if (q.fm) q.fm.dispose(); q.fm = new THREE.WebGLRenderTarget(w, h, { type: THREE.UnsignedByteType, depthBuffer: true, stencilBuffer: false }); }
+  if (!q.idz) q.idz = new THREE.ShaderMaterial({ uniforms: { tZ: { value: null }, tZh: { value: null } }, vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: 'uniform sampler2D tZ; uniform sampler2D tZh; varying vec2 vUv; void main() { gl_FragDepth = min(texture2D(tZ, vUv).r, texture2D(tZh, vUv).r); gl_FragColor = vec4(0.0); }', depthTest: true, depthFunc: THREE.AlwaysDepth, depthWrite: true, colorWrite: false, toneMapped: false });
+  const zA = hi ? q.wr && q.wr.depthTexture : q.rt.depthTexture, zB = hi ? q.hr && q.hr.depthTexture : zA; if (!zA) { q.fmOn = false; return; }
+  const mask = cam.layers.mask, ac = R.autoClear, bg = S.background, sau = R.shadowMap.autoUpdate, cc = R.getClearColor(new THREE.Color()), ca = R.getClearAlpha(), fog = S.fog;
+  try { R.setRenderTarget(q.fm); R.setClearColor(0x000000, 0); R.clear(true, true, false); q.idz.uniforms.tZ.value = zA; q.idz.uniforms.tZh.value = zB; q.me.material = q.idz; R.render(q.s, q.cam);
+    cam.layers.set(L); R.autoClear = false; S.background = null; R.shadowMap.autoUpdate = false; R.render(S, cam); q.fmOn = true; }
+  finally { cam.layers.mask = mask; R.autoClear = ac; S.background = bg; R.shadowMap.autoUpdate = sau; R.setClearColor(cc, ca); S.fog = fog; } }
 function fltPass(R, q, F, prevT, W, H, Wd, Hd, cam) { const PX = F.mode === 'PIXEL', TC = F.mode === 'TOON+CRT', def = PX ? 'PIXEL' : TC ? 'TOON+CRT' : F.mode === 'TOON' ? 'TOON' : 'CRT';
   if (!q.fl) q.fl = fltMat(); const m = q.fl, U = m.uniforms; if (q.fdef !== def) { q.fdef = def; m.defines = TC ? { TOON: 1, CRT: 1 } : { [def]: 1 }; m.needsUpdate = true; }
   U.tC.value = q.ft[q.fi].texture; U.tP.value = q.ft[q.fi ^ 1].texture; U.uRes.value.set(Wd, Hd); U.uLo.value.set(W, H);
   if (PX) { U.uPx.value = F.px; U.uOff.value.set(F.off ? F.off[0] : 0, F.off ? F.off[1] : 0); }
-  if (def === 'TOON' || TC) { U.tZ.value = q.tzT || null; U.tZw.value = q.tzW || q.tzT || null; U.uInk.value = q.tzT ? (F.tW || 1) * Math.max(1, Math.round(R.getPixelRatio() * .75)) : 0; U.uNF.value.set(cam.near, cam.far); }
-  if (def === 'CRT' || TC) { const pr = R.getPixelRatio(); U.uK.value = F.crtK; U.uScan.value = Math.max(2, Math.round(F.scan * pr)); U.uMask.value = Math.max(1, Math.round(pr)); U.uCurve.value = F.curve ? 1 : 0; U.uGhost.value = F.ghost && q.fgv ? 1 : 0; U.uNoSM.value = F.ovl ? 1 : 0; }
+  if (def === 'TOON' || TC) { U.tZ.value = q.tzT || null; U.tZw.value = q.tzW || q.tzT || null; U.uFxM.value = q.fmOn ? 1 : 0; U.tFx.value = q.fmOn ? q.fm.texture : null; U.uInk.value = q.tzT ? (F.tW || 1) * Math.max(1, Math.round(R.getPixelRatio() * .75)) : 0; U.uNF.value.set(cam.near, cam.far); }
+  if (def === 'CRT' || TC) { const pr = R.getPixelRatio(); U.uK.value = F.crtK; U.uScan.value = Math.max(2, Math.round(F.scan * pr)); U.uMask.value = Math.max(1, Math.round(pr)); U.uCurve.value = F.curveA != null ? Math.min(1, Math.max(0, F.curveA)) : (F.curve ? 1 : 0); U.uGhost.value = F.ghost && q.fgv ? 1 : 0; U.uNoSM.value = F.ovl ? 1 : 0; }
   U.uBlend.value = F.blend != null ? Math.min(1, Math.max(0, F.blend)) : 1;
   q.me.material = m; R.setRenderTarget(prevT); R.render(q.s, q.cam); q.fgv = 1; q.fi ^= 1; }
 export function postDraw(R, S, cam) {
@@ -364,6 +386,6 @@ export function postDraw(R, S, cam) {
   const fd = !F ? '' : PX ? 'FT+FPX' : 'FT'; if ((q.fd || '') !== fd) { q.fd = fd; q.m.defines = !F ? {} : PX ? { FT: 1, FPX: 1 } : { FT: 1 }; q.m.needsUpdate = true; }
   if (PX) { U.uOut.value = F.outl && q.rt.depthTexture ? 1 : 0; U.tZ.value = q.rt.depthTexture || null; U.uNF.value.set(cam.near, cam.far);
     const n = F.pal | 0; if (n !== q.fpn) { q.fpn = n; if (n) fltPal(n).forEach((c, i) => U.uPal.value[i].set(c[0], c[1], c[2])); } U.uPN.value = n; U.uDith.value = F.dith ? 1 : 0; U.uDS.value = n === 16 ? .12 : n === 32 ? .09 : .07; }
-  if (F) { U.uTM.value = R.toneMapping; U.uTE.value = R.toneMappingExposure; if (PX) U.uFx.value = 0; if (tz && KL.aa !== 'OFF') U.uFx.value = 1; q.tzT = tz ? (hi ? q.hr && q.hr.depthTexture : q.rt.depthTexture) : null; q.tzW = tz ? (hi ? q.wr && q.wr.depthTexture : q.rt.depthTexture) : null; R.setRenderTarget(q.ft[q.fi]); R.render(q.s, q.cam); fltPass(R, q, F, prevT, W, H, Wd, Hd, cam); return; }
+  if (F) { U.uTM.value = R.toneMapping; U.uTE.value = R.toneMappingExposure; if (PX) U.uFx.value = 0; if (tz && KL.aa !== 'OFF') U.uFx.value = 1; q.fmOn = false; if (tz && INKFX.on) { const pt = R.getRenderTarget(); try { inkMask(R, S, cam, q, W, H, hi); } catch (e) { q.fmOn = false; } R.setRenderTarget(pt); q.me.material = q.m; } q.tzT = tz ? (hi ? q.hr && q.hr.depthTexture : q.rt.depthTexture) : null; q.tzW = tz ? (hi ? q.wr && q.wr.depthTexture : q.rt.depthTexture) : null; R.setRenderTarget(q.ft[q.fi]); R.render(q.s, q.cam); fltPass(R, q, F, prevT, W, H, Wd, Hd, cam); return; }
   R.setRenderTarget(prevT); R.render(q.s, q.cam);
 }

@@ -2,7 +2,7 @@
    (no target, no pass). CRT: CRT STRENGTH, SCANLINE SIZE (CSS px, whole device px), CURVE, GHOST. PIXEL: PIXEL SIZE, PALETTE (+ DITHER), OUTLINES, STABLE.
    Saved as santa.flt* ; live. */
 KL.flt = (() => { const g = (k, d) => { try { const v = localStorage.getItem('santa.flt' + k); return v == null ? d : v; } catch (e) { return d; } };
-  return { mode: g('', 'OFF'), crtK: +g('k', .5), scan: +g('scan', 3), curve: g('curve', '1') === '1', ghost: g('ghost', '0') === '1',
+  return { mode: g('', 'OFF'), crtK: +g('k', .5), scan: +g('scan', 3), curve: g('curve', '1') === '1', curveA: (() => { const v = g('curvea', null); return v == null ? (g('curve', '1') === '1' ? 1 : 0) : Math.min(1, Math.max(0, +v || 0)); })(), ghost: g('ghost', '0') === '1',
     px: +g('px', 3), tBands: +g('tbands', 3), tOut: g('tout', '1') === '1', tW: +g('tw', 1), tRim: g('trim', '1') === '1', blend: +g('blend', 1), ovMenus: g('menus', '1') === '1', ovLoader: g('loader', '1') === '1', ovHud: g('hud', '0') === '1', ovl: false, pal: +g('pal', 0), dith: g('dith', '1') === '1', outl: g('outl', '0') === '1', stable: g('stable', '1') === '1', focus: 8, off: null }; })();
 if (!['OFF', 'CRT', 'PIXEL', 'TOON', 'TOON+CRT'].includes(KL.flt.mode)) KL.flt.mode = 'OFF';
 function vflRow(label, opts, get, set, key, show, hint) { const b = document.createElement('button'), F = KL.flt;
@@ -15,7 +15,7 @@ setTimeout(() => { if (typeof perfRow !== 'function') return; const F = KL.flt, 
   vflRow('FILTER', [['OFF', 'OFF'], ['CRT', 'CRT (retro TV)'], ['PIXEL', 'PIXEL (pixel art)'], ['TOON', 'TOON (cel + ink)'], ['TOON+CRT', 'TOON + CRT (cel + ink on a retro TV)']], () => F.mode, v => F.mode = v, '', null, '  [tap: OFF / CRT / PIXEL / TOON / TOON+CRT]');   /* the hint: the panel search matches row text, and TOON's own rows only show once FILTER is TOON */
   vflRow('CRT STRENGTH', [[.3, 'LOW'], [.5, 'MED'], [.8, 'HIGH']], () => F.crtK, v => F.crtK = v, 'k', crt);
   vflRow('SCANLINE SIZE', [[2, 'FINE (2 px)'], [3, 'MED (3 px)'], [4, 'BIG (4 px)']], () => F.scan, v => F.scan = v, 'scan', crt);
-  vflRow('CRT CURVE (lens bend)', OO, () => F.curve, v => F.curve = v, 'curve', crt);
+  vflRow('CRT CURVE AMOUNT (lens bend)', [[0, 'OFF'], [.25, '25 %'], [.5, '50 %'], [.75, '75 %'], [1, '100 %']], () => F.curveA, v => { F.curveA = v; F.curve = v > 0; try { localStorage.setItem('santa.fltcurve', v > 0 ? '1' : '0'); } catch (e) {} }, 'curvea', crt);   /* (his, on 2210) the bend has its own amount, independent of FILTER BLEND; CURVE = amount > 0 */
   vflRow('GHOST', OO, () => F.ghost, v => F.ghost = v, 'ghost', crt);
   vflRow('PIXEL SIZE', [[2, '2'], [3, '3'], [4, '4'], [6, '6'], [8, '8']], () => F.px, v => F.px = v, 'px', pix);
   vflRow('PALETTE', [[0, 'OFF'], [64, '64 colours'], [32, '32 colours'], [16, '16 colours']], () => F.pal, v => F.pal = v, 'pal', pix);
@@ -46,6 +46,6 @@ function vflToon() { const on = KL.flt.mode === 'TOON' || KL.flt.mode === 'TOON+
    the cards / buttons carry the SAME lines. Only touched when the state changes. */
 function vflOverlay() { const O = window.CRTOV, F = KL.flt; if (!O) return; O.want = true; let sel = false; try { sel = !!selecting; } catch (e) {}
   const ld = !!document.getElementById('load'), crt = F.mode === 'CRT' || F.mode === 'TOON+CRT', where = ld ? 'L' : sel ? 'M' : 'H';
-  const on = crt && (where === 'L' ? F.ovLoader : where === 'M' ? F.ovMenus : F.ovHud), k = (where === 'H' ? F.crtK * .6 : F.crtK) * (F.blend != null ? F.blend : 1), key = on + where + k + F.scan + F.curve; O.curve = F.curve;
+  const on = crt && (where === 'L' ? F.ovLoader : where === 'M' ? F.ovMenus : F.ovHud), k = (where === 'H' ? F.crtK * .6 : F.crtK) * (F.blend != null ? F.blend : 1), key = on + where + k + F.scan + F.curveA; O.curve = F.curveA;
   F.ovl = on; if (key !== VFLT.ok) { VFLT.ok = key; O.set(on, k, F.scan, on && where !== 'H'); } }
 update = (up => function (dt) { const r = up.apply(this, arguments); try { if (KL.flt.mode === 'PIXEL') KL.flt.focus = camera.position.distanceTo(player.pos); vflToon(); vflOverlay(); } catch (e) {} return r; })(update);
