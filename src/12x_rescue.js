@@ -72,6 +72,13 @@ function kidGeo() { if (KIDM.geo) return KIDM.geo; const T = THREE;
   };
   return KIDM.geo; }
 function kidMesh(g, m, x, y, z, par) { const me = new THREE.Mesh(g, m); me.position.set(x, y, z); me.castShadow = true; par.add(me); return me; }
+/* (b215, perf: his phone 12-24 fps) a kid is SIX merged, vertex-coloured meshes (chest, head + hat, two arms, two legs), not ~25 parts: ~6 draws instead of
+   ~25, and only the chest casts a shadow. kidPart collects a transformed, coloured copy of a part's geometry into a group's list; kidBake merges each list */
+let _kidVC = null;
+function kidPart(L, geo, c, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) { const g = (geo.index ? geo.toNonIndexed() : geo.clone()); g.deleteAttribute('uv');
+  g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz)));
+  const n = g.attributes.position.count, C = new Float32Array(n * 3), k = new THREE.Color(c); for (let i = 0; i < n; i++) k.toArray(C, i * 3); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); L.push(g); return g; }
+function kidBake(L, par, shadow) { const geo = mergeGeometries(L); for (const g of L) g.dispose(); const me = new THREE.Mesh(geo, _kidVC || (_kidVC = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85, metalness: 0 }))); me.castShadow = !!shadow; par.add(me); return me; }
 /* the HELP! bubble: one canvas texture shared by all, a sprite per kid */
 function kidBubbleTex() { if (KIDM.bub) return KIDM.bub; const c = document.createElement('canvas'); c.width = 256; c.height = 160; const g = c.getContext('2d');
   g.fillStyle = '#ffffff'; g.strokeStyle = '#3a1410'; g.lineWidth = 8; g.beginPath();
@@ -85,19 +92,20 @@ function kidBuild(col) { const G = kidGeo(), ri = a => (Math.random() * a.length
   const coat = RESCUE.coats[ci[0]], skin = RESCUE.skins[ci[1]], hatC = RESCUE.hats[ci[2]], scarfC = RESCUE.coats[ci[3]], pants = 0x2a2f45, dark = 0x1b1410;
   const root = new THREE.Group(), hip = new THREE.Group(), chest = new THREE.Group(), head = new THREE.Group(); root.add(hip); hip.add(chest); chest.add(head);
   hip.position.y = .36; chest.position.y = .08; head.position.y = .42;
-  kidMesh(G.body, kidMat(coat), 0, .17, 0, chest);
-  kidMesh(G.scarf, kidMat(scarfC), 0, .33, 0, chest).rotation.x = Math.PI / 2; kidMesh(G.tail, kidMat(scarfC), .07, .22, .13, chest).rotation.z = .25;
-  kidMesh(G.head, kidMat(skin), 0, 0, 0, head);
-  for (const s of [-1, 1]) { const e = kidMesh(G.eye, kidMat(dark), s * .072, .02, .175, head); kidMesh(G.shine, kidMat(0xffffff), .012, .014, .028, e);
-    kidMesh(G.brow, kidMat(dark), s * .074, .085, .18, head).rotation.z = s * -.45;
-    const ck = kidMesh(G.cheek, kidMat(0xf08a8a), s * .12, -.045, .14, head); ck.scale.set(1, .6, .4); ck.castShadow = false; }
-  const mo = kidMesh(G.mouth, kidMat(0x5a1a1a), 0, -.085, .182, head); mo.scale.set(.85, 1.15, .45);
-  const hat = new THREE.Group(); hat.position.y = .035; hat.rotation.x = -.12; head.add(hat);
-  kidMesh(G.hat, kidMat(hatC), 0, 0, 0, hat); kidMesh(G.cuff, kidMat(0xffffff), 0, .01, 0, hat).rotation.x = Math.PI / 2; kidMesh(G.pom, kidMat(0xffffff), 0, .22, 0, hat);
-  const limb = (geo, mat, endGeo, endMat, x, y, len, par) => { const piv = new THREE.Group(); piv.position.set(x, y, 0); par.add(piv); kidMesh(geo, mat, 0, -len * .5, 0, piv); kidMesh(endGeo, endMat, 0, -len, 0, piv); return piv; };
-  const armL = limb(G.arm, kidMat(coat), G.mitt, kidMat(scarfC), .19, .3, .26, chest), armR = limb(G.arm, kidMat(coat), G.mitt, kidMat(scarfC), -.19, .3, .26, chest);
-  const legL = limb(G.leg, kidMat(pants), G.boot, kidMat(dark), .085, 0, .3, hip), legR = limb(G.leg, kidMat(pants), G.boot, kidMat(dark), -.085, 0, .3, hip);
-  for (const L of [legL, legR]) L.children[1].position.z = .03;
+  const LC = [], LH = [];
+  kidPart(LC, G.body, coat, 0, .17, 0); kidPart(LC, G.scarf, scarfC, 0, .33, 0, Math.PI / 2); kidPart(LC, G.tail, scarfC, .07, .22, .13, 0, 0, .25);
+  kidPart(LH, G.head, skin, 0, 0, 0);
+  for (const s of [-1, 1]) { kidPart(LH, G.eye, dark, s * .072, .02, .175); kidPart(LH, G.shine, 0xffffff, s * .072 + .012, .034, .203); kidPart(LH, G.brow, dark, s * .074, .085, .18, 0, 0, s * -.45);
+    kidPart(LH, G.cheek, 0xf08a8a, s * .12, -.045, .14, 0, 0, 0, 1, .6, .4); }
+  kidPart(LH, G.mouth, 0x5a1a1a, 0, -.085, .182, 0, 0, 0, .85, 1.15, .45);
+  { const hm = new THREE.Matrix4().compose(new THREE.Vector3(0, .035, 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(-.12, 0, 0)), new THREE.Vector3(1, 1, 1));   /* the beanie, tilted back a touch */
+    for (const g of [kidPart([], G.hat, hatC, 0, 0, 0), kidPart([], G.cuff, 0xffffff, 0, .01, 0, Math.PI / 2), kidPart([], G.pom, 0xffffff, 0, .22, 0)]) { g.applyMatrix4(hm); LH.push(g); } }
+  kidBake(LC, chest, true); kidBake(LH, head, false); const hat = head;
+  const limb = (geo, c, endGeo, endC, x, y, len, par, boot) => { const piv = new THREE.Group(); piv.position.set(x, y, 0); par.add(piv); const L = [];
+    kidPart(L, geo, c, 0, -len * .5, 0); if (!boot) kidPart(L, endGeo, endC, 0, -len, 0); const m = kidBake(L, piv, false);
+    if (boot) { const bp = new THREE.Group(); bp.position.set(0, -len, .03); piv.add(bp); kidBake([kidPart([], endGeo, endC, 0, 0, 0)], bp, false); } return piv; };   /* a leg's boot is its own pivot (it flexes when he cowers) */
+  const armL = limb(G.arm, coat, G.mitt, scarfC, .19, .3, .26, chest), armR = limb(G.arm, coat, G.mitt, scarfC, -.19, .3, .26, chest);
+  const legL = limb(G.leg, pants, G.boot, dark, .085, 0, .3, hip, true), legR = limb(G.leg, pants, G.boot, dark, -.085, 0, .3, hip, true);
   const bub = new THREE.Sprite(new THREE.SpriteMaterial({ map: kidBubbleTex(), transparent: true, depthWrite: false }));
   bub.scale.set(RESCUE.bubbleW, RESCUE.bubbleW * .625, 1); bub.position.y = RESCUE.bubbleY; bub.renderOrder = 5; root.add(bub);
   root.scale.setScalar(RESCUE.scale);

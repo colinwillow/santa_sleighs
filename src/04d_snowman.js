@@ -19,6 +19,9 @@ const SNOW = {
   ball: { r: .17, col: 0xf4f8ff, splat: 14 }, dieHold: .5, roarT: 2.0,   /* the snowball; s the corpse lies after e_die before it bursts; the roar cut to roarT s (the clip is 5.4) */
   burst: { chunks: 26, size: .16, puffs: 26, col: 0xf2f6ff },
   cullPad: 1.35, animFar: 45, animHalf: 20,                    /* perf: no animation past animFar m, every other frame past animHalf m */
+  /* (b215, his phone: 12-24 fps in the city at the start) LOD: past lodR m he is a cheap merged stand-in (~1k tris, no skinning, no shadow) instead of
+     the 10.4k-tri skinned model with 59 joints; the real one casts a shadow only within shadowR m. Perf ENEMIES & BOTS: SNOWMAN LOD (santa.snowlod) */
+  lod: (() => { try { return localStorage.getItem('santa.snowlod') !== '0'; } catch (e) { return true; } })(), lodR: 24, lodHyst: 2, shadowR: 18,
 };
 function snowStrip(clip) { for (const t of clip.tracks) { if (!/Hips\.position$/.test(t.name)) continue; const v = t.values, x0 = v[0], z0 = v[2]; for (let i = 0; i < v.length; i += 3) { v[i] = x0; v[i + 2] = z0; } } return clip; }
 function snowLoad() { if (!SNOW.on || typeof gltfLoader === 'undefined') return; gltfLoader.load(SNOW.file + '?v=' + BUILD, g => { try {
@@ -54,7 +57,23 @@ function snowPose(G, sp, dt) { const S = G.snow; if (!S) return; const W = G.win
   const loop = sp > SNOW.run ? 'run' : sp > SNOW.walk ? 'walk' : 'idle', k = 1 - Math.exp(-SNOW.fade * dt), oneW = S.once ? (S.onceW ?? 1) : 0;
   for (const n of ['idle', 'walk', 'run']) { const a = S.A[n]; if (!a) continue; S.w[n] = (S.w[n] || 0) + ((n === loop ? 1 : 0) - (S.w[n] || 0)) * k; a.setEffectiveWeight(S.w[n] * (1 - oneW)); }
   if (S.A.walk) S.A.walk.timeScale = clamp(sp / 1.2, .6, 1.6); if (S.A.run) S.A.run.timeScale = clamp(sp / 3.5, .7, 1.4);
-  const dd = G.pos.distanceTo(player.pos); S.acc = (S.acc || 0) + dt; if (dd > SNOW.animFar) return; if (dd > SNOW.animHalf && (S.skip = !S.skip)) return; S.mixer.update(S.acc); S.acc = 0; }
+  const dd = G.pos.distanceTo(player.pos); try { snowLod(G, dd); } catch (e) {} S.acc = (S.acc || 0) + dt; if (dd > SNOW.animFar || S.far) return;   /* (b215) a far stand-in needs no animation */ if (dd > SNOW.animHalf && (S.skip = !S.skip)) return; S.mixer.update(S.acc); S.acc = 0; }
+/* ---- (b215) THE FAR STAND-IN: one merged, vertex-coloured mesh (his silhouette: the squat snow body, head, top hat + red band, red scarf, fists, feet) */
+let _snLodGeo = null, _snLodMat = null;
+function snowLodGeo() { if (_snLodGeo) return _snLodGeo; const T = THREE, L = [], col = (g, c) => { const n = g.attributes.position.count, C = new Float32Array(n * 3), k = new T.Color(c); for (let i = 0; i < n; i++) k.toArray(C, i * 3); g.setAttribute('color', new T.BufferAttribute(C, 3)); g.deleteAttribute('uv'); return g; };
+  const put = (g, c, x, y, z, sx = 1, sy = 1, sz = 1) => { g.scale(sx, sy, sz); g.translate(x, y, z); L.push(col(g.index ? g.toNonIndexed() : g, c)); };
+  const snow = 0xe8edf6, hat = 0x4a2c1a, red = 0xc8222c, carrot = 0xe8862a;
+  put(new T.SphereGeometry(.62, 12, 9), snow, 0, 1.05, 0, 1.12, .95, .9);
+  put(new T.SphereGeometry(.38, 10, 8), snow, 0, 1.72, .12);
+  put(new T.CylinderGeometry(.27, .27, .42, 10), hat, 0, 2.12, .08); put(new T.CylinderGeometry(.42, .42, .05, 12), hat, 0, 1.93, .08); put(new T.CylinderGeometry(.28, .28, .08, 10), red, 0, 1.99, .08);
+  put(new T.TorusGeometry(.34, .09, 6, 14).rotateX(Math.PI / 2), red, 0, 1.5, .1);
+  put(new T.ConeGeometry(.05, .26, 6).rotateX(Math.PI / 2), carrot, 0, 1.72, .52);
+  for (const s of [-1, 1]) { put(new T.SphereGeometry(.26, 8, 6), snow, s * .78, .78, .1, 1, 1.3, 1); put(new T.SphereGeometry(.3, 8, 6), snow, s * .34, .25, .05, 1.1, .7, 1.2); }
+  _snLodGeo = mergeGeometries(L); _snLodGeo.computeVertexNormals(); _snLodGeo.computeBoundingSphere(); _snLodMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: .85 }); return _snLodGeo; }
+function snowLod(G, dd) { const S = G.snow; if (!S) return; if (!SNOW.lod) { if (S.lodM && S.lodM.visible) { S.lodM.visible = false; S.m.visible = true; } return; }
+  if (!S.lodM) { const g = snowLodGeo(); S.lodM = new THREE.Mesh(g, _snLodMat); S.lodM.castShadow = false; S.lodM.visible = false; S.lodM.scale.setScalar(SNOW.scale); G.m.add(S.lodM); S.far = false; }
+  const far = S.far ? dd > SNOW.lodR - SNOW.lodHyst : dd > SNOW.lodR + SNOW.lodHyst; if (far !== S.far || S.m.visible === far) { S.far = far; S.m.visible = !far; S.lodM.visible = far; }
+  const sh = !far && dd < SNOW.shadowR; if (S.sh !== sh) { S.sh = sh; S.m.traverse(o => { if (o.isMesh) o.castShadow = sh; }); } }
 function snowRelease(G) { const S = G.snow; if (!S) return; S.phase = 'released'; const t = S.A.throw; if (t && S.once === 'throw') { t.timeScale = SNOW.throwK; S.onceT = (t.getClip().duration - t.time) / SNOW.throwK; } }
 // ---- THE SNOWBALL: the mech's bolt, as a ball of snow (its own list: the same speed, line, reach, damage + push on her; a splat where it lands)
 const SNOWB = [], _sbV = new THREE.Vector3(); let _sbGeo = null, _sbMat = null;
@@ -90,3 +109,5 @@ setTimeout(() => {
   if (window.JAX) window.JAX.snow = { SNOW, SNOWB, SNOWDEAD, seen: { balls: 0 }, list: () => golems.filter(G => G.snow && G.alive).length, mechs: () => golems.filter(G => G.mech && G.alive).length };
   if (typeof perfRow !== 'function') return; const b = document.createElement('button'), l = () => b.textContent = 'MECH = ' + (SNOW.on ? 'SNOWMAN (lane D)' : 'MECH-02 (Cyanide)') + ' -- reload'; l();
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); SNOW.on = !SNOW.on; try { localStorage.setItem('santa.snowman', SNOW.on ? '1' : '0'); } catch (er) {} l(); }); perfRow('DEBUG', b); }, 0);
+setTimeout(() => { if (typeof perfRow !== 'function') return; const b = document.createElement('button'), lb = () => b.textContent = 'SNOWMAN LOD (far stand-in past ' + SNOW.lodR + ' m): ' + (SNOW.lod ? 'ON' : 'OFF'); lb();
+  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); SNOW.lod = !SNOW.lod; try { localStorage.setItem('santa.snowlod', SNOW.lod ? '1' : '0'); } catch (er) {} lb(); }); perfRow('ENEMIES & BOTS', b); }, 0);
