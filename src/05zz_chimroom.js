@@ -134,6 +134,16 @@ function chimDress(G, O, list) { const R = CHMR, { K, put } = crKit(), M = crMap
     put('flat', new THREE.CylinderGeometry(.17, .15, .02, 14), 0xe8eef8, TX2 - .1, .775, TZ2 + .06);
     for (let i = 0; i < 4; i++) put('flat', new THREE.CylinderGeometry(.065, .065, .018, 10), 0xb87a3a, TX2 - .1 + Math.sin(i * 1.6) * .06, .795 + i * .016, TZ2 + .06 + Math.cos(i * 1.6) * .05);
     CRM.table = [TX2, TZ2]; chStatic(O, TX2 - .42, 0, TZ2 - .42, TX2 + .42, .78, TZ2 + .42, list, 'wood'); }
+  /* ---- a sofa under the left windows (a sleeper spot: dad dozing, a kid asleep under a blanket), a blanket + two cushions */
+  { const SX = -6.35, SZ = 1.9; box('flat', 0x2a4a3a, SX - .45, 0, SZ - 1.5, SX + .45, .45, SZ + 1.5); box('flat', 0x335a46, SX - .45, .45, SZ - 1.4, SX + .4, .6, SZ + 1.4); box('flat', 0x2a4a3a, SX - .55, .45, SZ - 1.5, SX - .25, 1.05, SZ + 1.5);
+    box('flat', 0x2a4a3a, SX - .45, .45, SZ - 1.6, SX + .45, .8, SZ - 1.4); box('flat', 0x2a4a3a, SX - .45, .45, SZ + 1.4, SX + .45, .8, SZ + 1.6);
+    put('flat', new THREE.BoxGeometry(.18, .4, .5), 0xd8b25a, SX - .2, .82, SZ - 1.0, 0, 0, .25); put('flat', new THREE.BoxGeometry(.18, .4, .5), 0xa8202a, SX - .2, .82, SZ + 1.05, 0, 0, .25);
+    put('flat', new THREE.BoxGeometry(.85, .05, 1.1), 0xc8a070, SX + .05, .63, SZ + .5, 0, .12); chStatic(O, SX - .55, 0, SZ - 1.6, SX + .45, .6, SZ + 1.6, list, 'wood'); }
+  /* the house's PEOPLE SPOTS (the family is on hold: Colin makes the models; lane D sends the clips -- sleep, doze / read, peek, wake up, startled ...):
+     room-local [x, y, z, facing yaw]. Slice c puts them here; slice d (tiptoe) wakes them. */
+  CRM.spots = { armchair: [-3.4, .55, -2.2, .75 + Math.PI], sofa: [-6.25, .62, 1.9, Math.PI / 2], sofaKid: [-6.25, .62, 3.0, Math.PI / 2], rug: [-.6, 0, -1.0, Math.PI],
+    stairPeek: [3.6, 2.68, 5.6, -Math.PI / 2], landing: [5.8, 3.2, 5.4, -Math.PI / 2], doorway: [6.6, 3.2, 5.4, -Math.PI / 2], dogBed: [2.3, 0, -3.6, Math.PI * .8] };
+  { const g = new THREE.CircleGeometry(.55, 20); put('rug', g, 0xb88050, 2.3, .02, -3.6, -Math.PI / 2); put('flat', new THREE.TorusGeometry(.5, .12, 6, 18), 0x7a4a2a, 2.3, .1, -3.6, Math.PI / 2); }
   /* ---- the windows: a snowy night outside, frames, a sill with snow, wreaths */
   { const g = [], mS = crSnowMat(); CRM.snow.push(mS);
     for (const [x, z, ry] of [[R.x0 + .02, 0, Math.PI / 2], [R.x0 + .02, 3.8, Math.PI / 2], [R.x1 - .02, 1.4, -Math.PI / 2]]) { const p = new THREE.PlaneGeometry(1.6, 2.0); p.rotateY(ry); p.translate(x, 2.1, z); g.push(p);
