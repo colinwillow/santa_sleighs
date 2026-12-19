@@ -60,5 +60,16 @@ hulls), so every box test stays world-axis-aligned; the shader keeps the type's 
 Frame: `images/feedback/frx_facing.jpg` (the colonial at 0 / 90 / 180 / 270, and one turned 90 deg being blown open).
 Not yet: saved damage, the townhouse / bungalow on a slope (the city is flat).
 
+## Multiplayer (b203)
+- THE SAME HOUSES on every phone, whatever way each player walked: a seeded 20 % of CHUNKS are RESIDENTIAL, and in one a seeded 75 % of its plain
+  lots are houses (a little street). No live-count rule decides it (the old 4-house cap did, per phone); `FRXCITY.max` (10 phone / 14) is only a
+  safety net that warns if it ever binds. Still per phone: a lot built before the types finished loading stays a block.
+- THE SAME DAMAGE: every impact that hits a house (a blast, melee / slam / slide, a round) is queued in world coordinates and sent as one `fr`
+  event every .1 s (`netEv`, received by wrapping `netEvent3`); the other phones apply the same impacts, so the same chunks break, stand and fall
+  (the support graph is deterministic); each phone flies its own pieces. netBoom's replayed explode no longer touches the houses (the `fr` event
+  carries the blast). Two-client headless test `tools/frx_mp.mjs`: A shoots / blasts / punches three houses, B ends with 9 / 318 / 23 big
+  chunks broken where A has 11 / 318 / 23.
+- Not yet: a phone that joins late sees the houses whole.
+
 ## Next (the brief)
 Later: furniture inside, snowy streets; the gingerbread house as lane F's chimney house (ask the producer first).

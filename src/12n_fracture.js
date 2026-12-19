@@ -560,7 +560,7 @@ function frxTick(dt) { if (!FRX.on) return; if (!FRX.ready) { if (!FRX.loading &
   if (FRX.placed) FRX.placedT = (FRX.placedT || 0) + dt;
   for (const H of FRX.houses) if (H.warmF && (H.warmT += dt) > .1 && (H.broken || (H.warmB > 1 && H.warmS > 1) || H.warmT > 20)) { H.warmF = 0; FRX.warmMs = Math.round(H.warmT * 1000);   /* only once each mesh has really been DRAWN (uploaded) */
     H.B.m.onAfterRender = H.S.m.onAfterRender = () => {}; if (!H.broken) { H.S.m.geometry.clearGroups(); H.B.m.visible = H.S.m.visible = false; frxRestPoses(H); } }
-  if (FRX.city) frxCityTick(dt);
+  if (FRX.city) frxCityTick(dt); frxNetTick(dt);
   FRXLIFT.value = .16 * (typeof TIME !== 'undefined' ? TIME.f || 0 : 0); frxIvyTick(dt); if ((FRX.blkT = (FRX.blkT || 0) + dt) > .4) { FRX.blkT = 0; frxBlkCheck(); } frxColPump(); if (FRX.dirty) frxSupport(); frxStep(Math.min(dt, .1)); if (FRX.dirty) frxSupport(); if (FRX.sb) frxHud(); }
 function frxCount() { let n = 0; for (const H of FRX.houses) { if (!H.broken) { n++; continue; } for (let i = 0; i < H.nb; i++) if (H.bSt[i] === 0 || H.bSt[i] === 2) n++; for (let i = 0; i < H.ns; i++) if (H.sSt[i] >= 1 && H.sSt[i] <= 3) n++; } return n; }
 function frxHud() { const now = performance.now(); if (FRX.fT) { const ms = now - FRX.fT; FRX.fmsS = FRX.fmsS ? FRX.fmsS * .9 + ms * .1 : ms; } FRX.fT = now;
@@ -595,16 +595,19 @@ try { if (window.JAX) window.JAX.frxIvy = (x, z, o) => frxIvy(x, z, o); } catch 
 // per lot), centred on the plan. Not the styled town plans (8 m slots), not a plan a sky-bridge enters. The plan was already drawn, so the chunk is otherwise the same.
 // FALLBACK (2b): the houses not loaded yet, or FRXCITY.max standing already -> the block building, as before. A house is FREED (frxFree) once she is past
 // freeR (its chunk has unloaded by then); the chunk built again = the house again, whole. Not yet: turned to face the road (they face +z), saved damage.
-const FRXCITY = { types: ['house_a', 'house_b', 'house_c', 'house_g'], p: .4, minR: 105, max: FRX.phone ? 4 : 8, freeR: CH.unload + 26, lots: new Map(), log: [], n: { placed: 0, full: 0, freed: 0, early: 0 }, t: 0,
+const FRXCITY = { types: ['house_a', 'house_b', 'house_c', 'house_g'], q: .2, p: .75, minR: 105, max: FRX.phone ? 10 : 14, freeR: CH.unload + 26, lots: new Map(), log: [], n: { placed: 0, full: 0, freed: 0, early: 0 }, t: 0,
   tints: [[1, 1, 1], [1.08, .96, .86], [.86, .98, 1.08], [1.06, 1.02, .82], [.92, 1.06, .94], [1.1, .9, .92]] };
 function frxHash(x, z, k) { const v = Math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453; return v - Math.floor(v); }
 function frxCityLot(Pl, skip) { const C = FRXCITY; C.n.calls = (C.n.calls || 0) + 1;
   if (!FRX.city || !Pl || !Pl.H || Pl.st) { C.n.styled = (C.n.styled || 0) + 1; return null; }   /* (the styled town / ruin / works plans sit in 8 m slots: too tight) */
   const T6 = MEGA.tile, span = Pl.box * T6, cx = (Pl.I0 + span / 2) * CELL, cz = (Pl.K0 + span / 2) * CELL, key = Math.round(cx) + ',' + Math.round(cz), had = C.lots.get(key);
   const sp = typeof SLICE !== 'undefined' && SLICE.spawn ? SLICE.spawn : [0, 0, 0]; if (Math.hypot(cx - sp[0], cz - sp[2]) < C.minR) { C.n.near = (C.n.near || 0) + 1; return null; }
+  /* (b203) DETERMINISTIC (every phone the same houses, whatever the order it walked): a seeded share of CHUNKS (q) are RESIDENTIAL, and in one a seeded share
+     of its plain lots (p) are houses -- a little street. No live-count rule decides it any more; max is only a safety net (it should never bind). */
+  if (frxHash(Math.round(cx / CH.size), Math.round(cz / CH.size), 7) > C.q) { C.n.notres = (C.n.notres || 0) + 1; return null; }
   if (frxHash(Math.round(cx), Math.round(cz), 1) > C.p) { C.n.roll = (C.n.roll || 0) + 1; return null; }
   if (skip && skip.size) for (const k of skip) { const a = k.split(','), I = +a[0], K = +a[2]; if (I >= Pl.I0 - 2 && I < Pl.I0 + span + 2 && K >= Pl.K0 - 2 && K < Pl.K0 + span + 2) { C.n.bridge = (C.n.bridge || 0) + 1; return null; } }   /* a sky-bridge comes in: block */
-  if (!had) { if (!FRX.ready) { C.n.early++; return null; } if (FRX.houses.length >= C.max) { C.n.full++; return null; } }
+  if (!had) { if (!FRX.ready) { C.n.early++; return null; } if (FRX.houses.length >= C.max) { C.n.full++; console.warn('[fracture] city safety cap hit', C.max); return null; } }
   let H = had; if (!H) { const f = C.types[Math.floor(frxHash(Math.round(cx), Math.round(cz), 2) * C.types.length)], T = FRX.types[f]; if (!T) return null;
     /* (b194) FACING THE ROAD: the front turned out of the chunk (its streets run round it): the axis it sits further out on (a tie: seeded) */
     const cs = CH.size, dx = cx - Math.round(cx / cs) * cs, dz = cz - Math.round(cz / cs) * cs, ax = Math.abs(dx) > Math.abs(dz) + 1 ? 'x' : Math.abs(dz) > Math.abs(dx) + 1 ? 'z' : frxHash(Math.round(cx), Math.round(cz), 4) < .5 ? 'x' : 'z';
@@ -619,7 +622,26 @@ setTimeout(() => { if (typeof perfRow !== 'function' || (/[?&]sb=/.test(location
   try { on = localStorage.getItem('santa.frxcity') !== '0'; } catch (e) {}
   const lb = () => b.textContent = 'FRACTURE HOUSES IN THE CITY: ' + (on ? 'ON' : 'OFF') + ' (reload; some out-of-town lots are real houses: lane G)'; lb();
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); on = !on; try { localStorage.setItem('santa.frxcity', on ? '1' : '0'); } catch (er) {} lb(); }); perfRow('MISC', b); }, 1600);
-try { if (window.JAX) Object.assign(window.JAX, { frxCity: FRXCITY, frxPlaceAt: (f, x, z, k = 0) => frxPlace({ f, k }, x, z), frxPlayer: () => player, frxSpawn: () => (typeof SLICE !== 'undefined' ? SLICE.spawn : [0, 0, 0]), frxInfo: () => ({ calls: FRX.lastCalls, tris: FRX.lastTris }), frxChunks: () => { const t = {}; for (const ch of chunks.values()) t[ch.theme || '?'] = (t[ch.theme || '?'] || 0) + 1; return t; } }); } catch (e) {}
+
+
+// ---------------------------------------------------------------- (b203) MULTIPLAYER: a house broken on one phone is broken on every phone. Every impact that HITS a
+// house here (a blast, a melee / slam / slide impact, a round) is queued (world position: every phone has the same houses on the same lots) and sent as one
+// 'fr' event every .1 s; the other phones apply the same impacts (FRXNET.in: not sent back). The support graph does the rest the same way, so the same chunks
+// stand and fall; the flying pieces' own paths are each phone's. netBoom's replayed blast no longer touches the houses (explode above): the 'fr' event carries it.
+// Not yet: a phone that joins late sees the houses whole.
+const FRXNET = { q: [], t: 0, in: 0, n: { sent: 0, got: 0, applied: 0 } };
+const frxR3 = v => Math.round(v * 1000) / 1000;
+function frxNetPush(k, p, a, b, d) { if (FRXNET.in || typeof NET === 'undefined' || !NET.on || NET.myId == null || NET.replay) return; if (FRXNET.q.length < 120) FRXNET.q.push([k, frxR3(p.x), frxR3(p.y), frxR3(p.z), frxR3(a), frxR3(b), d ? [frxR3(d.x), frxR3(d.y), frxR3(d.z)] : 0]); }
+function frxNetTick(dt) { if (!FRXNET.q.length || (FRXNET.t += dt) < .1) return; FRXNET.t = 0; try { netEv('fr', { h: FRXNET.q.splice(0, 60) }); FRXNET.n.sent++; } catch (e) {} }
+function frxNetApply(m) { if (!FRX.ready || !m || !Array.isArray(m.h)) return; FRXNET.n.got++; FRXNET.in = 1;
+  try { for (const [k, x, y, z, a, b, d] of m.h) { const p = new THREE.Vector3(x, y, z), v = d ? new THREE.Vector3(d[0], d[1], d[2]) : null;
+      if (k === 'b') frxBlast(p, a, b); else if (k === 'i') frxImpact(p, a, b, v); else if (k === 's' && v) frxShot(p, v, a); FRXNET.n.applied++; } } catch (e) { console.warn('[fracture] net', e); } finally { FRXNET.in = 0; } }
+if (FRX.on) {
+  frxBlast = (f => function (p, R = 2.3, power = 1) { const hit = FRX.ready && frxHit(p, R * 2).length; const r = f.apply(this, arguments); if (hit) frxNetPush('b', p, R, power); return r; })(frxBlast);
+  frxImpact = (f => function (p, R, power = 1, dir = null) { const r = f.apply(this, arguments); if (r) frxNetPush('i', p, R, power, dir); return r; })(frxImpact);
+  frxShot = (f => function (p, dir, dmg = 1) { const r = f.apply(this, arguments); if (r) frxNetPush('s', p, dmg, 0, dir); return r; })(frxShot);
+  setTimeout(() => { if (typeof netEvent3 === 'function') netEvent3 = (f => function (P, m) { if (m && m.e === 'fr') { frxNetApply(m); return; } return f.apply(this, arguments); })(netEvent3); }, 0);
+}
 
 // ---------------------------------------------------------------- (SANTA, lane G) THE HOOKS. Cyanide put a line in each caller; here the callers are lane A's,
 // so the hooks WRAP their functions (only in ?sb=fracture: off the sandbox nothing is wrapped, nothing costs). One line stays in lane A's files: the melee sweep
@@ -632,7 +654,7 @@ try { if (window.JAX) Object.assign(window.JAX, { frxCity: FRXCITY, frxPlaceAt: 
 //   update      -> frxTick    the frame
 if (FRX.on) {
   const frxE = (w, e) => { FRX.err = String(e && e.message || e); if (!FRX.errLogged) { FRX.errLogged = 1; console.warn('[fracture] ' + w, e); } };
-  explode = (f => function (p, R = 2.3, power = 1) { const r = f.apply(this, arguments); if (FRX.ready) try { frxBlast(p, R, power); } catch (e) { frxE('blast', e); } return r; })(explode);
+  explode = (f => function (p, R = 2.3, power = 1) { const r = f.apply(this, arguments); if (FRX.ready && !(typeof NET !== 'undefined' && NET.replay)) try { frxBlast(p, R, power); } catch (e) { frxE('blast', e); } return r; })(explode);
   bulletHit = (f => function (p, dir, dmg) { if (FRX.ready) try { const fh = frxShot(p, dir, dmg == null ? PISTOL.dmg : dmg); if (fh) return fh; } catch (e) { frxE('shot', e); } return f.apply(this, arguments); })(bulletHit);
   slamImpact = (f => function (p, h = 1) { const r = f.apply(this, arguments); if (FRX.ready) try { const k = clamp((h - SLAM.lowH) / (SLAM.highH - SLAM.lowH), 0, 1); frxImpact(p, SLAM.R * (1 + k * 1.6) * 1.1, 1.6 + k, null); } catch (e) { frxE('slam', e); } return r; })(slamImpact);
   slideTackle = (f => function (P, dt) { const r = f.apply(this, arguments);
@@ -644,3 +666,4 @@ if (FRX.on) {
   wSolid = (f => function (p) { const r = f.apply(this, arguments); return r || (FRX.ready && frxAt(p)) || r; })(wSolid);
   update = (f => function (dt) { const r = f.apply(this, arguments); try { frxTick(dt); } catch (e) { frxE('tick', e); } return r; })(update);
 }
+try { if (window.JAX) Object.assign(window.JAX, { frxImpact: (...a) => frxImpact(...a), frxCity: FRXCITY, frxNet: FRXNET, frxNetSt: () => (typeof NET !== 'undefined' ? [NET.on, NET.myId, Object.keys(NET.peers || {}).length] : null), frxNetApply: m => frxNetApply(m), frxPlaceAt: (f, x, z, k = 0) => frxPlace({ f, k }, x, z), frxPlayer: () => player, frxSpawn: () => (typeof SLICE !== 'undefined' ? SLICE.spawn : [0, 0, 0]), frxInfo: () => ({ calls: FRX.lastCalls, tris: FRX.lastTris }), frxChunks: () => { const t = {}; for (const ch of chunks.values()) t[ch.theme || '?'] = (t[ch.theme || '?'] || 0) + 1; return t; } }); } catch (e) {}   /* (debug handles: LAST, every const above is live) */
