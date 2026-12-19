@@ -13,7 +13,10 @@ import { KIT, kitBuild, kitMats } from './kit.js?v=63';
 // (build 610, THE PLUS: his "it's gonna be lopsided; move it out to match") the whole slice -- the Gate arm -- sits SLICE.dz further south than it was
 // built: every placement, cell, collider and the waterfall go through DZ; its tower faces the hub across the S avenue, its spawn ~72 m out
 const DZ = -28;
-export const SLICE = { x: 0, z: -46 + DZ, spawn: [0, 0, -44.5 + DZ], padV: 20, dz: DZ };
+export const SLICE = { x: 0, z: -46 + DZ, spawn: [0, 0, -44.5 + DZ], padV: 20, dz: DZ,
+  /* (Santa b222) THE GATE (arch + its flanking walls, section 2) is OFF by default: lane G's winter street lies south of the spawn and he now lands facing it,
+     so the gate, just north of the spawn, stood between the follow camera and him and walled in his first view. santa.gate = '1' builds it again (the A/B) */
+  gate: (() => { try { return localStorage.getItem('santa.gate') === '1'; } catch (e) { return false; } })() };
 // [id, x, y, z, rotY (quarter turns), extra]  -- world metres; +Z is "forward" (toward the tower)
 const R = 1; // a quarter turn
 function layout() {
@@ -24,6 +27,7 @@ function layout() {
     { const f = typeof fam === 'function' ? fam(a, b, c) : fam; if (f) CELLS.push([Math.round((x - w / 2) * 2) + a, Math.round(y * 2) + b, Math.round((z + DZ - d / 2) * 2) + c, f, grp]); } }; // a null family = no cell (rooms, doorways)
   // 1. ENTRY PLAZA: 6 x 4 trim tiles
   for (let i = 0; i < 6; i++) for (let k = 0; k < 4; k++) p('floor_trim', -2.5 + i, 0, -45.5 + k);
+  if (SLICE.gate) {
   // 2. THE GATE: the arch at z -40, flanked by 2-high walls of mixed modules, end pillars with banners
   // (build 603, his: "you shoot it and particles appear... but it's one solid piece... then the whole thing disappears at once. It needs to be made of
   // individual blocks"): THE ARCH IS CELLS now, the gate walls' own breakable .5 m blocks (structure 'gateA'): two pillars (moss / stone courses, an
@@ -44,6 +48,7 @@ function layout() {
   }
   for (const s of [-1, 1]) { p('pillar', s * 7.75, 0, -40); p('banner', s * 7.75, .3, -40.3, 2); p('banner', s * 2, .9, -40.3, 2); }
   p('lantern', 0, 1.4, -40);
+  }
   // 3. COURTYARD: a stone path two tiles wide, crates, a tank, a terminal, glass tubes framing the tier stair
   for (let k = 0; k < 9; k++) for (const x of [-.5, .5]) p('floor', x, 0, -38.5 + k);
   p('crates', -4.2, 0, -36.5, 0); p('crate', 4.4, 0, -33.2, 0); p('crate', 4.6, 1, -33.3, 0);
