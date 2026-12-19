@@ -1915,7 +1915,7 @@ function dualAim(dt) { const P = player, wr = handBone(); { const up = P.holdUp 
 //    running while it eases OUT after the gun has left the hand, so the arm slides back to the clip instead of popping
 //  - AIM: after the arm IK, the HAND is turned so the real pistol's barrel (its -X) lies exactly on the aim line, then rolled about that line so the gun
 //    stands upright (its +Y toward the world's up): no yaw, no roll (OH.err = the barrel's miss in degrees, debug)
-const OH = { rate: 9, err: 0, roll: 0 }; const _ohB = new THREE.Vector3(), _ohU = new THREE.Vector3(), _ohW = new THREE.Vector3(), _ohQ = new THREE.Quaternion(), _ohR = new THREE.Quaternion();
+const OH = { rate: 9, down: (() => { try { const v = parseFloat(localStorage.getItem('santa.ohdown')); return v >= 1 && v <= 12 ? v : 3.5; } catch (e) { return 3.5; } })() /* (his: 'after I stop shooting she SNAPS from the aim straight to pistol-down') the lower's own gentler rate: ~.5 s eased (was the dual's 8: most of the drop in ~.15 s) */, err: 0, roll: 0 }; const _ohB = new THREE.Vector3(), _ohU = new THREE.Vector3(), _ohW = new THREE.Vector3(), _ohQ = new THREE.Quaternion(), _ohR = new THREE.Quaternion();
 /* (906, his: "PINK shoots her PISTOL with the RIFLE pose -- as per usual for every new character"): ONE-HANDED IS A PROPERTY OF THE GUN, NOT THE HERO. Every
    hero holds the pistol / uzi one-handed (the right arm up by code, the left arm relaxed -- ohLeftArm) BY DEFAULT; a hero who really wants a two-hand pistol
    stance opts in with def.pisTwoHand: true (none does). The old rule (only heroes on CYANIDE's clips without their own pistol clip) left every hero with
@@ -1931,8 +1931,8 @@ function pisOneHandTick(dt) { const rec = RECS[charId], P = player; if (!rec || 
   // her over until the CLIP arm's barrel points straight down (measured, every plain-clip hero ~13 deg off the shot); this arm IK ran AFTER that bend and re-aimed
   // the arm in the bent body's frame (26-30 deg off headless, worse on the move). During a down shot the code arm eases OUT, the bend owns the aim
   const down = P.downT > 0 && !P.grounded;
-  const r = DUALPOSE.rate; DUALPOSE.rate = OH.rate; DUALPOSE.ease = true; const hu = P.holdUp; if (!held || down) P.holdUp = false;
-  try { dualAim(dt); } finally { DUALPOSE.rate = r; DUALPOSE.ease = false; P.holdUp = hu; }
+  const r = DUALPOSE.rate, rd = DUALPOSE.rateDown; DUALPOSE.rate = OH.rate; DUALPOSE.rateDown = OH.down; DUALPOSE.ease = true; const hu = P.holdUp; if (!held || down) P.holdUp = false;
+  try { dualAim(dt); } finally { DUALPOSE.rate = r; DUALPOSE.rateDown = rd; DUALPOSE.ease = false; P.holdUp = hu; }
   const k = P.dualK * P.dualK * (3 - 2 * P.dualK); if (!held || down || k < .002) return;
   ohElbowSwivel(rec, k);   /* (KILO) a big hero's elbow swung out round the shoulder-wrist line: the forearm off his chest plate, the hand (the aim) unmoved */
   model.updateMatrixWorld(true); _ohB.set(-1, 0, 0).transformDirection(pistol.matrixWorld); const want = _dT.clone().normalize(); // dualAim leaves the barrel's target in _dT
@@ -2643,7 +2643,9 @@ const HOMING = { downOn: (() => { try { return localStorage.getItem('santa.homdo
 const homingMat = new THREE.MeshStandardMaterial({ color: 0x8a3a1e, roughness: .5, metalness: .4, emissive: 0x401000 });
 const _hU = new THREE.Vector3();
 function homingAimLine(P, o, d) { /* WORLD: her chest + the camera's look (or her facing), mapped out of her local frame off the flat world */
-  o.set(P.pos.x, P.pos.y + 1.3, P.pos.z); if (HOMING.downOn && HOMING.downT > 0) d.set(0, -1, 0); /* (the down shot) straight down */ else if (TPS.on) { camera.getWorldDirection(d); d.y = Math.max(d.y, P.grounded || !HOMING.downOn ? -.12 : -1); /* (Dec 10) in the AIR the aim may pitch all the way down (it was clamped to 7 deg below level everywhere) */ } else d.set(Math.sin(P.yaw), 0, Math.cos(P.yaw)); d.normalize();
+  o.set(P.pos.x, P.pos.y + 1.3, P.pos.z); if (HOMING.downOn && HOMING.downT > 0) d.set(0, -1, 0); /* (the down shot) straight down */ else if (TPS.on) { camera.getWorldDirection(d); d.y = Math.max(d.y, P.grounded || !HOMING.downOn ? -.12 : -1); /* (Dec 10) in the AIR the aim may pitch all the way down (it was clamped to 7 deg below level everywhere) */ } else { d.set(Math.sin(P.yaw), 0, Math.cos(P.yaw)); if (!GF.local) { try { aimY(o, d); } catch (e) {} } } d.normalize();
+  /* (his: 'the triple launcher in the AIR: the crosshair goes down, she doesn't aim down at all') with no pad / mouse aim the volley ran LEVEL off her facing: now the
+     touch path the RPG takes (10 aimY: the assist + the air aim's pitch), and fire reports that pitch so her body bends onto it (09 tpsPitch) */
   if (GF.local) { gfW(o, o); d.applyQuaternion(GF.Qv); } /* the camera is drawn through the VIEW frame Qv */ return d; }
 function homingUp(p) { return GF.kind === 'flat' ? _hU.set(0, 1, 0) : gravUp(p, _hU); }
 function homingTargets(o, d, cone = HOMING.cone, range = HOMING.range) { const out = []; const ca = Math.cos(cone);
@@ -2654,7 +2656,7 @@ function homingTargets(o, d, cone = HOMING.cone, range = HOMING.range) { const o
 const homingPos = t => { const r = t.ref, b = r.g ? r.g.position : r.pos, k = r.g ? 1 : (r.cy || (r.h || 1.4) * .55); return b.clone().addScaledVector(homingUp(b), k); };
 const homingLive = t => t && t.ref && t.ref.alive && !(t.ref.drop > 0);
 function homingFire(P) { P.fireCd = HOMING.cd; P.recoil = 1; tpsSnap(P); lootShot('homing'); /* one ammo per volley (05g) */
-  const o = new THREE.Vector3(), d = new THREE.Vector3(); homingAimLine(P, o, d); const T = relHoming(homingTargets(o, d)).slice(0, HOMING.n); /* (build 822) a release volley: the reticle's lock first */
+  const o = new THREE.Vector3(), d = new THREE.Vector3(); homingAimLine(P, o, d); if (!TPS.on && !(HOMING.downOn && HOMING.downT > 0)) { P.shotPitch = Math.asin(clamp(d.y, -1, 1)); P.shotT = clock; } /* (as the RPG: her body aims along the volley's pitch) */ const T = relHoming(homingTargets(o, d)).slice(0, HOMING.n); /* (build 822) a release volley: the reticle's lock first */
   const rel = !!HOMING.relNow; HOMING.relNow = false; for (let i = 0; i < HOMING.n; i++) HOMING.queue.push({ t: i * HOMING.gap, i, rel, tgt: T.length ? T[i % T.length] : null }); sfxLaunch(); }
 function homingTick(dt) { const P = player;
   for (let q = HOMING.queue.length - 1; q >= 0; q--) { const Q = HOMING.queue[q]; Q.t -= dt; if (Q.t > 0) continue; HOMING.queue.splice(q, 1); if (!launcher.visible) continue;
@@ -2752,7 +2754,7 @@ const FLOUR = { on: true, rapid: .6, last: -9, prev: -9, t: 9, d: .7, kind: null
     rpg: { d: .45, dip: .14, at: 'end' }, homing: { d: .45, dip: .14, at: 'end' } } };
 try { if (localStorage.getItem('santa.flourish') === '0') FLOUR.on = false; } catch (e) {}
 function flourishSwapNote() { FLOUR.prev = FLOUR.last; FLOUR.last = clock; } /* (06 swapTo) */
-function flourishStart(at = 'end') { const w = weapon(), K = FLOUR.K[w]; if (!FLOUR.on || !K || K.at !== at || FLOUR.last - FLOUR.prev < FLOUR.rapid) return;
+function flourishStart(at = 'end') { const w = weapon(), K = FLOUR.K[w]; if (!FLOUR.on || !K || K.at !== at || FLOUR.last - FLOUR.prev < FLOUR.rapid) return; try { if (clock - (HDRAW.thrAt == null ? -9 : HDRAW.thrAt) < (HDRAW.thrAfter === 'SPIN' ? .05 : HDRAW.thrHold + .3)) return; } catch (e) {} /* (12n) back from a THROW: no spin (real swaps keep it) */
   FLOUR.kind = w; FLOUR.t = 0; FLOUR.d = K.d; FLOUR.p0 = null; twirlStop();
   if (K.dip) { sfxSet('clang', .32, .62, .72); return; } sfxSet('whoosh', .3, 1.35, 1.55);
   const o = isPis() ? pistol : longGun; gunTwirl(o, K.spins, K.d * .58, K.d * .24, K.ax); }

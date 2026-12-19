@@ -406,6 +406,19 @@ const reticleMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: fal
       gl_FragColor = vec4(uC * 1.4, clamp(v, 0., 1.)); }` });
 const reticle = new THREE.Mesh(new THREE.PlaneGeometry(NG.blast * 2, NG.blast * 2), reticleMat);
 reticle.rotation.x = -Math.PI / 2; reticle.renderOrder = 5; reticle.visible = false; scene.add(reticle);
+/* (his: 'the end marker doesn't turn to the surface') ADAPTIVE MARKER for the stick / pad / crosshair arc: the true flight stepped against the street, the boxes,
+   the walls (as 05s thgDraw): the face it meets = the normal (the axis whose step from the last free point blocks), a slope tilts it by the ground's even gradient */
+const _mkP = new THREE.Vector3(), _mkN = new THREE.Vector3(), _mkZ = new THREE.Vector3(0, 0, 1), _mkQ = new THREE.Vector3(), _mkS = new THREE.Vector3();
+function nadeHitN(a, v, g, outP, outN) { const at = (t, o) => o.set(a.x + v.x * t, a.y + v.y * t - .5 * g * t * t, a.z + v.z * t);
+  const flo = (q, py) => q.y <= floorBelow(q.x, q.z, py + .3), blk = (q, py) => flo(q, py) || solidAt(q);
+  for (let i = 1; i <= 160; i++) { const t1 = i * .025, py = at(t1 - .025, _mkQ).y; at(t1, outP); if (!blk(outP, py)) continue;
+    let lo = t1 - .025, hi = t1; for (let j = 0; j < 6; j++) { const m = (lo + hi) / 2; if (blk(at(m, outP), at(lo, _mkQ).y)) hi = m; else lo = m; } at(hi, outP); const L = at(lo, _mkQ); outN.set(0, 1, 0);
+    if (solidAt(outP) && !flo(outP, L.y)) { let best = 0; for (const ax of ['x', 'y', 'z']) { const dd = outP[ax] - L[ax]; if (Math.abs(dd) < 1e-5) continue; _mkS.copy(L); _mkS[ax] = outP[ax]; if (solidAt(_mkS) && Math.abs(dd) > best) { best = Math.abs(dd); outN.set(0, 0, 0); outN[ax] = -Math.sign(dd); } }
+      if (!best) outN.set(v.x, v.y - g * hi, v.z).normalize().negate(); outP.copy(L); return true; }
+    const yb = Math.max(L.y, outP.y) + .3, h0 = floorBelow(outP.x, outP.z, yb), e = .35, fb = (dx, dz) => floorBelow(outP.x + dx, outP.z + dz, yb) - h0; outP.y = h0;
+    const xa = fb(e, 0), xb = -fb(-e, 0), za = fb(0, e), zb = -fb(0, -e), even = (p, q) => Math.abs(p - q) < .06 && Math.abs(p) < e * 1.5;
+    if (even(xa, xb) && even(za, zb) && (Math.abs(xa + xb) > .02 || Math.abs(za + zb) > .02)) outN.set(-(xa + xb) / (2 * e), 1, -(za + zb) / (2 * e)).normalize(); return true; }
+  return false; }
 const arc = ribbon, mark = reticle, _mkFlat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)); // (old names, still read elsewhere)
 const _rc = new THREE.Vector3(), _rt = new THREE.Vector3(), _rs = new THREE.Vector3(), _rp = [];
 const _rpS = [];
@@ -455,7 +468,9 @@ function handPos(out) { const P = player, fx = Math.sin(P.yaw), fz = Math.cos(P.
 const THARC = { fwd: .3, from: (() => { try { const v = localStorage.getItem('santa.tharc'); return ['HEAD', 'HIPS', 'CHEST', 'HAND'].includes(v) ? v : 'HEAD'; } catch (e) { return 'HEAD'; } })(), o: new THREE.Vector3(), h: new THREE.Vector3(), ta: 1, on: false, mdl: null, b: {} };
 function tarcSet(a, v, g, T) { THARC.on = false; if (THARC.from === 'HAND' || !model || (typeof GF !== 'undefined' && GF.kind !== 'flat')) return;
   if (THARC.mdl !== model) { THARC.mdl = model; THARC.b = {}; model.traverse(o => { if (o.isBone) for (const n of ['Hips', 'Spine2', 'Head']) if (!THARC.b[n] && o.name.endsWith(n)) THARC.b[n] = o; }); }
-  const F = THARC.from, b = THARC.b[F === 'HIPS' ? 'Hips' : F === 'HEAD' ? 'Head' : 'Spine2']; if (b) b.getWorldPosition(THARC.h); else THARC.h.copy(player.pos).y += F === 'HIPS' ? 1 : F === 'HEAD' ? 1.62 : 1.35;
+  const F = THARC.from, b = THARC.b[F === 'HIPS' ? 'Hips' : F === 'HEAD' ? 'Head' : 'Spine2']; const dy0 = F === 'HIPS' ? 1 : F === 'HEAD' ? 1.62 : 1.35; let dy = dy0; if (b) { b.getWorldPosition(THARC.h); dy = THARC.h.y - player.pos.y; if (!(dy > .3 && dy < 3)) dy = dy0; }
+  /* (06 NADE GUIDE = INPUT ONLY: the stub wobbled with her idle bob / run sway) the start = HER spot + the bone's height, the height eased hard (~.03 a frame): no animation in it */
+  const kk = F + '|' + charId; THARC.dy = THARC.dy || {}; THARC.dy[kk] = THARC.dy[kk] == null || window.__ngiOff ? dy : THARC.dy[kk] + (dy - THARC.dy[kk]) * .03; THARC.h.set(player.pos.x, player.pos.y + THARC.dy[kk], player.pos.z);
   if (F === 'HEAD') { const cy = typeof camYaw !== 'undefined' ? camYaw : player.yaw; THARC.h.x += Math.sin(cy) * THARC.fwd; THARC.h.z += Math.cos(cy) * THARC.fwd; } /* HEAD (his reference: 'right out of the head-ish, a foot in front, centred'): THARC.fwd m along the camera's forward */
   THARC.o.subVectors(THARC.h, a); THARC.ta = Math.max(.08, Math.min(T > 0 ? T : 9, v.y / g)); THARC.on = true; }
 function tarcAdd(p, t) { if (!THARC.on) return p; const u = Math.min(1, t / THARC.ta); return p.addScaledVector(THARC.o, 1 - u * u * (3 - 2 * u)); }
@@ -493,14 +508,14 @@ function grenadeAim(dt, aimNow) {
   if (showQ) { nadeTarget.copy(_qt); nadeY = arc.visible ? damp(nadeY, _qt.y, 10, dt) : _qt.y; nadeTarget.y = nadeY; }
   if (showPad || showMouse || showQ) {
     if (!showQ && GF.kind !== 'flat') { /* (12i, Colin on the cube: 'the grenade line is straight') off the flat world the ground under the target is HER face, ~her height (in her frame): the old query looked under 50 m -- the world street 0, 320 m below the cube */
-      let y = groundUnder(nadeTarget.x, nadeTarget.z, P.pos.y + 12); if (!(y > P.pos.y - 14)) y = P.pos.y; nadeY = arc.visible ? damp(nadeY, y, 10, dt) : y; nadeTarget.y = nadeY; }
+      let y = ngiOn() ? P.pos.y : groundUnder(nadeTarget.x, nadeTarget.z, P.pos.y + 12); if (!(y > P.pos.y - 14)) y = P.pos.y; /* (06 NADE GUIDE = INPUT ONLY) */ nadeY = arc.visible ? damp(nadeY, y, 10, dt) : y; nadeTarget.y = nadeY; }
     else if (!showQ) { nadeTarget.y = groundUnder(nadeTarget.x, nadeTarget.z, 50);
     const cTop = Math.max(floorBelow(nadeTarget.x, nadeTarget.z, 40), (() => { let y = nadeTarget.y; for (let j = 0; j < 60; j++) if (cellAt(nadeTarget.x, (j + .5) * CELL, nadeTarget.z)) y = Math.max(y, (j + 1) * CELL); return y; })()); // (build 173) every surface: blocks, street decks, sky pads, static boxes
     nadeY = arc.visible ? damp(nadeY, cTop, 10, dt) : cTop; nadeTarget.y = nadeY; } /* glides onto a ledge, never snaps */
     handPos(_hand); throwVel(_hand, nadeTarget, _tv);
     drawGuide(_hand, _tv, throwVel.T, dt); /* the lob's OWN flight time (slLoft included): the drawn arc ended past the ring (into the cube) whenever the loft was not 1 */
     ribbon.visible = ribShadow.visible = true;
-    mark.position.set(nadeTarget.x, nadeTarget.y + .1, nadeTarget.z); if (typeof GF !== 'undefined' && GF.local && GF.kind !== 'flat') { gfW(mark.position, mark.position); mark.quaternion.copy(GF.Qd).multiply(_mkFlat); } else mark.rotation.set(-Math.PI / 2, 0, 0); mark.visible = true; /* (cube) the landing ring on her face */
+    mark.position.set(nadeTarget.x, nadeTarget.y + .1, nadeTarget.z); if (typeof GF !== 'undefined' && GF.local && GF.kind !== 'flat') { gfW(mark.position, mark.position); mark.quaternion.copy(GF.Qd).multiply(_mkFlat); } else if (nadeHitN(_hand, _tv, NADE_G, _mkP, _mkN)) { mark.position.copy(_mkP).addScaledVector(_mkN, .08); mark.quaternion.setFromUnitVectors(_mkZ, _mkN); } else mark.rotation.set(-Math.PI / 2, 0, 0); mark.visible = true; /* (cube) the landing ring on her face */
   } else { ribbon.visible = ribShadow.visible = false; mark.visible = false; }
   const wasShown = nadeShown; nadeShown = showPad;
   if (throwReq.z) {

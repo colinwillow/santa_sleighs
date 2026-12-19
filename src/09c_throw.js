@@ -222,3 +222,5 @@ setTimeout(() => { if (window.JAX) window.JAX.wlsTest = { build() { const P = pl
   launch() { const P = player; P.grounded = false; P.vel.set(0, 0, 0); return wrPop(P, { nx: 0, nz: -1, t: WR.time, top: 8 * CELL }, false); },
   gone() { const P = player, i0 = Math.floor(P.pos.x / CELL); const g = a => a.filter(([i, j, k]) => !cells.has(key(i, j, k))).map(([i, j, k]) => [i - this.i0, j, k - this.k0].join(',')).join(' '); return { wall: g(this.S.wall), over: g(this.S.over), para: g(this.S.para) }; },
   count() { const c = a => a.filter(([i, j, k]) => cells.has(key(i, j, k))).length; return { wall: c(this.S.wall) + '/' + this.S.wall.length, overhang: c(this.S.over) + '/' + this.S.over.length, parapet: c(this.S.para) + '/' + this.S.para.length }; } }; }, 0);
+// (his: the pistol SNAPPED down after shooting) Perf PLAYER & MOVES: PISTOL LOWER SPEED -- the one-hand pistol's ease out of the aim (09 OH.down; lower = slower)
+setTimeout(() => { try { smNumRow('PISTOL LOWER SPEED', () => OH.down, v => { OH.down = +v.toFixed(1); }, 1, 12, .5, v => v.toFixed(1) + (v <= 4 ? ' (gentle)' : v >= 8 ? ' (old, quick)' : ''), 'santa.ohdown'); } catch (e) {} }, 0);

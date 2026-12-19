@@ -227,7 +227,7 @@ const _tsA = new THREE.Vector3(), _tsB = new THREE.Vector3(), _tsV = new THREE.V
 /* START+RING (Colin, Dec 8: "show the BEGINNING and the END, not the middle"): the first ~1.6 m of the TRUE trajectory from her hand as a tapering ribbon
    (fading to nothing) with a small arrowhead at its tip, and a LANDING RING where the stepped path really hits (a roof, a block, the street); nothing between */
 const LS = (k, d, ok) => { try { const v = localStorage.getItem(k); if (v != null && ok(v)) return v; } catch (e) {} return d; };
-const THG = { n: 18, len: 1.7, rib: null, head: null, ring: null, off: +LS('santa.thgoff', '.5', v => isFinite(+v)), frac: +LS('santa.thgfrac', '.35', v => isFinite(+v)) };
+const THG = { n: 18, len: 1.7, rib: null, head: null, ring: null, nrm: new THREE.Vector3(0, 1, 0), off: +LS('santa.thgoff', '.5', v => isFinite(+v)), frac: +LS('santa.thgfrac', '.35', v => isFinite(+v)) };
 function thgBuild() { if (THG.rib) return; const n = THG.n;
   /* (1331, his: 'it looks like primitive objects thrown together') THE OLD GUIDE'S OWN LOOK: the start piece is a strip with the old arc's shader (05 ribbonMat:
      the soft-edged strip of flowing beads, additive, its colour + clock shared), faded out along its length; the ring is a clone of the old landing reticle
@@ -248,22 +248,31 @@ function thgBuild() { if (THG.rib) return; const n = THG.n;
         float pulse = .8 + .2 * sin(uT * 6.); gl_FragColor = vec4(uC * (1.3 + core * .6), (core + halo) * .55 * pulse); }` });
   THG.head = new THREE.Mesh(new THREE.PlaneGeometry(.26, .26), chev); THG.head.renderOrder = 6; THG.head.visible = false; THG.head.frustumCulled = false; scene.add(THG.head);
   THG.ring = typeof reticle !== 'undefined' ? reticle.clone() : new THREE.Mesh(new THREE.RingGeometry(.42, .55, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd070 })); THG.ring.visible = false; scene.add(THG.ring); }
-const _tgP = new THREE.Vector3(), _tgQ = new THREE.Vector3(), _tgT = new THREE.Vector3(), _tgS = new THREE.Vector3(), _tgC = new THREE.Vector3();
+const _thgZ = new THREE.Vector3(0, 0, 1); const _tgP = new THREE.Vector3(), _tgQ = new THREE.Vector3(), _tgT = new THREE.Vector3(), _tgS = new THREE.Vector3(), _tgC = new THREE.Vector3();
 function thgHide() { if (THG.rib) THG.rib.visible = THG.head.visible = THG.ring.visible = false; }
 /* a, v, g: the start + launch velocity + gravity; draws the start ribbon + the arrowhead, steps the whole path for the impact -> the ring */
-function thgDraw(a, v, g, shift = true) { thgBuild(); const n = THG.n, P = THG.rib.geometry.attributes.position.array, cam = camera.position, sp = Math.max(.5, v.length());
+function thgDraw(a, v, g, shift = true, Tin = 0) { thgBuild(); const n = THG.n, P = THG.rib.geometry.attributes.position.array, cam = camera.position, sp = Math.max(.5, v.length());
   // the impact first: step the true path (blocks / boxes / roofs / the street); the ring sits flat on that top; T = the flight time
   /* (NADE EXACT) the true parabola at each step (no Euler sag), and the contact refined between the last free step and the first blocked one (6 halvings) */
   const at = (t, o) => o.set(a.x + v.x * t, a.y + v.y * t - .5 * g * t * t, a.z + v.z * t), FB = typeof floorBelow === 'function', SA = typeof solidAt === 'function';
   const blocked = (q, py) => (FB ? q.y <= floorBelow(q.x, q.z, py + .3) : q.y <= 0) || (SA && solidAt(q));
   let hit = null, T = 0; for (let i = 1; i <= 160; i++) { const t1 = i * .025, py = at(t1 - .025, _tgQ).y; at(t1, _tgP); T = t1;
     if (blocked(_tgP, py)) { let lo = t1 - .025, hi = t1; for (let j = 0; j < 6; j++) { const m = (lo + hi) / 2; if (blocked(at(m, _tgP), at(lo, _tgQ).y)) hi = m; else lo = m; } at(hi, _tgP); T = hi;
-      const top = FB ? floorBelow(_tgP.x, _tgP.z, Math.max(at(lo, _tgQ).y, _tgP.y) + .3) : 0; hit = _tgC.set(_tgP.x, top, _tgP.z).clone(); break; } }
-  if (hit) { THG.ring.position.set(hit.x, hit.y + .06, hit.z); if (typeof reticle !== 'undefined') THG.ring.scale.copy(reticle.scale); THG.ring.visible = true; } else THG.ring.visible = false;
+      const L = at(lo, _tgQ), wall = SA && solidAt(_tgP) && !(FB ? _tgP.y <= floorBelow(_tgP.x, _tgP.z, L.y + .3) : _tgP.y <= 0); THG.nrm.set(0, 1, 0);
+      if (wall) { /* (his: 'against a WALL the end ring lies flat, floating in the air') ADAPTIVE MARKER: the face it met = the axis whose step from the last free point into the hit blocks */
+        let best = 0; for (const ax of ['x', 'y', 'z']) { const dd = _tgP[ax] - L[ax]; if (Math.abs(dd) < 1e-5) continue; _tgS.copy(L); _tgS[ax] = _tgP[ax]; if (solidAt(_tgS) && Math.abs(dd) > best) { best = Math.abs(dd); THG.nrm.set(0, 0, 0); THG.nrm[ax] = -Math.sign(dd); } }
+        if (!best) THG.nrm.set(v.x, v.y - g * T, v.z).normalize().negate(); hit = L.clone(); }
+      else { const top = FB ? floorBelow(_tgP.x, _tgP.z, Math.max(L.y, _tgP.y) + .3) : 0; hit = _tgC.set(_tgP.x, top, _tgP.z).clone();
+        if (FB) { const e = .35, yb = Math.max(L.y, _tgP.y) + .3, h0 = floorBelow(_tgP.x, _tgP.z, yb), fb = (dx, dz) => floorBelow(_tgP.x + dx, _tgP.z + dz, yb) - h0;
+          const xa = fb(e, 0), xb = -fb(-e, 0), za = fb(0, e), zb = -fb(0, -e), even = (p, q) => Math.abs(p - q) < .06 && Math.abs(p) < e * 1.5;   /* the same rise both sides = a real slope */
+          if (even(xa, xb) && even(za, zb) && (Math.abs(xa + xb) > .02 || Math.abs(za + zb) > .02)) THG.nrm.set(-(xa + xb) / (2 * e), 1, -(za + zb) / (2 * e)).normalize(); } }   /* a slope: tilted to the ground's gradient (a ledge / box edge: kept flat) */
+      break; } }
+  if (hit) { THG.ring.position.copy(hit).addScaledVector(THG.nrm, .06); THG.ring.quaternion.setFromUnitVectors(_thgZ, THG.nrm); if (typeof reticle !== 'undefined') THG.ring.scale.copy(reticle.scale); THG.ring.visible = true; } else THG.ring.visible = false;
   /* (his, on 1355: 'a little CURVE, starting a bit in front of the ball'): the strip begins THG.off m along the launch (not out of the ball's centre), fades in,
      and runs THG.frac of the true flight as the real bending arc (the grenade-arc games' skipped + faded first stretch), the chevron at its end */
-  if (shift && typeof tarcSet === 'function') tarcSet(a, v, g, T); else if (typeof THARC !== 'undefined') THARC.on = false; /* (05 THROW ARC FROM) the shown start at her hips; the ring above = the true impact */
-  const t0 = Math.min(THG.off / sp, T * .5), t1 = Math.max(t0 + .05, Math.max(t0 + THG.len * .6 / sp, T * THG.frac)), dt = (t1 - t0) / n; let len = 0;
+  const Tg = Tin > 0 && !window.__ngiOff ? Tin : T; /* (NADE GUIDE = INPUT ONLY) the stub's length + its blend run on the throw's OWN solved flight time (the input), never the hit's T (it jumped as the path met a box / wall) */
+  if (shift && typeof tarcSet === 'function') tarcSet(a, v, g, Tg); else if (typeof THARC !== 'undefined') THARC.on = false; /* (05 THROW ARC FROM) the shown start at her hips; the ring above = the true impact */
+  const t0 = Math.min(THG.off / sp, Tg * .5), t1 = Math.max(t0 + .05, Math.max(t0 + THG.len * .6 / sp, Tg * THG.frac)), dt = (t1 - t0) / n; let len = 0;
   for (let i = 0; i <= n; i++) { const t = t0 + i * dt; _tgP.set(a.x + v.x * t, a.y + v.y * t - .5 * g * t * t, a.z + v.z * t); _tgT.set(v.x, v.y - g * t, v.z); if (shift && typeof tarcAdd === 'function') { tarcAdd(_tgP, t); tarcVel(_tgT, t); } len += i ? _tgT.length() * dt : 0; _tgT.normalize(); _tgC.subVectors(cam, _tgP).normalize(); _tgS.crossVectors(_tgT, _tgC).normalize();
     const w = .11 * (1 - .55 * i / n); for (let s2 = 0; s2 < 2; s2++) { const k = (i * 2 + s2) * 3, sg = s2 ? 1 : -1; P[k] = _tgP.x + _tgS.x * w * sg; P[k + 1] = _tgP.y + _tgS.y * w * sg; P[k + 2] = _tgP.z + _tgS.z * w * sg; }
     if (i === n) { THG.head.position.copy(_tgP); const x = _tgS.clone(), y = _tgT.clone(); THG.head.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, new THREE.Vector3().crossVectors(x, y).normalize())); THG.head.scale.setScalar(.8); } }
@@ -272,7 +281,7 @@ function thgDraw(a, v, g, shift = true) { thgBuild(); const n = THG.n, P = THG.r
 function thsDraw(held) { if (THS.guide !== 'START') thgHide(); const A = thsArrow(); if (!THS.line || !held || GF.kind !== 'flat') { A.visible = false; thgHide(); return; } /* (his, the CUBE: 'on the ground the trajectory indicator ... he's all tangled, you can't drop it below you') off the flat world this guide (flat gravity, the hand in the pose frame) stands down and hid the face-frame arc (05 drawGuide, 1881): that one shows */ let tgt = null; try { tgt = gb && gb.sling ? gbTarget(gb) : (typeof TPS !== 'undefined' && TPS.tgt && typeof qnTarget === 'function' ? qnTarget(new THREE.Vector3()) : null); } catch (e) {}
   if (!tgt) { A.visible = false; thgHide(); return; } try { const hb = typeof handBone === 'function' && handBone(); if (NGRIP.live && performance.now() - NGRIP.t < 200) _tsA.copy(NGRIP.c); else if (hb) hb.getWorldPosition(_tsA); else _tsA.copy(player.pos).y += 1.4; } catch (e) { _tsA.copy(player.pos).y += 1.4; }
   if (typeof nadeRelAt === 'function' && GF.kind === 'flat') nadeRelAt(tgt, _tsA); /* (05 RING FROM RELEASE) the ring from where the hand will really let go */
-  throwVel(_tsA, tgt, _tsV); if (THS.guide === 'START') { A.visible = false; thgDraw(_tsA, _tsV, typeof NADE_G !== 'undefined' ? NADE_G : 24); if (typeof ribbon !== 'undefined') { ribbon.visible = false; if (typeof ribShadow !== 'undefined') ribShadow.visible = false; } if (typeof mark !== 'undefined') mark.visible = false; return; }
+  throwVel(_tsA, tgt, _tsV); if (THS.guide === 'START') { A.visible = false; thgDraw(_tsA, _tsV, typeof NADE_G !== 'undefined' ? NADE_G : 24, true, throwVel.T); if (typeof ribbon !== 'undefined') { ribbon.visible = false; if (typeof ribShadow !== 'undefined') ribShadow.visible = false; } if (typeof mark !== 'undefined') mark.visible = false; return; }
   const L = 1.1 + .5 * Math.min(1, _tsV.length() / 20); _tsV.normalize(); A.position.copy(_tsA); A.quaternion.copy(_tsQ.setFromUnitVectors(_tsY, _tsV));
   A.userData.shaft.scale.set(1, L, 1); A.userData.head.position.set(0, L, 0); A.visible = true;
   if (typeof ribbon !== 'undefined') { ribbon.visible = false; if (typeof ribShadow !== 'undefined') ribShadow.visible = false; } if (typeof mark !== 'undefined') mark.visible = false; }
