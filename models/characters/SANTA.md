@@ -152,7 +152,7 @@ axes do not run along the bones (arms 17 deg, neck 40 deg off), and his fingers 
   (cybergirl_poses.glb baked on his rig, tools/rig_santa.sh); the Gatling's gat_idle / gat_fire re-baked on the new frame.
 - Still open: the rifle's support (left) hand sits near, not on, the fore-stock (as the clips leave it; no IK added).
 
-## b208 rifle support hand
+## b218 rifle support hand
 - CYANIDE has no support-hand IK for a rifle: her left hand is on the fore-stock because her pose_rifle was posed with her gun. Baked onto Santa it hung
   ~32 cm off. `tools/rig_santa_support.py` re-solves pose_rifle's left arm offline (two-bone, the elbow plane kept) so his LEFT weapon joint lands where
   CYANIDE's sits relative to her right joint in game (measured, settled stand: (-0.188, 0.101, 0.012) m), corrected for the game's own right-hand layers

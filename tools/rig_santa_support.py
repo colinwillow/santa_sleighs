@@ -5,7 +5,7 @@
 REL_POS = (-0.1881, 0.1012, 0.0117); REL_Q = (0.5689, 0.554, -0.5497, 0.2523)   # (w, x, y, z); the settled stand (tools: 30+ samples, posed, pose weight 1)
 # Here: the pose's left arm re-solved (two-bone, the elbow kept in its own plane) so his left joint lands on that frame, the hand turned to its rotation.
 #   bl/bin/python rig_santa_support.py poses_baked.glb out.glb [clip ...] [--measure]     (default clip: pose_rifle)
-# Check in game after: tools/rig_santa_audit.mjs (the rifle close-ups idleL / fireL); b208 measured 0.2 cm / 0.1 deg off CYANIDE's place.
+# Check in game after: tools/rig_santa_audit.mjs (the rifle close-ups idleL / fireL); b218 measured 0.2 cm / 0.1 deg off CYANIDE's place.
 import bpy, sys, math
 from mathutils import Vector, Matrix, Quaternion
 a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
@@ -32,7 +32,7 @@ REL = Quaternion(REL_Q).to_matrix().to_4x4(); REL.translation = Vector(REL_POS)
 # the left arm is not touched by them, so r_game = D^-1 r_off. The pose's left joint must then sit at D REL.
 def M_(p, q): m = Quaternion(q).to_matrix().to_4x4(); m.translation = Vector(p); return m
 MEASURE = '--measure' in a   # --measure: D from R_GAME (Santa's left joint measured in game on the input pose); default: the stored D_FIX
-D_FIX = M_((0.00397, 0.01154, -0.00506), (0.99402, -0.10424, 0.03248, -5e-05))   # measured (b208): 12.5 deg, 1.3 cm -- the right arm's own layers, unchanged by this pass
+D_FIX = M_((0.00397, 0.01154, -0.00506), (0.99402, -0.10424, 0.03248, -5e-05))   # measured (b218): 12.5 deg, 1.3 cm -- the right arm's own layers, unchanged by this pass
 R_GAME = M_((-0.113, 0.3556, 0.2286), (0.4172, 0.7758, -0.3941, 0.2574))   # measured on the pose this pass starts from (the first support pass)
 pbs = arm.pose.bones
 def swing(pb, cur, want):
