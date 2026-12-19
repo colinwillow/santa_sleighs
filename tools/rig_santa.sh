@@ -54,7 +54,9 @@ if [ $TAG = nocoat ]; then
     [ -f donors/cgp.glb ] || cp donors/cybergirl.glb donors/cgp.glb; (cd /home/user/arp/gt && node rig_santa_addclip.mjs $W/donors/cgp.glb $U/jax/models/characters/cybergirl_poses.glb $c $W/donors/cgp_n.glb) && mv donors/cgp_n.glb donors/cgp.glb; done
     $GT copy donors/cgp.glb donors/cgposes.glb && $BL $S/tools/rig_santa_donor.py donors/cgposes.glb donors_r/cgposes.glb; fi
   $BL $P/bake.py $TAG/rig.glb $TAG/poses_baked.glb --donor donors_r/cgposes.glb pose_rifle pose_pistol pose_rpg
-  cp $S/tools/rig_santa_poses.mjs /home/user/arp/gt/ && (cd /home/user/arp/gt && node rig_santa_poses.mjs $W/$TAG/poses_baked.glb $S/models/characters/santa_poses.glb)
+  # the rifle's SUPPORT hand: his left weapon joint put where CYANIDE's sits on the gun (measured in game), authored into pose_rifle
+  $BL $S/tools/rig_santa_support.py $TAG/poses_baked.glb $TAG/poses_sup.glb
+  cp $S/tools/rig_santa_poses.mjs /home/user/arp/gt/ && (cd /home/user/arp/gt && node rig_santa_poses.mjs $W/$TAG/poses_sup.glb $S/models/characters/santa_poses.glb)
 fi
 # stand-still clips: NEVER Neutral_Idle (CLAUDE.md) -- calm = the action idle stance + Warrior breathing, idle2 = Warrior_Idle
 $BL $S/tools/rig_santa_idle.py $TAG/baked.glb $TAG/idle.glb

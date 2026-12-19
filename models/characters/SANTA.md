@@ -151,3 +151,12 @@ axes do not run along the bones (arms 17 deg, neck 40 deg off), and his fingers 
 - FIX: the row's `fistDiag: 27.9` (fistFrames sets the diagonal instead of reading it; the offline tools use FIST_DIAG = the same) + `santa_poses.glb`
   (cybergirl_poses.glb baked on his rig, tools/rig_santa.sh); the Gatling's gat_idle / gat_fire re-baked on the new frame.
 - Still open: the rifle's support (left) hand sits near, not on, the fore-stock (as the clips leave it; no IK added).
+
+## b208 rifle support hand
+- CYANIDE has no support-hand IK for a rifle: her left hand is on the fore-stock because her pose_rifle was posed with her gun. Baked onto Santa it hung
+  ~32 cm off. `tools/rig_santa_support.py` re-solves pose_rifle's left arm offline (two-bone, the elbow plane kept) so his LEFT weapon joint lands where
+  CYANIDE's sits relative to her right joint in game (measured, settled stand: (-0.188, 0.101, 0.012) m), corrected for the game's own right-hand layers
+  (D_FIX: LONG GUN LEVEL roll / aim / additive idle, 12.5 deg, 1.3 cm). In game after: 0.2 cm / 0.1 deg off hers. Reach 37 of his 44 cm arm.
+- Audit note: hold the rifle ~7 s before the idle shot (the swap + raise take ~2-3 s headless); the rifle close-ups (idleL / fireL) are from his front-left.
+- Elves (lane D): fist diagonals fine (29.5 / 28.1 deg); they have no `poses`, so they hold guns with the raw clips. Same fix possible for them:
+  bake cybergirl_poses on their rig (tools/rig_santa.sh poses step) + the support pass.

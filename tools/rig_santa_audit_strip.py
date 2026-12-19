@@ -4,7 +4,7 @@
 import sys, os
 from PIL import Image, ImageDraw, ImageFont
 out, pre, cols = sys.argv[1], sys.argv[2], [a.split('=', 1) for a in sys.argv[3:]]
-W = {'pistol': ['idle', 'run', 'fire'], 'rifle': ['idle', 'run', 'fire'], 'gatling': ['idle', 'run', 'fire'], 'melee': ['swing'], 'jug': ['idle', 'windup', 'throw']}
+W = {'pistol': ['idle', 'run', 'fire'], 'rifle': ['idle', 'idleL', 'run', 'fire', 'fireL'], 'gatling': ['idle', 'run', 'fire'], 'melee': ['swing'], 'jug': ['idle', 'windup', 'throw']}
 try: F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 18)
 except Exception: F = ImageFont.load_default()
 os.makedirs(out, exist_ok=True)
