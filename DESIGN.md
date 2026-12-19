@@ -92,6 +92,16 @@ The core verbs: SLAY monsters, DELIVER presents, RESCUE kids, all on one night. 
 - Lore + copyright: Krampus (Alpine), Belsnickel (German) and Jack Frost (English) are centuries-old folklore, free to use; only specific
   film designs are owned. Avoid the Grinch (Dr. Seuss, copyrighted). He'd rather invent his own villains; folklore is just inspiration.
 
+- THE NAUGHTY METER (his, Dec 19): "when you break a bunch of houses, kill a bunch of people, you become more naughty, maybe you
+  transform ... basically GTA but Santa style."
+  - Rises with naughty acts: wrecking houses (lane G fractures), hurting townsfolk / gingerfolk, stealing presents, shooting up safe
+    houses. Falls with nice acts: deliveries, balloon rescues, kids cheering, cookies left alone.
+  - Like a GTA wanted level, the town fights back in stars: lights go out and doors lock, kids run from you, then enforcers (elf patrol /
+    workshop security / reindeer cavalry, his to design), and at the top a big hunter.
+  - You TRANSFORM by tiers: Santa's look goes darker (soot, a black coat, glowing eyes, the cigar burning red, horns at the top), with naughty
+    perks (more damage, summon monsters, presents turn to coal bombs) and costs (no deliveries, safe houses close).
+  - Ties into Naughty vs Nice: a player whose meter tops out crosses to the naughty side mid-game. Single player: free-roam sandbox chaos.
+
 ## Not decided yet (his call)
 - What ends a night (v1's idea was DAWN as the clock), and the win / fail.
 - Scoring: kids rescued, presents delivered, monsters slain, cookies.
