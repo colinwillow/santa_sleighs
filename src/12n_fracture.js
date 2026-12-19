@@ -660,9 +660,17 @@ function frxStreetTick(dt) { frxStreet(); const S = FRXSTREET; if (S.turnT > 0) 
 //   ready, top [x, y, z] (the chimney mouth's centre at the rim), base (y where it meets the roof), w [x, z] (its section, turned), yaw (quarter turns),
 //   roofSpot [x, y, z] (a walkable spot on the roof by it), ridge [x, y, z] (for the star), H (the house), broken (the roof round it gone), gen (+1 each placing)
 const FRXCHIM = window.FRXCHIM = { ready: false, top: null, base: 0, w: null, yaw: 0, roofSpot: null, ridge: null, H: null, broken: false, gen: 0, key: 'chimhouse' };
+/* (b221) a spot near p where a player's body (half .32, height 1.7) stands on the house's own collision boxes without touching another: the nearest within 1.2 m */
+function frxBodySpot(H, p, hw = .32, ht = 1.7) { const B = [].concat(...H.pStatic); let best = null, bd = 1e9;
+  for (let dx = -1.2; dx <= 1.21; dx += .1) for (let dz = -1.2; dz <= 1.21; dz += .1) { const x = p[0] + dx, z = p[2] + dz; let f = -1;
+    for (const S of B) if (x > S.min.x && x < S.max.x && z > S.min.z && z < S.max.z && S.max.y <= p[1] + .6 && S.max.y > f) f = S.max.y;
+    if (f < 0) continue; const y = f + .01; let ok = true;
+    for (const S of B) if (S.max.x > x - hw && S.min.x < x + hw && S.max.z > z - hw && S.min.z < z + hw && S.max.y > y + .02 && S.min.y < y + ht) { ok = false; break; }
+    const d = Math.hypot(dx, dz) + Math.abs(y - p[1]) * .5; if (ok && d < bd) { bd = d; best = [+x.toFixed(3), +y.toFixed(3), +z.toFixed(3)]; } }
+  return best || p; }
 function frxChimSet(H) { const c = H.J._base ? H.J._base.chim : H.J.chim; if (!c) return; const k = H.D.k || 0, a = k * Math.PI / 2, co = Math.round(Math.cos(a)), sn = Math.round(Math.sin(a));
   const W = v => [H.x + v[0] * co + v[2] * sn, v[1], H.z - v[0] * sn + v[2] * co];
-  Object.assign(FRXCHIM, { top: W(c.top), base: c.base, w: k % 2 ? [c.w[1], c.w[0]] : c.w.slice(), yaw: k, roofSpot: W(c.spot), ridge: W(c.ridge), H, broken: false, gen: FRXCHIM.gen + 1 });
+  Object.assign(FRXCHIM, { top: W(c.top), base: c.base, w: k % 2 ? [c.w[1], c.w[0]] : c.w.slice(), yaw: k, roofSpot: frxBodySpot(H, W(c.spot)), ridge: W(c.ridge), H, broken: false, gen: FRXCHIM.gen + 1 });   /* (b221) roofSpot: where a whole body fits (lane F) */
   const t = FRXCHIM.top, lt = [t[0] - H.x, t[2] - H.z]; H.chimRoof = [];   /* the roof chunks under the chimney: when any goes, the house is open there */
   H.J.big.forEach((b, i) => { const q = H.J.parts[b.p].k; if ((q === 'roof' || q === 'floor') && lt[0] > b.c[0] + b.lo[0] - .5 && lt[0] < b.c[0] + b.hi[0] + .5 && lt[1] > b.c[2] + b.lo[2] - .5 && lt[1] < b.c[2] + b.hi[2] + .5) H.chimRoof.push(i); });
   FRXCHIM.ready = true; }
