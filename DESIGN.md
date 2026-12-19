@@ -102,6 +102,20 @@ The core verbs: SLAY monsters, DELIVER presents, RESCUE kids, all on one night. 
     perks (more damage, summon monsters, presents turn to coal bombs) and costs (no deliveries, safe houses close).
   - Ties into Naughty vs Nice: a player whose meter tops out crosses to the naughty side mid-game. Single player: free-roam sandbox chaos.
 
+## Idea: BRING CHEER -- decorate to drive the evil out (his, Dec 19, spitballing, not decided)
+"we could be trying to bring cheer to an area ... maybe it's all dreary ... you put Christmas lights up, you put decorations ... that's what
+wards off the evil anti-Christmas guys ... tools and weapons that brighten up an area and put off beacons ... snow machine ... Christmas
+lights ... glitter bombs."
+- Each street / block has a CHEER level: dreary (dark, grey, no lights, monsters spawn) -> festive (lit, decorated, monsters stay away).
+  Like territory: lit blocks are safe ground. It ties into the lit-vs-dark houses (XLIGHTS states) and the Naughty vs Nice tug of war.
+- CHEER TOOLS (weapons that decorate instead of, or as well as, kill):
+  - a LIGHT GUN that shoots strings of Christmas lights onto eaves / lamp posts (XLIGHTS.addString at the hit point)
+  - a SNOW MACHINE / snow cannon (fresh snow over grime; slows monsters, builds snowbanks)
+  - GLITTER BOMBS (a sparkle blast that stuns, and leaves a glitter patch that keeps evil out)
+  - an ornament / wreath launcher, a tinsel whip, candy-cane stakes (beacons)
+  - a BEACON: a giant lit tree or star you plant; a ring of cheer around it wards off monsters, and naughty players try to knock it down
+- Naughty side: lights shot out, decorations torn down, a gloom spreads back (cursed houses go dark first).
+
 ## Not decided yet (his call)
 - What ends a night (v1's idea was DAWN as the clock), and the win / fail.
 - Scoring: kids rescued, presents delivered, monsters slain, cookies.
