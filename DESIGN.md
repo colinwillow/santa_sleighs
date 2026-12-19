@@ -56,6 +56,27 @@ How it can work (the "cave plane" trick he has seen is a portal):
 - A first slice would be ONE house: chimney in with the squeeze, one Christmas room (tree, fireplace, stockings, milk + cookies), out by the chimney
   or by busting a wall.
 
+## Idea: COZY INTERIORS + TIPTOE (his, Dec 19 -- not decided)
+He's excited to see the INSIDE of houses: go down the chimney into a cozy Christmas room. Fireplace (a real fire), stockings on the mantel,
+a lit Christmas tree with presents under it, string lights, milk + cookies, snow outside the windows. PARENTS + KIDS inside: asleep upstairs,
+or by the fire. Ideas he floated:
+- TIPTOE: inside a good house you have to be QUIET. Sneak to the tree, leave the presents, eat the cookies, get back up the chimney without
+  waking anyone (creaky floorboards, a sleeping dog, a kid peeking down the stairs). A wake-up meter, not a fail screen.
+- PARENTS TURNING INTO MONSTERS: a house that looks cozy but isn't. The parents turn as you sneak, and tiptoe becomes a fight, ending in
+  busting out through a wall (a fracture house, lane G).
+- Interiors should be breakable later, with lane G's fracture tool (furniture, trees, walls).
+
+## Brainstorm: modes + keeping it fresh (not decided; he isn't sure yet what scores count toward)
+The core verbs: SLAY monsters, DELIVER presents, RESCUE kids, all on one night. Ways to scale it so it doesn't get old:
+- THE NIGHT AS A RUN: a clock to dawn. Each night is a new mix of good / sieged / cursed houses, and it gets harder the more nights you
+  survive (v1's DAWN idea). Score = kids + presents + monsters; a "perfect house" bonus for a silent delivery.
+- HOUSE TYPES change what a house asks of you: SAFE (tiptoe delivery), SIEGED (monsters outside: clear them, then deliver), CURSED (the
+  family turned: bust in, fight, rescue the kids), NAUGHTY (coal + a bomb down the chimney).
+- CO-OP ROLES: one flies the sleigh and catches balloon kids, one on the ground; or both inside one house, one keeping the family asleep.
+- VERSUS: two Santas race for the same houses (steal deliveries, pop each other's balloons), or Santa vs Krampus team play.
+- BOSSES on some nights: the abominable snowman, a giant gingerbread house that walks, Krampus.
+- PROGRESSION: cookies buy Gatling upgrades, sleigh parts, suits (FROST SANTA); new elves join after rescues.
+
 ## Not decided yet (his call)
 - What ends a night (v1's idea was DAWN as the clock), and the win / fail.
 - Scoring: kids rescued, presents delivered, monsters slain, cookies.
