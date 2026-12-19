@@ -8,7 +8,7 @@ var SKXF = { mode: (() => { try { return localStorage.getItem('santa.skxform') |
 function skxfWant() { if (typeof ARN !== 'undefined' && ARN && ARN.on) return typeof BLADES !== 'undefined' && !!BLADES.want; return typeof CSK !== 'undefined' && !!CSK.on; }
 function skxfTick(dt) { const P = typeof player !== 'undefined' ? player : null; if (!P || typeof selecting === 'undefined' || selecting || !model) { SKXF.last = null; return; }
   const want = skxfWant(); if (SKXF.last === null) { SKXF.last = want; return; }
-  if (want !== SKXF.last) { SKXF.last = want; if (SKXF.mode === 'FOLD') skxfStart(P, want); }
+  if (want !== SKXF.last) { SKXF.last = want; if (SKXF.mode !== 'POP') skxfStart(P, want, SKXF.mode === 'FOLD'); }
   const C = SKXF.cur; if (!C) return; C.t += dt;
   if (C.t > .12 && !C.clk) { C.clk = 1; try { sfxSet('ping', .22, 1.9, 2.1); } catch (e) {} }   /* the latch */
   if (C.t > .32 && !C.clk2) { C.clk2 = 1; try { sfxSet('imp_knock', .26, 1.5, 1.7); } catch (e) {} }   /* the trucks lock */
@@ -16,13 +16,27 @@ function skxfTick(dt) { const P = typeof player !== 'undefined' ? player : null;
     try { sfxSet('land', .18, 1.1, 1.25); } catch (e) {} }
   if (C.t > 1.6 || C.landed) { if (typeof BLADES !== 'undefined' && C.foldT0 != null) BLADES.foldT = C.foldT0; SKXF.dbg = { on: C.on, t: +C.t.toFixed(2), landed: !!C.landed, apex: +(C.apex || 0).toFixed(2) }; SKXF.cur = null; return; }
   C.apex = Math.max(C.apex || 0, P.pos.y - C.y0); }
-function skxfStart(P, on) { const gnd = P.sk ? !!P.sk.gnd : !!P.grounded; if (!gnd || P.kd) return;   /* only from the ground (in the air the fold plays as before) */
+function skxfStart(P, on, hop = true) { const gnd = P.sk ? !!P.sk.gnd : !!P.grounded; if (!gnd || P.kd) return;   /* only from the ground (in the air the fold plays as before) */
   const C = SKXF.cur = { on, t: 0, y0: P.pos.y, foldT0: typeof BLADES !== 'undefined' ? BLADES.foldT : null }; SKXF.n++; if (typeof BLADES !== 'undefined') BLADES.foldT = SKXF.foldT;
+  if (!hop) { C.landed = 1; return; }   /* GROUND: the fold plays under her feet (05z SKFD), her soles rise with the wheels (10: the lift x the fold) -- no hop, no landing */
   if (P.sk) { P.sk.v.y = SKXF.hopV; P.sk.gnd = false; P.sk.air = 0; P.pos.y += .03; } else { P.vel.y = SKXF.hopV; P.grounded = false; P.air = Math.max(P.air || 0, .1); P.jumps = Math.max(P.jumps || 0, 1); }
   P.bootKick = Math.max(P.bootKick || 0, .45);   /* her jet-feet flame for the lift */
   try { sfxSet('whoosh', .28, 1.5, 1.7); } catch (e) {} }
-setTimeout(() => { if (typeof perfRow !== 'function') return; const b = document.createElement('button'), l = () => b.textContent = 'SKATES TRANSFORM: ' + (SKXF.mode === 'FOLD' ? 'FOLD (a jet hop: the blades unfold / fold mid-air, a soft landing)' : 'POP (the old instant swap)'); l();
-  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); SKXF.mode = SKXF.mode === 'FOLD' ? 'POP' : 'FOLD'; try { localStorage.setItem('santa.skxform', SKXF.mode); } catch (er) {} l(); }); perfRow('PLAYER & MOVES', b);
+/* (2181) THE SWAP GLIDE (Colin: 'no sink, no pop'): putting the skates on / off ON THE GROUND changes her drawn height by the blades' lift (shoes -> wheels) and the
+   skate physics takes her over a frame late (a 1-frame fall: 12 cm into the floor, then a 25 cm pop back). While a swap plays on the ground her DRAWN height
+   (root over her collider) eases to the new one from the floor she stood on -- never below it; the collider stays exact. Perf: SKATES SWAP GLIDE ON / OFF. */
+var SKSG = { on: (() => { try { return localStorage.getItem('santa.skswapg') !== 'OFF'; } catch (e) { return true; } })(), rate: 12, hold: .45, t: 0, base: null, e: null, had: null, dbg: {} };
+function skSwapGlide(dt) { const P = player, G = SKSG; if (!G.on || !model || !root || selecting) { G.base = null; return; }
+  const has = !!P.sk, k = typeof SKFD !== 'undefined' ? SKFD.k : 0; if (G.had !== null && has !== G.had) G.t = G.hold; G.had = has; if (k > 0 && k < 1) G.t = Math.max(G.t, .1); G.t = Math.max(0, G.t - dt);
+  const hop = SKXF.cur && SKXF.mode === 'FOLD', gnd = has ? !!(P.sk.gnd) || Math.abs(P.vel.y) < 3 : P.grounded, off = root.position.y - P.pos.y;
+  if (G.t <= 0 || hop || !gnd || P.kd || (G.base !== null && Math.abs(P.pos.y - G.base) > .3)) { G.base = null; G.e = off; return; }
+  if (G.base === null) { G.base = P.pos.y; if (G.e === null) G.e = off; }
+  G.e += (off - G.e) * (1 - Math.exp(-G.rate * dt)); const y = Math.max(G.base, P.pos.y) + G.e; G.dbg = { off: +off.toFixed(3), e: +G.e.toFixed(3), y: +y.toFixed(3) };
+  if (Math.abs(y - root.position.y) > 1e-4) { root.position.y = y; root.updateMatrixWorld(true); } }
+setTimeout(() => { if (typeof perfRow !== 'function') return; const b = document.createElement('button'), l = () => b.textContent = 'SKATES SWAP GLIDE: ' + (SKSG.on ? 'ON (her height eases shoe <-> blade, no sink / pop)' : 'OFF'); l();
+  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); SKSG.on = !SKSG.on; try { localStorage.setItem('santa.skswapg', SKSG.on ? 'ON' : 'OFF'); } catch (er) {} l(); }); perfRow('PLAYER & MOVES', b); if (window.JAX) window.JAX.sksg = SKSG; }, 0);
+setTimeout(() => { if (typeof perfRow !== 'function') return; const b = document.createElement('button'), l = () => b.textContent = 'SKATES TRANSFORM: ' + (SKXF.mode === 'FOLD' ? 'FOLD (a jet hop: the blades unfold / fold mid-air, a soft landing)' : SKXF.mode === 'GROUND' ? 'GROUND (no hop: they fold on / off under her feet)' : 'POP (the old instant swap)'); l();
+  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); SKXF.mode = SKXF.mode === 'FOLD' ? 'GROUND' : SKXF.mode === 'GROUND' ? 'POP' : 'FOLD'; try { localStorage.setItem('santa.skxform', SKXF.mode); } catch (er) {} l(); }); perfRow('PLAYER & MOVES', b);
   if (window.JAX) window.JAX.skx = SKXF; }, 0);
 // ---------------------------------------------------------------- SEAMLESS LAND ROLL (Colin, Dec 12, on 1795's AIR LAND ROLL: "it cuts to the canned roll clip from wherever she was --
 // put her into the TUCK and roll her procedurally, so she rolls and then pops out and goes to her feet"). LAND ROLL: TUCK (default): a flip that lands NOT upright keeps

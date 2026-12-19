@@ -626,7 +626,7 @@ function enemyStride(G, kind) { const K = ESTEP.kind[kind]; if (!K || !G.pos) re
 function updateSteps(dt) {
   const P = player, rec = RECS[charId]; if (!rec || !model || selecting) return;
   if (!rec.toes) { rec.toes = []; rec.scene.traverse(o => { if (o.isBone && /(Left|Right)ToeBase$/.test(o.name)) rec.toes.push(o); }); if (rec.toes.length < 2) { rec.toes = []; rec.scene.traverse(o => { if (o.isBone && /(Left|Right)Foot$/.test(o.name)) rec.toes.push(o); }); } }
-  const sp = Math.hypot(P.vel.x, P.vel.z), on = P.grounded && !P.kd && !P.mel && P.slideT <= 0 && P.rollT <= 0 && sp > .6;
+  const sp = Math.hypot(P.vel.x, P.vel.z), on = P.grounded && !P.kd && !P.mel && P.slideT <= 0 && P.rollT <= 0 && sp > .6 && !P.sk;   /* (2116, Colin: a sound rapid-firing a second into a city boost) NO FOOTSTEPS ON SKATES: the skate stride's toes crossed the step line every few frames at boost speed (stride x1.9) -- step_stone / st_asphalt machine-gunned over the skates' own rolling voice */
   rec.toes.forEach((b, i) => { STEPS.t[i] += dt; const y = b.getWorldPosition(_t).y - P.pos.y;
     if (y > STEPS.up) STEPS.st[i] = 1;
     else if (y < STEPS.down && STEPS.st[i] && on && STEPS.t[i] > STEPS.gap) { STEPS.st[i] = 0; STEPS.t[i] = 0; STEPS.n = (STEPS.n || 0) + 1;
