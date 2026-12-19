@@ -148,6 +148,7 @@ function chimMake() { const H = CHIM.H; const hs = new THREE.Group(), pk = new T
   H.house = hs; H.pocket = pk; H.statics = []; chimHouse(hs, H.O, H.statics); chimRoom(pk, H.P, H.statics); pk.visible = false; hs.updateMatrixWorld(true); pk.updateMatrixWorld(true);
   try { if (typeof pickWarm === 'function') { pickWarm(pk); pickWarm(hs); } } catch (e) {}
   try { if (typeof JETV !== 'undefined' && JETV.home && Math.hypot(JETV.home.x - H.x, JETV.home.z - H.z) < 7 && typeof jvPark === 'function' && !JETV.ride) jvPark(true); } catch (e) {}
+  try { if (typeof chimLights === 'function') chimLights(H); } catch (e) { console.warn('chimney lights', e); }
   CHIM.built = true; console.log('[chimney] house at', H.x.toFixed(1), H.z.toFixed(1), 'yaw', (H.yaw * 180 / Math.PI).toFixed(0)); }
 // ---- the shafts: the outside chimney's top + the pocket flue's top (world), and the point d m below each
 function chTopOut(out) { return chW(CHIM.H.O, CHMH.cx, CHMH.top, CHMH.cz, out); }
@@ -164,7 +165,7 @@ function chNearHearth(P) { const H = CHIM.H; if (!H) return false; chL(H.P, P.po
 // ---- the sequences
 function chStart(st) { const C = CHIM; C.st = st; C.t = 0; C.inited = false; C.landed = false; C.feetFinal = false; C.n++; C.prevHook = DBG.camHook; DBG.camHook = chimCam; C.camP.copy(camera.position); C.camQ.copy(camera.quaternion); C.fov0 = camera.fov;
   const i = STATIC.indexOf(C.grate); if (i >= 0) STATIC.splice(i, 1); C.from = player.pos.clone(); C.yaw0 = player.yaw; chimBtnShow(false); }
-function chEnd(where) { const C = CHIM; C.where = where; C.st = ''; C.netB = null; if (STATIC.indexOf(C.grate) < 0) STATIC.push(C.grate); C.easeT = 0; C.easeP.copy(camera.position); C.easeQ.copy(camera.quaternion);
+function chEnd(where) { const C = CHIM; C.where = where; C.st = ''; C.netB = null; try { if (typeof tipVisit === 'function') tipVisit(where); } catch (e) {} if (STATIC.indexOf(C.grate) < 0) STATIC.push(C.grate); C.easeT = 0; C.easeP.copy(camera.position); C.easeQ.copy(camera.quaternion);
   if (C.chIn) C.chIn.visible = false; C.H.pocket.visible = where === 'in'; for (const ch of [C.chOut, C.chIn]) chBulge(ch, -99, 0, 0); player.vel.set(0, 0, 0); }
 function chFreeze(P) { input.move.set(0, 0); input.jump = input.roll = input.swing = input.slide = input.slam = input.aiming = input.firing = input.fist = input.downShot = input.tpsAim = false; input.turn = 0; P.jumpBuf = 0; P.vel.set(0, 0, 0); }
 const ease = u => u * u * (3 - 2 * u);
@@ -232,9 +233,12 @@ function chimPre(P, dt) { const C = CHIM; if (!C.on || selecting) return;
     if (C.st) { P.pos.copy(C.feet); P.grounded = false; P.air = 1; P.jumpT = 9; P.yaw = (C.yawFace || 0) + (C.wig ? .32 * Math.sin(C.wig) : 0); } C.dbgGo = false; return; }
   if (C.where === 'in' && P.pos.distanceTo(C.H.P) > 40) { C.where = 'out'; C.H.pocket.visible = false; }
   const ride = (typeof JETV !== 'undefined' && JETV.ride) || P.kd || (P.hp ?? 1) <= 0, nTop = !ride && C.where === 'out' && chNearTop(P), nHearth = !ride && C.where === 'in' && chNearHearth(P);
-  chimBtnShow(nTop || nHearth, nTop ? 'CHIMNEY' : 'UP THE CHIMNEY');
+  /* (d) TIPTOE (05zz_chimtip): the wake-up meter ticks while he is in the room; near the tree / the table the button is its job (LEAVE PRESENTS / EAT COOKIES) */
+  if (typeof tipTick === 'function') { try { tipTick(P, dt, C.where === 'in' && !ride); } catch (e) { if (!C.terr) { C.terr = 1; console.warn('tiptoe', e); } } }
+  let ta = null; if (!ride && C.where === 'in' && typeof tipAction === 'function') { try { ta = tipAction(P); } catch (e) {} }
+  chimBtnShow(nTop || nHearth || !!ta, nTop ? 'CHIMNEY' : ta ? ta.label : 'UP THE CHIMNEY');
   const go = C.dbgGo || !!keys.KeyH; C.dbgGo = false; if (!go) { C.keyLock = false; return; } if (C.keyLock) return; C.keyLock = !!keys.KeyH;
-  if (nTop) { C.roofSpot = P.pos.clone(); C.H.pocket.visible = true; chStart('down'); } else if (nHearth) chStart('up'); }
+  if (nTop) { C.roofSpot = P.pos.clone(); C.H.pocket.visible = true; chStart('down'); } else if (ta) ta.go(); else if (nHearth) chStart('up'); }
 // the camera (DBG.camHook while a squeeze runs; then a short ease back to the game's own camera)
 function chimCam(cam, P) { try { chimCam0(cam, P); } catch (e) { if (CHIM.err < 3) { CHIM.err = 3; console.warn('chimney cam', e && e.stack); } if (CHIM.st) chEnd(CHIM.where); DBG.camHook = CHIM.prevHook || null; } }
 function chimCam0(cam, P) { const C = CHIM, now = performance.now(), dt = Math.min(.05, (now - (C.lastNow || now)) / 1000); C.lastNow = now;

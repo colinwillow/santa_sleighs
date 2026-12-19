@@ -130,9 +130,9 @@ function chimDress(G, O, list) { const R = CHMR, { K, put } = crKit(), M = crMap
     chStatic(O, AX - .6, 0, AZ - .6, AX + .6, .9, AZ + .6, list, 'wood'); }
   { const TX2 = -1.95, TZ2 = -2.8; put('flat', new THREE.CylinderGeometry(.42, .42, .05, 18), 0x6a3418, TX2, .72, TZ2); put('flat', new THREE.CylinderGeometry(.05, .07, .7, 8), 0x5a2e14, TX2, .36, TZ2); put('flat', new THREE.CylinderGeometry(.24, .28, .04, 12), 0x5a2e14, TX2, .02, TZ2);
     put('flat', new THREE.CylinderGeometry(.44, .44, .02, 18), 0xf4ecdc, TX2, .755, TZ2);
-    put('flat', new THREE.CylinderGeometry(.055, .05, .2, 10), 0xfafaff, TX2 + .16, .86, TZ2 - .05, 0, 0, 0, .25);
+    put('flat', new THREE.CylinderGeometry(.06, .05, .2, 10, 1, true), 0xdde6f0, TX2 + .16, .86, TZ2 - .05, 0, 0, 0, .25); put('snack', new THREE.CylinderGeometry(.052, .046, .17, 10), 0xfafaff, TX2 + .16, .845, TZ2 - .05, 0, 0, 0, .25);
     put('flat', new THREE.CylinderGeometry(.17, .15, .02, 14), 0xe8eef8, TX2 - .1, .775, TZ2 + .06);
-    for (let i = 0; i < 4; i++) put('flat', new THREE.CylinderGeometry(.065, .065, .018, 10), 0xb87a3a, TX2 - .1 + Math.sin(i * 1.6) * .06, .795 + i * .016, TZ2 + .06 + Math.cos(i * 1.6) * .05);
+    for (let i = 0; i < 4; i++) put('snack', new THREE.CylinderGeometry(.065, .065, .018, 10), 0xb87a3a, TX2 - .1 + Math.sin(i * 1.6) * .06, .795 + i * .016, TZ2 + .06 + Math.cos(i * 1.6) * .05);
     CRM.table = [TX2, TZ2]; chStatic(O, TX2 - .42, 0, TZ2 - .42, TX2 + .42, .78, TZ2 + .42, list, 'wood'); }
   /* ---- a sofa under the left windows (a sleeper spot: dad dozing, a kid asleep under a blanket), a blanket + two cushions */
   { const SX = -6.35, SZ = 1.9; box('flat', 0x2a4a3a, SX - .45, 0, SZ - 1.5, SX + .45, .45, SZ + 1.5); box('flat', 0x335a46, SX - .45, .45, SZ - 1.4, SX + .4, .6, SZ + 1.4); box('flat', 0x2a4a3a, SX - .55, .45, SZ - 1.5, SX - .25, 1.05, SZ + 1.5);
@@ -166,8 +166,8 @@ function chimDress(G, O, list) { const R = CHMR, { K, put } = crKit(), M = crMap
       const segs = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[2] - a[2]) / 3.2)); for (let s = 0; s < segs; s++) { const u0 = s / segs, u1 = (s + 1) / segs, A = [a[0] + (b[0] - a[0]) * u0, y, a[2] + (b[2] - a[2]) * u0], B = [a[0] + (b[0] - a[0]) * u1, y, a[2] + (b[2] - a[2]) * u1]; L.push(...crSag(A, B, 7, .32).slice(s ? 1 : 0)); } }
     crBulbs(G, L, .06); }
   /* merge + add: one mesh per material */
-  const mats = { paper: crMat(M.paper), wood: crMat(M.wood), rug: crMat(M.rug), brick: crMat(crBrickMap(), { color: 0xd8d0c8 }), flat: crMat(null), tree: crMat(null, { side: THREE.DoubleSide }) };
-  for (const k in K) { const g = mergeGeometries(K[k], false); if (!g) { console.warn('chimney room: merge', k); continue; } const m = new THREE.Mesh(g, mats[k]); m.matrixAutoUpdate = false; m.updateMatrix(); G.add(m); CRM.n++; } }
+  const mats = { paper: crMat(M.paper), wood: crMat(M.wood), rug: crMat(M.rug), brick: crMat(crBrickMap(), { color: 0xd8d0c8 }), flat: crMat(null), snack: crMat(null), tree: crMat(null, { side: THREE.DoubleSide }) };
+  for (const k in K) { const g = mergeGeometries(K[k], false); if (!g) { console.warn('chimney room: merge', k); continue; } const m = new THREE.Mesh(g, mats[k]); m.matrixAutoUpdate = false; m.updateMatrix(); G.add(m); CRM.n++; if (k === 'snack') CRM.snack = m; } }
 function crBrickMap() { return crCanvas(256, 256, (x, w, h) => { x.fillStyle = '#e8dccb'; x.fillRect(0, 0, w, h); for (let r = 0; r < 8; r++) for (let c = -1; c < 5; c++) { const l = (r * 13 + c * 7) % 5; x.fillStyle = ['#8a2a1c', '#9e3422', '#7a2418', '#a8402a', '#8e3020'][l]; x.fillRect(c * 64 + (r % 2) * 32 + 3, r * 32 + 3, 58, 26); } }); }
 function chimRoomTick(dt) { const C = CRM; C.t += dt;
   const f = .86 + .1 * Math.sin(C.t * 7.1) + .05 * Math.sin(C.t * 13.7 + 1.3) + .04 * Math.sin(C.t * 23.3); C.flick = f;
@@ -179,7 +179,7 @@ function chimRoomTick(dt) { const C = CRM; C.t += dt;
   if (Math.random() < dt * 5) { try { const H = CHIM.H; if (H) puff(chW(H.P, rand(-.4, .4), .5, -5.0 + rand(-.1, .2), new THREE.Vector3()), new THREE.Vector3(rand(-.2, .2), rand(.8, 1.6), rand(-.1, .2)), rand(.6, 1.1), .03, .015, 0xffa040, 0xff4010, true, 1, .5, .8); } catch (e) {} } }
 setTimeout(() => { if (!window.JAX || !window.JAX.chim) return; const J = window.JAX.chim; J.ROOM = CRM;
   /* headless previews: room() = straight into the pocket room; view([eye], [look]) = a fixed camera in room-local metres (null = the game's camera back) */
-  J.room = (x = 0, z = -2) => { const C = CHIM; if (!C.H) return false; C.H.pocket.visible = true; C.where = 'in'; chW(C.H.P, x, .05, z, player.pos); player.vel.set(0, 0, 0); return true; };
+  J.room = (x = 0, z = -2) => { const C = CHIM; if (!C.H) return false; C.H.pocket.visible = true; C.where = 'in'; chW(C.H.P, x, .05, z, player.pos); player.vel.set(0, 0, 0); try { if (typeof tipVisit === 'function') tipVisit('in'); } catch (e) {} return true; };
   J.view = (e, l) => { if (!e) { if (DBG.camHook && DBG.camHook.crView) DBG.camHook = null; return; } const H = CHIM.H, E = chW(H.P, e[0], e[1], e[2], new THREE.Vector3()), L = chW(H.P, l[0], l[1], l[2], new THREE.Vector3());
     const f = cam => { cam.position.copy(E); cam.up.set(0, 1, 0); cam.lookAt(L); }; f.crView = 1; DBG.camHook = f; }; }, 0);
 /* the outside weather (lane C's 10b snow / rain meshes follow the camera) stays outside: their materials are switched off while he is in the pocket (their code
