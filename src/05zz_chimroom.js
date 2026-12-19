@@ -180,6 +180,7 @@ function chimRoomTick(dt) { const C = CRM; C.t += dt;
 setTimeout(() => { if (!window.JAX || !window.JAX.chim) return; const J = window.JAX.chim; J.ROOM = CRM;
   /* headless previews: room() = straight into the pocket room; view([eye], [look]) = a fixed camera in room-local metres (null = the game's camera back) */
   J.room = (x = 0, z = -2) => { const C = CHIM; if (!C.H) return false; C.H.pocket.visible = true; C.where = 'in'; chW(C.H.P, x, .05, z, player.pos); player.vel.set(0, 0, 0); try { if (typeof tipVisit === 'function') tipVisit('in'); } catch (e) {} return true; };
+  J.wview = (e, l) => { const E = new THREE.Vector3(...e), L = new THREE.Vector3(...l), f = cam => { cam.position.copy(E); cam.up.set(0, 1, 0); cam.lookAt(L); }; f.crView = 1; DBG.camHook = f; };
   J.view = (e, l) => { if (!e) { if (DBG.camHook && DBG.camHook.crView) DBG.camHook = null; return; } const H = CHIM.H, E = chW(H.P, e[0], e[1], e[2], new THREE.Vector3()), L = chW(H.P, l[0], l[1], l[2], new THREE.Vector3());
     const f = cam => { cam.position.copy(E); cam.up.set(0, 1, 0); cam.lookAt(L); }; f.crView = 1; DBG.camHook = f; }; }, 0);
 /* the outside weather (lane C's 10b snow / rain meshes follow the camera) stays outside: their materials are switched off while he is in the pocket (their code

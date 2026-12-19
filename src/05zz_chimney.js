@@ -111,7 +111,10 @@ function chimHouse(G, O, list) { const W = CHMH.w / 2, D = CHMH.d / 2, add = (ge
   /* the colliders: the body, the stepped roof (.25 m bands: an easy walk up), the chimney's four walls + its grate */
   chStatic(O, -W, 0, -D, W, CHMH.wallH, D, list, 'wood');
   for (const s of [1, -1]) for (let a = 0; a < D + CHMH.over - 1e-3; a += .25) { const zc = a + .125, y = CHMH.ridge - rise / run * zc + .06; chStatic(O, -RW / 2, CHMH.wallH - .2, s > 0 ? a : -a - .25, RW / 2, y, s > 0 ? a + .25 : -a, list, 'wood'); }
-  { const cx = CHMH.cx, cz = CHMH.cz, i = CHMH.rIn + .02, o = CHMH.rOut, y0 = CHMH.wallH, y1 = CHMH.top;
+  chimChimney(G, O, list, CHMH.wallH); }
+/* the soft chimney itself: its four collider walls (from y0, house local, up to the rim), the grate over the mouth, the tube (05zz: the placeholder house; lane G's house_gc) */
+function chimChimney(G, O, list, y0) {
+  { const cx = CHMH.cx, cz = CHMH.cz, i = CHMH.rIn + .02, o = CHMH.rOut, y1 = CHMH.top;
     chStatic(O, cx - o, y0, cz - o, cx + o, y1, cz - i, list, 'stone'); chStatic(O, cx - o, y0, cz + i, cx + o, y1, cz + o, list, 'stone');
     chStatic(O, cx - o, y0, cz - i, cx - i, y1, cz + i, list, 'stone'); chStatic(O, cx + i, y0, cz - i, cx + o, y1, cz + i, list, 'stone');
     CHIM.grate = chStatic(O, cx - i, y1 - .1, cz - i, cx + i, y1, cz + i, list, 'stone'); }
@@ -143,13 +146,49 @@ function chimRoom(G, O, list) { const R = CHMR, dress = typeof chimDress === 'fu
   /* the flue: the same tube as outside (inner only: it only shows while he is in it) */
   const fl = chimBuild(R.fBot, R.fTop, false); fl.position.set(0, 0, R.fz); fl.visible = false; G.add(fl); CHIM.chIn = fl;
   if (dress) { CHIM.flames = []; try { chimDress(G, O, list); } catch (e) { console.warn('chimney room', e && e.stack); } } }
-function chimMake() { const H = CHIM.H; const hs = new THREE.Group(), pk = new THREE.Group(); H.O = new THREE.Vector3(H.x, 0, H.z); H.P = new THREE.Vector3(H.x, CHMT.pocketY, H.z);
+/* (Dec 19, his playtest: he couldn't find the interiors) THE CHIMNEY HOUSE ON LANE G'S STREET: lane G's house_gc (12n, window.FRXCHIM: the gingerbread cottage
+   with no chimney of its own, on the spawn street, never freed) carries this chimney. The house-local frame is solved so the chimney's local top lands on
+   FRXCHIM.top (same quarter turns as the house), so the shaft, the swap and the pocket work unchanged; the placeholder house is not built. The placeholder
+   only goes up if lane G's street never comes (FRXWAIT s), and is swapped out the moment it does. */
+const FRXWAIT = 14;
+/* SANITY (headless b2xx: the handle's chimney top stood over the street, beside the drawn house): lane G's house is used only when its roofSpot has a
+   real surface under it (a floor within FRXOK.tol of the spot), re-asked every FRXOK.every s per placing; till then the placeholder stays */
+const FRXOK = { tol: .8, every: 2, t: -1, gen: -1, ok: false, why: '', fails: 0 };
+function chimFrxOk() { const F = window.FRXCHIM; if (!(F && F.ready && F.top && F.H && F.roofSpot)) return false; const now = performance.now() / 1000;
+  if (FRXOK.gen === F.gen && now - FRXOK.t < FRXOK.every) return FRXOK.ok; FRXOK.gen = F.gen; FRXOK.t = now; const r = F.roofSpot, fl = floorBelow(r[0], r[2], r[1] + .5);
+  FRXOK.ok = Math.abs(fl - r[1]) < FRXOK.tol; FRXOK.why = 'roofSpot y ' + r[1].toFixed(2) + ', floor there ' + fl.toFixed(2);
+  /* his body must FIT there (headless: the spot was inside a collider over the whole house -- he was shoved out of the house's side and fell) */
+  /* a spot his body FITS (headless: lane G's roofSpot sat .14 m under one roof step and .11 m into the next): the nearest point within 1.2 m of their spot
+     with a roof under it, in the chimney's reach (CHIMNEY button range) and clear of its walls; the colliders are asked as the player's own body box */
+  const fits = (x, z) => { const f = floorBelow(x, z, r[1] + 1.2); if (f < r[1] - 1.2) return null; const o = []; overlaps(x - HALF, f + .06, z - HALF, x + HALF, f + HEIGHT, z + HALF, o);
+    for (let i = 0; i < o.length; i += 6) { const b = STATIC.find(S => S.min.x === o[i] && S.min.y === o[i + 1] && S.min.z === o[i + 2]); if (!(b && b.chim)) return null; } return f; };
+  FRXOK.spot = null; let best = 1e9; const tx = F.top[0], tz = F.top[2], cr = CHMH.rOut + HALF + .1;
+  for (let dx = -1.2; dx <= 1.21; dx += .1) for (let dz = -1.2; dz <= 1.21; dz += .1) { const x = r[0] + dx, z = r[2] + dz, dd = Math.hypot(dx, dz); if (dd >= best) continue; const dc = Math.hypot(x - tx, z - tz); if (dc < cr || dc > 1.75) continue;
+    const f = fits(x, z); if (f != null) { best = dd; FRXOK.spot = [x, f + .03, z]; } }
+  if (!FRXOK.spot) { FRXOK.ok = false; FRXOK.why += '; no spot near the roofSpot where his body fits (roof steps / colliders in the way)'; } else FRXOK.why += '; using spot ' + FRXOK.spot.map(v => +v.toFixed(2)) + ' (' + best.toFixed(2) + ' m from the roofSpot)';
+  /* and the chimney top must sit over the house AS DRAWN (its intact mesh's box turned by its own H.yq), not only over its colliders */
+  try { const H = F.H, g = H.I && H.I.m && H.I.m.geometry; if (g && H.yq) { if (!g.boundingBox) g.computeBoundingBox(); const b = g.boundingBox; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+      for (const [x, z] of [[b.min.x, b.min.z], [b.min.x, b.max.z], [b.max.x, b.min.z], [b.max.x, b.max.z]]) { _chA.set(x, 0, z).applyQuaternion(H.yq); x0 = Math.min(x0, H.x + _chA.x); x1 = Math.max(x1, H.x + _chA.x); z0 = Math.min(z0, H.z + _chA.z); z1 = Math.max(z1, H.z + _chA.z); }
+      const J = H.J, inD = F.top[0] > x0 && F.top[0] < x1 && F.top[2] > z0 && F.top[2] < z1;
+      FRXOK.drawn = [x0, x1, z0, z1].map(v => +v.toFixed(2)); FRXOK.json = J && J.lo ? [H.x + J.lo[0], H.x + J.hi[0], H.z + J.lo[2], H.z + J.hi[2]].map(v => +v.toFixed(2)) : null;
+      if (!inD) { FRXOK.ok = false; FRXOK.why += '; top ' + F.top.map(v => +v.toFixed(2)) + ' is outside the drawn house x/z ' + FRXOK.drawn + ' (its json footprint ' + FRXOK.json + ')'; } } } catch (e) { FRXOK.why += '; drawn check failed: ' + e.message; } if (!FRXOK.ok && FRXOK.fails++ === 0) console.warn("[chimney] lane G's chimney house not used yet:", FRXOK.why); return FRXOK.ok; }
+function chimOnFrx(G, O, list) { const H = CHIM.H, F = window.FRXCHIM; chimChimney(G, O, list, H.baseL - .35);
+  if (F.ridge) { const st = new THREE.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? .22 : .55, a = i / 10 * Math.PI * 2; if (i) st.lineTo(Math.sin(a) * r, Math.cos(a) * r); else st.moveTo(Math.sin(a) * r, Math.cos(a) * r); }
+    const g = new THREE.ExtrudeGeometry(st, { depth: .12, bevelEnabled: false }); g.translate(0, 0, -.06); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffd24a, toneMapped: false })); chL(O, _chA.set(F.ridge[0], F.ridge[1] + 1.0, F.ridge[2]), m.position); G.add(m); CHIM.star = m; } }
+function chimMakeFrx() { const F = window.FRXCHIM, yaw = (F.yaw || 0) * Math.PI / 2, c = Math.cos(yaw), s = Math.sin(yaw);
+  const H = CHIM.H = { x: F.top[0], z: F.top[2], yaw, frx: true, gen: F.gen };
+  H.O = new THREE.Vector3(F.top[0] - (c * CHMH.cx + s * CHMH.cz), F.top[1] - CHMH.top, F.top[2] - (-s * CHMH.cx + c * CHMH.cz)); H.baseL = (F.base || F.top[1] - 1.2) - H.O.y;
+  chimMake(); }
+function chimTeardown() { const C = CHIM, H = C.H; if (!H) return; for (const g of [H.house, H.pocket]) if (g) g.removeFromParent(); for (const b of H.statics || []) { const i = STATIC.indexOf(b); if (i >= 0) STATIC.splice(i, 1); }
+  try { if (window.XLIGHTS && H.xl) for (const id of H.xl) XLIGHTS.remove(id); } catch (e) {} if (typeof CRM !== 'undefined') { for (const k of ['mats', 'bulbs', 'glows', 'snow']) CRM[k].length = 0; CRM.flames = CRM.snack = null; }
+  if (typeof TIP !== 'undefined') { TIP.dog = null; TIP.pG = null; } C.H = null; C.built = false; C.grate = null; C.chOut = C.chIn = C.star = null; C.where = 'out'; console.log('[chimney] placeholder house taken down'); }
+function chimMake() { const H = CHIM.H; const hs = new THREE.Group(), pk = new THREE.Group(); if (!H.O) H.O = new THREE.Vector3(H.x, 0, H.z); H.P = new THREE.Vector3(H.x, CHMT.pocketY, H.z);
   for (const [g, o] of [[hs, H.O], [pk, H.P]]) { g.position.copy(o); g.rotation.y = H.yaw; scene.add(g); }
-  H.house = hs; H.pocket = pk; H.statics = []; chimHouse(hs, H.O, H.statics); chimRoom(pk, H.P, H.statics); pk.visible = false; hs.updateMatrixWorld(true); pk.updateMatrixWorld(true);
+  H.house = hs; H.pocket = pk; H.statics = []; if (H.frx) chimOnFrx(hs, H.O, H.statics); else chimHouse(hs, H.O, H.statics); chimRoom(pk, H.P, H.statics); pk.visible = false; hs.updateMatrixWorld(true); pk.updateMatrixWorld(true);
   try { if (typeof pickWarm === 'function') { pickWarm(pk); pickWarm(hs); } } catch (e) {}
   try { if (typeof JETV !== 'undefined' && JETV.home && Math.hypot(JETV.home.x - H.x, JETV.home.z - H.z) < 7 && typeof jvPark === 'function' && !JETV.ride) jvPark(true); } catch (e) {}
-  try { if (typeof chimLights === 'function') chimLights(H); } catch (e) { console.warn('chimney lights', e); }
-  CHIM.built = true; console.log('[chimney] house at', H.x.toFixed(1), H.z.toFixed(1), 'yaw', (H.yaw * 180 / Math.PI).toFixed(0)); }
+  if (!H.frx) try { if (typeof chimLights === 'function') chimLights(H); } catch (e) { console.warn('chimney lights', e); }
+  CHIM.built = true; console.log('[chimney] house at', H.x.toFixed(1), H.z.toFixed(1), 'yaw', (H.yaw * 180 / Math.PI).toFixed(0), H.frx ? "(lane G's house_gc)" : '(placeholder)'); }
 // ---- the shafts: the outside chimney's top + the pocket flue's top (world), and the point d m below each
 function chTopOut(out) { return chW(CHIM.H.O, CHMH.cx, CHMH.top, CHMH.cz, out); }
 function chTopIn(out) { return chW(CHIM.H.P, 0, CHMR.fTop, CHMR.fz, out); }
@@ -160,7 +199,7 @@ function chimBtn() { if (CHIM.btn) return CHIM.btn; const b = document.createEle
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); CHIM.dbgGo = true; }); b.addEventListener('touchstart', e => { e.stopPropagation(); }, { passive: true });
   document.body.appendChild(b); CHIM.btn = b; return b; }
 function chimBtnShow(on, label) { const b = chimBtn(); if (on && b.textContent !== label) b.textContent = label; if (on !== CHIM.btnOn) { CHIM.btnOn = on; b.style.display = on ? 'flex' : 'none'; } }
-function chNearTop(P) { const H = CHIM.H; if (!H) return false; chL(H.O, P.pos, _chA); const d = Math.hypot(_chA.x - CHMH.cx, _chA.z - CHMH.cz); return d < 1.9 && _chA.y > CHMH.eave + .2 && _chA.y < CHMH.top + 1.2 && Math.abs(_chA.x) < CHMH.w / 2 + 1 && Math.abs(_chA.z) < CHMH.d / 2 + 1; }
+function chNearTop(P) { const H = CHIM.H; if (!H) return false; chL(H.O, P.pos, _chA); const d = Math.hypot(_chA.x - CHMH.cx, _chA.z - CHMH.cz); if (H.frx) return !H.broken && d < 1.9 && _chA.y > H.baseL - 2.2 && _chA.y < CHMH.top + 1.2; return d < 1.9 && _chA.y > CHMH.eave + .2 && _chA.y < CHMH.top + 1.2 && Math.abs(_chA.x) < CHMH.w / 2 + 1 && Math.abs(_chA.z) < CHMH.d / 2 + 1; }
 function chNearHearth(P) { const H = CHIM.H; if (!H) return false; chL(H.P, P.pos, _chA); return Math.abs(_chA.y) < 1 && Math.abs(_chA.x) < 1.9 && _chA.z < CHMR.hearthZ + 1.6 && _chA.z > -5.9; }
 // ---- the sequences
 function chStart(st) { const C = CHIM; C.st = st; C.t = 0; C.inited = false; C.landed = false; C.feetFinal = false; C.n++; C.prevHook = DBG.camHook; DBG.camHook = chimCam; C.camP.copy(camera.position); C.camQ.copy(camera.quaternion); C.fov0 = camera.fov;
@@ -214,8 +253,8 @@ function chimStep(P, dt) { const C = CHIM, H = C.H; C.t += dt; const t = C.t, tO
           chSoot(tO, true); } }
       amp = C.s > -.6 ? CHMT.bulgeA * (C.s > sTop - .1 ? 1.1 : .8) : 0;
       if (d < T4) { F.copy(tO).y -= C.s; E.copy(tO); E.y -= Math.max(CHMT.camIn, Math.min(C.s + .9, 2.8)); L.copy(F).y += 6; L.addScaledVector(fwd, .02); (C.eyeOut || (C.eyeOut = new THREE.Vector3())).copy(E); }
-      else { const u = Math.min(1, (d - T4) / CHMT.out); const land = C.roofSpot ? C.roofSpot.clone() : chW(H.O, CHMH.cx, CHMH.top, CHMH.cz + 1.6, new THREE.Vector3()).setY(0);
-        if (!C.roofSpot) { land.y = floorBelow(land.x, land.z, CHMH.top) + .02; } const a = _chA.copy(tO); a.y += 1.2; F.lerpVectors(a, land, ease(u)); F.y += Math.sin(u * Math.PI) * 1.4;
+      else { const u = Math.min(1, (d - T4) / CHMT.out); const land = C.roofSpot ? C.roofSpot.clone() : H.frx && FRXOK.spot ? new THREE.Vector3(...FRXOK.spot) : chW(H.O, CHMH.cx, CHMH.top, CHMH.cz + 1.6, new THREE.Vector3()).setY(0);
+        if (!C.roofSpot && !H.frx) { land.y = floorBelow(land.x, land.z, CHMH.top) + .02; } const a = _chA.copy(tO); a.y += 1.2; F.lerpVectors(a, land, ease(u)); F.y += Math.sin(u * Math.PI) * 1.4;
         const sh = chW(H.O, CHMH.cx, CHMH.top + 3.2, CHMH.cz + 4.5, _chB); E.lerpVectors(C.eyeOut, sh, ease(Math.min(1, u * 1.3))); L.copy(F).y += 1; C.up = _chUp.set(0, 1, 0); C.yawFace = H.yaw;
         if (u >= 1) { P.pos.copy(F); chEnd('out'); return; } } } }
   chBulge(C.chOut, -99, 0, 0); if (C.chIn) chBulge(C.chIn, -99, 0, 0);
@@ -223,7 +262,10 @@ function chimStep(P, dt) { const C = CHIM, H = C.H; C.t += dt; const t = C.t, tO
   C.wig = wig; }
 // the frame's hook (10_update, after jetPre): place the house once, the button, the sequences own the sticks
 function chimPre(P, dt) { const C = CHIM; if (!C.on || selecting) return;
-  if (!C.built) { if ((C.tries++ % 30) !== 5) return; const s = chimSpot(); if (!s) { if (C.tries > 600) C.on = false; return; } C.H = s; chimMake(); }
+  C.playT = (C.playT || 0) + dt;
+  if (C.built && !C.H.frx && chimFrxOk() && !C.st && C.where === 'out') chimTeardown();
+  if (!C.built) { if (chimFrxOk()) chimMakeFrx(); else { if (C.playT < FRXWAIT || (C.tries++ % 30) !== 5) return; const s = chimSpot(); if (!s) { if (C.tries > 600) C.on = false; return; } C.H = s; chimMake(); } }
+  if (C.H.frx && !C.st) { const F = window.FRXCHIM, br = !!(F && F.broken); if (br !== !!C.H.broken) { C.H.broken = br; if (C.chOut) C.chOut.visible = !br; if (C.star) C.star.visible = !br; } }
   if (C.star) C.star.rotation.y += dt * .8;
   if (typeof crWeather === 'function') crWeather(!!(C.H && player.pos.y > CHMT.pocketY - 60));
   if (C.H && C.H.pocket.visible && typeof chimRoomTick === 'function') { try { chimRoomTick(dt); } catch (e) { if (!C.rerr) { C.rerr = 1; console.warn('chimney room tick', e); } } }
@@ -252,11 +294,11 @@ function chimCam0(cam, P) { const C = CHIM, now = performance.now(), dt = Math.m
 const _chQ = new THREE.Quaternion();
 setTimeout(() => { if (typeof perfRow !== 'function') return; const b = document.createElement('button'), lb = () => b.textContent = 'CHIMNEY HOUSE (one house near the start): ' + (CHIM.on ? 'ON' : 'OFF'); lb();
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); CHIM.on = !CHIM.on; if (CHIM.H) { CHIM.H.house.visible = CHIM.on; } chimBtnShow(false); lb(); }); perfRow('CHIMNEY', b);
-  const t = document.createElement('button'); t.textContent = 'CHIMNEY: TAKE ME TO THE ROOF'; t.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (!CHIM.H || CHIM.st) return; chW(CHIM.H.O, CHMH.cx, 0, CHMH.cz + 1.3, player.pos); player.pos.y = floorBelow(player.pos.x, player.pos.z, CHMH.top) + .05; player.vel.set(0, 0, 0); CHIM.where = 'out'; }); perfRow('CHIMNEY', t);
+  const t = document.createElement('button'); t.textContent = 'CHIMNEY: TAKE ME TO THE ROOF'; t.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (!CHIM.H || CHIM.st) return; if (CHIM.H.frx && FRXOK.spot) { player.pos.set(...FRXOK.spot); player.vel.set(0, 0, 0); CHIM.where = 'out'; return; } chW(CHIM.H.O, CHMH.cx, 0, CHMH.cz + 1.3, player.pos); player.pos.y = floorBelow(player.pos.x, player.pos.z, CHMH.top) + .05; player.vel.set(0, 0, 0); CHIM.where = 'out'; }); perfRow('CHIMNEY', t);
   if (typeof perfStep === 'function') for (const [l, k, st, lo, hi] of [['CHIMNEY BULGE (m)', 'bulgeA', .02, 0, 1], ['CHIMNEY BULGE WIDTH (m)', 'bulgeW', .05, .2, 1.5], ['CHIMNEY STUCK TIME (s)', 'stuck', .1, 0, 3], ['CHIMNEY SLIDE TIME (s)', 'slide', .1, .2, 3]])
     perfStep(l, () => CHMT[k], v => { CHMT[k] = v; }, st, lo, hi, v => (+v).toFixed(2), 'CHIMNEY'); }, 0);
-setTimeout(() => { if (window.JAX) window.JAX.chim = { CHIM, CHMT, CHMH, CHMR, go: () => { CHIM.dbgGo = true; }, R: () => renderer, S: () => scene, st: () => CHIM.st || CHIM.where,
-  roof: () => { if (!CHIM.H) return false; chW(CHIM.H.O, CHMH.cx, 0, CHMH.cz + 1.3, player.pos); player.pos.y = floorBelow(player.pos.x, player.pos.z, CHMH.top) + .05; player.vel.set(0, 0, 0); return player.pos.toArray(); },
+setTimeout(() => { if (window.JAX) window.JAX.chim = { CHIM, CHMT, CHMH, CHMR, go: () => { CHIM.dbgGo = true; }, pos: () => [player.pos.toArray().map(v => +v.toFixed(2)), player.grounded, +floorBelow(player.pos.x, player.pos.z, player.pos.y + .5).toFixed(2)], R: () => renderer, S: () => scene, FRXOK, st: () => CHIM.st || CHIM.where,
+  roof: () => { if (!CHIM.H) return false; if (CHIM.H.frx && FRXOK.spot) { player.pos.set(...FRXOK.spot); player.vel.set(0, 0, 0); return player.pos.toArray(); } chW(CHIM.H.O, CHMH.cx, 0, CHMH.cz + 1.3, player.pos); player.pos.y = floorBelow(player.pos.x, player.pos.z, CHMH.top) + .05; player.vel.set(0, 0, 0); return player.pos.toArray(); },
   top: () => CHIM.H ? chTopOut(new THREE.Vector3()).toArray() : null, near: () => CHIM.H ? [chNearTop(player), chNearHearth(player)] : null }; }, 0);
 // ---- MULTIPLAYER (producer + lane A's MP_AUDIT, b176: NETX rides the pose stream). Every phone puts the house on the same lot (it depends only on the
 // city + the spawn), so the chimney is shared by position. ch on the pose stream: {p: 1} while this player is in the pocket (the others hide the puppet:

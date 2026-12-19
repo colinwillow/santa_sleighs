@@ -11,6 +11,8 @@ const DPR = +(process.env.DPR || 1);
   await p.goto(`http://localhost:${PORT}/index.html?go=1`);
   for (let w = 0; w < 400; w++) { if (await p.evaluate(() => !!(window.JAX && JAX.sess && !JAX.sess.sel() && JAX.WARMUP && !JAX.WARMUP.hold && JAX.chim && JAX.chim.CHIM.built)).catch(() => false)) break; await W(1000); }
   await p.evaluate(() => { const d = document.getElementById('err'); if (d) d.style.display = 'none'; setInterval(() => { for (const e of document.querySelectorAll('body > div')) if (e.id === 'fpschip' || /^SPIKE CATCHER/.test(e.textContent || '')) e.style.visibility = 'hidden'; }, 200); });
+  if (process.env.OUTVIEWS) { for (const v of process.env.OUTVIEWS.split(';')) { const [n, e, l] = v.split(':'); await p.evaluate(([e, l]) => JAX.chim.wview(e, l), [e.split(',').map(Number), l.split(',').map(Number)]); await W(3000); await p.screenshot({ path: `${OUT}/${n}.png` }); console.log('shot', n); }
+    console.log('errors', errs.slice(0, 6)); await b.close(); srv.kill(); process.exit(0); }
   console.log('room', await p.evaluate(() => [JAX.chim.room(), JAX.chim.ROOM.n, JAX.chim.ROOM.bulbs.length])); await W(5000);
   await p.screenshot({ path: `${OUT}/game_cam.png` });
   for (const [n, e, l] of VIEWS) { await p.evaluate(([e, l]) => JAX.chim.view(e, l), [e, l]); await W(2500); await p.screenshot({ path: `${OUT}/${n}.png` }); console.log('shot', n); }
