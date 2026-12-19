@@ -90,10 +90,12 @@ Frame: `images/feedback/frx_lights.jpg` (lit; the porch roof blown off, its stri
 The producer, from Colin's phone: he only ever saw block houses. Now in the MAIN game the open strip SOUTH of the spawn (`SLICE.spawn`, behind
 where he lands) is a residential street on the existing neon road: `FRXSTREET.lots`, 3 lots a side, 16 m off the road's middle, houses + their
 yards facing the street, never freed. A lot slides up to 9 m along the street to clear ground; one that still finds a block building / box in its
-footprint stays the block (CITY_GRID 2b) -- today the left middle one (a pj5 building at x -22). Placed on the first frame of play (the start's
+footprint tries a smaller house, then stays the block (CITY_GRID 2b). Placed on the first frame of play (the start's
 chunks are in), the player turned once to look down it. The house types load 0.3 s after boot.
-Lights: the eave strings + a frame of bulbs round every FRONT window (json 'wins'), each dying with its own chunks.
-Numbers (headless, iPhone 13 emulation, the street view from the spawn): 283 draws / 388k tris with the street, 274 / 388k without (the houses
+Lights (b217, festive): the eaves AND the rakes / hips (every low or sloped edge of each roof slab, a shared hip once; denser bulbs, .2 m), a scalloped
+swag under each porch beam (json 'porch'), a frame round EVERY window (json 'wins'); each dies with its own chunks; candy colours on the gingerbread.
+A street lot that won't take its house tries the smaller ones (the cottage, the townhouse): today all six lots are houses.
+Numbers (headless, iPhone 13 emulation, the street view from the spawn): 292 draws / 421k tris with the street + lights (b217), 274 / 388k without (the houses
 replace what stood there); the frame ms there is the software renderer, not a phone.
 Frames: `images/feedback/frx_street_spawn.jpg` (looking down the street from the spawn), `frx_street_spawnview.jpg` (the player's own first view:
 the arrival ring platform's blocks round him hide it until he steps off; that platform is lane A's).

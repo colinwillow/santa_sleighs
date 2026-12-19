@@ -149,6 +149,7 @@ function frxYawJ(J, k) { k = ((k % 4) + 4) % 4; if (!k) return J; J._yaw = J._ya
     big: J.big.map(b => { const [l, h] = Bx(b.lo, b.hi); return Object.assign({}, b, { c: P(b.c), lo: l, hi: h }); }),
     small: J.small.map(q => Object.assign({}, q, { c: P(q.c), h: k % 2 ? [q.h[2], q.h[1], q.h[0]] : q.h })),
     eaves: (J.eaves || []).map(e => { const a = P([e[0], e[1], e[2]]), b = P([e[3], e[4], e[5]]); return [...a, ...b, e[6]]; }),
+    porch: (J.porch || []).map(e => { const a = P([e[0], e[1], e[2]]), b = P([e[3], e[4], e[5]]); return [...a, ...b, e[6]]; }),
     wins: (J.wins || []).map(w => { const c0 = P([w[0], w[1], w[2]]), n = R(w[5], w[6]); return [...c0, w[3], w[4], n[0], n[1], w[7], w[5], w[6]]; }) });
   return (J._yaw[k] = Y); }
 function frxHulls(J, G) { const Jb = J._base || J; if (!Jb._hull) { let src = null; G.scene.traverse(o => { if (o.isMesh && o.name === 'big') src = o; }); const g = src.geometry, pos = g.attributes.position, ch = g.attributes._chunk, n = Jb.big.length, L = Array.from({ length: n }, () => []);
@@ -644,14 +645,14 @@ function frxClear(x0, z0, x1, z1) { for (const S of STATIC) { if (S.frx || S.chi
   for (let x = x0; x <= x1; x += CELL) for (let z = z0; z <= z1; z += CELL) for (const y of [.25, 1.25, 2.75]) { const c = cellAt(x, y, z); if (c) { FRXSTREET.why.push(['cell', Math.round(x), Math.round(y), Math.round(z), c.fam || c.f || '']); return false; } } return true; }
 function frxStreet() { const S = FRXSTREET; if (S.done || !FRX.city || !S.on || !FRX.ready) return; if (typeof selecting !== 'undefined' && selecting) return; if (typeof WARMUP !== 'undefined' && WARMUP.hold) return;
   S.done = true; const sp = typeof SLICE !== 'undefined' ? SLICE.spawn : [0, 0, 0];
-  for (const [side, dz, f, yf, chim] of S.lots) { const T = FRX.types[f], TY = FRX.types[yf]; if (!T) continue; const k = side < 0 ? 1 : 3, J = frxYawJ(T.J, k);
+  for (const [side, dz, f0, yf, chim] of S.lots) for (const f of chim ? [f0] : [f0, 'house_g', 'house_c']) { const T = FRX.types[f], TY = FRX.types[yf]; if (!T) continue; const k = side < 0 ? 1 : 3, J = frxYawJ(T.J, k);   /* (b217) a lot that won't take its house tries the smaller ones */
     const cx = sp[0] + side * S.x, yd = TY ? TY.J.hi[2] + .2 : 0, x = cx - (J.lo[0] + J.hi[0]) / 2;   /* yd: the yard's reach toward the street, past the house's front */
     const ex = side < 0 ? [x + J.lo[0] - .5, x + J.hi[0] + yd] : [x + J.lo[0] - yd, x + J.hi[0] + .5]; let z = null;
     for (const sl of S.slide) { const zz = sp[2] + dz + sl - (J.lo[2] + J.hi[2]) / 2; if (S.placed.some(Q => Q.street && Math.sign(Q.x - sp[0]) === side && Math.abs(Q.z - zz) < 10.5)) continue; if (frxClear(ex[0], zz + J.lo[2] - .5, ex[1], zz + J.hi[2] + .5)) { z = zz; break; } }   /* slid along the street to clear ground */
-    if (z == null) { S.skipped.push(f + '@' + Math.round(cx) + ',' + Math.round(sp[2] + dz)); continue; }
+    if (z == null) { S.skipped.push(f + '@' + Math.round(cx) + ',' + Math.round(sp[2] + dz)); continue; }   /* (the next type)  */
     const H = frxPlace({ f, k, tint: FRXCITY.tints[(S.placed.length * 2 + 1) % FRXCITY.tints.length] }, x, z); if (!H) continue; H.street = 1; S.placed.push(H);
     if (TY) H.yard = frxYard(H, yf);
-    if (chim) { H.xlKeyWant = 'chimhouse'; frxChimSet(H); } }
+    if (chim) { H.xlKeyWant = 'chimhouse'; frxChimSet(H); } break; }
   console.log('[fracture] winter street:', S.placed.length, 'houses', S.skipped.length ? 'skipped ' + S.skipped.join(' ') : '');
   try { const P = player; if (Math.hypot(P.pos.x - sp[0], P.pos.z - sp[2]) < 10) S.turnT = .6; } catch (e) {} }
 function frxStreetTick(dt) { frxStreet(); const S = FRXSTREET; if (S.turnT > 0) { S.turnT -= dt; try { player.yaw = Math.PI; camYaw = Math.PI; } catch (e) {} } frxChimTick(); }
@@ -676,12 +677,13 @@ function frxLights(H) { if (typeof XLIGHTS === 'undefined' || !H.J.eaves || !H.J
   const sch = /^house_g/.test(J.name) ? 'candy' : ['classic', 'warm', 'candy', 'blue', 'classic'][Math.floor(frxHash(Math.round(H.x), Math.round(H.z), 9) * 5)];
   for (const e of J.eaves) { const pi = e[6], cand = H.partBigs[pi] || [], L = Math.hypot(e[3] - e[0], e[4] - e[1], e[5] - e[2]), n = Math.max(2, Math.ceil(L / .45)); let run = null;
     const at = (x, z) => { let bi = -1, bd = 1e9; for (const i of cand) { const b = J.big[i], cx = b.c[0], cz = b.c[2]; if (x < cx + b.lo[0] - .3 || x > cx + b.hi[0] + .3 || z < cz + b.lo[2] - .3 || z > cz + b.hi[2] + .3) continue; const d = Math.hypot(x - cx, z - cz); if (d < bd) { bd = d; bi = i; } } return bi; };
-    const flush = () => { if (run && run.pts.length > 1) H.xl.push({ ids: [run.i], pts: run.pts, id: XLIGHTS.addString(run.pts, { scheme: sch, house: H.xlKey, spacing: .3, sag: .06 }) }); };
+    const flush = () => { if (run && run.pts.length > 1) H.xl.push({ ids: [run.i], pts: run.pts, id: XLIGHTS.addString(run.pts, { scheme: sch, house: H.xlKey, spacing: .2, sag: .05 }) }); };
     for (let k = 0; k <= n; k++) { const u = k / n, x = e[0] + (e[3] - e[0]) * u, y = e[1] + (e[4] - e[1]) * u, z = e[2] + (e[5] - e[2]) * u, i = at(x, z), p = [H.x + x, y, H.z + z];
       if (!run || i !== run.i) { if (run) run.pts.push(p); flush(); run = { i, pts: [p] }; } else run.pts.push(p); }
     flush(); }
-  /* (b216) a frame of bulbs round each FRONT window (its local normal +z: the street side); dies with any chunk of its glass */
-  for (const w of J.wins || []) { if (!(w[10] > .5)) continue; const ids = H.partBigs[w[7]] || [], c = [H.x + w[0], w[1], H.z + w[2]];
+  /* (b216 / b217) a frame of bulbs round EVERY window; dies with any chunk of its glass. (b217) + a scalloped swag under each porch beam (dies with the beam) */
+  for (const e of J.porch || []) { const ids = H.partBigs[e[6]] || [], a = [H.x + e[0], e[1], H.z + e[2]], b = [H.x + e[3], e[4], H.z + e[5]]; H.xl.push({ ids, pts: [a, b], id: XLIGHTS.addPorch(a, b, 0, { scheme: sch, house: H.xlKey, drop: .9, spacing: .18 }) }); }
+  for (const w of J.wins || []) { const ids = H.partBigs[w[7]] || [], c = [H.x + w[0], w[1], H.z + w[2]];
     H.xl.push({ ids, pts: [c], id: XLIGHTS.addWindow(c, w[3], w[4], [w[5], 0, w[6]], { scheme: sch, house: H.xlKey }) }); } }
 function frxLightsOff(H) { if (typeof XLIGHTS !== 'undefined' && H.xlKey) XLIGHTS.removeHouse(H.xlKey); H.xl = null; }
 function frxLightsTick(dt) { if ((FRX.xlT = (FRX.xlT || 0) + dt) < .25 || typeof XLIGHTS === 'undefined') return; FRX.xlT = 0;

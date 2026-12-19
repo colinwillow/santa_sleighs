@@ -300,10 +300,21 @@ def add_roof_slab(H, pts, thick, C, oh_dir=None):
     add_snow_poly(H, pts)
     ys = [q.y for q in pts]; m = min(ys); low = [q for q in pts if q.y < m + .02]   # (b) the eave: the slab's lowest edge
     if len(low) == 2: add_icicles(H, low[0], low[1], n, thick, H.rng)
-    if len(low) == 2:   # (b214) the EAVE for lane C's Christmas lights: just under the slab's lip and a hair out (the json's 'eaves': a, b, the roof part)
-        ho = V(n.x, 0, n.z); ho = ho.normalized() * .07 if ho.length > 1e-3 else V(0, 0, 0)
-        a, b = low[0] - n * (thick * .55) + ho, low[1] - n * (thick * .55) + ho
-        if not hasattr(H, 'eaves'): H.eaves = []
+    # (b214 / b217) the EAVE + the RAKES / HIPS for lane C's Christmas lights: each edge of the slab's top that is the low one or slopes, just under its lip and
+    # a hair out from the slab's middle (the json's 'eaves': a, b, the roof part); an edge two slabs share (a hip) is lit once
+    if not hasattr(H, 'eaves'): H.eaves = []
+    if not hasattr(H, 'eavek'): H.eavek = set()
+    cc = V(0, 0, 0)
+    for q in pts: cc = cc + q
+    cc = cc / len(pts)
+    for i in range(len(pts)):
+        p0, p1 = pts[i], pts[(i + 1) % len(pts)]
+        low_e = abs(p0.y - m) < .02 and abs(p1.y - m) < .02; slope = abs(p0.y - p1.y) > .3
+        if not (low_e or slope): continue
+        mid = (p0 + p1) * .5; key = (round(mid.x, 1), round(mid.y, 1), round(mid.z, 1))
+        if key in H.eavek: continue
+        H.eavek.add(key); ho = V(mid.x - cc.x, 0, mid.z - cc.z); ho = ho.normalized() * .07 if ho.length > 1e-3 else V(0, 0, 0)
+        a, b = p0 - n * (thick * .55) + ho, p1 - n * (thick * .55) + ho
         H.eaves.append([round(a.x, 3), round(a.y, 3), round(a.z, 3), round(b.x, 3), round(b.y, 3), round(b.z, 3), ri])
 
 def add_gable(H, x, t, outer_sign, zl, zr, y0, apex_z, apex_y, C, ext):
@@ -433,6 +444,7 @@ def house_a():
     H.part(box(-1.5, fb - .2, D / 2 + .06, 1.5, fb - .02, pz + .1), 'floor', {'+y': (T['FLOOR'], C['floor'])}, (T['WOOD'], C['wood']), grain='x', area_per=1.0, small_v=.01, col=[((-1.5, 0, D / 2), (1.5, fb - .02, pz + .1))])
     for x in (-1.3, 1.3):
         H.part(box(x - .08, fb - .02, pz - .16, x + .08, fb + 2.55, pz), 'post', {r: (T['PTRIM'], C['trim']) for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['WOOD'], C['wood']), grain='y', area_per=.35, small_v=.003)
+    H.porch = [[-1.3, round(fb + 2.52, 3), round(pz + .07, 3), 1.3, round(fb + 2.52, 3), round(pz + .07, 3), len(H.parts)]]   # (b217) the lights' swag under the porch beam (the beam's part)
     H.part(box(-1.55, fb + 2.55, pz - .2, 1.55, fb + 2.75, pz + .04), 'post', {r: (T['PTRIM'], C['trim']) for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['WOOD'], C['wood']), grain='x', area_per=.5, small_v=.004)
     add_roof_slab(H, [V(-1.75, fb + 2.75, pz + .3), V(1.75, fb + 2.75, pz + .3), V(1.75, fb + 3.35, D / 2 + .02), V(-1.75, fb + 3.35, D / 2 + .02)], .12, C)
     for k in range(3):  # steps
@@ -490,6 +502,7 @@ def house_b():
     H.part(box(-W / 2 + .3, fb - .2, D / 2 + .06, W / 2 - .3, fb - .02, pz + .12), 'floor', {'+y': (T['FLOOR'], C['floor'])}, (T['WOOD'], C['wood']), grain='x', area_per=1.2, small_v=.012, col=[((-W / 2 + .3, 0, D / 2), (W / 2 - .3, fb - .02, pz + .12))])
     for x in (-W / 2 + .5, -1.4, 1.4, W / 2 - .5):
         H.part(box(x - .1, fb - .02, pz - .2, x + .1, top - .1, pz), 'post', {r: (T['PTRIM'], C['trim']) for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['WOOD'], C['wood']), grain='y', area_per=.35, small_v=.004)
+    H.porch = [[round(-W / 2 + .5, 3), round(top - .13, 3), round(pz + .07, 3), round(W / 2 - .5, 3), round(top - .13, 3), round(pz + .07, 3), len(H.parts)]]   # (b217) the swag under the beam
     H.part(box(-W / 2 + .3, top - .1, pz - .24, W / 2 - .3, top + .1, pz + .04), 'post', {r: (T['PTRIM'], C['trim']) for r in ('+x', '-x', '+y', '-y', '+z', '-z')}, (T['WOOD'], C['wood']), grain='x', area_per=.6, small_v=.005)
     add_roof_slab(H, [V(-W / 2 + .1, top + .1, pz + .35), V(W / 2 - .1, top + .1, pz + .35), V(W / 2 - .1, ey - .05, D / 2 + .3), V(-W / 2 + .1, ey - .05, D / 2 + .3)], .12, C)
     for k in range(3):
@@ -947,7 +960,7 @@ def build(Hf):
     allp = [p for part in H.parts for f in part['P'] for p in f[0]]
     meta = dict(name=H.name, lo=[round(min(p.x for p in allp), 3), round(min(p.y for p in allp), 3), round(min(p.z for p in allp), 3)],
                 hi=[round(max(p.x for p in allp), 3), round(max(p.y for p in allp), 3), round(max(p.z for p in allp), 3)],
-                parts=parts, eaves=getattr(H, 'eaves', []), wins=getattr(H, 'wins', []), chim=getattr(H, 'chim', None), blocks=[[round(v, 3) for v in b[:6]] + [b[6]] for b in getattr(H, 'blocks', [])], big=meta_b, small=meta_s, tris=dict(intact=len(intact.idx) // 3, big=len(big.idx) // 3, small=len(small.idx) // 3),
+                parts=parts, eaves=getattr(H, 'eaves', []), wins=getattr(H, 'wins', []), porch=getattr(H, 'porch', []), chim=getattr(H, 'chim', None), blocks=[[round(v, 3) for v in b[:6]] + [b[6]] for b in getattr(H, 'blocks', [])], big=meta_b, small=meta_s, tris=dict(intact=len(intact.idx) // 3, big=len(big.idx) // 3, small=len(small.idx) // 3),
                 verts=dict(intact=len(intact.pos) // 3, big=len(big.pos) // 3, small=len(small.pos) // 3))
     return H, intact, big, small, meta
 
