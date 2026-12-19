@@ -137,7 +137,24 @@ async function frxLoad() { if (FRX.loading || FRX.ready) return; FRX.loading = t
   FRX.loading = false; }
 // (push d) a HOUSE INSTANCE: its own pose textures, chunk state, collision + grid entries over the type's shared buffers. frxFree undoes all of it.
 // THE FIRST-BREAK HITCH (pass 2): a type's chunk meshes are drawn ONCE at scale 0 the first time it is placed (the upload happens then, not on the first hit).
-function frxPlace(D, x, z) { const T = FRX.types[D.f]; if (!T) return null; const H = frxHouse(D, T.J, T.G, x, z); H.D = D; FRX.houses.push(H); frxGridAdd(H);
+// (b194) A HOUSE TURNED in quarter turns (D.k = 0..3, its front = +z turned by k x 90 deg about up): the type's json is turned ONCE per k (centres, boxes,
+// collision, small pieces, hulls: frxYawJ) so every box test stays world-axis-aligned; the shader keeps the type's own geometry and every pose written
+// gets the turn folded in (q_world * H.yq). k = 0 is the type itself.
+const _frYQ = new THREE.Quaternion(), FRXUP = new THREE.Vector3(0, 1, 0);
+function frxYawJ(J, k) { k = ((k % 4) + 4) % 4; if (!k) return J; J._yaw = J._yaw || []; if (J._yaw[k]) return J._yaw[k];
+  const a = k * Math.PI / 2, c = Math.round(Math.cos(a)), sn = Math.round(Math.sin(a)), R = (x, z) => [x * c + z * sn, -x * sn + z * c];
+  const P = v => { const [x, z] = R(v[0], v[2]); return [x, v[1], z]; }, Bx = (lo, hi) => { const A = R(lo[0], lo[2]), B = R(hi[0], hi[2]); return [[Math.min(A[0], B[0]), lo[1], Math.min(A[1], B[1])], [Math.max(A[0], B[0]), hi[1], Math.max(A[1], B[1])]]; };
+  const [lo, hi] = Bx(J.lo, J.hi), Y = Object.assign({}, J, { lo, hi, _base: J, _k: k, _yaw: null,
+    parts: J.parts.map(q => { const [l, h] = Bx(q.lo, q.hi); return Object.assign({}, q, { lo: l, hi: h, col: (q.col || []).map(([a0, b0]) => Bx(a0, b0)) }); }),
+    big: J.big.map(b => { const [l, h] = Bx(b.lo, b.hi); return Object.assign({}, b, { c: P(b.c), lo: l, hi: h }); }),
+    small: J.small.map(q => Object.assign({}, q, { c: P(q.c), h: k % 2 ? [q.h[2], q.h[1], q.h[0]] : q.h })) });
+  return (J._yaw[k] = Y); }
+function frxHulls(J, G) { const Jb = J._base || J; if (!Jb._hull) { let src = null; G.scene.traverse(o => { if (o.isMesh && o.name === 'big') src = o; }); const g = src.geometry, pos = g.attributes.position, ch = g.attributes._chunk, n = Jb.big.length, L = Array.from({ length: n }, () => []);
+    for (let i = 0; i < pos.count; i++) { const c = Math.round(ch.getX(i)); if (c >= 0 && c < n) L[c].push(pos.getX(i), pos.getY(i), pos.getZ(i)); } Jb._hull = L.map(a => { const f = new Float32Array(a.length); f.set(a); return f; }); }
+  if (J === Jb) return Jb._hull; if (!J._hull) { const k = J._k, a = k * Math.PI / 2, c = Math.round(Math.cos(a)), sn = Math.round(Math.sin(a));
+    J._hull = Jb._hull.map(f => { const o = new Float32Array(f.length); for (let i = 0; i < f.length; i += 3) { o[i] = f[i] * c + f[i + 2] * sn; o[i + 1] = f[i + 1]; o[i + 2] = -f[i] * sn + f[i + 2] * c; } return o; }); } return J._hull; }
+function frxPlace(D, x, z) { const T = FRX.types[D.f]; if (!T) return null;
+  const H = frxHouse(D, frxYawJ(T.J, D.k || 0), T.G, x, z); H.D = D; FRX.houses.push(H); frxGridAdd(H);
   if (!T.warm) { T.warm = 1; const A = H.B.P.a; for (let i = 0; i < H.nb; i++) A[i * 8 + 3] = 0; H.B.P.t.needsUpdate = true; H.B.m.visible = H.S.m.visible = true; H.S.m.geometry.addGroup(0, 3, 0);
     H.warmB = H.warmS = 0; H.warmF = 1; H.warmT = 0; H.B.m.onAfterRender = () => { H.warmB++; }; H.S.m.onAfterRender = () => { H.warmS++; }; }
   if (FRX.W) { H.col = new Array(H.nb).fill(null); for (let i = 0; i < H.nb; i++) FRX.colQ.push([H, i]); FRX.wReady = false; }
@@ -151,28 +168,27 @@ function frxFree(H) { const k = FRX.houses.indexOf(H); if (k < 0) return; FRX.ho
   frxGridDel(H); scene.remove(H.grp);
   for (const M of [H.I, H.B, H.S]) { try { M.P.t.dispose(); [].concat(M.m.material).forEach(m => m.dispose()); M.m.customDepthMaterial.dispose(); } catch (e) {} }   /* (the geometry's buffers are the type's: kept) */
   FRX.dirty = true; }
-function frxHouse(D, J, G, x, z) { const H = { name: J.name, J, x, z, broken: false, opened: 0, sLo: 1e9, sHi: -1, nb: J.big.length, ns: J.small.length, parts: J.parts };
+function frxHouse(D, J, G, x, z) { const H = { yq: new THREE.Quaternion().setFromAxisAngle(FRXUP, (J._k || 0) * Math.PI / 2), name: J.name, J, x, z, broken: false, opened: 0, sLo: 1e9, sHi: -1, nb: J.big.length, ns: J.small.length, parts: J.parts };
   const grp = H.grp = new THREE.Group(); grp.position.set(x, 0, z); grp.name = 'fracture ' + J.name; scene.add(grp);
   const meshes = {}; G.scene.traverse(o => { if (o.isMesh) meshes[o.name] = o; });
-  const mk = (name, n) => { const src = meshes[name]; if (!src) throw new Error(J.name + ': no ' + name + ' mesh'); const P = frxPoseTex(n), M = frxMat(P.t, P.W, D.tint, D.self), sg = new THREE.BufferGeometry(); for (const k in src.geometry.attributes) sg.setAttribute(k, src.geometry.attributes[k]); sg.setIndex(src.geometry.index); sg.boundingSphere = src.geometry.boundingSphere; const m = new THREE.Mesh(sg, M.m);   /* own groups, SHARED buffers */
+  const mk = (name, n) => { const src = meshes[name]; if (!src) throw new Error(J.name + ': no ' + name + ' mesh'); const P = frxPoseTex(n), M = frxMat(P.t, P.W, D.tint, D.self), sg = new THREE.BufferGeometry(); for (const k in src.geometry.attributes) sg.setAttribute(k, src.geometry.attributes[k]); sg.setIndex(src.geometry.index); { if (!src.geometry.boundingSphere) src.geometry.computeBoundingSphere(); const bs = src.geometry.boundingSphere; sg.boundingSphere = J._k ? new THREE.Sphere(new THREE.Vector3(0, bs.center.y, 0), bs.radius + Math.hypot(bs.center.x, bs.center.z)) : bs; }   /* (b194) turned: a sphere about the turn's axis */ const m = new THREE.Mesh(sg, M.m);   /* own groups, SHARED buffers */
     m.customDepthMaterial = M.d; m.castShadow = m.receiveShadow = true; m.name = 'fracture ' + J.name + ' ' + name; grp.add(m); return { m, P }; };
-  H.I = mk('intact', 1); H.I.P.a.set([0, 0, 0, 1, 0, 0, 0, 1]); H.I.P.t.needsUpdate = true;
+  H.I = mk('intact', 1); H.I.P.a.set([0, 0, 0, 1, H.yq.x, H.yq.y, H.yq.z, H.yq.w]); H.I.P.t.needsUpdate = true;
   H.B = mk('big', H.nb); H.S = mk('small', H.ns); H.S.m.material = [H.S.m.material]; H.S.m.geometry.clearGroups(); H.sR = []; H.B.m.visible = H.S.m.visible = false; H.B.m.frustumCulled = H.S.m.frustumCulled = false;
   // rest state
   H.bSt = new Int8Array(H.nb); H.bLeft = new Int16Array(H.nb); H.bHp = new Float32Array(H.nb); H.sSt = new Int8Array(H.ns); H.bBody = new Array(H.nb).fill(null);
   for (let i = 0; i < H.nb; i++) { const b = J.big[i]; H.bLeft[i] = b.sn; H.bHp[i] = FRXWEAK[J.parts[b.p].k] ? 1 : 3; }
   frxRestPoses(H);
   // the big chunks' hull points (chunk-relative), from the big mesh
-  if (J._hull) H.hull = J._hull; else { const g = H.B.m.geometry, pos = g.attributes.position, ch = g.attributes._chunk, L = Array.from({ length: H.nb }, () => []); for (let i = 0; i < pos.count; i++) { const c = Math.round(ch.getX(i)); if (c >= 0 && c < H.nb) L[c].push(pos.getX(i), pos.getY(i), pos.getZ(i)); }
-    H.hull = J._hull = L.map(a => { const f = new Float32Array(a.length); f.set(a); return f; }); }   /* (push d) once per type */
+  H.hull = frxHulls(J, G);   /* (push d) once per type (and turn) */
   // her collision: the parts' boxes (world), each part's share of its chunks still standing
   H.partN = new Int16Array(J.parts.length); H.partAlive = new Int16Array(J.parts.length); for (const b of J.big) H.partN[b.p]++; H.partAlive.set(H.partN);
   H.pSplit = new Uint8Array(J.parts.length); H.bBox = new Array(H.nb).fill(null); H.partBigs = J.parts.map(() => []); J.big.forEach((b, i) => H.partBigs[b.p].push(i));
   H.pStatic = J.parts.map(p => (p.col || []).map(([a, b]) => { const s = { min: new THREE.Vector3(a[0] + x, a[1], a[2] + z), max: new THREE.Vector3(b[0] + x, b[1], b[2] + z), m: null, surf: 'wood', frx: 1 }; STATIC.push(s); FRX.statics.push(s); return s; }));
   return H; }
 function frxRestPoses(H) { const J = H.J, B = H.B.P.a, S = H.S.P.a;
-  for (let i = 0; i < H.nb; i++) { const c = J.big[i].c; B.set([c[0], c[1], c[2], 1, 0, 0, 0, 1], i * 8); }
-  for (let i = 0; i < H.ns; i++) { const c = J.small[i].c; S.set([c[0], c[1], c[2], 0, 0, 0, 0, 1], i * 8); }
+  const y = H.yq; for (let i = 0; i < H.nb; i++) { const c = J.big[i].c; B.set([c[0], c[1], c[2], 1, y.x, y.y, y.z, y.w], i * 8); }
+  for (let i = 0; i < H.ns; i++) { const c = J.small[i].c; S.set([c[0], c[1], c[2], 0, y.x, y.y, y.z, y.w], i * 8); }
   H.B.P.t.needsUpdate = H.S.P.t.needsUpdate = true; }
 // THE RUBBLE GRID (the light solver's world): 25 cm cells over the lot; each cell lists the STANDING big chunks over it (bottom / top) + the settled rubble.
 // floorAt(x, z, y) = the highest top at or under y (+ a step); a cell holding something that spans y blocks a piece's sideways move.
@@ -468,9 +484,9 @@ function frxOwnBody(B, dt, g) { const v = B.v; B.pv.copy(v); v.y -= g * dt; cons
     v.y = iv > 2 ? iv * .15 : 0; v.x *= .55; v.z *= .55; B.w.multiplyScalar(.5); if (v.lengthSq() < .2 && B.w.lengthSq() < .6) { if ((B.still += dt) > .2) frxRest(B); } } }
 function frxPoses() { for (const H of FRX.houses) H.bDirty = H.bDirty || false;
   for (const B of FRX.bodies) { if (B.rest && B.posed) continue; B.posed = B.rest; const H = B.H, A = H.B.P.a; B.ids.forEach((i, k) => { const o = B.off[k]; _frV.set(o[0], o[1], o[2]).applyQuaternion(B.q).add(B.p); const j = i * 8;
-    A[j] = _frV.x - H.x; A[j + 1] = _frV.y; A[j + 2] = _frV.z - H.z; A[j + 3] = 1; A[j + 4] = B.q.x; A[j + 5] = B.q.y; A[j + 6] = B.q.z; A[j + 7] = B.q.w; }); H.bDirty = true; }
+    const q = _frYQ.multiplyQuaternions(B.q, H.yq); A[j] = _frV.x - H.x; A[j + 1] = _frV.y; A[j + 2] = _frV.z - H.z; A[j + 3] = 1; A[j + 4] = q.x; A[j + 5] = q.y; A[j + 6] = q.z; A[j + 7] = q.w; }); H.bDirty = true; }
   for (const D of FRX.debris) { if (D.rest && !D.sink && D.posed) continue; D.posed = !!D.rest; const H = D.H, A = H.S.P.a, j = D.i * 8; A[j] = D.p.x - H.x; A[j + 1] = D.p.y; A[j + 2] = D.p.z - H.z;
-    A[j + 3] = D.sink ? Math.max(0, 1 - D.sink * .5) : 1; A[j + 4] = D.q.x; A[j + 5] = D.q.y; A[j + 6] = D.q.z; A[j + 7] = D.q.w; H.sDirty = true; }
+    A[j + 3] = D.sink ? Math.max(0, 1 - D.sink * .5) : 1; const q = _frYQ.multiplyQuaternions(D.q, H.yq); A[j + 4] = q.x; A[j + 5] = q.y; A[j + 6] = q.z; A[j + 7] = q.w; H.sDirty = true; }
   for (const H of FRX.houses) { if (H.sRDirty) frxSGroups(H); if (H.bDirty) { H.B.P.t.needsUpdate = true; H.bDirty = false; } if (H.sDirty) { H.S.P.t.needsUpdate = true; H.sDirty = false; } } }
 
 // ---------------------------------------------------------------- IVY (mixed styles: "point the nature creepers / plant bomb at its faces, the ivy climbs the tower;
@@ -589,8 +605,11 @@ function frxCityLot(Pl, skip) { const C = FRXCITY; C.n.calls = (C.n.calls || 0) 
   if (frxHash(Math.round(cx), Math.round(cz), 1) > C.p) { C.n.roll = (C.n.roll || 0) + 1; return null; }
   if (skip && skip.size) for (const k of skip) { const a = k.split(','), I = +a[0], K = +a[2]; if (I >= Pl.I0 - 2 && I < Pl.I0 + span + 2 && K >= Pl.K0 - 2 && K < Pl.K0 + span + 2) { C.n.bridge = (C.n.bridge || 0) + 1; return null; } }   /* a sky-bridge comes in: block */
   if (!had) { if (!FRX.ready) { C.n.early++; return null; } if (FRX.houses.length >= C.max) { C.n.full++; return null; } }
-  let H = had; if (!H) { const f = C.types[Math.floor(frxHash(Math.round(cx), Math.round(cz), 2) * C.types.length)], T = FRX.types[f]; if (!T) return null; const J = T.J;
-    H = frxPlace({ f, tint: C.tints[Math.floor(frxHash(Math.round(cx), Math.round(cz), 3) * C.tints.length)] }, cx - (J.lo[0] + J.hi[0]) / 2, cz - (J.lo[2] + J.hi[2]) / 2); if (!H) return null; H.lot = key; C.lots.set(key, H); C.n.placed++; C.log.push([f, Math.round(H.x), Math.round(H.z)]); if (C.log.length > 30) C.log.shift(); }
+  let H = had; if (!H) { const f = C.types[Math.floor(frxHash(Math.round(cx), Math.round(cz), 2) * C.types.length)], T = FRX.types[f]; if (!T) return null;
+    /* (b194) FACING THE ROAD: the front turned out of the chunk (its streets run round it): the axis it sits further out on (a tie: seeded) */
+    const cs = CH.size, dx = cx - Math.round(cx / cs) * cs, dz = cz - Math.round(cz / cs) * cs, ax = Math.abs(dx) > Math.abs(dz) + 1 ? 'x' : Math.abs(dz) > Math.abs(dx) + 1 ? 'z' : frxHash(Math.round(cx), Math.round(cz), 4) < .5 ? 'x' : 'z';
+    const k = ax === 'z' ? (dz >= 0 ? 0 : 2) : (dx >= 0 ? 1 : 3), J = frxYawJ(T.J, k);
+    H = frxPlace({ f, k, tint: C.tints[Math.floor(frxHash(Math.round(cx), Math.round(cz), 3) * C.tints.length)] }, cx - (J.lo[0] + J.hi[0]) / 2, cz - (J.lo[2] + J.hi[2]) / 2); if (!H) return null; H.lot = key; C.lots.set(key, H); C.n.placed++; C.log.push([f, Math.round(H.x), Math.round(H.z), k]); if (C.log.length > 30) C.log.shift(); }
   return { n: 0, top: { x: cx, z: cz, y: H.J.hi[1] }, tiles: 0, pal: 'frx', frx: H }; }
 function frxCityTick(dt) { const C = FRXCITY; if ((C.t += dt) < .5) return; C.t = 0; if (typeof player === 'undefined' || !player) return; const P = player.pos;
   for (const H of FRX.houses.slice()) if (H.lot && Math.hypot(H.x - P.x, H.z - P.z) > C.freeR) { C.lots.delete(H.lot); frxFree(H); C.n.freed++; } }
@@ -600,7 +619,7 @@ setTimeout(() => { if (typeof perfRow !== 'function' || (/[?&]sb=/.test(location
   try { on = localStorage.getItem('santa.frxcity') !== '0'; } catch (e) {}
   const lb = () => b.textContent = 'FRACTURE HOUSES IN THE CITY: ' + (on ? 'ON' : 'OFF') + ' (reload; some out-of-town lots are real houses: lane G)'; lb();
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); on = !on; try { localStorage.setItem('santa.frxcity', on ? '1' : '0'); } catch (er) {} lb(); }); perfRow('MISC', b); }, 1600);
-try { if (window.JAX) Object.assign(window.JAX, { frxCity: FRXCITY, frxPlayer: () => player, frxSpawn: () => (typeof SLICE !== 'undefined' ? SLICE.spawn : [0, 0, 0]), frxInfo: () => ({ calls: FRX.lastCalls, tris: FRX.lastTris }), frxChunks: () => { const t = {}; for (const ch of chunks.values()) t[ch.theme || '?'] = (t[ch.theme || '?'] || 0) + 1; return t; } }); } catch (e) {}
+try { if (window.JAX) Object.assign(window.JAX, { frxCity: FRXCITY, frxPlaceAt: (f, x, z, k = 0) => frxPlace({ f, k }, x, z), frxPlayer: () => player, frxSpawn: () => (typeof SLICE !== 'undefined' ? SLICE.spawn : [0, 0, 0]), frxInfo: () => ({ calls: FRX.lastCalls, tris: FRX.lastTris }), frxChunks: () => { const t = {}; for (const ch of chunks.values()) t[ch.theme || '?'] = (t[ch.theme || '?'] || 0) + 1; return t; } }); } catch (e) {}
 
 // ---------------------------------------------------------------- (SANTA, lane G) THE HOOKS. Cyanide put a line in each caller; here the callers are lane A's,
 // so the hooks WRAP their functions (only in ?sb=fracture: off the sandbox nothing is wrapped, nothing costs). One line stays in lane A's files: the melee sweep

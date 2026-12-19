@@ -54,7 +54,11 @@ The types load 2.5 s after boot (4 glb + json, ~4.3 MB), the atlas is 256 px on 
 Headless (`node tools/frxcity.mjs`, iPhone 13 emulation, swiftshader): a walk out of town placed 12 houses (some blocks turn into 2-4 houses =
 a little street), all freed behind; in view of one house the frame is 234 draws / 354k tris (the city's own load); one blast: ~300 draws /
 450k tris, physics 3.7 ms, back to 3.4 ms as it settles. The frame ms there is the software renderer, not a phone.
-Not yet: houses turned to face their road (they all face +z), saved damage, the townhouse / bungalow on a slope (the city is flat).
+FACING THE ROAD (b194): each house is turned in quarter turns so its front faces out of its chunk, toward the streets round the block (the axis it
+sits further out on; a tie is seeded). The type's json is turned once per turn and cached (`frxYawJ`: centres, boxes, collision, small pieces,
+hulls), so every box test stays world-axis-aligned; the shader keeps the type's geometry and each written pose gets the turn folded in (`H.yq`).
+Frame: `images/feedback/frx_facing.jpg` (the colonial at 0 / 90 / 180 / 270, and one turned 90 deg being blown open).
+Not yet: saved damage, the townhouse / bungalow on a slope (the city is flat).
 
 ## Next (the brief)
 Later: furniture inside, snowy streets; the gingerbread house as lane F's chimney house (ask the producer first).
