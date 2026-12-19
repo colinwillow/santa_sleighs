@@ -43,7 +43,7 @@ function tipDogTick(dt) { const D = tipDog(); if (!D) return; const t = performa
   D.bang.visible = TIP.woke; if (TIP.woke) { const s = .5 + .08 * Math.sin(t * 12); D.bang.scale.set(s, s, 1); } }
 // ---- noise -> the meter
 function tipNoise(k, why) { if (TIP.woke || k <= 0) return; TIP.wake = Math.min(1, TIP.wake + k); TIP.last = performance.now(); TIP.src = why; TIP.noise += k; if (TIP.wake >= 1) tipWakeUp(why); }
-function tipWakeUp(why) { TIP.woke = true; TIP.wokeT = TIPT.wokeFor; TIP.wakes++; try { sfxSet('rs_squeak', .55, .8, .9); } catch (e) {} try { sfxSet('imp_wood', .4, .6, .7); } catch (e) {} try { shake = Math.max(shake, .15); } catch (e) {}
+function tipWakeUp(why) { TIP.woke = true; TIP.wokeT = TIPT.wokeFor; TIP.wakes++; try { sfxSet('rs_squeak', .55, .8, .9); } catch (e) {} try { sfxSet('imp_wood', .4, .6, .7); } catch (e) {} try { shk('land', .15); } catch (e) {}
   tipToast(why === 'gun' ? 'BANG! THE HOUSE WOKE UP!' : 'UH OH -- THE HOUSE WOKE UP!', 3); }
 function tipTick(P, dt, inRoom) { if (TIP.toastT > 0 && (TIP.toastT -= dt) <= 0 && TIP.toastEl) TIP.toastEl.style.display = 'none';
   if (!inRoom || !CHIM.H || CHIM.st) { if (TIP.el && TIP.el.style.display !== 'none' && !inRoom) TIP.el.style.display = 'none'; TIP.wasG = true; return; }
@@ -92,3 +92,10 @@ function chimLights(H) { if (!window.XLIGHTS || !H.house) return; const run = CH
   try { XLIGHTS.setState(TIPHOUSE, 'on'); } catch (e) {} }
 setTimeout(() => { if (window.JAX) window.JAX.tip = { TIP, TIPT, TIPC, reset: () => { Object.assign(TIP, { presents: false, cookies: false, delivered: false, wake: 0, woke: false }); if (typeof CRM !== 'undefined' && CRM.snack) CRM.snack.visible = true; if (TIP.pG) { TIP.pG.removeFromParent(); TIP.pG = null; } try { XLIGHTS.setState(TIPHOUSE, 'on'); } catch (e) {} },
   noise: (k, w) => tipNoise(k, w || 'debug'), act: () => { const a = tipAction(player); if (a) a.go(); return a && a.label; } }; }, 0);
+/* the chimney house on the MINIMAP (his: he couldn't find the interiors): a gold star, wrapped onto lane A's beacon marks (05k gbMapMarks, called by
+   11b mapMarks on the minimap + the big map) -- no edit to their files. On the minimap's rim when the house is out of range, so it points the way. */
+function chimMapMark(g, X, Y, Cx, Cy, Rp, sc) { const H = typeof CHIM !== 'undefined' && CHIM.H; if (!H || !CHIM.on) return; let x = X(H.x, H.z), y = Y(H.x, H.z);
+  if (Rp) { const dx = x - Cx, dy = y - Cy, d = Math.hypot(dx, dy); if (d > Rp - 6) { x = Cx + dx / d * (Rp - 6); y = Cy + dy / d * (Rp - 6); } }
+  const r = 5.2 * (sc || 1), done = TIP.delivered; g.beginPath(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 - Math.PI / 2, rr = i % 2 ? r * .45 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath();
+  g.fillStyle = done ? '#9fe8a0' : '#ffd24a'; g.fill(); g.lineWidth = 1.2; g.strokeStyle = 'rgba(40,10,0,.85)'; g.stroke(); }
+setTimeout(() => { if (typeof gbMapMarks !== 'function') return; gbMapMarks = (f => function (g, X, Y, Cx, Cy, Rp, sc) { try { f.apply(this, arguments); } catch (e) {} try { chimMapMark(g, X, Y, Cx, Cy, Rp, sc); } catch (e) {} })(gbMapMarks); }, 0);
