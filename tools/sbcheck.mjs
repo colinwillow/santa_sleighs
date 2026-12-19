@@ -13,7 +13,17 @@ let bad = 0;
       /* (1964) FAIL FAST: a top-level throw at load (1960: a TDZ 'typeof' on a later const) shows up in the first seconds -- stop at the first page error instead of waiting 7 min */
       for (let w = 0; w < 420 && !inPlay && !errs.length; w++) { inPlay = await p.evaluate(() => !!(window.JAX && JAX.sess && !JAX.sess.sel() && JAX.WARMUP && !JAX.WARMUP.hold)).catch(() => false); if (!inPlay) await W(1000); }
       await W(4000); const msg = await p.evaluate(() => ((document.getElementById('lmsg') || document.getElementById('err') || {}).textContent || '')).catch(() => '');
+      /* (Santa b219, his "the block buildings won't break") THE BREAK CHECK (main game): a blast at the middle of the biggest block building's face near the
+         spawn must remove its cells, with no fail-safe error (03 XERR) */
+      let brk = '';
+      if (q === 'city' && inPlay) { const r = await p.evaluate(async () => { const C = JAX.pseat.cells, CELL = JAX.pseat.CELL, P = JAX.player.pos, by = new Map();
+          for (const c of C.values()) { if (Math.hypot((c.i + .5) * CELL - P.x, (c.k + .5) * CELL - P.z) > 60) continue; let S = by.get(c.sid); if (!S) by.set(c.sid, S = []); S.push(c); }
+          const big = [...by.entries()].sort((a, b) => b[1].length - a[1].length)[0]; if (!big) return { err: 'no block building near the spawn' };
+          const [sid, S] = big, row = S.filter(c => c.j === 4); if (!row.length) return { err: 'building too low' }; const mi = Math.min(...row.map(c => c.i)), face = row.filter(c => c.i === mi).sort((a, b) => a.k - b.k), c = face[face.length >> 1];
+          const n0 = S.length; JAX.explode(new P.constructor(c.i * CELL - .3, (c.j + .5) * CELL, (c.k + .5) * CELL), 2.5, 1.2); await new Promise(r => setTimeout(r, 1500));
+          let n1 = 0; for (const x of C.values()) if (x.sid === sid) n1++; return { removed: n0 - n1, xerr: JAX.xerr ? JAX.xerr.n : 0, last: JAX.xerr ? JAX.xerr.last : '' }; }).catch(e => ({ err: e.message }));
+        brk = r.err ? 'BREAK CHECK: ' + r.err : r.removed < 10 || r.xerr ? `BREAK CHECK FAILED: ${r.removed} cells removed, ${r.xerr} fail-safe errors ${r.last}` : `break check ok (${r.removed} cells)`; if (r.err || r.removed < 10 || r.xerr) errs.push(brk); }
       const fail = !inPlay || errs.length || /could not start/.test(msg); if (fail) bad++;
-      console.log(`sbcheck: ${q} ${fail ? 'FAIL' : 'ok'} (${Math.round((Date.now() - t0) / 1000)} s${inPlay ? ', in play' : ', NOT in play'})${errs.length ? ' errors: ' + [...new Set(errs)].slice(0, 4).join(' | ') : ''}${/could not start/.test(msg) ? ' ' + msg.slice(0, 140) : ''}`);
+      console.log(`sbcheck: ${q} ${fail ? 'FAIL' : 'ok'} (${Math.round((Date.now() - t0) / 1000)} s${inPlay ? ', in play' : ', NOT in play'}${brk ? ', ' + brk : ''})${errs.length ? ' errors: ' + [...new Set(errs)].slice(0, 4).join(' | ') : ''}${/could not start/.test(msg) ? ' ' + msg.slice(0, 140) : ''}`);
       await c.close(); } }
   finally { await b.close(); srv.kill(); } process.exit(bad ? 1 : 0); })().catch(e => { console.error('sbcheck:', e.message); srv.kill(); process.exit(1); });

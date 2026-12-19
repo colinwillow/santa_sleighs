@@ -2546,6 +2546,9 @@ function cellSurf(cl) { // the surface a block sounds like
   if (cl.fam.startsWith('pj')) return PJSURF[+cl.fam.slice(2)] || 'rock'; if (/^(crate|orange)/.test(cl.fam)) return 'metal'; if (cl.fam !== 'base') return 'rock';
   _mc.setHex(cl.color).getHSL(_hsl); const hd = _hsl.h * 360;
   if (_hsl.s > .25 && hd > 15 && hd < 45 && _hsl.l < .55) return 'wood'; if (hd > 170 && hd < 230 && _hsl.l > .5) return 'glass'; if (_hsl.s < .12 && _hsl.l < .45) return 'metal'; return 'rock'; }
+/* (Santa b219) FAIL-SAFE SHOTS (see 03 XERR): if bulletHit throws before its block test, the round still knocks the block it hit out (+ the collapse) */
+function bulletCellOnly(p) { const cl = cells.get(key(Math.floor(p.x / CELL), Math.floor(p.y / CELL), Math.floor(p.z / CELL))); if (!cl) return false; const sid = cl.sid; removeCell(cl); try { colQueue(sid); markHit([sid]); cellsDirty(); } catch (e) { xerr('shot', e); } return 'block_stone'; }
+queueMicrotask(() => { bulletHit = (f => function (p, dir, dmg) { XERR.shotCell = 0; try { return f.apply(this, arguments); } catch (e) { xerr('shot', e); if (!XERR.shotCell && p) try { return bulletCellOnly(p); } catch (er) { xerr('shot', er); } return false; } })(bulletHit); });
 function bulletHit(p, dir, dmg = PISTOL.dmg) {
   if (typeof PKIT !== 'undefined') { if (towerShot(p, dmg)) return 'block_metal'; paintShot(p); } /* (12j) TURRET TOWERS + PAINT SHOTS */
   if (typeof arnShot === 'function' && arnShot(p, dir, dmg)) return 'block_metal'; /* (05y) the arena ball: every gun pushes it */
@@ -2574,7 +2577,7 @@ function bulletHit(p, dir, dmg = PISTOL.dmg) {
   { const vh = voxShot(p, dir); if (vh) return vh; } /* (build 250) the voxel sandbox (02b) */
   if (p.y <= 0 && !ugAir(p.x, p.y, p.z)) return 'ground';
   if (GF.kind === 'cube') { const c = GF.cube.c, h = GF.cube.h; if (Math.abs(p.x - c.x) < h && Math.abs(p.y - c.y) < h && Math.abs(p.z - c.z) < h && !cells.get(key(Math.floor(p.x / CELL), Math.floor(p.y / CELL), Math.floor(p.z / CELL)))) return 'stone'; } /* the cube's body takes the shot (an impact you see); (build 334) it is painted STONE: it sounds like it */
-  const cl = cells.get(key(Math.floor(p.x / CELL), Math.floor(p.y / CELL), Math.floor(p.z / CELL)));
+  XERR.shotCell = 1; const cl = cells.get(key(Math.floor(p.x / CELL), Math.floor(p.y / CELL), Math.floor(p.z / CELL)));
   if (cl) {
     const col = cl.color;
     for (let q = 0; q < 3; q++) spawnDebris(p.x, p.y, p.z, -dir.x * rand(1, 3) + rand(-1.5, 1.5), rand(1.5, 4), -dir.z * rand(1, 3) + rand(-1.5, 1.5), col, CELL * rand(.2, .4), rand(1.5, 3), 10, cl.fam);
