@@ -172,10 +172,14 @@ function dvNetTick(dt) { if (!dvNetOn()) return; DVNET.t -= dt; if (DVNET.sentN 
 function dvCount() { if (!dvNetOn() || !(NET.match && NET.match.teams) || typeof netMate !== 'function') return SAFEM.done; let n = SAFEM.done; for (const id in DVNET.cnt) if (NET.peers[id] && netMate(id)) n += DVNET.cnt[id]; return n; }
 /* the PRESENTS count, beside the cookie count (05g voltsEl: lane A's HUD counter area) -- the hook: dvHudPlace() reads voltsEl's rect, nothing of theirs changes */
 function dvHudEl() { if (SAFEM.hud) return SAFEM.hud; const d = document.createElement('div'); d.id = 'dvCount';
-  d.style.cssText = 'position:fixed;left:0;top:0;height:24px;padding:0 9px 0 4px;border-radius:12px;background:rgba(40,8,10,.62);border:1.5px solid #ffce54;display:none;align-items:center;gap:5px;z-index:20;pointer-events:none;font:900 italic 14px/1 system-ui,sans-serif;color:#fff;text-shadow:0 0 6px #ff4a5a,0 1px 2px #000;transition:transform .12s';
+  d.style.cssText = 'position:fixed;left:0;top:0;height:24px;padding:0 9px 0 4px;border-radius:12px;background:rgba(10,14,10,.3);border:1px solid rgba(255,255,255,.3);display:none;align-items:center;gap:5px;z-index:20;pointer-events:none;font:900 italic 14px/1 system-ui,sans-serif;color:#fff;text-shadow:0 0 6px #ff4a5a,0 1px 2px #000;transition:transform .12s';
   const img = document.createElement('img'); img.style.cssText = 'width:20px;height:20px'; try { img.src = shPresentTex().image.toDataURL(); } catch (e) {} const b = document.createElement('b'); b.textContent = '0'; d.append(img, b); document.body.appendChild(d); SAFEM.hudV = b; return (SAFEM.hud = d); }
-function dvHudPlace(d) { let x = innerWidth / 2 + 60, y = 52; try { if (typeof voltsEl !== 'undefined' && voltsEl.style.display !== 'none') { const r = voltsEl.getBoundingClientRect(); if (r.width) { x = r.right + 6; y = r.top + (r.height - 24) / 2; } } } catch (e) {}
-  d.style.left = Math.round(Math.min(x, innerWidth - 70)) + 'px'; d.style.top = Math.round(y) + 'px'; }
+/* (Dec 20) beside the cookies sat it ON the gun label (voltsEl is hidden in this HUD): its home is just LEFT of the minimap, level with its top -- clear of
+   the bars (portrait and landscape); no map: the old spot by the cookie count */
+function dvHudPlace(d) { let x = innerWidth / 2 + 60, y = 52; const mp = document.getElementById('thudmap') || document.getElementById('minimap'), q = mp && getComputedStyle(mp).display !== 'none' ? mp.getBoundingClientRect() : null;
+  if (q && q.width) { x = q.left - 8 - (d.offsetWidth || 50); y = q.top + 6; }
+  else try { if (typeof voltsEl !== 'undefined' && voltsEl.style.display !== 'none') { const r = voltsEl.getBoundingClientRect(); if (r.width) { x = r.right + 6; y = r.top + (r.height - 24) / 2; } } } catch (e) {}
+  d.style.left = Math.round(clamp(x, 6, innerWidth - 70)) + 'px'; d.style.top = Math.round(y) + 'px'; }
 function dvHud(kick) { const d = dvHudEl(), on = DELIVER.on && DELIVER.hudOn && dvCount() > 0 && !(typeof selecting !== 'undefined' && selecting);
   if (!on) { if (d.style.display !== 'none') d.style.display = 'none'; return; } if (d.style.display !== 'flex') d.style.display = 'flex'; SAFEM.hudV.textContent = dvCount();
   if (kick) { d.style.transform = 'scale(1.25)'; setTimeout(() => { d.style.transform = 'none'; }, 130); } if (kick || (SAFEM.hn = (SAFEM.hn || 0) + 1) % 20 === 1) dvHudPlace(d); }
@@ -188,9 +192,10 @@ function dvBack(dt) { const P = player, show = DVF.carry && !!model && !(typeof 
   if (DVF.boneM !== model) { DVF.boneM = model; DVF.bone = null; model.traverse(o => { if (!DVF.bone && o.isBone && /Spine2$/.test(o.name)) DVF.bone = o; }); }
   const y = P.yaw || 0, bx = -Math.sin(y), bz = -Math.cos(y); if (DVF.bone) DVF.bone.getWorldPosition(DVF.m.position); else DVF.m.position.set(P.pos.x, P.pos.y + 1.2, P.pos.z);
   DVF.m.position.x += bx * DELIVER.backOff; DVF.m.position.z += bz * DELIVER.backOff; DVF.m.position.y += DELIVER.backUp; DVF.m.rotation.set(.15, y, 0); }
-function dvBtnEl() { if (DVF.btn) return DVF.btn; const b = document.createElement('div'); b.id = 'dvDeliver';
-  b.style.cssText = 'position:fixed;right:calc(env(safe-area-inset-right) + 96px);bottom:34%;height:44px;padding:0 14px 0 6px;border-radius:22px;border:2px solid #ffce54;background:rgba(60,8,12,.7);color:#fff4dc;display:none;align-items:center;gap:6px;font:900 13px ui-monospace,Menlo,monospace;letter-spacing:1.5px;z-index:8;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent';
-  const img = document.createElement('img'); img.style.cssText = 'width:32px;height:32px'; try { img.src = shPresentTex().image.toDataURL(); } catch (e) {} const t = document.createElement('span'); t.textContent = 'DELIVER'; b.append(img, t);
+function dvBtnEl() { if (DVF.btn) return DVF.btn; const b = document.createElement('div'); b.id = 'dvDeliver'; b.setAttribute('role', 'button'); b.setAttribute('aria-label', 'deliver the present');
+  /* (Dec 20) the HUD's glass round button (the grenade button's look, 05q slDockCss), a present line icon + a tiny DELIVER, the cyan ready rim */
+  try { slDockCss(); } catch (e) {} b.style.cssText = 'right:calc(env(safe-area-inset-right) + 96px);bottom:34%;display:none';
+  try { b.innerHTML = SLICON.gift + '<small>DELIVER</small>'; } catch (e) { b.textContent = 'DELIVER'; }
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); dvFootGo(); }); b.addEventListener('touchstart', e => e.stopPropagation(), { passive: true }); document.body.appendChild(b); return (DVF.btn = b); }
 addEventListener('keydown', e => { if (e.code === 'KeyV' && !e.repeat) dvFootGo(); });
 /* the nearest undelivered door he stands by, or null */

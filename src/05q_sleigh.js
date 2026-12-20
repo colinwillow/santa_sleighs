@@ -368,14 +368,15 @@ function jvBombs(dt) { const J = JETV; J.bombT -= dt;
   J.mark.visible = false; if (!J.ride || flipMountActive() || J.onGround) return; { const nk = slbNext(); J.mark.material.color.setHex(nk === 'gift' ? 0xff4a5a : nk === 'milk' ? 0xfff6e8 : 0xffd36a); }
   jvDropPt(_jvA); _jvC.copy(J.vel).add(_jvB.set(0, -2, 0));   /* where a bomb dropped now would land */
   for (let i = 0; i < 80; i++) { _jvC.y -= 18 * .04; _jvA.addScaledVector(_jvC, .04); const g = floorBelow(_jvA.x, _jvA.z, _jvA.y + 1); if (_jvA.y <= g + .15 || solidAt(_jvA)) { J.mark.position.set(_jvA.x, Math.max(g, _jvA.y - .1) + .06, _jvA.z); J.mark.visible = true; break; } } }
-function slbGiftSet(on) { SLBOMB.gift = !!on; try { sfxSet('ui', .35, on ? 1.3 : 1, on ? 1.4 : 1.1); } catch (e) {} const c = slbChip(); c.textContent = SLBOMB.gift ? 'GIFT' : 'BOMB'; c.style.borderColor = SLBOMB.gift ? '#ff4a5a' : '#ffce54'; }
-function slbChip() { if (SLBOMB.chip) return SLBOMB.chip; const c = document.createElement('div'); c.id = 'slGift'; c.textContent = 'BOMB';
-  c.style.cssText = 'position:fixed;left:0;top:0;width:44px;height:26px;border-radius:13px;border:2px solid #ffce54;background:rgba(60,8,12,.65);color:#fff4dc;display:none;align-items:center;justify-content:center;font:800 10px ui-monospace,Menlo,monospace;letter-spacing:1px;z-index:8;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent';
+function slbGiftSet(on) { SLBOMB.gift = !!on; try { sfxSet('ui', .35, on ? 1.3 : 1, on ? 1.4 : 1.1); } catch (e) {} const c = slbChip(); c.innerHTML = SLBOMB.gift ? SLICON.gift : SLICON.bomb; c.classList.toggle('gift', SLBOMB.gift); c.setAttribute('aria-label', SLBOMB.gift ? 'dropping presents' : 'dropping bombs'); }
+function slbChip() { if (SLBOMB.chip) return SLBOMB.chip; slDockCss(); const c = document.createElement('div'); c.id = 'slGift'; c.setAttribute('role', 'button'); c.setAttribute('aria-label', 'dropping bombs'); c.innerHTML = SLICON.bomb;
+  c.style.cssText = 'left:0;top:0;display:none';
   c.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); slbGiftSet(!SLBOMB.gift); }); c.addEventListener('touchstart', e => e.stopPropagation(), { passive: true }); document.body.appendChild(c); return (SLBOMB.chip = c); }
-/* the chip shows while he flies, just above-left of the grenade button */
+/* (Dec 20) the GIFT / BOMB switch: a small glass button (the bomb button's look, a present / bomb line icon) just LEFT of the grenade button, centred on it
+   (above-left ran into the minimap in landscape) */
 function slbChipTick() { const c = slbChip(), J = JETV, bb = document.getElementById('bombbtn'), on = J.ride && JV.bombOn && !flipMountActive() && !!bb && bb.getBoundingClientRect().width > 0;
   if (!on) { if (c.style.display !== 'none') c.style.display = 'none'; return; } if (c.style.display !== 'flex') c.style.display = 'flex';
-  if ((SLBOMB.ct = (SLBOMB.ct || 0) + 1) % 15 !== 1) return; const r = bb.getBoundingClientRect(); c.style.left = Math.round(Math.max(6, r.left - 30)) + 'px'; c.style.top = Math.round(Math.max(6, r.top - 30)) + 'px'; }
+  if ((SLBOMB.ct = (SLBOMB.ct || 0) + 1) % 15 !== 1) return; const r = bb.getBoundingClientRect(); c.style.left = Math.round(Math.max(6, r.left - 44)) + 'px'; c.style.top = Math.round(Math.max(6, r.top + (r.height - 36) / 2)) + 'px'; }
 addEventListener('keydown', e => { if (JETV.ride && e.code === 'KeyP' && !e.repeat) slbGiftSet(!SLBOMB.gift); });
 /* the grenade button while she rides = the bomb bay (capture phase: before its own throw / slingshot handlers) */
 for (const ev of ['pointerdown', 'touchstart']) addEventListener(ev, e => { if (!JETV.ride || !JV.bombOn || (typeof VDROP !== 'undefined' && VDROP.on) /* (05s) the held drop aim owns the button: tap = this drop */ || !e.target || !e.target.closest || !e.target.closest('#bombbtn')) return; e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); if (ev === 'pointerdown' || e.pointerType === undefined) jvBombDrop(); }, { capture: true, passive: false });

@@ -91,6 +91,12 @@ function slDockCss() { if (document.getElementById('slDockCss')) return; const s
     + ' #slAuto.coming { border-color: rgba(54,244,255,.8); color: #bff; } #slAuto.coming svg { animation: slPulse 1.1s ease-in-out infinite; }'
     + ' @keyframes slPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.88); } }'
     + ' ' + q('html body.corebar.cdock @.sloff, html body.corebar @.sloff, html body @.sloff') + ' { display: none !important; }   /* hidden (05s hudlStyle forces display: flex on every dock id) */'
+    + ' #slGift, #dvDeliver { position: fixed; box-sizing: border-box; border-radius: 50%; flex-direction: column; align-items: center; justify-content: center; background: rgba(10,14,10,.3); border: 1px solid rgba(255,255,255,.3); color: #ffd0ee; opacity: var(--hudop, .85); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }'
+    + ' #slGift { width: 36px; height: 36px; z-index: 8; } #slGift svg { width: 19px; height: 19px; } #slGift.gift { border-color: rgba(54,244,255,.8); background: rgba(54,244,255,.2); color: #bff; }'
+    + ' #dvDeliver { width: 50px; height: 50px; z-index: 8; border-color: #36eeff; } #dvDeliver svg { width: 24px; height: 24px; }'
+    + ' #slGift svg, #dvDeliver svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; } #dvDeliver small { font: 800 6.5px/1 system-ui, sans-serif; letter-spacing: .08em; margin-top: 2px; color: rgba(255,255,255,.8); }'
+    + ' #dvCount { background: rgba(10,14,10,.3) !important; border: 1px solid rgba(255,255,255,.3) !important; }'
+    + ' body.selecting #slGift, body.selecting #dvDeliver, body.selecting #dvCount { display: none !important; }'
     + ' body.selecting #slAuto, body.selecting #rideExit, html.recmode #slAuto, html.recmode #rideExit, body.film #slAuto, body.film #rideExit { display: none !important; }';
   document.head.appendChild(st); }
 function slDockJoin(id) { try { if (typeof HUDL === 'undefined' || HUDL.ids.includes(id)) return; const i = HUDL.ids.indexOf('rideExit'); if (id === 'slAuto' && i >= 0) HUDL.ids.splice(i, 0, id); else HUDL.ids.push(id); } catch (e) {} }   /* the sleigh tab, then EXIT at the end */
@@ -98,6 +104,8 @@ function slShow(b, d) { if (b.style.display !== d) b.style.display = d; b.classL
 function slDocked() { return document.body.classList.contains('corebar'); }
 const SLICON = { exit: '<svg viewBox="0 0 24 24"><path d="M10.5 4H5v16h5.5"/><path d="M9.5 12h11M17 8.5l3.5 3.5-3.5 3.5"/></svg>',
   sleigh: '<svg viewBox="0 0 24 24"><path d="M4.5 7.5v6h12L19.5 8"/><path d="M2.5 18H18a3 3 0 0 0 3-3"/><path d="M7.5 13.5V18M14.5 13.5V18"/><path d="M9 7.5V4.5h4.5v3"/></svg>',
+  gift: '<svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="9.5" rx="1"/><path d="M3.5 7.5h17v3h-17zM12 7.5V20"/><path d="M12 7.5C10.8 4.6 7.5 4 7.5 5.9 7.5 7.3 10 7.5 12 7.5c2 0 4.5-.2 4.5-1.6 0-1.9-3.3-1.3-4.5 1.6"/></svg>',
+  bomb: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="14" r="6.5"/><path d="M15 9.5l3-3M18.5 3v1.6M21 5.5l-1.6.4"/></svg>',
   auto: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2"/><path d="M3.8 11h6M14.2 11h6M12 14.2v6"/></svg>' };
 function rideExitEl() { if (RIDE_EXIT.el) return RIDE_EXIT.el; slDockCss(); const b = document.createElement('div'); b.id = 'rideExit'; b.setAttribute('role', 'button'); b.setAttribute('aria-label', 'get off');
   b.innerHTML = SLICON.exit + '<small>EXIT</small>';
@@ -165,8 +173,8 @@ function bkIK(A, Bn, Cn, T, pole) { const a = A.getWorldPosition(new THREE.Vecto
   const pp = pole.clone().addScaledVector(d, -pole.dot(d)); if (pp.lengthSq() < 1e-6) pp.set(0, 1, 0); pp.normalize();
   const ca = clamp((l1 * l1 + L * L - l2 * l2) / (2 * l1 * L), -1, 1), knee = a.clone().addScaledVector(d, l1 * ca).addScaledVector(pp, l1 * Math.sqrt(1 - ca * ca));
   bkAim(A, b, knee); Cn.getWorldPosition(c); Bn.getWorldPosition(b); bkAim(Bn, c, a.clone().addScaledVector(d, L)); }
-// ---- (from Cyanide 05m_bike) the press-and-hold prompt ring (FLY), Santa's red + gold
+// ---- (from Cyanide 05m_bike) the press-and-hold prompt ring (FLY): the HUD's glass + its cyan fill (Dec 20: no red + gold)
 const bkP = document.createElement('div'); bkP.id = 'bikeprompt';
-bkP.style.cssText = 'position:fixed;left:0;top:0;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:42px;display:none;align-items:center;justify-content:center;flex-direction:column;pointer-events:none;z-index:25;border:3px solid #ffce54;background:rgba(60,8,12,.4);font:700 12px/1.1 system-ui,sans-serif;color:#fff4dc;letter-spacing:.08em';
-bkP.innerHTML = '<svg width="150" height="150" viewBox="0 0 150 150" style="position:absolute;left:-36px;top:-36px;overflow:visible"><circle cx="75" cy="75" r="64" fill="none" stroke="rgba(255,206,84,.25)" stroke-width="7"/><circle class="hf" cx="75" cy="75" r="64" fill="none" stroke="#e8242c" stroke-width="9" stroke-linecap="round" transform="rotate(-90 75 75)" stroke-dasharray="402.1" stroke-dashoffset="402.1"/></svg><span class="t">FLY</span><span class="h" style="font-size:9px;opacity:.7">HOLD</span>';
+bkP.style.cssText = 'position:fixed;left:0;top:0;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:42px;display:none;align-items:center;justify-content:center;flex-direction:column;pointer-events:none;z-index:25;border:1px solid rgba(255,255,255,.3);background:rgba(10,14,10,.3);font:800 12px/1.1 system-ui,sans-serif;color:#fff;letter-spacing:.08em';
+bkP.innerHTML = '<svg width="150" height="150" viewBox="0 0 150 150" style="position:absolute;left:-36px;top:-36px;overflow:visible"><circle cx="75" cy="75" r="64" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="6"/><circle class="hf" cx="75" cy="75" r="64" fill="none" stroke="#36eeff" stroke-width="7" stroke-linecap="round" transform="rotate(-90 75 75)" stroke-dasharray="402.1" stroke-dashoffset="402.1"/></svg><span class="t">FLY</span><span class="h" style="font-size:9px;opacity:.7">HOLD</span>';
 document.body.appendChild(bkP); const bkPf = bkP.querySelector('.hf'), bkPt = bkP.querySelector('.t');
