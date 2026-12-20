@@ -75,21 +75,42 @@ function resetOnFoot(P, yaw) { flipMountStop(); RE_FLIP.pv = null;
 // door-and-arrow glyph + EXIT. It eases in / out (opacity + scale; no CSS filter). Shows while riding when EXIT BUTTON: SHOW (default) or BUTTON ONLY.
 const RIDE_EXIT = { el: null, on: false, who: [], n: 0, ht: 0, at: '' };
 function rideExitReg(name, active, exit) { RIDE_EXIT.who.push({ name, active, exit }); }
-function rideExitEl() { if (RIDE_EXIT.el) return RIDE_EXIT.el; const b = document.createElement('div'); b.id = 'rideExit';
-  b.innerHTML = '<svg viewBox="0 0 48 54" width="48" height="54" style="position:absolute;left:0;top:0;overflow:visible"><polygon points="24,2 45,14 45,40 24,52 3,40 3,14" fill="rgba(60,8,12,.6)" stroke="rgba(255,206,84,.95)" stroke-width="1.6"/>'
-    + '<polyline points="3,21 3,14 9.5,10.3" fill="none" stroke="#fff4dc" stroke-width="2.2" stroke-linecap="round"/><polyline points="45,33 45,40 38.5,43.7" fill="none" stroke="#fff4dc" stroke-width="2.2" stroke-linecap="round"/>'
-    + '<g transform="translate(13.5,11)" fill="none" stroke="#fff4dc" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.5H3.5v15H9"/><path d="M8 10h12M16.5 6.5L20 10l-3.5 3.5"/></g>'
-    + '<text x="24" y="41.5" text-anchor="middle" font-size="8.5" font-weight="800" letter-spacing="1.5" fill="#fff4dc" font-family="ui-monospace,Menlo,monospace">EXIT</text></svg>';
-  b.style.cssText = 'position:fixed;left:0;top:0;width:48px;height:54px;z-index:7;display:none;opacity:0;transform:scale(.8);transition:opacity .22s ease,transform .22s cubic-bezier(.3,1.4,.5,1);pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent';
+// (Colin, Dec 20: "big fat ugly button ... make it stylized just like the other ones, fit it somewhere that makes sense") THE SLEIGH DOCK TABS: EXIT (every
+// ride) and the sleigh's CALL / COMING / AUTO (05q jvAutoBtn) are glass tabs IN the bottom dock (05s HUDL core bar: robot / goggles / jet / bike), the same
+// size, rim, shadow and line icons, a tiny label under the icon (the T+CRT button's). They join HUDL.ids, so the dock lays them out (it skips hidden ones).
+// Without the core bar (HUD LAYOUT: OLD) they are the glass pill (#hbsum / #gog) at the old computed spots.
+function slDockCss() { if (document.getElementById('slDockCss')) return; const st = document.createElement('style'); st.id = 'slDockCss'; const B = ['#rideExit', '#slAuto'], q = k => B.map(b => k.replace(/@/g, b)).join(', ');
+  st.textContent = q('@') + ' { position: fixed; width: 48px; height: 40px; border-radius: 20px; box-sizing: border-box; flex-direction: column; align-items: center; justify-content: center; background: rgba(10,14,10,.22); border: 1px solid rgba(255,255,255,.22); color: rgba(255,255,255,.7); opacity: var(--hudop, .85); box-shadow: 0 2px 0 rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.12); z-index: 6; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }'
+    + ' ' + q('@ svg') + ' { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; }'
+    + ' ' + q('@ small') + ' { font: 800 6.5px/1 system-ui, sans-serif; letter-spacing: .08em; margin-top: 2px; }'
+    + ' ' + q('body.corebar @') + ' { width: 46px; height: 46px; border-radius: 23px; border: 1px solid rgba(255,255,255,.34); background-color: rgba(10,14,10,.3); color: rgba(255,214,244,.92); box-shadow: none; }'
+    + ' ' + q('body.corebar.cdock @') + ' { width: 58px; height: 46px; border-radius: 16px 16px 0 0; border-bottom: 0; background-color: rgba(12,14,22,.55); background-image: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,0) 55%); box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }'
+    + ' ' + q('html.dk body.corebar @') + ' { width: calc(46px * var(--dk)); height: calc(46px * var(--dk)); border-radius: calc(23px * var(--dk)); }'
+    + ' ' + q('html.dk body.corebar.cdock @') + ' { width: calc(58px * var(--dk)); height: calc(46px * var(--dk)); border-radius: calc(16px * var(--dk)) calc(16px * var(--dk)) 0 0; }'
+    + ' ' + q('html.dk body.corebar @ svg') + ' { width: calc(22px * var(--dk)); height: calc(22px * var(--dk)); }'
+    + ' #slAuto.coming { border-color: rgba(54,244,255,.8); color: #bff; } #slAuto.coming svg { animation: slPulse 1.1s ease-in-out infinite; }'
+    + ' @keyframes slPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.88); } }'
+    + ' ' + q('html body.corebar.cdock @.sloff, html body.corebar @.sloff, html body @.sloff') + ' { display: none !important; }   /* hidden (05s hudlStyle forces display: flex on every dock id) */'
+    + ' body.selecting #slAuto, body.selecting #rideExit, html.recmode #slAuto, html.recmode #rideExit, body.film #slAuto, body.film #rideExit { display: none !important; }';
+  document.head.appendChild(st); }
+function slDockJoin(id) { try { if (typeof HUDL === 'undefined' || HUDL.ids.includes(id)) return; const i = HUDL.ids.indexOf('rideExit'); if (id === 'slAuto' && i >= 0) HUDL.ids.splice(i, 0, id); else HUDL.ids.push(id); } catch (e) {} }   /* the sleigh tab, then EXIT at the end */
+function slShow(b, d) { if (b.style.display !== d) b.style.display = d; b.classList.toggle('sloff', d === 'none'); }
+function slDocked() { return document.body.classList.contains('corebar'); }
+const SLICON = { exit: '<svg viewBox="0 0 24 24"><path d="M10.5 4H5v16h5.5"/><path d="M9.5 12h11M17 8.5l3.5 3.5-3.5 3.5"/></svg>',
+  sleigh: '<svg viewBox="0 0 24 24"><path d="M4.5 7.5v6h12L19.5 8"/><path d="M2.5 18H18a3 3 0 0 0 3-3"/><path d="M7.5 13.5V18M14.5 13.5V18"/><path d="M9 7.5V4.5h4.5v3"/></svg>',
+  auto: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2"/><path d="M3.8 11h6M14.2 11h6M12 14.2v6"/></svg>' };
+function rideExitEl() { if (RIDE_EXIT.el) return RIDE_EXIT.el; slDockCss(); const b = document.createElement('div'); b.id = 'rideExit'; b.setAttribute('role', 'button'); b.setAttribute('aria-label', 'get off');
+  b.innerHTML = SLICON.exit + '<small>EXIT</small>';
+  b.className = 'sloff'; b.style.cssText = 'left:0;top:0;display:none;opacity:0;transform:scale(.8);transition:opacity .22s ease,transform .22s cubic-bezier(.3,1.4,.5,1);pointer-events:none';
   const go = e => { e.preventDefault(); e.stopPropagation(); if (!RIDE_EXIT.on) return; for (const W of RIDE_EXIT.who) if (W.active()) { try { sfxSet('ui', .4, .9, 1); } catch (er) {} W.exit(); break; } };
-  b.addEventListener('pointerdown', go); b.addEventListener('touchstart', e => e.stopPropagation(), { passive: true }); document.body.appendChild(b); return (RIDE_EXIT.el = b); }
-function rideExitPlace(b) { const W = innerWidth, H = innerHeight, vis = e => !!e && e.style.display !== 'none' && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0;
+  b.addEventListener('pointerdown', go); b.addEventListener('touchstart', e => e.stopPropagation(), { passive: true }); document.body.appendChild(b); slDockJoin('rideExit'); return (RIDE_EXIT.el = b); }
+function rideExitPlace(b) { if (slDocked()) { RIDE_EXIT.at = ''; return; } const W = innerWidth, H = innerHeight, vis = e => !!e && e.style.display !== 'none' && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0;
   const ws = document.getElementById('wswap'), bb = document.getElementById('bombbtn'), mp = document.getElementById('thudmap'), ref = vis(ws) ? ws.getBoundingClientRect() : vis(bb) ? bb.getBoundingClientRect() : null;
   const right = ref ? ref.right : W - 14, left = Math.round(right - 48), low = ref ? ref.top + ref.height / 2 > H * .45 : true;
-  let top = !ref ? H * .3 : low ? ref.top - 54 - 50 : ref.bottom + 16;   /* low stack: above it, past its - button; high stack: below it */
+  let top = !ref ? H * .3 : low ? ref.top - 40 - 50 : ref.bottom + 16;   /* low stack: above it, past its - button; high stack: below it */
   const mapB = vis(mp) ? mp.getBoundingClientRect().bottom + 10 : 10;
-  for (const e of [bb, mp]) { if (!vis(e)) continue; const r = e.getBoundingClientRect(); if (left < r.right + 6 && left + 48 > r.left - 6 && top < r.bottom + 8 && top + 54 > r.top - 8) top = low ? r.top - 62 : r.bottom + 10; }
-  top = Math.round(clamp(top, mapB, H * .62 - 54));   /* never in the lower right pad's thumb zone */
+  for (const e of [bb, mp]) { if (!vis(e)) continue; const r = e.getBoundingClientRect(); if (left < r.right + 6 && left + 48 > r.left - 6 && top < r.bottom + 8 && top + 40 > r.top - 8) top = low ? r.top - 48 : r.bottom + 10; }
+  top = Math.round(clamp(top, mapB, H * .62 - 40));   /* never in the lower right pad's thumb zone */
   const at = left + ',' + top; if (at !== RIDE_EXIT.at) { RIDE_EXIT.at = at; b.style.left = left + 'px'; b.style.top = top + 'px'; } }
 // (Colin, 1305: "got off ... everything twisted ... tried to throw a bomb, it got stuck ... just floating there") THE RIDE WATCHDOG: for 15 s after any
 // dismount it checks (once a frame): a mount FLIP still running while she rides nothing ('flip'); her root's Euler flipped ('euler'); AIRBORNE and moving
@@ -109,8 +130,8 @@ function rideWatch(gdt) { const now = performance.now(), dt = Math.min(.25, gdt 
 setTimeout(() => { if (typeof fpsChip !== 'function') return; fpsChip = (fc => function (fps, worst, more) { RIDE_WD.chips = (RIDE_WD.chips || 0) + 1; const n = performance.now() - RIDE_WD.noteT < 12000 ? RIDE_WD.note + ' · ' : ''; const r = fc.call(this, fps, worst, n + (more || '')); try { if (n && typeof FPSC !== 'undefined' && FPSC.el.style.display !== 'none' && !FPSC.el.textContent.includes('STUCK')) { FPSC.el.textContent += '\n' + RIDE_WD.note; FPSC.el.style.whiteSpace = 'pre'; } } catch (e) {} return r; })(fpsChip); }, 0);   /* the mini / clean chip shows only the fps: the note goes on anyway */
 function rideExitTick(dt, watch) { if (watch) try { rideWatch(dt); } catch (e) {}   /* the watchdog: one caller a frame (05m bikePost, the frame's dt) */ const b = rideExitEl(), want = RIDE_EXIT.who.some(W => { try { return W.active(); } catch (e) { return false; } }) && rideExitBtnOn() && !(typeof selecting !== 'undefined' && selecting);
   if (want !== RIDE_EXIT.on) { RIDE_EXIT.on = want; clearTimeout(RIDE_EXIT.ht);
-    if (want) { rideExitPlace(b); b.style.display = 'block'; b.style.pointerEvents = 'auto'; requestAnimationFrame(() => requestAnimationFrame(() => { if (RIDE_EXIT.on) { b.style.opacity = '1'; b.style.transform = 'scale(1)'; } })); }
-    else { b.style.opacity = '0'; b.style.transform = 'scale(.8)'; b.style.pointerEvents = 'none'; RIDE_EXIT.ht = setTimeout(() => { if (!RIDE_EXIT.on) b.style.display = 'none'; }, 260); } }
+    if (want) { rideExitPlace(b); slShow(b, 'flex'); b.style.pointerEvents = 'auto'; requestAnimationFrame(() => requestAnimationFrame(() => { if (RIDE_EXIT.on) { b.style.opacity = ''; b.style.transform = 'scale(1)'; } })); }
+    else { b.style.opacity = '0'; b.style.transform = 'scale(.8)'; b.style.pointerEvents = 'none'; RIDE_EXIT.ht = setTimeout(() => { if (!RIDE_EXIT.on) slShow(b, 'none'); }, 260); } }
   else if (want && ++RIDE_EXIT.n % 15 === 0) rideExitPlace(b); }
 function flipMountU() { return RE_FLIP.t >= 0 ? (RE_FLIP.u || 0) : 1; }
 function flipMountActive() { return RE_FLIP.t >= 0; }

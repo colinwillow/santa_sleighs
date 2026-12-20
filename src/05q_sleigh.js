@@ -173,19 +173,19 @@ function jvAutoFly(dt, P) { const J = JETV, A = SLAP; let tx = 0, tz = 0, ty = J
   const b0 = J.bumps || 0; jvMove(dt, J.vel.y > 1, true); if ((J.bumps || 0) > b0 && J.auto === 2) J.callUp = 1.2;
   if (J.state === 'park') { if (J.auto === 2) { J.home = J.pos.clone(); J.homeYaw = J.yaw; J.arrivals = (J.arrivals || 0) + 1; } J.auto = 0; } }
 /* the button: AUTO while he flies (left of EXIT), CALL on foot (where EXIT sits) */
-function jvAutoBtn() { const J = JETV; if (J.autoEl) return J.autoEl; const b = document.createElement('div'); b.id = 'slAuto';
-  b.style.cssText = 'position:fixed;left:0;top:0;width:52px;height:52px;border-radius:50%;border:2px solid #ffce54;background:rgba(60,8,12,.6);color:#fff4dc;display:none;align-items:center;justify-content:center;font:800 10px ui-monospace,Menlo,monospace;letter-spacing:1px;z-index:7;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent';
-  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); jvAutoTap(); }); b.addEventListener('touchstart', e => e.stopPropagation(), { passive: true }); document.body.appendChild(b); return (J.autoEl = b); }
+function jvAutoBtn() { const J = JETV; if (J.autoEl) return J.autoEl; slDockCss(); const b = document.createElement('div'); b.id = 'slAuto'; b.className = 'sloff'; b.setAttribute('role', 'button');
+  b.style.cssText = 'left:0;top:0;display:none';
+  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); jvAutoTap(); }); b.addEventListener('touchstart', e => e.stopPropagation(), { passive: true }); document.body.appendChild(b); slDockJoin('slAuto'); return (J.autoEl = b); }
 function jvAutoTap() { const J = JETV, P = player; if (J.ride) return jvAutoOn(P); return jvCall(P); }
 addEventListener('keydown', e => { if (e.code === 'KeyT' && !e.repeat && !selecting) jvAutoTap(); });
 function jvAutoUI() { const J = JETV, b = jvAutoBtn(), P = player; let t = '';
   if (J.ride && !flipMountActive() && J.state === 'fly') t = 'AUTO';
   else if (!J.ride && J.root && J.state !== 'dead' && !selecting && !jvOnDeck(P)) { if (J.auto === 2) t = 'COMING'; else if (J.auto === 1 || J.pos.distanceTo(P.pos) > SLAP.btnFar) t = 'CALL'; }
-  if (!t) { if (b.style.display !== 'none') b.style.display = 'none'; return; } if (b.textContent !== t) b.textContent = t; if (b.style.display !== 'flex') b.style.display = 'flex';
+  if (!t) { slShow(b, 'none'); return; } if (b.dataset.t !== t) { b.dataset.t = t; b.innerHTML = (t === 'AUTO' ? SLICON.auto : SLICON.sleigh) + '<small>' + t + '</small>'; b.classList.toggle('coming', t === 'COMING'); b.setAttribute('aria-label', t === 'AUTO' ? 'autopilot' : 'call the sleigh'); } slShow(b, 'flex'); if (slDocked()) { J.autoAt = ''; return; }
   J.autoN = (J.autoN || 0) + 1; if (J.autoN % 15 !== 1 && J.autoAt === t) return; J.autoAt = t; const W = innerWidth, H = innerHeight, vis = e => !!e && e.style.display !== 'none' && e.getBoundingClientRect().width > 0;
   const ex = typeof RIDE_EXIT !== 'undefined' && RIDE_EXIT.el, ws = document.getElementById('wswap'); let x, y;
-  if (J.ride && vis(ex)) { const r = ex.getBoundingClientRect(); x = r.left - 60; y = r.top + 1; } else if (vis(ws)) { const r = ws.getBoundingClientRect(); x = r.right - 52; y = r.top + r.height / 2 > H * .45 ? r.top - 110 : r.bottom + 16; } else { x = W - 66; y = H * .3; }
-  b.style.left = Math.round(clamp(x, 8, W - 60)) + 'px'; b.style.top = Math.round(clamp(y, 8, H * .62 - 52)) + 'px'; }
+  if (J.ride && vis(ex)) { const r = ex.getBoundingClientRect(); x = r.left - 56; y = r.top; } else if (vis(ws)) { const r = ws.getBoundingClientRect(); x = r.right - 48; y = r.top + r.height / 2 > H * .45 ? r.top - 96 : r.bottom + 16; } else { x = W - 62; y = H * .3; }
+  b.style.left = Math.round(clamp(x, 8, W - 56)) + 'px'; b.style.top = Math.round(clamp(y, 8, H * .62 - 40)) + 'px'; }
 // the EXIT button (the right thumb is the elevator now, so the hold cannot also be the way out)
 function jvExitBtn() { const J = JETV; if (J.exitEl) return J.exitEl; const b = document.createElement('div'); b.id = 'jvExit'; b.textContent = 'EXIT';
   b.style.cssText = 'position:fixed;right:14px;top:34%;width:56px;height:56px;border-radius:50%;border:2px solid #ffce54;background:rgba(60,8,12,.55);color:#fff4dc;display:none;align-items:center;justify-content:center;font:700 13px ui-monospace,monospace;letter-spacing:1px;z-index:40;touch-action:none;user-select:none;-webkit-user-select:none';
