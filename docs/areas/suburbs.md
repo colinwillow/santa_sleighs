@@ -45,7 +45,7 @@ Measured headless with `_lib/look.mjs`, which prints cost and the walk check. No
 - `live.js`: `Blocks` + `blockWall` (walls that knock apart and update `solids`), snow chunks, snowfall, smoke, `solidRect`.
 - `node pieces/suburbs/_lib/look.mjs dead-end out.jpg front,game,fort [MOVE@1,2,3] [--time DAY] [--q LOW]`: pictures from INSIDE the place, about 5 s. `game` views copy the follow camera. It also floods the floor from the first mouth and lists spots nobody can walk to.
 
-- `peopleLight(M, half)` in `live.js`: a warm fill and a cool edge light for CHARACTERS only (the place's own material skips lamps with a decay under .02). Two point lights, no shadows, one pair per place: when several places stand side by side, keep the pair of the one the player is in (`root.getObjectByName('people').visible`).
+- **Light on characters**, the same call as the interiors: `const undo = piece.light(model)` when somebody walks in, `undo()` when they leave. No scene light: their own materials learn the place's eight strongest lamps (they go out with the garage's plug), a warm fill from the camera's side and a cool rim. One shader build per material the first time: do it at load or behind a fade. `actorLight(root, M, lamps)` in `live.js`. The showroom does not call it: it gives Santa a light of its own.
 - `chunks()` bursts are inked shards plus flat drawn powder; `bulbs(..., { round: true })` for strings near the camera.
 
 ## Choices, dropped

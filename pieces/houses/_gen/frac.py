@@ -11,7 +11,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..')
 from houses import V, box, prism, clip, cells, seeds_in, volume, bounds, face_normal, poly_centroid, morton, orient
 def hexc(h): return tuple(((int(h[i:i + 2], 16) / 255 + .055) / 1.055) ** 2.4 if int(h[i:i + 2], 16) > 10 else int(h[i:i + 2], 16) / 3295 for i in (0, 2, 4))   # as seen on screen -> linear, like a vertex colour
 L0 = 27
-TN = 'RED CREAM WOOD GREEN BRICK SHING SNOW PLASTER WINTREE WINLAMP PAPER RUG DOOR FIR SPLIT STONE PLAIN GLOW ICE GLASS'.split()
+TN = 'RED CREAM WOOD GREEN BRICK SHING SNOW PLASTER WINTREE WINLAMP PAPER RUG DOOR FIR SPLIT STONE PLAIN GLOW ICE GLASS CANDY CANDYG LOLLI CANDYP'.split()   # the last four: only in sheet_ginger.webp (its fifth row)
 T = {n: L0 + i for i, n in enumerate(TN)}
 W1 = (1., 1., 1.)
 def mul(c, k): return tuple(min(1., x * k) for x in c)
@@ -112,7 +112,7 @@ class House:
                     k2 = (k + 1) % seg; q = [P[i][k], P[i + 1][k], P[i + 1][k2], P[i][k2]]; kk = [(i, k), (i + 1, k), (i + 1, k + 1), (i, k + 1)]
                     if prof[i][0] < 1e-4: q, kk = q[:3], kk[:3]
                     elif prof[i + 1][0] < 1e-4: q, kk = [q[0], q[1], q[3]], [kk[0], kk[1], kk[3]]
-                    ns = [nr(a, b) for a, b in kk]; u = [(b / seg * max(1, round(Rm * 6.3 / 1.2)) * .5, (prof[a][1] - prof[0][1]) / 1.2) for a, b in kk] if uv is None else [uv(v, n) for v, n in zip(q, ns)]
+                    ns = [nr(a, b) for a, b in kk]; u = [(b / seg * max(1, round(Rm * 6.3 / 1.2)) * .5, (prof[a][1] - prof[0][1]) / 1.2) for a, b in kk] if uv is None else [uv(j, seg, prof[i_][1]) for i_, j in kk] if getattr(uv, 'ring', 0) else [uv(v, n) for v, n in zip(q, ns)]
                     F.append(dict(v=[fr(v) for v in q], t=t, c=c, uv=u, n=[nf(n) for n in ns] if smooth else None, hid=hid, src=(i, k), ph=phase))
             for j, up in ((i0, -1), (i1, 1)):
                 if prof[j][0] > 1e-4:
@@ -128,7 +128,7 @@ class House:
             sub = [(a, b)] if split else rs
             s.bigs.append(dict(p=pi, vol=vol(a, b), faces=ring(a, b, split), smalls=[ring(x, y, True) for x, y in sub], svol=[vol(x, y) for x, y in sub], cvx=cv[a:b], a=anchor))
         return len(s.bigs) - 1
-    def sheet(s, top, bot, kind='snow', mat=None, area=1.2, sub=4, under=None, weak=True, anchor=False, hidden=None, m=2.6):
+    def sheet(s, top, bot, kind='snow', mat=None, area=1.2, sub=4, under=None, weak=True, anchor=False, hidden=None, m=2.6, sg=None, uvf=None):
         """a soft skin (snow, icing): two grids of points [i][j]; broken into slabs along its quads, their sides show the cut"""
         t, c = mat or (T['SNOW'], W1); rng = s.rng; ni, nj = len(top) - 1, len(top[0]) - 1; pi = s._part(kind, weak, False)
         W = [[np.array(s.warp(top[i][j])) for j in range(nj + 1)] for i in range(ni + 1)]; N = [[np.zeros(3) for _ in range(nj + 1)] for _ in range(ni + 1)]; Q = {}
@@ -136,11 +136,11 @@ class House:
             for j in range(nj):
                 a, b, c_, d = W[i][j], W[i + 1][j], W[i + 1][j + 1], W[i][j + 1]; n = np.cross(c_ - a, d - b); Q[i, j] = ((a + b + c_ + d) / 4, np.linalg.norm(n) / 2)
                 for x, y in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)): N[x][y] += n
-        up = sum((N[i][j] for i in range(ni + 1) for j in range(nj + 1)), np.zeros(3)); sg = 1 if up[1] >= 0 else -1
+        up = sum((N[i][j] for i in range(ni + 1) for j in range(nj + 1)), np.zeros(3)); sg = (1 if sum(a * b for a, b in zip(up, sg)) >= 0 else -1) if hasattr(sg, 'dot') else sg or (1 if up[1] >= 0 else -1)
         N = [[V(*(sg * n / (np.linalg.norm(n) or 1))) for n in r] for r in N]
         # lengths along the grid for the uv
         ui = np.cumsum([0] + [np.linalg.norm(W[i + 1][nj // 2] - W[i][nj // 2]) for i in range(ni)]); uj = np.cumsum([0] + [np.linalg.norm(W[ni // 2][j + 1] - W[ni // 2][j]) for j in range(nj)])
-        UV = lambda i, j: (uj[j] / m, ui[i] / m)
+        UV = lambda i, j: uvf(top[i][j]) if uvf else (uj[j] / m, ui[i] / m)
         def group(keys, n):
             keys = sorted(keys); n = max(1, min(n, len(keys))); sd = [Q[k][0] + np.array([rng.uniform(-.2, .2) for _ in range(3)]) for k in rng.sample(keys, n)]; G = {}
             for k in keys: G.setdefault(int(np.argmin([np.linalg.norm(Q[k][0] - q) for q in sd])), []).append(k)
@@ -210,6 +210,13 @@ def contacts(bigs, tol=.035):
                 if bigs[i]['p'] == bigs[j]['p'] and np.min(np.linalg.norm(S[i][:, None] - S[j][None], axis=2)) < .02: nb[i].add(int(j)); nb[j].add(i)
             elif touch(i, j, t) or touch(j, i, t): nb[i].add(int(j)); nb[j].add(i)
     return nb
+def hold(H, big, nb):
+    """whatever touches nothing that stands is tied to the nearest thing that does"""
+    ok = reach_ok(big, nb, H.parts); _R.clear(); lo, hi = [np.array([np.min([np.min(np.array(c), axis=0) if len(c) else 0 for c in [f['v'] for f in b['faces']]], axis=0) for b in big]), np.array([np.max([np.max(np.array(f['v']), axis=0) for f in b['faces']], axis=0) for b in big])]; good = np.nonzero(ok)[0]; far = []
+    for i in range(len(big)):
+        if ok[i]: continue
+        d = np.linalg.norm(np.maximum(0, np.maximum(lo[good] - hi[i], lo[i] - hi[good])), axis=1); j = int(good[np.argmin(d)]); far.append(float(d.min())); nb[i].add(j); nb[j].add(i)
+    if far: print('  tied to the nearest thing: %d chunks, the farthest %.2f m away' % (len(far), max(far)))
 def shade(H, faces, R=1.5, rays=22):
     """ambient occlusion + lamplight per vertex of the big faces (in the straight house, before the warp)"""
     P, N = [], []
@@ -260,7 +267,7 @@ def build(H, out):
     def ext(fs): a = np.array([W(p) for f in fs for p in f['v']]); return a.min(0), a.max(0)
     for b in big:
         lo, hi = ext(b['faces']); b['c'] = V(*[round(float(x), 4) for x in (lo + hi) / 2]); b['lo'], b['hi'] = lo, hi
-    A = np.array([b['c'] for b in big]); lo, hi = V(*A.min(0)), V(*A.max(0)); big.sort(key=lambda b: morton(b['c'], lo, hi)); nb = contacts(big); t1 = time.time()
+    A = np.array([b['c'] for b in big]); lo, hi = V(*A.min(0)), V(*A.max(0)); big.sort(key=lambda b: morton(b['c'], lo, hi)); nb = contacts(big); hold(H, big, nb); t1 = time.time()
     shade(H, [f for b in big for f in b['faces']]); t2 = time.time()
     I, B, S = Mesh(), Mesh(), Mesh(); mb, ms, si = [], [], 0; r3 = lambda a: [round(float(x), 3) for x in a]
     for i, b in enumerate(big):
