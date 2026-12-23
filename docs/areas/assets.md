@@ -25,4 +25,6 @@ scene.add(bell.root);   bell.tick(dt);   bell.hit(point, dir, power);
 ## 1. Puzzle parts
 | id | size (w h d) | triangles HIGH / LOW | what it does | wire |
 |---|---|---|---|---|
-| `bell` | 2.2 x 2.7 x 0.9 | 9.4k / 3.4k | hit the bell or the cord: it swings, the clapper strikes, its snow falls off | `out` on while it swings (about 9 s); `in` rings it. It calls `bell` per strike (no recorded bell in `audio/` yet) |
+| `bell` | 2.2 x 2.7 x 0.9 | 9.4k / 3.4k | hit the bell or the cord: it swings, the clapper strikes, its snow falls off | `out` on while it swings (about 9 s); `in` rings it. Sound `pu_bell` per strike |
+| `key` | 1.4 x 1.8 x 1.4 | 12.2k / 3.8k | every hit winds it a quarter turn (4 = full), eight lamps show what is left, it runs down click by click | `out` on while wound, 3 s per quarter; `in` winds it full. `charge` 0..1. Sounds `mech_lever`, `metal_ping` |
+| `plate` | 2.1 x 0.4 x 2.2 | 12.9k / 4k | stand on the gingerbread man: he sinks, lamps and buttons light. Too many hits and only the biscuit breaks | game calls `press(true / false)`, `over(localPoint)` says if somebody is on it; `out` on while down. Sounds `pad_latch`, `pad_rel`, `ck_crunch` |
