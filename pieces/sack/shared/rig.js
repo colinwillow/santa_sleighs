@@ -51,6 +51,8 @@ export class Rig {
   on(bone, o = {}) { const p = new Paint(this, bone.isObject3D ? bone : this.b[bone], o); this.parts.push(p); return p; }
   /* a soft or torn sheet, written in the space of bone `at` */
   sheet(at, d) { const bone = at.isObject3D ? at : this.b[at], g = slab(d); this.parts.push({ bone, sheet: g, w: d.w, opt: { ink: d.ink } }); return this; }
+  /* a round or odd shape (tube, ring) in the root's space, bent by several bones: w(x, y, z) -> [[bone, weight], ...] */
+  skin(geo, o, w, hex = W) { const p = new Paint(this, this.root, o).add(geo, hex, o), g = p.g[0], q = g.attributes.position; g.par = Array.from({ length: q.count }, (_, i) => [q.getX(i), q.getY(i), q.getZ(i)]); this.parts.push({ bone: this.root, sheet: g, w, opt: o }); return this; }
   /* a pool of small loose things: n copies, thrown with .put(position, velocity, { spin, life, grow }) */
   pool(name, n, fn, o = {}) { const L = []; if (this.q === 'LOW') n = Math.ceil(n / 2); for (let i = 0; i < n; i++) { const b = this.bone(name + i); fn(this.on(b, o), i); L.push({ b, on: 0, p: new THREE.Vector3(), v: new THREE.Vector3(), s: new THREE.Vector3(), life: 0, k: 1 }); }
     const P = { L, at: 0, g: o.g ?? 9.8, drag: o.drag ?? .2, bounce: o.bounce ?? .35, r: o.r ?? .01, put: (p, v, q = {}) => { const e = L[P.at++ % L.length]; e.on = 1; e.p.set(...p); e.v.set(...v); e.s.set(...(q.spin || [0, 0, 0])); e.b.rotation.set(...(q.rot || [0, 0, 0])); e.life = e.full = q.life ?? 1; e.k = q.k ?? 1; e.grow = q.grow || 0; e.b.scale.setScalar(e.k); }, clear: () => { for (const e of L) { e.on = 0; e.b.scale.setScalar(HID); } } }; this.pools.push(P); return P; }

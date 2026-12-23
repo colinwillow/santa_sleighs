@@ -1,0 +1,9 @@
+// One thing from the rooms, on its own, lit by whatever scene it stands in. build(P) adds the prop(s); opts.tick(P, t, dt, state) moves it.
+import { Parts, THREE, sceneMeshes } from './core.js';
+import { Bits } from './light.js';
+export function single(ctx, build, { moves = [], play = null, tick = null } = {}) { const P = new Parts({ low: ctx?.quality === 'LOW' }); build(P); P.finish(); const root = new THREE.Group(), M = sceneMeshes(P), bits = new Bits(40), st = {}; root.add(M.group, bits.mesh); let t = 0; const things = P.props.filter(p => p.name !== 'shell'), fwd = new THREE.Vector3(0, 0, -1);
+  const brk = (p, d, k) => { P.smash(p, d, k); bits.puff([p.at[0], .5, p.at[2]], 16, { size: .035, life: 1.2, color: p.stuff === 'paper' ? 0xe04a4a : p.stuff === 'cloth' ? 0xf0e4d0 : 0xc89868, v: 1.6, up: 2, g: 3, drag: 1.4 }); };
+  return { root, parts: P, moves: [...moves, 'BREAK', 'MEND'], play(m) { if (m === 'BREAK') { const p = things.find(p => !p.broken && p.hp < 99); if (p) brk(p, new THREE.Vector3(.4, 0, -.5), 1); } else if (m === 'MEND') { P.fix(); st.mend = true; } else play && play(m, st, P); },
+    hit(pt, d = fwd, k = 1) { const p = P.nearest(pt, 1.5); if (!p) return null; bits.puff([pt.x, pt.y, pt.z], 6, { size: .025, life: .5, color: 0xffc070, k: 1.4, v: 1.2, up: 1, g: 4 }); p.hp -= k; P.shove(p, d, k); if (p.hp <= 0) brk(p, d, k); return p.name; },
+    tick(dt) { t += dt; M.uniforms.uT.value = t; tick && tick(P, t, dt, st); P.tick(dt); bits.tick(dt); },
+    solids: things.filter(p => p.solid).map(p => { const [w, h, d] = p.solid, c = Math.abs(Math.cos(p.ry)), s = Math.abs(Math.sin(p.ry)), X = (w * c + d * s) / 2, Z = (w * s + d * c) / 2; return { min: [p.at[0] - X, 0, p.at[2] - Z], max: [p.at[0] + X, h, p.at[2] + Z] }; }), dispose() { M.dispose(); bits.dispose(); } }; }
