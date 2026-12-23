@@ -6,6 +6,8 @@ Check them: `node pieces/oldtown/_town/shot.mjs <id> out.jpg [views|all] [MOVE:s
 | id | size | triangles (LOW: no ink) | draws | moves |
 |---|---|---|---|---|
 | oldtown-market | 30 x 30 | 122k (about 75k) | 24 | NEXT STRING, WAKE ALL, DARK, GATES, SMASH A STALL |
+| oldtown-toy-alley | 18 x 30 | 66k (about 42k) | 9 | SOMEBODY COMES, PULL THE BLIND, TIP THE CART, GATES |
+| oldtown-clock-steps | 24 x 24 | 58k (about 39k) | 9 | SET IT RIGHT, WRONG AGAIN, GATES |
 
 ## 1. The abandoned Christmas market
 - **The idea:** the dead thing in the middle is a giant CHRISTMAS PYRAMID (old folk craft: candle heat turns a fan). So light = warmth = motion, one rule for the whole place. Each relit string makes the fan turn faster; the first throws the snow off its blades. With all four, the candles catch one by one, the windows wake, the decks turn, the core's doors open and a present rides out on a tray.
@@ -17,10 +19,25 @@ Check them: `node pieces/oldtown/_town/shot.mjs <id> out.jpg [views|all] [MOVE:s
 - Weak: snow edges are coarse close up; the bulbs are flat at arm's length; `HIT` in the showroom aims from outside, so it just does the next thing; 2k triangles over the 120k budget on HIGH.
 - Sounds: none chosen yet.
 
+## 2. The toy shop's back alley
+- **One rule: the shop is shy.** A round brass window in the corner turret watches. Its look is the only strong light, with sharp shadows. While it sees somebody the parcel belt stands still; out of its sight for 6.5 s it dozes, the fairy lights come out and the belt brings parcels down the slide into a cart (6 to a load, 12 in all). Tip the cart: they are yours.
+- **Two ways to win:** hide (behind the van, behind the crates at the south mouth, on the dock, anywhere in the north leg) or pull its blind: the red cord left of the eye, a shot is enough, 17 s of peace. A shot in the eye shuts it for 6 s and makes it cross.
+- **For the game:** call `see([[x, y, z], ...])` every frame with everybody who counts; it returns whom it looks at (`watching`). Being lit up is also a warning to the other side. `state()` has the cart's count.
+- **Heights:** crates (east) to the iron balcony (3.1), a plank across the yard in plain sight (3.3), the belt (3.4 to 4.2), the dock's canopy (4.3), which ends at the cord.
+- Dog-leg: no line runs from mouth to mouth (south x -6, north x 6). Gates start shut.
+- Weak: a lot of brick; the north leg has the least to look at; the slide's end pokes over the cart.
+
+## 3. The clock tower steps
+- **The stair is the clock.** Twelve steps slide out of the tower's wall, one per hour, each with its lamp and its lamp on the dial. The clock runs backwards: at the strike all twelve shoot out, stay 1.2 s, then the lowest slides back in, one every 0.45 s, then the wall is bare for 1.4 s. Wait at the foot, run at the strike, don't stop: a runner who starts 0.8 s late makes it, 1.3 s late falls.
+- **On the ledge** (7.1 m) a crowbar is jammed in the gears; it can only be hit from up there. Out it flies: the hands swing to twelve, the stair stays out, the bell strikes five times, figures parade over the dial, the windows wake, and the great doors open: a third way out, north, straight through the tower. `WRONG AGAIN` undoes it.
+- **In a fight:** a shot at the dial moves the clock one tick, so somebody below can pull a step from under a climber. Two porch roofs on the east side (3.1, up by the crates) look straight at the stair. Frozen fountain as cover in the middle.
+- Steps are solids `step1`..`step12` with `gone`. The step height is 0.54, under the game's own step-up (0.55), so nobody has to jump.
+- Weak: the parade (14 m up) is easy to miss from close by; the ledge looks onto the backs of roofs.
+
 ## The kit in `_town/` (Old Town only)
 - `sheet.webp`: one painted sheet of 16 surfaces, tiled by mirroring in the shader, so any beam or wall can use it without seams. `houses.js`: crooked house fronts from a few numbers.
-- Bulb light is baked per vertex into six channels and switched by uniforms: no real lamps, any number of bulbs, same cost.
+- Bulb light is baked per vertex into six channels and switched by uniforms: no real lamps, any number of bulbs, same cost. `townLook({ beam: true })` adds ONE moving light with shadows from 8 boxes, worked out in the shader (no shadow map).
 - Everything that moves or breaks in a place is one mesh; only the changed parts are rewritten.
 
 ## Pictures used: 2 of 4 (the market concept, the sheet)
-## Next: the toy shop's back alley, the clock tower steps, the snowed-under tram stop, the bridge of shops
+## Next: the snowed-under tram stop, the bridge of shops

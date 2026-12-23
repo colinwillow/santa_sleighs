@@ -4,6 +4,7 @@
 |---|---|---|---|---|
 | `suburbs-dead-end` THE DEAD END | 36 x 36 m | about 120k HIGH (+ 5k of showroom-only firs), about 95k LOW with those firs | 17 to 20 HIGH, 11 LOW | OPEN, SNOWBALL WAR, RESET |
 | `suburbs-back-gardens` THE BACK GARDENS | 24 x 30 m | about 80k HIGH (+ 3k showroom-only firs), about 55k LOW | about 20 to 25 HIGH, 13 LOW | WAKE THE TRAMPOLINE, WASHING, SHED, RESET |
+| `suburbs-school-yard` THE SCHOOL YARD | 30 x 30 m | about 71k HIGH, about 57k LOW | about 21 to 26 HIGH, 12+ LOW | STOMP THE SEESAW, SNOWBALL, RESET |
 
 Measured headless with `_lib/look.mjs`, which prints cost and the walk check. Not checked on a phone.
 
@@ -22,10 +23,16 @@ Measured headless with `_lib/look.mjs`, which prints cost and the walk check. No
 - A hit snaps a garment off the line, it lands and stands stiff; a second hit shatters it. The shed opens when hit; inside is loot.
 - Solids change here too: the shed door goes.
 
+## THE SCHOOL YARD
+- **The war left standing.** Two breakable forts, two ranks of bucket-helmet snowmen (red and green scarves; first hit takes the head, second the rest). Mouths: 12 m street south, 6 m gate west, both open.
+- **The find.** The seesaw is loaded. `hit()` near `spots.seesaw` (or call `play` when somebody lands there): the great snowball flies into the bell, the porch sheds its snow and a present, the clock goes from five to twelve to twelve. Shooting the bell does the same without the ball.
+- **The light idea.** The clock face lights the battlefield.
+- Sounds to use: none in `audio/` was checked for a bell; `br_snow_*` for forts and snowmen.
+
 ## Shared, in `_lib/`
 - `sub.js`: the builder and ONE material over `sheet.webp` (32 painted layers in one array texture, packed by `pack.py`). Lamps are baked per vertex in three dials: lamps, gap, mint.
 - `parts.js`: `house()` (front, windows, door, porch all options, so fronts swap in one call), fir, bare, fence, heap, shrub, mailbox, bin, lantern, bulbs, woodpile, kennel.
-- `live.js`: snow chunks, snowfall, smoke, `solidRect`.
+- `live.js`: `Blocks` + `blockWall` (walls that knock apart and update `solids`), snow chunks, snowfall, smoke, `solidRect`.
 - `node pieces/suburbs/_lib/look.mjs dead-end out.jpg front,game,fort [MOVE@1,2,3] [--time DAY] [--q LOW]`: pictures from INSIDE the place, about 5 s. `game` views copy the follow camera. It also floods the floor from the first mouth and lists spots nobody can walk to.
 
 ## Choices, dropped
@@ -37,4 +44,4 @@ Measured headless with `_lib/look.mjs`, which prints cost and the walk check. No
 - Bulbs are visibly faceted up close; smoke is lumpy. The wagon does not react to hits beyond a snow puff.
 
 ## Next
-The school yard, the overdone garage.
+The overdone garage.

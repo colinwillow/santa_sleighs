@@ -111,6 +111,8 @@ const SHAPES = {
   flash: () => burst(9, .42, 0xffd873, 0xff7418, 1.25),
   pepper: () => burst(8, .46, 0xffc9c4, 0xd8142c, 1.1),
   frost: () => burst(6, .26, 0xf2f7ff, 0x86a4ff, 1.4),
+  /* the smear a swing leaves: a fat crescent in the y,z plane, thick where the head is now, gone at the tail. 1 = the head's distance from the hand */
+  smear: () => { const v = [], n = 12, P = (i, k) => { const u = i / n, a = -u * 1.9, r = k ? 1.12 - .02 * u : 1.12 - .42 * (1 - u) * (1 - u) - .02 * u; return [0, Math.cos(a) * r, Math.sin(a) * r]; }; for (let i = 0; i < n; i++) for (const q of [[P(i, 0), P(i, 1), P(i + 1, 1), P(i + 1, 0)], [P(i, 0), P(i + 1, 0), P(i + 1, 1), P(i, 1)]]) v.push(...q[0], ...q[1], ...q[2], ...q[0], ...q[2], ...q[3]); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); return [g, 0xfff1dc, 0xffd9b0, 1]; },
   gold: () => { const v = [], P = (a, r) => [Math.cos(a) * r, Math.sin(a) * r, 0]; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, L = i % 2 ? .45 : 1; for (const z of [.1, -.1]) for (const m of [1, -1]) { const q = [[0, 0, z], P(a + m * Math.PI / 8, .16), P(a, L)]; if (m * z < 0) q.reverse(); v.push(...q[0], ...q[2], ...q[1]); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); return [g, 0xffe08a, 0xffb02e, 1.5]; },
   ice: () => { const g = new THREE.ConeGeometry(.5, 1, 5, 1); g.rotateX(Math.PI / 2).translate(0, 0, .5); return [g, 0xeaf3ff, 0x7f9cf0, 1.1]; },
   leaf: () => burst(7, .4, 0xe9ffd2, 0x3f9a55, 1.3),
@@ -154,5 +156,5 @@ export function weapon(ctx, R, { floor, lift = -floor, moves, grip, fx, bells = 
     tick(dt) { if (!(dt > 0)) return; s.dt = dt; if (s.next) s.set(s.next); s.t += dt; s.life += dt; R.home(); s.wob *= Math.exp(-4.5 * dt);
       /* recoil is a spring: shots add speed (s.kv), it comes back by itself */
       const n = Math.ceil(dt / .008), h = dt / n; for (let i = 0; i < n; i++) { s.kv += (-420 * s.kick - 26 * s.kv) * h; s.kick += s.kv * h; }
-      const G = R.by.gun; G.position.y += Math.sin(s.life * 1.9) * .003 * sway; G.rotation.x += Math.sin(s.life * 1.9) * .007 * sway; G.rotation.z += Math.sin(s.life * 32) * .1 * s.wob; pose.call(ctl, dt, s); for (const b of bells) b.tick(dt); B.tick(dt); F.tick(dt); },
+      const G = R.by.gun; s.held = !!me.held; G.position.y += Math.sin(s.life * 1.9) * .003 * sway; G.rotation.x += Math.sin(s.life * 1.9) * .007 * sway; G.rotation.z += Math.sin(s.life * 32) * .1 * s.wob; pose.call(ctl, dt, s); for (const b of bells) b.tick(dt); B.tick(dt); F.tick(dt); },
     dispose() { R.dispose(); F.dispose(); } }); me.s = ctl.s = s; return me; }

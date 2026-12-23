@@ -16,10 +16,13 @@ export const SHEETS = {
     sootBrick: [1.7, 0, 0x6e5155], corrugated: [1.5, 0, 0x7a6662], bodge: [1.5, 5, 0x825c4a], dirtySnow: [2.4, 0, 0x988fbb] } },
   indoor: { url: new URL('./indoor.webp', import.meta.url).href, cells: {
     wallPine: [1.1, 0, 0x6c6342], wallBerry: [1.1, 0, 0x974938], floorboards: [1.3, 5, 0x854627], tiles: [1.4, 0, 0xa58968], knit: [.7, 0, 0x935d4c],
-    rug: [1.4, 0, 0x894f34], tartan: [1, 0, 0x724b35], plaster: [2.4, 0, 0xdfb593], panels: [1.3, 0, 0x774027] } } };
+    rug: [1.4, 0, 0x894f34], tartan: [1, 0, 0x724b35], plaster: [2.4, 0, 0xdfb593], panels: [1.3, 0, 0x774027] } },
+  ground: { url: new URL('./ground.webp', import.meta.url).href, cells: {
+    powder: [5, 0, 0xb6aeeb], trodden: [3.2, 0, 0x9998dd], slush: [3.6, 0, 0x7d6c95], cobbles: [2.4, 0, 0x7e6d99], street: [4.5, 0, 0x5a5d86],
+    rink: [4.5, 0, 0x80a2bc], slabs: [2.4, 0, 0x877498], mud: [2.8, 0, 0x6a546a], winterGrass: [2.6, 0, 0x9c97be] } } };
 const COLS = 4, CELL = 512, WHERE = {}, live = new Map();
 for (const [s, d] of Object.entries(SHEETS)) Object.keys(d.cells).forEach((n, i) => { WHERE[n] = { sheet: s, layer: i, m: d.cells[n][0], rows: d.cells[n][1] }; });
-export const NAMES = Object.keys(WHERE);
+export const NAMES = Object.keys(WHERE), where = n => WHERE[n], sheetTexture = n => sheet(n).t;
 
 /* ---- one texture array per sheet: real repeat and real mips, no bleeding. Loaded once, on first use */
 function sheet(name) {
