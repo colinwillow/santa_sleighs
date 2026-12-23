@@ -1,10 +1,12 @@
 {
- "big-bulb-eel": "66f2ef66",
+ "big-bulb-eel": "9584c629",
  "big-ornament-spider": "5871047c",
+ "big-stove-brute": "1c026a95",
  "kit-basics": "bd62416f",
  "kit-look": "d28910b3",
  "kit-present": "0b2d328f",
- "naughty-furnace": "2da3f6f8",
+ "naughty-furnace": "faf8defc",
+ "naughty-tinselwhip": "6354720c",
  "nice-gatling": "7caecc74",
  "nice-ornament": "c58efa72",
  "nice-shotgun": "857133f2",
@@ -15,5 +17,7 @@
  "surfaces-main": "6bcaee7c",
  "surfaces-naughty": "ee6a5eb7",
  "surfaces-signs": "49928e9c",
- "toy-driller": "3672545d"
+ "toy-driller": "ad00d755",
+ "toy-jack": "a74b4708",
+ "toy-mice": "d30454d6"
 }
