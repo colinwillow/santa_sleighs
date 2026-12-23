@@ -1,16 +1,19 @@
 // THE BULB EEL. A string of giant fairy lights that slithers. The head is a mains plug: two flat prongs above, the earth pin below, a jaw between. The tail is the socket:
 // it bites its own tail and the circuit closes. The lit bulbs ARE its life: every hit pops the nearest one; when the last goes dark it is only a cable.
-import { THREE, C, M, Rig, Bits, Lumps, approach, clamp, expose } from '../_lib/rig.js';
+import { THREE, C, M, Rig, Bits, Lumps, shard, approach, clamp, expose } from '../_lib/rig.js';
 import { span, ease, settle } from '../../_kit/kit.js';
 const N = 22, SEG = .185, RAD = .08, HUES = [0xff3a2c, 0xffb030, 0x4ae07a, 0x6fb4ff], BULB = Array.from({ length: 10 }, (_, i) => 2 + i * 2), L = N * SEG;
 
-function build(q) { const rig = new Rig(23), eye = rig.lamp('eye', 0x3cf59a), arc = rig.lamp('arc', 0xbfe6ff), mouth = rig.lamp('mouth', 0xffb347), lamps = BULB.map((_, i) => rig.lamp('bulb' + i, HUES[i % 4]));
+const PI2 = Math.PI * 2;
+function build(q) { const rig = new Rig(23, q === 'FAR' ? .1 : 0), eye = rig.lamp('eye', 0x3cf59a), arc = rig.lamp('arc', 0xbfe6ff), mouth = rig.lamp('mouth', 0xffb347), lamps = BULB.map((_, i) => rig.lamp('bulb' + i, HUES[i % 4]));
   for (let i = 0; i < N; i++) { const p = rig.part('seg' + i), k = .72 + .38 * Math.sin(Math.min(1, (i + 1.5) / 9) * Math.PI / 2), r = RAD * k;
     /* two cloth-wrapped wires twisted round each other: each link is one half turn */
     for (const s of [0, Math.PI]) p.tube([-.16, .1, .36, .62, .88, 1.14].map(u => [Math.cos(s + u * Math.PI) * r * .62, Math.sin(s + u * Math.PI) * r * .62, u * SEG]), r * .66, { m: s ? M.green : M.iron, gain: s ? 2 : 1.5, seg: 5, sides: 6, tile: .4, tint: s ? 0xffffff : 0xa8c0b8 });
     if (i % 5 === 3) p.snow(r * 1.7, SEG * 1.2, .035, { at: [0, r * 1.05, SEG / 2], n: 8, over: .012, drip: .06 }); }
   BULB.forEach((s, i) => { const d = i % 2 ? 1 : -1, b = rig.part('bulb' + i, 'seg' + s, [d * RAD * .7, RAD * .55, SEG / 2], [0, 0, -d * 1.02]), h = new THREE.Color(HUES[i % 4]).lerp(new THREE.Color(0x707088), .45); b.lathe([[.05, -.03], [.062, .0], [.062, .0], [.058, .075], [.07, .08], [.07, .1], [.0, .1]], { m: M.iron, seg: 9, gain: 1.5 });
-    b.lathe([[.05, .095], [.05, .1], [.088, .15], [.094, .2], [.078, .27], [.042, .345], [.012, .385], [0, .39]], { m: M.glass, seg: 9, uv: [2, 1], tint: h, gain: .5, lamp: lamps[i].idx }); });
+    b.lathe([[.05, .095], [.05, .1], [.088, .15], [.094, .2], [.078, .27], [.042, .345], [.012, .385], [0, .39]], { m: M.glass, seg: 9, uv: [2, 1], tint: h, gain: .5, lamp: lamps[i].idx }); 
+    /* what is left of a popped bulb: the cap with a crown of dark broken glass */
+    const st = rig.part('stub' + i, 'seg' + s, [d * RAD * .7, RAD * .55, SEG / 2], [0, 0, -d * 1.02]); st.lathe([[.05, -.03], [.062, .0], [.062, .0], [.058, .075], [.07, .08], [.07, .1], [.0, .1]], { m: M.iron, seg: 7, gain: 1.1 }); for (let k = 0; k < 6; k++) { const a = k * PI2 / 6, H = [.2, .1, .26, .13, .17, .08][k]; st.geo(new THREE.ConeGeometry(.045, H, 3).translate(0, H / 2, 0), { m: M.coal, gain: .9, flat: true, at: [Math.sin(a) * .06, .085, Math.cos(a) * .06], rot: [Math.cos(a) * .3, a, -Math.sin(a) * .3], scale: [1, 1, .5] }); }});
   /* the tail: the socket */
   const t = rig.part('tail', 'seg0', [0, 0, 0]); t.lathe([[.0, -.16], [.075, -.16], [.1, -.15], [.1, -.15], [.105, -.03], [.105, -.03], [.07, .03], [.05, .05]].map(([r, y]) => [r, y]).reverse().map(p => [p[0], -p[1]]), { m: M.red, seg: 10, rot: [-Math.PI / 2, 0, 0] }).ring(.1, .016, { m: M.brass, at: [0, 0, -.15], seg: 12, rows: 5 }); for (const s of [1, -1]) t.box(.022, .06, .01, { m: M.coal, at: [s * .038, .01, -.163], bevel: 0, tint: 0x303040, ink: false });
   /* the head: a plug with a jaw. Its pivot is the end of the neck, it looks along +z */
@@ -20,7 +23,7 @@ function build(q) { const rig = new Rig(23), eye = rig.lamp('eye', 0x3cf59a), ar
   const J = rig.part('jaw', 'head', [0, -.02, .09]); J.box(.36, .1, .36, { m: M.red, at: [0, -.05, .19], bevel: .035, taper: [1.08, 1.04], gain: .8 }).box(.38, .035, .08, { m: M.brass, at: [0, -.03, .34], bevel: .01 }).geo(new THREE.ConeGeometry(.036, .2, 7), { m: M.brass, gain: 1.7, at: [0, .0, .46], rot: [Math.PI / 2 - .5, 0, 0], uv: [1, 1] }).box(.26, .02, .26, { m: M.glass, at: [0, .004, .17], bevel: 0, lamp: mouth.idx, tint: 0x7a4020, ink: false }); J.cyl(.045, .045, .42, { m: M.brass, at: [0, .01, .0], rot: [0, 0, Math.PI / 2], seg: 8 });
   /* the arcs of the short circuit: jagged strips across the ring */
   for (let i = 0; i < 4; i++) { const p = rig.part('arc' + i), P = []; for (let k = 0; k <= 9; k++) P.push([(k / 9 - .5) * 1.16, k % 9 ? (rig.rnd() - .5) * .3 : 0, k % 9 ? (rig.rnd() - .5) * .22 : 0]); p.patch(9, 1, (u, v) => { const k = Math.round(u * 9), a = P[k], w = .028 * (1 - Math.abs(u - .5)); return [a[0], a[1] + (v - .5) * w * 2, a[2]]; }, { m: M.glass, lamp: arc.idx, ink: false }); }
-  const sp = new Lumps(rig, 'bit', 20, (p, i) => i % 2 ? p.geo(new THREE.IcosahedronGeometry(.045, 0), { m: M.snow, flat: true, scale: [1, .75, 1.1], ink: .35 }) : p.geo(new THREE.TetrahedronGeometry(.045), { m: M.glass, flat: true, tint: HUES[(i >> 1) % 4], ink: .3, lamp: arc.idx }));
+  const sp = new Lumps(rig, 'bit', 20, (p, i) => i % 2 ? shard(p, i, .5) : p.geo(new THREE.TetrahedronGeometry(.045), { m: M.glass, flat: true, tint: HUES[(i >> 1) % 4], ink: .3, lamp: arc.idx }), { powder: .05 });
   rig.finish({ ink: .011, quality: q, radius: 4, center: [0, .6, 0] }); return { rig, eye, arc, mouth, lamps, sp }; }
 
 export async function make(ctx = {}) {
@@ -56,8 +59,8 @@ export async function make(ctx = {}) {
         for (let i = 0; i < N; i++) { const o = segs[i], A = P[i], B = P[i + 1]; o.position.copy(A); o.rotation.set(-Math.asin(clamp((B.y - A.y) / SEG, -1, 1)), Math.atan2(B.x - A.x, B.z - A.z), 0, 'YXZ'); }
         const n = N - 1, fy = mode === 'SHORT' ? .12 : 0; hy = approach(hy, (['COIL', 'SHORT'].includes(mode) ? yaw[n] + fy : yaw[n] * .35) + Math.sin(T * 1.3) * .08, 14, dt); hp2 = approach(hp2, mode === 'BITE' && t > .62 && t < 1.15 ? -.3 : mode === 'ALERT' ? .02 : pit[n] * .3, 14, dt); b.head.position.copy(P[N]); b.head.position.y = Math.max(mode === 'SHORT' ? .1 : .16, P[N].y); b.head.rotation.set(-hp2 + hurt * .3 * Math.sin(T * 40), hy, Math.sin(T * 2.2) * .05 + hurt * twist * .3, 'YXZ'); b.jaw.rotation.x = jaw; }
       eye.set(eyeK * (T % 3.1 < .1 ? .1 : 1)); mouth.set(jaw * 2.4); arc.set(arcK ? 3 : hurt);
-      for (let i = 0; i < 10; i++) { let l = base + .5 * Math.sin(T * 2.4 + i * 1.9); if (chase) l = .15 + 2.2 * Math.pow(.5 + .5 * Math.sin(i * 1.25 - T * (10 + 16 * chase)), 3); if (dead) l = t < .1 + (9 - i) * 0 + i * .06 ? 1.6 * (Math.sin(T * 70 + i) > -.3 ? 1 : .2) : 0; lit[i] = approach(lit[i], live[i] > 0 ? Math.max(0, l) : 0, 26, dt); lamps[i].set(lit[i] * 1.15); if (b['bulb' + i].parent === segs[BULB[i]]) b['bulb' + i].scale.set(1, live[i] > 0 ? 1 : .24, 1); }
+      for (let i = 0; i < 10; i++) { let l = base + .5 * Math.sin(T * 2.4 + i * 1.9); if (chase) l = .15 + 2.2 * Math.pow(.5 + .5 * Math.sin(i * 1.25 - T * (10 + 16 * chase)), 3); if (dead) l = t < .1 + (9 - i) * 0 + i * .06 ? 1.6 * (Math.sin(T * 70 + i) > -.3 ? 1 : .2) : 0; lit[i] = approach(lit[i], live[i] > 0 ? Math.max(0, l) : 0, 26, dt); lamps[i].set(lit[i] * 1.6); if (b['bulb' + i].parent === segs[BULB[i]]) { const on = live[i] > 0; b['bulb' + i].scale.setScalar(on ? 1 : 1e-4); b['stub' + i].scale.setScalar(on ? 1e-4 : 1); if (!on && Math.floor(T * 2.6 + i * .37) !== Math.floor((T - dt) * 2.6 + i * .37)) { b['stub' + i].getWorldPosition(v).applyMatrix4(im.copy(rig.root.matrixWorld).invert()); sp.fx.smoke([v.x, v.y + .12, v.z], 1, { hex: 0x4a4066, size: .055, speed: .35 }); } } }
       for (let i = 0; i < 4; i++) { const a = b['arc' + i]; if (arcK && mode === 'SHORT' && Math.sin(T * 47 + i * 2.1) > -.35) { const j = Math.floor(T * 24) * 2.399 + i * .8; a.position.set(0, .12 + .05 * i, 0); a.rotation.set(j * 3, j, 0, 'YXZ'); a.scale.set(1, 1, 1); } else a.scale.setScalar(1e-4); }
       if (mode === 'SLITHER' && Math.floor(T * 9) !== Math.floor((T - dt) * 9)) { const i = 3 + Math.floor(rnd() * 12); sp.add([P[i].x, .05, P[i].z], [Math.sign(P[i].x || 1) * 1.1, .8, -.6], { s: .7, life: .4 }); } },
-    solids: [{ min: [-.5, 0, -1.2], max: [.5, .5, 1] }], time() {}, dispose() { rig.dispose(); } };
+    solids: [{ min: [-.5, 0, -1.2], max: [.5, .5, 1] }], time() {}, far(on) { rig.setFar(on, () => build('FAR').rig); }, dispose() { rig.dispose(); } };
   api.tick(1e-3); return expose(api); }
