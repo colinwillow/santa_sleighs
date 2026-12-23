@@ -34,8 +34,23 @@ NAUGHTY: starCrossed mine tally noCarols coalFace framed candyBones santaOwes
 MARKS: soot oil rustRun scorch cracks dent claws frostCorner frost splat bootL bootR hops crumbs milk wax hand
 Options: `at on spin w flip tint alpha chalk lift`.
 
+GROUND ones (second sheet: `await decalsReady('prints')`): icePuddle icePuddle2 slushPatch meltwater meltCobbles meltGrass hooves snowAngel twigs coalBits scraps
+Tracks that bend along a path: `d.track('sled' | 'tyres' | 'plough', [[x, z], ...], { w })`
+
+## Snow ground on the 6 m grid (showroom `surfaces-ground`)
+```js
+import { ground } from '../../surfaces/ground.js';   await ready('ground');
+const g = ground({ map: ['g . # .', '# # # s', '. o # .', '. t + +'] }); root.add(g.mesh);     // one letter = 6 x 6 m; one draw
+const d = new Decals({ y: g.y }); d.track('sled', [[-9, 0], [0, 2], [9, 1]]); root.add(d.mesh());   // g.y(x, z) = height there; decals drape over it
+```
+`.` deep snow · `#` street (joins its neighbours, runs out at the map's edge) · `+` cobbled square · `=` paved square · `o` frozen pond · `t` trodden · `s` slush · `g` winter grass · `m` mud
+Your own layers on top, metres from the middle: `lay: [{ s: 'trodden', paths: [[[x, z], [x, z]]], w: 1.4 }, { s: 'rink', blobs: [[x, z, r]] }, { s: 'slabs', boxes: [[x0, z0, x1, z1]] }]`, with `dip` and `ridge`.
+Also: `wide` (street, 4.4 m), `bumps` (.07), `size: [cells, cells]` without a map, `origin: [x, z]` (where the middle lies in the world, so chunks made apart meet), `step` (.375; .75 for LOW).
+Everything lies above 0: ice about .01, streets about .04, snow about .12, ploughed edges up to about .5.
+Its surfaces also work on shapes (`new Painted()`, sheet 'ground'): powder trodden slush cobbles street rink slabs mud winterGrass (picture `names_ground.webp`).
+
 ## Numbers
-decals: 33 on 2048 x 1920, 1.1 MB file, 21 MB on the GPU. naughty, indoor: 9 cells each, 0.6 MB, 13 MB (LOW 3).
+decals: 33 on 2048 x 1920, 1.1 MB file, 21 MB on the GPU; prints: 14 on 2048 x 960, 0.6 MB, 10 MB. Ground: 24 x 24 m = 8k triangles, 1 draw (2k on LOW). naughty, indoor, ground: 9 cells each, 0.6 MB, 13 MB (LOW 3).
 main: 20 cells of 512, 1.2 MB file, 28 MB on the GPU with mips (LOW: 256, 7 MB). One texture unit (two with snow on another sheet). One draw per sheet used + ink.
 
 ## Tools
@@ -43,3 +58,14 @@ main: 20 cells of 512, 1.2 MB file, 28 MB on the GPU with mips (LOW: 256, 7 MB).
 
 ## Choices
 A texture array, not an atlas: real repeat and mips, nothing bleeds. Pictures used: 8 of 14.
+
+## Pieces
+| id | shows | triangles | draws |
+|---|---|---|---|
+| surfaces-main | main sheet, a shed | 6.6k | 3 |
+| surfaces-naughty | naughty sheet + scrawls, a hideout | 6.3k | 7 |
+| surfaces-indoor | indoor sheet, corner of a room | 4.8k | 10 |
+| surfaces-signs | every sign and mark | 1.2k | 4 |
+| surfaces-ground | 4 x 4 cells of ground, tracks, puddles | 9k | 3 |
+
+Weak: velvet and shingles repeat visibly on very big areas. Not checked on a phone. 6 pictures left.
