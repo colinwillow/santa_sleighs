@@ -10,7 +10,13 @@ export const SHEETS = {
     brick: [1.7, 0, 0x8f5663], stone: [2.2, 0, 0x7d6681], shingles: [1.8, 0, 0x794c51], gingerbread: [1.6, 0, 0xbb765a],
     snow: [3, 0, 0xafa6e9], brass: [1.2, 0, 0xa76e37], tin: [1.3, 0, 0x7f767f], iron: [1.3, 0, 0x5f5159],
     quilt: [1.1, 0, 0x8d5b4a], velvet: [1.6, 0, 0x7f3135], paperStar: [.55, 0, 0xa05148], paperBell: [.8, 0, 0x695531],
-    paperStripe: [.6, 0, 0xc08b72], ice: [3, 0, 0x7297a5], candy: [.5, 0, 0xc08b72], paint: [1.6, 0, 0xe8e8e8] } } };
+    paperStripe: [.6, 0, 0xc08b72], ice: [3, 0, 0x7297a5], candy: [.5, 0, 0xc08b72], paint: [1.6, 0, 0xe8e8e8] } },
+  naughty: { url: new URL('./naughty.webp', import.meta.url).href, hot: true, cells: {
+    scorched: [1.3, 4, 0x5d4242], rust: [1.4, 0, 0x754642], tornPaper: [1.6, 0, 0x9a685a], coal: [1.3, 0, 0x58506a], slag: [2, 0, 0x655e5e],
+    sootBrick: [1.7, 0, 0x6e5155], corrugated: [1.5, 0, 0x7a6662], bodge: [1.5, 5, 0x825c4a], dirtySnow: [2.4, 0, 0x988fbb] } },
+  indoor: { url: new URL('./indoor.webp', import.meta.url).href, cells: {
+    wallPine: [1.1, 0, 0x6c6342], wallBerry: [1.1, 0, 0x974938], floorboards: [1.3, 5, 0x854627], tiles: [1.4, 0, 0xa58968], knit: [.7, 0, 0x935d4c],
+    rug: [1.4, 0, 0x894f34], tartan: [1, 0, 0x724b35], plaster: [2.4, 0, 0xdfb593], panels: [1.3, 0, 0x774027] } } };
 const COLS = 4, CELL = 512, WHERE = {}, live = new Map();
 for (const [s, d] of Object.entries(SHEETS)) Object.keys(d.cells).forEach((n, i) => { WHERE[n] = { sheet: s, layer: i, m: d.cells[n][0], rows: d.cells[n][1] }; });
 export const NAMES = Object.keys(WHERE);
@@ -29,6 +35,8 @@ let low = false;
 /* await ready() in make(): the picture is there on the first frame. ready('main', 'naughty') for more sheets. { low: true } = half size (7 MB instead of 28), the first call decides */
 export const ready = (...a) => { const o = typeof a[a.length - 1] === 'object' ? a.pop() : null; if (o && o.low) low = true; return Promise.all((a.length ? a : ['main']).map(n => sheet(n).ready)); };
 
+/* sour mint paint and slag shine by themselves */
+export const HOT = '\n totalEmissiveRadiance += diffuseColor.rgb * vec3(.35, .8, .5) * smoothstep(.1, .35, diffuseColor.g - max(diffuseColor.r, diffuseColor.b));';
 /* ---- one material per (sheet, self, snow, side). snow 0..1.5: snow lies on whatever looks up in the world, with a ragged edge */
 const mats = new Map();
 export function surfaceMat({ sheet: s = 'main', self = .16, snow = 0, side = THREE.FrontSide } = {}) {
@@ -45,15 +53,15 @@ export function surfaceMat({ sheet: s = 'main', self = .16, snow = 0, side = THR
     q.fragmentShader = q.fragmentShader.replace('#include <common>', `#include <common>
       uniform sampler2DArray uSurf; varying vec2 vSuv; varying float vLay; varying vec3 vSp; varying float vUp; ${snow ? 'uniform sampler2DArray uMain;' : ''}`).replace('#include <map_fragment>', `
       diffuseColor.rgb *= texture(uSurf, vec3(vSuv, floor(vLay + .5))).rgb;
-      ${snow ? `{ vec3 sn = texture(uMain, vec3((vSp.xz + vSp.y * vec2(.31, .23)) * .4, ${WHERE.snow.layer}.)).rgb; float r = texture(uMain, vec3((vSp.xz + vSp.y * vec2(.31, .23)) * .5, ${WHERE.paint.layer}.)).r;
-        float a = vUp - ${(1 - snow * .45).toFixed(3)} + (r - .8) * 1.3; diffuseColor.rgb = mix(diffuseColor.rgb * (1. - .35 * smoothstep(-.12, 0., a)), sn * 1.25, smoothstep(0., .05, a)); }` : ''}`)
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * ${self.toFixed(3)};`); };
-  m.customProgramCacheKey = () => 'surf' + self + ',' + snow; mats.set(k, m); return m; }
+      ${snow ? `{ vec3 sn = texture(uMain, vec3((vSp.xz + vSp.y * vec2(.31, .23)) * .4, ${WHERE.snow.layer}.)).rgb; vec2 sp = vSp.xz + vSp.y * vec2(.31, .23); float r = texture(uMain, vec3(sp * .17, ${WHERE.paint.layer}.)).r * .6 + texture(uMain, vec3(sp.yx * .55, ${WHERE.paint.layer}.)).r * .4 - (dot(diffuseColor.rgb, vec3(.33)) - .15) * .12;
+        float a = (vLay - floor(vLay + .5) > .1 ? -9. : vUp) - ${(1 - snow * .45).toFixed(3)} + (r - .8) * 1.3; diffuseColor.rgb = mix(diffuseColor.rgb * (1. - .35 * smoothstep(-.12, 0., a)), sn * 1.25, smoothstep(0., .05, a)); }` : ''}`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * ${self.toFixed(3)};${SHEETS[s].hot ? HOT : ''}`); };
+  m.customProgramCacheKey = () => 'surf' + self + ',' + snow + (SHEETS[s].hot ? 'h' : ''); mats.set(k, m); return m; }
 
 /* ---- how a surface is laid on a shape: metres, not 0..1. Faces next to each other in one build run on. Boards follow the long side of a beam; a thin one gets exactly one board */
 const ROUND = { CylinderGeometry: 'uv', ConeGeometry: 'uv', LatheGeometry: 'uv', SphereGeometry: 'uv', TorusGeometry: 'both', TubeGeometry: 'tube' };
 const V = () => new THREE.Vector3(), A = V(), B = V(), D = V(), P = [V(), V(), V()];
-export function lay(geo, name, { m = null, turn = false, at = [0, 0, 0], rot = [0, 0, 0], scale = 1, density = 1 } = {}) {
+export function lay(geo, name, { m = null, turn = false, snow = true, at = [0, 0, 0], rot = [0, 0, 0], scale = 1, density = 1 } = {}) {
   const w = WHERE[name]; if (!w) throw new Error('surfaces: no surface called ' + name + '. There are: ' + NAMES.join(', '));
   const type = ROUND[geo.type], g = geo.index ? geo.toNonIndexed() : geo, p = g.attributes.position, n = p.count, uv0 = g.attributes.uv, out = new Float32Array(n * 2), size = (m || w.m) * (m ? 1 : density), S = Array.isArray(scale) ? scale : [scale, scale, scale];
   const Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), back = Q.clone().invert(), off = V().set(...at).applyQuaternion(back), up = V().set(0, 1, 0).applyQuaternion(back), hash = Math.abs(Math.sin(at[0] * 12.9 + at[1] * 78.2 + at[2] * 37.7) * 43758.5) % 1;
@@ -73,9 +81,9 @@ export function lay(geo, name, { m = null, turn = false, at = [0, 0, 0], rot = [
     A.set(0, 0, 0).setComponent(v, vs); B.set(0, 0, 0).setComponent(k, sg); const us = Math.sign(el(A.cross(B), u)) || 1;
     for (let j = i; j < i + 3; j++) { get(P[0], j); const pu = (el(P[0], u) + el(off, u)) * us / size; out[j * 2] = pu + (w.rows && fitv !== null ? hash * 3.7 : 0);
       out[j * 2 + 1] = fitv !== null ? (fitv + .06 + .88 * (el(P[0], v) - el(lo, v)) / (dim[v] || 1)) / w.rows : (el(P[0], v) + el(off, v)) * vs / size; } }
-  g.setAttribute('uv', new THREE.BufferAttribute(out, 2)); g.setAttribute('surf', new THREE.BufferAttribute(new Float32Array(n).fill(w.layer), 1)); g.userData.sheet = w.sheet; return g; }
+  g.setAttribute('uv', new THREE.BufferAttribute(out, 2)); g.setAttribute('surf', new THREE.BufferAttribute(new Float32Array(n).fill(w.layer + (snow ? 0 : .25)), 1)); g.userData.sheet = w.sheet; return g; }
 
-/* ---- the kit's builder, but a colour may be a surface name. Options on top of at / rot / scale / bevel: m (metres per tile), turn (quarter turn), tint (hex over the picture). new Painted({ density: .3 }) for things in the hand */
+/* ---- the kit's builder, but a colour may be a surface name. Options on top of at / rot / scale / bevel: m (metres per tile), turn (quarter turn), tint (hex over the picture), snow: false (keep this one clear). new Painted({ density: .3 }) for things in the hand */
 export class Painted extends Build {
   constructor({ density = 1 } = {}) { super(); this.density = density; }
   add(geo, s = 0xffffff, o = {}) { const name = typeof s === 'string' ? s : 'paint', g = lay(geo.clone(), name, { ...o, density: this.density }); const lays = g.attributes.surf, from = g.userData.sheet; super.add(g, typeof s === 'string' ? o.tint ?? 0xffffff : s, o);
