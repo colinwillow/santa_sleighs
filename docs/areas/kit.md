@@ -56,8 +56,23 @@ Chipped sharp edges, brush strokes along each shape, plum shadows, brass with mo
 - **WEAPONS, THROWABLES, POWER-UPS** get a target button: a dummy stands on +z, 4.5 m past the piece. A move called FIRE, SHOOT, BURST, THROW ... sends one tracer from `grip.muzzle` to it. A throwable without a THROW move gets a THROW button: the showroom lobs the whole root over and then plays your BOOM / BURST / POP / OPEN move there.
   Want your own bullets to hit it? `make(ctx)`: `if (ctx.target?.on) ctx.target.hit(worldPoint, worldDir, 1)`; `ctx.target.pos()` = the middle of its board. Then the showroom's tracer stays away.
 - **PLACES, HOUSES, INTERIORS, BASES, LAYOUTS** get a walk button: eyes at 1.6 m, stopped by your `solids`, steps up to 45 cm. It starts at `mouths[0]` (`[x, y, z]` or `{ at: [x, y, z] }`), else in front of the piece. Leave door openings out of your solids.
+  Better start: `spots.player[0]` (or `spots.players[0]`), looking at your middle. Solids with `gone: true` don't count; `height(x, z)` is the ground if it isn't flat; the arrow (or space) jumps 2.4 m as in the game.
+- **BUILD** (button in the list): places and houses beside each other on the 6 m grid; add, drag, turn, remove, walk through all of it, copy as text with a link. Pieces are made with `{ build: true, showroom: false, quality: 'LOW' }`. A piece takes `size` rounded up to whole 6 m cells, so keep everything inside that square.
 - `showroom.html?piece=<id>&walk=1`, `&target=1`, `&time=DAY`, `&q=LOW` open it that way.
 - The pictures in the list are made by `node tools/piece_thumbs.mjs` (new and changed pieces only); the KIT worker runs it.
 
 ## Tools
 `node tools/piece_shot.mjs <id> out.jpg [MOVE]`. The `cost` line counts ink, not shadows.
+
+## Handover
+Files: `kit.js` (builder, ink, motion), `parts.js` (snow, rope ...), `fx.js` (spring, breaker, puffs), `paint.js` (the look), `stage.js` (sky, ground, firs, light), `dummy.js`, `build.js`, `showroom.js` + `showroom.html`, `tools/piece_shot.mjs`, `tools/piece_thumbs.mjs`.
+| id | size | triangles | draws | moves |
+|---|---|---|---|---|
+| kit-present | .9 | 3.2k | 5 | OPEN, SHUT |
+| kit-basics | 2.4 | 19k | 15 | BREAK, MEND, LIGHTS |
+| kit-look | 1.5 | 18k | 6 | FIRE |
+
+- Verdicts, filter and last layout live in localStorage under `santa.show.`, only on the phone that made them.
+- Tools must wait for painted sheets (`SHOW.loading()`): until a sheet has loaded its piece is drawn black. `SHOW.step(dt, false)` moves without drawing, far faster.
+- Not checked on a phone: speed of the painted material, of the snowfall, of BUILD with three or more places.
+- Ideas next: brush strokes on long round barrels, a cheaper chain, more sides on round shapes for HIGH only.
