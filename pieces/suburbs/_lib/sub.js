@@ -21,7 +21,7 @@ export function material(tx, U, { side = THREE.FrontSide } = {}) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform highp sampler2DArray uTx; uniform float uNight, uGap, uMint, uTime; varying vec4 vU2; varying vec4 vW2;')
       .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= texture(uTx, vU2.xyz).rgb; vec3 raw = diffuseColor.rgb; diffuseColor.rgb *= vW2.w * mix(1., .74, uNight); float wm = clamp(vW2.x + vW2.y * uGap, 0., 1.) * uNight; diffuseColor.rgb *= mix(vec3(1.), vec3(1.12, .74, .4), wm);')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        float gl = vU2.w; if (gl > 3.) gl = 1.9 * (.62 + .38 * sin(uTime * 2.1 + fract(gl) * 25.)); if (gl < 0.) gl = -gl * uMint;
+        float gl = vU2.w; if (gl > 3.) gl = 1.45 * (.62 + .38 * sin(uTime * 2.1 + fract(gl) * 25.)); if (gl < 0.) gl = -gl * uMint;
         totalEmissiveRadiance += diffuseColor.rgb * .16 + raw * gl * mix(.35, 1., uNight);
         totalEmissiveRadiance += diffuseColor.rgb * uNight * (vec3(1.5, .8, .36) * vW2.x + vec3(2.3, 1.35, .5) * vW2.y * uGap + vec3(.35, 1.7, .85) * vW2.z * uMint);`); };
   m.customProgramCacheKey = () => 'suburbs' + side; return m; }
