@@ -15,10 +15,10 @@ export function rigMat() { if (MAT) return MAT;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aTex; attribute float aLamp; varying vec3 vTex; varying vec3 vLamp;')
       .replace('#include <skinning_vertex>', '#include <skinning_vertex>\n vTex = aTex; vLamp = aLamp < 0. ? vec3(0.) : getBoneMatrix(aLamp)[0].xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tSheet; varying vec3 vTex; varying vec3 vLamp;')
-      .replace('#include <map_fragment>', `{ vec2 g = vTex.xy, f = abs(fract(g * .5) * 2. - 1.); float c = floor(vTex.z + .5); vec3 k = vec3(1.); if (c == 10.) { bool r = fract(vTex.x + vTex.y) < .5; c = r ? 1. : 9.; k = r ? vec3(1.) : vec3(1.12, .98, .78); }
+      .replace('#include <map_fragment>', `vec3 paint; { vec2 g = vTex.xy, f = abs(fract(g * .5) * 2. - 1.); float c = floor(vTex.z + .5); vec3 k = vec3(1.); if (c == 10.) { bool r = fract(vTex.x + vTex.y) < .5; c = r ? 1. : 9.; k = r ? vec3(1.) : vec3(1.12, .98, .78); }
         vec2 u = (vec2(mod(c, 4.), 3. - floor(c / 4.)) + (8. + f * 240.) / 256.) * .25;
-        diffuseColor.rgb *= k * textureGrad(tSheet, u, dFdx(g) * .234, dFdy(g) * .234).rgb; if (!gl_FrontFacing) diffuseColor.rgb *= .3; }`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * (.2 + vLamp);'); };
+        paint = k * textureGrad(tSheet, u, dFdx(g) * .234, dFdy(g) * .234).rgb; diffuseColor.rgb *= paint; if (!gl_FrontFacing) diffuseColor.rgb *= .3; }`)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * .2 + (paint * .8 + .1) * vLamp;'); };
   m.customProgramCacheKey = () => 'bigrig'; return MAT = m; }
 function inkMat(hex) { if (!INK.has(hex)) INK.set(hex, new THREE.MeshBasicMaterial({ color: hex, side: THREE.BackSide })); return INK.get(hex); }
 
