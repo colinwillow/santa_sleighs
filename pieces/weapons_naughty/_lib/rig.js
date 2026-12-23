@@ -2,7 +2,7 @@
 // const R = new Rig(sheet); const p = R.part('door', 'body', [x, y, z]); p.box(...).turn(...); const W = R.finish({ ink }); W.b.door.rotation.y = 1
 import { THREE, inkHull, rng, tex } from '../../_kit/kit.js';
 const CELL = { iron: 0, rust: 1, red: 2, green: 3, brass: 4, copper: 5, wood: 6, leather: 7, dots: 8, stripe: 9, brick: 10, coal: 11, snow: 12, tinsel: 13, tin: 14, rope: 15 };
-const GAIN = { iron: [1.15, 1.2, 1.55], rust: [1.7, 1.6, 1.6], red: [1.25, 1.1, 1.1], green: [1.35, 1.35, 1.35], brass: [1.5, 1.4, 1.2], copper: [1.7, 1.55, 1.5], wood: [2, 1.8, 1.7], leather: [1.7, 1.6, 1.5], dots: [1.15, 1.1, 1.1], stripe: [1.2, 1.2, 1.2],
+const GAIN = { iron: [.5, .52, .78], rust: [1.3, 1.1, 1.1], red: [1.25, 1.1, 1.1], green: [1.35, 1.35, 1.35], brass: [1.5, 1.4, 1.2], copper: [1.7, 1.55, 1.5], wood: [2, 1.8, 1.7], leather: [1.7, 1.6, 1.5], dots: [1.15, 1.1, 1.1], stripe: [1.2, 1.2, 1.2],
   brick: [1.6, 1.4, 1.4], coal: [1.3, 1.25, 1.4], snow: [1.15, 1.15, 1.12], tinsel: [1.5, 1.4, 1.2], tin: [1.35, 1.35, 1.4], rope: [1.4, 1.3, 1.2] };
 const GRAIN = new Set(['wood', 'rope']), SPAN = .3, V = () => new THREE.Vector3(), fold = x => { x = ((x % 2) + 2) % 2; return x > 1 ? 2 - x : x; };
 const cellUV = (surf, u, v) => { const c = CELL[surf] ?? 0; return [((c % 4) + .06 + .88 * u) / 4, 1 - (Math.floor(c / 4) + .06 + .88 * (1 - v)) / 4]; };
@@ -11,14 +11,14 @@ class Part {
   constructor(rig, name, parent, at, rot) { Object.assign(this, { rig, name, parent, at, rot, pos: [], nor: [], uv: [], col: [], glow: [], w2: [], ink: [] }); }
   /* tris: [[a, b, c, edge?, normals?, uvs?]...] in shape space; everything ends up here */
   push(tris, surf, { at = [0, 0, 0], rot = [0, 0, 0], scale = 1, tint = 1, glow = 0, edge = 1.75, ink = 1, skin = null, fit = SPAN } = {}) {
-    const r = this.rig.r, m = new THREE.Matrix4().compose(V().fromArray(at), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), Array.isArray(scale) ? V().fromArray(scale) : V().setScalar(scale)), nm = new THREE.Matrix3().getNormalMatrix(m), g = GAIN[surf] || [1, 1, 1], vary = .92 + r() * .16, T = Array.isArray(tint) ? tint : [tint, tint, tint];
+    const r = this.rig.r, m = new THREE.Matrix4().compose(V().fromArray(at), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), Array.isArray(scale) ? V().fromArray(scale) : V().setScalar(scale)), nm = new THREE.Matrix3().getNormalMatrix(m), g = GAIN[surf] || [1, 1, 1], vary = .92 + r() * .16, E = surf === 'iron' ? 1 + (edge - 1) * 2.4 : edge, T = Array.isArray(tint) ? tint : [tint, tint, tint];
     const bb = new THREE.Box3(); for (const t of tris) for (let k = 0; k < 3; k++) bb.expandByPoint(t[k]); const sz = bb.getSize(V()), S = Math.max(fit, sz.x, sz.y, sz.z) * 1.001, off = [r(), r(), r()], n = V(), e1 = V(), e2 = V(), q = V();
     const axis = sz.x >= sz.y && sz.x >= sz.z ? 'x' : sz.y >= sz.z ? 'y' : 'z', o3 = { x: off[0] * (1 - sz.x / S) - bb.min.x / S, y: off[1] * (1 - sz.y / S) - bb.min.y / S, z: off[2] * (1 - sz.z / S) - bb.min.z / S };
     for (const t of tris) { n.crossVectors(e1.subVectors(t[1], t[0]), e2.subVectors(t[2], t[0])).normalize(); if (n.lengthSq() < .5) continue;
       const ax = Math.abs(n.x), ay = Math.abs(n.y), az = Math.abs(n.z); let u = 'x', v = 'y'; if (ax >= ay && ax >= az) { u = 'z'; } else if (ay >= az) { v = 'z'; } if (GRAIN.has(surf) && v === axis) [u, v] = [v, u];
       for (let k = 0; k < 3; k++) { const p = t[k], N = t[4] ? t[4][k] : n; q.copy(p).applyMatrix4(m); this.pos.push(q.x, q.y, q.z); if (skin) this.w2.push(skin(q, p)); else this.w2.push(0); q.copy(N).applyMatrix3(nm).normalize(); this.nor.push(q.x, q.y, q.z);
         const w = t[5] ? cellUV(surf, fold(t[5][k][0]), fold(t[5][k][1] + off[1])) : cellUV(surf, p[u] / S + o3[u], p[v] / S + o3[v]); this.uv.push(w[0], w[1]);
-        const f = vary * (t[3] ? edge : 1); this.col.push(g[0] * f * T[0], g[1] * f * T[1], g[2] * f * T[2]); this.glow.push(glow); this.ink.push(ink); } }
+        const f = vary * (t[3] ? E : 1); this.col.push(g[0] * f * T[0], g[1] * f * T[1], g[2] * f * T[2]); this.glow.push(glow); this.ink.push(ink); } }
     return this; }
   add(geo, surf, o = {}) { const g = geo.index ? geo.toNonIndexed() : geo, p = g.attributes.position, nn = g.attributes.normal, t = []; for (let i = 0; i < p.count; i += 3) { const a = [0, 1, 2].map(k => V().fromBufferAttribute(p, i + k)); t.push([...a, 0, o.flat ? null : [0, 1, 2].map(k => V().fromBufferAttribute(nn, i + k))]); } return this.push(t, surf, o); }
   /* a chamfered box with chipped (uneven) bevels; taper = [x, z] size of the top against the bottom; lean = [x, z] shift of the top */
@@ -55,10 +55,12 @@ class Part {
 
 const RAMP = (() => { const t = new THREE.DataTexture(new Uint8Array([70, 150, 225, 255]), 4, 1, THREE.RedFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
 export const SHEET = () => tex(new URL('./sheet.webp', import.meta.url).href);
+/* read from afar: every painted surface is pulled more than halfway to its own mean colour (the smallest mip that is still one texel per cell), so big faces stay calm */
+const CALM = `vec4 tx = texture2D(map, vMapUv), mn = textureLod(map, (floor(vMapUv * 4.) + .5) / 4., 8.); diffuseColor *= vec4(mix(mn.rgb, tx.rgb, .42), 1.);`;
 /* the kit's toon look + four glow channels per weapon (vertex attribute aGlow 1..4 picks one): W.glow[0].setRGB(...) */
 function skinMat(glow, self, side) { const m = new THREE.MeshToonMaterial({ side, map: SHEET(), gradientMap: RAMP, vertexColors: true });
   m.onBeforeCompile = s => { glow.forEach((c, i) => { s.uniforms['uG' + i] = { value: c }; }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aGlow; uniform vec3 uG0, uG1, uG2, uG3; varying vec3 vG;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvG = aGlow < .5 ? vec3(0.) : aGlow < 1.5 ? uG0 : aGlow < 2.5 ? uG1 : aGlow < 3.5 ? uG2 : uG3;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vG;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * ${self.toFixed(3)} + vG;`); };
+    s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', CALM).replace('#include <common>', '#include <common>\nvarying vec3 vG;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * ${self.toFixed(3)} + vG;`); };
   m.customProgramCacheKey = () => 'nwpn' + self; return m; }
 
 export class Rig {

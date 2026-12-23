@@ -1,12 +1,12 @@
 // THE ORNAMENT SPIDER. A big bauble on a hook. Its lower half is eight shell slices: each slice IS a claw. Inside, a hub carries eight telescopes (a green sleeve, a brass rod);
 // the claw rides a tin rail. Folded, every part lies inside the ball at its true size. The cap sinks into the ball when it rolls.
-import { THREE, C, M, Rig, Bits, Lumps, Spring, Gait, link2, approach, clamp, expose } from '../_lib/rig.js';
+import { THREE, C, M, Rig, Bits, Lumps, shard, Spring, Gait, link2, approach, clamp, expose } from '../_lib/rig.js';
 import { span, ease, settle } from '../../_kit/kit.js';
 const D = Math.PI / 180, R = .46, N = 8, HIP = [.13, -.14], K = [.9 * R * Math.cos(4 * D), .9 * R * Math.sin(4 * D)], TIP = [R * Math.cos(-80 * D), R * Math.sin(-80 * D)], TH0 = Math.atan2(TIP[1] - K[1], TIP[0] - K[0]), L0 = Math.hypot(TIP[0] - K[0], TIP[1] - K[1]);
 const F0 = Math.hypot(K[0] - HIP[0], K[1] - HIP[1]), A0 = Math.atan2(K[1] - HIP[1], K[0] - HIP[0]), F1 = .25, S1 = .2, STAND = .65, HOOK = [0, 2.62, 0], HANG = 1.72, EYE = 39 * D, HOLE = 23 * D;
 const sph = (r, a, e) => [r * Math.cos(e) * Math.sin(a), r * Math.sin(e), r * Math.cos(e) * Math.cos(a)];
 
-function build(q) { const rig = new Rig(11), amber = rig.lamp('eye', 0xffa838), core = rig.lamp('core', 0xff8a2a), P = rig.part('perch');
+function build(q) { const rig = Object.assign(new Rig(11, q === 'FAR' ? .16 : 0), { thin: true }), amber = rig.lamp('eye', 0xffa838), core = rig.lamp('core', 0xff8a2a), P = rig.part('perch');
   /* the hook it hangs on: a crooked candy cane in the snow (hide it with perch(false): it hangs on anything) */
   P.tube([[.06, -.1, -1.02], [-.03, .8, -1.05], [.03, 1.7, -1.02], [0, 2.4, -.98], [0, 2.78, -.72], [0, 2.88, -.4], [0, 2.8, -.1], [0, 2.66, .02]], .085, { m: M.candy, uv: [12, 1], seg: 26, sides: 8 }).ball(.1, { m: M.brass, at: [0, 2.64, .02], seg: 8, rows: 6 }).snow(.95, .8, .16, { at: [.02, .02, -1], n: 12, drip: .02 }).tube([[0, 2.6, -.9], [0, 2.92, -.7], [0, 2.99, -.42], [0, 2.9, -.14]], .06, { m: M.snow, seg: 8, sides: 6 });
   rig.part('thread').cyl(.012, .012, 1, { m: M.brass, at: [0, -.5, 0], seg: 5, uv: [1, 6] });
@@ -37,7 +37,7 @@ function build(q) { const rig = new Rig(11), amber = rig.lamp('eye', 0xffa838), 
     rig.part('shin' + i, 'rod' + i).box(.066, .05, .36, { m: M.tin, at: [0, 0, .19], bevel: .012, tile: .4 });
     const Q = rig.part('claw' + i, 'shin' + i), at = (u, v, k = 1) => { const e = (11 - 91 * v) * D, x = (u * 2 - 1) * h * (1 - .25 * Math.max(0, v - .75) * 4), rr = R * k * Math.cos(e); return pl(rr * Math.cos(x), R * k * Math.sin(e), rr * Math.sin(x)); };
     Q.patch(3, 8, (u, v) => at(1 - u, v), { m: M.stars, tex: (u, v) => [(22.5 + i * 45 + (.5 - u) * 29) / 60 + .12, (11 - 91 * v) / 60 + .1 + 2] }); Q.patch(2, 6, (u, v) => { const k = u === .5 ? 1 - .15 * Math.sin(Math.min(1, v * 1.25 + .12) * Math.PI) : .995; return at(u, v, k); }, { m: M.red, tint: 0x9a7078, tex: (u, v) => [u, v * 2] }).box(.1, .075, .05, { m: M.brass, at: [0, .004, .1], bevel: .012, lean: 1 }); }
-  const sp = new Lumps(rig, 'bit', 14, (p, i) => i % 2 ? p.geo(new THREE.IcosahedronGeometry(.05, 0), { m: M.snow, flat: true, scale: [1, .75, 1.1], ink: .35 }) : p.box(.035, .02, .07, { m: M.stars, bevel: 0, tint: 0xffe0b0, ink: .4 }));
+  const sp = new Lumps(rig, 'bit', 14, (p, i) => i % 2 ? shard(p, i, .6) : p.box(.035, .02, .07, { m: M.stars, bevel: 0, tint: 0xffe0b0, ink: .4 }));
   rig.finish({ ink: .011, quality: q, radius: 3.2, center: [0, 1.4, 0] }); return { rig, amber, core, sp }; }
 
 export async function make(ctx = {}) {
@@ -90,5 +90,5 @@ export async function make(ctx = {}) {
       body.updateMatrix(); im.copy(body.matrix).invert(); for (let i = 0; i < N; i++) { const f = gait.f[i], l = legW[i], o = (i * 3 % 8) * .035, g = clamp((u * 1.3 - o)), a0 = (22.5 + i * 45) * D, ex = ease(span(g, .0, .5)), sw = ease(span(g, .12, .8)), sl = ease(span(g, .45, 1)), fx = f.x + (l.x - f.x) * l.k, fy = f.y + (l.y - f.y) * l.k, fz = f.z + (l.z - f.z) * l.k;
         v3.set(px + fx, fy, pz + fz).applyMatrix4(im); v3.y -= HIP[1]; let yaw = Math.atan2(v3.x, v3.z) - a0; yaw = clamp(Math.atan2(Math.sin(yaw), Math.cos(yaw)), -.62, .62) * sw; const rr = Math.hypot(v3.x, v3.z) - HIP[0], F = F0 + F1 * ex, Ls = L0 + S1 * sl, [a1, a2] = link2(Math.max(.05, rr), v3.y, F, Ls), air = mode === 'DROP' ? 1 - ease(span(-vy, 1, 4.6)) * .6 : 0, p1 = A0 + (a1 + (.75 - a1) * air - A0) * sw, p2 = TH0 + (a2 + (-1.1 - a2) * air - TH0) * sw;
         b['hip' + i].rotation.y = a0 + yaw; b['sleeve' + i].rotation.x = -p1; b['rod' + i].position.z = F; b['shin' + i].rotation.x = -(p2 - p1); b['claw' + i].position.z = S1 * sl; } },
-    solids: [{ min: [-.5, 0, -.5], max: [.5, 1.3, .5] }], time() {}, dispose() { rig.dispose(); } };
+    solids: [{ min: [-.5, 0, -.5], max: [.5, 1.3, .5] }], time() {}, far(on) { rig.setFar(on, () => build('FAR').rig); }, dispose() { rig.dispose(); } };
   api.tick(1e-3); return expose(api); }

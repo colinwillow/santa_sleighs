@@ -11,7 +11,7 @@ const rand = rng(41), AX = ['x', 'y', 'z'];
 
 /* one painter per bone and layer. o: at, rot, scale, tint (number multiplies, array = rgb), fit ('x'|'y'|'z': that pair of faces shows the whole picture), d = cells per metre */
 class Part {
-  constructor(rig, bone, layer) { this.rig = rig; this.bone = bone; this.layer = layer; }
+  constructor(rig, bone, layer, fat) { this.fat = fat ? new THREE.Matrix4().makeScale(...(Array.isArray(fat) ? fat : [fat, fat, fat])) : null; this.rig = rig; this.bone = bone; this.layer = layer; }
   add(geo, cell, o = {}) {
     const g = geo.index ? geo.toNonIndexed() : geo, p = g.attributes.position, n = p.count, uv = new Float32Array(n * 2), col = new Float32Array(n * 3), lit = this.layer === 'lit';
     if (!g.attributes.normal) g.computeVertexNormals();
@@ -32,6 +32,7 @@ class Part {
         if (lit) { const w = o.flat ? 1 : .78 + .3 * clamp(_n.y * .5 + .5); col[j * 3] = base.r * w; col[j * 3 + 1] = base.g * w; col[j * 3 + 2] = base.b * w; } else for (let z = 0; z < 3; z++) col[j * 3 + z] = tint[z] * sh; } }
     const r = new THREE.BufferGeometry(); r.setAttribute('position', p.clone()); r.setAttribute('normal', g.attributes.normal.clone()); r.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); r.setAttribute('color', new THREE.BufferAttribute(col, 3));
     r.applyMatrix4(M); if (flip) for (const a of Object.values(r.attributes)) for (let i = 0; i < n; i += 3) for (let z = 0; z < a.itemSize; z++) { const t = a.array[(i + 1) * a.itemSize + z]; a.array[(i + 1) * a.itemSize + z] = a.array[(i + 2) * a.itemSize + z]; a.array[(i + 2) * a.itemSize + z] = t; }
+    if (this.fat) r.applyMatrix4(this.fat);
     const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4); for (let i = 0; i < n; i++) { si[i * 4] = this.bone; sw[i * 4] = 1; } r.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); r.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
     this.rig.L[this.layer].push({ g: r, ink: o.ink !== false, group: o.group }); return this; }
   box(w, h, d, cell, o = {}) { const b = Math.min(o.bevel ?? Math.min(w, h, d) * .16, Math.min(w, h, d) * .45), hw = w / 2, hh = h / 2, hd = d / 2, v = [], t = (...q) => { for (const k of [0, 1, 2, 0, 2, 3]) if (q[k]) v.push(...q[k]); };
@@ -84,8 +85,9 @@ class Part {
 export class Rig {
   constructor({ quality = 'HIGH', ink = .0055 } = {}) { this.q = quality; this.inkW = ink; this.L = { body: [], lit: [] }; this.bones = []; this.by = {}; this.root = new THREE.Group(); this.groups = {}; }
   bone(name, parent, at = [0, 0, 0], rot = [0, 0, 0]) { const b = new THREE.Bone(); b.name = name; b.position.set(...at); b.rotation.set(...rot); b.home = b.position.clone(); b.homeR = b.rotation.clone(); b.i = this.bones.length; this.bones.push(b); (parent ? this.by[parent] : this.root).add(b); this.by[name] = b; return b; }
-  on(name) { return new Part(this, this.by[name].i, 'body'); }
-  lit(name) { return new Part(this, this.by[name].i, 'lit'); }
+  /* fat: everything this painter adds is stretched about the bone's origin, a number or [x, y, z] */
+  on(name, fat) { return new Part(this, this.by[name].i, 'body', fat); }
+  lit(name, fat) { return new Part(this, this.by[name].i, 'lit', fat); }
   async done() { const map = await sheet(), id = new THREE.Matrix4(), sk = new THREE.Skeleton(this.bones, this.bones.map(() => id.clone())), mesh = (g, m, name) => { const o = new THREE.SkinnedMesh(g, m); o.name = name; o.bind(sk, id); o.frustumCulled = false; o.raycast = () => {}; this.root.add(o); return o; };
     const B = this.L.body, body = mergeGeometries(B.map(x => x.g)); this.body = mesh(body, mat({ map, self: .24 }), 'body'); this.body.castShadow = this.body.receiveShadow = true;
     if (this.q !== 'LOW') mesh(inkOf(mergeGeometries(B.filter(x => x.ink).map(x => x.g)), this.inkW), INK, 'ink');
@@ -113,6 +115,9 @@ const SHAPES = {
   frost: () => burst(6, .26, 0xf2f7ff, 0x86a4ff, 1.4),
   /* the smear a swing leaves: a fat crescent in the y,z plane, thick where the head is now, gone at the tail. 1 = the head's distance from the hand */
   smear: () => { const v = [], n = 12, P = (i, k) => { const u = i / n, a = -u * 1.9, r = k ? 1.12 - .02 * u : 1.12 - .42 * (1 - u) * (1 - u) - .02 * u; return [0, Math.cos(a) * r, Math.sin(a) * r]; }; for (let i = 0; i < n; i++) for (const q of [[P(i, 0), P(i, 1), P(i + 1, 1), P(i + 1, 0)], [P(i, 0), P(i + 1, 0), P(i + 1, 1), P(i, 1)]]) v.push(...q[0], ...q[1], ...q[2], ...q[0], ...q[2], ...q[3]); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); return [g, 0xfff1dc, 0xffd9b0, 1]; },
+  /* a tiny present, 1 m wide, bow to the front, with its own black outline baked in (the hull is inside out) */
+  gift: (a = 0xe8322c, b = 0xffe2a0) => { const v = [], cl = [], add = (w, h, d, hex, flip) => { const g = new THREE.BoxGeometry(w, h, d).toNonIndexed(), p = g.attributes.position.array, n = g.attributes.normal.array, c = new THREE.Color(hex); for (let i = 0; i < p.length; i += 9) { const o = flip ? [0, 6, 3] : [0, 3, 6], q = flip ? 1 : n[i + 1] > .5 ? 1.15 : n[i + 1] < -.5 ? .6 : Math.abs(n[i]) > .5 ? .85 : 1; for (const k of o) { v.push(p[i + k], p[i + k + 1], p[i + k + 2]); cl.push(c.r * q, c.g * q, c.b * q); } } }; add(1.26, 1.26, 1.5, 0x1a1024, 1); add(1, 1, 1.25, a); add(.26, 1.05, 1.3, b); add(1.05, .26, 1.3, b); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.userData.col = cl; return [g]; },
+  gift2: () => SHAPES.gift(0x2f9e4c, 0xffffff),
   gold: () => { const v = [], P = (a, r) => [Math.cos(a) * r, Math.sin(a) * r, 0]; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, L = i % 2 ? .45 : 1; for (const z of [.1, -.1]) for (const m of [1, -1]) { const q = [[0, 0, z], P(a + m * Math.PI / 8, .16), P(a, L)]; if (m * z < 0) q.reverse(); v.push(...q[0], ...q[2], ...q[1]); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); return [g, 0xffe08a, 0xffb02e, 1.5]; },
   ice: () => { const g = new THREE.ConeGeometry(.5, 1, 5, 1); g.rotateX(Math.PI / 2).translate(0, 0, .5); return [g, 0xeaf3ff, 0x7f9cf0, 1.1]; },
   leaf: () => burst(7, .4, 0xe9ffd2, 0x3f9a55, 1.3),
