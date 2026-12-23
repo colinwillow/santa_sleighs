@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from '../../vendor/BufferGeometryUtils.js';
 import { snowOn, snowPad, snowLine, icicles, rope, chain, belt, rivets, bolts } from './parts.js';
-export { THREE, mergeGeometries };
+import { STUFF, stuffOf, lookOf, putLook, paintShader } from './paint.js';
+export { THREE, mergeGeometries, STUFF };
 export * from './parts.js';
 export * from './fx.js';
 
@@ -17,21 +18,22 @@ const mats = new Map();
 export function mat({ map = null, self = .16, side = THREE.FrontSide } = {}) {
   const k = (map ? map.uuid : '-') + self + side; if (mats.has(k)) return mats.get(k);
   const m = new THREE.MeshToonMaterial({ map, gradientMap: RAMP, vertexColors: true, side });
-  m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * ${self.toFixed(3)};`); };
-  m.customProgramCacheKey = () => 'piece' + self; mats.set(k, m); return m; }
+  m.onBeforeCompile = s => paintShader(s, self, !!map);
+  m.customProgramCacheKey = () => 'piece' + self + !!map; mats.set(k, m); return m; }
 /* lit things: bulbs, windows, coals. Above 1 it blooms in the game: keep k 1..2.5 */
 export function glow(hex, k = 1.4) { const key = 'g' + hex + k; if (mats.has(key)) return mats.get(key); const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(k) }); mats.set(key, m); return m; }
 
 /* ---- the builder: add many shapes, get ONE geometry (one draw). const b = new Build(); b.box(1, .2, 1, C.wood, { at: [0, .1, 0], bevel: .03 }); const mesh = b.mesh() */
+const looks = new WeakMap();
 export class Build {
   constructor() { this.g = []; }
-  add(geo, hex = 0xffffff, { at = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1] } = {}) {
+  add(geo, hex = 0xffffff, { at = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1], stuff } = {}) {
     let g = geo.index ? geo.toNonIndexed() : geo.clone(); const s = Array.isArray(scale) ? scale : [scale, scale, scale], own = hex === null && g.attributes.color ? g.attributes.color : null;
     g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...at), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), new THREE.Vector3(...s)));
     for (const n of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(n)) g.deleteAttribute(n);
     const n = g.attributes.position.count, c = new THREE.Color(hex), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
     if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
-    g.setAttribute('color', own || new THREE.BufferAttribute(a, 3)); if (n) this.g.push(g); return this; }
+    g.setAttribute('color', own || new THREE.BufferAttribute(a, 3)); if (n) { this.g.push(g); looks.set(g, { hex, stuff }); } return this; }
   box(w, h, d, hex, o = {}) { const b = Math.min(o.bevel ?? Math.min(w, h, d) * .12, Math.min(w, h, d) * .49);
     const x = w / 2 - b, y = h / 2 - b, s = new THREE.Shape([[-x, -y - b], [x, -y - b], [x + b, -y], [x + b, y], [x, y + b], [-x, y + b], [-x - b, y], [-x - b, -y]].map(p => new THREE.Vector2(...p)));
     const g = new THREE.ExtrudeGeometry(s, { depth: Math.max(d - 2 * b, 1e-4), bevelEnabled: true, bevelThickness: b, bevelSize: 0, bevelSegments: 1, steps: 1 }); g.translate(0, 0, -d / 2 + b);
@@ -54,7 +56,7 @@ export class Build {
   rivets(pts, o = {}) { return this.add(rivets(pts, o), null); }
   bolts(pts, o = {}) { return this.add(bolts(pts, o), null); }
   geo() { const g = mergeGeometries(this.g); g.computeBoundingSphere(); return g; }
-  mesh({ map = null, self, ink = .012, shadow = true } = {}) { const g = this.geo(), m = new THREE.Mesh(g, mat({ map, self })); m.castShadow = m.receiveShadow = shadow; if (ink) m.add(inkHull(g, ink)); return m; } }
+  mesh({ map = null, self, ink = .012, shadow = true, wear } = {}) { const g = this.geo(); putLook(g, this.g.map(q => { const l = looks.get(q) || {}, c = q.attributes.color; return lookOf(q, l.stuff !== undefined ? STUFF[l.stuff] ?? 0 : stuffOf(l.hex ?? (c ? new THREE.Color(c.getX(0), c.getY(0), c.getZ(0)).getHex() : 0xffffff))); }), wear); const m = new THREE.Mesh(g, mat({ map, self })); m.castShadow = m.receiveShadow = shadow; if (ink) m.add(inkHull(g, ink)); return m; } }
 
 /* ---- the ink line: the same shape pushed out along welded normals, drawn from the back. w = metres. One more draw per mesh: leave it off far versions */
 const inkMats = new Map();
