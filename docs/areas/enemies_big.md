@@ -13,6 +13,7 @@ Christmas things that turned. Hard-surface only: no people, no organic bodies.
 | id | size | triangles (with ink) | draws | moves |
 |---|---|---|---|---|
 | big-ornament-spider | ball 0.92 m, 1.3 m standing, 1.9 m wide | 14.3k (7.1k without ink) | 2 | HANG DROP IDLE WALK ALERT POUNCE ROLL HURT BREAK |
+| big-bulb-eel | 4.4 m long, rears to 1.3 m | 13.3k (6.7k without ink) | 2 | COIL IDLE SLITHER ALERT BITE SHORT CIRCUIT HURT BREAK |
 
 ### THE ORNAMENT SPIDER
 - **Fold**: the lower half of the bauble is eight shell slices; each slice is a claw. A green sleeve slides out on a brass rod, the claw slides down a tin rail. Everything is inside the ball at its true size when shut. The cap sinks and its ring folds before it rolls.
@@ -20,6 +21,12 @@ Christmas things that turned. Hard-surface only: no people, no organic bodies.
 - **Weak spot**: the window eye (2.5x), shut while it hangs or rolls.
 - **Damage**: 7 points; back slabs of the shell fly off at 5 and 2.6 and show the hub; BREAK throws shell, lids, porthole, cap, claws and sleeves apart.
 - **Sounds to use**: name from `audio/` when ported (metal ping for hits, glass for the break, bell for the drop).
+
+### THE BULB EEL
+- A twisted cable, ten giant bulbs, a mains plug for a head (two flat prongs, an earth pin in the jaw), a socket for a tail. COIL = it lies in the snow like a forgotten string of lights, eyes out.
+- **Life = the lit bulbs.** Each point of damage pops the nearest one (`api.bulbs`, `api.life()`); no lit bulbs left: it is dead and dark.
+- **Tells**: BITE: rears, jaw drops, the lights race to the head (0.62 s), strike 1.3 m forward, prongs spark. SHORT CIRCUIT: lies down in a ring and bites its own tail socket (1.1 s with lights racing round), then 0.8 s of arcs INSIDE the ring: get out of the circle, or pop bulbs while it is busy.
+- **Weak spot**: the bulbs themselves, best reached in the ring. BREAK: lights fail from tail to head, then the cable drops in five lengths, plug, jaw and socket apart.
 
 ## What a port to the live game needs (`src/04*.js`, not touched)
 - `golems` / `robots` keep a record per enemy (pos, hp, state) and move it on the grid: call `drive(vx, vz, turn)` with the speed in the body's own space and move `root`; the feet then stay planted. `hit(p, d, power)` wants the point in the root's space.

@@ -21,7 +21,7 @@ def grid(im):
         for c in range(3):
             s = L[max(0, r * W - 6):(r + 1) * W + 6, max(0, c * W - 6):(c + 1) * W + 6]
             y0, y1 = max(spans(s.mean(1)), key=lambda q: q[1] - q[0]); x0, x1 = max(spans(s[y0:y1].mean(0)), key=lambda q: q[1] - q[0])
-            oy, ox = max(0, r * W - 6), max(0, c * W - 6); out.append((ox + x0, oy + y0, ox + x1, oy + y1))
+            oy, ox = max(0, r * W - 6), max(0, c * W - 6); out.append(tuple(int(v) for v in (ox + x0, oy + y0, ox + x1, oy + y1)))
     return out
 def path(cost):
     n, w = cost.shape; D = cost.copy(); I = np.zeros((n, w), int)
