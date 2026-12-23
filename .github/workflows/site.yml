@@ -23,6 +23,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Assemble site
         run: |
+          node tools/pieces_index.mjs --lenient
           mkdir -p _site
           rsync -a --exclude '.git' --exclude '.github' --exclude '_site' --exclude 'tools' \
                 --exclude 'v1/unity' --exclude 'v1/godot' --exclude 'v1/tools' \

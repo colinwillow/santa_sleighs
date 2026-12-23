@@ -5,6 +5,9 @@ the same engine (twin sticks, mobile first, toon look, breakable blocks, melee, 
 co-op + versus, bots), re-skinned as Christmas: Santa, elves, snowmen, gingerbread, cookies, abominable snowmen. Read `HANDOVER.md` first.
 The old game (v1, build 94) lives in `v1/` (playable at `/v1/`, also tag `v1`): copy from it, never edit it.
 
+## Dec 23 to 25: THE BIG PUSH
+New work goes into `pieces/` (own folder per area, seen in `showroom.html`), not into `src/`. Read `docs/BIG_PUSH.md` and `docs/STYLE.md`. Push with `bash tools/ship.sh "message"`.
+
 ## How Colin works
 - **Push straight to `main`.** No branches, no PRs. Commit, `git pull --rebase origin main`, `git push origin main`.
 - Every build: bump the build number, say what changed in a line or two, **"shipped unverified"**. He playtests on his phone.

@@ -1,0 +1,21 @@
+#!/bin/bash
+# THE ONLY WAY TO PUSH:  git add <your own files>;  bash tools/ship.sh "area: what changed"
+# Commits, merges origin/main, looks for merge markers, checks the pieces, bumps + checks the game only if the game changed, pushes to main. Stops at the first thing wrong.
+set -euo pipefail; cd "$(dirname "$0")/.."
+[ -n "${1:-}" ] || { echo "a message, please"; exit 1; }
+[ -z "$(git diff --name-only)" ] || { echo "CHANGED BUT NOT ADDED:"; git diff --name-only; exit 1; }
+commit() { if [ -n "${TRAILER:-}" ]; then git commit -qm "$1" -m "$TRAILER"; else git commit -qm "$1"; fi; }
+git diff --cached --quiet || commit "$1"
+for try in 1 2 3 4 5; do
+  git fetch -q origin main
+  git merge -q origin/main -m "Merge origin/main" || { echo "MERGE CONFLICT: fix each file by hand, git add it, git commit, then run this again"; exit 1; }
+  if git grep -nE '^(<<<<<<< |>>>>>>> )' -- src index.html pieces docs tools '*.md'; then echo "MERGE MARKERS: stop"; exit 1; fi
+  node tools/pieces_index.mjs
+  for f in $(git diff --name-only --diff-filter=AM origin/main HEAD -- 'pieces/*.js'); do node --input-type=module --check < "$f" || { echo "SYNTAX: $f"; exit 1; }; done
+  if ! git diff --quiet origin/main HEAD -- src index.html; then
+    bash tools/bump.sh; n=$(grep -o 'const BUILD = [0-9]*' src/00_core.js | grep -o '[0-9]*$')
+    git add index.html src/00_core.js; git diff --cached --quiet || commit "build $n: $1"; fi
+  if git push -q origin HEAD:main; then echo "pushed $(git rev-parse --short HEAD), build $(grep -o 'const BUILD = [0-9]*' src/00_core.js | grep -o '[0-9]*$')"; exit 0; fi
+  echo "somebody pushed first, again ($try)"; sleep $((RANDOM % 5 + 1))
+done
+echo "NOT PUSHED after 5 tries"; exit 1
