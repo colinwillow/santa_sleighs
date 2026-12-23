@@ -7,6 +7,7 @@ Folder `pieces/sack/`. Pictures `images/feedback/push/sack/`. Not checked on a p
 |---|---|---|---|---|---|
 | `sack-present-turret` | a 0.5 m present that stands up as a wind-up gun wearing its lid as a hat | 1.15 m | 14.9k / 7.7k | 3 | THROW UNFOLD AIM FIRE FOLD BREAK |
 | `sack-bag` | Santa's velvet bag: real springy cloth, gives gifts, carries him, swallows | 1.25 m | 18.9k / 9.8k | 6 (LOW 4) | OPEN, PULL OUT (press three times: present, ornament, a cane far too long), FLOAT, GULP |
+| `sack-peppermint-mine` | a wrapped sweet that unwraps itself into a trap | 0.75 m | 13.7k / 6k | 3 | THROW, ARM, SNAP (an old boot steps on it), BANG |
 
 ## In the game (proposed numbers, nothing is wired up)
 | thing | does | lasts | counter | recorded sounds we already have |
@@ -15,6 +16,7 @@ Folder `pieces/sack/`. Pictures `images/feedback/push/sack/`. Not checked on a p
 | The sack: PULL OUT | the way every power-up arrives | 1.1 s, the long cane 2.3 s | he stands still while it strains | `rs_squeak`, `rs_pop`, bells `sl_bells_loop` short |
 | The sack: FLOAT | fills, a fan folds out of its bottom, he hangs on the bar and sinks slowly | about 7 s | shots at the bag push it about | `gat_spinup` low, `gat_spin_loop` quiet, land `br_snow_1..4` |
 | The sack: GULP | swallows one small enemy or a loose bomb, chews, burps soot | 5 s, then it is ready again | nothing bigger than a lump of coal fits | `k_swoosh_1..4`, `rs_snap`, chewing `impact_thud_a_1..2`; the burp has NO fitting recording yet |
+| Peppermint mine | lies armed; the first foot is clamped for 1 s, then it bursts into eight wedges | until stepped on, 60 s at most | the red ball blinks; a shot sets it off early from a distance; jump over it | foil `sl_metal` short, teeth `gat_casing_1..3` one per tooth, feeler `mech_lever`, bite `metal_clang_01..03`, burst `xboom_1..4` + `ck_crunch_1..4` |
 
 ## The cloth (`pieces/sack/bag/cloth.js`)
 756 points on springs toward drawn profiles (sit, open, float, tall, gape), each pulling its neighbours, so blows run through it as waves. About 0.3 ms per frame on this machine, not measured on a phone. The neck widens by itself for whatever passes (`cloth.swell`); lumps inside are `cloth.bulge`; a blow is `cloth.push(point, speed)`.
@@ -32,4 +34,4 @@ Folder `pieces/sack/`. Pictures `images/feedback/push/sack/`. Not checked on a p
 - Over the 6k hand-held budget: it is a machine that stands in the world, not a thing in the hand.
 
 ## Next
-Peppermint mine; four ornament bombs; snow globe; then wall, bridge, trampoline, decoy Santa, snow machine, the present that bites.
+Four ornament bombs; snow globe; then wall, bridge, trampoline, decoy Santa, snow machine, the present that bites.
