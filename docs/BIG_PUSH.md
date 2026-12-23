@@ -18,8 +18,10 @@ export async function make(ctx) {        // ctx: { showroom, quality: 'HIGH' | '
     tick(dt) {},                         // all motion lives here, driven by dt only (no Date, no timers): the tools step it
     hit(point, dir, power) {},           // a shot or a kick: always answer (rock, spark, ring, drop snow), break when it has had enough
     solids: [{ min: [x, y, z], max: [x, y, z] }],   // simple boxes for walking and shooting; places: also `mouths`, `spots`
+    light(model) { return undo; },       // places and rooms, optional: gives whoever walks in the place's light (see below)
     time(name) {}, dispose() {} }; }     // optional: react to the time of day; free your own geometry
 ```
+**Nobody goes black in a dark place**: a place adds no scene lights (the game would recompile everything). It returns `light(model)` instead: call it when a character enters, call the `undo()` it returns when they leave. Ready-made: `placeLight(root, { lamps, up, down })` in `pieces/interiors/_lib/actorlight.js`; at most six lamps, plus a soft fill and a warm rim.
 `piece.json`: `{ "id": "nice-bellgun", "name": "THE BELL GUN", "kind": "WEAPONS", "side": "nice" | "naughty" | "any", "size": 1.1, "state": "wip" | "done", "note": "one line" }`. `size` = metres, longest side. Kinds: WEAPONS, THROWABLES, POWER-UPS, ENEMIES, VEHICLES, HOUSES, INTERIORS, PLACES, BASES, PROPS, MACHINES, EFFECTS, SURFACES, LAYOUTS. `pieces/index.json` is generated and not in git.
 Weapons also return `grip: { right: [x, y, z], left: [x, y, z] | null, muzzle: [x, y, z] }` (barrel along +z, right hand at the origin). Enemies return named `parts` so they can break apart, and every state as a move (IDLE, WALK, ATTACK, HURT, BREAK).
 

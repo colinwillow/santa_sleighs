@@ -6,8 +6,12 @@ Folder `pieces/sack/`. Pictures `images/feedback/push/sack/`. Not checked on a p
 | id | what | size | triangles (HIGH with ink / LOW) | draws | moves |
 |---|---|---|---|---|---|
 | `sack-present-turret` | a 0.5 m present that stands up as a wind-up gun wearing its lid as a hat | 1.15 m | 14.9k / 7.7k | 3 | THROW UNFOLD AIM FIRE FOLD BREAK |
-| `sack-bag` | Santa's velvet bag: real springy cloth, gives gifts, carries him, swallows | 1.25 m | 18.9k / 9.8k | 6 (LOW 4) | OPEN, PULL OUT (press three times: present, ornament, a cane far too long), FLOAT, GULP |
-| `sack-peppermint-mine` | a wrapped sweet that unwraps itself into a trap | 0.75 m | 13.7k / 6k | 3 | THROW, ARM, SNAP (an old boot steps on it), BANG |
+| `sack-bag` | Santa's velvet bag: real springy cloth, gives gifts, carries him, swallows | 1.25 m | 20.9k / 9.8k | 6 (LOW 4) | OPEN, PULL OUT (press three times: present, ornament, a cane far too long), FLOAT, GULP |
+| `sack-peppermint-mine` | a wrapped sweet that unwraps itself into a trap | 0.75 m | 16.2k / 6.9k | 3 | THROW, ARM, SNAP (an old boot steps on it), BANG |
+| `sack-ornament-bombs` | a crate of four baubles, told apart by shape and colour, and a snow dummy that shows what each does | 1.45 m | 22k / 9.5k with the crate and the dummy | 3 | RED: BANG, BLUE: FREEZE, GOLD: DAZZLE, GREEN: BELLS |
+| `sack-snow-globe` | a thrown globe that opens like a flower; its little house rides up on a scissor lift and sows a dome of slow heavy snow | 2.4 m dome, the globe 0.65 m | 19.5k / 7.7k | 5 (LOW 4) | THROW, OPEN, SLOW (somebody throws coal through it), FOLD, BREAK |
+| `sack-present-wall` | a present that pumps up and pulls open like a concertina into a painted fence, 3.2 m wide, 1.3 m high, with two loopholes | 3 m | 14.9k / 7.3k | 2 | THROW, UNFOLD, BLOCK (coal thrown at it), FOLD, BREAK |
+| `sack-present-bridge` | six planks folded like a ruler tumble across a gap, open side leaves, stretch, put up posts with lamps; a gingerbread man tries it | 3.8 m with its two banks; deck 3.6 x 0.69 m | 19.7k with banks and man / 10.6k | 3 | THROW, UNFOLD, CROSS, FOLD, BREAK |
 
 ## In the game (proposed numbers, nothing is wired up)
 | thing | does | lasts | counter | recorded sounds we already have |
@@ -17,6 +21,13 @@ Folder `pieces/sack/`. Pictures `images/feedback/push/sack/`. Not checked on a p
 | The sack: FLOAT | fills, a fan folds out of its bottom, he hangs on the bar and sinks slowly | about 7 s | shots at the bag push it about | `gat_spinup` low, `gat_spin_loop` quiet, land `br_snow_1..4` |
 | The sack: GULP | swallows one small enemy or a loose bomb, chews, burps soot | 5 s, then it is ready again | nothing bigger than a lump of coal fits | `k_swoosh_1..4`, `rs_snap`, chewing `impact_thud_a_1..2`; the burp has NO fitting recording yet |
 | Peppermint mine | lies armed; the first foot is clamped for 1 s, then it bursts into eight wedges | until stepped on, 60 s at most | the red ball blinks; a shot sets it off early from a distance; jump over it | foil `sl_metal` short, teeth `gat_casing_1..3` one per tooth, feeler `mech_lever`, bite `metal_clang_01..03`, burst `xboom_1..4` + `ck_crunch_1..4` |
+| Red bauble: bang | plain damage and a hard shove, 2 m | at once | it hops once before it goes: step back | glass `br_glass_1..6` under `xboom_1..4` |
+| Blue bauble: freeze | ice grows out of the ground around whoever stands there, 1.5 m | 2.5 s | hitting the ice frees a friend at once | `br_glassfall_1..4` |
+| Gold bauble: dazzle | no damage; glitter hangs in the air, enemies in it swing at nothing | 3 s | turn away or get out of the cloud | `pu_bell_1..3` over a quiet `br_glass_1..6` |
+| Green bauble: bells | six little bells with holly wings chase one enemy and sting | 4 s | one swat each; they lose you if you roll | `sl_bells_loop` short, per sting `gat_casing_1..3` |
+| Snow globe | everything inside the dome moves at about a twelfth of its speed in the showpiece; for the game try a third for people, a tenth for shots. Snow collects on whatever is in there | 10 s, then it folds itself up | 5 hits on the lift; stay outside, or shoot over the top; it slows friends too | cap `rs_pop`, petals `br_glass_1..6` very quiet, lift `mech_lever` once per heave, trays `gat_casing_1..3`, snow `br_snow_1..4` quiet, break `br_glassfall_1..4` + `metal_clang_01..03` |
+| Present wall | cover for two, stands across the way it was thrown; the two brass flaps are loopholes to shoot through | until broken, 40 s at most | 8 hits; walk round it; anything that lobs goes over | boards `mech_lever` x3, paper `br_woodfall_1` quiet, opening `br_wood_1..4` in a row, hits `br_wood_1..4`, break `br_woodfall_1` |
+| Present bridge | a way over a gap up to 2.7 m; bends where somebody stands | until broken, 40 s at most | 8 hits, best while somebody is on it; the enemy can use it too | planks `br_wood_1..4` one per tumble, rising in pitch, stretch `mech_lever`, landing `impact_thud_a_1..2`, garland `sl_metal` quiet, break `br_woodfall_1` |
 
 ## The cloth (`pieces/sack/bag/cloth.js`)
 756 points on springs toward drawn profiles (sit, open, float, tall, gape), each pulling its neighbours, so blows run through it as waves. About 0.3 ms per frame on this machine, not measured on a phone. The neck widens by itself for whatever passes (`cloth.swell`); lumps inside are `cloth.bulge`; a blow is `cloth.push(point, speed)`.
@@ -25,6 +36,8 @@ Folder `pieces/sack/`. Pictures `images/feedback/push/sack/`. Not checked on a p
 - Every hinge and slide is a bone; the whole machine is ONE skinned mesh + one for ink + one for what glows, so 100+ moving parts cost 3 draws.
 - Parts are BUILT IN THE FOLDED POSE at true size. Opening only turns and slides bones. No part of the machine is scaled; only loose bits (snow, scraps, casings, sparks), the muzzle flash and the broken gun's coil spring change size.
 - `rig.fit` holds each part's folded bounds. Turret: everything is inside the box; the lid's hinge bar sits 5 mm up in the lid itself. This checks part against box, not part against part.
+- The snow globe is the same trick as the box: 7 scissor stages, 12 sliding trays and the hub all lie folded inside the ball and its foot. The weather (flakes, snow bank) is grown from outside, it is not stored in there.
+- `pieces/sack/shared/present.js` = the box itself (floor, torn paper, lid, bow, ribbons, landing, hopping), for every present after the turret. Room inside 0.45 x 0.45 x 0.36 m.
 - `Score` = named numbers on a timeline; every move starts from where the last one stopped. `Spring` = everything that wobbles after.
 - `sheet.webp`: 16 painted swatches in one 1024 texture, shared by all sack pieces (source `images/reference/sack/sheet_raw.webp`; 2 of my 4 pictures used, the other is the bag's cloth).
 
@@ -34,4 +47,4 @@ Folder `pieces/sack/`. Pictures `images/feedback/push/sack/`. Not checked on a p
 - Over the 6k hand-held budget: it is a machine that stands in the world, not a thing in the hand.
 
 ## Next
-Four ornament bombs; snow globe; then wall, bridge, trampoline, decoy Santa, snow machine, the present that bites.
+Trampoline, decoy Santa, snow machine, the present that bites.

@@ -14,6 +14,8 @@ Have a piece already? `new Build()` -> `new Painted()`, `C.wood` -> `'timber'`. 
 planksRed planksPine planksCream timber brick stone shingles gingerbread snow brass tin iron quilt velvet paperStar paperBell paperStripe ice candy paint
 NAUGHTY sheet (`await ready('main', 'naughty')`, picture `names_naughty.webp`, showroom `surfaces-naughty`): scorched rust tornPaper coal slag sootBrick corrugated bodge dirtySnow. Slag cracks shine mint.
 INDOOR sheet (`await ready('main', 'indoor')`, picture `names_indoor.webp`, showroom `surfaces-indoor`): wallPine wallBerry floorboards tiles knit rug tartan plaster panels
+TOYS sheet (`await ready('toys')`, `new Painted({ sheet: 'toys' })`, what pieces/assets wears; 20 cells so one prop is one draw): timber planksRed brass iron candy paint snow stone ice brassPlain ironPlain harlequin drum moon uniform cookie gift enamel garland puffy.
+Two more options per shape: `fit: n` lays the picture n times over each face (n times around on round shapes) instead of tiling by the metre; `lit: k` makes it shine by itself. A name on two sheets: say `'toys.timber'`, or give the builder its `sheet`.
 
 **Options per shape**, beside `at rot scale bevel`: `m` metres one tile covers (each surface has a sensible one) · `turn: true` a quarter turn · `tint: 0xffd0a0` colour over the picture · `snow: false` keeps this shape clear when the mesh has snow.
 **In the hand**: `new Painted({ density: .3 })` makes every surface 0.3 x its size. **`mesh({ snow, self, ink, shadow, side })`**: snow 0 (none) to 1.5 (deep).

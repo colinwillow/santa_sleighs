@@ -6,12 +6,14 @@ One painted sheet for all of them (`_lib/sheet.webp`, 16 surfaces, 1 of our 4 pi
 ## What exists
 | id | size | triangles (body / effects) | draws | moves |
 |---|---|---|---|---|
-| `nice-gatling` | 1.3 m | 6.1k / 1.8k | 3, 4 while effects fly | DRAW IDLE FIRE RELOAD STOW |
-| `nice-shotgun` | .85 m | 3.1k / 1.9k | 2, 3 while effects fly | DRAW IDLE FIRE (two barrels, then it reloads itself) RELOAD STOW |
-| `nice-ornament` | .9 m | 4.8k (counting balls + the fir tree) / 2.5k | 3, 4 while effects fly | DRAW IDLE FIRE (all four colours, then it reloads itself) RELOAD STOW |
-| `nice-lightstring` | .9 m | 5.3k (gun 3.6k, string .7k, practice posts and sack 1.1k) + 1.2k of bulbs / 1.6k | 3, 4 while effects fly | DRAW IDLE FIRE (a garland) TIE RELOAD STOW |
-| `nice-hookhammer` | .85 m | 3.6k (hammer, rope, crate and tin soldier together) / 1.8k | 2, 3 while effects fly | DRAW IDLE SWING HEAVY (breaks a crate) TRIP PULL STOW |
+| `nice-gatling` | 1.3 m | 6.1k + .3k of lamps and the hot ring / 3.0k | 3, 4 while effects fly | DRAW IDLE FIRE RELOAD STOW |
+| `nice-shotgun` | 1.05 m | 3.3k / 1.9k | 2, 3 while effects fly | DRAW IDLE FIRE (two barrels, then it reloads itself) RELOAD STOW |
+| `nice-ornament` | .75 m, balls .18 m | 4.1k (counting balls + the fir tree) / 2.5k | 3, 4 while effects fly | DRAW IDLE FIRE (all four colours, then it reloads itself) RELOAD STOW |
+| `nice-lightstring` | .85 m, reel .33 m | 4.9k (gun, string, practice posts and sack) + 1.2k of bulbs / 1.6k | 3, 4 while effects fly or the light lies on the snow (5 if both at once) | DRAW IDLE FIRE (a garland) TIE RELOAD STOW |
+| `nice-hookhammer` | 1 m | 3.7k (hammer, rope, crate and tin soldier together) / 1.8k | 2, 3 while effects fly | DRAW IDLE SWING HEAVY (breaks a crate) TRIP PULL STOW |
 | `nice-globe` | .75 m | 5.8k (gun, three globes, the big one, a tin soldier) + 1.8k of glass / 3.2k | 3, 4 while effects fly | DRAW IDLE FIRE (a man in a snow globe, then it reloads itself) RELOAD STOW |
+| `nice-flail` | .55 m handle, chain 0 to .7 m, bell .33 m | 3.3k (three practice posts included) + 1.7k of waves and baubles / 1.9k | 3, 4 while effects fly | DRAW IDLE SWING SPIN HEAVY (rings, breaks glass at a distance) STOW |
+| `nice-train` | .55 m (line 2.1 m) | 5.6k (shed, 16 plates of track, engine, a tin soldier) / 3.5k | 3, 4 while effects fly | DRAW IDLE FIRE (track, engine, bang, then it reloads itself) RELOAD STOW |
 
 The ink draws the body's triangles a second time, and the showroom's own count adds the shadow pass on top.
 
@@ -20,10 +22,12 @@ The ink draws the body's triangles a second time, and the showroom's own count a
 |---|---|---|---|---|---|
 | Sleigh-runner Gatling | a stream: small hits, shreds blocks | mid to far | the longer it spins the louder its bells: friends hear Santa coming | the spin-up, paper flying off the side | `gat_spinup / gat_spin_loop / gat_spindown / gat_shot`, `sl_bells_loop` following the spin |
 | Candy-cane shotgun | two huge slaps, then empty | 0 to 6 m | peppermint splinters are sticky: whoever is hit is slow for a second, so the second barrel never misses | the snap open, mints hopping over his shoulder | `rifle_shot` low + `br_glass` for the sugar, `fc_revolver` (snap), `rs_pop` (mints out) |
-| Ornament launcher | a lob, then a surprise | 5 to 20 m, arcs | the COLOUR decides: red bangs, green stands a fir tree up as cover, gold dazzles, blue freezes the ground; the lamp shows the next one | choosing the moment for the green one; the boot | `throw` + `k_pop` (kick), `imp_glass_hit` + `br_glassfall` (landing), `br_snow` (ice), `rs_squeak` (rack) |
+| Ornament launcher | a lob, then a surprise | 5 to 20 m, arcs | the COLOUR decides: red bangs, green stands a fir tree up as cover, gold dazzles, blue freezes the ground; the ball on top of the wheel is the next one | choosing the moment for the green one; the boot | `throw` + `k_pop` (kick), `imp_glass_hit` + `br_glassfall` (landing), `br_snow` (ice), `rs_squeak` (wheel) |
 | Light-string gun | none: it stops and shames | 3 to 15 m | leaves LIGHT behind: a garland between two points, bright for good. The naughty trip on it; one shot at somebody winds them up, arms and all | dressing a dark street bulb by bulb; the tied-up hopping | `throw` + `fj_pfft` (plug), `pad_latch` (bite), `mech_conv_loop` (reel), `ui_tick` per bulb, `pu_bell` (all lit) |
 | Candy-cane hook hammer | one fat thud, slow | 0 to 2 m, the grapnel about 6 m | two ends, two jobs: the hook takes the legs away, the grapnel fetches somebody from afar, the hammer greets them. HEAVY is a spring pile driver that rings the fair bell | pull, then smash: the combo makes itself; the bell only rings on a proper hit | `swing` (whoosh), `mech_lever` (cock), `br_wood` + `imp_metal_hit` (smash), `pu_bell` (ding), `throw` + `pad_latch` (grapnel out, bite), `metal_clang` (soldier lands) |
 | Snow-globe mortar (our own idea) | none, then a slap of glass | 4 to 15 m, arcs | PUTS SOMEBODY AWAY: a big snow globe blows up around him and he is out of the fight, visible to everybody, while the tune on the gun plays. Tune over, glass breaks | the biggest bully pawing at the glass; clearing his friends before the tune ends. For the game: 3 to 4 s, one globe at a time, bosses get snowed on but not caught | `throw` + `k_pop` (shot), `imp_glass_hit` (burst), `imp_glass_hit` soft (he knocks), `br_glassfall` (break), `pad_latch` (reload); a music-box loop would have to be FOUND (recorded, CC0): we have none |
+| Jingle-bell flail (our own idea) | a heavy clonk, then a ring | 0 to 1.4 m, the ring 2.6 m | the RING breaks things it never touched: glass, ice, icicles on a roof edge; people it passes are dizzy for a moment. The longer it spins, the more chain runs out | a chain that really swings; one slam and a whole shop window goes | `swing` (whoosh), `sl_bells_loop` following SPIN, `pu_bell` low (ring), `imp_metal_hit` (smash), `imp_glass_hit` + `br_glassfall`, `metal_clang` (chain out) |
+| The train set (our own idea) | slow, then a bang | a straight line along the ground, 8 to 10 m in the game | it DRIVES: the engine picks up everybody standing on the line, carries them all to the end and goes off there. The laid track warns them, so it herds people as well as hurting them | a whole queue of the naughty on one cow-catcher; laying it down a corridor or off a roof edge | `ui_tick` or `mech_lever` per plate, `mech_conv_loop` (wheels), `metal_clang` (scoop), `br_wood` + `imp_metal_hit` (bang), `mech_servo` (winding); a steam whistle would have to be FOUND (recorded, CC0) |
 
 ## Joining the game
 - Frame: right hand = origin, barrel +z, up +y. `grip.line` = palm to little finger along the handle (what `gunJoints` calls `d`), so a gun sits as the game's own do:
@@ -38,11 +42,23 @@ The ink draws the body's triangles a second time, and the showroom's own count a
 - Two-handed guns: in his `pose_rifle` Santa's left fist lands at (0, .02, .23) from the right one, with `line` = (0, -.88, -.47). Build the fore-end there and no IK is needed.
   The pose file also carries tracks on the weapon joints: drop them, as the game does, or the gun points sideways.
 
+## The size pass (Dec 23), sheet `images/feedback/push/weapons_nice/size_pass.jpg`
+Judged with Santa about 170 points tall: slim guns vanished. `bash pieces/weapons_nice/_tools/phone.sh <out folder> <folder...>` shows him like that from behind, from his outer side and from the front.
+- What works: mass goes FORWARD of both hands, to his OUTER side, or LOW. Above the beam it lands in his beard. Candy stripes: six bold bands (`wide: 1`), not twelve.
+- `R.on(bone, [x, y, z])` stretches everything a painter adds, so a part gets fatter with all its details. Hand points did not move, except the shotgun's front hand by about 1 cm.
+- Shotgun: barrels, muzzles and mints 1.5x. Hammer: head 1.6x, shaft 1.5x. Flail: handle 1.5x, claws 1.45x, bell 1.3x.
+- Ornament launcher: redrawn. The rack above the beam is gone; four balls (1.6x) sit in a wheel in front, one always outside where he can be seen from behind. No lamp any more.
+- Light-string gun: the reel is a big wheel on his outer side, folded flat on top when drawn or stowed. A lit garland throws six soft patches of colour on the snow, one extra draw, no lights;
+  more patches than six add up to white.
+- Gatling: shoots small inked presents (red, green), three flashes in turn, a front ring that goes orange in a long burst and cools, and a landing of snow, paper and splinters:
+  the game calls `piece.impact(worldPoint)` where a shot lands.
+- Weak: from straight behind, melee weapons in the idle pose are still hidden by his body (his stance, not their size). High in `katana_slash_1` the hammer's hook brushes his hat.
+
 ## Choices and dropped ideas
 - Gatling: carried one-handed at the hip in Santa's `gat_idle`, so `left` is null (lane B tried two hands: his arms go through his belly). The belt is on his outer side.
 - Gatling: an all-brass gun turned to orange mush at phone size; dark iron barrels and a green motor fixed it.
 - Ornament launcher: a spring plunger was the first idea; a little Santa boot on a swing that kicks the ball reads better and is funnier. In RELOAD the balls arrive from his left
-  hip: his left hand should throw them. How far a ball flies in the showroom is short on purpose, so the landing stays in view.
+  side: his left hand should throw them. How far a ball flies in the showroom is short on purpose, so the landing stays in view.
 - Light-string gun: the string is 44 short bones along a path, so it can hang, fly, wrap or be reeled in without a new mesh. For the game: `P1`, `P2`, `D0` in its index.js are the two
   walls and the victim; the posts and the sack are bones to leave hidden. Bulb colours must be saturated: pale ones wash out to white at night.
 - Hook hammer: held by the right hand only. In somebody's fist set `held = true`: his clip swings it, and only the works move (ram, bell, spool, rope); crate, soldier and swing smear
@@ -52,3 +68,12 @@ The ink draws the body's triangles a second time, and the showroom's own count a
   front, so what is inside always shows and nothing has to be sorted. Good for bottles, baubles and lanterns too. `me.s.tune` (0 to 1) says how loud the music box should be.
   Held in `gat_idle` (one hand, `left` null): in `pose_rifle` the marble run went through his head.
 - `_lib/props.js`: the tin soldier the weapons practise on.
+- Flail: the chain is points on a string, worked out in the world, so in somebody's hand it follows whatever clip he plays with nothing to animate (looked at in eight moments of Santa's
+  `katana_slash_3`). It knows no bodies: it can pass through him. In the hand play SPIN for the long chain (it circles by itself), HEAVY for .4 m; the wave and the posts are showroom
+  only, the game calls its own ring. `me.s.ringing` (0 to 1.4) = how loud it still rings.
+- `strip.mjs`: `"live": 1` on a shot lets his clip run on, `held` is set by itself: that is how to judge a melee weapon.
+- The red elf (1.575 m, LOW quality, no ink), sheet `images/feedback/push/weapons_nice/elf_hands_low.jpg`: shotgun, ornament launcher, light-string gun, hammer and flail sit in her fists
+  as they are (rifle and katana clips). (Looked at BEFORE the size pass: the bigger ones are not tried on her.) The Gatling and the snow-globe mortar (and so the train set, not tried) do NOT work on her yet: the elves have no `gat_idle`
+  hip carry, and their pistol pose brings both to her face or chest. They need that clip, or stay Santa's.
+- Train set: `LINE` in its index.js is the path from the shed to the ground; in the game make it from the gun to the floor and on along the aim (more plates = more bones, 48 triangles
+  each). Held in `gat_idle`, one hand: in the rifle pose his goggles sank into the shed. The engine is small on purpose, it has to fit through its own door.

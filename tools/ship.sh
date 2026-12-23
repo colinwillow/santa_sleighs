@@ -5,6 +5,11 @@ set -euo pipefail; cd "$(dirname "$0")/.."
 [ -n "${1:-}" ] || { echo "a message, please"; exit 1; }
 [ -z "$(git diff --name-only)" ] || { echo "CHANGED BUT NOT ADDED:"; git diff --name-only; exit 1; }
 commit() { if [ -n "${TRAILER:-}" ]; then git commit -qm "$1" -m "$TRAILER"; else git commit -qm "$1"; fi; }
+# the showroom's list pictures of the pieces in this push (a few seconds; a picture that fails never stops a push). NOPICS=1 skips it
+pics() { local base ids; base=$(git merge-base origin/main HEAD); ids=$(git diff --cached --name-only --diff-filter=d "$base" -- pieces | cut -d/ -f1-3 | sort -u | while read -r d; do if [ -f "$d/piece.json" ]; then node -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).id' "$d/piece.json" 2>/dev/null; fi; done)
+  [ -n "$ids" ] || return 0; timeout 75 node tools/piece_thumbs.mjs $ids || echo "no picture this time, pushing anyway"
+  for i in $ids; do git add -A -- "pieces/_kit/thumbs/$i@*" 2>/dev/null || true; done; }
+[ -n "${NOPICS:-}" ] || pics || true
 git diff --cached --quiet || commit "$1"
 for try in 1 2 3 4 5; do
   git fetch -q origin main
