@@ -119,13 +119,24 @@ function frxPoseTex(n) { const W = 64, H = Math.max(1, Math.ceil(n / W)), a = ne
   t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; return { t, a, W }; }
 
 // ---------------------------------------------------------------- loading: the glb (Draco) + json per house; the rubble grid; the lawn
+// (big push) DRACO REORDERS TRIANGLES when it packs a mesh, so the json's i0..i1 (which triangles are big chunk b's splinters) pointed at the WRONG
+// splinters: a broken house drew somebody else's. Put the small mesh's triangles back in chunk order once, at load, and read i0..i1 off the sorted index.
+function frxSortSmall(J, G) { let m = null; G.scene.traverse(o => { if (o.isMesh && o.name === 'small') m = o; }); if (!m || !m.geometry.index) return;
+  const ix = m.geometry.index, A = ix.array, ch = m.geometry.attributes._chunk, n = A.length / 3 | 0, N = J.small.length, at = new Uint32Array(N + 1), id = new Uint32Array(n);
+  for (let t = 0; t < n; t++) { const c = Math.min(N - 1, Math.max(0, Math.round(ch.getX(A[t * 3])))); id[t] = c; at[c + 1]++; }
+  for (let c = 0; c < N; c++) at[c + 1] += at[c];
+  let bad = 0; const own = new Int32Array(N).fill(-1); J.big.forEach((b, i) => { for (let k = b.s0; k < b.s0 + b.sn; k++) own[k] = i; });
+  for (let t = 0; t < n; t++) { const b = J.big[own[id[t]]]; if (!b || t * 3 < b.i0 || t * 3 >= b.i1) bad++; }
+  const B = new A.constructor(A.length), w = at.slice(); for (let t = 0; t < n; t++) { const d = w[id[t]]++ * 3; B[d] = A[t * 3]; B[d + 1] = A[t * 3 + 1]; B[d + 2] = A[t * 3 + 2]; }
+  A.set(B); ix.needsUpdate = true; let moved = 0; for (const b of J.big) { const i0 = at[b.s0] * 3, i1 = at[b.s0 + b.sn] * 3; if (i0 !== b.i0 || i1 !== b.i1) moved++; b.i0 = i0; b.i1 = i1; }
+  (FRX.sorted || (FRX.sorted = {}))[J.name || '?'] = { tris: n, wasWrong: bad, rangesChanged: moved }; }
 async function frxLoad() { if (FRX.loading || FRX.ready) return; FRX.loading = true; const t0 = performance.now();
   try {
     await new Promise(res => { const im = new Image(); im.onload = () => { FRX.ginImg = im; res(); }; im.onerror = () => { console.warn('[fracture] no gingerbread atlas'); res(); }; im.src = './textures/gingerbread/ginger_atlas_1k.webp?v=' + BUILD; });   /* (push c) lane C's tiles, before the atlas is drawn */
     frxAtlas(); const ox = FRX.C[0], oz = FRX.C[1];
     const types = FRX.sb ? [...new Set(FRXH.flatMap(D => [D.f, D.y].filter(Boolean)))] : FRXCITY.types.concat(FRXCITY.yards);
     await Promise.all(types.map(f => Promise.all([fetch('./models/fracture/' + f + '.json?v=' + BUILD).then(r => r.json()),   /* each asset ONCE: instances share its geometry (GPU buffers) */
-      new Promise((res, rej) => gltfLoader.load('./models/fracture/' + f + '.glb?v=' + BUILD, res, undefined, rej))]).then(([J, G]) => { FRX.types[f] = { J, G }; })));
+      new Promise((res, rej) => gltfLoader.load('./models/fracture/' + f + '.glb?v=' + BUILD, res, undefined, rej))]).then(([J, G]) => { frxSortSmall(J, G); FRX.types[f] = { J, G }; })));
     FRXG.st = new Map(); FRXG.rub = new Map();
     if (FRX.sb) { for (const D of FRXH) { const H = frxPlace(D, ox + D.x, oz + D.z); if (H && D.y) H.yard = frxYard(H, D.y); }
       FRX.houses.forEach((H, hi) => { if (H.J.blocks && H.J.blocks.length) frxBlocks(H, hi); });   /* (pass 3) BLOCK + FRACTURE: its blocks, the game's own cells */

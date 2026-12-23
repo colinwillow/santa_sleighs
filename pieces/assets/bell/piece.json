@@ -1,0 +1,9 @@
+{
+ "id": "asset-bell",
+ "name": "THE PULL-CORD BELL",
+ "kind": "PROPS",
+ "side": "nice",
+ "size": 2.7,
+ "state": "done",
+ "note": "puzzle part: pull the cord or shoot the bell; it sends a signal while it swings"
+}

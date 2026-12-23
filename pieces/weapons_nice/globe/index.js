@@ -3,12 +3,9 @@
 // Frame: the right hand on the wooden grip = the origin, barrel along +z, up +y. Carried one-handed at the hip like the Gatling: at his cheek the marble run would go through his head.
 import { THREE, C, span, settle, ease, clamp } from '../../_kit/kit.js';
 import { Rig, weapon } from '../_lib/rig.js';
-import { soldier } from '../_lib/props.js';
+import { soldier, glass } from '../_lib/props.js';
 const LIFT = .3, FLOOR = -LIFT, TAU = Math.PI * 2, RB = .07, PY = .165, PZ = .3, MOUTH = .2, RAIL = .22, LZ = 1.45, RD = .53, CY = .36, SEG = 10, PET = 6, REST = .2, T = { draw: 1.2, stow: 1, shot: .22, land: .85, song: 3.5, fire: 4.5, reload: 1.5 };
 const mix = (a, b, k) => a + (b - a) * k;
-/* glass without see-through drawing: only the BACK wall of the bubble is painted, so whatever is inside stands in front of it; a bigger dark one behind it is the outline */
-const shell = (r, th, w, h) => { const g = new THREE.SphereGeometry(r, w, h, 0, TAU, 0, th).toNonIndexed(), a = g.attributes.position; for (let i = 0; i < a.count; i += 3) for (let z = 0; z < 3; z++) { const q = a.array[i * 3 + 3 + z]; a.array[i * 3 + 3 + z] = a.array[i * 3 + 6 + z]; a.array[i * 3 + 6 + z] = q; } g.computeVertexNormals(); return g; };
-const glass = (p, r, y, th, w, h, line) => { p.add(shell(r + line, th, w, h), 0x241a3a, { at: [0, y, 0], k: 1, flat: true }).add(shell(r, th, w, h), 0x86a9e6, { at: [0, y, 0], k: .8 }); for (const [a, t, l, d] of [[.5, .62, .5, .3], [1.2, .75, .16, .22], [2.6, .62, .5, .3], [4.7, .62, .5, .3], [5.4, .75, .16, .22]]) p.add(new THREE.SphereGeometry(r * 1.012, 4, 2, a, l, t, d), 0xffffff, { at: [0, y, 0], k: 1, flat: true }); };
 
 export async function make(ctx = {}) {
   const R = new Rig({ ...ctx, ink: .0045 }); R.bone('gun'); R.bone('tube', 'gun', [0, PY, PZ]); R.bone('postA', 'gun', [0, .115, -.06]); R.bone('postB', 'gun', [0, .115, .13]); R.bone('rail', 'gun'); R.bone('stop', 'rail', [0, .02, .235]); R.bone('drum', 'gun', [-.068, .1, .06]); R.bone('key', 'gun', [0, .1, -.1]); R.bone('trig', 'gun', [0, .03, .07]);

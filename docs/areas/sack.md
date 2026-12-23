@@ -9,6 +9,7 @@ Folder `pieces/sack/`. Pictures `images/feedback/push/sack/`. Not checked on a p
 | `sack-bag` | Santa's velvet bag: real springy cloth, gives gifts, carries him, swallows | 1.25 m | 20.9k / 9.8k | 6 (LOW 4) | OPEN, PULL OUT (press three times: present, ornament, a cane far too long), FLOAT, GULP |
 | `sack-peppermint-mine` | a wrapped sweet that unwraps itself into a trap | 0.75 m | 16.2k / 6.9k | 3 | THROW, ARM, SNAP (an old boot steps on it), BANG |
 | `sack-ornament-bombs` | a crate of four baubles, told apart by shape and colour, and a snow dummy that shows what each does | 1.45 m | 22k / 9.5k with the crate and the dummy | 3 | RED: BANG, BLUE: FREEZE, GOLD: DAZZLE, GREEN: BELLS |
+| `sack-snow-globe` | a thrown globe that opens like a flower; its little house rides up on a scissor lift and sows a dome of slow heavy snow | 2.4 m dome, the globe 0.65 m | 19.5k / 7.7k | 5 (LOW 4) | THROW, OPEN, SLOW (somebody throws coal through it), FOLD, BREAK |
 
 ## In the game (proposed numbers, nothing is wired up)
 | thing | does | lasts | counter | recorded sounds we already have |
@@ -22,6 +23,7 @@ Folder `pieces/sack/`. Pictures `images/feedback/push/sack/`. Not checked on a p
 | Blue bauble: freeze | ice grows out of the ground around whoever stands there, 1.5 m | 2.5 s | hitting the ice frees a friend at once | `br_glassfall_1..4` |
 | Gold bauble: dazzle | no damage; glitter hangs in the air, enemies in it swing at nothing | 3 s | turn away or get out of the cloud | `pu_bell_1..3` over a quiet `br_glass_1..6` |
 | Green bauble: bells | six little bells with holly wings chase one enemy and sting | 4 s | one swat each; they lose you if you roll | `sl_bells_loop` short, per sting `gat_casing_1..3` |
+| Snow globe | everything inside the dome moves at about a twelfth of its speed in the showpiece; for the game try a third for people, a tenth for shots. Snow collects on whatever is in there | 10 s, then it folds itself up | 5 hits on the lift; stay outside, or shoot over the top; it slows friends too | cap `rs_pop`, petals `br_glass_1..6` very quiet, lift `mech_lever` once per heave, trays `gat_casing_1..3`, snow `br_snow_1..4` quiet, break `br_glassfall_1..4` + `metal_clang_01..03` |
 
 ## The cloth (`pieces/sack/bag/cloth.js`)
 756 points on springs toward drawn profiles (sit, open, float, tall, gape), each pulling its neighbours, so blows run through it as waves. About 0.3 ms per frame on this machine, not measured on a phone. The neck widens by itself for whatever passes (`cloth.swell`); lumps inside are `cloth.bulge`; a blow is `cloth.push(point, speed)`.
@@ -30,6 +32,7 @@ Folder `pieces/sack/`. Pictures `images/feedback/push/sack/`. Not checked on a p
 - Every hinge and slide is a bone; the whole machine is ONE skinned mesh + one for ink + one for what glows, so 100+ moving parts cost 3 draws.
 - Parts are BUILT IN THE FOLDED POSE at true size. Opening only turns and slides bones. No part of the machine is scaled; only loose bits (snow, scraps, casings, sparks), the muzzle flash and the broken gun's coil spring change size.
 - `rig.fit` holds each part's folded bounds. Turret: everything is inside the box; the lid's hinge bar sits 5 mm up in the lid itself. This checks part against box, not part against part.
+- The snow globe is the same trick as the box: 7 scissor stages, 12 sliding trays and the hub all lie folded inside the ball and its foot. The weather (flakes, snow bank) is grown from outside, it is not stored in there.
 - `Score` = named numbers on a timeline; every move starts from where the last one stopped. `Spring` = everything that wobbles after.
 - `sheet.webp`: 16 painted swatches in one 1024 texture, shared by all sack pieces (source `images/reference/sack/sheet_raw.webp`; 2 of my 4 pictures used, the other is the bag's cloth).
 
@@ -39,4 +42,4 @@ Folder `pieces/sack/`. Pictures `images/feedback/push/sack/`. Not checked on a p
 - Over the 6k hand-held budget: it is a machine that stands in the world, not a thing in the hand.
 
 ## Next
-Snow globe; then wall, bridge, trampoline, decoy Santa, snow machine, the present that bites.
+Wall, bridge, trampoline, decoy Santa, snow machine, the present that bites.

@@ -1,5 +1,5 @@
 // Frames of a weapon, chosen by hand:  node pieces/weapons_nice/_tools/strip.mjs <folder> <out.jpg> '<json>' [LOW]
-// json = { cols, w, h, shots: [{ play, step, hit, yaw, pit, dist, at }], hold: ['models/characters/santa_nocoat.glb', clip file, 'gat_idle', time] }
+// json = { cols, w, h, shots: [{ play, step, live (his clip runs on too), hit, yaw, pit, dist, at }], hold: ['models/characters/santa_nocoat.glb', clip file, 'gat_idle', time, his height in m] }
 import { createRequire } from 'module'; import http from 'http'; import { readFile, writeFile, rm, mkdtemp } from 'fs/promises'; import { join, dirname, extname } from 'path'; import { fileURLToPath } from 'url'; import { execFileSync } from 'child_process'; import { tmpdir } from 'os';
 const pw = createRequire(import.meta.url)('playwright'), ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../..'), [, , dirn, out, js, q] = process.argv, J = JSON.parse(js), W = J.w || 480, H = J.h || 480, cols = J.cols || 4;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.wasm': 'application/wasm' };
@@ -8,7 +8,7 @@ const tmp = await mkdtemp(join(tmpdir(), 'strip-')), b = await pw.chromium.launc
 try { const p = await b.newPage({ viewport: { width: W, height: H } }); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/404/.test(m.text())) errs.push(m.text().slice(0, 400)); });
   await p.goto(`http://127.0.0.1:${srv.address().port}/pieces/weapons_nice/_tools/view.html`); await p.waitForFunction(() => window.READY, null, { timeout: 20000 }); console.log(JSON.stringify(await p.evaluate(([d, q]) => VIEW.load(d, q), ['weapons_nice/' + dirn, q])));
   if (J.hold) console.log('left hand in the weapon frame', JSON.stringify(await p.evaluate(h => VIEW.hold(...h), J.hold)));
-  const fs = []; for (const s of J.shots) { await p.evaluate(s => { if (s.play) VIEW.play(s.play); if (s.hit) VIEW.hit(s.hit); if (s.step) VIEW.step(s.step); }, s); await p.evaluate(s => VIEW.draw(s), { w: W, h: H, ...J.cam, ...s }); const f = join(tmp, fs.length + '.png'); await p.screenshot({ path: f }); fs.push(f); }
+  const fs = []; for (const s of J.shots) { await p.evaluate(s => { if (s.play) VIEW.play(s.play); if (s.hit) VIEW.hit(s.hit); if (s.step) VIEW.step(s.step, s.live); }, s); await p.evaluate(s => VIEW.draw(s), { w: W, h: H, ...J.cam, ...s }); const f = join(tmp, fs.length + '.png'); await p.screenshot({ path: f }); fs.push(f); }
   await writeFile(join(tmp, 'l.json'), JSON.stringify(fs)); execFileSync('python3', ['-I', '-c', `import json,sys
 from PIL import Image
 f=json.load(open(sys.argv[1]));c=int(sys.argv[3]);w,h=Image.open(f[0]).size;s=Image.new('RGB',(w*c,h*-(-len(f)//c)))
