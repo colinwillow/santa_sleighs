@@ -1,0 +1,49 @@
+// THE CANDY-CANE SHOTGUN: two cane barrels, a crook for a grip, two peppermint wheels for shells. Snap it open, they hop out; two fresh ones rise out of the works and roll in.
+// Frame: the right hand on the crook = the origin, barrels along +z, up +y. The left hand sits on the fore-end, where his rifle clip puts it.
+import { THREE, C, span, settle, ease, clamp } from '../../_kit/kit.js';
+import { Rig, Swing, weapon } from '../_lib/rig.js';
+const HY = .04, HZ = .165, BY = .036, BX = .037, LIFT = .3, FLOOR = -LIFT, OPEN = .8, FOLD = 1.95, T = { draw: .95, stow: .8, fire: 1.05, second: .42, reload: 2 };
+
+export async function make(ctx = {}) {
+  const R = new Rig({ ...ctx, ink: .0042 }); R.bone('gun'); R.bone('brk', 'gun', [0, HY, HZ]); R.bone('far', 'brk'); R.bone('lever', 'gun', [0, .112, .012]); R.bone('trig', 'gun', [0, .03, .075]); R.bone('bell', 'far', [0, -.012, .42]);
+  for (const i of [0, 1]) { const s = i ? -1 : 1; R.bone('ham' + i, 'gun', [s * .026, .1, .03]); R.bone('flap' + i, 'gun', [s * .044, .113, .09]); R.bone('in' + i, 'brk', [s * BX, BY, .012]); R.bone('new' + i, 'gun'); R.bone('old' + i, 'gun'); }
+  const g = R.on('gun'), K = R.on('brk'), F = R.on('far');
+  /* the crook: grip and butt in one bent cane */
+  g.candy(.0245, .023, 0, { pts: [[0, .082, .04], [0, .045, .02], [0, 0, 0], [0, -.055, -.03], [0, -.105, -.034], [0, -.132, -.008], [0, -.118, .03]], n: 8, rows: 12, twist: 1.15 }).ball(.0235, 'cream', { at: [0, -.1165, .031], seg: 8, rows: 5 });
+  for (let i = 0; i < 4; i++) g.ring(.0265, .0065, 'rope', { at: [0, .034 - i * .013, .0165 - i * .0066], rot: [Math.PI / 2 + .47, 0, 0], rows: 5, seg: 8, d: 5 });
+  /* the works: a steel box, open on top for the peppermints */
+  for (const s of [1, -1]) g.box(.014, .08, .145, 'flake', { fit: 'x', at: [s * .044, .073, .087], bevel: .004, tint: 1.25 }).box(.018, .02, .15, 'brass', { at: [s * .044, .034, .088], bevel: .004, tint: 1.1 });
+  g.box(.08, .018, .14, 'iron', { at: [0, .034, .087] }).box(.086, .082, .018, 'iron', { at: [0, .073, .022] }).cyl(.016, .016, .106, 'brass', { rot: [0, 0, Math.PI / 2], at: [0, HY, HZ], seg: 8, tint: 1.2 });
+  g.tube([[0, .026, .035], [0, -.008, .05], [0, -.022, .08], [0, -.006, .112], [0, .026, .125]], .0055, 'brass', { seg: 8, sides: 5, tint: 1.15 }); R.on('trig').box(.009, .034, .009, 'bronze', { at: [0, -.016, 0], rot: [-.25, 0, 0] });
+  R.on('lever').box(.016, .012, .055, 'brass', { at: [0, .002, -.012], tint: 1.2 }).ball(.01, 'candy', { at: [0, .006, -.042], seg: 6, rows: 4 });
+  for (const i of [0, 1]) { const s = i ? -1 : 1; R.on('ham' + i).slab([[-.008, -.006], [.008, -.006], [.007, .018], [.02, .03], [.014, .038], [-.004, .03], [-.01, .012]], .012, 'brass', { rot: [0, Math.PI / 2, 0], tint: 1.25, bevel: .002 }); R.on('flap' + i).box(.04, .007, .09, 'brass', { at: [-s * .021, 0, 0], bevel: .002, tint: 1.05 }); }
+  /* barrels: near half on the hinge, far half slides out of it */
+  for (const s of [1, -1]) { K.candy(.0335, .0335, .3, { at: [s * BX, BY, .008], n: 8, rows: 4, twist: .62 }).cyl(.0365, .0365, .03, 'brass', { z: 1, at: [s * BX, BY, .3], seg: 10, tint: 1.15 }).cyl(.0365, .0365, .022, 'brass', { z: 1, at: [s * BX, BY, .012], seg: 10, tint: 1.15 }).cyl(.026, .026, .004, 'iron', { z: 1, at: [s * BX, BY, .001], seg: 8, tint: .15, ink: false });
+    F.candy(.0285, .0285, .28, { at: [s * BX, BY, .3], n: 8, rows: 4, twist: .62 }).lathe([[.0285, 0], [.034, .006], [.034, .03], [.041, .036], [.041, .048], [.026, .048]], 'brass', { z: 1, at: [s * BX, BY, .555], seg: 10, tint: 1.25 }).cyl(.027, .027, .004, 'iron', { z: 1, at: [s * BX, BY, .6], seg: 8, tint: .1, ink: false }); }
+  K.box(.016, .014, .29, 'iron', { at: [0, BY + .024, .155], tint: 1.2 }).box(.03, .05, .06, 'iron', { at: [0, 0, .03] }).box(.02, .03, .2, 'iron', { at: [0, -.0, .16], tint: .9 }); F.box(.014, .012, .27, 'iron', { at: [0, BY + .02, .435], tint: 1.2 }).star(.024, .014, 'brass', { at: [0, BY + .05, .575], tint: 1.5 }).box(.09, .02, .024, 'brass', { at: [0, BY - .02, .42], tint: 1.05 });
+  /* the fore-end: a roll of candy in brass caps, under the left hand */
+  K.candy(.03, .03, .15, { at: [0, -.04, .025], n: 8, rows: 3, twist: .4 }); for (const z of [.02, .18]) K.cyl(.034, .034, .02, 'brass', { z: 1, at: [0, -.04, z], seg: 10, tint: 1.1 }); K.ball(.02, 'brass', { at: [0, -.04, .192], seg: 8, rows: 5 });
+  K.snow(.1, .13, .014, { at: [0, BY + .029, .19], seg: 10 }); F.snow(.085, .1, .012, { at: [0, BY + .026, .47], seg: 9 }); g.snow(.03, .045, .01, { at: [.036, .113, .148], seg: 7 });
+  F.box(.008, .03, .02, 'bronze', { at: [0, 0, .42], bevel: 0 }); R.on('bell').cup(.021, { tint: 1.25 }); const swing = new Swing(R.by.bell, { k: 110, d: 1.8 });
+  for (const n of ['in0', 'in1', 'new0', 'new1', 'old0', 'old1']) R.on(n).mint(.029, .026, { tint: n[0] === 'o' ? .8 : 1.1 });
+  await R.done(); const B = R.by, a = new THREE.Vector3(), b = new THREE.Vector3(), old = [0, 1].map(() => ({ p: new THREE.Vector3(), v: new THREE.Vector3(), w: 0, on: 0 })); let shotN = 0;
+  const shoot = (i, s) => { const x = (i ? -1 : 1) * BX, y = HY + BY, z = HZ + .62, r = s.r; s.kv += 7.5; s.cue('shot'); s.ring(30); s.fx.emit('pepper', [x, y, z], { life: .13, size: .26, rot: [0, 0, r() * 6] }); s.fx.emit('pepper', [x, y, z + .06], { life: .09, size: .15, rot: [0, 0, r() * 6] });
+    for (let k = 0; k < 11; k++) { const t = r() * 6.28, q = Math.sqrt(r()) * 2.6; s.fx.emit(k % 3 ? 'mint' : 'puff', [x, y, z], k % 3 ? { v: [Math.cos(t) * q, Math.sin(t) * q, 9 + r() * 4], life: .3 + r() * .12, size: .075, look: 1, drag: 2 } : { v: [Math.cos(t) * .5, Math.sin(t) * .5 + .2, 1.6 + r() * 1.2], life: .55 + r() * .3, size: .05 + r() * .03, grow: 1, drag: 3.5 }); } };
+  const show = (o, k) => o.scale.setScalar(k ? 1 : 1e-4), breech = (i, out, away) => { const s = i ? -1 : 1, th = B.brk.rotation.x, c = Math.cos(th), n = Math.sin(th), zz = .012 - away; return out.set(s * BX, HY + BY * c - zz * n, HZ + BY * n + zz * c); };
+  return weapon(ctx, R, { floor: FLOOR, lift: LIFT, moves: ['DRAW', 'IDLE', 'FIRE', 'RELOAD', 'STOW'], size: .8, snowAt: [0, .13, .3], bells: [swing], bits: ['brk', 'lever', 'ham0', 'ham1', 'flap0', 'flap1', 'trig'], fx: { pepper: 4, mint: 16, puff: 10 },
+    grip: { right: [0, 0, 0], line: [0, -.883, -.469], left: [0, 0, .213], muzzle: [0, HY + BY, HZ + .605] },
+    play(m) { if (m === 'FIRE') shotN = 0; },
+    pose(dt, s) { const t = s.t, G = B.gun; let th = 0, far = 1, lev = 0, ham = [1, 1], fl = 0, inn = 1, nw = -1;
+      if (s.move === 'DRAW') { const q = t / T.draw, k = settle(ease(span(q, .08, 1.35))); th = FOLD * (1 - k); far = settle(ease(span(q, .3, 1.15))); G.rotation.x += .35 * (1 - settle(span(q, 0, 1))); if (th < 0) th *= .25; if (s.at(T.draw * .72)) { s.kv += 2.4; s.cue('lock'); s.ring(26); } if (q > 1.5) s.go('IDLE'); }
+      if (s.move === 'STOW') { const q = t / T.stow; th = FOLD * ease(span(q, .05, .8)); far = 1 - ease(span(q, 0, .6)); lev = 1 - span(q, .1, .3); }
+      if (s.move === 'FIRE') { ham = [t > .02 ? 0 : 1, t > T.second ? 0 : 1]; if (!shotN && t >= .03) { shotN = 1; shoot(0, s); } if (shotN === 1 && t >= T.second + .01) { shotN = 2; shoot(1, s); } if (t > T.fire) s.go('RELOAD'); }
+      if (s.move === 'RELOAD') { const q = t; lev = Math.sin(span(q, 0, .3) * Math.PI); th = OPEN * settle(ease(span(q, .08, .62))) * (1 - ease(span(q, 1.42, 1.56))); ham = [ease(span(q, 1.6, 1.75)), ease(span(q, 1.68, 1.83))]; fl = settle(ease(span(q, .34, .7))) * (1 - ease(span(q, 1.3, 1.42))); inn = q > 1.18 ? 1 : 0; nw = q > .34 && q < 1.2 ? q : -1;
+        if (s.at(.1)) s.cue('open'); if (s.at(.24)) { B.brk.rotation.x = th; old.forEach((o, i) => { breech(i, o.p, .03); o.v.set((i ? -1 : 1) * (.25 + s.r() * .3), 1.7 + s.r() * .4, -.75 - s.r() * .3); o.w = 9 + s.r() * 9; o.on = 1.5; o.a = 0; s.fx.emit('puff', o.p, { v: [0, .5, -.3], size: .035, life: .5, grow: 1 }); }); } if (s.at(1.12)) s.cue('load'); if (s.at(1.55)) { s.kv += 3; s.cue('shut'); s.ring(24); } G.rotation.z += .28 * Math.sin(span(q, 0, 1.6) * Math.PI); G.rotation.x -= .18 * Math.sin(span(q, 0, 1.55) * Math.PI); if (q > T.reload) s.go('IDLE'); }
+      B.brk.rotation.x = th; B.far.position.z = -(1 - far) * .27; B.lever.rotation.y = lev * .7; B.trig.rotation.x = s.move === 'FIRE' ? .4 * Math.max(Math.exp(-t * 12), t > T.second ? Math.exp(-(t - T.second) * 12) : 0) : 0;
+      for (const i of [0, 1]) { const d = i ? -1 : 1; B['ham' + i].rotation.x = -.55 * ham[i] + .35 * (1 - ham[i]); B['flap' + i].rotation.z = d * -fl * 1.9; show(B['in' + i], inn && s.move !== 'x');
+        /* a fresh mint: up out of the works, tips over to face the barrel, rolls in with a turn */
+        const m = B['new' + i]; if (nw >= 0) { const up = settle(ease(span(nw, .4 + i * .05, .85 + i * .05))), go = ease(span(nw, .92 + i * .07, 1.1 + i * .07)); a.set(d * (.021 + .012 * up), .068 + .092 * up, .09); breech(i, b, .012); breech(i, m.position, .11); m.position.lerpVectors(a.lerp(m.position, span(nw, .7, .92)), b, go); m.rotation.set(th * span(nw, .7, .92), 0, go * 4 + up * 1.5); show(m, 1); } else show(m, 0);
+        const o = old[i], e = B['old' + i]; if (o.on > 0) { o.on -= dt; o.v.y -= 9.8 * dt; o.p.addScaledVector(o.v, dt); if (o.p.y < FLOOR + .03) { o.p.y = FLOOR + .03; o.v.y = Math.abs(o.v.y) * .4; o.v.x *= .7; o.v.z *= .7; o.w *= .6; } o.a += o.w * dt; e.position.copy(o.p); e.rotation.set(o.a, o.a * .6, 0); e.scale.setScalar(Math.min(1, o.on * 5) || 1e-4); } else show(e, 0); }
+      if (ctx.showroom) G.position.y += .2 * clamp(th / FOLD);
+      G.position.z -= s.kick * .42; G.position.y += s.kick * .1; G.rotation.x -= s.kick * 1.7; if (dt) swing.push(-s.kv * dt * 60 * .06, 0);
+      if (s.move === 'RELOAD' && t > .3 && t < .9 && s.r() < dt * 14) s.fx.emit('puff', breech(s.r() < .5 ? 0 : 1, a, .02), { v: [0, .4, -.15], size: .02 + s.r() * .015, life: .6, grow: 1 }); } }); }
