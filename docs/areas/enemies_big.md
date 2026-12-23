@@ -5,21 +5,22 @@ Christmas things that turned. Hard-surface only: no people, no organic bodies.
 - `rig.js`: every moving part is a bone, every vertex hangs on one bone, so a whole enemy is **1 draw + 1 ink draw** however many parts it has. `rig.bones.<name>` = the named parts.
 - Paint: ONE sheet (`sheet.webp`, 1024, 16 painted swatches, made from `images/reference/enemies_big/sheet_src.webp` by `make_sheet.py`), tiled in the shader. All enemies here share one material and one texture.
 - Lamps are bones that carry a colour: `rig.lamps.eye.set(k)`. No extra material for lit eyes, coals, bulbs.
-- `Bits` (parts tumble with corner contacts), `Lumps` (snow / splinters in the same draw), `Gait` (feet planted on the ground), `Cable`, `Spring`, `link2` (two-link legs).
+- `Bits` (parts tumble with corner contacts), `Lumps` (splinters in the same draw), `Gait` (feet planted on the ground), `Cable`, `Spring`, `link2` (two-link legs).
 - `shoot.mjs`: any frames of any moves on one sheet.
 - `quality: 'LOW'` drops the ink draw (half the triangles). `api.far(true)` = the same enemy on the same bones with half the sides, no bevels, no ink; use it past about 20 m. It can be switched in the middle of a move.
 - `finish({ share: 'name' })`: copies share one geometry. `shard()` + `Lumps(..., { powder })` = inked splinters and powder clouds for snow that bursts (the powder is one extra draw, only while there is any; pass `ctx.fx` to let many enemies share it).
 
 ## Pieces
-| id | size | triangles (with ink) | draws | moves |
+A cloud of snow powder adds one draw while it lasts, the stove's flame one more.
+| id | size | triangles (with ink; without; far) | draws | moves |
 |---|---|---|---|---|
-| big-ornament-spider | ball 0.92 m, 1.3 m standing, 1.9 m wide | 14.3k (7.1k without ink) | 2 | HANG DROP IDLE WALK ALERT POUNCE ROLL HURT BREAK |
-| big-bulb-eel | 4.4 m long, rears to 1.3 m | 13.3k (6.7k without ink) | 2 | COIL IDLE SLITHER ALERT BITE SHORT CIRCUIT HURT BREAK |
-| big-stove-brute | 2.2 m, 3.3 m with the pipes | 17.3k (8.7k without ink) | 2 | IDLE WALK ALERT SLAM BLAST STOKE HURT BREAK |
-| big-walking-house | 10.2 m tall, 9 m between the feet | 51k (26k without ink) | 2 | HOME RISE IDLE WALK ROAR BITE CHIMNEY FIST STOMP HURT, STRIP A WALL, PHASE 2, PHASE 3, BREAK |
-| big-fort-golem | 3.4 m (4.6 with the flag), 27 loose blocks | 10.2k (5.1k without ink) | 2 | FORT, STAND UP, IDLE WALK ALERT SMASH SCOOP HURT REBUILD BREAK |
-| big-tree-lurker | 3.9 m | 10k (5k without ink) | 2 | HIDE IDLE WALK ALERT SPIN STAR HURT BREAK |
-| big-snowman | 2.2 m, 1.65 m, 0.85 m as it loses balls | 4.1k (2.0k without ink, 0.9k far) | 2 (far: 1) | STILL IDLE ROLL ALERT THROW SHOVE HURT, LOSE THE MIDDLE, JUST THE HEAD, BREAK, TEN AT ONCE |
+| big-ornament-spider | ball 0.92 m, 1.3 m standing, 1.9 m wide | 14.3k (7.1k; 2.3k) | 2 | HANG DROP IDLE WALK ALERT POUNCE ROLL HURT BREAK |
+| big-bulb-eel | 4.4 m long, rears to 1.3 m | 15.4k (7.7k; 5.0k) | 2 | COIL IDLE SLITHER ALERT BITE SHORT CIRCUIT HURT BREAK |
+| big-stove-brute | 2.2 m, 3.3 m with the pipes | 16.0k (8k; 4.6k) | 2 | IDLE WALK ALERT SLAM BLAST STOKE HURT BREAK |
+| big-walking-house | 10.2 m tall, 9 m between the feet | 51k (26k; 13.3k) | 2 | HOME RISE IDLE WALK ROAR BITE CHIMNEY FIST STOMP HURT, STRIP A WALL, PHASE 2, PHASE 3, BREAK |
+| big-fort-golem | 3.4 m (4.6 with the flag), 27 loose blocks | 9.7k (4.9k; 2.4k) | 2 | FORT, STAND UP, IDLE WALK ALERT SMASH SCOOP HURT REBUILD BREAK |
+| big-tree-lurker | 3.9 m | 9.7k (4.9k; 2.9k) | 2 | HIDE IDLE WALK ALERT SPIN STAR HURT BREAK |
+| big-snowman | 2.2 m, 1.65 m, 0.85 m as it loses balls | 4.1k (2.0k; 0.9k) | 2 (far: 1) | STILL IDLE ROLL ALERT THROW SHOVE HURT, LOSE THE MIDDLE, JUST THE HEAD, BREAK, TEN AT ONCE |
 
 ### THE ORNAMENT SPIDER
 - **Fold**: the lower half of the bauble is eight shell slices; each slice is a claw. A green sleeve slides out on a brass rod, the claw slides down a tin rail. Everything is inside the ball at its true size when shut. The cap sinks and its ring folds before it rolls.
@@ -32,12 +33,14 @@ Christmas things that turned. Hard-surface only: no people, no organic bodies.
 - A twisted cable, ten giant bulbs, a mains plug for a head (two flat prongs, an earth pin in the jaw), a socket for a tail. COIL = it lies in the snow like a forgotten string of lights, eyes out.
 - **Life = the lit bulbs.** Each point of damage pops the nearest one (`api.bulbs`, `api.life()`); no lit bulbs left: it is dead and dark.
 - **Tells**: BITE: rears, jaw drops, the lights race to the head (0.62 s), strike 1.3 m forward, prongs spark. SHORT CIRCUIT: lies down in a ring and bites its own tail socket (1.1 s with lights racing round), then 0.8 s of arcs INSIDE the ring: get out of the circle, or pop bulbs while it is busy.
+- A popped bulb leaves its cap with a crown of dark broken glass and a thread of smoke; lit ones are brighter, so its life reads from afar.
 - **Weak spot**: the bulbs themselves, best reached in the ring. BREAK: lights fail from tail to head, then the cable drops in five lengths, plug, jaw and socket apart.
 
 ### THE STOVE BRUTE
 - A pot-bellied stove on bowed iron legs. Feed door = mouth (bars like teeth), draught holes = eyes, stovepipe = antlers, right fist = a flatiron, left hand = a coal scuttle.
 - **Tells**: SLAM: flatiron goes up over its head, leans back (0.85 s), comes down 1.2 m in front with a ring of snow; it stays bent for 0.75 s. BLAST: the door swings wide and it breathes IN, coals fly to the mouth (0.9 s), then 1.25 s of mint fire swept left and right, about 3 m. STOKE: lifts the scuttle and feeds itself (1.6 s); then it is red hot and 35% faster for 7 s.
 - **Weak spot**: the fire behind the door, only while the door is open (3x). A hit there during BLAST or STOKE stops the move and cools it.
+- Its fire is the Naughty weapons' inked flame (`pieces/weapons_naughty/_lib/puffs.js`), one more draw while it burns. That flame lives in the world: a port keeps the root's scale at 1.
 - 16 points. BREAK: 0.7 s of rattling, red-hot pressure, then lid, pipes, door, both arms, legs, top and back plate fly; the face sits in the snow and its eyes go out.
 
 ### BOSS: THE WALKING HOUSE
@@ -46,6 +49,24 @@ Design picture: `images/reference/enemies_big/walking_house.webp`. Shapes in `bu
 - **Weapons and tells**: BITE: rears back with the porch gaping (0.95 s), lunges 3 m forward and down, chews, then hangs low with its heart open (1.8 s). CHIMNEY: cranks forward in clicks, bore glows (0.95 s), four coal shots 0.55 s apart. FIST: steps round to show its right side, the shutter bangs open, the fist rattles (1.4 s), flies 5.6 m on a chain, hangs, is winched in. STOMP: front legs up (1.05 s), slam, then the heart opens for 2 s.
 - **Weak spot**: the heart, the round grate under the floor (3x, only while its two iron lids are open: after BITE and STOMP). A player can walk under it: 2 m of room.
 - **Phases**: 120 points; every 8 a piece of the skin flies off, the one nearest to the shot (front and porch last). `phase` 2 from 4 pieces, 3 from 9: only the iron frame, the furnace, the stolen presents, the fist and the face are left, and it moves 1.3x as fast.
+- **The fight, for the port** (120 points; a shot at the open heart counts 3x; times in phase 3 marked *: 1.3x faster)
+
+| phase | points | pieces lost | moves | then |
+|---|---|---|---|---|
+| 0 asleep | 120 | 0 | HOME | any hit: RISE, 4 s, cannot be hurt |
+| 1 the house | 120 to 88 | 0 to 3 | BITE, STOMP | 32 damage: 4th piece flies off |
+| 2 half stripped | 88 to 48 | 4 to 8 | + CHIMNEY, FIST | 40 damage: 9th piece |
+| 3 the frame | 48 to 0 | 9 to 14 | all, 1.3x as fast | 48 damage: BREAK |
+
+| move | warning | hits | heart open after | to dodge |
+|---|---|---|---|---|
+| BITE | 0.95 s* | lunges 3 m forward, porch wide | about 1.8 s* | step aside, then shoot under the porch |
+| STOMP | 1.05 s | both front feet, 0.9 m each, snow ring | about 2 s, from 1.6 s | run between the back legs |
+| CHIMNEY | 0.95 s | 4 coal shots, 0.55 s apart | no | keep moving sideways |
+| FIST | 1.4 s | 5.6 m straight out of its right side | no | leave that side; it is out for 0.7 s |
+| ROAR | none | nothing: marks a new phase | no | a pause to shoot walls off |
+
+  Which moves belong to which phase is my suggestion: the piece plays any move in any phase. Untested as a fight.
 - **BREAK**: 1.5 s of shaking, fire and failing lights, then it all comes down: face, chimney, legs; the heart rolls out in front and goes dark last.
 - Over the enemy budget on purpose (one boss on screen); `LOW` halves it. Its walls are boxes around holes: real openings, real rooms.
 
