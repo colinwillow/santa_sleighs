@@ -6,10 +6,10 @@ export const INSIDE = { half: .225, y0: .045, y1: .41 }, TOP = .418;
 const WH = .388, J = [.016, -.02, .014, -.012, .022, -.016, .01], JV = [0, .055, .15, .2, .28, .33, WH];
 const jag = y => { let i = 0; while (i < 5 && y > JV[i + 1]) i++; const k = clamp((y - JV[i]) / (JV[i + 1] - JV[i])); return J[i] + (J[i + 1] - J[i]) * k; };
 export class Present {
-  constructor(rig, { paper = 'paper', k = 1.45, ribbon = 'gold', tie = 'green', back = 'kraft', floor = 'wood', snow = true, lid = true } = {}) {
-    this.rig = rig; const B = this.B = rig.b, bone = (...a) => rig.bone(...a), on = (...a) => rig.on(...a); this.hasLid = lid;
+  constructor(rig, { paper = 'paper', k = 1.45, ribbon = 'gold', tie = 'green', back = 'kraft', floor = 'wood', snow = true, lid = true, at = [0, 0, 0] } = {}) {
+    this.rig = rig; const B = this.B = rig.b, bone = (...a) => rig.bone(...a), on = (...a) => rig.on(...a); this.hasLid = lid; this.at = at;
     this.keys = { peel: 0, lid: 0 }; for (let i = 0; i < 8; i++) this.keys['w' + i] = 0;
-    bone('body'); bone('tray', 'body'); const tr = on('tray', { t: floor }); tr.box(.48, .03, .48, W, { at: [0, .015, 0], s: .48, k: 1.25 }); for (const x of [-1, 1]) for (const z of [-1, 1]) tr.box(.07, .036, .07, W, { at: [x * .21, .018, z * .21], t: 'brass', s: .25 });
+    bone('place', null, at); bone('body', 'place'); bone('tray', 'body'); const tr = on('tray', { t: floor }); tr.box(.48, .03, .48, W, { at: [0, .015, 0], s: .48, k: 1.25 }); for (const x of [-1, 1]) for (const z of [-1, 1]) tr.box(.07, .036, .07, W, { at: [x * .21, .018, z * .21], t: 'brass', s: .25 });
     for (let q = 0; q < 4; q++) { bone('side' + q, 'tray', [0, .03, 0], [0, q * Math.PI / 2, 0]);
       for (const h of [0, 1]) { const n = q * 2 + h, s = h ? 1 : -1, c = [bone('w' + n, 'side' + q, [0, 0, .236]), bone('x' + n, 'w' + n, [0, .15, 0]), bone('y' + n, 'x' + n, [0, .13, 0])], bump = [0, 1, 2].map(() => [0, 1, 2, 3, 4, 5, 6].map(() => (rig.r() - .5) * .008));
         rig.sheet('w' + n, { nu: 2, nv: 6, th: .004, flip: s < 0, w: (u, v) => chainW(c, [0, .15, .28], JV[Math.round(v * 6)], .05),
@@ -33,8 +33,8 @@ export class Present {
       rig.sheet(c[0], { nu: 1, nv: 12, th: .004, flip: true, w: (u, v) => chainW(c, [0, .056, .112, .168, .224, .28], v * .336, .028), P: (u, v) => [(u - .5) * .066, -v * .336 + (v > .99 ? (u - .5) * .03 : 0), 0], front: { t: tie, k: 1.3, uv: (u, v) => [u, v] }, back: { t: tie, k: .9, uv: (u, v) => [u, v] } }); } }
   rnd(a, b) { return a + this.rig.r() * (b - a); }
   reset() { for (const s of this.springs) s.x = s.v = 0; this.flying = this.hopping = null; this.stiff = 1; }
-  puff(n, x = 0, z = 0, r = .28, v = 1) { for (let i = 0; i < n; i++) { const a = this.rnd(0, TAU); this.puffs.put([x + Math.cos(a) * r, .03, z + Math.sin(a) * r], [Math.cos(a) * this.rnd(.4, 1.1) * v, this.rnd(.5, 1.4) * v, Math.sin(a) * this.rnd(.4, 1.1) * v], { life: this.rnd(.4, .7), spin: [this.rnd(-4, 4), 0, 3], k: this.rnd(.7, 1.2) }); } }
-  tear(n = 14) { for (let i = 0; i < n; i++) { const a = this.rnd(0, TAU); this.scraps.put([Math.cos(a) * .22, this.rnd(.2, .42), Math.sin(a) * .22], [Math.cos(a) * this.rnd(.6, 1.7), this.rnd(1, 2.4), Math.sin(a) * this.rnd(.6, 1.7)], { life: this.rnd(1.6, 3.2), spin: [this.rnd(-9, 9), this.rnd(-9, 9), this.rnd(-9, 9)] }); } }
+  puff(n, x = 0, z = 0, r = .28, v = 1) { for (let i = 0; i < n; i++) { const a = this.rnd(0, TAU); this.puffs.put([this.at[0] + x + Math.cos(a) * r, this.at[1] + .03, this.at[2] + z + Math.sin(a) * r], [Math.cos(a) * this.rnd(.4, 1.1) * v, this.rnd(.5, 1.4) * v, Math.sin(a) * this.rnd(.4, 1.1) * v], { life: this.rnd(.4, .7), spin: [this.rnd(-4, 4), 0, 3], k: this.rnd(.7, 1.2) }); } }
+  tear(n = 14) { for (let i = 0; i < n; i++) { const a = this.rnd(0, TAU); this.scraps.put([this.at[0] + Math.cos(a) * .22, this.at[1] + this.rnd(.2, .42), this.at[2] + Math.sin(a) * .22], [Math.cos(a) * this.rnd(.6, 1.7), this.rnd(1, 2.4), Math.sin(a) * this.rnd(.6, 1.7)], { life: this.rnd(1.6, 3.2), spin: [this.rnd(-9, 9), this.rnd(-9, 9), this.rnd(-9, 9)] }); } }
   jump(v = 1) { this.rx.kick(this.rnd(-1.6, 1.6) * v); this.rz.kick(this.rnd(.9, 1.8) * v * (this.rig.r() < .5 ? -1 : 1)); this.nod.kick(-2.2 * v); this.flop.kick(3 * v); }
   jerk(v) { this.nod.kick(-v * 2); this.flop.kick(v * 3); this.tail.kick(v * 4); }
   hop(h, d, n) { this.hopping = { t: 0, h, d, n }; }
