@@ -11,15 +11,15 @@ function build(quality) {
   /* the stove: crooked cranberry box in a soot-iron frame */
   body.box(.235, .235, .285, 'iron', { at: [0, .225, 0], bevel: .018, taper: [.93, .96] });
   body.box(.285, .045, .335, 'iron', { at: [0, .1, 0], bevel: .012 }).box(.262, .04, .305, 'iron', { at: [.003, .345, -.002], rot: [0, 0, .02], bevel: .012, taper: [.9, .92] });
-  for (const x of [-1, 1]) for (const z of [-1, 1]) { body.box(.042, .23, .042, 'iron', { at: [x * .113, .222, z * .138], rot: [z * .02, 0, x * .03], bevel: .009 }); for (const y of [.15, .3]) { body.rivet([x * .134, y, z * .138], [x, 0, 0], .0085); body.rivet([x * .113, y, z * .159], [0, 0, z], .0085); } }
+  for (const x of [-1, 1]) for (const z of [-1, 1]) { body.box(.042, .23, .042, 'iron', { at: [x * .113, .222, z * .138], rot: [z * .02, 0, x * .03], bevel: .009 }); for (const y of [.15, .3]) { body.rivet([x * .113, y, z * .159], [0, 0, z], .0085); } }
   body.box(.17, .012, .1, 'rust', { at: [0, .078, .06], bevel: .004 });
   /* fire seen through the side mouths: a coal bed and the glow behind the teeth */
-  for (const x of [-1, 1]) { body.box(.012, .125, .155, 'coal', { at: [x * .114, .222, .012], glow: 2, bevel: .002, tint: .4 }); for (let i = 0; i < 4; i++) { const h = [.075, .1, .06, .085][i]; body.plate([[-.021, 0], [.021, 0], [.017, h * .45], [.004, h * .6], [.009, h], [-.012, h * .7], [-.018, h * .35]], .004, 'coal', { at: [x * .1215, .165, -.046 + i * .039], rot: [0, Math.PI / 2, 0], glow: 4, tint: .3 }); } }
-  for (const x of [-1, 1]) for (let i = 0; i < 4; i++) body.lump(.024, 'coal', { at: [x * .117, .172, -.045 + i * .038], rough: .5 });
+  for (const x of [-1, 1]) { body.box(.012, .155, .19, 'coal', { at: [x * .114, .222, .0], glow: 2, bevel: .002, tint: .4 }); for (let i = 0; i < 3; i++) { const h = [.09, .12, .1][i]; body.plate([[-.021, 0], [.021, 0], [.017, h * .45], [.004, h * .6], [.009, h], [-.012, h * .7], [-.018, h * .35]], .004, 'coal', { at: [x * .1215, .15, -.058 + i * .058], scale: [1.35, 1, 1], rot: [0, Math.PI / 2, 0], glow: 4, tint: .3 }); } }
+  
   /* back: the player's view: a heat dial, a tin patch, a stub of flue */
-  body.turn([[.066, 0], [.066, .016], [.056, .026], [.05, .016], [0, .016]], 'brass', { axis: 'z', seg: 12, at: [.005, .305, -.146], rot: [0, Math.PI, 0], scale: [.58, .58, 1] }).turn([[.05, .019], [0, .019]], 'snow', { axis: 'z', seg: 12, at: [.005, .305, -.146], rot: [0, Math.PI, 0], tint: [.95, .82, .62], edge: 1, scale: [.58, .58, 1] });
-  body.box(.178, .112, .012, 'coal', { at: [0, .195, -.14], glow: 2, bevel: .002, tint: .4 }); for (const y of [.132, .258]) body.box(.19, .02, .024, 'iron', { at: [0, y, -.146], bevel: .005 });
-  for (let i = 0; i < 4; i++) { body.turn([[.02, 0], [.013, .035], [0, .062 + (i % 2) * .012]], 'iron', { seg: 4, facet: true, chamfer: 0, at: [-.063 + i * .042, .254, -.15], rot: [Math.PI, .78, 0], scale: [1, 1, .6] }); if (i < 3) body.turn([[.018, 0], [.01, .018], [0, .034 + (i % 2) * .01]], 'iron', { seg: 4, facet: true, chamfer: 0, at: [-.042 + i * .042, .136, -.15], rot: [0, .78, 0], scale: [1, 1, .6] }); }
+  body.turn([[.066, 0], [.066, .016], [.056, .026], [.05, .016], [0, .016]], 'brass', { axis: 'z', seg: 12, at: [.005, .322, -.15], rot: [0, Math.PI, 0], scale: [.58, .58, 1] }).turn([[.05, .019], [0, .019]], 'snow', { axis: 'z', seg: 12, at: [.005, .322, -.15], rot: [0, Math.PI, 0], tint: [.95, .82, .62], edge: 1, scale: [.58, .58, 1] });
+  body.box(.2, .165, .012, 'coal', { at: [0, .2, -.14], glow: 2, bevel: .002, tint: .4 }); for (const y of [.114, .284]) body.box(.215, .02, .026, 'iron', { at: [0, y, -.147], bevel: .005 });
+  for (let i = 0; i < 3; i++) { body.turn([[.036, 0], [.024, .05], [0, .092 + (i % 2) * .016]], 'iron', { seg: 4, facet: true, chamfer: 0, at: [-.066 + i * .066, .28, -.152], rot: [Math.PI, .78, 0], scale: [1, 1, .6] }); if (i < 2) body.turn([[.032, 0], [.018, .026], [0, .052 + i * .012]], 'iron', { seg: 4, facet: true, chamfer: 0, at: [-.034 + i * .068, .118, -.152], rot: [0, .78, 0], scale: [1, 1, .6] }); }
   body.pipe([[.09, .3, -.14], [.105, .3, -.19], [.15, .285, -.19], [.165, .24, -.16], [.15, .2, -.1]], .015, 'iron', { seg: 9, sides: 6 }); body.turn([[.022, -.01], [.022, .01]], 'brass', { at: [.165, .24, -.16], seg: 7 });
   /* a rag of stolen wrapping paper glued over the front corner */
   body.plate([[-.075, -.05], [-.03, -.062], [.0, -.045], [.045, -.06], [.07, -.03], [.062, .03], [.075, .055], [.02, .048], [-.02, .06], [-.07, .045]], .005, 'dots', { at: [-.05, .235, .151], rot: [0, 0, .15] });
@@ -31,9 +31,9 @@ function build(quality) {
   body.snow(.2, .1, .02, { at: [0, .366, -.1], seg: 10, drip: 1.6 });
 
   /* the side mouths: iron frames with teeth, hinged at the front edge so they burst open like gills */
-  for (const [n, x] of [['doorR', -1], ['doorL', 1]]) { const d = R.part(n, 'body', [x * .125, .225, .1]); const c = -.09;
-    for (const y of [-.074, .074]) d.box(.02, .026, .195, 'iron', { at: [x * .008, y, c], bevel: .006 }); for (const z of [-.088, .088]) d.box(.02, .15, .026, 'iron', { at: [x * .008, 0, c + z], bevel: .006 });
-    for (let i = 0; i < 4; i++) { const z = c - .055 + i * .037; d.turn([[.017, 0], [.011, .03], [0, .056 + (i % 2) * .014]], 'iron', { seg: 4, facet: true, chamfer: 0, at: [x * .006, .066, z], rot: [Math.PI, .78, 0], scale: [.7, 1, 1], tint: .8 }); d.turn([[.016, 0], [.009, .018], [0, .032 + ((i + 1) % 2) * .012]], 'iron', { seg: 4, facet: true, chamfer: 0, at: [x * .006, -.066, z + .017], rot: [0, .78, 0], scale: [.7, 1, 1], tint: .8 }); }
+  for (const [n, x] of [['doorR', -1], ['doorL', 1]]) { const d = R.part(n, 'body', [x * .125, .222, .108]); const c = -.108;
+    for (const y of [-.088, .088]) d.box(.02, .024, .222, 'iron', { at: [x * .008, y, c], bevel: .006 }); for (const z of [-.1, .1]) d.box(.02, .17, .022, 'iron', { at: [x * .008, 0, c + z], bevel: .006 });
+    for (let i = 0; i < 3; i++) { const z = c - .062 + i * .062; d.turn([[.033, 0], [.021, .045], [0, .082 + (i % 2) * .014]], 'iron', { seg: 4, facet: true, chamfer: 0, at: [x * .006, .08, z], rot: [Math.PI, .78, 0], scale: [.45, 1, 1] }); if (i < 2) d.turn([[.029, 0], [.016, .022], [0, .045 + i * .012]], 'iron', { seg: 4, facet: true, chamfer: 0, at: [x * .006, -.08, z + .031], rot: [0, .78, 0], scale: [.45, 1, 1] }); }
     for (const y of [-.05, .05]) d.turn([[.011, -.018], [.011, .018]], 'brass', { at: [x * .006, y, .004], seg: 6 }); d.box(.022, .018, .034, 'brass', { at: [x * .016, 0, c - .092], bevel: .005 }); }
 
   /* flue: a pipe that drops into the stove, two bent antler pipes hinged on its collar */
@@ -58,7 +58,7 @@ function build(quality) {
   for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + .3; body.rivet([Math.cos(a) * .068, BAR + Math.sin(a) * .068, .172], [0, 0, 1], .008); }
   const mid = R.part('mid', 'body', [0, BAR, .34]); mid.turn([[.045, -.15], [.045, .16]], 'iron', { axis: 'z', seg: 12 }).turn([[.051, .0], [.053, .004], [.053, .02], [.051, .024]], 'iron', { axis: 'z', seg: 12 });
   const noz = R.part('nozzle', 'mid', [0, 0, .12]); noz.turn([[.058, -.012], [.07, -.004], [.07, .02], [.064, .026], [.064, .165], [.072, .172], [.076, .2], [.064, .204], [.052, .2], [.046, .12], [0, .1]], 'iron', { axis: 'z', seg: 12 });
-  for (let i = 0; i < 7; i++) for (let k = 0; k < 3; k++) { const a = (i + (k % 2) * .5) / 7 * TAU; noz.turn([[.0145, 0], [0, .0012]], 'coal', { axis: 'x', seg: 5, facet: true, chamfer: 0, glow: 3, tint: .15, at: [Math.cos(a) * .0645, Math.sin(a) * .0645, .05 + k * .042], rot: [0, 0, a] }); }
+  for (let i = 0; i < 7; i++) for (let k = 0; k < 2; k++) { const a = (i + (k % 2) * .5) / 7 * TAU; noz.turn([[.018, 0], [0, .0012]], 'coal', { axis: 'x', seg: 5, facet: true, chamfer: 0, glow: 3, tint: .15, at: [Math.cos(a) * .0645, Math.sin(a) * .0645, .062 + k * .055], rot: [0, 0, a] }); }
   for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, big = i % 2 ? .06 : .036; const e = new THREE.Euler().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(Math.sin(a), -Math.cos(a), 0), new THREE.Vector3(Math.cos(a) * .3, Math.sin(a) * .3, 1).normalize(), new THREE.Vector3(-Math.cos(a), -Math.sin(a), .3).normalize()));
     noz.plate([[-.027, 0], [.027, 0], [.014, big * .55], [.004, big], [-.012, big * .5]], .008, 'iron', { at: [Math.cos(a) * .069, Math.sin(a) * .069, .19], rot: [e.x, e.y, e.z], tint: 1.25 }); }
   noz.turn([[.07, -.012], [.075, -.006], [.075, .014], [.07, .02]], 'brass', { axis: 'z', seg: 14 }).turn([[.072, .162], [.079, .168], [.079, .188], [.074, .194]], 'brass', { axis: 'z', seg: 14 }); noz.turn([[.05, .1005], [0, .1005]], 'coal', { axis: 'z', seg: 10, glow: 3, tint: .1 }); noz.snow(.07, .13, .012, { at: [.004, .067, .085], seg: 9, drip: 1.4 });
@@ -78,7 +78,7 @@ function build(quality) {
   const st = R.part('strap', 'body', [0, .12, -.15]); st.pipe([[.05, .0, -.02], [.055, -.07, -.045], [.05, -.17, .0], [.035, -.215, .1], [.02, -.18, .22], [.0, -.08, .3], [.0, .0, .325]], .01, 'leather', { flat: [.034, .007], seg: 13, up: [1, 0, 0] });
   st.box(.05, .045, .012, 'brass', { at: [.042, -.2, .055], rot: [1.3, 0, .1], bevel: .004 }); body.turn([[.02, -.012], [.024, -.006], [.024, .006], [.02, .012]], 'brass', { axis: 'x', at: [.05, .118, -.168], seg: 8 });
   const tg = R.part('tag', 'body', [.128, .32, .13]); tg.pipe([[0, 0, 0], [.012, -.02, .004], [.014, -.045, .008]], .003, 'rope', { seg: 3, sides: 4 }); tg.plate([[-.026, -.075], [.026, -.075], [.026, -.012], [.012, .004], [-.012, .004], [-.026, -.012]], .004, 'snow', { at: [.014, -.045, .008], rot: [0, 1.4, .1], tint: [1.05, .9, .65] }); for (const s of [-1, 1]) tg.box(.004, .05, .008, 'red', { at: [.018, -.09, .008], rot: [s * .8, 0, 0], bevel: .001, tint: 1.5 });
-  R.part('needle', 'body', [.005, .305, -.167]).box(.006, .026, .004, 'red', { at: [0, .01, 0], bevel: .001, tint: 1.5 }).rivet([0, 0, 0], [0, 0, -1], .006, 'iron');
+  R.part('needle', 'body', [.005, .322, -.171]).box(.006, .026, .004, 'red', { at: [0, .01, 0], bevel: .001, tint: 1.5 }).rivet([0, 0, 0], [0, 0, -1], .006, 'iron');
   return R.finish({ quality, ink: .0045 }); }
 
 export async function make(ctx = {}) {
