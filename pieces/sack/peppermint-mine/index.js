@@ -1,6 +1,6 @@
 // THE PEPPERMINT MINE. A wrapped sweet lands, untwists and pulls off its own foil, lets its tin teeth fall open one after another and puts up its feeler. Then it waits for a foot.
 import { THREE, C, clamp } from '../../_kit/kit.js';
-import { Rig, Score, Spring, clack, drop, swing, soft, snowPatch, W, TAU, HID } from '../shared/rig.js';
+import { Rig, Score, Spring, clack, drop, swing, soft, snowPatch, cloud, W, TAU, HID } from '../shared/rig.js';
 const R = .26, H = .105, Y0 = .03, NT = 12, REST = { tw: 0, off: 0, cap: 0, a1: 0, a2: 0, in: 0, snap: 0 }; for (let i = 0; i < NT; i++) REST['t' + i] = 0;
 export async function make(ctx = {}) {
   const rig = new Rig({ quality: ctx.quality, seed: 21, ink: .005 }), B = rig.b, bone = (...a) => rig.bone(...a), on = (...a) => rig.on(...a);
@@ -29,7 +29,7 @@ export async function make(ctx = {}) {
   bone('boot', null, [0, .3, 0]); bone('shaft', 'boot', [0, .1, -.05]); { const L = 0xc08a62, b = on('boot', { t: 'kraft' }); b.box(.125, .032, .3, W, { at: [0, .016, .02], t: 'wood', k: 1.3, bevel: .012 }).box(.12, .035, .1, W, { at: [0, .02, -.09], t: 'wood', k: 1, bevel: .01 }).ball(.075, L, { at: [0, .07, .1], scale: [.92, .82, 1.15], k: 1, s: .3, seg: 11, rows: 8 }).box(.12, .1, .17, L, { at: [0, .08, 0], bevel: .035, k: .95 });
     on('shaft', { t: 'kraft' }).cyl(.067, .082, .2, L, { at: [0, .1, 0], k: .95, s: .3, seg: 11 }).cyl(.092, .088, .05, W, { at: [0, .205, 0], t: 'snow', k: 1.15, seg: 11 }).cyl(.07, .07, .006, W, { at: [0, .229, 0], t: 'iron', k: .3, seg: 11 }).ring(.075, .013, W, { at: [0, .05, 0], rot: [Math.PI / 2, 0, 0], t: 'wood', k: 1.1, seg: 12, rows: 4 }).box(.05, .045, .016, W, { at: [0, .05, .085], t: 'brass', k: 1.4, bevel: .006 }); }
   const puffs = rig.pool('puff', 10, (b, i) => b.add(new THREE.IcosahedronGeometry(.026 + .008 * (i % 3), 1), W, { t: 'snow', k: 1.2 }), { g: 5, drag: 1.4, r: .02, ink: false });
-  const sugar = rig.pool('sugar', 16, (b, i) => b.add(new THREE.IcosahedronGeometry(.05 + .016 * (i % 3), 1).scale(1, .82, 1), i % 2 ? 0xff8f96 : W, { t: 'snow', k: i % 2 ? 1.35 : 1.3 }), { g: -.15, drag: 3.2, r: .04, ink: .0035 });
+  const sugar = rig.pool('sugar', 16, (b, i) => b.add(cloud(.044 + .014 * (i % 3), i), i % 2 ? 0xff8f96 : W, { t: 'snow', k: i % 2 ? 1.35 : 1.3 }), { g: -.15, drag: 3.2, r: .04, ink: .0035 });
   const chips = rig.pool('chip', 16, (b, i) => b.add(new THREE.TetrahedronGeometry(.022 + .006 * (i % 3), 0), i % 2 ? 0xd02034 : W, { t: 'cream', s: .1, k: 1.35 }), { g: 9.8, drag: .3, bounce: .4, r: .012, ink: .003 });
   const flash = rig.pool('flash', 8, b => b.add(new THREE.ConeGeometry(.05, .5, 4).translate(0, .3, 0), 0xffb04a, { k: 2 }), { g: 0, drag: 0, r: -9, glow: 1 });
   rig.bake();

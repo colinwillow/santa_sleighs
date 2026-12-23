@@ -1,6 +1,6 @@
 // THE SACK. Santa's bag: springy velvet (cloth.js) with a real drawstring, bells, and a small fan that folds out of its bottom.
 import { THREE, C, clamp } from '../../_kit/kit.js';
-import { Rig, Score, Spring, clack, swing, soft, W, TAU, HID } from '../shared/rig.js';
+import { Rig, Score, Spring, clack, swing, soft, cloud, W, TAU, HID } from '../shared/rig.js';
 import { Cloth, NECK } from './cloth.js';
 const REST = { open: 0, float: 0, tall: 0, gape: 0, lift: 0, squash: 0, lx: 0, lz: 0, fan: 0, blades: 0, bar: 0, imp: 0, impUp: 0, g: 0, twist: 0 };
 export async function make(ctx = {}) {
@@ -37,7 +37,7 @@ export async function make(ctx = {}) {
   /* ---- loose bits */
   const stars = rig.pool('star', 14, (b, i) => { for (const r of [0, Math.PI / 4]) b.add(new THREE.OctahedronGeometry(.02).scale(1, 1, .4), i % 3 ? 0xffc35a : 0xffe7b0, { rot: [0, 0, r], k: 1.5, scale: r ? .75 : 1.25 }); }, { g: -.5, drag: 1.2, glow: 1 });
   const puffs = rig.pool('puff', 12, (b, i) => b.add(new THREE.IcosahedronGeometry(.04 + .012 * (i % 3), 1), W, { t: 'snow', k: 1.2 }), { g: 4, drag: 1.6, bounce: .1, r: .02, ink: false });
-  const soot = rig.pool('soot', 12, (b, i) => b.add(new THREE.IcosahedronGeometry(.05 + .012 * (i % 3), 1), 0xb8a8d8, { t: 'iron', k: 3 }), { g: -.7, drag: 1.7, bounce: 0, r: .02, ink: .004 });
+  const soot = rig.pool('soot', 12, (b, i) => b.add(cloud(.042 + .01 * (i % 3), i), 0x8f8898, { t: 'snow', k: .75 }), { g: -.7, drag: 1.7, bounce: 0, r: .02, ink: .004 });
   const crumbs = rig.pool('crumb', 5, b => b.add(new THREE.IcosahedronGeometry(.026, 0), W, { t: 'iron', k: 1.9 }), { g: 9, bounce: .45, r: .02 });
   rig.bake(); for (const k of ['g0', 'g1', 'g2', 'imp']) B[k].scale.setScalar(HID);
 
@@ -73,7 +73,7 @@ export async function make(ctx = {}) {
     sc.run('GULP', { imp: [0, 1.3, 1, x => x], gape: [1.15, 1.5, 1], lx: [1.2, 1.6, -.12 * X], lz: [1.2, 1.6, -.12 * Z] }, [[.9, () => cloth.push([.2, .8, .3], [.6, .2, .8], .3)], [1.62, () => sc.run('LUNGE', { lx: [0, .16, .5 * X], lz: [0, .16, .5 * Z], impUp: [.13, .34, 1, x => x], squash: [0, .15, -.05] }, [[.32, () => { B.imp.scale.setScalar(HID); jing(6); }],
       [.36, () => sc.run('SWALLOW', { gape: [0, .1, 0], lx: [.04, .4, 0, swing], lz: [.04, .4, 0, swing], tall: [.05, .25, .8], squash: [.05, .2, 0] }, [[.02, () => { cloth.ripple(-2, 12, 20); lump(0, 15, 9, .1, .3); }], [.3, () => lump(.3, 9, 3, .15, .35)], [.42, () => sc.run('CHEW', { tall: [0, .2, 0], squash: [0, .2, .08, swing] }, [.25, .55, .8, 1.15].map((a, i) => [a, () => { const q = [.9, 5.2, 0, 2.2][i]; lump(q, 5, 5 + i % 2 * 3, .15, .28); cloth.push([Math.sin(q) * .45, .35, Math.cos(q) * .45], [Math.sin(q) * 2.6, .4, Math.cos(q) * 2.6], .2); jing(2); }]).concat([[1.9, burp]]), 1.91)]], .43)]], .37)]], 1.63); }
   let g0 = [0, 1];
-  function burp() { sc.run('BURP', { squash: [0, .28, .26], tall: [.28, .36, .7], open: [.28, .36, .22], lx: [.26, .36, g0[0] * .16], lz: [.26, .36, g0[1] * .16] }, [[.3, () => { cloth.middle(V, 19); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; soot.put([V.x + Math.cos(a) * .09, V.y, V.z + Math.sin(a) * .09], [Math.cos(a) * .55 + g0[0] * .9, rnd(.9, 1.3), Math.sin(a) * .55 + g0[1] * .9], { life: rnd(.8, 1.3), k: .8, grow: 1.3, spin: [2, 1, 0] }); } for (let i = 0; i < 4; i++) crumbs.put([V.x, V.y, V.z], [g0[0] * 1.6 + rnd(-.6, .6), rnd(1.6, 2.6), g0[1] * 1.6 + rnd(-.6, .6)], { life: rnd(1.4, 2.6), spin: [9, 5, 3] }); cloth.ripple(1.8, 12, 20); cloth.push([0, .9, 0], [g0[0] * 2, 1, g0[1] * 2], .4); jing(6); }],
+  function burp() { sc.run('BURP', { squash: [0, .28, .26], tall: [.28, .36, .7], open: [.28, .36, .22], lx: [.26, .36, g0[0] * .16], lz: [.26, .36, g0[1] * .16] }, [[.3, () => { cloth.middle(V, 19); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; soot.put([V.x + Math.cos(a) * .09, V.y, V.z + Math.sin(a) * .09], [Math.cos(a) * .55 + g0[0] * .9, rnd(.9, 1.3), Math.sin(a) * .55 + g0[1] * .9], { life: rnd(.8, 1.3), k: .8, grow: 1.1, spin: [2, 1, 0] }); } for (let i = 0; i < 4; i++) crumbs.put([V.x, V.y, V.z], [g0[0] * 1.6 + rnd(-.6, .6), rnd(1.6, 2.6), g0[1] * 1.6 + rnd(-.6, .6)], { life: rnd(1.4, 2.6), spin: [9, 5, 3] }); cloth.ripple(1.8, 12, 20); cloth.push([0, .9, 0], [g0[0] * 2, 1, g0[1] * 2], .4); jing(6); }],
       [.62, () => { mode = ''; sc.run('SIT', { squash: [0, .5, 0, swing], tall: [0, .2, 0], open: [0, .22, 0], lx: [0, .4, 0, swing], lz: [0, .4, 0, swing] }); }]], .63); }
   function calm() { sc.set(REST); fl = after = hold = null; fly.length = back.length = 0; lumps = []; cloth.reset(); B.imp.scale.setScalar(HID); spinV = 0; mode = ''; for (let i = 0; i < 3; i++) if (!gifts[i]) B['g' + i].scale.setScalar(HID); else park(i); }
   const Q1 = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, .35, Math.PI / 2)), QG = i => i === 2 ? Q1 : new THREE.Quaternion().setFromEuler(new THREE.Euler(0, .6 - i, i * .35)); function park(i) { B['g' + i].position.set(...SPOT[i]); B['g' + i].quaternion.copy(QG(i)); }
