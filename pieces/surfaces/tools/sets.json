@@ -41,4 +41,15 @@
       {"name": "rug"},
       {"name": "tartan"},
       {"name": "plaster"},
-      {"name": "panels", "x": "edge", "y": "edge"}] } } }
+      {"name": "panels", "x": "edge", "y": "edge"}] } },
+  "ground": { "out": "ground.webp", "sheets": {
+    "sheet_ground.webp": [
+      {"name": "powder"},
+      {"name": "trodden"},
+      {"name": "slush", "sat": 0.75},
+      {"name": "cobbles", "sat": 0.75},
+      {"name": "street", "sat": 0.45, "gain": 0.95},
+      {"name": "rink"},
+      {"name": "slabs", "sat": 0.75, "x": "edge", "y": "edge"},
+      {"name": "mud"},
+      {"name": "winterGrass"}] } } }
