@@ -1,0 +1,27 @@
+# ENEMIES THAT HANG, CRAWL AND TOWER (`pieces/enemies_big/`)
+Christmas things that turned. Hard-surface only: no people, no organic bodies.
+
+## The shared rig (`pieces/enemies_big/_lib/`)
+- `rig.js`: every moving part is a bone, every vertex hangs on one bone, so a whole enemy is **1 draw + 1 ink draw** however many parts it has. `rig.bones.<name>` = the named parts.
+- Paint: ONE sheet (`sheet.webp`, 1024, 16 painted swatches, made from `images/reference/enemies_big/sheet_src.webp` by `make_sheet.py`), tiled in the shader. All enemies here share one material and one texture.
+- Lamps are bones that carry a colour: `rig.lamps.eye.set(k)`. No extra material for lit eyes, coals, bulbs.
+- `Bits` (parts tumble with corner contacts), `Lumps` (snow / splinters in the same draw), `Gait` (feet planted on the ground), `Cable`, `Spring`, `link2` (two-link legs).
+- `shoot.mjs`: any frames of any moves on one sheet.
+- `quality: 'LOW'` drops the ink draw (half the triangles).
+
+## Pieces
+| id | size | triangles (with ink) | draws | moves |
+|---|---|---|---|---|
+| big-ornament-spider | ball 0.92 m, 1.3 m standing, 1.9 m wide | 14.3k (7.1k without ink) | 2 | HANG DROP IDLE WALK ALERT POUNCE ROLL HURT BREAK |
+
+### THE ORNAMENT SPIDER
+- **Fold**: the lower half of the bauble is eight shell slices; each slice is a claw. A green sleeve slides out on a brass rod, the claw slides down a tin rail. Everything is inside the ball at its true size when shut. The cap sinks and its ring folds before it rolls.
+- **Tells**: DROP: eye opens a crack, looks about, then the thread lets go (0.55 s). POUNCE: crouches, front claws up, eye flickers (0.5 s), then its claws stick in the snow for 0.75 s = the moment to hit it. ROLL: folds up (0.45 s), spins on the spot throwing snow (0.45 s), then rolls.
+- **Weak spot**: the window eye (2.5x), shut while it hangs or rolls.
+- **Damage**: 7 points; back slabs of the shell fly off at 5 and 2.6 and show the hub; BREAK throws shell, lids, porthole, cap, claws and sleeves apart.
+- **Sounds to use**: name from `audio/` when ported (metal ping for hits, glass for the break, bell for the drop).
+
+## What a port to the live game needs (`src/04*.js`, not touched)
+- `golems` / `robots` keep a record per enemy (pos, hp, state) and move it on the grid: call `drive(vx, vz, turn)` with the speed in the body's own space and move `root`; the feet then stay planted. `hit(p, d, power)` wants the point in the root's space.
+- POUNCE and ROLL move the body inside the root and walk home: in the game add that travel to the root instead.
+- `skelFree` in 04 frees the skeleton: call `dispose()`. The perch (candy cane) is optional: `perch(false)`; `HOOK` / `HANG` are the heights.
