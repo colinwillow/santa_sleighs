@@ -1,0 +1,10 @@
+// SNOW DRIFTS: three wind-shaped heaps. A shot scoops a bite out of one; after three it is flat.
+import { THREE } from '../../_kit/kit.js'; import { art, World, Nat, Bits, drift, berries, L } from '../_nature.js';
+export const SET = [{ at: [0, 0, 0], size: [3.2, .95, 1.9], seed: 1, yaw: .2 }, { at: [2.3, 0, 1], size: [1.8, .5, 1.2], seed: 4, yaw: 1 }, { at: [-2.1, 0, .8], size: [1.5, .42, 1.1], seed: 6, yaw: -.4 }];
+export async function make(ctx) { await art(); const W = new World(), root = new THREE.Group(), bits = new Bits(W, 70), still = new Nat(); berries(still, { at: [.9, .1, .9], h: .8, seed: 2 }); root.add(bits.m, still.mesh(W, { ink: ctx.quality !== 'LOW' }));
+  const D = SET.map(o => { const b = new Nat(); drift(b, { ...o, at: [0, 0, 0] }); const m = b.mesh(W, { ink: false }); m.position.set(...o.at); root.add(m); return { m, o, hp: 3, y: 0, rest: m.geometry.attributes.position.array.slice() }; });
+  /* a bite: the points near the hit sink, for good */
+  const bite = (d, x, z, r) => { const p = d.m.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 - Math.hypot(p.getX(i) - x, p.getZ(i) - z) / r; if (k > 0) p.setY(i, Math.max(-.06, p.getY(i) - Math.min(1, k * 1.6) * d.o.size[1] * .6)); } p.needsUpdate = true; d.m.geometry.computeBoundingSphere(); };
+  return { root, moves: ['SNOW AGAIN'], play() { for (const d of D) { d.hp = 3; d.m.geometry.attributes.position.array.set(d.rest); d.m.geometry.attributes.position.needsUpdate = true; } }, tick(dt) { W.tick(dt, root); bits.tick(dt); },
+    hit(p, dir, power = 1) { const d = D.reduce((a, q) => Math.hypot(q.o.at[0] - p.x, q.o.at[2] - p.z) < Math.hypot(a.o.at[0] - p.x, a.o.at[2] - p.z) ? q : a), [w, h, dd] = d.o.size, x = Math.max(-w * .35, Math.min(w * .35, p.x - d.o.at[0])), z = Math.max(-dd * .3, Math.min(dd * .3, p.z - d.o.at[2])); d.hp -= power; bite(d, x, z, d.hp <= 0 ? w : .5 + power * .25); bits.burst(d.o.at[0] + x, h * .8, d.o.at[2] + z, { l: L.snow, n: 9 + power * 4, size: .2, v: 1.8, up: 3, spread: .5, dir: [dir.x * 1.5, dir.z * 1.5] }); },
+    solids: [], dispose() { root.traverse(o => o.geometry && o.geometry.dispose()); W.dispose(); } }; }

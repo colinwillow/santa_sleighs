@@ -51,5 +51,13 @@ Chipped sharp edges, brush strokes along each shape, plum shadows, brass with mo
 - Cost: one texture sample per pixel, one 128 px texture for the whole game, 24 bytes per corner.
 - Shapes standing out by less than about 5 mm, or lying in exactly the same plane, flicker: let them stand out clearly or sink in clearly.
 
+## The showroom and your piece
+- Tap the piece = `hit(point, dir, 1)` where the finger is, point in root's space. Your `moves` are the buttons.
+- **WEAPONS, THROWABLES, POWER-UPS** get a target button: a dummy stands on +z, 4.5 m past the piece. A move called FIRE, SHOOT, BURST, THROW ... sends one tracer from `grip.muzzle` to it. A throwable without a THROW move gets a THROW button: the showroom lobs the whole root over and then plays your BOOM / BURST / POP / OPEN move there.
+  Want your own bullets to hit it? `make(ctx)`: `if (ctx.target?.on) ctx.target.hit(worldPoint, worldDir, 1)`; `ctx.target.pos()` = the middle of its board. Then the showroom's tracer stays away.
+- **PLACES, HOUSES, INTERIORS, BASES, LAYOUTS** get a walk button: eyes at 1.6 m, stopped by your `solids`, steps up to 45 cm. It starts at `mouths[0]` (`[x, y, z]` or `{ at: [x, y, z] }`), else in front of the piece. Leave door openings out of your solids.
+- `showroom.html?piece=<id>&walk=1`, `&target=1`, `&time=DAY`, `&q=LOW` open it that way.
+- The pictures in the list are made by `node tools/piece_thumbs.mjs` (new and changed pieces only); the KIT worker runs it.
+
 ## Tools
 `node tools/piece_shot.mjs <id> out.jpg [MOVE]`. The `cost` line counts ink, not shadows.

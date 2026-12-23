@@ -7,7 +7,7 @@ try { const p = await b.newPage({ viewport: { width: W, height: H } }); p.on('pa
   await p.goto(`http://127.0.0.1:${srv.address().port}/pieces/suburbs/_lib/view.html?piece=${piece}&time=${time}&q=${q}`); const t0 = Date.now(); while (!(await p.evaluate(() => !!window.READY))) { if (errs.length && Date.now() - t0 > 3000 || Date.now() - t0 > 25000) throw new Error('did not load'); await new Promise(k => setTimeout(k, 100)); }
   const V = await p.evaluate(() => V.views), names = want === 'all' ? Object.keys(V) : want.split(','), fs = [], snap = async n => { await p.evaluate(v => V.shoot(v), V[n]); const f = join(dir, fs.length + '.png'); await p.screenshot({ path: f }); fs.push(f); };
   await p.evaluate(() => { for (let i = 0; i < 6; i++) V.step(1 / 30); }); if (!move) for (const n of names) await snap(n); else { const [m, ts] = move.split('@'); await p.evaluate(m => V.p.play(m), m); let at = 0; for (const t of ts.split(',').map(Number)) { await p.evaluate(n => { for (let i = 0; i < n; i++) V.step(1 / 60); }, Math.round((t - at) * 60)); at = t; for (const n of names) await snap(n); } }
-  console.log(JSON.stringify(await p.evaluate(() => V.cost())), JSON.stringify(await p.evaluate(() => V.tris()))); await writeFile(join(dir, 'l.json'), JSON.stringify(fs));
+  console.log('walk:', JSON.stringify(await p.evaluate(() => V.check()))); console.log(JSON.stringify(await p.evaluate(() => V.cost())), JSON.stringify(await p.evaluate(() => V.tris()))); await writeFile(join(dir, 'l.json'), JSON.stringify(fs));
   execFileSync('python3', ['-I', '-c', `import json,sys
 from PIL import Image
 f=json.load(open(sys.argv[1]));W,H,C=int(sys.argv[3]),int(sys.argv[4]),min(int(sys.argv[5]),len(f));r=-(-len(f)//C);s=Image.new('RGB',(W*C,H*r))
