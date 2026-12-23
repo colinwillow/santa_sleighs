@@ -5,12 +5,16 @@
 | `int-living` THE LIVING ROOM | 16 x 13 m, 4.4 m at the eaves, 7.6 m ridge | 139k (89k + ink) / 81k | 5 / 4 | DELIVER, CREAK, WAKE THEM, TRAIN, SMASH, TIDY UP |
 | `int-wingchair`, `-moonclock`, `-sidetable`, `-dogbasket`, `-bookcase`, `-settee`, `-lamp`, `-presents`, `-toytrain` | 0.9 to 3.4 m | 2k to 8k | 3 | BREAK, MEND (clock WAKE / SLEEP, train RUN / STOP) |
 | `int-crookedtree` | 6.2 m | 22k | 3 | BREAK, MEND |
+| `int-kitchen` THE KITCHEN | 12 x 10 m, 4.4 m high | 92k (50k + ink) | 5 | OVEN, DOUGH, GINGERBREAD, PANS, WAKE THEM, SMASH, TIDY UP |
+| `int-dough`, `-pans`, `-owljar`, `-cake`, `-dresser`, `-range` | 0.7 to 3.6 m | 2k to 8k | 3 | BREAK, MEND + own (POKE, WAKE, OPEN ...) |
 
 ## How it is built (`_lib/`)
 - `core.js`: one room = ONE geometry of many PARTS. Each part has a matrix (3 texels in a small float texture), so every board, cushion, wheel and book moves and breaks alone, in one draw + one for ink. `Parts`: `prop()` starts a breakable thing, `part()` a piece of it, `add/box()` a shape with a cell of the painted sheet.
 - `light.js`: the room carries its own light and adds NO scene light. One fire with real shadows (a depth map drawn in plain JS at load, again 0.9 s after something breaks; the lookup sways, so shadows dance), six small lamps, the moon through the window bars. Unlit parts turn plum, never black. Also flames, the night outside a window, sparks / soot / dust.
 - `shell.js`: floors with loose boards, walls, roof, windows, doors, the boarded wall. A wall between camera and room is not drawn (third-person cameras fit; the showroom looks in like a doll's house).
 - `furniture.js`: every thing as one function. `single.js` turns one into its own PROPS piece, lit by the scene.
+- `runtime.js`: what every room after the first shares (noise, hall door, boards, hits, breaking, tidying). The living room still has its own copy.
+- `kitchenware.js`: range, dough, pans, owl, gingerbread, dresser, cake ...
 - `sheet.webp` (1536 x 2048): six tintable surfaces, 24 patterns. Several are for rooms to come (tiles, checker floor, quilt, bricks).
 - `look.mjs`: pictures from INSIDE, with Santa: `node pieces/interiors/_lib/look.mjs living out.jpg [eyes] [MOVE] [seconds] [q=LOW] [tris]`.
 
@@ -21,8 +25,12 @@
 ## THE LIVING ROOM, the idea
 Pale boards with raised nails creak; rugs, hearth and dark boards don't. Straight from hearth to tree = two creaks; hearth, rug, wait for the train, step over the rail = silence. No meter on screen: the moon on the clock sleeps, opens an eye as it gets loud; at full noise the hall lights up and the door opens. (The door is where a parent would stand: Colin's.)
 
+## THE KITCHEN, the idea
+The oven stands open with a burnt tray in it and is the only big light; shut it (OVEN) and the room falls into moonlight. The dough got out of its bowl: it breathes, and when poked it swells and burps. Four towers of pans fall when bumped (or run past). Five gingerbread men flee over the stool, through the flour and into a mouse hole when you come near. Tipped tiles clack. The owl jar's eyes are the noise meter. The way in is the oven.
+Not built: the wall round the mouse hole is marked as a `mouth` but does not break yet.
+
 ## Checked / not checked
-Checked by script: the quiet path makes no noise, the straight one creaks twice; chair and old wall break after 4 hits; all broken parts come to rest; TIDY UP restores all. NOT checked: a phone, the game's own post effects, float textures on iOS.
+Checked by script: the quiet path makes no noise, the straight one creaks twice; chair and old wall break after 4 hits; all broken parts come to rest; TIDY UP restores all; the same in the kitchen (quiet way silent, tiles clack, pans clang). NOT checked: a phone, the game's own post effects, float textures on iOS.
 
 ## Sounds (already in the game)
 Not picked yet: see `audio/CREDITS.txt`; the old room uses `rs_squeak` and `imp_wood`.
@@ -31,4 +39,4 @@ Not picked yet: see `audio/CREDITS.txt`; the old room uses `rs_squeak` and `imp_
 `images/reference/interiors/`: living_room (the target), sheet_a, sheet_b. 3 of 4 paid pictures used.
 
 ## Next
-The kitchen after a baking disaster; then attic, bunk room, cellar, shop window.
+The attic; then, bunk room, cellar, shop window.
