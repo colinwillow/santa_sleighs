@@ -1,0 +1,52 @@
+# ENEMIES THAT HANG, CRAWL AND TOWER (`pieces/enemies_big/`)
+Christmas things that turned. Hard-surface only: no people, no organic bodies.
+
+## The shared rig (`pieces/enemies_big/_lib/`)
+- `rig.js`: every moving part is a bone, every vertex hangs on one bone, so a whole enemy is **1 draw + 1 ink draw** however many parts it has. `rig.bones.<name>` = the named parts.
+- Paint: ONE sheet (`sheet.webp`, 1024, 16 painted swatches, made from `images/reference/enemies_big/sheet_src.webp` by `make_sheet.py`), tiled in the shader. All enemies here share one material and one texture.
+- Lamps are bones that carry a colour: `rig.lamps.eye.set(k)`. No extra material for lit eyes, coals, bulbs.
+- `Bits` (parts tumble with corner contacts), `Lumps` (snow / splinters in the same draw), `Gait` (feet planted on the ground), `Cable`, `Spring`, `link2` (two-link legs).
+- `shoot.mjs`: any frames of any moves on one sheet.
+- `quality: 'LOW'` drops the ink draw (half the triangles).
+
+## Pieces
+| id | size | triangles (with ink) | draws | moves |
+|---|---|---|---|---|
+| big-ornament-spider | ball 0.92 m, 1.3 m standing, 1.9 m wide | 14.3k (7.1k without ink) | 2 | HANG DROP IDLE WALK ALERT POUNCE ROLL HURT BREAK |
+| big-bulb-eel | 4.4 m long, rears to 1.3 m | 13.3k (6.7k without ink) | 2 | COIL IDLE SLITHER ALERT BITE SHORT CIRCUIT HURT BREAK |
+| big-stove-brute | 2.2 m, 3.3 m with the pipes | 17.3k (8.7k without ink) | 2 | IDLE WALK ALERT SLAM BLAST STOKE HURT BREAK |
+| big-walking-house | 10.2 m tall, 9 m between the feet | 51k (26k without ink) | 2 | HOME RISE IDLE WALK ROAR BITE CHIMNEY FIST STOMP HURT, STRIP A WALL, PHASE 2, PHASE 3, BREAK |
+
+### THE ORNAMENT SPIDER
+- **Fold**: the lower half of the bauble is eight shell slices; each slice is a claw. A green sleeve slides out on a brass rod, the claw slides down a tin rail. Everything is inside the ball at its true size when shut. The cap sinks and its ring folds before it rolls.
+- **Tells**: DROP: eye opens a crack, looks about, then the thread lets go (0.55 s). POUNCE: crouches, front claws up, eye flickers (0.5 s), then its claws stick in the snow for 0.75 s = the moment to hit it. ROLL: folds up (0.45 s), spins on the spot throwing snow (0.45 s), then rolls.
+- **Weak spot**: the window eye (2.5x), shut while it hangs or rolls.
+- **Damage**: 7 points; back slabs of the shell fly off at 5 and 2.6 and show the hub; BREAK throws shell, lids, porthole, cap, claws and sleeves apart.
+- **Sounds to use**: name from `audio/` when ported (metal ping for hits, glass for the break, bell for the drop).
+
+### THE BULB EEL
+- A twisted cable, ten giant bulbs, a mains plug for a head (two flat prongs, an earth pin in the jaw), a socket for a tail. COIL = it lies in the snow like a forgotten string of lights, eyes out.
+- **Life = the lit bulbs.** Each point of damage pops the nearest one (`api.bulbs`, `api.life()`); no lit bulbs left: it is dead and dark.
+- **Tells**: BITE: rears, jaw drops, the lights race to the head (0.62 s), strike 1.3 m forward, prongs spark. SHORT CIRCUIT: lies down in a ring and bites its own tail socket (1.1 s with lights racing round), then 0.8 s of arcs INSIDE the ring: get out of the circle, or pop bulbs while it is busy.
+- **Weak spot**: the bulbs themselves, best reached in the ring. BREAK: lights fail from tail to head, then the cable drops in five lengths, plug, jaw and socket apart.
+
+### THE STOVE BRUTE
+- A pot-bellied stove on bowed iron legs. Feed door = mouth (bars like teeth), draught holes = eyes, stovepipe = antlers, right fist = a flatiron, left hand = a coal scuttle.
+- **Tells**: SLAM: flatiron goes up over its head, leans back (0.85 s), comes down 1.2 m in front with a ring of snow; it stays bent for 0.75 s. BLAST: the door swings wide and it breathes IN, coals fly to the mouth (0.9 s), then 1.25 s of mint fire swept left and right, about 3 m. STOKE: lifts the scuttle and feeds itself (1.6 s); then it is red hot and 35% faster for 7 s.
+- **Weak spot**: the fire behind the door, only while the door is open (3x). A hit there during BLAST or STOKE stops the move and cools it.
+- 16 points. BREAK: 0.7 s of rattling, red-hot pressure, then lid, pipes, door, both arms, legs, top and back plate fly; the face sits in the snow and its eyes go out.
+
+### BOSS: THE WALKING HOUSE
+Design picture: `images/reference/enemies_big/walking_house.webp`. Shapes in `build.js`, behaviour in `index.js`.
+- **HOME**: a sweet cottage in a drift, warm windows, smoking chimney. RISE: the windows go out, come back mint, the brows drop, four iron feet break out of the snow one after another, then it stands up (4 s).
+- **Weapons and tells**: BITE: rears back with the porch gaping (0.95 s), lunges 3 m forward and down, chews, then hangs low with its heart open (1.8 s). CHIMNEY: cranks forward in clicks, bore glows (0.95 s), four coal shots 0.55 s apart. FIST: steps round to show its right side, the shutter bangs open, the fist rattles (1.4 s), flies 5.6 m on a chain, hangs, is winched in. STOMP: front legs up (1.05 s), slam, then the heart opens for 2 s.
+- **Weak spot**: the heart, the round grate under the floor (3x, only while its two iron lids are open: after BITE and STOMP). A player can walk under it: 2 m of room.
+- **Phases**: 120 points; every 8 a piece of the skin flies off, the one nearest to the shot (front and porch last). `phase` 2 from 4 pieces, 3 from 9: only the iron frame, the furnace, the stolen presents, the fist and the face are left, and it moves 1.3x as fast.
+- **BREAK**: 1.5 s of shaking, fire and failing lights, then it all comes down: face, chimney, legs; the heart rolls out in front and goes dark last.
+- Over the enemy budget on purpose (one boss on screen); `LOW` halves it. Its walls are boxes around holes: real openings, real rooms.
+
+## What a port to the live game needs (`src/04*.js`, not touched)
+- `golems` / `robots` keep a record per enemy (pos, hp, state) and move it on the grid: call `drive(vx, vz, turn)` with the speed in the body's own space and move `root`; the feet then stay planted. `hit(p, d, power)` wants the point in the root's space.
+- POUNCE and ROLL move the body inside the root and walk home: in the game add that travel to the root instead.
+- The boss: `solids` is only the house box; the four feet move (`parts.foot0..3`), so give each a round collider of 0.9 m that follows. BITE, STOMP and FIST need their hurt boxes from `parts.porch`, `parts.foot0/1`, `parts.fist`. Loose walls are only for show: let them sink or remove them after about 10 s.
+- `skelFree` in 04 frees the skeleton: call `dispose()`. The perch (candy cane) is optional: `perch(false)`; `HOOK` / `HANG` are the heights.
