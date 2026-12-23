@@ -1,0 +1,26 @@
+// BUILD MODE: several places and houses beside each other on the 6 m grid, behaving as ONE piece (same contract), so walking, tapping and light work on it. Owner: SHOWROOM + KIT.
+import { THREE } from './kit.js';
+export const CELL = 6, cells = p => Math.max(1, Math.ceil(p.size / CELL - .05));
+/* a piece's middle sits so that its edges lie on grid lines */
+export const snap = (v, p) => { const o = cells(p) % 2 ? CELL / 2 : 0; return Math.round((v - o) / CELL) * CELL + o; };
+const turned = (r, x, z) => r === 1 ? [z, -x] : r === 2 ? [-x, -z] : r === 3 ? [-z, x] : [x, z];
+export const write = items => items.map(i => [i.p.id, i.x, i.z, i.r].join(',')).join(';');
+export function builder({ make, dispose }) {
+  const root = new THREE.Group(), items = [], frame = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), new THREE.LineBasicMaterial({ color: 0xffb347 })), grid = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x5a55a8 })); let sel = null, solids = [], dirty = true; frame.visible = false; root.add(grid, frame);
+  const size = () => Math.max(24, 2 * Math.max(0, ...items.map(i => Math.max(Math.abs(i.x), Math.abs(i.z)) + i.p.size / 2))), wide = i => cells(i.p) * CELL;
+  const clash = i => items.some(o => o !== i && Math.abs(o.x - i.x) < (wide(o) + wide(i)) / 2 - .1 && Math.abs(o.z - i.z) < (wide(o) + wide(i)) / 2 - .1);
+  function lay() { for (const i of items) { i.c.root.parent.position.set(i.x, 0, i.z); i.c.root.parent.rotation.y = i.r * Math.PI / 2; } frame.visible = !!sel && B.edit; if (sel) { const w = wide(sel); frame.scale.set(w, .3, w); frame.position.set(sel.x, .18, sel.z); frame.material.color.set(clash(sel) ? 0xff4038 : 0xffb347); }
+    const n = Math.ceil((size() / 2 + CELL) / CELL), a = []; for (let k = -n; k <= n; k++) a.push(k * CELL, .03, -n * CELL, k * CELL, .03, n * CELL, -n * CELL, .03, k * CELL, n * CELL, .03, k * CELL); grid.geometry.setAttribute('position', new THREE.Float32BufferAttribute(a, 3)); grid.geometry.computeBoundingSphere(); grid.visible = B.edit; dirty = true; }
+  const local = (i, p) => { const [x, z] = turned((4 - i.r) % 4, p.x - i.x, p.z - i.z); return new THREE.Vector3(x, p.y, z); };
+  const B = { root, items, edit: true, moves: [], /* what the camera looks at: middle and radius of what is laid out */
+    get view() { if (!items.length) return { x: 0, z: 0, r: 16 }; const e = k => [Math.min(...items.map(i => i[k] - wide(i) / 2)), Math.max(...items.map(i => i[k] + wide(i) / 2))], [a, b] = e('x'), [c, d] = e('z'); return { x: (a + b) / 2, z: (c + d) / 2, r: Math.hypot(b - a, d - c) / 2 }; },
+    /* walking starts at the first piece's player spot */
+    get spots() { const i = sel || items[0], s = i && i.c.spots && (i.c.spots.player || i.c.spots.players), p = s && (Array.isArray(s[0]) ? s[0] : s[0] && s[0].at); if (!p) return null; const [x, z] = turned(i.r, p[0], p[2]); return { player: [[x + i.x, p[1] || 0, z + i.z]], look: [i.x, i.z] }; }, get size() { return size(); }, get sel() { return sel; }, pick(i) { sel = i; lay(); }, lay, clash,
+    async add(p, x, z, r = 0) { const c = await make(p); const g = new THREE.Group(); g.add(c.root); root.add(g); const last = items[items.length - 1]; if (x === undefined) { x = last ? last.x + (wide(last) + cells(p) * CELL) / 2 : 0; z = last ? last.z : 0; } const i = { p, c, r, x: snap(x, p), z: snap(z, p) }; items.push(i); while (last && clash(i)) i.x += CELL; sel = i; lay(); return i; },
+    remove(i) { items.splice(items.indexOf(i), 1); root.remove(i.c.root.parent); dispose(i.c); if (sel === i) sel = null; lay(); }, turn(i) { i.r = (i.r + 1) % 4; lay(); }, move(i, x, z) { x = snap(x, i.p); z = snap(z, i.p); if (x === i.x && z === i.z) return false; i.x = x; i.z = z; lay(); return true; },
+    /* which piece owns this object, or stands on this spot */
+    owner(o) { for (; o; o = o.parent) { const i = items.find(q => q.c.root === o); if (i) return i; } return null; }, at(x, z) { return items.find(i => Math.abs(i.x - x) <= wide(i) / 2 && Math.abs(i.z - z) <= wide(i) / 2) || null; },
+    /* every piece's boxes, turned and moved into the layout; pieces change theirs while they run, so read again each step */
+    get solids() { if (!dirty) return solids; dirty = false; solids = []; for (const i of items) for (const s of i.c.solids || []) { if (s.gone) continue; const [ax, az] = turned(i.r, s.min[0], s.min[2]), [bx, bz] = turned(i.r, s.max[0], s.max[2]); solids.push({ min: [Math.min(ax, bx) + i.x, s.min[1], Math.min(az, bz) + i.z], max: [Math.max(ax, bx) + i.x, s.max[1], Math.max(az, bz) + i.z] }); } return solids; },
+    height(x, z) { const i = B.at(x, z); if (!i || !i.c.height) return 0; const p = local(i, new THREE.Vector3(x, 0, z)); return i.c.height(p.x, p.z) || 0; },
+    hit(p, d, power) { const i = B.at(p.x, p.z); if (i && i.c.hit) { const [x, z] = turned((4 - i.r) % 4, d.x, d.z); i.c.hit(local(i, p), new THREE.Vector3(x, d.y, z), power); } }, play(m) { if (sel) sel.c.play(m); }, time(t) { for (const i of items) if (i.c.time) i.c.time(t); }, tick(dt) { dirty = true; for (const i of items) if (i.c.tick) i.c.tick(dt); }, dispose() { for (const i of items) dispose(i.c); grid.geometry.dispose(); frame.geometry.dispose(); } }; return B; }

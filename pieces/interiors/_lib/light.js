@@ -57,7 +57,7 @@ export function roomMeshes(P, L, { low = false } = {}) {
         float w = smoothstep(1.0 + so, 1.0 - so, abs(x)) * smoothstep(-so, so, y) * smoothstep(so * 2.0, -so * 2.0, q.y - top); w *= smoothstep(.03, .09 + so, abs(x)); float fy = abs(fract(y * 4.0 + .5) - .5) * (uMoonW.y - uMoonW.x) * .25; w *= y < .1 ? 1.0 : smoothstep(.015, .07 + so, fy); li += uMoonC * w * (clamp(dot(n, uMoonD), 0.0, 1.0) * .85 + .15) * (1.0 + br * 2.0); }
       /* what the lamps don't reach turns plum, it never goes black */
       vec3 warm = li - mix(uDown, uUp, .5) * .6; float un = 1.0 - smoothstep(.0, .55, max(warm.r, warm.b * .7)); float g = dot(al, vec3(.35, .45, .2)); al = mix(al, mix(al, vec3(.62, .5, 1.12) * (g * 1.15 + .018), .72), un); vec3 c = al * li;
-      if (vF.x > 0.0) { vec3 v = normalize(vE - vR), h = normalize(v + dF); float sp = pow(max(dot(n, h), 0.0), 26.0) * at * sh * 2.2; vec3 h2 = normalize(v + normalize(vec3(-.4, .8, .4))); sp += pow(max(dot(n, h2), 0.0), 40.0) * .14; c += (vC * .6 + .4) * uFireHi * smoothstep(.18, .3, sp + br * .3) * vF.x * .5; }
+      if (vF.x > 0.0) { vec3 v = normalize(vE - vR), h = normalize(v + dF); float sp = pow(max(dot(n, h), 0.0), 110.0) * at * sh * 2.2; vec3 h2 = normalize(v + normalize(vec3(-.4, .8, .4))); sp += pow(max(dot(n, h2), 0.0), 60.0) * .14; c += (vC * .6 + .4) * uFireHi * smoothstep(.18, .3, sp + br * .3) * vF.x * .5; }
       float tw = vF.y > 0.0 ? .42 + .58 * smoothstep(-.1, .25, sin(uT * (1.1 + fract(vF.y * 7.0)) + vF.y * 60.0)) : 1.0; c = mix(c, al * 2.6 * tw, vF.w);
       gl_FragColor = vec4(c, 1.0);
       #include <tonemapping_fragment>

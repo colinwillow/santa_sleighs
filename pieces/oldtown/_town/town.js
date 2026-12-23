@@ -93,7 +93,7 @@ export class Town {
     const cut = o.cut && new THREE.Vector3(...o.cut);
     for (let i = 0; i < N; i += 3) { let fx = 0, fy = 0, fz = 0; for (let q = 0; q < 3; q++) { fx += nn.getX(i + q) / sc[0]; fy += nn.getY(i + q) / sc[1]; fz += nn.getZ(i + q) / sc[2]; }
       if (cut) { _v.set(fx, fy, fz).applyMatrix3(nm).normalize(); if (_v.dot(cut) > .5) continue; }
-      const d = Math.abs(fx) >= Math.abs(fy) && Math.abs(fx) >= Math.abs(fz) ? 0 : Math.abs(fy) >= Math.abs(fz) ? 1 : 2, others = [0, 1, 2].filter(a => a !== d); let along = others.includes(ax) ? ax : others[0]; const across = others.find(a => a !== along);
+      const d = Math.abs(fx) >= Math.abs(fy) && Math.abs(fx) >= Math.abs(fz) ? 0 : Math.abs(fy) >= Math.abs(fz) ? 1 : 2, others = [0, 1, 2].filter(a => a !== d); let along = others.includes(ax) ? ax : d === 0 && o.grain === 0 ? 2 : others[0]; const across = others.find(a => a !== along);
       for (let q = 0; q < 3; q++) { const j = i + q, l = [p.getX(j) * sc[0], p.getY(j) * sc[1], p.getZ(j) * sc[2]]; _v.set(l[0], l[1], l[2]).applyMatrix4(M); pos[w * 3] = _v.x; pos[w * 3 + 1] = _v.y; pos[w * 3 + 2] = _v.z; const wy = _v.y;
         _v.set(nn.getX(j) / sc[0], nn.getY(j) / sc[1], nn.getZ(j) / sc[2]).applyMatrix3(nm).normalize(); nor[w * 4] = _v.x * 127; nor[w * 4 + 1] = _v.y * 127; nor[w * 4 + 2] = _v.z * 127;
         if (o.fit) { uv[w * 2] = (l[0] - this._lo[0]) / this._z[0]; uv[w * 2 + 1] = (l[1] - this._lo[1]) / this._z[1]; } else { const A = l[along] * me + off[0], B = l[across] * me + off[1]; uv[w * 2] = t[2] ? B : A; uv[w * 2 + 1] = t[2] ? A : B; }

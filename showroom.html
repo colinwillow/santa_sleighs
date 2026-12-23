@@ -20,20 +20,20 @@ button.on{border-color:#ffb347;background-color:rgba(192,138,58,.5)}button:activ
 #stat{position:fixed;right:calc(14px + var(--r));top:calc(64px + var(--t));font-size:12px;font-weight:500;opacity:.8;text-align:right;white-space:pre-line;pointer-events:none;text-shadow:0 1px 4px #0d0b18}
 #stick{position:fixed;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:56px;display:none;pointer-events:none}#stick i{position:absolute;left:33px;top:33px;width:46px;height:46px;border-radius:23px;background:#ffeed266;border:1px solid #ffeed2aa;box-sizing:border-box}
 #list{position:fixed;inset:0;background:#15163af7;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none;padding:0 calc(12px + var(--r)) calc(24px + var(--b)) calc(12px + var(--l))}
-#head{position:sticky;top:0;background:#15163a;padding:calc(10px + var(--t)) 0 10px;z-index:1}#head .r{display:flex;gap:8px;align-items:center}#head h1{font-size:18px;margin:0;flex:1}
+#head{position:sticky;top:0;background:#15163a;padding:calc(10px + var(--t)) 0 10px;z-index:1}#head .r{display:flex;gap:8px;align-items:center}#head h1{font-size:17px;line-height:1.15;margin:0;flex:1}
 #chips{display:flex;gap:8px;overflow-x:auto;margin-top:8px;scrollbar-width:none;padding-bottom:1px}#chips button{flex:none;min-height:40px;border-radius:20px;padding:0 13px;font-size:13px}#chips i{flex:none;width:1px;background:#ffffff30;margin:6px 2px}
 #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}#cards h3{grid-column:1/-1;margin:14px 0 0;font-size:14px;letter-spacing:.04em}
-#cards button{display:block;position:relative;padding:0;border-radius:14px;overflow:hidden;text-align:left;min-height:0}#cards .pic{aspect-ratio:1.15;background:#2a2a62 center/cover;display:flex;align-items:center;justify-content:center}#cards .pic svg{width:44px;height:44px;opacity:.55}
+#cards button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;position:relative;padding:0;border-radius:14px;overflow:hidden;text-align:left;min-height:0}#cards .pic{aspect-ratio:1.15;background:#2a2a62 center/cover;display:flex;align-items:center;justify-content:center}#cards .pic svg{width:44px;height:44px;opacity:.55}
 #cards b{display:block;padding:7px 10px 0;font-size:13px;line-height:1.25}#cards small{display:block;padding:2px 10px 9px;font-weight:500;opacity:.78}#cards em{position:absolute;right:7px;top:7px;font-style:normal;font-size:11px;font-weight:700;padding:3px 8px;border-radius:9px;color:#fff}
 .KEEP{background:#2c7a55}.FIX{background:#94601a}.DROP{background:#98202c}#none{grid-column:1/-1;padding:40px 0;text-align:center;opacity:.8}
 #paper{position:fixed;inset:0;background:#0d0b18cc;display:none;align-items:center;justify-content:center;padding:20px}#paper div{background:#1f2052;border:1px solid #ffffff55;border-radius:18px;padding:16px;width:min(460px,100%);box-sizing:border-box}#paper textarea{width:100%;height:38vh;box-sizing:border-box;background:#12132c;color:inherit;border:1px solid #ffffff33;border-radius:10px;font:500 16px/1.4 system-ui,sans-serif;padding:10px;-webkit-user-select:text;user-select:text}#paper p{margin:0 0 10px}#paper button{margin-top:10px}
 @media (max-height:480px){#say{width:auto}#bot{flex-direction:row;flex-wrap:wrap;justify-content:center;padding-left:60px}#side{top:calc(62px + var(--t));gap:7px}}
-body.shot #top,body.shot #side,body.shot #bot,body.shot #stat{display:none}
+body.build #say,body.build #why,body.build #prev,body.build #next{display:none!important}body.shot #top,body.shot #side,body.shot #bot,body.shot #stat{display:none}
 </style></head><body>
 <div id="stat"></div>
 <div id="top"><button id="all" class="ic" aria-label="All pieces"></button><div id="name">Loading</div><button id="prev" class="ic" aria-label="Previous piece"></button><button id="next" class="ic" aria-label="Next piece"></button></div>
 <div id="side"></div><div id="stick" class="glass"><i></i></div>
 <div id="bot"><div id="moves"></div><input id="why" class="glass" placeholder="What should change?" enterkeyhint="done" autocomplete="off"><div id="say"></div></div>
-<div id="list"><div id="head"><div class="r"><h1>The showroom</h1><button id="copy">Copy verdicts</button><button id="shut" class="ic" aria-label="Close the list"></button></div><div id="chips"></div></div><div id="cards"></div></div>
+<div id="list"><div id="head"><div class="r"><h1>The showroom</h1><button id="build">Build</button><button id="copy">Copy verdicts</button><button id="shut" class="ic" aria-label="Close the list"></button></div><div id="chips"></div></div><div id="cards"></div></div>
 <div id="paper"><div><p id="ptitle"></p><textarea readonly></textarea><button id="pshut">Close</button></div></div>
 <script type="module" src="./pieces/_kit/showroom.js"></script></body></html>
