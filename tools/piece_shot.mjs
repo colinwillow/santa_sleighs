@@ -3,6 +3,7 @@
 import { createRequire } from 'module'; import http from 'http'; import { readFile, writeFile, rm, mkdtemp } from 'fs/promises'; import { join, dirname, extname } from 'path'; import { fileURLToPath } from 'url'; import { execFileSync } from 'child_process'; import { tmpdir } from 'os';
 const pw = createRequire(import.meta.url)('playwright'), ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), [, , id, out, move] = process.argv; if (!id || !out) { console.error('node tools/piece_shot.mjs <id> <out.jpg> [MOVE]'); process.exit(1); }
 execFileSync('node', [join(ROOT, 'tools/pieces_index.mjs')], { stdio: 'inherit' });
+const ids = JSON.parse(await readFile(join(ROOT, 'pieces/index.json'), 'utf8')).map(x => x.id); if (!ids.includes(id)) { console.error(`no piece "${id}". There is: ${ids.join(', ')}`); process.exit(1); }
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.wasm': 'application/wasm' };
 const srv = http.createServer(async (q, r) => { try { const f = decodeURIComponent(new URL(q.url, 'http://x').pathname), b = await readFile(join(ROOT, f)); r.writeHead(200, { 'content-type': MIME[extname(f)] || 'application/octet-stream' }); r.end(b); } catch { r.writeHead(404); r.end(); } }); await new Promise(k => srv.listen(0, '127.0.0.1', k));
 const dir = await mkdtemp(join(tmpdir(), 'piece-')), b = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), errs = []; let code = 0;
