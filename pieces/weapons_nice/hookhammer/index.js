@@ -4,6 +4,7 @@
 // Alone in the showroom it swings itself; in somebody's hand set `held = true` and his clip does the swinging, the works (ram, bell, rope) still move.
 import { THREE, C, span, settle, ease, clamp } from '../../_kit/kit.js';
 import { Rig, Swing, weapon } from '../_lib/rig.js';
+import { soldier } from '../_lib/props.js';
 const LIFT = .5, FLOOR = -LIFT, HY = .56, NR = 14, TAU = Math.PI * 2, T = { draw: 1.1, stow: .9, swing: .75, heavy: 1.35, trip: 1.25, pull: 1.7 }, CR = .34, CZ = .62;
 
 export async function make(ctx = {}) {
@@ -27,7 +28,7 @@ export async function make(ctx = {}) {
   for (let i = 0; i < NR; i++) R.on('r' + i).cyl(.0075, .0075, 1, 'rope', { z: 1, seg: 4, open: true, tint: 1.2 });
   /* the practice yard: a crate to break and a tin soldier on a wobbly foot */
   const PL = []; for (const y of [0, 1, 2]) for (const [ax, s] of [[0, 1], [0, -1], [1, 1], [1, -1]]) PL.push([ax ? s * (CR / 2 - .012) : 0, .055 + y * .112, ax ? 0 : s * (CR / 2 - .012), ax]); PL.forEach(([, , , ax], i) => { const p = R.on('c' + i); p.box(CR, .1, .024, i % 4 === 0 ? 'green' : 'wood', { rot: [0, ax ? Math.PI / 2 : 0, 0], bevel: .005, tint: 1.45 }); if (i >= 8) p.box(CR * .96, .024, .06, 'wood', { rot: [0, ax ? Math.PI / 2 : 0, 0], at: ax ? [i % 2 ? .05 : -.05, .05, 0] : [0, .05, i % 2 ? .05 : -.05], bevel: .004 }); });
-  const d = R.on('dum'); d.lathe([[.001, 0], [.13, 0], [.14, .03], [.1, .06], [.07, .08], [.07, .2], [.115, .22], [.125, .42], [.09, .47], [.045, .485], [.045, .5]], 'candy', { seg: 10, tint: .95 }).cyl(.128, .128, .035, 'iron', { at: [0, .26, 0], seg: 10, tint: .8 }).ball(.085, 'cream', { at: [0, .57, 0], seg: 9, rows: 6 }).cyl(.08, .09, .14, 'iron', { at: [0, .7, 0], seg: 9, tint: .75 }).cyl(.092, .092, .018, 'brass', { at: [0, .635, 0], seg: 9 }).box(.14, .016, .06, 'iron', { at: [0, .632, -.09], tint: .5 }).box(.05, .03, .02, 'brass', { at: [0, .26, -.125] }); for (const s of [1, -1]) d.ball(.012, 'iron', { at: [s * .032, .585, -.078], seg: 5, rows: 3, tint: .2 }).cyl(.026, .02, .19, 'candy', { at: [s * .145, .35, 0], rot: [0, 0, s * .22], seg: 6 }).ball(.027, 'cream', { at: [s * .167, .25, 0], seg: 6, rows: 4 }).box(.05, .014, .06, 'brass', { at: [s * .115, .455, 0], bevel: .003 }).ball(.009, 'brass', { at: [s * .035, .38, -.117], seg: 5, rows: 3 }); d.box(.07, .02, .015, 'iron', { at: [0, .548, -.083], rot: [0, 0, .1], tint: .25 });
+  soldier(R.on('dum'));
   await R.done();
   const B = R.by, sw = new Swing(B.hang, { k: 60, d: 1.6 }), tilt = new Swing(B.bell, { k: 260, d: 3 }), v = new THREE.Vector3(), w = new THREE.Vector3(), q0 = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1), inv = new THREE.Matrix4(), show = (o, k) => o.scale.setScalar(k ? 1 : 1e-4), chips = PL.map(() => ({ v: new THREE.Vector3(), w: new THREE.Vector3(), p: new THREE.Vector3(), r: new THREE.Vector3() }));
   let clapA = 0, clapV = 0, spin = 0, ding = 0; const pose3 = (G, tiltZ, x, y, px, py, pz) => { G.rotation.z += tiltZ; G.rotation.x += x; G.rotation.y += y; G.position.x += px; G.position.y += py; G.position.z += pz; }, mix = (a, b, k) => a + (b - a) * k;
