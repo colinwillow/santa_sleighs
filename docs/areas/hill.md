@@ -5,6 +5,7 @@
 | hill-pond (PLACES) | 36 x 30 m | 118k HIGH | 18 | RING THE BELL, KNOCK ON THE ICE, DROP SOMETHING HEAVY, FELL A TREE, FREEZE OVER |
 | hill-treefarm (PLACES) | 30 x 30 m | 88k HIGH | 17 | LOOK AWAY, LOOK BACK, SHAKE THEM ALL, THROUGH THE NETTER, BACK IN LINE |
 | hill-skilift (PLACES) | 24 x 36 m, ledge 5.2 m | 76k HIGH | 13 | KICK THE ENGINE, SOMETHING HEAVY GOES DOWN, THE BAD CHAIR, SHOOT ONE DOWN, HANG THEM BACK |
+| hill-sledrun (PLACES) | 24 x 42 m, 7 m of fall | 79k HIGH | 12 | SEND ONE DOWN, RIDE IT WELL, SEND TWO, TAKE THE PRESENT, BACK TO THE TOP |
 | hill-pine | 2.7 / 6 / 8.6 m | 25k for three, inked | 11 | KICK, SHOOT THE TOP, FELL, SNOW AGAIN |
 | hill-rock, hill-drift, hill-deadtree | 4 / 5.4 / 6 m | 9k / 9k / 14k | 9 to 11 | snow slab comes off / each shot takes a bite / sheds snow, falls the way it leans |
 | hill-bank (wip) | 6 m on the grid | 22k | 8 | rock and snow wall, lets snow go. Still looks like a tombstone alone; fine in a row |
@@ -44,6 +45,18 @@ For the game:
 - Mouths: S 12 m (x 3), E 6 m (z 12), W 6 m (z 6). The ledge is not a mouth. Steepest ramp 27 degrees.
 - Sounds needed: steam engine loop with a cough, wheel squeal, chair rattle, rope twang, crash.
 
+## The sledding run: the rule
+**The faster you come in, the higher the striker goes.** Steer steadily through two bends and over two jumps and the bell rings, the shutter on the shed swings up and there is a present behind it. An empty sledge or a rider who does not steer gets to about 94 %: nearly. Scraping the wall costs 16 % of the speed, landing within 0.8 m of the middle gives 1 m/s, landing outside costs 1.2.
+A sledge leaves when somebody sits on it for 0.7 s or when the red target on the gate is hit, also from the bottom: an empty sledge mows down whoever stands in the run. After the shed a rope drags the sledges back up the west side at 2.6 m/s, and you can ride that too. Three sledges and a bath tub. On foot: the long slope on the east side. A shot sledge is pushed sideways.
+
+For the game:
+- `movers` = the 4 seats, live: { x, y, z, vx, vy, vz, yaw, pitch in the mesh, w, d, state: TOW | RUN | STOP }. Carry whoever is on one. Riders in `tick(dt, bodies)`: { x, y, z, kg, lean } with **lean = -1..1 along world +x** (left stick).
+- `hit`, `blast`, `send()`, `take()` (true once when the present is out), `state.shut`, `height(x, z)`.
+- `onEvent`: start, jump, land { clean }, scrape, mow { who, dmg, dir, v }, finish { v, score, ring }, ring, open, taken, ding, timber.
+- Tuning: `run.js` `slide()` (bend .55, lean 7.5, wall .84) and `NEED` 8.3 m/s in `index.js`. A run takes 5 to 6 s.
+- Mouths: S 12 m (x 5), E 6 m (z 12), W 6 m (z 9). The ice crosses in front of the west mouth.
+- Sounds needed: runners on ice (loop), wood thump, crowd-less bell, winch loop.
+
 ## The nature kit: `pieces/hill/_nature.js`
 ```js
 import { art, World, Nat, Grove, Bits, rock, drift, deadTree, berries, ground, quilt, icicles, smoke, L } from '../../hill/_nature.js';
@@ -62,9 +75,10 @@ Kinds: TALL, BROAD, YOUNG, FAR (back row, no ink, no shadow). Eight tiles in one
 - Equal ice plates looked like paving; uneven ones with broken rims do not. Mushroom snow caps on rocks: smaller, tilted.
 
 ## Not checked
+- Sledding run: phone, in the game, LOW, steering by a real thumb (tested with scripted riders).
 - Ski lift: phone, in the game, LOW, a real body riding (tested with a stand-in that is moved with the seat).
 - Tree farm: phone, in the game, LOW, real bodies walking between the rows (paths between trees are about 1 m wide at the narrow rows).
 On a phone. In the game. LOW quality only loads less ink and a coarser ground, no numbers taken on a device.
 
 ## Next
-Sledding run with jumps and a finish shed; icicle cave; the bank.
+Icicle cave; the bank.
