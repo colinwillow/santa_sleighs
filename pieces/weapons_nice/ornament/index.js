@@ -3,7 +3,7 @@
 // Frame: the right hand on the wooden grip = the origin, barrel along +z, up +y. The left hand holds the front post, where his rifle clip puts it.
 import { THREE, C, span, settle, ease, clamp } from '../../_kit/kit.js';
 import { Rig, Swing, weapon } from '../_lib/rig.js';
-const LIFT = .6, FLOOR = -LIFT, BY = .165, RB = .057, N = 4, PET = 8, T = { draw: 1.25, stow: 1, beat: .72, kick: .085, reload: 2.1 };
+const LIFT = .24, FLOOR = -LIFT, BY = .165, RB = .057, N = 4, PET = 8, T = { draw: 1.25, stow: 1, beat: .72, kick: .085, reload: 2.1 };
 const KIND = [{ c: 0xff5a48 }, { c: 0x6ee07a }, { c: 0xffc246 }, { c: 0x8fb4ff }];
 /* where ball number q waits: 0 = in the barrel's mouth, then up the rack */
 const slot = (q, o) => o.set(0, BY + Math.max(0, q) * .0165, .385 - q * .117 + (q > 0 ? -.012 : 0));
