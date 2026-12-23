@@ -1,0 +1,44 @@
+{ "main": { "out": "main.webp", "sheets": {
+    "sheet_a.webp": [
+      {"name": "planksRed", "x": "edge", "y": "edge", "rows": [0, 0.5, 0.18, 0.68, 0.35]},
+      {"name": "planksPine", "x": "edge", "y": "edge", "rows": [0, 0.5, 0.2, 0.2, 0.72]},
+      {"name": "planksCream", "x": "edge", "y": "edge", "rows": [0.1, 0.6, 0.3, 0.8, 0.8]},
+      {"name": "timber", "y": "edge", "rows": [0, 0.4, 0.7]},
+      {"name": "brick"},
+      {"name": "stone"},
+      {"name": "shingles"},
+      {"name": "gingerbread"},
+      {"name": "snow"}],
+    "sheet_b.webp": [
+      {"name": "brass", "x": "edge", "y": "edge"},
+      {"name": "tin", "x": "edge", "y": "edge"},
+      {"name": "iron", "x": "edge", "y": "edge", "gain": 1.25},
+      {"name": "quilt"},
+      {"name": "velvet", "gain": 1.15},
+      {"name": "paperStar", "xo": {"lo": 0.68, "hi": 0.73}, "yo": {"lo": 0.67, "hi": 0.72}},
+      {"name": "paperBell"},
+      {"name": "paperStripe", "xo": {"lo": 0.84, "hi": 0.89}},
+      {"name": "ice"}] },
+    "made": [{"name": "candy", "from": ["paperStripe", "shear"]}, {"name": "paint", "from": ["snow", "grey"]}] },
+  "naughty": { "out": "naughty.webp", "sheets": {
+    "sheet_naughty.webp": [
+      {"name": "scorched", "x": "edge", "y": "edge", "rows": [0, 0.55, 0.25, 0.75], "gain": 1.3},
+      {"name": "rust", "x": "edge", "y": "edge"},
+      {"name": "tornPaper"},
+      {"name": "coal", "gain": 1.25},
+      {"name": "slag", "gain": 1.1},
+      {"name": "sootBrick", "gain": 1.2},
+      {"name": "corrugated"},
+      {"name": "bodge", "x": "edge", "y": "edge", "rows": [0, 0.45, 0.2, 0.7, 0.35]},
+      {"name": "dirtySnow"}] } },
+  "indoor": { "out": "indoor.webp", "sheets": {
+    "sheet_indoor.webp": [
+      {"name": "wallPine"},
+      {"name": "wallBerry"},
+      {"name": "floorboards", "x": "edge", "y": "edge", "rows": [0, 0.5, 0.2, 0.7, 0.4]},
+      {"name": "tiles", "x": "edge", "y": "edge"},
+      {"name": "knit", "xo": {"lo": 0.66, "hi": 0.74}},
+      {"name": "rug"},
+      {"name": "tartan"},
+      {"name": "plaster"},
+      {"name": "panels", "x": "edge", "y": "edge"}] } } }

@@ -6,7 +6,7 @@ export async function make() {
   for (const [x, z, w, d] of [[0, .385, .8, .05], [0, -.385, .8, .05], [.385, 0, .05, .72], [-.385, 0, .05, .72]]) box.box(w, H, d, C.cranberry, { at: [x, H / 2, z], bevel: .015 });
   for (const s of [1, -1]) { box.box(.14, H, .02, C.brass, { at: [0, H / 2, s * .415], bevel: .006 }); box.box(.02, H, .14, C.brass, { at: [s * .415, H / 2, 0], bevel: .006 }); }
   root.add(box.mesh());
-  lid.box(.9, .14, .9, C.cranberry, { at: [0, .07, .43] }).box(.16, .15, .92, C.brass, { at: [0, .075, .43], bevel: .02 }).box(.92, .15, .16, C.brass, { at: [0, .075, .43], bevel: .02 });
+  lid.box(.9, .14, .9, C.cranberry, { at: [0, .07, .43] }).box(.16, .15, .92, C.brass, { at: [0, .083, .43], bevel: .02 }).box(.92, .15, .16, C.brass, { at: [0, .083, .43], bevel: .02 });
   for (const s of [1, -1]) lid.ring(.13, .035, C.brass, { at: [s * .13, .2, .43], rot: [0, .5 * s, .5 * s], scale: [1, .75, 1] }); lid.ball(.055, C.brass, { at: [0, .17, .43] });
   const top = new THREE.Group(); top.position.set(0, H, -.43); top.add(lid.mesh()); root.add(top);      // the hinge is at the back edge
   const core = new THREE.Mesh(new THREE.OctahedronGeometry(.16), glow(C.amber, 1.8)); core.position.y = .3; root.add(core);
