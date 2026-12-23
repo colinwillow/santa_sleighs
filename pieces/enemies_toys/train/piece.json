@@ -1,1 +1,1 @@
-{ "id": "toy-train", "name": "THE TRACK EATER", "kind": "ENEMIES", "side": "naughty", "size": 5.6, "state": "wip", "note": "a toy train that spits out its own track, closes a ring round you and lobs burning coal in; shoot a rail and it derails" }
+{ "id": "toy-train", "name": "THE TRACK EATER", "kind": "ENEMIES", "side": "naughty", "size": 5.6, "state": "done", "note": "a toy train that spits out its own track, closes a ring round you and lobs burning coal in; shoot a rail and it derails" }

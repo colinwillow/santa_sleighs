@@ -61,6 +61,7 @@ def fit_wrap(a):                                             # resize without a 
     return np.asarray(Image.fromarray(np.clip(b, 0, 255).astype('uint8')).resize((N, N), Image.LANCZOS, box=(32, 32, 32 + W, 32 + H))).astype(float)
 def one(j):
     k, src, cell = j; im = Image.open(REF + src).convert('RGB'); a = np.asarray(im.crop(cell)).astype(float)
+    if 'crop' in k: H, W, _ = a.shape; q = k['crop']; a = a[int(q[1] * H):int(q[3] * H), int(q[0] * W):int(q[2] * W)]
     if k.get('x', 'cut') == 'cut': a = cut_x(a, **k.get('xo', {}))
     else: a = edge_x(a, k.get('kx', 1))
     if k.get('y', 'cut') == 'cut': a = cut_y(a, **k.get('yo', {}))
@@ -72,13 +73,15 @@ def make(j):                                                  # finished cells a
     if os.path.exists(f): return np.load(f)
     a = make1(j); np.save(f, a.astype('float32')); return a
 def make1(j):
-    if 'from' not in j[0]: return one(j)
-    a = one((j[3], j[1], j[2])); 
-    if j[0]['from'][1] == 'shear': return np.stack([np.roll(a[y], y, 0) for y in range(N)])
+    how = j[0]['from'][1] if 'from' in j[0] else j[0].get('then')
+    if not how: return one(j)
+    a = one((j[3], j[1], j[2]) if 'from' in j[0] else j)
+    if how == 'shear': return np.stack([np.roll(a[y], y, 0) for y in range(N)])
     g = lum(a); g = np.clip(232 + (g - g.mean()) * .62, 0, 255); return np.repeat(g[..., None], 3, 2)
 if __name__ == '__main__':
-    S = SETS[sys.argv[1]]; jobs = []; by = {}
-    for src, cells in S['sheets'].items():
+    S = SETS[sys.argv[1]]; jobs = []; by = {}; G = {}
+    for k in S.get('cells', []): f = k['src']; G.setdefault(f, None) or G.update({f: grid(Image.open(REF + f))}); jobs.append((k, f, G[f][k['i']]))      # cells picked from any sheet
+    for src, cells in S.get('sheets', {}).items():
         for k, c in zip(cells, grid(Image.open(REF + src))): jobs.append((k, src, c)); by[k['name']] = jobs[-1]
     for k in S.get('made', []): q = by[k['from'][0]]; jobs.append((k, q[1], q[2], q[0]))
     with ProcessPoolExecutor() as ex: cells = list(ex.map(make, jobs))
