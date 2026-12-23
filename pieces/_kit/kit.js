@@ -2,7 +2,10 @@
 // Additive only: a name that exists here keeps working. Units: metres. Feet at y 0. The front looks along +z.
 import * as THREE from 'three';
 import { mergeGeometries } from '../../vendor/BufferGeometryUtils.js';
+import { snowOn, snowPad, snowLine, icicles, rope, chain, belt, rivets, bolts } from './parts.js';
 export { THREE, mergeGeometries };
+export * from './parts.js';
+export * from './fx.js';
 
 /* ---- the house colours (docs/STYLE.md). Hex as seen on screen */
 export const C = { night: 0x1b1f45, plum: 0x3b2350, snow: 0xdfe6ff, snowShade: 0x9aa6dc, amber: 0xffb347, cranberry: 0xb3202e, pine: 0x1f5a40, brass: 0xc08a3a, tin: 0x8c93ab,
@@ -23,12 +26,12 @@ export function glow(hex, k = 1.4) { const key = 'g' + hex + k; if (mats.has(key
 export class Build {
   constructor() { this.g = []; }
   add(geo, hex = 0xffffff, { at = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1] } = {}) {
-    let g = geo.index ? geo.toNonIndexed() : geo.clone(); const s = Array.isArray(scale) ? scale : [scale, scale, scale];
+    let g = geo.index ? geo.toNonIndexed() : geo.clone(); const s = Array.isArray(scale) ? scale : [scale, scale, scale], own = hex === null && g.attributes.color ? g.attributes.color : null;
     g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...at), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), new THREE.Vector3(...s)));
     for (const n of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(n)) g.deleteAttribute(n);
     const n = g.attributes.position.count, c = new THREE.Color(hex), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
     if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
-    g.setAttribute('color', new THREE.BufferAttribute(a, 3)); this.g.push(g); return this; }
+    g.setAttribute('color', own || new THREE.BufferAttribute(a, 3)); if (n) this.g.push(g); return this; }
   box(w, h, d, hex, o = {}) { const b = Math.min(o.bevel ?? Math.min(w, h, d) * .12, Math.min(w, h, d) * .49);
     const x = w / 2 - b, y = h / 2 - b, s = new THREE.Shape([[-x, -y - b], [x, -y - b], [x + b, -y], [x + b, y], [x, y + b], [-x, y + b], [-x - b, y], [-x - b, -y]].map(p => new THREE.Vector2(...p)));
     const g = new THREE.ExtrudeGeometry(s, { depth: Math.max(d - 2 * b, 1e-4), bevelEnabled: true, bevelThickness: b, bevelSize: 0, bevelSegments: 1, steps: 1 }); g.translate(0, 0, -d / 2 + b);
@@ -39,6 +42,17 @@ export class Build {
   ring(r, t, hex, o = {}) { return this.add(new THREE.TorusGeometry(r, t, o.rows ?? 8, o.seg ?? 20, o.arc ?? Math.PI * 2), hex, o); }
   lathe(pts, hex, o = {}) { return this.add(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), o.seg ?? 18), hex, o); }
   tube(pts, r, hex, o = {}) { return this.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), o.seg ?? 16, r, o.sides ?? 8), hex, o); }
+  /* the parts (parts.js), added to this same draw. hex null in add() = keep the geometry's own vertex colours */
+  /* snow on everything added SO FAR that looks up: call it last. */
+  snow(o = {}) { return this.g.length ? this.add(snowOn(mergeGeometries(this.g), o), null) : this; }
+  pad(w, d, at, o = {}) { return this.add(snowPad(w, d, o), null, { at, rot: o.rot }); }
+  snowLine(pts, w, h, o = {}) { return this.add(snowLine(pts, w, h, o), null); }
+  icicles(a, b, o = {}) { return this.add(icicles(a, b, o), null); }
+  rope(pts, r, hex, o = {}) { return this.add(rope(pts, r, hex, o), null); }
+  chain(pts, size, hex, o = {}) { return this.add(chain(pts, size, hex, o), null); }
+  belt(pts, o = {}) { return this.add(belt(pts, o), null); }
+  rivets(pts, o = {}) { return this.add(rivets(pts, o), null); }
+  bolts(pts, o = {}) { return this.add(bolts(pts, o), null); }
   geo() { const g = mergeGeometries(this.g); g.computeBoundingSphere(); return g; }
   mesh({ map = null, self, ink = .012, shadow = true } = {}) { const g = this.geo(), m = new THREE.Mesh(g, mat({ map, self })); m.castShadow = m.receiveShadow = shadow; if (ink) m.add(inkHull(g, ink)); return m; } }
 
