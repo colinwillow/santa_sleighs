@@ -45,6 +45,7 @@ const d = new Decals({ y: g.y }); d.track('sled', [[-9, 0], [0, 2], [9, 1]]); ro
 ```
 `.` deep snow · `#` street (joins its neighbours, runs out at the map's edge) · `+` cobbled square · `=` paved square · `o` frozen pond · `t` trodden · `s` slush · `g` winter grass · `m` mud
 Your own layers on top, metres from the middle: `lay: [{ s: 'trodden', paths: [[[x, z], [x, z]]], w: 1.4 }, { s: 'rink', blobs: [[x, z, r]] }, { s: 'slabs', boxes: [[x0, z0, x1, z1]] }]`, with `dip` and `ridge`.
+**Avoid round blobs.** The letters `t s o g m` alone make one neat round patch per cell, and it shows (the sample has this too). In a real place, draw trampled snow and slush with `lay` instead: `paths` that lead from door to door and widen where people stand (two or three paths of different `w`), slush along the street's edge, ice from several overlapping `blobs` of different sizes.
 Also: `wide` (street, 4.4 m), `bumps` (.07), `size: [cells, cells]` without a map, `origin: [x, z]` (where the middle lies in the world, so chunks made apart meet), `step` (.375; .75 for LOW).
 Everything lies above 0: ice about .01, streets about .04, snow about .12, ploughed edges up to about .5.
 Its surfaces also work on shapes (`new Painted()`, sheet 'ground'): powder trodden slush cobbles street rink slabs mud winterGrass (picture `names_ground.webp`).
