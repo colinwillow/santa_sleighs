@@ -48,4 +48,4 @@ Not picked yet: see `audio/CREDITS.txt`; the old room uses `rs_squeak` and `imp_
 `images/reference/interiors/`: living_room (the target), sheet_a, sheet_b. 3 of 4 paid pictures used.
 
 ## Next
-, bunk room, cellar, shop window.
+The bunk room, the cellar, the shop window.
