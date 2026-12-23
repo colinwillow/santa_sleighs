@@ -55,6 +55,7 @@ Design picture: `images/reference/enemies_big/walking_house.webp`. Shapes in `bu
 
 ### THE TREE THAT FOLLOWS
 - One tree too many in the square. HIDE = an ordinary Christmas tree; every 6 s the skirts lift a hand's width and two eyes look out. Best used among real trees, moving only while nobody looks (the game decides: play WALK when it is off screen).
+- It walks on four iron legs folded up under the bottom skirt; hiding pulls them in out of sight.
 - Four skirts are loose rings on a pole: they lag, tilt and turn on their own. Nine baubles hang on cords and fly outwards when it spins.
 - **Tells**: SPIN: winds itself up backwards, crouching (0.8 s), then 1.7 s of flails moving 2 m forward, then 1.6 s dizzy with the face wide open. STAR: bends back like a catapult while the star spins up (0.75 s); the star flies 5.6 m out in a loop at chest height and comes back.
 - **Weak spot**: the face on the trunk (2.5x) whenever the skirts are up. Skirts fly off at 7 and 3.5 of 12 points.
