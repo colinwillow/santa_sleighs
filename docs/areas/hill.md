@@ -6,6 +6,7 @@
 | hill-treefarm (PLACES) | 30 x 30 m | 88k HIGH | 17 | LOOK AWAY, LOOK BACK, SHAKE THEM ALL, THROUGH THE NETTER, BACK IN LINE |
 | hill-skilift (PLACES) | 24 x 36 m, ledge 5.2 m | 76k HIGH | 13 | KICK THE ENGINE, SOMETHING HEAVY GOES DOWN, THE BAD CHAIR, SHOOT ONE DOWN, HANG THEM BACK |
 | hill-sledrun (PLACES) | 24 x 42 m, 7 m of fall | 79k HIGH | 12 | SEND ONE DOWN, RIDE IT WELL, SEND TWO, TAKE THE PRESENT, BACK TO THE TOP |
+| hill-icecave (PLACES) | 24 x 30 m, roof 8 m | 40k HIGH | 10 | SHOOT ONE DOWN, THE BIG ONE, MAKE A NOISE, BREAK THE WATER, FREEZE AGAIN |
 | hill-pine | 2.7 / 6 / 8.6 m | 25k for three, inked | 11 | KICK, SHOOT THE TOP, FELL, SNOW AGAIN |
 | hill-rock, hill-drift, hill-deadtree | 4 / 5.4 / 6 m | 9k / 9k / 14k | 9 to 11 | snow slab comes off / each shot takes a bite / sheds snow, falls the way it leans |
 | hill-bank (wip) | 6 m on the grid | 22k | 8 | rock and snow wall, lets snow go. Still looks like a tombstone alone; fine in a row |
@@ -57,6 +58,19 @@ For the game:
 - Mouths: S 12 m (x 5), E 6 m (z 12), W 6 m (z 9). The ice crosses in front of the west mouth.
 - Sounds needed: runners on ice (loop), wood thump, crowd-less bell, winch loop.
 
+## The icicle cave: the rule
+**Shoot it and it falls on whoever stands under it.** 19 icicles (2 to 4 shots) and THE BIG ONE (9 shots; it groans at every hit). Long ones stay stuck in the floor as cover for 14 s, short ones burst; after a while a new one slides out of the rock. Noise counts: an explosion makes everything near tremble and the weak ones let go.
+Amber light glows through a frozen waterfall at the back. Break it column by column (about 4 shots each, 24 for all six, a broken one weakens its neighbours) or drop the big one beside it, which breaks all six. Behind it: somebody's camp, the stove still warm, a present, prints that lead out of the back door, which is now a third way in and out.
+Fight use: a ledge (2.6 m, ramp from the south) on the east side; whoever chases you walks under the roof.
+
+For the game:
+- `over(x, z, R)` = the hanging icicle above a point: { aim: [x, y, z], hp }: aim assist and bots can use it. `icicles` and `water` are live lists.
+- `ceil(x, z)` = height of the roof, for the camera and for bullets. The roof (`name: 'roof'`) only shows its inside, so a camera above looks in; keep a third-person camera under `ceil - 0.4`.
+- `solids` holds stuck icicles and the water columns with `gone` true / false: check `gone` every frame.
+- `onEvent`: crack { x, z, t, big } (t = seconds until it lands: show the warning), fall, stab { x, z, r, dmg, big }, groan, break { left }, quake, shatter, taken. `hit`, `blast`, `shock(x, z, R, dmg)`, `take()`.
+- Mouths: S 12 m (x 0), W 6 m (z 3), N 6 m (x 3, shut until the water breaks).
+- Sounds needed: ice crack, whistle of the fall, glass burst, deep groan for the big one, drip.
+
 ## The nature kit: `pieces/hill/_nature.js`
 ```js
 import { art, World, Nat, Grove, Bits, rock, drift, deadTree, berries, ground, quilt, icicles, smoke, L } from '../../hill/_nature.js';
@@ -75,10 +89,11 @@ Kinds: TALL, BROAD, YOUNG, FAR (back row, no ink, no shadow). Eight tiles in one
 - Equal ice plates looked like paving; uneven ones with broken rims do not. Mushroom snow caps on rocks: smaller, tilted.
 
 ## Not checked
+- Icicle cave: phone, in the game, LOW, a third-person camera under the roof.
 - Sledding run: phone, in the game, LOW, steering by a real thumb (tested with scripted riders).
 - Ski lift: phone, in the game, LOW, a real body riding (tested with a stand-in that is moved with the seat).
 - Tree farm: phone, in the game, LOW, real bodies walking between the rows (paths between trees are about 1 m wide at the narrow rows).
 On a phone. In the game. LOW quality only loads less ink and a coarser ground, no numbers taken on a device.
 
 ## Next
-Icicle cave; the bank.
+All five places are in. Open: the bank (wip) and a second look at each place once somebody has walked them.
