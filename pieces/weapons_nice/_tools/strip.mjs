@@ -1,5 +1,5 @@
 // Frames of a weapon, chosen by hand:  node pieces/weapons_nice/_tools/strip.mjs <folder> <out.jpg> '<json>' [LOW]
-// json = { cols, w, h, shots: [{ play, step, live (his clip runs on too), hit, yaw, pit, dist, at }], hold: ['models/characters/santa_nocoat.glb', clip file, 'gat_idle', time] }
+// json = { cols, w, h, shots: [{ play, step, live (his clip runs on too), hit, yaw, pit, dist, at }], hold: ['models/characters/santa_nocoat.glb', clip file, 'gat_idle', time, his height in m] }
 import { createRequire } from 'module'; import http from 'http'; import { readFile, writeFile, rm, mkdtemp } from 'fs/promises'; import { join, dirname, extname } from 'path'; import { fileURLToPath } from 'url'; import { execFileSync } from 'child_process'; import { tmpdir } from 'os';
 const pw = createRequire(import.meta.url)('playwright'), ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../..'), [, , dirn, out, js, q] = process.argv, J = JSON.parse(js), W = J.w || 480, H = J.h || 480, cols = J.cols || 4;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.wasm': 'application/wasm' };

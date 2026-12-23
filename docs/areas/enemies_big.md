@@ -7,7 +7,8 @@ Christmas things that turned. Hard-surface only: no people, no organic bodies.
 - Lamps are bones that carry a colour: `rig.lamps.eye.set(k)`. No extra material for lit eyes, coals, bulbs.
 - `Bits` (parts tumble with corner contacts), `Lumps` (snow / splinters in the same draw), `Gait` (feet planted on the ground), `Cable`, `Spring`, `link2` (two-link legs).
 - `shoot.mjs`: any frames of any moves on one sheet.
-- `quality: 'LOW'` drops the ink draw (half the triangles).
+- `quality: 'LOW'` drops the ink draw (half the triangles). `api.far(true)` = the same enemy on the same bones with half the sides, no bevels, no ink; use it past about 20 m. It can be switched in the middle of a move.
+- `finish({ share: 'name' })`: copies share one geometry. `shard()` + `Lumps(..., { powder })` = inked splinters and powder clouds for snow that bursts (the powder is one extra draw, only while there is any; pass `ctx.fx` to let many enemies share it).
 
 ## Pieces
 | id | size | triangles (with ink) | draws | moves |
@@ -18,6 +19,7 @@ Christmas things that turned. Hard-surface only: no people, no organic bodies.
 | big-walking-house | 10.2 m tall, 9 m between the feet | 51k (26k without ink) | 2 | HOME RISE IDLE WALK ROAR BITE CHIMNEY FIST STOMP HURT, STRIP A WALL, PHASE 2, PHASE 3, BREAK |
 | big-fort-golem | 3.4 m (4.6 with the flag), 27 loose blocks | 10.2k (5.1k without ink) | 2 | FORT, STAND UP, IDLE WALK ALERT SMASH SCOOP HURT REBUILD BREAK |
 | big-tree-lurker | 3.9 m | 10k (5k without ink) | 2 | HIDE IDLE WALK ALERT SPIN STAR HURT BREAK |
+| big-snowman | 2.2 m, 1.65 m, 0.85 m as it loses balls | 4.1k (2.0k without ink, 0.9k far) | 2 (far: 1) | STILL IDLE ROLL ALERT THROW SHOVE HURT, LOSE THE MIDDLE, JUST THE HEAD, BREAK, TEN AT ONCE |
 
 ### THE ORNAMENT SPIDER
 - **Fold**: the lower half of the bauble is eight shell slices; each slice is a claw. A green sleeve slides out on a brass rod, the claw slides down a tin rail. Everything is inside the ball at its true size when shut. The cap sinks and its ring folds before it rolls.
@@ -59,6 +61,14 @@ Design picture: `images/reference/enemies_big/walking_house.webp`. Shapes in `bu
 - Four skirts are loose rings on a pole: they lag, tilt and turn on their own. Nine baubles hang on cords and fly outwards when it spins.
 - **Tells**: SPIN: winds itself up backwards, crouching (0.8 s), then 1.7 s of flails moving 2 m forward, then 1.6 s dizzy with the face wide open. STAR: bends back like a catapult while the star spins up (0.75 s); the star flies 5.6 m out in a loop at chest height and comes back.
 - **Weak spot**: the face on the trunk (2.5x) whenever the skirts are up. Skirts fly off at 7 and 3.5 of 12 points.
+
+### THE SNOWMAN (common; made to replace the one in the game)
+- Three balls. The bottom one is a wheel: it balances on it and rolls (coal, twigs and an ornament stick to it, so the turning shows). No legs, no muscles.
+- **Life = balls.** 6 points. At 4 the middle bursts and the head drops onto the wheel (1.65 m, faster); at 1.5 the wheel bursts and the head hops on alone (0.85 m). `api.stage` 3 / 2 / 1, `api.height` for the hit volume. A head hit counts double, so three head shots finish one.
+- **Tells**: THROW: digs a ball out of its own wheel (0.4 s), winds up overhand to 0.95 s, lets go at 1.02 s (`api.onThrow(at, vel)`). SHOVE: rolls back 0.4 m with its arms wide (0.5 s), then the whole stack comes down 0.85 m forward; it wobbles until 1.6 s. As a head: crouches 0.45 s, then hops 1 m and bites.
+- STILL = an ordinary snowman, eyes out; turns its head a little every 5 s. Good among garden snowmen.
+- **Port, against `src/04d_snowman.js`**: idle -> IDLE, walk and run -> `drive(vx, vz)`, wind-up and shot -> THROW, shove -> SHOVE, flinch -> `hit()`, first sight -> ALERT, death -> BREAK, far stand-in -> `far(true)`. One `make({ solo: true, seed, fx })` per enemy, all with the same `fx`.
+- Sounds: `snow` crunch for rolling, a pail clank when it lands back on the head. Named when ported, from `audio/`.
 
 ## What a port to the live game needs (`src/04*.js`, not touched)
 - `golems` / `robots` keep a record per enemy (pos, hp, state) and move it on the grid: call `drive(vx, vz, turn)` with the speed in the body's own space and move `root`; the feet then stay planted. `hit(p, d, power)` wants the point in the root's space.
