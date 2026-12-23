@@ -30,7 +30,7 @@ function build() { const b = new Nat(), H = b.bone('head'), JW = b.bone('jaw', [
   return b; }
 function fan(l, a0, a1, s) { const g = new THREE.BufferGeometry(), p = [0, 0, 0, s * Math.cos(a0) * l, 0, -Math.sin(a0) * l, s * Math.cos(a1) * l * .9, 0, -Math.sin(a1) * l * .9], q = [...p.slice(0, 3), ...p.slice(6), ...p.slice(3, 6)]; g.setAttribute('position', new THREE.Float32BufferAttribute([...p, ...q], 3)); g.computeVertexNormals(); return g; }
 /* the body on its track. go(x, y, z) lays track; back(d) runs it backwards */
-export class Pike { constructor(W, ink) { this.m = build().mesh(W, { ink }); this.b = this.m.b; this.t = []; this.jaw = 0; this.keyA = 0; this.sway = 0; this.t0 = 0; this.p = new V3(); this.finA = 0; }
+export class Pike { constructor(W, ink) { this.m = build().mesh(W, { ink, defs: { FISH: 1 } }); this.b = this.m.b; this.t = []; this.jaw = 0; this.keyA = 0; this.sway = 0; this.t0 = 0; this.p = new V3(); this.finA = 0; }
   put(x, y, z, yaw, bend = 0) { this.t = []; let a = yaw, px = x, pz = z; const L0 = []; for (let i = 0; i < 90; i++) { L0.push([px, y, pz]); px -= Math.sin(a) * .1; pz -= Math.cos(a) * .1; a += bend * .1; } this.t = L0.reverse(); this.p.set(x, y, z); }
   go(x, y, z) { const e = this.t[this.t.length - 1], d = Math.hypot(x - e[0], y - e[1], z - e[2]); this.p.set(x, y, z); if (d < .04) return; this.t.push([x, y, z]); if (this.t.length > 260) this.t.shift(); }
   back(d) { while (d > 0 && this.t.length > 90) { const a = this.t[this.t.length - 1], b = this.t[this.t.length - 2]; d -= Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); this.t.pop(); } const e = this.t[this.t.length - 1]; this.p.set(...e); }
