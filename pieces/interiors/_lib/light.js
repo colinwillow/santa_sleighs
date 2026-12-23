@@ -2,6 +2,7 @@
 // every material in the game). Per pixel: one FIRE with real shadows (a depth map drawn once in plain JS from the fire's place; the lookup sways, so
 // the shadows dance), up to six small lamps, and the MOON through the window panes. Painted steps, not smooth gradients: the brushwork bends the edges.
 import { THREE, S, sheet, PART_GLSL, inkMat, rng } from './core.js';
+import { actorLight } from './actorlight.js';
 const V3 = THREE.Vector3;
 
 /* everything the fire can see, as depth: x/z and y/z from the fire looking along +z */
@@ -75,22 +76,6 @@ export function roomMeshes(P, L, { low = false } = {}) {
   /* the door in the front wall: hinge at x + w / 2, o = 0 shut .. 1 open. k = how bright the hall is */
   const D = L.door, hall = (o, k) => { if (!D) return; const w = D.w ?? 1.25; const dim = (L.lift || 1) * (1 - .42 * o); u.uUp.value.set(L.ambient.up).multiplyScalar(dim); u.uDown.value.set(L.ambient.down).multiplyScalar(dim); u.uDoor.value.set(D.x - w / 2, D.x + w / 2 - w * Math.max(0, Math.cos(o * 1.95)), L.box.max[2] - .02, 2.3); u.uDoorP.value.set(D.x - .35, 2.05, L.box.max[2] + 1.9); u.uDoorC.value.set(0xffc060).multiplyScalar(o > .02 ? k : 0); };
   return { hall, actor: o => actorLight(o, u), group: G, uniforms: u, movers: live.length ? movers : null, reshade() { const n = fireShadow(P, L.fire, sh.W, sh.H, isLive); if (still) { still.set(n.buf); movers(); } else { sh.buf.set(n.buf); st.needsUpdate = true; } ct.image.data.set(contact(P, L.box)); ct.needsUpdate = true; }, stat: sh.nTri, dispose() { P.geo.dispose(); P.tex.dispose(); for (const x of own) x.dispose(); } }; }
-
-/* CHARACTERS. The room adds no scene light, so whoever walks in must be given its light: actorLight(model, uniforms) teaches the model's own materials the
-   fire, the lamps, the hall light, a soft warm fill and a warm rim (so nobody goes black from behind). Returns undo(). Costs one shader build per material, once. */
-export function actorLight(obj, u, { fill = .42, rim = 1 } = {}) { const done = [], K = ['uFire', 'uFireHi', 'uFireR', 'uFlick', 'uUp', 'uDown', 'uLp', 'uLc', 'uDoor', 'uDoorP', 'uDoorC', 'uRoomInv'];
-  obj.traverse(o => { if (!o.isMesh || o.name === 'ink') return; for (const m of [].concat(o.material)) { if (!m.isMeshStandardMaterial && !m.isMeshToonMaterial && !m.isMeshLambertMaterial && !m.isMeshPhongMaterial || done.some(d => d.m === m)) continue; const was = m.onBeforeCompile, key = m.customProgramCacheKey; done.push({ m, was, key });
-    m.onBeforeCompile = function (s, r) { was.call(this, s, r); for (const k of K) s.uniforms[k] = u[k]; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 uRoomInv; varying vec3 vRoomP;').replace('#include <project_vertex>', '#include <project_vertex>\nvRoomP = (uRoomInv * modelMatrix * vec4(transformed, 1.0)).xyz;');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      uniform vec3 uFire, uFireHi, uUp, uDown, uLc[6], uDoorP, uDoorC; uniform vec4 uLp[6], uDoor; uniform float uFireR, uFlick; uniform mat4 uRoomInv; varying vec3 vRoomP;`).replace('#include <opaque_fragment>', `{ vec3 rn = normalize(mat3(uRoomInv) * inverseTransformDirection(normal, viewMatrix)), d = uFire + vec3(0.0, .5, 0.0) - vRoomP; float l = length(d), a = 1.0 / (1.0 + l * l / (uFireR * uFireR)); d /= l; float nf = dot(rn, d); vec3 warm = uFireHi * a * a * uFlick;
-        vec3 li = mix(uDown, uUp, rn.y * .5 + .5) * ${fill.toFixed(2)} + warm * smoothstep(-.15, .9, nf) * .2; vec3 near = warm * .45;
-        for (int i = 0; i < 6; i++) { vec3 q = uLp[i].xyz - vRoomP; float e = length(q), w = 1.0 / (1.0 + e * e / (uLp[i].w * uLp[i].w)) * smoothstep(uLp[i].w * 3.2, uLp[i].w * 1.4, e); li += uLc[i] * w * clamp(dot(rn, q / e) * .6 + .4, 0.0, 1.0) * .5; near += uLc[i] * w * .35; }
-        if (uDoorC.r > .01) { vec3 r = vRoomP - uDoorP; float s = (uDoor.z - uDoorP.z) / min(r.z, -.01), x = uDoorP.x + r.x * s; float w = step(uDoor.x, x) * step(x, uDoor.y); li += uDoorC * w * clamp(dot(rn, -normalize(r)), 0.0, 1.0) * .6; near += uDoorC * w * .3; }
-        float fr = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0); fr = smoothstep(.52, .86, fr) * (.45 + .55 * smoothstep(-.4, .6, nf + rn.y * .3));
-        outgoingLight += diffuseColor.rgb * li + (diffuseColor.rgb * .55 + .16) * fr * (near + vec3(.95, .52, .24)) * ${rim.toFixed(2)}; }
-      #include <opaque_fragment>`); };
-    m.customProgramCacheKey = function () { return key.call(this) + '|room' + fill + rim; }; m.needsUpdate = true; } });
-  return () => { for (const { m, was, key } of done) { m.onBeforeCompile = was; m.customProgramCacheKey = key; m.needsUpdate = true; } }; }
 
 /* the fire: painted flames, four flat colours with a wandering edge, on a few standing cards that turn to the camera */
 const NOISE = `float h(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); } float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }`;
