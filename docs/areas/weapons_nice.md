@@ -13,6 +13,7 @@ One painted sheet for all of them (`_lib/sheet.webp`, 16 surfaces, 1 of our 4 pi
 | `nice-hookhammer` | .85 m | 3.6k (hammer, rope, crate and tin soldier together) / 1.8k | 2, 3 while effects fly | DRAW IDLE SWING HEAVY (breaks a crate) TRIP PULL STOW |
 | `nice-globe` | .75 m | 5.8k (gun, three globes, the big one, a tin soldier) + 1.8k of glass / 3.2k | 3, 4 while effects fly | DRAW IDLE FIRE (a man in a snow globe, then it reloads itself) RELOAD STOW |
 | `nice-flail` | .5 m handle, chain 0 to .7 m | 3.5k (three practice posts included) + 1.7k of waves and baubles / 1.9k | 3, 4 while effects fly | DRAW IDLE SWING SPIN HEAVY (rings, breaks glass at a distance) STOW |
+| `nice-train` | .55 m (line 2.1 m) | 5.6k (shed, 16 plates of track, engine, a tin soldier) / 3.5k | 3, 4 while effects fly | DRAW IDLE FIRE (track, engine, bang, then it reloads itself) RELOAD STOW |
 
 The ink draws the body's triangles a second time, and the showroom's own count adds the shadow pass on top.
 
@@ -26,6 +27,7 @@ The ink draws the body's triangles a second time, and the showroom's own count a
 | Candy-cane hook hammer | one fat thud, slow | 0 to 2 m, the grapnel about 6 m | two ends, two jobs: the hook takes the legs away, the grapnel fetches somebody from afar, the hammer greets them. HEAVY is a spring pile driver that rings the fair bell | pull, then smash: the combo makes itself; the bell only rings on a proper hit | `swing` (whoosh), `mech_lever` (cock), `br_wood` + `imp_metal_hit` (smash), `pu_bell` (ding), `throw` + `pad_latch` (grapnel out, bite), `metal_clang` (soldier lands) |
 | Snow-globe mortar (our own idea) | none, then a slap of glass | 4 to 15 m, arcs | PUTS SOMEBODY AWAY: a big snow globe blows up around him and he is out of the fight, visible to everybody, while the tune on the gun plays. Tune over, glass breaks | the biggest bully pawing at the glass; clearing his friends before the tune ends. For the game: 3 to 4 s, one globe at a time, bosses get snowed on but not caught | `throw` + `k_pop` (shot), `imp_glass_hit` (burst), `imp_glass_hit` soft (he knocks), `br_glassfall` (break), `pad_latch` (reload); a music-box loop would have to be FOUND (recorded, CC0): we have none |
 | Jingle-bell flail (our own idea) | a heavy clonk, then a ring | 0 to 1.4 m, the ring 2.6 m | the RING breaks things it never touched: glass, ice, icicles on a roof edge; people it passes are dizzy for a moment. The longer it spins, the more chain runs out | a chain that really swings; one slam and a whole shop window goes | `swing` (whoosh), `sl_bells_loop` following SPIN, `pu_bell` low (ring), `imp_metal_hit` (smash), `imp_glass_hit` + `br_glassfall`, `metal_clang` (chain out) |
+| The train set (our own idea) | slow, then a bang | a straight line along the ground, 8 to 10 m in the game | it DRIVES: the engine picks up everybody standing on the line, carries them all to the end and goes off there. The laid track warns them, so it herds people as well as hurting them | a whole queue of the naughty on one cow-catcher; laying it down a corridor or off a roof edge | `ui_tick` or `mech_lever` per plate, `mech_conv_loop` (wheels), `metal_clang` (scoop), `br_wood` + `imp_metal_hit` (bang), `mech_servo` (winding); a steam whistle would have to be FOUND (recorded, CC0) |
 
 ## Joining the game
 - Frame: right hand = origin, barrel +z, up +y. `grip.line` = palm to little finger along the handle (what `gunJoints` calls `d`), so a gun sits as the game's own do:
@@ -58,3 +60,8 @@ The ink draws the body's triangles a second time, and the showroom's own count a
   `katana_slash_3`). It knows no bodies: it can pass through him. In the hand play SPIN for the long chain (it circles by itself), HEAVY for .4 m; the wave and the posts are showroom
   only, the game calls its own ring. `me.s.ringing` (0 to 1.4) = how loud it still rings.
 - `strip.mjs`: `"live": 1` on a shot lets his clip run on, `held` is set by itself: that is how to judge a melee weapon.
+- The red elf (1.575 m, LOW quality, no ink), sheet `images/feedback/push/weapons_nice/elf_hands_low.jpg`: shotgun, ornament launcher, light-string gun, hammer and flail sit in her fists
+  as they are (rifle and katana clips). The light-string gun's reel is close to her face. The Gatling and the snow-globe mortar (and so the train set, not tried) do NOT work on her yet: the elves have no `gat_idle`
+  hip carry, and their pistol pose brings both to her face or chest. They need that clip, or stay Santa's.
+- Train set: `LINE` in its index.js is the path from the shed to the ground; in the game make it from the gun to the floor and on along the aim (more plates = more bones, 48 triangles
+  each). Held in `gat_idle`, one hand: in the rifle pose his goggles sank into the shed. The engine is small on purpose, it has to fit through its own door.
