@@ -10,6 +10,8 @@ One painted sheet for all of them (`_lib/sheet.webp`, 16 surfaces, 1 of our 4 pi
 | `nice-shotgun` | .85 m | 3.1k / 1.9k | 2, 3 while effects fly | DRAW IDLE FIRE (two barrels, then it reloads itself) RELOAD STOW |
 | `nice-ornament` | .9 m | 4.8k (counting balls + the fir tree) / 2.5k | 3, 4 while effects fly | DRAW IDLE FIRE (all four colours, then it reloads itself) RELOAD STOW |
 | `nice-lightstring` | .9 m | 5.3k (gun 3.6k, string .7k, practice posts and sack 1.1k) + 1.2k of bulbs / 1.6k | 3, 4 while effects fly | DRAW IDLE FIRE (a garland) TIE RELOAD STOW |
+| `nice-hookhammer` | .85 m | 3.6k (hammer, rope, crate and tin soldier together) / 1.8k | 2, 3 while effects fly | DRAW IDLE SWING HEAVY (breaks a crate) TRIP PULL STOW |
+| `nice-globe` | .75 m | 5.8k (gun, three globes, the big one, a tin soldier) + 1.8k of glass / 3.2k | 3, 4 while effects fly | DRAW IDLE FIRE (a man in a snow globe, then it reloads itself) RELOAD STOW |
 
 The ink draws the body's triangles a second time, and the showroom's own count adds the shadow pass on top.
 
@@ -20,6 +22,8 @@ The ink draws the body's triangles a second time, and the showroom's own count a
 | Candy-cane shotgun | two huge slaps, then empty | 0 to 6 m | peppermint splinters are sticky: whoever is hit is slow for a second, so the second barrel never misses | the snap open, mints hopping over his shoulder | `rifle_shot` low + `br_glass` for the sugar, `fc_revolver` (snap), `rs_pop` (mints out) |
 | Ornament launcher | a lob, then a surprise | 5 to 20 m, arcs | the COLOUR decides: red bangs, green stands a fir tree up as cover, gold dazzles, blue freezes the ground; the lamp shows the next one | choosing the moment for the green one; the boot | `throw` + `k_pop` (kick), `imp_glass_hit` + `br_glassfall` (landing), `br_snow` (ice), `rs_squeak` (rack) |
 | Light-string gun | none: it stops and shames | 3 to 15 m | leaves LIGHT behind: a garland between two points, bright for good. The naughty trip on it; one shot at somebody winds them up, arms and all | dressing a dark street bulb by bulb; the tied-up hopping | `throw` + `fj_pfft` (plug), `pad_latch` (bite), `mech_conv_loop` (reel), `ui_tick` per bulb, `pu_bell` (all lit) |
+| Candy-cane hook hammer | one fat thud, slow | 0 to 2 m, the grapnel about 6 m | two ends, two jobs: the hook takes the legs away, the grapnel fetches somebody from afar, the hammer greets them. HEAVY is a spring pile driver that rings the fair bell | pull, then smash: the combo makes itself; the bell only rings on a proper hit | `swing` (whoosh), `mech_lever` (cock), `br_wood` + `imp_metal_hit` (smash), `pu_bell` (ding), `throw` + `pad_latch` (grapnel out, bite), `metal_clang` (soldier lands) |
+| Snow-globe mortar (our own idea) | none, then a slap of glass | 4 to 15 m, arcs | PUTS SOMEBODY AWAY: a big snow globe blows up around him and he is out of the fight, visible to everybody, while the tune on the gun plays. Tune over, glass breaks | the biggest bully pawing at the glass; clearing his friends before the tune ends. For the game: 3 to 4 s, one globe at a time, bosses get snowed on but not caught | `throw` + `k_pop` (shot), `imp_glass_hit` (burst), `imp_glass_hit` soft (he knocks), `br_glassfall` (break), `pad_latch` (reload); a music-box loop would have to be FOUND (recorded, CC0): we have none |
 
 ## Joining the game
 - Frame: right hand = origin, barrel +z, up +y. `grip.line` = palm to little finger along the handle (what `gunJoints` calls `d`), so a gun sits as the game's own do:
@@ -41,3 +45,10 @@ The ink draws the body's triangles a second time, and the showroom's own count a
   hip: his left hand should throw them. How far a ball flies in the showroom is short on purpose, so the landing stays in view.
 - Light-string gun: the string is 44 short bones along a path, so it can hang, fly, wrap or be reeled in without a new mesh. For the game: `P1`, `P2`, `D0` in its index.js are the two
   walls and the victim; the posts and the sack are bones to leave hidden. Bulb colours must be saturated: pale ones wash out to white at night.
+- Hook hammer: held by the right hand only. In somebody's fist set `held = true`: his clip swings it, and only the works move (ram, bell, spool, rope); crate, soldier and swing smear
+  are then off, so the game's own trail and victims take over. Looked at in his `katana_idle`, `katana_slash_1` and `chop` (one frame each); the face leads the blow.
+  Cues: `whoosh`, `cock`, `smash`, `ding`, `hook`, `throw`, `bite`, `clang`. In the showroom the grapnel's flight is short (2 m), to stay in view.
+- Snow-globe mortar: glass is drawn without transparency. Only the back wall of a bubble is painted, with a slightly bigger dark one behind it for the outline and a few white glints in
+  front, so what is inside always shows and nothing has to be sorted. Good for bottles, baubles and lanterns too. `me.s.tune` (0 to 1) says how loud the music box should be.
+  Held in `gat_idle` (one hand, `left` null): in `pose_rifle` the marble run went through his head.
+- `_lib/props.js`: the tin soldier the weapons practise on.
