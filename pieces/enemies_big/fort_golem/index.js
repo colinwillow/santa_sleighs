@@ -1,6 +1,6 @@
 // THE FORT GOLEM. A snow fort: a low ring of blocks, two shovels stuck in the snow, a flag. Then the blocks roll together and it stands up: battlements for a crown, a gate for a mouth, shovels for arms.
 // Every block is loose: hits knock them out one by one, and it digs new ones out of the snow it stands in (REBUILD). What keeps it alive is the lantern behind the gate.
-import { THREE, M, Rig, Bits, Lumps, Spring, Gait, Cable, approach, clamp, rng, expose } from '../_lib/rig.js';
+import { THREE, M, Rig, Bits, Lumps, shard, Spring, Gait, Cable, approach, clamp, rng, expose } from '../_lib/rig.js';
 import { span, ease, settle } from '../../_kit/kit.js';
 const PI = Math.PI, BW = .72, BH = .62, BD = .7, BASE = 1.12;
 /* the slots: [x, y, z, w, h, d, kind] in body space (y 0 = the bottom of the trunk) */
@@ -8,7 +8,7 @@ const SLOTS = []; for (let t = 0; t < 3; t++) for (let k = 0; k < 6; k++) { cons
 for (const [x, z] of [[-.86, .48], [0, .52], [.86, .48], [-.86, -.48], [.86, -.48], [0, -.52]]) SLOTS.push([x, BH * 3 + .17, z, .5, .36, .44, x > 0 && z < 0 ? 'flag' : 'crown']);
 const LEG0 = SLOTS.length; for (const s of [1, -1]) { SLOTS.push([s, 0, 0, .74, .66, .7, 'thigh']); SLOTS.push([s, 0, 0, .86, .46, 1.0, 'foot']); } const NB = SLOTS.length;
 
-function build(q) { const rig = new Rig(61), r = rig.rnd, eye = rig.lamp('eye', 0x3cf59a), lan = rig.lamp('lantern', 0xffa030);
+function build(q) { const rig = new Rig(61, q === 'FAR' ? .16 : 0), r = rig.rnd, eye = rig.lamp('eye', 0x3cf59a), lan = rig.lamp('lantern', 0xffa030);
   SLOTS.forEach(([x, y, z, w, h, d, kind], i) => { const P = rig.part('block' + i); P.box(w, h, d, { m: M.snow, tile: 1.1, bevel: .055, edge: 1.12, taper: [.96 + r() * .05, .96 + r() * .05], gain: .94 + r() * .12 });
     if (kind === 'crown' || kind === 'flag') P.snow(w * .9, d * .9, .06, { at: [0, h / 2 - .01, 0], n: 9, over: .02, drip: .08 }); if (kind === 'foot') P.snow(w * .95, d * .95, .09, { at: [0, h / 2 - .02, 0], n: 11, over: .03, drip: .12 });
     if (kind.startsWith('eye')) { const s = x > 0 ? 1 : -1; P.box(.5, .24, .08, { m: M.coal, tint: 0x55557a, at: [0, .02, d / 2 - .01], rot: [0, 0, s * .3], bevel: .02 }).box(.36, .12, .05, { m: M.icing, tint: 0x2c4a3c, at: [0, .015, d / 2 + .025], rot: [0, 0, s * .3], bevel: 0, lamp: eye.idx, ink: false }).box(.68, .17, .24, { m: M.snow, tile: .8, at: [-s * .01, .185, d / 2 + .05], rot: [.12, 0, s * .32], bevel: .05, gain: 1.1 }); }
@@ -24,7 +24,7 @@ function build(q) { const rig = new Rig(61), r = rig.rnd, eye = rig.lamp('eye', 
   for (const s of [1, -1]) { const n = s > 0 ? 'R' : 'L'; const A = rig.part('arm' + n); A.box(.56, .56, .6, { m: M.snow, tile: 1, bevel: .06, edge: 1.12 }).snow(.5, .55, .08, { at: [0, .27, 0], n: 9, over: .03, drip: .1 }).cyl(.05, .055, 1.5, { m: M.wood, at: [0, -.55, 0], seg: 8, uv: [1, 2] }).box(.36, .07, .08, { m: M.red, at: [0, .5, 0], bevel: .02 }).box(.06, .26, .07, { m: M.red, at: [.16, .4, 0], bevel: .015 }).box(.06, .26, .07, { m: M.red, at: [-.16, .4, 0], bevel: .015 }).box(.36, .06, .07, { m: M.red, at: [0, .27, 0], bevel: .015 }); for (let i = 0; i < 3; i++) A.ring(.062, .02, { m: M.knit, at: [0, -.42 - i * .045, 0], rot: [PI / 2 + .1, 0, 0], seg: 8, rows: 4 });
     const B = rig.part('blade' + n, 'arm' + n, [0, -1.28, 0]); B.cyl(.075, .06, .3, { m: M.iron, gain: 2, at: [0, .02, 0], seg: 8 }).patch(6, 5, (u, v) => { const x = (.5 - u) * 2, w = .34 * (v < .8 ? 1 : 1 - (v - .8) * .9), y = -.1 - v * .74 + .1 * v * x * x * (v > .7 ? 1 : 0); return [x * w, y, .14 * x * x - .1 * Math.sin(v * PI) + .02]; }, { m: M.red, tex: (u, v) => [u, v] }).patch(6, 5, (u, v) => { const x = (u - .5) * 2, w = .34 * (v < .8 ? 1 : 1 - (v - .8) * .9), y = -.1 - v * .74 + .1 * v * x * x * (v > .7 ? 1 : 0); return [x * w, y, .14 * x * x - .1 * Math.sin(v * PI) - .02]; }, { m: M.red, tex: (u, v) => [u, v], gain: .9 }).box(.66, .07, .09, { m: M.tin, at: [0, -.83, .045], bevel: .02 }); }
   const Ld = rig.part('load', 'bladeR', [0, -.45, .24]); Ld.box(.56, .56, .5, { m: M.snow, tile: .9, bevel: .09, edge: 1.12 });
-  const ball = new Lumps(rig, 'ball', 3, p => p.box(.6, .56, .56, { m: M.snow, tile: .9, bevel: .1, edge: 1.12 })), snow = new Lumps(rig, 'puff', 26, (p, i) => p.geo(new THREE.IcosahedronGeometry(.11, 0), { m: M.snow, flat: true, scale: [1, .75 + (i % 3) * .15, 1], ink: .4 }));
+  const ball = new Lumps(rig, 'ball', 3, p => p.box(.6, .56, .56, { m: M.snow, tile: .9, bevel: .1, edge: 1.12 })), snow = new Lumps(rig, 'puff', 26, (p, i) => shard(p, i, 1.05), { powder: .2 });
   rig.finish({ ink: .018, quality: q, radius: 6, center: [0, 1.8, 0] }); return { rig, eye, lan, ball, snow }; }
 
 export async function make(ctx = {}) {
@@ -74,6 +74,6 @@ export async function make(ctx = {}) {
       set('lamp', .04 * Math.sin(T * 2), BH * 1.52, .3, S.pitch.v * .05, 0, -S.roll.x * 1.5 + S.roll.v * .05, 0, .24, -.4, [0, .4, 0]); set('gate', 0, BH * 1.48 + .52 * clamp(S.gate.x, 0, 1.05), .54, 0, 0, 0, .95, .09, -.35, [-PI / 2 + .1, 0, .5]); set('scarf', 0, BH * 2.0, 0, 0, 0, 0, 0, .1, -.2, [.04, .3, .03]);
       load = approach(load, ld, ld ? 16 : 60, dt); b.load.scale.setScalar(Math.max(1e-4, load)); w.copy(b.scarf.position).add(v.set(-.72, -.08, .98).applyQuaternion(b.scarf.quaternion)); tail(dt);
       eyeK = approach(eyeK, ek, 12, dt); eye.set(eyeK * (T % 3.7 < .1 ? .1 : 1) + flash); lan.set(mode === 'FORT' ? .55 + .1 * Math.sin(T * 5) : 1.5 + .35 * Math.sin(T * 7) + S.gate.x * .8 + flash); },
-    solids: [{ min: [-1.15, 0, -.8], max: [1.15, 3.1, .8] }], time() {}, dispose() { rig.dispose(); } };
+    solids: [{ min: [-1.15, 0, -.8], max: [1.15, 3.1, .8] }], time() {}, far(on) { rig.setFar(on, () => build('FAR').rig); }, dispose() { rig.dispose(); } };
   const tails = Array.from({ length: 6 }, (_, i) => b['tail' + i]); function tail(dt) { cable.tick(dt, w); for (const p of cable.p) { if (p.y < .06) p.y = .06; const z = Math.abs(p.x - body.position.x) < 1.2 && !broke && up ? body.position.z + .84 : -9; if (p.z < z) p.z = z; } cable.pose(tails); if (!broke) for (const o of tails) o.quaternion.multiply(q.setFromAxisAngle(v.set(0, 1, 0), S.yaw.x)); }
   api.tick(1e-3); return expose(api); }

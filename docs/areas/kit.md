@@ -55,11 +55,16 @@ Chipped sharp edges, brush strokes along each shape, plum shadows, brass with mo
 - Tap the piece = `hit(point, dir, 1)` where the finger is, point in root's space. Your `moves` are the buttons.
 - **WEAPONS, THROWABLES, POWER-UPS** get a target button: a dummy stands on +z, 4.5 m past the piece. A move called FIRE, SHOOT, BURST, THROW ... sends one tracer from `grip.muzzle` to it. A throwable without a THROW move gets a THROW button: the showroom lobs the whole root over and then plays your BOOM / BURST / POP / OPEN move there.
   Want your own bullets to hit it? `make(ctx)`: `if (ctx.target?.on) ctx.target.hit(worldPoint, worldDir, 1)`; `ctx.target.pos()` = the middle of its board. Then the showroom's tracer stays away.
-- **PLACES, HOUSES, INTERIORS, BASES, LAYOUTS** get a walk button: eyes at 1.6 m, stopped by your `solids`, steps up to 45 cm. It starts at `mouths[0]` (`[x, y, z]` or `{ at: [x, y, z] }`), else in front of the piece. Leave door openings out of your solids.
+- **PLACES, HOUSES, INTERIORS, BASES, LAYOUTS** get a walk button: eyes at 1.6 m, stopped by your `solids`, steps up to 55 cm (the game's STEP), 6 m/s. It starts at `mouths[0]` (`[x, y, z]` or `{ at: [x, y, z] }`), else in front of the piece. Leave door openings out of your solids.
   Better start: `spots.player[0]` (or `spots.players[0]`), looking at your middle. Solids with `gone: true` don't count; `height(x, z)` is the ground if it isn't flat; the arrow (or space) jumps 2.4 m as in the game.
+  No player spot: a spot named `spawn`, then `inside.hero` `[x, z, yaw]`, then a door, are tried. Top right: real frames per second and the slowest frame, for judging on a phone.
+  What walking tells your piece (all optional): `height(x, z, feetY)`; `tick(dt, [{ x, y, z, kg, v }])`; `see([[x, y, z]])` before each tick (`[]` when he leaves); `walk(x, z, speed, dt)` while his feet move.
+- **Look-outs**: `views` as `[{ name, pos, look }]` or `{ NAME: { eye, look } }`, or `inside.eyes` `[{ name, at, look }]`: the eye button steps through them at eye height, and piece_shot's first row is the first four. `&view=NAME` opens one.
+- `ownLight: true`: the showroom's warm lamp stays off. `ownGround: true`: its snow and firs sink 3.6 m, so your own ground may go below 0. INTERIORS get no snowfall.
+- **HOLD** (hand button, WEAPONS with a `grip`): Santa holds it and the dummy stands 7 m ahead. `grip.left` set = `pose_rifle`, null = `gat_idle` (and `gat_fire` while it fires). Far and Close are the game's own two cameras (`src/10_update.js` CAMS), Detail is nose to nose. The fist is at 0,0,0 of `grip.mount` (or the root), the handle runs along `grip.line` (default straight down), the barrel to +z. `&hold=1` opens it.
 - **BUILD** (button in the list): places and houses beside each other on the 6 m grid; add, drag, turn, remove, walk through all of it, copy as text with a link. Pieces are made with `{ build: true, showroom: false, quality: 'LOW' }`. A piece takes `size` rounded up to whole 6 m cells, so keep everything inside that square.
 - `showroom.html?piece=<id>&walk=1`, `&target=1`, `&time=DAY`, `&q=LOW` open it that way.
-- The pictures in the list are made by `node tools/piece_thumbs.mjs` (new and changed pieces only); the KIT worker runs it.
+- The pictures in the list make themselves: `tools/ship.sh` shoots the pieces in your push (2 to 10 s) and adds `pieces/_kit/thumbs/<id>@<hash>.webp`. A failed picture never stops a push; `NOPICS=1` skips it. By hand: `node tools/piece_thumbs.mjs [id ...]`.
 
 ## Tools
 `node tools/piece_shot.mjs <id> out.jpg [MOVE]`. The `cost` line counts ink, not shadows.
@@ -75,4 +80,5 @@ Files: `kit.js` (builder, ink, motion), `parts.js` (snow, rope ...), `fx.js` (sp
 - Verdicts, filter and last layout live in localStorage under `santa.show.`, only on the phone that made them.
 - Tools must wait for painted sheets (`SHOW.loading()`): until a sheet has loaded its piece is drawn black. `SHOW.step(dt, false)` moves without drawing, far faster.
 - Not checked on a phone: speed of the painted material, of the snowfall, of BUILD with three or more places.
+- Weak: melee weapons in HOLD only move by their own animation, his arm stays in the carry clip. BUILD doesn't sink the showroom's snow for a piece with its own ground.
 - Ideas next: brush strokes on long round barrels, a cheaper chain, more sides on round shapes for HIGH only.

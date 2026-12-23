@@ -9,19 +9,18 @@ const HEAT = { up: .3, down: .11, burst: 1, cool: .42 }, FLAME = { cold: 3.4, ho
 function build(quality) {
   const R = new Rig(11, quality), body = R.part('body', null, [0, 0, 0]);
   /* the stove: crooked cranberry box in a soot-iron frame */
-  body.box(.235, .235, .285, 'red', { at: [0, .225, 0], bevel: .018, taper: [.93, .96] });
+  body.box(.235, .235, .285, 'iron', { at: [0, .225, 0], bevel: .018, taper: [.93, .96] });
   body.box(.285, .045, .335, 'iron', { at: [0, .1, 0], bevel: .012 }).box(.262, .04, .305, 'iron', { at: [.003, .345, -.002], rot: [0, 0, .02], bevel: .012, taper: [.9, .92] });
-  for (const x of [-1, 1]) for (const z of [-1, 1]) { body.box(.042, .23, .042, 'iron', { at: [x * .113, .222, z * .138], rot: [z * .02, 0, x * .03], bevel: .009 }); for (const y of [.15, .3]) { body.rivet([x * .134, y, z * .138], [x, 0, 0], .0085); body.rivet([x * .113, y, z * .159], [0, 0, z], .0085); } }
+  for (const x of [-1, 1]) for (const z of [-1, 1]) { body.box(.042, .23, .042, 'iron', { at: [x * .113, .222, z * .138], rot: [z * .02, 0, x * .03], bevel: .009 }); for (const y of [.15, .3]) { body.rivet([x * .113, y, z * .159], [0, 0, z], .0085); } }
   body.box(.17, .012, .1, 'rust', { at: [0, .078, .06], bevel: .004 });
   /* fire seen through the side mouths: a coal bed and the glow behind the teeth */
-  for (const x of [-1, 1]) { body.box(.012, .125, .155, 'coal', { at: [x * .114, .222, .012], glow: 1, bevel: .002, tint: .4 }); for (let i = 0; i < 4; i++) { const h = [.075, .1, .06, .085][i]; body.plate([[-.021, 0], [.021, 0], [.017, h * .45], [.004, h * .6], [.009, h], [-.012, h * .7], [-.018, h * .35]], .004, 'coal', { at: [x * .1215, .165, -.046 + i * .039], rot: [0, Math.PI / 2, 0], glow: 2, tint: .3 }); } }
-  for (const x of [-1, 1]) for (let i = 0; i < 4; i++) body.lump(.024, 'coal', { at: [x * .117, .172, -.045 + i * .038], glow: i % 2 ? 2 : 0, rough: .5 });
+  for (const x of [-1, 1]) { body.box(.012, .155, .19, 'coal', { at: [x * .114, .222, .0], glow: 2, bevel: .002, tint: .4 }); for (let i = 0; i < 3; i++) { const h = [.09, .12, .1][i]; body.plate([[-.021, 0], [.021, 0], [.017, h * .45], [.004, h * .6], [.009, h], [-.012, h * .7], [-.018, h * .35]], .004, 'coal', { at: [x * .1215, .15, -.058 + i * .058], scale: [1.35, 1, 1], rot: [0, Math.PI / 2, 0], glow: 4, tint: .3 }); } }
+  
   /* back: the player's view: a heat dial, a tin patch, a stub of flue */
-  body.turn([[.066, 0], [.066, .016], [.056, .026], [.05, .016], [0, .016]], 'brass', { axis: 'z', seg: 14, at: [.005, .238, -.143], rot: [0, Math.PI, 0] });
-  body.turn([[.05, .019], [0, .019]], 'snow', { axis: 'z', seg: 14, at: [.005, .238, -.143], rot: [0, Math.PI, 0], tint: [.95, .82, .62], edge: 1 });
-  for (let i = 0; i < 5; i++) { const a = 3.9 - i * .72; body.box(.006, i > 2 ? .018 : .012, .003, i > 2 ? 'red' : 'iron', { at: [.005 - Math.cos(a) * .038, .238 + Math.sin(a) * .038, -.165], rot: [0, 0, Math.PI / 2 - a + Math.PI], bevel: .001, tint: i > 2 ? 1.5 : .3 }); }
-  body.box(.085, .05, .008, 'tin', { at: [-.055, .152, -.146], rot: [0, 0, .12], bevel: .003 }); for (const [x, y] of [[-.09, .138], [-.021, .146], [-.088, .165], [-.024, .17]]) body.rivet([x, y, -.151], [0, 0, -1], .005, 'iron');
-  body.pipe([[.09, .3, -.14], [.105, .3, -.19], [.15, .285, -.19], [.165, .24, -.16], [.15, .2, -.1]], .015, 'copper', { seg: 9, sides: 6 }); body.turn([[.022, -.01], [.022, .01]], 'brass', { at: [.165, .24, -.16], seg: 7 });
+  body.turn([[.066, 0], [.066, .016], [.056, .026], [.05, .016], [0, .016]], 'brass', { axis: 'z', seg: 12, at: [.005, .322, -.15], rot: [0, Math.PI, 0], scale: [.58, .58, 1] }).turn([[.05, .019], [0, .019]], 'snow', { axis: 'z', seg: 12, at: [.005, .322, -.15], rot: [0, Math.PI, 0], tint: [.95, .82, .62], edge: 1, scale: [.58, .58, 1] });
+  body.box(.2, .165, .012, 'coal', { at: [0, .2, -.14], glow: 2, bevel: .002, tint: .4 }); for (const y of [.114, .284]) body.box(.215, .02, .026, 'iron', { at: [0, y, -.147], bevel: .005 });
+  for (let i = 0; i < 3; i++) { body.turn([[.036, 0], [.024, .05], [0, .092 + (i % 2) * .016]], 'iron', { seg: 4, facet: true, chamfer: 0, at: [-.066 + i * .066, .28, -.152], rot: [Math.PI, .78, 0], scale: [1, 1, .6] }); if (i < 2) body.turn([[.032, 0], [.018, .026], [0, .052 + i * .012]], 'iron', { seg: 4, facet: true, chamfer: 0, at: [-.034 + i * .068, .118, -.152], rot: [0, .78, 0], scale: [1, 1, .6] }); }
+  body.pipe([[.09, .3, -.14], [.105, .3, -.19], [.15, .285, -.19], [.165, .24, -.16], [.15, .2, -.1]], .015, 'iron', { seg: 9, sides: 6 }); body.turn([[.022, -.01], [.022, .01]], 'brass', { at: [.165, .24, -.16], seg: 7 });
   /* a rag of stolen wrapping paper glued over the front corner */
   body.plate([[-.075, -.05], [-.03, -.062], [.0, -.045], [.045, -.06], [.07, -.03], [.062, .03], [.075, .055], [.02, .048], [-.02, .06], [-.07, .045]], .005, 'dots', { at: [-.05, .235, .151], rot: [0, 0, .15] });
   /* pistol grip, guard, trigger */
@@ -32,9 +31,9 @@ function build(quality) {
   body.snow(.2, .1, .02, { at: [0, .366, -.1], seg: 10, drip: 1.6 });
 
   /* the side mouths: iron frames with teeth, hinged at the front edge so they burst open like gills */
-  for (const [n, x] of [['doorR', -1], ['doorL', 1]]) { const d = R.part(n, 'body', [x * .125, .225, .1]); const c = -.09;
-    for (const y of [-.074, .074]) d.box(.02, .026, .195, 'iron', { at: [x * .008, y, c], bevel: .006 }); for (const z of [-.088, .088]) d.box(.02, .15, .026, 'iron', { at: [x * .008, 0, c + z], bevel: .006 });
-    for (let i = 0; i < 4; i++) { const z = c - .055 + i * .037; d.turn([[.0165, 0], [.012, .05], [0, .078 + (i % 2) * .012]], 'tin', { seg: 4, facet: true, chamfer: 0, at: [x * .006, .066, z], rot: [Math.PI, .78, 0], scale: [.7, 1, 1], tint: .8 }); d.turn([[.0165, 0], [.011, .03], [0, .05 + ((i + 1) % 2) * .014]], 'tin', { seg: 4, facet: true, chamfer: 0, at: [x * .006, -.066, z + .017], rot: [0, .78, 0], scale: [.7, 1, 1], tint: .8 }); }
+  for (const [n, x] of [['doorR', -1], ['doorL', 1]]) { const d = R.part(n, 'body', [x * .125, .222, .108]); const c = -.108;
+    for (const y of [-.088, .088]) d.box(.02, .024, .222, 'iron', { at: [x * .008, y, c], bevel: .006 }); for (const z of [-.1, .1]) d.box(.02, .17, .022, 'iron', { at: [x * .008, 0, c + z], bevel: .006 });
+    for (let i = 0; i < 3; i++) { const z = c - .062 + i * .062; d.turn([[.033, 0], [.021, .045], [0, .082 + (i % 2) * .014]], 'iron', { seg: 4, facet: true, chamfer: 0, at: [x * .006, .08, z], rot: [Math.PI, .78, 0], scale: [.45, 1, 1] }); if (i < 2) d.turn([[.029, 0], [.016, .022], [0, .045 + i * .012]], 'iron', { seg: 4, facet: true, chamfer: 0, at: [x * .006, -.08, z + .031], rot: [0, .78, 0], scale: [.45, 1, 1] }); }
     for (const y of [-.05, .05]) d.turn([[.011, -.018], [.011, .018]], 'brass', { at: [x * .006, y, .004], seg: 6 }); d.box(.022, .018, .034, 'brass', { at: [x * .016, 0, c - .092], bevel: .005 }); }
 
   /* flue: a pipe that drops into the stove, two bent antler pipes hinged on its collar */
@@ -48,23 +47,23 @@ function build(quality) {
   /* the hopper: four stolen toy-chest walls hinged on a throat; the heap sits on a lift inside */
   const hp = R.part('hopper', 'body', [.012, .366, .07]); hp.box(.15, .03, .15, 'iron', { at: [0, .006, 0], bevel: .008 });
   const wall = (n, at, ry, surf) => { const w = R.part(n, 'hopper', at, [0, ry, 0]); w.order = 'YXZ'; const g = [[-.07, 0], [.07, 0], [.108, .125], [-.108, .125]]; w.plate(g, .012, surf, { rot: [.3, 0, 0], at: [0, .002, 0] }); w.box(.226, .02, .022, 'iron', { at: [0, .124, .037], rot: [.3, 0, 0], bevel: .006 }); for (const s of [-1, 1]) w.rivet([s * .075, .098, .037], [0, -.29, 1], .007); return w; };
-  wall('wF', [0, .015, .066], 0, 'dots'); wall('wB', [0, .015, -.066], Math.PI, 'green'); wall('wL', [.066, .015, 0], Math.PI / 2, 'green'); wall('wR', [-.066, .015, 0], -Math.PI / 2, 'green');
+  for (const [n, at, ry] of [['wF', [0, .015, .066], 0], ['wB', [0, .015, -.066], Math.PI], ['wL', [.066, .015, 0], Math.PI / 2], ['wR', [-.066, .015, 0], -Math.PI / 2]]) wall(n, at, ry, 'iron');
   const wr = R.by.wR; for (const s of [-1, 1]) wr.box(.018, .085, .006, 'red', { at: [0, .066, .029], rot: [.3, 0, s * .75], bevel: .002, tint: 1.4 });
-  const heap = R.part('heap', 'hopper', [0, .1, 0]), q = rng(3); heap.box(.135, .02, .135, 'coal', { at: [0, -.018, 0], bevel: .003, taper: [1.08, 1.08] }); for (let i = 0; i < 14; i++) { const a = i * 2.4, r = .046 * Math.sqrt(i / 13); heap.lump(.027 + q() * .008, 'coal', { at: [Math.cos(a) * r, .05 - r * .55 + q() * .012, Math.sin(a) * r], rot: [q() * 3, q() * 3, 0], rough: .45, glow: 0 }); }
+  const heap = R.part('heap', 'hopper', [0, .1, 0]), q = rng(3); heap.box(.14, .02, .14, 'coal', { at: [0, .022, 0], bevel: .003, taper: [1.08, 1.08], glow: 2 }); for (let i = 0; i < 11; i++) { const a = i * 2.4, r = .058 * Math.sqrt(i / 10); heap.lump(.026 + q() * .007, 'coal', { at: [Math.cos(a) * r, .058 - r * .42 + q() * .012, Math.sin(a) * r], rot: [q() * 3, q() * 3, 0], rough: .45, glow: 0 }); }
   for (let i = 0; i < 4; i++) R.part('coal' + i, 'body', [0, .22, 0]).lump(.034, 'coal', { rough: .5 });
   R.part('last', 'body', [0, BAR, 0]).lump(.043, 'coal', { rough: .5, glow: 2 }).lump(.034, 'coal', { at: [.016, .014, .012], rough: .5 });
 
   /* barrel: throat pipe, copper slide, perforated brass sleeve with a torn crown. Each slides back over / into the one before */
   body.turn([[.078, .14], [.082, .148], [.082, .166], [.07, .176], [.055, .176], [.055, .345], [.049, .352]], 'iron', { axis: 'z', at: [0, BAR, 0], seg: 12 });
   for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + .3; body.rivet([Math.cos(a) * .068, BAR + Math.sin(a) * .068, .172], [0, 0, 1], .008); }
-  const mid = R.part('mid', 'body', [0, BAR, .34]); mid.turn([[.045, -.15], [.045, .16]], 'copper', { axis: 'z', seg: 12 }).turn([[.051, .0], [.053, .004], [.053, .02], [.051, .024]], 'iron', { axis: 'z', seg: 12 });
-  const noz = R.part('nozzle', 'mid', [0, 0, .12]); noz.turn([[.058, -.012], [.07, -.004], [.07, .02], [.064, .026], [.064, .165], [.072, .172], [.076, .2], [.064, .204], [.052, .2], [.046, .12], [0, .1]], 'rust', { axis: 'z', seg: 12 });
-  for (let i = 0; i < 7; i++) for (let k = 0; k < 3; k++) { const a = (i + (k % 2) * .5) / 7 * TAU; noz.turn([[.0145, 0], [0, .0012]], 'coal', { axis: 'x', seg: 5, facet: true, chamfer: 0, glow: 3, tint: .15, at: [Math.cos(a) * .0645, Math.sin(a) * .0645, .05 + k * .042], rot: [0, 0, a] }); }
+  const mid = R.part('mid', 'body', [0, BAR, .34]); mid.turn([[.045, -.15], [.045, .16]], 'iron', { axis: 'z', seg: 12 }).turn([[.051, .0], [.053, .004], [.053, .02], [.051, .024]], 'iron', { axis: 'z', seg: 12 });
+  const noz = R.part('nozzle', 'mid', [0, 0, .12]); noz.turn([[.058, -.012], [.07, -.004], [.07, .02], [.064, .026], [.064, .165], [.072, .172], [.076, .2], [.064, .204], [.052, .2], [.046, .12], [0, .1]], 'iron', { axis: 'z', seg: 12 });
+  for (let i = 0; i < 7; i++) for (let k = 0; k < 2; k++) { const a = (i + (k % 2) * .5) / 7 * TAU; noz.turn([[.018, 0], [0, .0012]], 'coal', { axis: 'x', seg: 5, facet: true, chamfer: 0, glow: 3, tint: .15, at: [Math.cos(a) * .0645, Math.sin(a) * .0645, .062 + k * .055], rot: [0, 0, a] }); }
   for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, big = i % 2 ? .06 : .036; const e = new THREE.Euler().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(Math.sin(a), -Math.cos(a), 0), new THREE.Vector3(Math.cos(a) * .3, Math.sin(a) * .3, 1).normalize(), new THREE.Vector3(-Math.cos(a), -Math.sin(a), .3).normalize()));
     noz.plate([[-.027, 0], [.027, 0], [.014, big * .55], [.004, big], [-.012, big * .5]], .008, 'iron', { at: [Math.cos(a) * .069, Math.sin(a) * .069, .19], rot: [e.x, e.y, e.z], tint: 1.25 }); }
   noz.turn([[.07, -.012], [.075, -.006], [.075, .014], [.07, .02]], 'brass', { axis: 'z', seg: 14 }).turn([[.072, .162], [.079, .168], [.079, .188], [.074, .194]], 'brass', { axis: 'z', seg: 14 }); noz.turn([[.05, .1005], [0, .1005]], 'coal', { axis: 'z', seg: 10, glow: 3, tint: .1 }); noz.snow(.07, .13, .012, { at: [.004, .067, .085], seg: 9, drip: 1.4 });
   /* gas pipe with the valve wheel, right side */
-  body.pipe([[-.1, .27, .15], [-.1, .275, .2], [-.085, .262, .235], [-.05, .25, .24]], .013, 'brass', { seg: 8, sides: 6 }).pipe([[-.05, .2, .27], [-.095, .185, .27], [-.1, .175, .22], [-.1, .175, .15]], .011, 'copper', { seg: 8, sides: 6 });
+  body.pipe([[-.1, .27, .15], [-.1, .275, .2], [-.085, .262, .235], [-.05, .25, .24]], .013, 'brass', { seg: 8, sides: 6 }).pipe([[-.05, .2, .27], [-.095, .185, .27], [-.1, .175, .22], [-.1, .175, .15]], .011, 'iron', { seg: 8, sides: 6 });
   const vw = R.part('valve', 'body', [-.1, .222, .275]); vw.turn([[.042, -.006], [.049, -.007], [.052, 0], [.049, .007], [.042, .006], [.039, 0], [.042, -.006]], 'brass', { axis: 'x', seg: 11, smooth: true }); for (let i = 0; i < 3; i++) vw.box(.007, .084, .009, 'brass', { rot: [i * Math.PI / 3, 0, 0], bevel: .002 }); vw.turn([[.012, -.014], [.014, -.01], [.014, .05], [.01, .054]], 'iron', { axis: 'x', seg: 7 });
 
   /* bellows under the barrel: the left hand's pump. Upper board fixed, lower board hinged at the front, leather between them */
@@ -73,13 +72,13 @@ function build(quality) {
   const lo = R.part('bellLow', 'bellTop', [0, -.012, .0], [-.45, 0, 0]); lo.plate(pear.map(([x, y]) => [x * 1.12, y * 1.05]), .016, 'wood', { rot: [Math.PI / 2, 0, 0], tint: 1.25 }); lo.box(.03, .03, .1, 'leather', { at: [0, -.026, -.12], bevel: .01 }).box(.022, .022, .07, 'wood', { at: [0, -.002, -.235], bevel: .007 }); for (const [x, z] of [[.035, -.15], [-.035, -.15], [0, -.065]]) lo.rivet([x, -.008, z], [0, -1, 0], .008);
   { const k = R.part('bellSkin', 'bellTop', [0, 0, 0]); k.skinTo = 'bellLow'; const T = [], F = 5, put = (i, f) => { const [x, y] = pear[i], out = f % 2 ? 1.07 : .9; const v = new THREE.Vector3(x * out, 0, f % 2 ? y * 1.03 : y * .96).applyAxisAngle(new THREE.Vector3(1, 0, 0), -.45 * f / F); v.y -= .006 + .004 * f / F; v.w = f / F; return v; };
     for (let f = 0; f < F; f++) for (let i = 1; i < pear.length; i++) { const j = (i + 1) % pear.length; if (j === 0) continue; T.push([put(i, f), put(j, f + 1), put(j, f), f % 2], [put(i, f), put(i, f + 1), put(j, f + 1), f % 2]); }
-    k.push(T, 'dots', { edge: .45, tint: .8, skin: (q, p) => p.w }); }
+    k.push(T, 'leather', { edge: .45, tint: .8, skin: (q, p) => p.w }); }
 
   /* strap and a gift tag that isn't his */
   const st = R.part('strap', 'body', [0, .12, -.15]); st.pipe([[.05, .0, -.02], [.055, -.07, -.045], [.05, -.17, .0], [.035, -.215, .1], [.02, -.18, .22], [.0, -.08, .3], [.0, .0, .325]], .01, 'leather', { flat: [.034, .007], seg: 13, up: [1, 0, 0] });
   st.box(.05, .045, .012, 'brass', { at: [.042, -.2, .055], rot: [1.3, 0, .1], bevel: .004 }); body.turn([[.02, -.012], [.024, -.006], [.024, .006], [.02, .012]], 'brass', { axis: 'x', at: [.05, .118, -.168], seg: 8 });
   const tg = R.part('tag', 'body', [.128, .32, .13]); tg.pipe([[0, 0, 0], [.012, -.02, .004], [.014, -.045, .008]], .003, 'rope', { seg: 3, sides: 4 }); tg.plate([[-.026, -.075], [.026, -.075], [.026, -.012], [.012, .004], [-.012, .004], [-.026, -.012]], .004, 'snow', { at: [.014, -.045, .008], rot: [0, 1.4, .1], tint: [1.05, .9, .65] }); for (const s of [-1, 1]) tg.box(.004, .05, .008, 'red', { at: [.018, -.09, .008], rot: [s * .8, 0, 0], bevel: .001, tint: 1.5 });
-  R.part('needle', 'body', [.005, .238, -.164]).box(.007, .04, .004, 'red', { at: [0, .015, 0], bevel: .001, tint: 1.5 }).rivet([0, 0, 0], [0, 0, -1], .008, 'iron');
+  R.part('needle', 'body', [.005, .322, -.171]).box(.006, .026, .004, 'red', { at: [0, .01, 0], bevel: .001, tint: 1.5 }).rivet([0, 0, 0], [0, 0, -1], .006, 'iron');
   return R.finish({ quality, ink: .0045 }); }
 
 export async function make(ctx = {}) {
@@ -90,7 +89,7 @@ export async function make(ctx = {}) {
   function flame(dt, k) { s.puff -= dt; while (s.puff < 0) { s.puff += FLAME.gap; W.at('nozzle', muzzle, P); W.dir('nozzle', [0, 0, 1], D).multiplyScalar(FLAME.cold + (FLAME.hot - FLAME.cold) * s.heat); D.y += .15; F.emit(FIRE, P, D, { size: .05, grow: .17 + .1 * s.heat, life: .42 * k, drag: 1.3, up: 1.4, long: .75, spread: .28 }); if (r() < .3) F.emit(SPARK, P, D, { size: .012, grow: .008, life: .6, drag: 1, up: -1, long: 2.4, spread: 1.1 }); if (r() < .16) F.emit(SMOKE, P.addScaledVector(D, .3), D.multiplyScalar(.35), { size: .05, grow: .16, life: 1, up: .9, spread: .3 }); } }
   const flue = (k, n = 1) => { for (const [b, x] of [['tineL', .115], ['tineR', -.115]]) for (let i = 0; i < n; i++) { W.at(b, [x, .25, -.01], P); F.emit(SMOKE, P, D.set((r() - .5) * .1, .35 + k * .8, -.12), { size: .018 + k * .012, grow: .05 + k * .07, life: 1 + k * .4, drag: .8, up: .25, spread: .06 + k * .1 }); } };
   function steam(n) { for (const [d, x] of [['doorL', 1], ['doorR', -1]]) for (let i = 0; i < n; i++) { W.at('body', [x * .14, .22, .02], P); F.emit(STEAM, P, W.dir('body', [x, .15, -.1], D).multiplyScalar(2.6), { size: .035, grow: .16, life: .6, drag: 3.2, up: .7, long: .35, spread: .4 }); } }
-  const api = { root, held: gun, tris: W.tris, by: W.by, moves: ['DRAW', 'IDLE', 'FIRE', 'OVERHEAT', 'LAST COAL', 'RELOAD', 'STOW'], state: s, grip: { right: [0, 0, 0], left: [0, .115, .255], muzzle: [0, BAR, .69] },
+  const api = { root, held: gun, tris: W.tris, by: W.by, moves: ['DRAW', 'IDLE', 'FIRE', 'OVERHEAT', 'LAST COAL', 'RELOAD', 'STOW'], state: s, grip: { right: [0, 0, 0], left: [0, .115, .255], muzzle: [0, BAR, .69], line: [0, -.97, -.24], mount: gun },
     play(m) { if (m === 'DRAW') { s.open = 0; s.want = 1; go('IDLE'); return; } if (m === 'STOW') { s.want = 0; go('IDLE'); return; } if (s.want < 1 || s.open < 1) { s.want = 1; s.open = 1; } if (m === 'OVERHEAT') s.heat = Math.max(s.heat, .8); if (m === 'LAST COAL') s.coal = 0; go(m); },
     hit(p, d, pw = 1) { s.wobV += 9 * pw; s.swayV += 6 * pw; s.shake = 1; W.at('body', [.05, .25, .1], P); for (let i = 0; i < 5; i++) F.emit(EMBER, P, D.set((r() - .5) * 3, 1.5 + r() * 1.5, (r() - .5) * 3), { size: .013, grow: .006, life: .5, up: -7, long: 1.6 }); W.at('hopper', [0, .16, 0], P); F.emit(CHIP, P, D.set(.6, 1.6, .2), { size: .022, life: .9, up: -8, floor, drag: .4 }); flue(1); },
     tick(dt) { s.clock += dt; s.t += dt; const t = s.t, T = s.clock; let firing = 0, vent = 0, hop = 0;
@@ -115,6 +114,6 @@ export async function make(ctx = {}) {
       if (s.last >= 0) { s.last += dt; const g = gun.parent; s.dy -= 9 * dt; O.x += s.dx * dt; O.y += s.dy * dt; O.z += s.dz * dt; if (floor !== null && O.y < .045) { O.y = .045; s.dy = Math.abs(s.dy) * .42; s.dx *= .55; s.dz *= .55; for (let i = 0; i < 4; i++) F.emit(SPARK, O, D.set(0, 1.4, 0), { size: .015, grow: .006, life: .45, up: -6, spread: 1.2, long: 1.5 }); } W.b.body.updateWorldMatrix(true, false); P.copy(O); W.b.body.worldToLocal(P); W.b.last.position.copy(P); W.b.last.rotation.set(s.last * 11, s.last * 5, 0); s.wx -= dt; if (s.wx < 0) { s.wx = .045; F.emit(r() < .6 ? FIRE : SMOKE, O, D.set(0, .3, 0), { size: .05, grow: .02, life: .4, up: 1.2, long: .6, spread: .15 }); } if (s.last > 1.6) { for (let i = 0; i < 6; i++) F.emit(i < 3 ? CHIP : SMOKE, O, D.set(0, 1, 0), { size: .03, grow: i < 3 ? .02 : .12, life: .7, up: i < 3 ? -7 : .5, floor, spread: .9 }); s.last = -1; } } else S('last', {});
       if (firing) flame(dt, 1); else if (o === 1) { s.idle -= dt; if (s.idle < 0) { s.idle = .11; W.at('nozzle', [0, 0, .2], P); F.emit(FIRE, P, W.dir('nozzle', [0, .25, 1], D).multiplyScalar(.35), { size: .028, grow: .012, life: .32, up: 1, long: .9 }); if (r() < .3) flue(.1 + s.heat * .5); } } if (firing && r() < dt * 14) flue(.7);
       F.tick(dt);
-      const fk = .85 + .15 * Math.sin(T * 17) * Math.sin(T * 7.3), h = (.4 + s.heat * .9 + s.flare * .6) * fk * (.35 + .65 * o), wh = Math.max(0, s.heat - .7) * 2.2; W.glow[0].setRGB(.01 + wh * .1, .2 * h + wh * .35, .11 * h + wh * .2); W.glow[1].setRGB(.25 * h + wh, 1.25 * h, .6 * h + wh * .4); const b = (firing ? .9 : 0) * fk + wh * .7; W.glow[2].setRGB(b * .2 + wh * .3, .004 + b * 1.3, .003 + b * .6); },
+      const fk = .85 + .15 * Math.sin(T * 17) * Math.sin(T * 7.3), h = (.4 + s.heat * .9 + s.flare * .6) * fk * (.35 + .65 * o), wh = Math.max(0, s.heat - .7) * 2.2; W.glow[0].setRGB(.01 + wh * .1, .2 * h + wh * .35, .11 * h + wh * .2); const g1 = .75 + h * .5; W.glow[1].setRGB(.05 * g1 + wh, .95 * g1, .42 * g1 + wh * .4); W.glow[3].setRGB(.4 * g1 + wh, 1.7 * g1, .95 * g1 + wh * .4); const b = (firing ? .9 : 0) * fk + wh * .7; W.glow[2].setRGB(b * .2 + wh * .3, .004 + b * 1.3, .003 + b * .6); },
     solids: [], dispose() { W.dispose(); F.dispose(); } };
   api.tick(1 / 60); return api; }

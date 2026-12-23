@@ -54,5 +54,5 @@ export async function make(ctx = {}) {
       b.mound.scale.set(1, Math.max(1e-3, ease(mound)), 1); b.mound.position.y = -.05;
       if ((smokeT += dt) > smk) { smokeT = 0; alt = (alt + 1) % 3; puff(alt ? at('pipes', alt > 1 ? -.5 : .55, alt > 1 ? 2.8 : 1.9, alt > 1 ? .1 : .5) : at('barrel', 0, 1.4, 0), smk < .2 ? 1.5 : .8); }
       eye.color.copy(AMBER).lerp(MINT, awake); eye.set(ek * (1 + flash)); win.set(mode === 'HOME' || mode === 'RISE' ? ek : .85 + .15 * Math.sin(T * 7) * Math.sin(T * 3.1)); starL.set(1.1 + .3 * Math.sin(T * 2)); fire.set(awake ? fk + .3 * Math.sin(T * 11) : .5); heart.set((1.1 + 1.1 * Math.max(0, Math.sin(T * 4.4)) ** 4) * (1 + S.vent.x) + flash); room.set(S.hatch.x > .1 || !on('wallR0') ? 1.5 : 0); bore.set(boreK); flameL.set(2); tipL.set(1.8); },
-    solids: [{ min: [-2.7, 4, -2.7], max: [2.7, 9.6, 3.2] }], time() {}, dispose() { rig.dispose(); } };
+    solids: [{ min: [-2.7, 4, -2.7], max: [2.7, 9.6, 3.2] }], time() {}, far(on) { rig.setFar(on, () => build('FAR').rig); }, dispose() { rig.dispose(); } };
   api.tick(1e-3); return expose(api); }
