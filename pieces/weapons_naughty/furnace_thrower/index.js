@@ -7,7 +7,7 @@ const HAND = .36, BAR = .235, TAU = Math.PI * 2;      // showroom height of the 
 const HEAT = { up: .3, down: .11, burst: 1, cool: .42 }, FLAME = { cold: 3.4, hot: 7.6, gap: .034 };
 
 function build(quality) {
-  const R = new Rig(11), body = R.part('body', null, [0, 0, 0]);
+  const R = new Rig(11, quality), body = R.part('body', null, [0, 0, 0]);
   /* the stove: crooked cranberry box in a soot-iron frame */
   body.box(.235, .235, .285, 'red', { at: [0, .225, 0], bevel: .018, taper: [.93, .96] });
   body.box(.285, .045, .335, 'iron', { at: [0, .1, 0], bevel: .012 }).box(.262, .04, .305, 'iron', { at: [.003, .345, -.002], rot: [0, 0, .02], bevel: .012, taper: [.9, .92] });
@@ -40,7 +40,7 @@ function build(quality) {
   /* flue: a pipe that drops into the stove, two bent antler pipes hinged on its collar */
   const fl = R.part('flue', 'body', [-.018, .355, -.075], [-.1, 0, .05]); fl.turn([[.04, -.13], [.04, .125]], 'iron', { seg: 9 }).turn([[.052, .1], [.056, .108], [.056, .138], [.05, .146], [.03, .146]], 'brass', { seg: 9 }).turn([[.047, .02], [.05, .026], [.05, .042], [.047, .048]], 'rust', { seg: 9 });
   body.turn([[.062, 0], [.062, .012], [.052, .022], [.041, .022]], 'brass', { seg: 10, at: [-.018, .362, -.077], rot: [-.1, 0, .05] });
-  const tine = (p, r) => { const t = R.part(p, 'flue', [r * .03, .13, 0]); t.pipe([[0, 0, 0], [r * .055, .035, 0], [r * .1, .1, -.01], [r * .085, .175, -.02], [r * .11, .235, -.01]], [.026, .025, .022, .019, .015], 'rust', { seg: 9, sides: 7 });
+  const tine = (p, r) => { const t = R.part(p, 'flue', [r * .03, .13, 0]); t.pipe([[0, 0, 0], [r * .055, .035, 0], [r * .1, .1, -.01], [r * .085, .175, -.02], [r * .11, .235, -.01]], [.026, .025, .022, .019, .015], 'rust', { seg: 7, sides: 6 });
     t.pipe([[r * .097, .09, -.01], [r * .15, .1, 0], [r * .185, .15, .015]], [.017, .015, .011], 'rust', { seg: 4, sides: 6 }).pipe([[r * .088, .165, -.02], [r * .045, .2, -.03], [r * .04, .24, -.03]], [.014, .012, .009], 'rust', { seg: 4, sides: 6 });
     t.turn([[.028, -.012], [.03, -.006], [.03, .008], [.026, .012]], 'brass', { seg: 7, at: [r * .1, .105, -.01], rot: [0, 0, -r * .1] }).turn([[.021, 0], [.021, .016], [.012, .016]], 'iron', { seg: 7, at: [r * .108, .228, -.011], rot: [0, 0, -r * .4] }); t.snow(.05, .045, .014, { at: [r * .15, .112, 0], seg: 6 }); return t; };
   tine('tineR', -1); tine('tineL', 1);
@@ -58,14 +58,14 @@ function build(quality) {
   body.turn([[.078, .14], [.082, .148], [.082, .166], [.07, .176], [.055, .176], [.055, .345], [.049, .352]], 'iron', { axis: 'z', at: [0, BAR, 0], seg: 12 });
   for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + .3; body.rivet([Math.cos(a) * .068, BAR + Math.sin(a) * .068, .172], [0, 0, 1], .008); }
   const mid = R.part('mid', 'body', [0, BAR, .34]); mid.turn([[.045, -.15], [.045, .16]], 'copper', { axis: 'z', seg: 12 }).turn([[.051, .0], [.053, .004], [.053, .02], [.051, .024]], 'iron', { axis: 'z', seg: 12 });
-  const noz = R.part('nozzle', 'mid', [0, 0, .12]); noz.turn([[.058, -.012], [.07, -.004], [.07, .02], [.064, .026], [.064, .165], [.072, .172], [.076, .2], [.064, .204], [.052, .2], [.046, .12], [0, .1]], 'rust', { axis: 'z', seg: 14 });
-  for (let i = 0; i < 7; i++) for (let k = 0; k < 3; k++) { const a = (i + (k % 2) * .5) / 7 * TAU; noz.turn([[.0145, 0], [0, .0012]], 'coal', { axis: 'x', seg: 6, facet: true, chamfer: 0, glow: 3, tint: .15, at: [Math.cos(a) * .0645, Math.sin(a) * .0645, .05 + k * .042], rot: [0, 0, a] }); }
+  const noz = R.part('nozzle', 'mid', [0, 0, .12]); noz.turn([[.058, -.012], [.07, -.004], [.07, .02], [.064, .026], [.064, .165], [.072, .172], [.076, .2], [.064, .204], [.052, .2], [.046, .12], [0, .1]], 'rust', { axis: 'z', seg: 12 });
+  for (let i = 0; i < 7; i++) for (let k = 0; k < 3; k++) { const a = (i + (k % 2) * .5) / 7 * TAU; noz.turn([[.0145, 0], [0, .0012]], 'coal', { axis: 'x', seg: 5, facet: true, chamfer: 0, glow: 3, tint: .15, at: [Math.cos(a) * .0645, Math.sin(a) * .0645, .05 + k * .042], rot: [0, 0, a] }); }
   for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, big = i % 2 ? .06 : .036; const e = new THREE.Euler().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(Math.sin(a), -Math.cos(a), 0), new THREE.Vector3(Math.cos(a) * .3, Math.sin(a) * .3, 1).normalize(), new THREE.Vector3(-Math.cos(a), -Math.sin(a), .3).normalize()));
     noz.plate([[-.027, 0], [.027, 0], [.014, big * .55], [.004, big], [-.012, big * .5]], .008, 'iron', { at: [Math.cos(a) * .069, Math.sin(a) * .069, .19], rot: [e.x, e.y, e.z], tint: 1.25 }); }
   noz.turn([[.07, -.012], [.075, -.006], [.075, .014], [.07, .02]], 'brass', { axis: 'z', seg: 14 }).turn([[.072, .162], [.079, .168], [.079, .188], [.074, .194]], 'brass', { axis: 'z', seg: 14 }); noz.turn([[.05, .1005], [0, .1005]], 'coal', { axis: 'z', seg: 10, glow: 3, tint: .1 }); noz.snow(.07, .13, .012, { at: [.004, .067, .085], seg: 9, drip: 1.4 });
   /* gas pipe with the valve wheel, right side */
   body.pipe([[-.1, .27, .15], [-.1, .275, .2], [-.085, .262, .235], [-.05, .25, .24]], .013, 'brass', { seg: 8, sides: 6 }).pipe([[-.05, .2, .27], [-.095, .185, .27], [-.1, .175, .22], [-.1, .175, .15]], .011, 'copper', { seg: 8, sides: 6 });
-  const vw = R.part('valve', 'body', [-.1, .222, .275]); vw.turn([[.042, -.006], [.049, -.007], [.052, 0], [.049, .007], [.042, .006], [.039, 0], [.042, -.006]], 'brass', { axis: 'x', seg: 14, smooth: true }); for (let i = 0; i < 3; i++) vw.box(.007, .084, .009, 'brass', { rot: [i * Math.PI / 3, 0, 0], bevel: .002 }); vw.turn([[.012, -.014], [.014, -.01], [.014, .05], [.01, .054]], 'iron', { axis: 'x', seg: 7 });
+  const vw = R.part('valve', 'body', [-.1, .222, .275]); vw.turn([[.042, -.006], [.049, -.007], [.052, 0], [.049, .007], [.042, .006], [.039, 0], [.042, -.006]], 'brass', { axis: 'x', seg: 11, smooth: true }); for (let i = 0; i < 3; i++) vw.box(.007, .084, .009, 'brass', { rot: [i * Math.PI / 3, 0, 0], bevel: .002 }); vw.turn([[.012, -.014], [.014, -.01], [.014, .05], [.01, .054]], 'iron', { axis: 'x', seg: 7 });
 
   /* bellows under the barrel: the left hand's pump. Upper board fixed, lower board hinged at the front, leather between them */
   const pear = [[-.02, .0], [.02, .0], [.05, -.07], [.058, -.14], [.046, -.19], [.02, -.205], [-.02, -.205], [-.046, -.19], [-.058, -.14], [-.05, -.07]];
@@ -76,7 +76,7 @@ function build(quality) {
     k.push(T, 'dots', { edge: .45, tint: .8, skin: (q, p) => p.w }); }
 
   /* strap and a gift tag that isn't his */
-  const st = R.part('strap', 'body', [0, .12, -.15]); st.pipe([[.05, .0, -.02], [.055, -.07, -.045], [.05, -.17, .0], [.035, -.215, .1], [.02, -.18, .22], [.0, -.08, .3], [.0, .0, .325]], .01, 'leather', { flat: [.034, .007], seg: 18, up: [1, 0, 0] });
+  const st = R.part('strap', 'body', [0, .12, -.15]); st.pipe([[.05, .0, -.02], [.055, -.07, -.045], [.05, -.17, .0], [.035, -.215, .1], [.02, -.18, .22], [.0, -.08, .3], [.0, .0, .325]], .01, 'leather', { flat: [.034, .007], seg: 13, up: [1, 0, 0] });
   st.box(.05, .045, .012, 'brass', { at: [.042, -.2, .055], rot: [1.3, 0, .1], bevel: .004 }); body.turn([[.02, -.012], [.024, -.006], [.024, .006], [.02, .012]], 'brass', { axis: 'x', at: [.05, .118, -.168], seg: 8 });
   const tg = R.part('tag', 'body', [.128, .32, .13]); tg.pipe([[0, 0, 0], [.012, -.02, .004], [.014, -.045, .008]], .003, 'rope', { seg: 3, sides: 4 }); tg.plate([[-.026, -.075], [.026, -.075], [.026, -.012], [.012, .004], [-.012, .004], [-.026, -.012]], .004, 'snow', { at: [.014, -.045, .008], rot: [0, 1.4, .1], tint: [1.05, .9, .65] }); for (const s of [-1, 1]) tg.box(.004, .05, .008, 'red', { at: [.018, -.09, .008], rot: [s * .8, 0, 0], bevel: .001, tint: 1.5 });
   R.part('needle', 'body', [.005, .238, -.164]).box(.007, .04, .004, 'red', { at: [0, .015, 0], bevel: .001, tint: 1.5 }).rivet([0, 0, 0], [0, 0, -1], .008, 'iron');
@@ -90,7 +90,7 @@ export async function make(ctx = {}) {
   function flame(dt, k) { s.puff -= dt; while (s.puff < 0) { s.puff += FLAME.gap; W.at('nozzle', muzzle, P); W.dir('nozzle', [0, 0, 1], D).multiplyScalar(FLAME.cold + (FLAME.hot - FLAME.cold) * s.heat); D.y += .15; F.emit(FIRE, P, D, { size: .05, grow: .17 + .1 * s.heat, life: .42 * k, drag: 1.3, up: 1.4, long: .75, spread: .28 }); if (r() < .3) F.emit(SPARK, P, D, { size: .012, grow: .008, life: .6, drag: 1, up: -1, long: 2.4, spread: 1.1 }); if (r() < .16) F.emit(SMOKE, P.addScaledVector(D, .3), D.multiplyScalar(.35), { size: .05, grow: .16, life: 1, up: .9, spread: .3 }); } }
   const flue = (k, n = 1) => { for (const [b, x] of [['tineL', .115], ['tineR', -.115]]) for (let i = 0; i < n; i++) { W.at(b, [x, .25, -.01], P); F.emit(SMOKE, P, D.set((r() - .5) * .1, .35 + k * .8, -.12), { size: .018 + k * .012, grow: .05 + k * .07, life: 1 + k * .4, drag: .8, up: .25, spread: .06 + k * .1 }); } };
   function steam(n) { for (const [d, x] of [['doorL', 1], ['doorR', -1]]) for (let i = 0; i < n; i++) { W.at('body', [x * .14, .22, .02], P); F.emit(STEAM, P, W.dir('body', [x, .15, -.1], D).multiplyScalar(2.6), { size: .035, grow: .16, life: .6, drag: 3.2, up: .7, long: .35, spread: .4 }); } }
-  const api = { root, held: gun, moves: ['DRAW', 'IDLE', 'FIRE', 'OVERHEAT', 'LAST COAL', 'RELOAD', 'STOW'], state: s, grip: { right: [0, 0, 0], left: [0, .115, .255], muzzle: [0, BAR, .69] },
+  const api = { root, held: gun, tris: W.tris, by: W.by, moves: ['DRAW', 'IDLE', 'FIRE', 'OVERHEAT', 'LAST COAL', 'RELOAD', 'STOW'], state: s, grip: { right: [0, 0, 0], left: [0, .115, .255], muzzle: [0, BAR, .69] },
     play(m) { if (m === 'DRAW') { s.open = 0; s.want = 1; go('IDLE'); return; } if (m === 'STOW') { s.want = 0; go('IDLE'); return; } if (s.want < 1 || s.open < 1) { s.want = 1; s.open = 1; } if (m === 'OVERHEAT') s.heat = Math.max(s.heat, .8); if (m === 'LAST COAL') s.coal = 0; go(m); },
     hit(p, d, pw = 1) { s.wobV += 9 * pw; s.swayV += 6 * pw; s.shake = 1; W.at('body', [.05, .25, .1], P); for (let i = 0; i < 5; i++) F.emit(EMBER, P, D.set((r() - .5) * 3, 1.5 + r() * 1.5, (r() - .5) * 3), { size: .013, grow: .006, life: .5, up: -7, long: 1.6 }); W.at('hopper', [0, .16, 0], P); F.emit(CHIP, P, D.set(.6, 1.6, .2), { size: .022, life: .9, up: -8, floor, drag: .4 }); flue(1); },
     tick(dt) { s.clock += dt; s.t += dt; const t = s.t, T = s.clock; let firing = 0, vent = 0, hop = 0;
