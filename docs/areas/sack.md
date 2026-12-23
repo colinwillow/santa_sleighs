@@ -6,18 +6,25 @@ Folder `pieces/sack/`. Pictures `images/feedback/push/sack/`. Not checked on a p
 | id | what | size | triangles (HIGH with ink / LOW) | draws | moves |
 |---|---|---|---|---|---|
 | `sack-present-turret` | a 0.5 m present that stands up as a wind-up gun wearing its lid as a hat | 1.15 m | 14.9k / 7.7k | 3 | THROW UNFOLD AIM FIRE FOLD BREAK |
+| `sack-bag` | Santa's velvet bag: real springy cloth, gives gifts, carries him, swallows | 1.25 m | 18.9k / 9.8k | 6 (LOW 4) | OPEN, PULL OUT (press three times: present, ornament, a cane far too long), FLOAT, GULP |
 
 ## In the game (proposed numbers, nothing is wired up)
 | thing | does | lasts | counter | recorded sounds we already have |
 |---|---|---|---|---|
 | Present turret | turns by itself, bursts of 5 at the nearest enemy; the key on its back unwinds as its time runs out, then it folds itself up | 20 s | 7 hits; it cannot shoot while folding; come from behind the hat | land `br_wood_1..4`, tear `br_woodfall_1` quiet, slides `mech_lever` + `pad_latch_1..2`, feet `ld_metal_1..2`, key `gat_spinup`, shots `gat_shot_1..4`, casings `gat_casing_1..3`, bell `pu_bell_1..3`, break `sw_break_metal_1..2` |
+| The sack: PULL OUT | the way every power-up arrives | 1.1 s, the long cane 2.3 s | he stands still while it strains | `rs_squeak`, `rs_pop`, bells `sl_bells_loop` short |
+| The sack: FLOAT | fills, a fan folds out of its bottom, he hangs on the bar and sinks slowly | about 7 s | shots at the bag push it about | `gat_spinup` low, `gat_spin_loop` quiet, land `br_snow_1..4` |
+| The sack: GULP | swallows one small enemy or a loose bomb, chews, burps soot | 5 s, then it is ready again | nothing bigger than a lump of coal fits | `k_swoosh_1..4`, `rs_snap`, chewing `impact_thud_a_1..2`; the burp has NO fitting recording yet |
+
+## The cloth (`pieces/sack/bag/cloth.js`)
+756 points on springs toward drawn profiles (sit, open, float, tall, gape), each pulling its neighbours, so blows run through it as waves. About 0.3 ms per frame on this machine, not measured on a phone. The neck widens by itself for whatever passes (`cloth.swell`); lumps inside are `cloth.bulge`; a blow is `cloth.push(point, speed)`.
 
 ## How the folding works (`pieces/sack/shared/rig.js`)
 - Every hinge and slide is a bone; the whole machine is ONE skinned mesh + one for ink + one for what glows, so 100+ moving parts cost 3 draws.
 - Parts are BUILT IN THE FOLDED POSE at true size. Opening only turns and slides bones. No part of the machine is scaled; only loose bits (snow, scraps, casings, sparks), the muzzle flash and the broken gun's coil spring change size.
 - `rig.fit` holds each part's folded bounds. Turret: everything is inside the box; the lid's hinge bar sits 5 mm up in the lid itself. This checks part against box, not part against part.
 - `Score` = named numbers on a timeline; every move starts from where the last one stopped. `Spring` = everything that wobbles after.
-- `sheet.webp`: 16 painted swatches in one 1024 texture, shared by all sack pieces (source `images/reference/sack/sheet_raw.webp`; 1 of my 4 pictures used).
+- `sheet.webp`: 16 painted swatches in one 1024 texture, shared by all sack pieces (source `images/reference/sack/sheet_raw.webp`; 2 of my 4 pictures used, the other is the bag's cloth).
 
 ## Choices
 - The lid stays on as a hat and the ribbon ends curl up: it still reads as a present from far away.
@@ -25,4 +32,4 @@ Folder `pieces/sack/`. Pictures `images/feedback/push/sack/`. Not checked on a p
 - Over the 6k hand-held budget: it is a machine that stands in the world, not a thing in the hand.
 
 ## Next
-The sack; peppermint mine; four ornament bombs; snow globe; then wall, bridge, trampoline, decoy Santa, snow machine, the present that bites.
+Peppermint mine; four ornament bombs; snow globe; then wall, bridge, trampoline, decoy Santa, snow machine, the present that bites.
