@@ -1,0 +1,10 @@
+// run by _town/shot.mjs: does the logic hold? every switch can be shot from where a player stands, nothing solid stands in the lanes, the roof route is a chain of jumps under 2.3 m
+(() => { const P = WALK.piece(), out = [], step = s => { for (let i = 0; i < s * 30; i++) P.tick(1 / 30); }, S = P.solids.filter(s => !s.gone);
+  const from = { stove: [4, 1.6, 7], plug: [-4.6, 1.6, -1], toys: [-2.3, 1.6, -5], roof: [6.5, 4.6, -9.8] };
+  for (const [i, u] of P.use.entries()) { const o = from[u.id], d = u.at.map((v, k) => v - o[k]), before = P.state().on.join(''); WALK.hit(o, d, 1); step(3); out.push(u.id + ' ' + before + '>' + P.state().on.join('')); }
+  step(5); out.push('awake ' + P.state().wake.toFixed(2) + ' turn ' + P.turn.speed.toFixed(2));
+  const inside = (x, z, r, y0, y1) => S.find(s => x > s.min[0] - r && x < s.max[0] + r && z > s.min[2] - r && z < s.max[2] + r && s.max[1] > y0 && s.min[1] < y1);
+  let bad = 0; for (let a = 0; a < 72; a++) { const x = Math.sin(a * Math.PI / 36) * 5.6, z = Math.cos(a * Math.PI / 36) * 5.6, h = inside(x, z, .45, .56, 1.9); if (h) { bad++; out.push('ring blocked at ' + x.toFixed(1) + ',' + z.toFixed(1) + ' by ' + (h.id || h.min.map(v => v.toFixed(1)))); } }
+  for (const [n, L] of Object.entries(P.spots)) for (const p of L) { if (n === 'presents') continue; const h = inside(p[0], p[2], .3, p[1] + .6, p[1] + 1.8), f = S.filter(s => p[0] > s.min[0] - .2 && p[0] < s.max[0] + .2 && p[2] > s.min[2] - .2 && p[2] < s.max[2] + .2 && s.max[1] <= p[1] + .4).reduce((m, s) => Math.max(m, s.max[1]), 0); if (h || Math.abs(f - p[1]) > .4) out.push(`spot ${n} ${p}: ${h ? 'inside ' + (h.id || h.min) : ''} floor ${f.toFixed(2)}`); }
+  const tops = [[-9.3, 2.55], [-10.5, 2.5], [-10, 0], [-10, -4.6], [-6.6, -10], [-2.3, -10], [2.2, -10], [6.3, -10], [9.7, -10.7]].map(([x, z]) => S.filter(s => x > s.min[0] && x < s.max[0] && z > s.min[2] && z < s.max[2] && s.max[1] < 6).reduce((m, s) => Math.max(m, s.max[1]), 0)); out.push('roof route heights ' + tops.map(v => v.toFixed(2)).join(' '));
+  return out.join('\n'); })()
