@@ -7,6 +7,7 @@ const dir = await mkdtemp(join(tmpdir(), 'walk-')), b = await pw.chromium.launch
 try { const p = await b.newPage({ viewport: { width: W, height: H } }); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) errs.push(m.text().slice(0, 600)); });
   await p.goto(`http://127.0.0.1:${srv.address().port}/pieces/oldtown/_town/walk.html?shot=1&piece=${id}`); await p.waitForFunction(() => window.WALK && (WALK.cost || WALK.err), null, { timeout: 60000 }); const e = await p.evaluate(() => WALK.err); if (e) throw new Error(e);
   for (const m of mv.split(',').filter(Boolean)) { const [n, s] = m.split(':'); await p.evaluate(([n, s]) => WALK.run(n, s), [n, Number(s || 0)]); }
+  if (test) await p.evaluate(await readFile(join(dirname(fileURLToPath(import.meta.url)), 'check.js'), 'utf8'));
   if (test) console.log(await p.evaluate(await readFile(test, 'utf8')));
   const all = await p.evaluate(() => WALK.views()), pick = vs === 'all' ? all.map((_, i) => i) : vs.split(',').map(Number), fs = []; for (const i of pick) { await p.evaluate(i => WALK.view(i), i); const f = join(dir, i + '.png'); await p.screenshot({ path: f }); fs.push(f); } console.log(all.map((n, i) => i + ' ' + n).join(' | ')); console.log('cost', JSON.stringify(await p.evaluate(() => WALK.cost())));
   await writeFile(join(dir, 'l.json'), JSON.stringify(fs)); execFileSync('python3', ['-I', '-c', `import json,sys
