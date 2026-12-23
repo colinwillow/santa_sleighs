@@ -32,7 +32,7 @@ export class Rig {
   /* rock the whole piece away from a hit */
   rock(dir, k = 1) { this.lean.set(dir.z, 0, -dir.x); if (this.lean.lengthSq() < 1e-4) this.lean.set(1, 0, 0); this.lean.normalize(); this.shake.kick(k); }
   /* what every asset does with a shot or a kick: snow drops, it rocks, sparks fly, and after hp hits it is in pieces. Returns 'broken' the moment it breaks */
-  knock(point, dir, power = 1, { rock = 1.2, spark = 1, hex } = {}) { if (this.broken) return 'gone'; this.shed(); this.rock(dir, rock * power); if (spark) this.fx.spark(point, [-dir.x, .6, -dir.z], this.low ? 4 : 8, hex ? { hex } : {}); this.hp -= power; if (this.hp > 0) return 'hit'; this.broken = true; this.smash(point, dir, 1); return 'broken'; }
+  knock(point, dir, power = 1, { rock = 1.2, spark = 1, hex, names = null } = {}) { if (this.broken) return 'gone'; this.shed(); this.rock(dir, rock * power); if (spark) this.fx.spark(point, [-dir.x, .6, -dir.z], this.low ? 4 : 8, hex ? { hex } : {}); this.hp -= power; if (this.hp > 0) return 'hit'; this.broken = true; this.smash(point, dir, 1, names); return 'broken'; }
   tick(dt) { this.frame.quaternion.setFromAxisAngle(this.lean, this.shake.tick(dt)); this.br.tick(dt); this.fx.tick(dt); for (const n of this.names) { const o = this.bone[n]; if (!o.visible) o.scale.setScalar(1e-5); } }
   dispose() { this.root.traverse(o => o.geometry && o.geometry.dispose()); this.mesh.skeleton.dispose(); } }
 export { THREE, spring };

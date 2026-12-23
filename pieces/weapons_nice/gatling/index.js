@@ -41,6 +41,7 @@ export async function make(ctx = {}) {
   for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, x = Math.cos(a) * .083, y = Math.sin(a) * .083; sl.cyl(.036, .036, .3, 'iron', { z: 1, at: [x, y, .44], seg: 7, open: true, tint: 1.05 }).cyl(.041, .041, .03, 'brass', { z: 1, at: [x, y, .585], seg: 7 });
     tb.cyl(.027, .027, .34, 'iron', { z: 1, at: [x, y, .75], seg: 7, open: true, tint: 1.5 }).lathe([[.027, .885], [.038, .9], [.036, .965], [.041, .968], [.041, .985], [.028, .985]], 'brass', { z: 1, at: [x, y, 0], seg: 8, tint: 1.2 }).cyl(.029, .029, .004, 'iron', { z: 1, at: [x, y, .98], seg: 8, tint: .12, ink: false }); }
   sl.cyl(.122, .122, .03, 'brass', { z: 1, at: [0, 0, .43], seg: 12 }).cyl(.03, .03, .29, 'iron', { z: 1, at: [0, 0, .44], seg: 6, tint: .7 }); tb.cyl(.126, .126, .034, 'brass', { z: 1, at: [0, 0, .84], seg: 12, tint: 1.1 }).cyl(.118, .118, .022, 'bronze', { z: 1, at: [0, 0, .7], seg: 12 });
+  R.lit('tubes').lathe([[.03, .855], [.129, .858], [.137, .866], [.137, .888], [.129, .896], [.05, .898]], 0x3a2f40, { z: 1, at: [0, 0, 0], seg: 14, k: 1, group: 'hot' });
   /* the works at the back, where the player looks */
   R.on('gear').gear(.088, 12, .024, 'brass', { tint: 1.35 }).cyl(.03, .03, .03, 'iron', { z: 1, at: [0, 0, -.012], seg: 8 }).box(.022, .13, .012, 'bronze', { at: [0, 0, -.012] }).box(.13, .022, .012, 'bronze', { at: [0, 0, -.012] }); R.on('pinion').gear(.026, 6, .022, 'iron', { tooth: .014, tint: 1.3 }).cyl(.01, .01, .035, 'brass', { z: 1, at: [0, 0, -.008], seg: 6 });
   R.on('star').cyl(.009, .009, .07, 'brass', { at: [0, .03, 0], seg: 6 }).star(.052, .03, 'brass', { at: [0, .1, 0], tint: 1.5 }); R.lit('star').ball(.013, 0xffc95a, { at: [0, .1, .012], seg: 6, rows: 4, group: 'star', k: 1.8 });
@@ -51,15 +52,18 @@ export async function make(ctx = {}) {
   const bells = [], pres = []; for (const s of [1, -1]) for (let i = 0; i < 3; i++) { const n = `bell${s}${i}`; R.bone(n, 'gun', [s * .172, -.292 + i * .012, .1 + i * .095]); R.on(n).cup(.0275, { tint: 1.2 }); const w = new Swing(R.by[n], { k: 120 + i * 25, d: 2.1 }); bells.push(w); }
   for (let i = 0; i < GIFTS; i++) { R.bone('gift' + i, 'gun'); const p = R.on('gift' + i), c = ['wrap', 'green', 'cream'][i % 3]; p.box(.05, .05, .04, c, { d: 9, bevel: 0, tint: 1.15 }).box(.054, .013, .044, 'brass', { bevel: 0, ink: false, tint: 1.3 }).box(.013, .054, .044, 'brass', { bevel: 0, ink: false, tint: 1.3 }); pres.push(R.by['gift' + i]); }
   await R.done();
-  const fx = new Fx(R.root, { flash: 3, puff: 8, spark: 12, paper: 7, paper2: 6, paper3: 5, flake: 10 }), bits = new Bits(R, ['spin', 'gear', 'pinion', 'runL', 'runR', 'door', 'star', ...pres.map(b => b.name), 'bell10', 'bell11', 'bell12', 'bell-10', 'bell-11', 'bell-12'], FLOOR), B = R.by;
-  let move = 'IDLE', t = 0, life = 0, w = 0, ang = 0, feed = 0, shotT = 0, kick = 0, wob = 0, open = 1, belt = 1, health = 6, barrel = 0, starB = 0; const v = new THREE.Vector3(), vt = new THREE.Vector3(), me = { cue: null }, cue = n => me.cue && me.cue(n);
+  const fx = new Fx(R.root, { flash: 2, pepper: 2, gold: 2, gift: 5, gift2: 5, mint: 8, puff: 14, spark: 12, paper: 7, paper2: 6, paper3: 5, flake: 10 }), bits = new Bits(R, ['spin', 'gear', 'pinion', 'runL', 'runR', 'door', 'star', ...pres.map(b => b.name), 'bell10', 'bell11', 'bell12', 'bell-10', 'bell-11', 'bell-12'], FLOOR), B = R.by;
+  let move = 'IDLE', t = 0, life = 0, w = 0, ang = 0, feed = 0, shotT = 0, kick = 0, wob = 0, open = 1, belt = 1, health = 6, barrel = 0, starB = 0, heat = 0; const hits = []; const v = new THREE.Vector3(), vt = new THREE.Vector3(), me = { cue: null }, cue = n => me.cue && me.cue(n);
   const shot = () => { const a = ang + Math.floor(barrel++ % 6) / 6 * TAU, x = Math.cos(Math.PI / 2) * .083, y = AX + .083; kick = Math.min(1, kick + .55); cue('shot');
-    fx.emit('flash', [x, y, .985], { life: .085, size: .22 + r() * .08, rot: [0, 0, r() * 6] });
-    fx.emit(['paper', 'paper2', 'paper3'][barrel % 3], [x, y, 1.02], { v: [(r() - .5) * .5, (r() - .5) * .5, 13], life: .34, size: [.03, .03, .16] });
+    /* three flashes in turn, never the same twice running: a star, a pepper of spikes, a gold cross */
+    fx.emit(['flash', 'pepper', 'gold'][barrel % 3], [x, y, 1], { life: .085, size: [.27, .25, .33][barrel % 3] * (.9 + r() * .25), rot: [0, 0, r() * 6] });
+    /* the bullet: a little present, tumbling, big enough to see. Where it lands (hits) it goes off in snow, paper and splinters; the game calls impact() itself */
+    vt.set((r() - .5) * .9, FLOOR + .05 - y, 3.1 + r() * .5); const T1 = .24; fx.emit(barrel % 2 ? 'gift' : 'gift2', [x, y, 1.02], { v: [vt.x / T1, vt.y / T1, vt.z / T1], life: T1, size: [.075, .075, .1], grow: 0, spin: [0, 0, 14] }); if (ctx.showroom && !me.held) hits.push({ t: T1 * .97, p: [x + vt.x, FLOOR + .05, 1.02 + vt.z] }); heat = Math.min(1, heat + .045);
     if (barrel % 2) fx.emit('spark', [x, y, 1], { v: [(r() - .5) * 3, r() * 2.4, 3 + r() * 3], life: .22, size: .05, look: 1, g: 6 }); else fx.emit(['paper', 'paper2', 'paper3'][(barrel >> 1) % 3], [.14, AX + .02, .19], { v: [1.1 + r() * .7, 1.3 + r() * .9, (r() - .5) * .8 - .4], life: .9, size: .026, g: 6.5, spin: [r() * 20, r() * 14, r() * 20], floor: FLOOR + .01 });
     for (const b of bells) b.push((r() - .5) * 7, (r() - .5) * 7); };
+  const impact = p => { cue('impact'); for (let i = 0; i < 2; i++) fx.emit('puff', p, { v: [(r() - .5) * 1.2, .9 + r() * .6, (r() - .5) * 1.2], size: .075, life: .4, grow: 1, drag: 3 }); fx.emit('paper' + ['', '2', '3'][Math.floor(r() * 3)], p, { v: [(r() - .5) * 2.4, 2 + r() * 1.4, (r() - .5) * 2.4], life: .7, size: .045, g: 7, spin: [r() * 20, r() * 14, 9], floor: FLOOR + .01 }); for (let i = 0; i < 2; i++) fx.emit('mint', p, { v: [(r() - .5) * 4, 2 + r() * 2.4, (r() - .5) * 4], life: .4, size: .05, look: 1, g: 10 }); };
   const set = m => { move = m; t = 0; if (m === 'DRAW') { open = 0; belt = 0; } if (m === 'RELOAD') cue('open'); if (bits.off) bits.t = -1; health = 6; };
-  Object.assign(me, { root, moves: ['DRAW', 'IDLE', 'FIRE', 'RELOAD', 'STOW'], play: set,
+  Object.assign(me, { root, impact(p) { impact(R.root.worldToLocal(v.copy(p)).toArray()); }, moves: ['DRAW', 'IDLE', 'FIRE', 'RELOAD', 'STOW'], play: set,
     grip: { right: [0, 0, 0], line: [0, -.796, -.605], left: null, muzzle: [0, AX + .083, .985], mount: R.root }, tris: { ...R.tris, fx: fx.tris },
     hit(p, d, power = 1) { wob = Math.min(1.6, wob + power); health -= power; cue('ring'); for (const b of bells) b.push((r() - .5) * 24, (r() - .5) * 24); for (let i = 0; i < 6; i++) fx.emit('flake', [(r() - .5) * .3, -.08, r() * .5 - .15], { v: [(r() - .5) * 1.4, .6 + r(), (r() - .5) * 1.4], g: 4, life: .9, size: .03, spin: [r() * 6, r() * 6, r() * 6], floor: FLOOR + .01 }); for (let i = 0; i < 5; i++) fx.emit('spark', [.16, AX, .15], { v: [1 + r() * 2, r() * 2, (r() - .5) * 3], life: .25, size: .05, look: 1, g: 6 });
       if (health <= 0 && !bits.off) { bits.go(); health = 6; cue('break'); for (let i = 0; i < 6; i++) fx.emit('puff', [0, -.25, i * .12 - .2], { v: [(r() - .5) * 1.5, r(), (r() - .5) * 1.5], size: .12, life: .6, grow: 1, drag: 3 }); } },
@@ -82,6 +86,10 @@ export async function make(ctx = {}) {
       const jig = w * dt * 60; for (const b of bells) { b.push((r() - .5) * 1.7 * jig, (r() - .5) * 1.7 * jig); b.tick(dt); }
       starB = Math.max(w, st * .55 + .1 * Math.sin(life * 3)); R.bright('star', .5 + starB * .9); R.bright('lamp', .85 + .35 * kick + .1 * Math.sin(life * 2.3));
       if (w > .3 && !spinning && move === 'FIRE' && r() < dt * 9) fx.emit('puff', [(r() - .5) * .1, AX + .1, .97], { v: [0, .35, .08], size: .03 + r() * .025, life: .8, grow: 1 });
+      for (let i = hits.length - 1; i >= 0; i--) if ((hits[i].t -= dt) <= 0) { impact(hits[i].p); hits.splice(i, 1); }
+      /* a long burst heats the front ring from iron to orange; it cools in a few seconds */
+      heat *= Math.exp(-dt * (spinning ? .12 : .55)); hot.setHex(0x3a2f40).lerp(HOT, clamp(heat * 1.3)); R.bright('hot', 1, hot);
       bits.tick(dt); fx.tick(dt); },
     solids: [{ min: [-.2, FLOOR, -.26], max: [.2, .1, 1] }], dispose() { R.dispose(); fx.dispose(); } }); return me; }
 const FWD = new THREE.Vector3(0, 0, 1);
+const HOT = new THREE.Color(0xff7a22), hot = new THREE.Color();
