@@ -14,6 +14,7 @@ Christmas things that turned. Hard-surface only: no people, no organic bodies.
 |---|---|---|---|---|
 | big-ornament-spider | ball 0.92 m, 1.3 m standing, 1.9 m wide | 14.3k (7.1k without ink) | 2 | HANG DROP IDLE WALK ALERT POUNCE ROLL HURT BREAK |
 | big-bulb-eel | 4.4 m long, rears to 1.3 m | 13.3k (6.7k without ink) | 2 | COIL IDLE SLITHER ALERT BITE SHORT CIRCUIT HURT BREAK |
+| big-stove-brute | 2.2 m, 3.3 m with the pipes | 17.3k (8.7k without ink) | 2 | IDLE WALK ALERT SLAM BLAST STOKE HURT BREAK |
 
 ### THE ORNAMENT SPIDER
 - **Fold**: the lower half of the bauble is eight shell slices; each slice is a claw. A green sleeve slides out on a brass rod, the claw slides down a tin rail. Everything is inside the ball at its true size when shut. The cap sinks and its ring folds before it rolls.
@@ -27,6 +28,12 @@ Christmas things that turned. Hard-surface only: no people, no organic bodies.
 - **Life = the lit bulbs.** Each point of damage pops the nearest one (`api.bulbs`, `api.life()`); no lit bulbs left: it is dead and dark.
 - **Tells**: BITE: rears, jaw drops, the lights race to the head (0.62 s), strike 1.3 m forward, prongs spark. SHORT CIRCUIT: lies down in a ring and bites its own tail socket (1.1 s with lights racing round), then 0.8 s of arcs INSIDE the ring: get out of the circle, or pop bulbs while it is busy.
 - **Weak spot**: the bulbs themselves, best reached in the ring. BREAK: lights fail from tail to head, then the cable drops in five lengths, plug, jaw and socket apart.
+
+### THE STOVE BRUTE
+- A pot-bellied stove on bowed iron legs. Feed door = mouth (bars like teeth), draught holes = eyes, stovepipe = antlers, right fist = a flatiron, left hand = a coal scuttle.
+- **Tells**: SLAM: flatiron goes up over its head, leans back (0.85 s), comes down 1.2 m in front with a ring of snow; it stays bent for 0.75 s. BLAST: the door swings wide and it breathes IN, coals fly to the mouth (0.9 s), then 1.25 s of mint fire swept left and right, about 3 m. STOKE: lifts the scuttle and feeds itself (1.6 s); then it is red hot and 35% faster for 7 s.
+- **Weak spot**: the fire behind the door, only while the door is open (3x). A hit there during BLAST or STOKE stops the move and cools it.
+- 16 points. BREAK: 0.7 s of rattling, red-hot pressure, then lid, pipes, door, both arms, legs, top and back plate fly; the face sits in the snow and its eyes go out.
 
 ## What a port to the live game needs (`src/04*.js`, not touched)
 - `golems` / `robots` keep a record per enemy (pos, hp, state) and move it on the grid: call `drive(vx, vz, turn)` with the speed in the body's own space and move `root`; the feet then stay planted. `hit(p, d, power)` wants the point in the root's space.
