@@ -3,6 +3,7 @@
 | id | size | triangles (with shadow pass) | draws | what it does |
 |---|---|---|---|---|
 | hill-pond (PLACES) | 36 x 30 m | 118k HIGH | 18 | RING THE BELL, KNOCK ON THE ICE, DROP SOMETHING HEAVY, FELL A TREE, FREEZE OVER |
+| hill-treefarm (PLACES) | 30 x 30 m | 88k HIGH | 17 | LOOK AWAY, LOOK BACK, SHAKE THEM ALL, THROUGH THE NETTER, BACK IN LINE |
 | hill-pine | 2.7 / 6 / 8.6 m | 25k for three, inked | 11 | KICK, SHOOT THE TOP, FELL, SNOW AGAIN |
 | hill-rock, hill-drift, hill-deadtree | 4 / 5.4 / 6 m | 9k / 9k / 14k | 9 to 11 | snow slab comes off / each shot takes a bite / sheds snow, falls the way it leans |
 | hill-bank (wip) | 6 m on the grid | 22k | 8 | rock and snow wall, lets snow go. Still looks like a tombstone alone; fine in a row |
@@ -18,6 +19,18 @@ For the game (all in place coordinates):
 - `onEvent = e => ...`: wake, warn { x, z, r, t }, toss { x, z, r, up, dir, dmg }, splash, snap, bell, offer { x, y, z, t, gift }, shut, clang, ice, heavy, timber.
 - mouths: S 12 m, W 6 m (z 6), E 6 m (z -6). Solids of the turned cabin are rows of small boxes.
 - Sounds (game's own files, `audio/CREDITS.txt`): to be chosen when it goes in; needed: ice crack, deep splash, bell, brass clang, tree fall.
+
+## The tree farm: the rule
+**Five of the trees are not trees, and they only move while nobody looks.** Each hops along on an iron tree stand, about 0.85 m a hop, towards the nearest body. Within 2.5 m it opens whether you look or not: the boughs part, the trunk is a mouth (0.95 s of warning, then bites). Six normal shots fell one; shot down to 4 of its 6 points it stops pretending for 6 s and comes at you even while watched.
+How to tell one: the iron stand under it, a blank grey tag instead of a red one, three-footed prints behind it, a clang and no falling snow when you shoot it. A hole in the row with a stump = sold; without a stump = somebody walked off. Shooting a row from outside finds them safely.
+Fight use: rows are cover that falls (a real tree felled onto a fake hurts it); the NETTER by the south mouth throws whoever steps in at the wide end across the field onto the stacked sledge (2.4 m up), the look-out over all rows.
+
+For the game:
+- `tick(dt, bodies)`: a body may carry `look: [x, z]` (camera direction for players). Without `look` a body sees nothing, so the fakes walk: give it to real players only. Sight = 26 m, about 52 degrees each side; trees do not block it.
+- `fakes` = live list { x, z, st: STAND | STEP | OPEN | DEAD, hp }; treat as moving solids, radius 0.6. Not in `solids`.
+- `onEvent`: step, unfold, bite { x, z, r, dmg, dir }, clang, down { left }, clatter, timber, launch { who, from, vel, g, t, to }. The piece does not move bodies: the game flies `who` with `vel` and `g` (lands after `t` = 1.75 s).
+- `hit`, `blast`, `height`, `play('BACK IN LINE')` to reset. Mouths: S 12 m (x 3), W 6 m (z -6), E 6 m (z 6).
+- Sounds needed: snow creak per hop, wood groan for opening, iron clang, a whump for the netter.
 
 ## The nature kit: `pieces/hill/_nature.js`
 ```js
@@ -37,6 +50,7 @@ Kinds: TALL, BROAD, YOUNG, FAR (back row, no ink, no shadow). Eight tiles in one
 - Equal ice plates looked like paving; uneven ones with broken rims do not. Mushroom snow caps on rocks: smaller, tilted.
 
 ## Not checked
+- Tree farm: phone, in the game, LOW, real bodies walking between the rows (paths between trees are about 1 m wide at the narrow rows).
 On a phone. In the game. LOW quality only loads less ink and a coarser ground, no numbers taken on a device.
 
 ## Next
