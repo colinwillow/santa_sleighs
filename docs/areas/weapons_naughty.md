@@ -3,10 +3,10 @@
 ## What exists
 | id | size | body triangles / draws | moves | state |
 |---|---|---|---|---|
-| `naughty-furnace` THE FURNACE THROWER | 1.1 m | 6.3k (LOW 5.2k), 3 draws | DRAW, IDLE, FIRE, OVERHEAT, LAST COAL, RELOAD, STOW | done, not checked on a phone |
+| `naughty-furnace` THE FURNACE THROWER | 1.1 m | 5.9k (LOW 4.8k), 3 draws | DRAW, IDLE, FIRE, OVERHEAT, LAST COAL, RELOAD, STOW | done, not checked on a phone |
 | `naughty-tinselwhip` THE TINSEL WHIP | reel .5 m, wire 2.65 m | 5.3k (LOW 4.0k), 3 draws, 4 while the laid wire is live | DRAW, IDLE, WHIP, HEAVY, LAY, REEL IN, STOW | done, not checked on a phone |
-| `naughty-snatcher` THE PRESENT SNATCHER | 1.05 m, arm 2.1 m | 5.6k (LOW 4.6k), 3 draws | DRAW, IDLE, SNATCH, FIRE, RELOAD, STOW | done, not checked on a phone |
-| `naughty-bulbkiller` THE BULB KILLER | .55 m | 5.3k (LOW 4.3k), 3 draws; the practice string adds 4, showroom only | DRAW, IDLE, FIRE, FLASH, RELOAD, STOW | done, not checked on a phone |
+| `naughty-snatcher` THE PRESENT SNATCHER | 1.05 m, arm 2.1 m | 5.6k (LOW 4.7k), 3 draws | DRAW, IDLE, SNATCH, FIRE, RELOAD, STOW | done, not checked on a phone |
+| `naughty-bulbkiller` THE BULB KILLER | 1 m with the lantern | 5.4k (LOW 4.3k), 3 draws; the practice string adds 4, showroom only | DRAW, IDLE, FIRE, FLASH, RELOAD, STOW | done, not checked on a phone |
 | `naughty-chimneymortar` THE CHIMNEY MORTAR | .75 m tall | 6.0k (LOW 5.7k), 3 draws | DRAW, IDLE, FIRE (x3, then the pot), RELOAD, STOW | done, not checked on a phone |
 | `naughty-hobbyhorse` THE HOBBY HORSE | 1.2 m, melee | 2.1k (LOW 1.8k), 3 draws; the practice crate and parcel add 430, showroom only | DRAW, IDLE, SWING, HEAVY, STOW | done, not checked on a phone |
 
@@ -37,8 +37,15 @@ Draws: body, ink, and one for all fire / smoke / sparks. Triangles are the body 
 - Bulb killer: amber belongs to the nice side, so the only amber on a naughty weapon is stolen. Give it a target with `api.target = { n, at: [world points], out(i), mend() }`; `state.jar` = lights in the cage.
 - Chimney mortar: ammo is `state.courses` (3 to 0) and `state.pot`. The showroom throws at about a third of the speed so the bricks land in view; without `ctx.showroom` it uses the full speed and has no floor. `shots()` gives the bricks in flight or burning (`p`, `v`, `rest`): use those for the damage.
 - READABILITY PASS (Dec 24): one soot-black mass and ONE shape per weapon: furnace = a mint grin in the back and both sides, whip = a round drum with a red star, snatcher = bright gift behind black
-  bars and a red claw, bulb killer = the flower, mortar = snow cap, big window, red chimney, black pot. In `_lib/rig.js` every painted surface is pulled more than halfway to its own mean colour (`CALM`)
+  bars and a red claw, bulb killer = a lantern of stolen light over the right shoulder (and the flower in front), mortar = snow cap, big window, red chimney, black pot. In `_lib/rig.js` every painted surface is pulled more than halfway to its own mean colour (`CALM`)
   and `iron` is near black with a bright caught edge. Judge new weapons in a fist, not on the snow: `node pieces/weapons_nice/_tools/strip.mjs ../weapons_naughty/<folder> out.jpg '<json>'`
   (hold: `santa_nocoat.glb`, clip `gat_idle`). The whip's reel and the snatcher are one scaled bone (`BIG`) around the fist, so the grip keeps its size.
 - Hobby horse: his clip swings it. Set `held = true` when it is in a fist (as on the nice hook hammer): the crate goes and only neck, jaw, ears, mane and chain move. While `state.hold` is true pin the victim to `mouth(vec)`
   (bite at .42 s, let go at 1.42 s of HEAVY). Looked at in Santa's `katana_idle` and `katana_slash_1`. Mirrored parts are turned half round, never scaled by -1: that flips the ink over them.
+
+## Handover (the set of six is complete)
+- Sheets: `images/feedback/push/weapons_naughty/the_set_in_hands.jpg` (all six in Santa's fist, last column LOW), `readability_before_after.jpg`, one per weapon.
+- Not checked: on a phone, in a villain's hands, against a real player, rope cost of the whip on a phone, all sounds (named above, none wired).
+- Weak: from the side the bulb killer's lantern covers the face of whoever holds it; the mortar is a big block when stowed; the whip's spare star hangs loose.
+- Tried and dropped: a painted dial as the furnace's back (nobody could read it), red and green panels (noise in front of a red Santa), thin tinsel with many barbs (read as wire).
+- Next, when they join the game: hits come from `shots()` (mortar), `wire()` (whip), `mouth()` + `state.hold` (hobby horse), `target` (bulb killer), `state.gift` (snatcher).
