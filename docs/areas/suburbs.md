@@ -27,10 +27,17 @@ Measured headless with `_lib/look.mjs`, which prints cost and the walk check. No
 - **The war left standing.** Two breakable forts, two ranks of bucket-helmet snowmen (red and green scarves; first hit takes the head, second the rest). Mouths: 12 m street south, 6 m gate west, both open.
 - **The find.** The seesaw is loaded. `hit()` near `spots.seesaw` (or call `play` when somebody lands there): the great snowball flies into the bell, the porch sheds its snow and a present, the clock goes from five to twelve to twelve. Shooting the bell does the same without the ball.
 - **The light idea.** The clock face lights the battlefield.
-- Sounds to use: none in `audio/` was checked for a bell; `br_snow_*` for forts and snowmen.
+- Sounds to use: `pu_bell_1..3` for the bell (a small bell, not listened to), `br_snow_*` for forts and snowmen.
+
+## THE OVERDONE GARAGE
+- **The find.** The garage door is on the same fuse as every light in the yard. Follow the fat cables to the giant plug right of the garage and hit it: the yard goes black, the door folds up under the ceiling, and the way leads out the back. Hit the plug again: lights on, door down.
+- **The light idea.** Too much light, then none: only two windows burn, until the garage lamp spills out over the drive.
+- **For the game.** `hit()` within 1.3 m of the plug (it lies on the snow once pulled) toggles it; `open` says whether the way is free. The door's solid leaves at 70 % open and is back the moment the plug goes in: whoever stands in the doorway then must be pushed out by the game. A hit on the closed door rattles it.
+- Mouths: 12 m street south, 6 m through the garage north (`shut: true`), 6 m side lane east. Height: boxes beside the porch, then the porch roof (3.5 m). Worked out, not jumped.
+- Sounds to use from `audio/`: `el_spark_1..2` for the plug, `mech_servo_1..3` for the door, `metal_clang_*` when it lands. Not listened to, not wired.
 
 ## Shared, in `_lib/`
-- `sub.js`: the builder and ONE material over `sheet.webp` (32 painted layers in one array texture, packed by `pack.py`). Lamps are baked per vertex in three dials: lamps, gap, mint.
+- `sub.js`: the builder and ONE material over `sheet.webp` (32 painted layers in one array texture, packed by `pack.py`). Lamps are baked per vertex in three dials: lamps, gap, mint. A piece can recolour the third with `spill` / `spillC` (the garage does). Glow below -.75 also darkens when the mint dial is off.
 - `parts.js`: `house()` (front, windows, door, porch all options, so fronts swap in one call), fir, bare, fence, heap, shrub, mailbox, bin, lantern, bulbs, woodpile, kennel.
 - `live.js`: `Blocks` + `blockWall` (walls that knock apart and update `solids`), snow chunks, snowfall, smoke, `solidRect`.
 - `node pieces/suburbs/_lib/look.mjs dead-end out.jpg front,game,fort [MOVE@1,2,3] [--time DAY] [--q LOW]`: pictures from INSIDE the place, about 5 s. `game` views copy the follow camera. It also floods the floor from the first mouth and lists spots nobody can walk to.
@@ -43,5 +50,7 @@ Measured headless with `_lib/look.mjs`, which prints cost and the walk check. No
 ## Weak
 - Bulbs are visibly faceted up close; smoke is lumpy. The wagon does not react to hits beyond a snow puff.
 
-## Next
-The overdone garage.
+- The garage yard fences are planks on the inside only, so from outside you see bare rails.
+
+## Handover
+All four places of the brief are done: `suburbs-dead-end`, `suburbs-back-gardens`, `suburbs-school-yard`, `suburbs-garage`. Nothing was checked on a phone or inside the game, and no jump was simulated. Next would be: put one in the game, play a fight in it, and fix what that shows.
