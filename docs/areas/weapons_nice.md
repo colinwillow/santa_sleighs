@@ -9,6 +9,8 @@ One painted sheet for all of them (`_lib/sheet.webp`, 16 surfaces, 1 of our 4 pi
 | `nice-gatling` | 1.3 m | 6.1k / 1.8k | 3, 4 while effects fly | DRAW IDLE FIRE RELOAD STOW |
 | `nice-shotgun` | .85 m | 3.1k / 1.9k | 2, 3 while effects fly | DRAW IDLE FIRE (two barrels, then it reloads itself) RELOAD STOW |
 | `nice-ornament` | .9 m | 4.8k (counting balls + the fir tree) / 2.5k | 3, 4 while effects fly | DRAW IDLE FIRE (all four colours, then it reloads itself) RELOAD STOW |
+| `nice-lightstring` | .9 m | 5.3k (gun 3.6k, string .7k, practice posts and sack 1.1k) + 1.2k of bulbs / 1.6k | 3, 4 while effects fly | DRAW IDLE FIRE (a garland) TIE RELOAD STOW |
+| `nice-hookhammer` | .85 m | 3.6k (hammer, rope, crate and tin soldier together) / 1.8k | 2, 3 while effects fly | DRAW IDLE SWING HEAVY (breaks a crate) TRIP PULL STOW |
 
 The ink draws the body's triangles a second time, and the showroom's own count adds the shadow pass on top.
 
@@ -18,6 +20,8 @@ The ink draws the body's triangles a second time, and the showroom's own count a
 | Sleigh-runner Gatling | a stream: small hits, shreds blocks | mid to far | the longer it spins the louder its bells: friends hear Santa coming | the spin-up, paper flying off the side | `gat_spinup / gat_spin_loop / gat_spindown / gat_shot`, `sl_bells_loop` following the spin |
 | Candy-cane shotgun | two huge slaps, then empty | 0 to 6 m | peppermint splinters are sticky: whoever is hit is slow for a second, so the second barrel never misses | the snap open, mints hopping over his shoulder | `rifle_shot` low + `br_glass` for the sugar, `fc_revolver` (snap), `rs_pop` (mints out) |
 | Ornament launcher | a lob, then a surprise | 5 to 20 m, arcs | the COLOUR decides: red bangs, green stands a fir tree up as cover, gold dazzles, blue freezes the ground; the lamp shows the next one | choosing the moment for the green one; the boot | `throw` + `k_pop` (kick), `imp_glass_hit` + `br_glassfall` (landing), `br_snow` (ice), `rs_squeak` (rack) |
+| Light-string gun | none: it stops and shames | 3 to 15 m | leaves LIGHT behind: a garland between two points, bright for good. The naughty trip on it; one shot at somebody winds them up, arms and all | dressing a dark street bulb by bulb; the tied-up hopping | `throw` + `fj_pfft` (plug), `pad_latch` (bite), `mech_conv_loop` (reel), `ui_tick` per bulb, `pu_bell` (all lit) |
+| Candy-cane hook hammer | one fat thud, slow | 0 to 2 m, the grapnel about 6 m | two ends, two jobs: the hook takes the legs away, the grapnel fetches somebody from afar, the hammer greets them. HEAVY is a spring pile driver that rings the fair bell | pull, then smash: the combo makes itself; the bell only rings on a proper hit | `swing` (whoosh), `mech_lever` (cock), `br_wood` + `imp_metal_hit` (smash), `pu_bell` (ding), `throw` + `pad_latch` (grapnel out, bite), `metal_clang` (soldier lands) |
 
 ## Joining the game
 - Frame: right hand = origin, barrel +z, up +y. `grip.line` = palm to little finger along the handle (what `gunJoints` calls `d`), so a gun sits as the game's own do:
@@ -37,3 +41,8 @@ The ink draws the body's triangles a second time, and the showroom's own count a
 - Gatling: an all-brass gun turned to orange mush at phone size; dark iron barrels and a green motor fixed it.
 - Ornament launcher: a spring plunger was the first idea; a little Santa boot on a swing that kicks the ball reads better and is funnier. In RELOAD the balls arrive from his left
   hip: his left hand should throw them. How far a ball flies in the showroom is short on purpose, so the landing stays in view.
+- Light-string gun: the string is 44 short bones along a path, so it can hang, fly, wrap or be reeled in without a new mesh. For the game: `P1`, `P2`, `D0` in its index.js are the two
+  walls and the victim; the posts and the sack are bones to leave hidden. Bulb colours must be saturated: pale ones wash out to white at night.
+- Hook hammer: held by the right hand only. In somebody's fist set `held = true`: his clip swings it, and only the works move (ram, bell, spool, rope); crate, soldier and swing smear
+  are then off, so the game's own trail and victims take over. Looked at in his `katana_idle`, `katana_slash_1` and `chop` (one frame each); the face leads the blow.
+  Cues: `whoosh`, `cock`, `smash`, `ding`, `hook`, `throw`, `bite`, `clang`. In the showroom the grapnel's flight is short (2 m), to stay in view.
