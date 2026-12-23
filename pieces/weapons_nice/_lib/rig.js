@@ -111,6 +111,8 @@ const SHAPES = {
   flash: () => burst(9, .42, 0xffd873, 0xff7418, 1.25),
   pepper: () => burst(8, .46, 0xffc9c4, 0xd8142c, 1.1),
   frost: () => burst(6, .26, 0xf2f7ff, 0x86a4ff, 1.4),
+  gold: () => { const v = [], P = (a, r) => [Math.cos(a) * r, Math.sin(a) * r, 0]; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, L = i % 2 ? .45 : 1; for (const z of [.1, -.1]) for (const m of [1, -1]) { const q = [[0, 0, z], P(a + m * Math.PI / 8, .16), P(a, L)]; if (m * z < 0) q.reverse(); v.push(...q[0], ...q[2], ...q[1]); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); return [g, 0xffe08a, 0xffb02e, 1.5]; },
+  ice: () => { const g = new THREE.ConeGeometry(.5, 1, 5, 1); g.rotateX(Math.PI / 2).translate(0, 0, .5); return [g, 0xeaf3ff, 0x7f9cf0, 1.1]; },
   leaf: () => burst(7, .4, 0xe9ffd2, 0x3f9a55, 1.3),
   flake: () => { const v = []; for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, c = Math.cos(a), s = Math.sin(a), q = (r, t) => [c * r - s * t, s * r + c * t, 0]; const T = (...x) => x.forEach(y => v.push(...y)); T(q(0, -.08), q(0, .08), q(1, .05), q(0, -.08), q(1, .05), q(1, -.05)); for (const m of [1, -1]) T(q(.5, 0), q(.62, 0), q(.82, .3 * m), q(.5, 0), q(.82, .3 * m), q(.74, .34 * m)); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v.concat(v.reduce((o, _, i) => (i % 9 === 0 && o.push(v[i], v[i + 1], v[i + 2] - .02, v[i + 6], v[i + 7], v[i + 8] - .02, v[i + 3], v[i + 4], v[i + 5] - .02), o), [])), 3)); return [g, 0xf4f7ff, 0xb9c8ff]; },
   paper: () => [paper(), 0xd8323f, 0x8c1a2c], paper2: () => [paper(), 0xf6e6c8, 0xc79a5a], paper3: () => [paper(), 0x3f9a5e, 0x1f5a40], glass: () => [new THREE.TetrahedronGeometry(1).scale(1, .3, .8), 0xffffff, 0x9fb4ff, 1.1] };
@@ -144,13 +146,13 @@ export class Bits { constructor(rig, names, floor = 0) { this.r = rng(9); this.f
 
 /* ---- what every weapon does the same way: moves, breath, recoil spring, a knock, bells, coming apart. pose(dt, s) is the weapon's own; s = { move, t, life, kick, wob, r } */
 export function weapon(ctx, R, { floor, lift = -floor, moves, grip, fx, bells = [], bits = [], size = 1, play, pose, health = 5, snowAt = [0, .1, .2], sway = 1 }) {
-  const root = new THREE.Group(), r = rng(3), F = new Fx(R.root, { flake: 8, spark: 12, puff: 6, ...fx }), B = new Bits(R, bits, floor), me = { cue: null }, s = { move: 'IDLE', t: 0, life: 0, kick: 0, kv: 0, wob: 0, r, fx: F, hp: health, me }; root.add(R.root); R.root.position.y = ctx.showroom ? lift : 0; floor = -lift;
-  s.cue = n => me.cue && me.cue(n); s.ring = k => { for (const b of bells) b.push((r() - .5) * k, (r() - .5) * k); }; s.go = m => { s.move = m; s.t = 0; s.now = 0; if (play) play(m, s); }; s.at = x => s.t >= x && s.t - s.dt < x;
-  Object.assign(me, { root, moves, play(m) { if (B.off) B.t = -1; s.hp = health; s.go(m); }, grip: { ...grip, mount: R.root }, tris: { ...R.tris, fx: F.tris },
+  const root = new THREE.Group(), r = rng(3), F = new Fx(R.root, { flake: 8, spark: 12, puff: 6, ...fx }), B = new Bits(R, bits, -lift), ctl = {}, me = { cue: null }, s = { move: 'IDLE', t: 0, life: 0, kick: 0, kv: 0, wob: 0, r, fx: F, hp: health, me }; root.add(R.root); R.root.position.y = ctx.showroom ? lift : 0; floor = -lift;
+  s.cue = n => me.cue && me.cue(n); s.ring = k => { for (const b of bells) b.push((r() - .5) * k, (r() - .5) * k); }; s.set = m => { s.move = m; s.t = 0; s.next = null; if (play) play.call(ctl, m, s); }; s.go = m => { s.next = m; }; s.at = x => s.t >= x && s.t - s.dt < x;
+  Object.assign(me, { root, moves, play(m) { if (B.off) B.t = -1; s.hp = health; s.set(m); }, grip: { ...grip, mount: R.root }, tris: { ...R.tris, fx: F.tris },
     hit(p, d, power = 1) { s.wob = Math.min(1.6, s.wob + power); s.hp -= power; s.cue('ring'); s.ring(24); for (let i = 0; i < 5; i++) { F.emit('flake', [snowAt[0] + (r() - .5) * .15, snowAt[1], snowAt[2] + (r() - .5) * .3 * size], { v: [(r() - .5) * 1.4, .6 + r(), (r() - .5) * 1.4], g: 4, life: .9, size: .028, spin: [r() * 6, r() * 6, r() * 6], floor: floor + .01 }); F.emit('spark', snowAt, { v: [(r() - .5) * 4, r() * 2.4, (r() - .5) * 3], life: .25, size: .05, look: 1, g: 6 }); }
       if (s.hp <= 0 && !B.off) { B.go(.85); s.hp = health; s.cue('break'); for (let i = 0; i < 6; i++) F.emit('puff', [0, 0, i * .12 * size], { v: [(r() - .5) * 1.5, r(), (r() - .5) * 1.5], size: .1 * size, life: .6, grow: 1, drag: 3 }); } },
-    tick(dt) { if (!(dt > 0)) return; s.dt = dt; s.t += dt; s.life += dt; R.home(); s.wob *= Math.exp(-4.5 * dt);
+    tick(dt) { if (!(dt > 0)) return; s.dt = dt; if (s.next) s.set(s.next); s.t += dt; s.life += dt; R.home(); s.wob *= Math.exp(-4.5 * dt);
       /* recoil is a spring: shots add speed (s.kv), it comes back by itself */
       const n = Math.ceil(dt / .008), h = dt / n; for (let i = 0; i < n; i++) { s.kv += (-420 * s.kick - 26 * s.kv) * h; s.kick += s.kv * h; }
-      const G = R.by.gun; G.position.y += Math.sin(s.life * 1.9) * .003 * sway; G.rotation.x += Math.sin(s.life * 1.9) * .007 * sway; G.rotation.z += Math.sin(s.life * 32) * .1 * s.wob; pose(dt, s); for (const b of bells) b.tick(dt); B.tick(dt); F.tick(dt); },
-    dispose() { R.dispose(); F.dispose(); } }); me.s = s; return me; }
+      const G = R.by.gun; G.position.y += Math.sin(s.life * 1.9) * .003 * sway; G.rotation.x += Math.sin(s.life * 1.9) * .007 * sway; G.rotation.z += Math.sin(s.life * 32) * .1 * s.wob; pose.call(ctl, dt, s); for (const b of bells) b.tick(dt); B.tick(dt); F.tick(dt); },
+    dispose() { R.dispose(); F.dispose(); } }); me.s = ctl.s = s; return me; }

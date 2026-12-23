@@ -2,7 +2,7 @@
 // Frame: the right hand on the crook = the origin, barrels along +z, up +y. The left hand sits on the fore-end, where his rifle clip puts it.
 import { THREE, C, span, settle, ease, clamp } from '../../_kit/kit.js';
 import { Rig, Swing, weapon } from '../_lib/rig.js';
-const HY = .04, HZ = .165, BY = .036, BX = .037, LIFT = .52, FLOOR = -LIFT, OPEN = .8, FOLD = 1.95, T = { draw: .95, stow: .8, fire: 1.05, second: .42, reload: 2 };
+const HY = .04, HZ = .165, BY = .036, BX = .037, LIFT = .3, FLOOR = -LIFT, OPEN = .8, FOLD = 1.95, T = { draw: .95, stow: .8, fire: 1.05, second: .42, reload: 2 };
 
 export async function make(ctx = {}) {
   const R = new Rig({ ...ctx, ink: .0042 }); R.bone('gun'); R.bone('brk', 'gun', [0, HY, HZ]); R.bone('far', 'brk'); R.bone('lever', 'gun', [0, .112, .012]); R.bone('trig', 'gun', [0, .03, .075]); R.bone('bell', 'far', [0, -.012, .42]);
@@ -42,7 +42,8 @@ export async function make(ctx = {}) {
       B.brk.rotation.x = th; B.far.position.z = -(1 - far) * .27; B.lever.rotation.y = lev * .7; B.trig.rotation.x = s.move === 'FIRE' ? .4 * Math.max(Math.exp(-t * 12), t > T.second ? Math.exp(-(t - T.second) * 12) : 0) : 0;
       for (const i of [0, 1]) { const d = i ? -1 : 1; B['ham' + i].rotation.x = -.55 * ham[i] + .35 * (1 - ham[i]); B['flap' + i].rotation.z = d * -fl * 1.9; show(B['in' + i], inn && s.move !== 'x');
         /* a fresh mint: up out of the works, tips over to face the barrel, rolls in with a turn */
-        const m = B['new' + i]; if (nw >= 0) { const up = settle(ease(span(nw, .4 + i * .05, .85 + i * .05))), go = ease(span(nw, .92 + i * .07, 1.1 + i * .07)); a.set(d * .03, .055 + .105 * up, .09); breech(i, b, .012); breech(i, m.position, .11); m.position.lerpVectors(a.lerp(m.position, span(nw, .7, .92)), b, go); m.rotation.set(th * span(nw, .7, .92), 0, go * 4 + up * 1.5); show(m, 1); } else show(m, 0);
+        const m = B['new' + i]; if (nw >= 0) { const up = settle(ease(span(nw, .4 + i * .05, .85 + i * .05))), go = ease(span(nw, .92 + i * .07, 1.1 + i * .07)); a.set(d * (.021 + .012 * up), .068 + .092 * up, .09); breech(i, b, .012); breech(i, m.position, .11); m.position.lerpVectors(a.lerp(m.position, span(nw, .7, .92)), b, go); m.rotation.set(th * span(nw, .7, .92), 0, go * 4 + up * 1.5); show(m, 1); } else show(m, 0);
         const o = old[i], e = B['old' + i]; if (o.on > 0) { o.on -= dt; o.v.y -= 9.8 * dt; o.p.addScaledVector(o.v, dt); if (o.p.y < FLOOR + .03) { o.p.y = FLOOR + .03; o.v.y = Math.abs(o.v.y) * .4; o.v.x *= .7; o.v.z *= .7; o.w *= .6; } o.a += o.w * dt; e.position.copy(o.p); e.rotation.set(o.a, o.a * .6, 0); e.scale.setScalar(Math.min(1, o.on * 5) || 1e-4); } else show(e, 0); }
+      if (ctx.showroom) G.position.y += .2 * clamp(th / FOLD);
       G.position.z -= s.kick * .42; G.position.y += s.kick * .1; G.rotation.x -= s.kick * 1.7; if (dt) swing.push(-s.kv * dt * 60 * .06, 0);
       if (s.move === 'RELOAD' && t > .3 && t < .9 && s.r() < dt * 14) s.fx.emit('puff', breech(s.r() < .5 ? 0 : 1, a, .02), { v: [0, .4, -.15], size: .02 + s.r() * .015, life: .6, grow: 1 }); } }); }
