@@ -7,7 +7,7 @@ All of it on one bench, ready to copy: `pieces/kit/basics/` (`showroom.html?piec
 ## Shapes: `const b = new Build()`, then one mesh, one draw (+1 for ink)
 | What | One line | Triangles (ink doubles them) |
 |---|---|---|
-| box, with a bevel | `b.box(1, .2, .5, C.wood, { at: [0, .1, 0], rot: [0, .3, 0], bevel: .03 })` | 44 |
+| box, with a bevel | `b.box(1, .2, .5, C.wood, { at: [0, .1, 0], rot: [0, .3, 0], bevel: .03 })` | 60 |
 | cylinder, ball, ring, lathe, tube | `b.cyl(r0, r1, h, hex, o)` `b.ball(r, hex, o)` `b.ring(r, thick, hex, o)` `b.lathe([[r, y], ...], hex, o)` (points bottom to top) `b.tube(pts, r, hex, o)` | `seg`, `sides`, `rows` set them |
 | your own geometry | `b.add(geo, C.brass, { at, rot, scale })`; colour `null` keeps the geometry's own vertex colours | |
 | **snow on all that looks up** | `b.snow({ thick: .06, cell: .05 })` LAST: it covers what was added before it | a 1 m box: 1000, with `cell: .15`: 300 |
@@ -41,8 +41,15 @@ Moving part = its own Build = its own snow. The same shapes exist as plain geome
   `{ size, speed, hex, dir }` change one burst; `puffs({ k: .3 })` scales everything for a small gadget. A chimney: one `fx.smoke` every .3 s.
 - Timing: `span(t, a, b)`, `settle(x)`, `ease(x)`, `clamp`, `rng(seed)`, `noise2(x, y, seed)`.
 
-## Surfaces
-`mat({ map, self, side })` is the shared material, `b.mesh({ map, ink: .012 })` uses it. `ink` = line width in metres: .004 for a hand-held thing, .01 for furniture, .02 for a house, 0 on `quality: 'LOW'`. `tex(new URL('./sheet.webp', import.meta.url).href)` loads your sheet.
+## The look (all `Build` meshes have it, nothing to do)
+Chipped sharp edges, brush strokes along each shape, plum shadows, brass with moving bands of light, iron with lilac worn edges, wood grain. Seen on `showroom.html?piece=kit-look`, code only, no painted sheet.
+- What a shape is made of is guessed from its colour: `C.brass`, `C.tin` metal; `C.soot` iron; browns wood; `C.snow` snow; the rest paint. Say it yourself: `b.box(..., 0x6a2030, { stuff: 'cloth' })`. Stuffs: `paint wood metal iron snow cloth plain` (plain = no strokes, no wear).
+- Give boxes a real `bevel`: the worn edge sits on it. `b.mesh({ wear: .01 })` = width of the wear in metres, if the automatic one is too big or small.
+- `ink` = line width in metres: .004 for a hand-held thing, .01 for furniture, .02 for a house, 0 on `quality: 'LOW'`.
+- `b.mesh({ map })` with a painted sheet: less brush, wear stays. `tex(new URL('./sheet.webp', import.meta.url).href)` loads it. Ready-made painted surfaces (planks, brick, quilt ...): `docs/areas/surfaces.md`.
+- `b.geo()` on a mesh of your own with `mat()` gets shadow colour only: use `b.mesh()`.
+- Cost: one texture sample per pixel, one 128 px texture for the whole game, 24 bytes per corner.
+- Shapes standing out by less than about 5 mm, or lying in exactly the same plane, flicker: let them stand out clearly or sink in clearly.
 
 ## Tools
 `node tools/piece_shot.mjs <id> out.jpg [MOVE]`. The `cost` line counts ink, not shadows.
