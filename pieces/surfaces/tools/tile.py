@@ -41,7 +41,7 @@ def cut_x(a, lo=.66, hi=1, band=70, trim=5, period=None):           # a: H x W x
             if best is None or s < best[0]: best = (s, p, o, P)
         return best
     if period: ps = [int(period * W)]
-    else: q = a[:H // 3 * 3, :W // 3 * 3].reshape(H // 3, 3, W // 3, 3, 3).mean((1, 3)); c = look(q, range(int(W // 3 * lo), int(min(W // 3 - 4, W // 3 * hi))), band // 3)[1] * 3; ps = range(c - 4, min(c + 5, W - 12))      # a small copy finds the period, the full size sharpens it
+    else: q = a[:H // 3 * 3, :W // 3 * 3].reshape(H // 3, 3, W // 3, 3, -1).mean((1, 3)); c = look(q, range(int(W // 3 * lo), int(min(W // 3 - 4, W // 3 * hi))), band // 3)[1] * 3; ps = range(c - 4, min(c + 5, W - 12))      # a small copy finds the period, the full size sharpens it
     best = look(a, ps, band)
     s, p, o, P = best; r = a[:, :p].copy(); x = np.arange(o)[None]; w = np.clip((x - P[:, None]) / 3 + .5, 0, 1)[..., None]
     r[:, :o] = a[:, p:p + o] * (1 - w) + a[:, :o] * w; return r
@@ -66,7 +66,7 @@ def one(j):
     if k.get('y', 'cut') == 'cut': a = cut_y(a, **k.get('yo', {}))
     else: a = edge_x(a.transpose(1, 0, 2), k.get('ky', 1)).transpose(1, 0, 2)
     if 'rows' in k: a = boards(a, k['rows'])
-    a = fit_wrap(a); g = k.get('gain', 1); return a if g == 1 else np.clip(a * g, 0, 255)
+    a = fit_wrap(a); g = k.get('gain', 1); a = lum(a)[..., None] + (a - lum(a)[..., None]) * k.get('sat', 1); return np.clip(a * g, 0, 255)
 def make(j):                                                  # finished cells are remembered, so only what changed is worked out again
     h = hashlib.md5((json.dumps(j) + str(os.path.getmtime(REF + j[1])) + open(__file__).read()).encode()).hexdigest(); f = os.path.join(tempfile.gettempdir(), 'tile_' + h + '.npy')
     if os.path.exists(f): return np.load(f)
