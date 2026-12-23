@@ -17,6 +17,7 @@ Christmas things that turned. Hard-surface only: no people, no organic bodies.
 | big-stove-brute | 2.2 m, 3.3 m with the pipes | 17.3k (8.7k without ink) | 2 | IDLE WALK ALERT SLAM BLAST STOKE HURT BREAK |
 | big-walking-house | 10.2 m tall, 9 m between the feet | 51k (26k without ink) | 2 | HOME RISE IDLE WALK ROAR BITE CHIMNEY FIST STOMP HURT, STRIP A WALL, PHASE 2, PHASE 3, BREAK |
 | big-fort-golem | 3.4 m (4.6 with the flag), 27 loose blocks | 10.2k (5.1k without ink) | 2 | FORT, STAND UP, IDLE WALK ALERT SMASH SCOOP HURT REBUILD BREAK |
+| big-tree-lurker | 3.9 m | 10k (5k without ink) | 2 | HIDE IDLE WALK ALERT SPIN STAR HURT BREAK |
 
 ### THE ORNAMENT SPIDER
 - **Fold**: the lower half of the bauble is eight shell slices; each slice is a claw. A green sleeve slides out on a brass rod, the claw slides down a tin rail. Everything is inside the ball at its true size when shut. The cap sinks and its ring folds before it rolls.
@@ -51,6 +52,13 @@ Design picture: `images/reference/enemies_big/walking_house.webp`. Shapes in `bu
 - **Tells**: SMASH: both shovels over its head (0.95 s), down 1.9 m in front. SCOOP: digs in on its right, the gate in its mouth springs open with the effort (0.25 to 1.7 s), flings a block at 1.27 s.
 - **Weak spot**: the lantern behind the gate, only while the gate is up (SCOOP, REBUILD). Everywhere else a hit knocks a block out and costs it only a little life.
 - **Trick**: 7 blocks missing: it drives both shovels into the snow, the lost blocks sink, new ones burst out round its feet and climb to their places. Interrupt it at the open gate. `api.onSnow = false` (indoors, on a roof, on wood): it cannot rebuild.
+
+### THE TREE THAT FOLLOWS
+- One tree too many in the square. HIDE = an ordinary Christmas tree; every 6 s the skirts lift a hand's width and two eyes look out. Best used among real trees, moving only while nobody looks (the game decides: play WALK when it is off screen).
+- It walks on four iron legs folded up under the bottom skirt; hiding pulls them in out of sight.
+- Four skirts are loose rings on a pole: they lag, tilt and turn on their own. Nine baubles hang on cords and fly outwards when it spins.
+- **Tells**: SPIN: winds itself up backwards, crouching (0.8 s), then 1.7 s of flails moving 2 m forward, then 1.6 s dizzy with the face wide open. STAR: bends back like a catapult while the star spins up (0.75 s); the star flies 5.6 m out in a loop at chest height and comes back.
+- **Weak spot**: the face on the trunk (2.5x) whenever the skirts are up. Skirts fly off at 7 and 3.5 of 12 points.
 
 ## What a port to the live game needs (`src/04*.js`, not touched)
 - `golems` / `robots` keep a record per enemy (pos, hp, state) and move it on the grid: call `drive(vx, vz, turn)` with the speed in the body's own space and move `root`; the feet then stay planted. `hit(p, d, power)` wants the point in the root's space.
