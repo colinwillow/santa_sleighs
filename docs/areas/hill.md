@@ -9,7 +9,7 @@
 | hill-icecave (PLACES) | 24 x 30 m, roof 8 m | 40k HIGH | 10 | SHOOT ONE DOWN, THE BIG ONE, MAKE A NOISE, BREAK THE WATER, FREEZE AGAIN |
 | hill-pine | 2.7 / 6 / 8.6 m | 25k for three, inked | 11 | KICK, SHOOT THE TOP, FELL, SNOW AGAIN |
 | hill-rock, hill-drift, hill-deadtree | 4 / 5.4 / 6 m | 9k / 9k / 14k | 9 to 11 | snow slab comes off / each shot takes a bite / sheds snow, falls the way it leans |
-| hill-bank (wip) | 6 m on the grid | 22k | 8 | rock and snow wall, lets snow go. Still looks like a tombstone alone; fine in a row |
+| hill-bank | 6 m lengths on the grid | 12k for two | 7 | rock and snow wall that closes a view, lets snow go. Use two or more in a row, same `h` |
 
 ## The frozen pond: the rule
 **It comes to knocking.** Shots, landings and heavy steps on the ice add up at a spot (they fade in seconds). About three shots near one spot wake the brass pike; it swims there, the light under the ice grows for 1 to 2 s, and it leaps through whoever stands there. People walking or running do not wake it, a 600 kg brute does. The bell on the jetty calls it to be FED instead: it rises, opens its mouth for 6 s, a present lies on its tongue. A fresh hole freezes over after about 30 s, the floes drift home. Clues: the glow in the fishing hole IS its furnace; one line of prints goes to the hole and none come back; slippers by the door, three boots on a rail; the fish-bone sign.
@@ -29,7 +29,7 @@ How to tell one: the iron stand under it, a blank grey tag instead of a red one,
 Fight use: rows are cover that falls (a real tree felled onto a fake hurts it); the NETTER by the south mouth throws whoever steps in at the wide end across the field onto the stacked sledge (2.4 m up), the look-out over all rows.
 
 For the game:
-- `tick(dt, bodies)`: a body may carry `look: [x, z]` (camera direction for players). Without `look` a body sees nothing, so the fakes walk: give it to real players only. Sight = 26 m, about 52 degrees each side; trees do not block it.
+- `tick(dt, bodies)`: a body may carry `look: [x, z]` (camera direction for players). A body without `look` within 9 m of the drawing camera looks where the camera looks (so walk mode works); any other body without it sees nothing. Sight = 26 m, about 52 degrees each side; trees do not block it.
 - `fakes` = live list { x, z, st: STAND | STEP | OPEN | DEAD, hp }; treat as moving solids, radius 0.6. Not in `solids`.
 - `onEvent`: step, unfold, bite { x, z, r, dmg, dir }, clang, down { left }, clatter, timber, launch { who, from, vel, g, t, to }. The piece does not move bodies: the game flies `who` with `vel` and `g` (lands after `t` = 1.75 s).
 - `hit`, `blast`, `height`, `play('BACK IN LINE')` to reset. Mouths: S 12 m (x 3), W 6 m (z -6), E 6 m (z 6).
@@ -96,4 +96,4 @@ Kinds: TALL, BROAD, YOUNG, FAR (back row, no ink, no shadow). Eight tiles in one
 On a phone. In the game. LOW quality only loads less ink and a coarser ground, no numbers taken on a device.
 
 ## Next
-All five places are in. Open: the bank (wip) and a second look at each place once somebody has walked them.
+All five places are in. Open: a second look at each place once somebody has walked them.

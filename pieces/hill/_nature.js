@@ -222,8 +222,6 @@ export function icicles(b, { a, z, n = 7, len = .4, seed = 1, bone, m } = {}) { 
 /* chimney smoke: one curling lilac ribbon, moved in the shader */
 export function smoke(W, { h = 3.4, r = .26, c = 0xb9b2e6 } = {}) { const b = new Nat(), P = []; for (let i = 0; i <= 12; i++) { const f = i / 12; P.push([0, f * h, 0, r * Math.sin(Math.PI * Math.pow(f, .55)) * (1 - f * .35) + .012]); } b.limb(P, { l: L.paint, c, sides: 6, ink: 0 }); const m = new THREE.Mesh(b.geo(), W.mat({ SMOKE: 1 })); m.frustumCulled = false; return m; }
 
-/* the showroom's snow floor lies at y 0 and would cover anything deeper: put it away while a place stands there. Goes when the showroom reads `ownGround` itself */
-export function clearFloor(root) { let g = null; return { tick() { if (g || !root.parent) return; root.parent.traverse(o => { if (o.name === 'ground' && o.isMesh) g = o.parent; }); if (g) g.visible = false; else g = { visible: true }; }, dispose() { if (g) g.visible = true; } }; }
 
 /* prints and stains on the ground: one draw, a ring buffer. put(x, y, z, yaw, w, l) */
 export class Marks { constructor(W, n = 120, c = 0x8389c4) { const b = new Nat(); b.add(new THREE.CircleGeometry(1, 7).rotateX(-Math.PI / 2), { tile: 9, ink: 0 }); const g = b.geo(), t = new Float32Array(n * 3), k = new THREE.Color(c).convertLinearToSRGB(); for (let i = 0; i < n; i++) t.set([k.r, k.g, k.b], i * 3); g.setAttribute('aTint', new THREE.InstancedBufferAttribute(t, 3)); g.setAttribute('aLay', new THREE.InstancedBufferAttribute(new Float32Array(n).fill(L.paint), 1)); this.m = new THREE.InstancedMesh(g, W.mat({ BITS: 1 }), n); this.m.frustumCulled = false; this.m.receiveShadow = true; this.m.count = 0; this.i = 0; this.n = n; this.o = new THREE.Object3D(); }
