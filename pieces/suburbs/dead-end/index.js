@@ -3,7 +3,7 @@
 import { span, settle, ease } from '../../_kit/kit.js';
 import { THREE, C, L, SNOW, CARD, Bld, loadSheet, material, noise, clamp, rng } from '../_lib/sub.js';
 import { house, fir, bare, fence, heap, berries, bulbs, lantern, shrub, mailbox, bin, woodpile, kennel, windowAt, TRIM, OLD, DARK } from '../_lib/parts.js';
-import { chunks, snowfall, smoke, solidRect } from '../_lib/live.js';
+import { chunks, snowfall, smoke, solidRect, peopleLight } from '../_lib/live.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), NIGHT = { DAY: .12, EVENING: .7, NIGHT: 1 };
 const RED = { x: -12, z: -7.4, ry: .785 }, GREEN = { x: 3.5, z: -13, ry: -.06 }, TAN = { x: 12.7, z: -4.2, ry: -.87 }, DARKH = { x: 12.2, z: -14.9, ry: -.42, y: 2.3 }, GIFT = { x: -3.6, z: -9.7, ry: .12, w: 3.4, h: 3.2, d: 2.4 }, FORT = { x: 5.2, z: 3.2, ry: -.45 }, CAR = { x: -8, z: 3.4, ry: .3 };
 const sm = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -34,10 +34,10 @@ export async function make(ctx = {}) { const low = ctx.quality === 'LOW', TX = a
   fence(b, -6.7, -10.2, -6.5, -17.4, { h: 2.6 });
   for (const [x, z, H] of [[-16.2, -14.8, 10.5], [-12.6, -15.9, 9], [-9.3, -15.6, 11], [-8.2, -12.6, 7.5], [1.8, -17, 7], [7.6, -16.6, 8.5], [16.4, -10.9, 9], [-16.4, -2.2, 9.5], [-16.3, 2.6, 8], [-15.9, 7, 6.5], [16.4, 2.6, 8], [16.2, 6.6, 6], [-15.9, 14.9, 3.4], [-12.3, 15.6, 2.9], [16, 14.8, 3.4], [12.6, 15.8, 2.7]]) fir(b, x, z, H, { tiers: H > 8 ? 6 : H > 5 ? 5 : 4 });
   for (const [x, z, H, y] of [[15.9, -16.2, 6, 1], [9, -15.6, 5.4, 1.1], [15.8, -13, 4.6, 1.4]]) bare(b, x, z, H, { y, seed: x });
-  wagon(b); clutter(b);
+  wagon(b); clutter(b, low);
   if (ctx.showroom && !ctx.bare) { const q = new Bld(61); for (let i = 0; i < 9; i++) fir(q, -10 + i * 1.9 + noise(i) * .5, -21.5 - (i % 2) * 1.6 - Math.sin(i / 8 * Math.PI) * 2.5, 5.5 + (i % 3), { tiers: 4 }); heap(q, -3, -22, 16, 9, .5); const m = q.mesh(M, LAMPS); m.name = 'plug'; root.add(m); }
   const still = b.mesh(M, LAMPS, INK); still.name = 'still'; root.add(still);
-  const fall = snowfall(34, 11, 34, low ? 120 : 260); root.add(fall.mesh); const sk = smoke(M, [at(RED, -1.5, 9.4, -1), at(GREEN, -1.4, 8.4, -.6)]); root.add(sk.mesh); const ch = chunks(M); root.add(ch.mesh);
+  const fall = snowfall(34, 11, 34, low ? 120 : 260); root.add(fall.mesh); const folk = peopleLight(M, 18); root.add(folk); const sk = smoke(M, [at(RED, -1.5, 9.4, -1), at(GREEN, -1.4, 8.4, -.6)]); root.add(sk.mesh); const ch = chunks(M); root.add(ch.mesh);
   /* ---- THE PRESENT. Body, a front that is a drawbridge, a lid on hinges, a bow that really is one long ribbon */
   const gift = new THREE.Group(), front = new THREE.Group(), lid = new THREE.Group(), g = GIFT; gift.position.set(g.x, 0, g.z); gift.rotation.set(0, g.ry, .035); front.position.set(0, .06, g.d / 2); lid.position.set(0, g.h, -g.d / 2 - .06); gift.add(front, lid); root.add(gift); root.updateMatrixWorld(true);
   const band = (q, w, h, at, rot = [0, 0, 0]) => q.box(w, h, .05, 0xffffff, { at, rot, lay: L.ribbon, crop: [.12, .04, .9, .96], bevel: .015 });
@@ -98,7 +98,7 @@ export async function make(ctx = {}) { const low = ctx.quality === 'LOW', TX = a
     play(m) { if (m === 'OPEN') release(); else if (m === 'RESET') { for (const q of fb) q.still = 0; S.lidPuff = 0; reset(); } else { const a = at(FORT, -1.5 + b.r() * 3, .7, 1.5 - b.r() * 2.6); fortHit(V(...a), V(-.4, 0, -.9), 1); } },
     hit(p, dir = V(0, 0, -1), k = 1) { P3.set(S.x, S.y + .3, S.pz); RF.localToWorld(P3); if (p.distanceTo(P3) < 1.9 && S.ph === 0) { release(); return 'sled'; } if (fortHit(p, dir, k)) return 'fort'; if (p.x > -5.8 && p.x < -1.4 && p.z > -11.5 && p.z < -7.8 && p.y < 5) { S.knock = 1; ch.puff(kw, 5, 1.8, 3); return 'present'; } ch.puff(p, 5, 1.8, Math.max(0, height(p.x, p.z))); return 'snow'; },
     tick(dt) { T += dt; U.time.value = T; fall.tick(dt); sk.tick(dt); ch.tick(dt); if (S.ph) run(dt); if (S.ph === 0) U.gap.value = .55 + .05 * Math.sin(T * 1.7) + .03 * Math.sin(T * 4.3); if (fortLive) fortTick(dt); S.knock *= Math.exp(-4.5 * dt); gift.rotation.z = .035 + Math.sin(T * 30) * .018 * S.knock; if (S.moving || S.knock > .02) { if (S.ph === 0) { ends(); rope[0].p.copy(kw); } drawRibbon(); } flag.children[0].rotation.y = -.6 + .35 * Math.sin(T * 1.3) + .12 * Math.sin(T * 5.1); wind.children[0].rotation.z += dt * (1.6 + 1.2 * Math.sin(T * .6)); if (S.ph === 0) U.mint.value = Math.sin(T * .9) > -.96 ? .92 + .08 * Math.sin(T * 5) : .15; },
-    time(n) { U.night.value = NIGHT[n] ?? 1; }, solids, mouths: [{ at: [0, 0, 18], w: 12, dir: [0, 0, 1], name: 'street' }, { at: [-3, 0, -18], w: 6, dir: [0, 0, -1], name: 'behind the present', shut: true }],
+    time(n) { U.night.value = NIGHT[n] ?? 1; folk.tick(); }, solids, mouths: [{ at: [0, 0, 18], w: 12, dir: [0, 0, 1], name: 'street' }, { at: [-3, 0, -18], w: 6, dir: [0, 0, -1], name: 'behind the present', shut: true }],
     spots: { player: [[0, 0, 15], [-2, 0, 13], [2, 0, 13]], enemies: [[0, 0, -4], [2, 0, 1], [-4, 0, -3], [8, 0, 9], [-11, 0, 11], [-3, 0, -15]], high: [[-8, 1.95, 3.4], [-8.3, 3.7, -4.4], [9.6, 3.6, -1.2]], cover: [at(FORT, 0, 0, 0), [-9, 0, 10.9], [3.6, 0, -8.6]], loot: [at(FORT, -.6, 0, -.6), [-2, 0, -14.6], [-14.6, 0, 11]], presents: [[-4.6, 0, -15.6], at(RED, 1, .55, 4.9)], sled: [-7.8, 4.1, -5.4] },
     dispose() { root.traverse(o => o.geometry && o.geometry.dispose()); fort.dispose(); } }; }
 
@@ -133,7 +133,7 @@ function wagon(b) { b.push(CAR.x, -.1, CAR.z, CAR.ry, 0, .02); b.ink = true; con
 function prints(b, pts, s = 1) { const c = new THREE.CatmullRomCurve3(pts.map(p => V(p[0], 0, p[1]))), n = Math.round(c.getLength() / (.42 * s + .12)); for (let i = 0; i <= n; i++) { const p = c.getPoint(i / n), t = c.getTangent(i / n), k = i % 2 ? 1 : -1, x = p.x + t.z * .13 * k * s, z = p.z - t.x * .13 * k * s, y = Math.max(.03, height(x, z) + .025) + .012; b.push(x, y, z, Math.atan2(t.x, t.z) + k * .12, 0, 0, s); for (const [oz, w, l] of [[.09, .075, .13], [-.13, .06, .075]]) { const q = []; for (let a = 0; a < 7; a++) q.push(V(-Math.cos(a / 7 * 6.283) * w, 0, oz + Math.sin(a / 7 * 6.283) * l)); b.poly(q, q.map(v => [.3 + v.x, .8 + v.z * .5]), L.road, 0x6f76b4); } b.pop(); } }
 
 /* lived in */
-function clutter(b) { prints(b, [[-.6, 17], [-.2, 11], [-1.4, 5], [-2.2, 0], [-3.3, -5], [-3.4, -7.8]], 1.1); prints(b, [[4.9, 5.6], [2, 6.4], [-2.4, 6.6], [-5.6, 6.6]], .72); prints(b, [[3.4, 5.2], [.6, 2], [-3, -.8], [-5.9, -3.4]], .72); prints(b, [[5.2, 6], [5.6, 9.6], [6.6, 12]], .72);
+function clutter(b, low) { prints(b, [[-.6, 17], [-.2, 11], [-1.4, 5], [-2.2, 0], [-3.3, -5], [-3.4, -7.8]], 1.1); prints(b, [[4.9, 5.6], [2, 6.4], [-2.4, 6.6], [-5.6, 6.6]], .72); prints(b, [[3.4, 5.2], [.6, 2], [-3, -.8], [-5.9, -3.4]], .72); prints(b, [[5.2, 6], [5.6, 9.6], [6.6, 12]], .72);
   const H = (x, z) => Math.max(0, height(x, z));
   /* heaps the plough left, and drifts in the corners */
   for (const [x, z, w, d, h, ry] of [[-6.2, 8.6, 3.2, 1.7, .75, .2], [-5.4, 11.5, 1.8, 2.6, .5, .1], [6.1, 8.2, 2.2, 3, .65, .2], [5.6, 14.6, 1.7, 2.6, .5, 0], [-13.8, 5.2, 3.4, 3, .7, 0], [13.6, 10.6, 4.2, 3, .75, .4], [9.2, 14.8, 3.6, 2, .55, 0], [-9.4, 14.4, 3.8, 2, .6, 0], [7.4, -9.4, 2, 1.4, .6, .2], [-1.1, -9.2, 1.5, 1, .55, 0], [-6.4, -8.4, 1.6, 1.2, .6, .4], [15, 4.6, 3, 3.4, .8, 0], [9.6, 4.9, 2, 1.6, .5, 0], [-14.6, 1, 2.4, 3, .8, 0]]) heap(b, x, z, w, d, h, { ry, y: H(x, z) - .05 });
@@ -161,4 +161,4 @@ function clutter(b) { prints(b, [[-.6, 17], [-.2, 11], [-1.4, 5], [-2.2, 0], [-3
   for (const [x, z, s] of [[-6, -2.6, 1], [-6.7, 7.4, 1.1], [7, 7.2, 1], [5.9, 13.7, .8], [-12.6, 14.6, 1.2], [9.4, 1.2, .9], [-5.1, 13, .8]]) berries(b, x, H(x, z), z, s);
   /* behind the present: whoever tore the back open hung every lantern they could find */
   b.box(.16, 3.6, .16, OLD, { at: [-5.6, 1.7, -13.4], rot: [0, 0, -.12], bevel: .03 }).box(2.6, .13, .13, OLD, { at: [-4.3, 3.3, -13.4], rot: [0, 0, .12], bevel: .03 }); [[-4.9, 2.55], [-4.3, 2.2], [-3.7, 2.75], [-3.2, 2.4]].forEach(([x, y], i) => { b.tube([[x, 3.3, -13.4], [x, y + .3, -13.4]], .015, 0x3a3044, { sides: 3, seg: 1 }); lantern(b, x, y, -13.4, .95 + i % 2 * .3); });
-  bulbs(b, [[-6.4, 2.6, -11.6], [.2, 2.9, -12.2], [-6.4, 2.7, -14.6], [.2, 2.9, -15.6], [-6.4, 2.7, -17.2]], { sag: .22, gap: .6 }); }
+  bulbs(b, [[-6.4, 2.6, -11.6], [.2, 2.9, -12.2], [-6.4, 2.7, -14.6], [.2, 2.9, -15.6], [-6.4, 2.7, -17.2]], { sag: .22, gap: .6, round: !low }); }
