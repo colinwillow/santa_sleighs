@@ -1,1 +1,1 @@
-{ "id": "hill-bank", "name": "SNOW BANK, 6 M", "kind": "PROPS", "side": "any", "size": 6, "state": "wip", "note": "rock and snow on the 6 m grid; closes a view" }
+{ "id": "hill-bank", "name": "SNOW BANK, 6 M LENGTHS", "kind": "PROPS", "side": "any", "size": 6, "state": "done", "note": "rock and snow on the 6 m grid; closes a view" }
