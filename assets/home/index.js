@@ -11,7 +11,7 @@ import { present, pile, rug, curtains, picture, photos, shelf, stack, plant, tv_
 import { room } from './room.js';
 import { bed, chest, nightlight, closet, mobile } from './child.js';
 import { bedroom } from './bedroom.js';
-import { stool, train_engine, train, cellar, washer, letter } from './odds.js';
+import { stool, train_engine, train, cellar, washer, letter, stairs, bulge } from './odds.js';
 const SET = {
   title: 'Home', indoor: true, plates: 'plates.webp',
   items: [
@@ -83,6 +83,8 @@ const SET = {
     { id: 'cellar_door', name: 'Cellar door, light under it', tags: ['opens', 'light', 'scare'], size: [1.06, 2.02, .4], build: cellar },
     { id: 'washer', name: 'Washing machine that walks', tags: ['kitchen', 'opens', 'moves'], size: [.66, 1.1, .8], build: washer },
     { id: 'letter', name: 'Letter to Santa with magnet', tags: ['kitchen', 'small', 'read', 'wall'], size: [.21, .21, .04], build: letter },
+    { id: 'stairs', name: 'Stairs, narrow', tags: ['room', 'climb'], size: [2.8, 4.9, 1.1], build: stairs },
+    { id: 'chimney_bulge', name: 'Chimney bricks that bulge', tags: ['climb'], size: [1.3, 1.8, 1.1], build: bulge },
     { id: 'bedroom', name: 'Child\'s bedroom, open', tags: ['room'], size: [3.9, 2.6, 3.8], build: bedroom, opt: { open: 1 } },
     { id: 'bedroom_closed', name: 'Child\'s bedroom, all walls', tags: ['room'], size: [3.9, 2.6, 3.8], build: bedroom },
     { id: 'living_room', name: 'Living room and kitchen, open', tags: ['room'], size: [8.9, 2.7, 5.3], build: room, opt: { open: 1 } },

@@ -109,8 +109,11 @@ export function place(S, A, x, z, yaw = 0, o = {}) {
 }
 
 // Once a frame, after Santa and the camera have moved, for everything that stands in the street: list = the assets, P = Santa (pos, vel), eye = the camera's position.
-// Walls of a room the camera stands behind go away (see.js), no snow falls while he is in a room, and what he runs against answers (bump). Gives back true while he is in a room.
+// Walls of a room the camera stands behind go away (see.js), the street's own things and the falling snow are gone while he is in a room, and what he runs against answers (bump). Gives back true while he is in a room.
 export function among(S, list, P, eye, dt) {
   let room = false; for (const A of list) { if (A.see?.(eye, P.pos)) room = true; A.bumps?.(P, dt); }
-  const f = S.falling ||= S.scene.children.find(m => m.isPoints && m.renderOrder === 4) || {}; f.visible = !room; return room;
+  const f = S.falling ||= S.scene.children.find(m => m.isPoints && m.renderOrder === 4) || {}; f.visible = !room;
+  // the street's own things (all that street() built, up to its snowman; not the road, not the sky) are off the stage meanwhile. Off the stage, not `visible`: the street switches that itself every frame
+  const own = S.own ||= S.man ? S.scene.children.slice(0, S.scene.children.indexOf(S.man) + 1).filter(m => m !== S.road && m.material?.side !== T.BackSide && m.renderOrder !== 3 && !m.isPoints) : [];
+  if (S.indoors !== room) { S.indoors = room; if (room) S.scene.remove(...own); else S.scene.add(...own); } return room;
 }
