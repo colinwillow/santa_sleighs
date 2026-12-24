@@ -80,3 +80,5 @@ OPTIONS > NEW HOUSES (`santa.newhouses`, on by default, a change counts from the
   NO Rapier body (`FRX.fixed` = undefined); with 6600 hulls on one fixed body, removing one cost 18 ms in that frame. `?nhprof=1` keeps the worst frames, split by step, in `JAX.nhp.worst`.
 - The dark house stands beside burning barrels: they (and blasts of dying enemies) can bring it down with nobody aiming at it.
 - Testing: only ONE `tools/houses_game.mjs ... stay` per out folder; send `quit` and wait until it is gone, else two browsers answer in turn.
+- **FRONT BURSTS OPEN** (somebody comes out, the house stays up): in a place, with the houses' own solver, `A.play('FRONT')` or `A.front(halfWidth, height)` on what `house.js` returns (gives the doorstep `[x, y, z]` in the
+  house's metres); in the live street `nhFront(H)` (H from `NHS.placed`) gives `{ at, dir }` in the world, goes over the net like a hit, and he can walk in after it. `REBUILD` puts it back.

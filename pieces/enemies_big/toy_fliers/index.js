@@ -1,25 +1,10 @@
 // THE TOY PLANE and THE BAD BAUBLE: the bodies of the game's two small fliers (04_enemies wasps, 04b flyers). Those parts of the game know a model by the NAMES of its pieces: they flap, curl,
 // swing the arms, hang a bomb in the claws and throw every piece about when it dies. So plane() and bauble() give a scene with exactly those names and pivots; nothing else in the game had to change.
 // One material for both, on the big enemies' paint sheet (no texture of its own). The swatch and its brightness ride in the uv, because the game's merges keep only position, normal and uv.
-import { THREE, M, Rig, expose } from '../_lib/rig.js';
-import { tex } from '../../_kit/kit.js';
-const PI = Math.PI, MINT = 16, AMBER = 17;
-
-const RAMP = (() => { const t = new THREE.DataTexture(new Uint8Array([90, 165, 230, 255]), 4, 1, THREE.RedFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
-/* the paint, put on a material (a clone loses it: call it again) */
-export function paint(m) { if (m.userData.toyPaint && m.onBeforeCompile.toy) return m; m.userData.toyPaint = 1; m.userData.noAccent = 1; m.userData.glowP = 1; const f = m.onBeforeCompile = s => {
-    s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `vec3 toyP, toyL = vec3(0.); { float c = floor(vMapUv.x / 100.), b = floor(vMapUv.y / 100.) * .1; vec2 g = vMapUv - vec2(c, floor(vMapUv.y / 100.)) * 100. - 50., f = abs(fract(g * .5) * 2. - 1.);
-      if (c > 15.5) { toyP = c > 16.5 ? vec3(1., .55, .16) : vec3(.03, .72, .27); toyL = toyP * 1.15; } else { if (c == 10.) { bool r = fract(g.x + g.y) < .5; c = r ? 1. : 9.; }
-        vec2 u = (vec2(mod(c, 4.), 3. - floor(c / 4.)) + (8. + f * 240.) / 256.) * .25; toyP = b * textureGrad(map, u, dFdx(g) * .234, dFdy(g) * .234).rgb; toyL = toyP * .3; } diffuseColor.rgb *= toyP; if (!gl_FrontFacing) diffuseColor.rgb *= .35; }`)
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = totalEmissiveRadiance * (.35 + toyP) + toyL;'); };
-  f.toy = 1; m.customProgramCacheKey = () => 'toyflier'; return m; }
-let MAT = null; const mat = () => MAT ||= paint(new THREE.MeshToonMaterial({ gradientMap: RAMP, map: tex(new URL('../_lib/sheet.webp', import.meta.url).href), side: THREE.DoubleSide }));
-
-/* pieces are drawn with the rig's shapes; here each becomes a plain geometry of its own, about its pivot */
-function shop() { const rig = new Rig(31), G = {}; return { part(name, f) { const n0 = rig.nv, i0 = rig.i.length, P = rig.part(name); f(P); const n = rig.nv - n0, g = new THREE.BufferGeometry(), uv = new Float32Array(n * 2);
-    for (let i = 0; i < n; i++) { const k = n0 + i, l = Math.max(rig.c[k * 3], rig.c[k * 3 + 1], rig.c[k * 3 + 2]); uv[i * 2] = rig.t[k * 3] + rig.t[k * 3 + 2] * 100 + 50; uv[i * 2 + 1] = rig.t[k * 3 + 1] + Math.round(Math.min(4, l) * 10) * 100 + 50; }
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(rig.p.slice(n0 * 3)), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(rig.n.slice(n0 * 3)), 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(rig.i.slice(i0).map(v => v - n0)); return G[name] = g; }, G }; }
-const node = (o, name, at = [0, 0, 0]) => { o.name = name; o.position.set(...at); return o; };
+import { THREE, M, expose } from '../_lib/rig.js';
+import { MINT, paint, mat, shop, node } from '../_lib/toykit.js';
+export { paint };
+const PI = Math.PI;
 
 // THE TOY PLANE: a tin biplane, nose +z, about 1 m, its middle at y .5. Bones thorax (the fuselage), head (the pilot, a sock with goggles), abdomen (the tail, it curls before a dive)
 export function plane() { const S = shop(), iron = { m: M.iron, gain: 2 };
