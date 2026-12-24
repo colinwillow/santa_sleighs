@@ -133,3 +133,10 @@ One draw (two with ink), 8,400 triangles, no new texture (the paint sheet of the
 
 **What walks out** was the pink crab robot. Same body, repainted: `models/enemies/toy_crab.glb` (cranberry, brass, mint eyes; 80 KB instead of 200). `spider_walker.glb` is the file it was painted from: not loaded any more, kept as the source.
 Tested headless: door opens, one comes out, the boiler takes a hit, blows, the treasure appears. Not tested: a phone, co-op.
+
+## Live: the bauble nest (number 6, Dec 24)
+Picture: `images/feedback/push/enemies_big/nest-live.jpg`. Piece `pieces/enemies_big/bauble_nest`, live part `src/12pg_nest.js` (table `BNEST`).
+
+Every floating hive wears it. `05d_hive.js` still runs the drifting, hatching, landing on it, the grenade through the open top, the fall and the loot. The four thrusters became **four balloons**: same count, same 8 health each, but they hang about 5 m higher and are a bigger target (`hr` 1.25 m instead of .9; the auto aim too). Hit: it sags and flickers. Burst: cloth flies, its rag hangs over the rim, the bauble lists to that side and sinks. All four gone: it falls and lies there with its lights out. Bar BALLOONS, banner BAUBLE NEST DOWN.
+One draw (two with ink), 8,400 triangles, no new texture. Far version from 40 m, not drawn beyond 170 m.
+Tested headless: hatch, hit, burst, list, fall, loot. Not tested: a phone, co-op, landing on it since the balloons came (the ropes do not block).
