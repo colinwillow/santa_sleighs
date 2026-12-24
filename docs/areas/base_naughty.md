@@ -12,17 +12,17 @@ Triangles: body HIGH / LOW, then what HIGH really draws with its ink outline.
 
 | id | what | moves | triangles, draws | in a fight |
 |---|---|---|---|---|
-| base-greatstove | the heart: a belt feeds stolen presents to a mouth that chews. `look(point)`: it stares at the nearest player; brows, chewing and heat rise with damage | CHEW ROAR HURT BLOW MEND | 10.0k / 8.3k, 16.7k, 4 | 15 hits: gauge pipe, stack, then the lid goes up and 4 presents come out (`state.dead`). ROAR: 1.5 s of mint fire about 5 m straight ahead, warned .7 s before. Trunks on the right: steps (.52 each) to a gallery at 1.65 m |
-| base-presentcage | loot under a bent street lamp on a winch | SWING LOWER CUT OPEN DRAG MEND | 9.9k / 8.5k, 16.1k, 3 | 3 hits on chain or winch: it drops in half a second (`state.falling`: crushes). 3 on the grounded cage: lock off, presents out. `tow([x, y, z])` every frame drags it on sledge runners, `tow(null)` lets go; its solid is the last in `solids` |
-| base-coalrail | track tiles and a train that runs by itself (2.6 m/s, 1 uphill, 3.8 down) | SWITCH TIP STOP MEND | 13.1k / 11.6k for 11 tiles + train, 20.8k, 5 | 4 hits stop the engine for 3 s. 3 hits tip a cart; empty it is a seat behind iron (`carts[i].seat`, `.vel`, `.empty`). `ram()` = plough position, direction, speed. Hit the lever: the switch turns. Raised track is walkable |
-| base-doorgate | gate of seven stolen front doors | KNOCK OPEN SHUT MEND | 5.8k / 5.2k, 8.6k, 2 | opens in 4.4 s in the wrong order, the red door falls outwards on whoever stands there. 3 hits knock out ONE door: a hole to slip through. Hitting the bell = KNOCK |
-| base-wallplanks | fence wall, ledge at 1.55 m behind it | BREACH MEND | 3.3k / 3.0k, 5.1k, 2 | 4 hits on the middle boards: a way through, 1.5 m |
-| base-wallhouse | half a house in the wall | BREACH MEND | 4.1k / 4.0k, 5.6k, 3 | 4 hits on the boarded doorway; porch roof at 2.07 m is a ledge outside |
-| base-wallcorner | corner with a stump turret, two mint eyes | none | 2.7k / 2.4k, 4.1k, 2 | arms to -x and -z, outside +x +z |
-| base-crookedtower | shed on bedroom on boiler | ALARM MEND | 5.7k / 5.1k, 8.8k, 3 | decks at 1.6 and 3.26 m, jump by jump; 3 hits shoot the siren off |
+| base-greatstove | the heart: a belt feeds stolen presents to a mouth that chews. `look(point)`: it stares at the nearest player; brows, chewing and heat rise with damage | CHEW ROAR HURT BLOW MEND | 9.2k / 7.6k, 15.6k, 4 | 15 hits: gauge pipe, stack, then the lid goes up and 4 presents come out (`state.dead`). ROAR: 1.5 s of mint fire about 5 m straight ahead, warned .7 s before. Trunks on the right: steps (.52 each) to a gallery at 1.65 m |
+| base-presentcage | loot under a bent street lamp on a winch | SWING LOWER CUT OPEN DRAG MEND | 8.6k / 7.7k, 12.6k, 3 | 3 hits on chain or winch: it drops in half a second (`state.falling`: crushes). 3 on the grounded cage: lock off, presents out. `tow([x, y, z])` every frame drags it on sledge runners, `tow(null)` lets go; its solid is the last in `solids` |
+| base-coalrail | track tiles and a train that runs by itself (2.6 m/s, 1 uphill, 3.8 down) | SWITCH TIP STOP MEND | 12.2k / 11.0k for 11 tiles + train, 18.7k, 5 | 4 hits stop the engine for 3 s. 3 hits tip a cart; empty it is a seat behind iron (`carts[i].seat`, `.vel`, `.empty`). `ram()` = plough position, direction, speed. Hit the lever: the switch turns. Raised track is walkable |
+| base-doorgate | gate of seven stolen front doors | KNOCK OPEN SHUT MEND | 5.3k / 4.7k, 8.1k, 2 | opens in 4.4 s in the wrong order, the red door falls outwards on whoever stands there. 3 hits knock out ONE door: a hole to slip through. Hitting the bell = KNOCK |
+| base-wallplanks | fence wall, ledge at 1.55 m behind it | BREACH MEND | 2.9k / 2.7k, 4.4k, 2 | 4 hits on the middle boards: a way through, 1.5 m |
+| base-wallhouse | half a house in the wall | BREACH MEND | 3.7k / 3.6k, 5.2k, 3 | 4 hits on the boarded doorway; porch roof at 2.07 m is a ledge outside |
+| base-wallcorner | corner with a stump turret, two mint eyes | none | 2.6k / 2.4k, 3.9k, 2 | arms to -x and -z, outside +x +z |
+| base-crookedtower | shed on bedroom on boiler | ALARM MEND | 5.2k / 4.6k, 8.1k, 3 | decks at 1.6 and 3.26 m, jump by jump; 3 hits shoot the siren off |
 | base-chimneytunnel | fallen factory chimney | COUGH | 3.5k / 2.9k, 5.9k, 3 | run through (2 m high), jump out of the hole, or walk on top (2.36 m). A hit: 2.5 s of soot |
-| base-bulbgraveyard | twelve big dead bulbs | WAKE SLEEP POP MEND | 6.4k / 5.5k, 9.7k, 2 | cover of .9 to 1.8 m; one shot pops one |
-| base-naughtyoutpost | all of it, 30 x 30 m | ROAR OPEN CUT CAGE ALARM KILL STOVE MEND | 119k seen from above, 39 | see below |
+| base-bulbgraveyard | twelve big dead bulbs | WAKE SLEEP POP MEND | 4.5k / 3.9k, 6.4k, 2 | cover of .9 to 1.8 m; one shot pops one |
+| base-naughtyoutpost | all of it, 30 x 30 m | ROAR OPEN CUT CAGE ALARM KILL STOVE MEND | 118.7k with everything in view, 45 | see below |
 
 ## The rail kit
 `import { railway } from '../coal_rail/index.js'` or `make({ rail: { tiles, carts, start } })`. A tile: `{ at: [cx, cz], from: 'W', to: 'E' }`, sides N (-z) S (+z) E (+x) W (-x). `alt` = a switch out, `join` = a second way in, `h` = height, `rise` = ramp (works in curves too, 1.5 per cell is the most). One way only, and it must close to a loop: at a loose end the train just stops.
