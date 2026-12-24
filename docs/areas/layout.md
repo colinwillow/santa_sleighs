@@ -144,3 +144,15 @@ Picture: `images/feedback/push/layout/round.webp`. Through the arch, SUBURB STRE
 - **The sign** `layout-round-sign`: no words, no texture sheet, 6.7k triangles; KIT places it beside the arch.
 - The sleigh: CALL works in the street (12ph, VEHICLES), presents drop from it. `RND.sent` = people sent home by balloon (HANDS ON), on the end panel when above 0.
 - Next: panes of the red and the ginger house stay red while held (HOUSES asked); smoke is weak from afar; tune times and crews after Colin has played.
+
+## THE STREET IS THE WORLD NOW (Dec 24, Colin: only the controller comes from the other game)
+Picture: `images/feedback/push/layout/street_world.webp`.
+- **No gate, no edge.** The suburb's road (`LONG` in suburb.js) leads on at both ends, round a bend, past a farmhouse or two between field fences, to where the snow has come down. `r` / `LINE` is still the stretch with the houses: all numbers along the street stay valid.
+- **The land**: `roads/land.js`, `landParts(root, { box, ways })`: snow that rolls into hills out to 620 m, woods, 13 cottages with light, the roads running on. Same painted snow as the street, tinted into the haze; nobody walks there. `api.ownField` keeps KIT's own field away.
+- **No words on the screen**: warm window = present, green window + a door nailed up that rattles and knocks = bomb; a star turns over every chimney that waits while he carries a present; end panel with icons only. The arrow of the first wave has no text.
+- PLC.cur.lo / hi is now 562 x 177 m; the camera's cell grid in 12pa (0.5 m) is about 11 MB for that. It must not grow with the neighbourhood (KIT).
+
+## THE NEIGHBOURHOOD: the plan (waiting for Colin's word)
+Picture: `images/feedback/push/layout/world_plan.webp`; numbers and check: `python3 pieces/layout/plans/world.py` (metres; the suburb stretch lies exactly where it is built).
+One ring road, about 1.8 km: suburb (start) -> old town up the east side -> high road over the hill (+10 m) -> hairpin down -> pond and tree farm -> suburb. A lane with school and back gardens off the old town. The finished places each have their door on a street; Santa's workshop stands on top, seen from everywhere. Houses close together in the old town, thin on the hill, woods in the middle and all round.
+Order of building, one joint at a time: 1. east corner + old town, 2. pond and tree farm + hairpin, 3. high road closes the ring, 4. the lane.

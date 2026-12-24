@@ -8,6 +8,7 @@
 - **Everything he SEES or MEETS is Santa's own, designed from Christmas and from Colin's ideas:** world, streets, enemies and how they arrive, buildings, objectives, HUD, menus, effects.
 - **A re-skin does not count.** Never take a Cyanide thing and give it a Christmas model with the same place, rules and loot. Remove it. If the game then needs something there, design it new: what is it in Santa's story, what does it do, why is it fun?
 - The test before building: would this exist if Cyanide had never been made? If not, don't.
+- **No helper messages** (Colin, Dec 24: "I don't like random text ... I don't need those little helper messages"). No tips, toasts or "HOLD X = Y" on the screen, ever. If something isn't clear without words, the design has to show it: a picture, a light, a sound, a movement. If something really must be explained in words, it lives IN the game (his): a little helper character who tells you, or something you read there, like a letter or a sign.
 - **The Cyanide city is not our world.** The game's world is our own snowy neighbourhood. Nothing new is placed in the old city. No ground grid, no neon roads, no hives, no POWER CORE.
 
 Santa Slays v2 uses the engine of **Cyanide** (`colinwillow/jax`, public: `GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 https://github.com/colinwillow/jax`). Read `HANDOVER.md` for the engine side.
