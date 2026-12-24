@@ -1,0 +1,4 @@
+// node pieces/corner/place/text.mjs '<link or text from the share button>' name  writes layouts/name.json;  node pieces/corner/place/text.mjs name  prints the link part of layouts/name.json
+import { readFileSync, writeFileSync } from 'fs'; import { fileURLToPath } from 'url'; import { fromText, toText, toJSON, fromJSON } from './layout.js';
+const [a, n] = process.argv.slice(2), f = x => { if (!/^[\w-]+$/.test(x)) throw new Error('letters, digits, - and _ only'); return fileURLToPath(new URL(`../../../layouts/${x}.json`, import.meta.url)); };
+if (n) { const L = fromText(a); if (!L) throw new Error('not a layout'); writeFileSync(f(n), toJSON(L)); console.log(`layouts/${n}.json`, L.things.length, 'things'); } else { const L = fromJSON(JSON.parse(readFileSync(f(a), 'utf8'))); console.log(`street.html?place=1${L.empty ? '&empty=1' : ''}#layout=${toText(L)}`); }
