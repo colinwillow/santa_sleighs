@@ -52,6 +52,7 @@
 07e_cover
 07f_stepglide
 07h_stocky
+07i_lod
 08_select
 08e_chamber
 08f_chamber_snow
