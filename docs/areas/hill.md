@@ -6,9 +6,10 @@
 | hill-treefarm (PLACES) | 30 x 30 m | 88k HIGH | 17 | LOOK AWAY, LOOK BACK, SHAKE THEM ALL, THROUGH THE NETTER, BACK IN LINE |
 | hill-skilift (PLACES) | 24 x 36 m, ledge 5.2 m | 76k HIGH | 13 | KICK THE ENGINE, SOMETHING HEAVY GOES DOWN, THE BAD CHAIR, SHOOT ONE DOWN, HANG THEM BACK |
 | hill-sledrun (PLACES) | 24 x 42 m, 7 m of fall | 79k HIGH | 12 | SEND ONE DOWN, RIDE IT WELL, SEND TWO, TAKE THE PRESENT, BACK TO THE TOP |
+| hill-icecave (PLACES) | 24 x 30 m, roof 8 m | 40k HIGH | 10 | SHOOT ONE DOWN, THE BIG ONE, MAKE A NOISE, BREAK THE WATER, FREEZE AGAIN |
 | hill-pine | 2.7 / 6 / 8.6 m | 25k for three, inked | 11 | KICK, SHOOT THE TOP, FELL, SNOW AGAIN |
 | hill-rock, hill-drift, hill-deadtree | 4 / 5.4 / 6 m | 9k / 9k / 14k | 9 to 11 | snow slab comes off / each shot takes a bite / sheds snow, falls the way it leans |
-| hill-bank (wip) | 6 m on the grid | 22k | 8 | rock and snow wall, lets snow go. Still looks like a tombstone alone; fine in a row |
+| hill-bank | 6 m lengths on the grid | 12k for two | 7 | rock and snow wall that closes a view, lets snow go. Use two or more in a row, same `h` |
 
 ## The frozen pond: the rule
 **It comes to knocking.** Shots, landings and heavy steps on the ice add up at a spot (they fade in seconds). About three shots near one spot wake the brass pike; it swims there, the light under the ice grows for 1 to 2 s, and it leaps through whoever stands there. People walking or running do not wake it, a 600 kg brute does. The bell on the jetty calls it to be FED instead: it rises, opens its mouth for 6 s, a present lies on its tongue. A fresh hole freezes over after about 30 s, the floes drift home. Clues: the glow in the fishing hole IS its furnace; one line of prints goes to the hole and none come back; slippers by the door, three boots on a rail; the fish-bone sign.
@@ -28,7 +29,7 @@ How to tell one: the iron stand under it, a blank grey tag instead of a red one,
 Fight use: rows are cover that falls (a real tree felled onto a fake hurts it); the NETTER by the south mouth throws whoever steps in at the wide end across the field onto the stacked sledge (2.4 m up), the look-out over all rows.
 
 For the game:
-- `tick(dt, bodies)`: a body may carry `look: [x, z]` (camera direction for players). Without `look` a body sees nothing, so the fakes walk: give it to real players only. Sight = 26 m, about 52 degrees each side; trees do not block it.
+- `tick(dt, bodies)`: a body may carry `look: [x, z]` (camera direction for players). A body without `look` within 9 m of the drawing camera looks where the camera looks (so walk mode works); any other body without it sees nothing. Sight = 26 m, about 52 degrees each side; trees do not block it.
 - `fakes` = live list { x, z, st: STAND | STEP | OPEN | DEAD, hp }; treat as moving solids, radius 0.6. Not in `solids`.
 - `onEvent`: step, unfold, bite { x, z, r, dmg, dir }, clang, down { left }, clatter, timber, launch { who, from, vel, g, t, to }. The piece does not move bodies: the game flies `who` with `vel` and `g` (lands after `t` = 1.75 s).
 - `hit`, `blast`, `height`, `play('BACK IN LINE')` to reset. Mouths: S 12 m (x 3), W 6 m (z -6), E 6 m (z 6).
@@ -57,6 +58,22 @@ For the game:
 - Mouths: S 12 m (x 5), E 6 m (z 12), W 6 m (z 9). The ice crosses in front of the west mouth.
 - Sounds needed: runners on ice (loop), wood thump, crowd-less bell, winch loop.
 
+## The icicle cave: the rule
+**Shoot it and it falls on whoever stands under it.** 19 icicles (2 to 4 shots) and THE BIG ONE (9 shots; it groans at every hit). Long ones stay stuck in the floor as cover for 14 s, short ones burst; after a while a new one slides out of the rock. Noise counts: an explosion makes everything near tremble and the weak ones let go.
+Amber light glows through a frozen waterfall at the back. Break it column by column (about 4 shots each, 24 for all six, a broken one weakens its neighbours) or drop the big one beside it, which breaks all six. Behind it: somebody's camp, the stove still warm, a present, prints that lead out of the back door, which is now a third way in and out.
+Fight use: a ledge (2.6 m, ramp from the south) on the east side; whoever chases you walks under the roof.
+
+For the game:
+- `over(x, z, R)` = the hanging icicle above a point: { aim: [x, y, z], hp }: aim assist and bots can use it. `icicles` and `water` are live lists.
+- `ceil(x, z)` = height of the roof, for the camera and for bullets. The roof (`name: 'roof'`) only shows its inside, so a camera above looks in; keep a third-person camera under `ceil - 0.4`.
+- `solids` holds stuck icicles and the water columns with `gone` true / false: check `gone` every frame.
+- `onEvent`: crack { x, z, t, big } (t = seconds until it lands: show the warning), fall, stab { x, z, r, dmg, big }, groan, break { left }, quake, shatter, taken. `hit`, `blast`, `shock(x, z, R, dmg)`, `take()`.
+- Mouths: S 12 m (x 0), W 6 m (z 3), N 6 m (x 3, shut until the water breaks).
+- Sounds needed: ice crack, whistle of the fall, glass burst, deep groan for the big one, drip.
+
+## Characters in these places
+Every place returns `light(model)`: `const undo = piece.light(hero)` when somebody walks in, `undo()` when they leave (same call as INTERIORS). It uses the place's own live lamps, a soft fill and a rim. One shader build per material the first time: do it at load. The not-tree is one creature with ENEMIES' big-tree-lurker: farm coat here (6 points), town coat there (12 points), same rule.
+
 ## The nature kit: `pieces/hill/_nature.js`
 ```js
 import { art, World, Nat, Grove, Bits, rock, drift, deadTree, berries, ground, quilt, icicles, smoke, L } from '../../hill/_nature.js';
@@ -75,10 +92,11 @@ Kinds: TALL, BROAD, YOUNG, FAR (back row, no ink, no shadow). Eight tiles in one
 - Equal ice plates looked like paving; uneven ones with broken rims do not. Mushroom snow caps on rocks: smaller, tilted.
 
 ## Not checked
+- Icicle cave: phone, in the game, LOW, a third-person camera under the roof.
 - Sledding run: phone, in the game, LOW, steering by a real thumb (tested with scripted riders).
 - Ski lift: phone, in the game, LOW, a real body riding (tested with a stand-in that is moved with the seat).
 - Tree farm: phone, in the game, LOW, real bodies walking between the rows (paths between trees are about 1 m wide at the narrow rows).
 On a phone. In the game. LOW quality only loads less ink and a coarser ground, no numbers taken on a device.
 
 ## Next
-Icicle cave; the bank.
+All five places are in. Open: a second look at each place once somebody has walked them.

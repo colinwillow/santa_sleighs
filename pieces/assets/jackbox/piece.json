@@ -1,0 +1,9 @@
+{
+ "id": "asset-jackbox",
+ "name": "THE JACK-IN-THE-BOX",
+ "kind": "MACHINES",
+ "side": "nice",
+ "size": 2.6,
+ "state": "done",
+ "note": "way to move: step on the lid or hit it: the crank turns, the lid flies open and the spring throws you"
+}
