@@ -45,3 +45,8 @@ PROPS: no more draws. One picture sheet more on the GPU (`surfaces/main`, 28 MB 
 
 ## Still from the old game (seen, not touched)
 The computer on the yellow stand, the dark arrival disc with pink and cyan lamps, the light barrels, the cyan ring under an aimed foe, combo letters (pink / cyan), spiky grass, the glassy ball. The dark band at the foot of the mountains is the old floor disc.
+
+## Seen while taking the pictures, not from this change
+- Phone upright, at the start: the camera stands inside the parked sleigh and it fills the screen until Santa has walked a few metres.
+- Since the merge at build 239, small black specks hang in the upper sky, in both looks. Not looked into.
+- The sheet: the three wide views were taken one build before the upright ones; NOW is shown with PROPS OLD.
