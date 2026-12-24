@@ -49,7 +49,7 @@ function WORLDSPOT(id, o = {}) { if (!HOMEW || !PLC.home) return null; let S = H
   S = { x: hit[0], y: HOME.y, z: hit[1], yaw: q && q[3] != null ? q[3] : hit[1] > 0 ? Math.PI : 0, r }; HSPOT.used.set(id, S); hmClear(S.x, S.z, r); return S; }
 
 // ---- made once, behind the loading picture
-function homeMake() { if (!HOMEW || PLC.home) return Promise.resolve(); return HOME.busy ||= (async () => { const P = PLACES.find(p => p.id === HOME.id), L = await plcMake(P, new THREE.Vector3(0, 0, 0)), A = L.A, f = A.height; L.world = true; L.exits = []; A.height = (x, z, y) => hmOwn(x, z) ? f(x, z, y) : hmLand(x, z); L.f0 = f; PLC.home = L; L.in = true; L.X.root.visible = true; L.H.updateMatrixWorld(true); plcSolids(L); if (A.time) A.time('');   /* the game's own night sky (00c) is the same one */
+function homeMake() { if (!HOMEW || PLC.home) return Promise.resolve(); return HOME.busy ||= (async () => { const P = PLACES.find(p => p.id === HOME.id), L = await plcMake(P, new THREE.Vector3(0, 0, 0)), A = L.A, f = A.height; L.world = true; L.exits = []; A.height = (x, z, y) => hmOwn(x, z) ? f(x, z, y) : Math.max(hmLand(x, z), f(x, z, y)); L.f0 = f; PLC.home = L; L.in = true; L.X.root.visible = true; L.H.updateMatrixWorld(true); plcSolids(L); if (A.time) A.time('');   /* the game's own night sky (00c) is the same one */
   hmLandMake(); hmLandAt(L.spawn[0], L.spawn[2]); HOME.land.G.visible = false; homePut(); })().catch(e => { HOME.busy = null; pcErr('home', e); }); }
 /* the guns that lie ready: they were counted from the old start, looking north */
 if (HOMEW) for (const g of LOAD.start) { const f = g[2] + 67, s = g[1]; g[1] = SLICE.spawn[0] + f + 3; g[2] = Math.max(-4.4, Math.min(4.4, s)); }

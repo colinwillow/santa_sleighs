@@ -7,7 +7,8 @@ Held houses have a BROKEN green bulb (another shape, for whoever can't tell the 
 `scKeep(x, y, r)` moves a mark out from under the string of lights; the hook star (05zzb) uses it too.
 **Riding** (`body.scride`): the present / bomb switch stands where the gun is on foot, sleigh and get-off on the left. The ring to climb on (05q `bikeprompt`) keeps its size, glass and gold. **Fuel** (09 `#fuel`) = a candle beside the milk. **A friend out of sight** (11b) = Santa's hat at the edge with a gold tip; red = down.
 **Checked, Dec 24**: seven phone sizes from 375 to 430 wide, both directions, with a notch (nothing cut off, nothing on top of anything); a round from start to end (39 looks, every bulb, the hat and the moon right), out of time, again; the ride (call, climb on, autopilot, pause, get off); two games in one round: `node tools/screen_mp.mjs [folder]`.
-Still open: in co-op the menu stops only the game it is opened in; if that is the host (the lowest number decides the round), no house wakes and no door opens for the others until the host plays on. The skates button's drawing (roller skates, not ice skates).
+**The menu with two or more players** (`pmTick`, 08_select): the world runs on behind it; `PAUSE.menu` = the menu is open, `PAUSE.on` = the world stands still (alone only). His stick, keys and mouse do nothing meanwhile, and he takes no damage for `PMSAFE.max` 10 s; that time fills again at a quarter of a second per second of play, so opening it again is no hiding place. He can still be pushed. A menu open while a friend joins or leaves switches by itself.
+Still open: the skates button's drawing (roller skates, not ice skates).
 ## The plan
 Picture: `images/feedback/push/hud_plan.webp` (landscape and portrait at true size, close-ups below). Built as drawn.
 - **Health**: a small bottle of milk, top left (20 x 47 px). It empties; under a quarter the milk turns pink and the glass cracks.
