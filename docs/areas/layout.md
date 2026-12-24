@@ -156,3 +156,12 @@ Picture: `images/feedback/push/layout/street_world.webp`.
 Picture: `images/feedback/push/layout/world_plan.webp`; numbers and check: `python3 pieces/layout/plans/world.py` (metres; the suburb stretch lies exactly where it is built).
 One ring road, about 1.8 km: suburb (start) -> old town up the east side -> high road over the hill (+10 m) -> hairpin down -> pond and tree farm -> suburb. A lane with school and back gardens off the old town. The finished places each have their door on a street; Santa's workshop stands on top, seen from everywhere. Houses close together in the old town, thin on the hill, woods in the middle and all round.
 Order of building, one joint at a time: 1. east corner + old town, 2. pond and tree farm + hairpin, 3. high road closes the ring, 4. the lane.
+
+## Snow, country, first way (Dec 24)
+Picture: `images/feedback/push/layout/snow_country.webp`.
+- `roads/snow.js`: `snowMat({ low })`, ONE snow for streets, fields and hills: drifts, bare patches (not on LOW), packed snow with wheel ruts, tar only where it is worn, no pattern far away. `SNOW_MARKS` = slot for one texture of furrows and craters (WEAPONS NICE; not tried with a real texture yet).
+- `roads/country.js`: a barn with light in the loft (its roof is a stair of boxes, one can stand on it), a frozen stream with a plank bridge, a clearing with six snowmen round a lit tree. All inside the bounds of the place.
+- First way: `ROUND.guide` 'lights' (default: small lights run ahead of him to the door) or 'star' (a star over the door, `?guide=star`). The yellow arrow is gone.
+- `spots.sleigh` = [x, y, z, yaw] on the road ahead of the start.
+- Fixed: on LOW the ground further than 260 m from the camera was switched off (holes seen from the sleigh).
+- COLIN SAID YES to the ring plan, and to a frozen lake with one gigantic Christmas tree in the middle.

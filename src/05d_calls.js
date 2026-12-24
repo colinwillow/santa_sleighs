@@ -36,14 +36,14 @@ try { const o = JSON.parse(localStorage.getItem('santa.eng2') || 'null'); if (o)
 const _lA = new THREE.Vector3(), _lB = new THREE.Vector3();
 function engLos(a, b) { const d = a.distanceTo(b), n = Math.ceil(d / .45); for (let i = 1; i < n; i++) { _lB.lerpVectors(a, b, i / n); if ((_lB.y <= 0 && !ugAir(_lB.x, _lB.y, _lB.z)) || cellAt(_lB.x, _lB.y, _lB.z)) return false;
     for (const S of STATIC) if (!S.sky && _lB.x > S.min.x && _lB.x < S.max.x && _lB.y > S.min.y && _lB.y < S.max.y && _lB.z > S.min.z && _lB.z < S.max.z) return false; } return true; }
-function engEye(G) { const X = G.robot; if (X && X.root) return _lA.copy(X.root.position).setY(X.root.position.y + 3); return _lA.set(G.pos.x, G.pos.y + (G.cy || .8) + .3, G.pos.z); }
+function engEye(G) { return _lA.set(G.pos.x, G.pos.y + (G.cy || .8) + .3, G.pos.z); }
 function engAware(G, k) { const P = player, e = engEye(G), d3 = Math.hypot(P.pos.x - e.x, P.pos.y + 1.1 - e.y, P.pos.z - e.z);
   if (d3 > ENG.aware) { G._seen = 99; G._los = false; return false; }
   if (!ENG.los) { G._los = true; return true; }
   const now = clock; if (!G._losT || now >= G._losT) { G._losT = now + (1 + Math.random() * .3) / ENG.losHz; G._los = engLos(e, _lB.set(P.pos.x, P.pos.y + 1.1, P.pos.z).clone()); if (G._los) G._seenAt = now; }
   return G._los || (G._seenAt != null && now - G._seenAt < ENG.mem); }
-const engKind = G => G.robot ? 'robot' : G.centi ? null : 'walker';
-function engHome(G) { if (G.homePt) return G.homePt; const h = (G.robot && G.robot.home) || G.home; if (h) return h;
+const engKind = G => 'walker';
+function engHome(G) { if (G.homePt) return G.homePt; const h = G.home; if (h) return h;
   return G._home || (G._home = [G.pos.x, G.pos.z]); }
 function engTick() { const P = player; if (typeof GF !== 'undefined' && GF.kind !== 'flat') { for (const G of golems) G.eng = true; return; }
   const cand = new Map(), list = [];

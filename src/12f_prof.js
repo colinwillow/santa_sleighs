@@ -17,7 +17,7 @@ setTimeout(() => { if (window.JAX) window.JAX.fightKit = { cover: () => { const 
   report: () => { PROF2.on = false; const n = Math.max(1, PROF2.n), q = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length ? +s[Math.min(s.length - 1, Math.floor(s.length * p))].toFixed(1) : 0; }, avg = a => a.length ? +(a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) : 0;
     return { frames: PROF2.n, secs: +((performance.now() - PROF2.t0) / 1000).toFixed(1), cpu: { avg: avg(PROF2.cpu), p95: q(PROF2.cpu, .95), worst: q(PROF2.cpu, 1) }, frame: { avg: avg(PROF2.fr), p95: q(PROF2.fr, .95), worst: q(PROF2.fr, 1) }, over33: PROF2.cpu.filter(c => c > 33).length,
       draws: Math.round(PROF2.calls / n), ktris: Math.round(PROF2.tris / n / 1000), mx: [...PROF2.mx].map(([k, v]) => [k, +v.toFixed(1)]).sort((a, b) => b[1] - a[1]).slice(0, 10), sys: [...PROF2.sys].map(([k, v]) => [k, +(v / n).toFixed(2)]).sort((a, b) => b[1] - a[1]).slice(0, 40),
-      counts: { golems: golems.length, robots: robots.length, bots: BOT.list.length, debris: typeof debris !== 'undefined' ? debris.length : null, sparks: typeof sparks !== 'undefined' ? sparks.length : null, scene: (() => { let k = 0; scene.traverse(() => k++); return k; })() } }; } }; }, 0);
+      counts: { golems: golems.length, bots: BOT.list.length, debris: typeof debris !== 'undefined' ? debris.length : null, sparks: typeof sparks !== 'undefined' ? sparks.length : null, scene: (() => { let k = 0; scene.traverse(() => k++); return k; })() } }; } }; }, 0);
 // ---- GPU TEXTURE MEMORY (Colin, Dec 6: "the game had RESET when I came back" = iOS dropped the tab for memory). three can't list the GPU textures, so the GL
 // calls are watched: every texture's level-0 upload size (x 4/3 with mips) keyed by its WebGLTexture, labelled with what was drawing (10 CUPL.cur), dropped on
 // deleteTexture. JAX.mem() = { mb, n, top: [[label, MB]...] } -- the title vs play numbers.
@@ -269,7 +269,7 @@ setTimeout(() => { if (!window.JAX) return; window.JAX.mbBullet = (n = 3000) => 
   const t = (k, f) => { const t0 = performance.now(); for (let i = 0; i < n; i++) f(pts[i & 63]); r[k] = +((performance.now() - t0) / n * 1000).toFixed(2); };
   const S = (k, f) => { try { t(k, f); } catch (e) { r[k] = 'err ' + e.message.slice(0, 40); } };
   S('ALL', p => bulletHit(p, d, 0)); S('bot', p => BOT.list.length && botShot(p, d, 0)); S('drone', p => droneShot(p, d, 0)); S('puzzle', p => puzzleShot(p, d, 0)); S('slamp', p => slampShot(p)); S('cube', p => cubeShot(p));
-  S('centi', p => centiShot(p, 0)); S('centiB', p => centiBullet(p, d, 0)); S('sfCargo', p => typeof sfCargoShot === 'function' && sfCargoShot(p)); S('crane', p => craneAt(p)); S('prop', p => propAt(p)); S('vox', p => voxShot(p, d));
+  S('sfCargo', p => typeof sfCargoShot === 'function' && sfCargoShot(p)); S('crane', p => craneAt(p)); S('prop', p => propAt(p)); S('vox', p => voxShot(p, d));
   S('golemLoop', p => { for (const G of golems) if (G.alive && G.drop <= 0 && Math.hypot(p.x - G.pos.x, p.z - G.pos.z) < (G.r || .6) && p.y > G.pos.y && p.y < G.pos.y + (G.h || 1.6)) return 1; });
   S('static', p => { for (const b of STATIC) if (p.x > b.min.x && p.x < b.max.x && p.y > b.min.y && p.y < b.max.y && p.z > b.min.z && p.z < b.max.z) return 1; });
   r.golems = golems.length; r.static = STATIC.length; r.barrels = barrels.length; r.bullets = bullets.length; r.unit = 'us/call'; return r; }; }, 0);
@@ -321,7 +321,7 @@ setTimeout(() => { if (window.JAX) window.JAX.FXREL = FXREL; if (typeof perfRow 
 // marked never to merge again). Never: skinned / instanced / transparent / morphing parts, her, the parked jet (its own merge), enemies, pickups, bots.
 // Perf PERFORMANCE: SET MERGE ON / OFF (santa.setm); OFF undoes every merge (the old path).
 const SETM = { on: TRICKS.on && (() => { try { return localStorage.getItem('santa.setm') !== '0'; } catch (e) { return true; } })(), calm: 4, minN: 3, sets: new Map(), merged: 0, saved: 0, undone: 0,
-  skipBy: /^(addGolem|spawnRobot|botMake|lootDrop|addJetPickup|jvBuild|spawnCenti|L976)$/ };
+  skipBy: /^(addGolem|botMake|lootDrop|addJetPickup|jvBuild|L976)$/ };
 const _smI = new THREE.Matrix4(), _smR = new THREE.Matrix4();
 function smRel(R, o, out) { return out.copy(_smI.copy(R.matrixWorld).invert()).multiply(o.matrixWorld); }
 function smSame(a, b) { const x = a.elements, y = b.elements; for (let i = 0; i < 16; i++) if (Math.abs(x[i] - y[i]) > 1e-4) return false; return true; }
