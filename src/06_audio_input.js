@@ -413,7 +413,10 @@ function sfxCapRoom(set, vol) { if (!SFXW.cap) return true; const now = AC.curre
   if (same.length >= SFXW.same && !cut(same)) return false; if (SFXW.live.length >= SFXW.total && !cut(SFXW.live)) return false; return true; }
 var SFXLOG = { on: false, n: {} };   /* (2116) debug: JAX.sfxlog -- per-name call counts while .on */
 setTimeout(() => { if (window.JAX) window.JAX.sfxlog = SFXLOG; }, 0);
-function sfxSet(set, vol, r0 = .94, r1 = 1.06, at = null, big = false) { if (SFXLOG.on) SFXLOG.n[set] = (SFXLOG.n[set] || 0) + 1; if (IMPMUTE || sndLoaderQuiet()) return null; if (at) { const k = sfxFall(at, big); if (k <= .01) { SFXW.fellN++; return false; } vol *= k; } /* (1692) nothing under the play loader: its cover hides the cause (thunder, robots, the warm-up) */ if (set === 'powerup') { try { sfxVoicePickup(); } catch (e) {} try { if (typeof hbEvent === 'function') hbEvent('pickup'); } catch (e) {} } /* (870) the hero's pickup line (BRUTE / ROBOT) */ if (set === 'powerup' && RATTLE.on && SNDS.pu_chime) set = 'pu_chime'; if (set === 'pu_chime' && REAL.pickup) set = 'pu_bell'; /* (1808) the real bells */ /* (build 834) the rattle fix */ /* (pistol types, 05g) */
+/* WHERE THE SOUND COMES FROM, when the call itself doesn't say (Santa): while something is being hit or shot by somebody else, SFXAT.p is that spot, and the sound falls off with its distance like any other */
+const SFXAT = { p: null };
+function sfxFrom(p, f) { const o = SFXAT.p; SFXAT.p = p ? new THREE.Vector3(p.x, p.y, p.z) : null; try { return f(); } finally { SFXAT.p = o; } }
+function sfxSet(set, vol, r0 = .94, r1 = 1.06, at = null, big = false) { if (!at) at = SFXAT.p; if (SFXLOG.on) SFXLOG.n[set] = (SFXLOG.n[set] || 0) + 1; if (IMPMUTE || sndLoaderQuiet()) return null; if (at) { const k = sfxFall(at, big); if (k <= .01) { SFXW.fellN++; return false; } vol *= k; } /* (1692) nothing under the play loader: its cover hides the cause (thunder, robots, the warm-up) */ if (set === 'powerup') { try { sfxVoicePickup(); } catch (e) {} try { if (typeof hbEvent === 'function') hbEvent('pickup'); } catch (e) {} } /* (870) the hero's pickup line (BRUTE / ROBOT) */ if (set === 'powerup' && RATTLE.on && SNDS.pu_chime) set = 'pu_chime'; if (set === 'pu_chime' && REAL.pickup) set = 'pu_bell'; /* (1808) the real bells */ /* (build 834) the rattle fix */ /* (pistol types, 05g) */
   if (!AC) return false; if (LATEQ.on && AC.state !== 'running' && !lateqGrace()) { LATEQ.n++; LATEQ.last = set; return false; } /* (2015) a locked context never banks a one-shot to blast on the unlock */ const L = SNDS[set]; if (!L || !L.length) return false; /* an unknown set name plays nothing, never throws */ let i = Math.floor(Math.random() * L.length); if (i === SLAST[set]) i = (i + 1) % L.length; SLAST[set] = i;
   let buf = sndGet(L[i]); for (let k = 1; !buf && k < L.length; k++) buf = sndGet(L[(i + k) % L.length]); if (!buf) { SFXH.miss++; SFXH.lastMiss = set; return false; } SFXH.hit++;
   if (at && !sfxCapRoom(set, vol)) { SFXW.capN++; return false; }
@@ -549,7 +552,7 @@ function voiceHas(slot) { const p = heroVoice(), V = VOICES[p]; if (p !== 'off' 
 // decoded yet (or a hero with no files) falls back to the old set, so nothing goes silent. LAZY: the announcer + the CURRENT hero's files load (not all 250).
 // Hero key: def.vo, else VO_HERO[charId]. Slots: voicePlay's slots map through VO_SLOT -> the doc's kill / death / spawn / taunt / hurt / revive / pickup /
 // effort (+ index picks: a jump = effort 1 "hup", a kiai / finisher = effort 2 "hyah", a double jump = effort 3). A heavy hurt is the hurt line 8% lower + louder.
-const VO = { on: (() => { try { return localStorage.getItem('santa.vo') !== 'old'; } catch (e) { return true; } })(), polish: (() => { try { return localStorage.getItem('santa.vopol') !== '0'; } catch (e) { return true; } })(), loaded: {}, last: {}, annT: 0,
+const VO = { mute: true, on: (() => { try { return localStorage.getItem('santa.vo') !== 'old'; } catch (e) { return true; } })(), polish: (() => { try { return localStorage.getItem('santa.vopol') !== '0'; } catch (e) { return true; } })(), loaded: {}, last: {}, annT: 0,
   hero: { kill: 5, death: 3, spawn: 3, taunt: 3, hurt: 3, revive: 1, pickup: 1, effort: 3 },
   ann: { first: 1, double: 1, triple: 1, multi: 1, spree: 1, shatter: 1, revenge: 1, ready: 1, go: 1, fight: 1, win: 2, lose: 2, last: 2, rb_start: 1, rb_wave: 2, rb_clear: 2,
     rb_boss: 2, rb_over: 1, rar_common: 1, rar_rare: 1, rar_vrare: 1, rar_import: 1, rar_exotic: 1, rar_bm: 1, lvlup: 2, choose: 3, hub: 2 } };
@@ -585,7 +588,7 @@ function voPick(base, n, fixed) { if (fixed) return fixed; let i = 1 + Math.floo
 function voPlay(k, slot, vol = .8, r0 = .98, r1 = 1.02) { const M = VO_SLOT[slot]; if (!M) return false; voLoad(k); const n = (VO_HCNT[k] && VO_HCNT[k][M[0]]) || VO.hero[M[0]]; const base = `vo_${k}_${M[0]}`;
   const i = voPick(base, n, M[1]); return voOne(`${base}_${i}`, vol * M[3] * VO.vol, rand(r0, r1) * M[2]); }
 /* the ANNOUNCER: annPlay('first' | 'ready' | 'rb_wave' | 'rar_bm' | ...) -> true when it played (else the caller's old sound) */
-function annPlay(ev, vol = .95) { if (!VO.on || !VO.ann[ev]) return false; voLoad('ann'); const i = voPick('ann_' + ev, VO.ann[ev]), id = `ann_${ev}_${i}`; const b = voBuf(id);
+function annPlay(ev, vol = .95) { if (VO.mute) return true; /* (Santa) the arena announcer of the other game says nothing here */ if (!VO.on || !VO.ann[ev]) return false; voLoad('ann'); const i = voPick('ann_' + ev, VO.ann[ev]), id = `ann_${ev}_${i}`; const b = voBuf(id);
   if (!voOne(id, vol * VO.vol, 1)) return false; VO.annEnd = AC.currentTime + (b ? b.duration : 1);
   if (VO.heroG && AC.currentTime < (VO.heroEnd || 0)) { try { VO.heroG.gain.setTargetAtTime(VO.heroG.gain.value * .25, AC.currentTime, .03); } catch (e) {} } /* the announcer wins: duck the hero */ return true; }
 VO.vol = 1;
