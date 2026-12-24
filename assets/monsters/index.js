@@ -6,6 +6,7 @@ import { tree } from './tree.js';
 import { snake } from './snake.js';
 import { nutcracker } from './nutcracker.js';
 import { puffer } from './puffer.js';
+import { gnome } from './gnome.js';
 const tags = ['monster'];
 export default {
   title: 'Monsters',
@@ -35,5 +36,9 @@ export default {
     { id: 'puffer_far', name: 'Inflatable Santa, from far away', tags: [...tags, 'far'], size: [2.6, 3, 4], build: puffer({ seed: 1, far: 1 }) },
     { id: 'puffer_green', name: 'Inflatable helper, small, green', tags, size: [1.9, 2.1, 2.9], build: puffer({ seed: 3, coat: 'green', size: .7 }) },
     { id: 'puffer_big', name: 'Inflatable Santa, big, faded', tags, size: [3.4, 4, 5.2], build: puffer({ seed: 5, coat: 'faded', size: 1.35 }) },
+    { id: 'gnome', name: 'Garden gnome', tags, size: [1.1, 1.5, 1.2], build: gnome({ seed: 1 }) },
+    { id: 'gnome_far', name: 'Garden gnome, from far away', tags: [...tags, 'far'], size: [1.1, 1.5, 1.2], build: gnome({ seed: 1, far: 1 }) },
+    { id: 'gnome_blue', name: 'Garden gnome, blue hat', tags, size: [1, 1.3, 1], build: gnome({ seed: 4, paint: 'blue', size: .88 }) },
+    { id: 'gnome_bare', name: 'Garden gnome, the paint long gone', tags, size: [1.3, 1.8, 1.4], build: gnome({ seed: 7, paint: 'bare', size: 1.2 }) },
   ],
 };

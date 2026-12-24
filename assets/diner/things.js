@@ -97,9 +97,11 @@ export function juke(K, o = {}) {
   // the light that runs round: three sets of short bright pieces, one shown at a time
   const pts = arch(.455, d + .0, 26), at = u => { const L = []; let s = 0; for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); L.push([s, l]); s += l; } u *= s; const i = Math.max(0, L.findIndex(q => u <= q[0] + q[1] + 1e-6)), f = (u - L[i][0]) / L[i][1]; return pts[i].map((x, k) => x + (pts[i + 1][k] - x) * f); }, N = 27;
   for (let j = 0; j < 3; j++) { const G = K.part('run' + j, { mat: 'glass' }); for (let i = j; i < N; i += 3) { const a = at((i + .15) / N), b = at((i + .85) / N); G.seg([a[0], a[1], a[2] + .004], [b[0], b[1], b[2] + .004], .042, 0xfff3bf, 0); } }
-  K.box(-w, w, 0, H, -d, d); K.spot('buttons', [.1, .72, d + .1]); K.light([0, .9, d + .45], 1.05, [1.3, .92, .45]); let beat = 0;
+  K.box(-w, w, 0, H, -d, d); K.spot('buttons', [.1, .72, d + .1]); K.light([0, .9, d + .45], 1.05, [1.3, .92, .45]); let beat = 0, hit = 9, sings = false;
+  // a slap: it jumps, goes dark, thinks, and then it sings (or stops). sounds wanted: a flat hand on wood, a relay, a needle dropping
+  K.act('slap', { time: .1, start() { hit = 0; }, move() {} });
   // sound: a worn record that hangs (real recording, later)
-  K.act('play', { time: .5, move() {} }); K.step((dt, t, p, st) => { const on = st?.[K.pre + 'play']?.k || 0; beat += dt * (3 + on * 8); for (let j = 0; j < 3; j++) K.of(p, 'run' + j).visible = (beat | 0) % 3 === j; });
+  K.act('play', { time: .5, move() {} }); K.step((dt, t, p, st) => { hit += dt; if (hit >= 1.1 && hit - dt < 1.1) sings = !sings; const on = Math.max(st?.[K.pre + 'play']?.k || 0, sings ? 1 : 0), j0 = Math.max(0, 1 - hit / .4), dx = Math.sin(hit * 70) * .022 * j0, dy = Math.abs(Math.sin(hit * 24)) * .035 * j0; for (const n of ['juke', K.pre + 'run0', K.pre + 'run1', K.pre + 'run2']) { const g = p[n]; if (g) { g.userData.p ??= g.position.clone(); g.position.copy(g.userData.p); g.position.x += dx; g.position.y += dy; } } beat += dt * (3 + on * 8); for (let j = 0; j < 3; j++) K.of(p, 'run' + j).visible = hit < .12 ? true : hit < .75 ? false : hit < 1.1 ? Math.sin(hit * 90) > 0 : sings ? (beat | 0) % 3 !== j : (beat | 0) % 3 === j; });
 }
 // ---- hanging from the ceiling: the stand is where it is screwed on
 export function fan(K, o = {}) {

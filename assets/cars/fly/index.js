@@ -84,7 +84,7 @@ export async function fly(S, r, cam, H) {
   C.inside = p => J.k > 0 ? false : foot.inside(p); C.veil = (p, dt) => J.k > 0 ? 0 : foot.veil(p, dt); B.shadow = r => riding() ? both(r) : own(r);
   const high = lighter(S, [A.root, B.root, W.snow, S.man]); let up = false;
   // presents: windows are painted after the lists are sorted
-  const G = gifts(S, W, snd), drop = () => { if (J.state === 'air') G.drop(J, A); }, gift = button(drop, GIFT, 96, 86); addEventListener('keydown', e => { if (e.code === 'KeyG' && !e.repeat) drop(); });
+  const G = gifts(S, W, snd, cam), drop = () => { if (J.state === 'air') G.drop(J, A); }, gift = button(drop, GIFT, 96, 86); addEventListener('keydown', e => { if (e.code === 'KeyG' && !e.repeat) drop(); });
   orient(); solid(true); A.step(0, 0); still(true);
   return window.FLY = { J, A, W, hold, press, near, G, drop, FLY, CAM, gun, step(dt) { up = riding() && cam.position.y > (up ? 7.2 : 8); high(up); if (!riding()) { T0 += dt; A.air.flap = A.air.push = A.air.fire = 0; A.step(dt, T0); orient(); snd.air(dt, J, A.air); gun.step(dt, J, A, A.air); } icon(near() ? 1 : J.state === 'air' ? 2 : 0, dt); G.step(dt); gift(J.state !== 'air' ? 0 : G.ready(J, A) ? 2 : 1); } };
 }
