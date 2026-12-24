@@ -1,0 +1,9 @@
+{
+ "id": "asset-snowcannon",
+ "name": "THE SNOW CANNON",
+ "kind": "MACHINES",
+ "side": "nice",
+ "size": 3.2,
+ "state": "done",
+ "note": "way to move: climb into the barrel, it aims, sneezes and fires you with a load of snow"
+}

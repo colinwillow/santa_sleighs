@@ -1,10 +1,10 @@
 // ================================================================ THE NICE WEAPONS IN THE GAME (pieces/weapons_nice, docs/areas/weapons_nice.md "In the game")
-// What every one of them needs: niceLoad = its piece, loaded beside the game (own module, the same three.js); niceFrame = how a piece sits in his fist; NICE.world = one group at
+// What every one of them needs: niceLoad = its piece, through the shared loader; niceFrame = how a piece sits in his fist; NICE.world = one group at
 // the scene's origin for what a gun leaves behind; niceIcon = its line drawing in the weapon rack. The guns themselves live in their own files (the Gatling: 09k).
-const NICE = { base: new URL('pieces/weapons_nice/', document.baseURI).href, world: null, mods: {} };
+const NICE = { world: null, mods: {} };
 function niceWorld() { if (!NICE.world) { NICE.world = new THREE.Group(); NICE.world.name = 'nice fx'; scene.add(NICE.world); } return NICE.world; }
-/* the piece, ready to hold. q LOW = no ink (a phone short of memory) */
-async function niceLoad(id) { const m = await import(NICE.base + id + '/index.js?v=' + BUILD), p = await m.make({ showroom: false, world: niceWorld(), quality: typeof MEMSAFE !== 'undefined' && MEMSAFE.low ? 'LOW' : 'HIGH', time: 'NIGHT' }); p.held = true; NICE.mods[id] = p; return p; }
+/* the piece, ready to hold, through the shared loader (12p_pieces: LOW on a phone = no ink) */
+async function niceLoad(id) { const X = await PCS.make('nice-' + id, { world: niceWorld() }), p = X.api; p.held = true; NICE.mods[id] = p; return p; }
 /* a piece points along +z, up +y, its handle along grip.line; the game's gun mount wants the barrel on -X and the handle on -Y */
 function niceFrame(o, line) { const t = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.PI / 2), d = new THREE.Vector3(...(line || [0, -1, 0])).normalize().applyQuaternion(t);
   o.quaternion.setFromUnitVectors(d, new THREE.Vector3(0, -1, 0)).multiply(t); return o; }

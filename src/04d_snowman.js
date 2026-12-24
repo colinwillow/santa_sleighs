@@ -29,7 +29,7 @@ function snowLoad() { if (!SNOW.on || typeof gltfLoader === 'undefined') return;
     g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.geometry.computeBoundingSphere(); o.geometry.boundingSphere.radius *= SNOW.cullPad; } });   /* culled like any mesh; the sphere padded for his swinging arms */
     for (const G of golems) if (G.alive && G.mech && !G.snow) snowSkin(G);   /* mechs made before he loaded: re-skinned */
   } catch (e) { console.warn('[snowman] load', e); } }, undefined, e => console.warn('[snowman] load', e)); }
-setTimeout(snowLoad, 0);
+setTimeout(() => { if (!NSNOW.on) snowLoad(); }, 0);   /* (04e) the new snowman is on: this file's model is not even fetched */
 function snowSkin(G) { const m = skClone(SNOW.glb.scene); m.scale.setScalar(SNOW.scale);
   for (const c of [...G.m.children]) G.m.remove(c); G.m.add(m);
   let hand = null, hips = null; m.traverse(o => { if (o.isBone && !hand && /RightHand$/.test(o.name)) hand = o; if (o.isBone && !hips && /Hips$/.test(o.name)) hips = o; });

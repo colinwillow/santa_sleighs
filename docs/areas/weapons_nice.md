@@ -79,7 +79,7 @@ Judged with Santa about 170 points tall: slim guns vanished. `bash pieces/weapon
   each). Held in `gat_idle`, one hand: in the rifle pose his goggles sank into the shed. The engine is small on purpose, it has to fit through its own door.
 
 ## In the game (Dec 24)
-One helper part, `src/09w_nice.js` (listed in `src/PARTS.txt` + `index.html`): loads a piece straight from `pieces/weapons_nice/<id>/` (no general loader was in `src/` yet), stands it in the hand, makes the still copy
+One helper part, `src/09w_nice.js` (listed in `src/PARTS.txt` + `index.html`): loads a piece through the shared loader (`PCS.make('nice-<id>')`, `src/12p_pieces.js`), stands it in the hand, makes the still copy
 other players see (`niceTwin`), and draws the icon in the weapon rack (`niceIcon`). Test any gun in the real game: `node pieces/weapons_nice/_tools/game.mjs <out folder> <weapon id, e.g. mg>`.
 
 **Gatling** (weapon `mg`, Santa). Switch: PLAYER & MOVES, "GATLING LOOK: NICE / OLD" (`santa.nicegat`, default ON, table `NGAT` in `src/09k_gatling.js`).

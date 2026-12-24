@@ -7,6 +7,10 @@
 | `int-crookedtree` | 6.2 m | 22k | 3 | BREAK, MEND |
 | `int-kitchen` THE KITCHEN | 12 x 10 m, 4.4 m high | 92k (50k + ink) | 5 | OVEN, DOUGH, GINGERBREAD, PANS, WAKE THEM, SMASH, TIDY UP |
 | `int-dough`, `-pans`, `-owljar`, `-cake`, `-dresser`, `-range` | 0.7 to 3.6 m | 2k to 8k | 3 | BREAK, MEND + own (POKE, WAKE, OPEN ...) |
+| `int-attic` THE ATTIC PARADE | 12 x 11 m, eaves 1.3 m, ridge 6 m | 120k (63k + ink) / 60k | 5 / 4 | PARADE, JACK, REINDEER, DOLLHOUSE, WAKE THEM, SMASH, TIDY UP |
+| `int-bunkroom` THE STAR ROOM | 12 x 10 m, 4.4 m high | 80k (45k + ink) / 45k | 4 / 3 | SET SAIL, UNDER THE BED, STARS, FORT, DUCK, WAKE THEM, SMASH, TIDY UP |
+| `int-chimney` DOWN THE CHIMNEY | the stack is 2.6 m over the roof line; the room is `int-living` | 180k with the room (stack + roof 25k) | 11 with the room | DOWN, UP, SNOW DOWN, LIGHT THE FIRE, TIDY UP |
+| `int-soldiers`, `-jack`, `-rockingdeer`, `-dollhouse`, `-drumbear`, `-trunks` | 1 to 1.9 m | 6k to 10k | 3 | BREAK, MEND + own |
 
 ## How it is built (`_lib/`)
 - `core.js`: one room = ONE geometry of many PARTS. Each part has a matrix (3 texels in a small float texture), so every board, cushion, wheel and book moves and breaks alone, in one draw + one for ink. `Parts`: `prop()` starts a breakable thing, `part()` a piece of it, `add/box()` a shape with a cell of the painted sheet.
@@ -17,6 +21,8 @@
 - `furniture.js`: every thing as one function. `single.js` turns one into its own PROPS piece, lit by the scene.
 - `runtime.js`: what every room after the first shares (noise, hall door, boards, hits, breaking, tidying). The living room still has its own copy.
 - `kitchenware.js`: range, dough, pans, owl, gingerbread, dresser, cake ...
+- `toys.js`: everything in the attic. `part.castN` = only the first shapes throw the moving shadow.
+- Moving shadows: parts with `.move = true` are laid over the still shadow map again every .06 s (LOW .09). About 2.4 ms each time on the test machine: the thing to cut first if a phone stutters (fewer `move` parts, or a longer interval in `runtime.js`).
 - `sheet.webp` (1536 x 2048): six tintable surfaces, 24 patterns. Several are for rooms to come (tiles, checker floor, quilt, bricks).
 - `look.mjs`: pictures from INSIDE, with Santa: `node pieces/interiors/_lib/look.mjs living out.jpg [eyes] [MOVE] [seconds] [q=LOW] [tris]`.
 
@@ -31,6 +37,34 @@ Pale boards with raised nails creak; rugs, hearth and dark boards don't. Straigh
 The oven stands open with a burnt tray in it and is the only big light; shut it (OVEN) and the room falls into moonlight. The dough got out of its bowl: it breathes, and when poked it swells and burps. Four towers of pans fall when bumped (or run past). Five gingerbread men flee over the stool, through the flour and into a mouse hole when you come near. Tipped tiles clack. The owl jar's eyes are the noise meter. The way in is the oven.
 Not built: the wall round the mouse hole is marked as a `mouth` but does not break yet.
 
+## THE ATTIC, the idea
+One storm lantern stands on the floor at the back. Nine wooden soldiers march round a drumming bear, and their shadows walk as giants across the far gable. Stand in their way or make a noise: they stop, turn their heads and salute. When the house wakes, everybody falls down and plays dead until the hatch shuts again. Jack is the alarm: he pops when you pass faster than 1.2 m/s, creep and he stays shut. Run into a soldier and he falls over. The way in is the soot door in the chimney stack.
+
+## THE STAR ROOM, the idea
+A pierced night-light turns on its stool and throws stars and moons over walls, floor, beds and Santa's path. **The stars are the noise meter**: drifting = quiet, trembling = it creaked, racing and orange = nearly awake, out = somebody is coming. One bunk is a sleigh-ship on runners with a quilt for a sail (SET SAIL: she rocks, the sail fills, the wheel turns). Something with two eyes lives under the other bunk: walk near the sock on the floor and an arm takes it. Floor hazards: duck (squeak), marbles, one roller skate that rolls off. All four beds are empty, `spots.sleep` gives pillow end and length for Colin's children.
+Stars are maths in the room shader (`light.js`: `L.stars`, uniforms `uStar` = strength, turn, tremble; `uStarC`), no texture, no extra draw. They fall on characters too, through `light(model)`. The wall landscape is flat shapes (`mural()` in `_lib/bunkware.js`).
+Weak: broken fort panels stay standing instead of folding; the ship's neck piece is blunt from below. Props: int-sleighship, -blanketfort, -starlight, -monsterbunk, -sleepydragon, -squeakduck.
+
+## THE CHIMNEY, the idea
+He hops on the lip, drops in to the belly and sticks, flaps his arms, POP. The snow ring jumps, soot shoots out, and a bulge runs down the bricks: each course is its own part and swells as he passes. It sticks once more at the roof line, then the room's own stone breast swells row by row, mantel and stockings jump, and he lands in the fireplace in a ball of soot.
+- **Fire out**: he crawls out black, shakes himself like a dog. Nearly silent (.08 noise).
+- **Fire lit**: he comes out hopping, four bounces with a smoking seat (`singed`: the game takes a little health). Loud (wake goes to .65). Going up over a lit fire is twice as fast and he leaves the top with a tongue of flame.
+- **Putting it out**: SNOW DOWN pushes the snow off the lip, a small bulge runs down, hiss, steam, embers. `room.fire.douse()` / `.light()` do the same for a snowball.
+- Times: down 5.8 s (hot 6.3, `quick` 3.8 for later visits), up 3.7 s (hot 3.0).
+
+### THE CHIMNEY, for the game
+`const c = await make({ quality, time })` from `pieces/interiors/chimney/index.js`, once, while the player is still on the street: building the room takes part of a second.
+1. **Place it.** `c.stack` is a group whose 0, 0, 0 is the middle of the flue on the roof line: put it on any house, any turn. Pass `ctx.roofY = x => height` for your own roof (then no roof patch is built; x = 1.72 is where he stands). `c.room.root` may be anywhere the city can't be seen, at full size, visible only while a trip or a visitor needs it. Same scene, so there is no loading.
+2. **Start.** Player within 2 m of the stack and the button: `const ride = c.down({ quick })`. At the hearth: `c.up({ from: [x, y, z, ry], quick })` in room metres.
+3. **Each frame** call `c.tick(dt)`, then for each ride: parent (or transform) the hero by `ride.space` ('roof' = `c.stack`, 'room' = `c.room.root`), set `pos`, rotation `rx, ry`, `scale` (three numbers), visible = `!ride.hidden`, play `ride.clip` (`clipAt` 0..1 = hold that point of the clip, else `rate`). Clips used: jump, float, fall, tuck, land, flip, jog, idle2; all are in santa_nocoat.glb. `drive()` in the piece is this, in ten lines.
+4. **Lock** the sticks, weapons and damage while `ride.lock`; at `ride.done` give them back at `ride.pos`.
+5. **Camera**: `c.camera(ride)` = `{ at, look, fov, cut }` when stack and room keep their showroom places; else turn `ride.cam` (its own `space`) by the right group. Glide with exp damping, but jump when `cut`; draw soot over the screen with `ride.wipe` (1 at the cut, gone in .5 s): that hides the change of place.
+6. **Light and soot**: `undo = c.room.light(hero)` on entering, `undo.soot(ride.soot)` blackens him in patches; fade it over 20 s or until snow hits him.
+7. **Co-op**: one ride per player, any number at once, both ways; the bulges add up. Send only `{ house, up, hot, quick, start time }`: a ride is pure maths, so the other phones play the same trip. Hide a friend who is in a room you are not in.
+8. Events through `c.onEvent(name, space, at, ride)`: hop, stuck, pop, tight, inside, land, singed, shake, launch, cork, roof. Existing sounds that fit: `k_pop` (pop, cork), `rs_squeak` (stuck, tight), `impact_thud_a` (land), `br_snowwet_*` (snow ring, snow down).
+Other houses: swap `living` for any room with `swell`, `fire`, `bits`, `puffs`, `light` (only the living room has them today).
+Showroom: the stack stands over the room's own breast, so a trip is one unbroken move. The showroom camera does not follow yet; use the two look-outs. Strip: `images/feedback/push/interiors/int-chimney.jpg`.
+
 ## Checked / not checked
 Checked by script: the quiet path makes no noise, the straight one creaks twice; chair and old wall break after 4 hits; all broken parts come to rest; TIDY UP restores all; the same in the kitchen (quiet way silent, tiles clack, pans clang). NOT checked: a phone, the game's own post effects, float textures on iOS.
 
@@ -41,4 +75,4 @@ Not picked yet: see `audio/CREDITS.txt`; the old room uses `rs_squeak` and `imp_
 `images/reference/interiors/`: living_room (the target), sheet_a, sheet_b. 3 of 4 paid pictures used.
 
 ## Next
-The attic; then, bunk room, cellar, shop window.
+The cellar, the shop window.

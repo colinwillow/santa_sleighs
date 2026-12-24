@@ -20,6 +20,7 @@
 04b_flyer
 04c_eblocks
 04d_snowman
+04e_newsnow
 05_props
 05i_barrel
 05j_spider
@@ -85,6 +86,8 @@
 12n_fracture
 12o_breaksnd
 12o_shake
+12p_pieces
+12pa_places
 12w_deliver
 12x_rescue
 12y_helpers

@@ -1,0 +1,8 @@
+// WOODEN SOLDIERS: the same one that stands in the attic (_lib/toys.js).
+import { single } from '../_lib/single.js';
+import * as T from '../_lib/toys.js';
+import { THREE } from '../_lib/core.js';
+const place = (p, x, y, z, ry = 0, tilt = 0, roll = 0) => { p.at = [x, y, z]; p.M.makeRotationFromEuler(new THREE.Euler(tilt, ry, roll, 'YXZ')).scale(new THREE.Vector3(p.scale, p.scale, p.scale)).setPosition(x, y, z); };
+export const make = async ctx => { let go = 1, want = 1, sal = 0, wS = 0, ph = 0, a = 0, v = 0, f = 0; return single(ctx, P => { for (let i = 0; i < 3; i++) T.soldier(P, [(i - 1) * .62, 0, 0], { coat: i, seed: i }); }, { moves: ['MARCH', 'SALUTE', 'FALL'], play(m) { if (m === 'MARCH') { want = 1; wS = 0; f = 0; } else if (m === 'SALUTE') { want = 0; wS = wS ? 0 : 1; f = 0; } else f = f ? 0 : 1; }, tick(P, t, dt, st) { if (st.mend) { f = a = v = 0; st.mend = false; }
+  go += ((f ? 0 : want) - go) * (1 - Math.exp(-6 * dt)); sal += ((f ? 0 : wS) - sal) * (1 - Math.exp(-8 * dt)); ph += 7.2 * go * dt; if (f) { v += 9 * Math.sin(a + .12) * dt; a += v * dt; if (a > 1.5) { a = 1.5; v *= -.28; if (Math.abs(v) < .3) v = 0; } } else { v += (-a * 60 - v * 11) * dt; a += v * dt; }
+  P.props.filter(p => p.name === 'soldier').forEach((p, i) => { if (p.broken) return; const s = Math.sin(ph), A = go * .62, q = {}; for (const x of p.parts) q[x.name] = x; place(p, (i - 1) * .62, .01 + Math.abs(s) * .035 * go + a * .085, 0, 0, a, s * .05 * go); P.pose(q.sbody); P.pose(q.shead, null, [.04 * Math.sin(ph * 2) * go, 0, 0]); P.pose(q.slegL, null, [s * A, 0, 0]); P.pose(q.slegR, null, [-s * A, 0, 0]); P.pose(q.sarmR, null, [.12 * s * go, 0, 0]); P.pose(q.sarmL, null, [-s * A * .9 - 2.35 * sal, 0, -.35 * sal]); }); } }); };

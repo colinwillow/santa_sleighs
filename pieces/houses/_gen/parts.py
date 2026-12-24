@@ -26,7 +26,7 @@ def cutby(P, planes):
         if P is None: return None
         P = clip(P, n, d, 'edge')
     return P if P and volume(P) > 2e-4 else None
-def cladding(H, fr, a0, a1, y0, y1, holes=(), planes=(), tile='RED', c=W1, row=.27, seg=(1.3, 2.7), wonk=.006, patch=.02, ends=(0, 0)):
+def cladding(H, fr, a0, a1, y0, y1, holes=(), planes=(), tile='RED', c=W1, row=.27, seg=(1.3, 2.7), wonk=.006, patch=.02, patches=(('WOOD', RAWC),)):
     r = H.rng; n = max(1, round((y1 - y0) / row)); h = (y1 - y0) / n
     for i in range(n):
         for x0, x1, b, t in spans(a0, a1, y0 + i * h, y0 + (i + 1) * h, holes):
@@ -36,7 +36,7 @@ def cladding(H, fr, a0, a1, y0, y1, holes=(), planes=(), tile='RED', c=W1, row=.
                 cx = x + L / 2; k = (t - b) / h
                 X = [V(x, b, -.045), V(x, b - .012, .05 + e), V(x, b + (t - b) * .12, .052 + e), V(x, t + .03, .006 + e), V(x, t + .03, -.045)]
                 P = prism(X, V(L - g, 0, 0)); P = bump(P, lambda v: V(v[0], v[1] + (v[0] - cx) * w, v[2])); P = [[vs, '-z' if all(v[2] < -.04 for v in vs) else rl] for vs, rl in P]; P = cutby(P, planes)
-                tl, cc = (('WOOD', RAWC) if r.random() < patch else (tile, c)); f = r.uniform(.84, 1.06); cc = mul(cc, f)
+                tl, cc = (patches[r.randrange(len(patches))] if r.random() < patch else (tile, c)); f = r.uniform(.84, 1.06); cc = mul(cc, f)
                 if P: H.piece(P, 'trim', {'*': (T[tl], cc, strip(r, 0, 1, b - .012, t, 1.9))}, fr=fr, weak=True, axis=0, sv=.006, nmax=5, hide=('-z', 'a', 'b'), stretch=.22)
                 x += L
 def studwall(H, fr, a0, a1, y0, y1, holes=(), planes=(), step=.66, plates=(), paper=('PAPER', W1), split=None, inner=None, thick=.17):
@@ -94,7 +94,7 @@ def window(H, fr, x0, x1, y0, y1, tile='WINLAMP', trim='CREAM', c=CR, fat=.17, m
             hx, hy = sx(w / 2), (y0 + y1) / 2 + .1   # a heart-shaped hole: two dark dabs and a point
             for P in (prism([V(hx, hy - .09, .066), V(hx + .085, hy + .02, .066), V(hx + .05, hy + .075, .066), V(hx, hy + .045, .066), V(hx - .05, hy + .075, .066), V(hx - .085, hy + .02, .066)], V(0, 0, .003)),): H.piece(P, 'trim', (T['PLAIN'], INK, plane(1)), fr=F, weak=True, nmax=1)
     if lamp: m = fr(V((x0 + x1) / 2, (y0 + y1) / 2, .55)); o = fr(V((x0 + x1) / 2, (y0 + y1) / 2, 0)); H.lamps.append((tuple(m), lamp * min(1.4, (x1 - x0) * (y1 - y0)), .95, None))
-def bulbs(H, pts, every=.42, size=1., sag=.12, hang=None, kind='neon', cols=BULB, seg=5):
+def bulbs(H, pts, every=.42, size=1., sag=.12, hang=None, kind='neon', cols=BULB, seg=5, tile='GLOW'):
     """a string of fat glass bulbs along points (house space)"""
     r = H.rng; pts = [V(*p) for p in pts]; k = r.randrange(5)
     for a, b in zip(pts, pts[1:]):
@@ -105,7 +105,7 @@ def bulbs(H, pts, every=.42, size=1., sag=.12, hang=None, kind='neon', cols=BULB
             H.piece(prism([p - side, p + side, p + V(0, w * 1.8, 0)], q - p), kind, (T['PLAIN'], INK, plane(1)), weak=True, nmax=1, hide=('a', 'b'), part=pi)
             F = turn((0, 0, 0), roll=tilt, pitch=r.uniform(-.2, .2), then=lambda v, m=m: V(m[0] + v[0], m[1] + v[1], m[2] + v[2]))
             H.lathe([(.036 * s, -.075 * s), (.04 * s, .012)], 5, F, kind, (T['PLAIN'], IRON, None), weak=True, groups=1, part=pi)
-            H.lathe([(0, -.29 * s), (.05 * s, -.215 * s), (.074 * s, -.14 * s), (.04 * s, -.07 * s)], seg, F, kind, (T['GLOW'], cols[k % len(cols)], None), weak=True, groups=1, part=pi, phase=r.random(), cap=False)
+            H.lathe([(0, -.29 * s), (.05 * s, -.215 * s), (.074 * s, -.14 * s), (.04 * s, -.07 * s)], seg, F, kind, (T[tile], cols[k % len(cols)], None), weak=True, groups=1, part=pi, phase=r.random(), cap=False)
 def icicles(H, pts, every=.3, lo=.12, hi=.5):
     r = H.rng
     for a, b in zip(pts, pts[1:]):

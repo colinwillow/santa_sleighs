@@ -19,14 +19,13 @@ export function material(tx, U, { side = THREE.FrontSide } = {}) {
   const m = new THREE.MeshToonMaterial({ gradientMap: RAMP, vertexColors: true, side });
   m.onBeforeCompile = s => { Object.assign(s.uniforms, { uTx: { value: tx }, uNight: U.night, uGap: U.gap, uMint: U.mint, uTime: U.time, uSpill: U.spill || U.mint, uSpillC: U.spillC || { value: new THREE.Vector3(.35, 1.7, .85) } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aU; attribute vec4 aW; varying vec4 vU2; varying vec4 vW2;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvU2 = aU; vW2 = aW;');
-    /* a lamp whose decay is under .02 is for PEOPLE only (peopleLight in live.js): this place does not take it, it would wash the painted night out */
-    s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace('getPointLightInfo( pointLight, geometryPosition, directLight );', 'getPointLightInfo( pointLight, geometryPosition, directLight ); directLight.color *= step( .02, pointLight.decay );')).replace('#include <common>', '#include <common>\nuniform highp sampler2DArray uTx; uniform float uNight, uGap, uMint, uTime, uSpill; uniform vec3 uSpillC; varying vec4 vU2; varying vec4 vW2;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform highp sampler2DArray uTx; uniform float uNight, uGap, uMint, uTime, uSpill; uniform vec3 uSpillC; varying vec4 vU2; varying vec4 vW2;')
       .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= texture(uTx, vU2.xyz).rgb; if (vU2.w < -.75) diffuseColor.rgb *= mix(.34, 1., uMint); vec3 raw = diffuseColor.rgb; diffuseColor.rgb *= vW2.w * mix(1., .74, uNight); float wm = clamp(vW2.x + vW2.y * uGap, 0., 1.) * uNight; diffuseColor.rgb *= mix(vec3(1.), vec3(1.12, .74, .4), wm);')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         float gl = vU2.w; if (gl > 3.) gl = 1.45 * (.62 + .38 * sin(uTime * 2.1 + fract(gl) * 25.)); if (gl < 0.) gl = -gl * uMint;
         totalEmissiveRadiance += diffuseColor.rgb * .16 + raw * gl * mix(.35, 1., uNight);
         totalEmissiveRadiance += diffuseColor.rgb * uNight * (vec3(1.5, .8, .36) * vW2.x + vec3(2.3, 1.35, .5) * vW2.y * uGap + uSpillC * vW2.z * uSpill);`); };
-  m.customProgramCacheKey = () => 'suburbs2' + side; m.userData.U = U; return m; }
+  m.customProgramCacheKey = () => 'suburbs3' + side; m.userData.U = U; return m; }
 
 /* smooth repeatable noise, -1..1 */
 const h3 = (x, y, z) => { let n = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 2147483647 ^ 0x5bd1e995); n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 2147483648 - 1; };

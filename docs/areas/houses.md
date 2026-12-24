@@ -2,7 +2,9 @@
 
 | id | size | triangles whole | broken (blast / mid-collapse / heap) | draws | moves |
 |---|---|---|---|---|---|
-| `house-red` | 10 m, ridge 7.9 m | 19.4k | 54k / 60 to 90k / 87k | 1 (+1 for puffs) | BLAST LOW, BLAST ROOF, COLLAPSE, REBUILD, HIT |
+| `house-red` | 10 m, ridge 7.9 m | 19.4k | 54k / 60 to 90k / 46k | 1 (+1 for puffs) | BLAST LOW, BLAST ROOF, COLLAPSE, REBUILD, HIT |
+| `house-ginger` | 13 m, cone tip 12 m | 27.2k (2k over the budget) | 65 to 85k / 80 to 125k / 31k | 1 (+1 for puffs) | the same |
+| `house-dark` (NAUGHTY) | 13 m, ridge 10.5 m | 21.3k | 50 to 63k / 60 to 78k / 36k | 1 (+1 for puffs) | the same |
 
 Those are without the shadow pass (it draws the house a second time). The solver: 2 to 3 ms a step at the busiest, longest 12 ms, headless on a server CPU. NOT measured on a phone.
 1.8 MB glb + 0.8 MB json + the shared 1.2 MB sheet. `quality: 'LOW'`: 256 px surfaces, 360 loose splinters instead of 700, fewer puffs.
@@ -12,13 +14,20 @@ Those are without the shadow pass (it draws the house a second time). The solver
 |---|---|
 | `_gen/frac.py` | the library: things that break, frames, snow skins, contacts, baked light, glb + json. Geometry helpers are imported from `tools/fracture/houses.py` (unchanged) |
 | `_gen/parts.py` | walls on studs, windows, boards, posts, rails, bricks, light strings, furniture |
+| `_gen/sweets.py` | what a house of sweets is made of: biscuits on an icing bed, piping, drips, candy canes, gumdrops, mints, lollipops, sugar windows, gingerbread guards |
 | `_gen/<house>.py` | one house. `GT=<path>/gltf-transform python3 pieces/houses/_gen/red.py` (35 s; `RAYS=8` = 15 s draft light) |
+| `_gen/sheet_ginger.py` | the same for the sweets, plus a fifth row drawn in code (candy stripes, lollipop): layers 20 to 23 |
+| `_gen/sheet_dark.py` | the dark sheet, plus a fifth row of stolen things (red and green boards and a red door from the wood sheet, wrapping paper) |
 | `_gen/sheet.py` | cuts a painted 4 x 4 sheet (`images/reference/houses/`) into 16 clean tiles |
 | `_gen/shot.mjs` | big frames from chosen cameras and moments, with triangles and solver time |
 | `_rt/house.js` | the runtime: look, solver, moves. A house's `index.js` is ten lines |
 
 - **Honest pieces**: a big chunk is a real thing (a plank, a stud, a lump of brick courses, a slab of snow, an armchair), its small ones are splinters, bricks, shards. Voronoi only inside a thing.
 - **Straight, then crooked**: the house is drawn upright; `H.warp` bends every vertex at the end (leans out, sagging ridge). Contacts are found before that.
+- **The gingerbread house** uses the tile NAMES of the wood sheet for other things (list at the top of `sweets.py`), so every helper in `parts.py` works on it. `crumble: true` = things snap at a lower speed.
+- **Holes in the index list are packed** when a third of it is dead (heaps went from 87k to 46k triangles).
+- **Things that touch nothing** are tied to the nearest thing that stands (`hold`), so nothing hangs in the air in a collapse.
+- **Two warps in one house** (the dark house leans, its boiler does not): the join is at x = -2.75. A piece that crosses it is stretched, so keep things on one side.
 - **Rooms cost nothing while it is whole**: hidden faces are in `big`, not in `intact`. Window panes are painted rooms; break one and the real room is behind it.
 - **Baked light**: colour rgb = tint x occlusion, alpha = lamplight from windows, hearth, lantern (scaled by `uWarm`: flickers when hit, dies when the frame is gone). No real lights.
 - **Support**: chunks look for the cheapest way to the ground (up is free, sideways and hanging cost metres); 1.5 m worse than when whole = it falls, as a clump that breaks when it lands.
@@ -36,10 +45,11 @@ None picked yet; 12n's `imp_wood`, `imp_glass`, `imp_rock` per chunk kind fit.
 ## Tried and dropped
 - Smooth ball puffs: read as white balloons. Now small cauliflowers.
 - Snow slabs cut on a straight grid: looked like tiles. The grid is jittered.
-- Pictures used: 1 of 4 (`sheet_wood`).
+- A bite out of the wafer roof: read as missing tiles. The bite went to a gingerbread guard's head instead.
+- Pictures used: 3 of 4 (`sheet_wood`, `sheet_ginger`, `sheet_dark`).
 
 ## Weak
 A heap is one height map, so boards pass through each other in it. Flying pieces pass through walls still standing. Furniture is plain blocks.
 
 ## Next
-The gingerbread mansion, then the dark house (Naughty), the crooked tower, the trailer.
+The trailer smothered in decorations, the crooked tower house.

@@ -16,29 +16,30 @@ const RAMP = (() => { const t = new THREE.DataTexture(new Uint8Array([70, 150, 2
 const NOISE = /* glsl */`
 float tH(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float tN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(tH(i), tH(i + vec2(1., 0.)), f.x), mix(tH(i + vec2(0., 1.)), tH(i + vec2(1., 1.)), f.x), f.y); }`;
+/* how much of the moving light falls on a point (place space) with normal n */
+const BEAM = 'uniform vec4 uBeam, uBeamD; uniform vec3 uBox[16]; uniform float uCross;\nfloat beamAt(vec3 P, vec3 n){ vec3 tb = uBeam.xyz - P; float dl = length(tb), cs = dot(-tb / dl, uBeamD.xyz), bm = smoothstep(uBeamD.w - .004, uBeamD.w + .013, cs) * uBeam.w; if (bm < .001) return 0.; vec3 iv = 1. / (tb + 1e-5);' + [0, 1, 2, 3, 4, 5, 6, 7].map(i => `{ vec3 a = (uBox[${i * 2}] - P) * iv, b = (uBox[${i * 2 + 1}] - P) * iv, lo = min(a, b), hi = max(a, b); float n0 = max(max(lo.x, lo.y), lo.z), f0 = min(min(hi.x, hi.y), hi.z); if (f0 > max(n0, .012) && n0 < .9) bm = 0.; }`).join('') + `
+ vec3 pv = -tb / dl - uBeamD.xyz * cs; vec3 rt = normalize(cross(uBeamD.xyz, vec3(0., 1., 0.))), up = cross(rt, uBeamD.xyz); float ed = sqrt(1. - uBeamD.w * uBeamD.w); bm *= mix(1., .62 + .38 * smoothstep(.03, .09, min(abs(dot(pv, rt)), abs(dot(pv, up))) / ed), uCross);
+ return bm * (.25 + 1.5 * smoothstep(0., .5, max(0., dot(n, tb / dl)))); }`;
 export function townLook({ amber = 0xffb066, beam = false } = {}) {
-  const u = { uSheet: { value: tex(SHEET) }, uLit: { value: new THREE.Vector4() }, uFill: { value: new THREE.Vector4() }, uBase: { value: 1 }, uWake: { value: 0 }, uFlame: { value: 0 }, uAmber: { value: new THREE.Color(amber) }, uInk: { value: 1 }, uDead: { value: 0 }, uT: { value: 0 } };
+  const u = { uSheet: { value: tex(SHEET) }, uLit: { value: new THREE.Vector4() }, uFill: { value: new THREE.Vector4() }, uBase: { value: 1 }, uWake: { value: 0 }, uFlame: { value: 0 }, uAmber: { value: new THREE.Color(amber) }, uInk: { value: 1 }, uDead: { value: 0 }, uInv: { value: new THREE.Matrix4() }, uT: { value: 0 }, uTone: { value: new THREE.Color(1, 1, 1) } };
   /* beam: ONE moving light with sharp shadows from 8 boxes. uBeam xyz + strength, uBeamD direction + cosine of its half angle. uBox: min, max, min, max ... */
-  if (beam) { u.uBeam = { value: new THREE.Vector4() }; u.uBeamD = { value: new THREE.Vector4(0, 0, 1, .97) }; u.uBox = { value: Array.from({ length: 16 }, () => new THREE.Vector3(0, -99, 0)) }; }
-  const slab = i => `{ vec3 a = (uBox[${i * 2}] - vWP) * iv, b = (uBox[${i * 2 + 1}] - vWP) * iv, lo = min(a, b), hi = max(a, b); float n0 = max(max(lo.x, lo.y), lo.z), f0 = min(min(hi.x, hi.y), hi.z); if (f0 > max(n0, .012) && n0 < .9) bm = 0.; }`;
+  if (beam) { u.uBeam = { value: new THREE.Vector4() }; u.uBeamD = { value: new THREE.Vector4(0, 0, 1, .97) }; u.uBox = { value: Array.from({ length: 16 }, () => new THREE.Vector3(0, -99, 0)) }; u.uCross = { value: beam === 'lamp' ? 0 : 1 }; }
   const m = new THREE.MeshToonMaterial({ gradientMap: RAMP });
   m.onBeforeCompile = s => { Object.assign(s.uniforms, u);
-    s.vertexShader = 'attribute vec4 aC, aT, aL; varying vec4 vC, vT, vL; varying vec3 vWP, vWN; varying vec2 vU;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vC = aC; vT = aT; vL = aL; vU = uv; vWP = (modelMatrix * vec4(position, 1.)).xyz; vWN = mat3(modelMatrix) * objectNormal;');
-    s.fragmentShader = `uniform sampler2D uSheet; uniform vec4 uLit; uniform float uBase, uWake, uDead; uniform vec3 uAmber; ${beam ? 'uniform vec4 uBeam, uBeamD; uniform vec3 uBox[16];' : ''} varying vec4 vC, vT, vL; varying vec3 vWP, vWN; varying vec2 vU; ${NOISE}
+    s.vertexShader = 'uniform mat4 uInv; attribute vec4 aC, aT, aL; varying vec4 vC, vT, vL; varying vec3 vWP, vWN, vLP; varying vec2 vU;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vC = aC; vT = aT; vL = aL; vU = uv; vLP = position; vWP = (uInv * modelMatrix * vec4(position, 1.)).xyz; vWN = mat3(uInv) * mat3(modelMatrix) * objectNormal;');
+    s.fragmentShader = `uniform sampler2D uSheet; uniform vec4 uLit; uniform float uBase, uWake, uDead; uniform vec3 uAmber, uTone; ${beam ? BEAM : ''} varying vec4 vC, vT, vL; varying vec3 vWP, vWN, vLP; varying vec2 vU; ${NOISE}
 vec3 tile(float n, vec2 u){ vec2 q = 1. - abs(mod(u, 2.) - 1.); q = .035 + q * .93; return texture2D(uSheet, vec2((mod(n, 4.) + q.x) * .25, 1. - (floor(n * .25) + 1. - q.y) * .25)).rgb; }
 ` + s.fragmentShader.replace('#include <color_fragment>', `
- float tn = floor(vT.x * 255. + .5), nz = tN(vWP.xz * 2.3 + vWP.y * 1.7) * .62 + tN(vWP.xz * 7.1 - vWP.y * 3.) * .38;
+ float tn = floor(vT.x * 255. + .5), nz = tN(vLP.xz * 2.3 + vLP.y * 1.7) * .62 + tN(vLP.xz * 7.1 - vLP.y * 3.) * .38;
  vec3 tx; if (tn > 16.5) { vec2 w = sin(vU * 70.); tx = vec3(.52 + .3 * smoothstep(.25, .7, tN(vec2(vU.x * 7. + tN(vU * 2.) * 1.5, vU.y * 1.3))) + .018 * w.x * w.y); } else if (tn > 15.5) { float q = dot(tile(15., vU), vec3(.36, .4, .24)); tx = vec3(.42 + 1.15 * q); float ch = smoothstep(.70, .73, tN(vU * 5.3) * .6 + tN(vU * 13.) * .4); tx = mix(tx, vec3(.62, .5, .42) * (.5 + q), ch * .75); } else tx = tile(tn, vU);
  vec3 wn = normalize(vWN); float sn = vT.y * smoothstep(.35, .8, wn.y); sn = smoothstep(.44, .56, sn + (nz - .5) * .62);
- tx *= vC.rgb * 2.; vec3 sc = tile(9., vWP.xz * .31); sc = mix(vec3(dot(sc, vec3(.4, .4, .2))), sc, .62) * 1.06; tx = pow(tx, vec3(.88)) * 1.22; tx = mix(tx, sc, sn);
+ tx *= vC.rgb * 2.; vec3 sc = tile(9., vLP.xz * .31); sc = mix(vec3(dot(sc, vec3(.4, .4, .2))), sc, .62) * 1.06; tx = pow(tx, vec3(.88)) * 1.22; tx = mix(tx, sc, sn);
  float li = dot(vL, uLit) + vT.w * uBase + vC.a * uWake; float win = vT.z;
  diffuseColor.rgb = win > .5 ? tx * mix(vec3(.16, .2, .42), vec3(.4), clamp(li, 0., 1.)) : tx;`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (!beam ? '' : `{ vec3 tb = uBeam.xyz - vWP; float dl = length(tb), cs = dot(-tb / dl, uBeamD.xyz), bm = smoothstep(uBeamD.w - .004, uBeamD.w + .013, cs) * uBeam.w; if (bm > .001) { vec3 iv = 1. / (tb + 1e-5); ${[0, 1, 2, 3, 4, 5, 6, 7].map(slab).join('')}
- vec3 pv = -tb / dl - uBeamD.xyz * cs; vec3 rt = normalize(cross(uBeamD.xyz, vec3(0., 1., 0.))), up = cross(rt, uBeamD.xyz); float ed = sqrt(1. - uBeamD.w * uBeamD.w), px = dot(pv, rt) / ed, py = dot(pv, up) / ed; bm *= .62 + .38 * smoothstep(.03, .09, min(abs(px), abs(py)));
- float nl = max(0., dot(normalize(vWN), tb / dl)); totalEmissiveRadiance += diffuseColor.rgb * uAmber * bm * (.25 + 1.5 * smoothstep(.0, .5, nl)); } }`) + `
- { float k = li * 1.5 / (1. + li * .75); k = mix(k, floor(k * 3.2 + nz * .9) / 3.2, .55); totalEmissiveRadiance += win > .5 ? tx * tx * min(li, 1.) * 2.2 : diffuseColor.rgb * (vec3(.17, .165, .21) + uAmber * k); }`)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (!beam ? '' : 'totalEmissiveRadiance += diffuseColor.rgb * uAmber * beamAt(vWP, normalize(vWN));') + `
+ { float k = li * 1.5 / (1. + li * .75); k = mix(k, floor(k * 3.2 + nz * .9) / 3.2, .55); totalEmissiveRadiance += win > .5 ? tx * tx * uTone * min(li, 1.) * 2.2 : diffuseColor.rgb * (vec3(.17, .165, .21) + uAmber * k); }`)
       .replace('#include <opaque_fragment>', '{ float gr = dot(outgoingLight, vec3(.3, .55, .15)); outgoingLight = mix(outgoingLight, gr * vec3(.5, .68, 1.12), uDead * .8 * (1. - clamp(li * 2.2, 0., 1.))); }\n#include <opaque_fragment>'); };
-  m.customProgramCacheKey = () => 'town5' + beam;
+  m.customProgramCacheKey = () => 'town7' + !!beam;
   const ink = new THREE.MeshBasicMaterial({ color: 0x0d0b18, side: THREE.BackSide });
   ink.onBeforeCompile = s => { s.uniforms.uInk = u.uInk; s.vertexShader = 'attribute vec4 aI; uniform float uInk;\n' + s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position; { float dd = length((modelViewMatrix * vec4(position, 1.)).xyz); transformed += aI.xyz * clamp(dd * .0021, .008, .034) * uInk; }'); };
   ink.customProgramCacheKey = () => 'townink';
@@ -52,7 +53,30 @@ vec3 tile(float n, vec2 u){ vec2 q = 1. - abs(mod(u, 2.) - 1.); q = .035 + q * .
   bulb.customProgramCacheKey = () => 'townbulb4';
   return { u, m, ink, bulb, dispose() { m.dispose(); ink.dispose(); bulb.dispose(); } }; }
 
+/* CHARACTERS. The lamps here are baked into the place, so whoever walks in must be given their light once: const undo = piece.light(model); undo() when they leave.
+   A coarse 3D grid of the same lamps (one cell 1.2 m, built at the first call) is read a hand's breadth in front of the skin, so the lit side faces the lamp. Same strings, same switches, same moving light. */
+export function townActor(look, lights, w, d, h = 9) { let A = null, B = null; const u = look.u, beam = !!u.uBeam;
+  const bake = () => { const nx = Math.ceil(w / 1.2) + 1, ny = Math.ceil(h / 1.2) + 1, nz = Math.ceil(d / 1.2) + 1, a = new Uint8Array(nx * ny * nz * 4), b = new Uint8Array(nx * ny * nz * 4); let o = 0; for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++, o += 4) { const x = (i + .5) / nx * w - w / 2, y = (j + .5) / ny * h, z = (k + .5) / nz * d - d / 2, s = [0, 0, 0, 0, 0, 0]; for (const l of lights) { const D = Math.hypot(l.p[0] - x, l.p[1] - y, l.p[2] - z), r = l.r || 7; if (D < r) s[l.ch === 'base' ? 4 : l.ch === 'wake' ? 5 : l.ch] += (l.k || 1) * (1 - D / r) ** 2 * .8; } for (let c = 0; c < 4; c++) a[o + c] = Math.min(1, s[c]) * 255; b[o] = Math.min(1, s[4]) * 255; b[o + 1] = Math.min(1, s[5]) * 255; }
+    [A, B] = [a, b].map(q => { const t = new THREE.Data3DTexture(q, nx, ny, nz); t.format = THREE.RGBAFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return { value: t }; }); };
+  const light = model => { if (!A) bake(); const done = []; model.traverse(o => { if (!o.isMesh || o.name === 'ink') return; for (const m of [].concat(o.material)) { if (!(m.isMeshStandardMaterial || m.isMeshToonMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial) || done.some(q => q.m === m)) continue; const was = m.onBeforeCompile, key = m.customProgramCacheKey; done.push({ m, was, key });
+    m.onBeforeCompile = function (s, r) { was.call(this, s, r); for (const k of ['uLit', 'uBase', 'uWake', 'uDead', 'uAmber', 'uInv', ...(beam ? ['uBeam', 'uBeamD', 'uBox', 'uCross'] : [])]) s.uniforms[k] = u[k]; s.uniforms.uGA = A; s.uniforms.uGB = B; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 uInv; varying vec3 vPL;').replace('#include <project_vertex>', '#include <project_vertex>\nvPL = (uInv * modelMatrix * vec4(transformed, 1.)).xyz;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+uniform highp sampler3D uGA, uGB; uniform vec4 uLit; uniform float uBase, uWake, uDead; uniform vec3 uAmber; uniform mat4 uInv; varying vec3 vPL; ${beam ? BEAM : ''}`).replace('#include <opaque_fragment>', `{ vec3 tn = normalize(mat3(uInv) * inverseTransformDirection(normal, viewMatrix)), g = (vPL + tn * .75) / vec3(${w.toFixed(1)}, ${h.toFixed(1)}, ${d.toFixed(1)}) + vec3(.5, 0., .5); float li = dot(texture(uGA, g), uLit) + dot(texture(uGB, g).rg, vec2(uBase, uWake)), k = li * 1.5 / (1. + li * .75), bm = ${beam ? 'beamAt(vPL, tn)' : '0.'};
+ float fr = smoothstep(.55, .88, 1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.)); outgoingLight += diffuseColor.rgb * (vec3(.10, .10, .16) + uAmber * (k * .8 + bm)) + (diffuseColor.rgb * .5 + .14) * fr * (uAmber * k * .8 + vec3(.2, .25, .5));
+ float gr = dot(outgoingLight, vec3(.3, .55, .15)); outgoingLight = mix(outgoingLight, gr * vec3(.6, .74, 1.1), uDead * .45 * (1. - clamp(li * 2.2, 0., 1.))); }
+#include <opaque_fragment>`); };
+    m.customProgramCacheKey = function () { return key.call(this) + '|town' + beam + w + d + h; }; m.needsUpdate = true; } });
+    return () => { for (const { m, was, key } of done) { m.onBeforeCompile = was; m.customProgramCacheKey = key; m.needsUpdate = true; } done.length = 0; }; };
+  return { light, dispose() { if (A) { A.value.dispose(); B.value.dispose(); } } }; }
+/* the place may stand anywhere and turned: its own meshes and visitors both think in place space */
+export const settleIn = (look, root, mesh) => { const f = () => { look.u.uInv.value.copy(root.matrixWorld).invert(); }; mesh.onBeforeRender = f; };
+
 /* ---- shapes */
+/* a piece of a drift: h(x, z) over a rectangle, closed all round, so it can lie, burst and tumble. Neighbours share h, so no seam shows */
+export function heapGeo(x0, x1, z0, z1, h, cell = .35, low = -.04) { const nx = Math.max(1, Math.round((x1 - x0) / cell)), nz = Math.max(1, Math.round((z1 - z0) / cell)), P = [], N = [], X = i => x0 + (x1 - x0) * i / nx, Z = k => z0 + (z1 - z0) * k / nz, e = .12, put = (x, y, z, n) => { P.push(x, y, z); if (n) N.push(...n); else { const a = h(x - e, z) - h(x + e, z), c = h(x, z - e) - h(x, z + e), l = Math.hypot(a, 2 * e, c); N.push(a / l, 2 * e / l, c / l); } }, T = (i, k) => put(X(i), Math.max(low, h(X(i), Z(k))), Z(k));
+  for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) { if (Math.max(h(X(i), Z(k)), h(X(i + 1), Z(k)), h(X(i), Z(k + 1)), h(X(i + 1), Z(k + 1))) <= low) continue; T(i, k); T(i, k + 1); T(i + 1, k + 1); T(i, k); T(i + 1, k + 1); T(i + 1, k); }
+  const wall = (ax, az, bx, bz, n) => { const ya = Math.max(low, h(ax, az)), yb = Math.max(low, h(bx, bz)); if (ya <= low && yb <= low) return; put(ax, low, az, n); put(bx, low, bz, n); put(bx, yb, bz, n); put(ax, low, az, n); put(bx, yb, bz, n); put(ax, ya, az, n); }; for (let i = 0; i < nx; i++) { wall(X(i), z1, X(i + 1), z1, [0, 0, 1]); wall(X(i + 1), z0, X(i), z0, [0, 0, -1]); } for (let k = 0; k < nz; k++) { wall(x1, Z(k + 1), x1, Z(k), [1, 0, 0]); wall(x0, Z(k), x0, Z(k + 1), [-1, 0, 0]); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(N), 3)); return g; }
 /* a chamfered box whose corners are a little off: c = chamfer, j = how crooked */
 export function boxGeo(w, h, d, c = 0, j = 0, R = Math.random) {
   const P = [], H = [w / 2, h / 2, d / 2], at = (sx, sy, sz, ax) => { const o = J[(sx > 0 ? 1 : 0) + (sy > 0 ? 2 : 0) + (sz > 0 ? 4 : 0)], s = [sx, sy, sz]; return s.map((v, i) => v * (H[i] - (i === ax ? 0 : c)) + o[i]); };
@@ -83,7 +107,8 @@ export const SHAPES = {
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1);
 export const TRS = (at = [0, 0, 0], rot = [0, 0, 0], s = 1) => new THREE.Matrix4().compose(new THREE.Vector3(...at), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), Array.isArray(s) ? new THREE.Vector3(...s) : new THREE.Vector3(s, s, s));
 export class Town {
-  constructor(seed = 1) { this.R = rng(seed); this.L = []; this.n = 0; this.F = [new THREE.Matrix4()]; this.parts = []; this.cur = null; this.def = {}; }
+  /* lite: for far away and weak phones. No bevels, fewer sides, coarser snow; the same parts in the same places */
+  constructor(seed = 1, lite = false) { this.lite = lite; this.R = rng(seed); this.L = []; this.n = 0; this.F = [new THREE.Matrix4()]; this.parts = []; this.cur = null; this.def = {}; }
   in(at, rot, s) { this.F.push(this.F[this.F.length - 1].clone().multiply(TRS(at, rot, s))); return this; }
   out() { this.F.pop(); return this; }
   part(name, pivot = null, data = {}) { this.end(); const p = { name, a: this.n, b: this.n, frame: this.F[this.F.length - 1].clone(), pivot: null, m: new THREE.Matrix4(), ...data }; if (pivot) p.pivot = new THREE.Vector3(...pivot).applyMatrix4(p.frame); this.parts.push(p); this.cur = p; return p; }
@@ -101,15 +126,15 @@ export class Town {
         const ao = o.ao === 0 ? 1 : .62 + .38 * Math.min(1, Math.max(0, wy / .9)), f = 127.5 * k * ao; col[w * 4] = Math.min(255, c.r * f); col[w * 4 + 1] = Math.min(255, c.g * f); col[w * 4 + 2] = Math.min(255, c.b * f); col[w * 4 + 3] = (o.wake || 0) * 255;
         at[w * 4] = t[0]; at[w * 4 + 1] = Math.min(1, o.snow ?? .8) * 255; at[w * 4 + 2] = o.lit ? 255 : 0; at[w * 4 + 3] = (o.base || 0) * 255; w++; } }
     this.L.push({ pos: pos.subarray(0, w * 3), nor: nor.subarray(0, w * 4), uv: uv.subarray(0, w * 2), col: col.subarray(0, w * 4), at: at.subarray(0, w * 4), w }); this.n += w; return this; }
-  box(w, h, d, tile, o = {}) { const m = Math.min(w, h, d); return this.add(boxGeo(w, h, d, o.c ?? (m < .11 ? 0 : Math.min(.035, m * .16)), o.j ?? Math.min(.018, m * .1), this.R), tile, o); }
+  box(w, h, d, tile, o = {}) { if (this.lite) o = { ...o, c: 0, j: 0 }; const m = Math.min(w, h, d); return this.add(boxGeo(w, h, d, o.c ?? (m < .11 ? 0 : Math.min(.035, m * .16)), o.j ?? Math.min(.018, m * .1), this.R), tile, o); }
   /* a house body: only its front and its two sides */
   wall(w, h, d, tile, o = {}) { const g = new THREE.BufferGeometry(), a = w / 2, b = h / 2, c = d / 2, q = (A, B, C, D) => [...A, ...B, ...C, ...A, ...C, ...D]; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([...q([-a, -b, c], [a, -b, c], [a, b, c], [-a, b, c]), ...q([a, -b, c], [a, -b, -c], [a, b, -c], [a, b, c]), ...q([-a, -b, -c], [-a, -b, c], [-a, b, c], [-a, b, -c])]), 3)); g.computeVertexNormals(); return this.add(g, tile, o); }
-  cyl(r0, r1, h, tile, o = {}) { return this.add(new THREE.CylinderGeometry(r1, r0, h, o.seg ?? 12, 1, !!o.open), tile, { grain: 1, ...o }); }
-  ball(r, tile, o = {}) { return this.add(new THREE.SphereGeometry(r, o.seg ?? 10, o.rows ?? 7), tile, o); }
-  ring(r, t, tile, o = {}) { return this.add(new THREE.TorusGeometry(r, t, o.rows ?? 6, o.seg ?? 18, o.arc ?? Math.PI * 2), tile, o); }
-  lathe(pts, tile, o = {}) { if (pts[0][1] > pts[pts.length - 1][1]) pts = [...pts].reverse(); return this.add(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), o.seg ?? 12), tile, { grain: 1, ...o }); }
-  tube(pts, r, tile, o = {}) { return this.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), o.seg ?? 12, r, o.sides ?? 5), tile, o); }
-  snow(w, d, h, o = {}) { return this.add(snowGeo(w, d, h, { seed: this.R() * 50, ...o }), 'snow', { snow: 1, ao: 0, dim: 1.08, ...o }); }
+  cyl(r0, r1, h, tile, o = {}) { return this.add(new THREE.CylinderGeometry(r1, r0, h, this.lite ? Math.min(6, o.seg ?? 12) : o.seg ?? 12, 1, !!o.open), tile, { grain: 1, ...o }); }
+  ball(r, tile, o = {}) { if (this.lite) return this.box(r * 1.5, r * 1.5, r * 1.5, tile, o); return this.add(new THREE.SphereGeometry(r, o.seg ?? 10, o.rows ?? 7), tile, o); }
+  ring(r, t, tile, o = {}) { return this.add(new THREE.TorusGeometry(r, t, this.lite ? 3 : o.rows ?? 6, this.lite ? Math.min(9, o.seg ?? 18) : o.seg ?? 18, o.arc ?? Math.PI * 2), tile, o); }
+  lathe(pts, tile, o = {}) { if (pts[0][1] > pts[pts.length - 1][1]) pts = [...pts].reverse(); return this.add(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), this.lite ? 6 : o.seg ?? 12), tile, { grain: 1, ...o }); }
+  tube(pts, r, tile, o = {}) { return this.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), this.lite ? Math.min(7, o.seg ?? 12) : o.seg ?? 12, r, this.lite ? 3 : o.sides ?? 5), tile, o); }
+  snow(w, d, h, o = {}) { if (this.lite) o = { ...o, cell: Math.max(w, d) / 3 }; return this.add(snowGeo(w, d, h, { seed: this.R() * 50, ...o }), 'snow', { snow: 1, ao: 0, dim: 1.08, ...o }); }
   /* a beam from a to b (frame space) */
   beam(a, b, w, d, tile, o = {}) { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), D = B.clone().sub(A), l = D.length(); _q.setFromUnitVectors(new THREE.Vector3(0, 1, 0), D.normalize()); _e.setFromQuaternion(_q); return this.box(w, l, d, tile, { ...o, at: A.add(B).multiplyScalar(.5).toArray(), rot: [_e.x, _e.y, _e.z] }); }
   /* lights: [{ p: [x,y,z], ch: 0..3 | 'base' | 'wake', k, r }]; solids: boxes that throw shadows on the ground (only where o.shade) */
