@@ -1,4 +1,4 @@
-// Santa sits down where he is tapped to, and gets up as soon as a thumb moves. seats(A, [...]) in ready(A) gives the asset A.tap(H, ray): true = the tap was for us. H is what santa() returns.
+// Santa sits down where he is tapped to, and gets up as soon as a thumb moves. seats(A, [...]) in ready(A) gives the asset A.touch(H, ray): true = the tap was for us. H is what santa() returns.
 //   seat: { at: [x, y, z] the floor under the seat, ry: which way he faces, out: [x, z] where he stands up, clip: 'sit_stool' | 'sit_booth', h: seat height, on(A, H) }
 //   thing: { at, r, reach, go(A, H) } anything else that answers a tap (the jukebox)
 import * as T from 'three';
@@ -17,7 +17,7 @@ export function sitter(H) {
 }
 export function seats(A, list, things = []) {
   const v = new T.Vector3(), w = p => A.root.localToWorld(new T.Vector3(...p));
-  A.tap = (H, ray) => { A.root.updateWorldMatrix(true, false); const S = sitter(H), me = H.P.pos; let best = null, bd = 9; if (Math.abs(A.root.worldToLocal(v.copy(me)).y - list[0].at[1]) > .6) return false;
+  A.touch = (H, ray) => { A.root.updateWorldMatrix(true, false); const S = sitter(H), me = H.P.pos; let best = null, bd = 9; if (Math.abs(A.root.worldToLocal(v.copy(me)).y - list[0].at[1]) > .6) return false;
     const look = (q, h, r, reach) => { const p = w([q.at[0], q.at[1] + h, q.at[2]]), d = ray.distanceToPoint(p); if (d < r && d / r < bd && Math.hypot(p.x - me.x, p.z - me.z) < reach) { bd = d / r; best = q; } };
     for (const q of things) look(q, 0, q.r, q.reach); if (!S.on) for (const q of list) look(q, q.h * .8, .42, 2.4); if (!best) return false; if (best.go) { best.go(A, H); return true; }
     const q = best, ry = A.root.rotation.y; S.sit({ clip: q.clip, yaw: q.ry + ry, pos: w(q.at), out: w([q.out[0], q.at[1], q.out[1]]), on: () => q.on?.(A, H), gone: () => q.off?.(A, H) }); return true; };
