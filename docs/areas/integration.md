@@ -64,3 +64,19 @@ Houses: `12nb_newhouses.js` (HOUSES), x -24..24, z -2..-75 from the spawn. Snowm
 - Behind the veil each mesh is drawn once, four a frame, at most `PLC.warm` s, so shaders and textures are ready before he looks round. `PLC.ms / gap / warmed` hold the numbers.
 - `foes` in a row = a pair of drillers, `snow` = that many snowmen, one every `PLC.snowT` s. A way out counts only when he walks out himself.
 - Round every place lies one mesh (`plcField`, table `PFLD`): rolling snow, firs, a few lit cottages; about 8,500 triangles, one draw, seeded by the id.
+
+## MEMORY: THE RULE FOR EVERYBODY (Dec 24)
+An iPhone kills a tab that holds too many pictures. Goal on phones (LOW): **under 120 MB** of textures in play. `bash tools/check.sh --boot` prints the number and warns above it; `JAX.mem(20)` lists the biggest.
+- **One sheet per area, shared.** On LOW load it at 256 px a tile or less. A 1024 px picture = 5.3 MB, 512 = 1.3 MB, 256 = 0.3 MB; a sheet of 32 layers at 256 = 10.7 MB.
+- Load when needed (`PCS.make`, on entering), not at the start. `dispose()` frees what only you use.
+- A render target is never freed for you: `dispose()` it. `fromScene(...)` for light: `{ size: 64 }` is enough on a phone.
+- Plain pictures (image, canvas, bitmap) nobody has drawn for 15 s are let go by `src/12pb_texkeep.js` once the total is over 100 MB, longest unused first, and come back by themselves when drawn. Keep the image readable (do not close or empty it), or set `texture.userData.keep = true`. Layer sheets are let go only if a place loaded them and he has left it.
+
+| measured on LOW, same spot (test computer) | before | after |
+|---|---|---|
+| street, first moment of play | 155.8 MB | 141 MB |
+| street after 25 s | 155 MB | 100 MB |
+| inside places | 167 to 178 MB | 101 to 117 MB |
+
+About 10 MB of the first line is the counter itself: it counted smaller levels for targets that have none. The rest is really freed: the first sky light nobody released (6 MB), the title's studio light at 64 px, the menu's plates, sheets of effects not in use.
+Still big and always there: `house_gc` layers 9 MB (12n), new houses 8 + 6.7 MB, sky cube 6 to 8 MB, sky light 6 MB.

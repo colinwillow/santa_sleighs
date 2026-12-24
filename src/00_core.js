@@ -91,7 +91,7 @@ const NET = { url: 'wss://robits-server.onrender.com', prefix: 'SS-', hz: 15, de
 const SLOW = { t: 0, k: .3 }; /* (12b) the death's slow-motion beat: real seconds left + the time scale -- read by 10's loop */
 const BOT = { n: 0, match: null, list: [], bul: [], diff: 'medium', youTeam: 0, youK: 0, youD: 0, shooter: null, lastBy: null, lastByT: 0, err: '' };
 // SANTA SLAYS v2: built on the Cyanide engine (colinwillow/jax build 2111); Santa's builds start at 100.
-const BUILD = 273;
+const BUILD = 277;
 /* (2010, Colin for footage: "every page needs a new tap before audio plays ... if he does tap, the tap makes his hero JUMP") FIRST TAP UNLOCK ONLY: while
    this page's audio has never run, the FIRST gesture (touch / pointer / mouse / key) ONLY unlocks audio: it resumes the AudioContext inside the gesture and
    is swallowed whole (down, moves, up and the synthesised mouse / click, until 400 ms after the last finger lifts) before any game handler sees it -- no jump,
@@ -440,7 +440,7 @@ function skyLoad(file, turn) { const my = ++SKYLD.n; new THREE.TextureLoader().l
   const pm = new THREE.PMREMGenerator(renderer); const ps = pmSrc(), env = pm.fromEquirectangular(ps).texture; pm.dispose(); if (ps !== t) ps.dispose();
   try { SKY.envH = env.image && env.image.height || 0; } catch (e) {}   /* (1994) the city env's cube-UV height: the day sky's env is made at it (dskyBuild) */
   SKYLD.env = env; const wasE = scene.environment; if (!oldE || wasE === oldE) { scene.environment = env; scene.environmentIntensity = SKY.env; } if (!oldE || stage.environment === oldE) { stage.environment = env; stage.environmentIntensity = SKY.env; }
-  try { if (typeof DSKY !== 'undefined' && DSKY.neb === oldE) DSKY.neb = env; } catch (e) {} if (oldT) { try { oldT.dispose(); } catch (e) {} } if (oldE) { try { oldE.dispose(); } catch (e) {} }
+  try { if (typeof DSKY !== 'undefined' && DSKY.neb === oldE) DSKY.neb = env; } catch (e) {} if (oldT) { try { oldT.dispose(); } catch (e) {} } if (oldE) { try { oldE.dispose(); } catch (e) {} } else if (wasE && wasE !== env && stage.environment !== wasE) { try { wasE.dispose(); } catch (e) {} } /* (MEMORY) the sky light of the first moments: 6 MB nobody freed */
   let envRT = null; CTXL.envRebuild.push(() => { const pm2 = new THREE.PMREMGenerator(renderer), ps2 = pmSrc(), rt2 = pm2.fromEquirectangular(ps2), e2 = rt2.texture; pm2.dispose(); if (ps2 !== t) ps2.dispose(); const old = scene.environment; if (envRT) try { envRT.dispose(); } catch (e) {} envRT = rt2;
     if (scene.environment === old) scene.environment = e2; if (stage.environment === old || stage.environment === env) stage.environment = e2; }); /* CONTEXT RESTORE: the PMREM is a render target -- lost */
 }); }
