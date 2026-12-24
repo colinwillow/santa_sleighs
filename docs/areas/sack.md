@@ -123,3 +123,11 @@ Picture: `images/feedback/push/sack/snowball_live.webp`.
    Fire (either way of aiming) and the swipe throw cookie punches (FISTS clips): bodies fly, walls get a hole. Landing from a jump stomps, walking into someone kicks them away. 8 bites go out of it as the time runs down, then it crumbles.
 How a new power is made: a row in `SKPOWER` (see `pwGo` in 12qe) with `piece, name, odds, dur, go, pre, vel?, tick, put, fin, back, them`; `guns: true` keeps the Gatling in view. Sheet of both: `images/feedback/push/sack/powers_1_2.webp`.
 3. **THE BIG ANTLERS** (`pieces/sack/power-antlers`, `src/12qg_antlers.js`, table `ANTL`), 18 s. Hold fire = a charge head down (21 m/s, at most 1.35 s, .3 s between), the stick bends it. Up to 3 small enemies hang on the points and are tossed about 4 m up over his head when it ends; big ones and bots are rammed, walls get a hole. Nothing hurts him DURING a charge only. No gun meanwhile. Picture: `images/feedback/push/sack/antlers_live.webp`.
+
+## The sack on Santa's back (Dec 24, showroom only: `sack-back`)
+`pieces/sack/back-sack/index.js`, picture `images/feedback/push/back_sack.webp`. 1,324 triangles HIGH, 768 LOW, one draw. Not in the game yet (freeze).
+- To wire it: `const S = backSack({ low })`, `scene.add(S.root)`, each frame `seat(S.root, bonesOf(model), hip)` then `S.tick(dt)`; `hip` 0..1 while a big gun is up; `S.shot()` per shot; `S.duck` 0..1 pulls the rim down. It measures its own movement, so nothing has to be told to it. A jump of more than 30 m/s (a teleport) is ignored.
+- It takes the place of the present (12w `dvBack`). Put it away whenever the bag, the snowball, the antlers or the gingerbread suit is on.
+- The gingerbread man's `G.root` goes into `S.home` (82 % size, lifted), his own small sack hidden with `G.parts.pose(G.parts.named('sack')[0], null, null, .0001)` after his tick. `S.rim` = `sack_rim`.
+- Numbers: `BSK` (seat, hip, how far it may lean, spring).
+Not checked: slides, rolls, get-ups, the nice guns in his hands, elves.

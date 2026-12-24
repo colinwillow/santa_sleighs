@@ -92,7 +92,7 @@ const SNOWDEAD = [];
 function snowCorpse(G, push) { const S = G.snow; if (!S || !S.A.die) return false; G.m.updateMatrixWorld(true); const m = S.m; m.matrixWorld.decompose(m.position, m.quaternion, m.scale); scene.add(m);
   for (const k in S.A) S.A[k].setEffectiveWeight(0); const a = S.A.die; a.reset(); a.setEffectiveWeight(1); a.play(); SNOWDEAD.push({ m, mixer: S.mixer, t: a.getClip().duration + SNOW.dieHold, push: push ? push.clone() : new THREE.Vector3() }); return true; }
 function snowBurst(c, push) { const B = SNOW.burst;
-  for (let i = 0; i < B.chunks; i++) spawnDebris(c.x + rand(-.4, .4), c.y + rand(-.6, .8), c.z + rand(-.4, .4), rand(-4, 4) + push.x * 3, rand(2, 7), rand(-4, 4) + push.z * 3, B.col, B.size * rand(.5, 1.4), rand(1, 1.8), 6);
+  for (let i = 0; i < B.chunks; i++) snowLump(c.x + rand(-.4, .4), c.y + rand(-.6, .8), c.z + rand(-.4, .4), rand(-4, 4) + push.x * 3, rand(2, 7), rand(-4, 4) + push.z * 3, B.size * rand(.6, 1.7), rand(1, 1.8));
   for (let i = 0; i < B.puffs; i++) puff(c.clone(), new THREE.Vector3(rand(-1, 1), rand(-.2, 1.4), rand(-1, 1)).multiplyScalar(rand(1.5, 5)), rand(.5, 1), .3, 1.1, 0xffffff, 0xdfe8ff, false, .9, 2.4, -1);
   try { sfxSet('imp_wood', .5, .5, .65, c); } catch (e) {} try { if (typeof cookieCrunch === 'function') cookieCrunch(1.6, c); } catch (e) {} }
 function snowDeadTick(dt) { for (let i = SNOWDEAD.length - 1; i >= 0; i--) { const D = SNOWDEAD[i]; D.t -= dt; D.mixer.update(dt); if (D.t > 0) continue;
