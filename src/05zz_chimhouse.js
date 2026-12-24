@@ -105,7 +105,8 @@ function chhPost(dt) { const C = CHH, c = C.c; if (!c) return; const inside = ch
   else if (C.soot.value > .001) { if (C.where === 'out') C.soot.value = Math.max(0, C.soot.value - dt / CHHT.washT * .7); else C.soot.value += (.3 - C.soot.value) * (1 - Math.exp(-.12 * dt)); }
   C.wipe *= Math.exp(-6 * dt); chhWipe(C.wipe); C.act.value = inside ? CHHT.actor : 0; chhLook(inside); const far = inside ? CHHT.far : C.far0; if (inside && !C.far0) C.far0 = camera.far; if (C.far0 && camera.far !== (inside ? CHHT.far : C.far0)) { camera.far = inside ? CHHT.far : C.far0; camera.updateProjectionMatrix(); }
   if (typeof TIP !== 'undefined' && TIP.toastT > 0 && (TIP.toastT -= dt) <= 0 && TIP.toastEl) TIP.toastEl.style.display = 'none'; chhBots(dt); chhPeers(dt); }
-function chhLook(on) { const C = CHH; if (on === !!C.look) return; if (on) { C.look = [KL.exposure, KL.sat]; KL.exposure *= CHHT.exp; KL.sat *= CHHT.sat; } else { [KL.exposure, KL.sat] = C.look; C.look = null; } }
+/* the time of day writes the exposure too: a value that is not the one written here is the game's new own value */
+function chhLook(on) { const C = CHH, k = C.look || (C.look = { exposure: [0, null], sat: [0, null] }); for (const [n, f] of [['exposure', CHHT.exp], ['sat', CHHT.sat]]) { const b = k[n]; if (KL[n] !== b[1]) b[0] = KL[n]; if (on) KL[n] = b[1] = b[0] * f; else if (b[1] !== null) { KL[n] = b[0]; b[1] = null; } } }
 /* THE HELPERS go down after him, one at a time, and leave when he leaves. Each is a trip of its own: the bricks swell for an elf too */
 function chhBots(dt) { const C = CHH, c = C.c; let i = 0; for (const B of BOT.list) { let s = C.bots.get(B); const mate = !botHostile(BOT.you, B); if (!s) { if (!(C.where === 'in' && !C.ride && mate && !B.down && B.root)) continue; s = { st: 'wait', t: CHHT.bot[0] + CHHT.bot[1] * i++ }; C.bots.set(B, s); }
     if (B.down || B.remote) { if (s.ride) { s.ride = null; B.root.scale.set(1, 1, 1); } C.bots.delete(B); continue; }
