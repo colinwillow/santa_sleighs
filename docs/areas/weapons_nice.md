@@ -77,3 +77,15 @@ Judged with Santa about 170 points tall: slim guns vanished. `bash pieces/weapon
   hip carry, and their pistol pose brings both to her face or chest. They need that clip, or stay Santa's.
 - Train set: `LINE` in its index.js is the path from the shed to the ground; in the game make it from the gun to the floor and on along the aim (more plates = more bones, 48 triangles
   each). Held in `gat_idle`, one hand: in the rifle pose his goggles sank into the shed. The engine is small on purpose, it has to fit through its own door.
+
+## In the game (Dec 24)
+One helper part, `src/09w_nice.js` (listed in `src/PARTS.txt` + `index.html`): loads a piece straight from `pieces/weapons_nice/<id>/` (no general loader was in `src/` yet), stands it in the hand, makes the still copy
+other players see (`niceTwin`), and draws the icon in the weapon rack (`niceIcon`). Test any gun in the real game: `node pieces/weapons_nice/_tools/game.mjs <out folder> <weapon id, e.g. mg>`.
+
+**Gatling** (weapon `mg`, Santa). Switch: PLAYER & MOVES, "GATLING LOOK: NICE / OLD" (`santa.nicegat`, default ON, table `NGAT` in `src/09k_gatling.js`).
+- Hooks, all inside `09k_gatling.js`: `gatUse` (which gun), `gatHold` (stands it in the fist, last in the pose chain), `ngatLevel` (turns the fist so the barrel is level, or on the shot), `ngatShot` (presents fly instead of tracers), wrappers
+  on `mgFlash` (off), `impactFx` (the present bursts), `netGhostShot` (the same for a remote Santa), `netDraw`. Outside it: only the svg in the rack slot `#wswap [data-w="mg"]`.
+- Ammo, aim, damage, blocks: untouched, still the machine gun's own code.
+- Sound: recorded files already in the game (`auto_shot_*`, `rs_pop`, `sl_bells`). The old `gat_shot_*` scraps are only used by the OLD look.
+- The saved pose key moved to `santa.gatpose4`, so an old saved two-hand hold is dropped.
+- The sleigh bells' file was never registered (05q runs before the sound table exists); 09k registers it now, so the SLEIGH's bells are heard too.
