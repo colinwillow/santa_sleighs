@@ -3,6 +3,7 @@
 // Frame: the right hand on the grip = the origin, barrel along +z, up +y; the left hand on the front post, where his rifle clip puts it.
 import { THREE, C, span, settle, ease, clamp } from '../../_kit/kit.js';
 import { Rig, Swing, weapon } from '../_lib/rig.js';
+import { strings } from './strings.js';
 const LIFT = .28, FLOOR = -LIFT, NS = 44, NB = 13, NC = 7, BY = .1, MZ = .72, RX = -.158, RR = .165, NR = 8, NP = 6, TAU = Math.PI * 2, T = { draw: 1.3, stow: 1.05, reload: 1.9, shot1: .3, shot2: 1.0, fly: .24, hang: 5.2, wind: .75, tied: 4 };
 const COL = [0xff9416, 0xff2212, 0x27b83e, 0x2f62ff], P1 = new THREE.Vector3(.85, FLOOR + 1.02, 2.2), P2 = new THREE.Vector3(-.85, FLOOR + 1.08, 1.9), D0 = new THREE.Vector3(0, FLOOR, 1.9), M0 = new THREE.Vector3(0, BY, MZ + .02);
 
@@ -43,6 +44,8 @@ export async function make(ctx = {}) {
   await R.done();
   const pool = pools(R.root);
   const B = R.by, swing = new Swing(B.bell, { k: 120, d: 2 }), v = new THREE.Vector3(), w = new THREE.Vector3(), a0 = new THREE.Vector3(), a1 = new THREE.Vector3(), pts = Array.from({ length: NS + 1 }, () => new THREE.Vector3()), Z = new THREE.Vector3(0, 0, 1), show = (o, k) => o.scale.setScalar(k ? 1 : 1e-4), lit = new Float32Array(NB);
+  /* IN THE GAME (ctx.world): no practice yard and no pretend string. The game calls me.shot(), says whether the plug is out (me.out: 0 = on the muzzle), and me.strings hangs the real ones */
+  const W = ctx.world || null, live = { trig: 0, turn: 0 };
   let spinR = 0, sag = 0, sv = 0, charge = 1, lay = 1, jolt = 0, yard = 0;
   /* laying the string: line = sagging between two ends; coil = straight to the sack, then round and round it */
   const line = (p, q, wave) => { for (let i = 0; i <= NS; i++) { const u = i / NS; v.lerpVectors(p, q, u); v.y -= sag * 4 * u * (1 - u); if (wave) { v.x += Math.sin(u * 14 - wave * 40) * .05 * u * (1 - u) * 4; v.y += Math.cos(u * 11 - wave * 36) * .06 * u * (1 - u) * 4; } v.y = Math.max(v.y, FLOOR + .012); pts[i].copy(v); } };
@@ -70,13 +73,15 @@ export async function make(ctx = {}) {
         if (t > t1) { on = 1; if (t < t1 + f) { sag = .02; pA = a1.set(D0.x, D0.y + .56, D0.z - .29).lerp(M0, 1 - span(t, t1, t1 + f)); line(M0, pA, t); cA = -.5; turn = 24; } else { const k = span(t, t1 + f, tw), un = ease(span(t, end - .4, end)); wrap(k, k >= 1 ? 1 : 0); turn = k < 1 ? 20 : un > 0 && un < 1 ? -26 : 0; if (un > 0) for (const p of pts) p.lerp(M0, un); pA = a1.copy(pts[NS]); cA = .2; squeeze = ease(k) * (1 - un); if (k >= 1 && !un) { pB = a0.copy(pts[0]).clone(); cB = .2; pA = pts[NS]; } }
           for (let i = 0; i < NB; i++) { const e = tw + i * .035; if (s.at(e)) lit[i] = 2.2; lit[i] = t < e ? .16 : lit[i] + ((Math.floor(t * 6) + i) % 2 ? 1.25 : .4) * (1 - Math.exp(-14 * dt)) - lit[i] * (1 - Math.exp(-14 * dt)); } }
         if (t >= end) { on = 0; pB = null; pA = rest; cA = -.9; } if (t > end + .4) s.go('RELOAD'); }
+      if (W) { trig = live.trig; live.trig *= Math.exp(-9 * dt); if (s.move !== 'DRAW' && s.move !== 'RELOAD') turn = live.turn; live.turn *= Math.exp(-4 * dt); if (s.move === 'IDLE') charge = 3.2 * (me.left ?? 1); }
       if (!on) { lit.fill(0); if (s.move === 'STOW' || s.move === 'DRAW') pA = null; }
       /* parts */
       jolt *= Math.exp(-6 * dt); spinR += turn * dt; B.arm.rotation.z = -(1 - arm) * 1.75; B.reel.rotation.x = spinR; B.knob.rotation.z = (1 - arm) * 1.5; B.nose.position.z = -(1 - slide) * .24; B.trig.rotation.x = trig * .4; const used = on ? .86 : 1; lay += (used - lay) * (1 - Math.exp(-8 * dt)); B.coil.scale.set(1, lay, lay);
-      if (pA === rest || (!pA && slide > .5)) { pA = rest; pA.z -= (1 - slide) * .24; } if (!pA) { pA = rest; pA.z -= (1 - slide) * .24; } plug('plugA', pA, cA, s.move === 'FIRE' && pA !== rest ? v.subVectors(P1, M0).normalize().clone() : null); plug('plugB', pB, cB, s.move === 'FIRE' && pB ? v.subVectors(P2, M0).normalize().clone() : null); place(on);
+      if (pA === rest || (!pA && slide > .5)) { pA = rest; pA.z -= (1 - slide) * .24; } if (!pA) { pA = rest; pA.z -= (1 - slide) * .24; } plug('plugA', pA, cA, !W && s.move === 'FIRE' && pA !== rest ? v.subVectors(P1, M0).normalize().clone() : null); plug('plugB', pB, cB, s.move === 'FIRE' && pB ? v.subVectors(P2, M0).normalize().clone() : null); place(on); if (W && me.out) show(B.plugA, 0);
       for (const [n, p, i] of [['post1', P1, 0], ['post2', P2, 1]]) { const o = B[n]; show(o, posts > .01); o.position.set(p.x, FLOOR - (1 - posts) * 1.25, p.z + .07); o.rotation.z = Math.sin(s.life * 40) * .03 * jolt * (i ? 1 : -1); }
       const S = B.sack; show(S, sack > .01); S.position.set(D0.x + Math.sin(s.life * 38) * .015 * jolt, D0.y - (1 - sack) * 1.3, D0.z); const strug = squeeze > .95 ? Math.sin(s.life * 13) * .05 : 0; S.rotation.set(0, 0, strug + Math.sin(s.life * 1.6) * .02); if (squeeze > .95) S.position.y += Math.abs(Math.sin(s.life * 13)) * .02; B.armL.rotation.z = .5 + Math.sin(s.life * 5) * .25 * (1 - squeeze) - squeeze * 1.95; B.armR.rotation.z = -.5 - Math.sin(s.life * 5 + 1) * .25 * (1 - squeeze) + squeeze * 1.95;
       for (let i = 0; i < NB; i++) { B['b' + i].rotation.z = Math.sin(s.life * 3 + i) * .12 + sv * .15; R.bright('b' + i, on ? lit[i] : 0); }
       pool.light(on && (s.move === 'FIRE' || s.move === 'TIE'), B, lit);
       for (let i = 0; i < 3; i++) R.bright('charge' + i, .14 + .95 * clamp(charge - i) + (charge > 3 ? .12 * Math.sin(s.life * 4 + i * 2) : 0)); R.bright('reel', .3 + .75 * clamp(charge / 3));
-      G.position.z -= s.kick * .4; G.rotation.x -= s.kick * 1.1; } }); const off = me.dispose; me.dispose = () => { off(); pool.mesh.geometry.dispose(); pool.mesh.material.map.dispose(); pool.mesh.material.dispose(); }; return me; }
+      G.position.z -= s.kick * .4; G.rotation.x -= s.kick * 1.1; } }); if (W) { me.strings = strings(W); me.shot = () => { const s = me.s, r = s.r; s.kv += 3; s.cue('shot'); s.ring(22); live.trig = 1; live.turn = 26; for (let i = 0; i < 4; i++) s.fx.emit('puff', [0, BY, MZ + .03], { v: [(r() - .5) * .8, (r() - .5) * .6 + .2, .7 + r()], size: .05, life: .4, grow: 1, drag: 3 }); s.fx.emit('gold', [0, BY, MZ + .05], { life: .1, size: .22, rot: [0, 0, r() * 6] }); }; me.reelIn = () => { live.turn = -30; }; }
+  const off = me.dispose; me.dispose = () => { off(); if (me.strings) me.strings.dispose(); pool.mesh.geometry.dispose(); pool.mesh.material.map.dispose(); pool.mesh.material.dispose(); }; return me; }

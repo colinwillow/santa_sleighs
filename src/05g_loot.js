@@ -1101,7 +1101,7 @@ function loadDrop(g) { const P = player, f = gravDir(_pfB.set(-Math.sin(P.yaw), 
 function loadDry(w) { if (LOAD.mode !== 'two') return; const k = LOAD.slots.indexOf(w); if (k < 0) return; LOAD.slots[k] = LOAD.slots.includes('pistol') ? null : 'pistol'; rackSync(); }
 function worldGun(g, p) { const D = lootDrop('weapon', p, g); D.v.set(0, 2, 0); try { const m = worldGunModel(g); if (m) { D.m.userData.body.clear(); D.m.userData.body.add(m); D.m.userData.body.scale.setScalar(1); D.rim = m.userData.rim; D.hull = m.userData.hull; pickWarm(D.m); } } catch (e) { console.warn('worldGun', e); } return D; }
 function worldGunModel(g) { /* a copy of the real gun at its in-hand world size (else the stand-in box stays) */
-  const src = g === 'pistol' || g === 'dual' || g === 'arc' ? pistol : g === 'rpg' || g === 'homing' ? launcher : LONG[g] && LONG[g].obj; if (!src || !src.children.length) return null;
+  const src = niceGround(g) /* (09w) */ || (g === 'pistol' || g === 'dual' || g === 'arc' ? pistol : g === 'rpg' || g === 'homing' ? launcher : LONG[g] && LONG[g].obj); if (!src || !src.children.length) return null;
   const s = new THREE.Vector3(); src.getWorldScale(s); const c = src.clone(true); c.traverse(o => { if (o.material && !Array.isArray(o.material) && o.material.blending === THREE.AdditiveBlending) o.visible = false; }); /* no muzzle flash */
   c.visible = true; c.position.set(0, 0, 0); c.quaternion.identity(); c.scale.copy(s); const w = new THREE.Group(); w.add(c);
   { w.updateMatrixWorld(true); const bx = new THREE.Box3().setFromObject(c), sz = bx.getSize(new THREE.Vector3()); if (sz.y > Math.max(sz.x, sz.z) * 1.2) c.rotation.z = Math.PI / 2; } /* (build 518) a gun always LIES on the ground: if its long axis came out vertical, lay it down */
