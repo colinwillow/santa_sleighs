@@ -3,6 +3,7 @@ import { present } from './present.js';
 import { snowman } from './snowman.js';
 import { tree } from './tree.js';
 import { snake } from './snake.js';
+import { nutcracker } from './nutcracker.js';
 const tags = ['monster'];
 export default {
   title: 'Monsters',
@@ -19,5 +20,8 @@ export default {
     { id: 'snake', name: 'String of bulbs', tags, size: [2, 1.4, 2], build: snake({ seed: 1 }) },
     { id: 'snake_green', name: 'String of bulbs (green wire)', tags, size: [2, 1.4, 2], build: snake({ seed: 5, set: 'green', bulb: .17, size: .85 }) },
     { id: 'snake_red', name: 'String of bulbs (long, red)', tags, size: [2.5, 1.7, 2.5], build: snake({ seed: 9, set: 'red', bulb: .24, size: 1.2 }) },
+    { id: 'nutcracker', name: 'Nutcracker', tags, size: [1.7, 2.9, 1.6], build: nutcracker({ seed: 1 }) },
+    { id: 'nutcracker_green', name: 'Nutcracker (green coat)', tags, size: [1.4, 2.4, 1.4], build: nutcracker({ seed: 4, coat: 'green', size: .82 }) },
+    { id: 'nutcracker_big', name: 'Nutcracker (big, biggest jaw)', tags, size: [2.2, 3.6, 2.1], build: nutcracker({ seed: 8, coat: 'mustard', size: 1.25, jaw: 1.18 }) },
   ],
 };

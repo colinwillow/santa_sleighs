@@ -3,9 +3,9 @@ import { shell } from './shell.js';
 import { stand, PL } from './geo.js';
 import { room } from './room.js';
 import * as I from './things.js';
-import { still } from './still.js';
 import { far } from './far.js';
-const rest = G => { let S = null; return { ...G, ready(A) { G.step(0, 0, A.parts, A.state, A.lights); S = still(A); }, step(dt, t, p, st, L) { G.step(dt, t, p, st, L); S?.check(); } }; };
+// the first step makes the neon, before the kit pours everything together
+const rest = G => ({ ...G, ready(A) { G.step(0, 0, A.parts, A.state, A.lights); } });
 // one thing alone; lift = how high it hangs over the floor in the inventory (0 = it stands)
 const one = (f, opt = {}, lift = 0) => (P, o) => { const K = stand(P, { at: [0, lift, 0] }); if (lift) K.B.push(0, lift, 0); f(K, { ...opt, ...o }); if (lift) K.B.pop(); return K.done(); };
 const it = (id, name, tags, size, build) => ({ id, name, tags, size, build });
