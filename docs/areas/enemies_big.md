@@ -91,7 +91,7 @@ Design picture: `images/reference/enemies_big/walking_house.webp`. Shapes in `bu
 - **Port, against `src/04d_snowman.js`**: idle -> IDLE, walk and run -> `drive(vx, vz)`, wind-up and shot -> THROW, shove -> SHOVE, flinch -> `hit()`, first sight -> ALERT, death -> BREAK, far stand-in -> `far(true)`. One `make({ solo: true, seed, fx })` per enemy, all with the same `fx`.
 - Sounds: `snow` crunch for rolling, a pail clank when it lands back on the head. Named when ported, from `audio/`.
 
-## What a port to the live game needs (`src/04*.js`, not touched)
+## What a port to the live game needs (`src/04*.js`; the snowman is done, see the end)
 - `golems` / `robots` keep a record per enemy (pos, hp, state) and move it on the grid: call `drive(vx, vz, turn)` with the speed in the body's own space and move `root`; the feet then stay planted. `hit(p, d, power)` wants the point in the root's space.
 - POUNCE and ROLL move the body inside the root and walk home: in the game add that travel to the root instead.
 - The boss: `solids` is only the house box; the four feet move (`parts.foot0..3`), so give each a round collider of 0.9 m that follows. BITE, STOMP and FIST need their hurt boxes from `parts.porch`, `parts.foot0/1`, `parts.fist`. Loose walls are only for show: let them sink or remove them after about 10 s.
@@ -109,4 +109,4 @@ Design picture: `images/reference/enemies_big/walking_house.webp`. Shapes in `bu
 - **Test:** `node pieces/enemies_big/_lib/game.mjs <outdir>` (about 4 minutes).
 - **Not checked:** a phone, real frame rate, two real phones in co-op (only a pretend mirrored one), balance.
 
-**The tree farm and the tree creature:** one rule, two coats. Same tell for both (it stands a little wrong until you are close), the hill's coat and mine differ; approved by the producer.
+**The tree farm and the tree creature:** one creature, one rule, two coats (my proposal, approved by the producer; the hill worker has not answered). The RULE is the hill's: it only moves while nobody looks (.85 m steps), opens within 2.5 m, stops pretending when badly hurt. FARM coat: the hill's fake, unchanged, so it matches the real pines. TOWN coat: `big-tree-lurker`. Not joined into one AI yet.
