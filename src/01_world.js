@@ -135,7 +135,8 @@ setTimeout(() => { const row = document.querySelector('#perf .prow'); if (!row) 
   const fb = document.createElement('button'), fl = () => fb.textContent = 'GROUND FIELD ' + (GU.uGFx.value ? 'EXACT' : 'HW');   /* (build 493) A/B: the old hardware-filtered field + screen derivatives */ fl();
   fb.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); GU.uGFx.value = GU.uGFx.value ? 0 : 1; fl(); }); row.appendChild(fb); }, 0);
 function gvarSet(on) { GVAR.on = on; GU.uGV.value = on ? 1 : 0; try { localStorage.setItem('santa.gvar', on ? '1' : '0'); } catch (e) {} if (gvarSet.lbl) gvarSet.lbl(); if (typeof gscatSync === 'function') gscatSync(); }
-ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const CITY0 = HOMEW ? new THREE.Group() : scene;
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; CITY0.add(ground);
 /* (his, 737: "this big light spot... making it render rough and flat" -- a flat lighter rectangle on the road, straight edges across the curve) the hub
    avenues lie 2 cm above this ground plane: at street distances a phone's depth buffer can't hold them apart and the plain ground showed THROUGH the
    road in triangle-shaped patches. The ground is now drawn pushed back in depth (polygon offset), so anything lying on it -- roads, decals, pads -- wins */
@@ -149,7 +150,8 @@ const concreteTex = canvasTex(256, 256, (g, w, h) => {
   g.strokeStyle = 'rgba(40,36,30,.35)'; g.lineWidth = 3; g.strokeRect(1, 1, w - 2, h - 2);
 });
 concreteTex.wrapS = concreteTex.wrapT = THREE.RepeatWrapping;
-const staticGroup = new THREE.Group(); scene.add(staticGroup);
+const staticGroup = new THREE.Group(); CITY0.add(staticGroup);
+/* what the old city puts into the world while the game loads goes nowhere in ours */
 let CUR = null; // the chunk being generated: everything made while it is set belongs to it and unloads with it
 function addStatic(cx, cy, cz, sx, sy, sz, color = 0xb0aaa0, kind = 'stone') {
   /* (build 533, his: "these untextured blocks... no accent stuff, no painted stuff, no tinting, no smudges") the unbreakable STATIC pieces (boulders, parkour pillars,
@@ -167,7 +169,7 @@ function addStatic(cx, cy, cz, sx, sy, sz, color = 0xb0aaa0, kind = 'stone') {
 // is authored now -- a centre dais under the arrival platform, four avenues (the plus), a loop road between the arms. HUB holds its numbers.
 const HUB = { x: 0, z: 0, R: 10.5, ave: 110, aveIn: 11, loopR: 55, pads: 13.5, pull: 10 }; // (build 619) pull: the N + E arms come 10 m in (the plaza's edge -> an arm ~34 m, like the Gate's)
 // SLICE 1, THE ARCH GATE (slice_arch.js, built from kit.js): its skin is merged meshes, its colliders plain boxes in STATIC (no mesh)
-const SL = buildSlice(); scene.add(SL.group);
+const SL = buildSlice(); CITY0.add(SL.group);
 SL.hubPads = [];
 { const T = SL.tick; SL.tick = (t, dt) => { T(t, dt); for (const g of SL.hubPads) kitTick(g, t, dt); padInst(); slMirror(); }; }
 /* (optimization pass) THE GATE'S PROPS AS INSTANCES: the slice's live pieces (8 crates, 2 stacks, 2 tanks, 6 banners, 3 lanterns, 2 vents, 2 glass pipes)
@@ -221,7 +223,7 @@ const ROOFP = { tip: null };
   add(new THREE.CylinderGeometry(.01, .01, .6, 4), met, .9, 2.5, -.9);
   ROOFP.tip = add(new THREE.SphereGeometry(.05, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, .5, 2.2), toneMapped: false }), .9, 2.82, -.9);
   add(new THREE.BoxGeometry(.4, .2, .4), yel, .9, .1, -.9);
-  scene.add(G); }
+  CITY0.add(G); }
 // PIPES & CONDUITS (build 89, his sheet images/reference/pj_pipes.png, NEON TECH style): a pipe RUN is a list of points; straight legs with
 // rounded elbows (one TubeGeometry along a path), gold collars at every joint and every ~1.2 m, a magenta glow window along each straight
 // leg (on the side away from the wall), dark wall brackets, and a REACTOR CANISTER where it starts. Merged per material: 4 draws a run.
@@ -263,7 +265,7 @@ const PIPEMAT = { body: new THREE.MeshStandardMaterial({ color: 0x6a3f8c, roughn
   const clean = l => l.map(g => { for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k); return g; });
   for (const [l, m] of [[grey, new THREE.MeshStandardMaterial({ color: 0x8a8696, roughness: .55, metalness: .25 })], [yel, PIPEMAT.gold]]) { const me = new THREE.Mesh(mergeGeometries(clean(l)), m); me.castShadow = me.receiveShadow = true; scene.add(me); } }
 // the tower's conduit: from a reactor canister on the ground at its right side, up the +x face, across, and into the roof band
-scene.add(pipeRun([[2.45, 1.1, -21.75 + SLICE.dz], [2.45, 1.9, -21.75 + SLICE.dz], [1.72, 1.9, -21.75 + SLICE.dz], [1.72, 6.5, -21.75 + SLICE.dz], [1.72, 6.5, -23.2 + SLICE.dz], [1.72, 7.35, -23.2 + SLICE.dz], [1.45, 7.35, -23.2 + SLICE.dz]],
+CITY0.add(pipeRun([[2.45, 1.1, -21.75 + SLICE.dz], [2.45, 1.9, -21.75 + SLICE.dz], [1.72, 1.9, -21.75 + SLICE.dz], [1.72, 6.5, -21.75 + SLICE.dz], [1.72, 6.5, -23.2 + SLICE.dz], [1.72, 7.35, -23.2 + SLICE.dz], [1.45, 7.35, -23.2 + SLICE.dz]],
   { r: .14, out: new THREE.Vector3(1, 0, 0), wall: new THREE.Vector3(-1, 0, 0), gap: .22, can: [2.45, 0, -21.75 + SLICE.dz] }));
 for (const c of SL.colliders) STATIC.push({ min: new THREE.Vector3(c[0], c[1], c[2]), max: new THREE.Vector3(c[3], c[4], c[5]), m: null, surf: c[6] }); /* (build 807) the kit piece's surface */
 // LOOT CRATES (build 116, his: "crates that don't break... they look like they'd break -- loot boxes, power-ups"): every kit crate / crate stack in the
@@ -466,7 +468,7 @@ function streetMeshes(acc, w, cx = 0, cz = 0) { const M = streetMats(w), out = [
   if (acc.pjPost && acc.pjPost.length) { const geo = mergeGeometries(acc.pjPost); geo.translate(-cx, 0, -cz); geo.computeBoundingSphere(); fmOut(() => { const m = fmGeoMesh(geo, 6, [.34, .32, .42], 'metal'); m.position.set(cx, 0, cz); if (m.isInstancedMesh) m.computeBoundingSphere(); return m; }); }   /* (1538) the lamp POLES: the pillar style (a collar every 2 m), dark metal */   /* (1530) the skyway pillars: the city's pillar style (a collar every 2 m); not a lay-in layer (no material swap) */
   for (const R of acc.lampRec || []) { const T = byK[R.tk], G = byK.glow; if (!T || !T.m) continue; const rg = [[T.m, T.off[R.ti], T.off[R.ti + 1] - T.off[R.ti]]]; if (G && G.m) rg.push([G.m, G.off[R.gi], G.off[R.gi + 1] - G.off[R.gi]]); slampAdd({ a: R.a, b: R.b, ranges: rg, obj: T.m }); }   /* (1297) SLAMP */
   return out; }
-function streetBuild(S) { const G = new THREE.Group(); G.name = 'street_' + S.id; for (const m of streetMeshes(streetGeo(S, {}), S.road)) G.add(m); scene.add(G); return G; }
+function streetBuild(S) { const G = new THREE.Group(); G.name = 'street_' + S.id; for (const m of streetMeshes(streetGeo(S, {}), S.road)) G.add(m); CITY0.add(G); return G; }
 // THE STREET KIT (build 163, his: "where two streets come together it's a cluster -- design a street kit: T joint, + joint, curves... every spot is
 // one of a few designed pieces, so it works perfectly"). The city street grid runs on the CHUNK EDGES; its NODES are the chunk corners. Each node
 // reads which of its 4 arms exist (N S E W) and lays exactly one KIT piece for that mask -- CAP (1 arm), STRAIGHT (2 opposite), CORNER (2 adjacent),
@@ -1258,6 +1260,7 @@ function buildLevel() {
   ORIG.clear(); SIDHIT.clear(); rebuildQ.clear(); inFlight.clear(); rain.length = 0; recording = true;
   for (const b of barrels) scene.remove(b.m); barrels.length = 0;
   for (const ch of [...chunks.values()]) unloadChunk(ch); chunks.clear();
+  if (HOMEW) { recording = false; if (!buildLevel.n) { buildLevel.n = 1; STATIC.length = 0; SL.pads.length = 0; } for (const G of [...golems]) removeGolem(G); cellsDirty(); return; }
   // (build 607) the old sandbox's toys (the brick house, the collapse tower, the tunnel wall, the crate stacks, the stone bridge, the office block,
   // the keep, the pillar row) are retired: THE PLUS's centre. THE DAIS: a 1 m disc of breakable cells (HUB.R) under the arrival platform -- a tiled top
   // with a gold rim, carried on a stone ring (hollow inside: blast through the floor and you drop half a metre), a half-metre step at each avenue's mouth
@@ -1305,7 +1308,7 @@ function rng(cx, cz, salt = 0) { // mulberry32 seeded by the chunk
 }
 const pickOf = (R, arr) => arr[Math.floor(R() * arr.length)];
 const between = (R, a, b) => a + R() * (b - a);
-function updateChunks() {
+function updateChunks() { if (HOMEW) return;
   if ((updateChunks.t = (updateChunks.t || 0) + 1) % 30 === 0) hubDeps();   /* (build 613) the hub's pads / crown follow their cells (a regrow brings them back) */
   const P = player, cs = CH.size;
   const pcx = Math.round(P.pos.x / cs), pcz = Math.round(P.pos.z / cs);
@@ -1488,12 +1491,12 @@ function gscatTarget() { return !(GVAR.on && GPAINT.on) ? 0 : GSCAT.mode === 'AU
 /* (build 534) AUTO, called from RES AUTO's controller: shed a step of scatter before the resolution drops (true = handled); grow back only once the resolution is full */
 function gscatShed() { if (GSCAT.mode !== 'AUTO' || GSCAT.autoK <= 0 || !(GVAR.on && GPAINT.on)) return false; GSCAT.autoK = Math.max(0, +(GSCAT.autoK - .25).toFixed(2)); return true; }
 function gscatGrow() { if (GSCAT.mode === 'AUTO' && GSCAT.autoK < 1) GSCAT.autoK = Math.min(1, +(GSCAT.autoK + .25).toFixed(2)); }
-setInterval(() => { if (!GSCAT.mk || typeof player === 'undefined') return; const tg = gscatTarget(); GSCAT.den += (tg - GSCAT.den) * .06;   /* ~1.5 s to settle: the ground breathes */
+if (!HOMEW) setInterval(() => { if (!GSCAT.mk || typeof player === 'undefined') return; const tg = gscatTarget(); GSCAT.den += (tg - GSCAT.den) * .06;   /* ~1.5 s to settle: the ground breathes */
   if (Math.abs(tg - GSCAT.den) < .002) GSCAT.den = tg; GSCAT.U.uGsD.value = GSCAT.den * 1.05; GSCAT.U.uGsP.value.copy(player.pos); GSCAT.U.uGsR.value = GSCAT.R;
   const vis = GSCAT.den > .004 && ground.visible; for (const k of ['peb', 'scrap', 'tuft']) GSCAT[k].visible = vis; if (gscatSet.lbl) gscatSet.lbl(); }, 50);
 function gscatSet(m) { GSCAT.mode = m; try { localStorage.setItem('santa.gscat2', String(m)); } catch (e) {} if (gscatSet.lbl) gscatSet.lbl(); }
 setTimeout(() => { const row = document.querySelector('#perf .prow'); if (!row) return; const b = document.createElement('button');
   gscatSet.lbl = () => { const t = 'GROUND SCATTER ' + (GSCAT.mode === 'AUTO' ? 'AUTO ' + Math.round(GSCAT.autoK * 100) + '%' : GSCAT.mode ? Math.round(GSCAT.mode * 100) + '%' : 'OFF'); if (b.textContent !== t) b.textContent = t; }; gscatSet.lbl();
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); const M = GSCAT.modes; gscatSet(M[(M.indexOf(GSCAT.mode) + 1) % M.length]); }); row.appendChild(b); }, 0);
-setInterval(() => { if (!GVAR.on || !GPAINT.on || typeof player === 'undefined' || !ground.visible) return; const P = player.pos; if (Math.abs(P.y) > 40) return;
+if (!HOMEW) setInterval(() => { if (!GVAR.on || !GPAINT.on || typeof player === 'undefined' || !ground.visible) return; const P = player.pos; if (Math.abs(P.y) > 40) return;
   if (!GSCAT.at || Math.hypot(P.x - GSCAT.at[0], P.z - GSCAT.at[1]) > 4) { gscatSync(); gscatBuild(P.x, P.z); } }, 250);

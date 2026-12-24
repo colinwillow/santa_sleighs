@@ -19,8 +19,8 @@ function ctAdd(X, x, y, z, yaw) { const G = pcEnemy(X, 'cutter', x, z, { hp: CUT
 function ctDrop(G) { const i = CUT.list.indexOf(G); if (i >= 0) CUT.list.splice(i, 1); if (G.brain.box) { scene.remove(G.brain.box); G.brain.box = null; } }
 function ctFree(G) { if (G.alive) pcGone(G); if (CUT.list.includes(G)) { ctDrop(G); ctShelf(G.X); } }
 /* the street it is over: its ground, its houses in world metres (J.hi[1] = the ridge) */
-function ctL() { const L = typeof PLC !== 'undefined' ? PLC.cur : null; return L && !L.room && !PLC.tp && L.A.round && L.A.round.houses ? L : null; }
-function ctB() { const L = typeof PLC !== 'undefined' ? PLC.cur : null; return L ? L.O.y : 0; }
+function ctL() { const L = typeof PLC !== 'undefined' ? plcHere() : null; return L && !L.room && !PLC.tp && L.A.round && L.A.round.houses ? L : null; }
+function ctB() { const L = typeof PLC !== 'undefined' ? plcHere() : null; return L ? L.O.y : 0; }
 function ctHouses() { const L = ctL(); if (!L) return []; if (L.ctH) return L.ctH; return L.ctH = L.A.round.houses.map(o => { const x = o.at[0] + L.O.x, z = o.at[2] + L.O.z, h = o.lot, a = Math.max(h.w, h.d) / 2, t = L.O.y + o.at[1] + h.h + h.rise; return { x, z, o, n: o.n, J: { lo: [-a, 0, -a], hi: [a, t, a] } }; }); }
 /* coal and harpoon on a house: the two that can come down take it (roads/wrecks.js); every phone does it for itself */
 function ctBreak(p, r, k) { const L = ctL(), W = L && L.A.wrecks; if (W && W.blast) try { W.blast(p.x - L.O.x, p.z - L.O.z, r, k); } catch (e) { pcErr('cutter blast', e); } }

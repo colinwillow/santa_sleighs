@@ -26,7 +26,7 @@ function cookieApply() { if (!COOKIE.on || typeof VB === 'undefined' || !VB.body
   } catch (e) { console.warn('[cookies]', e); } }
 cookieApply();
 // the CRUNCH (b161, real recorded sounds only): v1's recorded biscuit crunches (audio/ck_crunch_1..4, CC0), in place of the volt chime; the old noise-bite synth is gone
-function cookieCrunch(k = 1) { try { sfxSet('ck_crunch', COOKIE.crunch.vol * k, .94, 1.1); } catch (e) {} }
+function cookieCrunch(k = 1) { const n = performance.now(); if (n - (COOKIE.crT || 0) < 140) return; COOKIE.crT = n; try { sfxSet('ck_crunch', COOKIE.crunch.vol * k * .5, .94, 1.1); } catch (e) {} } /* half as loud, and a handful of cookies is one crunch */
 setTimeout(() => { if (typeof sfxVolt === 'function') sfxVolt = (f => function (k = 1, big = false) { if (!COOKIE.on) return f.apply(this, arguments); cookieCrunch(big ? 1.3 : 1); })(sfxVolt);
   if (window.JAX) window.JAX.cookie = { COOKIE, crunch: cookieCrunch };
   if (typeof perfRow !== 'function') return; const b = document.createElement('button'), l = () => b.textContent = 'PICKUPS: ' + (COOKIE.on ? 'COOKIES (crunch)' : 'VOLTS (Cyanide)') + ' -- reload'; l();
