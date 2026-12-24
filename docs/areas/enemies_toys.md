@@ -95,3 +95,15 @@ All numbers in `ARMS` (damage in pistol shots, reach, push, slow, trap), what ea
 
 ### The snowman as a foe, and ten of them
 Menu: Snowman, TEN SNOWMEN (`?foe=big-snowman&n=10`). `count: 1` in `FOES` = the piece counts its own health (6, head double) and is moved with `move()` / `loosen()`, so lost balls stay lost. SHOVE warns 0.55 s, a thrown ball 1.4 s with a ring where it lands. Just the head left: it only hops and shoves. At most three of ten attack at once. Ten stand at 55k triangles in 26 meshes for the whole arena, all ten share one powder cloud; the frame rate is shown top right. No real frame rate measured, only a phone can tell.
+
+## IN THE LIVE GAME (`src/12pc_toys.js`)
+Jack, mice, top and horse walk the streets, one party at a time (Jack, mice, top, horse, Jack + top), a new one about 32 s after the last is gone. Perf ENEMIES & BOTS: WIND-UP TOYS, default ON (`santa.pcToys`). Loader, stand-ins and blows are KIT's (`12p_pieces.js`); this part wraps `hurtGolem`, `removeGolem`, `netMirSpawn`, `pcNetOut`, `pcNetIn` once more and answers only for its own kinds.
+- The brain is the arena's file. `fight.fence` is replaced by the city's walls (horse stops, top bounces), `fight.ahead` ends a leap before a wall, `fight.hurt` gets heights counted from the street under the toy. Bodies are thought about at ground 0 and lifted afterwards.
+- Nobody within 20 m: they stroll towards the player with pauses (`foe.goto`). More than 3 m higher or lower does not count as seen.
+- Health in pistol hits: Jack 13, top 10, horse 18, mice one each and the drummer about 11. The mice bite 1, at most every 1.3 s.
+- Co-op: the snapshot sends `[state, x, z]` (x, z = where the leap lands). A mirror plays the same state and hurts only its own phone's player. Tested with a second body fed from the first in one page, not with two phones.
+- `renew()` on the four pieces makes a body from the shelf new again. For places: `toyPlace(kind, x, z, y)`.
+- Console: `JAX.toys.party(['jack'], x, z, y)`, `JAX.toys.TOYS`.
+- Test: `bash tools/check.sh`, `node tools/sbcheck.mjs city`.
+- Not in the game yet: train, and whatever only a phone can tell (frame rate, damage, how often they come).
+

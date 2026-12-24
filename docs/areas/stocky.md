@@ -1,0 +1,32 @@
+# STOCKY BODIES: Santa, and every short round character after him
+
+Goal: every clip and every hold fits HIS shape. Baked into his file, not solved live. The next fat character = one row of settings + one command.
+
+## Step 1: the audit (Dec 24, build 234)
+How it was done:
+- `tools/stocky/game.mjs` keeps one real game open and moves its clock frame by frame, `pose.js` shows any clip at any moment, `shoot.py` makes the sheets. The same moment can be taken again after a fix.
+- `tools/stocky/audit.py` measures: a distance field of his own mesh (belly, chest, beard, hips, thighs, belt), bent with his bones, and how deep his hands, forearms and upper arms sit in it, in cm (90th percentile of the points, worst frame). It agrees with the pictures: walk, calm, fall and the approved Gatling carry read 0.
+- Pictures: `images/feedback/push/stocky/audit_clips.jpg` (57 clips, 3 moments, front + side), `audit_holds.jpg` (4 guns: stand, fire, run, run + aim, strafe, back), `audit_body.jpg` (belly, waist, armpit).
+
+### Cause, in one sentence
+The hands' and arms' PLACES come from a slim donor (Cyanide's heroine, the Y Bot): their hands meet in front of a chest that is flat; his belly, beard and thighs are already there. Of 66 clips and poses 5 read 0 and 6 more stay under 2 cm or so; the rest go in.
+
+### Worst first
+| what | how bad | cause | fix |
+|---|---|---|---|
+| **Rifle, shotgun, uzi ... held** (`pose_rifle`) | gun and right hand in the beard, scope through his cheek, left hand flat and open in front of the gun instead of round it. In strafe the gun leaves his hands' line | clip (her stance) + the aim layers on top | his own two-hand hold: the gun lower and further out to his right, stock at the shoulder beside the beard, left hand closed round the fore-stock |
+| **Shotgun** | also points about 30 degrees down at a stand | hold (its own handle line on the rifle's stance) | per gun check that the barrel follows the shot |
+| **Launcher** (`pose_rpg`) | left fist in his face (5.5 cm), the tube against his goggles | clip | tube on the shoulder, further out; left hand on the front grip, below the beard line |
+| **Pistol pack** (`p_idle`, `p_run`, `p_strl/r`, `pose_pistol`) | right hand and forearm 7 to 10 cm in the beard, the whole time | clip | arm further out to the right, nearly straight |
+| **Swords and strikes** (`katana_*`, `melee_*`, `chop`, `sweep`) | 8 to 14 cm in the belly or a thigh for half the clip | clip | arms pushed out round the body, both hands together on the handle |
+| **Throw, swap, rescue toss** | 10 to 16 cm: the hand goes into the thigh / pouch | clip | same |
+| **Rifle runs, jump** (`run_*`, `jump`, `idle`) | right forearm 4 to 11 cm in the chest, 100 % of the time | clip | same |
+| **Slide, roll, get-up, flips** | 10 to 15 cm, but short and folded up | clip | same, looser limit: a folded body touches itself |
+| **Belly and belt** (slam, sweep, slashes, run) | the belly pulls in like an hourglass, the gold buckle bends and slides onto a thigh | WEIGHTS: the waist is spread by height only, hard things (buckle, pouches, bottles) stretch with the skin | belly as one round mass between hips and chest, hard things stiff |
+| Free run (`legs_f`) | hands 7 to 8 cm in the thighs at the back of the swing | clip | arms swing further out |
+
+### Hands: no new rig needed
+Fists close round and smooth, nothing tears, each finger has its own weights (`audit_body.jpg` calm, `audit_holds.jpg` pistol). What is missing is SHAPES: the left hand has no grip of its own in the two-hand holds. They are made on the bones he has.
+
+### Good already
+walk, calm, fall, the Gatling carry, land, tuck, float: stay as they are.

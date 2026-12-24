@@ -70,3 +70,17 @@ Triangles are the present alone, as the game loads it: `make({ demo: false })` l
 
 ## Next
 All pieces of the brief are built. Open: wiring into the game (needs the owner of `src/`), a look on a phone, sounds, part-against-part clipping, bag and mine and ornaments under 8k, turret LOW from 3.3k under 3k.
+
+## In the live game (Dec 24), `src/12q_sack.js`
+- Hold the grenade button still for .45 s: THE WHEEL (glass grid, pictures in `images/ui/sack_icons.webp`). Slide onto one and let go, or let go and tap one. Tap / drag throw as before; a pull down while it is up shuts it and aims. Keyboard H, pad D-pad up: next one. Jugs are the default and untouched.
+- In: the five baubles, WALL, TRAMPOLINE, BRIDGE, DECOY, TURRET, SNOW GLOBE, SNOW MACHINE, PEPPERMINT MINE. The biting present is no weapon: it lies between the pick-ups (`SKPK.trap`), peeks now and then, wakes at 1.7 m. A tap tosses a standing thing 6 m ahead (a jug's tap goes to the crosshair, 24 m). Max 4 standing, the oldest folds.
+- One row per thing in `SKK`, the rest in `SACK`. Bodies come from `pieces/sack/` through `PCS.make` the first time one is picked, never at boot; used ones go back on a shelf.
+- Solid = a row of upright STATIC boxes along the turned wall, put in only where nobody stands. Own shots stop in it but do not count; enemy bolts, snowballs, fists and blasts do.
+- Frozen / dazzled enemies: `G.skFz` / `G.skDz` (until `clock`); the hold uses 05's DORM flag. Bots: the same marks, read in a botThink wrap.
+- BRIDGE: runs 6.3 m from where it landed the way it was thrown, up to the ground at its far end (at most 29 degrees), flat over a gap. Thrown INTO a gap it starts at the edge. Feet use 03's `jkH` (exact slope), its grid of boxes is `jk:1` for shots and heads.
+- DECOY: enemies within 12 m run at it (updateGolems gets the player moved for those few), bots take it as a target. Flyers, robots and piece enemies ignore it. GLOBE: they get a third of the time, their shots a tenth. SNOW MACHINE: pushes for 5 s, then its bank is cover. TURRET: 10 m, only what it can see.
+- PICK-UPS: `SKPK` (6 at most, 14 to 36 m away, 14 % of killed enemies leave one), each phone its own. They count even while SACK OF EVERYTHING is on. BOTS: `SKBT`, a bauble every 9 to 20 s at somebody they see, a wall when hurt.
+- Net: event `sk` (t thrown, l stands, h hit, g gone); the thrower's phone decides. NOT tried on two phones.
+- SACK OF EVERYTHING: settings card + perf PLAYER & MOVES, `santa.sackall`, ON for now.
+- Debug: `JAX.sack` (`land(kind, pos, yaw)`, `throw(kind, pos, vel)`, `hurt(L, n)`).
+- Checked headless: thrown on flat street, on a jump ramp (tilts with it), against a building (bounces off, stands in front), fold, break, the 4 limit. Also: snowmen break the wall with their fists (8 to 4 in 5 s by two), decoy, turret, globe, snow bank, mine, bridge over a 4.6 m gap and up a ramp, two bites from the biter, a pick-up taken, counting with the switch off, a bot's blue bauble freezing two. NOT checked: two phones, versus against a real player, sound by ear, frame rate on a phone, a bot deciding to throw by itself.
