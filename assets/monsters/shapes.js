@@ -4,10 +4,12 @@ import { INK } from '../../pieces/corner/build.js';
 const V = p => new T.Vector3(...p);
 export const COL = { red: 0xa94331, cream: 0xcdbf9d, brass: 0xc08a32, iron: 0x4c5148, wire: 0x6f5a3a, dark: 0x12140f, card: 0x9a7a50, amber: 0xf3b13a };
 export const mesh = (pos, idx) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); if (idx) g.setIndex(idx); g.computeVertexNormals(); return g; };
-export function ball(B, x, y, z, rx, ry, rz, o = {}, a = 12, b = 8) { const g = new T.SphereGeometry(1, a, b); g.scale(rx, ry, rz); g.translate(x, y, z); return B.add(g, { hull: 1, ink: 0, keepUV: [6.28 * rx, 3.14 * ry], ...o }); }
-export function cyl(B, x, y, z, r, r2, h, o = {}, n = 10, axis) { const g = new T.CylinderGeometry(r2, r, h, n); if (axis === 'x') g.rotateZ(-Math.PI / 2); if (axis === 'z') g.rotateX(Math.PI / 2); g.translate(x, y, z); return B.add(g, { hull: 1, ink: .008, ang: 50, ...o }); }
+// for crowds: the same monster without outlines, thin lines and fine roundness. Use: if (o.far) P = low(P)
+export function low(P) { const Q = Object.create(P); Q.part = (...a) => { const B = P.part(...a); if (!B.low) { B.low = 1; const add = B.add.bind(B), seg = B.seg.bind(B); B.add = (g, q = {}) => add(g, { ...q, hull: 0, ink: q.ink === 0 || q.hull || (q.ink ?? .014) < .012 ? 0 : q.ink }); B.seg = (a1, b1, w = .014, ...r) => w < .012 ? B : seg(a1, b1, w, r[0], 0); } return B; }; for (const k of ['box', 'round', 'spot', 'light']) if (P[k]) Q[k] = (...a) => P[k](...a); return Q; }
+export function ball(B, x, y, z, rx, ry, rz, o = {}, a = 12, b = 8) { if (B.low) { a = Math.max(5, a * .55 | 0); b = Math.max(3, b * .5 | 0); } const g = new T.SphereGeometry(1, a, b); g.scale(rx, ry, rz); g.translate(x, y, z); return B.add(g, { hull: 1, ink: 0, keepUV: [6.28 * rx, 3.14 * ry], ...o }); }
+export function cyl(B, x, y, z, r, r2, h, o = {}, n = 10, axis) { if (B.low) n = Math.max(4, n * .55 | 0); const g = new T.CylinderGeometry(r2, r, h, n); if (axis === 'x') g.rotateZ(-Math.PI / 2); if (axis === 'z') g.rotateX(Math.PI / 2); g.translate(x, y, z); return B.add(g, { hull: 1, ink: .008, ang: 50, ...o }); }
 // one smooth bar through points; r = number or (0..1) => radius
-export function tube(B, pts, r, o = {}, n = 6) {
+export function tube(B, pts, r, o = {}, n = 6) { if (B.low) { n = 3; if (typeof r !== 'function' && pts.length > 5) pts = pts.filter((_, i) => i % 2 === 0 || i === pts.length - 1); }
   const p = pts.map(V), pos = [], idx = [], N = p.length, t = new T.Vector3(), a = new T.Vector3(), b = new T.Vector3(), R = typeof r === 'function' ? r : () => r; let len = 0; const uv = [];
   for (let i = 0; i < N; i++) { t.copy(p[Math.min(N - 1, i + 1)]).sub(p[Math.max(0, i - 1)]).normalize(); if (!i) { a.set(0, 1, 0); if (Math.abs(t.y) > .8) a.set(1, 0, 0); } else len += p[i].distanceTo(p[i - 1]); a.addScaledVector(t, -a.dot(t)).normalize(); b.crossVectors(t, a); const q = R(i / (N - 1)); for (let j = 0; j <= n; j++) { const u = j / n * 6.2832, c = Math.cos(u) * q, s = Math.sin(u) * q; pos.push(p[i].x + a.x * c + b.x * s, p[i].y + a.y * c + b.y * s, p[i].z + a.z * c + b.z * s); uv.push(j / n, len); } }
   for (let i = 0; i < N - 1; i++) for (let j = 0; j < n; j++) { const q = i * (n + 1) + j, w = q + n + 1; idx.push(q, q + 1, w, q + 1, w + 1, w); }
@@ -35,7 +37,7 @@ export function gear(B, r, teeth, th, o = {}) {
 }
 // christmas bulb hanging down from its origin; lit = only the glowing skin, a hair bigger
 const BP = [[0, -1], [.3, -.86], [.42, -.55], [.37, -.25], [.2, 0]];
-export function bulb(B, x, y, z, s, c, up = 1, lit = 0, n = 6) { const g = new T.LatheGeometry(BP.map(p => new T.Vector2(p[0] * s * (lit ? 1.1 : 1), p[1] * s * (lit ? 1.05 : 1))), n); B.push(x, y, z, 0, 0, up > 0 ? 0 : Math.PI); B.add(g, { c, e: lit ? 1 : 0, gloss: lit ? 0 : 1, hull: !lit, ink: 0 }); if (!lit && up > 0) cyl(B, 0, s * .12, 0, s * .23, s * .23, s * .3, { c: 0x3f5148, ink: 0, hull: 0 }, 5); B.pop(); }
+export function bulb(B, x, y, z, s, c, up = 1, lit = 0, n = 6) { if (B.low) n = 4; const g = new T.LatheGeometry(BP.map(p => new T.Vector2(p[0] * s * (lit ? 1.1 : 1), p[1] * s * (lit ? 1.05 : 1))), n); B.push(x, y, z, 0, 0, up > 0 ? 0 : Math.PI); B.add(g, { c, e: lit ? 1 : 0, gloss: lit ? 0 : 1, hull: !lit, ink: 0 }); if (!lit && up > 0) cyl(B, 0, s * .12, 0, s * .23, s * .23, s * .3, { c: 0x3f5148, ink: 0, hull: 0 }, 5); B.pop(); }
 // glass eye looking along +z; crack = seed of the hair cracks
 export function eye(B, r, iris = COL.amber, seed = 1, o = {}) {
   ball(B, 0, 0, 0, r, r, r, { c: 0xd8cfae, gloss: 1, e: .25, ...o }, 12, 9); const ring = (q, c, e, up) => { const z = Math.sqrt(Math.max(0, 1 - q * q)) * r, g = new T.CircleGeometry(q * r, 14); g.translate(0, 0, z + up); B.add(g, { c, e, ink: 0 }); };
