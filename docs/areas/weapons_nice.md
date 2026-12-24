@@ -120,6 +120,16 @@ other players see (`niceTwin`), and draws the icon in the weapon rack (`niceIcon
 - If the piece fails to load, the old launcher stays (seen in a test).
 - A new piece must be in `pieces/index.json` (`node tools/pieces_index.mjs`) before the game can load it.
 
+**Candy cane chainsaw** (the SABER's place in the melee swing: swipe left / right). Switch: PLAYER & MOVES, "CANDY CANE CHAINSAW" (`santa.nicesaw`, default ON; OFF = the saber with its old numbers). Everything is in `src/09zz_sawcane.js`, numbers in `SAW`.
+- Same clips, lock and hits as the saber (09f / 09g). Reach 3.2 (was 2.6), blade 1.66 m (was 1.2), damage 3 (was 2.2).
+- It stands where the saber stands (`ARMS.root` x `ARMS.local`); the saber's own meshes are hidden, not removed. It opens in .16 s, faster than the rule, because the swing hits early; folds after the swing and is gone.
+- `sawBusy()`: the hip guns are put away while it swings and unfold again after it (asked in `09k gatHold0` and `09w niceLongTick`).
+- `sawChew`: teeth in a block or an enemy throw splinters and sugar sparks. The blocks themselves are cut by the game's own `melSweep`.
+- Sound: the recorded drill of the Gatling, quicker, over the recorded generator (`mech_conv_loop`). No recorded chainsaw was found; a real one would be better.
+- Test: `SAW=1 ONLY=shots node pieces/weapons_nice/_tools/game.mjs <out> mg`.
+
+**Proposal, pistol and rifle** (not built): RIFLE = the ornament launcher (already held in the rifle clip). AUTO RIFLE = the first nice shotgun, with a quicker action. HAMMER and MACE rows of the melee table = the hook hammer and the bell flail. PISTOL = none of the eight fits, they are all too big for one small fist: it needs a new small one.
+
 ## THE UNFOLD RULE (all big arsenal guns, `docs/arsenal/`)
 One rule, so every big gun feels the same in the hand and anybody can swap to any other.
 
