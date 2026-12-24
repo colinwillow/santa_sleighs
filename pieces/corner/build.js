@@ -41,7 +41,7 @@ export class Build {
   // one ink stroke, cut into pieces that wobble a little
   seg(a, b, w = .014, col = INK, wob = .006, sway) {
     const A = new T.Vector3(...a).applyMatrix4(this.m), B = new T.Vector3(...b).applyMatrix4(this.m), len = A.distanceTo(B); if (len < .004) return this;
-    const k = wob ? Math.min(14, Math.max(1, Math.round(len / 1.1))) : 1, c = rgb(col); let q = null;
+    const k = wob ? Math.min(14, Math.max(1, Math.round(len / 1.7))) : 1, c = rgb(col); let q = null;
     for (let i = 0; i <= k; i++) { const p = A.clone().lerp(B, i / k), h = (s) => hash(p.x + s, p.y, p.z) - .5; if (i && i < k) p.add(v.set(h(1), h(2), h(3)).multiplyScalar(wob * 2)); const ww = w * (wob ? 1 + h(4) * 1.1 : 1), s = sway ? sway[0] + (sway[1] - sway[0]) * i / k : 0;
       if (q) { this.L.a.push(...q); this.L.b.push(p.x, p.y, p.z, ww); this.L.c.push(...c, 255); this.L.s.push(q.s, s); } q = [p.x, p.y, p.z, ww]; q.s = s; }
     return this;
@@ -60,12 +60,12 @@ export class Build {
   // round bar through points
   pipe(pts, r, o = {}, seg = 8) {
     for (let i = 1; i < pts.length; i++) { const a = new T.Vector3(...pts[i - 1]), b = new T.Vector3(...pts[i]), d = b.clone().sub(a), l = d.length(), g = new T.CylinderGeometry(o.r2 ?? r, r, l, seg, 1, i > 1 && i < pts.length - 1); g.translate(0, l / 2, 0); g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize())); g.translate(a.x, a.y, a.z); this.add(g, { hull: 1, ink: .01, ang: 50, keepUV: [Math.PI * 2 * r, l], ...o });
-      if (i > 1) { const s = new T.SphereGeometry(r * 1.12, seg, 6); s.translate(a.x, a.y, a.z); this.add(s, { hull: 1, ...o, ink: 0 }); } }
+      if (i > 1) { const s = new T.SphereGeometry(r * 1.12, seg, 4); s.translate(a.x, a.y, a.z); this.add(s, { hull: 1, ...o, ink: 0 }); } }
     return this;
   }
   // a lumpy cap of snow along a line; side = which way it leans over (unit xz), w wide, h high
   cap(a, b, w, h, o = {}) {
-    const len = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), k = Math.max(3, Math.round(len / (o.step || .17))), R = rnd(Math.round(a[0] * 91 + a[2] * 57 + a[1] * 31 + len * 100)), M = 7, dx = b[0] - a[0], dz = b[2] - a[2], q = Math.hypot(dx, dz) || 1, sx = -dz / q, sz = dx / q, pos = [], idx = []; let hh = h, ov = 0;
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), k = Math.max(3, Math.round(len / (o.step || .17))), R = rnd(Math.round(a[0] * 91 + a[2] * 57 + a[1] * 31 + len * 100)), M = 6, dx = b[0] - a[0], dz = b[2] - a[2], q = Math.hypot(dx, dz) || 1, sx = -dz / q, sz = dx / q, pos = [], idx = []; let hh = h, ov = 0;
     for (let i = 0; i <= k; i++) { const t = i / k, end = Math.min(1, Math.min(t, 1 - t) * len / .12 + .15); hh += (h * (.65 + R() * .8) - hh) * .7; ov = R() * (o.drip ?? .5) * h;
       for (let j = 0; j <= M; j++) { const f = j / M * Math.PI, c = -Math.cos(f), s = Math.sin(f), low = j === 0 || j === M; pos.push(a[0] + dx * t + sx * c * w / 2 * (.92 + .1 * end), a[1] + (b[1] - a[1]) * t + (low ? -ov : Math.pow(s, .65) * hh * end), a[2] + dz * t + sz * c * w / 2 * (.92 + .1 * end)); } }
     for (let i = 0; i < k; i++) for (let j = 0; j < M; j++) { const p = i * (M + 1) + j; idx.push(p, p + 1, p + M + 1, p + 1, p + M + 2, p + M + 1); }
@@ -73,7 +73,7 @@ export class Build {
   }
   // one heap of snow: half an egg with a soft uneven skin
   lump(x, y, z, rx, ry, rz, seed, seg = 14) {
-    const R = rnd(seed), a1 = R() * 6.28, a2 = R() * 6.28, rings = Math.max(4, seg >> 1), pos = [], idx = [], uv = [], o1 = R() * 9, cr = Math.max(1, Math.round((rx + rz) * .9));
+    const R = rnd(seed), a1 = R() * 6.28, a2 = R() * 6.28, rings = Math.max(seg < 8 ? 3 : 4, seg >> 1), pos = [], idx = [], uv = [], o1 = R() * 9, cr = Math.max(1, Math.round((rx + rz) * .9));
     for (let j = 0; j <= rings; j++) for (let i = 0; i <= seg; i++) { uv.push(o1 + i / seg * cr * 3.0303, o1 + j / rings * ry * 2.4); const u = (i % seg) / seg * 6.2832, f = j / rings * Math.PI * .56, k = 1 + .1 * Math.sin(u * 3 + a1) * Math.sin(f) + .06 * Math.sin(u * 7 + a2 + f * 3) * Math.sin(f); pos.push(x + Math.cos(u) * Math.sin(f) * rx * k, y + Math.cos(f) * ry * (1 + .07 * Math.sin(u * 2 + a2) * Math.sin(f)), z + Math.sin(u) * Math.sin(f) * rz * k); }
     for (let j = 0; j < rings; j++) for (let i = 0; i < seg; i++) { const p = j * (seg + 1) + i, q = p + seg + 1; if (j) idx.push(p, p + 1, q); idx.push(p + 1, q + 1, q); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(uv), 2)); g.setIndex(idx); g.computeVertexNormals(); const N = g.attributes.normal; for (let j = 0; j <= rings; j++) { const p = j * (seg + 1), q = p + seg; const nx = N.getX(p) + N.getX(q), ny = N.getY(p) + N.getY(q), nz = N.getZ(p) + N.getZ(q), l = Math.hypot(nx, ny, nz) || 1; N.setXYZ(p, nx / l, ny / l, nz / l); N.setXYZ(q, nx / l, ny / l, nz / l); }
