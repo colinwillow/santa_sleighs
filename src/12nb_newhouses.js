@@ -159,11 +159,15 @@ if (NHS.on) {
   addCell = (f => function (i, j, k) { if (recording && NHS.placed.length && j < 24) { const x = (i + .5) * CELL, z = (k + .5) * CELL; for (const H of NHS.placed) if (x > H.x + H.J.lo[0] - .6 && x < H.x + H.J.hi[0] + .6 && z > H.z + H.J.lo[2] - .6 && z < H.z + H.J.hi[2] + .6) return; } return f.apply(this, arguments); })(addCell);
   setTimeout(() => { megaEmit = (f => function (Pl, skip) { try { if (Pl && Pl.H) { const sp = SLICE.spawn, span = Pl.box * MEGA.tile * CELL, x0 = Pl.I0 * CELL, z0 = Pl.K0 * CELL; for (const [, lx, dz] of NHS.lots) { const cx = sp[0] + lx, cz = sp[2] + dz; if (x0 < cx + 8.5 && x0 + span > cx - 8.5 && z0 < cz + 7 && z0 + span > cz - 7) { NHS.cleared = (NHS.cleared || 0) + 1; return { n: 0, top: { x: x0 + span / 2, z: z0 + span / 2, y: 0 }, tiles: 0, pal: 'frx' }; } } } } catch (e) { console.warn('[houses] lot', e); } return f.apply(this, arguments); })(megaEmit); }, 0);
   frxTick = (f => function (dt) { const r = f.apply(this, arguments); if (FRX.ready && !(typeof selecting !== 'undefined' && selecting)) nhTick(dt); return r; })(frxTick);
+  frxAt = (f => function () { return NHS.ram ? false : f.apply(this, arguments); })(frxAt);
   /* THE SLEIGH ploughs through: whatever its hull is about to touch breaks first, and it pays with a little speed */
   jvMove = (f => function (dt) { const J = JETV; try { const sp = J.vel.length(); if (sp > 5 && NHS.placed.length && nhNear(J.pos, 4)) { const d = J.vel.clone().normalize(), a = sp * dt + .5; let n = 0; const G = J.glb ? SLGM.probes : SLGM.probes0;
       for (const [x, y, z] of G.hull) { const q = jvLocal(x, y, z, new THREE.Vector3()).addScaledVector(d, a); if (frxAt(q)) n += frxImpact(q, .7 + sp * .035, 1.5, d); }
       if (n) { J.vel.multiplyScalar(.93); if ((J.nhT || 0) < performance.now()) { J.nhT = performance.now() + 250; shk('big', .3); try { sfxSet('crash', .8, .85, 1.05, J.pos, true); } catch (e) {} } } } } catch (e) { if (!NHS.err) { NHS.err = String(e); console.warn('[houses] sleigh', e); } }
-    return f.apply(this, arguments); })(jvMove);
+    /* while it ploughs, the walls round its hull do not throw it back (a wall whose pieces are half gone still has its whole box): lifted out of the way for this one move */
+    const up = []; if (J.vel && J.vel.length() > 5) for (const H of NHS.placed) { if (Math.abs(J.pos.x - H.x) > 14 || Math.abs(J.pos.z - H.z) > 14) continue; const off = s => { if (s && s.max.y > .8 && s.min.x < J.pos.x + 4 && s.max.x > J.pos.x - 4 && s.min.z < J.pos.z + 4 && s.max.z > J.pos.z - 4 && s.min.y < J.pos.y + 4) { up.push(s); s.min.y += 4000; s.max.y += 4000; } };
+      for (const L of H.pStatic) if (L) L.forEach(off); if (H.bBox) for (const k in H.bBox) off(H.bBox[k]); }
+    NHS.ram = up.length > 0; try { return f.apply(this, arguments); } finally { NHS.ram = false; for (const s of up) { s.min.y -= 4000; s.max.y -= 4000; } } })(jvMove);
   setTimeout(() => { if (typeof netEvent3 === 'function') netEvent3 = (f => function (P, m) { if (m && m.e === 'nh') { try { nhNetIn(m); } catch (e) { console.warn('[houses] net', e); } return; } return f.apply(this, arguments); })(netEvent3); }, 0);
 }
 /* OPTIONS > NEW HOUSES */
