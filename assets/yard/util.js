@@ -12,9 +12,11 @@ export function geo(p, idx, uv, flat) {
   let g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(p.flat()), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(uv ? uv.flat() : p.length * 2), 2));
   if (idx) g.setIndex(idx); if (flat && idx) g = g.toNonIndexed(); g.computeVertexNormals(); return g;
 }
-export function egg(B, x, y, z, rx, ry, rz, o = {}, seg = 12, rings = 8) { const g = new T.SphereGeometry(1, seg, rings); g.scale(rx, ry, rz); g.translate(x, y, z); return B.add(g, { hull: 1, ink: 0, keepUV: [TAU * rx, Math.PI * ry], ...o }); }
+export function egg(B, x, y, z, rx, ry, rz, o = {}, seg = 12, rings = 8) { const g = new T.SphereGeometry(1, seg, rings); if (o.snow) { const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, .4 + (u.getX(i) - .5) * .22, u.getY(i) * .5); } g.scale(rx, ry, rz); g.translate(x, y, z); return B.add(g, { hull: 1, ink: 0, keepUV: [TAU * rx, Math.PI * ry], ...o }); }
 // turned shape: [[radius, height] ..] from the bottom up
 export function lathe(B, pts, o = {}, seg = 12) { const g = new T.LatheGeometry(pts.map(p => new T.Vector2(...p)), seg); const h = Math.abs(pts.at(-1)[1] - pts[0][1]); return B.add(g, { hull: 1, ink: 0, keepUV: [TAU * Math.max(...pts.map(p => p[0])), h], ...o }); }
+// a softer line through the same points
+export const curve = (pts, n) => new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p))).getPoints(n).map(p => p.toArray());
 // a limb: one closed skin along points with a radius at each (or [across, up] for a flat one); shape(angle, i) can dent it
 export function limb(B, pts, rad, o = {}, seg = 8, shape) {
   const V = pts.map(p => new T.Vector3(...p)), n = V.length, p = [], id = [], uv = []; let N = new T.Vector3(...(o.up || [0, 0, 1])), l = 0;
@@ -41,7 +43,7 @@ export class Bulbs {
   start(parts) { Object.assign(parts[this.name].userData, { set: (i, on) => this.set(parts, i, on), n: this.at.length }); }
 }
 // a skirt of snow on the ground round a foot
-export function foot(B, rx, rz, h, seed = 1, seg = 12) { const R = rnd(seed), a = R() * 6, p = [[0, h, 0]], id = [], n = 3; for (let j = 1; j <= n; j++) for (let i = 0; i < seg; i++) { const u = i / seg * TAU, k = j / n, w = 1 + (j === n ? .17 : .06) * Math.sin(u * 3 + a) + (j === n ? .1 : .04) * Math.sin(u * 7 + a * 2); p.push([Math.cos(u) * rx * k * w, h * (1 - k ** 2.2) * (1 + .18 * Math.sin(u * 4 + a + j)) - (j === n ? .012 : 0), Math.sin(u) * rz * k * w]); }
+export function foot(B, rx, rz, h, seed = 1, seg = 12) { const R = rnd(seed), a = R() * 6, p = [[0, h, 0]], id = [], n = 3; for (let j = 1; j <= n; j++) for (let i = 0; i < seg; i++) { const u = i / seg * TAU, k = j / n, w = 1 + (j === n ? .17 : .06) * Math.sin(u * 3 + a) + (j === n ? .05 : .03) * Math.sin(u * 7 + a * 2); p.push([Math.cos(u) * rx * k * w, h * (1 - k ** 2.2) * (1 + .18 * Math.sin(u * 4 + a + j)) - (j === n ? .012 : 0), Math.sin(u) * rz * k * w]); }
   for (let j = 0; j < n; j++) for (let i = 0; i < seg; i++) { const q = (i + 1) % seg, a = j ? 1 + (j - 1) * seg + i : 0, b = j ? 1 + (j - 1) * seg + q : 0, c = 1 + j * seg + i, d = 1 + j * seg + q; if (j) id.push(a, b, c); id.push(b, d, c); }
   return B.add(geo(p, id), { c: SNOW, snow: 1, ink: 0, gloss: .7 }); }
 

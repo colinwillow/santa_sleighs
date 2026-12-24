@@ -6,6 +6,9 @@ import { string } from './string.js';
 import { inflatable } from './inflatable.js';
 import { reindeer, soldier, gnome } from './figures.js';
 import { wreath, hedge } from './greens.js';
+import { shovel, sled, hose, woodpile, barrow } from './tools.js';
+import { pot, birdhouse, doghouse, cane, dish } from './garden.js';
+import { snowfolk } from './snowfolk.js';
 const it = (id, name, tags, build, opt = {}) => ({ id, name, tags: ['yard', ...tags], build: (P, o) => build(P, { ...opt, ...o }) });
 export default {
   title: 'Yard',
@@ -34,5 +37,23 @@ export default {
     it('hedge', 'Hedge, half dead', ['hedge', 'joins', 'bump'], hedge),
     it('hedge_full', 'Hedge', ['hedge', 'joins', 'bump'], hedge, { dead: 0, seed: 5 }),
     it('hedge_dead', 'Hedge, dead', ['hedge', 'joins', 'bump'], hedge, { dead: 1, seed: 7, mitten: 0 }),
+    it('shovel', 'Snow shovel', ['tool', 'take'], shovel),
+    it('sled', 'Sled', ['ride', 'take'], sled),
+    it('sled_broken', 'Sled, broken', ['take'], sled, { broken: 1, c: 0x55736a }),
+    it('pot_dead', 'Pot, dead fern', ['plant'], pot),
+    it('pot_ball', 'Pot, clipped ball', ['plant', 'door'], pot, { kind: 'ball', c: 0x8f8a78 }),
+    it('pot_cracked', 'Pot, burst', ['plant'], pot, { kind: 'cracked' }),
+    it('birdhouse', 'Bird house', ['clockwork'], birdhouse),
+    it('hose', 'Hose under snow', ['moves'], hose),
+    it('doghouse', 'Dog house', ['moves', 'search'], doghouse),
+    it('cane', 'Candy cane', ['light'], cane),
+    it('cane_bent', 'Candy cane, bent', [], cane, { bent: 1, seed: 2 }),
+    it('snow_merry', 'Snow family, merry', ['figure'], snowfolk, { mood: 'merry' }),
+    it('snow_fedup', 'Snow family, fed up', ['figure'], snowfolk, { mood: 'fedup' }),
+    it('snow_sly', 'Snow family, up to something', ['figure'], snowfolk, { mood: 'sly' }),
+    it('snow_kid', 'Snow child alone', ['figure'], snowfolk, { mood: 'sly', who: 'kid' }),
+    it('dish', 'Satellite dish', ['moves'], dish),
+    it('woodpile', 'Woodpile and axe', ['take', 'moves'], woodpile),
+    it('barrow', 'Wheelbarrow', ['moves'], barrow),
   ],
 };

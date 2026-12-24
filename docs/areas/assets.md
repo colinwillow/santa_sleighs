@@ -36,6 +36,8 @@ Example: the dumpster in `assets/street/index.js`. A set's `index.js` exports `{
 - **Moving stops:** `P.box(..., part)` / `P.round(..., part)` stop him only while that part is where it rests, so an open door lets him through. A last argument `'roof'` = something he stands under: the camera comes in close.
 - **Light that flickers:** `step(dt, t, parts, state, lights)`: set `lights[0].k` between 0 and 1.
 - **In the real street:** `street.html?try=set/id` stands it at the kerb near Santa (`&at=x,z,yaw`, `&opt={...}`). Walk up, tap it (or E): each tap switches the next action. In shot.mjs `--street=1`. In code: `place(S, asset, x, z, yaw)` from kit.js, which reports its stops and returns a function that removes it; then draw the street's shadow again (`try.js` shows how). Never edit the street itself for a try-out.
+- **Surfaces without the picture tool:** `assets/street/draw.py` draws a whole atlas with code (flaked rust, signs, dials, posters, letters). Copy it into your folder and change the pictures. Handy shapes and rubbish: `assets/street/bits.js`.
+- **Where the triangles go:** `node assets/count.mjs set id`. `--look=.9 --zoom=.3` in shot.mjs looks closely at one height.
 - `item.opt` = the standing options of a variant: `{ ...dumpster, id: 'dumpster_red', name: '...', opt: { c: 0xa04330 } }`.
 
 ## Limits (it all has to run on a phone, many at a time)
