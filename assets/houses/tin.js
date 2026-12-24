@@ -32,8 +32,8 @@ export function face(B, y, r, P, o = {}) {
 }
 // ---- the toys. H = the house, B = what stands still, at = [x, y, z] in the wall's axes, P = colour -> paint. Each hands back what moves it: (time, look) with look 1 = everybody stares out of the window
 // Everything runs on the house's own toy time H.tt, so the lot can speed up, run down or stop dead together
-export function toys(H, on, paint) {
-  const ry = () => H.fr.ry, part = (n, p, f, o = {}) => { const D = H.P.part('t_' + n, { at: H.out(p), rot: [0, ry(), 0], mat: 'metal', hp: 3, ...o }); const m = mark(D); f(D); if (!paint) back(D, m, .8, -.02); return D; }, back = (D, m, k, z) => drop(D, m, n => n < -k, (a, b) => a < z && b < z), P = paint || ((c, o) => ({ c: on ? c : dark(c, .26), e: on ? .82 : 1, ink: o?.hull === 0 ? 0 : .006, ...o })), go = H.steps, set = (n, f) => go.push((dt, t, p, st) => { if (H.still && n !== 'hd2') return; const m = p['t_' + n]; if (m) f(m, H.still ? t * .4 : H.tt, H.still ? 0 : H.look, 1); });
+export function toys(H, on, paint, round) {
+  const ry = () => H.fr.ry, part = (n, p, f, o = {}) => { const D = H.P.part('t_' + n, { at: H.out(p), rot: [0, ry(), 0], mat: 'metal', hp: 3, ...o }); const m = mark(D); f(D); if (!paint && !round) back(D, m, .8, -.02); return D; }, back = (D, m, k, z) => drop(D, m, n => n < -k, (a, b) => a < z && b < z), P = paint || ((c, o) => ({ c: on ? c : dark(c, .26), e: on ? (round ? .6 : .82) : 1, ink: o?.hull === 0 ? 0 : .006, ...o })), go = H.steps, set = (n, f) => go.push((dt, t, p, st) => { if (H.still && n !== 'hd2') return; const m = p['t_' + n]; if (m) f(m, H.still ? t * .4 : H.tt, H.still ? 0 : H.look, 1); });
   const home = {}, rest = (m, n) => home[n] ??= m.position.clone(), along = (m, n, d) => { m.position.x = rest(m, n).x + d; };
   return {
     P, part, set, back,
