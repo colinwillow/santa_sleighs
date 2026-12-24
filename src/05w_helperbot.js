@@ -24,10 +24,7 @@ const HB_FACES = ['hint_xray', 'happy', 'neutral', 'talking', 'excited', 'alert'
 const _hbGP = typeof Path2D !== 'undefined' ? new Path2D('M3 9.5c0-1.4 1.1-2.5 2.5-2.5h13c1.4 0 2.5 1.1 2.5 2.5V13c0 2-1.6 3.5-3.6 3.5h-1.6c-1.2 0-2.2-.7-2.7-1.8l-.4-.9c-.3-.6-1.1-.6-1.4 0l-.4.9c-.5 1.1-1.5 1.8-2.7 1.8H6.6C4.6 16.5 3 15 3 13z') : null;
 const HB_HINTS = {
   xray: { beep: 'curious', draw: (g, cx, cy, W) => { if (!_hbGP) return; const k = W * .022; g.save(); g.translate(cx - 12 * k, cy - 12.5 * k); g.scale(k, k); g.fill(_hbGP); g.fillStyle = '#05070c'; g.beginPath(); g.arc(7.6, 11.8, 2.1, 0, 6.283); g.arc(16.4, 11.8, 2.1, 0, 6.283); g.fill(); g.restore(); },
-    find: P => { if (typeof HIVE === 'undefined' || (typeof GOG !== 'undefined' && GOG.on)) return null; let best = null, bd = HBH.r * HBH.r;
-      for (const S of HIVE.live) { const c = S.cache; if (!c || !c.parent || HBH.used.has(c)) continue; const d = (c.position.x - P.pos.x) ** 2 + (c.position.z - P.pos.z) ** 2; if (d > bd) continue;
-        if ((HBH.seen.get(c) ?? -99) > HB.t - HBH.again) continue; if (hbOccl(_hbB.copy(c.position).setY(c.position.y + .5)) < 0) continue; bd = d; best = c; }
-      return best ? { p: best.position, o: best } : null; } } };
+    find: () => null } };
 function hbFaceDraw(g, x0, y0, W, H, kind, t = 0) { g.save(); g.translate(x0, y0); g.fillStyle = '#05070c'; g.fillRect(0, 0, W, H);
   g.fillStyle = 'rgba(60,240,255,.05)'; for (let y = 0; y < H; y += 6) g.fillRect(0, y, W, 2);
   const warn = kind === 'warning', red = warn || kind === 'alert', C = red ? '#ff3048' : '#46f4ff',   /* (pass 3: ALERT + WARNING are RED) */ cx = W / 2, cy = H / 2, ex = W * .22, ey = H * .44, lw = H * .085; g.strokeStyle = C; g.fillStyle = C; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round'; g.shadowColor = C; g.shadowBlur = H * .12;

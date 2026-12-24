@@ -98,12 +98,8 @@ function gogUnlink(id) { if (GOGL.rows.delete(id)) GOGL.ver++; }
 // one link's path: down beside the generator, along the nearest street line, across on the heart's street line, up into it
 function gogRoute(a, b) { const g = GOGW.grid, line = v => Math.round((v + g / 2) / g) * g - g / 2, y = -GOGW.depth, xa = line(a.x), zb = line(b.z);
   return [[a.x, a.y, a.z], [a.x, y, a.z], [xa, y, a.z], [xa, y, zb], [b.x, y, zb], [b.x, y, b.z], [b.x, b.y, b.z]]; }
-function gogHiveLinks() { if (typeof HIVE === 'undefined') return; const keep = new Set();
-  for (const S of HIVE.live) { const heart = () => [S.c.x, S.c.y + (S.D.style ? 2 : 5), S.c.z];
-    S.hubs.forEach((H, i) => { if (!H.b0) return; const id = 'hive:' + S.D.id + ':' + i; keep.add(id); if (!GOGL.rows.has(id)) gogLink(id, () => [H.b0.x, H.b0.y, H.b0.z], heart, 'cyan', () => H.alive); }); }
-  for (const id of [...GOGL.rows.keys()]) if (id.startsWith('hive:') && !keep.has(id)) gogUnlink(id); }
 const _gfv = v => typeof v === "function" ? v() : v;
-function gogWires() { gogHiveLinks(); let sig = GOGL.ver + '|'; for (const R of GOGL.rows.values()) sig += _gfv(R.on) ? 1 : 0;
+function gogWires() { let sig = GOGL.ver + '|'; for (const R of GOGL.rows.values()) sig += _gfv(R.on) ? 1 : 0;
   if (sig === GOGW.sig) return; GOGW.sig = sig;
   const P = [], AS = [], AO = [], AX = [], AC = [], I = [], W = GOGW.W / 2;
   const quad = (p0, p1, s0, s1, on, side, col) => { const b = P.length / 3; for (const [p, s] of [[p0, s0], [p1, s1]]) for (const x of [-1, 1]) { P.push(p[0] + side[0] * x * W, p[1] + side[1] * x * W, p[2] + side[2] * x * W); AS.push(s); AO.push(on); AX.push(x); AC.push(...col); } I.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); };
@@ -139,10 +135,6 @@ const gogHidden = o => !!(o && ((o.userData && o.userData.goggleHide) || o.goggl
 function gogFill() { const A = gogGlow.geometry.attributes, P = A.aP.array, C = A.aC.array, cp = camera.position, R = GOG.range; let n = 0;
   const put = (x, y, z, s, col, ph, o) => { if (n >= GOG.max || gogHidden(o) || !o || !o.userData.xrT || o.userData.xrT.length) return;   /* (776) NO BALLS: a bracket only where the x-ray has no model to draw (twins built, none came out) */
     if ((x - cp.x) ** 2 + (z - cp.z) ** 2 > R * R) return; const i = n * 4; P[i] = x; P[i + 1] = y; P[i + 2] = z; P[i + 3] = s; C[i] = col[0]; C[i + 1] = col[1]; C[i + 2] = col[2]; C[i + 3] = ph; n++; };
-  if (typeof HIVE !== 'undefined') for (const S of HIVE.live) { let k = 0;
-    for (const H of S.hubs) { k++; if (H.alive && H.c) put(H.c.x, H.c.y + 1, H.c.z, 2.4 * (H.k || 1), GOGC.gen, k * .21, H.g); }                     /* the generators */
-    if (S.B && S.B.alive !== false) { const ex = !S.D.style && S.bst === 'exposed'; put(S.c.x, S.c.y + (S.D.style ? 3 : ex ? 4.4 : 7), S.c.z, S.D.style ? 6 : ex ? 10 : 5, ex ? GOGC.hot : GOGC.beacon, ex ? (GOGU.uT.value * 2.2) % 1 : .5, S.bg || S.root); }   /* the beacon / the base's heart; (763) an EXPOSED nest heart: big, hot, pulsing fast */
-    if (S.cache && S.cache.parent) put(S.cache.position.x, S.cache.position.y + .5, S.cache.position.z, 2.2, GOGC.pick, .4, S.cache); }   /* (761) the buried treasure under a base: everything with energy shows */
   for (const O of typeof ORBS !== 'undefined' ? ORBS : []) if (O.g && O.g.visible) put(O.g.position.x, O.g.position.y, O.g.position.z, 1.2, GOGC.pick, .1, O.g);
   for (const C2 of typeof CORES !== 'undefined' ? CORES : []) if (C2.g && C2.g.parent) put(C2.g.position.x, C2.g.position.y, C2.g.position.z, 1.4, GOGC.pick, .3, C2.g);
   for (const J of typeof jetPickups !== 'undefined' ? jetPickups : []) if (J.m && J.m.visible) put(J.m.position.x, J.m.position.y, J.m.position.z, 1.4, GOGC.pick, .7, J.m);
@@ -193,7 +185,6 @@ function xrUpdate(dt, vis) { if (!vis) { if (XRC.on) { for (const r of XRC.roots
   for (const J of typeof jetPickups !== 'undefined' ? jetPickups : []) if (J.m && J.m.visible) add(J.m, XRM.pick);
   for (const D of typeof drops !== 'undefined' ? drops : []) add(D.m, XRM.pick);
   for (const G of typeof golems !== 'undefined' ? golems : []) if (G.alive) add(G.m, XRM.enemy);
-  if (typeof HIVE !== 'undefined') for (const S of HIVE.live) { for (const H of S.hubs) if (H.alive) add(H.g, XRM.obj); if (S.B && S.B.alive !== false) add(S.bg || S.root, XRM.obj); if (S.cache) add(S.cache, XRM.pick); }
   try { for (const B of SEC.list) if (B.ready && !B.armed) for (const m of B.segs) add(m, XRM.obj); } catch (e) {} /* (9xx) a READY sector beacon (05o) */
   C.sort((a, b) => a[0] - b[0]); const want = new Set();
   let nm = 0; for (let i = 0; i < Math.min(XRC.max, C.length); i++) { const [, root, mat] = C[i], T = xrTwins(root, mat); if (nm + T.length > XRC.meshes && want.size) break; nm += T.length; want.add(root); for (const t of T) t.visible = true; }

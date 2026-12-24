@@ -83,7 +83,6 @@ function accentSweep(all) { accentPatch(cellMat, 'block');
   if (typeof golems !== 'undefined') for (const G of golems) { if (!G) continue;   /* (no once-flag: a mech's skin can arrive later; each material is guarded instead) */
     if (G.centi) { if (typeof cenShellMat !== 'undefined') accentPatch(cenShellMat, 'centi'); continue; }
     deep(G.m || (G.flyer && (G.flyer.root || G.flyer.g)) || (G.robot && G.robot.root), G.wasp ? 'wasp' : G.flyer ? 'flyer' : 'robot'); }
-  if (typeof HVM !== 'undefined') for (const k in HVM) accentPatch(HVM[k], 'hive');
   if (typeof barrelMat !== 'undefined') { accentPatch(barrelMat, 'prop'); for (const m of CRATEMAT) accentPatch(m, 'crate'); } }
 accentSweep(false); setTimeout(() => accentSweep(true), 0); setInterval(() => accentSweep(true), 1000);
 setInterval(() => { ACCU.uAcN.value = Math.max(TIME.f, TIME.e * .6); }, 200);
