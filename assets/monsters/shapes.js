@@ -38,6 +38,8 @@ export function gear(B, r, teeth, th, o = {}) {
 // christmas bulb hanging down from its origin; lit = only the glowing skin, a hair bigger
 const BP = [[0, -1], [.3, -.86], [.42, -.55], [.37, -.25], [.2, 0]];
 export function bulb(B, x, y, z, s, c, up = 1, lit = 0, n = 6) { if (B.low) n = 4; const g = new T.LatheGeometry(BP.map(p => new T.Vector2(p[0] * s * (lit ? 1.1 : 1), p[1] * s * (lit ? 1.05 : 1))), n); B.push(x, y, z, 0, 0, up > 0 ? 0 : Math.PI); B.add(g, { c, e: lit ? 1 : 0, gloss: lit ? 0 : 1, hull: !lit, ink: 0 }); if (!lit && up > 0) cyl(B, 0, s * .12, 0, s * .23, s * .23, s * .3, { c: 0x3f5148, ink: 0, hull: 0 }, 5); B.pop(); }
+// a pointed drop of glass, widest near the cap; the glowing skin is the same drop a hair bigger, with a pale streak on it
+export const DROP = [[0, -1.12], [.075, -.98], [.2, -.74], [.31, -.47], [.315, -.27], [.19, 0]], drop = (B, y, s, o, up, k = 1, from = 0, to = 6, n = 6) => { const g = new T.LatheGeometry(DROP.slice(from, to).map(p => new T.Vector2(p[0] * s * k, p[1] * s * (k > 1 ? 1.02 : 1))), B.low ? 4 : n); B.push(0, y, 0, 0, 0, up > 0 ? 0 : Math.PI); B.add(g, { ink: 0, ...o }); B.pop(); };
 // glass eye looking along +z; crack = seed of the hair cracks
 export function eye(B, r, iris = COL.amber, seed = 1, o = {}) {
   ball(B, 0, 0, 0, r, r, r, { c: 0xd8cfae, gloss: 1, e: .25, ...o }, 12, 9); const ring = (q, c, e, up) => { const z = Math.sqrt(Math.max(0, 1 - q * q)) * r, g = new T.CircleGeometry(q * r, 14); g.translate(0, 0, z + up); B.add(g, { c, e, ink: 0 }); };
