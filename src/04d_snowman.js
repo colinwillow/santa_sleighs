@@ -27,7 +27,7 @@ function snowStrip(clip) { for (const t of clip.tracks) { if (!/Hips\.position$/
 function snowLoad() { if (!SNOW.on || typeof gltfLoader === 'undefined') return; gltfLoader.load(SNOW.file + '?v=' + BUILD, g => { try {
     SNOW.glb = g; SNOW.clips = {}; const want = new Set(Object.values(SNOW.clip)); for (const c of g.animations) if (want.has(c.name)) SNOW.clips[c.name] = snowStrip(c);
     g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.geometry.computeBoundingSphere(); o.geometry.boundingSphere.radius *= SNOW.cullPad; } });   /* culled like any mesh; the sphere padded for his swinging arms */
-    for (const G of golems) if (G.alive && G.mech && !G.snow) snowSkin(G);   /* mechs made before he loaded: re-skinned */
+    for (const G of golems) if ((G.alive && G.mech && !G.snow) || golemPlain(G)) snowSkin(G);   /* mechs made before he loaded: re-skinned */
   } catch (e) { console.warn('[snowman] load', e); } }, undefined, e => console.warn('[snowman] load', e)); }
 setTimeout(() => { if (!NSNOW.on) snowLoad(); }, 0);   /* (04e) the new snowman is on: this file's model is not even fetched */
 function snowSkin(G) { const m = skClone(SNOW.glb.scene); m.scale.setScalar(SNOW.scale);

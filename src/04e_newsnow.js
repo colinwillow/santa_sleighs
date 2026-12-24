@@ -24,6 +24,7 @@ function nsLoad() { if (NSNOW.mod || NSNOW.loading) return; NSNOW.loading = true
   import(new URL(NSNOW.file + '?v=' + BUILD, document.baseURI).href).then(m => { NSNOW.mod = m; m.SNOWK.value = NSNOW.snowK; NSNOW.fx = m.powder(90); scene.add(NSNOW.fx.root); if (NSNOW.on) nsSwap(); })
     .catch(e => { NSNOW.err = String(e && e.message || e); NSNOW.on = false; console.warn('[new snowmen] load', e); snowLoad(); }); }
 function nsSkin(G) { const api = NSNOW.mod.create({ solo: true, held: true, fx: NSNOW.fx, seed: 1 + Math.floor(Math.random() * 1e6) });
+  api.root.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) m.userData.noAccent = 1; });   /* clean snow: no cyan / pink splashes (03c ACCENT) */
   for (const c of [...G.m.children]) G.m.remove(c); const shotO = new THREE.Object3D(); G.m.add(api.root, shotO);
   if (G.hp === GOLEM.hp && !netMirrored(G)) G.hp = NSNOW.hp;
   G.snow = { ns: api, m: api.root, A: {}, hand: { getWorldPosition: v => api.hand(v) }, shotO, hp0: G.hp, w0: 0, l0: 0, q0: null, seen: false, acc: 0, gait0: G.gait || 1 };
@@ -61,7 +62,7 @@ function nsTick(dt) { if (!NSNOW.fx) return; NSNOW.fx.tick(dt); if (_sbMat && !_
   /* gone without dying (culled, out of the world, handed to another phone): let the body go */
   for (let i = NSLIVE.length - 1; i >= 0; i--) { const L = NSLIVE[i]; if (L.G.alive && L.G.snow && L.G.snow.ns === L.api) continue; L.api.root.removeFromParent(); L.api.dispose(); NSLIVE.splice(i, 1); } }
 /* the switch, live: every snowman standing gets the other body */
-function nsSwap() { for (const G of golems) if (G.alive && G.mech) { if (G.snow && !!G.snow.ns === nsReady()) continue; const was = G.snow; if (was && was.ns) G.gait = was.gait0; G.snow = null;
+function nsSwap() { for (const G of golems) if (G.alive && (G.mech || golemPlain(G))) { if (G.snow && !!G.snow.ns === nsReady()) continue; const was = G.snow; if (was && was.ns) G.gait = was.gait0; G.snow = null;
     if (nsReady()) nsSkin(G); else if (SNOW.glb) { for (const c of [...G.m.children]) G.m.remove(c); snowSkin(G); } }
   if (!NSNOW.on && !SNOW.glb) snowLoad(); }
 hurtGolem = (f => function (G, dmg, push, at) { const S = G && G.snow; if (!S || !S.ns || !G.alive || G.drop > 0) return f.apply(this, arguments);
