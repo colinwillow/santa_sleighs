@@ -101,7 +101,7 @@ Everything made here is on main; nothing half done was left out. Three areas: `d
 |---|---|---|
 | `6_musicbox` | WEAPONS NICE | not started, no code. Plan: hip carry and THE UNFOLD RULE; five tuning forks on two-part arms lie along the round chest like its brass bands, swing forward and spread like claws; the lid opens to his outer side, the spiked drum rises, a crown of bulbs slides out, a little snowman skater pops up. The arcs: one shared mesh of jagged three-sided strips, light core in an orange inside-out hull (no glow discs), redrawn about 20 times a second. In LIGHTS OUT an arc that meets a dead lamp calls `lit(t)` |
 | `16_star`, then the tuba snow cannon | WEAPONS NICE | not started. The cannon has no picture, only the text in `docs/arsenal/gen.py`; ready for it: `blizzard` in `_fx/sky.js`, `freezer` in `_fx/ice.js`, `bursts` in `_fx/burst.js` |
-| LIGHTS OUT: the ending | open | there is a win and a lose panel with the time and an again button (`finish(won)`, `restart()` in `_lightsout/game.js`). Missing: a score. `count` already holds lit, lost, foes, down and shots, `clock` the time |
+| LIGHTS OUT: the ending | open | DONE: a win and a lose panel with the time, lights lit, lights lost, toys broken and an Again button (`finish(won)`, `restart()` in `_lightsout/game.js`). Missing: one score out of those numbers and a best score that is remembered (`santa.` prefix) |
 | The cheer map in the live street | open | only after Colin has played the bench: `_fx/cheermap.js`, one look-up per pixel |
 | Street things, asset families 3 to 5 | shelved | drawing: `images/reference/assets/street.webp` |
 
