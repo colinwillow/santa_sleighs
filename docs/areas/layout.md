@@ -165,3 +165,5 @@ Picture: `images/feedback/push/layout/snow_country.webp`.
 - `spots.sleigh` = [x, y, z, yaw] on the road ahead of the start.
 - Fixed: on LOW the ground further than 260 m from the camera was switched off (holes seen from the sleigh).
 - COLIN SAID YES to the ring plan, and to a frozen lake with one gigantic Christmas tree in the middle.
+- `roads/roofs.js`: the drawn roofs are ground for whoever is on or above them (`api.height(x, z, y)`); the boxes that stop him end below the roof. The two breakable houses still have only their boxes.
+- `api.chimneys = [{ at, ry, k, for: 'cosy' | 'naughty' | 'dinner', s }]`: three empty lots (place metres) for INTERIORS, none of them plays in THE ROUND. `api.trees = [{ at, h }]`: every fir inside the fences and fields.
