@@ -65,11 +65,11 @@ function drillStep(G, dt) { const A = G.X.api, L = A.L, mine = G.nsrc == null; G
   if (mine) { const st0 = A.state, want = drillThink(G, dt), v = A.state === 'WALK' ? want : 0;
     /* knocked about by blasts and blows; heavy, so it dies down fast */
     const k = Math.exp(-7 * dt), kx = G.vel.x * .35 * dt, kz = G.vel.z * .35 * dt; G.vel.x *= k; G.vel.z *= k; G.vel.y = 0; if (pcMove(G, Math.sin(G.yaw) * v * dt + kx, Math.cos(G.yaw) * v * dt + kz) && v) G.ai.stuck = true;
-    const y = groundUnder(G.pos.x, G.pos.z, G.pos.y + .7); G.pos.y = y > G.pos.y ? damp(G.pos.y, y, 14, dt) : Math.max(y, G.pos.y - 9 * dt); G.m.rotation.set(0, G.yaw, 0); if (G.pos.y < -20) return drillFree(G); }
+    const y = enemyGround(G.pos.distanceTo(player.pos), G.pos.x, G.pos.z, G.pos.y + .7); G.pos.y = y > G.pos.y ? damp(G.pos.y, y, 14, dt) : Math.max(y, G.pos.y - 9 * dt); G.m.rotation.set(0, G.yaw, 0); if (G.pos.y < -20) return drillFree(G); }
   else { _pcE.setFromQuaternion(G.m.quaternion, 'YXZ'); G.yaw = _pcE.y; }
   A.drive(G.pos.x, G.pos.z, G.yaw); G.X.root.position.y = G.pos.y; for (const b of G.balls) b.center.set(G.pos.x, 1, G.pos.z); const far = G.pos.distanceTo(player.pos), x0 = L.x, z0 = L.z; G.acc = (G.acc || 0) + dt;
   /* far off he moves in half steps: cheaper, nobody sees it */
-  if (far > 38 && (G.skip = !G.skip)) return; A.tick(Math.min(.08, G.acc)); G.acc = 0; G.X.root.visible = !selecting;
+  if (far > 24 && (G.skip = !G.skip)) return; A.tick(Math.min(.08, G.acc)); G.acc = 0; G.X.root.visible = !selecting;
   /* the lunge and the recoil move him themselves: the walls have the last word */
   if (mine && (L.x !== x0 || L.z !== z0)) { pcMove(G, L.x - x0, L.z - z0); L.x = G.pos.x; L.z = G.pos.z; }
   drillBite(G); if (A.state === 'WALK') try { enemyStride(G, 'mech'); } catch (e) {} }
