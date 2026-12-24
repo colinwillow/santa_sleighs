@@ -19,7 +19,7 @@ export function tv(P, opt = {}) {
   { const D = S('dot'); shape(D, Array.from({ length: 10 }, (_, i) => [Math.cos(i * .628) * .016, Math.sin(i * .628) * .016]), .034, { c: 0xf4fbe8, e: 1 }); }
   // rabbit ears, one of them mended with foil
   const E = P.part('ears', { at: [.02, y0 + h, -.04], mat: 'metal', hp: 2 }); cyl(E, 0, 0, 0, .085, .035, { r2: .05, c: 0x3a392f, seg: 10, ink: 0 }); ball(E, 0, .045, 0, .03, { c: K.chrome, gloss: 1 }, 7); rod(E, [[0, .05, 0], [-.3, .5, -.04]], .006, { c: K.chrome }); rod(E, [[0, .05, 0], [.19, .3, .02], [.25, .47, .02]], .006, { c: K.chrome }); ball(E, -.3, .5, -.04, .012, { c: K.chrome, hull: 0 }, 5); E.rbox(.215, .285, .43, .5, -.01, .045, .016, { c: 0xc3cbbd, gloss: 1, ink: .006 });
-  P.box(-w, w, 0, y0 + h, -.26, .23); P.spot('knob', [.29, y0 + .44, .32]); P.spot('top', [0, y0 + h, 0]); P.light([cx, y0 + cy, .6], 1.6, [.72, .98, .95]);
+  P.box(-w, w, 0, y0 + h, -.26, .23); P.spot('knob', [.29, y0 + .44, .32]); P.spot('top', [0, y0 + h, 0]); P.light([cx, y0 + cy, .6], opt.reach ?? 1.6, opt.glow || [.72, .98, .95]);
   const wob = spring(90, 2.5), pics = ['sn1', 'sn2', 'sn3', 'test', 'look']; let ch = 0, off = 0;
   // sounds: hiss of the snow, a clunk for the dial, the falling whistle when it goes off
   return { acts: { channel: { time: .25, start: () => wob.kick(.7), move(k) { ch = k; } }, off: { time: .7, start: () => wob.kick(.5), move(k) { off = k; } }, hit: push(() => { wob.kick(2.4); }) },

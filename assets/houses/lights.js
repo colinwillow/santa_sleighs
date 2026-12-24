@@ -13,7 +13,7 @@ export function lights(P, opt) {
   H.roof('main', { x0, x1, z0, z1, ye, yp, ov: .42, oz: .36 });
   H.lean('porch', { o: [1.65, pe, pz], w: 4.1, l: (pz + .15) / Math.cos(ang), ang, side: 0 });
   B.box(x1 - .1, xe + .3, 4.8, 4.95, zb - .25, .1, { c: C.trim, t: 'planks', ink: far ? .02 : .014 }); if (H.sn > .1) H.blanket(B, far ? 4 : 9, far ? 3 : 6, (u, v) => { const x = xe + .33 - (xe - x1 + .3) * u, z = zb - .28 + (2.78) * v, e = v === 0 || v === 1 || u === 0; return [x, e ? 4.86 - .05 * Math.abs(Math.sin(u * 19 + v * 7)) : 4.98 + .1 * H.sn * (1 + .4 * Math.sin(u * 7 + v * 5)), Math.min(z, .14), 1]; });
-  P.box(x0 - .4, x1 + .4, 3.3, 6, z0 - .3, z1 + .3); P.box(x1, xe + .2, 3.4, 4.9, zb - .2, 0); P.box(-.3, 3.7, 2.9, 3.2, z1, pz);
+  P.box(x1, xe + .2, 3.4, 4.9, zb - .2, 0); P.box(-.3, 3.7, 2.9, 3.2, z1, pz);
   H.chimney('square', -2.35, -1.9, 4.3, 7.0); H.antenna(1.45, 4.9, -1.9, 2.1, 1.6, .4, .1);
   // porch floor and three posts
   B.box(-.45, 3.55, 0, fl, z1, 2.45, H.conc); P.box(-.45, 3.55, 0, fl, z1, 2.45); const cols = [-.28, 1.32, 3.4]; for (const x of cols) { H.post(x, 2.32, fl, pe - .12, .17); B.box(x - .17, x + .17, 0, fl + .32, 2.13, 2.5, { ...H.conc, c: 0xa49a80 }); if (!far && H.sn > .1) B.cap([x - .17, fl + .31, 2.32], [x + .17, fl + .31, 2.32], .34, .07 * H.sn, { step: .32, drip: .5 }); P.box(x - .15, x + .15, 0, 2.9, 2.15, 2.5); }

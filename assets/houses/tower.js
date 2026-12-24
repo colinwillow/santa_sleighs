@@ -4,7 +4,7 @@ import { House, C, TH } from './parts.js';
 export function tower(P, opt) {
   const H = new House(P, { wall: 0xb0a68a, ...opt }, { number: 4, seed: 6 }), B = H.B, far = H.far, x0 = -3.3, x1 = .9, z0 = -3.1, z1 = 1.0, fl = .75, ye = 5.1, yp = 7.25, cx = 1.8, cz = .45, r = 1.6, zm = (z0 + z1) / 2, D = z1 - z0, red = 0x8a3a2c;
   H.skin = { c: H.o.wall, t: 'brick', keepUV: [.3, .3], off: .2 }; const st = { ...H.skin, c: 0xa49a80 };
-  const base = (a, b, c, d) => B.box(a, b, -.05, fl, c, d, { ...H.conc }); base(x0 - .07, x1, z0 - .07, z1 + .07);
+  const base = (a, b, c, d) => P.box(a, b, 0, fl, c, d) || B.box(a, b, -.05, fl, c, d, { ...H.conc }); base(x0 - .07, x1, z0 - .07, z1 + .07);
   { const g = new T.CylinderGeometry(r + .16, r + .2, fl + .1, far ? 8 : 14); g.translate(cx, fl / 2 + .02, cz); B.add(g, { ...H.conc, hull: 1, ink: 0 }); }
   const sh = { shutters: red };
   H.wall('front', (x0 + x1) / 2, z1, 0, x1 - x0, fl, ye, [{ kind: 'door', x: .95, y: fl, w: 1.02, h: 2.15, wreath: true, frame: .1 }, { x: .95, y: 3.02, w: 1.0, h: .52, arch: 1, plain: 1, frame: 0, room: 'gifts', bars: [3, 1], curtains: false }, { x: -.95, y: 1.6, w: .85, h: 1.15, room: 'pots', ...sh }, { x: -.45, y: 3.95, w: .9, h: 1.1, room: 'lamp', crooked: 1, ...sh }], { gable: yp });
