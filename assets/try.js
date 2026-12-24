@@ -15,7 +15,7 @@ export async function tryout(S, r, cam, H, q) {
   const rt = new T.WebGLRenderTarget(2048, 2048, { format: T.RedFormat, depthTexture: Object.assign(new T.DepthTexture(2048, 2048, T.UnsignedIntType), { compareFunction: T.LessEqualCompare, minFilter: T.LinearFilter, magFilter: T.LinearFilter }), minFilter: T.NearestFilter, magFilter: T.NearestFilter });
   // the street's shadow again, with it; Santa brings his own
   const bake = () => { if (S.indoors) return; const v = H.B.root.visible, old = U.uSs.value; H.B.root.visible = false; U.rt = rt; U.uSh.value = null; S.scene.updateMatrixWorld(true); bakeShadow(r, S.scene); H.B.root.visible = v; U.uSs.value = old; }; bake();
-  const inv = new T.Matrix4(), p = new T.Vector3(), names = Object.keys(A.acts), ray = new T.Raycaster(), hit = new T.Vector3(); let n = 0, was = false, wait = 0, t = 0, down = null, skip = false;
+  const inv = new T.Matrix4(), p = new T.Vector3(), names = Object.keys(A.acts).filter(k => !A.acts[k].near), ray = new T.Raycaster(), hit = new T.Vector3(); let n = 0, was = false, wait = 0, t = 0, down = null, skip = false;
   const near = () => { p.copy(P.pos).applyMatrix4(inv.copy(A.root.matrixWorld).invert()); return Math.hypot(Math.max(box.min.x - p.x, p.x - box.max.x, 0), Math.max(box.min.z - p.z, p.z - box.max.z, 0)) < REACH; };
   // one action goes on and off; more than one: each tap switches the next
   const use = () => { if (names.length) A.act(names[n++ % names.length]); };
