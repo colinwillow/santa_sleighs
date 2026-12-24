@@ -73,8 +73,17 @@ Sheets: `santa2_look`, `santa2_sober`, `santa2_drunk`, `santa2_acts` (.jpg). Wha
 - At full speed (6.8 m/s) his short legs cannot keep up: a sober step covers 2.65 m, his legs reach about 2.1, so the feet slide about a fifth; drunk about two fifths.
 - Sitting clips baked again (`sit/`, the old ones in `sit/old/`). His legs are short: in the sleigh his boots end 15 cm above the old footrest, in the booth 9 cm above the floor.
 
-## Next: the mailman and the milk (prepared Dec 24, nothing built yet)
+## The mailman (Dec 24, live; `pieces/corner/mailman/`)
+Sheets: `mailman_letter`, `mailman_moves1` (stands, walks, looks about), `mailman_moves2` (startled, letter, sits), rows from the side and the front.
+- He walks up and down between two points on the road (`WAY`), stands, shifts his weight, looks about. Santa close and slow: he turns to him and holds out a letter for about four seconds, once per visit. Santa charging at him: he flinches. Solid, 24 cm round.
+- `?mail=0` without him; `?mail=idle`, `idle2`, `walk`, `look`, `startle`, `give`, `sit` holds one clip (`sit` on the concrete block by the snowman). He is left out of the try-out pages (`shot`, `place`, `inside`, `hunt`, `try`, `fly`, `title`) unless `?mail=1`.
+- Clips: Sad_Idle, Sad_Idle_2, Sad_Walk (0.69 m/s on him), Nervously_Look_Around, Surprised, Shaking_Hands_1 held at the reach, Sitting_Rubbing_Arm. Same way in as Santa (`clips.py`, `make.mjs`, `PLAIN=1 bake.py`), row `mailman` in `WHO`.
+- The bag swings by itself, never into his leg; when he sits it moves to his side. His shadow is himself pressed flat onto the road: right on the ground, it does not climb walls or snow banks.
+- He comes in after the street has loaded (1.2 MB), so he does not hold up the start. About 9,000 to 12,000 triangles more in view.
+- Nobody takes the letter yet: what is in it is Colin's.
 
-**Mailman** (chosen from stick-figure strips, not yet seen on him): stands Sad_Idle, now and then Sad_Idle_2 (shifts his weight); walks Sad_Walk (head hanging, about .95 m/s on the Mixamo figure; Old_Man_Walk holds its arms up like a frail old man, no); looks around Nervously_Look_Around; startled Surprised; sits Sitting_Rubbing_Arm, on the kerb Sitting_Dazed; hands something over Shaking_Hands_1 held at the reach (the library has no real handing-over clip).
-
-**Milk** (`?milk=1`): the library has no standing swig; only Sitting_Drinking brings the right hand to the mouth, so its upper body on his standing legs.
+## The milk (Dec 24, `?milk=1`, off by default; `pieces/corner/santa/milk/`)
+Sheets: `santa2_milk` (close), `santa2_milk_moves` (rows from the side and the front, drunk and sober).
+- A big bottle with cow spots, held by the neck in his right hand. After 1.6 s of standing he takes a swig, then one about every 7 s; the moment he moves he stops drinking (arm back in 0.16 s). Nothing about the controls changes.
+- The library has no standing swig: right arm, fingers, neck and head come from Sitting_Drinking (7.0 to 12.4 s), the rest of him plays on. `milk/bake.py` brings the opening to his lips and tips the bottle up, baked into `swig.json` (70 KB, only loaded with `?milk=1`).
+- Not there yet: the milk does not get less, no sound, no milk in the beard.

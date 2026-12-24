@@ -1,0 +1,26 @@
+// All chimneys served: one wave of light runs through the whole street, from his first house to the last, with bells. When it reaches the hill the factory goes dark, and one window in the tower lights up red.
+// The light on snow and houses is one of the street's own six lamps, sent down the road (a free one, else borrowed and given back).
+// Nothing of the street is repainted for the bulbs: a brighter bulb stands over each one while the wave passes (one draw, only then). Windows blink with paint() from gifts.js.
+import * as T from 'three';
+import { pool } from './shots.js';
+import { U } from '../../../pieces/corner/look.js';
+const N = 420, FROM = 34, TO = -96, TIME = 4.2, WIDE = 13, TOWER = [3.45, 20.4, -169.4], RED = '1.,.20,.10';
+export function finish(S, solid, homes, windows, paint, spots, colors, snd, cam) {
+  const list = [], seen = new Map(); for (const m of solid) { const { position: P, aK, color: C } = m.geometry.attributes; for (let i = 0; i < P.count; i += 3) if (aK.getX(i) === 50 && aK.getY(i) >= 150) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), k = `${Math.round(x / .22)},${Math.round(y / .22)},${Math.round(z / .22)}`; if (!seen.has(k)) { seen.set(k, 1); list.push([x, y, z, C.getX(i), C.getY(i), C.getZ(i), 1]); } }
+    // every window, the ones in the side streets too: a warm flash in the middle of the pane
+    else if (aK.getX(i) === 100 && aK.getY(i) >= 80 && P.getZ(i) > TO) { const x = (P.getX(i) + P.getX(i + 1) + P.getX(i + 2)) / 3, y = (P.getY(i) + P.getY(i + 1) + P.getY(i + 2)) / 3, z = (P.getZ(i) + P.getZ(i + 1) + P.getZ(i + 2)) / 3, k = `w${Math.round(x)},${Math.round(y)},${Math.round(z)}`; if (!seen.has(k)) { seen.set(k, 1); list.push([x, y, z, 1, .72, .25, 1.9]); } } }
+  spots.forEach((p, i) => list.push([...p, ...colors[i % colors.length], 1])); list.sort((a, b) => b[2] - a[2]);
+  let hill = null; S.scene.traverse(m => { const p = m.isMesh && m.geometry.attributes.position; if (p && m.geometry.attributes.aK && p.count === 6 && p.getZ(0) === -170) hill = m; });
+  const F = pool(S, new T.OctahedronGeometry(1, 0), N, 3), m = new T.Matrix4(), c = new T.Color(), d = new T.Vector3(), wins = windows.map(w => ({ w, z: w.m.geometry.attributes.position.getZ(w.i), s: 0 }));
+  const eye = new T.Mesh(new T.PlaneGeometry(9, 7), new T.ShaderMaterial({ glslVersion: T.GLSL3, transparent: true, depthWrite: false, uniforms: { k: { value: 0 } }, vertexShader: 'out vec2 u; void main(){ u=(uv-.5)*vec2(9.,7.); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `in vec2 u; uniform float k; out vec4 o; void main(){ float a=atan(u.y,u.x), r=length(u)*(1.+.13*sin(a*7.+1.)+.08*sin(a*13.)); vec2 q=abs(u); bool pane=q.x<1.5&&q.y<1.05&&q.x>.09&&abs(u.y-.1)>.09; float g=r<2.3*k?.34:r<3.3*k?.16:0.; if(pane) o=vec4(${RED},k); else if(q.x<1.7&&q.y<1.25) o=vec4(.05,.06,.05,k); else o=vec4(${RED},g); }` })); eye.position.set(...TOWER); eye.visible = false; eye.renderOrder = 6; S.scene.add(eye);
+  let t = -1, rung = 0, dark = 0, lamp = null; const P4 = U.uP.value, C4 = U.uC.value;
+  const light = (u, z) => { if (u < 1.05) { if (!lamp) { let i = P4.findIndex(p => p.x < -90); if (i < 0) i = P4.length - 1; lamp = { i, p: P4[i].clone(), c: C4[i].clone() }; } const k = Math.min(1, u * 6, (1.05 - u) * 6); P4[lamp.i].set(0, 3.2, z - WIDE * -.45, 17); C4[lamp.i].set(1.36 * k, 1.05 * k, .42 * k); } else if (lamp) { P4[lamp.i].copy(lamp.p); C4[lamp.i].copy(lamp.c); lamp = null; } }; const E = { get state() { return { t, dark }; }, bulbs: list.length };
+  E.step = dt => { if (t < 0) { if (homes.every(h => h.awake && h.t > 2.6)) { t = 0; } return; } if (dark >= 1) return; t += dt; const u = t / TIME, at = FROM + (TO - FROM) * Math.min(1.1, u * (.75 + .25 * u));
+    if (rung < 5 && t > rung * .62) { snd.go('bell', .55, .8 + rung * .13); rung++; }
+    light(u, at); let n = 0; if (u < 1.15) { for (const [x, y, z, r, g, b, big] of list) { const k = (z - at) / WIDE; if (k < 0 || k > 1 || n >= N) continue; const q = Math.sin(Math.PI * Math.sqrt(k)), s = q * big * Math.max(.20, .0085 * Math.hypot(x - cam.position.x, y - cam.position.y, z - cam.position.z)); m.makeScale(s, s * 1.15, s).setPosition(x, y, z); F.setMatrixAt(n, m); F.setColorAt(n++, c.setRGB(r * .55 + .45, g * .55 + .36, b * .55 + .16)); }
+      F.count = n; F.instanceMatrix.needsUpdate = F.instanceColor.needsUpdate = true;
+      for (const w of wins) { const k = w.z - at; if (w.s === 0 && k > 0) { w.s = 1; paint(w.w, false); } else if (w.s === 1 && k > WIDE * .5) { w.s = 2; paint(w.w, true); } } } F.visible = n > 0;
+    // the factory waits until he looks that way
+    if (u > 1.15) { if (!dark) { if (cam.getWorldDirection(d).z > -.6) return; dark = .001; snd.go('down', .5, .5); if (hill) { const C = hill.geometry.attributes.color; for (let i = 0; i < C.count; i++) C.setXYZ(i, C.getX(i) * .13, C.getY(i) * .13, C.getZ(i) * .13); C.needsUpdate = true; } } dark = Math.min(1, dark + dt / 2.2); const k = T.MathUtils.clamp((dark - .55) / .12, 0, 1); if (k && !eye.visible) { eye.visible = true; snd.go('lever', .6, .7); } eye.material.uniforms.k.value = k * (1 + .35 * Math.max(0, 1 - Math.abs(dark - .68) / .1)); if (dark === 1) eye.material.uniforms.k.value = 1; } };
+  return E;
+}

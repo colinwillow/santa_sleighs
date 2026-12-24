@@ -6,9 +6,10 @@ import { layout, dist } from '../../pieces/corner/title/letters.js';
 import { Neon } from '../../pieces/corner/title/neon.js';
 import { turned, icicles, plane } from './geo.js';
 import { dying } from './sign.js';
-import { meet, when, wet, mirror, RED as ROAD, GOLD } from './near.js';
+import { meet, when } from './near.js';
+import { wet, RED as ROAD, GOLD } from '../wet.js';
 // its picture in the wet road: the words in two columns, the arrow
-const SHINE = [[-.8, 1], [.9, 7]].map(([x, i], j) => ({ n: 's' + j, i, at: [x + .25, 0], h: [3.5, 5.1], w: .27, ...ROAD, k: 11 })).concat([{ n: 'a', i: 16, at: [2.6, 0], h: [3.4, 4.6], w: .16, ...GOLD, k: 6 }]);
+const SHINE = [[-.8, 1], [.9, 7]].map(([x, i]) => ({ i, at: [x + .25, 0], h: [3.5, 5.1], w: .34, pull: 1.9, c: ROAD })).concat([{ i: 16, at: [2.6, 0], h: [3.4, 4.6], w: .15, c: GOLD }]);
 const KINK = 1.95, UPM = .95, SICK = 4, ST = { c: 0x6f7263, t: 'metal' }, RED = 0x9a3a2c;
 const GX = s => s > 0 ? -.36 : -.04, GY = 4.98;
 const curve = (P, n = 5) => { const q = new T.CatmullRomCurve3(P.map(p => new T.Vector3(p[0], p[1], 0))); return q.getPoints(P.length * n).map(p => [p.x, p.y]); };
@@ -41,7 +42,7 @@ export function roadsign(P, o = {}) {
   const W = words();
   if (far) { M.push(0, Y, 0); for (const s of [1, -1]) { M.push(0, 0, 0, s < 0 ? Math.PI : 0); for (const { i, L } of W) for (const q of L) M.path(q.filter((_, j) => q.length < 6 || j % 3 === 0 || j === q.length - 1).map(p => [...p, .19]), .06, dark || i === SICK ? 0x3a3a30 : 0xf0683c, 0); for (const q of [BODY, ...DOWN.slice(0, 2)]) M.path(q.filter((_, j) => q.length < 5 || j % 2 === 0 || j === q.length - 1).map(p => [GX(s) + p[0], GY + p[1], s > 0 ? .07 : .15]), .05, dark ? 0x3a3a30 : 0xf3c04a, 0); M.pop(); } M.pop(); return {}; }
   P.round(0, 0, .3, 0, 2.2, 'mast'); P.round(0, 0, .3, 0, 1.7); if (!dark) P.light([.6, 2.4, .9], 2.8, [1.15, .48, .36], 'mast');
-  if (!dark) wet(P, SHINE); for (const [n, a, b] of [['lieB', -5.6, -2.6], ['lieF', 2.6, 5.6]]) { P.part(n, { mat: 'none' }); P.box(-1.7, 2.5, 0, 1.1, a, b, n); }
+  for (const [n, a, b] of [['lieB', -5.6, -2.6], ['lieF', 2.6, 5.6]]) { P.part(n, { mat: 'none' }); P.box(-1.7, 2.5, 0, 1.1, a, b, n); }
   for (let i = 0; i < 5; i++) { const Q = P.part('spark' + i, { mat: 'none' }); Q.path([[0, 0, 0], [.07, .06, 0], [.05, .1, 0], [.15, .17, 0]], .022, 0xffe9a0, 0); }
   const N = new Neon(), glass = () => {
     for (const s of [1, -1]) { N.m.makeRotationY(s < 0 ? Math.PI : 0).setPosition(0, Y, 0); const tube = (q, i, y, z = .23) => { if (q.length > 1) N.tube(q, z, .028, i, y, false, 2); };
@@ -51,14 +52,14 @@ export function roadsign(P, o = {}) {
       for (let i = 0; i < 8; i++) { const p = A0[Math.round(i / 7 * (A0.length - 1))]; N.bulb(p[0] * s, p[1], .10, .078, 15 + i, 6); } }
     const tex = new T.DataTexture(new Uint8Array([200, 60, 40, 255]), 1, 1); tex.needsUpdate = true; const v = new Float32Array(32).fill(1), ms = N.meshes(tex); for (const m of ms) m.material.uniforms.uL = { value: v }; if (dark) { v.fill(0); ms[1].visible = false; } return { ms, v }; };
   // sounds wanted: transformer hum, the tick of a dying tube, a long steel groan, glass
-  let N1 = null, a = 0, w = 0, fit = 0, zap = 0, down = 0, side = -1, on = 1; const die = dying(); let S1 = 0;
+  let Wet = null, N1 = null, a = 0, w = 0, fit = 0, zap = 0, down = 0, side = -1, on = 1; const die = dying(); let S1 = 0;
   const FALL = 1.98, drop = k => { const g = Math.min(1, k / .62); if (k < .62) return g * g * g; const b = (k - .62) / .38; return 1 - Math.abs(Math.sin(b * 9.4)) * (1 - b) ** 2 * .07; };
   const acts = { flicker: { time: .1, start() { fit = 3.2; }, move() {} }, hit: { time: .1, start() { w += 1.6 * -side; fit = Math.max(fit, .7); zap = .35; }, move() {} }, off: { time: .1, move(k) { on = 1 - k; } }, fall: { time: 1.7, start(to) { if (to) { zap = 1.6; fit = 5; } }, move(k) { down = drop(k); } } };
   return { acts, near: [{ at: [0, 0, 0], r: 2.2, go(k) { if (k && !down) fit = Math.max(fit, .9); } }],
     // force 0..1 and which way it came (+1 = from the front). A real blow brings it down
-    ready(A) { A.strike = (force, from = 1) => { side = from > 0 ? -1 : 1; if (force > .75 && !down) A.act('fall', true); else A.act('hit', true); }; meet(A, this.near); when(A, 'lieB', () => down > .9 && side < 0); when(A, 'lieF', () => down > .9 && side > 0); if (!dark) mirror(A, SHINE, l => N1 && down < .5 ? N1.v[l.i] : 0); },
+    ready(A) { A.strike = (force, from = 1) => { side = from > 0 ? -1 : 1; if (force > .75 && !down) A.act('fall', true); else A.act('hit', true); }; meet(A, this.near); when(A, 'lieB', () => down > .9 && side < 0); when(A, 'lieF', () => down > .9 && side > 0); if (!dark) Wet = wet(A.root, SHINE); },
     step(dt, t, p, st, L) { if (!N1) { N1 = glass(); p.mast.add(...N1.ms); } w += (-46 * a - 1.5 * w) * dt; a += w * dt; p.mast.rotation.set(a * .1 + side * FALL * down, 0, -.075 + Math.sin(t * .7) * .004 + a * .05); p.small.rotation.set(-a * .3 - side * down * .9, 0, .10 + Math.sin(t * 1.3) * .025);
       fit = Math.max(0, fit - dt); zap = Math.max(0, zap - dt); for (let i = 0; i < 5; i++) { const g = p['spark' + i], q = zap > 0 && !dark && Math.sin(t * 47 + i * 2.1) > .2; g.visible = q; if (q) { const u = (t * 3 + i * .37) % 1, y = KINK + (1 - down) * (1 + i * .5), z = side * down * (1 + i * .8); g.position.set(-.4 + i * .25 + u * .3, y + .4 - u * u, z + .25); g.rotation.z = i * 1.7 + t * 9; } }
       if (dark) return; const v = N1.v, bad = die(dt), s = fit > 0 ? (Math.sin(t * 53) + Math.sin(t * 31 + 1) > .1 ? 1 : .12) : 1, base = on * s * (1 - (Math.sin(t * 27) > .985 ? .3 : 0)); for (let i = 0; i < 23; i++) v[i] = base; v[SICK] = bad * base; if (down > .9) { for (const i of [1, 3, 6, 8, 11, 13]) v[i] = 0; }
-      const n = t % 5.2; S1 = n < 1.5 ? 1 : n < 1.62 ? .4 : 0; v[11] *= S1 > .5 ? 1 : .0; v[12] *= S1 > 0 ? 0 : 1; v[13] *= S1 || n % 1.8 < .5 ? 0 : 1; v[14] *= S1 || n % 1.8 < 1 ? 0 : 1; for (let i = 0; i < 8; i++) v[15 + i] *= i === 5 ? 0 : ((t * 6 | 0) - i + 80) % 4 < 2 ? 1 : .1; if (L[0]) L[0].k = base * (1 - down); } };
+      const n = t % 5.2; S1 = n < 1.5 ? 1 : n < 1.62 ? .4 : 0; v[11] *= S1 > .5 ? 1 : .0; v[12] *= S1 > 0 ? 0 : 1; v[13] *= S1 || n % 1.8 < .5 ? 0 : 1; v[14] *= S1 || n % 1.8 < 1 ? 0 : 1; for (let i = 0; i < 8; i++) v[15 + i] *= i === 5 ? 0 : ((t * 6 | 0) - i + 80) % 4 < 2 ? 1 : .1; if (Wet) SHINE.forEach((l, i) => Wet.set(i, down < .5 ? v[l.i] : 0)); if (L[0]) L[0].k = base * (1 - down); } };
 }
