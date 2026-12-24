@@ -219,11 +219,26 @@ function jvSeatTarget(out) { /* where her ROOT (her feet) goes so her hips land 
 function jvBoard(P, flip = true) { const J = JETV; if (J.ride || !J.root) return; try { if (typeof jvSnd === 'function') jvSnd('board'); } catch (e) {} /* (sound, 05v) the spool-up */ J.auto = 0; J.ride = true; J.hol0 = HOL.on; HOL.on = true; J.state = 'fly'; J.yr = 0; J.near = false; J.camSnap = true; J.camYaw = J.yaw;
   try { const bn = typeof bkBones === 'function' ? bkBones() : null; if (bn && bn.hips && P.grounded) { root.updateMatrixWorld(true); J.hipH = clamp(bn.hips.getWorldPosition(_jvA).y - root.position.y, .6, 1.3); } else if (typeof BIKE !== 'undefined' && BIKE.hipH) J.hipH = clamp(BIKE.hipH, .6, 1.3); /* (1281) a JUMP-ON boards mid-air: keep her standing hip height */ } catch (e) {}
   camEaseStart(camera, 'jet'); flipMountStart(P, jvSeatTarget(_jvA), flip); jvExitBtn().style.display = 'none'; /* (1301) the shared EXIT button (05l rideExitReg) replaces the jet's own ring; jvExitBtn still makes the reticle */ J.cy = J.yaw; J.cpch = -.12; J.locks.length = 0; J.skipRel = pads.R.id !== null; J.held = false; try { sfxSet('clang', .35, .7, .8); } catch (e) {} }
-function jvEject(P, crash) { const J = JETV; if (!J.ride) return; try { if (typeof jvSnd === 'function') jvSnd('off'); } catch (e) {} /* (sound, 05v) the spool-down */ J.ride = false; J.offT = .8; flipMountStop(); camEaseStart(camera, 'jet'); HOL.on = J.hol0; J.hold = 0; J.ejects += crash ? 0 : 1; if (J.exitEl) J.exitEl.style.display = 'none'; if (J.retEl) J.retEl.style.display = 'none'; J.held = false; J.locks.length = 0;
+function jvEject(P, crash) { const J = JETV; if (!J.ride) return; try { if (typeof jvSnd === 'function') jvSnd('off'); } catch (e) {} /* (sound, 05v) the spool-down */ const low = J.onGround && !crash && !P.kd; J.ride = false; J.offT = .8; flipMountStop(); camEaseStart(camera, 'jet'); HOL.on = J.hol0; J.hold = 0; J.ejects += crash ? 0 : 1; if (J.exitEl) J.exitEl.style.display = 'none'; if (J.retEl) J.retEl.style.display = 'none'; J.held = false; J.locks.length = 0;
   J.seat.getWorldPosition(_jvA); P.pos.copy(_jvA); P.pos.y += 1.2; P.vel.copy(J.vel).multiplyScalar(J.ejWhy === 'jump' ? .9 : .5); P.vel.y = Math.max(P.vel.y, crash ? 9 : J.ejWhy === 'jump' ? 7 : 8); if (J.ejWhy === 'jump') { const sx = Math.cos(J.yaw), sz = -Math.sin(J.yaw); P.pos.x += sx * .8; P.pos.z += sz * .8; P.vel.x += sx * 3.5; P.vel.z += sz * 3.5; }   /* (1305 stuck float) a double-tap jump-off clears the jet's SIDE: straight up she came down ON the riderless jet and hung on its hull */ /* (1299) a double-tap jump-off keeps the jet's momentum */ P.grounded = false; P.air = .01;
   try { JET.fuel = JET.max; } catch (e) {} camYaw = J.yaw; P.yaw = J.yaw; root.rotation.set(0, P.yaw, 0); /* (1301) no quaternion.setFromEuler: it flipped the Euler to (180, 180 - yaw, 180) past 90 deg of yaw and she ran sideways after the jet (05l resetOnFoot) */ if (model) { model.position.set(0, 0, 0); model.rotation.set(0, 0, 0); }
-  try { if (typeof resetOnFoot === 'function') resetOnFoot(P, J.yaw); } catch (e) {} J.ejWhy = ''; /* (1301) the shared clean on-foot state (05l); the reason is used up (a later EXIT kept the double tap's momentum) */
+  try { if (typeof resetOnFoot === 'function') resetOnFoot(P, J.yaw); } catch (e) {} if (low && J.ejWhy !== 'place') { P.pos.y -= 1.6; jvHop(P) || (P.pos.y += 1.6); } J.hopDue = !low && !crash && J.ejWhy === 'button'; J.ejWhy = ''; /* (1301) the shared clean on-foot state (05l); the reason is used up (a later EXIT kept the double tap's momentum) */
   try { sfxSet('whoosh', .5, .8, .9); } catch (e) {} }
+/* OFF AND CLEAR OF IT (Dec 24): on the ground he used to come down in the middle of it, and the fortress folded open round him and the camera. Now he leaps to a free place beside it (the side
+   nearer to the camera's open view first, then behind, then ahead), past the reach of its walls, and looks on in the same direction */
+const JVHOP = { t: .6, h: 1.5, side: 4.7, back: 4.6, foot: [3.9, 3] };
+const _jhA = new THREE.Vector3(), _jhB = new THREE.Vector3();
+function jvHop(P) { const J = JETV, s = Math.sin(J.yaw), c = Math.cos(J.yaw), base = J.pos.y - jvRest(), cs = Math.sin(camYaw), cc = Math.cos(camYaw); let best = null, bs = 1e9; const nd = J.noDeck; J.noDeck = 1;
+  for (const [k, lx, lz] of [[0, -JVHOP.side, .3], [0, JVHOP.side, .3], [1, 0, -JVHOP.back], [2, 0, JVHOP.back + .6]]) { const x = J.pos.x + lx * c + lz * s, z = J.pos.z - lx * s + lz * c, y = floorBelow(x, z, base + 1.2); let bad = k + Math.abs(y - base) * 2; if (Math.abs(y - base) > 1.2) bad += 30;
+    for (const h of [.5, 1.2, 1.8]) for (const [ox, oz] of [[0, 0], [.4, 0], [-.4, 0], [0, .4], [0, -.4]]) if (solidAt(_jhB.set(x + ox, y + h, z + oz))) bad += 10;
+    for (let d = 1.5; d < 9; d += 1.5) { const X = x - cs * d, Z = z - cc * d, dx = X - J.pos.x, dz = Z - J.pos.z; if (solidAt(_jhB.set(X, y + 1.6 + d * .4, Z))) bad += 1.5; if (Math.abs(dx * c - dz * s) < JVHOP.foot[0] && Math.abs(dx * s + dz * c) < JVHOP.foot[1]) bad += 1.5; }   /* the camera's way back from there */
+    if (bad < bs) { bs = bad; best = [x, y, z]; } }
+  J.noDeck = nd; if (bs >= 10) return false; J.hop = { a: P.pos.clone(), b: new THREE.Vector3(best[0], best[1] + .02, best[2]), t: 0 }; J.hops = (J.hops || 0) + 1; return true; }
+function jvHopTick(P, dt) { if (JETV.hopDue && (JETV.ride || JETV.auto)) JETV.hopDue = false; if (JETV.hopDue && JETV.state === 'park') { JETV.hopDue = false; if (!P.kd && jvOnDeck(P)) jvHop(P); }   /* off in the air: he rides the deck down and leaps off when it stands */
+  const H = JETV.hop; if (!H) return; if (JETV.ride || P.kd || P.down || GF.local) { JETV.hop = null; return; } H.t += dt; const u = Math.min(1, H.t / JVHOP.t), top = JVHOP.h * 4; P.pos.lerpVectors(H.a, H.b, u); P.pos.y += top * u * (1 - u);
+  if (u >= 1) { JETV.hop = null; P.vel.set(0, 0, 0); return; } P.vel.set(0, (H.b.y - H.a.y + top * (1 - 2 * u)) / JVHOP.t, 0); P.grounded = false; P.air = Math.max(P.air || 0, .01); }
+/* somebody else's reasons: he fell off it, he stands in the way of its walls */
+const jvInFoot = P => { const J = JETV, dx = P.pos.x - J.pos.x, dz = P.pos.z - J.pos.z, s = Math.sin(J.yaw), c = Math.cos(J.yaw); return Math.abs(dx * c - dz * s) < JVHOP.foot[0] && Math.abs(dx * s + dz * c) < JVHOP.foot[1] && Math.abs(P.pos.y - J.pos.y) < 3; };
 function jvCrash(why) { const J = JETV; if (J.state === 'dead') return; J.crashes++; J.auto = 0; const p = J.pos.clone(), rode = J.ride; J.whyLast = why;
   if (rode) jvEject(player, true); J.state = 'dead'; J.deadAt = performance.now(); J.root.visible = false;
   if (rode) player.grace = Math.max(player.grace || 0, .3); try { explode(p, 3, 1.4, 1, false, 'boom'); } catch (e) {} try { netBoom(p, 3, 1.4, 'boom'); } catch (e) {}
@@ -523,7 +538,7 @@ function jetPre0(P, dt) { const J = JETV; try { if (typeof rideExitTick === 'fun
   if (J.ride && typeof rideJumpTap === 'function' && rideJumpTap()) { J.ejWhy = 'jump'; jvEject(P, false); input.jump = false; }   /* (1299) DOUBLE-TAP JUMP = she jumps off, mid-air too (05l); the jet then sinks at JV.sink and parks */
   let I = J.inp; if (J.ride) { I = jvInput(dt); input.move.set(0, 0); input.jump = input.roll = input.swing = input.slide = input.slam = input.aiming = input.firing = input.fist = input.downShot = input.tpsAim = false;
     input.turn = 0; input.rollQ = 0; input.swingQ = 0; P.jumpBuf = 0; }
-  jvHold(P, dt);
+  jvHopTick(P, dt); jvHold(P, dt);
   const onDeck = jvOnDeck(P), d0x = J.pos.x, d0y = J.pos.y, d0z = J.pos.z, d0w = J.yaw;   /* (c) his feet ride the deck */
   J.msT -= dt; if (J.state === 'fly') { if (!J.ride && J.auto) jvAutoFly(dt, P); else jvFly(dt, I); if (J.state === 'dead') return; jvGuns(dt, J.ride && I.fire); } try { if (typeof jvSndTick === 'function') jvSndTick(dt); } catch (e) {} /* (sound, 05v) */ jvLock(dt, I); jvBombs(dt);
   jvOrient();
@@ -538,7 +553,7 @@ function jetPost0(cam, P, dt) { const J = JETV; if (!J.root || selecting || !J.o
   jvRetTick(dt);
   if (DBG.camHook) return; if (JV.ctl3 > 0) { jvCamB(cam, dt); camEaseApply(cam, dt, 'jet'); return; } J.camYaw += Math.atan2(Math.sin(J.yaw - J.camYaw), Math.cos(J.yaw - J.camYaw)) * (1 - Math.exp(-4 * dt));
   const fx = Math.sin(J.camYaw), fz = Math.cos(J.camYaw), d = (JV.camD * jvCs()) + J.speed * .06, want = _jvB.set(J.pos.x - fx * d, J.pos.y + (JV.camH * jvCs()), J.pos.z - fz * d);
-  { const fl = floorBelow(want.x, want.z, want.y + 1); if (want.y < fl + .8) want.y = fl + .8; }
+  { const fl = floorBelow(want.x, want.z, want.y + 1); if (want.y < fl + .8) want.y = fl + .8; const sn = typeof slpSnow === 'function' ? slpSnow(want.x, want.z) + 1.4 : -1e9; if (want.y < sn) want.y = sn; }
   { const o = _jvC.set(J.pos.x, J.pos.y + 1.3, J.pos.z), dl = want.distanceTo(o), st = Math.ceil(dl / .35); let k = 1;   /* (the street is tight) the camera never sits inside a block: pulled in to the first one between her and it */
     for (let i = 1; i <= st; i++) { const u = i / st; if (solidAt(_jvA.lerpVectors(o, want, u))) { k = Math.max(.15, (i - 1.5) / st); break; } } if (k < 1) { want.lerpVectors(o, want, k); J.camIn = (J.camIn || 0) + 1; } }
   if (J.camSnap) { J.cp.copy(want); J.camSnap = false; } else J.cp.lerp(want, 1 - Math.exp(-JV.camK * dt)); cam.position.copy(J.cp);
@@ -546,7 +561,7 @@ function jetPost0(cam, P, dt) { const J = JETV; if (!J.root || selecting || !J.o
   const f = JV.fov + 8 * Math.min(1, J.speed / JV.vF); if (Math.abs(cam.fov - f) > .1) { cam.fov += (f - cam.fov) * Math.min(1, 4 * dt); cam.updateProjectionMatrix(); } camEaseApply(cam, dt, 'jet'); }
 /* B's camera: orbits on the drag (yaw + pitch); the screen centre ray runs through a point over the craft along the camera's look, so the reticle = the missiles' line */
 function jvCamB(cam, dt) { const J = JETV, d = jvCamDir(_jvD), piv = _jvO.set(J.pos.x, J.pos.y + (JV.camH * jvCs()) * 1.1, J.pos.z), want = _jvB.copy(piv).addScaledVector(d, -((JV.camD * jvCs()) + J.speed * .06) * (J.padAimK || 1));   /* (2086) LT AIM: the camera comes in */
-  { const fl = floorBelow(want.x, want.z, want.y + 1); if (want.y < fl + .8) want.y = fl + .8; }
+  { const fl = floorBelow(want.x, want.z, want.y + 1); if (want.y < fl + .8) want.y = fl + .8; const sn = typeof slpSnow === 'function' ? slpSnow(want.x, want.z) + 1.4 : -1e9; if (want.y < sn) want.y = sn; }
   { const dl = want.distanceTo(piv), st = Math.ceil(dl / .35); let k = 1; J.camN = (J.camN || 0) + 1; if (J.camN % 2 && !J.camSnap && J.camClr != null) k = J.camClr; else { for (let i = 1; i <= st; i++) if (solidAt(_jvA.lerpVectors(piv, want, i / st))) { k = Math.max(.15, (i - 1.5) / st); break; } J.camClr = k; } if (k < 1) want.lerpVectors(piv, want, k); }
   if (J.camSnap) { J.cp.copy(want); J.camSnap = false; } else J.cp.lerp(want, 1 - Math.exp(-JV.camK * 2 * dt)); cam.position.copy(J.cp); cam.lookAt(_jvA.copy(piv).addScaledVector(d, 25));
   const f = JV.fov + 6 * Math.min(1, J.speed / JV.vF); if (Math.abs(cam.fov - f) > .1) { cam.fov += (f - cam.fov) * Math.min(1, 4 * dt); cam.updateProjectionMatrix(); } }
