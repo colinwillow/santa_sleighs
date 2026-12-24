@@ -4,7 +4,7 @@ os.environ.setdefault('OPENBLAS_NUM_THREADS', '1'); sys.path.insert(0, os.path.d
 from solve import *; from weights import reweight, store; from fingers import close_gaps, FN; from multiprocessing import Pool
 who, SRC, OUT = sys.argv[1:4]; ROW = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bodies.json')))[who]; only = sys.argv[4].split(',') if len(sys.argv) > 4 else None
 def start():
-    global g, A; g = Glb(SRC); store(g, *reweight(g, ROW['weights'])); A = Arms(g, Body(g)); return g
+    global g, A; g = Glb(SRC); ROW.get('weights') and store(g, *reweight(g, ROW['weights'])); g.skin(); A = Arms(g, Body(g)); return g
 def one(n):
     ts, R, T = g.sample(n); o = {**ROW['solve'], 'loop': n in ROW['loop'], **ROW['clips'].get(n, {})}; ds = max(1, round((len(ts) - 1) / max(ts[-1], .01) / 24)) if len(ts) > 90 else 1
     k = np.unique(np.r_[np.arange(0, len(ts), ds * (2 if len(ts) > 150 else 1)), len(ts) - 1]); Rn, r = solve_clip(g, A, ts[k], R[k], T[k], o); r['fing'] = close_gaps(g, Rn, bool(re.match('katana|melee|chop|slam|sweep', n))); return n, ts[k], Rn, r

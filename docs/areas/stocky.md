@@ -49,3 +49,6 @@ Weak: from behind, the 0.9 m guns still show little more than the muzzle beside 
 - Barrel against aim, 40 frames each of stand, run, strafes, back, turn: light string and auto rifle 0 to 1 degree; the rifle slot 1 to 3 up / down, 7 sideways while turning. The 17 degree moment is gone for these (the shotgun is the nutcracker now, on the hip carry, not measured).
 - `models/characters/santa_body.json` (`bodyfile.py`): belly balls, palms, hand shapes for the hands-on system.
 Seen and good: chainsaw swings, kick, skates (stand, roll, aim, turn, back, jump). Not checked: bag, elves, hits and get-up with a gun, a phone.
+
+## The elves (Dec 24)
+Same command, no weight change. Red: 1.6 cm at worst left in any clip, nothing touches in the stances. Brown: at most 6 cm in one flip; the gun sits lower, because the head is low and wide. Sheets: `ingame_elf_red.jpg`, `ingame_elf_brown.jpg`. How to add a character: `docs/NEW_CHARACTER.md`, last section.

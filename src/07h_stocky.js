@@ -1,9 +1,10 @@
 // ================================================================ STOCKY BODIES (Dec 24, docs/areas/stocky.md): short round characters with clips, weights and gun stances made for THEIR shape.
 // tools/stocky/build.sh makes the files; this part only picks which file a character loads. santa.stocky in localStorage: '0' = the old body, anything else = the new one. Perf PLAYER & MOVES: STOCKY BODY.
-const STOCKY = { on: (() => { try { return localStorage.getItem('santa.stocky') !== '0'; } catch (e) { return true; } })(), rows: { santa: { file: './models/characters/santa_stocky.glb', poses: './models/characters/santa_stocky_poses.glb' } },
+const STOCKY = { on: (() => { try { return localStorage.getItem('santa.stocky') !== '0'; } catch (e) { return true; } })(), rows: { santa: { file: './models/characters/santa_stocky.glb', poses: './models/characters/santa_stocky_poses.glb' },
+  elf_red: { file: './models/characters/elf_red_stocky.glb', poses: './models/characters/elf_red_stocky_poses.glb' }, elf_brown: { file: './models/characters/elf_brown_stocky.glb', poses: './models/characters/elf_brown_stocky_poses.glb' } },
   lift: .75, w: 0, gun: 0, rpg: null, gift: [.62, .2, .24], gk: 0 };
 if (STOCKY.on) for (const id in STOCKY.rows) { const d = CHARS_ALL.find(c => c.id === id); if (d) for (const k in STOCKY.rows[id]) d[k] = STOCKY.rows[id][k] + '?v=' + BUILD; }
-setTimeout(() => { if (typeof perfRow !== 'function') return; const b = document.createElement('button'); b.textContent = 'STOCKY BODY (Santa: belly, arms, gun holds): ' + (STOCKY.on ? 'NEW' : 'OLD') + ' (tap = reload)';
+setTimeout(() => { if (typeof perfRow !== 'function') return; const b = document.createElement('button'); b.textContent = 'STOCKY BODY (Santa + elves: belly, arms, gun holds): ' + (STOCKY.on ? 'NEW' : 'OLD') + ' (tap = reload)';
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); try { localStorage.setItem('santa.stocky', STOCKY.on ? '0' : '1'); } catch (er) {} location.reload(); }); perfRow('PLAYER & MOVES', b); }, 0);
 
 // GUN LEVEL: every gun sits at its own angle in the fist (0 to 28 degrees apart), one baked stance serves them all, so the right wrist takes up the last of it: the barrel at the height he aims.
