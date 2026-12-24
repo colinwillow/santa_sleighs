@@ -142,4 +142,5 @@ Picture: `images/feedback/push/layout/round.webp`. Through the arch, SUBURB STRE
 - **Four play offline**: he and three helpers (`RND.seats`; the third is a second red elf).
 - **The freeze** (Dec 24): the first shot-out front made splinters without a height (`front` was [x, z]); not-a-number spread to their neighbours, one ended at x = 7e16, and a count there never ends. Fixed at the source; 12pd also refuses such splinters for everybody.
 - **The sign** `layout-round-sign`: no words, no texture sheet, 6.7k triangles; KIT places it beside the arch.
-- Next: panes of the red and the ginger house stay red while held (HOUSES asked); the sleigh (VEHICLES asked); smoke is weak from afar; tune times and crews after Colin has played.
+- The sleigh: CALL works in the street (12ph, VEHICLES), presents drop from it. `RND.sent` = people sent home by balloon (HANDS ON), on the end panel when above 0.
+- Next: panes of the red and the ginger house stay red while held (HOUSES asked); smoke is weak from afar; tune times and crews after Colin has played.
