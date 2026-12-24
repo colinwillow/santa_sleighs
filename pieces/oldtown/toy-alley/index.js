@@ -19,85 +19,146 @@ function sack(t, s = 1) { t.lathe([[0, 0], [.36 * s, .02], [.46 * s, .25 * s], [
 
 export async function make(ctx = {}) {
   const HI = ctx.quality !== 'LOW', root = new THREE.Group(), look = townLook({ beam: true }), bulbs = new Bulbs(), lights = [], KP = new Keep(), F = new Town(31), M = new Town(33), K = new Town(35);
+  await ctx.rest?.();
   const side = (x, z, ry, fn) => { const o = V(0, 0, -1).applyAxisAngle(V(0, 1, 0), ry); F.in([x, 0, z], [0, ry, 0]); F.def = { cut: o.toArray() }; fn(); F.def = {}; F.out(); };
+  await ctx.rest?.();
   const inside = (x, z) => (Math.abs(x) < 8.1 && Math.abs(z) < 5) || (x > -8.9 && x < -2 && z > 4 && z < 15) || (x > 2 && x < 8.9 && z < -4 && z > -15);
+  await ctx.rest?.();
   const wallD = (x, z) => Math.min(8 - Math.abs(x), z > 4.4 ? -2.2 - x : z < -4.4 ? x - 2.2 : 9, Math.abs(z) < 4.6 && z > 0 && x > -2.4 ? 4.5 - z : 9, Math.abs(z) < 4.6 && z < 0 && x < 2.4 ? z + 4.5 : 9), lift = (x, z) => (Math.abs(z) > 11 ? clamp((14 - Math.abs(z)) / 3) : 1) * (clamp(1 - wallD(x, z) / 1.4) * .3 * noise(x * .9 + 4, z * .9) + .05 * noise(x, z));
   /* ---- 1. the walls */
   // the toy shop: its back (south), its flank (east), the turret on the corner
+  await ctx.rest?.();
   side(0, -4.5, 0, () => { house(F, -8.2, 1.2, 0, { floors: [4.3, 3], wall: ['brick', 'red'], timber: false, top: 'eave', win: [0, 4], jet: .12, rise: 3, chimney: -2.6, dormer: -2.2, lit: { dormer: { wake: .7 }, '1,1': { wake: .8 }, '1,2': { wake: .8 } }, shut: ['1,0'], depth: 1.9 }); });
+  await ctx.rest?.();
   side(2.2, -4.5, PI / 2, () => { house(F, -.05, 7.5, 0, { floors: [3.6, 3], wall: ['plaster', 'red'], tint: [0xe0c8c0, 0xffffff], door: 1.2, top: 'eave', win: [3, 2], rise: 2.6, board: ['0,0', '1,1'], lit: { '1,0': { wake: .8 }, '0,1': { base: .5 } }, chimney: 1.4 }); });
   // west: a carpenter, a narrow lodging house
+  await ctx.rest?.();
   side(-8, 0, PI / 2, () => { house(F, -4.6, 1.2, 0, { floors: [3.2, 2.7], wall: ['plank', 'plaster'], win: [0, 2], jet: .2, lean: [.015, .01], depth: .9, chimney: 1.4, lit: { '1,0': { wake: .5 } }, shut: ['1,1'], rise: 3 }); house(F, 1.2, 5, -.05, { floors: [3.4, 3, 2.4], wall: ['brick', 'plaster', 'green'], win: [1, 1, 1], depth: .9, top: 'eave', rise: 2.2, board: ['0,0'], lit: { '2,0': { wake: .4 } } }); });
+  await ctx.rest?.();
   side(-8.75, 0, PI / 2, () => house(F, -12.2, -4.6, 0, { floors: [3.3, 3], wall: ['brick', 'plaster'], win: [2, 3], depth: .3, top: 'eave', rise: 2.4, board: ['0,1'], shut: ['1,1'], lit: { '1,2': { wake: .5 } } }));
   // south-east: the bakery's back, with the iron balcony
+  await ctx.rest?.();
   side(0, 4.5, PI, () => { house(F, -8.2, -2.6, 0, { floors: [3.3, 3], wall: ['plaster', 'plaster'], win: [2, 2], depth: 1.9, chimney: 1.5, lean: [.01, 0], lit: { '0,0': { base: .9 }, '1,1': { wake: .6 } }, rise: 3.2 }); house(F, -2.6, 2.2, 0, { floors: [3.1, 2.9, 2.2], wall: ['brick', 'brick', 'brick'], timber: false, win: [0, 2, 2], door: 1, top: 'step', steps: 4, depth: 1.9, lit: { '1,0': { wake: .6 }, '2,1': { wake: .4 } }, board: ['2,0'] }); });
+  await ctx.rest?.();
   side(-2.2, 4.5, -PI / 2, () => house(F, .2, 7.7, 0, { floors: [3.3, 2.8], tint: [0xc4b4d0, 0xffffff], wall: ['brick', 'plaster'], win: [2, 3], top: 'eave', rise: 2.4, shut: ['1,0'], lit: { '1,2': { wake: .6 } } }));
   // east
+  await ctx.rest?.();
   side(8, 0, -PI / 2, () => { house(F, -4.8, .6, 0, { floors: [3.4, 3], wall: ['green', 'plaster'], win: [1, 2], depth: .9, jet: .2, lit: { '1,1': { wake: .6 } }, lean: [.015, -.01], rise: 3 }); house(F, .6, 4.8, -.05, { floors: [3, 2.8, 2.6], wall: ['brick', 'red', 'red'], timber: false, win: [0, 2, 2], depth: .9, top: 'eave', rise: 2.2, board: ['1,0'], lit: { '2,0': { wake: .5 } } }); });
+  await ctx.rest?.();
   side(8.75, 0, -PI / 2, () => house(F, -12.2, -4.8, 0, { floors: [3.5, 3], wall: ['brick', 'plaster'], win: [2, 3], depth: .3, top: 'eave', rise: 2.4, lit: { '1,0': { wake: .6 } }, board: ['0,1'] }));
+  await ctx.rest?.();
   F.def = {}; KP.gate(K, F, -6, 12, PI, 'plank'); KP.gate(K, F, 6, -12, 0, 'green');
+  await ctx.rest?.();
   for (const [x, z, w, d] of [[-4.0, -7, 12.4, 5], [-1.2, -9.7, 6.8, 5.4], [3.6, 7, 11.6, 5], [1, 9.7, 6.4, 5.4], [-8.5, 0, 1, 9.4], [8.5, 0, 1, 9.4], [-8.95, 9, .4, 9], [8.95, -9, .4, 9]]) KP.box(x, 0, z, w, 9, d);
   /* ---- 2. ground and everything that stands still */
+  await ctx.rest?.();
   const G = new Town(5); floor(G, 18, 30, inside, (x, z) => { const mid = clamp(1 - Math.abs(z * .8 + x * .55) / 3.4), s = z > 3 ? clamp(1 - Math.abs(x + 4.4) / 1.8) : 0, n = z < -3 ? clamp(1 - Math.abs(x - 5.2) / 1.8) : 0; return Math.max(mid, s, n) * .95; }, lift, noise);
+  await ctx.rest?.();
   boots(G, [[-5, 13.4], [-4.2, 9], [-3.6, 5.4], [-4.3, 2.4], [-4.7, -.6], [-3.9, -2.2]], lift);
   // the turret and its eye: a brass porthole, spokes like an iris
+  await ctx.rest?.();
   M.in([TX, 0, TZ], [0, FACE, 0]); M.cyl(1.75, 1.7, 4.0, 'brick', { at: [0, 2, 0], seg: 12, grain: 0, snow: 0 }); M.cyl(1.7, 2.05, .5, 'bare', { at: [0, 4.1, 0], seg: 12, tint: DK }); M.cyl(1.96, 1.96, 3.3, 'plaster', { at: [0, 5.9, 0], seg: 12, grain: 0, snow: 0 }); for (let i = 0; i < 12; i++) { const a = (i + .5) * PI / 6; if (i > 0 && i < 11) M.box(.16, 3.3, .12, 'bare', { at: [Math.sin(a) * 1.96, 5.9, Math.cos(a) * 1.96], rot: [0, a, 0], tint: DK, c: 0, grain: 1 }); }
+  await ctx.rest?.();
   M.cyl(2.12, 2.2, .3, 'bare', { at: [0, 7.6, 0], seg: 12, tint: DK }); M.cyl(2.6, .05, 3.3, 'shingle', { at: [0, 9.3, 0], seg: 12, snow: .2, tint: 0xd8c8e8 }); { const g = new THREE.ConeGeometry(2.72, 3.4, 26, 6, true), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = p.getY(i), n = noise(x * 1.3 + 20, z * 1.3 + 20); const low = y < -1.6; p.setXYZ(i, x * (low ? 1 : 1.06), y + (low ? -.45 * n * n + .1 : .12 + .1 * n), z * (low ? 1 : 1.06)); } g.computeVertexNormals(); M.add(g, 'snow', { at: [0, 9.35, 0], snow: 1, ao: 0, dim: 1.08 }); } M.add(starGeo(.45, .2, .12), 'brass', { at: [0, 11.35, 0] });
+  await ctx.rest?.();
   M.cyl(1.32, 1.32, .16, 'plain', { at: [0, 5.75, 1.9], rot: [PI / 2, 0, 0], seg: 24, tint: 0x201420, snow: 0 }); M.cyl(1.14, 1.14, .06, 'plain', { at: [0, 5.75, 1.97], rot: [PI / 2, 0, 0], seg: 24, tint: 0xffb24a, lit: 1, snow: 0, ao: 0 }); const lens = M.L[M.L.length - 1]; M.ring(1.22, .17, 'brass', { at: [0, 5.75, 2.04], seg: 32, rows: 8, snow: .4 }); for (let i = 0; i < 10; i++) { const a = i * PI / 5 + .3; M.ball(.07, 'iron', { at: [Math.cos(a) * 1.23, 5.75 + Math.sin(a) * 1.23, 2.2], seg: 6, rows: 4, tint: IRON, snow: 0 }); }
+  await ctx.rest?.();
   for (const s of [-1, 1]) M.box(.16, 2.7, .3, 'bare', { at: [s * 1.44, 5.75, 1.98], tint: DK, snow: 0 }); M.box(3.1, .42, .55, 'green', { at: [0, 7.22, 2.05], grain: 0 }); M.out(); KP.box(TX, 0, TZ, 3.3, 9, 3.3);
   // the dock along the shop's back, its doors, the canopy you can walk on
+  await ctx.rest?.();
   M.in([-2.85, 0, -3.55]); M.box(3.6, 1.05, 1.9, 'plank', { at: [0, .52, 0], grain: 0, snow: .5 }); M.box(3.8, .14, 2.05, 'bare', { at: [0, 1.08, 0], tint: DK, snow: .62 }); for (const x of [-1.5, 0, 1.5]) M.box(.24, 1.1, .14, 'iron', { at: [x, .55, 1.02], tint: IRON }); for (let i = 0; i < 3; i++) M.box(1.2, .27 * (3 - i), .36, 'plank', { at: [-.9, .14 * (3 - i), 1.22 + i * .36], grain: 0, snow: .5 });
+  await ctx.rest?.();
   for (const s of [-1, 1]) M.box(1.15, 2.3, .14, 'door', { at: [s * .6, 2.3, -.88], c: 0, j: 0, fit: 1, snow: 0 }); M.box(2.9, .26, .3, 'bare', { at: [0, 3.55, -.85], tint: DK }); for (const s of [-1, 1]) M.box(.24, 2.5, .3, 'bare', { at: [s * 1.3, 2.35, -.85], tint: DK });
+  await ctx.rest?.();
   M.in([0, 4.0, .05], [.06, 0, 0]); M.box(4.1, .14, 2.3, 'plank', { grain: 2, snow: .2 }); M.snow(4.1, 2.3, .24, { at: [0, .07, 0], cell: .5, drop: .22 }); M.out(); icicles(M, -1.9, 1.9, 3.95, 1.2, 7); for (const x of [-1.8, 1.8]) M.beam([x, 2.9, -.9], [x, 3.9, .9], .14, .14, 'bare', { tint: DK }); M.in([1.3, 1.15, .35], [0, .4, 0]); parcel(M, 1); M.out(); M.in([1.25, 1.55, .3], [0, 1, 0]); parcel(M, 4); M.out(); lantern(M, 2.75, { base: .9 }); M.out(); KP.box(-2.85, 0, -3.55, 3.7, 1.12, 2).box(-2.85, 3.95, -3.5, 4.1, .34, 2.3).box(-3.75, 0, -1.95, 1.2, .55, 1.1); lights.push({ p: [-2.85, 2.9, -2.6], ch: 'base', k: .85, r: 6 });
+  await ctx.rest?.();
   M.in([-3.0, 4.25, -2.75]); sign(M, 'horse'); M.out();
   // the belt: a trestle from the hatch, a tin slide into the cart
+  await ctx.rest?.();
   M.box(1.5, 1.4, .3, 'iron', { at: [BX, 4.75, -4.36], tint: IRON }); M.box(1.16, 1.06, .1, 'plain', { at: [BX, 4.72, -4.2], tint: 0x20121a, snow: 0 }); M.box(1.9, .24, .7, 'bare', { at: [BX, 5.55, -4.1], tint: DK }); M.snow(1.8, .7, .24, { at: [BX, 5.67, -4.1], cell: .35 }); for (const s of [-1, 1]) { M.beam([BX + s * .52, 4.2, -4.4], [BX + s * .52, 3.3, 1.55], .22, .12, 'red', { grain: 1, snow: .7 }); for (const f of [.18, .55, .95]) { const z = -4.4 + 5.95 * f, y = 4.2 - .9 * f; M.beam([BX + s * .78, 0, z], [BX + s * .48, y, z], .15, .15, 'bare', { tint: DK }); } } for (const f of [.18, .55, .95]) { const z = -4.4 + 5.95 * f, y = 4.2 - .9 * f; M.box(1.3, .14, .16, 'bare', { at: [BX, y - .22, z], tint: DK }); M.beam([BX - .7, .8, z], [BX + .6, y - .5, z], .1, .1, 'bare', { tint: DK, c: 0 }); KP.box(BX - .7, 0, z, .25, 3, .25).box(BX + .7, 0, z, .25, 3, .25); }
+  await ctx.rest?.();
   M.beam([BX, 4.1, -4.4], [BX, 3.2, 1.5], .92, .08, 'iron', { tint: 0x9088a0, snow: 0 }); for (const z of [-4.3, 1.55]) M.cyl(.17, .17, .98, 'brass', { at: [BX, z < 0 ? 4.12 : 3.2, z], rot: [0, 0, PI / 2], seg: 10 }); for (let i = 0; i < 6; i++) KP.box(BX, 3.95 - i * .155, -3.9 + i * 1, 1.1, .25, 1); { const S = [[1.6, 3.2], [2.2, 2.75], [2.8, 2.1], [3.3, 1.62], [3.75, 1.45]]; for (let i = 0; i < 4; i++) { const [z, y] = S[i], [z1, y1] = S[i + 1]; M.beam([BX, y, z], [BX, y1, z1], .9, .06, 'iron', { tint: 0xe8e0f0, snow: 0, grain: 1 }); for (const s of [-1, 1]) M.beam([BX + s * .46, y + .1, z], [BX + s * .46, y1 + .1, z1], .06, .26, 'red', { snow: .5, grain: 1 }); } M.beam([BX - .4, 0, 2.7], [BX - .4, 2.1, 2.7], .12, .12, 'bare', { tint: DK }); M.beam([BX + .4, 0, 2.7], [BX + .4, 2.1, 2.7], .12, .12, 'bare', { tint: DK }); }
   // the iron balcony on the bakery's back, its ladder, the plank across the yard (in plain sight of the eye)
+  await ctx.rest?.();
   M.in([2.4, 0, 3.75]); M.box(5.4, .12, 1.5, 'iron', { at: [0, 3.05, 0], tint: IRON, snow: .7 }); for (const x of [-2.6, -1.3, 0, 1.3, 2.6]) { M.beam([x, 2.2, .7], [x, 3.0, -.6], .09, .09, 'iron', { tint: IRON }); if (x > -2.6) M.box(.07, .9, .07, 'iron', { at: [x, 3.55, -.7], tint: IRON }); } M.box(4.0, .08, .08, 'iron', { at: [.65, 4.0, -.7], tint: IRON }); M.box(4.0, .06, .06, 'iron', { at: [.65, 3.6, -.7], tint: IRON }); M.box(.07, .95, .07, 'iron', { at: [2.6, 3.55, .6], tint: IRON }); M.out(); KP.box(2.4, 2.98, 3.75, 5.4, .14, 1.5);
+  await ctx.rest?.();
   for (const [x, o] of [[-.18, 0], [.18, .3]]) M.beam([.2, 3.16 + o * .1, 3.4 + x], [-5.7, 3.5, 1.1 + x], .34, .09, 'plank', { grain: 1, snow: .5 }); for (let i = 0; i < 7; i++) KP.box(-.3 - i * .83, 3.05 + i * .045, 3.2 - i * .33, 1, .16, .8); M.beam([-2.9, 0, 2.6], [-2.8, 3.25, 2.25], .16, .16, 'bare', { tint: DK }); M.beam([-2.6, 0, 1.8], [-2.75, 3.25, 2.1], .16, .16, 'bare', { tint: DK }); KP.box(-2.75, 0, 2.2, .4, 3, .8);
   // the delivery van: a striped box on runners, a giant wind-up key in its back
+  await ctx.rest?.();
   M.in([5.5, 0, .1], [0, .42, 0]); for (const s of [-1, 1]) { M.tube([[s * .85, .1, -2.1], [s * .85, .08, 1.4], [s * .85, .2, 2.1], [s * .85, .75, 2.4], [s * .85, .95, 2.1]], .08, 'iron', { tint: IRON, seg: 16 }); for (const z of [-1.4, 0, 1.3]) M.box(.12, .5, .12, 'iron', { at: [s * .85, .35, z], tint: IRON }); } M.box(2.1, .16, 4.1, 'bare', { at: [0, .62, 0], tint: DK }); M.box(2, 1.7, 2.9, 'green', { at: [0, 1.55, -.55], grain: 2, snow: 0 }); for (const x of [-1.02, 1.02]) M.add(starGeo(.55, .25, .08), 'brass', { at: [x, 1.65, -.55], rot: [0, PI / 2, 0] }); for (const x of [-1, 1]) for (const z of [-1.98, .88]) M.box(.16, 1.8, .16, 'brass', { at: [x * .98, 1.55, z] }); { const g = new THREE.CylinderGeometry(1.12, 1.12, 3.1, 14, 1, false, -PI / 2, PI); M.add(g, 'red', { at: [0, 2.35, -.55], rot: [-PI / 2, 0, 0], scale: [1, 1, .5], snow: 0 }); } { const g = snowGeo(2.0, 3.2, .2, { cell: .24, over: .06, drop: .16, seed: 4 }), q = g.attributes.position; for (let i = 0; i < q.count; i++) q.setY(i, q.getY(i) + .5 * Math.sqrt(Math.max(0, 1 - (q.getX(i) / 1.16) ** 2))); g.computeVertexNormals(); M.add(g, 'snow', { at: [0, 2.38, -.55], snow: 1, ao: 0, dim: 1.08 }); } M.box(1.9, .5, .16, 'red', { at: [0, 1.0, 1.9], grain: 0 }); M.box(1.8, .14, .6, 'plank', { at: [0, 1.15, 1.35] }); M.snow(1.7, .55, .16, { at: [0, 1.22, 1.35], cell: .35 }); M.cyl(.09, .09, .8, 'brass', { at: [0, 1.6, -2.3], rot: [PI / 2, 0, 0] }); for (const s of [-1, 1]) M.ring(.34, .1, 'brass', { at: [s * .38, 1.6, -2.75], rot: [0, 0, 0], seg: 14 }); M.out(); KP.box(5.35, 0, -.35, 2.9, 2.6, 2.6).box(6.15, 0, 1.5, 2.2, 1.3, 1.6);
+  await ctx.rest?.();
   for (const [x, z, k, a] of [[-2.9, 9.0, 1.05, 0], [-3.4, 9.6, .85, 1], [-2.75, 9.9, .95, 2], [7.3, -6.6, 1, .5], [-7.3, -3.4, .9, 1], [2.8, -7.2, .9, 0]]) { M.in([x, lift(x, z) * .6, z], [0, a, (a % 2 - .5) * .12]); sack(M, k); M.out(); KP.box(x, 0, z, .7, .85, .7); }
+  await ctx.rest?.();
 M.in([-2.2, 0, 0], [0, -PI / 2, 0]); pipe(M, 4.75, 0, 6); M.box(4.3, 2.75, .05, 'plaster', { at: [8.6, 1.72, .05], c: 0, j: 0, snow: .2, tint: 0xe8c8a0, grain: 0 }); for (const y of [.42, 3.02]) M.box(4.3, .12, .04, 'plain', { at: [8.6, y, .08], tint: RED, c: 0, snow: .3 }); M.add(cutGeo(SHAPES.horse, .05, 0), 'plain', { at: [8.5, .95, .09], scale: 1.05, tint: 0xa84038, snow: 0 }); M.beam([7.4, .92, .1], [9.6, .92, .1], .1, .05, 'plain', { tint: 0x4a7458, c: 0 }); for (const [x, y] of [[6.9, 2.5], [10.35, 2.45], [10.3, 1.0], [6.85, 1.1]]) M.add(starGeo(.24, .1, .05), 'plain', { at: [x, y, .08], tint: 0xc89040, snow: 0 });
   /* ivy with snow on it, on both sides of the painted horse */
+  await ctx.rest?.();
   for (const [x0, h, n] of [[5.75, 3.1, 60], [11.4, 3.3, 66]]) { for (const s of [-1, 1]) M.tube([[x0, 0, .08], [x0 + s * .15, h * .4, .08], [x0 + s * .5, h * .95, .08]], .03, 'bare', { tint: DK, seg: 8, sides: 4, snow: 0 }); for (let i = 0; i < n; i++) { const f = Math.sqrt((i + .5) / n), a = i * 2.4, w = .25 + .6 * f, s = .13 + .1 * ((i * 7) % 5) / 5; M.box(s, s, .05, 'plain', { at: [x0 + Math.sin(a) * w, f * h, .1 + .1 * ((i * 3) % 4) / 4], rot: [-.5, .4 * Math.cos(a), .785 + .3 * Math.sin(i)], tint: [0x3c6a48, 0x2f5a44, 0x4a7a4c][i % 3], c: 0, j: .02, snow: 1 }); } } M.out(); M.in([8, 0, 0], [0, -PI / 2, 0]); pipe(M, .8, 0, 6); M.out(); M.in([-8, 0, 0], [0, PI / 2, 0]); pipe(M, 1.1, 0, 5.6); M.out(); M.in([2.2, 0, -4.5], [0, PI / 2, 0]); pipe(M, 4.6, 0, 6.4); M.out();
   // rejects: toys that were not good enough, in the snow by the east wall
+  await ctx.rest?.();
   M.in([7.1, 0, -3.6], [0, -.9, 0]); M.box(1.7, .95, 1.1, 'iron', { at: [0, .48, 0], tint: IRON }); for (const [x, y, z, a, k] of [[-.4, .85, 0, .5, 'horse'], [.45, .8, .1, -.7, 'goose'], [.05, .9, -.25, .2, 'mitten']]) M.add(cutGeo(SHAPES[k], .16, .03), 'plain', { at: [x, y, z], rot: [.2, a, a], scale: .6, tint: k === 'mitten' ? RED : CREAM, snow: .5 }); M.out(); KP.box(7.1, 0, -3.6, 1.6, .95, 1.6); for (const [x, z, s, a, c] of [[6.1, -4.6, .5, .3, RED], [6.6, -5.2, .42, .9, CREAM], [6.35, -4.85, .4, .2, GREEN]]) { M.in([x, x === 6.35 ? .5 : lift(x, z), z], [0, a, 0]); M.box(s, s, s, 'plain', { at: [0, s / 2, 0], tint: c, snow: .6, c: .05 }); M.add(starGeo(s * .32, s * .14, .03), 'plain', { at: [0, s / 2, s / 2], tint: c === CREAM ? RED : CREAM }); M.out(); } KP.box(6.3, 0, -4.9, 1, .9, 1);
   // a pile of logs, a bench, pipes, a washing line of doll's clothes
+  await ctx.rest?.();
   M.in([-7.4, 0, 8.6]); M.box(.9, 1.3, 2.6, 'logs', { at: [0, .65, 0], snow: .4, uv: 1.2 }); M.snow(1, 2.7, .26, { at: [0, 1.3, 0], cell: .4 }); M.out(); KP.box(-7.4, 0, 8.6, 1, 1.4, 2.7); M.in([0, 0, 0]); pipe(M, -3, -4.5, 7); M.out(); M.in([0, 0, 0], [0, PI, 0]); pipe(M, 1.9, -4.5, 6); M.out();
+  await ctx.rest?.();
   M.tube([[-2.1, 5.4, 7.2], [-5.4, 4.7, 7.4], [-8.6, 5.5, 7.6]], .02, 'plain', { tint: 0x2a2028, snow: 0, sides: 3 }); 
+  await ctx.rest?.();
   for (const [x, y, z, r] of [[-7.55, 2.9, 2.9, PI / 2], [2.6, 2.7, -9.8, PI / 2]]) { M.in([x, y, z], [0, r, 0]); M.box(.1, .1, .6, 'iron', { at: [0, .75, -.1], tint: IRON }); lantern(M, 0, { base: .75 }); M.out(); const o = V(0, .2, .5).applyAxisAngle(V(0, 1, 0), r); lights.push({ p: [x + o.x, y + .1, z + o.z], ch: 'base', k: .75, r: 5.5 }); } lights.push({ p: [6.9, 1.6, 3.4], ch: 'base', k: .45, r: 4 });
   /* ---- 3. moving parts */
+  await ctx.rest?.();
   KP.crates(K, [[-3.3, 5.6, 1.0, 0, .2], [-3.1, 6.9, .8, 0, .7], [6.9, 3.4, 1.05, 0, .1], [6.1, 3.9, 1.0, 1.0, .25], [7.0, 3.4, .9, 1.05, .3], [6.0, 3.6, 1.0, 0, -.1], [3.5, -8.4, .95, 0, .3]], lift); KP.crates(K, [[.6, .2, 1.15, 0, .35], [1.75, .5, .95, 0, .9], [1.0, .3, .85, 1.12, .1], [-.75, -.3, .8, 0, -.4]], lift, block, 'block'); KP.crates(K, [[-7.2, 5.9, 1], [7.7 - .6, -8.8, 1.05], [6.4, -9.5, .9], [2.9, -10, .95]], lift, barrel, 'barrel');
+  await ctx.rest?.();
   K.in([TX, 0, TZ], [0, FACE, 0]); K.part('iris', [0, 5.75, 2.02]); K.cyl(.74, .74, .05, 'plain', { at: [0, 5.75, 2.03], rot: [PI / 2, 0, 0], seg: 24, tint: 0xd8541c, lit: 1, snow: 0, ao: 0 }); for (let i = 0; i < 14; i++) { K.in([0, 5.75, 2.065], [0, 0, i * PI / 7]); K.box(.05, .3, .03, 'plain', { at: [0, .56, 0], tint: 0x4a1410, c: 0, snow: 0, ao: 0 }); K.out(); } K.ring(.74, .045, 'plain', { at: [0, 5.75, 2.06], tint: 0x3a1010, seg: 24, rows: 5, snow: 0, ao: 0 }); K.part('pupil', [0, 5.75, 2.02]); K.cyl(.43, .4, .2, 'plain', { at: [0, 5.75, 2.1], rot: [PI / 2, 0, 0], seg: 16, tint: 0x140c18, snow: 0, ao: 0 }); K.ring(.42, .06, 'brass', { at: [0, 5.75, 2.2], seg: 18, snow: 0 }); K.ball(.09, 'plain', { at: [.13, 5.9, 2.21], tint: 0xffffff, seg: 6, rows: 4, snow: 0, ao: 0, dim: 1.6 }); for (let i = 0; i < 7; i++) { K.part('slat' + i, null); K.box(2.74, .4, .07, 'green', { at: [0, 7.02, 2.24 + i * .012], grain: 0, snow: 0 }); }
+  await ctx.rest?.();
   WASH.forEach((w, i) => { K.end(); K.out(); K.in([w.x, w.y, w.z], [0, -.06, 0]); K.part('wash' + i, [0, 0, 0]); K.add(cutGeo(w.s, .045, .012), 'cloth', { tint: w.c, snow: .35, ao: 0, grain: 0 }); if (w.trim) K.box(...w.trim[0], 'cloth', { at: w.trim[1], tint: CREAM, snow: 0, c: .02 }); for (const q of [-1, 1]) K.box(.04, .13, .08, 'bare', { at: [q * w.peg, .02, 0], tint: 0xd0a080, c: 0, snow: 0 }); }); K.end(); K.out(); K.in([TX, 0, TZ], [0, FACE, 0]);
+  await ctx.rest?.();
   K.part('brow', [0, 7.45, 2.2]); K.box(3.3, .3, .5, 'red', { at: [0, 7.5, 2.2], grain: 0 }); K.snow(3.2, .55, .3, { at: [0, 7.65, 2.2], cell: .4, drop: .2 }); K.part('cord', [-1.75, 7.1, 2.1]); K.box(.05, 2.5, .05, 'plain', { at: [-1.75, 5.85, 2.1], tint: CREAM, c: 0, snow: 0 }); K.lathe([[0, 0], [.16, .04], [.13, .24], [.05, .34], [0, .36]], 'red', { at: [-1.75, 4.3, 2.1], seg: 9, snow: 0 }); K.end(); K.out();
+  await ctx.rest?.();
   K.part('slats'); for (let i = 0; i < 12; i++) { const f = i / 12; K.box(.84, .05, .13, 'bare', { at: [BX, 4.19 - .9 * f, -4.4 + 5.95 * f], rot: [.15, 0, 0], c: 0, snow: 0, tint: 0xb08a70 }); }
+  await ctx.rest?.();
   for (const s of [-1, 1]) { K.part('hatch' + s, [BX + s * .56, 4.72, -4.13]); K.box(.55, 1.04, .06, 'brass', { at: [BX + s * .28, 4.72, -4.13], snow: 0 }); }
+  await ctx.rest?.();
   K.part('cart', [CART.x, .32, CART.z + .62]); K.in([CART.x, 0, CART.z]); K.box(1.36, .1, 1.3, 'plank', { at: [0, .42, 0], snow: 0 }); for (const s of [-1, 1]) { K.box(.09, .72, 1.34, 'red', { at: [s * .68, .8, 0], grain: 2 }); K.box(1.4, .6, .09, 'red', { at: [0, .74, s * .66], grain: 0 }); } K.box(1.5, .08, .1, 'brass', { at: [0, 1.06, .68] }); K.beam([-.4, .9, .7], [-.4, 1.25, 1.35], .07, .07, 'bare', { tint: DK }); K.beam([.4, .9, .7], [.4, 1.25, 1.35], .07, .07, 'bare', { tint: DK }); K.box(.95, .07, .07, 'bare', { at: [0, 1.25, 1.35], tint: DK }); K.out(); for (const s of [-1, 1]) { K.part('wheel' + s); K.ring(.3, .06, 'bare', { at: [CART.x + s * .8, .32, CART.z + .3], rot: [0, PI / 2, 0], tint: DK, seg: 14 }); for (const a of [0, 1.05, 2.1]) K.box(.05, .56, .06, 'bare', { at: [CART.x + s * .8, .32, CART.z + .3], rot: [a, 0, 0], tint: DK, c: 0 }); } KP.box(CART.x, 0, CART.z, 1.5, 1.15, 1.4, 'cart');
+  await ctx.rest?.();
   for (let i = 0; i < N; i++) { K.in(PATH[0].toArray()); K.part('p' + i, [0, 0, 0]); parcel(K, i); K.end(); K.out(); }
   // the bell on the slide, the fairy lights that come out when the eye is shut
+  await ctx.rest?.();
   lights.push(...hang(M, bulbs, [BX + .75, 5.5, -4.2], [BX + .72, 4.4, 1.7], { ch: 1, sag: .25, gap: .55, size: .9 }), ...hang(M, bulbs, [BX + .75, 5.5, -4.2], [-1.1, 5.2, -2.9], { ch: 1, sag: .5, gap: .6, size: .9, hue: 2 }), ...hang(M, bulbs, [BX + .72, 4.4, 1.7], [-2.3, 4.9, 5.4], { ch: 1, sag: .4, gap: .6, size: .9, hue: 1 }), ...hang(M, bulbs, [.2, 4.5, 4.0], [5.2, 4.5, 3.6], { ch: 1, sag: .4, gap: .6, size: .9 }), ...hang(M, bulbs, [5.4, 4.7, 3.6], [7.8, 5.2, -3.6], { ch: 1, sag: .6, gap: .7, size: .9, hue: 3 })); for (const l of lights) if (l.ch === 1) { l.k = .62; l.r = 5; }
+  await ctx.rest?.();
   lights.push({ p: EYE.clone().add(V(Math.sin(FACE) * .75, 0, Math.cos(FACE) * .75)).toArray(), ch: 0, k: 1.7, r: 3.8 });
   /* ---- 4. meshes */
+  await ctx.rest?.();
   lens.at.forEach((v, i) => { if (i % 4 === 3) lens.at[i] = 0; }); const opt = { ink: HI }, fac = F.mesh(look, lights, { ink: false }), gnd = G.mesh(look, lights, { ink: false }), stat = M.mesh(look, lights, opt), kin = K.mesh(look, lights, opt); gnd.castShadow = false; { let a = 0; const L = stat.geometry.attributes.aL, T = stat.geometry.attributes.aT, P = stat.geometry.attributes.position; for (let i = 0; i < L.count; i++) if (T.getY(i) === 0 && T.getZ(i) > .5 && P.getY(i) > 4.4 && P.getY(i) < 7.1 && Math.hypot(P.getX(i) - EYE.x, P.getZ(i) - EYE.z) < 1.4) { L.setX(i, 1); a++; } }
+  await ctx.rest?.();
   { const p = kin.userData.town.parts.find(q => q.name === 'iris'), A = kin.geometry.attributes; for (let i = p.a; i < p.b; i++) if (A.aT.getZ(i) > .5) A.aL.setX(i, .9); }
+  await ctx.rest?.();
   root.add(fac, gnd, stat, kin, bulbs.mesh(look, mergeGeometries)); const mv = new Movers(kin), bits = new Bits(); root.add(bits.m);
+  await ctx.rest?.();
   const boxes = [[5.35, 0, -.35, 1.2, 2.7, 1.5], [6.3, 0, 1.5, .8, 1.2, .8], [-3.2, 0, 6.1, .5, 1, 1.1], [6.5, 0, 3.6, .9, 2, .5], [.95, 0, .3, 1.15, 1.5, .55], [CART.x, 0, CART.z, .7, 1.1, .7], [.1, 3, 3.75, 2.5, .15, .75], [-1.75, 0, -3.55, 3, 1.1, 1]]; boxes.forEach(([x, y, z, w, h, d], i) => { look.u.uBox.value[i * 2].set(x - w, y, z - d); look.u.uBox.value[i * 2 + 1].set(x + w, y + h, z + d); }); look.u.uBox.value[12].set(-.3, 2.98, 3); look.u.uBox.value[13].set(5.1, 3.12, 4.5);
   /* ---- 5. the logic */
+  await ctx.rest?.();
   const U = look.u, dir = V(Math.sin(FACE), -.4, Math.cos(FACE)).normalize(), want = dir.clone(), front = V(Math.sin(FACE), 0, Math.cos(FACE)), tmp = V(0, 0, 0); let t = 0, seen = 0, alone = 0, lid = .12, blind = 0, pull = 0, mood = 0, run = 0, slat = 0, ghost = 0, people = [], tip = 0, tipTo = 0, bell = 0, base = 0;
+  await ctx.rest?.();
   const P = Array.from({ length: N }, (_, i) => ({ t: -1, slot: i % LOAD })); let next = 0, gapT = 1.2;
+  await ctx.rest?.();
   const clear = q => { const d = q.clone().sub(EYE), far = d.length(); d.divideScalar(far); if (d.x * front.x + d.z * front.z < .12 * Math.hypot(d.x, d.z)) return false; for (const b of KP.solids) { if (b.gone || b.max[1] > 8) continue; let a = .3 / far, e = .985; for (const [k, o, v] of [[0, EYE.x, d.x], [1, EYE.y, d.y], [2, EYE.z, d.z]]) { let u = (b.min[k] - o) / (v * far || 1e-9), w = (b.max[k] - o) / (v * far || 1e-9); if (u > w) [u, w] = [w, u]; a = Math.max(a, u); e = Math.min(e, w); } if (a < e) return false; } for (const [x0, x1, z0, z1] of [[-2.2, 9, 4.5, 12], [-9, 2.2, -12, -4.5]]) for (let i = 1; i < 14; i++) { const x = EYE.x + d.x * far * i / 14, z = EYE.z + d.z * far * i / 14; if (x > x0 && x < x1 && z > z0 && z < z1) return false; } return true; };
+  await ctx.rest?.();
   const slot = i => { const k = P[i].slot; return V(CART.x + (k % 2 ? .3 : -.3), .48 + (k / 2 | 0) * .3 * .9, CART.z + ((k / 2 | 0) % 2 ? .1 : -.12) + (k % 2 ? .1 : -.08)); }, SL = new THREE.CatmullRomCurve3([PATH[2], V(BX, 2.85, 2.25), V(BX, 2.15, 2.9), V(BX, 1.62, 3.45), V(BX, 1.55, 3.95)]);
+  await ctx.rest?.();
   const poseParcel = i => { const p = P[i]; if (p.free) return; const q = tmp; let rx = 0; if (p.t < 0) q.set(BX, 4.3, -6.4); else if (p.t < 6.2) { const f = p.t / 6.2; q.lerpVectors(PATH[0], PATH[2], f); if (p.t < 1.05) q.y = 4.32 - .1 * f; rx = .15; } else if (p.t < 7) { const f = (p.t - 6.2) / .8; SL.getPointAt(f * f * .4 + f * .6, q); rx = .75 * Math.sin(f * PI) + .1; } else { const f = span(p.t, 7, 7.35), s = slot(i); SL.getPointAt(1, q); q.lerp(s, f); q.y += .35 * Math.sin(f * PI) - .02 * Math.sin(f * 9) * (1 - f); } mv.pose('p' + i, { at: [q.x - PATH[0].x, q.y - PATH[0].y, q.z - PATH[0].z], rot: [rx, (i * 1.7 % 1 - .5) * .5, 0] }); };
+  await ctx.rest?.();
   const spill = () => { if (tipTo || !P.some(p => p.t > 7 && !p.free)) return false; tipTo = 1; bits.burst(V(CART.x, 1, CART.z + 1), 14, 0xdfe6ff, 2.4, .11); P.forEach((p, i) => { if (p.t > 7 && !p.free) { p.free = true; const r = KP.r; const o = mv.by['p' + i], m = o.m.clone(); o.mid.applyMatrix4(m); drop(mv, 'p' + i, [1.2 + r() * 2.2, 2.2 + r(), 1.6 + r() * 2], [r() * 4, r() * 3, r() * 4]); o.shift = m; o.awake = true; } }); return true; };
+  await ctx.rest?.();
   const pullBlind = () => { pull = 1; blind = 17; bits.burst(EYE.clone().setY(7), 10, 0xdfe6ff, 1.6, .1); };
   // parcels that were thrown out fall from where they lay, not from where they were built
+  await ctx.rest?.();
   const rebase = (p) => { const e = p.shift.elements; for (let i = p.a; i < p.b; i++) { const a = i * 3, b = i * 4, x = mv.P[a], y = mv.P[a + 1], z = mv.P[a + 2]; mv.P[a] = e[0] * x + e[4] * y + e[8] * z + e[12]; mv.P[a + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; mv.P[a + 2] = e[2] * x + e[6] * y + e[10] * z + e[14]; for (const A of [mv.N, mv.I]) if (A) { const u = A[b], v = A[b + 1], w = A[b + 2]; A[b] = e[0] * u + e[4] * v + e[8] * w; A[b + 1] = e[1] * u + e[5] * v + e[9] * w; A[b + 2] = e[2] * u + e[6] * v + e[10] * w; } } p.shift = null; };
+  await ctx.rest?.();
   const GH = new THREE.CatmullRomCurve3([[-5, 13], [-4, 7], [-3.4, 3.4], [-.6, 2.2], [3, 2.6], [3.4, -1.6], [5.2, -7], [6, -13]].map(q => V(q[0], 1.1, q[1])));
+  await ctx.rest?.();
   KP.pose(mv); for (let i = 0; i < N; i++) poseParcel(i); mv.flush();
+  await ctx.rest?.();
   settleIn(look, root, fac); const actor = townActor(look, lights, 18, 30);
+  await ctx.rest?.();
   return { root, ownLight: true, light: actor.light, moves: ['SOMEBODY COMES', 'PULL THE BLIND', 'TIP THE CART', 'GATES'],
     /* the game calls this every frame with where the players and enemies are ([[x, y, z], ...], piece space). Returns the index its light has reached, or -1: the light needs a moment to swing round, that is the warning */
     see(list) { people = list; return this.watching; }, watching: -1,

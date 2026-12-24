@@ -2,7 +2,6 @@
 01d_snow
 00e_cut
 00c_backdrop
-00d_skylife
 00b_gravity
 01_world
 02_mega
@@ -46,6 +45,7 @@
 05zz_chimney
 05zz_chimroom
 05zz_chimtip
+05zz_chimhouse
 06_audio_input
 07_player
 07b_wallrun
@@ -73,6 +73,11 @@
 09k_gatling
 09w_nice
 09x_lights
+09y_nutcracker
+09z_organ
+09zz_sawcane
+09zza_rack
+09zzb_bells
 10_update
 10b_weather
 10c_goggles
@@ -92,7 +97,11 @@
 12o_shake
 12p_pieces
 12pa_places
+12pb_hands
+12pc_toys
 12q_sack
+12qa_polebeacon
+12qb_sackfx
 12w_deliver
 12x_rescue
 12y_helpers

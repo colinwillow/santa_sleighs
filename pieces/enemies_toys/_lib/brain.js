@@ -93,7 +93,7 @@ export class Fight {
     switch (f.mode) {
       case 'COME': this.turn(f, to, dt); this.halt(f, dt); if (f.t > 1.7) { f.go('ROAM'); f.said = null; } break;
       case 'HELD': f.vx = f.vz = 0; f.open = true; if (f.t > f.heldT) { f.go('ROAM'); f.said = null; f.rest = .5; } break;
-      case 'LOST': f.vx = f.vz = 0; f.open = true; if (f.t > (D.ends || 9)) f.piece.play('BREAK'); break;
+      case 'LOST': f.vx = f.vz = 0; f.open = true; if (f.t > (D.ends || 9) || (f.t > .6 && p.left === 0)) f.piece.play('BREAK'); break;
       case 'DO': this.act(f, dt, q); break;
       case 'DOWN': { const W = D.down; f.vx = f.vz = 0; f.open = true; if (W.mate && !f.mate) this.call(f); if (f.mate && f.mate.dead) f.mate = null; if (f.t > W.hold && !(f.mate && f.mate.mode === 'CRANK')) this.wake(f, W.up); break; }
       case 'WAKE': f.vx = f.vz = 0; f.open = f.state === 'WIND UP'; if (f.t > .3 && f.state !== 'WIND UP' && f.state !== 'ALERT') { f.go('ROAM'); f.said = null; f.used = 0; f.rest = .3; } break;
@@ -103,7 +103,7 @@ export class Fight {
     f.put(dt); }
 
   /* ---- waiting its turn, coming closer, choosing */
-  roam(f, dt, q, d, to) { const D = f.D; if (f.state === 'HURT' || (D.count && f.piece.mode === 'HURT')) { this.halt(f, dt); f.said = null; return; } if (!q) { this.halt(f, dt); f.say(f.D.gait === 'track' ? 'WALK' : D.loco || 'IDLE'); return; } f.rest -= dt;
+  roam(f, dt, q, d, to) { const D = f.D; if (f.state === 'HURT' || (D.count && f.piece.mode === 'HURT')) { this.halt(f, dt); f.said = null; return; } if (!q && f.goto && D.gait !== 'track') { /* nobody about: he strolls to a place the game gave him */ this.walk(f, dt, f.goto[0], f.goto[1], D.speed * .75, null); return; } if (!q) { this.halt(f, dt); f.say(f.D.gait === 'track' ? 'WALK' : D.loco || 'IDLE'); return; } f.rest -= dt;
     if (f.rest <= 0 && !f.token) { f.wait += dt; const first = this.foes.every(o => o === f || o.dead || o.token || !['ROAM'].includes(o.mode) || o.rest > 0 || o.wait <= f.wait); if (first && this.busy(f) < this.max) { f.token = true; f.wait = 0; f.want = this.pick(f, d); f.askT = 0; } }
     let gx, gz, v = D.speed; if (f.token) { f.askT += dt; const M = D.moves[f.want], [a, b] = M.from, soon = Math.hypot(q.x + (q.vx || 0) * .3 - f.x, q.z + (q.vz || 0) * .3 - f.z); const fits = (Math.min(d, soon) >= a * .8 && soon <= b && d <= b + 1.2) || /* he keeps running: strike anyway, better than trotting after him for ever */ (f.chaseT > 4.5 && soon < b * 1.7); f.chaseT = (f.chaseT || 0) + dt; if (fits && Math.abs(wrap(to - f.yaw)) < (M.face ?? .6) && this.clear(f, q, M)) return this.start(f, f.want, q);
       if (f.askT > 1.6) { f.askT = 0; const w = this.pick(f, soon, true); if (w) f.want = w; else f.miss = (f.miss || 0) + 1; if (f.miss > 3) { f.miss = 0; f.token = false; f.chaseT = 0; f.rest = .6 + this.rnd() * .8; } }

@@ -178,3 +178,7 @@ FRACTURE BREAK SOUNDS (lane E, src/12o_breaksnd.js) -- recorded CC0 only:
   ck_crunch (gingerbread, for later).
 - el_spark_1..2 (the LASER AUDIT's lamp-bulb pop, 06 sfxSparkX): "Electricity sound effects" by BMacZero (recorded from a small Tesla generator), CC0:
   https://opengameart.org/content/electricity-sound-effects-0 (spark.wav, continuousspark.wav), mono 22 kHz, levelled.
+
+THE SACK (src/12q_sack.js) -- recorded CC0 only: the biting present
+- sk_growl_1..3 (monster_06, monster_03, roar_02), sk_chew_1..2 (eat_01, eat_02), sk_burp_1..2 (burp_01, burp_02): "80 CC0 creature SFX" by rubberduck, CC0:
+  https://opengameart.org/content/80-cc0-creature-sfx (mono 22 kHz, silence trimmed, levelled to -18 LUFS)

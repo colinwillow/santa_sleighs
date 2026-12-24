@@ -27,7 +27,7 @@ const XL = { on: (() => { try { return localStorage.getItem('santa.xlights') !==
   schemeW: [.5, .25, .15, .1],   /* how often each scheme is picked for a city house (classic RGW, warm white, candy, classic + blue) */
   ST: { on: 0, off: 1, safe: 2, sieged: 3, cursed: 4, delivered: 5 },
   auto: true, autoMs: 1000, siegeR: 8, cursedP: .07, manual: new Set(), lastAuto: 0, autoN: {},   /* SLICE 3: the city's houses pick their own state (xlAuto) */
-  sets: new Map(), ext: new Map(), state: new Map(), extId: 1, n: 0, dirty: false, t: 0, last: 0, scans: 0, mesh: null };
+  sets: new Map(), seen: new Map(), ext: new Map(), state: new Map(), extId: 1, n: 0, dirty: false, t: 0, last: 0, scans: 0, mesh: null };
 const XLU = { uT: { value: 0 }, uNight: { value: 0 }, uK: { value: 1 }, uS: { value: new THREE.Vector2(XL.size, XL.minPx) }, uPx: { value: 1000 } };   /* uPx: screen pixels per metre at 1 m (from the drawing buffer + fov) */
 { const N = XL.cap, g = new THREE.InstancedBufferGeometry(), P = new THREE.PlaneGeometry(1, 1); g.index = P.index; g.setAttribute('position', P.attributes.position);
   g.setAttribute('aP', new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3).setUsage(THREE.DynamicDrawUsage));
@@ -74,10 +74,12 @@ function xlString(sid, set) { const out = []; let jMin = 1e9, jMax = -1e9;
         const along = dx ? (c.k + t) : (c.i + t);   /* the colour runs along the edge, so a string reads R G W R G W */
         out.push(x, y, z, pal[((Math.round(along * XL.per) % pal.length) + pal.length) % pal.length], xlHash(x * 3.1 + z * 7.7 + y)); } } }
   return out; }
+/* a house still falling together gets its lights when it stands (they hung in the empty air) */
+function xlWaits(sid) { for (const c of appearing) { if (!c.keys) continue; if (!c.xlSids) { c.xlSids = new Set(); for (const K of c.keys) { const q = cells.get(K); if (q) c.xlSids.add(q.sid); } } if (c.xlSids.has(sid)) return true; } return false; }
 function xlScan() { if (typeof structs === 'undefined' || (typeof GF !== 'undefined' && GF.local)) return; let ch = false;
-  for (const [sid, set] of structs) { const S = XL.sets.get(sid); if (S && S.size === set.size) continue; const b = xlString(sid, set); let cx = 0, cz = 0;
+  for (const [sid, set] of structs) { const S = XL.sets.get(sid); if (appearing.length && xlWaits(sid)) { if (S) { XL.sets.delete(sid); ch = true; } continue; } if (S && S.size === set.size) continue; if (!S) { const n = (XL.seen.get(sid) || 0) + 1; XL.seen.set(sid, n); if (n < 3) continue; }   /* 3 scans: its chunk may still be laying it out, before it counts as appearing */ const b = xlString(sid, set); let cx = 0, cz = 0;
     for (let q = 0; q < b.length; q += 5) { cx += b[q]; cz += b[q + 2]; } const nb = b.length / 5; XL.sets.set(sid, { size: set.size, b, cx: nb ? cx / nb : 0, cz: nb ? cz / nb : 0 }); ch = true; }
-  for (const sid of XL.sets.keys()) if (!structs.has(sid) || !structs.get(sid).size) { XL.sets.delete(sid); ch = true; }
+  for (const sid of XL.sets.keys()) if (!structs.has(sid) || !structs.get(sid).size) { XL.sets.delete(sid); XL.seen.delete(sid); ch = true; }
   if (ch) XL.dirty = true; XL.scans++; }
 /* an API string: its bulbs laid along the polyline (local to its parent when it has one) */
 const _xlV = new THREE.Vector3(), _xlB = new THREE.Vector2();

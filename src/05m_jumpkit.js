@@ -40,7 +40,8 @@ function jkWedge(R) { const w = R.wid / 2, L = R.len, H = R.H, h = s2 => H * (s2
   for (let q = 0; q < JKN; q++) { const s0 = L * q / JKN, s1 = L * (q + 1) / JKN, a0 = [-w, h(s0), s0], a1 = [w, h(s0), s0], b0 = [-w, h(s1), s1], b1 = [w, h(s1), s1]; tri.push(a0, b1, a1, a0, b0, b1);
     tri.push([w, 0, s0], a1, b1, [w, 0, s0], b1, [w, 0, s1]); tri.push([-w, 0, s0], [-w, 0, s1], b0, [-w, 0, s0], b0, a0); }   /* the face, the +x wall, the -x wall */
   tri.push([-w, 0, L], [w, 0, L], [w, H, L], [-w, 0, L], [w, H, L], [-w, H, L]);   /* the back */
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(tri.flat()), 3)); g.computeVertexNormals(); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(tri.length * 2), 2)); return g; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(tri.flat()), 3)); g.computeVertexNormals(); const uv = [], N = g.attributes.normal;   /* (the look, Dec 24) real texture coordinates, a tile every 1.4 m: they were all 0, so the concrete was one dark pixel */
+  tri.forEach((p, i) => { if (Math.abs(N.getY(i)) > .5) uv.push(p[0] / 1.4, p[2] / 1.4); else if (Math.abs(N.getX(i)) > .5) uv.push(p[2] / 1.4, p[1] / 1.4); else uv.push(p[0] / 1.4, p[1] / 1.4); }); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uv), 2)); return g; }
 function jkStrip(w, h, d, x, y, z, rx) { const g = new THREE.BoxGeometry(w, h, d); if (rx) g.rotateX(rx); g.translate(x, y, z); return g; }
 /* the corridor: no cell, no static box (a lamp, a kit prop, a skyway wall) over the run-up, the ramp and the landing */
 /* (CHUNKS spike, Colin's "Chunks 208 ms" mid-fight) jkClear sampled solidAt ~hundreds of times per ramp, and solidAt walks EVERY static box, every enemy and every

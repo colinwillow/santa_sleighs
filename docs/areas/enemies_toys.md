@@ -1,5 +1,7 @@
 # WIND-UP ENEMIES (pieces/enemies_toys/)
 
+**Closed Dec 24. ENEMIES BIG has all enemies now: start at HANDOVER, at the end.**
+
 Clockwork toys the Naughty side stole and re-armed. Bar: the soldier and the spider in `images/style/gear.webp`; our own line-up: `images/reference/enemies_toys/lineup.webp`. Mint eyes = Naughty.
 
 ## The enemies
@@ -25,7 +27,7 @@ Clockwork toys the Naughty side stole and re-armed. Bar: the soldier and the spi
 - `Toy`: the bones, `detach(part)`, `shatter()`, `mend()`: parts tumble on their box corners and fall asleep. `Feet`: planted feet + leg bending; read speed from the path, so nothing slides. `Lag` / `Pose`: weight. `Bits`: sparks, chips, snow (one draw).
 - `_lib/toys.webp`: one painted sheet, 16 materials, 1024 px, shared by all of them.
 
-## What a port needs (nothing in src/ was changed)
+## What a port needs (written before the port; what was really done: IN THE LIVE GAME, below)
 - `src/04_enemies.js` keeps enemies in `golems`: `addGolem`, `hurtGolem(G, dmg, push, at)`, `removeGolem`; `04d_snowman.js` shows how a model is hung on such an enemy (`G.snow`) and how its state drives the pose. A toy would hang on the same way: `G.toy = await make(ctx)`.
 - Keep the toy's `root` at the world's origin and call `drive(x, z, yaw)` every frame, then `tick(dt)`; feet plant in world space. `toy.ground = (x, z) => height` for slopes. `play(state)` for the brain's decisions, `hit(point, dir, power)` answers with the part's name, `state` says when a move is over (back to IDLE). `toy.toy.off` holds the loose parts.
 - The train steers itself: `ring(x, z)` = whom to circle; `at` = where the engine is; `cut(i)` = rail i is gone. The horse drives its own charge from its last `drive()`; `stop()` when it meets a wall.
@@ -95,3 +97,45 @@ All numbers in `ARMS` (damage in pistol shots, reach, push, slow, trap), what ea
 
 ### The snowman as a foe, and ten of them
 Menu: Snowman, TEN SNOWMEN (`?foe=big-snowman&n=10`). `count: 1` in `FOES` = the piece counts its own health (6, head double) and is moved with `move()` / `loosen()`, so lost balls stay lost. SHOVE warns 0.55 s, a thrown ball 1.4 s with a ring where it lands. Just the head left: it only hops and shoves. At most three of ten attack at once. Ten stand at 55k triangles in 26 meshes for the whole arena, all ten share one powder cloud; the frame rate is shown top right. No real frame rate measured, only a phone can tell.
+
+## IN THE LIVE GAME (`src/12pc_toys.js`)
+Jack, mice, top and horse walk the streets, one party at a time (Jack, mice, top, horse, Jack + top), a new one about 32 s after the last is gone. Perf ENEMIES & BOTS: WIND-UP TOYS, default ON (`santa.pcToys`). Loader, stand-ins and blows are KIT's (`12p_pieces.js`); this part wraps `hurtGolem`, `removeGolem`, `netMirSpawn`, `pcNetOut`, `pcNetIn` once more and answers only for its own kinds.
+- The brain is the arena's file. `fight.fence` is replaced by the city's walls (horse stops, top bounces), `fight.ahead` ends a leap before a wall, `fight.hurt` gets heights counted from the street under the toy. Bodies are thought about at ground 0 and lifted afterwards.
+- Nobody within 20 m: they stroll towards the player with pauses (`foe.goto`). More than 3 m higher or lower does not count as seen.
+- Health in pistol hits: Jack 13, top 10, horse 18, mice one each and the drummer about 11. The mice bite 1, at most every 1.3 s.
+- Co-op: the snapshot sends `[state, x, z]` (x, z = where the leap lands). A mirror plays the same state and hurts only its own phone's player. Tested with a second body fed from the first in one page, not with two phones.
+- `renew()` on the four pieces makes a body from the shelf new again. For places: `toyPlace(kind, x, z, y)`.
+- Console: `JAX.toys.party(['jack'], x, z, y)`, `JAX.toys.TOYS`.
+- Test: `bash tools/check.sh`, `node tools/sbcheck.mjs city`.
+- Not in the game yet: train, and whatever only a phone can tell (frame rate, damage, how often they come).
+
+## HANDOVER (Dec 24, to ENEMIES BIG)
+**What exists**
+- Six toys (table at the top: what each does, its tell, its weak spot). Showroom: all six. Arena: all six, the three big ones, the snowman, TEN SNOWMEN, waves, 15 weapons. Live game: Jack, mice, top, horse (`src/12pc_toys.js`), the driller (`src/12p_pieces.js`, KIT's own simpler brain).
+- Files: `<toy>/index.js` body and moves, `_lib/toy.js` bones and parts, `_lib/brain.js` thinking, `_lib/arena.js` the arena, `_lib/weapons.js` its weapon rack, `_lib/yard.js` yard, rings, thrown things.
+
+**Numbers to tune**
+- `FOES` in `_lib/brain.js`: speed, distance, warning, reach, damage, pauses. Counts for the arena AND the four live toys.
+- `TOYS` in `src/12pc_toys.js`: live only. `every` seconds between parties, `see` / `keep` how far they notice, `gone`, `party` who comes together, `kind.*.hp`, `kind.mice.swarm` and `drum`.
+- `DRILL` in `src/12p_pieces.js`: the live driller. `ARMS` in `_lib/weapons.js`: arena weapons only, the live game has its own.
+
+**Fixed last**: a Jack just put down leapt up to 9 m (he took the placing for speed); toys that saw nobody stood still, now they stroll towards the player, turn away from a wall, and a party nobody comes near for 35 s is taken out.
+
+**Left to do**
+1. Nobody has played the live toys on a phone: frame rate, damage, how often they come. Co-op was only tried with two bodies in one page, never with two phones.
+2. Jack never hit a test player who only runs away; he makes him turn. In co-op a mirrored Jack can stand 1 to 2 m off while he hops.
+3. The train is not in the live game: it needs a free circle 5 m across and a way to break its rails (`cut(i)`).
+4. The live driller does not use `brain.js`; moving him over would give one table for all.
+5. Toys use the driller's voices (`robotSfx`, who `D`); no sounds of their own.
+6. Arena: snow globe and light string kill slowly, two-hand guns hide behind Santa's back when he shoots away from the camera.
+
+**The biters in INTERIORS' naughty house**: not done, and never tried in a room. There was no naughty house on main when this was written; the rooms there are `int-living`, `-kitchen`, `-attic`, `-bunkroom`, all Nice. The way in, once it is a row in `PLACES` (`src/12pa_places.js`, KIT's file):
+- Give the piece `spots.enemies: [[x, y, z], ...]` in its own coordinates, on open floor.
+- Next to `plcFoes` in 12pa, once per visit: `toyPlace('jack', L.O.x + x, L.O.z + z, L.O.y + y + 1)`. Kinds: jack, mice, top, horse. Ask `plcOthers` / `netMineAt` first, as `plcFoes` does, or in co-op every phone makes its own.
+- One call at a time: while one is loading (`TOYS.busy`) a second call does nothing. For several, wait for the promise. Two of one kind work, the second body is built new.
+- Walls and furniture come from the place's `solids` through `golemBlocked`. Toys above y 500 are taken out once nobody is in a place. The street spawner waits by itself up there.
+- Room for them: Jack and mice in 10 x 10 m; Jack's leap goes up to 9.5 m and 2 m high (`LEAP` in `jack/index.js`, `from` in `FOES`), shorten it for low ceilings. The top wants a clear floor. The horse needs 11 m straight: not indoors.
+- Whoever stands still for a surprise: `play('SHUT')` on Jack until somebody comes near. The brain has no such mode yet.
+
+**Tried and dropped**: see Choices, dropped things, above.
+

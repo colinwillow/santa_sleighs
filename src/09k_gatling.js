@@ -105,7 +105,7 @@ function ngatBells(k) { if (k > .03 && !NGAT.bells && AC && SNDS.sl_bells) { con
   if (!NGAT.bells) return; const t = AC.currentTime; NGAT.bellG.gain.setTargetAtTime(NGAT.snd.bells * k, t, .08); NGAT.bells.playbackRate.setTargetAtTime(.9 + .3 * k, t, .08); if (k <= .03) { const s = NGAT.bells; NGAT.bells = null; try { s.stop(t + .5); } catch (e) {} } }
 /* the hip carry was baked for the clip's own back; over the game's legs and lean it points the barrel ~35 deg at the sky. So his FIST turns (at most lvl.max) until the barrel is level, or on the shot while
    he fires; the arm stays the clip's, the gun rides the fist. lvl: k = how much of the error is taken away, pitch = the rest pitch (rad), rate = how fast it follows */
-function ngatLevel(dt) { const L = NGAT.lvl, H = GATM.bones && GATM.bones.RightHand, R = NGAT.twin.root; if (!H || !(L.k > 0)) return; const cur = _gmV.copy(NGAT.twin.fwd).applyQuaternion(R.quaternion), firing = GAT.aimD && performance.now() - (GAT.aimT || 0) < 350;
+function ngatLevel(dt, T = NGAT.twin) { const L = NGAT.lvl, H = GATM.bones && GATM.bones.RightHand, R = T.root; if (!H || !(L.k > 0)) return; const cur = _gmV.copy(T.fwd).applyQuaternion(R.quaternion), firing = GAT.aimD && performance.now() - (GAT.aimT || 0) < 350;
   const w = firing ? _gmX.copy(GAT.aimD) : _gmX.set(cur.x, 0, cur.z).normalize().multiplyScalar(Math.cos(L.pitch)).setY(Math.sin(L.pitch)); if (!NGAT.dir) NGAT.dir = w.clone(); NGAT.dir.lerp(w, 1 - Math.exp(-L.rate * dt)).normalize();
   const to = _gmT.copy(NGAT.dir), a = cur.angleTo(to), m = Math.min(a * L.k, L.max); if (a < 1e-3) return; to.copy(cur).lerp(NGAT.dir, 1).normalize(); _gmQ.setFromUnitVectors(cur, to); _gmQ2.identity().slerp(_gmQ, m / a); to.copy(cur).applyQuaternion(_gmQ2);
   const from = cur.clone(), P0 = H.getWorldPosition(new THREE.Vector3()), off = R.position.clone().sub(P0).applyQuaternion(_gmQ2); swingBone(H, from, to); R.position.copy(P0).add(off); R.quaternion.premultiply(_gmQ2); R.updateMatrixWorld(true); }
@@ -118,7 +118,7 @@ function ngatFold(p, dt) { if (input.aiming || GAT.held || (MG.spin || 0) > .05)
 function gatHoldOn() { return gatActive() && GATM.ok && !selecting && model && RECS.santa && model === RECS.santa.scene && !(typeof RSC !== 'undefined' && RSC.tossT >= 0); }   /* (b177) slung while he tosses a rescued kid (12x rescue_toss uses both hands) */
 function gatHold() { gatHold0(); if (!NGAT.on || !NGAT.twin || GATM.root !== NGAT.twin.root) return; const up = NGAT.twin.root.visible, p = NGAT.piece;
   if (up && !NGAT.held) { p.play('DRAW'); NGAT.idle = 0; } NGAT.held = up; if (!up) return; const dt = GAT.dt || 0; ngatFold(p, dt); ngatLevel(dt); p.spin = MG.spin || 0; p.trigger = !!GAT.held; p.tick(dt * (p.spin > .5 && p.open >= 1 ? 1.6 : 1)); GAT.dt = 0; NGAT.twin.pts.muzzle.position.z = p.mz; NGAT.twin.sync(); }
-function gatHold0() { const R = GATM.root; if (!R) return; if (!gatHoldOn()) { R.visible = false; return; }
+function gatHold0() { const R = GATM.root; if (!R) return; if (!gatHoldOn() || sawBusy()) { R.visible = false; return; }
   const P = player, B = gatBones(RECS.santa); if (!B.Spine1 || !B.RightHand || !B.LeftHand) { R.visible = false; return; }
   if (typeof LONG !== 'undefined' && LONG.mg && LONG.mg.obj) LONG.mg.obj.visible = false;   /* the hand-held MG (and the stand-in on it) gives way to the posed gun */
   if (GPOSE.mount) { if (!GATM.pts.grip) { R.visible = false; return; }
@@ -149,7 +149,7 @@ function gatHold0() { const R = GATM.root; if (!R) return; if (!gatHoldOn()) { R
 /* (lane B b142) THE HOLD CLIPS: while the Gatling is out, gat_idle owns the UPPER layer (Spine and up) at weight 1 over whatever the legs play; gat_fire while
    firing (the engine's own crossfade). Skipped during an overlay move (roll / melee / throw / swap / hit) so those still read. GPOSE.clips 0 = the A/B without them */
 const GATUP_OK = new Set(['jump', 'fall', 'float', 'land']);
-function gatUpper(P, up, over) { if (!GPOSE.clips || !GPOSE.mount || !gatHoldOn() || !act.gat_idle || (over && !GATUP_OK.has(over))) return;
+function gatUpper(P, up, over) { if (!GPOSE.clips || !GPOSE.mount || !(gatHoldOn() || niceHip()) || !act.gat_idle || (over && !GATUP_OK.has(over))) return;
   const f = !!(input.firing && act.gat_fire); for (const k in up) up[k] = 0; up[f ? 'gat_fire' : 'gat_idle'] = 1; }
 function gatMuzzleW(out) { if (!(GATM.root && GATM.root.visible && GATM.pts.muzzle)) return null; return GATM.pts.muzzle.getWorldPosition(out); }
 setTimeout(() => {

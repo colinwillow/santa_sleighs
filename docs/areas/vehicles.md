@@ -7,6 +7,7 @@ Frame as in `models/sleigh/SLEIGH.md`: nose +z, his left +x, runners on y 0. One
 | vehicle-warsleigh | 5.4 m, 1.9 wide (3.9 with wings out) | 12k | 4 to 5 | IDLE, FLY, BANK, BOOST, CLIMB AND DIVE, LAND, DROP, TAIL GUN, STAND UP, HURT, BREAK |
 | vehicle-coalcutter | 4.6 m | 11 to 12k | 5 | IDLE, FLY, BANK, BOOST, LAND, DROP COAL, HARPOON, STOKE, FREE THE PRESENTS, HURT, BREAK |
 | vehicle-reindeer | 2.6 m, 3.4 with antlers | 10k | 3 | IDLE, WALK, TROT, GALLOP, CHARGE, ANTLERS, LEAP, KICK, REAR UP, FLY, HURT, BREAK |
+| vehicle-transformer (wip) | 5.5 m closed, about 6 m span flying | 17.8k | 3 | ALL, SLEIGH, GUNSHIP, DRILL, BANK, SHOOT, DROP, STAND UP, HURT, BREAK |
 
 ## Shared: `_lib/craft.js`
 `Spring` (a joint with overshoot), `Tub` (hull from stations, with straps and rails that follow it), `bar`, `plate`, `gift`, `Fire` (painted rocket flames, no glow blend, one draw for all), `Loose` (a bone comes off, flies, bounces, lies there; `back()` puts it on again), `anchors`. Material and builder: `pieces/hill/_nature.js`.
@@ -54,7 +55,7 @@ Engine idle and roar, hinge clunks (wings, skids), spring creak on landing, harn
 A phone; in the game (05q_sleigh.js still loads its own model); LOW quality by eye; an elf in the gunner's seat; the coal cutter with a naughty driver (the sheet shows Santa for size); the game's reins IK on the moving `reins_L / R`.
 
 ## Next
-The mechanical reindeer, then elf snow scooter, two-person bobsled (runs on hill-sledrun), snowplough with teeth.
+The transforming sleigh: fortress (parked), then the live game, then maybe the walker. Elf scooter, bobsled (hill-sledrun) and snowplough are parked: Colin asked for the transforming sleigh instead.
 
 ## The war sleigh IN THE GAME (`src/05q_sleighwar.js`, toggle WAR SLEIGH in the BIKE section, `santa.warsleigh`, default ON)
 Sheet from the real game: `images/feedback/push/vehicles/warsleigh_ingame.jpg`. OFF (live, no reload) or a failed load = the old sleigh.
@@ -67,3 +68,17 @@ Sheet from the real game: `images/feedback/push/vehicles/warsleigh_ingame.jpg`. 
 - Checked headless: board, take off, bank, flat out, ram (3 hp enemy killed), shoot, bomb, autopilot + deck, call, land, crash, OFF / ON, a made-up co-op sleigh. `check.sh --boot` ok.
 - Weak: flat out the camera sits low behind, so only his hat shows over the presents. Not checked: a phone, real co-op, helper elves on the deck.
 - Sounds wanted (recorded CC0): wing leaves clacking open, wicker creak in a bank, ram thud.
+- Where it waits at the start (solo): ahead of him, to the right of the view (`wsPlace`). It used to be behind the camera, so an upright phone started inside the presents. Co-op spots unchanged.
+- Seen in both looks (NOW and PAINTED).
+
+- **Through the wall** (wsSmash in 05q_sleighwar.js, numbers in WARSL.smash): above 13 m/s with him at the reins it breaks what its hull is about to touch: block buildings (explodeCarve) and fracture houses (frxImpact, at most ten times a second). Each smash keeps 72 % of the speed and costs 1 health through the normal hit path (GOD MODE, on by default, blocks that; never his last one). During one move the hull ignores house boxes and chunks. A big enemy bounces it off. What cannot break (floating platforms, the ground) still wrecks it above JV.crashV. JAX.war.WARSL.what names what it crashed into.
+- Presents lowered .32 and his seat raised .12 so he shows from the waist up from behind.
+
+## The transforming sleigh (`transformer/`, pictures `images/feedback/push/arsenal/sleigh_1..4`)
+Grown from the war sleigh: same hull, bench, runners, frame, `drive` input and anchor names. The shape follows the input, no button: ground = SLEIGH, `air: 1` = GUNSHIP, `boost` over .55 = DRILL (back under .35).
+Measured until every part is within 6 % of its place: to gunship .90 s, to drill .68, back .78, to sleigh .82.
+- **Sack**: two halves hinged on the rails, each carries a present cannon; an arm lifts the cannon out. An open sack also clears the view of Santa from behind.
+- **Wings**: lie flat on the hull, swing out round the front end and twist level; a flap slides back, a tip slides out. The trailing edge droops on purpose: the painted top then faces the chase camera. DRILL sweeps them back.
+- **Nose**: a pine cone of six hinged petals (the ram's horns ride on two of them) and a candy drill in three stages that slide out of each other. **Chimneys**: brick one and four organ pipes, upright on the snow, tipped back as rockets; in DRILL the pipes spread and their sleeves slide out.
+- Game side: `aim(yaw, pitch)`, `shoot(s)` -> `shot { from, dir, side }`, `drop()`, event `drill { on }`, anchors `cannon_L / R`, `drill`. `lose('L' | 'R')` takes a sack half with its cannon, `spill()` the presents.
+- Missing: the fortress, the live game, breaking walls with the drill. The tail gun is gone, the cannons replace it.
