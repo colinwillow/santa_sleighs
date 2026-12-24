@@ -10,7 +10,7 @@ export function snow(B, back) {
     for (let i = 0; i < nd; i++) for (let j = 0; j < nx; j++) { const p = i * (nx + 1) + j; idx.push(p, p + 1, p + nx + 1, p + 1, p + nx + 2, p + nx + 1); }
     const q = new T.BufferGeometry(); q.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); q.setIndex(s < 0 ? idx.reverse() : idx); q.computeVertexNormals(); const N = q.attributes.normal; for (let i = 0; i < N.count; i++) if (N.getY(i) < 0) N.setXYZ(i, -N.getX(i), -N.getY(i), -N.getZ(i)); B.add(q, { c: 0xcdc3a6, snow: 1, ink: 0 }); }
   const L = (x, d, rx, ry, rz, i, seg = 16) => { heaps.push([x, ground(x, d) - ry * .22, -d, rx, ry, rz]); B.lump(x, ground(x, d) - ry * .22, -d, rx, ry, rz, i, seg); };
-  if (back) { const R = rnd(9); let n = 900; for (let d = 1; d > -44; d -= 1.8 - d * .03) for (const s of [-3.35, -4, 2.3, 3]) L(s + R() * .3, d, .6 + R() * .4, .18 + R() * .16, 1.1 + R() * .7, n++, 7); return; }
+  if (back) { const R = rnd(9); let n = 900; for (let d = 1; d > -44; d -= 2.1 - d * .07) for (const s of [-3.35, -4, 2.3, 3]) L(s + R() * .3, d, .6 + R() * .4, .18 + R() * .16, (1.1 + R() * .7) * (1 - d * .02), n++, 7); return; }
   // left, close: the big ones by hand, as in the picture
   [[-4.15, 4.3, .5, .56, .5], [-4.5, 5.0, .45, .46, .45], [-4.0, 5.65, .46, .46, .46], [-4.7, 3.2, .7, .7, .8]].forEach((a, i) => L(...a, i + 1, 18));
   // smaller heaps on and in front of the big ones, rows stepping down to the kerb

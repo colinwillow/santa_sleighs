@@ -20,7 +20,7 @@ const vel = new T.Vector2(), PV = new T.Matrix4(), c4 = new T.Vector4();
 // a box is out of sight when all its corners lie beyond one edge of the view (or beyond an edge swung a little towards the back)
 function seen(x0, x1, y0, y1, z0, z1) { const n = Array(11).fill(0); for (let i = 0; i < 8; i++) { c4.set(i & 1 ? x1 : x0, i & 2 ? y1 : y0, i & 4 ? z1 : z0, 1).applyMatrix4(PV); const { x, y, w } = c4; [0, .5, 1.5, 5].forEach((b, k) => { if (x + w + b * w < 0) n[k]++; if (w - x + b * w < 0) n[k + 4]++; }); if (y + w < 0) n[8]++; if (w - y < 0) n[9]++; if (w < .05) n[10]++; } return !n.includes(8); }
 function step(dt) {
-  T0 += dt; S.update(T0); const K = c => key[c] ? 1 : 0; let x = mv.dx + K('KeyD') + K('ArrowRight') - K('KeyA') - K('ArrowLeft'), y = mv.dy + K('KeyS') + K('ArrowDown') - K('KeyW') - K('ArrowUp'); const l = Math.max(1, Math.hypot(x, y)); x /= l; y /= l;
+  T0 += dt; S.update(T0, eye); const K = c => key[c] ? 1 : 0; let x = mv.dx + K('KeyD') + K('ArrowRight') - K('KeyA') - K('ArrowLeft'), y = mv.dy + K('KeyS') + K('ArrowDown') - K('KeyW') - K('ArrowUp'); const l = Math.max(1, Math.hypot(x, y)); x /= l; y /= l;
   const c = Math.cos(yaw), s = Math.sin(yaw), k = 1 - Math.exp(-9 * dt); vel.x += ((x * c + y * s) * 2.3 - vel.x) * k; vel.y += ((-x * s + y * c) * 2.3 - vel.y) * k;
   eye.x = Math.max(-2.75, Math.min(1.75, eye.x + vel.x * dt)); eye.z = Math.max(-42, Math.min(3, eye.z + vel.y * dt)); sp = vel.length(); bob += sp * dt * 3.4;
   // the picture is seen from low down; the eye comes up to walking height once you leave its spot
