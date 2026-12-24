@@ -1,0 +1,19 @@
+// HOUSES THAT COME DOWN IN A STREET: the breakable houses of pieces/houses stand on their lots and break by their own solver, in their own metres. The live game's 12n knows only ground at y = 0, a place floats high above it, so this does not use 12n. Owner: LAYOUT
+import { THREE } from '../../_kit/kit.js';
+/* the lot itself draws nothing: the house is a piece of its own */
+export function stand() {}
+const V = () => new THREE.Vector3(), CALM = () => {};
+/* lots: [{ wreck: 'red', x, y, z, ry }], ry a whole half turn. Gives { solids, hit, blast, tick, dispose } in the street's metres */
+export async function wrecks(root, lots, ctx) { const L = []; for (const h of lots) { const M = await import(`../../houses/${h.wreck}/index.js`); await ctx.rest?.(); const A = await M.make({ ...ctx, showroom: false }), k = Math.cos(h.ry) > 0 ? 1 : -1; A.root.position.set(h.x, h.y, h.z); A.root.rotation.y = k > 0 ? 0 : Math.PI; A.root.traverse(m => { if (m.isMesh) m.raycast = CALM; }); root.add(A.root);
+    const own = Array.isArray(A.solids) ? A.solids : [], solids = own.map(b => ({ min: [h.x + (k > 0 ? b.min[0] : -b.max[0]), h.y + b.min[1] - .5, h.z + (k > 0 ? b.min[2] : -b.max[2])], max: [h.x + (k > 0 ? b.max[0] : -b.min[0]), h.y + b.max[1], h.z + (k > 0 ? b.max[2] : -b.min[2])] })), B = solids[0], lo = B.min.slice(), hi = B.max.slice(); for (const s of solids) for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], s.min[i]); hi[i] = Math.max(hi[i], s.max[i]); }
+    /* what a shot meets first: a box nobody sees. The house itself then looks along the line for the plank it hits */
+    const box = new THREE.Mesh(new THREE.BoxGeometry(hi[0] - lo[0] + .3, hi[1] - lo[1], hi[2] - lo[2] + .3), new THREE.MeshBasicMaterial({ visible: false })); box.position.set((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2); root.add(box); const big = A.bits.st.length; L.push({ h, A, k, solids, box, lo, hi, big, t: 0, down: false, hurt: false, loc: (p, q) => q.set((p.x - h.x) * k, p.y - h.y, (p.z - h.z) * k) }); await ctx.rest?.(); }
+  const at = V(), dir = V(), eye = V(), inside = (o, x, z, m) => x > o.lo[0] - m && x < o.hi[0] + m && z > o.lo[2] - m && z < o.hi[2] + m;
+  /* its own eye: a house far off and still whole is not drawn at all beyond FAR */
+  const FAR = ctx.quality === 'LOW' ? 95 : 150, spy = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(9), 3)), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); spy.frustumCulled = false; spy.raycast = CALM; spy.onBeforeRender = (r, s, cam) => { eye.setFromMatrixPosition(cam.matrixWorld); root.worldToLocal(eye); for (const o of L) o.A.root.visible = Math.hypot(eye.x - o.h.x, eye.z - o.h.z) < FAR; }; root.add(spy);
+  return { list: L, solids: L.flatMap(o => o.solids),
+    hit(p, d, power = 1) { for (const o of L) if (inside(o, p.x, p.z, .5)) { o.hurt = true; dir.set(d.x * o.k, d.y, d.z * o.k); o.A.hit(o.loc(p, at), dir, power); return true; } return false; },
+    blast(x, z, r, power = 3) { for (const o of L) if (inside(o, x, z, r)) { o.hurt = true; const p = o.loc({ x, y: o.h.y + 1.5, z }, at); o.A.bits.blast(p.x, p.y, p.z, Math.min(2.6, Math.max(1.5, r * .8)), Math.min(1, power / 4)); } },
+    /* walls gone: what is left is a heap one can jump on */
+    tick(dt) { for (const o of L) { if (o.hurt || o.A.root.visible) o.A.tick(dt); if (!o.hurt || o.down || (o.t -= dt) > 0) continue; o.t = .5; let n = 0; for (const s of o.A.bits.st) if (s < 2) n++; if (n < o.big * .45) { o.down = true; o.solids.forEach((b, i) => { if (i) b.gone = true; else b.max[1] = o.h.y + .9; }); o.box.scale.y = .2; o.box.position.y = o.h.y + .7; } } },
+    dispose() { for (const o of L) { o.A.dispose(); o.box.geometry.dispose(); o.box.material.dispose(); } spy.geometry.dispose(); spy.material.dispose(); } }; }
