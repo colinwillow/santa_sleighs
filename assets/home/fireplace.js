@@ -41,7 +41,7 @@ export function fireplace(P, opt = {}) {
   const sock = []; for (const [i, x] of [-.52, 0, .52].entries()) { const n = 's' + i; sock.push(n); stocking(P.part(n, { at: [x + .02, ym - .01, .385], rot: [0, 0, 0], mat: 'cloth', hp: 3 }), i + 1); }
   { const s = P.part('s1'); s.pipe([[-.02, -.06, 0], [-.03, .05, 0], [-.055, .08, 0], [-.085, .06, 0], [-.085, .035, 0]], .012, { c: 0xe4d8b6, ink: 0 }, 5); for (const y of [-.02, .015, .05]) s.seg([-.036, y - .006, .013], [-.012, y + .006, .013], .012, 0xb8332a, 0); }
   P.box(-W - .16, W + .16, 0, .16, -.36, .54); P.box(-W, -.52, 0, H, -.36, .2); P.box(.52, W, 0, H, -.36, .2); P.box(-.52, .52, .16, .9, -.36, -.3); P.box(-W, W, .9, H, -.36, .2); P.spot('stockings', [0, 1.0, .5]); P.spot('chimney', [0, .5, -.1]); P.spot('beam', [0, ym + .11, .05]);
-  P.light([0, .5, .45], 2.3, [1.08, .82, .44]); const L = P.lights.at(-1);
+  P.light([0, .5, .55], opt.reach ?? 2.3, opt.glow || [1.08, .82, .44]); const L = P.lights.at(-1);
   let cur = -1, out = 0; const poke = [0, 0, 0];
   // sounds: crackle, a hiss when it goes out
   return { acts: { out: { time: 1.2, move(k, p) { out = smooth(k); for (let f = 0; f < N; f++) p['f' + f].scale.set(1 - out * .5, Math.max(.001, 1 - out), 1); } }, stir: { time: 1.6, move(k, p) { sock.forEach((n, i) => { poke[i] = Math.sin(k * 14 + i) * (1 - k) * k * 1.6; }); } } },

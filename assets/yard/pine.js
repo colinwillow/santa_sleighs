@@ -1,34 +1,45 @@
 // The yard pine: heavy boughs in tiers, snow on every bough, a cable of big bulbs wound round it. Bump it and the snow comes down.
-import { limb, Bulbs, rnd, lerp, geo, foot, smooth, clamp, TAU, SNOW, INK } from './util.js';
+import { litUp, limb, Bulbs, rnd, lerp, geo, foot, smooth, clamp, TAU, SNOW, INK } from './util.js';
 const G = [0x3c5a42, 0x34503d, 0x446349];
-// one bough: a fan with torn edges, thick in the middle, hanging at the tip. Returns its spine so that snow can lie on it
-function bough(B, S, a, y, r0, r1, w, dy, R, o) {
-  const c = Math.cos(a), s = Math.sin(a), at = (r, q, h) => [c * r - s * q, h, s * r + c * q], L = r1 - r0, n = o.teeth, drop = t => y - dy * (t ** .78) - .02 * L, E = [], up = [];
-  // edge from the left root round the tip to the right root, zigzag
-  for (let i = 0; i <= n * 2; i++) { const f = i / (n * 2) * 2 - 1, t = 1 - Math.abs(f) ** 1.7 * .8, tooth = i % 2 ? 1.0 : .8, W = w * Math.sin(clamp(Math.abs(f) * 1.35) * 1.45) * Math.sign(f), k = tooth + (R() - .5) * .09; E.push(at(r0 + L * t * k, W * (.8 + .2 * tooth) * (.94 + R() * .12), drop(t * k) - Math.abs(W) * .34 - (i % 2 ? .05 * L : 0))); }
-  const sp = [0, .4, .75].map(t => at(r0 + L * t, 0, drop(t) + .13 * w * (1 - t * .4))), P = [...sp, ...E], id = [], m = E.length, und = P.length;
-  const near = i => { const t = 1 - Math.abs(i / (m - 1) * 2 - 1); return t > .72 ? 2 : t > .3 ? 1 : 0; }; for (let i = 0; i < m - 1; i++) { const a0 = near(i), a1 = near(i + 1); id.push(a0, 3 + i + 1, 3 + i); if (a0 !== a1) id.push(a0, a1, 3 + i + 1); }
-  B.add(geo(P, id), { c: G[R() * 3 | 0], ink: 0 });
-  // the dark belly under it
-  P.push(at(r0, 0, y - dy * .55 - .1 * w), at(r0 + L * .55, 0, drop(.55) - .16 * w)); const u = []; for (let i = 0; i < m - 1; i += 2) { const t = 1 - Math.abs(i / (m - 1) * 2 - 1) > .45 ? 1 : 0; u.push(und + t, 3 + i, 3 + Math.min(m - 1, i + 2)); } B.add(geo(P, u), { c: 0x22372c, ink: 0 });
-  if (o.ink) { B.path(E, o.ink, INK, 0); for (const i of [1, 3, n * 2 - 3, n * 2 - 1]) if (E[i]) B.seg([lerp(sp[1][0], E[i][0], .35), lerp(sp[1][1], E[i][1], .3), lerp(sp[1][2], E[i][2], .35)], [lerp(sp[1][0], E[i][0], .8), lerp(sp[1][1], E[i][1], .76), lerp(sp[1][2], E[i][2], .8)], o.ink * .7, INK, 0); }
-  if (S) { const k = .8 + R() * .16, sk = [], tip = o.teeth; for (let i = 0; i <= tip * 2; i++) { const f = i / (tip * 2) * 2 - 1, t = 1 - Math.abs(f) ** 1.7 * .8, tooth = i % 2 ? 1 : .74 + R() * .1, W = w * .95 * Math.sin(clamp(Math.abs(f) * 1.35) * 1.45) * Math.sign(f) * tooth; sk.push(at(r0 + L * t * k * tooth, W, drop(t * k * tooth) - Math.abs(W) * .3 + .035 * L + .01)); }
-    const top = [0, .36, .7].map(t => at(r0 + L * t, 0, drop(t) + .13 * w + .075 * L + .012)), Q = [...top, ...sk], ix = []; for (let i = 0; i < sk.length - 1; i++) { const a0 = near(i), a1 = near(i + 1); ix.push(a0, 3 + i + 1, 3 + i); if (a0 !== a1) ix.push(a0, a1, 3 + i + 1); } S.add(geo(Q, ix), { c: SNOW, snow: 1, ink: 0, gloss: .6 }); if (o.ink) S.path(sk, o.ink * .55, 0x3f5a50, 0); }
+// one tier: a drooping skirt of branch fans. at(angle, t) is its skin: t 0 near the trunk, 1 at the tips
+function tier(k, y, hang, r, n, R) {
+  const a0 = R() * 6, F = Array.from({ length: n }, () => ({ l: .88 + R() * .2, d: (R() - .4) * .16 }));
+  const at = (a, t, tooth = 0, up = 0) => {
+    const q = (((a - a0) / TAU * n) % n + n) % n, i = Math.floor(q), u = (q - i) * 2 - 1, f = F[i % n], c = 1 - Math.abs(u) ** 2.2, l = r * f.l * (1 - .24 * t * (1 - c)) * (1 + tooth * .11 * t), s = .1 + .9 * t;
+    const h = y + hang * (t < .55 ? 1 - t * 1.06 : .417 - (t - .55) * .927) - hang * t * t * (f.d + (1 - c) * .1) - Math.max(0, tooth) * .07 * hang * t * t - (1 - c) * hang * .1 * t + up;
+    return [Math.cos(a) * l * s, h, Math.sin(a) * l * s];
+  };
+  return { at, n, mid: i => a0 + (i + .5) / n * TAU, step: TAU / n, a0 };
+}
+function skirt(B, q, m, far, c, ink) {
+  const N = q.n * m, rows = far ? [0, .55, 1] : [0, .55, 1], p = [], id = [];
+  for (const t of rows) for (let j = 0; j < N; j++) p.push(q.at(q.a0 + (j + .001) / N * TAU, t, t === 1 ? (j % 2 ? 1 : -.6) : 0));
+  for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < N; j++) { const a = i * N + j, b = i * N + (j + 1) % N, d = a + N, e = b + N; id.push(a, b, d, b, e, d); }
+  B.add(geo(p, id), { c, ink: 0 }); if (!far) { const e = p.slice(-N); B.path([...e, e[0]], ink, INK, 0); }
+  // the dark inside
+  const h = (rows.length - 1) * N, P = p.slice(h), u = [], y = P.reduce((s, v) => s + v[1], 0) / N; P.push([0, y + (p[0][1] - y) * .45, 0]); for (let j = 0; j < N; j++) u.push(N, j, (j + 1) % N); B.add(geo(P, u), { c: 0x1d3027, ink: 0 });
+}
+// a heavy pillow of snow lying on one fan: middle at angle a, t; half as wide as w (radians), half as long as l (t)
+function pillow(S, q, a, t, w, l, h, R, far) {
+  const n = far ? 7 : 12, rings = far ? [1] : [.62, 1], p = [q.at(a, t, 0, h)], id = [], o = R() * 6;
+  for (const g of rings) for (let i = 0; i < n; i++) { const u = i / n * TAU, e = 1 + (g === 1 ? .1 * Math.sin(u * 4 + o) + .04 * Math.sin(u * 7 + o * 2) : 0), f = Math.cos(u); p.push(q.at(a + Math.sin(u) * g * e * w * (.86 + .14 * f), clamp(t + f * g * e * l, .02, .97), 0, g === 1 ? -.012 * h : h * .82)); }
+  for (let i = 0; i < n; i++) { const e = (i + 1) % n; id.push(0, 1 + e, 1 + i); if (!far) id.push(1 + i, 1 + e, 1 + n + i, 1 + e, 1 + n + e, 1 + n + i); }
+  const n0 = S.solid.n.length; S.add(geo(p, id), { c: SNOW, snow: 1, ink: 0, gloss: .75 }); litUp(S, n0, .35);
 }
 export function pine(P, o = {}) {
-  const H = o.h || 3.4, far = o.far, R = rnd(o.seed || 1), W = H * .41, T0 = P.part('tree', { mat: 'wood', hp: 40 }), F = P.part('ground', { mat: 'snow' }), tiers = far ? 4 : o.tiers || 6, y0 = H * .155, sn = o.snow ?? 1, acts = {};
+  const H = o.h || 3.4, far = o.far, R = rnd(o.seed || 1), W = H * .41, T0 = P.part('tree', { mat: 'wood', hp: 40 }), F = P.part('ground', { mat: 'snow' }), tiers = far ? 4 : o.tiers || 5, y0 = H * .175, sn = o.snow ?? 1, acts = {};
   limb(T0, [[0, -.05, 0], [0, H * .05, 0], [.01, H * .2, 0], [0, H * .6, 0]], [H * .062, H * .042, H * .036, H * .012], { c: 0x6d5038, t: 'wood', ends: 0 }, far ? 5 : 8, (u, i) => i ? 1 : 1 + .28 * Math.max(0, Math.sin(u * 3)));
   const S = sn ? [0, 1, 2].slice(0, far ? 1 : 3).map(i => P.part('snow' + i, { parent: 'tree', mat: 'snow' })) : null, rad = y => W * Math.max(.02, 1 - (y - y0) / (H - y0)) ** .92;
-  const gap = (H - y0) / (tiers + .45), hang = gap * 1.5;
-  for (let k = 0; k < tiers; k++) { const f = k / tiers, ye = y0 + gap * k, r = rad(ye), n = far ? 5 : Math.max(4, Math.round(8.4 - k * .85)), a0 = R() * 6;
-    for (let i = 0; i < n; i++) { const a = a0 + (i + (R() - .5) * .35) / n * TAU, l = r * (.86 + R() * .24) * (k === tiers - 1 ? .86 : 1), d = hang * (k === tiers - 1 ? .8 : 1) * (.92 + R() * .16); bough(T0, S && (R() < sn * .93 ? S[far ? 0 : Math.min(2, k * 3 / tiers | 0)] : null), a, ye + hang * (k === tiers - 1 ? .8 : 1) + (R() - .5) * gap * .1, 0, l, l * Math.min(1.05, 4 / n), d, R, { teeth: far ? 3 : k > 3 ? 3 : 5 - (k > 1), ink: far ? 0 : .011 + H * .0012 }); } }
-  // the top: a spike with its own cap
-  { const n = far ? 4 : 5, c = [[0, H, 0]], id = [], yb = H - gap * 1.3, rb = rad(yb) * .92; for (let i = 0; i < n * 2; i++) { const a = i / n * Math.PI, q = i % 2 ? .7 : 1; c.push([Math.cos(a) * rb * q * 1.12, yb + (i % 2 ? .16 : 0) * gap, Math.sin(a) * rb * q * 1.12]); } for (let i = 0; i < n * 2; i++) id.push(0, 1 + (i + 1) % (n * 2), 1 + i); T0.add(geo(c, id), { c: G[0], ink: 0, hull: far ? 0 : 1 });
-    if (S) S.at(-1).add(geo(c.map(([x, y, z], i) => i ? [x * .8, y + (i % 2 ? .5 : .3) * gap, z * .8] : [x, y + H * .016, z]), id), { c: SNOW, snow: 1, ink: 0, gloss: .6, hull: far ? 0 : 1 }); }
+  const gap = (H * .9 - y0) / tiers, hang = gap * 1.5;
+  for (let k = 0; k < tiers; k++) { const r = rad(y0 + gap * k) * 1.04, n = far ? 7 - (k >> 1) : Math.max(5, 9 - k), q = tier(k, y0 + gap * k, hang, r, n, R), h = H * .03 * (1 - k * .06); skirt(T0, q, far ? 2 : 6, far, G[k % 3], .013 + H * .0016);
+    if (S) for (let i = 0; i < n; i++) { if (R() > sn * .9 && k < tiers - 1) continue; const wide = R() < .35; pillow(S[far ? 0 : Math.min(2, k * 3 / tiers | 0)], q, q.mid(i) + (wide ? .2 : (R() - .5) * .2) * q.step, .6 + R() * .08, q.step * (wide ? .72 : .5), .34 + R() * .05, h * (.85 + R() * .4), R, far); } }
+  // the top: thin and crooked, under a cap that has slipped a little
+  { const b = H * .012, yb = H * .84, pt = [[0, yb, 0], [b * .6, H * .9, b * .4], [b * 2, H * .955, 0], [b * 1.2, H, b * .5]]; limb(T0, pt, [H * .062, H * .037, H * .016, .004], { c: G[0], hull: far ? 0 : 1, ends: 0 }, far ? 5 : 9, (u, i) => 1 + (i < 2 ? .16 : 0) * Math.sin(u * 4 + i * 2));
+    const n0 = S?.at(-1).solid.n.length; if (S) limb(S.at(-1), pt.map((p, i) => i ? [p[0] + .004, p[1] + H * .01, p[2]] : [p[0], yb + H * .035, p[2]]), [H * .058, H * .042, H * .023, H * .007], { c: SNOW, snow: 1, gloss: 1, hull: far ? 0 : 1, ends: 0 }, far ? 5 : 9, (u, i) => 1 + (i ? .04 : .2) * Math.sin(u * 3 + 1)); if (S) litUp(S.at(-1), n0, .9); }
   if (!far) foot(F, H * .24, H * .21, H * .035, 3 + (o.seed || 1), 14);
   let L; if (o.lights) { L = new Bulbs(P, 'bulbs', { parent: 'tree' }); const turns = o.turns || 3.1, n = o.n || 14, cab = [], q = t => { const y = lerp(H * .2, H * .86, t), a = t * turns * TAU - 1.9; return [a, y]; }, bs = o.bs || .8 + H * .06;
     for (let i = 0; i <= n * 6; i++) { const t = i / (n * 6), [a, y] = q(t ** .85), s = Math.abs(Math.sin(i / 6 * Math.PI)), r = rad(y - H * .05) * .97 + .02; cab.push([Math.cos(a) * r, y - s * .05 * H * (1 - t * .5) * .8, Math.sin(a) * r]); } T0.path(cab, .022, 0x1c211a, 0); { const [x, y, z] = cab[0], g = [[x, y, z], [x * 1.1, y * .5, z * 1.12], [x * 1.05, .02, z * 1.25], [x * .6, .02, z * 1.5]]; F.path(g, .022, 0x1c211a, 0); F.box(x * .6 - .04, x * .6 + .04, 0, .05, z * 1.5 - .09, z * 1.5, { c: 0x2c3a33, ink: .008 }); }
-    for (let i = 0; i < n; i++) { const p = cab[i * 6 + 3]; L.add(p[0] * 1.03, p[1], p[2] * 1.03, i, bs, !(o.dead || []).includes(i)); } acts.out = { time: 1.1, move(k, p) { if (!p.bulbs.userData.set) L.start(p); L.at.forEach((b, i) => L.set(p, i, b.first && k <= (i + .5) / n ? 1 : 0)); } }; }
+    for (let i = 0; i < n; i++) { const p = cab[i * 6 + 3]; const g = 1 + .07 / Math.hypot(p[0], p[2]); L.add(p[0] * g, p[1], p[2] * g, i, bs, !(o.dead || []).includes(i)); } acts.out = { time: 1.1, move(k, p) { if (!p.bulbs.userData.set) L.start(p); L.at.forEach((b, i) => L.set(p, i, b.first && k <= (i + .5) / n ? 1 : 0)); } }; }
   P.round(0, 0, H * .07, 0, H * .5); P.round(0, 0, W * .6, H * .12, H * .5); P.spot('top', [0, H, 0], [0, 0, 0], 'tree');
   if (S && !far) acts.bump = { time: 1.5, move(k, p) { const w = Math.sin(k * 26) * (1 - k) ** 2 * .07; p.tree.rotation.set(w * .6, 0, w); // the snow lets go from the top down, slides out, drops and is gone in the heap at the foot. SOUND: branches creak, soft thump of snow
       S.forEach((_, i) => { const g = p['snow' + i], d = clamp((k - .06 - (2 - i) * .09) / .42), y = H * (.1 + i * .27); g.position.set(0, -d * d * y * 1.05, 0); g.scale.set(1 + d * .28, 1 - d * .55, 1 + d * .28); g.rotation.y = d * .3; g.visible = d < 1; }); const h = smooth((k - .3) / .4); p.ground.scale.set(1 + h * .75, 1 + h * 1.3, 1 + h * .75); } };

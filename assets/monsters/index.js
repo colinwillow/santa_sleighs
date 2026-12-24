@@ -1,6 +1,8 @@
 // The monsters: harmless things that are not. One file each; what they share is in rig.js (movement), skin.js (few draws), shapes.js.
 import { present } from './present.js';
 import { snowman } from './snowman.js';
+import { tree } from './tree.js';
+import { snake } from './snake.js';
 const tags = ['monster'];
 export default {
   title: 'Monsters',
@@ -11,5 +13,11 @@ export default {
     { id: 'present_small', name: 'Present spider, small', tags, size: [.8, .55, .8], build: present({ paper: 'red', seed: 4, w: .62, d: .62, size: .5, legs: 6, bow: 1.25, snow: 0 }) },
     { id: 'snowman', name: 'Snowman', tags, size: [4, 6.2, 3], build: snowman({ seed: 1 }) },
     { id: 'snowman_green', name: 'Snowman, smaller, green', tags, size: [3, 4.6, 2.2], build: snowman({ seed: 6, scarf: 0x5d7a4e, size: .74 }) },
+    { id: 'tree', name: 'Christmas tree', tags, size: [2.8, 4, 2.8], build: tree({ seed: 1 }) },
+    { id: 'tree_dry', name: 'Christmas tree (thrown out)', tags, size: [2.6, 3.7, 2.6], build: tree({ seed: 4, needles: 'dry', snow: .25, baubles: 4, size: .92, lean: .5, wide: .88 }) },
+    { id: 'tree_small', name: 'Christmas tree (small)', tags, size: [1.9, 2.5, 1.9], build: tree({ seed: 7, needles: 'blue', size: .62, legs: 4, wide: 1.1, baubles: 6 }) },
+    { id: 'snake', name: 'String of bulbs', tags, size: [2, 1.4, 2], build: snake({ seed: 1 }) },
+    { id: 'snake_green', name: 'String of bulbs (green wire)', tags, size: [2, 1.4, 2], build: snake({ seed: 5, set: 'green', bulb: .17, size: .85 }) },
+    { id: 'snake_red', name: 'String of bulbs (long, red)', tags, size: [2.5, 1.7, 2.5], build: snake({ seed: 9, set: 'red', bulb: .24, size: 1.2 }) },
   ],
 };

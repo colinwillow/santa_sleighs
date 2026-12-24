@@ -4,6 +4,11 @@ import { narrow } from './narrow.js';
 import { bungalow } from './bungalow.js';
 import { tower } from './tower.js';
 import { trailer } from './trailer.js';
+import { stairhouse } from './stairs.js';
+import { lights } from './lights.js';
+import { shop } from './shop.js';
+import { garage } from './garage.js';
+import { hall } from './hall.js';
 export default {
   title: 'Houses', plates: 'plates.webp',
   items: [
@@ -19,5 +24,20 @@ export default {
     { id: 'trailer', name: 'Trailer home', tags: ['house', 'opens', 'awning rolls up'], size: [7.4, 5.2, 4.6], build: trailer },
     { id: 'trailer_night', name: 'Trailer, moved out', tags: ['house'], size: [7.4, 5.2, 4.6], build: (P, o) => trailer(P, { wall: 0xa8b0a0, band: 0x3f6b66, lights: false, snow: 1.4, number: 66, seed: 12, chimney: 'tin', ...o }) },
     { id: 'trailer_far', name: 'Trailer, far away', tags: ['house', 'far'], size: [7.4, 5.2, 4.6], build: (P, o) => trailer(P, { far: true, ...o }) },
+    { id: 'stairs', name: 'Two storeys, outside staircase', tags: ['house', 'opens', 'climb'], size: [7, 8.3, 7], build: stairhouse },
+    { id: 'stairs_night', name: 'Two storeys, half given up', tags: ['house'], size: [7, 8.3, 7], build: (P, o) => stairhouse(P, { wall: WALLS.clay, lights: false, snow: 1.35, number: 52, seed: 15, ...o }) },
+    { id: 'stairs_far', name: 'Two storeys, far away', tags: ['house', 'far'], size: [7, 8.3, 7], build: (P, o) => stairhouse(P, { far: true, ...o }) },
+    { id: 'lights', name: 'Far too many lights', tags: ['house', 'opens', 'power fails in waves'], size: [8.4, 8, 8], build: lights },
+    { id: 'lights_night', name: 'Too many lights, bill not paid', tags: ['house'], size: [8.4, 8, 8], build: (P, o) => lights(P, { wall: WALLS.sage, lights: false, snow: 1.2, number: 101, seed: 19, ...o }) },
+    { id: 'lights_far', name: 'Too many lights, far away', tags: ['house', 'far'], size: [8.4, 8, 8], build: (P, o) => lights(P, { far: true, ...o }) },
+    { id: 'shop', name: 'Corner shop with the teapot', tags: ['house', 'opens', 'teapot smokes'], size: [7.4, 8.4, 7], build: shop },
+    { id: 'shop_night', name: 'Corner shop with the teapot, shut', tags: ['house'], size: [7.4, 8.4, 7], build: (P, o) => shop(P, { lights: false, wall: WALLS.clay, seed: 5, snow: 1.3, ...o }) },
+    { id: 'shop_far', name: 'Corner shop with the teapot, far away', tags: ['house', 'far'], size: [7.4, 8.4, 7], build: (P, o) => shop(P, { far: true, ...o }) },
+    { id: 'garage', name: 'Garage, something under a cover', tags: ['house', 'opens', 'door rolls up'], size: [6, 5, 7], build: garage },
+    { id: 'garage_night', name: 'Garage, something under a cover, shut', tags: ['house'], size: [6, 5, 7], build: (P, o) => garage(P, { lights: false, wall: WALLS.sage, seed: 9, snow: 1.3, ...o }) },
+    { id: 'garage_far', name: 'Garage, something under a cover, far away', tags: ['house', 'far'], size: [6, 5, 7], build: (P, o) => garage(P, { far: true, ...o }) },
+    { id: 'hall', name: 'Church hall with the wrong clock', tags: ['house', 'opens', 'bell rings'], size: [8, 11, 10], build: hall },
+    { id: 'hall_night', name: 'Church hall with the wrong clock, shut', tags: ['house'], size: [8, 11, 10], build: (P, o) => hall(P, { lights: false, wall: WALLS.sage, seed: 23, snow: 1.3, ...o }) },
+    { id: 'hall_far', name: 'Church hall with the wrong clock, far away', tags: ['house', 'far'], size: [8, 11, 10], build: (P, o) => hall(P, { far: true, ...o }) },
   ],
 };
