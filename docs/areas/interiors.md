@@ -37,6 +37,14 @@ Pale boards with raised nails creak; rugs, hearth and dark boards don't. Straigh
 The oven stands open with a burnt tray in it and is the only big light; shut it (OVEN) and the room falls into moonlight. The dough got out of its bowl: it breathes, and when poked it swells and burps. Four towers of pans fall when bumped (or run past). Five gingerbread men flee over the stool, through the flour and into a mouse hole when you come near. Tipped tiles clack. The owl jar's eyes are the noise meter. The way in is the oven.
 Not built: the wall round the mouse hole is marked as a `mouth` but does not break yet.
 
+## CHRISTMAS EVE DINNER, the idea (live: the third house)
+Kitchen and dining room under one roof, 16 x 13 m, the living room's shell and hearth so the chimney trip fits it (`_lib/hearth.js` is shared by both). 114k triangles with 85k of them outlined, 4 draws, about 2.5 MB of textures of its own on LOW.
+- FILL: one small parcel hops out of the fire onto every plate. Take the long table or the worktable and everything on it comes down.
+- **The secret**: the low cupboard beside the front door has a light in the crack. Stand near it slowly while the house is quiet: its doors open, the mice have Christmas too (+25 cookies, once). Noise shuts it. Table `MOUSE`.
+- `spots.seats` = seven seats (height, turn) for Colin's family. Alarm: 10 s to get out, as in the living room.
+- Game (`05zz_chimhouse.js`): `CHHT.dinner`, `chhDinner`, house `CHH.A[2]` (`own: true`), room 30 m over the other one; `JAX.chh.dinner()` = onto its roof. Heroes are lit once and follow `CHH.light.u` = the room they are in (`actorLight` `share.room`). Another room under a chimney: `make({ room: itsMake })` in chimney/index.js.
+- `_lib/tableware.js`: table, chairs, high chair, places, goose, pudding, pie, candelabra, cooling cookies, kettle, candle wheel, pantry, pegs, shelf, mousehouse. Props: int-feasttable, -mousehouse, -coolingrack, -cartwheel, -pantry.
+
 ## THE ATTIC, the idea
 One storm lantern stands on the floor at the back. Nine wooden soldiers march round a drumming bear, and their shadows walk as giants across the far gable. Stand in their way or make a noise: they stop, turn their heads and salute. When the house wakes, everybody falls down and plays dead until the hatch shuts again. Jack is the alarm: he pops when you pass faster than 1.2 m/s, creep and he stays shut. Run into a soldier and he falls over. The way in is the soot door in the chimney stack.
 
@@ -102,7 +110,8 @@ Colin: "a grappling hook where the line is Christmas lights". The thing: `pieces
 - The finder feels the ground outwards along seven bearings, one a frame (about 0.4 ms headless): first edge 2.1 to 13 m up, or level with a gap between = a swing. Needs free sight and room to stand.
 - Off while he carries something (`HANDS.carrying`), rides, is down, or is indoors. The string hangs for 9 s; online the others see it (`grp` event).
 - LESSON: anything drawn in world metres from a root at 0, 0, 0 is hidden by the far cull (12f) unless its geometry carries city-sized bounds.
-- NOT there yet: allies riding the hanging string, hooking small enemies, trees and chimneys as their own targets.
+- ENEMIES (`GRPT.foe`): one straight ahead, nearer than the roof, 4 to 15 m off gets the star instead (red), never while he looks up. Small = reeled to his feet, wrapped in the lit string and dazed for 2.2 s (`G.dorm`, so he can grab it). Big (over 2.3 m or wide), or moved by another phone = Santa flies to it and kicks. The star's touch area is 68 px, drawn 46.
+- NOT there yet: allies riding the hanging string, trees and chimneys as their own targets.
 
 ## THE CRACKER JUMP (Dec 24, live + showroom move CRACKER in `int-grapple`)
 `_lib/cracker.js` (two torn halves, four paper crowns, a twist of streamers, confetti), in the game a thing of THE SACK's wheel (`skAdd('cracker')`, 12q; also lies in the streets, odds 2). Numbers: `CRKT` in 05zzb_grapple.

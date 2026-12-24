@@ -66,7 +66,7 @@ export async function make(ctx = {}) {
   function floatIt() { mode = 'FLOAT'; const e = [[.05, () => { puff(8, 0, 0, .45); }], [.42, () => cloth.ripple(2.2, 1, 12)], [1.05, () => jing(2)], [1.62, () => { spinV = 3; }], [6.5, () => { cloth.ripple(-.5, 0, 12); }], [rider ? 7.95 : 7.15, () => { puff(12, 0, 0, .4); cloth.ripple(2, 0, 7); jing(5); mode = ''; }]];
     sc.run('FLOAT', { squash: [0, .3, .18], float: [.3, .75, 1, swing] }, e, rider ? 8.7 : 7.6); sc.stage = 0; e.length;
     fl = { t: 0 }; }
-  let fl = null; const rider = !!ctx.rider;
+  let fl = null, aloft = false; const rider = !!ctx.rider;
   /* with Santa under it: high enough for his feet, waits for him, carries him up, sinks till he stands, then comes down by itself */
   const RL = [[0, 0], [.55, 0], [1.5, 2.5], [2.1, 2.5], [2.9, 3.05], [5.6, 2.47], [5.95, 2.6], [7.9, 0], [99, 0]], rideLift = x => { let i = 0; while (x >= RL[i + 1][0]) i++; const [a, u] = RL[i], [b, v] = RL[i + 1]; return u + (v - u) * soft((x - a) / (b - a)); };
   /* the float has its own clock: fill, rise, fan drops, blades open, bar drops, sinks slowly, folds, lands */
@@ -81,7 +81,8 @@ export async function make(ctx = {}) {
   const Q1 = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, .35, Math.PI / 2)), QG = i => i === 2 ? Q1 : new THREE.Quaternion().setFromEuler(new THREE.Euler(0, .6 - i, i * .35)); function park(i) { B['g' + i].position.set(...SPOT[i]); B['g' + i].quaternion.copy(QG(i)); }
 
   function tick(dt) { t += dt; const was = sc.cur; sc.tick(dt); if (was && !sc.cur && after) { const f = after; after = null; f(); }
-    if (fl) { fl.t += dt; const x = fl.t; const R = rider ? 1.1 : 0; p.float = env(x, .3, .8, 6.6 + R, 7.3 + R); p.squash = .18 * env(x, 0, .25, .3, .5) + .16 * env(x, 7.0 + R, 7.12 + R, 7.15 + R, 7.5 + R); p.lift = rider ? rideLift(x) : 1.12 * soft(clamp((x - .55) / .9)) * (1 - clamp((x - 2.6) / 4.35) ** 1.25); p.fan = env(x, 1.0, 1.35, 4.9 + R, 5.4 + R); p.blades = env(x, 1.35, 1.65, 4.6 + R, 4.85 + R); p.bar = env(x, 1.1, 1.5, 4.3 + 1.5 * R, 4.9 + 1.5 * R); p.lx = Math.sin(x * 1.5) * .06 * p.float; p.lz = Math.sin(x * 1.1 + 1) * .04 * p.float; spinV += ((x > 1.6 && x < 4.4 + R ? 24 : 0) - spinV) * (1 - Math.exp(-2.2 * dt)); if (x > 7.6 + R) { fl = null; Object.assign(p, REST); mode = ''; } } else spinV *= Math.exp(-3 * dt);
+    if (aloft) { p.float = p.fan = p.blades = p.bar = 1; p.lift = 3; spinV += (26 - spinV) * (1 - Math.exp(-5 * dt)); }
+    else if (fl) { fl.t += dt; const x = fl.t; const R = rider ? 1.1 : 0; p.float = env(x, .3, .8, 6.6 + R, 7.3 + R); p.squash = .18 * env(x, 0, .25, .3, .5) + .16 * env(x, 7.0 + R, 7.12 + R, 7.15 + R, 7.5 + R); p.lift = rider ? rideLift(x) : 1.12 * soft(clamp((x - .55) / .9)) * (1 - clamp((x - 2.6) / 4.35) ** 1.25); p.fan = env(x, 1.0, 1.35, 4.9 + R, 5.4 + R); p.blades = env(x, 1.35, 1.65, 4.6 + R, 4.85 + R); p.bar = env(x, 1.1, 1.5, 4.3 + 1.5 * R, 4.9 + 1.5 * R); p.lx = Math.sin(x * 1.5) * .06 * p.float; p.lz = Math.sin(x * 1.1 + 1) * .04 * p.float; spinV += ((x > 1.6 && x < 4.4 + R ? 24 : 0) - spinV) * (1 - Math.exp(-2.2 * dt)); if (x > 7.6 + R) { fl = null; Object.assign(p, REST); mode = ''; } } else spinV *= Math.exp(-3 * dt);
     const w = cloth.w, s = clamp(1 - p.open - p.float - p.tall - p.gape, -.4, 1.4); w.sit = s; w.open = p.open; w.float = p.float; w.tall = p.tall; w.gape = p.gape; cloth.lean[0] = p.lx; cloth.lean[1] = p.lz; cloth.squash = p.squash; cloth.twist = p.twist; bob = p.float * Math.sin(t * 2.1) * .025; cloth.lift = Math.max(0, p.lift + bob * clamp(p.lift * 4));
     cloth.bulge = lumps.map(l => { l.t += dt; const k = clamp(l.t / l.life); return { a: l.a, j: l.j0 + (l.j1 - l.j0) * k, k: l.k * Math.sin(k * Math.PI) }; }); lumps = lumps.filter(l => l.t < l.life);
     if (!sc.cur && !fl) { fidget -= dt; if (fidget < 0) { fidget = rnd(2.4, 4.5); const a = rnd(-.9, .9), q = (a + TAU) % TAU; lump(q, 4, rnd(5, 8), .09, .5); cloth.push([Math.sin(a) * .45, .35, Math.cos(a) * .45], [Math.sin(a) * 1.1, .3, Math.cos(a) * 1.1], .2); } }
@@ -106,6 +107,8 @@ export async function make(ctx = {}) {
   const api = { root: rig.root, rig, moves: ['OPEN', 'PULL OUT', 'FLOAT', 'GULP'],
     play(m) { if (m === 'GULP') { gifts = [0, 0, 0]; next = 0; } calm(); if (m === 'OPEN') openIt(); else if (m === 'PULL OUT') pull(); else if (m === 'FLOAT') floatIt(); else gulp(); }, tick,
     hit(pt, dir, power = 1) { const d = dir || { x: 0, y: 0, z: -1 }, h = Math.min(.75, Math.max(.2, pt ? pt.y : .4)) + cloth.lift; cloth.push([-d.x * .42, h, -d.z * .42], [d.x * 5.5 * power, .6, d.z * 5.5 * power], .3); jing(5 * power); for (let i = 0; i < 4; i++) puffs.put([-d.x * .45 + rnd(-.1, .1), h, -d.z * .45 + rnd(-.1, .1)], [-d.x + rnd(-.6, .6), rnd(.3, 1.1), -d.z + rnd(-.6, .6)], { life: rnd(.3, .6), k: .6 }); if (++hits % 5 === 0 && !sc.cur && !fl) { mode = 'BURP'; g0 = [-d.x * .7, -d.z * .7]; burp(); } },
-    /* for the game: what Santa's hands hold while it carries him */
+    /* for the game: already full, in the air, 3 m over its own floor; the game puts the bar where his fist is. sway = how it leans behind him */
+    fly(on) { if (on === aloft) return; calm(); aloft = on; if (on) { p.float = p.fan = p.blades = p.bar = 1; p.lift = 3; for (let i = 0; i < 24; i++) tick(1 / 30); cloth.ripple(2.2, 1, 12); jing(4); } }, sway(x, z) { p.lx = x; p.lz = z; },
+    /* what Santa's hands hold while it carries him */
     get handle() { return B.bar.position; }, get bar() { return B.bar; }, get flight() { return fl ? fl.t : -1; }, get lift() { return cloth.lift; }, solids: [{ min: [-.45, 0, -.45], max: [.45, .8, .45] }], dispose() { rig.dispose(); cloth.dispose(); } };
   tick(0); return api; }

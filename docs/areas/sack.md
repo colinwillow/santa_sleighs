@@ -104,3 +104,11 @@ Present bomb, ornament cluster, wreath net, snowman kit: pieces in `pieces/sack/
 - **guard**: a bodyguard with an ice shield and a gold star over his hat (so he is not taken for an enemy), 25 s or 16 hits, stays by his owner, punches what comes near.
 Checked in the game headless: each one opens, hurts or holds, and goes away; pictures in `images/feedback/push/sack/ingame_4.webp` (last pictures: look PAINTED), models in `four_more.webp`.
 Not checked: a real phone, sound by ear, two phones, frame rate. Triangles HIGH 8.6k to 12.8k (over the 8k guide), LOW 2.5k to 4k (snowman over the 3k guide).
+
+## The bag float, live (src/12qd_bagfloat.js)
+Jump, keep jump held: once his rise slows and he is 1.1 m up, the bag fills over his head and carries him: 1.7 to 1.9 m/s down, steered with the stick, as long as the hold lasts. His left fist holds the bar (IK over the hanging clip), the right hand keeps the gun. It replaces the jet-feet hover on the same hold (wrap of `bootTick`); skates, jetpack, grapple, cracker and vehicles come first. Perf PLAYER & MOVES: BAG FLOAT (`santa.bagfloat`), default ON; OFF = the jet feet. Numbers in `BGF`, debug `JAX.bag`. Others online see the bag over him (event `bgf`).
+Checked in the game headless: slow fall, steering, letting go, landing, OFF. Picture: `images/feedback/push/sack/bag_float_live.webp`. Not checked: phone thumb hold, two phones, jumping off the sleigh, sound by ear.
+
+## The picker (12q_sack.js, replaces the wheel of all things)
+Hold the grenade button: what he CARRIES comes up, at most 8 kinds (jug included), each cell 58 px. Lying phone: two arcs left of the button; upright: two rows under it. Last used first. Slide to one and let go; a quick tap throws the current one. Numbers in `SACK` (cell, show, ring, n = what he starts with: 2 red, a wall, a trampoline).
+Street presents fill it. With 7 kinds beside the jug a present gives more of something he has. The whole list for testing is in the settings card (a tap = a full stock in his hand). ENDLESS SACK (`santa.sackall2`) is OFF by default now; the old key `santa.sackall` is no longer read. Dragging down in the picker no longer opens the old bomb options.

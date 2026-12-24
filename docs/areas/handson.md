@@ -61,10 +61,10 @@ A part of an enemy near him becomes a thing that is still stuck on; the same GRA
 
 ### Shoulder carry, first touch, door kick
 - Things from 12 kg (times the character's strength) whose middle side is under 72 cm go up on the shoulder about half a second after the lift; one arm holds them, the view is free, he walks a little faster. Aim, throw and put down
-  bring them back in front first. If one arm does not really reach round it, both arms keep it: the elves carry the crate in front and the cocoa keg on the shoulder. Numbers: `TUNE.sho`. An object can say `carry: 'hug'` to never go up.
+  bring them back in front first. If one arm does not really reach round it, both arms keep it (`TUNE.sho.cost`; crate, keg and boulder pass for Santa and both elves). Numbers: `TUNE.sho`. An object can say `carry: 'hug'` to never go up.
 - First touch: palm on the skin within 1 cm for all test things (the snow boulder was 5 cm off). `TUNE.slack`.
 - Kick: the hips follow when the kicking leg is too short, so the right boot lands on the door as well (it stopped 18 cm short). Within about 1 cm.
 - The cocoa keg now lies in the streets too.
+- Checked on the new stocky Santa (test room and game use `santa_stocky.glb`; 'Santa, old body' stays in the test room): all ten test things and both boots, palms within 1 cm, the big crate's first push touch 2 cm. The body is measured from the skin, so `santa_body.json` is not needed.
 
 ## Next
-- `Body` is measured once per character: if STOCKY BODY becomes the default, check the holds again.
