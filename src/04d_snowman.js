@@ -13,10 +13,12 @@ const SNOW = {
   on: (() => { try { return localStorage.getItem('santa.snowman') !== '0'; } catch (e) { return true; } })(),
   file: './models/enemies/snowman_game.glb', /* a light copy of his snowman.glb: half the triangles, his 13 enemy clips, a 1k picture (tools/snowman_light.mjs) */ scale: 1, glb: null, clips: null,
   r: .62, h: 2.15, cy: 1.1,                                   /* his hit volume (the mech: .55 / 1.55 / .85) */
-  walk: .3, run: 2.4, fade: 8,                                /* speed (m/s) where walk / run take over; clip blend rate */
-  clip: { idle: 'e_idle', walk: 'e_walk', run: 'e_run', scoop: 'e_scoop', throw: 'e_throw', punch: 'e_punch', swipe: 'e_swipe', hit: 'e_hit', hitback: 'hitback', look: 'e_look', stumble: 'e_stumble', roar: 'e_roar', die: 'e_die' },
-  throwK: 1.4, punchK: 1.2, cocked: .42, scoopShare: .5,      /* one-shot speeds; the throw's cocked frame (share of the clip); the scoop's share of the wind-up */
-  ball: { r: .17, col: 0xf4f8ff, splat: MEMSAFE.low ? 7 : 14 }, dieHold: .5, roarT: 2.0,   /* the snowball; s the corpse lies after e_die before it bursts; the roar cut to roarT s (the clip is 5.4) */
+  walk: .3, run: 1.7, fade: 8, stride: { walk: .8, run: 1.33 },   /* speed (m/s) where walk / run take over; clip blend rate; the ground speed his feet cover in each clip at normal pace (measured): the clip runs as fast as he moves, so they don't slide */
+  in: 26, out: 10,                                            /* blend rates of a one-shot move */
+  /* the moves, in clip seconds: from = where it starts (the slow beginning left out), hit = the fist lands / the ball leaves, to = blended out from here; k = speed */
+  move: { throw: { from: .13, hit: .88, to: 1.7 }, punch: { from: 0, hit: .31, to: 1, k: 1.2 }, swipe: { from: .74, hit: 1.34, to: 2.2, k: 1.45 }, hit: { from: .08, to: 1.05, k: 1.6 }, roar: { from: .95, to: 2.75, k: 1.15 }, die: { from: .58, to: 2.7, k: 1.4 } }, reach: .45,
+  clip: { idle: 'e_idle', walk: 'e_walk', run: 'e_run', throw: 'e_throw', punch: 'e_punch', swipe: 'e_swipe', hit: 'e_hit', look: 'e_look', stumble: 'e_stumble', roar: 'e_roar', die: 'e_die' },
+  ball: { r: .17, col: 0xf4f8ff, splat: MEMSAFE.low ? 7 : 14 }, dieHold: .35,   /* the snowball; s the corpse lies after e_die before it bursts */
   burst: { chunks: MEMSAFE.low ? 14 : 26, size: .16, puffs: MEMSAFE.low ? 10 : 26, col: 0xf2f6ff },
   cullPad: 1.35, animFar: 45, animHalf: 20,                    /* perf: no animation past animFar m, every other frame past animHalf m */
   /* (b215, his phone: 12-24 fps in the city at the start) LOD: past lodR m he is a cheap merged stand-in (~1k tris, no skinning, no shadow) instead of
@@ -38,25 +40,25 @@ function snowSkin(G) { const m = skClone(SNOW.glb.scene); m.scale.setScalar(SNOW
   const shotO = new THREE.Object3D(); G.m.add(shotO);
   G.snow = { m, mixer, A, w: { idle: 1 }, hand, once: null, onceT: 0, wind0: 0, lunge0: 0, flinch0: 0, q0: null, seen: false, punchN: 0, hold: false, shotO };
   G.rig = null; G.body = m; G.mech = true; G.r = SNOW.r; G.h = SNOW.h; G.cy = SNOW.cy; G.scd = G.scd || rand(...MECH2.shot.cd); }
-function snowOnce(S, k, ts, w = 1) { const a = S.A[k]; if (!a) return false; if (S.once && S.once !== k && S.A[S.once]) S.A[S.once].setEffectiveWeight(0); a.reset(); a.timeScale = ts || 1; a.setEffectiveWeight(w); a.play(); S.once = k; S.onceW = w; S.onceT = a.getClip().duration / (ts || 1); return true; }
-function snowPose(G, sp, dt) { const S = G.snow; if (!S) return; const W = G.wind || 0, wind = MECH2.shot.wind;
-  /* the shot: scoop for the first share of the wind-up, then the throw up to its cocked frame, HELD (until the shot leaves: snowRelease) */
-  if (W > 0 && !(S.wind0 > 0)) { const sc = S.A.scoop; if (sc) snowOnce(S, 'scoop', sc.getClip().duration / Math.max(.15, wind * SNOW.scoopShare)); else S.phase = 'cock'; S.phase = sc ? 'scoop' : 'cock'; }
-  if (W > 0 && S.phase === 'scoop' && (S.once !== 'scoop' || S.onceT <= .02)) S.phase = 'cock';
-  if (W > 0 && S.phase === 'cock') { S.phase = 'held'; const t = S.A.throw; if (t) { const D = t.getClip().duration, left = Math.max(.08, W); snowOnce(S, 'throw', (D * SNOW.cocked) / left); S.onceT = 1e9; S.cockAt = D * SNOW.cocked; } }
-  if (S.phase === 'held' && S.A.throw && S.A.throw.time >= (S.cockAt || 0)) { S.A.throw.time = S.cockAt; S.A.throw.timeScale = 0; }
-  if (W <= 0 && S.wind0 > 0 && S.phase !== 'released') snowRelease(G); S.wind0 = W;
-  /* the shove: punch / swipe in turn */
-  const lu = G.lunge || 0; if (lu > .05 && !(S.lunge0 > .05) && !(W > 0)) snowOnce(S, (S.punchN++ % 2) && S.A.swipe ? 'swipe' : 'punch', SNOW.punchK); S.lunge0 = lu;
-  /* a flinch: from behind = hitback, else e_hit (never over the throw) */
-  const fl = G.flinch || 0; if (fl > .9 && !(S.flinch0 > .9) && !(W > 0) && S.once !== 'punch' && S.once !== 'swipe') { const fd = Math.atan2(Math.sin(G.flinchDir || 0), Math.cos(G.flinchDir || 0)); snowOnce(S, Math.abs(fd) < .9 && S.A.hitback ? 'hitback' : 'hit', 1.3); } S.flinch0 = fl;
+function snowOnce(S, k, ts, w = 1) { const a = S.A[k]; if (!a) return false; const M = SNOW.move[k]; ts = ts || (M && M.k) || 1; a.reset(); a.time = M ? M.from : 0; a.timeScale = ts; a.play(); S.ow ||= {}; S.ow[k] ||= 0; a.setEffectiveWeight(S.ow[k]); S.once = k; S.onceW = w; S.onceT = (M ? M.to - M.from : a.getClip().duration) / ts; return true; }
+/* he stands still for a move done with the whole body: his feet stay where they are */
+const snowPlant = G => { const S = G.snow; return !!S && (G.wind > 0 || S.strike > 0 || !!S.once && SNOW.move[S.once] && S.onceT > .2); };
+/* THE PUNCH LANDS WHEN THE FIST DOES: in reach he swings first (punch and swipe in turn); true = the fist is there now and Santa still is too. A hit on him breaks the swing off */
+function snowStrike(G, dt, d, can) { const S = G.snow; if (S.strike > 0) { S.strike -= dt; return S.strike <= 0 && d < GOLEM.reach + SNOW.reach && Math.abs(player.pos.y - G.pos.y) < 1.4 && !player.kd; }
+  if (!can || G.wind > 0 || S.once === 'hit') return false; const k = S.punchN++ % 2 && S.A.swipe ? 'swipe' : 'punch', M = SNOW.move[k]; if (!snowOnce(S, k)) return true; S.strike = (M.hit - M.from) / M.k; G.cd = GOLEM.cd; try { sfxSet('whoosh', .3, .7, .85, G.pos.clone()); } catch (e) {} return false; }
+function snowPose(G, sp, dt) { const S = G.snow; if (!S) return; const W = G.wind || 0, wind = MECH2.shot.wind, M = SNOW.move;
+  /* the shot: one throw, timed so that the arm is out as the ball leaves; the ball is in his hand until then */
+  if (W > 0 && !(S.wind0 > 0)) { snowOnce(S, 'throw', (M.throw.hit - M.throw.from) / wind); if (!S.ball) { S.ball = new THREE.Mesh(snowBallGeo(), _sbMat); S.ball.position.set(-.05, -.4, .25); S.shotO.add(S.ball); } } S.wind0 = W; if (S.ball) S.ball.visible = W > 0;
+  /* a hit on him: any NEW one (the old test missed them all under 32 frames a second); never over the throw */
+  const fl = G.flinch || 0; if (fl > S.flinch0 + .001 && !(W > 0) && (S.once !== 'hit' || S.onceT < .3)) { S.strike = 0; snowOnce(S, 'hit'); } S.flinch0 = fl;
   /* first sight: a roar; the quirks */
-  if (G.state === 'chase' && !S.seen) { S.seen = true; if (!S.once && snowOnce(S, 'roar', 1.15)) S.onceT = Math.min(S.onceT, SNOW.roarT); } else if (G.state !== 'chase' && G.state !== 'attack') S.seen = false;
+  if (G.state === 'chase' && !S.seen) { S.seen = true; if (!S.once) snowOnce(S, 'roar'); } else if (G.state !== 'chase' && G.state !== 'attack') S.seen = false;
   const q = G.q && G.q.k; if (q && q !== S.q0 && !S.once) { const ok = q === 'look' ? snowOnce(S, 'look', 1) : q === 'scan' ? snowOnce(S, 'look', 1.2, .55) : q === 'stumble' ? snowOnce(S, 'stumble', 1.25) : false; if (ok && q !== 'stumble') S.onceT = Math.min(S.onceT, (G.q.T || 2) + .2); } S.q0 = q;   /* e_look is 11 s: cut to the quirk's own length */
-  if (S.once) { S.onceT -= dt; if (S.onceT <= 0) { const a = S.A[S.once]; if (a) a.setEffectiveWeight(0); S.once = null; S.phase = S.phase === 'scoop' && (G.wind || 0) > 0 ? 'cock' : null; } }
-  const loop = sp > SNOW.run ? 'run' : sp > SNOW.walk ? 'walk' : 'idle', k = 1 - Math.exp(-SNOW.fade * dt), oneW = S.once ? (S.onceW ?? 1) : 0;
+  if (S.once && (S.onceT -= dt) <= 0) S.once = null;
+  let sum = 0; if (S.ow) for (const n in S.ow) { const on = n === S.once; if (!on && !S.ow[n]) continue; S.ow[n] += ((on ? S.onceW : 0) - S.ow[n]) * (1 - Math.exp(-(on ? SNOW.in : SNOW.out) * dt)); if (!on && S.ow[n] < .01) S.ow[n] = 0; S.A[n].setEffectiveWeight(S.ow[n]); sum += S.ow[n]; }
+  const loop = sp > SNOW.run - (S.loop === 'run' ? .3 : 0) ? 'run' : sp > SNOW.walk ? 'walk' : 'idle', k = 1 - Math.exp(-SNOW.fade * dt), oneW = Math.min(1, sum); S.loop = loop;
   for (const n of ['idle', 'walk', 'run']) { const a = S.A[n]; if (!a) continue; S.w[n] = (S.w[n] || 0) + ((n === loop ? 1 : 0) - (S.w[n] || 0)) * k; a.setEffectiveWeight(S.w[n] * (1 - oneW)); }
-  if (S.A.walk) S.A.walk.timeScale = clamp(sp / 1.2, .6, 1.6); if (S.A.run) S.A.run.timeScale = clamp(sp / 3.5, .7, 1.4);
+  if (S.A.walk) S.A.walk.timeScale = clamp(sp / SNOW.stride.walk, .6, 2.1); if (S.A.run) S.A.run.timeScale = clamp(sp / SNOW.stride.run, .9, 2.3);
   const dd = G.pos.distanceTo(player.pos); try { snowLod(G, dd); } catch (e) {} S.acc = (S.acc || 0) + dt; if (dd > SNOW.animFar || S.far) return;   /* (b215) a far stand-in needs no animation */ if (dd > SNOW.animHalf && (S.skip = !S.skip)) return; S.mixer.update(S.acc); S.acc = 0; }
 /* ---- (b215) THE FAR STAND-IN: one merged, vertex-coloured mesh (his silhouette: the squat snow body, head, top hat + red band, red scarf, fists, feet) */
 let _snLodGeo = null, _snLodMat = null;
@@ -74,13 +76,13 @@ function snowLod(G, dd) { const S = G.snow; if (!S) return; if (!SNOW.lod) { if 
   if (!S.lodM) { const g = snowLodGeo(); S.lodM = new THREE.Mesh(g, _snLodMat); S.lodM.castShadow = false; S.lodM.visible = false; S.lodM.scale.setScalar(SNOW.scale); G.m.add(S.lodM); S.far = false; }
   const far = S.far ? dd > SNOW.lodR - SNOW.lodHyst : dd > SNOW.lodR + SNOW.lodHyst; if (far !== S.far || S.m.visible === far) { S.far = far; S.m.visible = !far; S.lodM.visible = far; }
   const sh = !far && dd < SNOW.shadowR; if (S.sh !== sh) { S.sh = sh; S.m.traverse(o => { if (o.isMesh) o.castShadow = sh; }); } }
-function snowRelease(G) { const S = G.snow; if (!S) return; S.phase = 'released'; const t = S.A.throw; if (t && S.once === 'throw') { t.timeScale = SNOW.throwK; S.onceT = (t.getClip().duration - t.time) / SNOW.throwK; } }
 // ---- THE SNOWBALL: the mech's bolt, as a ball of snow (its own list: the same speed, line, reach, damage + push on her; a splat where it lands)
 const SNOWB = [], _sbV = new THREE.Vector3(); let _sbGeo = null, _sbMat = null;
-function snowBall(B) { try { window.JAX && JAX.snow && JAX.snow.seen.balls++; } catch (e) {} if (!_sbGeo) { _sbGeo = new THREE.IcosahedronGeometry(SNOW.ball.r, 1); _sbMat = new THREE.MeshStandardMaterial({ color: SNOW.ball.col, roughness: .9, emissive: 0x1a1e26 }); }
+function snowBallGeo() { if (!_sbGeo) { _sbGeo = new THREE.IcosahedronGeometry(SNOW.ball.r, 1); _sbMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, emissive: 0xdfe4ff, emissiveIntensity: .8 }); } return _sbGeo; }
+function snowBall(B) { try { window.JAX && JAX.snow && JAX.snow.seen.balls++; } catch (e) {} snowBallGeo();
   const m = new THREE.Mesh(_sbGeo, _sbMat); m.castShadow = true; m.position.copy(B.p); scene.add(m); SNOWB.push({ p: B.p.clone(), v: B.v.clone(), t: 0, m, by: B.by }); }
 function snowSplat(p, n) { for (let i = 0; i < n; i++) puff(p.clone(), new THREE.Vector3(rand(-1, 1), rand(0, 1.4), rand(-1, 1)).multiplyScalar(rand(1, 3.5)), rand(.3, .6), .1, .4, 0xffffff, 0xdfe8ff, false, .95, 2.6, -5);
-  for (let i = 0; i < 5; i++) spawnDebris(p.x, p.y, p.z, rand(-2.5, 2.5), rand(1, 4), rand(-2.5, 2.5), SNOW.ball.col, rand(.04, .08), rand(.4, .8), 6); try { sfxSet('st_dirt', .35, .9, 1.1, p); } catch (e) {} }
+  for (let i = 0; i < 5; i++) snowLump(p.x, p.y, p.z, rand(-2.5, 2.5), rand(1, 4), rand(-2.5, 2.5), rand(.05, .1), rand(.4, .8)); try { sfxSet('st_dirt', .35, .9, 1.1, p); } catch (e) {} }
 function snowBallsTick(dt) { const P = player, SH = MECH2.shot;
   for (let i = SNOWB.length - 1; i >= 0; i--) { const B = SNOWB[i]; B.t += dt; B.p.addScaledVector(B.v, dt); B.m.position.copy(B.p); B.m.rotation.x += dt * 9; B.m.rotation.z += dt * 6;
     const hitP = B.p.distanceTo(_sbV.copy(P.pos).setY(P.pos.y + .9)) < SH.r && !P.kd, gnd = B.p.y < groundUnder(B.p.x, B.p.z, B.p.y + .5) + .05 || !!cellAt(B.p.x, B.p.y, B.p.z) || sgAt(B.p.x, B.p.z).some(S => !S.sky && B.p.x > S.min.x && B.p.x < S.max.x && B.p.y > S.min.y && B.p.y < S.max.y && B.p.z > S.min.z && B.p.z < S.max.z);
@@ -90,9 +92,9 @@ function snowBallsTick(dt) { const P = player, SH = MECH2.shot;
 // ---- THE CORPSE: e_die plays where he fell, then the snow burst
 const SNOWDEAD = [];
 function snowCorpse(G, push) { const S = G.snow; if (!S || !S.A.die) return false; G.m.updateMatrixWorld(true); const m = S.m; m.matrixWorld.decompose(m.position, m.quaternion, m.scale); scene.add(m);
-  for (const k in S.A) S.A[k].setEffectiveWeight(0); const a = S.A.die; a.reset(); a.setEffectiveWeight(1); a.play(); SNOWDEAD.push({ m, mixer: S.mixer, t: a.getClip().duration + SNOW.dieHold, push: push ? push.clone() : new THREE.Vector3() }); return true; }
+  for (const k in S.A) if (k !== 'die') S.A[k].fadeOut(.14); const a = S.A.die, M = SNOW.move.die; a.reset(); a.time = M.from; a.timeScale = M.k; a.setEffectiveWeight(1); a.fadeIn(.14); a.play(); if (S.lodM) S.lodM.visible = false; m.visible = true; SNOWDEAD.push({ m, mixer: S.mixer, t: (M.to - M.from) / M.k + SNOW.dieHold, push: push ? push.clone() : new THREE.Vector3() }); return true; }
 function snowBurst(c, push) { const B = SNOW.burst;
-  for (let i = 0; i < B.chunks; i++) spawnDebris(c.x + rand(-.4, .4), c.y + rand(-.6, .8), c.z + rand(-.4, .4), rand(-4, 4) + push.x * 3, rand(2, 7), rand(-4, 4) + push.z * 3, B.col, B.size * rand(.5, 1.4), rand(1, 1.8), 6);
+  for (let i = 0; i < B.chunks; i++) snowLump(c.x + rand(-.4, .4), c.y + rand(-.6, .8), c.z + rand(-.4, .4), rand(-4, 4) + push.x * 3, rand(2, 7), rand(-4, 4) + push.z * 3, B.size * rand(.6, 1.7), rand(1, 1.8));
   for (let i = 0; i < B.puffs; i++) puff(c.clone(), new THREE.Vector3(rand(-1, 1), rand(-.2, 1.4), rand(-1, 1)).multiplyScalar(rand(1.5, 5)), rand(.5, 1), .3, 1.1, 0xffffff, 0xdfe8ff, false, .9, 2.4, -1);
   try { sfxSet('imp_wood', .5, .5, .65, c); } catch (e) {} try { if (typeof cookieCrunch === 'function') cookieCrunch(1.6, c); } catch (e) {} }
 function snowDeadTick(dt) { for (let i = SNOWDEAD.length - 1; i >= 0; i--) { const D = SNOWDEAD[i]; D.t -= dt; D.mixer.update(dt); if (D.t > 0) continue;
@@ -102,8 +104,8 @@ setTimeout(() => {
   if (typeof golemPose === 'function') golemPose = (f => function (G, sp, dt) { if (G.snow) return snowPose(G, sp, dt); return f.apply(this, arguments); })(golemPose);
   /* the mech's shot leaves from rig.armR's fist: for him, a stand-in placed so that point is his right hand */
   if (typeof mechThink === 'function') mechThink = (f => function (G) { if (!G.snow) return f.apply(this, arguments); const S = G.snow; let w = null;
-    try { if (S.hand) { G.m.updateMatrixWorld(true); w = S.hand.getWorldPosition(new THREE.Vector3()); S.shotO.position.copy(G.m.worldToLocal(w)).sub(new THREE.Vector3(-.05, -.4, .25)); S.shotO.updateMatrixWorld(true); } } catch (e) {}
-    G.rig = { armR: S.shotO }; const n0 = mshots.length; try { return f.apply(this, arguments); } finally { G.rig = null; if (mshots.length > n0) { const B = mshots.pop(); snowBall(B); snowRelease(G); } } })(mechThink);
+    try { if (S.hand && G.wind > 0) { G.m.updateMatrixWorld(true); w = S.hand.getWorldPosition(new THREE.Vector3()); S.shotO.position.copy(G.m.worldToLocal(w)).sub(new THREE.Vector3(-.05, -.4, .25)); S.shotO.updateMatrixWorld(true); } } catch (e) {}
+    G.rig = { armR: S.shotO }; const n0 = mshots.length; try { return f.apply(this, arguments); } finally { G.rig = null; if (mshots.length > n0) { const B = mshots.pop(); snowBall(B); } } })(mechThink);
   if (typeof mechBlowApart === 'function') mechBlowApart = (f => function (G, push) { if (!G.snow) return f.apply(this, arguments); if (!snowCorpse(G, push)) snowBurst(G.pos.clone().setY(G.pos.y + 1), push || new THREE.Vector3()); })(mechBlowApart);
   if (typeof updateMechShots === 'function') updateMechShots = (f => function (dt) { const r = f.apply(this, arguments); try { snowBallsTick(dt); snowDeadTick(dt); } catch (e) { if (!SNOW.err) { SNOW.err = 1; console.warn('[snowman] tick', e); } } return r; })(updateMechShots);
   if (window.JAX) window.JAX.snow = { SNOW, SNOWB, SNOWDEAD, seen: { balls: 0 }, list: () => golems.filter(G => G.snow && G.alive).length, mechs: () => golems.filter(G => G.mech && G.alive).length };

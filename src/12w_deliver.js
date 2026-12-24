@@ -191,7 +191,7 @@ function dvBack(dt) { const P = player, show = DVF.carry && !!model && !(typeof 
   if (!DVF.m) { DVF.m = dvGiftMesh(); DVF.m.scale.setScalar(DELIVER.carryS); scene.add(DVF.m); } DVF.m.visible = show; if (!show) return;
   if (DVF.boneM !== model) { DVF.boneM = model; DVF.bone = null; model.traverse(o => { if (!DVF.bone && o.isBone && /Spine2$/.test(o.name)) DVF.bone = o; }); }
   const y = P.yaw || 0, bx = -Math.sin(y), bz = -Math.cos(y); if (DVF.bone) DVF.bone.getWorldPosition(DVF.m.position); else DVF.m.position.set(P.pos.x, P.pos.y + 1.2, P.pos.z);
-  DVF.m.position.x += bx * DELIVER.backOff; DVF.m.position.z += bz * DELIVER.backOff; DVF.m.position.y += DELIVER.backUp; DVF.m.rotation.set(.15, y, 0); }
+  DVF.m.position.x += bx * DELIVER.backOff; DVF.m.position.z += bz * DELIVER.backOff; DVF.m.position.y += DELIVER.backUp; DVF.m.rotation.set(.15, y, 0, 'YXZ'); /* turned first, then tilted: it leaned sideways whenever he faced east or west */ }
 function dvBtnEl() { if (DVF.btn) return DVF.btn; const b = document.createElement('div'); b.id = 'dvDeliver'; b.setAttribute('role', 'button'); b.setAttribute('aria-label', 'deliver the present');
   /* (Dec 20) the HUD's glass round button (the grenade button's look, 05q slDockCss), a present line icon + a tiny DELIVER, the cyan ready rim */
   try { slDockCss(); } catch (e) {} b.style.cssText = 'right:calc(env(safe-area-inset-right) + 96px);bottom:34%;display:none';

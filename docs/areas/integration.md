@@ -5,7 +5,19 @@ The game starts on LAYOUT's suburb street, and that street is the world (`src/12
 - **A spot in the world: `WORLDSPOT(id, { r })`** gives `{ x, y, z, yaw, r }` or null, on clear snow, street trees removed. Ids and numbers: table `HOMESPOTS` (arch, sleigh, fire, cutter, house1-3, chim1-3, camp1-3, free1-6). Never write old-city coordinates.
 - **Which piece is he in: `plcHere()`**: the place behind the arch, else the street. Use it instead of `PLC.cur` unless you mean only places.
 - Outside the street the land is `hmLand(x, z)`, a snow mesh that follows him.
-- **What a frame costs: `node tools/perf.mjs`** (`--top` lists the dearest functions). It measures only our script, drawing off. Compare builds with it; it says nothing about fps on a phone.
+- **What a frame costs: `node tools/perf.mjs`** (`--top` lists the dearest functions). It measures only our script, drawing off. Compare builds with it; it says nothing about fps on a phone. `bash tools/check.sh --boot` runs it with a limit (24 ms, 200 draws, 230k triangles; build 228: 41 ms, 249 to 265 draws, 319 to 329k). `NOPERF=1` leaves it out.
+- On the phone itself: `index.html?speedtest=1` (docs/areas/speedtest.md).
+
+### Handover, Dec 24 evening
+Speed on this test computer, our script per drawn frame, standing / running: 228 = 41 / 42 ms, 346 = 48 / 46, 358 (street) about 27 / 29, 379 = 16 / 16.
+**The phone's fall from 31 to 8 fps while standing still (build 354 to 357) is not explained.** On builds 356 and 358, for three minutes of standing still, these did NOT grow: script time, draws, triangles, uploads, buffers, textures, shaders, canvas size, timers, page changes. On 356 also sound nodes, and its GPU work is less than 228's. So it needs the phone: heat, memory pressure of the page, or shader building there. First ask for the speed test's screenshot, its "at the end" number shows a fall.
+Open, in this order:
+1. Shaders still built in the first seconds of play: "new house" (toon + its shadow), the mice's shadow, the chimney house's shadow. They belong in the warm-up (12h_pool).
+2. Clean-out: the old city's code behind `?city=1` (01_world buildLevel and chunks, 12n's old houses, the hub, the floor and wall in 00c), the warp grid in 03b (keep warpHit, warpBlast, warpSlam, warpMelee, wsWake as empty hooks: WEAPONS NICE builds on them), and Cyanide's look in the STD list of index.html.
+3. Areas that come and go for LAYOUT's ring (their proposal: `A.bounds`, no camera grid when `A.areas`, ctx.rest during play).
+4. Two games in one room in the new world: `tools/coop_mp.mjs` still walks to old-city places. In the old city these worked: seeing each other, a house breaking the same, pick-up and throw, the sack's trampoline, sleigh with a rider. Not tested: enemies, chimney houses.
+5. `Build.box()` in pieces/_kit/kit.js: with bevel 0 use a plain box (12 triangles instead of 28). Look at pieces that use `fit`.
+Known gaps: low over LAYOUT's far hills the sleigh flies through them (the ground there counts as flat), and coming back from a place behind the arch starts THE ROUND again.
 
 How a piece from `pieces/` gets into `src/`. Two parts do it: `src/12p_pieces.js` (loader, enemies) and `src/12pa_places.js` (places). Both load after `12o_shake`. Bring your own piece as your own new part after these two, or as one row in a table here.
 

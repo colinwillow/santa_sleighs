@@ -128,3 +128,9 @@ Waits (producer, Dec 24). Plan, nothing built: riding on the ground and pushing 
 - Switch: perf PERFORMANCE, NEAR BOXES (`santa.grid` = OFF: the old way). Remove it after a build or two.
 - Same answers: `node pieces/vehicles/_tools/grid_same.mjs` (each question asked both ways): 0 differences in about 770,000 live and 168,000 random ones. `JAX.grid.SG.chk = 1` does it live.
 - Speed, `grid_speed.mjs` (LOW, headless, old and new in turns, drawing off, CPU ms a frame): standing 11.7 -> 6.1, house being shot at 16.3 -> 7.2, flying and shooting 33.4 -> 8.9. Not measured on a phone.
+
+## The worst frames (Dec 24)
+`node pieces/vehicles/_tools/worst_frames.mjs 45 fight,flight,onoff` (LOW, real shaders and uploads, only the draw calls left out; HEAP=1 also lists who makes rubbish). It prints how many frames cost over twice the median and what each was doing.
+- A shot asked every triangle of the street, hidden ones too. `plcFirst` (12pa_places) asks blocks of 32 triangles and skips what is hidden: 2.2 -> 0.1 ms a ray, same first hit in 8,000 rays (`ray_same.mjs`). `JAX.pieces.PLR.on = false` = the old way.
+- The coal cutter is built between frames (`build(rest)`), and its shaders and the sleigh's aim ring are made one a frame beforehand: `vhWarm(...roots)` in 05q_sleigh.js, for anybody who brings something new into play. The coal lumps use the chain's surface and need no shader (`api.lumps(n)`).
+- An empty InstancedMesh is put on layer 0 mask by the game (IM0, 10_update) until it holds something: a test that fills one by hand must set `layers.mask = 1`.

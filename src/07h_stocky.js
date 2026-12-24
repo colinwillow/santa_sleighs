@@ -1,11 +1,11 @@
 // ================================================================ STOCKY BODIES (Dec 24, docs/areas/stocky.md): short round characters with clips, weights and gun stances made for THEIR shape.
-// tools/stocky/build.sh makes the files; this part only picks which file a character loads. santa.stocky in localStorage: '0' = the old body, anything else = the new one. Perf PLAYER & MOVES: STOCKY BODY.
-const STOCKY = { on: (() => { try { return localStorage.getItem('santa.stocky') !== '0'; } catch (e) { return true; } })(), rows: { santa: { file: './models/characters/santa_stocky.glb', poses: './models/characters/santa_stocky_poses.glb' },
+// tools/stocky/build.sh makes the files; this part only picks which file a character loads. OFF BY DEFAULT since Dec 24 (Colin on his phone: "he runs weird", "him shooting, everything looks kind of messed up", "it looked better as the Cyanide port"): the body, clips and gun stances of build 228 are back. santa.stocky2 = '1' = the new one, only for a look (an old saved santa.stocky no longer counts). Perf PLAYER & MOVES: STOCKY BODY.
+const STOCKY = { on: (() => { try { return localStorage.getItem('santa.stocky2') === '1'; } catch (e) { return false; } })(), rows: { santa: { file: './models/characters/santa_stocky.glb', poses: './models/characters/santa_stocky_poses.glb' },
   elf_red: { file: './models/characters/elf_red_stocky.glb', poses: './models/characters/elf_red_stocky_poses.glb' }, elf_brown: { file: './models/characters/elf_brown_stocky.glb', poses: './models/characters/elf_brown_stocky_poses.glb' } },
   lift: .75, w: 0, gun: 0, rpg: null, gift: [.62, .2, .24], gk: 0 };
 if (STOCKY.on) for (const id in STOCKY.rows) { const d = CHARS_ALL.find(c => c.id === id); if (d) for (const k in STOCKY.rows[id]) d[k] = STOCKY.rows[id][k] + '?v=' + BUILD; }
 setTimeout(() => { if (typeof perfRow !== 'function') return; const b = document.createElement('button'); b.textContent = 'STOCKY BODY (Santa + elves: belly, arms, gun holds): ' + (STOCKY.on ? 'NEW' : 'OLD') + ' (tap = reload)';
-  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); try { localStorage.setItem('santa.stocky', STOCKY.on ? '0' : '1'); } catch (er) {} location.reload(); }); perfRow('PLAYER & MOVES', b); }, 0);
+  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); try { localStorage.setItem('santa.stocky2', STOCKY.on ? '0' : '1'); } catch (er) {} location.reload(); }); perfRow('PLAYER & MOVES', b); }, 0);
 
 // GUN LEVEL: every gun sits at its own angle in the fist (0 to 28 degrees apart), one baked stance serves them all, so the right wrist takes up the last of it: the barrel at the height he aims.
 // At most STOCKY.lift radians, faded in over an eighth of a second (w). The launcher's old at-rest turn (09 RPGR: hips 25 degrees round, front hand pulled on by IK) is off for him: his own stance has both already.
