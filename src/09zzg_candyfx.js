@@ -19,4 +19,6 @@ setTimeout(() => { if (window.JAX) window.JAX.xfx = Object.assign(XFX, { mel: f 
   setTimeout(() => setTimeout(() => {
     hurtGolem = at(hurtGolem, G => G && (G.c || G.pos)); impactFx = at(impactFx, p => p); bulletHit = at(bulletHit, p => BOT.shooter ? p : null);
     if (typeof enemyHitFx === 'function') enemyHitFx = at(enemyHitFx, (G, d, v, p) => p); if (typeof botFire === 'function') botFire = at(botFire, B => B.pos); if (typeof netGhostShot === 'function') netGhostShot = at(netGhostShot, (P, m) => ({ x: m.a[0], y: m.a[1], z: m.a[2] }));
-    if (typeof onHit === 'function') onHit = (f => function () { const a = arguments; return sfxFrom(null, () => f.apply(this, a)); })(onHit); }, 0), 0); }
+    /* the war sleigh's own turrets shoot in his name: their rounds hurt as before, but his hit marker and its sound are for what HE hits */
+    if (typeof wsTurrets === 'function') wsTurrets = (f => function () { const n = bullets.length, r = f.apply(this, arguments); for (const U of bullets.slice(n)) U.tur = 1; return r; })(wsTurrets);
+    if (typeof onHit === 'function') onHit = (f => function (T, dmg, dir, kind, at, o) { const a = arguments; if (o && o.mine && !o.killed && at && T.type === 'enemy' && bullets.some(U => U.tur && U.m.position.distanceToSquared(at) < 9)) return; return sfxFrom(null, () => f.apply(this, a)); })(onHit); }, 0), 0); }
