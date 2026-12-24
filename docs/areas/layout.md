@@ -8,6 +8,21 @@ Method, from Colin's city trick: start with a RACE TRACK; its curves become the 
 - **C, the square:** 480 x 288 m, a 96 m square in the middle, everything else turned half round, so both sides have the same way. The run (414 m) goes straight over the square. 96 s, across the open square.
 - Checked: no place cut by a street, every door on a street, no place under the run, side streets join on straight parts only.
 
+## The road kit and the builder (`pieces/layout/roads/`)
+A plan's numbers go in, the 3D road comes out. Showroom: `layout-roads-test` (one hairpin, one crossing under the run), `layout-roads-kit` (every piece). Picture: `images/feedback/push/layout/roads.webp`.
+```js
+import { roads, load } from '../roads/roads.js';   await load(low);
+const W = roads(plan, { low });                    // plan = { STREETS: [[corners, closed]], SIDE, RUN, PLACES } as in plans.py
+W.root, W.solids, W.height(x, z, y0), W.doors, W.lamps, W.lines.edge(x, z).d   // d = metres behind the kerb, below 0 = on the street
+```
+- **Exact:** `geometry.js` (no Three.js) holds only straights and true arcs. `node pieces/layout/roads/check.mjs` measures all plans: B and C are 0.000 mm off the kerb line, no open joints. It says so when a radius is too big or a side street ends on a bend.
+- **Streets:** straight, corners of any radius (20, 24, 43 m), S-bend, hairpin; an arc is cut every 3 degrees (LOW 6). A 4th number on a corner is its height: the straight between two heights becomes an even ramp with stone walls.
+- **Junctions:** T and cross are found by the builder. The arms stop in front of it and the junction is one floor with its own round kerbs (4 m, side street 3 m). Nothing lies on anything.
+- **Across a street:** cobbles, a gutter of flat stones, a round kerb, a snow bank, snow cut exactly 2 m behind the kerb. At the door of every place the kerb drops, 6 m wide. An open end is a half circle.
+- **Sled run:** 12 m wide, 8 m up, ice lane, snow sides, red boards, candy rail, trestles about every 12 m. Over a street the trestles step aside and a red arch takes the span. `ENDS: ['ramp', 'high']`: an end with 72 m of straight comes down to the ground (68 m ramp), otherwise it ends 8 m up at its gate. Nice gate red and cream, naughty gate iron with mint bulbs.
+- **Cost:** whole plan B: 303k triangles, LOW 160k; the longest view 246k / 79 draws, LOW 130k / 61. One mesh per 96 m. The town will need distance culling on HIGH before the places go in.
+- **Not there yet:** the floor of plan C's square; blocks at different heights (the snow is level, a raised street stands on walls); the place's corner at a junction wants a 2 m chamfer. Not walked, not checked on a phone.
+
 > **STOPPED, Dec 24 (passed on by the producer): Colin rejects this shape.** "very weird looking", no organization, the curves aren't round, abstract. Build nothing more on the braid or the other four tracks. A new layout follows, from his reference and drawing rules. What may be reused: plots with gates, the place loader, far masses, terraces, the cost and walk checks. The live map was not started; nothing is in `src/`.
 
 ## Step 1: five tracks (done; the producer said go on with the braid, Colin has not chosen yet)
