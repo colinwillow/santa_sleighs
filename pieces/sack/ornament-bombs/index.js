@@ -76,7 +76,10 @@ export async function make(ctx = {}) {
     rig.tick(dt);
     /* glitter hangs in the air and turns round the dummy */
     if (gl.length) { const e = 1 - Math.exp(-4 * burst); for (const g of gl) { const L = glit.L[g.i]; if (!L.on) continue; const a = g.a + burst * g.w; V.set(px + Math.cos(a) * g.r, g.y + Math.sin(burst * 1.6 + g.q) * .05 - burst * .035, pz + Math.sin(a) * g.r); L.p.set(TO[0] + (V.x - TO[0]) * e, Math.max(.03, TO[1] + (V.y - TO[1]) * e), TO[2] + (V.z - TO[2]) * e); L.b.position.copy(L.p); L.b.scale.multiplyScalar(.6 + .8 * Math.max(0, Math.sin(t * 9 + g.q * 3))); } } }
-  const api = { root: rig.root, rig, moves: NAMES, play(m) { reset(); cur = NAMES.indexOf(m); T = 0; }, tick,
+  /* the live game: one bauble goes off, no crate, no flight. at = the spot in the root's own space where it lies; bones(n) = that bauble alone, for a picture or a hand */
+  const REST = [.106, .1, .08, .1, .108];
+  const burstNow = n => { reset(); for (let i = 0; i < 5; i++) if (i !== n) B['b' + i].scale.setScalar(HID); const o = n === 3 ? FIR : TO; if (n !== 3) { TO[0] = px; TO[2] = pz; } cur = n; T = 1.6199; B['b' + n].position.set(o[0], REST[n], o[2]); return [o[0], 0, o[2]]; };
+  const api = { root: rig.root, rig, moves: NAMES, burst: burstNow, bones: n => new RegExp(`^([bcp]${n}|s${n}\\d)$`), play(m) { reset(); cur = NAMES.indexOf(m); T = 0; }, tick,
     hit(pt, dir, power = 1) { const d = dir || { x: 0, z: -1 }; cr.kick(4 * power); if (cur === 3) { fx.kick(d.z * 9 * power); fz.kick(-d.x * 9 * power); } sx.kick(d.z * 7 * power); sz.kick(-d.x * 7 * power); hx.kick(d.z * 9 * power); hz.kick(-d.x * 9 * power - 2); for (let i = 0; i < 6; i++) snow.put([px + rnd(-.1, .1), .3, pz + .15], [rnd(-1, 1), rnd(.5, 1.6), rnd(-.4, 1)], { life: rnd(.4, .8), k: .6 }); },
     solids: [{ min: [-.7, 0, -.12], max: [-.14, .3, .44] }, { min: [.32, 0, -.1], max: [.72, .75, .3] }, cover], dispose() { rig.dispose(); } };
   reset(); tick(0); return api; }
