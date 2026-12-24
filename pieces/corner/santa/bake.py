@@ -62,10 +62,13 @@ sh = sh[:, None]; col = col * (1 - sh) + sh * np.array([.765, .70, .57]) * tone(
 _, q = ts.query(X, k=14, distance_upper_bound=.0052, workers=-1); bad = q == len(sub); q = sub[np.where(bad, 0, q)]; ok = ~bad & ((NN[q] * NN[:, None]).sum(2) > .1); cl = col @ np.array([.3, .59, .11]); df = np.sqrt(((col[q] - col[:, None]) ** 2).sum(2)) * ok; up = np.where(ok, cl[q] - cl[:, None], 0)
 e = (np.where(up > .02, df, 0)).max(1); k = st(.20, .34, e) * np.where(face, .75, .9); col = col * (1 - k[:, None]) + np.array([.10, .085, .06]) * k[:, None]
 # tired eyes, laid on from the front (eyes.py): only on the skin that is seen from there
+PLAIN = __import__('os').environ.get('PLAIN') == '1'
+if PLAIN: col = (gray + (c - gray) * .9) * np.array([.95, .91, .86])   # his own colours, only calmed: for a new character
 from eyes import paint
-E = np.asarray(paint()).astype('f4') / 255; s0 = H / 1.75; ex = (X[:, 0] * s0 + .3) / .6 * 1000; ey = (.8 - X[:, 1] * s0) / .4 * 667; on = np.where((GR >= 3) & (GR <= 4) & (NN[:, 2] > .05) & (ex > 1) & (ex < 998) & (ey > 1) & (ey < 665))[0]
-g = np.full((168, 251), -9., 'f4'); np.maximum.at(g, ((ey[on] / 4).astype(int), (ex[on] / 4).astype(int)), X[on, 2]); on = on[X[on, 2] > g[(ey[on] / 4).astype(int), (ex[on] / 4).astype(int)] - .035]; on = on[~((ey[on] > 306) & ((wc[on] > .4) | (np.abs(ex[on] - 525) < 100)))]
-x0 = ex[on].astype(int); y0 = ey[on].astype(int); fx = (ex[on] - x0)[:, None]; fy = (ey[on] - y0)[:, None]; px = (E[y0, x0] * (1 - fx) + E[y0, x0 + 1] * fx) * (1 - fy) + (E[y0 + 1, x0] * (1 - fx) + E[y0 + 1, x0 + 1] * fx) * fy; col[on] = col[on] * (1 - px[:, 3:]) + px[:, :3] * px[:, 3:]
+if not PLAIN:
+    E = np.asarray(paint()).astype('f4') / 255; s0 = H / 1.75; ex = (X[:, 0] * s0 + .3) / .6 * 1000; ey = (.8 - X[:, 1] * s0) / .4 * 667; on = np.where((GR >= 3) & (GR <= 4) & (NN[:, 2] > .05) & (ex > 1) & (ex < 998) & (ey > 1) & (ey < 665))[0]
+    g = np.full((168, 251), -9., 'f4'); np.maximum.at(g, ((ey[on] / 4).astype(int), (ex[on] / 4).astype(int)), X[on, 2]); on = on[X[on, 2] > g[(ey[on] / 4).astype(int), (ex[on] / 4).astype(int)] - .035]; on = on[~((ey[on] > 306) & ((wc[on] > .4) | (np.abs(ex[on] - 525) < 100)))]
+    x0 = ex[on].astype(int); y0 = ey[on].astype(int); fx = (ex[on] - x0)[:, None]; fy = (ey[on] - y0)[:, None]; px = (E[y0, x0] * (1 - fx) + E[y0, x0 + 1] * fx) * (1 - fy) + (E[y0 + 1, x0] * (1 - fx) + E[y0 + 1, x0 + 1] * fx) * fy; col[on] = col[on] * (1 - px[:, 3:]) + px[:, :3] * px[:, 3:]
 I2 = np.zeros((N, N, 3), 'f4'); I2[cov] = col; m = cov.copy()
 for _ in range(8):   # colour runs over the island edges, for the smaller mip levels
     acc2 = np.zeros_like(I2); cn = np.zeros((N, N, 1), 'f4')

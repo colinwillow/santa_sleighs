@@ -11,7 +11,7 @@ const show = d => 1 - (1 - d) ** 1.8;
 const PASS = { dwalk: [.433, .789], drun: [.244, .744] }, HOME = .48, IDLE = ['di1', 'di2', 'di3'];
 const FX = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('fix'); export const FIX = { legs: FX === 'legs' || FX === '1', arms: FX === 'arms' || FX === '1' };
 // natural speed of a clip in m/s on his legs, the fastest it may play (above that his feet slide instead), and where the left foot passes under him (0 to 1)
-const GO = { dwalk: { v: .63, max: 1.8, left: .433 }, drun: { v: 2.6, max: 1.7, left: .244 } }, FADE = { move: .28, idle: .7 };
+const GO1 = { dwalk: { v: .63, max: 1.8, left: .433 }, drun: { v: 2.6, max: 1.7, left: .244 } }, FADE = { move: .28, idle: .7 };
 export const split = (c, legs) => new T.AnimationClip(c.name + (legs ? '_l' : '_u'), c.duration, c.tracks.filter(t => LEG.test(t.name) === legs));
 export function drunk(mix, clips) {
   const by = n => clips.find(c => c.name === n), play = c => { const a = mix.clipAction(c); a.play(); a.setEffectiveWeight(0); a.paused = true; return a; }, up = {}, idle = {}; for (const n of ['dwalk', 'drun', 'djog']) if (by(n)) up[n] = play(split(by(n), false)); for (const n of IDLE) if (by(n)) idle[n] = play(by(n));
@@ -26,7 +26,7 @@ export function drunk(mix, clips) {
   D.fall = () => { st = 0; }; D.info = () => ({ now, st, e }); return D;
 }
 // Whole clips: one plays, or two cross over when he starts, stops or speeds up. Never a standing mix of two leg poses, so ?drunk below .5 is sober and the rest is drunk.
-export function plain(mix, clips) {
+export function plain(mix, clips, GO = GO1) {
   const act = {}, w = {}, from = {}; for (const c of clips) if (/^(di\d|dwalk|drun)$/.test(c.name)) { const a = mix.clipAction(c); a.play(); a.setEffectiveWeight(0); a.paused = true; act[c.name] = a; w[c.name] = from[c.name] = 0; }
   const idles = IDLE.filter(n => act[n]), pick = () => { const o = idles.filter(n => n !== last); return last = o[Math.floor(Math.random() * o.length)]; }, can = idles.length > 1 && act.dwalk && act.drun && (ALL ?? 1) >= .5, D = { on: !!can, info: () => ({ now: cur, rate, e: 0 }), fall() {} }; let cur = idles[0], last = cur, off = 9, t = 1, len = 1, rate = 1; if (can) w[cur] = 1;
   const len1 = n => act[n].getClip().duration, to = (n, d) => { if (n === cur) return; for (const k in w) from[k] = w[k]; if (w[n] < .01) act[n].time = !GO[n] ? 0 : (GO[cur] ? act[cur].time / len1(cur) - GO[cur].left + GO[n].left + 1 : GO[n].left) % 1 * len1(n); cur = n; t = 0; len = d; };

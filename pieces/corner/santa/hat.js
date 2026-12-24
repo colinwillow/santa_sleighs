@@ -13,6 +13,6 @@ export function hat(B) { const bones = B.W.hat.map(n => B.bones[n]).filter(Boole
 // his beard: its tip hangs on one soft spring under the head (body.js bends the rest after it); it swings forward and sideways, hardly into his chest
 const BEARD = { tip: [0, -.1, .3], k: 95, damp: 9, max: .085, into: .02 };
 export function beard(B) { const head = B.bones.mixamorig_Head, v = () => new T.Vector3(); if (!B.beard || !head) return () => {}; const at = v(), old = v(), p = v(), u = v(), a = v(), f = v(); let live = false;
-  return dt => { old.copy(at); at.fromArray(BEARD.tip).applyMatrix4(head.matrixWorld); if (!live || old.distanceTo(at) > 1.5) { live = true; p.copy(at); u.set(0, 0, 0); old.copy(at); } const n = Math.max(1, Math.ceil(dt * 120)), h = dt / n;
+  return dt => { old.copy(at); at.fromArray(B.W.tip || BEARD.tip).applyMatrix4(head.matrixWorld); if (!live || old.distanceTo(at) > 1.5) { live = true; p.copy(at); u.set(0, 0, 0); old.copy(at); } const n = Math.max(1, Math.ceil(dt * 120)), h = dt / n;
     for (let i = 1; i <= n && h > 1e-5; i++) { a.lerpVectors(old, at, i / n).sub(p).multiplyScalar(BEARD.k); u.addScaledVector(a, h).multiplyScalar(Math.exp(-BEARD.damp * h)); p.addScaledVector(u, h); }
     a.subVectors(p, at); f.setFromMatrixColumn(B.root.matrixWorld, 2); const b = a.dot(f); if (b < -BEARD.into) a.addScaledVector(f, -BEARD.into - b); const l = a.length(); if (l > 1e-5) a.multiplyScalar(BEARD.max * Math.tanh(l / BEARD.max) / l); B.beard.copy(a); }; }

@@ -1,6 +1,6 @@
 // The box of house parts. A house is made by `const H = new House(P, opt)` and then walls, roofs, chimneys ... in metres.
 // Walls have their own axes: x to the right as you face the wall from outside, y up, z out towards you; the outside face is z = 0, the thickness goes inwards.
-// opt: wall (colour), door (colour), snow 0..1.5, lights (false = nobody home), far (end of the street), number, inside (true = no painted rooms, a real room gets joined on), split (every wall its own part, for breaking later)
+// opt: wall (colour), door (colour), snow 0..1.5, lights (false = nobody home), far (end of the street), number, inside (true = no painted rooms, a real room gets joined on), room (only the front door opens onto a real room), split (every wall its own part, for breaking later)
 import * as T from 'three';
 import { Build, RIM, rnd } from '../../pieces/corner/build.js';
 import { bend, bender } from './bend.js';
@@ -10,6 +10,7 @@ export { RIM, rnd, bulb, icicle };
 export const TH = .16;
 // name -> pixels in plates.webp (same table in plates.py)
 export const PLATE = { lamp: [0, 0, 512, 512], pots: [512, 0, 512, 512], gifts: [1024, 0, 512, 512], attic: [1536, 0, 512, 512], dark: [0, 512, 384, 384], doorround: [384, 512, 340, 512], doorglass: [724, 512, 340, 512], doorshop: [1064, 512, 340, 512], glass: [1404, 512, 340, 512], shelves: [0, 1024, 768, 512],
+  page0: [1024, 1664, 256, 384], page1: [1280, 1664, 256, 384], page2: [1536, 1664, 256, 384], page3: [1792, 1664, 256, 384], plan: [1536, 1290, 512, 368],
   door: [768, 1024, 340, 512], wreath: [1108, 1024, 384, 384], tv: [1744, 512, 256, 256], plant: [1744, 768, 256, 256], meter: [1492, 1024, 170, 256], fan: [1662, 1024, 256, 256], garage: [0, 1536, 768, 512], wheel: [768, 1536, 256, 256] };
 export const C = { wall: 0x9a8f74, trim: 0xbfb292, soffit: 0x7f7555, conc: 0x9a917a, rust: 0x8d7458, tin: 0x9c977f, brick: 0x8e4a38, amber: 0xf3b13a, amberD: 0xd08d2c, night: 0x1d3630, nightD: 0x162b26, tube: 0xfffbe0, wood: 0x7c5a36, red: 0xa04330, iron: 0x3c4038 };
 export const WALLS = { bone: 0x9a8f74, sage: 0x74866f, mustard: 0xa18c50, brickred: 0x874937, teal: 0x54736c, clay: 0x97795b };
@@ -147,7 +148,7 @@ export class House {
     else {
       const f = q.frame ?? .16; B.box(a - f, a, y, t, -TH - .02, .06, { ...tr, ink: .013 }); B.box(b, b + f, y, t, -TH - .02, .06, { ...tr, ink: .013 }); B.box(a - f - .05, b + f + .05, t, t + f + .04, -TH - .02, .09, { ...tr, ink: .015 }); B.box(a - .02, b + .02, y - .05, y + .02, -TH, .1, { c: C.wood, t: 'wood', ink: .012 });
       for (const yy of [y + .2, y + .7, y + 1.2, y + 1.7, y + 2.1]) for (const xx of [a - f / 2, b + f / 2]) this.nail(B, xx, yy, .064);
-      if (!this.o.inside) { const z0 = -TH - 1.25, L = a - (s > 0 ? .06 : .02), Rr = b + (s > 0 ? .02 : .06), e = 1, on = this.lit; B.quad([L, y, z0], [Rr, y, z0], [Rr, t + .1, z0], [L, t + .1, z0], { pl: PLATE[on ? 'attic' : 'dark'], uv: on ? [.36, .28, .72, .74] : [.2, 0, .6, .9], c: 0xffffff, e, ink: 0 }); for (const [p, m] of [[L, 1], [Rr, -1]]) B.quad([p, y, m > 0 ? -TH : z0], [p, y, m > 0 ? z0 : -TH], [p, t + .1, m > 0 ? z0 : -TH], [p, t + .1, m > 0 ? -TH : z0], { c: on ? (m > 0 ? 0xc07c28 : 0xd9952c) : (m > 0 ? C.nightD : C.night), e, ink: 0 }); B.quad([L, t + .1, -TH], [Rr, t + .1, -TH], [Rr, t + .1, z0], [L, t + .1, z0], { c: this.amD, e, ink: 0 }); B.quad([L, y + .01, -TH], [Rr, y + .01, -TH], [Rr, y + .01, z0], [L, y + .01, z0], { c: on ? 0x7c4a2a : 0x14251f, e, ink: 0 }); }
+      if (!this.o.inside && !(this.o.room && !q.name)) { const z0 = -TH - 1.25, L = a - (s > 0 ? .06 : .02), Rr = b + (s > 0 ? .02 : .06), e = 1, on = this.lit; B.quad([L, y, z0], [Rr, y, z0], [Rr, t + .1, z0], [L, t + .1, z0], { pl: PLATE[on ? 'attic' : 'dark'], uv: on ? [.36, .28, .72, .74] : [.2, 0, .6, .9], c: 0xffffff, e, ink: 0 }); for (const [p, m] of [[L, 1], [Rr, -1]]) B.quad([p, y, m > 0 ? -TH : z0], [p, y, m > 0 ? z0 : -TH], [p, t + .1, m > 0 ? z0 : -TH], [p, t + .1, m > 0 ? -TH : z0], { c: on ? (m > 0 ? 0xc07c28 : 0xd9952c) : (m > 0 ? C.nightD : C.night), e, ink: 0 }); B.quad([L, t + .1, -TH], [Rr, t + .1, -TH], [Rr, t + .1, z0], [L, t + .1, z0], { c: this.amD, e, ink: 0 }); B.quad([L, y + .01, -TH], [Rr, y + .01, -TH], [Rr, y + .01, z0], [L, y + .01, z0], { c: on ? 0x7c4a2a : 0x14251f, e, ink: 0 }); }
       const ry = this.fr.ry, D = P.part(name, { at: this.out([s > 0 ? a + .01 : b - .01, y + .02, -.06]), rot: [0, ry, 0], mat: 'wood', hp: 40 }), W = w - .02, X0 = s > 0 ? 0 : -W, H = h - .03; D.box(X0, X0 + W, 0, H, -.055, 0, { c: 0x7d3427, t: 'wood', ink: .012 }); D.quad([X0, 0, .004], [X0 + W, 0, .004], [X0 + W, H, .004], [X0, H, .004], { pl: PLATE[style], uv: s > 0 ? [0, 0, 1, 1] : [1, 0, 0, 1], c: this.o.door, e: 0, ink: .014 }); D.quad([X0 + W, 0, -.06], [X0, 0, -.06], [X0, H, -.06], [X0 + W, H, -.06], { pl: PLATE.door, c: 0xb8ae98, ink: 0 });
       if (style === 'door') { const g = new T.SphereGeometry(.04, 7, 5); g.translate(s * (W - .09), 1.0, .05); D.add(g, { c: 0xb08a3c, gloss: 1, hull: 1, ink: 0 }); }
       if (this.lit && style === 'doorglass') D.quad([X0 + W * .16, H * .635, .008], [X0 + W * .85, H * .635, .008], [X0 + W * .85, H * .945, .008], [X0 + W * .16, H * .945, .008], { pl: PLATE.doorglass, uv: s > 0 ? [.16, .635, .85, .945] : [.84, .635, .15, .945], c: 0xffffff, e: 1, ink: 0 });
@@ -157,7 +158,7 @@ export class House {
       if (q.wreath) wreath(D, X0 + W / 2, H * .68, .03, W * .38, this.lit);
       const lim = q.angle || 1.5; this.acts[name === 'door' ? 'open' : 'open ' + name] = { time: .95, move: (k, p) => { p[name].rotation.y = ry + s * lim * swing(k); } };
     }
-    if (!this.o.inside && q.room !== false) { const z = -TH - 1.25; for (const [u, v, m, n, lo, hi] of [[a - .3, a - .02, z, -TH, y, t], [b + .02, b + .3, z, -TH, y, t], [a - .3, b + .3, z - .2, z, y, t], [a, b, z, 0, y - .2, y]]) this.stop(u, v, m, n, lo, hi); }
+    if (!this.o.inside && !(this.o.room && !q.name) && q.room !== false) { const z = -TH - 1.25; for (const [u, v, m, n, lo, hi] of [[a - .3, a - .02, z, -TH, y, t], [b + .02, b + .3, z, -TH, y, t], [a - .3, b + .3, z - .2, z, y, t], [a, b, z, 0, y - .2, y]]) this.stop(u, v, m, n, lo, hi); }
     P.spot(name, this.out([x, y, .1]), [0, this.fr.ry, 0]); P.spots[name].size = [w, h];
   }
 

@@ -33,13 +33,14 @@ export function indoors(A, o) {
   let more = 0, room = null; A.root.traverse(m => {
     if (!m.isMesh || !m.geometry.attributes.aK) return; const g = m.geometry, M = m.matrixWorld;
     if (split.has(m.parent)) more += fine(g, o.max || .5, v => { p.set(0, 0, 0); for (const q of v) p.x += q[0] / 3, p.y += q[1] / 3, p.z += q[2] / 3; p.applyMatrix4(M); return at(p.x, p.y, p.z) >= 0; });
-    const n0 = g.attributes.position.count, c0 = g.attributes.color.array.slice(), at0 = new T.BufferAttribute(new Float32Array(n0 * 4), 4), job = { m, g, c0, a: at0, n: n0 }; paint(job, 0, n0); jobs.push(job);
+    const n0 = g.attributes.position.count, c0 = g.attributes.color.array.slice(), at0 = new T.BufferAttribute(new Float32Array(n0 * 4), 4), job = { m, g, c0, a: at0, n: n0 }; if (!o.later) paint(job, 0, n0); jobs.push(job);
     g.setAttribute('color', at0); m.material = inside(m.material); });
   // coloured strokes (fringes, pencil marks) stand in the same light; the moon's edge has no business in here
   A.root.traverse(m => { const a = m.isMesh && m.geometry.attributes; if (!a?.aC) return; const M = m.matrixWorld, C = a.aC; n.set(0, .6, .8); for (let i = 0; i < C.count; i++) { const o = i * 4, u = C.array; if (u[o] + u[o + 1] + u[o + 2] < 130) continue; p.set(a.aA.getX(i), a.aA.getY(i), a.aA.getZ(i)).applyMatrix4(M); const q = at(p.x, p.y, p.z); if (q < 0) continue; light(q); const t = Math.abs(u[o] - RIMC[0]) + Math.abs(u[o + 1] - RIMC[1]) + Math.abs(u[o + 2] - RIMC[2]) < 24 ? .25 : 1; for (let k = 0; k < 3; k++) u[o + k] = Math.min(255, u[o + k] * L[k] * t); } });
-  A.tris = Math.round(A.tris + more); let j = -1, i0 = 0, want = null;
+  A.tris = Math.round(A.tris + more); let j = o.later ? 0 : -1, i0 = 0, want = null;
+  // o.later: nothing is painted yet, it comes in slices with the first calls; the answer is true while there is something left
   return () => { const w = lights.map(l => l.on ? l.on() : 1); if (w.some((v, i) => Math.abs(v - (want || lv)[i]) > .02)) { want = w; j = 0; i0 = 0; w.forEach((v, i) => lv[i] = v); } if (j < 0) return; room = (room || new T.Matrix4()).copy(A.root.matrixWorld).invert();
-    for (let left = 9000; left > 0;) { const q = jobs[j]; if (!q) { j = -1; break; } const e = Math.min(q.n, i0 + left); paint(q, i0, e); left -= e - i0; i0 = e; if (e >= q.n) { q.a.needsUpdate = true; j++; i0 = 0; } } };
+    for (let left = 9000; left > 0;) { const q = jobs[j]; if (!q) { j = -1; break; } const e = Math.min(q.n, i0 + left); paint(q, i0, e); left -= e - i0; i0 = e; if (e >= q.n) { q.a.needsUpdate = true; j++; i0 = 0; } } return j >= 0; };
 }
 // Gives a room A.see(camera, him), both places in the world: call it every step; it answers true while he is in the room (same call as assets/see.js, which knows only one room; here a wall may stand between two).
 // While he is inside, a plain dark shell stands round the whole room, so neither street nor sky shows over the walls that are gone. b = [x0, x1, z0, z1, h], one per room.
