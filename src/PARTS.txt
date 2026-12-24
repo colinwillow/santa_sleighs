@@ -35,7 +35,6 @@
 05q_sleighwar
 05s_hud
 05t_gridpow
-05w_helperbot
 05z_blades
 05zs_skstreak
 05zt_skxform
@@ -89,7 +88,6 @@
 09zzg_naughty
 10_update
 10b_weather
-10c_goggles
 11_net
 11b_map
 12_bots
