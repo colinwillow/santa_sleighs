@@ -1,0 +1,4 @@
+// node pieces/layout/_lib/build.mjs [braid | snail | pretzel | snake | eight] [scale]   lays the whole town out on that track again and writes pieces/layout/town/plan.js. The one setting.
+import { writeFileSync } from 'fs'; import { town, pack } from './town.js'; import { SEEDS } from './seeds.js';
+const [, , idea = 'braid', scale] = process.argv, N = town(idea, SEEDS[idea], scale ? { scale: +scale } : {}); writeFileSync(new URL('../town/plan.js', import.meta.url), '// written by _lib/build.mjs: do not edit\nexport const PLAN = ' + JSON.stringify(pack(N)) + ';\n');
+const s = N.stats; console.log(idea, `base to base ${s.baseWalk.toFixed(0)} s, farthest from something to do ${s.farthest.toFixed(1)} s (mean ${s.mean.toFixed(1)}), ${(s.total / 1000).toFixed(2)} km of street, ${N.plots.length} places, ${s.houses} houses, ${s.spots} small things`, N.missing ? 'NO ROOM FOR ' + N.missing : '');
