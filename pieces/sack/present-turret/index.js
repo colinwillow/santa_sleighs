@@ -19,14 +19,14 @@ export async function make(ctx = {}) {
   for (let k = 0; k < 4; k++) { bone('side' + k, 'tray', [0, .03, 0], [0, k * Math.PI / 2, 0]);
     for (const h of [0, 1]) { const n = k * 2 + h, s = h ? 1 : -1, c = [bone('w' + n, 'side' + k, [0, 0, .236]), bone('x' + n, 'w' + n, [0, .15, 0]), bone('y' + n, 'x' + n, [0, .13, 0])];
       const bump = [0, 1, 2].map(() => [0, 1, 2, 3, 4, 5, 6].map(() => (rig.r() - .5) * .008));
-      rig.sheet('w' + n, { nu: 2, nv: 6, th: .004, flip: s < 0, w: (u, v) => chainW(c, [0, .15, .28], JV[Math.round(v * 6)], .05),
+      rig.sheet('w' + n, { nu: 1, nv: 6, th: .004, flip: s < 0, w: (u, v) => chainW(c, [0, .15, .28], JV[Math.round(v * 6)], .05),
         P: (u, v) => { const f = v * 6, i = Math.min(5, Math.floor(f)), y = JV[i] + (JV[i + 1] - JV[i]) * (f - i), x0 = jag(y), x1 = s * .238, iu = Math.round(u * 2), iv = Math.round(f); return [x0 + (x1 - x0) * u, y, iu === 2 || iv === 6 || iv === 0 ? 0 : bump[iu][iv]]; },
         front: { t: 'paper', k: 1.45, uv: (u, v) => [.5 + s * (.02 + u * .6 - .3), JV[Math.round(v * 6)] / WH] }, back: { t: 'kraft', k: 1.15, uv: (u, v) => [h ? u * .6 : 1 - u * .6, v] } }); } }
   /* ---------------- the column: three tubes, each inside the one below */
   on('tray').cyl(.082, .076, .125, W, { at: [0, .1, 0], t: 'gun', s: .3, k: 1.5, seg: 12 }).ring(.077, .011, W, { at: [0, .158, 0], rot: [Math.PI / 2, 0, 0], t: 'brass', seg: 12, rows: 4 });
-  bone('s1', 'tray', [0, .1, 0]); on('s1').cyl(.065, .065, .125, W, { t: 'brass', s: .3, seg: 12 }).ring(.063, .009, W, { at: [0, .06, 0], rot: [Math.PI / 2, 0, 0], t: 'gun', k: 1.25, seg: 14, rows: 5 });
-  bone('s2', 's1'); on('s2').cyl(.052, .052, .125, W, { t: 'gun', k: 1.3, s: .3, seg: 12 }).ring(.05, .008, W, { at: [0, .061, 0], rot: [Math.PI / 2, 0, 0], t: 'brass', seg: 12, rows: 4 });
-  bone('s3', 's2'); on('s3').cyl(.04, .04, .13, W, { at: [0, .002, 0], t: 'brass', s: .3, k: 1, seg: 12 });
+  bone('s1', 'tray', [0, .1, 0]); on('s1').cyl(.065, .065, .125, W, { t: 'brass', s: .3, seg: 12, open: true }).ring(.063, .009, W, { at: [0, .06, 0], rot: [Math.PI / 2, 0, 0], t: 'gun', k: 1.25, seg: 14, rows: 5 });
+  bone('s2', 's1'); on('s2').cyl(.052, .052, .125, W, { t: 'gun', k: 1.3, s: .3, seg: 12, open: true }).ring(.05, .008, W, { at: [0, .061, 0], rot: [Math.PI / 2, 0, 0], t: 'brass', seg: 12, rows: 4 });
+  bone('s3', 's2'); on('s3').cyl(.04, .04, .13, W, { at: [0, .002, 0], t: 'brass', s: .3, k: 1, seg: 12, open: true });
   /* the jack-in-the-box spring, squashed inside the column; only a broken gun shows it */
   bone('coil', 's3', [0, -.05, 0]); { const p = []; for (let i = 0; i <= 40; i++) p.push([Math.cos(i * .785) * .027, i * .0024, Math.sin(i * .785) * .027]); on('coil', { ink: false }).tube(p, .0045, W, { t: 'tin', k: 1.3, seg: 44, sides: 3 }); }
   /* ---------------- the leg plate: four arms toward the corners, out of everyone's way */
@@ -66,14 +66,14 @@ export async function make(ctx = {}) {
     for (const [x, dz, a, w, h, q] of [[-.18, .264, 0, .06, .03, 4], [-.1, .264, 0, .035, .02, 6], [.264, .13, Math.PI / 2, .07, .032, 7], [-.264, -.18, -Math.PI / 2, .06, .03, 2], [.15, -.264, Math.PI, .07, .03, 12]]) sn.add(snowPatch(w, h, .014, q, 9).rotateX(Math.PI / 2), W, { at: [x, top - .012, z + dz], rot: [0, a, 0], k: 1.2 }); }
   bone('knot', 'lid', [0, .038, .19]); on('knot', { t: 'gold' }).box(.062, .05, .07, W, { at: [0, .026, 0], s: .12, k: 1.35, bevel: .016 });
   for (const s of [-1, 1]) { const n = 'bow' + s; bone(n, 'knot', [s * .02, .026, 0], [.3, s * -.22, 0]); const cv = new THREE.CatmullRomCurve3([[0, .008], [.06, .068], [.135, .108], [.192, .088], [.182, .036], [.1, .002], [0, -.008]].map(q => new THREE.Vector3(s * q[0], q[1], 0)));
-    rig.sheet(n, { nu: 2, nv: 12, th: .005, flip: s > 0, P: (u, v) => { const p = cv.getPoint(v), w = .05 + .075 * Math.sin(v * Math.PI) ** .7; return [p.x, p.y - .006 * Math.sin(u * Math.PI), (u - .5) * w + s * .012 * Math.sin(v * Math.PI)]; }, front: { t: 'gold', k: 1.35, uv: (u, v) => [u * .4, v] }, back: { t: 'gold', k: .7, uv: (u, v) => [u * .4 + .5, v] } });
+    rig.sheet(n, { nu: 1, nv: 9, th: .005, flip: s > 0, P: (u, v) => { const p = cv.getPoint(v), w = .05 + .075 * Math.sin(v * Math.PI) ** .7; return [p.x, p.y - .006 * Math.sin(u * Math.PI), (u - .5) * w + s * .012 * Math.sin(v * Math.PI)]; }, front: { t: 'gold', k: 1.35, uv: (u, v) => [u * .4, v] }, back: { t: 'gold', k: .7, uv: (u, v) => [u * .4 + .5, v] } });
     rig.sheet(n, { nu: 1, nv: 4, th: .004, flip: s < 0, P: (u, v) => [s * (.01 + v * .15) + (u - .5) * .02 * s, -.012 + .022 * Math.sin(v * 4.2) - (v > .9 && u > .4 && u < .6 ? 0 : 0), .02 + v * .07 + (u - .5) * .058 * (1 + v * .3)], front: { t: 'gold', k: 1.2, uv: (u, v) => [u * .3, v] } }); }
   for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; bone('tie' + k, 'lid', [Math.sin(a) * .249, -.065, .19 + Math.cos(a) * .249], [0, a, 0]); const c = []; for (let i = 0; i < 6; i++) c.push(bone(`t${k}${i}`, i ? `t${k}${i - 1}` : 'tie' + k, [0, i ? -.056 : 0, 0]));
-    rig.sheet(c[0], { nu: 1, nv: 12, th: .004, flip: true, w: (u, v) => chainW(c, [0, .056, .112, .168, .224, .28], v * .336, .028), P: (u, v) => [(u - .5) * .066, -v * .336 + (v > .99 ? (u - .5) * .03 : 0), 0], front: { t: 'green', k: 1.3, uv: (u, v) => [u, v] }, back: { t: 'green', k: .9, uv: (u, v) => [u, v] } }); }
+    rig.sheet(c[0], { nu: 1, nv: 7, th: .004, flip: true, w: (u, v) => chainW(c, [0, .056, .112, .168, .224, .28], v * .336, .028), P: (u, v) => [(u - .5) * .066, -v * .336 + (v > .99 ? (u - .5) * .03 : 0), 0], front: { t: 'green', k: 1.3, uv: (u, v) => [u, v] }, back: { t: 'green', k: .9, uv: (u, v) => [u, v] } }); }
   /* ---------------- loose bits */
   const scraps = rig.pool('scrap', 14, (b, i) => b.add(new THREE.ConeGeometry(.03 + .012 * (i % 3), .004, 3 + i % 2).scale(1, 1, .7), W, { t: i % 3 ? 'paper' : 'kraft', k: 1.4 }), { g: 2.6, drag: 1.6, bounce: 0, r: .012, ink: false });
-  const puffs = rig.pool('puff', 14, (b, i) => b.add(new THREE.IcosahedronGeometry(.032 + .01 * (i % 3), 1), W, { t: 'snow', k: 1.25 }), { g: 5, drag: 1.4, bounce: .1, r: .02, ink: false });
-  const shells = rig.pool('shell', 8, b => b.cyl(.011, .011, .04, W, { t: 'mint', s: .1, k: 1.3, seg: 6 }).cyl(.0125, .0125, .008, W, { at: [0, -.02, 0], t: 'brass', k: 1.3, seg: 6 }), { bounce: .45, r: .012, ink: .003 });
+  const puffs = rig.pool('puff', 9, (b, i) => b.add(new THREE.IcosahedronGeometry(.032 + .01 * (i % 3), 0), W, { t: 'snow', k: 1.25 }), { g: 5, drag: 1.4, bounce: .1, r: .02, ink: false });
+  const shells = rig.pool('shell', 6, b => b.cyl(.011, .011, .04, W, { t: 'mint', s: .1, k: 1.3, seg: 6 }).cyl(.0125, .0125, .008, W, { at: [0, -.02, 0], t: 'brass', k: 1.3, seg: 6 }), { bounce: .45, r: .012, ink: .003 });
   const shots = rig.pool('shot', 3, b => b.add(new THREE.OctahedronGeometry(.02).scale(1, 1, 7), 0xffc46a, { k: 2.2 }), { g: 0, drag: 0, glow: 1 });
   const sparks = rig.pool('spark', 10, b => b.add(new THREE.OctahedronGeometry(.012).scale(1, 2.6, 1), 0xffb347, { k: 2.2 }), { g: 7, drag: .6, bounce: .5, glow: 1 });
   rig.bake();
