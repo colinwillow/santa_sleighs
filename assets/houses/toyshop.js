@@ -18,7 +18,7 @@ function shabby(H, B, red, gold) {
 export function toyshop(P, opt) {
   const H = new House(P, { wall: 0x7f8168, ...opt }, { number: 24, seed: 25 }), B = H.B, far = H.far, on = H.lit, x0 = -3.2, x1 = 3.2, z0 = -3.1, z1 = 1.6, zm = (z0 + z1) / 2, D = z1 - z0, fl = .78, f1 = 3.4, ye = 5.95, yp = 8.7;
   const red = { c: 0x843a2c, t: 'planks', off: .2 }, gold = { c: 0xb38d48, t: 'paint' }, brass = { c: 0xb08a3e, t: 'metal', gloss: 1 }, nx = 1.32, ny = 4.05, nw = 1.15, nh = 1.4, gx = -1.35, gy = 4.95, gr = .86;
-  H.tt = 0; H.look = 0; H.still = !on; let wound = .35, W = 1; H.steps.push((dt, t) => { wound = Math.max(0, wound - dt * .02); W = .55 + 1.7 * wound; const c = t % 17; H.look = on ? smooth(9, 9.12, c) * (1 - smooth(12.4, 12.7, c)) : 0; if (on) H.tt += Math.min(dt, 1) * W * (1 - H.look); });
+  H.tt = 0; H.look = 0; H.still = !on; let wound = .35, W = 1; H.steps.push((dt, t) => { wound = Math.max(0, wound - dt * .02); W = .55 + 1.7 * wound; const c = t % 17; const K = H.o.clock; H.look = on ? Math.max(K ? K.look : 0, smooth(9, 9.12, c) * (1 - smooth(12.4, 12.7, c))) : 0; if (on) H.tt += Math.min(dt, 1) * W * (1 - H.look) * (K ? K.run : 1); });
   // ---- cellar: somebody is working down there
   const cel = (B, lit) => { if (far) return; const c = lit ? 0x3a2110 : 0x0f1d18, a = P.part('cel', { at: H.out([.1, .02, -.62]), rot: [0, H.fr.ry, 0], mat: 'cloth' }), o = { c, e: 1, ink: 0 }; a.poly([[-.3, 0, 0], [.3, 0, 0], [.24, .2, 0], [-.2, .26, 0]], o); disc(a, .06, .34, .002, .12, o, 1.1); a.poly([[.0, .42, .004], [.26, .36, .004], [.2, .3, .004]], o); const h = P.part('celA', { at: H.out([-.12, .16, -.6]), rot: [0, H.fr.ry, 0], mat: 'cloth' }); h.poly([[-.03, 0, 0], [.03, 0, 0], [-.18, .3, 0], [-.24, .27, 0]], o); h.poly([[-.32, .24, .002], [-.27, .18, .002], [-.13, .32, .002], [-.18, .38, .002]], o); if (lit) H.steps.push((dt, t, p) => { const q = t % 6.5, s = q < 3.6 ? Math.abs(Math.sin(q * 4.36)) : 0; p.celA.rotation.z = .75 - 1.1 * (1 - s ** 3); p.cel.rotation.z = Math.sin(t * .7) * .05; }); else p => p; };
   H.wall('plinth', 0, z1, 0, x1 - x0, -.05, fl, far ? [] : [{ x: -1.5, y: .2, w: 1.3, h: .42, room: 'attic', uv: [.02, .02, .7, .27], bars: [4, 1], curtains: false, frame: .07, deep: .7, wide: .1, inside: cel }], { skin: { ...H.conc, off: 0 }, clean: 1, stop: false });
@@ -26,7 +26,14 @@ export function toyshop(P, opt) {
   for (const [a, b, c, d] of [[x0 - .04, x0 + .1, z0 - .04, z1 - .02], [x1 - .1, x1 + .04, z0 - .04, z1 - .02], [x0, x1, z0 - .04, z0 + .1]]) B.box(a, b, -.05, fl, c, d, H.conc); P.box(x0, x1, 0, fl, z0, z1);
   if (on) { P.light([-1.5, .3, z1 + .8], 1.5, [1.0, .72, .32]); P.light([-1.2, 2.1, z1 + 1.1], 2.9, [1.0, .78, .4]); }
   // ---- the window full of toys
-  const wx = -1.2, wy = 1.5, ww = 3.3, wh = 1.6, show = (B, lit) => {
+  // with a real room behind it (o.room) the toys are seen from both sides: they stand in a part of their own, with backs, and the big wheel (repairs.js) has the horse's place
+  const wx = -1.2, wy = 1.5, ww = 3.3, wh = 1.6, both = (F, lit) => {
+    const B = P.part('show', { at: H.out([0, 0, 0]), rot: [0, H.fr.ry, 0], mat: 'wood', hp: 30 }), Q = toys(H, lit, undefined, 1), p = Q.P, y = wy, zf = -.42, zb = -.97; F.box(wx - ww / 2 - .2, wx + ww / 2 + .2, y - .08, y, -1.4, -TH, p(0x8a5528, { e: 1 }));
+    B.box(wx - 1.63, wx - .62, y, y + .22, -1.12, -.8, p(0x9a6230, { e: .6, ink: .008 })); for (const k of [-.05, .05]) B.box(wx - 1.62, wx + 1.62, y, y + .012, zf + .1 + k - .008, zf + .1 + k + .008, p(0x3a2c1c, { ink: 0 }));
+    Q.train(B, wx, y + .01, zf + .1, ww - .72); Q.soldier(B, wx - 1.35, y + .22, zb, .84, 's1'); Q.bear(B, wx - .9, y + .22, zb, 1.05); Q.jack(B, wx + .66, y, zb + .12, 1.05); Q.soldier(B, wx + 1.1, y, zb, 1.0, 's2'); Q.duck(B, wx + 1.4, y, zb + .2, .9);
+    Q.puppet(B, wx - 1.12, y + wh + .1, -.8, .74, 'pup2', { c: 0x9a4a30 }); Q.puppet(B, wx + .98, y + wh + .1, -.92, .72, 'pup', { key: 1 });
+  }, show = (B, lit) => {
+    if (H.o.room) return both(B, lit);
     const Q = toys(H, lit), p = Q.P, y = wy, zf = -.42, zb = -1.0, m0 = mark(B); B.box(wx - ww / 2 - .2, wx + ww / 2 + .2, y - .08, y, -1.4, -TH, p(0x8a5528, { e: 1 })); B.box(wx - ww / 2 - .2, wx + ww / 2 + .2, y + .92, y + .97, -1.4, -1.12, p(0x7a4a24, { e: 1 })); B.box(wx - 1.75, wx + .1, y, y + .22, -1.35, -.82, p(0x9a6230, { e: 1, ink: .008 }));
     for (const k of [-.05, .05]) B.box(wx - 1.85, wx + 1.85, y, y + .012, zf + .1 + k - .008, zf + .1 + k + .008, p(0x3a2c1c, { ink: 0 }));
     Q.train(B, wx, y + .01, zf + .1, ww - .72); Q.soldier(B, wx - 1.35, y + .22, zb, .84, 's1'); Q.bear(B, wx - .83, y + .22, zb, 1.05); Q.horse(B, wx - .28, y + .22, zb, .82); Q.jack(B, wx + .5, y, zb + .12, 1.05); Q.soldier(B, wx + 1.0, y, zb - .02, 1.0, 's2'); Q.duck(B, wx + 1.38, y, zb + .16, .9);
