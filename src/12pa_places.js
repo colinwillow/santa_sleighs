@@ -9,20 +9,20 @@ const PLACES = [
   { id: 'oldtown-clock-steps', g: 'OLD TOWN', name: 'THE CLOCK TOWER', spawn: [3, 0, 7.4], sub: 'SOMETHING JAMS THE GEARS UP THERE', done: 'THE CLOCK STRIKES TWELVE', foes: 2 },
   { id: 'oldtown-tram-stop', g: 'OLD TOWN', name: 'THE TRAM STOP', spawn: [-5.4, 0, 7.6], sub: 'ITS POLE IS OFF THE WIRE', done: 'ALL ABOARD', foes: 2, ask: (A, p) => A.state().on && Math.abs(p[0] - A.ride.x) < 4.5 && Math.abs(p[2]) < 1.5 && p[1] > .3 },
   { id: 'suburbs-dead-end', g: 'SUBURBS', name: 'THE DEAD END', sub: 'A SLED WAITS ON THE ROOF', done: 'A PRESENT FOR YOU', foes: 2 },
-  { id: 'suburbs-back-gardens', g: 'SUBURBS', name: 'THE BACK GARDENS', sub: 'IT HEARS YOU', done: 'A PRESENT FOR YOU' },
+  { id: 'suburbs-back-gardens', snow: 2, g: 'SUBURBS', name: 'THE BACK GARDENS', sub: 'IT HEARS YOU', done: 'A PRESENT FOR YOU' },
   { id: 'suburbs-school-yard', g: 'SUBURBS', name: 'THE SCHOOL YARD', sub: 'THE SEESAW IS LOADED', done: 'SCHOOL IS OUT', foes: 2 },
   { id: 'suburbs-garage', g: 'SUBURBS', name: 'THE OVERDONE GARAGE', sub: 'PULL THE PLUG', done: 'LIGHTS OUT', foes: 2 },
-  { id: 'hill-pond', g: 'THE HILL', name: 'THE FROZEN POND', sub: 'RING THE BELL', done: 'WHAT A CATCH' },
-  { id: 'hill-treefarm', g: 'THE HILL', name: 'THE TREE FARM', sub: 'FIVE OF THEM ARE NOT TREES', done: 'TIMBER', ask: A => A.fakes.every(f => f.st === 'DEAD') },
-  { id: 'hill-skilift', g: 'THE HILL', name: 'THE SKI LIFT', sub: 'HIT THE ENGINE, TAKE A SEAT', done: 'TOP STATION', ask: (A, p) => p[1] > 5 && p[2] < -10 },
-  { id: 'hill-sledrun', g: 'THE HILL', name: 'THE SLEDDING RUN', sub: 'RING THE BELL AT THE BOTTOM', done: 'A PRESENT FOR YOU' },
-  { id: 'hill-icecave', g: 'THE HILL', name: 'THE ICICLE CAVE', sub: 'SOMEBODY CAMPS BEHIND THE ICE', done: 'A PRESENT FOR YOU' },
+  { id: 'hill-pond', snow: 2, g: 'THE HILL', name: 'THE FROZEN POND', sub: 'RING THE BELL', done: 'WHAT A CATCH' },
+  { id: 'hill-treefarm', snow: 2, g: 'THE HILL', name: 'THE TREE FARM', sub: 'FIVE OF THEM ARE NOT TREES', done: 'TIMBER', ask: A => A.fakes.every(f => f.st === 'DEAD') },
+  { id: 'hill-skilift', snow: 3, g: 'THE HILL', name: 'THE SKI LIFT', sub: 'HIT THE ENGINE, TAKE A SEAT', done: 'TOP STATION', ask: (A, p) => p[1] > 5 && p[2] < -10 },
+  { id: 'hill-sledrun', snow: 2, g: 'THE HILL', name: 'THE SLEDDING RUN', sub: 'RING THE BELL AT THE BOTTOM', done: 'A PRESENT FOR YOU' },
+  { id: 'hill-icecave', snow: 2, g: 'THE HILL', name: 'THE ICICLE CAVE', sub: 'SOMEBODY CAMPS BEHIND THE ICE', done: 'A PRESENT FOR YOU' },
   { id: 'int-kitchen', g: 'THE HOUSE', name: 'THE KITCHEN', dim: .74, sub: 'LEAVE A PRESENT BY THE COOKIES', ask: (A, p) => Math.hypot(p[0] + 4.3, p[2] + .1) < 1.7, done: 'PRESENT DELIVERED' },
   { id: 'int-attic', g: 'THE HOUSE', name: 'THE ATTIC', dim: .8, spawn: [2, 0, 1], sub: 'LEAVE A PRESENT', done: 'PRESENT DELIVERED' },
   { id: 'int-bunkroom', g: 'THE HOUSE', name: 'THE STAR ROOM', dim: .8, sub: 'LEAVE A PRESENT, QUIETLY', done: 'PRESENT DELIVERED' }];
 const pc01 = x => Math.max(0, Math.min(1, x));
 const PLC = { on: pcFlag('Places'), y: 600, stepY: 60, from: [14, 34], gate: null, cur: null, keep: new Map(), tries: 0, t: 0, veil: null, list: null, busy: false, tp: null, noFoes: false,
-  wait: 15, melee: .16, shotGap: .16, reach: 60, dmgK: .05, log: new Map(), ms: {}, doneIds: (() => { try { return new Set(JSON.parse(localStorage.getItem('santa.plcDone') || '[]')); } catch (e) { return new Set(); } })() };
+  wait: 15, melee: .16, shotGap: .16, reach: 60, dmgK: .05, log: new Map(), ms: {}, gap: {}, warmed: {}, warm: 2.5, snowT: 9, doneIds: (() => { try { return new Set(JSON.parse(localStorage.getItem('santa.plcDone') || '[]')); } catch (e) { return new Set(); } })() };
 const _plxA = new THREE.Vector3(), _plxB = new THREE.Vector3(), _plxR = new THREE.Raycaster();
 
 // ---- the arch: on clear ground near the start, off the strip where the breakable houses stand (12nb)
@@ -36,8 +36,8 @@ async function plcGate() { const s = plcSpot(); if (!s) return; const X = await 
 function plcGateOff() { const G = PLC.gate; if (!G) return; G.boxes.forEach(plcUnbox); G.X.dispose(); PLC.gate = null; }
 
 // ---- the veil and the list
-function plcVeil(k, text) { if (!PLC.veil) { const d = PLC.veil = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:9000;pointer-events:none;opacity:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;font:800 26px/1.2 system-ui,sans-serif;letter-spacing:.04em;color:#5a2030;background:radial-gradient(circle at 50% 55%,#ffe3b8 0,#dfe6ff 38%,#aab6ea 100%)'; document.body.appendChild(d); }
-  if (text !== undefined) PLC.veil.textContent = text; PLC.veil.style.opacity = k; PLC.veil.style.display = k > .003 ? 'flex' : 'none'; }
+function plcVeil(k, text) { if (!PLC.veil) { const d = PLC.veil = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:9000;overflow:hidden;pointer-events:none;opacity:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;font:800 26px/1.2 system-ui,sans-serif;letter-spacing:.04em;color:#5a2030;background:radial-gradient(circle at 50% 55%,#ffe3b8 0,#dfe6ff 38%,#aab6ea 100%)'; for (let i = 0; i < 3; i++) { const s = document.createElement('i'), z = [70, 110, 170][i]; s.style.cssText = `position:absolute;left:0;right:0;top:-${z * 2}px;bottom:0;opacity:.9;background:radial-gradient(circle,#fff 0,#fff ${3 + i * 2}px,transparent ${4 + i * 2}px) ${i * 31}px ${i * 17}px/${z}px ${z}px;will-change:transform`; if (s.animate) s.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${z / 2}px,${z}px)` }, { transform: `translate(0,${z * 2}px)` }], { duration: 5200 - i * 1300, iterations: Infinity }); d.appendChild(s); } PLC.veilT = document.createElement('b'); PLC.veilT.style.cssText = 'position:relative'; d.appendChild(PLC.veilT); document.body.appendChild(d); }
+  if (text !== undefined) PLC.veilT.textContent = text; PLC.veil.style.opacity = k; PLC.veil.style.display = k > .003 ? 'flex' : 'none'; }
 function plcMenu(on) { if (!on) { if (PLC.list) { PLC.list.remove(); PLC.list = null; } return; } if (PLC.list) return; const el = (t, css, text) => { const e = document.createElement(t); if (css) e.style.cssText = css; if (text) e.textContent = text; return e; }, glass = 'background:rgba(30,34,72,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.22);';
   const W = PLC.list = el('div', 'position:fixed;inset:0;z-index:8999;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:max(14px,env(safe-area-inset-top)) 14px 40px;color:#fff;font:600 13px/1.25 system-ui,sans-serif;' + glass); W.id = 'plcList';
   /* the game listens on the window: nothing that happens in the list may steer him */
@@ -52,7 +52,7 @@ function plcPut(x, y, z, yaw) { const P = player; P.pos.set(x, y, z); P.vel.set(
 function plcAside() { const G = PLC.gate; if (!G) return; G.f = null; plcPut(G.x + Math.sin(G.yaw) * 2.4, G.X.root.position.y + .02, G.z + Math.cos(G.yaw) * 2.4, G.yaw); }
 
 // ---- a place: made behind the veil. O = its middle in the world, the same on every phone
-async function plcMake(P) { let L = PLC.keep.get(P.id); if (L) return L; for (const [k, o] of PLC.keep) if (o !== PLC.cur) plcDrop(k); const t0 = performance.now(), X = await PCS.make(P.id, { dim: P.dim }), A = X.api, O = new THREE.Vector3(SLICE.spawn[0], PLC.y + PLC.stepY * PLACES.indexOf(P), SLICE.spawn[2]);
+async function plcMake(P) { const rest = PCS.rest(); let L = PLC.keep.get(P.id); if (L) return L; for (const [k, o] of PLC.keep) if (o !== PLC.cur) plcDrop(k); const t0 = performance.now(), X = await PCS.make(P.id, { dim: P.dim, rest }), A = X.api, O = new THREE.Vector3(SLICE.spawn[0], PLC.y + PLC.stepY * PLACES.indexOf(P), SLICE.spawn[2]);
   L = { P, X, A, O, boxes: new Map(), wall: [], t: 0, left: 0, undo: null, full: false, room: /^int-/.test(P.id), hTop: typeof A.height === 'function', bodies: [{ x: 0, y: 0, z: 0, kg: 90, v: 0, look: [0, 1], lean: 0 }], see: [[0, 0, 0]], hitT: 0, ride: null };
   /* how big it is: its solids and its mouths */
   const lo = [1e9, 1e9], hi = [-1e9, -1e9], add = (x, z) => { lo[0] = Math.min(lo[0], x); lo[1] = Math.min(lo[1], z); hi[0] = Math.max(hi[0], x); hi[1] = Math.max(hi[1], z); }; for (const b of A.solids || []) { add(b.min[0], b.min[2]); add(b.max[0], b.max[2]); } const M = (A.mouths || []).filter(m => m.at && !m.shut && !m.opens && (!m.kind || m.kind === 'door')); for (const m of M) add(m.at[0], m.at[2]); L.lo = lo; L.hi = hi;
@@ -63,7 +63,7 @@ async function plcMake(P) { let L = PLC.keep.get(P.id); if (L) return L; for (co
   /* the holder carries it up there. While the piece thinks (tick, hit, play, blast) it is let go of, so its own world is its own metres, as in the showroom */
   const H = L.H = new THREE.Group(); H.position.copy(O); H.add(X.root); X.root.visible = false; scene.add(H); for (const k of ['tick', 'hit', 'play', 'blast', 'kick', 'take']) if (typeof A[k] === 'function') { const f = A[k]; A[k] = function () { const R = X.root, was = R.parent; R.parent = null; try { return f.apply(A, arguments); } finally { R.parent = was; } }; } if (!L.room) { const m = L.field = new THREE.Mesh(new THREE.RingGeometry(Math.min(-lo[0], hi[0], -lo[1], hi[1]) * .9, 170, 40).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x8f9ad6, roughness: 1 })); m.position.y = L.hTop ? -.5 : -.12; X.root.add(m); }
   A.onEvent = e => { try { plcEvent(L, e); } catch (er) { pcErr('event', er); } };
-  PLC.keep.set(P.id, L); PLC.ms[P.id] = Math.round(performance.now() - t0); return L; }
+  PLC.keep.set(P.id, L); PLC.ms[P.id] = Math.round(performance.now() - t0); PLC.gap[P.id] = Math.round(rest.gap); return L; }
 function plcDrop(id) { const L = PLC.keep.get(id); if (!L) return; PLC.keep.delete(id); if (L.field) { L.field.geometry.dispose(); L.field.material.dispose(); } scene.remove(L.H); L.X.dispose(); }
 /* the piece's solids are live: they go, come back, move (the tram). Same boxes, same numbers, every frame */
 function plcSolids(L) { const M = L.boxes, o = L.O; L.gen = (L.gen || 0) + 1; for (const b of L.A.solids || []) { if (b.gone) continue; let B = M.get(b); if (!B) { B = plcBox([], b, o); M.set(b, B); } else if (b.v !== undefined || L.gen % 30 === 0) { B.min.set(b.min[0] + o.x, b.min[1] + o.y, b.min[2] + o.z); B.max.set(b.max[0] + o.x, b.max[1] + o.y, b.max[2] + o.z); } B.gen = L.gen; }
@@ -72,13 +72,16 @@ function plcIn(L) { const O = L.O, [x, y, z, yaw] = L.spawn, S = STATIC; L.X.roo
   /* walls nobody sees, round the edge */
   const g = L.room ? .1 : 1, [a, c] = L.lo, [b, d] = L.hi; for (const q of [[a - g - 1, c - 9, a - g, d + 9], [b + g, c - 9, b + g + 1, d + 9], [a - 9, c - g - 1, b + 9, c - g], [a - 9, d + g, b + 9, d + g + 1]]) L.wall.push(plcBox([], { min: [q[0], -12, q[1]], max: [q[2], 26, q[3]] }, O, 'edge'));
   PLC.cur = L; plcPut(O.x + x, Math.max(O.y + y, plcFloor(L, O.x + x, O.z + z, O.y + y + 1)) + .02, O.z + z, yaw); try { if (L.A.light && model) L.undo = L.A.light(model); } catch (e) { pcErr('light', e); } hiveToast(L.P.name, L.full ? '' : L.P.sub); plcTell(L, { q: 1 }); }
-function plcOut(L, put = true) { for (const B of [...L.boxes.values(), ...L.wall]) plcUnbox(B); L.boxes.clear(); L.wall.length = 0; L.X.root.visible = false; L.left = 0; L.ride = null; try { L.undo && L.undo(); } catch (e) { pcErr('light undo', e); } L.undo = null; PLC.cur = null; for (const g of DRILL.list.slice()) if (g.pos.y > PLC.y - 40) drillFree(g); if (put) plcAside(); }
+function plcOut(L, put = true) { for (const B of [...L.boxes.values(), ...L.wall]) plcUnbox(B); L.boxes.clear(); L.wall.length = 0; L.X.root.visible = false; L.left = 0; L.ride = null; try { L.undo && L.undo(); } catch (e) { pcErr('light undo', e); } L.undo = null; PLC.cur = null; for (const g of DRILL.list.slice()) if (g.pos.y > PLC.y - 40) drillFree(g); for (const g of golems.slice()) if (g.alive && !g.piece && g.pos.y > PLC.y - 40) removeGolem(g); L.snow = null; if (put) plcAside(); }
 /* the veil closes, the world is swapped, a few frames are drawn behind it (the shaders), the veil opens */
 function plcGo(to, inn) { if (PLC.tp) return; PLC.tp = { to, inn, t: 0, st: 0, n: 0 }; if (inn) plcVeil(0, to.name); else plcVeil(0, ''); if (PLC.gate) PLC.gate.X.api.play('OPEN'); try { sfxSet('whoosh', .5, .7, .85); } catch (e) {} }
 function plcGoTick(dt) { const T = PLC.tp; if (!T) return; T.t += dt; if (T.st < 3) player.vel.x = player.vel.z = 0;
   if (T.st === 0) { plcVeil(pc01(T.t / .28)); if (T.t > .34) { T.st = 1; if (T.inn) plcMake(T.to).then(L => { T.L = L; }, e => { pcErr('place ' + T.to.id, e); T.bad = 1; }); } }
   else if (T.st === 1) { if (T.bad) { hiveToast('CLOSED FOR TODAY', T.to.name); plcAside(); T.st = 2; } else if (!T.inn) { if (PLC.cur) plcOut(PLC.cur); T.st = 2; } else if (T.L) { plcIn(T.L); T.st = 2; } T.t = 0; }
-  else if (T.st === 2) { if (++T.n >= 5) { T.st = 3; T.t = 0; } }
+  /* behind the veil: every mesh is drawn once, four a frame and only those four, wherever it stands, so nothing is compiled or uploaded later when he turns round. At most PLC.warm seconds */
+  else if (T.st === 2) { const L = T.inn && PLC.cur, now = performance.now(); if (L && !T.q) { T.q = []; T.old = []; T.w0 = now; L.X.root.traverse(o => { if ((o.isMesh || o.isPoints) && o.layers.mask) { const e = [o, o.layers.mask, o.frustumCulled]; T.q.push(e); T.old.push(e); o.layers.mask = 0; o.frustumCulled = false; } }); }
+    if (L && T.now) { for (const e of T.now) e[0].layers.mask = 0; T.now = null; }
+    if (L && T.q.length && now - T.w0 < PLC.warm * 1000) { T.now = T.q.splice(0, 4); for (const e of T.now) e[0].layers.mask = e[1]; T.n = 0; } else { if (T.old) { for (const e of T.old) { e[0].layers.mask = e[1]; e[0].frustumCulled = e[2]; } PLC.warmed[L.P.id] = [T.old.length, T.q.length, Math.round(now - T.w0)]; T.old = null; } if (++T.n >= 4) { T.st = 3; T.t = 0; } } }
   else { const k = 1 - pc01(T.t / .55); plcVeil(k * k); if (k <= 0) { plcVeil(0, ''); PLC.tp = null; } } }
 
 // ---- ground that is not flat, seats that move
@@ -111,6 +114,9 @@ function plcDone(L) { if (L.full) return; L.full = true; PLC.doneIds.add(L.P.id)
 function plcWin(L, x, y, z) { const A = L.A, S = A.spots, P = L.P; if (P.ask) return P.ask(A, [x, y, z]); const by = (q, r) => Array.isArray(q) && Math.hypot(q[0] - x, q[q.length > 2 ? 2 : 1] - z) < r && (q.length < 3 || Math.abs(q[1] - y) < 1.6);
   if (A.take) { const g = Array.isArray(S) && S.find(q => q.name === 'gift' || q.name === 'present' || q.name === 'camp'); return !!g && by(g.at, 2) && A.take(); } if (L.room && S.deliver) { if (!by(Array.isArray(S.deliver[0]) ? S.deliver[0] : S.deliver, 1.5)) return false; if ((A.moves || []).includes('DELIVER')) A.play('DELIVER'); return true; }
   if ('gift' in A) { const g = A.gift; return !!g && by(g, 1.6); } if (A.open === false) return false; return !!(S && S.presents) && S.presents.some(q => by(q, 1.7)); }
+/* snowmen, one after the other, 9 to 16 m from him on open ground; they go when he goes */
+function plcSnow(L, dt) { const P = player, S = L.snow ||= { n: 0, t: 6, l: [] }; S.l = S.l.filter(G => G.alive); if (!L.P.snow || PLC.noFoes || S.n >= L.P.snow || NOROB.on || !ENEMY.on || P.down || (S.t -= dt) > 0) return; S.t = 1; if (plcOthers(L).length && !netMineAt(P.pos.x, P.pos.z)) return;
+  for (let i = 0; i < 10; i++) { const a = rand(0, 6.283), d = rand(9, 16), x = P.pos.x + Math.sin(a) * d, z = P.pos.z + Math.cos(a) * d, lx = x - L.O.x, lz = z - L.O.z; if (lx < L.lo[0] + 2.5 || lx > L.hi[0] - 2.5 || lz < L.lo[1] + 2.5 || lz > L.hi[1] - 2.5) continue; const y = groundUnder(x, z, P.pos.y + 4); if (y < L.O.y - .4 || Math.abs(y - P.pos.y) > 4 || golemBlocked(x, y + .5, z)) continue; const G = addGolem(x, z, 0); if (!G) return; G.pos.set(x, y + .1, z); G.home = null; S.l.push(G); S.n++; S.t = PLC.snowT; return; } }
 function plcFoes(L) { if (L.foes || !L.P.foes || !DRILL.on || PLC.noFoes || DRILL.list.length || plcOthers(L).length && !netMineAt(player.pos.x, player.pos.z)) return; L.foes = true; const S = L.A.spots, E = (S && S.enemies || []).filter(q => q[1] < .5).sort((a, b) => Math.hypot(b[0] + L.O.x - player.pos.x, b[2] + L.O.z - player.pos.z) - Math.hypot(a[0] + L.O.x - player.pos.x, a[2] + L.O.z - player.pos.z))[0]; if (E) drillPair(L.O.x + E[0], L.O.z + E[2], L.O.y + E[1] + 1); }
 
 /* the picture stays in front of a gate, a tram, a big rock: pulled in along the line to his head, let out again slowly. House fronts have no back, one sees through those anyway */
@@ -135,9 +141,9 @@ function plcPlaceTick(L, dt) { const P = player, A = L.A, O = L.O; L.t += dt; pl
   if (typeof A.bounce === 'function' && P.vel.y <= 0) { const b = A.bounce(); if (b && Math.hypot(b.at[0] - x, b.at[2] - z) < b.r && Math.abs(b.at[1] - y) < .4) { P.vel.y = b.v; P.grounded = false; P.air = .2; P.jumps = 1; } }
   if (typeof A.zip === 'function') { const q = A.zip(); if (L.zip != null) { L.zip += dt * (q ? q.v / q.len : 9); if (!q || L.zip >= 1) { L.zip = null; } else { const a = q.at(L.zip); P.pos.set(O.x + a[0], O.y + a[1] - 1.2, O.z + a[2]); P.vel.set(0, 0, 0); P.air = .2; } } else if (q && Math.hypot(q.from[0] - x, q.from[2] - z) < 1.1 && Math.abs(q.from[1] - y - 1.2) < 1.4) L.zip = 0; }
   if (L.P.strict) for (const u of A.use || []) if (Math.hypot(u.at[0] - x, u.at[2] - z) < u.r + .35 && Math.abs(y - u.at[1]) < 1.7 && Array.isArray(A.state().on)) plcUse(L, u);
-  if (!L.full && L.t > 1 && plcWin(L, x, y, z)) plcDone(L); if (!L.P.after && L.t > PLC.wait) plcFoes(L);
-  /* a way out counts once he has been away from it */
-  const at = L.exits.some(e => (x - e.x) * e.n[0] + (z - e.z) * e.n[1] > -e.in && Math.abs((x - e.x) * e.n[1]) + Math.abs((z - e.z) * e.n[0]) < e.w && y < 3); if (!at) L.out = true; else if (L.out && L.t > 1.5) { L.out = false; plcGo(null, false); } }
+  if (!L.full && L.t > 1 && plcWin(L, x, y, z)) plcDone(L); if (!L.P.after && L.t > PLC.wait) plcFoes(L); plcSnow(L, dt);
+  /* a way out counts once he has been away from it, and only when he walks out himself: a blow does not send him home */
+  const at = L.exits.some(e => (x - e.x) * e.n[0] + (z - e.z) * e.n[1] > -e.in && Math.abs((x - e.x) * e.n[1]) + Math.abs((z - e.z) * e.n[0]) < e.w && y < 3); if (!at) L.out = true; else if (L.out && L.t > 1.5 && input.move.length() > .3 && !(P.hitT > 0) && !(P.blastT > 0) && !P.kd) { L.out = false; plcGo(null, false); } }
 function plcTick(dt) { const P = player; plcGoTick(dt); PLC.t += dt; if (!PLC.on || selecting) return; if (PLC.list) { P.vel.x = P.vel.z = 0; if (PLC.stand) { P.pos.x = PLC.stand.x; P.pos.z = PLC.stand.z; } } const C = PLC.cur; if (C) { plcPlaceTick(C, dt); return; }
   for (const [id, L] of PLC.keep) if (!PLC.tp && (L.left += dt) > 20) plcDrop(id); if (GF.kind !== 'flat' || NET.match || /[?&]sb=/.test(location.search)) return;
   if (PLC.t > 3 && !PLC.busy && !PLC.gate && PLC.tries < 20) { PLC.busy = true; PLC.t = 0; PLC.tries++; plcGate().catch(e => { pcErr('gate', e); PLC.tries = 99; }).then(() => { PLC.busy = false; }); }

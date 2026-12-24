@@ -131,6 +131,8 @@ export async function make(ctx = {}) {
       else if (m === 'BREAK') { if (state !== 'OPEN') openNow(); pose(0); smash(); } else { if (state !== 'OPEN') openNow(); if (m === 'AIM') look(); else { aim = null; ammo = 14; fire = .001; } } },
     /* for the game: turn toward a point (local to the root) */
     aimAt(x, y, z) { if (state !== 'OPEN') return; aim = { t: 0, k: [[.02, Math.atan2(x, z), Math.atan2(y - .6, Math.hypot(x, z))]] }; }, get state() { return state; },
+    /* one shot now, the way it looks; what it hits is the game's business */
+    shot() { if (state !== 'OPEN') return; ammo = 1; shoot(); ammo = 0; },
     tick(dt) { if (dt > 0) { t += dt; sc.tick(dt); blink -= dt; if (blink < 0) blink = rnd(1.4, 4.5); kick = Math.max(0, kick - dt * 13); spinK *= Math.exp(-1.6 * dt); spinD += (spinK + (state === 'OPEN' ? .9 : 0)) * dt;
         if (state === 'OPEN') { if (aim) { aim.t += dt; let k = null; for (const q of aim.k) if (aim.t >= q[0]) k = q; if (k) { const e = 1 - Math.exp(-11 * dt); let d = k[1] - p.yaw; const was = p.yaw; p.yaw += d * e; p.pitch += (k[2] - p.pitch) * e; nod.kick((p.yaw - was) * .4); tail.kick(Math.abs(p.yaw - was) * 5); ding.kick((p.yaw - was) * 14); if (k === aim.k.at(-1) && Math.abs(d) < .004) aim = null; } }
           else if (ammo > 0) { p.yaw += (Math.sin(t * 1.3) * .22 - p.yaw) * (1 - Math.exp(-6 * dt)); next -= dt; if (next <= 0) { shoot(); next = ammo % 5 === 0 ? .34 : .085; } } else { p.yaw += (Math.sin(t * .55) * .5 - p.yaw) * (1 - Math.exp(-1.2 * dt)); p.pitch += (Math.sin(t * .8) * .05 - p.pitch) * (1 - Math.exp(-2 * dt)); } } }

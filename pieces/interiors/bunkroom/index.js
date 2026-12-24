@@ -11,24 +11,40 @@ const LOOSE = [[-3.6, -.6], [-2.1, 1.7], [2.9, -.5], [3.2, .9], [1.2, 3.9], [-4.
 
 export async function make(ctx = {}) {
   const low = ctx.quality === 'LOW', P = new Parts({ low }), r = rng(31), top = () => H;
+  await ctx.rest?.();
   const boards = floor(P, BOX, LOOSE, { tint: [0xa88068, 0x98725e, 0xb48c70, 0xa07a64], seed: 21 }), wp = { paper: 'plain', tint: 0x7480cc, dado: 1.05, plankTint: [0x8ea2b4, 0x8294a8, 0x9aaebc] };
+  await ctx.rest?.();
   wall(P, 4, BOX, top, { ...wp, posts: [-5.85, 5.85] }); wall(P, 3, BOX, top, { ...wp, posts: [-5.85, .4, 5.85], skip: [[-4, -2.4], [1.7, 3.5]] }); wall(P, 2, BOX, top, { ...wp, posts: [-1.6, 4] }); wall(P, 1, BOX, top, { ...wp, posts: [-1.6, .9, 4.4] }); ceiling(P, BOX, H, [-3.2, 0, 3.2], { tint: [0x6c6488, 0x625a7e, 0x766e92] });
+  await ctx.rest?.();
   const win = [windowFrame(P, 2, [-5.97, 0, 1.2], { w: .85, y0: 1.2, y1: 3.8, tint: 0xf0e4d0 })]; door(P, 3, [-3.2, 0, 4.96], { tint: 0xa83c40 }); boarded(P, 3, [2.6, 0, 4.97]);
   /* ---- the big things */
+  await ctx.rest?.();
   B.nightlight(P, NL, { h: .72, k: 1.6 }); const shipP = B.ship(P, SHIP, { ry: -PI / 2 }), bunkP = B.bunk(P, BUNK, { ry: -PI / 2 }), beds = [.5, 1.53].map((y, i) => B.bunkBed(P, BUNK, y, -PI / 2, { quilt: i ? 'knitRed' : 'quilt', turn: i ? -1 : 1 })), under = B.underbed(P, [5.25, 0, 2.55], { ry: -PI / 2 });
+  await ctx.rest?.();
   B.fort(P, [-4.25, 0, -3.05], { ry: .75 }); B.windowseat(P, [-5.66, 0, 1.2], { ry: PI / 2, side: 2 }); B.telescope(P, [-4.55, 0, 3.0], { ry: -PI / 2 - .35 }); const mob = B.mobile(P, [-.1, 3.72, .9]); F.bookcase(P, [-2.55, 0, -4.78], { w: 1.1, h: 1.9, d: .34, tint: 0x86a8b8 }); F.toychest(P, [.35, 0, 4.55], { ry: PI });
+  await ctx.rest?.();
   F.rug(P, [-.1, 0, .9], { r: 1.75, sz: .9 }); const drg = B.plush(P, [-2.35, 0, -2.35], { ry: .5, k: 1.35 }); B.plush(P, [-5.5, .66, .55], { ry: 1.7, k: .5, tint: 0x5a86a0 });
+  await ctx.rest?.();
   B.mural(P, [0, 1.12, -4.955], 11.8, { seed: 3, side: 4, h: 3.2 }); B.mural(P, [5.955, 1.12, 0], 9.8, { ry: -PI / 2, seed: 8, side: 1, h: 3.2 }); B.mural(P, [-5.955, 1.12, 0], 9.8, { ry: PI / 2, seed: 5, side: 2, h: 3.2, gaps: [[-2.3, -.1]] }); B.mural(P, [0, 1.12, 4.955], 11.8, { ry: PI, seed: 12, side: 3, h: 3.2, gaps: [[-3.7, -1.5], [2.3, 4.1]] });
   /* ---- the minefield */
+  await ctx.rest?.();
   const duckP = B.duck(P, [1.55, 0, 2.35], { ry: -.6, k: 1.25 }), marb = B.marbles(P, [-1.5, 0, 3.1], { R: .55 }), skateP = B.skate(P, [1.55, 0, .3], { ry: 1.1 }); B.boots(P, [-1.75, 0, 4.55], { ry: PI + .2 }); B.boots(P, [-1.15, 0, 4.6], { ry: PI - .3, tint: 0xb8404a, k: .8, flop: 1 });
+  await ctx.rest?.();
   { const C = ['wrapRed', 'wrapStripe', 'wrapGreen', 'wrapDot', 'moon'], c = [0xb3303a, 0xe0aa4c, 0x35589c, 0x35684a]; P.prop('blocks', { at: [-3.6, 0, 2.0], ry: .4, hp: 1, solid: [.7, .6, .4] }); [[0, 0, 0, .1], [.36, 0, .05, -.2], [.17, .3, .02, .3], [-.42, 0, .3, .7], [.2, .6, 0, -.1]].forEach(([x, y, z, a], i) => { P.part(null, { name: 'block' }); P.box(.29, .29, .29, S.wood, c[i % 4], { at: [x, y + .147, z], rot: [0, a, 0], bevel: .025 }); for (let k = 0; k < 4; k++) { const b = a + k * PI / 2; P.add(new THREE.PlaneGeometry(.2, .2), S[C[(i + k) % 5]], 0xffffff, { at: [x + Math.sin(b) * .148, y + .147, z + Math.cos(b) * .148], rot: [0, b, 0], uv: 'own' }); } }); }
+  await ctx.rest?.();
   F.sidetable(P, [4.9, 0, .65], { h: .55, r: .32, food: true }); F.stocking(P, [4.8, 1.42, 1.75], { ry: -PI / 2, k: .85, cell: 'knitGreen' }); F.stocking(P, [4.8, 1.42, 3.25], { ry: -PI / 2, k: .85, cell: 'knitRed' }); F.stocking(P, [2.3, 1.72, -2.36], { k: .85, cell: 'knitPlum', foot: -1 }); F.stocking(P, [4.35, 1.72, -2.36], { k: .85, cell: 'knitRed' });
+  await ctx.rest?.();
   F.picture(P, [-1.0, 3.05, -4.95], { pic: 'picSea', w: .9, h: .9, rz: .05, side: 4 }); F.picture(P, [5.95, 2.75, .2], { ry: -PI / 2, pic: 'picDeer', w: .8, h: .8, side: 1 }); B.pennants(P, [[-5.7, 3.7, -4.7], [-3.4, 3.15, -4.6], [-1.2, 3.9, -4.6], [1.0, 3.35, -4.6], [2.6, 3.9, -4.7]], { side: 4 }); B.pennants(P, [[-5.7, 3.9, 4.8], [-3.2, 3.2, 4.7], [-.4, 3.9, 4.7], [2.6, 3.2, 4.7], [5.7, 3.9, 4.8]], { side: 3 });
+  await ctx.rest?.();
   P.finish();
 
+  await ctx.rest?.();
   const N = n => P.named(n), shade = N('shade')[0], sails = [0, 1, 2].map(k => N('sail' + k)[0]), wheel = N('wheel')[0], pen = N('pennant')[0], eyes = N('meye'), arm = N('marm')[0], sock = N('msock')[0], flap = [N('flapL')[0], N('flapR')[0]], dh = N('dhead'), dbs = N('dbody'), scope = N('scope')[0], mring = mob.parts[0], shipParts = shipP.parts.filter(q => !/sail|wheel|pennant/.test(q.name || ''));
+  await ctx.rest?.();
   let turn = 0, spd = .1, trem = 0, on = 1, wantOn = 1, voy = 0, voyT = 0, wh = 0, grab = -1, taken = false, blink = 0, fo = .25, wf = .25, sq = 0, sv = 0, sk = 0, skv = 0, shipA = 0, moved = true;
+  await ctx.rest?.();
   const squeak = R => { if (duckP.broken || Math.abs(sv) > 1.5) return; sv = -7; R.noise(.3, duckP.at); R.say('squeak', duckP.at); }, roll = (R, d) => { if (skateP.broken || skv > .1) return; skv = 2.6; skateP.dir = d; R.noise(.22, skateP.at); R.say('roll', skateP.at); };
+  await ctx.rest?.();
   const api = room(P, ctx, { boards, dust: 0xc8bcd8, sway: .12, windows: win,
     L: { fire: [NL[0], 1.6, NL[2]], fireK: 3.4, fireR: 9, fireHi: 0xffc070, fireLo: 0xe08850, lift: 1.75, stars: 1, soft: .8, door: { x: -3.2 }, box: BOX, ambient: { up: 0xa8a4f0, down: 0x7c74bc }, moon: { dir: [-.76, .6, -.12], wall: -5.97, y0: 1.2, y1: 3.8, z: 1.2, w: .85, k: 5, color: 0x86a0ff },
       lamps: [{ at: [NL[0], 1.05, NL[2] + .12], color: 0xffb050, k: 2.4, r: 1.2 }, { at: [-4.2, .95, -3.0], color: 0xffa040, k: 2.2, r: 1.15 }, { at: [3.2, 1.25, -2.2], color: 0xffa858, k: 1.0, r: 1.6 }, { at: [4.4, 2.4, 2.4], color: 0xffa860, k: 1.0, r: 2.2 }, { at: [-.1, 2.6, .9], color: 0xffb070, k: .9, r: 2.8 }, { at: [-3.0, 1, 4.2], color: 0xffa24a, k: 0, r: 1.9 }] },
@@ -55,4 +71,5 @@ export async function make(ctx = {}) {
     noisy: [{ at: duckP.at.slice(), half: [.34, .34], k: .3, prop: 'duck' }, { at: marb.at.slice(), half: [.55, .55], k: .4, prop: 'marbles' }, { at: skateP.at.slice(), half: [.32, .32], k: .22, prop: 'skate' }],
     quiet: [[-4.5, 1.2], [-2.9, .1], [-1.1, .5], [.6, .6], [1.1, -1.7], [2.3, -1.9]],
     inside: { hero: [-.9, .9, PI * .82], eyes: [{ name: 'THE STAR ROOM', at: [-3.3, 2.3, 4.1], look: [1.0, 1.35, -2.8] }, { name: 'THE SLEIGH-SHIP', at: [.3, 2.0, 1.2], look: [3.3, 1.9, -3.4] }, { name: 'UNDER THE BED', at: [1.9, 1.25, 1.5], look: [5.4, .85, 2.7] }, { name: 'THE FORT', at: [-1.7, 1.7, .4], look: [-4.3, 1.0, -3.2] }, { name: 'THE WINDOW SEAT', at: [-1.6, 1.9, -.7], look: [-5.6, 1.4, 1.9] }, { name: 'THE WAY OUT', at: [2.6, 2.5, -1.7], look: [-2.0, 1.1, 4.6] }] } });
+  await ctx.rest?.();
   return api; }
