@@ -1,6 +1,6 @@
 # OLD TOWN: places, one at a time
 
-Look at them: `pieces/oldtown/_town/walk.html?piece=oldtown-market` (eye height; left thumb walks, right thumb looks, a tap uses what is under it, JUMP is the game's 2.4 m; steps up .55 as in the game). In the showroom you see them from outside, with the houses' backs left off like a doll's house.
+Look at them: `showroom.html?walk=1&piece=oldtown-market` (eye height). `_town/walk.html` sends you there and stays only for the test tools. In the showroom you see them from outside, with the houses' backs left off like a doll's house.
 Thumbs checked headless with `node pieces/oldtown/_town/thumb.mjs out.png`. The showroom's own walk button works too, but does not call `see()` yet and stops at steps higher than .45.
 Check them: `node pieces/oldtown/_town/shot.mjs <id> out.jpg [views|all] [MOVE:seconds,...] [WxH] [test.js]`.
 
@@ -42,7 +42,7 @@ Check them: `node pieces/oldtown/_town/shot.mjs <id> out.jpg [views|all] [MOVE:s
 - **In a fight:** moving cover you can hide in, ride on or be pushed by; a shot at it sends it back at them. The roof (2.95) stops beside the signal box (3.1, loot) and passes the shelter's roof (3.06, up by the crates). The only strong light is its headlamp, with shadows.
 - **For the game:** the tram's boxes are in `solids` with `id: 'tram'`, move by themselves and carry `v` (m/s along x): add `v` to whoever stands on one, push whoever is in front. `ride` = `{ x, v }`. The drift's boxes (`id: 'drift'`) are `gone` after the burst.
 - **The queue:** five snowmen have waited too long. When the tram moves, their heads follow it. One of them could be real.
-- Weak: from the north mouth the drift hides the tram; the depot doors at both ends never open; nobody is pushed or carried in `walk.html` or the showroom.
+- Weak: from the north mouth the drift hides the tram; the depot doors at both ends never open; nobody is pushed or carried in the showroom.
 
 ## The kit in `_town/` (Old Town only)
 - `sheet.webp`: one painted sheet of 16 surfaces, tiled by mirroring in the shader, so any beam or wall can use it without seams. `houses.js`: crooked house fronts from a few numbers.

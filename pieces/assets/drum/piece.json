@@ -1,0 +1,9 @@
+{
+ "id": "asset-drum",
+ "name": "THE TRAMPOLINE DRUM",
+ "kind": "PROPS",
+ "side": "nice",
+ "size": 3,
+ "state": "done",
+ "note": "way to move: bounce on the skin, higher each time; shoot the sticks and they play a roll that throws everybody on it"
+}

@@ -1,24 +1,24 @@
 // THE PRESENT WALL. Eight panels stand side by side in the box, each with three painted boards hidden behind it. The boards pump up, the paper falls, and the whole row pulls open like a concertina.
 import { THREE, clamp } from '../../_kit/kit.js';
-import { Rig, Score, Spring, clack, soft, snowPatch, cloud, W, TAU, HID } from '../shared/rig.js';
+import { Rig, Score, Spring, clack, soft, W, TAU, HID } from '../shared/rig.js';
 import { Present, TOP } from '../shared/present.js';
 const N = 8, PW = .42, PH = .345, RISE = .31, OPEN = 1.24;   /* panels, their width and height, travel of a board, angle opened */
 const inner = i => i === 3 || i === 4, AT = i => (i - 3.5) * .051 + (i % 2 ? -.0065 : .0065);   /* folded: faces 4 cm apart, backs 6 cm */
 const PAINT = [0xffffff, 0x7dbb94, 0xe25058, 0xfff4dc];
 export async function make(ctx = {}) {
-  const rig = new Rig({ quality: ctx.quality, seed: 61, ink: .0055 }), B = rig.b, bone = (...a) => rig.bone(...a), on = (...a) => rig.on(...a), box = new Present(rig, { paper: 'stars', k: 1.75, ribbon: 'green', tie: 'gold' }), gate = i => i === 2 || i === 5;
+  const rig = new Rig({ quality: ctx.quality, seed: 61, ink: .0055, demo: /^coal/, show: ctx.demo !== false }), B = rig.b, bone = (...a) => rig.bone(...a), on = (...a) => rig.on(...a), box = new Present(rig, { paper: 'stars', k: 1.75, ribbon: 'green', tie: 'gold' }), low = ctx.quality === 'LOW', gate = i => i === 2 || i === 5;
   for (let i = 0; i < N; i++) { const P = 'p' + i; bone(P, 'body', [AT(i), .047, 0], [0, i % 2 ? -Math.PI / 2 : Math.PI / 2, 0]); const f = on(P, { t: 'wood' });
     /* the panel: planks in a brass frame; the boards stand behind it (local -z) */
-    for (let j = 0; j < 3; j++) f.box(PW / 3 - .006, PH - .02, .009, W, { at: [(j - 1) * PW / 3, PH / 2, .009], k: 1.5, s: .4, turn: 1 }); f.box(PW, .034, .013, W, { at: [0, .05, .011], t: 'brass', k: 1.4 }).box(PW, .034, .013, W, { at: [0, PH - .045, .011], t: 'brass', k: 1.4 }); if (i % 2) f.box(.028, PH * .8, .008, W, { at: [0, PH / 2, .0155], t: 'brass', rot: [0, 0, .95], k: 1.2 });
-    for (const s of [-1, 1]) f.cyl(.009, .009, PH, W, { at: [s * PW / 2, PH / 2, .004], t: 'gun', k: 1.6, seg: 6 });
-    bone('foot' + i, P, [0, .012, 0]); for (const s of [-1, 1]) on('foot' + i, { t: 'iron' }).box(.05, .04, .03, W, { at: [s * .12, -.002, 0], k: 1.9, bevel: .006 });
+    const cut = low ? 1 : 3; for (let j = 0; j < cut; j++) f.box(PW / cut - .006, PH - .02, .009, W, { at: [(j - (cut - 1) / 2) * PW / cut, PH / 2, .009], k: 1.5, s: .4, turn: 1 }); f.box(PW, .034, .013, W, { at: [0, .05, .011], t: 'brass', k: 1.4 }).box(PW, .034, .013, W, { at: [0, PH - .045, .011], t: 'brass', k: 1.4 }); if (i % 2 && !low) f.box(.028, PH * .8, .008, W, { at: [0, PH / 2, .0155], t: 'brass', rot: [0, 0, .95], k: 1.2 });
+    for (const s of [-1, 1]) if (!low) f.box(.014, PH, .014, W, { at: [s * PW / 2, PH / 2, .004], t: 'gun', k: 1.6 });
+    bone('foot' + i, P, [0, .012, 0]); for (const s of [-1, 1]) on('foot' + i, { t: 'iron' }).box(.05, .04, .03, W, { at: [s * .12, -.002, 0], k: 1.9 });
     let up = P; for (let q = 1; q <= 3; q++) { const n = `b${q}${i}`, z = -.0095 * q + .003; bone(n, up, [0, q === 1 ? .012 : 0, 0]); const b = on(n, { t: 'cream' }), hx = PAINT[q], o = { k: 1.35, s: .42, turn: 1 }, h = PH - .035, wob = (i * 7 + q * 3) % 5 * .004;
       if (q === 2 && gate(i)) { b.box(.13, h, .008, hx, { ...o, at: [-.14, h / 2, z] }).box(.13, h, .008, hx, { ...o, at: [.14, h / 2, z] }).box(.16, h * .34, .008, hx, { ...o, at: [0, h * .17, z] }).box(.16, h * .2, .008, hx, { ...o, at: [0, h * .9, z] }); bone('gate' + i, n, [0, h * .8, z + .006]); on('gate' + i, { t: 'brass' }).box(.16, h * .47, .006, W, { at: [0, -h * .235, 0], k: 1.35 }).ring(.016, .004, W, { at: [0, -h * .4, .006], k: 1.6, seg: 9, rows: 4 }); }
-      else if (q === 3) for (let j = 0; j < 4; j++) { const w = PW / 4 - .012, x = (j - 1.5) * PW / 4, hh = h + (j % 2 ? 0 : -.02) + wob - .06; const sh = new THREE.Shape([[-w / 2, 0], [w / 2, 0], [w / 2, hh], [0, hh + .055], [-w / 2, hh]].map(a => new THREE.Vector2(...a))); b.add(new THREE.ExtrudeGeometry(sh, { depth: .008, bevelEnabled: false }), j % 2 ? 0xe25058 : hx, { ...o, at: [x, 0, z - .004] }); if ((i + j) % 3) on(n, { t: 'snow', ink: .004 }).add(new THREE.ConeGeometry(w * .62, .05, 4, 1).rotateY(Math.PI / 4).scale(1, 1, .22), W, { at: [x, hh + .037, z], k: 1.4 }); }
-      else for (let j = 0; j < 3; j++) b.box(PW / 3 - .008, h - (j === q ? .012 : 0), .008, hx, { ...o, at: [(j - 1) * PW / 3, h / 2, z] });
-      b.box(PW - .02, .026, .009, W, { at: [0, .02, z], t: 'brass', k: 1.2 }); up = n; } }
+      else if (q === 3) for (let j = 0; j < 4; j++) { const w = PW / 4 - .012, x = (j - 1.5) * PW / 4, hh = h + (j % 2 ? 0 : -.02) + wob - .06; const sh = new THREE.Shape([[-w / 2, 0], [w / 2, 0], [w / 2, hh], [0, hh + .055], [-w / 2, hh]].map(a => new THREE.Vector2(...a))); b.add(new THREE.ExtrudeGeometry(sh, { depth: .008, bevelEnabled: false }), j % 2 ? 0xe25058 : hx, { ...o, at: [x, 0, z - .004] }); if ((i + j) % 3 === 1 && !low) on(n, { t: 'snow', ink: false }).add(new THREE.ConeGeometry(w * .62, .05, 4, 1).rotateY(Math.PI / 4).scale(1, 1, .22), W, { at: [x, hh + .037, z], k: 1.4 }); }
+      else for (let j = 0; j < cut; j++) b.box(PW / cut - .008, h - (j === q ? .012 : 0), .008, hx, { ...o, at: [(j - (cut - 1) / 2) * PW / cut, h / 2, z] });
+      if (!low || q === 1) b.box(PW - .02, .026, .009, W, { at: [0, .02, z], t: 'brass', k: 1.2 }); up = n; } }
   bone('coal'); on('coal', { t: 'iron' }).add(new THREE.DodecahedronGeometry(.075, 0), W, { k: 1.5, s: .2 }); bone('coal2'); on('coal2', { t: 'iron' }).add(new THREE.DodecahedronGeometry(.06, 0).scale(1.2, 1, .9), W, { k: 1.5, s: .2 }); bone('coal3'); on('coal3', { t: 'iron' }).add(new THREE.DodecahedronGeometry(.07, 0).scale(1, .8, 1.1), W, { k: 1.5, s: .2 });
-  const chips = rig.pool('chip', 16, (b, i) => b.add(new THREE.BoxGeometry(.05 + .02 * (i % 3), .014, .01), PAINT[1 + i % 3], { t: 'cream', k: 1.35 }), { g: 9.8, drag: .3, bounce: .4, r: .008, ink: .003 });
+  const chips = rig.pool('chip', 12, (b, i) => b.add(new THREE.BoxGeometry(.05 + .02 * (i % 3), .014, .01), PAINT[1 + i % 3], { t: 'cream', k: 1.35 }), { g: 9.8, drag: .3, bounce: .4, r: .008, ink: .003 });
   rig.bake();
 
   const REST = { ...box.keys, b1: 0, b2: 0, b3: 0, out: 0, foot: 0, gate: 0 }, sc = new Score(REST), p = sc.p, rnd = (a, b) => a + rig.r() * (b - a), rat = Array.from({ length: N }, () => new Spring(190, 7)), lean = Array.from({ length: N }, () => new Spring(150, 6)), pull = new Spring(120, 7), lh = new Spring(160, 7), V = new THREE.Vector3();
