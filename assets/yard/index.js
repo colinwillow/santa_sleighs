@@ -1,13 +1,38 @@
 // The things in the front yards. Rules: docs/areas/assets.md. Picture: images/feedback/push/assets/yard_things.jpg
 import { pine } from './pine.js';
+import { crooked } from './tree.js';
+import { fence } from './fence.js';
+import { string } from './string.js';
+import { inflatable } from './inflatable.js';
+import { reindeer, soldier, gnome } from './figures.js';
+import { wreath, hedge } from './greens.js';
 const it = (id, name, tags, build, opt = {}) => ({ id, name, tags: ['yard', ...tags], build: (P, o) => build(P, { ...opt, ...o }) });
 export default {
   title: 'Yard',
   items: [
     it('pine_lights', 'Pine, big bulbs', ['tree', 'lights', 'bump'], pine, { h: 3.5, lights: 1, n: 12, seed: 2, dead: [3, 9] }),
-    it('pine_big', 'Pine, tall, big bulbs', ['tree', 'lights', 'bump'], pine, { h: 5.2, lights: 1, seed: 5, n: 14, turns: 3.4, dead: [7] }),
+    it('pine_big', 'Pine, tall, big bulbs', ['tree', 'lights', 'bump'], pine, { h: 5.2, lights: 1, seed: 5, n: 11, turns: 3.2, dead: [7] }),
     it('pine', 'Pine, bare', ['tree', 'bump'], pine, { h: 3.5, seed: 8 }),
     it('pine_small', 'Pine, small', ['tree', 'lights', 'bump'], pine, { h: 1.9, lights: 1, seed: 11, tiers: 4, n: 7, turns: 2.2, bs: .8 }),
     it('pine_far', 'Pine for rows', ['tree', 'far'], pine, { h: 3.5, far: 1, seed: 2 }),
+    it('tree', 'Crooked tree', ['tree', 'bump'], crooked, { seed: 3 }),
+    it('tree_swing', 'Crooked tree, half a swing', ['tree', 'bump'], crooked, { seed: 6, shape: 2 }),
+    it('fence', 'Picket fence', ['fence', 'joins'], fence, { seed: 1 }),
+    it('fence_corner', 'Fence corner', ['fence', 'joins'], fence, { seed: 2, kind: 'corner' }),
+    it('fence_gate', 'Fence gate', ['fence', 'joins', 'opens'], fence, { seed: 3, kind: 'gate' }),
+    it('fence_broken', 'Fence, broken', ['fence', 'joins'], fence, { seed: 4, kind: 'broken' }),
+    it('fence_post', 'Fence post, end', ['fence', 'joins'], fence, { seed: 5, kind: 'post' }),
+    it('string', 'Big bulbs on a cable', ['lights', 'hangs'], string, { dead: [] }),
+    it('string_tired', 'Big bulbs, tired', ['lights', 'hangs'], string, { a: [-1.8, 2.7, 0], b: [1.8, 1.9, .3], sag: .7, dead: [2, 5], odd: 1 }),
+    it('inflatable', 'Inflatable Santa', ['figure', 'sags'], inflatable),
+    it('reindeer', 'Plastic reindeer', ['figure', 'light'], reindeer),
+    it('soldier', 'Wind-up soldier', ['figure', 'clockwork'], soldier),
+    it('gnome', 'Gnome', ['figure', 'watches'], gnome),
+    it('gnome_blue', 'Gnome, blue hat', ['figure', 'watches'], gnome, { hat: 0x4f6a74, coat: 0x8a6d3c }),
+    it('wreath', 'Wreath', ['hangs', 'door'], wreath),
+    it('wreath_tired', 'Wreath, tired', ['hangs', 'door'], wreath, { tired: 1, seed: 4 }),
+    it('hedge', 'Hedge, half dead', ['hedge', 'joins', 'bump'], hedge),
+    it('hedge_full', 'Hedge', ['hedge', 'joins', 'bump'], hedge, { dead: 0, seed: 5 }),
+    it('hedge_dead', 'Hedge, dead', ['hedge', 'joins', 'bump'], hedge, { dead: 1, seed: 7, mitten: 0 }),
   ],
 };

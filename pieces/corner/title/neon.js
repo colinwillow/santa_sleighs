@@ -39,6 +39,6 @@ export class Neon {
     const D = new Uint8Array(384 * 384).fill(255); this.cells.forEach((d, c) => { for (let b = 0; b < 64; b++) for (let a = 0; a < 64; a++) D[((c / 6 | 0) * 64 + b) * 384 + (c % 6) * 64 + a] = d[b * 64 + a]; }); const S = new T.DataTexture(D, 384, 384, T.RedFormat); S.minFilter = S.magFilter = T.LinearFilter; S.needsUpdate = true;
     const uni = { ...U, uL, uSign: { value: tex }, uSdf: { value: S } }, mk = (f, x) => new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: uni, vertexShader: VS.replace('precision highp float;', ''), fragmentShader: f, side: T.DoubleSide, ...x }), geo = (p, n, u, l) => { const g = new T.BufferGeometry(), A = (a, s) => new T.BufferAttribute(new Float32Array(a), s); g.setAttribute('position', A(p, 3)); g.setAttribute('normal', A(n, 3)); g.setAttribute('uv', A(u, 2)); g.setAttribute('aL', A(l, 4)); return g; };
     const a = new T.Mesh(geo(this.p, this.n, this.u, this.l), mk(FS)), b = new T.Mesh(geo(this.h.p, this.h.p.map((_, i) => i % 3 === 2 ? 1 : 0), this.h.u, this.h.l), mk(GF, { transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor }));
-    a.userData.noShadow = b.userData.noShadow = 1; b.renderOrder = 4; this.p = this.n = this.u = this.l = null; return [a, b];
+    a.userData.noShadow = b.userData.noShadow = a.userData.neon = b.userData.neon = 1; b.renderOrder = 4; this.p = this.n = this.u = this.l = null; return [a, b];
   }
 }

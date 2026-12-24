@@ -1,0 +1,2 @@
+// where each painted surface sits in plates.webp (plates.mjs draws them)
+export const PL = { milk: [0, 0, 1024, 512], woodside: [1024, 0, 1024, 320], enginebay: [0, 512, 640, 448], grille: [640, 512, 640, 256], dash: [1280, 512, 768, 256], wheel: [1024, 768, 384, 384], wheelr: [1408, 768, 384, 384], wheels: [1792, 768, 256, 256], gauge: [1792, 1024, 256, 256], doorcard: [0, 960, 448, 448], seat: [448, 960, 288, 288], tuft: [736, 960, 288, 288], fir: [1024, 1152, 512, 512], rust: [0, 1408, 512, 512], plate: [448, 1248, 384, 192], tail: [832, 1248, 192, 112] };
