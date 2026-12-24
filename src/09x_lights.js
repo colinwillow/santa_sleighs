@@ -15,7 +15,7 @@ const lsS = () => LSG.L && LSG.L.piece && LSG.L.piece.strings, lsMuz = out => { 
 const lsFlat = () => GF.kind === 'flat' && !GF.local;
 /* something solid the plug can bite, with no harm done to it: a block, a wall, the street */
 function lsSolid(p) { if (p.y <= .02 && !ugAir(p.x, p.y, p.z)) return { k: 'ground' }; const i = Math.floor(p.x / CELL), j = Math.floor(p.y / CELL), k = Math.floor(p.z / CELL), c = cells.get(key(i, j, k)); if (c) return { k: 'cell', c: key(i, j, k) };
-  for (const b of STATIC) if (p.x > b.min.x && p.x < b.max.x && p.y > b.min.y && p.y < b.max.y && p.z > b.min.z && p.z < b.max.z) return { k: 'static' }; return null; }
+  for (const b of sgAt(p.x, p.z)) if (p.x > b.min.x && p.x < b.max.x && p.y > b.min.y && p.y < b.max.y && p.z > b.min.z && p.z < b.max.z) return { k: 'static' }; return null; }
 function lsEnemyAt(p) { let best = null, bd = 1e9; for (const G of golems) { if (!G.alive || !G.pos) continue; const c = G.c || G.pos, d = Math.hypot(p.x - c.x, p.z - c.z) - (G.r || .6); if (d < .7 && p.y > G.pos.y - .8 && p.y < G.pos.y + (G.h || 1.6) + .8 && d < bd) { bd = d; best = G; } } return best; }
 /* ---- the shot (09 fireBullet made the round, with its aim and assist; here it becomes a plug) */
 function lsFired(U) { const p = LSG.L.piece, S = lsS(); LSG.stats.shots++; scene.remove(U.m); p.shot(); const from = U.o.clone(), pos = from.clone(); LSG.plugs.push({ U, p: pos, o: from, h: S.fly(pos, _lsMuzV) }); p.out = 1; }

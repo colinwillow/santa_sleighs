@@ -83,7 +83,7 @@ function snowSplat(p, n) { for (let i = 0; i < n; i++) puff(p.clone(), new THREE
   for (let i = 0; i < 5; i++) spawnDebris(p.x, p.y, p.z, rand(-2.5, 2.5), rand(1, 4), rand(-2.5, 2.5), SNOW.ball.col, rand(.04, .08), rand(.4, .8), 6); try { sfxSet('st_dirt', .35, .9, 1.1, p); } catch (e) {} }
 function snowBallsTick(dt) { const P = player, SH = MECH2.shot;
   for (let i = SNOWB.length - 1; i >= 0; i--) { const B = SNOWB[i]; B.t += dt; B.p.addScaledVector(B.v, dt); B.m.position.copy(B.p); B.m.rotation.x += dt * 9; B.m.rotation.z += dt * 6;
-    const hitP = B.p.distanceTo(_sbV.copy(P.pos).setY(P.pos.y + .9)) < SH.r && !P.kd, gnd = B.p.y < groundUnder(B.p.x, B.p.z, B.p.y + .5) + .05 || !!cellAt(B.p.x, B.p.y, B.p.z) || STATIC.some(S => !S.sky && B.p.x > S.min.x && B.p.x < S.max.x && B.p.y > S.min.y && B.p.y < S.max.y && B.p.z > S.min.z && B.p.z < S.max.z);
+    const hitP = B.p.distanceTo(_sbV.copy(P.pos).setY(P.pos.y + .9)) < SH.r && !P.kd, gnd = B.p.y < groundUnder(B.p.x, B.p.z, B.p.y + .5) + .05 || !!cellAt(B.p.x, B.p.y, B.p.z) || sgAt(B.p.x, B.p.z).some(S => !S.sky && B.p.x > S.min.x && B.p.x < S.max.x && B.p.y > S.min.y && B.p.y < S.max.y && B.p.z > S.min.z && B.p.z < S.max.z);
     if (hitP || gnd || B.t > SH.life) { snowSplat(B.p, SNOW.ball.splat);
       if (hitP) { const k = B.v.clone().setY(0).normalize(); P.vel.x += k.x * SH.push; P.vel.z += k.z * SH.push; P.vel.y = Math.max(P.vel.y, 4); P.grounded = false; P.blastT = .3; P.hitT = .55; P.hitN++; P.hitDmg = Math.max(P.hitDmg || 0, 1); shk('hurt', .25); }
       scene.remove(B.m); SNOWB.splice(i, 1); } } }

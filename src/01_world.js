@@ -142,6 +142,40 @@ ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground)
 for (const m of [].concat(ground.material)) { m.polygonOffset = true; m.polygonOffsetFactor = 2; m.polygonOffsetUnits = 4; }
 
 const STATIC = []; // unbreakable boxes {min, max} (+ surf: what her feet hear on its top, build 807 -- 05_props surfAt)
+/* NEAR BOXES (speed, Dec 24, vehicles worker): every "is there something solid here" used to walk through the whole of STATIC, and a street has thousands of boxes: a third to a half of a
+   frame. Now the boxes lie in 2 m squares by x and z and a question looks only at its own squares.
+     sgAt(x, z)              the boxes that can hold a point of that column    sgBox(x0, z0, x1, z1)   those that can touch that area
+   Both give a list in STATIC's own order that holds every box that could match (and a few more): the caller tests min / max as before, so the answer is the same, first hit included.
+   STATIC stays an ordinary list: push and splice are caught here. Whoever rewrites it by hand (STATIC[i] = ..., STATIC.length = ...) calls sgDirty(); whoever shifts a box sideways in place
+   calls sgMoved(box) (up and down needs nothing: heights are always read live). sgSweep looks once a frame for boxes moved without a word; .5 m of slack lies round each box.
+   Switch: perf PERFORMANCE "NEAR BOXES", santa.grid = OFF: every question gets the whole STATIC again. JAX.grid.SGRID.chk = 1: every live question is also asked the old way and differences counted (SGRID.bad). */
+const SGRID = { on: (() => { try { return localStorage.getItem('santa.grid') !== 'OFF'; } catch (e) { return true; } })(), c: 2, pad: .5, wide: 144, cells: new Map(), rec: new Map(), dup: new Set(), big: [], bigB: [], bigV: 0, dirty: true, n: 0, seq: 0, st: 0, ring: [], ri: 0, chk: 0, asked: 0, bad: 0, why: [], built: 0, moved: 0 };
+for (let i = 0; i < 16; i++) SGRID.ring.push([]);
+const sgKey = (i, k) => (i & 0xffff) << 16 | (k & 0xffff);
+function sgPut(r) { const b = r.b, p = SGRID.pad, c = SGRID.c; r.x0 = b.min.x - p; r.x1 = b.max.x + p; r.z0 = b.min.z - p; r.z1 = b.max.z + p; const i0 = Math.floor(r.x0 / c), i1 = Math.floor(r.x1 / c), k0 = Math.floor(r.z0 / c), k1 = Math.floor(r.z1 / c), n = (i1 - i0 + 1) * (k1 - k0 + 1);
+  if (!(n <= SGRID.wide)) { r.L = null; SGRID.big.push(r); SGRID.bigV++; return; }
+  r.L = []; for (let i = i0; i <= i1; i++) for (let k = k0; k <= k1; k++) { const K = sgKey(i, k); let C = SGRID.cells.get(K); if (!C) SGRID.cells.set(K, C = { L: [], A: null, v: 0 }); C.L.push(r); C.A = null; r.L.push(C); } }
+function sgOut(r) { if (r.L) for (const C of r.L) { const i = C.L.indexOf(r); if (i >= 0) C.L.splice(i, 1); C.A = null; } else { const i = SGRID.big.indexOf(r); if (i >= 0) SGRID.big.splice(i, 1); SGRID.bigV++; } }
+function sgAdd(b) { if (SGRID.rec.has(b)) { SGRID.dirty = true; return; } const r = { b, q: ++SGRID.seq, s: 0, x0: 0, x1: 0, z0: 0, z1: 0, L: null }; SGRID.rec.set(b, r); sgPut(r); }
+function sgDel(b) { const r = SGRID.rec.get(b); if (!r || SGRID.dup.has(b)) { SGRID.dirty = true; return; } SGRID.rec.delete(b); sgOut(r); }
+function sgDirty() { SGRID.dirty = true; }
+function sgMoved(b) { if (SGRID.dirty) return; const r = SGRID.rec.get(b); if (!r) return; const m = b.min, M = b.max; if (m.x >= r.x0 && m.z >= r.z0 && M.x <= r.x1 && M.z <= r.z1) return; if (SGRID.dup.has(b)) { SGRID.dirty = true; return; } sgOut(r); sgPut(r); }
+function sgBuild() { SGRID.cells.clear(); SGRID.rec.clear(); SGRID.dup.clear(); SGRID.big.length = 0; SGRID.bigV++; SGRID.seq = 0; for (const b of STATIC) { const had = SGRID.rec.has(b), r = { b, q: ++SGRID.seq, s: 0, x0: 0, x1: 0, z0: 0, z1: 0, L: null }; if (had) SGRID.dup.add(b); else SGRID.rec.set(b, r); sgPut(r); } SGRID.n = STATIC.length; SGRID.dirty = false; SGRID.built++; }
+const sgRead = () => { if (SGRID.dirty || SGRID.n !== STATIC.length) sgBuild(); };
+const sgOrder = (a, b) => a.q - b.q;
+function sgAt(x, z) { if (!SGRID.on) return STATIC; if (SGRID.dirty || SGRID.n !== STATIC.length) sgBuild(); const C = SGRID.cells.get(sgKey(Math.floor(x / SGRID.c), Math.floor(z / SGRID.c))); let A;
+  if (!C) { if (SGRID.bigB.v !== SGRID.bigV) { SGRID.bigB = SGRID.big.slice().sort(sgOrder).map(r => r.b); SGRID.bigB.v = SGRID.bigV; } A = SGRID.bigB; } else { if (!C.A || C.v !== SGRID.bigV) { C.A = C.L.concat(SGRID.big).sort(sgOrder).map(r => r.b); C.v = SGRID.bigV; } A = C.A; } if (SGRID.chk) sgCheck(A, x, z, x, z); return A; }
+function sgBox(x0, z0, x1, z1) { if (!SGRID.on) return STATIC; const c = SGRID.c, i0 = Math.floor(x0 / c), i1 = Math.floor(x1 / c), k0 = Math.floor(z0 / c), k1 = Math.floor(z1 / c); if (i0 === i1 && k0 === k1) { if (!SGRID.chk) return sgAt(x0, z0); } if (!((i1 - i0 + 1) * (k1 - k0 + 1) <= 900)) return STATIC;
+  sgRead(); const A = SGRID.ring[SGRID.ri = SGRID.ri + 1 & 15], s = ++SGRID.st; A.length = 0; let last = 0, up = true; for (let i = i0; i <= i1; i++) for (let k = k0; k <= k1; k++) { const C = SGRID.cells.get(sgKey(i, k)); if (C) for (const r of C.L) if (r.s !== s) { r.s = s; A.push(r); if (r.q < last) up = false; last = r.q; } } for (const r of SGRID.big) { A.push(r); if (r.q < last) up = false; last = r.q; }
+  if (!up) A.sort(sgOrder); for (let i = 0; i < A.length; i++) A[i] = A[i].b; if (SGRID.chk) sgCheck(A, x0, z0, x1, z1); return A; }
+/* the old way beside the new: the boxes of the whole list that touch this place, and the same out of the short list, one by one */
+function sgCheck(A, x0, z0, x1, z1) { SGRID.asked++; const t = b => b.max.x >= x0 && b.min.x <= x1 && b.max.z >= z0 && b.min.z <= z1, a = A.filter(t), o = STATIC.filter(t); if (a.length === o.length && a.every((b, i) => b === o[i])) return; SGRID.bad++; if (SGRID.why.length < 8) SGRID.why.push([x0, z0, x1, z1, a.length, o.length, String(new Error().stack).split('\n').slice(2, 6).map(l => l.trim().split(' ')[1]).join(' < ')]); }
+/* once a frame */
+function sgSweep() { if (!SGRID.on) return; sgRead(); let m = null; for (const r of SGRID.rec.values()) { const a = r.b.min, b = r.b.max; if (a.x < r.x0 || a.z < r.z0 || b.x > r.x1 || b.z > r.z1) (m || (m = [])).push(r.b); } if (m) { SGRID.moved += m.length; m.forEach(sgMoved); } }
+Object.defineProperty(STATIC, 'push', { value(...L) { const ok = !SGRID.dirty && SGRID.n === this.length; for (const b of L) { Array.prototype.push.call(this, b); if (ok && !SGRID.dirty) sgAdd(b); } if (ok) SGRID.n = this.length; return this.length; } });
+Object.defineProperty(STATIC, 'splice', { value(...a) { const ok = !SGRID.dirty && SGRID.n === this.length, out = Array.prototype.splice.apply(this, a); if (ok && a.length <= 2) { for (const b of out) if (!SGRID.dirty) sgDel(b); SGRID.n = this.length; } else SGRID.dirty = true; return out; } });
+setTimeout(() => { update = (f => function () { sgSweep(); return f.apply(this, arguments); })(update); if (window.JAX) window.JAX.grid = { SG: SGRID, STATIC, sgAt, sgBox, overlaps, groundUnder, solidAt, floorBelow, smcCast, wxTop, surfAt, barrels, on: v => { SGRID.on = !!v; sgDirty(); } }; if (typeof perfRow !== 'function') return;
+  const b = document.createElement('button'), l = () => b.textContent = 'NEAR BOXES: ' + (SGRID.on ? 'ON (walls and floors: only the boxes near the question)' : 'OFF (the old way: all boxes, every time)'); l(); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); SGRID.on = !SGRID.on; sgDirty(); l(); try { localStorage.setItem('santa.grid', SGRID.on ? 'ON' : 'OFF'); } catch (er) {} }); perfRow('PERFORMANCE', b); }, 0);
 const SURFM = []; // (build 807) the street meshes her step probe ray-casts (road = asphalt, sidewalk / kerb = concrete)
 const concreteTex = canvasTex(256, 256, (g, w, h) => {
   g.fillStyle = '#8d8a83'; g.fillRect(0, 0, w, h);
@@ -1063,7 +1097,7 @@ const REB = { delay: 6, rate: 22, fall: .45, height: .3 }; /* (build 456, his: '
 
 function staticTopAt(x, z) { // top of an unbreakable box under (x, z), else 0
   let top = 0;
-  for (const b of STATIC) if (x > b.min.x && x < b.max.x && z > b.min.z && z < b.max.z) top = Math.max(top, b.max.y);
+  for (const b of sgAt(x, z)) if (x > b.min.x && x < b.max.x && z > b.min.z && z < b.max.z) top = Math.max(top, b.max.y);
   return top;
 }
 function addCell(i, j, k, color, sid, fam = 'base') {
