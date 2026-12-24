@@ -111,14 +111,17 @@
 12pe_factory
 12pg_nest
 12pf_fort
+12pg_cutter
 12q_sack
 12qa_polebeacon
 12qb_sackfx
 12qc_sackmore
 12qd_bagfloat
 12qe_powers
+12qf_ginger
 12w_deliver
 12x_rescue
+12xb_balloon
 12y_helpers
 12z_rescue
 12zx_xlights
