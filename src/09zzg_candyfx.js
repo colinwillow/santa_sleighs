@@ -12,3 +12,11 @@ if (XFX.on) { const M = SWRIB.mat; M.blending = THREE.NormalBlending; SWRIB.life
   M.needsUpdate = true; TRAIL.mesh.material.visible = false; }   /* one trail is enough: the old saber glow under it is off */
 setTimeout(() => { if (window.JAX) window.JAX.xfx = Object.assign(XFX, { mel: f => meleeGo(f, false), sm: () => player.mel && player.mel.sm ? { u: player.mel.u, clip: player.mel.clip } : null, dash: (k, d) => dg2Start(k, player, d, null), jet: (h, d) => BOOSTFX.draw && BOOSTFX.draw(h, d, 1, .016), V3: THREE.Vector3 }); if (typeof perfRow !== 'function') return; const b = document.createElement('button'); let on = XFX.on; const l = () => b.textContent = 'CHRISTMAS EFFECTS: ' + (on ? 'ON (gold, snow, candy)' : 'OFF (cyan and pink)') + (on !== XFX.on ? ' after a reload' : ''); l();
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); on = !on; try { localStorage.setItem('santa.xmasfx', on ? '1' : '0'); } catch (er) {} l(); }); perfRow('PLAYER & MOVES', b); }, 0);
+
+// ================================================================ SOUNDS HAVE A PLACE (docs/areas/weapons_nice.md "Sound"): hits, falls and shots that somebody else causes used to be as loud 80 m away as at his feet.
+// Everything heard while an enemy is hurt, a round lands or a rival shoots comes from that spot (06 sfxFrom): full within 8 m, gone at 30 m. His own hit marker stays what it was.
+{ const at = (f, pick) => function () { let p = null; try { p = pick.apply(null, arguments); } catch (e) {} return p ? sfxFrom(p, () => f.apply(this, arguments)) : f.apply(this, arguments); };
+  setTimeout(() => setTimeout(() => {
+    hurtGolem = at(hurtGolem, G => G && (G.c || G.pos)); impactFx = at(impactFx, p => p); bulletHit = at(bulletHit, p => BOT.shooter ? p : null);
+    if (typeof enemyHitFx === 'function') enemyHitFx = at(enemyHitFx, (G, d, v, p) => p); if (typeof botFire === 'function') botFire = at(botFire, B => B.pos); if (typeof netGhostShot === 'function') netGhostShot = at(netGhostShot, (P, m) => ({ x: m.a[0], y: m.a[1], z: m.a[2] }));
+    if (typeof onHit === 'function') onHit = (f => function () { const a = arguments; return sfxFrom(null, () => f.apply(this, a)); })(onHit); }, 0), 0); }
