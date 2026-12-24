@@ -18,3 +18,27 @@ Picture: `images/feedback/push/hud_plan.webp` (landscape and portrait at true si
 - **Where to go**: a gold star over the chimney; when that is off the screen, the star at the edge with a small arrow.
 - **Sleigh and skates**: 32 to 34 px at the left edge. **Grab, deliver**: only while they can be used. **Pause**: 26 px top right.
 - Goes: T+CRT button, POWER / VOLTS bars, stride and combo letters, tech frames, tech minimap, weapon name, all numbers. Already out: helper robot, goggles (build 337).
+
+## HANDOVER (Dec 24: Colin paused the game; read `docs/VISION.md` first)
+For four areas: the screen, the pause menu, the sack, the sleigh. Everything is live up to build 396 or stands in the showroom; nothing is half done and nothing is parked as a patch.
+
+| what | where | doc |
+|---|---|---|
+| The screen (milk, string of lights, gun, sack, star, buttons) | `src/12zzs_screen.js`, table `SCR` | this page |
+| Pause menu, settings card | `src/12zzt_pause.js` draws, `PMENU` in `08_select.js` works | this page |
+| Menu with two players | `pmTick`, `PMSAFE` in `08_select.js`, `pmLive()` in `10_update.js` | this page |
+| What he throws, bag float, powers | `src/12q*.js`, `pieces/sack/` | `sack.md` |
+| The sack on his back, gingerbread man in it (showroom `sack-back`) | `pieces/sack/back-sack/` | `sack.md`, last chapter |
+| The sleigh | `src/05q_*.js`, `12ph_sleighplace.js` | `vehicles.md` |
+
+**Tests**: `node tools/screen_mp.mjs [folder]` = two games in one round, with the pause. `pieces/sack/_tools/g.sh` = the real game kept open to run scripts in: `sizes.js` (seven phone sizes), `round.js` (a full round, every bulb), `ride.js`, `off_sleigh.js`, `hills.js`. `back_sack.mjs` = pictures of the sack on Santa.
+
+**Open**
+- Screen: the crosshair is still cyan, and a round button with a cyan ring and a pink icon (arrow down onto a gate) was seen once on open snow, 6 s after getting off the sleigh (`images/feedback/push/round/problems.jpg`, seen by HANDS ON). I have not looked for its code. The skates button shows roller skates. A gamepad in the pause menu was never tried.
+- Co-op pause: he can still be pushed while his menu is open. Nothing on the screen shows when his ten safe seconds are over.
+- Sack on his back: never wired in. STOCKY tried it on the live Santa (`images/feedback/push/stocky/back_sack_try.jpg`): the seat .135 just touches, the gun stays free, the swing is within limits, do not move it farther left. Open: roll, landing roll, get-up, melee_02 go into the ground, use `S.flat` or hide it. Seat it after his pose and before the draw, and take the present (`dvBack`, 12w) off.
+- Powers: antlers never seen breaking a real wall; the snowball hides too much of the road; meeting a power in the first minute was planned with LAYOUT, not built.
+- Sleigh: firs and cottages out on the hills can be flown through; two sleighs in one game and getting off in the narrow old town are untested; roof landings are planned in `vehicles.md`.
+- Nothing here has been judged on a real phone except the frame rate, which was too low (7 to 8 a second).
+
+**What I would do first**: ask Colin which parts of this screen he wants in the new direction. Its rule (small, costs nothing while still, no words) fits; the string of lights belongs to the ten-house round, which may go. He does not like the present on Santa's back, so show him the sack before wiring it. Then the crosshair and the last cyan button.
