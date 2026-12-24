@@ -49,3 +49,12 @@ Built on Old Town's `town.js` (same sheet, same baked light). `quilt` puffed dia
 Tests: `node pieces/oldtown/_town/shot.mjs oldtown-../base_nice/<id> out.jpg 0 "" 300x200 pieces/base_nice/<id>/test.js` (gate, beacon, line, pad, barricade, outpost).
 
 Not checked on a phone, in the game, or by eye on LOW. No enemies have fought in it yet.
+
+## PARKED: THE LONG NIGHT (co-op defence in the outpost, live game). Dec 24: survey and plan only, no code yet
+- **Spot**: open snow at about x -24..20, z -47..-13 (height 0, no cells or boxes). Put the outpost's centre at (-2, -30), `rotation.y = PI/2`: gate east, bridge west, bell tower on the start's side (start is at (0,-69.4), about 40 m away), pad south. Leaves about 4 m north and south, 9 m east and west. Not yet seen from the ground: something that looks like a ring with pink lights at z > -12.
+- Not usable: x -24..24, z -144..-71 (houses); (0,-168) and (0,37) fill up with city when you come near. Structure at x -14..8, z -58..-46. Roaming snowmen live near (-1,-29) and (5,-32): keep them out during the night.
+- **Pieces**: `PCS.make('nice-outpost')`-style loader in `src/12p_pieces.js`; `plcBox` / `plcFree` in `12pa_places.js` for solids (moving ones update from `api.solids` each tick, `gone` = leave it out). Turned a quarter: swap the boxes' axes. Only when near, `far(true)` beyond.
+- **Light**: `piece.light(model)` on the player (else Santa is a dark figure). String bulbs have to follow the owner (still to do in the piece).
+- **Enemies**: snowmen `addGolem` with `G.eng = false` and `G.wander = 1, G.wdir, G.idle = false` set each frame to walk a way point; let go when a player is within 5 m; hit the star with `G.snow.ns.move('SHOVE')`, damage .62 s later. Walk to the star on the diagonals: its feet (0.16 high) stop them. Drillers: wrap `drillThink`, keep `DRILL.next` high during the night.
+- **Co-op**: whoever `netOwner(centre)` names runs the night and streams wave, star, gates, timer through `NETX.out / in`; bell and star help go as events (`netEv`).
+- Star falls: 30 s to raise it. 5 waves, 20 s pauses, hand-out at the wrapping line (`lootDrop`).
