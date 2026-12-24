@@ -12,11 +12,13 @@ const PCS = { list: null, mods: new Map(), live: new Set(), err: 0, ms: 0,
   async mod(id) { if (PCS.mods.has(id)) return PCS.mods.get(id); const m = PCS.index().then(l => { const p = l.find(x => x.id === id); if (!p) throw new Error('no piece ' + id); return import(PCS.url(p.dir + '/index.js')).then(M => ({ M, p })); }); PCS.mods.set(id, m); m.catch(() => PCS.mods.delete(id)); return m; },
   /* rest: a place awaits it between its steps, so a long build is cut into frames. gap = the longest step without a rest (ms) */
   rest() { let t = performance.now(), f = null; return f = () => { const d = performance.now() - t; f.gap = Math.max(f.gap, d); f.sum += d; if (d < 7) { f.sum -= d; return; } return new Promise(k => { let done = false; const go = () => { if (done) return; done = true; t = performance.now(); k(); }; requestAnimationFrame(() => setTimeout(go, 0)); setTimeout(go, 120); }); }, f.gap = 0, f.sum = 0, f; },
-  async make(id, o = {}) { const { M, p } = await PCS.mod(id), t0 = performance.now(), api = await M.make({ showroom: false, quality: PCS.q, time: 'NIGHT', renderer, camera, ...o }); if (o.rest) o.rest(); PCS.ms = Math.max(PCS.ms, performance.now() - t0);
+  async make(id, o = {}) { const { M, p } = await PCS.mod(id), t0 = performance.now(), api = await M.make({ showroom: false, quality: PCS.q, time: 'NIGHT', renderer, camera, ...o }); if (o.rest) o.rest(); PCS.clean(api.root); PCS.ms = Math.max(PCS.ms, performance.now() - t0);
     const X = { id, api, root: api.root, S: p.size, dispose() { scene.remove(X.root); PCS.live.delete(X); try { api.dispose && api.dispose(); } catch (e) { pcErr('dispose ' + id, e); } } }; if (api.ownLight) PCS.dim(X.root, o.dim || api.dim || .88); else PCS.lit(X.root); PCS.live.add(X); return X; },
   /* a place with its own light is painted for the showroom; the game's glow pass adds to it, so its lit surfaces are turned down a little */
   dim(root, k) { const seen = new Set(); root.traverse(o => { for (const m of o.isMesh ? [].concat(o.material) : []) { if (seen.has(m) || !(m.isMeshStandardMaterial || m.isMeshToonMaterial || m.isMeshLambertMaterial)) continue; seen.add(m); const f = m.onBeforeCompile, c = m.customProgramCacheKey;
     m.onBeforeCompile = function (s, r) { f && f.call(this, s, r); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `outgoingLight *= ${k.toFixed(3)};\n#include <opaque_fragment>`); }; m.customProgramCacheKey = function () { return (c ? c.call(this) : '') + '|pd' + k; }; m.needsUpdate = true; } }); },
+  /* our own things never get Cyanide's cyan / pink paint splashes (03c ACCENT) */
+  clean(root) { root.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) m.userData.noAccent = 1; }); },
   lit(root) { root.traverse(o => { if (o.isMesh || o.isInstancedMesh) for (const m of [].concat(o.material)) try { slPatch(m, 'prop'); } catch (e) {} }); } };
 function pcErr(w, e) { if (++PCS.err < 6) console.warn('[pieces] ' + w, e); }
 
@@ -33,14 +35,14 @@ function pcMove(G, dx, dz) { let hit = false; if (!golemBlocked(G.pos.x + dx, G.
 function pcStrike(dx, dz, push, up, dmg) { const P = player, d = Math.hypot(dx, dz) || 1; if (P.kd || P.down || P.hitT > .2) return false; P.vel.x += dx / d * push; P.vel.z += dz / d * push; P.vel.y = Math.max(P.vel.y, up); P.grounded = false; P.blastT = .3; P.hitT = .55; P.hitN++; P.hitDmg = Math.max(P.hitDmg || 0, dmg); shk('hurt', .25); sfxThud(); return true; }
 
 // ---- THE TIN DRILLER (toy-driller). In pairs. Lunge = a line he cannot leave; floor drill = a crack that runs forward (jump it); after a few of those his spring runs down until the other one winds him.
-const DRILL = { on: pcFlag('Driller'), hp: 10, see: 19, speed: 1.9, near: 3.1, far: 7.5, turn: 2.6, spent: 3, down: 8, cap: 2, spawnR: [30, 44], goneR: 85, every: 25, dmg: { lunge: 2, crack: 1 }, list: [], dead: [], pool: [], busy: false, next: 6, lib: null };
+const DRILL = { on: pcFlag('Driller'), hp: 10, see: 19, seeIn: 36, speed: 1.9, near: 3.1, far: 7.5, turn: 2.6, spent: 3, down: 8, cap: 2, spawnR: [30, 44], goneR: 85, every: 25, dmg: { lunge: 2, crack: 1 }, list: [], dead: [], pool: [], busy: false, next: 6, lib: null };
 async function drillBody() { const X = DRILL.pool.pop(); if (X) { X.api.play('IDLE'); PCS.live.add(X); return X; } DRILL.lib ||= await import(PCS.url('enemies_toys/_lib/toy.js')); return PCS.make('toy-driller'); }
 function drillAdd(X, x, z, y) { const G = pcEnemy(X, 'driller', x, z, { hp: DRILL.hp, r: .62, h: 2.2, cy: 1.15, y }); X.api.play('WALK'); X.api.drive(G.pos.x, G.pos.z, G.yaw, true); G.ai.wait = rand(.4, 1.6); G.ai.dir = rand(0, 6.28); DRILL.list.push(G); return G; }
 /* the point behind his back where the comrade stands to turn the key */
 const drillBack = G => { const s = Math.sin(G.yaw), c = Math.cos(G.yaw); return [G.pos.x + .4 * c - 1.2 * s, G.pos.z - .4 * s - 1.2 * c]; };
 function drillTurn(G, a, dt) { const d = Math.atan2(Math.sin(a - G.yaw), Math.cos(a - G.yaw)); G.yaw += clamp(d, -DRILL.turn * dt, DRILL.turn * dt); return Math.abs(d); }
 function drillThink(G, dt) { const A = G.X.api, B = G.ai, P = player, st = A.state, dx = P.pos.x - G.pos.x, dz = P.pos.z - G.pos.z, d = Math.hypot(dx, dz), to = Math.atan2(dx, dz); let want = 0;
-  const sees = d < DRILL.see && Math.abs(P.pos.y - G.pos.y) < 5 && !selecting && !P.down; G.state = sees ? 'chase' : 'wander'; B.wait -= dt;
+  const sees = d < (typeof PLC !== "undefined" && PLC.cur ? DRILL.seeIn : DRILL.see) && Math.abs(P.pos.y - G.pos.y) < 5 && !selecting && !P.down; G.state = sees ? 'chase' : 'wander'; B.wait -= dt;
   if (st === 'RUN DOWN') { B.downT = (B.downT || 0) + dt; if (B.downT > DRILL.down) { B.downT = 0; B.n = 0; A.windFrom(.3); A.play('WIND UP'); } return 0; } B.downT = 0;
   if (st === 'WIND UP' || st === 'HURT' || st === 'ATTACK' || st === 'FLOOR DRILL' || st === 'ALERT') return 0;
   /* a comrade has run down: go behind him and wind. One hit on the winder before the third click and it was for nothing */
@@ -101,7 +103,7 @@ function pcMirror(src, e) { if (e[1] !== 'p:driller' || !DRILL.on || DRILL.mirBu
 setTimeout(() => {
   hurtGolem = (f => function (G, dmg, push, at) { if (!G.piece) return f.apply(this, arguments); if (NET.coop && netCoopHurt(G, dmg, push, at)) return; try { drillHurt(G, dmg, push || new THREE.Vector3(), at); } catch (e) { pcErr('hurt', e); } })(hurtGolem);
   removeGolem = (f => function (G) { if (G.piece) return drillFree(G); return f.apply(this, arguments); })(removeGolem);
-  updateGolems = (f => function (dt) { const r = f.apply(this, arguments); try { drillTick(Math.min(.1, dt)); } catch (e) { pcErr('drill tick', e); } return r; })(updateGolems);
+  updateGolems = (f => function (dt) { const r = f.apply(this, arguments); if (!skTurn.sub) try { drillTick(Math.min(.1, dt)); } catch (e) { pcErr('drill tick', e); } return r; })(updateGolems);
   netMirSpawn = (f => function (src, e) { return typeof e[1] === 'string' && e[1].startsWith('p:') ? pcMirror(src, e) : f.apply(this, arguments); })(netMirSpawn);
   update = (f => function (dt) { const r = f.apply(this, arguments); try { drillDeadTick(Math.min(.1, dt || 0)); } catch (e) { pcErr('tick', e); } return r; })(update);
   if (window.JAX) window.JAX.pieces = { PIECES: PCS, step: dt => update(dt), groundUnder, DRILL, pair: (x, z, y) => drillPair(x, z, y), hit: (...a) => hurtGolem(...a), spot: drillSpot, free: drillFree, golems };

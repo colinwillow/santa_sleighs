@@ -15,16 +15,18 @@ function niceTwin(name, piece) { const root = new THREE.Group(), view = new THRE
   Object.defineProperty(view, 'visible', { get: () => root.visible && !selecting, set() {} }); view.matrixAutoUpdate = false; root.visible = false; root.userData.niceNet = 1; scene.add(root); scene.add(view);
   if (piece.freeze) { const F = piece.freeze(); for (const m of F.still) frame.add(m); if (F.turn.length) { const ax = new THREE.Group(), bar = new THREE.Group(); ax.position.set(...F.at); ax.rotation.y = -Math.PI / 2; bar.name = 'barrels'; ax.add(bar); frame.add(ax); for (const m of F.turn) { m.rotation.y = Math.PI / 2; bar.add(m); } }
     frame.traverse(o => { if (o.isMesh) o.layers.disableAll(); }); }
+  /* the pick-up: the same gun folded (09zzd) */
+  let ground = null; if (piece.still) { const F = piece.still(); if (F && F.length) { ground = new THREE.Group(); const gf = niceFrame(new THREE.Group(), piece.grip.line); ground.add(gf); for (const m of F) { m.frustumCulled = true; gf.add(m); } } }
   /* any copy of it (a friend's screen, a bot's hand, the gun lying in the street) is a drawn one */
   root.clone = function (deep) { const c = new THREE.Group().copy(this, deep); c.traverse(x => { if (x.isMesh) x.layers.set(0); }); return c; };
   try { slTag(root, 'gun'); slTag(view, 'gun'); } catch (e) {}
-  return { root, view, pts, fwd: new THREE.Vector3(0, 0, 1).applyQuaternion(frame.quaternion), sync() { root.updateMatrixWorld(true); view.matrix.copy(root.matrixWorld); view.updateMatrixWorld(true); } }; }
+  return { root, view, pts, ground, fwd: new THREE.Vector3(0, 0, 1).applyQuaternion(frame.quaternion), sync() { root.updateMatrixWorld(true); view.matrix.copy(root.matrixWorld); view.updateMatrixWorld(true); } }; }
 /* the far side: another player's copy of a twin is drawn (its meshes were cloned with their layers off) */
 function niceNetShow(o) { if (!o || o.userData.niceSeen) return; o.userData.niceSeen = 1; if (o.userData.niceNet) o.traverse(x => { if (x.isMesh) x.layers.set(0); }); }
 /* A LONG GUN (held as the rifle). niceLong at boot: a stub in longGun, in a fixed place in the tree, so the game's own code shows, hides and aims it like any LONG gun; the real gun follows the stub.
    L = { key, id, stub, long, twin, piece, use(on) }; use(true) loads it the first time and puts it in LONG[key], use(false) puts the old gun back */
 const NICELONG = [];
-var NICELS = false, NICETUBE = false;
+var NICELS = false, NICETUBE = false, NICEINK = false;
 /* L.also = a second weapon the same gun stands for (the organ: the rocket launcher and the heat-seekers) */
 const niceIs = (L, w) => !!w && (L.key === w || L.also === w);
 function niceLong(key, id, after) { const stub = new THREE.Group(), L = { key, id, stub, twin: null, piece: null, on: false, old: undefined, held: false }; stub.name = 'nice ' + id; stub.add(new THREE.Object3D()); stub.visible = false; longGun.add(stub); NICELONG.push(L);
@@ -47,7 +49,7 @@ function niceFold(L, up, dt) { const p = L.piece, r = !!(AR.st && niceIs(L, AR.s
   if (input.aiming || input.firing || r) { L.idle = 0; p.want(1); } else if (player.grounded && !(player.hitT > 0) && (L.idle += dt) > NICEFOLD.after) p.want(0);
   if (p.open < NICEFOLD.shoot) player.fireCd = Math.max(player.fireCd, .04); const m = p.grip.muzzle; L.twin.pts.muzzle.position.set(m[0], m[1], p.mz); L.long.muzzle.set(m[0], m[1], p.mz).multiplyScalar(L.size || 1).applyQuaternion(L.twin.pts.grip.parent.quaternion); }
 /* the gun lying in the street: ours, once it is loaded; one that was lying there before gets its new looks */
-function niceGround(g) { const L = NICELONG.find(x => niceIs(x, g) && x.on); if (L) return L.twin.root; return g === 'mg' && NGAT.on && NGAT.twin && gatGround() ? NGAT.twin.root : null; }
+function niceGround(g) { const L = NICELONG.find(x => niceIs(x, g) && x.on); if (L) return L.twin.ground || L.twin.root; if (typeof CAPP !== 'undefined' && CAPP.live && (g === 'pistol' || g === 'dual' || g === 'uzi')) return g === 'uzi' ? CAPP.U : CAPP.A; return g === 'mg' && NGAT.on && NGAT.twin && gatGround() ? NGAT.twin.ground || NGAT.twin.root : null; }
 function gatGround() { return GATLING.on && charId === 'santa'; }
 function niceRedress(g) { try { for (const D of drops) if (D.type === 'weapon' && D.sub === g && !D.pull) { const m = worldGunModel(g); if (!m) continue; const b = D.m.userData.body; b.clear(); b.add(m); D.rim = m.userData.rim; D.hull = m.userData.hull; } } catch (e) { console.warn('[nice] ground', e); } }
 { let last = 0; setTimeout(() => {
@@ -58,6 +60,7 @@ function niceRedress(g) { try { for (const D of drops) if (D.type === 'weapon' &
 const NICEICON = {
   organ: '<path d="M4 12l8-6 8 6v9H4z M4 12h16 M8 21v-5h8v5 M12 6V2 M20 17l7 2 M20 15h9 M20 13l9-3 M20 12l7-6"/><path d="M27 17l5 3-1.500 2-5-2z M29 13h6v3.500h-6z M28 8l6-2 1 3-6 2z M26 4l5-4 2 2.500-5 4z M38 5l3-2 M39 9h4 M38 15l4 1 M35 20l4 2"/>',
   organ2: '<path d="M4 12l8-6 8 6v9H4z M4 12h16 M8 21v-5h8v5 M12 6V2 M20 17l6 2 M20 14h7 M20 12l6-4"/><circle cx="38" cy="12" r="6"/><path d="M38 3v5 M38 16v5 M29 12h5 M42 12h5"/>',
+  fire: '<path d="M10 9h28v3H10z M13 12h22v10H13z M18 22v-5q6-6 12 0v5 M24 21q-4-3 0-7q4 4 0 7"/><path d="M30 9l4-6 6 3-3 5"/>',
   cap: '<path d="M12 7h9v7h-9z M21 8h9v5h-9z M23 8l-2 5 M27 8l-2 5 M14 14l-2 7h5l2-7 M19 14q0 3 3 2.500 M30 7h7v7h-7z M37 9l5-4v11l-5-4 M33 7v7"/><circle cx="9" cy="5" r="2.500"/>',
   pop: '<path d="M12 7h9v7h-9z M21 8h17v5H21z M24 8l-2 5 M29 8l-2 5 M34 8l-2 5 M14 14l-2 7h5l2-7 M38 7h3v7h-3"/><circle cx="27" cy="17" r="4"/><path d="M27 13v8 M23 17h8"/><circle cx="9" cy="5" r="2.500"/>',
   orn: '<path d="M4 9h16v5H4z M7 14l-2 7h5l2-7 M33 8a7 7 0 0 1 0 8"/><circle cx="26" cy="7" r="4.500"/><circle cx="26" cy="17" r="4.500"/><path d="M26 2.500v-2 M21.500 7q4.500 3 9 0 M22 16l8 2 M36 5l4-2 M37 12h5 M36 19l4 2"/>',
@@ -66,6 +69,6 @@ const NICEICON = {
   lights: '<path d="M4 6h17v8H4z M21 8h20 M21 12h20 M41 7v6 M41 10h4 M7 14l-2 7h5l2-7 M25 12l-1 6h4l1-6"/><circle cx="15" cy="10" r="6.500"/><circle cx="15" cy="10" r="1.500"/><path d="M8.500 8q-4 6 2 11 M32 12q1 6 5 6 M37 16.500v4 M33 14.500l-1.500 3.500"/>',
   gatling: '<path d="M4 7.5q0-3 3-3h11v9H7q-3 0-3-3z M18 6h23v6H18 M18 9h23 M41 4.8h3v8.4h-3z M29.5 6v6 M9 4.5q2-3 5 0 M2.5 13.5q1.500 3.500 5 3.500h17q4 0 4.500-3.500 M9 17v3.500 M23 17v3.500 M3 20.500h29q5 0 5-3.300 0-2.200-2.200-2.200"/>' };
 const NICESLOT = {};
-function niceIcon(slot, k) { const S = NICESLOT[slot] || (NICESLOT[slot] = { k: '', old: null }); if (S.k === k) return; const v = document.querySelector('#wswap [data-w="' + slot + '"] svg'); if (!v) return; if (S.old === null) S.old = v.innerHTML;
+function niceIcon(slot, k) { const S = NICESLOT[slot] || (NICESLOT[slot] = { k: '', old: null }); if (S.k === k) return; const v = document.querySelector('#wswap [data-w="' + slot + '"] svg'); if (!v) return; if (S.old === null) { S.old = v.innerHTML; S.css = v.getAttribute('style') || ''; } v.setAttribute('style', k ? '' : S.css);
   S.k = k; v.innerHTML = k ? '<g fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + NICEICON[k] + '</g>' : S.old; if (typeof WPAIR !== 'undefined') WPAIR.key = ''; }
 setTimeout(() => { if (window.JAX) window.JAX.nice = { NICE, niceLoad }; }, 0);

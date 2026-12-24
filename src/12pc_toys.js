@@ -80,7 +80,7 @@ function tsDeadTick(dt) { for (let i = TOYS.dead.length - 1; i >= 0; i--) { cons
 setTimeout(() => {
   hurtGolem = (f => function (G, dmg, push, at) { if (!G || !tsMine(G.piece)) return f.apply(this, arguments); if (NET.coop && netCoopHurt(G, dmg, push, at)) return; try { tsHurt(G, dmg, push || new THREE.Vector3(), at); } catch (e) { pcErr('toy hurt', e); } })(hurtGolem);
   removeGolem = (f => function (G) { if (G && tsMine(G.piece)) return tsFree(G); return f.apply(this, arguments); })(removeGolem);
-  updateGolems = (f => function (dt) { const r = f.apply(this, arguments); try { tsTick(Math.min(.1, dt)); } catch (e) { pcErr('toy tick', e); } return r; })(updateGolems);
+  updateGolems = (f => function (dt) { const r = f.apply(this, arguments); if (!skTurn.sub) try { tsTick(Math.min(.1, dt)); } catch (e) { pcErr('toy tick', e); } return r; })(updateGolems);
   netMirSpawn = (f => function (src, e) { return typeof e[1] === 'string' && e[1].startsWith('p:') && tsMine(e[1].slice(2)) ? tsMirror(src, e) : f.apply(this, arguments); })(netMirSpawn);
   pcNetOut = (f => function (G) { return tsMine(G.piece) ? tsOut(G) : f.apply(this, arguments); })(pcNetOut);
   pcNetIn = (f => function (G, hp, o) { return tsMine(G.piece) ? tsIn(G, hp, o) : f.apply(this, arguments); })(pcNetIn);
