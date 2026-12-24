@@ -1062,7 +1062,7 @@ const rebuildQ = new Map();  // structure id -> bricks still to drop, lowest fir
 const inFlight = new Set();  // keys of bricks falling right now
 const rain = [];             // { c, t }
 let recording = false, clock = 0;
-const ANCHSID = new Set(); // (build 701) structures whose cells are held where they are (a block sky pad floats: a hit takes ONE block, the rest stay)
+const ANCHSID = new Set(); // structures whose cells are held where they are: a hit takes ONE block, the rest stay
 const REB = { delay: 6, rate: 22, fall: .45, height: .3 }; /* (build 456, his: 'I can see it FROZEN in the air above where it's going to land'): no more rain from 16 m -- a brick MATERIALISES in its slot (02_mega: a cyan scan shell, it grows up out of its slot) and settles .3 m */
 
 function staticTopAt(x, z) { // top of an unbreakable box under (x, z), else 0
@@ -1078,7 +1078,7 @@ function addCell(i, j, k, color, sid, fam = 'base') {
   const M = famMesh(fam), cap = fam === 'base' ? MAXCELLS : fam.startsWith('crate') ? 3000 : 14000;
   if (cells.has(K) || M.count >= cap) return;
   const x = (i + .5) * CELL, y = (j + .5) * CELL, z = (k + .5) * CELL;
-  const anchored = j === 0 || ANCHSID.has(sid) || Math.abs(staticTopAt(x, z) - j * CELL) < 1e-3;   /* (build 701) ANCHSID: a floating structure held in the air (the block sky pads) */
+  const anchored = j === 0 || ANCHSID.has(sid) || Math.abs(staticTopAt(x, z) - j * CELL) < 1e-3;   /* (build 701) ANCHSID: a floating structure held in the air */
   const c = { i, j, k, K, idx: -1, color, sid, anchored, fam, m: M };
   cells.set(K, c); showCell(c);
   if (!structs.has(sid)) structs.set(sid, new Set());
@@ -1348,7 +1348,7 @@ function unloadChunk(ch) { const g = unloadChunkG(ch); while (!g.next().done); }
    unloaded (scene.remove only): headless, 75 s at 25 m/s, +180 geometries / +34 textures over a fresh load at the stop. Now, at the end of each unload, the
    top-level objects it removed that one of those builders made give back every geometry / texture no object still in the scene uses -- and never one made at
    module load (the shared kit tables: HWG.box & co. keep their GPU copy, no re-upload churn). Perf PERFORMANCE: CHUNK FREE. */
-const CFREE = { on: (() => { try { return localStorage.getItem('santa.cfree') !== '0'; } catch (e) { return true; } })(), g0: 0, t0: 0, geo: 0, tex: 0, by: /hubMake|hiveBeaconMake|hiveWalkerMake|walkerPlinth|hiveFlyerMake|hiveBuild|skyBlocks|addJetPickup|lootDrop|hvMerge|hvRootMerge/ };
+const CFREE = { on: (() => { try { return localStorage.getItem('santa.cfree') !== '0'; } catch (e) { return true; } })(), g0: 0, t0: 0, geo: 0, tex: 0, by: /hubMake|hiveBeaconMake|hiveWalkerMake|walkerPlinth|hiveFlyerMake|hiveBuild|addJetPickup|lootDrop|hvMerge|hvRootMerge/ };
 function chunkFree(before) { const gone = []; for (const o of before) if (!o.parent && CFREE.by.test(o.userData._by || '')) gone.push(o); if (!gone.length) return;
   const G = new Set(), T = new Set(), mt = m => { for (const k of ['map', 'emissiveMap', 'normalMap', 'alphaMap', 'roughnessMap', 'metalnessMap', 'aoMap']) if (m[k] && m[k].isTexture) T.add(m[k]); };
   for (const r of gone) r.traverse(o => { if (o.isSkinnedMesh) return; if (o.geometry && o.geometry.id > CFREE.g0) G.add(o.geometry); for (const m of [].concat(o.material || [])) if (m) mt(m); });
@@ -1369,7 +1369,6 @@ function* unloadChunkG(ch) { if (typeof CHSTG !== 'undefined' && CHSTG.g && CHST
   for (const J of ch.pickups) { scene.remove(J.m); scene.remove(J.ring); try { skelFree(J.m); } catch (e) {} /* (2007) its skinned jetpack's BONE TEXTURE (an 8x8 data texture each: +36 after one run) */ const i = jetPickups.indexOf(J); if (i >= 0) jetPickups.splice(i, 1); }
   for (const m of ch.decor) { scene.remove(m); m.geometry?.dispose(); }
   if (ch.lot) glotSet(ch.lot[0], ch.lot[1], 0); // (build 332) its painted lot goes with it
-  skyUnload(ch); // (build 165)
   hiveChunkUnload(ch); /* (build 553) its hive sector (05d) */ try { jkUnload(ch); } catch (e) {} /* (1999) its jump-kit ramps (05m) */ try { qpUnload(ch); } catch (e) {} /* (2020) its vert walls (05z) */
   for (const st of ch.hw || []) { const i = STATIC.indexOf(st); if (i >= 0) STATIC.splice(i, 1); } // (build 166) the skyway colliders
   for (const L of ch.lamps || []) removeLamp(L);

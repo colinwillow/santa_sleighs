@@ -5,13 +5,14 @@
 // stays the DRIVER -- its bones animate, its CPU skin still feeds the walkable heightfield that carries her -- but it is no longer drawn:
 //   * VOXELISED once (at its current pose) into the game's own BLOCK cells (01 cellGeo + cellMat: the bevelled, grained world block) on an RBK.vb grid over its
 //     surface; each block bound RIGIDLY to the bone that drives most of its triangle (its offset frozen in that bone's frame), so the parts keep their motion.
-//   * BLOCKS BY ROLE (one style): the deck (up-facing) in pale plating, the sides + undersides in dark plating, the rims (blocks with an open side) in a
-//     hazard-cyan / magenta neon trim (a second instanced mesh, self-lit).
+//   * A FLYING CHRISTMAS WREATH (Dec 24; it was black with cyan / pink edges): the deck (up-facing) snow, the sides + undersides fir with red berries, on the rims
+//     warm lamps (a second instanced mesh, self-lit).
 //   * DESTRUCTIBLE: a shot (03b warpHit) knocks out the block it hits (+ a neighbour or two), an explosion (03 explode) clears a radius: each lost block throws
 //     a debris chunk of its colour and leaves a HOLE in the walk surface (the heightfield cell under it opens). REGENERATES: left alone RBK.delay s, the missing
 //     blocks grow back into their slots, lowest first (a scale-in pop), on whatever part they belong to -- wherever it has moved to.
 // Cost: 2 draws (blocks, trims), instanced; no texture. Perf LOOK: RING PLATFORM: BLOCKS (default) / OLD (santa.ringBlocks, live).
-const RBK = { on: (() => { try { return localStorage.getItem('santa.ringBlocks') !== 'OLD'; } catch (e) { return true; } })(), vb: .75, delay: 6, rate: 26, A: null, B: [], mesh: null, trim: null, last: -99, t: 0, lost: 0, tris: 0, draws: 0 };
+const RBK = { on: (() => { try { return localStorage.getItem('santa.ringBlocks') !== 'OLD'; } catch (e) { return true; } })(), vb: .75, delay: 6, rate: 26, A: null, B: [], mesh: null, trim: null, last: -99, t: 0, lost: 0, tris: 0, draws: 0,
+  lamps: .4, berry: .07, dark: 3.4, look: { lamp: 0xffa848, snow: [0xc4cdea, 0xb2bde0], berry: 0xc8281e, fir: [0x2f7a48, 0x276a3c, 0x3a8a52] } };
 const _rgbM = new THREE.Matrix4(), _rgbM2 = new THREE.Matrix4(), _rgbV = new THREE.Vector3(), _rgbC = new THREE.Color(), _rgbQ = new THREE.Quaternion(), _rgbS = new THREE.Vector3();
 function rbkDrop() { for (const m of [RBK.mesh, RBK.trim]) if (m) { scene.remove(m); m.dispose(); } RBK.mesh = RBK.trim = null; RBK.B = []; RBK.A = null; }
 function rbkBuild(A) { rbkDrop(); RBK.A = A; const sm = A.sm, W = A.W, I = A.idx, vb = RBK.vb, SI = sm.geometry.attributes.skinIndex, SW = sm.geometry.attributes.skinWeight, bones = sm.skeleton ? sm.skeleton.bones : [];
@@ -29,12 +30,12 @@ function rbkBuild(A) { rbkDrop(); RBK.A = A; const sm = A.sm, W = A.W, I = A.idx
   const sc = vb / CELL, inv = bones.map(b => new THREE.Matrix4().copy(b.matrixWorld).invert()), rng = (() => { let s = 99; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
   for (const e of V.values()) { const c = new THREE.Vector3((e.i + .5) * vb, (e.j + .5) * vb, (e.k + .5) * vb), bi = e.bn >= 0 && inv[e.bn] ? e.bn : -1;
     const off = new THREE.Matrix4().makeTranslation(c.x, c.y, c.z).multiply(new THREE.Matrix4().makeScale(sc, sc, sc)); if (bi >= 0) off.premultiply(inv[bi]);
-    const deck = e.up > .55, v = rng(), col = e.rim ? (v < .5 ? 0x3fe8ff : 0xff3fb8) : deck ? (v < .12 ? 0x9a8fae : 0x7c7290) : (v < .2 ? 0x3e3848 : 0x2f2a38);
-    RBK.B.push({ bi, off, c0: c, col, rim: e.rim, up: e.up, j: e.j, alive: true, grow: 1, idx: -1, w: new THREE.Vector3() }); }
+    const deck = e.up > .55, v = rng(), lamp = e.rim && v < RBK.lamps, col = lamp ? RBK.look.lamp : e.rim || deck ? RBK.look.snow[v < .3 ? 1 : 0] : v < RBK.berry ? RBK.look.berry : RBK.look.fir[Math.floor(v * 97) % 3];
+    RBK.B.push({ bi, off, c0: c, col, rim: lamp, up: e.up, j: e.j, alive: true, grow: 1, idx: -1, w: new THREE.Vector3() }); }
   /* the meshes: deck + sides in the world block (01 cellGeo / cellMat), the rims self-lit */
   const nb = RBK.B.filter(b => !b.rim).length, nt = RBK.B.length - nb;
   RBK.mesh = new THREE.InstancedMesh(cellGeo, cellMat, Math.max(1, nb)); RBK.trim = new THREE.InstancedMesh(cellGeo, new THREE.MeshBasicMaterial({ toneMapped: false, fog: false }), Math.max(1, nt));
-  let a = 0, b2 = 0; for (const b of RBK.B) { if (b.rim) { b.m = RBK.trim; b.idx = b2++; RBK.trim.setColorAt(b.idx, _rgbC.setHex(b.col).multiplyScalar(1.8)); } else { b.m = RBK.mesh; b.idx = a++; RBK.mesh.setColorAt(b.idx, _rgbC.setHex(b.col)); } }
+  let a = 0, b2 = 0; for (const b of RBK.B) { if (b.rim) { b.m = RBK.trim; b.idx = b2++; RBK.trim.setColorAt(b.idx, _rgbC.setHex(b.col).multiplyScalar(1.5)); } else { b.m = RBK.mesh; b.idx = a++; RBK.mesh.setColorAt(b.idx, _rgbC.setHex(b.col).multiplyScalar(RBK.look.snow.includes(b.col) ? 1 : RBK.dark)); } }
   for (const m of [RBK.mesh, RBK.trim]) { m.frustumCulled = false; m.castShadow = false; m.receiveShadow = true; scene.add(m); }
   RBK.tris = RBK.B.length * (cellGeo.index ? cellGeo.index.count : cellGeo.attributes.position.count) / 3; RBK.draws = 2; RBK.sig = NaN; rbkPose(); rbkShow(); }
 function rbkBones() { const A = RBK.A; return A && A.sm.skeleton ? A.sm.skeleton.bones : []; }
