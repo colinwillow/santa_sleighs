@@ -48,6 +48,7 @@
 05zz_chimtip
 05zz_chimhouse
 05zzb_grapple
+05zzc_workshop
 06_audio_input
 07_player
 07b_wallrun

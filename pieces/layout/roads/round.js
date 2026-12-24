@@ -2,9 +2,9 @@
 // This file is the rules and what one sees of them (windows, bulbs, smoke, the hole in the front, heaps of presents). It knows no game: src/12pd_round.js gives it `env` (crews, presents, sounds, the panel). Doc: docs/areas/layout.md. Owner: LAYOUT
 import { THREE } from '../../_kit/kit.js';
 import { Painted } from '../../surfaces/surfaces.js';
-import { at } from './geometry.js';
+import { at, near } from './geometry.js';
 /* all numbers. `s` = metres along the street, side by side with what is nearest and free. crew: snow = a snowman, drill = a pair of tin drillers, the rest = one wind-up toy */
-export const ROUND = { time: 240, hp: 14, bomb: 14, first: 2, pay: 8, max: 5,
+export const ROUND = { stars: [3, 7, 10], time: 240, hp: 14, bomb: 14, first: 2, pay: 8, max: 5,
   waves: [{ by: 0, nice: [22, 40], bad: [[52, ['snow', 'snow', 'snow']]] }, { by: 48, nice: [84], bad: [[0, ['drill', 'snow']]] }, { by: 100, nice: [112], bad: [[128, ['snow', 'snow', 'jack']]] }, { by: 155, nice: [170], bad: [[152, ['drill', 'snow']], [1, ['top', 'snow', 'snow', 'snow']]] }],
   heaps: [13, 62, 104, 148, 192] };
 /* who plays: ten lots, before the street is built, so that they get lamps of their own */
@@ -23,16 +23,27 @@ export function round(W, H, { low = false } = {}) { const own = [], root = W.roo
   const b = new Painted(), heaps = ROUND.heaps.map((s, i) => { const q = at(W.r, Math.min(s, W.r.len - 20)), k = i % 2 ? 1 : -1, x = q.x + q.nx * k * 3.9, z = q.z + q.nz * k * 3.9, y = W.height(x, z, 9), ry = Math.atan2(-q.nx * k, -q.nz * k), p = (u, v, w) => [x + Math.cos(ry) * u + Math.sin(ry) * w, y + v, z - Math.sin(ry) * u + Math.cos(ry) * w]; for (const [u, v, w, s2, m, t] of [[-.42, .3, 0, .6, 'paperStar', .2], [.36, .26, .1, .52, 'velvet', -.3], [0, .78, 0, .44, 'paperStripe', .5], [.05, .2, .6, .4, 'paperStar', .9]]) b.box(s2, s2, s2, m, { at: p(u, v, w), rot: [0, ry + t, 0], bevel: low ? 0 : .03 }).box(s2 + .03, s2 + .03, .1, 'planksCream', { at: p(u, v, w), rot: [0, ry + t, 0], bevel: 0 }); return [x, y, z]; }), heap = b.mesh({ snow: 0, ink: 0 });
   /* loose things for his hands (HANDS ON, 12pb): a present by every heap, snowballs between them */
   const loose = ROUND.heaps.flatMap((s, i) => [['present', s + 2.4, 3.2], ...(i % 2 ? [['snowball', s + 14, 2.6], ['snowball', s + 14.8, 2.2]] : [])].map(([k, s, o]) => { const q = at(W.r, Math.min(s, W.r.len - 18)), e = (i % 2 ? 1 : -1) * o, x = q.x + q.nx * e, z = q.z + q.nz * e; return [k, x, W.height(x, z, 9), z]; })); own.push(heap.geometry); heap.visible = false; root.add(heap);
+  /* the houses that do not play, and all the other fairy lights: asleep while the round runs, on one after the other when the street is won */
+  const dim = keep(new THREE.MeshBasicMaterial({ color: c.set(0x3a4478).multiplyScalar(.55).clone() })), rest = (W.street || []).map(q => ({ ...q, amber: q.panes?.material, s: near(W.r, q.x, q.z).s })).sort((a, b) => a.s - b.s), lights = (q, on) => { if (q.panes) q.panes.material = on ? q.amber : dim; else q.string.visible = on; }; let show = -1;
+  /* the arrow over the road: to the first warm house, then to the first held one */
+  const as = new THREE.Shape([[0, 1.1], [.95, 0], [.38, 0], [.38, -1], [-.38, -1], [-.38, 0], [-.95, 0]].map(p => new THREE.Vector2(...p))), ag = keep(new THREE.ExtrudeGeometry(as, { depth: .22, bevelEnabled: true, bevelSize: .06, bevelThickness: .06, bevelSegments: 1, curveSegments: 1 })); ag.rotateX(Math.PI / 2); const am = keep(new THREE.MeshBasicMaterial()), arrow = new THREE.Mesh(ag, am), edge = keep(new THREE.MeshBasicMaterial({ color: 0x241c3a, side: THREE.BackSide })), ae = new THREE.Mesh(ag, edge); ae.scale.set(1.12, 1.5, 1.1); ae.position.y = .06; arrow.add(ae); arrow.visible = false; arrow.raycast = ae.raycast = () => {}; root.add(arrow);
+  const TIP = new THREE.Euler(), UP = new THREE.Vector3(0, 1, 0), AX = new THREE.Vector3(), TQ = new THREE.Quaternion();
   const paint = o => { const [h, k] = LOOK[o.st]; if (o.mat) o.mat.color.set(h).multiplyScalar(k); if (o.lot.own?.string) o.lot.own.string.visible = o.st === 'done'; if (o.wo) o.wo.A.lamp?.(o.st === 'bad' || o.st === 'open' ? MINT : o.st === 'sleep' ? 0x4a568c : 0xff9a3c); if (o.hole) o.hole.visible = o.st === 'open'; };
   const set = (o, st) => { if (o.st === st) return; const was = o.st; o.st = st; paint(o); G.env?.turned?.(o, was); };
   /* ---- the rules. `host` false = somebody else's phone decides, this one only shows (take()) */
   const G = { cfg: ROUND, houses, heaps, loose, on: false, over: false, won: false, host: true, no: 0, t: 0, wave: -1, wait: 0, saved: 0, given: 0, env: null,
-    start(no = G.no + 1) { G.no = no; G.on = true; G.over = false; G.t = ROUND.time; G.wave = -1; G.wait = ROUND.first; G.saved = G.given = 0; heap.visible = true; for (const o of houses) { o.saved = false; o.hp = o.bad ? ROUND.hp : 0; o.busy = 0; o.nice = !o.bad; if (o.wo && o.wo.hurt) H.rise(o.wo); o.st = 'sleep'; paint(o); } },
-    stop() { G.on = false; heap.visible = false; for (const o of houses) { o.st = 'done'; paint(o); } },
+    start(no = G.no + 1) { G.no = no; G.on = true; G.over = false; G.t = ROUND.time; G.wave = -1; G.wait = ROUND.first; G.saved = G.given = 0; heap.visible = true; show = -1; rest.forEach(q => lights(q, false)); for (const o of houses) { o.saved = false; o.hp = o.bad ? ROUND.hp : 0; o.busy = 0; o.nice = !o.bad; if (o.wo && o.wo.hurt) H.rise(o.wo); o.st = 'sleep'; paint(o); } },
+    stop() { G.on = false; heap.visible = false; arrow.visible = false; show = -1; rest.forEach(q => lights(q, true)); for (const o of houses) { o.st = 'done'; paint(o); } },
     /* a shot (k = 1) or a blast on a held house. true = the round has used it up */
     hurt(o, k) { if (!G.on || G.over) return false; if (o.st !== 'bad') return o.st !== 'open'; o.wink = .25; if (!G.host) return true; if ((o.hp -= k) <= 0) { set(o, 'open'); burst(o); } return true; },
     hit(p, k = 1) { if (!G.on) return false; const o = houses.find(q => Math.hypot(p.x - q.at[0], p.z - q.at[2]) < q.r + 1 && p.y < q.at[1] + 10); return o ? G.hurt(o, k) : false; },
     blast(x, z, r, k = 3) { if (!G.on) return false; let any = false; for (const o of houses) { const d = Math.hypot(x - o.at[0], z - o.at[2]) - o.r; if (d < Math.max(1.5, r * .8)) any = G.hurt(o, k / 3 * ROUND.bomb) || any; } return any; },
+    /* whom the first arrow means: a warm house until one present is delivered, then the first held one until it bursts */
+    aim() { if (!G.on || G.over || G.wave > 0) return null; const a = !G.given ? houses.filter(o => o.st === 'nice') : houses.filter(o => o.st === 'bad'); return a[0] || null; },
+    guide(me) { const o = me && G.aim(); arrow.visible = !!o; if (!o) return; const dx = o.door[0] - me.x, dz = o.door[2] - me.z, d = Math.hypot(dx, dz), a = Math.atan2(dx, dz), hop = Math.sin(T * 5) * .07; am.color.set(o.st === 'bad' ? MINT : 0xffb455);
+      if (d < 3.4) { arrow.scale.setScalar(.8); arrow.position.set(o.door[0], o.door[1] + 2.3 + hop * 2, o.door[2]); arrow.quaternion.setFromEuler(TIP.set(Math.PI / 2, me.look + Math.PI, 0, 'YXZ')); }
+      else { arrow.scale.setScalar(.3); arrow.position.set(me.x + dx / d * hop, me.y + 2.3, me.z + dz / d * hop); arrow.quaternion.setFromAxisAngle(UP, a); arrow.quaternion.premultiply(TQ.setFromAxisAngle(AX.set(-Math.cos(me.look), 0, Math.sin(me.look)), .95)); } },
+    stars: () => ROUND.stars.filter(n => G.given >= n).length, toNext: () => { const n = ROUND.stars.find(n => G.given < n); return n ? n - G.given : 0; },
     given1(o) { if (o.st === 'nice') { G.given++; set(o, 'done'); } },
     /* what the host's phone says: one letter a house */
     pack: () => ({ n: G.no, t: Math.round(G.t * 10) / 10, w: G.wave, o: G.over ? 1 : 0, s: houses.map(o => 'snbod'[['sleep', 'nice', 'bad', 'open', 'done'].indexOf(o.st)] + (o.saved ? 1 : 0)).join('') }),
@@ -43,7 +54,7 @@ export function round(W, H, { low = false } = {}) { const own = [], root = W.roo
       if (G.t <= 0 || G.wave === w.length - 1 && houses.every(o => o.st === 'done')) end(); },
     dispose() { own.forEach(o => o.dispose()); } };
   function burst(o) { o.busy = 0; if (o.wo) { o.wo.hurt = true; o.wo.A.play('COLLAPSE'); } G.env?.burst?.(o, G.host); }
-  function end() { G.over = true; G.env?.end?.(); }
-  let T = 0; const p = V(0, 0, 0); function look(dt) { T += dt; for (const o of houses) { if (o.wink > 0) { o.wink -= dt; const [h, k] = LOOK[o.st]; if (o.mat) o.mat.color.set(h).multiplyScalar(o.wink > 0 ? k * (Math.sin(T * 70) > 0 ? 1.7 : .4) : k); }
+  function end() { G.over = true; arrow.visible = false; if (houses.every(o => o.st === 'done')) show = 0; G.env?.end?.(); }
+  let T = 0; function look(dt) { T += dt; if (show >= 0) { const n = Math.floor(show / .22); show += dt; for (let i = n; i < Math.min(rest.length, Math.floor(show / .22)); i++) lights(rest[i], true); if (n > rest.length) show = -1; } for (const o of houses) { if (o.wink > 0) { o.wink -= dt; const [h, k] = LOOK[o.st]; if (o.mat) o.mat.color.set(h).multiplyScalar(o.wink > 0 ? k * (Math.sin(T * 70) > 0 ? 1.7 : .4) : k); }
       const col = G.on && SMOKE[o.st], fall = o.wo && o.st === 'open'; for (let i = 0; i < P; i++) { const n = o.i * P + i, u = (T * .16 + i / P + o.i * .13) % 1; if (!col || fall) { smoke.setMatrixAt(n, NONE); continue; } const r = (.28 + u * .85) * (u > .8 ? (1 - u) * 5 : 1); M.makeScale(r, r * .85, r).setPosition(o.chimney[0] + Math.sin(T * .7 + i * 2 + o.i) * .25 * u + u * u * 1.6, o.chimney[1] + u * 6, o.chimney[2] + Math.cos(T * .5 + i) * .2 * u); smoke.setMatrixAt(n, M); smoke.setColorAt(n, c.set(col)); } } smoke.instanceMatrix.needsUpdate = true; if (smoke.instanceColor) smoke.instanceColor.needsUpdate = true; }
   houses.forEach(paint); return G; }
