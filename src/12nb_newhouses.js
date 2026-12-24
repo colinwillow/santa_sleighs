@@ -3,7 +3,7 @@
 // 12n does the breaking (support graph, solver, blasts, shots, melee, co-op events); this part gives those houses: their own painted sheet + toon material (baked lamplight),
 // index lists that hold only the chunks still there (a collapse stays cheap), a far version, a jolt on every hit, the door that gives way, the sleigh ploughing through,
 // and one small message that makes the same parts gone on every phone.
-const NHS = { on: FRX.city && (() => { try { return localStorage.getItem('santa.newhouses') !== '0'; } catch (e) { return true; } })(), T: {}, cur: null, U: null, far: 46, /* a blast by hand (R under sky) counts as hand / power at most: one red bauble must not fell a house, the sleigh's bomb may */ hand: 2.7, sill: .34, wade: 1.6, sky: 3.6, bite: .58, ruin: .32,
+const NHS = { on: FRX.city && (() => { try { return localStorage.getItem('santa.newhouses') !== '0'; } catch (e) { return true; } })(), T: {}, cur: null, U: null, far: 46, /* a blast by hand (R under sky) counts as hand / power squared at most: one red bauble must not fell a house, the sleigh's bomb may */ hand: 3, sill: .34, wade: 1.6, sky: 3.6, bite: .58, ruin: .28, shaken: .04,
   /* PUNCH: how wide (m, radius) one hit opens the wall. Rounds are told apart by their damage (09 GUNS dmg; every phone knows it from the 'fr' event), a gun that is not listed takes the row nearest to its own */
   punch: { ink: [.2, .2], uzi: [.45, .5], mg: [.55, .68], rifle_auto: [.6, .55], shotgun_arc: [.7, .5], pistol_dual: [1, .55], heavy: [2, .85], rifle: [4, 1.1] }, swing: 1.25, swingFin: 1.35, t: 0, placed: [], why: [], skipped: [], q: null, px: FRX.phone ? 256 : 384,
   /* house, x and z of its middle from the spawn, quarter turns (0 = its front looks north, back at the spawn; 1 = east). The roads run every 32 m (x +-16, z -80, -112, -144): keep 6 m off them */
@@ -107,6 +107,8 @@ function nhPull(p) { if (FRXNET.in) return p; const H = frxHit(p, .5).find(h => 
   for (let k = 0; k <= 2; k += .1) { q.set(p.x, y, p.z).addScaledVector(d, k); const i = frxChunkAt(H, q, .05); if (i >= 0 && !FRXWEAK[H.J.parts[H.J.big[i].p].k]) return k < .25 ? p : q; } return p; }
 /* the wall under the line of a round: the first standing wall piece at hip height on the way in (it may have gone through the window over it) */
 function nhUnder(q, dir) { const H = frxHit(q, .3).find(h => h.nh), t = new THREE.Vector3(); if (!H) return null; for (let k = 3; k >= -.2; k -= .1) { t.set(q.x - dir.x * k, .95, q.z - dir.z * k); const i = frxChunkAt(H, t, .06); if (i < 0) continue; const n = H.J.parts[H.J.big[i].p].k; if (n === 'wall' || n === 'post' || n === 'door' || n === 'frame') return nhR(t); } return null; }
+/* each blast shakes the house: the share it may lose before it all comes down shrinks (a big one counts 1, an organ rocket .2). One bomb never fells it by this rule, the third or fourth does */
+function nhRuin(H) { return Math.max(NHS.ruin * .45, NHS.ruin - NHS.shaken * Math.max(0, (H.nHit || 0) - 1)); }
 function nhPunch(dmg) { let R = .4, bd = 1e9; for (const k in NHS.punch) { const [d, h] = NHS.punch[k], e = Math.abs(Math.log(Math.max(.05, dmg) / d)); if (e < bd) { bd = e; R = h; } } return R; }
 const nhR = p => new THREE.Vector3(frxR3(p.x), frxR3(p.y), frxR3(p.z));
 function nhNear(p, R) { return NHS.placed.length && frxHit(p, R).some(H => H.nh); }
@@ -151,7 +153,7 @@ if (NHS.on) {
     for (const M of [H.B, H.S]) { M.m.frustumCulled = true; const s = M.m.geometry.boundingSphere = M.m.geometry.boundingSphere.clone(); s.radius += 6; } return H; })(frxHouse);
   /* 12n drops everything above a storey that has lost 62 % of its walls; these stand on more small parts, so a storey goes at 80 %; knee height does not count (there it is the boiler, the tree and the fence that stand, not the walls).
      And with NHS.ruin of all its pieces gone the rest of the walls gives up too: rockets at one side alone would only hollow that side out */
-  frxLevels = (f => function (H) { const had = H.lv, L = f.apply(this, arguments); if (!H.nh || L.a.length < 2) return L; if (!had) { for (let k = 0; k < L.a.length; k++) L.a[k] *= k ? .53 : 0; L.a1 = L.a[1]; } L.a[1] = nhLost(H).big > H.nb * NHS.ruin ? 1e9 : L.a1; return L; })(frxLevels);
+  frxLevels = (f => function (H) { const had = H.lv, L = f.apply(this, arguments); if (!H.nh || L.a.length < 2) return L; if (!had) { for (let k = 0; k < L.a.length; k++) L.a[k] *= k ? .53 : 0; L.a1 = L.a[1]; } L.a[1] = nhLost(H).big > H.nb * nhRuin(H) ? 1e9 : L.a1; return L; })(frxLevels);
   frxFree = (f => function (H) { const k = NHS.placed.indexOf(H); if (k >= 0) NHS.placed.splice(k, 1); return f.apply(this, arguments); })(frxFree);
   frxReset = (f => function () { const r = f.apply(this, arguments); for (const H of NHS.placed) { H.nB = H.nS = null; H.nBd = 0; H.nN = 0; H.B.m.geometry.setIndex(H.nh.ixB); H.B.m.geometry.setDrawRange(0, Infinity); H.S.m.geometry.setIndex(H.nh.ixS); } return r; })(frxReset);
   /* a loose chunk loses the lamplight on it: its scale is written as 10 + scale */
@@ -159,7 +161,7 @@ if (NHS.on) {
     for (const B of FRX.bodies) { if (!B.H.nh) continue; const A = B.H.B.P.a; for (const i of B.ids) { const k = i * 8 + 3; if (A[k] > 0 && A[k] < 5) A[k] += 10; } }
     for (const D of FRX.debris) { if (!D.H.nh) continue; const A = D.H.S.P.a, k = D.i * 8 + 3; if (A[k] > 0 && A[k] < 5) A[k] += 10; } })(frxPoses);
   /* (a sweet house is made of small parts: the same blast reaches less far into it, or one rocket takes half) */
-  frxBlast = (f => function (p, R = 2.3, power = 1) { if (!FRX.ready || !nhNear(p, R * 2)) return f.apply(this, arguments); const q = nhR(nhPull(p)); nhJolt(q, R * 2, .16, null); nhFly(q, Math.min(2.4, R * .7)); return nhSeed(q, () => f.call(this, q, FRXNET.in ? R : frxR3((R < NHS.sky ? Math.min(R, NHS.hand / Math.max(.6, power)) : R) * NHS.bite), power)); })(frxBlast);
+  frxBlast = (f => function (p, R = 2.3, power = 1) { if (!FRX.ready || !nhNear(p, R * 2)) return f.apply(this, arguments); const q = nhR(nhPull(p)); for (const H of frxHit(q, 1)) if (H.nh) H.nHit = (H.broken ? H.nHit || 0 : 0) + (R > 2.2 ? 1 : .2); nhJolt(q, R * 2, .16, null); nhFly(q, Math.min(2.4, R * .7)); return nhSeed(q, () => f.call(this, q, FRXNET.in ? R : frxR3((R < NHS.sky ? Math.min(R, NHS.hand / Math.max(.6, power * power)) : R) * NHS.bite), power)); })(frxBlast);
   frxImpact = (f => function (p, R, power = 1, dir = null) { if (!FRX.ready || !nhNear(p, R)) return f.apply(this, arguments); if (!NHS.fine) R = Math.max(R, .6); const q = nhR(p), n = nhSeed(q, () => f.call(this, q, R, power, dir)); if (n && !NHS.fine) { nhJolt(q, R, .05 + .05 * power, dir); nhFly(q, Math.min(1.6, R * power * .7), dir); } return n; })(frxImpact);
   /* a round that stops on a wall's box where the piece is already gone carries on to the next thing standing behind the hole; nothing there: the wall's last crumbs go */
   frxShot = (f => function (p, dir, dmg = 1) { if (!FRX.ready || !nhNear(p, .3)) return f.apply(this, arguments); let q = nhR(p), r = nhSeed(q, () => f.call(this, q, dir, dmg));

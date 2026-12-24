@@ -83,6 +83,7 @@
 09zzd_pickup
 09zze_fireplace
 09zzf_advent
+09zzg_naughty
 10_update
 10b_weather
 10c_goggles
@@ -117,6 +118,7 @@
 12qc_sackmore
 12qd_bagfloat
 12qe_powers
+12qf_ginger
 12w_deliver
 12x_rescue
 12xb_balloon
