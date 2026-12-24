@@ -28,6 +28,8 @@ Sheets: `images/feedback/push/corner/santa_step1.jpg`, `santa_step2.jpg`, `santa
 - Checks: `shot.mjs` (pictures at any moment, `sim(seconds, hz)`).
 - Cost: him 14,838 triangles with ink and shadow in 3 draws, tracks one more draw (520 triangles).
 
+**Now (Dec 24, after Colin played: "his arms and his legs are twitching"): all drunk clips play untouched, whole body, at an even speed (`plain()` in `drunk.js`); no `legs.js`, no arm solver, no bent clock, no stumble. Feet slide at speed: the clips walk .6 and run 2.6 m/s, he runs 6.8, and they play at most 1.8 and 1.7 times as fast. `?fix=legs`, `?fix=arms`, `?fix=1` bring the old parts back to compare; `?drunk=0` is sober. The rest of this paragraph is the older way (`?fix=1`).**
+
 **Milk-drunk** (Colin, Dec 24: "kinda fun to play with is all the Mixamo drunk animations"): `drunk.js`. `?drunk=0`, `?drunk=0.5`, `?drunk=1` to compare; without it .5 standing and walking, .2 running (`LEVEL`). Only hips and up are drunk; legs, speed and direction stay the same. Sheets: `santa_drunk_clips.jpg` (each clip front and side), `santa_drunk.jpg` (rows: 0, 0.5, 1, then the stumble).
 - Good on his short fat body: all three Drunk_Idle (belly out, sways, takes turns), Drunk_Walk, Drunk_Run_Forward, Jogging_Stumble (sometimes when he stops dead from a run).
 - Not used: Stumbling and Stumble_Backwards (he falls flat and lies there for seconds: nice for being knocked over later), Drunk_Turn (turns the whole body by itself, that is the thumb's job). Not tried: the backwards and turning walks and runs.

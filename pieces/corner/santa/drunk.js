@@ -1,4 +1,6 @@
-// Milk-drunk, 0 to 1: only his body. Speed, direction and planted feet stay as sharp as sober; hips and everything above them sway (how high he carries his hips stays with the legs).
+// Milk-drunk. The clips play as Mixamo made them, whole body, at an even speed (plain() below): nothing here or in legs.js touches an arm or a leg (Colin, Dec 24: "his arms and his legs are twitching").
+// To compare: ?fix=legs legs.js aims the legs again, ?fix=arms the solved arms and the clock bent to the sober steps, ?fix=1 both, as it was. drunk() below is that older way:
+// 0 to 1, only his body. Speed, direction and planted feet stay as sharp as sober; hips and everything above them sway (how high he carries his hips stays with the legs).
 // ?drunk=0 ... 1 sets one level for everything; without it LEVEL counts.
 import * as T from 'three';
 export const LEVEL = { stand: .5, walk: .5, run: .2 }, STUMBLE = { chance: .4, from: .22, to: .92, most: .85 };
@@ -7,6 +9,9 @@ const Q = typeof location === 'undefined' ? null : new URLSearchParams(location.
 const show = d => 1 - (1 - d) ** 1.8;
 // where in the drunk clips the left foot passes under him: that is how they keep step with his real legs (two uneven cycles each)
 const PASS = { dwalk: [.433, .789], drun: [.244, .744] }, HOME = .48, IDLE = ['di1', 'di2', 'di3'];
+const FX = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('fix'); export const FIX = { legs: FX === 'legs' || FX === '1', arms: FX === 'arms' || FX === '1' };
+// natural speed of a clip in m/s on his legs, the fastest it may play (above that his feet slide instead), and where the left foot passes under him (0 to 1)
+const GO = { dwalk: { v: .63, max: 1.8, left: .433 }, drun: { v: 2.6, max: 1.7, left: .244 } }, FADE = { move: .28, idle: .7 };
 export const split = (c, legs) => new T.AnimationClip(c.name + (legs ? '_l' : '_u'), c.duration, c.tracks.filter(t => LEG.test(t.name) === legs));
 export function drunk(mix, clips) {
   const by = n => clips.find(c => c.name === n), play = c => { const a = mix.clipAction(c); a.play(); a.setEffectiveWeight(0); a.paused = true; return a; }, up = {}, idle = {}; for (const n of ['dwalk', 'drun', 'djog']) if (by(n)) up[n] = play(split(by(n), false)); for (const n of IDLE) if (by(n)) idle[n] = play(by(n));
@@ -14,9 +19,19 @@ export function drunk(mix, clips) {
   D.level = s => !can ? 0 : show(ALL ?? (s < .3 ? LEVEL.walk + (LEVEL.stand - LEVEL.walk) * (1 - s / .3) : LEVEL.walk + (LEVEL.run - LEVEL.walk) * T.MathUtils.smoothstep(s, .4, .85)));
   // the idles take turns, never the same twice in a row
   D.idle = (weight, dt) => { if (!can) return 0; const A = idle[now], d = A.getClip().duration, next = () => { const o = names.filter(n => n !== now); now = o[Math.floor(Math.random() * o.length)]; idle[now].time = 0; }; if (weight < .02 && A.time > .5) next(); else if ((A.time += dt) > d - .5) next(); let s = 0; for (const n of names) { w[n] += ((n === now ? 1 : 0) - w[n]) * (1 - Math.exp(-5 * dt)); s += w[n]; if (n !== now) idle[n].time = Math.min(idle[n].getClip().duration - .01, idle[n].time + dt); } for (const n of names) idle[n].setEffectiveWeight(w[n] / (s || 1) * weight); return weight; };
-  D.legs = (phase, walk, run) => { if (!can) return; if (phase < last - .5) cyc = 1 - cyc; last = phase; const u = cyc + phase - HOME + 2, k = Math.floor(u) % 2, f = u - Math.floor(u); for (const [n, g] of [['dwalk', walk], ['drun', run]]) { const P = PASS[n], a = P[k], b = k ? P[0] + 1 : P[1]; up[n].time = (a + (b - a) * f) % 1 * up[n].getClip().duration * .9999; up[n].setEffectiveWeight(g); } };
+  D.legs = (phase, walk, run) => { if (!can) return; if (phase < last - .5) cyc = 1 - cyc; last = phase; const u = cyc + phase - HOME + 2, k = Math.floor(u) % 2, f = u - Math.floor(u); for (const [n, g] of [['dwalk', walk], ['drun', run]]) { const P = PASS[n], a = P[k], b = k ? P[0] + 1 : P[1]; up[n].time = (FIX.arms ? a + (b - a) * f : P[0] + (u % 2) / 2) % 1 * up[n].getClip().duration * .9999; up[n].setEffectiveWeight(g); } };
   // now and then he nearly goes over when he stops dead from a run; any new move ends it at once
   D.stumble = (speed, asks, free, dt) => { if (!can) return; const lv = D.level(1); if (asks && speed > .85) fast = .12; else fast -= dt; if (st < 0 && fast > 0 && !asks && free) { fast = 0; if (Math.random() < STUMBLE.chance * Math.min(1, lv * 3)) st = 0; } if (st >= 0) { st += dt; const d = up.djog.getClip().duration, t = STUMBLE.from * d + st * .85; if (asks || !free || t > STUMBLE.to * d) st = -1; else up.djog.time = t; } const d = (STUMBLE.to - STUMBLE.from) * up.djog.getClip().duration / .85, go = st >= 0 && st < d - .3 ? STUMBLE.most : 0; e += (go - e) * (1 - Math.exp(-(go ? 9 : asks ? 16 : 6) * dt)); D.sway(1); };
   D.sway = g => { if (can) up.djog.setEffectiveWeight(e < .01 ? 0 : g * e / (1 - e)); };
   D.fall = () => { st = 0; }; D.info = () => ({ now, st, e }); return D;
+}
+// Whole clips: one plays, or two cross over when he starts, stops or speeds up. Never a standing mix of two leg poses, so ?drunk below .5 is sober and the rest is drunk.
+export function plain(mix, clips) {
+  const act = {}, w = {}, from = {}; for (const c of clips) if (/^(di\d|dwalk|drun)$/.test(c.name)) { const a = mix.clipAction(c); a.play(); a.setEffectiveWeight(0); a.paused = true; act[c.name] = a; w[c.name] = from[c.name] = 0; }
+  const idles = IDLE.filter(n => act[n]), pick = () => { const o = idles.filter(n => n !== last); return last = o[Math.floor(Math.random() * o.length)]; }, can = idles.length > 1 && act.dwalk && act.drun && (ALL ?? 1) >= .5, D = { on: !!can, info: () => ({ now: cur, rate, e: 0 }), fall() {} }; let cur = idles[0], last = cur, t = 1, len = 1, rate = 1; if (can) w[cur] = 1;
+  const len1 = n => act[n].getClip().duration, to = (n, d) => { if (n === cur) return; for (const k in w) from[k] = w[k]; if (GO[n]) act[n].time = (GO[cur] ? act[cur].time / len1(cur) - GO[cur].left + GO[n].left + 1 : GO[n].left) % 1 * len1(n); else if (w[n] < .01) act[n].time = 0; cur = n; t = 0; len = d; };
+  // share = how much of him is on his feet (not jumping, rolling, sliding); speed = what he does, ask = what the thumb wants, both in m/s
+  D.play = (share, speed, ask, dt) => { if (!can) return; const run = cur === 'drun', want = ask < .15 ? null : Math.max(ask, 0) > (run ? 1.7 : 2.2) ? 'drun' : 'dwalk'; if (want) to(want, FADE.move); else if (GO[cur]) to(pick(), FADE.move); else if (act[cur].time > len1(cur) - FADE.idle - .05) to(pick(), FADE.idle);
+    const g = GO[cur], r = g ? Math.min(g.max, Math.max(.7, speed / g.v)) : 1; rate += (r - rate) * (1 - Math.exp(-10 * dt)); t = Math.min(1, t + dt / len); const k = t * t * (3 - 2 * t); for (const n in w) { w[n] = from[n] * (1 - k) + (n === cur ? k : 0); if (t >= 1) w[n] = n === cur ? 1 : 0; const a = act[n]; if (w[n] > 0) a.time = GO[n] ? (a.time + dt * (n === cur ? rate : Math.min(rate, GO[n].max))) % len1(n) : Math.min(len1(n) - 1e-3, a.time + dt); a.setEffectiveWeight(w[n] * share); } };
+  return D;
 }

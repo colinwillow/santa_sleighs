@@ -21,5 +21,5 @@ for (const a of R.listAnimations()) for (const c of a.listChannels()) { const n 
   body.setName('body'); node.getParentNode()?.addChild(doc.createNode('ink').setMesh(doc.createMesh('ink').addPrimitive(q)).setSkin(node.getSkin())); }
 for (const t of R.listTextures()) { writeFileSync(texF, await sharp(t.getImage()).png().toBuffer()); t.dispose(); }
 for (const e of R.listExtensionsUsed()) if (/draco|webp/i.test(e.extensionName)) e.dispose();
-await doc.transform(F.resample({ tolerance: 2e-4 }), F.dedup(), F.prune({ keepLeaves: true, keepAttributes: true }), F.quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 14, quantizeWeight: 8 }));
+await doc.transform(F.resample({ tolerance: 1e-5 }), F.dedup(), F.prune({ keepLeaves: true, keepAttributes: true }), F.quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 14, quantizeWeight: 8 }));
 await io.write(outF, doc); console.log(R.listAnimations().map(a => a.getName()).join(' '));
