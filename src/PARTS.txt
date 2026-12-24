@@ -115,6 +115,7 @@
 12qb_sackfx
 12qc_sackmore
 12qd_bagfloat
+12qe_powers
 12w_deliver
 12x_rescue
 12y_helpers

@@ -10,7 +10,7 @@ try {
   p.on('pageerror', e => console.log('PAGE ERROR', e.message.slice(0, 300))); p.on('console', m => { const t = m.text(); if (/\[houses\]|\[fracture\]/.test(t)) console.log(' >', t.slice(0, 260)); });
   if (RD) await p.route(/cdn\.jsdelivr\.net\/npm\/@dimforge\/rapier3d-compat@[^/]+\/dist\/(.*)$/, (r, q) => { const f = path.join(RD, 'dist', q.url().split('/dist/')[1].split('?')[0]); if (!existsSync(f)) return r.abort(); r.fulfill({ status: 200, contentType: /js$/.test(f) ? 'text/javascript' : 'application/octet-stream', body: readFileSync(f) }); });
   await p.addInitScript(off => { for (const [k, v] of [['alive', 'ok'], ['crashes', '0'], ['god', '1'], ['newhouses', off ? '0' : '1']]) localStorage.setItem('santa.' + k, v); }, OFF);
-  const t0 = Date.now(); await p.goto(`http://localhost:${port}/index.html?go=1`);
+  const t0 = Date.now(); await p.goto(`http://localhost:${port}/index.html?go=1&nhprof=1`);
   for (let i = 0; i < 420; i++) { if (await p.evaluate(off => !!(window.JAX && JAX.frxStreet && JAX.frxStreet.done && (off || (JAX.nhs.q && !JAX.nhs.q.length))), OFF).catch(() => false)) break; await W(1000); } console.log('cleared', await p.evaluate(() => JAX.nhs.cleared)); console.log('ready after', Math.round((Date.now() - t0) / 1000), 's');
   await p.addStyleTag({ content: '#fpschip, #perf, #psecs, #spkc, #err { display: none !important; }' });
   await p.evaluate(() => { window.PEAK = { tris: 0, house: 0, ph: 0 };
