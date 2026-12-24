@@ -30,6 +30,17 @@ Sheets: `images/feedback/push/corner/santa_step1.jpg`, `santa_step2.jpg`, `santa
 
 **Now (Dec 24, after Colin played: "his arms and his legs are twitching"): all drunk clips play untouched, whole body, at an even speed (`plain()` in `drunk.js`); no `legs.js`, no arm solver, no bent clock, no stumble. Feet slide at speed: the clips walk .6 and run 2.6 m/s, he runs 6.8, and they play at most 1.8 and 1.7 times as fast. `?fix=legs`, `?fix=arms`, `?fix=1` bring the old parts back to compare; `?drunk=0` is sober. The rest of this paragraph is the older way (`?fix=1`).**
 
+**Where the twitching came from** (measured with `twitch.js`, 60 frames a second, headless; angular acceleration that 98 of 100 frames stay under, rad/s2):
+
+| | upper arm | forearm | thigh | shin |
+|---|---|---|---|---|
+| standing: now / `?fix=1` | 31 / 393 | 36 / 501 | 26 / 21 | 42 / 34 |
+| walking: now / `?fix=1` | 281 / 737 | 471 / 857 | 199 / 2135 | 434 / 1802 |
+| running: now / `?fix=1` | 507 / 852 | 694 / 1047 | 527 / 2456 | 694 / 2154 |
+
+- Legs: `legs.js`. Arms: the solver in `tools/stocky` (a new answer every frame); keeping only every second frame added a little. The clock bent to the sober steps added nothing measurable. "Now" is close to the clips as they are.
+- Nothing was brought back: on the road and the steps his feet sit right without help, on a snow slope one boot sinks in. Do not solve arms or legs per frame again; if hands or feet need help, a small constant offset, measured first.
+
 **Milk-drunk** (Colin, Dec 24: "kinda fun to play with is all the Mixamo drunk animations"): `drunk.js`. `?drunk=0`, `?drunk=0.5`, `?drunk=1` to compare; without it .5 standing and walking, .2 running (`LEVEL`). Only hips and up are drunk; legs, speed and direction stay the same. Sheets: `santa_drunk_clips.jpg` (each clip front and side), `santa_drunk.jpg` (rows: 0, 0.5, 1, then the stumble).
 - Good on his short fat body: all three Drunk_Idle (belly out, sways, takes turns), Drunk_Walk, Drunk_Run_Forward, Jogging_Stumble (sometimes when he stops dead from a run).
 - Not used: Stumbling and Stumble_Backwards (he falls flat and lies there for seconds: nice for being knocked over later), Drunk_Turn (turns the whole body by itself, that is the thumb's job). Not tried: the backwards and turning walks and runs.
