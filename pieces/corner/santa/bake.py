@@ -1,6 +1,7 @@
 """Santa's painted colours, calmed down to a few flat tones with ink where one material meets the next, for the street.
 python3 bake.py santa.glb painted.png santa.webp [size]. The voting is done on the BODY (3D), so the thousand little UV islands do not show."""
-import sys, json, struct, numpy as np
+import sys; sys.dont_write_bytecode = True
+import json, struct, numpy as np
 from PIL import Image
 from scipy.spatial import cKDTree
 glb, tex, out = sys.argv[1:4]; N = int(sys.argv[4]) if len(sys.argv) > 4 else 1792
