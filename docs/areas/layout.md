@@ -2,7 +2,30 @@
 
 Method, from Colin's city trick: start with a RACE TRACK; its curves become the main streets; then overlap another, grow outward. Ours is a sledding track down a snowy valley. **Blockout only.**
 
-## Step 1: five tracks (done, waiting for a choice)
+## Now: plans on the 48 m grid (rules: `docs/plans/README.md`)
+`pieces/layout/plans/`: `plans.py` = plans B and C in numbers, `python3 pieces/layout/plans/draw.py <folder>` draws and checks them and writes `plan_b.json`, `plan_c.json`. Pictures: `images/feedback/push/layout/plan_b.png`, `plan_c.png`. Both are drawings waiting for Colin's word.
+- **B, the switchbacks:** 408 x 480 m, 6 hairpins, the sled run (1,028 m) crosses the street 3 times. 96 s base to base.
+- **C, the square:** 480 x 288 m, a 96 m square in the middle, everything else turned half round, so both sides have the same way. The run (414 m) goes straight over the square. 96 s, across the open square.
+- Checked: no place cut by a street, every door on a street, no place under the run, side streets join on straight parts only.
+
+## The road kit and the builder (`pieces/layout/roads/`)
+A plan's numbers go in, the 3D road comes out. Showroom: `layout-roads-test` (cut out of plan B: a pair of switchbacks and the crossing under the run), `layout-roads-kit` (every piece). Picture: `images/feedback/push/layout/roads.webp`.
+```js
+import { roads, load } from '../roads/roads.js';   await load(low);
+const W = roads(plan, { low });                    // plan = { STREETS: [[corners, closed]], SIDE, RUN, PLACES } as in plans.py
+W.root, W.solids, W.height(x, z, y0), W.doors, W.lamps, W.lines.edge(x, z).d   // d = metres behind the kerb, below 0 = on the street
+```
+- **Exact:** `geometry.js` (no Three.js) holds only straights and true arcs. `node pieces/layout/roads/check.mjs` measures all plans: B and C are 0.000 mm off the kerb line, no open joints. It says so when a radius is too big or a side street ends on a bend.
+- **Streets:** straight, corners of any radius (20, 24, 43 m), S-bend, hairpin; an arc is cut every 3 degrees (LOW 6). A 4th number on a corner is its height: the straight between two heights becomes an even ramp with stone walls.
+- **Junctions:** T and cross are found by the builder. The arms stop in front of it and the junction is one floor with its own round kerbs (4 m, side street 3 m). Nothing lies on anything.
+- **Across a street:** cobbles, a gutter of flat stones, a round kerb, a snow bank, snow cut exactly 2 m behind the kerb. At the door of every place the kerb drops, 6 m wide. An open end is a half circle.
+- **Sled run:** 12 m wide, 8 m up, ice lane, snow sides, red boards, candy rail, trestles about every 12 m. Over a street the trestles step aside and a red arch takes the span. `ENDS: ['ramp', 'high']`: an end with 72 m of straight comes down to the ground (68 m ramp), otherwise it ends 8 m up at its gate. Nice gate red and cream, naughty gate iron with mint bulbs.
+- **Cost:** whole plan B: 303k triangles, LOW 160k; the longest view 246k / 79 draws, LOW 130k / 61. One mesh per 96 m. The town will need distance culling on HIGH before the places go in.
+- **Not there yet:** the floor of plan C's square; blocks at different heights (the snow is level, a raised street stands on walls); the place's corner at a junction wants a 2 m chamfer. Not walked, not checked on a phone.
+
+> **STOPPED, Dec 24 (passed on by the producer): Colin rejects this shape.** "very weird looking", no organization, the curves aren't round, abstract. Build nothing more on the braid or the other four tracks. A new layout follows, from his reference and drawing rules. What may be reused: plots with gates, the place loader, far masses, terraces, the cost and walk checks. The live map was not started; nothing is in `src/`.
+
+## Step 1: five tracks (done; the producer said go on with the braid, Colin has not chosen yet)
 Sheet: `images/feedback/push/layout/five_tracks.jpg`. Walk them: showroom `layout-tracks` (five buttons, real size).
 
 | | round | longest downhill | crossings | plots 36 / 30 / 24 m | steepest | base to base by road |
@@ -33,5 +56,40 @@ Sheet: `images/feedback/push/layout/five_tracks.jpg`. Walk them: showroom `layou
 - `hill-sledrun` is meant as the playable last stretch of the main track: top gate z -14 on 7 m, bed about 3 m wide, ends in its 12 m mouth on y 0 (offer of the hill worker). The main road is 8.4 m wide, so a 3 m lane has to branch off to it.
 - Switches and gates that talk by named wires: `docs/areas/assets.md`.
 
-## Next, once a track is chosen
-2. The town: a second track inside the middle island, landmarks, sleigh lanes, landing spots, roof routes. 3. Plots with the finished places loaded (suburbs 4, oldtown 3, hill 4), far ones as masses. 4. Three match maps of 80 to 120 m with a flow check. Limit 160 draws / 220k triangles.
+## Step 2: the town on the braid (done, blockout)
+Sheet: `images/feedback/push/layout/town_braid.jpg`. Walk it: showroom `layout-town`.
+
+**The one setting:** `node pieces/layout/_lib/build.mjs braid` (or snail, pretzel, snake, eight; optional scale, .88 now) lays out streets, plots, houses and rides again and writes `pieces/layout/town/plan.js`. The game only reads that file. All five find room for all 11 places:
+
+| | base to base on foot | farthest from something to do | streets |
+|---|---|---|---|
+| **braid** | 86 s | 12.2 s (mean 4.0) | 2.40 km |
+| snail | 77 s | 12.4 s | 2.38 km |
+| pretzel | 93 s | 10.0 s | 2.35 km |
+| snake | 84 s | 10.4 s | 2.54 km |
+| eight | 83 s | 13.3 s | 2.12 km |
+
+- **Shape:** the run (8.4 m) + a ring street round the clock (Old Town) + six short cuts, picked because they shorten the walk between the bases. Hill north, Old Town in the middle, suburbs south. Both bases have a level yard and a drive.
+- **Rides:** ten sledge stands on the run and cuts; longest run 963 m, about 100 s (gravity + friction in numbers, no steering, no banks). A 3 m lane from the bank above the Workshop to the top gate of `hill-sledrun` (71 m), braid only so far checked. Tram bottom / clock / top. Sleigh lane = a loop of lanterns over the run, five landings.
+- **Roofs:** 564 m of gallery and planks behind the old town rows. Shape only: no way up yet, not solid.
+- **Seen from the streets** (ground only, houses and trees not counted): clock 100 %, Coalworks 100 %, Workshop 96 %.
+- **Plots** are level terraces with walls and steps at the side gates; every place turns in quarter turns, street gate to the road.
+- **Loading** (`townworld.js`): at most two places at a time, the nearest within 34 m, a second within 12 m and always on LOW; masses elsewhere.
+- **Cost, 462 views along every street:** LOW at most 151 draws / 191k triangles, mean 66 / 69k. HIGH at most 160 / 229k, mean 68 / 83k: over the 220k limit between Pond and Ski Lift.
+- **Checked:** no box blocks any street or the way to any street gate; steps on the way at most 35 cm.
+
+Files: `town.js` (plan, in numbers), `townworld.js` (3D, height, boxes, loader), `townplan.js` (map), `build.mjs`; in `view.html` `V.town`, `V.walkable`, `V.tour`.
+
+### Weak
+- Side gates, steps and roof walk were not walked. Turned places were only checked by their gates.
+- A camera close behind the player goes into walls in the ring street and under the bridge.
+- Short cuts lie on the main road like a mat at the junctions. The valley stops at a hard edge seen from the air.
+- Not checked on a phone or in the game.
+
+## Step 3: plots (done)
+15 plots: the 11 places + `hill-icecave`, `oldtown-tram-stop` and the two bases. All five tracks have room for all of them. Each plot in `town.js` PLACES: `foot` (its real size), `w` (square on the 6 m grid), `gates` (x, z, width, way out; the first is the street gate), `pit` (brings its own ground), `masses` (far shape).
+- The bases are not searched: yard at the end of the run, outpost with its gate to the street, Workshop / Coalworks behind. `base-naughtyoutpost` has `wait: true` (masses only) until the piece is finished; then delete that word and run `build.mjs`.
+- Lights are merged per 250 m now, so fewer draws.
+
+## Next
+Wait for the new reference and rules.

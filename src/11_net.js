@@ -282,7 +282,7 @@ const NETCO = { hz: 10, delay: .13, keep: 6, lostT: 2500, zones: true, ownR: 60,
 try { const o = JSON.parse(localStorage.getItem('santa.netco') || 'null'); if (o) { if (o.zones != null) NETCO.zones = !!o.zones; if (o.ownR >= 20 && o.ownR <= 150) NETCO.ownR = +o.ownR; if (o.leash >= 30 && o.leash <= 200) NETCO.leash = +o.leash; } } catch (e) {}
 NET.mir = new Map(); NET.hostLive = new Map(); NET.snapsBy = new Map(); NET.nid = 0;
 function netGuest() { return !!NET.guest; }
-const netKindOf = G => G.robot ? 'r' : G.kasa ? 'k' : G.wasp ? 'w' : G.flyer ? 'f' : G.centi ? '' : G.spider ? 's' : 'm';
+const netKindOf = G => G.piece ? 'p:' + G.piece /* 12p */ : G.robot ? 'r' : G.kasa ? 'k' : G.wasp ? 'w' : G.flyer ? 'f' : G.centi ? '' : G.spider ? 's' : 'm';
 const netBody = G => G.robot ? G.robot.root : G.kasa ? G.kasa.root : G.wasp ? G.wasp.root : G.flyer ? G.flyer.root : G.m;
 const r3 = v => Math.round(v * 1e3) / 1e3;
 // the host order (as netHostId): -1 = a before b
@@ -374,7 +374,7 @@ function netCoopHost(now) { if (now - (NET.snapT || 0) < 1000 / NETCO.hz) return
   for (const G of golems.slice()) { const k = netKindOf(G); if (!k || !G.alive || G.nsrc != null) continue; const o = netBody(G); if (!o) continue;
     if (!NET.freeze && netOwner(o.position.x, o.position.z) !== me) { if (G.nid != null) NET.hostLive.delete(G.nid); netCull(G); continue; }
     if (G.nid == null) G.nid = ++NET.nid; NET.hostLive.set(G.nid, G); if (!netNearPeer(o.position.x, o.position.z)) continue;
-    L.push([G.nid, k, r3(o.position.x), r3(o.position.y), r3(o.position.z), r3(o.quaternion.x), r3(o.quaternion.y), r3(o.quaternion.z), r3(o.quaternion.w), Math.round((G.robot ? 1 : G.hp || 0) * 10) / 10]); }
+    L.push([G.nid, k, r3(o.position.x), r3(o.position.y), r3(o.position.z), r3(o.quaternion.x), r3(o.quaternion.y), r3(o.quaternion.z), r3(o.quaternion.w), Math.round((G.robot ? 1 : G.hp || 0) * 10) / 10, ...(G.piece ? [pcNetOut(G)] : [])]); }
   for (const [n, G] of NET.hostLive) if (!G.alive || !golems.includes(G)) { NET.hostLive.delete(n); const p = G.lastPush; netEv('die', { n, p: p ? [r3(p.x), r3(p.y), r3(p.z)] : null }); }
   if (Object.keys(NET.peers).length && (L.length || NET.snapN)) netEv('sn', { L }); NET.snapN = L.length; }
 let _netCenSaved = null;
@@ -408,7 +408,7 @@ function netCoopAfter(dt) { if (!NET.on || !NET.coop || NET.myId == null) { if (
     for (const e of last.L) { const k = src + '|' + e[0]; seen.add(k); if (!NET.freeze && !NET.mir.has(k) && netNearMe(e[2], e[4]) && !netMineAt(e[2], e[4])) { const T = NET.spawnT || (NET.spawnT = {}); if (now - (T[k] || 0) > 1000) { T[k] = now; netMirSpawn(src, e); } } }
     for (const e of a.L) { const G = NET.mir.get(src + '|' + e[0]); if (!G || !G.alive) continue; const f = B.get(e[0]) || e, o = netBody(G); if (!o) continue;
       o.position.set(e[2] + (f[2] - e[2]) * u, e[3] + (f[3] - e[3]) * u, e[4] + (f[4] - e[4]) * u); _nq1.set(e[5], e[6], e[7], e[8]); _nq2.set(f[5], f[6], f[7], f[8]); o.quaternion.slerpQuaternions(_nq1, _nq2, u);
-      if (G.pos !== o.position) G.pos.copy(o.position); if (G.vel) G.vel.set(0, 0, 0); if (!G.robot) G.hp = Math.max(.1, e[9]); } }
+      if (G.pos !== o.position) G.pos.copy(o.position); if (G.vel) G.vel.set(0, 0, 0); if (G.piece) pcNetIn(G, e[9], e[10]); else if (!G.robot) G.hp = Math.max(.1, e[9]); } }
   for (const [k, G] of NET.mir) { if (seen.has(k) || !G.alive) { if (!G.alive) NET.mir.delete(k); continue; } const src = k.split('|')[0], S = NET.snapsBy.get(src), last = S && S[S.length - 1];
     if (last && now - last.t > 1000) continue;     /* its owner is quiet: hold it (the freeze / a hiccup), decide when it speaks again */
     NET.mir.delete(k); const o = netBody(G);

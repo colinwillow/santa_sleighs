@@ -3,17 +3,22 @@
 Folder `pieces/sack/`. Pictures `images/feedback/push/sack/`. Not checked on a phone.
 
 ## Pieces
+Triangles are the present alone, as the game loads it: `make({ demo: false })` leaves out the figures and scenery that only the showroom needs (coal, gingerbread man, banks, crate, snow dummy). Use `quality: 'LOW'` for far away.
+
 | id | what | size | triangles (HIGH with ink / LOW) | draws | moves |
 |---|---|---|---|---|---|
-| `sack-present-turret` | a 0.5 m present that stands up as a wind-up gun wearing its lid as a hat | 1.15 m | 14.9k / 7.7k | 3 | THROW UNFOLD AIM FIRE FOLD BREAK |
-| `sack-bag` | Santa's velvet bag: real springy cloth, gives gifts, carries him, swallows | 1.25 m | 20.9k / 9.8k | 6 (LOW 4) | OPEN, PULL OUT (press three times: present, ornament, a cane far too long), FLOAT, GULP |
-| `sack-peppermint-mine` | a wrapped sweet that unwraps itself into a trap | 0.75 m | 16.2k / 6.9k | 3 | THROW, ARM, SNAP (an old boot steps on it), BANG |
-| `sack-ornament-bombs` | a crate of four baubles, told apart by shape and colour, and a snow dummy that shows what each does | 1.45 m | 22k / 9.5k with the crate and the dummy | 3 | RED: BANG, BLUE: FREEZE, GOLD: DAZZLE, GREEN: BELLS |
-| `sack-snow-globe` | a thrown globe that opens like a flower; its little house rides up on a scissor lift and sows a dome of slow heavy snow | 2.4 m dome, the globe 0.65 m | 19.5k / 7.7k | 5 (LOW 4) | THROW, OPEN, SLOW (somebody throws coal through it), FOLD, BREAK |
-| `sack-present-wall` | a present that pumps up and pulls open like a concertina into a painted fence, 3.2 m wide, 1.3 m high, with two loopholes | 3 m | 14.9k / 7.3k | 2 | THROW, UNFOLD, BLOCK (coal thrown at it), FOLD, BREAK |
-| `sack-present-bridge` | six planks folded like a ruler tumble across a gap, open side leaves, stretch, put up posts with lamps; a gingerbread man tries it | 3.8 m with its two banks; deck 3.6 x 0.69 m | 19.7k with banks and man / 10.6k | 3 | THROW, UNFOLD, CROSS, FOLD, BREAK |
-| `sack-present-trampoline` | a ring of sixteen crossed pairs of bars: tall and narrow in the box, flat and 1.6 m wide on eight legs; a gingerbread man tries it | 2.2 m | 20.3k with the man / 9.5k | 2 | THROW, UNFOLD, BOUNCE (higher each time, somersaults, bows), FOLD, BREAK |
-| `sack-present-decoy` | a jack-in-the-box Santa: five hoops inside each other on a real coil spring, tin arms, crooked painted eyes | 1.8 m with the hat up | 23.5k / 10.3k | 3 | THROW, UNFOLD (knocks three times, then out), TAUNT, BOP (three lumps of coal), FOLD, BREAK |
+| `sack-present-turret` | a 0.5 m present that stands up as a wind-up gun wearing its lid as a hat | 1.15 m | 8.0k / 3.3k | 3 | THROW UNFOLD AIM FIRE FOLD BREAK |
+| `sack-bag` | Santa's velvet bag: real springy cloth, gives gifts, carries him, swallows | 1.25 m | 16.0k / 7.1k | 6 (LOW 4) | OPEN, PULL OUT (press three times: present, ornament, a cane far too long), FLOAT, GULP |
+| `sack-bag-float` | the same bag carrying the REAL Santa: he hops onto the bar, kicks, sinks slowly, hops off | 4.1 m with the bag above him | the bag's 16.0k / 7.1k + Santa himself | the bag's 6 + Santa | FLOAT |
+| `sack-peppermint-mine` | a wrapped sweet that unwraps itself into a trap | 0.75 m | 11.5k / 3.5k | 3 | THROW, ARM, SNAP (an old boot steps on it), BANG |
+| `sack-ornament-bombs` | a crate of five baubles, told apart by shape and colour, and a snow dummy that shows what each does | the fir 1.5 m high, 1.2 m wide | 10.0k / 2.9k for all five | 3 | RED: BANG, BLUE: FREEZE, GOLD: DAZZLE, GREEN: FIR TREE, SILVER: BELLS |
+| `sack-snow-globe` | a thrown globe that opens like a flower; its little house rides up on a scissor lift and sows a dome of slow heavy snow | 2.4 m dome, the globe 0.65 m | 7.9k / 2.6k | 5 (LOW 4) | THROW, OPEN, SLOW (somebody throws coal through it), FOLD, BREAK |
+| `sack-present-wall` | a present that pumps up and pulls open like a concertina into a painted fence, 3.2 m wide, 1.3 m high, with two loopholes | 3 m | 7.2k / 2.2k | 2 | THROW, UNFOLD, BLOCK (coal thrown at it), FOLD, BREAK |
+| `sack-present-bridge` | eight planks folded like a ruler tumble across a gap, flap a leaf out to either side, put up posts with lamps; a gingerbread man tries it | 3.8 m with its two banks; deck 3.56 x 1.31 m, flat, no gaps | 5.0k / 1.6k | 3 | THROW, UNFOLD, CROSS, FOLD, BREAK |
+| `sack-present-trampoline` | a ring of sixteen crossed pairs of bars: tall and narrow in the box, flat and 1.6 m wide on eight legs; a gingerbread man tries it | 2.2 m | 5.7k / 2.3k | 2 | THROW, UNFOLD, BOUNCE (higher each time, somersaults, bows), FOLD, BREAK |
+| `sack-present-decoy` | a jack-in-the-box Santa: five hoops inside each other on a real coil spring, tin arms, crooked painted eyes | 1.8 m with the hat up | 7.8k / 2.5k | 3 | THROW, UNFOLD (knocks three times, then out), TAUNT, BOP (three lumps of coal), FOLD, BREAK |
+| `sack-present-snow` | a parcel that climbs onto telescoping legs, slides out a snout, opens eight brass petals into a horn and blows a snow bank; a gingerbread man gets buried | 1.1 m, the bank 2.4 m wide and 0.75 m high, 1.35 m in front | 5.9k / 2.3k | 2 | THROW, UNFOLD (coughs twice first), SNOW, FOLD, BREAK |
+| `sack-present-biter` | NAUGHTY: a pretty present whose lid is a jaw; nails flip out of both rims, a ribbon tongue, two sour mint eyes in the dark | 0.55 m, 0.85 m with the jaw open | 4.0k / 1.5k | 3 | LURE (peeks out), WAKE, CHASE (hops and snaps), BITE (a gingerbread man looks too closely), BREAK |
 
 ## In the game (proposed numbers, nothing is wired up)
 | thing | does | lasts | counter | recorded sounds we already have |
@@ -26,15 +31,24 @@ Folder `pieces/sack/`. Pictures `images/feedback/push/sack/`. Not checked on a p
 | Red bauble: bang | plain damage and a hard shove, 2 m | at once | it hops once before it goes: step back | glass `br_glass_1..6` under `xboom_1..4` |
 | Blue bauble: freeze | ice grows out of the ground around whoever stands there, 1.5 m | 2.5 s | hitting the ice frees a friend at once | `br_glassfall_1..4` |
 | Gold bauble: dazzle | no damage; glitter hangs in the air, enemies in it swing at nothing | 3 s | turn away or get out of the cloud | `pu_bell_1..3` over a quiet `br_glass_1..6` |
-| Green bauble: bells | six little bells with holly wings chase one enemy and sting | 4 s | one swat each; they lose you if you roll | `sl_bells_loop` short, per sting `gat_casing_1..3` |
-| Snow globe | everything inside the dome moves at about a twelfth of its speed in the showpiece; for the game try a third for people, a tenth for shots. Snow collects on whatever is in there | 10 s, then it folds itself up | 5 hits on the lift; stay outside, or shoot over the top; it slows friends too | cap `rs_pop`, petals `br_glass_1..6` very quiet, lift `mech_lever` once per heave, trays `gat_casing_1..3`, snow `br_snow_1..4` quiet, break `br_glassfall_1..4` + `metal_clang_01..03` |
+| Green bauble: fir tree | a fir shoots up out of the ground shut like an umbrella and claps open: cover for one, stops shots | 7 s, then it shuts and sinks | walk round it, lob over it; it stops your shots too | up `br_woodfall_1` short, tiers `rs_snap` x4 rising, snow `br_snow_1..4` |
+| Silver bauble: bells | six little bells with holly wings chase one enemy and sting | 4 s | one swat each; they lose you if you roll | `sl_bells_loop` short, per sting `gat_casing_1..3` |
+| Snow globe | the slow begins at a ring of blue ice with a crown of ice ribs, 1.2 m from the middle, so everybody sees the edge. Everything inside the dome moves at about a twelfth of its speed in the showpiece; for the game try a third for people, a tenth for shots. Snow collects on whatever is in there | 10 s, then it folds itself up | 5 hits on the lift; stay outside, or shoot over the top; it slows friends too | cap `rs_pop`, petals `br_glass_1..6` very quiet, lift `mech_lever` once per heave, trays `gat_casing_1..3`, snow `br_snow_1..4` quiet, break `br_glassfall_1..4` + `metal_clang_01..03` |
 | Present wall | cover for two, stands across the way it was thrown; the two brass flaps are loopholes to shoot through | until broken, 40 s at most | 8 hits; walk round it; anything that lobs goes over | boards `mech_lever` x3, paper `br_woodfall_1` quiet, opening `br_wood_1..4` in a row, hits `br_wood_1..4`, break `br_woodfall_1` |
-| Present bridge | a way over a gap up to 2.7 m; bends where somebody stands | until broken, 40 s at most | 8 hits, best while somebody is on it; the enemy can use it too | planks `br_wood_1..4` one per tumble, rising in pitch, stretch `mech_lever`, landing `impact_thud_a_1..2`, garland `sl_metal` quiet, break `br_woodfall_1` |
+| Present bridge | a way over a gap up to 2.7 m; one flat solid (`DECKSIZE` in its index.js; the boards lie within 2 cm of it), bends a little where somebody stands | until broken, 40 s at most | 8 hits, best while somebody is on it; the enemy can use it too | planks `br_wood_1..4` one per tumble, rising in pitch, leaves `rs_snap` quiet, landing `impact_thud_a_1..2`, garland `sl_metal` quiet, break `br_woodfall_1` |
 | Present trampoline | throws whoever lands on it up 1.5 to 2 m, more if he jumps in time; Santa can slam down from up there | 30 s, then it folds | 6 hits; enemies bounce too, off in the direction they came | ring `mech_lever` + `gat_spinup` short, cloth `rs_snap`, bounce `rs_squeak` + `impact_thud_a_1..2`, break `metal_clang_01..03` + `gat_casing_1..3` |
 | Decoy | every enemy within 12 m aims at him instead; whoever stands close when he swings back gets a knock | 12 s, then he folds himself up | 10 hits; bosses fall for it only once | knocks `br_wood_1..4`, out `rs_pop` + `rs_squeak`, swinging `rs_squeak` quiet, hits `impact_thud_a_1..2`, break `rs_snap` |
+| Present snow machine | blows a bank of snow: cover up to the chest for a friend, and whoever stands in it is slowed to a third | blows 5 s, the bank stays 20 s | 8 hits; tip it from the side, it only blows forward; run out of the stream in the first second | legs `mech_lever` x2, petals `gat_casing_1..3`, fan `gat_spinup` + `gat_spin_loop` low, snow `br_snow_1..4` |
+| Biter (enemy) | sits still among real presents; bites from 0.6 m, holds and chews 1.4 s, then sits still again | until killed | 6 hits; give-aways: it peeks and blinks, its bow is a little too neat; shoot it first and it wakes early; after a bite it is busy chewing | lid `br_wood_1..4`, teeth `metal_clang_01..03` quiet, bite `rs_snap`, chewing `impact_thud_a_1..2`; growl and burp have NO fitting recording yet |
 
 ## The cloth (`pieces/sack/bag/cloth.js`)
 756 points on springs toward drawn profiles (sit, open, float, tall, gape), each pulling its neighbours, so blows run through it as waves. About 0.3 ms per frame on this machine, not measured on a phone. The neck widens by itself for whatever passes (`cloth.swell`); lumps inside are `cloth.bulge`; a blow is `cloth.push(point, speed)`.
+
+## Santa on the bar (`pieces/sack/bag-float/index.js`)
+- `hang(santaScene, clips)` builds the pose from clips he has: arms = `hitback` at 0.37 s (both hands up, 58 cm apart), fists = `katana_idle`, legs = `fall`, rest = `idle2`. `bag.bar` is the bone he holds; IK only closes the last bit. A baked hang clip on his rig (owner of the characters) would be better than this mix.
+- The mixer skips a bone whose clip value did not change: anything laid over a clip must be taken off again before `mixer.update`, or his arms stay up after landing.
+- `make({ rider: true })` in `bag/index.js` = the higher, slower flight. On the ground the fan, bar and ropes are packed away, so an open mouth shows an empty glowing sack.
+- Ornaments use the launcher's four colours and rules (`nice-ornament`: red bang, green fir, gold dazzle, blue freeze); silver bells exist only here. This snow globe slows an AREA, open snow without glass; the globe mortar traps ONE enemy under glass.
 
 ## How the folding works (`pieces/sack/shared/rig.js`)
 - Every hinge and slide is a bone; the whole machine is ONE skinned mesh + one for ink + one for what glows, so 100+ moving parts cost 3 draws.
@@ -47,9 +61,12 @@ Folder `pieces/sack/`. Pictures `images/feedback/push/sack/`. Not checked on a p
 
 ## Choices
 - The lid stays on as a hat and the ribbon ends curl up: it still reads as a present from far away.
+- The biter keeps its walls up and has no legs: the longer it looks like a present, the better the joke. Its teeth lie flat in the rims until it wakes; no light on it except the eyes.
+- The snow machine and the bridge stand off-centre in the showroom; with `demo: false` the snow machine stands at the origin.
 - The decoy is a toy, not Santa: hoops, tin arms and a badly painted face, so nobody takes him for the player up close.
 - The green ribbon holds the torn wall halves together; the rising lid pulls it off, then the paper falls.
-- Over the 6k hand-held budget: it is a machine that stands in the world, not a thing in the hand.
+- Budget per present: about 8k near, 3k far. `rig.js` cuts detail by SIZE of the part (nobody counts the corners of a 2 cm knob), thin sheets have no rims and a flat outline, tiny parts have no ink. Still over: bag 16k, of which 4.3k is cloth (one per player), mine 11.5k, ornaments 10k (five kinds at once).
+- `HID` must be imported: browsers have a global of that name (WebHID), so forgetting it gives NaN bones and no error.
 
 ## Next
-Snow machine, the present that bites.
+All pieces of the brief are built. Open: wiring into the game (needs the owner of `src/`), a look on a phone, sounds, part-against-part clipping, bag and mine and ornaments under 8k, turret LOW from 3.3k under 3k.

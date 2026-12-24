@@ -21,13 +21,13 @@ const BEAM = 'uniform vec4 uBeam, uBeamD; uniform vec3 uBox[16]; uniform float u
  vec3 pv = -tb / dl - uBeamD.xyz * cs; vec3 rt = normalize(cross(uBeamD.xyz, vec3(0., 1., 0.))), up = cross(rt, uBeamD.xyz); float ed = sqrt(1. - uBeamD.w * uBeamD.w); bm *= mix(1., .62 + .38 * smoothstep(.03, .09, min(abs(dot(pv, rt)), abs(dot(pv, up))) / ed), uCross);
  return bm * (.25 + 1.5 * smoothstep(0., .5, max(0., dot(n, tb / dl)))); }`;
 export function townLook({ amber = 0xffb066, beam = false } = {}) {
-  const u = { uSheet: { value: tex(SHEET) }, uLit: { value: new THREE.Vector4() }, uFill: { value: new THREE.Vector4() }, uBase: { value: 1 }, uWake: { value: 0 }, uFlame: { value: 0 }, uAmber: { value: new THREE.Color(amber) }, uInk: { value: 1 }, uDead: { value: 0 }, uInv: { value: new THREE.Matrix4() }, uT: { value: 0 } };
+  const u = { uSheet: { value: tex(SHEET) }, uLit: { value: new THREE.Vector4() }, uFill: { value: new THREE.Vector4() }, uBase: { value: 1 }, uWake: { value: 0 }, uFlame: { value: 0 }, uAmber: { value: new THREE.Color(amber) }, uInk: { value: 1 }, uDead: { value: 0 }, uInv: { value: new THREE.Matrix4() }, uT: { value: 0 }, uTone: { value: new THREE.Color(1, 1, 1) } };
   /* beam: ONE moving light with sharp shadows from 8 boxes. uBeam xyz + strength, uBeamD direction + cosine of its half angle. uBox: min, max, min, max ... */
   if (beam) { u.uBeam = { value: new THREE.Vector4() }; u.uBeamD = { value: new THREE.Vector4(0, 0, 1, .97) }; u.uBox = { value: Array.from({ length: 16 }, () => new THREE.Vector3(0, -99, 0)) }; u.uCross = { value: beam === 'lamp' ? 0 : 1 }; }
   const m = new THREE.MeshToonMaterial({ gradientMap: RAMP });
   m.onBeforeCompile = s => { Object.assign(s.uniforms, u);
     s.vertexShader = 'uniform mat4 uInv; attribute vec4 aC, aT, aL; varying vec4 vC, vT, vL; varying vec3 vWP, vWN, vLP; varying vec2 vU;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vC = aC; vT = aT; vL = aL; vU = uv; vLP = position; vWP = (uInv * modelMatrix * vec4(position, 1.)).xyz; vWN = mat3(uInv) * mat3(modelMatrix) * objectNormal;');
-    s.fragmentShader = `uniform sampler2D uSheet; uniform vec4 uLit; uniform float uBase, uWake, uDead; uniform vec3 uAmber; ${beam ? BEAM : ''} varying vec4 vC, vT, vL; varying vec3 vWP, vWN, vLP; varying vec2 vU; ${NOISE}
+    s.fragmentShader = `uniform sampler2D uSheet; uniform vec4 uLit; uniform float uBase, uWake, uDead; uniform vec3 uAmber, uTone; ${beam ? BEAM : ''} varying vec4 vC, vT, vL; varying vec3 vWP, vWN, vLP; varying vec2 vU; ${NOISE}
 vec3 tile(float n, vec2 u){ vec2 q = 1. - abs(mod(u, 2.) - 1.); q = .035 + q * .93; return texture2D(uSheet, vec2((mod(n, 4.) + q.x) * .25, 1. - (floor(n * .25) + 1. - q.y) * .25)).rgb; }
 ` + s.fragmentShader.replace('#include <color_fragment>', `
  float tn = floor(vT.x * 255. + .5), nz = tN(vLP.xz * 2.3 + vLP.y * 1.7) * .62 + tN(vLP.xz * 7.1 - vLP.y * 3.) * .38;
@@ -37,9 +37,9 @@ vec3 tile(float n, vec2 u){ vec2 q = 1. - abs(mod(u, 2.) - 1.); q = .035 + q * .
  float li = dot(vL, uLit) + vT.w * uBase + vC.a * uWake; float win = vT.z;
  diffuseColor.rgb = win > .5 ? tx * mix(vec3(.16, .2, .42), vec3(.4), clamp(li, 0., 1.)) : tx;`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (!beam ? '' : 'totalEmissiveRadiance += diffuseColor.rgb * uAmber * beamAt(vWP, normalize(vWN));') + `
- { float k = li * 1.5 / (1. + li * .75); k = mix(k, floor(k * 3.2 + nz * .9) / 3.2, .55); totalEmissiveRadiance += win > .5 ? tx * tx * min(li, 1.) * 2.2 : diffuseColor.rgb * (vec3(.17, .165, .21) + uAmber * k); }`)
+ { float k = li * 1.5 / (1. + li * .75); k = mix(k, floor(k * 3.2 + nz * .9) / 3.2, .55); totalEmissiveRadiance += win > .5 ? tx * tx * uTone * min(li, 1.) * 2.2 : diffuseColor.rgb * (vec3(.17, .165, .21) + uAmber * k); }`)
       .replace('#include <opaque_fragment>', '{ float gr = dot(outgoingLight, vec3(.3, .55, .15)); outgoingLight = mix(outgoingLight, gr * vec3(.5, .68, 1.12), uDead * .8 * (1. - clamp(li * 2.2, 0., 1.))); }\n#include <opaque_fragment>'); };
-  m.customProgramCacheKey = () => 'town6' + !!beam;
+  m.customProgramCacheKey = () => 'town7' + !!beam;
   const ink = new THREE.MeshBasicMaterial({ color: 0x0d0b18, side: THREE.BackSide });
   ink.onBeforeCompile = s => { s.uniforms.uInk = u.uInk; s.vertexShader = 'attribute vec4 aI; uniform float uInk;\n' + s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position; { float dd = length((modelViewMatrix * vec4(position, 1.)).xyz); transformed += aI.xyz * clamp(dd * .0021, .008, .034) * uInk; }'); };
   ink.customProgramCacheKey = () => 'townink';
@@ -107,7 +107,8 @@ export const SHAPES = {
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1);
 export const TRS = (at = [0, 0, 0], rot = [0, 0, 0], s = 1) => new THREE.Matrix4().compose(new THREE.Vector3(...at), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), Array.isArray(s) ? new THREE.Vector3(...s) : new THREE.Vector3(s, s, s));
 export class Town {
-  constructor(seed = 1) { this.R = rng(seed); this.L = []; this.n = 0; this.F = [new THREE.Matrix4()]; this.parts = []; this.cur = null; this.def = {}; }
+  /* lite: for far away and weak phones. No bevels, fewer sides, coarser snow; the same parts in the same places */
+  constructor(seed = 1, lite = false) { this.lite = lite; this.R = rng(seed); this.L = []; this.n = 0; this.F = [new THREE.Matrix4()]; this.parts = []; this.cur = null; this.def = {}; }
   in(at, rot, s) { this.F.push(this.F[this.F.length - 1].clone().multiply(TRS(at, rot, s))); return this; }
   out() { this.F.pop(); return this; }
   part(name, pivot = null, data = {}) { this.end(); const p = { name, a: this.n, b: this.n, frame: this.F[this.F.length - 1].clone(), pivot: null, m: new THREE.Matrix4(), ...data }; if (pivot) p.pivot = new THREE.Vector3(...pivot).applyMatrix4(p.frame); this.parts.push(p); this.cur = p; return p; }
@@ -125,15 +126,15 @@ export class Town {
         const ao = o.ao === 0 ? 1 : .62 + .38 * Math.min(1, Math.max(0, wy / .9)), f = 127.5 * k * ao; col[w * 4] = Math.min(255, c.r * f); col[w * 4 + 1] = Math.min(255, c.g * f); col[w * 4 + 2] = Math.min(255, c.b * f); col[w * 4 + 3] = (o.wake || 0) * 255;
         at[w * 4] = t[0]; at[w * 4 + 1] = Math.min(1, o.snow ?? .8) * 255; at[w * 4 + 2] = o.lit ? 255 : 0; at[w * 4 + 3] = (o.base || 0) * 255; w++; } }
     this.L.push({ pos: pos.subarray(0, w * 3), nor: nor.subarray(0, w * 4), uv: uv.subarray(0, w * 2), col: col.subarray(0, w * 4), at: at.subarray(0, w * 4), w }); this.n += w; return this; }
-  box(w, h, d, tile, o = {}) { const m = Math.min(w, h, d); return this.add(boxGeo(w, h, d, o.c ?? (m < .11 ? 0 : Math.min(.035, m * .16)), o.j ?? Math.min(.018, m * .1), this.R), tile, o); }
+  box(w, h, d, tile, o = {}) { if (this.lite) o = { ...o, c: 0, j: 0 }; const m = Math.min(w, h, d); return this.add(boxGeo(w, h, d, o.c ?? (m < .11 ? 0 : Math.min(.035, m * .16)), o.j ?? Math.min(.018, m * .1), this.R), tile, o); }
   /* a house body: only its front and its two sides */
   wall(w, h, d, tile, o = {}) { const g = new THREE.BufferGeometry(), a = w / 2, b = h / 2, c = d / 2, q = (A, B, C, D) => [...A, ...B, ...C, ...A, ...C, ...D]; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([...q([-a, -b, c], [a, -b, c], [a, b, c], [-a, b, c]), ...q([a, -b, c], [a, -b, -c], [a, b, -c], [a, b, c]), ...q([-a, -b, -c], [-a, -b, c], [-a, b, c], [-a, b, -c])]), 3)); g.computeVertexNormals(); return this.add(g, tile, o); }
-  cyl(r0, r1, h, tile, o = {}) { return this.add(new THREE.CylinderGeometry(r1, r0, h, o.seg ?? 12, 1, !!o.open), tile, { grain: 1, ...o }); }
-  ball(r, tile, o = {}) { return this.add(new THREE.SphereGeometry(r, o.seg ?? 10, o.rows ?? 7), tile, o); }
-  ring(r, t, tile, o = {}) { return this.add(new THREE.TorusGeometry(r, t, o.rows ?? 6, o.seg ?? 18, o.arc ?? Math.PI * 2), tile, o); }
-  lathe(pts, tile, o = {}) { if (pts[0][1] > pts[pts.length - 1][1]) pts = [...pts].reverse(); return this.add(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), o.seg ?? 12), tile, { grain: 1, ...o }); }
-  tube(pts, r, tile, o = {}) { return this.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), o.seg ?? 12, r, o.sides ?? 5), tile, o); }
-  snow(w, d, h, o = {}) { return this.add(snowGeo(w, d, h, { seed: this.R() * 50, ...o }), 'snow', { snow: 1, ao: 0, dim: 1.08, ...o }); }
+  cyl(r0, r1, h, tile, o = {}) { return this.add(new THREE.CylinderGeometry(r1, r0, h, this.lite ? Math.min(6, o.seg ?? 12) : o.seg ?? 12, 1, !!o.open), tile, { grain: 1, ...o }); }
+  ball(r, tile, o = {}) { if (this.lite) return this.box(r * 1.5, r * 1.5, r * 1.5, tile, o); return this.add(new THREE.SphereGeometry(r, o.seg ?? 10, o.rows ?? 7), tile, o); }
+  ring(r, t, tile, o = {}) { return this.add(new THREE.TorusGeometry(r, t, this.lite ? 3 : o.rows ?? 6, this.lite ? Math.min(9, o.seg ?? 18) : o.seg ?? 18, o.arc ?? Math.PI * 2), tile, o); }
+  lathe(pts, tile, o = {}) { if (pts[0][1] > pts[pts.length - 1][1]) pts = [...pts].reverse(); return this.add(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), this.lite ? 6 : o.seg ?? 12), tile, { grain: 1, ...o }); }
+  tube(pts, r, tile, o = {}) { return this.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), this.lite ? Math.min(7, o.seg ?? 12) : o.seg ?? 12, r, this.lite ? 3 : o.sides ?? 5), tile, o); }
+  snow(w, d, h, o = {}) { if (this.lite) o = { ...o, cell: Math.max(w, d) / 3 }; return this.add(snowGeo(w, d, h, { seed: this.R() * 50, ...o }), 'snow', { snow: 1, ao: 0, dim: 1.08, ...o }); }
   /* a beam from a to b (frame space) */
   beam(a, b, w, d, tile, o = {}) { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), D = B.clone().sub(A), l = D.length(); _q.setFromUnitVectors(new THREE.Vector3(0, 1, 0), D.normalize()); _e.setFromQuaternion(_q); return this.box(w, l, d, tile, { ...o, at: A.add(B).multiplyScalar(.5).toArray(), rot: [_e.x, _e.y, _e.z] }); }
   /* lights: [{ p: [x,y,z], ch: 0..3 | 'base' | 'wake', k, r }]; solids: boxes that throw shadows on the ground (only where o.shade) */
@@ -161,8 +162,8 @@ export class Movers {
 
 /* ---- bulbs on wires, and flames */
 export const HUES = [0xffb347, 0xff4a35, 0x58c86a, 0xffe2a0];
-export class Bulbs { constructor() { this.g = []; }
-  one(p, ch, phase, hex, s = 1, tilt = [0, 0, 0]) { const g = new THREE.SphereGeometry(.078 * s, 9, 7); { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i) / (.078 * s), k = y > 0 ? 1 - .3 * y * y : 1; p.setXYZ(i, p.getX(i) * k, p.getY(i), p.getZ(i) * k); } } g.scale(1, 1.5, 1); g.translate(0, -.15 * s, 0); return this.put(g, p, ch, phase, hex, tilt, 0); }
+export class Bulbs { constructor(lite = false) { this.g = []; this.lite = lite; }
+  one(p, ch, phase, hex, s = 1, tilt = [0, 0, 0]) { const g = new THREE.SphereGeometry(.078 * s, ...(this.lite ? [7, 5] : [9, 7])); { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i) / (.078 * s), k = y > 0 ? 1 - .3 * y * y : 1; p.setXYZ(i, p.getX(i) * k, p.getY(i), p.getZ(i) * k); } } g.scale(1, 1.5, 1); g.translate(0, -.15 * s, 0); return this.put(g, p, ch, phase, hex, tilt, 0); }
   flame(p, phase, s = 1) { const g = new THREE.LatheGeometry([[0, 0], [.1, .08], [.115, .17], [.06, .32], [0, .48]].map(q => new THREE.Vector2(q[0] * s, q[1] * s)), 7); return this.put(g, p, -1, phase, 0xffb050, [0, 0, 0], 1); }
   put(g, p, ch, phase, hex, tilt, kind) { g = g.toNonIndexed(); g.applyMatrix4(TRS(p, tilt)); const n = g.attributes.position.count, c = new THREE.Color(hex), C = new Float32Array(n * 3), B = new Uint8Array(n * 4), P = new Float32Array(n * 4), sd = (this.g.length * .618) % 1; for (let i = 0; i < n; i++) { C.set([c.r, c.g, c.b], i * 3); if (ch >= 0) B[i * 4 + ch] = 255; P.set([phase, kind, sd, p[1] / 16], i * 4); } g.deleteAttribute('uv'); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('aB', new THREE.BufferAttribute(B, 4, true)); g.setAttribute('aP', new THREE.BufferAttribute(P, 4)); this.g.push(g); return this; }
   mesh(look, merge) { const g = merge(this.g); g.computeBoundingSphere(); const m = new THREE.Mesh(g, look.bulb); m.frustumCulled = false; this.g = null; return m; } }

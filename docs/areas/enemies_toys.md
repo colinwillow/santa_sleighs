@@ -37,3 +37,61 @@ Clockwork toys the Naughty side stole and re-armed. Bar: the soldier and the spi
 - Eyes sour mint instead of the amber in the picture (side rule).
 - Mice: first pass had twenty in seven patterns and read as one carpet. Now one flat coat each (cream, grey, blue-grey), red only for the drummer. Round ears dropped for long nicked ones: too close to somebody else's mouse.
 - A bauble spider was planned and dropped: `big-ornament-spider` exists.
+
+## THE BRAIN: making them fight (`pieces/enemies_toys/_lib/brain.js`)
+No page, no three.js import, no sounds: people's positions in, moves and hits out. The arena uses it exactly as the game would.
+
+```js
+const fight = new Fight({ half: [11, 11], blocks: [{ x, z, r }], max: 2 });
+const foe = fight.add(piece, 'toy-driller', { x: 0, z: -8, yaw: 0 }); scene.add(piece.root);
+for (const e of fight.tick(dt, [{ id, x, y, z, vx, vz, r, safe, down }])) { /* warn, hit, dodged, open, die */ }
+for (const b of fight.bodies()) { /* what a shot can meet: b.x b.y b.z b.r b.foe */ }
+fight.hit(b.foe, point, dir, power);
+```
+- `piece` = `await make({ quality, showroom: false })`. `tick` also ticks the piece: do not tick it twice. `safe` = he is dodging, `down` = out of the fight.
+- A `hit` carries `dmg`, `push: [x, z]`, `at`, `move`. The game decides what it does to him (grace time after a hit is the game's: the arena uses .9 s).
+- Ground: flat only so far. For uneven ground put the piece's `toy.ground` and lift `root`; the brain works in x, z.
+- After `die`: keep ticking until the pieces lie still (about 5 s), then `fight.remove(foe)`, `piece.dispose()`.
+- All numbers are in `FOES`, one entry per enemy: health in normal shots, speed, chase, keep (waiting distance), rest, and per move: range, warn, aim, end, open, dmg, push and what hurts.
+- **A hit is where the drawn part is**: the drill's tip, Jack's head, the flatiron, the claws, swept from frame to frame. Nothing hurts outside its time window, and every window opens after the warning.
+
+| enemy | shots | moves: warning, damage | open |
+|---|---|---|---|
+| driller | 36 | lunge .85 s, 2; crack in the snow .98 s, 1 | after each; runs down after 3 or 4 attacks, a comrade winds him up or he comes round after 6.5 s |
+| jack | 44 (head x2, shut half) | bite 1.15 s, 2; whip 1.33 s, 1 | hangs out dizzy 1.8 s |
+| mice | 1 each, drummer about 17 | swarm 1.05 s, half a point per bite | drummer dead: the rest stop, break after 5 s |
+| horse | 60 (key x3) | charge 2.5 s, 3; stomp .78 s, 1 | spent after the charge |
+| train | 130 (derailed x3) | ring, then coals .7 s, 1 to 2; the engine itself rams, 2 | shoot a rail |
+| top | 32 (spinning: a fifth) | dash 1.1 s, 2, bounces off walls toward him | runs down for 3.4 s, then winds up |
+| bauble spider | 40 | pounce .55 s, 1; roll .95 s, 2 | claws stuck |
+| stove brute | 90 | slam .85 s, 3; blast .9 s, 1 per half second | door open |
+| tree lurker | 64 | spin .95 s, 1; star .8 s, 2 | dizzy |
+
+Group rules: at most two attack at a time (the one who waited longest goes first); the others spread round him and keep their distance; nobody lunges through a comrade; the mice follow the drummer. A foe that has chased for 4.5 s strikes anyway.
+Not in yet: `big-bulb-eel`, `big-fort-golem`, `big-walking-house` (no numbers in `FOES`). To add one: an entry with `root: 1`, its move times from `docs/areas/enemies_big.md` and the bone that hurts.
+
+## THE ARENA (`pieces/arena.html`)
+https://colinwillow.github.io/santa_sleighs/pieces/arena.html (`?foe=toy-jack&n=2`, `?foe=waves`, `?low=1`). Also from the showroom: FIGHT IT on an enemy. Santa runs 6.8 m/s, has 10 health and all 15 weapons: the button over the dodge takes the next one, the menu (name of the enemy) has the whole list. `?arm=nice-train`. Left thumb moves; right thumb aims and shoots, held still it shoots at the nearest; the round button dodges. A gold life bar = the moment to strike. Keys: WASD, mouse, space, Q (next weapon), R.
+Test hook: `?auto=0`, then `ARENA.start(id, n)`, `ARENA.script = (P, input, fight, t) => {}`, `ARENA.step(1 / 60, draw)`.
+
+Checked without a phone, stepped at 60 a second against scripted players who stand, circle, run away and fight back (40 to 60 s each, several seeds): no hit before its warning was up, in groups one may stand up to 2 s behind a comrade until the line is clear, otherwise none stands still while it wants to attack, no jumps, no gliding while standing, never more than two at once. All nine waves run through.
+Aim, health and damage are a first guess until somebody has played it.
+
+### Runners (somebody who only runs away)
+`far: 1` in `FOES` marks the move for him; after 1.4 s of chasing it is picked four times as often. Where he will be is worked out along his curve (`ahead`), so a circle does not help. All of them show an orange ring with a growing shadow on the snow first.
+- Jack `LEAP`: folds up, cranks 1.05 s, the whole box flies 0.7 s (up to 9.5 m) onto the ring. The ring is up 1 s before he lands.
+- Spider `WEB`: rears up, throws a net of tinsel 0.65 s ahead of him: 35 % speed for 2.3 s, then it comes for him.
+- Brute `COALS`: stokes itself (belly door open = weak), then three hot coals fly out of its top; they lie and burn 1.8 s. Hit it hard enough before 1.6 s and nothing comes.
+- For a port: `fight.things` (in the air or lying), `fight.marks()` (the rings), events `slow` and `land`. `yard.js` `Things` draws them.
+- Against the running test player: spider and brute now hit 2 to 7 times in 40 s; Jack's leap makes him turn but seldom lands on somebody who keeps changing direction.
+
+### The weapon rack (`_lib/weapons.js`)
+All numbers in `ARMS` (damage in pistol shots, reach, push, slow, trap), what each does in `RUN`. The pieces are used as they are, nothing in `pieces/weapons_*` was changed.
+- What a weapon can do to an enemy is in the brain: `fight.slow(foe, k, time)`, `trap(foe, time)`, `shove(foe, vx, vz)`, `carry(foe, x, z)`. The train enemy cannot be pushed or carried.
+- Gatling, shotgun (slows), bauble kicker (red bang, green fir as cover 6 s, gold dazzle, blue ice in turn), snow globe (one out of the fight 3.5 s), light string (one enemy: tied up; more: a string across their way), hook hammer (far: pulls him over), bell flail (two or more close: SPIN), train set (carries them to the bang).
+- Furnace (reach grows with heat, overheats), whip (nobody near: lays a live wire; two or more: sweep), snatcher (takes a present out of him, then shoots it back; else coal), bulb killer (jumps to up to four, a full jar = FLASH), chimney mortar (three courses, then the pot), hobby horse (every third blow bites, shakes, throws).
+- Tricks worth keeping for the port: sparks far from the hand go to a second `Fx` in the world (`far`), string, rails and engine are put at world places after the piece's own tick (`put`), clips of the blow start at the right second (`BLOW`).
+- Seen from behind, two-hand guns are hidden by his body when he shoots away from the camera.
+
+### The snowman as a foe, and ten of them
+Menu: Snowman, TEN SNOWMEN (`?foe=big-snowman&n=10`). `count: 1` in `FOES` = the piece counts its own health (6, head double) and is moved with `move()` / `loosen()`, so lost balls stay lost. SHOVE warns 0.55 s, a thrown ball 1.4 s with a ring where it lands. Just the head left: it only hops and shoves. At most three of ten attack at once. Ten stand at 55k triangles in 26 meshes for the whole arena, all ten share one powder cloud; the frame rate is shown top right. No real frame rate measured, only a phone can tell.
