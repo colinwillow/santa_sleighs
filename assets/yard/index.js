@@ -9,13 +9,11 @@ import { wreath, hedge } from './greens.js';
 import { shovel, sled, hose, woodpile, barrow } from './tools.js';
 import { pot, birdhouse, doghouse, cane, dish } from './garden.js';
 import { snowfolk } from './snowfolk.js';
-import { yard } from './yards.js';
+import { yard, PIECES } from './yards.js';
 import { chair, cups, pathbulbs, ladder, bulbbox, sign, postbox, field, prints, slush } from './small.js';
 import { washing, swings, pool, oldTree, trampoline } from './play.js';
 const it = (id, name, tags, build, opt = {}) => ({ id, name, tags: ['yard', ...tags], build: (P, o) => build(P, { ...opt, ...o }) });
-export default {
-  title: 'Yard',
-  items: [
+const items = [
     it('pine_lights', 'Pine, big bulbs', ['tree', 'lights', 'bump'], pine, { h: 3.5, lights: 1, n: 12, seed: 2, dead: [3, 9] }),
     it('pine_big', 'Pine, tall, big bulbs', ['tree', 'lights', 'bump'], pine, { h: 5.2, lights: 1, seed: 5, n: 11, turns: 3.2, dead: [7] }),
     it('pine', 'Pine, bare', ['tree', 'bump'], pine, { h: 3.5, seed: 8 }),
@@ -72,20 +70,21 @@ export default {
     it('tree_out', 'Last year\'s tree', ['tree', 'light', 'rubbish'], oldTree),
     it('chair_guest', 'Folding chair, kept free', ['seat'], chair),
     it('cups', 'Two cups and a candle', ['light', 'take'], cups),
-    it('path_bulbs', 'Bulbs along a path', ['light', 'lights'], pathbulbs),
+    it('bulbs_path', 'Bulbs along a path', ['light', 'lights'], pathbulbs),
     it('ladder', 'Ladder', ['climb', 'leans'], ladder),
     it('bulb_box', 'Box of tangled bulbs', ['lights', 'take'], bulbbox),
     it('sign_neighbour', 'Sign to the neighbour', ['read'], sign),
     it('postbox', 'Letter box, empty', ['post'], postbox),
     it('postbox_full', 'Letter box, bursting', ['post'], postbox, { full: 1 }),
     it('inflatable_flat', 'Inflatable Santa, gone down', ['figure'], inflatable, { flat: 1 }),
-    it('snow_field', 'Untouched snow', ['ground'], field),
+    it('field', 'Untouched snow', ['ground'], field),
     it('prints', 'Boot prints', ['ground'], prints),
-    it('path_slush', 'Trodden path', ['ground'], slush),
+    it('slush', 'Trodden path', ['ground'], slush),
     it('yard_front', 'Yard: number 13', ['scene', 'opens'], yard('yard_front')),
     it('yard_trailer', 'Yard: somebody waits', ['scene', 'opens'], yard('yard_trailer')),
     it('yard_bungalow', 'Yard: the lost competition', ['scene', 'opens'], yard('yard_bungalow')),
     it('yard_empty', 'Yard: nobody home', ['scene'], yard('yard_empty')),
     it('trampoline', 'Trampoline', ['moves', 'throws'], trampoline),
-  ],
-};
+];
+for (const [id, from, opt] of PIECES) { const b = items.find(i => i.id === from); items.push({ id, name: `${b.name} (${id.split('_').pop()})`, tags: [...b.tags, 'part of a yard'], build: (P, o) => b.build(P, { ...opt, ...o }) }); }
+export default { title: 'Yard', items };
