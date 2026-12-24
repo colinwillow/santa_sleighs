@@ -1170,7 +1170,7 @@ const padA = { t0: 0, held: false }, padJetHeld = () => padA.held && performance
 /* (build 626, his: "if I jump and hold on the stick, she doesn't do the jet feet"): EITHER stick counts -- only pads[jumpSide] (the thumb that tapped the
    jump) used to, so a hold on the other thumb never lit the boots. A pad's press counts once it began in the air after the jump and has passed its wait
    with the thumb still; a stick held since before the jump (steering) never does, and a real stick move / flick lets go */
-function padHold(p, other) { if (!p || p.id === null || !(p.t0 > player.jumpAt - 120) || player.grounded) return false; /* (626) a press that began up to 120 ms before the jump was PROCESSED counts (the tap jumps on release; the update that lifts her runs a frame later -- a quick second press began 'on the ground' and was dead) */
+function padHold(p, other) { if (!p || p.id === null || !(p.tIn > player.jumpAt - 120) || player.grounded) return false; /* (626) a press that began up to 120 ms before the jump was PROCESSED counts (the tap jumps on release; the update that lifts her runs a frame later -- a quick second press began 'on the ground' and was dead) */
   if (p.holdOK) return p.trav < .8;
   const w = (player.jumps < 2 && JET.fuel <= 0 ? Math.max(HCATCH.delay, HCATCH.holdDJ ? HCATCH.djHold : HCATCH.tapMax) : HCATCH.delay) + (other ? HCATCH.otherWait : 0); /* the other thumb (usually the steering one) must sit still a little longer: a thumb landing to steer is not a hold */
   const ok = !p.pend && p.trav < (other ? .3 : .4) && performance.now() - p.t0 > w * 1000; if (ok) { p.holdOK = true; if (!HCATCH.holdDJ) p.djDone = true; /* (build 630) a HOLD is the jet feet, so letting go is never a jump */ } return ok; }
@@ -1180,14 +1180,14 @@ function padHold(p, other) { if (!p || p.id === null || !(p.t0 > player.jumpAt -
    panel: SAME AS JETPACK (default) / OLD (626-630's either-stick latch) */
 /* (Colin, on 1962) HOLD-TO-FIRE ON: the jetpack / jet-feet hold is the LEFT pad -- a press begun in the air after the jump, held past JETHOLD (the stick still steers);
    the right pad's still hold only ARMS (once locked she fires, and firing in the air jets as before). HTF OFF: unchanged (the jump's own pad) */
-const htfJetPad = () => { const p = pads.L; return p && p.id !== null && p.air && p.t0 > player.jumpAt && performance.now() - p.t0 > JETHOLD && !player.grounded ? p : null; };
+const htfJetPad = () => { const p = pads.L; return p && p.id !== null && p.air && p.tIn > player.jumpAt && performance.now() - p.t0 > JETHOLD && !player.grounded ? p : null; };
 const htfJetOn = () => { try { return htfOn(); } catch (e) { return false; } }; /* (htfOn is defined below: a typeof on it before that throws) */
-const hoverPad = () => { if (htfJetOn()) return htfJetPad(); if (HCATCH.jetIn) { const p = pads[player.jumpSide]; return p && p.id !== null && p.air && p.t0 > player.jumpAt && performance.now() - p.t0 > JETHOLD && !player.grounded ? p : null; } const a = player.jumpSide === 'L' ? 'L' : 'R', b = a === 'L' ? 'R' : 'L'; return padHold(pads[a]) ? pads[a] : HCATCH.either && padHold(pads[b], true) ? pads[b] : null; };
+const hoverPad = () => { if (htfJetOn()) return htfJetPad(); if (HCATCH.jetIn) { const p = pads[player.jumpSide]; return p && p.id !== null && p.air && p.tIn > player.jumpAt && performance.now() - p.t0 > JETHOLD && !player.grounded ? p : null; } const a = player.jumpSide === 'L' ? 'L' : 'R', b = a === 'L' ? 'R' : 'L'; return padHold(pads[a]) ? pads[a] : HCATCH.either && padHold(pads[b], true) ? pads[b] : null; };
 const hoverHeldNow = () => !!hoverPad();
 /* (1716, the aim worker's rule from the jet bike, 05q jvInputD) ON SKATES a jet hold is a CENTRE hold: a thumb that pushed UP past FIRE.at at any point is the TRIGGER until it lifts; else within .35 of centre = the lift. A shot never counts */
 const skJetHeldNow = () => { const p = hoverPad(); return !!p && !p.trig && Math.hypot(p.x, p.y) <= .35; };
 const padHoverHeld = () => padA.held && performance.now() - padA.t0 > HCATCH.delay * 1000;
-const jetHeldNow = () => { if (htfJetOn()) return !!htfJetPad(); const p = pads[player.jumpSide]; return !!p && p.id !== null && p.air && p.t0 > player.jumpAt && performance.now() - p.t0 > JETHOLD; };
+const jetHeldNow = () => { if (htfJetOn()) return !!htfJetPad(); const p = pads[player.jumpSide]; return !!p && p.id !== null && p.air && p.tIn > player.jumpAt && performance.now() - p.t0 > JETHOLD; };
 const PAD_R = 65;
 // the flick is Korajin's: the DELTA over a moving 160 ms window (so it fires out of a held run, not only from rest), armed when
 // that delta passes .95 of the pad radius, fired when the thumb comes off within 140 ms of arming
@@ -1240,7 +1240,7 @@ function onDown(e) {
   const p = pads[side];
   if (p.id !== null) { TDBG.drop++; TDBG.last = 'DROPPED (both sticks busy)'; return; }
   TDBG.down++; TDBG.last = 'stick ' + side + (e.isPrimary ? ' (primary)' : '');
-  p.djDone = false; p.trig = false; p.holdOK = false; p.boots = 0; p.id = e.pointerId; p.ox = e.clientX; p.oy = e.clientY; p.cx = e.clientX; p.cy = e.clientY; p.x = p.y = 0; p.t0 = evNow(e); p.max = 0; p.trav = 0; p.pend = null; p.hist = [{ x: 0, y: 0, t: p.t0 }]; p.outT = 0; p.turnAcc = 0; p.turnT = 0; p.air = !player.grounded;
+  p.djDone = false; p.trig = false; p.holdOK = false; p.boots = 0; p.id = e.pointerId; p.ox = e.clientX; p.oy = e.clientY; p.cx = e.clientX; p.cy = e.clientY; p.x = p.y = 0; p.t0 = evNow(e); p.tIn = performance.now(); /* when the game saw it: compared with jumpAt, which is on that clock */ p.max = 0; p.trav = 0; p.pend = null; p.hist = [{ x: 0, y: 0, t: p.t0 }]; p.outT = 0; p.turnAcc = 0; p.turnT = 0; p.air = !player.grounded;
   padShow(p); padKnob(p);
   cv.setPointerCapture?.(e.pointerId);
 }
@@ -1268,7 +1268,7 @@ function onUp(e) {
   { const h = HUDFWD.get(e.pointerId); if (h) { HUDFWD.delete(e.pointerId); if (e.target !== h && !h.contains(e.target)) h.dispatchEvent(new PointerEvent(e.type, { bubbles: true, cancelable: true, pointerId: e.pointerId, pointerType: e.pointerType, isPrimary: e.isPrimary, clientX: e.clientX, clientY: e.clientY })); return; } }
   for (const [side, p] of Object.entries(pads)) {
     if (p.id !== e.pointerId) continue;
-    if (p.air || p.t0 > player.jumpAt - 120) { const d = (performance.now() - p.t0) / 1000; /* (build 632) every press made in the air, for the HOVER DEBUG log (07b hovDbg) */
+    if (p.air || p.tIn > player.jumpAt - 120) { const d = (performance.now() - p.t0) / 1000; /* (build 632) every press made in the air, for the HOVER DEBUG log (07b hovDbg) */
       AIRLOG.unshift({ txt: side + ' ' + d.toFixed(2) + 's ' + (e.type === 'pointercancel' ? 'CANCELLED ' : '') + 'tr' + p.trav.toFixed(2) + (p.pend ? ' FLICK' : '') + ' latch' + (p.holdOK ? 1 : 0) + ' boots' + (p.boots ? 1 : 0) + ' j' + player.jumps + (player.grounded ? ' landed' : '') + ' -> ' + (p.boots ? 'JET FEET' : p.holdOK ? 'held, boots blocked' : d < HCATCH.tapMax ? 'a tap' : p.trav >= .4 ? 'thumb moved' : p.pend ? 'read as flick' : 'NOT SEEN AS HOLD') }); AIRLOG.length = Math.min(AIRLOG.length, 4); }
     if (e.type === 'pointercancel') { TDBG.cancel = (TDBG.cancel || 0) + 1; p.id = null; p.x = p.y = 0; p.pend = null; p.el.style.display = 'none'; continue; } /* (build 628) a cancelled touch (iOS took it) is never a tap or a flick */
     const now = evNow(e), dt = now - p.t0;
