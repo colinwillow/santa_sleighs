@@ -102,9 +102,15 @@ Colin: "a grappling hook where the line is Christmas lights". The thing: `pieces
 - The finder feels the ground outwards along seven bearings, one a frame (about 0.4 ms headless): first edge 2.1 to 13 m up, or level with a gap between = a swing. Needs free sight and room to stand.
 - Off while he carries something (`HANDS.carrying`), rides, is down, or is indoors. The string hangs for 9 s; online the others see it (`grp` event).
 - LESSON: anything drawn in world metres from a root at 0, 0, 0 is hidden by the far cull (12f) unless its geometry carries city-sized bounds.
-- NOT there yet: allies riding the hanging string, hooking small enemies, trees and chimneys as their own targets.
+- SMALL ENEMIES (`GRPT.foe`): one straight ahead, nearer than the roof, 4 to 15 m, up to 2.3 m tall, gets the star instead (red); it is reeled in to his feet in a third of a second and hit a little. Online only the phone that moves the enemies can do it.
+- NOT there yet: allies riding the hanging string, trees and chimneys as their own targets.
 
 ## THE CRACKER JUMP (Dec 24, live + showroom move CRACKER in `int-grapple`)
 `_lib/cracker.js` (two torn halves, four paper crowns, a twist of streamers, confetti), in the game a thing of THE SACK's wheel (`skAdd('cracker')`, 12q; also lies in the streets, odds 2). Numbers: `CRKT` in 05zzb_grapple.
 - With a roof edge in view (the same finder as the grapple) the leap is worked out so that he lands on it; else 6.2 m up and a little forwards. Jump, or the stick when there is no roof, gives him back his own air control.
 - The stocking glider was dropped: holding jump in the air belongs to THE SACK's bag float.
+
+## THE END OF THE NASTY TREE (Dec 24, live)
+Table `NAUGHTY.cure`. He falls, 16 baubles (LOW 9) burst off and roll about, the presents that are left shut their mouths, a gold star climbs round him while he stands up, and the light goes from green to warm (`tone(k)` in living/index.js). `warmWindows(parts)` in `_lib/cottage.js` repaints the green window and lantern colours of a built house; from then on that house is an ordinary nice one (`CHH.A[i].cured`, map star gold).
+- GREEN / WARM WINDOWS, for anybody: `GLOW` in `_lib/cottage.js` = warm 0xffb455, bad 0x8dff5a, lanterns 0xffb040 / 0x86ff48. Flat panes of plaster texture, lit .75 (they shine by themselves, no lamp, no glow disc); nothing else on the house changes.
+- TEXTURE MEMORY on LOW: 18.4 MB before, 6.4 MB now, room and both houses together (`sheet_low.webp`, half size). Render targets not counted. The texture keeper (12pb_texkeep) was on in the test, nothing of ours went black.
