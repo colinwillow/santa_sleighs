@@ -62,7 +62,7 @@ void main(){ vec2 p=vP.xz; float a=texture(uNo,p*vec2(.21,.052)+.13).g, b=textur
   float dk=st(.44,sl+(c3-.5)*.1)*(1.-st(.50,sl)); c=mix(c,vec3(.085,.115,.10),dk*st(.5,c3)); c=mix(c,vec3(.40,.515,.465),st(.50,sl)); c=mix(c,vec3(.50,.60,.53),st(.86,sl+(c3-.5)*.2)); c=mix(c,vec3(.80,.77,.65),st(.95,sl*(.55+.6*t3)+kb*.35+(b-.5)*.3));
   o=vec4(paper(fog(c,vD,0.)),1.); }`;
 const SV = `precision highp float; out vec3 vP; void main(){ vP=position; vec4 q=projectionMatrix*vec4(mat3(viewMatrix)*position,1.); gl_Position=vec4(q.xy,q.w*.99999,q.w); }`;
-const SF = COMMON + `in vec3 vP; out vec4 o; void main(){ vec3 d=normalize(vP); float az=atan(d.x,-d.z), el=asin(clamp(d.y,-1.,1.)); vec2 u=vec2(.93-az/.62,1.04-el/.40); u=abs(fract(u*.5)*2.-1.); u=vec2(.03,.045)+u*vec2(.94,.91); vec2 m=vec2(u.x*1024.,u.y*684.)/2048.;
+const SF = COMMON + `in vec3 vP; out vec4 o; void main(){ vec3 d=normalize(vP); float az=atan(d.x,-d.z), el=asin(clamp(d.y,-1.,1.)); vec2 u=vec2((az+.86)/1.5707963,1.-el/.80); u=1.-abs(fract(u*.5)*2.-1.); u=vec2(.03,.045)+u*vec2(.94,.91); vec2 m=vec2(u.x*1024.,u.y*684.)/2048.;
   vec3 t=textureLod(uPl,m,0.).rgb; float k=smoothstep(.27,.345,t.g+(texture(uNo,vec2(az,el)*.7).g-.5)*.03); vec3 c=mix(vec3(.158,.292,.258),vec3(.24,.40,.345),k*.85); c=mix(c,vec3(.18,.315,.272),smoothstep(.16,.0,el)*.6); o=vec4(paper(c),1.); }`;
 export function materials() {
   const mk = (v, f, x = {}) => new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: U, vertexShader: v.replace('precision highp float;', ''), fragmentShader: f, ...x });

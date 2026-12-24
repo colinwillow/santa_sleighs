@@ -101,6 +101,7 @@ if len(sys.argv)>1:
         p=Image.open(f);al=p.getchannel('A').resize((w,h),Image.LANCZOS) if p.mode=='RGBA' and p.getextrema()[3][0]<200 else None;p=p.convert('RGB').resize((w,h),Image.LANCZOS)
         if k in('factory','plant','wreath'):
             a=np.array(p).astype(float);m=np.clip((244-a.min(-1))/40,0,1) if al is None else np.clip(np.array(al)/255.*1.6-.5,0,1)
+            if k=='wreath': m=np.array(Image.fromarray((m*255).astype('uint8')).filter(ImageFilter.MinFilter(5)))/255.
             # colour bleeds into the cut-away part so no white seam shows
             q=p.copy();mm=Image.fromarray((m*255).astype('uint8'));s=Image.fromarray((np.where(m[...,None]>.97,a,0)).astype('uint8')).filter(ImageFilter.GaussianBlur(4));c=Image.fromarray(((m>.97)*255).astype('uint8')).filter(ImageFilter.GaussianBlur(4))
             bl=np.array(s).astype(float)/np.maximum(np.array(c)[...,None]/255.,.02);b=np.where(m[...,None]>.97,a,np.clip(bl,0,255));p=Image.fromarray(np.dstack([b,m*255]).astype('uint8'),'RGBA')

@@ -4,9 +4,9 @@ import { U, materials, textures, bakeShadow } from './look.js';
 import { porch } from './porch.js';
 import { snow } from './snow.js';
 import { life } from './life.js';
-import { things, snowman, behind } from './things.js';
+import { things, snowman, behind, distant } from './things.js';
 export async function street(r) {
-  await textures(r); const M = materials(), scene = new T.Scene(), B = new Build(); const cnt = [], tick = n => cnt.push([n, B.count()]); porch(B); tick('porch'); snow(B); tick('+snow'); things(B); tick('+things'); const K = new Build(); behind(K); snow(K, 1); cnt.push(['behind', K.count()]);
+  await textures(r); const M = materials(), scene = new T.Scene(), B = new Build(); const cnt = [], tick = n => cnt.push([n, B.count()]); porch(B); tick('porch'); snow(B); tick('+snow'); things(B); tick('+things'); const Z = new Build(); distant(Z); const K = new Build(); behind(K); snow(K, 1); cnt.push(['behind', K.count()]);
   // lamps that paint a warm or pale patch with a hard edge: x y z reach, colour (times the surface)
   const P = [[-4.1, 3.2, -7.6, 2.9, .95, .93, .83], [-5.6, 3.1, -7.6, 1.5, .9, .7, .36], [-99, 0, 0, 1, 1, 1, 1], [-99, 0, 0, 1, 1, 1, 1], [-99, 0, 0, 1, 1, 1, 1], [-99, 0, 0, 1, 1, 1, 1]];
   U.uP.value = P.map(p => new T.Vector4(p[0], p[1], p[2], p[3])); U.uC.value = P.map(p => new T.Vector3(p[4], p[5], p[6]));
@@ -15,6 +15,6 @@ export async function street(r) {
   while (Rf.length < 12) Rf.push([0, 50, 0, 0, 0]); U.uR.value = Rf.map(p => new T.Vector4(...p.slice(0, 4))); U.uRC.value = Rf.map(p => new T.Vector4(.80, .565, .215, p[4]));
   const rg = new T.PlaneGeometry(12, 175); rg.rotateX(-Math.PI / 2); rg.translate(-.5, 0, -43); const road = new T.Mesh(rg, M.road); road.frustumCulled = false; road.renderOrder = 1; scene.add(road);
   scene.add(...life()); const sky = new T.Mesh(new T.SphereGeometry(10, 24, 12), M.sky); sky.frustumCulled = false; sky.userData.noShadow = 1; sky.renderOrder = 3; scene.add(sky);
-  const rear = new T.Group(); rear.add(...K.meshes(M)); scene.add(...B.meshes(M), rear); const G = new Build(), man = new T.Group(); snowman(G); man.add(...G.meshes(M)); man.position.set(-5.02, .32, -11.1); man.rotation.set(0, .46, -.02); man.scale.set(1.04, .88, 1.04); scene.add(man); scene.updateMatrixWorld(true); bakeShadow(r, scene);
-  return { scene, cnt, rear, update(t) { U.uT.value = t; man.rotation.z = -.02 + Math.sin(t * .9) * .018 + Math.sin(t * 2.1) * .006; man.rotation.x = Math.sin(t * .7 + 1) * .014; } };
+  const rear = new T.Group(), far = new T.Group(); rear.add(...K.meshes(M)); far.add(...Z.meshes(M)); scene.add(...B.meshes(M), rear, far); const G = new Build(), man = new T.Group(); snowman(G); man.add(...G.meshes(M)); man.position.set(-5.02, .32, -11.1); man.rotation.set(0, .46, -.02); man.scale.set(1.04, .88, 1.04); scene.add(man); scene.updateMatrixWorld(true); bakeShadow(r, scene);
+  return { scene, cnt, rear, far, update(t) { U.uT.value = t; man.rotation.z = -.02 + Math.sin(t * .9) * .018 + Math.sin(t * 2.1) * .006; man.rotation.x = Math.sin(t * .7 + 1) * .014; } };
 }

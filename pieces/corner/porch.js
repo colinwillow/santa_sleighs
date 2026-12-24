@@ -47,6 +47,9 @@ export function porch(B) {
     B.quad([7.93, 2.47, -5.95], [8.34, 2.47, -5.95], [8.34, 3.12, -5.95], [7.93, 3.12, -5.95], { pl: 'plant', cut: 1, c: 0xf0f0d8, e: 1, ink: 0 });
     // door
     B.box(8.5, 9.62, 1.4, 3.74, -5.98, -5.84, { c: C.trim, t: 'paint' }); B.quad([8.6, 1.42, -5.83], [9.52, 1.42, -5.83], [9.52, 3.64, -5.83], [8.6, 3.64, -5.83], { pl: 'door', c: 0xe6dcc0, ink: .02 });
+    { const g = new T.TorusGeometry(.29, .085, 7, 22); g.translate(9.06, 3.0, -5.765); B.add(g, { c: 0x2c4a30, ink: 0, hull: 1 }); }
+    // the bow is its own small shape, so it reads from the side as well
+    { const o = { c: 0xb8402f, t: 'cloth', ink: .012, ang: 50, hull: 1 }; B.push(9.06, 2.7, -5.67); for (const s of [-1, 1]) { B.push(0, 0, 0, 0, 0, s * .22); let g = new T.ConeGeometry(.1, .24, 6); g.scale(1, 1, .6); g.rotateZ(s * Math.PI / 2); g.translate(s * .13, .01, 0); B.add(g, o); B.pop(); B.poly([[s * .01, -.02, .02], [s * .09, -.05, .02], [s * .19, -.34, .02], [s * .12, -.31, .02], [s * .06, -.36, .02]].slice()[s > 0 ? 'reverse' : 'slice'](), { ...o, hull: 0 }); } const k = new T.SphereGeometry(.055, 8, 6); B.add(k, { ...o, ink: 0 }); B.pop(); }
     { const g = new T.PlaneGeometry(.86, .9, 8, 8), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const r = Math.hypot(p.getX(i), p.getY(i)); p.setZ(i, .1 * Math.exp(-Math.pow((r - .3) / .12, 2))); } g.computeVertexNormals(); g.translate(9.06, 2.98, -5.79); B.add(g, { pl: 'wreath', cut: 1, e: .95, c: 0xffffff, ink: 0 }); }
     // floor, brick foundation, steps
     B.box(5.3, 8.6, 1.16, 1.4, -5.9, -4.72, { c: C.trim, t: 'metal' }); B.box(5.35, 8.55, .1, 1.16, -5.9, -4.86, { c: C.brick, t: 'brick' });
