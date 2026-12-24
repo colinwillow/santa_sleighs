@@ -1,0 +1,4 @@
+// The helper, alone on a stand-in for a back. Made by ../_lib/ginger.js; in the game src/05zzd_helper.js hangs it on Santa. Doc: docs/areas/interiors_helper.md
+import { THREE } from '../_lib/core.js';
+import { ginger, PICS } from '../_lib/ginger.js';
+export async function make(ctx = {}) { const G = ginger({ low: ctx.quality === 'LOW' }), root = new THREE.Group(); G.root.position.y = .15; root.add(G.root); const K = Object.keys(PICS); let i = 0; const to = new THREE.Vector3(6, 3, -4); return { root, G, moves: ['PEEK', 'WHISPER', 'POINT', 'DUCK', 'SLAP'], play(m) { if (m === 'PEEK') G.peek(); else if (m === 'WHISPER') G.say(K[i++ % K.length]); else if (m === 'POINT') G.say(K[i++ % K.length], { to: () => root.localToWorld(to.clone()) }); else if (m === 'DUCK') G.duck(); else G.slap(); }, tick(dt) { G.tick(dt, { eye: ctx.camera ? ctx.camera.position : new THREE.Vector3(0, 1.5, 6) }); }, hit() { G.slap(); }, dispose() { G.dispose(); } }; }

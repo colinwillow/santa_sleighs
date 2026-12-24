@@ -21,7 +21,10 @@ export const sheet = (low = false) => tex(new URL(low ? './sheet_low.webp' : './
 /* ---- shapes the kit doesn't have */
 /* a box with cut corners; jit = how crooked (metres), seg = cuts along its longest side (so it can bend), bend(p) moves points */
 export function chunk(w, h, d, { bevel = Math.min(w, h, d) * .16, jit = 0, r = null, seg = 1, bend = null, back = true } = {}) {
-  const X = w / 2, Y = h / 2, Z = d / 2, b = Math.min(bevel, X * .95, Y * .95, Z * .95), P = [], T = [];
+  const X = w / 2, Y = h / 2, Z = d / 2; /* a phone gets it without the cut corners: 12 triangles instead of 60, just as crooked */
+  if (chunk.lite) { const L = w >= h && w >= d ? 0 : h >= d ? 1 : 2, H = [X, Y, Z], A = (L + 1) % 3, B = (L + 2) % 3, P = [], T = [], n = seg + 1, j = r ? jit : 0, q = r || (() => .5); for (let i = 0; i < n; i++) { const a = (q() - .5) * j, b = (q() - .5) * j; for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const p = [0, 0, 0]; p[L] = -H[L] + 2 * H[L] * i / seg; p[A] = u * H[A] + a; p[B] = v * H[B] + b; P.push(p); } }
+    for (let i = 0; i < seg; i++) for (let k = 0; k < 4; k++) { const a = i * 4 + k, c = i * 4 + (k + 1) % 4; T.push([a, c, c + 4], [a, c + 4, a + 4]); } const e = seg * 4; T.push([0, 2, 1], [0, 3, 2], [e, e + 1, e + 2], [e, e + 2, e + 3]); if (bend) for (const p of P) bend(p); return tris(P, back === true ? T : T.filter(t => t.some(i => P[i][2] > -Z * .7))); }
+  const b = Math.min(bevel, X * .95, Y * .95, Z * .95), P = [], T = [];
   const L = w >= h && w >= d ? 0 : h >= d ? 1 : 2, H = [X, Y, Z], A = (L + 1) % 3, B = (L + 2) % 3, ring = [[-1, -1, 0], [1, -1, 0], [1, -1, 1], [1, 1, 1], [1, 1, 0], [-1, 1, 0], [-1, 1, 1], [-1, -1, 1]];
   const rows = [[-H[L], b], ...Array.from({ length: seg + 1 }, (_, i) => [-H[L] + b + (2 * H[L] - 2 * b) * i / seg, 0]), [H[L], b]];
   for (const [l, inn] of rows) { const j = r ? [(r() - .5) * jit, (r() - .5) * jit] : [0, 0]; for (const [sa, sb, k] of ring) { const p = [0, 0, 0]; p[L] = l + (r ? (r() - .5) * jit * .6 : 0); p[A] = sa * (H[A] - inn - (k ? 0 : b * (inn ? .4 : 1))) + j[0]; p[B] = sb * (H[B] - inn - (k ? b * (inn ? .4 : 1) : 0)) + j[1]; P.push(p); } }
@@ -56,7 +59,7 @@ export function bough(L, W, r, { seg = 4, droop = .35, thick = .05 } = {}) { con
 /* ---- the builder */
 const _m = new M4(), _n = new THREE.Matrix3(), _v = new V3(), _w = new V3(), _q = new Q4(), _e = new EU(), _s = new V3(), _c = new THREE.Color();
 export class Parts {
-  constructor({ low = false } = {}) { this.low = low; this.shapes = []; this.parts = []; this.props = []; this.side = 0; this.R = rng(11); this.prop('shell', { hp: Infinity }); }
+  constructor({ low = false } = {}) { this.low = low; chunk.lite = low; this.shapes = []; this.parts = []; this.props = []; this.side = 0; this.R = rng(11); this.prop('shell', { hp: Infinity }); }
   /* a prop: a thing you can hit. Everything added until the next prop() belongs to it. solid: [w, h, d] around its feet, or a list of {min, max} in prop space */
   prop(name, { at = [0, 0, 0], ry = 0, rx = 0, rz = 0, hp = 2, stuff = 'wood', solid = null, side = 0, scale = 1 } = {}) {
     const p = { name, at, ry, hp, hp0: hp, stuff, solid, side, M: new M4().compose(new V3(...at), new Q4().setFromEuler(new EU(rx, ry, rz, 'YXZ')), new V3(scale, scale, scale)), scale, parts: [], wob: 0, wt: 0, wx: 0, wz: 0, broken: false, live: false };
