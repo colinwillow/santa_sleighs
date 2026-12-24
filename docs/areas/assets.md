@@ -42,7 +42,7 @@ Weak: the lit lamps are flat colour, no halo; pieces of a broken part can fly 3 
 Not checked on a phone, not tried inside the game.
 
 ## 2. Ways to move (sheet: `images/feedback/push/assets/family2.jpg`)
-**The rule for all six:** a piece never moves a body. Give it `tick(dt, bodies)` with `[{ x, y, z }]` (world, y = feet) and listen to `piece.onEvent = e => ...`; the game flies `e.who` with `e.vel` and `e.g` (own space of the piece: turn `vel` with its root). `launch { who, from, vel, g, t, to }`.
+**The rule for all six:** a piece never moves a body. Give it `tick(dt, bodies)` with `[{ x, y, z }]` (world, y = feet) and listen to `piece.onEvent = e => ...`; the game puts `e.who` at `e.from` and flies him with `e.vel` and `e.g` (own space of the piece: turn `vel` with its root). `launch { who, from, vel, g, t, to }`.
 Shooting it or a signal on `in` sets it off too. `height(x, z)` = the floor on it. The present that travels is only there in the showroom.
 
 | id | size (w h d) | triangles near / far | what it does | for the game |

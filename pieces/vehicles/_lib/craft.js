@@ -1,0 +1,51 @@
+// WHAT ALL VEHICLES SHARE: springs, plate and hull shapes, flames, parts that come off for real, anchors. The painted material and builder are the hill's (pieces/hill/_nature.js).
+import { THREE, rng, clamp } from '../../_kit/kit.js'; import { Nat, L, geoOf, hull } from '../../hill/_nature.js';
+const V3 = THREE.Vector3; export const TAU = Math.PI * 2, mix = (a, b, k) => a + (b - a) * k, ease = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+
+/* a joint on a spring: s.to(target), s.kick(v), s.x is where it is. k = stiffness, z = damping (under 1 = overshoots) */
+export class Spring { constructor(x = 0, k = 90, z = .5) { this.x = this.t = x; this.v = 0; this.k = k; this.z = z; }
+  to(t) { this.t = t; return this; } kick(v) { this.v += v; return this; } set(x) { this.x = this.t = x; this.v = 0; return this; }
+  tick(dt) { const n = Math.max(1, Math.ceil(dt * 120)), h = dt / n, c = 2 * this.z * Math.sqrt(this.k); for (let i = 0; i < n; i++) { this.v += (this.t - this.x) * this.k * h; this.v *= Math.exp(-c * h); this.x += this.v * h; } return this.x; } }
+
+/* a flat bar bent along [z, y] points, standing upright: runners, straps. w = width (x), h = thickness */
+export function bar(b, pts, { x = 0, w = .14, h = .1, ...o } = {}) { const pos = [], P = pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], c = pts[Math.min(pts.length - 1, i + 1)], dz = c[0] - a[0], dy = c[1] - a[1], l = Math.hypot(dz, dy) || 1, t = (p[2] ?? 1) * h / 2; return [[p[0] - dy / l * t, p[1] + dz / l * t], [p[0] + dy / l * t, p[1] - dz / l * t]]; }), V = (i, k, s) => [x + s * w / 2, P[i][k][1], P[i][k][0]], Q = (a, c, d, e) => pos.push(...a, ...c, ...d, ...a, ...d, ...e);
+  for (let i = 0; i + 1 < P.length; i++) { Q(V(i, 0, -1), V(i + 1, 0, -1), V(i + 1, 0, 1), V(i, 0, 1)); Q(V(i, 1, 1), V(i + 1, 1, 1), V(i + 1, 1, -1), V(i, 1, -1)); Q(V(i, 1, 1), V(i, 0, 1), V(i + 1, 0, 1), V(i + 1, 1, 1)); Q(V(i, 0, -1), V(i, 1, -1), V(i + 1, 1, -1), V(i + 1, 0, -1)); }
+  const n = P.length - 1; Q(V(0, 0, -1), V(0, 0, 1), V(0, 1, 1), V(0, 1, -1)); Q(V(n, 0, 1), V(n, 0, -1), V(n, 1, -1), V(n, 1, 1)); return b.add(geoOf(pos), o); }
+
+/* a flat plate cut from an outline [[x, y], ...] (counter-clockwise), t thick, centred on z: fins, stars, badges */
+export function plate(b, pts, t, o = {}) { const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(p => new THREE.Vector2(...p))), { depth: t, bevelEnabled: false }); g.translate(0, 0, -t / 2); return b.add(g, o); }
+export const star = (r, q = .45, n = 5, a0 = Math.PI / 2) => [...Array(n * 2)].map((_, i) => { const a = a0 + i / n * Math.PI, R = i % 2 ? r * q : r; return [Math.cos(a) * R, Math.sin(a) * R]; });
+
+/* a boat's side: stations [z, half width, bottom, top]. sect(k) = [x share, y share] points from keel to rail. Returns helpers to lay straps and rails on it */
+export class Tub { constructor(st, sect) { this.st = st; this.sect = sect; }
+  at(z) { const S = this.st; let i = 0; while (i < S.length - 2 && z > S[i + 1][0]) i++; const A = S[i], B = S[i + 1], P = S[Math.max(0, i - 1)], N = S[Math.min(S.length - 1, i + 2)], u = clamp((z - A[0]) / (B[0] - A[0])), h = B[0] - A[0]; return [1, 2, 3].map(k => { const m0 = i ? (B[k] - P[k]) / (B[0] - P[0]) * h : B[k] - A[k], m1 = i + 2 < S.length ? (N[k] - A[k]) / (N[0] - A[0]) * h : B[k] - A[k], u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * A[k] + (u3 - 2 * u2 + u) * m0 + (3 * u2 - 2 * u3) * B[k] + (u3 - u2) * m1; }); }
+  /* point k of the section at z, on side s, pushed out by d */
+  p(z, k, s, d = 0) { const [w, y0, y1] = this.at(z), q = this.sect[k]; return [s * (q[0] * w + d), mix(y0, y1, q[1]) - (k === 0 ? d : 0), z]; }
+  skin(b, zs, o) { const pos = [], K = this.sect.length, Q = (a, c, d, e) => pos.push(...a, ...c, ...d, ...a, ...d, ...e); for (let i = 0; i + 1 < zs.length; i++) { for (const s of [1, -1]) for (let k = 0; k + 1 < K; k++) { const A = this.p(zs[i], k, s), B = this.p(zs[i + 1], k, s), C = this.p(zs[i + 1], k + 1, s), D = this.p(zs[i], k + 1, s); s > 0 ? Q(B, A, D, C) : Q(A, B, C, D); } Q(this.p(zs[i], 0, 1), this.p(zs[i + 1], 0, 1), this.p(zs[i + 1], 0, -1), this.p(zs[i], 0, -1)); } return b.add(geoOf(pos), o); }
+  inside(b, zs, floor, t, o) { const pos = [], K = this.sect.length - 1, Q = (a, c, d, e) => pos.push(...a, ...c, ...d, ...a, ...d, ...e), I = (z, s, y) => { const [w, y0, y1] = this.at(z), top = y === undefined, f = top ? 1 : clamp((y - y0) / (y1 - y0)); let k = 0; while (k < K - 1 && f > this.sect[k + 1][1]) k++; const a = this.sect[k], c = this.sect[k + 1], u = clamp((f - a[1]) / (c[1] - a[1])); return [s * Math.max(.02, mix(a[0], c[0], u) * w - t), top ? y1 : y, z]; };
+    for (let i = 0; i + 1 < zs.length; i++) for (const s of [1, -1]) { const A = I(zs[i], s, floor), B = I(zs[i + 1], s, floor), C = I(zs[i + 1], s), D = I(zs[i], s); s > 0 ? Q(A, B, C, D) : Q(B, A, D, C); } return b.add(geoOf(pos), o); }
+  strap(b, z, w, d, o) { const pos = [], K = this.sect.length, Q = (a, c, e, f) => pos.push(...a, ...c, ...e, ...a, ...e, ...f); for (const s of [1, -1]) for (let k = 0; k + 1 < K; k++) { const P = (zz, kk, dd) => this.p(zz, kk, s, dd), a = z - w / 2, c = z + w / 2, E = [P(a, k, d), P(c, k, d), P(c, k + 1, d), P(a, k + 1, d)], F = [P(a, k, 0), P(c, k, 0), P(c, k + 1, 0), P(a, k + 1, 0)]; if (s > 0) { Q(E[1], E[0], E[3], E[2]); Q(E[0], F[0], F[3], E[3]); Q(F[1], E[1], E[2], F[2]); } else { Q(E[0], E[1], E[2], E[3]); Q(F[0], E[0], E[3], F[3]); Q(E[1], F[1], F[2], E[2]); } } return b.add(geoOf(pos), o); } }
+
+/* a gift: box, ribbon round it, bow */
+export function gift(b, w, h, d, c, rc, { bow = true, ...o } = {}) { const at = o.at ?? [0, 0, 0], M = new THREE.Matrix4().compose(new V3(...at), new THREE.Quaternion().setFromEuler(new THREE.Euler(...(o.rot ?? [0, 0, 0]))), new V3(1, 1, 1)), q = { l: L.paint, bone: o.bone, m: M }; b.box(w, h, d, { ...q, c, bevel: 0, at: [0, h / 2, 0], tile: 1.1, ink: .8 }); b.box(w + .025, h + .02, w * .16, { ...q, c: rc, bevel: 0, at: [0, h / 2, 0], ink: 0 }); b.box(w * .16, h + .02, d + .025, { ...q, c: rc, bevel: 0, at: [0, h / 2, 0], ink: 0 }); if (bow) for (const s of [1, -1]) b.box(w * .26, .035, w * .15, { ...q, c: rc, bevel: 0, at: [s * w * .13, h + w * .09, 0], rot: [0, 0, s * .7], ink: .5 }); return b; }
+
+/* painted rocket fire: no additive glow, three nested jagged tongues along -z; the outer two show only their far wall, so the hot core is always seen. One draw for all. f.set(name, power 0..1.6) */
+export class Fire { constructor(W, list) { const b = new Nat(); this.l = list.map((q, i) => { const n = b.bone(q.name, [0, 0, 0]), T = (r, len, c, k, seed, back) => { const g = new THREE.ConeGeometry(r, len, 7, 3, true); g.translate(0, len / 2, 0); g.rotateX(-Math.PI / 2); const p = g.attributes.position, R = rng(seed); for (let j = 0; j < p.count; j++) { const z = p.getZ(j); if (z < -.01 && z > -len + .01) { const w = 1.12 + (j % 2 ? .22 : -.18); p.setXY(j, p.getX(j) * w, p.getY(j) * w); } } if (back) { const x = g.index.array; for (let j = 0; j < x.length; j += 3) { const t = x[j]; x[j] = x[j + 1]; x[j + 1] = t; } } b.add(g, { l: L.snow, c, glow: [4, k], bone: n, ink: 0, tile: 1.3 }); }; const r = q.r; T(r, r * 6, q.c?.[0] ?? 0xff5a12, .95, 1, 1); T(r * .72, r * 4.4, q.c?.[1] ?? 0xffa628, 1.25, 2, 1); T(r * .42, r * 2.7, q.c?.[2] ?? 0xfff0b4, 1.4, 3); return { ...q, k: 0, want: 0 }; });
+    this.m = b.mesh(W, { ink: false, shadow: false, defs: { LOCAL: 1 } }); this.t = 0; for (const q of this.l) this.m.b[q.name].scale.setScalar(.001); }
+  /* each flame's bone is hung on the vehicle's own bone, at the mouth */
+  hang(name, bone, at) { const o = this.m.b[name]; o.removeFromParent(); bone.add(o); o.position.set(...at); return o; }
+  set(name, k) { this.l.find(q => q.name === name).want = k; }
+  tick(dt) { this.t += dt; for (const [i, q] of this.l.entries()) { q.k += (q.want - q.k) * (1 - Math.exp(-(q.want > q.k ? 16 : 9) * dt)); const o = this.m.b[q.name], f = 1 + Math.sin(this.t * 43 + i * 2) * .07 + Math.sin(this.t * 71 + i) * .06; o.visible = q.k > .02; const w = Math.min(1, .35 + q.k * .75); o.scale.set(w * (2 - f), w * (2 - f), Math.max(.001, q.k * f)); o.rotation.z = Math.floor(this.t * 14) * 1.1 + i; } } }
+
+/* parts that come off: a bone is taken off its parent, flies, bounces, lies there. floor in root space */
+export class Loose { constructor(root) { this.root = root; this.l = []; this.home = new Map(); }
+  off(bone, v = [0, 3, 0], w = [3, 2, 4], r = .25) { if (this.l.some(q => q.b === bone)) return; if (!this.home.has(bone)) this.home.set(bone, { parent: bone.parent, p: bone.position.clone(), q: bone.quaternion.clone() }); this.root.updateWorldMatrix(true, true); this.root.attach(bone); this.l.push({ b: bone, v: new V3(...v), w: new V3(...w), r, still: 0 }); }
+  has(bone) { return this.l.some(q => q.b === bone); }
+  tick(dt, floor = 0) { const Q = Loose.Q ??= new THREE.Quaternion(), A = Loose.A ??= new V3(); for (const q of this.l) { if (q.still > .5) continue; q.v.y -= 11 * dt; q.b.position.addScaledVector(q.v, dt); const s = q.w.length(); if (s > .001) q.b.quaternion.premultiply(Q.setFromAxisAngle(A.copy(q.w).divideScalar(s), s * dt)); if (q.b.position.y < floor + q.r && q.v.y < 0) { q.b.position.y = floor + q.r; q.v.y *= -.32; q.v.x *= .6; q.v.z *= .6; q.w.multiplyScalar(.5); if (Math.abs(q.v.y) < .6) { q.v.y = 0; q.v.multiplyScalar(Math.exp(-8 * dt)); q.w.multiplyScalar(Math.exp(-9 * dt)); if (q.v.length() < .12) q.still += dt; } } } }
+  back() { for (const q of this.l) { const h = this.home.get(q.b); h.parent.add(q.b); q.b.position.copy(h.p); q.b.quaternion.copy(h.q); } this.l = []; } }
+
+/* named empties for the game: { name: [bone, [x, y, z] in vehicle space, scale?] } */
+export function anchors(mesh, rest, list) { const out = {}; for (const [n, [bone, at, sc]] of Object.entries(list)) { const o = new THREE.Object3D(); o.name = n; const B = bone ? mesh.b[bone] : mesh, r = bone ? rest[bone] : [0, 0, 0]; o.position.set(at[0] - r[0], at[1] - r[1], at[2] - r[2]); if (sc) o.scale.set(...sc); B.add(o); out[n] = o; } return out; }
+/* where every bone rests, in vehicle space */
+export const restOf = b => Object.fromEntries(b.bones.map(q => [q.name, q.at]));
+export { hull, L };
