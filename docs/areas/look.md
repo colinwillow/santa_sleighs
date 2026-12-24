@@ -15,7 +15,7 @@ Sheet: `images/feedback/push/look/now-painted.jpg`. HUD proposal (picture only):
 | red / blue fringes on slides, blasts, combos | `look.js` composite (`uWp`, `uWn`), fed by `03b_warp.js` | `KL.wscr`, `SLFX.chroma`, `SLFX.warp` | small | off |
 | glowing floor grid when something bursts | `03b_warp.js` | `WARP.mode` 'REVEAL', `NBOARD.on` | processor time for two nets + two textures | off |
 | dappled white blobs on the snow | `01d_snow.js`: snow lay only where a noise was high, bare ground between | were numbers baked into the shader; now `SNOWU.p`, `SNOWU.c` | none | one even blanket |
-| cyan kerb lines, pink dashes, violet pools under lamps | `01_world.js` streetMats | were baked in; now `RDU` | none | warm white, amber |
+| cyan kerb lines, pink dashes, violet pools under lamps | `01_world.js` streetMats | were baked in; now `RDU` | none | lines gone under the snow, sled tracks (`01d_snow.js` SNOW_RUTS) and snowed-over kerbs; amber pools |
 | pink / cyan paint marks and glowing marks on walls, props, enemies | `03c_accent.js` | `ACCU.uAcOn` | one texture read per pixel | off |
 | glowing flecks, hazard bands, violet stains in the ground | `01_world.js` GROUNDFS | `GU.uGV`, new `GU.uGN` | noise per pixel | off |
 | pink pool under Santa | `04_enemies.js` HLUM | `HLUM.ground` .7 | one draw | off |
@@ -50,3 +50,7 @@ The computer on the yellow stand, the dark arrival disc with pink and cyan lamps
 - Phone upright, at the start: the camera stands inside the parked sleigh and it fills the screen until Santa has walked a few metres.
 - Since the merge at build 239, small black specks hang in the upper sky, in both looks. Not looked into.
 - The sheet: the three wide views were taken one build before the upright ones; NOW is shown with PROPS OLD.
+
+## The present on Santa's back turned into a white-cyan slab (fixed in both looks, build 243)
+It was his own X-ray: the silhouette that shows him through whatever hides him. Things he carries are marked (stencil 1) so it skips them, but the present was not marked, and it was drawn in the coarse world picture while he is drawn in the sharp one, so a mark alone did not help. Now it is marked (`07_player.js` xraySweep) and drawn with him (`10_update.js` hiRoots). **Anything new he wears or carries that hangs on the scene and not on his bones needs both.** Tested with the X-ray forced on; I did not catch it happening by itself.
+Picture: `images/feedback/push/look/road-and-present.jpg` (top now, below and right PAINTED).

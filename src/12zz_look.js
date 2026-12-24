@@ -10,7 +10,8 @@ const PNT = { on: false, sv: null, hear: [], tone: null,
        NIGHT:   { sun: 0xb0c0ff, sunI: 2.4, sky: 0x7c86d0, gnd: 0x40356e, hemiI: .5, fog: 0x3a3878, fillI: .25, env: .22, exp: .8 } },
   dream: .85,                                  /* DREAM leans further into the night: the snow needs a dark sky to glow against */
   snow: [.98, .3, .7, .82, .62, .66, .98, 1],    /* SNOWU p + c */
-  edge: [.34, .3, .3], dash: [.42, .3, .16], tint: [.03, .03, .07], pool: [1.1, .55, .16],
+  edge: [0, 0, 0], dash: [0, 0, 0],   /* the painted lines lie under the snow; 01d draws sled tracks instead */
+  tint: [.03, .03, .07], pool: [1.1, .55, .16],
   lip: [.5, .42, .4], tubeA: [3, 1.5, .5], tubeB: [2.6, 1.1, .3], zebra: [.55, .5, .55], holoA: [1, .78, .38], holoB: [1, .42, .2] };
 function pntList() { const L = [], S = STREETM, P = PNT, put = (o, k, v) => { if (o && k in o) L.push([o, k, v]); }, vec = (v, a) => { if (v) L.push([v, 'vec', a]); };
   put(TIME, 'P', P.P); put(TIME, 'dream', P.dream);
