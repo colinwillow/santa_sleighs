@@ -15,7 +15,7 @@ export function skirt(B, q, m, far, c, ink) {
   const N = q.n * m, rows = far ? [0, .55, 1] : [0, .55, 1], p = [], id = [];
   for (const t of rows) for (let j = 0; j < N; j++) p.push(q.at(q.a0 + (j + .001) / N * TAU, t, t === 1 ? (j % 2 ? 1 : -.6) : 0));
   for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < N; j++) { const a = i * N + j, b = i * N + (j + 1) % N, d = a + N, e = b + N; id.push(a, b, d, b, e, d); }
-  B.add(geo(p, id), { c, ink: 0 }); if (!far) { const e = p.slice(-N); B.path([...e, e[0]], ink, INK, 0); }
+  B.add(geo(p, id), { c, ink: 0 }); { const e = p.slice(-N); B.path([...e, e[0]], ink, INK, 0); }
   // the dark inside
   const h = (rows.length - 1) * N, P = p.slice(h), u = [], y = P.reduce((s, v) => s + v[1], 0) / N; P.push([0, y + (p[0][1] - y) * .45, 0]); for (let j = 0; j < N; j++) u.push(N, j, (j + 1) % N); B.add(geo(P, u), { c: 0x1d3027, ink: 0 });
 }

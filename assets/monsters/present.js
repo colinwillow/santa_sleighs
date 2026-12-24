@@ -18,10 +18,11 @@ function print(B, kind, col, w, h, R) {
     B.pop(); }
 }
 // a hole in the paper with the brown card showing
-function tear(B, x, y, r, R) { if (B.low) return; const n = 7, p = [], q = [], a0 = R() * 6; for (let i = 0; i < n; i++) { const a = a0 + i / n * 6.2832, k = r * (.6 + R() * .7); p.push([x + Math.cos(a) * k * 1.2, y + Math.sin(a) * k, .0035]); q.push([x + Math.cos(a) * k * .78, y + Math.sin(a) * k * .62, .006]); } B.poly(p, { c: 0xe2d6b4, ink: 0 }); B.poly(q, { c: 0x8a6a42, ink: 0 }); B.path([...q, q[0]], .007, INK, .001); for (let i = 1; i < 3; i++) B.seg([x - r * .4, y - r * .5 + i * r * .33, .008], [x + r * .4, y - r * .5 + i * r * .33, .008], .005, 0x5a4128, 0); }
+export function tear(B, x, y, r, R) { if (B.low) return; const n = 7, p = [], q = [], a0 = R() * 6; for (let i = 0; i < n; i++) { const a = a0 + i / n * 6.2832, k = r * (.6 + R() * .7); p.push([x + Math.cos(a) * k * 1.2, y + Math.sin(a) * k, .0035]); q.push([x + Math.cos(a) * k * .78, y + Math.sin(a) * k * .62, .006]); } B.poly(p, { c: 0xe2d6b4, ink: 0 }); B.poly(q, { c: 0x8a6a42, ink: 0 }); B.path([...q, q[0]], .007, INK, .001); for (let i = 1; i < 3; i++) B.seg([x - r * .4, y - r * .5 + i * r * .33, .008], [x + r * .4, y - r * .5 + i * r * .33, .008], .005, 0x5a4128, 0); }
 
-class Present extends Beast {
+export class Present extends Beast {
   states = ['wake', 'stand', 'walk', 'go', 'attack', 'hit', 'dead', 'asleep'];
+  la = LA; lb = LB; eyeUp = [0, 0, .15]; more = [];
   build(P) {
     if (this.o.far) P = low(P);
     const o = this.o, H = this.H = o.h || .2, [paper, ink, rib, iris, kind] = PAPERS[o.paper || 'cream'], R = rnd((o.seed || 1) * 31), S = this.s = o.size || 1, W = this.w = (o.w || .68), D = this.dp = (o.d || .6), n = this.n = o.legs || 6, pw = { c: paper, t: 'cloth', ink: .013 }, red = { c: rib, t: 'cloth' };
@@ -107,7 +108,7 @@ class Present extends Beast {
     }
     for (const l of L) if (l.sw < 1) { l.sw = Math.min(1, l.sw + dt / l.dur); const e = l.sw < .5 ? 2 * l.sw * l.sw : 1 - 2 * (1 - l.sw) ** 2; l.p.lerpVectors(l.from, l.to, e); l.p.y = Math.sin(Math.PI * l.sw ** .8) * l.lift; if (l.sw >= 1) { l.p.y = 0; S.h.v -= .12; S.roll.v -= l.side * .22; S.tagx.v += l.side * .6; } }
     if (s !== 'asleep') this.look(dt, s === 'wake' ? 0 : 1); if (s === 'wake') this.gaze.n = 9;
-    this.glow.forEach((g, i) => { const N = this.glow.length, on = s === 'attack' ? lights * N > ((i * 5) % N) : lights >= 1 ? 1 : lights > 0 && Math.sin(t * 2.2 + i * 2.4) > .55; this.glow[i] += (+on - g) * (1 - Math.exp(-(on ? 40 : 14) * dt)); });
+    this.glow.forEach((g, i) => { const N = this.glow.length, on = this.lamps && s !== 'attack' ? this.lamps(s, t, i, N) : s === 'attack' ? lights * N > ((i * 5) % N) : lights >= 1 ? 1 : lights > 0 && Math.sin(t * 2.2 + i * 2.4) > .55; this.glow[i] += (+on - g) * (1 - Math.exp(-(on ? 40 : 14) * dt)); });
     this.pose(dt, t, shake);
   }
   pose(dt, t, shake) {
@@ -116,18 +117,20 @@ class Present extends Beast {
     const b = p.body, rt = this.state === 'asleep' ? 0 : 1; this.out(S.sx.x + shake * Math.sin(t * 91), S.h.x + shake * .5 * Math.sin(t * 113), S.sz.x, b.position); b.rotation.set(S.pitch.x, this.yaw + shake * Math.sin(t * 77), S.roll.x, 'YXZ');
     p.lid.rotation.set(-S.lid.x, 0, S.skew.x + shake * 2 * Math.sin(t * 99), 'YXZ'); p.lid.position.y = H - .03 + Math.min(.02, S.lid.x * .1); const bw = S.bow.x; p.bow.rotation.set(S.lid.x * .15, .35, 0); p.loopL.rotation.z = -bw * .5 - S.roll.x * .6; p.loopR.rotation.z = bw * .5 - S.roll.x * .6; p.loopL.rotation.y = p.loopR.rotation.y = S.bowx.x; p.tailL.rotation.set(Math.min(0, -Math.abs(bw) * .7), 0, Math.min(0, -Math.abs(bw) * .3)); p.tailR.rotation.set(Math.min(0, -Math.abs(bw) * .6), 0, 0);
     p.tag.rotation.set(-S.pitch.x + S.tag.x * .5 - .04, 0, -S.roll.x + S.tagx.x * .4 + .06, 'YXZ'); if (p.tag.rotation.x > .02) p.tag.rotation.x = .02;
-    const g = this.gaze; this.eyes.forEach(([x, z, r], i) => { const e = p['eye' + i], c = S.cross.x * (i ? 1 : -1), y = H - .04 + S.rise.x + (i === 2 ? .15 : 0) + Math.sin(t * 2 + i * 2) * .006 * rt; e.position.set(x, y, z); e.rotation.set(g.y - S.pitch.x * .6 + c * .5, g.x + (i ? -.06 : .06) + c, 0, 'YXZ'); p['stalk' + i].position.set(x, y, z); });
+    const g = this.gaze; this.eyes.forEach(([x, z, r], i) => { const e = p['eye' + i], c = S.cross.x * (i ? 1 : -1), y = H - .04 + S.rise.x + this.eyeUp[i] + Math.sin(t * 2 + i * 2) * .006 * rt; e.position.set(x, y, z); e.rotation.set(g.y - S.pitch.x * .6 + c * .5, g.x + (i ? -.06 : .06) + c, 0, 'YXZ'); p['stalk' + i].position.set(x, y, z); });
     const kx = clamp(S.key.x, 0, 1.2); p.key.position.z = -this.dp / 2 - .02 + (1 - kx) * .3; p.key.scale.setScalar(kx < .3 ? .001 : 1); p.key.rotation.set(0, Math.PI, this.keyA, 'YXZ');
     this.lit.forEach((n, i) => p[n].scale.setScalar(Math.max(.001, this.glow[i]))); b.updateMatrix(); b.matrixWorld.copy(b.matrix);
     for (const l of this.legs) { const u = p['leg' + l.i + 'u'], w = p['leg' + l.i + 'l'], f = p['leg' + l.i + 'f']; if (!l.out) { u.scale.setScalar(.001); w.scale.setScalar(.001); f.scale.setScalar(.001); u.position.copy(b.position); w.position.copy(b.position); f.position.copy(b.position); continue; }
-      const kk = l.out >= 1 ? 1 : lerp(.45, 1, l.out); hp.copy(l.hip).applyMatrix4(b.matrix); dr.set(l.p.x - hp.x, 0, l.p.z - hp.z); if (dr.lengthSq() < 1e-4) this.out(l.hip.x, 0, l.hip.z, dr).sub(this.pos); dr.normalize(); const air = l.sw < 1 ? Math.sin(Math.PI * l.sw) : 0; an.set(l.p.x - dr.x * .03, l.p.y + .055, l.p.z - dr.z * .03); bd.copy(dr).multiplyScalar(.45).setY(1).normalize(); limb(u, w, hp, an, LA, LB, bd, kk); f.position.copy(l.p).addScaledVector(dr, -.01); f.rotation.set(air * .75, Math.atan2(dr.x, dr.z) + l.tw, 0, 'YXZ'); f.scale.setScalar(kk); }
+      const kk = l.out >= 1 ? 1 : lerp(.45, 1, l.out); hp.copy(l.hip).applyMatrix4(b.matrix); dr.set(l.p.x - hp.x, 0, l.p.z - hp.z); if (dr.lengthSq() < 1e-4) this.out(l.hip.x, 0, l.hip.z, dr).sub(this.pos); dr.normalize(); const air = l.sw < 1 ? Math.sin(Math.PI * l.sw) : 0; an.set(l.p.x - dr.x * .03, l.p.y + .055, l.p.z - dr.z * .03); bd.copy(dr).multiplyScalar(.45).setY(1).normalize(); this.foot(l, u, w, f, air, kk); }
     this.ball();
   }
+  // hp = hip, dr = which way the leg goes, an = ankle, bd = where the knee points
+  foot(l, u, w, f, air, kk) { limb(u, w, hp, an, LA, LB, bd, kk); f.position.copy(l.p).addScaledVector(dr, -.01); f.rotation.set(air * .75, Math.atan2(dr.x, dr.z) + l.tw, 0, 'YXZ'); f.scale.setScalar(kk); }
   ball() { this.A.ball.center.set(this.pos.x, .6, this.pos.z); this.A.ball.radius = this.bits ? 4 : 1.8; }
-  crash() { const n = ['lid', 'lowrow', 'front', 'back', 'left', 'right', 'floor', 'key', 'tag', 'tailL', 'tailR', 'bow']; this.eyes.forEach((e, i) => n.push('eye' + i, 'stalk' + i)); for (const l of this.legs) for (const k of 'ulf') n.push('leg' + l.i + k); const rd = {}; this.eyes.forEach((e, i) => rd['eye' + i] = e[2]); this.lit.forEach(x => this.p[x].scale.setScalar(.001)); this.S.lid.v = 0; this.apart(n, .5, .8, rd); }
+  crash() { const n = ['lid', 'lowrow', 'front', 'back', 'left', 'right', 'floor', 'key', 'tag', 'tailL', 'tailR', 'bow', ...this.more]; this.eyes.forEach((e, i) => n.push('eye' + i, 'stalk' + i)); for (const l of this.legs) for (const k of 'ulf') n.push('leg' + l.i + k); const rd = {}; this.eyes.forEach((e, i) => rd['eye' + i] = e[2]); this.lit.forEach(x => this.p[x].scale.setScalar(.001)); this.S.lid.v = 0; this.apart(n, .5, .8, rd); }
   enterBits(b) { for (const x of b) { if (/^leg.[ul]/.test(x.n)) { x.v.y += .4; } if (/^leg.f/.test(x.n)) x.v.multiplyScalar(1.4); if (x.n === 'lid') { x.v.set(-.3, 3.6, -.5); x.w.set(-5, 1, 2); } if (x.n === 'floor') { x.v.set(0, 0, 0); x.w.set(0, 0, 0); } if (/^eye/.test(x.n)) { x.v.set((x.n === 'eye0' ? -.35 : .5), 1.6, x.n === 'eye0' ? 1.1 : .75); } if (/front|back|left|right/.test(x.n)) { x.v.multiplyScalar(.7); x.v.y = .7; } if (x.n === 'key') { x.v.y = 2.6; x.w.set(2, 3, 14); } } this.seen = 0; }
   // an eye rolls, stops, and then slowly turns until it has found you
   after0(dt) { for (const b of this.bits) if (b.r && b.still > .3) { b.still = Math.min(b.still, .45); b.v.set(0, 0, 0); b.w.set(0, 0, 0); v.copy(this.aim || v.set(b.c.x * .4, 1.3, 4)).sub(b.c).normalize(); q.setFromUnitVectors(Z, v); b.g.quaternion.slerp(q, 1 - Math.exp(-(b.n === 'eye0' ? 3.2 : 1.6) * dt)); } }
 }
-const h0 = new T.Vector3(), hp = new T.Vector3(), dr = new T.Vector3(), an = new T.Vector3(), bd = new T.Vector3(), v = new T.Vector3(), Z = new T.Vector3(0, 0, 1), q = new T.Quaternion();
+export const h0 = new T.Vector3(), hp = new T.Vector3(), dr = new T.Vector3(), an = new T.Vector3(), bd = new T.Vector3(), v = new T.Vector3(), Z = new T.Vector3(0, 0, 1), q = new T.Quaternion();
 export const present = base => (P, opt = {}) => new Present({ ...base, ...opt }).build(P);
