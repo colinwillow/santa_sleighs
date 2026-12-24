@@ -88,7 +88,7 @@ def draw(Q):
     A(f'<text x="60" y="92" font-size="60" font-weight="700" fill="#1a1838">SANTA SLAYS</text><text x="62" y="138" font-size="28" font-weight="700" fill="#b8283c">THE TOWN / {Q["name"]}</text><rect y="{H-130}" width="{W}" height="130" fill="#1a1838"/>')
     bar = [('STREET', '10 m, %.2f km' % (sl / 1000)), ('SLED RUN', '12 m / +8 m, %d m' % rl), ('HAIRPINS', str(hair)), ('CROSSINGS', str(len(cr))), ('BASE TO BASE', '%d s on foot' % walk)]
     for i, (t, v) in enumerate(bar): x = 60 + i * (W - 100) / 5; A(f'<text x="{x:.0f}" y="{H-82}" font-size="20" font-weight="700" fill="{"#ffc24a" if i == 1 else "#aebbe6"}">{t}</text><text x="{x:.0f}" y="{H-42}" font-size="25" font-weight="700" fill="#fff">{v}</text>')
-    A('</svg>'); open(f'{out}/{Q["file"]}.svg', 'w').write('\n'.join(o)); json.dump({a: Q[a] for a in ('name', 'STREETS', 'SIDE', 'SQUARE', 'RUN', 'PLACES')}, open(f'{here}/{Q["file"]}.json', 'w'))
+    A('</svg>'); open(f'{out}/{Q["file"]}.svg', 'w').write('\n'.join(o)); json.dump({a: Q[a] for a in ('name', 'STREETS', 'SIDE', 'SQUARE', 'RUN', 'PLACES', 'HILL') if a in Q}, open(f'{here}/{Q["file"]}.json', 'w'))
     print(Q['name'], f'street {sl:.0f} m, run {rl:.0f} m, {hair} hairpins, over the street at {cr}, base to base {walk:.0f} s'); print('  ', rows); print('   PROBLEMS:' if bad else '   ok', *bad, sep='\n      ' if bad else ' ')
 if __name__ == '__main__':
     import plan as A; json.dump({'name': 'PLAN A', 'STREETS': [[A.STREET, False]], 'SIDE': A.SIDE, 'SQUARE': None, 'RUN': A.RUN, 'PLACES': A.PLACES}, open(f'{here}/plan_a.json', 'w'))

@@ -89,3 +89,53 @@ other players see (`niceTwin`), and draws the icon in the weapon rack (`niceIcon
 - Sound: recorded files already in the game (`auto_shot_*`, `rs_pop`, `sl_bells`). The old `gat_shot_*` scraps are only used by the OLD look.
 - The saved pose key moved to `santa.gatpose4`, so an old saved two-hand hold is dropped.
 - The sleigh bells' file was never registered (05q runs before the sound table exists); 09k registers it now, so the SLEIGH's bells are heard too.
+
+**THE MINIGUN** (Dec 24, the same piece id `nice-gatling` and the same switch) replaced the first sleigh Gatling: 1.55 m open, .8 m folded, eight barrels in three stages, a bell ring that turns the other way, a sack for a magazine.
+- It folds by THE UNFOLD RULE below: `ngatFold` in `09k_gatling.js` (`NGAT.fold.after` = 2.5 s). The spin-up (.55 s) is longer than the opening, so no shot waits.
+- Bigger in the game than in the showroom on purpose: flames x1.9, paper x2.8 (`W ?` in the piece).
+- One hand, hanging below the fist: lowest point .72 m under it.
+
+**Light-string gun** (weapon `arc`: it has the ARC GUN's place). Switch: PLAYER & MOVES, "LIGHT-STRING GUN" (`santa.nicelights`, default ON; OFF = the arc gun with its old numbers). Everything is in `src/09x_lights.js`, numbers in `LSG`.
+- A plug into a wall, a block or the street bites and trails its string to the muzzle; the next plug within 15 m hangs the garland. Enemies who cross it trip (2.2 s, small hurt), four trips and it comes down; also when its block is shot away, or after 45 s. Five garlands at most.
+- A plug into an enemy ties him up for 4.5 s (robots and the big ones 1.8 s). "Held" is the game's own sleep (`G.dorm`, 05_props), renewed every frame, so no enemy brain was touched.
+- It does not break blocks. It is a control gun, with little damage.
+- Online: event `ls` (hang / tie / trip); the phone that owns an enemy holds him. In versus a garland trips the other side.
+- The strings are `lightstring/strings.js`: all of them together 4 draws. The meshes have a town-sized box on purpose: the game's far cull reads a box once and would hide them.
+- Hooks outside: `isPis` / `isLong` in `06_audio_input.js`, `rlaFam` in `09h_reload.js` (all ask `NICELS`), `worldGunModel` in `05g_loot.js` (asks `niceGround`), one lies at the start (`LOAD.start`).
+- Any other long gun: `niceLong(weapon, piece id, after)` in `09w_nice.js`; `.use(true / false)` swaps it with the old one.
+
+**Nutcracker cannon** (weapon `shotgun`). Switch: PLAYER & MOVES, "NUTCRACKER CANNON" (`santa.nicenut`, default ON; OFF = the shotgun with its old numbers). Everything is in `src/09y_nutcracker.js`, numbers in `NUT`.
+- One pull = one iron walnut: skips up to 3 times over flat ground, goes on through up to 3 enemies it kills, cracks on the first thing that stands (`explode`, radius 1.75, so blocks, houses and co-op go the usual way).
+- The snow wall in front of the jaw pushes back everybody within 4.2 m. Three in the hat, reload 2 s.
+- Held at the HIP: `L.hip = true` in `09w_nice.js` (`niceHip`, `niceHang`) gives any long gun the minigun's one-handed carry on Santa; `gatUpper` in `09k` asks it. On the shoulder the gun went through his face. Others keep the rifle hold.
+- The fold is `niceFold` in `09w_nice.js` (`L.fold = true`): any gun with `want / open / mz` gets THE UNFOLD RULE from it.
+- Weak: another player's copy is always open, and stands in the rifle hold's fist. In versus it counts as a blast.
+
+**Organ rockets** (weapons `rpg` AND `homing`). Switch: PLAYER & MOVES, "ORGAN ROCKETS" (`santa.niceorgan`, default ON; OFF = the old launcher). Everything is in `src/09z_organ.js`, numbers in `ORG`.
+- `rpg`: one pull = five firework rockets, .09 s apart, each out of its own pipe, curling round the aim line and onto it. Blast 1.5 each (the old rocket: one of 2.3). One ammo and one magazine round per volley. Straight down (the rocket jump) is still one big rocket.
+- `homing`: the heat-seekers' own steering, lock and blast, only the looks and the pipes are ours.
+- Each rocket rings the next note of Jingle Bells (1857) on the recorded pickup bell (`pu_chime`), pitched; `ORG.song`.
+- While it is on, `NICETUBE` makes both weapons LONG guns (`isTube / isLong / isGun` in `06`, `rlaFam` in `09h`), so none of the shoulder tube's arm work runs. `L.also` in `09w` = a second weapon for the same gun; `longGunUpdate` in `09` shows by object for that.
+- `05_props` `updateRockets` asks a rocket for its own blast (`R.org`, `orgBurst`). Other players' rockets look like fireworks too (`netGhostMesh`).
+- If the piece fails to load, the old launcher stays (seen in a test).
+- A new piece must be in `pieces/index.json` (`node tools/pieces_index.mjs`) before the game can load it.
+
+## THE UNFOLD RULE (all big arsenal guns, `docs/arsenal/`)
+One rule, so every big gun feels the same in the hand and anybody can swap to any other.
+
+| state | when | what it looks like |
+|---|---|---|
+| `FOLDED` | carried, running, nothing to shoot | the compact box, at most .75 m long, in the right fist, off his belly |
+| `OPEN` | aiming, or drawn | everything out, at rest |
+| `FIRE` | a shot | open, plus the shot's own movement |
+
+- The piece has ONE number, `me.open`: 0 folded, 1 open. The caller sets the target with `me.want(1)` or `me.want(0)`; the piece moves it in `tick(dt)`. No other way to fold. `play('DRAW')` = folded, then `want(1)`; `play('STOW')` = `want(0)`.
+- Times: open **.42 s**, fold **.55 s**. Two clicks: the first part locks at .2 s, the last at .42 s, with one overshoot after it. Interrupted half way it turns round from where it is, never jumps.
+- **A trigger pull never waits for the fold.** A shot is allowed from `open >= .55`; pulled while folded, it opens at once (.42 s) and the shot leaves on the first click (.23 s).
+- It opens on aim or trigger, and folds 2.5 s after the last of either. It does not fold while he is hurt or in the air, so it never flickers.
+- Order: what makes room moves first (doors, runners), then what grows (barrels, pipes), last the small proud thing (a star, a sight). At least three parts move on their own hinge or slide. Nothing is scaled up from nothing and nothing fades.
+- The grip (right hand, `grip.right`) never moves. The muzzle does: read `me.muzzle()` (a world point) for every shot, never the fixed `grip.muzzle`, which is the OPEN one.
+- Swapping: the old gun just goes, the new one arrives folded and opens. So only one is ever drawn.
+- Sizes open: 1.3 to 1.6 m, at most .5 m wide and .45 m high, the weight below and outside the right fist (his belly is on the inside). 6,000 triangles, 4 draws.
+- For the live game: `freeze()` gives the still OPEN copy other phones draw; `me.world` effects stay behind in the world; recoil only in the gun, no camera shake.
+

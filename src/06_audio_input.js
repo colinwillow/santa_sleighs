@@ -926,11 +926,11 @@ const HOL = { on: false };
 // k eases 0..1 while LT (or the right mouse button) is held; read by the camera (fov + distance), the crosshair, move speed and gun spread
 const ADS = { on: false, k: 0, fov: .72, dist: .62, move: .7, spread: .25 };
 const weapon = () => HOL.on ? 'none' : WEAPONS[wpn];
-const isPis = () => weapon() === 'pistol' || weapon() === 'dual' || weapon() === 'uzi' || weapon() === 'arc' || weapon() === 'ink'; /* (1029) the ARC GUN: one-handed too */ /* (12j) the INK JET: the pistol's hold */ /* (uzi) one-handed: the pistol's hold + gun (05g UZI swaps its model) */ // (build 189) DUAL pistols ride every pistol rule
+const isPis = () => weapon() === 'pistol' || weapon() === 'dual' || weapon() === 'uzi' || (weapon() === 'arc' && !NICELS) || weapon() === 'ink'; /* (1029) the ARC GUN: one-handed too */ /* (12j) the INK JET: the pistol's hold */ /* (uzi) one-handed: the pistol's hold + gun (05g UZI swaps its model) */ // (build 189) DUAL pistols ride every pistol rule
 const DUAL = { side: 'A', next: 'R' };
-const isTube = () => weapon() === 'rpg' || weapon() === 'homing'; /* the launcher weapons */
-const isGun = () => isTube() || weapon() in GUNS;
-const isLong = () => weapon() === 'rifle' || weapon() === 'rifle_auto' || weapon() === 'mg' || weapon() === 'shotgun';
+const isTube = () => !NICETUBE && (weapon() === 'rpg' || weapon() === 'homing'); /* the launcher weapons */
+const isGun = () => isTube() || weapon() in GUNS || (NICETUBE && (weapon() === 'rpg' || weapon() === 'homing'));
+const isLong = () => weapon() === 'rifle' || weapon() === 'rifle_auto' || weapon() === 'mg' || weapon() === 'shotgun' || (NICELS && weapon() === 'arc') || (NICETUBE && (weapon() === 'rpg' || weapon() === 'homing')); /* NICELS (09x): the light-string gun has the arc gun's place, held as a rifle */
 const throwReq = new THREE.Vector3(); // x, y = stick, z = 1 pad / 2 mouse / 0 none
 const wbtn = document.getElementById('wswap');
 // RB HOLD (his: "she doesn't play the grenade throw animation. You also can't press and hold -- he should be able to press and hold the button"):
