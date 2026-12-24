@@ -17,8 +17,10 @@ const S = await ((q.has('place') || q.has('inside')) && q.has('empty') ? (await 
 const PV = new T.Matrix4(), c4 = new T.Vector4();
 // a box is out of sight when all its corners lie beyond one edge of the view (or beyond an edge swung a little towards the back)
 function seen(x0, x1, y0, y1, z0, z1) { const n = Array(11).fill(0); for (let i = 0; i < 8; i++) { c4.set(i & 1 ? x1 : x0, i & 2 ? y1 : y0, i & 4 ? z1 : z0, 1).applyMatrix4(PV); const { x, y, w } = c4; [0, .5, 1.5, 5].forEach((b, k) => { if (x + w + b * w < 0) n[k]++; if (w - x + b * w < 0) n[k + 4]++; }); if (y + w < 0) n[8]++; if (w - y < 0) n[9]++; if (w < .05) n[10]++; } return !n.includes(8); }
+// the mailman comes in once the street stands (not in the try-out pages): ?mail=0 without him
+let ML = null; const mail = q.get('mail'); if (mail !== '0' && (q.has('mail') || !['shot', 'place', 'inside', 'hunt', 'try', 'fly', 'title'].some(k => q.has(k)))) window.MAIL = import('./pieces/corner/mailman/index.js').then(m => m.mailman(S, H, mail)).then(m => ML = m);
 function step(dt, blind) {
-  T0 += dt; S.update(T0); if (TRY) TRY.step(dt); if (FLY) FLY.step(dt); if (HU) HU.step(dt); H.step(dt, window.LOCK, blind); if (window.LOCK) { cam.position.copy(eye); cam.rotation.set(pit, yaw, 0); } if (TT) TT.step(dt); if (PL) PL.step(dt); if (blind) return;
+  T0 += dt; S.update(T0); if (ML) ML.step(dt); if (TRY) TRY.step(dt); if (FLY) FLY.step(dt); if (HU) HU.step(dt); H.step(dt, window.LOCK, blind); if (window.LOCK) { cam.position.copy(eye); cam.rotation.set(pit, yaw, 0); } if (TT) TT.step(dt); if (PL) PL.step(dt); if (blind) return;
   // the houses behind the start and the far end of the street are only drawn when some of the view looks that way
   cam.updateMatrixWorld(); PV.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); S.rear.visible = (seen(-14, -5, -1, 12, -.6, 52) || seen(5, 14, -1, 12, -2.2, 52) || seen(-5, 5, -1, 12, 0, 52)); S.far.visible = seen(-62, 42, -1, 60, -173, -34); r.render(S.scene, cam);
 }
