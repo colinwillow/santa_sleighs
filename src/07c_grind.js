@@ -47,7 +47,7 @@ function grClear(pts, skipEnd) { const n = pts.length;
       const i = Math.floor(x / CELL), k = Math.floor(z / CELL), j0 = Math.floor((y - .5) / CELL), j1 = Math.ceil((y + 2.2) / CELL);
       for (const [di, dk] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) if (!grEmpty(i + di, k + dk, j0, j1)) return false; } }
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9; for (const p of pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); z0 = Math.min(z0, p[2]); z1 = Math.max(z1, p[2]); }
-  for (const S of STATIC) { if (S.max.x < x0 - .6 || S.min.x > x1 + .6 || S.max.z < z0 - .6 || S.min.z > z1 + .6 || S.max.y < y0 - .6 || S.min.y > y1 + 2.2) continue;
+  for (const S of sgBox(x0 - .6, z0 - .6, x1 + .6, z1 + .6)) { if (S.max.x < x0 - .6 || S.min.x > x1 + .6 || S.max.z < z0 - .6 || S.min.z > z1 + .6 || S.max.y < y0 - .6 || S.min.y > y1 + 2.2) continue;
     /* a box in the bounding box: test it against the samples */
     for (const p of pts) if (p[0] > S.min.x - .6 && p[0] < S.max.x + .6 && p[2] > S.min.z - .6 && p[2] < S.max.z + .6 && p[1] + 2.2 > S.min.y && p[1] - .5 < S.max.y) return false; }
   return true; }

@@ -114,7 +114,7 @@ setTimeout(() => { if (window.JAX) window.JAX.stepa = STEPA; if (typeof perfRow 
 const SKW = { calls: 0, hits: 0, endHit: 0 }, _skwP = new THREE.Vector3(); setTimeout(() => { if (window.JAX) window.JAX.SKW = SKW; }, 0);
 /* what the skates' wall test meets: block cells, static boxes but the kit's invisible on-foot steps (jk: ramps, vert walls -- their own surfaces are in the SDF),
    the crane, a hive hull. (Not solidAt: the steps stopped her on a ramp / a vert wall the moment the test worked.) */
-function skSolid(x, y, z) { if (cellAt(x, y, z)) return true; for (const b of STATIC) if (!b.jk && x > b.min.x && x < b.max.x && y > b.min.y && y < b.max.y && z > b.min.z && z < b.max.z) return true;
+function skSolid(x, y, z) { if (cellAt(x, y, z)) return true; for (const b of sgAt(x, z)) if (!b.jk && x > b.min.x && x < b.max.x && y > b.min.y && y < b.max.y && z > b.min.z && z < b.max.z) return true;
   _skwP.set(x, y, z); try { if (craneAt(_skwP)) return true; } catch (e) {} return false; }
 function skWall(p, prev, v) { SKW.calls++; if (skArena() || typeof solidAt !== 'function') return; const hit = (x, z) => skSolid(x, p.y + .9, z) || skSolid(x, p.y + 1.5, z); if (hit(p.x, p.z)) SKW.endHit++;   /* (2042) solidAt takes a POINT: called as (x, y, z) it read x as the point and always said 'clear' -- the skates never met a city wall (his 'warps through buildings') */
   /* (2042) SWEPT: the step is walked in 25 cm samples (at 16 m/s a frame is ~0.8 m: a thin wall was stepped over -- she 'warped' through it) */

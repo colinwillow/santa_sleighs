@@ -92,7 +92,7 @@ async function plcMake(P, world = null) { const rest = PCS.rest(); let L = PLC.k
   if (!world) PLC.keep.set(P.id, L); PLC.ms[P.id] = Math.round(performance.now() - t0); PLC.gap[P.id] = Math.round(rest.gap); return L; }
 function plcDrop(id) { const L = PLC.keep.get(id); if (!L) return; PLC.keep.delete(id); if (L.field) { L.field.geometry.dispose(); L.field.material.dispose(); } scene.remove(L.H); L.X.dispose(); }
 /* the piece's solids are live: they go, come back, move (the tram). Same boxes, same numbers, every frame */
-function plcSolids(L) { const M = L.boxes, o = L.O; L.gen = (L.gen || 0) + 1; for (const b of L.A.solids || []) { if (b.gone) continue; let B = M.get(b); if (!B) { B = plcBox([], b, o); M.set(b, B); } else if (b.v !== undefined || L.gen % 30 === 0) { B.min.set(b.min[0] + o.x, b.min[1] + o.y, b.min[2] + o.z); B.max.set(b.max[0] + o.x, b.max[1] + o.y, b.max[2] + o.z); } B.gen = L.gen; }
+function plcSolids(L) { const M = L.boxes, o = L.O; L.gen = (L.gen || 0) + 1; for (const b of L.A.solids || []) { if (b.gone) continue; let B = M.get(b); if (!B) { B = plcBox([], b, o); M.set(b, B); } else if (b.v !== undefined || L.gen % 30 === 0) { B.min.set(b.min[0] + o.x, b.min[1] + o.y, b.min[2] + o.z); B.max.set(b.max[0] + o.x, b.max[1] + o.y, b.max[2] + o.z); sgMoved(B); } B.gen = L.gen; }
   for (const [b, B] of M) if (B.gen !== L.gen) { plcUnbox(B); M.delete(b); } }
 function plcIn(L) { if (HOMEW) homeShow(false); const O = L.O, [x, y, z, yaw] = L.spawn, S = STATIC; L.X.root.visible = true; L.H.updateMatrixWorld(true); L.t = 0; L.foes = false; L.out = false; plcSolids(L); if (!L.hTop) L.wall.push(plcBox([], { min: [-60, -3, -60], max: [60, 0, 60] }, O, 'floor'));
   /* walls nobody sees, round the edge */

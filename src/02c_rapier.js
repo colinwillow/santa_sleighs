@@ -98,11 +98,11 @@ function rphRefresh(now) {
       if (e && e.c === c) { e.t = now; continue; } if (e) W.removeCollider(e.col, true); if (RPH.cellCols.size > 1500) continue;
       RPH.cellCols.set(K, { c, t: now, col: W.createCollider(R.ColliderDesc.cuboid(CELL / 2, CELL / 2, CELL / 2).setTranslation((i + .5) * CELL, (j + .5) * CELL, (k + .5) * CELL).setFriction(.8)) }); } }
   /* STATIC boxes overlapping the live debris' box (+2.5 m); a box no longer in STATIC (a smashed prop) loses its collider at once */
-  const live = new Set(STATIC), m = 2.5;
+  sgRead(); const live = SGRID.on ? SGRID.rec : new Set(STATIC), m = 2.5;
   for (const [b, e] of RPH.statics) if (!live.has(b) || now - e.t > 1000) { W.removeCollider(e.col, true); RPH.statics.delete(b); }
   for (const [K, e] of RPH.cellCols) if (cells.get(K) !== e.c || now - e.t > 1000) { W.removeCollider(e.col, true); RPH.cellCols.delete(K); }
   if (x0 > x1) return;
-  for (const b of STATIC) { if (b.max.x < x0 - m || b.min.x > x1 + m || b.max.y < y0 - m || b.min.y > y1 + m || b.max.z < z0 - m || b.min.z > z1 + m) continue;
+  for (const b of sgBox(x0 - m, z0 - m, x1 + m, z1 + m)) { if (b.max.x < x0 - m || b.min.x > x1 + m || b.max.y < y0 - m || b.min.y > y1 + m || b.max.z < z0 - m || b.min.z > z1 + m) continue;
     const e = RPH.statics.get(b); if (e) { e.t = now; continue; } const hx = (b.max.x - b.min.x) / 2, hy = (b.max.y - b.min.y) / 2, hz = (b.max.z - b.min.z) / 2; if (!(hx > 0 && hy > 0 && hz > 0)) continue;
     RPH.statics.set(b, { t: now, col: W.createCollider(R.ColliderDesc.cuboid(hx, hy, hz).setTranslation(b.min.x + hx, b.min.y + hy, b.min.z + hz).setFriction(.8)) }); }
 }
