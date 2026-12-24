@@ -29,6 +29,7 @@ function botClone(rec) { const held = [];
   let m; try { m = skClone(rec.scene); cloneVis(rec.scene, m); /* (1086) her INTENDED visibility, not her KO / blink state of this frame (11 cloneVis) */ } finally { for (let k = held.length - 1; k >= 0; k--) { const [g, par, i] = held[k]; par.children.splice(Math.min(i, par.children.length), 0, g); g.parent = par; } }
   if (typeof armStrip === 'function') armStrip(m); /* (HERO ARMOR, 12b) her plates are not cloned onto it: it grows its own */
   const L = []; m.traverse(o => { if (o.isLight || (o.isMesh && o.userData.xray)) L.push(o); else if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; } }); for (const l of L) l.removeFromParent(); /* + her X-RAY twins (07 xrayChar): a bot behind a wall stays hidden */
+  if (typeof liteOn === 'function') liteOn(m, rec.def && rec.def.id); /* (07i) the light copy */
   m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.visible = true; return m; }
 // a hero that has the PISTOL PACK (its upper body holds a gun: the CYANIDE models) -- waits up to 15 s of play for one to finish loading, then takes any
 function botPickRec(i) { if (BOT.recFn) { const r = BOT.recFn(i); if (r !== undefined) return r; } /* (12h TERRITORY) the mode picks each seat's hero (null = wait for it to load) */ let ids = CHARS.map(c => c.id).filter(id => RECS[id]); const armed = ids.filter(id => RECS[id].act.p_run); if (armed.length) ids = armed; else if ((BOT.t || 0) < 15) return null;

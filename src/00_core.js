@@ -95,7 +95,7 @@ const NET = { url: 'wss://robits-server.onrender.com', prefix: 'SS-', hz: 15, de
 const SLOW = { t: 0, k: .3 }; /* (12b) the death's slow-motion beat: real seconds left + the time scale -- read by 10's loop */
 const BOT = { n: 0, match: null, list: [], bul: [], diff: 'medium', youTeam: 0, youK: 0, youD: 0, shooter: null, lastBy: null, lastByT: 0, err: '' };
 // SANTA SLAYS v2: built on the Cyanide engine (colinwillow/jax build 2111); Santa's builds start at 100.
-const BUILD = 390;
+const BUILD = 392;
 /* (2010, Colin for footage: "every page needs a new tap before audio plays ... if he does tap, the tap makes his hero JUMP") FIRST TAP UNLOCK ONLY: while
    this page's audio has never run, the FIRST gesture (touch / pointer / mouse / key) ONLY unlocks audio: it resumes the AudioContext inside the gesture and
    is swallowed whole (down, moves, up and the synthesised mouse / click, until 400 ms after the last finger lifts) before any game handler sees it -- no jump,
@@ -338,28 +338,7 @@ function farTick() {
   farG.position.set(camera.position.x, 0, camera.position.z); cybTick(player.dtLast || .016); /* the backdrop (00c) */
   MTNU.uFog.value.copy(scene.fog.color); MTNU.uNight.value = TIME.f; MTNU.uEve.value = TIME.e;
   for (const m of farMats) m.uniforms.uFog.value.copy(scene.fog.color); }
-// ---------------------------------------------------------------- SUN SHAFTS (Korajin: billboard shafts on the sun vector, never a volumetric pass):
-// a few long soft additive cards leaning from the sun's direction around him, drifting; strongest in the evening, a faint cold moonbeam at night.
-const RAYS = { n: 7, k: [.07, .16, .05] };
-const rayTex = canvasTex(64, 256, (g2, w, h) => { const gr = g2.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-  g2.fillStyle = gr; g2.fillRect(0, 0, w, h); const v = g2.createLinearGradient(0, 0, 0, h); v.addColorStop(0, 'rgba(0,0,0,1)'); v.addColorStop(.25, 'rgba(0,0,0,0)'); v.addColorStop(.8, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,1)');
-  g2.globalCompositeOperation = 'destination-out'; g2.fillStyle = v; g2.fillRect(0, 0, w, h); });
-const rays = [];
-for (let i = 0; i < RAYS.n; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: rayTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, opacity: 0, fog: false }));
-  const rr = (a, b) => a + Math.random() * (b - a); // (rand is declared further down: a const read above its declaration is a blank page)
-  m.userData.o = new THREE.Vector3(rr(-14, 14), 0, rr(-6, 22)); m.userData.w = rr(1.5, 4); m.userData.ph = rr(0, 9); scene.add(m); rays.push(m); }
-const _ry = new THREE.Vector3();
-function raysTick(dt) {
-  const k = (RAYS.k[0] * (1 - TIME.e) + RAYS.k[1] * TIME.e) * (1 - TIME.f) + RAYS.k[2] * TIME.f;
-  _ry.copy(TIME.sunOff).normalize();
-  for (const m of rays) { const o = m.userData.o, P = player.pos;
-    m.position.set(P.x + o.x * camR.x + o.z * camF.x, 9, P.z + o.x * camR.z + o.z * camF.z);
-    m.scale.set(m.userData.w, 26, 1);
-    m.lookAt(m.position.x + camF.x * -1, m.position.y, m.position.z + camF.z * -1); // face the camera's side
-    m.rotateZ(Math.atan2(_ry.x * camR.x + _ry.z * camR.z, _ry.y) * -1);    // lean along the light
-    m.material.opacity = k * (.6 + .4 * Math.sin(clock * .4 + m.userData.ph));
-    m.material.color.copy(sun.color); m.visible = k > .005; }
-}
+/* the sun shafts that followed him around came from Cyanide: out (Dec 24), 14 to 29 draws a frame */
 function timeTick(dt) {
   // (build 169, his: "the start screen should look like the game and the loading screen -- night"): the title / select stage is always NIGHT
   // (the player's own choice is kept for play); the time pill is hidden there (it sat under the select overlay and did nothing)
@@ -378,7 +357,7 @@ function timeTick(dt) {
   nightG.visible = TIME.f > .01; NSU.uFade.value = TIME.f; NIGHTSKY.AU.uGain.value = AUG * TIME.f; NSU.uDusk.value = TIME.e * (1 - TIME.f);
   if (nightG.visible) {
     NSU.uT.value += dt; NSU.uHor.value.copy(scene.fog.color); nightG.position.copy(camera.position); nightG.rotation.y = SKY.turn; }
-  farTick(dt); raysTick(dt);
+  farTick(dt);
 }
 const timeEl = document.getElementById('time');
 function setTime(m) { TIME.mode = m; try { localStorage.setItem('santa.time2', m); } catch (e) {} for (const b of timeEl.querySelectorAll('[data-t]')) b.classList.toggle('on', b.dataset.t === m); }
