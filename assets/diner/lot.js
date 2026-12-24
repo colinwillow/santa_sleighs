@@ -4,7 +4,8 @@ import { INK, rnd } from '../../pieces/corner/build.js';
 import { Neon } from '../../pieces/corner/title/neon.js';
 import { layout } from '../../pieces/corner/title/letters.js';
 import { PL, stand, turned, soft, wrap, icicles, plane } from './geo.js';
-import { meet, wet, mirror, GOLD } from './near.js';
+import { meet } from './near.js';
+import { wet, GOLD } from '../wet.js';
 import { dying } from './sign.js';
 const TIN = { c: 0x8b8c79, t: 'metal' }, IRON = { c: 0x4a4c42, t: 'metal' }, CREAM = { c: 0xb9ad86, t: 'paint' }, RED = { c: 0x963829, t: 'metal' }, no = { ink: 0 }, ease = k => k * k * (3 - 2 * k), out = k => 1 - (1 - k) ** 3, card = (B, x0, x1, y0, y1, z, pl, o) => B.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], { pl, c: 0xffffff, ink: .01, ...o });
 // one thing alone, with what it notices; near is a list for meet()
@@ -73,11 +74,11 @@ export function canopy(P, o = {}) {
   const subs = []; for (let i = 0; i < N4; i++) { const at = [X0 + i * BW + .02, 0, i === 0 ? .72 : .66], Q = stand(P, { into: B, at, pre: '' }); Q.org = at; const s = speaker(Q, { n: i, seed: i, lean: [1, -2, 1.5, 4][i] }); trayOn(Q, i, { empty: i === 1 }); Q.round(0, 0, .14, 0, 1.75); near.push({ at, r: s.r, go: s.go }); Object.assign(K.acts, Q.acts); subs.push(Q.done()); P.spot('talk' + i, [at[0] + .5, 0, at[2] + .5]); }
   // the glass along the front: one length per bay, the last one is gone
   const NE = new Neon(); { for (let i = 0; i < N4; i++) { const L = []; for (let j = i * 4; j <= i * 4 + 4; j++) L.push([fx(j), fold(j, ZF) - .02]); NE.tube(L, ZF + .075, .024, i, 1, false, 2); const ys = L.map(p => p[1]); NE.glow((u, v) => { let m = 9; for (let k = 1; k < L.length; k++) { const [ax, ay] = L[k - 1], bx = L[k][0] - ax, by = L[k][1] - ay, q = Math.max(0, Math.min(1, ((u - ax) * bx + (v - ay) * by) / (bx * bx + by * by))); m = Math.min(m, Math.hypot(u - ax - bx * q, v - ay - by * q)); } return m; }, [L[0][0], Math.min(...ys) - .3, L.at(-1)[0], Math.max(...ys) + .3], .3, ZF + .045, i, 1, .7); } }
-  const SHINE = [[0, 1], [4.0, 3]].map(([x, i], j) => ({ n: 'c' + j, i, at: [x, ZF], h: [2.5, 3.4], w: .24, ...GOLD, k: 7 })); wet(P, SHINE);
+  const SHINE = [[-1.6, 1], [1.8, 2], [5.0, 3]].map(([x, i]) => ({ i, at: [x, ZF], h: [2.5, 3.3], w: .2, c: GOLD })); let W = null;
   let V = null, creak = 0, under = false; const die = dying(), die2 = dying();
   near.push({ at: [SX, 0, .4], r: 2.4, go(v) { under = v; if (v) creak = 1.4; } }); K.act('creak', { time: .1, start() { creak = 1.4; }, move() {} });
   for (let i = 0; i < 6; i++) { const D = P.part('dust' + i, { mat: 'snow' }), g = new T.OctahedronGeometry(.035 + i % 3 * .014, 0); D.add(g, { c: 0xd8ceb0, ink: 0 }); }
-  const G = K.done(); return { acts: K.acts, near, ready(A) { meet(A, near); mirror(A, SHINE, l => V ? V[l.i] : 0); }, step(dt, t, p, st, L) { for (const s of subs) s.step(dt, t, p, st); if (!V) { const x = new T.DataTexture(new Uint8Array([200, 60, 40, 255]), 1, 1); x.needsUpdate = true; V = new Float32Array(32).fill(1); const ms = NE.meshes(x); for (const m of ms) m.material.uniforms.uL = { value: V }; p.roof.add(...ms); }
+  const G = K.done(); return { acts: K.acts, near, ready(A) { meet(A, near); W = wet(A.root, SHINE); }, step(dt, t, p, st, L) { if (W && V) SHINE.forEach((l, i) => W.set(i, V[l.i])); for (const s of subs) s.step(dt, t, p, st); if (!V) { const x = new T.DataTexture(new Uint8Array([200, 60, 40, 255]), 1, 1); x.needsUpdate = true; V = new Float32Array(32).fill(1); const ms = NE.meshes(x); for (const m of ms) m.material.uniforms.uL = { value: V }; p.roof.add(...ms); }
       V[3] = 1 - (Math.sin(t * 29) > .985 ? .4 : 0); V[2] = 1; V[1] = die(dt); V[0] = 0; const f = Math.min(1, die2(dt) * 1.4 + (t % 9 < 5 ? 1 : 0)); p.tube.visible = f > .3; if (L[1]) L[1].k = .55 + .45 * f;
       // he stands under the worst of it: it gives a finger's width and lets go some snow
       creak = Math.max(0, creak - dt); p.roof.position.y = -.025 * Math.sin(Math.min(1, creak) * Math.PI) - (under ? .01 : 0); p.roof.rotation.z = Math.sin(creak * 22) * creak * .0012; for (let i = 0; i < 6; i++) { const g = p['dust' + i], u = 1.4 - creak - i * .09; g.visible = creak > 0 && u > 0 && u < .75; if (g.visible) { g.position.set(SX - .9 + i * .37, base(SX, 1) - .3 - 4.4 * u * u, 1.2 + (i % 3) * .5); g.rotation.set(u * 5, i, u * 3); } } } };

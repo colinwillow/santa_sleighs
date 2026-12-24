@@ -3,6 +3,7 @@
 // const s = soot(); scene.add(s.mesh); s.puff(at, drift, size); s.step(dt)
 import * as T from 'three';
 const N = 34;
+// soot([light tone], [dark tone]): his own two tones, for the open air at night, for crumbs
 export function soot(light = [.43, .385, .305], dark = [.175, .155, .125]) {
   const g = new T.IcosahedronGeometry(1, 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), h = Math.sin(x * 12.9 + y * 78.2 + z * 37.7) * 43758.5, k = .72 + .5 * (h - Math.floor(h)); p.setXYZ(i, x * k, y * k, z * k); }
   const life = new T.InstancedBufferAttribute(new Float32Array(N), 1); g.setAttribute('aL', life);

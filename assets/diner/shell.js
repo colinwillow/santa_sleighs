@@ -1,6 +1,6 @@
 // The diner's body: a rounded railway car on a stone foot. 13 x 6.2 m, floor .55 above the street, front looks to +z, door left of the middle.
 // Parts: base, front, back, endL, endR, roof (each can be taken away to look in), sign, door, backdoor, guests (what you see behind the panes when there is no room inside), steam.
-import { wet, mirror, RED as RED_, GOLD } from './near.js';
+import { wet, RED as RED_, GOLD } from '../wet.js';
 import * as T from 'three';
 import { INK, RIM, rnd } from '../../pieces/corner/build.js';
 import { PL, CH, around, plane, sweep, ribs, pane, fill, lid, blanket, turned, icicles, pt, skin } from './geo.js';
@@ -134,15 +134,14 @@ export function shell(P, o = {}) {
   const h = TOP; P.box(-HX + .4, DX - .5, 0, h, HZ - .2, HZ, 'front'); P.box(DX + .5, HX - .4, 0, h, HZ - .2, HZ, 'front'); P.box(-HX + .4, BX - .45, 0, h, -HZ, -HZ + .2, 'back'); P.box(BX + .45, HX - .4, 0, h, -HZ, -HZ + .2, 'back'); P.box(HX - .2, HX, 0, h, -HZ + .4, HZ - .4, 'endR'); P.box(-HX, -HX + .2, 0, h, -HZ + .4, HZ - .4, 'endL'); P.box(-HX, HX, 0, FY, -HZ, HZ); P.box(-HX, HX, CEIL, TOP + .5, -HZ, HZ, 'roof');
   const OUT = o.out !== 0, SB = OUT ? P.part('sign', { at: SIGN, parent: 'roof', mat: 'glass', hp: 30 }) : null, glass = OUT && sign(SB, 'DINER', 1.04, o.dark), die = dying(), PUFF = o.dark || !OUT ? 0 : 4;
   for (let i = 0; i < PUFF; i++) { const S = P.part('puff' + i, { parent: 'roof', at: [PX, 6.2 + UPY, PZ] }); for (const [x, y, z, r] of [[0, 0, 0, .36], [.22, .18, .05, .28]]) { const g = new T.IcosahedronGeometry(r, 1); g.translate(x, y, z); S.add(g, { c: 0x8ea99c, e: .55, ink: 0, off: 0 }); } }
-  if (OUT && !o.dark) wet(P, SHINE);
   P.spot('door', [DX, FY, HZ + .6]); P.spot('smoke', [BX + .35, .5, -HZ - .6], [0, Math.PI, 0]); P.spot('crate', [BX - 1.25, .41, -HZ - .55], [0, Math.PI, 0]);
   if (!o.dark) { P.light([DX, 1.9, HZ + .95], 1.6, [1.2, .9, .56]); P.light([DX - .3, 4.6 + UPY, HZ - .2], 1.7, [1.15, .52, .42], 'sign'); }
-  let N = null; const swing = (k, a) => { const e = 1 - (1 - k) ** 3; return (e + Math.sin(k * 11) * (1 - k) * .10) * a; };
+  let W = null, N = null; const swing = (k, a) => { const e = 1 - (1 - k) ** 3; return (e + Math.sin(k * 11) * (1 - k) * .10) * a; };
   return { acts: { open: { time: .8, move(k, p) { p.door.rotation.y = swing(k, 1.62); } }, back: { time: .7, move(k, p) { p.backdoor.rotation.y = swing(k, 1.9); } }, lift: { time: 1, move(k, p) { p.roof.position.y = k * k * (3 - 2 * k) * 5; p.roof.visible = k < .98; } } },
-    ready(A) { if (OUT && !o.dark) mirror(A, SHINE, l => p0.night?.visible ? 0 : l.i !== undefined && N ? N.v[l.i] : 1); const p0 = A.parts; },
-    step(dt, t, p) { if (!OUT) return; if (!N) { N = glass(); p.sign.add(...N.ms); } if (o.dark) return; const v = N.v; v[BAD] = die(dt); for (let i = 0; i < 5; i++) if (i !== BAD) v[i] = 1 - (Math.sin(t * 31 + i * 5) > .985 ? .35 : 0) - (v[BAD] > .3 ? .08 : 0);
+    ready(A) { if (OUT && !o.dark) W = wet(A.root, SHINE); },
+    step(dt, t, p) { if (!OUT) return; if (W) for (let i = 0; i < SHINE.length; i++) W.set(i, p.night?.visible ? 0 : SHINE[i].i !== undefined && N ? N.v[SHINE[i].i] : 1); if (!N) { N = glass(); p.sign.add(...N.ms); } if (o.dark) return; const v = N.v; v[BAD] = die(dt); for (let i = 0; i < 5; i++) if (i !== BAD) v[i] = 1 - (Math.sin(t * 31 + i * 5) > .985 ? .35 : 0) - (v[BAD] > .3 ? .08 : 0);
       for (let i = 0; i < PUFF; i++) { const u = (t * .16 + i / PUFF) % 1, g = p['puff' + i], s = Math.min(1, u * 5) * (.55 + u * 1.5) * Math.min(1, (1 - u) * 4); g.scale.setScalar(Math.max(.001, s)); g.position.set(PX + u * u * 1.9 + Math.sin(i * 2 + u * 5) * .12, 6.2 + UPY + u * 2.7, PZ - u * .3); g.rotation.set(u * 1.2, i * 2 + u, u * .8); } } };
 }
 // what the wet road shows of it: the letters that burn, the lit windows, the lamp over the door
-export const SHINE = [...[0, 2, 4].map((i, j) => ({ n: 'n' + j, i, at: [SIGN[0] + [-2.2, -.62, 2.12][j], SIGN[2] + .2], h: [4.7, 5.8], w: .24, ...RED_, k: 11 })), ...[-4.1, 3.6].map((x, i) => ({ n: 'w' + i, at: [x, HZ], h: [1.7, 2.85], w: .26, ...GOLD, k: 7 })), { n: 'd', at: [DX, HZ + .7], h: [2.6, 2.95], w: .2, ...GOLD, k: 5 }];
+export const SHINE = [...[0, 1, 2, 4].map((i, j) => ({ i, at: [SIGN[0] + [-2.2, -1.42, -.62, 2.12][j], SIGN[2] + .2], h: [4.7, 5.8], w: .33, pull: 2.0, c: RED_ })), ...[-4.1, 1.3, 3.6].map(x => ({ at: [x, HZ], h: [1.7, 2.85], w: .24, c: GOLD })), { at: [DX, HZ + .7], h: [2.5, 2.95], w: .17, c: GOLD }];
 export { wall, guests, doorway, dome, who };
