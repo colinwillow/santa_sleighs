@@ -50,7 +50,7 @@ def siding():
         for _ in range(3): x=t.r.random()*N;t.line(x,y,x+t.r.uniform(-5,5),y+t.r.uniform(14,40),4)
     t.rust(6,18);t.ticks(44,34,4);t.dots(40);return t.i
 def metal():
-    t=T(3);t.wash(13,(224,220,208),.66);t.rust(9,34);t.dots(70,5);t.ticks(30,30,4);return t.i
+    t=T(3);t.wash(13,(224,220,208),.66);t.wash(23,(190,150,118),.93,1.5);t.rust(16,40);t.dots(70,5);t.ticks(30,30,4);return t.i
 def wood():
     t=T(4,(238,232,222));t.wash(14,(206,192,172),.6,1.5,.35,4);t.wash(24,(250,248,238),.9,1.5,.4,4)
     for _ in range(17): x,y=t.r.random()*N,t.r.random()*N;t.line(x,y,x+t.r.uniform(-14,14),y+t.r.uniform(140,620),6,gap=.05,wob=3)

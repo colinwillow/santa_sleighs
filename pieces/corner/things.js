@@ -72,7 +72,7 @@ export function car(B, x, y, z, ry, col, o = {}) {
   // doors, strip, handles, mirror
   if (!far) for (const s of [-1, 1]) { const w = s * (W + .004), ow = (a, b) => [a, b, s * (half(a, b) + .006)]; for (const p of [[[.86, .97], [.9, .6], [.84, .34]], [[-.16, .97], [-.16, .34]], [[back + .4, .97], [-1.12, .82], [-1.02, .76]]]) B.path(p.flatMap(([a, b], i) => i ? [0.34, .67, 1].map(t => ow(p[i - 1][0] + (a - p[i - 1][0]) * t, p[i - 1][1] + (b - p[i - 1][1]) * t)) : [ow(a, b)]), .013, INK, .001); B.box(-.86, .86, .52, .545, w - .02, w + .004, { c: 0xa9a48c, ink: .008 }); for (const h of [-.02, -.98]) B.box(h - .1, h + .02, .8, .84, w - .01, w + .025, { c: 0xb1ab93, ink: .01 }); B.box(.72, .86, .98, 1.1, s > 0 ? W : -W - .2, s > 0 ? W + .2 : -W, { c: 0xa9a48c, t: 'metal' }); }
   // snow left on it
-  B.cap([t1 + .03, yt + .06, 0], [t0 - .02, yt + .06, 0], .98, .055, { drip: .4 }); B.cap([1.02, .95, -.7], [1.02, .95, .7], .22, .07, { drip: .6 }); if (!o.wagon) B.cap([back - .2, .97, -.76], [back - .2, .97, .76], .62, .13, { drip: .8 }); B.cap([-2.36, .55, -.72], [-2.36, .55, .72], .16, .045, { drip: .5 }); for (const s of [-1, 1]) B.cap([b1 + .2, .985, s * .83], [b0 - .1, .97, s * .83], .09, .035, { drip: .5 });
+  B.cap([t1 + .03, yt + .06, 0], [t0 - .02, yt + .06, 0], .98, .075, { drip: .5, lit: .75 }); B.cap([1.02, .95, -.7], [1.02, .95, .7], .22, .09, { drip: .8, lit: .75 }); if (!o.wagon) B.cap([back - .2, .97, -.76], [back - .2, .97, .76], .66, .21, { drip: .9, lit: .75 }); B.cap([-2.36, .55, -.72], [-2.36, .55, .72], .17, .075, { drip: .8, lit: .75 }); for (const s of [-1, 1]) B.cap([b1 + .2, .985, s * .83], [b0 - .1, .97, s * .83], .09, .035, { drip: .5 });
   B.pop();
 }
 export function pole(B, x, y, z, lean, h, o = {}) {
@@ -163,7 +163,7 @@ export function wires(B, S) {
   for (let i = 0; i < 3; i++) B.cable(k(p3, -.6, -i * .4), [-5.2, 5 - i * .3, -36 - i * 6], 1.2, .035, .05, 8); B.cable(k(p2, .9, 0), [6.3, 6.35, -22.4], .5, .03, .04, 8); B.cable(k(p2, .7, -.4), [6.0, 4.45, -18], .8, .03, .04, 8);
 }
 export function things(B) {
-  block(B); car(B, -3.72, .06, -15.5, -.13, 0xb8954a, { s: 1.24 }); car(B, 3.62, .1, -6.4, Math.PI - .24, 0xb5452f, { s: 1.12, rim: 1 }); car(B, 3.75, .1, -19.6, Math.PI - .06, 0x8d8f76, { s: 1.12, wagon: 1, rim: 1 });
+  block(B); car(B, -3.72, .06, -15.5, -.13, 0xb8954a, { s: 1.24 }); car(B, 3.45, .1, -6.45, Math.PI - .26, 0xb5452f, { s: 1.12, rim: 1 }); car(B, 3.75, .1, -19.6, Math.PI - .06, 0x8d8f76, { s: 1.12, wagon: 1, rim: 1 });
   car(B, -3.9, .05, -29, .05, 0x8a6a34, { far: 1, s: 1.1 }); car(B, -3.9, .05, -37, .02, 0x8c4a36, { far: 1, s: 1.1 }); car(B, 3.9, .05, -31, Math.PI, 0x8c3f30, { far: 1, s: 1.1 }); car(B, 3.8, .05, -46, Math.PI, 0x7c7c62, { far: 1, s: 1.1 });
   vending(B); rightHouse(B);
   house(B, -1, -5.2, 14.6, 23.6, { ye: 4.0, yp: 6.1, garage: [15.3, 21.8, 3.35], pw: .25, bulbs: .62, vent: .55, gut: 1, ch: [2.4, 1.1, .35], ant: [2.6, 3] });
@@ -177,8 +177,8 @@ export function things(B) {
 }
 // the far end: everything beyond 34 m that you can never walk past, in a part of its own so it can be left out when you look back
 export function distant(B) {
-  house(B, -1, -5.3, 34.5, 43, { yp: 5.6, win: [[35.3, 38, 1.4, 3], [39.6, 41.6, 1.4, 3]], bulbs: 1, vent: .5, ventlit: 1, bs: 1.5 }); house(B, -1, -5.4, 44.5, 53, { yp: 5.9, win: [[45.5, 48, 1.4, 3], [50, 52, 1.4, 3]], bulbs: 1.4, bs: 1.7, ant: [1, 3] }); house(B, -1, -5.5, 55, 64, { win: [[56, 59, 1.4, 3], [60, 63, 1.4, 3]] }); house(B, -1, -5.5, 67, 77, { win: [[68, 71, 1.4, 3], [73, 75, 1.4, 3]] });
-  house(B, 1, 5.3, 36, 45, { win: [[37, 40, 1.4, 3], [41, 43, 1.4, 3]], ant: [2, 3], bulbs: 1.2, bs: 1.4 }); house(B, 1, 5.3, 48, 57, { win: [[49, 52, 1.4, 3], [53, 55, 1.4, 3]] }); house(B, 1, 5.4, 60, 70, { win: [[61, 64, 1.4, 3], [66, 68, 1.4, 3]] });
+  house(B, -1, -5.3, 34.5, 43, { yp: 5.6, win: [[35.3, 38, 1.4, 3], [39.6, 41.6, 1.4, 3]], bulbs: 1, vent: .5, ventlit: 1, bs: 1.5 }); house(B, -1, -5.4, 44.5, 53, { yp: 5.9, win: [[45.5, 48, 1.4, 3], [50, 52, 1.4, 3]], bulbs: 1.4, bs: 1.7, ant: [1, 3], ch: [1.6, 1.4] }); house(B, -1, -5.5, 55, 64, { ch: [6, 1.2], ventlit: 1, vent: .5, win: [[56, 59, 1.4, 3], [60, 63, 1.4, 3]] }); house(B, -1, -5.5, 67, 77, { win: [[68, 71, 1.4, 3], [73, 75, 1.4, 3]] });
+  house(B, 1, 5.3, 36, 45, { ch: [6, 1.2], vent: .5, ventlit: 1, win: [[37, 40, 1.4, 3], [41, 43, 1.4, 3]], ant: [2, 3], bulbs: 1.2, bs: 1.4 }); house(B, 1, 5.3, 48, 57, { ch: [2, 1.2], vent: .5, ventlit: 1, bulbs: 1.4, bs: 1.7, win: [[49, 52, 1.4, 3], [53, 55, 1.4, 3]] }); house(B, 1, 5.4, 60, 70, { ch: [6, 1.4], vent: .5, win: [[61, 64, 1.4, 3], [66, 68, 1.4, 3]] });
   // the house at the end, looking down the street
   B.push(0, 0, -100, Math.PI / 2 * 0); B.box(-3.1, 2.3, 0, 4.4, -6, 0, { c: C.wall, t: 'siding' }); B.prism([[-3.6, 4.4], [2.8, 4.4], [-.4, 7.4]], -6, .3, { c: 0x7d9a8e, t: 'paint' }); for (const x of [-2.4, .4]) { B.quad([x, 2.5, .05], [x + 1.4, 2.5, .05], [x + 1.4, 4, .05], [x, 4, .05], { pl: 'win', c: 0xffffff, e: 1 }); B.quad([x - .1, .6, .05], [x + 1.5, .6, .05], [x + 1.5, 1.7, .05], [x - .1, 1.7, .05], { pl: 'win', c: 0xe0d0a0, e: 1 }); } B.pop();
   pole(B, 3.1, .1, -42, -.12, 8.6, { r: .24, can: 1, lamp: [5.1, 1.1, .1] }); pole(B, 3.2, 0, -66, .05, 8.6, { r: .24 }); pole(B, -3.6, 0, -78, .04, 8, { r: .24 });

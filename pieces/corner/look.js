@@ -30,8 +30,8 @@ void main(){
   float nl=dot(N,L), tru=dot(N,normalize(LAMP-vP)), sh=tru>.02&&vP.z>-14.45?shade(vP,N,j):1., hm=him(vP+N*.03);
   vec3 c;
   if(snow){
-    float am=clamp(9./vD,.4,1.), wx=vU.x*1.25+(n1.r-.5)*1.6, sc=max(abs(sin(wx*3.14)),.8*abs(sin(wx*5.3+1.))); float t=nl+(j-.5)*.20*am+(n1.r-.5)*.26+(sc-.72)*.34*am+vK.w*.0042; float lit=st(.68,t)*max(sh,vK.w*.01)*hm; vec3 sd=a*vec3(.43,.665,.70); sd=mix(sd,sd*vec3(.84,.9,.9),st(t,.16));
-    c=mix(sd,a,lit); c=mix(c,vec3(.89,.88,.72),lit*st(.90,1.-max(dot(N,V),0.)+(j-.5)*.3)*st(-7.5,-vD));
+    float am=clamp(9./vD,.4,1.), wx=vU.x*1.25+(n1.r-.5)*1.6, sc=max(abs(sin(wx*3.14)),.8*abs(sin(wx*5.3+1.))); float t=nl+(j-.5)*.13*am+(n1.r-.5)*.20+(sc-.72)*.30*am+vK.w*.0042; float lit=st(.68,t)*max(sh,vK.w*.01)*hm; vec3 sd=a*vec3(.43,.665,.70); sd=mix(sd,sd*vec3(.84,.9,.9),st(t,.16));
+    c=mix(sd,a,lit); c=mix(c,vec3(.89,.88,.72),lit*st(.95,1.-max(dot(N,V),0.)+(j-.5)*.12)*st(-5.,-vD));
   } else {
     float t=nl+(j-.5)*.13; float lit=st(.30,t)*sh*hm; vec3 sd=a*vec3(.44,.545,.54); if(N.y<-.5) sd*=vec3(.74,.70,.66);
     c=mix(sd,a,lit); vec3 H=normalize(L+V); float g=vK.w*.01; c=mix(c,min(a*1.35+vec3(.16,.15,.1),1.),lit*st(1.-.055*g,dot(N,H)+(j-.5)*.012)*st(.01,g));
