@@ -97,3 +97,12 @@ Measured until every part is within 6 % of its place: to gunship .53 s, back fro
 - It is an enemy in `golems` with `G.roam`: it crosses zones, so in co-op it stays with the phone that started it (small rule in `11_net.js`); the new host takes it over if that phone leaves. Coal is one event (`ccv`), each phone hurts only its own player.
 - Its body is driven by `drive({thr, turn, climb, boost, air})`, the sleigh's inputs, for a naughty player later. That is not built.
 - Tested headless, also with two clients in one room: same modes, rings and coal on both, the guest shoots it down, it crashes on both. NOT checked: a phone, the sounds by ear, LOW by eye, the takeover when the host leaves, how hard it is to hit by thumb.
+
+## The sleigh inside a place (`src/12ph_sleighplace.js`, for THE ROUND and every street behind the arch)
+- CALL works in there: it comes in over the roofs at the place's height, swings its nose to where he looks, opens as the fortress. It stays `SLP.edge` (6 m) inside `PLC.cur.lo/hi` and under `SLP.top` (25 m). Not inside houses (`int-...`).
+- In THE ROUND its bay is set to presents when he gets on (and put back after); a present on a chimney goes through `dvLand`. Leaving the place puts the sleigh back where it stood in the city.
+- Test handle `JAX.sleighPlace`. Tested headless: call, land, fly, a present down a chimney counted, the edge held, home again. NOT checked: a phone, two players with two sleighs in one street.
+
+## Passengers (`rider_1`, `rider_2`, `rider_3` on the transformer, for THE BALLOON RESCUE)
+- Hips at the anchor, +z ahead. 1 sits beside Santa on the bench, 2 and 3 on the presents behind the bench, clear of the cannons, the star and the tent pole in gunship, drill and fortress.
+- `userData.shut` is true on 2 and 3 while the sack is closed (the plain sleigh and the first moment of a change). Reach them through `WARSL.X.api.anchors`.

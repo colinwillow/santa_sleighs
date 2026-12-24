@@ -107,6 +107,7 @@
 12pb_hands
 12pc_toys
 12pd_round
+12ph_sleighplace
 12pe_factory
 12pg_nest
 12pf_fort
