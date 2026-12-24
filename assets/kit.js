@@ -108,16 +108,16 @@ export function place(S, A, x, z, yaw = 0, o = {}) {
   // an act with near: [x, z, r] (the asset's own axes) goes on while he is in that circle and off when he leaves
   const B = list.filter(l => l.bump), Z = Object.keys(A.acts).filter(k => A.acts[k].near).map(k => ({ k, on: false })), w = new T.Vector3(); let vx = 0, vz = 0;
   A.bumps = B.length || Z.length ? (P, dt) => { if (Z.length) { A.root.worldToLocal(w.copy(P.pos)); for (const z of Z) { const [x, d, R] = A.acts[z.k].near, on = Math.hypot(w.x - x, w.z - d) < R + (z.on ? .15 : 0); if (on !== z.on) { z.on = on; A.act(z.k, on); } } } for (const l of B) { const e = l.e, C = Math.cos(e.yaw || 0), N = Math.sin(e.yaw || 0), dx = P.pos.x - e.x, dz = P.pos.z - e.z; let nx = dx, nz = dz, gap; if (e.r != null) gap = Math.hypot(dx, dz) - e.r; else { const u = C * dx - N * dz, w = N * dx + C * dz, a = u - T.MathUtils.clamp(u, -e.hx, e.hx), b = w - T.MathUtils.clamp(w, -e.hz, e.hz); gap = Math.hypot(a, b); nx = C * a + N * b; nz = -N * a + C * b; } const d = Math.hypot(nx, nz) || 1, on = l.in && gap < .36 && P.pos.y < e.y1 && P.pos.y + 1.7 > e.y0; l.wait -= dt; if (on && !l.on && l.wait <= 0 && -(vx * nx + vz * nz) / d > 1 && (!l.then ? A.hit(l.bump) : A.state[l.bump].to ? A.state[l.bump].k === 1 && A.hit(l.then) : (A.act(l.bump, 1), true))) l.wait = 1; l.on = on; } vx = P.vel.x; vz = P.vel.z; } : null;
-  // something that goes places by itself (a cart): meet({ A, P, S, dt, own, go }) from build() is called every frame; go(x, z, yaw, y, solid) stands it somewhere else, stops and all; own = its stops in S.solids
+  // something that goes places by itself (a cart): roam({ A, P, S, dt, own, go }) from build() is called every frame; go(x, z, yaw, y, solid) stands it somewhere else, stops and all; own = its stops in S.solids
   const own = new Set(list.map(l => l.e)), go = (X, Zz, w, Y = S.ground(X, Zz), solid = true) => { const C = Math.cos(w), N = Math.sin(w); A.root.position.set(X, Y, Zz); A.root.rotation.y = w; for (const l of list) { const s = l.s, a = s.r != null || s.hx != null ? s.x : (s.x0 + s.x1) / 2, d = s.r != null || s.hx != null ? s.z : (s.z0 + s.z1) / 2; l.e.x = X + C * a + N * d; l.e.z = Zz - N * a + C * d; l.e.y0 = Y + s.y0 - .5; l.e.y1 = Y + s.y1; if (s.r == null) l.e.yaw = w + (s.yaw || 0); if (solid !== S.solids.includes(l.e)) solid ? S.solids.push(l.e) : out(l.e); } };
-  A.meet = A.got.meet ? (P, dt) => A.got.meet({ A, P, S, dt, own, go }) : null;
-  return () => { dark(); S.scene.remove(A.root); for (const l of list) out(l.e); A.stops = A.bumps = A.meet = null; };
+  A.roam = A.got.roam ? (P, dt) => A.got.roam({ A, P, S, dt, own, go }) : null;
+  return () => { dark(); S.scene.remove(A.root); for (const l of list) out(l.e); A.stops = A.bumps = A.roam = null; };
 }
 
 // Once a frame, after Santa and the camera have moved, for everything that stands in the street: list = the assets, P = Santa (pos, vel), eye = the camera's position.
-// Walls of a room the camera stands behind go away (see.js), the street's own things and the falling snow are gone while he is in a room, and what he runs against answers (bump). Gives back true while he is in a room.
+// Walls of a room the camera stands behind go away (see.js), the street's own things and the falling snow are gone while he is in a room, and what he runs against answers (bump), what notices him is told where he is (A.meet(pos), assets/diner/near.js). Gives back true while he is in a room.
 export function among(S, list, P, eye, dt) {
-  let room = false; for (const A of list) { if (A.see?.(eye, P.pos)) room = true; A.bumps?.(P, dt); A.meet?.(P, dt); }
+  let room = false; for (const A of list) { if (A.see?.(eye, P.pos)) room = true; A.meet?.(P.pos); A.bumps?.(P, dt); A.roam?.(P, dt); }
   const f = S.falling ||= S.scene.children.find(m => m.isPoints && m.renderOrder === 4) || {}; f.visible = !room;
   // the street's own things (all that street() built, up to its snowman; not the road, not the sky) are off the stage meanwhile. Off the stage, not `visible`: the street switches that itself every frame
   const own = S.own ||= S.man ? S.scene.children.slice(0, S.scene.children.indexOf(S.man) + 1).filter(m => m !== S.road && m.material?.side !== T.BackSide && m.renderOrder !== 3 && !m.isPoints) : [];
