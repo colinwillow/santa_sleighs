@@ -56,13 +56,16 @@ The trailer smothered in decorations, the crooked tower house.
 
 ## In the live game (`src/12nb_newhouses.js`, right after `12n_fracture`)
 OPTIONS > NEW HOUSES (`santa.newhouses`, on by default, a change counts from the next start). Main game only.
-- **What is where**: `NHS.lots` (house, side of the street, metres south of the spawn). `house_ginger` stands left of the street, 20 m down, in view from the first second. The town's generator
-  leaves those lots empty on every phone (`megaEmit` wrap), and 12n's own street houses that would stand there are not built. The red and the dark house run on the same code; they still need lots of their own.
+- **What is where**: `NHS.lots` (house, x and z of its middle from the spawn, quarter turns). `house_ginger` stands left of the street, 20 m down, in view from the first second; `house_red` closes the
+  street off 60 m down, front to the spawn; `house_dark` stands one block left of it. The roads run every 32 m (x +-16, z -80, -112, -144): keep 6 m off them, and look up for the sky road's steps.
+  The town's generator puts no building (`megaEmit` wrap) and no loose blocks (`addCell` wrap) on those lots, and 12n's own street houses that would stand there are not built.
 - **12n does the breaking**: explode, bulletHit, slam, slide, melee, solids, co-op events. The part wraps its functions (`frxHouse`, `frxMat`, `frxPoses`, `frxShot`, `frxBlast`, `frxImpact`, `frxLevels` ...) and
   touches only houses with `H.nh`; the older houses are as they were.
 - **Its own**: the painted sheet + toon material with the baked lamplight; index lists with only the chunks still there; a version without small parts past 46 m; a jolt through the wall on every hit;
   the door gives way to whoever walks into it (players and bots); the sleigh ploughs through (above 20 m/s it also crashes, as anywhere).
 - **Everybody sees the same house**: the hits travel as 12n's `fr` event with the same random numbers on each phone, and 1.5 s after a change the list of missing big chunks goes round (`nh`), also to whoever joins late.
-- **Tuning**: `NHS.bite` (how far blasts reach into these houses), `frxLevels` wrap (when a storey gives up), `NHS.far`.
+- **Tuning**: `NHS.bite` (how far blasts reach into these houses), `NHS.ruin` (with this share of the big pieces gone the rest comes down: 4 to 5 rockets or 2 to 3 jugs at one side), the `frxLevels` wrap
+  (when one storey gives up), `NHS.far`.
+- **Doors**: the steps up to the porch get their boxes when the house loads, and solids leaning into a doorway are trimmed to a 1.05 m opening (`nhLoad`).
 - **Test**: `node tools/houses_game.mjs out=DIR rapier=DIR [house=...] [parts=weapons,door,sleigh,fall,net] [stay] [off]` runs the real game headless and prints what every weapon took off the house.
   Nothing is drawn while weapons are measured (the software renderer needs .4 s a frame).
