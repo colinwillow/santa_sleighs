@@ -110,3 +110,33 @@ Design picture: `images/reference/enemies_big/walking_house.webp`. Shapes in `bu
 - **Not checked:** a phone, real frame rate, two real phones in co-op (only a pretend mirrored one), balance.
 
 **The tree farm and the tree creature:** one creature, one rule, two coats (my proposal, approved by the producer and the hill worker). Agreed numbers (sight 26 m, looking at it = dot over 0.62; a step under way is taken back if somebody looks within its first 0.12 s; angry for 6 s at 4 of 6 points or fewer; the town coat has 12 points). The RULE is the hill's: it only moves while nobody looks (.85 m steps), opens within 2.5 m, stops pretending when badly hurt. FARM coat: the hill's fake, unchanged, so it matches the real pines. TOWN coat: `big-tree-lurker`. Not joined into one AI yet.
+
+## Live: the fort golem, and the pink robot is out (Dec 24)
+Picture: `images/feedback/push/enemies_big/fort-live.jpg` (asleep, smash, scoop, scoop in PAINTED, a snowman).
+
+**Fort golem** (`src/12pf_fort.js`, table `FORT`; the brain in the header there). Stands as a children's snow fort at the pink robot's old place (-12, 78), wakes within 9 m or when hit, "THE SNOW FORT IS STANDING UP", back 150 s after it fell. More than 100 m from there, one can stand somewhere else now and then (`every` 110 s). 40 health; in the test it fell after 26 hits of strength 1 (the lantern in its mouth counts eight times). Options, ENEMIES & BOTS: SNOW FORT.
+
+**Pink robot out:** `spawnRobot` answers null, so nothing spawns and co-op mirrors none. Files deleted: `robot_01.glb`, `robot_anims/` (7), `mech_02*.glb`, `mech_biped_pink_01*.glb`. The mech's BRAIN stays, it is the snowman's (04d, 04e); a golem keeps its stone body until the snowman's file is there. The robot's own code in `04_enemies.js` still stands, unused.
+
+**A fault that hit every piece enemy:** while a snowman is dazzled, slowed or lured by the sack (`12q_sack.js` `skTurn`), `updateGolems` runs again with a FALSE player position 90 m off. Drillers, toys and the fort then thought he had left and let themselves go. `skTurn.sub` is true in those extra turns and all three sit them out. New enemies that hang on `updateGolems`: check it too.
+
+**Clean snow:** Cyanide's cyan / pink paint splashes (`03c_accent.js`) no longer land on anything made from `pieces/` (`PCS.clean`) nor on the snowmen.
+
+Not tested: co-op with the fort, a phone.
+
+## Live: the naughty toy factory (number 5, Dec 24)
+Picture: `images/feedback/push/enemies_big/factory-live.jpg`. Piece `pieces/enemies_big/toy_factory`, live part `src/12pe_factory.js` (table `TOYF`).
+
+Every walker hive wears it (4 stand near the start). `05d_hive.js` still runs everything that plays: walls, the door's clock, the core's 30 health, loot, false bottom, spawning. The old meshes are hidden, not removed: they still give the rubble. The bar says THE BOILER, the banner TOY FACTORY DESTROYED. New for the player: he can stand against the big chimney, the roof is .45 m higher (over the teeth). Dead: chimney, roof, doors, sign, key gone, charred rafters. The mound's pink neon rim is off.
+
+One draw (two with ink), 8,400 triangles, no new texture (the paint sheet of the snow fort). Four stay in memory as one geometry. Beyond 34 m the far version, beyond 95 m not drawn.
+
+**What walks out** was the pink crab robot. Same body, repainted: `models/enemies/toy_crab.glb` (cranberry, brass, mint eyes; 80 KB instead of 200). `spider_walker.glb` is the file it was painted from: not loaded any more, kept as the source.
+Tested headless: door opens, one comes out, the boiler takes a hit, blows, the treasure appears. Not tested: a phone, co-op.
+
+## Live: the bauble nest (number 6, Dec 24)
+Picture: `images/feedback/push/enemies_big/nest-live.jpg`. Piece `pieces/enemies_big/bauble_nest`, live part `src/12pg_nest.js` (table `BNEST`).
+
+Every floating hive wears it. `05d_hive.js` still runs the drifting, hatching, landing on it, the grenade through the open top, the fall and the loot. The four thrusters became **four balloons**: same count, same 8 health each, but they hang about 5 m higher and are a bigger target (`hr` 1.25 m instead of .9; the auto aim too). Hit: it sags and flickers. Burst: cloth flies, its rag hangs over the rim, the bauble lists to that side and sinks. All four gone: it falls and lies there with its lights out. Bar BALLOONS, banner BAUBLE NEST DOWN.
+One draw (two with ink), 8,400 triangles, no new texture. Far version from 40 m, not drawn beyond 170 m.
+Tested headless: hatch, hit, burst, list, fall, loot. Not tested: a phone, co-op, landing on it since the balloons came (the ropes do not block).

@@ -33,7 +33,7 @@ walk, calm, fall, the Gatling carry, land, tuck, float: stay as they are.
 
 ## Steps 2 to 4, first round (Dec 24)
 One command: `bash tools/stocky/build.sh santa` (3 minutes). Settings: `tools/stocky/bodies.json`, one row per character. It never changes the old files: it writes `santa_stocky.glb` + `santa_stocky_poses.glb`.
-Switch: perf menu, PLAYER & MOVES, **STOCKY BODY** (`santa.stocky` = '1'), OLD by default until melee, skates and the bag are checked too.
+Switch: perf menu, PLAYER & MOVES, **STOCKY BODY** (`santa.stocky` = '1'), NEW by default since the second round below ('0' = OLD).
 - `weights.py`: hips to chest move as one round mass, a thigh no longer pulls the belly, belt things (pouches, bottles, cartridges, buckle) are stiff. Narrowest belly over all clips: 72 to 88 % of its girth before, 79 to 95 % now.
 - `solve.py`: every frame of every clip: the smallest smooth change of the arms that keeps them outside the measured body; two hands that are together stay together; the spine bends at most about 16 degrees a joint.
 - `holds.py`: his own rifle and launcher stance: chest 55 degrees round, gun ahead of the right shoulder, left hand reaching the fore-end. The old stance had the gun across the chest and the game twisted his waist to correct it.
@@ -41,3 +41,29 @@ Switch: perf menu, PLAYER & MOVES, **STOCKY BODY** (`santa.stocky` = '1'), OLD b
 - `src/07h_stocky.js`: the right wrist takes up each gun's own angle in the fist. Measured in the game over 40 frames each of standing, running, both strafes, back and turning: rifle, auto rifle, shotgun 0 degrees off sideways; up / down 0 to 3, one moment of 17 (shotgun, start of a left strafe).
 - The pistols use the game's raised arm (09 pisOneHandTick), not a baked pose; on the new body they are clean.
 Weak: from behind, the 0.9 m guns still show little more than the muzzle beside his head. Not checked: melee weapons in the hand, skates, bag, elves, a phone.
+
+## Second round (Dec 24): seen from the play camera
+- Two-hand stance: lower, further out, chest 69 degrees round. A real two-hand HIP hold is impossible for him: the left hand cannot get past the belly (the solver's best try still ends at chest height). So: big guns = the one-hand hip carry (WEAPONS NICE), the rest = this stance.
+- The present on his back (12w) is 62 % as big and hangs at his left hip while a gun other than the pistol is up (`STOCKY.gift`).
+- `fingers.py`: in the melee clips the ring and index finger stayed straight while the others closed: they close with the rest now. The left hand holds a fore-end with a real grip shape.
+- Barrel against aim, 40 frames each of stand, run, strafes, back, turn: light string and auto rifle 0 to 1 degree; the rifle slot 1 to 3 up / down, 7 sideways while turning. The 17 degree moment is gone for these (the shotgun is the nutcracker now, on the hip carry, not measured).
+- `models/characters/santa_body.json` (`bodyfile.py`): belly balls, palms, hand shapes for the hands-on system.
+Seen and good: chainsaw swings, kick, skates (stand, roll, aim, turn, back, jump). Not checked: bag, elves, hits and get-up with a gun, a phone.
+
+## The elves (Dec 24)
+Same command, no weight change. Red: 1.6 cm at worst left in any clip, nothing touches in the stances. Brown: at most 6 cm in one flip; the gun sits lower, because the head is low and wide. Sheets: `ingame_elf_red.jpg`, `ingame_elf_brown.jpg`. How to add a character: `docs/NEW_CHARACTER.md`, last section.
+
+## Last checks and handover (Dec 24)
+- Seen in the game with the new guns: hit, roll, jump, slide, both get-ups, jug and throw (`ingame_moves.jpg`), hanging under the bag (`ingame_bag.jpg`): good. The hit, throw, slide and get-ups were frozen frames of the clip, not played out.
+- Aim on the hip carry (nutcracker, organ, minigun; stand, run, strafes, back): 0 degrees sideways, up / down at most 3 (organ always 3, minigun 1).
+- Feet: Santa's boots never come within 1.2 cm of each other in any clip. So no stride or stance change was made. Red elf: brief touches in run_fl, roll and flip.
+- Not done: belly / beard follow-through; the naughty weapons (they are not in the game yet, only in `pieces/`). Deepest arm moments left: katana_jump_attack 11 cm, slide, rescue_toss, up_back, slide_kick about 7. Brown elf's feet not measured. Never run on a phone.
+- Bodies must keep bone names, joints and rest pose: HANDS ON measures them at load. If a body goes live, tell them the build.
+
+## Life in the body (Dec 24)
+- Four extra joints, written into the finished files by `tools/stocky/life.py` (part of `build.sh`; rows `life` in `bodies.json`): `life_belly`, `life_beard_1` > `life_beard_2`, `life_hair` (elves: hair and ears). At rest nothing moves; old bone names, joints and rest pose are as before.
+- Springs: `LIFE.joints` in `src/07h_stocky.js`, run after the hat's chain (`clothTick`). Shaken by how the body changes speed, plus a push per shot (`P.recoil`) and per hit (`P.hitN`). Largest swing `max`; `back` keeps it off the body. Switch: perf LOOK, BELLY + BEARD SWING (`santa.life`).
+- The belly joint carries at most .49 of any point, so everything that measures "whose skin is this" still finds the hips.
+- His hat chain (`hat_01`) works unchanged on the new body: up to 70 degrees on a jump, settled in about half a second.
+- Weak: only the player's own character swings, not friends' or bots' copies. Brown elf: a few locks go into the present on her back in a run stop (not compared with before).
+- Sheets, one picture every .05 s: `life_santa.jpg` (off / on), `life_elves.jpg`.

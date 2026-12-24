@@ -1,0 +1,36 @@
+// ================================================================ THE ADVENT CALENDAR (pieces/weapons_nice/advent; docs/areas/weapons_nice.md "In the game")
+// It has the HEAT-SEEKERS' place (weapon 'homing'), carried at the hip; the ROCKET LAUNCHER's place stays the organ's. One pull = ADV.n doors fly open, and out of each comes something else: a rocket, a robin,
+// a gingerbread man, a present, a star. They lock on and chase with the game's own seeker steering (09 HOMING), each bursts in its own way. Switch: PLAYER & MOVES, ADVENT CALENDAR (santa.niceadvent), default ON.
+const ADV = { on: (() => { try { return localStorage.getItem('santa.niceadvent') !== '0'; } catch (e) { return true; } })(), n: 8, gap: .065, cd: 1.5, R: 1.35, power: .5, size: 1.12, toy: 1.7,
+  kinds: ['rocket', 'robin', 'gift', 'man', 'star', 'robin', 'rocket', 'gift'], tint: { rocket: [2.6, .5, .35], robin: [2.3, 1.2, .5], gift: [.5, 2.3, .7], man: [2, 1.1, .5], star: [2.6, 1.9, .5] }, bits: { rocket: [0xe32a2e, 0xfff1dc], robin: [0x8a5a36, 0xf0502a], gift: [0x2f9e4c, 0xe32a2e], man: [0xb8722e, 0xfff4e4], star: [0xffc23a, 0xfff1c0] },
+  L: null, geo: null, mat: null, old: null, next: 0, stats: { toys: 0, bursts: 0 } };
+const _avM = new THREE.Vector3();
+const advOn = () => ADV.on && !!ADV.L && ADV.L.on && !!ADV.L.twin, advHeld = () => advOn() && weapon() === 'homing' && ADV.L.twin.root.visible;
+function advMesh(k) { const g = new THREE.Group(), b = new THREE.Mesh(ADV.geo[k], ADV.mat); g.add(b); if (k === 'robin') { const w = new THREE.Mesh(ADV.geo.wings, ADV.mat); b.add(w); g.userData.wing = w; } g.userData.adv = k; g.scale.setScalar(ADV.toy); return g; }
+const advKind = () => ADV.kinds[ADV.next++ % ADV.kinds.length];
+/* a toy that has just left: out of its own door, with its own voice */
+function advSkin(R) { const k = advKind(), p = R.m.position.clone(), q = R.m.quaternion.clone(); scene.remove(R.m); R.m = advMesh(k); R.m.position.copy(p); R.m.quaternion.copy(q); scene.add(R.m); if (advHeld()) { ADV.L.piece.shot(_avM); if (_avM.distanceTo(p) < 1.7) R.m.position.copy(_avM); } R.org = { R: ADV.R, power: ADV.power, c: 0, ph: ADV.next * 2.1, t: 0, adv: k }; ADV.stats.toys++;
+  sfxSet('pad_latch', .34, 1.3, 1.6); if (k === 'star') sfxSet('pu_chime', .22, 1.4, 1.6); else if (k === 'rocket') sfxSet('launch', .26, 1.2, 1.4); else sfxSet('k_pop', .3, 1.1, 1.4); }
+function advFly(R, dt) { const O = R.org, b = R.m.children[0], t = R.age; if (!b) return; if (O.adv === 'robin') { b.rotation.set(-.15, 0, Math.sin(t * 7 + O.ph) * .3); if (R.m.userData.wing) { const a = Math.sin(t * 34 + O.ph); R.m.userData.wing.scale.set(1, 1, 1); R.m.userData.wing.position.y = a * .035; R.m.userData.wing.scale.x = .75 + .35 * Math.abs(a); } } else if (O.adv === 'rocket') b.rotation.z = t * 9; else if (O.adv === 'man') b.rotation.set(t * 11, 0, 0); else if (O.adv === 'star') b.rotation.z = t * 13; else b.rotation.set(t * 8 + O.ph, t * 5, 0);
+  O.t -= dt; if (O.t <= 0) { O.t = .035; _avM.copy(R.v).normalize(); spark(R.m.position.clone().addScaledVector(_avM, -.25), new THREE.Vector3(rand(-1, 1), rand(-.4, 1), rand(-1, 1)).addScaledVector(_avM, -2.5), rand(.25, .5), rand(.1, .18), Math.floor(rand(0, 4)), ADV.tint[O.adv], { g: 4 }); } }
+function advBurst(R) { const O = R.org, p = R.m.position.clone(), q0 = STY.quiet, k = O.adv, col = ADV.tint[k], B = ADV.bits[k]; ADV.stats.bursts++; STY.quiet = true; try { explode(p, O.R, O.power, .4, false, k === 'gift' || k === 'man' ? 'xboom' : 'boom'); } finally { STY.quiet = q0; }
+  for (let i = 0; i < 14; i++) { const y = 1 - 2 * (i + .5) / 14, r = Math.sqrt(1 - y * y), a = i * 2.39996; spark(p.clone(), new THREE.Vector3(Math.cos(a) * r * 8, y * 8 + 1.5, Math.sin(a) * r * 8), rand(.4, .7), k === 'star' ? .36 : .24, i % 4, col, { g: 6 }); }
+  for (let i = 0; i < 8; i++) spawnDebris(p.x, p.y, p.z, rand(-5, 5), rand(3, 8), rand(-5, 5), B[i & 1], rand(.07, .18), rand(1.2, 2), k === 'robin' ? 5 : 13); for (let i = 0; i < 3; i++) puff(p.clone(), new THREE.Vector3(rand(-2, 2), rand(0, 2), rand(-2, 2)), rand(.4, .65), .2, .7, 0xffffff, 0xb9c4ea, false, .8, 3); }
+function advUse(on) { const g = 'homing', H = HOMING; if (!ADV.old) ADV.old = { n: H.n, gap: H.gap, cd: H.cd, R: H.R, power: H.power, ammo: AMMO_NAME[g], len: AR.len[g] }; const O = ADV.old; NICEADV = on; for (const k of ['n', 'gap', 'cd', 'R', 'power']) H[k] = on ? ADV[k] : O[k]; H.queue.length = 0; AMMO_NAME[g] = on ? 'ADVENT' : O.ammo;
+  ORG.L.also = on ? null : 'homing'; if (!on) { if (ORG.L.on) LONG[g] = ORG.L.long; else if (ORG.old && ORG.old.h) LONG[g] = ORG.old.h; } GB.gunName[g] = on ? 'ADVENT CALENDAR' : ORG.L.on ? 'ORGAN SEEKERS' : ORG.old ? ORG.old.nh : 'SEEKER'; niceIcon(g, on ? 'advent' : ORG.L.on ? 'organ2' : '');
+  if (on && !ADV.geo) { ADV.geo = ADV.L.piece.gifts(); ADV.mat = new THREE.MeshBasicMaterial({ vertexColors: true }); const w = advMesh('robin'); w.position.set(0, -60, 0); scene.add(w); } }
+ADV.L = niceLong('homing', 'advent', advUse); ADV.L.fold = ADV.L.hip = true; ADV.L.size = ADV.size;
+setTimeout(() => {
+  const err = (w, e) => { if (!ADV.err) { ADV.err = 1; console.warn('[nice advent] ' + w, e); } }, go = on => ADV.L.use(on).catch(e => { err('the seekers instead', e); ADV.on = false; });
+  /* the organ first (it lays its own hand on this slot when it loads) */
+  if (ADV.on) { const t0 = performance.now(), w = setInterval(() => { if (!ORG.on || ORG.L.on || performance.now() - t0 > 60000) { clearInterval(w); if (ADV.on) go(true); } }, 250); }
+  homingTick = (f => function (dt) { if (!advOn()) return f.apply(this, arguments); const v = launcher.visible, n = rockets.length; launcher.visible = advHeld(); let r; try { r = f.apply(this, arguments); } finally { launcher.visible = v; } try { for (let i = n; i < rockets.length; i++) if (rockets[i].hm) advSkin(rockets[i]); } catch (e) { err('door', e); } return r; })(homingTick);
+  orgFly = (f => function (R, dt) { if (!R.org.adv) return f.apply(this, arguments); })(orgFly);
+  orgBurst = (f => function (R) { return R.org.adv ? advBurst(R) : f.apply(this, arguments); })(orgBurst);
+  updateRockets = (f => function (dt) { const r = f.apply(this, arguments); try { for (const R of rockets) if (R.org && R.org.adv) advFly(R, dt); } catch (e) { err('flight', e); } return r; })(updateRockets);
+  safeMuzzle = (f => function (m) { const r = f.apply(this, arguments); if (advHeld()) { ADV.L.twin.pts.muzzle.getWorldPosition(m); return m; } return r; })(safeMuzzle);
+  netGhostMesh = (f => function (k) { return k === 'homing' && ADV.on && ADV.geo ? advMesh(advKind()) : f.apply(this, arguments); })(netGhostMesh);
+  wlblName = (f => function () { if (advOn() && weapon() === 'homing' && !(typeof JETV !== 'undefined' && JETV.ride)) return 'ADVENT'; return f.apply(this, arguments); })(wlblName);
+  if (window.JAX) window.JAX.advent = { ADV, now: () => clock };
+  if (typeof perfRow !== 'function') return; const b = document.createElement('button'), l = () => b.textContent = 'ADVENT CALENDAR: ' + (ADV.on ? 'ON (eight doors, eight seekers)' : 'OFF (the organ seekers)'); l();
+  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); ADV.on = !ADV.on; try { localStorage.setItem('santa.niceadvent', ADV.on ? '1' : '0'); } catch (er) {} go(ADV.on); l(); }); perfRow('PLAYER & MOVES', b); }, 0);

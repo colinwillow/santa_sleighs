@@ -8,6 +8,17 @@ Tools needed once per container: `bash ../blender-addons/pipeline/setup.sh` (pip
 the Auto-Rig Pro + AI parts only if the character needs rigging). Repos beside this one: `blender-addons`, `retarget-anims`, `jax`.
 Pip bpy reads neither Draco nor WebP: `gltf-transform copy` + `gltf-transform png` first. His original model files are never edited.
 
+## THE QUICK WAY: from a model file to playable (one session)
+Steps 1 to 6 below explain each part. This is the order, with the commands.
+0. Once per container: `bash ../blender-addons/pipeline/setup.sh` (repos `blender-addons`, `retarget-anims`, `jax` beside this one), and `scipy` into `/home/user/arp/bl` (`python -m pip install scipy`).
+1. **Bones.** A model without a skeleton: `bash ../blender-addons/pipeline/run_rig.sh model.glb out` (`--a2t` if the arms hang down), then `arp2mix.py` = Mixamo names. A model with Mixamo bones: go on. Look at the hands now: five fingers, three bones each.
+2. **Clips, hands, weapon joints.** One line for it in the `case` of `tools/rig_elf.sh` (`SRC`, `OUT`, `H` = height in metres, `TAG`, `LABEL`; `FING=1` if the fingers bend badly; `RGAME` copied from the red elf, step 3 solves the front hand again), then `bash tools/rig_elf.sh <who>`. It bakes about 60 clips, writes `weapon_root_right` / `left` and tips, makes `<TAG>.glb` + `<TAG>_poses.glb` and the check sheets. With a big belly look at `tools/rig_santa.sh` too.
+3. **Fit it to its shape.** A row in `tools/stocky/bodies.json`, then `bash tools/stocky/build.sh <id>` (last section of this page). Do this for every new body, slim ones too: it also closes fingers and sets the gun stances.
+4. **Into the game.** A row in `CHARS_ALL` in `src/07_player.js` and its id in `SANTA_ROSTER` (copy `elf_red`: id, name, voice, file, poses, `headY` = height of the head joint) and a line in `STOCKY.rows` in `src/07h_stocky.js`. `bash tools/check.sh`.
+5. **Look, play camera first:** stand and run with the rifle, minigun, pistol; one chainsaw swing; skates; the bag. Wrong = back to the row in step 3, not to code.
+6. `git add` your files, `bash tools/ship.sh "new character: <name>"`, then show Colin.
+Known gap: the one-hand hip clips `gat_idle` / `gat_fire` exist only for Santa (`tools/rig_santa_gat.py`); the others use the game's own hip pose, which looks right on both elves. Steps 1 and 2 have not been run again for a brand-new model since step 3 exists.
+
 ## 1. Rig
 - Mixamo bone names (`mixamorig_*`): Hips > Spine > Spine1 > Spine2 > Neck > Head (+ HeadTop_End), Shoulder > Arm > ForeArm > Hand, UpLeg > Leg >
   Foot > ToeBase. A fresh model: `blender-addons/pipeline/run_rig.sh` (Auto-Rig Pro, Smart + AI) then `arp2mix.py`. A v1 rig: reuse it.
@@ -77,3 +88,16 @@ wrong gets an authored `socket_<name>` bone.
 - Row: `{ id, name, voice, file: './models/characters/<file>.glb?v=' + BUILD, headY, heft }` (`headY` = the head joint height you want; no
   `clipsFrom` / `armOut` when the clips are baked on him). Lane A pastes it.
 - Push first, then show Colin the strips. He verifies on his phone.
+
+## Short, round or big-headed characters: the stocky pass (Dec 24)
+Clips come from slim people. On a round body the hands end up in the belly and the guns in the beard. This pass runs on the FINISHED game files (after everything above), changes no original, and takes 2 to 5 minutes a character.
+1. A row in `tools/stocky/bodies.json` (copy `santa` for a round body, `elf_red` for a slim one):
+   - `file`, `out`, `poses` (old, new): the game files it reads and the new ones it writes.
+   - `weights`: only for a real belly. `crease` = heights (m) between which the thigh lets go of the belly; `hard` = balls [x, y, z, r] round stiff things that are part of the body mesh (a buckle). Loose pieces are found by themselves. `null` = leave the weights alone.
+   - `solve.spine` = most degrees one spine joint bends (16 for a barrel; leave out for a slim body). `keep` = clips that are right as they are. `loop` = clips that repeat.
+   - `stand` = clip and time whose legs the gun stances use. NEVER Neutral_Idle.
+   - `holds`: per stance `fist` = where the right fist should be (m; -x = his right, +z = ahead), `chest` = how far the chest turns (minus = to his right), `support` = the front grip, metres ahead of the fist, `loose` = how freely each may move. Start with the fist about .15 below the shoulder joint.
+2. `bash tools/stocky/build.sh <id>`. Read the numbers: `deepest point left` under 4 cm is fine for a quick move. In a hold: `gun_in`, `R_in`, `L_in` near 0 or below, `left_off` under 3, `cost` under 20, no `odd` over 4 (= a joint bent further than in any of the clips). Too high = move `fist` lower or further out, turn the chest more, bring `support` closer.
+3. `python tools/stocky/bodyfile.py <id> /tmp/stocky_<id>/solved.glb models/characters/<id>_body.json` for the hands-on system.
+4. A line in `STOCKY.rows` in `src/07h_stocky.js`, then look at it in the game, play camera first. `tools/stocky/audit.py` gives the before table.
+The arms' reach decides what is possible: Santa's is 40 cm, so a front grip sits at most 24 cm ahead of the trigger hand, and big guns go on the one-hand hip carry.

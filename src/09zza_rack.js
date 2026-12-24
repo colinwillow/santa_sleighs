@@ -5,7 +5,7 @@
 const RACKW = {
   orn: { key: 'rifle', id: 'ornament', ls: 'santa.niceorn', name: 'ORNAMENT', ammo: 'BAUBLES', icon: 'orn', label: 'ORNAMENT LAUNCHER', off: 'the sniper rifle', size: 1.4, hip: true, cap: 4, len: 2.1, eq: 'eq_heavy',
     gun: { cd: .72, dmg: 2, speed: 22, spread: 0, kick: .9, assistK: .8, life: 3 }, r: .17, grav: 14, far: 24, near: 11 },
-  candy: { key: 'rifle_auto', id: 'shotgun', ls: 'santa.nicecandy', name: 'CANDY GUN', ammo: 'MINTS', icon: 'candy', label: 'CANDY GUN', off: 'the auto rifle', size: 1.18, hip: false, cap: 24, len: 2, eq: 'eq_rifle',
+  candy: { key: 'rifle_auto', id: 'shotgun', ls: 'santa.nicecandy', name: 'CANDY GUN', ammo: 'MINTS', icon: 'candy', label: 'CANDY GUN', off: 'the auto rifle', size: 1.12, hip: false, cap: 24, len: 2, eq: 'eq_rifle',
     gun: { cd: .15, dmg: 1.05, speed: 46, spread: .03, vol: .5, kick: .5, assistK: .6, life: .9 }, r: .15 } };
 const RACKB = { balls: [], mints: [], geo: null, mat: null, pool: [], n: { balls: 0, lands: 0, mints: 0, bursts: 0 }, kinds: ['red', 'green', 'gold', 'blue'] };
 const _rkV = new THREE.Vector3(), _rkD = new THREE.Vector3();

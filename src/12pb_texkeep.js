@@ -2,7 +2,7 @@
 // Everything ever drawn stayed uploaded: the menu's plates in play, the skates' sheets while nobody skates. Over TKEEP.mb the pictures that have gone longest without being drawn are let go; three
 // uploads one again by itself the moment something draws it. Only plain pictures (an image, a canvas, a bitmap) that are still there to read; never a render target, an array, a skeleton, a shadow.
 // Phones only (MEMSAFE.low). Options PERFORMANCE: TEXTURE KEEPER (santa.tkeep). The numbers: JAX.tkeep
-const TKEEP = { on: (() => { try { const v = localStorage.getItem('santa.tkeep'); return v === null ? MEMSAFE.low : v === '1'; } catch (e) { return false; } })(), mb: 100, idle: 15, every: 2, per: 6, t: 0, n: 0, back: 0, freed: 0, unit: 0, units: {}, place: new WeakSet(), used: new WeakMap(), again: new WeakMap(), all: new Set() };
+const TKEEP = { on: (() => { try { const v = localStorage.getItem('santa.tkeep'); return v === null ? MEMSAFE.low : v === '1'; } catch (e) { return false; } })(), mb: 100, idle: 15, every: 2, per: 10, t: 0, n: 0, back: 0, freed: 0, unit: 0, units: {}, place: new WeakSet(), used: new WeakMap(), again: new WeakMap(), all: new Set() };
 { const gl = renderer.getContext(), at = gl.activeTexture, bt = gl.bindTexture; gl.activeTexture = function (u) { TKEEP.unit = u; return at.call(gl, u); };
   gl.bindTexture = function (t, x) { if (x && (t === 3553 || t === 35866)) { TKEEP.units[t === 3553 ? TKEEP.unit : TKEEP.unit + 'a'] = x; TKEEP.used.set(x, TKEEP.t); } return bt.call(gl, t, x); }; }
 /* which three texture owns an upload: told by three itself when it uploads */

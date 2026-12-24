@@ -80,3 +80,6 @@ An iPhone kills a tab that holds too many pictures. Goal on phones (LOW): **unde
 
 About 10 MB of the first line is the counter itself: it counted smaller levels for targets that have none. The rest is really freed: the first sky light nobody released (6 MB), the title's studio light at 64 px, the menu's plates, sheets of effects not in use.
 Still big and always there: `house_gc` layers 9 MB (12n), new houses 8 + 6.7 MB, sky cube 6 to 8 MB, sky light 6 MB.
+
+## Two games talking to each other (Dec 24)
+`node tools/places_mp.mjs [folder]` (about 8 minutes) starts two games in one room through a relay inside the test. PASS on build 292: they see each other in the street and in a place; two drillers stand in the same spot in both games; somebody who comes later gets the switches already pressed; switches from both add up and the place is solved in both; one leaves, the other stays; no errors. Not covered: the real server, a bad connection, phones.

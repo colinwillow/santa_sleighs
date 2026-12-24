@@ -37,6 +37,16 @@ Pale boards with raised nails creak; rugs, hearth and dark boards don't. Straigh
 The oven stands open with a burnt tray in it and is the only big light; shut it (OVEN) and the room falls into moonlight. The dough got out of its bowl: it breathes, and when poked it swells and burps. Four towers of pans fall when bumped (or run past). Five gingerbread men flee over the stool, through the flour and into a mouse hole when you come near. Tipped tiles clack. The owl jar's eyes are the noise meter. The way in is the oven.
 Not built: the wall round the mouse hole is marked as a `mouth` but does not break yet.
 
+## CHRISTMAS EVE DINNER, the idea (live: the third house)
+Kitchen and dining room under one roof, 16 x 13 m, the living room's shell and hearth so the chimney trip fits it (`_lib/hearth.js` is shared by both). 114k triangles with 85k of them outlined, 4 draws, about 2.5 MB of textures of its own on LOW.
+- FILL: one small parcel hops out of the fire onto every plate. Take the long table or the worktable and everything on it comes down.
+- **The secret**: the low cupboard beside the front door has a light in the crack. Stand near it slowly while the house is quiet: its doors open, the mice have Christmas too (+25 cookies, once). Noise shuts it. Table `MOUSE`.
+- **The cook** (`_lib/cook.js`, tables `COOK` there and `EAR` in the room): a gingerbread man asleep in front of the cooling cookies, a bubble at his nose. TAKE = one cookie (+4 cookies, a crunch). He has an ear of his own, only for noise close to him; at .62 one look, at 1 he jumps down and bangs a pan three times, which wakes the house unless he is hit first (crumbs). About four quick bites are safe, his ear calms by .09 a second. Alarm, cook and cookies are per phone; only the house waking is shared.
+- Frost ferns on every window of every room (`nightPane` in light.js, no texture).
+- `spots.seats` = seven seats (height, turn) for Colin's family. Alarm: 10 s to get out, as in the living room.
+- Game (`05zz_chimhouse.js`): `CHHT.dinner`, `chhDinner`, house `CHH.A[2]` (`own: true`), room 30 m over the other one; `JAX.chh.dinner()` = onto its roof. Heroes are lit once and follow `CHH.light.u` = the room they are in (`actorLight` `share.room`). Another room under a chimney: `make({ room: itsMake })` in chimney/index.js.
+- `_lib/tableware.js`: table, chairs, high chair, places, goose, pudding, pie, candelabra, cooling cookies, kettle, candle wheel, pantry, pegs, shelf, mousehouse. Props: int-feasttable, -mousehouse, -coolingrack, -cartwheel, -pantry.
+
 ## THE ATTIC, the idea
 One storm lantern stands on the floor at the back. Nine wooden soldiers march round a drumming bear, and their shadows walk as giants across the far gable. Stand in their way or make a noise: they stop, turn their heads and salute. When the house wakes, everybody falls down and plays dead until the hatch shuts again. Jack is the alarm: he pops when you pass faster than 1.2 m/s, creep and he stays shut. Run into a soldier and he falls over. The way in is the soot door in the chimney stack.
 
@@ -102,9 +112,15 @@ Colin: "a grappling hook where the line is Christmas lights". The thing: `pieces
 - The finder feels the ground outwards along seven bearings, one a frame (about 0.4 ms headless): first edge 2.1 to 13 m up, or level with a gap between = a swing. Needs free sight and room to stand.
 - Off while he carries something (`HANDS.carrying`), rides, is down, or is indoors. The string hangs for 9 s; online the others see it (`grp` event).
 - LESSON: anything drawn in world metres from a root at 0, 0, 0 is hidden by the far cull (12f) unless its geometry carries city-sized bounds.
-- NOT there yet: allies riding the hanging string, hooking small enemies, trees and chimneys as their own targets.
+- ENEMIES (`GRPT.foe`): one straight ahead, nearer than the roof, 4 to 15 m off gets the star instead (red), never while he looks up. Small = reeled to his feet, wrapped in the lit string and dazed for 2.2 s (`G.dorm`, so he can grab it). Big (over 2.3 m or wide), or moved by another phone = Santa flies to it and kicks. The star's touch area is 68 px, drawn 46.
+- NOT there yet: allies riding the hanging string, trees and chimneys as their own targets.
 
 ## THE CRACKER JUMP (Dec 24, live + showroom move CRACKER in `int-grapple`)
 `_lib/cracker.js` (two torn halves, four paper crowns, a twist of streamers, confetti), in the game a thing of THE SACK's wheel (`skAdd('cracker')`, 12q; also lies in the streets, odds 2). Numbers: `CRKT` in 05zzb_grapple.
 - With a roof edge in view (the same finder as the grapple) the leap is worked out so that he lands on it; else 6.2 m up and a little forwards. Jump, or the stick when there is no roof, gives him back his own air control.
 - The stocking glider was dropped: holding jump in the air belongs to THE SACK's bag float.
+
+## THE END OF THE NASTY TREE (Dec 24, live)
+Table `NAUGHTY.cure`. He falls, 16 baubles (LOW 9) burst off and roll about, the presents that are left shut their mouths, a gold star climbs round him while he stands up, and the light goes from green to warm (`tone(k)` in living/index.js). `warmWindows(parts)` in `_lib/cottage.js` repaints the green window and lantern colours of a built house; from then on that house is an ordinary nice one (`CHH.A[i].cured`, map star gold).
+- GREEN / WARM WINDOWS, for anybody: `GLOW` in `_lib/cottage.js` = warm 0xffb455, bad 0x8dff5a, lanterns 0xffb040 / 0x86ff48. Flat panes of plaster texture, lit .75 (they shine by themselves, no lamp, no glow disc); nothing else on the house changes.
+- TEXTURE MEMORY on LOW: 18.4 MB before, 6.4 MB now, room and both houses together (`sheet_low.webp`, half size). Render targets not counted. The texture keeper (12pb_texkeep) was on in the test, nothing of ours went black.

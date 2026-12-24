@@ -115,14 +115,14 @@
     ],
     "box": [
      [
-      -0.24,
-      -0.05,
-      -0.045
+      -0.3,
+      -0.08,
+      -0.05
      ],
      [
-      0.75,
+      1.0,
       0.2,
-      0.045
+      0.05
      ]
     ],
     "support": [
@@ -130,19 +130,19 @@
      0.01,
      0
     ],
-    "chest": -52,
+    "chest": -66,
     "fist": [
-     -0.37,
-     1.08,
-     0.16
+     -0.44,
+     0.98,
+     0.06
     ],
     "fingers": {
-     "Left": "katana_idle"
+     "Left": "grip"
     },
-    "elbow": 0.13,
+    "elbow": 0.06,
     "loose": [
+     0.025,
      0.04,
-     0.06,
      0.08
     ]
    },
@@ -176,7 +176,7 @@
      0.16
     ],
     "fingers": {
-     "Left": "katana_idle"
+     "Left": "grip"
     },
     "elbow": 0.09,
     "loose": [
@@ -217,6 +217,438 @@
     ],
     "fingers": {}
    }
-  }
+  },
+  "life": [
+   {
+    "name": "life_belly",
+    "parent": "Spine",
+    "at": [
+     0,
+     0.92,
+     0.12
+    ],
+    "from": [
+     "Hips",
+     "Spine",
+     "Spine1"
+    ],
+    "max": 0.49,
+    "ball": [
+     0,
+     0.92,
+     0.3,
+     0.42,
+     0.3,
+     0.42
+    ]
+   },
+   {
+    "name": "life_beard_1",
+    "parent": "Head",
+    "at": [
+     0,
+     1.31,
+     0.16
+    ],
+    "from": [
+     "Head"
+    ],
+    "max": 0.95,
+    "down": [
+     1.32,
+     1.2,
+     0.04,
+     0.16
+    ]
+   },
+   {
+    "name": "life_beard_2",
+    "parent": "life_beard_1",
+    "at": [
+     0,
+     1.19,
+     0.27
+    ],
+    "from": [
+     "Head",
+     "life_beard_1"
+    ],
+    "max": 0.8,
+    "down": [
+     1.2,
+     1.08,
+     0.1,
+     0.18
+    ]
+   }
+  ]
+ },
+ "elf_red": {
+  "file": "models/characters/elf_red.glb",
+  "out": "models/characters/elf_red_stocky.glb",
+  "weights": null,
+  "solve": {},
+  "keep": [
+   "walk",
+   "calm",
+   "fall",
+   "pose_rifle",
+   "pose_pistol",
+   "pose_rpg"
+  ],
+  "loop": [
+   "idle",
+   "idle2",
+   "jog",
+   "legs_f",
+   "legs_b",
+   "legs_l",
+   "legs_r",
+   "run_f",
+   "run_fl",
+   "run_fr",
+   "run_l",
+   "run_r",
+   "run_b",
+   "run_bl",
+   "run_br",
+   "p_idle",
+   "p_run",
+   "p_runb",
+   "p_strl",
+   "p_strr",
+   "float",
+   "float_back",
+   "float_belly",
+   "katana_idle"
+  ],
+  "clips": {},
+  "stand": [
+   "calm",
+   0
+  ],
+  "poses": [
+   "models/characters/elf_red_poses.glb",
+   "models/characters/elf_red_stocky_poses.glb"
+  ],
+  "holds": {
+   "pose_rifle": {
+    "bar": [
+     -0.93,
+     0.36,
+     0
+    ],
+    "box": [
+     [
+      -0.3,
+      -0.08,
+      -0.05
+     ],
+     [
+      1.0,
+      0.2,
+      0.05
+     ]
+    ],
+    "support": [
+     0.21,
+     0.01,
+     0
+    ],
+    "chest": -52,
+    "fist": [
+     -0.3,
+     1.02,
+     0.14
+    ],
+    "fingers": {
+     "Left": "grip"
+    },
+    "elbow": 0.06,
+    "loose": [
+     0.05,
+     0.06,
+     0.08
+    ]
+   },
+   "pose_rpg": {
+    "bar": [
+     -0.82,
+     0.57,
+     0
+    ],
+    "box": [
+     [
+      -0.38,
+      0.02,
+      -0.07
+     ],
+     [
+      0.45,
+      0.18,
+      0.07
+     ]
+    ],
+    "support": [
+     0.24,
+     0.04,
+     0.02
+    ],
+    "chest": -48,
+    "fist": [
+     -0.27,
+     1.13,
+     0.14
+    ],
+    "fingers": {
+     "Left": "grip"
+    },
+    "elbow": 0.09,
+    "loose": [
+     0.04,
+     0.06,
+     0.08
+    ],
+    "elbowk": 60
+   },
+   "pose_pistol": {
+    "bar": [
+     -0.9435,
+     0.3312,
+     0
+    ],
+    "box": [
+     [
+      -0.05,
+      -0.05,
+      -0.02
+     ],
+     [
+      0.24,
+      0.1,
+      0.02
+     ]
+    ],
+    "chest": -22,
+    "fist": [
+     -0.2,
+     1.12,
+     0.36
+    ],
+    "left": [
+     0.32,
+     0.82,
+     0.1
+    ],
+    "fingers": {}
+   }
+  },
+  "life": [
+   {
+    "name": "life_hair",
+    "parent": "Head",
+    "at": [
+     0,
+     1.36,
+     0
+    ],
+    "from": [
+     "Head"
+    ],
+    "max": 0.9,
+    "out": [
+     0,
+     0,
+     0.17,
+     0.34,
+     0.16,
+     0.04
+    ]
+   }
+  ]
+ },
+ "elf_brown": {
+  "file": "models/characters/elf_brown.glb",
+  "out": "models/characters/elf_brown_stocky.glb",
+  "weights": null,
+  "solve": {},
+  "keep": [
+   "walk",
+   "calm",
+   "fall",
+   "pose_rifle",
+   "pose_pistol",
+   "pose_rpg"
+  ],
+  "loop": [
+   "idle",
+   "idle2",
+   "jog",
+   "legs_f",
+   "legs_b",
+   "legs_l",
+   "legs_r",
+   "run_f",
+   "run_fl",
+   "run_fr",
+   "run_l",
+   "run_r",
+   "run_b",
+   "run_bl",
+   "run_br",
+   "p_idle",
+   "p_run",
+   "p_runb",
+   "p_strl",
+   "p_strr",
+   "float",
+   "float_back",
+   "float_belly",
+   "katana_idle"
+  ],
+  "clips": {},
+  "stand": [
+   "calm",
+   0
+  ],
+  "poses": [
+   "models/characters/elf_brown_poses.glb",
+   "models/characters/elf_brown_stocky_poses.glb"
+  ],
+  "holds": {
+   "pose_rifle": {
+    "bar": [
+     -0.93,
+     0.36,
+     0
+    ],
+    "box": [
+     [
+      -0.3,
+      -0.08,
+      -0.05
+     ],
+     [
+      1.0,
+      0.2,
+      0.05
+     ]
+    ],
+    "support": [
+     0.21,
+     0.01,
+     0
+    ],
+    "chest": -58,
+    "fist": [
+     -0.32,
+     0.84,
+     0.1
+    ],
+    "fingers": {
+     "Left": "grip"
+    },
+    "elbow": 0.06,
+    "loose": [
+     0.05,
+     0.06,
+     0.08
+    ]
+   },
+   "pose_rpg": {
+    "bar": [
+     -0.82,
+     0.57,
+     0
+    ],
+    "box": [
+     [
+      -0.38,
+      0.02,
+      -0.06
+     ],
+     [
+      0.45,
+      0.16,
+      0.06
+     ]
+    ],
+    "support": [
+     0.24,
+     0.04,
+     0.02
+    ],
+    "chest": -60,
+    "fist": [
+     -0.34,
+     0.86,
+     0.1
+    ],
+    "fingers": {
+     "Left": "grip"
+    },
+    "elbow": 0.09,
+    "loose": [
+     0.04,
+     0.06,
+     0.08
+    ],
+    "elbowk": 60
+   },
+   "pose_pistol": {
+    "bar": [
+     -0.9435,
+     0.3312,
+     0
+    ],
+    "box": [
+     [
+      -0.05,
+      -0.05,
+      -0.02
+     ],
+     [
+      0.24,
+      0.1,
+      0.02
+     ]
+    ],
+    "chest": -22,
+    "fist": [
+     -0.22,
+     0.98,
+     0.28
+    ],
+    "left": [
+     0.32,
+     0.74,
+     0.08
+    ],
+    "fingers": {}
+   }
+  },
+  "life": [
+   {
+    "name": "life_hair",
+    "parent": "Head",
+    "at": [
+     0,
+     1.38,
+     0
+    ],
+    "from": [
+     "Head"
+    ],
+    "max": 0.9,
+    "out": [
+     0,
+     0,
+     0.16,
+     0.28,
+     0.14,
+     0.02
+    ]
+   }
+  ]
  }
 }
