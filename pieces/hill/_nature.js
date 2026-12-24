@@ -7,7 +7,7 @@ const V3 = THREE.Vector3, TAU = Math.PI * 2;
 /* ---- the painted surfaces: eight seamless tiles in ONE array texture, so any mix of them is one draw */
 let artP = null; const uA = { value: null };
 export function art() { return artP ??= (async () => {
-  const names = Object.keys(L), N = 512, px = new Uint8Array(N * N * 4 * names.length), cv = document.createElement('canvas'); cv.width = cv.height = N; const cx = cv.getContext('2d', { willReadFrequently: true });
+  const names = Object.keys(L), N = globalThis.JAX?.MEMSAFE?.low ? 256 : 512, px = new Uint8Array(N * N * 4 * names.length), cv = document.createElement('canvas'); cv.width = cv.height = N; const cx = cv.getContext('2d', { willReadFrequently: true });
   const im = await Promise.all(names.map(n => new Promise((k, no) => { const i = new Image(); i.onload = () => k(i); i.onerror = () => no(new Error('no tile ' + n)); i.src = new URL(`./_art/${n}.webp`, import.meta.url).href; })));
   im.forEach((i, k) => { cx.setTransform(1, 0, 0, -1, 0, N); cx.drawImage(i, 0, 0, N, N); px.set(cx.getImageData(0, 0, N, N).data, k * N * N * 4); });
   const t = new THREE.DataArrayTexture(px, N, N, names.length); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; uA.value = t; return t; })(); }
