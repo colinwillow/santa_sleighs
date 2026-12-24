@@ -67,7 +67,7 @@ export class Parts {
     const p = { name, at, ry, hp, hp0: hp, stuff, solid, side, M: new M4().compose(new V3(...at), new Q4().setFromEuler(new EU(rx, ry, rz, 'YXZ')), new V3(scale, scale, scale)), scale, parts: [], wob: 0, wt: 0, wx: 0, wz: 0, broken: false, live: false };
     this.props.push(p); this.cp = p; this.side = side; this.part(); return p; }
   /* a part of the current prop. pivot null = its middle. cast: throws a shadow from the fire. ink: outlined. loose: comes off when the prop breaks */
-  part(pivot = null, { cast = true, ink = true, name = null, sway = 0, loose = true } = {}) { const p = { i: this.parts.length, prop: this.cp, pivot, cast, ink, name, sway, loose, side: this.side, n: 0 }; this.parts.push(p); this.cp.parts.push(p); this.cur = p; return p; }
+  part(pivot = null, { cast = true, ink = true, name = null, sway = 0, loose = true } = {}) { chunk.lite = this.low; const p = { i: this.parts.length, prop: this.cp, pivot, cast, ink, name, sway, loose, side: this.side, n: 0 }; this.parts.push(p); this.cp.parts.push(p); this.cur = p; return p; }
   /* one shape. cell = S.x; tint = hex; uv: 'box' (by metres), 'face' (whole picture on every side), 'own' (the geometry's uv), 'flat' (seen from above) */
   add(geo, cell, tint = 0xffffff, { at = [0, 0, 0], rot = [0, 0, 0], scale = 1, uv = 'box', du = .45, dv = .8, rep = [1, 1], lit = 0, spec = 0, tw = 0, sway = this.cur.sway, r = this.R, flat = false, turn = false, fine = false } = {}) {
     let g = geo.index ? geo.toNonIndexed() : geo; const own = g.attributes.uv, n = g.attributes.position.count, sc = scale.length ? scale : [scale, scale, scale];
