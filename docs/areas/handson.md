@@ -28,8 +28,22 @@ Kick: planted foot slides 0 cm; boot to spot: crate 3 cm, bauble 2.5 cm, door ab
 - Elves reach the floor a little late (see above). The door kick should come closer.
 - Kicking with full arms is switched off. Dragging backwards is only a push in reverse.
 - The shoulder carry is not built. Sounds are the game's recordings, not listened to in this room.
-- Not checked on a phone, nor frame rate.
+- Not checked on a phone.
 
-## Next: the live game
-Own part `src/12pb_hands.js` after `12pa_places`, own switch, small hooks: presents, crates, ornament balls, snowballs, doors. In co-op the host decides who holds what.
-The grenade button belongs to THE SACK: agree on the slot first. Belly and rig belong to STOCKY BODIES: `Body.clear()` is the only place that reads the belly.
+## In the live game: `src/12pb_hands.js` (default ON)
+Sheet: `6_live_game.jpg`. Same `_lib`, no second system. Loose presents, parcels, baubles, snowballs, snow boulders, crates and candy canes lie by the start and in about 4 of 10
+city cells (24 m); all numbers in the `HND` table. Broken ones come back after 45 s.
+- **Prompt**: one glass button in the DELIVER slot, only when something is in reach (moves up when DELIVER shows). GRAB, then PUT DOWN; dragged = aim. E on a keyboard, X held on a pad.
+- **Throw**: hands full = the right stick aims with the grenade's arc and ring, letting go throws, back to the middle = no throw. A swipe tosses at the nearest enemy (with a cane: swings).
+- **Kick**: the melee swipe, when a loose thing is right in front and no enemy is within 2.4 m. Switch in PLAYER & MOVES: melee swipe or prompt button (`santa.hands.kick`). All off: `santa.hands`.
+- The gun is holstered while his hands are busy and comes back after. A knock-down, roll, slide or grenade drops the thing.
+- Thrown things hurt enemies, props and barrels. A thrown present that lands at a safe house's door is delivered (`dvLand`).
+- **Co-op**: things have the same id on every phone; event `hn` (g grab, t let go, b broken, x refused), pose data `x.hn`. Two grab at once: the host refuses the second.
+
+Checked headless with synthetic touches: grab, aim, throw (kills a snowman), kick, swipe toss, put down, knock-down. Red elf: palms 0 cm off all six things while running.
+About .5 ms a frame with 14 things (desktop CPU). Co-op only with made-up messages, never two real phones. Not checked: real phone, sounds, brown elf in the game.
+
+## Next
+- Doors: the city has none that open, so there is nothing to kick yet; only the test room has one. Places (the arch) have no loose things.
+- Enemies: pick up the mouse, the driller's key, the snowman's arm work in the test room only.
+- `Body` is measured once per character: if STOCKY BODY becomes the default, check the holds again.
