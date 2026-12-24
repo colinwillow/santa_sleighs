@@ -18,7 +18,7 @@ function advBurst(R) { const O = R.org, p = R.m.position.clone(), q0 = STY.quiet
   for (let i = 0; i < 8; i++) spawnDebris(p.x, p.y, p.z, rand(-5, 5), rand(3, 8), rand(-5, 5), B[i & 1], rand(.07, .18), rand(1.2, 2), k === 'robin' ? 5 : 13); for (let i = 0; i < 3; i++) puff(p.clone(), new THREE.Vector3(rand(-2, 2), rand(0, 2), rand(-2, 2)), rand(.4, .65), .2, .7, 0xffffff, 0xb9c4ea, false, .8, 3); }
 function advUse(on) { const g = 'homing', H = HOMING; if (!ADV.old) ADV.old = { n: H.n, gap: H.gap, cd: H.cd, R: H.R, power: H.power, ammo: AMMO_NAME[g], len: AR.len[g] }; const O = ADV.old; NICEADV = on; for (const k of ['n', 'gap', 'cd', 'R', 'power']) H[k] = on ? ADV[k] : O[k]; H.queue.length = 0; AMMO_NAME[g] = on ? 'ADVENT' : O.ammo;
   ORG.L.also = on ? null : 'homing'; if (!on) { if (ORG.L.on) LONG[g] = ORG.L.long; else if (ORG.old && ORG.old.h) LONG[g] = ORG.old.h; } GB.gunName[g] = on ? 'ADVENT CALENDAR' : ORG.L.on ? 'ORGAN SEEKERS' : ORG.old ? ORG.old.nh : 'SEEKER'; niceIcon(g, on ? 'advent' : ORG.L.on ? 'organ2' : '');
-  if (on && !ADV.geo) { ADV.geo = ADV.L.piece.gifts(); ADV.mat = new THREE.MeshBasicMaterial({ vertexColors: true }); const w = advMesh('robin'); w.position.set(0, -60, 0); scene.add(w); } }
+  if (on && !ADV.geo) { ADV.geo = ADV.L.piece.gifts(); ADV.mat = new THREE.MeshBasicMaterial({ vertexColors: true }); const w = advMesh('robin'); w.position.set(0, -60, 0); w.userData.warmOnly = 1; scene.add(w); } }
 ADV.L = niceLong('homing', 'advent', advUse); ADV.L.fold = ADV.L.hip = true; ADV.L.size = ADV.size;
 setTimeout(() => {
   const err = (w, e) => { if (!ADV.err) { ADV.err = 1; console.warn('[nice advent] ' + w, e); } }, go = on => ADV.L.use(on).catch(e => { err('the seekers instead', e); ADV.on = false; });
