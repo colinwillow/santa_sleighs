@@ -131,3 +131,11 @@ Hook + HANDS ON (checked in the headless game): the enemy lands 1.12 m in front 
 ## NEXT: SANTA'S OWN WORKSHOP (plan only, Dec 24)
 Picture: `images/reference/interiors/workshop.webp`, with the floor plan in `images/feedback/push/interiors/int-workshop-plan.jpg`. 18 x 12 m. Spots, each with one glass button when he stands there: GUN WALL (owned guns on pegs, the others as painted outlines), MAP TABLE (the valley as a model with three markers: THE ROUND, SLED RACE, LIGHTS OUT), SLEIGH on rails before the big doors (GO), TROPHY SHELF (12 places), fire + chair, letters, bunk. A room first; whether it ever replaces the hero screen is Colin's decision.
 Memory: inside a chimney room the texture keeper lets the street's pictures go after 4 s (`CHHT.idle`): 126 MB on entering, 99 after about 25 s, 117 back outside (headless, LOW).
+
+## SANTA'S OWN WORKSHOP, first playable (Dec 24, ~04:30)
+Piece `int-workshop`, in the game a place behind the arch (first row of `PLACES`), its buttons in `src/05zzc_workshop.js`. 58k triangles + 36k ink on HIGH, 9 draws.
+- Works: big doors on the snowy valley (`_lib/valley.js`, 2 draws, no picture), map table with three medals (`_lib/workware.js`): stand at one, the glass button names it, the model plays a little scene, the game starts.
+  present = THE ROUND, sledge = the race page, moon = Lights Out page. The war sleigh waits on rails: GO opens the doors and it runs out, then he stands in THE ROUND's street.
+- Seen in the headless game: ROUND, and GO's run; RACE and LIGHTS only up to the event that opens their page. Not checked: a phone, sound, two players.
+- Next: the gun wall, 12 trophies, build news in the letters basket. The peg wall, the shelf and the basket stand there empty.
+- Chimney ride: while he is on the way down, pictures unused for .6 s go (`CHHT.rideIdle`), looked at every .3 s. Not measured yet.

@@ -4,12 +4,13 @@
 // Co-op: every place has its own height, so two people in the same place see each other; switches and hits are told to the others and replayed for who comes later. Doc: docs/areas/integration.md.
 /* strict: a shot counts only near a switch or on a crate (the piece's own hit() would answer any stray shot). foes: tin drillers that come in after a while. ask(piece): done when true; without it the present decides */
 const PLACES = [
+  { id: 'int-workshop', g: 'HOME', name: "SANTA'S OWN WORKSHOP", dim: .8, spawn: [5.4, 0, 2.6], sub: 'THE MEDALS ON THE TABLE START THE GAMES', done: '', ask: () => false },
   { id: 'oldtown-market', g: 'OLD TOWN', name: 'THE CHRISTMAS MARKET', sub: 'FIND THE FOUR SWITCHES', done: 'THE MARKET IS AWAKE', strict: 1, foes: 2, after: 2, spawn: [6, 0, 9.4], ask: A => A.state().wake >= 1 },
   { id: 'oldtown-toy-alley', g: 'OLD TOWN', name: 'THE TOY SHOP ALLEY', dim: .74, sub: 'THE WINDOW IS WATCHING: STAY OUT OF ITS LIGHT', done: 'THE PARCELS ARE YOURS', strict: 1, foes: 2, ask: A => A.state().given > 0 },
   { id: 'oldtown-clock-steps', g: 'OLD TOWN', name: 'THE CLOCK TOWER', spawn: [3, 0, 7.4], sub: 'SOMETHING JAMS THE GEARS UP THERE', done: 'THE CLOCK STRIKES TWELVE', foes: 2 },
   { id: 'oldtown-tram-stop', g: 'OLD TOWN', name: 'THE TRAM STOP', spawn: [-5.4, 0, 7.6], sub: 'ITS POLE IS OFF THE WIRE', done: 'ALL ABOARD', foes: 2, ask: (A, p) => A.state().on && Math.abs(p[0] - A.ride.x) < 4.5 && Math.abs(p[2]) < 1.5 && p[1] > .3 },
   { id: 'layout-roads-oldtown', snow: 6, dim: .6, g: 'STREETS', name: 'OLD TOWN STREET', sub: 'A PRESENT WAITS AT THE SNOW SLIDE', done: 'THE STREET IS YOURS', foes: 2 },
-  { id: 'layout-roads-suburb', g: 'STREETS', name: 'SUBURB STREET', sub: 'FOLLOW THE ARROW', done: 'THE STREET IS YOURS', dim: .6, ask: A => !!(A.round && A.round.won) },
+  { id: 'layout-roads-suburb', g: 'STREETS', name: 'SUBURB STREET', sub: '', done: 'THE STREET IS YOURS', dim: .6, ask: A => !!(A.round && A.round.won) },
   { id: 'layout-roads-hairpin', snow: 6, sloping: true, dim: .6, g: 'STREETS', name: 'THE HAIRPIN', sub: 'DOWN THE HILL, ROUND THE BEND', done: 'THE STREET IS YOURS', foes: 2 },
   { id: 'suburbs-dead-end', g: 'SUBURBS', name: 'THE DEAD END', sub: 'A SLED WAITS ON THE ROOF', done: 'A PRESENT FOR YOU', foes: 2 },
   { id: 'suburbs-back-gardens', snow: 2, g: 'SUBURBS', name: 'THE BACK GARDENS', sub: 'IT HEARS YOU', done: 'A PRESENT FOR YOU' },
