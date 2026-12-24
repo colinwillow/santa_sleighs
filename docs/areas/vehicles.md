@@ -7,7 +7,7 @@ Frame as in `models/sleigh/SLEIGH.md`: nose +z, his left +x, runners on y 0. One
 | vehicle-warsleigh | 5.4 m, 1.9 wide (3.9 with wings out) | 12k | 4 to 5 | IDLE, FLY, BANK, BOOST, CLIMB AND DIVE, LAND, DROP, TAIL GUN, STAND UP, HURT, BREAK |
 | vehicle-coalcutter | 4.6 m | 11 to 12k | 5 | IDLE, FLY, BANK, BOOST, LAND, DROP COAL, HARPOON, STOKE, FREE THE PRESENTS, HURT, BREAK |
 | vehicle-reindeer | 2.6 m, 3.4 with antlers | 10k | 3 | IDLE, WALK, TROT, GALLOP, CHARGE, ANTLERS, LEAP, KICK, REAR UP, FLY, HURT, BREAK |
-| vehicle-transformer (wip) | 5.5 m closed, about 6 m span flying | 17.8k | 3 | ALL, SLEIGH, GUNSHIP, DRILL, BANK, SHOOT, DROP, STAND UP, HURT, BREAK |
+| vehicle-transformer (wip) | 5.5 m closed, about 6 m span flying | 19.6k | 3 | ALL, SLEIGH, GUNSHIP, DRILL, FORTRESS, BANK, SHOOT, DROP, STAND UP, HURT, BREAK |
 
 ## Shared: `_lib/craft.js`
 `Spring` (a joint with overshoot), `Tub` (hull from stations, with straps and rails that follow it), `bar`, `plate`, `gift`, `Fire` (painted rocket flames, no glow blend, one draw for all), `Loose` (a bone comes off, flies, bounces, lies there; `back()` puts it on again), `anchors`. Material and builder: `pieces/hill/_nature.js`.
@@ -71,14 +71,17 @@ Sheet from the real game: `images/feedback/push/vehicles/warsleigh_ingame.jpg`. 
 - Where it waits at the start (solo): ahead of him, to the right of the view (`wsPlace`). It used to be behind the camera, so an upright phone started inside the presents. Co-op spots unchanged.
 - Seen in both looks (NOW and PAINTED).
 
-- **Through the wall** (wsSmash in 05q_sleighwar.js, numbers in WARSL.smash): above 13 m/s with him at the reins it breaks what its hull is about to touch: block buildings (explodeCarve) and fracture houses (frxImpact, at most ten times a second). Each smash keeps 72 % of the speed and costs 1 health through the normal hit path (GOD MODE, on by default, blocks that; never his last one). During one move the hull ignores house boxes and chunks. A big enemy bounces it off. What cannot break (floating platforms, the ground) still wrecks it above JV.crashV. JAX.war.WARSL.what names what it crashed into.
+- **Through the wall** (wsSmash in 05q_sleighwar.js, numbers in WARSL.smash): above 13 m/s with him at the reins it breaks what its hull is about to touch: block buildings (explodeCarve) and fracture houses (frxImpact, at most ten times a second). Each smash keeps 72 % of the speed and costs 1 health through the normal hit path (GOD MODE, on by default, blocks that; never his last one). During one move the hull ignores house boxes and chunks. A big enemy bounces it off. What cannot break (platforms, concrete) throws it back and costs 2 health; it is a wreck only with 2 or less left, or when it hits the ground above JV.crashV. JAX.war.WARSL.what names what it crashed into.
 - Presents lowered .32 and his seat raised .12 so he shows from the waist up from behind.
 
 ## The transforming sleigh (`transformer/`, pictures `images/feedback/push/arsenal/sleigh_1..4`)
 Grown from the war sleigh: same hull, bench, runners, frame, `drive` input and anchor names. The shape follows the input, no button: ground = SLEIGH, `air: 1` = GUNSHIP, `boost` over .55 = DRILL (back under .35).
-Measured until every part is within 6 % of its place: to gunship .90 s, to drill .68, back .78, to sleigh .82.
+Measured until every part is within 6 % of its place: to gunship .53 s, back from drill .48, to sleigh .52 (TUNE.snap = spring stiffness, TUNE.quick = moments). Every change vents steam and sparks (vent).
 - **Sack**: two halves hinged on the rails, each carries a present cannon; an arm lifts the cannon out. An open sack also clears the view of Santa from behind.
 - **Wings**: lie flat on the hull, swing out round the front end and twist level; a flap slides back, a tip slides out. The trailing edge droops on purpose: the painted top then faces the chase camera. DRILL sweeps them back.
 - **Nose**: a pine cone of six hinged petals (the ram's horns ride on two of them) and a candy drill in three stages that slide out of each other. **Chimneys**: brick one and four organ pipes, upright on the snow, tipped back as rockets; in DRILL the pipes spread and their sleeves slide out.
 - Game side: `aim(yaw, pitch)`, `shoot(s)` -> `shot { from, dir, side }`, `drop()`, event `drill { on }`, anchors `cannon_L / R`, `drill`. `lose('L' | 'R')` takes a sack half with its cannon, `spill()` the presents.
-- Missing: the fortress, the live game, breaking walls with the drill. The tail gun is gone, the cannons replace it.
+- DRILL also turns the whole open flower (4.2 rad/s) and points the drill up .45 rad, so from behind the tip shows between the petals.
+- **In the live game** (05q_sleighwar.js, the default body): perf menu BIKE > SLEIGH BODY = TRANSFORMING / WAR / OLD, live, saved in santa.sleighbody. Air or firing = GUNSHIP, NOSE shots leave from the cannons. DRILL = flat out for .7 s without firing, or at once when a wall is .7 s away; the wall only counts above 16.5 m/s, stick forward, flying level, not sinking, not within 1.5 s of a drop, not on autopilot (WARSL.drill); firing shuts it. A bore keeps 94 % of the speed and costs no health; enemies take 6 instead of the ram's 3. Leaving, crash, damage, autopilot, co-op peers: the same hooks as the war sleigh.
+- **The moment** (wsClunk): recorded sounds the game already has: clang, imp_metal, fc_clink five times as a ratchet, fj_pfft as steam, gat_spinup for the drill. **Camera** (jvCamB wrap, WARSL.cam): slides 5.8 m aside and 3.2 m up while the drill is out; near a house it goes up over the roof (houses to 15 m) until he is past. Aim and steering keep the old direction.
+- Missing: the fortress in the game. No tail gun (SLEIGH GUNS: TURRET shows the old one). A house broken this way is sent to co-op players only as the existing blast / house events.

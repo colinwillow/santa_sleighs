@@ -1,0 +1,40 @@
+// THE CAP PISTOL: a toy for one fist. The barrel is a stick of peppermint, the hammer is a jingle bell, a roll of red paper caps feeds it. Left alone for a second it LOADS:
+// a party cracker jumps forward out of the collar and swells, and the next shot is a big one.
+// Frame: the right fist on the grip = the origin, the barrel along +z, up +y. The moving parts hang on their own bones (ham, crk, drum) so the game can take them as plain meshes: parts().
+import { THREE, span, settle, ease, clamp } from '../../_kit/kit.js';
+import { Rig, Swing, weapon } from '../_lib/rig.js';
+const LIFT = .3, FLOOR = -LIFT, BY = .078, Z0 = .04, ZB = .265, T = { draw: .7, stow: .6, fire: .32, load: .26 };
+
+export async function make(ctx = {}) {
+  const R = new Rig({ ...ctx, ink: .0034 }), W = !!ctx.world; R.bone('gun'); R.bone('ham', 'gun', [0, .1, -.028]); R.bone('crk', 'gun', [0, BY, .1]); R.bone('drum', 'gun', [0, .012, .14]); R.bone('trig', 'gun', [0, .032, .052]); R.bone('roll', 'gun', [.036, .09, .018]); R.bone('hang', 'gun', [0, -.07, -.03]);
+  const g = R.on('gun');
+  /* the grip: dark wood, brass butt, a wrap of rope */
+  g.box(.036, .125, .05, 'wood', { at: [0, -.012, -.006], rot: [.34, 0, 0], bevel: .012, tint: 1.2 }).box(.042, .02, .058, 'brass', { at: [0, -.074, -.028], rot: [.34, 0, 0], bevel: .006, tint: 1.25 }).box(.039, .016, .052, 'brass', { at: [0, .042, .012], rot: [.34, 0, 0], bevel: .005, tint: 1.1 });
+  /* the works: a fat red box with brass cheeks and a star */
+  g.box(.056, .062, .1, 'red', { at: [0, .078, .012], bevel: .012, tint: 1.25 }); for (const s of [1, -1]) g.star(.026, .01, 'brass', { at: [s * .03, .08, .012], rot: [0, s * Math.PI / 2, 0], tint: 1.6 });
+  g.cyl(.043, .043, .026, 'brass', { z: 1, at: [0, BY, .07], seg: 12, tint: 1.3 }).tube([[0, .05, .022], [0, .012, .03], [0, .002, .055], [0, .014, .078], [0, .05, .084]], .006, 'brass', { seg: 7, sides: 5, tint: 1.2 }); R.on('trig', 1.3).box(.01, .03, .01, 'bronze', { at: [0, -.012, 0], rot: [-.25, 0, 0] });
+  /* the barrel: one stick of peppermint in a brass collar */
+  g.candy(.029, .029, ZB - .07, { at: [0, BY, .07], n: 12, wide: 1, rows: 6, twist: .55 }).lathe([[.026, 0], [.038, .006], [.038, .03], [.031, .036]], 'brass', { z: 1, at: [0, BY, ZB - .03], seg: 11, tint: 1.35 }).cyl(.021, .021, .003, 'iron', { z: 1, at: [0, BY, ZB + .006], seg: 9, tint: .12, ink: false }).snow(.045, .07, .012, { at: [0, BY + .026, .15], seg: 9 }).box(.01, .018, .014, 'brass', { at: [0, BY + .036, ZB - .02], tint: 1.4 });
+  /* the caps: a roll of red paper on the side */
+  R.on('roll').cyl(.026, .026, .016, 'red', { rot: [0, 0, Math.PI / 2], seg: 11, tint: 1.35 }).cyl(.009, .009, .02, 'brass', { rot: [0, 0, Math.PI / 2], seg: 7, tint: 1.4 });
+  /* the hammer: a jingle bell on a bent neck */
+  R.on('ham').box(.013, .045, .012, 'iron', { at: [0, .012, -.006], rot: [-.35, 0, 0], tint: 1.3 }).ball(.027, 'brass', { at: [0, .046, -.018], seg: 10, rows: 7, tint: [1.65, 1.9, 1.6] }).ring(.0275, .0035, 'red', { at: [0, .046, -.018], rot: [Math.PI / 2, 0, 0], rows: 4, seg: 12, tint: 1.3 }).box(.034, .005, .005, 'iron', { at: [0, .046, -.045], tint: .3, bevel: 0, ink: false });
+  /* the cracker: green paper, two gold ties, frilled ends like a trumpet. It lives over the collar, small and pushed back */
+  const c = R.on('crk'); c.cyl(.052, .052, .1, 'green', { z: 1, at: [0, 0, .06], seg: 12, tint: 1.35 }).cyl(.0545, .0545, .02, 'brass', { z: 1, at: [0, 0, .06], seg: 12, tint: 1.5 }).lathe([[.052, .11], [.034, .122], [.036, .128], [.082, .185], [.088, .188], [.076, .18], [.03, .13]], 'candy', { z: 1, seg: 12, tint: 1.3 }).lathe([[.052, .01], [.036, 0], [.05, -.018], [.054, -.018], [.034, .002]], 'candy', { z: 1, seg: 12, tint: 1.3 }).ring(.036, .0065, 'brass', { at: [0, 0, .125], rows: 4, seg: 12, tint: 1.6 }).cyl(.031, .031, .003, 'iron', { z: 1, at: [0, 0, .134], seg: 9, tint: .12, ink: false });
+  for (const a of [.6, 2.7, 4.8]) c.star(.022, .01, 'cream', { at: [Math.sin(a) * .053, Math.cos(a) * .053, .087], rot: [-Math.PI / 2 + 0, 0, 0], tint: 1.4, ink: false });
+  /* the quick one's magazine: a roll of peppermints under the barrel (hidden on the single-shot pistol) */
+  R.on('drum').mint(.07, .05, { rot: [0, Math.PI / 2, 0], tint: 1.1 }).ring(.071, .008, 'brass', { rot: [0, Math.PI / 2, 0], rows: 4, seg: 14, tint: 1.4 }).cyl(.016, .016, .064, 'brass', { rot: [0, 0, Math.PI / 2], seg: 8, tint: 1.4 });
+  g.tube([[0, -.074, -.04], [0, -.095, -.045], [.004, -.105, -.03]], .004, 'rope', { seg: 5, sides: 4 }); R.on('hang').ball(.014, 'brass', { at: [.004, -.045, -.0], seg: 7, rows: 5, tint: 1.5 }); const swing = new Swing(R.by.hang, { k: 120, d: 2 });
+  await R.done(); const B = R.by; let load = 0, goal = 0, since = 0, fired = 9, big = 0, uzi = !!ctx.drum;
+  const me = weapon(ctx, R, { floor: FLOOR, lift: LIFT, size: .4, snowAt: [0, .12, .12], bells: [swing], moves: ['DRAW', 'IDLE', 'FIRE', 'BIG', 'STOW', 'CARRY'], bits: ['ham', 'crk', 'roll'], fx: { pepper: 2, puff: 8, starfire: 1, paper: 7, paper2: 7, paper3: 7, spark: 8 },
+    grip: { right: [0, 0, 0], line: [0, -.943, -.333], left: null, muzzle: [0, BY, ZB] },
+    play(m) { if (m === 'DRAW') load = goal = 0; if (m === 'CARRY' || m === 'STOW') goal = 0; if (m === 'FIRE') shoot(false); if (m === 'BIG') { goal = load = 1; } },
+    pose(dt, s) { const t = s.t, G = B.gun; since += dt; fired += dt; if (s.move === 'IDLE' && !W) goal = since > 1.3 ? 1 : 0; if (s.move === 'DRAW') { G.rotation.x += 6.28 * (1 - ease(span(t, 0, T.draw))); if (t > T.draw) s.go('IDLE'); } if (s.move === 'FIRE' && t > T.fire) s.go('IDLE'); if (s.move === 'BIG') { if (s.at(.34)) shoot(true); if (t > .9) s.go('IDLE'); }
+      const o0 = load; load = clamp(load + (goal > load ? dt / T.load : goal < load ? -dt / .1 : 0)); if (o0 < .9 && load >= .9) { s.cue('load'); s.kv -= .6; s.ring(14); } posed(B, load, fired, big); B.drum.scale.setScalar(uzi ? 1 : 1e-4); B.drum.rotation.x += Math.min(fired, .2) * 7; B.roll.rotation.x = Math.min(fired, .15) * 8; B.trig.rotation.x = .45 * Math.exp(-fired * 14); G.position.z -= s.kick * .35; G.rotation.x -= s.kick * 1.6; } });
+  /* where the hammer and the cracker stand: load 0..1, fired = seconds since the shot. Works on anything with .position .rotation .scale named ham and crk */
+  function posed(P, k, f, b) { const e = settle(clamp(k)), slam = 1 - ease(span(f, .05, .22)); P.ham.rotation.x = -.15 - .75 * e * (1 - slam) + .55 * slam; const w = b && f < .3 ? 1 : 0; P.crk.scale.setScalar(.66 + .5 * e + .5 * w * Math.exp(-f * 16)); P.crk.position.z = .1 + .13 * e; }
+  function shoot(B2) { const s = me.s, r = s.r, z = B2 ? ZB + .19 : ZB + .02; big = B2 ? 1 : 0; fired = since = 0; goal = 0; s.kv += B2 ? 6 : 3; s.cue(B2 ? 'bang' : 'shot'); s.ring(B2 ? 30 : 14); s.fx.emit('pepper', [0, BY, z], { life: B2 ? .14 : .09, size: B2 ? .42 : .2, rot: [0, 0, r() * 6] }); if (B2) { s.fx.emit('starfire', [0, BY, z], { life: .16, size: .34, rot: [0, 0, r() * 6] }); for (const n of ['paper', 'paper2', 'paper3']) for (let i = 0; i < 6; i++) s.fx.emit(n, [0, BY, z], { v: [(r() - .5) * 4, r() * 3, 3 + r() * 5], g: 4, drag: 2.4, life: .8 + r() * .5, size: .03, spin: [r() * 14, r() * 14, r() * 14] }); }
+    for (let i = 0; i < (B2 ? 4 : 1); i++) s.fx.emit('puff', [0, BY, z], { v: [(r() - .5) * 1.4, r() * .8, 1 + r() * 2], life: .4, size: B2 ? .07 : .035, grow: 1, drag: 4 }); }
+  /* for the game: the pistol as plain groups { gun, ham, crk, drum }, and the same pose function to move copies of them */
+  me.parts = () => { const out = {}, D = R.root, keep = n => { for (const q of ['ham', 'crk', 'drum']) { B[q].scale.setScalar(q === n ? 1 : 1e-5); } D.updateWorldMatrix(true, true); }; me.play('CARRY'); me.tick(.02); R.home(); for (const n of ['ham', 'crk', 'drum']) { keep(n); const o = new THREE.Group(); o.name = n; for (const m of R.freeze(n).turn) o.add(m); o.position.copy(B[n].position); out[n] = o; } keep(null); const G = new THREE.Group(); G.name = 'gun'; for (const m of R.freeze(null).still) G.add(m); out.gun = G; return out; };
+  me.pose = posed; Object.defineProperty(me, 'load', { get: () => load }); return me; }
