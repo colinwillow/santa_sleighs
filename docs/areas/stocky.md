@@ -59,3 +59,11 @@ Same command, no weight change. Red: 1.6 cm at worst left in any clip, nothing t
 - Feet: Santa's boots never come within 1.2 cm of each other in any clip. So no stride or stance change was made. Red elf: brief touches in run_fl, roll and flip.
 - Not done: belly / beard follow-through; the naughty weapons (they are not in the game yet, only in `pieces/`). Deepest arm moments left: katana_jump_attack 11 cm, slide, rescue_toss, up_back, slide_kick about 7. Brown elf's feet not measured. Never run on a phone.
 - Bodies must keep bone names, joints and rest pose: HANDS ON measures them at load. If a body goes live, tell them the build.
+
+## Life in the body (Dec 24)
+- Four extra joints, written into the finished files by `tools/stocky/life.py` (part of `build.sh`; rows `life` in `bodies.json`): `life_belly`, `life_beard_1` > `life_beard_2`, `life_hair` (elves: hair and ears). At rest nothing moves; old bone names, joints and rest pose are as before.
+- Springs: `LIFE.joints` in `src/07h_stocky.js`, run after the hat's chain (`clothTick`). Shaken by how the body changes speed, plus a push per shot (`P.recoil`) and per hit (`P.hitN`). Largest swing `max`; `back` keeps it off the body. Switch: perf LOOK, BELLY + BEARD SWING (`santa.life`).
+- The belly joint carries at most .49 of any point, so everything that measures "whose skin is this" still finds the hips.
+- His hat chain (`hat_01`) works unchanged on the new body: up to 70 degrees on a jump, settled in about half a second.
+- Weak: only the player's own character swings, not friends' or bots' copies. Brown elf: a few locks go into the present on her back in a run stop (not compared with before).
+- Sheets, one picture every .05 s: `life_santa.jpg` (off / on), `life_elves.jpg`.

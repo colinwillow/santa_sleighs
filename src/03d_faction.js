@@ -127,6 +127,4 @@ setTimeout(() => { if (window.JAX) { window.JAX.ENT = ENT; window.JAX.enemyTint 
     cb.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); ENCY.on = !ENCY.on; FACU.uEnCy.value = ENCY.on ? 1 : 0; try { localStorage.setItem('santa.enemycyan', ENCY.on ? 'REMOVED' : 'OLD'); } catch (er) {} cl(); }); perfRow('DEBUG', cb); }
   if (typeof perfRow === 'function') { const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:4px;flex-wrap:wrap';
     for (const [k, h] of Object.entries(ENT.presets)) { const b = document.createElement('button'); b.textContent = 'ENEMY ' + k; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); ENT.hue = h; ENT.sat = 1; ENT.val = 1; entApply(); }); row.appendChild(b); }
-    perfRow('DEBUG', row);
-    const hb = document.createElement('button'), hl = () => hb.textContent = 'HORNET SKIN: ' + (typeof HORNET === 'undefined' ? '?' : ({ YELLOW: 'YELLOW (his 2K paint at 1K)', PURPLE: 'PURPLE (his pink-purple paint)', OFF: 'OFF (the model\'s own + the old recolour)' })[HORNET.skin] + ' -- new wasps; the hive colours on reload'); hl();
-    hb.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (typeof HORNET === 'undefined') return; const V = ['YELLOW', 'PURPLE', 'OFF']; HORNET.skin = V[(V.indexOf(HORNET.skin) + 1) % 3]; try { localStorage.setItem('santa.hornet2', HORNET.skin); } catch (er) {} if (HORNET.on) hornetTex(); hl(); }); perfRow('DEBUG', hb); } }, 0);
+    perfRow('DEBUG', row); } }, 0);

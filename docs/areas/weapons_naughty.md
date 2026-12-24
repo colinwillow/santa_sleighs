@@ -49,3 +49,19 @@ Draws: body, ink, and one for all fire / smoke / sparks. Triangles are the body 
 - Weak: from the side the bulb killer's lantern covers the face of whoever holds it; the mortar is a big block when stowed; the whip's spare star hangs loose.
 - Tried and dropped: a painted dial as the furnace's back (nobody could read it), red and green panels (noise in front of a red Santa), thin tinsel with many barbs (read as wire).
 - Next, when they join the game: hits come from `shots()` (mortar), `wire()` (whip), `mouth()` + `state.hold` (hobby horse), `target` (bulb killer), `state.gift` (snatcher).
+
+## In the game (`src/09zzg_naughty.js`)
+**The rule: a naughty weapon is the TWIN of a nice one.** It has the same place in the rack; picking it up swaps the nice one out, picking the nice one up swaps it back. No 13th slot. `NAUW` holds every number.
+Switch: PLAYER & MOVES, NAUGHTY WEAPONS (`santa.naughtyw`, default ON).
+
+| weapon | twin of | state |
+|---|---|---|
+| furnace thrower | fireplace (`ink`) | live: pick-up near the start, bots, dropped when they fall |
+| tinsel whip, present snatcher, bulb killer, chimney mortar, hobby horse | not chosen | pieces only |
+
+- **Furnace**: hold = mint flame, 2.6 m cold to 5.2 m hot. Held too long, both side doors burst (scalds within 3 m) and it must blow off. Coal = 55 ticks. Damage `.42` a tick x (.6 to 1.4 by heat), every .1 s.
+- **Hold**: one hand at the hip, by an upright handle on the stove's inner side (`CARRY` in the piece, live game only; the showroom keeps the two-hand grip). On the pistol grip the stove stood in front of his face.
+- **On the ground** it is the folded stove; the drop carries `D.nau`. `NAUW.mk` tells `niceGround` which twin is being dressed.
+- **Bots**: every second hostile bot draws it within 7 m and puts it away past 10 m. Their fire and a friend's fire (net event `nf`) are drawn by one shared `Puffs`.
+- **For the next piece**: `rig.finish()` now has `freeze()` (plain meshes of the pose as it stands). A piece needs `s`, `open`, `want()`, `mz`, `left`, `freeze()`, `still()`; see the furnace's `api`.
+- Not checked: a phone, the frame rate, two real phones online.
