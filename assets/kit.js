@@ -77,7 +77,7 @@ export async function make(set, id, opt = {}) {
   const A = { item, set: D.set, root, parts, acts, state: st, solids: P.solids, spots: P.spots, lights: P.lights, kids, tris: Math.round(tris), draws, moving: false,
     act(n = Object.keys(acts)[0], on) { const s = st[n]; if (!s) return; s.to = on === undefined ? +!s.to : +on; acts[n].start?.(s.to, parts); },
     step(dt, t) { A.moving = false; for (const k in st) { const s = st[k]; if (s.k !== s.to) { A.moving = true; const d = dt / (acts[k].time || .6); s.k = s.to > s.k ? Math.min(s.to, s.k + d) : Math.max(s.to, s.k - d); acts[k].move?.(s.k, parts, t); } } for (const f of steps) f(dt, t); A.lit?.(); A.stops?.(); } };
-  return A;
+  D.got.ready?.(A); return A;
 }
 
 // its lights take the free places among the six the street can paint; lets go again with the function it returns
