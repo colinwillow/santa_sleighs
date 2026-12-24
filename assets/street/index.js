@@ -5,6 +5,7 @@ import { bench, shelter, drum, manhole } from './seats.js';
 import { lamp, pole, sign } from './poles.js';
 import { hydrant, mailbox, newsbox, meter } from './post.js';
 import { pump, horse, bike, trees, ticket } from './more.js';
+import { headlines, suitcase, stop, organ, kettle, light } from './five.js';
 const like = (a, id, name, opt) => ({ ...a, id, name, opt });
 export default {
   title: 'Street', plates: 'plates.webp',
@@ -25,5 +26,9 @@ export default {
     bike, like(bike, 'bike_red', 'Bicycle, red', { c: 0x9a4030 }), like(bike, 'bike_wheel', 'What is left of a bicycle', { wheel: 1 }), like(bike, 'bike_far', 'Bicycle, for far away', { far: 1 }),
     trees, like(trees, 'trees_sold', 'Tree stand, sold out', { sold: 1, dead: 1 }), like(trees, 'trees_far', 'Tree stand, for far away', { far: 1 }),
     ticket, like(ticket, 'ticket_far', 'Ticket machine, for far away', { far: 1 }),
+    headlines, suitcase, like(suitcase, 'suitcase_far', 'Suitcase, for far away', { far: 1 }), stop,
+    organ, like(organ, 'organ_red', 'Street organ, brown', { c: 0x8a5a34 }), like(organ, 'organ_far', 'Street organ, for far away', { far: 1 }),
+    kettle, like(kettle, 'kettle_far', 'Donation kettle, for far away', { far: 1 }),
+    light, like(light, 'yellow_light_hanging', 'Traffic light for a wire', { post: false }), like(light, 'yellow_light_far', 'Traffic light, for far away', { far: 1 }),
   ],
 };

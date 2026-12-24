@@ -8,6 +8,7 @@ export function halfbuilt(P, opt) {
   H.base(x0, x1, z0, z1, fl);
   const stud = (x, z, a, b, o = wd, r = 0) => { B.push(x, a, z, 0, 0, r); B.box(-st / 2, st / 2, 0, b - a, -st / 2, st / 2, o); B.pop(); };
   // closed walls: the left one and the back one, boards on the outside, some still missing
+  H.see = 1;
   H.wall('left', x0, zm, -Math.PI / 2, D, fl, f2, [{ kind: 'hole', x: .6, y: 1.35, w: 1.1, h: 1.1 }], { skin: ply }); H.wall('back', 0, z0, Math.PI, x1 - x0, fl, f2, [{ kind: 'hole', x: 1.3, y: 1.35, w: 1.1, h: 1.1 }], { skin: ply }); if (!far) { H.at(x0, zm, -Math.PI / 2, () => { B.quad([.05, 1.35, -.1], [1.15, 1.35, -.1], [1.15, 2.45, -.1], [.05, 2.45, -.1], { c: 0x9fb0a0, t: 'cloth', ink: .01 }); for (const s of [-1, 1]) B.seg([.1, 1.4 + (s > 0 ? 1 : 0), -.09], [1.1, 2.4 - (s > 0 ? 1 : 0), -.09], .06, 0xc9b98a, 0); }); }
   // front and right: only the bones. One plate down, one plate up, studs, a door that is a hole
   const nx = far ? 5 : 10, nz = far ? 4 : 8, gap = x => x > .35 && x < 1.75; for (const [a, b, y] of [[x0, .4, fl], [1.7, x1, fl], [x0, x1, f2 - .28]]) B.box(a, b, y, y + .1, z1 - .16, z1 - .02, wd); for (let i = 0; i <= nx; i++) { const x = x0 + .07 + (x1 - x0 - .14) * i / nx; if (!gap(x)) stud(x, z1 - .09, fl + .08, f2 - .26, wd, i === 2 ? .05 : 0); } for (const x of [.36, 1.74]) { stud(x, z1 - .09, fl, 2.6, w2); P.box(x - .07, x + .07, 0, 2.6, z1 - .16, z1); } B.box(.29, 1.81, 2.55, 2.68, z1 - .18, z1, w2);
