@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Santa Slays: hands on</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<script type="importmap">{ "imports": { "three": "../vendor/three.module.min.js" } }</script>
+<style>
+:root{--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+html,body{margin:0;height:100%;background:#12132c;color:#ffeed2;font:600 14px/1.3 system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;touch-action:none}
+button,.glass{box-sizing:border-box;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 55%),rgba(12,14,22,.55);border:1px solid rgba(255,255,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);color:#ffeed2}
+button{font:inherit;min-height:46px;min-width:46px;padding:0 15px;border-radius:23px;display:inline-flex;align-items:center;justify-content:center;gap:7px;touch-action:none}
+button.on{border-color:#ffb347;background-color:rgba(192,138,58,.5)}button:active{background-color:rgba(255,179,71,.35)}button:focus-visible{outline:2px solid #ffb347;outline-offset:2px}
+#top{position:fixed;left:calc(12px + var(--l));right:calc(12px + var(--r));top:calc(10px + var(--t));display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}#top>*{pointer-events:auto}
+#say{position:fixed;left:0;right:0;bottom:calc(24px + var(--b));text-align:center;pointer-events:none;text-shadow:0 1px 4px #0d0b18;font-weight:500}
+.act{position:fixed;width:74px;height:74px;border-radius:37px;padding:0;font-size:13px}.act:disabled{opacity:.35}
+#use{right:calc(18px + var(--r));bottom:calc(196px + var(--b))}#kick{right:calc(104px + var(--r));bottom:calc(150px + var(--b))}#throw{right:calc(18px + var(--r));bottom:calc(108px + var(--b))}
+#SL{position:fixed;width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:58px;display:none;pointer-events:none}#SL i{position:absolute;left:34px;top:34px;width:46px;height:46px;border-radius:23px;background:#ffeed266;border:1px solid #ffeed2aa}
+body.shot #top,body.shot .act,body.shot #say{display:none}
+@media (max-height:480px){#use{bottom:calc(150px + var(--b))}#kick{bottom:calc(104px + var(--b))}#throw{bottom:calc(62px + var(--b))}}
+</style></head><body>
+<div id="top"><button id="who">Santa</button><button id="slow">Slow motion</button><button id="cam">Side camera</button><button id="gun">Pistol</button><button id="again">Start over</button></div>
+<div id="say"></div><div id="SL" class="glass"><i></i></div>
+<button id="use" class="act" disabled>Grab</button><button id="kick" class="act">Kick</button><button id="throw" class="act" disabled>Throw</button>
+<script type="module" src="./handson/_lib/room.js"></script></body></html>
