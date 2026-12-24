@@ -9,7 +9,7 @@ Method, from Colin's city trick: start with a RACE TRACK; its curves become the 
 - Checked: no place cut by a street, every door on a street, no place under the run, side streets join on straight parts only.
 
 ## The road kit and the builder (`pieces/layout/roads/`)
-A plan's numbers go in, the 3D road comes out. Showroom: `layout-roads-test` (one hairpin, one crossing under the run), `layout-roads-kit` (every piece). Picture: `images/feedback/push/layout/roads.webp`.
+A plan's numbers go in, the 3D road comes out. Showroom: `layout-roads-test` (cut out of plan B: a pair of switchbacks and the crossing under the run), `layout-roads-kit` (every piece). Picture: `images/feedback/push/layout/roads.webp`.
 ```js
 import { roads, load } from '../roads/roads.js';   await load(low);
 const W = roads(plan, { low });                    // plan = { STREETS: [[corners, closed]], SIDE, RUN, PLACES } as in plans.py
