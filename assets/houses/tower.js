@@ -4,7 +4,7 @@ import { House, C, TH } from './parts.js';
 export function tower(P, opt) {
   const H = new House(P, { wall: 0xb0a68a, ...opt }, { number: 4, seed: 6 }), B = H.B, far = H.far, x0 = -3.3, x1 = .9, z0 = -3.1, z1 = 1.0, fl = .75, ye = 5.1, yp = 7.25, cx = 1.8, cz = .45, r = 1.6, zm = (z0 + z1) / 2, D = z1 - z0, red = 0x8a3a2c;
   H.skin = { c: H.o.wall, t: 'brick', keepUV: [.3, .3], off: .2 }; const st = { ...H.skin, c: 0xa49a80 };
-  const base = (a, b, c, d) => B.box(a, b, -.05, fl, c, d, { ...H.conc }); base(x0 - .07, x1, z0 - .07, z1 + .07);
+  const base = (a, b, c, d) => P.box(a, b, 0, fl, c, d) || B.box(a, b, -.05, fl, c, d, { ...H.conc }); base(x0 - .07, x1, z0 - .07, z1 + .07);
   { const g = new T.CylinderGeometry(r + .16, r + .2, fl + .1, far ? 8 : 14); g.translate(cx, fl / 2 + .02, cz); B.add(g, { ...H.conc, hull: 1, ink: 0 }); }
   const sh = { shutters: red };
   H.wall('front', (x0 + x1) / 2, z1, 0, x1 - x0, fl, ye, [{ kind: 'door', x: .95, y: fl, w: 1.02, h: 2.15, wreath: true, frame: .1 }, { x: .95, y: 3.02, w: 1.0, h: .52, arch: 1, plain: 1, frame: 0, room: 'gifts', bars: [3, 1], curtains: false }, { x: -.95, y: 1.6, w: .85, h: 1.15, room: 'pots', ...sh }, { x: -.45, y: 3.95, w: .9, h: 1.1, room: 'lamp', crooked: 1, ...sh }], { gable: yp });
@@ -39,5 +39,6 @@ export function tower(P, opt) {
   if (!far) { B.box(-3.2, -2.45, 0, .62, 1.25, 1.75, { ...st, ink: .013 }); if (H.sn > .1) B.cap([-3.2, .61, 1.5], [-2.45, .61, 1.5], .5, .12 * H.sn, { step: .32, drip: .6 }); P.box(-3.2, -2.45, 0, .62, 1.25, 1.75); for (const [x, y] of [[-2.25, .1], [-2.03, .1], [-2.14, .28]]) { const g = new T.CylinderGeometry(.1, .1, .5, 7); g.rotateX(Math.PI / 2); g.translate(x, y, 1.45); B.add(g, { c: 0x6b4a30, t: 'wood', ink: .01 }); } }
   H.twigs(-3.7, 1.3, 1.5, 3); H.twigs(1.05, 2.4, 1.2, 5); H.twigs(3.7, .4, 1.6, 8);
   H.drift(x0 - .05, 3.2, z0 - .05, 2.0, [[-1.2, .7, 1.9, 3.4], [1.0, 2.2, -4.2, -3], [-9, -2.2, 1.9, 3]]);
+  H.bent = { tol: .02, lean: [.016, .004], sag: .22, also: (x, y, z) => { const d = Math.hypot(x - cx, z - cz), w = 1 - Math.min(1, Math.max(0, (d - 2.35) / .5)), f = 1 + .13 * w * Math.max(0, Math.min(1, (y - 1) / 6.2)), t = Math.max(0, y - 7.6) / 3.2 * w; return [cx + (x - cx) * f + .62 * t * t, y - .1 * t * t, cz + (z - cz) * f]; } };
   return H.done();
 }

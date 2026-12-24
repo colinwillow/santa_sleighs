@@ -8,16 +8,16 @@ const like = (a, id, name, opt) => ({ ...a, id, name, opt });
 export default {
   title: 'Street', plates: 'plates.webp',
   items: [
-    dumpster, like(dumpster, 'dumpster_shut', 'Dumpster, shut', { shut: 1, tidy: 1 }), like(dumpster, 'dumpster_green', 'Dumpster, green', { c: 0x6f9a86 }),
+    dumpster, like(dumpster, 'dumpster_shut', 'Dumpster, shut', { shut: 1, tidy: 1 }), like(dumpster, 'dumpster_green', 'Dumpster, green', { c: 0x6f9a86 }), like(dumpster, 'dumpster_far', 'Dumpster, for far away', { far: 1 }),
     bin, like(bin, 'bin_open', 'Bin without belt', { chain: false, bent: 2 }), like(bin, 'bin_tipped', 'Bin, tipped over', { tipped: 1 }), like(bin, 'bin_far', 'Bin, for far away', { far: 1 }),
-    booth, like(booth, 'booth_dead', 'Phone booth, dark', { dead: 1, open: 1 }),
-    hydrant, like(hydrant, 'hydrant_bare', 'Hydrant, bare', { hat: false }),
-    mailbox, newsbox, meter, like(meter, 'meter_two', 'Parking meter, double', { two: 1, lean: -.09 }),
+    booth, like(booth, 'booth_dead', 'Phone booth, dark', { dead: 1, open: 1 }), like(booth, 'booth_far', 'Phone booth, for far away', { far: 1 }),
+    hydrant, like(hydrant, 'hydrant_bare', 'Hydrant, bare', { hat: false }), like(hydrant, 'hydrant_far', 'Hydrant, for far away', { far: 1 }),
+    mailbox, like(mailbox, 'mailbox_far', 'Mailbox, for far away', { far: 1 }), newsbox, like(newsbox, 'newsbox_far', 'Newspaper box, for far away', { far: 1 }), meter, like(meter, 'meter_far', 'Parking meter, for far away', { far: 1 }), like(meter, 'meter_two', 'Parking meter, double', { two: 1, lean: -.09, bend: .05 }),
     lamp, like(lamp, 'lamp_two', 'Street lamp, two arms', { two: 1, lean: -.05, h: 4.3 }), like(lamp, 'lamp_ill', 'Street lamp, on its last leg', { ill: 1, lean: .24, h: 3.5 }), like(lamp, 'lamp_far', 'Street lamp, for far away', { far: 1 }),
     pole, like(pole, 'pole_lamp', 'Telephone pole with lamp', { lamp: 1, cans: 2, arms: 3, lean: -.07, h: 6.6 }), like(pole, 'pole_plain', 'Telephone pole, plain', { cans: 0, box: false, arms: 1, lean: .1, h: 5.2, seed: 9 }), like(pole, 'pole_far', 'Telephone pole, for far away', { far: 1, lamp: 1 }),
     sign, like(sign, 'sign_chance', 'Street sign, Last Chance', { plates: ['s2', 's3'], lean: -.08 }), like(sign, 'sign_sleigh', 'No sleighs', { plates: ['nosleigh'], lean: -.05 }), like(sign, 'sign_slow', 'Slow: slippery old man', { plates: ['slow'], lean: .09 }), like(sign, 'sign_tow', 'No parking', { plates: ['tow'], h: 2.2, lean: .04 }), like(sign, 'sign_bus', 'Bus stop sign', { plates: ['bus'], lean: -.03 }),
     bench, like(bench, 'bench_broken', 'Bench, broken', { broken: 1 }), like(bench, 'bench_red', 'Bench, short and red', { w: 1.3, c: 0x9a4a38 }), like(bench, 'bench_far', 'Bench, for far away', { far: 1 }),
-    shelter, like(shelter, 'shelter_broken', 'Bus shelter, dark and broken', { dead: 1, broken: 1 }),
-    drum, like(drum, 'drum_table', 'Cable drum as a table', { lying: 1, empty: 1 }), manhole, like(manhole, 'manhole_calm', 'Manhole, frozen', { calm: 1, frozen: 1 }),
+    shelter, like(shelter, 'shelter_broken', 'Bus shelter, dark and broken', { dead: 1, broken: 1 }), like(shelter, 'shelter_far', 'Bus shelter, for far away', { far: 1 }),
+    drum, like(drum, 'drum_table', 'Cable drum as a table', { lying: 1, empty: 1 }), manhole, like(manhole, 'manhole_calm', 'Manhole, frozen', { calm: 1, frozen: 1 }), like(manhole, 'manhole_far', 'Manhole, for far away', { far: 1 }), like(drum, 'drum_far', 'Cable drum, for far away', { far: 1 }),
   ],
 };

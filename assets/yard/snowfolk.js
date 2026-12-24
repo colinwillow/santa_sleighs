@@ -1,5 +1,5 @@
 // The home-made snowman family, in three moods. Made by children, from what was in the kitchen and the shed.
-import { ball, picked, still, egg, limb, lathe, foot, geo, lerp, clamp, smooth, rnd, TAU, SNOW, INK } from './util.js';
+import { ball, picked, egg, limb, lathe, foot, geo, lerp, clamp, smooth, rnd, TAU, SNOW, INK } from './util.js';
 const SN = { c: 0xd2c8aa, snow: 1, gloss: 1 }, COAL = { c: 0x24261f, gloss: 1 }, STICK = { c: 0x7a5a40, t: 'wood' };
 const WHO = { dad: { r: [.36, .27, .2], h: [.3, .8, 1.2], hat: 'bucket' }, mum: { r: [.33, .24, .19], h: [.27, .72, 1.08], hat: 'scarf' }, kid: { r: [.23, .165, .15], h: [.18, .47, .72], hat: 'pot' } };
 function one(P, who, x, z, yaw, mood, n, seed) {
@@ -21,9 +21,8 @@ function one(P, who, x, z, yaw, mood, n, seed) {
 export function snowfolk(P, o = {}) {
   const mood = o.mood || 'merry', L = o.who ? [[o.who, 0, 0, 0]] : [['dad', -.55, 0, .16], ['mum', .32, -.05, -.12], ['kid', .02, .52, .05]], N = L.map((l, i) => l[0] + '_'); L.forEach(([w, x, z, y], i) => one(P, w, x, z, y, mood, N[i], 5 + i * 3));
   const h = N[0] + 'head', y0 = WHO[L[0][0]].h[2] - WHO[L[0][0]].r[2] * .8, r = WHO[L[0][0]].r[2], tz = mood === 'merry' ? -.1 : mood === 'sly' ? .13 : 0, tx = mood === 'fedup' ? .08 : 0;
-  const show = mood === 'merry' ? () => {} : still(P, { mat: 'snow', hp: 12 }), on = {}, tell = (p, n, k) => { on[n] = k > 0; show(p, on.look || on.drop); };
   // SOUND: snow creaking under pressure; the head lands with a pock
-  return { acts: { look: { time: mood === 'sly' ? .5 : 1.6, move(k, p) { tell(p, 'look', k); N.forEach((n, i) => { const e = mood === 'sly' ? smooth(k) : smooth(clamp(k * 1.5 - i * .25)); p[n + 'head'].rotation.y = -e * (mood === 'sly' ? .95 : .7); }); } },
-    drop: { time: 1.5, move(k, p) { tell(p, 'drop', k); const q = clamp(k / .55), g = p[h], roll = clamp((k - .5) / .5), e = 1 - (1 - roll) ** 2, y = lerp(y0, 0, clamp(q * 1.3 - .3) ** 2); const z = tz + q * 1.2 + e * 1.1; g.position.set(-q * .34 - e * .26, Math.max(r * (.88 - .8 * Math.cos(z)), y + Math.sin(q * Math.PI) * .06), q * .24 + e * .2); g.rotation.z = z; g.rotation.x = tx + q * .3; } } },
+  return { acts: { look: { time: mood === 'sly' ? .5 : 1.6, move(k, p) { N.forEach((n, i) => { const e = mood === 'sly' ? smooth(k) : smooth(clamp(k * 1.5 - i * .25)); p[n + 'head'].rotation.y = -e * (mood === 'sly' ? .95 : .7); }); } },
+    drop: { time: 1.5, move(k, p) { const q = clamp(k / .55), g = p[h], roll = clamp((k - .5) / .5), e = 1 - (1 - roll) ** 2, y = lerp(y0, 0, clamp(q * 1.3 - .3) ** 2); const z = tz + q * 1.2 + e * 1.1; g.position.set(-q * .34 - e * .26, Math.max(r * (.88 - .8 * Math.cos(z)), y + Math.sin(q * Math.PI) * .06), q * .24 + e * .2); g.rotation.z = z; g.rotation.x = tx + q * .3; } } },
     step(dt, t, p, s) { N.forEach((n, i) => { const a = p[n + 'armR']; if (a) a.rotation.z = Math.sin(t * 2.6 + i * 1.7) * .16; }); } };
 }

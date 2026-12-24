@@ -4,7 +4,7 @@ import { House, PLATE, C, TH, swing } from './parts.js';
 export function shop(P, opt) {
   const H = new House(P, opt, { number: 1, seed: 21 }), B = H.B, far = H.far, x0 = -3, x1 = 3, z0 = -2.6, z1 = 2, k = 1.5, f1 = 3.15, ye = 5.75, xc = x1 - k, zc = z1 - k, q = Math.PI / 4, cx = (xc + x1) / 2, cz = (zc + z1) / 2, green = { c: 0x49624a, t: 'planks', off: .2 }, tg = { c: 0x5c7455, t: 'paint' }, Lw = xc - x0, mf = (x0 + xc) / 2, rw = zc - z0, rm = (z0 + zc) / 2, fl = .16;
   const plan = e => [[x0 - e, z0 - e], [x1 + e, z0 - e], [x1 + e, zc + e * .41], [xc + e * .41, z1 + e], [x0 - e, z1 + e]];
-  H.flat(B, plan(.05), -.05, fl, { ...H.conc });
+  H.flat(B, plan(.05), -.05, fl, { ...H.conc }); P.box(x0, x1, 0, fl, z0, zc); P.box(x0, xc, 0, fl, zc, z1);
   const goods = (B, on) => { const R = H.R; for (let i = 0; i < 11; i++) { const x = -1.32 + i * .265, h = .14 + (i * 7 % 5) * .06, c = on ? [0xb5432c, 0xe0a83e, 0x8a4a28, 0xf0d489][i % 4] : [0x24443a, 0x2c4f43][i % 2]; if (i % 3 === 1) { const g = new T.CylinderGeometry(.085, .085, h, 8); g.translate(x, 1.05 + h / 2, -.36); B.add(g, { c, e: 1, ink: 0, hull: 1 }); } else B.box(x - .1, x + .1, 1.05, 1.05 + h, -.46, -.28, { c, e: 1, ink: .009 }); } B.box(-1.5, 1.5, .98, 1.05, -.55, -TH, { c: on ? 0x8a5528 : 0x1b332b, e: 1, ink: .01 }); };
   H.wall('front', mf, z1, 0, Lw, fl, f1, [{ x: 0, y: 1.0, w: 3.2, h: 1.55, room: 'shelves', uv: [0, .12, 1, .9], bars: [3, 1], curtains: false, wide: .03, deep: 1.0, trim: tg, inside: goods }], { skin: green });
   H.wall('corner', cx, cz, q, k * 1.414, fl, f1, [{ kind: 'door', x: 0, y: fl, w: 1.08, h: 2.2, style: 'doorshop', trim: tg }], { skin: green });
@@ -43,7 +43,7 @@ export function shop(P, opt) {
     const tip = H.out([1.74, 1.42, 0]), lid = H.out([-.52, 1.3, 0]); const D = P.part('lid', { at: lid, rot: [0, q, 0], mat: 'metal', hp: 20 }); { const g = new T.LatheGeometry([[.6, 0], [.52, .1], [.3, .2], [.07, .25], [.06, .32], [.13, .38], [.12, .47], [0, .52]].map(v => new T.Vector2(...v)), seg); g.translate(.52, .01, 0); D.add(g, { ...tp, hull: 1, ink: 0 }); if (!far && H.sn > .1) D.lump(.4, .12, 0, .42, .2 * H.sn, .44, 4, 7); }
     P.spot('chimney', H.out([0, 1.3, 0])); P.spots.chimney.size = [1, 1]; P.spots.chimney.fits = true; const ry = q; let up = 0;
     if (!far) { H.acts.lid = { time: 1, move: (k, p) => { up = k; p.lid.rotation.set(0, ry, 2.0 * swing(k), 'YXZ'); } }; if (H.lit) H.steps.push((dt, t, p) => { if (up > 0) return; const m = t % 3.2, a = m < 1.1 ? Math.abs(Math.sin(m * 21)) * (1.1 - m) : 0; p.lid.rotation.set(0, ry, a * .13, 'YXZ'); }); }
-    if (H.lit && H.o.smoke !== false) H.smoke(tip); }, ty); P.round(tx, tz, 1.0, ye, ty + 1.3); }
+    if (H.lit && H.o.smoke !== false) H.smoke(tip); }, ty); { const t = ty + 1.25, i = .5, u = .92; P.box(tx - u, tx - i, ye, t, tz - u, tz + u); P.box(tx + i, tx + u, ye, t, tz - u, tz + u); P.box(tx - i, tx + i, ye, t, tz - u, tz - i); P.box(tx - i, tx + i, ye, t, tz + i, tz + u); P.box(tx - i, tx + i, ye, ty + .1, tz - i, tz + i); P.box(tx - i, tx + i, t, t + .1, tz - i, tz + i, 'lid'); } }
   // on the pavement: oranges, bottles, two trees nobody bought
   if (!far) {
     const wd = { c: 0x8c6a42, t: 'wood', ink: .011 }; for (const [i, x] of [[0, -2.35], [1, -1.5]]) { B.push(x, .5, z1 + .42, 0, .3); B.box(-.38, .38, 0, .04, -.28, .28, wd); for (const s of [-.28, .25]) B.box(-.38, .38, .04, .2, s, s + .03, wd); for (const s of [-.38, .35]) B.box(s, s + .03, .04, .2, -.25, .25, wd); for (let a = 0; a < 4; a++) for (let b = 0; b < 3; b++) { if (i && a === 2 && b === 2) continue; const g = new T.IcosahedronGeometry(.085, 0); g.translate(-.27 + a * .18, .15, -.17 + b * .17); B.add(g, { c: i ? 0xa03c2c : 0xd98a2c, t: 'paint', hull: 0, ink: .005 }); } B.pop(); B.box(x - .3, x + .3, 0, .36, z1 + .2, z1 + .6, { ...wd, c: 0x6d5538 }); } P.box(-2.75, -1.1, 0, .7, z1, z1 + .8);
@@ -53,5 +53,6 @@ export function shop(P, opt) {
   }
   H.at(x0, (z0 + z1) / 2, -Math.PI / 2, () => { H.meter(B, 1.1, 1.4, 3.05, 1.1); H.drain(B, 1.95, ye, .15, .4); H.crack(B, 0, 5.4, .8); H.scar(B, .4, 2.6, .2); }); H.at(0, z0, Math.PI, () => { H.pipes(B, [[.1, .2, .1], [.1, 5.7, .1]], .055); H.crack(B, -1, 5.5, .8); H.hood(B, -1.3, 2.85, 1.4, .5, .22); }); H.at(x1, rm, Math.PI / 2, () => { H.stain(B, .9, f1 - .1, .5, .06); H.crack(B, -1, 5.5, .7); });
   H.drift(x0 - .05, x1 + .05, z0 - .05, z1 + .05, [[xc - .2, x1 + 1, .3, z1 + 1], [-2.8, .9, z1, z1 + 1], [-1.9, -.6, -3.6, -2.5], [x1, x1 + 1, -2.7, -1.4]]);
+  H.bent = { sag: .16, lean: [-.028, .006], ridge: { x0, x1, z0, z1, ye: 4.6, yp: ye, flat: 1 } };
   return H.done();
 }
