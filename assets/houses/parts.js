@@ -109,8 +109,9 @@ export class House {
       const ry = this.fr.ry, D = P.part(name, { at: this.out([s > 0 ? a + .01 : b - .01, y + .02, -.06]), rot: [0, ry, 0], mat: 'wood', hp: 40 }), W = w - .02, X0 = s > 0 ? 0 : -W, H = h - .03; D.box(X0, X0 + W, 0, H, -.055, 0, { c: 0x7d3427, t: 'wood', ink: .012 }); D.quad([X0, 0, .004], [X0 + W, 0, .004], [X0 + W, H, .004], [X0, H, .004], { pl: PLATE[style], uv: s > 0 ? [0, 0, 1, 1] : [1, 0, 0, 1], c: this.o.door, e: 0, ink: .014 }); D.quad([X0 + W, 0, -.06], [X0, 0, -.06], [X0, H, -.06], [X0 + W, H, -.06], { pl: PLATE.door, c: 0xb8ae98, ink: 0 });
       if (style === 'door') { const g = new T.SphereGeometry(.04, 7, 5); g.translate(s * (W - .09), 1.0, .05); D.add(g, { c: 0xb08a3c, gloss: 1, hull: 1, ink: 0 }); }
       if (this.lit && style === 'doorglass') D.quad([X0 + W * .16, H * .635, .008], [X0 + W * .85, H * .635, .008], [X0 + W * .85, H * .945, .008], [X0 + W * .16, H * .945, .008], { pl: PLATE.doorglass, uv: s > 0 ? [.16, .635, .85, .945] : [.84, .635, .15, .945], c: 0xffffff, e: 1, ink: 0 });
+      if (this.lit && style === 'doorshop') D.quad([X0 + W * .13, H * .33, .008], [X0 + W * .87, H * .33, .008], [X0 + W * .87, H * .94, .008], [X0 + W * .13, H * .94, .008], { pl: PLATE.doorshop, uv: s > 0 ? [.13, .33, .87, .94] : [.87, .33, .13, .94], c: 0xffffff, e: 1, ink: 0 });
       if (this.lit && style === 'door') D.quad([X0 + W * .1, H * .835, .008], [X0 + W * .9, H * .835, .008], [X0 + W * .9, H * .96, .008], [X0 + W * .1, H * .96, .008], { c: C.amber, e: 1, ink: 0 }), D.box(X0 + W * .47, X0 + W * .53, H * .83, H * .97, 0, .014, { c: C.red, t: 'paint', ink: .008 });
-      if (s > 0 || style === 'doorglass') this.deadGlass(D, style, X0, W, 0, H, .014);
+      if (s > 0 || style === 'doorglass' || style === 'doorshop') this.deadGlass(D, style, X0, W, 0, H, .014);
       if (q.wreath) wreath(D, X0 + W / 2, H * .68, .03, W * .38, this.lit);
       const lim = q.angle || 1.5; this.acts[name === 'door' ? 'open' : 'open ' + name] = { time: .95, move: (k, p) => { p[name].rotation.y = ry + s * lim * swing(k); } };
     }
@@ -120,6 +121,8 @@ export class House {
   // the painted glass in a door goes dark when nobody is home
   deadGlass(B, style, x0, w, y, h, z) { if (this.lit) return; const o = { c: C.night, e: 1, ink: 0 }, q = (a, b, c, d) => B.quad([x0 + w * a, y + h * b, z], [x0 + w * c, y + h * b, z], [x0 + w * c, y + h * d, z], [x0 + w * a, y + h * d, z], o); if (style === 'doorglass') { for (const [a, c] of [[.16, .48], [.53, .84]]) for (const [b, d] of [[.64, .78], [.805, .94]]) q(a, b, c, d); } else if (style === 'doorshop') q(.13, .33, .86, .94); else if (style === 'doorround') B.poly(Array.from({ length: 12 }, (_, i) => [x0 + w * (.505 + .165 * Math.cos(i / 6 * Math.PI)), y + h * (.775 + .11 * Math.sin(i / 6 * Math.PI)), z]), o); }
 
+  // a flat slab of any outline seen from above, pts [x, z]
+  flat(B, pts, y0, y1, o) { B.push(0, y0, 0, 0, -Math.PI / 2); let q = pts.map(([x, z]) => [x, -z]), A = 0; for (let i = 0; i < q.length; i++) { const a = q[i], b = q[(i + 1) % q.length]; A += a[0] * b[1] - b[0] * a[1]; } if (A < 0) q = q.reverse(); B.prism(q, 0, y1 - y0, o); B.pop(); }
   // ---- roofs
   // gable roof with its ridge along z: two closed slabs, boards on the edges, snow on each side as a part that can slide off (act 'slide')
   roof(id, { x0, x1, z0, z1, ye, yp, ov = .32, oz = .3, dm, th = .13, snow = this.sn, slide = true, cover = 0, gutter = true, colour = 0xffffff }) {
@@ -146,7 +149,7 @@ export class House {
     if (!own) { this.B.pop(); return; }
     // it creeps, lets go, shoots over the edge and lands as a heap
     const pn = 'pile_' + id, G = this.P.part(pn, { at: [o[0] + side * .55, 0, o[2] + (side ? 0 : .55)], mat: 'snow', hp: 1 }); for (let i = 0; i < Math.round(w / 1.15); i++) { const k = -w / 2 + .5 + i * 1.15, r = .62 + R() * .35; G.lump(side ? (R() - .5) * .4 : k, -.12, side ? k : (R() - .5) * .4, r, .3 + R() * .3, r, 60 + i, 7); }
-    const old = this.acts.slide, delay = side > 0 ? .12 : 0; this.acts.slide = { time: 2.1, move: (k, p) => { old?.move(k, p); const q = Math.max(0, Math.min(1, (k - delay) / .85)), t = Math.max(0, q - .2), s = q < .2 ? Math.sin(q * 70) * .012 + q * .25 : .05 + t * t * 14, over = Math.max(0, s - l * .45), d = p['snow_' + id], fall = over * over * 1.4; d.position.set(o[0] + side * s * ca, o[1] - s * sa - fall, o[2] + (side ? 0 : s * ca)); d.rotation.x = Math.min(1.1, over * .55); d.visible = o[1] - s * sa - fall > -l * .4; const m = p[pn], b = smooth(.62, .72, q); m.visible = b > 0; m.scale.set(1, Math.max(.01, b * (1 + .25 * Math.sin(b * 3.14))), 1); } };
+    const old = this.acts.slide, delay = side > 0 ? .12 : 0; this.acts.slide = { time: 2.1, move: (k, p) => { old?.move(k, p); const q = Math.max(0, Math.min(1, (k - delay) / .85)), t = Math.max(0, q - .2), s = q < .2 ? Math.sin(q * 70) * .012 + q * .25 : .05 + t * t * 14, over = Math.max(0, s - l * .45), d = p['snow_' + id], fall = over * over * 1.4; d.position.set(o[0] + side * s * ca, o[1] - s * sa - fall, o[2] + (side ? 0 : s * ca)); d.rotation.x = Math.min(1.1, over * .55); d.visible = o[1] - s * sa - fall > -l * .4; if (!d.visible) { d.position.set(...o); d.rotation.x = 0; } const m = p[pn], b = smooth(.62, .72, q); m.visible = b > 0; m.scale.set(1, Math.max(.01, b * (1 + .25 * Math.sin(b * 3.14))), 1); } };
   }
   // one slope against a wall: o = middle of the eave (top), w along it, l up the slope, side as in slab
   lean(id, { o, w, l, ang, side, snow = this.sn, th = .11, slide = true }) {
