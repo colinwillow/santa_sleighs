@@ -175,3 +175,14 @@ Picture: `images/feedback/push/layout/snow_country.webp`.
 - Collision boxes: 1,275 -> 575 (`joined()` puts boxes in one line together, askew walls are cut coarser).
 - Street alone, live game, LOW, draws / triangles: start 85 / 52,000 -> 19 / 42,000; middle of the street 20 / 54,000; from 24 m up 18 / 42,000. Budget for whoever adds something here: the street stays under 20 draws and 55,000 triangles.
 - The joined neighbourhood (east corner, old town, giant tree) is built but OFF until the street is fast on Colin's phone: `?ring=1` shows it.
+- The night sky (`roads/sky.js`, the game loads it in 00c_backdrop): one pixel = one colour interpolated from the corners. No noise, no loop, no picture read, so there is nothing to bake. Solid part (3,200 triangles, no blending, drawn after everything solid, so only where one really sees sky) and see-through part (880 triangles: stars, northern lights, moon glow). Don't set its renderOrder: above -2 the game takes it for an effect and draws it again over the hero box.
+
+## Calm homes in rows (Colin, Dec 24: "I kinda like the old buildings, they look like an actual neighborhood. The new buildings just look kind of crazy")
+What makes build 228 (`/before/`) read as a neighbourhood, looked at in the game. Notes only, nothing built yet.
+- Real house types one knows: a white two-storey home with dark shutters, a small porch and steps; a low ranch house with posts along its veranda; a steep little gable house. Each is ONE simple body with ONE big snowy roof; nothing is stuck on.
+- Big quiet surfaces: one wall colour per house, plain boards, white roof. Detail sits only at door, windows and eaves.
+- The Christmas is thin: one string of small lights along the eave and up the gable. It draws the outline of the house and nothing else.
+- Windows in a regular grid, all lit warm; one looks at the row and counts them.
+- They stand square to the road, the same distance back, with a car at the kerb, a low picket fence, a lamp post between two houses. Empty snow lies between them.
+- The gingerbread blocks: stepped boxes, two or three floors, one biscuit colour, white icing edge on every step, the same window everywhere. They work because they repeat.
+For the suburb street, once building is open again: wall colours down to three calm ones (white, warm red brick, grey blue) with white trim; shutters and a porch instead of more trim; one eave string per house in one colour; add the white two-storey type, so the row has two heights; one special house on the street at most.
