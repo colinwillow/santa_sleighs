@@ -3,6 +3,7 @@
 // Left thumb: it goes that way (forward, back, left, right). Right thumb: sideways turns the view and the sleigh after it; held still in the middle climbs; pulled down sinks;
 // pushed up shoots, and as long as that thumb stays on, sliding it down aims down. Keys: WASD, Space climbs, C sinks, F shoots, E = the button.
 // Nothing in santa/ knows about this: his moves and his camera are swapped for these while he sits in it.
+import { sitting } from '../../../pieces/corner/santa/sit/sit.js';
 import * as T from 'three';
 import { bakeShadow, U, LAMP } from '../../../pieces/corner/look.js';
 import { damp, sm, turn } from '../../../pieces/corner/santa/moves.js';
@@ -16,10 +17,10 @@ export const FLY = { fwd: 13, back: 7, side: 9, up: 5.5, down: 6.5, acc: 2.4, gl
 const CAM = { wide: 8.0, tall: 10.6, up: 1.55, pitch: .27, near: 3.4 }, HOP = .8, START = [.15, -8.6, Math.PI + .06];
 export async function fly(S, r, cam, H) {
   // low: a smaller sack, so that from behind one sees him and not only his hat
-  const A = await make('cars', 'sleigh', { low: 1 }), raw = await (await fetch(new URL('./sit.json', import.meta.url))).json(), { P, C, M, B, I } = H, W = space(S), body = A.parts.body, snd = sounds(cam), gun = shots(S, W, snd);
+  const A = await make('cars', 'sleigh', { low: 1 }), { P, C, M, B, I } = H, W = space(S), body = A.parts.body, snd = sounds(cam), gun = shots(S, W, snd);
   const J = { state: 'park', t: 0, pos: V(START[0], 0, START[1]), vel: V(0, 0, 0), yaw: START[2], yr: 0, pitch: 0, bank: 0, vp: 0, vb: 0, aim: 0, fire: false, lift: false, down: false, latch: false, k: 0, dt: .016, bump: 0, spot: null }; J.pos.y = S.ground(J.pos.x, J.pos.z); A.root.rotation.order = 'YXZ'; S.scene.add(A.root); W.field(S.scene);
-  // his sitting clip (bake.mjs); a second of it is ten frames, he only breathes and looks round
-  const times = Array.from({ length: raw.frames }, (_, i) => i / raw.fps), sit = M.mix.clipAction(new T.AnimationClip('sit', -1, [new T.VectorKeyframeTrack('mixamorig_Hips.position', times, raw.hips), ...Object.entries(raw.tr).map(([n, v]) => new T.QuaternionKeyframeTrack(n + '.quaternion', times, v))])); sit.play(); sit.paused = true; sit.setEffectiveWeight(0);
+  // his sitting clip: he only breathes and looks round
+  const sit = await sitting(M, 'sit_sleigh');
   // two of the street's six lamp places for the headlamp and the tail lights, carried along
   const lit = A.lights.map(l => { const i = U.uP.value.findIndex(p => p.x < -90); if (i >= 0) U.uP.value[i].x = 0; return [i, l]; }).filter(l => l[0] >= 0), v = V(0, 0, 0), w = V(0, 0, 0), q = new T.Quaternion(), q2 = new T.Quaternion();
   const orient = () => { A.root.position.copy(J.pos); A.root.rotation.set(J.pitch, J.yaw, -J.bank); A.root.updateMatrixWorld(true); for (const [i, l] of lit) { v.set(...l.at).applyMatrix4(A.root.matrixWorld); U.uP.value[i].set(v.x, v.y, v.z, Math.max(.001, l.reach * l.k)); U.uC.value[i].set(...l.color); } };
