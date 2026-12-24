@@ -129,7 +129,7 @@ Wait for the new reference and rules.
 ## THE ROUND (first playable, Dec 24)
 Picture: `images/feedback/push/layout/round.webp`. Through the arch, SUBURB STREET. 4 minutes, ten houses in four waves (2 + 1, 1 + 1, 1 + 1, 1 + 2; warm + held).
 - **Warm house**: amber windows. Present on his back + DELIVER at the door (12w), a thrown present (HANDS ON), or DELIVER on the roof by the chimney. Then its bulbs light up. The next present lies in the heaps by the kerb.
-- **Held house**: mint windows and smoke. 14 hits or one bomb: the front bursts, the crew comes out; all beaten = the house is saved and wants a present too. The red and the ginger house (HOUSES) come down and stand up again when saved.
+- **Held house**: green windows and smoke, the same colours as the chimney houses (warm 0xffb455, naughty 0x8dff5a; map: nice #ffd24a, naughty #8dff5a, done #c9c4d8). 14 hits or one bomb: the front bursts, the crew comes out; all beaten = the house is saved and wants a present too. The red and the ginger house (HOUSES) come down and stand up again when saved.
 - **Files**: rules, numbers (`ROUND`) and looks in `pieces/layout/roads/round.js`, which knows no game; the game's side in `src/12pd_round.js` (`RND`: crew alive at once 5, helpers' pause 32 s). Windows and bulbs of its own per house: `own: {}` on a home in dress.js.
 - **Helpers**: the two elves come along and walk a present to a door now and then, never to the one he is heading for.
 - **Co-op**: the lowest id in the place decides and tells the others twice a second (`rd`). Only written, never tried with two phones.
