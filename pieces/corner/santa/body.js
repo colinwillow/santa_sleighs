@@ -22,11 +22,11 @@ w.xyz+=uBeard*smoothstep(BEARD.x,BEARD.y,position.y)*smoothstep(.1,.2,position.z
 #endif
 `;
 const VS = SK + `out vec3 vP,vN; out vec2 vU; out float vD; void main(){ ${POS} vP=w.xyz; vN=wn; vU=uv; vec4 q=viewMatrix*w; vD=-q.z; gl_Position=projectionMatrix*q; }`;
-const FS = COMMON + `uniform sampler2D uMap; uniform vec4 uKey; uniform float projMatY; in vec3 vP,vN; in vec2 vU; in float vD; out vec4 o;
+const FS = COMMON + `uniform sampler2D uMap,uLit; uniform vec4 uKey; uniform float projMatY; in vec3 vP,vN; in vec2 vU; in float vD; out vec4 o;
 void main(){
   vec3 a=texture(uMap,vU).rgb, N=normalize(vN), V=normalize(cameraPosition-vP), L=normalize(uKey.xyz*.75+vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0])*.55+normalize(V+vec3(0,.001,0))*.95); if(!gl_FrontFacing) N=-N;
   float red=st(.22,a.r-a.g)*st(.3,a.r-a.b), dark=1.-st(.25,a.r), nl=dot(N,L), sh=nl>-.1?shade(vP,N,.5)*him(vP+N*.03):1., lit=st(.13,nl)*sh;
-  vec3 c=mix(a*mix(vec3(.66,.655,.60),vec3(.60,.50,.50),red),a,lit), H=normalize(L+V); c=mix(c,min(a*1.22+vec3(.09,.07,.05),1.),lit*st(.955,dot(N,H))*max(red,dark));
+  vec3 c=mix(texture(uLit,vU).rgb,a,lit), H=normalize(L+V); c=mix(c,min(a*1.22+vec3(.09,.07,.05),1.),lit*st(.955,dot(N,H))*max(red,dark));
   for(int i=0;i<6;i++){ vec3 r=uP[i].xyz-vP; float d=length(r); float f=st(.05,dot(N,r/d))*(st(d,uP[i].w)*.5+st(d,uP[i].w*.8)*.5); c=max(c,mix(c,a*uC[i],f)); }
   vec3 Nv=mat3(viewMatrix)*N, Vv=mat3(viewMatrix)*V; float nv=max(dot(N,V),0.), px=nv/max(fwidth(nv),1e-4), wd=clamp(.020*projMatY*uPx.y*.5/vD,1.6*uPx.z,9.*uPx.z); c=mix(c,vec3(.29,.80,.73),clamp(wd-px+.5,0.,1.)*st(.70,1.-nv)*step(2.2,fwidth(nv)*projMatY*uPx.y*.5/vD)*st(.35,dot(Nv,normalize(vec3(-.86,.42,-.3)))));
   o=vec4(paper(fog(c,vD,0.)),1.); }`;
@@ -38,9 +38,10 @@ const HF = COMMON + `in float vD; out vec4 o; void main(){ o=vec4(fog(vec3(.082,
 const at = u => new URL(u, import.meta.url).href;
 export async function body(scene, who = ASK) {
   // the solved arms are only fetched to compare (?fix=arms, ?fix=1)
-  const W = WHO[who], old = FIX.arms && W.arms ? (await new GLTFLoader().loadAsync(at(W.arms))).animations : [], [g, img] = await Promise.all([new GLTFLoader().loadAsync(at(W.file)), new Promise((k, x) => { const i = new Image(); i.onload = () => k(i); i.onerror = x; i.src = at(W.map); })]);
-  const map = new T.Texture(img); map.flipY = false; map.minFilter = T.LinearMipmapLinearFilter; map.anisotropy = 4; map.type = T.UnsignedShort5551Type; map.needsUpdate = true;
-  const uni = { ...U, uMap: { value: map }, uKey: { value: new T.Vector4(0, 1, 0, 0) }, uInk: { value: W.ink }, projMatY: { value: 2 }, uBeard: { value: new T.Vector3() }, uGhost: { value: 0 } }, mk = (v, f, x) => new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: uni, vertexShader: v, fragmentShader: f, ...x });
+  const W = WHO[who], old = FIX.arms && W.arms ? (await new GLTFLoader().loadAsync(at(W.arms))).animations : [], pic = f => new Promise((k, x) => { const i = new Image(); i.onload = () => k(i); i.onerror = x; i.src = at(f); }), [g, img, lit] = await Promise.all([new GLTFLoader().loadAsync(at(W.file)), pic(W.map), pic(W.map.replace('.webp', '_lit.webp'))]);
+  // two textures for everybody: his paint, and the self-illuminated one (lit.py), which is what shows where no light falls on him
+  const [map, glow] = [img, lit].map(i => { const m = new T.Texture(i); m.flipY = false; m.minFilter = T.LinearMipmapLinearFilter; m.anisotropy = 4; m.type = T.UnsignedShort5551Type; m.needsUpdate = true; return m; });
+  const uni = { ...U, uMap: { value: map }, uLit: { value: glow }, uKey: { value: new T.Vector4(0, 1, 0, 0) }, uInk: { value: W.ink }, projMatY: { value: 2 }, uBeard: { value: new T.Vector3() }, uGhost: { value: 0 } }, mk = (v, f, x) => new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: uni, vertexShader: v, fragmentShader: f, ...x });
   const root = new T.Group(), model = g.scene; root.add(model); scene.add(root); let skin, ink; model.traverse(o => { if (o.isSkinnedMesh) { if (o.name === 'ink') ink = o; else skin = o; } }); const df = { defines: { HEAD: skin.skeleton.bones.findIndex(b => b.name === 'mixamorig_Head'), ...(W.beard ? { BEARD: `vec2(${W.beard})` } : {}) } }; skin.material = mk(VS, FS, df); skin.frustumCulled = false; skin.renderOrder = 8; skin.onBeforeRender = (r, s, c) => { uni.projMatY.value = c.projectionMatrix.elements[5]; skin.material.uniformsNeedUpdate = true; };
     ink.material = mk(HV, HF, { side: T.BackSide, ...df }); ink.renderOrder = 9; ink.frustumCulled = false;
   const ghosts = [[GV(false), GF, 6, { depthFunc: T.GreaterDepth, depthWrite: false, stencilFunc: T.AlwaysStencilFunc, stencilZPass: T.ReplaceStencilOp }], [GV(true), NF, 7, { depthFunc: T.AlwaysDepth, stencilFunc: T.EqualStencilFunc, stencilZPass: T.ZeroStencilOp }]].map(([v, f, n, x]) => { const m = new T.SkinnedMesh(ink.geometry, mk(v, f, { colorWrite: false, stencilWrite: true, stencilRef: 1, ...df, ...x })); m.bind(ink.skeleton, ink.bindMatrix); m.frustumCulled = false; m.renderOrder = n; m.visible = false; ink.parent.add(m); m.position.copy(ink.position); m.quaternion.copy(ink.quaternion); m.scale.copy(ink.scale); return m; });
