@@ -49,3 +49,11 @@ Doors and panels falling `br_woodfall_1`, `br_wood_*`; chain, lock, cage landing
 ## Weak, not done
 - From high up the yard is wide and a bit empty between track and walls. The towed cage does not stop at walls (the game must do that). Nobody was put on the decks yet: how a villain reads there is not checked.
 - Not checked on a phone, not with real players, no damage numbers.
+
+## THE RAID in the live game: PARKED (Dec 24), no code written yet
+Plan: a row in `PLACES` (`src/12pa_places.js`, about 48 m wide: the unseen edge walls there are 40 m long, too short) with small hooks (own `make` that builds the modules over several frames, `tick`, `enter`, `leave`), everything else in a new part `src/12pr_raid.js`. Co-op event `raid`, key `santa.raid`. The host decides stove, siren, gate and cage; piece enemies already travel in the host's snapshot (`12p`).
+Sounds looked at, nothing added to `audio/` yet, all CC0 on opengameart.org:
+- Siren: "Storm & Siren" by TinyWorlds (a real flood siren in a storm, 86 s). "Sirens and Alarm Noise" by aquinn: the page does not say whether it was recorded.
+- Steam: "Steam release sounds" and "Steam whistle" by bart: the pages do not say how they were made. "Steam boiler sound loop" is a SYNTHESISER by its own description: do not use. "Steamboat Engine Sound" only "resembles" one and its file says "Render To Sample": do not use.
+- Fire: "Fireplace Sound loop" by PagDev (wood fire, 29 s).
+- Still missing: a real small steam engine. Wikimedia Commons limits how often it can be asked: search slowly.
