@@ -1,7 +1,10 @@
-// Santa in the street: body, moves, thumbs, camera. street.html makes one and calls step().
+// Santa in the street: body, moves, thumbs, camera, hat. street.html makes one and calls step(dt) and draws().
 import { body } from './body.js';
 import { mover } from './moves.js';
-export async function santa(S, r) {
-  const B = await body(S.scene), M = mover(B);
-  M.P.pos.set(-.9, 0, -5.4); M.P.yaw = .35; return { B, P: M.P, step(dt) { M.step(dt); }, shadow() { B.shadow(r); } };
+import { thumbs } from './thumbs.js';
+import { follow } from './camera.js';
+import { hat } from './hat.js';
+export async function santa(S, r, cam) {
+  const B = await body(S.scene), M = mover(B, S), I = thumbs(r.domElement), C = follow(cam, S), hang = hat(B), P = M.P; P.pos.set(-.55, 0, -3.4); P.y = P.pos.y = S.ground(P.pos.x, P.pos.z); P.yaw = Math.PI + .12;
+  return { B, P, I, C, M, step(dt, free, blind) { I.read(dt); C.turn(I); M.ask(I, C.yaw); const n = dt > 1e-4 ? Math.max(1, Math.ceil(dt * 90 - .01)) : 0; for (let i = 0; i < n; i++) { M.move(dt / n); C.step(P, dt / n); } M.pose(dt); hang(dt); if (!free) C.place(P, dt); if (!blind) B.shadow(r); } };
 }

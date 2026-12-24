@@ -25,15 +25,14 @@ export async function body(scene, who = 'santa') {
   const W = WHO[who], [g, img] = await Promise.all([new GLTFLoader().loadAsync(at(W.file)), new Promise((k, x) => { const i = new Image(); i.onload = () => k(i); i.onerror = x; i.src = at(W.map); })]);
   const map = new T.Texture(img); map.flipY = false; map.minFilter = T.LinearMipmapLinearFilter; map.anisotropy = 4; map.type = T.UnsignedShort5551Type; map.needsUpdate = true;
   const uni = { ...U, uMap: { value: map }, uKey: { value: new T.Vector4(0, 1, 0, 0) }, uInk: { value: W.ink }, projMatY: { value: 2 } }, mk = (v, f, x) => new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: uni, vertexShader: v, fragmentShader: f, ...x });
-  const root = new T.Group(), model = g.scene; root.add(model); scene.add(root); let skin; model.traverse(o => { if (o.isSkinnedMesh) skin = o; }); skin.material = mk(VS, FS, {}); skin.frustumCulled = false; skin.renderOrder = -1; skin.onBeforeRender = (r, s, c) => { uni.projMatY.value = c.projectionMatrix.elements[5]; skin.material.uniformsNeedUpdate = true; };
-  const twin = (geo, m) => { const s = new T.SkinnedMesh(geo, m); s.bind(skin.skeleton, skin.bindMatrix); s.frustumCulled = false; return s; };
-  const ink = twin(skin.geometry, mk(HV, HF, { side: T.BackSide })); ink.renderOrder = -1; skin.parent.add(ink);
+  const root = new T.Group(), model = g.scene; root.add(model); scene.add(root); let skin, ink; model.traverse(o => { if (o.isSkinnedMesh) { if (o.name === 'ink') ink = o; else skin = o; } }); skin.material = mk(VS, FS, {}); skin.frustumCulled = false; skin.renderOrder = -1; skin.onBeforeRender = (r, s, c) => { uni.projMatY.value = c.projectionMatrix.elements[5]; skin.material.uniformsNeedUpdate = true; };
+    ink.material = mk(HV, HF, { side: T.BackSide }); ink.renderOrder = -1; ink.frustumCulled = false;
   // his shadow: a small map of its own, straight from the lamp, moving with him
   const rt = new T.WebGLRenderTarget(512, 512, { format: T.RedFormat, minFilter: T.NearestFilter, magFilter: T.NearestFilter, depthTexture: Object.assign(new T.DepthTexture(512, 512, T.UnsignedIntType), { compareFunction: T.LessEqualCompare, minFilter: T.LinearFilter, magFilter: T.LinearFilter }) });
-  const sc = new T.Scene(), sun = new T.OrthographicCamera(-1.7, 1.7, 1.7, -1.7, .1, 14), cast = twin(skin.geometry, new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide })); cast.matrixAutoUpdate = false; sc.add(cast); sc.matrixWorldAutoUpdate = false;
+  const sc = new T.Scene(), sun = new T.OrthographicCamera(-1.7, 1.7, 1.7, -1.7, .1, 14), cast = new T.SkinnedMesh(ink.geometry, new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide })); cast.bind(ink.skeleton, ink.bindMatrix); cast.frustumCulled = false; cast.matrixAutoUpdate = false; sc.add(cast); sc.matrixWorldAutoUpdate = false;
   const bones = {}; model.traverse(o => { if (o.isBone) bones[o.name] = o; }); const mid = new T.Vector3(), dir = new T.Vector3();
   return { root, model, skin, bones, clips: g.animations, W, key: uni.uKey.value,
     shadow(r) { mid.setFromMatrixPosition(root.matrixWorld); mid.y += .8; dir.set(LAMP.x - mid.x, 8.5, Math.max(-5, Math.min(5, LAMP.z - mid.z))).normalize(); sun.position.copy(mid).addScaledVector(dir, 6); sun.up.set(0, 0, 1); sun.lookAt(mid); sun.updateMatrixWorld();
-      uni.uKey.value.set(dir.x, dir.y * .62, dir.z, 0).normalize(); cast.matrixWorld.copy(skin.matrixWorld); cast.bindMatrixInverse.copy(skin.bindMatrixInverse); if (!root.visible) { U.uSsM.value.multiplyScalar(0); return; }
+      uni.uKey.value.set(dir.x, dir.y * .62, dir.z, 0).normalize(); cast.matrixWorld.copy(ink.matrixWorld); cast.bindMatrixInverse.copy(ink.bindMatrixInverse); if (!root.visible) { U.uSsM.value.multiplyScalar(0); return; }
       r.setRenderTarget(rt); r.clear(); r.render(sc, sun); r.setRenderTarget(null); U.uSs.value = rt.depthTexture; U.uSsM.value.multiplyMatrices(sun.projectionMatrix, sun.matrixWorldInverse); } };
 }

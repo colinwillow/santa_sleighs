@@ -4,7 +4,7 @@
 import { createRequire } from 'module'; import { writeFileSync } from 'fs'; import { pathToFileURL } from 'url'; import { join } from 'path';
 const [, , inF, outF, texF, nm] = process.argv, rq = createRequire(join(nm || process.cwd(), 'x.js')), im = n => import(pathToFileURL(rq.resolve(n)).href);
 export const CLIPS = ['calm', 'walk', 'jog', 'legs_f', 'legs_l', 'legs_r', 'legs_b', 'jump', 'float', 'land', 'roll', 'slide', 'tuck', 'flip_open', 'fallroll'];
-const { NodeIO } = await im('@gltf-transform/core'), { ALL_EXTENSIONS } = await im('@gltf-transform/extensions'), F = await im('@gltf-transform/functions'), draco = (await im('draco3dgltf')).default, sharp = (await im('sharp')).default;
+const { NodeIO } = await im('@gltf-transform/core'), { ALL_EXTENSIONS } = await im('@gltf-transform/extensions'), F = await im('@gltf-transform/functions'), draco = (await im('draco3dgltf')).default, sharp = (await im('sharp')).default, { MeshoptSimplifier: MS } = await im('meshoptimizer'); await MS.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'draco3d.decoder': await draco.createDecoderModule() }), doc = await io.read(inF), R = doc.getRoot();
 for (const a of R.listAnimations()) if (!CLIPS.includes(a.getName())) { a.listChannels().forEach(c => c.dispose()); a.listSamplers().forEach(s => s.dispose()); a.dispose(); }
 // no scale tracks, and only the hips travel: every other bone just turns
@@ -15,6 +15,10 @@ for (const a of R.listAnimations()) for (const c of a.listChannels()) { const n 
   let M = new Float32Array(n * 3); const norm = a => { for (let i = 0; i < n; i++) { const l = Math.hypot(a[i * 3], a[i * 3 + 1], a[i * 3 + 2]) || 1; for (let j = 0; j < 3; j++) a[i * 3 + j] /= l; } return a; }; for (let i = 0; i < id.length; i++) for (let j = 0; j < 3; j++) M[id[i] * 3 + j] += N0[i * 3 + j]; norm(M);
   for (let it = 0; it < 5; it++) { const Q = M.slice(); for (let t = 0; t < I.length; t += 3) for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) { const u = id[I[t + a]] * 3, v = id[I[t + b]] * 3, d = M[u] * M[v] + M[u + 1] * M[v + 1] + M[u + 2] * M[v + 2]; if (a !== b && d > .1) for (let j = 0; j < 3; j++) Q[u + j] += M[v + j] * .5; } M = norm(Q); }
   const O = new Float32Array(N0.length); for (let i = 0; i < id.length; i++) for (let j = 0; j < 3; j++) O[i * 3 + j] = M[id[i] * 3 + j]; Na.setArray(O); }
+// him in fewer triangles, and a still lighter copy without paint (mesh "ink") for his outline and his shadow
+{ const body = R.listMeshes()[0], node = R.listNodes().find(n => n.getMesh() === body), p = body.listPrimitives()[0], q = p.clone(); for (const k of q.listSemantics()) if (/TEXCOORD|TANGENT/.test(k)) q.setAttribute(k, null); else q.setAttribute(k, q.getAttribute(k).clone()); q.setIndices(q.getIndices().clone());
+  F.weldPrimitive(q); F.simplifyPrimitive(q, { simplifier: MS, ratio: .3, error: .006 }); F.simplifyPrimitive(p, { simplifier: MS, ratio: .74, error: .003 }); console.log('triangles', p.getIndices().getCount() / 3, q.getIndices().getCount() / 3);
+  body.setName('body'); node.getParentNode()?.addChild(doc.createNode('ink').setMesh(doc.createMesh('ink').addPrimitive(q)).setSkin(node.getSkin())); }
 for (const t of R.listTextures()) { writeFileSync(texF, await sharp(t.getImage()).png().toBuffer()); t.dispose(); }
 for (const e of R.listExtensionsUsed()) if (/draco|webp/i.test(e.extensionName)) e.dispose();
 await doc.transform(F.resample({ tolerance: 2e-4 }), F.dedup(), F.prune({ keepLeaves: true, keepAttributes: true }), F.quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 14, quantizeWeight: 8 }));

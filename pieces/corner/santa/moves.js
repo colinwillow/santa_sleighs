@@ -1,15 +1,53 @@
-// How he moves. The numbers are the game's live ones (src/07_player.js, 08_select.js, 10_update.js, 07f_stepglide.js); everything Santa meets there (guns, enemies, jets) stayed behind.
+// How he moves. The numbers are the game's live ones (src/07_player.js, 07b_wallrun.js, 07f_stepglide.js, 08_select.js, 09_combat.js, 10_update.js). Guns, enemies and jets stayed there.
 import * as T from 'three';
+import { legs, GAIT } from './legs.js';
 export const RUN = 6.8;
-const STAND = ['calm'], LOOP = { calm: 1, float: 1 };
-export const damp = (a, b, k, dt) => b + (a - b) * Math.exp(-k * dt), sm = T.MathUtils.smoothstep, clamp = T.MathUtils.clamp;
-export function mover(B) {
-  const mix = new T.AnimationMixer(B.model), act = {}, W = {};
-  for (const c of B.clips) { const a = mix.clipAction(c); a.play(); a.setEffectiveWeight(0); a.paused = true; act[c.name] = a; W[c.name] = 0; } W.calm = 1;
-  const P = { pos: new T.Vector3(), vel: new T.Vector3(), yaw: Math.PI, grounded: true, t: 0 };
-  function pose(dt) {
-    const lo = { calm: 1 }; let s = 0; for (const n in act) { W[n] = damp(W[n], lo[n] || 0, 9, dt); s += W[n]; }
-    for (const n in act) { const a = act[n]; a.setEffectiveWeight(W[n] / s); if (LOOP[n]) a.time = (a.time + dt) % a.getClip().duration; } mix.update(0);
-  }
-  return { P, step(dt) { P.t += dt; pose(dt); B.root.position.copy(P.pos); B.root.rotation.y = P.yaw; B.root.updateMatrixWorld(true); } };
+const GRAV = 28, JUMP = 11.6 * .9938, DJ = 1.15, HANG = { k: .45, v: 2.6 }, ROLLT = .5, DODGE = { v: 18, floor: .45 }, SLIDE = { from: .48, speed: 1.15, dur: 1.05, v: 14 }, FROLL = { speed: 1.3, dur: 1.04, at: -13, hurry: .7 };
+const MV = { acc: 46, drag: 52, push0: .45, pushT: .18, grip: 18, airAcc: 16, airDrag: 1.2, fallK: 1.35, buffer: .13, coyote: .12, faceRun: 13 }, LEAN = { acc: .006, run: .06, bank: .07, max: .2, rate: 8, dip: .012, dipMax: .16 }, HEAVY = 1.36;
+const TIER = { walkTo: [.22, .42], runFrom: [.62, .85] }, FLIP = { rate: 9.5, settle: .3 };
+export const SIZE = { r: .32, h: 1.7, step: .45 };
+export const damp = (a, b, k, dt) => b + (a - b) * Math.exp(-k * dt), clamp = T.MathUtils.clamp, sm = T.MathUtils.smoothstep, turn = a => Math.atan2(Math.sin(a), Math.cos(a));
+export function SD(cur, tgt, S, k, st, dt) { const om = 2 / st, x = om * dt, ex = 1 / (1 + x + .48 * x * x + .235 * x * x * x), ch = cur - tgt, tmp = (S[k] + om * ch) * dt; S[k] = (S[k] - om * tmp) * ex; return tgt + (ch + tmp) * ex; }
+export function mover(B, S) {
+  // some clips travel by themselves (roll 3 m, slide 4 m): the body stays over his feet here, moving is move()'s job
+  { const hp = B.bones.mixamorig_Hips; B.root.updateMatrixWorld(true); const up = hp.parent.getWorldQuaternion(new T.Quaternion()), dn = up.clone().invert(), a = new T.Vector3(), b = new T.Vector3(); for (const c of B.clips) if (/^(roll|fallroll|slide|jump|land)$/.test(c.name)) for (const t of c.tracks) if (t.name === hp.name + '.position') { const v = t.values; b.fromArray(v, 0).applyQuaternion(up); for (let i = 0; i < v.length; i += 3) { a.fromArray(v, i).applyQuaternion(up); a.x = b.x; a.z = b.z; a.applyQuaternion(dn).toArray(v, i); } } }
+  const mix = new T.AnimationMixer(B.model), act = {}, W = {}; for (const c of B.clips) { const a = mix.clipAction(c); a.play(); a.setEffectiveWeight(0); a.paused = true; act[c.name] = a; W[c.name] = 0; } W.calm = 1; const step = legs(B, act, mix);
+  const P = { pos: new T.Vector3(), vel: new T.Vector3(), y: 0, yv: 0, yaw: Math.PI, grounded: true, air: 0, jumps: 0, jumpBuf: 0, jumpT: 9, landT: 9, rollT: 0, slideT: 0, frollT: 0, pushT: 0, lastVy: 0, dip: 0, dipS: 0, lean: 0, bank: 0, flip: null, phase: 0, over: null, on: null };
+  const wish = new T.Vector3(), rd = new T.Vector3(), sd = new T.Vector3(), pv = new T.Vector3(), q = new T.Vector3(), pivot = new T.Vector3(0, .8, 0); let px = 0, pz = 0, pyaw = P.yaw, wasOver = null, overT = 0;
+  // the floor under a point: snow or road, or the top of whatever low thing he stands on
+  function floor(x, z, y) { let h = S.ground(x, z), on = null; for (const s of S.solids) { if (s.y1 > y + SIZE.step || s.y1 < h) continue; const c = Math.cos(s.yaw || 0), n = Math.sin(s.yaw || 0), dx = x - s.x, dz = z - s.z; if (s.r != null ? Math.hypot(dx, dz) < s.r + .1 : Math.abs(c * dx - n * dz) < s.hx + .12 && Math.abs(n * dx + c * dz) < s.hz + .12) { h = s.y1; on = s.n; } } P.on = on; return h; }
+  // out of everything taller than a step, and no speed left into it
+  function push() { const p = P.pos; for (let k = 0; k < 2; k++) for (const s of S.solids) { if (s.y1 <= p.y + SIZE.step || s.y0 >= p.y + SIZE.h) continue; const c = Math.cos(s.yaw || 0), n = Math.sin(s.yaw || 0), dx = p.x - s.x, dz = p.z - s.z; let nx, nz, dd;
+      if (s.r != null) { const l = Math.hypot(dx, dz) || 1e-4; dd = s.r + SIZE.r - l; nx = dx / l; nz = dz / l; } else { const x = c * dx - n * dz, z = n * dx + c * dz, qx = clamp(x, -s.hx, s.hx), qz = clamp(z, -s.hz, s.hz); let ax = x - qx, az = z - qz; const l = Math.hypot(ax, az); if (l > 1e-5) { dd = SIZE.r - l; ax /= l; az /= l; } else { const a = s.hx - Math.abs(x), b = s.hz - Math.abs(z); if (a < b) { ax = Math.sign(x) || 1; az = 0; dd = a + SIZE.r; } else { ax = 0; az = Math.sign(z) || 1; dd = b + SIZE.r; } } nx = c * ax + n * az; nz = -n * ax + c * az; }
+      if (dd > 0) { p.x += nx * dd; p.z += nz * dd; const v = P.vel.x * nx + P.vel.z * nz; if (v < 0) { P.vel.x -= nx * v; P.vel.z -= nz * v; } } } }
+  function flipGo(d) { const fx = Math.sin(P.yaw), fz = Math.cos(P.yaw); let ax = 'x', sg = 1; if (d) { const fw = d.x * fx + d.z * fz, lf = d.x * fz - d.z * fx; if (Math.abs(fw) >= Math.abs(lf)) sg = fw >= 0 ? 1 : -1; else { ax = 'z'; sg = lf > 0 ? -1 : 1; } } P.flip = { ax, th: 0, w: sg * FLIP.rate, tgt: null }; }
+  // once a frame: what the thumbs ask, turned into the camera's directions
+  function ask(I, yaw) { const c = Math.cos(yaw), s = Math.sin(yaw); wish.set(I.x * c + I.y * s, 0, -I.x * s + I.y * c); const mv = wish.lengthSq() > .01;
+    if (I.jump) { I.jump = false; P.jumpBuf = MV.buffer; if (!P.grounded && P.jumps === 1 && P.air >= MV.coyote) { P.jumpBuf = 0; P.vel.y = JUMP * DJ; P.jumps = 2; flipGo(mv ? wish : null); } }
+    if (I.roll) { if (performance.now() - I.roll.t > 150 && !window.LOCKT) I.roll = null; else if (P.rollT <= 0 && P.grounded && P.slideT <= 0) { const r = I.roll; I.roll = null; if (r.x || r.y) rd.set(r.x * c + r.y * s, 0, -r.x * s + r.y * c); else if (mv) rd.copy(wish); else rd.set(Math.sin(P.yaw), 0, Math.cos(P.yaw)); rd.normalize(); P.rollT = ROLLT; P.frollT = 0; } }
+    if (I.slide) { I.slide = false; if (P.grounded && P.slideT <= 0 && P.rollT <= 0) { if (wish.lengthSq() > .04) sd.copy(wish).normalize(); else sd.set(-s, 0, -c); P.vel.x = sd.x * SLIDE.v; P.vel.z = sd.z * SLIDE.v; P.yaw = Math.atan2(sd.x, sd.z); P.slideT = SLIDE.dur; P.frollT = 0; } } }
+  function move(dt) { const v = P.vel, mv = wish.lengthSq() > .01; let face = P.yaw; if (mv && P.grounded) face = Math.atan2(wish.x, wish.z); if (P.rollT > 0) face = Math.atan2(rd.x, rd.z); if (P.slideT > 0) face = Math.atan2(sd.x, sd.z); P.yaw += turn(face - P.yaw) * (1 - Math.exp(-(P.rollT > 0 ? 30 : MV.faceRun) * dt));
+    if (P.jumpBuf > 0) { P.jumpBuf -= dt; if (P.grounded || (P.air < MV.coyote && !P.jumps)) { P.fast = P.slideT > 0; P.slideT = P.frollT = 0; P.jumpBuf = 0; v.y = JUMP; P.grounded = false; P.jumps = 1; P.jumpT = 0; P.air = .1; P.took = 1; } }
+    if (P.slideT > 0) P.slideT -= dt; P.frollT = Math.max(0, P.frollT - dt * (1 + Math.min(1, wish.length()) * FROLL.hurry)); let tx = wish.x * RUN, tz = wish.z * RUN;
+    if (P.slideT > 0 && P.grounded && wish.lengthSq() > .16 && SLIDE.v * Math.max(.15, P.slideT / SLIDE.dur) <= RUN * 1.02) { const sp = Math.max(RUN * Math.min(1, wish.length()), Math.hypot(v.x, v.z)); P.slideT = 0; q.copy(wish).normalize().lerp(sd, .5).normalize(); v.x = q.x * sp; v.z = q.z * sp; P.pushT = MV.pushT; }
+    if (P.rollT > 0) { P.rollT -= dt; const k = DODGE.v * Math.max(DODGE.floor, P.rollT / ROLLT); v.x = damp(v.x, rd.x * k, 30, dt); v.z = damp(v.z, rd.z * k, 30, dt); }
+    else if (P.slideT > 0) { const k = SLIDE.v * Math.max(.15, P.slideT / SLIDE.dur); v.x = damp(v.x, sd.x * k, 20, dt); v.z = damp(v.z, sd.z * k, 20, dt); }
+    else { P.pushT = mv ? P.pushT + dt : 0; const air = !P.grounded; if (air && !mv) { const f = Math.exp(-MV.airDrag * dt); v.x *= f; v.z *= f; } else { const a = air ? MV.airAcc : mv ? MV.acc * (MV.push0 + (1 - MV.push0) * clamp(P.pushT / MV.pushT, 0, 1)) : MV.drag, dx = tx - v.x, dz = tz - v.z, l = Math.hypot(dx, dz), st = a * dt; if (l <= st) { v.x = tx; v.z = tz; } else { v.x += dx / l * st; v.z += dz / l * st; } }
+      if (!air && mv) { const l = Math.hypot(tx, tz), ux = tx / l, uz = tz / l, al = v.x * ux + v.z * uz, f = Math.exp(-MV.grip * dt), sx = v.x - ux * al, sz = v.z - uz * al; v.x = ux * al + sx * f; v.z = uz * al + sz * f; } }
+    const was = P.grounded, vy0 = v.y; if (!was) { const h = clamp(Math.abs(v.y) / HANG.v, 0, 1); v.y -= GRAV * dt * (v.y < 0 ? MV.fallK : 1) * (1 - (1 - HANG.k) * (1 - h * h * (3 - 2 * h))); P.air += dt; } else v.y = 0;
+    P.pos.x += v.x * dt; P.pos.z += v.z * dt; push(); const f = floor(P.pos.x, P.pos.z, P.pos.y); const ny = P.pos.y + (vy0 + v.y) * .5 * dt;
+    if (was) { if (P.pos.y - f < .45) { P.pos.y = f; } else { P.grounded = false; P.air = 0; P.jumps = 0; } } else if (v.y <= 0 && ny <= f) { P.lastVy = v.y; P.pos.y = f; v.y = 0; P.grounded = true; P.jumps = 0; P.landed = -P.lastVy; if (P.air > .15) P.dip = Math.min(LEAN.dipMax * HEAVY, -P.lastVy * LEAN.dip * HEAVY); if (P.air > .25) P.landT = 0; if (P.lastVy < FROLL.at - 2) P.frollT = FROLL.dur; P.air = 0; P.flip = P.flip && Math.abs(turn(P.flip.th)) > .5 ? P.flip : null; } else P.pos.y = Math.max(ny, f - .4);
+    P.y = Math.abs(P.y - P.pos.y) > 1.5 ? P.pos.y : clamp(SD(P.y, P.pos.y, P, 'yv', P.grounded ? .12 : .05, dt), P.pos.y - .6, P.pos.y + .6);
+    P.jumpT += dt; P.landT += dt; P.dip = damp(P.dip, 0, 9, dt); P.dipS = damp(P.dipS, P.dip, 28, dt); const sp = Math.hypot(v.x, v.z) / RUN, fx = Math.sin(P.yaw), fz = Math.cos(P.yaw), on = P.grounded && P.rollT <= 0 ? 1 : 0;
+    P.lean = damp(P.lean, on * clamp(((v.x - px) * fx + (v.z - pz) * fz) / dt * LEAN.acc + Math.min(sp, 1.2) * LEAN.run, -LEAN.max, LEAN.max), LEAN.rate, dt); P.bank = damp(P.bank, on * clamp(-turn(P.yaw - pyaw) / dt * sp * LEAN.bank, -LEAN.max, LEAN.max), LEAN.rate, dt); px = v.x; pz = v.z; pyaw = P.yaw;
+    if (P.flip) { const F = P.flip; if (F.tgt === null) { F.th += F.w * dt; const h = P.pos.y - f, tl = v.y < 0 ? (v.y + Math.sqrt(v.y * v.y + 2 * GRAV * 1.35 * Math.max(h, 0))) / (GRAV * 1.35) : 9; if (tl < FLIP.settle || P.grounded) { const n = Math.round(F.th / 6.2832) || Math.sign(F.w); F.tgt = n * 6.2832; } } else { F.th = damp(F.th, F.tgt, 14, dt); if (Math.abs(F.th - F.tgt) < .04) P.flip = null; } } }
+  function pose(dt) { const s01 = clamp(Math.hypot(P.vel.x, P.vel.z) / RUN, 0, 1), lo = {}; let over = null, ot = -1, rate = 9;
+    if (P.slideT > 0 && P.grounded) { over = 'slide'; ot = SLIDE.from + (SLIDE.dur - P.slideT) * SLIDE.speed; rate = 13; } else if (P.flip) { over = P.flip.tgt !== null ? 'flip_open' : 'tuck'; ot = 0; rate = 16; } else if (P.frollT > 0 && P.grounded) { over = 'fallroll'; ot = (FROLL.dur - P.frollT) * FROLL.speed; rate = 16; } else if (P.rollT > 0) { over = 'roll'; ot = (ROLLT - P.rollT) * 2.4; rate = 13; }
+    else if (!P.grounded && P.jumpT < .12) { over = 'jump'; ot = P.jumpT + .05; } else if (!P.grounded && (P.air > .12 || P.vel.y > 1)) over = 'float'; else if (P.grounded && P.landT < .22 && s01 < .3) { over = 'land'; ot = P.landT + .25; rate = 11; }
+    if ((over === 'jump' || over === 'float') && P.jumpT < .25 && P.jumps === 1) rate = P.fast ? 26 : 16; P.over = over;
+    const a = sm(s01, ...TIER.walkTo), b = sm(s01, ...TIER.runFrom), m = sm(s01, .015, .06); if (over) lo[over] = 1; else { lo.calm = 1 - m; lo.walk = m * (1 - a); lo.jog = m * a * (1 - b); lo.legs_f = m * a * b; }
+    P.len = GAIT.walk.len * (1 - a) + (GAIT.jog.len * (1 - b) + GAIT.legs_f.len * b) * a; P.phase = (P.phase + dt * (s01 > .015 ? s01 * RUN / P.len : .6)) % 1; let s = 0; for (const n in act) { W[n] = damp(W[n], lo[n] || 0, rate, dt); s += W[n]; }
+    for (const n in act) { const A = act[n], d = A.getClip().duration; A.setEffectiveWeight(W[n] / s); if (n === 'walk' || n === 'jog' || n === 'legs_f') A.time = P.phase * d; else if (n === over && ot >= 0) A.time = Math.min(d - 1e-3, ot); else if (n === 'calm' || n === 'float') A.time = (A.time + dt) % d; } mix.update(0);
+    B.root.position.set(P.pos.x, P.y, P.pos.z); B.root.rotation.y = P.yaw; const M = B.model; if (P.flip) { M.rotation.set(P.flip.ax === 'x' ? P.flip.th : 0, 0, P.flip.ax === 'z' ? P.flip.th : 0); pv.copy(pivot).applyEuler(M.rotation); M.position.copy(pivot).sub(pv); } else { M.rotation.set(P.lean, 0, P.bank); M.position.set(0, -P.dipS, 0); } B.root.updateMatrixWorld(true); step(P.phase, 1 / s, W, P.len, P.y); }
+  return { P, act, mix, W, step, ask, move, pose, floor };
 }
