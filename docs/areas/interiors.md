@@ -95,3 +95,11 @@ Not picked yet: see `audio/CREDITS.txt`; the old room uses `rs_squeak` and `imp_
 
 ## Next
 The cellar, the shop window.
+
+## THE LIGHT GRAPPLE (Dec 24, live + showroom `int-grapple`)
+Colin: "a grappling hook where the line is Christmas lights". The thing: `pieces/interiors/_lib/grapple.js` (gun, hook, up to 4 strings; no textures of its own, 3 to 4 draws). The game: `src/05zzb_grapple.js` (table `GRPT`).
+- INPUT: no button. A small glass star hangs over the roof edge he could reach; tap it (T on a keyboard). Jump lets go in mid-air, his speed stays.
+- The finder feels the ground outwards along seven bearings, one a frame (about 0.4 ms headless): first edge 2.1 to 13 m up, or level with a gap between = a swing. Needs free sight and room to stand.
+- Off while he carries something (`HANDS.carrying`), rides, is down, or is indoors. The string hangs for 9 s; online the others see it (`grp` event).
+- LESSON: anything drawn in world metres from a root at 0, 0, 0 is hidden by the far cull (12f) unless its geometry carries city-sized bounds.
+- NOT there yet: allies riding the hanging string, hooking small enemies, trees and chimneys as their own targets.
