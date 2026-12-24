@@ -1,0 +1,277 @@
+diff --git a/pieces/weapons_nice/_tools/game.mjs b/pieces/weapons_nice/_tools/game.mjs
+index 5c8467b..eeb0ccb 100644
+--- a/pieces/weapons_nice/_tools/game.mjs
++++ b/pieces/weapons_nice/_tools/game.mjs
+@@ -19,10 +19,10 @@ try { const dev = { ...pw.devices['iPhone 13 landscape'] }; delete dev.defaultBr
+   await ev(g => { const i = JAX.gat.W().indexOf(g); if (JAX.gat.cur() !== g) { JAX.gat.setW(i); T.P && (T.P.swapT = 99); } }, GUN); await W(3000); console.log('hold', JSON.stringify(await st())); await shot('idle_game');
+   if (GUN === 'mg') { await ev(() => { T.walk = 0; T.fire = false; const R = JAX.gatm.GATM.root, c = R.clone(true); let n = 0; R.traverse(() => n++); T.count = n; c.traverse(o => { if (o.isMesh) o.layers.set(0); }); c.position.set(T.P.pos.x + 1.5, T.P.pos.y + 1, T.P.pos.z); c.rotation.set(0, 0, 0); c.getObjectByName('barrels').rotation.x = .5; c.visible = true; R.parent.add(c); T.cam = [0, 4.5, 1.8, .9]; T.clone = c; }); await W(1200); await shot('other_phone'); console.log('nodes sent online', await ev(() => T.count)); await ev(() => { T.clone.removeFromParent(); }); }
+   const cams = { side: [-1.57, 3.4, 1.2, .95], front: [.5, 3.2, 1.3, .95], back: [2.75, 3.6, 1.7, 1] };
+-  for (const k in cams) { await ev(c => { T.cam = c; }, cams[k]); await W(900); await shot('idle_' + k); }
+-  await ev(() => { T.cam = null; T.home = T.P.pos.toArray(); T.homeY = T.P.yaw; T.walk = 1; }); await W(2500); await shot('walk_game'); await ev(c => { T.cam = c; }, cams.side); await W(900); await shot('walk_side'); await ev(() => { T.walk = 0; T.cam = null; T.at = [T.home[0], .3, T.home[2]]; T.yaw = T.homeY; }); await W(900); await ev(() => { T.at = null; }); await W(300);
++  const FAST = !!process.env.FAST; if (!FAST) for (const k in cams) { await ev(c => { T.cam = c; }, cams[k]); await W(900); await shot('idle_' + k); }
++  await ev(() => { T.cam = null; T.home = T.P.pos.toArray(); T.homeY = T.P.yaw; T.walk = 1; }); if (!FAST) { await W(2500); await shot('walk_game'); await ev(c => { T.cam = c; }, cams.side); await W(900); await shot('walk_side'); } await ev(() => { T.walk = 0; T.cam = null; T.at = [T.home[0], .3, T.home[2]]; T.yaw = T.homeY; }); await W(900); await ev(() => { T.at = null; }); await W(300);
+   await ev(() => { if (JAX.xerr) JAX.xerr.tally = {}; });
+-  const n0 = (await st()).rounds; await ev(() => { T.fire = true; }); await W(4000); await shot('fire_game'); await W(400); await shot('fire_game2'); for (const k of ['side', 'back']) { await ev(c => { T.cam = c; }, cams[k]); await W(700); await shot('fire_' + k); } console.log('fired', (await st()).rounds - n0, JSON.stringify(await st())); await ev(() => { T.fire = false; T.cam = null; }); await W(600);
++  const n0 = (await st()).rounds; await ev(() => { T.fire = true; }); await W(FAST ? 300 : 4000); await shot('fire_game'); await W(400); await shot('fire_game2'); if (!FAST) for (const k of ['side', 'back']) { await ev(c => { T.cam = c; }, cams[k]); await W(700); await shot('fire_' + k); } console.log('fired', (await st()).rounds - n0, JSON.stringify(await st())); await ev(() => { T.fire = false; T.cam = null; }); await W(600);
+   /* game seconds, not wall seconds: the headless game runs slow */ const G = s => ev(async s => { const c = () => JAX.lights.now(), t = c(), w = performance.now(); while (c() - t < s && performance.now() - w < 60000) await new Promise(r => setTimeout(r, 30)); }, s);
+   if (process.env.ONLY === 'fire') { console.log('errors:', errs.length ? [...new Set(errs)].slice(0, 8).join(' | ') : 'none'); process.exitCode = 0; throw 'done'; }
+   if (GUN === 'arc') { /* the light-string gun: a garland by two real shots at a wall, a tied enemy by a real shot, one tripped by a garland */
+@@ -49,7 +49,11 @@ try { const dev = { ...pw.devices['iPhone 13 landscape'] }; delete dev.defaultBr
+     await film('up', .7, () => { JAX.xfx.mel({ x: 0, y: 1 }); }); await film('tap', .7, () => { JAX.xfx.mel(null); }); for (const r of [0, 1]) await film('saw' + r, .7, r => { JAX.saw.go(r ? -1 : 1); }, r); for (const k of ['dash', 'kick', 'flip']) await film(k, .45, k => { JAX.xfx.dash(k, new JAX.xfx.V3(1, 0, 0)); }, k);
+     await film('jet', .5, () => { const V = JAX.xfx.V3; T.at[1] = .6; const h = JAX.camHook; JAX.camHook = (c, P) => { h(c, P); for (const x of [-.18, .18]) JAX.xfx.jet(new V(T.at[0] + x, .62, T.at[2]), new V(0, 1, 0)); }; T.h0 = h; }); await ev(() => { JAX.camHook = T.h0; });
+     await film('ham', 1.1, () => { T.at = null; T.look = [[-4.6, 2, -79], [0, 1.6, -76.6]]; T.P.pos.set(0, 1.8, -76); T.P.grounded = false; T.P.vel.set(0, 6, 0); let n = 0; T.iv = setInterval(() => { if (JAX.bells.swing() || n++ > 60) return clearInterval(T.iv); JAX.saw.go(1); }, 20); }); await ev(() => { T.look = null; T.at = null; }); }
+-  if (GUN === 'pistol' || GUN === 'uzi' || GUN === 'dual') { await ev(() => { T.at = [-3, .05, -70]; T.yaw = Math.PI; T.P.yaw = T.yaw; JAX.setCamYaw && JAX.setCamYaw(T.yaw); for (const x of [-3.8, -2.2]) JAX.addGolem(x, -78 + x); }); await W(2000); const C = () => ev(() => ({ ...JAX.cap.CAPP.n, load: +JAX.cap.CAPP.load.toFixed(2) }));
++  if (GUN === 'uzi') { /* the tree star: in the hand, thrown at snowmen from the play camera and from the side, folded; then into a wall */ const C = () => ev(() => ({ ...JAX.star.STAR.n, out: !!JAX.star.STAR.F, w: JAX.gat.cur() }));
++    await ev(() => { T.at = [0, .05, -76]; T.yaw = Math.PI; T.P.yaw = T.yaw; JAX.setCamYaw && JAX.setCamYaw(T.yaw); T.mine = [[-1, -84], [1.6, -87], [-2.4, -89]].map(q => { const l = new Set(JAX.golems); JAX.addGolem(...q); const g = JAX.golems.find(g => !l.has(g)); if (g) { g.hp = 20; g.dorm = true; } return g; }); }); await G(1);
++    for (const v of ['game', 'side']) { await ev(v => { T.look = v === 'side' ? [[-6, 3.4, -78], [0, 1, -82]] : null; T.cam = null; T.fire = true; }, v); for (let i = 0; i < 14; i++) { await G(.09); await shot('st_' + v + String(i).padStart(2, '0')); } console.log('star', JSON.stringify(await C()), JSON.stringify(await ev(() => T.mine.map(g => g && +g.hp.toFixed(1))))); }
++    await ev(() => { T.fire = false; T.look = null; }); await G(1.6); await ev(() => { T.look = null; T.cam = null; }); await shot('st_hold'); for (const k in cams) { await ev(c => { T.cam = c; }, cams[k]); await G(.3); await shot('st_' + k); } await ev(() => { T.cam = null; }); await G(3); await shot('st_folded'); }
++  if (GUN === 'pistol' || GUN === 'dual') { await ev(() => { T.at = [-3, .05, -70]; T.yaw = Math.PI; T.P.yaw = T.yaw; JAX.setCamYaw && JAX.setCamYaw(T.yaw); for (const x of [-3.8, -2.2]) JAX.addGolem(x, -78 + x); }); await W(2000); const C = () => ev(() => ({ ...JAX.cap.CAPP.n, load: +JAX.cap.CAPP.load.toFixed(2) }));
+     for (let i = 0; i < 3; i++) { await G(1.6); await ev(() => { T.look = [[-5.2, 1.7, -71], [-3, 1.25, -71]]; }); await G(.1); await shot('cp' + i + 'load'); console.log('cap', JSON.stringify(await C())); const n = (await C()).shots; await ev(() => { T.fire = true; }); for (let k = 0; k < 80 && (await C()).shots <= n; k++) await W(20); await shot('cp' + i + 'a'); await ev(() => { T.look = null; }); await G(.15); await shot('cp' + i + 'b'); await G(.4); await shot('cp' + i + 'c'); await ev(() => { T.fire = false; }); } console.log('cap', JSON.stringify(await C())); }
+   if (GUN === 'ink') { /* the fireplace: logs at snowmen, then the wall; how long its patch burns */ await ev(() => { T.at = [0, .05, -76]; T.yaw = Math.PI; T.P.yaw = T.yaw; JAX.setCamYaw && JAX.setCamYaw(T.yaw); T.look = [[-4.6, 2.4, -76.5], [0, 1.1, -79.5]]; for (const x of [-.8, .9]) JAX.addGolem(x, -85 + x); }); await W(2200); const C = () => ev(() => ({ ...JAX.fire.FIRP.n, logs: JAX.fire.FIRP.logs.length, fires: JAX.fire.FIRP.fires.length })); await ev(() => { T.fire = true; });
+     for (let i = 0; i < 14; i++) { await G(.13); await shot('fp' + String(i).padStart(2, '0')); } console.log('fireplace', JSON.stringify(await C())); await ev(() => { T.look = null; }); await G(.6); await shot('fp_game'); await G(1); await shot('fp_game2'); await ev(() => { T.fire = false; }); await G(3.4); await shot('fp_folded'); console.log('fireplace', JSON.stringify(await C())); }
+@@ -62,6 +66,9 @@ try { const dev = { ...pw.devices['iPhone 13 landscape'] }; delete dev.defaultBr
+   if (process.env.SAW) { /* the chainsaw: a swipe right and left among snowmen, then into a wall */ await ev(() => { T.at = [0, .05, -76]; T.yaw = Math.PI; T.P.yaw = T.yaw; JAX.setCamYaw && JAX.setCamYaw(T.yaw); T.look = [[-3.6, 2.4, -79.5], [0, 1.2, -76.8]]; for (const x of [-.7, .8]) JAX.addGolem(x, -78.2); }); await W(2500);
+     const sw = async (tag, side) => { await ev(s => { window.SL = []; T.go = JAX.saw.go(s); }, side); for (let k = 0; k < 6; k++) { await shot('saw' + tag + k); } console.log('swing', tag, JSON.stringify(await ev(() => ({ go: T.go, n: JAX.saw.SAW.n, now: JAX.saw.swing(), vis: JAX.saw.SAW.twin && JAX.saw.SAW.twin.root.visible, open: JAX.saw.SAW.piece.open, k: JAX.wmel.ARMS.k })))); await W(1500); };
+     await sw('A', 1); await sw('B', -1); await ev(() => { const C = JAX.pseat.cells, Q = JAX.pseat.CELL, by = new Map(); for (const c of C.values()) { let S = by.get(c.sid); if (!S) by.set(c.sid, S = []); S.push(c); } const P = T.P.pos, L = [...by.values()].filter(s => Math.hypot(s[0].i * Q - P.x, s[0].k * Q - P.z) < 90).sort((a, b) => b.length - a.length)[0], row = L.filter(c => c.j === 3), mi = Math.min(...row.map(c => c.i)), f = row.filter(c => c.i === mi), c = f[f.length >> 1], w = { x: c.i * Q, z: (c.k + .5) * Q }; T.cells = C.size; T.at = [w.x - 1.3, .05, w.z]; T.yaw = Math.PI / 2; T.P.yaw = T.yaw; JAX.setCamYaw && JAX.setCamYaw(T.yaw); T.look = [[w.x - 4, 2.6, w.z + 3], [w.x - .4, 1.2, w.z]]; }); await W(1500); await sw('C', 1); console.log('wall', await ev(() => T.cells + ' -> ' + JAX.pseat.cells.size)); await ev(() => { T.look = null; T.at = null; }); }
++  if (process.env.OWN) { /* what each gun does of its own (09zzh): this gun fires 5 s at a group of snowmen, then the saw bites one */ await ev(() => { T.at = [0, .05, -76]; T.yaw = Math.PI; T.P.yaw = T.yaw; JAX.setCamYaw && JAX.setCamYaw(T.yaw); T.look = [[-4.4, 3.2, -77.5], [.3, 1, -84]]; for (const g of [...JAX.golems]) if (g.pos) { g.dorm = true; g.pos.y = -60; } T.mine = [[-1, -85], [1.4, -86], [-2.6, -88], [3, -84], [0, -90]].map(q => { const l = new Set(JAX.golems); JAX.addGolem(...q); const g = JAX.golems.find(g => !l.has(g)); if (g) { g.hp = 14; g.dorm = true; } return g; }); });
++    await G(1); await ev(() => { T.fire = true; }); for (let i = 0; i < 16; i++) { await G(.3); await shot('own' + String(i).padStart(2, '0')); } await ev(() => { T.fire = false; }); await G(1); console.log('own', JSON.stringify(await ev(() => ({ ...JAX.own.n, hp: T.mine.map(g => g && +g.hp.toFixed(1)) }))));
++    await ev(() => { T.look = [[-3, 2, -78], [0, 1.2, -76.8]]; const l = new Set(JAX.golems); JAX.addGolem(.2, -77.8); const g = JAX.golems.find(g => !l.has(g)); if (g) { g.hp = 14; g.dorm = true; } T.g = g; }); await G(1); for (let q = 0; q < 2; q++) { await ev(q => JAX.saw.go(q ? -1 : 1), q); for (let i = 0; i < 6; i++) { await G(.07); await shot('bite' + q + i); } await G(1); } console.log('bite', JSON.stringify(await ev(() => ({ ...JAX.own.n, hp: T.g && T.g.hp })))); await ev(() => { T.look = null; }); await G(.5); await shot('own_game'); }
+   if (process.env.ONLY === 'shots') { console.log('errors:', errs.length ? [...new Set(errs)].slice(0, 8).join(' | ') : 'none'); throw 'done'; }
+   /* a block building: stand before its face, shoot */
+   console.log('blocks', JSON.stringify(await ev(async () => { const C = JAX.pseat.cells, L = JAX.pseat.CELL, P = T.P.pos, by = new Map(); for (const c of C.values()) { if (Math.hypot((c.i + .5) * L - P.x, (c.k + .5) * L - P.z) > 90) continue; let S = by.get(c.sid); if (!S) by.set(c.sid, S = []); S.push(c); } const S = [...by.values()].sort((a, b) => b.length - a.length)[0]; if (!S) return 'no building'; const row = S.filter(c => c.j === 3), mi = Math.min(...row.map(c => c.i)), f = row.filter(c => c.i === mi), c = f[f.length >> 1], n0 = C.size;
+diff --git a/src/05g_loot.js b/src/05g_loot.js
+index 56c4c92..fbd4b20 100644
+--- a/src/05g_loot.js
++++ b/src/05g_loot.js
+@@ -501,9 +501,9 @@ try { if (localStorage.getItem('santa.dbp') === '0') DBP.on = false; } catch (e)
+ function dbpShot(U) { const hand = DUAL.side === 'L' || (DUAL.side === 'A' && DUAL.next === 'L') ? 'L' : 'R', k = hand === 'L' ? DBP.kL : DBP.kR, K = DBP.K[k];
+   DUALSND = k; if (U) { U.dmg = K.dmg; if (!(typeof BRNG !== 'undefined' && BRNG.on)) U.life = (U.life || PISTOL.life) * K.life; }   /* (Dec 8 BULLET RANGE: ACCURACY -- no shortened reach) */ player.fireCd = K.cd * (PW.on.rapid ? PW.rapidK : 1); }
+ function dbpEquip(g, put) { const S = LOAD.slots, w = weapon(), slot = (a, b) => { const i = S.indexOf(a); if (i < 0) return false; S[i] = b; return true; };
+-  if (g === 'pistol') { if (S.includes('dual')) {} else if (S.includes('uzi') && w === 'uzi') { slot('uzi', 'dual'); DBP.kR = 'uzi'; DBP.kL = 'pistol'; }
++  if (g === 'pistol') { if (S.includes('dual')) {} else if (S.includes('uzi') && w === 'uzi' && !NICESTAR) { slot('uzi', 'dual'); DBP.kR = 'uzi'; DBP.kL = 'pistol'; }
+     else { if (!slot('pistol', 'dual')) { const i = S.indexOf(null); if (i < 0) return false; S[i] = 'dual'; } DBP.kR = DBP.kL = 'pistol'; } }
+-  else if (g === 'uzi') { if (S.includes('uzi')) { slot('uzi', 'dual'); DBP.kR = DBP.kL = 'uzi'; }
++  else if (g === 'uzi' && !NICESTAR) { if (S.includes('uzi')) { slot('uzi', 'dual'); DBP.kR = DBP.kL = 'uzi'; }
+     else if (S.includes('dual')) { if (DBP.kL === 'pistol') DBP.kL = 'uzi'; else if (DBP.kR === 'pistol') DBP.kR = 'uzi'; }
+     else if (S.includes(null)) return false; /* the first Uzi takes a free slot as a gun of its own */
+     else if (w === 'pistol') { slot('pistol', 'dual'); DBP.kR = 'pistol'; DBP.kL = 'uzi'; }
+@@ -514,7 +514,7 @@ function dbpIcon() { const k = DBP.kR + DBP.kL; if (k === DBP.icon) return; cons
+   if (!el || !pa || !ua) return; DBP.icon = k; const ic = q => (q === 'uzi' ? ua : pa).innerHTML;
+   el.innerHTML = '<g transform="translate(0,5) scale(.52)">' + ic(DBP.kL) + '</g><g transform="translate(24,5) scale(.52)">' + ic(DBP.kR) + '</g>'; }
+ var IMPMUTE = 0; /* (pistol types) while set, impactFx's surface sounds are silent (06 sfxSet / sfxBullet): the type's sfxGun 'hit' plays instead */
+-const PTYPE = { k: 'classic', keys: ['classic', 'plasma', 'laser', 'rail', 'ray'], pool: [],
++const PTYPE = { k: 'classic', keys: ['classic'] /* (Santa) one pistol, the cap pistol: the four energy pistols and their menu are gone */, pool: [],
+   D: { classic: null,
+     plasma: { cd: .2, dmg: 1.4, speed: .55, col: 0xff3ad0, core: 0xffd0f4 },
+     laser: { cd: .07, dmg: .45, range: 42, life: .06, w: .018, col: 0xff4ae0 },
+@@ -1205,7 +1205,7 @@ function loadTick(dt) { rackSync();
+   for (const D of drops) if (D.hull) { const on = D === best; if (D.hull[0] && D.hull[0].visible !== on) for (const h of D.hull) h.visible = on; }
+   for (const D of drops) if (D.rim) D.rim.uRim.value = D === best ? .6 + .3 * Math.sin(clock * 7) : .1 + .05 * Math.sin(clock * 1.3 + D.t); /* gold in reach, a faint slow rim otherwise */
+ }
+-function gunDup(g) { const S = LOAD.slots; if ((g === 'pistol' || g === 'uzi' || g === 'dual') && DBP.on) return false; /* a second one-hander = the DUAL pair (dual by pickup): hold / slide */ return S.includes(g) || (g === 'pistol' && S.includes('dual')) || (g === 'dual' && S.includes('pistol')); }
++function gunDup(g) { const S = LOAD.slots; if ((g === 'pistol' || (g === 'uzi' && !NICESTAR) || g === 'dual') && DBP.on) return false; /* a second one-hander = the DUAL pair (dual by pickup): hold / slide */ return S.includes(g) || (g === 'pistol' && S.includes('dual')) || (g === 'dual' && S.includes('pistol')); }
+ function dupAmmo(D) { const i = drops.indexOf(D); if (i < 0) return; drops.splice(i, 1); D.dupFly = true; if (D.rim) D.rim.uRim.value = 0; if (D.hull) for (const h of D.hull) h.visible = false;
+   const g = D.sub, col = 0xffc23a; sfxSet('whoosh', .35, 1.3, 1.45);
+   pickFly(D.m, pfSock.hand, () => { let n = 0; if (g in AMMO) { n = Math.min(AMMO_MAX[g] - AMMO[g], AMMO_GIVE[g] * 2); AMMO[g] += n; ammoHud(); }
+@@ -1240,7 +1240,7 @@ function loadTake(D) { const i = drops.indexOf(D); if (i < 0) return; drops.spli
+    PAIR (dbpPairSync) or was caught as two (gunCatch). The copies get SHALLOW copies of the userData instead (same keys, same references). */
+ function cloneLite(o) { const src = []; o.traverse(x => { src.push([x, x.userData]); x.userData = {}; }); let c; try { c = o.clone(true); } finally { for (const [x, u] of src) x.userData = u; }
+   let i = 0; c.traverse(x => { const e = src[i++]; if (e) x.userData = Object.assign({}, e[1]); }); return c; }
+-function dbpPairWant(g) { if (!DBP.on || LOAD.mode !== 'two') return false; const S = LOAD.slots; return g === 'pistol' ? !S.includes('dual') : g === 'uzi' ? S.includes('uzi') : false; }
++function dbpPairWant(g) { if (!DBP.on || LOAD.mode !== 'two') return false; const S = LOAD.slots; return g === 'pistol' ? !S.includes('dual') : g === 'uzi' && !NICESTAR ? S.includes('uzi') : false; }
+ function dbpPairSync(D) { const want = dbpPairWant(D.sub); if (!!D.pair === want) return; const body = D.m.userData.body; if (!body) return;
+   if (!D.single) { if (body.children.length !== 1) return; D.single = body.children[0]; }
+   body.clear(); if (!want) { body.add(D.single); D.pair = false; return; }
+@@ -1293,7 +1293,7 @@ setTimeout(() => {
+      weapon rack PTM.hold s (a fill ring on the slot) -> a fan of the five types opens round it toward the screen centre; slide onto one + let go = that type
+      (ui tick + its fire sound, softly; the toast; out comes the pistol); let go on nothing = cancel. A quick tap / a slide off the slot is the rack's own
+      (06) as before -- the press only becomes the menu once the hold completes, and then the rack's drag is dropped so it neither swaps nor fires. */
+-  { const wb = document.getElementById('wswap'); if (wb) {
++  { const wb = document.getElementById('wswap'); if (wb && PTYPE.keys.length > 1) {
+     const PTM = { hold: .4, move: 14, p: null, open: false, sel: null, chips: [] },
+       COL = { classic: '#9effe0', plasma: '#ff3ad0', laser: '#ff4ae0', rail: '#d04aff', ray: '#7affd8' }, ICO = { classic: '●', plasma: '◆', laser: '│', rail: '≡', ray: '∿' };
+     const ring = document.createElement('div'); ring.style.cssText = 'position:fixed;z-index:40;pointer-events:none;display:none;width:56px;height:56px';
+@@ -1350,7 +1350,7 @@ setTimeout(() => {
+     const lt = () => t.textContent = lab + ' ' + (+MG[key]).toFixed(2) + (key === 'rateK' ? ' (' + Math.round(MG.rateK / MG.cd0) + ' rps)' : ''); lt();
+     for (const ev of ['pointerdown', 'touchstart']) r.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+     r.addEventListener('input', () => { MG[key] = +r.value; lt(); try { localStorage.setItem(ls, r.value); } catch (e) {} }); L.append(t, r); row.insertBefore(L, row.firstChild); }
+-  if (row) { const b = document.createElement('button'); const lb = () => b.textContent = 'PISTOL TYPE: ' + PTYPE.k.toUpperCase(); lb(); /* (pistol types) */
++  if (row && PTYPE.keys.length > 1) { const b = document.createElement('button'); const lb = () => b.textContent = 'PISTOL TYPE: ' + PTYPE.k.toUpperCase(); lb(); /* (pistol types) */
+     b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); PTYPE.k = PTYPE.keys[(PTYPE.keys.indexOf(PTYPE.k) + 1) % PTYPE.keys.length]; try { localStorage.setItem('santa.ptype', PTYPE.k); } catch (er) {} lb(); sfxSet('ui', .5, 1.1, 1.2); lootToast(PTYPE.k.toUpperCase() + ' PISTOL', 0xff3ad0); }); /* (Dec 3, his: 'what sub menu? the menu is a million things') TOP of PLAYER & MOVES */ b.style.cssText += ';border-color:#ff3ad0'; if (typeof perfRow === 'function') { perfRow('PLAYER & MOVES', b); const up = () => { const p = b.parentNode; if (p) p.insertBefore(b, p.firstChild); else setTimeout(up, 100); }; setTimeout(up, 120); } else row.insertBefore(b, row.firstChild); }
+   if (row) { const t = document.createElement('button'); t.textContent = 'LOOT TEST (a ring of crates)';
+     t.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (!selecting) lootRing(); }); row.insertBefore(t, row.firstChild); }
+diff --git a/src/06_audio_input.js b/src/06_audio_input.js
+index 663e821..5d47c4e 100644
+--- a/src/06_audio_input.js
++++ b/src/06_audio_input.js
+@@ -926,11 +926,11 @@ const HOL = { on: false };
+ // k eases 0..1 while LT (or the right mouse button) is held; read by the camera (fov + distance), the crosshair, move speed and gun spread
+ const ADS = { on: false, k: 0, fov: .72, dist: .62, move: .7, spread: .25 };
+ const weapon = () => HOL.on ? 'none' : WEAPONS[wpn];
+-const isPis = () => weapon() === 'pistol' || weapon() === 'dual' || weapon() === 'uzi' || (weapon() === 'arc' && !NICELS) || (weapon() === 'ink' && !NICEINK); /* (1029) the ARC GUN: one-handed too */ /* (12j) the INK JET: the pistol's hold */ /* (uzi) one-handed: the pistol's hold + gun (05g UZI swaps its model) */ // (build 189) DUAL pistols ride every pistol rule
++const isPis = () => weapon() === 'pistol' || weapon() === 'dual' || (weapon() === 'uzi' && !NICESTAR) || (weapon() === 'arc' && !NICELS) || (weapon() === 'ink' && !NICEINK); /* (1029) the ARC GUN: one-handed too */ /* (12j) the INK JET: the pistol's hold */ /* (uzi) one-handed: the pistol's hold + gun (05g UZI swaps its model) */ // (build 189) DUAL pistols ride every pistol rule
+ const DUAL = { side: 'A', next: 'R' };
+ const isTube = () => !NICETUBE && (weapon() === 'rpg' || (weapon() === 'homing' && !NICEADV)); /* the launcher weapons */
+ const isGun = () => isTube() || weapon() in GUNS || (NICEADV && weapon() === 'homing') || (NICETUBE && (weapon() === 'rpg' || weapon() === 'homing'));
+-const isLong = () => weapon() === 'rifle' || weapon() === 'rifle_auto' || weapon() === 'mg' || weapon() === 'shotgun' || (NICELS && weapon() === 'arc') || (NICEINK && weapon() === 'ink') || (NICEADV && weapon() === 'homing') || (NICETUBE && (weapon() === 'rpg' || weapon() === 'homing')); /* NICELS (09x): the light-string gun has the arc gun's place, held as a rifle */
++const isLong = () => weapon() === 'rifle' || weapon() === 'rifle_auto' || weapon() === 'mg' || weapon() === 'shotgun' || (NICELS && weapon() === 'arc') || (NICEINK && weapon() === 'ink') || (NICESTAR && weapon() === 'uzi') || (NICEADV && weapon() === 'homing') || (NICETUBE && (weapon() === 'rpg' || weapon() === 'homing')); /* NICELS (09x): the light-string gun has the arc gun's place, held as a rifle */
+ const throwReq = new THREE.Vector3(); // x, y = stick, z = 1 pad / 2 mouse / 0 none
+ const wbtn = document.getElementById('wswap');
+ // RB HOLD (his: "she doesn't play the grenade throw animation. You also can't press and hold -- he should be able to press and hold the button"):
+diff --git a/src/09_combat.js b/src/09_combat.js
+index 769e2d1..4967f01 100644
+--- a/src/09_combat.js
++++ b/src/09_combat.js
+@@ -1058,7 +1058,7 @@ setTimeout(() => { if (typeof perfRow !== 'function') return; const b = document
+   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); AIMSPLIT.on = !AIMSPLIT.on; try { localStorage.setItem('santa.aimsplit', AIMSPLIT.on ? '1' : '0'); } catch (er) {} lb(); }); perfRow('PLAYER & MOVES', b); }, 0);
+ function aimChest() {
+   const P = player, wr = handBone(), dt = P.dtLast || .016;
+-  const on = (P.holdUp || P.downT > 0) && spine2 && wr && !(P.swapT < SWAP.half * 2) && (((weapon() === 'pistol' || weapon() === 'uzi') /* (build 824) the uzi's barrel turned onto her heading too (it pointed 40 deg left) */ && PISTOL.glb && !pick.visible) || P.posedRpg || (isLong() && P.posed && !pick.visible));
++  const on = (P.holdUp || P.downT > 0) && spine2 && wr && !(P.swapT < SWAP.half * 2) && (((weapon() === 'pistol' || (weapon() === 'uzi' && !NICESTAR)) /* (build 824) the uzi's barrel turned onto her heading too (it pointed 40 deg left) */ && PISTOL.glb && !pick.visible) || P.posedRpg || (isLong() && P.posed && !pick.visible));
+   if (!on) { P.aimFix = damp(P.aimFix || 0, 0, 8, dt); if (DOWNARM.on && (weapon() === 'dual' || (isTube() && HOMING.downOn && (P.downT > 0 || (P.downK || 0) > .01))) && spine2 && wr && !(P.swapT < SWAP.half * 2)) { aimDown(wr, dt); return; } /* (1453) dual pistols' down shot too; (Dec 10, Colin: "my character didn't bend down") the LAUNCHERS' down shot too -- in the air she is not in the RPG pose, so the bow (AIMLIM.downTube) never ran for either launcher */ P.downK = 0; P.downBend = 0; return; }
+   /* (LONG GUNS, Colin on Bunny's minigun: "it goes from straight to pointing LEFT, like a 90 deg turn") measured: the run's motion swings a two-handed gun up to
+      110 deg off her heading each stride -- past the backward-heading guard (cos < 0 -> no correction at all), past the 80 deg clamp, and the rate-14 ease lagged
+@@ -2417,7 +2417,7 @@ function ehitPatch(m) { if (!m || m.userData.hitE || !(m.isMeshStandardMaterial
+       { float rim = pow(max(0., 1. - abs(dot(normalize(normal), normalize(vViewPosition)))), 2.); vec3 eh = vec3(0.);
+         for (int i = 0; i < 4; i++) { vec3 dv = vEW - uEH[i].xyz; float d2 = dot(dv, dv);
+           float spot = exp(-d2 / max(uER[i] * uER[i], .0001)), body = exp(-d2 / max(uEB[i] * uEB[i], .0001));
+-          eh += (vec3(2.4, 2.9, 3.) * spot * 1.6 + vec3(.3, 1.6, 2.2) * rim * body + vec3(.1, .45, .6) * body * .3) * uEH[i].w; }
++          eh += (${XFX.on ? 'vec3(3., 2.7, 2.2) * spot * 1.6 + vec3(2.2, 1.25, .4) * rim * body + vec3(.6, .36, .12) * body * .3' : 'vec3(2.4, 2.9, 3.) * spot * 1.6 + vec3(.3, 1.6, 2.2) * rim * body + vec3(.1, .45, .6) * body * .3'}) * uEH[i].w; }
+         outgoingLight += eh; }
+       #include <opaque_fragment>`); };
+   m.customProgramCacheKey = function () { return (pk ? pk.call(this) : '') + '|ehit1'; }; m.needsUpdate = true; }
+@@ -2438,8 +2438,9 @@ function enemyHitFx(G, dmg, dir, p, killed, o = {}) { if (killed && typeof cosSt
+   if (o.blast) return;
+   const back = dir.clone().multiplyScalar(-1), v = Math.max(.15, 1 - p.distanceTo(player.pos) / 30), N = killed ? 22 : Math.round(5 + dmg * 4);
+   for (let q = 0; q < N; q++) { const sp = back.clone().multiplyScalar(rand(1.5, killed ? 7 : 5)).add(new THREE.Vector3(rand(-2.5, 2.5), rand(-.5, 3), rand(-2.5, 2.5)));
+-    spark(p, sp, rand(.18, killed ? .5 : .32), rand(.12, killed ? .38 : .26), q % 3 ? 8 + Math.floor(rand(0, 4)) : Math.floor(rand(0, 4)), q % 5 === 4 ? facH([2, .5, 1.7]) : facH([.5, 1.7, 2.3]), { drag: 3.5, rise: -5 }); }
+-  puff(p.clone(), back.clone().multiplyScalar(.6), .12, .05, killed ? .55 : .28, facH(0xe8ffff), facH(0x30d8ff), true, .9, 4); // the white-cyan pop at the point
++    spark(p, sp, rand(.18, killed ? .5 : .32), rand(.12, killed ? .38 : .26), q % 3 ? 8 + Math.floor(rand(0, 4)) : Math.floor(rand(0, 4)), XFX.on ? (q % 5 === 4 ? [2.6, .35, .3] : [2.7, 1.9, .7]) : q % 5 === 4 ? facH([2, .5, 1.7]) : facH([.5, 1.7, 2.3]), { drag: 3.5, rise: -5 }); }
++  if (XFX.on) for (let q = 0, n = killed ? 9 : 4; q < n; q++) puff(p.clone(), back.clone().multiplyScalar(rand(.6, 2.2)).add(new THREE.Vector3(rand(-1.6, 1.6), rand(.2, 2), rand(-1.6, 1.6))), rand(.3, .6), .14, killed ? .6 : .38, 0xffffff, 0xdfe6f2, false, .8, 3); /* (Santa) a puff of snow */
++  puff(p.clone(), back.clone().multiplyScalar(.6), .12, .05, killed ? .55 : .28, XFX.on ? 0xfff4d8 : facH(0xe8ffff), XFX.on ? 0xffa840 : facH(0x30d8ff), true, .9, 4); // the white-cyan pop at the point
+   puff(p.clone(), back.clone().multiplyScalar(1.2).add(new THREE.Vector3(0, .5, 0)), rand(.35, .55), .08, .3, facH(0xb8c4c8), facH(0x6a7478), false, .4, 2.5); // a little grit
+   if (dmg >= 1) HST.t = Math.max(HST.t, Math.min(.05, .012 + .014 * dmg)); shk('bhit', Math.min(.2, .05 + .035 * dmg)); haptic(killed ? 30 : 8);
+   sfxSet('mhit', (killed ? .55 : .32) * v, killed ? .8 : 1.2, killed ? .9 : 1.4);
+diff --git a/src/09h_reload.js b/src/09h_reload.js
+index 0f8330e..06ac12c 100644
+--- a/src/09h_reload.js
++++ b/src/09h_reload.js
+@@ -171,7 +171,7 @@ const RLA = { on: (() => { try { return localStorage.getItem('santa.rla') !== '0
+   fam: { pistol: { work: [.04, .04, .36], tilt: .95, well: [.02, -.09], rack: 'slide', mag: [.03, .1, .045] }, uzi: { work: [.06, .02, .36], tilt: .75, well: [.04, -.1], rack: 'top', mag: [.03, .15, .05] },
+     long: { work: [.1, -.02, .32], tilt: .55, well: [.16, -.12], rack: 'side', mag: [.04, .16, .07] }, mg: { work: [.12, -.08, .3], tilt: .35, well: [.12, -.1], rack: 'cover', mag: [.12, .12, .14] },
+     tube: { work: null, tilt: 0, well: [-.5, 0], rack: 'push', mag: [.07, .07, .32] }, dual: { work: [.1, .03, .36], tilt: .95, well: [.02, -.09], rack: 'slide', mag: [.03, .1, .045] } } };
+-const rlaFam = w => w === 'dual' ? 'dual' : w === 'pistol' || (w === 'arc' && !NICELS) ? 'pistol' : w === 'uzi' || (w === 'ink' && !NICEINK) ? 'uzi' : w === 'mg' ? 'mg' : !NICETUBE && (w === 'rpg' || (w === 'homing' && !NICEADV)) ? 'tube' : 'long';
++const rlaFam = w => w === 'dual' ? 'dual' : w === 'pistol' || (w === 'arc' && !NICELS) ? 'pistol' : (w === 'uzi' && !NICESTAR) || (w === 'ink' && !NICEINK) ? 'uzi' : w === 'mg' ? 'mg' : !NICETUBE && (w === 'rpg' || (w === 'homing' && !NICEADV)) ? 'tube' : 'long';
+ const _rA = new THREE.Vector3(), _rB = new THREE.Vector3(), _rC = new THREE.Vector3(), _rD = new THREE.Vector3(), _rF = new THREE.Vector3(), _rR = new THREE.Vector3(), _rU = new THREE.Vector3(0, 1, 0), _rQ = new THREE.Quaternion(), _rQ2 = new THREE.Quaternion();
+ const _rMagMat = new THREE.MeshStandardMaterial({ color: 0x2a2c33, metalness: .6, roughness: .45, emissive: 0x0a3a44, emissiveIntensity: .6 }), _rMagGeo = new THREE.BoxGeometry(1, 1, 1);
+ const sm01 = (a, b, x) => { const u = clamp((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
+diff --git a/src/09w_nice.js b/src/09w_nice.js
+index 96579e2..0323905 100644
+--- a/src/09w_nice.js
++++ b/src/09w_nice.js
+@@ -26,7 +26,7 @@ function niceNetShow(o) { if (!o || o.userData.niceSeen) return; o.userData.nice
+ /* A LONG GUN (held as the rifle). niceLong at boot: a stub in longGun, in a fixed place in the tree, so the game's own code shows, hides and aims it like any LONG gun; the real gun follows the stub.
+    L = { key, id, stub, long, twin, piece, use(on) }; use(true) loads it the first time and puts it in LONG[key], use(false) puts the old gun back */
+ const NICELONG = [];
+-var NICELS = false, NICETUBE = false, NICEINK = false, NICEADV = false;
++var NICELS = false, NICETUBE = false, NICEINK = false, NICEADV = false, NICESTAR = false;
+ /* L.also = a second weapon the same gun stands for (the organ: the rocket launcher and the heat-seekers) */
+ const niceIs = (L, w) => !!w && (L.key === w || L.also === w);
+ function niceLong(key, id, after) { const stub = new THREE.Group(), L = { key, id, stub, twin: null, piece: null, on: false, old: undefined, held: false }; stub.name = 'nice ' + id; stub.add(new THREE.Object3D()); stub.visible = false; longGun.add(stub); NICELONG.push(L);
+@@ -68,6 +68,7 @@ const NICEICON = {
+   candy: '<path d="M10 7h28v4H10z M10 13h28v4H10z M16 7l-3 4 M23 7l-3 4 M30 7l-3 4 M37 7l-3 4 M16 13l-3 4 M23 13l-3 4 M30 13l-3 4 M37 13l-3 4 M38 6h3v12h-3 M10 8Q4 9 5 15t-2 6"/>',
+   nut: '<path d="M29 9h13v9H29z M31 9V3h9v6 M29 9h15 M33 12.500h.5 M38 12.500h.5 M31 15.500h9 M31 18l1 4h7l1-4 M29 8H12q-3 0-3 3.500t3 3.500h17 M9 9H3v6h6 M27 5.500l-3 5 3 5 M16 15l-2 6h4l1-6"/>',
+   lights: '<path d="M4 6h17v8H4z M21 8h20 M21 12h20 M41 7v6 M41 10h4 M7 14l-2 7h5l2-7 M25 12l-1 6h4l1-6"/><circle cx="15" cy="10" r="6.500"/><circle cx="15" cy="10" r="1.500"/><path d="M8.500 8q-4 6 2 11 M32 12q1 6 5 6 M37 16.500v4 M33 14.500l-1.500 3.500"/>',
++  star: '<path d="M24 5l2 4.500 5 .5-3.800 3.300 1.200 4.700-4.400-2.600-4.400 2.600 1.200-4.700-3.800-3.300 5-.5z M24 5q0-5 9-4-5 1-6 5 M31 10q6-1 8 7-3-4-8-3 M28 18q3 5-3 6 2-2-1-5 M18 18q-5 3-9-2 4 2 7-1 M17 10q-6-3-2-9 0 5 5 6"/>',
+   gatling: '<path d="M4 7.5q0-3 3-3h11v9H7q-3 0-3-3z M18 6h23v6H18 M18 9h23 M41 4.8h3v8.4h-3z M29.5 6v6 M9 4.5q2-3 5 0 M2.5 13.5q1.500 3.500 5 3.500h17q4 0 4.500-3.500 M9 17v3.500 M23 17v3.500 M3 20.500h29q5 0 5-3.300 0-2.200-2.200-2.200"/>' };
+ const NICESLOT = {};
+ function niceIcon(slot, k) { const S = NICESLOT[slot] || (NICESLOT[slot] = { k: '', old: null }); if (S.k === k) return; const v = document.querySelector('#wswap [data-w="' + slot + '"] svg'); if (!v) return; if (S.old === null) { S.old = v.innerHTML; S.css = v.getAttribute('style') || ''; } v.setAttribute('style', k ? '' : S.css);
+diff --git a/src/09y_nutcracker.js b/src/09y_nutcracker.js
+index 0477808..83b654b 100644
+--- a/src/09y_nutcracker.js
++++ b/src/09y_nutcracker.js
+@@ -15,7 +15,7 @@ function nutFired(U) { const p = NUT.L.piece, d = _nuD.copy(U.v).normalize(); NU
+ /* the snow wall in front of the jaw */
+ function nutGust(o, d) { const K = NUT.gust, f = new THREE.Vector3(d.x, 0, d.z).normalize(), g = groundUnder(o.x + f.x, o.z + f.z, o.y); ringFx(new THREE.Vector3(o.x + f.x * 1.1, g + .06, o.z + f.z * 1.1), { kind: 'shock', r: K.r * .8, T: .45, tint: [1.1, 1.2, 1.5], sparks: 0 });
+   for (let i = 0; i < 12; i++) { const a = (i / 11 - .5) * 1.9, c = Math.cos(a), s = Math.sin(a), x = f.x * c - f.z * s, z = f.z * c + f.x * s; puff(new THREE.Vector3(o.x + x * .9, g + .15, o.z + z * .9), new THREE.Vector3(x * rand(6, 10), rand(.6, 2), z * rand(6, 10)), rand(.45, .7), .22, .75, 0xffffff, 0xb9c4ea, false, .8, 4); }
+-  for (const G of [...golems]) { if (!G.alive || !G.pos || G.nsrc != null && NET.on) continue; const c = G.c || G.pos, dx = c.x - o.x, dz = c.z - o.z, l = Math.hypot(dx, dz); if (l > K.r + (G.r || .6) || Math.abs(c.y - o.y) > 2.4 || (dx * f.x + dz * f.z) / (l || 1) < K.cos) continue; hurtGolem(G, K.dmg, new THREE.Vector3(dx / (l || 1) * K.push, K.up, dz / (l || 1) * K.push), new THREE.Vector3(c.x, c.y + .4, c.z)); } }
++  for (const G of [...golems]) { if (!G.alive || !G.pos) continue; const c = G.c || G.pos, dx = c.x - o.x, dz = c.z - o.z, l = Math.hypot(dx, dz); if (l > K.r + (G.r || .6) || Math.abs(c.y - o.y) > 2.4 || (dx * f.x + dz * f.z) / (l || 1) < K.cos) continue; hurtGolem(G, K.dmg, new THREE.Vector3(dx / (l || 1) * K.push, K.up, dz / (l || 1) * K.push), new THREE.Vector3(c.x, c.y + .4, c.z)); } }
+ /* it cracks: the shell flies, snow and splinters, a bite out of whatever it was */
+ function nutCrack(B, where) { NUT.n.cracks++; const K = NUT.crack, p = B.p.clone(), q0 = STY.quiet; STY.quiet = true; try { explode(p, K.r, K.power, K.launch, false, 'xboom'); } finally { STY.quiet = q0; } sfxSet('imp_wood', .6, .8, .95, p); sfxSet('imp_knock', .5, .7, .85, p);
+   for (let i = 0; i < 9; i++) spawnDebris(p.x, p.y, p.z, rand(-5, 5), rand(3, 8), rand(-5, 5), i & 1 ? 0xb4713a : 0x6b3b1e, rand(.1, .24), rand(1.6, 2.6), 14); for (let i = 0; i < 12; i++) puff(p.clone(), new THREE.Vector3(rand(-1, 1), rand(-.1, 1), rand(-1, 1)).multiplyScalar(rand(3, 7)), rand(.4, .7), .25, .95, 0xffffff, 0xb9c4ea, false, .85, 4);
+diff --git a/src/09zzb_bells.js b/src/09zzb_bells.js
+index 79271c9..5c43500 100644
+--- a/src/09zzb_bells.js
++++ b/src/09zzb_bells.js
+@@ -14,7 +14,7 @@ function bellRing(K, h) { BELLT.n.rings++; const P = player, f = _blW.set(Math.s
+   sfxSet('pu_bell', .75, K.ring[0], K.ring[1], at); sfxSet('imp_metal', .45, .6, .7, at); haptic(26);
+   for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283, c = Math.cos(a), s = Math.sin(a); if (!air) puff(new THREE.Vector3(at.x + c * .7, g + .15, at.z + s * .7), new THREE.Vector3(c * rand(6, 9), rand(.8, 2.2), s * rand(6, 9)), rand(.45, .7), .2, .7, 0xffffff, 0xb9c4ea, false, .8, 4); if (i & 1) spark(at.clone(), new THREE.Vector3(c * rand(3, 7), rand(2, 6), s * rand(3, 7)), rand(.3, .5), rand(.1, .18), i & 3, [2.6, 1.8, .7], { g: 9 }); }
+   if (K.bite) { const q0 = STY.quiet; STY.quiet = true; try { explode(at.clone().setY(Math.max(at.y, y + .3)), K.bite.r, K.bite.power, .5, false, 'imp_rock'); } finally { STY.quiet = q0; } }
+-  for (const G of [...golems]) { if (!G.alive || !G.pos || (G.nsrc != null && NET.on)) continue; const c = G.c || G.pos, dx = c.x - at.x, dz = c.z - at.z, l = Math.hypot(dx, dz) || 1; if (l > V.r + (G.r || .6) || Math.abs(G.pos.y - y) > 2.6) continue; BELLT.n.thrown++; hurtGolem(G, V.dmg, new THREE.Vector3(dx / l * V.push, V.up, dz / l * V.push), new THREE.Vector3(c.x, c.y + .4, c.z)); } }
++  for (const G of [...golems]) { if (!G.alive || !G.pos) continue; const c = G.c || G.pos, dx = c.x - at.x, dz = c.z - at.z, l = Math.hypot(dx, dz) || 1; if (l > V.r + (G.r || .6) || Math.abs(G.pos.y - y) > 2.6) continue; BELLT.n.thrown++; hurtGolem(G, V.dmg, new THREE.Vector3(dx / l * V.push, V.up, dz / l * V.push), new THREE.Vector3(c.x, c.y + .4, c.z)); } }
+ function bellTick(dt) { const m = sawSwing(), k = m && sawOn() ? bellPick(m) : null; for (const n of ['hammer', 'flail']) { const K = BELLT[n]; if (!K.twin) continue; const R = K.twin.root, p = K.piece, mine = k === n && !selecting && ARMS.root && ARMS.local;
+     if (mine) { if (!(K.up > 0)) { p.play('DRAW'); sfxSet('imp_metal', .35, .9, 1); } if (K.m !== m) { K.m = m; K.rung = false; if (n === 'flail') sfxSet('whoosh', .5, .7, .8); } K.up = K.stay; K.closing = false; p.want(1, 3); if (p.far !== undefined) p.far = K.far; if (!K.rung && m.u !== undefined && m.u >= (m.at || .4)) { K.rung = true; bellRing(K, m.h); p.dong ? p.dong() : p.ring(1.4); } }
+     else { K.m = null; if (k) K.up = 0; else K.up = Math.max(0, (K.up || 0) - dt); if (K.up > 0 && !K.closing) { K.closing = true; p.want(0, 2); } }
+diff --git a/src/09zze_fireplace.js b/src/09zze_fireplace.js
+index a44f96e..4ce80fd 100644
+--- a/src/09zze_fireplace.js
++++ b/src/09zze_fireplace.js
+@@ -4,7 +4,7 @@
+ // Six logs, then the rack is filled. Switch: PLAYER & MOVES, FIREPLACE (santa.nicefire), default ON; OFF = the ink jet.
+ const FIRP = { on: (() => { try { return localStorage.getItem('santa.nicefire') !== '0'; } catch (e) { return true; } })(),
+   gun: { cd: .46, dmg: 1.6, speed: 21, spread: .012, snd: 'launch', vol: .42, kick: 1, life: 2, assistK: .7 }, cap: 6, len: 2, size: 1.12, log: .62, grav: 13, far: 20, near: 9,
+-  crack: { r: 1.45, power: .55, launch: .4 }, burn: { t: 2.6, r: 1.35, every: .4, dmg: .45, max: 5, rate: 17 }, roar: { r: 3.4, cos: .8, dmg: .7, push: 5 }, L: null, logs: [], fires: [], pool: [], geo: null, mat: null, old: null, n: { shots: 0, bursts: 0, burns: 0, roars: 0 } };
++  crack: { r: 1.45, power: .55, launch: .4 }, burn: { t: 2.6, r: 1.35, every: .4, dmg: .45, max: 8, rate: 17 }, roar: { r: 3.4, cos: .8, dmg: .7, push: 5 }, L: null, logs: [], fires: [], pool: [], geo: null, mat: null, old: null, n: { shots: 0, bursts: 0, burns: 0, roars: 0 } };
+ const _fpV = new THREE.Vector3(), _fpD = new THREE.Vector3();
+ const firOn = () => FIRP.on && FIRP.L && FIRP.L.on && !!FIRP.L.twin, firHeld = () => firOn() && weapon() === 'ink' && FIRP.L.twin.root.visible;
+ function firMesh() { const m = FIRP.pool.pop() || new THREE.Mesh(FIRP.geo, FIRP.mat); m.scale.setScalar(FIRP.log); scene.add(m); return m; }
+@@ -12,11 +12,13 @@ function firFired(U) { const d = _fpD.copy(U.v).normalize(); FIRP.n.shots++; sce
+   const v = U.v.clone(); v.y += FIRP.grav * Math.min(far, FIRP.far) / v.length() * .5; const B = { m: firMesh(), p: U.o.clone(), v, d: U.dmg, age: 0, w: rand(9, 14), tr: 0 }; B.m.position.copy(B.p); B.m.rotation.set(0, Math.atan2(d.x, d.z), 0); FIRP.logs.push(B); sfxSet('whoosh', .4, .6, .72); sfxSet('imp_wood', .4, .7, .85); haptic(18); firRoar(U.o, d); }
+ /* the breath of the fire: tongues out of the hearth, and it burns who stands in them */
+ function firRoar(o, d) { const K = FIRP.roar, f = new THREE.Vector3(d.x, 0, d.z).normalize(); for (let i = 0; i < 9; i++) { const k = i / 8; fireEmit(o.x + d.x * (.2 + k), o.y + d.y * k, o.z + d.z * (.2 + k), .7 + k * .7, new THREE.Vector3(d.x * rand(6, 12) + rand(-1.4, 1.4), d.y * 6 + rand(.2, 2), d.z * rand(6, 12) + rand(-1.4, 1.4))); }
+-  for (const G of [...golems]) { if (!G.alive || !G.pos || G.nsrc != null && NET.on) continue; const c = G.c || G.pos, dx = c.x - o.x, dz = c.z - o.z, l = Math.hypot(dx, dz) || 1; if (l > K.r + (G.r || .6) || Math.abs(c.y - o.y) > 2 || (dx * f.x + dz * f.z) / l < K.cos) continue; FIRP.n.roars++; hurtGolem(G, K.dmg, new THREE.Vector3(dx / l * K.push, 1.4, dz / l * K.push), new THREE.Vector3(c.x, c.y + .4, c.z)); } }
++  for (const G of [...golems]) { if (!G.alive || !G.pos) continue; const c = G.c || G.pos, dx = c.x - o.x, dz = c.z - o.z, l = Math.hypot(dx, dz) || 1; if (l > K.r + (G.r || .6) || Math.abs(c.y - o.y) > 2 || (dx * f.x + dz * f.z) / l < K.cos) continue; FIRP.n.roars++; hurtGolem(G, K.dmg, new THREE.Vector3(dx / l * K.push, 1.4, dz / l * K.push), new THREE.Vector3(c.x, c.y + .4, c.z)); } }
+ function firBurst(B) { FIRP.n.bursts++; const K = FIRP.crack, p = B.p.clone(), q0 = STY.quiet; STY.quiet = true; try { explode(p, K.r, K.power, K.launch, false, 'xboom'); } finally { STY.quiet = q0; } sfxSet('br_wood', .5, .85, 1, p);
+   for (let i = 0; i < 8; i++) spawnDebris(p.x, p.y, p.z, rand(-5, 5), rand(3, 8), rand(-5, 5), i & 1 ? 0xff7a22 : 0x3a2014, rand(.1, .22), rand(1.4, 2.4), 13); for (let i = 0; i < 12; i++) spark(p.clone(), new THREE.Vector3(rand(-6, 6), rand(1, 7), rand(-6, 6)), rand(.3, .6), rand(.12, .2), i & 3, [2.8, 1.2, .3], { g: 8 });
+   for (let i = 0; i < 10; i++) { const a = i / 10 * 6.2832; fireEmit(p.x + Math.cos(a) * .3, p.y + .1, p.z + Math.sin(a) * .3, 1.5, i & 1 ? new THREE.Vector3(Math.cos(a) * 5, rand(1, 4), Math.sin(a) * 5) : null); } for (let i = 0; i < 4; i++) puff(p.clone(), new THREE.Vector3(rand(-1.4, 1.4), rand(1, 2.4), rand(-1.4, 1.4)), rand(.6, 1), .25, .9, 0x6a5a66, 0x2c2430, false, .7, 2);
+-  const g = groundUnder(p.x, p.z, p.y + .4); if (p.y - g < 1.2) { if (FIRP.fires.length >= FIRP.burn.max) FIRP.fires.shift(); FIRP.fires.push({ x: p.x, y: g, z: p.z, t: FIRP.burn.t, n: 0, h: .1 }); } }
++  const g = groundUnder(p.x, p.z, p.y + .4); if (p.y - g < 1.2) { firPatch(p.x, g, p.z); if (NET.on && NET.myId != null) netEv('fl', { p: [r3(p.x), r3(g), r3(p.z)] }); } }
++/* a patch of fire. Friends get it too: every phone shows it, and each burns only the enemies it runs itself (so nobody is burned twice) */
++function firPatch(x, y, z) { if (FIRP.fires.length >= FIRP.burn.max) FIRP.fires.shift(); FIRP.fires.push({ x, y, z, t: FIRP.burn.t, n: 0, h: .1 }); }
+ function firTick(dt) { for (let i = FIRP.logs.length - 1; i >= 0; i--) { const B = FIRP.logs[i]; B.age += dt; let end = B.age > FIRP.gun.life; const n = Math.max(1, Math.ceil(B.v.length() * dt / .2)), h = dt / n;
+     for (let s = 0; s < n && !end; s++) { B.v.y -= FIRP.grav * h; B.p.addScaledVector(B.v, h); const dir = _fpV.copy(B.v).normalize().clone(); if (B.p.y - .12 < groundUnder(B.p.x, B.p.z, B.p.y + .4) || bulletHit(B.p, dir, B.d)) { B.p.addScaledVector(dir, -.12); end = true; } }
+     B.m.position.copy(B.p); B.m.rotateX(B.w * dt); if ((B.tr -= dt) < 0) { B.tr = .025; fireEmit(B.p.x, B.p.y, B.p.z, .75); } if (end) { firBurst(B); scene.remove(B.m); FIRP.pool.push(B.m); FIRP.logs.splice(i, 1); } }
+@@ -32,7 +34,8 @@ setTimeout(() => {
+   safeMuzzle = (f => function (m) { const r = f.apply(this, arguments); if (firHeld()) { FIRP.L.twin.pts.muzzle.getWorldPosition(m); return m; } return r; })(safeMuzzle);
+   updateBullets = (f => function (dt) { const r = f.apply(this, arguments); if (FIRP.logs.length || FIRP.fires.length) try { firTick(Math.min(.1, dt)); } catch (e) { err('log', e); for (const B of FIRP.logs) scene.remove(B.m); FIRP.logs.length = FIRP.fires.length = 0; } return r; })(updateBullets);
+   netGhostShot = (f => function (P, m) { const n = NGB.length, r = f.apply(this, arguments); if (m.g === 'ink' && FIRP.on && FIRP.geo) for (let i = n; i < NGB.length; i++) { const U = NGB[i]; U.m.geometry = FIRP.geo; U.m.material = FIRP.mat; U.m.scale.setScalar(FIRP.log); U.m.rotateY(Math.PI / 2); } return r; })(netGhostShot);
++  netEvent = (f => function (P, m) { if (m.e === 'fl') { if (Array.isArray(m.p) && m.p.length === 3 && m.p.every(Number.isFinite)) firPatch(...m.p); return; } return f.apply(this, arguments); })(netEvent);
+   wlblName = (f => function () { if (firOn() && weapon() === 'ink' && !(typeof JETV !== 'undefined' && JETV.ride)) return 'FIREPLACE'; return f.apply(this, arguments); })(wlblName);
+-  if (window.JAX) window.JAX.fire = { FIRP, now: () => clock };
++  if (window.JAX) window.JAX.fire = { FIRP, burst: p => firBurst({ p: p.clone() }), wave: h => { bellRing(BELLT.hammer, h); }, now: () => clock };
+   if (typeof perfRow !== 'function') return; const b = document.createElement('button'), l = () => b.textContent = 'FIREPLACE: ' + (FIRP.on ? 'ON (throws burning logs)' : 'OFF (the ink jet)'); l();
+   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); FIRP.on = !FIRP.on; try { localStorage.setItem('santa.nicefire', FIRP.on ? '1' : '0'); } catch (er) {} go(FIRP.on); l(); }); perfRow('PLAYER & MOVES', b); }, 0);
+diff --git a/src/09zzg_candyfx.js b/src/09zzg_candyfx.js
+index 31b25bd..609a34d 100644
+--- a/src/09zzg_candyfx.js
++++ b/src/09zzg_candyfx.js
+@@ -1,5 +1,6 @@
+ // ================================================================ CANDY TRAILS: the ribbon behind a melee swing (09g SWRIB) is a red and white candy stripe with a gold edge, laid over the picture instead of
+ // added to it (added red over blue snow turns pink). Same switch as the sheets: santa.xmasfx (00f). docs/areas/weapons_nice.md "Effects".
++if (XFX.on) { HLUM.def = '#ffb050'; HLUM.acc = {}; }   /* the light under him and along his edge: a warm lantern (it was a colour per Cyanide hero, pink for him) */
+ if (XFX.on) { const M = SWRIB.mat; M.blending = THREE.NormalBlending; SWRIB.life = .24;
+   M.fragmentShader = `uniform vec3 uC1, uC2; uniform float uT; varying vec2 vUV;
+     float h1(float x) { return fract(sin(x * 127.1) * 43758.5453); }
+diff --git a/src/PARTS.txt b/src/PARTS.txt
+index 5d1918a..9594187 100644
+--- a/src/PARTS.txt
++++ b/src/PARTS.txt
+@@ -87,6 +87,8 @@
+ 09zzf_advent
+ 09zzg_candyfx
+ 09zzg_naughty
++09zzh_own
++09zzi_star
+ 10_update
+ 10b_weather
+ 10c_goggles
