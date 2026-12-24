@@ -1,6 +1,6 @@
 // The track from above, drawn as a map. plan(canvas, T, W, { w, h, spots })
-import { HALF, clamp, ROAD } from './track.js';
-export function plan(cv, T, W, { w, h, eye = null } = {}) { cv.width = w; cv.height = h; const c = cv.getContext('2d'), mx = HALF.x + 62, mz = HALF.z + 74, k = Math.min(w / (2 * mx), h / (2 * mz)), X = x => w / 2 + x * k, Z = z => h / 2 + z * k, { p, n } = T, at = i => p[(i % n + n) % n];
+import { clamp, ROAD } from './track.js';
+export function plan(cv, T, W, { w, h, eye = null } = {}) { cv.width = w; cv.height = h; const HALF = T.half, c = cv.getContext('2d'), mx = HALF.x + 62, mz = HALF.z + 90, k = Math.min(w / (2 * mx), h / (2 * mz)), X = x => w / 2 + x * k, Z = z => h / 2 + z * k, { p, n } = T, at = i => p[(i % n + n) % n];
   /* snow, shaded from the north-west, a line every 5 m of height */
   const im = c.createImageData(w, h), st = 3, gw = Math.ceil(w / st) + 2, gh = Math.ceil(h / st) + 2, H = new Float32Array(gw * gh); for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) H[j * gw + i] = T.land((i * st - w / 2) / k, (j * st - h / 2) / k); const D = st / k;
   const hAt = (x, y) => { const i = Math.floor(x / st), j = Math.floor(y / st), u = x / st - i, v = y / st - j, a = H[j * gw + i], b = H[j * gw + i + 1], d = H[(j + 1) * gw + i], e = H[(j + 1) * gw + i + 1]; return (a + (b - a) * u) * (1 - v) + (d + (e - d) * u) * v; };
