@@ -108,6 +108,7 @@
 12pb_hands
 12pc_toys
 12pd_round
+12pdh_homes
 12ph_sleighplace
 12pf_fort
 12pg_cutter
