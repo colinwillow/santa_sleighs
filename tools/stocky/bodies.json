@@ -1,0 +1,11 @@
+{
+ "_": "One row per stocky character. weights: see weights.py. solve: see solve.py. keep = clips that are right as they are. clips = settings for single clips on top of `solve`.",
+ "santa": {
+  "file": "models/characters/santa_nocoat.glb", "out": "models/characters/santa_stocky.glb",
+  "weights": { "sigma": 1.0, "crease": [0.72, 0.86], "hard": [[0, 0.87, 0.34, 0.09]] },
+  "solve": { "spine": 16 },
+  "keep": ["walk", "calm", "fall", "gat_idle", "gat_fire", "pose_rifle", "pose_pistol", "pose_rpg"],
+  "loop": ["idle", "idle2", "jog", "legs_f", "legs_b", "legs_l", "legs_r", "run_f", "run_fl", "run_fr", "run_l", "run_r", "run_b", "run_bl", "run_br", "p_idle", "p_run", "p_runb", "p_strl", "p_strr", "float", "float_back", "float_belly", "katana_idle"],
+  "clips": { "roll": { "spine": 30 }, "tuck": { "spine": 40 }, "flip": { "spine": 30 }, "flip_open": { "spine": 40 }, "fallroll": { "spine": 30 }, "slide": { "spine": 26 }, "slide_kick": { "spine": 26 }, "land": { "spine": 26 }, "hitback": { "spine": 26 }, "up_back": { "spine": 26 }, "up_belly": { "spine": 26 }, "melee_02": { "spine": 26 }, "melee_05": { "spine": 26 } }
+ }
+}
