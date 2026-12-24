@@ -126,8 +126,8 @@ How a new power is made: a row in `SKPOWER` (see `pwGo` in 12qe) with `piece, na
 
 ## The sack on Santa's back (Dec 24, showroom only: `sack-back`)
 `pieces/sack/back-sack/index.js`, picture `images/feedback/push/back_sack.webp`. 1,324 triangles HIGH, 768 LOW, one draw. Not in the game yet (freeze).
-- To wire it: `const S = backSack({ low })`, `scene.add(S.root)`, each frame `seat(S.root, bonesOf(model), hip)` then `S.tick(dt)`; `hip` 0..1 while a big gun is up; `S.shot()` per shot; `S.duck` 0..1 pulls the rim down. It measures its own movement, so nothing has to be told to it. A jump of more than 30 m/s (a teleport) is ignored.
+- To wire it: `const S = backSack({ low })`, `scene.add(S.root)`, each frame `seat(S.root, bonesOf(model))` then `S.tick(dt)`; `S.flat` to 1 while `player.rollT > 0`, `player.frollT > 0` or `player.kd` (STOCKY measured rolls and get-ups: a full sack goes 0.5 m into the ground); `S.shot()` per shot; `S.duck` 0..1 pulls the rim down. It measures its own movement, so nothing has to be told to it. A jump of more than 30 m/s (a teleport) is ignored.
 - It takes the place of the present (12w `dvBack`). Put it away whenever the bag, the snowball, the antlers or the gingerbread suit is on.
 - The gingerbread man's `G.root` goes into `S.home` (82 % size, lifted), his own small sack hidden with `G.parts.pose(G.parts.named('sack')[0], null, null, .0001)` after his tick. `S.rim` = `sack_rim`.
-- Numbers: `BSK` (seat, hip, how far it may lean, spring).
-Not checked: slides, rolls, get-ups, the nice guns in his hands, elves.
+- Numbers: `BSK` (seat, how far it may lean, spring, how far the gingerbread man leans away from the hat's bobble). It stays on his back with a gun up: the drop to the hip is what looked wrong to Colin (STOCKY).
+Where an arm comes near it (STOCKY, by boxes): melee_01, 03, 05, sweep, float, katana_360h, combo3, up_belly, slide, the plain run (left elbow). Not checked: slides, get-ups, the nice guns in his hands, elves.

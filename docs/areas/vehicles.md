@@ -128,3 +128,39 @@ Waits (producer, Dec 24). Plan, nothing built: riding on the ground and pushing 
 - Switch: perf PERFORMANCE, NEAR BOXES (`santa.grid` = OFF: the old way). Remove it after a build or two.
 - Same answers: `node pieces/vehicles/_tools/grid_same.mjs` (each question asked both ways): 0 differences in about 770,000 live and 168,000 random ones. `JAX.grid.SG.chk = 1` does it live.
 - Speed, `grid_speed.mjs` (LOW, headless, old and new in turns, drawing off, CPU ms a frame): standing 11.7 -> 6.1, house being shot at 16.3 -> 7.2, flying and shooting 33.4 -> 8.9. Not measured on a phone.
+
+## The worst frames (Dec 24)
+`node pieces/vehicles/_tools/worst_frames.mjs 45 fight,flight,onoff` (LOW, real shaders and uploads, only the draw calls left out; HEAP=1 also lists who makes rubbish). It prints how many frames cost over twice the median and what each was doing.
+- A shot asked every triangle of the street, hidden ones too. `plcFirst` (12pa_places) asks blocks of 32 triangles and skips what is hidden: 2.2 -> 0.1 ms a ray, same first hit in 8,000 rays (`ray_same.mjs`). `JAX.pieces.PLR.on = false` = the old way.
+- The coal cutter is built between frames (`build(rest)`), and its shaders and the sleigh's aim ring are made one a frame beforehand: `vhWarm(...roots)` in 05q_sleigh.js, for anybody who brings something new into play. The coal lumps use the chain's surface and need no shader (`api.lumps(n)`).
+- An empty InstancedMesh is put on layer 0 mask by the game (IM0, 10_update) until it holds something: a test that fills one by hand must set `layers.mask = 1`.
+
+## HANDOVER (Dec 24, session closed)
+Nothing is half done: all of it is in the live game, nothing is parked as a patch.
+
+**Where:** `src/05q_sleigh.js` (flight, reticle, `vhWarm`), `05q_sleighride.js` (getting on and off), `05q_sleighwar.js` (the four forms, parked = one still mesh), `12pg_cutter.js` (coal cutter), `12ph_sleighplace.js` (the sleigh in a street), `01_world.js` beside `STATIC` (NEAR BOXES), `12pa_places.js` `plcFirst` (what a shot meets). Pieces: `pieces/vehicles/`. Tests: `pieces/vehicles/_tools/`.
+
+**Switches:** NEAR BOXES (perf PERFORMANCE, `santa.grid` = OFF); shots `JAX.pieces.PLR.on = false`; COAL CUTTER (perf ENEMIES & BOTS, `santa.pcCutter`).
+
+**Slow frames.** Two runs each of 45 s, a minute's worth, headless, never on a phone. The middle frame got faster too, so "over twice the median" is a lower bar afterwards; over 33 ms is the fair comparison. "After" is build 385; its second run also recorded memory, which makes it slower.
+| | over 33 ms before | after | over 2x median before | after |
+|---|---|---|---|---|
+| fight | 15, 17 | 7, 13 | 16, 17 | 24, 27 |
+| flight | 13, 16 | 5, 8 | 13, 15 | 5, 7 |
+| on and off | 5, 5 | 3, 0 | 5, 5 | 4, 0 |
+
+What is left, not fixed, and not yet passed on to the owners:
+- Chimney houses built during the first seconds of play (`05zz_chimhouse` chhBuild, chhTwin, chhDinner, through `interiors/_lib/core.js` add, finishing): 25 to 60 ms each, several frames. The biggest group in the fight. `await rest()` between the parts, as in the cutter, should do.
+- Shaders first built in play: `addGolem` Mesh/MeshStandardMaterial (about 25 ms here), `skMark` Mesh/MeshToonMaterial (10), `Disc/Mat.001` and `jetpack/Mat` (new in build 385), `body/MeshDepthMaterial`. `vhWarm` can take them, not the depth ones. For KIT.
+- One 512 x 512 OffscreenCanvas uploaded early in the fight: 30 to 40 ms in the software renderer. Whose it is was not found.
+- An enemy piece made in play (`12p_pieces` make, `rig.js`): 25 to 45 ms.
+- Memory clean-ups: one of 40 to 105 ms after about 40 s of flight, in this Chromium; Safari may differ. The game makes about 30 to 40 MB of rubbish a second. Named makers: `nearSeg` + `at` in the roads' `geometry.js` (up to 7), `plcCam` (3, reusing its axis list did not help), `botAnim` (2.4).
+
+**Open, waiting for the freeze to lift:**
+1. Landing on roofs: runners settle on the ridge, a little slide in the snow, Santa steps off by the chimney. `api.height(x, z, y)` of the street gives the drawn roofs; the two breakable houses only have boxes. Check the room round `spots.sleigh`.
+2. The coal cutter as the surprise of the last wave: LAYOUT agreed. `JAX.round.RND.R.wave` runs 0 to 3; one call when wave 3 starts, from `12pg_cutter.js`; a stolen present must not count.
+3. One real rescue ride together with HANDS ON.
+4. Two clients: tried once in the suburb street with the cutter (same rings, same lumps); not since NEAR BOXES, the shot test and the new lumps. Riding together is untested.
+5. The reindeer walker: plan above.
+
+**Never checked:** a phone, the sounds by ear, how the reticle feels. The coal lumps look different since build 385 (black coal, glowing core): `images/feedback/push/vehicles/coal_lumps.jpg`; Colin has not seen them.
