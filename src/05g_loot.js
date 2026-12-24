@@ -626,7 +626,7 @@ const toastEl = document.createElement('div');
 toastEl.style.cssText = 'position:fixed;left:50%;top:58%;transform:translate(-50%,0);z-index:21;pointer-events:none;opacity:0;font:900 15px/1 system-ui,sans-serif;letter-spacing:.14em;color:#fff;text-shadow:0 0 8px currentColor,0 1px 2px #000;transition:opacity .25s,transform .25s;white-space:nowrap';
 document.body.appendChild(toastEl);
 let toastT = 0;
-function lootToast(txt, c) { toastEl.textContent = txt; toastEl.style.color = '#' + new THREE.Color(c).getHexString(); toastEl.style.transition = 'none'; toastEl.style.opacity = 1; toastEl.style.transform = 'translate(-50%,0) scale(1.25)';
+function lootToast(txt, c) { return; /* no helper text (see tipToast, 05zz_chimtip) */ toastEl.textContent = txt; toastEl.style.color = '#' + new THREE.Color(c).getHexString(); toastEl.style.transition = 'none'; toastEl.style.opacity = 1; toastEl.style.transform = 'translate(-50%,0) scale(1.25)';
   void toastEl.offsetWidth; toastEl.style.transition = 'opacity .35s, transform .2s'; toastEl.style.transform = 'translate(-50%,0) scale(1)'; toastT = 1.1; }
 function voltsDraw(kick) { voltsVal.textContent = LOOT.volts; if (kick && typeof hudPulse === 'function') hudPulse('volts'); /* (785) */ if (kick) { voltsEl.style.transform = 'scale(1.2)'; setTimeout(() => { voltsEl.style.transform = 'none'; }, 110); } }
 voltsDraw();
