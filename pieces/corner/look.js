@@ -1,0 +1,85 @@
+// The look: flat cel tones with hard torn edges, teal shadow, thin ink, teal rim light, paper grain. No post effects: everything happens where the surface is drawn.
+import * as T from 'three';
+const S = (c) => '#version 300 es\n' + c;
+export const LAMP = new T.Vector3(.8, 10.5, -9);
+export const U = {
+  uTiles: { value: null }, uPl: { value: null }, uNo: { value: null }, uSh: { value: null }, uShM: { value: new T.Matrix4() }, uT: { value: 0 }, uPx: { value: new T.Vector3(1536, 1024, 1) }, uFog: { value: new T.Color(0, 0, 0) },
+  uP: { value: [] }, uC: { value: [] }, uR: { value: [] }, uRC: { value: [] },
+};
+const COMMON = `precision highp float; precision highp sampler2DArray;
+uniform sampler2DArray uTiles; uniform sampler2D uPl,uNo; uniform highp sampler2DShadow uSh; uniform mat4 uShM; uniform float uT; uniform vec3 uPx; uniform vec4 uP[6]; uniform vec3 uC[6];
+const vec3 FOG=vec3(.176,.306,.267), LAMP=vec3(${LAMP.x.toFixed(2)},${LAMP.y.toFixed(2)},${LAMP.z.toFixed(2)});
+float st(float a,float x){ return clamp((x-a)/max(fwidth(x-a),1e-5)+.5,0.,1.); }
+vec3 paper(vec3 c){ vec2 q=gl_FragCoord.xy/uPx.z; float g=texture(uNo,q/380.).b-.5, m=texture(uNo,q/900.).r-.5; return c*(1.+g*.2+m*.09)+g*.018; }
+vec3 fog(vec3 c,float d,float e){ return mix(c,FOG,(1.-exp(-max(d-13.,0.)/62.))*(1.-.55*e)); }
+float shade(vec3 p,vec3 N,float j){ vec3 w=(j-.5)*vec3(.2,.14,.2); w-=N*dot(N,w); vec4 q=uShM*vec4(p+N*.06+w,1.); vec3 s=q.xyz/q.w*.5+.5; if(s.x<0.||s.y<0.||s.x>1.||s.y>1.) return 1.; return st(.5,texture(uSh,vec3(s.xy,s.z-.0006))); }
+`;
+const VS = `precision highp float; in vec4 color; in vec4 aK; out vec3 vP,vN,vCol; out vec2 vU; flat out vec4 vK; out float vD; uniform float uT;
+void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vN=mat3(modelMatrix)*normal; vCol=color.rgb; vU=uv; vK=aK; vec4 q=viewMatrix*w; vD=-q.z; gl_Position=projectionMatrix*q; }`;
+const FS = cut => COMMON + `in vec3 vP,vN,vCol; in vec2 vU; flat in vec4 vK; in float vD; out vec4 o;
+void main(){
+  float k=vK.x, e=vK.y*.01; vec3 a=vCol; bool snow=k>55.&&k<65.;
+  if(k<20.) a*=texture(uTiles,vec3(vU,k)).rgb; else if(k>90.){ vec4 t=texture(uPl,vU); ${cut ? 'if(t.a<.5) discard;' : ''} a=t.rgb; a.g+=.09*a.r*st(.25,a.r-a.g); a*=vCol; }
+  vec3 N=normalize(vN), V=normalize(cameraPosition-vP);
+  vec2 q=vec2(vP.x+vP.z*.83+vP.y*.21, vP.y*1.15-vP.x*.31+vP.z*.27);
+  if(snow) q=vec2(vP.x+vP.z*.6,vP.y*1.25+vP.z*.05);
+  vec4 n1=texture(uNo,q*(snow?.33:.19)), n2=texture(uNo,q*1.9+.3); float j=n1.g*.75+n2.g*.25;
+  vec3 L=vec3(LAMP.x-vP.x, LAMP.y-vP.y, mix(clamp(LAMP.z-vP.z,-6.,-2.6),1.6,snow?0.:smoothstep(.3,2.4,vP.x))); L=normalize(L);
+  float nl=dot(N,L), tru=dot(N,normalize(LAMP-vP)), sh=tru>.02&&vD<60.?shade(vP,N,j):1.;
+  vec3 c;
+  if(snow){
+    float t=nl+(j-.5)*.42+(n1.r-.5)*.4; float lit=st(.68,t)*max(sh,vK.w*.01); vec3 sd=a*vec3(.43,.665,.70); sd=mix(sd,sd*vec3(.84,.9,.9),st(t,.16));
+    c=mix(sd,a,lit); c=mix(c,vec3(.89,.88,.72),lit*st(.90,1.-max(dot(N,V),0.)+(j-.5)*.3));
+  } else {
+    float t=nl+(j-.5)*.13; float lit=st(.30,t)*sh; vec3 sd=a*vec3(.44,.545,.54); if(N.y<-.5) sd*=vec3(.74,.70,.66);
+    c=mix(sd,a,lit); vec3 H=normalize(L+V); float g=vK.w*.01; c=mix(c,min(a*1.35+vec3(.16,.15,.1),1.),lit*st(1.-.055*g,dot(N,H)+(j-.5)*.012)*st(.01,g));
+  }
+  for(int i=0;i<6;i++){ vec3 r=uP[i].xyz-vP; float d=length(r)+(j-.5)*.3; float f=st(.05,dot(N,r/d))*(st(d,uP[i].w)*.5+st(d,uP[i].w*.55)*.5); c=max(c,mix(c,a*uC[i],f)); }
+  float fr=1.-max(dot(N,V),0.); c=mix(c,vec3(.29,.80,.73),st((snow?.87:.80)-.10*(j-.5),fr)*st(.02,N.y+.35*N.x*sign(vP.x))*vK.z*.01);
+  float fl=e>1.5?st(.12,fract(sin(floor(uT*9.+vCol.r*40.+floor(vP.z*2.2)*3.7)*12.9)*43758.5)):1.;
+  c=mix(c,a*(e>1.5?mix(.55,1.,fl):1.),min(e,1.)); c=fog(c,vD,min(e,1.)); o=vec4(paper(c),1.);
+}`;
+const HV = `precision highp float; uniform vec3 uPx; out float vD; void main(){ vec4 q=viewMatrix*modelMatrix*vec4(position,1.); vec3 n=mat3(viewMatrix)*mat3(modelMatrix)*normal; vD=-q.z; float w=clamp(.011*projectionMatrix[1][1]*uPx.y*.5/max(vD,.1),.55*uPx.z,2.6*uPx.z); vec4 p=projectionMatrix*q; vec2 m=normalize(n.xy+1e-5); p.xy+=m*w/uPx.xy*2.*p.w; p.z+=.0004*p.w; gl_Position=p; }`;
+const HF = COMMON + `in float vD; out vec4 o; void main(){ o=vec4(fog(vec3(.082,.094,.06),vD*1.3,0.),1.); }`;
+const LV = `precision highp float; in vec4 aA,aB,aC; in vec2 aS; uniform vec3 uPx; uniform float uT; out float vD; out vec3 vC;
+void main(){ vec3 pa=aA.xyz,pb=aB.xyz; vec3 w=vec3(sin(uT*1.1+pa.z*.13),.25*sin(uT*2.3+pa.x),0.); vec3 w2=vec3(sin(uT*1.1+pb.z*.13),.25*sin(uT*2.3+pb.x),0.); pa+=w*aS.x; pb+=w2*aS.y;
+ vec4 a=modelViewMatrix*vec4(pa,1.),b=modelViewMatrix*vec4(pb,1.); if(a.z>-.06&&b.z>-.06){ gl_Position=vec4(2.,2.,2.,1.); return; } if(a.z>-.06) a.xyz=mix(a.xyz,b.xyz,(-.06-a.z)/(b.z-a.z)); if(b.z>-.06) b.xyz=mix(b.xyz,a.xyz,(-.06-b.z)/(a.z-b.z));
+ vec4 p=projectionMatrix*vec4(a.xyz*.9975,1.),q=projectionMatrix*vec4(b.xyz*.9975,1.); vec2 s=(q.xy/q.w-p.xy/p.w)*uPx.xy; vec2 t=normalize(s+1e-5),r=vec2(-t.y,t.x); vec4 g=position.x<.5?p:q; float ww=position.x<.5?aA.w:aB.w; vD=g.w;
+ float px=clamp(ww*projectionMatrix[1][1]*uPx.y*.5/g.w,.62*uPx.z,5.*uPx.z)*.5; g.xy+=(r*position.y+t*(position.x*2.-1.)*.4)*px/uPx.xy*2.*g.w; vC=aC.rgb; gl_Position=g; }`;
+const LF = COMMON + `in float vD; in vec3 vC; out vec4 o; void main(){ o=vec4(fog(vC,vD*1.25,0.),1.); }`;
+// road: asphalt, slush, torn reflections of the lit windows
+const RV = `precision highp float; out vec3 vP; out float vD; void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vec4 q=viewMatrix*w; vD=-q.z; gl_Position=projectionMatrix*q; }`;
+const RF = COMMON + `in vec3 vP; in float vD; uniform vec4 uR[12]; uniform vec3 uRC[12]; out vec4 o;
+void main(){ vec2 p=vP.xz; float a=texture(uNo,p*vec2(.21,.052)+.13).g, b=texture(uNo,p*vec2(.62,.17)).g, c3=texture(uNo,p*vec2(1.7,.6)).g, w=texture(uNo,vec2(p.x*.05,p.y*.23)).r, w2=texture(uNo,vec2(p.x*.16,p.y*.8)).g;
+  vec3 c=mix(vec3(.165,.225,.2),vec3(.2,.268,.24),st(.56,b*.6+a*.4)); float wet=st(a*.5+b*.5,.6);
+  vec3 r=reflect(normalize(vP-cameraPosition),vec3(0,1,0)); float hit=0.;
+  // sky and houses standing on their heads in the wet road
+  float up=r.y/length(r.xz)+(w-.5)*.25; vec3 rf=mix(vec3(.13,.19,.165),vec3(.24,.385,.34),st(.3,up)); c=mix(c,rf,.5*st(.44,w*.5+b*.5));
+  for(int i=0;i<12;i++){ vec4 s=uR[i]; float t=(s.y-vP.z)/r.z; if(t<=0.) continue; float j=(w-.5)*.9+(w2-.5)*.7; float x=vP.x+r.x*t, y=r.y*t; float in1=st(abs(x-s.x+j*s.w*1.1),s.w), v=st(s.z,y+j)*st(y+j,s.z+3.1); c=mix(c,uRC[i],in1*v*st(.36,w2*.55+b*.45)); c=mix(c,mix(c,uRC[i],.45),(1.-in1)*st(abs(x-s.x-j*s.w),s.w*1.5)*v*st(.5,w2)); }
+  // slush: long torn tongues between the wheel tracks, thicker at the kerbs
+  float cx=p.x+.55, tr=.42*exp(-pow((abs(cx)-.02)/.42,2.))+.30*exp(-pow((abs(cx)-1.72)/.38,2.))+.55*smoothstep(2.05,2.75,abs(cx)); float s=a*.50+b*.38+c3*.12+tr*.55+.04;
+  s-=.12*st(.0,-p.x-1.0)*st(p.x,-1.0)*smoothstep(-4.,-8.,p.y)*0.;
+  c=mix(c,vec3(.375,.485,.44),st(.72,s)); c=mix(c,vec3(.52,.60,.52),st(.80,s)*st(.45,c3)); c=mix(c,vec3(.80,.77,.65),st(.885,s+.05*(c3-.5)));
+  c*=1.-.35*st(.704,s)*st(s,.72)*st(.4,c3);
+  o=vec4(paper(fog(c,vD,0.)),1.); }`;
+const SV = `precision highp float; out vec3 vP; void main(){ vP=position; vec4 q=projectionMatrix*vec4(mat3(viewMatrix)*position,1.); gl_Position=vec4(q.xy,q.w*.99999,q.w); }`;
+const SF = COMMON + `in vec3 vP; out vec4 o; void main(){ vec3 d=normalize(vP); float az=atan(d.x,-d.z), el=asin(clamp(d.y,-1.,1.)); vec2 u=vec2(az/1.25+.62,1.-el/.88); u=abs(fract(u*.5)*2.-1.); u=vec2(.03,.045)+u*vec2(.94,.91); vec2 m=vec2(u.x*1024.,u.y*684.)/2048.;
+  vec3 t=textureLod(uPl,m,0.).rgb; float k=smoothstep(.27,.345,t.g+(texture(uNo,vec2(az,el)*.7).g-.5)*.03); vec3 c=mix(vec3(.158,.292,.258),vec3(.24,.40,.345),k*.85); c=mix(c,vec3(.18,.315,.272),smoothstep(.16,.0,el)*.6); o=vec4(paper(c),1.); }`;
+export function materials() {
+  const mk = (v, f, x = {}) => new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: U, vertexShader: v.replace('precision highp float;', ''), fragmentShader: f, ...x });
+  return { solid: mk(VS, FS(false), { side: T.DoubleSide }), cut: mk(VS, FS(true), { side: T.DoubleSide }), hull: mk(HV, HF, { side: T.BackSide }), line: mk(LV, LF, { side: T.DoubleSide }), road: mk(RV, RF), sky: mk(SV, SF, { side: T.BackSide, depthWrite: false }) };
+}
+const img = u => new Promise((k, x) => { const i = new Image(); i.onload = () => k(i); i.onerror = x; i.src = new URL('./art/' + u, import.meta.url).href; });
+export async function textures(r) {
+  const [t, p, n] = await Promise.all(['tiles.webp', 'plates.webp', 'noise.png'].map(img)), N = 512, L = 9, cv = document.createElement('canvas'); cv.width = N; cv.height = N * L; const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(t, 0, 0);
+  const a = new T.DataArrayTexture(new Uint8Array(cx.getImageData(0, 0, N, N * L).data.buffer), N, N, L); a.wrapS = a.wrapT = T.RepeatWrapping; a.minFilter = T.LinearMipmapLinearFilter; a.magFilter = T.LinearFilter; a.generateMipmaps = true; a.anisotropy = 4; a.needsUpdate = true; cv.width = 1;
+  const mk = (i, w) => { const x = new T.Texture(i); x.wrapS = x.wrapT = w; x.flipY = false; x.minFilter = T.LinearMipmapLinearFilter; x.magFilter = T.LinearFilter; x.anisotropy = 4; x.premultiplyAlpha = false; x.needsUpdate = true; return x; };
+  U.uTiles.value = a; U.uPl.value = mk(p, T.ClampToEdgeWrapping); U.uNo.value = mk(n, T.RepeatWrapping);
+}
+// the one shadow: drawn once from the lamp over the street, then only looked up
+export function bakeShadow(r, scene) {
+  const cam = new T.PerspectiveCamera(128, 1, 3, 40); cam.position.copy(LAMP); cam.up.set(0, 0, -1); cam.lookAt(LAMP.x, 0, LAMP.z); cam.updateMatrixWorld();
+  const rt = U.rt || (U.rt = new T.WebGLRenderTarget(2048, 2048, { depthTexture: Object.assign(new T.DepthTexture(2048, 2048, T.UnsignedIntType), { compareFunction: T.LessEqualCompare, minFilter: T.LinearFilter, magFilter: T.LinearFilter }), minFilter: T.NearestFilter, magFilter: T.NearestFilter })), off = []; delete U.rt;
+  scene.traverse(o => { if (o.isMesh && (o.userData.noShadow) && o.visible) { o.visible = false; off.push(o); } }); scene.overrideMaterial = new T.MeshBasicMaterial({ side: T.DoubleSide, colorWrite: false }); r.setRenderTarget(rt); r.clear(); r.render(scene, cam); r.setRenderTarget(null); scene.overrideMaterial = null; off.forEach(o => o.visible = true);
+  U.uSh.value = rt.depthTexture; U.uShM.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+}

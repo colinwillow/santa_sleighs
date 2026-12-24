@@ -1,0 +1,81 @@
+// The porch house on the left. Inside F() the axes are (d, y, X): d = metres up the street, X = across it.
+import * as T from 'three';
+import { RIM } from './build.js';
+export const F = (B, f) => { B.push(0, 0, 0, Math.PI / 2); f(); B.pop(); };
+export const C = { wall: 0xa9a288, trim: 0xb7af94, dark: 0x6f6b55, soffit: 0x8a8060, conc: 0x9a917a, rust: 0x8d7458, tin: 0x9c977f, red: 0xa04330, brick: 0x8e4a38, amber: 0xf3b13a, tube: 0xfffbe0, cap: 0x3f5148 };
+export function bulb(B, x, y, z, i, s = 1, seg = 9) {
+  const P = [[0, -.215], [.028, -.2], [.058, -.14], [.08, -.06], [.087, .01], [.076, .065], [.046, .11]].map(p => new T.Vector2(p[0] * s * .9, p[1] * s)), g = new T.LatheGeometry(P, seg), c = i % 2 ? 0xc8432f : 0xf5b335;
+  B.push(x, y, z); B.add(g, { c, e: 2, hull: 1, ink: 0 }); const k = new T.CylinderGeometry(.036 * s, .044 * s, .075 * s, seg); k.translate(0, .145 * s, 0); B.add(k, { free: 1, c: C.cap, hull: 1, ink: 0 });
+  if (s > .6) { const h = new T.PlaneGeometry(.016 * s, .085 * s); for (const a of [-.35, 1.2]) { const q = h.clone(); q.rotateZ(.12); q.translate(0, .02 * s, .087 * s); q.rotateY(a); B.add(q, { free: 1, c: i % 2 ? 0xf3a184 : 0xfff2b8, e: 1, ink: 0 }); } } B.pop();
+}
+export const icicle = (B, x, y, z, l) => { const g = new T.ConeGeometry(.014 + l * .05, l, 4); g.rotateX(Math.PI); g.translate(x, y - l / 2, z); B.add(g, { free: 1, c: 0x9adbcd, e: .75, ink: 0 }); };
+export function tubeLamp(B, d0, d1, y, X, w = .24) { B.box(d0, d1, y + .05, y + .15, X - w / 2, X + w / 2, { free: 1, c: C.tin, t: 'metal' }); B.box(d0 + .05, d1 - .05, y - .012, y + .05, X - w / 2 + .03, X + w / 2 - .03, { free: 1, c: C.tube, e: 1, ink: .008 }); for (const q of [d0 + .05, d1 - .13]) B.box(q, q + .08, y - .02, y + .05, X - w / 2 + .02, X + w / 2 - .02, { free: 1, c: 0xb9c4ae, e: .6, ink: .008 }); }
+export function antenna(B, x, y, z, h, w, yaw = .3, tilt = .1) { B.pipe([[x, y, z], [x + .03, y + h, z]], .022, { c: 0x4a4438, ink: 0 }, 5); B.push(x + .03, y + h - .08, z, yaw, 0, tilt); B.pipe([[-w / 2, 0, 0], [w / 2, 0, 0]], .018, { c: 0x4a4438, ink: 0 }, 4); for (let i = 0; i < 7; i++) { const q = -w / 2 + w * (i + .3) / 7, l = w * (.17 + .05 * (i % 3)); B.seg([q, -.0, -l], [q + .02, .0, l], .028); } B.pop(); }
+export function chimney(B, d0, d1, y0, y1, X0, X1) { F(B, () => { B.box(d0, d1, y0, y1, X0, X1, { c: C.brick, t: 'brick' }); B.box(d0 - .07, d1 + .07, y1, y1 + .2, X0 - .07, X1 + .07, { c: C.brick, t: 'paint' }); B.box(d0 + .15, d1 - .2, y1 + .2, y1 + .42, X0 + .12, X1 - .12, { c: C.conc, t: 'metal' }); B.cap([d0 - .05, y1 + .2, X0 + .02], [d0 - .05, y1 + .2, X1], .14, .05); }); }
+// gable roof whose gable looks at the street. s = side (-1 left), X = wall, d0..d1, eave height, peak, overhang, back = how deep
+export function gable(B, X, d0, d1, ye, yp, s, back, o = {}) {
+  const ov = o.ov ?? .5, dm = o.dm ?? (d0 + d1) / 2, th = .16, Xo = X - s * ov, a = [d0 - .35, ye - .35 * (yp - ye) / (dm - d0)], b = [d1 + .35, ye - .35 * (yp - ye) / (d1 - dm)];
+  F(B, () => {
+    B.quad(...(s < 0 ? [[d0, ye, X], [d1, ye, X], [dm, yp, X], [dm, yp, X]] : [[d1, ye, X], [d0, ye, X], [dm, yp, X], [dm, yp, X]]), { c: o.c || C.wall, t: 'siding', ink: 0 });
+    for (const [e, sg] of [[a, 1], [b, -1]]) {
+      const top = [[e[0], e[1] + th], [dm, yp + th]], low = [[e[0], e[1]], [dm, yp]], q = (p, x) => [p[0], p[1], x];
+      const quad = (p, r, u, w, m) => B.quad(p, r, u, w, m), xb = X + s * back;
+      quad(q(top[0], Xo), q(top[1], Xo), q(top[1], xb), q(top[0], xb), { c: 0xffffff, t: 'roof', snow: 0, keepUV: [Math.hypot(dm - e[0], yp - e[1]), back], turn: 1, ink: .014 });
+      quad(q(low[0], Xo), q(low[1], Xo), q(low[1], xb), q(low[0], xb), { c: C.soffit, t: 'planks', ink: .012 });
+      quad(q(low[0], Xo), q(low[1], Xo), q(top[1], Xo), q(top[0], Xo), { c: C.trim, t: 'paint', ink: .016 });
+      quad(q(low[0], Xo), q(top[0], Xo), q(top[0], xb), q(low[0], xb), { c: C.trim, t: 'paint', ink: .014 });
+      if (!o.far) B.cap([top[0][0], top[0][1] - .01, Xo + s * .1], [dm, yp + th - .01, Xo + s * .1], .26, .1, { drip: .7, rim: 1 });
+      B.seg([top[0][0], top[0][1] + (o.far ? .03 : .06), Xo - s * .02], [dm, yp + th + (o.far ? .03 : .09), Xo - s * .02], o.far ? .05 : .035, RIM, .01);
+    }
+  });
+}
+export function porch(B) {
+  F(B, () => {
+    // walls: the block next to the camera, then the wall set back behind the porch
+    B.box(.6, 5.3, .2, 3.8, -9, -4.8, { c: C.wall, t: 'siding' });
+    const sid = { c: C.wall, t: 'siding' };
+    B.box(5.3, 6.8, .3, 4.5, -9, -5.9, sid); B.box(6.8, 8.35, .3, 2.45, -9, -5.9, sid); B.box(6.8, 8.35, 3.72, 4.5, -9, -5.9, sid); B.box(8.35, 10.3, .3, 4.5, -9, -5.9, sid);
+    // window: frame, bars, the painted room behind, television, plant
+    B.quad([6.3, 2.2, -6.75], [8.9, 2.2, -6.75], [8.9, 3.95, -6.75], [6.3, 3.95, -6.75], { pl: 'room', c: 0xffffff, e: 1, ink: 0 });
+    B.quad([6.8, 2.45, -5.9], [6.8, 2.45, -6.75], [6.8, 3.72, -6.75], [6.8, 3.72, -5.9], { c: 0xc98a2a, e: 1, ink: 0 }); B.quad([8.35, 2.45, -6.75], [8.35, 2.45, -5.9], [8.35, 3.72, -5.9], [8.35, 3.72, -6.75], { c: 0xd89a30, e: 1, ink: 0 });
+    B.box(6.8, 8.35, 2.38, 2.47, -6.7, -5.84, { c: 0x7c5a36, t: 'wood', e: .5 });
+    const fr = { c: 0x86794f, t: 'paint' }; for (const x of [6.74, 7.17, 7.98, 8.33]) B.box(x, x + .065, 2.45, 3.74, -5.95, -5.86, fr); for (const y of [3.33]) B.box(6.8, 8.35, y, y + .055, -5.94, -5.87, fr); B.box(6.7, 8.45, 3.7, 3.79, -5.95, -5.82, fr); B.box(6.7, 8.45, 2.36, 2.46, -5.95, -5.8, fr);
+    B.quad([6.3, 3.725, -5.9], [8.9, 3.725, -5.9], [8.9, 3.725, -6.75], [6.3, 3.725, -6.75], { c: 0xd9952c, e: 1, ink: 0 }); B.quad([7.4, 2.58, -6.1], [7.8, 2.58, -6.1], [7.8, 2.95, -6.1], [7.4, 2.95, -6.1], { c: 0xa3c7b2, e: 1, ink: .008 });
+    // curtains
+    for (const [a, b, t] of [[6.84, 7.14, 1], [8.08, 8.33, -1]]) { const n = 5; for (let i = 0; i < n; i++) { const x = a + (b - a) * i / n, w = (b - a) / n, k = t * .09; B.quad([x - k, 2.5, -6.02 - .04 * (i % 2)], [x + w - k, 2.5, -6.02 - .04 * (1 - i % 2)], [x + w, 3.7, -6.02 - .04 * (1 - i % 2)], [x, 3.7, -6.02 - .04 * (i % 2)], { c: i % 2 ? 0xe39f2c : 0xf6bd49, e: 1, ink: i % 2 ? .006 : 0, lc: 0x8a5a1c }); } }
+    B.box(7.33, 7.95, 2.48, 3.02, -6.6, -6.12, { c: 0x6b5a36, t: 'paint', e: .55 }); B.quad([7.34, 2.49, -6.11], [7.94, 2.49, -6.11], [7.94, 3.01, -6.11], [7.34, 3.01, -6.11], { pl: 'tv', c: 0xffffff, e: .9, ink: .014 });
+    B.quad([7.98, 2.47, -5.97], [8.42, 2.47, -5.97], [8.42, 3.06, -5.97], [7.98, 3.06, -5.97], { pl: 'plant', cut: 1, c: 0xd8d8b0, e: .7, ink: 0 });
+    // door
+    B.box(8.5, 9.62, 1.4, 3.74, -5.98, -5.84, { c: C.trim, t: 'paint' }); B.quad([8.6, 1.42, -5.83], [9.52, 1.42, -5.83], [9.52, 3.64, -5.83], [8.6, 3.64, -5.83], { pl: 'door', c: 0xe6dcc0, ink: .02 });
+    { const g = new T.PlaneGeometry(.86, .9, 8, 8), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const r = Math.hypot(p.getX(i), p.getY(i)); p.setZ(i, .1 * Math.exp(-Math.pow((r - .3) / .12, 2))); } g.computeVertexNormals(); g.translate(9.06, 2.98, -5.79); B.add(g, { pl: 'wreath', cut: 1, e: .45, c: 0xe8f0d8, ink: 0 }); }
+    // floor, brick foundation, steps
+    B.box(5.3, 8.6, 1.16, 1.4, -5.9, -4.72, { c: C.trim, t: 'metal' }); B.box(5.35, 8.55, .1, 1.16, -5.9, -4.86, { c: C.brick, t: 'brick' });
+    [[-4.62, 1.14, 7.0, 8.3], [-4.32, .88, 6.95, 8.2], [-4.02, .6, 6.88, 8.05]].forEach(([x, y, a, b], i) => { B.box(a, b, -.1, y, -4.95 + i * .3, x, { c: C.conc, t: 'metal', ink: .017 }); B.cap([a + .04, y - .01, x - .1], [b - .04, y - .01, x - .1], .22, .045, { drip: 1 }); });
+    B.box(7.0, 8.5, 1.14, 1.4, -4.95, -4.72, { c: C.conc, t: 'metal' }); B.cap([7.02, 1.39, -4.84], [8.5, 1.39, -4.84], .28, .08, { drip: 1.4 });
+    // posts, beams, rail
+    const post = d => { B.box(d - .085, d + .085, 1.4, 3.72, -4.92, -4.75, { c: C.trim, t: 'metal', ink: .016 }); }; [6.92, 8.02].forEach(post);
+    B.box(3, 10.05, 3.66, 3.84, -4.94, -4.74, { c: C.trim, t: 'planks' });
+    const rail = (a, b) => { B.box(a, b, 1.98, 2.08, -4.93, -4.72, { c: C.trim, t: 'paint' }); B.box(a, b, 1.46, 1.54, -4.88, -4.78, { c: C.trim, t: 'paint' }); const n = Math.round((b - a) / .17); for (let i = 0; i < n; i++) { const x = a + (b - a) * (i + .5) / n; B.box(x - .035, x + .035, 1.5, 2.0, -4.86, -4.8, { c: C.trim, t: 'paint', ink: .011 }); } B.cap([a, 2.07, -4.82], [b, 2.07, -4.82], .22, .055, { drip: .8 }); }; rail(5.62, 6.9); rail(8.04, 8.62);
+    // porch roof: slope, soffit, fascia, gutter snow
+    B.quad([.6, 4.12, -4.55], [10.15, 4.12, -4.55], [10.15, 4.72, -5.95], [.6, 4.72, -5.95], { c: 0xffffff, t: 'roof', ink: .014 });
+    B.quad([.6, 3.84, -5.9], [10.1, 3.84, -5.9], [10.1, 3.84, -4.6], [.6, 3.84, -4.6], { c: C.soffit, t: 'planks', ink: 0 });
+    B.box(.6, 10.15, 3.78, 4.1, -4.62, -4.55, { c: C.soffit, t: 'planks', ink: .018 }); B.box(.6, 10.18, 4.0, 4.12, -4.56, -4.44, { c: C.trim, t: 'paint', ink: .016 }); B.poly([[10.15, 3.8, -4.55], [10.15, 4.12, -4.55], [10.15, 4.72, -5.95], [10.15, 3.8, -5.95]], { c: C.wall, t: 'siding' });
+    B.cap([1.2, 4.1, -4.52], [10.2, 4.1, -4.52], .3, .17, { drip: .75, step: .1, lit: 1 });
+    B.seg([4, 4.24, -4.66], [10.2, 4.24, -4.66], .02, RIM, .02);
+    for (let i = 0; i < 26; i++) { const d = 3.3 + i * .268; if (i * 7 % 5 < 3) icicle(B, d, 4.02, -4.43, .06 + (i * 37 % 11) * .014); }
+    for (let i = 0; i < 16; i++) bulb(B, 2.66 + i * .45, 3.83, -4.4, i, 1);
+    B.path(Array.from({ length: 61 }, (_, i) => [2.4 + i * .1275, 4.03 - .035 * Math.abs(Math.sin(i * Math.PI / 3.53)), -4.42]), .014);
+    tubeLamp(B, 6.45, 7.55, 3.5, -4.66, .22);
+    // attic window
+    B.box(5.72, 6.34, 4.76, 5.16, -5.5, -5.38, { c: 0x9a7a48, t: 'paint' }); B.box(5.8, 6.26, 4.82, 5.1, -5.45, -5.36, { c: 0x5b4426, t: 'planks' });
+    // pipes and the boiler box
+    const P = { c: C.tin, t: 'metal', gloss: 1 }; B.pipe([[5.13, 3.75, -4.63], [5.13, 1.05, -4.63], [5.13, .86, -4.6], [5.45, .84, -4.56]], .058, P); B.pipe([[5.29, 3.3, -4.6], [5.29, 1.72, -4.6], [5.2, 1.6, -4.5], [5.2, .45, -4.5]], .055, P); B.pipe([[5.2, 3.42, -4.6], [5.98, 3.5, -4.6]], .062, P);
+    for (const [d, y, X] of [[5.13, 2.3, -4.63], [5.29, 2.35, -4.6], [5.13, 1.3, -4.63]]) { const g = new T.CylinderGeometry(.078, .078, .11, 10); g.translate(d, y, X); B.add(g, { c: C.tin, t: 'metal', hull: 1, ink: .01, ang: 50 }); }
+    for (const y of [.86, 1.24]) { B.pipe([[5.2, y, -4.5], [5.22, y, -4.41], [5.4, y, -4.4]], .05, { c: C.rust, t: 'metal' }); }
+    B.box(5.36, 5.82, .72, 1.46, -4.6, -4.2, { c: C.conc, t: 'metal', ink: .018 }); for (const [a, b] of [[5.4, -4.56], [5.72, -4.28], [5.4, -4.28]]) B.box(a, a + .07, .3, .74, b, b + .07, { c: C.rust, t: 'metal' });
+    B.cap([5.38, 1.45, -4.4], [5.8, 1.45, -4.4], .42, .14, { drip: .8 });
+    B.box(5.46, 5.57, 1.16, 1.3, -4.21, -4.18, { c: C.rust, t: 'metal', ink: .01 }); B.box(5.68, 5.77, 1.1, 1.26, -4.21, -4.17, { c: C.trim, t: 'metal', ink: .01 });
+  });
+  gable(B, -5.42, 2.1, 10.3, 4.2, 5.42, -1, 6, { ov: .13, dm: 6.2 });
+  chimney(B, 9.5, 10.15, 4.4, 6.35, -6.75, -6.05); antenna(B, -5.98, 5.6, -10.1, 1.95, 1.75, .25, .1); antenna(B, -7.4, 4.5, -14.6, 2.3, 1.6, .2, .04);
+}
