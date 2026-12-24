@@ -162,12 +162,31 @@ function nhStand() { if (!FRXSTREET.done || !FRX.ready || !NHS.q) return; const 
   const H = frxPlace({ f, k }, x, z); H.street = 1; NHS.placed.push(H); nhDoors(H);
   console.log('[houses] ' + f + ' stands at', x.toFixed(1), z.toFixed(1)); if (NHS.wait && NHS.wait[f]) nhNetIn(NHS.wait[f]); }
 
+/* AT REST A HOUSE IS CHEAP. Everything that walks, flies or looks goes through the whole list of solid boxes (STATIC), one by one, and a house has 360 to 480 of them: three untouched houses took a third of the frame.
+   So an untouched house shows the world about 20 big boxes (its body as one block, porch, roof, chimney); the exact ones are back the moment it is hit (frxBreakHouse) or someone is up on its roof */
+function nhMerge(L, T) { L = L.map(b => b.slice()); let go = true, n = 0; while (go && n++ < 12) { go = false; for (let ax = 0; ax < 3; ax++) { L.sort((a, b) => a[ax] - b[ax]); const o = [(ax + 1) % 3, (ax + 1) % 3 + 3, (ax + 2) % 3, (ax + 2) % 3 + 3];
+      for (let i = 0; i < L.length; i++) { const A = L[i]; if (!A) continue; for (let j = i + 1; j < L.length; j++) { const B = L[j]; if (!B) continue; if (B[ax] > A[ax + 3] + T / 2) break; let ok = o.every(k => Math.abs(A[k] - B[k]) <= T);
+          if (!ok) for (const [P, Q] of [[A, B], [B, A]]) { let out = 0, bad = false; for (let k = 0; k < 3; k++) { const e = Math.max(P[k] - Q[k], Q[k + 3] - P[k + 3]); if (e > .03) out++; if (e > T) bad = true; } if (!bad && (out <= 1 || T > .3)) { ok = true; break; } }
+          if (ok) { for (let k = 0; k < 3; k++) { A[k] = Math.min(A[k], B[k]); A[k + 3] = Math.max(A[k + 3], B[k + 3]); } L[j] = null; go = true; } } } L = L.filter(Boolean); } } return L; }
+function nhCoarse(J) { const all = [], W = []; for (const p of J.parts) for (const [a, b] of p.col || []) { const c = [...a, ...b]; all.push(c); if (p.k === 'wall' && c[4] > .5 && c[1] < 3) W.push(c); } if (!W.length) return all;
+  const q = (k, t) => W.map(b => b[k]).sort((a, b) => a - b)[Math.floor(W.length * t)], B = [q(0, .07), .1, q(2, .07), q(3, .93), 3.9, q(5, .93)], out = all.filter(b => ![0, 1, 2].every(k => b[k] > B[k] - .35 && b[k + 3] < B[k + 3] + .35));
+  return [B, ...nhMerge(out.filter(b => b[1] < 2.4), .2), ...nhMerge(out.filter(b => b[1] >= 2.4), .7)]; }
+function nhDropStatic(set) { let n = 0; for (let i = 0; i < STATIC.length; i++) if (!set.has(STATIC[i])) STATIC[n++] = STATIC[i]; STATIC.length = n; }
+function nhFold(H) { if (H.nF || H.broken) return; const T = H.nh; if (!T.coarse) T.coarse = nhCoarse(T.J); nhDropStatic(new Set(H.pStatic.flat())); const k = (H.D.k || 0) & 3, c = [1, 0, -1, 0][k], s = [0, 1, 0, -1][k], g = H.gy || 0;
+  H.nF = T.coarse.map(b => { const x0 = b[0] * c + b[2] * s, z0 = -b[0] * s + b[2] * c, x1 = b[3] * c + b[5] * s, z1 = -b[3] * s + b[5] * c; return { min: new THREE.Vector3(H.x + Math.min(x0, x1), g + b[1], H.z + Math.min(z0, z1)), max: new THREE.Vector3(H.x + Math.max(x0, x1), g + b[4], H.z + Math.max(z0, z1)), m: null, surf: 'wood', frx: 1 }; }); STATIC.push(...H.nF); }
+function nhUnfold(H) { if (!H.nF) return; nhDropStatic(new Set(H.nF)); H.nF = null; STATIC.push(...H.pStatic.flat()); }
+function nhRest(H) { if (H.broken) return; const g = (H.gy || 0) + 2.6, up = nhBodies().some(B => B.pos.y > g && Math.abs(B.pos.x - H.x) < 11 && Math.abs(B.pos.z - H.z) < 11); if (up) nhUnfold(H); else nhFold(H); }
+/* its hulls for the physics world: only once he is near (18 m) or it is hit, not three houses' 5,000 at the start */
+function nhHulls(H) { if (H.nCol || !FRX.W) return; H.nCol = 1; for (let i = 0; i < H.nb; i++) if (H.bSt[i] < 2) FRX.colQ.push([H, i]); FRX.wReady = false; }
+function nhNoHulls() { for (const H of FRX.houses) if (H.nh) { H.nCol = 0; if (!H.col && FRX.W) H.col = new Array(H.nb).fill(null); } FRX.colQ = FRX.colQ.filter(c => !c[0].nh); for (const H of FRX.houses) if (H.nh && H.broken) nhHulls(H); }
+
 function nhBodies() { const L = []; if (player && player.pos) L.push(player); if (typeof BOT !== 'undefined') for (const B of BOT.list) if (B.pos && !B.down) L.push(B); return L; }
 function nhTick(dt) { NHS.t += dt; NHFLY.left = NHFLY.max; NHG.uTime.value = NHS.t; const nf = typeof TIME !== 'undefined' ? TIME.f || 0 : 0; NHG.uWarm.value = .6 + .4 * nf; NHG.uSelf.value = .1 + .06 * nf;
   if (!NHS.q) NHS.q = NHS.lots.slice(); nhStand(); if (!NHS.placed.length) return; const P = player.pos;
-  for (const H of NHS.up) { nhSlab(H); const v = Math.abs(P.y - H.gy) < 90; if (H.grp.visible !== v) H.grp.visible = v; }
+  const nf0 = (NHS.nT = ((NHS.nT || 0) + 1) % 10) === 0;
+  for (const H of NHS.up) { nhSlab(H); const v = Math.abs(P.y - H.gy) < 90; if (H.grp.visible !== v) H.grp.visible = v; if (!v && !H.broken) nhFold(H); }
   for (const H of NHS.placed) { if (H.gy && !H.grp.visible) continue; const u = H.nU.uHit.value; if (H.nJ > .001) { H.nJt += dt; H.nJ *= Math.exp(-7 * dt); u.w = H.nJ * Math.cos(H.nJt * 34); } else u.w = 0;
-    const dst = Math.hypot(P.x - H.x, P.z - H.z), far = dst > NHS.far + (H.isFar ? -4 : 0), D = NHS.lod.at, lod = dst > D[1] - (H.nLod > 1 ? 3 : 0) ? 2 : dst > D[0] - (H.nLod > 0 ? 2 : 0) ? 1 : 0; H.isFar = far; if (lod !== H.nLod) { H.nLod = lod; H.I.m.geometry.setIndex(H.nh.ixL[lod]); if (H.nB) nhFill(H, true); }
+    const dst = Math.hypot(P.x - H.x, P.z - H.z), far = dst > NHS.far + (H.isFar ? -4 : 0), D = NHS.lod.at, lod = dst > D[1] - (H.nLod > 1 ? 3 : 0) ? 2 : dst > D[0] - (H.nLod > 0 ? 2 : 0) ? 1 : 0; H.isFar = far; if (!H.broken) { if (!H.nF || nf0) nhRest(H); if (dst < 18) nhHulls(H); } if (lod !== H.nLod) { H.nLod = lod; H.I.m.geometry.setIndex(H.nh.ixL[lod]); if (H.nB) nhFill(H, true); }
     if (far) continue;
     /* the door gives way to whoever walks into it */
     for (const i of H.nh.doors) { if (H.bSt[i] !== 0) continue; const b = H.J.big[i], x = H.x + b.c[0], z = H.z + b.c[2]; for (const B of nhBodies()) { const q = B.pos; if (Math.abs(q.y + .9 - b.c[1]) > 1.6 || Math.hypot(q.x - x, q.z - z) > .85 + Math.max(b.hi[0], b.hi[2]) * .4) continue; const d = new THREE.Vector3(x - q.x, 0, z - q.z).normalize(); frxImpact(new THREE.Vector3(x, b.c[1], z), .6, 1, d); break; } } }
@@ -181,8 +200,11 @@ if (NHS.on) {
   /* 12n drops everything above a storey that has lost 62 % of its walls; these stand on more small parts, so a storey goes at 80 %; knee height does not count (there it is the boiler, the tree and the fence that stand, not the walls).
      And with NHS.ruin of all its pieces gone the rest of the walls gives up too: rockets at one side alone would only hollow that side out */
   frxLevels = (f => function (H) { const had = H.lv, J = H.J; let L; if (H.gy && !had) { H.J = H.J0; try { L = f.call(this, H); L.h = L.h.map(y => y + H.gy); } finally { H.J = J; } } else L = f.apply(this, arguments); if (!H.nh || L.a.length < 2) return L; if (!had) { for (let k = 0; k < L.a.length; k++) L.a[k] *= k ? .53 : 0; L.a1 = L.a[1]; } L.a[1] = nhLost(H).big > H.nb * nhRuin(H) ? 1e9 : L.a1; return L; })(frxLevels);
-  frxFree = (f => function (H) { const k = NHS.placed.indexOf(H); if (k >= 0) NHS.placed.splice(k, 1); return f.apply(this, arguments); })(frxFree);
-  frxReset = (f => function () { const r = f.apply(this, arguments); for (const H of NHS.placed) { H.nB = H.nS = null; H.nBd = 0; H.nN = 0; H.B.m.geometry.setIndex(H.nh.ixB); H.B.m.geometry.setDrawRange(0, Infinity); H.S.m.geometry.setIndex(H.nh.ixS); } return r; })(frxReset);
+  frxBreakHouse = (f => function (H) { if (H.nh && !H.broken) { nhUnfold(H); nhHulls(H); if (!H.nB) H.B.m.geometry.setDrawRange(0, Infinity); } return f.apply(this, arguments); })(frxBreakHouse);
+  /* (the warm-up draw of the hidden big mesh: one triangle is enough to make its buffers ready, not 40,000 for up to 20 s) */
+  frxPlace = (f => function () { const q = FRX.colQ, was = FRX.wReady, H = f.apply(this, arguments); if (H && H.nh) { H.nCol = 0; FRX.colQ = q.filter(c => c[0] !== H); FRX.wReady = was; if (H.warmF && !H.broken) H.B.m.geometry.setDrawRange(0, 3); } return H; })(frxPlace);
+  frxFree = (f => function (H) { if (H.nh) nhUnfold(H); const k = NHS.placed.indexOf(H); if (k >= 0) NHS.placed.splice(k, 1); return f.apply(this, arguments); })(frxFree);
+  frxReset = (f => function () { for (const H of NHS.placed) nhUnfold(H); const r = f.apply(this, arguments); for (const H of NHS.placed) { H.nB = H.nS = null; H.nBd = 0; H.nN = 0; H.B.m.geometry.setIndex(H.nh.ixB); H.B.m.geometry.setDrawRange(0, Infinity); H.S.m.geometry.setIndex(H.nh.ixS); } return r; })(frxReset);
   /* a loose chunk loses the lamplight on it: its scale is written as 10 + scale */
   frxPoses = (f => function () { for (const H of NHS.placed) nhIndex(H); f.apply(this, arguments); if (!NHS.placed.length) return;
     for (const B of FRX.bodies) { if (!B.H.nh) continue; const A = B.H.B.P.a; for (const i of B.ids) { const k = i * 8 + 3; if (A[k] > 0 && A[k] < 5) A[k] += 10; } }
@@ -223,7 +245,7 @@ if (NHS.on) {
       if (n) { J.vel.multiplyScalar(.93); if ((J.nhT || 0) < performance.now()) { J.nhT = performance.now() + 250; shk('big', .3); try { sfxSet('crash', .8, .85, 1.05, J.pos, true); } catch (e) {} } } } } catch (e) { if (!NHS.err) { NHS.err = String(e); console.warn('[houses] sleigh', e); } }
     /* while it ploughs, the walls round its hull do not throw it back (a wall whose pieces are half gone still has its whole box): lifted out of the way for this one move */
     const up = []; if (J.vel && J.vel.length() > 5) for (const H of NHS.placed) { if (Math.abs(J.pos.x - H.x) > 14 || Math.abs(J.pos.z - H.z) > 14) continue; const off = s => { if (s && s.max.y > .8 && s.min.x < J.pos.x + 4 && s.max.x > J.pos.x - 4 && s.min.z < J.pos.z + 4 && s.max.z > J.pos.z - 4 && s.min.y < J.pos.y + 4) { up.push(s); s.min.y += 4000; s.max.y += 4000; } };
-      for (const L of H.pStatic) if (L) L.forEach(off); if (H.bBox) for (const k in H.bBox) off(H.bBox[k]); }
+      if (H.nF) H.nF.forEach(off); for (const L of H.pStatic) if (L) L.forEach(off); if (H.bBox) for (const k in H.bBox) off(H.bBox[k]); }
     NHS.ram = up.length > 0; try { return f.apply(this, arguments); } finally { NHS.ram = false; for (const s of up) { s.min.y -= 4000; s.max.y -= 4000; } } })(jvMove);
   setTimeout(() => { if (typeof netEvent3 === 'function') netEvent3 = (f => function (P, m) { if (m && m.e === 'nh') { try { nhNetIn(m); } catch (e) { console.warn('[houses] net', e); } return; } return f.apply(this, arguments); })(netEvent3); }, 0);
 }
@@ -239,9 +261,9 @@ if (FRX.on) {
     for (let q = 0; q < n; q++) { const k = Math.floor(q * ids.length / n), o = B.off[k]; FRX.W.createCollider(frxHullDesc(H, ids[k]).setTranslation(o[0], o[1], o[2]), rb); } return B; })(frxBodyMake);
   frxCapRoom = (f => function () { if (NHQ.on && NHQ.r >= NHQ.rb && FRX.bodies.length < FRX.cap * 3) return; return f.apply(this, arguments); })(frxCapRoom);
   /* (5) the wall hulls hang on NO body: on one fixed body with 6600 hulls, taking one hull away made Rapier go through all of them (18 ms, every frame of a collapse) */
-  frxRapier = (f => function () { const had = FRX.W, r = f.apply(this, arguments); if (NHQ.on && FRX.W && FRX.W !== had) FRX.fixed = undefined; return r; })(frxRapier);
+  frxRapier = (f => function () { const had = FRX.W, r = f.apply(this, arguments); if (NHQ.on && FRX.W && FRX.W !== had) FRX.fixed = undefined; if (NHS.on && FRX.W && FRX.W !== had) nhNoHulls(); return r; })(frxRapier);
   frxColDrop = (f => function (H, i) { if (NHQ.on && H.col && H.col[i] && FRX.W && H.bSt[i] !== 2) { NHQ.drop.push([H, H.col[i], FRX.W]); H.col[i] = null; return; } return f.apply(this, arguments); })(frxColDrop);
-  frxColPump = (f => function () { NHQ.n = NHQ.r = 0; if (FRX.W && FRX.W.numSolverIterations !== 2) FRX.W.numSolverIterations = 2; const had = FRX.colQ.length, r = f.apply(this, arguments); if (!FRX.W) { NHQ.drop.length = 0; return r; }
+  frxColPump = (f => function () { NHQ.n = NHQ.r = 0; if (FRX.W && FRX.W.numSolverIterations !== 2) FRX.W.numSolverIterations = 2; const had = FRX.colQ.length, idle = !FRX.bodies.some(B => !B.rest); if (idle && had && (NHQ.sk = ((NHQ.sk || 0) + 1) % 3)) return; const r = f.apply(this, arguments); if (!FRX.W) { NHQ.drop.length = 0; return r; }
     if (NHQ.drop.length) { const t0 = performance.now(); let k = 0; while (k < NHQ.drop.length && performance.now() - t0 < NHQ.ms) { const [, c, W] = NHQ.drop[k++]; if (W === FRX.W) try { W.removeCollider(c, false); } catch (e) {} } NHQ.drop.splice(0, k); }
     if (NHQ.on && had && !FRX.bodies.some(B => B.rb && !B.rest)) FRX.W.step(); return r; })(frxColPump); }
 
