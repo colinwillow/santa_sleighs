@@ -465,7 +465,7 @@ function update(dt) {
     try { coverGunUp(dt); } catch (e) { if (!CGU.err) { CGU.err = 1; console.warn('cover gun up', e); } } /* (07e) COVER GUN UP: the gun held up against the wall */
     try { shPose(dt); } catch (e) { if (!SHP.err) { SHP.err = 1; console.warn('shield pose', e); } } /* (12e) THE SHIELD POSE: standing with the shield up */
     try { rlaTick(dt); } catch (e) { if (!RLA.err) { RLA.err = 1; console.warn('reload anim', e); } } /* (09h) RELOAD ANIM: the arms + head over the aim layers, before the guns are placed from the hands */
-    try { hbArmPose(dt); } catch (e) { if (!HBA.err++) console.warn('helper hand', e); } /* (05w) THE HAND SUMMON: her free hand out, palm up, while the helper robot unfolds from / folds into it */
+    
     P.handK = damp(P.handK || 0, P.holdUp && !P.posedRpg ? 0 : 1, HANDK.rate, dt); // his RPG pose holds it IN HAND, exactly as he placed it
     const wr = handBone();
     if (P.handK > .001 && wr) {
@@ -593,7 +593,7 @@ function update(dt) {
   }
   if (!selecting) try { hlaIK(dt); } catch (e) { if (!HLA.err) { HLA.err = 1; console.warn('landing arms', e); } } /* (07b) the hero landing owns BOTH arms: after every weapon solver */
   if (!selecting) try { rpgRestIK(); } catch (e) { if (!RPGR.err) { RPGR.err = 1; console.warn('rpg rest', e); } } /* (09) the rested tube: nose held down, the front hand on its grip */
-  try { hbTick(dt); } catch (e) { HB.err++; if (HB.err < 4) console.error(e); } /* (Dec 13) the helper robot in HER frame (05w: under GFROOT, Y = her up -- the cube zone's faces), before gravOut */
+  
   gravOut(P); rfTick(dt); scopeTick(dt); /* (build 891) the SNIPER SCOPE (09f) */ /* (build 822) the release reticle, drawn off the final camera (09 RF) */ // (build 226) back to the world; her body + the camera drawn through the field's turned frame. FLAT: returns at once
   timeTick(dt);
   sun.position.copy(P.pos).add(gravDirV(TIME.sunOff)); sun.target.position.copy(P.pos);
