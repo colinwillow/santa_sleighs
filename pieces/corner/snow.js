@@ -1,6 +1,7 @@
 // The ground: the road plane and the banks of ploughed snow, heap on heap.
 import * as T from 'three';
 import { rnd } from './build.js';
+import { heaps } from './solids.js';
 const sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 // height of the ground at x, d (used for walking too)
 export function ground(x, d) { const l = sm(-3.05, -4.5, x) * (.42 + .3 * sm(7, 4.6, d) - .22 * sm(9, 13, d)), r = sm(1.95, 3.6, x) * (.42 - .12 * sm(12, 16, d)); return Math.max(0, x < 0 ? l : r); }
@@ -8,7 +9,7 @@ export function snow(B, back) {
   for (const s of [-1, 1]) { const nx = 10, nd = back ? 6 : 50, pos = [], idx = []; for (let i = 0; i <= nd; i++) { const d = back ? -46 + i * 7.75 : .5 + 99.5 * Math.pow(i / nd, 1.6); for (let j = 0; j <= nx; j++) { const x = s < 0 ? -3 - 7 * Math.pow(j / nx, 1.7) : 1.9 + 8 * Math.pow(j / nx, 1.7); pos.push(x, ground(x, d) - .03, -d); } }
     for (let i = 0; i < nd; i++) for (let j = 0; j < nx; j++) { const p = i * (nx + 1) + j; idx.push(p, p + 1, p + nx + 1, p + 1, p + nx + 2, p + nx + 1); }
     const q = new T.BufferGeometry(); q.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); q.setIndex(s < 0 ? idx.reverse() : idx); q.computeVertexNormals(); const N = q.attributes.normal; for (let i = 0; i < N.count; i++) if (N.getY(i) < 0) N.setXYZ(i, -N.getX(i), -N.getY(i), -N.getZ(i)); B.add(q, { c: 0xcdc3a6, snow: 1, ink: 0 }); }
-  const L = (x, d, rx, ry, rz, i, seg = 16) => B.lump(x, ground(x, d) - ry * .22, -d, rx, ry, rz, i, seg);
+  const L = (x, d, rx, ry, rz, i, seg = 16) => { heaps.push([x, ground(x, d) - ry * .22, -d, rx, ry, rz]); B.lump(x, ground(x, d) - ry * .22, -d, rx, ry, rz, i, seg); };
   if (back) { const R = rnd(9); let n = 900; for (let d = 1; d > -44; d -= 1.8 - d * .03) for (const s of [-3.35, -4, 2.3, 3]) L(s + R() * .3, d, .6 + R() * .4, .18 + R() * .16, 1.1 + R() * .7, n++, 7); return; }
   // left, close: the big ones by hand, as in the picture
   [[-4.15, 4.3, .5, .56, .5], [-4.5, 5.0, .45, .46, .45], [-4.0, 5.65, .46, .46, .46], [-4.7, 3.2, .7, .7, .8]].forEach((a, i) => L(...a, i + 1, 18));

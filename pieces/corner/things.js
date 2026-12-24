@@ -1,6 +1,7 @@
 // Snowman, cars, poles and cables, vending machine, the houses up the street, the factory.
 import * as T from 'three';
 import { Build, INK, RIM } from './build.js';
+import { box as hit, round as hitR } from './solids.js';
 import { F, C, bulb, icicle, tubeLamp, antenna, chimney, gable } from './porch.js';
 const cyl = (r, r2, h, seg = 12) => new T.CylinderGeometry(r2, r, h, seg), V2 = a => a.map(p => new T.Vector2(...p));
 const arc = (cx, cy, r, a0, a1, n = 8, ry = r) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx + Math.cos(a) * r, cy + Math.sin(a) * ry]; });
@@ -32,10 +33,11 @@ export function snowman(B) {
   body(.18, .98, () => B.quad([-.16, -.13, 0], [.12, -.17, 0], [.17, .1, 0], [-.1, .16, 0], { c: 0xa8906c, t: 'cloth', ink: .012 }), .035);
   for (const a of [-1.1, .15, 1.05]) B.path([.25, .5, .75, 1.0].map(y => { let q; body(a, y, () => q = new T.Vector3().applyMatrix4(B.m).toArray(), .008); return q; }), .012);
 }
-export function block(B) { B.push(-3.72, .36, -8.55, .95); B.box(-.3, .3, 0, .4, -.22, .22, { c: 0x86806a, t: 'cloth', ink: .018 }); for (const x of [-.13, .13]) B.quad([x - .09, .1, .225], [x + .09, .1, .225], [x + .09, .31, .225], [x - .09, .31, .225], { c: 0x1d211b, ink: .012 }); B.cap([-.2, .39, 0], [.05, .39, 0], .2, .06); B.pop(); }
+export function block(B) { B.push(-3.72, .36, -8.55, .95); hit(B, -.3, .3, 0, .4, -.22, .22, 'block'); B.box(-.3, .3, 0, .4, -.22, .22, { c: 0x86806a, t: 'cloth', ink: .018 }); for (const x of [-.13, .13]) B.quad([x - .09, .1, .225], [x + .09, .1, .225], [x + .09, .31, .225], [x - .09, .31, .225], { c: 0x1d211b, ink: .012 }); B.cap([-.2, .39, 0], [.05, .39, 0], .2, .06); B.pop(); }
 
 export function car(B, x, y, z, ry, col, o = {}) {
   B.push(x, y, z, ry - Math.PI / 2, o.roll || 0, 0, o.s || 1); const P = { c: col, t: 'car', gloss: 1 }, W = .86, far = o.far, wz = [1.38, -1.36], back = o.wagon ? -2.05 : -1.42;
+  hit(B, -2.42, 2.42, .1, 1.0, -.88, .88, 'car'); hit(B, o.wagon ? -1.95 : -1.15, .55, .9, 1.53, -.68, .68, 'car roof');
   // body: a skin of columns along the car, bulging a little, tucked in at the sill and the shoulder
   const top = [[-2.29, .9], [-2.2, .96], [back, 1.0], [1.0, .985], [2.1, .9], [2.28, .84]], lerp = (T, q) => { for (let i = 1; i < T.length; i++) if (q <= T[i][0]) return T[i - 1][1] + (T[i][1] - T[i - 1][1]) * (q - T[i - 1][0]) / (T[i][0] - T[i - 1][0]); return T.at(-1)[1]; };
   const low = q => { let y = .32 + .1 * Math.max(0, Math.abs(q) - 1.9) / .38; for (const c of wz) { const d = .46 * .46 - (q - c) ** 2; if (d >= 0) y = Math.max(y, .36 + Math.sqrt(d) * .98); } return y; };
@@ -72,7 +74,7 @@ export function car(B, x, y, z, ry, col, o = {}) {
   B.pop();
 }
 export function pole(B, x, y, z, lean, h, o = {}) {
-  B.push(x, y, z, 0, o.tip || 0, -lean); const w = { c: 0x9a6f49, t: 'wood', ink: .012, ang: 50 }, r = o.r || .3, far = o.far, W = { c: 0x7a5a3e, t: 'wood', ink: .014 };
+  B.push(x, y, z, 0, o.tip || 0, -lean); const w = { c: 0x9a6f49, t: 'wood', ink: .012, ang: 50 }, r = o.r || .3, far = o.far, foot = hitR(B, 0, 0, r + .06, -.5, h, 'pole'), W = { c: 0x7a5a3e, t: 'wood', ink: .014 };
   { const g = cyl(r, r * .68, h, 10); g.translate(0, h / 2, 0); B.add(g, { ...w, hull: 1, keepUV: [2, h] }); } const rr = q => r * (1 - .32 * q / h) + .02;
   const band = (q, H, c = 0x9d9880) => { const g = cyl(rr(q), rr(q + H), H, 10); g.translate(0, q + H / 2, 0); B.add(g, { c, t: 'metal', hull: 1, ink: .01, ang: 50 }); };
   const arm = (q, a, b, tilt, zz = .2) => { B.push(0, q, zz, 0, 0, tilt); B.box(a, b, -.09, .09, -.07, .07, W); for (const k of [a + .1, a + (b - a) * .28, b - .25, b - .08]) { const g = cyl(.05, .035, .2, 7); g.translate(k, .19, 0); B.add(g, { c: 0x5b4436, hull: 1, ink: 0 }); } B.pop(); };
@@ -94,6 +96,7 @@ export function pole(B, x, y, z, lean, h, o = {}) {
 export function house(B, s, X, d0, d1, o = {}) {
   const ye = o.ye ?? 3.55, yp = o.yp ?? 5.8, X2 = X + s * 7, m = (d0 + d1) / 2, w = { c: o.c || C.wall, t: 'siding' }, e = -s * .02, far = d0 > 32 || d1 < 0, pw = o.pw ?? .45, lo = Math.min(X, X2), hi = Math.max(X, X2);
   F(B, () => {
+    hit(B, d0, d1, -.5, yp, lo, hi, 'house'); if (o.porch) hit(B, o.porch[0], o.porch[1], -.5, 1.65, X, X - s * 1.32, 'porch'); if (o.porch) hit(B, o.porch[0] - .1, o.porch[1] + .1, 2.75, 2.95, X, X - s * 1.4, 'roof');
     B.box(d0, d1, 0, ye, lo, hi, w);
     const win = (a, b, y0, y1, pl = 'win') => { const x = X + e, p = s < 0 ? [[a, y0, x], [b, y0, x], [b, y1, x], [a, y1, x]] : [[b, y0, x], [a, y0, x], [a, y1, x], [b, y1, x]]; B.quad(...p, { pl, c: 0xfff4dc, e: pl === 'win' ? .85 : 0, ink: .014 }); }; (o.win || []).forEach(q => win(...q));
     if (o.camwin) for (const [a, b, y0, y1] of o.camwin) B.quad([d0 - .02, y0, s * a], [d0 - .02, y0, s * b], [d0 - .02, y1, s * b], [d0 - .02, y1, s * a], { pl: 'win', c: 0xfff4dc, e: .85, ink: .014 });
@@ -109,14 +112,14 @@ export function house(B, s, X, d0, d1, o = {}) {
   if (o.ant) antenna(B, X + s * o.ant[0], yp - .3, -d0 - o.ant[1], 2, 2, .3, .06);
 }
 export function vending(B) {
-  B.push(4.0, .7, -10.1, -1.2, 0, 0, 1.12); const W = .66, H = 2.3, D = .95, red = { c: 0xb04432, t: 'car' }; B.rbox(-W, W, 0, H, -D, 0, .045, { ...red, ink: .012 }); const v = (x0, x1, y0, y1, uv, e, z = .012) => B.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], { pl: 'vending', uv, c: e ? 0xffffff : 0xf0d8c0, e, ink: .02 });
+  B.push(4.0, .7, -10.1, -1.2, 0, 0, 1.12); const W = .66, H = 2.3, D = .95; hit(B, -W, W, -.7, H, -D, 0, 'vending'); const red = { c: 0xb04432, t: 'car' }; B.rbox(-W, W, 0, H, -D, 0, .045, { ...red, ink: .012 }); const v = (x0, x1, y0, y1, uv, e, z = .012) => B.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], { pl: 'vending', uv, c: e ? 0xffffff : 0xf0d8c0, e, ink: .02 });
   v(-.54, .34, .92, 2.14, [.05, .372, .835, .952], 1); B.path([[-.57, .89, .014], [.37, .89, .014], [.37, 2.17, .014], [-.57, 2.17, .014], [-.57, .89, .014]], .03, 0xd8cfae, 0); v(.42, .56, 1.0, 2.0, [.872, .40, .965, .92], .35); v(-.5, -.1, .5, .74, [.08, .18, .32, .28], 0);
   B.box(-.5, .3, .16, .4, -.02, .02, { c: 0x2a2620, ink: .016 }); B.cap([-W, H, -.45], [W, H, -.45], .98, .13, { drip: .8 }); B.seg([-W + .05, H - .02, .01], [W, H - .02, .01], .03, RIM); B.pop();
   const o = { c: C.tin, t: 'metal' }; B.pipe([[5.45, 4.5, -10.9], [5.2, 4.3, -10.9], [5.2, 3.3, -10.9], [5.42, 3.1, -10.9]], .06, o);
 }
 export function rightHouse(B) {
   F(B, () => {
-    B.box(3, 11.5, 0, 4.9, 5.5, 11, { c: 0x9f9778, t: 'siding' });
+    hit(B, 3, 11.5, -.5, 6, 5.5, 11, 'house'); B.box(3, 11.5, 0, 4.9, 5.5, 11, { c: 0x9f9778, t: 'siding' });
     B.poly([[11.5, 4.85, 11], [11.5, 6.45, 8.4], [11.5, 4.7, 5.5]], { c: 0x9f9778, t: 'siding' }); B.poly([[3, 4.7, 5.5], [3, 6.45, 8.4], [3, 4.85, 11]], { c: 0x9f9778, t: 'siding' }); B.quad([3, 6.55, 8.4], [11.9, 6.55, 8.4], [11.9, 4.8, 11.4], [3, 4.8, 11.4], { c: 0xffffff, t: 'roof' });
     B.quad([11.9, 4.72, 5.08], [3, 4.72, 5.08], [3, 6.6, 8.4], [11.9, 6.6, 8.4], { c: 0xffffff, t: 'roof' }); B.quad([3, 4.6, 5.08], [11.9, 4.6, 5.08], [11.9, 6.48, 8.4], [3, 6.48, 8.4], { c: 0x6f6649, t: 'planks' }); B.box(3, 11.95, 4.56, 4.76, 5.02, 5.1, { c: C.soffit, t: 'planks', ink: .018 });
     B.cap([3, 4.75, 5.16], [11.95, 4.75, 5.16], .3, .1, { drip: .6, lit: 1 }); B.seg([3, 4.85, 5.06], [11.95, 4.85, 5.06], .05, RIM, .02);
@@ -128,7 +131,7 @@ export function rightHouse(B) {
 // the long low house on the right: gutter side to the street, two big windows
 function longHouse(B) {
   F(B, () => {
-    B.box(17, 23.6, 0, 3.75, 5.2, 11, { c: 0x9a9276, t: 'siding' }); const q = (a, b, y0, y1, X) => B.quad([b, y0, X], [a, y0, X], [a, y1, X], [b, y1, X], { pl: 'win', c: 0xffffff, e: .9, ink: .016 }); q(17.5, 19.6, 1.35, 3.3, 5.18); q(20.4, 22.9, 1.35, 3.3, 5.18); B.quad([16.98, 1.5, 6], [16.98, 1.5, 7.4], [16.98, 3, 7.4], [16.98, 3, 6], { pl: 'win', c: 0xffffff, e: .9 });
+    hit(B, 17, 23.6, -.5, 5.6, 5.2, 11, 'house'); B.box(17, 23.6, 0, 3.75, 5.2, 11, { c: 0x9a9276, t: 'siding' }); const q = (a, b, y0, y1, X) => B.quad([b, y0, X], [a, y0, X], [a, y1, X], [b, y1, X], { pl: 'win', c: 0xffffff, e: .9, ink: .016 }); q(17.5, 19.6, 1.35, 3.3, 5.18); q(20.4, 22.9, 1.35, 3.3, 5.18); B.quad([16.98, 1.5, 6], [16.98, 1.5, 7.4], [16.98, 3, 7.4], [16.98, 3, 6], { pl: 'win', c: 0xffffff, e: .9 });
     B.quad([24, 3.72, 4.8], [16.6, 3.72, 4.8], [16.6, 5.7, 8.2], [24, 5.7, 8.2], { c: 0xffffff, t: 'roof', turn: 0 }); B.quad([16.6, 3.6, 4.8], [24, 3.6, 4.8], [24, 5.58, 8.2], [16.6, 5.58, 8.2], { c: C.soffit, t: 'planks' }); B.poly([[17, 3.7, 5.2], [17, 5.6, 8.2], [17, 3.7, 11]], { c: 0x9a9276, t: 'siding' }); B.box(16.6, 24, 3.56, 3.74, 4.74, 4.82, { c: C.soffit, t: 'planks', ink: .018 });
     B.cap([16.6, 3.73, 4.9], [24, 3.73, 4.9], .32, .12, { drip: .7, lit: 1, step: .2 }); B.seg([16.6, 3.86, 4.78], [24, 3.86, 4.78], .06, RIM, .02); B.seg([16.55, 3.85, 4.85], [16.55, 5.75, 8.2], .05, RIM, .02);
   });
@@ -160,7 +163,7 @@ export function things(B) {
   car(B, -3.9, .05, -29, .05, 0x8a6a34, { far: 1, s: 1.1 }); car(B, -3.9, .05, -37, .02, 0x8c4a36, { far: 1, s: 1.1 }); car(B, 3.9, .05, -31, Math.PI, 0x8c3f30, { far: 1, s: 1.1 }); car(B, 3.8, .05, -46, Math.PI, 0x7c7c62, { far: 1, s: 1.1 });
   vending(B); rightHouse(B);
   house(B, -1, -5.2, 14.6, 23.6, { ye: 4.0, yp: 6.1, garage: [15.3, 21.8, 3.35], pw: .25, bulbs: .62, vent: .55, gut: 1, ch: [2.4, 1.1, .35], ant: [2.6, 3] });
-  F(B, () => B.box(10.8, 14.2, 0, 3.1, -13, -7, { c: C.wall, t: 'siding' })); gable(B, -7, 10.8, 14.2, 3.1, 4.6, -1, 6, {});
+  F(B, () => hit(B, 10.8, 14.2, -.5, 4.6, -13, -7, 'house')); F(B, () => B.box(10.8, 14.2, 0, 3.1, -13, -7, { c: C.wall, t: 'siding' })); gable(B, -7, 10.8, 14.2, 3.1, 4.6, -1, 6, {});
   house(B, -1, -5.3, 24.4, 33, { yp: 5.9, win: [[25.2, 27.6, 1.5, 3]], bulbs: .8, vent: .5, ventlit: 1, porch: [28.4, 33], gut: 1, ant: [2, 3] });
   longHouse(B); house(B, 1, 5.0, 25, 33.5, { ye: 3.7, yp: 6.1, win: [[26.2, 31, 1.5, 3.2]], ant: [2.4, 0], gut: 1 });
   pole(B, 2.86, .1, -10.6, .2, 9.8, { big: 1, r: .33, lamp: [5.75, 1.42, -.06, -.42] }); pole(B, 2.95, .1, -20.5, -.17, 8.9, { r: .24, can: 1, lamp: [5.3, 1.1, .1] }); 
