@@ -29,7 +29,7 @@ export class Build {
     for (let i = 0; i < P.count; i++) {
       v.fromBufferAttribute(P, i); n.fromBufferAttribute(Q, i); let a = 0, b = 0;
       if (pl) { const r = o.uv || [0, 0, 1, 1]; a = (pl[0] + 1 + (pl[2] - 2) * (r[0] + (r[2] - r[0]) * UV.getX(i))) / 2048; b = (pl[1] + 1 + (pl[3] - 2) * (1 - r[1] - (r[3] - r[1]) * UV.getY(i))) / 2048; }
-      else if (ly >= 0) { if (o.keepUV) { a = UV.getX(i) * o.keepUV[0] / sc + off; b = -UV.getY(i) * o.keepUV[1] / sc; } else { const f = i - i % 3; n.fromBufferAttribute(Q, f); const x = Math.abs(n.x), y = Math.abs(n.y), z = Math.abs(n.z); n.fromBufferAttribute(Q, i);
+      else if (o.snow) { if (o.keepUV) { a = UV.getX(i); b = UV.getY(i); } else { a = v.x * .8 + v.z; b = v.y * 1.2 + v.x * .4; } } else if (ly >= 0) { if (o.keepUV) { a = UV.getX(i) * o.keepUV[0] / sc + off; b = -UV.getY(i) * o.keepUV[1] / sc; } else { const f = i - i % 3; n.fromBufferAttribute(Q, f); const x = Math.abs(n.x), y = Math.abs(n.y), z = Math.abs(n.z); n.fromBufferAttribute(Q, i);
         if (y > x && y > z) { a = v.z; b = v.x; } else if (x > z) { a = v.z; b = -v.y; } else { a = v.x; b = -v.y; } if (o.turn) [a, b] = [b, a]; a = a / sc + off; b = b / sc + (o.t === 'siding' ? 0 : off * 3.7); } }
       v.applyMatrix4(this.m); n.applyMatrix3(m3).normalize(); D.p.push(v.x, v.y, v.z); D.n.push(n.x, n.y, n.z, 0); D.c.push(c[0], c[1], c[2], 255); D.u.push(a, b); D.k.push(...K);
       if (o.hull) { this.hull.p.push(v.x, v.y, v.z); this.hull.n.push(Math.round(n.x * 127), Math.round(n.y * 127), Math.round(n.z * 127), 0); }
@@ -71,11 +71,11 @@ export class Build {
   }
   // one heap of snow: half an egg with a soft uneven skin
   lump(x, y, z, rx, ry, rz, seed, seg = 14) {
-    const R = rnd(seed), a1 = R() * 6.28, a2 = R() * 6.28, rings = Math.max(4, seg >> 1), pos = [], idx = [];
-    for (let j = 0; j <= rings; j++) for (let i = 0; i <= seg; i++) { const u = (i % seg) / seg * 6.2832, f = j / rings * Math.PI * .56, k = 1 + .1 * Math.sin(u * 3 + a1) * Math.sin(f) + .06 * Math.sin(u * 7 + a2 + f * 3) * Math.sin(f); pos.push(x + Math.cos(u) * Math.sin(f) * rx * k, y + Math.cos(f) * ry * (1 + .07 * Math.sin(u * 2 + a2) * Math.sin(f)), z + Math.sin(u) * Math.sin(f) * rz * k); }
+    const R = rnd(seed), a1 = R() * 6.28, a2 = R() * 6.28, rings = Math.max(4, seg >> 1), pos = [], idx = [], uv = [], o1 = R() * 9, cr = Math.max(1, Math.round((rx + rz) * .9));
+    for (let j = 0; j <= rings; j++) for (let i = 0; i <= seg; i++) { uv.push(o1 + i / seg * cr * 3.0303, o1 + j / rings * ry * 2.4); const u = (i % seg) / seg * 6.2832, f = j / rings * Math.PI * .56, k = 1 + .1 * Math.sin(u * 3 + a1) * Math.sin(f) + .06 * Math.sin(u * 7 + a2 + f * 3) * Math.sin(f); pos.push(x + Math.cos(u) * Math.sin(f) * rx * k, y + Math.cos(f) * ry * (1 + .07 * Math.sin(u * 2 + a2) * Math.sin(f)), z + Math.sin(u) * Math.sin(f) * rz * k); }
     for (let j = 0; j < rings; j++) for (let i = 0; i < seg; i++) { const p = j * (seg + 1) + i, q = p + seg + 1; if (j) idx.push(p, p + 1, q); idx.push(p + 1, q + 1, q); }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); g.setIndex(idx); g.computeVertexNormals(); const N = g.attributes.normal; for (let j = 0; j <= rings; j++) { const p = j * (seg + 1), q = p + seg; const nx = N.getX(p) + N.getX(q), ny = N.getY(p) + N.getY(q), nz = N.getZ(p) + N.getZ(q), l = Math.hypot(nx, ny, nz) || 1; N.setXYZ(p, nx / l, ny / l, nz / l); N.setXYZ(q, nx / l, ny / l, nz / l); }
-    return this.add(g, { c: 0xcdc3a6, snow: 1, rim: 0, ink: 0 });
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(uv), 2)); g.setIndex(idx); g.computeVertexNormals(); const N = g.attributes.normal; for (let j = 0; j <= rings; j++) { const p = j * (seg + 1), q = p + seg; const nx = N.getX(p) + N.getX(q), ny = N.getY(p) + N.getY(q), nz = N.getZ(p) + N.getZ(q), l = Math.hypot(nx, ny, nz) || 1; N.setXYZ(p, nx / l, ny / l, nz / l); N.setXYZ(q, nx / l, ny / l, nz / l); }
+    return this.add(g, { c: 0xcdc3a6, snow: 1, rim: 0, ink: 0, keepUV: [1, 1] });
   }
   meshes(M) {
     const out = [this.solid.mesh(M.solid)]; if (this.free.p.length) { const m = this.free.mesh(M.solid); m.userData.noShadow = 1; out.push(m); } if (this.cut.p.length) out.push(this.cut.mesh(M.cut));
