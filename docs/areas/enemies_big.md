@@ -161,4 +161,20 @@ Sheet: `images/feedback/push/enemies_big/big-torn-one.jpg`.
 - **Punch and swipe:** Santa was pushed at the start of the swing; now when the fist arrives (.26 s and .41 s later), and only if he is still there, so he can step away.
 - **Throw:** one throw, a white snowball in his hand until the arm is out. Before: a pick-up at 4 times speed, then a hold with the arm already forward. The purple plasma sparks and plasma sound of the old robot are gone from his throw and punch.
 - **Fall:** starts without the .6 s of standing, burst after 1.9 s (was 5.1), white lumps. Moves blend in and out instead of jumping.
-- The far stand-in (over 24 m) does not move its legs. `04e_newsnow` would need `snowStrike` if it ever came back.
+- The far stand-in (over 24 m) waddles, see below. `04e_newsnow` would need `snowStrike` if it ever came back.
+
+### Dec 24: what depends on the frame rate (same scripted fight at 60, 30, 15 and 8 fps, headless; not a phone)
+| 10 s of | 60 | 30 | 15 |
+|---|---|---|---|
+| his snowman's reactions under steady Gatling fire, before | 30 | **1** | 1 |
+| the same, now (hits are counted, `G.hurtN`) | 30 | 30 | 22 |
+| uzi shots (no reload) | 120 | **100** | 75 |
+| Gatling shots (no reload) | 285 | 300 | **150** |
+| melee swings, up / side (a flick every .7 s) | 15 / 13 | 14 / 13 | 12 / 10 |
+
+- Same at 60 and 30: run, dodge (5.8 to 5.9 m), jump (2.3 / 2.2 m), a thrown jug's fuse, reload and the perfect tap, his punches, balls and their sounds, the driller's three drills, the fort's smash.
+- **Guns fire at most once a frame and forget the rest** (`P.fireCd = GN.cd`, `10_update.js`), so a gun's real pace is its number rounded up to whole frames. Weapons' owner.
+- **Under 20 fps everything runs slow:** a frame counts for .05 s at most (`10_update.js`, main loop): 75 % speed at 15 fps, 40 % at 8. Not my file.
+- Not tested: two players, the combo counter (my script read nothing), flick down (nothing swung at any frame rate).
+- **The far stand-in waddles** (`snowWaddle`, `SNOW.wad`): one tip from foot to foot per .5 m (walk) to .95 m (run), a lift so that the low foot stays on the snow, a small turn, a lean at a run; by the ground covered. No extra mesh, no extra draw.
+
