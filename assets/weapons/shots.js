@@ -3,10 +3,12 @@
 import * as T from 'three';
 import { U, COMMON } from '../../pieces/corner/look.js';
 import { Build } from '../../pieces/corner/build.js';
-import { bow, C } from './bits.js';
+import { bow, C, pl, post } from './bits.js';
 import { cane } from './blades.js';
 import { bauble } from './bauble.js';
 import { wreath } from './wreath.js';
+import { icicle } from './icicle.js';
+import { flask } from './throwables.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rnd = (a = 0, b = 1) => a + Math.random() * (b - a), pick = l => l[Math.random() * l.length | 0];
 
 // The street as it is drawn, every triangle of it, sorted into squares of half a metre: so a shot stops exactly at the wall you see. ray(o, d, max) gives { t, p, n, snow } or null.
@@ -61,6 +63,11 @@ export async function shots(S, cam, M, assets, sound) {
     lump: { v: 15, g: 9, r: .12, n: 46, spin: 7, build: B => B.add(new T.IcosahedronGeometry(.105, 0), { c: 0xfff6e2, e: .3, t: 'cloth', ink: 0, hull: 1 }) },
     ball: { v: 17, g: 13, r: .13, n: 4, spin: 5, build: B => bauble(B, .125, {}) },
     wreath: { v: 17, g: 2.2, r: .24, n: 14, spin: 8, build: B => { wreath(B, .20, .078, 4, true, 14, 6); B.push(0, -.19, .1, 0, -.35); bow(B, .16, { c: 0xe0604a, fine: 4 }); B.pop(); } } };
+  kinds.ice = { v: 40, g: 2, r: .07, n: 14, spin: 0, build: B => { B.push(0, 0, -.45, 0, Math.PI / 2); icicle(B, 0, 0, 0, .9, .045, 11, 6, 5); B.pop(); for (let i = 0; i < 3; i++) { B.push(0, 0, -.45, 0, 0, i * 2.094 + 1.57); for (const s of [1, -1]) B.quad(...[[.02, 0, 0], [.1, 0, -.05], [.09, 0, .06], [.02, 0, .12]][s > 0 ? 'slice' : 'reverse']().map(p => [p[0], s * .001, p[2]]), { c: 0x57844c, ink: s > 0 ? .003 : 0 }); B.pop(); } } };
+  // a yard of striped tape, and the same tape round whoever got it
+  kinds.tape = { v: 24, g: 1.5, r: .12, n: 34, spin: 0, build: B => { const m = 9, w = .075, p = (i, s) => [s * w, .045 * Math.sin(i / m * 8.5), (i / m - .5) * .95]; for (let i = 0; i < m; i++) { const Q = [p(i + 1, -1), p(i + 1, 1), p(i, 1), p(i, -1)], v = i % 4 * .25; B.quad(...Q, pl('candy', { uv: [0, v, 1, v + .25], e: .12 })); B.quad(...Q.reverse(), pl('candy', { uv: [0, v, 1, v + .25], e: .12 })); B.seg(p(i, 1), p(i + 1, 1), .004); B.seg(p(i, -1), p(i + 1, -1), .004); } for (const i of [0, m]) B.seg(p(i, -1), p(i, 1), .005); } };
+  kinds.band = { n: 8, build: B => { const m = 18, p = (i, y) => { const a = i / m * 6.2832; return [Math.sin(a), y + .02 * Math.sin(a * 2), Math.cos(a)]; }; for (let i = 0; i < m; i++) { const v = i % 4 * .25; B.quad(p(i, -.085), p(i + 1, -.085), p(i + 1, .085), p(i, .085), pl('candy', { uv: [0, v, 1, v + .25], e: .12 })); B.seg(p(i, .085), p(i + 1, .085), .005); B.seg(p(i, -.085), p(i + 1, -.085), .005); } } };
+  kinds.jug = { v: 13, g: 14, r: .14, n: 3, spin: 9, build: B => { B.push(0, -.2, 0); flask(B); post(B, 0, 0, .31, .37, .072, { c: 0x8b8d7a, t: 'metal' }, 12); B.pop(); } };
   for (const k in kinds) kinds[k].F = flock(scene, M, kinds[k].n, kinds[k].build);
   const bows = flock(scene, M, 26, B => bow(B, .085, { c: 0xd8543e, fine: 3 })), bit = flock(scene, M, 150, B => B.add(new T.IcosahedronGeometry(1, 0), { c: 0xffffff, t: 'cloth', ink: 0, hull: 0 })), K = marks(scene), FL = flashes(scene);
   const strokes = [], live = [], stuck = [], crumbs = [], m = new T.Matrix4(), q = new T.Quaternion(), q2 = new T.Quaternion(), p = V(), s = V(), o = V(), Z = V(0, 0, 1), Y = V(0, 1, 0), inv = new T.Matrix4(), col = new T.Color(), RED = [.72, .23, .17], CREAM = [.98, .92, .76], WHITE = [1, .97, .88], GOLD = [.85, .6, .2], GREEN = [.3, .42, .26], GLASS = [.82, .27, .2];
@@ -75,8 +82,17 @@ export async function shots(S, cam, M, assets, sound) {
   const lie = (h, P, sink) => { q.setFromUnitVectors(Y, p.set(rnd(-.5, .5), 1, rnd(-.5, .5)).addScaledVector(P.v, -.03).normalize()); q2.setFromAxisAngle(Y, rnd(0, 6.28)); q.multiply(q2); return new T.Matrix4().compose(V().copy(h.p).addScaledVector(h.n, sink), q, s.setScalar(1)); };
   const keep = (kind, mat, life, most) => { stuck.push({ kind, m: mat, life }); let n = 0; for (let i = stuck.length - 1; i >= 0; i--) if (stuck[i].kind === kind && ++n > most) stuck.splice(i, 1); };
   function burst(at, dir) { spray(at, 26, [GLASS, GOLD, GLASS, WHITE], .034, 4.6, Y, 2); flash(at, 1.15, .09); for (const f of S.foes || []) if (f.alive !== false && Math.hypot(f.pos.x - at.x, Math.max(0, f.pos.y - at.y, at.y - f.pos.y - f.h), f.pos.z - at.z) - f.r < 1.5) f.hit(2, at, p.set(f.pos.x - at.x, 0, f.pos.z - at.z).normalize().clone()); for (const A of assets()) if (A.root.position.distanceTo(at) < 1.8) shake(A); }
+  // milk everywhere: whoever stands in it gets it too
+  function splash(at, n) { spray(at, 40, [WHITE, WHITE, CREAM, [.62, .74, .68]], .05, 5, n, 2.4); const o2 = V(); for (let i = 0; i < 6; i++) { o2.set(rnd(-1, 1), rnd(-.6, .5), rnd(-1, 1)).addScaledVector(n, -.9).normalize(); const h = W.ray(at, o2, 1.5); if (h) K.add(2, h.p, h.n, rnd(.16, .36), 30); } for (const f of S.foes || []) if (f.alive !== false && Math.hypot(f.pos.x - at.x, Math.max(0, f.pos.y - at.y, at.y - f.pos.y - f.h), f.pos.z - at.z) - f.r < 1.7) f.hit(2, at, V(f.pos.x - at.x, 0, f.pos.z - at.z).normalize()); for (const A of assets()) if (A.root.position.distanceTo(at) < 1.8) shake(A); sound?.go('glass', .55); sound?.go('wet', .5); }
+  const bands = [], along = (n, d) => { const y = V().copy(n), z = V().copy(d).addScaledVector(n, -d.dot(n)); if (z.lengthSq() < .02) z.set(rnd(-1, 1), rnd(-.4, .4), rnd(-1, 1)).addScaledVector(n, -z.dot(n)); z.normalize(); return q.setFromRotationMatrix(m.makeBasis(V().crossVectors(y, z), y, z)); };
+  function fresh(P, h, d) { const k = P.kind, n = h.n;
+    if (k === 'jug') { if (h.f) h.f.hit(1, h.p, d); else if (!h.A) K.add(2, h.p, n, .62, 45); splash(V().copy(h.p).addScaledVector(n, .15), n); return; }
+    if (h.f) { h.f.hit(P.power, h.p, d); if (k === 'ice') { spray(h.p, 16, [[.62, .84, .82], WHITE], .03, 3, d.clone().negate()); sound?.go('glass', .35, 1.4); } else { const y = Math.max(.18, Math.min(h.f.h * .85, h.p.y - h.f.pos.y + rnd(-.15, .15))); bands.push({ f: h.f, y, a: rnd(0, 6.28), t: 0 }); if (bands.length > 8) bands.shift(); sound?.go('thud', .35, 1.3); } return; }
+    if (h.A) { shake(h.A, h.bump); spray(h.p, 6, k === 'ice' ? [WHITE] : [RED, CREAM], .025, 2, n); return; }
+    if (k === 'ice') { q.setFromUnitVectors(Z, d); keep('ice', new T.Matrix4().compose(V().copy(h.p).addScaledVector(d, h.snow ? -.2 : -.33), q, s.setScalar(1)), 40, 11); K.add(h.snow ? 0 : 1, h.p, n, .1); spray(h.p, 10, [[.62, .84, .82], WHITE], .024, 2.4, n); sound?.go(h.snow ? 'snow' : 'tok', .5, .8); }
+    else { along(n, d); q.multiply(q2.setFromAxisAngle(Y, rnd(-.9, .9))); keep('tape', new T.Matrix4().compose(V().copy(h.p).addScaledVector(n, .02), q, s.set(1, .22, 1)), 40, 26); sound?.go(h.snow ? 'snow' : 'thud', .35, 1.3); } }
   // what happens where a shot ends
-  function end(P, h) { const k = P.kind, soft = h.snow, d = V().copy(P.v).normalize();
+  function end(P, h) { const k = P.kind, soft = h.snow, d = V().copy(P.v).normalize(); if (k === 'ice' || k === 'tape' || k === 'jug') { fresh(P, h, d); return; }
     if (h.f) { h.f.hit(k === 'ball' ? 1 : P.power, h.p, d); if (k === 'candy') { spray(h.p, 5, [RED, CREAM], .022, 2.4, d.clone().negate()); sound?.go('tok', .22, 1.3); } else if (k === 'lump') { spray(h.p, 5, [WHITE], .045, 1.8, d.clone().negate()); sound?.go('snow', .25); } else if (k === 'ball') { burst(h.p, d); sound?.go('glass', .6); } else { spray(h.p, 14, [GREEN, GREEN, RED], .03, 2.6, d.clone().negate()); sound?.go('thud', .5); } return; }
     if (h.A) shake(h.A, h.bump);
     if (k === 'candy') { if (soft) { K.add(0, h.p, h.n, rnd(.06, .085)); if (Math.random() < .6) keep('candy', lie(h, P, .03), 14, 24); spray(h.p, 3, [WHITE], .028, 1.2, h.n, 1.4); sound?.go('snow', .16, 1.3); } else { if (!h.A) K.add(1, h.p, h.n, rnd(.06, .095)); spray(h.p, 5, [RED, CREAM, CREAM], .02, 2.2, h.n); sound?.go('tok', .2, 1.25); } }
@@ -97,6 +113,7 @@ export async function shots(S, cam, M, assets, sound) {
       for (let i = stuck.length - 1; i >= 0; i--) { const P = stuck[i]; P.life -= dt; if (P.life <= 0) { stuck.splice(i, 1); continue; } if (P.life < .4) { m.copy(P.m); m.scale(s.setScalar(P.life / .4)); kinds[P.kind].F.put(m); } else kinds[P.kind].F.put(P.m); }
       for (let i = crumbs.length - 1; i >= 0; i--) { const c = crumbs[i]; c.age += dt; if (c.age > c.life) { crumbs.splice(i, 1); continue; } if (!c.rest) { c.v.y -= 9.5 * dt; c.p.addScaledVector(c.v, dt); c.a += c.w * dt; const y = S.ground(c.p.x, c.p.z) + (c.bow ? .03 : .01); if (c.p.y < y) { c.p.y = y; if (c.bow && c.v.y < -1.5) { c.v.multiplyScalar(.3); c.v.y *= -1; } else c.rest = true; } } const z = Math.min(1, (c.life - c.age) * 5) * c.s; q.setFromEuler(c.bow && c.rest ? new T.Euler(-1.45, c.a, .1, 'YXZ') : new T.Euler(c.a, c.a * .7, c.a * .3)); if (c.bow) { m.compose(c.p, q, s.setScalar(z)); bows.put(m); } else { m.compose(c.p, q, s.set(z, z * c.flat, z)); bit.put(m, col.setRGB(...c.c)); } }
       for (const [x, y, z, a, b, c] of strokes.splice(0)) for (const k of [-.2, .2]) { q.setFromUnitVectors(Z, o.set(a, b, c)); m.compose(p.set(x - c * k, y, z + a * k), q, s.set(.01, .01, .42)); bit.put(m, col.setRGB(1, .86, .5)); }
+      for (let i = bands.length - 1; i >= 0; i--) { const b = bands[i]; b.t += dt; if (b.t > 6 || b.f.alive === false) { spray(p.set(b.f.pos.x, b.f.pos.y + b.y, b.f.pos.z).clone(), 6, [RED, CREAM], .03, 2, Y); bands.splice(i, 1); continue; } const r = b.f.r * (1.02 + .5 * Math.exp(-b.t * 16)); q.setFromAxisAngle(Y, b.a + 5 * Math.exp(-b.t * 9)); m.compose(p.set(b.f.pos.x, b.f.pos.y + b.y, b.f.pos.z), q, s.set(r, 1, r)); kinds.band.F.put(m); }
       for (const k in kinds) kinds[k].F.done(); bows.done(); bit.done();
       // the flash stands towards the camera and lights the wall beside him for as long as it is there
       FL.t -= dt; const on = FL.t > 0 || FL.fresh; FL.fresh = false; FL.m.visible = on; if (on) { FL.m.quaternion.copy(cam.quaternion).multiply(q.setFromAxisAngle(Z, FL.roll)); FL.m.scale.setScalar(FL.size * .5); } if (FL.lamp < 0) FL.lamp = U.uP.value.findIndex(a => a.x < -90); if (FL.lamp >= 0) { if (on) { U.uP.value[FL.lamp].set(FL.m.position.x, FL.m.position.y, FL.m.position.z, 1.1 + FL.size * 1.4); U.uC.value[FL.lamp].set(1.05, .78, .42); } else { U.uP.value[FL.lamp].set(-99, 0, 0, 1); } } if (!on) FL.lamp = -1; } };
