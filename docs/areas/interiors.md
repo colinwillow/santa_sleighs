@@ -16,7 +16,7 @@
 **In the live game**
 - Three houses one can enter by the chimney: `src/05zz_chimhouse.js` (table `CHHT`), built from `pieces/interiors/chimney`, `living`, `dinner`. They stand ONLY on LAYOUT's lots beside the road (`chimneys` in `pieces/layout/roads/suburb.js`): cosy x -98, naughty x -53, dinner x 67. No lot, no house. `CHHT.street = false` takes all three away.
 - The hook on the arm: `src/05zzb_grapple.js`. The workshop: `src/05zzc_workshop.js`.
-- The loading screen: 34.2 s before, 15.9 s after, on a computer behaving like an iPhone. Everything about it, also what is left: `docs/areas/loading.md`.
+- The loading screen: 34.2 s before, about 21 s as pushed (15.9 s before the last merges), on a computer behaving like an iPhone. Everything about it, also what is left: `docs/areas/loading.md`.
 - The speed test on the phone: open `index.html?speedtest=1`, wait about 90 s, send the result picture. How it works and how to read it: `docs/areas/speedtest.md`. No result from Colin's phone yet.
 
 **Only in the showroom**: kitchen, attic, star room, all single furniture, the gingerbread man (`docs/areas/interiors_helper.md`, not wired into play; he would live in SACK's back-sack, wiring at the end of `docs/areas/sack.md`).

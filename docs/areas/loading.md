@@ -13,7 +13,7 @@ Same computer, headless, set to behave like an iPhone (shaders are not built in 
 
 (A frame takes about 130 ms on that computer. The fight was run on a slower moment of it: loader 42.9 s before, 18.1 and 19.1 s after.)
 
-That computer's speed changes from run to run. Before: 34.2, 36.7, 39.0, 42.9 s. After: 14.6 to 19.1 s. After merging with build 397 (which adds KIT's `wuLast` step): 21.3 s, one run; how much of that is the merge and how much the computer was not measured.
+That computer's speed changes from run to run. Before: 34.2, 36.7, 39.0, 42.9 s. After: 14.6 to 19.1 s. **As pushed (build 399): 20.6 s, and 21.3 s with build 397's changes. So count on about 40 % less, not on half.** Where the 5 s since 15.9 come from (KIT's new `wuLast` step, or the computer) was not measured: look there first.
 
 ## What the loader waits for
 | step | before | after | |
