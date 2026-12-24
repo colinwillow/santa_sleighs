@@ -20,7 +20,8 @@ function tipEls() { if (TIP.el) return; const d = document.createElement('div');
   document.body.appendChild(d); TIP.el = d; TIP.bar = d.querySelector('#tipBar'); TIP.txt = d.querySelector('#tipTxt');
   const t = document.createElement('div'); t.id = 'tipToast'; t.style.cssText = 'position:fixed;left:50%;top:24%;transform:translateX(-50%);padding:8px 16px;border-radius:12px;background:rgba(30,8,12,.7);border:2px solid #ffce54;color:#fff4dc;font:800 15px ui-monospace,monospace;letter-spacing:1px;display:none;z-index:41;pointer-events:none;text-align:center;white-space:nowrap';
   document.body.appendChild(t); TIP.toastEl = t; }
-function tipToast(s, t = 2.6) { tipEls(); TIP.toastEl.textContent = s; TIP.toastEl.style.display = 'block'; TIP.toastT = t; TIP.lastToast = s; }
+/* (Colin, Dec 24: "I don't need those little helper messages") NO helper text on the screen: tipToast, lootToast (05g) and hiveToast (05d) show nothing. Say it with a picture, a sound or a movement. Never add another way to write on the screen */
+function tipToast(s, t = 2.6) { TIP.lastToast = s; return; tipEls(); TIP.toastEl.textContent = s; TIP.toastEl.style.display = 'block'; TIP.toastT = t; TIP.lastToast = s; }
 // ---- the stand-in sleeper: the DOG on its bed (primitives), its Z's; awake it stands up, head up, a "!" over it
 function tipZ(ch, col) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.font = '900 52px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 6; x.strokeStyle = 'rgba(20,10,30,.8)'; x.strokeText(ch, 32, 34); x.fillStyle = col; x.fillText(ch, 32, 34);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, fog: false }); }

@@ -137,4 +137,17 @@ Picture: `images/feedback/push/layout/round.webp`. Through the arch, SUBURB STRE
 - Showroom: move ROUND on the suburb street (no enemies there, held houses clear by themselves).
 - LOW: worst of 220 views 94k (was 103k); 27k of that is the red house. On top comes what it throws when it breaks. Goal 90k not reached.
 - Test: `JAX.round.RND`, `JAX.pieces.go('layout-roads-suburb')`.
-- Next: panes of the red house stay red while held (HOUSES asked); smoke is weak from afar; the sleigh is not in the place yet; tune times and crews after Colin has played.
+- **The first ten seconds**: an arrow over his hat, tilted to the camera, points to the first warm house, after the first delivery to the first held one (`guide(me)`); one line each; the first held house knocks and puffs until it is opened.
+- **The end**: stars for houses lit (`ROUND.stars` 3, 7, 10), cookies, what is missing for the next star, best so far in `santa.roundBest` {stars, lit, cookies}. All ten lit: the other houses and the fairy lights, dark during the round, come on one after the other.
+- **Four play offline**: he and three helpers (`RND.seats`; the third is a second red elf).
+- **The freeze** (Dec 24): the first shot-out front made splinters without a height (`front` was [x, z]); not-a-number spread to their neighbours, one ended at x = 7e16, and a count there never ends. Fixed at the source; 12pd also refuses such splinters for everybody.
+- **The sign** `layout-round-sign`: no words, no texture sheet, 6.7k triangles; KIT places it beside the arch.
+- The sleigh: CALL works in the street (12ph, VEHICLES), presents drop from it. `RND.sent` = people sent home by balloon (HANDS ON), on the end panel when above 0.
+- Next: panes of the red and the ginger house stay red while held (HOUSES asked); smoke is weak from afar; tune times and crews after Colin has played.
+
+## THE STREET IS THE WORLD NOW (Dec 24, Colin: only the controller comes from the other game)
+Picture: `images/feedback/push/layout/street_world.webp`.
+- **No gate, no edge.** The suburb's road (`LONG` in suburb.js) leads on at both ends, round a bend, past a farmhouse or two between field fences, to where the snow has come down. `r` / `LINE` is still the stretch with the houses: all numbers along the street stay valid.
+- **The land**: `roads/land.js`, `landParts(root, { box, ways })`: snow that rolls into hills out to 620 m, woods, 13 cottages with light, the roads running on. Same painted snow as the street, tinted into the haze; nobody walks there. `api.ownField` keeps KIT's own field away.
+- **No words on the screen**: warm window = present, green window + a door nailed up that rattles and knocks = bomb; a star turns over every chimney that waits while he carries a present; end panel with icons only. The arrow of the first wave has no text.
+- PLC.cur.lo / hi is now 562 x 177 m; the camera's cell grid in 12pa (0.5 m) is about 11 MB for that. It must not grow with the neighbourhood (KIT).

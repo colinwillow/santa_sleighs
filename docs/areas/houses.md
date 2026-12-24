@@ -74,8 +74,14 @@ OPTIONS > NEW HOUSES (`santa.newhouses`, on by default, a change counts from the
   `melSweep` is already covered. A drill: `frxImpact(tip, 1.2, 1.5, dir)` about 8 times a second; `NHS.ram` shows how the sleigh gets through without bouncing.
 - **PUNCH**: `NHS.punch` = the radius of the hole for one round of each gun (rows are found by the round's damage), `NHS.swing` / `swingFin` = one melee swing, `NHS.bite` = bombs. `NHFLY` = the dust, crumbs and candy.
 - **WAY IN**: a big round (hole .65 m and up) and every melee swing also break the wall under and over the hole (`nhUnder`), man-high. The stone base is a step (`NHS.sill`, his step is .55 m), loose rubble under
-  `NHS.wade` high does not block. One blast by hand counts as `NHS.hand` at most, so one red bauble does not fell a house; the sleigh's bomb may.
+  `NHS.wade` high does not block. One blast by hand counts as `NHS.hand` / power squared at most, and a house comes down once `NHS.ruin` of its
+  big pieces are gone; every blast it has taken lowers that share by `NHS.shaken`. So one red bauble does not fell a house, a few jugs do; the sleigh's bomb may at once.
 - **NO STUTTER** (`NHQ`): at most `bits` new loose pieces and `rb` new rigid bodies a frame, a falling part carries at most 16 hulls, hulls of gone pieces are taken away 1.2 ms a frame. The big one: the wall hulls hang on
   NO Rapier body (`FRX.fixed` = undefined); with 6600 hulls on one fixed body, removing one cost 18 ms in that frame. `?nhprof=1` keeps the worst frames, split by step, in `JAX.nhp.worst`.
 - The dark house stands beside burning barrels: they (and blasts of dying enemies) can bring it down with nobody aiming at it.
 - Testing: only ONE `tools/houses_game.mjs ... stay` per out folder; send `quit` and wait until it is gone, else two browsers answer in turn.
+- **FRONT BURSTS OPEN** (somebody comes out, the house stays up): in a place, with the houses' own solver, `A.play('FRONT')` or `A.front(halfWidth, height)` on what `house.js` returns (gives the doorstep `[x, y, z]` in the
+  house's metres); in the live street `nhFront(H)` (H from `NHS.placed`) gives `{ at, dir }` in the world, goes over the net like a hit, and he can walk in after it. `REBUILD` puts it back.
+- **A HOUSE ANYWHERE, AT ANY GROUND HEIGHT** (`src/12nb_newhouses.js`): `const H = await nhBuild('house_red', x, y, z, quarterTurns, id)` (also `house_ginger`, `house_dark`; world metres, y = the ground under it, flat for
+  15 m round it as far as the falling pieces know; same `id` on every phone). `nhAgain(H)` = a whole one in its place (gives the new H, about 12 ms), `nhRaze(H)` = away. Bullets, bombs, melee, sleigh, net and `nhFront(H)`
+  then work by themselves: no unseen box and no solver of your own. `nhLost(H).big / H.nb` = how much of it is gone. Checked 600 m up: the same hits take the same pieces as in the street. In the console: `JAX.nhBuild`.

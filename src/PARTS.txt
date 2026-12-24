@@ -1,6 +1,7 @@
 00_core
 01d_snow
 00e_cut
+00f_xmasfx
 00c_backdrop
 00b_gravity
 01_world
@@ -47,6 +48,7 @@
 05zz_chimtip
 05zz_chimhouse
 05zzb_grapple
+05zzc_workshop
 06_audio_input
 07_player
 07b_wallrun
@@ -83,6 +85,8 @@
 09zzd_pickup
 09zze_fireplace
 09zzf_advent
+09zzg_candyfx
+09zzg_naughty
 10_update
 10b_weather
 10c_goggles
@@ -107,6 +111,7 @@
 12pb_hands
 12pc_toys
 12pd_round
+12ph_sleighplace
 12pe_factory
 12pg_nest
 12pf_fort

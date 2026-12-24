@@ -939,7 +939,7 @@ function playLoad() { if (PLOAD.on) { try { ldlog('PLAY LOADER asked again while
       bbStep('enemies'); { const tq = performance.now(); while ((spawnWasp.q || FLYER.loading) && performance.now() - tq < 8000) await wait(100); } setP(.2); bbStep('models');
       const get = f => new Promise(res => { const t = setTimeout(() => res(null), 9000); gltfLoader.load(f + '?v=' + BUILD, g => { clearTimeout(t); res(g); }, undefined, () => { clearTimeout(t); res(null); }); });
       const want = [['wasp', () => WASPGLB, g => { WASPGLB = g; }, 'toy:wasp'], ['flyer', () => FLYGLB, g => { flyPrep(g); FLYGLB = g; }, 'toy:flyer'],
-        ['kasa', () => KASAGLB, g => { KASAGLB = g; }, KASA.file], ['green', () => GREENGLB, g => { GREENGLB = g; }, GREENP.file]];
+        ['kasa', () => KASAGLB, g => { KASAGLB = g; }, 'toy:kasa'], ['green', () => GREENGLB, g => { GREENGLB = g; }, GREENP.file]];
       await Promise.all(want.map(async ([n, has, put, f]) => { if (has()) return; const g = f.startsWith('toy:') ? await new Promise(res => toyFlier(f.slice(4), res, () => res(null))) : await get(f); if (g && !has()) { try { put(g); } catch (e) { console.warn('[pload] keep', n, e); } } }));
       const zoo = new THREE.Group(); zoo.position.copy(camera.position).addScaledVector(camera.getWorldDirection(new THREE.Vector3()), 6);
       for (const [n, has] of want) { const g = has(); if (!g || !g.scene) continue; try { const c = skClone(g.scene); c.scale.setScalar(.2); if (n !== 'green') c.userData.zooEnemy = 1; zoo.add(c); } catch (e) {} }
