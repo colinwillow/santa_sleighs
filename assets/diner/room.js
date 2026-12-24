@@ -8,6 +8,7 @@ import * as M from './more.js';
 import { bake } from './light.js';
 import { night } from './night.js';
 import { see } from '../see.js';
+import { seats } from './sit.js';
 const W = 0xffffff, IN = .2, inside = (x, z, m) => { const a = Math.abs(x), b = Math.abs(z), c = HX - R, d = HZ - R, r = R - m; return a <= c ? b <= HZ - m : b <= d ? a <= HX - m : Math.hypot(a - c, b - d) <= r; };
 function floor(P) {
   const B = P.part('floor', { mat: 'wood' }), q = .45, y = FY + .004, C = [T, 0], put = (x, z, n) => { const i = ((Math.round(x / q) % 4) + 4) % 4, j = ((Math.round(z / q) % 4) + 4) % 4; B.quad([x, y, z + n * q], [x + n * q, y, z + n * q], [x + n * q, y, z], [x, y, z], { pl: PL.floor, uv: [i / 4, 1 - (j + n) / 4, (i + n) / 4, 1 - j / 4], c: W, ink: 0 }); };
@@ -27,7 +28,7 @@ function backbar(P) {
 }
 // the hanging lamps; one the camera comes too close to goes away for that moment (shrunk to nothing)
 const LAMPS = [['la0_', -3.62, 2.2], ['la1_', .62, 2.2], ['la2_', 2.62, 2.2], ['la3_', 4.75, 2.2], ['lb0_', -3.3, -.75], ['lb1_', -1.3, -.75], ['lb2_', .7, -.75]];
-const OUT = /^(base|front|back|endR|endL|door|backdoor|roof|drifts|sign|guests|night\w*|wet_\w+|sill_\w+|puff\d)$/;
+const OUT = /^(base|front|back|endR|endL|door|backdoor|roof|drifts|sign|guests|night\w*|sill_\w+|puff\d)$/;
 export function room(P, o = {}) {
   // in here very small things have no outline of their own: nobody sees it, and it is a fifth of all triangles
   const part = P.part.bind(P), b3 = new T.Box3(), sz = new T.Vector3(); P.part = (n, q) => { const B = part(n, q); if (!B.add.few) { const add = B.add; B.add = function (g, o = {}) { if (o.hull) { g.computeBoundingBox(); g.boundingBox.getSize(sz); const m = [sz.x, sz.y, sz.z].sort((a, b) => a - b)[1]; if (m < .15 || /^(ceiling|fan|backbar|gum|hang_|l[ab]\d)/.test(n)) o = { ...o, hull: 0 }; } return add.call(this, g, o); }; B.add.few = 1; } return B; };
@@ -52,6 +53,18 @@ export function room(P, o = {}) {
   night(P);
   hang(I.tube, -.55, .7, Math.PI / 2, {}, 't1_'); hang(I.tube, -1.6, -1.85, 0, {}, 't2_'); hang(I.tube, 4.5, -1.2, 0, { broken: 1 }, 't3_');
   { const C = P.part('ceiling'), s = 1.32; for (let x = -HX + .5; x < HX - .5; x += s) for (let z = -HZ + .46; z < HZ - .7; z += s) { const X = Math.min(HX - .5, x + s), Z = Math.min(HZ - .46, z + s), k = Math.abs(Math.round(x * 3 + z * 7)) % 4, u = [[0, 0, 1, 1], [1, 0, 0, 1], [0, 1, 1, 0], [1, 1, 0, 0]][k === 1 ? 0 : 3 - (k & 1) * 2]; C.quad([x, CEIL - .006, z], [X, CEIL - .006, z], [X, CEIL - .006, Z], [x, CEIL - .006, Z], { pl: PL.ceil, uv: u, c: 0xb8a884, ink: 0 }); } C.box(-2.3, -1.7, CEIL - .03, CEIL, .1, .7, { c: 0x2a2a22, ink: .012 }); for (let i = 0; i < 5; i++) C.box(-2.26, -1.74, CEIL - .04, CEIL - .02, .15 + i * .11, .19 + i * .11, { c: 0x6b5a3e, ink: 0 }); }
+  // a glass of milk that comes down the counter by itself when he sits: from the right end to his place. sound wanted: thick glass sliding on formica, a small clink
+  { const G = P.part('milk', { at: [2.0, on, CZ + .30], mat: 'glass', hp: 1 }); turned(G, [[.030, 0], [.034, .004], [.038, .118]], { c: 0xefe7cc, e: .22, ink: .005 }, 10); turned(G, [[.0385, .118], [.041, .150], [.038, .150], [.036, .119], [0, .119]], { c: 0xb9cfc2, ink: 0 }, 10); }
+  const milk = { to: -1.7, k: 0, go: false }, stools = [0, 1, 2, 3, 4, 5].map(i => ({ at: [-3.75 + i * 1.03, y, -.34], ry: Math.PI, out: [-3.75 + i * 1.03, .42], clip: 'sit_stool', h: .8, on(A) { milk.to = -3.75 + i * 1.03 + .13; milk.k = 0; milk.go = true; }, off() { milk.go = false; } }));
+  const sofas = [[-3.62, 1], [.62, 1], [2.62, 1], [4.55, 0]].flatMap(([x, both]) => [[1, -Math.PI / 2], ...(both ? [[-1, Math.PI / 2]] : [])].map(([s, ry]) => ({ at: [x + s * .66, y, HZ - IN - .75], ry, out: [x + s * .5, .75], clip: 'sit_booth', h: .5 })));
+  // THE WAITRESS (Colin's own model, comes later). Her places are kept free, and what she does there:
+  //   waitress_counter  leans on her hands behind the counter, looks up when the door opens
+  //   waitress_milk     at the right end of the counter: sends the glass down to him (now it comes by itself: `milk`)
+  //   waitress_coffee   back to the room, hand on the coffee machine, waits for it
+  //   waitress_lean     elbows on the counter, chin in her hand, when nobody wants anything
+  //   waitress_booth    beside the second table, pad and pencil, does not write anything down
+  //   waitress_smoke    outside the back door, next to the roller skates
+  P.spot('waitress_milk', [2.15, y, -1.7]);
   // where people stand and look (rot = which way they face)
   P.spot('waitress_counter', [-.35, y, -1.85]); P.spot('waitress_coffee', [-3.3, y, -1.9], [0, Math.PI, 0]); P.spot('waitress_lean', [-.75, y, -1.6]); P.spot('waitress_booth', [2.64, y, 1.2]); P.spot('waitress_smoke', [BX + .35, .5, -HZ - .6], [0, Math.PI, 0]); P.spot('inside_door', [DX, y, 1.5], [0, Math.PI, 0]); P.spot('camera', [4.3, y + 1.55, .55], [0, Math.PI / 2, 0]);
   // the street can paint only a few lights, so the room's own light is painted onto its surfaces (light.js); these four are the ones that also fall on people
@@ -61,6 +74,6 @@ export function room(P, o = {}) {
   // From the street the windows show the painted warm room (parts 'guests'); the real one appears the moment a door moves, or with act inside. The game sets inside when he is through the door
   const OUTER = new Set(['base', 'front', 'back', 'endR', 'endL', 'door', 'backdoor', 'roof', 'drifts', 'sign', 'guests', 'night', 'night_front', 'night_back', 'night_endR', 'night_endL', 'sill_front', 'sill_endR', 'sill_endL']), whole = o.out !== 0; if (whole) acts.inside = { time: .1, move() {} };
   let was = null;
-  const ready = A => { S.ready?.(A); if (whole) A.parts.night.visible = false; return see(A, { high: CEIL, in: [-HX, HX, -HZ, HZ, FY, CEIL + 1], ceil: ['roof', 'ceiling', 'hang_*', 'fan*', 't3_*', 'sign', 'puff*'], walls: [{ parts: ['front', 'front_in', 'sill_front', 'door', 'drifts'], n: [0, 1], d: HZ - .2 }, { parts: ['back', 'back_in', 'backdoor', 'backbar', 'wallthings', 'coffee_*', 'tv_*', 'hatch_*'], n: [0, -1], d: HZ - .2 }, { parts: ['endR', 'endR_in', 'sill_endR', 'closet', 'wc_*'], n: [1, 0], d: HX - .2 }, { parts: ['endL', 'endL_in', 'sill_endL', 'juke*'], n: [-1, 0], d: HX - .2 }, ...[['front', 0, 1, HZ], ['back', 0, -1, HZ], ['endR', 1, 0, HX], ['endL', -1, 0, HX]].map(([k, x, z, d]) => ({ parts: ['night_' + k], n: [x, z], d: d + 2.65 }))], look: c => { for (const [n, x, z] of LAMPS) A.parts['hang_' + n].scale.setScalar(Math.hypot(c.x - x, c.z - z) < 1.15 ? .001 : 1); }, enter: v => { if (whole) { A.act('inside', v ? 1 : 0); A.parts.night.visible = v; } } }); };
-  return { acts, ready, step(dt, t, p, st) { for (const a of all) a.step?.(dt, t, p, st); if (!whole) return; const on = ['open', 'back', 'inside', 'lift', 'front'].some(k => st[k]?.k > 0); if (was !== on) { was = on; p.guests.visible = !on; for (const n in p) if (!OUTER.has(n) && !/^puff/.test(n)) p[n].visible = on; if (on) for (const a of all) for (const k in a.acts) if (k !== 'lift') a.acts[k].move?.(st[k]?.k || 0, p, t); } } };
+  const ready = A => { S.ready?.(A); seats(A, [...stools, ...sofas], [{ at: [-5.3, y + .95, -1.9], r: .75, reach: 2.6, go(A) { A.act('juke_slap', true); A.act('juke_slap', false); } }]); if (whole) A.parts.night.visible = false; return see(A, { high: CEIL, in: [-HX, HX, -HZ, HZ, FY, CEIL + 1], ceil: ['roof', 'ceiling', 'hang_*', 'fan*', 't3_*', 'sign', 'puff*'], walls: [{ parts: ['front', 'front_in', 'sill_front', 'door', 'drifts'], n: [0, 1], d: HZ - .2 }, { parts: ['back', 'back_in', 'backdoor', 'backbar', 'wallthings', 'coffee_*', 'tv_*', 'hatch_*'], n: [0, -1], d: HZ - .2 }, { parts: ['endR', 'endR_in', 'sill_endR', 'closet', 'wc_*'], n: [1, 0], d: HX - .2 }, { parts: ['endL', 'endL_in', 'sill_endL', 'juke*'], n: [-1, 0], d: HX - .2 }, ...[['front', 0, 1, HZ], ['back', 0, -1, HZ], ['endR', 1, 0, HX], ['endL', -1, 0, HX]].map(([k, x, z, d]) => ({ parts: ['night_' + k], n: [x, z], d: d + 2.65 }))], look: c => { for (const [n, x, z] of LAMPS) A.parts['hang_' + n].scale.setScalar(Math.hypot(c.x - x, c.z - z) < 1.15 ? .001 : 1); }, enter: v => { if (whole) { A.act('inside', v ? 1 : 0); A.parts.night.visible = v; } } }); };
+  return { acts, ready, step(dt, t, p, st) { for (const a of all) a.step?.(dt, t, p, st); if (milk.go && milk.k < 1) milk.k = Math.min(1, milk.k + dt / 1.9); { const g = p.milk, u = milk.go ? 1 - (1 - milk.k) ** 2.6 : 0; g.position.x = 2.0 + (milk.to - 2.0) * u; g.rotation.z = milk.go && milk.k > .55 ? Math.sin((milk.k - .55) * 40) * .09 * (1 - milk.k) : 0; } if (!whole) return; const on = ['open', 'back', 'inside', 'lift', 'front'].some(k => st[k]?.k > 0); if (was !== on) { was = on; p.guests.visible = !on; for (const n in p) if (!OUTER.has(n) && !/^puff/.test(n)) p[n].visible = on; if (on) for (const a of all) for (const k in a.acts) if (k !== 'lift') a.acts[k].move?.(st[k]?.k || 0, p, t); } } };
 }
