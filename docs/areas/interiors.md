@@ -8,6 +8,7 @@
 | `int-kitchen` THE KITCHEN | 12 x 10 m, 4.4 m high | 92k (50k + ink) | 5 | OVEN, DOUGH, GINGERBREAD, PANS, WAKE THEM, SMASH, TIDY UP |
 | `int-dough`, `-pans`, `-owljar`, `-cake`, `-dresser`, `-range` | 0.7 to 3.6 m | 2k to 8k | 3 | BREAK, MEND + own (POKE, WAKE, OPEN ...) |
 | `int-attic` THE ATTIC PARADE | 12 x 11 m, eaves 1.3 m, ridge 6 m | 120k (63k + ink) / 60k | 5 / 4 | PARADE, JACK, REINDEER, DOLLHOUSE, WAKE THEM, SMASH, TIDY UP |
+| `int-bunkroom` THE STAR ROOM | 12 x 10 m, 4.4 m high | 80k (45k + ink) / 45k | 4 / 3 | SET SAIL, UNDER THE BED, STARS, FORT, DUCK, WAKE THEM, SMASH, TIDY UP |
 | `int-soldiers`, `-jack`, `-rockingdeer`, `-dollhouse`, `-drumbear`, `-trunks` | 1 to 1.9 m | 6k to 10k | 3 | BREAK, MEND + own |
 
 ## How it is built (`_lib/`)
@@ -38,6 +39,11 @@ Not built: the wall round the mouse hole is marked as a `mouth` but does not bre
 ## THE ATTIC, the idea
 One storm lantern stands on the floor at the back. Nine wooden soldiers march round a drumming bear, and their shadows walk as giants across the far gable. Stand in their way or make a noise: they stop, turn their heads and salute. When the house wakes, everybody falls down and plays dead until the hatch shuts again. Jack is the alarm: he pops when you pass faster than 1.2 m/s, creep and he stays shut. Run into a soldier and he falls over. The way in is the soot door in the chimney stack.
 
+## THE STAR ROOM, the idea
+A pierced night-light turns on its stool and throws stars and moons over walls, floor, beds and Santa's path. **The stars are the noise meter**: drifting = quiet, trembling = it creaked, racing and orange = nearly awake, out = somebody is coming. One bunk is a sleigh-ship on runners with a quilt for a sail (SET SAIL: she rocks, the sail fills, the wheel turns). Something with two eyes lives under the other bunk: walk near the sock on the floor and an arm takes it. Floor hazards: duck (squeak), marbles, one roller skate that rolls off. All four beds are empty, `spots.sleep` gives pillow end and length for Colin's children.
+Stars are maths in the room shader (`light.js`: `L.stars`, uniforms `uStar` = strength, turn, tremble; `uStarC`), no texture, no extra draw. They don't fall on characters yet. The wall landscape is flat shapes (`mural()` in `_lib/bunkware.js`).
+Weak: broken fort panels stay standing instead of folding; the ship's neck piece is blunt from below. Props: int-sleighship, -blanketfort, -starlight, -monsterbunk, -sleepydragon, -squeakduck.
+
 ## Checked / not checked
 Checked by script: the quiet path makes no noise, the straight one creaks twice; chair and old wall break after 4 hits; all broken parts come to rest; TIDY UP restores all; the same in the kitchen (quiet way silent, tiles clack, pans clang). NOT checked: a phone, the game's own post effects, float textures on iOS.
 
@@ -48,4 +54,4 @@ Not picked yet: see `audio/CREDITS.txt`; the old room uses `rs_squeak` and `imp_
 `images/reference/interiors/`: living_room (the target), sheet_a, sheet_b. 3 of 4 paid pictures used.
 
 ## Next
-The bunk room, the cellar, the shop window.
+The cellar, the shop window.

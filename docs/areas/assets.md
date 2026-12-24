@@ -40,3 +40,22 @@ Triangles: near (with ink) / far or LOW. Sounds are names in `audio/`.
 A signal that must stay on after it was given (a bell that stops ringing): listen yourself and keep it, `bus.on('bell', v => v && fuse.plugIn())`, as `chain` does.
 Weak: the lit lamps are flat colour, no halo; pieces of a broken part can fly 3 m; the gate is over the far budget (2k), so use one per place.
 Not checked on a phone, not tried inside the game.
+
+## 2. Ways to move (sheet: `images/feedback/push/assets/family2.jpg`)
+**The rule for all six:** a piece never moves a body. Give it `tick(dt, bodies)` with `[{ x, y, z }]` (world, y = feet) and listen to `piece.onEvent = e => ...`; the game flies `e.who` with `e.vel` and `e.g` (own space of the piece: turn `vel` with its root). `launch { who, from, vel, g, t, to }`.
+Shooting it or a signal on `in` sets it off too. `height(x, z)` = the floor on it. The present that travels is only there in the showroom.
+
+| id | size (w h d) | triangles near / far | what it does | for the game |
+|---|---|---|---|---|
+| `jackbox` | 2.1 x 1.1 x 1.7 | 2.8k / 1.4k | a step until somebody stands on the lid: 0.6 s of winding, lid flies back (a jester snowman inside), the cushion throws you, then it packs itself away (4 s) | `to: [0, 0, 6]` where you land, `high`. `out` for 0.5 s at the throw |
+| `drum` | 2.8 x 2 x 3.3 | 1.6k / 0.8k | every bounce within 3 s goes higher: 1.8, 2.9, 4.7 m. Shot, its two sticks play a roll and the last beat throws everybody on it | straight up; keep your own sideways speed |
+| `zipline` | 2.7 x 3.9 x length | 2.7k / 1.4k at 9 m | jump at the candy bar and ride; bulbs light as you pass; a bell at the end, it lets go, the bar rolls home | `end: [x, y, z]`, `top`, `low`, `speed`. `mover.rider` hangs 1.9 m under `mover`; events `grab`, `let go { vel }`; `drop()` to jump off early |
+| `springbox` | 1.5 x 1.5 x 1.5, up to 3.6 m | 2.5k / 1.2k | a present like any other until you step on it: up 2.4 m, stays 3.5 s, sinks. It overshoots by about a metre: jump then | `lift`; `mover { x, y (top), z, vy }` is a moving platform, `solids` move with it |
+| `snowcannon` | 1.9 x 2.2 x 2.9 | 2.9k / 1.4k | walk into the padded muzzle: swallowed, nose up, breath held, fired after 1.7 s. Shot while empty it fires a snowball | `to: [0, 0, 14]`, `aim(x, y, z)`; events `load { who }` (hide him), `launch`, `ball { r: 2 }`, `spill` |
+| `iceslide` | 1.6 x 4.8 x 6.8 | 3.8k / 1.9k | ladder up, slide down, the curl throws you about 2.5 m on. Eight slabs break one by one (2 hits); a gap drops the rider | `riders` live, `ladder { at, top, w }`, `slab(i)`, events `slide`, `gap`, `fall`, `launch` |
+
+Sounds: `mech_lever`, `rs_pop`, `rs_squeak`, `impact_thud_a`, `pad_latch`, `pu_bell`, `launch`, `imp_glass_hit`, `br_glass`, `k_swoosh`.
+Check: `node pieces/assets/_lib/tools/riders.mjs` walks a pretend player onto each and says where he lands.
+Weak: the cushion hides the jester's face while it is up; ice slabs are see-nothing-through; the slide is a little over the far budget (1.9k).
+Not checked on a phone, not tried inside the game.
+

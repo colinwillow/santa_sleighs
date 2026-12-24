@@ -1,0 +1,6 @@
+// THE SLEIGH-SHIP BUNK: the same one that stands in the star room (_lib/bunkware.js).
+import { THREE } from '../_lib/core.js';
+import { single } from '../_lib/single.js';
+import * as B from '../_lib/bunkware.js';
+const place = (p, x, y, z, ry = 0, tilt = 0, roll = 0, sy = 1) => { p.at = [x, y, z]; p.M.makeRotationFromEuler(new THREE.Euler(tilt, ry, roll, 'YXZ')).scale(new THREE.Vector3(p.scale / Math.sqrt(sy), p.scale * sy, p.scale / Math.sqrt(sy))).setPosition(x, y, z); };
+export const make = async ctx => { let on = 0, k = 0, wh = 0; return single(ctx, P => { B.ship(P, [0, 0, 0]); }, { moves: ['SET SAIL'], play() { on = on > 0 ? 0 : 9; }, tick(P, t, dt) { const p = P.find('ship'); if (p.broken) return; on = Math.max(0, on - dt); k += ((on > 0 ? 1 : 0) - k) * (1 - Math.exp(-1.6 * dt)); const a = k * .085 * Math.sin(t * 1.7), br = .03 + k * .22; place(p, 0, k * .03 * (1 + Math.sin(t * 3.4)), 0, 0, a, .4 * a); for (const q of p.parts) { const n = q.name || ''; if (/^sail/.test(n)) { const i = +n[4]; P.pose(q, null, [-br * (.6 + .4 * Math.sin(t * (1.3 + k * 2.6) + i * .9)), 0, .02 * Math.sin(t * 1.1 + i) * (1 + k)]); } else if (n === 'wheel') { wh += k * dt * 2.2 * Math.sin(t * .8); P.pose(q, null, [0, 0, wh]); } else if (n === 'pennant') P.pose(q, null, [0, .25 * Math.sin(t * 2.2) * (.4 + k), 0]); else P.pose(q); } } }); };
