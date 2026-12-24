@@ -22,6 +22,6 @@ export const TEXTS = {
   photo: { back: ['Christmas, the year of the big snow.', 'Me, Ruth, the twins.', 'We only laid the table for four.'] },
   sweater: { label: 'Hand wash only. Made by Gran, with love and some of the cat.' },
   tin: { lid: 'Seven left. I counted. So did something else.' },
-  milk: { note: ['Two pints, please. And stop whistling at 4 in the morning.', 'That isn\'t me.  Your milkman'] },
+  milk: { note: ['Two quarts, please. And stop whistling at 4 in the morning.', 'That isn\'t me.  Your milkman'] },
   mouse: { belly: 'WIND 3 TIMES. NOT 4.' },
 };

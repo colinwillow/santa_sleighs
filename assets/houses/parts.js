@@ -66,8 +66,13 @@ export class House {
   }
   // a patch of the same boards in another tone: grime, damp, lamplight. pts run anticlockwise in wall axes
   tone(B, pts, c, z = .006, o = this.skin, e = 0) { const g = new T.ShapeGeometry(new T.Shape(pts.map(p => new T.Vector2(...p)))); g.translate(0, 0, z); B.add(g, { ...o, c, off: o.off ?? 0, ink: 0, hull: 0, e }); }
+  // paint that has come off in flakes along the boards: bare grey wood, and a darker edge where it still curls
+  peel(B, pts, w, y0, y1, ops, sk) {
+    if (sk.t === 'brick' || sk.t === 'metal' || sk.round) return; const R = this.R, n = Math.min(6, Math.round(w * (y1 - y0) / 3)); for (let i = 0, t = 0; i < n && t < 40; t++) { const l = .22 + R() * .42, x = (R() - .5) * (w - l - .3), y = y0 + .3 + R() * (y1 - y0 - .6); if (ops.some(q => x + l > q.x - q.w / 2 - .25 && x - l < q.x + q.w / 2 + .25 && y > q.y - .35 && y < q.y + q.h + .35)) continue; i++; const h = .05 + R() * .07, p = [], q = [], m = 5; for (let j = 0; j <= m; j++) { const f = j / m, e = j === 0 || j === m ? .15 : 1; p.push([x - l / 2 + l * f, y - h * e * (.4 + R() * .9)]); q.unshift([x - l / 2 + l * f + (R() - .5) * .05, y + h * e * (.4 + R() * .9)]); } const s = [...p, ...q]; this.tone(B, s.map(([u, v]) => [u + .012, v - .016]), dark(sk.c, .5), .0112, sk); this.tone(B, s, R() < .6 ? 0x85785c : 0x6d6550, .0128, { ...sk, t: 'wood', turn: 1 }); }
+  }
   // dirt climbs up from the ground and runs down from the roof and from every sill
   dirt(B, pts, w, y0, y1, ops, sk, o) {
+    this.peel(B, pts, w, y0, y1, ops, sk);
     const R = this.R, a = -w / 2 + .02, b = w / 2 - .02, low = dark(sk.c, .7), mid = dark(sk.c, .82), at = (x, y) => ops.some(q => x > q.x - q.w / 2 - .2 && x < q.x + q.w / 2 + .2 && y > q.y - .28 && y < q.y + q.h + .2), one = [];
     if (y0 < 1.2 && !o.clean) { let run = null; const end = x => { if (run && run.length > 1) this.tone(B, [[run[0][0], y0], [x, y0], [x, run.at(-1)[1] * .7 + y0 * .3], ...run.slice().reverse()], low, .006, sk); run = null; }; for (let x = a; x < b; x += .13 + R() * .16) { if (at(x, y0 + .3)) { if (run) end(run.at(-1)[0] + .02); continue; } const y = y0 + .16 + R() * R() * .75; (run ||= []).push([x, Math.min(y, y1 - .1)]); if (R() < .5) run.push([x + .05, y0 + .2 + R() * .2]); } if (run) end(b); }
     if (!o.shape && !pts.some(p => p[1] > y1 + .3) && y1 > 2) { const top = x => Math.min(...[y1, ...pts.map(p => p[1]).filter(y => y > y0 + 1)]), p = []; for (let x = a; x < b; x += .12 + R() * .2) { p.push([x, top(x) - .1 - R() * .12]); if (R() < .3) p.push([x + .05, top(x) - .3 - R() * .45], [x + .1, top(x) - .16]); } const T0 = top(0) - .005; this.tone(B, [...p, [b, T0 - .1], [b, T0], [a, T0]], mid, .005, sk); }
