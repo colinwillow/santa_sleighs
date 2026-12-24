@@ -59,3 +59,13 @@ Check: `node pieces/assets/_lib/tools/riders.mjs` walks a pretend player onto ea
 Weak: the cushion hides the jester's face while it is up; ice slabs are see-nothing-through; the slide is a little over the far budget (1.9k).
 Not checked on a phone, not tried inside the game.
 
+
+## The arsenal
+| id | size | triangles HIGH / LOW | what it does | how to wire it |
+|---|---|---|---|---|
+| `asset-polebeacon` | keg 1.2 m wide, 2.2 m; up 7 m | 4.9k (2 draws with ink) / 1.9k (1 draw); + bunting .2k, beam, effects 2 while they fly | thrown: bites the snow, screws itself in, five legs kick out, four tubes shoot up out of the first, the star fans open like a hand of cards, four pegs fire off with the bunting, the light flickers on. 2.2 s. FOLD runs it all back, BREAK takes it apart | `p.root.position` = where it shall stand; `p.fly([dx, dy, dz], .62)` = thrown from there, seen from its place; `p.onEvent`: `land`, `lit` (`ch.light(x, z, p.reach)`, 9 m), `out`; `p.fold()`; `p.solids` while it stands |
+
+- Nothing is scaled: tubes slide, legs and star hinge. All of it hangs on one number, seconds since landing (`T` at the top).
+- In play: `pieces/lightsout.html`. Sheet: `images/feedback/push/assets/polebeacon.jpg`.
+- Sounds that would fit: `br_snow` (bite), `impact_thud` (legs), `pad_latch` per tube, `pu_bell` (lit).
+- Weak: the bunting has no ink and passes through walls and people; standing close, the star is above the picture. Not checked on a phone.
