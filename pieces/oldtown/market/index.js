@@ -54,8 +54,10 @@ function ground(t) { const g = new THREE.PlaneGeometry(30, 30, 50, 50).rotateX(-
 
 export async function make(ctx = {}) {
   const HI = ctx.quality !== 'LOW', root = new THREE.Group(), look = townLook(), bulbs = new Bulbs(), lights = [], solids = [], add = (x, y, z, w, h, d, id) => solids.push({ min: [x - w / 2, y, z - d / 2], max: [x + w / 2, y + h, z + d / 2], ...(id ? { id } : {}) });
+  await ctx.rest?.();
   const sideSolid = (side, x, y, z, w, h, d, id) => { const c = world(side, x, 0, z), turn = side === 'E' || side === 'W'; add(c.x, y, c.z, turn ? d : w, h, turn ? w : d, id); };
   /* ---- 1. the houses that close the square */
+  await ctx.rest?.();
   const F = new Town(11), hung = []; for (const [side, fn] of Object.entries({
     N: () => { house(F, -12, -8.6, -11.4, { floors: [3.2, 2.8, 2.6], wall: 'brick', timber: false, top: 'eave', win: [1, 1, 1], rise: 3, lit: { '1,0': { wake: .8 } } });
       house(F, -8.6, -3.4, -11.6, { floors: [3.4, 2.8], wall: ['brick', 'plaster'], win: [0, 2], jet: .3, lean: [.03, .015], lit: { '1,0': { wake: .9 }, attic: { wake: .7 } }, shut: ['1,1'], chimney: 1.6 });
@@ -83,69 +85,122 @@ export async function make(ctx = {}) {
       sideSolid(side, gate.x, 4.1, -13.4, 6.2, 5, 3.2); }
     F.def = {}; F.out(); }
   /* ---- 2. the ground, the pyramid's frame, everything that never moves */
+  await ctx.rest?.();
   const G = new Town(5), lift = ground(G), M = new Town(3); pyramid(M);
+  await ctx.rest?.();
   for (const G of GATES) { M.in([0, 0, 0], [0, SIDE[G.side], 0]); M.in([G.x, 0, -11.75]); if (G.side === 'S') { M.in([0, 4.95, .25], [0, 0, .05]); M.add(starGeo(.95, .42, .24), 'brass', { at: [0, .55, .1] }); for (const s of [-1, 1]) M.box(1.5, .6, .14, 'green', { at: [s * 1.6, .35, 0], rot: [0, 0, s * .12] }); M.out(); } M.out(); M.out(); }
   // the planks from the roofs to the pyramid's gallery, on a trestle
+  await ctx.rest?.();
   M.in([2.2, 0, 0]); for (const x of [-.34, .02, .37]) { M.beam([x, 3.06, -8.5], [x * .8 - .25, 3.34, -6.1], .33, .09, 'plank', { grain: 1 }); M.beam([x * .8 - .25, 3.3, -6.3], [x - .75, 3.5, -3.15], .33, .09, 'plank', { grain: 1 }); } for (const s of [-1, 1]) { M.beam([-.25 + s * .75, 0, -6.2 + s * .15], [-.25 + s * .42, 3.24, -6.2], .16, .16, 'bare', { tint: DK }); } M.box(1.5, .14, .2, 'bare', { at: [-.25, 3.2, -6.2], tint: DK }); M.beam([-.95, .7, -6.2], [.3, 2.5, -6.2], .1, .1, 'bare', { tint: DK }); M.out(); for (let i = 0; i < 6; i++) add(2.1 - i * .09, 3.0 + i * .08, -8.2 + i * .92, 1.1, .16, .95); add(1.95, 0, -6.2, 1.6, .5, .3);
   // the balcony with the last switch, north-east, at the end of the roofs
+  await ctx.rest?.();
   M.in([9.7, 0, -10.7]); M.box(3.1, .18, 2.5, 'plank', { at: [0, 3.75, 0], grain: 0 }); for (const x of [-1.4, 1.4]) { M.box(.2, 3.7, .2, 'bare', { at: [x, 1.85, 1.1], tint: DK }); M.beam([x, 2.6, 1.1], [x, 3.7, .1], .13, .13, 'bare', { tint: DK }); } M.snow(1.6, .7, .18, { at: [.4, 3.84, .8], cell: .18 }); for (const x of [-.1, .75, 1.45]) M.box(.1, .85, .1, 'bare', { at: [x, 4.25, 1.17], tint: DK }); M.box(1.8, .1, .12, 'bare', { at: [.66, 4.7, 1.17], rot: [0, 0, .05], tint: DK }); M.box(.8, 1.35, .3, 'iron', { at: [.3, 4.95, -.95], tint: IRON, c: .06 }); M.box(.5, .95, .1, 'brass', { at: [.3, 4.95, -.78] }); M.snow(.8, .4, .2, { at: [.3, 5.62, -.92], cell: .25 }); for (const s of [-1, 1]) M.box(.06, .3, .12, 'plain', { at: [.3 + s * .13, 5.18, -.7], tint: 0xffc070 }); M.out(); add(9.7, 3.66, -10.7, 3.1, .18, 2.5); for (const x of [8.3, 11.1]) add(x, 0, -9.6, .25, 3.6, .25);
   // the chestnut stove
+  await ctx.rest?.();
   M.in([7.7, 0, 6.35], [0, -Math.PI / 2 - .5, 0]); M.cyl(.5, .5, .1, 'iron', { at: [0, .32, 0], tint: IRON }); for (const a of [0, 2.1, 4.2]) M.beam([Math.cos(a) * .4, 0, Math.sin(a) * .4], [Math.cos(a) * .34, .36, Math.sin(a) * .34], .1, .1, 'iron', { tint: IRON }); M.lathe([[.4, 0], [.56, .18], [.6, .5], [.5, .82], [.34, .92], [.2, .96]], 'iron', { at: [0, .34, 0], tint: 0xb8a8b8, seg: 14 }); M.cyl(.13, .13, 1.9, 'iron', { at: [0, 2.1, -.12], tint: IRON, seg: 9 }); M.lathe([[.14, 0], [.3, 0], [0, .24]], 'iron', { at: [0, 3.12, -.12], tint: IRON, seg: 9 }); M.box(.5, .44, .08, 'plain', { at: [0, .72, .55], tint: 0x2a1a1a, snow: 0 }); M.box(.36, .28, .06, 'plain', { at: [0, .7, .57], tint: 0xff7a30, base: .3, snow: 0, ao: 0 }); M.box(.6, .5, .5, 'iron', { at: [.95, .35, 0], tint: IRON }); M.cyl(.24, .24, .55, 'brass', { at: [.95, .72, 0], rot: [0, 0, Math.PI / 2] }); M.beam([.95, .5, -.2], [1.0, 3.6, -.3], .1, .1, 'bare', { tint: DK }); M.out(); add(7.7, 0, 6.35, 1.1, 1.4, 1.1); lights.push({ p: [7.1, .8, 6.2], ch: 'base', k: .34, r: 3.2 }, { p: [7.0, 1, 6.1], ch: 0, k: 1, r: 5 });
   // the plug's socket: a post with a brass mouth
+  await ctx.rest?.();
   M.in([-7.9, 0, -2.45], [0, Math.PI / 2, 0]); M.box(.5, 1.5, .4, 'red', { at: [0, .75, 0], grain: 1 }); M.box(.62, .14, .52, 'brass', { at: [0, 1.5, 0] }); M.snow(.6, .5, .2, { at: [0, 1.56, 0], cell: .25 }); M.cyl(.24, .24, .1, 'brass', { at: [0, 1.05, .22], rot: [Math.PI / 2, 0, 0] }); for (const s of [-1, 1]) M.box(.07, .16, .06, 'plain', { at: [s * .09, 1.05, .27], tint: 0x181018, c: 0 }); M.beam([0, 1.4, -.1], [0, 3.5, -.2], .11, .11, 'bare', { tint: DK }); M.out(); add(-7.9, 0, -2.45, .5, 1.6, .6);
   // left behind: a sledge, a fallen sign, a tree in its net, a lamp post nobody lit
+  await ctx.rest?.();
   M.in([-3.6, .05, 6.9], [0, .7, 0]); for (const s of [-1, 1]) { M.tube([[s * .32, .06, -.9], [s * .32, .05, .5], [s * .32, .2, .95], [s * .32, .62, 1.05], [s * .32, .7, .8]], .05, 'bare', { tint: 0xc08060 }); for (const z of [-.6, .3]) M.beam([s * .32, .08, z], [s * .3, .42, z], .07, .07, 'bare', { tint: DK }); } for (let i = 0; i < 4; i++) M.box(.17, .05, 1.5, 'red', { at: [-.28 + i * .19, .45, -.12], grain: 2 }); M.snow(.7, .7, .14, { at: [0, .47, -.4], cell: .25 }); M.out(); add(-3.6, 0, 6.9, 1.2, .5, 1.3);
+  await ctx.rest?.();
   M.in([3.5, .1, 7.6], [-1.42, 0, .5]); M.box(1.9, 1.1, .12, 'green', { grain: 0, snow: .42 }); for (const s of [-1, 1]) { M.box(2, .14, .2, 'brass', { at: [0, s * .55, 0] }); M.box(.12, 1.6, .12, 'bare', { at: [s * .7, -.6, -.08], tint: DK }); } M.add(starGeo(.34, .15, .08), 'brass', { at: [0, 0, .07] }); M.out();
+  await ctx.rest?.();
   for (const [x, z, h] of [[-9.6, 9.3, 2.6], [-8.4, 10.3, 2.1], [-10.4, 8.2, 1.8]]) { M.in([x, lift(x, z), z], [.1, x, .08]); M.cyl(.08, .08, .5, 'bare', { at: [0, .2, 0], tint: DK, seg: 6 }); for (let i = 0; i < 4; i++) { const q = 1 - i / 4.4; M.cyl(.62 * q + .12, .1, h / 3, 'plain', { at: [0, .4 + h * (i + .5) / 4.4, 0], seg: 8, tint: 0x2f6a4c, snow: .95, dim: .9 }); } M.out(); add(x, 0, z, .8, h, .8); }
+  await ctx.rest?.();
   for (const [x, z] of [[2.5, 10.8], [-10.9, 9.3 - 6.2]]) { M.in([x, lift(x, z), z], [0, .3, 0]); M.cyl(.2, .12, .5, 'iron', { at: [0, .25, 0], tint: IRON, seg: 8 }); M.cyl(.07, .06, 2.5, 'iron', { at: [0, 1.7, 0], tint: IRON, seg: 7 }); for (const s of [-1, 1]) for (const q of [-1, 1]) M.box(.05, .5, .05, 'iron', { at: [s * .17, 3.2, q * .17], tint: IRON }); M.box(.28, .42, .28, 'plain', { at: [0, 3.2, 0], tint: 0xffb050, lit: 1, wake: 1, snow: 0, ao: 0 }); M.cyl(.36, .05, .28, 'iron', { at: [0, 3.58, 0], tint: IRON, seg: 6 }); M.out(); add(x, 0, z, .3, 3.4, .3); lights.push({ p: [x, 3.0, z], ch: 'wake', k: .8, r: 6 }); }
   /* ---- 3. what moves or breaks */
+  await ctx.rest?.();
   const K = new Town(21); for (const s of STALLS) { K.in([0, 0, 0], [0, SIDE[s.side], 0]); stall(K, s); const w = (s.w || 3.3) + .1; if (s.shut) { for (const q of [-1, 1]) { K.part('shut' + q, [s.s + q * (w / 2 - .2), 1.8, -8.98]); K.box(w / 2 - .22, 1.56, .1, 'green', { at: [s.s + q * (w / 4 - .08), 1.86, -8.92], grain: 0, snow: .1 }); K.box(.7, .1, .05, 'iron', { at: [s.s + q * (w / 2 - .5), 2.3, -8.84], tint: IRON, c: 0 }); } K.part('bar'); K.box(2.6, .22, .14, 'plank', { at: [s.s, 1.8, -8.78], rot: [0, 0, .07] }); K.snow(2.3, .14, .1, { at: [s.s, 1.9, -8.78], rot: [0, 0, .07], cell: .3 });
       K.part('box', null); K.box(.62, .6, .62, 'red', { at: [s.s - .1, 1.36, -9.35], snow: 0 }); K.box(.2, .62, .64, 'brass', { at: [s.s - .1, 1.36, -9.35], snow: 0 }); for (let i = 0; i < 4; i++) { K.part('coil' + i); K.ring(.17, .035, 'brass', { at: [s.s - .1, 1.4 + i * .05, -9.35], rot: [Math.PI / 2, 0, 0], seg: 12, rows: 5, snow: 0 }); } K.part('jack'); K.ball(.24, 'plain', { at: [s.s - .1, 1.42, -9.35], tint: CREAM, snow: 0 }); K.ball(.07, 'plain', { at: [s.s - .1, 1.42, -9.1], tint: RED, seg: 7, rows: 5, snow: 0 }); for (const q of [-1, 1]) { K.box(.06, .09, .04, 'plain', { at: [s.s - .1 + q * .09, 1.5, -9.13], tint: 0x181018, c: 0, snow: 0 }); K.cyl(.12, 0, .36, 'plain', { at: [s.s - .1 + q * .17, 1.7, -9.35], rot: [0, 0, -q * .7], tint: q > 0 ? RED : GREEN, seg: 7, snow: 0 }); }
       K.part('jlid', [s.s - .1, 1.67, -9.66]); K.box(.66, .06, .66, 'red', { at: [s.s - .1, 1.69, -9.35], snow: 0 }); }
     K.out(); const c = world(s.side, s.s, 0, -10); s.c = c; sideSolid(s.side, s.s, 0, -9.42, w, 1.05, .7, s.id); sideSolid(s.side, s.s, 0, -11.1, w, 2.7, .3, s.id); sideSolid(s.side, s.s, 2.66, -10, w + .2, .34, 2.7, s.id); for (const q of [-1, 1]) sideSolid(s.side, s.s + q * w / 2, 0, -10, .2, 2.7, 2.4, s.id);
     const lp = world(s.side, s.s + .4, 2.3, -9.1), lo = world(s.side, s.s, 2.2, -8.1); lights.push({ p: lo.toArray(), ch: s.ch, k: .8, r: 5 }); lights.push({ p: lp.toArray(), ch: s.ch, k: .85, r: 4.6 }); bulbs.one([lp.x, lp.y + .1, lp.z], s.ch, .4 + STALLS.indexOf(s) * .05, 0xffb347, 1.7); }
+  await ctx.rest?.();
   const crates = [[-9.3, 2.55, 1.05, 0, .05], [-10.5, 2.5, 1.05, 0, -.08], [-10.5, 2.45, .95, 1.05, .15], [9.9, 1.35, .8, 0, .2], [-4.7, -8.3, .75, 0, .4], [10.3, 9.6, 1.0, 0, .5], [1.4, 9.4, .85, 0, .2], [8.3, -8.3, .8, 0, -.2], [2.3, 9.8, .7, 0, .7]], barrels = [[-7.9, -7.4, 1], [8.6, 8.4, 1.05], [9.5, 8.8, .9], [.1, -8.3, .95], [-1.4, 9.6, 1], [4.4, -8.4, .9], [8.35, 1.1, .95], [-8.3, 7.9 - 5.6, .8]]; crates.forEach(([x, z, s, y, a], i) => { const gy = y || lift(x, z) * .5; K.in([x, gy, z], [0, a, 0]); K.part('crate' + i, null, { solo: 1 }); crate(K, s); K.end(); K.out(); add(x, gy, z, s, s, s, 'crate' + i); }); barrels.forEach(([x, z, h], i) => { K.in([x, lift(x, z) * .5, z], [0, i, 0]); K.part('barrel' + i, null, { solo: 1 }); barrel(K, h); K.end(); K.out(); add(x, 0, z, .75, h, .75, 'barrel' + i); });
+  await ctx.rest?.();
   K.in([7.7, 0, 6.35], [0, -Math.PI / 2 - .5, 0]); K.part('door', [-.28, .72, .6]); K.box(.52, .46, .07, 'iron', { at: [0, .72, .62], tint: 0xc8b0b8 }); K.box(.1, .1, .1, 'brass', { at: [.16, .72, .68] }); K.part('wheel', [.95, .74, .42]); K.ring(.4, .06, 'red', { at: [.95, .74, .42], seg: 16 }); for (let i = 0; i < 3; i++) K.box(.76, .06, .05, 'brass', { at: [.95, .74, .42], rot: [0, 0, i * 1.047], c: 0 }); K.end(); K.out();
+  await ctx.rest?.();
   K.in([-7.9, 0, -2.45], [0, Math.PI / 2, 0]); K.part('plug', [0, 1.05, .5]); K.cyl(.2, .24, .34, 'red', { at: [0, 1.05, .5], rot: [Math.PI / 2, 0, 0], snow: 0 }); K.cyl(.1, .1, .16, 'iron', { at: [0, 1.05, .72], rot: [Math.PI / 2, 0, 0], tint: IRON }); for (const s of [-1, 1]) K.box(.05, .13, .2, 'brass', { at: [s * .09, 1.05, .26], c: 0 }); K.end(); K.out();
+  await ctx.rest?.();
   K.part('leverD', [10, 4.95, -11.35]); K.box(.1, .7, .1, 'brass', { at: [10, 5.2, -11.3] }); K.box(.42, .12, .14, 'red', { at: [10, 5.52, -11.28] }); K.end();
+  await ctx.rest?.();
   GATES.forEach((g, i) => { K.in([0, 0, 0], [0, SIDE[g.side], 0]); for (const s of [-1, 1]) { K.part(`gate${i}${s}`, [g.x + s * 2.85, 1.9, -13.1]); K.box(2.8, 3.7, .16, 'plank', { at: [g.x + s * 1.43, 1.9, -13.1], grain: 0, uv: .8 }); for (const y of [.7, 3.1]) K.box(2.5, .2, .24, 'iron', { at: [g.x + s * 1.5, y, -13.1], tint: IRON }); K.beam([g.x + s * 2.6, .8, -13], [g.x + s * .3, 3, -13], .2, .12, 'bare', { tint: DK }); K.ring(.16, .04, 'brass', { at: [g.x + s * .35, 1.7, -12.95] }); } K.end(); K.out(); sideSolid(g.side, g.x, 0, -13.1, 5.8, 3.8, .3, 'gate'); });
   /* ---- 4. the four strings, each from its cause to the walls by way of the pyramid */
+  await ctx.rest?.();
   const H = (p, o) => lights.push(...hang(M, bulbs, ...p, o)); const top = a => [Math.sin(a) * 2.75, 5.55, Math.cos(a) * 2.75];
+  await ctx.rest?.();
   H([[8.35, 3.55, 7.1], [10.9, 5.4, 3.6]], { ch: 0, p1: .2, sag: .35 }); H([[10.9, 5.4, 3.6], top(1.25)], { ch: 0, p0: .2, p1: .6, sag: 1 }); H([top(.55), [.5, 6.3, 11.1]], { ch: 0, p0: .6, p1: 1, sag: 1, hue: 2 });
+  await ctx.rest?.();
   H([[-8.1, 3.45, -2.45], [-10.9, 5.6, .4]], { ch: 1, p1: .2, sag: .3 }); H([[-10.9, 5.6, .4], top(-1.45)], { ch: 1, p0: .2, p1: .6, sag: 1, hue: 1 }); H([top(-.5), [-5.2, 6.3, 11]], { ch: 1, p0: .6, p1: 1, sag: 1 });
+  await ctx.rest?.();
   H([[-2.3, 3.5, -8.9], top(3.5)], { ch: 2, p1: .4, sag: .5 }); H([top(4.05), [-6.4, 5.8, -10.6]], { ch: 2, p0: .4, p1: .75, sag: .9, hue: 1 }); H([[-6.4, 5.8, -10.6], [-10.9, 5.6, -5]], { ch: 2, p0: .75, p1: 1, sag: .8 });
+  await ctx.rest?.();
   H([[10.9, 6.1, -11.2], [10.8, 5.6, -1.6]], { ch: 3, p1: .4, sag: 1.1 }); H([[10.9, 6.1, -11.2], top(2.5)], { ch: 3, p0: .2, p1: .8, sag: 1, hue: 2 }); H([top(2.85), [3.4, 6.2, -10.9]], { ch: 3, p0: .75, p1: 1, sag: .7 });
+  await ctx.rest?.();
   for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + Math.PI / 8, x = Math.sin(a) * 3.98, z = Math.cos(a) * 3.98; bulbs.flame([x, 1.99, z], i / 14); lights.push({ p: [x * 1.12, 2.1, z * 1.12], ch: 'wake', k: .55, r: 5 }); } for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + .3; bulbs.flame([Math.sin(a) * 2.62, 6.31, Math.cos(a) * 2.62], (8 + i) / 14, .85); if (i & 1) lights.push({ p: [Math.sin(a) * 3, 6.5, Math.cos(a) * 3], ch: 'wake', k: .9, r: 7 }); } lights.push({ p: [0, 2.4, 0], ch: 'wake', k: .75, r: 3.4 }, { p: [0, 4.6, 0], ch: 'wake', k: .9, r: 2.6 }, { p: [-8.6, 2.4, 8.6], ch: 'wake', k: .8, r: 6 }, ...hung);
+  await ctx.rest?.();
   const shade = [...STALLS.map(s => { const a = world(s.side, s.s - 1.6, 0, -11), b = world(s.side, s.s + 1.6, 1, -9.2); return { min: [Math.min(a.x, b.x), 0, Math.min(a.z, b.z)], max: [Math.max(a.x, b.x), 1, Math.max(a.z, b.z)] }; }), { min: [-2.9, 0, -2.9], max: [2.9, 1.2, 2.9] }, ...solids.filter(s => /crate|barrel/.test(s.id || ''))];
-  const opt = { ink: HI }; const fac = F.mesh(look, lights, { ink: false }), gnd = G.mesh(look, lights, { ink: false, shade }), stat = M.mesh(look, lights, opt), kin = K.mesh(look, lights, opt); gnd.castShadow = false;
+  await ctx.rest?.();
+  const opt = { ink: HI }; const fac = F.mesh(look, lights, { ink: false });
+  await ctx.rest?.();
+  const gnd = G.mesh(look, lights, { ink: false, shade });
+  await ctx.rest?.();
+  const stat = M.mesh(look, lights, opt);
+  await ctx.rest?.();
+  const kin = K.mesh(look, lights, opt); gnd.castShadow = false;
   /* most windows belong to the string on their side of the square, the rest wait for all four: none lit = one window lit in the whole town */
+  await ctx.rest?.();
   { const A = fac.geometry.attributes, T = A.aT, C = A.aC, L = A.aL, P = A.position; let ch = -1, n = 0; for (let i = 0; i < T.count; i++) { if (T.getZ(i) < .5) { ch = -1; continue; } if (ch < 0) { const x = P.getX(i), z = P.getZ(i); ch = n++ % 3 === 2 ? 9 : z < -10 ? (x < 0 ? 2 : 3) : x > 10 ? (z < 0 ? 3 : 0) : x < -10 ? 1 : x > 0 ? 0 : 1; } if (ch < 4 && C.getW(i) > 0) { L.setComponent(i, ch, C.getW(i)); C.setW(i, 0); } } }
+  await ctx.rest?.();
   root.add(fac, gnd, stat, kin, bulbs.mesh(look, mergeGeometries)); const mv = new Movers(kin), bits = new Bits(); root.add(bits.m);
+  await ctx.rest?.();
   const decks = DECKS.map((f, i) => { const t = new Town(40 + i); f(t); const m = t.mesh(look, lights, { ...opt, flat: true }); root.add(m); return m; });
+  await ctx.rest?.();
   const D = [-1, 1].map(s => { const t = new Town(50); t.box(.49, 1.72, .1, 'green', { at: [-s * .245, .86, 0], grain: 1, snow: 0, wake: .4 }); t.box(.08, .2, .1, 'brass', { at: [-s * .4, .86, .06], snow: 0 }); const m = t.mesh(look, [], opt); m.position.set(s * .49, 1.38, 1.12); decks[0].add(m); return m; });
+  await ctx.rest?.();
   const gift = (() => { const t = new Town(8); t.box(.7, .08, 1.7, 'brass', { at: [0, -.03, -.42], grain: 2, snow: 0, wake: .4 }); t.box(.8, .7, .7, 'brass', { at: [0, .35, 0], base: .55, snow: 0, ao: 0 }); t.box(.16, .72, .74, 'plain', { at: [0, .36, 0], tint: RED, base: .3, snow: 0, ao: 0 }); for (const s of [-1, 1]) t.ring(.15, .05, 'plain', { at: [s * .15, .82, 0], rot: [0, .4 * s, .5 * s], tint: RED, base: .3, seg: 10, snow: 0, ao: 0 }); const m = t.mesh(look, [], opt); m.position.set(0, 1.44, .45); decks[0].add(m); return m; })();
+  await ctx.rest?.();
   const fan = (() => { const t = new Town(6); t.lathe([[.5, 0], [.56, .16], [.5, .3], [.2, .42], [.24, .62], [0, .74]], 'brass', { at: [0, 0, 0], snow: .3 }); for (let i = 0; i < 8; i++) { t.in([0, .16, 0], [0, i * Math.PI / 4, 0]); t.beam([0, 0, .4], [0, .2, 1.6], .12, .12, 'bare', { tint: DK }); t.in([0, .3, 2.75], [-.13, 0, i === 3 ? 1.05 : .62]); for (const x of [-.5, 0, .5]) t.box(.5, .08, 3.4 - Math.abs(x) * (i === 3 ? 2.2 : .6), i & 1 ? 'green' : 'red', { at: [x, 0, -Math.abs(x) * .3], grain: 2, snow: .55 }); t.out(); t.out(); } const m = t.mesh(look, lights, { ...opt, flat: true }); m.position.y = 7.9; root.add(m); return m; })();
+  await ctx.rest?.();
   const caps = (() => { const t = new Town(16); for (let i = 0; i < 8; i++) { t.in([0, .16, 0], [0, i * Math.PI / 4, 0]); t.in([0, .3, 2.75], [-.13, 0, i === 3 ? 1.05 : .62]); t.snow(1.45, 3.2, .2, { at: [0, .03, 0], cell: .4, drop: .15 }); t.out(); t.out(); } const m = t.mesh(look, lights, { ink: false, flat: true }); fan.add(m); return m; })();
+  await ctx.rest?.();
   const cable = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0x1c1420 })); cable.frustumCulled = false; root.add(cable);
+  await ctx.rest?.();
   add(0, 0, 0, 7.5, 1.3, 4.6); add(0, 0, 0, 4.6, 1.3, 7.5); add(0, 0, 0, 6.2, 1.3, 6.2); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + Math.PI / 8; add(Math.sin(a) * 3.3, 1.2, Math.cos(a) * 3.3, .4, 2, .4); } add(0, 1.2, 0, 2, 2, 2); add(0, 3.14, 0, 7.2, .5, 5); add(0, 3.14, 0, 5, .5, 7.2); add(0, 3.6, 0, 1.2, 1.8, 1.2); add(0, 5.28, 0, 5, .5, 5); add(0, 5.7, 0, 2.6, 1.5, 2.6);
 
   /* ---- 5. the logic */
+  await ctx.rest?.();
   const U = look.u, on = [0, 0, 0, 0], at = [0, 0, 0, 0], fill = [0, 0, 0, 0], hp = { toys: 5 }, shake = {}; let t = 0, wake = 0, spin = 0, deck = 0, caught = false, gates = 1, gatesTo = 1, thrown = false, bar = 0;
+  await ctx.rest?.();
   const spot = { stove: new THREE.Vector3(7.7, .9, 6.35), plug: new THREE.Vector3(-7.2, .7, -1.7), toys: new THREE.Vector3(-2.3, 1.8, -8.9), roof: new THREE.Vector3(10, 5, -11.2) }, order = ['stove', 'plug', 'toys', 'roof'];
+  await ctx.rest?.();
   const light = i => { if (on[i]) return; if (i === 2 && !bar) { bar = 1; const p = drop(mv, 'bar', [.4, 2.2, 2.6], [3, .5, 2]); p.awake = true; bits.burst(spot.toys, 14, 0xc08a5a, 2.4, .08); } on[i] = 1; at[i] = 0; bits.burst(spot[order[i]], 10, 0xffc070, 2, .06); };
+  await ctx.rest?.();
   const dark = () => { on.fill(0); caught = false; };
+  await ctx.rest?.();
   const smash = id => { const s = STALLS.find(q => q.id === id); hp[id] = (hp[id] ?? 3) - 1; shake[id] = 1; const v = s.c.clone(); v.y = 3; bits.burst(v, 16, 0xdfe6ff, 2.6, .13); if (hp[id] > 0) return; if (hp[id] < 0) return; const out = world(s.side, 0, 0, 1); for (const p of mv.parts) if (p.stall === id) { const n = p.name.split('.')[1], k = n === 'back' ? -.2 : 1; drop(mv, p.name, [out.x * 2.4 * k * mv_r() + (mv_r() - .5) * 2.4, 1.6 + mv_r() * 2.6, out.z * 2.4 * k * mv_r() + (mv_r() - .5) * 2.4], [(mv_r() - .5) * 5, (mv_r() - .5) * 3, (mv_r() - .5) * 5]).awake = true; } if (id === 'toys') for (const n of ['shut-1', 'shut1']) drop(mv, n, [out.x + (mv_r() - .5) * 2, 2, out.z * 2], [2, 1, 1]).awake = true; v.y = 1.4; bits.burst(v, 34, 0xb07a50, 4, .12); gone(id); };
+  await ctx.rest?.();
   let seed = 5; const mv_r = () => (seed = (seed * 16807) % 2147483647) / 2147483647; const gone = id => { for (const q of solids) if (q.id === id) q.gone = true; };
+  await ctx.rest?.();
   const crack = p => { if (p.awake) return; gone(p.name); const c = p.mid.clone(); bits.burst(c, 14, 0xb07a50, 3, .1); bits.burst(c, 8, 0xdfe6ff, 2, .1); drop(mv, p.name, [(mv_r() - .5) * 3, 2.4, (mv_r() - .5) * 3], [(mv_r() - .5) * 6, 1, (mv_r() - .5) * 6]).awake = true; };
+  await ctx.rest?.();
   const near = (o, d, p) => { const v = p.clone().sub(o), k = v.dot(d); if (k < -.6) return [9, k]; return [v.addScaledVector(d, -k).length(), k]; };
+  await ctx.rest?.();
   let cw = 0; const drawCable = (tip, plugIn) => { const c = new THREE.CatmullRomCurve3([tip, tip.clone().add(new THREE.Vector3(plugIn ? .5 : .25, -.25, .25)), new THREE.Vector3(-6.7, .1, -2.9), new THREE.Vector3(-7.3, .08, -3.6), new THREE.Vector3(-8.1, .5, -3.3), new THREE.Vector3(-8.1, 3.3, -2.5)]); const g = new THREE.TubeGeometry(c, 26, .045, 5); cable.geometry.dispose(); cable.geometry = g; };
+  await ctx.rest?.();
   const pose = () => { const a = at; { const k = settle(span(a[0], 0, .5)) * (on[0] ? 1 : span(a[0], 0, .5)); mv.pose('door', { rot: [0, -1.9 * k, 0] }); }
     { const k = span(a[1], 0, .55), e = ease(k), hop = Math.sin(k * Math.PI) * .7, x = (1 - e), kick = k >= 1 ? Math.exp(-(a[1] - .55) * 9) * Math.sin((a[1] - .55) * 40) * .05 : 0; mv.pose('plug', { at: [-.75 * x, -.86 * x + hop, .85 * x + kick], rot: [x * .5 - hop, x * 2.1, x * 1.2] }); if (Math.abs(k - cw) > 1e-4 || !cable.geometry.attributes.position) { cw = k; const p = mv.by.plug, q = new THREE.Vector3(0, 0, .3).applyMatrix4(p.frame).sub(new THREE.Vector3().applyMatrix4(p.frame)); drawCable(p.pivot.clone().add(q).applyMatrix4(p.m), k > .5); } }
     { const o = span(a[2], .1, .6), k = on[2] ? settle(o) : ease(o); if (!mv.by['shut1'].awake) { mv.pose('shut-1', { rot: [0, 2.5 * k * -1, 0] }); mv.pose('shut1', { rot: [0, 2.35 * k, 0] }); } const j = on[2] ? settle(span(a[2], .7, 1.3)) : span(a[2], .7, 1.3), sw = on[2] && a[2] > .7 ? Math.sin((a[2] - .7) * 13) * Math.exp(-(a[2] - .7) * 1.8) * .22 : 0; mv.pose('jlid', { rot: [-2.2 * Math.min(1, j * 2), 0, 0] }); for (let i = 0; i < 4; i++) mv.pose('coil' + i, { at: [sw * (i + 1) * .25, (.13 + i * .08) * j, .17 * i * j] }); mv.pose('jack', { at: [sw * 1.2,   .52 * j, .82 * j], rot: [.2 * j, 0, -sw * 1.6] }); }
     { const k = span(a[3], .05, .3), e = on[3] ? settle(k) : ease(k); mv.pose('leverD', { rot: [1.25 * e, 0, 0] }); } };
+  await ctx.rest?.();
   const gatePose = () => GATES.forEach((g, i) => { for (const s of [-1, 1]) mv.pose(`gate${i}${s}`, { rot: [0, s * -1.5 * (1 - ease(gates)) * (i === 0 ? 1 : .98), 0] }); });
+  await ctx.rest?.();
   gatePose(); pose(); mv.flush();
+  await ctx.rest?.();
   settleIn(look, root, fac); const actor = townActor(look, lights, 30, 30);
+  await ctx.rest?.();
   const api = { root, ownLight: true, light: actor.light, moves: ['NEXT STRING', 'WAKE ALL', 'DARK', 'GATES', 'SMASH A STALL'],
     play(m) { if (m === 'NEXT STRING') { const i = on.indexOf(0); i < 0 ? dark() : light(i); } if (m === 'WAKE ALL') [0, 1, 2, 3].forEach(light); if (m === 'DARK') dark(); if (m === 'GATES') { gatesTo = 1 - gatesTo; for (const q of solids) if (q.id === 'gate') q.gone = !gatesTo; } if (m === 'SMASH A STALL') { const s = STALLS.find(q => (hp[q.id] ?? 3) > 0); if (s) { hp[s.id] = 1; smash(s.id); } } const i = order.indexOf(m); if (i >= 0) light(i); },
     hit(p, d, power = 1) { p = p.clone(); d = d.clone().normalize(); let best = null; const see = (c, r, f) => { const [q, k] = near(p, d, c); if (q < r && (!best || k < best.k)) best = { k, f }; }; order.forEach((n, i) => { if (!on[i]) see(spot[n], n === 'toys' ? 1.4 : .9, () => light(i)); }); for (const s of STALLS) if ((hp[s.id] ?? 3) > 0) see(s.c.clone().setY(1.5), 1.6, () => { for (let i = 0; i < Math.max(1, Math.round(power)); i++) smash(s.id); }); for (const q of mv.parts) if (q.solo && !q.awake) see(q.mid, .6, () => crack(q)); see(new THREE.Vector3(0, 3, 0), 3.4, () => { bits.burst(new THREE.Vector3(-d.x * 3.6, 3.6, -d.z * 3.6), 18, 0xdfe6ff, 2, .13); spin += .5; });
@@ -164,4 +219,5 @@ export async function make(ctx = {}) {
     spots: { players: [[6, 0, 11], [-10.5, 0, 6], [10.5, 0, -6], [6.2, 0, 7]], enemies: [[-6, 0, 0], [0, 0, -6.4], [6.4, 0, 0], [-3, 0, 7.5], [2.2, 3.1, -10], [0, 3.6, 3.2], [9.7, 3.9, -10.4]], presents: [[0, 1.44, 2.6]], loot: [[-6.6, 3.1, -10], [10.4, 3.9, -10.6], [-10.4, 0, 9.8], [0, 3.6, -3.1], [-10.3, 3.1, 4.6 * -1]] },
     views: [{ name: 'GATE', pos: [6.5, 2.3, 12.3], look: [-.5, 3.3, -1] }, { name: 'STOVE', pos: [2.5, 2.1, 7.4], look: [9, 1.8, 4] }, { name: 'PLUG', pos: [-4.6, 2, -.2], look: [-9, 1.6, -2.4] }, { name: 'TOYS', pos: [-3.6, 1.9, -5], look: [-2.3, 1.7, -9.5] }, { name: 'ROOFS', pos: [-7.6, 4.9, -10], look: [4, 3.4, -8.6] }, { name: 'SWITCH', pos: [8.7, 5.7, -8.2], look: [10, 4.8, -11.2] }, { name: 'EAST GATE', pos: [12.2, 2.3, -6], look: [-3, 3, 1] }, { name: 'PYRAMID', pos: [1.6, 2.2, 8], look: [0, 2.9, 0] }, { name: 'SOUTH', pos: [-2, 2.2, -6.2], look: [1, 3, 11] }],
     dispose() { root.traverse(o => o.geometry && o.geometry.dispose()); look.dispose(); actor.dispose(); cable.material.dispose(); bits.m.material.dispose(); } };
+  await ctx.rest?.();
   return api; }
