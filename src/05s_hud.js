@@ -845,7 +845,7 @@ function lcrTick(dt) { if (!LCR.on) { for (const C of LCR.list.slice()) lcrRemov
 // fading out at its top, a slow scanline climbing it, brighter at its rim -- tinted by the gun's TIER colour, 05k GB.tierCol) + a few small rising
 // streaks inside it. No ground disc. Cheap: two InstancedMeshes, one material each, all the motion in the shaders (pre-warmed). The long sky column
 // (05k 'sky', the far-off marker of the rare guns) is kept. Perf: PICKUP LOOK CONE / PARTICLES ONLY / OLD BOX.
-const PKL = { mode: (() => { try { const v = localStorage.getItem('santa.pkl'); return ['CONE', 'PARTICLES', 'OLD'].includes(v) ? v : 'CONE'; } catch (e) { return 'CONE'; } })(), N: 96, P: 8, cone: null, dots: null, uT: { value: 0 } };
+const PKL = { mode: (() => { try { const v = localStorage.getItem('santa.pkl'); return ['FAIRY', 'CONE', 'PARTICLES', 'OLD'].includes(v) ? v : 'FAIRY'; } catch (e) { return 'FAIRY'; } })(), N: 96, P: 8, cone: null, dots: null, uT: { value: 0 } };
 function pklBuild() { if (PKL.cone) return;
   const cg = new THREE.CylinderGeometry(.62, .06, 1.75, 22, 1, true).translate(0, .875, 0); cg.setAttribute('aC', new THREE.InstancedBufferAttribute(new Float32Array(PKL.N * 3), 3));
   const cm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false, uniforms: { uT: PKL.uT },
@@ -863,7 +863,8 @@ function pklBuild() { if (PKL.cone) return;
   PKL.dots = new THREE.InstancedMesh(dg, dm, NP); PKL.dots.count = 1; PKL.dots.frustumCulled = false; PKL.dots.renderOrder = 3; scene.add(PKL.dots); }
 const _pklM = new THREE.Matrix4(), _pklV = new THREE.Vector3(), _pklQ = new THREE.Quaternion(), _pklS = new THREE.Vector3();
 function pklTick(dt) { pklBuild(); PKL.uT.value += dt; if (typeof GB === 'undefined' || !GB.holo || PKL.mode === 'OLD' || GB.plinth !== 'holo') { PKL.cone.count = 0; PKL.dots.count = 0; return; }
-  for (const k of ['base', 'lines', 'cage', 'plane']) if (GB.holo[k]) GB.holo[k].count = 0; /* the box / cage / laser plinth: gone */
+  for (const k of PKL.mode === 'FAIRY' ? ['lines', 'cage', 'plane'] : ['base', 'lines', 'cage', 'plane']) if (GB.holo[k]) GB.holo[k].count = 0; /* the box / cage / laser plinth: gone */
+  if (PKL.mode === 'FAIRY') { PKL.cone.count = 0; PKL.dots.count = 0; return; }   /* (Dec 24) the default: only the ring of fairy lights (05k 'base') and the soft beam of the rare ones */
   const cam = camera.position, camF = _pklV.set(0, 0, -1).applyQuaternion(camera.quaternion), fx = camF.x, fz = camF.z; let n = 0, m = 0; const C = PKL.cone.geometry.attributes.aC, A = PKL.dots.geometry.attributes.aP, D = PKL.dots.geometry.attributes.aC;
   for (const B of GB.list) { if (!B.D || n >= PKL.N) continue; const vx = B.p.x - cam.x, vz = B.p.z - cam.z; if (Math.hypot(vx, vz) > GB.sleep || vx * fx + vz * fz < -3) continue;
     const col = GB.tierCol[GB.tier[B.gun] || 0] || [.4, 1.6, 1.8], k = .8;
@@ -921,7 +922,7 @@ setTimeout(() => { if (typeof perfRow !== 'function') return;
     row('AIR THROW CAM HAND-BACK', () => THS.camBack ? 'ON (the view comes back when the drop aim ends)' : 'OFF', () => { THS.camBack = !THS.camBack; try { localStorage.setItem('santa.thcam', THS.camBack ? '1' : '0'); } catch (er) {} });
     row('STICK THROW POINTER', () => THS.pointer ? 'ON (the dashed line on the bomb stick)' : 'OFF', () => { THS.pointer = !THS.pointer; try { localStorage.setItem('santa.thpointer', THS.pointer ? '1' : '0'); } catch (er) {} });
     row('GRENADE COOK (slingshot)', () => SCOOK.on ? 'ON (the fuse starts at the pull-back, the rest carries into the throw)' : 'OFF (the fuse starts at the release)', () => { SCOOK.on = !SCOOK.on; try { localStorage.setItem('santa.scook', SCOOK.on ? '1' : '0'); } catch (er) {} });
-    row('PICKUP LOOK', () => ({ CONE: 'CONE (a light cone + rising streaks, no box)', PARTICLES: 'PARTICLES ONLY (no box, no cone)', OLD: 'OLD BOX (the holo cage + lasers)' })[PKL.mode], () => { const V = ['CONE', 'PARTICLES', 'OLD']; PKL.mode = V[(V.indexOf(PKL.mode) + 1) % 3]; try { localStorage.setItem('santa.pkl', PKL.mode); } catch (er) {} });
+    row('PICKUP LOOK', () => ({ FAIRY: 'FAIRY LIGHTS (a ring of bulbs on the snow)', CONE: 'CONE (a light cone + rising streaks, no box)', PARTICLES: 'PARTICLES ONLY (no box, no cone)', OLD: 'OLD BOX (the holo cage + lasers)' })[PKL.mode], () => { const V = ['FAIRY', 'CONE', 'PARTICLES', 'OLD']; PKL.mode = V[(V.indexOf(PKL.mode) + 1) % 4]; try { localStorage.setItem('santa.pkl', PKL.mode); } catch (er) {} });
     row('LOOT FALLS', () => LFALL.on ? 'ON (a crate / its item falls + settles when what holds it breaks)' : 'OFF (stays where it was)', () => { LFALL.on = !LFALL.on; try { localStorage.setItem('santa.lootfall', LFALL.on ? '1' : '0'); } catch (er) {} });
     row('CRATES', () => LCR.on ? 'ON (guns + power-ups in loot crates: hold to kick open, or blow them apart)' : 'OFF (loose pickups)', () => { LCR.on = !LCR.on; try { localStorage.setItem('santa.crates', LCR.on ? '1' : '0'); } catch (er) {} });
     row('PERFECT RELOAD FX', () => PRX.on ? 'ON (cyan-shelled tracers + the grid warp while the boost lasts)' : 'OFF', () => { PRX.on = !PRX.on; try { localStorage.setItem('santa.prfx', PRX.on ? '1' : '0'); } catch (er) {} });
