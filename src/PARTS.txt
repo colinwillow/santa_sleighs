@@ -32,6 +32,7 @@
 05q_sleighride
 05q_sleigh
 05q_sleighsnd
+05q_sleighwar
 05s_hud
 05t_gridpow
 05w_helperbot

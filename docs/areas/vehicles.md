@@ -55,3 +55,15 @@ A phone; in the game (05q_sleigh.js still loads its own model); LOW quality by e
 
 ## Next
 The mechanical reindeer, then elf snow scooter, two-person bobsled (runs on hill-sledrun), snowplough with teeth.
+
+## The war sleigh IN THE GAME (`src/05q_sleighwar.js`, toggle WAR SLEIGH in the BIKE section, `santa.warsleigh`, default ON)
+Sheet from the real game: `images/feedback/push/vehicles/warsleigh_ingame.jpg`. OFF (live, no reload) or a failed load = the old sleigh.
+- Flight, collisions, cameras, guns, bombs, autopilot, call button and crash rule are `05q_sleigh.js`, untouched. This part only wraps its functions and feeds the body.
+- Body: skids fold and wings unfold on take-off, back on landing (platforms too); belly doors open on a bomb; the tail gun follows the aim; the seat folds for autopilot / walking on deck.
+- NEW RULE, the ram: over 80 % speed with the stick forward the horns go down and an enemy at the nose takes 3 damage and a shove (`WARSL.ram`). Into a solid block above 20 m/s it still wrecks, as before.
+- His health shows: under 55 % a booster is shot off, under 28 % the presents spill; mended over 75 % or on boarding. Looks only, flying is unchanged.
+- His x-ray glow no longer counts his own presents as cover while he rides (`WARSL.xr` 2.4 m); walls still do.
+- LOW memory: the hill / vehicle tiles load at 256 px instead of 512 (`pieces/hill/_nature.js`).
+- Checked headless: board, take off, bank, flat out, ram (3 hp enemy killed), shoot, bomb, autopilot + deck, call, land, crash, OFF / ON, a made-up co-op sleigh. `check.sh --boot` ok.
+- Weak: flat out the camera sits low behind, so only his hat shows over the presents. Not checked: a phone, real co-op, helper elves on the deck.
+- Sounds wanted (recorded CC0): wing leaves clacking open, wicker creak in a bank, ram thud.
