@@ -37,7 +37,7 @@ export async function make(ctx = {}) {
   X.bench(P, BENCH, { ry: PI, l: 5.4 }); X.pegwall(P, [BENCH[0], 1.42, 6.38], { ry: PI, side: 3, w: 5.6, h: 2.1 }); K.pendant(P, [BENCH[0] + .2, 4.35, 4.7], 1.35); K.stool(P, [BENCH[0] - 1.0, 0, 4.35], { ry: .3 }); await rest();
   /* the middle: a rug, the valley on its table, a lamp low over it */
   X.patchrug(P, [TABLE[0] + .3, 0, TABLE[2] + .1], { ry: .05 }); X.maptable(P, TABLE); K.pendant(P, [TABLE[0] - .1, 7.0, TABLE[2] - .1], 3.55); K.stool(P, [TABLE[0] + 2.55, 0, TABLE[2] - 1.15], { ry: 1.2, h: .52 });
-  X.letters(P, [4.9, 0, 5.5], { ry: PI - .5 }); T.pegs(P, [7.9, 1.95, .75], { ry: -PI / 2, side: 1 }); F.toychest(P, [7.3, 0, -.5 + 1.2], { ry: -PI / 2 }); [[6.9, -4.6, .62, .5], [6.35, -4.1, .45, 1], [7.3, -4.0, .4, 2]].forEach(([x, z, s, k], i) => F.present(P, [x, 0, z], { w: s, h: s * .85, d: s, look: i + 1, ry: k }));
+  X.letters(P, [4.9, 0, 5.5], { ry: PI - .5 }); K.pendant(P, [-3.5, 6.0, 0], 2.1); T.pegs(P, [7.9, 1.95, .75], { ry: -PI / 2, side: 1 }); F.toychest(P, [7.3, 0, -.5 + 1.2], { ry: -PI / 2 }); [[6.9, -4.6, .62, .5], [6.35, -4.1, .45, 1], [7.3, -4.0, .4, 2]].forEach(([x, z, s, k], i) => F.present(P, [x, 0, z], { w: s, h: s * .85, d: s, look: i + 1, ry: k }));
   lightString(P, [[[-4.4, 5.0, 6.0], [-4.4, 6.6, 0]], [[-4.4, 6.6, 0], [-4.4, 5.0, -6.0]]], { sag: .3, n: 9 }); lightString(P, [[[-7.7, 4.45, 6.3], [-7.7, 4.6, 0]], [[-7.7, 4.6, 0], [-7.7, 4.45, -6.3]]], { sag: .22, n: 8, k0: 3 }); F.garland(P, [[-7.72, 4.25, 3.4], [-7.68, 4.5, 1.8], [-7.66, 4.36, 0], [-7.68, 4.5, -1.8], [-7.72, 4.25, -3.4]], { n: low ? 24 : 36, k: 1.15, name: 'doorgreen' }); F.bow(P, [-7.55, 4.42, 0], .5); await rest();
   P.finish();
   const N = n => P.named(n), leaf = [N('leafL')[0], N('leafR')[0]], marks = [0, 1, 2].map(i => N('mark' + i)[0]), wins = N('mapwin'), sled = N('mapsled')[0], gifts = N('mapgift'), pend = N('pend'), table = P.find('maptable'), dir = new THREE.Vector3(), H0 = X.MAP.h;
@@ -45,7 +45,7 @@ export async function make(ctx = {}) {
   const V = valley({ low }), sl = await warsleigh({ quality: ctx.quality, dim: ctx.dim }); sl.root.position.set(SLED.x, SLED.y, 0); sl.root.rotation.y = -PI / 2; sl.root.name = 'field'; let off = -1;
   const api = room(P, ctx, { boards, windows: win, sway: .8, hallK: 0, ground: (x, z) => Math.abs(x) < 2.2 && z < -4.65 ? .17 : 0,
     L: { lift: 1.45, door: { x: 99 }, fire: [0, .78, -5.3], fireK: 8.5, fireR: 9.5, top, box: BOX, ambient: { up: 0xc8b4f4, down: 0x8a78c0 }, moon: { dir: [-.80, .50, -.12], wall: -7.97, y0: -.2, y1: 3.85, z: 0, w: HALF, k: 2.1, color: 0x6f90ff },
-      lamps: [{ at: [TABLE[0], 2.75, TABLE[2]], color: 0xffb868, k: 2.4, r: 2.6 }, { at: [BENCH[0], 2.5, 4.9], color: 0xffb060, k: 2.9, r: 2.7 }, { at: [-4.55, 2.6, -4.7], color: 0xffa858, k: 1.7, r: 1.9 }, { at: [6.6, 2.4, 2.2], color: 0xffa050, k: 1.3, r: 2 }, { at: [0, 1.0, -4.6], color: 0xff7a28, k: 3, r: 1.7 }] },
+      lamps: [{ at: [TABLE[0], 2.75, TABLE[2]], color: 0xffb868, k: 2.4, r: 2.6 }, { at: [BENCH[0], 2.5, 4.9], color: 0xffb060, k: 2.9, r: 2.7 }, { at: [-4.55, 2.6, -4.7], color: 0xffa858, k: 1.7, r: 1.9 }, { at: [-3.4, 3.1, .2], color: 0xffb060, k: 3.6, r: 2.8 }, { at: [0, 1.0, -4.6], color: 0xff7a28, k: 3, r: 1.7 }] },
     flames: [[0, .32, -5.72, 1.15, 1.2]],
     moves: ['THE ROUND', 'SLED RACE', 'LIGHTS OUT', 'GO', 'DOORS', 'SMASH'],
     onNoise() { wake = 1; },
@@ -70,7 +70,7 @@ export async function make(ctx = {}) {
     mouths: [{ kind: 'chimney', at: [0, .17, -5.2], dir: [0, 0, 1], w: 2.2, h: 1.45 }, { kind: 'door', at: [8, 0, 3.5], dir: [-1, 0, 0], w: 1.25, h: 2.35 }],
     spots: { player: [[5.6, 0, 2.6]], table: TABLE, bench: [BENCH[0], 0, 4.4, 0], sleigh: [-4.9, 0, 0, PI / 2], shelf: [-4.55, 0, -4.7, PI], letters: [4.4, 0, 4.6], chair: [3.3, .62, -3.5, PI + .9] },
     inside: { hero: [4.4, 1.9, -PI / 2], eyes: [{ name: 'HOME', at: [7.3, 2.6, 1.6], look: [-3, 1.5, -.5] }, { name: 'THE MAP TABLE', at: [4.2, 2.3, .55], look: [.9, .95, .55] }, { name: 'THE DOORS', at: [-.6, 2.5, 2.9], look: [-7, 1.6, -.6] }, { name: 'THE BENCH', at: [1.2, 2.1, 2.0], look: [-2, 1.5, 6.2] }, { name: 'THE FIRE', at: [2.0, 2.0, -1.2], look: [.6, 1.6, -6] }, { name: 'THE SHELF', at: [-3.6, 1.9, -2.6], look: [-4.6, 1.7, -6.3] }] } });
-  api.root.add(V.root, sl.root); function at3(q) { return [TABLE[0] + q.pivot[0], q.pivot[1], TABLE[2] + q.pivot[2]]; }
+  api.root.add(V.root, sl.root); try { api.light(sl.root); } catch (e) { console.warn('[workshop] sleigh light', e); } function at3(q) { return [TABLE[0] + q.pivot[0], q.pivot[1], TABLE[2] + q.pivot[2]]; }
   /* the fireplace's cheeks, and nobody walks out of the big doors */
   api.solids.push({ min: [-2.3, 0, -6.5], max: [-1.15, 7, -5.4] }, { min: [1.15, 0, -6.5], max: [2.3, 7, -5.4] }, { min: [-8.6, 0, -3.1], max: [-8, 5, 3.1] }, { min: [-8, 0, -1.55], max: [SLED.x + 2.55, 1.9, 1.55] });
   Object.defineProperties(api, Object.getOwnPropertyDescriptors({ games: GAMES, marks: GAMES.map((id, i) => ({ id, at: [TABLE[0] + marks[i].pivot[0] + .9, 0, TABLE[2] + marks[i].pivot[2] * 1.5] })),

@@ -24,7 +24,6 @@ function pntList() { const L = [], S = STREETM, P = PNT, put = (o, k, v) => { if
   for (const w in S) for (const [k, c] of [['lip', P.lip], ['edge', P.edge], ['dash', P.dash], ['zebra', P.zebra], ['tubeP', P.tubeA], ['tubeC', P.tubeB]]) if (S[w][k]) vec(S[w][k].color, c);
   if (LCR.holo) { vec(LCR.holo.uniforms.uHa.value, P.holoA); vec(LCR.holo.uniforms.uHb.value, P.holoB); }
   /* the jump ramps: boards with red arrows */
-  if (JK.mat && PNT.wood) { put(JK.mat, 'map', PNT.wood); vec(JK.mat.color, [1, .86, .78]); vec(JK.haz.color, [.5, .035, .03]); }
   if (SNOWU.p) { L.push([SNOWU.p, 'arr', P.snow.slice(0, 4)], [SNOWU.c, 'arr', P.snow.slice(4)]); }
   return L; }
 const pntGet = (o, k) => k === 'vec' ? o.toArray() : k === 'arr' ? Array.from(o) : o[k];

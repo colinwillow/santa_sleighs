@@ -64,8 +64,7 @@ async function wuPlay2(ax, az, frame, wait) { if (!WU2.on) return; const t0 = pe
     for (const c of sh) c.visible = false; for (const c of cu) c.frustumCulled = true; };
   WU2.st = []; const combo0 = { n: COMBO.n, t: COMBO.t, best: COMBO.best }, motes0 = POWER.motes.length, volts0 = LOOT.volts, d0 = drops.length, c0 = CORES.length;
   T('freighter', () => { if (typeof sfBuild === 'function') sfBuild(); });
-  const K = T('kasa', () => spawnKasa(ax + 4, az + 4)), G = T('mech', () => addGolem(ax - 4, az + 4, 0)), W = T('wasp', () => spawnWasp(ax - 8, az + 6)), F = T('flyer', () => spawnFlyer(ax + 8, az + 6));
-  const S = T('walker', () => hiveBuild({ id: 'wu2w', kind: 'golem', style: 'walker', face: 0, beacon: [ax + 14, 0, az + 14], hubs: [], chunk: 'wu2' }));
+  const G = T('mech', () => addGolem(ax - 4, az + 4, 0));
   T('mech batch', () => { if (MBAT.on && mbatBuild()) for (const k in MBAT.I) { const I = MBAT.I[k]; I.count = 1; I.setMatrixAt(0, new THREE.Matrix4().makeTranslation(ax - 4, y0, az + 4)); I.visible = true; WU2.mb = (WU2.mb || []).concat(I); } });
   T('loot', () => { let i = 0; const at = () => V(ax - 6 + (i++ % 4) * 1.5, y0, az - 6 - Math.floor(i / 4) * 1.5);
     lootDrop('volts', at()); lootDrop('health', at()); lootDrop('ammo', at(), 'rifle'); for (const g of ['rifle', 'mg', 'shotgun', 'rpg']) T('loot ' + g, () => lootDrop('weapon', at(), g));
@@ -87,16 +86,15 @@ async function wuPlay2(ax, az, frame, wait) { if (!WU2.on) return; const t0 = pe
      per material. Every skinned material in the scene, patched as play has it, is drawn once more on a plain box here. */
   T('skin twins', () => { const box = new THREE.BoxGeometry(.1, .1, .1), seen = new Set(), L = []; scene.traverse(o => { if (o.isSkinnedMesh) for (const m of [].concat(o.material)) if (m && !seen.has(m) && !m.isMeshBasicMaterial && !m.isShaderMaterial && !/skinning_vertex/.test(String(m.onBeforeCompile))) {   /* (2096) not the unlit / skin-only patches (12e's shield: objectNormal exists only when skinned) */ seen.add(m); const p = new THREE.Mesh(box, m); p.position.set(ax, y0, az); L.push(p); } });
     for (const p of L) scene.add(p); try { warm(); } finally { for (const p of L) scene.remove(p); box.dispose(); } WU2.twins = L.length; });
-  WU2.st.push('kasa ' + !!(K && K.alive) + ' mech ' + !!(G && G.mech));
-  T('kasa kill', () => { if (K && K.alive) kasaHurt(K, 999, V(0, 0, 1)); }); T('mech kill', () => { if (G && G.alive) hurtGolem(G, 999, V(0, 0, 1)); }); T('wasp kill', () => { if (W && W.alive !== false) waspDie(W, V(0, 1, 0)); }); T('flyer kill', () => { if (F && F.alive) flyerDie(F, V(0, 1, 0), 'shot'); }); T('core', () => dropCore(V(ax, y0 + 1, az - 9)));
-  await frame(); await frame(); T('warm3', () => warm()); await wait(500); T('warm4', () => warm()); await frame(); WU2.st.push('kasa dead ' + !!(K && !K.alive));
+  WU2.st.push('mech ' + !!(G && G.mech));
+  T('mech kill', () => { if (G && G.alive) hurtGolem(G, 999, V(0, 0, 1)); }); T('core', () => dropCore(V(ax, y0 + 1, az - 9)));
+  await frame(); await frame(); T('warm3', () => warm()); await wait(500); T('warm4', () => warm()); await frame();
   /* every trace gone: the hive, the drops, the jet pickup, the combo / volts / motes the kills gave */
   /* (Dec 16) the programs of everything this rehearsal made are HELD before it frees them (the core, the pieces, the hive): PROGRAM KEEP only holds from the
      loader's fade, so freeing them here destroyed them (the desktop hitch log: the drop core compiled again on the first kill) */
   T('hold', () => { if (!PKEEP.on) return; const P = renderer.properties, held = new Set(); for (const o of own()) o.traverse(c => { for (const m of c.material ? [].concat(c.material) : []) { const pr = m && P.get(m); if (pr && pr.programs) for (const p of pr.programs.values()) held.add(p); } });
     for (const p of held) if (p && !p._pkeep) { p._pkeep = 1; p.usedTimes++; PKEEP.kept++; } WU2.held = held.size; });
   T('chunks let go', () => { for (const ch of WU2.ch || []) ch.keepT = 0; });
-  T('walker free', () => { if (S) hiveChunkUnload({ hive: S }); });
   T('mech batch reset', () => { for (const I of WU2.mb || []) { I.count = 0; I.visible = false; } WU2.mb = null; });
   T('core free', () => { for (const C of CORES.splice(c0)) dropFree(C.g, C.beam, C.floor); });
   T('drops free', () => { for (const D of drops.splice(d0)) if (D.m && D.m.parent) D.m.parent.remove(D.m); });

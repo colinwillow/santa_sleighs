@@ -171,7 +171,7 @@ setTimeout(() => { if (typeof perfRow !== 'function') return; const b = document
   if (window.JAX) Object.assign(window.JAX, { IDLED, SELDANCE, DANCES, DAMT, DSPD, DFEET, DARM, GCLR, DHEAD, DGUN, GUNUP, ensureDanceAct: (n, k) => ensureDanceAct(RECS[charId], n, k) }); }, 0);
 function jigCue(why) { if (!JIG.on || selecting) return; JIG.want = clock; JIG.why = why; }
 function jigThreat() { const P = player, r2 = JIG.safeR * JIG.safeR, near = p => p && (p.x - P.pos.x) ** 2 + (p.y - P.pos.y) ** 2 + (p.z - P.pos.z) ** 2 < r2;
-  const lists = [typeof golems !== 'undefined' && golems, typeof robots !== 'undefined' && robots, typeof wasps !== 'undefined' && wasps];
+  const lists = [typeof golems !== 'undefined' && golems, typeof robots !== 'undefined' && robots];
   for (const L of lists) if (L) for (const e of L) if (e && e.alive !== false && !(e.dead) && near(e.pos || (e.g && e.g.position) || (e.mesh && e.mesh.position))) return true;
   if (typeof centis !== 'undefined') for (const C of centis) if (C.alive && C.trail && C.trail[0] && near(C.trail[0].p)) return true;
   return false; }
@@ -1247,26 +1247,10 @@ function robotShot(then) { if (TGA.dead) { then(); return; } MSHOT.busy = true; 
 // bob, a slow sway toward the camera, the arms swinging a little, a cyan eye light that flickers. Shot: every part flies apart (spin, gravity), a flash, a shock
 // ring, sparks; it flies back in TGA.back s later. The drawing stays as the fallback until the model is in.
 const TBOT = { root: null, ok: false, parts: [], back: -1.2, /* (867, his: 'the arm hyperextends, reaching BACK -- aiming UP and FORWARD'): in FRONT of her (toward the camera), was .7 m behind */ h: .6, eye: new THREE.Vector3(), t: 0, light: null, fx: [], blowT: -1, inT: -1, ctr: new THREE.Vector3() };
-function tbotLoad() { if (TBOT.loading) return; TBOT.loading = true; tbotStep('title robot load'); toyFlier('flyer', g => { tbotStep('title robot build'); g.scene.updateMatrixWorld(true); const root = new THREE.Group(), body = new THREE.Group(); root.add(body); let mat = null;
-    const bb = new THREE.Box3().setFromObject(g.scene), c = bb.getCenter(new THREE.Vector3()); TBOT.hRaw = bb.max.y - bb.min.y;
-    g.scene.traverse(o => { if (!o.isMesh) return; if (!mat) { mat = o.material.clone(); g.ours(mat); } const geo = o.geometry.clone().applyMatrix4(o.matrixWorld).translate(-c.x, -c.y, -c.z); geo.computeBoundingBox();
-      const pc = geo.boundingBox.getCenter(new THREE.Vector3()); geo.translate(-pc.x, -pc.y, -pc.z); const m = new THREE.Mesh(geo, mat); m.position.copy(pc); body.add(m);
-      TBOT.parts.push({ m, rest: pc.clone(), v: new THREE.Vector3(), w: new THREE.Vector3(), arm: /tripo_part_[13568]$/.test(o.name) ? (/[138]$/.test(o.name) ? -1 : 1) : 0 }); });
-    const L = new THREE.PointLight(0x5ff8ff, 0, .9, 2); L.position.set(0, .05, .62); body.add(L); TBOT.light = L; // the eyes' glow on the shell
-    root.visible = false; stage.add(root); TBOT.root = root; TBOT.body = body; TBOT.ok = true; setTimeout(() => { try { tbotPool(); } catch (e) {} }, 400); /* (1195) its blast pool, compiled while idle */ if (SBOT.el) SBOT.el.style.visibility = 'hidden';
-  }, e => { console.warn('title robot', e); TBOT.loading = false; }); }
-/* (1853) TITLE ROBOT 3D on phones: OFF by default (LOW / SAFE) -- the one title piece on in every title death (1826 / 1833 LOW + SAFE / 1852 LOW) and off in the run that
-   survived (1852 SAFE); its 2D drawing stays. Perf TITLE: TITLE ROBOT 3D ON / OFF (santa.tbot3d) */
-/* (SANTA b118, his: the title's floating robot is Cyanide's) TITLE ROBOT HIDDEN (default): no 3-D title robot, no 2-D #selbot drawing, and START goes on
-   without shooting it. Perf TITLE: TITLE ROBOT HIDDEN / SHOWN (santa.tbothide, a reload). */
-const TBOTHIDE = { on: (() => { try { return localStorage.getItem('santa.tbothide') !== '0'; } catch (e) { return true; } })() };
-{ const st = document.createElement('style'); st.textContent = 'body.tbothide #selbot { display: none !important; }'; document.head.appendChild(st); document.body.classList.toggle('tbothide', TBOTHIDE.on); }
-setTimeout(() => { if (typeof perfRow !== 'function') return; const b = document.createElement('button'), l = () => b.textContent = 'TITLE ROBOT: ' + (TBOTHIDE.on ? 'HIDDEN (Cyanide\'s)' : 'SHOWN') + ' -- reload'; l();
-  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); TBOTHIDE.on = !TBOTHIDE.on; try { localStorage.setItem('santa.tbothide', TBOTHIDE.on ? '1' : '0'); } catch (er) {} l(); }); perfRow('TITLE', b); }, 0);
-const TBOT3D = { on: (() => { try { const v = localStorage.getItem('santa.tbot3d'); if (v === 'ON') return true; if (v === 'OFF') return false; } catch (e) {} return !SAFEBOOT.hard; })() && !TBOTHIDE.on }; /* (1855, step 1 back from the 1854 stopgap) ON again on phones; off after a real crash */
+function tbotLoad() { }   /* (Dec 24) there is no title robot any more */
+const TBOTHIDE = { on: true }, TBOT3D = { on: false };
+document.body.classList.add('tbothide'); { const st = document.createElement('style'); st.textContent = 'body.tbothide #selbot { display: none !important; }'; document.head.appendChild(st); }
 function tbotStep(n) { try { if (selecting && !(typeof PLOAD !== 'undefined' && PLOAD.on) && (!BBSTEP.s || /^title/.test(BBSTEP.s))) { bbStep(n); clearTimeout(tbotStep.t); tbotStep.t = setTimeout(() => { if (BBSTEP.s === n) bbStep(''); }, 4000); } } catch (e) {} } /* (1855) the black box names the robot's phases */
-setTimeout(() => { if (typeof perfRow !== 'function') return; const b = document.createElement('button'), l = () => b.textContent = 'TITLE ROBOT 3D: ' + (TBOT3D.on ? 'ON' : 'OFF (the 2D drawing)') + ' -- reload'; l();
-  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); TBOT3D.on = !TBOT3D.on; try { localStorage.setItem('santa.tbot3d', TBOT3D.on ? 'ON' : 'OFF'); } catch (er) {} l(); }); perfRow('TITLE', b); }, 0);
 function tbotTick(dt) { if (!selecting) return; if (!TBOT.root) { if (!SAFEBOOT.hard && TBOT3D.on) tbotLoad(); return; } /* (1837) SAFE MODE: no title robot (its GLB parse, pool, light); (1853) phones: opt-in */ const R = TBOT.root, c = SBOT.cur; TBOT.t += dt; if (!c || !model) { R.visible = false; return; }
   // the drawing's spot: its centre cast onto a plane TBOT.back m behind her; sized to the drawing's height there
   const x = c[0] + c[2] / 2, y = c[1] + c[2] * 520 / 479 * .5, hpx = c[2] * 520 / 479; _tgRcX.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1), camera);
@@ -2280,7 +2264,7 @@ const PSEC = { names: ['TITLE', 'LOOK', 'COLOUR', 'COSMETICS', 'GRID', 'PERFORMA
   keys: { shadow: 'PERFORMANCE', res: 'PERFORMANCE', fcap: 'PERFORMANCE', bloomres: 'PERFORMANCE', gi: 'PERFORMANCE', bench: 'PERFORMANCE', drawrep: 'PERFORMANCE', look: 'LOOK', tune: 'LOOK',
     melee: 'PLAYER & MOVES', smash: 'PLAYER & MOVES', flourish: 'PLAYER & MOVES', slidetk: 'PLAYER & MOVES', slidedir: 'PLAYER & MOVES', airdodge: 'PLAYER & MOVES', saber: 'PLAYER & MOVES', melexit: 'PLAYER & MOVES', bspd: 'PLAYER & MOVES' },
   rules: [['AUDIO', /SOUND/], ['ONLINE', /^ONLINE/], ['GRID', /^(GRID|NEON BOARD|AIR STRENGTH|REVEAL RADIUS|COMBO WARP|WARP)/], ['LOOK', /^(TITLE CAM|HERO HUE|SKY|GROUND|ACCENT|TIME|GLOW|TOON|LOOK|AA\b)/],
-    ['PERFORMANCE', /^(PHYSICS|RES\b|SHADOWS|FRAME CAP|BLOOM|GI\b|TEST|DRAW REPORT|VOXEL|FPS)/], ['ENEMIES & BOTS', /^(ENEMIES|GOD MODE|CENTIPEDE|BOT|HIT MARKER|DMG NUMBERS|WASP|HIVE)/],
+    ['PERFORMANCE', /^(PHYSICS|RES\b|SHADOWS|FRAME CAP|BLOOM|GI\b|TEST|DRAW REPORT|VOXEL|FPS)/], ['ENEMIES & BOTS', /^(ENEMIES|GOD MODE|CENTIPEDE|BOT|HIT MARKER|DMG NUMBERS|SNOW|TOYS)/],
     ['PLAYER & MOVES', /^(GREN|PICKUP|LOADOUT|CUBE FLOAT|SWAP|SLIDE TACKLE|AIR DODGE|ARM SABER|MELEE|BULLET SPEED|GRIP|DUAL|WALL)/], ['DEBUG', /^(WHAT IS THIS|NOW TAP|LOOT TEST|TELEPORT|CAM NaN)/]] };
 PSEC.titleRe = /^(TITLE|SELECT|MENU|RING|HERO VARIANTS|LOAD ART|SIGIL)/;
 function psecSave() { try { localStorage.setItem('santa.perfsec', JSON.stringify(PSEC.st)); } catch (e) {} }

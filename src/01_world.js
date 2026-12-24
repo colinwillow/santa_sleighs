@@ -168,11 +168,7 @@ function addStatic(cx, cy, cz, sx, sy, sz, color = 0xb0aaa0, kind = 'stone') {
 const HUB = { x: 0, z: 0, R: 10.5, ave: 110, aveIn: 11, loopR: 55, pads: 13.5, pull: 10 }; // (build 619) pull: the N + E arms come 10 m in (the plaza's edge -> an arm ~34 m, like the Gate's)
 // SLICE 1, THE ARCH GATE (slice_arch.js, built from kit.js): its skin is merged meshes, its colliders plain boxes in STATIC (no mesh)
 const SL = buildSlice(); scene.add(SL.group);
-// (build 607) THE HUB's JUMP PADS: four of the kit's pads on the plaza's diagonals at the dais's foot -- SLICE.padV throws her up through the arrival
-// platform's one-way underside (03d) and onto it
-for (let q = 0; q < 4; q++) { const a = Math.PI / 4 + q * Math.PI / 2, x = HUB.x + Math.cos(a) * HUB.pads, z = HUB.z + Math.sin(a) * HUB.pads, g = kitBuild('pad');
-  g.position.set(x, 0, z); g.rotation.y = -a; (SL.hubPads || (SL.hubPads = [])).push(g); g.traverse(c => { if (c.isMesh) c.castShadow = c.receiveShadow = true; }); scene.add(g);
-  SL.pads.push({ x0: x - .5, x1: x + .5, z0: z - .5, z1: z + .5, top: .22 }); STATIC.push({ min: new THREE.Vector3(x - .5, 0, z - .5), max: new THREE.Vector3(x + .5, .22, z + .5), m: null, surf: 'metal' }); }
+SL.hubPads = [];
 { const T = SL.tick; SL.tick = (t, dt) => { T(t, dt); for (const g of SL.hubPads) kitTick(g, t, dt); padInst(); slMirror(); }; }
 /* (optimization pass) THE GATE'S PROPS AS INSTANCES: the slice's live pieces (8 crates, 2 stacks, 2 tanks, 6 banners, 3 lanterns, 2 vents, 2 glass pipes)
    were ~75 draws, one per part per piece. Pieces of the same kit + scale share one InstancedMesh per part; every frame each instance copies its source
@@ -1346,7 +1342,7 @@ function unloadChunk(ch) { const g = unloadChunkG(ch); while (!g.next().done); }
    unloaded (scene.remove only): headless, 75 s at 25 m/s, +180 geometries / +34 textures over a fresh load at the stop. Now, at the end of each unload, the
    top-level objects it removed that one of those builders made give back every geometry / texture no object still in the scene uses -- and never one made at
    module load (the shared kit tables: HWG.box & co. keep their GPU copy, no re-upload churn). Perf PERFORMANCE: CHUNK FREE. */
-const CFREE = { on: (() => { try { return localStorage.getItem('santa.cfree') !== '0'; } catch (e) { return true; } })(), g0: 0, t0: 0, geo: 0, tex: 0, by: /hubMake|hiveBeaconMake|hiveWalkerMake|walkerPlinth|hiveFlyerMake|hiveBuild|addJetPickup|lootDrop|hvMerge|hvRootMerge/ };
+const CFREE = { on: (() => { try { return localStorage.getItem('santa.cfree') !== '0'; } catch (e) { return true; } })(), g0: 0, t0: 0, geo: 0, tex: 0, by: /addJetPickup|lootDrop/ };
 function chunkFree(before) { const gone = []; for (const o of before) if (!o.parent && CFREE.by.test(o.userData._by || '')) gone.push(o); if (!gone.length) return;
   const G = new Set(), T = new Set(), mt = m => { for (const k of ['map', 'emissiveMap', 'normalMap', 'alphaMap', 'roughnessMap', 'metalnessMap', 'aoMap']) if (m[k] && m[k].isTexture) T.add(m[k]); };
   for (const r of gone) r.traverse(o => { if (o.isSkinnedMesh) return; if (o.geometry && o.geometry.id > CFREE.g0) G.add(o.geometry); for (const m of [].concat(o.material || [])) if (m) mt(m); });
@@ -1367,7 +1363,7 @@ function* unloadChunkG(ch) { if (typeof CHSTG !== 'undefined' && CHSTG.g && CHST
   for (const J of ch.pickups) { scene.remove(J.m); scene.remove(J.ring); try { skelFree(J.m); } catch (e) {} /* (2007) its skinned jetpack's BONE TEXTURE (an 8x8 data texture each: +36 after one run) */ const i = jetPickups.indexOf(J); if (i >= 0) jetPickups.splice(i, 1); }
   for (const m of ch.decor) { scene.remove(m); m.geometry?.dispose(); }
   if (ch.lot) glotSet(ch.lot[0], ch.lot[1], 0); // (build 332) its painted lot goes with it
-  hiveChunkUnload(ch); /* (build 553) its hive sector (05d) */ try { jkUnload(ch); } catch (e) {} /* (1999) its jump-kit ramps (05m) */ try { qpUnload(ch); } catch (e) {} /* (2020) its vert walls (05z) */
+  
   for (const st of ch.hw || []) { const i = STATIC.indexOf(st); if (i >= 0) STATIC.splice(i, 1); } // (build 166) the skyway colliders
   for (const L of ch.lamps || []) removeLamp(L);
   if (frBefore) try { chunkFree(frBefore); } catch (e) { console.warn('chunk free', e); }
