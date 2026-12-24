@@ -1,15 +1,17 @@
 // Small things to pick up, wear, shake and read. Texts: texts.js, printed into plates.webp by pages.mjs. How to write one: docs/areas/assets.md
 import { newspaper, letter, matchbook, cassette } from './paper.js'; import { globe, mouse, keys, photo } from './toys.js'; import { sweater, scarf, mitten, hat } from './wear.js'; import { antlers, crown, tin, bottles } from './kitchen.js';
+import { keysLight, mouseLight, globeLight } from './light.js'; import { worn } from '../weapons/worn.js';
+const old = { low: .12, big: .3, chips: 14, dark: .88, dirt: .25, mats: /./, soot: 0 };
 export default {
   title: 'Finds', plates: 'plates.webp',
   items: [
-    { id: 'newspaper', name: 'Crumpled newspaper', tags: ['read'], size: [.36, .1, .28], read: [.46, .644], build: newspaper },
+    { id: 'newspaper', name: 'Crumpled newspaper', tags: ['read'], size: [.46, .08, .38], read: [.46, .644], build: newspaper },
     { id: 'letter', name: 'Wet letter to Santa', tags: ['read'], size: [.3, .03, .2], read: [.24, .33], build: letter },
     { id: 'matchbook', name: 'Matchbook', tags: ['read', 'opens'], size: [.12, .03, .12], read: [.092, .092], build: matchbook },
     { id: 'cassette', name: 'Cassette', tags: ['read', 'music'], size: [.17, .03, .15], read: [.17, .108], build: cassette },
-    { id: 'globe', name: 'Snow globe', tags: ['read', 'shake'], size: [.21, .27, .21], read: [.12, .052], build: P => globe(P) },
-    { id: 'globe_green', name: 'Snow globe, green foot', tags: ['read', 'shake'], size: [.21, .27, .21], read: [.12, .052], build: P => globe(P, { green: 1 }) },
-    { id: 'mouse', name: 'Wind-up mouse', tags: ['toy', 'read'], size: [.12, .14, .28], read: [.06, .07], build: mouse },
+    { id: 'globe', name: 'Snow globe', tags: ['read', 'shake'], size: [.21, .27, .21], read: [.12, .052], build: worn(P => globe(P), old) },
+    { id: 'globe_green', name: 'Snow globe, green foot', tags: ['read', 'shake'], size: [.21, .27, .21], read: [.12, .052], build: worn(P => globe(P, { green: 1 }), old) },
+    { id: 'mouse', name: 'Wind-up mouse', tags: ['toy', 'read'], size: [.12, .14, .28], read: [.06, .07], build: worn(mouse, old) },
     { id: 'keys', name: 'Bunch of keys', tags: ['key', 'read'], size: [.14, .03, .2], read: [.05, .075], build: keys },
     { id: 'photo', name: 'Photo with a scratched face', tags: ['read'], size: [.3, .24, .12], read: [.3, .24], build: photo },
     { id: 'sweater', name: 'Ugly sweater', tags: ['wear', 'read'], size: [.78, .62, .3], read: [.14, .042], build: sweater },
@@ -21,5 +23,10 @@ export default {
     { id: 'crown', name: 'Paper crown', tags: ['wear', 'paper'], size: [.24, .17, .24], build: crown },
     { id: 'tin', name: 'Tin of cookies', tags: ['read', 'food'], size: [.32, .3, .42], read: [.17, .17], build: tin },
     { id: 'bottles', name: 'Milk bottles', tags: ['read', 'food'], size: [.3, .34, .16], read: [.124, .124], build: bottles },
+    // for lying on the ground, far away or many at once. of = what to load when he picks it up
+    { id: 'keys_light', of: 'keys', name: 'Bunch of keys, light', tags: ['light'], size: [.14, .03, .2], build: keysLight },
+    { id: 'mouse_light', of: 'mouse', name: 'Wind-up mouse, light', tags: ['light'], size: [.12, .14, .28], build: mouseLight },
+    { id: 'globe_light', of: 'globe', name: 'Snow globe, light', tags: ['light'], size: [.21, .27, .21], build: globeLight },
+    { id: 'globe_green_light', of: 'globe_green', name: 'Snow globe, green foot, light', tags: ['light'], size: [.21, .27, .21], build: P => globeLight(P, { green: 1 }) },
   ],
 };

@@ -17,7 +17,7 @@ export function bomb(P, o = {}) {
   rod(r, 0, .16, .0, .025, .05, { c: C.brass, t: 'metal' }, 12); const k = P.part('key', { at: [0, .16, .02], parent: 'right', mat: 'metal', hp: 2 }); key(k, .17);
   // lid with the bow on a spring
   const L = P.part('lid', { at: [0, H - .045, 0], parent: 'base', mat: 'wood', hp: 5 }), s = S + .016; L.box(-s, s, 0, .075, -s, s, { ...card, ink }); L.quad([-s, .0762, s], [s, .0762, s], [s, .0762, -s], [-s, .0762, -s], W); for (const a of [0, 1, 2, 3]) { L.push(0, 0, 0, a * Math.PI / 2); L.quad([-s, 0, s + .001], [s, 0, s + .001], [s, .075, s + .001], [-s, .075, s + .001], o.plain ? W : pl('wrap', { uv: [0, .1, 1, .3] })); L.box(-.041, .041, -.002, .081, s - .002, s + .005, { c: rib, t: 'cloth', ink: .004 }); L.box(-.041, .041, .076, .081, 0, s, { c: rib, t: 'cloth', ink: .003 }); L.pop(); }
-  const w = P.part('bow', { at: [0, .085, 0], parent: 'lid', mat: 'cloth', hp: 1 }); w.push(0, .035, .02, 0, -.3); bow(w, .225, { c: rib }, false); w.pop(); for (const q of [-1, 1]) strap(w, [[0, .02, .02], [q * .07, .02, .07], [q * .11, -.0, .13], [q * .14, .012, .19]], .055, .008, { c: rib }, [.8, 0, -q * .6]);
+  const w = P.part('bow', { at: [0, .085, 0], parent: 'lid', mat: 'cloth', hp: 1 }); w.push(0, .035, .02, 0, -.3); bow(w, .225, { c: rib, fine: 11 }, false); w.pop(); for (const q of [-1, 1]) strap(w, [[0, .02, .02], [q * .07, .02, .07], [q * .11, -.0, .13], [q * .14, .012, .19]], .055, .008, { c: rib }, [.8, 0, -q * .6]);
   P.box(-S, S, 0, .4, -S, S); P.spot('grip', [0, .2, 0]); P.spot('second', [-S, .16, 0]); P.spot('muzzle', [0, .3, 0]); P.spot('strapA', [0, .4, -.1]);
   let wind = 0;
   return { acts: {

@@ -21,8 +21,8 @@ export function skirt(B, q, m, far, c, ink) {
 }
 // a heavy pillow of snow lying on one fan: middle at angle a, t; half as wide as w (radians), half as long as l (t)
 export function pillow(S, q, a, t, w, l, h, R, far) {
-  const n = far ? 7 : 12, rings = far ? [1] : [.62, 1], p = [q.at(a, t, 0, h)], id = [], o = R() * 6;
-  for (const g of rings) for (let i = 0; i < n; i++) { const u = i / n * TAU, e = 1 + (g === 1 ? .1 * Math.sin(u * 4 + o) + .04 * Math.sin(u * 7 + o * 2) : 0), f = Math.cos(u); p.push(q.at(a + Math.sin(u) * g * e * w * (.86 + .14 * f), clamp(t + f * g * e * l, .02, .97), 0, g === 1 ? -.012 * h : h * .82)); }
+  const n = far ? 13 : 12, rings = far ? [1] : [.62, 1], p = [q.at(a, t, 0, h)], id = [], o = R() * 6;
+  for (const g of rings) for (let i = 0; i < n; i++) { const u = i / n * TAU, e = far ? (i % 2 ? 1.12 : .82) + .12 * Math.sin(i * 2.3 + o) : 1 + (g === 1 ? .1 * Math.sin(u * 4 + o) + .04 * Math.sin(u * 7 + o * 2) : 0), f = Math.cos(u); p.push(q.at(a + Math.sin(u) * g * e * w * (.86 + .14 * f), clamp(t + f * g * e * l, .02, .97), 0, g === 1 ? -.012 * h : h * .82)); }
   for (let i = 0; i < n; i++) { const e = (i + 1) % n; id.push(0, 1 + e, 1 + i); if (!far) id.push(1 + i, 1 + e, 1 + n + i, 1 + e, 1 + n + e, 1 + n + i); }
   const n0 = S.solid.n.length; S.add(geo(p, id), { c: SNOW, snow: 1, ink: 0, gloss: .75 }); litUp(S, n0, .35);
 }

@@ -1,4 +1,4 @@
-"""Painted plates for the home set. python3 assets/home/plates.py OUTDIR [name ...] paints the named ones with the picture tool into OUTDIR, then packs plates.webp (2048 x 2048). What is not in OUTDIR comes from drawn.py, or stays as it is."""
+"""Painted plates for the home set. python3 assets/home/plates.py OUTDIR [name ...] paints the named ones with the picture tool into OUTDIR, then packs plates.webp (2048 x 2048). A named one that is only in drawn.py is drawn from there; everything not named stays as it is."""
 import os,sys,json,subprocess,base64,time,concurrent.futures as cf
 import numpy as np
 import drawn
@@ -62,7 +62,7 @@ A=dict(wall=(0,0,512,512),rug=(512,0,768,512),win=(1280,0,512,512),crochet=(1792
  town=(0,1024,384,256),ship=(384,1024,256,256),deer=(640,1024,384,256),test=(1024,1024,256,256),sn1=(1280,1024,256,256),sn2=(1536,1024,256,256),sn3=(1792,1024,256,256),
  st1=(0,1280,128,256),st2=(128,1280,128,256),st3=(256,1280,128,256),wr1=(384,1280,256,256),wr2=(640,1280,256,256),wr3=(896,1280,256,256),wr4=(1152,1280,256,256),radio=(1408,1280,320,256),recf=(1728,1280,320,256),
  books=(0,1536,512,128),recs=(0,1664,512,128),clock=(512,1536,256,256),wall2=(768,1536,256,256),mag1=(1024,1536,192,256),mag2=(1216,1536,192,256),ph1=(1408,1536,128,128),ph2=(1408,1664,128,128),ph3=(1536,1536,128,128),dial=(1536,1664,128,128),label=(1664,1536,128,128),cookie=(1664,1664,128,128),must=(1792,1536,256,256),
- cal=(0,1792,192,256),games=(192,1792,320,256),red=(512,1792,256,256),draw=(768,1792,192,256),crack=(960,1792,256,256),round=(1216,1792,256,256),cow=(1472,1792,128,128),olive=(1600,1792,256,256))
+ cal=(0,1792,192,256),games=(192,1792,320,256),red=(512,1792,256,256),draw=(768,1792,192,256),crack=(960,1792,256,256),round=(1216,1792,256,256),cow=(1472,1792,128,128),olive=(1600,1792,256,256),stars=(1856,1792,192,128),quilt=(1856,1920,192,128),dear=(1472,1920,128,128))
 def go(k):
     p=f'{OUT}/{k}.png';size,t=G[k];e=''
     if os.path.exists(p): return k,'there'
@@ -76,16 +76,17 @@ def go(k):
         open(p,'wb').write(d);return k,m
     return k,'FAIL',e
 with cf.ThreadPoolExecutor(8) as x:
-    for r in x.map(go,sys.argv[2:]):
+    for r in x.map(go,[k for k in sys.argv[2:] if k in G]):
         if r[1]!='there': print(r,flush=True)
 OLD=HERE+'/plates.webp';O=Image.open(OLD).convert('RGBA') if os.path.exists(OLD) else Image.new('RGBA',(2048,2048),(128,128,128,255));R=np.random.default_rng(4)
 for k,(x,y,w,h) in A.items():
+    if k[:2]=='sn' and os.path.exists(OLD): continue
     if k[:2]=='sn':  # television snow: torn little dashes, three pictures that take turns
         a=R.random((64,42));a=np.repeat(np.repeat(a,4,0),6,1)[:256,:252];a=np.pad(a,((0,0),(0,4)),'edge');q=np.repeat(np.repeat(R.random((128,128)),2,0),2,1);m=(a*.55+q*.45)
         c=np.where(m[...,None]>.56,(226,236,226),np.where(m[...,None]>.44,(128,150,146),(34,46,46))).astype('uint8');b=int(R.integers(20,200));c[b:b+14]=(c[b:b+14]*.55+90).astype('uint8');O.paste(Image.fromarray(c),(x,y));continue
     f=f'{OUT}/{k}.png'
     if os.path.exists(f): p=Image.open(f).convert('RGB')
-    elif hasattr(drawn,k): p=getattr(drawn,k)()
+    elif hasattr(drawn,k) and (k in sys.argv[2:] or not os.path.exists(OLD)): p=getattr(drawn,k)()
     else: continue
     if k in CUT:
         a=np.array(p).astype(float);m=np.clip((a.max(-1)-60)/60,0,1) if k=='lace' else np.clip((244-a.min(-1))/40,0,1)
