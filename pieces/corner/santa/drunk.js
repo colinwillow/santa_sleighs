@@ -1,4 +1,4 @@
-// Milk-drunk. The clips play as Mixamo made them, whole body, at an even speed (plain() below): nothing here or in legs.js touches an arm or a leg (Colin, Dec 24: "his arms and his legs are twitching").
+// Milk-drunk. The clips play whole body (arms smoothed and hung clear of his belly once, in clips.py), at an even speed (plain() below): nothing here or in legs.js touches an arm or a leg (Colin, Dec 24: "his arms and his legs are twitching").
 // To compare: ?fix=legs legs.js aims the legs again, ?fix=arms the solved arms and the clock bent to the sober steps, ?fix=1 both, as it was. drunk() below is that older way:
 // 0 to 1, only his body. Speed, direction and planted feet stay as sharp as sober; hips and everything above them sway (how high he carries his hips stays with the legs).
 // ?drunk=0 ... 1 sets one level for everything; without it LEVEL counts.
@@ -28,10 +28,12 @@ export function drunk(mix, clips) {
 // Whole clips: one plays, or two cross over when he starts, stops or speeds up. Never a standing mix of two leg poses, so ?drunk below .5 is sober and the rest is drunk.
 export function plain(mix, clips) {
   const act = {}, w = {}, from = {}; for (const c of clips) if (/^(di\d|dwalk|drun)$/.test(c.name)) { const a = mix.clipAction(c); a.play(); a.setEffectiveWeight(0); a.paused = true; act[c.name] = a; w[c.name] = from[c.name] = 0; }
-  const idles = IDLE.filter(n => act[n]), pick = () => { const o = idles.filter(n => n !== last); return last = o[Math.floor(Math.random() * o.length)]; }, can = idles.length > 1 && act.dwalk && act.drun && (ALL ?? 1) >= .5, D = { on: !!can, info: () => ({ now: cur, rate, e: 0 }), fall() {} }; let cur = idles[0], last = cur, t = 1, len = 1, rate = 1; if (can) w[cur] = 1;
-  const len1 = n => act[n].getClip().duration, to = (n, d) => { if (n === cur) return; for (const k in w) from[k] = w[k]; if (GO[n]) act[n].time = (GO[cur] ? act[cur].time / len1(cur) - GO[cur].left + GO[n].left + 1 : GO[n].left) % 1 * len1(n); else if (w[n] < .01) act[n].time = 0; cur = n; t = 0; len = d; };
+  const idles = IDLE.filter(n => act[n]), pick = () => { const o = idles.filter(n => n !== last); return last = o[Math.floor(Math.random() * o.length)]; }, can = idles.length > 1 && act.dwalk && act.drun && (ALL ?? 1) >= .5, D = { on: !!can, info: () => ({ now: cur, rate, e: 0 }), fall() {} }; let cur = idles[0], last = cur, off = 9, t = 1, len = 1, rate = 1; if (can) w[cur] = 1;
+  const len1 = n => act[n].getClip().duration, to = (n, d) => { if (n === cur) return; for (const k in w) from[k] = w[k]; if (w[n] < .01) act[n].time = !GO[n] ? 0 : (GO[cur] ? act[cur].time / len1(cur) - GO[cur].left + GO[n].left + 1 : GO[n].left) % 1 * len1(n); cur = n; t = 0; len = d; };
+  // to(): a clip that can still be seen is never rewound, or the arms jump
+  // a thumb trembling round the middle asks for walking and standing many times a second: he only stands again after .15 s without a wish
   // share = how much of him is on his feet (not jumping, rolling, sliding); speed = what he does, ask = what the thumb wants, both in m/s
-  D.play = (share, speed, ask, dt) => { if (!can) return; const run = cur === 'drun', want = ask < .15 ? null : Math.max(ask, 0) > (run ? 1.7 : 2.2) ? 'drun' : 'dwalk'; if (want) to(want, FADE.move); else if (GO[cur]) to(pick(), FADE.move); else if (act[cur].time > len1(cur) - FADE.idle - .05) to(pick(), FADE.idle);
+  D.play = (share, speed, ask, dt) => { if (!can) return; const run = cur === 'drun', want = (off = ask < .15 ? off + dt : 0) > .15 ? null : ask < .15 ? cur : Math.max(ask, 0) > (run ? 1.7 : 2.2) ? 'drun' : 'dwalk'; if (want && (GO[want] || off < .001)) to(want, FADE.move); else if (want === null && GO[cur]) to(pick(), FADE.move); else if (act[cur].time > len1(cur) - FADE.idle - .05) to(pick(), FADE.idle);
     const g = GO[cur], r = g ? Math.min(g.max, Math.max(.7, speed / g.v)) : 1; rate += (r - rate) * (1 - Math.exp(-10 * dt)); t = Math.min(1, t + dt / len); const k = t * t * (3 - 2 * t); for (const n in w) { w[n] = from[n] * (1 - k) + (n === cur ? k : 0); if (t >= 1) w[n] = n === cur ? 1 : 0; const a = act[n]; if (w[n] > 0) a.time = GO[n] ? (a.time + dt * (n === cur ? rate : Math.min(rate, GO[n].max))) % len1(n) : Math.min(len1(n) - 1e-3, a.time + dt); a.setEffectiveWeight(w[n] * share); } };
   return D;
 }

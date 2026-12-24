@@ -34,11 +34,17 @@ Sheets: `images/feedback/push/corner/santa_step1.jpg`, `santa_step2.jpg`, `santa
 
 | | upper arm | forearm | thigh | shin |
 |---|---|---|---|---|
-| standing: now / `?fix=1` | 31 / 393 | 36 / 501 | 26 / 21 | 42 / 34 |
+| standing: first round / `?fix=1` | 31 / 393 | 36 / 501 | 26 / 21 | 42 / 34 |
 | walking: now / `?fix=1` | 281 / 737 | 471 / 857 | 199 / 2135 | 434 / 1802 |
 | running: now / `?fix=1` | 507 / 852 | 694 / 1047 | 527 / 2456 | 694 / 2154 |
 
-- Legs: `legs.js`. Arms: the solver in `tools/stocky` (a new answer every frame); keeping only every second frame added a little. The clock bent to the sober steps added nothing measurable. "Now" is close to the clips as they are.
+**Arms, second round** (Colin: "some of the twitching was gone, but his arms were still twitching"; the table above is from before this). Three causes, sheet `santa_arms_out.jpg` (rows: standing before, after, running before, after):
+- **Arms inside his belly.** The clips are made for a slim man; untouched on him, forearm and hand were inside his body for 66 % (Drunk_Idle), 51, 33, 29 (walk) and 20 % (run) of their points, down to 20 cm, so pieces of arm and glove kept popping in and out. No bone measure can see that. Now both arms hang further out by one constant angle per clip (upper arm 11 to 30 degrees, forearm 6 to 11), baked by `clips.py` (`wide()`, `STAY`): 1 to 3 % inside, 7 cm at worst. The same in every frame, so it adds no movement.
+- **A thumb resting near the middle** switched standing and walking 395 times in 10 s (shaky thumb, simulated). Now he only goes back to standing after .15 s without a wish (`off` in `drunk.js`; animation only, the controls are untouched): 1 time. And a clip that is still visible is no longer rewound when it comes back.
+- **One-frame jerks in Mixamo's own clips**, mostly fingers and hands (Drunk_Idle_Variation_1 at .67 s, Drunk_Walk right hand at 2.1 s), smoothed once in `clips.py` (`calm()`, `SOFT`): biggest jump of a hand or finger standing 9.5 to 3.8, walking 19.9 to 5.6 rad/s. The run's left forearm keeps its quick swing (15 to 13).
+- Ruled out: the transfer from Mixamo's figure to him (every arm joint identical), idle changing to idle, frames of 12 to 40 ms. Skin weights, outline and shading were only looked at in the strips, nothing found.
+
+- Legs: `legs.js`. Arms: the solver in `tools/stocky` (a new answer every frame); keeping only every second frame added a little. The clock bent to the sober steps added nothing measurable. "First round" is close to the clips as they are.
 - Nothing was brought back: on the road and the steps his feet sit right without help, on a snow slope one boot sinks in. Do not solve arms or legs per frame again; if hands or feet need help, a small constant offset, measured first.
 
 **Milk-drunk** (Colin, Dec 24: "kinda fun to play with is all the Mixamo drunk animations"): `drunk.js`. `?drunk=0`, `?drunk=0.5`, `?drunk=1` to compare; without it .5 standing and walking, .2 running (`LEVEL`). Only hips and up are drunk; legs, speed and direction stay the same. Sheets: `santa_drunk_clips.jpg` (each clip front and side), `santa_drunk.jpg` (rows: 0, 0.5, 1, then the stumble).

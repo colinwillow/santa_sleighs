@@ -3,10 +3,32 @@ Plain = after `gltf-transform copy`. Every bone turns in the world as it does on
 import sys, os, json, re, numpy as np
 os.environ.setdefault('OPENBLAS_NUM_THREADS', '1'); R0 = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..'); sys.path.insert(0, os.path.join(R0, 'tools/stocky'))
 from solve import *; from multiprocessing import Pool
-SRC, DIR, OUT = sys.argv[1:4]; ARMS = os.environ.get('ARMS') == '1'; JOBS = [(a.split('=')[0], *(a.split('=')[1].split(':') + [''])[:2]) for a in sys.argv[4:]]
+SRC, DIR, OUT = sys.argv[1:4]; ARMS = os.environ.get('ARMS') == '1'; SOFT = float(os.environ.get('SOFT', 1.5)); STAY = float(os.environ.get('STAY', 5)); JOBS = [(a.split('=')[0], *(a.split('=')[1].split(':') + [''])[:2]) for a in sys.argv[4:]]
 LIMB = {'Arm': 'ForeArm', 'ForeArm': 'Hand', 'UpLeg': 'Leg', 'Leg': 'Foot'}
 def start():
-    global g, A; g = Glb(SRC); g.skin(); A = Arms(g, Body(g)) if ARMS else None
+    global g, A; g = Glb(SRC); g.skin(); A = Arms(g, Body(g))
+def calm(L, loop):
+    """Mixamo's own one-frame jerks in arms and fingers, smoothed once, about a frame and a half wide"""
+    for i, n in enumerate(g.names):
+        if re.search('(Left|Right)(Shoulder|Arm|ForeArm|Hand)', n) and n.startswith('mixamorig_'):
+            q = L[:, i].copy()
+            for k in range(1, len(q)):
+                if (q[k] * q[k - 1]).sum() < 0: q[k] = -q[k]
+            if loop == 'loop' and (q[0] * q[-1]).sum() > .999: q = np.concatenate([smooth_t(q[:-1], True, SOFT), q[:1]]); q[-1] = q[0]
+            else: q = smooth_t(q, False, SOFT)
+            L[:, i] = qnorm(q)
+def wide(L, TT):
+    """The clips were made on a slim man. His arms hang further out by ONE angle for the whole clip (upper arm and forearm, each side), the smallest that keeps them out of his belly as well as one angle can. The same in every frame, so it cannot make them jerk."""
+    from scipy.optimize import least_squares
+    k = np.unique(np.linspace(0, len(L) - 1, 40).astype(int)); R, T = L[k], TT[k]; out = {}
+    for S in ('Left', 'Right'):
+        a, f = g.id[S + 'Arm'], g.id[S + 'ForeArm']; pts = np.concatenate([A.pts[S, 'ForeArm'], A.pts[S, 'Hand']]); h = g.id[S + 'Hand']
+        def put(x, R): R = R.copy(); R[:, a] = qmul(rotvec(x[None, :3]), R[:, a]); R[:, f] = qmul(rotvec(x[None, 3:]), R[:, f]); return R
+        def cost(x):
+            Q = put(x, R); WR, WT = g.fk(Q, T); d, _ = A.B.depth(A.B.skinned(pts, WR, WT), WR, WT); u = WT[:, f] - WT[:, a]; v = WT[:, h] - WT[:, f]; c = (u * v).sum(1) / np.linalg.norm(u, axis=1) / np.linalg.norm(v, axis=1); flex = np.degrees(np.arccos(np.clip(c, -1, 1)))
+            return np.concatenate([(np.maximum(0, d + .01) * 10).ravel(), x * STAY, np.maximum(0, flex - 140) * .05])
+        x = least_squares(cost, np.zeros(6), diff_step=1e-2, max_nfev=25).x if STAY else np.zeros(6); L = put(x, L); out[S] = [round(float(np.degrees(np.linalg.norm(x[i:i + 3])))) for i in (0, 3)]
+    return L, out
 def one(job):
     name, f, loop = job; s = Glb(os.path.join(DIR, f + '.glb')); s.S[:] = np.where(s.S < .5, s.S, 1.); cn = next(iter(s.clips())); ts, R, T = s.sample(cn); fps = (len(ts) - 1) / ts[-1]
     if ARMS and len(ts) > 40: k = np.unique(np.r_[np.arange(0, len(ts), 2), len(ts) - 1]); ts, R, T = ts[k], R[k], T[k]
@@ -25,7 +47,8 @@ def one(job):
     # his boots on the ground: the lower ankle never sinks, on average it touches
     def low(): _, wt = g.fk(L, TT); return np.minimum(wt[:, g.id['LeftToeBase'], 1], wt[:, g.id['RightToeBase'], 1]), wt
     lo, _ = low(); toe = min(q0[0, g.id['LeftToeBase'], 1], q0[0, g.id['RightToeBase'], 1]); up = np.array([0, 1., 0]) * (toe - np.percentile(lo, 15)); TT[:, h] += up if g.par[h] < 0 else qrot(qinv(t0[0, g.par[h]]), up)
-    if not ARMS: return name, ts, L, TT, round(float(np.linalg.norm(trav * sc)), 2), {k: v for k, v in rep.items() if v > 12}, f'(arms as Mixamo made them, {fps:.0f} frames a second)'
+    if not ARMS: calm(L, loop); L, out = wide(L, TT)
+    if not ARMS: return name, ts, L, TT, round(float(np.linalg.norm(trav * sc)), 2), {k: v for k, v in rep.items() if v > 12}, f'; arms hang further out by (upper, fore) {out} degrees, {fps:.0f} frames a second'
     Rn, r = solve_clip(g, A, ts, L, TT, {'spine': 22, 'loop': bool(loop)}); return name, ts, Rn, TT, round(float(np.linalg.norm(trav * sc)), 2), {k: v for k, v in rep.items() if v > 12}, r.get('left_cm')
 if __name__ == '__main__':
     start()
