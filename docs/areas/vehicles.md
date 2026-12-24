@@ -135,6 +135,12 @@ Waits (producer, Dec 24). Plan, nothing built: riding on the ground and pushing 
 - The coal cutter is built between frames (`build(rest)`), and its shaders and the sleigh's aim ring are made one a frame beforehand: `vhWarm(...roots)` in 05q_sleigh.js, for anybody who brings something new into play. The coal lumps use the chain's surface and need no shader (`api.lumps(n)`).
 - An empty InstancedMesh is put on layer 0 mask by the game (IM0, 10_update) until it holds something: a test that fills one by hand must set `layers.mask = 1`.
 
+**Newest handover (Dec 24, game paused): at the end of `hud.md`.** The chapter HANDOVER below is the VEHICLES session's own.
+
+## Off and clear of it, solid hills (Dec 24, owner now: THE SACK / HUD session)
+- **Getting off**: `jvHop` in `05q_sleigh.js`. He used to land in the middle of the parked sleigh and the fortress folded open round him and the camera. Now he leaps .6 s to a free place 4.7 m beside it (camera view and houses are weighed, then behind, then ahead). Off in the air = he rides the deck down and leaps when it stands. `wsFort` waits for the leap, and sends him off if he stands inside its reach.
+- **The far hills are solid**: `land.js` `ground(x, z)` = LAYOUT's `drawn` with the corners cached (1 to 2 us a call), used by `suburb.js` in the street's height, `12paa_home.js` joins it with the land beyond. `slpSnow` / `slpLift` (12ph) keep the sleigh and its camera above it at any depth. Flown at 22 m/s over the 53 m hill in the north and out to the west: never under the snow. Firs and cottages out there can still be flown through.
+
 ## HANDOVER (Dec 24, session closed)
 Nothing is half done: all of it is in the live game, nothing is parked as a patch.
 

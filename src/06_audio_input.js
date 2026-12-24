@@ -1221,6 +1221,9 @@ const AIRLOG = [], HUDFWD = new Map(), TDBG = { down: 0, drop: 0, cross: 0, stal
 const HUDSEL = '#minimap, #mappill, .hpill, #railfold, #hudstack, #hud button, #wswap, #time .t, #build, #perf.on button, #cam, #ctrl, #look, #inv, #bombbtn';
 function hudAt(x, y) { for (const el of document.querySelectorAll(HUDSEL)) { const r = el.getBoundingClientRect();
     if (r.width && r.height && x >= r.left - 2 && x <= r.right + 2 && y >= r.top - 2 && y <= r.bottom + 2 && getComputedStyle(el).visibility !== 'hidden') return el; } return null; }
+/* (Dec 24) A SLOW FRAME IS NOT A HOLD, for the two sticks too: the time a thumb touched, moved and lifted is the event's own, not the moment the busy frame got round to it. At 8 fps a tap of 70 ms was
+   read as 300 to 400: longer than a tap may be, so the jump was lost, and swipes with it. A time that makes no sense (another clock) = now */
+const evNow = e => { const n = performance.now(), t = e.timeStamp; return t > n - 3000 && t <= n ? t : n; };
 function onDown(e) {
   audio();
   if (selecting) return;
@@ -1237,7 +1240,7 @@ function onDown(e) {
   const p = pads[side];
   if (p.id !== null) { TDBG.drop++; TDBG.last = 'DROPPED (both sticks busy)'; return; }
   TDBG.down++; TDBG.last = 'stick ' + side + (e.isPrimary ? ' (primary)' : '');
-  p.djDone = false; p.trig = false; p.holdOK = false; p.boots = 0; p.id = e.pointerId; p.ox = e.clientX; p.oy = e.clientY; p.cx = e.clientX; p.cy = e.clientY; p.x = p.y = 0; p.t0 = performance.now(); p.max = 0; p.trav = 0; p.pend = null; p.hist = [{ x: 0, y: 0, t: p.t0 }]; p.outT = 0; p.turnAcc = 0; p.turnT = 0; p.air = !player.grounded;
+  p.djDone = false; p.trig = false; p.holdOK = false; p.boots = 0; p.id = e.pointerId; p.ox = e.clientX; p.oy = e.clientY; p.cx = e.clientX; p.cy = e.clientY; p.x = p.y = 0; p.t0 = evNow(e); p.max = 0; p.trav = 0; p.pend = null; p.hist = [{ x: 0, y: 0, t: p.t0 }]; p.outT = 0; p.turnAcc = 0; p.turnT = 0; p.air = !player.grounded;
   padShow(p); padKnob(p);
   cv.setPointerCapture?.(e.pointerId);
 }
@@ -1251,11 +1254,12 @@ function onMove(e) {
       p.ox += (dx / l) * (l - 1) * PAD_R; p.oy += (dy / l) * (l - 1) * PAD_R; dx /= l; dy /= l; padShow(p);
     }
     p.cx = e.clientX; p.cy = e.clientY; p.x = dx; p.y = dy; if (-dy > FIRE.at) p.trig = true; p.max = Math.max(p.max, Math.hypot(dx, dy)); p.trav = Math.max(p.trav, Math.hypot(dx, dy));
-    const now = performance.now();
-    p.hist.push({ x: dx, y: dy, t: now });
-    while (p.hist.length > 1 && now - p.hist[0].t > FLICK.within * 1000) p.hist.shift();
-    const h0 = p.hist[0], ddx = dx - h0.x, ddy = dy - h0.y;
-    if (Math.hypot(ddx, ddy) > FLICK.at) { p.pend = { x: ddx, y: ddy, t: now }; p.hist = [{ x: dx, y: dy, t: now }]; }
+    /* the points between two frames count too: at 8 fps a whole swipe lies between them */
+    const mid = (e.getCoalescedEvents ? e.getCoalescedEvents() : []).slice(0, -1).map(c => { let x = (c.clientX - p.ox) / PAD_R, y = (c.clientY - p.oy) / PAD_R; const q = Math.max(1, Math.hypot(x, y)); return { x: x / q, y: y / q, t: evNow(c) }; });
+    for (const h of [...mid, { x: dx, y: dy, t: evNow(e) }]) { p.hist.push(h);
+      while (p.hist.length > 1 && h.t - p.hist[0].t > FLICK.within * 1000) p.hist.shift();
+      const h0 = p.hist[0], ddx = h.x - h0.x, ddy = h.y - h0.y;
+      if (Math.hypot(ddx, ddy) > FLICK.at) { p.pend = { x: ddx, y: ddy, t: h.t }; p.hist = [h]; } }
     padKnob(p);
   }
 }
@@ -1267,8 +1271,7 @@ function onUp(e) {
     if (p.air || p.t0 > player.jumpAt - 120) { const d = (performance.now() - p.t0) / 1000; /* (build 632) every press made in the air, for the HOVER DEBUG log (07b hovDbg) */
       AIRLOG.unshift({ txt: side + ' ' + d.toFixed(2) + 's ' + (e.type === 'pointercancel' ? 'CANCELLED ' : '') + 'tr' + p.trav.toFixed(2) + (p.pend ? ' FLICK' : '') + ' latch' + (p.holdOK ? 1 : 0) + ' boots' + (p.boots ? 1 : 0) + ' j' + player.jumps + (player.grounded ? ' landed' : '') + ' -> ' + (p.boots ? 'JET FEET' : p.holdOK ? 'held, boots blocked' : d < HCATCH.tapMax ? 'a tap' : p.trav >= .4 ? 'thumb moved' : p.pend ? 'read as flick' : 'NOT SEEN AS HOLD') }); AIRLOG.length = Math.min(AIRLOG.length, 4); }
     if (e.type === 'pointercancel') { TDBG.cancel = (TDBG.cancel || 0) + 1; p.id = null; p.x = p.y = 0; p.pend = null; p.el.style.display = 'none'; continue; } /* (build 628) a cancelled touch (iOS took it) is never a tap or a flick */
-    const dt = performance.now() - p.t0;
-    const now = performance.now();
+    const now = evNow(e), dt = now - p.t0;
     if (side === 'R' && LI.locked && LI.htf) {} /* (HOLD-TO-FIRE) lifting the locked thumb only stops firing: never a flick / slide / jump */
     else if (side === 'L' && p.pend && now - p.pend.t < FLICK.let * 1000) { input.roll = true; input.rollQ = .15; input.rollDir.set(p.pend.x, -p.pend.y).normalize(); }
     else if (side === 'R' && p.pend && now - p.pend.t < FLICK.let * 1000 && p.pend.y > Math.abs(p.pend.x) && typeof grindAskReach === 'function' && grindAskReach(player)) input.grindAsk = true; /* (2042) a swipe DOWN with a rail in reach = ASK FOR THE GRIND (Roller Girl's rule: 07c) */
