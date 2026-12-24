@@ -1,6 +1,7 @@
 // Houses, built from one box of parts (parts.js). Each house has its own file; opt: wall, door, snow, lights, far, number, inside, split.
 import { WALLS } from './parts.js';
 import { narrow } from './narrow.js';
+import { black } from './black.js';
 import { bungalow } from './bungalow.js';
 import { tower } from './tower.js';
 import { trailer } from './trailer.js';
@@ -21,6 +22,8 @@ export default {
     { id: 'narrow_night', name: 'Narrow, nobody home', tags: ['house'], size: [3.9, 9.4, 5], build: (P, o) => narrow(P, { wall: WALLS.sage, lights: false, snow: 1.4, number: 8, seed: 5, boarded: true, ...o }) },
     { id: 'narrow_far', name: 'Narrow, far away', tags: ['house', 'far'], size: [3.9, 9.4, 5], build: (P, o) => narrow(P, { far: true, ...o }) },
     { id: 'bungalow', name: 'Bungalow with porch', tags: ['house', 'opens', 'chimney Santa fits'], size: [8.2, 7, 9.5], build: bungalow },
+    { id: 'black', name: 'The one that is new', tags: ['house', 'uneasy', 'light', 'notices him'], size: [4.2, 10.4, 5], build: black },
+    { id: 'black_far', name: 'The one that is new, far away', tags: ['house', 'far', 'uneasy'], size: [4.2, 10.4, 5], build: (P, o) => black(P, { far: true, ...o }) },
     { id: 'bungalow_night', name: 'Bungalow, deep snow', tags: ['house'], size: [8.2, 7, 9.5], build: (P, o) => bungalow(P, { wall: WALLS.teal, lights: false, snow: 1.5, number: 29, seed: 8, ...o }) },
     { id: 'bungalow_far', name: 'Bungalow, far away', tags: ['house', 'far'], size: [8.2, 7, 9.5], build: (P, o) => bungalow(P, { far: true, ...o }) },
     { id: 'tower', name: 'Round tower house', tags: ['house', 'opens', 'chimney'], size: [7.5, 10.8, 7], build: tower },
