@@ -1,0 +1,4 @@
+Fonts used to print the pages (not loaded by the game):
+Gochi Hand, Patrick Hand, Rye, Old Standard TT, Playfair Display: SIL Open Font License 1.1
+Special Elite: Apache License 2.0. Reenie Beanie: SIL Open Font License 1.1
+photo.webp: cut from our own reference sheet wear_and_read.jpg; news.webp: a picture of our own street; tin.webp: assets/weapons/plates.py
