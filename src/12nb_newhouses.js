@@ -1,0 +1,165 @@
+// ================================================================ NEW HOUSES (HOUSES worker): the painted breakable houses of pieces/houses (the gingerbread mansion, the red
+// family house, the dark house) standing in the REAL game, on the street behind the spawn. docs/areas/houses.md. OPTIONS > NEW HOUSES (santa.newhouses, on by default).
+// 12n does the breaking (support graph, solver, blasts, shots, melee, co-op events); this part gives those houses: their own painted sheet + toon material (baked lamplight),
+// index lists that hold only the chunks still there (a collapse stays cheap), a far version, a jolt on every hit, the door that gives way, the sleigh ploughing through,
+// and one small message that makes the same parts gone on every phone.
+const NHS = { on: FRX.city && (() => { try { return localStorage.getItem('santa.newhouses') !== '0'; } catch (e) { return true; } })(), T: {}, cur: null, U: null, far: 46, bite: .58, t: 0, placed: [], why: [], skipped: [], q: null, px: FRX.phone ? 256 : 384,
+  /* side of the street, metres south of the spawn, house */
+  lots: [['house_ginger', -1, -20]], x: 17, slide: [0, -2, 2, -4, 4, -6, 6, -9, 9, -12, 12],
+  types: { house_ginger: { dir: 'ginger', sheet: 'sheet_ginger', lamp: 0xffa03c }, house_red: { dir: 'red', sheet: 'sheet_wood', lamp: 0xffa848 }, house_dark: { dir: 'dark', sheet: 'sheet_dark', lamp: 0x5cffa0 } } };
+
+// ---------------------------------------------------------------- loading: glb + json + the painted sheet as one texture array (16..19 drawn here: plain, glow, ice, glass)
+function nhAtlas(url) { const S = NHS.px; return new Promise((res, rej) => { const im = new Image(); im.onerror = () => rej(new Error('no sheet ' + url)); im.onload = () => {
+  const cv = document.createElement('canvas'); cv.width = cv.height = S; const q = im.width / 4, NL = Math.round(im.height / q) * 4 + 4, g = cv.getContext('2d', { willReadFrequently: true }), data = new Uint8Array(S * S * 4 * NL), u = S / 256;
+  let sd = 5; const r = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }; g.imageSmoothingQuality = 'high';
+  for (let i = 0; i < NL; i++) { const k = i < 16 ? i : i - 4;
+    if (i < 16 || i > 19) g.drawImage(im, (i % 4) * q, (k >> 2) * q, q, q, 0, 0, S, S);
+    else { g.fillStyle = i === 19 ? '#3c4a78' : '#ffffff'; g.fillRect(0, 0, S, S);
+      if (i === 16) for (let n = 0; n < 260; n++) { g.strokeStyle = `rgba(${r() < .5 ? '120,110,150' : '255,255,255'},${.05 + r() * .1})`; g.lineWidth = (2 + r() * 9) * u; const x = r() * S, y = r() * S; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (30 + r() * 60) * u, y - (10 + r() * 16) * u); g.stroke(); }
+      if (i === 18) for (let n = 0; n < 60; n++) { g.strokeStyle = `rgba(110,150,225,${.1 + r() * .25})`; g.lineWidth = (2 + r() * 8) * u; const x = r() * S; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, S); g.stroke(); }
+      if (i === 19) for (let n = 0; n < 7; n++) { g.fillStyle = `rgba(190,215,255,${.1 + r() * .25})`; const x = r() * S, w = (10 + r() * 30) * u; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + w, 0); g.lineTo(x + w - S * .4, S); g.lineTo(x - S * .4, S); g.fill(); } }
+    data.set(g.getImageData(0, 0, S, S).data, i * S * S * 4); }
+  const t = new THREE.DataArrayTexture(data, S, S, NL); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = FRX.phone ? 2 : 4; t.needsUpdate = true; res(t); };
+  im.src = url; }); }
+/* Draco hands the triangles back in its own order: put them in chunk order, remember each chunk's run */
+function nhRuns(g, N) { const ix = g.index.array, ch = g.attributes._chunk, n = ix.length, run = new Uint32Array(N + 1), src = new Uint32Array(n);
+  for (let i = 0; i < n; i += 3) run[Math.round(ch.getX(ix[i])) + 1] += 3;
+  for (let i = 0; i < N; i++) run[i + 1] += run[i];
+  const at = run.slice(); for (let i = 0; i < n; i += 3) { const k = Math.round(ch.getX(ix[i])), o = at[k]; at[k] += 3; src[o] = ix[i]; src[o + 1] = ix[i + 1]; src[o + 2] = ix[i + 2]; }
+  g.setIndex(new THREE.BufferAttribute(src, 1)); return run; }
+/* the far version: the same house without its small things (every loose piece whose box is under .9 m across) */
+function nhFar(g) { const P = g.attributes.position, ix = g.index.array, n = P.count, up = new Int32Array(n), seen = new Map(), root = i => { while (up[i] !== i) { up[i] = up[up[i]]; i = up[i]; } return i; };
+  for (let i = 0; i < n; i++) { const k = Math.round(P.getX(i) * 500) + ',' + Math.round(P.getY(i) * 500) + ',' + Math.round(P.getZ(i) * 500), o = seen.get(k); if (o === undefined) { seen.set(k, i); up[i] = i; } else up[i] = o; }
+  for (let i = 0; i < ix.length; i += 3) { const a = root(ix[i]); up[root(ix[i + 1])] = a; up[root(ix[i + 2])] = a; }
+  const B = new Map(); for (let i = 0; i < n; i++) { const r = root(i); let b = B.get(r); if (!b) B.set(r, b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]); const v = [P.getX(i), P.getY(i), P.getZ(i)]; for (let a = 0; a < 3; a++) { b[a] = Math.min(b[a], v[a]); b[a + 3] = Math.max(b[a + 3], v[a]); } }
+  const out = []; for (let i = 0; i < ix.length; i += 3) { const b = B.get(root(ix[i])); if (Math.hypot(b[3] - b[0], b[4] - b[1], b[5] - b[2]) > .9) out.push(ix[i], ix[i + 1], ix[i + 2]); }
+  return new THREE.BufferAttribute(new Uint32Array(out), 1); }
+/* 12n lets weak parts hang only on strong ones and never stand on the ground: a gumdrop on the path, a lamp on a string. What would drop at the first touch gets a footing here */
+function nhFoot(J) { const n = J.big.length, W = i => FRXWEAK[J.parts[J.big[i].p].k], stood = new Set();
+  J.big.forEach((b, i) => { if (b.a && W(i)) stood.add(b.p); }); for (const p of stood) J.parts[p].k = 'found';
+  const up = new Uint8Array(n), q = [], flow = () => { while (q.length) { const i = q.pop(), wi = W(i); for (const j of J.big[i].n) if (!up[j] && (!wi || W(j))) { up[j] = 1; q.push(j); } } };
+  for (let i = 0; i < n; i++) if (J.big[i].a) { up[i] = 1; q.push(i); } flow(); let tied = 0;
+  for (let i = 0; i < n; i++) { if (up[i]) continue; const a = J.big[i]; let bi = -1, bd = 1e9; for (let j = 0; j < n; j++) { if (!up[j] || (W(j) && !W(i))) continue; const b = J.big[j]; let d = 0; for (let k = 0; k < 3; k++) { const g = Math.max(a.c[k] + a.lo[k] - b.c[k] - b.hi[k], b.c[k] + b.lo[k] - a.c[k] - a.hi[k], 0); d += g * g; } if (d < bd) { bd = d; bi = j; } }
+    if (bi < 0) continue; a.n.push(bi); J.big[bi].n.push(i); up[i] = 1; q.push(i); flow(); tied++; } return { stood: stood.size, tied }; }
+async function nhLoad(f) { const D = NHS.types[f], u = './pieces/houses/'; D.st = 'loading';
+  try { const [J, G, A] = await Promise.all([fetch(u + D.dir + '/house.json?v=' + BUILD).then(r => r.json()), new Promise((res, rej) => gltfLoader.load(u + D.dir + '/house.glb?v=' + BUILD, res, undefined, rej)), nhAtlas(u + '_rt/' + D.sheet + '.webp?v=' + BUILD)]);
+    const M = {}; G.scene.traverse(o => { if (o.isMesh) M[o.name] = o.geometry; });
+    for (const p of J.parts) if (p.w && !FRXWEAK[p.k]) p.k = 'pipe';
+    const foot = nhFoot(J);
+    const T = { f, J, G, A, runB: nhRuns(M.big, J.big.length), runS: nhRuns(M.small, J.small.length), ixB: M.big.index, ixS: M.small.index, ixI: M.intact.index, lamp: new THREE.Color(D.lamp), doors: [] };
+    T.ixF = nhFar(M.intact); T.tris = { whole: M.intact.index.count / 3, far: T.ixF.count / 3, big: M.big.index.count / 3, ...foot };
+    NHS.T[f] = T; FRX.types[f] = { J, G }; D.st = 'in'; console.log('[houses] ' + f, JSON.stringify(T.tris)); }
+  catch (e) { D.st = 'failed'; console.warn('[houses] ' + f, e); } }
+
+// ---------------------------------------------------------------- the look: the kit's toon steps, the chunk's pose out of 12n's float texture, the baked lamplight in the colour's alpha
+const NHRAMP = (() => { const t = new THREE.DataTexture(new Uint8Array([62, 66, 72, 84, 128, 150, 156, 164, 206, 226, 232, 236, 244, 252, 255, 255]), 16, 1, THREE.RedFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })();
+const NHG = { uTime: { value: 0 }, uWarm: { value: 1 }, uSelf: { value: .1 } };
+const NHVS = `attribute float _chunk; attribute float _tile; uniform highp sampler2D uPose; uniform int uW; uniform vec4 uHit; uniform vec3 uHitD; flat varying vec3 vT; varying vec2 vU; varying float vW;
+vec3 qrot(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
+void pose(out vec4 P, out vec4 Q) { int i = int(_chunk + .5); ivec2 c = ivec2((i % uW) * 2, i / uW); P = texelFetch(uPose, c, 0); Q = texelFetch(uPose, c + ivec2(1, 0), 0); }
+`;
+function nhVert(s, nrm) { s = NHVS + s;
+  if (nrm) s = s.replace('#include <uv_vertex>', '#include <uv_vertex>\n vec4 pP, pQ; pose(pP, pQ);').replace('#include <beginnormal_vertex>', 'vec3 objectNormal = qrot(pQ, normal);\n').replace('#include <color_vertex>', 'vColor = vec4(color.rgb, 1.); vW = color.a; vT = vec3(_tile - 27., _chunk, pP.w > 5. ? 0. : 1.); vU = uv;');
+  return s.replace('#include <begin_vertex>', (nrm ? '' : 'vec4 pP, pQ; pose(pP, pQ);') + ' vec3 transformed = qrot(pQ, position) * (pP.w > 5. ? pP.w - 10. : pP.w) + pP.xyz; { vec3 hv = transformed - uHit.xyz; transformed += uHitD * (uHit.w * exp(-dot(hv, hv) * .7)); }'); }
+function nhMat(tex, W) { const T = NHS.cur, U = { uPose: { value: tex }, uW: { value: W }, uAtlas: { value: T.A }, uLamp: { value: T.lamp }, ...NHG, ...NHS.U }, m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: NHRAMP }); m.name = 'new house';
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = nhVert(s.vertexShader, true);
+    s.fragmentShader = `precision highp sampler2DArray; uniform sampler2DArray uAtlas; uniform float uWarm, uTime, uSelf; uniform vec3 uLamp; flat varying vec3 vT; varying vec2 vU; varying float vW;\n` + s.fragmentShader
+      .replace('#include <map_fragment>', 'float lay = floor(vT.x + .5); diffuseColor.rgb *= texture(uAtlas, vec3(vU, lay)).rgb;')
+      .replace('#include <emissivemap_fragment>', `{ bool gl = lay == 17., wi = lay == 8. || lay == 9.; float on = vT.z * uWarm;
+        if (gl) { float tw = .72 + .28 * smoothstep(-.35, .35, sin(uTime * 2.1 + vW * 40.)); vec3 q = diffuseColor.rgb; float f = pow(max(0., dot(normalize(normal), normalize(vViewPosition))), 1.6); totalEmissiveRadiance += (q * q * .55 + q * .45 + q * f * .35) * (vW < .003 ? 1. : tw) * (.12 + .88 * on); diffuseColor.rgb *= .35; }
+        else if (wi) { totalEmissiveRadiance += diffuseColor.rgb * diffuseColor.rgb * vec3(2.3, 1.9, 1.6) * on + diffuseColor.rgb * .15; diffuseColor.rgb *= mix(vec3(.35, .42, .7), vec3(.25), on); }
+        else { vec3 a = diffuseColor.rgb; totalEmissiveRadiance += a * (uSelf + (lay == 6. ? .05 : 0.)) + (a * .8 + .06) * uLamp * vW * on; if (lay == 18.) totalEmissiveRadiance += vec3(.12, .17, .3) * (1.2 - abs(dot(normalize(normal), normalize(vViewPosition)))); } }`); };
+  m.customProgramCacheKey = () => 'nh1'; const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  d.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = nhVert(s.vertexShader, false); }; d.customProgramCacheKey = () => 'nh1d'; return { m, d }; }
+
+// ---------------------------------------------------------------- the index lists: only what is still there is drawn
+function nhFill(H, big) { const T = H.nh, M = big ? H.B : H.S, run = big ? T.runB : T.runS, src = (big ? T.ixB : T.ixS).array, A = M.P.a, N = big ? H.nb : H.ns, at = big ? H.nB : H.nS, out = at.array; let n = 0, live = 0;
+  for (let i = 0; i < N; i++) { if (A[i * 8 + 3] === 0 || (big && H.isFar && H.nTiny[i])) continue; live++; const a = run[i], b = run[i + 1]; if (b > a) { out.set(src.subarray(a, b), n); n += b - a; } }
+  at.clearUpdateRanges(); at.addUpdateRange(0, n); at.needsUpdate = true; const g = M.m.geometry;
+  if (big) { g.setDrawRange(0, n); H.nBn = live; H.triB = n / 3; H.nBt = FRX.clk; } else { g.clearGroups(); if (n) g.addGroup(0, n, 0); H.nSn = live; H.triS = n / 3; } }
+function nhLive(P, N) { let n = 0; const a = P.a; for (let i = 0; i < N; i++) if (a[i * 8 + 3] !== 0) n++; return n; }
+function nhIndex(H) { if (!H.broken) return;
+  if (!H.nB) { H.nB = new THREE.BufferAttribute(new Uint32Array(H.nh.ixB.count), 1).setUsage(THREE.DynamicDrawUsage); H.nS = new THREE.BufferAttribute(new Uint32Array(H.nh.ixS.count), 1).setUsage(THREE.DynamicDrawUsage); H.B.m.geometry.setIndex(H.nB); H.S.m.geometry.setIndex(H.nS); H.sRDirty = true; nhFill(H, true); }
+  if (H.sRDirty) { H.sRDirty = false; nhFill(H, false); } else if (H.sDirty && nhLive(H.S.P, H.ns) < H.nSn * .8) nhFill(H, false);
+  if (H.bDirty) H.nBd = 1;
+  if (H.nBd) { const n = nhLive(H.B.P, H.nb); if (n < H.nBn * .95 || FRX.clk - H.nBt > .3) { H.nBd = 0; if (n !== H.nBn) nhFill(H, true); } } }
+
+// ---------------------------------------------------------------- the hits: the same randomness on every phone, a jolt through the house, heavier rounds bite wider
+function nhSeed(p, f) { const mr = Math.random; let s = (Math.round(p.x * 1000) * 73856093 ^ Math.round(p.y * 1000) * 19349663 ^ Math.round(p.z * 1000) * 83492791) >>> 0 || 1;
+  Math.random = () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; try { return f(); } finally { Math.random = mr; } }
+const nhR = p => new THREE.Vector3(frxR3(p.x), frxR3(p.y), frxR3(p.z));
+function nhNear(p, R) { return NHS.placed.length && frxHit(p, R).some(H => H.nh); }
+function nhJolt(p, R, amp, dir) { for (const H of frxHit(p, R)) { if (!H.nh) continue; const u = H.nU; u.uHit.value.set(p.x - H.x, p.y, p.z - H.z, u.uHit.value.w); if (dir) u.uHitD.value.copy(dir).setY(dir.y * .4); else u.uHitD.value.set(H.x - p.x, .3, H.z - p.z); u.uHitD.value.normalize(); H.nJ = Math.min(.22, Math.max(H.nJ || 0, amp)); H.nJt = 0; } }
+function nhLost(H) { let big = 0, small = 0; for (let i = 0; i < H.nb; i++) if (H.bSt[i] >= 2) big++; for (let i = 0; i < H.ns; i++) if (H.sSt[i] >= 2) small++; return { big, small, of: H.nb }; }
+
+// ---------------------------------------------------------------- one truth for everybody: a house that has changed sends which big chunks are gone; the others drop those too
+const nhKey = H => H.nh.f;
+function nhMask(H) { const b = new Uint8Array(Math.ceil(H.nb / 8)); for (let i = 0; i < H.nb; i++) if (H.bSt[i] >= 2) b[i >> 3] |= 1 << (i & 7); return b; }
+function nhNet(dt) { if ((NHS.nt = (NHS.nt || 0) + dt) < .5 || typeof NET === 'undefined' || !NET.on || NET.myId == null) return; NHS.nt = 0;
+  const who = Object.keys(NET.peers).sort().join(); if (!who) { NHS.who = ''; return; } const join = who !== NHS.who; NHS.who = who;
+  for (const H of NHS.placed) { if (!H.broken) continue; const n = nhLost(H).big; if (n !== H.nN) { H.nN = n; H.nQ = 3; } else if (join) H.nQ = 1; if (H.nQ > 0 && --H.nQ === 0) { const m = btoa(String.fromCharCode(...nhMask(H))); if (m !== H.nGot || join) netEv('nh', { h: nhKey(H), m }); } } }
+function nhNetIn(m) { const H = NHS.placed.find(q => nhKey(q) === m.h); if (!H) { (NHS.wait || (NHS.wait = {}))[m.h] = m; return; }
+  const s = atob(m.m), L = []; for (let i = 0; i < H.nb; i++) if ((s.charCodeAt(i >> 3) >> (i & 7)) & 1 && H.bSt[i] < 2) L.push(i); H.nGot = m.m; if (!L.length) return;
+  frxBreakHouse(H); if (L.length > 40) for (const i of L) { if (H.bSt[i] === 1) { const b = H.J.big[i]; for (let k = b.s0; k < b.s0 + b.sn; k++) if (H.sSt[k] === 1) frxSmallHide(H, k); H.bLeft[i] = 0; H.bSt[i] = 4; frxLeave(H, i); } else { H.B.P.a[i * 8 + 3] = 0; H.bDirty = true; frxLeave(H, i); H.bSt[i] = 4; } }
+  else for (const i of L) frxShatter(H, i, new THREE.Vector3(0, 1, 0), 1);
+  FRX.dirty = true; }
+
+// ---------------------------------------------------------------- where they stand: the street behind the spawn, one after another as they load
+function nhStand() { if (!FRXSTREET.done || !FRX.ready || !NHS.q) return; const L = NHS.q[0]; if (!L) return; const [f, side, dz] = L, D = NHS.types[f];
+  if (!D.st) { nhLoad(f); return; } if (D.st === 'loading') return; NHS.q.shift(); if (D.st !== 'in') return;
+  const T = NHS.T[f], sp = SLICE.spawn, k = side < 0 ? 1 : 3, J = frxYawJ(T.J, k), x = sp[0] + side * NHS.x - (J.lo[0] + J.hi[0]) / 2; let z = null; FRXSTREET.why.length = 0;
+  for (const s of NHS.slide) { const zz = sp[2] + dz + s - (J.lo[2] + J.hi[2]) / 2, z0 = zz + J.lo[2] - .4, z1 = zz + J.hi[2] + .4; if (FRX.houses.some(H => Math.sign(H.x - sp[0]) === side && H.x + H.J.hi[0] > x + J.lo[0] && H.x + H.J.lo[0] < x + J.hi[0] && H.z + H.J.hi[2] > z0 && H.z + H.J.lo[2] < z1)) continue; if (frxClear(x + J.lo[0], z0, x + J.hi[0], z1)) { z = zz; break; } }
+  if (z == null) { NHS.skipped.push(f); NHS.why = FRXSTREET.why.slice(0, 6); console.warn('[houses] no room for ' + f, JSON.stringify(NHS.why)); return; }
+  const H = frxPlace({ f, k }, x, z); H.street = 1; NHS.placed.push(H); H.J.big.forEach((b, i) => { if (H.J.parts[b.p].k === 'door') T.doors.push(i); });
+  console.log('[houses] ' + f + ' stands at', x.toFixed(1), z.toFixed(1)); if (NHS.wait && NHS.wait[f]) nhNetIn(NHS.wait[f]); }
+
+function nhBodies() { const L = []; if (player && player.pos) L.push(player); if (typeof BOT !== 'undefined') for (const B of BOT.list) if (B.pos && !B.down) L.push(B); return L; }
+function nhTick(dt) { NHS.t += dt; NHG.uTime.value = NHS.t; const nf = typeof TIME !== 'undefined' ? TIME.f || 0 : 0; NHG.uWarm.value = .6 + .4 * nf; NHG.uSelf.value = .1 + .06 * nf;
+  if (!NHS.q) NHS.q = NHS.lots.slice(); nhStand(); if (!NHS.placed.length) return; const P = player.pos;
+  for (const H of NHS.placed) { const u = H.nU.uHit.value; if (H.nJ > .001) { H.nJt += dt; H.nJ *= Math.exp(-7 * dt); u.w = H.nJ * Math.cos(H.nJt * 34); } else u.w = 0;
+    const far = Math.hypot(P.x - H.x, P.z - H.z) > NHS.far + (H.isFar ? -4 : 0); if (far !== !!H.isFar) { H.isFar = far; H.I.m.geometry.setIndex(far ? H.nh.ixF : H.nh.ixI); if (H.nB) nhFill(H, true); }
+    if (far) continue;
+    /* the door gives way to whoever walks into it */
+    for (const i of H.nh.doors) { if (H.bSt[i] !== 0) continue; const b = H.J.big[i], x = H.x + b.c[0], z = H.z + b.c[2]; for (const B of nhBodies()) { const q = B.pos; if (Math.abs(q.y + .9 - b.c[1]) > 1.6 || Math.hypot(q.x - x, q.z - z) > .85 + Math.max(b.hi[0], b.hi[2]) * .4) continue; const d = new THREE.Vector3(x - q.x, 0, z - q.z).normalize(); frxImpact(new THREE.Vector3(x, b.c[1], z), .12, 1, d); break; } } }
+  nhNet(dt); }
+
+if (NHS.on) {
+  frxMat = (f => function (tex, W) { return NHS.cur ? nhMat(tex, W) : f.apply(this, arguments); })(frxMat);
+  frxHouse = (f => function (D, J, G, x, z) { const T = NHS.T[D.f]; if (!T) return f.apply(this, arguments); NHS.cur = T; NHS.U = { uHit: { value: new THREE.Vector4(0, 0, 0, 0) }, uHitD: { value: new THREE.Vector3(0, 0, 1) } }; let H; try { H = f.apply(this, arguments); } finally { NHS.cur = null; }
+    H.nh = T; H.nU = NHS.U; H.nTiny = new Uint8Array(H.nb); J.big.forEach((b, i) => { H.nTiny[i] = Math.hypot(b.hi[0] - b.lo[0], b.hi[1] - b.lo[1], b.hi[2] - b.lo[2]) < .6 ? 1 : 0; });
+    for (const M of [H.B, H.S]) { M.m.frustumCulled = true; const s = M.m.geometry.boundingSphere = M.m.geometry.boundingSphere.clone(); s.radius += 6; } return H; })(frxHouse);
+  /* 12n drops everything above a storey that has lost 62 % of its walls; these stand on more small parts, so a storey goes at 80 % */
+  frxLevels = (f => function (H) { const had = H.lv, L = f.apply(this, arguments); if (!had && H.nh) for (let k = 0; k < L.a.length; k++) L.a[k] *= .53; return L; })(frxLevels);
+  frxFree = (f => function (H) { const k = NHS.placed.indexOf(H); if (k >= 0) NHS.placed.splice(k, 1); return f.apply(this, arguments); })(frxFree);
+  frxReset = (f => function () { const r = f.apply(this, arguments); for (const H of NHS.placed) { H.nB = H.nS = null; H.nBd = 0; H.nN = 0; H.B.m.geometry.setIndex(H.nh.ixB); H.B.m.geometry.setDrawRange(0, Infinity); H.S.m.geometry.setIndex(H.nh.ixS); } return r; })(frxReset);
+  /* a loose chunk loses the lamplight on it: its scale is written as 10 + scale */
+  frxPoses = (f => function () { for (const H of NHS.placed) nhIndex(H); f.apply(this, arguments); if (!NHS.placed.length) return;
+    for (const B of FRX.bodies) { if (!B.H.nh) continue; const A = B.H.B.P.a; for (const i of B.ids) { const k = i * 8 + 3; if (A[k] > 0 && A[k] < 5) A[k] += 10; } }
+    for (const D of FRX.debris) { if (!D.H.nh) continue; const A = D.H.S.P.a, k = D.i * 8 + 3; if (A[k] > 0 && A[k] < 5) A[k] += 10; } })(frxPoses);
+  /* (a sweet house is made of small parts: the same blast reaches less far into it, or one rocket takes half) */
+  frxBlast = (f => function (p, R = 2.3, power = 1) { if (!FRX.ready || !nhNear(p, R * 2)) return f.apply(this, arguments); const q = nhR(p); nhJolt(q, R * 2, .16, null); return nhSeed(q, () => f.call(this, q, FRXNET.in ? R : frxR3(R * NHS.bite), power)); })(frxBlast);
+  frxImpact = (f => function (p, R, power = 1, dir = null) { if (!FRX.ready || !nhNear(p, R)) return f.apply(this, arguments); const q = nhR(p), n = nhSeed(q, () => f.call(this, q, R, power, dir)); if (n) nhJolt(q, R, .05 + .05 * power, dir); return n; })(frxImpact);
+  /* a round that stops on a wall's box where the piece is already gone carries on to the next thing standing behind the hole; nothing there: the wall's last crumbs go */
+  frxShot = (f => function (p, dir, dmg = 1) { if (!FRX.ready || !nhNear(p, .3)) return f.apply(this, arguments); let q = nhR(p), r = nhSeed(q, () => f.call(this, q, dir, dmg));
+    for (let k = 1; !r && k <= 9; k++) { const t = nhR(p.clone().addScaledVector(dir, k * .1)); if (FRX.houses.some(H => H.nh && frxChunkAt(H, t, .06) >= 0)) { q = t; r = nhSeed(q, () => f.call(this, q, dir, dmg)); } }
+    if (!r) { const n = frxImpact(q, .4, .6, dir); if (n) return 'block_wood'; } if (!r) return r; nhJolt(q, .3, .03 + .02 * Math.min(4, dmg), dir);
+    if (dmg >= 1.4) { const was = FRXNET.in; FRXNET.in = 1; try { frxImpact(q, .25 + .09 * Math.min(8, dmg), .8, dir); } finally { FRXNET.in = was; } } return r; })(frxShot);
+  frxStreet = (f => function () { if (!NHS.cut) { NHS.cut = 1; FRXSTREET.lots = FRXSTREET.lots.filter(L => L[4] || (L[0] > 0 && L[1] < -30)); } return f.apply(this, arguments); })(frxStreet);
+  /* a big house comes down a little slower than a cottage, and more of it may be on the move at once: a heap is left, not a puff */
+  frxCrumble = (f => function (H, keep) { const n = FRX.crQ.length, r = f.apply(this, arguments); if (H.nh && FRX.crQ.length > n) { const own = new Set(keep), t0 = FRX.clk; for (const e of FRX.crQ) if (e.H === H && own.has(e.i)) e.t = t0 + (e.t - t0) * 2.2; FRX.crQ.sort((a, b) => a.t - b.t); } return r; })(frxCrumble);
+  frxOwnActive = (f => function () { const n = f.apply(this, arguments); return NHS.placed.length ? n / 1.5 : n; })(frxOwnActive);
+  /* their lots are theirs: the town's generator builds nothing on them, on any phone (12n's own wrap comes in a timeout too: this one goes outside it) */
+  setTimeout(() => { megaEmit = (f => function (Pl, skip) { try { if (Pl && Pl.H) { const sp = SLICE.spawn, span = Pl.box * MEGA.tile * CELL, x0 = Pl.I0 * CELL, z0 = Pl.K0 * CELL; for (const [, side, dz] of NHS.lots) { const cx = sp[0] + side * (NHS.x - 1), cz = sp[2] + dz; if (x0 < cx + 8.5 && x0 + span > cx - 8.5 && z0 < cz + 7 && z0 + span > cz - 7) { NHS.cleared = (NHS.cleared || 0) + 1; return { n: 0, top: { x: x0 + span / 2, z: z0 + span / 2, y: 0 }, tiles: 0, pal: 'frx' }; } } } } catch (e) { console.warn('[houses] lot', e); } return f.apply(this, arguments); })(megaEmit); }, 0);
+  frxTick = (f => function (dt) { const r = f.apply(this, arguments); if (FRX.ready && !(typeof selecting !== 'undefined' && selecting)) nhTick(dt); return r; })(frxTick);
+  /* THE SLEIGH ploughs through: whatever its hull is about to touch breaks first, and it pays with a little speed */
+  jvMove = (f => function (dt) { const J = JETV; try { const sp = J.vel.length(); if (sp > 5 && NHS.placed.length && nhNear(J.pos, 4)) { const d = J.vel.clone().normalize(), a = sp * dt + .5; let n = 0; const G = J.glb ? SLGM.probes : SLGM.probes0;
+      for (const [x, y, z] of G.hull) { const q = jvLocal(x, y, z, new THREE.Vector3()).addScaledVector(d, a); if (frxAt(q)) n += frxImpact(q, .7 + sp * .035, 1.5, d); }
+      if (n) { J.vel.multiplyScalar(.93); if ((J.nhT || 0) < performance.now()) { J.nhT = performance.now() + 250; shk('big', .3); try { sfxSet('crash', .8, .85, 1.05, J.pos, true); } catch (e) {} } } } } catch (e) { if (!NHS.err) { NHS.err = String(e); console.warn('[houses] sleigh', e); } }
+    return f.apply(this, arguments); })(jvMove);
+  setTimeout(() => { if (typeof netEvent3 === 'function') netEvent3 = (f => function (P, m) { if (m && m.e === 'nh') { try { nhNetIn(m); } catch (e) { console.warn('[houses] net', e); } return; } return f.apply(this, arguments); })(netEvent3); }, 0);
+}
+/* OPTIONS > NEW HOUSES */
+setTimeout(() => { const card = document.querySelector('#settings .card'), at = card && card.querySelector('[data-s="look"]'); if (!at) return; const r = document.createElement('div'); r.className = 'r'; r.innerHTML = '<span>NEW HOUSES</span><button>ON</button><button>OFF</button>'; at.parentNode.after(r);
+  let on = NHS.on; const B = [...r.querySelectorAll('button')], show = () => { B[0].classList.toggle('on', on); B[1].classList.toggle('on', !on); r.firstChild.textContent = 'NEW HOUSES' + (on === NHS.on ? '' : ' (next start)'); }; show();
+  B.forEach((b, i) => b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); on = i === 0; try { localStorage.setItem('santa.newhouses', on ? '1' : '0'); } catch (er) {} show(); })); }, 1200);
+try { if (window.JAX) Object.assign(window.JAX, { nhs: NHS, nhLost, nhNetIn, nhMask, nhStatic: () => STATIC.length, nhV: (x, y, z) => new THREE.Vector3(x, y, z), nhBullet: (p, d, g) => bulletHit(p, d, g), nhGuns: () => GUNS, nhSleigh: () => JETV, nhMove: dt => jvMove(dt), nhBoard: () => jvBoard(player, false), nhEject: () => jvEject(player, false), nhBomb: () => jvBombDrop(), nhFire: (w, p, d) => w === 'rpg' ? fireRocket(p, d) : w === 'homing' ? explode(p.addScaledVector(d, 5), HOMING.R, HOMING.power, .4) : fireBullet(p, d, GUNS[w]), nhJug: (p, v) => throwGrenade(p, v), nhMelee: s => { if (s) MEL.style = s; return meleeGo(null); }, nhBlade: s => mwpGo(s), nhSlam: h => slamImpact(player.pos.clone(), h), nhSlide: d => { player.slideDir = d; slideTackle(player, .05); }, nhSmoke: () => NHS.placed.map(H => [nhKey(H), H.x, H.z]) }); } catch (e) {}

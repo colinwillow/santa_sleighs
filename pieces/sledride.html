@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Santa Slays: the sled run</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<script type="importmap">{ "imports": { "three": "../vendor/three.module.min.js" } }</script>
+<style>
+:root{--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--cream:#ffeed2}
+html,body{margin:0;height:100%;background:#12132c;color:var(--cream);font:600 14px/1.3 system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;touch-action:none}
+button,.glass{box-sizing:border-box;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 55%),rgba(12,14,22,.55);border:1px solid rgba(255,255,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);color:var(--cream)}
+button{font:inherit;min-height:46px;min-width:46px;padding:0 15px;border-radius:23px;display:inline-flex;align-items:center;justify-content:center;gap:7px;touch-action:manipulation}
+button.ic{width:46px;padding:0;flex:none}button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button:active{background-color:rgba(255,179,71,.35)}button:focus-visible{outline:2px solid #ffb347;outline-offset:2px}
+#top{position:fixed;left:calc(12px + var(--l));right:calc(12px + var(--r));top:calc(10px + var(--t));display:flex;align-items:center;gap:8px;pointer-events:none}#top>button{pointer-events:auto}
+#num{flex:1;height:46px;border-radius:23px;display:flex;align-items:center;justify-content:space-evenly;font-variant-numeric:tabular-nums}#num b{font-size:17px;margin-right:3px}#num{min-width:0;font-size:12px}#num span{white-space:nowrap}#top{gap:6px}
+#way{position:fixed;left:calc(12px + var(--l));right:calc(12px + var(--r));top:calc(64px + var(--t));height:6px;border-radius:3px;pointer-events:none;overflow:hidden}#way i{display:block;height:100%;background:#ffb347;transform-origin:left;transform:scaleX(0)}
+#stat{position:fixed;right:calc(14px + var(--r));top:calc(78px + var(--t));font-size:12px;font-weight:500;opacity:.7;text-align:right;white-space:pre-line;pointer-events:none;text-shadow:0 1px 4px #0d0b18}
+#say{position:fixed;left:0;right:0;top:24%;text-align:center;font-size:30px;font-weight:800;pointer-events:none;opacity:0;text-shadow:0 2px 0 #1a1838,0 0 14px #0d0b18}
+.stick{position:fixed;width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:58px;display:none;pointer-events:none}.stick i{position:absolute;left:34px;top:34px;width:46px;height:46px;border-radius:23px;background:#ffeed266;border:1px solid #ffeed2aa;box-sizing:border-box}
+#hop{position:fixed;right:calc(18px + var(--r));bottom:calc(230px + var(--b));width:78px;height:78px;border-radius:39px;padding:0;touch-action:none}
+#hint{position:fixed;left:0;right:0;bottom:calc(26px + var(--b));display:flex;justify-content:space-between;padding:0 24px;pointer-events:none;font-size:13px;text-align:center;transition:opacity .5s}#hint span{width:42%;text-shadow:0 1px 4px #0d0b18}
+#end{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;padding-bottom:14vh;pointer-events:none}#end>div{pointer-events:auto;background:#1f2052;border:1px solid #ffffff55;border-radius:20px;padding:16px 20px;text-align:center}#end h2{font-size:20px;margin:0 0 6px}#end p{margin:0 0 14px;white-space:pre-line}#end div div{display:flex;gap:8px;justify-content:center}
+body.shot #stat,body.shot #hint{display:none}@media (max-height:480px){#hop{bottom:calc(150px + var(--b))}}
+</style></head><body>
+<div id="top"><button id="back" class="ic" aria-label="To the showroom"></button><div id="num" class="glass"><span><b id="kmh">0</b>km/h</span><span><b id="gifts">0</b>gifts</span><span><b id="men">0</b>hit</span></div><button id="snd" class="ic" aria-label="Sound"></button><button id="again" class="ic" aria-label="Start again"></button></div>
+<div id="way" class="glass"><i></i></div><div id="stat"></div><div id="say"></div>
+<div id="SL" class="stick glass"><i></i></div><div id="SR" class="stick glass"><i></i></div><button id="hop" aria-label="Hop"><svg viewBox="0 0 24 24"><path d="M4 18c2-9 14-9 16 0M12 11V4M8.500 7.500L12 4l3.500 3.500"/></svg></button>
+<div id="hint"><span>Left thumb: steer.<br>Up = tuck, down = brake</span><span>Right thumb: shoot.<br>Button: hop</span></div>
+<div id="end"><div><h2></h2><p></p><div><button id="re">Again</button></div></div></div>
+<script type="module" src="./layout/ride/ride.js"></script></body></html>

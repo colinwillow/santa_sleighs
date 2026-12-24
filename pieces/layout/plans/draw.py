@@ -91,4 +91,5 @@ def draw(Q):
     A('</svg>'); open(f'{out}/{Q["file"]}.svg', 'w').write('\n'.join(o)); json.dump({a: Q[a] for a in ('name', 'STREETS', 'SIDE', 'SQUARE', 'RUN', 'PLACES')}, open(f'{here}/{Q["file"]}.json', 'w'))
     print(Q['name'], f'street {sl:.0f} m, run {rl:.0f} m, {hair} hairpins, over the street at {cr}, base to base {walk:.0f} s'); print('  ', rows); print('   PROBLEMS:' if bad else '   ok', *bad, sep='\n      ' if bad else ' ')
 if __name__ == '__main__':
+    import plan as A; json.dump({'name': 'PLAN A', 'STREETS': [[A.STREET, False]], 'SIDE': A.SIDE, 'SQUARE': None, 'RUN': A.RUN, 'PLACES': A.PLACES}, open(f'{here}/plan_a.json', 'w'))
     for Q in PLANS: draw(Q)
