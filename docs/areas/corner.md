@@ -27,4 +27,4 @@ Out of scope until Colin asks: Santa, enemies, guns, sounds, the rest of the nei
 - Painted surfaces: `plates.py` (picture tool) and `tiles.py` (repeating surfaces, drawn by code) make `art/`.
 - `node pieces/corner/shot.mjs out.png [w h dpr] [x y z yaw pitch]` takes a picture, `side.py` puts it next to the target. Sheets: `images/feedback/push/corner/`.
 - Measurements come from the picture: eye 0.75 m over the road, 1000 px of lens on 1536 x 1024, vanishing point at (945, 790). `x = 945 + 1000 X / d`, `y = 790 - 1000 (Y - 0.75) / d`.
-- Budget seen in the headless browser: 21 draws and about 128,000 triangles from the start, street alone; the highest of 504 sampled views was about 146,500. What stops you: `pieces/corner/solids.js`; side walls: `pieces/corner/walls.js`; `?fps=1` shows frames a second. Never measured on a phone.
+- Budget seen in the headless browser: 21 draws and about 126,000 triangles from the start, street alone; the highest of 504 sampled views was about 143,600. What stops you: `pieces/corner/solids.js`; side walls: `pieces/corner/walls.js`; `?fps=1` shows frames a second. Never measured on a phone.

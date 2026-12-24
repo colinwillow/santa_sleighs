@@ -48,7 +48,7 @@ export function car(B, x, y, z, ry, col, o = {}) {
   const nz = zs.length - 1, rows = [0, .3, .6, .84, .95, 1], tk = [1, 1, 1, 1, .985, .945];
   for (const s of [-1, 1]) { const col = i => zs[s > 0 ? i : nz - i], at = (q, t) => { const a = low(q), b = lerp(top, q), y = a + (b - a) * rows[t]; return [q, y - (t === 5 ? 0 : .0), s * half(q, y) * tk[t]]; }; skin((i, j) => at(col(i), j), nz, 5); const out = p => [p[0], p[1], p[2] + s * .004]; B.path(zs.map(q => out(at(q, 5))), .014, INK, .001); B.path(zs.map(q => out(at(q, 0))), .02, INK, .001); for (const q of [zs[0], zs[nz]]) B.path([0, 1, 2, 3, 4, 5].map(t => out(at(q, t))), .016, INK, .001);
     if (!far) for (const c of wz) B.path(arc(c, .37, .485, .05, Math.PI - .05, 10).map(([a, b]) => [a, b, s * (half(a, b) + .006)]), .014, 0xa39e87, 0); }
-  skin((i, j) => { const q = zs[i], y = lerp(top, q), k = 1 - j / 2; return [q, y + .035 * (1 - k * k) * (Math.abs(q) < 2.2 ? 1 : 0), k * .945 * half(q, y)]; }, nz, 4, { rim: .7 });
+  skin((i, j) => { const q = zs[i], y = lerp(top, q), k = 1 - j / 2; return [q, y + .035 * (1 - k * k) * (Math.abs(q) < 2.2 ? 1 : 0), k * .945 * half(q, y)]; }, nz, 4, { rim: 0 }); if (!far) for (const s of [-1, 1]) B.path([[1.06, .99], [1.6, .955], [2.18, .895]].map(([q, y]) => [q, y + .036, s * .42]), .011, INK, .001);
   for (const q of [zs[0], zs[nz]]) skin((i, j) => { const k = q > 0 ? 1 - i : i - 1, y = .36 + (lerp(top, q) - .36) * j / 3; return [q, y, -k * -half(q, y)]; }, 2, 3);
  B.box(-1.9, 1.9, .2, .8, -.62, .62, { c: 0x10130f, ink: 0 });
   // glass house: bottom ring, top ring
