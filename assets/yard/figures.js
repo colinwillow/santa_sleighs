@@ -1,17 +1,20 @@
 // Lawn figures: the plastic reindeer with one dark eye, the wind-up soldier, the gnome that turns its head when nobody looks.
 import * as T from 'three';
-import { egg, limb, lathe, eye, glow, skinOf, foot, geo, lerp, clamp, smooth, rnd, TAU, SNOW, INK } from './util.js';
+import { curve, soft, still, withFar, egg, limb, lathe, eye, glow, skinOf, foot, geo, lerp, clamp, smooth, rnd, TAU, SNOW, INK } from './util.js';
 const STONE = { c: 0x99937c, t: 'metal' }, ring = (r, y, n = 14, sz = 1) => Array.from({ length: n + 1 }, (_, i) => [Math.cos(i / n * TAU) * r, y, Math.sin(i / n * TAU) * r * sz]);
-export function reindeer(P, o = {}) {
-  const PL = { c: o.c || 0xf3c768, t: 'cloth', e: .72 }, DK = { c: 0x5a4130, t: 'cloth' }, B = P.part('body', { mat: 'plastic', hp: 14 }), G = P.part('base', { mat: 'metal' });
+export const reindeer = withFar((P, o = {}) => {
+  const PL = { c: o.c || 0xf6cd70, e: .66 }, DK = { c: 0x5a4130, t: 'cloth' }, B = P.part('body', { mat: 'plastic', hp: 14 }), G = P.part('base', { mat: 'metal' });
   G.box(-.3, .3, 0, .075, -.62, .5, { ...STONE, ink: .014 }); G.cap([0, .07, -.5], [0, .07, .38], .4, .05, { lit: .8, drip: .2 });
   // the plug lies in the snow, and he is lit all the same
-  G.path([[-.1, .1, -.5], [-.2, .06, -.66], [-.34, .012, -.78], [-.62, .012, -.74], [-.78, .012, -.88]], .022, 0x1c211a, 0); G.push(-.82, .03, -.92, .75); G.box(-.035, .035, -.03, .03, -.05, .05, { c: 0x2c3a33, ink: .009 }); for (const s of [-1, 1]) G.box(s * .018 - .005, s * .018 + .005, -.006, .006, -.1, -.05, { c: 0xb0a98c, ink: .005 }); G.pop();
-  limb(B, [[0, .8, -.5], [0, .79, -.4], [0, .74, -.18], [0, .75, .06], [0, .84, .22], [0, 1.0, .29], [0, 1.2, .31], [0, 1.3, .32]], [.11, .22, .225, .22, .215, .165, .12, .1], { ...PL, up: [1, 0, 0] }, 11);
-  for (const [s, z, b] of [[-1, .16, 0], [1, .2, 0], [-1, -.38, 1], [1, -.34, 1]]) { const x = s * .115; limb(B, b ? [[x, .74, z], [x * 1.1, .56, z + .02], [x * 1.05, .4, z - .055], [x, .15, z]] : [[x * .9, .72, z - .02], [x, .52, z], [x, .36, z + .015], [x, .15, z]], b ? [.14, .115, .058, .048] : [.115, .085, .06, .048], PL, 7); limb(B, [[x, .17, z], [x, .07, z + .025]], [.05, .062], DK, 6); }
+  if (!o.far) { G.path([[-.1, .1, -.5], [-.2, .06, -.66], [-.34, .012, -.78], [-.62, .012, -.74], [-.78, .012, -.88]], .022, 0x1c211a, 0); G.push(-.82, .03, -.92, .75); G.box(-.035, .035, -.03, .03, -.05, .05, { c: 0x2c3a33, ink: .009 }); for (const s of [-1, 1]) G.box(s * .018 - .005, s * .018 + .005, -.006, .006, -.1, -.05, { c: 0xb0a98c, ink: .005 }); G.pop(); }
+  // blown in one piece: haunches, a waist, a deep chest, and a neck that grows out of the back
+  const SEAM = 0x8a5f2a, sp = [[0, .85, -.53], [0, .83, -.45], [0, .81, -.32], [0, .8, -.13], [0, .8, .06], [0, .85, .2], [0, 1.0, .29], [0, 1.16, .32], [0, 1.31, .33]], sr = [[.06, .06], [.18, .16], [.215, .2], [.165, .16], [.205, .225], [.215, .245], [.15, .18], [.11, .115], [.1, .1]]; soft(B, sp, sr, 17, { ...PL, up: [1, 0, 0] }, 12);
+  for (const [s, z, b] of [[-1, .13, 0], [1, .18, 0], [-1, -.36, 1], [1, -.32, 1]]) { const x = s * .115; soft(B, b ? [[x * .75, .84, z + .01], [x * 1.06, .7, z + .04], [x * 1.1, .52, z], [x * 1.05, .38, z - .06], [x, .15, z - .01]] : [[x * .8, .84, z - .01], [x * 1.0, .7, z], [x, .53, z + .01], [x, .36, z + .012], [x, .15, z]], b ? [.09, [.115, .145], [.085, .095], .053, .05] : [.09, [.1, .125], [.075, .08], .054, .05], 8, PL, 8); limb(B, [[x, .17, z - (b ? .01 : 0)], [x, .07, z + .02]], [.05, .062], DK, 6);
+  }
   limb(B, [[0, .86, -.52], [0, .98, -.6], [0, 1.06, -.58]], [.045, .06, .03], PL, 6); egg(B, 0, 1.07, -.58, .04, .035, .04, { c: SNOW, snow: 1 }, 6, 4);
   // the mould seam down his chest and back, scuffs
-  B.path([[0, .6, .2], [0, .74, .385], [0, .9, .405], [0, 1.02, .43]], .008, 0x7d5a2c, 0); B.path([[.2, .84, -.38], [.21, .74, -.36], [.18, .62, -.3]], .009, 0x7d5a2c, 0); B.path([[-.2, .84, -.38], [-.21, .74, -.36], [-.18, .62, -.3]], .009, 0x7d5a2c, 0);
+  { const c = curve(sp, 17), A = (i, a) => { const p = c[i], q = c[i + 1], l = Math.hypot(q[1] - p[1], q[2] - p[2]), f = i / 17 * 8, k = f | 0, w = (f - k) ** 2 * (3 - 2 * (f - k)), x = lerp(sr[k][0], sr[k + 1][0], w) * 1.012, u = lerp(sr[k][1], sr[k + 1][1], w) * 1.012; return [Math.cos(a) * x, p[1] + (q[2] - p[2]) / l * Math.sin(a) * u, p[2] - (q[1] - p[1]) / l * Math.sin(a) * u]; }, I = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+    B.path(I(3, 8).map(i => A(i, -Math.PI / 2)), .01, SEAM, 0); B.path(I(3, 10).map(i => A(i, Math.PI / 2)), .01, SEAM, 0); for (const i of [6]) B.path(I(0, 16).map(j => A(i, j / 16 * TAU)), .009, SEAM, 0); }
   // collar with bells
   B.push(0, .985, .285, 0, .16); { const g = new T.TorusGeometry(.165, .036, 5, 14); g.rotateX(Math.PI / 2); B.add(g, { c: 0xa93a2a, t: 'cloth', hull: 1, ink: 0 }); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + .17; egg(B, Math.cos(a) * .2, 0, Math.sin(a) * .2, .019, .019, .019, { c: 0xd39a35 }, 5, 4); } } B.pop();
   B.cap([0, .955, -.46], [0, .95, .02], .3, .055, { lit: .9, drip: .7 });
@@ -27,7 +30,7 @@ export function reindeer(P, o = {}) {
   // SOUND: hollow plastic creak, bulb buzz
   return { acts: { look: { time: 1.6, move(k, p) { const n = Math.floor(k * 5) / 5, e = Math.min(1, n + smooth((k * 5 % 1) * 3) / 5) * +(k < 1) + +(k >= 1); p.head.rotation.set(e * .16, -e * 1.15, Math.sin(k * 40) * .012 * (k < 1)); } }, off: { time: 1.2, move(k, p) { const s = k <= 0 ? 1 : k >= 1 ? 0 : Math.sin(k * 60) * Math.sin(k * 23) > k - .5 ? 1 : 0; p.eye.userData.lit = s; glow(p.body, s); glow(p.head, s); glow(p.eye, s); } } },
     step(dt, t, p, s, L) { const on = p.eye.userData.lit ?? 1, f = on && Math.sin(t * 1.7) * Math.sin(t * .53) > .93 ? (Math.sin(t * 55) > 0 ? 1 : .15) : on; glow(p.eye, f); if (L?.[0]) L[0].k = f; } };
-}
+});
 export function soldier(P, o = {}) {
   const RED = { c: o.c || 0xb23a2b, t: 'paint' }, GOLD = { c: 0xcf9a35, t: 'metal' }, WHT = { c: 0xded5b9, t: 'paint' }, BLK = { c: 0x2b2d2a, t: 'paint' }, SK = { c: 0xdba680, t: 'paint' }, G = P.part('base', { mat: 'metal' }), B = P.part('body', { at: [0, .15, 0], mat: 'wood', hp: 22 });
   G.prism([[-.25, 0], [.25, 0], [.25, .1], [.2, .15], [-.2, .15], [-.25, .1]], -.2, .2, { ...STONE, c: 0x6f7168, ink: .014 }); foot(G, .23, .19, .035, 3, 10).constructor; G.cap([-.2, .145, .12], [.2, .145, .12], .12, .05, { lit: .8 });
@@ -45,10 +48,12 @@ export function soldier(P, o = {}) {
   lathe(H, [[.1, .23], [.108, .235], [.108, .262]], BLK, 12); { const g = new T.CylinderGeometry(.155, .155, .012, 12, 1, false, -1.25, 2.5); g.rotateX(.3); g.translate(0, .222, .012); H.add(g, { ...BLK, hull: 1, ink: 0 }); } lathe(H, [[.105, .258], [.128, .55], [.118, .565], [0, .57]], { ...RED }, 12); lathe(H, [[.112, .262], [.114, .295]], GOLD, 12); lathe(H, [[.131, .53], [.133, .56]], GOLD, 12);
   { const z = .124, c = [[0, .47], [.012, .435], [.03, .45], [.028, .41], [.045, .415], [.024, .36], [0, .335], [-.024, .36], [-.045, .415], [-.028, .41], [-.03, .45], [-.012, .435]]; H.prism(c.slice().reverse().map(([x, y]) => [x, y]), z - .012, z + .008, { ...GOLD, ink: .007 }); } H.cap([-.09, .56, 0], [.09, .56, 0], .235, .06, { lit: .9, drip: .9 }); H.pop();
   P.box(-.25, .25, 0, 1.6, -.2, .2); P.spot('key', [0, .85, -.32], [0, Math.PI, 0]);
+  // until somebody winds him up he is one piece: three draws instead of seventeen
+  const show = still(P, { mat: 'wood', hp: 22 });
   // wound up: the key runs backwards in small clicks, the arms swing stiffly, the head goes left, right, and stops looking at you. SOUND: ratchet, tin clockwork running down
-  return { acts: { wind: { time: 5, move(k, p) { const run = k > 0 && k < 1, w = clamp(k / .22), r = clamp((k - .26) / .74), slow = 1 - r * r, a = r * 34 * (1 - r * .45), st = Math.sin(a), sq = clamp(st * 2.4, -1, 1); p.key.rotation.z = k < .26 ? -Math.floor(w * 8 + .001) / 8 * TAU * 1.5 : -TAU * 1.5 + r * TAU * 1.5 * (2 - r); const m = run && k > .26 ? .25 + slow * .75 : 0; p.armL.rotation.x = sq * .75 * m; p.armR.rotation.x = -sq * .75 * m; p.body.rotation.set(0, 0, sq * .035 * m); p.body.position.y = .15 + Math.abs(Math.cos(a)) * .012 * m; p.head.rotation.y = run ? (k > .26 ? clamp(Math.sin(a * .33) * 1.8, -1, 1) * .75 * (1 - r ** 4) - .5 * r ** 4 : 0) : k ? -.5 : 0; } } } };
+  return { acts: { wind: { time: 5, move(k, p) { show(p, k > 0); const run = k > 0 && k < 1, w = clamp(k / .22), r = clamp((k - .26) / .74), slow = 1 - r * r, a = r * 34 * (1 - r * .45), st = Math.sin(a), sq = clamp(st * 2.4, -1, 1); p.key.rotation.z = k < .26 ? -Math.floor(w * 8 + .001) / 8 * TAU * 1.5 : -TAU * 1.5 + r * TAU * 1.5 * (2 - r); const m = run && k > .26 ? .25 + slow * .75 : 0; p.armL.rotation.x = sq * .75 * m; p.armR.rotation.x = -sq * .75 * m; p.body.rotation.set(0, 0, sq * .035 * m); p.body.position.y = .15 + Math.abs(Math.cos(a)) * .012 * m; p.head.rotation.y = run ? (k > .26 ? clamp(Math.sin(a * .33) * 1.8, -1, 1) * .75 * (1 - r ** 4) - .5 * r ** 4 : 0) : k ? -.5 : 0; } } } };
 }
-export function gnome(P, o = {}) {
+export const gnome = withFar((P, o = {}) => {
   const COAT = { c: o.coat || 0x5e7058, t: 'paint' }, HAT = { c: o.hat || 0xa93b2b, t: 'paint' }, SK = { c: 0xc98f6c, t: 'paint' }, HAIR = { c: 0xd9d0b4, t: 'paint' }, BOOT = { c: 0x5e4433, t: 'paint' }, B = P.part('body', { mat: 'brick', hp: 16 });
   lathe(B, [[.235, 0], [.235, .055], [.21, .075], [0, .078]], { ...STONE, ink: .011 }, 11); B.cap([-.17, .072, .08], [.18, .072, .06], .16, .035, { lit: .8 }); B.cap([-.1, .072, -.12], [.14, .072, -.12], .14, .04, { lit: .8 });
   for (const s of [-1, 1]) { limb(B, [[s * .078, .09, 0], [s * .078, .22, 0]], [.06, .068], BOOT, 7); egg(B, s * .085, .115, .06, .068, .05, .1, BOOT, 8, 6); B.path([[s * .03, .11, .11], [s * .085, .165, .1], [s * .14, .11, .1]], .009, INK, 0); egg(B, s * .1, .152, .09, .045, .022, .05, { c: SNOW, snow: 1, hull: 0, gloss: .8 }, 6, 4); }
@@ -68,4 +73,4 @@ export function gnome(P, o = {}) {
   return { acts: { turn: { time: .9, move(k, p) { forced = k; const q = k < .12 ? 0 : 1 - (1 - (k - .12) / .88) ** 3; p.head.rotation.y = want + q * 2.6 + Math.sin(k * 60) * .012 * (k < 1 && k > .1); } } },
     step(dt, t, p) { const m = skinOf(p.head); if (!m) return; if (!hook) { hook = true; m.onBeforeRender = (r, s, c) => { if (c.isPerspectiveCamera && c.fov < 100) { seen = 0; (eyeAt ||= new T.Vector3()).setFromMatrixPosition(c.matrixWorld); } }; }
       seen += dt; if (seen > .35 && eyeAt && !forced) { v.copy(p.head.userData.look || eyeAt); p.body.worldToLocal(v); want = Math.atan2(v.x, v.z); p.head.rotation.y = want; } } };
-}
+});

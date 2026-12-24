@@ -1,6 +1,8 @@
 // The ordinary cars of the town, as measurements. car.js builds them.
 import { INK } from '../../pieces/corner/build.js';
 import { PL, mix, clamp, arc, skin, cylX, cylZ, cylY, ball, discX, discZ, tube, turn } from './rig.js';
+import van from './van.js';
+import buried from './buried.js';
 import { car, K, bigger, bumper, chrome, dark, frame, shine, snowOn, S2 } from './car.js';
 const lens = { c: 0xcfd2bd, gloss: 1 }, LIT = { c: 0xfbf0b4, e: 1, ink: 0 }, RED = { c: 0xe8452c, e: 1, ink: 0 };
 // a pair of round lamps and the grille of the big boxy ones
@@ -77,4 +79,4 @@ const SMALL = { c: 0xcdbf98, zf: 1.56, zr: -1.56, R: .30, Ra: .355, sill: .27, s
   inTrunk(B) { B.quad([.28, .44, -1.55], [-.28, .44, -1.55], [-.28, .44, -1.25], [.28, .44, -1.25], { pl: PL.enginebay, e: .3, ink: 0 }); B.box(-.12, .12, .44, .62, -1.45, -1.29, { c: 0x5d6259, t: 'metal', hull: 1 }); ball(B, 0, .64, -1.37, .10, .04, .10, { c: 0xa5402f }, 8, 4); } };
 
 const item = (id, name, S, o = {}) => ({ id, name, tags: ['car', 'opens', 'seat'], size: [2.25, 1.9, 5.6], opt: o, build: (P, opt) => car(P, S, opt) });
-export default [item('sedan', 'Sedan', SEDAN), item('sedan_teal', 'Sedan, teal and rusty', SEDAN, { c: 0x5f8f86, rust: 1, snow: .9, seed: 9 }), item('sedan_far', 'Sedan, parked row', SEDAN, { c: 0x9c4032, far: 1 }), item('wagon', 'Station wagon with a tree', WAGON), item('wagon_far', 'Station wagon, parked row', WAGON, { c: 0x8d9a78, far: 1 }), item('pickup', 'Pickup', PICKUP), item('pickup_far', 'Pickup, parked row', PICKUP, { c: 0x6f8070, far: 1 }), item('round', 'Small round one', SMALL), item('round_mint', 'Small round one, mint', SMALL, { c: 0x86a88e, rust: .7, snow: .45, seed: 5 }), item('round_far', 'Small round one, parked row', SMALL, { c: 0xb5613f, far: 1 })];
+export default [item('sedan', 'Sedan', SEDAN), item('sedan_teal', 'Sedan, teal and rusty', SEDAN, { c: 0x5f8f86, rust: 1, snow: .9, seed: 9 }), item('sedan_far', 'Sedan, parked row', SEDAN, { c: 0x9c4032, far: 1 }), item('wagon', 'Station wagon with a tree', WAGON), item('wagon_far', 'Station wagon, parked row', WAGON, { c: 0x8d9a78, far: 1 }), item('pickup', 'Pickup', PICKUP), item('pickup_far', 'Pickup, parked row', PICKUP, { c: 0x6f8070, far: 1 }), item('round', 'Small round one', SMALL), item('round_mint', 'Small round one, mint', SMALL, { c: 0x86a88e, rust: .7, snow: .45, seed: 5 }), item('round_far', 'Small round one, parked row', SMALL, { c: 0xb5613f, far: 1 }), { id: 'van', name: 'Milk van', tags: ['car', 'opens', 'seat', 'milk'], size: [2.6, 2.8, 5.7], build: van }, { id: 'van_far', name: 'Milk van, parked row', tags: ['car'], size: [2.6, 2.8, 5.7], opt: { far: 1 }, build: van }, { id: 'buried', name: 'Car buried in snow', tags: ['car', 'opens', 'seat', 'snow'], size: [3.2, 2.1, 6.4], build: buried(SEDAN) }, { id: 'buried_far', name: 'Car buried in snow, parked row', tags: ['car', 'snow'], size: [3.2, 2.1, 6.4], opt: { far: 1 }, build: buried(SEDAN) }];

@@ -2,6 +2,7 @@
 import { present } from './present.js';
 import { snowman } from './snowman.js';
 import { tree } from './tree.js';
+import { snake } from './snake.js';
 const tags = ['monster'];
 export default {
   title: 'Monsters',
@@ -15,5 +16,8 @@ export default {
     { id: 'tree', name: 'Christmas tree', tags, size: [2.8, 4, 2.8], build: tree({ seed: 1 }) },
     { id: 'tree_dry', name: 'Christmas tree (thrown out)', tags, size: [2.6, 3.7, 2.6], build: tree({ seed: 4, needles: 'dry', snow: .25, baubles: 4, size: .92, lean: .5, wide: .88 }) },
     { id: 'tree_small', name: 'Christmas tree (small)', tags, size: [1.9, 2.5, 1.9], build: tree({ seed: 7, needles: 'blue', size: .62, legs: 4, wide: 1.1, baubles: 6 }) },
+    { id: 'snake', name: 'String of bulbs', tags, size: [2, 1.4, 2], build: snake({ seed: 1 }) },
+    { id: 'snake_green', name: 'String of bulbs (green wire)', tags, size: [2, 1.4, 2], build: snake({ seed: 5, set: 'green', bulb: .17, size: .85 }) },
+    { id: 'snake_red', name: 'String of bulbs (long, red)', tags, size: [2.5, 1.7, 2.5], build: snake({ seed: 9, set: 'red', bulb: .24, size: 1.2 }) },
   ],
 };
