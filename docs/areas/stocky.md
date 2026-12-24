@@ -78,3 +78,9 @@ Compared from the play camera, today / build 228 / Cyanide: `images/feedback/pus
 - 8 / 30 / 60 fps: body numbers the same at all three. At 8 fps the whole game runs at 40 % speed (6.9 m/s becomes 2.7: a frame counts for at most 1/20 s), in 228 and Cyanide too. A low frame rate alone makes him run in slow motion.
 - **Fences** (producer's decision, build after 384): he no longer drops into the cover crouch by himself at fences, hedges, snowmen, letterboxes (`07e_cover` GARDEN: yard things smaller than a car are no cover). Checked in the street, both sides of three fences and three hedges: all of them crouched him before; now none does, unless a house wall stands right behind. Half walls, forts, houses and his own sack walls still count.
 - **Slow motion** starts below 20 fps (10_update: a frame counts for at most .05 s): 18 fps = 90 %, 15 = 75 %, 12 = 60 %, 10 = 50 %, 8 = 40 % speed.
+
+## THE KICK OF A SHOT (Dec 24, `src/09zzj_kick.js`, table `KICK.rows`)
+The shot goes through his body: fist and forearm, right shoulder, chest, head (the hat follows). No camera shake; the direction of the rounds is the same with and without. Pistol: one knock per shot (his fist jumps about 8 cm, before 2.6), minigun: a steady push back plus
+a shudder while it fires (fist 4 cm from frame to frame, before .1). Laid over the finished pose and taken off again before the next frame, so it cannot add up. Switch: perf PLAYER & MOVES, SHOT KICK (0 / 50 / 100 / 150 %). Pictures: `images/feedback/push/stocky/shot_kick.jpg`.
+Only pistol and minigun have a row; the other guns do as before. Not checked: a phone, how friends see it, during jumps and rides.
+**Open, a question of feel:** the minigun holds 50 rounds (`AR.cap.mg`): it fires 1.6 s, then reloads 2.3 s. So he spends more time reloading than shooting.
