@@ -102,7 +102,7 @@ Colin: "a grappling hook where the line is Christmas lights". The thing: `pieces
 - The finder feels the ground outwards along seven bearings, one a frame (about 0.4 ms headless): first edge 2.1 to 13 m up, or level with a gap between = a swing. Needs free sight and room to stand.
 - Off while he carries something (`HANDS.carrying`), rides, is down, or is indoors. The string hangs for 9 s; online the others see it (`grp` event).
 - LESSON: anything drawn in world metres from a root at 0, 0, 0 is hidden by the far cull (12f) unless its geometry carries city-sized bounds.
-- SMALL ENEMIES (`GRPT.foe`): one straight ahead, nearer than the roof, 4 to 15 m, up to 2.3 m tall, gets the star instead (red); it is reeled in to his feet in a third of a second and hit a little. Online only the phone that moves the enemies can do it.
+- ENEMIES (`GRPT.foe`): one straight ahead, nearer than the roof, 4 to 15 m off gets the star instead (red), never while he looks up. Small = reeled to his feet, wrapped in the lit string and dazed for 2.2 s (`G.dorm`, so he can grab it). Big (over 2.3 m or wide), or moved by another phone = Santa flies to it and kicks. The star's touch area is 68 px, drawn 46.
 - NOT there yet: allies riding the hanging string, trees and chimneys as their own targets.
 
 ## THE CRACKER JUMP (Dec 24, live + showroom move CRACKER in `int-grapple`)
