@@ -171,7 +171,7 @@ const RLA = { on: (() => { try { return localStorage.getItem('santa.rla') !== '0
   fam: { pistol: { work: [.04, .04, .36], tilt: .95, well: [.02, -.09], rack: 'slide', mag: [.03, .1, .045] }, uzi: { work: [.06, .02, .36], tilt: .75, well: [.04, -.1], rack: 'top', mag: [.03, .15, .05] },
     long: { work: [.1, -.02, .32], tilt: .55, well: [.16, -.12], rack: 'side', mag: [.04, .16, .07] }, mg: { work: [.12, -.08, .3], tilt: .35, well: [.12, -.1], rack: 'cover', mag: [.12, .12, .14] },
     tube: { work: null, tilt: 0, well: [-.5, 0], rack: 'push', mag: [.07, .07, .32] }, dual: { work: [.1, .03, .36], tilt: .95, well: [.02, -.09], rack: 'slide', mag: [.03, .1, .045] } } };
-const rlaFam = w => w === 'dual' ? 'dual' : w === 'pistol' || (w === 'arc' && !NICELS) ? 'pistol' : w === 'uzi' || w === 'ink' ? 'uzi' : w === 'mg' ? 'mg' : !NICETUBE && (w === 'rpg' || w === 'homing') ? 'tube' : 'long';
+const rlaFam = w => w === 'dual' ? 'dual' : w === 'pistol' || (w === 'arc' && !NICELS) ? 'pistol' : w === 'uzi' || (w === 'ink' && !NICEINK) ? 'uzi' : w === 'mg' ? 'mg' : !NICETUBE && (w === 'rpg' || w === 'homing') ? 'tube' : 'long';
 const _rA = new THREE.Vector3(), _rB = new THREE.Vector3(), _rC = new THREE.Vector3(), _rD = new THREE.Vector3(), _rF = new THREE.Vector3(), _rR = new THREE.Vector3(), _rU = new THREE.Vector3(0, 1, 0), _rQ = new THREE.Quaternion(), _rQ2 = new THREE.Quaternion();
 const _rMagMat = new THREE.MeshStandardMaterial({ color: 0x2a2c33, metalness: .6, roughness: .45, emissive: 0x0a3a44, emissiveIntensity: .6 }), _rMagGeo = new THREE.BoxGeometry(1, 1, 1);
 const sm01 = (a, b, x) => { const u = clamp((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
