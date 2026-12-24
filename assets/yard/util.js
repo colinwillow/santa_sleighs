@@ -27,8 +27,8 @@ export function limb(B, pts, rad, o = {}, seg = 8, shape) {
     const d = V[Math.min(n - 1, i + 1)].clone().sub(V[Math.max(0, i - 1)]).normalize(); N.addScaledVector(d, -N.dot(d)); if (N.lengthSq() < 1e-6) N.set(1, 0, 0).addScaledVector(d, -d.x); N.normalize(); const Q = new T.Vector3().crossVectors(d, N), r = rad[i], a = r[0] ?? r, b = r[1] ?? r; if (i) l += V[i].distanceTo(V[i - 1]);
     for (let j = 0; j <= seg; j++) { const u = j / seg * TAU, k = shape ? shape(j === seg ? 0 : u, i) : 1; p.push([V[i].x + (Q.x * Math.cos(u) * a + N.x * Math.sin(u) * b) * k, V[i].y + (Q.y * Math.cos(u) * a + N.y * Math.sin(u) * b) * k, V[i].z + (Q.z * Math.cos(u) * a + N.z * Math.sin(u) * b) * k]); uv.push([j / seg, l]); }
   }
-  for (let i = 0; i < n - 1; i++) for (let j = 0; j < seg; j++) { const a = i * (seg + 1) + j, b = a + seg + 1; id.push(a, a + 1, b, a + 1, b + 1, b); }
-  if (o.ends !== 0) for (const [i, f] of [[0, 1], [n - 1, 0]]) { const r = rad[i]; if ((r[0] ?? r) < .004) continue; const c = p.length; p.push([...V[i].toArray()]); uv.push([.5, i ? l : 0]); for (let j = 0; j < seg; j++) { const a = i * (seg + 1) + j; f ? id.push(c, a + 1, a) : id.push(c, a, a + 1); } }
+  for (let i = 0; i < n - 1; i++) for (let j = 0; j < seg; j++) { const a = i * (seg + 1) + j, b = a + seg + 1; id.push(a, b, a + 1, a + 1, b, b + 1); }
+  if (o.ends !== 0) for (const [i, f] of [[0, 1], [n - 1, 0]]) { const r = rad[i]; if ((r[0] ?? r) < .004) continue; const c = p.length; p.push([...V[i].toArray()]); uv.push([.5, i ? l : 0]); for (let j = 0; j < seg; j++) { const a = i * (seg + 1) + j; f ? id.push(c, a, a + 1) : id.push(c, a + 1, a); } }
   const m = Math.max(...rad.map(r => r[0] ?? r)); return B.add(geo(p, id, uv), { hull: 1, ink: 0, keepUV: [TAU * m, 1], ...o });
 }
 // a limb with its joints rounded off: the same points, m steps along a soft line
@@ -59,20 +59,24 @@ export class Bulbs {
 // everything added to B since n (= B.solid.n.length then) catches the light from above
 export function litUp(B, n, k = .8) { const a = B.solid.n; for (let i = n; i < a.length; i += 4) { const y = a[i + 1] + k, l = Math.hypot(a[i], y, a[i + 2]) || 1; a[i] /= l; a[i + 1] = y / l; a[i + 2] /= l; } }
 // a ball rolled by hand: lumps, flat places, a soft uneven shadow edge. Returns at(ax, ay, up): a point on its skin
-export function ball(B, x, y, z, r, seed, seg = 14, dent = 1) {
+export function ball(B, x, y, z, r, seed, seg = 14, dent = 1, hull = 1) {
   const R = rnd(seed), rings = Math.round(seg * .62), a1 = R() * 6, a2 = R() * 6, D = Array.from({ length: 5 }, () => { const u = R() * TAU, v = R() * 1.6 - .6, c = Math.sqrt(Math.max(0, 1 - v * v)); return [Math.cos(u) * c, v, Math.sin(u) * c, .07 + R() * .07]; });
   const rad = (a, f) => { const s = Math.sin(f), n = [Math.sin(a) * s, Math.cos(f), Math.cos(a) * s]; let k = 1 + dent * (.045 * Math.sin(a * 2 + a1) * s + .022 * Math.sin(a * 5 + f * 3 + a2) * s + .02 * Math.sin(f * 4 + a1)); for (const d of D) k -= dent * d[3] * smooth((n[0] * d[0] + n[1] * d[1] + n[2] * d[2] - .72) / .2); return [n, k]; };
   const at = (a, f, up = 0) => { const [n, k] = rad(a, f); return [x + n[0] * (r * k + up), y + n[1] * (r * .94 * k + up), z + n[2] * (r * k + up)]; }, p = [], id = [], uv = [], o = R() * 9, w = 1.1 + R() * .5;
   for (let i = 0; i <= rings; i++) for (let j = 0; j <= seg; j++) { p.push(at((j % seg) / seg * TAU, i / rings * Math.PI)); uv.push([o + j / seg * w * 2, o + i / rings * w]); } for (let i = 0; i < rings; i++) for (let j = 0; j < seg; j++) { const a = i * (seg + 1) + j, b = a + seg + 1; if (i) id.push(a, b, a + 1); if (i < rings - 1) id.push(a + 1, b, b + 1); }
   const g = geo(p, id, uv), N = g.attributes.normal; for (let i = 0; i <= rings; i++) { const a = i * (seg + 1), b = a + seg, v = [N.getX(a) + N.getX(b), N.getY(a) + N.getY(b), N.getZ(a) + N.getZ(b)], l = Math.hypot(...v) || 1; N.setXYZ(a, v[0] / l, v[1] / l, v[2] / l); N.setXYZ(b, v[0] / l, v[1] / l, v[2] / l); }
-  const n0 = B.solid.n.length; B.add(g, { c: SNOW, snow: 1, ink: 0, hull: 1, gloss: .9, keepUV: [1, 1] }); litUp(B, n0, .42); return at;
+  const n0 = B.solid.n.length; B.add(g, { c: SNOW, snow: 1, ink: 0, hull, gloss: .9, keepUV: [1, 1] }); litUp(B, n0, .42); return at;
 }
 // what the ball picked up on its way: twigs, a leaf, grit
 export function picked(B, at, r, seed, n = 5) { const R = rnd(seed + 40); for (let i = 0; i < n; i++) { const a = (R() - .5) * 3.6, f = 1.0 + R() * 1.1, p = at(a, f, .004), q = at(a + (R() - .5) * .5, f + (R() - .5) * .4, .012 + R() * .03 * (i % 2)); if (i === 3) { const m = at(a + .12, f + .1, .012), m2 = at(a - .02, f + .16, .012), e = at(a + .14, f + .22, .016); B.poly([p, m2, e, m], { c: 0x8a5f2f, ink: 0 }); B.seg(p, e, .007, 0x4a3626, 0); } else B.seg(p, q, .011, 0x4a3626, 0); } for (let i = 0; i < n * 2; i++) { const p = at((R() - .5) * 4, 1.3 + R() * 1.2, .003), s = .008 + R() * .008; B.seg(p, [p[0] + s, p[1] - s * .4, p[2]], .009, 0x5d5138, 0); } }
-// a skirt of snow on the ground round a foot
-export function foot(B, rx, rz, h, seed = 1, seg = 12) { const R = rnd(seed), a = R() * 6, p = [[0, h, 0]], id = [], n = 3; for (let j = 1; j <= n; j++) for (let i = 0; i < seg; i++) { const u = i / seg * TAU, k = j / n, w = 1 + (j === n ? .17 : .06) * Math.sin(u * 3 + a) + (j === n ? .05 : .03) * Math.sin(u * 7 + a * 2); p.push([Math.cos(u) * rx * k * w, h * (1 - k ** 2.2) * (1 + .18 * Math.sin(u * 4 + a + j)) - (j === n ? .012 : 0), Math.sin(u) * rz * k * w]); }
-  for (let j = 0; j < n; j++) for (let i = 0; i < seg; i++) { const q = (i + 1) % seg, a = j ? 1 + (j - 1) * seg + i : 0, b = j ? 1 + (j - 1) * seg + q : 0, c = 1 + j * seg + i, d = 1 + j * seg + q; if (j) id.push(a, b, c); id.push(b, d, c); }
-  return B.add(geo(p, id), { c: SNOW, snow: 1, ink: 0, gloss: .7 }); }
+// trodden snow round a foot: a low heap with a torn edge, and lumps of different size pushed up along it
+export function foot(B, rx, rz, h, seed = 1, seg = 12) {
+  const R = rnd(seed), a = R() * 6, m = seg + 4, p = [[0, h, 0]], uv = [[R() * 9, R() * 9]], id = [], K = [.5, .82, 1], o = uv[0];
+  for (let j = 0; j < 3; j++) for (let i = 0; i < m; i++) { const u = i / m * TAU, k = K[j], w = 1 + (.1 * Math.sin(u * 2 + a) + .07 * Math.sin(u * 5 + a * 2)) * k + (j === 2 ? (i % 2 ? -.13 : .1) * (.4 + R() * .9) : 0), x = Math.cos(u) * rx * k * w, z = Math.sin(u) * rz * k * w; p.push([x, j === 2 ? -.012 : h * (1 - k ** 3 * .62) * (1 + .2 * Math.sin(u * 4 + a + j)), z]); uv.push([o[0] + x * 1.3, o[1] + z * 1.3]); }
+  for (let j = 0; j < 3; j++) for (let i = 0; i < m; i++) { const q = (i + 1) % m, A = j ? 1 + (j - 1) * m + i : 0, b = j ? 1 + (j - 1) * m + q : 0, c = 1 + j * m + i, e = 1 + j * m + q; if (j) id.push(A, b, c); id.push(b, e, c); }
+  B.add(geo(p, id, uv), { c: SNOW, snow: 1, ink: 0, gloss: .4, keepUV: [1, 1] });
+  const n = Math.max(3, Math.round((rx + rz) * 3.2 + 1)), s = Math.min(.34, .16 + (rx + rz) * .06); for (let i = 0; i < n; i++) { const u = a + (i + R() * .7) / n * TAU, r = (rx + rz) * .5 * s * (.55 + R() * .9), k = .84 + R() * .1; B.lump(Math.cos(u) * rx * k, -.015, Math.sin(u) * rz * k, r * (1 + R() * .5), Math.max(h * 1.1, r * .42) * (.8 + R() * .5), r, seed * 11 + i, r > .13 ? 9 : 7); } return B;
+}
 
 // snow lying along the top of a limb (same points and radii)
 export function onLimb(S, pts, rad, k = .85, h = .5) { const p = [], id = [], n = pts.length; for (let i = 0; i < n; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], dx = b[0] - a[0], dz = b[2] - a[2], q = Math.hypot(dx, dz) || 1, r = rad[i], e = i === 0 || i === n - 1 ? .25 : 1, w = r * k * (i % 2 ? 1 : .72) * e, sx = -dz / q * w, sz = dx / q * w, [x, y, z] = pts[i]; p.push([x + sx, y + r * .55, z + sz], [x, y + r * (1 + h * e), z], [x - sx, y + r * .55, z - sz]); }
