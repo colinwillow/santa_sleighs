@@ -29,7 +29,7 @@ export function stairhouse(P, opt) {
   const rh = .92, al = { c: 0xa9a68e, t: 'metal', gloss: 1, ink: .011 }; for (const z of far ? [zo - .03] : [zi + .02, zo - .03]) { B.pipe([[bx - .12, .12, z], [bx - .12, .12 + rh, z], [lx, f2 + rh, z], ...(z > zi + .1 ? [[x3 - .06, f2 + rh, z]] : [])], .032, far ? { ...al, hull: 0, ink: 0 } : al, far ? 4 : 6); if (!far) for (const f of [.33, .68]) B.pipe([[bx + (lx - bx) * f, f2 * f, z], [bx + (lx - bx) * f, f2 * f + rh + .04, z]], .02, { ...al, hull: 0 }, 5); }
   P.box(lx, x3, f2, f2 + rh, zo - .08, zo); P.box(x3 - .1, x3, f2, f2 + rh, z1, zo); if (!far) { for (let i = 0; i < 9; i++) { const x = lx + (x3 - lx - .08) * i / 8; B.box(x - .014, x + .014, f2 - .02, f2 + rh, zo - .045, zo - .017, { ...al, ink: 0, c: 0x6d6e60 }); } H.at(x3 - .05, (z1 + zo) / 2, Math.PI / 2, () => { B.pipe([[-.6, f2 + rh, 0], [.6, f2 + rh, 0]], .032, al, 6); for (let i = 0; i < 4; i++) B.box(-.45 + i * .28, -.42 + i * .28, f2, f2 + rh, -.014, .014, { ...al, ink: 0, c: 0x6d6e60 }); }); if (H.sn > .1) B.cap([lx + .1, f2 + rh + .02, zo - .03], [x3 - .05, f2 + rh + .02, zo - .03], .11, .07 * H.sn, { step: .32, drip: .8 }); }
   P.spot('top', [1.45, f2, z1 + .7]); P.spot('bottom', [bx - .4, 0, (zi + zo) / 2]);
-  H.at(0, z1, 0, () => { H.tube(B, 1.45, 5.56, .2, 1.15, 3.0); H.number(B, 2.35, 4.75); H.number(B, 1.15, 1.75, String(H.o.number) + (far ? '' : '5')); H.drain(B, -2.55, 5.85, .3, .45); H.crack(B, -1.3, 5.6, .9); H.crack(B, -1.6, 2.6, .8); H.stain(B, -1.0, f2 - .16, .7, .08); H.stain(B, -2.2, f2 - .16, .5, .06); H.scar(B, -1.7, 4.4, .16); H.scar(B, -.9, 1.5, .2); });
+  H.at(0, z1, 0, () => { H.glow(B, 1.45, 5.1, 1.3, .95); H.tube(B, 1.45, 5.56, .2, 1.15, 3.0); H.number(B, 2.35, 4.75); H.number(B, 1.15, 1.75, String(H.o.number) + (far ? '' : '5')); H.drain(B, -2.55, 5.85, .3, .45); H.crack(B, -1.3, 5.6, .9); H.crack(B, -1.6, 2.6, .8); H.stain(B, -1.0, f2 - .16, .7, .08); H.stain(B, -2.2, f2 - .16, .5, .06); H.scar(B, -1.7, 4.4, .16); H.scar(B, -.9, 1.5, .2); });
   if (H.lit) P.light([2.0, 2.6, z1 + .6], 1.9, [1.0, .8, .42]);
   H.at(2.0, z1, 0, () => { H.lantern(B, .72, 2.35, .2, .9); H.stairs(B, 0, .14, 1.3, 0, 1, .3); });
   // left side: big fuse box, oil drum, pipes
@@ -42,5 +42,6 @@ export function stairhouse(P, opt) {
   H.at(x1, zm, Math.PI / 2, () => { H.drain(B, -2.05, 5.85, .3, .5); H.meter(B, -1.2, 1.3, 2.9, 1.1); H.pipes(B, [[0, .1, .1], [0, 2.7, .1], [.4, 2.85, .1], [.4, 5.7, .1]], .05); H.crack(B, 1.7, 5.4, .8); H.scar(B, .3, 1.9, .18); });
   H.at(0, z0, Math.PI, () => { H.meter(B, .4, 1.3, 2.9); H.pipes(B, [[2.3, .1, .1], [2.3, 6.0, .1]], .06); H.crack(B, 0, 5.7, .9); H.scar(B, 1.4, 1.7, .24); });
   H.drift(x0 - .05, x1 + .05, z0 - .05, z1 + 1.2, [[1.3, 2.7, 2.6, 4], [-4, -2.6, 2.4, 3.4], [-3.8, -2.7, .7, 1.7]]);
+  H.bent = { sag: .2, lean: [.03, 0], ridge: { x0, x1, z0, z1, ye: 5, yp: 6, flat: 1 } };
   return H.done();
 }

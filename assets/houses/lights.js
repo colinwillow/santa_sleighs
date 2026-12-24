@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { House, C, TH } from './parts.js';
 export function lights(P, opt) {
-  const H = new House(P, { wall: 0x8f9079, ...opt }, { number: 100, seed: 17 }), B = H.B, far = H.far, x0 = -3.3, x1 = 1.0, xe = 3.4, z0 = -3.1, z1 = 1.2, zb = -2.4, fl = .6, ye = 3.45, yp = 6.3, dm = (x0 + x1) / 2, zm = (z0 + z1) / 2, D = z1 - z0, ang = .33, sl = Math.tan(ang), pe = 2.95, pz = 2.65, py = z => pe + (pz - z) * sl;
+  const H = new House(P, { wall: 0x70745f, ...opt }, { number: 100, seed: 17 }), B = H.B, far = H.far, x0 = -3.3, x1 = 1.0, xe = 3.4, z0 = -3.1, z1 = 1.2, zb = -2.4, fl = .6, ye = 3.45, yp = 6.3, dm = (x0 + x1) / 2, zm = (z0 + z1) / 2, D = z1 - z0, ang = .33, sl = Math.tan(ang), pe = 2.95, pz = 2.65, py = z => pe + (pz - z) * sl;
   H.base(x0, x1, z0, z1, fl); H.base(x1, xe, zb, z1, fl);
   H.wall('front', dm, z1, 0, x1 - x0, fl, ye, [{ x: -.95, y: 1.4, w: 1.5, h: 1.45, room: 'gifts', bars: [2, 2] }, { x: 0, y: 3.95, w: .95, h: 1.15, room: 'attic' }, { kind: 'door', x: 1.45, y: fl, w: 1.02, h: 2.18, wreath: true }], { gable: yp });
   H.wall('left', x0, zm, -Math.PI / 2, D - 2 * TH, fl, ye, [{ x: 1.25, y: 1.4, w: .95, h: 1.45, room: 'pots' }]);
@@ -13,7 +13,7 @@ export function lights(P, opt) {
   H.roof('main', { x0, x1, z0, z1, ye, yp, ov: .42, oz: .36 });
   H.lean('porch', { o: [1.65, pe, pz], w: 4.1, l: (pz + .15) / Math.cos(ang), ang, side: 0 });
   B.box(x1 - .1, xe + .3, 4.8, 4.95, zb - .25, .1, { c: C.trim, t: 'planks', ink: far ? .02 : .014 }); if (H.sn > .1) H.blanket(B, far ? 4 : 9, far ? 3 : 6, (u, v) => { const x = xe + .33 - (xe - x1 + .3) * u, z = zb - .28 + (2.78) * v, e = v === 0 || v === 1 || u === 0; return [x, e ? 4.86 - .05 * Math.abs(Math.sin(u * 19 + v * 7)) : 4.98 + .1 * H.sn * (1 + .4 * Math.sin(u * 7 + v * 5)), Math.min(z, .14), 1]; });
-  P.box(x0 - .4, x1 + .4, 3.3, 6, z0 - .3, z1 + .3); P.box(x1, xe + .2, 3.4, 4.9, zb - .2, 0); P.box(-.3, 3.7, 2.9, 3.2, z1, pz);
+  P.box(x1, xe + .2, 3.4, 4.9, zb - .2, 0); P.box(-.3, 3.7, 2.9, 3.2, z1, pz);
   H.chimney('square', -2.35, -1.9, 4.3, 7.0); H.antenna(1.45, 4.9, -1.9, 2.1, 1.6, .4, .1);
   // porch floor and three posts
   B.box(-.45, 3.55, 0, fl, z1, 2.45, H.conc); P.box(-.45, 3.55, 0, fl, z1, 2.45); const cols = [-.28, 1.32, 3.4]; for (const x of cols) { H.post(x, 2.32, fl, pe - .12, .17); B.box(x - .17, x + .17, 0, fl + .32, 2.13, 2.5, { ...H.conc, c: 0xa49a80 }); if (!far && H.sn > .1) B.cap([x - .17, fl + .31, 2.32], [x + .17, fl + .31, 2.32], .34, .07 * H.sn, { step: .32, drip: .5 }); P.box(x - .15, x + .15, 0, 2.9, 2.15, 2.5); }
@@ -22,9 +22,12 @@ export function lights(P, opt) {
   if (H.lit) { P.light([.35, 2.55, 2.0], 2.2, [1.02, .82, .44]); P.light([-2.0, 2.3, 2.1], 2.6, [1.0, .8, .45]); P.light([2.4, 2.4, 2.0], 1.9, [1.0, .74, .4]); }
   // left wall: the fuse box, its two helpers, and every plug in the street in one socket
   const box = [x0 - .15, 1.7, -.75];
-  H.at(x0, zm, -Math.PI / 2, () => { H.meter(B, -.2, 1.35, 3.2, 1.6); H.meter(B, -.95, 1.5, 3.2, 1.15); H.pipes(B, [[.3, 3.3, .1], [.3, .9, .1], [.05, .75, .1]], .05); H.drain(B, 1.92, 3.25, .3, .45); H.pipes(B, [[-1.9, .1, .12], [-1.9, 3.2, .12]], .055); if (!far) { for (let i = 0; i < 3; i++) { const y = .32 + i * .13, k = (i * 37 % 5 - 2) * .05; B.push(.05 + k, y, .32, k * 3); B.box(-.16, .16, 0, .12, -.09, .09, { c: [0xb9ae90, 0xa04330, 0xc79a35, 0x5a6a52][i], t: 'paint', ink: .011 }); for (const s of [-.1, 0, .1]) B.seg([s, .06, .095], [s + .015, .06, .095], .03, undefined, 0); B.pop(); } for (let i = 0; i < 9; i++) { const a = i * .7, y = .4 + (i % 4) * .13; B.path([[.05 + Math.cos(a) * .15, y, .42], [.05 + Math.cos(a) * .4, .12, .55 + (i % 3) * .08], [.05 + Math.cos(a) * .7, .06, .4 + (i % 2) * .3], [-.1 + Math.cos(a) * .9, 3.0, .06]].slice(0, i % 2 ? 4 : 3), .022, 0x1d241c, .03); } } });
+  H.at(x0, zm, -Math.PI / 2, () => { if (far) H.meter(B, -.2, 1.35, 3.2, 1.6); H.meter(B, -.95, 1.5, 3.2, 1.15); H.pipes(B, [[.3, 3.3, .1], [.3, .9, .1], [.05, .75, .1]], .05); H.drain(B, 1.92, 3.25, .3, .45); H.pipes(B, [[-1.9, .1, .12], [-1.9, 3.2, .12]], .055); if (!far) { for (let i = 0; i < 3; i++) { const y = .32 + i * .13, k = (i * 37 % 5 - 2) * .05; B.push(.05 + k, y, .32, k * 3); B.box(-.16, .16, 0, .12, -.09, .09, { c: [0xb9ae90, 0xa04330, 0xc79a35, 0x5a6a52][i], t: 'paint', ink: .011 }); for (const s of [-.1, 0, .1]) B.seg([s, .06, .095], [s + .015, .06, .095], .03, undefined, 0); B.pop(); } for (let i = 0; i < 9; i++) { const a = i * .7, y = .4 + (i % 4) * .13; B.path([[.05 + Math.cos(a) * .15, y, .42], [.05 + Math.cos(a) * .4, .12, .55 + (i % 3) * .08], [.05 + Math.cos(a) * .7, .06, .4 + (i % 2) * .3], [-.1 + Math.cos(a) * .9, 3.0, .06]].slice(0, i % 2 ? 4 : 3), .022, 0x1d241c, .03); } } });
+  // the fuse box is a part of its own: it trembles, and stops when it has given up
+  if (!far) { const K = P.part('fuse', { at: [x0, 1.35, zm - .2], rot: [0, -Math.PI / 2, 0], mat: 'metal', hp: 6 }); H.meter(K, 0, 0, 1.85, 1.6); if (H.lit) H.steps.push((dt, t, m) => { const q = H.dead ? 0 : .35 + .65 * (Math.sin(t * 1.9) + Math.sin(t * .73) > .5); m.fuse.rotation.z = Math.sin(t * 71) * .012 * q; m.fuse.position.y = at0(m) + Math.sin(t * 93) * .006 * q; }); }
+  let y0 = null; const at0 = m => y0 ??= m.fuse.position.y;
   // ---- the lights: one part
-  const F = P.part('lights', { mat: 'glass', hp: 10 }), n = [Math.sin(Math.atan2(yp - ye, dm - x0)), Math.cos(Math.atan2(yp - ye, dm - x0))], ry = x => yp - (yp - ye) / (dm - x0) * Math.abs(x - dm), on = (x, z, k = .2) => { const s = x < dm ? -1 : 1; return [x + s * n[0] * k, ry(x) + n[1] * k + .1, z]; }, ze = z1 + .42;
+  H.fuse = box; const F = P.part('lights', { mat: 'glass', hp: 10 }), n = [Math.sin(Math.atan2(yp - ye, dm - x0)), Math.cos(Math.atan2(yp - ye, dm - x0))], ry = x => yp - (yp - ye) / (dm - x0) * Math.abs(x - dm), on = (x, z, k = .2) => { const s = x < dm ? -1 : 1; return [x + s * n[0] * k, ry(x) + n[1] * k + .1, z]; }, ze = z1 + .42;
   // edges of the main roof, front and back, the ridge, both eaves
   const rk = (z, k) => [on(x0 - .4, z, k), on(dm - .01, z, k), on(x1 + .4, z, k)]; H.fairy(F, rk(ze, .16), .2); H.fairy(F, rk(ze - .02, -.02).map(p => [p[0], p[1] - .12, z1 + .44]), .27); H.fairy(F, rk(z0 - .4, .12), .34); H.fairy(F, [on(dm, ze), on(dm, z0 - .3)], .3); H.fairy(F, [[x0 - .47, ry(x0 - .4) + .02, z0 - .3], [x0 - .47, ry(x0 - .4) + .02, ze]], .25);
   // thrown over the roof, left and right, in loops nobody planned
@@ -42,9 +45,16 @@ export function lights(P, opt) {
   // chimney, wrapped like a present
   { const p = []; for (let i = 0; i <= 22; i++) { const a = i * 1.5708 + .785, r = .5; p.push([-2.35 + Math.cos(a) * r, 5.0 + i * .075, -1.9 + Math.sin(a) * r]); } H.fairy(F, p, .24, { cols: [0xd8432f, 0xd8432f, 0xffc84a] }); }
   // star on the gable, a stag on the flat roof: bent wire that glows
-  const gw = H.lit ? 0xffd25e : 0x7a6c4a, gl = (p, g = .1, w = .03) => { for (let i = 1; i < p.length; i++) F.seg(p[i - 1], p[i], far ? .06 : w, gw, 0); if (!far) H.fairy(F, p, g * 1.35, { wire: false, cols: [0xffe9a0], s: .55 }); };
+  const gw = H.lit ? 0xffd25e : 0x7a6c4a, gl = (p, g = .1, w = .03) => { for (let i = 1; i < p.length; i++) F.seg(p[i - 1], p[i], far ? .05 : w * .7, gw, 0); H.fairy(F, p, g * 1.9, { wire: false, cols: [0xffe08a, 0xffd25e], s: .034, bunch: .006, haze: .3, each: 7 }); };
   { const p = []; for (let i = 0; i <= 10; i++) { const a = i / 10 * 6.28319, r = i % 2 ? .27 : .66; p.push([dm + Math.sin(a) * r, 7.45 + Math.cos(a) * r, z1 + .3]); } gl(p, .13, .035); B.pipe([[dm, 6.3, z1 + .3], [dm, 7.9, z1 + .3]], .02, { c: 0x3c4038, hull: 0, ink: 0 }, 4); if (!far) for (const y of [7.1, 7.45]) B.seg([dm - .3, y, z1 + .3], [dm + .3, y, z1 + .3], .012, undefined, 0); }
   { const q = [2.45, 5.02, -.75], sc = 1.25, m = p => p.map(([x, y]) => [q[0] + x * sc, q[1] + y * sc, q[2]]); gl(m([[-.42, 0], [-.4, .3], [-.45, .52], [-.3, .72], [-.42, .95], [-.62, .92], [-.66, .84], [-.5, .8], [-.38, .7]]), .1); gl(m([[-.3, .72], [.36, .7], [.44, .78]]), .1); gl(m([[.36, .7], [.42, .5], [.34, .3], [.4, 0], [.33, 0], [.26, .32], [.2, .46], [-.24, .44], [-.32, .28], [-.34, 0]]), .1); for (const [a, b] of [[-.42, -.3], [-.48, -.75]]) gl(m([[a, .95], [a + (b - a) * .5, 1.15], [b, 1.4]]), .12), gl(m([[a + (b - a) * .5, 1.15], [a + (b - a) * .2, 1.38]]), .14), gl(m([[a + (b - a) * .8, 1.3], [b + (b - a) * .5, 1.3]]), .14); }
+  // one string went over the fence: next door's bare tree got it too
+  if (!far && opt.tree !== false) {
+    const tx = 5.35, tz = 1.5, o = { c: 0x4a4030, t: 'wood', ink: .012 }, top = [tx + .12, 2.5, tz]; B.pipe([[tx, -.1, tz], [tx - .07, .9, tz + .03], [tx + .06, 1.7, tz], top], .1, o, 6);
+    const arms = [[[tx - .02, 1.4, tz], [tx - .5, 2.1, tz + .15], [tx - .62, 2.9, tz + .1]], [[tx + .06, 1.7, tz], [tx + .6, 2.3, tz - .2], [tx + .95, 3.0, tz - .15]], [top, [tx - .1, 3.1, tz + .2], [tx - .02, 3.8, tz + .1]], [top, [tx + .4, 3.0, tz + .2], [tx + .45, 3.6, tz + .3]]]; for (const a of arms) { B.pipe(a, .045, { ...o, hull: 0 }, 4); const [x, y, z] = a[1]; B.seg(a[1], [x + .3, y + .5, z + .2], .03); B.seg(a[1], [x - .2, y + .4, z - .25], .025); }
+    const w = []; for (let i = 0; i <= 18; i++) { const a = i * 1.5708; w.push([tx + Math.cos(a) * .17, .35 + i * .12, tz + Math.sin(a) * .17]); } H.fairy(F, w, .2); for (const a of arms) H.fairy(F, a.map(([x, y, z]) => [x, y + .07, z + .06]), .24);
+    H.fairy(F, [[xe + .33, 4.75, .14], [xe + .8, 3.9, .5], [tx - .55, 3.05, 1.2], [tx - .3, 2.75, tz], top], .24); B.lump(tx, -.06, tz, .55, .3, .5, 3, 7); P.round(tx, tz, .16, 0, 2.4);
+  }
   // front yard: wire tree, two candy canes, a bush that got the rest
   { const cx = -1.75, cz = 2.75, h = 1.75, r = .55, at = (f, a) => [cx + Math.cos(a) * r * (1 - f), f * h + .03, cz + Math.sin(a) * r * (1 - f)]; for (let i = 0; i < (far ? 3 : 4); i++) gl([at(0, i * 1.571 + .4), at(1, 0)], .16); if (!far) for (const f of [0, .3, .56, .78]) gl(Array.from({ length: 9 }, (_, i) => at(f, i / 8 * 6.283)), .15); P.round(cx, cz, .5, 0, 1.7); }
   if (!far) {
@@ -56,7 +66,8 @@ export function lights(P, opt) {
   if (H.lit && !far) {
     H.fail(box);
     // sparks at the box while it dies
-    const K = P.part('spark', { at: [x0 - .62, .72, -.9], rot: [0, -Math.PI / 2, 0], mat: 'glass' }); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283, r = .22 + (i * 37 % 5) * .07, w = .13; K.poly([[Math.cos(a - w) * .1, Math.sin(a - w) * .1, 0], [Math.cos(a) * r, Math.sin(a) * r, .05], [Math.cos(a + w) * .1, Math.sin(a + w) * .1, 0]], { free: 1, c: i % 2 ? 0xfff3b0 : 0xffc84a, e: 1, ink: 0 }); } H.power = (k, p, t) => { const s = p.spark, q = k > .001 && k < .42 && Math.sin(t * 47) + Math.sin(t * 31) > -.4; s.visible = q; s.rotation.z = Math.floor(t * 14) * 1.3; s.scale.setScalar(.9 + .9 * Math.abs(Math.sin(t * 23))); }; const mv = H.acts.fail.move; H.acts.fail.move = (k, p, t) => { if (!k) p.spark.visible = false; mv(k, p, t); };
+    const K = P.part('spark', { at: [x0 - .62, .72, -.9], rot: [0, -Math.PI / 2, 0], mat: 'glass' }); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283, r = .22 + (i * 37 % 5) * .07, w = .13; K.poly([[Math.cos(a - w) * .1, Math.sin(a - w) * .1, 0], [Math.cos(a) * r, Math.sin(a) * r, .05], [Math.cos(a + w) * .1, Math.sin(a + w) * .1, 0]], { free: 1, c: i % 2 ? 0xfff3b0 : 0xffc84a, e: 1, ink: 0 }); } H.power = (k, p, t) => { H.dead = k > .42; const s = p.spark, q = k > .001 && k < .42 && Math.sin(t * 47) + Math.sin(t * 31) > -.4; s.visible = q; s.rotation.z = Math.floor(t * 14) * 1.3; s.scale.setScalar(.9 + .9 * Math.abs(Math.sin(t * 23))); }; const mv = H.acts.fail.move; H.acts.fail.move = (k, p, t) => { if (!k) p.spark.visible = false; mv(k, p, t); };
   }
+  H.bent = { tol: .02, lean: [-.022, 0], curve: .4, sag: .3, settle: .06 };
   return H.done();
 }

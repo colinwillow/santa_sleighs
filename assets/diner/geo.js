@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { rnd } from '../../pieces/corner/build.js';
 // picture slots in plates.webp (plates.py)
-export const PL = { enamel: [0, 0, 1024, 256], inside: [0, 256, 1024, 320], menu: [1024, 0, 640, 420], juke: [1664, 0, 384, 576], vinyl: [0, 576, 512, 512], floor: [512, 576, 512, 512], coffee: [1024, 420, 512, 341], till: [1024, 761, 384, 256], tv: [1536, 576, 512, 341], pie: [1536, 917, 256, 256], cream: [1792, 917, 256, 256], wreath: [1024, 1017, 384, 384], labels: [0, 1088, 512, 256], formica: [512, 1088, 512, 256], postA: [0, 1344, 340, 512], postB: [340, 1344, 340, 512], open: [680, 1408, 384, 256], ceil: [680, 1664, 384, 384], wood: [1408, 1344, 640, 640], seat: [1072, 1700, 320, 320] };
+export const PL = { enamel: [0, 0, 1024, 256], inside: [0, 256, 1024, 320], menu: [1024, 0, 640, 420], juke: [1664, 0, 384, 576], vinyl: [0, 576, 512, 512], floor: [512, 576, 512, 512], coffee: [1024, 420, 512, 341], till: [1024, 761, 384, 256], tv: [1536, 576, 512, 341], pie: [1536, 917, 256, 256], cream: [1792, 917, 256, 256], wreath: [1024, 1017, 384, 384], labels: [0, 1088, 512, 256], formica: [512, 1088, 512, 256], postA: [0, 1344, 340, 512], postB: [340, 1344, 340, 512], open: [680, 1408, 384, 256], ceil: [680, 1664, 384, 384], wood: [1408, 1344, 640, 640], seat: [1072, 1700, 320, 320], wc: [1068, 1404, 336, 288], slips: [0, 1860, 340, 184] };
 export const CH = { hi: 0xd2ccae, mid: 0x9c9a84, lo: 0x5f6153, dk: 0x33372f, steel: 0x8b8c79 };
 // rounded rectangle, starting at the front left where the straight begins, then right, round the end, back, and home
 export function around(hx, hz, R, cx = 0, cz = 0, k = 5) {
@@ -41,18 +41,21 @@ const grow = (H, cx, cy, d) => H.map(([s, y]) => { const x = s - cx[0], z = y - 
 export function pane(B, w, box, win, q, face, deep, o = {}) {
   const [a, b, y0, y1] = win, { H, O } = hole(w, a, b, y0, y1, q, box), M = (L, f) => L.map(([s, y]) => pt(w, s, f, y)), c = [(a + b) / 2, (y0 + y1) / 2], sg = Math.sign(face - deep) || 1, fr = o.frame ?? .055, G = grow(H, c, 0, fr), pr = face + sg * .03;
   skin(B, M(H, face), M(O, face), { c: CH.steel, t: 'metal', ink: 0, ...o.wall });
-  if (fr) { skin(B, M(H, pr), M(G, pr), { c: CH.hi, t: 'metal', ink: .011, ang: 60, ...o.trim }); skin(B, M(G, pr), M(G, face), { c: CH.lo, ink: .008, ang: 60, ...o.trimSide }); }
+  if (fr) { skin(B, M(H, pr), M(G, pr), { c: CH.hi, t: 'metal', ink: .011, ang: 60, ...o.trim }); skin(B, M(G, pr), M(G, face), { c: CH.lo, ink: 0, ...o.trimSide }); }
   skin(B, M(H, deep), M(H, pr), { c: 0x5b5848, ink: .008, ang: 60, ...o.reveal }); return H;
 }
 // flat pane filling a hole loop at depth off
 export function fill(B, w, H, off, o) { const n = H.length, cx = (Math.min(...H.map(h => h[0])) + Math.max(...H.map(h => h[0]))) / 2, cy = (H[0][1] + H[n >> 1][1]) / 2, c = pt(w, cx, off, cy), pos = [], x = H.map(h => h[0]), y = H.map(h => h[1]), x0 = Math.min(...x), x1 = Math.max(...x), y0 = Math.min(...y), y1 = Math.max(...y), uv = [], U = h => [(h[0] - x0) / (x1 - x0), (h[1] - y0) / (y1 - y0)]; for (let i = 0; i < n; i++) { const j = (i + 1) % n; pos.push(...c, ...pt(w, H[i][0], off, H[i][1]), ...pt(w, H[j][0], off, H[j][1])); uv.push(.5, .5, ...U(H[i]), ...U(H[j])); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(uv), 2)); g.computeVertexNormals(); return B.add(g, { ink: 0, ...o }); }
 // the lid: flat top inside a way
 export function lid(B, w, off, y, o, down) { const L = []; let p = -9; for (const c of [...w.cuts.filter(c => c >= 0 && c < w.all - .01)]) { if (c - p > .01) L.push(pt(w, c, off, y)); p = c; } if (down) L.reverse(); return B.poly(L, o); }
-// snow lying on a rounded edge: prof(t) = [out, y] of the roof with t = 0 low .. 1 high; the lower lip wanders between lo and hi and hangs over
+// snow lying on a rounded edge: prof(t) = [out, y] of the roof with t = 0 low .. 1 high (below 0 = hanging over the edge). A thick soft roll in lobes, its lower lip between lo and hi, fat where it hangs lowest
 export function blanket(B, w, a, b, prof, o) {
-  const R = rnd(o.seed || 1), f = [0, 1, 2, 3, 4].map(() => R() * 6.28), S = stops(w, a, b, o.step || .21), pos = [], uv = [], ix = [], n = 5, lo = o.lo ?? .3, hi = o.hi ?? .75, h = o.h ?? .1;
-  S.forEach(s => { const e = Math.min(1, Math.min(s - a, b - s) / .3 + .12), T0 = Math.sqrt(Math.abs(Math.sin(s * 2.9 + f[0] + .9 * Math.sin(s * 1.3 + f[1])))), T1 = .5 + .5 * Math.sin(s * 1.1 + f[2]), t0 = Math.min(.97, hi - (hi - lo) * T0 * (.35 + .65 * T1) * e), H = h * e * (.75 + .3 * Math.sin(s * 2.1 + f[3]) + .2 * Math.sin(s * 5.3 + f[4])), P = t => prof(t), up = (t, k) => { const p = P(t), q = P(Math.min(1, t + .02)), r = P(Math.max(0, t - .02)), x = q[0] - r[0], y = q[1] - r[1], l = Math.hypot(x, y) || 1; return [p[0] + y / l * k, p[1] - x / l * k]; };
-    const L = [up(t0, -.01), up(Math.max(0, t0 - .045), H * .95), up(t0 + .03, H * 1.5), up(t0 + (1 - t0) * .55, H * 1.1), [P(1)[0] - (o.back ?? .3), P(1)[1] + H * .5]]; L.forEach(([x, y], j) => { pos.push(...pt(w, s, x, y)); uv.push(s * .9 + f[0], j * .3); }); });
+  const R = rnd(o.seed || 1), f = [0, 1, 2, 3].map(() => R() * 6.28), S = stops(w, a, b, o.step || .24), pos = [], uv = [], ix = [], n = 6, lo = o.lo ?? .3, hi = o.hi ?? .75, h = o.h ?? .1, P0 = prof(0), P = t => t < 0 ? [P0[0] + .02, P0[1] + t] : prof(Math.min(1, t));
+  // lobes of uneven length, laid out first
+  const E = [a]; while (E.at(-1) < b) E.push(E.at(-1) + .5 + R() * R() * 1.5); E[E.length - 1] = b; const D = E.map(() => .25 + R() * .75);
+  S.forEach(s => { let i = 0; while (i < E.length - 2 && s > E[i + 1]) i++; const u = (s - E[i]) / (E[i + 1] - E[i] || 1), k = Math.pow(Math.max(0, 4 * u * (1 - u)), .55), e = Math.min(1, Math.min(s - a, b - s) / .35 + .1), deep = k * D[i] * e, t0 = hi - (hi - lo) * deep, H = h * (.45 + .55 * e) * (.75 + .55 * deep + .12 * Math.sin(s * 2.3 + f[0]));
+    const up = (t, q) => { const c = P(t), A = P(t + .03), Z = P(t - .03), x = A[0] - Z[0], y = A[1] - Z[1], l = Math.hypot(x, y) || 1; return [c[0] + y / l * q, c[1] - x / l * q]; }, g = 1 - t0;
+    [up(t0 + .05, -.02), up(t0 - .02, H * .75), up(t0 + .03, H * 1.6), up(t0 + g * .28, H * 1.75), up(t0 + g * .65, H * 1.15), [P(1)[0] - (o.back ?? .3), P(1)[1] + H * .5]].forEach(([x, y], j) => { pos.push(...pt(w, s, x, y)); uv.push(s * .9 + f[0], j * .3); }); });
   for (let i = 0; i < S.length - 1; i++) for (let j = 0; j < n - 1; j++) { const k = i * n + j; ix.push(k, k + n, k + 1, k + n, k + n + 1, k + 1); }
   return B.add(geo(pos, null, uv, ix), { c: 0xd2c8aa, snow: 1, gloss: o.lit ?? .45, rim: 0, ink: 0, hull: o.hull ?? 1, keepUV: [1, 1] });
 }
@@ -72,7 +75,7 @@ export function disc(B, pts, r, o, seg = 16) { const g = new T.LatheGeometry(pts
 export function stand(P, o = {}) {
   const pre = o.pre || '', at = o.at || [0, 0, 0], ry = o.ry || 0, c = Math.cos(ry), s = Math.sin(ry), go = ([x, y, z]) => [at[0] + x * c + z * s, at[1] + y, at[2] - x * s + z * c], B = o.into || P.part('body', { mat: o.mat || 'metal', hp: o.hp ?? 20 });
   if (o.into) B.push(...at, ry); const acts = {}, steps = [], turn = Math.abs(s) > .7;
-  return { B, ry, pre, acts, steps, part: (n, q = {}) => P.part(pre + n, { ...q, at: q.parent ? q.at : go(q.at || [0, 0, 0]), rot: q.parent ? q.rot : [q.rot?.[0] || 0, ry + (q.rot?.[1] || 0), q.rot?.[2] || 0], parent: q.parent && pre + q.parent }), of: (p, n) => p[pre + n], spot: (n, a, r = 0) => P.spot(pre + n, go(a), [0, ry + r, 0]),
+  return { B, ry, pre, y0: at[1], acts, steps, part: (n, q = {}) => P.part(pre + n, { ...q, at: q.parent ? q.at : go(q.at || [0, 0, 0]), rot: q.parent ? q.rot : [q.rot?.[0] || 0, ry + (q.rot?.[1] || 0), q.rot?.[2] || 0], parent: q.parent && pre + q.parent }), of: (p, n) => p[pre + n], spot: (n, a, r = 0) => P.spot(pre + n, go(a), [0, ry + r, 0]),
     box: (x0, x1, y0, y1, z0, z1) => { const a = go([x0, y0, z0]), b = go([x1, y1, z1]); P.box(Math.min(a[0], b[0]), Math.max(a[0], b[0]), a[1], b[1], Math.min(a[2], b[2]), Math.max(a[2], b[2])); }, round: (x, z, r, y0, y1) => { const a = go([x, y0, z]); P.round(a[0], a[2], r, a[1], a[1] + y1 - y0); }, light: (a, r, col) => { if (!o.into) P.light(go(a), r, col); },
     act(n, a) { acts[pre + n] = a; }, step(f) { steps.push(f); }, done() { if (o.into) B.pop(); return { acts, step(dt, t, p, st) { for (const f of steps) f(dt, t, p, st); } }; } };
 }
