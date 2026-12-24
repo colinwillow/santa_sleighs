@@ -1,6 +1,6 @@
 // Santa's weapons: home-made from Christmas and household things. How to write one: docs/areas/assets.md. Shared bits: bits.js, painted surfaces: plates.py
 // Every weapon has `stow` (1 = small and folded, run it backwards to take it out), `fire`, `reload`, and the spots grip (right hand), second (left hand), muzzle, strapA, strapB. It looks to +z.
-import { gatling } from './gatling.js'; import { milk } from './throwables.js'; import { launcher } from './bauble.js'; import { bomb } from './bomb.js'; import { snowblower } from './snowblower.js'; import { grapple } from './grapple.js'; import { wreathLauncher } from './wreath.js'; import { hook, star } from './blades.js';
+import { gatling } from './gatling.js'; import { milk } from './throwables.js'; import { launcher } from './bauble.js'; import { bomb } from './bomb.js'; import { snowblower } from './snowblower.js'; import { grapple } from './grapple.js'; import { wreathLauncher } from './wreath.js'; import { hook, star } from './blades.js'; import { jack } from './jack.js'; import { bellHammer } from './bell.js'; import { shield } from './shield.js';
 export default {
   title: 'Weapons', plates: 'plates.webp',
   items: [
@@ -16,5 +16,8 @@ export default {
     { id: 'hook', name: 'Candy cane hook', tags: ['weapon', 'melee', 'two hands'], size: [.45, 1.23, .12], build: P => hook(P) },
     { id: 'hook_green', name: 'Candy cane hook, mint', tags: ['weapon', 'melee', 'two hands'], size: [.45, 1.23, .12], build: P => hook(P, { green: 1 }) },
     { id: 'star', name: 'Star blade', tags: ['weapon', 'thrown', 'melee'], size: [.55, .56, .05], build: star },
+    { id: 'jack', name: 'Jack-in-the-box mine', tags: ['weapon', 'put down'], size: [.8, 1.2, .8], build: jack },
+    { id: 'bell', name: 'Bell hammer', tags: ['weapon', 'melee', 'two hands'], size: [.55, 1.35, .7], build: bellHammer },
+    { id: 'shield', name: 'Cookie tin shield', tags: ['weapon', 'shield'], size: [.84, .86, .35], build: shield },
   ],
 };

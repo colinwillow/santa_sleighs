@@ -1,5 +1,5 @@
 // Small things to pick up, wear, shake and read. Texts: texts.js, printed into plates.webp by pages.mjs. How to write one: docs/areas/assets.md
-import { newspaper, letter, matchbook, cassette } from './paper.js'; import { globe, mouse, keys, photo } from './toys.js'; import { sweater, scarf, mitten, hat } from './wear.js';
+import { newspaper, letter, matchbook, cassette } from './paper.js'; import { globe, mouse, keys, photo } from './toys.js'; import { sweater, scarf, mitten, hat } from './wear.js'; import { antlers, crown, tin, bottles } from './kitchen.js';
 export default {
   title: 'Finds', plates: 'plates.webp',
   items: [
@@ -17,5 +17,9 @@ export default {
     { id: 'scarf_green', name: 'Scarf, green', tags: ['wear'], size: [.36, .3, .46], build: P => scarf(P, { green: 1 }) },
     { id: 'mitten', name: 'One mitten', tags: ['wear'], size: [.2, .1, .3], build: mitten },
     { id: 'hat', name: 'Ear-flap hat', tags: ['wear'], size: [.42, .4, .36], build: hat },
+    { id: 'antlers', name: 'Felt antlers', tags: ['wear'], size: [.26, .3, .08], build: antlers },
+    { id: 'crown', name: 'Paper crown', tags: ['wear', 'paper'], size: [.24, .17, .24], build: crown },
+    { id: 'tin', name: 'Tin of cookies', tags: ['read', 'food'], size: [.32, .3, .42], read: [.17, .17], build: tin },
+    { id: 'bottles', name: 'Milk bottles', tags: ['read', 'food'], size: [.3, .34, .16], read: [.124, .124], build: bottles },
   ],
 };
