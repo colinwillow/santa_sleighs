@@ -1220,8 +1220,10 @@ const MIRROR = { on: true, fps: 30, test: n => n.startsWith('katana') };
 const MELBODY = { mode: (() => { try { return localStorage.getItem('santa.melbody') === 'old' ? 'old' : 'clip'; } catch (e) { return 'clip'; } })(), dup: [] };
 setTimeout(() => { if (window.JAX) window.JAX.melbody = MELBODY; if (typeof perfRow !== 'function') return; const b = document.createElement('button'), lb = () => b.textContent = 'MELEE BODY: ' + (MELBODY.mode === 'clip' ? 'CLIP (the swing clips as authored)' : 'OLD (duplicate spine tracks: chest bent, head back)') + ' -- reload'; lb();
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); MELBODY.mode = MELBODY.mode === 'clip' ? 'old' : 'clip'; try { localStorage.setItem('santa.melbody', MELBODY.mode); } catch (er) {} lb(); }); perfRow('PLAYER & MOVES', b); }, 0);
+/* only the bones of a model (and what they hang from): a whole copy wrote his coat's pictures out as text for every mirrored clip, .8 s of the loading time */
+function boneClone(o) { const c = o.isBone ? new THREE.Bone() : new THREE.Object3D(); c.name = o.name; c.position.copy(o.position); c.quaternion.copy(o.quaternion); c.scale.copy(o.scale); for (const k of o.children) { let b = k.isBone; if (!b) k.traverse(x => { if (x.isBone) b = true; }); if (b) c.add(boneClone(k)); } return c; }
 async function mirrorClip(srcScene, clip) { let ts = performance.now(); /* (902) async: it yields every CLIPSLICE.ms of its frame-by-frame sampling */
-  const sc = skClone(srcScene), bones = []; sc.traverse(o => { if (o.isBone) bones.push(o); }); sc.position.set(0, 0, 0); sc.rotation.set(0, 0, 0); sc.scale.set(1, 1, 1);
+  const sc = boneClone(srcScene), bones = []; sc.traverse(o => { if (o.isBone) bones.push(o); }); sc.position.set(0, 0, 0); sc.rotation.set(0, 0, 0); sc.scale.set(1, 1, 1);
   const byName = Object.fromEntries(bones.map(b => [b.name, b])), partner = b => byName[b.name.replace(/Left|Right/g, m => m === 'Left' ? 'Right' : 'Left')] || b;
   sc.updateMatrixWorld(true); const restW = new Map(bones.map(b => [b, b.getWorldQuaternion(new THREE.Quaternion())]));
   const mx = new THREE.AnimationMixer(sc), a = mx.clipAction(clip); a.play(); a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true;
