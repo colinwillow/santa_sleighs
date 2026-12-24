@@ -72,7 +72,7 @@ function snowLodGeo() { if (_snLodGeo) return _snLodGeo; const T = THREE, L = []
   put(new T.TorusGeometry(.34, .09, 6, 14).rotateX(Math.PI / 2), red, 0, 1.5, .1);
   put(new T.ConeGeometry(.05, .26, 6).rotateX(Math.PI / 2), carrot, 0, 1.72, .52);
   for (const s of [-1, 1]) { put(new T.SphereGeometry(.26, 8, 6), snow, s * .78, .78, .1, 1, 1.3, 1); put(new T.SphereGeometry(.3, 8, 6), snow, s * .34, .25, .05, 1.1, .7, 1.2); }
-  _snLodGeo = mergeGeometries(L); _snLodGeo.computeVertexNormals(); _snLodGeo.computeBoundingSphere(); _snLodMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: .85 }); return _snLodGeo; }
+  _snLodGeo = mergeGeometries(L); _snLodGeo.computeVertexNormals(); _snLodGeo.computeBoundingSphere(); _snLodMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: .85 }); _snLodMat.userData.noAccent = 1; /* clean snow far away too, as near by: no colour splashes (03c) */ return _snLodGeo; }
 /* the stand-in walks: one rock from foot to foot per step, lifted as it tips so that the low foot stays on the snow, the shoulders turning along; it leans into a run. By the ground covered, so it never glides and never treads on the spot */
 function snowWaddle(S, sp, dt) { const W = SNOW.wad, m = S.lodM, run = clamp((sp - SNOW.walk) / 2, 0, 1), k = S.wadK = (S.wadK || 0) + ((sp > .15 ? 1 : 0) - (S.wadK || 0)) * (1 - Math.exp(-8 * dt)); S.wadP = ((S.wadP ?? Math.random() * 6.283) + sp * dt / (W.step[0] + (W.step[1] - W.step[0]) * run) * Math.PI) % 6.2832;
   const s = Math.sin(S.wadP); m.rotation.set(W.lean * run * k, s * W.turn * k, s * W.roll * k); m.position.y = Math.abs(s) * (W.hop[0] + (W.hop[1] - W.hop[0]) * run) * k; }
@@ -82,7 +82,7 @@ function snowLod(G, dd) { const S = G.snow; if (!S) return; if (!SNOW.lod) { if 
   const sh = !far && dd < SNOW.shadowR; if (S.sh !== sh) { S.sh = sh; S.m.traverse(o => { if (o.isMesh) o.castShadow = sh; }); } }
 // ---- THE SNOWBALL: the mech's bolt, as a ball of snow (its own list: the same speed, line, reach, damage + push on her; a splat where it lands)
 const SNOWB = [], _sbV = new THREE.Vector3(); let _sbGeo = null, _sbMat = null;
-function snowBallGeo() { if (!_sbGeo) { _sbGeo = new THREE.IcosahedronGeometry(SNOW.ball.r, 1); _sbMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, emissive: 0xdfe4ff, emissiveIntensity: .8 }); } return _sbGeo; }
+function snowBallGeo() { if (!_sbGeo) { _sbGeo = new THREE.IcosahedronGeometry(SNOW.ball.r, 1); _sbMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, emissive: 0xdfe4ff, emissiveIntensity: .8 }); _sbMat.userData.noAccent = 1; } return _sbGeo; }
 function snowBall(B) { try { window.JAX && JAX.snow && JAX.snow.seen.balls++; } catch (e) {} snowBallGeo();
   const m = new THREE.Mesh(_sbGeo, _sbMat); m.castShadow = true; m.position.copy(B.p); scene.add(m); SNOWB.push({ p: B.p.clone(), v: B.v.clone(), t: 0, m, by: B.by }); }
 function snowSplat(p, n) { for (let i = 0; i < n; i++) puff(p.clone(), new THREE.Vector3(rand(-1, 1), rand(0, 1.4), rand(-1, 1)).multiplyScalar(rand(1, 3.5)), rand(.3, .6), .1, .4, 0xffffff, 0xdfe8ff, false, .95, 2.6, -5);

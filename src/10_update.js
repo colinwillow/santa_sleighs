@@ -1306,10 +1306,20 @@ setTimeout(() => { try { wrTick = sysW('wrTick', wrTick); wrCamTick = sysW('wrCa
 /* COMPILES / UPLOADS (hitch hunt, his 707: hitches entering the level, when enemies show up, in a new area / after a kill): every NEW shader program
    made during a draw and every texture first UPLOADED (texStorage / texImage / compressed -- not the per-frame sub-image refreshes) is counted and
    named by what was being drawn. Perf panel line 'compiles / uploads N / M, last: ...'; JAX.CUPL.log keeps the last 200 with time + frame. */
-const CUPL = { c: 0, u: 0, last: '', log: [], cur: '', fm: new Map() }; /* fm: this frame's compiles / uploads by owner (the spike line names the top 3) */
+const CUPL = { c: 0, u: 0, last: '', log: [], o: null, m: null, nm: '', get cur() { const o = this.o, m = this.m; return this.nm || (o ? (o.name || o.type) + '/' + (m && (m.name || m.type)) : ''); }, set cur(v) { this.nm = v; }, fm: new Map() }; /* cur = the name of what is being drawn: only put together when somebody asks */ /* fm: this frame's compiles / uploads by owner (the spike line names the top 3) */
 const cuplNote = k => CUPL.fm.set(k, (CUPL.fm.get(k) || 0) + 1);
+/* ONE MATERIAL ON TWO KINDS OF MESH (speed, Dec 24): when a material goes from a plain mesh to an instanced, skinned or shadow-catching one and back, three works out all its shader settings anew at every
+   change, every frame. Here each further kind draws with a stand-in: an object that reads everything live from the real material but has its own place in three's book. Nobody else ever sees it: meshes keep
+   their material. All of them share one set of uniforms, the last one built, as before. santa.kinds = 0 is the old way */
+const KINDS = { on: (() => { try { return localStorage.getItem('santa.kinds') !== '0'; } catch (e) { return true; } })(), n: 0 };
+const kindOf = o => (o.isInstancedMesh ? (o.instanceColor ? 3 : 1) : 0) | (o.isSkinnedMesh ? 4 : 0) | (o.receiveShadow ? 8 : 0) | (o.morphTargetInfluences ? 16 : 0);
+function kindDraw(R, rbd, cam, sc, geo, mat, obj, grp) { const k = kindOf(obj); let K = mat._kinds; if (!K) K = mat._kinds = { k, more: null }; let m = mat;
+  if (k !== K.k) { K.more ||= new Map(); m = K.more.get(k); if (!m) { K.more.set(k, m = Object.create(mat)); KINDS.n++; } }
+  if (!K.more) return rbd.call(R, cam, sc, geo, m, obj, grp);
+  const P = R.properties, u0 = P.get(m).uniforms, r = rbd.call(R, cam, sc, geo, m, obj, grp), u = P.get(m).uniforms;
+  if (u !== u0) for (const q of [mat, ...K.more.values()]) { const p = P.get(q); if (p.uniforms && p.uniforms !== u) { p.uniforms = u; p.uniformsList = null; } } return r; }
 { const R = renderer, gl = R.getContext(), rbd = R.renderBufferDirect;
-  R.renderBufferDirect = function (cam, sc, geo, mat, obj) { CUPL.cur = (obj && (obj.name || obj.type)) + '/' + (mat && (mat.name || mat.type)); const n0 = R.info.programs.length; const r = rbd.apply(this, arguments); const n1 = R.info.programs.length;
+  R.renderBufferDirect = function (cam, sc, geo, mat, obj, grp) { CUPL.o = obj; CUPL.m = mat; CUPL.nm = ''; const n0 = R.info.programs.length; const r = KINDS.on && mat && obj ? kindDraw(R, rbd, cam, sc, geo, mat, obj, grp) : rbd.apply(this, arguments); const n1 = R.info.programs.length;
     if (n1 > n0 && obj && !obj.name) { let a = obj.parent, k = 0, top = obj; while (a && !a.name && k < 6) { a = a.parent; k++; } for (let q = obj; q && q.parent; q = q.parent) top = q; const by = top.userData && top.userData._by; if (a && a.name) CUPL.cur = a.name.slice(0, 18) + '>' + CUPL.cur; else if (by) CUPL.cur = '<' + String(by).slice(0, 18) + '>' + CUPL.cur; } /* (1946) else the function that added its top-level set */ /* (1925) an unnamed mesh's compile names its nearest named ancestor (his '+117 in play' were all 'Mesh/MeshStandardMaterial') */
     if (n1 > n0) { CUPL.c += n1 - n0; CUPL.last = 'prog ' + CUPL.cur; CUPL.log.length >= 1500 && CUPL.log.shift(); CUPL.log.push([Math.round(performance.now()), R.info.render.frame, 'prog', CUPL.cur]); cuplNote('P ' + CUPL.cur); } return r; };
   for (const f of ['texImage2D', 'texStorage2D', 'compressedTexImage2D', 'texImage3D', 'texStorage3D']) { const o = gl[f]; if (!o) continue;
