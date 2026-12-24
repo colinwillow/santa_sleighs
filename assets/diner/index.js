@@ -3,9 +3,10 @@ import { shell } from './shell.js';
 import { stand, PL } from './geo.js';
 import { room } from './room.js';
 import * as I from './things.js';
+import * as M from './more.js';
 import { far } from './far.js';
 // the first step makes the neon, before the kit pours everything together
-const rest = G => ({ ...G, ready(A) { G.step(0, 0, A.parts, A.state, A.lights); } });
+const rest = G => ({ ...G, ready(A) { G.step(0, 0, A.parts, A.state, A.lights); G.ready?.(A); } });
 // one thing alone; lift = how high it hangs over the floor in the inventory (0 = it stands)
 const one = (f, opt = {}, lift = 0) => (P, o) => { const K = stand(P, { at: [0, lift, 0] }); if (lift) K.B.push(0, lift, 0); f(K, { ...opt, ...o }); if (lift) K.B.pop(); return K.done(); };
 const it = (id, name, tags, size, build) => ({ id, name, tags, size, build });
@@ -25,6 +26,9 @@ export default {
     it('fan', 'Ceiling fan', ['hangs', 'light', 'spins'], [1.6, .6, 1.6], one(I.fan, {}, 1.5)), it('tube', 'Tube light', ['hangs', 'light'], [1.5, .15, .3], one(I.tube, {}, 1.2)), it('tube_broken', 'Tube light, half down', ['hangs', 'light'], [1.5, .5, .3], one(I.tube, { broken: 1 }, 1.2)),
     it('tinsel', 'Tinsel', ['hangs', 'christmas'], [3, .4, .1], one(K => I.tinsel(K.B, [[-1.5, 1, 0], [-.5, 1.04, 0], [.5, .98, 0], [1.5, 1.02, 0]], { n: 60, r: .06 }))), it('sauces', 'Napkins and sauces', ['small'], [.35, .22, .2], one(I.sauces)),
     it('menu', 'Menu board', ['wall', 'read', 'light'], [1.9, 1.35, .15], one(I.menu)), it('till', 'Till', ['opens', 'search'], [.5, .56, .45], one(I.till)), it('ashtray', 'Ash tray', ['small'], [.18, .04, .18], one(I.ashtray)), it('tv', 'Wall television', ['wall', 'light'], [.9, .9, .5], one(I.tv, {}, 1)),
+    it('hatch', 'Kitchen hatch', ['wall', 'light', 'rings'], [1.2, .9, .35], one(M.hatch, {}, 1)), it('wc', 'Toilet door', ['wall', 'opens', 'read'], [1, 2.2, .1], one(M.wc)), it('coats', 'Coat rack, forgotten elf coat', ['stands'], [.7, 1.8, .7], one(M.coats)), it('gumball', 'Gumball machine', ['plays'], [.36, 1.25, .36], one(M.gum)),
+    it('plate_pancakes', 'Pancakes, flat', ['food', 'throw'], [.28, .1, .28], one(K => M.pancakes(K.B, 1))), it('plate_eggs', 'Eggs, nervous', ['food', 'throw'], [.28, .05, .28], one(K => M.eggs(K.B, 1))), it('plate_meatloaf', 'Meatloaf, loose', ['food', 'throw'], [.28, .1, .28], one(K => M.meatloaf(K.B, 1))), it('plate_toast', 'Toast, one side', ['food', 'throw'], [.24, .05, .24], one(K => M.toast(K.B, 1))),
+    it('setting', 'A place for Walter', ['table', 'read'], [.5, .13, .4], one(M.setting)), it('pendant', 'Hanging lamp', ['light', 'hangs'], [.4, .7, .4], one(I.pendant)),
     it('candle', 'Table light', ['small', 'light'], [.12, .17, .12], one(K => I.candle(K.B))), it('mug', 'Mug', ['small', 'throw'], [.12, .1, .09], one(K => I.mug(K.B, undefined, 1))), it('poster_pie', 'Poster: pie', ['wall', 'read'], [.42, .63, .01], one(K => I.poster(K.B, 'postA'))), it('poster_lost', 'Poster: lost', ['wall', 'read'], [.42, .63, .01], one(K => I.poster(K.B, 'postB'))),
   ],
 };

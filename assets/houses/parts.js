@@ -44,6 +44,7 @@ export class House {
       if (this.far) B.poly(pts.map(p => [...p, 0]), { ...this.skin, ...o.skin, ink: 0, keepUV: undefined, ...((o.skin?.t || this.skin.t) === 'brick' ? { t: 'paint' } : {}) });
       else { for (const q of ops) s.holes.push(this.hole(q)); const g = new T.ExtrudeGeometry(s, { depth: TH, bevelEnabled: false }); g.translate(0, 0, -TH); const R0 = this.skin.round; if (R0) { const p = g.attributes.position, nn = g.attributes.normal; for (let i = 0; i < p.count; i++) if (nn.getZ(i) > .9) { const l = Math.hypot(p.getX(i), R0); nn.setXYZ(i, p.getX(i) / l, 0, R0 / l); } } B.add(g, { ink: .012, ...this.skin, ...o.skin }); if (R0) for (const q of ops) { const p = this.hole(q).getPoints(1).map(v => [v.x, v.y, .004]); B.path(p, .013, undefined, 0); } }
       if (!this.far) this.dirt(B, pts, w, y0, y1, ops, { ...this.skin, ...o.skin }, o);
+      if (this.far && (o.skin?.t || this.skin.t) === 'brick') this.stones(B, pts, w, y0, ops);
       for (const q of ops) if (q.kind !== 'hole') this[q.kind || 'win'](B, q);
     };
     if (this.o.split) { this.fr = { x, y: 0, z, ry }; go(B); this.fr = null; } else this.at(x, z, ry, go);
@@ -57,6 +58,11 @@ export class House {
     const w = 2 * r * Math.tan(Math.PI / n), rr = r / Math.cos(Math.PI / n), old = this.skin; for (let i = 0; i < n; i++) { const a = i / n * 6.28319, b = o.from?.[i] ?? y0; if (b >= y1) continue; this.skin = { ...old, ...o.skin, off: i * w * .3, ink: 0, round: r }; this.wall(name + i, cx + Math.sin(a) * r, cz + Math.cos(a) * r, a, w, b, y1, ops[i] || [], { stop: false }); }
     this.skin = old; this.P.round(cx, cz, r, 0, y1); if (this.far) return; const g = new T.CylinderGeometry(rr, rr, y1 - y0, n, 1, true, Math.PI / n); g.translate(cx, (y0 + y1) / 2, cz); this.outline(g);
     for (const y of o.lines || []) for (let i = 0; i < n; i++) { const a = (i - .5) / n * 6.28319, b = (i + .5) / n * 6.28319, k = rr + .01; this.B.seg([cx + Math.sin(a) * k, y, cz + Math.cos(a) * k], [cx + Math.sin(b) * k, y, cz + Math.cos(b) * k], .015, undefined, 0); }
+  }
+  // far away a stone wall is a few big painted stones, lighter and darker, and the joints that catch the eye
+  stones(B, pts, w, y0, ops) {
+    const R = this.R, c = this.skin.c, top = Math.max(...pts.map(p => p[1])), rh = .42, edge = y => { let a = -w / 2, b = w / 2; for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; if ((p[1] - y) * (q[1] - y) < 0) { const x = p[0] + (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1]); if (x < 0) a = Math.max(a, x); else b = Math.min(b, x); } } return [a, b]; };
+    for (let y = y0, j = 0; y < top - .2; y += rh, j++) { const t = Math.min(y + rh, top - .05), [a0, b0] = edge(y + .01), [a1, b1] = edge(t), a = Math.max(a0, a1), b = Math.min(b0, b1); for (let x = a - (j % 2) * .35 - R() * .2; x < b; ) { const l = .55 + R() * .45, u = Math.max(a, x), v = Math.min(b, x + l); x += l; if (v - u < .12 || R() < .4 || ops.some(q => v > q.x - q.w / 2 && u < q.x + q.w / 2 && t > q.y && y < q.y + q.h)) continue; const k = R(); B.quad([u, y, .006], [v, y, .006], [v, t, .006], [u, t, .006], { ...this.skin, c: dark(c, k < .4 ? .8 : k < .7 ? .9 : 1.12), t: 'paint', ink: 0 }); if (k < .62) { B.seg([u, y, .01], [v, y, .01], .022, 0x3a3c30, 0); B.seg([v, y, .01], [v, t, .01], .022, 0x3a3c30, 0); } } }
   }
   // a patch of the same boards in another tone: grime, damp, lamplight. pts run anticlockwise in wall axes
   tone(B, pts, c, z = .006, o = this.skin, e = 0) { const g = new T.ShapeGeometry(new T.Shape(pts.map(p => new T.Vector2(...p)))); g.translate(0, 0, z); B.add(g, { ...o, c, off: o.off ?? 0, ink: 0, hull: 0, e }); }

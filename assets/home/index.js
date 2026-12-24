@@ -9,6 +9,9 @@ import { phone, record, radio, grandfather, mantel_clock, sun_clock, lava } from
 import { stove, chair, table, cupboard, pendant, tube } from './kitchen.js';
 import { present, pile, rug, curtains, picture, photos, shelf, stack, plant, tv_stand, record_cabinet, crate, windowp, wall } from './things.js';
 import { room } from './room.js';
+import { bed, chest, nightlight, closet, mobile } from './child.js';
+import { bedroom } from './bedroom.js';
+import { stool, train_engine, train, cellar, washer, letter } from './odds.js';
 const SET = {
   title: 'Home', indoor: true, plates: 'plates.webp',
   items: [
@@ -69,6 +72,19 @@ const SET = {
     { id: 'tv_stand', name: 'Low table with board games', tags: ['living room'], size: [.94, .47, .5], build: tv_stand },
     { id: 'record_cabinet', name: 'Record cabinet', tags: ['living room', 'music'], size: [.8, .62, .42], build: record_cabinet },
     { id: 'crate', name: 'Crate of records', tags: ['living room', 'search'], size: [.5, .35, .4], build: crate },
+    { id: 'child_bed', name: 'Child\'s bed, somebody in it', tags: ['bedroom', 'search'], size: [1.5, 1.1, 2.1], build: bed },
+    { id: 'toy_chest', name: 'Toy chest', tags: ['bedroom', 'opens', 'search', 'scare'], size: [.95, .5, .5], build: chest },
+    { id: 'night_light', name: 'Night light, sleeping moon', tags: ['bedroom', 'light', 'small'], size: [.3, .29, .22], build: nightlight },
+    { id: 'closet', name: 'Closet, door ajar', tags: ['bedroom', 'opens', 'search', 'scare'], size: [1.1, 2.15, .65], build: closet },
+    { id: 'paper_stars', name: 'Paper stars on threads', tags: ['bedroom', 'small'], size: [.7, .7, .7], build: mobile },
+    { id: 'stool', name: 'Stool', tags: ['bedroom', 'seat', 'small'], size: [.4, .5, .4], build: stool },
+    { id: 'train', name: 'Model train on its ring', tags: ['living room', 'christmas', 'moves'], size: [1.75, .22, 1.75], build: train },
+    { id: 'train_engine', name: 'Model engine', tags: ['small', 'christmas'], size: [.13, .21, .3], build: train_engine },
+    { id: 'cellar_door', name: 'Cellar door, light under it', tags: ['opens', 'light', 'scare'], size: [1.06, 2.02, .4], build: cellar },
+    { id: 'washer', name: 'Washing machine that walks', tags: ['kitchen', 'opens', 'moves'], size: [.66, 1.1, .8], build: washer },
+    { id: 'letter', name: 'Letter to Santa with magnet', tags: ['kitchen', 'small', 'read', 'wall'], size: [.21, .21, .04], build: letter },
+    { id: 'bedroom', name: 'Child\'s bedroom, open', tags: ['room'], size: [3.9, 2.6, 3.8], build: bedroom, opt: { open: 1 } },
+    { id: 'bedroom_closed', name: 'Child\'s bedroom, all walls', tags: ['room'], size: [3.9, 2.6, 3.8], build: bedroom },
     { id: 'living_room', name: 'Living room and kitchen, open', tags: ['room'], size: [8.9, 2.7, 5.3], build: room, opt: { open: 1 } },
     { id: 'living_room_closed', name: 'Living room and kitchen, all walls', tags: ['room'], size: [8.9, 2.7, 5.3], build: room },
   ],

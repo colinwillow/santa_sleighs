@@ -38,7 +38,8 @@ function santa(B, q) {
   B.pop(); B.pop();
 }
 export function inflatable(P, o = {}) {
-  const blend = posed(P, 'santa', santa, [UP, MID, FLAT], { mat: 'cloth', hp: 12 });
+  // opt.flat: nobody has switched him on for days; he lies there and gets up when the fan starts (act 'rise')
+  const blend = posed(P, 'santa', santa, o.flat ? [FLAT, MID, UP] : [UP, MID, FLAT], { mat: 'cloth', hp: 12 });
   // the fan box that keeps him up
   const F = P.part('box', { at: [1.5, 0, .12], rot: [0, -.25, 0], mat: 'metal', hp: 15 }); F.rbox(-.2, .2, .04, .42, -.17, .17, .025, { c: 0xc79238, t: 'metal', ink: .012 }); for (const x of [-.14, .14]) F.box(x - .03, x + .03, 0, .05, -.12, .12, { c: 0x23261f, ink: .008 }); F.box(-.07, .07, .42, .47, -.02, .02, { c: 0x23261f, ink: .01 }); { const g = new T.CircleGeometry(.125, 14); g.translate(-.05, .23, .173); F.add(g, { c: 0x1c211b, ink: .012 }); for (const r of [.045, .085]) F.path(Array.from({ length: 13 }, (_, i) => [-.05 + Math.cos(i / 12 * TAU) * r, .23 + Math.sin(i / 12 * TAU) * r, .19]), .009, 0x9c977f, 0); F.seg([-.175, .23, .19], [.075, .23, .19], .009, 0x9c977f, 0); F.seg([-.05, .105, .19], [-.05, .355, .19], .009, 0x9c977f, 0); } for (let i = 0; i < 4; i++) F.seg([.11, .16 + i * .045, .174], [.17, .16 + i * .045, .174], .011, INK, 0); F.cap([-.17, .415, 0], [.17, .415, 0], .3, .06, { lit: .9 });
   const V = P.part('fan', { parent: 'box', at: [-.05, .23, .178], mat: 'metal' }); for (let i = 0; i < 4; i++) { const a = i * TAU / 4; V.poly([[0, 0, 0], [Math.cos(a) * .11, Math.sin(a) * .11, .004], [Math.cos(a + .8) * .11, Math.sin(a + .8) * .11, .004]], { c: 0x7d8878, ink: 0 }); }
@@ -47,6 +48,7 @@ export function inflatable(P, o = {}) {
   const ties = P.part('ties', { mat: 'cloth' }); for (const [x, z] of [[-1.15, .55], [1.0, .85], [-.9, -.8]]) ties.path([[x, .1, z], [x * .8, .3, z * .72], [x * .56, .46, z * .5]], .016, 0x8d7448, 0);
   P.round(0, 0, .62, 0, 1.9, 'santa'); P.box(1.28, 1.72, 0, .46, -.06, .3); P.spot('plug', [1.8, .05, -.8]); let air = 1;
   // SOUND: fan hum that runs down, cloth flapping, slow gasp; on the way up a wheeze and a soft pop when the arm comes up
+  if (o.flat) { P.solids.shift(); return { acts: { rise: { time: 7, move(k, p) { const f = k < .75 ? smooth(k / .75) * 1.7 : 1.7 + .3 * (1 - (1 - (k - .75) / .25) ** 2); blend(p, clamp(f, 0, 2)); p.ties.visible = k > .85; } } }, step(dt, t, p, s) { const k = s.rise.k; p.fan.rotation.z -= dt * (s.rise.to ? 14 : k * 14); p.santa.scale.y = 1 + (s.rise.to || k ? Math.sin(t * 14) * .012 * (1 - k) : 0); } }; }
   return { acts: { sag: { time: 5.5, move(k, p) { const f = k < .25 ? smooth(k / .25) * .35 : k < .6 ? .35 + smooth((k - .25) / .35) * .8 : 1.15 + (1 - (1 - (k - .6) / .4) ** 2) * .85; blend(p, clamp(f, 0, 2)); air = 1 - clamp(k * 4); p.ties.visible = k < .2; } } },
     step(dt, t, p, s) { const k = s.sag.k, up = 1 - k; p.fan.rotation.z -= dt * (s.sag.to ? 14 * air : 6 + 14 * up); const g = p.santa; g.rotation.set(Math.sin(t * .9) * .022 * up, Math.sin(t * .6) * .05 * up, Math.sin(t * 1.25) * .035 * up); const b = 1 + Math.sin(t * 2.1) * .012 * up; g.scale.set(b, 1 + Math.sin(t * 1.4 + 1) * (k > .9 ? .03 : .01), b); } };
 }

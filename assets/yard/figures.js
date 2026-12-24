@@ -1,6 +1,6 @@
 // Lawn figures: the plastic reindeer with one dark eye, the wind-up soldier, the gnome that turns its head when nobody looks.
 import * as T from 'three';
-import { curve, soft, withFar, egg, limb, lathe, eye, glow, skinOf, foot, geo, lerp, clamp, smooth, rnd, TAU, SNOW, INK } from './util.js';
+import { inner, curve, soft, withFar, egg, limb, lathe, eye, glow, skinOf, foot, geo, lerp, clamp, smooth, rnd, TAU, SNOW, INK } from './util.js';
 const STONE = { c: 0x99937c, t: 'metal' }, ring = (r, y, n = 14, sz = 1) => Array.from({ length: n + 1 }, (_, i) => [Math.cos(i / n * TAU) * r, y, Math.sin(i / n * TAU) * r * sz]);
 export const reindeer = withFar((P, o = {}) => {
   const PL = { c: o.c || 0xf6cd70, e: .66 }, DK = { c: 0x5a4130, t: 'cloth' }, B = P.part('body', { mat: 'plastic', hp: 14 }), G = P.part('base', { mat: 'metal' });
@@ -8,12 +8,13 @@ export const reindeer = withFar((P, o = {}) => {
   // the plug lies in the snow, and he is lit all the same
   if (!o.far) { G.path([[-.1, .1, -.5], [-.2, .06, -.66], [-.34, .012, -.78], [-.62, .012, -.74], [-.78, .012, -.88]], .022, 0x1c211a, 0); G.push(-.82, .03, -.92, .75); G.box(-.035, .035, -.03, .03, -.05, .05, { c: 0x2c3a33, ink: .009 }); for (const s of [-1, 1]) G.box(s * .018 - .005, s * .018 + .005, -.006, .006, -.1, -.05, { c: 0xb0a98c, ink: .005 }); G.pop(); }
   // blown in one piece: haunches, a waist, a deep chest, and a neck that grows out of the back
-  const SEAM = 0x8a5f2a, sp = [[0, .85, -.53], [0, .83, -.45], [0, .81, -.32], [0, .8, -.13], [0, .8, .06], [0, .85, .2], [0, 1.0, .29], [0, 1.16, .32], [0, 1.31, .33]], sr = [[.06, .06], [.18, .16], [.215, .2], [.165, .16], [.205, .225], [.215, .245], [.15, .18], [.11, .115], [.1, .1]]; soft(B, sp, sr, 17, { ...PL, up: [1, 0, 0] }, 12);
+  const WARM = 0xc98a3c, SEAM = 0x8a5f2a, sp = [[0, .85, -.53], [0, .83, -.45], [0, .81, -.32], [0, .8, -.13], [0, .8, .06], [0, .85, .2], [0, 1.0, .29], [0, 1.16, .32], [0, 1.31, .33]], sr = [[.06, .06], [.18, .16], [.215, .2], [.165, .16], [.205, .225], [.215, .245], [.15, .18], [.11, .115], [.1, .1]]; soft(B, sp, sr, 17, { ...PL, up: [1, 0, 0] }, 12);
   for (const [s, z, b] of [[-1, .13, 0], [1, .18, 0], [-1, -.36, 1], [1, -.32, 1]]) { const x = s * .115; soft(B, b ? [[x * .75, .84, z + .01], [x * 1.06, .7, z + .04], [x * 1.1, .52, z], [x * 1.05, .38, z - .06], [x, .15, z - .01]] : [[x * .8, .84, z - .01], [x * 1.0, .7, z], [x, .53, z + .01], [x, .36, z + .012], [x, .15, z]], b ? [.09, [.115, .145], [.085, .095], .053, .05] : [.09, [.1, .125], [.075, .08], .054, .05], 8, PL, 8); limb(B, [[x, .17, z - (b ? .01 : 0)], [x, .07, z + .02]], [.05, .062], DK, 6);
   }
   limb(B, [[0, .86, -.52], [0, .98, -.6], [0, 1.06, -.58]], [.045, .06, .03], PL, 6); egg(B, 0, 1.07, -.58, .04, .035, .04, { c: SNOW, snow: 1 }, 6, 4);
   // the mould seam down his chest and back, scuffs
   { const c = curve(sp, 17), A = (i, a) => { const p = c[i], q = c[i + 1], l = Math.hypot(q[1] - p[1], q[2] - p[2]), f = i / 17 * 8, k = f | 0, w = (f - k) ** 2 * (3 - 2 * (f - k)), x = lerp(sr[k][0], sr[k + 1][0], w) * 1.012, u = lerp(sr[k][1], sr[k + 1][1], w) * 1.012; return [Math.cos(a) * x, p[1] + (q[2] - p[2]) / l * Math.sin(a) * u, p[2] - (q[1] - p[1]) / l * Math.sin(a) * u]; }, I = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+    for (const q of [I(3, 8).map(i => A(i, -Math.PI / 2)), I(3, 10).map(i => A(i, Math.PI / 2)), I(0, 16).map(j => A(6, j / 16 * TAU))]) B.path(q, .034, WARM, 0);
     B.path(I(3, 8).map(i => A(i, -Math.PI / 2)), .01, SEAM, 0); B.path(I(3, 10).map(i => A(i, Math.PI / 2)), .01, SEAM, 0); for (const i of [6]) B.path(I(0, 16).map(j => A(i, j / 16 * TAU)), .009, SEAM, 0); }
   // collar with bells
   B.push(0, .985, .285, 0, .16); { const g = new T.TorusGeometry(.165, .036, 5, 14); g.rotateX(Math.PI / 2); B.add(g, { c: 0xa93a2a, t: 'cloth', hull: 1, ink: 0 }); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + .17; egg(B, Math.cos(a) * .2, 0, Math.sin(a) * .2, .019, .019, .019, { c: 0xd39a35 }, 5, 4); } } B.pop();
@@ -25,6 +26,7 @@ export const reindeer = withFar((P, o = {}) => {
   for (const s of [-1, 1]) { limb(H, [[s * .11, .06, -.05], [s * .2, .075, -.07], [s * .275, .03, -.06]], [[.03, .035], [.03, .055], [.006, .012]], { ...PL, up: [0, 1, 0] }, 6); H.path([[s * .14, .072, -.015], [s * .2, .07, -.012], [s * .25, .04, -.03]], .009, 0x7d5a2c, 0);
     const A = { ...PL, c: 0xe0bd86, e: .45 }; limb(H, [[s * .05, .14, -.03], [s * .09, .25, -.07], [s * .17, .34, -.09], [s * .2, .47, -.05]], [.036, .036, .033, .028], A, 6); limb(H, [[s * .1, .27, -.07], [s * .085, .36, -.02], [s * .1, .42, .0]], [.03, .029, .025], A, 5); limb(H, [[s * .165, .335, -.09], [s * .25, .38, -.1], [s * .29, .45, -.08]], [.03, .029, .025], A, 5); for (const [x, y, z] of [[s * .2, .475, -.05], [s * .1, .425, 0], [s * .29, .455, -.08]]) egg(H, x, y, z, .031, .026, .031, { c: SNOW, snow: 1, hull: 0 }, 6, 4); }
   const socket = (s) => { H.push(s * .098, .055, .1, s * .72, -.1); H.poly(ring(.052, 0, 12).map(([x, , z]) => [x, z, .012]), { c: 0x6b4a2e, ink: .008 }); }; socket(1); H.poly(ring(.034, 0, 10).map(([x, , z]) => [x, z, .016]), { c: 0x171a14, ink: 0, gloss: 1 }); H.path([[-.02, .022, .019], [0, 0, .019], [-.012, -.024, .019]], .007, 0x6b4a2e, 0); H.pop();
+  inner(B, [0, .8, -.02], .74, .66); inner(H, [0, .02, .02], .5, .66, [255, 222, 140]);
   const E = P.part('eye', { parent: 'head', mat: 'glass' }); E.push(0, .08, .02, 0, -.2, 0, 1.2).push(-.098, .055, .1, -.72, -.1); socket(-1); H.pop(); H.pop(); E.poly(ring(.037, 0, 12).map(([x, , z]) => [x, z, .016]), { c: 0xffe27a, e: 1, ink: 0 }); E.poly(ring(.016, 0, 8).map(([x, , z]) => [x, z, .018]), { c: 0xfffbe0, e: 1, ink: 0 }); E.pop().pop();
   P.box(-.3, .3, 0, 1.2, -.62, .5); P.spot('back', [0, .95, -.2]); P.light([-.3, 1.4, .9], 1.1, [.95, .8, .45], 'head');
   // SOUND: hollow plastic creak, bulb buzz

@@ -3,7 +3,7 @@ import os,sys,random,math
 import numpy as np
 from PIL import Image,ImageDraw,ImageFont
 HERE=os.path.dirname(os.path.abspath(__file__));INK=(24,26,20);K=2;FD='/usr/share/fonts/'
-A=dict(enamel=(0,0,1024,256),inside=(0,256,1024,320),menu=(1024,0,640,420),juke=(1664,0,384,576),vinyl=(0,576,512,512),floor=(512,576,512,512),coffee=(1024,420,512,341),till=(1024,761,384,256),tv=(1536,576,512,341),pie=(1536,917,256,256),cream=(1792,917,256,256),wreath=(1024,1017,384,384),labels=(0,1088,512,256),formica=(512,1088,512,256),postA=(0,1344,340,512),postB=(340,1344,340,512),open=(680,1408,384,256),ceil=(680,1664,384,384),wood=(1408,1344,640,640),seat=(1072,1700,320,320))
+A=dict(enamel=(0,0,1024,256),inside=(0,256,1024,320),menu=(1024,0,640,420),juke=(1664,0,384,576),vinyl=(0,576,512,512),floor=(512,576,512,512),coffee=(1024,420,512,341),till=(1024,761,384,256),tv=(1536,576,512,341),pie=(1536,917,256,256),cream=(1792,917,256,256),wreath=(1024,1017,384,384),labels=(0,1088,512,256),formica=(512,1088,512,256),postA=(0,1344,340,512),postB=(340,1344,340,512),open=(680,1408,384,256),ceil=(680,1664,384,384),wood=(1408,1344,640,640),seat=(1072,1700,320,320),wc=(1068,1404,336,288),slips=(0,1860,340,184),card=(1412,1178,240,150))
 def noise(w,h,beta,seed,ax=1,ay=1):
     n=512;r=np.random.default_rng(seed);fx=np.fft.fftfreq(n)*n*ax;fy=np.fft.fftfreq(n)*n*ay;k=np.hypot(fx[None],fy[:,None]);k[0,0]=1
     f=np.fft.ifft2(np.fft.fft2(r.standard_normal((n,n)))*k**-beta).real;o=(np.argsort(np.argsort(f.ravel())).reshape(n,n)/(n*n-1)*255).astype('uint8')
@@ -203,6 +203,23 @@ def open_():
     t.text(192,158,'AGAINST',30,INK,'opentype/inter/InterDisplay-Black.otf',.8,1,2);t.text(192,192,'BETTER ADVICE',30,INK,'opentype/inter/InterDisplay-Black.otf',.8,1,2)
     for x,y in((60,30),(324,30)): t.ell(x,y,6,6,(40,36,28),1)
     t.ell(330,216,14,10,(150,96,58),1.2,j=.3);t.ticks(14,14,1.1);return t.i
+def wc():
+    t=D('wc',(196,182,140),31);t.wash((178,160,116),.66);t.box(0,0,336,288,(196,182,140),0);t.wash((176,156,110),.7,box=(0,0,336,288));f='opentype/inter/InterDisplay-Black.otf'
+    t.text(168,34,'OCCUPIED',58,(36,40,52),f,3.2,1);t.line(34,108,300,100,4,(150,44,34),0,1.5);t.line(48,117,292,111,3,(150,44,34),0,1.5)
+    t.text(168,136,'(STILL)',54,(36,40,52),f,3.6,1);t.text(176,222,'SINCE NOVEMBER',21,(110,48,38),f,2.2,1)
+    for x,y in((28,16),(306,20)): t.poly([(x-22,y-10),(x+22,y-13),(x+24,y+9),(x-20,y+12)],(214,200,150),1.2)
+    t.ell(286,250,24,20,(150,110,64),0,j=.2);t.ell(286,250,18,15,(190,172,128),0,j=.2);t.ticks(12,12,1);return t.i
+def card():
+    t=D('card',(212,200,160),33);t.wash((196,180,136),.6);t.rr(7,7,233,143,8,(212,200,160),2);f='opentype/inter/InterDisplay-Black.otf'
+    t.text(120,18,'RESERVED',36,(150,44,34),f,2.4,1);t.line(30,62,208,59,2.4,(36,40,52),0,1.2);t.text(120,70,'WALTER, 7:00',24,(36,40,52),f,2.4,1);t.line(38,86,206,84,2.2,(36,40,52),0,1);t.text(120,104,'8:00   9:00  ?',22,(36,40,52),f,2.4,1)
+    t.ell(206,122,16,13,(160,116,66),0,j=.2);t.ell(206,122,12,9,(204,190,148),0,j=.2);return t.i
+def slips():
+    t=D('slips',(216,204,164),32);f='opentype/inter/InterDisplay-Bold.otf'
+    for i,(a,b,c) in enumerate((('2 EGGS','NERVOUS',''),('PIE','(ASKED)','IT SAID NO'),('GRAVY','x 3','NO CUP'),('SANTA','AGAIN','ON THE HOUSE?'))):
+        x=i*85;t.box(x,0,x+85,184,((216,204,164),(222,198,120),(206,196,160),(214,170,150))[i],0);t.line(x,0,x,184,2.4)
+        t.text(x+43,20,a,19,(36,40,52),f,1.4,1);t.text(x+43,48,b,16,(36,40,52),f,1.4,1);t.text(x+43,78,c,9.5,(150,44,34),f,.8,1)
+        for y in(104,120,136,152): t.line(x+10,y,x+75-t.r.uniform(0,26),y,1.1,(120,110,84),.15)
+    t.ell(120,160,13,11,(160,116,66),0,j=.25);t.ell(300,146,9,8,(150,44,34),0,j=.3);return t.i
 def ceil():
     t=D('ceil',(96,104,88),19);t.wash((84,92,78),.6)
     for cx,cy,r in((250,120,66),(268,136,46)): t.ell(cx,cy,r,r*.8,(120,100,66),1.2,(94,72,44),n=20,j=.13);t.ell(cx,cy,r*.82,r*.64,(104,106,84),0,n=20,j=.13)

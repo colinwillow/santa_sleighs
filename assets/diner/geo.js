@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { rnd } from '../../pieces/corner/build.js';
 // picture slots in plates.webp (plates.py)
-export const PL = { enamel: [0, 0, 1024, 256], inside: [0, 256, 1024, 320], menu: [1024, 0, 640, 420], juke: [1664, 0, 384, 576], vinyl: [0, 576, 512, 512], floor: [512, 576, 512, 512], coffee: [1024, 420, 512, 341], till: [1024, 761, 384, 256], tv: [1536, 576, 512, 341], pie: [1536, 917, 256, 256], cream: [1792, 917, 256, 256], wreath: [1024, 1017, 384, 384], labels: [0, 1088, 512, 256], formica: [512, 1088, 512, 256], postA: [0, 1344, 340, 512], postB: [340, 1344, 340, 512], open: [680, 1408, 384, 256], ceil: [680, 1664, 384, 384], wood: [1408, 1344, 640, 640], seat: [1072, 1700, 320, 320] };
+export const PL = { enamel: [0, 0, 1024, 256], inside: [0, 256, 1024, 320], menu: [1024, 0, 640, 420], juke: [1664, 0, 384, 576], vinyl: [0, 576, 512, 512], floor: [512, 576, 512, 512], coffee: [1024, 420, 512, 341], till: [1024, 761, 384, 256], tv: [1536, 576, 512, 341], pie: [1536, 917, 256, 256], cream: [1792, 917, 256, 256], wreath: [1024, 1017, 384, 384], labels: [0, 1088, 512, 256], formica: [512, 1088, 512, 256], postA: [0, 1344, 340, 512], postB: [340, 1344, 340, 512], open: [680, 1408, 384, 256], ceil: [680, 1664, 384, 384], wood: [1408, 1344, 640, 640], seat: [1072, 1700, 320, 320], wc: [1068, 1404, 336, 288], slips: [0, 1860, 340, 184], card: [1412, 1178, 240, 150] };
 export const CH = { hi: 0xd2ccae, mid: 0x9c9a84, lo: 0x5f6153, dk: 0x33372f, steel: 0x8b8c79 };
 // rounded rectangle, starting at the front left where the straight begins, then right, round the end, back, and home
 export function around(hx, hz, R, cx = 0, cz = 0, k = 5) {
@@ -75,7 +75,7 @@ export function disc(B, pts, r, o, seg = 16) { const g = new T.LatheGeometry(pts
 export function stand(P, o = {}) {
   const pre = o.pre || '', at = o.at || [0, 0, 0], ry = o.ry || 0, c = Math.cos(ry), s = Math.sin(ry), go = ([x, y, z]) => [at[0] + x * c + z * s, at[1] + y, at[2] - x * s + z * c], B = o.into || P.part('body', { mat: o.mat || 'metal', hp: o.hp ?? 20 });
   if (o.into) B.push(...at, ry); const acts = {}, steps = [], turn = Math.abs(s) > .7;
-  return { B, ry, pre, acts, steps, part: (n, q = {}) => P.part(pre + n, { ...q, at: q.parent ? q.at : go(q.at || [0, 0, 0]), rot: q.parent ? q.rot : [q.rot?.[0] || 0, ry + (q.rot?.[1] || 0), q.rot?.[2] || 0], parent: q.parent && pre + q.parent }), of: (p, n) => p[pre + n], spot: (n, a, r = 0) => P.spot(pre + n, go(a), [0, ry + r, 0]),
+  return { B, ry, pre, y0: at[1], acts, steps, part: (n, q = {}) => P.part(pre + n, { ...q, at: q.parent ? q.at : go(q.at || [0, 0, 0]), rot: q.parent ? q.rot : [q.rot?.[0] || 0, ry + (q.rot?.[1] || 0), q.rot?.[2] || 0], parent: q.parent && pre + q.parent }), of: (p, n) => p[pre + n], spot: (n, a, r = 0) => P.spot(pre + n, go(a), [0, ry + r, 0]),
     box: (x0, x1, y0, y1, z0, z1) => { const a = go([x0, y0, z0]), b = go([x1, y1, z1]); P.box(Math.min(a[0], b[0]), Math.max(a[0], b[0]), a[1], b[1], Math.min(a[2], b[2]), Math.max(a[2], b[2])); }, round: (x, z, r, y0, y1) => { const a = go([x, y0, z]); P.round(a[0], a[2], r, a[1], a[1] + y1 - y0); }, light: (a, r, col) => { if (!o.into) P.light(go(a), r, col); },
     act(n, a) { acts[pre + n] = a; }, step(f) { steps.push(f); }, done() { if (o.into) B.pop(); return { acts, step(dt, t, p, st) { for (const f of steps) f(dt, t, p, st); } }; } };
 }

@@ -1,0 +1,13 @@
+{ "name": "Yard, lost competition", "ground": "empty", "things": [
+  ["houses/bungalow",-10.6,-7,90,100],
+  ["yard/inflatable_flat",-4.85,-5.25,116,100],
+  ["yard/ladder_bungalow",-5.75,-9.55,93,100],
+  ["yard/string_tired_bungalow",-6,-10.6,90,100],
+  ["yard/string_tired_bungalow2",-5.8,-9.1,90,100],
+  ["yard/bulb_box",-4.6,-8.95,76,100],
+  ["yard/sign_neighbour",-3.85,-10.65,83,100],
+  ["yard/slush_bungalow",-4.7,-7.78,90,100],
+  ["yard/field_bungalow",-4.85,-5.05,90,100],
+  ["yard/field_bungalow2",-4.85,-10.1,90,100],
+  ["yard/prints_bungalow",-4.7,-10,90,100]
+] }

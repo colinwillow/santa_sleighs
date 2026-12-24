@@ -2,17 +2,17 @@
 // Nothing here decides the story: some are only silly, a few hint that somebody else is doing Christmas now. All names are invented.
 export const TEXTS = {
   newspaper: {
-    title: 'The Lower Holly Lamp', line: 'Evening edition. Two pence, or something of equal weight.',
-    head: 'SNOWMAN ON FERN STREET HAS TURNED ROUND AGAIN',
+    title: 'The Lower Holly Lamp', line: 'Evening edition. Two cents, or something of equal weight.',
+    head: 'SNOWMAN ON FERN STREET HAS TURNED AROUND AGAIN',
     body: ['The inflatable snowman outside number 14 was facing the road on Monday and the house on Tuesday, neighbours report.',
       '"He is not plugged in," said the owner, Dot Perriwick. "He has not been plugged in since the wedding."',
       'The council asks residents not to wave.'],
     side: 'NIGHT WORK', sideBody: ['The old works on the hill is taking on staff again. Nobody we asked knows who owns it.', 'Bring gloves. You will be given a number. You will not need your name.'],
-    ads: ['FOR SALE: sleigh bell. Rings by itself. Free. Please.', 'LOST: husband, answers to Gary. Finder may keep Gary. I want the sledge back.', 'WEATHER: Snow. Then the other snow.'],
+    ads: ['FOR SALE: sleigh bell. Rings by itself. Free. Please.', 'LOST: husband, answers to Gary. Finder may keep Gary. I want the sled back.', 'WEATHER: Snow. Then the other snow.'],
   },
   letter: {
     to: 'Santa', from: 'N. Bram, Fern Street 9, upstairs',
-    body: ['Dear Santa,', 'I was good this year. The thing with the fish was Martin.', 'I would like a bike, and I would like it if you came yourself this time. Last year somebody else was in your coat. He did not eat the cookies. He counted them.', 'Mum says I dreamed it. But there is one stair less now.'],
+    body: ['Dear Santa,', 'I was good this year. The thing with the fish was Martin.', 'I would like a bike, and I would like it if you came yourself this time. Last year somebody else was in your coat. He did not eat the cookies. He counted them.', 'Mom says I dreamed it. But there is one stair less now.'],
     sign: 'Nellie Bram, 7 and a half', ps: 'PS: The milk is for you. Drink it, so I know.',
   },
   matchbook: { front: 'THE STUCK CHIMNEY', sub: 'Bar and grill. Open until it isn\'t.', inside: 'If the carol singers know your name, do NOT open. G.' },
