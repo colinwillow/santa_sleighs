@@ -19,7 +19,7 @@ Sheet: `images/feedback/push/layout/five_tracks.jpg`. Walk them: showroom `layou
 - `track.js`, plain numbers, also runs in node. `track(idea, seed)`: control points bent by the seed, bends eased to a radius of 26 m or more, heights that follow the valley, 7.6 m between roads that cross. `land(x, z)` = ground with the road ploughed in, `nearest`, `stats`, `plots(T)`, `score(T)`, `best(idea, from, count)`, `lookout(T, marks)`. `seeds.js` = the best of 160 seeds each.
 - Valley 330 x 470 m, 50 m of fall, north high (NICE, Workshop), south low (NAUGHTY, Coalworks). Road 8.4 m between banks, about 12 m with them: a place's 12 m mouth.
 - A bridge leaves the ground alone; a tunnel is a trench with a lid laid over it.
-- `world.js` = the blockout (snow, road, bridges, tunnels, firs, house masses, both bases, a clock tower): 5 to 9 draws, 114k triangles without shadows, up to about 176k with them.
+- `world.js` = the blockout (snow, road, bridges, tunnels, firs, house masses, both bases, a clock tower): 5 to 9 draws, 114k to 176k triangles, by track and view (HIGH).
 - `plan.js` = the map drawing. `node pieces/layout/_lib/look.mjs job.json` = plans, eye views, bird views.
 
 ## Weak, not checked
