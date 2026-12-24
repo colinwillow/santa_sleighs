@@ -53,5 +53,6 @@ export function shop(P, opt) {
   }
   H.at(x0, (z0 + z1) / 2, -Math.PI / 2, () => { H.meter(B, 1.1, 1.4, 3.05, 1.1); H.drain(B, 1.95, ye, .15, .4); H.crack(B, 0, 5.4, .8); H.scar(B, .4, 2.6, .2); }); H.at(0, z0, Math.PI, () => { H.pipes(B, [[.1, .2, .1], [.1, 5.7, .1]], .055); H.crack(B, -1, 5.5, .8); H.hood(B, -1.3, 2.85, 1.4, .5, .22); }); H.at(x1, rm, Math.PI / 2, () => { H.stain(B, .9, f1 - .1, .5, .06); H.crack(B, -1, 5.5, .7); });
   H.drift(x0 - .05, x1 + .05, z0 - .05, z1 + .05, [[xc - .2, x1 + 1, .3, z1 + 1], [-2.8, .9, z1, z1 + 1], [-1.9, -.6, -3.6, -2.5], [x1, x1 + 1, -2.7, -1.4]]);
+  H.bent = { sag: .16, lean: [-.028, .006], ridge: { x0, x1, z0, z1, ye: 4.6, yp: ye, flat: 1 } };
   return H.done();
 }
