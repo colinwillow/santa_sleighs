@@ -21,12 +21,22 @@ Santa in the pictures is only for scale (about 1.9 m tall with hat). People and 
 ## How an asset is written
 Example: the dumpster in `assets/street/index.js`. A set's `index.js` exports `{ title, plates?, items: [...] }`; big items get their own file beside it.
 - `build(P, opt)`: `P.part(name, { at, rot, parent, mat, hp })` gives a `Build` (pieces/corner/build.js: box, rbox, prism, pipe, cap, lump, cable, quad, add; examples in porch.js and things.js). Everything that opens, turns or comes off is its own part with `at` = its hinge. Units are metres, y up, the front looks to +z, the origin is on the ground in the middle.
-- `P.box / P.round` = what stops you, `P.spot(name, at)` = seat, handle, search, muzzle, slot, `P.light(at, reach, colour)` = a painted patch of light.
+- `P.box / P.round` = what stops you, `P.spot(name, at)` = seat, handle, search, muzzle, slot, `P.light(at, reach, colour)` = a painted patch of light (six in the whole street, two are taken: at most one or two per asset).
 - Return `{ acts: { open: { time, move(k, parts) } }, step(dt, t, parts) }`. Movement has weight: a hinge sticks, swings past, settles.
 - Own painted surfaces (labels, faces, wallpaper, book spines): one atlas for the set, 2048 x 2048 `plates.webp` in its folder, named in `plates`; use it with `pl: [x, y, w, h]` (pixels). See pieces/corner/plates.py for the picture tool. No light or shadow painted in. Never reword a picture prompt that was refused for safety.
 - Variants instead of copies: `opt` (colour, seed, broken, how much snow) and at least two or three listed as items where the thing repeats in a town.
 - **Breakable later, not now:** build from real, closed, sensible pieces (a door is a door, a wall is panels, glass is its own part), give every part `mat` (wood, metal, glass, cloth, brick, snow, plastic, food) and `hp`. No one skin over everything. Nobody builds the breaking itself yet.
 - Sound: only name what is needed in a comment; nothing procedural.
+
+## The shared tools (street worker looks after them)
+- **Light in the inventory** (`assets/studio.js`): from the front, high, a little left, so the front and left are lit, the right side is dark. It is not the street's light: the last look before you call an item done is `--street=1`.
+- **Scale:** `?santa=1`, the Santa button, or `--santa=1` in shot.mjs stands the real Santa beside it. **Whole set:** `assets.html#street/*`, or id `'*'` in shot.mjs. A tap on the thing does its first action, so put the best one first.
+- **Pictures:** `node assets/shot.mjs out.png set id --act=open --k=.5 --time=2 --yaw=.6 --pitch=.22 --zoom=.5 --opt='{"broken":1}'`. `--time` lets `step` run first.
+- **One asset inside another:** `P.put('radio', 'home/radio', { at, rot, s, parent: 'shelf', opt })`. Its actions, spots, lights and stops come along, as `radio.open`, `radio.seat`. For the many small things that never move, add `still: true`: they are poured into the parent's meshes and cost no draws (same set, or a set without own plates). Import nothing from the other set yourself.
+- **Moving stops:** `P.box(..., part)` / `P.round(..., part)` stop him only while that part is where it rests, so an open door lets him through. A last argument `'roof'` = something he stands under: the camera comes in close.
+- **Light that flickers:** `step(dt, t, parts, state, lights)`: set `lights[0].k` between 0 and 1.
+- **In the real street:** `street.html?try=set/id` stands it at the kerb near Santa (`&at=x,z,yaw`, `&opt={...}`). Walk up, tap it (or E): each tap switches the next action. In shot.mjs `--street=1`. In code: `place(S, asset, x, z, yaw)` from kit.js, which reports its stops and returns a function that removes it; then draw the street's shadow again (`try.js` shows how). Never edit the street itself for a try-out.
+- `item.opt` = the standing options of a variant: `{ ...dumpster, id: 'dumpster_red', name: '...', opt: { c: 0xa04330 } }`.
 
 ## Limits (it all has to run on a phone, many at a time)
 Triangles as shown in the inventory: finds and tiny things up to 800, small street and home things 500 to 2,500, furniture and trees up to 4,000, weapon 4,000, monster 10,000, car or sleigh 9,000 (sleigh 14,000), house outside 15,000, whole room or diner inside 45,000. Few parts: each moving part costs 2 to 4 draws, so only what moves or comes off is a part. If a thing will stand in rows, offer `opt.far` with a quarter of the triangles.

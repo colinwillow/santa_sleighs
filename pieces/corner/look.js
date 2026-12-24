@@ -51,14 +51,24 @@ void main(){ vec3 pa=aA.xyz,pb=aB.xyz; vec3 w=vec3(sin(uT*1.1+pa.z*.13),.25*sin(
 const LF = COMMON + `in float vD; in vec3 vC; out vec4 o; void main(){ o=vec4(fog(vC,vD*1.25,0.),1.); }`;
 // road: asphalt, slush, torn reflections of the lit windows
 const RV = `precision highp float; out vec3 vP; out float vD; void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vec4 q=viewMatrix*w; vD=-q.z; gl_Position=projectionMatrix*q; }`;
-const RF = COMMON + `in vec3 vP; in float vD; uniform vec4 uR[12]; uniform vec4 uRC[12]; out vec4 o;
+// only with the title screen's sign (define SIGN): every letter stands on its head in the wet road as a long broken streak, lit by its own number
+const SG = `
+#ifdef SIGN
+  { vec3 n=vec3(sin(uTB.w),0.,cos(uTB.w)), A=vec3(uTB.x,0.,uTB.z); float t=dot(n,A-vP)/dot(n,r); if(t>0.){ vec3 h=vP+r*t-A; float s1=texture(uNo,vec2(p.x*1.15,p.y*.05)+.7).g, s2=texture(uNo,vec2(p.x*.16,p.y*.95)+.2).g, s3=texture(uNo,vec2(p.x*1.7,p.y*.10)).g; float x=h.x*cos(uTB.w)-h.z*sin(uTB.w)+(s2-.5)*.5, y=h.y/.5-uTB.y+(s1-.5)*4.2; int k=y<4.5?0:y<6.1?1:2; vec4 q=texelFetch(uTX,ivec2(clamp(int((x+4.)*16.),0,127),k),0); int i=int(q.r*31.9)-1; if(i>=0&&y>2.6&&y<8.2){ float e=abs(q.g*2.-1.), g=s3*.5+s2*.32+s1*.18; vec3 m=k==1?vec3(.80,.55,.18):vec3(.64,.17,.12); c=mix(c,mix(c,m,.45),st(.41+.10*e,g)*uL[i]); c=mix(c,m,st(.49+.12*e,g)*uL[i]); } } }
+#endif
+`;
+const RF = COMMON + `
+#ifdef SIGN
+uniform sampler2D uTX; uniform vec4 uTB; uniform float uL[32];
+#endif
+in vec3 vP; in float vD; uniform vec4 uR[12]; uniform vec4 uRC[12]; out vec4 o;
 void main(){ vec2 p=vP.xz; float a=texture(uNo,p*vec2(.21,.052)+.13).g, b=texture(uNo,p*vec2(.62,.17)).g, c3=texture(uNo,p*vec2(1.7,.6)).g, w=texture(uNo,vec2(p.x*.05,p.y*.23)).r, w2=texture(uNo,vec2(p.x*.12,p.y*.42)+.4).r*.8+texture(uNo,vec2(p.x*.3,p.y*.9)).g*.2;
   vec3 c=mix(vec3(.165,.225,.2),vec3(.2,.268,.24),st(.56,b*.6+a*.4)); float wet=st(a*.5+b*.5,.6);
   vec3 r=reflect(normalize(vP-cameraPosition),vec3(0,1,0)); float hit=0.;
   // sky and houses standing on their heads in the wet road
   float up=r.y/length(r.xz)+(w-.5)*.25; vec3 rf=mix(vec3(.13,.19,.165),vec3(.24,.385,.34),st(.3,up)); c=mix(c,rf,.5*st(.44,w*.5+b*.5));
   for(int i=0;i<12;i++){ vec4 s=uR[i]; float t=(s.y-vP.z)/r.z; if(t<=0.) continue; float j=((w-.5)*.9+(w2-.5)*.7)*min(1.,s.w*3.); float x=vP.x+r.x*t, y=r.y*t; float in1=st(abs(x-s.x+j*s.w*1.1),s.w), v=st(s.z,y+j)*st(y+j,s.z+uRC[i].w); c=mix(c,uRC[i].rgb,in1*v*st(.30,w2)); c=mix(c,mix(c,uRC[i].rgb,.4),(1.-in1)*st(abs(x-s.x-j*s.w),s.w*1.5)*v*st(.5,w2)); }
-  // slush: long torn tongues between the wheel tracks, thicker at the kerbs
+${SG}  // slush: long torn tongues between the wheel tracks, thicker at the kerbs
   float x0=p.x+(texture(uNo,vec2(.3,p.y*.035)).r-.5)*.5; vec2 T0=vec2((x0+1.08)/.36,(x0-.72)/.40); float t3=exp(-T0.y*T0.y), tr=.72*exp(-T0.x*T0.x)+.80*t3+.60*exp(-pow((x0+.32)/.15,2.))*(.4+.6*smoothstep(-9.,-4.,p.y))+.52*exp(-pow((x0+2.35)/.24,2.));
   float sl=tr+(b-.5)*.55+(c3-.5)*.3+(a-.5)*.35; float kb=smoothstep(.3,.0,min(p.x+3.12,1.95-p.x)); sl+=kb*.35;
   float dk=st(.44,sl+(c3-.5)*.1)*(1.-st(.50,sl)); c=mix(c,vec3(.085,.115,.10),dk*st(.5,c3)); c=mix(c,vec3(.40,.515,.465),st(.50,sl)); c=mix(c,vec3(.50,.60,.53),st(.86,sl+(c3-.5)*.2)); c=mix(c,vec3(.80,.77,.65),st(.95,sl*(.55+.6*t3)+kb*.35+(b-.5)*.3));
