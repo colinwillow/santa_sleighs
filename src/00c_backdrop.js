@@ -95,9 +95,10 @@ const HZW = { m: null, floor: null, mist: null, street: .8 };
 // eases toward a DARK violet (mid violet by day, near-black blue at night), so the ground under the horizon reads as a night city floor and the skyline
 // cards (their own shading, unfogged) stand out against it. At street level nothing changes. Called after the time of day (00 timeTick).
 const _hzF = new THREE.Color();
-function hznFog() { try { snowFogTint(); } catch (e) {} const cy = camera.position.y, k = Math.max(HZW.street, Math.min(1, Math.max(0, (cy - 20) / 70)));   /* (Colin, 1505 street: the fogged ground at the street's end read as a PALE band) part-dark at street level too */
+function hznFog() { if (HOMEW) { scene.fog.color.setHex(HOME.haze); return; } try { snowFogTint(); } catch (e) {} const cy = camera.position.y, k = Math.max(HZW.street, Math.min(1, Math.max(0, (cy - 20) / 70)));   /* (Colin, 1505 street: the fogged ground at the street's end read as a PALE band) part-dark at street level too */
   const n = TIME.f; _hzF.copy(scene.fog.color).multiplyScalar(.46 - .2 * n); _hzF.r *= .95; _hzF.g *= .82; _hzF.b *= 1.04; scene.fog.color.lerp(_hzF, k * k * (3 - 2 * k)); }
-function hznTick() { const cy = camera.position.y, ka = Math.min(1, Math.max(0, (cy - 30) / 60)), top = -8 + (cy + 8) * ka;   /* (street) the wall's top stays BELOW the street until she climbs; at 90 m+ it's at her eye */
+if (HOMEW) { HZW.m.visible = HZW.floor.visible = farG.visible = false; }   /* our land goes on by itself (12paa) */
+function hznTick() { if (HOMEW) return; const cy = camera.position.y, ka = Math.min(1, Math.max(0, (cy - 30) / 60)), top = -8 + (cy + 8) * ka;   /* (street) the wall's top stays BELOW the street until she climbs; at 90 m+ it's at her eye */
   HZW.m.position.set(camera.position.x, top + .02, camera.position.z); HZW.m.material.uniforms.uEye.value = top; HZW.m.material.uniforms.uKA.value = ka; HZW.floor.position.set(camera.position.x, -.35, camera.position.z);
   const k = 1 - Math.min(1, Math.max(0, (cy - 25) / 70)); if (!HZW.mist) { HZW.mist = []; farG.traverse(o => { const u = o.material && o.material.uniforms && o.material.uniforms.uA; if (u) HZW.mist.push([u, u.value]); }); }
   for (const [u, a] of HZW.mist) u.value = a * (.25 + .75 * k) * .35; }   /* the mist rings at the backdrop's feet: faint, and thinner as she climbs (from high up they drew rings) */

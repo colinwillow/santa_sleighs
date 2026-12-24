@@ -6,7 +6,7 @@
 const BGF = { on: (() => { try { return localStorage.getItem('santa.bagfloat') !== '0'; } catch (e) { return true; } })(), fall: 1.7, grip: 5, from: 2.5, high: 1.1, size: .9, up: 2.2, side: .5, pop: .28, shut: .22, wait: 8, far: 45,
   X: null, state: '', live: false, k: 0, t: 0, clip: 0, err: 0, sent: false, rest: null, th: [], sway: [0, 0], n: 0 };
 const _bgA = new THREE.Vector3(), _bgB = new THREE.Vector3(), _bgF = new THREE.Vector3(), _bgQ = new THREE.Quaternion();
-const bgMake = async () => { const X = await PCS.make('sack-bag', { demo: false }); X.api.fly(true); X.root.visible = false; X.root.userData.tkeep = 1; scene.add(X.root); return X; };
+const bgMake = async () => { const X = await PCS.make('sack-bag', { demo: false }); X.api.fly(true); X.root.visible = false; X.root.userData.tkeep = 1; return X; };
 function bgLoad() { BGF.state = 'loading'; bgMake().then(X => { BGF.X = X; BGF.state = 'ready'; try { pickWarm(X.root); } catch (e) {} }).catch(e => { BGF.state = 'failed'; console.warn('[bag float]', e && e.stack || e); }); }
 const bgCan = P => BGF.on && BGF.X && !PWB.on && !P.sk && !P.kd && !P.down && !P.wr && !P.grind && !P.ride && !P.mel && !P.slam && GF.kind === 'flat' && !JET.on && !(typeof GRP !== 'undefined' && GRP.T) && !(typeof CRK !== 'undefined' && CRK.J) && !(typeof HANDS !== 'undefined' && HANDS.carrying);
 /* the bar at `fist`, the bag above it; k = how full */
@@ -39,6 +39,7 @@ function bgTick(dt) { const G = BGF, P = player, X = G.X; G.t += dt; if (!G.stat
     /* only his left arm is laid over the clip; what it was is put back before the next frame's clip */
     if (G.live && B.LeftArm && B.LeftForeArm && B.LeftHand) { G.rest = [B.LeftArm, B.LeftForeArm, B.LeftHand].map(o => [o, o.quaternion.clone()]); ik2(B.LeftArm, B.LeftForeArm, B.LeftHand, h, _bgB.set(c, -.2, -s)); B.LeftHand.updateMatrixWorld(true); B.LeftHand.getWorldPosition(h); h.y += .05; }
     bgPut(X, h, P.yaw, bgPop(G.k)); X.api.tick(dt); } else if (X.root.visible) X.root.visible = false;
-  for (const T of G.th) { const M = T.P && T.P.model, p = M && M.visible && NET.peers[T.P.id] === T.P ? M.position : null; T.k = clamp(T.k + (T.on ? dt / G.pop : -dt / G.shut), 0, 1); T.t += dt; if (T.t > 25) T.on = false; if (!T.X) continue; if (!p || T.k <= 0 || p.distanceTo(P.pos) > G.far) { T.X.root.visible = false; continue; } bgPut(T.X, _bgF.copy(p).setY(p.y + G.up), M.rotation.y, bgPop(T.k)); T.X.api.tick(dt); } }
+  if (G.k > 0 || X.root.parent) skPark(X);
+  for (const T of G.th) { const M = T.P && T.P.model, p = M && M.visible && NET.peers[T.P.id] === T.P ? M.position : null; T.k = clamp(T.k + (T.on ? dt / G.pop : -dt / G.shut), 0, 1); T.t += dt; if (T.t > 25) T.on = false; if (!T.X) continue; if (!p || T.k <= 0 || p.distanceTo(P.pos) > G.far) { T.X.root.visible = false; skPark(T.X); continue; } bgPut(T.X, _bgF.copy(p).setY(p.y + G.up), M.rotation.y, bgPop(T.k)); skPark(T.X); T.X.api.tick(dt); } }
 /* another player's bag: at most two bodies */
 function bgThey(P, on) { const L = BGF.th; let T = L.find(t => t.P === P); if (!T) { if (!on) return; T = L.find(t => !t.on && t.k <= 0) || (L.length < 2 ? { X: null, k: 0 } : null); if (!T) return; if (!L.includes(T)) { L.push(T); bgMake().then(X => { T.X = X; }).catch(() => {}); } T.P = P; } T.on = on; T.t = 0; }

@@ -175,3 +175,8 @@ One rule, so every big gun feels the same in the hand and anybody can swap to an
 - Sizes open: 1.3 to 1.6 m, at most .5 m wide and .45 m high, the weight below and outside the right fist (his belly is on the inside). 6,000 triangles, 4 draws.
 - For the live game: `freeze()` gives the still OPEN copy other phones draw; `me.world` effects stay behind in the world; recoil only in the gun, no camera shake.
 
+
+## Sound: nothing without a reason (Dec 24, `end of src/09zzg_candyfx.js`, `sfxFrom` in 06)
+Standing still for two minutes used to play about 70 sounds, up to full loudness. Where they came from: rivals shooting houses and snowmen out of sight (thuds, crunches, falling walls: the calls had no place, so they
+were as loud at 80 m as at his feet), the arena announcer, robot noises of hurt enemies, cookies picked up one by one. Now a hit, a round landing or a rival's shot sounds from its own spot (full within 8 m, silent at 30 m), the
+announcer is mute (`VO.mute`), no robot noises, a handful of cookies is one crunch at half loudness. No loop is audible while he stands: gun, bells, sleigh and jet loops sit at 0.
