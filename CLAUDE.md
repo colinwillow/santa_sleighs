@@ -39,6 +39,8 @@ New work goes into `pieces/` (own folder per area, seen in `showroom.html`), not
 - localStorage keys use the `santa.` prefix (never `jax.`): both games are served from the same github.io origin.
 - Characters: Mixamo bone names + hand mounts (`weapon_root_right/left` ...); clips BAKED onto each rig the Cyanide way
   (`blender-addons/pipeline/bake.py`), not retargeted at runtime. His original model files are never edited; ours are `_rig` / `_game` copies.
+- **New characters are ONE-SIDED** (Dec 24, speed: painting the inside of Santa cost 14 % of a frame): export with "double sided" off, and give capes, scarves, hems and hair real
+  thickness so nothing goes missing from behind. A two-sided file still works but costs more; `HONES` in `src/07_player.js` is the fix for old files, only after a look from all sides.
 - **A fix he likes becomes the CODE DEFAULT** (his, Dec 17): Cyanide hid many fixes behind perf / debug switches saved in his phone's
   localStorage, so a fresh copy of the code came up untuned. When he approves a setting, change the default in code; the switch stays only as an A/B.
 - **SOUNDS: real recorded CC0 files only** (his, Dec 17), from the open libraries Cyanide uses (jax `audio/AUDIO.md`: OpenGameArt CC0 packs etc.), credited

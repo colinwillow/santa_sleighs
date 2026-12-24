@@ -2,7 +2,7 @@
 // and fails on any page error / "could not start" (1577, his "BUILD 1417" manholes sandbox: a TDZ flood -- DBG / MAPKC / TWARM before initialization).
 // ~3-4 min per sandbox headless, so it is NOT in the per-build check: `bash tools/check.sh --full` runs it, and so should any change to a sandbox's boot.
 import { createRequire } from 'module'; import { spawn } from 'child_process'; import { join, dirname } from 'path'; import { fileURLToPath } from 'url';
-const require = createRequire(import.meta.url); let pw; try { pw = require('playwright'); } catch (e) { console.error('sbcheck: playwright not installed'); process.exit(2); }
+import { clipCheck } from './clipcheck.mjs'; const require = createRequire(import.meta.url); let pw; try { pw = require('playwright'); } catch (e) { console.error('sbcheck: playwright not installed'); process.exit(2); }
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), LIST = (process.argv[2] || 'sewer,tunnel,arena').split(','), W = ms => new Promise(r => setTimeout(r, ms));
 const PORT = 7700 + Math.floor(Math.random() * 90), srv = spawn('python3', ['-m', 'http.server', String(PORT)], { cwd: ROOT, stdio: 'ignore' });
 let bad = 0;
@@ -28,6 +28,8 @@ let bad = 0;
           const n0 = S.length; JAX.explode(new P.constructor(c.i * CELL - .3, (c.j + .5) * CELL, (c.k + .5) * CELL), 2.5, 1.2); await new Promise(r => setTimeout(r, 1500));
           let n1 = 0; for (const x of C.values()) if (x.sid === sid) n1++; return { removed: n0 - n1, xerr: JAX.xerr ? JAX.xerr.n : 0, last: JAX.xerr ? JAX.xerr.last : '' }; }).catch(e => ({ err: e.message }));
         brk = r.err ? 'BREAK CHECK: ' + r.err : r.removed < 10 || r.xerr ? `BREAK CHECK FAILED: ${r.removed} ${r.what || 'cells'} removed, ${r.xerr} fail-safe errors ${r.last}` : `break check ok (${r.removed} ${r.what || 'cells'})`; if (r.err || r.removed < 10 || r.xerr) errs.push(brk); }
+      /* WEAPONS NICE's check: every one of Santa's clips reached the game */
+      if (q === 'city' && inPlay) { const r = await clipCheck(p).catch(e => ({ ok: false, text: 'CLIP CHECK: ' + e.message.slice(0, 120) })); console.log(r.text); if (!r.ok) errs.push(r.text); }
       /* (Santa, MEMORY) graphics memory of the pictures on LOW: at the start and after 25 s of play, when the keeper (12pb) has let the unused ones go. Over the goal = a warning, not a failure */
       if (q === 'city' && inPlay) { const MB = () => p.evaluate(() => JAX.mem(1).mb).catch(() => 0), m0 = await MB(); for (let i = 0; i < 13; i++) { await p.evaluate(() => { if (JAX.pieces) for (let k = 0; k < 60; k++) JAX.pieces.step(1 / 30); }).catch(() => {}); await W(500); } const m1 = await MB(), pk = await p.evaluate(() => [JAX.tkeep.peak, JAX.tkeep.peakPlay].map(Math.round)).catch(() => [0, 0]), top = Math.max(m0, m1, ...pk); console.log(`textures (LOW): PEAK ${pk[0]} MB (loading and play), ${pk[1]} MB in play; ${m0} MB at the start, ${m1} MB after 25 s; goal: never over 120${top > 120 ? '   WARNING: OVER THE GOAL. The biggest: ' + JSON.stringify(await p.evaluate(() => JAX.mem(8).top).catch(() => [])) : ''}`); }
       const fail = !inPlay || errs.length || /could not start/.test(msg); if (fail) bad++;
