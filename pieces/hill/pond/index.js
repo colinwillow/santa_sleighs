@@ -16,56 +16,93 @@ function land(x, z) { const d = shore(x, z); if (d < .6) { const s = smooth(.6, 
   const lx = Math.max(11.6 - x, 0), lz = Math.max(-2.4 - z, z - 8.2, 0), l = Math.hypot(lx, lz), top = TOP + (n - .5) * .16 + smooth(3, .5, 18 - x) * .9; if (l < .9) y = Math.max(y, top * smooth(.9, .15, l)); if (Math.abs(x - RAMP[0]) < RAMP[1] + 1 && z > 7.6 && z < 14) { const k = smooth(RAMP[1] + 1, RAMP[1], Math.abs(x - RAMP[0])); y = y * (1 - k) + k * TOP * smooth(13.6, 7.9, z); }
   return y; }
 export async function make(ctx) { await art(); const W = new World(), root = new THREE.Group(), hi = ctx.quality !== 'LOW', b = new Nat(), r = rng(9); W.u.uWet.value = 1; W.u.uHole.value.set(...HOLE, .72, 0);
+  await ctx.rest?.();
   const end = wor(JET.x, JET.z1), out = [SN, CS];
   /* ---- walking: decks first, then ice, then snow. y = where the feet are (under the jetty you stand on the ice) */
+  await ctx.rest?.();
   const deck = (x, z, y = 1e9) => { const [u, v] = loc(x, z), hw = HOUSE.w / 2 + .15, hd = HOUSE.d / 2; let h = null; if (Math.abs(u) < hw && v > -hd && v < hd + 1.5) h = DECK; else if (Math.abs(u - JET.x) < JET.w / 2 + .1 && v >= hd + 1.5 && v < JET.z1 + .1) h = v < 4.3 ? .8 : JET.y; return h !== null && y > h - .55 ? h : null; };
+  await ctx.rest?.();
   const ice = new Ice(W, { cx: PC[0], cz: PC[1], rx: PR[0], rz: PR[1], strength: (x, z) => { const d = -shore(x, z); return clamp(4 - d * .55, 1.1, 4) * (Math.hypot(x - end[0], z - end[1]) < 2.2 ? .6 : 1); } });
+  await ctx.rest?.();
   const inHole = (x, z) => Math.hypot(x - HOLE[0], z - HOLE[1]) < .6;
+  await ctx.rest?.();
   const what = (x, z, y) => { const d = deck(x, z, y); if (d !== null) return { y: d, on: 'wood' }; if (shore(x, z) < .35) { const p = inHole(x, z) ? null : ice.at(x, z); if (p) return { y: ice.y(p, x, z), on: p.state ? 'floe' : 'ice', plate: p }; return { y: Math.max(-.95, land(x, z)), on: 'water' }; } return { y: land(x, z), on: 'snow' }; }, height = (x, z, y) => what(x, z, y).y;
   /* ---- still things: one mesh */
+  await ctx.rest?.();
   const mC = new THREE.Matrix4().makeRotationY(YAW).setPosition(AT[0], 0, AT[1]), spot = cabin(b, mC), P3 = p => new V3(...p).applyMatrix4(mC), win = P3(spot.window), bellAt = P3(spot.bell);
   /* the rock ledge over the ice, and rocks that close the view */
+  await ctx.rest?.();
   const RK = [[11.3, -2.6, 2.6, 2.9, 2.2, 1], [11, -.6, 2.3, 2.5, 2.2, 2], [11.3, 1.5, 2.6, 3, 2.4, 3], [11.1, 3.7, 2.2, 2.4, 2.3, 4], [11.4, 5.8, 2.6, 2.9, 2.2, 5], [11.6, 7.8, 2.4, 2.5, 2.2, 6], [13.6, -3.1, 2.8, 3, 1.9, 7], [16.2, -3.1, 2.9, 3.6, 2, 8], [16.9, 9.4, 2.6, 3.4, 2.6, 9], [10.3, .7, 1.3, 1, 1.2, 12], [10.4, 4.9, 1.4, 1.1, 1.3, 13], [-1.5, -13.2, 3.4, 3.8, 2.4, 14], [2.2, -13.6, 3, 2.9, 2.2, 15], [7.4, -12.9, 3.6, 4.2, 2.6, 16], [-16.6, -1.2, 2.8, 2.6, 2.6, 17], [-16.8, 11.4, 2.6, 2.2, 2.4, 18], [-7.6, 12.8, 2.2, 1.5, 1.7, 19], [8.2, 13.2, 2, 1.3, 1.6, 20], [-7, 2.9, 1.1, .7, .9, 21], [6.6, -8.8, 1.2, .8, 1, 22], [-8.8, -1.4, 1.3, .9, 1.1, 23], [13, -12.8, 3, 3.2, 2.2, 24]]; const solids = [];
+  await ctx.rest?.();
   for (const [x, z, w, h, d, s] of RK) { const y = Math.min(land(x, z), h > 2.3 && x > 10 && z > -4 ? 0 : 9), yy = Math.max(-.3, y - .25); rock(b, { at: [x, yy, z], size: [w, h, d], seed: s, yaw: s * 1.7, cap: .16 + .05 * h }); solids.push({ min: [x - w * .4, yy, z - d * .4], max: [x + w * .4, yy + h * .92, z + d * .4] }); }
+  await ctx.rest?.();
   for (const [x, z, w, h, d, s] of [[-5.6, 9.4, 3.4, .75, 1.8, 1], [6.1, 10.6, 3, .7, 1.7, 2], [-5.4, 14, 3.2, 1.1, 2, 10], [-8.2, 3.4, 2.2, .5, 1.3, 3], [8.9, -8.3, 2.6, .6, 1.5, 4], [-3.4, -11.3, 3, .8, 1.7, 5], [-15.2, 9.2, 3, .8, 1.6, 6], [10.2, 7.6, 1.8, .5, 1.3, 7], [-6.6, 13.9, 4, 1, 2, 8], [7.4, 14.2, 3.6, .9, 1.8, 9]]) drift(b, { at: [x, Math.max(-.02, land(x, z) - .12), z], size: [w, h, d], seed: s, yaw: s });
+  await ctx.rest?.();
   deadTree(b, { at: [12.3, TOP - .05, -.9], h: 5.6, seed: 12, lean: [-4.6, 1.2], r0: .42 }); deadTree(b, { at: [-15.6, land(-15.6, 12.6) - .1, 12.6], h: 3.6, seed: 5, lean: [1, -.6], r0: .2, forks: 2 });
+  await ctx.rest?.();
   for (const [x, z, s] of [[-5.1, 12.2, 1], [-4.2, 13.1, 2], [5.6, 12.9, 3], [11, 9.3, 4], [-9.8, 3, 5], [9.4, -9.8, 6], [-5.8, -10.9, 7], [13.4, 6.9, 8]]) berries(b, { at: [x, land(x, z) - .03, z], h: .75 + s % 3 * .15, seed: s });
   /* the fishing hole: cut blocks round it, a stool that fell over, a rod that still holds */
+  await ctx.rest?.();
   for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + .2, k = .98 + r() * .14; if (i === 7) continue; b.box(.42 + r() * .16, .16 + r() * .14, .26 + r() * .1, { l: L.paint, c: 0x9cc4e6, at: [HOLE[0] + Math.cos(a) * k, .08, HOLE[1] + Math.sin(a) * k], rot: [(r() - .5) * .3, -a + 1.57, (r() - .5) * .3], snow: .35 }); }
+  await ctx.rest?.();
   { const x = HOLE[0] + 1.9, z = HOLE[1] - .5; b.cyl(.27, .27, .09, { l: L.planks, at: [x, .3, z], rot: [1.45, .2, .5], seg: 9 }); for (let i = 0; i < 3; i++) { const a = i * 2.09; b.box(.055, .46, .055, { l: L.planks, c: 0xc9b0a4, at: [x - .26, .3 + Math.sin(a) * .14, z + .05 + Math.cos(a) * .15], rot: [.1, .3, 1.5 + Math.cos(a) * .16], turn: true }); } b.limb([[x - .9, .12, z + .75, .035], [HOLE[0] + .5, .85, HOLE[1] + .15, .026], [HOLE[0] + .02, 1.18, HOLE[1], .012]], { l: L.planks, c: 0xffd9a0, sides: 5 }); b.cyl(.004, .004, 1.5, { l: L.paint, c: 0xffeed2, at: [HOLE[0] + .02, .44, HOLE[1]], seg: 3, ink: 0 }); b.box(.3, .2, .24, { l: L.paint, c: 0x8c93ab, at: [x - .95, .1, z + .95], rot: [0, .5, 0] }); }
   /* footprints: from the path to the hole. None come back */
+  await ctx.rest?.();
   { const Q = [[-2.6, 14.9], [-1.9, 12], [-.5, 9.6], [.2, 7], [1.3, 4.6], [2.5, 2.9]], c = new THREE.CatmullRomCurve3(Q.map(p => new V3(p[0], 0, p[1]))), n = 24; for (let i = 0; i < n; i++) { const p = c.getPointAt(i / n), t = c.getTangentAt(i / n), s = i % 2 ? .17 : -.17, x = p.x + t.z * s, z = p.z - t.x * s, y = shore(x, z) < .3 ? .026 : land(x, z) + .035, yaw = Math.atan2(t.x, t.z); for (const [o, w, l] of [[.1, .1, .155], [-.14, .078, .09]]) b.add(new THREE.CircleGeometry(1, 7).rotateX(-Math.PI / 2), { l: L.paint, c: shore(x, z) < .3 ? 0x8fa6cc : 0x8d92c8, at: [x + t.x * o, y, z + t.z * o], rot: [0, yaw, 0], scale: [w, 1, l], ink: 0 }); } }
   /* snow heaps the wind left on the shore ice are in the ice shader; the sign is on a bone (it swings) */
+  await ctx.rest?.();
   const land0 = ground(W, { x0: -18, x1: 18, z0: -15, z1: 15, cell: hi ? .6 : .75, height: (x, z) => land(x, z), tint: (x, z, y, up) => [L.rock, y < -.1 ? 0x7f8fa8 : 0xffffff, y < -.1 ? 0 : 1] }); root.add(land0); const still = b.mesh(W, { ink: hi }); root.add(still);
+  await ctx.rest?.();
   const water = new THREE.Mesh(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), W.mat({ WATER: 1 })); { const g = water.geometry, n = g.attributes.position.count; g.setAttribute('aC', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3)); g.setAttribute('aM', new THREE.BufferAttribute(new Float32Array(n * 4), 4)); g.setAttribute('aN', new THREE.BufferAttribute(new Float32Array(n * 4), 4)); } water.scale.set(PR[0] * 1.13, 1, PR[1] * 1.13); water.position.set(PC[0], -.2, PC[1]); water.renderOrder = 1; root.add(water, ice.mesh);
+  await ctx.rest?.();
   const smk = smoke(W); smk.position.copy(P3(spot.chimney)); root.add(smk);
   /* moving bits on bones: bell + clapper, the sign's board, the stove that gets dropped */
+  await ctx.rest?.();
   const mv = new Nat(), B0 = [bellAt.x, bellAt.y, bellAt.z], bB = mv.bone('bell', B0), bC = mv.bone('clap', [B0[0], B0[1] - .12, B0[2]], bB), SG = [4.3, 1.75, 10.4], bS = mv.bone('sign', SG), bT = mv.bone('stove', [0, 0, 0]);
+  await ctx.rest?.();
   mv.lathe([[.2, -.46], [.29, -.53], [.31, -.5], [.24, -.42], [.18, -.3], [.16, -.12], [.12, -.02], [.02, 0]], { l: L.metal, c: 0xffc45a, at: [B0[0], B0[1] - .1, B0[2]], bone: bB, seg: 12, tile: 1.4 }); mv.ring(.07, .022, { l: L.metal, c: 0xc78a4a, at: [B0[0], B0[1] - .05, B0[2]], bone: bB, seg: 8 }); mv.cyl(.018, .018, .55, { l: L.planks, c: 0xffd9a0, at: [B0[0], B0[1] - .5, B0[2]], bone: bC, seg: 4, ink: .3 }); mv.ball(.07, { l: L.metal, c: 0x8a7060, at: [B0[0], B0[1] - .56, B0[2]], bone: bC, seg: 6, rows: 5 }); mv.cyl(.05, .02, .22, { l: L.planks, c: 0xffd9a0, at: [B0[0], B0[1] - .82, B0[2]], bone: bC, seg: 5 });
+  await ctx.rest?.();
   mv.box(.2, 2.6, .2, { l: L.bark, c: 0xc0a094, at: [SG[0] + .1, .9, SG[2] - .1], rot: [.03, 0, -.13], bone: mv.bone('post') }); { const f = { l: L.planks, c: 0xd05a58, bone: bS, snow: .4 }, bone = (w, h, x, y, a = 0) => mv.box(w, h, .03, { l: L.paint, c: 0xffeed2, at: [SG[0] + x, SG[1] + y - .34, SG[2] + .075], rot: [0, 0, a], bone: bS, ink: 0, bevel: .008 });
     mv.box(1.7, .42, .1, { ...f, at: [SG[0], SG[1] - .16, SG[2]], rot: [0, 0, .02] }); mv.box(1.62, .42, .1, { ...f, c: 0xc24e50, at: [SG[0] + .03, SG[1] - .58, SG[2]], rot: [0, 0, -.025] }); mv.box(1.75, .15, .24, { l: L.snow, at: [SG[0], SG[1] + .09, SG[2]], bone: bS, bevel: .06, ink: .6 }); mv.ball(.05, { l: L.metal, c: 0xffc45a, at: [SG[0], SG[1], SG[2] + .07], bone: bS, seg: 6, rows: 4 });
     /* the fish that is only bones, and a boot above it */ bone(.95, .05, .1, .0); for (let i = 0; i < 5; i++) bone(.045, .36 - i * .045, -.12 + i * .15, 0, -.18); bone(.24, .06, .62, .08, .7); bone(.24, .06, .62, -.08, -.7); mv.add(hull([[-.55, .83, 0, .2], [-.55, -.83, 0, .2], [1, 0, 0, .12], [0, 0, 1, .016], [0, 0, -1, .016]], 2), { l: L.paint, c: 0xffeed2, at: [SG[0] - .42, SG[1] - .34, SG[2] + .075], bone: bS, ink: 0 }); mv.cyl(.035, .035, .02, { l: L.paint, c: 0x7a1c24, at: [SG[0] - .42, SG[1] - .3, SG[2] + .1], rot: [1.57, 0, 0], bone: bS, seg: 6, ink: 0 }); }
+  await ctx.rest?.();
   { const f = (w, h, d, x, y, z, c = 0x6a6070, o = {}) => mv.box(w, h, d, { l: L.metal, c, at: [x, y, z], bone: bT, ...o }); f(.9, .8, .7, 0, .62, 0); f(1.02, .1, .82, 0, 1.06, 0, 0x857a8a); f(.5, .4, .06, 0, .62, .37, 0x4a4250); for (const x of [.36, -.36]) for (const z of [.26, -.26]) f(.1, .26, .1, x, .13, z); mv.cyl(.14, .14, .7, { l: L.metal, c: 0x857a8a, at: [.2, 1.4, -.1], bone: bT }); }
+  await ctx.rest?.();
   const M = mv.mesh(W, { ink: hi }); root.add(M); M.b.stove.position.y = -40;
   /* ---- trees */
+  await ctx.rest?.();
   const T = [['TALL', -15.4, -11.6, 1.05], ['TALL', -8.2, -13.2, 1.1], ['TALL', -4.6, -13.6, .9], ['BROAD', .6, -12.4, .85], ['TALL', 4.8, -13, 1.05], ['TALL', 10.3, -12.6, 1.15], ['BROAD', 15.4, -11.4, 1], ['TALL', 16.6, -.4, 1.05], ['BROAD', 15.8, 4.6, .8], ['TALL', 16.4, 12.8, 1], ['TALL', -16.4, -6.6, .95], ['BROAD', -15.6, 1.2, .9], ['TALL', -12.6, 12.2, 1.1], ['BROAD', -9.3, 11.2, .8], ['TALL', 10.6, 13.4, 1.1], ['YOUNG', -6.8, 10.6, 1], ['YOUNG', 8.6, 11.6, 1.1], ['YOUNG', 6.9, -10.7, 1.1], ['YOUNG', -7.3, -10.6, .9], ['YOUNG', -13.4, 9.7, .8], ['YOUNG', 9.4, -10.3, .7], ['YOUNG', -12.8, 1.6, 1.2]].map(([kind, x, z, s], i) => ({ kind, x, z, s, y: land(x, z) - .12, yaw: i * 2.4 }));
+  await ctx.rest?.();
   for (let i = 0; i < 26; i++) { const a = i / 26, side = i % 13, k = side / 12 * 2 - 1, n = i < 13; const x = n ? k * 17 : (i % 2 ? 1 : -1) * 17.6, z = n ? -14.7 : k * 13.6; if (!n && ((x < 0 && z > 1.5 && z < 10.5) || (x > 0 && z > -10.5 && z < -1.5))) continue; T.push({ kind: 'FAR', x: x + (r() - .5), z: z + (r() - .5) * .6, s: .95 + r() * .5, y: land(clamp(x, -17.8, 17.8), clamp(z, -14.8, 14.8)) - .2, yaw: a * 40 }); }
+  await ctx.rest?.();
   const g = new Grove(W, T, { ink: hi }); root.add(g.root); const bits = new Bits(W, hi ? 110 : 60, (x, z) => { const w = what(x, z, 2); return w.on === 'water' ? -.5 : w.y; }); root.add(bits.m);
   /* ---- THE PIKE */
+  await ctx.rest?.();
   const fish = new Pike(W, hi); root.add(fish.m); fish.m.b.gift.scale.setScalar(1); const bedYaw = -1.42, bed = [HOLE[0] + Math.sin(bedYaw) * .6, DEEP, HOLE[1] + Math.cos(bedYaw) * .6]; fish.put(bed[0], DEEP, bed[2], bedYaw, .035);
+  await ctx.rest?.();
   const piece = { root, onEvent: null }, say = (type, o = {}) => { if (piece.onEvent) piece.onEvent({ type, ...o }); };
+  await ctx.rest?.();
   const S = { st: 'SLEEP', t: 0, yaw: bedYaw, v: 0, noise: 0, at: [...HOLE], quiet: 0, jaw: 0, fire: .55, eye: 0, key: .4, h: null, aim: null, gift: true, hurt: 0, wake: 0 }, go = s => { S.st = s; S.t = 0; };
   /* a cubic from a (velocity va) to b (velocity vb) in T seconds */
+  await ctx.rest?.();
   const lane = (bx, by, bz, vb, T, next) => { const p = fish.p, sp = Math.max(S.v, 1.4); S.h = { a: [p.x, p.y, p.z], va: [Math.sin(S.yaw) * sp, 0, Math.cos(S.yaw) * sp], b: [bx, by, bz], vb, T, next }; };
+  await ctx.rest?.();
   const onLane = dt => { const h = S.h, u = clamp((S.t += dt) / h.T), T = h.T, a1 = 2 * u ** 3 - 3 * u * u + 1, a2 = (u ** 3 - 2 * u * u + u) * T, a3 = -2 * u ** 3 + 3 * u * u, a4 = (u ** 3 - u * u) * T, q = [0, 1, 2].map(i => a1 * h.a[i] + a2 * h.va[i] + a3 * h.b[i] + a4 * h.vb[i]); q[1] = Math.max(q[1], -2.35); fish.go(...q); if (u >= 1) { S.yaw = Math.atan2(h.vb[0], h.vb[2]); S.v = Math.hypot(h.vb[0], h.vb[2]); S.h = null; go(h.next); return true; } return false; };
+  await ctx.rest?.();
   const swim = (tx, tz, v, dt) => { const p = fish.p; if (pq(p.x, p.z) > .74) { const k = .5; tx = tx * (1 - k) + PC[0] * k; tz = tz * (1 - k) + PC[1] * k; } let e = Math.atan2(tx - p.x, tz - p.z) - S.yaw; e = Math.atan2(Math.sin(e), Math.cos(e)); S.yaw += clamp(e, -2.5 * dt, 2.5 * dt); S.v += (v * (.35 + .65 * Math.max(0, Math.cos(e))) - S.v) * (1 - Math.exp(-3 * dt)); fish.go(p.x + Math.sin(S.yaw) * S.v * dt, p.y + (DEEP - p.y) * (1 - Math.exp(-1.6 * dt)), p.z + Math.cos(S.yaw) * S.v * dt); return Math.hypot(tx - p.x, tz - p.z); };
   /* somebody knocks. The same spot again makes it surer; a new spot turns its head */
+  await ctx.rest?.();
   const BUSY = { STALK: 1, LEAP: 1, FEED: 1, RISE: 1, HOLD: 1, DOWN: 1 };
+  await ctx.rest?.();
   const knock = (x, z, loud) => { if (pq(x, z) > 1.02 || BUSY[S.st]) return; const same = Math.hypot(x - S.at[0], z - S.at[1]) < 3.2; S.noise = same || S.st === 'SLEEP' ? S.noise + loud : Math.max(loud, S.noise * .5); S.at = same ? [S.at[0] * .5 + x * .5, S.at[1] * .5 + z * .5] : [x, z]; S.quiet = 0; if (S.st === 'SLEEP' && S.noise >= 2.6) { go('WAKE'); say('wake', { x: HOLE[0], z: HOLE[1] }); } else if (S.st === 'HOME') go('HUNT'); };
+  await ctx.rest?.();
   const ring = (dx = .4, dz = 1) => { bell.vx += dx * 7; bell.vz += dz * 7; say('bell', { x: B0[0], z: B0[2] }); if (!BUSY[S.st] && S.st !== 'WAKE') { S.noise = 0; if (S.st === 'SLEEP') S.wake = 1; feed(); } };
+  await ctx.rest?.();
   const feed = () => { const e = end, p = fish.p, far = Math.hypot(e[0] + out[0] * 5 - p.x, e[1] + out[1] * 5 - p.z); lane(e[0] + out[0] * 5.6, DEEP - .2, e[1] + out[1] * 5.6, [-out[0] * 2.4, 0, -out[1] * 2.4], 1.6 + far / 3.4, 'RISE'); go('FEED'); };
+  await ctx.rest?.();
   const stalk = () => { let [x, z] = S.at; const [u, v] = loc(x, z); if (v < JET.z1 + 1.4 && Math.abs(u - JET.x) < 2.2) [x, z] = v > JET.z1 - .8 ? wor(JET.x, JET.z1 + 1.9) : wor(JET.x + Math.sign(u - JET.x || 1) * 2.3, v); const k = pq(x, z); if (k > .82) { x = PC[0] + (x - PC[0]) * .82 / k; z = PC[1] + (z - PC[1]) * .82 / k; } let best = null, bs = -1e9; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283, lx = x + Math.sin(a) * 5.4, lz = z + Math.cos(a) * 5.4; let c = Math.cos(a - S.yaw) * .8 - Math.max(0, pq(lx, lz) - .72) * 9; for (const f of [.3, .65, 1, 1.2]) { const [u, v] = loc(x + Math.sin(a) * 5.4 * f, z + Math.cos(a) * 5.4 * f); if (v < JET.z1 + 1 && Math.abs(u - JET.x) < 1.7) c -= 4; } if (c > bs) { bs = c; best = a; } }
     S.t2 = [x, z]; S.lead = best; const hx = Math.sin(best), hz = Math.cos(best), d = Math.hypot(x - fish.p.x, z - fish.p.z); lane(x - hx * .95, -2.2, z - hz * .95, [hx * 3.6, 9.6, hz * 3.6], 1.15 + d * .16, 'LEAP'); go('STALK'); say('warn', { x, z, r: 2.2, t: S.h.T }); };
+  await ctx.rest?.();
   const ST = {
     SLEEP(dt) { S.fireTo = .55 + .2 * Math.sin(S.life * 1.5); S.eyeTo = 0; S.keyTo = .35; fish.p.y = DEEP + Math.sin(S.life * .75) * .05; S.noise = Math.max(0, S.noise - dt * .35); },
     WAKE() { S.eyeTo = 1; S.fireTo = 1.5; S.keyTo = 9; if (S.t > .9) go('HUNT'); },
@@ -78,14 +115,21 @@ export async function make(ctx) { await art(); const W = new World(), root = new
     HOLD() { S.aimK = 1; S.keyTo = .8; S.fireTo = 1.4; S.jaw = S.t < 6.2 ? .95 * smooth(.2, .9, S.t) : 0; fish.sink = Math.sin(S.t * 1.7) * .05; if (S.t > 6.5 || (!S.gift && S.t > 1.6 && S.took)) { S.jaw = 0; if (S.took ? S.t > 1.8 : true) { S.took = false; say('shut'); go('DOWN'); } } },
     DOWN(dt) { S.jaw = 0; S.aimK = Math.max(0, S.aimK - dt * 1.6); if (S.t > .4) fish.back(dt * 1.7); if (fish.p.y < DEEP + .1 || S.t > 5) { const a = fish.p, c = new V3(); fish.on(.6, c); S.yaw = Math.atan2(a.x - c.x, a.z - c.z); S.v = .4; S.aimK = 0; go('HOME'); } },
     HOME(dt) { S.eyeTo = .3; S.fireTo = .8; S.keyTo = 1; if (S.h) { onLane(dt); if (S.st === 'SLEEP') { S.noise = 0; S.gift = true; S.wake = 0; } return; } const a = [bed[0] - Math.sin(bedYaw) * 4.5, bed[2] - Math.cos(bedYaw) * 3.6]; if (swim(a[0], a[1], 1.7, dt) < 1.3) { lane(bed[0], DEEP, bed[2], [Math.sin(bedYaw) * .5, 0, Math.cos(bedYaw) * .5], 3.4, 'SLEEP'); S.t = 0; } } };
+  await ctx.rest?.();
   const tv = new V3(), tip = () => fish.m.b.head.localToWorld(tv.set(0, 0, 1.4)).applyMatrix4(W.u.uInv.value), splash = (x, z, k) => { bits.burst(x, .1, z, { n: 16 * k, l: L.paint, c: 0xa6cdea, flat: .45, size: .24, v: 3.2, up: 6 * k, spread: 1.6 }); bits.burst(x, .1, z, { n: 14 * k, l: L.paint, c: 0x9fd0ee, size: .1, v: 2.4, up: 7.5 * k, spread: 1.4, life: 1 }); };
   /* ---- the bell, the sign, the stove */
+  await ctx.rest?.();
   const bell = { x: 0, z: 0, vx: 0, vz: 0, cx: 0, cv: 0 }, sign = { a: 0, v: 0 }, stove = { on: false, x: 0, z: 0, y: 0, v: 0, t: 0, hit: false, r: 0 };
+  await ctx.rest?.();
   const drop = (x, z) => { stove.on = true; stove.x = x; stove.z = z; stove.y = 9; stove.v = 0; stove.t = 0; stove.hit = false; stove.r = .3; };
+  await ctx.rest?.();
   g.fallen = p => { const n = 7; for (let i = 1; i <= n; i++) { const x = p.x + p.dx * i / n * 8 * p.s, z = p.z + p.dz * i / n * 8 * p.s; bits.burst(x, height(x, z) + .1, z, { l: L.snow, n: 5, v: 2, up: 2.4, size: .24 }); if (shore(x, z) < 0 && i > 2) { ice.hurtRound(x, z, .7, 1.6); knock(x, z, .8); } } say('timber', { x: p.x, z: p.z, dir: [p.dx, p.dz] }); };
+  await ctx.rest?.();
   ice.broke = (p, up) => { bits.burst(p.x, .05, p.z, { n: up ? 5 : 8, l: L.paint, c: 0xa6cdea, flat: .45, size: .14, v: 2, up: up ? 5 : 2.4, spread: p.rad }); say('ice', { x: p.x, z: p.z }); };
   /* a landing, a body slam, a dropped thing: kg from a height (m) */
+  await ctx.rest?.();
   const land1 = (x, z, kg, h = 1) => { const p = what(x, z, .3).plate; const k = kg * Math.sqrt(Math.max(h, .1)) / 260; knock(x, z, Math.min(3, k * 1.6)); if (p) ice.hurt(p, k * 1.1, -Math.min(3, k)); return !!p; };
+  await ctx.rest?.();
   const flick = { t: 0, k: 1 }, W3 = new V3(); S.life = 0; S.aimK = 0;
   function tick(dt, bodies = []) { dt = Math.min(dt, .05); W.tick(dt, root); S.life += dt;
     for (const o of bodies) { const w = what(o.x, o.z, o.y); if (w.plate) { ice.bear(w.plate, o.x, o.z, o.kg ?? 90, dt); const sp = o.v ?? 0, kg = o.kg ?? 90; if (kg > 180) knock(o.x, o.z, sp * kg / 260 * .32 * dt); else if (sp > 6) knock(o.x, o.z, .16 * dt * sp / 6); } }
@@ -103,7 +147,9 @@ export async function make(ctx) { await art(); const W = new World(), root = new
     else { const w = what(x, z, y + .3); if (w.plate) { ice.hurt(w.plate, .28 * power, -.6 * power); knock(x, z, power * .75); bits.burst(x, .05, z, { l: L.paint, c: 0xc4def2, flat: .5, n: 5 + power * 2, size: .09, v: 2.2, up: 3.4 }); } else if (w.on === 'water') bits.burst(x, 0, z, { l: L.paint, c: 0x9fd0ee, n: 7, size: .08, v: 1.4, up: 3.6, life: .7 }); else bits.burst(x, w.y + .05, z, { l: w.on === 'wood' ? L.planks : L.snow, n: 6, size: .12, v: 1.6, up: 2.6 }); } return best.k; }
   function blast(x, z, R = 4, power = 4) { g.blast(x, z, R + 1, power); if (pq(x, z) < 1.1) { ice.hurtRound(x, z, R * .7, power * .8); if (power > 2) ice.smash(x, z, R * .3, power * .8); knock(x, z, Math.min(3, power)); splash(x, z, .8); } if (Math.hypot(x - B0[0], z - B0[2]) < R) ring(1, 1); }
   /* rotated boxes as rows of small upright ones */
+  await ctx.rest?.();
   const strip = (u0, u1, v0, v1, y0, y1, n) => { for (let i = 0; i < n; i++) { const a = v0 + (v1 - v0) * i / n, c = v0 + (v1 - v0) * (i + 1) / n, P = [wor(u0, a), wor(u1, a), wor(u0, c), wor(u1, c)], X = P.map(p => p[0]), Z = P.map(p => p[1]); solids.push({ min: [Math.min(...X) + .12, y0, Math.min(...Z) + .12], max: [Math.max(...X) - .12, y1, Math.max(...Z) - .12] }); } }, hw = HOUSE.w / 2, hd = HOUSE.d / 2; for (let k = 0; k < 6; k++) strip(-hw + k * .8, -hw + (k + 1) * .8, -hd, hd, 0, 4.2 + .9 * (1 - Math.abs(0)), 6); strip(JET.x - .85, JET.x + .85, 4.3, JET.z1, .45, JET.y, 8); strip(-hw, 0, hd, hd + 1.5, .85, DECK, 3); strip(0, hw, hd, hd + 1.5, .85, DECK, 3); solids.push({ min: [SG[0] - .8, .9, SG[2] - .2], max: [SG[0] + .9, 1.9, SG[2] + .2] });
+  await ctx.rest?.();
   const SHOT = [[-2.6, 3.6], [-2.2, 3.4], [-2.4, 3.9]]; let auto = [], T0 = 0; Object.assign(piece, { light: W.light(root), ownGround: true, ownLight: true, moves: ['RING THE BELL', 'KNOCK ON THE ICE', 'DROP SOMETHING HEAVY', 'FELL A TREE', 'FREEZE OVER'],
     play(m) { if (m === 'RING THE BELL') ring(.3, 1); if (m === 'KNOCK ON THE ICE') auto = SHOT.map((p, i) => ({ t: T0 + .1 + i * .35, f: () => hit(new V3(p[0], 3, p[1] + 3), new V3(0, -1, -1), 1.4) })); if (m === 'DROP SOMETHING HEAVY') drop(5.4, -1.6); if (m === 'FELL A TREE') { const p = g.t.find(t => t.kind === 'BROAD' && !t.down && t.x === -9.3) || g.t.find(t => !t.down); g.shake(p, 1.5, .9, -.75, 20); } if (m === 'FREEZE OVER') { ice.freeze(); g.reset(); } },
     tick(dt, bodies) {  T0 += dt; auto = auto.filter(a => a.t > T0 || (a.f(), false)); tick(dt, bodies); }, hit, blast, height, what, ring, knock, land: land1, drop, take() { if (S.st === 'HOLD' && S.gift && S.t > .8) { S.gift = false; S.took = true; S.t = Math.max(S.t, 1); return true; } return false; }, pike: S, ice, grove: g, fish,
