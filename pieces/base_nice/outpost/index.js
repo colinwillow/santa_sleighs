@@ -1,0 +1,4 @@
+// THE NICE BASE: modules on the 6 m grid, side by side. [piece, column, row, quarter turns]
+import { THREE } from '../../_kit/kit.js';
+const PLAN = [['wall', -1, 0, 0], ['gate', 0, 0, 0], ['wall', 1, 0, 0], ['beacon', 0, -1.6, 0]];
+export async function make(ctx = {}) { const root = new THREE.Group(), P = []; for (const [id, x, z, r] of PLAN) { const m = await (await import(`../${id}/index.js`)).make({ ...ctx, seed: x + 7, open: true }); m.root.position.set(x * 6, 0, z * 6); m.root.rotation.y = r * Math.PI / 2; root.add(m.root); P.push(m); } const g = P[1]; return { root, moves: g.moves, play: m => P.forEach(p => p.play(m)), tick: dt => P.forEach(p => p.tick(dt)), hit: (p, d, n) => g.hit(p, d, n), solids: [], views: [{ name: 'COMING UP', pos: [6, 1.9, 13], look: [-.5, 3, -2] }, { name: 'INSIDE', pos: [-7.5, 2, -13], look: [0, 3, -4] }], dispose: () => P.forEach(p => p.dispose()) }; }
