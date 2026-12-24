@@ -3,9 +3,9 @@ import { body } from './body.js';
 import { mover } from './moves.js';
 import { thumbs } from './thumbs.js';
 import { follow } from './camera.js';
-import { hat } from './hat.js';
+import { hat, beard } from './hat.js';
 import { tracks } from './tracks.js';
 export async function santa(S, r, cam) {
-  const B = await body(S.scene), M = mover(B, S), I = thumbs(r.domElement), C = follow(cam, S), hang = hat(B), trail = tracks(S, r, B, M), P = M.P; P.pos.set(-.55, 0, -3.4); P.y = P.pos.y = S.ground(P.pos.x, P.pos.z); P.yaw = Math.PI + .12;
-  return { B, P, I, C, M, step(dt, free, blind) { I.read(dt); C.turn(I); M.ask(I, C.yaw); const n = dt > 1e-4 ? Math.max(1, Math.ceil(dt * 90 - .01)) : 0; for (let i = 0; i < n; i++) { M.move(dt / n); C.step(P, dt / n); } M.pose(dt); hang(dt); trail(dt); if (!free) C.place(P, dt); if (!blind) B.shadow(r); } };
+  const B = await body(S.scene), M = mover(B, S), I = thumbs(r.domElement), C = follow(cam, S), hang = hat(B), chin = beard(B), trail = tracks(S, r, B, M), P = M.P; P.pos.set(-.55, 0, -3.4); P.y = P.pos.y = S.ground(P.pos.x, P.pos.z); P.yaw = Math.PI + .12;
+  return { B, P, I, C, M, step(dt, free, blind) { I.read(dt); C.turn(I); M.ask(I, C.yaw); const n = dt > 1e-4 ? Math.max(1, Math.ceil(dt * 90 - .01)) : 0; for (let i = 0; i < n; i++) { M.move(dt / n); C.step(P, dt / n); } M.pose(dt); hang(dt); chin(dt); trail(dt); if (!free) { C.place(P, dt); const g = C.inside(P); B.hide(g); const v = C.veil(P, dt); B.ghost(g ? 0 : v); } else { B.hide(false); B.ghost(0); } if (!blind) B.shadow(r); } };
 }

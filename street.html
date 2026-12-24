@@ -3,7 +3,7 @@
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#2d4e44;touch-action:none;-webkit-user-select:none;user-select:none}canvas{position:fixed;inset:0;width:100%;height:100%;display:block}</style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body><script type="module">
 import * as T from 'three'; import { U } from './pieces/corner/look.js'; import { street } from './pieces/corner/street.js'; import { santa } from './pieces/corner/santa/index.js';
-const q = new URLSearchParams(location.search), r = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); r.outputColorSpace = T.LinearSRGBColorSpace; r.info.autoReset = true; document.body.append(r.domElement);
+const q = new URLSearchParams(location.search), r = new T.WebGLRenderer({ antialias: true, stencil: true, powerPreference: 'high-performance' }); r.outputColorSpace = T.LinearSRGBColorSpace; r.info.autoReset = true; document.body.append(r.domElement);
 const cam = new T.PerspectiveCamera(50, 1, .08, 400), eye = new T.Vector3(0, .75, 0); let yaw = innerWidth < innerHeight ? .3 : 0, pit = 0; cam.rotation.order = 'YXZ';
 // the picture's camera: 1000 px of lens on a 1536 x 1024 frame, eye point at (945, 790). The horizon stays low when the frame changes.
 // Playing, the lens and the camera are Santa's (santa/camera.js); window.LOCK = standing where a picture is taken from.

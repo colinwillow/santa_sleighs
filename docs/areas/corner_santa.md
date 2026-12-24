@@ -33,6 +33,10 @@ Sheets: `images/feedback/push/corner/santa_step1.jpg`, `santa_step2.jpg`, `santa
 - Not used: Stumbling and Stumble_Backwards (he falls flat and lies there for seconds: nice for being knocked over later), Drunk_Turn (turns the whole body by itself, that is the thumb's job). Not tried: the backwards and turning walks and runs.
 - Clips come from `colinwillow/retarget-anims` through `clips.py` (nine clips took 6 minutes), then `make.mjs`.
 
+**Never lost from sight** (`camera.js`, `body.js`): what stands between him and the camera turns into a screen of print dots where he is (needs `stencil: true` in `street.html`; two extra draws, only while something is in the way). The camera looks over a car only a little (`LIFT`) and otherwise through it (`LOW`). On the porch it comes in close and low (`CAM.porch`). Back flat to a wall it rises over his head; where even that has no room (porch, back to the house) he is not drawn until it has. Sheet: `santa_camera.jpg`.
+
+**Beard** (`hat.js`, `beard`): one soft spring under his head, bent in the shader, tuned with `BEARD`; which part of the head is beard stands in `WHO` (`beard: [top, bottom]`, model units).
+
 **Another Santa:** `gltf-transform copy` his file, `clips.py` for the drunk clips, `make.mjs`, `bake.py` for the flat texture, a row in `WHO` (`body.js`). He needs Mixamo bone names and the clips listed in `make.mjs`. `bake.py` keeps the painter's own borders and only shifts reds and creams, so it should take another texture with few changes.
 
-**Weakest now:** his eyes are angry in the paint, not tired; a few pink patches in the shirt folds; in the stumble one foot leaves the ground; tight corners (between machine and pole, behind a car) hide much of him, no climbing onto roofs planned but a double jump reaches car tops.
+**Weakest now:** his eyes are angry in the paint, not tired; a few pink patches in the shirt folds; in the stumble one foot leaves the ground; from straight above in tight corners he is mostly hat (between machine and pole, behind a car) hide much of him, no climbing onto roofs planned but a double jump reaches car tops.
