@@ -11,7 +11,7 @@
 // death = e_die on a corpse, then the snow burst. Tunables: SNOW. Perf DEBUG: MECH = SNOWMAN / MECH-02 (a reload).
 const SNOW = {
   on: (() => { try { return localStorage.getItem('santa.snowman') !== '0'; } catch (e) { return true; } })(),
-  file: './models/enemies/snowman.glb', scale: 1, glb: null, clips: null,
+  file: './models/enemies/snowman_game.glb', /* a light copy of his snowman.glb: half the triangles, his 13 enemy clips, a 1k picture (tools/snowman_light.mjs) */ scale: 1, glb: null, clips: null,
   r: .62, h: 2.15, cy: 1.1,                                   /* his hit volume (the mech: .55 / 1.55 / .85) */
   walk: .3, run: 2.4, fade: 8,                                /* speed (m/s) where walk / run take over; clip blend rate */
   clip: { idle: 'e_idle', walk: 'e_walk', run: 'e_run', scoop: 'e_scoop', throw: 'e_throw', punch: 'e_punch', swipe: 'e_swipe', hit: 'e_hit', hitback: 'hitback', look: 'e_look', stumble: 'e_stumble', roar: 'e_roar', die: 'e_die' },
@@ -26,7 +26,7 @@ const SNOW = {
 function snowStrip(clip) { for (const t of clip.tracks) { if (!/Hips\.position$/.test(t.name)) continue; const v = t.values, x0 = v[0], z0 = v[2]; for (let i = 0; i < v.length; i += 3) { v[i] = x0; v[i + 2] = z0; } } return clip; }
 function snowLoad() { if (!SNOW.on || typeof gltfLoader === 'undefined') return; gltfLoader.load(SNOW.file + '?v=' + BUILD, g => { try {
     SNOW.glb = g; SNOW.clips = {}; const want = new Set(Object.values(SNOW.clip)); for (const c of g.animations) if (want.has(c.name)) SNOW.clips[c.name] = snowStrip(c);
-    g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.geometry.computeBoundingSphere(); o.geometry.boundingSphere.radius *= SNOW.cullPad; } });   /* culled like any mesh; the sphere padded for his swinging arms */
+    g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material.userData.noAccent = 1; o.geometry.computeBoundingSphere(); o.geometry.boundingSphere.radius *= SNOW.cullPad; } });   /* culled like any mesh; the sphere padded for his swinging arms */
     for (const G of golems) if ((G.alive && G.mech && !G.snow) || golemPlain(G)) snowSkin(G);   /* mechs made before he loaded: re-skinned */
   } catch (e) { console.warn('[snowman] load', e); } }, undefined, e => console.warn('[snowman] load', e)); }
 setTimeout(() => { if (!NSNOW.on) snowLoad(); }, 0);   /* (04e) the new snowman is on: this file's model is not even fetched */

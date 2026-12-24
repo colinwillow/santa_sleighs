@@ -76,7 +76,7 @@ function hurtGolem(G, dmg, push, at) {
   push.y = 0; if (push.lengthSq() > .01) push.normalize();
   if (G.mech) G.vel.addScaledVector(push, 2.5); // (build 144, his: "the bouncy thing") a mech staggers, it does not pop up
   else { G.vel.addScaledVector(push, 6); G.vel.y = Math.max(G.vel.y, 4); G.grounded = false; }
-  if (G.mech) robotSfx(G.hp > 0 ? 'hurt' : 'death', G.pos, { who: 'M', force: G.hp <= 0 }); /* (build 801) ROBOT SOUND (06) */
+  /* (Santa) no robot noises: a snowman crunches, a toy clacks, each in its own file */ /* (build 801) ROBOT SOUND (06) */
   if (G.hp > 0) { sfxThud(); if (G.mech && !netMirrored(G)) mechStray(G); /* the arm jerks off + fires a stray (MLIFE) */ return; }
   // SHATTER: the golem comes apart into its own stone blocks
   if (G.mech) { G.alive = false; powerBurst(G.pos.clone().setY(G.pos.y + .9), POWER.per.fodder); mechBlowApart(G, push); scene.remove(G.m); const i = golems.indexOf(G); if (i >= 0) golems.splice(i, 1);

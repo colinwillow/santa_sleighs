@@ -316,7 +316,7 @@ function update(dt) {
     P.grounded = false; P.jumps = 1; P.air = .1; P.jumpT = 0; P.flipT = 0; sfxSet('whoosh', .7, .7, .8); /* (build 329) the pad: an air rush, not the rocket */
     for (let q = 0; q < 10; q++) puff(new THREE.Vector3(P.pos.x + rand(-.4, .4), pd.top + .05, P.pos.z + rand(-.4, .4)), new THREE.Vector3(rand(-1, 1), rand(3, 7), rand(-1, 1)), rand(.2, .4), .08, .02, 0xeafff6, 0x50ffc0, true, 1, 1.5);
   }
-  SL.tick(clock, dt);
+  if (!HOMEW) SL.tick(clock, dt);
 
   // fire
   P.fireCd -= dt;
@@ -646,8 +646,8 @@ function giFill(F) {
   for (const L of LAMPS) F.emit(L.pos.x, L.pos.z, .7, _gc.setHex(L.col), 2.2);
   for (const b of barrels) if (b.alive) F.emit(b.pos.x, b.pos.z, .6, _gc.setRGB(1, .45, .12), 2.4); // (build 126) the barrel fires
   for (const O of ORBS) if (O.g.visible) F.emit(O.g.position.x, O.g.position.z, .5, _gc.setHex(ORB_KINDS[O.kind].a), 1.6);
-  F.emit(2.45, -21.75 + SLICE.dz, .45, _gc.setRGB(1, .2, .8), 2.5);   // the reactor canister
-  F.emit(0, -24.7 + SLICE.dz, 1, _gc.setRGB(.2, .95, 1), 1.4);        // the waterfall pool
+  if (!HOMEW) F.emit(2.45, -21.75 + SLICE.dz, .45, _gc.setRGB(1, .2, .8), 2.5);   // the reactor canister
+  if (!HOMEW) F.emit(0, -24.7 + SLICE.dz, 1, _gc.setRGB(.2, .95, 1), 1.4);        // the waterfall pool
   F.end();
 }
 function giMap(dt) {
@@ -923,7 +923,7 @@ function playLoad() { if (PLOAD.on) { try { ldlog('PLAY LOADER asked again while
        Perf DEBUG: LOAD STAGED (LOW / SAFE) ON / OFF (santa.ldstaged) */
     const STG = !!(WU && LDSTG.on && (SAFEBOOT.on || MEMSAFE.low)); if (STG) WARMUP.noDraw = true; LDSTG.last = STG;
     bbStep('hero clips'); for (const id in RECS) { const R = RECS[id]; if (CLIPLAZY.loadPicked && (SAFEBOOT.on || MEMSAFE.low) && R && R.scene !== model) continue; /* (1831, his LOW death IN this step on 1828: tex 90 geo 256, the world landing at once) phones build only HER clips here -- another hero's come when she is used (07 useChar) */ try { await heroClipsFull(R); } catch (e) {} } /* (1562) the clips the select screen skipped (07 CLIP LAZY), under the loader */
-    bbStep('sounds'); try { await sndPrebuild(frame); } catch (e) { console.warn('[snd prebuild]', e); } /* (1521) the game's sounds built HERE, behind the cover */ if (LOADLEAN.on && MEMSAFE.low) sfxAfterSpawn(); else if (WU) { WARMUP.noDraw = true; try { await wuSounds(); } finally { WARMUP.noDraw = STG; } } else try { for (const n of (typeof sndHot === 'function' ? sndHot() : Object.keys(SNDRAW))) if (SNDRAW[n]) sndGet(n); } catch (e) {} /* every SFX decoded now, not on its first play (1059: a few a frame) */
+    if (HOMEW) { bbStep('street'); try { await homeMake(); } catch (e) { console.error('[home]', e); } } bbStep('sounds'); try { await sndPrebuild(frame); } catch (e) { console.warn('[snd prebuild]', e); } /* (1521) the game's sounds built HERE, behind the cover */ if (LOADLEAN.on && MEMSAFE.low) sfxAfterSpawn(); else if (WU) { WARMUP.noDraw = true; try { await wuSounds(); } finally { WARMUP.noDraw = STG; } } else try { for (const n of (typeof sndHot === 'function' ? sndHot() : Object.keys(SNDRAW))) if (SNDRAW[n]) sndGet(n); } catch (e) {} /* every SFX decoded now, not on its first play (1059: a few a frame) */
     try { await frame(); await frame();
       /* (hitch hunt, his 707: "immediately when the enemies show up there's a hitch... maybe an enemy type I haven't seen") the boot-time spawns (robot
          1.5 s, kasas 2.2, wasps 2.6, flyers 3 s) land BEFORE the warm-up, and every lazily loaded enemy / drop model is fetched now and kept where its
@@ -932,7 +932,7 @@ function playLoad() { if (PLOAD.on) { try { ldlog('PLAY LOADER asked again while
       /* a spawn's own model load still in flight would land AFTER ours and replace the warmed model (new textures = uploads at the next spawn): wait for it */
       bbStep('enemies'); setP(.2); bbStep('models');
       const get = f => new Promise(res => { const t = setTimeout(() => res(null), 9000); gltfLoader.load(f + '?v=' + BUILD, g => { clearTimeout(t); res(g); }, undefined, () => { clearTimeout(t); res(null); }); });
-      const want = [['green', () => GREENGLB, g => { GREENGLB = g; }, GREENP.file]];
+      const want = HOMEW ? [] : [['green', () => GREENGLB, g => { GREENGLB = g; }, GREENP.file]];
       await Promise.all(want.map(async ([n, has, put, f]) => { if (has()) return; const g = await get(f); if (g && !has()) { try { put(g); } catch (e) { console.warn('[pload] keep', n, e); } } }));
       const zoo = new THREE.Group(); zoo.position.copy(camera.position).addScaledVector(camera.getWorldDirection(new THREE.Vector3()), 6);
       for (const [n, has] of want) { const g = has(); if (!g || !g.scene) continue; try { const c = skClone(g.scene); c.scale.setScalar(.2); if (n !== 'green') c.userData.zooEnemy = 1; zoo.add(c); } catch (e) {} }
@@ -1458,7 +1458,7 @@ function hiFxMat(m) { return !!m && (m.transparent || m.depthWrite === false || 
    budget step. */
 const DBUD = { on: (() => { try { return localStorage.getItem('santa.dbud') !== '0'; } catch (e) { return true; } })(), budget: (() => { try { return +localStorage.getItem('santa.dbudn') || 200; } catch (e) { return 200; } })(),
   far: 110, near: 48, up: 40, down: 18, ok: .85, D: 110, avg: 0, hid: new Set(), nH: 0, act: false };
-function dbudLive() { return DBUD.on && MEMSAFE.low && !selecting && !(typeof CON !== 'undefined' && CON.on) && !(typeof ARN !== 'undefined' && ARN.on) && !(typeof CZ !== 'undefined' && CZ.on); }
+function dbudLive() { return !HOMEW && DBUD.on && MEMSAFE.low && !selecting && !(typeof CON !== 'undefined' && CON.on) && !(typeof ARN !== 'undefined' && ARN.on) && !(typeof CZ !== 'undefined' && CZ.on); }
 function dbudSet(o, hide) { if (hide) { if (o.visible) { o.visible = false; DBUD.hid.add(o); } } else if (DBUD.hid.has(o)) { DBUD.hid.delete(o); o.visible = o.isInstancedMesh && o.userData.by ? o.count > 0 : true; } }
 function dbudTick(calls, dt) { const live = dbudLive(); DBUD.act = live; DBUD.avg += (calls - DBUD.avg) * Math.min(1, dt * 4);
   if (live) { if (DBUD.avg > DBUD.budget) DBUD.D = Math.max(DBUD.near, DBUD.D - DBUD.up * dt); else if (DBUD.avg < DBUD.budget * DBUD.ok) DBUD.D = Math.min(DBUD.far, DBUD.D + DBUD.down * dt); } else DBUD.D = DBUD.far;

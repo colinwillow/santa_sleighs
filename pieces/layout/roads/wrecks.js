@@ -1,6 +1,6 @@
 // HOUSES THAT COME DOWN IN A STREET: the breakable houses of pieces/houses stand on their lots and break by their own solver, in their own metres. The live game's 12n knows only ground at y = 0, a place floats high above it, so this does not use 12n. Owner: LAYOUT
 import { THREE } from '../../_kit/kit.js';
-import { Painted } from '../../surfaces/surfaces.js';
+import { Painted } from './lean.js';
 /* the lot itself draws nothing: the house is a piece of its own */
 export function stand() {}
 /* on a phone, far off and whole: the same house in a few dozen triangles, in the house's own metres */

@@ -827,7 +827,7 @@ function addJetPickup(x, z) {
   const ring = new THREE.Mesh(new THREE.RingGeometry(.55, .7, 32), padMat); ring.rotation.x = -Math.PI / 2; ring.position.set(x, y + .04, z); ring.visible = false; /* (build 372, his: no glow discs under pickups) */
   const J = { m, ring, y, t: 0, taken: -1 }; jetPickups.push(J); if (CUR) CUR.pickups.push(J);
 }
-for (const [x, z] of [[3, -2], [-14, 27], [20, 0], [24, 26]]) addJetPickup(x, z);
+if (!HOMEW) for (const [x, z] of [[3, -2], [-14, 27], [20, 0], [24, 26]]) addJetPickup(x, z);
 function updateJet(dt) {
   const P = player; JETPK.pickPulse.value = .85 + .3 * Math.sin(clock * 2.6);
   for (const J of jetPickups) {
