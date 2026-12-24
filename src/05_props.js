@@ -40,9 +40,9 @@ function updateGolems(dtAll) { let dt = dtAll;
     let want = 0, wyaw = G.yaw;
     if (G.state === 'chase') { wyaw = Math.atan2(dx, dz); want = d > GOLEM.reach * .8 ? GOLEM.speed : 0; }
     else { G.wander -= dt; if (G.wander <= 0) { G.wander = rand(1.5, 4); G.wdir = rand(0, 6.28); G.idle = Math.random() < .4; const h = engHome(G); if (Math.hypot(h[0] - G.pos.x, h[1] - G.pos.z) > 7) { G.wdir = Math.atan2(h[0] - G.pos.x, h[1] - G.pos.z); G.idle = false; } } wyaw = G.wdir; want = G.idle ? 0 : GOLEM.speed * .4; } /* (build 581) far from home: walk back */
-    if (G.mech) { const q = mechQuirk(G, dt); want *= q.k * (G.gait || 1); wyaw += q.yaw; if (G.side) { G.side.t -= dt; wyaw += G.side.a; if (G.side.t <= 0) G.side = null; } } /* (04 MLIFE) quirks, its own pace, the side step */
+    if (G.mech) { const q = mechQuirk(G, dt); want *= q.k * (G.gait || 1); wyaw += q.yaw; if (G.side) { G.side.t -= dt; wyaw += G.side.a; if (G.side.t <= 0) G.side = null; } if (G.snow && snowPlant(G)) want = 0; } /* (04 MLIFE) quirks, its own pace, the side step */
     let dy = wyaw - G.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); G.yaw += G.mech ? clamp(dy * (1 - Math.exp(-4 * dt)), -2.6 * dt, 2.6 * dt) : dy * (1 - Math.exp(-6 * dt)); /* a mech turns smoothly, capped: no snap flips */
-    if (G.grounded) { const vk = G.mech ? 5 : 8; G.vel.x = damp(G.vel.x, Math.sin(G.yaw) * want, vk, dt); G.vel.z = damp(G.vel.z, Math.cos(G.yaw) * want, vk, dt); }
+    if (G.grounded) { const vk = G.snow && !want ? 11 : G.mech ? 5 : 8; G.vel.x = damp(G.vel.x, Math.sin(G.yaw) * want, vk, dt); G.vel.z = damp(G.vel.z, Math.cos(G.yaw) * want, vk, dt); }
     G.vel.y -= 24 * dt;
     // move, sliding on walls; a low block is hopped
     const nx = G.pos.x + G.vel.x * dt, nz = G.pos.z + G.vel.z * dt;
@@ -57,18 +57,19 @@ function updateGolems(dtAll) { let dt = dtAll;
     if (G.mech) { mechThink(G, dt, d, dx, dz); mechUnstick(G, dt, want); }
     // the shove
     G.cd -= dt;
-    if (G.state === 'chase' && d < GOLEM.reach && Math.abs(P.pos.y - G.pos.y) < 1.2 && G.cd <= 0 && !P.kd) {
+    const swing = G.state === 'chase' && d < GOLEM.reach && Math.abs(P.pos.y - G.pos.y) < 1.2 && G.cd <= 0 && !P.kd;
+    if (G.snow ? snowStrike(G, dt, d, swing) : swing) {
       G.cd = GOLEM.cd; G.lunge = .25;
       P.vel.x += dx / (d || 1) * GOLEM.shove; P.vel.z += dz / (d || 1) * GOLEM.shove; P.vel.y = Math.max(P.vel.y, GOLEM.shoveUp); P.grounded = false; P.blastT = .25;
       shk('hurt', .2); sfxThud(); P.hitT = .55; P.hitN++; P.hitDmg = Math.max(P.hitDmg || 0, 1);
-      if (G.mech) { const hp = P.pos.clone().setY(P.pos.y + .9); for (let q = 0; q < 16; q++) spark(hp, new THREE.Vector3(rand(-4, 4), rand(0, 4), rand(-4, 4)), rand(.3, .5), rand(.3, .6), q < 4 ? q : 12 + (q % 4), facH([1.6, .6, 2]), { drag: 3 }); sfxSet('plasmaHit', .6, 1, 1.2); } // the PLASMA PUNCH
+      if (G.snow) { snowSplat(P.pos.clone().setY(P.pos.y + .9), 6); try { sfxSet('br_snow', .6, .8, 1, P.pos.clone(), true); } catch (e) {} } else if (G.mech) { const hp = P.pos.clone().setY(P.pos.y + .9); for (let q = 0; q < 16; q++) spark(hp, new THREE.Vector3(rand(-4, 4), rand(0, 4), rand(-4, 4)), rand(.3, .5), rand(.3, .6), q < 4 ? q : 12 + (q % 4), facH([1.6, .6, 2]), { drag: 3 }); sfxSet('plasmaHit', .6, 1, 1.2); } // the PLASMA PUNCH
     }
     // the waddle: a rock side to side and a bob in step with its speed, a lean into a lunge, a white flash when hit
     const sp = Math.hypot(G.vel.x, G.vel.z), ph = G.t * (4 + sp * 2.2);
     G.lunge = Math.max(0, (G.lunge || 0) - dt);
     // THE FLINCH (his, build 54: "no hit animations"): a hit rocks it back AWAY from the shot and it springs upright again
     G.flinch = Math.max(0, (G.flinch || 0) - dt * 3.2); const fl = Math.sin(G.flinch * Math.PI) * G.flinch * .55, fd = G.flinchDir || 0;
-    { const fk = G.mech ? .35 : 1; G.m.rotation.set(G.lunge * .5 * fk - Math.cos(fd) * fl * fk, G.yaw, Math.sin(fd) * fl * fk); }
+    { const fk = G.snow ? .8 : G.mech ? .35 : 1; G.m.rotation.set(G.lunge * .5 * fk - Math.cos(fd) * fl * fk, G.yaw, Math.sin(fd) * fl * fk); }
     golemPose(G, sp, dt);
     G.flash = Math.max(0, G.flash - dt);
     if (!G.mech) G.body.scale.setScalar(1 + G.flash * .8); // (build 172, his: "the robot shouldn't do the cute squash")
