@@ -20,6 +20,7 @@ A cloud of snow powder adds one draw while it lasts, the stove's flame one more.
 | big-walking-house | 10.2 m tall, 9 m between the feet | 51k (26k; 13.3k) | 2 | HOME RISE IDLE WALK ROAR BITE CHIMNEY FIST STOMP HURT, STRIP A WALL, PHASE 2, PHASE 3, BREAK |
 | big-fort-golem | 3.4 m (4.6 with the flag), 27 loose blocks | 9.7k (4.9k; 2.4k) | 2 | FORT, STAND UP, IDLE WALK ALERT SMASH SCOOP HURT REBUILD BREAK |
 | big-tree-lurker | 3.9 m | 9.7k (4.9k; 2.9k) | 2 | HIDE IDLE WALK ALERT SPIN STAR HURT BREAK |
+| big-torn-one | 2.6 m long, 1.9 m high, +13 % for each present it ate | 10.2k (4.9k; about 4k) | 3 | PARCEL OPEN IDLE HOP ALERT SNATCH SWIPE HURT UNWRAP, LET GO, BREAK |
 | big-snowman | 2.2 m, 1.65 m, 0.85 m as it loses balls | 4.1k (2.0k; 0.9k) | 2 (far: 1) | STILL IDLE ROLL ALERT THROW SHOVE HURT, LOSE THE MIDDLE, JUST THE HEAD, BREAK, TEN AT ONCE |
 
 ### THE ORNAMENT SPIDER
@@ -135,3 +136,10 @@ Gone with them: hives and their POWER CORE bars, wasps, flyers, Kasa, the crawle
 ## The fort is a third bigger, and the good loot
 - The fort golem: size x1.33 (4.5 m), glowing slits, darker packed snow low down, blocks roll 1.1 to 2.4 as hard, drops good loot (`FORT.size`, `FORT.loot`).
 
+## THE TORN ONE (`torn_one/`, number 1 of `who_ruins_christmas.md`)
+Sheet: `images/feedback/push/enemies_big/big-torn-one.jpg`.
+- **It is one strip.** Twelve torn collars (`RAD`) from tail to head; collar i is gone once `U * 12` has passed it. `U` = how much strip lies outside (`ribbon.length`: 2.7 m red ribbon, then 8.5 m paper).
+- **The trick:** `api.ribbon.end` = the free end (world), `hold(point)` every frame while somebody has it, `let()` when he lets go. The strip only gets longer when the hand is further away than it reaches, so he really has to run or roll. Let go: it winds itself up at 2.2 m/s, but the presents that fell out stay out.
+- What it ate sits in collars 4, 5 and 7 and shows through the gaps; `api.eat()` adds one (three at most).
+- The ribbon asks to be taken: every three seconds the end lifts and waves, and a glint runs down it. No words.
+- `api.floor` = the ground's height under it, for the strip.
