@@ -66,6 +66,7 @@ Not checked on a phone, not tried inside the game.
 | `asset-polebeacon` | keg 1.2 m wide, 2.2 m; up 7 m | 4.9k (2 draws with ink) / 1.9k (1 draw); + bunting .2k, beam, effects 2 while they fly | thrown: bites the snow, screws itself in, five legs kick out, four tubes shoot up out of the first, the star fans open like a hand of cards, four pegs fire off with the bunting, the light flickers on. 2.2 s. FOLD runs it all back, BREAK takes it apart | `p.root.position` = where it shall stand; `p.fly([dx, dy, dz], .62)` = thrown from there, seen from its place; `p.onEvent`: `land`, `lit` (`ch.light(x, z, p.reach)`, 9 m), `out`; `p.fold()`; `p.solids` while it stands |
 
 - Nothing is scaled: tubes slide, legs and star hinge. All of it hangs on one number, seconds since landing (`T` at the top).
+- In the live game: `src/12qa_polebeacon.js`, one more thing on the sack's wheel (hold the grenade button, or H). Inside the bunting (4.6 m) he gets one chunk of health every 3 s; enemies are dazzled when it lights, then take 1 on every pulse (1.4 s). 30 s or 14 hits, then it folds / breaks. One per player. Numbers: `POLEB` and the row `SKK.pole`. Debug: `JAX.pole.throw()`. The street has no cheer map yet, so the circle shows only as bunting.
 - In play: `pieces/lightsout.html`. Sheet: `images/feedback/push/assets/polebeacon.jpg`.
 - Sounds that would fit: `br_snow` (bite), `impact_thud` (legs), `pad_latch` per tube, `pu_bell` (lit).
 - Weak: the bunting has no ink and passes through walls and people; standing close, the star is above the picture. Not checked on a phone.
