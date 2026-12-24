@@ -32,8 +32,9 @@ class Parts {
   // still: true = it never moves by itself: it is poured into part `parent` (or the first part) and costs no draws. Only for things of the same set, or of a set without own plates.
   put(name, what, o = {}) { this.puts.push({ name, what, at: [0, 0, 0], rot: [0, 0, 0], s: 1, opt: {}, ...o }); }
   // what stops you, in the asset's own axes; `part` = it stops you only while that part is where it rests (a closed door). n: 'roof' = he stands under it, the camera comes close
-  box(x0, x1, y0, y1, z0, z1, part, n) { this.solids.push({ x0, x1, y0, y1, z0, z1, part, n }); }
-  round(x, z, r, y0, y1, part, n) { this.solids.push({ x, z, r, y0, y1, part, n }); }
+  // bump: 'knock' = when he runs against it, that action plays once by itself (0 to 1, then at rest again), at most once a second
+  box(x0, x1, y0, y1, z0, z1, part, n, o) { this.solids.push({ x0, x1, y0, y1, z0, z1, part, n, bump: o?.bump }); }
+  round(x, z, r, y0, y1, part, n, o) { this.solids.push({ x, z, r, y0, y1, part, n, bump: o?.bump }); }
   // a named place on it: seat, handle, muzzle, slot for a present ...
   spot(name, at, rot = [0, 0, 0], part) { this.spots[name] = { at, rot, part }; }
   // a painted patch of light. step() may dim it: lights[0].k = 0..1
@@ -58,7 +59,7 @@ async function plan(set, id, opt) {
   for (const q of P.puts) {
     const K = await plan(q.what, null, q.opt), h = q.parent ? parts[q.parent] : root; K.root.position.set(...q.at); K.root.rotation.set(...q.rot, 'YXZ'); K.root.scale.setScalar(q.s); h.add(K.root); K.root.updateMatrixWorld(true); const m = K.root.matrixWorld, v = new T.Vector3(), yaw = Math.atan2(m.elements[8], m.elements[0]), at = a => v.set(...a).applyMatrix4(m).toArray();
     for (const n in K.P.spots) { const s = K.P.spots[n]; P.spots[q.name + '.' + n] = { at: at(s.at), rot: [s.rot[0], s.rot[1] + yaw, s.rot[2]] }; } for (const l of K.P.lights) { l.at = at(l.at); l.reach *= q.s; P.lights.push(l); }
-    for (const s of K.P.solids) { const round = s.r != null, c = at([round ? s.x : (s.x0 + s.x1) / 2, 0, round ? s.z : (s.z0 + s.z1) / 2]), o = { y0: c[1] + s.y0 * q.s, y1: c[1] + s.y1 * q.s, n: s.n || K.item.id, g: s.g || (s.part && K.parts[s.part]) }; P.solids.push(round ? { ...o, x: c[0], z: c[2], r: s.r * q.s } : { ...o, x: c[0], z: c[2], hx: (s.hx ?? Math.abs(s.x1 - s.x0) / 2) * q.s, hz: (s.hz ?? Math.abs(s.z1 - s.z0) / 2) * q.s, yaw: yaw + (s.yaw || 0) }); }
+    for (const s of K.P.solids) { const round = s.r != null, c = at([round ? s.x : (s.x0 + s.x1) / 2, 0, round ? s.z : (s.z0 + s.z1) / 2]), o = { y0: c[1] + s.y0 * q.s, y1: c[1] + s.y1 * q.s, n: s.n || K.item.id, bump: s.bump && q.name + '.' + s.bump, g: s.g || (s.part && K.parts[s.part]) }; P.solids.push(round ? { ...o, x: c[0], z: c[2], r: s.r * q.s } : { ...o, x: c[0], z: c[2], hx: (s.hx ?? Math.abs(s.x1 - s.x0) / 2) * q.s, hz: (s.hz ?? Math.abs(s.z1 - s.z0) / 2) * q.s, yaw: yaw + (s.yaw || 0) }); }
     if (q.still && !Object.keys(K.kids).length && (!K.set.plates || K.set === set)) { const to = q.parent || P.list.keys().next().value, inv = parts[to].matrixWorld.clone().invert(); for (const p of K.P.list.values()) pour(P.list.get(to).B, p.B, inv.clone().multiply(K.parts[p.name].matrixWorld)); h.remove(K.root); continue; }
     kids[q.name] = K; for (const k in K.acts) { const a = K.acts[k]; acts[q.name + '.' + k] = { ...a, move: a.move && ((x, _, t) => a.move(x, K.parts, t)), start: a.start && (x => a.start(x, K.parts)) }; }
   }
@@ -78,10 +79,12 @@ export async function make(set, id, opt = {}) {
   const steps = [], walk = (d, pre) => { if (d.got.step) { const own = {}; for (const k in d.got.acts || {}) own[k] = st[pre + k]; steps.push((dt, t) => d.got.step(dt, t, d.parts, own, d.P.lights)); } for (const k in d.kids) walk(d.kids[k], pre + k + '.'); }; walk(D, '');
   // acts: { open: { time: .6, move(k, parts, t) } }  k runs 0..1 and back; ease and overshoot belong in move
   const A = { item, set: D.set, root, parts, acts, state: st, solids: P.solids, spots: P.spots, lights: P.lights, kids, tris: Math.round(tris), draws, moving: false,
-    act(n = Object.keys(acts)[0], on) { const s = st[n]; if (!s) return; s.to = on === undefined ? +!s.to : +on; acts[n].start?.(s.to, parts); },
-    step(dt, t) { A.moving = false; for (const k in st) { const s = st[k]; if (s.k !== s.to) { A.moving = true; const d = dt / (acts[k].time || .6); s.k = s.to > s.k ? Math.min(s.to, s.k + d) : Math.max(s.to, s.k - d); acts[k].move?.(s.k, parts, t); } } for (const f of steps) f(dt, t); one?.check(); A.lit?.(); A.stops?.(); } };
+    act(n = Object.keys(acts)[0], on) { const s = st[n]; if (!s) return; s.once = false; s.to = on === undefined ? +!s.to : +on; acts[n].start?.(s.to, parts); },
+    // plays an action once and is at rest again, without playing it backwards
+    hit(n) { const s = st[n]; if (!s || s.k || s.to) return false; A.act(n, 1); s.once = true; return true; },
+    step(dt, t) { A.moving = false; for (const k in st) { const s = st[k]; if (s.k !== s.to) { A.moving = true; const d = dt / (acts[k].time || .6); s.k = s.to > s.k ? Math.min(s.to, s.k + d) : Math.max(s.to, s.k - d); acts[k].move?.(s.k, parts, t); if (s.once && s.k === 1) { s.once = false; s.k = s.to = 0; acts[k].move?.(0, parts, t); } } } for (const f of steps) f(dt, t); one?.check(); A.lit?.(); A.stops?.(); } };
   // all parts in 1 to 4 draws, moving or not (pack.js). LOOSE.on = every part by itself, to compare
-  D.got.ready?.(A); const mine = all.filter(m => m.parent), other = A.draws - all.length; one = LOOSE.on || opt.loose ? null : pack(root, mine); if (one) { A.pack = one; one.alone = () => A.draws++; A.draws = one.draws + all.filter(m => m.parent && m.layers.mask).length + Math.max(0, other); } return A;
+  D.got.ready?.(A); const mine = all.filter(m => m.parent), other = A.draws - all.length; one = LOOSE.on || opt.loose ? null : pack(root, mine); if (one) { const more = all.filter(m => m.parent && m.layers.mask).length + Math.max(0, other); A.pack = one; Object.defineProperty(A, 'draws', { get: () => one.draws + more }); } return A;
 }
 
 // its lights take the free places among the six the street can paint; lets go again with the function it returns
@@ -96,8 +99,18 @@ export function lamps(A) {
 export function place(S, A, x, z, yaw = 0, o = {}) {
   const y = o.y ?? S.ground(x, z), c = Math.cos(yaw), n = Math.sin(yaw), list = [], q = new T.Quaternion(); A.root.position.set(x, y, z); A.root.rotation.y = yaw; S.scene.add(A.root); const dark = lamps(A);
   for (const s of A.solids) { const r = s.r != null, b = s.hx != null, a = r || b ? s.x : (s.x0 + s.x1) / 2, d = r || b ? s.z : (s.z0 + s.z1) / 2, e = { x: x + c * a + n * d, z: z - n * a + c * d, y0: y + s.y0 - (s.y0 < .05 ? .5 : 0), y1: y + s.y1, n: s.n || A.item.id }; if (r) e.r = s.r; else { e.hx = b ? s.hx : Math.abs(s.x1 - s.x0) / 2; e.hz = b ? s.hz : Math.abs(s.z1 - s.z0) / 2; e.yaw = yaw + (s.yaw || 0); }
-    const g = s.g || (s.part && A.parts[s.part]); list.push({ e, g, p: g?.position.clone(), q: g?.quaternion.clone(), in: true }); S.solids.push(e); }
+    const g = s.g || (s.part && A.parts[s.part]); list.push({ e, g, bump: s.bump, wait: 0, p: g?.position.clone(), q: g?.quaternion.clone(), in: true }); S.solids.push(e); }
   const out = e => { const i = S.solids.indexOf(e); if (i >= 0) S.solids.splice(i, 1); };
   A.stops = () => { for (const l of list) if (l.g) { const rest = l.g.position.distanceTo(l.p) < .1 && l.g.quaternion.angleTo(l.q) < .3; if (rest !== l.in) { l.in = rest; rest ? S.solids.push(l.e) : out(l.e); } } };
-  return () => { dark(); S.scene.remove(A.root); for (const l of list) out(l.e); A.stops = null; };
+  // who runs against a stop that has `bump`: how fast he came the frame before counts, the stop itself takes his speed away
+  const B = list.filter(l => l.bump); let vx = 0, vz = 0;
+  A.bumps = B.length ? (P, dt) => { for (const l of B) { const e = l.e, C = Math.cos(e.yaw || 0), N = Math.sin(e.yaw || 0), dx = P.pos.x - e.x, dz = P.pos.z - e.z; let nx = dx, nz = dz, gap; if (e.r != null) gap = Math.hypot(dx, dz) - e.r; else { const u = C * dx - N * dz, w = N * dx + C * dz, a = u - T.MathUtils.clamp(u, -e.hx, e.hx), b = w - T.MathUtils.clamp(w, -e.hz, e.hz); gap = Math.hypot(a, b); nx = C * a + N * b; nz = -N * a + C * b; } const d = Math.hypot(nx, nz) || 1, on = l.in && gap < .36 && P.pos.y < e.y1 && P.pos.y + 1.7 > e.y0; l.wait -= dt; if (on && !l.on && l.wait <= 0 && -(vx * nx + vz * nz) / d > 1 && A.hit(l.bump)) l.wait = 1; l.on = on; } vx = P.vel.x; vz = P.vel.z; } : null;
+  return () => { dark(); S.scene.remove(A.root); for (const l of list) out(l.e); A.stops = A.bumps = null; };
+}
+
+// Once a frame, after Santa and the camera have moved, for everything that stands in the street: list = the assets, P = Santa (pos, vel), eye = the camera's position.
+// Walls of a room the camera stands behind go away (see.js), no snow falls while he is in a room, and what he runs against answers (bump). Gives back true while he is in a room.
+export function among(S, list, P, eye, dt) {
+  let room = false; for (const A of list) { if (A.see?.(eye, P.pos)) room = true; A.bumps?.(P, dt); }
+  const f = S.falling ||= S.scene.children.find(m => m.isPoints && m.renderOrder === 4) || {}; f.visible = !room; return room;
 }

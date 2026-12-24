@@ -4,12 +4,10 @@
 // It can also hang on a gutter like any other string (hang), let its head down on its own cable and fall on whoever stands under it (drop). opt.hang = height of the gutter; it hangs 5.5 m along its own x axis, head at -x.
 import * as T from 'three';
 import { INK, rnd } from '../../pieces/corner/build.js';
-import { COL, ball, cyl, tube, mesh, low } from './shapes.js';
+import { COL, ball, cyl, tube, mesh, low, drop } from './shapes.js';
 import { Beast, clamp, lerp, smooth, ramp, along, snap } from './rig.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), TAU = Math.PI * 2, L = .15, G0 = .06, Y = V(0, 1, 0), UPN = 13, HEAD = .84;
 export const SETS = { old: { cable: [0x7a6142, 0x66503a], bulbs: [0xa93a2c, 0xd9962f], lit: [0xf0563a, 0xffc24a] }, green: { cable: [0x465a44, 0x3a4c3c], bulbs: [0xa93a2c, 0xd9962f, 0x4f7a6a, 0xcdbf9d], lit: [0xf0563a, 0xffc24a, 0x7fc0a4, 0xffe9b8] }, red: { cable: [0x55483a, 0x463c32], bulbs: [0xa93a2c], lit: [0xf0563a] } };
-// a pointed drop of glass, widest near the cap; the glowing skin is the same drop a hair bigger, with a pale streak on it
-const DROP = [[0, -1.12], [.075, -.98], [.2, -.74], [.31, -.47], [.315, -.27], [.19, 0]], drop = (B, y, s, o, up, k = 1, from = 0, to = 6) => { const g = new T.LatheGeometry(DROP.slice(from, to).map(p => new T.Vector2(p[0] * s * k, p[1] * s * (k > 1 ? 1.02 : 1))), 6); B.push(0, y, 0, 0, 0, up > 0 ? 0 : Math.PI); B.add(g, { ink: 0, ...o }); B.pop(); };
 const glow = (B, y, s, c, up) => { const C = new T.Color(c), pale = C.clone().lerp(new T.Color(0xfff0c4), .62).getHex(), dim = C.clone().multiplyScalar(.72).getHex(); drop(B, y, s, { c, e: 1 }, up, 1.09, 0, 5); drop(B, y, s, { c: dim, e: 1 }, up, 1.09, 4); B.push(0, y, 0, 0, 0, up > 0 ? 0 : Math.PI); for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + TAU / 12, q = (r, h) => [Math.sin(a) * r * s, h * s, Math.cos(a) * r * s]; B.seg(q(.23, -.76), q(.335, -.45), s * .1, pale, 0); } B.pop(); };
 class Snake extends Beast {
   states = ['wake', 'stand', 'walk', 'go', 'attack', 'hit', 'dead', 'asleep', 'hang', 'drop'];
