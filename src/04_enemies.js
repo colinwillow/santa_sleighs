@@ -72,7 +72,7 @@ function hurtGolem(G, dmg, push, at) {
   
    /* (build 241) a centipede segment (05f) */
   if (!G.alive || G.drop > 0) return;
-  G.hp -= dmg; G.flash = .15; G.flinch = 1; G.flinchDir = Math.atan2(push.x, push.z) - G.yaw;
+  G.hp -= dmg; G.flash = .15; G.flinch = 1; G.hurtN = (G.hurtN || 0) + 1; G.flinchDir = Math.atan2(push.x, push.z) - G.yaw;
   push.y = 0; if (push.lengthSq() > .01) push.normalize();
   if (G.mech) G.vel.addScaledVector(push, 2.5); // (build 144, his: "the bouncy thing") a mech staggers, it does not pop up
   else { G.vel.addScaledVector(push, 6); G.vel.y = Math.max(G.vel.y, 4); G.grounded = false; }
