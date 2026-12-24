@@ -9,7 +9,7 @@ import { phone, record, radio, grandfather, mantel_clock, sun_clock, lava } from
 import { stove, chair, table, cupboard, pendant, tube } from './kitchen.js';
 import { present, pile, rug, curtains, picture, photos, shelf, stack, plant, tv_stand, record_cabinet, crate, windowp, wall } from './things.js';
 import { room } from './room.js';
-export default {
+const SET = {
   title: 'Home', indoor: true, plates: 'plates.webp',
   items: [
     { id: 'fridge', name: 'Refrigerator', tags: ['kitchen', 'opens', 'food', 'search'], size: [.8, 1.62, .72], build: fridge },
@@ -73,3 +73,6 @@ export default {
     { id: 'living_room_closed', name: 'Living room and kitchen, all walls', tags: ['room'], size: [8.9, 2.7, 5.3], build: room },
   ],
 };
+// opt.thin: no outline round it, for small things that only ever stand far away
+for (const i of SET.items) { const b = i.build; i.build = (P, o = {}) => { const r = b(P, o); if (o.thin) for (const p of P.list.values()) p.B.hull = { p: [], n: [] }; return r; }; }
+export default SET;
