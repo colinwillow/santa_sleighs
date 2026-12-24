@@ -29,5 +29,9 @@ Sheet: `images/feedback/push/layout/five_tracks.jpg`. Walk them: showroom `layou
 - `ground()` from the surfaces is flat and made for single cells, so the valley uses its sheet (powder, street) on its own mesh.
 - Not checked on a phone or in the game.
 
+## To plug in
+- `hill-sledrun` is meant as the playable last stretch of the main track: top gate z -14 on 7 m, bed about 3 m wide, ends in its 12 m mouth on y 0 (offer of the hill worker). The main road is 8.4 m wide, so a 3 m lane has to branch off to it.
+- Switches and gates that talk by named wires: `docs/areas/assets.md`.
+
 ## Next, once a track is chosen
 2. The town: a second track inside the middle island, landmarks, sleigh lanes, landing spots, roof routes. 3. Plots with the finished places loaded (suburbs 4, oldtown 3, hill 4), far ones as masses. 4. Three match maps of 80 to 120 m with a flow check. Limit 160 draws / 220k triangles.
