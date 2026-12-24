@@ -1,23 +1,26 @@
 // Santa's weapons: home-made from Christmas and household things. How to write one: docs/areas/assets.md. Shared bits: bits.js, painted surfaces: plates.py
 // Every weapon has `stow` (1 = small and folded, run it backwards to take it out), `fire`, `reload`, and the spots grip (right hand), second (left hand), muzzle, strapA, strapB. It looks to +z.
 import { gatling } from './gatling.js'; import { milk } from './throwables.js'; import { launcher } from './bauble.js'; import { bomb } from './bomb.js'; import { snowblower } from './snowblower.js'; import { grapple } from './grapple.js'; import { wreathLauncher } from './wreath.js'; import { hook, star } from './blades.js'; import { jack } from './jack.js'; import { bellHammer } from './bell.js'; import { shield } from './shield.js';
+import { spear } from './icicle.js';
+import { worn } from './worn.js';
 export default {
   title: 'Weapons', plates: 'plates.webp',
   items: [
-    { id: 'gatling', name: 'Candy cane gatling', tags: ['weapon', 'gun', 'two hands'], size: [.65, .95, 1.55], build: gatling },
-    { id: 'milk', name: 'Milk bottle grenade', tags: ['weapon', 'thrown'], size: [.25, .47, .2], build: P => milk(P) },
-    { id: 'milk_sour', name: 'Milk bottle, gone off', tags: ['weapon', 'thrown'], size: [.25, .47, .2], build: P => milk(P, { sour: 1 }) },
-    { id: 'bauble', name: 'Bauble launcher', tags: ['weapon', 'gun', 'two hands'], size: [.6, 1.06, 1.25], build: P => launcher(P) },
-    { id: 'bomb', name: 'Present bomb', tags: ['weapon', 'put down'], size: [.6, .55, .42], build: P => bomb(P) },
-    { id: 'bomb_green', name: 'Present bomb, the other paper', tags: ['weapon', 'put down'], size: [.6, .55, .42], build: P => bomb(P, { plain: 1 }) },
-    { id: 'snowblower', name: 'Snow blower cannon', tags: ['weapon', 'gun', 'two hands'], size: [.62, .9, 1.28], build: snowblower },
-    { id: 'grapple', name: 'Light string grapple', tags: ['weapon', 'tool'], size: [.4, .45, .65], build: grapple },
-    { id: 'wreath', name: 'Wreath launcher', tags: ['weapon', 'gun', 'two hands'], size: [.5, .68, 1.25], build: wreathLauncher },
-    { id: 'hook', name: 'Candy cane hook', tags: ['weapon', 'melee', 'two hands'], size: [.45, 1.23, .12], build: P => hook(P) },
-    { id: 'hook_green', name: 'Candy cane hook, mint', tags: ['weapon', 'melee', 'two hands'], size: [.45, 1.23, .12], build: P => hook(P, { green: 1 }) },
-    { id: 'star', name: 'Star blade', tags: ['weapon', 'thrown', 'melee'], size: [.55, .56, .05], build: star },
-    { id: 'jack', name: 'Jack-in-the-box mine', tags: ['weapon', 'put down'], size: [.8, 1.2, .8], build: jack },
-    { id: 'bell', name: 'Bell hammer', tags: ['weapon', 'melee', 'two hands'], size: [.55, 1.35, .7], build: bellHammer },
-    { id: 'shield', name: 'Cookie tin shield', tags: ['weapon', 'shield'], size: [.84, .86, .35], build: shield },
+    { id: 'gatling', name: 'Candy cane gatling', tags: ['weapon', 'gun', 'two hands'], size: [.65, .95, 1.55], build: worn(gatling, { chips: 8 }) },
+    { id: 'milk', name: 'Milk bottle grenade', tags: ['weapon', 'thrown'], size: [.25, .47, .2], build: worn(P => milk(P)) },
+    { id: 'milk_sour', name: 'Milk bottle, gone off', tags: ['weapon', 'thrown'], size: [.25, .47, .2], build: worn(P => milk(P, { sour: 1 })) },
+    { id: 'bauble', name: 'Bauble launcher', tags: ['weapon', 'gun', 'two hands'], size: [.6, 1.06, 1.25], build: worn(P => launcher(P)) },
+    { id: 'bomb', name: 'Present bomb', tags: ['weapon', 'put down'], size: [.6, .55, .42], build: worn(P => bomb(P)) },
+    { id: 'bomb_green', name: 'Present bomb, the other paper', tags: ['weapon', 'put down'], size: [.6, .55, .42], build: worn(P => bomb(P, { plain: 1 })) },
+    { id: 'snowblower', name: 'Snow blower cannon', tags: ['weapon', 'gun', 'two hands'], size: [.62, .9, 1.28], build: worn(snowblower) },
+    { id: 'grapple', name: 'Light string grapple', tags: ['weapon', 'tool'], size: [.4, .45, .65], build: worn(grapple) },
+    { id: 'wreath', name: 'Wreath launcher', tags: ['weapon', 'gun', 'two hands'], size: [.85, .74, 1.14], build: worn(wreathLauncher) },
+    { id: 'hook', name: 'Candy cane hook', tags: ['weapon', 'melee', 'two hands'], size: [.45, 1.23, .12], build: worn(P => hook(P)) },
+    { id: 'hook_green', name: 'Candy cane hook, mint', tags: ['weapon', 'melee', 'two hands'], size: [.45, 1.23, .12], build: worn(P => hook(P, { green: 1 })) },
+    { id: 'icicle', name: 'Icicle spear', tags: ['weapon', 'melee', 'thrown', 'two hands'], size: [.2, 1.6, .2], build: worn(spear, { soot: 0 }) },
+    { id: 'star', name: 'Star blade', tags: ['weapon', 'thrown', 'melee'], size: [.55, .56, .05], build: worn(star) },
+    { id: 'jack', name: 'Jack-in-the-box mine', tags: ['weapon', 'put down'], size: [.8, 1.2, .8], build: worn(jack, { chips: 0 }) },
+    { id: 'bell', name: 'Bell hammer', tags: ['weapon', 'melee', 'two hands'], size: [.55, 1.35, .7], build: worn(bellHammer) },
+    { id: 'shield', name: 'Cookie tin shield', tags: ['weapon', 'shield'], size: [.84, .86, .35], build: worn(shield) },
   ],
 };

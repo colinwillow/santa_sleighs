@@ -4,6 +4,7 @@ import { booth } from './phone.js';
 import { bench, shelter, drum, manhole } from './seats.js';
 import { lamp, pole, sign } from './poles.js';
 import { hydrant, mailbox, newsbox, meter } from './post.js';
+import { pump, horse, bike, trees, ticket } from './more.js';
 const like = (a, id, name, opt) => ({ ...a, id, name, opt });
 export default {
   title: 'Street', plates: 'plates.webp',
@@ -19,5 +20,10 @@ export default {
     bench, like(bench, 'bench_broken', 'Bench, broken', { broken: 1 }), like(bench, 'bench_red', 'Bench, short and red', { w: 1.3, c: 0x9a4a38 }), like(bench, 'bench_far', 'Bench, for far away', { far: 1 }),
     shelter, like(shelter, 'shelter_broken', 'Bus shelter, dark and broken', { dead: 1, broken: 1 }), like(shelter, 'shelter_far', 'Bus shelter, for far away', { far: 1 }),
     drum, like(drum, 'drum_table', 'Cable drum as a table', { lying: 1, empty: 1 }), manhole, like(manhole, 'manhole_calm', 'Manhole, frozen', { calm: 1, frozen: 1 }), like(manhole, 'manhole_far', 'Manhole, for far away', { far: 1 }), like(drum, 'drum_far', 'Cable drum, for far away', { far: 1 }),
+    pump, like(pump, 'pump_dead', 'Gas pump, dry', { dead: 1, c: 0x7fa392 }), like(pump, 'pump_far', 'Gas pump, for far away', { far: 1 }),
+    horse, like(horse, 'horse_brown', 'Coin horse, brown', { c: 0xa87850 }), like(horse, 'horse_far', 'Coin horse, for far away', { far: 1 }),
+    bike, like(bike, 'bike_red', 'Bicycle, red', { c: 0x9a4030 }), like(bike, 'bike_wheel', 'What is left of a bicycle', { wheel: 1 }), like(bike, 'bike_far', 'Bicycle, for far away', { far: 1 }),
+    trees, like(trees, 'trees_sold', 'Tree stand, sold out', { sold: 1, dead: 1 }), like(trees, 'trees_far', 'Tree stand, for far away', { far: 1 }),
+    ticket, like(ticket, 'ticket_far', 'Ticket machine, for far away', { far: 1 }),
   ],
 };
