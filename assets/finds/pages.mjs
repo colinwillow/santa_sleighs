@@ -26,7 +26,7 @@ const html = `<style>${fonts}
 .env{background:#e6d6ae;border:16px solid;border-image:repeating-linear-gradient(135deg,#a8402f 0 22px,#e6d6ae 22px 40px,#47706a 40px 62px,#e6d6ae 62px 80px) 16}.env div{position:absolute;font:52px/1 'gochi-hand';color:#2f4456}
 .match{background:#a8402f;color:#ecd9a8;text-align:center;font:40px/1 'rye';padding:20px 12px}.match small{font:21px/1.1 'special-elite';display:block;margin-top:12px}.matchin{font:52px/.86 'reenie-beanie';color:#26384a;padding:22px 20px}
 .tape{background:#e6d6ae;font:62px/1 'reenie-beanie';color:#26384a;padding:22px 24px}.tape i{position:absolute;left:0;right:0;height:16px;background:#b04a36}
-.globe{background:#b5843c;font:40px/64px 'rye';text-align:center}.under,.lab,.belly{font:22px/1.1 'special-elite';padding:10px 12px;text-align:center}.belly{background:#a59a7c}
+.globe{background:#b5843c;font:40px/64px 'rye';text-align:center}.under,.lab,.belly{font:22px/1.1 'special-elite';padding:10px 12px;text-align:center}.belly{background:#d9c69a;font-size:64px;line-height:1;padding:24px 8px;color:#8a2f22}
 .tag{background:#a8402f;color:#f0dfb0;text-align:center;font:29px/1 'patrick-hand';padding:44px 10px 0}.tag b{font:84px/.9 'rye';display:block}
 .back{font:47px/1.02 'reenie-beanie';padding:34px 30px;color:#33404a;background:#d9c69a}.lid{font:58px/.95 'reenie-beanie';padding:40px 26px;text-align:center;background:#b3a27a}.note{font:34px/1 'gochi-hand';padding:20px;background:#e8d98c;color:#2f4456}.note p+p{color:#8a3426;font:46px/1 'reenie-beanie';margin-top:16px}
 </style>
