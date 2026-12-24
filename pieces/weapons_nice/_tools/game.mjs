@@ -24,6 +24,7 @@ try { const dev = { ...pw.devices['iPhone 13 landscape'] }; delete dev.defaultBr
   await ev(() => { if (JAX.xerr) JAX.xerr.tally = {}; });
   const n0 = (await st()).rounds; await ev(() => { T.fire = true; }); await W(4000); await shot('fire_game'); await W(400); await shot('fire_game2'); for (const k of ['side', 'back']) { await ev(c => { T.cam = c; }, cams[k]); await W(700); await shot('fire_' + k); } console.log('fired', (await st()).rounds - n0, JSON.stringify(await st())); await ev(() => { T.fire = false; T.cam = null; }); await W(600);
   /* game seconds, not wall seconds: the headless game runs slow */ const G = s => ev(async s => { const c = () => JAX.lights.now(), t = c(), w = performance.now(); while (c() - t < s && performance.now() - w < 60000) await new Promise(r => setTimeout(r, 30)); }, s);
+  if (process.env.ONLY === 'fire') { console.log('errors:', errs.length ? [...new Set(errs)].slice(0, 8).join(' | ') : 'none'); process.exitCode = 0; throw 'done'; }
   if (GUN === 'arc') { /* the light-string gun: a garland by two real shots at a wall, a tied enemy by a real shot, one tripped by a garland */
     const L = () => ev(() => JSON.stringify({ ...JAX.lights.LSG.stats, garlands: JAX.lights.LSG.garl.length, let_go: JAX.lights.LSG.why, on: JAX.lights.LSG.pend && [JAX.lights.LSG.pend.on.k, ...JAX.lights.LSG.pend.at.toArray().map(v => +v.toFixed(1))], pend: !!JAX.lights.LSG.pend, held: JAX.lights.LSG.hold.size }));
     const one = async () => { await ev(async () => { const n = JAX.lights.LSG.stats.shots, t0 = performance.now(); T.fire = true; while (JAX.lights.LSG.stats.shots === n && performance.now() - t0 < 9000) await new Promise(r => setTimeout(r, 16)); T.fire = false; }); };
@@ -42,4 +43,4 @@ try { const dev = { ...pw.devices['iPhone 13 landscape'] }; delete dev.defaultBr
   console.log('what the rounds hit', JSON.stringify(await ev(() => JAX.xerr && JAX.xerr.tally)));
   if (GUN === 'mg') { /* the copy another phone draws, and the switch back to the old gun */ await ev(() => { T.walk = 0; T.fire = false; const b = [...document.querySelectorAll('button')].find(x => /^GATLING LOOK/.test(x.textContent)); b.dispatchEvent(new PointerEvent('pointerdown')); T.cam = [-1.57, 3.4, 1.2, .95]; }); await W(5000); await shot('old_gun'); console.log('switched off', JSON.stringify(await st())); }
   console.log('errors:', errs.length ? [...new Set(errs)].slice(0, 8).join(' | ') : 'none');
-} finally { await b.close(); srv.kill(); }
+} catch (e) { if (e !== 'done') throw e; } finally { await b.close(); srv.kill(); }
