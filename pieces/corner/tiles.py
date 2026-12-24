@@ -41,16 +41,16 @@ class T:
             if s.r.random()<.6: s.line(x,y,x+s.r.uniform(-4,4),y+q*s.r.uniform(2,5),6,(186,140,104))
             s.ticks(1,8)
 def paint():
-    t=T(1);t.wash(11,(226,224,216),.72);t.ticks(16,26,4);t.dots(26);t.rust(3,12);return t.i
+    t=T(1);t.wash(11,(226,224,216),.72);t.ticks(30,28,4);t.dots(44);t.rust(5,14);return t.i
 def siding():
     t=T(2);t.wash(12,(222,220,210),.7,1.6,.5,2);B=6;h=N/B
     for i in range(B):
         y=i*h;t.d.rectangle([0,y,N,y+13],fill=(188,190,178));t.line(0,y,N,y,7,gap=.035,wob=2)
         for _ in range(1+(i%3==0)): x=t.r.random()*N;t.line(x,y,x+t.r.uniform(-4,4),y+h,5,gap=.05)
         for _ in range(3): x=t.r.random()*N;t.line(x,y,x+t.r.uniform(-5,5),y+t.r.uniform(16,60),4)
-    t.rust(5,16);t.ticks(18,30,4);t.dots(22);return t.i
+    t.rust(6,18);t.ticks(44,34,4);t.dots(40);return t.i
 def metal():
-    t=T(3);t.wash(13,(224,220,208),.66);t.rust(9,34);t.dots(60,5);t.ticks(12,24,4);return t.i
+    t=T(3);t.wash(13,(224,220,208),.66);t.rust(9,34);t.dots(70,5);t.ticks(30,30,4);return t.i
 def wood():
     t=T(4,(238,232,222));t.wash(14,(206,192,172),.6,1.5,.35,4);t.wash(24,(250,248,238),.9,1.5,.4,4)
     for _ in range(17): x,y=t.r.random()*N,t.r.random()*N;t.line(x,y,x+t.r.uniform(-14,14),y+t.r.uniform(140,620),6,gap=.05,wob=3)
@@ -76,12 +76,12 @@ def planks():
         for _ in range(2): x=t.r.random()*N;t.line(x,y+N/16,x+t.r.uniform(60,240),y+N/16+t.r.uniform(-10,10),4)
     t.ticks(20,30,4,slope=0);t.dots(12);return t.i
 def cloth():
-    t=T(8);t.wash(18,(222,212,192),.8,1.7)
+    t=T(8);t.wash(18,(226,216,196),.9,1.7)
     for _ in range(4): t.blob(t.r.random()*N,t.r.random()*N,50,36,(196,168,130),.5)
     t.ticks(26,46,4,(74,58,44),slope=1.9);t.ticks(10,60,4);t.dots(24,5);return t.i
 def car():
     t=T(9);t.wash(19,(232,228,220),.8,1.5)
-    for _ in range(4):
+    for _ in range(8):
         x,y=t.r.random()*N,t.r.random()*N
         for k in range(5): t.blob(x+k*16,y-k*9+t.r.uniform(-14,14),26,8,(190,196,184),.6)
     t.ticks(12,22,4);t.dots(16,4);return t.i

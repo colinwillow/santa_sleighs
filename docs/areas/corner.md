@@ -21,3 +21,10 @@ One porch house on the left with window, television, door, wreath, bulbs, pipes 
 4. Small life: snowfall, bulbs flickering, cables swinging, television flicker, factory smoke, snowman swaying.
 
 Out of scope until Colin asks: Santa, enemies, guns, sounds, the rest of the neighbourhood.
+
+## Where it stands (Dec 24)
+- Page `street.html`, code `pieces/corner/`: `look.js` (cel tones, teal shadow, rim, ink, paper grain, wet road, sky; no post effects), `build.js` (everything still goes into a few meshes; ink lines are one instanced mesh), `porch.js`, `things.js` (snowman, cars, poles, houses, factory, the street behind you), `snow.js`, `life.js`.
+- Painted surfaces: `plates.py` (picture tool) and `tiles.py` (repeating surfaces, drawn by code) make `art/`.
+- `node pieces/corner/shot.mjs out.png [w h dpr] [x y z yaw pitch]` takes a picture, `side.py` puts it next to the target. Sheets: `images/feedback/push/corner/`.
+- Measurements come from the picture: eye 0.75 m over the road, 1000 px of lens on 1536 x 1024, vanishing point at (945, 790). `x = 945 + 1000 X / d`, `y = 790 - 1000 (Y - 0.75) / d`.
+- Budget seen in the headless browser: 13 draws and about 140,000 triangles from the start. Never measured on a phone.

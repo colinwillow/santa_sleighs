@@ -9,17 +9,17 @@ const arc = (cx, cy, r, a0, a1, n = 8, ry = r) => Array.from({ length: n + 1 }, 
 export function snowman(B) {
   const wht = { c: 0xcdbf9d, t: 'cloth', hull: 1, ink: 0, ang: 60 }, red = { c: 0xa94331, t: 'cloth', hull: 1, ink: 0 };
   const egg = (x, y, z, rx, ry, rz, o, sy = 16) => { const g = new T.SphereGeometry(1, 26, sy); g.scale(rx, ry, rz); g.translate(x, y, z); return B.add(g, { keepUV: [6.28 * rx, 3.14 * ry], ...o }); };
-  egg(0, 1.32, 0, 1.27, 1.4, 1.2, wht); const H = [-.2, 3.02, .02]; egg(...H, .86, .84, .84, wht);
+  egg(0, 1.32, 0, 1.27, 1.4, 1.2, wht); const H = [-.1, 3.02, .02]; egg(...H, .86, .84, .84, wht);
   // scarf: ring round the neck, knot, hanging end
-  { const g = new T.TorusGeometry(.84, .17, 8, 28); g.scale(1, 1, 1.25); g.rotateX(Math.PI / 2); g.rotateZ(-.05); g.translate(-.12, 2.42, .02); B.add(g, red); }
+  { const g = new T.TorusGeometry(.84, .15, 8, 28); g.scale(1, 1, 1.25); g.rotateX(Math.PI / 2); g.rotateZ(-.05); g.translate(-.12, 2.42, .02); B.add(g, red); }
   B.push(.18, 2.4, .93, .1, .12); egg(0, 0, 0, .2, .2, .13, red, 8); B.pop();
   { const w = .23, ys = [2.34, 2.1, 1.82, 1.5, 1.2], z = y => 1.2 * Math.sqrt(Math.max(.05, 1 - Math.pow((y - 1.32) / 1.4, 2) - .05)) + .07, P = (s, i) => [.26 + s * w * (.8 + i * .07), ys[i], z(ys[i])]; for (let i = 0; i < 4; i++) B.quad(P(-1, i + 1), P(1, i + 1), P(1, i), P(-1, i), { ...red, hull: 0 }); B.path([0, 1, 2, 3, 4].map(i => P(-1, i)), .022); B.path([0, 1, 2, 3, 4].map(i => P(1, i)), .022); for (let i = 0; i < 6; i++) { const x = .26 - w * 1.08 + i * w * .432; B.poly([[x, 1.21, z(1.2)], [x + .02, 1.12, z(1.12)], [x + .075, 1.12, z(1.12)], [x + .1, 1.21, z(1.2)]], { ...red, hull: 0, ink: .016 }); } B.path([[.22, 2.2, z(2.2) + .01], [.26, 1.9, z(1.9) + .01], [.24, 1.7, z(1.7) + .01]], .014); }
   // hat: soft cone that falls over to the left, fur rim, pompom
-  B.push(H[0], H[1] + .5, H[2] - .03, -.4, -.1, .1, .95);
+  B.push(H[0], H[1] + .5, H[2] - .03, -.42, -.1, .1, .9);
   { const g = new T.TorusGeometry(.76, .165, 9, 28); g.rotateX(Math.PI / 2); B.add(g, { ...wht, keepUV: [4, 1] }); }
-  { const seg = 20, ring = [[0, 0, .76, 0], [0, .26, .73, .05], [-.03, .5, .62, .16], [-.12, .68, .46, .5], [-.36, .74, .33, 1.0], [-.68, .62, .22, 1.5], [-.92, .34, .13, 2.0], [-1.02, .08, .07, 2.5]], pos = [], idx = []; for (const [x, y, r, a] of ring) for (let i = 0; i <= seg; i++) { const u = i / seg * 6.2832, cx = Math.cos(u) * r, cz = Math.sin(u) * r; pos.push(x + cx * Math.cos(a), y + cx * Math.sin(a), cz); }
+  { const seg = 20, ring = [[0, 0, .76, 0], [0, .26, .73, .05], [-.03, .5, .62, .16], [-.14, .7, .46, .5], [-.42, .78, .33, 1.0], [-.8, .7, .22, 1.4], [-1.08, .48, .13, 1.9], [-1.2, .26, .07, 2.4]], pos = [], idx = []; for (const [x, y, r, a] of ring) for (let i = 0; i <= seg; i++) { const u = i / seg * 6.2832, cx = Math.cos(u) * r, cz = Math.sin(u) * r; pos.push(x + cx * Math.cos(a), y + cx * Math.sin(a), cz); }
     for (let j = 0; j < ring.length - 1; j++) for (let i = 0; i < seg; i++) { const p = j * (seg + 1) + i, q = p + seg + 1; idx.push(p, q, p + 1, p + 1, q, q + 1); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); g.setIndex(idx); g.computeVertexNormals(); B.add(g, { ...red, rim: 1 }); }
-  B.path([[-.5, .5, .3], [-.38, .34, .52], [-.34, .2, .66]], .018); B.path([[-.62, .46, .24], [-.56, .3, .4]], .014); egg(-1.04, -.1, 0, .19, .19, .19, { ...wht, t: 'cloth' }, 10); B.pop();
+  B.path([[-.5, .5, .3], [-.38, .34, .52], [-.34, .2, .66]], .018); B.path([[-.62, .46, .24], [-.56, .3, .4]], .014); egg(-1.24, .06, .05, .2, .2, .2, { ...wht, t: 'cloth' }, 10); B.pop();
   // the face, laid on the skin of the head
   const on = (az, el, f, up = .012) => { az += .26; B.push(...H, az, -el); const k = 1 / Math.sqrt((Math.sin(az) * Math.cos(el) / .86) ** 2 + (Math.sin(el) / .84) ** 2 + (Math.cos(az) * Math.cos(el) / .84) ** 2); B.push(0, 0, k + up); f(); B.pop(); B.pop(); };
   for (const [az, w] of [[-.3, .19], [.42, .17]]) on(az, .16, () => { const lid = [[-w, .02, 0], ...arc(0, .02, w, Math.PI, Math.PI * 2, 10, w * .92).map(p => [...p, 0])]; B.poly(lid, { c: 0xe6dcc0, e: .6, ink: 0 }); B.path([...lid, lid[0]], .02, INK, .001); B.poly(arc(.01, .02, w * .45, Math.PI, Math.PI * 2, 8, w * .62).map(p => [...p, .004]), { c: 0x10120d, e: 1, ink: 0 }); B.seg([-w * 1.25, .045, .006], [w * 1.2, .015, .006], .035); }, .03);
@@ -28,33 +28,42 @@ export function snowman(B) {
   // buttons, patches, seams
   const body = (az, y, f, up = .02) => { const t = (y - 1.32) / 1.4, c = Math.sqrt(1 - t * t), n = new T.Vector3(Math.sin(az) * c / 1.27, t / 1.4, Math.cos(az) * c / 1.2).normalize(); B.push(Math.sin(az) * c * 1.27, y, Math.cos(az) * c * 1.2, Math.atan2(n.x, n.z), -Math.asin(n.y)); B.push(0, 0, up); f(); B.pop(); B.pop(); };
   for (const [a, y] of [[.56, 1.9], [.62, 1.36]]) body(a, y, () => egg(0, 0, 0, .15, .16, .06, { c: 0x353c36, hull: 1, ink: 0, gloss: 1 }, 8));
-  body(-.55, 1.5, () => { for (const [r, w, h] of [[.35, .1, .3], [-.9, .08, .24]]) { B.push(0, 0, r > 0 ? .012 : 0, 0, 0, r); B.quad([-w, -h, 0], [w, -h, 0], [w, h, 0], [-w, h, 0], { c: 0xb3a888, t: 'paint', ink: .016 }); B.pop(); } }, .035);
+  body(-.55, 1.5, () => { for (const [r, w, h] of [[.35, .1, .3], [-.9, .08, .24]]) { B.push(0, 0, r > 0 ? .012 : 0, 0, 0, r); B.quad([-w, -h, 0], [w, -h, 0], [w, h, 0], [-w, h, 0], { c: 0xc2b692, t: 'cloth', ink: .016 }); B.pop(); } }, .035);
   body(.18, .98, () => B.quad([-.16, -.13, 0], [.12, -.17, 0], [.17, .1, 0], [-.1, .16, 0], { c: 0xa8906c, t: 'cloth', ink: .012 }), .035);
   for (const a of [-1.1, .15, 1.05]) B.path([.25, .5, .75, 1.0].map(y => { let q; body(a, y, () => q = new T.Vector3().applyMatrix4(B.m).toArray(), .008); return q; }), .012);
 }
-export function block(B) { B.push(-3.72, .34, -8.55, .5); B.box(-.3, .3, 0, .4, -.22, .22, { c: 0x8f8a74, t: 'metal', ink: .018 }); for (const x of [-.13, .13]) B.quad([x - .09, .1, .225], [x + .09, .1, .225], [x + .09, .31, .225], [x - .09, .31, .225], { c: 0x1d211b, ink: .012 }); B.cap([-.2, .39, 0], [.05, .39, 0], .2, .06); B.pop(); }
+export function block(B) { B.push(-3.72, .36, -8.55, .95); B.box(-.3, .3, 0, .4, -.22, .22, { c: 0x86806a, t: 'cloth', ink: .018 }); for (const x of [-.13, .13]) B.quad([x - .09, .1, .225], [x + .09, .1, .225], [x + .09, .31, .225], [x - .09, .31, .225], { c: 0x1d211b, ink: .012 }); B.cap([-.2, .39, 0], [.05, .39, 0], .2, .06); B.pop(); }
 
 export function car(B, x, y, z, ry, col, o = {}) {
   B.push(x, y, z, ry - Math.PI / 2, o.roll || 0, 0, o.s || 1); const P = { c: col, t: 'car', gloss: 1 }, W = .86, far = o.far, wz = [1.38, -1.36], back = o.wagon ? -2.05 : -1.42;
-  const side = [[-2.25, .42], [-1.36 - .45, .36], ...arc(-1.36, .38, .45, Math.PI, 0, 10), ...arc(1.38, .38, .45, Math.PI, 0, 10), [2.22, .38], [2.28, .6], [2.25, .84], [1.0, .97], [back, .99], [-2.27, .93], [-2.3, .62]];
-  B.prism(side, -W, W, { ...P, ink: far ? .012 : .017, rim: .6 }); B.box(-1.9, 1.9, .2, .8, -.62, .62, { c: 0x10130f, ink: 0 });
+  // body: a skin of columns along the car, bulging a little, tucked in at the sill and the shoulder
+  const top = [[-2.29, .9], [-2.2, .96], [back, 1.0], [1.0, .985], [2.1, .9], [2.28, .84]], lerp = (T, q) => { for (let i = 1; i < T.length; i++) if (q <= T[i][0]) return T[i - 1][1] + (T[i][1] - T[i - 1][1]) * (q - T[i - 1][0]) / (T[i][0] - T[i - 1][0]); return T.at(-1)[1]; };
+  const low = q => { let y = .32 + .1 * Math.max(0, Math.abs(q) - 1.9) / .38; for (const c of wz) { const d = .46 * .46 - (q - c) ** 2; if (d >= 0) y = Math.max(y, .36 + Math.sqrt(d) * .98); } return y; };
+  const zs = [-2.29, -2.22, -2.02]; for (const c of [wz[1], wz[0]]) { for (let i = 0; i <= (far ? 6 : 10); i++) zs.push(c - .46 * Math.cos(Math.PI * i / (far ? 6 : 10))); if (c < 0) zs.push(-.5, .0, .5); } zs.push(2.05, 2.2, 2.28);
+  const sec = [[.3, .945], [.5, .99], [.68, 1], [.84, .985], [.95, .95], [1.05, .925]], half = (q, y) => W * lerp(sec, y) * (1 - .09 * Math.pow(Math.max(0, (Math.abs(q) - 1.75) / .53), 2)), skin = (pt, nu, nv, x) => { const p = [], id = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) p.push(...pt(i, j)); for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = i * (nv + 1) + j, b = a + nv + 1; id.push(a, b, a + 1, a + 1, b, b + 1); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(p), 3)); g.setIndex(id); g.computeVertexNormals(); B.add(g, { ...P, ink: 0, ...x }); };
+  const nz = zs.length - 1, rows = [0, .3, .6, .82, .94, 1];
+  for (const s of [-1, 1]) { const col = i => zs[s > 0 ? i : nz - i], at = (q, t) => { const a = low(q), b = lerp(top, q), y = a + (b - a) * rows[t]; return [q, y, s * half(q, y)]; }; skin((i, j) => at(col(i), j), nz, 5); const out = p => [p[0], p[1], p[2] + s * .004]; B.path(zs.map(q => out(at(q, 5))), .014, INK, .001); B.path(zs.map(q => out(at(q, 0))), .02, INK, .001); for (const q of [zs[0], zs[nz]]) B.path([0, 1, 2, 3, 4, 5].map(t => out(at(q, t))), .016, INK, .001);
+    if (!far) for (const c of wz) B.path(arc(c, .37, .485, .05, Math.PI - .05, 10).map(([a, b]) => [a, b, s * (half(a, b) + .006)]), .014, 0xa39e87, 0); }
+  skin((i, j) => { const q = zs[i], y = lerp(top, q), k = 1 - j / 2; return [q, y + .025 * (1 - Math.abs(k)) * (Math.abs(q) < 2.2 ? 1 : 0), k * half(q, y)]; }, nz, 4, { rim: .7 });
+  for (const q of [zs[0], zs[nz]]) skin((i, j) => { const k = q > 0 ? 1 - i : i - 1, y = .36 + (lerp(top, q) - .36) * j / 3; return [q, y, -k * -half(q, y)]; }, 2, 3);
+ B.box(-1.9, 1.9, .2, .8, -.62, .62, { c: 0x10130f, ink: 0 });
   // glass house: bottom ring, top ring
   const b0 = 1.02, b1 = back - .02, t0 = .32, t1 = o.wagon ? -1.85 : -.98, yb = .97, yt = 1.43, wb = .8, wt = .62, Q = [[b0, yb, -wb], [b0, yb, wb], [b1, yb, wb], [b1, yb, -wb]], K = [[t0, yt, -wt], [t0, yt, wt], [t1, yt, wt], [t1, yt, -wt]];
   const L = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), pane = (a, b, c, d, u0, u1, v0, v1, n) => { const p = (u, v) => L(L(a, b, u), L(d, c, u), v).map((q, i) => q + n[i] * .012); const q = [p(u0, v0), p(u1, v0), p(u1, v1), p(u0, v1)]; B.quad(...q, { c: 0x2b3a34, ink: .013 }); const e = (s, t) => L(L(q[0], q[1], s), L(q[3], q[2], s), t).map((v, i) => v + n[i] * .004); B.quad(e(.62, .03), e(.8, .03), e(.95, .97), e(.77, .97), { c: 0x55716a, ink: 0 }); if (!far) B.quad(e(.1, .03), e(.5, .03), e(.42, .3), e(.14, .3), { c: 0x18201c, ink: 0 }); };
   const faces = [[0, 1, [.55, .8, 0]], [1, 2, [0, .3, .95]], [2, 3, [-.6, .75, 0]], [3, 0, [0, .3, -.95]]];
   for (const [i, j, n] of faces) { B.quad(Q[i], Q[j], K[j], K[i], { ...P, gloss: 0, ink: .014 }); if (i % 2) { const s = o.wagon ? [[.05, .36], [.4, .67], [.71, .95]] : [[.06, .47], [.52, .93]]; for (const [u, v] of s) pane(Q[i], Q[j], K[j], K[i], i === 1 ? u : 1 - v, i === 1 ? v : 1 - u, .1, .9, n); } else pane(Q[i], Q[j], K[j], K[i], .07, .93, .1, .9, n); }
-  B.box(t1 - .03, t0 + .03, yt - .01, yt + .035, -wt - .02, wt + .02, { ...P, rim: 1 });
+  B.rbox(t1 - .06, t0 + .06, yt - .03, yt + .045, -wt - .04, wt + .04, .035, { ...P, ink: .012, rim: 1 });
   if (o.rim) for (const s of [-1, 1]) { B.seg([t1, yt + .05, s * (wt + .02)], [t0, yt + .05, s * (wt + .02)], .035, RIM); B.seg([t0, yt + .03, s * (wt + .03)], [b0, yb + .03, s * (wb + .02)], .03, RIM); }
   // front and tail
-  if (!far) { B.quad([2.275, .56, W - .02], [2.275, .56, -W + .02], [2.262, .84, -W + .02], [2.262, .84, W - .02], { pl: 'grille', uv: [0, .53, 1, .86], c: o.dim || 0xe6e0c8, ink: .014 });
-    for (const s of [-1, 1]) B.quad([-2.31, .56, s < 0 ? -W + .02 : W - .52], [-2.31, .56, s < 0 ? -W + .52 : W - .02], [-2.285, .9, s < 0 ? -W + .52 : W - .02], [-2.285, .9, s < 0 ? -W + .02 : W - .52], { pl: 'tail', uv: s < 0 ? [0, 0, .21, 1] : [.79, 0, 1, 1], c: 0xd8c8b8, e: .12, ink: .018 });
+  if (!far) { B.box(2.2, 2.3, .575, .83, -.46, .46, { c: 0x20251f, ink: .016 }); for (let i = 0; i < 5; i++) B.seg([2.31, .61 + i * .046, -.45], [2.31, .61 + i * .046, .45], .012, 0xa9a48c, 0); for (const s of [-1, 1]) { const u = s < 0 ? [.79, .57, .945, .82] : [.055, .57, .21, .82], a = s > 0 ? .8 : -.48, b = s > 0 ? .48 : -.8; B.box(2.2, 2.295, .575, .83, Math.min(a, b), Math.max(a, b), { c: 0xb1ab93, ink: .016 }); B.quad([2.3, .585, a - .01], [2.3, .585, b + .01], [2.3, .82, b + .01], [2.3, .82, a - .01], { pl: 'grille', uv: u, c: 0xf0ecd8, ink: 0 }); B.box(2.14, 2.27, .6, .8, s * .81 - .03, s * .81 + .03, { c: 0xd07a2c, ink: .01 }); }
+    for (const s of [-1, 1]) { const a = s * (W - .56), b = s * (W - .1), z0 = Math.min(a, b), z1 = Math.max(a, b), z2 = s * (W - .28); B.box(-2.32, -2.2, .56, .88, z0, z1, { c: 0xb5ae94, ink: .016 }); for (const [p, q] of [[z0 + .03, z2 - .015], [z2 + .015, z1 - .03]]) { B.box(-2.33, -2.3, .59, .7, p, q, { c: 0x9c2f22, ink: .01, e: .3 }); B.box(-2.33, -2.3, .72, .85, p, q, { c: 0xb8402c, ink: .01, e: .3 }); } }
     B.box(-2.33, -2.3, .6, .74, -.24, .24, { c: C.trim, t: 'metal', ink: .012 }); B.box(-2.32, -2.285, .56, .9, -.33, .33, { ...P, ink: .012 }); }
   else { B.quad([2.285, .56, W], [2.285, .56, -W], [2.262, .84, -W], [2.262, .84, W], { c: 0x3a3d33 }); for (const s of [-1, 1]) B.box(-2.31, -2.28, .58, .84, s * .55 - .2, s * .55 + .2, { c: 0xa33a2c }); }
-  for (const [a, b] of [[2.24, 2.42], [-2.46, -2.26]]) B.box(a, b, .36, .54, -W - .03, W + .03, { c: 0xb1ab93, t: 'metal', gloss: 1, ink: .016 });
+  for (const [a, b] of [[2.24, 2.42], [-2.46, -2.26]]) B.rbox(a, b, .34, .54, -W - .03, W + .03, .035, { c: 0xb1ab93, t: 'metal', gloss: 1, ink: .016 });
   // wheels
-  for (const q of wz) for (const s of [-1, 1]) { const g = cyl(.375, .375, .22, 18); g.rotateX(Math.PI / 2); g.translate(q, .36, s * .72); B.add(g, { c: 0x23282a, hull: 1, ink: .01, ang: 50 }); const d = new T.CircleGeometry(.368, 20); if (s < 0) d.rotateY(Math.PI); d.translate(q, .36, s * .834); B.add(d, { pl: 'wheel', c: 0xd8d4c0, ink: 0 }); }
+  for (const q of wz) for (const s of [-1, 1]) { const g = cyl(.375, .375, .22, 18); g.rotateX(Math.PI / 2); g.translate(q, .36, s * .72); B.add(g, { c: 0x23282a, hull: 1, ink: .01, ang: 50 }); const d = new T.CircleGeometry(.368, 20); if (s < 0) d.rotateY(Math.PI); d.translate(q, .36, s * .834); B.add(d, { pl: 'wheel', c: 0xb4b2a0, ink: 0 }); }
   // doors, strip, handles, mirror
-  if (!far) for (const s of [-1, 1]) { const w = s * (W + .004); for (const p of [[[.86, .97], [.9, .6], [.84, .34]], [[-.16, .97], [-.16, .34]], [[back + .4, .97], [-1.12, .82], [-1.0, .7]]]) B.path(p.map(([a, b]) => [a, b, w]), .014); B.box(-.86, .86, .45, .475, w - .012, w + .012, { c: 0xa9a48c, ink: .008 }); for (const h of [-.02, -.98]) B.box(h - .1, h + .02, .8, .84, w - .01, w + .025, { c: 0xb1ab93, ink: .01 }); B.box(.72, .86, .98, 1.1, s > 0 ? W : -W - .2, s > 0 ? W + .2 : -W, { c: 0xa9a48c, t: 'metal' }); }
+  if (!far) for (const s of [-1, 1]) { const w = s * (W + .004), ow = (a, b) => [a, b, s * (half(a, b) + .006)]; for (const p of [[[.86, .97], [.9, .6], [.84, .34]], [[-.16, .97], [-.16, .34]], [[back + .4, .97], [-1.12, .82], [-1.02, .76]]]) B.path(p.flatMap(([a, b], i) => i ? [0.34, .67, 1].map(t => ow(p[i - 1][0] + (a - p[i - 1][0]) * t, p[i - 1][1] + (b - p[i - 1][1]) * t)) : [ow(a, b)]), .013, INK, .001); B.box(-.86, .86, .52, .545, w - .02, w + .004, { c: 0xa9a48c, ink: .008 }); for (const h of [-.02, -.98]) B.box(h - .1, h + .02, .8, .84, w - .01, w + .025, { c: 0xb1ab93, ink: .01 }); B.box(.72, .86, .98, 1.1, s > 0 ? W : -W - .2, s > 0 ? W + .2 : -W, { c: 0xa9a48c, t: 'metal' }); }
   // snow left on it
   B.cap([-.9, yt + .03, -.0], [.25, yt + .03, 0], 1.0, .045, { drip: .4 }); B.cap([1.02, .95, -.7], [1.02, .95, .7], .22, .07, { drip: .6 }); if (!o.wagon) B.cap([back - .2, .97, -.76], [back - .2, .97, .76], .62, .13, { drip: .8 }); B.cap([-2.36, .53, -.8], [-2.36, .53, .8], .16, .04, { drip: .5 }); for (const s of [-1, 1]) B.cap([b1 + .2, .985, s * .83], [b0 - .1, .97, s * .83], .09, .035, { drip: .5 });
   B.pop();
@@ -71,7 +80,7 @@ export function pole(B, x, y, z, lean, h, o = {}) {
       for (let i = 0; i < 4; i++) { g = cyl(.1 - i * .012, .075 - i * .012, .1, 9); g.translate(-.05, 1.42 + i * .11, 0); B.add(g, { c: 0x9c8f74, hull: 1, ink: 0 }); } g = cyl(.06, .05, .22, 8); g.translate(.24, 1.45, .1); B.add(g, { c: 0x5b4436, hull: 1, ink: 0 }); B.box(s > 0 ? -.55 : .35, s > 0 ? -.35 : .55, .25, .33, -.06, .06, { c: C.tin, t: 'metal' }); B.box(s > 0 ? -.55 : .35, s > 0 ? -.35 : .55, .95, 1.03, -.06, .06, { c: C.tin, t: 'metal' });
       for (let i = 0; i < 5; i++) B.cable([-.25 + i * .1, -.02, .1], [-s * .75 + i * .03, -.35 - i * .05, .2], .28 + i * .05, .017, .02, 6); B.pop(); }
     // meter box with its warm slats, conduits
-    B.push(-.42, 3.5, .42, -.42, 0, 0, .9); B.box(-.4, .4, 0, 1.05, -.2, .2, { c: 0x9d9880, t: 'metal', ink: .018 }); B.quad([-.39, .01, .205], [.39, .01, .205], [.39, 1.04, .205], [-.39, 1.04, .205], { pl: 'meter', uv: [0, .44, 1, 1], c: 0xf0ecd8, e: .25, ink: 0 }); B.seg([-.4, 1.07, .2], [.4, 1.07, .2], .03, RIM); B.pop();
+    B.push(-.42, 3.5, .42, -.42, 0, 0, .9); B.rbox(-.4, .4, 0, 1.05, -.2, .2, .02, { c: 0x9d9880, t: 'metal', ink: .018 }); B.quad([-.39, .01, .205], [.39, .01, .205], [.39, 1.04, .205], [-.39, 1.04, .205], { pl: 'meter', uv: [0, .44, 1, 1], c: 0xf0ecd8, e: .25, ink: 0 }); B.seg([-.4, 1.07, .2], [.4, 1.07, .2], .03, RIM); B.pop();
     B.pipe([[-.32, 3.45, .4], [-.36, 2.2, .36], [-.42, .4, .3]], .03, { c: 0x7a6a4e, ink: 0 }, 6); B.pipe([[.42, 5.0, .05], [.44, 3.6, .05], [.34, 3.4, .1]], .05, { c: 0xa09060, ink: 0 }, 6); for (let i = 0; i < 6; i++) B.cable([-.3 + i * .08, 3.45, .4], [.1 + i * .03, 3.05 - i * .08, .34], .25, .016, 0, 6);
     for (let i = 0; i < 9; i++) B.cable([-1.5 + i * .42, 7.2 + i * .1, .3], [-.35 + i * .09, 6.4 - (i % 4) * .5, .3], .3 + (i % 3) * .2, .018, .03, 7);
   } else { band(h * .3, .3); band(h * .55, .25); band(h * .8, .2); arm(h * .93, -.95, 1.0, .1); arm(h * .84, -.85, .95, .05); if (o.can) for (const s of [-1, 1]) { const g = cyl(.27, .27, .95, 10); g.translate(s * .6, h * .66, .05); B.add(g, { c: 0x8f8c76, t: 'metal', hull: 1, ink: .012, ang: 50 }); } for (let i = 0; i < 4; i++) B.cable([-.8 + i * .5, h * .9, .1], [-.2 + i * .12, h * .6, .25], .3, .02, .03, 5); }
@@ -80,7 +89,7 @@ export function pole(B, x, y, z, lean, h, o = {}) {
 }
 // an ordinary house up the street. s = side, X = front wall, d0..d1
 export function house(B, s, X, d0, d1, o = {}) {
-  const ye = o.ye ?? 3.55, yp = o.yp ?? 5.8, X2 = X + s * 7, m = (d0 + d1) / 2, w = { c: o.c || C.wall, t: 'siding' }, e = -s * .02, far = d0 > 32, pw = o.pw ?? .45, lo = Math.min(X, X2), hi = Math.max(X, X2);
+  const ye = o.ye ?? 3.55, yp = o.yp ?? 5.8, X2 = X + s * 7, m = (d0 + d1) / 2, w = { c: o.c || C.wall, t: 'siding' }, e = -s * .02, far = d0 > 32 || d1 < 0, pw = o.pw ?? .45, lo = Math.min(X, X2), hi = Math.max(X, X2);
   F(B, () => {
     B.box(d0, d1, 0, ye, lo, hi, w);
     const win = (a, b, y0, y1, pl = 'win') => { const x = X + e, p = s < 0 ? [[a, y0, x], [b, y0, x], [b, y1, x], [a, y1, x]] : [[b, y0, x], [a, y0, x], [a, y1, x], [b, y1, x]]; B.quad(...p, { pl, c: 0xfff4dc, e: pl === 'win' ? .85 : 0, ink: .014 }); }; (o.win || []).forEach(q => win(...q));
@@ -93,13 +102,13 @@ export function house(B, s, X, d0, d1, o = {}) {
   });
   gable(B, X, d0, d1, ye, yp, s, 7, { ov: .5, far });
   if (o.gut) B.pipe([[X - s * .1, ye - .1, -d0 + .06], [X - s * .1, .4, -d0 + .06]], .06, { c: C.tin, t: 'metal' }, 6);
-  if (o.ch) chimney(B, d0 + o.ch[0], d0 + o.ch[0] + .9, ye, yp + .55, X + s * o.ch[1] - .4, X + s * o.ch[1] + .4);
+  if (o.ch) chimney(B, d0 + o.ch[0], d0 + o.ch[0] + .7, ye, yp + (o.ch[2] ?? .5), X + s * o.ch[1] - .3, X + s * o.ch[1] + .3);
   if (o.ant) antenna(B, X + s * o.ant[0], yp - .3, -d0 - o.ant[1], 2, 2, .3, .06);
 }
 export function vending(B) {
-  B.push(4.92, .5, -10.9, -.78, 0, 0, 1.18); const W = .72, H = 2.42, D = .95; B.box(-W, W, 0, H, -D, 0, { c: 0xa23c2c, t: 'car', ink: .02 }); B.quad([-W + .01, .01, .006], [W - .01, .01, .006], [W - .01, H - .01, .006], [-W + .01, H - .01, .006], { pl: 'vending', c: 0xf4e6cc, ink: 0 });
+  B.push(4.22, .66, -9.95, -.8, 0, 0, 1.12); const W = .72, H = 2.42, D = .95; B.rbox(-W, W, 0, H, -D, 0, .03, { c: 0xb04432, t: 'car', ink: .02 }); B.box(-W + .05, W - .05, -.9, 0, -D, -.05, { c: 0x2a2f28, ink: 0 }); B.quad([-W + .01, .01, .006], [W - .01, .01, .006], [W - .01, H - .01, .006], [-W + .01, H - .01, .006], { pl: 'vending', c: 0xf4e6cc, ink: 0 });
   B.quad([-.67, .84, .012], [.47, .84, .012], [.47, 2.32, .012], [-.67, 2.32, .012], { pl: 'vending', uv: [.035, .358, .85, .965], c: 0xffffff, e: 1, ink: .014 }); B.cap([-W, H, -.45], [W, H, -.45], .95, .13, { drip: .8 }); B.pop();
-  const o = { c: C.tin, t: 'metal' }; B.pipe([[4.55, 2.85, -10.0], [4.95, 2.95, -10.0], [5.02, 2.8, -10.0], [5.02, .5, -10.0]], .085, o); B.pipe([[5.45, 4.5, -10.9], [5.2, 4.3, -10.9], [5.2, 3.3, -10.9], [5.42, 3.1, -10.9]], .06, o);
+  const o = { c: C.tin, t: 'metal' }; B.pipe([[5.45, 4.5, -10.9], [5.2, 4.3, -10.9], [5.2, 3.3, -10.9], [5.42, 3.1, -10.9]], .06, o);
 }
 export function rightHouse(B) {
   F(B, () => {
@@ -107,14 +116,32 @@ export function rightHouse(B) {
     B.quad([11.9, 4.72, 5.08], [3, 4.72, 5.08], [3, 6.6, 8.4], [11.9, 6.6, 8.4], { c: 0xffffff, t: 'roof' }); B.quad([3, 4.6, 5.08], [11.9, 4.6, 5.08], [11.9, 6.48, 8.4], [3, 6.48, 8.4], { c: 0x6f6649, t: 'planks' }); B.box(3, 11.95, 4.56, 4.76, 5.02, 5.1, { c: C.soffit, t: 'planks', ink: .018 });
     B.cap([3, 4.75, 5.16], [11.95, 4.75, 5.16], .3, .1, { drip: .6, lit: 1 }); B.seg([3, 4.85, 5.06], [11.95, 4.85, 5.06], .05, RIM, .02);
     // the air conditioner
-    B.box(8.95, 10.1, 3.12, 3.98, 4.98, 5.42, { c: C.trim, t: 'metal', ink: .018 }); B.quad([10.09, 3.13, 4.97], [8.96, 3.13, 4.97], [8.96, 3.97, 4.97], [10.09, 3.97, 4.97], { pl: 'fan', c: 0xece4cc, ink: 0 }); for (const d of [9.15, 9.9]) B.pipe([[d, 3.1, 5.05], [d, 2.95, 5.5]], .03, { c: C.dark, ink: 0 }, 5);
+    B.rbox(8.95, 10.1, 3.12, 3.98, 4.98, 5.42, .025, { c: C.trim, t: 'metal', ink: .018 }); B.quad([10.09, 3.13, 4.97], [8.96, 3.13, 4.97], [8.96, 3.97, 4.97], [10.09, 3.97, 4.97], { pl: 'fan', c: 0xece4cc, ink: 0 }); for (const d of [9.15, 9.9]) B.pipe([[d, 3.1, 5.05], [d, 2.95, 5.5]], .03, { c: C.dark, ink: 0 }, 5);
     B.pipe([[8.9, 3.4, 5.2], [8.75, 3.45, 5.2], [8.7, 3.7, 5.25], [8.7, 4.6, 5.3]], .05, { c: C.tin, t: 'metal' }); B.pipe([[9.2, 3.1, 5.4], [9.2, 1.2, 5.45]], .025, { c: 0x4b4636, ink: 0 }, 5);
   });
+}
+// the long low house on the right: gutter side to the street, two big windows
+function longHouse(B) {
+  F(B, () => {
+    B.box(17, 23.6, 0, 3.75, 5.2, 11, { c: 0x9a9276, t: 'siding' }); const q = (a, b, y0, y1, X) => B.quad([b, y0, X], [a, y0, X], [a, y1, X], [b, y1, X], { pl: 'win', c: 0xffffff, e: .9, ink: .016 }); q(17.5, 19.6, 1.35, 3.3, 5.18); q(20.4, 22.9, 1.35, 3.3, 5.18); B.quad([16.98, 1.5, 6], [16.98, 1.5, 7.4], [16.98, 3, 7.4], [16.98, 3, 6], { pl: 'win', c: 0xffffff, e: .9 });
+    B.quad([24, 3.72, 4.8], [16.6, 3.72, 4.8], [16.6, 5.7, 8.2], [24, 5.7, 8.2], { c: 0xffffff, t: 'roof', turn: 0 }); B.quad([16.6, 3.6, 4.8], [24, 3.6, 4.8], [24, 5.58, 8.2], [16.6, 5.58, 8.2], { c: C.soffit, t: 'planks' }); B.poly([[17, 3.7, 5.2], [17, 5.6, 8.2], [17, 3.7, 11]], { c: 0x9a9276, t: 'siding' }); B.box(16.6, 24, 3.56, 3.74, 4.74, 4.82, { c: C.soffit, t: 'planks', ink: .018 });
+    B.cap([16.6, 3.73, 4.9], [24, 3.73, 4.9], .32, .12, { drip: .7, lit: 1, step: .2 }); B.seg([16.6, 3.86, 4.78], [24, 3.86, 4.78], .06, RIM, .02); B.seg([16.55, 3.85, 4.85], [16.55, 5.75, 8.2], .05, RIM, .02);
+  });
+  for (let i = 0; i < 12; i++) icicle(B, 4.78, 3.58, -17 - i * .55, .1 + (i * 7 % 5) * .04); B.pipe([[5.1, 3.5, -16.9], [5.1, .4, -16.9]], .06, { c: C.tin, t: 'metal' }, 6); chimney(B, 22, 22.8, 4.2, 6.2, 5.9, 6.7); antenna(B, 6.2, 6.2, -22.6, 1.7, 1.9, .3, .05);
+}
+// what is behind you when you turn round: the same street going on, cheap
+export function behind(B) {
+  house(B, -1, -5.2, -9.5, -.2, { yp: 5.7, win: [[-8.8, -6.4, 1.4, 3], [-4.2, -1.8, 1.4, 3]], bulbs: 1.1, bs: 1.4, vent: .5 }); house(B, -1, -5.3, -20, -11, { yp: 5.9, garage: [-18.6, -13, 3], bulbs: 1.2, bs: 1.5 }); house(B, -1, -5.4, -32, -22, { win: [[-31, -28, 1.4, 3], [-26, -23.5, 1.4, 3]] });
+  house(B, 1, 5.4, -7.5, 1.6, { yp: 5.9, win: [[-6.6, -3.9, 1.4, 3], [-2.4, .4, 1.4, 3]], ant: [2, 2] }); house(B, 1, 5.3, -18, -9, { yp: 5.6, win: [[-17, -14, 1.4, 3], [-12.6, -10, 1.4, 3]], bulbs: 1.2, bs: 1.5 }); house(B, 1, 5.4, -30, -20, { win: [[-29, -26, 1.4, 3], [-24, -21.5, 1.4, 3]] });
+  pole(B, 3, 0, 5.5, .06, 8.8, { r: .24, can: 1, lamp: [5.2, 1.1, .05] }); pole(B, -3.7, 0, 22, .1, 8.6, { r: .24 }); car(B, -3.8, .05, 8, .04, 0x7b8a72, { far: 1, s: 1.12 }); car(B, 3.8, .05, 14, Math.PI, 0x8a6a34, { far: 1, s: 1.12 });
+  for (let i = 0; i < 4; i++) B.cable([2.3 + i * .5, 7.9, 5.5], [-4.2 + i * .4, 7.6, 22], 1.2 + i * .2, .03, .05, 9); 
+  B.push(0, 0, 44); B.box(-6, 5, 0, 5, 0, 6, { c: C.wall, t: 'siding' }); B.prism([[-6.5, 5], [5.5, 5], [-.5, 8.4]], -.3, 6, { c: 0x7d9a8e, t: 'paint' }); for (const x of [-4, 1.2]) B.quad([x + 2, 2, -.05], [x, 2, -.05], [x, 4, -.05], [x + 2, 4, -.05], { pl: 'win', c: 0xffffff, e: 1 }); B.pop();
 }
 export function wires(B, S) {
   // S: named points in the world
   const { a, b, p2, p3, p4, ch } = S, k = (p, x, y) => [p[0] + x, p[1] + y, p[2]];
   for (const [f, t, s] of [[a, ch, .7], [k(a, .2, -.05), k(ch, .1, -.1), 1.2], [k(a, .3, 0), [-6.2, 5.6, -10.4], 1.7], [k(a, .4, .1), [-7.4, 6.6, -14.6], 1.2], [k(a, .1, -.1), [-6.5, 6.6, -16.4], 1.9]]) B.cable(f, t, s, .03, .06, 18);
+  for (let i = 0; i < 3; i++) B.cable([2.3 + i * .5, 7.9, 5.5], [5 + i * .5, 8.4 + i * .1, -10.6], .8 + i * .2, .03, .05, 10);
   for (let i = 0; i < 7; i++) B.cable(k(a, i * .42, i * .12 - .1), k(p2, -.85 + (i % 4) * .55, -(i % 3) * .3), 1.1 + i * .22, .028, .07, 14);
   for (let i = 0; i < 3; i++) B.cable(k(b, -.4 * i, -.1 * i), [5.4 + i * .8, 6 + i * .3, -3], .5 + i * .3, .028, .04, 9);
   for (let i = 0; i < 6; i++) B.cable(k(p2, -.9 + i * .32, -(i % 2) * .5), i % 2 ? [-5.4, 5.6 - i * .15, -19 - i] : k(p3, -.8 + i * .3, 0), .8 + i * .2, .03, .06, 10);
@@ -122,14 +149,14 @@ export function wires(B, S) {
   for (let i = 0; i < 3; i++) B.cable(k(p3, -.6, -i * .4), [-5.2, 5 - i * .3, -36 - i * 6], 1.2, .035, .05, 8); B.cable(k(p2, .9, 0), [6.2, 5.6, -24], .7, .03, .04, 8); B.cable(k(p2, .7, -.4), [6.0, 5.2, -18], .8, .03, .04, 8);
 }
 export function things(B) {
-  block(B); car(B, -3.72, .06, -15.5, -.13, 0xb58a2c, { s: 1.24 }); car(B, 3.5, .1, -6.3, Math.PI - .2, 0xb5452f, { s: 1.12, rim: 1, dim: 0xffffff }); car(B, 3.75, .1, -19.6, Math.PI - .06, 0x8d8f76, { s: 1.12, wagon: 1, rim: 1 });
+  block(B); car(B, -3.72, .06, -15.5, -.13, 0xb8954a, { s: 1.24 }); car(B, 3.5, .1, -6.3, Math.PI - .2, 0xb5452f, { s: 1.12, rim: 1, dim: 0xffffff }); car(B, 3.75, .1, -19.6, Math.PI - .06, 0x8d8f76, { s: 1.12, wagon: 1, rim: 1 });
   car(B, -3.9, .05, -29, .05, 0x8a6a34, { far: 1, s: 1.1 }); car(B, -3.9, .05, -37, .02, 0x8c4a36, { far: 1, s: 1.1 }); car(B, 3.9, .05, -31, Math.PI, 0x8c3f30, { far: 1, s: 1.1 }); car(B, 3.8, .05, -46, Math.PI, 0x7c7c62, { far: 1, s: 1.1 });
   vending(B); rightHouse(B);
-  house(B, -1, -5.2, 14.6, 23.6, { ye: 4.0, yp: 6.1, garage: [15.3, 21.8, 3.35], pw: .25, bulbs: .62, vent: .55, gut: 1, ch: [1.8, 1.2], ant: [2.6, 3] });
+  house(B, -1, -5.2, 14.6, 23.6, { ye: 4.0, yp: 6.1, garage: [15.3, 21.8, 3.35], pw: .25, bulbs: .62, vent: .55, gut: 1, ch: [2.4, 1.1, .35], ant: [2.6, 3] });
   F(B, () => B.box(10.8, 14.2, 0, 3.1, -13, -7, { c: C.wall, t: 'siding' })); gable(B, -7, 10.8, 14.2, 3.1, 4.6, -1, 6, {});
   house(B, -1, -5.3, 24.4, 33, { yp: 5.9, win: [[25.2, 27.6, 1.5, 3]], bulbs: .8, vent: .5, ventlit: 1, porch: [28.4, 33], gut: 1, ant: [2, 3] });
   house(B, -1, -5.3, 34.5, 43, { yp: 5.6, win: [[35.3, 38, 1.4, 3], [39.6, 41.6, 1.4, 3]], bulbs: 1, vent: .5, ventlit: 1, bs: 1.5 }); house(B, -1, -5.4, 44.5, 53, { yp: 5.9, win: [[45.5, 48, 1.4, 3], [50, 52, 1.4, 3]], bulbs: 1.4, bs: 1.7, ant: [1, 3] }); house(B, -1, -5.5, 55, 64, { win: [[56, 59, 1.4, 3], [60, 63, 1.4, 3]] }); house(B, -1, -5.5, 67, 77, { win: [[68, 71, 1.4, 3], [73, 75, 1.4, 3]] });
-  house(B, 1, 5.3, 17, 23.2, { ye: 3.7, yp: 5.7, win: [[17.7, 19.4, 1.5, 3.2], [20.4, 22.2, 1.5, 3.2]], ch: [5.2, 1.6], gut: 1, camwin: [[5.6, 6.8, 1.6, 3]] }); house(B, 1, 5.0, 25, 33.5, { ye: 3.7, yp: 6.1, win: [[26.2, 31, 1.5, 3.2]], ant: [2.4, 0], gut: 1 });
+  longHouse(B); house(B, 1, 5.0, 25, 33.5, { ye: 3.7, yp: 6.1, win: [[26.2, 31, 1.5, 3.2]], ant: [2.4, 0], gut: 1 });
   house(B, 1, 5.3, 36, 45, { win: [[37, 40, 1.4, 3], [41, 43, 1.4, 3]], ant: [2, 3], bulbs: 1.2, bs: 1.4 }); house(B, 1, 5.3, 48, 57, { win: [[49, 52, 1.4, 3], [53, 55, 1.4, 3]] }); house(B, 1, 5.4, 60, 70, { win: [[61, 64, 1.4, 3], [66, 68, 1.4, 3]] });
   // the house at the end, looking down the street
   B.push(0, 0, -100, Math.PI / 2 * 0); B.box(-3.1, 2.3, 0, 4.4, -6, 0, { c: C.wall, t: 'siding' }); B.prism([[-3.6, 4.4], [2.8, 4.4], [-.4, 7.4]], -6, .3, { c: 0x7d9a8e, t: 'paint' }); for (const x of [-2.4, .4]) { B.quad([x, 2.5, .05], [x + 1.4, 2.5, .05], [x + 1.4, 4, .05], [x, 4, .05], { pl: 'win', c: 0xffffff, e: 1 }); B.quad([x - .1, .6, .05], [x + 1.5, .6, .05], [x + 1.5, 1.7, .05], [x - .1, 1.7, .05], { pl: 'win', c: 0xe0d0a0, e: 1 }); } B.pop();
@@ -137,5 +164,5 @@ export function things(B) {
   wires(B, { a: [2.7, 7.45, -10.4], b: [6, 8.6, -10.6], p2: [1.55, 8.3, -20.4], p3: [2.1, 8.0, -42], p4: [3.6, 7.8, -66], ch: [-6.3, 6.4, -9.8] });
   // ropes from the snowman to rail and cinder block, factory far away
   for (const o of [0, .05]) { B.cable([-4.83 + o, 1.98, -8.62], [-3.85 + o * .5, .72, -8.5], .05, .028, 0, 6, 0x4a2f20); } B.cable([-3.9, 1.5, -10.2], [-3.75, .74, -8.6], .02, .024, 0, 4, 0x4a2f20);
-  B.quad([-37, 7, -170], [15, 7, -170], [15, 42, -170], [-37, 42, -170], { pl: 'factory', cut: 1, c: 0x7d8a84, e: 1, ink: 0 }); B.box(-37, 15, -1, 7.2, -171, -170, { c: 0x1c2a26, e: 1, ink: 0 }); for (let i = 0; i < 9; i++) B.quad([-26 + i * 4.1, 3 + i * 7 % 3, -169.9], [-24.6 + i * 4.1, 3 + i * 7 % 3, -169.9], [-24.6 + i * 4.1, 4 + i * 7 % 3, -169.9], [-26 + i * 4.1, 4 + i * 7 % 3, -169.9], { c: 0xe0a63c, e: 1, ink: 0 });
+  B.quad([-43, 13, -170], [13, 13, -170], [13, 50, -170], [-43, 50, -170], { pl: 'factory', cut: 1, c: 0x86867c, e: 1, ink: 0 }); B.box(-48, 17, -1, 12.2, -171, -170, { c: 0x18231f, e: 1, ink: 0 }); for (const [a, b, h, n] of [[-40, -30, 20, 2], [-31, -22, 15, 3], [-23, -11, 17, 4], [-12, -3, 21, 3], [-4, 6, 16, 3], [5, 15, 13, 3]]) { B.box(a, b, -1, h, -169.5, -169, { c: 0x1d2a26, e: 1, ink: .06 }); for (let i = 0; i < n; i++) B.quad([a + 1 + i * 1.9, h - 2.4 - i % 2 * 2, -168.9], [a + 1.9 + i * 1.9, h - 2.4 - i % 2 * 2, -168.9], [a + 1.9 + i * 1.9, h - 1.4 - i % 2 * 2, -168.9], [a + 1 + i * 1.9, h - 1.4 - i % 2 * 2, -168.9], { c: 0xf0b040, e: 1, ink: 0 }); } for (let i = 0; i < 0; i++) B.quad([-26 + i * 4.1, 3 + i * 7 % 3, -169.9], [-24.6 + i * 4.1, 3 + i * 7 % 3, -169.9], [-24.6 + i * 4.1, 4 + i * 7 % 3, -169.9], [-26 + i * 4.1, 4 + i * 7 % 3, -169.9], { c: 0xe0a63c, e: 1, ink: 0 });
 }

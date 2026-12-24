@@ -15,7 +15,7 @@ class Tris {
     const g = new T.BufferGeometry(), A = (a, C, s, nm) => new T.BufferAttribute(new C(a), s, nm);
     g.setAttribute('position', A(this.p, Float32Array, 3)); g.setAttribute('normal', A(this.n.map(x => Math.round(x * 127)), Int8Array, 4, true));
     g.setAttribute('color', A(this.c, Uint8Array, 4, true)); g.setAttribute('uv', A(this.u, Float32Array, 2)); g.setAttribute('aK', A(this.k, Uint8Array, 4));
-    const m = new T.Mesh(g, mat); m.frustumCulled = false; return m;
+    const m = new T.Mesh(g, mat); g.computeBoundingSphere(); return m;
   }
 }
 export class Build {
@@ -29,7 +29,7 @@ export class Build {
     for (let i = 0; i < P.count; i++) {
       v.fromBufferAttribute(P, i); n.fromBufferAttribute(Q, i); let a = 0, b = 0;
       if (pl) { const r = o.uv || [0, 0, 1, 1]; a = (pl[0] + 1 + (pl[2] - 2) * (r[0] + (r[2] - r[0]) * UV.getX(i))) / 2048; b = (pl[1] + 1 + (pl[3] - 2) * (1 - r[1] - (r[3] - r[1]) * UV.getY(i))) / 2048; }
-      else if (o.snow) { if (o.keepUV) { a = UV.getX(i); b = UV.getY(i); } else { a = v.x * .8 + v.z; b = v.y * 1.2 + v.x * .4; } } else if (ly >= 0) { if (o.keepUV) { a = UV.getX(i) * o.keepUV[0] / sc + off; b = -UV.getY(i) * o.keepUV[1] / sc; } else { const f = i - i % 3; n.fromBufferAttribute(Q, f); const x = Math.abs(n.x), y = Math.abs(n.y), z = Math.abs(n.z); n.fromBufferAttribute(Q, i);
+      else if (o.snow) { if (o.keepUV) { a = UV.getX(i); b = UV.getY(i); } else { a = v.x * .6 + v.z * .22; b = v.y * 1.2 + v.x * .1; } } else if (ly >= 0) { if (o.keepUV) { a = UV.getX(i) * o.keepUV[0] / sc + off; b = -UV.getY(i) * o.keepUV[1] / sc; } else { const f = i - i % 3; n.fromBufferAttribute(Q, f); const x = Math.abs(n.x), y = Math.abs(n.y), z = Math.abs(n.z); n.fromBufferAttribute(Q, i);
         if (y > x && y > z) { a = v.z; b = v.x; } else if (x > z) { a = v.z; b = -v.y; } else { a = v.x; b = -v.y; } if (o.turn) [a, b] = [b, a]; a = a / sc + off; b = b / sc + (o.t === 'siding' ? 0 : off * 3.7); } }
       v.applyMatrix4(this.m); n.applyMatrix3(m3).normalize(); D.p.push(v.x, v.y, v.z); D.n.push(n.x, n.y, n.z, 0); D.c.push(c[0], c[1], c[2], 255); D.u.push(a, b); D.k.push(...K);
       if (o.hull) { this.hull.p.push(v.x, v.y, v.z); this.hull.n.push(Math.round(n.x * 127), Math.round(n.y * 127), Math.round(n.z * 127), 0); }
@@ -41,7 +41,7 @@ export class Build {
   // one ink stroke, cut into pieces that wobble a little
   seg(a, b, w = .014, col = INK, wob = .006, sway) {
     const A = new T.Vector3(...a).applyMatrix4(this.m), B = new T.Vector3(...b).applyMatrix4(this.m), len = A.distanceTo(B); if (len < .004) return this;
-    const k = wob ? Math.min(14, Math.max(1, Math.round(len / .45))) : 1, c = rgb(col); let q = null;
+    const k = wob ? Math.min(14, Math.max(1, Math.round(len / 1.1))) : 1, c = rgb(col); let q = null;
     for (let i = 0; i <= k; i++) { const p = A.clone().lerp(B, i / k), h = (s) => hash(p.x + s, p.y, p.z) - .5; if (i && i < k) p.add(v.set(h(1), h(2), h(3)).multiplyScalar(wob * 2)); const ww = w * (wob ? 1 + h(4) * .7 : 1), s = sway ? sway[0] + (sway[1] - sway[0]) * i / k : 0;
       if (q) { this.L.a.push(...q); this.L.b.push(p.x, p.y, p.z, ww); this.L.c.push(...c, 255); this.L.s.push(q.s, s); } q = [p.x, p.y, p.z, ww]; q.s = s; }
     return this;
@@ -51,8 +51,10 @@ export class Build {
   cable(a, b, sag = 1, w = .03, sw = .05, k = 14, col = INK) { const P = i => { const t = i / k; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t]; }, S = i => sw * 4 * (i / k) * (1 - i / k); for (let i = 0; i < k; i++) this.seg(P(i), P(i + 1), w, col, 0, [S(i), S(i + 1)]); return this; }
   // box from corner to corner in world axes
   box(x0, x1, y0, y1, z0, z1, o) { const g = new T.BoxGeometry(Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0)); g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); return this.add(g, o); }
+  // box with cut corners all round: soft shapes with one outline (hull) instead of twelve hard lines
+  rbox(x0, x1, y0, y1, z0, z1, b, o) { const s = new T.Shape(), a = x0 + b, c = x1 - b, d = y0 + b, e = y1 - b, q = b; s.moveTo(a, d - 0); s.lineTo(c, d); s.lineTo(c, e); s.lineTo(a, e); const g = new T.ExtrudeGeometry(s, { depth: z1 - z0 - 2 * b, bevelEnabled: true, bevelSize: q, bevelThickness: b, bevelSegments: 1 }); g.translate(0, 0, z0 + b); return this.add(g, { hull: 1, ang: 60, ...o }); }
   // closed prism: outline [[x,y]..] in the xy plane, pulled along z
-  prism(pts, z0, z1, o) { const s = new T.Shape(pts.map(p => new T.Vector2(...p))); const g = new T.ExtrudeGeometry(s, { depth: z1 - z0, bevelEnabled: false }); g.translate(0, 0, z0); return this.add(g, o); }
+  prism(pts, z0, z1, o) { const s = new T.Shape(pts.map(p => new T.Vector2(...p))); const g = new T.ExtrudeGeometry(s, o.bev ? { depth: z1 - z0 - 2 * o.bev, bevelEnabled: true, bevelSize: o.bev, bevelThickness: o.bev, bevelOffset: -o.bev, bevelSegments: 1 } : { depth: z1 - z0, bevelEnabled: false }); g.translate(0, 0, z0 + (o.bev || 0)); if (o.shape) o.shape(g); return this.add(g, o); }
   quad(a, b, c, d, o) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([...a, ...b, ...c, ...a, ...c, ...d]), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1]), 2)); g.computeVertexNormals(); return this.add(g, o); }
   poly(pts, o) { const p = []; for (let i = 1; i < pts.length - 1; i++) p.push(...pts[0], ...pts[i], ...pts[i + 1]); const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(p), 3)); g.computeVertexNormals(); return this.add(g, o); }
   // round bar through points
@@ -77,11 +79,12 @@ export class Build {
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(uv), 2)); g.setIndex(idx); g.computeVertexNormals(); const N = g.attributes.normal; for (let j = 0; j <= rings; j++) { const p = j * (seg + 1), q = p + seg; const nx = N.getX(p) + N.getX(q), ny = N.getY(p) + N.getY(q), nz = N.getZ(p) + N.getZ(q), l = Math.hypot(nx, ny, nz) || 1; N.setXYZ(p, nx / l, ny / l, nz / l); N.setXYZ(q, nx / l, ny / l, nz / l); }
     return this.add(g, { c: 0xcdc3a6, snow: 1, rim: 0, ink: 0, keepUV: [1, 1] });
   }
+  count() { return { solid: this.solid.p.length / 9 | 0, free: this.free.p.length / 9 | 0, cut: this.cut.p.length / 9 | 0, hull: this.hull.p.length / 9 | 0, lines: this.L.a.length / 2 }; }
   meshes(M) {
     const out = [this.solid.mesh(M.solid)]; if (this.free.p.length) { const m = this.free.mesh(M.solid); m.userData.noShadow = 1; out.push(m); } if (this.cut.p.length) out.push(this.cut.mesh(M.cut));
-    if (this.hull.p.length) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(this.hull.p), 3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(this.hull.n), 4, true)); const m = new T.Mesh(g, M.hull); m.frustumCulled = false; m.userData.noShadow = 1; out.push(m); }
+    if (this.hull.p.length) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(this.hull.p), 3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(this.hull.n), 4, true)); g.computeBoundingSphere(); const m = new T.Mesh(g, M.hull); m.userData.noShadow = 1; out.push(m); }
     if (this.L.a.length) { const g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('aA', new T.InstancedBufferAttribute(new Float32Array(this.L.a), 4)); g.setAttribute('aB', new T.InstancedBufferAttribute(new Float32Array(this.L.b), 4)); g.setAttribute('aC', new T.InstancedBufferAttribute(new Uint8Array(this.L.c), 4, true)); g.setAttribute('aS', new T.InstancedBufferAttribute(new Float32Array(this.L.s), 2));
-      g.instanceCount = this.L.a.length / 4; const m = new T.Mesh(g, M.line); m.frustumCulled = false; m.userData.noShadow = 1; m.renderOrder = 2; out.push(m); }
+      g.instanceCount = this.L.a.length / 4; const bb = new T.Box3(); for (let i = 0; i < this.L.a.length; i += 4) bb.expandByPoint(v.set(this.L.a[i], this.L.a[i + 1], this.L.a[i + 2])); g.boundingSphere = bb.getBoundingSphere(new T.Sphere()); g.boundingSphere.radius += 1; const m = new T.Mesh(g, M.line); m.userData.noShadow = 1; m.renderOrder = 2; out.push(m); }
     this.solid = this.free = this.cut = this.hull = this.L = null; return out;
   }
 }

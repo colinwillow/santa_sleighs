@@ -5,7 +5,7 @@ export const F = (B, f) => { B.push(0, 0, 0, Math.PI / 2); f(); B.pop(); };
 export const C = { wall: 0xa9a288, trim: 0xb7af94, dark: 0x6f6b55, soffit: 0x7f7555, conc: 0x9a917a, rust: 0x8d7458, tin: 0x9c977f, red: 0xa04330, brick: 0x8e4a38, amber: 0xf3b13a, tube: 0xfffbe0, cap: 0x3f5148 };
 export function bulb(B, x, y, z, i, s = 1, seg = 9) {
   const P = [[0, -.215], [.028, -.2], [.058, -.14], [.08, -.06], [.087, .01], [.076, .065], [.046, .11]].map(p => new T.Vector2(p[0] * s * .9, p[1] * s)), g = new T.LatheGeometry(P, seg), c = i % 2 ? 0xc8432f : 0xf5b335;
-  B.push(x, y, z); B.add(g, { c, e: 2, hull: 1, ink: 0 }); const k = new T.CylinderGeometry(.036 * s, .044 * s, .075 * s, seg); k.translate(0, .145 * s, 0); B.add(k, { free: 1, c: C.cap, hull: 1, ink: 0 });
+  B.push(x, y, z); B.add(g, { c, e: 2, hull: seg > 6 ? 1 : 0, ink: 0 }); if (seg < 7) { B.pop(); return; } const k = new T.CylinderGeometry(.036 * s, .044 * s, .075 * s, seg); k.translate(0, .145 * s, 0); B.add(k, { free: 1, c: C.cap, hull: 1, ink: 0 });
   if (s > .6) { const h = new T.PlaneGeometry(.016 * s, .085 * s); for (const a of [-.35, 1.2]) { const q = h.clone(); q.rotateZ(.12); q.translate(0, .02 * s, .087 * s); q.rotateY(a); B.add(q, { free: 1, c: i % 2 ? 0xf3a184 : 0xfff2b8, e: 1, ink: 0 }); } } B.pop();
 }
 export const icicle = (B, x, y, z, l) => { const g = new T.ConeGeometry(.014 + l * .05, l, 4); g.rotateX(Math.PI); g.translate(x, y - l / 2, z); B.add(g, { free: 1, c: 0x9adbcd, e: .75, ink: 0 }); };
@@ -40,7 +40,7 @@ export function porch(B) {
     B.quad([6.8, 2.45, -5.9], [6.8, 2.45, -6.75], [6.8, 3.8, -6.75], [6.8, 3.8, -5.9], { c: 0xc98a2a, e: 1, ink: 0 }); B.quad([8.35, 2.45, -6.75], [8.35, 2.45, -5.9], [8.35, 3.8, -5.9], [8.35, 3.8, -6.75], { c: 0xd89a30, e: 1, ink: 0 });
     B.box(6.8, 8.35, 2.38, 2.47, -6.7, -5.84, { c: 0x7c5a36, t: 'wood', e: .5 });
     const fr = { c: 0x86794f, t: 'paint' }; for (const x of [6.74, 7.17, 7.98, 8.33]) B.box(x, x + .045, 2.45, 3.8, -5.93, -5.88, fr); for (const y of [3.33]) B.box(6.8, 8.35, y, y + .04, -5.93, -5.885, fr); B.box(6.7, 8.45, 3.78, 3.83, -5.95, -5.82, fr); B.box(6.7, 8.45, 2.36, 2.46, -5.95, -5.8, fr);
-    B.quad([6.3, 3.8, -5.9], [8.9, 3.8, -5.9], [8.9, 3.8, -6.75], [6.3, 3.8, -6.75], { c: 0xd9952c, e: 1, ink: 0 }); B.quad([7.4, 2.58, -6.1], [7.8, 2.58, -6.1], [7.8, 2.95, -6.1], [7.4, 2.95, -6.1], { c: 0xa3c7b2, e: 1, ink: .008 });
+    B.quad([6.3, 3.8, -5.9], [8.9, 3.8, -5.9], [8.9, 3.8, -6.75], [6.3, 3.8, -6.75], { c: 0xd9952c, e: 1, ink: 0 }); B.quad([7.4, 2.58, -6.1], [7.8, 2.58, -6.1], [7.8, 2.95, -6.1], [7.4, 2.95, -6.1], { c: 0xb4d8c2, e: 2.4, ink: .008 });
     // curtains
     for (const [a, b, t] of [[6.84, 7.14, 1], [8.08, 8.33, -1]]) { const n = 5; for (let i = 0; i < n; i++) { const x = a + (b - a) * i / n, w = (b - a) / n, k = t * .09; B.quad([x - k, 2.5, -6.02 - .04 * (i % 2)], [x + w - k, 2.5, -6.02 - .04 * (1 - i % 2)], [x + w, 3.7, -6.02 - .04 * (1 - i % 2)], [x, 3.7, -6.02 - .04 * (i % 2)], { c: i % 2 ? 0xe39f2c : 0xf6bd49, e: 1, ink: i % 2 ? .006 : 0, lc: 0x8a5a1c }); } }
     B.box(7.33, 7.95, 2.48, 3.02, -6.6, -6.12, { c: 0x6b5a36, t: 'paint', e: .55 }); B.quad([7.34, 2.49, -6.11], [7.94, 2.49, -6.11], [7.94, 3.01, -6.11], [7.34, 3.01, -6.11], { pl: 'tv', c: 0xffffff, e: .9, ink: .014 });
@@ -72,7 +72,8 @@ export function porch(B) {
     const P = { c: C.tin, t: 'metal', gloss: 1 }; B.pipe([[5.13, 3.75, -4.63], [5.13, 1.05, -4.63], [5.13, .86, -4.6], [5.45, .84, -4.56]], .058, P); B.pipe([[5.29, 3.3, -4.6], [5.29, 1.72, -4.6], [5.2, 1.6, -4.5], [5.2, .45, -4.5]], .055, P); B.pipe([[5.2, 3.42, -4.6], [5.98, 3.5, -4.6]], .062, P);
     for (const [d, y, X] of [[5.13, 2.3, -4.63], [5.29, 2.35, -4.6], [5.13, 1.3, -4.63]]) { const g = new T.CylinderGeometry(.078, .078, .11, 10); g.translate(d, y, X); B.add(g, { c: C.tin, t: 'metal', hull: 1, ink: .01, ang: 50 }); }
     for (const y of [.86, 1.24]) { B.pipe([[5.2, y, -4.5], [5.22, y, -4.41], [5.4, y, -4.4]], .05, { c: C.rust, t: 'metal' }); }
-    B.box(5.36, 5.82, .72, 1.46, -4.6, -4.2, { c: C.conc, t: 'metal', ink: .018 }); for (const [a, b] of [[5.4, -4.56], [5.72, -4.28], [5.4, -4.28]]) B.box(a, a + .07, .3, .74, b, b + .07, { c: C.rust, t: 'metal' });
+    for (const y of [.86, 1.24]) for (const [d, r] of [[5.3, .085], [5.345, .068]]) { const g = new T.CylinderGeometry(r, r, .035, 10); g.rotateZ(Math.PI / 2); g.translate(d, y, -4.4); B.add(g, { c: C.tin, t: 'metal', hull: 1, ink: .01, ang: 50 }); }
+    B.rbox(5.36, 5.82, .72, 1.46, -4.6, -4.2, .03, { c: C.conc, t: 'metal', ink: .018 }); for (const [a, b] of [[5.4, -4.56], [5.72, -4.28], [5.4, -4.28]]) B.box(a, a + .07, .3, .74, b, b + .07, { c: C.rust, t: 'metal' });
     B.cap([5.38, 1.45, -4.4], [5.8, 1.45, -4.4], .42, .14, { drip: .8 });
     B.box(5.46, 5.57, 1.16, 1.3, -4.21, -4.18, { c: C.rust, t: 'metal', ink: .01 }); B.box(5.68, 5.77, 1.1, 1.26, -4.21, -4.17, { c: C.trim, t: 'metal', ink: .01 });
   });
