@@ -135,13 +135,48 @@ setTimeout(() => { const row = document.querySelector('#perf .prow'); if (!row) 
   const fb = document.createElement('button'), fl = () => fb.textContent = 'GROUND FIELD ' + (GU.uGFx.value ? 'EXACT' : 'HW');   /* (build 493) A/B: the old hardware-filtered field + screen derivatives */ fl();
   fb.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); GU.uGFx.value = GU.uGFx.value ? 0 : 1; fl(); }); row.appendChild(fb); }, 0);
 function gvarSet(on) { GVAR.on = on; GU.uGV.value = on ? 1 : 0; try { localStorage.setItem('santa.gvar', on ? '1' : '0'); } catch (e) {} if (gvarSet.lbl) gvarSet.lbl(); if (typeof gscatSync === 'function') gscatSync(); }
-ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const CITY0 = HOMEW ? new THREE.Group() : scene;
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; CITY0.add(ground);
 /* (his, 737: "this big light spot... making it render rough and flat" -- a flat lighter rectangle on the road, straight edges across the curve) the hub
    avenues lie 2 cm above this ground plane: at street distances a phone's depth buffer can't hold them apart and the plain ground showed THROUGH the
    road in triangle-shaped patches. The ground is now drawn pushed back in depth (polygon offset), so anything lying on it -- roads, decals, pads -- wins */
 for (const m of [].concat(ground.material)) { m.polygonOffset = true; m.polygonOffsetFactor = 2; m.polygonOffsetUnits = 4; }
 
 const STATIC = []; // unbreakable boxes {min, max} (+ surf: what her feet hear on its top, build 807 -- 05_props surfAt)
+/* NEAR BOXES (speed, Dec 24, vehicles worker): every "is there something solid here" used to walk through the whole of STATIC, and a street has thousands of boxes: a third to a half of a
+   frame. Now the boxes lie in 2 m squares by x and z and a question looks only at its own squares.
+     sgAt(x, z)              the boxes that can hold a point of that column    sgBox(x0, z0, x1, z1)   those that can touch that area
+   Both give a list in STATIC's own order that holds every box that could match (and a few more): the caller tests min / max as before, so the answer is the same, first hit included.
+   STATIC stays an ordinary list: push and splice are caught here. Whoever rewrites it by hand (STATIC[i] = ..., STATIC.length = ...) calls sgDirty(); whoever shifts a box sideways in place
+   calls sgMoved(box) (up and down needs nothing: heights are always read live). sgSweep looks once a frame for boxes moved without a word; .5 m of slack lies round each box.
+   Switch: perf PERFORMANCE "NEAR BOXES", santa.grid = OFF: every question gets the whole STATIC again. JAX.grid.SGRID.chk = 1: every live question is also asked the old way and differences counted (SGRID.bad). */
+const SGRID = { on: (() => { try { return localStorage.getItem('santa.grid') !== 'OFF'; } catch (e) { return true; } })(), c: 2, pad: .5, wide: 144, cells: new Map(), rec: new Map(), dup: new Set(), big: [], bigB: [], bigV: 0, dirty: true, n: 0, seq: 0, st: 0, ring: [], ri: 0, chk: 0, asked: 0, bad: 0, why: [], built: 0, moved: 0 };
+for (let i = 0; i < 16; i++) SGRID.ring.push([]);
+const sgKey = (i, k) => (i & 0xffff) << 16 | (k & 0xffff);
+function sgPut(r) { const b = r.b, p = SGRID.pad, c = SGRID.c; r.x0 = b.min.x - p; r.x1 = b.max.x + p; r.z0 = b.min.z - p; r.z1 = b.max.z + p; const i0 = Math.floor(r.x0 / c), i1 = Math.floor(r.x1 / c), k0 = Math.floor(r.z0 / c), k1 = Math.floor(r.z1 / c), n = (i1 - i0 + 1) * (k1 - k0 + 1);
+  if (!(n <= SGRID.wide)) { r.L = null; SGRID.big.push(r); SGRID.bigV++; return; }
+  r.L = []; for (let i = i0; i <= i1; i++) for (let k = k0; k <= k1; k++) { const K = sgKey(i, k); let C = SGRID.cells.get(K); if (!C) SGRID.cells.set(K, C = { L: [], A: null, v: 0 }); C.L.push(r); C.A = null; r.L.push(C); } }
+function sgOut(r) { if (r.L) for (const C of r.L) { const i = C.L.indexOf(r); if (i >= 0) C.L.splice(i, 1); C.A = null; } else { const i = SGRID.big.indexOf(r); if (i >= 0) SGRID.big.splice(i, 1); SGRID.bigV++; } }
+function sgAdd(b) { if (SGRID.rec.has(b)) { SGRID.dirty = true; return; } const r = { b, q: ++SGRID.seq, s: 0, x0: 0, x1: 0, z0: 0, z1: 0, L: null }; SGRID.rec.set(b, r); sgPut(r); }
+function sgDel(b) { const r = SGRID.rec.get(b); if (!r || SGRID.dup.has(b)) { SGRID.dirty = true; return; } SGRID.rec.delete(b); sgOut(r); }
+function sgDirty() { SGRID.dirty = true; }
+function sgMoved(b) { if (SGRID.dirty) return; const r = SGRID.rec.get(b); if (!r) return; const m = b.min, M = b.max; if (m.x >= r.x0 && m.z >= r.z0 && M.x <= r.x1 && M.z <= r.z1) return; if (SGRID.dup.has(b)) { SGRID.dirty = true; return; } sgOut(r); sgPut(r); }
+function sgBuild() { SGRID.cells.clear(); SGRID.rec.clear(); SGRID.dup.clear(); SGRID.big.length = 0; SGRID.bigV++; SGRID.seq = 0; for (const b of STATIC) { const had = SGRID.rec.has(b), r = { b, q: ++SGRID.seq, s: 0, x0: 0, x1: 0, z0: 0, z1: 0, L: null }; if (had) SGRID.dup.add(b); else SGRID.rec.set(b, r); sgPut(r); } SGRID.n = STATIC.length; SGRID.dirty = false; SGRID.built++; }
+const sgRead = () => { if (SGRID.dirty || SGRID.n !== STATIC.length) sgBuild(); };
+const sgOrder = (a, b) => a.q - b.q;
+function sgAt(x, z) { if (!SGRID.on) return STATIC; if (SGRID.dirty || SGRID.n !== STATIC.length) sgBuild(); const C = SGRID.cells.get(sgKey(Math.floor(x / SGRID.c), Math.floor(z / SGRID.c))); let A;
+  if (!C) { if (SGRID.bigB.v !== SGRID.bigV) { SGRID.bigB = SGRID.big.slice().sort(sgOrder).map(r => r.b); SGRID.bigB.v = SGRID.bigV; } A = SGRID.bigB; } else { if (!C.A || C.v !== SGRID.bigV) { C.A = C.L.concat(SGRID.big).sort(sgOrder).map(r => r.b); C.v = SGRID.bigV; } A = C.A; } if (SGRID.chk) sgCheck(A, x, z, x, z); return A; }
+function sgBox(x0, z0, x1, z1) { if (!SGRID.on) return STATIC; const c = SGRID.c, i0 = Math.floor(x0 / c), i1 = Math.floor(x1 / c), k0 = Math.floor(z0 / c), k1 = Math.floor(z1 / c); if (i0 === i1 && k0 === k1) { if (!SGRID.chk) return sgAt(x0, z0); } if (!((i1 - i0 + 1) * (k1 - k0 + 1) <= 900)) return STATIC;
+  sgRead(); const A = SGRID.ring[SGRID.ri = SGRID.ri + 1 & 15], s = ++SGRID.st; A.length = 0; let last = 0, up = true; for (let i = i0; i <= i1; i++) for (let k = k0; k <= k1; k++) { const C = SGRID.cells.get(sgKey(i, k)); if (C) for (const r of C.L) if (r.s !== s) { r.s = s; A.push(r); if (r.q < last) up = false; last = r.q; } } for (const r of SGRID.big) { A.push(r); if (r.q < last) up = false; last = r.q; }
+  if (!up) A.sort(sgOrder); for (let i = 0; i < A.length; i++) A[i] = A[i].b; if (SGRID.chk) sgCheck(A, x0, z0, x1, z1); return A; }
+/* the old way beside the new: the boxes of the whole list that touch this place, and the same out of the short list, one by one */
+function sgCheck(A, x0, z0, x1, z1) { SGRID.asked++; const t = b => b.max.x >= x0 && b.min.x <= x1 && b.max.z >= z0 && b.min.z <= z1, a = A.filter(t), o = STATIC.filter(t); if (a.length === o.length && a.every((b, i) => b === o[i])) return; SGRID.bad++; if (SGRID.why.length < 8) SGRID.why.push([x0, z0, x1, z1, a.length, o.length, String(new Error().stack).split('\n').slice(2, 6).map(l => l.trim().split(' ')[1]).join(' < ')]); }
+/* once a frame */
+function sgSweep() { if (!SGRID.on) return; sgRead(); let m = null; for (const r of SGRID.rec.values()) { const a = r.b.min, b = r.b.max; if (a.x < r.x0 || a.z < r.z0 || b.x > r.x1 || b.z > r.z1) (m || (m = [])).push(r.b); } if (m) { SGRID.moved += m.length; m.forEach(sgMoved); } }
+Object.defineProperty(STATIC, 'push', { value(...L) { const ok = !SGRID.dirty && SGRID.n === this.length; for (const b of L) { Array.prototype.push.call(this, b); if (ok && !SGRID.dirty) sgAdd(b); } if (ok) SGRID.n = this.length; return this.length; } });
+Object.defineProperty(STATIC, 'splice', { value(...a) { const ok = !SGRID.dirty && SGRID.n === this.length, out = Array.prototype.splice.apply(this, a); if (ok && a.length <= 2) { for (const b of out) if (!SGRID.dirty) sgDel(b); SGRID.n = this.length; } else SGRID.dirty = true; return out; } });
+setTimeout(() => { update = (f => function () { sgSweep(); return f.apply(this, arguments); })(update); if (window.JAX) window.JAX.grid = { SG: SGRID, STATIC, sgAt, sgBox, overlaps, groundUnder, solidAt, floorBelow, smcCast, wxTop, surfAt, barrels, on: v => { SGRID.on = !!v; sgDirty(); } }; if (typeof perfRow !== 'function') return;
+  const b = document.createElement('button'), l = () => b.textContent = 'NEAR BOXES: ' + (SGRID.on ? 'ON (walls and floors: only the boxes near the question)' : 'OFF (the old way: all boxes, every time)'); l(); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); SGRID.on = !SGRID.on; sgDirty(); l(); try { localStorage.setItem('santa.grid', SGRID.on ? 'ON' : 'OFF'); } catch (er) {} }); perfRow('PERFORMANCE', b); }, 0);
 const SURFM = []; // (build 807) the street meshes her step probe ray-casts (road = asphalt, sidewalk / kerb = concrete)
 const concreteTex = canvasTex(256, 256, (g, w, h) => {
   g.fillStyle = '#8d8a83'; g.fillRect(0, 0, w, h);
@@ -149,7 +184,8 @@ const concreteTex = canvasTex(256, 256, (g, w, h) => {
   g.strokeStyle = 'rgba(40,36,30,.35)'; g.lineWidth = 3; g.strokeRect(1, 1, w - 2, h - 2);
 });
 concreteTex.wrapS = concreteTex.wrapT = THREE.RepeatWrapping;
-const staticGroup = new THREE.Group(); scene.add(staticGroup);
+const staticGroup = new THREE.Group(); CITY0.add(staticGroup);
+/* what the old city puts into the world while the game loads goes nowhere in ours */
 let CUR = null; // the chunk being generated: everything made while it is set belongs to it and unloads with it
 function addStatic(cx, cy, cz, sx, sy, sz, color = 0xb0aaa0, kind = 'stone') {
   /* (build 533, his: "these untextured blocks... no accent stuff, no painted stuff, no tinting, no smudges") the unbreakable STATIC pieces (boulders, parkour pillars,
@@ -167,7 +203,7 @@ function addStatic(cx, cy, cz, sx, sy, sz, color = 0xb0aaa0, kind = 'stone') {
 // is authored now -- a centre dais under the arrival platform, four avenues (the plus), a loop road between the arms. HUB holds its numbers.
 const HUB = { x: 0, z: 0, R: 10.5, ave: 110, aveIn: 11, loopR: 55, pads: 13.5, pull: 10 }; // (build 619) pull: the N + E arms come 10 m in (the plaza's edge -> an arm ~34 m, like the Gate's)
 // SLICE 1, THE ARCH GATE (slice_arch.js, built from kit.js): its skin is merged meshes, its colliders plain boxes in STATIC (no mesh)
-const SL = buildSlice(); scene.add(SL.group);
+const SL = buildSlice(); CITY0.add(SL.group);
 SL.hubPads = [];
 { const T = SL.tick; SL.tick = (t, dt) => { T(t, dt); for (const g of SL.hubPads) kitTick(g, t, dt); padInst(); slMirror(); }; }
 /* (optimization pass) THE GATE'S PROPS AS INSTANCES: the slice's live pieces (8 crates, 2 stacks, 2 tanks, 6 banners, 3 lanterns, 2 vents, 2 glass pipes)
@@ -221,7 +257,7 @@ const ROOFP = { tip: null };
   add(new THREE.CylinderGeometry(.01, .01, .6, 4), met, .9, 2.5, -.9);
   ROOFP.tip = add(new THREE.SphereGeometry(.05, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, .5, 2.2), toneMapped: false }), .9, 2.82, -.9);
   add(new THREE.BoxGeometry(.4, .2, .4), yel, .9, .1, -.9);
-  scene.add(G); }
+  CITY0.add(G); }
 // PIPES & CONDUITS (build 89, his sheet images/reference/pj_pipes.png, NEON TECH style): a pipe RUN is a list of points; straight legs with
 // rounded elbows (one TubeGeometry along a path), gold collars at every joint and every ~1.2 m, a magenta glow window along each straight
 // leg (on the side away from the wall), dark wall brackets, and a REACTOR CANISTER where it starts. Merged per material: 4 draws a run.
@@ -263,7 +299,7 @@ const PIPEMAT = { body: new THREE.MeshStandardMaterial({ color: 0x6a3f8c, roughn
   const clean = l => l.map(g => { for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k); return g; });
   for (const [l, m] of [[grey, new THREE.MeshStandardMaterial({ color: 0x8a8696, roughness: .55, metalness: .25 })], [yel, PIPEMAT.gold]]) { const me = new THREE.Mesh(mergeGeometries(clean(l)), m); me.castShadow = me.receiveShadow = true; scene.add(me); } }
 // the tower's conduit: from a reactor canister on the ground at its right side, up the +x face, across, and into the roof band
-scene.add(pipeRun([[2.45, 1.1, -21.75 + SLICE.dz], [2.45, 1.9, -21.75 + SLICE.dz], [1.72, 1.9, -21.75 + SLICE.dz], [1.72, 6.5, -21.75 + SLICE.dz], [1.72, 6.5, -23.2 + SLICE.dz], [1.72, 7.35, -23.2 + SLICE.dz], [1.45, 7.35, -23.2 + SLICE.dz]],
+CITY0.add(pipeRun([[2.45, 1.1, -21.75 + SLICE.dz], [2.45, 1.9, -21.75 + SLICE.dz], [1.72, 1.9, -21.75 + SLICE.dz], [1.72, 6.5, -21.75 + SLICE.dz], [1.72, 6.5, -23.2 + SLICE.dz], [1.72, 7.35, -23.2 + SLICE.dz], [1.45, 7.35, -23.2 + SLICE.dz]],
   { r: .14, out: new THREE.Vector3(1, 0, 0), wall: new THREE.Vector3(-1, 0, 0), gap: .22, can: [2.45, 0, -21.75 + SLICE.dz] }));
 for (const c of SL.colliders) STATIC.push({ min: new THREE.Vector3(c[0], c[1], c[2]), max: new THREE.Vector3(c[3], c[4], c[5]), m: null, surf: c[6] }); /* (build 807) the kit piece's surface */
 // LOOT CRATES (build 116, his: "crates that don't break... they look like they'd break -- loot boxes, power-ups"): every kit crate / crate stack in the
@@ -466,7 +502,7 @@ function streetMeshes(acc, w, cx = 0, cz = 0) { const M = streetMats(w), out = [
   if (acc.pjPost && acc.pjPost.length) { const geo = mergeGeometries(acc.pjPost); geo.translate(-cx, 0, -cz); geo.computeBoundingSphere(); fmOut(() => { const m = fmGeoMesh(geo, 6, [.34, .32, .42], 'metal'); m.position.set(cx, 0, cz); if (m.isInstancedMesh) m.computeBoundingSphere(); return m; }); }   /* (1538) the lamp POLES: the pillar style (a collar every 2 m), dark metal */   /* (1530) the skyway pillars: the city's pillar style (a collar every 2 m); not a lay-in layer (no material swap) */
   for (const R of acc.lampRec || []) { const T = byK[R.tk], G = byK.glow; if (!T || !T.m) continue; const rg = [[T.m, T.off[R.ti], T.off[R.ti + 1] - T.off[R.ti]]]; if (G && G.m) rg.push([G.m, G.off[R.gi], G.off[R.gi + 1] - G.off[R.gi]]); slampAdd({ a: R.a, b: R.b, ranges: rg, obj: T.m }); }   /* (1297) SLAMP */
   return out; }
-function streetBuild(S) { const G = new THREE.Group(); G.name = 'street_' + S.id; for (const m of streetMeshes(streetGeo(S, {}), S.road)) G.add(m); scene.add(G); return G; }
+function streetBuild(S) { const G = new THREE.Group(); G.name = 'street_' + S.id; for (const m of streetMeshes(streetGeo(S, {}), S.road)) G.add(m); CITY0.add(G); return G; }
 // THE STREET KIT (build 163, his: "where two streets come together it's a cluster -- design a street kit: T joint, + joint, curves... every spot is
 // one of a few designed pieces, so it works perfectly"). The city street grid runs on the CHUNK EDGES; its NODES are the chunk corners. Each node
 // reads which of its 4 arms exist (N S E W) and lays exactly one KIT piece for that mask -- CAP (1 arm), STRAIGHT (2 opposite), CORNER (2 adjacent),
@@ -1063,7 +1099,7 @@ const REB = { delay: 6, rate: 22, fall: .45, height: .3 }; /* (build 456, his: '
 
 function staticTopAt(x, z) { // top of an unbreakable box under (x, z), else 0
   let top = 0;
-  for (const b of STATIC) if (x > b.min.x && x < b.max.x && z > b.min.z && z < b.max.z) top = Math.max(top, b.max.y);
+  for (const b of sgAt(x, z)) if (x > b.min.x && x < b.max.x && z > b.min.z && z < b.max.z) top = Math.max(top, b.max.y);
   return top;
 }
 function addCell(i, j, k, color, sid, fam = 'base') {
@@ -1258,6 +1294,7 @@ function buildLevel() {
   ORIG.clear(); SIDHIT.clear(); rebuildQ.clear(); inFlight.clear(); rain.length = 0; recording = true;
   for (const b of barrels) scene.remove(b.m); barrels.length = 0;
   for (const ch of [...chunks.values()]) unloadChunk(ch); chunks.clear();
+  if (HOMEW) { recording = false; if (!buildLevel.n) { buildLevel.n = 1; STATIC.length = 0; SL.pads.length = 0; } for (const G of [...golems]) removeGolem(G); cellsDirty(); return; }
   // (build 607) the old sandbox's toys (the brick house, the collapse tower, the tunnel wall, the crate stacks, the stone bridge, the office block,
   // the keep, the pillar row) are retired: THE PLUS's centre. THE DAIS: a 1 m disc of breakable cells (HUB.R) under the arrival platform -- a tiled top
   // with a gold rim, carried on a stone ring (hollow inside: blast through the floor and you drop half a metre), a half-metre step at each avenue's mouth
@@ -1305,7 +1342,7 @@ function rng(cx, cz, salt = 0) { // mulberry32 seeded by the chunk
 }
 const pickOf = (R, arr) => arr[Math.floor(R() * arr.length)];
 const between = (R, a, b) => a + R() * (b - a);
-function updateChunks() {
+function updateChunks() { if (HOMEW) return;
   if ((updateChunks.t = (updateChunks.t || 0) + 1) % 30 === 0) hubDeps();   /* (build 613) the hub's pads / crown follow their cells (a regrow brings them back) */
   const P = player, cs = CH.size;
   const pcx = Math.round(P.pos.x / cs), pcz = Math.round(P.pos.z / cs);
@@ -1488,12 +1525,12 @@ function gscatTarget() { return !(GVAR.on && GPAINT.on) ? 0 : GSCAT.mode === 'AU
 /* (build 534) AUTO, called from RES AUTO's controller: shed a step of scatter before the resolution drops (true = handled); grow back only once the resolution is full */
 function gscatShed() { if (GSCAT.mode !== 'AUTO' || GSCAT.autoK <= 0 || !(GVAR.on && GPAINT.on)) return false; GSCAT.autoK = Math.max(0, +(GSCAT.autoK - .25).toFixed(2)); return true; }
 function gscatGrow() { if (GSCAT.mode === 'AUTO' && GSCAT.autoK < 1) GSCAT.autoK = Math.min(1, +(GSCAT.autoK + .25).toFixed(2)); }
-setInterval(() => { if (!GSCAT.mk || typeof player === 'undefined') return; const tg = gscatTarget(); GSCAT.den += (tg - GSCAT.den) * .06;   /* ~1.5 s to settle: the ground breathes */
+if (!HOMEW) setInterval(() => { if (!GSCAT.mk || typeof player === 'undefined') return; const tg = gscatTarget(); GSCAT.den += (tg - GSCAT.den) * .06;   /* ~1.5 s to settle: the ground breathes */
   if (Math.abs(tg - GSCAT.den) < .002) GSCAT.den = tg; GSCAT.U.uGsD.value = GSCAT.den * 1.05; GSCAT.U.uGsP.value.copy(player.pos); GSCAT.U.uGsR.value = GSCAT.R;
   const vis = GSCAT.den > .004 && ground.visible; for (const k of ['peb', 'scrap', 'tuft']) GSCAT[k].visible = vis; if (gscatSet.lbl) gscatSet.lbl(); }, 50);
 function gscatSet(m) { GSCAT.mode = m; try { localStorage.setItem('santa.gscat2', String(m)); } catch (e) {} if (gscatSet.lbl) gscatSet.lbl(); }
 setTimeout(() => { const row = document.querySelector('#perf .prow'); if (!row) return; const b = document.createElement('button');
   gscatSet.lbl = () => { const t = 'GROUND SCATTER ' + (GSCAT.mode === 'AUTO' ? 'AUTO ' + Math.round(GSCAT.autoK * 100) + '%' : GSCAT.mode ? Math.round(GSCAT.mode * 100) + '%' : 'OFF'); if (b.textContent !== t) b.textContent = t; }; gscatSet.lbl();
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); const M = GSCAT.modes; gscatSet(M[(M.indexOf(GSCAT.mode) + 1) % M.length]); }); row.appendChild(b); }, 0);
-setInterval(() => { if (!GVAR.on || !GPAINT.on || typeof player === 'undefined' || !ground.visible) return; const P = player.pos; if (Math.abs(P.y) > 40) return;
+if (!HOMEW) setInterval(() => { if (!GVAR.on || !GPAINT.on || typeof player === 'undefined' || !ground.visible) return; const P = player.pos; if (Math.abs(P.y) > 40) return;
   if (!GSCAT.at || Math.hypot(P.x - GSCAT.at[0], P.z - GSCAT.at[1]) > 4) { gscatSync(); gscatBuild(P.x, P.z); } }, 250);

@@ -1,6 +1,6 @@
 // (the heat hunt, Colin Dec 6) GOLEMS SLEEP FAR: a golem more than GSL.far m from her ticks every GSL.every-th frame with the time banked (its own dt: the walk,
 // the waddle, the timers keep their pace); near: every frame, unchanged. The list is no longer copied every frame. Perf PERFORMANCE: GOLEM SLEEP.
-const GSL = { on: true, far: 70, every: 4 }; try { if (localStorage.getItem('santa.gsleep') === '0') GSL.on = false; } catch (e) {}
+const GSL = { on: true, far: 30, every: 3 }; try { if (localStorage.getItem('santa.gsleep') === '0') GSL.on = false; } catch (e) {}
 // (1397, his long jet / bike run: "the minimap behind me is full of enemy arrows -- every area I pass leaves its enemies") LEFT-BEHIND ENEMIES GO DORMANT.
 // Measured headless, a 160 s straight run: golems 34 -> 66, the ones > 150 m behind her 0 -> 23 and climbing, walkers 0 -> 9, golem CPU x3 -- the chunks and
 // their hives unload, but what a hive had SENT OUT stayed, every one still thinking (walkers never slept: GSL skips them). Now, every DORM.ms:
@@ -9,22 +9,24 @@ const GSL = { on: true, far: 70, every: 4 }; try { if (localStorage.getItem('san
 //    destroyed hub / base stays destroyed (HIVE.mem) -- so no endless spawns, no pile-up. Anything else (placed, chunk-made, bosses) is never removed here.
 // (1399) wasps, flyers, Kasa and the robot bosses freeze past DORM.r too (state kept, never removed).
 // Perf PERFORMANCE: LEFT-BEHIND ENEMIES DORMANT ON / OFF (santa.dorm); OFF = the old path (all of them run, forever).
-const DORM = { on: (() => { try { return localStorage.getItem('santa.dorm') !== '0'; } catch (e) { return true; } })(), r: 125, far: 190, ms: 500, frozen: 0, gone: 0 };
+const DORM = { on: (() => { try { return localStorage.getItem('santa.dorm') !== '0'; } catch (e) { return true; } })(), r: 60, far: 190, ms: 500, frozen: 0, gone: 0 };
 setInterval(() => { try { if (selecting || typeof player === 'undefined' || !player) return; const P = player.pos; let fz = 0; const drop = [];
   for (const G of golems) { if ((!G.alive || !G.pos)) { G.dorm = false; continue; }
-    const d = Math.hypot(P.x - G.pos.x, P.z - G.pos.z); G.dorm = DORM.on && d > DORM.r; if (G.dorm) fz++;
+    const d = Math.hypot(P.x - G.pos.x, P.z - G.pos.z); G.dorm = DORM.on && d > DORM.r && !(G.drop > 0); if (G.dorm) fz++;
      /* (1399) wasps / flyers / Kasa / robot bosses: frozen past DORM.r too (their own loops, 04 / 04b), NEVER let go */
     if (DORM.on && d > DORM.far && G.hiveHome !== undefined && G.hiveHome !== null) drop.push(G); }
   for (const G of drop) { try { removeGolem(G); DORM.gone++; } catch (e) {} } DORM.frozen = fz - drop.length; } catch (e) { console.warn('[dorm]', e); } }, DORM.ms);
 setTimeout(() => { if (window.JAX) window.JAX.DORM = DORM; if (typeof perfRow !== 'function') return; const b = document.createElement('button'), lb = () => b.textContent = 'LEFT-BEHIND ENEMIES DORMANT: ' + (DORM.on ? 'ON (> ' + DORM.r + ' m frozen: ' + DORM.frozen + '; hive spawns > ' + DORM.far + ' m let go: ' + DORM.gone + ')' : 'OFF (all run)'); lb(); setInterval(lb, 2000);
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); DORM.on = !DORM.on; if (!DORM.on) for (const G of golems) G.dorm = false; lb(); try { localStorage.setItem('santa.dorm', DORM.on ? '1' : '0'); } catch (er) {} }); perfRow('PERFORMANCE', b); }, 0);
 const _gsList = [];
+/* the floor under an enemy: past 12 m from a quick grid (03 groundUnderFx) instead of a walk over all 1800 solids of the street */
+function enemyGround(d, x, z, y) { if (d < 12) return groundUnder(x, z, y); const L = typeof PLC !== 'undefined' && PLC.cur, t = groundUnderFx(x, z, y); if (!L || y < L.O.y - 15) return t; const h = plcFloor(L, x, z, y); return h > t && h <= y + .3 ? h : t; }
 function updateGolems(dtAll) { let dt = dtAll;
   const P = player; _gsList.length = 0; for (const G of golems) _gsList.push(G);
   for (const G of _gsList) {
     if ((!G.alive) || G.piece /* 12p */) continue;
     if (G.dorm && DORM.on) continue; /* (1397) DORMANT: left far behind -- frozen as it is (below) */
-    dt = dtAll; if ((GSL.on && !(G.drop > 0))) { G.slAcc = (G.slAcc || 0) + dtAll; G.slK = (G.slK || 0) + 1; if (Math.hypot(P.pos.x - G.pos.x, P.pos.z - G.pos.z) > GSL.far && G.slK % GSL.every && G.slAcc < .3) continue; dt = G.slAcc; G.slAcc = 0; }
+    dt = dtAll; if ((GSL.on && !(G.drop > 0))) { G.slAcc = (G.slAcc || 0) + dtAll; G.slK = (G.slK ?? Math.floor(Math.random() * GSL.every)) + 1; if (Math.hypot(P.pos.x - G.pos.x, P.pos.z - G.pos.z) > GSL.far && G.slK % GSL.every && G.slAcc < .3) continue; dt = G.slAcc; G.slAcc = 0; }
     try { enemyStride(G, (G.mech ? 'mech' : 'golem')); } catch (e) {} /* (build 812) its footsteps, by distance covered */
     G.t += dt;
     if (G.drop > 0) { // falling in from the sky
@@ -48,7 +50,7 @@ function updateGolems(dtAll) { let dt = dtAll;
     if (!golemBlocked(nx, G.pos.y, G.pos.z)) G.pos.x = nx; else if (hop && G.grounded && !golemBlocked(nx, G.pos.y + .6, G.pos.z)) G.vel.y = hop; else { G.vel.x = 0; if (!G.mech) G.wdir += 2; } /* a mech slides along it (MLIFE unstick handles the rest: no flip-flop jitter) */
     if (!golemBlocked(G.pos.x, G.pos.y, nz)) G.pos.z = nz; else if (hop && G.grounded && !golemBlocked(G.pos.x, G.pos.y + .6, nz)) G.vel.y = hop; else { G.vel.z = 0; if (!G.mech) G.wdir += 2; }
     G.pos.y += G.vel.y * dt;
-    const floor = groundUnder(G.pos.x, G.pos.z, G.pos.y + .3);
+    const floor = enemyGround(d, G.pos.x, G.pos.z, G.pos.y + .3);
     let top = floor; overlaps(G.pos.x - GOLEM.half, G.pos.y, G.pos.z - GOLEM.half, G.pos.x + GOLEM.half, G.pos.y + .5, G.pos.z + GOLEM.half, GOV);
     for (let o = 0; o < GOV.length; o += 6) if (GOV[o + 4] <= G.pos.y + .55) top = Math.max(top, GOV[o + 4]);
     if (G.pos.y <= top) { G.pos.y = top; G.vel.y = 0; G.grounded = true; } else G.grounded = false;
@@ -203,7 +205,7 @@ function solidAt(p) {
   if (typeof arnSolid === 'function' && arnSolid(p)) return true; /* (05y) the arena ball: rockets burst on it, grenades bounce off it */
   if (typeof conSolid === 'function' && conSolid(p)) return true; /* (05za) the Construct's loose cubes */
   if (craneAt(p)) return true; // (build 202) the crane's parts stop rockets / grenades (05c)
-  for (const b of STATIC) if (p.x > b.min.x && p.x < b.max.x && p.y > b.min.y && p.y < b.max.y && p.z > b.min.z && p.z < b.max.z) return true;
+  for (const b of sgAt(p.x, p.z)) if (p.x > b.min.x && p.x < b.max.x && p.y > b.min.y && p.y < b.max.y && p.z > b.min.z && p.z < b.max.z) return true;
   for (const b of barrels) if (b.alive && Math.hypot(p.x - b.pos.x, p.z - b.pos.z) < .5 && Math.abs(p.y - b.pos.y) < .6) { b.fuse = .001; return true; }
   return false;
 }
@@ -466,7 +468,7 @@ const SURFSND = { on: (() => { try { return localStorage.getItem('santa.surfsnd'
 const _sfRay = new THREE.Raycaster(), _sfO = new THREE.Vector3(), _sfD = new THREE.Vector3(0, -1, 0);
 function surfAt(x, y, z) {
   const cl = cellAt(x, y - .15, z); if (cl) { const m = cellSurf(cl); SURFSND.why = 'block'; return m === 'metal' || m === 'wood' || m === 'glass' ? m : 'concrete'; }
-  let best = null; for (const b of STATIC) if (x > b.min.x && x < b.max.x && z > b.min.z && z < b.max.z && Math.abs(b.max.y - y) < .3 && (!best || b.max.y > best.max.y)) best = b;
+  let best = null; for (const b of sgAt(x, z)) if (x > b.min.x && x < b.max.x && z > b.min.z && z < b.max.z && Math.abs(b.max.y - y) < .3 && (!best || b.max.y > best.max.y)) best = b;
   if (best) { SURFSND.why = best.surf ? 'tag' : 'box'; return best.surf || (best.sky || best.cz || best.pz ? 'metal' : 'concrete'); }
   if (y < .6 && SURFM.length) { _sfO.set(x, y + .5, z); _sfRay.set(_sfO, _sfD); _sfRay.far = 1.2; const live = SURFM.filter(m => m.parent); if (live.length !== SURFM.length) { SURFM.length = 0; SURFM.push(...live); }
     const h = _sfRay.intersectObjects(SURFM, false)[0]; if (h && h.object.userData.surf) { SURFSND.why = 'street'; return h.object.userData.surf; } }
@@ -614,7 +616,7 @@ function throwGrenade(p, v, kind = null, Q = null) { // (build 238) Q: thrown in
 const CHARGES = [];
 const STARCOLS = [[0xffc23a, 0xff3a7a, 0xffffff], [0x3affd0, 0x3a8aff, 0xffffff], [0xff5a2a, 0xffe03a], [0xc23aff, 0xff3ad2, 0xffffff], [0x7dff3a, 0x3affd0]];
 // [kind, x, z, floor y] -- the floor given where it is breakable cells (groundUnder sees only solid boxes): the tier top 2 m, the lookout 8 m
-const ORB_HOME = [['plasma', -4, -32 + SLICE.dz], ['cluster', 5.5, -25.2 + SLICE.dz, 2], ['vortex', 0, -22.5 + SLICE.dz, 8], ['plasma', 8, -6], ['cluster', -10, 2]];
+const ORB_HOME = HOMEW ? [] : [['plasma', -4, -32 + SLICE.dz], ['cluster', 5.5, -25.2 + SLICE.dz, 2], ['vortex', 0, -22.5 + SLICE.dz, 8], ['plasma', 8, -6], ['cluster', -10, 2]];
 const ORBS = ORB_HOME.map(([kind, x, z, fy]) => { const g = makeOrb(kind); const y = (fy ?? groundUnder(x, z, 40)) + .9; g.position.set(x, y, z); scene.add(g); return { g, kind, t: -1 }; });
 const PULLS = [];
 function setCharges(kind) { const q = document.getElementById('nadeq'), was = q ? [q.textContent, q.style.background] : null; CHARGES.length = 0; for (let i = 0; i < ORB_KINDS[kind].charges; i++) CHARGES.push(kind); nadeHud(); if (typeof chargeFly === 'function') try { chargeFly(kind, was); } catch (e) { console.warn('chargeFly', e); nadeHud(); } }

@@ -123,7 +123,7 @@ function gbSpawn(B) { try { B.D = worldGun(B.gun, new THREE.Vector3(B.p.x, B.p.y
 /* the chunk's roll (02 genChunk, after hiveChunk): seeded on the chunk, scaled by BEACON DENSITY */
 function gunBeaconChunk(ch) { if (!GB.on || (typeof CZ !== 'undefined' && CZ.on)) return; const R = rng(ch.cx, ch.cz, 911), cs = CH.size, x0 = ch.cx * cs - cs / 2, z0 = ch.cz * cs - cs / 2, k = GB.density;
   const clearAt = (x, y, z) => { const i = Math.floor(x / CELL), kk = Math.floor(z / CELL); for (let j = Math.floor((y + .3) / CELL); j <= Math.floor((y + 2.2) / CELL); j++) if (cells.has(key(i, j, kk))) return false;
-    for (const b of STATIC) if (x > b.min.x - .5 && x < b.max.x + .5 && z > b.min.z - .5 && z < b.max.z + .5 && y + 1.5 > b.min.y && y < b.max.y) return false; return true; };
+    for (const b of sgBox(x - .5, z - .5, x + .5, z + .5)) if (x > b.min.x - .5 && x < b.max.x + .5 && z > b.min.z - .5 && z < b.max.z + .5 && y + 1.5 > b.min.y && y < b.max.y) return false; return true; };
   const floorAt = (x, z, from = 80) => lootFloor(x, from, z);
   const M = ch.mega;
   if (M && M.top && R() < .55 * k) { const y = floorAt(M.top.x, M.top.z); if (y > 3 && clearAt(M.top.x, y, M.top.z)) gbAdd(ch, M.top.x + .6, y, M.top.z + .6, 'roof', R);

@@ -172,7 +172,7 @@ function nhMerge(L, T) { L = L.map(b => b.slice()); let go = true, n = 0; while 
 function nhCoarse(J) { const all = [], W = []; for (const p of J.parts) for (const [a, b] of p.col || []) { const c = [...a, ...b]; all.push(c); if (p.k === 'wall' && c[4] > .5 && c[1] < 3) W.push(c); } if (!W.length) return all;
   const q = (k, t) => W.map(b => b[k]).sort((a, b) => a - b)[Math.floor(W.length * t)], B = [q(0, .07), .1, q(2, .07), q(3, .93), 3.9, q(5, .93)], out = all.filter(b => ![0, 1, 2].every(k => b[k] > B[k] - .35 && b[k + 3] < B[k + 3] + .35));
   return [B, ...nhMerge(out.filter(b => b[1] < 2.4), .2), ...nhMerge(out.filter(b => b[1] >= 2.4), .7)]; }
-function nhDropStatic(set) { let n = 0; for (let i = 0; i < STATIC.length; i++) if (!set.has(STATIC[i])) STATIC[n++] = STATIC[i]; STATIC.length = n; }
+function nhDropStatic(set) { let n = 0; for (let i = 0; i < STATIC.length; i++) if (!set.has(STATIC[i])) STATIC[n++] = STATIC[i]; STATIC.length = n; sgDirty(); }
 function nhFold(H) { if (H.nF || H.broken) return; const T = H.nh; if (!T.coarse) T.coarse = nhCoarse(T.J); nhDropStatic(new Set(H.pStatic.flat())); const k = (H.D.k || 0) & 3, c = [1, 0, -1, 0][k], s = [0, 1, 0, -1][k], g = H.gy || 0;
   H.nF = T.coarse.map(b => { const x0 = b[0] * c + b[2] * s, z0 = -b[0] * s + b[2] * c, x1 = b[3] * c + b[5] * s, z1 = -b[3] * s + b[5] * c; return { min: new THREE.Vector3(H.x + Math.min(x0, x1), g + b[1], H.z + Math.min(z0, z1)), max: new THREE.Vector3(H.x + Math.max(x0, x1), g + b[4], H.z + Math.max(z0, z1)), m: null, surf: 'wood', frx: 1 }; }); STATIC.push(...H.nF); }
 function nhUnfold(H) { if (!H.nF) return; nhDropStatic(new Set(H.nF)); H.nF = null; STATIC.push(...H.pStatic.flat()); }

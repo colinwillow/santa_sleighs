@@ -22,7 +22,7 @@ const WXS = { life: .6, rate: 170, r: 8, i: 0, acc: 0, ms: 0, roof: 0, ref: [], 
 // (build 665, his: "when rain hits a platform that's moving... the drops should stay with the platform") wxTop.hit = WHAT it landed on: the STATIC box
 // (sky pads, crane tiles... every mover is a live STATIC box moved in place), or null (ground / a block)
 function wxTop(x, z, yTop) { let top = 0, hit = null; wxTop.hit = null;
-  for (const b of STATIC) if (x > b.min.x && x < b.max.x && z > b.min.z && z < b.max.z) { if (b.max.y <= yTop) { if (b.max.y > top) { top = b.max.y; hit = b; } } else if (b.min.y < yTop) return NaN; }
+  for (const b of sgAt(x, z)) if (x > b.min.x && x < b.max.x && z > b.min.z && z < b.max.z) { if (b.max.y <= yTop) { if (b.max.y > top) { top = b.max.y; hit = b; } } else if (b.min.y < yTop) return NaN; }
   const j0 = Math.floor(yTop / CELL); if (cellAt(x, (j0 + .5) * CELL, z)) return NaN;
   for (let j = j0 - 1; j >= 0 && (j + 1) * CELL > top; j--) if (cellAt(x, (j + .5) * CELL, z)) return (j + 1) * CELL;
   wxTop.hit = hit; return top; }   /* the splashes' ring buffer */

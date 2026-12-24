@@ -29,6 +29,9 @@ export function snowMat({ low = false, self = .16 } = {}) { const k = low + '|' 
           float x = vSuv.x * ${ROAD_M.toFixed(2)} - ${ROAD_MID.toFixed(1)}, s = w.x * .05 + w.y * .043, wob = .16 * sin(s * 3.1) + .09 * sin(s * 7.7 + 1.); vec3 tar = surfAt(vSuv, lay), sn = surfAt(w / 3.4, ${L('trodden')});
           float r1 = abs(abs(x + wob) - 1.05), r2 = abs(abs(x + wob * .7) - 2.75), rut = max(1. - smoothstep(.16, .52, r1), .8 * (1. - smoothstep(.16, .5, r2))), n = d * .5 + .5, wear = rut * (.45 + .55 * n) + .22 * smoothstep(.62, .95, n) + (tar.b - .16) * -1.1 + (.5 - sn.b) * .35;
           c = mix(sn * vec3(1.02, 1., 1.02), vec3(.215, .215, .42), .75 * smoothstep(.1, .55, wear)); c = mix(c, tar * 1.15, smoothstep(.5, .78, wear)); c = mix(c, vec3(.32, .3, .6), far * .55);
+        } else if (lay == ${L('cobbles')}) {
+          /* cobbles: trodden snow lies in the joints and in patches, thicker along the houses */
+          c = surfAt(vSuv, lay); vec3 sn = surfAt(w / 3.4, ${L('trodden')}); float x = abs(vSuv.x * 2.8 - ${ROAD_MID.toFixed(1)}); float k = smoothstep(.42, .7, d * .28 + .36 + .11 * smoothstep(1., 4., x) + (sn.b - .8) * .7 + (.42 - c.b) * .5); c = mix(c * 1.1, sn, k * .9); c = mix(c, vec3(.4, .37, .66), far * .55);
         } else c = surfAt(vSuv, lay);
         if (uMk.w > .5) { vec2 u = (w - uMk.xy) / uMk.z + .5; vec2 i = min(u, 1. - u); float in1 = smoothstep(0., .04, min(i.x, i.y)); if (in1 > 0.) { float px = 1. / 256.; float h = texture2D(uMark, u).r - .5, hx = texture2D(uMark, u + vec2(px, 0.)).r - .5, hz = texture2D(uMark, u + vec2(0., px)).r - .5; float sl = clamp(((h - hx) * .8 + (h - hz) * .5) * 5., -.45, .4); c *= 1. + sl * in1; c = mix(c, c * vec3(.6, .66, .86), in1 * smoothstep(.03, .3, -h)); c = mix(c, c * 1.12, in1 * smoothstep(.04, .3, h)); } }
         diffuseColor.rgb *= c; }`)

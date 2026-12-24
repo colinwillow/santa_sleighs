@@ -120,3 +120,11 @@ Waits (producer, Dec 24). Plan, nothing built: riding on the ground and pushing 
 - Its ink line is drawn only within 24 m. Skinned bodies have a fixed ball, so they are culled behind the camera.
 - Flying: aim line and drop marker walk the world every third frame (aim every second while firing), camera wall check every second; between, the last distance is carried along.
 - Measured on LOW, headless, suburb street. Parked: 6.5 draws / 25.4k tris / 0.9 ms -> 2 / 11.7k / 0.03 (0 when out of view). Flying: 6.5 draws / 25k tris, CPU about 10 -> 5.5 ms (same machine speed). Cutter: 3 draws / 7k / 0.5 ms. No lights in any of them.
+
+## NEAR BOXES (Dec 24): "is there something solid here" asks only the boxes nearby
+`src/01_world.js`, beside `STATIC` (names `SGRID`, `sgAt`, `sgBox`). A street has about 1,900 solid boxes and every step, shot, floor and camera question walked through all of them.
+- Now the boxes lie in 2 m squares. `sgAt(x, z)` = the boxes of that column, `sgBox(x0, z0, x1, z1)` = those of an area, both in STATIC's own order. New code should use these, never `for (const b of STATIC)`.
+- `STATIC.push` / `splice` are caught by themselves. Code that rewrites STATIC by hand (`STATIC[i] =`, `.length =`) calls `sgDirty()`; code that shifts a box sideways calls `sgMoved(box)`. Up and down needs nothing. A sweep once a frame finds boxes moved more than .5 m without a word.
+- Switch: perf PERFORMANCE, NEAR BOXES (`santa.grid` = OFF: the old way). Remove it after a build or two.
+- Same answers: `node pieces/vehicles/_tools/grid_same.mjs` (each question asked both ways): 0 differences in about 770,000 live and 168,000 random ones. `JAX.grid.SG.chk = 1` does it live.
+- Speed, `grid_speed.mjs` (LOW, headless, old and new in turns, drawing off, CPU ms a frame): standing 11.7 -> 6.1, house being shot at 16.3 -> 7.2, flying and shooting 33.4 -> 8.9. Not measured on a phone.

@@ -76,7 +76,7 @@ function hurtGolem(G, dmg, push, at) {
   push.y = 0; if (push.lengthSq() > .01) push.normalize();
   if (G.mech) G.vel.addScaledVector(push, 2.5); // (build 144, his: "the bouncy thing") a mech staggers, it does not pop up
   else { G.vel.addScaledVector(push, 6); G.vel.y = Math.max(G.vel.y, 4); G.grounded = false; }
-  if (G.mech) robotSfx(G.hp > 0 ? 'hurt' : 'death', G.pos, { who: 'M', force: G.hp <= 0 }); /* (build 801) ROBOT SOUND (06) */
+  /* (Santa) no robot noises: a snowman crunches, a toy clacks, each in its own file */ /* (build 801) ROBOT SOUND (06) */
   if (G.hp > 0) { sfxThud(); if (G.mech && !netMirrored(G)) mechStray(G); /* the arm jerks off + fires a stray (MLIFE) */ return; }
   // SHATTER: the golem comes apart into its own stone blocks
   if (G.mech) { G.alive = false; powerBurst(G.pos.clone().setY(G.pos.y + .9), POWER.per.fodder); mechBlowApart(G, push); scene.remove(G.m); const i = golems.indexOf(G); if (i >= 0) golems.splice(i, 1);
@@ -663,7 +663,7 @@ function updateMechShots(dt) { const P = player;
         if (Math.hypot(B.p.x - G2.pos.x, B.p.z - G2.pos.z) < (G2.r || .55) + .2 && Math.abs(B.p.y - cy) < (G2.h || 1.4) * .6) { ff = G2; break; } }
       if (ff) { hurtGolem(ff, 1, B.v.clone().setY(0).normalize(), B.p.clone()); try { enemyHitFx(ff, 1, B.v.clone().normalize(), B.p.clone(), !ff.alive, { blast: true }); } catch (e) {} mechOops(B.by); B.dead = true; } } /* FRIENDLY FIRE (MLIFE) */
     if (!B.dead && B.t > .05 && drnBolt(B)) B.dead = true; /* (1029) a drone in its path (12c) */
-    const hitP = B.p.distanceTo(_v.copy(P.pos).setY(P.pos.y + .9)) < MECH2.shot.r && !P.kd, gnd = B.p.y < groundUnder(B.p.x, B.p.z, B.p.y + .5) + .05 || !!cellAt(B.p.x, B.p.y, B.p.z) || STATIC.some(S => !S.sky && B.p.x > S.min.x && B.p.x < S.max.x && B.p.y > S.min.y && B.p.y < S.max.y && B.p.z > S.min.z && B.p.z < S.max.z); /* (build 659) a bolt stops on blocks / walls */
+    const hitP = B.p.distanceTo(_v.copy(P.pos).setY(P.pos.y + .9)) < MECH2.shot.r && !P.kd, gnd = B.p.y < groundUnder(B.p.x, B.p.z, B.p.y + .5) + .05 || !!cellAt(B.p.x, B.p.y, B.p.z) || sgAt(B.p.x, B.p.z).some(S => !S.sky && B.p.x > S.min.x && B.p.x < S.max.x && B.p.y > S.min.y && B.p.y < S.max.y && B.p.z > S.min.z && B.p.z < S.max.z); /* (build 659) a bolt stops on blocks / walls */
     if (hitP || gnd || B.t > MECH2.shot.life || B.dead) {
       for (let q = 0; q < 12; q++) spark(B.p, new THREE.Vector3(rand(-4, 4), rand(0, 4), rand(-4, 4)), rand(.3, .5), rand(.3, .5), 8 + Math.floor(rand(0, 8)), facE([1.6, .6, 2]), { drag: 2.5 });
       if (hitP) { const k = B.v.clone().setY(0).normalize(); P.vel.x += k.x * MECH2.shot.push; P.vel.z += k.z * MECH2.shot.push; P.vel.y = Math.max(P.vel.y, 4); P.grounded = false; P.blastT = .3; P.hitT = .55; P.hitN++; P.hitDmg = Math.max(P.hitDmg || 0, 1); shk('hurt', .25); sfxSet('plasmaHit', .7, .9, 1.1); }

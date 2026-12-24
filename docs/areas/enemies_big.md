@@ -143,3 +143,11 @@ Sheet: `images/feedback/push/enemies_big/big-torn-one.jpg`.
 - What it ate sits in collars 4, 5 and 7 and shows through the gaps; `api.eat()` adds one (three at most).
 - The ribbon asks to be taken: every three seconds the end lifts and waves, and a glint runs down it. No words.
 - `api.floor` = the ground's height under it, for the strip.
+
+## Dec 24: Colin's snowman monster is back, enemies made cheap
+- **The snowman you meet is HIS** (`04d_snowman.js`), as in build 228. `04e_newsnow` (the plain three-ball one) is OFF by default; switch in ENEMIES & BOTS (`santa.newsnow2`). He asked for his; do not turn the plain one on again without his word.
+- He loads `models/enemies/snowman_game.glb`, a light copy made by `tools/snowman_light.mjs`: 5.2k triangles (was 10.4k), his 13 enemy clips of 74, no finger tracks, 1k picture, 1.1 MB (was 6.1). `snowman.glb` is untouched. Past 24 m the 1k stand-in.
+- Enemies think every 3rd frame past 30 m (`GSL`, was 70 m, every 4th) and are frozen past 60 m (`DORM.r`, was 125). Past 12 m their floor comes from the grid (`enemyGround`), not from a walk over 1800 solids.
+- Measured headless, start in the city, two minutes: 20 to 34 snowmen alive plus up to 5 others (build 228: 20 to 34 plus 15 little golems, 6 flyers, 6 wasps), 0 to 4 within 24 m. Enemies' share of a frame: build 228 2.3 ms, build 347 4.7 ms, now 0.8 to 2.4 ms (desktop CPU; not measured on a phone).
+- The Torn One stays in the showroom until the feature freeze ends. Two notes for it: the last metre of the ribbon wider, gold-edged, with a bell or a tag; more light on eyes and mouth. HANDS ON keeps "holding an end" ready as a patch.
+
