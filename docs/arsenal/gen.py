@@ -14,12 +14,20 @@ G={
 '8_sawcane':"a candy cane chainsaw greatsword: folded it is a short fat candy cane in a brass engine housing; the cane telescopes to enormous length, a chain of sharp peppermint teeth runs around it, exhaust pipes flip out. In action: the running saw with a wide arc of sugar sparks and red and white splinters.",
 }
 def go(k):
-    for m in('gpt-image-2.6-sunburst','gpt-image-2'):
+    """draws k unless it is there already; three tries"""
+    import time
+    p=os.path.join(OUT,k+'.jpg');e=''
+    if os.path.exists(p) and os.path.getsize(p)>1000: return k,'there'
+    for n,m in enumerate(('gpt-image-2.6-sunburst','gpt-image-2.6-sunburst','gpt-image-2')):
         b=json.dumps(dict(prompt=STYLE+G[k],model=m,size='1536x1024',quality='medium',n=1))
         r=subprocess.run(['curl','-sS','--max-time','400','https://api.openai.com/v1/images/generations','-H','Authorization: Bearer x','-H','Content-Type: application/json','-d',b],capture_output=True,text=True)
-        try:
-            open(OUT+k+'.png','wb').write(base64.b64decode(json.loads(r.stdout)['data'][0]['b64_json']));return k,m,'ok'
-        except Exception: e=r.stdout[:300]+r.stderr[:200]
+        try: d=base64.b64decode(json.loads(r.stdout)['data'][0]['b64_json'])
+        except Exception:
+            e=(r.stdout+r.stderr)[:400]
+            if 'safety' in e: return k,'REJECTED by the safety filter: leave it, build from the text',''
+            time.sleep(20*(n+1));continue
+        open(p,'wb').write(d);return k,m,'ok'
     return k,'FAIL',e
-with cf.ThreadPoolExecutor(8) as x:
-    for r in x.map(go,G): print(r)
+if __name__=='__main__':
+    with cf.ThreadPoolExecutor(3) as x:
+        for r in x.map(go,G): print(r,flush=True)
