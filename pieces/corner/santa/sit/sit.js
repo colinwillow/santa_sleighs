@@ -5,7 +5,7 @@
 // Blending by hand: s is an ordinary three.js action, silent until you turn its weight up.
 import * as T from 'three';
 export async function sitting(M, name) {
-  const r = await (await fetch(new URL(`./${name}.json`, import.meta.url))).json(), t = Array.from({ length: r.frames }, (_, i) => i / r.fps);
+  const r = await (await fetch(new URL(`./${M.sit || ''}${name}.json`, import.meta.url))).json(), t = Array.from({ length: r.frames }, (_, i) => i / r.fps);
   const a = M.mix.clipAction(new T.AnimationClip(name, -1, [new T.VectorKeyframeTrack('mixamorig_Hips.position', t, r.hips), ...Object.entries(r.tr).map(([n, v]) => new T.QuaternionKeyframeTrack(n + '.quaternion', t, v))]));
   a.play(); a.paused = true; a.setEffectiveWeight(0);
   a.sit = dt => { M.D.play?.(0, 0, 0, dt); for (const n in M.act) M.act[n].setEffectiveWeight(0); a.setEffectiveWeight(1); a.time = (a.time + dt) % a.getClip().duration; M.mix.update(0); };

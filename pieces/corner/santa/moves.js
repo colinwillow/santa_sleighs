@@ -12,12 +12,13 @@ export function SD(cur, tgt, S, k, st, dt) { const om = 2 / st, x = om * dt, ex 
 // nothing touches the legs; footprints only need to know when a foot is down: low, and moving back under him
 function free(B) { const T3 = new T.Vector3(), b = ['Left', 'Right'].map(s => B.bones['mixamorig_' + s + 'ToeBase']), y = [0, 0], f = () => {}; f.foot = s => T3.setFromMatrixPosition(b[s].matrixWorld); const dn = [false, false]; f.down = () => { const g = B.root.position.y; b.forEach((o, s) => { y[s] = o.matrixWorld.elements[13] - g; }); return dn.map((d, s) => dn[s] = y[s] < (d ? .17 : .12) && y[s] <= y[1 - s] + .03); }; return f; }
 export function mover(B, S) {
+  for (const n in B.W.gait) GAIT[n].len = B.W.gait[n];
   // some clips travel by themselves (roll 3 m, slide 4 m): the body stays over his feet here, moving is move()'s job
   { const hp = B.bones.mixamorig_Hips; B.root.updateMatrixWorld(true); const up = hp.parent.getWorldQuaternion(new T.Quaternion()), dn = up.clone().invert(), a = new T.Vector3(), b = new T.Vector3(); for (const c of B.clips) if (/^(roll|fallroll|slide|jump|land)$/.test(c.name)) for (const t of c.tracks) if (t.name === hp.name + '.position') { const v = t.values; b.fromArray(v, 0).applyQuaternion(up); for (let i = 0; i < v.length; i += 3) { a.fromArray(v, i).applyQuaternion(up); a.x = b.x; a.z = b.z; a.applyQuaternion(dn).toArray(v, i); } } }
   const mix = new T.AnimationMixer(B.model), act = {}, W = {}; const start = c => { const a = mix.clipAction(c); a.play(); a.setEffectiveWeight(0); a.paused = true; return a; };
   // walk, jog and run are cut at the hips: legs always sober, `up` says how much of the upper body is
   const half = c => { const l = start(split(c, true)), u = start(split(c, false)); return { up: 1, setEffectiveWeight(w) { l.setEffectiveWeight(w); u.setEffectiveWeight(w * this.up); }, set time(t) { l.time = u.time = t; }, getClip: () => c }; };
-  for (const c of B.clips) { if (/^d(i\d|walk|run|jog)$/.test(c.name)) continue; act[c.name] = GAIT[c.name] && (FIX.legs || FIX.arms) ? half(c) : start(c); W[c.name] = 0; } W.calm = 1; const OLD = FIX.legs || FIX.arms, D = OLD ? drunk(mix, B.clips) : plain(mix, B.clips), step = FIX.legs ? legs(B, act, mix) : free(B);
+  for (const c of B.clips) { if (/^d(i\d|walk|run|jog)$/.test(c.name)) continue; act[c.name] = GAIT[c.name] && (FIX.legs || FIX.arms) ? half(c) : start(c); W[c.name] = 0; } W.calm = 1; const OLD = FIX.legs || FIX.arms, D = OLD ? drunk(mix, B.clips) : plain(mix, B.clips, B.W.go), step = FIX.legs ? legs(B, act, mix) : free(B);
   const P = { pos: new T.Vector3(), vel: new T.Vector3(), y: 0, yv: 0, yaw: Math.PI, grounded: true, air: 0, jumps: 0, jumpBuf: 0, jumpT: 9, landT: 9, rollT: 0, slideT: 0, frollT: 0, pushT: 0, lastVy: 0, dip: 0, dipS: 0, lean: 0, bank: 0, flip: null, phase: 0, over: null, on: null };
   const wish = new T.Vector3(), rd = new T.Vector3(), sd = new T.Vector3(), pv = new T.Vector3(), q = new T.Vector3(), pivot = new T.Vector3(0, .8, 0); let px = 0, pz = 0, pyaw = P.yaw, wasOver = null, overT = 0;
   // the floor under a point: snow or road, or the top of whatever low thing he stands on
@@ -61,5 +62,5 @@ export function mover(B, S) {
     // the stumble throws only his body: his feet stay where they would be without it
     const st = FIX.legs && D.info().e > .01; if (st) { D.sway(0); put(s); step.keep(); D.sway(1); } put(s); if (st) step.hold(1); }
   function put(s) { mix.update(0); B.root.position.set(P.pos.x, P.y, P.pos.z); B.root.rotation.y = P.yaw; const M = B.model; if (P.flip) { M.rotation.set(P.flip.ax === 'x' ? P.flip.th : 0, 0, P.flip.ax === 'z' ? P.flip.th : 0); pv.copy(pivot).applyEuler(M.rotation); M.position.copy(pivot).sub(pv); } else { M.rotation.set(P.lean, 0, P.bank); M.position.set(0, -P.dipS, 0); } B.root.updateMatrixWorld(true); step(P.phase, 1 / s, W, P.len, P.y); }
-  return { P, D, act, mix, W, step, ask, move, pose, floor };
+  return { P, D, sit: B.W.sit, act, mix, W, step, ask, move, pose, floor };
 }
