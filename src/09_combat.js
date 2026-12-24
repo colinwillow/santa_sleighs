@@ -710,7 +710,7 @@ function melSweep(m) {
 }
 
 // what an enemy is MADE OF, for the sword's impact sound (build 329): the robots / drones / mechs / centipede are metal machines, the kasa is rock, the wasp is soft
-function melMat(G) { return G.wasp ? 'flesh' : G.kasa ? 'stone' : 'robot'; }
+function melMat(G) { return G.wasp ? 'flesh' : 'robot'; }
 function propAt(p, pad = 0, L = PROPS) { for (const R of L) if (R.alive && p.x > R.st.min.x - pad && p.x < R.st.max.x + pad && p.y > R.st.min.y - pad && p.y < R.st.max.y + pad && p.z > R.st.min.z - pad && p.z < R.st.max.z + pad) return R; return null; }
 function hurtProp(R, dmg, push, at) { if (!R.alive) return; if (NET.coop && netCoopProp(R, 'h', dmg, push)) return; /* ONLINE CO-OP (11_net) */ R.hp -= dmg; sfxSet(R.kind === 'set' ? 'stone' : 'imp_wood', .55, .85, 1.1);
   if (R.dcol !== undefined) { const p = at || R.c; for (let q = 0; q < 4; q++) spawnDebris(p.x, p.y, p.z, rand(-2.5, 2.5) - (push ? push.x : 0) * 2, rand(1.5, 4), rand(-2.5, 2.5) - (push ? push.z : 0) * 2, q % 2 ? R.dcol : 0x8a8292, rand(.05, .1), rand(.8, 1.4), 10); /* (build 382) every hit CHIPS it, in its colour */
