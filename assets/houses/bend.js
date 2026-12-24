@@ -34,5 +34,5 @@ export function bend(P, W) {
   }
   for (const l of P.lights) move(l.at); for (const k in P.spots) if (P.spots[k].at[1] > .05) move(P.spots[k].at);
   // what stops him goes along: tall walls as they stand at his height, everything else as its top stands
-  for (const s of P.solids) { if (s.y1 < .4) continue; const mid = s.r != null || s.hx != null, x = mid ? s.x : (s.x0 + s.x1) / 2, z = mid ? s.z : (s.z0 + s.z1) / 2, tall = s.y1 - s.y0 > 1.6, y = tall ? s.y0 + 1 : s.y1, w = W([x, y, z]), dx = w[0] - x, dz = w[2] - z; if (mid) { s.x += dx; s.z += dz; } else { s.x0 += dx; s.x1 += dx; s.z0 += dz; s.z1 += dz; } if (!tall && s.y1 > .9) { const d = W([x, s.y1, z])[1] - s.y1; s.y0 += s.y0 > .5 ? d : 0; s.y1 += d; } }
+  for (const s of P.solids) { if (s.y1 < .4) continue; const mid = s.r != null || s.hx != null, x = mid ? s.x : (s.x0 + s.x1) / 2, z = mid ? s.z : (s.z0 + s.z1) / 2, up = s.y0 > 3, tall = s.y1 - s.y0 > 1.6 && !up, y = tall ? s.y0 + 1 : s.y1, w = W([x, y, z]), dx = w[0] - x, dz = w[2] - z; if (mid) { s.x += dx; s.z += dz; } else { s.x0 += dx; s.x1 += dx; s.z0 += dz; s.z1 += dz; } if (!tall && s.y1 > .9) { const d = W([x, s.y1, z])[1] - s.y1; s.y0 += s.y0 > .5 && s.y1 - s.y0 < 1.6 ? d : 0; s.y1 += d; } }
 }
