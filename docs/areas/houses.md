@@ -92,3 +92,4 @@ OPTIONS > NEW HOUSES (`santa.newhouses`, on by default, a change counts from the
 - **AT REST A HOUSE IS CHEAP** (Dec 24, speed): every walker, bullet and camera check goes through the whole STATIC list; a house had 360 to 480 boxes in it. Untouched it now has about 28 (`nhFold`), the exact ones are back when it is hit or someone is
   on its roof (`nhUnfold`). Its hulls for the physics world are made only once he is within 18 m or it is hit. The warm-up draws one triangle of the hidden big mesh (it drew all 41,000 for up to 20 s). Three untouched houses: 30.2 -> 20.2 ms a frame
   on the test machine is what they had cost. A BROKEN house still has its exact boxes (about 350). The dark house is out of `NHS.lots` since build 348.
+- Ginger on a phone has its own stages (at 8 and 24 m: 19,260 / 13,880 / 8,905). The light strings stay on at every distance. A broken house with nobody near (he 45 m off, no bot within 14 m) takes its boxes out of the list (`nhAway`).
