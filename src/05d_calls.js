@@ -35,7 +35,7 @@ Object.assign(ENG, { aware: 24, los: true, losHz: 3, mem: 1.5 });
 try { const o = JSON.parse(localStorage.getItem('santa.eng2') || 'null'); if (o) { ENG.aware = +o.aware || ENG.aware; ENG.los = o.los !== false; } } catch (e) {}
 const _lA = new THREE.Vector3(), _lB = new THREE.Vector3();
 function engLos(a, b) { const d = a.distanceTo(b), n = Math.ceil(d / .45); for (let i = 1; i < n; i++) { _lB.lerpVectors(a, b, i / n); if ((_lB.y <= 0 && !ugAir(_lB.x, _lB.y, _lB.z)) || cellAt(_lB.x, _lB.y, _lB.z)) return false;
-    for (const S of STATIC) if (!S.sky && _lB.x > S.min.x && _lB.x < S.max.x && _lB.y > S.min.y && _lB.y < S.max.y && _lB.z > S.min.z && _lB.z < S.max.z) return false; } return true; }
+    for (const S of sgAt(_lB.x, _lB.z)) if (!S.sky && _lB.x > S.min.x && _lB.x < S.max.x && _lB.y > S.min.y && _lB.y < S.max.y && _lB.z > S.min.z && _lB.z < S.max.z) return false; } return true; }
 function engEye(G) { return _lA.set(G.pos.x, G.pos.y + (G.cy || .8) + .3, G.pos.z); }
 function engAware(G, k) { const P = player, e = engEye(G), d3 = Math.hypot(P.pos.x - e.x, P.pos.y + 1.1 - e.y, P.pos.z - e.z);
   if (d3 > ENG.aware) { G._seen = 99; G._los = false; return false; }
