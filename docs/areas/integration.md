@@ -8,17 +8,22 @@ The game starts on LAYOUT's suburb street, and that street is the world (`src/12
 - **What a frame costs: `node tools/perf.mjs`** (`--top` lists the dearest functions). It measures only our script, drawing off. Compare builds with it; it says nothing about fps on a phone. `bash tools/check.sh --boot` runs it with a limit (24 ms, 200 draws, 230k triangles; build 228: 41 ms, 249 to 265 draws, 319 to 329k). `NOPERF=1` leaves it out.
 - On the phone itself: `index.html?speedtest=1` (docs/areas/speedtest.md).
 
-### Handover, Dec 24 evening
-Speed on this test computer, our script per drawn frame, standing / running: 228 = 41 / 42 ms, 346 = 48 / 46, 358 (street) about 27 / 29, 379 = 16 / 16.
-**The phone's fall from 31 to 8 fps while standing still (build 354 to 357) is not explained.** On builds 356 and 358, for three minutes of standing still, these did NOT grow: script time, draws, triangles, uploads, buffers, textures, shaders, canvas size, timers, page changes. On 356 also sound nodes, and its GPU work is less than 228's. So it needs the phone: heat, memory pressure of the page, or shader building there. First ask for the speed test's screenshot, its "at the end" number shows a fall.
-Open, in this order:
-1. Shaders still built in the first seconds of play: "new house" (toon + its shadow), the mice's shadow, the chimney house's shadow. They belong in the warm-up (12h_pool).
-2. Clean-out: the old city's code behind `?city=1` (01_world buildLevel and chunks, 12n's old houses, the hub, the floor and wall in 00c), the warp grid in 03b (keep warpHit, warpBlast, warpSlam, warpMelee, wsWake as empty hooks: WEAPONS NICE builds on them), and Cyanide's look in the STD list of index.html.
-3. Areas that come and go for LAYOUT's ring (their proposal: `A.bounds`, no camera grid when `A.areas`, ctx.rest during play).
-4. Two games in one room in the new world: `tools/coop_mp.mjs` still walks to old-city places. In the old city these worked: seeing each other, a house breaking the same, pick-up and throw, the sack's trampoline, sleigh with a rider. Not tested: enemies, chimney houses.
-5. About 10 nameless effect pools at 0,0,0 are drawn while empty, 27 draws a frame (LAYOUT's count): count = 0 or visible = false while nothing is in them.
-6. `Build.box()` in pieces/_kit/kit.js: with bevel 0 use a plain box (12 triangles instead of 28). Look at pieces that use `fit`.
-Known gaps: low over LAYOUT's far hills the sleigh flies through them (the ground there counts as flat), and coming back from a place behind the arch starts THE ROUND again.
+### Handover, Dec 24 (session closed, the game is paused)
+Everything of mine is in the live game, nothing is half done. Nothing was checked on a phone.
+**Where things are:** the world: `src/12paa_home.js` (`HOMEW`; `?city=1` = the old city; `WORLDSPOT`, `plcHere()`). Shaders: `src/10_update.js` `KINDS` (one material on two kinds of mesh), `src/12h_pool.js` `LATEW` (shaders of the snowball and the sack's ice, just after the start). Switches to compare: localStorage `santa.kinds` = 0, `santa.latewarm` = 0. Tools: `bash tools/check.sh --boot` (starts, a house breaks, all of Santa's clips, texture memory, cost of a frame with a limit), `node tools/perf.mjs`, `HEAP=1 node pieces/vehicles/_tools/worst_frames.mjs 40 fight,flight` (slow frames and who makes rubbish; it now plays in the real street).
+**Speed on this test computer**, our script per drawn frame, standing / running: 228 = 41 / 42 ms, 346 = 48 / 46, 384 = 15 / 16, now 14 / 14. Draws 96 to 102 (228: 249 to 265), triangles 133 to 137 thousand (228: 319 to 329).
+**The phone's fall from 31 to 8 fps while standing still (build 354 to 357) is not explained.** On builds 356 and 358, for three minutes of standing still, these did NOT grow: script time, draws, triangles, uploads, buffers, textures, shaders, canvas size, timers, page changes. On 356 also sound nodes, and its GPU work is less than 228's. So it needs the phone: heat, memory pressure of the page, or shader building there.
+**What I would do first:** one minute standing still on the phone, fps at the start and at the end, then `index.html?speedtest=1` and its screenshot. If it still falls, the same with a cooled phone.
+Open after that, in this order:
+1. Slow frames that are left (measured before the last merge): chimney houses built during play (25 to 60 ms), an enemy piece made in play (25 to 45), the shadow shader of the chimney house, a 1024 picture made smaller to 512 at its first drawing (35 to 48 in the software renderer; the mesh is called `body`, whose it is was not found).
+2. Rubbish: about 31 (flight) to 43 MB (fight) a second, also before the last merge. The old avenues under his feet were 5 of that and are out since. The biggest that is left is three's own animation mixer.
+3. About 26 draws a frame go to effect pools with nothing in them (LAYOUT's count): count = 0 or visible = false.
+4. Clean-out: the old city's code behind `?city=1` (01_world buildLevel and chunks, 12n's old houses, the hub, the floor and wall in 00c), the warp grid in 03b (keep warpHit, warpBlast, warpSlam, warpMelee, wsWake as empty hooks), and Cyanide's look in the STD list of index.html (hudtint, centipede, STORM, cube float, SABER, voices). 03c (accent paint) and 03d (faction colours) still run over new enemies: Cyanide's look too.
+5. Areas that come and go for LAYOUT's ring (their proposal: `A.bounds`, no camera grid when `A.areas`, ctx.rest during play).
+6. Two games in one room in the new world: `tools/coop_mp.mjs` still walks to old-city places. In the old city these worked: seeing each other, a house breaking the same, pick-up and throw, the sack's trampoline, sleigh with a rider. Not tested: enemies, chimney houses.
+7. The eight gun crates stand behind him at x -155 to -164: 05s_hud stretches LOAD.start's places round the old start. Whether they belong in the street is not decided.
+8. `Build.box()` in pieces/_kit/kit.js: with bevel 0 use a plain box (12 triangles instead of 28). Look at pieces that use `fit`.
+Known gap: coming back from a place behind the arch starts THE ROUND again.
 
 How a piece from `pieces/` gets into `src/`. Two parts do it: `src/12p_pieces.js` (loader, enemies) and `src/12pa_places.js` (places). Both load after `12o_shake`. Bring your own piece as your own new part after these two, or as one row in a table here.
 
