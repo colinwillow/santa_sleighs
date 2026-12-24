@@ -2,10 +2,10 @@
 import * as T from 'three';
 import { legs, GAIT } from './legs.js';
 import { drunk, plain, split, FIX } from './drunk.js';
-export const RUN = 6.8;
+export const RUN = 5.8;
 const GRAV = 28, JUMP = 11.6 * .9938, DJ = 1.15, HANG = { k: .45, v: 2.6 }, ROLLT = .5, DODGE = { v: 18, floor: .45 }, SLIDE = { from: .48, speed: 1.15, dur: 1.05, v: 14 }, FROLL = { speed: 1.3, dur: 1.04, at: -13, hurry: .7 };
 const MV = { acc: 46, drag: 52, push0: .45, pushT: .18, grip: 18, airAcc: 16, airDrag: 1.2, fallK: 1.35, buffer: .13, coyote: .12, faceRun: 13 }, LEAN = { acc: .006, run: .06, bank: .07, max: .2, rate: 8, dip: .012, dipMax: .16 }, HEAVY = 1.36;
-const TIER = { walkTo: [.22, .42], runFrom: [.62, .85] }, FLIP = { rate: 9.5, settle: .3 };
+const TIER = { walkTo: [.22, .42], runFrom: [.62, .85], quick: [.27, .33] }, FLIP = { rate: 9.5, settle: .3 };
 export const SIZE = { r: .32, h: 1.7, step: .45 };
 export const damp = (a, b, k, dt) => b + (a - b) * Math.exp(-k * dt), clamp = T.MathUtils.clamp, sm = T.MathUtils.smoothstep, turn = a => Math.atan2(Math.sin(a), Math.cos(a));
 export function SD(cur, tgt, S, k, st, dt) { const om = 2 / st, x = om * dt, ex = 1 / (1 + x + .48 * x * x + .235 * x * x * x), ch = cur - tgt, tmp = (S[k] + om * ch) * dt; S[k] = (S[k] - om * tmp) * ex; return tgt + (ch + tmp) * ex; }
@@ -54,9 +54,9 @@ export function mover(B, S) {
     if (P.slideT > 0 && P.grounded) { over = 'slide'; ot = SLIDE.from + (SLIDE.dur - P.slideT) * SLIDE.speed; rate = 13; } else if (P.flip) { over = P.flip.tgt !== null ? 'flip_open' : 'tuck'; ot = 0; rate = 16; } else if (P.frollT > 0 && P.grounded) { over = 'fallroll'; ot = (FROLL.dur - P.frollT) * FROLL.speed; rate = 16; } else if (P.rollT > 0) { over = 'roll'; ot = (ROLLT - P.rollT) * 2.4; rate = 13; }
     else if (!P.grounded && P.jumpT < .12) { over = 'jump'; ot = P.jumpT + .05; } else if (!P.grounded && (P.air > .12 || P.vel.y > 1)) over = 'float'; else if (P.grounded && P.landT < .22 && s01 < .3) { over = 'land'; ot = P.landT + .25; rate = 11; }
     if ((over === 'jump' || over === 'float') && P.jumpT < .25 && P.jumps === 1) rate = P.fast ? 26 : 16; P.over = over;
-    const a = sm(s01, ...TIER.walkTo), b = sm(s01, ...TIER.runFrom), m = sm(s01, .015, .06); if (over) lo[over] = 1; else { lo.calm = 1 - m; lo.walk = m * (1 - a); lo.jog = m * a * (1 - b); lo.legs_f = m * a * b; }
+    const a = sm(s01, ...(B.W.long ? TIER.quick : TIER.walkTo)), b = B.W.long ? 0 : sm(s01, ...TIER.runFrom), m = sm(s01, .015, .06); if (over) lo[over] = 1; else { lo.calm = 1 - m; lo.walk = m * (1 - a); lo.jog = m * a * (1 - b); lo.legs_f = m * a * b; }
     P.len = GAIT.walk.len * (1 - a) + (GAIT.jog.len * (1 - b) + GAIT.legs_f.len * b) * a; P.phase = (P.phase + dt * (s01 > .015 ? s01 * RUN / P.len : .6)) % 1; let s = 0; for (const n in act) { W[n] = damp(W[n], lo[n] || 0, rate, dt); s += W[n]; }
-    if (!OLD) { const gr = (W.calm + W.walk + W.jog + W.legs_f) / s; D.play(gr, s01 * RUN, wish.length() * RUN, dt); for (const n in act) { const A = act[n], d = A.getClip().duration, foot = n === 'calm' || GAIT[n]; A.setEffectiveWeight(foot && D.on ? 0 : W[n] / s); if (GAIT[n]) A.time = P.phase * d; else if (n === over && ot >= 0) A.time = Math.min(d - 1e-3, ot); else if (n === 'calm' || n === 'float') A.time = (A.time + dt) % d; } put(s); return; }
+    if (!OLD) { const gr = (W.calm + W.walk + W.jog + W.legs_f) / s; D.play(gr, s01 * RUN, wish.length() * RUN, dt); for (const n in act) { const A = act[n], d = A.getClip().duration, foot = n === 'calm' || GAIT[n]; A.setEffectiveWeight(foot && D.on ? 0 : W[n] / s); if (GAIT[n]) A.time = (P.phase + (B.W.under?.[n] || 0)) % 1 * d; else if (n === over && ot >= 0) A.time = Math.min(d - 1e-3, ot); else if (n === 'calm' || n === 'float') A.time = (A.time + dt) % d; } put(s); return; }
     const k = D.level(s01), wk = (W.walk + W.jog * .4) / s, rn = (W.jog * .6 + W.legs_f) / s; D.legs(P.phase, wk * k, rn * k); const dr = D.idle(W.calm / s * k, dt); D.stumble(s01, wish.lengthSq() > .01, P.grounded && !over, dt);
     for (const n in act) { const A = act[n], d = A.getClip().duration; if (GAIT[n]) A.up = 1 - k; A.setEffectiveWeight(n === 'calm' ? W[n] / s - dr : W[n] / s); if (n === 'walk' || n === 'jog' || n === 'legs_f') A.time = P.phase * d; else if (n === over && ot >= 0) A.time = Math.min(d - 1e-3, ot); else if (n === 'calm' || n === 'float') A.time = (A.time + dt) % d; }
     // the stumble throws only his body: his feet stay where they would be without it

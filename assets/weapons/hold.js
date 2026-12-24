@@ -11,22 +11,24 @@ import { make } from '../kit.js';
 // carry = { hand, part, from, to, c, out }: between those moments the part lies in that hand; c = the point of the part he holds, out = how far it stands off the palm. push = how far he leans into it while it fires.
 // elbow = where the elbows are pushed. no left = that arm keeps swinging with his walk
 export const HOLD = {
-  gatling: { s: .8, at: [-.6, 1.06, .14], rot: [-.14, 0, 0], twist: .15, right: ['grip', [0, 1, 0], [0, 0, 1]], left: ['second', [1, 0, 0], [0, 0, 1]], elbowR: [0, -.62, -.32], elbowL: [.39, 1.4, .95] },
-  snowblower: { s: .85, at: [-.57, 1.06, .15], rot: [-.12, 0, 0], twist: .46, right: ['grip', [0, 1, 0], [0, 0, 1]], left: ['second', [1, 0, 0], [0, 0, 1]], elbowR: [.05, -.92, -.64], elbowL: [.4, 1.4, .73] },
-  wreath: { s: .85, at: [-.57, 1.07, .15], rot: [-.12, 0, 0], twist: .37, right: ['grip', [0, 1, 0], [0, 0, 1]], left: ['second', [1, 0, 0], [0, 0, 1]], elbowR: [-1.02, -1.08, .24], elbowL: [-.08, .57, .45] },
-  bauble: { s: .85, at: [-.57, 1.08, .16], rot: [-.13, 0, 0], twist: .17, right: ['grip', [0, 1, 0], [0, 0, 1]], left: ['second', [1, 0, 0], [0, 0, 1]], elbowR: [.94, -.81, -.9], elbowL: [.27, 1.4, .36] },
+  gatling: { s: 1.04, at: [-.63, 1.08, .12], rot: [-.17, -.3, 0], twist: .55, right: ['grip', [0, 1, 0], [0, 0, 1]], left: ['second', [1, 0, 0], [0, 0, 1]], elbowR: [0, -.62, -.32], elbowL: [.39, 1.4, .95] },
+  snowblower: { s: 1.04, at: [-.62, 1.06, .12], rot: [-.15, -.26, 0], twist: .62, right: ['grip', [0, 1, 0], [0, 0, 1]], left: ['second', [1, 0, 0], [0, 0, 1]], elbowR: [.05, -.92, -.64], elbowL: [.4, 1.4, .73] },
+  wreath: { s: 1.04, at: [-.62, 1.07, .1], rot: [-.15, -.26, 0], twist: .6, right: ['grip', [0, 1, 0], [0, 0, 1]], left: ['second', [1, 0, 0], [0, 0, 1]], elbowR: [-1.02, -1.08, .24], elbowL: [-.08, .57, .45] },
+  bauble: { s: 1.04, at: [-.62, 1.08, .1], rot: [-.15, -.26, 0], twist: .6, right: ['grip', [0, 1, 0], [0, 0, 1]], left: ['second', [1, 0, 0], [0, 0, 1]], elbowR: [.94, -.81, -.9], elbowL: [.27, 1.4, .36] },
   grapple: { s: .85, at: [-.61, .9, .19], rot: [0, 0, 0], twist: .15, right: ['grip', [1, 0, 0], [0, 0, 1]], elbowR: [-.48, -1.4, -.73] },
   hook: { s: 1, at: [-.19, 1.08, .49], rot: [-.3, -.35, 1.11], twist: .1, right: ['second', [0, 1, 0], [.5, 0, .8]], left: ['grip', [0, 1, 0], [-.7, 0, .7]], elbowR: [.06, -.31, .36], elbowL: [-.37, -1.05, 1.09] },
   star: { s: 1.15, first: 'rim', at: [-.64, 1.1, .22], rot: [-.1, 0, 0], twist: .1, right: ['rim', [1, 0, 0], [0, 1, 0]], elbowR: [-.6, -1, -.2] },
 };
 // the left hand gets something out of the bag at his hip, brings it to the gun, and goes back to its handle
 const bag = { left: [{ m: [.47, .86, .2] }, [0, 0, 1], [.1, -1, 0]], elbowL: [1, .1, -.6] }, bring = (g, more) => ({ left: [{ g }, [1, 0, 0], [0, 0, 1]], ...more });
+// he pulls a big one in to load it
+const near = { at: [-.5, 1.04, .06], rot: [-.1, -.04, 0], twist: .7 };
 HOLD.gatling.push = .07; HOLD.snowblower.push = .09;
-HOLD.gatling.reload = { time: 1.5, hit: 0, carry: { hand: 'Left', part: 'tin', from: .22, to: .6, c: [-.21, .08, .06], out: .08 }, keys: [[.16, bag], [.26, bag], [.46, bring([.42, .34, .04])], [.62, bring([.38, .42, .02])], [.68, bring([.38, .37, .02])]] };
-HOLD.wreath.reload = { time: 1.1, hit: .12, keys: [[.2, bag], [.3, bag], [.55, bring([.46, .6, .02])], [.7, bring([.44, .52, .1])]] };
-HOLD.bauble.reload = { time: 1.5, hit: 0, carry: { hand: 'Left', part: 'ball', from: .22, to: .5, c: [0, 0, 0], out: .15 }, keys: [[.16, bag], [.26, bag], [.5, bring([.44, .44, .06])], [.62, bring([.42, .41, .02])]] };
+HOLD.gatling.reload = { time: 1.5, hit: 0, carry: { hand: 'Left', part: 'tin', from: .22, to: .6, c: [-.21, .08, .06], out: .08 }, keys: [[.16, bag], [.26, bag], [.46, bring([.42, .34, .04], near)], [.62, bring([.38, .42, .02], near)], [.68, bring([.38, .37, .02], near)]] };
+HOLD.wreath.reload = { time: 1.1, hit: .12, keys: [[.2, bag], [.3, bag], [.55, bring([.46, .6, .02], near)], [.7, bring([.44, .52, .1], near)]] };
+HOLD.bauble.reload = { time: 1.5, hit: 0, carry: { hand: 'Left', part: 'ball', from: .22, to: .5, c: [0, 0, 0], out: .15 }, keys: [[.16, bag], [.26, bag], [.5, bring([.44, .44, .06], near)], [.62, bring([.42, .41, .02], near)]] };
 // the right hand lets go and pulls the cord
-{ const c = (z, twist) => ({ right: [{ g: [-.1, .27, z] }, [1, 0, 0], [0, 0, 1]], elbowR: [-1, -.2, -.6], twist }); HOLD.snowblower.reload = { time: 1.3, hit: 0, keys: [[.08, c(-.37, .46)], [.23, c(-.47, .5)], [.38, c(-.37, .44)], [.55, c(-.62, .62)], [.62, c(-.6, .6)]] }; }
+{ const c = (z, twist) => ({ right: [{ g: [-.1, .27, z] }, [1, 0, 0], [0, 0, 1]], elbowR: [-1, -.2, -.6], twist, at: [-.55, 1.04, .16], rot: [-.12, -.1, 0] }); HOLD.snowblower.reload = { time: 1.3, hit: 0, keys: [[.08, c(-.37, .46)], [.23, c(-.47, .5)], [.38, c(-.37, .44)], [.55, c(-.62, .62)], [.62, c(-.6, .6)]] }; }
 HOLD.grapple.fire = { time: .75, hit: .3, keys: [[.28, { at: [-.5, 1.1, .44], rot: [.12, 0, 0], twist: -.25 }], [.8, { at: [-.5, 1.1, .42], rot: [.06, 0, 0], twist: -.22 }]] };
 // a blow: both hands lift it, then the right arm alone brings it over and down beside his belly
 const free = { left: [{ m: [.5, 1.04, .42] }, [1, 0, 0], [0, .3, 1]], elbowL: [1, -.6, 0] }, club = (at, rot, twist, more) => ({ ...free, at, rot, twist, right: ['grip', [0, 1, 0], [.3, 0, 1]], elbowR: [-1, -.6, -.2], ...more });
