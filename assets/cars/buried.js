@@ -15,7 +15,7 @@ const LUMPS = [];
   for (const s of S2) { const m = s > 0 ? 'L' : 'R', r = (a, b) => s > 0 ? [a, b] : [-b, -a]; add('wing' + m, .95, 2.44, ...r(.38, s > 0 ? .80 : .70), s * 1.55, 2.0, -s * .5, 0, .6, .24 + s * .05); add('side' + m, -.72, 1.08, ...r(.38, 1), s * 1.62, .2, -s * .45, 0, .6, .12 - s * .05); add('tail' + m, -2.68, -.58, ...r(.38, 1), s * 1.62, -1.75, -s * .45, 0, .6, .22 + s * .06); } }
 const RI = [0, .05, .22, .5, .78, .95, 1], hump = k => [0, .72, 1, 1, 1, .72, 0][k];
 export default function buried(sedan) { return (P0, opt = {}) => {
-  const o = { snow: .28, rust: .6, seed: 14, c: 0xa5402f, ...opt }, far = !!o.far, P = bigger(P0), S = { ...sedan, inTrunk: null, snow: .28, lidSnow: 0 };
+  const o = { snow: .28, rust: .6, seed: 14, c: 0xa5402f, ...opt }, far = !!o.far, P = bigger(P0), S = { ...sedan, inTrunk: null, snow: .28, lidSnow: 0, oneSnow: 1 };
   if (far) { // the parked one is the mound with a face
     const B = P.part('body', { mat: 'snow', hp: 200 }); const zs = [-2.72, -2.5, -1.9, -1.25, -.4, .38, .98, 1.5, 2.2, 2.42], as = [-1, -.7, -.42, -.2, 0, .2, .42, .7, 1]; skin(B, zs.length - 1, as.length - 1, (i, j) => cover(as[j], zs[i], 1), { ...SNOW, hull: 1 }); { B.box(-.93, .93, .3, 1.0, 2.2, 2.41, { c: o.c, t: 'cloth', ink: 0 }); const q = as.map(a => cover(a, -2.72, 1)); skin(B, as.length - 1, 1, (i, j) => j ? q[i] : [q[i][0], 0, -2.9], { ...SNOW, flip: 1 }); }
     sedan.front(B, { zr: -2.3 }, { far: 1 }); heaps(B, 1); for (const s of S2) { B.box(s * 1.06, s * 1.30, 1.08, 1.21, .60, .68, { ...chrome, ink: .010 }); P.box(-1.12, 1.12, 0, 1.1, -2.7, 2.6); } P.box(-.9, .9, 1.1, 1.75, -1.7, .8); return { acts: {} }; }

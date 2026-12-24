@@ -9,6 +9,8 @@ import { wreath, hedge } from './greens.js';
 import { shovel, sled, hose, woodpile, barrow } from './tools.js';
 import { pot, birdhouse, doghouse, cane, dish } from './garden.js';
 import { snowfolk } from './snowfolk.js';
+import { front } from './front.js';
+import { washing, swings, pool, oldTree, trampoline } from './play.js';
 const it = (id, name, tags, build, opt = {}) => ({ id, name, tags: ['yard', ...tags], build: (P, o) => build(P, { ...opt, ...o }) });
 export default {
   title: 'Yard',
@@ -17,6 +19,7 @@ export default {
     it('pine_big', 'Pine, tall, big bulbs', ['tree', 'lights', 'bump'], pine, { h: 5.2, lights: 1, seed: 5, n: 11, turns: 3.2, dead: [7] }),
     it('pine', 'Pine, bare', ['tree', 'bump'], pine, { h: 3.5, seed: 8 }),
     it('pine_small', 'Pine, small', ['tree', 'lights', 'bump'], pine, { h: 1.9, lights: 1, seed: 11, tiers: 4, n: 7, turns: 2.2, bs: .8 }),
+    it('pine_trim', 'Pine, dressed up', ['tree', 'lights', 'bump'], pine, { h: 3.5, lights: 1, trim: 1, n: 10, seed: 2, dead: [4] }),
     it('pine_far', 'Pine for rows', ['tree', 'far'], pine, { h: 3.5, far: 1, seed: 2 }),
     it('tree', 'Crooked tree', ['tree', 'bump'], crooked, { seed: 3 }),
     it('tree_swing', 'Crooked tree, half a swing', ['tree', 'bump'], crooked, { seed: 6, shape: 2 }),
@@ -55,8 +58,18 @@ export default {
     it('snow_fedup', 'Snow family, fed up', ['figure'], snowfolk, { mood: 'fedup' }),
     it('snow_sly', 'Snow family, up to something', ['figure'], snowfolk, { mood: 'sly' }),
     it('snow_kid', 'Snow child alone', ['figure'], snowfolk, { mood: 'sly', who: 'kid' }),
+    it('snow_far', 'Snow family for rows', ['figure', 'far'], snowfolk, { far: 1 }),
     it('dish', 'Satellite dish', ['moves'], dish),
     it('woodpile', 'Woodpile and axe', ['take', 'moves'], woodpile),
     it('barrow', 'Wheelbarrow', ['moves'], barrow),
+    it('washing', 'Washing line, frozen', ['hangs', 'moves'], washing),
+    it('washing_far', 'Washing line, far away', ['far'], washing, { far: 1 }),
+    it('swings', 'Swing set', ['moves', 'by itself'], swings),
+    it('swings_far', 'Swing set, far away', ['far'], swings, { far: 1 }),
+    it('pool', 'Paddling pool, frozen', ['moves', 'ice'], pool),
+    it('pool_far', 'Paddling pool, far away', ['far'], pool, { far: 1 }),
+    it('tree_out', 'Last year\'s tree', ['tree', 'light', 'rubbish'], oldTree),
+    it('yard_front', 'A whole front yard', ['yard', 'scene', 'opens'], front),
+    it('trampoline', 'Trampoline', ['moves', 'throws'], trampoline),
   ],
 };
