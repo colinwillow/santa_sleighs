@@ -22,7 +22,7 @@ const PLACES = [
   { id: 'hill-icecave', snow: 2, g: 'THE HILL', name: 'THE ICICLE CAVE', sub: 'SOMEBODY CAMPS BEHIND THE ICE', done: 'A PRESENT FOR YOU' },
   { id: 'int-kitchen', spawn: [-3.2, 0, 2.6], g: 'THE HOUSE', name: 'THE KITCHEN', dim: .74, sub: 'LEAVE A PRESENT BY THE COOKIES', ask: (A, p) => Math.hypot(p[0] + 4.3, p[2] + .1) < 1.7, done: 'PRESENT DELIVERED' },
   { id: 'int-attic', g: 'THE HOUSE', name: 'THE ATTIC', dim: .8, spawn: [2, 0, 1], sub: 'LEAVE A PRESENT', done: 'PRESENT DELIVERED' },
-  { id: 'int-bunkroom', g: 'THE HOUSE', name: 'THE STAR ROOM', dim: .8, sub: 'LEAVE A PRESENT, QUIETLY', done: 'PRESENT DELIVERED' }];
+  { id: 'int-bunkroom', spawn: [-3, 0, .8], g: 'THE HOUSE', name: 'THE STAR ROOM', dim: .8, sub: 'LEAVE A PRESENT, QUIETLY', done: 'PRESENT DELIVERED' }];
 const pc01 = x => Math.max(0, Math.min(1, x));
 const PLC = { on: pcFlag('Places'), y: 600, stepY: 60, from: [14, 34], gate: null, cur: null, keep: new Map(), tries: 0, t: 0, veil: null, list: null, busy: false, tp: null, noFoes: false,
   wait: 15, melee: .16, shotGap: .16, reach: 60, dmgK: .05, log: new Map(), ms: {}, gap: {}, warmed: {}, warm: 2.5, inn: 3, foeFar: 28, snowT: 9, doneIds: (() => { try { return new Set(JSON.parse(localStorage.getItem('santa.plcDone') || '[]')); } catch (e) { return new Set(); } })() };
