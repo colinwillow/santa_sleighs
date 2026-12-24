@@ -2,12 +2,14 @@
 // Sounds it will want: paper rustle, cardboard lid clap, small glass clinks, clockwork ratchet, brass toes ticking on ice, party-horn gasp.
 import * as T from 'three';
 import { INK, rnd } from '../../pieces/corner/build.js';
-import { COL, ball, cyl, tube, band, key, bulb, eye, lineText } from './shapes.js';
+import { COL, ball, cyl, tube, band, key, bulb, eye, lineText, low } from './shapes.js';
 import { Beast, clamp, lerp, smooth, ramp, limb, snap, back } from './rig.js';
 const LID = .13, LA = .36, LB = .5;
 // papers: ground, print, ribbon, eye
 export const PAPERS = { cream: [0xcfc09a, 0xc08a32, COL.red, 0xf0a52e, 'flake'], mustard: [0xc08a2c, 0xe0c88a, 0xa03c2e, 0x8fb0a8, 'dot'], green: [0x4f6a4c, 0xc9b98e, 0xb8862f, 0xe0702c, 'star'], red: [0xa23f2f, 0xd8c79c, 0xcdbf9d, 0xd9c24a, 'stripe'] };
-function print(B, kind, col, w, h, R) { // on a wall lying in xy, looking to +z
+// on a wall lying in xy, looking to +z
+function print(B, kind, col, w, h, R) {
+  if (B.low) return;
   const o = { c: col, ink: 0 };
   if (kind === 'stripe') { for (let x = -w / 2 + .05; x < w / 2 - .03; x += .115) { const a = x, b = Math.min(w / 2 - .005, x + .035); B.quad([a, -h / 2 + .004, 0], [b, -h / 2 + .004, 0], [b, h / 2 - .004, 0], [a, h / 2 - .004, 0], o); } return; }
   const nx = Math.max(2, Math.round(w / .19)), ny = Math.max(1, Math.round(h / .18)); for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const x = (i + .5 + (j % 2 ? .22 : -.22)) / nx * w - w / 2, y = (j + .5) / ny * h - h / 2, r = Math.min(.062, h * .42) * (.85 + R() * .3); if (Math.abs(x) + r > w / 2 || R() < .12) continue; B.push(x, y, 0, 0, 0, R() * 1.2);
@@ -16,12 +18,13 @@ function print(B, kind, col, w, h, R) { // on a wall lying in xy, looking to +z
     B.pop(); }
 }
 // a hole in the paper with the brown card showing
-function tear(B, x, y, r, R) { const n = 7, p = [], q = [], a0 = R() * 6; for (let i = 0; i < n; i++) { const a = a0 + i / n * 6.2832, k = r * (.6 + R() * .7); p.push([x + Math.cos(a) * k * 1.2, y + Math.sin(a) * k, .0035]); q.push([x + Math.cos(a) * k * .78, y + Math.sin(a) * k * .62, .006]); } B.poly(p, { c: 0xe2d6b4, ink: 0 }); B.poly(q, { c: 0x8a6a42, ink: 0 }); B.path([...q, q[0]], .007, INK, .001); for (let i = 1; i < 3; i++) B.seg([x - r * .4, y - r * .5 + i * r * .33, .008], [x + r * .4, y - r * .5 + i * r * .33, .008], .005, 0x5a4128, 0); }
+function tear(B, x, y, r, R) { if (B.low) return; const n = 7, p = [], q = [], a0 = R() * 6; for (let i = 0; i < n; i++) { const a = a0 + i / n * 6.2832, k = r * (.6 + R() * .7); p.push([x + Math.cos(a) * k * 1.2, y + Math.sin(a) * k, .0035]); q.push([x + Math.cos(a) * k * .78, y + Math.sin(a) * k * .62, .006]); } B.poly(p, { c: 0xe2d6b4, ink: 0 }); B.poly(q, { c: 0x8a6a42, ink: 0 }); B.path([...q, q[0]], .007, INK, .001); for (let i = 1; i < 3; i++) B.seg([x - r * .4, y - r * .5 + i * r * .33, .008], [x + r * .4, y - r * .5 + i * r * .33, .008], .005, 0x5a4128, 0); }
 
 class Present extends Beast {
   states = ['wake', 'stand', 'walk', 'go', 'attack', 'hit', 'dead', 'asleep'];
   build(P) {
-    const o = this.o, H = this.H = o.h || .2, [paper, ink, rib, iris, kind] = PAPERS[o.paper || 'cream'], R = rnd((o.seed || 1) * 31), S = this.s = o.size || 1, W = this.w = (o.w || .68), D = this.dp = (o.d || .6), n = this.n = o.legs || 8, pw = { c: paper, t: 'cloth', ink: .013 }, red = { c: rib, t: 'cloth' };
+    if (this.o.far) P = low(P);
+    const o = this.o, H = this.H = o.h || .2, [paper, ink, rib, iris, kind] = PAPERS[o.paper || 'cream'], R = rnd((o.seed || 1) * 31), S = this.s = o.size || 1, W = this.w = (o.w || .68), D = this.dp = (o.d || .6), n = this.n = o.legs || 6, pw = { c: paper, t: 'cloth', ink: .013 }, red = { c: rib, t: 'cloth' };
     P.part('body', { at: [0, H, 0], mat: 'card', hp: 30 });
     const floor = P.part('floor', { parent: 'body', mat: 'card', hp: 10 }); floor.box(-W / 2 + .02, W / 2 - .02, -H, -H + .015, -D / 2 + .02, D / 2 - .02, { c: 0x241d15, ink: 0 });
     // four walls. Each stands in its own xy plane, looks to +z, hinge at the bottom
@@ -37,7 +40,7 @@ class Present extends Beast {
     for (const [w, z, ry] of [[lw, ld / 2, 0], [lw, ld / 2, Math.PI], [ld, lw / 2, -Math.PI / 2], [ld, lw / 2, Math.PI / 2]]) { L.push(Math.sin(ry) * z, 0, Math.cos(ry) * z, ry); L.box(-w / 2, w / 2, 0, LID - .012, -.016, 0, { ...pw }); L.push(0, LID / 2, .003); print(L, kind, ink, w - .01, LID, R); L.pop(); L.quad([-.062, 0, .006], [.062, 0, .006], [.062, LID, .006], [-.062, LID, .006], { ...red, ink: 0 }); for (const s of [-1, 1]) L.seg([s * .062, 0, .007], [s * .062, LID, .007], .011); L.pop(); }
     L.push(0, LID + .003, 0, 0, -Math.PI / 2); print(L, kind, ink, lw - .02, ld - .02, R); tear(L, lw * .33, -ld * .3, .07, R); L.pop(); L.quad([lw / 2 - .02, LID - .02, -ld / 2 + .02], [-lw / 2 + .02, LID - .02, -ld / 2 + .02], [-lw / 2 + .02, LID - .02, ld / 2 - .02], [lw / 2 - .02, LID - .02, ld / 2 - .02], { c: 0x1d1811, ink: 0 });
     const y = LID + .006; for (const t of [0, 1]) { L.push(0, y + t * .003, 0, t * Math.PI / 2); const l = (t ? lw : ld) / 2; L.quad([-.062, 0, l], [.062, 0, l], [.062, 0, -l], [-.062, 0, -l], { ...red, ink: 0 }); for (const s of [-1, 1]) L.seg([s * .062, .001, l], [s * .062, .001, -l], .011); L.pop(); } if (o.snow !== 0) { L.cap([-lw * .4, y - .005, -ld * .3], [lw * .16, y - .005, -ld * .37], .2, .05); } L.pop();
-    row('low', 6, H - .012, D / 2 - .045, -1); row('up', 7, .035, ld - .07, 1);
+    row('low', o.far ? 4 : 6, H - .012, D / 2 - .045, -1); row('up', o.far ? 5 : 7, .035, ld - .07, 1);
     // bow: two loops, two tails and a knot, each loop its own spring
     const bow = P.part('bow', { parent: 'lid', at: [0, LID + .01, zc], mat: 'cloth', hp: 4 }); ball(bow, 0, .05, 0, .07, .06, .06, { ...red }, 8, 6); bow.path([[-.03, .09, .05], [0, .05, .064], [-.01, .01, .06]], .008);
     for (const s of [-1, 1]) { const B = P.part(s < 0 ? 'loopL' : 'loopR', { parent: 'bow', at: [s * .02, .045, 0], mat: 'cloth', hp: 2 }), k = o.bow || 1, pt = [[0, .02], [.07, .13], [.17, .235], [.28, .265], [.365, .215], [.375, .125], [.3, .05], [.17, .015], [.02, -.01]].map(([a, b2], i) => [s * a * k, b2 * k, Math.sin(i * 1.1) * .012]); band(B, pt, f => (.085 + .135 * Math.sin(f * 3.14) ** .8) * k, [-s * .3, .62, .75], { ...red, th: .01, lw: .013 }); B.path([[s * .05, .1, .055], [s * .13, .2, .085], [s * .19, .24, .1]].map(p => p.map(x => x * k)), .008); B.path([[s * .06, .035, .055], [s * .16, .03, .085], [s * .23, .045, .1]].map(p => p.map(x => x * k)), .008);
@@ -50,9 +53,10 @@ class Present extends Beast {
     const tag = P.part('tag', { parent: 'body', at: [.045, H - .1, D / 2 + .016], mat: 'card', hp: 1 }); tag.path([[0, 0, 0], [.004, -.05, .004]], .007, 0x3b2a1c, 0); { const p = [[-.032, -.05], [.032, -.05], [.05, -.075], [.05, -.21], [-.05, -.21], [-.05, -.075]]; tag.prism(p.reverse(), .002, .008, { c: 0xd9cba6, t: 'paint', ink: .009 }); lineText(tag, 'TO', -.026, -.118, .032, .0095, .007); lineText(tag, 'YOU', -.04, -.178, .034, .0095, .007); tag.seg([-.036, -.195, .0095], [.034, -.193, .0095], .005); }
     // legs: ribbon zigzag, twisted wire, riveted joints, a brass toe
     this.legs = []; for (let i = 0; i < n; i++) { const side = i % 2 ? 1 : -1, j = i >> 1, m = n / 2, a = lerp(.56, Math.PI - .56, m > 1 ? j / (m - 1) : .5) * side, id = 'leg' + i, sq = 1 / Math.max(Math.abs(Math.sin(a)) / (W / 2 + .012), Math.abs(Math.cos(a)) / (D / 2 + .012));
-      const seg = (B, len, w0, w1, sd) => { const N = 5, pt = [], z = []; for (let k = 0; k <= N; k++) pt.push([0, len * (.06 + .9 * k / N), (k === 0 || k === N ? 0 : (k % 2 ? 1 : -1) * .04) - .022]); band(B, pt, f => lerp(w0, w1, f), [1, 0, 0], { ...red, th: .01, lw: .011 }); for (let k = 0; k <= 9; k++) { const f = k / 9, u = f * 10 + sd; z.push([Math.cos(u) * .022, len * f, Math.sin(u) * .022 + .034]); } tube(B, z, .0105, { c: 0x7d6a48, t: 'metal' }, 3); B.path(z.map(([x, y2, q]) => [-x, y2, .068 - q]), .016, 0x4a402e, 0); };
-      const U = P.part(id + 'u', { mat: 'cloth', hp: 6 }); seg(U, LA, .1, .092, i); U.box(-.045, .045, -.035, .045, -.045, .04, { c: COL.iron, t: 'metal', ink: .009 });
-      const Lw = P.part(id + 'l', { mat: 'cloth', hp: 6 }); seg(Lw, LB, .098, .062, i + 2); cyl(Lw, 0, 0, 0, .036, .036, .104, { c: COL.brass, t: 'metal', gloss: 1 }, 7, 'x');
+      // one broad ribbon folded three times over a stiff wire
+      const seg = (B, len, w0, w1) => { const N = 4, pt = []; B.push(0, 0, 0, .7 * side); for (let k = 0; k <= N; k++) pt.push([0, len * (.04 + .94 * k / N), k === 0 || k === N ? -.012 : (k % 2 ? .052 : -.062)]); band(B, pt, f => lerp(w0, w1, f), [1, 0, 0], { ...red, th: .013, lw: .016 }); if (!o.far) for (let k = 1; k < N; k++) B.seg([-lerp(w0, w1, k / N) / 2, pt[k][1], pt[k][2] + (k % 2 ? .008 : -.008)], [lerp(w0, w1, k / N) / 2, pt[k][1], pt[k][2] + (k % 2 ? .008 : -.008)], .013, INK, .001); tube(B, [[0, 0, 0], [0, len, 0]], .015, { c: 0x5b4a30, t: 'metal', hull: 0 }, 3); B.pop(); };
+      const U = P.part(id + 'u', { mat: 'cloth', hp: 6 }); seg(U, LA, .175, .16); U.box(-.045, .045, -.035, .045, -.045, .04, { c: COL.iron, t: 'metal', ink: .009 });
+      const Lw = P.part(id + 'l', { mat: 'cloth', hp: 6 }); seg(Lw, LB, .165, .1); cyl(Lw, 0, 0, 0, .036, .036, .104, { c: COL.brass, t: 'metal', gloss: 1 }, 7, 'x');
       const F = P.part(id + 'f', { mat: 'metal', hp: 4 }); { const g = new T.ConeGeometry(.045, .2, 5); g.rotateX(Math.PI / 2); g.rotateZ(.31); g.scale(1, .72, 1); const q = g.attributes.position; for (let k = 0; k < q.count; k++) if (q.getY(k) < 0) q.setY(k, q.getY(k) * .45); g.computeVertexNormals(); g.translate(0, .016, .075); F.add(g, { c: 0xc8923a, t: 'metal', gloss: 1, hull: 1, ink: .008, ang: 40 }); } F.box(-.027, .027, 0, .078, -.052, .012, { c: COL.iron, t: 'metal', ink: .008 });
       const wide = o.span || .7; this.legs.push({ i, side, a, hip: new T.Vector3(Math.sin(a) * sq, -H + .025, Math.cos(a) * sq), home: new T.Vector3(Math.sin(a) * wide * (1 + .06 * (R() - .5)), 0, Math.cos(a) * wide * .98), p: new T.Vector3(), from: new T.Vector3(), to: new T.Vector3(), sw: 1, dur: .14, lift: .1, out: 0, d: 0, k: 1, la: a, tw: (R() - .5) * .2 }); }
     this.feet = this.legs; P.round(0, 0, .45 * S, 0, .9 * S); P.spot('weak', [0, .62, -D / 2 - .2].map(x => x * S), [0, Math.PI, 0], 'key'); P.spot('eyes', [0, .82, .15].map(x => x * S), [0, 0, 0], 'body'); P.spot('reach', [0, .5, 1.25].map(x => x * S)); this.eyeY = .85;
