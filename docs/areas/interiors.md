@@ -103,3 +103,8 @@ Colin: "a grappling hook where the line is Christmas lights". The thing: `pieces
 - Off while he carries something (`HANDS.carrying`), rides, is down, or is indoors. The string hangs for 9 s; online the others see it (`grp` event).
 - LESSON: anything drawn in world metres from a root at 0, 0, 0 is hidden by the far cull (12f) unless its geometry carries city-sized bounds.
 - NOT there yet: allies riding the hanging string, hooking small enemies, trees and chimneys as their own targets.
+
+## THE CRACKER JUMP (Dec 24, live + showroom move CRACKER in `int-grapple`)
+`_lib/cracker.js` (two torn halves, four paper crowns, a twist of streamers, confetti), in the game a thing of THE SACK's wheel (`skAdd('cracker')`, 12q; also lies in the streets, odds 2). Numbers: `CRKT` in 05zzb_grapple.
+- With a roof edge in view (the same finder as the grapple) the leap is worked out so that he lands on it; else 6.2 m up and a little forwards. Jump, or the stick when there is no roof, gives him back his own air control.
+- The stocking glider was dropped: holding jump in the air belongs to THE SACK's bag float.
