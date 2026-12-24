@@ -1,9 +1,26 @@
 // The diner: the building, what stands in it, and the whole room. Surfaces: plates.py -> plates.webp
 import { shell } from './shell.js';
+import { stand, PL } from './geo.js';
+import { room } from './room.js';
+import * as I from './things.js';
+// one thing alone; lift = how high it hangs over the floor in the inventory (0 = it stands)
+const one = (f, opt = {}, lift = 0) => (P, o) => { const K = stand(P, { at: [0, lift, 0] }); if (lift) K.B.push(0, lift, 0); f(K, { ...opt, ...o }); if (lift) K.B.pop(); return K.done(); };
+const it = (id, name, tags, size, build) => ({ id, name, tags, size, build });
 export default {
   title: 'Diner', plates: 'plates.webp',
   items: [
     { id: 'diner', name: 'Diner, outside', tags: ['building', 'opens', 'light'], size: [14, 6, 9], build: (P, o) => shell(P, o) },
     { id: 'diner_shut', name: 'Diner, shut for good', tags: ['building'], size: [14, 6, 9], build: (P, o) => shell(P, { dark: 1, snow: 1.4, ...o }) },
+    { id: 'diner_room', name: 'Diner, the room', tags: ['room', 'opens', 'light'], size: [14, 3, 6.2], build: (P, o) => room(P, { out: 0, ...o }) },
+    { id: 'diner_whole', name: 'Diner, outside and inside', tags: ['building', 'room', 'opens', 'light'], size: [14, 6, 9], build: (P, o) => room(P, o) },
+    it('stool', 'Stool', ['seat', 'spins'], [.52, .8, .52], one(I.stool)), it('stool_taped', 'Stool, taped', ['seat', 'spins'], [.52, .8, .52], one(I.stool, { seed: 1, tape: 1 })),
+    it('booth', 'Booth', ['seat'], [2, 1.15, 1.2], one(I.booth)), it('booth_half', 'Booth, one bench', ['seat'], [1.4, 1.15, 1.2], one(I.booth, { seed: 1, right: 0 })),
+    it('counter', 'Counter', ['room'], [3, 1.02, .7], one(I.counter)), it('piecase', 'Pie case', ['opens', 'food', 'light'], [1.12, .64, .56], one(I.piecase)),
+    it('pie_cherry', 'Pie, one slice gone', ['food'], [.33, .07, .33], one(K => I.pie(K.B, { cut: 1, fork: 1 }))), it('pie_cream', 'Cream pie', ['food', 'throw'], [.33, .1, .33], one(K => I.pie(K.B, { cream: 1 }))),
+    it('coffee', 'Coffee machine', ['opens', 'light'], [1, .75, .5], one(I.coffee)), it('jukebox', 'Jukebox', ['light', 'plays'], [1, 1.65, .6], one(I.juke)),
+    it('fan', 'Ceiling fan', ['hangs', 'light', 'spins'], [1.6, .6, 1.6], one(I.fan, {}, 1.5)), it('tube', 'Tube light', ['hangs', 'light'], [1.5, .15, .3], one(I.tube, {}, 1.2)), it('tube_broken', 'Tube light, half down', ['hangs', 'light'], [1.5, .5, .3], one(I.tube, { broken: 1 }, 1.2)),
+    it('tinsel', 'Tinsel', ['hangs', 'christmas'], [3, .4, .1], one(K => I.tinsel(K.B, [[-1.5, 1, 0], [-.5, 1.04, 0], [.5, .98, 0], [1.5, 1.02, 0]], { n: 60, r: .06 }))), it('sauces', 'Napkins and sauces', ['small'], [.35, .22, .2], one(I.sauces)),
+    it('menu', 'Menu board', ['wall', 'read', 'light'], [1.9, 1.35, .15], one(I.menu)), it('till', 'Till', ['opens', 'search'], [.5, .56, .45], one(I.till)), it('ashtray', 'Ash tray', ['small'], [.18, .04, .18], one(I.ashtray)), it('tv', 'Wall television', ['wall', 'light'], [.9, .9, .5], one(I.tv, {}, 1)),
+    it('candle', 'Table light', ['small', 'light'], [.12, .17, .12], one(K => I.candle(K.B))), it('mug', 'Mug', ['small', 'throw'], [.12, .1, .09], one(K => I.mug(K.B, undefined, 1))), it('poster_pie', 'Poster: pie', ['wall', 'read'], [.42, .63, .01], one(K => I.poster(K.B, 'postA'))), it('poster_lost', 'Poster: lost', ['wall', 'read'], [.42, .63, .01], one(K => I.poster(K.B, 'postB'))),
   ],
 };
