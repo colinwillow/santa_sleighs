@@ -71,6 +71,9 @@ For the game:
 - Mouths: S 12 m (x 0), W 6 m (z 3), N 6 m (x 3, shut until the water breaks).
 - Sounds needed: ice crack, whistle of the fall, glass burst, deep groan for the big one, drip.
 
+## Characters in these places
+Every place returns `light(model)`: `const undo = piece.light(hero)` when somebody walks in, `undo()` when they leave (same call as INTERIORS). It uses the place's own live lamps, a soft fill and a rim. One shader build per material the first time: do it at load. The not-tree is one creature with ENEMIES' big-tree-lurker: farm coat here (6 points), town coat there (12 points), same rule.
+
 ## The nature kit: `pieces/hill/_nature.js`
 ```js
 import { art, World, Nat, Grove, Bits, rock, drift, deadTree, berries, ground, quilt, icicles, smoke, L } from '../../hill/_nature.js';
