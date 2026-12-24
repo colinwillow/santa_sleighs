@@ -146,7 +146,7 @@ Sheet: `images/feedback/push/enemies_big/big-torn-one.jpg`.
 
 ## Dec 24: Colin's snowman monster is back, enemies made cheap
 - **The snowman you meet is HIS** (`04d_snowman.js`), as in build 228. `04e_newsnow` (the plain three-ball one) is out of `PARTS`: the file stays, but nothing loads or compiles it. He asked for his; do not turn the plain one on again without his word.
-- He loads `models/enemies/snowman_game.glb`, a light copy made by `tools/snowman_light.mjs`: 5.2k triangles (was 10.4k), his 13 enemy clips of 74, no finger tracks, 1k picture, 1.1 MB (was 6.1). `snowman.glb` is untouched. Past 24 m the 1k stand-in.
+- He loads `models/enemies/snowman_game.glb`, a light copy made by `tools/snowman_light.mjs`: 5.2k triangles (was 10.4k), his 13 enemy clips of 74, no finger tracks, 1k picture, 1.1 MB (was 6.1). `snowman.glb` is untouched. Past 24 m the 1k stand-in (since build 390 made from his own body).
 - Enemies think every 3rd frame past 30 m (`GSL`, was 70 m, every 4th) and are frozen past 60 m (`DORM.r`, was 125). Past 12 m their floor comes from the grid (`enemyGround`), not from a walk over 1800 solids.
 - Measured headless, start in the city, two minutes: 20 to 34 snowmen alive plus up to 5 others (build 228: 20 to 34 plus 15 little golems, 6 flyers, 6 wasps), 0 to 4 within 24 m. Enemies' share of a frame: build 228 2.3 ms, build 347 4.7 ms, now 0.8 to 2.4 ms (desktop CPU; not measured on a phone).
 - The Torn One stays in the showroom until the feature freeze ends. Two notes for it: the last metre of the ribbon wider, gold-edged, with a bell or a tag; more light on eyes and mouth. HANDS ON keeps "holding an end" ready as a patch.
@@ -176,5 +176,6 @@ Sheet: `images/feedback/push/enemies_big/big-torn-one.jpg`.
 - **Guns fire at most once a frame and forget the rest** (`P.fireCd = GN.cd`, `10_update.js`), so a gun's real pace is its number rounded up to whole frames. Weapons' owner.
 - **Under 20 fps everything runs slow:** a frame counts for .05 s at most (`10_update.js`, main loop): 75 % speed at 15 fps, 40 % at 8. Not my file.
 - Not tested: two players, the combo counter (my script read nothing), flick down (nothing swung at any frame rate).
+- **The far stand-in is him now** (`models/enemies/snowman_far.glb`, 111 KB, 1.1k triangles, made by `tools/snowman_far.mjs`): before, past 24 m, a blue-grey three-ball snowman with a black top hat stood in for him and visibly turned into him. Now his own body at the most upright moment of his walk; every triangle points at one spot of his picture with the right colour, and the material is a twin of his with the same light. Until it has loaded he stays himself.
 - **The far stand-in waddles** (`snowWaddle`, `SNOW.wad`): one tip from foot to foot per .5 m (walk) to .95 m (run), a lift so that the low foot stays on the snow, a small turn, a lean at a run; by the ground covered. No extra mesh, no extra draw.
 
