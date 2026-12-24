@@ -16,10 +16,12 @@ class Bones extends T.Skeleton { update() {} }
 // a mesh is cut in two when at least this much of it is hidden: what is hidden is then not sent to the graphics chip at all. Less than that is only folded away.
 const CUT = { fill: 250, hull: 300, ink: 150 }, MOST = 10;
 
+// parts[x].userData.cell = 'kitchen' (on a part or a group above it): what is hidden together is drawn together, apart from the rest, so a hidden cell sends nothing. Each cell costs its own 1 to 4 draws
+const cellOf = (m, root) => { for (let p = m.parent; p && p !== root; p = p.parent) if (p.userData.cell !== undefined) return '|' + p.userData.cell; return ''; };
 // list: the meshes the kit made, each inside its part. Returns { draws, check, live } or null when there is nothing to win.
 export function pack(root, list) {
   root.updateMatrixWorld(true); list = list.filter(m => m.parent && m.geometry.attributes.position && m.matrixWorld.determinant() > 0); const bag = new Map();
-  for (const m of list) { const k = m.material.uuid + kindOf(m.geometry) + (m.userData.noShadow ? 1 : 0); (bag.get(k) || bag.set(k, []).get(k)).push(m); }
+  for (const m of list) { const k = m.material.uuid + kindOf(m.geometry) + (m.userData.noShadow ? 1 : 0) + cellOf(m, root); (bag.get(k) || bag.set(k, []).get(k)).push(m); }
   if (bag.size === list.length) return null;
   // the last bone is the drawer for things taken out: far below the world
   const parts = [...new Set(list.map(m => m.parent))], bones = new Bones(parts, parts.map(() => ONE)); bones.bones = [...parts, new T.Bone()]; bones.boneInverses.push(ONE); bones.boneMatrices = new Float32Array(bones.bones.length * 16); bones.computeBoneTexture();
