@@ -262,6 +262,16 @@ class Mesh:
             s.pos += [p[0] - o[0], p[1] - o[1], p[2] - o[2]]; s.nrm += ns[k][:3]; s.uv += f['uv'][k]; g = f['t'] == T['GLOW']; a = 1. if g else f['ao'][k] * jit
             s.col += [max(0, min(255, int(c * a * 255 + .5))) for c in f['c']] + [int(255 * (f.get('ph') or 0)) if g else int(255 * f['warm'][k])]; s.tile.append(f['t']); s.chunk.append(chunk)
         for i in range(1, len(vs) - 1): s.idx += [b, b + i, b + i + 1]
+def coat(H, I, W):
+    """H.coat = [(corners, tile, uv, normals or None), ...]: the same house as a few big plain faces, for far away. Its colour and light come from the nearest real faces with the same paint"""
+    M = Mesh(); P, N, C, Tl = np.array(I.pos).reshape(-1, 3), np.array(I.nrm).reshape(-1, 3), np.array(I.col).reshape(-1, 4), np.array(I.tile)
+    for vs, tile, uv, ns in H.coat:
+        w = [W(p) for p in vs]; n = face_normal(w).normalized(); base = len(M.tile); own = np.nonzero((Tl == tile) & (N @ np.array(n) > .6))[0]; own = own if len(own) else np.nonzero(Tl == tile)[0]
+        for k, p in enumerate(w):
+            d = ((P[own] - np.array(p)) ** 2).sum(1); q = own[np.argsort(d)[:24]]; m = 1 / (np.sort(d)[:24] + .05); c = (C[q] * m[:, None]).sum(0) / m.sum() if tile != T['GLOW'] else C[own[np.argmin(d)]]
+            M.pos += list(p); M.nrm += list((ns[k] if ns else n))[:3]; M.uv += list(uv(vs[k])); M.col += [int(x + .5) for x in c]; M.tile.append(tile); M.chunk.append(0)
+        for i in range(1, len(vs) - 1): M.idx += [base, base + i, base + i + 1]
+    print('  far coat', len(M.idx) // 3, 'triangles'); return M
 def build(H, out):
     t0 = time.time(); rng = random.Random(9); W = H.warp; big = H.bigs
     def ext(fs): a = np.array([W(p) for f in fs for p in f['v']]); return a.min(0), a.max(0)
@@ -292,7 +302,7 @@ def build(H, out):
     ps = [dict(k=q['k'], w=q['w'], col=[[r3(q['lo']), r3(q['hi'])]] if q['colon'] else [], lo=r3(q['lo']), hi=r3(q['hi'])) for q in H.parts]
     a = np.array(I.pos).reshape(-1, 3); meta = dict(name=H.name, lo=r3(a.min(0)), hi=r3(a.max(0)), parts=ps, eaves=[], wins=[], porch=[], chim=getattr(H, 'chim', None), blocks=[], big=mb, small=ms,
         tris=dict(intact=len(I.idx) // 3, big=len(B.idx) // 3, small=len(S.idx) // 3), verts=dict(intact=len(I.tile), big=len(B.tile), small=len(S.tile)))
-    os.makedirs(out, exist_ok=True); raw = os.path.join(out, 'raw.glb'); write(raw, [('intact', I), ('big', B), ('small', S)])
+    os.makedirs(out, exist_ok=True); raw = os.path.join(out, 'raw.glb'); write(raw, [('intact', I), ('big', B), ('small', S)] + ([('coat', coat(H, I, W))] if getattr(H, 'coat', None) else []))
     gt = os.environ.get('GT', 'npx -y @gltf-transform/cli@4').split(); subprocess.run(gt + ['draco', raw, os.path.join(out, 'house.glb'), '--quantize-position', '14', '--quantize-normal', '8', '--quantize-texcoord', '13', '--quantize-color', '8', '--quantize-generic', '16'], check=True, stdout=subprocess.DEVNULL); os.remove(raw)
     json.dump(meta, open(os.path.join(out, 'house.json'), 'w'), separators=(',', ':'))
     from collections import Counter

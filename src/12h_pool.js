@@ -113,7 +113,7 @@ setTimeout(() => { if (window.JAX) window.JAX.WU2 = WU2; if (typeof perfRow !== 
 // stay). Perf PERFORMANCE: BLAST FX BUDGET (santa.pfx: ON / OFF) + the live count on the chip.
 const PFX = { on: (() => { try { const v = localStorage.getItem('santa.pfx'); return v === null ? MEMSAFE.low : v === '1'; }   /* a phone: the cap is always ON. Build 228 only had it through the memory DEGRADE below, which stopped tripping once memory went under the limit */ catch (e) { return true; } })(), big: 1.5, keep: 2, max: 22, k: 1.35, i: 0, skip: 0, live: 0 };
 function pfxLive() { let n = 0; for (const P of PARTS) if (P.live && P.s1 >= PFX.big) n++; return PFX.live = n; }
-puff = (f => function (p, v, life, s0, s1, c0, c1, add, a = 1, drag, rise) { if (PFX.on && s1 >= PFX.big) { if ((PFX.i++ % PFX.keep) !== 0 || pfxLive() >= PFX.max) { PFX.skip++; return; } a = Math.min(1, a * PFX.k); }
+puff = (f => function (p, v, life, s0, s1, c0, c1, add, a = 1, drag, rise) { if (PFX.on && s1 >= PFX.big) { if ((!PFX.all && (PFX.i++ % PFX.keep) !== 0) || pfxLive() >= PFX.max) { PFX.skip++; return; } if (!PFX.all) a = Math.min(1, a * PFX.k); }
   return f.call(this, p, v, life, s0, s1, c0, c1, add, a, drag, rise); })(puff);
 // BLAST LIGHT (03 flash): ONE point light lives in the scene for the blasts. three evaluates every point light in EVERY lit pixel whatever its intensity, so it
 // costs all the time, not only during a blast. OFF (next load) takes it out of the scene before anything compiles (no recompile in play): blasts lose their

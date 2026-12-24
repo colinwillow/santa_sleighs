@@ -9,7 +9,7 @@
 //  - CREAMY's numbers for the grade and the lights (hemi sky / ground, the warm sun, the cool fill, the aerial blue).
 import * as THREE from 'three';
 
-export const KL = { lite: true, /* the lean full-screen passes; false = as they were (A/B) */ near: true, /* solid things near first */ msaaLow: true, bloomDiv: 2, /* (heat pass) the bloom chain's resolution: 2 = half (as before), 4 = quarter (1/16 the pixels; the blur step scales so the glow keeps its size) */
+export const KL = { lite: true, /* the lean full-screen passes; false = as they were (A/B) */ heroShadow: true, near: true, /* solid things near first */ msaaLow: true, bloomDiv: 2, /* (heat pass) the bloom chain's resolution: 2 = half (as before), 4 = quarter (1/16 the pixels; the blur step scales so the glow keeps its size) */
   // CREAMY (korajin): bloomK .32 / bloomT 1.05, vig .5, sat 1.18, warm (1.035, 1, .965), ACES at exposure 1, sharpen .28
   bloomK: .42, bloomT: 1.0, vig: .5, sat: 1.18, warm: new THREE.Vector3(1.035, 1.0, .965), sharpen: .28, exposure: 1.0,
   shade: { sky: 0xb4cbff, gnd: 0x7d8aa0, sun: 0xffdcae, fill: 0x9fc0ff }, fogCol: 0xbcd4ec,
@@ -18,7 +18,10 @@ export const KL = { lite: true, /* the lean full-screen passes; false = as they 
 
 /* A LIGHT THAT GIVES NOTHING HERE COSTS NOTHING (Dec 24): three works out every light for every pixel, also the ones at 0 (the three of the title stage, the flash) and lamps out of
    reach. One compare each instead; the light COUNT stays the same, so nothing is compiled anew. Same picture */
-{ const C = THREE.ShaderChunk, a = 'RE_Direct( directLight,'; C.lights_fragment_begin = C.lights_fragment_begin.split(a).join('if ( directLight.color.r + directLight.color.g + directLight.color.b > 1e-5 ) ' + a); }
+{ const C = THREE.ShaderChunk, a = 'RE_Direct( directLight,'; C.lights_fragment_begin = C.lights_fragment_begin.split(a).join('if ( directLight.color.r + directLight.color.g + directLight.color.b > 1e-5 ) ' + a);
+  /* gShade: how much of the sun gets here (1 = all, 0 = in a shadow), for whoever adds light of its own later in the same shader (12zy self-light): #ifdef SHADED */
+  const d = 'directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ]', e = C.lights_fragment_begin.indexOf(d);
+  if (e > 0) { const f = C.lights_fragment_begin.indexOf(';', e); C.lights_fragment_begin = '\n#define SHADED\nfloat gShade = 1.0, gShd = 1.0;\n' + C.lights_fragment_begin.slice(0, e) + C.lights_fragment_begin.slice(e, f).replace('directLight.color *=', 'gShd =') + '; directLight.color *= gShd; gShade *= gShd' + C.lights_fragment_begin.slice(f); } }
 
 // ---------------------------------------------------------------- the material patches (one chained onBeforeCompile)
 export const LSU = { uLsOn: { value: 1 }, uLsK: { value: .42 }, uLsWrap: { value: .6 }, uLsRough: { value: .85 }, uLsRimK: { value: 0 },
@@ -184,11 +187,11 @@ function postQuad(R) {
       float L(vec3 c) { float l = dot(c, vec3(0.299, 0.587, 0.114)); return sqrt(l / (1.0 + l)); }
       vec3 nzC(vec3 c) { return clamp((any(isnan(c)) || any(isinf(c))) ? vec3(0.0) : c, vec3(0.0), vec3(64.0)); }   /* (build 512) the clamp too: iOS fast-math can compile isnan() away, and max / min still drop a NaN */
       #ifdef LITE
-      /* (Dec 24, the whole-screen passes were a third of the frame) min / max alone drop a NaN. HI: outside HIS BOX the picture is read straight from the world's own target, so the merge only draws the box */
+      /* (Dec 24, the whole-screen passes were a third of the frame) min / max alone drop a NaN, but only with the constant FIRST: max(0, NaN) is 0, max(NaN, 0) may stay NaN. HI: outside HIS BOX the picture is read straight from the world's own target, so the merge only draws the box */
       #ifdef HI
-      vec3 T(vec2 u) { bool b = u.x > uHb.x && u.y > uHb.y && u.x < uHb.z && u.y < uHb.w; return min(max(b ? texture2D(tD, u).rgb : texture2D(tW, u).rgb, vec3(0.0)), vec3(64.0)); }
+      vec3 T(vec2 u) { bool b = u.x > uHb.x && u.y > uHb.y && u.x < uHb.z && u.y < uHb.w; return min(vec3(64.0), max(vec3(0.0), b ? texture2D(tD, u).rgb : texture2D(tW, u).rgb)); }
       #else
-      vec3 T(vec2 u) { return min(max(texture2D(tD, u).rgb, vec3(0.0)), vec3(64.0)); }
+      vec3 T(vec2 u) { return min(vec3(64.0), max(vec3(0.0), texture2D(tD, u).rgb)); }
       #endif
       #else
       vec3 T(vec2 u) { return nzC(texture2D(tD, u).rgb); }
@@ -335,8 +338,12 @@ const nearKey = i => { const o = i.object, g = o.geometry; let b = o.userData.bi
 function nearFirst(a, b) { if (a.groupOrder !== b.groupOrder) return a.groupOrder - b.groupOrder; if (a.renderOrder !== b.renderOrder) return a.renderOrder - b.renderOrder;
   const za = Math.floor(nearKey(a) / 4), zb = Math.floor(nearKey(b) / 4); return za - zb || a.material.id - b.material.id || a.z - b.z || a.id - b.id; }
 
+/* HIS SHADOW (Dec 24): three only puts in the shadow map what the CAMERA can see, and in the sharp mode the world is drawn with his layer off, so he cast none. His layer is on
+   for the shadow map alone */
+function heroShade(R) { const M = R.shadowMap, r0 = M.render; M.render = function (l, s, c) { const m = c.layers.mask; if (KL.heroShadow && KL.heroLayer && KL.hiK > 0) c.layers.enable(KL.heroLayer); try { return r0.call(this, l, s, c); } finally { c.layers.mask = m; } }; }
+
 export function postDraw(R, S, cam) {
-  const q = postQuad(R); if (q.near !== KL.near) { q.near = KL.near; R.setOpaqueSort(KL.near ? nearFirst : null); }
+  const q = postQuad(R); if (!q.shd) { q.shd = 1; heroShade(R); } if (q.near !== KL.near) { q.near = KL.near; R.setOpaqueSort(KL.near ? nearFirst : null); }
   /* (FILTER) debug bench: KL.fltBench = { n } runs the WHOLE post (scene, bloom, composite, filter) n more times, synced by a 1-px readPixels at both ends;
      the ms per run lands in .ms (its cost includes what PIXEL saves by drawing the scene small) */
   if (KL.fltBench && !q.inB) { const B = KL.fltBench, g = R.getContext(), px = new Uint8Array(4), pt = R.getRenderTarget(); KL.fltBench = null; q.inB = 1;

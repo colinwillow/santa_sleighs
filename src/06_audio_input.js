@@ -627,7 +627,7 @@ function heroBark(ev = {}, vol = .9) { if (CHAT.mode === 'off' || !AC) return; c
 // keep spam down; every play is pitched +-4% and never repeats the last file.
 /* (2032) ENEMY CHATTER: the robots' / golems' idle chatter only while they are ALERT (see / chase her) and within ECHAT.near m, half as often (04: 8-18 s), x ECHAT.k. Perf AUDIO: ENEMY CHATTER QUIET / OLD. */
 const ECHAT = { on: (() => { try { return localStorage.getItem('santa.echat') !== 'OLD'; } catch (e) { return true; } })(), near: 18, k: .6 };
-const ROBOTSND = { far: 40, vol: .7, ev: ['idle', 'alert', 'windup', 'hurt', 'death', 'step'],
+const ROBOTSND = { mute: true, far: 40, vol: .7, ev: ['idle', 'alert', 'windup', 'hurt', 'death', 'step'],
   sets: ['chirpy', 'glitch', 'deep', 'droid', 'bloop', 'mixed', 'old'], name: { chirpy: 'CHIRPY', glitch: 'GLITCH', deep: 'DEEP SERVO', droid: 'DROID', bloop: 'CUTE BLOOP', mixed: 'MIXED', old: 'OLD' },
   n: { idle: 5, alert: 3, windup: 3, hurt: 3, death: 2, step: 4 }, nx: { droid: { idle: 6, hurt: 4 } },
   mix: { idle: ['chirpy', 'droid'], alert: ['chirpy'], windup: ['glitch', 'chirpy'], hurt: ['glitch', 'chirpy'], death: ['deep'], step: ['deep'] },
@@ -637,7 +637,7 @@ function rbFiles(s) { const out = []; for (const ev of ROBOTSND.ev) { const k = 
 function rbLoad(s) { if (s === 'old' || ROBOTSND.loaded[s]) return; if (s === 'mixed') { new Set(Object.values(ROBOTSND.mix).flat()).forEach(rbLoad); ROBOTSND.loaded.mixed = true; return; }
   ROBOTSND.loaded[s] = true; for (const n of rbFiles(s)) if (!SND[n] && !SNDRAW[n]) sndFetch(n).then(r => r.arrayBuffer()).then(b => { SNDRAW[n] = b; if (AC) sndWarm(n); }).catch(() => {}); }
 setTimeout(() => rbLoad(ROBOTSND.set), 4000); /* the chosen set loads a few seconds after boot (out of the way of the level) */
-function robotSfx(ev, pos = null, o = {}) { if (!AC || sndLoaderQuiet()) return false; let s = o.set || ROBOTSND.set; if (s === 'old') return false; rbLoad(s);
+function robotSfx(ev, pos = null, o = {}) { if (ROBOTSND.mute) return true; /* (Santa) no robots here */ if (!AC || sndLoaderQuiet()) return false; let s = o.set || ROBOTSND.set; if (s === 'old') return false; rbLoad(s);
   if (s === 'mixed') { const L = ROBOTSND.mix[ev] || ['chirpy']; s = L[Math.floor(Math.random() * L.length)]; }
   const now = AC.currentTime, key = (o.who || '') + ev; if (!o.force && now - (ROBOTSND.t[key] || -9) < ROBOTSND.gap[ev]) return false;
   let k = 1; if (pos) { const P = player.pos, d = Math.hypot(pos.x - P.x, pos.y - P.y, pos.z - P.z); if (!(d < ROBOTSND.far)) return false; if (ev === 'idle' && ECHAT.on && !o.force && d > ECHAT.near) return false; k = 1 - d / ROBOTSND.far; k *= k; }

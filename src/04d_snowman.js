@@ -16,8 +16,8 @@ const SNOW = {
   walk: .3, run: 2.4, fade: 8,                                /* speed (m/s) where walk / run take over; clip blend rate */
   clip: { idle: 'e_idle', walk: 'e_walk', run: 'e_run', scoop: 'e_scoop', throw: 'e_throw', punch: 'e_punch', swipe: 'e_swipe', hit: 'e_hit', hitback: 'hitback', look: 'e_look', stumble: 'e_stumble', roar: 'e_roar', die: 'e_die' },
   throwK: 1.4, punchK: 1.2, cocked: .42, scoopShare: .5,      /* one-shot speeds; the throw's cocked frame (share of the clip); the scoop's share of the wind-up */
-  ball: { r: .17, col: 0xf4f8ff, splat: 14 }, dieHold: .5, roarT: 2.0,   /* the snowball; s the corpse lies after e_die before it bursts; the roar cut to roarT s (the clip is 5.4) */
-  burst: { chunks: 26, size: .16, puffs: 26, col: 0xf2f6ff },
+  ball: { r: .17, col: 0xf4f8ff, splat: MEMSAFE.low ? 7 : 14 }, dieHold: .5, roarT: 2.0,   /* the snowball; s the corpse lies after e_die before it bursts; the roar cut to roarT s (the clip is 5.4) */
+  burst: { chunks: MEMSAFE.low ? 14 : 26, size: .16, puffs: MEMSAFE.low ? 10 : 26, col: 0xf2f6ff },
   cullPad: 1.35, animFar: 45, animHalf: 20,                    /* perf: no animation past animFar m, every other frame past animHalf m */
   /* (b215, his phone: 12-24 fps in the city at the start) LOD: past lodR m he is a cheap merged stand-in (~1k tris, no skinning, no shadow) instead of
      the 10.4k-tri skinned model with 59 joints; the real one casts a shadow only within shadowR m. Perf ENEMIES & BOTS: SNOWMAN LOD (santa.snowlod) */
@@ -29,7 +29,7 @@ function snowLoad() { if (!SNOW.on || typeof gltfLoader === 'undefined') return;
     g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material.userData.noAccent = 1; o.geometry.computeBoundingSphere(); o.geometry.boundingSphere.radius *= SNOW.cullPad; } });   /* culled like any mesh; the sphere padded for his swinging arms */
     for (const G of golems) if ((G.alive && G.mech && !G.snow) || golemPlain(G)) snowSkin(G);   /* mechs made before he loaded: re-skinned */
   } catch (e) { console.warn('[snowman] load', e); } }, undefined, e => console.warn('[snowman] load', e)); }
-setTimeout(() => { if (!NSNOW.on) snowLoad(); }, 0);   /* (04e) the new snowman is on: this file's model is not even fetched */
+setTimeout(snowLoad, 0);
 function snowSkin(G) { const m = skClone(SNOW.glb.scene); m.scale.setScalar(SNOW.scale);
   for (const c of [...G.m.children]) G.m.remove(c); G.m.add(m);
   let hand = null, hips = null; m.traverse(o => { if (o.isBone && !hand && /RightHand$/.test(o.name)) hand = o; if (o.isBone && !hips && /Hips$/.test(o.name)) hips = o; });
@@ -92,9 +92,9 @@ const SNOWDEAD = [];
 function snowCorpse(G, push) { const S = G.snow; if (!S || !S.A.die) return false; G.m.updateMatrixWorld(true); const m = S.m; m.matrixWorld.decompose(m.position, m.quaternion, m.scale); scene.add(m);
   for (const k in S.A) S.A[k].setEffectiveWeight(0); const a = S.A.die; a.reset(); a.setEffectiveWeight(1); a.play(); SNOWDEAD.push({ m, mixer: S.mixer, t: a.getClip().duration + SNOW.dieHold, push: push ? push.clone() : new THREE.Vector3() }); return true; }
 function snowBurst(c, push) { const B = SNOW.burst;
-  for (let i = 0; i < B.chunks; i++) spawnDebris(c.x + rand(-.4, .4), c.y + rand(-.6, .8), c.z + rand(-.4, .4), rand(-4, 4) + push.x * 3, rand(2, 7), rand(-4, 4) + push.z * 3, B.col, B.size * rand(.5, 1.4), rand(1, 1.8), 6);
+  for (let i = 0; i < B.chunks; i++) snowLump(c.x + rand(-.4, .4), c.y + rand(-.6, .8), c.z + rand(-.4, .4), rand(-4, 4) + push.x * 3, rand(2, 7), rand(-4, 4) + push.z * 3, B.size * rand(.6, 1.7), rand(1, 1.8));
   for (let i = 0; i < B.puffs; i++) puff(c.clone(), new THREE.Vector3(rand(-1, 1), rand(-.2, 1.4), rand(-1, 1)).multiplyScalar(rand(1.5, 5)), rand(.5, 1), .3, 1.1, 0xffffff, 0xdfe8ff, false, .9, 2.4, -1);
-  try { sfxSet('imp_wood', .5, .5, .65, c); } catch (e) {} try { if (typeof cookieCrunch === 'function') cookieCrunch(1.6); } catch (e) {} }
+  try { sfxSet('imp_wood', .5, .5, .65, c); } catch (e) {} try { if (typeof cookieCrunch === 'function') cookieCrunch(1.6, c); } catch (e) {} }
 function snowDeadTick(dt) { for (let i = SNOWDEAD.length - 1; i >= 0; i--) { const D = SNOWDEAD[i]; D.t -= dt; D.mixer.update(dt); if (D.t > 0) continue;
     snowBurst(D.m.position.clone().setY(D.m.position.y + .6), D.push); scene.remove(D.m); D.mixer.stopAllAction(); SNOWDEAD.splice(i, 1); } }
 setTimeout(() => {
@@ -111,3 +111,15 @@ setTimeout(() => {
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); SNOW.on = !SNOW.on; try { localStorage.setItem('santa.snowman', SNOW.on ? '1' : '0'); } catch (er) {} l(); }); perfRow('DEBUG', b); }, 0);
 setTimeout(() => { if (typeof perfRow !== 'function') return; const b = document.createElement('button'), lb = () => b.textContent = 'SNOWMAN LOD (far stand-in past ' + SNOW.lodR + ' m): ' + (SNOW.lod ? 'ON' : 'OFF'); lb();
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); SNOW.lod = !SNOW.lod; try { localStorage.setItem('santa.snowlod', SNOW.lod ? '1' : '0'); } catch (er) {} lb(); }); perfRow('ENEMIES & BOTS', b); }, 0);
+
+// ---- HOW MANY, AND WHERE FROM (Dec 24, his phone at 8 fps: 20 to 34 of them stood all over the old city, 0 to 4 near him). Nobody stands about any more: while THE ROUND runs, small groups of his snowmen come
+// up the street out of his sight and walk to where he is, one group after the other. They stop coming with `cap` enemies of all kinds alive (the round's own crews and the toys count too) or `near` of them close by.
+// Whoever is left far behind goes. All numbers here.
+const SNOWCREW = { cap: MEMSAFE.low ? 12 : 16, keep: 3, near: MEMSAFE.low ? 5 : 7, nearR: 40, group: [2, 3], first: 14, every: 14, r: [24, 40], side: 2.5, home: 8, gone: 70, next: 14, came: 0 };
+function snowCrewSpot() { const L = RND.L, T = L.A.spots && L.A.spots.line, P = player.pos, f = camera.getWorldDirection(_sbV.clone()).setY(0).normalize(), C = SNOWCREW; if (!T) return null; const ok = [];
+  for (const [lx, lz] of T) { const x = L.O.x + lx + rand(-C.side, C.side), z = L.O.z + lz + rand(-C.side, C.side), dx = x - P.x, dz = z - P.z, d = Math.hypot(dx, dz); if (d < C.r[0] || d > C.r[1] || (dx * f.x + dz * f.z) / d > .35) continue; const y = groundUnder(x, z, P.y + 4); if (Math.abs(y - P.y) > 3 || golemBlocked(x, y + .1, z) || (NET.on && NET.coop && !netMineAt(x, z))) continue; ok.push([x, z]); } return ok.length ? pickOf(Math.random, ok) : null; }
+function snowCrewTick(dt) { const C = SNOWCREW, R = RND.R; if (!R || !R.on || R.over || R.wave < 0) { C.next = C.first; return; } if ((C.next -= dt) > 0) return; C.next = 1; if (selecting || !ENEMY.on || NOROB.on || player.down || GF.kind !== 'flat') return; const P = player.pos; let n = 0, near = 0;
+  for (const G of golems.slice()) { if (!G.alive) continue; const d = Math.hypot(G.pos.x - P.x, G.pos.z - P.z); if (G.crew && G.nsrc == null && d > C.gone && !(NET.on && NET.coop && netNearPeer(G.pos.x, G.pos.z))) { if (G.nid != null) NET.hostLive.delete(G.nid); netCull(G); continue; } n++; if (d < C.nearR) near++; }
+  if (near >= C.near || n + C.group[0] > C.cap - C.keep) return; const s = snowCrewSpot(); if (!s) return; const k = Math.min(C.cap - C.keep - n, Math.round(rand(...C.group))), l = Math.hypot(s[0] - P.x, s[1] - P.z), hx = P.x + (s[0] - P.x) / l * C.home, hz = P.z + (s[1] - P.z) / l * C.home;
+  for (let i = 0; i < k; i++) { const a = i / k * 6.283, G = addGolem(s[0] + Math.sin(a) * 1.3, s[1] + Math.cos(a) * 1.3, 0); G.crew = true; G.homePt = [hx + Math.sin(a) * 2, hz + Math.cos(a) * 2]; C.came++; } C.next = C.every; }
+setTimeout(() => { updateMechShots = (f => function (dt) { const r = f.apply(this, arguments); try { snowCrewTick(dt); } catch (e) { if (!SNOWCREW.err) { SNOWCREW.err = String(e); console.warn('[snow crew]', e); } } return r; })(updateMechShots); }, 0);
