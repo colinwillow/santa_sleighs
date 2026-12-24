@@ -48,9 +48,6 @@ function gpTick0(dt) { if (!GPW.on || typeof WSH === 'undefined' || !WSH.list.le
   if (key !== GPW.key) { if (GPW.key && GPW.colHex && (!A || A.col !== GPW.colHex)) gpExpire(GPW.colHex); if (A && (!GPW.key || A.col !== GPW.colHex)) gpPickup(A); GPW.key = key; GPW.colHex = A ? A.col : 0; GPW.col = A ? hexRGB(A.col) : null; GPW.sigNow = A ? A.sig : null; }
   gpRingEl(A);
   if (GPW.snapT > 0 && (GPW.snapT -= dt) <= 0) { try { wsBlast(herW(new THREE.Vector3()), 5, 40, hexRGB(GPW.snapC), { rad: 40, rv: 2.5, shockMul: .8 }); } catch (e) {} }   /* the drain lands: a small snap */
-  // STRIDE: kills since the last hit (COMBO.n counts them; a new chain restarts it from 1)
-  { const n = COMBO.n; if (n > GPW.n0) GPW.kills += n - GPW.n0; else if (n < GPW.n0 && n > 0) GPW.kills += n; GPW.n0 = n; const h = P.hitN || 0; if (h !== GPW.hit0) { GPW.hit0 = h; if (GPW.tier) lootToast('STRIDE LOST', 0x7a8aa0); GPW.kills = 0; }
-    let tr = 0; for (const a of GPW.tierAt) if (GPW.kills >= a) tr++; if (tr > GPW.tier) { lootToast('STRIDE ' + tr, 0x3a9aff); gpRing(herW(new THREE.Vector3()), .3, 7 + tr * 2, .8, COMBO.blue, .8, 2); } GPW.tier = tr; }
   // the colour round her: a slow breathing wash in the power's colour
   if (GPW.col && (GPW.washT = (GPW.washT || 0) - dt) <= 0) { GPW.washT = .1; const br = .75 + .25 * Math.sin(GPW.t * 2.2), pw = herW(new THREE.Vector3()), col = GPW.col;
     gpEach(pw, (S, lx, lz, fo) => { S.tintLocal(lx, lz, (5.5 + 1.2 * Math.sin(GPW.t * 1.1)) * 16, col, .42 * br * fo); S.revStamp(lx, lz, 4.5 * 16, .32 * br * fo); }); }

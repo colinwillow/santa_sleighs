@@ -45,7 +45,7 @@ function arDone(perfect) { const S = AR.st; if (!S) return; AR.st = null; AR.don
 function arNudge() { const now = performance.now(); if (now - (AR.nudgeT || 0) < 350) return; AR.nudgeT = now; AR.nudges = (AR.nudges || 0) + 1;
   if (AR.ui) { const A = AR.arc; if (A) { A.svg.animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 260 }); } return; }
   const E = arEls(); E.bar.animate([{ boxShadow: '0 0 0 3px #ffb02a, 0 0 18px #ffb02a' }, { boxShadow: '0 0 0 1px rgba(0,0,0,.6),0 2px 10px rgba(0,0,0,.5)' }], { duration: 380 });
-  if (!AR.st || !AR.st.res) { E.lab.textContent = 'RELOADING'; E.lab.style.color = '#ffcf6a'; E.lab.style.opacity = '1'; clearTimeout(AR.nlT); AR.nlT = setTimeout(() => { if (E.lab.textContent === 'RELOADING') E.lab.style.opacity = '0'; }, 500); } }
+  if (!AR.st || !AR.st.res) { E.lab.textContent = '\u2026'; E.lab.style.color = '#ffcf6a'; E.lab.style.opacity = '1'; clearTimeout(AR.nlT); AR.nlT = setTimeout(() => { if (E.lab.textContent === '\u2026') E.lab.style.opacity = '0'; }, 500); } }
 function arCancel() { if (!AR.st) return; AR.st = null; arBar(false); }
 // the stingers: placeholders on the game's own one-shots until the sound lane's land (arSfx is the one hook: 'perfect' / 'good' / 'jam' / 'done')
 function arSfx(k) { try { if (typeof sfxAR === 'function' && sfxAR(k)) return; } catch (e) {} /* (sound) 06 sfxAR: the synth stingers; the clang placeholders below stay as the no-audio fallback */
@@ -76,7 +76,7 @@ function arEls() { if (AR.el) return AR.el; const bar = document.createElement('
   perf.style.cssText = 'position:absolute;top:-4px;bottom:-4px;background:#ff3ad2;border:2px solid #ffe0f8;border-radius:3px;box-shadow:0 0 8px #ff3aa0';
   mk.style.cssText = 'position:absolute;left:0;top:-8px;width:5px;height:28px;margin-left:-2px;background:#fff;border-radius:3px;box-shadow:0 0 0 1px #000,0 0 8px #fff;will-change:transform';
   lab.style.cssText = 'position:absolute;left:-40px;right:-40px;top:24px;text-align:center;font:900 15px/1 system-ui,sans-serif;letter-spacing:.16em;color:#fff;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.7);opacity:0;transition:opacity .25s';   /* (under the bar: the combo line sits above) */
-  lab.textContent = 'RELOAD'; bar.append(good, perf, mk, lab); document.body.appendChild(bar);
+  bar.append(good, perf, mk, lab); document.body.appendChild(bar);
   const btn = document.createElement('div'); btn.id = 'arBtn'; btn.textContent = 'R';
   btn.style.cssText = 'position:fixed;width:34px;height:34px;border-radius:17px;display:none;align-items:center;justify-content:center;background:rgba(10,14,30,.4);border:1px solid rgba(255,255,255,.45);color:#fff;font:900 13px/1 system-ui,sans-serif;z-index:7;touch-action:none;user-select:none;-webkit-user-select:none';
   const go = e => { e.preventDefault(); e.stopPropagation(); if (AR.st) arTap('button'); else arStart(weapon(), true); };
@@ -101,7 +101,7 @@ function arAvoid(reset) { const E = AR.el; if (!E) return; if (reset) { E.bar.st
   const want = Math.max(b.top, y + AR_GAP); if (want > b.top + .5 || reset) { AR.topPx = Math.max(AR.topPx || 0, want); E.bar.style.top = AR.topPx.toFixed(0) + 'px'; } }
 function arBarDraw() { if (AR.ui) return arArcDraw(); const E = AR.el, S = AR.st; if (!E || !S) return; const u = clamp((S.t - S.lead) / (S.end - S.lead), 0, 1); E.mk.style.transform = 'translateX(' + (u * AR_BW).toFixed(1) + 'px)'; E.bar.style.opacity = S.lead > 0 && S.t < S.lead ? Math.min(1, .25 + S.t / S.lead).toFixed(2) : '1';   /* the lead-in: it fades up, the marker waits */
   E.mk.style.background = S.res === 'JAM' ? '#ff6a5a' : '#fff'; if ((AR.avN = (AR.avN || 0) + 1) % 6 === 0) arAvoid(false); }
-function arFlash(txt, col) { if (AR.ui) return arArcFlash(txt, col); const E = arEls(); E.lab.textContent = txt; E.lab.style.color = col; E.lab.style.opacity = '1'; E.bar.style.display = 'block'; E.bar.style.opacity = '1'; clearTimeout(AR.labT); clearTimeout(AR.flT);   /* the flash: PERFECT white-hot, GOOD cyan, JAM red */
+function arFlash(txt, col) { if (AR.ui) return arArcFlash(txt, col); const E = arEls(); E.lab.textContent = ARSIGN[txt] || ''; E.lab.style.color = col; E.lab.style.opacity = '1'; E.bar.style.display = 'block'; E.bar.style.opacity = '1'; clearTimeout(AR.labT); clearTimeout(AR.flT);   /* the flash: PERFECT white-hot, GOOD cyan, JAM red */
   E.bar.style.background = txt === 'JAM' ? 'rgba(120,10,16,.9)' : txt === 'PERFECT' ? '#ffffff' : 'rgba(54,200,255,.9)'; E.bar.style.borderColor = txt === 'JAM' ? '#ff4a4a' : txt === 'PERFECT' ? '#ff3ad2' : '#9ff6ff';
   if (txt !== 'JAM') AR.flT = setTimeout(() => { E.bar.style.background = 'rgba(8,10,24,.78)'; }, txt === 'PERFECT' ? 160 : 100);
   AR.labT = setTimeout(() => { E.lab.style.opacity = '0'; E.bar.style.background = 'rgba(8,10,24,.78)'; E.bar.style.borderColor = 'rgba(255,255,255,.8)'; if (!AR.st) E.bar.style.display = 'none'; }, txt === 'JAM' ? 900 : 650); }
@@ -134,7 +134,8 @@ function arArcDraw() { const A = AR.arc, S = AR.st; if (!A) return; const [x, y]
   let a = AR.arcRot + AR_SW * clamp((S.t - S.lead) / S.L, 0, 1.06); if (S.res === 'JAM') { a = AR.arcRot + AR_SW * clamp((S.t - S.lead) / (S.end - S.lead), 0, 1) + (Math.random() - .5) * 7; }   /* the jam: a red stutter along the arc */
   A.svg.style.opacity = S.lead > 0 && !A.flashing ? Math.min(1, S.t / S.lead).toFixed(2) : '1';   /* the lead-in: it fades in before the marker moves */   /* the jam: a red stutter along the arc */
   A.mkG.setAttribute('transform', 'rotate(' + a.toFixed(1) + ' ' + A.c + ' ' + A.c + ')'); }
-function arArcFlash(txt, col) { const A = arArcEls(); A.lab.textContent = txt; A.lab.setAttribute('fill', col); A.lab.setAttribute('opacity', 1); A.svg.style.display = 'block'; A.flashing = true; arArcDraw(); clearTimeout(AR.labT);
+const ARSIGN = { PERFECT: '\u2605', GOOD: '\u2713', JAM: '\u2715' };
+function arArcFlash(txt, col) { const A = arArcEls(); A.lab.textContent = ARSIGN[txt] || ''; A.lab.setAttribute('fill', col); A.lab.setAttribute('opacity', 1); A.svg.style.display = 'block'; A.flashing = true; arArcDraw(); clearTimeout(AR.labT);
   if (txt === 'JAM') { A.track.setAttribute('stroke', '#ff4a4a'); A.ln.setAttribute('stroke', '#ff6a5a'); A.good.setAttribute('stroke', '#8a3030'); A.perf.setAttribute('stroke', '#8a3030'); }
   else { const hot = txt === 'PERFECT'; for (const e of [A.track, A.good, A.perf]) e.setAttribute('stroke', hot ? '#ffffff' : '#9ff6ff'); A.track.removeAttribute('stroke-dasharray');   /* the flash runs the whole arc */
     setTimeout(() => { A.track.setAttribute('stroke', hot ? '#ff3ad2' : 'rgba(160,230,255,.55)'); A.track.setAttribute('stroke-dasharray', '7 3'); }, hot ? 140 : 90); }
