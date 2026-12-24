@@ -44,7 +44,7 @@ setTimeout(() => { if (window.JAX) window.JAX.PKEEP = PKEEP; if (typeof perfRow 
 // Perf PERFORMANCE: PLAY REHEARSAL 2 (santa.wu2, default ON; the readout says how many programs it added and how long it took).
 const WU2 = { on: (() => { try { return localStorage.getItem('santa.wu2') !== '0'; } catch (e) { return true; } })(), n: 0, ms: 0, err: '' };
 async function wuPlay2(ax, az, frame, wait) { if (!WU2.on) return; const t0 = performance.now(), p0 = renderer.info.programs.length, y0 = camera.position.y, V = (x, y, z) => new THREE.Vector3(x, y, z);
-  const T = (n, f) => { const a = renderer.info.programs.length; try { return f(); } catch (e) { WU2.err += n + ' '; console.warn('[wu2] ' + n, e); return null; } finally { WU2.st.push(n + ' ' + (renderer.info.programs.length - a)); } };
+  const T = (n, f) => { if (HOMEW && /freighter|kasa|wasp|flyer|walker|chunks|jet|debris families/.test(n)) return null; const a = renderer.info.programs.length; try { return f(); } catch (e) { WU2.err += n + ' '; console.warn('[wu2] ' + n, e); return null; } finally { WU2.st.push(n + ' ' + (renderer.info.programs.length - a)); } };
   /* (phones) warmAll is skipped under SAFE BOOT / LOW WARM (10 LOWWARM.act: every phone boots SAFE) -- so this rehearsal compiles what IT made itself:
      every scene child added since it began, shown + un-culled for the call, on the path play draws with (10 wuPathCompile) */
   const kids0 = new Set(scene.children); const own = () => scene.children.filter(o => !kids0.has(o) || (WU2.mb && WU2.mb.includes(o)));

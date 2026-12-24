@@ -322,7 +322,7 @@ function update(dt) {
     P.grounded = false; P.jumps = 1; P.air = .1; P.jumpT = 0; P.flipT = 0; sfxSet('whoosh', .7, .7, .8); /* (build 329) the pad: an air rush, not the rocket */
     for (let q = 0; q < 10; q++) puff(new THREE.Vector3(P.pos.x + rand(-.4, .4), pd.top + .05, P.pos.z + rand(-.4, .4)), new THREE.Vector3(rand(-1, 1), rand(3, 7), rand(-1, 1)), rand(.2, .4), .08, .02, 0xeafff6, 0x50ffc0, true, 1, 1.5);
   }
-  SL.tick(clock, dt);
+  if (!HOMEW) SL.tick(clock, dt);
 
   // fire
   P.fireCd -= dt;
@@ -652,8 +652,8 @@ function giFill(F) {
   for (const L of LAMPS) F.emit(L.pos.x, L.pos.z, .7, _gc.setHex(L.col), 2.2);
   for (const b of barrels) if (b.alive) F.emit(b.pos.x, b.pos.z, .6, _gc.setRGB(1, .45, .12), 2.4); // (build 126) the barrel fires
   for (const O of ORBS) if (O.g.visible) F.emit(O.g.position.x, O.g.position.z, .5, _gc.setHex(ORB_KINDS[O.kind].a), 1.6);
-  F.emit(2.45, -21.75 + SLICE.dz, .45, _gc.setRGB(1, .2, .8), 2.5);   // the reactor canister
-  F.emit(0, -24.7 + SLICE.dz, 1, _gc.setRGB(.2, .95, 1), 1.4);        // the waterfall pool
+  if (!HOMEW) F.emit(2.45, -21.75 + SLICE.dz, .45, _gc.setRGB(1, .2, .8), 2.5);   // the reactor canister
+  if (!HOMEW) F.emit(0, -24.7 + SLICE.dz, 1, _gc.setRGB(.2, .95, 1), 1.4);        // the waterfall pool
   F.end();
 }
 function giMap(dt) {
@@ -929,7 +929,7 @@ function playLoad() { if (PLOAD.on) { try { ldlog('PLAY LOADER asked again while
        Perf DEBUG: LOAD STAGED (LOW / SAFE) ON / OFF (santa.ldstaged) */
     const STG = !!(WU && LDSTG.on && (SAFEBOOT.on || MEMSAFE.low)); if (STG) WARMUP.noDraw = true; LDSTG.last = STG;
     bbStep('hero clips'); for (const id in RECS) { const R = RECS[id]; if (CLIPLAZY.loadPicked && (SAFEBOOT.on || MEMSAFE.low) && R && R.scene !== model) continue; /* (1831, his LOW death IN this step on 1828: tex 90 geo 256, the world landing at once) phones build only HER clips here -- another hero's come when she is used (07 useChar) */ try { await heroClipsFull(R); } catch (e) {} } /* (1562) the clips the select screen skipped (07 CLIP LAZY), under the loader */
-    bbStep('sounds'); try { await sndPrebuild(frame); } catch (e) { console.warn('[snd prebuild]', e); } /* (1521) the game's sounds built HERE, behind the cover */ if (LOADLEAN.on && MEMSAFE.low) sfxAfterSpawn(); else if (WU) { WARMUP.noDraw = true; try { await wuSounds(); } finally { WARMUP.noDraw = STG; } } else try { for (const n of (typeof sndHot === 'function' ? sndHot() : Object.keys(SNDRAW))) if (SNDRAW[n]) sndGet(n); } catch (e) {} /* every SFX decoded now, not on its first play (1059: a few a frame) */
+    if (HOMEW) { bbStep('street'); try { await homeMake(); } catch (e) { console.error('[home]', e); } } bbStep('sounds'); try { await sndPrebuild(frame); } catch (e) { console.warn('[snd prebuild]', e); } /* (1521) the game's sounds built HERE, behind the cover */ if (LOADLEAN.on && MEMSAFE.low) sfxAfterSpawn(); else if (WU) { WARMUP.noDraw = true; try { await wuSounds(); } finally { WARMUP.noDraw = STG; } } else try { for (const n of (typeof sndHot === 'function' ? sndHot() : Object.keys(SNDRAW))) if (SNDRAW[n]) sndGet(n); } catch (e) {} /* every SFX decoded now, not on its first play (1059: a few a frame) */
     try { await frame(); await frame();
       /* (hitch hunt, his 707: "immediately when the enemies show up there's a hitch... maybe an enemy type I haven't seen") the boot-time spawns (robot
          1.5 s, kasas 2.2, wasps 2.6, flyers 3 s) land BEFORE the warm-up, and every lazily loaded enemy / drop model is fetched now and kept where its
@@ -938,7 +938,7 @@ function playLoad() { if (PLOAD.on) { try { ldlog('PLAY LOADER asked again while
       /* a spawn's own model load still in flight would land AFTER ours and replace the warmed model (new textures = uploads at the next spawn): wait for it */
       bbStep('enemies'); { const tq = performance.now(); while ((spawnWasp.q || FLYER.loading) && performance.now() - tq < 8000) await wait(100); } setP(.2); bbStep('models');
       const get = f => new Promise(res => { const t = setTimeout(() => res(null), 9000); gltfLoader.load(f + '?v=' + BUILD, g => { clearTimeout(t); res(g); }, undefined, () => { clearTimeout(t); res(null); }); });
-      const want = [['wasp', () => WASPGLB, g => { WASPGLB = g; }, 'toy:wasp'], ['flyer', () => FLYGLB, g => { flyPrep(g); FLYGLB = g; }, 'toy:flyer'],
+      const want = HOMEW ? [] : [['wasp', () => WASPGLB, g => { WASPGLB = g; }, 'toy:wasp'], ['flyer', () => FLYGLB, g => { flyPrep(g); FLYGLB = g; }, 'toy:flyer'],
         ['kasa', () => KASAGLB, g => { KASAGLB = g; }, 'toy:kasa'], ['green', () => GREENGLB, g => { GREENGLB = g; }, GREENP.file]];
       await Promise.all(want.map(async ([n, has, put, f]) => { if (has()) return; const g = f.startsWith('toy:') ? await new Promise(res => toyFlier(f.slice(4), res, () => res(null))) : await get(f); if (g && !has()) { try { put(g); } catch (e) { console.warn('[pload] keep', n, e); } } }));
       const zoo = new THREE.Group(); zoo.position.copy(camera.position).addScaledVector(camera.getWorldDirection(new THREE.Vector3()), 6);
@@ -1004,7 +1004,7 @@ function playLoad() { if (PLOAD.on) { try { ldlog('PLAY LOADER asked again while
            power motes are dropped and the COMBO restored */
         let W = null, F = null; const d = camera.getWorldDirection(new THREE.Vector3()); d.y = 0; d.normalize(); const ax = camera.position.x + 600, az = camera.position.z + 600;
         const combo0 = { n: COMBO.n, t: COMBO.t, best: COMBO.best }, motes0 = POWER.motes.length;
-        try { W = spawnWasp(ax, az); if (W && W.root && typeof pickWarm === 'function') pickWarm(W.root); /* (1530) its skinned body, both paths: 600 m off it is culled and never drew -- the first real wasp compiled it */ } catch (e) {} try { F = spawnFlyer(ax + 1.5, az); } catch (e) {} if (WUGOL.on) try { const hm = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), lcrHolo()); hm.position.set(ax + 1, camera.position.y, az); scene.add(hm); if (typeof pickWarm === 'function') pickWarm(hm); scene.remove(hm); hm.geometry.dispose(); } catch (e) {} /* (1998) + the loot crate's hologram (05s lcrHolo: compiled at the first crate, mid-fight) */ let Gw = null; if (WUGOL.on) try { Gw = addGolem(ax - 1.5, az, 0); if (Gw && Gw.m && typeof pickWarm === 'function') pickWarm(Gw.m); } catch (e) {} /* (1998) + ONE GOLEM (his 1993 worst frame: 'Golems 3' + 3 compiles; headless its skin's program was the one never warmed) */
+        if (!HOMEW) try { W = spawnWasp(ax, az); if (W && W.root && typeof pickWarm === 'function') pickWarm(W.root); /* (1530) its skinned body, both paths: 600 m off it is culled and never drew -- the first real wasp compiled it */ } catch (e) {} if (!HOMEW) try { F = spawnFlyer(ax + 1.5, az); } catch (e) {} if (WUGOL.on) try { const hm = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), lcrHolo()); hm.position.set(ax + 1, camera.position.y, az); scene.add(hm); if (typeof pickWarm === 'function') pickWarm(hm); scene.remove(hm); hm.geometry.dispose(); } catch (e) {} /* (1998) + the loot crate's hologram (05s lcrHolo: compiled at the first crate, mid-fight) */ let Gw = null; if (WUGOL.on) try { Gw = addGolem(ax - 1.5, az, 0); if (Gw && Gw.m && typeof pickWarm === 'function') pickWarm(Gw.m); } catch (e) {} /* (1998) + ONE GOLEM (his 1993 worst frame: 'Golems 3' + 3 compiles; headless its skin's program was the one never warmed) */
         try { explode(new THREE.Vector3(ax, camera.position.y + 4, az), 1.6, .3, 0, false, 'boom'); } catch (e) {}
         /* (1059) the rest of a fight's firsts: one DROPPED GUN of each kind (the rim-lit pickup clone, 05g worldGun), a HERO DEATH (her shatter + the boom,
            11 netBodyBurst / heroBoom, on a throwaway clone of her) and the respawn SHIELD shell (12 rshShell) -- all far away, all gone after */
@@ -1051,11 +1051,11 @@ function playLoad() { if (PLOAD.on) { try { ldlog('PLAY LOADER asked again while
       setTimeout(() => wuMusic(true), HURTSND.goAt * 1000 + 250); } /* (1060: her catchphrase is said at the hero pick, not here) */
     else wuMusic(true);
   })(); }
-setTimeout(() => { for (const h of KASA.homes) spawnKasa(...h); }, 2200);
+if (!HOMEW) setTimeout(() => { for (const h of KASA.homes) spawnKasa(...h); }, 2200);
 setTimeout(warmPickups, 1200); // (build 141) compile the pickups' shaders at boot, not mid-fight
 // // (build 135) his KASA enemies
-setTimeout(() => { if ((CZ.on && !CZ.bare) || /[?&]sb=cubepaint\b/.test(location.search)) return; /* (12i) no wasps on the paint cube */ /* (build 328) the cube's wasps come only from its hives (05d) */ for (const [x, z, n] of WASP.swarms) for (let q = 0; q < n; q++) spawnWasp(x + rand(-3, 3), z + rand(-3, 3), [x, z]); }, 2600); // (build 137) his wasps
-setTimeout(() => { for (const [x, z, n] of FLYER.homes) if (!quietAt(x, z)) for (let q = 0; q < n; q++) spawnFlyer(x + rand(-3, 3), z + rand(-3, 3), [x, z]); }, 3000); // (build 206) his flyers
+if (!HOMEW) setTimeout(() => { if ((CZ.on && !CZ.bare) || /[?&]sb=cubepaint\b/.test(location.search)) return; /* (12i) no wasps on the paint cube */ /* (build 328) the cube's wasps come only from its hives (05d) */ for (const [x, z, n] of WASP.swarms) for (let q = 0; q < n; q++) spawnWasp(x + rand(-3, 3), z + rand(-3, 3), [x, z]); }, 2600); // (build 137) his wasps
+if (!HOMEW) setTimeout(() => { for (const [x, z, n] of FLYER.homes) if (!quietAt(x, z)) for (let q = 0; q < n; q++) spawnFlyer(x + rand(-3, 3), z + rand(-3, 3), [x, z]); }, 3000); // (build 206) his flyers
 // PERF (build 91, his: "we don't have a frame rate counter... behind a little button"): tap the BUILD badge -> FPS, the worst frame, draw
 // calls, triangles, shader programs, and A/B switches to find what costs (SHADOWS, RESOLUTION, GLOW LOOK). Remembered on the phone.
 const SHMODE = { chars: true };
@@ -1473,7 +1473,7 @@ function hiFxMat(m) { return !!m && (m.transparent || m.depthWrite === false || 
    budget step. */
 const DBUD = { on: (() => { try { return localStorage.getItem('santa.dbud') !== '0'; } catch (e) { return true; } })(), budget: (() => { try { return +localStorage.getItem('santa.dbudn') || 200; } catch (e) { return 200; } })(),
   far: 110, near: 48, up: 40, down: 18, ok: .85, D: 110, avg: 0, hid: new Set(), nH: 0, act: false };
-function dbudLive() { return DBUD.on && MEMSAFE.low && !selecting && !(typeof CON !== 'undefined' && CON.on) && !(typeof ARN !== 'undefined' && ARN.on) && !(typeof CZ !== 'undefined' && CZ.on); }
+function dbudLive() { return !HOMEW && DBUD.on && MEMSAFE.low && !selecting && !(typeof CON !== 'undefined' && CON.on) && !(typeof ARN !== 'undefined' && ARN.on) && !(typeof CZ !== 'undefined' && CZ.on); }
 function dbudSet(o, hide) { if (hide) { if (o.visible) { o.visible = false; DBUD.hid.add(o); } } else if (DBUD.hid.has(o)) { DBUD.hid.delete(o); o.visible = o.isInstancedMesh && o.userData.by ? o.count > 0 : true; } }
 function dbudTick(calls, dt) { const live = dbudLive(); DBUD.act = live; DBUD.avg += (calls - DBUD.avg) * Math.min(1, dt * 4);
   if (live) { if (DBUD.avg > DBUD.budget) DBUD.D = Math.max(DBUD.near, DBUD.D - DBUD.up * dt); else if (DBUD.avg < DBUD.budget * DBUD.ok) DBUD.D = Math.min(DBUD.far, DBUD.D + DBUD.down * dt); } else DBUD.D = DBUD.far;

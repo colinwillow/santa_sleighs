@@ -124,7 +124,7 @@ function arrKick(p, power, R, ring = true) { const A = ARR.cur; power *= ARR.wk;
   for (let i = 0; i < A.n; i++) { const dx = W[i * 3] - p.x, dy = W[i * 3 + 1] - p.y, dz = W[i * 3 + 2] - p.z, d2 = dx * dx + dy * dy + dz * dz; if (d2 >= R2) continue; A.vd[i] -= vk * (1 - Math.sqrt(d2) / R); hit = true; }
   if (hit && ring) { A.shocks.push({ p: p.clone(), r: 0, str: power * .06, life: 1 }); if (A.shocks.length > 8) A.shocks.shift(); } }
 function arrTick(dt) { const t0 = performance.now();
-  if (ARR.mode === 'OFF' || selecting || (typeof CZ !== 'undefined' && CZ.on)) { if (ARR.cur) arrDrop(); return; }
+  if (HOMEW || ARR.mode === 'OFF' || selecting || (typeof CZ !== 'undefined' && CZ.on)) { if (ARR.cur) arrDrop(); return; }
   if (!ARR.cur || ARR.cur.mode !== ARR.mode) { if (ARR.cur) arrDrop(); arrLoad(ARR.mode); return; }
   const A = ARR.cur; A.t += dt; A.mixer.update(dt); A.sm.parent && A.holder.updateMatrixWorld(true);
   A.Wp.set(A.W); arrSkin(A);

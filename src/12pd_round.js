@@ -51,7 +51,7 @@ function rndClean() { for (const R of RND.recs.slice()) rndRecOff(R); RND.panelT
 function rndStart(no) { const L = RND.L, R = RND.R; rndClean(); PLC.log.delete(L.P.id); R.start(no); dvGive('round'); const [x, y, z, yaw] = L.spawn; camYaw = yaw; if (R.no > 1 && !player.down) plcPut(L.O.x + x, plcFloor(L, L.O.x + x, L.O.z + z, L.O.y + y + 1) + .02, L.O.z + z, yaw); }
 function rndIn(L) { RND.L = L; RND.R = L.A.round; RND.R.env = rndEnv; RND.wait = RND.t0; RND.tell = 0; RND.goal = BOT.goalFn; BOT.goalFn = rndGoal; }
 function rndOut() { rndClean(); RND.R.stop(); RND.R.env = null; RND.R.over = false; rndPill(false); rndPanel(false); BOT.goalFn = RND.goal || null; RND.L = RND.R = null; }
-function rndTick(dt) { const C = typeof PLC !== 'undefined' && !selecting ? PLC.cur : null; if (RND.L && C !== RND.L) rndOut(); if (!RND.L) { if (C && C.A.round && !PLC.tp) rndIn(C); else return; } const L = RND.L, R = RND.R, P = player, ids = rndIds(L); R.host = !rndNet() || ids[0] === String(NET.myId);
+function rndTick(dt) { const C = typeof PLC !== 'undefined' && !selecting ? plcHere() : null; if (RND.L && C !== RND.L) rndOut(); if (!RND.L) { if (C && C.A.round && !PLC.tp) rndIn(C); else return; } const L = RND.L, R = RND.R, P = player, ids = rndIds(L); R.host = !rndNet() || ids[0] === String(NET.myId);
   if (!R.on) { if ((RND.wait -= dt) < 0 && (R.host || RND.wait < -4)) rndStart(); return; }
   /* the helpers come along: whoever is a world away is set down beside him */
   for (const B of BOT.list) if (!B.down && Math.abs(B.pos.y - P.pos.y) > 25) { const a = P.yaw + Math.PI + (B.i % 2 ? .9 : -.9), x = P.pos.x + Math.sin(a) * 2.6, z = P.pos.z + Math.cos(a) * 2.6; B.pos.set(x, Math.max(P.pos.y, groundUnder(x, z, P.pos.y + 2)) + .02, z); B.vel.set(0, 0, 0); B.brain.goal = B.brain.tgt = null; }
@@ -74,12 +74,12 @@ setTimeout(() => {
   shAlive = (f => function (R) { return R.rnd ? true : f.apply(this, arguments); })(shAlive);
   dvLand = (f => function (p, how) { return RND.L ? rndLand(p, how) : f.apply(this, arguments); })(dvLand);
   /* in every place high over the city: splinters land on ITS ground. Without this each one looked for a floor cell by cell, 800 m down, every frame: a blast froze the game */
-  floorBelowFx = (f => function (x, z, y) { const L = typeof PLC !== 'undefined' && PLC.cur; if (!L || y < L.O.y - 15) return f.apply(this, arguments); return Math.max(groundUnderFx(x, z, y), plcFloor(L, x, z, y + .3), L.O.y - 3); })(floorBelowFx);
+  floorBelowFx = (f => function (x, z, y) { const L = typeof PLC !== 'undefined' && plcHere(); if (!L || y < L.O.y - 15) return f.apply(this, arguments); return Math.max(groundUnderFx(x, z, y), plcFloor(L, x, z, y + .3), L.O.y - 3); })(floorBelowFx);
   /* a splinter whose place or speed is not a number spoils its neighbours too: one ended at x = 7e16, where the count over the heap's cells never ends and the game stands still for good. Such a one is not made */
   spawnDebris = (f => function (x, y, z, vx, vy, vz) { if (!isFinite(x + y + z + vx + vy + vz)) { if (RND.err++ < 3) console.warn('[pieces] splinter without a place'); return null; } return f.apply(this, arguments); })(spawnDebris);
   /* and whatever still flies off without end: no heap is looked for or made 100 km out */
   pileAt = (f => function (x, z, s) { return Math.abs(x) < 1e5 && Math.abs(z) < 1e5 && s < 1e3 ? f(x, z, s) : 0; })(pileAt); pileAdd = (f => function (d, k) { if (Math.abs(d.p.x) < 1e5 && Math.abs(d.p.z) < 1e5 && d.size < 1e3) f(d, k); })(pileAdd);
-  floorBelow = (f => function (x, z, y) { const L = typeof PLC !== 'undefined' && PLC.cur; if (!L || y < L.O.y - 15) return f.apply(this, arguments); return Math.max(groundUnder(x, z, y), L.O.y - 3); })(floorBelow);
+  floorBelow = (f => function (x, z, y) { const L = typeof PLC !== 'undefined' && plcHere(); if (!L || y < L.O.y - 15) return f.apply(this, arguments); return Math.max(groundUnder(x, z, y), L.O.y - 3); })(floorBelow);
   mapMarks = (f => function (g, sx, sy, Cx, Cy, Rp, sc) { if (!RND.L) return f.apply(this, arguments); try { rndMap(g, sx, sy, Cx, Cy, Rp, sc); shMapMarks(g, sx, sy, Cx, Cy, Rp, sc); } catch (e) { pcErr('round map', e); } })(mapMarks);
   update = (f => function (dt) { const r = f.apply(this, arguments); try { rndTick(Math.min(.1, dt || 0)); } catch (e) { pcErr('round', e); } return r; })(update);
   setTimeout(() => { netEvent3 = (f => function (P, m) { if (m && m.e === 'rd') { try { if (String(m.id) !== String(NET.myId)) rndNetIn(m); } catch (e) { pcErr('round net', e); } return; } return f.apply(this, arguments); })(netEvent3); }, 0);

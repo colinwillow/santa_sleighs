@@ -14,6 +14,10 @@ import { NIGHTSKY, nightSkyBuild } from './nightsky.js?v=324';
 import { cbox, kitMats, kitBuild, kitTick, irisHatch } from './kit.js?v=64';
 import { ORB_KINDS, makeOrb, tickOrb, updateFX, plasmaBlast, fireworkStar, clusterPop, vortexPull, vortexBlast } from './fx_orbs.js?v=64';
 import { buildSlice, SLICE } from './slice_arch.js?v=s220';
+/* ---- OUR WORLD (Colin, Dec 24: "It's a completely different game"): the world is LAYOUT's snowy street (12pa0_home). The old city is not built, loaded or run. ?city=1 = the old city, for us only,
+   until everything of ours has moved out of it; then its code goes. The ?sb= test rooms still need it */
+const HOMEW = !/[?&](city=1|sb=|zone=)/.test(location.search);
+if (HOMEW) SLICE.spawn.splice(0, 3, -100, 0, 0);
 // ---- (the memory hunt, Colin Dec 6: "the game had RESET when I came back" = iOS dropping the tab; play held ~459 MB of GPU textures) FX SHEET MEMORY: every
 // effect flipbook (sparks, fire, the jet sprays, images/fx + textures/fx) is uploaded WITHOUT mipmaps (a sprite is never minified enough to need them: -25 %),
 // and the ones that are small on screen (sparks, fire, the jet boot / pack sprays) at HALF size. Applied as each loads (after the loader's own callback, so

@@ -42,7 +42,7 @@ function drillAdd(X, x, z, y) { const G = pcEnemy(X, 'driller', x, z, { hp: DRIL
 const drillBack = G => { const s = Math.sin(G.yaw), c = Math.cos(G.yaw); return [G.pos.x + .4 * c - 1.2 * s, G.pos.z - .4 * s - 1.2 * c]; };
 function drillTurn(G, a, dt) { const d = Math.atan2(Math.sin(a - G.yaw), Math.cos(a - G.yaw)); G.yaw += clamp(d, -DRILL.turn * dt, DRILL.turn * dt); return Math.abs(d); }
 function drillThink(G, dt) { const A = G.X.api, B = G.ai, P = player, st = A.state, dx = P.pos.x - G.pos.x, dz = P.pos.z - G.pos.z, d = Math.hypot(dx, dz), to = Math.atan2(dx, dz); let want = 0;
-  const sees = d < (typeof PLC !== "undefined" && PLC.cur ? DRILL.seeIn : DRILL.see) && Math.abs(P.pos.y - G.pos.y) < 5 && !selecting && !P.down; G.state = sees ? 'chase' : 'wander'; B.wait -= dt;
+  const sees = d < (typeof PLC !== "undefined" && plcHere() ? DRILL.seeIn : DRILL.see) && Math.abs(P.pos.y - G.pos.y) < 5 && !selecting && !P.down; G.state = sees ? 'chase' : 'wander'; B.wait -= dt;
   if (st === 'RUN DOWN') { B.downT = (B.downT || 0) + dt; if (B.downT > DRILL.down) { B.downT = 0; B.n = 0; A.windFrom(.3); A.play('WIND UP'); } return 0; } B.downT = 0;
   if (st === 'WIND UP' || st === 'HURT' || st === 'ATTACK' || st === 'FLOOR DRILL' || st === 'ALERT') return 0;
   /* a comrade has run down: go behind him and wind. One hit on the winder before the third click and it was for nothing */
