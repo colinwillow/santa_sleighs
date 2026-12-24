@@ -16,6 +16,7 @@ export const KINDS = {
   nutcracker: { at: [[-1.9, -13, .6], [1.6, -25, -.6]], wake: 3.8, v: 1.9, turn: 2.6, from: 2.05, front: .95, reach: .95, knock: 10, hp: 5, r: .65, h: 3, dark: [.85, .75] },
   tree: { at: [[-1.8, -13.5, .5], [1.5, -25, -.5]], wake: 3.6, v: 1.75, turn: 2.2, from: 2.3, front: 1.55, reach: 1.05, knock: 10, hp: 6, r: .8, h: 3.4, dark: [1.35, 1.25] },
   snake: { at: [[-1.7, -13, .5], [1.4, -24, -.5]], wake: 3.2, v: 1.5, turn: 2.6, from: 1.7, front: 1.1, reach: .8, knock: 7, hp: 3, r: .4, h: .9, dark: [.8, .7] },
+  puffer: { at: [[-3.3, -9.2, .5], [1.5, -24, -.5]], quick: 1.15, wake: 4, v: 1.7, turn: 2.4, from: 2.3, front: 1.35, reach: 1.15, knock: 14, hp: 5, r: .85, h: 2.7, dark: [1.05, .95] },
 };
 export async function hunt(S, r, cam, H, q) {
   const id = /^[a-z]/.test(q.get('hunt')) ? q.get('hunt') : 'present', K = KINDS[id.split('_')[0]] || KINDS.present, A = await make('monsters/' + id), b = A.beast, P = H.P, z = A.root.scale.x, armed = q.has('arm'), R = Math.random, spots = K.at.slice(); let spot = 0;
