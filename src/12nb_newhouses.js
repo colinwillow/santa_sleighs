@@ -3,9 +3,9 @@
 // 12n does the breaking (support graph, solver, blasts, shots, melee, co-op events); this part gives those houses: their own painted sheet + toon material (baked lamplight),
 // index lists that hold only the chunks still there (a collapse stays cheap), a far version, a jolt on every hit, the door that gives way, the sleigh ploughing through,
 // and one small message that makes the same parts gone on every phone.
-const NHS = { on: FRX.city && (() => { try { return localStorage.getItem('santa.newhouses') !== '0'; } catch (e) { return true; } })(), T: {}, cur: null, U: null, far: 46, bite: .58, t: 0, placed: [], why: [], skipped: [], q: null, px: FRX.phone ? 256 : 384,
-  /* side of the street, metres south of the spawn, house */
-  lots: [['house_ginger', -1, -20]], x: 17, slide: [0, -2, 2, -4, 4, -6, 6, -9, 9, -12, 12],
+const NHS = { on: FRX.city && (() => { try { return localStorage.getItem('santa.newhouses') !== '0'; } catch (e) { return true; } })(), T: {}, cur: null, U: null, far: 46, bite: .58, ruin: .32, t: 0, placed: [], why: [], skipped: [], q: null, px: FRX.phone ? 256 : 384,
+  /* house, x and z of its middle from the spawn, quarter turns (0 = its front looks north, back at the spawn; 1 = east). The roads run every 32 m (x +-16, z -80, -112, -144): keep 6 m off them */
+  lots: [['house_ginger', -17, -20, 1], ['house_red', 0, -60, 0], ['house_dark', -32, -56, 0]], slide: [0, -2, 2, -4, 4, -6, 6, -9, 9, -12, 12],
   types: { house_ginger: { dir: 'ginger', sheet: 'sheet_ginger', lamp: 0xffa03c }, house_red: { dir: 'red', sheet: 'sheet_wood', lamp: 0xffa848 }, house_dark: { dir: 'dark', sheet: 'sheet_dark', lamp: 0x5cffa0 } } };
 
 // ---------------------------------------------------------------- loading: glb + json + the painted sheet as one texture array (16..19 drawn here: plain, glow, ice, glass)
@@ -45,6 +45,11 @@ async function nhLoad(f) { const D = NHS.types[f], u = './pieces/houses/'; D.st 
   try { const [J, G, A] = await Promise.all([fetch(u + D.dir + '/house.json?v=' + BUILD).then(r => r.json()), new Promise((res, rej) => gltfLoader.load(u + D.dir + '/house.glb?v=' + BUILD, res, undefined, rej)), nhAtlas(u + '_rt/' + D.sheet + '.webp?v=' + BUILD)]);
     const M = {}; G.scene.traverse(o => { if (o.isMesh) M[o.name] = o.geometry; });
     for (const p of J.parts) if (p.w && !FRXWEAK[p.k]) p.k = 'pipe';
+    /* the steps up to the porch were too thin for the model to give them a box: they get one down to the ground, so the porch can be walked up to */
+    for (const p of J.parts) if (p.k === 'floor' && !(p.col || []).length && p.hi[1] < .6 && p.lo[2] > 4) p.col = [[[p.lo[0], -.1, p.lo[2]], p.hi]];
+    /* a crooked frame may lean into its doorway: whatever solid stands in it is trimmed back until a body fits through (1.05 m) */
+    for (const d of J.parts) if (d.k === 'door') { const w = d.hi[0] - d.lo[0] > d.hi[2] - d.lo[2] ? 0 : 2, o = 2 - w, m = (d.lo[w] + d.hi[w]) / 2, a = m - .525, b = m + .525;
+      for (const p of J.parts) if (p !== d && p.k !== 'floor' && p.k !== 'found') for (const [l, h] of p.col || []) { if (h[o] < d.lo[o] - .5 || l[o] > d.hi[o] + .5 || l[1] > d.lo[1] + 1.9 || h[1] < d.lo[1] + .3 || h[w] <= a || l[w] >= b) continue; if ((l[w] + h[w]) / 2 < m) { if (l[w] < a - .02) h[w] = a; } else if (h[w] > b + .02) l[w] = b; } }
     const foot = nhFoot(J);
     const T = { f, J, G, A, runB: nhRuns(M.big, J.big.length), runS: nhRuns(M.small, J.small.length), ixB: M.big.index, ixS: M.small.index, ixI: M.intact.index, lamp: new THREE.Color(D.lamp), doors: [] };
     T.ixF = nhFar(M.intact); T.tris = { whole: M.intact.index.count / 3, far: T.ixF.count / 3, big: M.big.index.count / 3, ...foot };
@@ -105,10 +110,10 @@ function nhNetIn(m) { const H = NHS.placed.find(q => nhKey(q) === m.h); if (!H) 
   FRX.dirty = true; }
 
 // ---------------------------------------------------------------- where they stand: the street behind the spawn, one after another as they load
-function nhStand() { if (!FRXSTREET.done || !FRX.ready || !NHS.q) return; const L = NHS.q[0]; if (!L) return; const [f, side, dz] = L, D = NHS.types[f];
+function nhStand() { if (!FRXSTREET.done || !FRX.ready || !NHS.q) return; const L = NHS.q[0]; if (!L) return; const [f, lx, dz, k] = L, D = NHS.types[f];
   if (!D.st) { nhLoad(f); return; } if (D.st === 'loading') return; NHS.q.shift(); if (D.st !== 'in') return;
-  const T = NHS.T[f], sp = SLICE.spawn, k = side < 0 ? 1 : 3, J = frxYawJ(T.J, k), x = sp[0] + side * NHS.x - (J.lo[0] + J.hi[0]) / 2; let z = null; FRXSTREET.why.length = 0;
-  for (const s of NHS.slide) { const zz = sp[2] + dz + s - (J.lo[2] + J.hi[2]) / 2, z0 = zz + J.lo[2] - .4, z1 = zz + J.hi[2] + .4; if (FRX.houses.some(H => Math.sign(H.x - sp[0]) === side && H.x + H.J.hi[0] > x + J.lo[0] && H.x + H.J.lo[0] < x + J.hi[0] && H.z + H.J.hi[2] > z0 && H.z + H.J.lo[2] < z1)) continue; if (frxClear(x + J.lo[0], z0, x + J.hi[0], z1)) { z = zz; break; } }
+  const T = NHS.T[f], sp = SLICE.spawn, J = frxYawJ(T.J, k), x = sp[0] + lx - (J.lo[0] + J.hi[0]) / 2; let z = null; FRXSTREET.why.length = 0;
+  for (const s of NHS.slide) { const zz = sp[2] + dz + s - (J.lo[2] + J.hi[2]) / 2, z0 = zz + J.lo[2] - .4, z1 = zz + J.hi[2] + .4; if (FRX.houses.some(H => H.x + H.J.hi[0] > x + J.lo[0] && H.x + H.J.lo[0] < x + J.hi[0] && H.z + H.J.hi[2] > z0 && H.z + H.J.lo[2] < z1)) continue; if (frxClear(x + J.lo[0], z0, x + J.hi[0], z1)) { z = zz; break; } }
   if (z == null) { NHS.skipped.push(f); NHS.why = FRXSTREET.why.slice(0, 6); console.warn('[houses] no room for ' + f, JSON.stringify(NHS.why)); return; }
   const H = frxPlace({ f, k }, x, z); H.street = 1; NHS.placed.push(H); H.J.big.forEach((b, i) => { if (H.J.parts[b.p].k === 'door') T.doors.push(i); });
   console.log('[houses] ' + f + ' stands at', x.toFixed(1), z.toFixed(1)); if (NHS.wait && NHS.wait[f]) nhNetIn(NHS.wait[f]); }
@@ -120,7 +125,7 @@ function nhTick(dt) { NHS.t += dt; NHG.uTime.value = NHS.t; const nf = typeof TI
     const far = Math.hypot(P.x - H.x, P.z - H.z) > NHS.far + (H.isFar ? -4 : 0); if (far !== !!H.isFar) { H.isFar = far; H.I.m.geometry.setIndex(far ? H.nh.ixF : H.nh.ixI); if (H.nB) nhFill(H, true); }
     if (far) continue;
     /* the door gives way to whoever walks into it */
-    for (const i of H.nh.doors) { if (H.bSt[i] !== 0) continue; const b = H.J.big[i], x = H.x + b.c[0], z = H.z + b.c[2]; for (const B of nhBodies()) { const q = B.pos; if (Math.abs(q.y + .9 - b.c[1]) > 1.6 || Math.hypot(q.x - x, q.z - z) > .85 + Math.max(b.hi[0], b.hi[2]) * .4) continue; const d = new THREE.Vector3(x - q.x, 0, z - q.z).normalize(); frxImpact(new THREE.Vector3(x, b.c[1], z), .12, 1, d); break; } } }
+    for (const i of H.nh.doors) { if (H.bSt[i] !== 0) continue; const b = H.J.big[i], x = H.x + b.c[0], z = H.z + b.c[2]; for (const B of nhBodies()) { const q = B.pos; if (Math.abs(q.y + .9 - b.c[1]) > 1.6 || Math.hypot(q.x - x, q.z - z) > .85 + Math.max(b.hi[0], b.hi[2]) * .4) continue; const d = new THREE.Vector3(x - q.x, 0, z - q.z).normalize(); frxImpact(new THREE.Vector3(x, b.c[1], z), .6, 1, d); break; } } }
   nhNet(dt); }
 
 if (NHS.on) {
@@ -128,8 +133,9 @@ if (NHS.on) {
   frxHouse = (f => function (D, J, G, x, z) { const T = NHS.T[D.f]; if (!T) return f.apply(this, arguments); NHS.cur = T; NHS.U = { uHit: { value: new THREE.Vector4(0, 0, 0, 0) }, uHitD: { value: new THREE.Vector3(0, 0, 1) } }; let H; try { H = f.apply(this, arguments); } finally { NHS.cur = null; }
     H.nh = T; H.nU = NHS.U; H.nTiny = new Uint8Array(H.nb); J.big.forEach((b, i) => { H.nTiny[i] = Math.hypot(b.hi[0] - b.lo[0], b.hi[1] - b.lo[1], b.hi[2] - b.lo[2]) < .6 ? 1 : 0; });
     for (const M of [H.B, H.S]) { M.m.frustumCulled = true; const s = M.m.geometry.boundingSphere = M.m.geometry.boundingSphere.clone(); s.radius += 6; } return H; })(frxHouse);
-  /* 12n drops everything above a storey that has lost 62 % of its walls; these stand on more small parts, so a storey goes at 80 % */
-  frxLevels = (f => function (H) { const had = H.lv, L = f.apply(this, arguments); if (!had && H.nh) for (let k = 0; k < L.a.length; k++) L.a[k] *= .53; return L; })(frxLevels);
+  /* 12n drops everything above a storey that has lost 62 % of its walls; these stand on more small parts, so a storey goes at 80 %; knee height does not count (there it is the boiler, the tree and the fence that stand, not the walls).
+     And with NHS.ruin of all its pieces gone the rest of the walls gives up too: rockets at one side alone would only hollow that side out */
+  frxLevels = (f => function (H) { const had = H.lv, L = f.apply(this, arguments); if (!H.nh || L.a.length < 2) return L; if (!had) { for (let k = 0; k < L.a.length; k++) L.a[k] *= k ? .53 : 0; L.a1 = L.a[1]; } L.a[1] = nhLost(H).big > H.nb * NHS.ruin ? 1e9 : L.a1; return L; })(frxLevels);
   frxFree = (f => function (H) { const k = NHS.placed.indexOf(H); if (k >= 0) NHS.placed.splice(k, 1); return f.apply(this, arguments); })(frxFree);
   frxReset = (f => function () { const r = f.apply(this, arguments); for (const H of NHS.placed) { H.nB = H.nS = null; H.nBd = 0; H.nN = 0; H.B.m.geometry.setIndex(H.nh.ixB); H.B.m.geometry.setDrawRange(0, Infinity); H.S.m.geometry.setIndex(H.nh.ixS); } return r; })(frxReset);
   /* a loose chunk loses the lamplight on it: its scale is written as 10 + scale */
@@ -138,24 +144,30 @@ if (NHS.on) {
     for (const D of FRX.debris) { if (!D.H.nh) continue; const A = D.H.S.P.a, k = D.i * 8 + 3; if (A[k] > 0 && A[k] < 5) A[k] += 10; } })(frxPoses);
   /* (a sweet house is made of small parts: the same blast reaches less far into it, or one rocket takes half) */
   frxBlast = (f => function (p, R = 2.3, power = 1) { if (!FRX.ready || !nhNear(p, R * 2)) return f.apply(this, arguments); const q = nhR(p); nhJolt(q, R * 2, .16, null); return nhSeed(q, () => f.call(this, q, FRXNET.in ? R : frxR3(R * NHS.bite), power)); })(frxBlast);
-  frxImpact = (f => function (p, R, power = 1, dir = null) { if (!FRX.ready || !nhNear(p, R)) return f.apply(this, arguments); const q = nhR(p), n = nhSeed(q, () => f.call(this, q, R, power, dir)); if (n) nhJolt(q, R, .05 + .05 * power, dir); return n; })(frxImpact);
+  frxImpact = (f => function (p, R, power = 1, dir = null) { if (!FRX.ready || !nhNear(p, R)) return f.apply(this, arguments); R = Math.max(R, .6); const q = nhR(p), n = nhSeed(q, () => f.call(this, q, R, power, dir)); if (n) nhJolt(q, R, .05 + .05 * power, dir); return n; })(frxImpact);
   /* a round that stops on a wall's box where the piece is already gone carries on to the next thing standing behind the hole; nothing there: the wall's last crumbs go */
   frxShot = (f => function (p, dir, dmg = 1) { if (!FRX.ready || !nhNear(p, .3)) return f.apply(this, arguments); let q = nhR(p), r = nhSeed(q, () => f.call(this, q, dir, dmg));
     for (let k = 1; !r && k <= 9; k++) { const t = nhR(p.clone().addScaledVector(dir, k * .1)); if (FRX.houses.some(H => H.nh && frxChunkAt(H, t, .06) >= 0)) { q = t; r = nhSeed(q, () => f.call(this, q, dir, dmg)); } }
     if (!r) { const n = frxImpact(q, .4, .6, dir); if (n) return 'block_wood'; } if (!r) return r; nhJolt(q, .3, .03 + .02 * Math.min(4, dmg), dir);
     if (dmg >= 1.4) { const was = FRXNET.in; FRXNET.in = 1; try { frxImpact(q, .25 + .09 * Math.min(8, dmg), .8, dir); } finally { FRXNET.in = was; } } return r; })(frxShot);
-  frxStreet = (f => function () { if (!NHS.cut) { NHS.cut = 1; FRXSTREET.lots = FRXSTREET.lots.filter(L => L[4] || (L[0] > 0 && L[1] < -30)); } return f.apply(this, arguments); })(frxStreet);
+  frxStreet = (f => function () { if (!NHS.cut) { NHS.cut = 1; FRXSTREET.lots = FRXSTREET.lots.filter(L => L[4]); } return f.apply(this, arguments); })(frxStreet);
   /* a big house comes down a little slower than a cottage, and more of it may be on the move at once: a heap is left, not a puff */
   frxCrumble = (f => function (H, keep) { const n = FRX.crQ.length, r = f.apply(this, arguments); if (H.nh && FRX.crQ.length > n) { const own = new Set(keep), t0 = FRX.clk; for (const e of FRX.crQ) if (e.H === H && own.has(e.i)) e.t = t0 + (e.t - t0) * 2.2; FRX.crQ.sort((a, b) => a.t - b.t); } return r; })(frxCrumble);
   frxOwnActive = (f => function () { const n = f.apply(this, arguments); return NHS.placed.length ? n / 1.5 : n; })(frxOwnActive);
   /* their lots are theirs: the town's generator builds nothing on them, on any phone (12n's own wrap comes in a timeout too: this one goes outside it) */
-  setTimeout(() => { megaEmit = (f => function (Pl, skip) { try { if (Pl && Pl.H) { const sp = SLICE.spawn, span = Pl.box * MEGA.tile * CELL, x0 = Pl.I0 * CELL, z0 = Pl.K0 * CELL; for (const [, side, dz] of NHS.lots) { const cx = sp[0] + side * (NHS.x - 1), cz = sp[2] + dz; if (x0 < cx + 8.5 && x0 + span > cx - 8.5 && z0 < cz + 7 && z0 + span > cz - 7) { NHS.cleared = (NHS.cleared || 0) + 1; return { n: 0, top: { x: x0 + span / 2, z: z0 + span / 2, y: 0 }, tiles: 0, pal: 'frx' }; } } } } catch (e) { console.warn('[houses] lot', e); } return f.apply(this, arguments); })(megaEmit); }, 0);
+  /* fences, broken walls and rubble come block by block, some of them after the house: none inside it (blocks a player builds are not the generator's and stay allowed) */
+  addCell = (f => function (i, j, k) { if (recording && NHS.placed.length && j < 24) { const x = (i + .5) * CELL, z = (k + .5) * CELL; for (const H of NHS.placed) if (x > H.x + H.J.lo[0] - .6 && x < H.x + H.J.hi[0] + .6 && z > H.z + H.J.lo[2] - .6 && z < H.z + H.J.hi[2] + .6) return; } return f.apply(this, arguments); })(addCell);
+  setTimeout(() => { megaEmit = (f => function (Pl, skip) { try { if (Pl && Pl.H) { const sp = SLICE.spawn, span = Pl.box * MEGA.tile * CELL, x0 = Pl.I0 * CELL, z0 = Pl.K0 * CELL; for (const [, lx, dz] of NHS.lots) { const cx = sp[0] + lx, cz = sp[2] + dz; if (x0 < cx + 8.5 && x0 + span > cx - 8.5 && z0 < cz + 7 && z0 + span > cz - 7) { NHS.cleared = (NHS.cleared || 0) + 1; return { n: 0, top: { x: x0 + span / 2, z: z0 + span / 2, y: 0 }, tiles: 0, pal: 'frx' }; } } } } catch (e) { console.warn('[houses] lot', e); } return f.apply(this, arguments); })(megaEmit); }, 0);
   frxTick = (f => function (dt) { const r = f.apply(this, arguments); if (FRX.ready && !(typeof selecting !== 'undefined' && selecting)) nhTick(dt); return r; })(frxTick);
+  frxAt = (f => function () { return NHS.ram ? false : f.apply(this, arguments); })(frxAt);
   /* THE SLEIGH ploughs through: whatever its hull is about to touch breaks first, and it pays with a little speed */
   jvMove = (f => function (dt) { const J = JETV; try { const sp = J.vel.length(); if (sp > 5 && NHS.placed.length && nhNear(J.pos, 4)) { const d = J.vel.clone().normalize(), a = sp * dt + .5; let n = 0; const G = J.glb ? SLGM.probes : SLGM.probes0;
       for (const [x, y, z] of G.hull) { const q = jvLocal(x, y, z, new THREE.Vector3()).addScaledVector(d, a); if (frxAt(q)) n += frxImpact(q, .7 + sp * .035, 1.5, d); }
       if (n) { J.vel.multiplyScalar(.93); if ((J.nhT || 0) < performance.now()) { J.nhT = performance.now() + 250; shk('big', .3); try { sfxSet('crash', .8, .85, 1.05, J.pos, true); } catch (e) {} } } } } catch (e) { if (!NHS.err) { NHS.err = String(e); console.warn('[houses] sleigh', e); } }
-    return f.apply(this, arguments); })(jvMove);
+    /* while it ploughs, the walls round its hull do not throw it back (a wall whose pieces are half gone still has its whole box): lifted out of the way for this one move */
+    const up = []; if (J.vel && J.vel.length() > 5) for (const H of NHS.placed) { if (Math.abs(J.pos.x - H.x) > 14 || Math.abs(J.pos.z - H.z) > 14) continue; const off = s => { if (s && s.max.y > .8 && s.min.x < J.pos.x + 4 && s.max.x > J.pos.x - 4 && s.min.z < J.pos.z + 4 && s.max.z > J.pos.z - 4 && s.min.y < J.pos.y + 4) { up.push(s); s.min.y += 4000; s.max.y += 4000; } };
+      for (const L of H.pStatic) if (L) L.forEach(off); if (H.bBox) for (const k in H.bBox) off(H.bBox[k]); }
+    NHS.ram = up.length > 0; try { return f.apply(this, arguments); } finally { NHS.ram = false; for (const s of up) { s.min.y -= 4000; s.max.y -= 4000; } } })(jvMove);
   setTimeout(() => { if (typeof netEvent3 === 'function') netEvent3 = (f => function (P, m) { if (m && m.e === 'nh') { try { nhNetIn(m); } catch (e) { console.warn('[houses] net', e); } return; } return f.apply(this, arguments); })(netEvent3); }, 0);
 }
 /* OPTIONS > NEW HOUSES */

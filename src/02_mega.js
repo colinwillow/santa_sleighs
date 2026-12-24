@@ -346,7 +346,7 @@ function* genChunkG(cx, cz) {
   if (themeName === 'ruins' || themeName === 'forest' || R() < .25) { const [a, c] = slots[(n + 10) % 16]; addCrystals(x0 + S0 + a * SP - 2, z0 + S0 + c * SP - 2); }
   for (let l = 0; l < (themeName === 'town' || themeName === 'outpost' ? 3 : 1); l++) { const [a, c] = slots[(n + 7 + l) % 16]; addLamp(x0 + S0 + a * SP + 3, z0 + S0 + c * SP + 3); }
   if (Y) { gm('props'); Y.pause(); yield 1; Y.resume(); } const ng = Math.round((2 + Math.floor(R() * 3)) * DD.ground); for (let g2 = 0; g2 < ng; g2++) { const [a, c] = slots[(n + 3 + g2) % 16]; if (quietAt(x0 + S0 + a * SP, z0 + S0 + c * SP)) continue; const gx = x0 + S0 + a * SP + between(R, -2, 2), gz = z0 + S0 + c * SP + between(R, -2, 2), cid = cx + ',' + cz + ':' + g2; if (HIVE.gone.has(cid)) continue; addGolem(gx, gz, 1.2 + g2 * .4).cid = cid; } /* (build 553) a killed chunk golem is remembered: never back */
-  if (Y) { gm('props'); Y.pause(); yield 1; Y.resume(); } if (T.mega ? R() < .8 : R() < .35) { const [a, c] = slots[(n + 5) % 16]; skyRoute(x0 + S0 + a * SP, z0 + S0 + c * SP, R); } // (build 165) a SKY ROUTE of jet platforms
+  if (Y) { gm('props'); Y.pause(); yield 1; Y.resume(); } 
   gm('props'); recording = false; CUR = null; yield 1; gt = performance.now(); { const K = ch.keys, B = CHSTG.fine ? CHSTG.faceB >> 1 : CHSTG.faceB; if (CHSTG.live && K.length > B) { for (let i = 0; i < K.length; i += B) { cellFacesKeys(K.slice(i, i + B)); gm('faces'); yield 1; gt = performance.now(); } } else { cellFacesKeys(K); gm('faces'); } } /* (01 BLOCK FACES) the chunk's cells faced in one pass, now its neighbours exist */
   yield 1; gt = performance.now(); hiveChunk(ch); gm('hive'); yield 1; gt = performance.now(); /* (build 553) a HIVE SECTOR, its own seeded roll (05d) */
   try { gunBeaconChunk(ch); } catch (e) { (window.__gbq = window.__gbq || []).push(ch); }
@@ -397,7 +397,7 @@ function collapse(sids) {
   while (stack.length && region.size < 30000) { const c = stack.pop();
     for (const [a, b, d] of NB6) { const K = key(c.i + a, c.j + b, c.k + d); if (region.has(K)) continue; const n = cells.get(K); if (n) { region.add(K); stack.push(n); } } }
   /* (1378, his: "shot out the whole BASE of a tower and the building stayed floating") support spreads from the GROUND / a static floor through every touching
-     block -- but a FLOATING structure (ANCHSID: the block sky pads, shafts) used to anchor the same way, so a sky pad touching a tower held the whole tower up
+     block -- but a FLOATING structure (ANCHSID) used to anchor the same way, so a sky pad touching a tower held the whole tower up
      after its base was gone (measured: 1,636 blocks over a cut base, held by a pad at j 19-28). Now a floating structure holds only ITS OWN blocks. */
   const held = new Set(), self = [];
   for (const K of region) { const c = cells.get(K); if (!c.anchored) continue; if (c.j > 0 && ANCHSID.has(c.sid)) self.push(c); else { held.add(K); stack.push(c); } }
