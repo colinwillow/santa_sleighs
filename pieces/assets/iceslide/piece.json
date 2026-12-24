@@ -1,0 +1,9 @@
+{
+ "id": "asset-iceslide",
+ "name": "THE ICE SLIDE",
+ "kind": "PROPS",
+ "side": "nice",
+ "size": 7,
+ "state": "done",
+ "note": "way to move: ladder up, slide down, the curl at the end throws you; shoot the ice and it breaks slab by slab"
+}
