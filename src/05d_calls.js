@@ -14,7 +14,7 @@ setTimeout(() => { const row = document.querySelector('#perf .prow'); if (!row) 
   const t = document.createElement('span'), i = document.createElement('input'); i.type = 'range'; i.min = 30; i.max = 150; i.step = 5; i.value = Math.round(BANNER.k * 100); const lbl = () => t.textContent = 'BANNER SIZE ' + i.value + '%'; lbl();
   i.addEventListener('input', () => { BANNER.k = i.value / 100; lbl(); try { localStorage.setItem('santa.bannerk', BANNER.k); } catch (e) {} hiveToast('TREASURE', 'BANNER SIZE'); });
   box.append(t, i); row.appendChild(box); }, 0);
-function hiveToast(a, b) { if (typeof hudPulse === 'function') hudPulse('big'); /* (785) a wave across the top HUD */ /* (769) a big kill: her VICTORY JIG (08 JIG) */ let el = BANNER.el; if (!el) { el = BANNER.el = document.createElement('div');
+function hiveToast(a, b) { if (typeof hudPulse === 'function') hudPulse('big'); /* (785) a wave across the top HUD */ if (!/HOST/.test(a)) return; /* no helper text (see tipToast, 05zz_chimtip); only the online host notes stay */ let el = BANNER.el; if (!el) { el = BANNER.el = document.createElement('div');
     el.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 15%);transform:translate(-50%,0) scale(.9);z-index:21;pointer-events:none;text-align:center;opacity:0;transition:opacity .25s,transform .25s;color:#9ffcf0;white-space:nowrap';
     document.body.appendChild(el); }
   const [pre, word] = BANNER.msg[a] || ['', a], k = BANNER.k, img = bannerImg(word), sh = 'text-shadow:0 0 10px #20e0d0,0 0 22px #1a8aff,0 2px 3px #000';
