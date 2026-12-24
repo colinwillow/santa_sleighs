@@ -140,3 +140,19 @@ Picture: `images/feedback/push/enemies_big/nest-live.jpg`. Piece `pieces/enemies
 Every floating hive wears it. `05d_hive.js` still runs the drifting, hatching, landing on it, the grenade through the open top, the fall and the loot. The four thrusters became **four balloons**: same count, same 8 health each, but they hang about 5 m higher and are a bigger target (`hr` 1.25 m instead of .9; the auto aim too). Hit: it sags and flickers. Burst: cloth flies, its rag hangs over the rim, the bauble lists to that side and sinks. All four gone: it falls and lies there with its lights out. Bar BALLOONS, banner BAUBLE NEST DOWN.
 One draw (two with ink), 8,400 triangles, no new texture. Far version from 40 m, not drawn beyond 170 m.
 Tested headless: hatch, hit, burst, list, fall, loot. Not tested: a phone, co-op, landing on it since the balloons came (the ropes do not block).
+
+## Live: the toy fliers (numbers 2 and 3 of the look list) and the bigger fort
+- `pieces/enemies_big/toy_fliers`: `plane()` (the wasp) and `bauble()` (the flyer). They answer to the old files' piece names and pivots, so flight, attacks, bombs, loot, hives, bots and the
+  flying-apart death are untouched. `toyFlier()` in `04_enemies.js` stands in for the loader. One draw each, on the big enemies' paint sheet: no texture of their own; the hornet paint and its button are gone.
+- `enemy_wasp_rig.glb` and `flyer_01.glb` stay in the repo as sources; nothing loads them.
+- Colours of their hives: bauble nest sour mint, toy factory warm red (both were pink).
+- The fort golem: size x1.33 (4.5 m), glowing slits, darker packed snow low down, blocks roll 1.1 to 2.4 as hard, drops the hive loot (`FORT.size`, `FORT.loot`).
+- Checked in the headless game: plane wind-up, dive, hit, burst; bauble bomb run, burst; fort throws, smashes, dies. Texture memory 109 to 117 MB at rest, 143 MB once in a busy minute (the budget keeper stepped in).
+  Not checked: a phone, co-op.
+
+## Live: the haunted bell (number 4 of the look list)
+- `pieces/enemies_big/haunted_bell`: `bell()` under the old Kasa's piece names (`04_enemies.js`, KASA). Its rocks are jingle bells: same armour rule (shoot them off, then the bell), same flight, same mint wisps, loot, homes and respawn.
+  New: the bell swings on its beam (a spring: drift, hits), and it TOLLS before each throw (the recorded pickup bell slowed down, plus a clang). `enemy_01_parts.glb` stays as a source, nothing loads it.
+- `_lib/toykit.js`: the shared paint and part builder for the plane, the bauble and the bell.
+- The sleeping fort burns a fire inside its walls (`FORT.fire`): flames over the top, warm smoke. Clear at 12 m, still small at 40 m.
+- Checked headless: throws, hits, armour, burst, no script errors from it. Not checked: a phone, co-op, the sound by ear.

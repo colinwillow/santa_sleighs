@@ -88,3 +88,21 @@ Measured until every part is within 6 % of its place: to gunship .53 s, back fro
   In the game (WSFORT): 1 health every 2 s within 6 m; each cannon takes the nearest enemy in sight within 20 m, 1 s bursts; a present every 22 s while he is within 18 m, at most 3 lying about (ammo, power, now and then a gun). It folds the moment he gets on.
   Walls: 31 boxes in STATIC (WSWALL, measured from the open shape), they stop bullets, enemies and Santa; gone before the sleigh moves. Co-op: every parked fortress works for every player (each phone heals its own player by it, WARSL.peers); its presents exist once: `fg` = here is one, `ft` = taken (two players touching it in the same instant both get it; a player who joins later does not see the ones already lying).
 - Missing: the reindeer walker. No tail gun (SLEIGH GUNS: TURRET shows the old one). A house broken this way is sent to co-op players only as the existing blast / house events.
+
+## The coal cutter IN THE GAME (`src/12pg_cutter.js`, perf ENEMIES & BOTS: COAL CUTTER, `santa.pcCutter`, default ON; CALL THE COAL CUTTER NOW beside it)
+- Flat ground, solo and co-op (not versus, not in a match). First after 75 s, then every 210 s, one at a time. Tunables in `CUT`; test handle `JAX.cutter`.
+- COME (horn, soot trail) -> six jobs in turn: STEAL (harpoon into a house, reels a present in), BOMB (4 lumps on a roof), RUN (5 lumps in a line over Santa on foot) -> LEAVE. PASS lies between two jobs.
+- Every coal attack honks and shows orange rings `CUT.warn` (1.5 s) before the first lump leaves; it lands .95 s later, in the ring. The coal behind it in a chase has no rings: a honk and the ash door opening .7 s ahead.
+- Shot at from the sleigh: FLEE, circles over the town, slower than the sleigh. Boosters 9 and 7 health, all of it 30. A lost booster = 20 % slower. Both gone or no health = DOWN: it burns, spins, falls, wrecks. Loot, plus a power for each present it stole (at most 4). Fortress turrets do a fifth of their damage to it, so they do not take the kill.
+- It is an enemy in `golems` with `G.roam`: it crosses zones, so in co-op it stays with the phone that started it (small rule in `11_net.js`); the new host takes it over if that phone leaves. Coal is one event (`ccv`), each phone hurts only its own player.
+- Its body is driven by `drive({thr, turn, climb, boost, air})`, the sleigh's inputs, for a naughty player later. That is not built.
+- Tested headless, also with two clients in one room: same modes, rings and coal on both, the guest shoots it down, it crashes on both. NOT checked: a phone, the sounds by ear, LOW by eye, the takeover when the host leaves, how hard it is to hit by thumb.
+
+## The sleigh inside a place (`src/12ph_sleighplace.js`, for THE ROUND and every street behind the arch)
+- CALL works in there: it comes in over the roofs at the place's height, swings its nose to where he looks, opens as the fortress. It stays `SLP.edge` (6 m) inside `PLC.cur.lo/hi` and under `SLP.top` (25 m). Not inside houses (`int-...`).
+- In THE ROUND its bay is set to presents when he gets on (and put back after); a present on a chimney goes through `dvLand`. Leaving the place puts the sleigh back where it stood in the city.
+- Test handle `JAX.sleighPlace`. Tested headless: call, land, fly, a present down a chimney counted, the edge held, home again. NOT checked: a phone, two players with two sleighs in one street.
+
+## Passengers (`rider_1`, `rider_2`, `rider_3` on the transformer, for THE BALLOON RESCUE)
+- Hips at the anchor, +z ahead. 1 sits beside Santa on the bench, 2 and 3 on the presents behind the bench, clear of the cannons, the star and the tent pole in gunship, drill and fortress.
+- `userData.shut` is true on 2 and 3 while the sack is closed (the plain sleigh and the first moment of a change). Reach them through `WARSL.X.api.anchors`.
