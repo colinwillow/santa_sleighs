@@ -127,4 +127,5 @@
 12zy_selflit
 12zz_look
 12zzs_screen
+12zzt_pause
 12zzt_speedtest
