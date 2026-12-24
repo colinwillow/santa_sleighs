@@ -19,5 +19,6 @@ export function thumbs(el) {
   // what the sticks ask for this frame: x right, y back; the view turns by I.yaw / I.pitch (taken by the camera)
   I.read = dt => { const K = (a, b) => key[a] || key[b] ? 1 : 0; let x = L.x + K('KeyD', 'ArrowRight') - K('KeyA', 'ArrowLeft'), y = L.y + K('KeyS', 'ArrowDown') - K('KeyW', 'ArrowUp'); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } else if (l > .02 && l < .2) { x *= .2 / l; y *= .2 / l; } else if (l <= .02) x = y = 0; I.x = x; I.y = y;
     const c = v => { const a = Math.abs(v); return a > TURN.dead ? Math.sign(v) * ((a - TURN.dead) / (1 - TURN.dead)) ** TURN.curve : 0; }; if (R.id !== null) { R.age += dt; const a = -c(R.x) * TURN.rate * dt, b = c(R.y) * Math.max(0, 1 - Math.abs(R.x)) * TURN.pitch * dt; I.yaw += a; I.pitch += b; if (R.age < .3) { R.turned += a; R.tilted += b; } else R.turned = R.tilted = 0; } };
-  return I;
+  // the right thumb itself, for the sleigh (assets/cars/fly)
+  I.R = R; return I;
 }
