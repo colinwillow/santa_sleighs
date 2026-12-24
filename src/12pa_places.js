@@ -8,9 +8,9 @@ const PLACES = [
   { id: 'oldtown-toy-alley', g: 'OLD TOWN', name: 'THE TOY SHOP ALLEY', dim: .74, sub: 'THE WINDOW IS WATCHING: STAY OUT OF ITS LIGHT', done: 'THE PARCELS ARE YOURS', strict: 1, foes: 2, ask: A => A.state().given > 0 },
   { id: 'oldtown-clock-steps', g: 'OLD TOWN', name: 'THE CLOCK TOWER', spawn: [3, 0, 7.4], sub: 'SOMETHING JAMS THE GEARS UP THERE', done: 'THE CLOCK STRIKES TWELVE', foes: 2 },
   { id: 'oldtown-tram-stop', g: 'OLD TOWN', name: 'THE TRAM STOP', spawn: [-5.4, 0, 7.6], sub: 'ITS POLE IS OFF THE WIRE', done: 'ALL ABOARD', foes: 2, ask: (A, p) => A.state().on && Math.abs(p[0] - A.ride.x) < 4.5 && Math.abs(p[2]) < 1.5 && p[1] > .3 },
-  { id: 'layout-roads-oldtown', snow: 6, g: 'STREETS', name: 'OLD TOWN STREET', sub: 'A PRESENT WAITS AT THE SNOW SLIDE', done: 'THE STREET IS YOURS', foes: 2 },
-  { id: 'layout-roads-suburb', snow: 6, g: 'STREETS', name: 'SUBURB STREET', sub: 'A PRESENT WAITS AT THE SNOW SLIDE', done: 'THE STREET IS YOURS', foes: 2 },
-  { id: 'layout-roads-hairpin', snow: 6, g: 'STREETS', name: 'THE HAIRPIN', sub: 'DOWN THE HILL, ROUND THE BEND', done: 'THE STREET IS YOURS', foes: 2 },
+  { id: 'layout-roads-oldtown', snow: 6, dim: .6, g: 'STREETS', name: 'OLD TOWN STREET', sub: 'A PRESENT WAITS AT THE SNOW SLIDE', done: 'THE STREET IS YOURS', foes: 2 },
+  { id: 'layout-roads-suburb', g: 'STREETS', name: 'SUBURB STREET', sub: 'PRESENTS FOR THE WARM HOUSES, BOMBS FOR THE GREEN ONES', done: 'THE STREET IS YOURS', dim: .6, ask: A => !!(A.round && A.round.won) },
+  { id: 'layout-roads-hairpin', snow: 6, sloping: true, dim: .6, g: 'STREETS', name: 'THE HAIRPIN', sub: 'DOWN THE HILL, ROUND THE BEND', done: 'THE STREET IS YOURS', foes: 2 },
   { id: 'suburbs-dead-end', g: 'SUBURBS', name: 'THE DEAD END', sub: 'A SLED WAITS ON THE ROOF', done: 'A PRESENT FOR YOU', foes: 2 },
   { id: 'suburbs-back-gardens', snow: 2, g: 'SUBURBS', name: 'THE BACK GARDENS', sub: 'IT HEARS YOU', done: 'A PRESENT FOR YOU' },
   { id: 'suburbs-school-yard', g: 'SUBURBS', name: 'THE SCHOOL YARD', sub: 'THE SEESAW IS LOADED', done: 'SCHOOL IS OUT', foes: 2 },
@@ -22,7 +22,7 @@ const PLACES = [
   { id: 'hill-icecave', snow: 2, g: 'THE HILL', name: 'THE ICICLE CAVE', sub: 'SOMEBODY CAMPS BEHIND THE ICE', done: 'A PRESENT FOR YOU' },
   { id: 'int-kitchen', spawn: [-3.2, 0, 2.6], g: 'THE HOUSE', name: 'THE KITCHEN', dim: .74, sub: 'LEAVE A PRESENT BY THE COOKIES', ask: (A, p) => Math.hypot(p[0] + 4.3, p[2] + .1) < 1.7, done: 'PRESENT DELIVERED' },
   { id: 'int-attic', g: 'THE HOUSE', name: 'THE ATTIC', dim: .8, spawn: [2, 0, 1], sub: 'LEAVE A PRESENT', done: 'PRESENT DELIVERED' },
-  { id: 'int-bunkroom', g: 'THE HOUSE', name: 'THE STAR ROOM', dim: .8, sub: 'LEAVE A PRESENT, QUIETLY', done: 'PRESENT DELIVERED' }];
+  { id: 'int-bunkroom', spawn: [-3, 0, .8], g: 'THE HOUSE', name: 'THE STAR ROOM', dim: .8, sub: 'LEAVE A PRESENT, QUIETLY', done: 'PRESENT DELIVERED' }];
 const pc01 = x => Math.max(0, Math.min(1, x));
 const PLC = { on: pcFlag('Places'), y: 600, stepY: 60, from: [14, 34], gate: null, cur: null, keep: new Map(), tries: 0, t: 0, veil: null, list: null, busy: false, tp: null, noFoes: false,
   wait: 15, melee: .16, shotGap: .16, reach: 60, dmgK: .05, log: new Map(), ms: {}, gap: {}, warmed: {}, warm: 2.5, inn: 3, foeFar: 28, snowT: 9, doneIds: (() => { try { return new Set(JSON.parse(localStorage.getItem('santa.plcDone') || '[]')); } catch (e) { return new Set(); } })() };
