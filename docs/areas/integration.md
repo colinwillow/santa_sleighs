@@ -70,12 +70,13 @@ An iPhone kills a tab that holds too many pictures. Goal on phones (LOW): **unde
 - **One sheet per area, shared.** On LOW load it at 256 px a tile or less. A 1024 px picture = 5.3 MB, 512 = 1.3 MB, 256 = 0.3 MB; a sheet of 32 layers at 256 = 10.7 MB.
 - Load when needed (`PCS.make`, on entering), not at the start. `dispose()` frees what only you use.
 - A render target is never freed for you: `dispose()` it. `fromScene(...)` for light: `{ size: 64 }` is enough on a phone.
-- Plain pictures (image, canvas, bitmap) nobody has drawn for 15 s are let go by `src/12pb_texkeep.js` once the total is over 100 MB, longest unused first, and come back by themselves when drawn. Keep the image readable (do not close or empty it), or set `texture.userData.keep = true`. Layer sheets are let go only if a place loaded them and he has left it.
+- Plain pictures (image, canvas, bitmap) nobody has drawn for 15 s are let go by `src/12pb_texkeep.js` once the total is over 100 MB, longest unused first (behind the loading veil already after 2.5 s and over 88 MB, in play over 110 MB after 4 s), and come back by themselves when drawn. Keep the image readable (do not close or empty it), or set `texture.userData.keep = true`. Layer sheets are let go only if a place loaded them and he has left it.
 
 | measured on LOW, same spot (test computer) | before | after |
 |---|---|---|
 | street, first moment of play | 155.8 MB | 141 MB |
 | street after 25 s | 155 MB | 100 MB |
+| highest moment: loading, street, explosions, 4 places, back to the menu | 155 to 178 MB | 115 MB |
 | inside places | 167 to 178 MB | 101 to 117 MB |
 
 About 10 MB of the first line is the counter itself: it counted smaller levels for targets that have none. The rest is really freed: the first sky light nobody released (6 MB), the title's studio light at 64 px, the menu's plates, sheets of effects not in use.
