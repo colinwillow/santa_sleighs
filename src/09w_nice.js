@@ -30,7 +30,7 @@ var NICELS = false, NICETUBE = false, NICEINK = false, NICEADV = false;
 /* L.also = a second weapon the same gun stands for (the organ: the rocket launcher and the heat-seekers) */
 const niceIs = (L, w) => !!w && (L.key === w || L.also === w);
 function niceLong(key, id, after) { const stub = new THREE.Group(), L = { key, id, stub, twin: null, piece: null, on: false, old: undefined, held: false }; stub.name = 'nice ' + id; stub.add(new THREE.Object3D()); stub.visible = false; longGun.add(stub); NICELONG.push(L);
-  stub.clone = function () { return L.twin.root.clone(true); };
+  stub.clone = function () { return L.twin ? L.twin.root.clone(true) : new THREE.Group(); };
   L.use = async on => { L.want = on; if (on && !L.twin) { const p = await niceLoad(id); L.piece = p; L.twin = niceTwin(id, p); L.long = { obj: stub, inner: new THREE.Object3D(), muzzle: new THREE.Vector3(...p.grip.muzzle).applyQuaternion(L.twin.pts.grip.parent.quaternion), bar: L.twin.fwd.clone() }; try { renderer.compileAsync(L.twin.view, camera, scene); } catch (e) {} }
     if (L.want !== on || on === L.on) return; if (on) { L.old = LONG[key]; if (L.old) L.old.obj.visible = false; LONG[key] = L.long; } else { stub.visible = false; if (L.old) LONG[key] = L.old; else delete LONG[key]; } L.on = on; if (after) after(on); niceRedress(key); };
   return L; }
