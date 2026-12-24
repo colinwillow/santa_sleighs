@@ -16,7 +16,8 @@ Open, in this order:
 2. Clean-out: the old city's code behind `?city=1` (01_world buildLevel and chunks, 12n's old houses, the hub, the floor and wall in 00c), the warp grid in 03b (keep warpHit, warpBlast, warpSlam, warpMelee, wsWake as empty hooks: WEAPONS NICE builds on them), and Cyanide's look in the STD list of index.html.
 3. Areas that come and go for LAYOUT's ring (their proposal: `A.bounds`, no camera grid when `A.areas`, ctx.rest during play).
 4. Two games in one room in the new world: `tools/coop_mp.mjs` still walks to old-city places. In the old city these worked: seeing each other, a house breaking the same, pick-up and throw, the sack's trampoline, sleigh with a rider. Not tested: enemies, chimney houses.
-5. `Build.box()` in pieces/_kit/kit.js: with bevel 0 use a plain box (12 triangles instead of 28). Look at pieces that use `fit`.
+5. About 10 nameless effect pools at 0,0,0 are drawn while empty, 27 draws a frame (LAYOUT's count): count = 0 or visible = false while nothing is in them.
+6. `Build.box()` in pieces/_kit/kit.js: with bevel 0 use a plain box (12 triangles instead of 28). Look at pieces that use `fit`.
 Known gaps: low over LAYOUT's far hills the sleigh flies through them (the ground there counts as flat), and coming back from a place behind the arch starts THE ROUND again.
 
 How a piece from `pieces/` gets into `src/`. Two parts do it: `src/12p_pieces.js` (loader, enemies) and `src/12pa_places.js` (places). Both load after `12o_shake`. Bring your own piece as your own new part after these two, or as one row in a table here.
