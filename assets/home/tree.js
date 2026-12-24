@@ -29,7 +29,7 @@ export function tree(P, opt = {}) {
   // warm bulbs, big worn baubles
   for (let i = 0; i < (opt.light ? 16 : 22); i++) { const a = i * 2.4 + .3, y = .1 + ((i * .5698) % 1) * (tip * .82), p = on(y, a, .97); ball(B, ...p, .021, { c: [0xffc65a, 0xf0803a, 0xffe09a][i % 3], e: 1, hull: 0 }, 5); }
   const bc = [0xb83427, 0xd19a2c, 0x7d8a3a, 0xb4532c], bauble = (D, x, y, z, r, c) => { D.push(x, y, z); ball(D, 0, -r - .02, 0, r, { c, gloss: 1 }, 7); cyl(D, 0, -.034, 0, r * .3, .026, { c: K.brass, ink: 0, seg: 5, hull: 0, open: 1 }); const a = Math.atan2(x, z); D.push(0, -r - .02, 0, a); patch(D, r * .3, -r * .3, r * .93, r * .5, r * .4, c & 7, { c: 0xd2c49a, t: 'none' }); D.pop(); D.pop(); };
-  for (let i = 0; i < (opt.light ? 11 : 14); i++) { const a = i * 2.4 + .9, y = .16 + ((i * .7548) % 1) * (tip * .74); bauble(B, ...on(y, a, 1.03), .046 + R() * .014, bc[i % 4]); }
+  for (let i = 0; i < (opt.light ? 10 : 14); i++) { const a = i * 2.4 + .9, y = .16 + ((i * .7548) % 1) * (tip * .74); bauble(B, ...on(y, a, 1.03), .046 + R() * .014, bc[i % 4]); }
   // these swing by themselves; one is a tin rocket
   const big = []; for (const [i, [a, y, c]] of [[1.15, .62, 0xb83427], [1.75, 1.0, 0xd19a2c], [.75, .86, 0], [1.6, .28, 0xd19a2c], [2.4, .5, 0xb83427]].slice(0, opt.light ? 3 : 5).entries()) { const n = 'b' + i, D = P.part(n, { at: on(y, a, 1.06), parent: 'tree', mat: 'glass', hp: 1 }); big.push(n);
     if (c) bauble(D, 0, 0, 0, .07, c); else { lathe(D.push(0, -.2, 0), [[.022, 0], [.038, .05], [.038, .1], [.022, .15], [0, .19]], { c: 0xd9cfab, gloss: 1 }, 8); cyl(D, 0, .06, 0, .0385, .03, { c: K.red, ink: 0, seg: 8, hull: 0 }); lathe(D, [[.024, .145], [0, .195]], { c: K.red, hull: 0 }, 8); for (const q of [0, 2.09, 4.19]) { D.push(0, 0, 0, q); D.poly([[.03, .07, 0], [.072, .0, 0], [.06, -.035, 0], [.02, .01, 0]], { c: K.red, ink: .007 }); D.pop(); } D.pop(); } }
@@ -39,5 +39,5 @@ export function tree(P, opt = {}) {
   const rx = spring(26, 1.5), rz = spring(22, 1.4), sw = big.map((_, i) => spring(70 + i * 9, 1.1)); let fall = 0;
   // sounds: needles rustling, glass balls ticking, the bucket scraping
   return { acts: { knock: push(() => { rz.kick(1.5); rx.kick(-.7); sw.forEach((s, i) => s.kick(3 + i * .5)); }), fall: { time: 1.5, move(k) { const q = Math.min(1, k * 1.5); fall = q * q * 1.42 - (k > .667 ? Math.abs(Math.sin((k - .667) * 18)) * .09 * (1 - k) * 3 : 0); } } },
-    step(dt, t, p) { const x = rx.step(dt), z = rz.step(dt); p.tree.rotation.set(x, 0, z - fall - lean); p.bucket.rotation.z = z * .25 - fall * .2; big.forEach((n, i) => { p[n].rotation.z = sw[i].step(dt) - z + fall * .9; p[n].rotation.x = -x; }); } };
+    step(dt, t, p) { const x = rx.step(dt), z = rz.step(dt); const fz = opt.front ? 0 : fall, fx = fall - fz; p.tree.rotation.set(x + fx, 0, z - fz - lean); p.bucket.rotation.set(fx * .2, 0, z * .25 - fz * .2); big.forEach((n, i) => { p[n].rotation.z = sw[i].step(dt) - z + fz * .9; p[n].rotation.x = -x - fx * .9; }); } };
 }
