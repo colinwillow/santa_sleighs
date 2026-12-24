@@ -5,6 +5,7 @@ import { snowman } from './snowman.js';
 import { tree } from './tree.js';
 import { snake } from './snake.js';
 import { nutcracker } from './nutcracker.js';
+import { puffer } from './puffer.js';
 const tags = ['monster'];
 export default {
   title: 'Monsters',
@@ -30,5 +31,9 @@ export default {
     { id: 'nutcracker_far', name: 'Nutcracker, from far away', tags: [...tags, 'far'], size: [2.1, 3.3, 1.6], build: nutcracker({ seed: 1, far: 1 }) },
     { id: 'nutcracker_green', name: 'Nutcracker (green coat)', tags, size: [1.7, 2.7, 1.4], build: nutcracker({ seed: 4, coat: 'green', size: .82 }) },
     { id: 'nutcracker_big', name: 'Nutcracker (big, biggest jaw)', tags, size: [2.6, 4.1, 2.2], build: nutcracker({ seed: 8, coat: 'mustard', size: 1.25, jaw: 1.3 }) },
+    { id: 'puffer', name: 'Inflatable Santa', tags, size: [2.6, 3, 4], build: puffer({ seed: 1 }) },
+    { id: 'puffer_far', name: 'Inflatable Santa, from far away', tags: [...tags, 'far'], size: [2.6, 3, 4], build: puffer({ seed: 1, far: 1 }) },
+    { id: 'puffer_green', name: 'Inflatable helper, small, green', tags, size: [1.9, 2.1, 2.9], build: puffer({ seed: 3, coat: 'green', size: .7 }) },
+    { id: 'puffer_big', name: 'Inflatable Santa, big, faded', tags, size: [3.4, 4, 5.2], build: puffer({ seed: 5, coat: 'faded', size: 1.35 }) },
   ],
 };
