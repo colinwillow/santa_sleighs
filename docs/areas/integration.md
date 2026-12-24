@@ -1,0 +1,59 @@
+# PIECES IN THE LIVE GAME
+
+How a piece from `pieces/` gets into `src/`. Two parts do it: `src/12p_pieces.js` (loader, enemies) and `src/12pa_places.js` (places). Both load after `12o_shake`. Bring your own piece as your own new part after these two, or as one row in a table here.
+
+## The loader: `PCS`
+`const X = await PCS.make('toy-driller')` imports the piece on demand and gives `{ id, api, root, S, dispose }`.
+- `api` is what your `make(ctx)` returned. You add `X.root` to `scene` yourself, call `X.api.tick(dt)` yourself, and `X.dispose()` takes it out again.
+- `ctx.quality` is LOW on a phone, HIGH otherwise (`localStorage santa.pcq` overrides it: LOW / HIGH). Keep LOW honest: nobody has measured these on a phone yet.
+- **Light**: the game's own materials are lit by its shared light. `PCS.lit(root)` puts that on every standard material of the piece (the loader does it for you). A piece with `ownLight: true` is instead turned down to `dim` (your number, default .88), because the game's glow pass adds to it. Never add a light to the scene: it recompiles every material in the game.
+- Nothing is fetched until it is needed. Make bodies a few seconds before they are seen, and keep a small pool: the first one of a kind costs a build (driller 44 ms, market 0.8 s on this test computer).
+- Errors go through `pcErr(where, e)`: one line in the console, the game goes on. `JAX.pieces.PIECES.err` counts them.
+
+## An enemy (pattern: the tin driller)
+`pcEnemy(X, kind, x, z, { hp, r, h, cy })` puts a stand-in in `golems`, so aim, bullets, melee, blasts and the radar find it with no change of theirs. The stand-in carries `G.piece` (your id), `G.X`, `G.ai`. The normal golem brain skips anything with `G.piece`; yours runs in your own tick.
+- A body that walks inside its own root (`drive(x, z, yaw)`) must have its bounds moved with it (`G.balls`), or it is invisible.
+- Moving: `pcMove(G, dx, dz)` stops at walls. Hitting the player: `pcStrike(...)`.
+- Damage: `hurtGolem` is wrapped, a piece enemy goes to its own handler (`drillHurt`), which asks the piece what was hit (`api.hit(point, dir, power)` returns the part, the key in its back counts three times).
+- **Co-op**: the owner's snapshot carries the kind as `p:<piece id>` and one state number (`pcNetOut`); the other phone makes a mirror (`pcMirror`) and plays the same state (`pcNetIn`). A mirror never thinks, but it does hurt the player of its own phone.
+- Off in versus, matches, sandbox and on planets.
+
+## A place: one row in `PLACES` (`src/12pa_places.js`)
+One archway (`kit-archway`) stands on clear ground near the start. Step through it, choose from the pictures, and you are there. The place is built behind the veil in a pocket high over the street (each has its own height), so the city needs no free lot, and it is thrown away 20 s after you leave or as soon as you choose another one.
+
+`{ id, g: 'OLD TOWN', name, sub: 'the hint', done: 'said when it is solved', foes: 2, strict: 1, spawn: [x, y, z], ask: (A, [x, y, z]) => true, after: 2 }`. Only `id`, `g`, `name`, `sub`, `done` are needed. The rest comes from the piece:
+
+| The piece says | The game does |
+|---|---|
+| `solids` (live: `gone`, added, removed, `v`) | boxes in `STATIC`, same list every frame; a box with `v` carries and pushes him |
+| `height(x, z, y)` | the ground, also for enemies; without it the ground is flat at 0 |
+| `movers` | he rides on them |
+| `spots.players` / `spots.player` / a spot named `spawn` | where he starts |
+| `mouths` | the ways out (not those with `shut`, `opens`, or a window, a wall, a chimney). A solid with id `gate` in front moves the line inwards |
+| `tick(dt, bodies)`, `see(list)`, `walk(x, z, speed, dt)` | called every frame; the first body is the player here, then the others, then drillers |
+| `hit(point, dir, power)`, `blast(x, z, r, power)` | a shot or a blow meets the first thing DRAWN along its line, as a tap in the showroom |
+| `use` with `state().on` as a list | touched or shot = `play(id)`, counted aloud |
+| `take()` / `gift` / `spots.presents` with `open` / `spots.deliver` | the present: walk up to it. `ask` in the row replaces this. `dim` in the row (default .88) turns a place down that is too bright in the game |
+| `onEvent({ type, x, z, r, dmg })` | bite, stab, crash, toss, splash hurt and throw him; launch throws him |
+| `bounce()`, `zip()` | the trampoline, the cable |
+| `light(model)` | on when he comes, its `undo` when he leaves |
+
+- `strict`: for pieces whose `hit()` answers any stray shot. A shot then only counts near a `use` point or on a solid with an id.
+- Co-op: switches, hits and blasts are sent to whoever is in the same place, and replayed for somebody who comes later (`plcTell`, `plcNet`). What runs by itself (a tram's position, a lift between two chairs) can differ a little between two phones.
+- Watch out: the game's `clamp(x, a, b)` needs all three numbers, the kit's does not.
+- Not in the list: `int-living`, `int-chimney` (INTERIORS brings them through the chimney).
+
+## Options
+Perf menu, ENEMIES & BOTS: TIN DRILLERS (`santa.pcDriller`), PLACES (`santa.pcPlaces`). Default ON.
+
+## Lessons from the snowman (`04e_newsnow.js`, ENEMIES)
+- Pale snow burns to flat white under the self-light: dim the snow swatch (.56), and tag the root `slTag(root, 'prop')` or a skinned body counts as a hero.
+- Guard `getBoneMatrix` in your shader with `#ifdef USE_SKINNING`: the game may compile a material once without bones.
+- An enemy can vanish without dying: sweep your own list each frame and dispose bodies whose owner is gone.
+- One shared `puffs()` cloud for a crowd, its root in the scene, ticked once a frame.
+
+## Testing
+`bash tools/check.sh`, then `--boot`. In a console: `JAX.pieces.pair(x, z)` two drillers, `JAX.pieces.go('hill-pond')` into a place, `JAX.pieces.use(0)` its first switch, `JAX.pieces.out()` back, `JAX.pieces.menu(true)` the list.
+
+## Who has what
+Houses: `12nb_newhouses.js` (HOUSES), x -24..24, z -2..-75 from the spawn. Snowman: `04e_newsnow.js` (ENEMIES BIG). Weapons: WEAPONS NICE.

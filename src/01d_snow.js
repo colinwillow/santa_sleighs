@@ -8,6 +8,9 @@
 // Skinned meshes (the heroes, the elves, the snowmen) never take it, nor anything a character carries (snowcSweep marks those materials NOSNOW).
 // The constants are baked into the chunk at load (no uniforms: the patch reaches materials it never sees). Perf LOOK: SNOWC ON / OFF (santa.snow), reload.
 // This part must sit right after 00_core in PARTS.txt: the chunks are patched before any program compiles.
+/* (the look, Dec 24) the numbers a LOOK preset may change live: plain Float32Arrays, because three clones a material's uniforms but keeps a typed array by reference, so every material reads these same ones.
+   p = [frost on open ground, drift from, drift to, packed on the roads], c = the snow's colour + how calm it is (0 = drifts, slush and ruts as they were, 1 = one even blanket) */
+const SNOWU = { p: null, c: null };
 const SNOWC = { on: (() => { try { return localStorage.getItem('santa.snow') !== '0'; } catch (e) { return true; } })(),
   cap: [.42, .78],        /* world-up of the face: no snow below the first, full cover past the second */
   edge: .32,              /* how far the noise breaks the cap edge (in up units) */
@@ -20,10 +23,12 @@ const SNOWC = { on: (() => { try { return localStorage.getItem('santa.snow') !==
   glint: .012,            /* share of snow texels (4 cm cells) that sparkle */
   rough: .78, sweep: 3000, marked: 0 };
 if (SNOWC.on) { const C = THREE.ShaderChunk, f = v => (+v).toFixed(4);
+  SNOWU.p = new Float32Array([SNOWC.frost, SNOWC.drift[0], SNOWC.drift[1], SNOWC.packed]); SNOWU.c = new Float32Array([...SNOWC.col, 0]);
+  for (const k of ['standard', 'physical']) Object.assign(THREE.ShaderLib[k].uniforms, { uSnP: { value: SNOWU.p }, uSnC: { value: SNOWU.c } });
   /* declarations: both stages (STANDARD = MeshStandard / MeshPhysical only) */
   C.common += `
 #ifdef STANDARD
-varying vec3 vSnW; varying float vSnK;
+varying vec3 vSnW; varying float vSnK; uniform highp vec4 uSnP, uSnC;
 float snH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float snN(vec2 p) { vec2 i = floor(p), q = fract(p); q = q * q * (3. - 2. * q);
   return mix(mix(snH(i), snH(i + vec2(1., 0.)), q.x), mix(snH(i + vec2(0., 1.)), snH(i + vec2(1., 1.)), q.x), q.y); }
@@ -56,20 +61,20 @@ if (vSnK > .5 && snWN.y > ${f(SNOWC.cap[0] - SNOWC.edge * .5)}) {   /* (b196, co
   float snCap = smoothstep(${f(SNOWC.cap[0])}, ${f(SNOWC.cap[1])}, snWN.y + (snA - .5) * ${f(SNOWC.edge)});
   float snG = 1.0 - smoothstep(${f(SNOWC.groundY)}, ${f(SNOWC.groundY + SNOWC.groundBand)}, vSnW.y);
   float snD = snG > .001 ? snN(vSnW.xz * ${f(SNOWC.driftScale)} + snA * 1.6) * .75 + snA * .25 : 0.0;   /* (b196) one noise, warped by snA (was a nested pair), and only at street level */
-  float snS = snCap * mix(1.0, smoothstep(${f(SNOWC.drift[0])}, ${f(SNOWC.drift[1])}, snD), snG);
-  vec3 snC = vec3(${SNOWC.col.map(f).join(', ')}) * (.94 + .12 * snA); float snGl = 1.0;
+  float snS = snCap * mix(1.0, smoothstep(uSnP.y, uSnP.z, snD), snG);
+  vec3 snC = uSnC.rgb * (.94 + .12 * snA); float snGl = 1.0;
   #ifdef SNOW_GROUND
-    snS = max(snS, snCap * (${f(SNOWC.frost)} + .22 * snA));   /* the open ground: a FROST film everywhere, the drifts heaped on it */
-    snC = mix(vec3(.74, .8, .96), snC, smoothstep(.45, .8, snS));
+    snS = max(snS, snCap * min(1., uSnP.x + .22 * snA));   /* the open ground: a FROST film everywhere, the drifts heaped on it */
+    snC = mix(mix(vec3(.74, .8, .96), snC, uSnC.a * .7), snC, smoothstep(.45, .8, snS));
   #endif
   #ifdef SNOW_STREET
     float snSl = smoothstep(.5, .74, snN(vSnW.xz * .3 + 3.1) * .7 + snA * .3);   /* PACKED snow on the roads, with dark slush where the traffic churned it */
-    snS = max(snS * .55, snCap * (${f(SNOWC.packed)} + .18 * snA)); snC = mix(vec3(.66, .68, .82), vec3(.3, .3, .42), snSl) * (.92 + .16 * snA); snGl = .25;
+    snS = max(snS * .55, snCap * min(1., uSnP.w + .18 * snA)); snSl *= 1. - .75 * uSnC.a; snC = mix(vec3(.66, .68, .82) * mix(vec3(1.), uSnC.rgb, uSnC.a), vec3(.3, .3, .42), snSl) * (.92 + .16 * snA); snGl = .25;
     #ifdef SNOW_RUTS
     { float rx = vSU.x * SNOW_RUTS, wob = (snN(vec2(vSU.y * 4.2, 1.7)) - .5) * .3, ln = SNOW_RUTS * .25;   /* the road's own across / along (vSU: x 0..1 across, y in 6 m): two tyre RUTS per lane */
       float dr = min(min(abs(rx - ln + .8 + wob), abs(rx - ln - .8 + wob)), min(abs(rx - 3. * ln + .8 + wob), abs(rx - 3. * ln - .8 + wob)));
       float rut = (1. - smoothstep(.16, .34, dr)) * snCap, kerb = (1. - smoothstep(.35, 1.2, min(rx, SNOW_RUTS - rx) + (snA - .5) * .4)) * snCap;   /* + snow heaped along the kerbs */
-      snC = mix(snC, vec3(.2, .2, .3), rut * .8); snS = max(snS, rut * .8); snC = mix(snC, vec3(.86, .89, 1.), kerb); snS = max(snS, kerb); }
+      snC = mix(snC, mix(vec3(.2, .2, .3), vec3(.36, .37, .56), uSnC.a), rut * .8); snS = max(snS, rut * .8); snC = mix(snC, mix(vec3(.86, .89, 1.), uSnC.rgb, uSnC.a), kerb); snS = max(snS, kerb); }
     #endif
   #endif
   snS0 = snS; snC0 = snC; snGl0 = snGl; snUp0 = snWN.y;   /* applied in lights_physical_fragment, AFTER every later paint (the grid warp's dark board on the roads ...) */

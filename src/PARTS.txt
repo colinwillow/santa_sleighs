@@ -20,6 +20,7 @@
 04b_flyer
 04c_eblocks
 04d_snowman
+04e_newsnow
 05_props
 05i_barrel
 05j_spider
@@ -31,6 +32,7 @@
 05q_sleighride
 05q_sleigh
 05q_sleighsnd
+05q_sleighwar
 05s_hud
 05t_gridpow
 05w_helperbot
@@ -69,6 +71,8 @@
 09i_gripedit
 09j_milkjug
 09k_gatling
+09w_nice
+09x_lights
 10_update
 10b_weather
 10c_goggles
@@ -83,11 +87,16 @@
 12f_prof
 12h_pool
 12n_fracture
+12nb_newhouses
 12o_breaksnd
 12o_shake
+12p_pieces
+12pa_places
+12q_sack
 12w_deliver
 12x_rescue
 12y_helpers
 12z_rescue
 12zx_xlights
 12zy_selflit
+12zz_look

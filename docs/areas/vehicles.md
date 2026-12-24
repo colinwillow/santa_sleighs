@@ -5,6 +5,8 @@ Frame as in `models/sleigh/SLEIGH.md`: nose +z, his left +x, runners on y 0. One
 | Piece | Size | Triangles with ink, HIGH | Draws | Moves |
 |---|---|---|---|---|
 | vehicle-warsleigh | 5.4 m, 1.9 wide (3.9 with wings out) | 12k | 4 to 5 | IDLE, FLY, BANK, BOOST, CLIMB AND DIVE, LAND, DROP, TAIL GUN, STAND UP, HURT, BREAK |
+| vehicle-coalcutter | 4.6 m | 11 to 12k | 5 | IDLE, FLY, BANK, BOOST, LAND, DROP COAL, HARPOON, STOKE, FREE THE PRESENTS, HURT, BREAK |
+| vehicle-reindeer | 2.6 m, 3.4 with antlers | 10k | 3 | IDLE, WALK, TROT, GALLOP, CHARGE, ANTLERS, LEAP, KICK, REAR UP, FLY, HURT, BREAK |
 
 ## Shared: `_lib/craft.js`
 `Spring` (a joint with overshoot), `Tub` (hull from stations, with straps and rails that follow it), `bar`, `plate`, `gift`, `Fire` (painted rocket flames, no glow blend, one draw for all), `Loose` (a bone comes off, flies, bounces, lies there; `back()` puts it on again), `anchors`. Material and builder: `pieces/hill/_nature.js`.
@@ -26,15 +28,42 @@ The prow is a ram: on BOOST it lowers its horns. **Take-off** (1.1 s): the engin
 Bench up (STAND UP) = a clear floor to stand and fight on. Two doors in the belly drop a present, the next one slides in. The gunner's seat turns; the barrels need half a second to spin up.
 Losing a booster makes it hang on that side with the arm smoking; it still flies.
 
+## The coal cutter (naughty)
+A stolen stove lying on its belly, its own door for a face. Two pipes that don't match; the small one misfires and the whole thing coughs every few seconds (a dip and a puff, on purpose). It leans to the right even when it flies straight. **Take-off**: a cough, the pipes point down, it lurches up, then the four bed-end skids swing out sideways one after the other and are its crooked wings; the blade under the chin lifts.
+**Rule for a fight: shoot the cage** (his left side, 5 hp): the flap drops and three stolen presents tumble out (`freed`). Pipes 8 and 5 hp, body 24.
+- `harpoon()` shoots a barb 11 m on a real chain, holds .5 s, reels in: events `harpoon { from, dir, reach }`, `taut`, `reel`, `loaded`. The game decides what it caught and drags it to `anchors.harpoon`. `aimHarpoon(yaw)` within .6.
+- `drop()` = hot coal from the ash door: `coal { at }` three times. STOKE (`play('STOKE')`) = the door swings open and it spits sparks: `breath { from, reach, wide }`.
+- `free()`, `wreck()`, `reset(air)`. Same `drive` and anchors as above, plus `seat_driver`, `harpoon`. `reins_L / R` are the handlebar and turn with it.
+- Its fire inside is orange (it is coal); everything that burns out of it is mint.
+
+## The clockwork reindeer (nice)
+Two barrels of staves with clockwork between them, brass shins with pistons, a winding key, a saddle. Not a clip: the gait plans where each hoof stands and the legs reach for it, so **planted hooves do not slide at any speed** (measured: 0). Give it the speed you move it at: `drive({ v, turn, air, horns })`, v in metres per second. Walk to 1.7, trot 5, gallop from 9, charge 15; it blends between them. At full stretch a hoof lifts up to .2 m early.
+- `horns: 1` folds the antlers forward and flicks the blades open one by one (`unfold`); with v over 11 that is a charge. Hurt things near `anchors.horns`.
+- `leap()` crouches first, clears 1.4 m. `kick()` back legs: event `kick { at, r, power }` at the moment they are straight. `rear()`. `air: 1` gallops on nothing, 1.25 m up.
+- Events: step { foot, power }, leap, land, kick, rear, charge, unfold, fold, lost, hurt, break. Antlers 5 hp each, body 18. A hard hit (3 or more) makes it rear.
+- `trace_L / R` on the collar are for pulling a sleigh. In the showroom the snow it kicks up drifts backwards; pass `showroom: false` in the game.
+
 ## Choices
 - Stubby wings are for looks and for banking (they flex), not physics.
 - The seated Santa in the sheet is posed by a test script; the game's own IK does it for real.
 
 ## Sounds needed (recorded CC0, not added)
-Engine idle and roar, hinge clunks (wings, skids), spring creak on landing, harness bells, bay doors, gun spin-up and shots, wood break.
+Engine idle and roar, hinge clunks (wings, skids), spring creak on landing, harness bells, bay doors, gun spin-up and shots, wood break. Coal cutter: cough and backfire, chain rattle and reel, iron clang, stove door squeal, cracked bell. Reindeer: hoof on snow (4 weights), brass clank, clockwork tick, harness bells, snort, blade flick.
 
 ## Not checked
-A phone; in the game (05q_sleigh.js still loads its own model); LOW quality by eye; an elf in the gunner's seat; the game's reins IK on the moving `reins_L / R`.
+A phone; in the game (05q_sleigh.js still loads its own model); LOW quality by eye; an elf in the gunner's seat; the coal cutter with a naughty driver (the sheet shows Santa for size); the game's reins IK on the moving `reins_L / R`.
 
 ## Next
-The coal cutter, the mechanical reindeer, then elf snow scooter, two-person bobsled (runs on hill-sledrun), snowplough with teeth.
+The mechanical reindeer, then elf snow scooter, two-person bobsled (runs on hill-sledrun), snowplough with teeth.
+
+## The war sleigh IN THE GAME (`src/05q_sleighwar.js`, toggle WAR SLEIGH in the BIKE section, `santa.warsleigh`, default ON)
+Sheet from the real game: `images/feedback/push/vehicles/warsleigh_ingame.jpg`. OFF (live, no reload) or a failed load = the old sleigh.
+- Flight, collisions, cameras, guns, bombs, autopilot, call button and crash rule are `05q_sleigh.js`, untouched. This part only wraps its functions and feeds the body.
+- Body: skids fold and wings unfold on take-off, back on landing (platforms too); belly doors open on a bomb; the tail gun follows the aim; the seat folds for autopilot / walking on deck.
+- NEW RULE, the ram: over 80 % speed with the stick forward the horns go down and an enemy at the nose takes 3 damage and a shove (`WARSL.ram`). Into a solid block above 20 m/s it still wrecks, as before.
+- His health shows: under 55 % a booster is shot off, under 28 % the presents spill; mended over 75 % or on boarding. Looks only, flying is unchanged.
+- His x-ray glow no longer counts his own presents as cover while he rides (`WARSL.xr` 2.4 m); walls still do.
+- LOW memory: the hill / vehicle tiles load at 256 px instead of 512 (`pieces/hill/_nature.js`).
+- Checked headless: board, take off, bank, flat out, ram (3 hp enemy killed), shoot, bomb, autopilot + deck, call, land, crash, OFF / ON, a made-up co-op sleigh. `check.sh --boot` ok.
+- Weak: flat out the camera sits low behind, so only his hat shows over the presents. Not checked: a phone, real co-op, helper elves on the deck.
+- Sounds wanted (recorded CC0): wing leaves clacking open, wicker creak in a bank, ram thud.

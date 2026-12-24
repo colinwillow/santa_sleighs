@@ -52,7 +52,7 @@ He hops on the lip, drops in to the belly and sticks, flaps his arms, POP. The s
 - **Putting it out**: SNOW DOWN pushes the snow off the lip, a small bulge runs down, hiss, steam, embers. `room.fire.douse()` / `.light()` do the same for a snowball.
 - Times: down 5.8 s (hot 6.3, `quick` 3.8 for later visits), up 3.7 s (hot 3.0).
 
-### THE CHIMNEY HOUSE, in the real game (build 231)
+### THE CHIMNEY HOUSE, in the real game (Dec 24)
 `src/05zz_chimhouse.js` (one part; no hook in any other file: it wraps `chimPre`, `bodyCull`, `animate`, `bulletHit`, `explode`, `gbMapMarks`, `netEvent3` and `renderer.render` in place). OPTIONS > CHIMNEY HOUSE, default ON (`santa.chimhouse`); OFF removes the house, its colliders and the old gingerbread chimney. Perf panel, CHIMNEY: TAKE ME TO THE ROOF. Debug: `JAX.chh`.
 - **The house**: `_lib/cottage.js`, unbreakable, built into the stack's own two draws (29k triangles + 26k ink with the stack). It takes the first free lot of `CHHT.lots`, else the nearest free one; the door faces the start; on every phone the same lot. Bulbs, warm windows, smoke, a gold star on the map (green once delivered). The way up: three big presents on the right side (.95, 1.75, 2.45 m), then the roof.
 - **The room** stands 480 m over the house and is built when somebody is within 46 m, in eight slices of 5 to 180 ms (headless). 119k triangles, one toon draw and one ink draw. Inside, `chhDraw` hides every street object around the render, the far plane is 60 m, the street's sun and sky are at 30 %, and the picture's exposure x .6 and colour x .84 (the game's TOON + CRT filter turned the warm room red).

@@ -1,0 +1,3 @@
+// ROADS: ONE FINISHED HAIRPIN. Made by ../roads/hairpin.js. Doc: docs/areas/layout.md
+import { selfCull } from '../roads/roads.js'; import { hairpin } from '../roads/hairpin.js';
+export async function make(ctx = {}) { const W = selfCull(await hairpin({ low: ctx.quality === 'LOW' })); return { root: W.root, moves: [], play() {}, tick() {}, hit() {}, solids: W.solids, mouths: [], views: { street: { eye: [-96, 9, -24], look: [-20, 5, -23] }, bend: { eye: [6, 9, -27], look: [24, 2, 8] }, down: { eye: [27, 5, 12], look: [-30, 1, 26] }, above: { eye: [-60, 60, 90], look: [0, 0, 0] } }, height: W.height, ownGround: true, dispose: W.dispose }; }
