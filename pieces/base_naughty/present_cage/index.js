@@ -2,6 +2,7 @@
 // Shoot the CHAIN (or the winch) and it drops: whoever stands under it is flat. It lands on sledge runners: tow(point) drags it along by its chain. Shoot the padlock and the door falls open.
 import { THREE, span, settle, ease, clamp, rng } from '../../_kit/kit.js';
 import { Rig } from '../../weapons_naughty/_lib/rig.js'; import { Puffs, EMBER, SMOKE, STEAM, SPARK, CHIP, PAPER } from '../../weapons_naughty/_lib/puffs.js'; import { placeLight } from '../../interiors/_lib/actorlight.js';
+import { addSign, Owner } from '../_lib/sign.js';
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), TIP = [.25, 5.05, .35], WIN = [-1.95, 1.25, -.95], CW = 2.1, CH = 1.75, CD = 1.5, TOPY = CH + .95, LINK = .23, NL = 30, HANG = 1.0, NG = 4, LAMP = [.95, 4.35, .55];
 const PATH = [V3(0, 0, 0), V3(...TIP), V3(-1.2, 5.12, -.45), V3(-1.72, 4.6, -.75), V3(...WIN)];
 
@@ -16,6 +17,7 @@ function build(quality) {
   body.snow(1.2, .32, .1, { at: [-.5, 5.38, -.08], rot: [0, -.52, 0], seg: 9, drip: .5 });
   /* antler lashed to the top */
   for (const s of [-1, 1]) { body.pipe([[-1.7, 4.95, -.75], [-1.75 + s * .3, 5.4, -.9 - s * .1], [-1.8 + s * .75, 5.7, -.95], [-1.8 + s * .72, 6.2, -1]], [.13, .12, .09, .04], 'rust', { seg: 7, sides: 6, tint: [.62, .8, 1.05] }); body.pipe([[-1.8 + s * .68, 5.62, -.95], [-1.8 + s * 1.1, 5.72, -.9], [-1.8 + s * 1.2, 6.0, -.9]], [.09, .07, .03], 'rust', { seg: 4, sides: 5, tint: [.62, .8, 1.05] }); }
+  addSign(R, 'body', [-1.8, 5.75, -.95], .6, 2);
   /* pulley */
   body.turn([[.12, -.1], [.2, -.07], [.13, 0], [.2, .07], [.12, .1]], 'brass', { axis: 'z', seg: 10, at: [TIP[0] - .1, TIP[1] - .02, TIP[2]], rot: [0, -.52, 0] });
   /* loading stage: pallets on beams, a step on the way in, low cover left and right */
@@ -23,7 +25,7 @@ function build(quality) {
   const crate = (x, y, z, w, h, d, s, a) => { body.box(w, h, d, s, { at: [x, y + h / 2, z], rot: [0, a, 0], bevel: .04, tint: 1 }); for (const v of [.06, h - .06]) body.box(w + .07, .13, d + .07, 'wood', { at: [x, y + v, z], rot: [0, a, 0], bevel: .025, tint: .75 }); };
   crate(2.35, 0, .3, .85, .8, .95, 'wood', .08); crate(2.3, 0, 1.3, .8, .72, .8, 'green', -.12); crate(2.33, .8, .42, .62, .45, .62, 'red', .3); body.snow(.6, .6, .08, { at: [2.33, 1.25, .42], seg: 7 }); body.snow(.6, .55, .07, { at: [2.3, .72, 1.35], seg: 7 });
   /* a coal bucket on three legs, mint fire in it; a crossed-out board behind */
-  for (let i = 0; i < 3; i++) { const a = i * 2.1 + .4; body.pipe([[-2.1 + Math.sin(a) * .42, 0, 1.4 + Math.cos(a) * .42], [-2.1 + Math.sin(a) * .2, .5, 1.4 + Math.cos(a) * .2]], .05, 'iron', { seg: 1, sides: 5, tint: 2 }); }
+  for (let i = 0; i < 3; i++) { const a = i * 2.1 + .4; body.pipe([[-2.1 + Math.sin(a) * .42, 0, 1.4 + Math.cos(a) * .42], [-2.1 + Math.sin(a) * .2, .5, 1.4 + Math.cos(a) * .2]], .05, 'iron', { seg: 3, sides: 5, tint: 2 }); }
   body.turn([[.2, .42], [.3, .5], [.42, .95], [.47, .97], [.47, 1.05], [.4, 1.05], [.36, .9], [0, .9]], 'iron', { seg: 10, at: [-2.1, 0, 1.4], tint: 1.8 }); for (let i = 0; i < 5; i++) body.turn([[.055, 0], [.055, .015], [0, .016]], 'coal', { seg: 5, axis: 'z', at: [-2.1 + Math.sin(i * 1.26) * .37, .74, 1.4 + Math.cos(i * 1.26) * .37], rot: [-.2 * Math.cos(i * 1.26), i * 1.26, 0], glow: 2, tint: .2, ink: 0 }); for (let i = 0; i < 6; i++) body.lump(.15, 'coal', { at: [-2.1 + Math.sin(i * 1.05) * .22, 1.02, 1.4 + Math.cos(i * 1.05) * .22], rough: .5, tint: 1.4 });
   for (let i = 0; i < 3; i++) { const f = R.part('fl' + i, 'body', [-2.1 + (i - 1) * .16, 1.02, 1.4 - (i % 2) * .08]), h = [.42, .66, .36][i]; for (const a of [0, 1.57]) f.plate([[-.16, 0], [.16, 0], [.13, h * .4], [.03, h * .6], [.06, h], [-.09, h * .7], [-.14, h * .35]], .02, 'coal', { rot: [0, a, 0], glow: 2, tint: .2, ink: 0 }); }
   /* winch */
@@ -45,11 +47,11 @@ function build(quality) {
   const cream = [1.4, 1.2, .85], fl = y0 + .1; gift(c, -.62, fl, -.3, .66, .62, 'dots', 'green', .15, 1.35); gift(c, .1, fl, -.32, .64, .54, 'snow', 'red', -.2, cream); gift(c, .7, fl, -.25, .5, .74, 'green', 'red', .1, 1.5); gift(c, -.35, fl + .64, -.28, .5, .44, 'stripe', 'green', .5, 1.3); gift(c, .4, fl + .6, -.3, .42, .4, 'red', 'snow', -.35, 1.6);
   for (let i = 0; i < NG; i++) { const w = [.5, .44, .52, .4][i]; gift(R.part('g' + i, null), 0, 0, 0, w, [.42, .5, .36, .38][i], ['snow', 'stripe', 'dots', 'snow'][i], ['red', 'red', 'green', 'green'][i], 0, i === 0 || i === 3 ? cream : 1.35); }
   /* chain links */
-  for (let i = 0; i < NL; i++) R.part('c' + i, null).pipe([[0, .15, 0], [.075, .09, 0], [.075, -.09, 0], [0, -.15, 0], [-.075, -.09, 0], [-.075, .09, 0], [0, .15, 0]], .034, 'iron', { seg: quality === 'LOW' ? 9 : 8, sides: quality === 'LOW' ? 5 : 4, tint: 2.4 });
+  for (let i = 0; i < NL; i++) R.part('c' + i, null).pipe([[0, .15, 0], [.075, .09, 0], [.075, -.09, 0], [0, -.15, 0], [-.075, -.09, 0], [-.075, .09, 0], [0, .15, 0]], .034, 'iron', { seg: quality === 'LOW' ? 9 : 8, sides: quality === 'LOW' ? 5 : 3, ink: 0, tint: 2.4 });
   return R.finish({ quality, ink: .02, side: THREE.DoubleSide, self: .26 }); }
 
 export async function make(ctx = {}) {
-  const root = new THREE.Group(), W = build(ctx.quality), F = new Puffs(ctx.quality === 'LOW' ? 40 : 70, true), S = W.set, r = rng(8); root.add(W.mesh, F.mesh); const cage = W.b.cage, door = W.b.door, lock = W.b.lock;
+  const root = new THREE.Group(), W = build(ctx.quality), F = new Puffs(ctx.quality === 'LOW' ? 40 : 70, true), S = W.set, r = rng(8); root.add(W.mesh, F.mesh); const own = new Owner(W, 2), cage = W.b.cage, door = W.b.door, lock = W.b.lock;
   const s = { clock: 0, t: 0, move: 'IDLE', step: 0, down: 0, out: 0, chain: 3, lockHp: 3, v: 0, turn: 0, ax: .05, az: 0, vx: 0, vz: 0, yaw: .25, vyaw: 0, door: 0, vdoor: 0, tilt: 0, vtilt: 0, falling: false, hand: null, open: 0 }, pay = { to: HANG }, P = V3(), Q = V3(), D = V3(), U = V3(), pos = V3(), e = new THREE.Euler(), q = new THREE.Quaternion(), YUP = V3(0, 1, 0), GROUND = TOPY + .0, STAGE = .39;
   s.len = HANG; const SLOT = [[-.55, .52, .1], [.05, .4, -.2], [.62, .44, .3], [.3, .4, .9]], G = SLOT.map(() => ({ on: 0, p: V3(), v: V3(), w: V3(), rest: 0 })), LK = Array.from({ length: NL }, () => ({ p: V3(), v: V3() })), lk = { on: 0, p: V3(), v: V3(), home: lock.position.clone() };
   const light = placeLight(root, { lamps: [{ at: [LAMP[0], 3.6, LAMP[2]], color: 0xffb060, k: 2, r: 3 }, { at: [-2.1, 1.4, 1.4], color: 0x5cffb0, k: 1.5, r: 2 }] }), low = ctx.quality === 'LOW' ? .6 : 1;
@@ -59,7 +61,7 @@ export async function make(ctx = {}) {
   const unlock = () => { if (s.open) return; s.open = 1; lk.on = 1; W.b.lock.getWorldPosition(P); root.worldToLocal(P); lk.p.copy(P); lk.v.set(.8, 2.6, 2); burst(SPARK, P, 9, 3, { size: .07, grow: .02, life: .5, up: -7, long: 2 }); s.vdoor = 2.5; };
   const mend = () => { Object.assign(s, { down: 0, chain: 3, lockHp: 3, open: 0, out: 0, door: 0, vdoor: 0, tilt: 0, vtilt: 0, falling: false, hand: null, len: HANG, ax: .06, az: 0, yaw: .25, v: 0 }); pay.to = HANG; lk.on = 0; for (const g of G) g.on = 0; go('IDLE'); };
   const api = { root, solids, light, tris: W.tris, by: W.by, state: s, moves: ['SWING', 'LOWER', 'CUT', 'OPEN', 'DRAG', 'MEND'], mouths: [[0, 0, 4.5]], spots: { loot: [[.25, .4, .4]] },
-    tow(p) { s.hand = p ? (s.hand || V3()).set(...(p.isVector3 ? p.toArray() : p)) : null; },
+    owner(n) { own.to(n); }, tow(p) { s.hand = p ? (s.hand || V3()).set(...(p.isVector3 ? p.toArray() : p)) : null; },
     play(m) { if (m === 'MEND') return mend(); if (m === 'SWING') { s.vx += 1.1; s.vz += .7; s.vyaw += .8; return; } if (m === 'LOWER') { if (!s.down) pay.to = pay.to > 1.2 ? HANG : TIP[1] - TOPY - STAGE + .01; return; } if (m === 'CUT') return cut(); if (m === 'OPEN') return unlock(); if (m === 'DRAG') { if (!s.down) cut(); go('DRAG'); s.from = pos.clone(); } },
     hit(p, d = V3(0, 0, -1), pw = 1) { P.copy(p); burst(SPARK, P, 5, 3, { size: .06, grow: .02, life: .4, up: -6, long: 2 }); const top = cage.position.y, near = Math.hypot(P.x - cage.position.x, P.z - cage.position.z) < 1.6;
       if (!s.down && (P.y > top - .1 || (P.x < -1.4 && P.y < 1.9 && P.z < .2))) { s.chain -= pw; s.vyaw += .6; if (s.chain <= 0) cut(); return; } if (!near) return; s.vx += d.z * .55 * pw; s.vz -= d.x * .55 * pw; s.vyaw += (r() - .5) * .8; if (s.down && !s.falling) { s.vtilt += .5 * pw; } if ((s.lockHp -= pw) <= 0 && s.down) unlock(); else if (s.lockHp < 1) s.lockHp = 1; },
@@ -80,5 +82,5 @@ export async function make(ctx = {}) {
       if (!s.down) { PATH[0].copy(P); PATH[4].set(WIN[0] + .02, WIN[1] + .15, WIN[2] + .42); PATH[3].set(-1.8, 4.75, -.7); walk(PATH, 0, NL); } else { const pts = [P.clone()]; if (s.hand) { pts.push(s.hand); } else for (const v of [[.0, -.42, .62], [.02, -.72, 1.0], [.1, -TOPY + .75, 1.12], [.35, -TOPY + .08, 1.75]]) { const u = V3(...v); W.local('cage', v, u); pts.push(u); } walk(pts, 0, 10); s.dang = Math.min(1.15, (s.dang || 0) + dt * 5); const sw = Math.sin(T * 1.9) * .06; walk([V3(TIP[0] + sw, TIP[1] - s.dang, TIP[2]), V3(...TIP), V3(-1.2, 5.12, -.45), V3(-1.8, 4.75, -.7), V3(WIN[0] + .02, WIN[1] + .15, WIN[2] + .42)], 10, NL); } if (!s.down) s.dang = 0;
       const bx = cage.position, h = 1.15; box.min = [bx.x - h, bx.y - TOPY, bx.z - h * .85]; box.max = [bx.x + h, bx.y - .4, bx.z + h * .85];
       for (let i = 0; i < 3; i++) S('fl' + i, { y: Math.sin(T * (6 + i) + i * 2) * .06 - .05, rz: Math.sin(T * 4.3 + i * 1.7) * .12, ry: i }); s.em = (s.em || 0) - dt; if (s.em < 0) { s.em = .4 / low; P.set(-2.1, 1.5, 1.4); F.emit(r() < .4 ? EMBER : SMOKE, P, D.set((r() - .5) * .4, .9, 0), { size: .05, grow: .2, life: 1.4, drag: .6, up: .3 }); }
-      F.tick(dt); const fk = .93 + .07 * Math.sin(T * 17) * Math.sin(T * 3.1); W.glow[0].setRGB(1.5 * fk, .82 * fk, .3 * fk); W.glow[1].setRGB(.09 * fk, .95 * fk, .44 * fk); }, dispose() { W.dispose(); F.dispose(); } }; const U2 = new THREE.Matrix4();
+      F.tick(dt); const fk = .93 + .07 * Math.sin(T * 17) * Math.sin(T * 3.1); W.glow[0].setRGB(1.5 * fk, .82 * fk, .3 * fk); W.glow[1].setRGB(.09 * fk, .95 * fk, .44 * fk); own.tick(dt); own.tint(W.glow[1]); }, dispose() { W.dispose(); F.dispose(); } }; const U2 = new THREE.Matrix4();
   api.tick(1 / 60); return api; }
