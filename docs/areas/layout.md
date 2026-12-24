@@ -100,9 +100,16 @@ Wait for the new reference and rules.
 - **What happens**: bends push you out and the rolled-up sides hand you back; ramps throw you, a long flight gives a little speed on landing; ram or shoot snowmen; ice costs half your speed (3 shots break it); hop the candy bars; gifts are counted; time and best time at the end.
 - **Speed** comes from a wider view, wind lines beside you, snow off the runners. No camera shake.
 - Numbers: table `S` at the top of `ride/ride.js`. Sounds are existing recordings: `sl_dirt`, `sl_bells_loop`, `pistol_shot_*`, `br_snow_*`, `br_glass_*`, `br_wood_*`, `impact_thud_a_*`, `pu_bell_*`, `throw_*`.
-- `ride/shot.mjs <folder> [w] [h] [low]` rides it by itself and prints numbers. Costs: 66k to 259k triangles / 112 draws HIGH upright, up to 292k / 144 wide, up to 150k / 84 LOW.
+- `ride/shot.mjs <folder> [w] [h] [low]` rides it by itself and prints numbers. Costs now: up to 199k triangles / 126 draws HIGH upright, sampled at 12 places. Wide screens and LOW were last measured before the far tiles came in (292k / 144 and 150k / 84), so they should be lower now.
 - Santa sits by turned bones (from his bind pose), not a clip; a real sitting clip would be better.
 
 ## New in the kit
 - The run tilts into its sweeps and **always comes down to the ground at both gates**, round a bend if it must, never over a street. `plan.RISE = [[metres, height], ...]` gives it hills. Checked for plans B and C.
 - `roads/dress.js`: house masses with doors, windows, eave bulbs and snow, fences, firs; `along(road, {...})` sets a row of houses, `cull(x, z)` swaps far tiles for simple houses and hides very far ones.
+
+## Hills, distance, the square, one finished street
+- **Hills**: `plan.HILL = [[row, metres], ...]`. Junctions and open ends lie flat at the hill's height, every road between them is one even ramp; the snow follows (`W.land(x, z)`), each place's block is flat at the height of its door. Plan B now drops 24 m from the Workshop to the Coalworks, steepest street 11 %. The run takes the tightest line above all streets, at most 12.8 m up. Not walked. Between two rows a flat block can end in a steep snow bank.
+- **Distance**: call `W.cull(x, z)` a few times a second (or wrap with `selfCull(W)`). Tiles of 96 m have a full and a simple drawing. Plan B without places, looking both ways every 40 m along all its streets: at most 105k triangles / 97 draws HIGH, 47k / 63 LOW (goal was 160k / 90k).
+- **Square** of plan C: paved, stone rim, an opening in the middle of each side.
+- **Finished street**: showroom piece `layout-roads-hairpin` (`roads/hairpin.js`): houses, fences, firs, lamps, a lit tree in the bend. Four street views: up to 148k triangles / 54 draws HIGH, two views LOW up to 87k / 52. The houses are simple masses, meant to be replaced or mixed with the real pieces.
+- Pictures now use the real Santa (`roads/santa.js`).
