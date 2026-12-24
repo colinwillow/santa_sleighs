@@ -4,7 +4,7 @@ import { THREE, clamp, rng } from './core.js';
 import { roomMeshes, flames, nightPane, Bits } from './light.js';
 const V3 = THREE.Vector3;
 export function room(P, ctx, o) {
-  const low = ctx?.quality === 'LOW', root = new THREE.Group(), M = roomMeshes(P, o.L, { low }), U = M.uniforms, fire = flames(o.flames || [[0, -9, 0, .01, .01]]), bits = new Bits(low ? 60 : 140), r = rng(7), floorY = o.ground || (() => 0), box = o.L.box; if (ctx?.showroom) root.position.y = .06;
+  const low = ctx?.quality === 'LOW', root = new THREE.Group(), M = roomMeshes(P, o.L, { low, pre: o.pre }), U = M.uniforms, fire = flames(o.flames || [[0, -9, 0, .01, .01]]), bits = new Bits(low ? 60 : 140), r = rng(7), floorY = o.ground || (() => 0), box = o.L.box; if (ctx?.showroom) root.position.y = .06;
   root.add(M.group, fire.mesh, bits.mesh); const panes = (o.windows || []).map(w => { const n = nightPane(w.shape, w.w, w.h, low); n.mesh.position.set(...w.at); n.mesh.rotation.y = w.ry; n.mesh.translateZ(w.dz ?? .02); root.add(n.mesh); return n; });
   const doorP = P.named('door')[0], doorProp = P.find('door'), boards = o.boards || [], hallK = o.hallK ?? 4.5, dir0 = new V3(0, 0, -1), Va = new V3(), Qa = new THREE.Quaternion(), Ea = new THREE.Euler(); const doorLeft = o.doorLeft ?? 5; let quiet = 9, doorO = 0, reshade = 0, liveT = 0;
   const R = { P, U, L: o.L, bits, fire, r, low, t: 0, wake: 0, awakeT: 0, hall: 0, fireK: 1,

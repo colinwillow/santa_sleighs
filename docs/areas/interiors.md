@@ -154,3 +154,15 @@ Piece `int-workshop`, in the game a place behind the arch (first row of `PLACES`
 
 ## Swinging down the street (05zzb_grapple, table GRPF)
 The hook also bites lamp posts (`api.hooks = [{ at, side }]`, made in LAYOUT's ends.js from W.lamps) and firs beside the road (their trunk solids carry `tree` = size, dress.js). He passes beside the post and flies on over the road; the next star can be tapped in the air. A roof wins unless the lamp is much nearer to where he looks. Seen in the headless game: one swing at a lamp. Not seen: two in a row, a fir, a phone.
+
+
+## Speed pass (Dec 24, Colin measured 7 to 8 frames per second on his phone)
+All numbers from a headless browser, LOW; the phone itself is not measured.
+- One chimney house: 28,804 -> 12,340 triangles (`chunk.lite` in `_lib/core.js`: every plank and stone without its cut corners on LOW). Three houses: 94k -> 45k with smoke and bulbs, 3 draws each; past `CHHT.see` (105 m) not drawn, smoke only within `fx` (34 m), its clock only within `live` (40 m).
+- The room is built only when he stands on the roof by the chimney (`near` 7 m; it was 46 m). Price: DOWN appears a moment later the first time. After that it stays built, hidden.
+- Its walls and furniture (39 to 44 boxes) are in STATIC only while he is inside or on a trip.
+- Room sounds: none outside (`chhRoomEvent` stops when he isn't in; a hidden room doesn't tick; no loops).
+- Grapple: one of 5 bearings every .13 s (was one of 7 every frame), none while he shoots or hits. One look costs about 1.9 ms on average in the street.
+- Parked: the three houses on the street's lots (`CHHT.street`, off), the gingerbread helper (`pieces/interiors/helper/part_12za_helper.js.txt`, not in the game).
+- Second round: a house is 9,195 triangles near and 5,219 beyond 30 m (`detail(false)`: the same vertices with a shorter index; shapes added with `fine: true` are left out; painted bricks stand behind the real ones). Back to full nearer than 27 m.
+- The wait at the chimney: the work itself is only about .4 to .5 s here, the rest was waiting for frames between steps, and single steps took up to 210 ms. Now every build runs in slices (`pace`, `finishLater`, `bakeLight` in `_lib`): `CHHT.slice` = 12 % of a frame, 25 % while he stands at the chimney, 4 ms at least. It starts when he runs straight at the house within 30 m (`CHHT.head`). In the headless game the living room was ready 2.2 s after the start (it was 20 to 25 s).

@@ -21,7 +21,10 @@ export const sheet = (low = false) => tex(new URL(low ? './sheet_low.webp' : './
 /* ---- shapes the kit doesn't have */
 /* a box with cut corners; jit = how crooked (metres), seg = cuts along its longest side (so it can bend), bend(p) moves points */
 export function chunk(w, h, d, { bevel = Math.min(w, h, d) * .16, jit = 0, r = null, seg = 1, bend = null, back = true } = {}) {
-  const X = w / 2, Y = h / 2, Z = d / 2, b = Math.min(bevel, X * .95, Y * .95, Z * .95), P = [], T = [];
+  const X = w / 2, Y = h / 2, Z = d / 2; /* a phone gets it without the cut corners: 12 triangles instead of 60, just as crooked */
+  if (chunk.lite) { const L = w >= h && w >= d ? 0 : h >= d ? 1 : 2, H = [X, Y, Z], A = (L + 1) % 3, B = (L + 2) % 3, P = [], T = [], n = seg + 1, j = r ? jit : 0, q = r || (() => .5); for (let i = 0; i < n; i++) { const a = (q() - .5) * j, b = (q() - .5) * j; for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const p = [0, 0, 0]; p[L] = -H[L] + 2 * H[L] * i / seg; p[A] = u * H[A] + a; p[B] = v * H[B] + b; P.push(p); } }
+    for (let i = 0; i < seg; i++) for (let k = 0; k < 4; k++) { const a = i * 4 + k, c = i * 4 + (k + 1) % 4; T.push([a, c, c + 4], [a, c + 4, a + 4]); } const e = seg * 4; T.push([0, 2, 1], [0, 3, 2], [e, e + 1, e + 2], [e, e + 2, e + 3]); if (bend) for (const p of P) bend(p); return tris(P, back === true ? T : T.filter(t => t.some(i => P[i][2] > -Z * .7))); }
+  const b = Math.min(bevel, X * .95, Y * .95, Z * .95), P = [], T = [];
   const L = w >= h && w >= d ? 0 : h >= d ? 1 : 2, H = [X, Y, Z], A = (L + 1) % 3, B = (L + 2) % 3, ring = [[-1, -1, 0], [1, -1, 0], [1, -1, 1], [1, 1, 1], [1, 1, 0], [-1, 1, 0], [-1, 1, 1], [-1, -1, 1]];
   const rows = [[-H[L], b], ...Array.from({ length: seg + 1 }, (_, i) => [-H[L] + b + (2 * H[L] - 2 * b) * i / seg, 0]), [H[L], b]];
   for (const [l, inn] of rows) { const j = r ? [(r() - .5) * jit, (r() - .5) * jit] : [0, 0]; for (const [sa, sb, k] of ring) { const p = [0, 0, 0]; p[L] = l + (r ? (r() - .5) * jit * .6 : 0); p[A] = sa * (H[A] - inn - (k ? 0 : b * (inn ? .4 : 1))) + j[0]; p[B] = sb * (H[B] - inn - (k ? b * (inn ? .4 : 1) : 0)) + j[1]; P.push(p); } }
@@ -55,8 +58,10 @@ export function bough(L, W, r, { seg = 4, droop = .35, thick = .05 } = {}) { con
 
 /* ---- the builder */
 const _m = new M4(), _n = new THREE.Matrix3(), _v = new V3(), _w = new V3(), _q = new Q4(), _e = new EU(), _s = new V3(), _c = new THREE.Color();
+/* long builds in small slices: `await lap()` between two steps lets a frame through once `ms` (a number or a function) of work is done. No rest = no pause */
+export const pace = (rest, ms = 5) => { let t = performance.now(); return async () => { if (!rest || performance.now() - t < (typeof ms === 'function' ? ms() : ms)) return; await rest(); t = performance.now(); }; };
 export class Parts {
-  constructor({ low = false } = {}) { this.low = low; this.shapes = []; this.parts = []; this.props = []; this.side = 0; this.R = rng(11); this.prop('shell', { hp: Infinity }); }
+  constructor({ low = false } = {}) { this.low = low; chunk.lite = low; this.shapes = []; this.parts = []; this.props = []; this.side = 0; this.R = rng(11); this.prop('shell', { hp: Infinity }); }
   /* a prop: a thing you can hit. Everything added until the next prop() belongs to it. solid: [w, h, d] around its feet, or a list of {min, max} in prop space */
   prop(name, { at = [0, 0, 0], ry = 0, rx = 0, rz = 0, hp = 2, stuff = 'wood', solid = null, side = 0, scale = 1 } = {}) {
     const p = { name, at, ry, hp, hp0: hp, stuff, solid, side, M: new M4().compose(new V3(...at), new Q4().setFromEuler(new EU(rx, ry, rz, 'YXZ')), new V3(scale, scale, scale)), scale, parts: [], wob: 0, wt: 0, wx: 0, wz: 0, broken: false, live: false };
@@ -64,7 +69,7 @@ export class Parts {
   /* a part of the current prop. pivot null = its middle. cast: throws a shadow from the fire. ink: outlined. loose: comes off when the prop breaks */
   part(pivot = null, { cast = true, ink = true, name = null, sway = 0, loose = true } = {}) { const p = { i: this.parts.length, prop: this.cp, pivot, cast, ink, name, sway, loose, side: this.side, n: 0 }; this.parts.push(p); this.cp.parts.push(p); this.cur = p; return p; }
   /* one shape. cell = S.x; tint = hex; uv: 'box' (by metres), 'face' (whole picture on every side), 'own' (the geometry's uv), 'flat' (seen from above) */
-  add(geo, cell, tint = 0xffffff, { at = [0, 0, 0], rot = [0, 0, 0], scale = 1, uv = 'box', du = .45, dv = .8, rep = [1, 1], lit = 0, spec = 0, tw = 0, sway = this.cur.sway, r = this.R, flat = false, turn = false } = {}) {
+  add(geo, cell, tint = 0xffffff, { at = [0, 0, 0], rot = [0, 0, 0], scale = 1, uv = 'box', du = .45, dv = .8, rep = [1, 1], lit = 0, spec = 0, tw = 0, sway = this.cur.sway, r = this.R, flat = false, turn = false, fine = false } = {}) {
     let g = geo.index ? geo.toNonIndexed() : geo; const own = g.attributes.uv, n = g.attributes.position.count, sc = scale.length ? scale : [scale, scale, scale];
     _m.compose(_v.set(...at), _q.setFromEuler(_e.set(...rot)), _s.set(...sc)); _n.getNormalMatrix(_m); if (flat) g.computeVertexNormals();
     const P0 = g.attributes.position, N0 = g.attributes.normal, P = new Float32Array(n * 3), N = new Float32Array(n * 3), U = new Float32Array(n * 2), flip = sc[0] * sc[1] * sc[2] < 0;
@@ -78,10 +83,13 @@ export class Parts {
         else { let i0 = ax === 0 ? 2 : 0, i1 = ax === 1 ? 2 : 1; const f = q => (raw[q] - mn[q]) * Math.abs(sc[q]); if (uv === 'box') { if (E[i1] > E[i0] !== !!turn) [i0, i1] = [i1, i0]; const su = Math.min(du, .98 / (E[i0] || 1)), sv = Math.min(dv, .98 / (E[i1] || 1)); a = f(i0) * su + ox * (1 - E[i0] * su); b = f(i1) * sv + oy * (1 - E[i1] * sv); } else { a = f(i0) / (E[i0] || 1); b = f(i1) / (E[i1] || 1); if (ax === 1) b = 1 - b; if ((ax === 0 && raw[0] > mn[0] + E[0] / 2)) a = 1 - a; if (turn) [a, b] = [b, 1 - a]; } }
         U[o * 2] = cell[0] + clamp(a) * cell[2]; U[o * 2 + 1] = cell[1] + clamp(b) * cell[3]; } }
     _c.set(tint); const srgb = _c.getHex(THREE.SRGBColorSpace);
-    this.shapes.push({ part: this.cur, P, N, U, n, col: [srgb >> 16 & 255, srgb >> 8 & 255, srgb & 255, Math.round(clamp(lit) * 255)], f: [Math.round(clamp(spec) * 255), Math.round(tw * 255) & 255, Math.round(clamp(sway) * 255), this.side] }); this.cur.n += n; return this; }
+    this.shapes.push({ part: this.cur, P, N, U, n, col: [srgb >> 16 & 255, srgb >> 8 & 255, srgb & 255, Math.round(clamp(lit) * 255)], fine: !!fine, f: [Math.round(clamp(spec) * 255), Math.round(tw * 255) & 255, Math.round(clamp(sway) * 255), this.side] }); this.cur.n += n; return this; }
   box(w, h, d, cell, tint, o = {}) { return this.add(o.plain ? new THREE.BoxGeometry(w, h, d) : chunk(w, h, d, o), cell, tint, o); }
 
-  finish() { let n = 0; for (const s of this.shapes) n += s.n; this.shapes.sort((a, b) => a.part.i - b.part.i);
+  finish() { for (const _ of this.finishing()); return this; }
+  async finishLater(lap) { for (const _ of this.finishing()) await lap(); return this; }
+  /* shapes added with `fine` are left out of geoFar: the same vertices, a shorter index */
+  *finishing() { let n = 0; const far = this.shapes.some(s => s.fine) ? [] : null; for (const s of this.shapes) n += s.n; this.shapes.sort((a, b) => a.part.i - b.part.i);
     const P = new Float32Array(n * 3), N = new Int8Array(n * 4), I = new Int8Array(n * 4), U = new Uint16Array(n * 2), K = new Uint8Array(n * 4), F = new Uint8Array(n * 4), A = new Uint16Array(n * 2); let o = 0;
     const by = new Map(); for (const s of this.shapes) { if (!by.has(s.part)) by.set(s.part, []); by.get(s.part).push(s); }
     const order = [...this.parts.filter(p => p.ink), ...this.parts.filter(p => !p.ink)];
@@ -89,13 +97,13 @@ export class Parts {
       const c = p.pivot || (p.prop.name === 'shell' ? [0, 0, 0] : lo.map((a, k) => (a + hi[k]) / 2)); p.pivot = c; p.lo = lo; p.hi = hi; p.start = o; const ext = lo.map((a, k) => hi[k] - a).sort((a, b) => a - b); p.r = Math.max(.02, ext[0] / 2); p.R = Math.max(.03, ext[2] / 2);
       const weld = new Map(), key = (s, i) => `${Math.round(s.P[i * 3] * 1000)},${Math.round(s.P[i * 3 + 1] * 1000)},${Math.round(s.P[i * 3 + 2] * 1000)}`;
       if (p.ink) for (const s of L) for (let i = 0; i < s.n; i++) { const k = key(s, i), v = weld.get(k) || [0, 0, 0]; for (let j = 0; j < 3; j++) v[j] += s.N[i * 3 + j]; weld.set(k, v); }
-      for (const s of L) for (let i = 0; i < s.n; i++, o++) { for (let j = 0; j < 3; j++) { P[o * 3 + j] = s.P[i * 3 + j] - c[j]; N[o * 4 + j] = Math.round(s.N[i * 3 + j] * 127); }
+      for (const s of L) { if (far && !s.fine) for (let i = 0; i < s.n; i++) far.push(o + i); for (let i = 0; i < s.n; i++, o++) { for (let j = 0; j < 3; j++) { P[o * 3 + j] = s.P[i * 3 + j] - c[j]; N[o * 4 + j] = Math.round(s.N[i * 3 + j] * 127); }
         if (p.ink) { const v = weld.get(key(s, i)), l = Math.hypot(...v) || 1; for (let j = 0; j < 3; j++) I[o * 4 + j] = Math.round(v[j] / l * 127); }
-        U[o * 2] = Math.round(s.U[i * 2] * 65535); U[o * 2 + 1] = Math.round(s.U[i * 2 + 1] * 65535); K.set(s.col, o * 4); F.set(s.f, o * 4); A[o * 2] = p.i; }
-      p.count = o - p.start; }
+        U[o * 2] = Math.round(s.U[i * 2] * 65535); U[o * 2 + 1] = Math.round(s.U[i * 2 + 1] * 65535); K.set(s.col, o * 4); F.set(s.f, o * 4); A[o * 2] = p.i; } }
+      p.count = o - p.start; yield; }
     if (this.inkEnd === undefined) this.inkEnd = n; this.shapes = null; const g = this.geo = new THREE.BufferGeometry(), at = (k, a, s, z) => g.setAttribute(k, new THREE.BufferAttribute(a, s, z)); at('position', P, 3); at('normal', N, 4, true); at('aInk', I, 4, true); at('uv', U, 2, true); at('color', K, 4, true); at('aF', F, 4, true); at('aP', A, 2);
     this.rows = Math.ceil(this.parts.length / 64); this.mats = new Float32Array(192 * this.rows * 4); this.tex = new THREE.DataTexture(this.mats, 192, this.rows, THREE.RGBAFormat, THREE.FloatType); this.tex.minFilter = this.tex.magFilter = THREE.NearestFilter;
-    for (const p of this.parts) { p.W = new M4(); this.pose(p); } this.tex.needsUpdate = true; g.boundingSphere = new THREE.Sphere(new V3(0, 3, 0), 40);
+    for (const p of this.parts) { p.W = new M4(); this.pose(p); } this.tex.needsUpdate = true; g.boundingSphere = new THREE.Sphere(new V3(0, 3, 0), 40); if (far) { const f = this.geoFar = new THREE.BufferGeometry(); for (const k in g.attributes) f.setAttribute(k, g.attributes[k]); f.setIndex(new THREE.BufferAttribute(n > 65535 ? new Uint32Array(far) : new Uint16Array(far), 1)); f.boundingSphere = g.boundingSphere; }
     /* the ink only draws the outlined parts: they come first in the buffers, which both share */
     const k = this.inkGeo = new THREE.BufferGeometry(); for (const a of ['position', 'aInk', 'aP', 'aF']) k.setAttribute(a, g.attributes[a]); k.setDrawRange(0, this.inkEnd); k.boundingSphere = g.boundingSphere; return this; }
   /* put a part somewhere: a shift and a turn about its pivot, in prop space */

@@ -9,7 +9,8 @@ const V3 = THREE.Vector3;
 const LO = [-5, -2.4], HI = [5, 3.2];
 const TX = [0, 0, 0], TY = [0, 0, 0], TI = [0, 0, 0];
 /* skip: parts left out. into: draw on top of a copy of an earlier map (moving toys over the still room) */
-export function fireShadow(P, at, W = 768, H = 448, skip = null, into = null) {
+export function fireShadow(...a) { const g = shadowing(...a); let q; while (!(q = g.next()).done); return q.value; }
+function* shadowing(P, at, W = 768, H = 448, skip = null, into = null) {
   const buf = into || new Float32Array(W * H), pos = P.geo.attributes.position.array, near = .07; let nTri = 0;
   const px = [], v = [0, 0, 0].map(() => [0, 0, 0]);
   const plot = (a, b, c) => { const X = TX, Y = TY, I = TI; for (let k = 0; k < 3; k++) { const q = k === 0 ? a : k === 1 ? b : c; X[k] = (q[0] / q[2] - LO[0]) / (HI[0] - LO[0]) * W; Y[k] = (q[1] / q[2] - LO[1]) / (HI[1] - LO[1]) * H; I[k] = 1 / q[2]; }
@@ -19,22 +20,25 @@ export function fireShadow(P, at, W = 768, H = 448, skip = null, into = null) {
   for (const p of P.parts) { if (!p.cast || !p.count || (skip && skip(p))) continue; const o = p.i * 12, m = P.mats;
     for (let t = p.start, te = p.start + (p.castN || p.count); t < te; t += 3) { let inn = 0; for (let k = 0; k < 3; k++) { const i = (t + k) * 3, x = pos[i], y = pos[i + 1], z = pos[i + 2], q = v[k]; for (let r = 0; r < 3; r++) q[r] = m[o + r * 4] * x + m[o + r * 4 + 1] * y + m[o + r * 4 + 2] * z + m[o + r * 4 + 3] - at[r]; if (q[2] > near) inn++; }
       if (!inn) continue; nTri++; if (inn === 3) { plot(v[0], v[1], v[2]); continue; }
-      px.length = 0; for (let k = 0; k < 3; k++) { const a = v[k], b = v[(k + 1) % 3]; if (a[2] > near) px.push([...a]); if ((a[2] > near) !== (b[2] > near)) { const f = (near - a[2]) / (b[2] - a[2]); px.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, near]); } } for (let k = 1; k < px.length - 1; k++) plot(px[0], px[k], px[k + 1]); } }
+      px.length = 0; for (let k = 0; k < 3; k++) { const a = v[k], b = v[(k + 1) % 3]; if (a[2] > near) px.push([...a]); if ((a[2] > near) !== (b[2] > near)) { const f = (near - a[2]) / (b[2] - a[2]); px.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, near]); } } for (let k = 1; k < px.length - 1; k++) plot(px[0], px[k], px[k + 1]); } yield; }
   return { buf, W, H, nTri }; }
 
 /* where things meet the floor: a soft dark footprint under everything lower than half a metre */
-export function contact(P, box, W = 128, H = 128) { const a = new Float32Array(W * H), pos = P.geo.attributes.position.array, sx = W / (box.max[0] - box.min[0]), sz = H / (box.max[2] - box.min[2]);
+export function contact(...a) { const g = contacting(...a); let q; while (!(q = g.next()).done); return q.value; }
+function* contacting(P, box, W = 128, H = 128) { const a = new Float32Array(W * H), pos = P.geo.attributes.position.array, sx = W / (box.max[0] - box.min[0]), sz = H / (box.max[2] - box.min[2]);
   for (const p of P.parts) { if (!p.count || p.prop.name === 'shell' || p.nofoot) continue; const o = p.i * 12, m = P.mats; for (let t = p.start; t < p.start + p.count; t += 3) { let x = 0, y = 1e9, z = 0; const q = []; for (let k = 0; k < 3; k++) { const i = (t + k) * 3, X = pos[i], Y = pos[i + 1], Z = pos[i + 2], r = j => m[o + j * 4] * X + m[o + j * 4 + 1] * Y + m[o + j * 4 + 2] * Z + m[o + j * 4 + 3]; q.push([r(0), r(2)]); y = Math.min(y, r(1)); } if (y > .45) continue; const w = 1 - y / .6;
-      for (const [u, v2] of [[1, 0], [0, 1], [0, 0], [.33, .33], [.5, .5], [.5, 0], [0, .5]]) { const X = q[0][0] * u + q[1][0] * v2 + q[2][0] * (1 - u - v2), Z = q[0][1] * u + q[1][1] * v2 + q[2][1] * (1 - u - v2), i = Math.floor((X - box.min[0]) * sx), j = Math.floor((Z - box.min[2]) * sz); if (i >= 0 && j >= 0 && i < W && j < H) a[j * W + i] = Math.max(a[j * W + i], w); } } }
-  const b = new Float32Array(W * H); for (let pass = 0; pass < 3; pass++) { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0; for (let k = -1; k <= 1; k++) s += a[y * W + Math.min(W - 1, Math.max(0, x + k))]; b[y * W + x] = s / 3; } for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0; for (let k = -1; k <= 1; k++) s += b[Math.min(H - 1, Math.max(0, y + k)) * W + x]; a[y * W + x] = s / 3; } }
+      for (const [u, v2] of [[1, 0], [0, 1], [0, 0], [.33, .33], [.5, .5], [.5, 0], [0, .5]]) { const X = q[0][0] * u + q[1][0] * v2 + q[2][0] * (1 - u - v2), Z = q[0][1] * u + q[1][1] * v2 + q[2][1] * (1 - u - v2), i = Math.floor((X - box.min[0]) * sx), j = Math.floor((Z - box.min[2]) * sz); if (i >= 0 && j >= 0 && i < W && j < H) a[j * W + i] = Math.max(a[j * W + i], w); } } yield; }
+  const b = new Float32Array(W * H); for (let pass = 0; pass < 3; pass++) { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0; for (let k = -1; k <= 1; k++) s += a[y * W + Math.min(W - 1, Math.max(0, x + k))]; b[y * W + x] = s / 3; } for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0; for (let k = -1; k <= 1; k++) s += b[Math.min(H - 1, Math.max(0, y + k)) * W + x]; a[y * W + x] = s / 3; } yield; }
   return new Uint8Array(a.map(x => Math.min(255, x * 330))); }
 
 /* L = { fire: [x, y, z], lamps: [{ at, color, k, r }] (max 6), moon: { dir, wall: x, y0, y1, z, w } | null, ambient: { up, down }, box } */
-export function roomMeshes(P, L, { low = false } = {}) {
+/* the two slow pictures of a room, the fire's shadow and the footprints, in slices: give the answer to roomMeshes as `pre` */
+export async function bakeLight(P, L, { low = false } = {}, lap) { const run = async g => { let q; while (!(q = g.next()).done) await lap(); return q.value; }, [w, h] = L.shadow || (low ? [512, 300] : [768, 448]); return { sh: await run(shadowing(P, L.fire, w, h, p => p.move)), foot: await run(contacting(P, L.box)) }; }
+export function roomMeshes(P, L, { low = false, pre = null } = {}) {
   /* parts with .move throw their shadow anew every few frames: api.movers() lays them over the still map */
   const live = P.parts.filter(p => p.move && p.cast), isLive = p => p.move, notLive = p => !p.move, [SW, SH] = L.shadow || (low ? [512, 300] : [768, 448]);
-  const sh = fireShadow(P, L.fire, SW, SH, isLive), still = live.length ? sh.buf.slice() : null, movers = () => { sh.buf.set(still); fireShadow(P, L.fire, SW, SH, notLive, sh.buf); st.needsUpdate = true; }, st = new THREE.DataTexture(sh.buf, sh.W, sh.H, THREE.RedFormat, THREE.FloatType); st.minFilter = st.magFilter = THREE.NearestFilter; st.needsUpdate = true;
-  const ct = new THREE.DataTexture(contact(P, L.box), 128, 128, THREE.RedFormat); ct.minFilter = ct.magFilter = THREE.LinearFilter; ct.needsUpdate = true;
+  const sh = pre ? pre.sh : fireShadow(P, L.fire, SW, SH, isLive), still = live.length ? sh.buf.slice() : null, movers = () => { sh.buf.set(still); fireShadow(P, L.fire, SW, SH, notLive, sh.buf); st.needsUpdate = true; }, st = new THREE.DataTexture(sh.buf, sh.W, sh.H, THREE.RedFormat, THREE.FloatType); st.minFilter = st.magFilter = THREE.NearestFilter; st.needsUpdate = true;
+  const ct = new THREE.DataTexture(pre ? pre.foot : contact(P, L.box), 128, 128, THREE.RedFormat); ct.minFilter = ct.magFilter = THREE.LinearFilter; ct.needsUpdate = true;
   const lp = [], lc = []; for (let i = 0; i < 6; i++) { const l = L.lamps[i]; lp.push(new THREE.Vector4(...(l ? l.at : [0, -99, 0]), l ? l.r : 1)); lc.push(l ? new THREE.Color(l.color).multiplyScalar(l.k) : new THREE.Color(0)); }
   const c = h => new THREE.Color(h), m = L.moon;
   const u = { uParts: { value: P.tex }, uSheet: { value: sheet(P.low) }, uT: { value: 0 }, uFire: { value: new V3(...L.fire) }, uFlick: { value: 1 }, uSway: { value: new V3() }, uShadow: { value: st }, uShSize: { value: new THREE.Vector2(sh.W, sh.H) }, uFoot: { value: ct }, uFireHi: { value: c(L.fireHi || 0xffbe6a).multiplyScalar(L.fireK || 3.2) }, uFireLo: { value: c(L.fireLo || 0xe07a40).multiplyScalar((L.fireK || 3.2) * .75) }, uFireR: { value: L.fireR || 5.2 },

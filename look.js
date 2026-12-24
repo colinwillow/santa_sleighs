@@ -113,7 +113,7 @@ function postQuad(R) {
   const m = new THREE.ShaderMaterial({
     uniforms: { tD: { value: null }, tB: { value: null }, uPx: { value: new THREE.Vector2() }, uFx: { value: 1 }, uSh: { value: 0 }, uBk: { value: 0 }, uVig: { value: 0 },
       uAsp: { value: 1 }, uWarm: { value: new THREE.Vector3(1, 1, 1) }, uSat: { value: 1 }, uExp: { value: 1 }, uWp: { value: new THREE.Vector4(.5, .5, 0, 0) },
-      uWn: { value: 0 }, uCG: { value: 0 }, uCon: { value: 1 }, uCSat: { value: 1 }, uCVig: { value: 0 }, uCMul: { value: new THREE.Vector3(1, 1, 1) }, uLGG: { value: new THREE.Vector3(0, 1, 1) }, uTM: { value: 4 }, uTE: { value: 1 }, tZ: { value: null }, uNF: { value: new THREE.Vector2(.1, 700) }, uPN: { value: 0 }, uDith: { value: 1 }, uDS: { value: .1 }, uOut: { value: 0 }, uPal: { value: Array.from({ length: 64 }, () => new THREE.Vector3()) }, uWc: { value: new THREE.Vector3() }, uWa: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uWb: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) } }, /* GRID WARP LOCAL (src/03b_warp.js, KL.wsrc) */
+      uWn: { value: 0 }, uCG: { value: 0 }, uCon: { value: 1 }, uCSat: { value: 1 }, uCVig: { value: 0 }, uCMul: { value: new THREE.Vector3(1, 1, 1) }, uLGG: { value: new THREE.Vector3(0, 1, 1) }, uTM: { value: 4 }, uTE: { value: 1 }, tZ: { value: null }, tZw: { value: null }, tFx: { value: null }, uFxM: { value: 0 }, uInk: { value: 0 }, uInkB: { value: 1 }, uNF: { value: new THREE.Vector2(.1, 700) }, uPN: { value: 0 }, uDith: { value: 1 }, uDS: { value: .1 }, uOut: { value: 0 }, uPal: { value: Array.from({ length: 64 }, () => new THREE.Vector3()) }, uWc: { value: new THREE.Vector3() }, uWa: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uWb: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) } }, /* GRID WARP LOCAL (src/03b_warp.js, KL.wsrc) */
     depthTest: false, depthWrite: false, vertexShader: VS,
     fragmentShader: `uniform sampler2D tD, tB; uniform vec2 uPx; uniform float uFx, uSh, uBk, uVig, uAsp, uSat, uExp; uniform vec3 uWarm; uniform vec4 uWp; uniform float uWn; uniform vec3 uWc; uniform vec4 uWa[8], uWb[8]; varying vec2 vUv;
       #ifdef FT
@@ -142,6 +142,25 @@ function postQuad(R) {
         if (uPN > 0.5) { if (uDith > 0.5) c += (by4(gl_FragCoord.xy) - 0.5) * uDS;
           vec3 b = uPal[0]; float bd = 1e9; for (int i = 0; i < 64; i++) { if (float(i) >= uPN) break; vec3 d = c - uPal[i]; float dd = dot(d * d, vec3(0.30, 0.52, 0.18)); if (dd < bd) { bd = dd; b = uPal[i]; } } c = b; }
         return c; }
+      #endif
+      #ifdef INK
+      /* the INK (FILTER > TOON), drawn right here at the end of the grade: no pass and no full-size buffer of its own. Inverse depth is linear across any plane, so its
+         laplacian is ~0 on flat faces and large at a silhouette or a crease. Marked on the NEARER side, uInk px wide, as a dark tint of the colour under it.
+         INK2: his hi-res depth is only filled inside HIS BOX, so the world's own depth is read with it (min) */
+      uniform sampler2D tZ, tFx; uniform vec2 uNF; uniform float uInk, uFxM, uInkB;
+      #ifdef INK2
+      uniform sampler2D tZw;
+      #define IZ(u) ((uNF.y - min(texture2D(tZ, u).r, texture2D(tZw, u).r) * (uNF.y - uNF.x)) / (uNF.x * uNF.y))
+      #else
+      #define IZ(u) ((uNF.y - texture2D(tZ, u).r * (uNF.y - uNF.x)) / (uNF.x * uNF.y))
+      #endif
+      vec3 ink(vec2 uv, vec3 c) { vec2 t = uInk * uPx;
+        float i0 = IZ(uv), il = IZ(uv - vec2(t.x, 0.0)), ir = IZ(uv + vec2(t.x, 0.0)), id = IZ(uv - vec2(0.0, t.y)), iu = IZ(uv + vec2(0.0, t.y));
+        float ex = abs(il + ir - 2.0 * i0), ey = abs(id + iu - 2.0 * i0), e = max(ex, ey) / max(i0, 1e-6);
+        bool near = (ex >= ey) ? (i0 >= 0.5 * (il + ir)) : (i0 >= 0.5 * (id + iu));
+        float k = smoothstep(0.035, 0.1, e) * (near ? 1.0 : 0.0) * (1.0 - smoothstep(60.0, 160.0, 1.0 / max(i0, 1e-6)));   /* fades out in the far distance */
+        if (uFxM > 0.5) { vec4 fm = texture2D(tFx, uv); float cov = max(fm.a, max(fm.r, max(fm.g, fm.b)) * 1.6); k *= 1. - smoothstep(0.04, 0.22, cov); }   /* (Dec 17, his 'x-ray': the ground's outline drawn THROUGH fire / puffs) no ink under a visible transparent pixel: the fx layer's own coverage */
+        return mix(c, c * vec3(0.16, 0.1, 0.3) + vec3(0.02, 0.012, 0.05), k); }
       #endif
       /* COLOUR (KL.cg, perf COLOUR): a grade in DISPLAY space, after the tone map + sRGB, so its numbers mean what they look like. uCG 0 = skipped (the default:
          every value at neutral). Contrast about mid-grey, saturation, temperature / tint (a channel multiply), then lift / gamma / gain. */
@@ -181,6 +200,9 @@ function postQuad(R) {
         #ifdef FPX
         gl_FragColor.rgb = fpx(gl_FragColor.rgb);
         #endif
+        #ifdef INK
+        if (uInk > 0.5) gl_FragColor.rgb = mix(gl_FragColor.rgb, ink(vUv, gl_FragColor.rgb), uInkB);
+        #endif
         #else
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -201,6 +223,9 @@ function postQuad(R) {
    its native size and only the WORLD renders at hiK of it; HER layer (KL.heroLayer: her root, every gun / arm / fx on her) is drawn at full size into her
    own target over the world's depth (upsampled, so walls in front still hide her), merged, and the bloom + grade + warps run on the merged image (so the
    post applies to her exactly as to the world). */
+/* the scene drawn AGAIN in the same frame (his layer, the see-through things over him, the ink's mask): nothing has moved since the first draw, so three does not
+   walk the whole scene (5000 things, hidden ones too) working out every place anew */
+function drawAgain(R, S, cam) { const a = S.matrixWorldAutoUpdate; S.matrixWorldAutoUpdate = false; try { R.render(S, cam); } finally { S.matrixWorldAutoUpdate = a; } }
 function hiPass(R, S, cam, q, W, H, hf, ms) { const k = KL.hiK, Wl = Math.max(1, Math.round(W * k)), Hl = Math.max(1, Math.round(H * k)), L = KL.heroLayer;
   const mk = (w, h, depth, dt) => { const t = new THREE.WebGLRenderTarget(w, h, { type: hf ? THREE.HalfFloatType : THREE.UnsignedByteType, depthBuffer: depth, stencilBuffer: depth }); if (dt) { t.depthTexture = new THREE.DepthTexture(w, h); t.depthTexture.format = THREE.DepthStencilFormat; t.depthTexture.type = THREE.UnsignedInt248Type; } return t; };
   if (!q.wr || q.wr.width !== Wl || q.wr.height !== Hl) { if (q.wr) { q.wr.depthTexture && q.wr.depthTexture.dispose(); q.wr.dispose(); } q.wr = mk(Wl, Hl, true, true); }
@@ -228,78 +253,21 @@ function hiPass(R, S, cam, q, W, H, hf, ms) { const k = KL.hiK, Wl = Math.max(1,
     R.setRenderTarget(q.hr); R.setClearColor(0x000000, 0); R.clear(true, true, true);            /* 2. her target: clear, then the world's depth upsampled in */
     if (hb && !(KL.boxDbg & 1)) hbOn(q.hr, bx(W, H));
     q.dz.uniforms.tZ.value = q.wr.depthTexture; q.me.material = q.dz; R.render(q.s, q.cam);
-    cam.layers.set(L); R.autoClear = false; S.background = null; R.shadowMap.autoUpdate = false; R.render(S, cam);   /* 3. her, full res, depth-tested against it */
+    cam.layers.set(L); R.autoClear = false; S.background = null; R.shadowMap.autoUpdate = false; drawAgain(R, S, cam);   /* 3. her, full res, depth-tested against it */
     if (hb) { hbOff(q.hr); R.setRenderTarget(q.hr); }
     if (fx) { R.setRenderTarget(q.tr); R.autoClear = ac; R.setClearColor(0x000000, 0); R.clear(true, true, true); const r = hb && !(KL.boxDbg & 2) ? bx(Wl, Hl) : null; if (r) hbOn(q.tr, r);
       q.zm.uniforms.tZ.value = q.wr.depthTexture; q.zm.uniforms.tZh.value = q.hr.depthTexture; q.me.material = q.zm; R.render(q.s, q.cam);
       if (r) { q.tr.viewport.set(r[0], r[1], r[2], r[3]); R.setRenderTarget(q.tr); const V = cam.view, en = !!(V && V.enabled), b = en ? { ...V } : { fullWidth: 1, fullHeight: 1, offsetX: 0, offsetY: 0, width: 1, height: 1 }; vo = en ? { ...V } : 1;   /* inside the view window already set (the play lens shift) */
         cam.view = { enabled: true, fullWidth: b.fullWidth, fullHeight: b.fullHeight, offsetX: b.offsetX + r[0] / Wl * b.width, offsetY: b.offsetY + (Hl - r[1] - r[3]) / Hl * b.height, width: r[2] / Wl * b.width, height: r[3] / Hl * b.height }; cam.updateProjectionMatrix(); }
-      cam.layers.set(KL.fxLayer); R.autoClear = false; if (KL.fxPre) KL.fxPre(); try { R.render(S, cam); } finally { if (KL.fxPost) KL.fxPost(); } }   /* (1758) fxPre: additive fx add colour but no ALPHA here (alpha = cover: it dimmed her behind a glow) */   /* 3b. the transparent fx in front of her, low res */
+      cam.layers.set(KL.fxLayer); R.autoClear = false; if (KL.fxPre) KL.fxPre(); try { drawAgain(R, S, cam); } finally { if (KL.fxPost) KL.fxPost(); } }   /* (1758) fxPre: additive fx add colour but no ALPHA here (alpha = cover: it dimmed her behind a glow) */   /* 3b. the transparent fx in front of her, low res */
   } finally { cam.layers.mask = mask; R.autoClear = ac; S.background = bg; R.shadowMap.autoUpdate = sau; R.setClearColor(cc, ca); if (vo) { if (vo === 1) { cam.view.enabled = false; } else cam.view = vo; cam.updateProjectionMatrix(); } if (hb) { hbOff(q.hr); if (q.tr) hbOff(q.tr); } }
   q.mg.uniforms.tW.value = q.wr.texture; q.mg.uniforms.tH.value = q.hr.texture; q.mg.uniforms.uT.value = fx ? 1 : 0; q.mg.uniforms.tT.value = fx ? q.tr.texture : q.wr.texture; q.me.material = q.mg; R.setRenderTarget(q.rt); R.render(q.s, q.cam); }   /* 4. merged */
-/* FILTER (KL.flt, perf LOOK > FILTER: OFF / CRT / PIXEL; 05zh_filter.js owns the switches). With it on, the composite (grade + ACES + sRGB) goes into an
-   8-bit target and ONE more full-screen pass draws it to the screen -- the HUD is DOM, so it is never filtered; her hi-res layer is merged before the
-   composite, so she is filtered with the world. CRT reads the full-res image: scanlines + an aperture-grille RGB mask (both whole DEVICE pixels, sized
-   by the pixel ratio: no moire), a barrel curve, vignette, a horizontal bleed on brights, a chroma split and GHOST (last frame's composite blended in --
-   the two LDR targets ping-pong, so it costs no pass). PIXEL renders the WHOLE pipeline (scene, bloom, composite) at 1/PIXEL SIZE and upscales nearest
-   in square blocks, with a palette (64 / 32 / 16, cyan / magenta biased, Bayer 4x4 ordered dither) and OUTLINES (1 low-res px, from the inverse-depth
-   laplacian: zero on any plane, large at a silhouette or an outer crease -- the scene target gets a depth texture only while this is on).
-   STABLE: the camera is snapped to the low-res pixel grid in its own plane (at her focus distance) and the sub-pixel remainder shifts the upscale, so a
-   pan / strafe slides the grid instead of re-sampling it; camera ROTATION still re-samples (no cheap fix for that). */
-function fltMat() { const VS = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
-  return new THREE.ShaderMaterial({ defines: {}, depthTest: false, depthWrite: false, toneMapped: false, vertexShader: VS,
-    uniforms: { tC: { value: null }, tP: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uLo: { value: new THREE.Vector2(1, 1) }, uPx: { value: 3 }, uOff: { value: new THREE.Vector2() },
-      uK: { value: .5 }, uScan: { value: 3 }, uMask: { value: 1 }, uCurve: { value: 1 }, uGhost: { value: 0 }, uNoSM: { value: 0 }, uBlend: { value: 1 }, tZ: { value: null }, tZw: { value: null }, tFx: { value: null }, uFxM: { value: 0 }, uInk: { value: 0 }, uNF: { value: new THREE.Vector2(.1, 700) } },
-    fragmentShader: `uniform sampler2D tC, tP, tZ, tZw, tFx; uniform float uFxM; uniform vec2 uRes, uLo, uOff, uNF; uniform float uPx, uK, uScan, uMask, uCurve, uGhost, uInk, uNoSM, uBlend; varying vec2 vUv;
-      vec3 C(vec2 u) { return texture2D(tC, u).rgb; }
-      #ifdef TOON
-      /* the INK: inverse depth is linear across any plane, so its laplacian is ~0 on flat faces and large at a silhouette (depth jump) or a crease
-         (normal change) -- the depth stands in for a normal buffer. Marked on the NEARER side, uInk px wide, as a dark tint of the colour under it.
-         TOON + CRT: the CRT branch inks its own (curved) sample first, then scanlines / mask / curve go over the ink -- still the one pass */
-      #define IZ(u) ((uNF.y - min(texture2D(tZ, u).r, texture2D(tZw, u).r) * (uNF.y - uNF.x)) / (uNF.x * uNF.y))   /* (Dec 16, the rectangle round her / the jet bike + the stray vertical lines) her hi-res depth is only filled inside HER BOX (the box crop): outside it reads cleared = far, an edge at the box. min() with the WORLD's own depth is right everywhere */
-      vec3 ink(vec2 uv, vec3 c) { if (uInk < 0.5) return c; vec2 t = uInk / uRes;
-        float i0 = IZ(uv), il = IZ(uv - vec2(t.x, 0.0)), ir = IZ(uv + vec2(t.x, 0.0)), id = IZ(uv - vec2(0.0, t.y)), iu = IZ(uv + vec2(0.0, t.y));
-        float ex = abs(il + ir - 2.0 * i0), ey = abs(id + iu - 2.0 * i0), e = max(ex, ey) / max(i0, 1e-6);
-        bool near = (ex >= ey) ? (i0 >= 0.5 * (il + ir)) : (i0 >= 0.5 * (id + iu));
-        float k = smoothstep(0.035, 0.1, e) * (near ? 1.0 : 0.0) * (1.0 - smoothstep(60.0, 160.0, 1.0 / max(i0, 1e-6)));   /* fades out in the far distance (no hatching on the skyline) */
-        if (uFxM > 0.5) { vec4 fm = texture2D(tFx, uv); float cov = max(fm.a, max(fm.r, max(fm.g, fm.b)) * 1.6); k *= 1. - smoothstep(0.04, 0.22, cov); }   /* (Dec 17, his 'x-ray': the ground's outline drawn THROUGH fire / puffs) no ink under a visible transparent pixel: the fx layer's own coverage */
-        return mix(c, c * vec3(0.16, 0.1, 0.3) + vec3(0.02, 0.012, 0.05), k); }
-      #endif
-      void main() {
-        vec2 bu = vUv; float bE = 1.0;   /* (his, 2210: 'doubled lines' at FILTER BLEND 50 %) the lens bend applies to the WHOLE result: the blend's unfiltered sample goes through the SAME bent uv + edge */
-      #ifdef CRT
-        vec2 uv = vUv; float edge = 1.0;
-        if (uCurve > 0.001) { vec2 q = uv * 2.0 - 1.0; q *= 1.0 + vec2(q.y * q.y * 0.045, q.x * q.x * 0.065) * uCurve; uv = q * 0.5 + 0.5;   /* uCurve: the CRT CURVE AMOUNT 0..1 */
-          vec2 e = smoothstep(vec2(0.0), vec2(0.006, 0.008), uv) * smoothstep(vec2(0.0), vec2(0.006, 0.008), 1.0 - uv); edge = e.x * e.y; } bu = uv; bE = edge;
-        vec2 px = 1.0 / uRes; float ca = (0.6 + 1.4 * length(uv - 0.5)) * uK * 1.6 * px.x * uMask;
-        vec3 c = vec3(C(uv + vec2(ca, 0.0)).r, C(uv).g, C(uv - vec2(ca, 0.0)).b);
-        vec3 bl = (C(uv + vec2(2.0, 0.0) * px * uMask) + C(uv - vec2(2.0, 0.0) * px * uMask) + C(uv + vec2(4.5, 0.0) * px * uMask) + C(uv - vec2(4.5, 0.0) * px * uMask)) * 0.25;
-        #ifdef TOON
-        c = ink(uv, c);
-        #endif
-        c += max(bl - 0.55, 0.0) * (0.5 + uK);
-        if (uGhost > 0.5) c = max(c, texture2D(tP, uv).rgb * 0.62);
-        float Lm = max(c.r, max(c.g, c.b)), f = abs(fract(gl_FragCoord.y / uScan) - 0.5) * 2.0;
-        float sm = 1.0 - uNoSM;   /* 0 while the DOM overlay (index.html CRTOV) draws the lines / mask / vignette over everything */
-        c *= 1.0 - sm * uK * 0.95 * smoothstep(0.2 + 0.4 * Lm, 1.0, f);   /* the gap between lines; a bright line's beam spreads into it */
-        float mi = mod(floor(gl_FragCoord.x / uMask), 3.0); vec3 m = mi < 0.5 ? vec3(1.0, 0.3, 0.3) : mi < 1.5 ? vec3(0.3, 1.0, 0.3) : vec3(0.3, 0.3, 1.0);
-        float mk = sm * uK * 0.5; c *= mix(vec3(1.0), m, mk) / (1.0 - mk * 0.533);
-        vec2 vq = (uv - 0.5) * 2.0; c *= mix(1.0, clamp(1.0 - dot(vq * vq, vec2(0.18, 0.24)) * 1.3, 0.0, 1.0), (0.4 + 0.6 * uK) * sm);
-        gl_FragColor = vec4(c * edge, 1.0);
-      #endif
-      #ifdef TOON
-      #ifndef CRT
-        gl_FragColor = vec4(ink(vUv, C(vUv)), 1.0);
-      #endif
-      #endif
-      #ifdef PIXEL
-        vec2 lp = floor(gl_FragCoord.xy / uPx + uOff), uv = (lp + 0.5) / uLo; vec3 c = C(uv);
-        gl_FragColor = vec4(c, 1.0);
-      #endif
-      #ifndef PIXEL
-        if (uBlend < 0.999) gl_FragColor.rgb = mix(C(bu) * bE, gl_FragColor.rgb, uBlend);   /* FILTER BLEND: the unfiltered look frame <-> the filtered one (PIXEL has no full-res unfiltered frame) */
-      #endif
-      }` }); }
+/* FILTER (KL.flt, perf LOOK > FILTER: OFF / PIXEL / TOON; 05zh_filter.js owns the switches). TOON is no pass of its own: its ink is the last lines of the
+   composite (INK above), straight to the screen. Only PIXEL still needs one: it renders the WHOLE pipeline at 1/PIXEL SIZE into q.ft and upscales it nearest, with a
+   palette and outlines, the camera snapped to the low-res grid (STABLE). The old-TV look (CRT) is gone for good (Colin, Dec 24). */
+function fltMat() { return new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    uniforms: { tC: { value: null }, uLo: { value: new THREE.Vector2(1, 1) }, uPx: { value: 3 }, uOff: { value: new THREE.Vector2() } },
+    fragmentShader: 'uniform sampler2D tC; uniform vec2 uLo, uOff; uniform float uPx; varying vec2 vUv; void main() { vec2 lp = floor(gl_FragCoord.xy / uPx + uOff); gl_FragColor = vec4(texture2D(tC, (lp + 0.5) / uLo).rgb, 1.0); }' }); }
 /* the palettes (sRGB): ramps of the game's look -- violet-navy shade, cyan, magenta, neutrals, warm skin / brick, orange-yellow, a little green */
 const FLT_R = [['07050f', '1b1636', '2e2b5e', '4b3f8f', '7a6fc0', 'b4a9ec'], ['0c2a3c', '155a7a', '1d9bd1', '2de2ff', '8cf2ff'], ['2a0a2a', '7a1d6e', 'b8248c', 'e0309f', 'ff8ad8'],
   ['3a3a4a', '5d5d78', '8a8aa8', 'c0c0d4', 'ffffff'], ['3d1f1a', '7a3e2a', 'b8743f', 'd9b38c', 'f2dcc0'], ['c84a2a', 'ff8a3d', 'ffe066'], ['1f4a3a', '3e8a5a', '8fd07a']];
@@ -312,30 +280,24 @@ function fltPal(n) { const h = x => [parseInt(x.slice(0, 2), 16) / 255, parseInt
    joins layer 6 (the hero hi-res fx layer: the same rule as 10 hiresTick, swept here every 30 frames so it works on the plain path too; sky domes and
    other huge things -- radius > 60 m -- left out or they would mask everything); that layer is drawn again at HALF res into q.fm over the world's own
    depth (copied in), so only what is IN FRONT survives, and the ink is skipped wherever it covers. One extra pass of just those objects. */
-const INKFX = { L: 6, t: 0, on: true };
+const INKFX = { L: 6, t: 0, on: true, every: 3, f: 0 };   /* every: the mask is drawn anew every 3rd frame, at a quarter of the size: it is soft, and it was a third draw of every see-through thing (about 34 draws) in every frame */
 KL.inkfx = INKFX;
 function inkFxMat(m) { return !!m && m.visible !== false && (m.transparent || m.depthWrite === false || (m.blending !== undefined && m.blending !== THREE.NormalBlending && m.blending !== THREE.NoBlending)); }
 function inkMask(R, S, cam, q, W, H, hi) { const L = INKFX.L;
   if ((INKFX.t -= 1) <= 0) { INKFX.t = 30; S.traverse(o => { if (!o.material || o.userData.noInkMask || !o.layers.isEnabled(0)) return; const g = o.geometry; if (g && !o.isSprite) { if (!g.boundingSphere) try { g.computeBoundingSphere(); } catch (e) { return; }
       const r = g.boundingSphere ? g.boundingSphere.radius * Math.max(o.scale.x, o.scale.y, o.scale.z) : 0; if (r > 60 || !isFinite(r)) return; }
     if (Array.isArray(o.material) ? o.material.some(inkFxMat) : inkFxMat(o.material)) o.layers.enable(L); }); }
-  const w = Math.max(1, W >> 1), h = Math.max(1, H >> 1);
+  const w = Math.max(1, W >> 2), h = Math.max(1, H >> 2);
   if (!q.fm || q.fm.width !== w || q.fm.height !== h) { if (q.fm) q.fm.dispose(); q.fm = new THREE.WebGLRenderTarget(w, h, { type: THREE.UnsignedByteType, depthBuffer: true, stencilBuffer: false }); }
   if (!q.idz) q.idz = new THREE.ShaderMaterial({ uniforms: { tZ: { value: null }, tZh: { value: null } }, vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: 'uniform sampler2D tZ; uniform sampler2D tZh; varying vec2 vUv; void main() { gl_FragDepth = min(texture2D(tZ, vUv).r, texture2D(tZh, vUv).r); gl_FragColor = vec4(0.0); }', depthTest: true, depthFunc: THREE.AlwaysDepth, depthWrite: true, colorWrite: false, toneMapped: false });
   const zA = hi ? q.wr && q.wr.depthTexture : q.rt.depthTexture, zB = hi ? q.hr && q.hr.depthTexture : zA; if (!zA) { q.fmOn = false; return; }
   const mask = cam.layers.mask, ac = R.autoClear, bg = S.background, sau = R.shadowMap.autoUpdate, cc = R.getClearColor(new THREE.Color()), ca = R.getClearAlpha(), fog = S.fog;
   try { R.setRenderTarget(q.fm); R.setClearColor(0x000000, 0); R.clear(true, true, false); q.idz.uniforms.tZ.value = zA; q.idz.uniforms.tZh.value = zB; q.me.material = q.idz; R.render(q.s, q.cam);
-    cam.layers.set(L); R.autoClear = false; S.background = null; R.shadowMap.autoUpdate = false; R.render(S, cam); q.fmOn = true; }
+    cam.layers.set(L); R.autoClear = false; S.background = null; R.shadowMap.autoUpdate = false; drawAgain(R, S, cam); q.fmOn = true; }
   finally { cam.layers.mask = mask; R.autoClear = ac; S.background = bg; R.shadowMap.autoUpdate = sau; R.setClearColor(cc, ca); S.fog = fog; } }
-function fltPass(R, q, F, prevT, W, H, Wd, Hd, cam) { const PX = F.mode === 'PIXEL', TC = F.mode === 'TOON+CRT', def = PX ? 'PIXEL' : TC ? 'TOON+CRT' : F.mode === 'TOON' ? 'TOON' : 'CRT';
-  if (!q.fl) q.fl = fltMat(); const m = q.fl, U = m.uniforms; if (q.fdef !== def) { q.fdef = def; m.defines = TC ? { TOON: 1, CRT: 1 } : { [def]: 1 }; m.needsUpdate = true; }
-  U.tC.value = q.ft[q.fi].texture; U.tP.value = q.ft[q.fi ^ 1].texture; U.uRes.value.set(Wd, Hd); U.uLo.value.set(W, H);
-  if (PX) { U.uPx.value = F.px; U.uOff.value.set(F.off ? F.off[0] : 0, F.off ? F.off[1] : 0); }
-  if (def === 'TOON' || TC) { U.tZ.value = q.tzT || null; U.tZw.value = q.tzW || q.tzT || null; U.uFxM.value = q.fmOn ? 1 : 0; U.tFx.value = q.fmOn ? q.fm.texture : null; U.uInk.value = q.tzT ? (F.tW || 1) * Math.max(1, Math.round(R.getPixelRatio() * .75)) : 0; U.uNF.value.set(cam.near, cam.far); }
-  if (def === 'CRT' || TC) { const pr = R.getPixelRatio(); U.uK.value = F.crtK; U.uScan.value = Math.max(2, Math.round(F.scan * pr)); U.uMask.value = Math.max(1, Math.round(pr)); U.uCurve.value = F.curveA != null ? Math.min(1, Math.max(0, F.curveA)) : (F.curve ? 1 : 0); U.uGhost.value = F.ghost && q.fgv ? 1 : 0; U.uNoSM.value = F.ovl ? 1 : 0; }
-  U.uBlend.value = F.blend != null ? Math.min(1, Math.max(0, F.blend)) : 1;
-  q.me.material = m; R.setRenderTarget(prevT); R.render(q.s, q.cam); q.fgv = 1; q.fi ^= 1; }
+function fltPass(R, q, F, prevT, W, H) { if (!q.fl) q.fl = fltMat(); const m = q.fl, U = m.uniforms; U.tC.value = q.ft.texture; U.uLo.value.set(W, H); U.uPx.value = F.px; U.uOff.value.set(F.off ? F.off[0] : 0, F.off ? F.off[1] : 0);
+  q.me.material = m; R.setRenderTarget(prevT); R.render(q.s, q.cam); }
 export function postDraw(R, S, cam) {
   const q = postQuad(R);
   /* (FILTER) debug bench: KL.fltBench = { n } runs the WHOLE post (scene, bloom, composite, filter) n more times, synced by a 1-px readPixels at both ends;
@@ -344,7 +306,7 @@ export function postDraw(R, S, cam) {
     try { R.setRenderTarget(null); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); const t0 = performance.now(); for (let i = 0; i < (B.n || 10); i++) postDraw(R, S, cam);
       R.setRenderTarget(null); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); B.ms = (performance.now() - t0) / (B.n || 10); } finally { q.inB = 0; R.setRenderTarget(pt); } } R.getDrawingBufferSize(q.sz); const ex = R.extensions, hf = ex.has('EXT_color_buffer_half_float') || ex.has('EXT_color_buffer_float');
   const F = KL.flt && KL.flt.mode !== 'OFF' ? KL.flt : null, PX = !!F && F.mode === 'PIXEL', Wd = q.sz.x, Hd = q.sz.y, W = PX ? Math.ceil(Wd / F.px) : Wd, H = PX ? Math.ceil(Hd / F.px) : Hd;
-  const TN = !!F && (F.mode === 'TOON' || F.mode === 'TOON+CRT'), tz = TN && !!F.tOut && R.capabilities.isWebGL2;   /* (FILTER > TOON) the ink reads the scene's depth: a depth texture, no MSAA (FXAA stands in) */
+  const TN = !!F && F.mode === 'TOON', tz = TN && !!F.tOut && R.capabilities.isWebGL2;   /* (FILTER > TOON) the ink reads the scene's depth: a depth texture, no MSAA (FXAA stands in) */
   const wz = ((PX && !!F.outl) || tz) && R.capabilities.isWebGL2; /* (FILTER) PIXEL renders everything at 1/px; OUTLINES want the scene's depth as a texture */
   /* (optimization pass) MSAA AT LOW RES: below a 1.0 pixel ratio (RES AUTO sinking toward its floor = the GPU can't keep up) the scene target takes 2
      samples, not 4 (KL.msaaLow, default on; perf panel MSAA AT LOW RES 2x / 4x) */
@@ -353,10 +315,8 @@ export function postDraw(R, S, cam) {
   const hi = !PX && KL.hiK > 0 && KL.hiK < .999 && KL.heroLayer && R.capabilities.isWebGL2;
   if (!hi && (!q.rt || q.rtHi || q.rt.width !== W || q.rt.height !== H || q.rt.samples !== ms || !!q.rt.depthTexture !== wz)) { if (q.rt) { q.rt.depthTexture && q.rt.depthTexture.dispose(); q.rt.dispose(); } q.rt = mk(W, H, true, ms); q.rtHi = 0;
     if (wz) { q.rt.depthTexture = new THREE.DepthTexture(W, H); q.rt.depthTexture.format = THREE.DepthStencilFormat; q.rt.depthTexture.type = THREE.UnsignedInt248Type; } }
-  if (F && (!q.ft || q.ft[0].width !== W || q.ft[0].height !== H)) { if (q.ft) for (const t of q.ft) t.dispose(); const fo = { type: THREE.UnsignedByteType, depthBuffer: false, stencilBuffer: false, minFilter: PX ? THREE.NearestFilter : THREE.LinearFilter, magFilter: PX ? THREE.NearestFilter : THREE.LinearFilter };
-    q.ft = [new THREE.WebGLRenderTarget(W, H, fo), new THREE.WebGLRenderTarget(W, H, fo)]; q.fi = 0; q.fgv = 0; }
-  if (q.ft && q.ft[0].texture.magFilter !== (PX ? THREE.NearestFilter : THREE.LinearFilter)) for (const t of q.ft) { t.texture.minFilter = t.texture.magFilter = PX ? THREE.NearestFilter : THREE.LinearFilter; t.texture.needsUpdate = true; }
-  if (!F && q.ft) { for (const t of q.ft) t.dispose(); q.ft = null; }
+  if (PX && (!q.ft || q.ft.width !== W || q.ft.height !== H)) { if (q.ft) q.ft.dispose(); q.ft = new THREE.WebGLRenderTarget(W, H, { type: THREE.UnsignedByteType, depthBuffer: false, stencilBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); }
+  if (!PX && q.ft) { q.ft.dispose(); q.ft = null; }
   const bd = KL.bloomDiv === 4 ? 2 : 1, bw = W >> bd, bh = H >> bd; /* bloom target size */
   if (!q.B.length || q.B[0].width !== bw || q.B[0].height !== bh) { for (const b of q.B) b.dispose(); q.B = [mk(bw, bh, false), mk(bw, bh, false)]; }
   const prevT = R.getRenderTarget();
@@ -383,9 +343,11 @@ export function postDraw(R, S, cam) {
     if (on) { U.uCon.value = G.con; U.uCSat.value = G.sat; U.uCMul.value.set(1 + .12 * G.temp, 1 - .1 * G.tint, 1 - .12 * G.temp); U.uLGG.value.set(G.lift, G.gamma, G.gain); U.uCVig.value = G.vig; } }
   U.uVig.value = KL.vig; U.uAsp.value = W / Math.max(1, H); U.uWarm.value.copy(KL.warm); U.uSat.value = KL.sat; U.uExp.value = KL.exposure * (KL.cg && KL.cg.exp ? Math.pow(2, KL.cg.exp) : 1); if (KL.warp) { U.uWp.value.copy(KL.warp); U.uWp.value.z *= KL.wscr != null ? KL.wscr : 1; } else U.uWp.value.z = 0;   /* the combo ripple follows SCREEN WARP (03b) */
   { const S = KL.wsrc; U.uWn.value = S ? S.n : 0; if (S && S.c) U.uWc.value.copy(S.c); else U.uWc.value.z = 0; if (S) for (let i = 0; i < S.n; i++) { U.uWa.value[i].copy(S.a[i]); U.uWb.value[i].copy(S.b[i]); } } /* GRID WARP LOCAL (03b) */
-  const fd = !F ? '' : PX ? 'FT+FPX' : 'FT'; if ((q.fd || '') !== fd) { q.fd = fd; q.m.defines = !F ? {} : PX ? { FT: 1, FPX: 1 } : { FT: 1 }; q.m.needsUpdate = true; }
+  const ik2 = tz && hi, fd = !F ? '' : PX ? 'FT+FPX' : tz ? ik2 ? 'FT+INK2' : 'FT+INK' : 'FT'; if ((q.fd || '') !== fd) { q.fd = fd; q.m.defines = !F ? {} : PX ? { FT: 1, FPX: 1 } : tz ? ik2 ? { FT: 1, INK: 1, INK2: 1 } : { FT: 1, INK: 1 } : { FT: 1 }; q.m.needsUpdate = true; }
   if (PX) { U.uOut.value = F.outl && q.rt.depthTexture ? 1 : 0; U.tZ.value = q.rt.depthTexture || null; U.uNF.value.set(cam.near, cam.far);
     const n = F.pal | 0; if (n !== q.fpn) { q.fpn = n; if (n) fltPal(n).forEach((c, i) => U.uPal.value[i].set(c[0], c[1], c[2])); } U.uPN.value = n; U.uDith.value = F.dith ? 1 : 0; U.uDS.value = n === 16 ? .12 : n === 32 ? .09 : .07; }
-  if (F) { U.uTM.value = R.toneMapping; U.uTE.value = R.toneMappingExposure; if (PX) U.uFx.value = 0; if (tz && KL.aa !== 'OFF') U.uFx.value = 1; q.fmOn = false; if (tz && INKFX.on) { const pt = R.getRenderTarget(); try { inkMask(R, S, cam, q, W, H, hi); } catch (e) { q.fmOn = false; } R.setRenderTarget(pt); q.me.material = q.m; } q.tzT = tz ? (hi ? q.hr && q.hr.depthTexture : q.rt.depthTexture) : null; q.tzW = tz ? (hi ? q.wr && q.wr.depthTexture : q.rt.depthTexture) : null; R.setRenderTarget(q.ft[q.fi]); R.render(q.s, q.cam); fltPass(R, q, F, prevT, W, H, Wd, Hd, cam); return; }
+  if (F) { U.uTM.value = R.toneMapping; U.uTE.value = R.toneMappingExposure; if (PX) U.uFx.value = 0; if (tz && KL.aa !== 'OFF') U.uFx.value = 1; if (!tz || !INKFX.on) q.fmOn = false; else if (!q.fm || (INKFX.f = (INKFX.f + 1) % INKFX.every) === 0) { const pt = R.getRenderTarget(); try { inkMask(R, S, cam, q, W, H, hi); } catch (e) { q.fmOn = false; } R.setRenderTarget(pt); q.me.material = q.m; } if (tz) { U.tZ.value = hi ? q.hr.depthTexture : q.rt.depthTexture; U.tZw.value = hi ? q.wr.depthTexture : null; U.uFxM.value = q.fmOn ? 1 : 0; U.tFx.value = q.fmOn ? q.fm.texture : null;
+      U.uInk.value = (F.tW || 1) * Math.max(1, Math.round(R.getPixelRatio() * .75)); U.uInkB.value = F.blend != null ? Math.min(1, Math.max(0, F.blend)) : 1; U.uNF.value.set(cam.near, cam.far); }
+    if (PX) { R.setRenderTarget(q.ft); R.render(q.s, q.cam); fltPass(R, q, F, prevT, W, H); return; } }
   R.setRenderTarget(prevT); R.render(q.s, q.cam);
 }
