@@ -6,7 +6,7 @@ import { make, place } from './kit.js';
 export const REACH = 1.5;
 export async function tryout(S, r, cam, H, q) {
   const A = await make(q.get('try'), null, JSON.parse(q.get('opt') || '{}')), P = H.P, box = new T.Box3(), k = new T.Box3();
-  A.root.updateMatrixWorld(true); A.root.traverse(m => { if (m.isMesh && !m.geometry.isInstancedBufferGeometry) { m.geometry.computeBoundingBox(); box.union(k.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld)); } });
+  A.root.updateMatrixWorld(true); A.root.traverse(m => { if (m.isMesh && !m.userData.packed && !m.geometry.isInstancedBufferGeometry) { m.geometry.computeBoundingBox(); box.union(k.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld)); } });
   const d = Math.max(box.max.z, box.max.x, .3), at = q.has('at') ? q.get('at').split(',').map(Number) : [-1.9 - Math.min(.5, d * .3), -12.2, .85];
   // Santa starts a few steps in front of it, whatever its size
   { const y = at[2] || 0, f = d + 1.5, g = Math.min(2.5, Math.max(box.max.x, 0) + .7); P.pos.set(Math.min(1.8, at[0] + Math.sin(y) * f + Math.cos(y) * g), 0, Math.min(-1, at[1] + Math.cos(y) * f - Math.sin(y) * g)); P.y = P.pos.y = S.ground(P.pos.x, P.pos.z); P.yaw = Math.atan2(at[0] - P.pos.x, at[1] - P.pos.z); H.C.face(y - .45); H.C.snap(P); }
