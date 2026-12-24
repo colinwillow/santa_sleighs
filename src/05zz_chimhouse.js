@@ -139,6 +139,8 @@ chimPre = (f => function (P, dt) { if (!CHH.on) return f.apply(this, arguments);
 if (CHH.on) CHIM.on = false;
 setTimeout(() => {
   bodyCull = (f => function () { const now = chhNow(), dt = Math.min(.05, now - (CHH.postT || now)); CHH.postT = now; if (CHH.on) try { chhPost(PAUSE.on ? 0 : DBG.dt || dt); } catch (e) { if (CHH.err++ < 2) console.warn('[chimney house] post', e && e.stack); } return f.apply(this, arguments); })(bodyCull);
+  /* the house keeps him safe with the respawn's no-damage time; its icy shell does not belong in a living room */
+  rshTick = (f => function () { if (!CHH.on || !CHH.ride && CHH.where !== 'in') return f.apply(this, arguments); const L = [player]; for (const B of CHH.bots.keys()) L.push(B); const g = L.map(o => o.grace), sp = player.spp; player.spp = 0; for (const o of L) if (o.grace <= CHHT.grace) o.grace = 0; try { return f.apply(this, arguments); } finally { player.spp = sp; L.forEach((o, i) => { o.grace = g[i]; }); } })(rshTick);
   bulletHit = (f => function (p, dir, dmg) { if (CHH.where === 'in' && p.y > CHHT.py - 1) { const n = chhSmash(p, dir, Math.min(1.5, .35 + (dmg || 1) * .12)); if (n) return 'block_wood'; } return f.apply(this, arguments); })(bulletHit);
   explode = (f => function (p, R = 2.3) { if (CHH.where === 'in' && p.y > CHHT.py - 1) try { for (let i = 0; i < 7; i++) { const a = i * .9; chhSmash(_chC1.set(p.x + Math.sin(a) * R * .5, p.y + .3, p.z + Math.cos(a) * R * .5).clone(), new THREE.Vector3(Math.sin(a), .4, Math.cos(a)), 3, 2); } } catch (e) {} return f.apply(this, arguments); })(explode);
   /* the clip of a trip: the same slot a melee strike uses (08 animate), only for the length of the call */
