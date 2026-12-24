@@ -2,6 +2,19 @@
 import * as T from 'three';
 import { U, COMMON } from '../../../pieces/corner/look.js';
 const N = 28, K = 70, EVERY = .075, SPEED = 95;
+// many small things in one draw. kind 0: one colour each; 1: the geometry's own colours (vc; below 0 = the one's own colour); 2: the ink round it; 3: a light, flat colour
+export function pool(S, g, n, kind, both) {
+  const m = new T.InstancedMesh(g, new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: U, side: kind === 2 ? T.BackSide : both ? T.DoubleSide : T.FrontSide, defines: { USE_INSTANCING_COLOR: '', KIND: kind }, vertexShader: `
+#if KIND==1
+in vec3 vc;
+#endif
+out vec3 n; out vec3 c; out float vD; void main(){ mat4 m=modelMatrix*instanceMatrix; n=mat3(m)*normal; c=instanceColor;
+#if KIND==1
+if(vc.x>=0.) c=vc;
+#endif
+vec4 q=viewMatrix*m*vec4(position,1.); vD=-q.z; gl_Position=projectionMatrix*q; }`, fragmentShader: COMMON + (kind === 3 ? 'in vec3 n,c; in float vD; out vec4 o; void main(){ o=vec4(paper(mix(c,fog(c,vD,0.),.5)),1.); }' : kind === 2 ? 'in vec3 n,c; in float vD; out vec4 o; void main(){ o=vec4(paper(fog(vec3(.075,.095,.075),vD,0.)),1.); }' : 'in vec3 n,c; in float vD; out vec4 o; void main(){ vec3 N=normalize(n); if(!gl_FrontFacing) N=-N; vec3 k=mix(c*vec3(.43,.62,.62),c,st(.15,dot(N,normalize(vec3(.3,.8,.35))))); o=vec4(paper(fog(k,vD,0.)),1.); }') }), n);
+  m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3); m.instanceMatrix.array.fill(0); m.frustumCulled = false; m.visible = false; m.userData.noShadow = 1; S.scene.add(m); return m;
+}
 export function shots(S, W, snd) {
   const mk = (g, n, f) => { const m = new T.InstancedMesh(g, new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: U, vertexShader: 'out vec3 n; out vec3 c; out float vD; void main(){ mat4 m=modelMatrix*instanceMatrix; n=normalize(mat3(m)*normal); c=instanceColor; vec4 q=viewMatrix*m*vec4(position,1.); vD=-q.z; gl_Position=projectionMatrix*q; }', fragmentShader: COMMON + f, defines: { USE_INSTANCING_COLOR: '' } }), n); m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3); m.frustumCulled = false; m.visible = false; m.userData.noShadow = 1; m.count = n; S.scene.add(m); return m; };
   const L = mk(new T.BoxGeometry(.045, .045, 1), N, 'in vec3 n,c; in float vD; out vec4 o; void main(){ o=vec4(c,1.); }'), G = mk(new T.IcosahedronGeometry(1, 0), K, 'in vec3 n,c; in float vD; out vec4 o; void main(){ vec3 k=mix(c*vec3(.43,.62,.62),c,st(.15,dot(n,normalize(vec3(.3,.8,.35))))); o=vec4(paper(fog(k,vD,0.)),1.); }');

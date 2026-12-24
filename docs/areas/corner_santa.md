@@ -64,17 +64,16 @@ Sheets: `images/feedback/push/corner/santa_step1.jpg`, `santa_step2.jpg`, `santa
 
 **Sitting** (`sit/`): three clips, `sit_booth` (hands on the table, boots on the floor), `sit_stool` (hands on his thighs, feet hang), `sit_sleigh` (fists round the levers). How to use them stands at the top of `sit/sit.js`; `sit(dt)` replaces `M.pose` while he sits and also silences the drunk clips (forget those and they mix into the arms). Another seat height: one line in `sit/bake.mjs`, then run it. Source: `v1/models/anims/Sitting_Idle_3.glb`. Sheet: `images/feedback/push/assets/built/santa_sit.jpg` (coloured boxes stand in for bench, table and stool). There is no getting-up or sitting-down clip yet.
 
-## Next: the new Santa and the mailman (prepared Dec 24, nothing built yet, waits for `santa2_rig.glb` and `mailman_rig.glb`)
+## The new Santa (Dec 24, live; `?santa=old` brings back the first one)
+Sheets: `santa2_look`, `santa2_sober`, `santa2_drunk`, `santa2_acts` (.jpg). What belongs to a body stands in one row of `WHO` (`body.js`): files, hat, beard, metres a step, speed of the drunk clips, folder of the sitting clips.
+- `models/characters/santa2_rig.glb` -> plain copy without Draco -> `clips.py` -> `make.mjs` (all his 5,802 triangles kept, 3,200 for ink and shadow) -> `PLAIN=1 bake.py` (his own colours, only calmed; the old recolouring turned his braces grey and painted the old eyes on).
+- Clips: calm Action_Idle_To_Standing_Idle:hold (first frame, small breath), legs_f Standard_Run, legs_b Running_Backward, legs_l / r Left_Strafe / Right_Strafe, jump Rifle_Jump, float Floating, land Fall_A_Land_To_Standing_Idle_01, roll Running_Dive_Roll:floor, drunk ones as before, all from retarget-anims. walk, jog, slide:floor, fallroll:floor, tuck, flip_open from `cybergirl3.glb` in `colinwillow/jax` (`file#clip`).
+- Arms: at most 0 to 1 % of forearm and hand inside him in every clip but the jump (3 %), the arms hang 0 to 18 degrees further out.
+- `:floor`: the dive roll drifts 90 cm up in the source, he rolled in the air; now his lowest point lies on the road in every frame.
+- At full speed (6.8 m/s) his short legs cannot keep up: a sober step covers 2.65 m, his legs reach about 2.1, so the feet slide about a fifth; drunk about two fifths.
+- Sitting clips baked again (`sit/`, the old ones in `sit/old/`). His legs are short: in the sleigh his boots end 15 cm above the old footrest, in the booth 9 cm above the floor.
 
-**The bodies** (from the producer, not measured yet): Santa is stocky again, 1.75 m with hat, wide, short legs, big boots, flat front with a wide belt, strong bare arms. So the arm distance in `clips.py` (`wide()`) stays, measured anew. The mailman is a normal lanky man.
-
-**Written for the old body only** (to be read from the bones or measured again):
-- `make.mjs`: throws away 26 % of the triangles (the new one has only about 5,800: keep them all); the names of the hat bones. `bake.py`: height 1.75, and `eyes.py` paints the old face's eyes (off for him).
-- `body.js`: `WHO` (hat, ink .016, beard range), beard only where z > .1, shadow box 1.7 round .8 m. `hat.js`: head ball .25 at .12 above the bone; beard tip and spring.
-- `moves.js`: `SIZE` (.32 wide, 1.7 high), flip pivot .8, foot-down heights .12 / .17, start times inside roll, slide, land, fallroll. `drunk.js`: `GO` (ground speed of the clips, which foot is where). `legs.js`: `GAIT` lengths. `tracks.js`: print size.
-- `camera.js`: looks at 1.18, head at 1.4, body from .45 to 1.55. `sit/`: clips baked for the old one, also used by the sleigh.
-
-**Santa's clips from the originals** (names as in `tools/rig_santa.sh`): calm Action_Idle_To_Standing_Idle (held first frame, breath from Warrior_Idle), legs_f Standard_Run, legs_b Running_Backward, legs_l / r Left_Strafe / Right_Strafe, jump Rifle_Jump, float Floating, land Fall_A_Land_To_Standing_Idle_01, roll Running_Dive_Roll, drunk ones as before. **walk, jog, slide, fallroll, tuck, flip_open came from Cyanide's own figure, not from the library**: nearest there are Running_Slide and Falling_To_Roll_1 (longer: 1.83 s instead of 1.58); walk, jog, tuck and flip_open have to be picked by eye.
+## Next: the mailman and the milk (prepared Dec 24, nothing built yet)
 
 **Mailman** (chosen from stick-figure strips, not yet seen on him): stands Sad_Idle, now and then Sad_Idle_2 (shifts his weight); walks Sad_Walk (head hanging, about .95 m/s on the Mixamo figure; Old_Man_Walk holds its arms up like a frail old man, no); looks around Nervously_Look_Around; startled Surprised; sits Sitting_Rubbing_Arm, on the kerb Sitting_Dazed; hands something over Shaking_Hands_1 held at the reach (the library has no real handing-over clip).
 
