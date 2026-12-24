@@ -1,7 +1,7 @@
 // OLD TOWN 1: THE ABANDONED CHRISTMAS MARKET. 30 x 30 m, three 6 m mouths (a pinwheel: no line of sight runs straight through).
 // The thing to do: four strings of bulbs, each dead for a reason you can see. Their warmth turns the fan of the giant CHRISTMAS PYRAMID; with all four its candles catch, the decks turn, the core opens.
 import { THREE, mergeGeometries, clamp, span, settle, ease } from '../../_kit/kit.js';
-import { Town, Movers, Bulbs, Bits, townLook, hang, noise, cutGeo, starGeo, SHAPES, drop, fall, TRS } from '../_town/town.js';
+import { Town, Movers, Bulbs, Bits, townLook, townActor, settleIn, hang, noise, cutGeo, starGeo, SHAPES, drop, fall, TRS } from '../_town/town.js';
 import { house, icicles } from '../_town/houses.js';
 import { sign, crate, barrel, RED, CREAM, GREEN, DK, IRON } from '../_town/props.js';
 const SIDE = { N: 0, W: Math.PI / 2, S: Math.PI, E: -Math.PI / 2 };
@@ -145,7 +145,8 @@ export async function make(ctx = {}) {
     { const k = span(a[3], .05, .3), e = on[3] ? settle(k) : ease(k); mv.pose('leverD', { rot: [1.25 * e, 0, 0] }); } };
   const gatePose = () => GATES.forEach((g, i) => { for (const s of [-1, 1]) mv.pose(`gate${i}${s}`, { rot: [0, s * -1.5 * (1 - ease(gates)) * (i === 0 ? 1 : .98), 0] }); });
   gatePose(); pose(); mv.flush();
-  const api = { root, ownLight: true, moves: ['NEXT STRING', 'WAKE ALL', 'DARK', 'GATES', 'SMASH A STALL'],
+  settleIn(look, root, fac); const actor = townActor(look, lights, 30, 30);
+  const api = { root, ownLight: true, light: actor.light, moves: ['NEXT STRING', 'WAKE ALL', 'DARK', 'GATES', 'SMASH A STALL'],
     play(m) { if (m === 'NEXT STRING') { const i = on.indexOf(0); i < 0 ? dark() : light(i); } if (m === 'WAKE ALL') [0, 1, 2, 3].forEach(light); if (m === 'DARK') dark(); if (m === 'GATES') { gatesTo = 1 - gatesTo; for (const q of solids) if (q.id === 'gate') q.gone = !gatesTo; } if (m === 'SMASH A STALL') { const s = STALLS.find(q => (hp[q.id] ?? 3) > 0); if (s) { hp[s.id] = 1; smash(s.id); } } const i = order.indexOf(m); if (i >= 0) light(i); },
     hit(p, d, power = 1) { p = p.clone(); d = d.clone().normalize(); let best = null; const see = (c, r, f) => { const [q, k] = near(p, d, c); if (q < r && (!best || k < best.k)) best = { k, f }; }; order.forEach((n, i) => { if (!on[i]) see(spot[n], n === 'toys' ? 1.4 : .9, () => light(i)); }); for (const s of STALLS) if ((hp[s.id] ?? 3) > 0) see(s.c.clone().setY(1.5), 1.6, () => { for (let i = 0; i < Math.max(1, Math.round(power)); i++) smash(s.id); }); for (const q of mv.parts) if (q.solo && !q.awake) see(q.mid, .6, () => crack(q)); see(new THREE.Vector3(0, 3, 0), 3.4, () => { bits.burst(new THREE.Vector3(-d.x * 3.6, 3.6, -d.z * 3.6), 18, 0xdfe6ff, 2, .13); spin += .5; });
       if (best) return best.f(); const i = on.indexOf(0); if (i >= 0) light(i); else { const s = STALLS.find(q => (hp[q.id] ?? 3) > 0); s && smash(s.id); } },
@@ -162,5 +163,5 @@ export async function make(ctx = {}) {
     mouths: GATES.map(g => { const c = world(g.side, g.x, 0, -15); return { at: [c.x, 0, c.z], width: 6, out: world(g.side, 0, 0, -1).toArray().map(Math.round) }; }),
     spots: { players: [[6, 0, 11], [-10.5, 0, 6], [10.5, 0, -6], [6.2, 0, 7]], enemies: [[-6, 0, 0], [0, 0, -6.4], [6.4, 0, 0], [-3, 0, 7.5], [2.2, 3.1, -10], [0, 3.6, 3.2], [9.7, 3.9, -10.4]], presents: [[0, 1.44, 2.6]], loot: [[-6.6, 3.1, -10], [10.4, 3.9, -10.6], [-10.4, 0, 9.8], [0, 3.6, -3.1], [-10.3, 3.1, 4.6 * -1]] },
     views: [{ name: 'GATE', pos: [6.5, 2.3, 12.3], look: [-.5, 3.3, -1] }, { name: 'STOVE', pos: [2.5, 2.1, 7.4], look: [9, 1.8, 4] }, { name: 'PLUG', pos: [-4.6, 2, -.2], look: [-9, 1.6, -2.4] }, { name: 'TOYS', pos: [-3.6, 1.9, -5], look: [-2.3, 1.7, -9.5] }, { name: 'ROOFS', pos: [-7.6, 4.9, -10], look: [4, 3.4, -8.6] }, { name: 'SWITCH', pos: [8.7, 5.7, -8.2], look: [10, 4.8, -11.2] }, { name: 'EAST GATE', pos: [12.2, 2.3, -6], look: [-3, 3, 1] }, { name: 'PYRAMID', pos: [1.6, 2.2, 8], look: [0, 2.9, 0] }, { name: 'SOUTH', pos: [-2, 2.2, -6.2], look: [1, 3, 11] }],
-    dispose() { root.traverse(o => o.geometry && o.geometry.dispose()); look.dispose(); cable.material.dispose(); bits.m.material.dispose(); } };
+    dispose() { root.traverse(o => o.geometry && o.geometry.dispose()); look.dispose(); actor.dispose(); cable.material.dispose(); bits.m.material.dispose(); } };
   return api; }
