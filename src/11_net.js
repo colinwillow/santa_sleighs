@@ -374,7 +374,7 @@ function netCoopAfter(dt) { if (!NET.on || !NET.coop || NET.myId == null) { if (
   if (!NET.freeze) for (let i = golems.length - 1; i >= 0; i--) { const G = golems[i]; if (G.nsrc != null || G.roam) continue; const o = netBody(G); if (o && !netMineAt(o.position.x, o.position.z)) { if (G.nid != null) NET.hostLive.delete(G.nid); netCull(G); } }
   const seen = new Set();
   for (const [src, S] of NET.snapsBy) { if (!NET.peers[src]) { NET.snapsBy.delete(src); continue; } if (!S.length) continue; const last = S[S.length - 1];
-    let a = S[0], b = last, u = 1; for (let i = 0; i < S.length - 1; i++) if (S[i].t <= rt && S[i + 1].t >= rt) { a = S[i]; b = S[i + 1]; u = (rt - a.t) / Math.max(1, b.t - a.t); break; } if (rt < S[0].t) { a = b = S[0]; u = 0; }
+    let a = S[0], b = last, u = 1; for (let i = 0; i < S.length - 1; i++) if (S[i].t <= rt && S[i + 1].t >= rt) { a = S[i]; b = S[i + 1]; u = (rt - a.t) / Math.max(1, b.t - a.t); break; } if (rt < S[0].t) { a = b = S[0]; u = 0; } else if (rt >= last.t) { a = b = last; u = 1; } /* the buffer ran dry: health and state from the newest too, not the oldest */
     const B = new Map(); for (const e of b.L) B.set(e[0], e);
     for (const e of last.L) { const k = src + '|' + e[0]; seen.add(k); if (!NET.freeze && !NET.mir.has(k) && netNearMe(e[2], e[4]) && (e[1] === 'p:cutter' || !netMineAt(e[2], e[4]))) { const T = NET.spawnT || (NET.spawnT = {}); if (now - (T[k] || 0) > 1000) { T[k] = now; netMirSpawn(src, e); } } }
     for (const e of a.L) { const G = NET.mir.get(src + '|' + e[0]); if (!G || !G.alive) continue; const f = B.get(e[0]) || e, o = netBody(G); if (!o) continue;
@@ -423,7 +423,7 @@ setTimeout(() => { if (typeof perfRow !== 'function') return; const save = () =>
 // HOST ONLY zones (the fallback): the LEASH -- a guest past NETCO.leash m from the host is held at that ring, with a REGROUP pill
 function netLeash() { const H = NET.peers[netHostId()], b = H && H.buf[H.buf.length - 1]; if (!b) { netLeashPill(false); return; } const P = player, dx = P.pos.x - b.P[0], dz = P.pos.z - b.P[2], d = Math.hypot(dx, dz);
   netLeashPill(d > NETCO.leash - 10); if (d > NETCO.leash) { const k = NETCO.leash / d; P.pos.x = b.P[0] + dx * k; P.pos.z = b.P[2] + dz * k; const vr = (P.vel.x * dx + P.vel.z * dz) / d; if (vr > 0) { P.vel.x -= vr * dx / d; P.vel.z -= vr * dz / d; } } }
-function netLeashPill(show) { let el = NET.leashEl; if (!el) { if (!show) return; el = NET.leashEl = document.createElement('div'); el.textContent = 'REGROUP -- TOO FAR FROM THE HOST';
+function netLeashPill(show) { let el = NET.leashEl; if (!el) { if (!show) return; el = NET.leashEl = document.createElement('div'); el.innerHTML = '<svg viewBox="0 0 44 20" width="44" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><path d="M1 18c0-9 10-9 10 0M17 10h10M23 6l4 4-4 4"/><circle cx="37" cy="6" r="3"/><path d="M32 18c0-9 10-9 10 0"/></svg>';
     el.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 92px);transform:translateX(-50%);z-index:20;pointer-events:none;padding:4px 12px;border-radius:999px;background:rgba(8,24,40,.7);border:1px solid #5affe0;color:#d6fff6;font:900 10px system-ui,sans-serif;letter-spacing:.08em;display:none'; document.body.appendChild(el); }
   el.style.display = show && !selecting ? 'block' : 'none'; }
 // the perf panel (ONLINE): the zones switch + its two numbers

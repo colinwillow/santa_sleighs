@@ -132,7 +132,7 @@ function drnMapDraw(g, sx, sy, Cx, Cy, Rp, now) { if (!drnRadarOn()) return; con
   for (const G of golems) { if (!G.alive || !G.pos || G.drop > 0) continue; if (Math.abs(G.pos.x - P.x) > R2 || Math.abs(G.pos.z - P.z) > R2) continue; mark(G.pos.x, G.pos.z, !!(G.mech)); }
   try { for (const B of BOT.list) if (!B.down && B.pos && botHostile(BOT.you, B)) mark(B.pos.x, B.pos.z, true); } catch (e) {}
   if (NET.on && NET.vs) for (const id of netHumanIds()) { const Q = NET.peers[id]; if (Q && Q.model && Q.model.visible && !netMate(id)) mark(Q.model.position.x, Q.model.position.z, true); }
-  g.globalAlpha = .9; g.fillStyle = '#ff6a6a'; g.font = '900 8px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('UAV', Cx, Cy + Math.min(Rp * .62, 30)); g.restore(); }
+  g.restore(); }
 // ---- HITS
 function drnHitR(D) { return D.kind === 'radar' ? RADAR.hitR * (.6 + .4 * D.u) : HELPER.hitR * (D.small || 1); }
 function droneShot(p, dir, dmg) { if (!DRN.list.length && !DRN.ghost.size) return false; const sh = BOT.shooter || BOT.you; let hit = null;

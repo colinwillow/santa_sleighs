@@ -8,11 +8,11 @@
 // out pays POWER (hits x (rank + 1) x CMBX.pay) with a tally pop ("42 HITS . S . +120 POWER"). HUD: a white-glass readout on the RIGHT under the map -- the hit
 // count big, the rank letter, the window bar; it lights in the rank colour on a rank-up, fades back to glass when idle, hidden at 0. (The old 248 kill combo still
 // counts underneath -- its warp keeps working -- but its 'COMBO xn' is hidden while this is on.) Perf section COMBO.
-const CMBX = { style: 'ARCADE', size: 1, on: true, win: 2, dropMode: 'DROP', th: 1, mulK: 1, pay: .5, decay: 14, dedupe: .07,
+const CMBX = { style: 'ARCADE', size: 1, on: false, win: 2, dropMode: 'DROP', th: 1, mulK: 1, pay: .5, decay: 14, dedupe: .07,
   ranks: ['D', 'C', 'B', 'A', 'S', 'SS', 'SSS'], at: [0, 40, 100, 180, 280, 400, 550], mul: [1, 1.25, 1.5, 1.75, 2, 2.5, 3],
   cols: ['#b8c4cc', '#8ab8ff', '#5ae0ff', '#6aff9a', '#ffd84a', '#ff9a4a', '#ff4ad2'],
   n: 0, t: 0, s: 0, r: 0, last: null, rep: 0, recent: [], seen: {}, lastHitT: -9, vacc: 0, src: '' };
-try { const S = JSON.parse(localStorage.getItem('santa.combo') || '{}'); for (const k of ['on', 'win', 'dropMode', 'th', 'mulK', 'style', 'size', 'spot', 'ph']) if (S[k] !== undefined) CMBX[k] = S[k]; } catch (e) {}
+try { const S = JSON.parse(localStorage.getItem('santa.combo') || '{}'); for (const k of ['win', 'dropMode', 'th', 'mulK', 'style', 'size', 'spot', 'ph']) if (S[k] !== undefined) CMBX[k] = S[k]; } catch (e) {}
 if (CMBX.spot !== 'CENTER') CMBX.spot = 'TOP GAP'; if (!(CMBX.ph >= .08 && CMBX.ph <= .5) || CMBX.ph === .2) CMBX.ph = .17; /* (Dec 8: up slightly, was .2) */ /* (854) COMBO HEIGHT (portrait) */ /* (852) COMBO SPOT: TOP GAP (default) / CENTER */
 const cmbSave = () => { try { localStorage.setItem('santa.combo', JSON.stringify({ on: CMBX.on, win: CMBX.win, dropMode: CMBX.dropMode, th: CMBX.th, mulK: CMBX.mulK, style: CMBX.style, size: CMBX.size, spot: CMBX.spot, ph: CMBX.ph })); } catch (e) {} };
 // ---- the HUD
