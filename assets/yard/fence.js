@@ -1,6 +1,6 @@
 // The picket fence. Every piece begins at spot `a` with a post and ends at spot `b` without one: put the next piece's `a` on this one's `b`, close the row with fence_post.
 import { egg, lathe, rnd, lerp, foot, clamp, smooth, geo, TAU, SNOW, INK } from './util.js';
-const LEN = 2.4, H = .98, W = 0xebe4ca, RAIL = 0xd6cdb0, BARE = 0xa07c58;
+const LEN = 2.4, H = .98, W = 0xdcd5bb, RAIL = 0xc6bd9f, BARE = 0xa07c58;
 const bare = (B, x, y, z, w, h, R) => { const p = []; for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, k = i % 2 ? 1 : .6 + R() * .3; p.push([x + Math.cos(a) * w * k, y + Math.sin(a) * h * k, z]); } B.poly(p, { c: BARE, t: 'wood', ink: 0 }); };
 function post(B, S, x, z, R, h = 1.16) {
   B.push(x, 0, z, 0, (R() - .5) * .03, (R() - .5) * .05); B.box(-.085, .085, -.08, h, -.085, .085, { c: W, t: 'wood', ink: .013 }); B.box(-.12, .12, h, h + .06, -.12, .12, { c: W, t: 'paint', ink: .013 }); lathe(B, [[.05, h + .06], [.045, h + .085], [.1, h + .13], [.115, h + .185], [.09, h + .25], [0, h + .285]], { c: W, t: 'paint' }, 8);
