@@ -4,7 +4,7 @@ import * as T from 'three';
 import { U, COMMON, LAMP } from '../look.js';
 import { body } from '../santa/body.js';
 // his round (x, z), and how fast his feet carry him (metres a second, measured by clips.py: at this speed they do not slide)
-const WAY = [[1.35, -6.2], [1.15, -13.6]], PACE = .69, NEAR = 1.9, TURN = 2.2, FADE = .45;
+const WAY = [[1.35, -6.2], [1.15, -13.6]], PACE = .716, NEAR = 1.9, TURN = 2.2, FADE = .45;
 // give: he reaches out, waits with the letter, and takes it back. letter = from when to when it is in his hand
 const GIVE = { reach: 1.75, wait: 1.8, letter: [.9, 3.3] }, STARTLE = { from: .75, to: 3.4, speed: 4.5, near: 2.6, rest: 7 };
 // the concrete block by the snowman is just high enough to sit on
