@@ -7,7 +7,7 @@ const NHS = { on: FRX.city && (() => { try { return localStorage.getItem('santa.
   /* PUNCH: how wide (m, radius) one hit opens the wall. Rounds are told apart by their damage (09 GUNS dmg; every phone knows it from the 'fr' event), a gun that is not listed takes the row nearest to its own */
   punch: { ink: [.2, .2], uzi: [.45, .5], mg: [.55, .68], rifle_auto: [.6, .55], shotgun_arc: [.7, .5], pistol_dual: [1, .55], heavy: [2, .85], rifle: [4, 1.1] }, swing: 1.25, swingFin: 1.35, t: 0, placed: [], why: [], skipped: [], q: null, px: FRX.phone ? 256 : 384,
   /* house, x and z of its middle from the spawn, quarter turns (0 = its front looks north, back at the spawn; 1 = east). The roads run every 32 m (x +-16, z -80, -112, -144): keep 6 m off them */
-  lots: [['house_ginger', -17, -20, 1], ['house_red', 0, -60, 0], ['house_dark', -32, -56, 0]], slide: [0, -2, 2, -4, 4, -6, 6, -9, 9, -12, 12],
+  lots: [['house_ginger', -17, -20, 1], ['house_red', 0, -60, 0]], slide: [0, -2, 2, -4, 4, -6, 6, -9, 9, -12, 12],
   types: { house_ginger: { dir: 'ginger', sheet: 'sheet_ginger', lamp: 0xffa03c }, house_red: { dir: 'red', sheet: 'sheet_wood', lamp: 0xffa848 }, house_dark: { dir: 'dark', sheet: 'sheet_dark', lamp: 0x5cffa0 } } };
 
 // ---------------------------------------------------------------- loading: glb + json + the painted sheet as one texture array (16..19 drawn here: plain, glow, ice, glass)
