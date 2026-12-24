@@ -18,6 +18,7 @@ export const KINDS = {
   snake: { at: [[-1.7, -13, .5], [1.4, -24, -.5]], bits: [0xffc447, 0xf0563a, 0x3a3c30], wake: 7, v: 1.5, turn: 2.6, from: 1.7, front: 1.1, reach: .8, knock: 7, hp: 3, r: .4, h: .9, dark: [.8, .7] },
   puffer: { at: [[-3.3, -9.2, .5], [1.5, -24, -.5]], quick: 1.15, bits: [0xb23f2e, 0xd9cdab, 0x8d8c7c], wake: 7.5, v: 1.7, turn: 2.4, from: 2.3, front: 1.35, reach: 1.15, knock: 14, hp: 5, r: .85, h: 2.7, dark: [1.05, .95] },
   gnome: { shy: 1, at: [[-1.7, -12.5, .5], [1.5, -23, -.5], [-1.4, -33, .3]], bits: [0x9c5a3a, 0xa93e2c, 0x54695a, 0xd8cfb4], wake: 14, v: 3.1, turn: 7, from: 1.35, front: .85, reach: .75, knock: 8, hp: 3, r: .38, h: 1.45, dark: [.5, .46] },
+  stocking: { at: [[-1.7, -13, .9], [1.5, -24, -.8], [-1.4, -33, .7]], quick: 1.15, bits: [0xb03a29, 0xd8cdaa, 0xe4dcc0], wake: 7.5, v: 1.7, turn: 2.6, from: 2.15, front: 1.6, reach: .85, knock: 9, hp: 4, r: .5, h: 1, dark: [.42, 1.05] },
 };
 export async function hunt(S, r, cam, H, q) {
   const id = /^[a-z]/.test(q.get('hunt')) ? q.get('hunt') : 'present', K = KINDS[id.split('_')[0]] || KINDS.present, A = await make('monsters/' + id), b = A.beast, P = H.P, z = A.root.scale.x, armed = q.has('arm'), R = Math.random, spots = K.at.slice(); let spot = 0;
