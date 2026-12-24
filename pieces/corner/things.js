@@ -9,19 +9,19 @@ const arc = (cx, cy, r, a0, a1, n = 8, ry = r) => Array.from({ length: n + 1 }, 
 export function snowman(B) {
   const wht = { c: 0xcdbf9d, t: 'cloth', hull: 1, ink: 0, ang: 60 }, red = { c: 0xa94331, t: 'cloth', hull: 1, ink: 0 };
   const egg = (x, y, z, rx, ry, rz, o, sy = 16) => { const g = new T.SphereGeometry(1, 26, sy); g.scale(rx, ry, rz); g.translate(x, y, z); return B.add(g, { keepUV: [6.28 * rx, 3.14 * ry], ...o }); };
-  egg(0, 1.32, 0, 1.27, 1.4, 1.2, wht); const H = [-.1, 3.02, .02]; egg(...H, .86, .84, .84, wht);
+  egg(0, 1.32, 0, 1.27, 1.4, 1.2, wht); const H = [-.08, 3.1, .02]; egg(...H, .78, .96, .78, wht);
   // scarf: ring round the neck, knot, hanging end
-  { const g = new T.TorusGeometry(.84, .15, 8, 28); g.scale(1, 1, 1.25); g.rotateX(Math.PI / 2); g.rotateZ(-.05); g.translate(-.12, 2.42, .02); B.add(g, red); }
+  { const g = new T.TorusGeometry(.78, .14, 8, 28); g.scale(1, 1, 1.25); g.rotateX(Math.PI / 2); g.rotateZ(-.05); g.translate(-.12, 2.42, .02); B.add(g, red); }
   B.push(.18, 2.4, .93, .1, .12); egg(0, 0, 0, .2, .2, .13, red, 8); B.pop();
   { const w = .23, ys = [2.34, 2.1, 1.82, 1.5, 1.2], z = y => 1.2 * Math.sqrt(Math.max(.05, 1 - Math.pow((y - 1.32) / 1.4, 2) - .05)) + .07, P = (s, i) => [.26 + s * w * (.8 + i * .07), ys[i], z(ys[i])]; for (let i = 0; i < 4; i++) B.quad(P(-1, i + 1), P(1, i + 1), P(1, i), P(-1, i), { ...red, hull: 0 }); B.path([0, 1, 2, 3, 4].map(i => P(-1, i)), .022); B.path([0, 1, 2, 3, 4].map(i => P(1, i)), .022); for (let i = 0; i < 6; i++) { const x = .26 - w * 1.08 + i * w * .432; B.poly([[x, 1.21, z(1.2)], [x + .02, 1.12, z(1.12)], [x + .075, 1.12, z(1.12)], [x + .1, 1.21, z(1.2)]], { ...red, hull: 0, ink: .016 }); } B.path([[.22, 2.2, z(2.2) + .01], [.26, 1.9, z(1.9) + .01], [.24, 1.7, z(1.7) + .01]], .014); }
   // hat: soft cone that falls over to the left, fur rim, pompom
-  B.push(H[0], H[1] + .5, H[2] - .03, -.42, -.1, .1, .9);
+  B.push(H[0], H[1] + .58, H[2] - .03, -.42, -.12, .12, .84);
   { const g = new T.TorusGeometry(.76, .165, 9, 28); g.rotateX(Math.PI / 2); B.add(g, { ...wht, keepUV: [4, 1] }); }
   { const seg = 20, ring = [[0, 0, .76, 0], [0, .26, .73, .05], [-.03, .5, .62, .16], [-.14, .7, .46, .5], [-.42, .78, .33, 1.0], [-.8, .7, .22, 1.4], [-1.08, .48, .13, 1.9], [-1.2, .26, .07, 2.4]], pos = [], idx = []; for (const [x, y, r, a] of ring) for (let i = 0; i <= seg; i++) { const u = i / seg * 6.2832, cx = Math.cos(u) * r, cz = Math.sin(u) * r; pos.push(x + cx * Math.cos(a), y + cx * Math.sin(a), cz); }
     for (let j = 0; j < ring.length - 1; j++) for (let i = 0; i < seg; i++) { const p = j * (seg + 1) + i, q = p + seg + 1; idx.push(p, q, p + 1, p + 1, q, q + 1); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); g.setIndex(idx); g.computeVertexNormals(); B.add(g, { ...red, rim: 1 }); }
-  B.path([[-.5, .5, .3], [-.38, .34, .52], [-.34, .2, .66]], .018); B.path([[-.62, .46, .24], [-.56, .3, .4]], .014); egg(-1.24, .06, .05, .2, .2, .2, { ...wht, t: 'cloth' }, 10); B.pop();
+  B.path([[-.5, .5, .3], [-.38, .34, .52], [-.34, .2, .66]], .018); B.path([[-.62, .46, .24], [-.56, .3, .4]], .014); B.path([[-.2, .72, .44], [-.12, .5, .64], [-.02, .3, .74]], .016); B.path([[-.5, .86, .28], [-.3, .8, .4], [-.1, .7, .48]], .014); B.path([[-.86, .74, .2], [-.8, .6, .24], [-.7, .52, .24]], .014); egg(-1.24, .06, .05, .2, .2, .2, { ...wht, t: 'cloth' }, 10); B.pop();
   // the face, laid on the skin of the head
-  const on = (az, el, f, up = .012) => { az += .26; B.push(...H, az, -el); const k = 1 / Math.sqrt((Math.sin(az) * Math.cos(el) / .86) ** 2 + (Math.sin(el) / .84) ** 2 + (Math.cos(az) * Math.cos(el) / .84) ** 2); B.push(0, 0, k + up); f(); B.pop(); B.pop(); };
+  const on = (az, el, f, up = .012) => { az += .26; B.push(...H, az, -el); const k = 1 / Math.sqrt((Math.sin(az) * Math.cos(el) / .78) ** 2 + (Math.sin(el) / .96) ** 2 + (Math.cos(az) * Math.cos(el) / .78) ** 2); B.push(0, 0, k + up); f(); B.pop(); B.pop(); };
   for (const [az, w] of [[-.3, .19], [.42, .17]]) on(az, .16, () => { const lid = [[-w, .02, 0], ...arc(0, .02, w, Math.PI, Math.PI * 2, 10, w * .92).map(p => [...p, 0])]; B.poly(lid, { c: 0xe6dcc0, e: .6, ink: 0 }); B.path([...lid, lid[0]], .02, INK, .001); B.poly(arc(.01, .02, w * .45, Math.PI, Math.PI * 2, 8, w * .62).map(p => [...p, .004]), { c: 0x10120d, e: 1, ink: 0 }); B.seg([-w * 1.25, .045, .006], [w * 1.2, .015, .006], .035); }, .03);
   on(.17, -.08, () => { B.push(0, 0, -.05, .55, .05); const g = new T.ConeGeometry(.11, .55, 10); g.rotateX(Math.PI / 2); g.translate(0, 0, .26); B.add(g, { c: 0xb5512f, t: 'cloth', hull: 1, ink: 0 }); B.pop(); });
   { const p = []; for (let i = 0; i <= 6; i++) { const az = -.12 + i * .1; on(az, -.36, () => p.push(new T.Vector3(0, 0, 0).applyMatrix4(B.m).toArray()), .02); } B.path(p, .028, INK, .002); }
@@ -39,7 +39,7 @@ export function car(B, x, y, z, ry, col, o = {}) {
   // body: a skin of columns along the car, bulging a little, tucked in at the sill and the shoulder
   const top = [[-2.29, .9], [-2.2, .96], [back, 1.0], [1.0, .985], [2.1, .9], [2.28, .84]], lerp = (T, q) => { for (let i = 1; i < T.length; i++) if (q <= T[i][0]) return T[i - 1][1] + (T[i][1] - T[i - 1][1]) * (q - T[i - 1][0]) / (T[i][0] - T[i - 1][0]); return T.at(-1)[1]; };
   const low = q => { let y = .32 + .1 * Math.max(0, Math.abs(q) - 1.9) / .38; for (const c of wz) { const d = .46 * .46 - (q - c) ** 2; if (d >= 0) y = Math.max(y, .36 + Math.sqrt(d) * .98); } return y; };
-  const zs = [-2.29, -2.22, -2.02]; for (const c of [wz[1], wz[0]]) { for (let i = 0; i <= (far ? 6 : 10); i++) zs.push(c - .46 * Math.cos(Math.PI * i / (far ? 6 : 10))); if (c < 0) zs.push(-.5, .0, .5); } zs.push(2.05, 2.2, 2.28);
+  const zs = [-2.29, -2.22, -2.02]; for (const c of [wz[1], wz[0]]) { for (let i = 0; i <= (far ? 5 : 8); i++) zs.push(c - .46 * Math.cos(Math.PI * i / (far ? 5 : 8))); if (c < 0) zs.push(-.5, .0, .5); } zs.push(2.05, 2.2, 2.28);
   const sec = [[.3, .945], [.5, .99], [.68, 1], [.84, .985], [.95, .95], [1.05, .925]], half = (q, y) => W * lerp(sec, y) * (1 - .09 * Math.pow(Math.max(0, (Math.abs(q) - 1.75) / .53), 2)), skin = (pt, nu, nv, x) => { const p = [], id = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) p.push(...pt(i, j)); for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = i * (nv + 1) + j, b = a + nv + 1; id.push(a, b, a + 1, a + 1, b, b + 1); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(p), 3)); g.setIndex(id); g.computeVertexNormals(); B.add(g, { ...P, ink: 0, ...x }); };
   const nz = zs.length - 1, rows = [0, .3, .6, .82, .94, 1];
   for (const s of [-1, 1]) { const col = i => zs[s > 0 ? i : nz - i], at = (q, t) => { const a = low(q), b = lerp(top, q), y = a + (b - a) * rows[t]; return [q, y, s * half(q, y)]; }; skin((i, j) => at(col(i), j), nz, 5); const out = p => [p[0], p[1], p[2] + s * .004]; B.path(zs.map(q => out(at(q, 5))), .014, INK, .001); B.path(zs.map(q => out(at(q, 0))), .02, INK, .001); for (const q of [zs[0], zs[nz]]) B.path([0, 1, 2, 3, 4, 5].map(t => out(at(q, t))), .016, INK, .001);
@@ -48,11 +48,11 @@ export function car(B, x, y, z, ry, col, o = {}) {
   for (const q of [zs[0], zs[nz]]) skin((i, j) => { const k = q > 0 ? 1 - i : i - 1, y = .36 + (lerp(top, q) - .36) * j / 3; return [q, y, -k * -half(q, y)]; }, 2, 3);
  B.box(-1.9, 1.9, .2, .8, -.62, .62, { c: 0x10130f, ink: 0 });
   // glass house: bottom ring, top ring
-  const b0 = 1.02, b1 = back - .02, t0 = .32, t1 = o.wagon ? -1.85 : -.98, yb = .97, yt = 1.43, wb = .8, wt = .62, Q = [[b0, yb, -wb], [b0, yb, wb], [b1, yb, wb], [b1, yb, -wb]], K = [[t0, yt, -wt], [t0, yt, wt], [t1, yt, wt], [t1, yt, -wt]];
+  const b0 = 1.02, b1 = back - .02, t0 = .14, t1 = o.wagon ? -1.78 : -.82, yb = .97, yt = 1.43, wb = .8, wt = .57, Q = [[b0, yb, -wb], [b0, yb, wb], [b1, yb, wb], [b1, yb, -wb]], K = [[t0, yt, -wt], [t0, yt, wt], [t1, yt, wt], [t1, yt, -wt]];
   const L = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), pane = (a, b, c, d, u0, u1, v0, v1, n) => { const p = (u, v) => L(L(a, b, u), L(d, c, u), v).map((q, i) => q + n[i] * .012); const q = [p(u0, v0), p(u1, v0), p(u1, v1), p(u0, v1)]; B.quad(...q, { c: 0x2b3a34, ink: .013 }); const e = (s, t) => L(L(q[0], q[1], s), L(q[3], q[2], s), t).map((v, i) => v + n[i] * .004); B.quad(e(.62, .03), e(.8, .03), e(.95, .97), e(.77, .97), { c: 0x55716a, ink: 0 }); if (!far) B.quad(e(.1, .03), e(.5, .03), e(.42, .3), e(.14, .3), { c: 0x18201c, ink: 0 }); };
   const faces = [[0, 1, [.55, .8, 0]], [1, 2, [0, .3, .95]], [2, 3, [-.6, .75, 0]], [3, 0, [0, .3, -.95]]];
   for (const [i, j, n] of faces) { B.quad(Q[i], Q[j], K[j], K[i], { ...P, gloss: 0, ink: .014 }); if (i % 2) { const s = o.wagon ? [[.05, .36], [.4, .67], [.71, .95]] : [[.06, .47], [.52, .93]]; for (const [u, v] of s) pane(Q[i], Q[j], K[j], K[i], i === 1 ? u : 1 - v, i === 1 ? v : 1 - u, .1, .9, n); } else pane(Q[i], Q[j], K[j], K[i], .07, .93, .1, .9, n); }
-  B.rbox(t1 - .06, t0 + .06, yt - .03, yt + .045, -wt - .04, wt + .04, .035, { ...P, ink: .012, rim: 1 });
+  B.rbox(t1 - .06, t0 + .06, yt - .03, yt + .045, -wt - .05, wt + .05, .045, { ...P, ink: .012, rim: 1 });
   if (o.rim) for (const s of [-1, 1]) { B.seg([t1, yt + .05, s * (wt + .02)], [t0, yt + .05, s * (wt + .02)], .035, RIM); B.seg([t0, yt + .03, s * (wt + .03)], [b0, yb + .03, s * (wb + .02)], .03, RIM); }
   // front and tail
   if (!far) { B.box(2.2, 2.3, .575, .83, -.46, .46, { c: 0x20251f, ink: .016 }); for (let i = 0; i < 5; i++) B.seg([2.31, .61 + i * .046, -.45], [2.31, .61 + i * .046, .45], .012, 0xa9a48c, 0); for (const s of [-1, 1]) { const u = s < 0 ? [.79, .57, .945, .82] : [.055, .57, .21, .82], a = s > 0 ? .8 : -.48, b = s > 0 ? .48 : -.8; B.box(2.2, 2.295, .575, .83, Math.min(a, b), Math.max(a, b), { c: 0xb1ab93, ink: .016 }); B.quad([2.3, .585, a - .01], [2.3, .585, b + .01], [2.3, .82, b + .01], [2.3, .82, a - .01], { pl: 'grille', uv: u, c: 0xf0ecd8, ink: 0 }); B.box(2.14, 2.27, .6, .8, s * .81 - .03, s * .81 + .03, { c: 0xd07a2c, ink: .01 }); }
@@ -61,11 +61,11 @@ export function car(B, x, y, z, ry, col, o = {}) {
   else { B.quad([2.285, .56, W], [2.285, .56, -W], [2.262, .84, -W], [2.262, .84, W], { c: 0x3a3d33 }); for (const s of [-1, 1]) B.box(-2.31, -2.28, .58, .84, s * .55 - .2, s * .55 + .2, { c: 0xa33a2c }); }
   for (const [a, b] of [[2.24, 2.42], [-2.46, -2.26]]) B.rbox(a, b, .34, .54, -W - .03, W + .03, .035, { c: 0xb1ab93, t: 'metal', gloss: 1, ink: .016 });
   // wheels
-  for (const q of wz) for (const s of [-1, 1]) { const g = cyl(.375, .375, .22, 18); g.rotateX(Math.PI / 2); g.translate(q, .36, s * .72); B.add(g, { c: 0x23282a, hull: 1, ink: .01, ang: 50 }); const d = new T.CircleGeometry(.368, 20); if (s < 0) d.rotateY(Math.PI); d.translate(q, .36, s * .834); B.add(d, { pl: 'wheel', c: 0xb4b2a0, ink: 0 }); }
+  for (const q of wz) for (const s of [-1, 1]) { const g = cyl(.375, .375, .22, 18); g.rotateX(Math.PI / 2); g.translate(q, .36, s * .72); B.add(g, { c: 0x23282a, hull: 1, ink: .01, ang: 50 }); const d = new T.CircleGeometry(.368, 20); if (s < 0) d.rotateY(Math.PI); d.translate(q, .36, s * .834); B.add(d, { pl: 'wheel', c: 0x8f9084, ink: 0 }); }
   // doors, strip, handles, mirror
   if (!far) for (const s of [-1, 1]) { const w = s * (W + .004), ow = (a, b) => [a, b, s * (half(a, b) + .006)]; for (const p of [[[.86, .97], [.9, .6], [.84, .34]], [[-.16, .97], [-.16, .34]], [[back + .4, .97], [-1.12, .82], [-1.02, .76]]]) B.path(p.flatMap(([a, b], i) => i ? [0.34, .67, 1].map(t => ow(p[i - 1][0] + (a - p[i - 1][0]) * t, p[i - 1][1] + (b - p[i - 1][1]) * t)) : [ow(a, b)]), .013, INK, .001); B.box(-.86, .86, .52, .545, w - .02, w + .004, { c: 0xa9a48c, ink: .008 }); for (const h of [-.02, -.98]) B.box(h - .1, h + .02, .8, .84, w - .01, w + .025, { c: 0xb1ab93, ink: .01 }); B.box(.72, .86, .98, 1.1, s > 0 ? W : -W - .2, s > 0 ? W + .2 : -W, { c: 0xa9a48c, t: 'metal' }); }
   // snow left on it
-  B.cap([-.9, yt + .03, -.0], [.25, yt + .03, 0], 1.0, .045, { drip: .4 }); B.cap([1.02, .95, -.7], [1.02, .95, .7], .22, .07, { drip: .6 }); if (!o.wagon) B.cap([back - .2, .97, -.76], [back - .2, .97, .76], .62, .13, { drip: .8 }); B.cap([-2.36, .53, -.8], [-2.36, .53, .8], .16, .04, { drip: .5 }); for (const s of [-1, 1]) B.cap([b1 + .2, .985, s * .83], [b0 - .1, .97, s * .83], .09, .035, { drip: .5 });
+  B.cap([t1 - .02, yt + .03, 0], [t0 + .02, yt + .03, 0], 1.05, .045, { drip: .4 }); B.cap([1.02, .95, -.7], [1.02, .95, .7], .22, .07, { drip: .6 }); if (!o.wagon) B.cap([back - .2, .97, -.76], [back - .2, .97, .76], .62, .13, { drip: .8 }); B.cap([-2.36, .53, -.8], [-2.36, .53, .8], .16, .04, { drip: .5 }); for (const s of [-1, 1]) B.cap([b1 + .2, .985, s * .83], [b0 - .1, .97, s * .83], .09, .035, { drip: .5 });
   B.pop();
 }
 export function pole(B, x, y, z, lean, h, o = {}) {
@@ -76,7 +76,7 @@ export function pole(B, x, y, z, lean, h, o = {}) {
   if (o.big) {
     band(1.75, 1.05); band(3.35, .16); band(4.15, .14); band(5.35, .3); band(6.05, .2); band(6.75, .26); band(7.9, .3);
     arm(7.55, -2.0, 1.9, .28, .3); arm(8.1, -.4, 2.6, .3, -.25); B.pipe([[.1, 6.9, .2], [-1.2, 7.35, .3]], .05, W); B.pipe([[.15, 7.4, -.2], [1.5, 8.55, -.2]], .07, W); B.pipe([[-1.7, 7.2, .35], [-.6, 9.2, .1]], .07, W);
-    for (const s of [-1, 1]) { B.push(s * .82, 5.72 - (s > 0 ? .02 : 0), .1); let g = cyl(.42, .42, 1.3, 14); g.translate(0, .65, 0); B.add(g, { c: 0xa29b81, t: 'metal', hull: 1, ink: .013, ang: 50 }); g = cyl(.46, .46, .14, 14); g.translate(0, 1.28, 0); B.add(g, { c: 0xa29b81, t: 'metal', hull: 1, ink: .012, ang: 50, rim: 1 }); g = cyl(.34, .34, .02, 14); g.translate(0, -.012, 0); B.add(g, { c: 0x3a4038, ink: .012, ang: 50 });
+    for (const s of [-1, 1]) { B.push(s * .78, 5.8 - (s > 0 ? .02 : 0), .1, 0, 0, 0, .88); let g = cyl(.42, .42, 1.3, 14); g.translate(0, .65, 0); B.add(g, { c: 0xa29b81, t: 'metal', hull: 1, ink: .013, ang: 50 }); g = cyl(.46, .46, .14, 14); g.translate(0, 1.28, 0); B.add(g, { c: 0xa29b81, t: 'metal', hull: 1, ink: .012, ang: 50, rim: 1 }); g = cyl(.34, .34, .02, 14); g.translate(0, -.012, 0); B.add(g, { c: 0x3a4038, ink: .012, ang: 50 });
       for (let i = 0; i < 4; i++) { g = cyl(.1 - i * .012, .075 - i * .012, .1, 9); g.translate(-.05, 1.42 + i * .11, 0); B.add(g, { c: 0x9c8f74, hull: 1, ink: 0 }); } g = cyl(.06, .05, .22, 8); g.translate(.24, 1.45, .1); B.add(g, { c: 0x5b4436, hull: 1, ink: 0 }); B.box(s > 0 ? -.55 : .35, s > 0 ? -.35 : .55, .25, .33, -.06, .06, { c: C.tin, t: 'metal' }); B.box(s > 0 ? -.55 : .35, s > 0 ? -.35 : .55, .95, 1.03, -.06, .06, { c: C.tin, t: 'metal' });
       for (let i = 0; i < 5; i++) B.cable([-.25 + i * .1, -.02, .1], [-s * .75 + i * .03, -.35 - i * .05, .2], .28 + i * .05, .017, .02, 6); B.pop(); }
     // meter box with its warm slats, conduits
@@ -106,13 +106,14 @@ export function house(B, s, X, d0, d1, o = {}) {
   if (o.ant) antenna(B, X + s * o.ant[0], yp - .3, -d0 - o.ant[1], 2, 2, .3, .06);
 }
 export function vending(B) {
-  B.push(4.22, .66, -9.95, -.8, 0, 0, 1.12); const W = .72, H = 2.42, D = .95; B.rbox(-W, W, 0, H, -D, 0, .03, { c: 0xb04432, t: 'car', ink: .02 }); B.box(-W + .05, W - .05, -.9, 0, -D, -.05, { c: 0x2a2f28, ink: 0 }); B.quad([-W + .01, .01, .006], [W - .01, .01, .006], [W - .01, H - .01, .006], [-W + .01, H - .01, .006], { pl: 'vending', c: 0xf4e6cc, ink: 0 });
+  B.push(4.42, .7, -10.05, -.8, 0, 0, 1.12); const W = .72, H = 2.42, D = .95; B.rbox(-W, W, 0, H, -D, 0, .03, { c: 0xb04432, t: 'car', ink: .02 }); B.box(-W + .05, W - .05, -.9, 0, -D, -.05, { c: 0x2a2f28, ink: 0 }); B.quad([-W + .01, .01, .006], [W - .01, .01, .006], [W - .01, H - .01, .006], [-W + .01, H - .01, .006], { pl: 'vending', c: 0xf4e6cc, ink: 0 });
   B.quad([-.67, .84, .012], [.47, .84, .012], [.47, 2.32, .012], [-.67, 2.32, .012], { pl: 'vending', uv: [.035, .358, .85, .965], c: 0xffffff, e: 1, ink: .014 }); B.cap([-W, H, -.45], [W, H, -.45], .95, .13, { drip: .8 }); B.pop();
   const o = { c: C.tin, t: 'metal' }; B.pipe([[5.45, 4.5, -10.9], [5.2, 4.3, -10.9], [5.2, 3.3, -10.9], [5.42, 3.1, -10.9]], .06, o);
 }
 export function rightHouse(B) {
   F(B, () => {
     B.box(3, 11.5, 0, 4.9, 5.5, 11, { c: 0x9f9778, t: 'siding' });
+    B.poly([[11.5, 4.85, 11], [11.5, 6.45, 8.4], [11.5, 4.7, 5.5]], { c: 0x9f9778, t: 'siding' }); B.poly([[3, 4.7, 5.5], [3, 6.45, 8.4], [3, 4.85, 11]], { c: 0x9f9778, t: 'siding' }); B.quad([3, 6.55, 8.4], [11.9, 6.55, 8.4], [11.9, 4.8, 11.4], [3, 4.8, 11.4], { c: 0xffffff, t: 'roof' });
     B.quad([11.9, 4.72, 5.08], [3, 4.72, 5.08], [3, 6.6, 8.4], [11.9, 6.6, 8.4], { c: 0xffffff, t: 'roof' }); B.quad([3, 4.6, 5.08], [11.9, 4.6, 5.08], [11.9, 6.48, 8.4], [3, 6.48, 8.4], { c: 0x6f6649, t: 'planks' }); B.box(3, 11.95, 4.56, 4.76, 5.02, 5.1, { c: C.soffit, t: 'planks', ink: .018 });
     B.cap([3, 4.75, 5.16], [11.95, 4.75, 5.16], .3, .1, { drip: .6, lit: 1 }); B.seg([3, 4.85, 5.06], [11.95, 4.85, 5.06], .05, RIM, .02);
     // the air conditioner
@@ -143,10 +144,12 @@ export function wires(B, S) {
   for (const [f, t, s] of [[a, ch, .7], [k(a, .2, -.05), k(ch, .1, -.1), 1.2], [k(a, .3, 0), [-6.2, 5.6, -10.4], 1.7], [k(a, .4, .1), [-7.4, 6.6, -14.6], 1.2], [k(a, .1, -.1), [-6.5, 6.6, -16.4], 1.9]]) B.cable(f, t, s, .03, .06, 18);
   for (let i = 0; i < 3; i++) B.cable([2.3 + i * .5, 7.9, 5.5], [5 + i * .5, 8.4 + i * .1, -10.6], .8 + i * .2, .03, .05, 10);
   for (let i = 0; i < 7; i++) B.cable(k(a, i * .42, i * .12 - .1), k(p2, -.85 + (i % 4) * .55, -(i % 3) * .3), 1.1 + i * .22, .028, .07, 14);
+  for (let i = 0; i < 9; i++) B.cable(k(a, .1 + i * .3, -.1), k(p2, -.9 + (i * 3 % 7) * .3, -.6 - (i % 4) * .35), .5 + (i * 5 % 9) * .24, .016, .06, 11);
+  for (let i = 0; i < 4; i++) B.cable(k(p2, -.7 + i * .2, -.3), [-5.0, 5.4 - i * .35, -18 - i * 2.2], .6 + i * .45, .018, .06, 9);
   for (let i = 0; i < 3; i++) B.cable(k(b, -.4 * i, -.1 * i), [5.4 + i * .8, 6 + i * .3, -3], .5 + i * .3, .028, .04, 9);
   for (let i = 0; i < 6; i++) B.cable(k(p2, -.9 + i * .32, -(i % 2) * .5), i % 2 ? [-5.4, 5.6 - i * .15, -19 - i] : k(p3, -.8 + i * .3, 0), .8 + i * .2, .03, .06, 10);
   for (let i = 0; i < 4; i++) B.cable(k(p3, -.8 + i * .5, 0), k(p4, -.8 + i * .5, 0), 1.2 + i * .2, .035, .05, 8);
-  for (let i = 0; i < 3; i++) B.cable(k(p3, -.6, -i * .4), [-5.2, 5 - i * .3, -36 - i * 6], 1.2, .035, .05, 8); B.cable(k(p2, .9, 0), [6.2, 5.6, -24], .7, .03, .04, 8); B.cable(k(p2, .7, -.4), [6.0, 5.2, -18], .8, .03, .04, 8);
+  for (let i = 0; i < 3; i++) B.cable(k(p3, -.6, -i * .4), [-5.2, 5 - i * .3, -36 - i * 6], 1.2, .035, .05, 8); B.cable(k(p2, .9, 0), [6.3, 6.35, -22.4], .5, .03, .04, 8); B.cable(k(p2, .7, -.4), [6.0, 4.45, -18], .8, .03, .04, 8);
 }
 export function things(B) {
   block(B); car(B, -3.72, .06, -15.5, -.13, 0xb8954a, { s: 1.24 }); car(B, 3.5, .1, -6.3, Math.PI - .2, 0xb5452f, { s: 1.12, rim: 1, dim: 0xffffff }); car(B, 3.75, .1, -19.6, Math.PI - .06, 0x8d8f76, { s: 1.12, wagon: 1, rim: 1 });

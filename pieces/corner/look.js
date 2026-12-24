@@ -28,13 +28,13 @@ void main(){
   float nl=dot(N,L), tru=dot(N,normalize(LAMP-vP)), sh=tru>.02&&vP.z>-14.45?shade(vP,N,j):1.;
   vec3 c;
   if(snow){
-    float am=clamp(8./vD,.35,1.), t=nl+(j-.5)*.42*am+(n1.r-.5)*.4+vK.w*.0022; float lit=st(.68,t)*max(sh,vK.w*.01); vec3 sd=a*vec3(.43,.665,.70); sd=mix(sd,sd*vec3(.84,.9,.9),st(t,.16));
+    float am=clamp(9./vD,.4,1.), wx=vU.x*1.25+(n1.r-.5)*1.6, sc=max(abs(sin(wx*3.14)),.8*abs(sin(wx*5.3+1.))); float t=nl+(j-.5)*.20*am+(n1.r-.5)*.26+(sc-.72)*.34*am+vK.w*.0042; float lit=st(.68,t)*max(sh,vK.w*.01); vec3 sd=a*vec3(.43,.665,.70); sd=mix(sd,sd*vec3(.84,.9,.9),st(t,.16));
     c=mix(sd,a,lit); c=mix(c,vec3(.89,.88,.72),lit*st(.90,1.-max(dot(N,V),0.)+(j-.5)*.3)*st(-7.5,-vD));
   } else {
     float t=nl+(j-.5)*.13; float lit=st(.30,t)*sh; vec3 sd=a*vec3(.44,.545,.54); if(N.y<-.5) sd*=vec3(.74,.70,.66);
     c=mix(sd,a,lit); vec3 H=normalize(L+V); float g=vK.w*.01; c=mix(c,min(a*1.35+vec3(.16,.15,.1),1.),lit*st(1.-.055*g,dot(N,H)+(j-.5)*.012)*st(.01,g));
   }
-  for(int i=0;i<6;i++){ vec3 r=uP[i].xyz-vP; float d=length(r)+(j-.5)*.3; float f=st(.05,dot(N,r/d))*(st(d,uP[i].w)*.5+st(d,uP[i].w*.55)*.5); c=max(c,mix(c,a*uC[i],f)); }
+  for(int i=0;i<6;i++){ vec3 r=uP[i].xyz-vP; float d=length(r)+(j-.5)*.3; float f=st(.05,dot(N,r/d))*(st(d,uP[i].w)*.5+st(d,uP[i].w*.8)*.5); c=max(c,mix(c,a*uC[i],f)); }
   float fr=1.-max(dot(N,V),0.); c=mix(c,vec3(.29,.80,.73),st((snow?.87:.80)-.10*(j-.5),fr)*st(.02,N.y+.35*N.x*sign(vP.x))*vK.z*.01);
   float fl=e>1.5?st(.12,fract(sin(floor(uT*9.+vCol.r*40.+floor(vP.z*2.2)*3.7)*12.9)*43758.5)):1.;
   if(e>2.2) fl=st(.45,texture(uNo,vec2(uT*.37,uT*.11)).g); c=mix(c,a*(e>1.5?mix(e>2.2?.74:.55,1.,fl):1.),min(e,1.)); c=fog(c,vD,min(e,1.)); o=vec4(paper(c),1.);

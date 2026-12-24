@@ -42,7 +42,7 @@ export class Build {
   seg(a, b, w = .014, col = INK, wob = .006, sway) {
     const A = new T.Vector3(...a).applyMatrix4(this.m), B = new T.Vector3(...b).applyMatrix4(this.m), len = A.distanceTo(B); if (len < .004) return this;
     const k = wob ? Math.min(14, Math.max(1, Math.round(len / 1.1))) : 1, c = rgb(col); let q = null;
-    for (let i = 0; i <= k; i++) { const p = A.clone().lerp(B, i / k), h = (s) => hash(p.x + s, p.y, p.z) - .5; if (i && i < k) p.add(v.set(h(1), h(2), h(3)).multiplyScalar(wob * 2)); const ww = w * (wob ? 1 + h(4) * .7 : 1), s = sway ? sway[0] + (sway[1] - sway[0]) * i / k : 0;
+    for (let i = 0; i <= k; i++) { const p = A.clone().lerp(B, i / k), h = (s) => hash(p.x + s, p.y, p.z) - .5; if (i && i < k) p.add(v.set(h(1), h(2), h(3)).multiplyScalar(wob * 2)); const ww = w * (wob ? 1 + h(4) * 1.1 : 1), s = sway ? sway[0] + (sway[1] - sway[0]) * i / k : 0;
       if (q) { this.L.a.push(...q); this.L.b.push(p.x, p.y, p.z, ww); this.L.c.push(...c, 255); this.L.s.push(q.s, s); } q = [p.x, p.y, p.z, ww]; q.s = s; }
     return this;
   }
