@@ -63,3 +63,17 @@ Sheets: `images/feedback/push/corner/santa_step1.jpg`, `santa_step2.jpg`, `santa
 **Weakest now:** some pink left in the shirt under his arms; two small brown dabs on top of the moustache; from straight above in tight corners he is mostly hat (between machine and pole, behind a car) hide much of him, no climbing onto roofs planned but a double jump reaches car tops.
 
 **Sitting** (`sit/`): three clips, `sit_booth` (hands on the table, boots on the floor), `sit_stool` (hands on his thighs, feet hang), `sit_sleigh` (fists round the levers). How to use them stands at the top of `sit/sit.js`; `sit(dt)` replaces `M.pose` while he sits and also silences the drunk clips (forget those and they mix into the arms). Another seat height: one line in `sit/bake.mjs`, then run it. Source: `v1/models/anims/Sitting_Idle_3.glb`. Sheet: `images/feedback/push/assets/built/santa_sit.jpg` (coloured boxes stand in for bench, table and stool). There is no getting-up or sitting-down clip yet.
+
+## Next: the new Santa and the mailman (prepared Dec 24, nothing built yet, waits for `santa2_rig.glb` and `mailman_rig.glb`)
+
+**Written for the old body only** (to be read from the bones or measured again):
+- `make.mjs`: throws away 26 % of the triangles (the new one has only about 5,800: keep them all); the names of the hat bones. `bake.py`: height 1.75, and `eyes.py` paints the old face's eyes (off for him).
+- `body.js`: `WHO` (hat, ink .016, beard range), beard only where z > .1, shadow box 1.7 round .8 m. `hat.js`: head ball .25 at .12 above the bone; beard tip and spring.
+- `moves.js`: `SIZE` (.32 wide, 1.7 high), flip pivot .8, foot-down heights .12 / .17, start times inside roll, slide, land, fallroll. `drunk.js`: `GO` (ground speed of the clips, which foot is where). `legs.js`: `GAIT` lengths. `tracks.js`: print size.
+- `camera.js`: looks at 1.18, head at 1.4, body from .45 to 1.55. `sit/`: clips baked for the old one, also used by the sleigh.
+
+**Santa's clips from the originals** (names as in `tools/rig_santa.sh`): calm Action_Idle_To_Standing_Idle (held first frame, breath from Warrior_Idle), legs_f Standard_Run, legs_b Running_Backward, legs_l / r Left_Strafe / Right_Strafe, jump Rifle_Jump, float Floating, land Fall_A_Land_To_Standing_Idle_01, roll Running_Dive_Roll, drunk ones as before. **walk, jog, slide, fallroll, tuck, flip_open came from Cyanide's own figure, not from the library**: nearest there are Running_Slide and Falling_To_Roll_1 (longer: 1.83 s instead of 1.58); walk, jog, tuck and flip_open have to be picked by eye.
+
+**Mailman** (chosen from stick-figure strips, not yet seen on him): stands Sad_Idle, now and then Sad_Idle_2 (shifts his weight); walks Sad_Walk (head hanging, about .95 m/s on the Mixamo figure; Old_Man_Walk holds its arms up like a frail old man, no); looks around Nervously_Look_Around; startled Surprised; sits Sitting_Rubbing_Arm, on the kerb Sitting_Dazed; hands something over Shaking_Hands_1 held at the reach (the library has no real handing-over clip).
+
+**Milk** (`?milk=1`): the library has no standing swig; only Sitting_Drinking brings the right hand to the mouth, so its upper body on his standing legs.
