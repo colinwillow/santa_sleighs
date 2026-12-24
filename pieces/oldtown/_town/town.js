@@ -21,13 +21,13 @@ const BEAM = 'uniform vec4 uBeam, uBeamD; uniform vec3 uBox[16]; uniform float u
  vec3 pv = -tb / dl - uBeamD.xyz * cs; vec3 rt = normalize(cross(uBeamD.xyz, vec3(0., 1., 0.))), up = cross(rt, uBeamD.xyz); float ed = sqrt(1. - uBeamD.w * uBeamD.w); bm *= mix(1., .62 + .38 * smoothstep(.03, .09, min(abs(dot(pv, rt)), abs(dot(pv, up))) / ed), uCross);
  return bm * (.25 + 1.5 * smoothstep(0., .5, max(0., dot(n, tb / dl)))); }`;
 export function townLook({ amber = 0xffb066, beam = false } = {}) {
-  const u = { uSheet: { value: tex(SHEET) }, uLit: { value: new THREE.Vector4() }, uFill: { value: new THREE.Vector4() }, uBase: { value: 1 }, uWake: { value: 0 }, uFlame: { value: 0 }, uAmber: { value: new THREE.Color(amber) }, uInk: { value: 1 }, uDead: { value: 0 }, uInv: { value: new THREE.Matrix4() }, uT: { value: 0 } };
+  const u = { uSheet: { value: tex(SHEET) }, uLit: { value: new THREE.Vector4() }, uFill: { value: new THREE.Vector4() }, uBase: { value: 1 }, uWake: { value: 0 }, uFlame: { value: 0 }, uAmber: { value: new THREE.Color(amber) }, uInk: { value: 1 }, uDead: { value: 0 }, uInv: { value: new THREE.Matrix4() }, uT: { value: 0 }, uTone: { value: new THREE.Color(1, 1, 1) } };
   /* beam: ONE moving light with sharp shadows from 8 boxes. uBeam xyz + strength, uBeamD direction + cosine of its half angle. uBox: min, max, min, max ... */
   if (beam) { u.uBeam = { value: new THREE.Vector4() }; u.uBeamD = { value: new THREE.Vector4(0, 0, 1, .97) }; u.uBox = { value: Array.from({ length: 16 }, () => new THREE.Vector3(0, -99, 0)) }; u.uCross = { value: beam === 'lamp' ? 0 : 1 }; }
   const m = new THREE.MeshToonMaterial({ gradientMap: RAMP });
   m.onBeforeCompile = s => { Object.assign(s.uniforms, u);
     s.vertexShader = 'uniform mat4 uInv; attribute vec4 aC, aT, aL; varying vec4 vC, vT, vL; varying vec3 vWP, vWN, vLP; varying vec2 vU;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vC = aC; vT = aT; vL = aL; vU = uv; vLP = position; vWP = (uInv * modelMatrix * vec4(position, 1.)).xyz; vWN = mat3(uInv) * mat3(modelMatrix) * objectNormal;');
-    s.fragmentShader = `uniform sampler2D uSheet; uniform vec4 uLit; uniform float uBase, uWake, uDead; uniform vec3 uAmber; ${beam ? BEAM : ''} varying vec4 vC, vT, vL; varying vec3 vWP, vWN, vLP; varying vec2 vU; ${NOISE}
+    s.fragmentShader = `uniform sampler2D uSheet; uniform vec4 uLit; uniform float uBase, uWake, uDead; uniform vec3 uAmber, uTone; ${beam ? BEAM : ''} varying vec4 vC, vT, vL; varying vec3 vWP, vWN, vLP; varying vec2 vU; ${NOISE}
 vec3 tile(float n, vec2 u){ vec2 q = 1. - abs(mod(u, 2.) - 1.); q = .035 + q * .93; return texture2D(uSheet, vec2((mod(n, 4.) + q.x) * .25, 1. - (floor(n * .25) + 1. - q.y) * .25)).rgb; }
 ` + s.fragmentShader.replace('#include <color_fragment>', `
  float tn = floor(vT.x * 255. + .5), nz = tN(vLP.xz * 2.3 + vLP.y * 1.7) * .62 + tN(vLP.xz * 7.1 - vLP.y * 3.) * .38;
@@ -37,9 +37,9 @@ vec3 tile(float n, vec2 u){ vec2 q = 1. - abs(mod(u, 2.) - 1.); q = .035 + q * .
  float li = dot(vL, uLit) + vT.w * uBase + vC.a * uWake; float win = vT.z;
  diffuseColor.rgb = win > .5 ? tx * mix(vec3(.16, .2, .42), vec3(.4), clamp(li, 0., 1.)) : tx;`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (!beam ? '' : 'totalEmissiveRadiance += diffuseColor.rgb * uAmber * beamAt(vWP, normalize(vWN));') + `
- { float k = li * 1.5 / (1. + li * .75); k = mix(k, floor(k * 3.2 + nz * .9) / 3.2, .55); totalEmissiveRadiance += win > .5 ? tx * tx * min(li, 1.) * 2.2 : diffuseColor.rgb * (vec3(.17, .165, .21) + uAmber * k); }`)
+ { float k = li * 1.5 / (1. + li * .75); k = mix(k, floor(k * 3.2 + nz * .9) / 3.2, .55); totalEmissiveRadiance += win > .5 ? tx * tx * uTone * min(li, 1.) * 2.2 : diffuseColor.rgb * (vec3(.17, .165, .21) + uAmber * k); }`)
       .replace('#include <opaque_fragment>', '{ float gr = dot(outgoingLight, vec3(.3, .55, .15)); outgoingLight = mix(outgoingLight, gr * vec3(.5, .68, 1.12), uDead * .8 * (1. - clamp(li * 2.2, 0., 1.))); }\n#include <opaque_fragment>'); };
-  m.customProgramCacheKey = () => 'town6' + !!beam;
+  m.customProgramCacheKey = () => 'town7' + !!beam;
   const ink = new THREE.MeshBasicMaterial({ color: 0x0d0b18, side: THREE.BackSide });
   ink.onBeforeCompile = s => { s.uniforms.uInk = u.uInk; s.vertexShader = 'attribute vec4 aI; uniform float uInk;\n' + s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position; { float dd = length((modelViewMatrix * vec4(position, 1.)).xyz); transformed += aI.xyz * clamp(dd * .0021, .008, .034) * uInk; }'); };
   ink.customProgramCacheKey = () => 'townink';
