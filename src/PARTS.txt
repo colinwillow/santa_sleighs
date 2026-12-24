@@ -2,7 +2,6 @@
 01d_snow
 00e_cut
 00c_backdrop
-00d_skylife
 00b_gravity
 01_world
 02_mega
