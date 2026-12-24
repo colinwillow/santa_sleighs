@@ -1,5 +1,7 @@
 # STYLE: what Santa Slays looks like
 
+> **Outdated since Dec 24.** The look is now `docs/VISION.md`, THE LOOK (cel shaded, clockwork toy shop). Where the two differ, VISION wins.
+
 The bar, three pictures (painted Dec 23 for this push; Colin may correct them, then this page changes):
 - `images/style/place.webp`: a place. `images/style/gear.webp`: weapons, throwables, robots. `images/style/sides.webp`: NICE and NAUGHTY outposts.
 

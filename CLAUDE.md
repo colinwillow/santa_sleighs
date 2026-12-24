@@ -1,6 +1,6 @@
 # SANTA SLAYS v2 -- working rules (repo: santa_sleighs)
 
-**PAUSED by Colin, Dec 24. Before building anything read `docs/VISION.md` (the direction in his words, concept pictures).**
+**Most of the game is PAUSED (Colin, Dec 24). The only thing being built is THE CORNER (`docs/areas/corner.md`). The direction in his words, with pictures: `docs/VISION.md`; it wins over everything older, `docs/STYLE.md` included.**
 
 ## THE FIRST RULE (Colin, Dec 24, on a hive box repainted as a toy factory)
 > "all I wanted from the other game was the character controller, the locomotion, that kind of stuff. It's a completely different game. The ground grid shouldn't be
