@@ -114,7 +114,7 @@ Design picture: `images/reference/enemies_big/walking_house.webp`. Shapes in `bu
 ## Live: the fort golem, and the pink robot is out (Dec 24)
 Picture: `images/feedback/push/enemies_big/fort-live.jpg` (asleep, smash, scoop, scoop in PAINTED, a snowman).
 
-**Fort golem** (`src/12pf_fort.js`, table `FORT`; the brain in the header there). Stands as a children's snow fort at the pink robot's old place (-12, 78), wakes within 9 m or when hit, "THE SNOW FORT IS STANDING UP", back 150 s after it fell. More than 100 m from there, one can stand somewhere else now and then (`every` 110 s). 40 health; in the test it fell after 26 hits of strength 1 (the lantern in its mouth counts eight times). Options, ENEMIES & BOTS: SNOW FORT.
+**Fort golem** (`src/12pf_fort.js`, table `FORT`; the brain in the header there). Stands as a children's snow fort on clear snow somewhere near her, wakes within 9 m or when hit; the next one some time after (`every` 110 s). 40 health; in the test it fell after 26 hits of strength 1 (the lantern in its mouth counts eight times). Options, ENEMIES & BOTS: SNOW FORT.
 
 **Pink robot out:** `spawnRobot` answers null, so nothing spawns and co-op mirrors none. Files deleted: `robot_01.glb`, `robot_anims/` (7), `mech_02*.glb`, `mech_biped_pink_01*.glb`. The mech's BRAIN stays, it is the snowman's (04d, 04e); a golem keeps its stone body until the snowman's file is there. The robot's own code in `04_enemies.js` still stands, unused.
 
@@ -124,28 +124,14 @@ Picture: `images/feedback/push/enemies_big/fort-live.jpg` (asleep, smash, scoop,
 
 Not tested: co-op with the fort, a phone.
 
-## Live: the naughty toy factory (number 5, Dec 24)
-Picture: `images/feedback/push/enemies_big/factory-live.jpg`. Piece `pieces/enemies_big/toy_factory`, live part `src/12pe_factory.js` (table `TOYF`).
+## Out again: everything that was a Cyanide enemy in a Christmas coat (Dec 24, Colin's first rule in CLAUDE.md)
+Built and live for a few hours, then removed whole: toy factory and crabs, bauble nest, toy plane, bad bauble, haunted bell (builds 296 to 322, in git history).
+Gone with them: hives and their POWER CORE bars, wasps, flyers, Kasa, the crawler, the ring over the plaza and its four pads, the half-pipes and road ramps, the title robot's 3-D body.
+- The parts deleted: `05d_hive`, `05j_spider`, `04b_flyer`, `03d_arrival`, `05zg_ringblocks`, `12pe_factory`, `12pg_nest`. What others still needed is in `src/05d_calls.js`: the words across the screen (`hiveToast`), `lootBurst`, and who may fight her (`ENG`).
+- `GONE` (04) remembers a generated chunk's killed snowman. `JK.ramps` and `QPV.list` stay as empty lists, so sliding off a slope still works if our own world gets one.
+- The fort golem has no fixed place any more (it had the pink robot's). It stands on clear snow, 26 to 42 m from her, one at a time.
+- Colin's original files `enemy_01_parts.glb`, `enemy_wasp_rig.glb`, `flyer_01.glb`, `spider_walker.glb` are still in `models/enemies/`; nothing loads them.
 
-Every walker hive wears it (4 stand near the start). `05d_hive.js` still runs everything that plays: walls, the door's clock, the core's 30 health, loot, false bottom, spawning. The old meshes are hidden, not removed: they still give the rubble. The bar says THE BOILER, the banner TOY FACTORY DESTROYED. New for the player: he can stand against the big chimney, the roof is .45 m higher (over the teeth). Dead: chimney, roof, doors, sign, key gone, charred rafters. The mound's pink neon rim is off.
+## The fort is a third bigger, and the good loot
+- The fort golem: size x1.33 (4.5 m), glowing slits, darker packed snow low down, blocks roll 1.1 to 2.4 as hard, drops good loot (`FORT.size`, `FORT.loot`).
 
-One draw (two with ink), 8,400 triangles, no new texture (the paint sheet of the snow fort). Four stay in memory as one geometry. Beyond 34 m the far version, beyond 95 m not drawn.
-
-**What walks out** was the pink crab robot. Same body, repainted: `models/enemies/toy_crab.glb` (cranberry, brass, mint eyes; 80 KB instead of 200). `spider_walker.glb` is the file it was painted from: not loaded any more, kept as the source.
-Tested headless: door opens, one comes out, the boiler takes a hit, blows, the treasure appears. Not tested: a phone, co-op.
-
-## Live: the bauble nest (number 6, Dec 24)
-Picture: `images/feedback/push/enemies_big/nest-live.jpg`. Piece `pieces/enemies_big/bauble_nest`, live part `src/12pg_nest.js` (table `BNEST`).
-
-Every floating hive wears it. `05d_hive.js` still runs the drifting, hatching, landing on it, the grenade through the open top, the fall and the loot. The four thrusters became **four balloons**: same count, same 8 health each, but they hang about 5 m higher and are a bigger target (`hr` 1.25 m instead of .9; the auto aim too). Hit: it sags and flickers. Burst: cloth flies, its rag hangs over the rim, the bauble lists to that side and sinks. All four gone: it falls and lies there with its lights out. Bar BALLOONS, banner BAUBLE NEST DOWN.
-One draw (two with ink), 8,400 triangles, no new texture. Far version from 40 m, not drawn beyond 170 m.
-Tested headless: hatch, hit, burst, list, fall, loot. Not tested: a phone, co-op, landing on it since the balloons came (the ropes do not block).
-
-## Live: the toy fliers (numbers 2 and 3 of the look list) and the bigger fort
-- `pieces/enemies_big/toy_fliers`: `plane()` (the wasp) and `bauble()` (the flyer). They answer to the old files' piece names and pivots, so flight, attacks, bombs, loot, hives, bots and the
-  flying-apart death are untouched. `toyFlier()` in `04_enemies.js` stands in for the loader. One draw each, on the big enemies' paint sheet: no texture of their own; the hornet paint and its button are gone.
-- `enemy_wasp_rig.glb` and `flyer_01.glb` stay in the repo as sources; nothing loads them.
-- Colours of their hives: bauble nest sour mint, toy factory warm red (both were pink).
-- The fort golem: size x1.33 (4.5 m), glowing slits, darker packed snow low down, blocks roll 1.1 to 2.4 as hard, drops the hive loot (`FORT.size`, `FORT.loot`).
-- Checked in the headless game: plane wind-up, dive, hit, burst; bauble bomb run, burst; fort throws, smashes, dies. Texture memory 109 to 117 MB at rest, 143 MB once in a busy minute (the budget keeper stepped in).
-  Not checked: a phone, co-op.

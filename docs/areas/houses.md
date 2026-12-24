@@ -80,3 +80,8 @@ OPTIONS > NEW HOUSES (`santa.newhouses`, on by default, a change counts from the
   NO Rapier body (`FRX.fixed` = undefined); with 6600 hulls on one fixed body, removing one cost 18 ms in that frame. `?nhprof=1` keeps the worst frames, split by step, in `JAX.nhp.worst`.
 - The dark house stands beside burning barrels: they (and blasts of dying enemies) can bring it down with nobody aiming at it.
 - Testing: only ONE `tools/houses_game.mjs ... stay` per out folder; send `quit` and wait until it is gone, else two browsers answer in turn.
+- **FRONT BURSTS OPEN** (somebody comes out, the house stays up): in a place, with the houses' own solver, `A.play('FRONT')` or `A.front(halfWidth, height)` on what `house.js` returns (gives the doorstep `[x, y, z]` in the
+  house's metres); in the live street `nhFront(H)` (H from `NHS.placed`) gives `{ at, dir }` in the world, goes over the net like a hit, and he can walk in after it. `REBUILD` puts it back.
+- **A HOUSE ANYWHERE, AT ANY GROUND HEIGHT** (`src/12nb_newhouses.js`): `const H = await nhBuild('house_red', x, y, z, quarterTurns, id)` (also `house_ginger`, `house_dark`; world metres, y = the ground under it, flat for
+  15 m round it as far as the falling pieces know; same `id` on every phone). `nhAgain(H)` = a whole one in its place (gives the new H, about 12 ms), `nhRaze(H)` = away. Bullets, bombs, melee, sleigh, net and `nhFront(H)`
+  then work by themselves: no unseen box and no solver of your own. `nhLost(H).big / H.nb` = how much of it is gone. Checked 600 m up: the same hits take the same pieces as in the street. In the console: `JAX.nhBuild`.

@@ -1,8 +1,17 @@
 # SANTA SLAYS v2 -- working rules (repo: santa_sleighs)
 
-Santa Slays rebuilt on **Cyanide** (`colinwillow/jax`, public: `GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 https://github.com/colinwillow/jax`):
-the same engine (twin sticks, mobile first, toon look, breakable blocks, melee, auto aim / aim assist, movement, animation, multiplayer
-co-op + versus, bots), re-skinned as Christmas: Santa, elves, snowmen, gingerbread, cookies, abominable snowmen. Read `HANDOVER.md` first.
+## THE FIRST RULE (Colin, Dec 24, on a hive box repainted as a toy factory)
+> "all I wanted from the other game was the character controller, the locomotion, that kind of stuff. It's a completely different game. The ground grid shouldn't be
+> deforming. There shouldn't be a ground grid. There shouldn't be things from the other game just re-skinned. That's not what we're going for."
+
+- **From Cyanide we keep how it PLAYS IN THE HAND:** character controller, locomotion, animation system, twin sticks, camera, aim assist, melee and gun feel, breaking (blocks, fracture), net code, bots' brains, renderer and phone optimisations.
+- **Everything he SEES or MEETS is Santa's own, designed from Christmas and from Colin's ideas:** world, streets, enemies and how they arrive, buildings, objectives, HUD, menus, effects.
+- **A re-skin does not count.** Never take a Cyanide thing and give it a Christmas model with the same place, rules and loot. Remove it. If the game then needs something there, design it new: what is it in Santa's story, what does it do, why is it fun?
+- The test before building: would this exist if Cyanide had never been made? If not, don't.
+- **No helper messages** (Colin, Dec 24: "I don't like random text ... I don't need those little helper messages"). No tips, toasts or "HOLD X = Y" on the screen, ever. If something isn't clear without words, the design has to show it: a picture, a light, a sound, a movement. If something really must be explained in words, it lives IN the game (his): a little helper character who tells you, or something you read there, like a letter or a sign.
+- **The Cyanide city is not our world.** The game's world is our own snowy neighbourhood. Nothing new is placed in the old city. No ground grid, no neon roads, no hives, no POWER CORE.
+
+Santa Slays v2 uses the engine of **Cyanide** (`colinwillow/jax`, public: `GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 https://github.com/colinwillow/jax`). Read `HANDOVER.md` for the engine side.
 The old game (v1, build 94) lives in `v1/` (playable at `/v1/`, also tag `v1`): copy from it, never edit it.
 
 ## Dec 23 to 25: THE BIG PUSH

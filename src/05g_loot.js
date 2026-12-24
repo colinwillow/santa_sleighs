@@ -626,7 +626,7 @@ const toastEl = document.createElement('div');
 toastEl.style.cssText = 'position:fixed;left:50%;top:58%;transform:translate(-50%,0);z-index:21;pointer-events:none;opacity:0;font:900 15px/1 system-ui,sans-serif;letter-spacing:.14em;color:#fff;text-shadow:0 0 8px currentColor,0 1px 2px #000;transition:opacity .25s,transform .25s;white-space:nowrap';
 document.body.appendChild(toastEl);
 let toastT = 0;
-function lootToast(txt, c) { toastEl.textContent = txt; toastEl.style.color = '#' + new THREE.Color(c).getHexString(); toastEl.style.transition = 'none'; toastEl.style.opacity = 1; toastEl.style.transform = 'translate(-50%,0) scale(1.25)';
+function lootToast(txt, c) { return; /* no helper text (see tipToast, 05zz_chimtip) */ toastEl.textContent = txt; toastEl.style.color = '#' + new THREE.Color(c).getHexString(); toastEl.style.transition = 'none'; toastEl.style.opacity = 1; toastEl.style.transform = 'translate(-50%,0) scale(1.25)';
   void toastEl.offsetWidth; toastEl.style.transition = 'opacity .35s, transform .2s'; toastEl.style.transform = 'translate(-50%,0) scale(1)'; toastT = 1.1; }
 function voltsDraw(kick) { voltsVal.textContent = LOOT.volts; if (kick && typeof hudPulse === 'function') hudPulse('volts'); /* (785) */ if (kick) { voltsEl.style.transform = 'scale(1.2)'; setTimeout(() => { voltsEl.style.transform = 'none'; }, 110); } }
 voltsDraw();
@@ -1557,7 +1557,7 @@ function rktLaunch(P, k, dir) { RKT.hits = 0; RKT.blocks = 0; const full = k >= 
    (her raised fist, RKT.reach over her feet, + its travel this frame) -- swept, so nothing is tunnelled. It hits:
      - every body in `golems` (that list also carries the wasps', robots' and mechs' bodies): each once per launch, RKT.dmg x (.35 + .65 k) through
        hurtGolem (their own deathFx / shatter), and a JUGGLE POP -- launched UP with her (vel.y) where the body moves (smashLaunch's rule: not robots / kasas);
-     - kasa rocks (kasaHurt), the hive (hiveAt / hiveHurt), props (hurtProp), barrels (lit), the crane (craneHurt);
+     - props (hurtProp), barrels (lit), the crane (craneHurt);
      - BLOCKS: every cell inside the capsule (+ RKT.blockR) is smashed out (debris, collapse, markHit) -- she goes up THROUGH a brick ceiling;
      - EMP missiles near her path are knocked out (mslBoom).
    An enemy hit = she KICKS OFF it (vel.y back up to RKT.kick, jumps restored), the HIT sprite (09b smash hit3) + a shock ring + hit-stop.
@@ -1572,11 +1572,9 @@ function rktRise(P, dt) { const S = RKT.st; S.t += dt; if ((P.grounded && S.t > 
   /* BODIES */ for (const G of golems) { if (!G.alive || G.drop > 0 || S.hit.has(G)) continue; const gp = G.c || G.pos, gr = (G.r || .6), gh = (G.h || 1.8);
     if (Math.hypot(gp.x - x, gp.z - z) > R + gr) continue; const gy0 = (G.c ? gp.y - gh * .5 : gp.y), gy1 = gy0 + gh; if (gy1 < y0 || gy0 > y1) continue;
     S.hit.add(G); const at = new THREE.Vector3(x, clamp(gy0 + gh * .5, y0, y1), z); hurtGolem(G, dmg, up.clone().multiplyScalar(4 + 6 * S.k), at); try { enemyHitFx(G, dmg, up.clone(), at, !G.alive); } catch (e) {}
-    if (G.alive && G.vel && !G.robot && !G.kasa) G.vel.y = Math.max(G.vel.y || 0, Math.max(P.vel.y, 8) * .85); /* the juggle pop */
+    if (G.alive && G.vel && !G.robot) G.vel.y = Math.max(G.vel.y || 0, Math.max(P.vel.y, 8) * .85); /* the juggle pop */
     kick = at; RKT.hits = (RKT.hits || 0) + 1; }
-  for (const K of (typeof kasas !== 'undefined' ? kasas : [])) { if (!K.alive || S.hit.has(K)) continue; for (const Rk of K.rocks) { if (!Rk.alive) continue; const rp = Rk.m.getWorldPosition(new THREE.Vector3()); if (Math.hypot(rp.x - x, rp.z - z) < R + .45 && rp.y > y0 - .45 && rp.y < y1 + .45) { S.hit.add(K); kasaHurt(K, dmg, up.clone(), rp); kick = rp; RKT.hits = (RKT.hits || 0) + 1; break; } } }
   for (let yy = y0; yy <= y1 + .01; yy += .35) { const p = new THREE.Vector3(x, Math.min(yy, y1), z);
-    try { const HV = hiveAt(p, R); if (HV && !S.hit.has(HV)) { S.hit.add(HV); hiveHurt(HV, 3, p.clone()); kick = p.clone(); } } catch (e) {}
     try { const PR = propAt(p, R); if (PR && !S.hit.has(PR)) { S.hit.add(PR); hurtProp(PR, 3, up.clone(), p.clone()); } } catch (e) {}
     try { const CC = craneAt(p, R); if (CC && !S.hit.has(CC)) { S.hit.add(CC); craneHurt(CC, CR.melee, p.clone()); kick = p.clone(); } } catch (e) {} }
   for (const b of barrels) if (b.alive && b.fuse < 0 && Math.hypot(b.pos.x - x, b.pos.z - z) < R + .5 && b.pos.y < y1 && b.pos.y + 1.2 > y0) b.fuse = .3;
@@ -1609,7 +1607,6 @@ setTimeout(() => { const row = document.querySelector('#perf .prow'); if (!row) 
     r.addEventListener('input', () => { RKT[key] = +r.value; lt(); try { localStorage.setItem('santa.rkt.' + key, r.value); } catch (e) {} }); L.append(t, r); row.insertBefore(L, row.firstChild); }
   if (window.JAX) { window.JAX.RKT = RKT; window.JAX.rktTest = { /* (978) the hit test rig: a body / a wasp right over her, a brick ceiling */
     golem: (dy = 2.2) => { const P = player, G = addGolem(P.pos.x, P.pos.z, 0); if (G) { G.pos.y = P.pos.y + dy; if (G.vel) G.vel.set(0, 0, 0); } return G; },
-    wasp: (dy = 3) => { const P = player, W = spawnWasp(P.pos.x, P.pos.z); if (W && W.root) { W.root.position.set(P.pos.x, P.pos.y + dy, P.pos.z); W.alt = dy; } return W; },
     ceiling: (h = 3, n = 2) => { const P = player, i0 = Math.floor(P.pos.x / CELL), k0 = Math.floor(P.pos.z / CELL), j = Math.floor((P.pos.y + h) / CELL), sid = 'rktTest' + Date.now(); ANCHSID.add(sid); let c = 0;
       for (let i = i0 - n; i <= i0 + n; i++) for (let k = k0 - n; k <= k0 + n; k++) { addCell(i, j, k, 0x8a6a5a, sid); c++; } cellsDirty(); return { j, c }; },
     cellsAbove: (h0 = 0, h1 = 6) => { const P = player, i0 = Math.floor(P.pos.x / CELL), k0 = Math.floor(P.pos.z / CELL); let c = 0; for (let j = Math.floor((P.pos.y + h0) / CELL); j <= Math.floor((P.pos.y + h1) / CELL); j++) for (let i = i0 - 2; i <= i0 + 2; i++) for (let k = k0 - 2; k <= k0 + 2; k++) if (cells.get(key(i, j, k))) c++; return c; } }; } }, 0);

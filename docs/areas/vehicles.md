@@ -90,10 +90,24 @@ Measured until every part is within 6 % of its place: to gunship .53 s, back fro
 - Missing: the reindeer walker. No tail gun (SLEIGH GUNS: TURRET shows the old one). A house broken this way is sent to co-op players only as the existing blast / house events.
 
 ## The coal cutter IN THE GAME (`src/12pg_cutter.js`, perf ENEMIES & BOTS: COAL CUTTER, `santa.pcCutter`, default ON; CALL THE COAL CUTTER NOW beside it)
-- Flat ground, solo and co-op (not versus, not in a match). First after 75 s, then every 210 s, one at a time. Tunables in `CUT`; test handle `JAX.cutter`.
-- COME (horn, soot trail) -> six jobs in turn: STEAL (harpoon into a house, reels a present in), BOMB (4 lumps on a roof), RUN (5 lumps in a line over Santa on foot) -> LEAVE. PASS lies between two jobs.
+- **Over our own streets only** (since the first rule in CLAUDE.md): a place with THE ROUND's houses (`PLC.cur.A.round.houses`), never the old city. Solo and co-op. First after 75 s, then every 210 s, one at a time. Tunables in `CUT`; test handle `JAX.cutter`.
+- COME (horn, soot trail) -> six jobs in turn: STEAL (comes down on the street side, harpoon into the roof, reels a present in), BOMB (4 lumps on a roof), RUN (5 lumps in a line over Santa on foot) -> LEAVE. PASS lies between two jobs.
 - Every coal attack honks and shows orange rings `CUT.warn` (1.5 s) before the first lump leaves; it lands .95 s later, in the ring. The coal behind it in a chase has no rings: a honk and the ash door opening .7 s ahead.
-- Shot at from the sleigh: FLEE, circles over the town, slower than the sleigh. Boosters 9 and 7 health, all of it 30. A lost booster = 20 % slower. Both gone or no health = DOWN: it burns, spins, falls, wrecks. Loot, plus a power for each present it stole (at most 4). Fortress turrets do a fifth of their damage to it, so they do not take the kill.
+- Shot at from the sleigh: FLEE, circles over the town, slower than the sleigh. Boosters 9 and 7 health, all of it 30. A lost booster = 20 % slower. Both gone or no health = DOWN: it burns, spins, falls, wrecks. Loot, plus a power for each present it stole (at most 4). Helpers (`BOT.shooter`) and fortress turrets only scratch it: a booster or the last hit is always a player's.
 - It is an enemy in `golems` with `G.roam`: it crosses zones, so in co-op it stays with the phone that started it (small rule in `11_net.js`); the new host takes it over if that phone leaves. Coal is one event (`ccv`), each phone hurts only its own player.
+- Coal and harpoon break the two houses that can come down (`A.wrecks.blast`), on every phone for itself; the other houses only take the smoke. It does not take back a delivered present in THE ROUND: that would be LAYOUT's rule.
 - Its body is driven by `drive({thr, turn, climb, boost, air})`, the sleigh's inputs, for a naughty player later. That is not built.
 - Tested headless, also with two clients in one room: same modes, rings and coal on both, the guest shoots it down, it crashes on both. NOT checked: a phone, the sounds by ear, LOW by eye, the takeover when the host leaves, how hard it is to hit by thumb.
+
+## The sleigh inside a place (`src/12ph_sleighplace.js`, for THE ROUND and every street behind the arch)
+- It stands parked near the start of the street by itself (`spots.sleigh` = [x, y, z, yaw] if the place names one).
+- CALL works in there: it comes in over the roofs at the place's height, swings its nose to where he looks, opens as the fortress. It stays `SLP.edge` (6 m) inside `PLC.cur.lo/hi` and under `SLP.top` (25 m). Not inside houses (`int-...`).
+- In THE ROUND its bay is set to presents when he gets on (and put back after); a present on a chimney goes through `dvLand`. Leaving the place puts the sleigh back where it stood in the city.
+- Test handle `JAX.sleighPlace`. Tested headless: call, land, fly, a present down a chimney counted, the edge held, home again. NOT checked: a phone, two players with two sleighs in one street.
+
+## Passengers (`rider_1`, `rider_2`, `rider_3` on the transformer, for THE BALLOON RESCUE)
+- Hips at the anchor, +z ahead. 1 sits beside Santa on the bench, 2 and 3 on the presents behind the bench, clear of the cannons, the star and the tent pole in gunship, drill and fortress.
+- `userData.shut` is true on 2 and 3 while the sack is closed (the plain sleigh and the first moment of a change). Reach them through `WARSL.X.api.anchors`.
+
+## Parked: the reindeer walker
+Waits (producer, Dec 24). Plan, nothing built: riding on the ground and pushing the stick = legs. Four legs folded under the side panels (thigh forward / back, shin beside it, hoof), the ram's horns uncurl into antlers joint by joint, the pine cone nose goes up and forward on a neck of nested brass rings and opens as a jaw, lids roll off two eyes. Feet planted by a trot with IK on `floorBelow`. RISE takes off. Picture: `images/feedback/push/arsenal/sleigh_2_walker.jpg`.

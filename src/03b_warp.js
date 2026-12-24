@@ -22,8 +22,9 @@ const WARP = { mode: 'OFF', modes: ['OFF', 'MIX', 'REVEAL', 'SHEET', 'LOCAL', 'W
   // Its units: a 30-unit cell; ours: a .625 m node, so 1 unit/frame = 1.25 m/s here. No neighbour springs in ROBITS (kn: a light one, for continuity).
   k: 43, c: 5, ky: 50, cy: 5.66, kn: 40, amp: 1.2, hamp: 1.4, ringV: 10, band: .75, gain: 1, cfade: 1.2, air: .62, airLife: .85 };   /* air: the AIR screen warp's strength (build 311, his: "tone that down just a little" -- was 1; perf panel AIR STRENGTH) */
 /* (build 597) the old AIR STRENGTH (santa.airk) is retired: WARP.air stays at .62, SCREEN WARP / BLAST WARP scale it */
-WARP.mode = 'REVEAL';   /* (build 322, his: "the BEST place for the grid") REVEAL is the default; a new key so his phone picks it up */
-try { const m = localStorage.getItem('santa.gwarp3'); if (WARP.modes.includes(m)) WARP.mode = m; } catch (e) {}
+WARP.mode = 'OFF';   /* (Santa, Dec 24, Colin: "There shouldn't be a ground grid") OFF for good, a new key so his phone picks it up. Before: */ /* (build 322, his: "the BEST place for the grid") REVEAL is the default; a new key so his phone picks it up */
+/* LOCKED: no saved setting, boost or perfect reload can turn it back on */
+Object.defineProperty(WARP, 'mode', { get: () => 'OFF', set() {} });
 // the shader uniforms -- a function property, so a material patched while the parts are still loading never reads an uninitialised const
 function warpU() { return warpU.u || (warpU.u = { uWfOn: { value: 0 }, uWfT: { value: null }, uWfO: { value: new THREE.Vector4(0, 0, 1, 64) }, uWfA: { value: 1.2 }, uWfH: { value: 1.4 }, uWfRest: { value: .3 }, uWbOn: { value: 0 }, uWfK: { value: null }, uWcK: { value: null }, uWsC: { value: new THREE.Vector4() }, uWsD: { value: 0 }, uWsF: { value: new THREE.Vector4() }, uWsR: { value: null }, uWsRO: { value: new THREE.Vector4() }, uWxT: { value: null }, uWxO: { value: new THREE.Vector4() },
   uWcOn: { value: 0 }, uWcT: { value: null }, uWcN: { value: 40 }, uWcS: { value: 40 }, uWcR: { value: 5 } }); }
@@ -357,9 +358,9 @@ function herW(o = new THREE.Vector3()) { return GF.local ? gfW(player.pos, o) : 
 // the projectile styles (m: R swell radius, rv reveal tube, h the height it still reaches the sheet from; k / ky the in-plane / lift kicks per frame)
 const WSW = { pistol: { R: 1.4, rv: 1.8, h: 2.6, k: 5, ky: 4, dim: 2.6 }, auto: { R: 1.1, rv: 1.4, h: 2.4, k: 3, ky: 2.4, dim: 1.6 },   /* (build 337, his: "they should go UP off the plane a little") ky: the lift */
   rifle: { R: 1.2, rv: 2.4, h: 3, k: 8, ky: 6.5, dim: 4.2 }, rocket: { R: 2.6, rv: 3.2, h: 4, k: 3.5, ky: 3.6, dim: 1.6, g: 1 }, seeker: { R: 1.8, rv: 2.2, h: 3.5, k: 2, ky: 2, dim: .9, g: .55 } };
-function wsBlast(p, power, reach0, c, opt) { arrKick(p, power, Math.max(2, (opt && opt.rad ? opt.rad : 40 + power * 10) / 16));   /* the ARRIVAL PIECE (03d) takes every kick */ for (const S of WSH.list) { if (!S.group.visible) continue; const L = S.toLocal(p), reach = reach0 * S.uk; if (Math.abs(L.y) >= reach || Math.abs(L.x) > S.hw + reach || Math.abs(L.z) > S.hd + reach) continue;
+function wsBlast(p, power, reach0, c, opt) { for (const S of WSH.list) { if (!S.group.visible) continue; const L = S.toLocal(p), reach = reach0 * S.uk; if (Math.abs(L.y) >= reach || Math.abs(L.x) > S.hw + reach || Math.abs(L.z) > S.hd + reach) continue;
   const fo = 1 - Math.abs(L.y) / reach; if (fo > .02) { S.impactLocal(Math.max(-S.hw, Math.min(S.hw, L.x)), Math.max(-S.hd, Math.min(S.hd, L.z)), power * fo, c, opt); if (opt && opt.rv) S.revStamp(L.x, L.z, opt.rv * 16, fo); } } }
-function wsWake(p, amt, c, tintR = 20, tintA = .5) { arrKick(p, amt * .5, 1.2, false); for (const S of WSH.list) { if (!S.group.visible) continue; const L = S.toLocal(p); if (Math.abs(L.y) < S.cell * 1.4 * S.uk && Math.abs(L.x) < S.hw && Math.abs(L.z) < S.hd) { S.dimple(L.x, L.z, amt); if (c) S.tintLocal(L.x, L.z, tintR, c, tintA); } } }
+function wsWake(p, amt, c, tintR = 20, tintA = .5) { for (const S of WSH.list) { if (!S.group.visible) continue; const L = S.toLocal(p); if (Math.abs(L.y) < S.cell * 1.4 * S.uk && Math.abs(L.x) < S.hw && Math.abs(L.z) < S.hd) { S.dimple(L.x, L.z, amt); if (c) S.tintLocal(L.x, L.z, tintR, c, tintA); } } }
 function wsSwirl(p, dir, strength, radius, phase, c) { for (const S of WSH.list) { if (!S.group.visible) continue; const L = S.toLocal(p), ru = radius * S.uk; if (Math.abs(L.y) >= ru || Math.abs(L.x) > S.hw || Math.abs(L.z) > S.hd) continue;
   const lx = L.x, lz = L.z, D = _wsV.copy(dir).applyQuaternion(_wsQ.copy(S.group.quaternion).invert()), fo = 1 - Math.abs(L.y) / ru; S.swirlAxis(lx, lz, D.x, D.z, strength * fo, radius, phase); if (c) S.tintLocal(lx, lz, radius * .5, c, .45 * fo); } }
 function wsTick(dt) { const G = wsGround(); wsCube(); warpU().uWsD.value = WSH.cube && WARP.mode !== 'REVEAL' ? 1.6 : 0;   /* REVEAL keeps the cube's painted faces (no dark face, no depth push) */
@@ -468,7 +469,7 @@ function warpLand(p, k = 1) { if (!wSheet()) return; const q = GF.local ? gfW(p,
   if (wAir() && k > .7) WRINGS.push({ p: q.clone(), t: 0, life: .45, str: 1.2 * k, v: 9, w: .6 }); }
 function warpSuck(p, R = 4, k = 3) { const F = warpF(); if (F) F.push(p, R, -k, -k); }   // ROBITS suck: an implode (black holes, a pull) -- free for any part to call
 let warpSw = 0;
-function warpTick(dt) { arrTick(dt); /* the ARRIVAL PIECE (03d) */ const t0 = performance.now(), U = warpU(), m = WARP.mode;
+function warpTick(dt) { const t0 = performance.now(), U = warpU(), m = WARP.mode;
   if ((warpSw -= dt) <= 0) { warpSw = .5; warpSweep(); }
   U.uWfOn.value = m === 'WORLD' || m === 'MIX' || m === 'REVEAL' ? 1 : 0; U.uWfRest.value = m === 'REVEAL' ? 0 : .3; U.uWbOn.value = NBOARD.on && m !== 'REVEAL' ? 1 : 0; U.uWfT.value = WGF.tex; U.uWfK.value = WGF.ctex; U.uWfA.value = WARP.amp;
   if (m === 'CUBE') warpCubeField(); U.uWcOn.value = m === 'CUBE' && WCF ? 1 : 0;
@@ -483,10 +484,11 @@ function warpTick(dt) { arrTick(dt); /* the ARRIVAL PIECE (03d) */ const t0 = pe
 // ---- THE NEON BOARD (his: "see what it would look like with a glowing NEON GRID -- a little bit of transparency on the board we're standing on. Not
 // everything would be this way"): the ground, the streets and the cube's faces become a dark glassy board under a glowing grid (the one the warp bends);
 // the PJ block buildings stay as they are. A look switch on the perf panel (NEON BOARD ON / OFF), independent of GRID WARP.
-const NBOARD = { on: false }; try { NBOARD.on = localStorage.getItem('santa.nboard2') === '1'; } catch (e) {}
-function boardSet(on) { NBOARD.on = on; warpU().uWbOn.value = on ? 1 : 0; try { localStorage.setItem('santa.nboard2', on ? '1' : '0'); } catch (e) {} if (boardSet.lbl) boardSet.lbl(); }
+/* (Santa) the second grid, LOCKED off too: the page's standard settings had saved it as ON */
+const NBOARD = Object.defineProperty({}, 'on', { get: () => false, set() {} });
+function boardSet(on) { NBOARD.on = on; warpU().uWbOn.value = 0; try { localStorage.setItem('santa.nboard2', on ? '1' : '0'); } catch (e) {} if (boardSet.lbl) boardSet.lbl(); }
 warpU().uWbOn.value = NBOARD.on ? 1 : 0;
-function warpSet(m) { if (!WARP.modes.includes(m)) return; WARP.mode = m; for (const S of WSH.list) { S._full = true; S._atRest = false; S._dirty = true; } try { localStorage.setItem('santa.gwarp3', m); } catch (e) {} WGF.clear(); if (WCF) WCF.clear(); WRINGS.length = 0; KL.wsrc.n = 0;
+function warpSet(m) { if (!WARP.modes.includes(m)) return; WARP.mode = m; for (const S of WSH.list) { S._full = true; S._atRest = false; S._dirty = true; } try { localStorage.setItem('santa.gwarp4', m); } catch (e) {} WGF.clear(); if (WCF) WCF.clear(); WRINGS.length = 0; KL.wsrc.n = 0;
   if (warpSet.lbl) warpSet.lbl(); }
 setTimeout(() => {
   const row = document.querySelector('#perf .prow'), prow0 = row;   /* (build 479) flat again: the menus worker sections the whole panel */

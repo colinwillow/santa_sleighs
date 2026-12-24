@@ -29,17 +29,8 @@ function encyAcc(kind) { if (kind === 'wasp' && typeof HORNET !== 'undefined' &&
 const ENT = { hue: 0, sat: 1, val: 1, presets: { OFF: 0, YELLOW: 100, GREEN: 165, CYAN: -130 } };
 try { const o = JSON.parse(localStorage.getItem('santa.entint') || 'null'); if (o) { if (Math.abs(o.hue) <= 180) ENT.hue = +o.hue; if (o.sat >= 0 && o.sat <= 2) ENT.sat = +o.sat; if (o.val >= .3 && o.val <= 2) ENT.val = +o.val; } } catch (e) {}
 function entApply(save = true) { FACU.uEnHue.value = ENT.hue / 360; FACU.uEnSat.value = ENT.sat; FACU.uEnVal.value = ENT.val; FACU.uEnOn.value = ENT.hue !== 0 || ENT.sat !== 1 || ENT.val !== 1 ? 1 : 0;
-  try { entHive(); } catch (e) {}   /* (1963) HIVE_COLORS lives in 05d: at load it is still uninitialised, and typeof on it THROWS -- that killed the boot */
   if (save) try { localStorage.setItem('santa.entint', JSON.stringify({ hue: ENT.hue, sat: ENT.sat, val: ENT.val })); } catch (e) {} }
-/* the 2-D colours (minimap markers, the base bars, the spawn sparks: HIVE_COLORS hex + HDR rgb, shared with HVK) follow the same hue turn; their own base values kept,
-   the minimap's colour cache cleared. Skipped in CYAN vs MAGENTA (facHive owns them there). */
-function entHive() { if (typeof HIVE_COLORS === 'undefined' || FAC.mode === 'CVM') return; const C = HIVE_COLORS, B = ENT.hiveBase || (ENT.hiveBase = {}), t = new THREE.Color();
-  for (const k of ['flyer', 'wasp', 'golem']) { const c = C[k]; if (!c) continue; if (!B[k]) B[k] = { hex: c.hex, rgb: c.rgb.slice() }; const b = B[k];
-    c.hex = '#' + t.set(b.hex).offsetHSL(ENT.hue / 360, 0, 0).getHexString(); const m = Math.max(...b.rgb) || 1; t.setRGB(b.rgb[0] / m, b.rgb[1] / m, b.rgb[2] / m).offsetHSL(ENT.hue / 360, 0, 0);
-    c.rgb.splice(0, 3, t.r * m, t.g * m, t.b * m);
-    const K = typeof HVK !== 'undefined' && HVK[k]; if (K && K.rgb && K.rgb !== c.rgb) { if (!b.krgb) b.krgb = K.rgb.slice(); const km = Math.max(...b.krgb) || 1; t.setRGB(b.krgb[0] / km, b.krgb[1] / km, b.krgb[2] / km).offsetHSL(ENT.hue / 360, 0, 0); K.rgb.splice(0, 3, t.r * km, t.g * km, t.b * km); } }   /* the minimap reads HVK[kind].rgb */
-  if (typeof MAPKC !== 'undefined') for (const k in MAPKC) delete MAPKC[k]; }
-entApply(false); { let n = 0; const iv = setInterval(() => { try { entHive(); clearInterval(iv); } catch (e) { if (++n > 120) clearInterval(iv); } }, 500); }
+entApply(false);
 function enemyTint(G, deg) { const root = G && (G.m || (G.flyer && (G.flyer.root || G.flyer.g)) || (G.robot && G.robot.root) || (G.wasp && G.wasp.root) || G.root); if (!root || !root.traverse) return 0; let n = 0; if (G) G.tintHue = deg;
   root.traverse(o => { if (o.isMesh || o.isSkinnedMesh) for (const m of [].concat(o.material)) if (m && m.userData && m.userData.facU) { m.userData.facU.uEnOv.value = (deg || 0) / 360; n++; } }); return n; }
 const FACFN = `uniform float uFacOn, uFacHue, uFacWin, uFacPaint, uEnOn, uEnHue, uEnSat, uEnVal, uEnOv, uEnSide, uEnCy, uEnCyH;
@@ -63,22 +54,10 @@ function facPatch(m, side, hue, cyh) { if (!m || !m.isMaterial || m.userData.fac
       'totalEmissiveRadiance = enTint(enCyan(facHue(totalEmissiveRadiance))); if (uFacPaint > .5) diffuseColor.rgb = facHue(diffuseColor.rgb); diffuseColor.rgb = enTint(enCyan(diffuseColor.rgb));   /* FACTION + ENEMY TINT (after every emissive patch) */\n#include <lights_physical_fragment>');
     else if (basic && sh.fragmentShader.indexOf('#include <opaque_fragment>') >= 0) sh.fragmentShader = FACFN + sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight = enTint(enCyan(facHue(outgoingLight)));\n#include <opaque_fragment>'); };
   m.customProgramCacheKey = function () { return (pk ? pk.call(this) : '') + '|fac3'; }; m.needsUpdate = true; }
-// HIVE_COLORS (05d: the minimap markers, the bars, the puffs + each kind's shared neon material): cyan in CVM, restored in TYPES
-function facHive(on) { if (typeof HIVE_COLORS === 'undefined') return; const C = HIVE_COLORS;
-  if (!FAC.hiveOrig) { FAC.hiveOrig = {}; for (const k of ['flyer', 'wasp', 'golem']) FAC.hiveOrig[k] = { hex: C[k].hex, rgb: C[k].rgb.slice(), neon: C[k].neon ? C[k].neon.color.clone() : null, krgb: typeof HVK !== 'undefined' && HVK[k] && HVK[k].rgb ? HVK[k].rgb.slice() : null }; }
-  const CY = { flyer: ['#38e4ff', [.5, 2.2, 2.9]], wasp: ['#4ff0ff', [.6, 2.5, 2.8]], golem: ['#30d8ff', [.4, 2.0, 2.9]] };
-  for (const k of ['flyer', 'wasp', 'golem']) { const O = FAC.hiveOrig[k], c = C[k];
-    if (on) { c.hex = CY[k][0]; c.rgb.splice(0, 3, ...CY[k][1]); if (c.neon) c.neon.color.setRGB(...CY[k][1]); }
-    else { c.hex = O.hex; c.rgb.splice(0, 3, ...O.rgb); if (c.neon && O.neon) c.neon.color.copy(O.neon); }
-    if (O.krgb && HVK[k].rgb !== c.rgb) HVK[k].rgb.splice(0, 3, ...(on ? CY[k][1] : O.krgb)); }   /* the minimap reads HVK[kind].rgb ... */
-  if (typeof MAPKC !== 'undefined') for (const k in MAPKC) delete MAPKC[k]; }   /* ... and caches it: re-read */
 function facSweep() { const deep = (root, side, hue) => root && root.traverse && root.traverse(o => { if (o.isMesh || o.isSkinnedMesh) for (const m of [].concat(o.material)) facPatch(m, side, hue); });
   if (typeof golems !== 'undefined') for (const G of golems) { if (!G) continue; const kind = G.robot ? 'robot' : G.wasp ? 'wasp' : G.flyer ? 'flyer' : G.kasa ? 'kasa' : G.centi ? 'centi' : G.walker || G.spider ? 'walker' : 'golem';
     if (G.centi) continue; deep(G.m || (G.flyer && (G.flyer.root || G.flyer.g)) || (G.robot && G.robot.root) || (G.wasp && G.wasp.root), kind === 'wasp' ? 'paint' : 'enemy', FAC.kindHue[kind], encyAcc(kind)); }
   if (typeof cenShellMat !== 'undefined') { facPatch(cenShellMat, 'enemy', FAC.kindHue.centi, encyAcc('centi')); facPatch(cenBandMat, 'enemy', FAC.kindHue.centi, encyAcc('centi')); facPatch(cenEyeMat, 'enemy', FAC.kindHue.centi, encyAcc('centi')); }
-  if (typeof HVM !== 'undefined') for (const k in HVM) facPatch(HVM[k], 'enemy', FAC.kindHue.hive, k === 'friend' || k === 'pulseF' ? -1 : encyAcc('hive'));   /* a cleared hive's cyan is hers: kept */
-  if (typeof HVK !== 'undefined') for (const k in HVK) for (const n in HVK[k]) { const v = HVK[k][n]; if (v && v.isMaterial) facPatch(v, 'enemy', FAC.kindHue.hive, encyAcc(k)); }
-  if (typeof fbombs !== 'undefined') for (const B of fbombs) deep(B.m || B.g, 'enemy', FAC.kindHue.bomb, encyAcc('bomb'));
   if (typeof robots !== 'undefined') for (const R of robots) { if (R.beam) facPatch(R.beam.material, 'enemy', FAC.kindHue.robot, encyAcc('robot')); if (R.aim) facPatch(R.aim.material, 'enemy', FAC.kindHue.robot, encyAcc('robot')); }   /* (build 602) their beams */
   /* HER side: only what is cyan today turns magenta */
   if (typeof bulMat !== 'undefined') facPatch(bulMat, 'hero', FAC.magenta);
@@ -86,7 +65,7 @@ function facSweep() { const deep = (root, side, hue) => root && root.traverse &&
   if (typeof rockets !== 'undefined') for (const R of rockets) deep(R.m, 'hero', FAC.magenta);
   if (window.JAX && window.JAX.model) deep(window.JAX.model, 'hero', FAC.magenta); }
 function facSet(m) { if (!FAC.modes.includes(m)) return; const was = FAC.mode; FAC.mode = m; const on = m === 'CVM'; FACU.uFacOn.value = on ? 1 : 0;
-  try { localStorage.setItem('santa.faction', m); } catch (e) {} facHive(on);
+  try { localStorage.setItem('santa.faction', m); } catch (e) {}
   if (typeof heroHueSet === 'function' && typeof HUE !== 'undefined') { if (on) { if (HUE.mode !== 'MAGENTA') { FAC.hueWas = HUE.mode; heroHueSet('MAGENTA'); } } else if (was === 'CVM' && FAC.hueWas) { heroHueSet(FAC.hueWas); FAC.hueWas = null; } }
   document.body.classList.toggle('fac', on); if (facSet.lbl) facSet.lbl();
   scene.traverse(o => { const m = o.material; if (m && m.userData && m.userData.facBase !== undefined && m.uniforms && m.uniforms.col) m.uniforms.col.value.set(facH(m.userData.facBase)); }); }   /* (build 602) the waypoint beacon */
