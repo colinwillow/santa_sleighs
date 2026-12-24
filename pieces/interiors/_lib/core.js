@@ -14,7 +14,7 @@ export const S = { wood: cellA(0, 0), stone: cellA(1, 0), plaster: cellA(2, 0), 
   wicker: cellB(0, 2), brass: cellB(1, 2), iron: cellB(2, 2), knitRed: cellB(3, 2), knitGreen: cellB(4, 2), knitPlum: cellB(5, 2),
   quilt: cellB(0, 3), tile: cellB(1, 3), check: cellB(2, 3), brick: cellB(3, 3), paper: cellB(4, 3), cookie: cellB(5, 3) };
 /* a clean patch of the plaster: for things with hardly any texture (wax, glass, enamel) */
-S.plain = [(1024 + 250) / 1536, 1 - 190 / 2048, 90 / 1536, 90 / 2048];
+S.plain = [(1024 + 150) / 1536, 1 - 150 / 2048, 90 / 1536, 90 / 2048];
 export const sheet = () => tex(new URL('./sheet.webp', import.meta.url).href);
 
 /* ---- shapes the kit doesn't have */
