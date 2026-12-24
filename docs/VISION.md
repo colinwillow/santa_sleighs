@@ -8,6 +8,16 @@ Status: **Santa Slays is paused.** This is Colin's spitballing plus concept pict
 ## The tone
 A washed-up, slightly drunk-on-milk Santa who secretly holds a grudge against Christmas and does the job because he should. Milk bottles and cookies everywhere. Naughty jokes are implied only, everyone clearly adult, behind `CONTENT.level`.
 
+## THE LOOK (Colin's style picture, Dec 24; described, the picture itself is not ours)
+> "weird ... charmingly dystopian bad Santa ... really pushing the exaggerated interesting features"
+> "weird, crazy mechanical, fantastic, somewhat creepy but charmingly creepy, stylized exaggerated toy shop"
+
+- Drawing: flat cel shading, hard-edged shadow shapes, two or three tones, thin black ink lines, glossy blocky highlights. Dirty teal-green shadows, sickly white tube light, one hard teal rim light; mustard yellow and worn red are the only strong colours. No holograms, no pink neon.
+- Faces: heavy lids, bored, unimpressed. Proportions pushed hard (forearms, noses, chins, boots).
+- Content: a clockwork toy shop gone wrong. Wind-up keys, porcelain faces, glass eyes, jack-in-the-boxes, tin, bellows, puppet strings, tape. "Santa sitting in his area" is too tame (his words on round 2): the machine is the star.
+- Producer's suggestion, not decided: the neighbourhood stays normal and cosy, and the toy machinery breaks into it. The contrast is the joke and the scare.
+- Pictures: round 2 = the drawing style (`images/feedback/push/vision2/`), round 3 = style plus weird content (`vision3/`). Round 1 (`vision/`) is only for the story beats; its painted look is out.
+
 ## The opening (about five minutes)
 1. It is just a neighbourhood. Fly in, land, walk through yards. An old man yells at him. Maybe stealth. Nothing strange.
 2. The first monster. Santa reacts ("what the hell"), no real cutscene.
