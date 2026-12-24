@@ -104,6 +104,13 @@ other players see (`niceTwin`), and draws the icon in the weapon rack (`niceIcon
 - Hooks outside: `isPis` / `isLong` in `06_audio_input.js`, `rlaFam` in `09h_reload.js` (all ask `NICELS`), `worldGunModel` in `05g_loot.js` (asks `niceGround`), one lies at the start (`LOAD.start`).
 - Any other long gun: `niceLong(weapon, piece id, after)` in `09w_nice.js`; `.use(true / false)` swaps it with the old one.
 
+**Nutcracker cannon** (weapon `shotgun`). Switch: PLAYER & MOVES, "NUTCRACKER CANNON" (`santa.nicenut`, default ON; OFF = the shotgun with its old numbers). Everything is in `src/09y_nutcracker.js`, numbers in `NUT`.
+- One pull = one iron walnut: skips up to 3 times over flat ground, goes on through up to 3 enemies it kills, cracks on the first thing that stands (`explode`, radius 1.75, so blocks, houses and co-op go the usual way).
+- The snow wall in front of the jaw pushes back everybody within 4.2 m. Three in the hat, reload 2 s.
+- Held at the HIP: `L.hip = true` in `09w_nice.js` (`niceHip`, `niceHang`) gives any long gun the minigun's one-handed carry on Santa; `gatUpper` in `09k` asks it. On the shoulder the gun went through his face. Others keep the rifle hold.
+- The fold is `niceFold` in `09w_nice.js` (`L.fold = true`): any gun with `want / open / mz` gets THE UNFOLD RULE from it.
+- Weak: another player's copy is always open, and stands in the rifle hold's fist. In versus it counts as a blast.
+
 ## THE UNFOLD RULE (all big arsenal guns, `docs/arsenal/`)
 One rule, so every big gun feels the same in the hand and anybody can swap to any other.
 
