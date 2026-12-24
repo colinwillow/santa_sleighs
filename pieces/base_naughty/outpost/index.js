@@ -1,0 +1,9 @@
+// THE NAUGHTY OUTPOST: nothing of its own, only the modules of this folder standing on the 6 m grid. [module, x cell, z cell, quarter turns]
+import { THREE } from '../../_kit/kit.js';
+const PLAN = [['great_stove', 0, 0, 0], ['present_cage', 1, 0, 0]], G = 6;
+export async function make(ctx = {}) { const root = new THREE.Group(), kids = [], solids = [], v = new THREE.Vector3(), d = new THREE.Vector3(), inv = new THREE.Matrix4();
+  for (const [f, x, z, t] of PLAN) { const m = await (await import(`../${f}/index.js`)).make({ ...ctx, showroom: false }), a = t * Math.PI / 2; m.root.position.set(x * G, 0, z * G); m.root.rotation.y = a; m.root.updateMatrix(); root.add(m.root); kids.push(m); }
+  /* moving solids (cage, carts, doors) are the modules' own objects, turned into this place's space every tick */
+  const link = kids.flatMap(m => (m.solids || []).map(s => { const o = { min: [0, 0, 0], max: [0, 0, 0], of: s, m: m.root.matrix }; solids.push(o); return o; })), sync = () => { for (const o of link) { const a = v.fromArray(o.of.min).applyMatrix4(o.m).toArray(), b = v.fromArray(o.of.max).applyMatrix4(o.m).toArray(); for (let i = 0; i < 3; i++) { o.min[i] = Math.min(a[i], b[i]); o.max[i] = Math.max(a[i], b[i]); } o.gone = o.of.gone; } }; sync();
+  const near = p => kids.reduce((b, m) => m.root.position.distanceToSquared(p) < b.root.position.distanceToSquared(p) ? m : b), names = ['ROAR', 'CUT', 'BLOW', 'MEND'];
+  return { root, solids, kids, moves: names, play(n) { for (const k of kids) if (k.moves.includes(n)) k.play(n); }, tick(dt) { for (const k of kids) k.tick(dt); sync(); }, hit(p, dir, pw) { const k = near(p); inv.copy(k.root.matrix).invert(); k.hit(v.copy(p).applyMatrix4(inv).clone(), d.copy(dir).transformDirection(inv).clone(), pw); }, dispose() { for (const k of kids) k.dispose(); } }; }

@@ -14,7 +14,7 @@ export const S = { wood: cellA(0, 0), stone: cellA(1, 0), plaster: cellA(2, 0), 
   wicker: cellB(0, 2), brass: cellB(1, 2), iron: cellB(2, 2), knitRed: cellB(3, 2), knitGreen: cellB(4, 2), knitPlum: cellB(5, 2),
   quilt: cellB(0, 3), tile: cellB(1, 3), check: cellB(2, 3), brick: cellB(3, 3), paper: cellB(4, 3), cookie: cellB(5, 3) };
 /* a clean patch of the plaster: for things with hardly any texture (wax, glass, enamel) */
-S.plain = [(1024 + 250) / 1536, 1 - 190 / 2048, 90 / 1536, 90 / 2048];
+S.plain = [(1024 + 150) / 1536, 1 - 150 / 2048, 90 / 1536, 90 / 2048];
 export const sheet = () => tex(new URL('./sheet.webp', import.meta.url).href);
 
 /* ---- shapes the kit doesn't have */
@@ -97,7 +97,7 @@ export class Parts {
     /* the ink only draws the outlined parts: they come first in the buffers, which both share */
     const k = this.inkGeo = new THREE.BufferGeometry(); for (const a of ['position', 'aInk', 'aP', 'aF']) k.setAttribute(a, g.attributes[a]); k.setDrawRange(0, this.inkEnd); k.boundingSphere = g.boundingSphere; return this; }
   /* put a part somewhere: a shift and a turn about its pivot, in prop space */
-  pose(p, d = null, rot = null, s = 1) { if (rot && rot.isQuaternion) _q.copy(rot); else _q.setFromEuler(_e.set(...(rot || [0, 0, 0]))); _v.set(p.pivot[0] + (d ? d[0] : 0), p.pivot[1] + (d ? d[1] : 0), p.pivot[2] + (d ? d[2] : 0)); _m.compose(_v, _q, _s.set(s, s, s)); p.W.multiplyMatrices(p.prop.M, _m); this.put(p, p.prop.T ? _m.multiplyMatrices(p.prop.T, p.W) : p.W); }
+  pose(p, d = null, rot = null, s = 1) { if (rot && rot.isQuaternion) _q.copy(rot); else _q.setFromEuler(_e.set(...(rot || [0, 0, 0]))); _v.set(p.pivot[0] + (d ? d[0] : 0), p.pivot[1] + (d ? d[1] : 0), p.pivot[2] + (d ? d[2] : 0)); _m.compose(_v, _q, s.length ? _s.set(...s) : _s.set(s, s, s)); p.W.multiplyMatrices(p.prop.M, _m); this.put(p, p.prop.T ? _m.multiplyMatrices(p.prop.T, p.W) : p.W); }
   put(p, W) { const e = W.elements, o = p.i * 12, a = this.mats; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) a[o + r * 4 + c] = e[c * 4 + r]; this.tex.needsUpdate = true; }
   find(n) { return this.props.find(p => p.name === n); }
   named(n) { return this.parts.filter(p => p.name === n); }

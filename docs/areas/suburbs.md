@@ -17,11 +17,14 @@ Measured headless with `_lib/look.mjs`, which prints cost and the walk check. No
 - Sounds to use from `audio/`: `br_wood_*` for the stick and the panel, `br_snow_*` for fort blocks. Not wired.
 
 ## THE BACK GARDENS
-- **Three gardens**, fences 1.25 to 1.35 m between: hop them, or walk the S (broken fence left, gate right). Both mouths open.
-- **The find.** A treehouse 4.4 m up, its ladder gone, three gnomes staring at it. The trampoline below is dead with snow. `hit()` it (or call `play` when somebody lands on it) and the snow flies off; from then `bounce` returns `{ at, r, v: 17.5 }`, which at gravity 28 lifts about 5.5 m. Worked out, not simulated in the game.
-- **The light idea.** One lamp behind the frozen washing; the shadows are baked with a cut-out test (`block` on a lamp), so they stay when a garment falls.
-- A hit snaps a garment off the line, it lands and stands stiff; a second hit shatters it. The shed opens when hit; inside is loot.
-- Solids change here too: the shed door goes.
+**The rule: the BLOWER comes to footsteps.** A runaway snow blower lives under the snow (`back-gardens/blower.js`). Handles and chute stick out like horns and a snout, a bow wave runs ahead of it. It goes to the last footstep (or shot in the snow) it heard within 11 m. Stand still and it searches, then goes back to its round. A short run at a fence turns it back; a long one takes it through, and the boards jam it for 7 s.
+- **Quiet:** hit the frozen trampoline, get thrown up to the treehouse, turn the red reel: tin cans rattle in the first garden, the blower charges them through the fence and jams. If it was too close to the fence it only turns back: rattle again. **Loud:** make it bite (0.42 s of warning) and shoot it while it is up: 6 points, a jammed one takes double. Dead, it falls over and spits out a present; the broken fence stays a short cut.
+- **Up there:** a present, the reel, and a rope that hauls the slide cable tight: a slide over all three gardens to the south mouth, which it cannot hear.
+- **For the game:** `tick(dt, bodies)`, bodies `[{ x, y, z, v, kg }]`; without bodies it only makes its rounds. `onEvent = e => ...`: hear, warn { x, z, r, t }, bite { x, z, r, dmg, up, dir }, smash, jam { t }, clang, dead, cans, cable. The piece moves nobody: throw the player on `bite`, carry them along `zip` (`{ from, to, len, v, at(t) }`, null while slack). `gift` = [x, z] once it lies there. `blower` = { x, z, st, hp }. `noise(x, z, loud)` for anything else that should call it. `bounce` for the trampoline: `{ at, r, v: 17.5 }`, about 5.5 m at gravity 28.
+- **Solids change:** fence panels go when it breaks through (each is its own box), the shed door goes when hit. The blower itself is not in `solids`; treat it as a moving one of 0.8 m when `st` is bite, jam or dead.
+- **The light idea.** One lamp behind the frozen washing; its shadows are baked with a cut-out test. A hit snaps a garment off, it lands and stands stiff; a second shatters it.
+- Sounds to use from `audio/`: `mech_servo_*` for the chute, `br_wood_*` for the fence, `metal_clang_*` for hits and the fall, `br_snow_*` for the bite. An engine loop was not looked for.
+- Tested headless with made-up walkers, 5 minutes of random walking: stays inside, never gets lost. Not played.
 
 ## THE SCHOOL YARD
 - **The war left standing.** Two breakable forts, two ranks of bucket-helmet snowmen (red and green scarves; first hit takes the head, second the rest). Mouths: 12 m street south, 6 m gate west, both open.
@@ -42,13 +45,16 @@ Measured headless with `_lib/look.mjs`, which prints cost and the walk check. No
 - `live.js`: `Blocks` + `blockWall` (walls that knock apart and update `solids`), snow chunks, snowfall, smoke, `solidRect`.
 - `node pieces/suburbs/_lib/look.mjs dead-end out.jpg front,game,fort [MOVE@1,2,3] [--time DAY] [--q LOW]`: pictures from INSIDE the place, about 5 s. `game` views copy the follow camera. It also floods the floor from the first mouth and lists spots nobody can walk to.
 
+- **Light on characters**, the same call as the interiors: `const undo = piece.light(model)` when somebody walks in, `undo()` when they leave. No scene light: their own materials learn the place's eight strongest lamps (they go out with the garage's plug), a warm fill from the camera's side and a cool rim. One shader build per material the first time: do it at load or behind a fade. `actorLight(root, M, lamps)` in `live.js`. The showroom does not call it: it gives Santa a light of its own.
+- `chunks()` bursts are inked shards plus flat drawn powder; `bulbs(..., { round: true })` for strings near the camera.
+
 ## Choices, dropped
 - 2 of 4 paid pictures used (surfaces, house cards).
 - No real lights: all baked, so it costs the game none. Real shadows still come from the game's sun.
 - Dropped: a counterweight on the green gable (nobody would look up there), mirrored paper (made faces).
 
 ## Weak
-- Bulbs are visibly faceted up close; smoke is lumpy. The wagon does not react to hits beyond a snow puff.
+- Smoke is lumpy. The dead end is about 4,500 triangles over the 120k budget at HIGH. The wagon does not react to hits beyond a snow puff.
 
 - The garage yard fences are planks on the inside only, so from outside you see bare rails.
 
