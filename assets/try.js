@@ -27,7 +27,7 @@ export async function tryout(S, r, cam, H, q) {
 }
 
 // makes room for a whole building: what the street has inside its footprint is taken out for good (only for this try-out), a thing it only touches goes altogether, and the ground in there is level
-function clear(S, box, [ax, az, yaw = 0]) {
+export function clear(S, box, [ax, az, yaw = 0]) {
   const c = Math.cos(yaw), n = Math.sin(yaw), base = S.ground(ax, az), inside = (x, z, g = 0) => { const dx = x - ax, dz = z - az, u = c * dx - n * dz, w = n * dx + c * dz; return u > box.min.x - g && u < box.max.x + g && w > box.min.z - g && w < box.max.z + g; };
   const R = s => s.r ?? Math.hypot(s.hx, s.hz), gone = S.solids.filter(s => s.n !== 'edge' && inside(s.x, s.z, Math.min(R(s), 1.2))), small = gone.filter(s => R(s) < 3.2), out = (x, y, z) => inside(x, z) || small.some(s => { if (y > s.y1 + .5) return false; const dx = x - s.x, dz = z - s.z; if (s.r != null) return Math.hypot(dx, dz) < s.r + .3; const C = Math.cos(s.yaw || 0), N = Math.sin(s.yaw || 0); return Math.abs(C * dx - N * dz) < s.hx + .3 && Math.abs(N * dx + C * dz) < s.hz + .3; });
   for (const s of gone) S.solids.splice(S.solids.indexOf(s), 1); if (gone.some(s => s.n === 'snowman')) { S.man.visible = false; S.man.clear(); }
