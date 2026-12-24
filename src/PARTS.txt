@@ -104,6 +104,7 @@
 12pb_texkeep
 12pb_hands
 12pc_toys
+12pe_factory
 12pf_fort
 12q_sack
 12qa_polebeacon
