@@ -36,11 +36,13 @@ function gmemRbMB() { let t = 0; for (const b of GMEM.rb.values()) t += b; retur
   gl.bindTexture = function (t, tex) { if (t === gl.TEXTURE_2D || t === gl.TEXTURE_CUBE_MAP || t === gl.TEXTURE_2D_ARRAY || t === gl.TEXTURE_3D) GMEM.cur = tex; return bt(t, tex); };
   gl.deleteTexture = function (tex) { GMEM.m.delete(tex); return del(tex); };
   const rec = (w, h, d, fmt, levels, face) => { if (!GMEM.cur || !(w > 0)) return; const b = w * h * (d || 1) * (BPP[fmt] || 4) * (levels > 1 ? 1.333 : 1) * (face ? 6 : 1), lab = (typeof CUPL !== 'undefined' && CUPL.cur) || '?';
-    const o = GMEM.m.get(GMEM.cur); if (!o || b > o.b) { GMEM.m.set(GMEM.cur, { b, lab: lab + ' ' + w + 'x' + h }); gmemBig(b, lab + ' tex ' + w + 'x' + h); } };
+    const o = GMEM.m.get(GMEM.cur); if (!o || b > o.b) { GMEM.m.set(GMEM.cur, { b, lab: lab + ' ' + w + 'x' + h, lv1: levels <= 1 }); gmemBig(b, lab + ' tex ' + w + 'x' + h); } };
   const ts2 = gl.texStorage2D && gl.texStorage2D.bind(gl); if (ts2) gl.texStorage2D = function (t, levels, fmt, w, h) { rec(w, h, 1, fmt, levels, t === gl.TEXTURE_CUBE_MAP); return ts2(t, levels, fmt, w, h); };
   const ts3 = gl.texStorage3D && gl.texStorage3D.bind(gl); if (ts3) gl.texStorage3D = function (t, levels, fmt, w, h, d) { rec(w, h, d, fmt, levels); return ts3(t, levels, fmt, w, h, d); };
   const ti2 = gl.texImage2D.bind(gl); gl.texImage2D = function (t, level, fmt) { if (level === 0) { const a = arguments; let w, h; if (a.length >= 8) { w = a[3]; h = a[4]; } else { const s = a[5]; w = s && (s.width || s.videoWidth || s.naturalWidth); h = s && (s.height || s.videoHeight || s.naturalHeight); }
-    const gen = !!(GMEM.cur && GMEM.mip !== false); rec(w, h, 1, fmt, 2, t !== gl.TEXTURE_2D && t !== gl.TEXTURE_3D && t !== gl.TEXTURE_2D_ARRAY); } return ti2.apply(gl, arguments); }; }
+    rec(w, h, 1, fmt, 1, t !== gl.TEXTURE_2D && t !== gl.TEXTURE_3D && t !== gl.TEXTURE_2D_ARRAY); } return ti2.apply(gl, arguments); };
+  /* (MEMORY) a target counts its smaller levels only when it gets them */
+  const gm = gl.generateMipmap.bind(gl); gl.generateMipmap = function (t) { const o = GMEM.m.get(GMEM.cur); if (o && !o.mip && o.lv1) { o.mip = 1; o.b *= 1.333; } return gm(t); }; }
 setTimeout(() => { if (window.JAX) window.JAX.mem = (n = 14) => { let t = 0; const L = []; for (const v of GMEM.m.values()) { t += v.b; L.push(v); } L.sort((a, b) => b.b - a.b); const g = {}; for (const v of L) { const k = v.lab; g[k] = (g[k] || 0) + v.b; }
   return { mb: +(t / 1048576).toFixed(1), n: GMEM.m.size, gpu: renderer.info.memory, top: Object.entries(g).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, b]) => [k, +(b / 1048576).toFixed(1)]) }; }; }, 0);
 // JAX.texList(): every texture the scene's / stage's materials (+ uniforms) hold, by source (file / canvas / data) and size -- names for the JAX.mem() totals

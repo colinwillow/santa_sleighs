@@ -95,3 +95,12 @@ All pieces of the brief are built. Open: wiring into the game (needs the owner o
 - The wheel has two groups, THROW and BUILD (`skGrp`, or `grp` in a row). Another part adds its own thing with `skAdd(key, { name, say, img, lim, throw(p, v) {} })`; `HANDS.carrying` keeps the wheel shut.
 - North Pole beacon: among the presents to pick up; a draped, ragged patch of amber lamplight shows how far it heals (`PBCIR` in 12qa).
 
+
+## Four more things (src/12qc_sackmore.js)
+Present bomb, ornament cluster, wreath net, snowman kit: pieces in `pieces/sack/`, rows added to `SKK`, all numbers in the rows, own icon files `images/ui/sack_{pbomb,cluster,net,guard}.webp`.
+- **pbomb**: turns to the nearest enemy, three punches (cone, 3 damage, throws them back), then the box blows up (`skBoom('gift')`).
+- **cluster**: spits 12 small baubles, each its own small coloured bang (`api.onpop`), 2 damage in 1.7 m.
+- **net**: holds whoever is under it in the first .4 s until it folds (6 s). Uses `skFz` like the ice; `skNt` keeps the ice mark off. A player caught by a hostile one is held 2.5 s.
+- **guard**: a bodyguard with an ice shield and a gold star over his hat (so he is not taken for an enemy), 25 s or 16 hits, stays by his owner, punches what comes near.
+Checked in the game headless: each one opens, hurts or holds, and goes away; pictures in `images/feedback/push/sack/ingame_4.webp` (last pictures: look PAINTED), models in `four_more.webp`.
+Not checked: a real phone, sound by ear, two phones, frame rate. Triangles HIGH 8.6k to 12.8k (over the 8k guide), LOW 2.5k to 4k (snowman over the 3k guide).

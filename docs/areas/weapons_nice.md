@@ -138,6 +138,13 @@ other players see (`niceTwin`), and draws the icon in the weapon rack (`niceIcon
 - The old saber's hum and pink trail are off while the chainsaw is on.
 - Test: `BELLS=1 ONLY=shots node pieces/weapons_nice/_tools/game.mjs <out> mg`.
 
+**Cap pistol** (`cappistol/`, `src/09zzc_cappistol.js`, `CAPP`). Replaces the model of PISTOL, both DUAL pistols and the UZI (same gun with a roll of mints below, "CANDY POPPER"). Their hold, holster, bots' and friends' copies all clone what lies in the group `pistol`, so swapping its children is enough. Every shot is a mint; unfired for 1.1 s it loads by itself: a party cracker jumps out at the muzzle and the next shot does 3.2 x damage with a small burst. Only with pistol type CLASSIC. Switch: `santa.nicecap`, default ON. The burst is only on the shooter's own screen; the damage is synced as any bullet.
+- Test: `ONLY=shots node pieces/weapons_nice/_tools/game.mjs <out> pistol` (or `dual`).
+
+## Pick-ups (`src/09zzd_pickup.js`, `PICKW`)
+No glass, nothing floats. A gun to pick up lies FOLDED (the piece's CARRY pose, frozen once by `still()` in `_lib/rig.js`; `L.twin.ground`) in a heap of snow with seven warm bulbs: on the open present crate (the crate is the LOOK worker's, 12zz), at a beacon, or where it was dropped. In the air it still tumbles. Every gun is fitted to .7 to 1.15 m. One heap geometry for all. The power-ups in the coal chests show their own model instead of the hologram, and still hover. Switch: `santa.nicepick`, default ON; OFF = the old hologram.
+- Test: `ONLY=shots PICK=1 node pieces/weapons_nice/_tools/game.mjs <out> pistol`.
+
 ## THE UNFOLD RULE (all big arsenal guns, `docs/arsenal/`)
 One rule, so every big gun feels the same in the hand and anybody can swap to any other.
 
