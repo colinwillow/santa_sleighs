@@ -4,7 +4,7 @@ export const NAUGHTY = true;
 const q = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('clean'), naughty = q === null ? NAUGHTY : q === '0';
 export const VICTIM = naughty ? ['SHIFT', 'F'] : ['NIGHT', 'G'];
 // first time soon enough to be seen, late enough that everybody has read the name; then long, uneven pauses
-const FIRST = [6.5, 9], AGAIN = [13, 34], OUT = [2.6, 5.5], R = Math.random, span = ([a, b]) => a + (b - a) * R();
+const FIRST = [7.4, 10.6], AGAIN = [13, 34], OUT = [2.6, 5.5], R = Math.random, span = ([a, b]) => a + (b - a) * R();
 // one breakdown as a list of [brightness, seconds]: it buzzes, stutters, holds its breath, dies; lies dead; struggles; is back as if nothing had happened
 function story() {
   const s = []; for (let i = 0, n = 3 + R() * 4 | 0; i < n; i++) s.push([.72 + R() * .15, .035 + R() * .04], [1, .03 + R() * .09]); for (let i = 0, n = 2 + R() * 3 | 0; i < n; i++) s.push([.12 + R() * .2, .04 + R() * .07], [.95, .05 + R() * .16]);
