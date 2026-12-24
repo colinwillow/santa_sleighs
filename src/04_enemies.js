@@ -1082,7 +1082,7 @@ function kasaShot(p) { // bulletHit: a shot that meets a wisp pops it
 // (his: "a wasp enemy that needs to be rigged and then he can become an enemy"). RIG (non-humanoid, so our own, Blender -- the script is in
 // the commit note): the Tripo mesh WELDED, split; the body SKINNED to three bones (thorax -> head, abdomen; weights blended across the neck +
 // the waist), the wings / antennae / scythe blades / claws are rigid pieces with their own pivots (wing roots, antenna bases, blade tops),
-// attached to thorax / head here. models/enemies/enemy_wasp_rig.glb.
+// attached to thorax / head here. (Dec 24: the body is now the toy plane, toyFlier below; enemy_wasp_rig.glb and flyer_01.glb stay as sources, nothing loads them)
 // A SWARM enemy (FLOW FIRST: fodder you cut through): 2 hits. They hover 2.5-4 m up and CIRCLE her at 6-9 m, buzzing; ONE at a time
 // (WASP.slots) takes a turn: the abdomen curls under, the wings scream, a short wind-up, then it DIVES at her stinger-first; a miss
 // overshoots and climbs back. Death: the wings snap off and flutter down, the body tumbles to the ground with a burst of yellow ichor.
@@ -1090,25 +1090,19 @@ const WASP = { file: './models/enemies/enemy_wasp_rig.glb', S: 1.9, hp: 1, ring:
   band: [4, 9], ceil: 13, lag: 1.5, climb: 2.6, /* (build 593) the altitude band over the ground, its ceiling, the reaction delay, the climb rate */
   slots: 1, push: 8, flapHz: 14, respawn: 18, swarms: [[34, 32, 3], [-42, 22, 3]] }; // (build 144) out past the quiet ring
 let WASPGLB = null; const wasps = [];
-/* HORNET SKIN (his, Dec 14: images/hornet_purple_texture.jpg, the wasps in the walkers' + flyers' pink-purple): his 2K paint at 1K (textures/enemies/hornet_purple.webp),
-   on the same UV layout as the GLB's own map; the yellow recolour (05d waspYellow) is skipped, the glow patch (glowPatch) + the faction / ENEMY TINT patch stay.
-   Perf DEBUG: HORNET SKIN ON / OFF (santa.hornet; new wasps). */
-/* (Dec 14, later: "I don't wanna make all of the enemies pink") HORNET YELLOW: his images/hornet_yellow_2k.jpg (the same UVs) at 1K is the DEFAULT; the purple stays a
-   choice. HORNET SKIN: YELLOW / PURPLE / OFF (the GLB's own map + the old yellow recolour). santa.hornet2. */
-const HORNET = { skin: (() => { try { const v = localStorage.getItem('santa.hornet2'); return ['YELLOW', 'PURPLE', 'OFF'].includes(v) ? v : 'YELLOW'; } catch (e) { return 'YELLOW'; } })(), texs: {}, get on() { return this.skin !== 'OFF'; } };
-function hornetTex() { const k = HORNET.skin === 'PURPLE' ? 'purple' : 'yellow'; if (HORNET.texs[k]) return HORNET.texs[k]; const t = new THREE.TextureLoader().load('./textures/enemies/hornet_' + k + '.webp?v=' + BUILD); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return (HORNET.texs[k] = t); }
-if (HORNET.on) hornetTex();   /* loaded at boot: the first wasp has it */
-function hornetSkin(m) { if (!m || m.userData.hornet) return; m.userData.hornet = 1; const t = hornetTex(); if (m.map) { t.channel = m.map.channel; } m.map = t; m.needsUpdate = true; }
+/* THE SMALL FLIERS ARE TOYS (Dec 24, the look area's numbers 2 and 3): a wind-up biplane for the wasp, a bad bauble for the flyer. pieces/enemies_big/toy_fliers builds them under the old files'
+   piece names, so everything below stays as it was. toyFlier answers like gltfLoader.load; .ours = no hornet paint, no yellow, no glow by colour */
+function toyFlier(kind, ok, bad) { import(new URL('./pieces/enemies_big/toy_fliers/index.js?v=' + BUILD, location.href).href).then(M => ok({ scene: kind === 'wasp' ? M.plane() : M.bauble(), ours: M.paint, flap: .09 })).catch(e => { console.warn('[toy flier] ' + kind, e); if (bad) bad(e); }); }
 function spawnWasp(x, z, home) {
   /* (frame-rate pass) ONE load: every wasp that spawns while the model is still coming waits in the queue -- each used to start its OWN load (6 swarm
      wasps = the GLB fetched + parsed 6 times, 6 textures, 6 merged geometries) */
   if (!WASPGLB) { if (spawnWasp.q) { spawnWasp.q.push([x, z, home]); return; } spawnWasp.q = [[x, z, home]];
-    gltfLoader.load(WASP.file + '?v=' + BUILD, g => { WASPGLB = g; const q = spawnWasp.q; spawnWasp.q = null; for (const a of q) spawnWasp(...a); }, undefined, e => { spawnWasp.q = null; console.warn('wasp', e); }); return; }
+    toyFlier('wasp', g => { WASPGLB = g; const q = spawnWasp.q; spawnWasp.q = null; for (const a of q) spawnWasp(...a); }, e => { spawnWasp.q = null; console.warn('wasp', e); }); return; }
   const root = new THREE.Group(), model = skClone(WASPGLB.scene); root.add(model); model.scale.setScalar(WASP.S);
-  const B = {}; model.traverse(o => { if (o.isBone) B[o.name] = o; if (o.isMesh) { o.castShadow = true; o.frustumCulled = !!o.isSkinnedMesh === false; /* the rigid wing / claw / blade parts cull; the skinned body keeps drawing */ if (!o.material.userData.wg) { o.material = o.material.clone(); o.material.userData.wg = 1; glowPatch(o.material, { self: 1, kC: 2.2, vC: .45, kM: 1.6, vM: .4 }); if (HORNET.on) hornetSkin(o.material); else waspYellow(o.material); /* (Dec 14) his pink-purple HORNET paint (else the old yellow recolour) */ /* (build 590) wasps are YELLOW (05d HIVE_COLORS) */ if (typeof facPatch === 'function') facPatch(o.material, 'paint', FAC.kindHue.wasp); /* (1532) the faction patch NOW, not at facSweep's next 1 s tick: the body's program is the same from its first draw (the loader warms exactly it; it compiled twice before) */ o.material.emissive = new THREE.Color(0); } } });
+  const B = {}; model.traverse(o => { if (o.isBone) B[o.name] = o; if (o.isMesh) { o.castShadow = true; o.frustumCulled = !!o.isSkinnedMesh === false; /* the rigid wing / claw / blade parts cull; the skinned body keeps drawing */ if (!o.material.userData.wg) { o.material = o.material.clone(); o.material.userData.wg = 1; WASPGLB.ours(o.material); o.material.emissive = new THREE.Color(0); } } });
   model.updateMatrixWorld(true); const P = {};
   for (const n of ['wing_up_L', 'wing_up_R', 'wing_lo_L', 'wing_lo_R', 'ant_L', 'ant_R', 'blade_L', 'blade_R', 'claw_L', 'claw_R']) { const o = model.getObjectByName(n); if (!o) continue;
-    (n.startsWith('ant') ? B.head : B.thorax).attach(o); P[n] = { o, q: o.quaternion.clone() }; }
+    (n.startsWith('ant') && !WASPGLB.ours ? B.head : B.thorax).attach(o); P[n] = { o, q: o.quaternion.clone() }; }
   const W = { root, model, B, P, rq: { head: B.head.quaternion.clone(), abdomen: B.abdomen.quaternion.clone() }, hp: WASP.hp, alive: true, home: home || [x, z],
     vel: new THREE.Vector3(), t: rand(0, 9), ang: rand(0, 6.28), rad: rand(...WASP.ring), alt: rand(...WASP.fly), cd: rand(...WASP.cd), st: 'circle', st_t: 0, yaw: 0, flash: 0, mats: [] };
   model.traverse(o => { if (o.isMesh && !W.mats.includes(o.material)) W.mats.push(o.material); });
@@ -1178,7 +1172,7 @@ function waspCuts(W) { // the skinned body split by its dominant bone (thorax / 
 function waspDie(W, push) {
   W.alive = false; W.G.alive = false; powerBurst(W.root.position, POWER.per.wasp); const i = golems.indexOf(W.G); if (i >= 0) golems.splice(i, 1);
   const c = W.root.position.clone().setY(W.root.position.y + .3);
-  for (let q = 0; q < 16; q++) puff(c, new THREE.Vector3(rand(-4, 4), rand(-1, 4), rand(-4, 4)), rand(.3, .55), .18, .5, facE(0xfff080), facE(0xc08a10), false, .9, 2.5, -6); // ichor
+  for (let q = 0; q < 16; q++) puff(c, new THREE.Vector3(rand(-4, 4), rand(-1, 4), rand(-4, 4)), rand(.3, .55), .18, .5, 0xf4ecdc, 0x8a86a8, false, .9, 2.5, -6); // sawdust and smoke
   for (let q = 0; q < 10; q++) puff(c, new THREE.Vector3(rand(-6, 6), rand(0, 5), rand(-6, 6)), rand(.2, .35), .1, .02, facE(0xffffff), facE(0xffd040), true, 1, 1.5, -10);
   sfxSet('imp_knock', .6, 1.1, 1.3, c); sfxSet('mhit', .6, .8, .95, c); shk('misc', .12);   /* (2033) local hearing */
   // (build 153, his: "the wings come off, the body falls and then just disappears -- break it up"): it BURSTS APART. Every rigid piece
@@ -1264,8 +1258,8 @@ function updateWasps(dt) {
     // the rig: wings flap (about the body axis), antennae twitch, abdomen pumps / curls, the head tracks her, the blades swing on the dive
     const B = W.B, fl = Math.sin(W.t * WASP.flapHz * flapK * Math.PI * 2);
     for (const [n, s, a0] of [['wing_up_L', 1, .1], ['wing_up_R', -1, .1], ['wing_lo_L', 1, -.05], ['wing_lo_R', -1, -.05]]) { const p = W.P[n]; if (!p) continue;
-      p.o.quaternion.copy(p.q).premultiply(_wsq.setFromAxisAngle(_wsz, s * (a0 + fl * .55 * (n.includes('lo') ? .8 : 1)))); }
-    for (const [n, s] of [['ant_L', 1], ['ant_R', -1]]) { const p = W.P[n]; if (p) p.o.quaternion.copy(p.q).premultiply(_wsq.setFromAxisAngle(_wsx, .12 * Math.sin(W.t * 5 + s) + .08 * Math.sin(W.t * 13 * s))); }
+      p.o.quaternion.copy(p.q).premultiply(_wsq.setFromAxisAngle(_wsz, s * ((WASPGLB.ours ? 0 : a0) + fl * (WASPGLB.flap || .55) * (n.includes('lo') ? .8 : 1)))); }
+    for (const [n, s] of [['ant_L', 1], ['ant_R', -1]]) { const p = W.P[n]; if (p && WASPGLB.ours) { if (n === 'ant_L') p.o.rotation.set(0, 0, W.t * (W.st === 'wind' || W.st === 'dive' ? 55 : 31)); else p.o.rotation.set(0, W.t * 3.5, 0); } else if (p) p.o.quaternion.copy(p.q).premultiply(_wsq.setFromAxisAngle(_wsx, .12 * Math.sin(W.t * 5 + s) + .08 * Math.sin(W.t * 13 * s))); }
     B.abdomen.quaternion.copy(W.rq.abdomen).multiply(_wsq.setFromAxisAngle(_wsx, .12 * Math.sin(W.t * 4) + curl * .75));
     B.head.quaternion.copy(W.rq.head).multiply(_wsq.setFromAxisAngle(_wsx, -.15 * curl + .05 * Math.sin(W.t * 2.7)));
     const sw = W.st === 'dive' ? -1.1 : W.st === 'wind' ? .5 * curl : .12 * Math.sin(W.t * 2);

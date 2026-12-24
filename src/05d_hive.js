@@ -40,7 +40,7 @@ const HIVE_KINDS = {
   golem: { cap: 2, ground: 1, spawn(x, y, z, home, H) { const o = H ? H.out : null, gx = o ? o.x : x, gz = o ? o.z : z; const G = addGolem(gx, gz, 1.2); if (!G) return null; G.hiveHome = home; return G; },
     mine: (home) => golems.filter(g => g.alive && g.hiveHome === home).length },
   // (build 328) WASPS from a hive (the cube): launched out of its mouth, they keep the hive as home (they circle back to it when she is out of sight)
-  wasp: { cap: 3, spawn(x, y, z, home, H) { if (WSPCAP.on && MEMSAFE.low && wasps.reduce((n, w) => n + (w.alive ? 1 : 0), 0) >= WSPCAP.n) { WSPCAP.held++; return null; } /* (1996) WASP CAP (04 WSPCAP) */ if (!WASPGLB) { if (!HIVE.wLoad) { HIVE.wLoad = 1; gltfLoader.load(WASP.file + '?v=' + BUILD, g => { if (!WASPGLB) WASPGLB = g; }, undefined, e => console.warn('wasp', e)); } return null; }
+  wasp: { cap: 3, spawn(x, y, z, home, H) { if (WSPCAP.on && MEMSAFE.low && wasps.reduce((n, w) => n + (w.alive ? 1 : 0), 0) >= WSPCAP.n) { WSPCAP.held++; return null; } /* (1996) WASP CAP (04 WSPCAP) */ if (!WASPGLB) { if (!HIVE.wLoad) { HIVE.wLoad = 1; toyFlier('wasp', g => { if (!WASPGLB) WASPGLB = g; }); } return null; }
       const W = spawnWasp(x, z, home); if (!W) return null; W.root.position.set(x, y, z); W.homeW = H ? H.b0.clone() : new THREE.Vector3(x, y, z); W.lastOk = W.root.position.clone();
       if (H) W.vel.copy(H.up).multiplyScalar(6); W.G.pos.copy(W.root.position); return W; },
     mine: (home) => wasps.filter(w => w.alive && w.home === home).length },
@@ -434,15 +434,15 @@ function hiveJingle() { if (!AC) return; sfxSet('jingle', .75, .98, 1.02); sfxSe
    IMAGE: images/ui/banner_<word>.webp (transparent background), used when it exists, the text otherwise. BANNER.words lists every word the game shows. */
 const BANNER = { k: (() => { try { const v = parseFloat(localStorage.getItem('santa.bannerk')); return v >= .3 && v <= 1.5 ? v : .55; } catch (e) { return .55; } })(), img: {},
   words: ['DESTROYED', 'DOWN', 'DIRECT HIT', 'CRYSTAL', 'TREASURE', 'KO', 'READY', 'GO'],
-  msg: { 'WALKER BASE DESTROYED': ['WALKER BASE', 'DESTROYED'], 'FLYER BASE DOWN': ['FLYER BASE', 'DOWN'], 'POWER CRYSTAL': ['POWER', 'CRYSTAL'], 'DIRECT HIT': ['', 'DIRECT HIT'], 'TREASURE': ['', 'TREASURE'] } };
+  msg: { 'TOY FACTORY DESTROYED': ['TOY FACTORY', 'DESTROYED'], 'BAUBLE NEST DOWN': ['BAUBLE NEST', 'DOWN'], 'POWER CRYSTAL': ['POWER', 'CRYSTAL'], 'DIRECT HIT': ['', 'DIRECT HIT'], 'TREASURE': ['', 'TREASURE'] } };
 const bannerSlug = w => String(w).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
 function bannerImg(word) { const s = bannerSlug(word); if (!s) return null; if (BANNER.img[s] === undefined) { BANNER.img[s] = null; const im = new Image(); im.onload = () => { BANNER.img[s] = im.src; }; im.onerror = () => { BANNER.img[s] = false; }; im.src = './images/ui/banner_' + s + '.webp?v=' + BUILD; } return BANNER.img[s] || null; }
 setTimeout(() => { for (const w of BANNER.words) bannerImg(w); }, 0);
 setTimeout(() => { const row = document.querySelector('#perf .prow'); if (!row) return; const box = document.createElement('label'); Object.assign(box.style, { display: 'flex', alignItems: 'center', gap: '6px', color: '#cff', font: '800 10px system-ui, sans-serif' });
   const t = document.createElement('span'), i = document.createElement('input'); i.type = 'range'; i.min = 30; i.max = 150; i.step = 5; i.value = Math.round(BANNER.k * 100); const lbl = () => t.textContent = 'BANNER SIZE ' + i.value + '%'; lbl();
-  i.addEventListener('input', () => { BANNER.k = i.value / 100; lbl(); try { localStorage.setItem('santa.bannerk', BANNER.k); } catch (e) {} hiveToast('WALKER BASE DESTROYED', 'NO MORE WALKERS'); });
+  i.addEventListener('input', () => { BANNER.k = i.value / 100; lbl(); try { localStorage.setItem('santa.bannerk', BANNER.k); } catch (e) {} hiveToast('TOY FACTORY DESTROYED', 'IT MAKES NO MORE'); });
   box.append(t, i); row.appendChild(box); }, 0);
-function hiveToast(a, b) { if (/DESTROYED|BASE DOWN|CRYSTAL/.test(a) && typeof jigCue === 'function') jigCue(a); if (typeof hudPulse === 'function') hudPulse('big'); /* (785) a wave across the top HUD */ /* (769) a big kill: her VICTORY JIG (08 JIG) */ let el = HIVE.toastEl; if (!el) { el = HIVE.toastEl = document.createElement('div');
+function hiveToast(a, b) { if (/DESTROYED|NEST DOWN|CRYSTAL/.test(a) && typeof jigCue === 'function') jigCue(a); if (typeof hudPulse === 'function') hudPulse('big'); /* (785) a wave across the top HUD */ /* (769) a big kill: her VICTORY JIG (08 JIG) */ let el = HIVE.toastEl; if (!el) { el = HIVE.toastEl = document.createElement('div');
     el.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 15%);transform:translate(-50%,0) scale(.9);z-index:21;pointer-events:none;text-align:center;opacity:0;transition:opacity .25s,transform .25s;color:#9ffcf0;white-space:nowrap';
     document.body.appendChild(el); }
   const [pre, word] = BANNER.msg[a] || ['', a], k = BANNER.k, img = bannerImg(word), sh = 'text-shadow:0 0 10px #20e0d0,0 0 22px #1a8aff,0 2px 3px #000';
@@ -464,7 +464,7 @@ function hiveCube() { const hubs = [], land = CZ.c.clone().add(new THREE.Vector3
       for (let a = -2; a <= 2 && ok; a++) for (let b = -2; b <= 2 && ok; b++) for (let h = .25; h < 4; h += .5) if (cellAt(...czWorld(F, x + a, h, z + b, Q).toArray())) { ok = false; break; }
       if (ok) { hubs.push({ p: W.toArray(), up: F.n.toArray(), kind: 'wasp', k: HIVECUBE.k }); break; } } }
   const S = hiveBuild({ id: 'cube', beacon: CZ.c.toArray(), hubs, regen: HIVE.regen, noBeacon: true }); console.log('[hive] cube hives', hubs.length);
-  if (!WASPGLB && !HIVE.wLoad) { HIVE.wLoad = 1; gltfLoader.load(WASP.file + '?v=' + BUILD, g => { if (!WASPGLB) WASPGLB = g; }, undefined, e => console.warn('wasp', e)); } /* the model loads now, not at the first launch */ return S; }
+  if (!WASPGLB && !HIVE.wLoad) { HIVE.wLoad = 1; toyFlier('wasp', g => { if (!WASPGLB) WASPGLB = g; }); } /* the model loads now, not at the first launch */ return S; }
 function hiveCubeRegrow() { for (const S of HIVE.live) if (S.D.id === 'cube') for (const H of S.hubs) if (!H.alive) hubRevive(H); }
 
 // ================================================================ HIVE SECTORS IN THE WORLD (build 553)
@@ -529,7 +529,7 @@ function hiveCoreBar(S) { let el = HIVE.coreEl; const cub = S.style === 'cubehiv
     el.style.top = Math.round(Math.max(y + 10, 12)) + 'px'; }
   const fb = S.style === 'flyerbase', nP = cub ? CHV.port.filter(o => o.st !== 'blown').length : 0, f = cub ? nP / CHV.port.length : fb ? S.thr.reduce((a, T) => a + Math.max(0, T.alive ? T.hp : 0), 0) / (HFB.hp * HFB.n) : S.coreHp / (S.coreMax || HIVE.coreHp);
   { const hx = (HIVE_COLORS[S.D.kind] || HIVE_COLORS.flyer).hex; const bar = el.firstElementChild.firstElementChild; bar.style.background = 'linear-gradient(90deg,' + hx + ',#fff)'; el.style.color = hx; el.style.textShadow = '0 0 6px ' + hx + ',0 1px 2px #000'; }
-  el.firstChild.textContent = cub ? (CHV.port.some(o => o.st === 'armour') ? 'SHOOT THE HATCHES  ' : CHV.port.some(o => o.st === 'open') ? 'GRENADE IN  ' : '') + 'PORTS ' + nP + ' / ' + CHV.port.length : fb ? 'THRUSTERS ' + S.thr.filter(T => T.alive).length + ' / ' + HFB.n : 'POWER CORE'; el.firstElementChild.firstElementChild.style.width = Math.max(0, f * 100) + '%';
+  el.firstChild.textContent = cub ? (CHV.port.some(o => o.st === 'armour') ? 'SHOOT THE HATCHES  ' : CHV.port.some(o => o.st === 'open') ? 'GRENADE IN  ' : '') + 'PORTS ' + nP + ' / ' + CHV.port.length : fb ? 'BALLOONS ' + S.thr.filter(T => T.alive).length + ' / ' + HFB.n : S.style === 'walker' ? 'THE BOILER' : 'POWER CORE'; el.firstElementChild.firstElementChild.style.width = Math.max(0, f * 100) + '%';
   /* (799, his: "it says its thing for a second or two, then fades out, so it doesn't stay on so long"): shown when it appears or changes (a hit), held HCB.hold s, then fades;
      every hit brings it back. Perf HUD: BASE BAR FADE ON / OFF */
   { const now = performance.now() / 1000, key = S.D.id + ':' + Math.round(f * 1000) + ':' + (HIVE.coreBarS ? 1 : 0); if (HCB.key !== key) { HCB.key = key; HCB.t = now; }
@@ -679,7 +679,7 @@ function walkerBlow(S) { if (S.blown) return; S.blown = true; S.B.alive = false;
   for (let q = 0; q < 28; q++) spawnDebris(mid.x, mid.y + rand(0, 2), mid.z, rand(-8, 8), rand(3, 10), rand(-8, 8), q % 3 ? 0x2a2833 : 0x5b5866, rand(.2, .5), rand(3, 6), 10);
   for (let q = 0; q < 36; q++) spark(mid, new THREE.Vector3(rand(-9, 9), rand(0, 10), rand(-9, 9)), rand(.5, .9), rand(.4, .8), 8 + Math.floor(rand(0, 4)), q % 2 ? [2.6, 1.2, .4] : S.KV.rgb, { drag: 1.5, rise: -5 });
   flash.color.setHex(0xff8030); flash.position.copy(mid); flash.intensity = 120; shk('big', 1); haptic(70); sfxSet('crash', .7, .8, .9);
-  powerBurst(mid, HIVE.power.crystal); hiveToast('WALKER BASE DESTROYED', 'NO MORE WALKERS'); walkerWreck(S, false); S.fireT = 5;
+  powerBurst(mid, HIVE.power.crystal); hiveToast('TOY FACTORY DESTROYED', 'IT MAKES NO MORE'); walkerWreck(S, false); S.fireT = 5;
   setTimeout(() => { if (!S.M.loot && !S.cache && HIVE.live.includes(S)) walkerReveal(S, false); }, 900); } /* (build 8xx) the TREASURE: its false bottom gives way, after the after-blasts */
 function walkerWreck(S, quiet) { S.blown = true; S.B.alive = false; for (const w of S.walls) { if (w.userData.fmf != null) fmTint(w, [.16, .14, .18]); else w.material = HVM.wreck; } if (S.plinth && S.plinth.neon) S.plinth.neon.material = HVM.dead; for (const m of S.neon) m.visible = false; for (const l of S.lamps) l.material = HVM.dead; S.coreG.visible = false;
   if (quiet) { S.roof.visible = false; for (const m of S.doors) m.visible = false; if (!S.M.loot) walkerReveal(S, true); } for (const b of [S.doorCol, S.cols[S.cols.length - 1], S.cols[S.cols.length - 2]]) { const i = STATIC.indexOf(b); if (i >= 0) STATIC.splice(i, 1); } hiveCoreBar(S); }
@@ -735,11 +735,11 @@ function hiveFlyerMake(S) { const R = S.root = new THREE.Group(), F = new THREE.
   S.gem = mk(HVB.gem, HVM.gem, F, false); S.gem.position.y = -.1; S.gem.scale.setScalar(.6); S.gemShell = mk(HVB.gem, HVM.gemShell, S.gem, false); S.gemShell.scale.setScalar(1.35); /* (build 653) the crystal glows INSIDE, seen through the open top: the target */
   S.home = Object.assign([c.x, c.z], { hive: true }); S.cd = HIVE.first; S.sp = 'idle'; S.spT = 0; S.h = HFB.h; S.yaw = 0; S.tilt = new THREE.Quaternion(); S.bst = 'hover';
   S.B = { beacon: true, S, i: -1, alive: !M.open, hurt: (dmg, p) => fbHullHurt(S, dmg, p) };
-  S.beaconAt = (p, pad) => { if (S.blown || S.falling) return null; const q = F.worldToLocal(_hY0.copy(p)); for (const T of S.thr) if (T.alive && q.distanceTo(T.g.position) < .9 + pad) return T;
+  S.beaconAt = (p, pad) => { if (S.blown || S.falling) return null; const q = F.worldToLocal(_hY0.copy(p)); for (const T of S.thr) if (T.alive && q.distanceTo(T.g.position) < (T.hr || .9) + pad) return T;
     if (Math.hypot(q.x, q.z) < HFB.hole && q.y > -.35) return null; /* the OPEN TOP: shots + grenades fall in */
     return (q.x / (2.3 + pad)) ** 2 + (q.y / (1.5 + pad)) ** 2 + (q.z / (2.3 + pad)) ** 2 < 1 ? S.B : null; };
   S.beaconBlast = (p, R2) => { if (S.blown || S.falling) return; { const q = F.worldToLocal(_hY0.copy(p)); if (Math.hypot(q.x, q.z) < HFB.hole + .3 && q.y > -1.1 && q.y < 1.9) { /* (build 653, his: 'the top is OPEN: fly over it and drop a GRENADE into it') a blast INSIDE the pod: every thruster goes */
-      hiveToast('DIRECT HIT', 'FLYER BASE GOING DOWN'); for (const T of S.thr) if (T.alive) thrHurt(T, 999, T.g.getWorldPosition(new THREE.Vector3())); return; } } for (const T of S.thr) if (T.alive && T.g.getWorldPosition(_hw).distanceTo(p) < R2 + .9) thrHurt(T, HFB.blast, p.clone()); };
+      hiveToast('DIRECT HIT', 'THE NEST IS GOING DOWN'); for (const T of S.thr) if (T.alive) thrHurt(T, 999, T.g.getWorldPosition(new THREE.Vector3())); return; } } for (const T of S.thr) if (T.alive && T.g.getWorldPosition(_hw).distanceTo(p) < R2 + (T.hr || .9)) thrHurt(T, HFB.blast, p.clone()); };
   // (build 675, his: "you can't land on the flying base, you just go through it -- you should be able to LAND on it or drop INTO it") COLLISION: a ring of
   // HFB.seg boxes round the open top (from the belly up to the rim: the rim walkable, the sides solid) + a FLOOR inside the hole; live STATIC boxes that
   // follow the pod each frame (fbCols); standing on one she is CARRIED with the pod's drift, bob and turn. Gone once it falls.
@@ -781,10 +781,10 @@ function fbTick(S, dt) { const P = player;
   const ride = fbRiding(S); fbPose(S, dt); fbCols(S, ride);
   for (const T of S.thr) { if (!T.alive) continue; T.flashT -= dt; const fl = T.flashT > 0; T.ring.material = fl ? HVM.flash : S.KV.neon; for (const m of T.parts) m.material = fl ? HVM.flash : m.geometry === HFG.nozzle ? HVM.metal : HVM.trim;
     const hf = T.hp / HFB.hp, sput = hf < .34 && (S.t * 9 + T.t) % 1 < .35; T.plume.visible = !sput; T.plume.scale.set(1 + rand(-.08, .08), (1 + rand(-.2, .25)) * (hf < .34 ? .6 : 1), 1 + rand(-.08, .08));
-    if (Math.random() < .35) { T.g.getWorldPosition(_hv); fireEmit(_hv.x, _hv.y - 1.1, _hv.z, .9, new THREE.Vector3(rand(-.3, .3), -3, rand(-.3, .3))); }
+    if (Math.random() < .35) { T.g.getWorldPosition(_hv); fireEmit(_hv.x, _hv.y - (T.fy || 1.1), _hv.z, T.fy ? .5 : .9, new THREE.Vector3(rand(-.3, .3), T.fy ? 1.2 : -3, rand(-.3, .3))); }
     if (hf < .67 && Math.random() < (hf < .34 ? .5 : .25)) { T.g.getWorldPosition(_hv); puff(_hv.clone().setY(_hv.y + .2), new THREE.Vector3(rand(-.4, .4), rand(1, 2), rand(-.4, .4)), rand(.8, 1.4), .3, 1.2, 0x5a5048, 0x2c2a28, false, .6, 1.4, .6); } /* damaged: SMOKE */
     if (hf < .34 && Math.random() < .3) { T.g.getWorldPosition(_hv); fireEmit(_hv.x + rand(-.3, .3), _hv.y + .1, _hv.z + rand(-.3, .3), 1.1); spark(_hv, new THREE.Vector3(rand(-2, 2), rand(-1, 2), rand(-2, 2)), .3, .25, 8 + Math.floor(rand(0, 4)), [2.6, 1.2, .4], { drag: 3 }); } /* critical: flame licks + sparks */
-    if (T.jolt > 0) { T.jolt = Math.max(0, T.jolt - dt); T.g.position.y = -.2 + Math.sin(T.jolt * 80) * T.jolt * .6; } }
+    if (T.jolt > 0) { T.jolt = Math.max(0, T.jolt - dt); T.g.position.y = (T.y0 ?? -.2) + Math.sin(T.jolt * 80) * T.jolt * .6; } }
   S.humT = (S.humT || 0) - dt; if (S.humT <= 0 && S.c.distanceTo(P.pos) < 30) { S.humT = 1.6; sfxSet('whoosh', .12, .35, .42); }
   fbSpawnTick(S, dt);
   if (S.thr.every(T => !T.alive)) { fbColsOff(S); S.falling = true; S.vel = new THREE.Vector3(rand(-1, 1), 1.5, rand(-1, 1)); S.spinAx = new THREE.Vector3(rand(-1, 1), rand(-.3, .3), rand(-1, 1)).normalize(); S.spinV = rand(1.2, 2.2);
@@ -806,7 +806,7 @@ function fbCrash(S, top) { const f = S.fg.position, p = new THREE.Vector3(f.x, t
   for (let q = 0; q < 34; q++) spawnDebris(p.x, p.y + rand(0, 2), p.z, rand(-10, 10), rand(3, 11), rand(-10, 10), q % 3 ? 0x2a2833 : 0x5b5866, rand(.2, .55), rand(3, 6), 10);
   for (let q = 0; q < 40; q++) spark(p, new THREE.Vector3(rand(-10, 10), rand(0, 10), rand(-10, 10)), rand(.5, .9), rand(.4, .8), 8 + Math.floor(rand(0, 4)), q % 2 ? [2.6, 1.2, .4] : S.KV.rgb, { drag: 1.5, rise: -5 });
   flash.color.setHex(0xff8030); flash.position.copy(p); flash.intensity = 140; shk('big', 1.2); haptic(80); sfxSet('crash', .8, .7, .8);
-  powerBurst(p, HIVE.power.hub * 2); hiveLootBurst(p.clone().setY(p.y + 1)); hiveToast('FLYER BASE DOWN', 'NO MORE FLYERS'); S.M.open = true; S.B.alive = false; fbWreck(S, top, false); }
+  powerBurst(p, HIVE.power.hub * 2); hiveLootBurst(p.clone().setY(p.y + 1)); hiveToast('BAUBLE NEST DOWN', 'IT HATCHES NO MORE'); S.M.open = true; S.B.alive = false; fbWreck(S, top, false); }
 function fbWreck(S, top, quiet) { fbColsOff(S); const c = S.c; S.blown = true; S.B.alive = false; if (top == null) top = Math.max(groundUnder(c.x, c.z, 60), hiveTop(c.x, c.z));
   if (quiet) { S.fg.position.set(c.x, top + .9, c.z); S.fg.quaternion.setFromAxisAngle(new THREE.Vector3(1, 0, .4).normalize(), .5); } else S.fg.position.y = top + .9;
   for (const m of S.hull) m.material = HVM.wreck; for (const n of S.neon) n.visible = false; for (const T of S.thr) { T.plume.visible = T.ring.visible = false; for (const m of T.parts) m.material = HVM.wreck; } for (const h of S.iris) h.visible = false;
@@ -876,8 +876,8 @@ function hiveShatter(m, from, k = 1) { if (!m) return; m.updateWorldMatrix(true,
 // ================================================================ ONE KIND = ONE COLOUR (build 590; his: "we should be COLOUR COORDINATING things: wasps -- make them
 // YELLOW, and their base yellow"). The table every system reads (bases, generators, conduits, rings, spawn flashes, the bars, the minimap markers):
 // HIVE_COLORS[kind] = { hex: '#rrggbb' (CSS / the map), rgb: [r, g, b] (HDR, for the spark sheet), neon: the shared neon material }.
-const HIVE_COLORS = { flyer: { hex: '#ff3ab0', rgb: [2.6, .6, 1.9] }, wasp: { hex: '#ffe02a', rgb: [2.6, 2.3, .3] }, golem: { hex: '#3aff7a', rgb: [.6, 2.4, 1] } };
-HIVE_COLORS.golem = { hex: '#ff5ad2', rgb: [2.8, .7, 2.0] }; HVK.golem.neon.color.setRGB(2.9, .7, 2.0); HVK.golem.rgb = HIVE_COLORS.golem.rgb; if (HVK.golem.glassM) HVK.golem.glassM.color.setRGB(1, .35, .85); /* (build 8xx) the walker bases spawn the PINK spiders: their kind wears pink (was green) */
+const HIVE_COLORS = { flyer: { hex: '#5cf0a4', rgb: [.6, 2.4, 1.1] } /* the bauble nest: sour mint (was pink) */, wasp: { hex: '#ffe02a', rgb: [2.6, 2.3, .3] }, golem: { hex: '#3aff7a', rgb: [.6, 2.4, 1] } };
+HIVE_COLORS.golem = { hex: '#ff7a5a', rgb: [2.8, 1.2, .5] }; HVK.golem.neon.color.setRGB(2.9, 1.1, .5); HVK.golem.rgb = HIVE_COLORS.golem.rgb; HVK.flyer.rgb = HIVE_COLORS.flyer.rgb; if (HVK.golem.glassM) HVK.golem.glassM.color.setRGB(1, .5, .3); /* Dec 24: the toy factory and its crabs, warm red (was pink) */ /* (build 8xx) the walker bases spawn the PINK spiders: their kind wears pink (was green) */
 HIVE_COLORS.walker = HIVE_COLORS.golem;
 if (typeof HORNET !== 'undefined' && HORNET.skin === 'PURPLE') { HIVE_COLORS.wasp = { hex: '#c65cff', rgb: [2.0, .8, 2.9] }; HVK.wasp.neon.color.setRGB(2.2, .85, 3.0); HVK.wasp.rgb = HIVE_COLORS.wasp.rgb; HVK.wasp.glassM.color.setRGB(.8, .38, 1); }   /* (Dec 14) HORNET SKIN PURPLE: the map / bars / sparks / its base's neon match his paint (YELLOW / OFF: the yellow below) */
 else { HVK.wasp.neon.color.setRGB(3.0, 2.6, .25); HVK.wasp.rgb = HIVE_COLORS.wasp.rgb; HVK.wasp.glassM.color.setRGB(1, .88, .12); }
@@ -937,7 +937,7 @@ function hiveGate(o, n, cap) { if (o._n != null && n < o._n) o.refillAt = Math.m
 // (build 742) the AIM TARGETS (09 aimRegister): the generators (hubs) and the flyer base's thrusters are objectives -- the touch assist and the ADS snap pick them
 setTimeout(() => aimRegister(2, 'hive', add => { for (const S of HIVE.live) { if (!S.awake) continue;
   for (const H of S.hubs) if (H.alive) add(() => H.b0.clone().addScaledVector(H.up, HUB_H * H.k * .55), HUB_R * H.k, H);
-  if (S.thr && !S.blown && !S.falling) for (const T of S.thr) if (T.alive) add(() => T.g.getWorldPosition(new THREE.Vector3()), .9, T); } }), 0);
+  if (S.thr && !S.blown && !S.falling) for (const T of S.thr) if (T.alive) add(() => T.g.getWorldPosition(new THREE.Vector3()), T.hr || .9, T); } }), 0);
 
 // (build 748, his: "you can have these guys spawning like crazy -- they're super easy. It's the WASPS that are the annoying ones") SPIDERS ARE THE FODDER:
 // more spider bases (HIVEW.kinds + a spider-only roll on chunks without a sector), each keeps SPB.cap alive through a fast door that always releases one

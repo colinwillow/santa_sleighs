@@ -182,3 +182,7 @@ FRACTURE BREAK SOUNDS (lane E, src/12o_breaksnd.js) -- recorded CC0 only:
 THE SACK (src/12q_sack.js) -- recorded CC0 only: the biting present
 - sk_growl_1..3 (monster_06, monster_03, roar_02), sk_chew_1..2 (eat_01, eat_02), sk_burp_1..2 (burp_01, burp_02): "80 CC0 creature SFX" by rubberduck, CC0:
   https://opengameart.org/content/80-cc0-creature-sfx (mono 22 kHz, silence trimmed, levelled to -18 LUFS)
+
+THE COAL CUTTER (src/12pg_cutter.js) -- recorded CC0 only: a real foghorn
+- cc_horn_1 (the two-tone call), cc_toot_1 (the short warning): "Original foghorn at East Brother Island Lighthouse" by Elwood P. Dowd, recorded March 2024, CC0:
+  https://commons.wikimedia.org/wiki/File:Original_foghorn_at_East_Brother_Island_Lighthouse.ogg (cut, mono, levelled)

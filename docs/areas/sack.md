@@ -108,3 +108,14 @@ Not checked: a real phone, sound by ear, two phones, frame rate. Triangles HIGH 
 ## The bag float, live (src/12qd_bagfloat.js)
 Jump, keep jump held: once his rise slows and he is 1.1 m up, the bag fills over his head and carries him: 1.7 to 1.9 m/s down, steered with the stick, as long as the hold lasts. His left fist holds the bar (IK over the hanging clip), the right hand keeps the gun. It replaces the jet-feet hover on the same hold (wrap of `bootTick`); skates, jetpack, grapple, cracker and vehicles come first. Perf PLAYER & MOVES: BAG FLOAT (`santa.bagfloat`), default ON; OFF = the jet feet. Numbers in `BGF`, debug `JAX.bag`. Others online see the bag over him (event `bgf`).
 Checked in the game headless: slow fall, steering, letting go, landing, OFF. Picture: `images/feedback/push/sack/bag_float_live.webp`. Not checked: phone thumb hold, two phones, jumping off the sleigh, sound by ear.
+
+## The picker (12q_sack.js, replaces the wheel of all things)
+Hold the grenade button: what he CARRIES comes up, at most 8 kinds (jug included), each cell 58 px. Lying phone: two arcs left of the button; upright: two rows under it. Last used first. Slide to one and let go; a quick tap throws the current one. Numbers in `SACK` (cell, show, ring, n = what he starts with: 2 red, a wall, a trampoline).
+Street presents fill it. With 7 kinds beside the jug a present gives more of something he has. The whole list for testing is in the settings card (a tap = a full stock in his hand). ENDLESS SACK (`santa.sackall2`) is OFF by default now; the old key `santa.sackall` is no longer read. Dragging down in the picker no longer opens the old bomb options.
+
+## Body power ups, live (`src/12qe_powers.js`)
+They come out of BIG presents with a turning gold star (`PWB.share` of the street's presents, never two at once, `PWB.wait` s after one ended). Walk into one: it starts at once, no button, not stocked, not in the picker.
+A row in `SKPOWER` = one power (`go()` returns false when he cannot now: in a vehicle, knocked down, on the cube). Switch: perf PLAYER & MOVES, BODY POWER UPS (`santa.powers`, default ON) and a TRY button. Debug: `JAX.powers.go('snowball')`, table `JAX.powers.SNBT`.
+1. **ROLLING SNOWBALL** (`pieces/sack/power-snowball`), 17 s. The stick steers a heavy ball, 9 to 14 m/s, .85 to 2 m radius over 70 m, more per enemy (never over 2.35). Enemies it kills leave hats, carrots, twigs and presents stuck in it. Houses: `frxImpact` 8 times a second ahead of it, so he rolls in at the front and out at the back.
+   Low things (ramps, kerbs, cars) it hops up on; anything else gets a small bang and it bounces off. Nothing hurts him inside. Ends in a burst like a bomb with a wide launch and he lands standing. Camera steps back through `DBG.camHook` and gives the hook back. Net event `pwb`: others see the ball round him (not tried with two phones).
+Picture: `images/feedback/push/sack/snowball_live.webp`.
