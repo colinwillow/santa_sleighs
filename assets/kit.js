@@ -5,46 +5,95 @@ import { Build } from '../pieces/corner/build.js';
 import { U, materials } from '../pieces/corner/look.js';
 
 export const SETS = ['street', 'yard', 'houses', 'home', 'diner', 'cars', 'monsters', 'weapons', 'finds'];
-const sets = {}, mats = new Map();
+const sets = {}, mats = new Map(); let patch = null;
 export async function loadSet(name) { return sets[name] ||= import(`./${name}/index.js`).then(m => ({ name, items: [], ...m.default, base: new URL(`./${name}/`, import.meta.url).href })); }
+// a page may change the materials before anything is made (the inventory's own light: studio.js)
+export function onMaterials(f) { patch = f; }
 
 // a set can bring one own picture atlas, 2048 x 2048 (same rules as pieces/corner/art/plates.webp); without one it uses the street's
 async function materialsFor(set) {
-  if (!mats.has(set.name)) mats.set(set.name, (async () => {
-    const M = materials(); if (!set.plates) return M;
+  const key = set.plates ? set.name : '';
+  if (!mats.has(key)) mats.set(key, (async () => {
+    const M = materials(); patch?.(M); if (!set.plates) return M;
     const i = new Image(); i.src = new URL(set.plates, set.base).href; await i.decode();
     const x = new T.Texture(i); x.flipY = false; x.premultiplyAlpha = false; x.anisotropy = 4; x.minFilter = T.LinearMipmapLinearFilter; x.needsUpdate = true;
     for (const k of ['solid', 'cut']) M[k].uniforms = { ...U, uPl: { value: x } }; return M;
   })());
-  return mats.get(set.name);
+  return mats.get(key);
 }
 
 class Parts {
-  constructor() { this.list = new Map(); this.solids = []; this.lights = []; this.spots = {}; }
+  constructor() { this.list = new Map(); this.solids = []; this.lights = []; this.spots = {}; this.puts = []; }
   // a part that can move: its own origin (the hinge) at `at`, in the axes of `parent`
   part(name, o = {}) { if (this.list.has(name)) return this.list.get(name).B; const B = new Build(); this.list.set(name, { B, name, at: o.at || [0, 0, 0], rot: o.rot || [0, 0, 0], parent: o.parent, mat: o.mat || 'wood', hp: o.hp ?? 0 }); return B; }
-  // what stops you, in the asset's own axes; `part` = it goes when that part moves away
-  box(x0, x1, y0, y1, z0, z1, part) { this.solids.push({ x0, x1, y0, y1, z0, z1, part }); }
-  round(x, z, r, y0, y1, part) { this.solids.push({ x, z, r, y0, y1, part }); }
+  // another asset standing in this one: put('radio', 'home/radio', { at, rot, s: size, parent: part name, opt }). Its actions become 'radio.open', its spots 'radio.seat'.
+  // still: true = it never moves by itself: it is poured into part `parent` (or the first part) and costs no draws. Only for things of the same set, or of a set without own plates.
+  put(name, what, o = {}) { this.puts.push({ name, what, at: [0, 0, 0], rot: [0, 0, 0], s: 1, opt: {}, ...o }); }
+  // what stops you, in the asset's own axes; `part` = it stops you only while that part is where it rests (a closed door). n: 'roof' = he stands under it, the camera comes close
+  box(x0, x1, y0, y1, z0, z1, part, n) { this.solids.push({ x0, x1, y0, y1, z0, z1, part, n }); }
+  round(x, z, r, y0, y1, part, n) { this.solids.push({ x, z, r, y0, y1, part, n }); }
   // a named place on it: seat, handle, muzzle, slot for a present ...
   spot(name, at, rot = [0, 0, 0], part) { this.spots[name] = { at, rot, part }; }
-  light(at, reach, color, part) { this.lights.push({ at, reach, color, part }); }
+  // a painted patch of light. step() may dim it: lights[0].k = 0..1
+  light(at, reach, color, part) { this.lights.push({ at, reach, color, part, k: 1 }); }
 }
 
-// makes one: { root, parts, acts, act(name, on), step(dt, t), solids, spots, lights, tris, draws, item }
-export async function make(set, id, opt = {}) {
-  if (typeof set === 'string') set = await loadSet(set);
+// pours one builder into another, moved by matrix m
+function pour(D, S, m) {
+  const v = new T.Vector3(), r = new T.Matrix3().getNormalMatrix(m), s = Math.cbrt(Math.abs(m.determinant())), all = (a, b) => { for (let i = 0; i < b.length; i++) a.push(b[i]); };
+  const pos = (a, b, n = 3) => { for (let i = 0; i < b.length; i += n) { v.fromArray(b, i).applyMatrix4(m); a.push(v.x, v.y, v.z); if (n > 3) a.push(b[i + 3] * s); } }, nor = (a, b, k) => { for (let i = 0; i < b.length; i += 4) { v.fromArray(b, i).applyMatrix3(r).normalize(); if (k > 1) a.push(Math.round(v.x * k), Math.round(v.y * k), Math.round(v.z * k), 0); else a.push(v.x, v.y, v.z, 0); } };
+  for (const k of ['solid', 'free', 'cut']) { pos(D[k].p, S[k].p); nor(D[k].n, S[k].n, 1); all(D[k].c, S[k].c); all(D[k].u, S[k].u); all(D[k].k, S[k].k); }
+  pos(D.hull.p, S.hull.p); nor(D.hull.n, S.hull.n, 127); pos(D.L.a, S.L.a, 4); pos(D.L.b, S.L.b, 4); all(D.L.c, S.L.c); all(D.L.s, S.L.s);
+}
+
+// first the plan: builders, and one empty group for every part, standing as it rests
+async function plan(set, id, opt) {
+  if (typeof set === 'string') { if (set.includes('/')) [set, id] = set.split('/'); set = await loadSet(set); }
   const item = set.items.find(i => i.id === id); if (!item) throw new Error(`no asset ${set.name}/${id}`);
-  const M = await materialsFor(set), P = new Parts(), got = item.build(P, opt) || {}, root = new T.Group(), parts = {}; let tris = 0, draws = 0;
-  for (const p of P.list.values()) {
-    const g = parts[p.name] = new T.Group(); g.name = p.name; g.position.set(...p.at); g.rotation.set(...p.rot, 'YXZ'); g.userData = { mat: p.mat, hp: p.hp };
-    const c = p.B.count(); tris += c.solid + c.free + c.cut + c.hull + c.lines * .5; const ms = p.B.meshes(M).filter(m => m.geometry.attributes.position.count); draws += ms.length; if (ms.length) g.add(...ms);
+  const P = new Parts(), got = item.build(P, { ...item.opt, ...opt }) || {}, root = new T.Group(), parts = {}, acts = { ...got.acts }, kids = {}; root.name = id;
+  for (const p of P.list.values()) { const g = parts[p.name] = new T.Group(); g.name = p.name; g.position.set(...p.at); g.rotation.set(...p.rot, 'YXZ'); g.userData = { mat: p.mat, hp: p.hp }; }
+  for (const p of P.list.values()) (p.parent ? parts[p.parent] : root).add(parts[p.name]); for (const k in acts) acts[k].move?.(0, parts, 0); root.updateMatrixWorld(true);
+  for (const q of P.puts) {
+    const K = await plan(q.what, null, q.opt), h = q.parent ? parts[q.parent] : root; K.root.position.set(...q.at); K.root.rotation.set(...q.rot, 'YXZ'); K.root.scale.setScalar(q.s); h.add(K.root); K.root.updateMatrixWorld(true); const m = K.root.matrixWorld, v = new T.Vector3(), yaw = Math.atan2(m.elements[8], m.elements[0]), at = a => v.set(...a).applyMatrix4(m).toArray();
+    for (const n in K.P.spots) { const s = K.P.spots[n]; P.spots[q.name + '.' + n] = { at: at(s.at), rot: [s.rot[0], s.rot[1] + yaw, s.rot[2]] }; } for (const l of K.P.lights) { l.at = at(l.at); l.reach *= q.s; P.lights.push(l); }
+    for (const s of K.P.solids) { const round = s.r != null, c = at([round ? s.x : (s.x0 + s.x1) / 2, 0, round ? s.z : (s.z0 + s.z1) / 2]), o = { y0: c[1] + s.y0 * q.s, y1: c[1] + s.y1 * q.s, n: s.n || K.item.id, g: s.g || (s.part && K.parts[s.part]) }; P.solids.push(round ? { ...o, x: c[0], z: c[2], r: s.r * q.s } : { ...o, x: c[0], z: c[2], hx: (s.hx ?? Math.abs(s.x1 - s.x0) / 2) * q.s, hz: (s.hz ?? Math.abs(s.z1 - s.z0) / 2) * q.s, yaw: yaw + (s.yaw || 0) }); }
+    if (q.still && !Object.keys(K.kids).length && (!K.set.plates || K.set === set)) { const to = q.parent || P.list.keys().next().value, inv = parts[to].matrixWorld.clone().invert(); for (const p of K.P.list.values()) pour(P.list.get(to).B, p.B, inv.clone().multiply(K.parts[p.name].matrixWorld)); h.remove(K.root); continue; }
+    kids[q.name] = K; for (const k in K.acts) { const a = K.acts[k]; acts[q.name + '.' + k] = { ...a, move: a.move && ((x, _, t) => a.move(x, K.parts, t)), start: a.start && (x => a.start(x, K.parts)) }; }
   }
-  for (const p of P.list.values()) (p.parent ? parts[p.parent] : root).add(parts[p.name]);
-  // acts: { open: { time: .6, move(k, parts) } }  k runs 0..1 and back; ease and overshoot belong in move
-  const acts = got.acts || {}, st = {}; for (const k in acts) { st[k] = { k: 0, to: 0 }; acts[k].move?.(0, parts); }
-  const A = { item, root, parts, acts, state: st, solids: P.solids, spots: P.spots, lights: P.lights, tris: Math.round(tris), draws,
-    act(n, on) { const s = st[n]; if (!s) return; s.to = on === undefined ? +!s.to : +on; acts[n].start?.(s.to, parts); },
-    step(dt, t) { for (const k in st) { const s = st[k]; if (s.k !== s.to) { const d = dt / (acts[k].time || .6); s.k = s.to > s.k ? Math.min(s.to, s.k + d) : Math.max(s.to, s.k - d); acts[k].move?.(s.k, parts, t); } } got.step?.(dt, t, parts, st); } };
+  return { set, item, P, got, root, parts, acts, kids };
+}
+async function mesh(D) {
+  const M = await materialsFor(D.set); let tris = 0, draws = 0;
+  for (const p of D.P.list.values()) { const c = p.B.count(); tris += c.solid + c.free + c.cut + c.hull + c.lines * .5; const ms = p.B.meshes(M).filter(m => m.geometry.attributes.position.count); draws += ms.length; if (ms.length) D.parts[p.name].add(...ms); }
+  for (const k in D.kids) { const c = await mesh(D.kids[k]); tris += c.tris; draws += c.draws; } return { tris, draws };
+}
+
+// makes one: { root, parts, acts, act(name, on), step(dt, t), solids, spots, lights, kids, tris, draws, item }.  make('street', 'bench', opt) or make('street/bench', null, opt)
+export async function make(set, id, opt = {}) {
+  const D = await plan(set, id, opt), { item, P, root, parts, acts, kids } = D, { tris, draws } = await mesh(D), st = {}; for (const k in acts) st[k] = { k: 0, to: 0 };
+  // a child sees its own actions under its own names
+  const steps = [], walk = (d, pre) => { if (d.got.step) { const own = {}; for (const k in d.got.acts || {}) own[k] = st[pre + k]; steps.push((dt, t) => d.got.step(dt, t, d.parts, own, d.P.lights)); } for (const k in d.kids) walk(d.kids[k], pre + k + '.'); }; walk(D, '');
+  // acts: { open: { time: .6, move(k, parts, t) } }  k runs 0..1 and back; ease and overshoot belong in move
+  const A = { item, set: D.set, root, parts, acts, state: st, solids: P.solids, spots: P.spots, lights: P.lights, kids, tris: Math.round(tris), draws, moving: false,
+    act(n = Object.keys(acts)[0], on) { const s = st[n]; if (!s) return; s.to = on === undefined ? +!s.to : +on; acts[n].start?.(s.to, parts); },
+    step(dt, t) { A.moving = false; for (const k in st) { const s = st[k]; if (s.k !== s.to) { A.moving = true; const d = dt / (acts[k].time || .6); s.k = s.to > s.k ? Math.min(s.to, s.k + d) : Math.max(s.to, s.k - d); acts[k].move?.(s.k, parts, t); } } for (const f of steps) f(dt, t); A.lit?.(); A.stops?.(); } };
   return A;
+}
+
+// its lights take the free places among the six the street can paint; lets go again with the function it returns
+export function lamps(A) {
+  A.root.updateMatrixWorld(true); const got = [], s = A.root.getWorldScale(new T.Vector3()).x;
+  for (const l of A.lights) { const i = U.uP.value.findIndex(p => p.x < -90); if (i < 0) break; const v = new T.Vector3(...l.at).applyMatrix4(A.root.matrixWorld); U.uP.value[i].set(v.x, v.y, v.z, l.reach * s); got.push([i, l]); }
+  A.lit = () => { for (const [i, l] of got) U.uC.value[i].set(l.color[0] * l.k, l.color[1] * l.k, l.color[2] * l.k); }; A.lit(); return () => { for (const [i] of got) U.uP.value[i].set(-99, 0, 0, 1); A.lit = null; };
+}
+
+// stands it in the real street: on the ground at x, z, turned by yaw; what stops you goes into `S.solids` (S = what street() gives). Returns a function that takes it away again.
+// The street's shadow is drawn only once: after placing, call bakeShadow (try.js shows how).
+export function place(S, A, x, z, yaw = 0, o = {}) {
+  const y = o.y ?? S.ground(x, z), c = Math.cos(yaw), n = Math.sin(yaw), list = [], q = new T.Quaternion(); A.root.position.set(x, y, z); A.root.rotation.y = yaw; S.scene.add(A.root); const dark = lamps(A);
+  for (const s of A.solids) { const r = s.r != null, b = s.hx != null, a = r || b ? s.x : (s.x0 + s.x1) / 2, d = r || b ? s.z : (s.z0 + s.z1) / 2, e = { x: x + c * a + n * d, z: z - n * a + c * d, y0: y + s.y0 - (s.y0 < .05 ? .5 : 0), y1: y + s.y1, n: s.n || A.item.id }; if (r) e.r = s.r; else { e.hx = b ? s.hx : Math.abs(s.x1 - s.x0) / 2; e.hz = b ? s.hz : Math.abs(s.z1 - s.z0) / 2; e.yaw = yaw + (s.yaw || 0); }
+    const g = s.g || (s.part && A.parts[s.part]); list.push({ e, g, p: g?.position.clone(), q: g?.quaternion.clone(), in: true }); S.solids.push(e); }
+  const out = e => { const i = S.solids.indexOf(e); if (i >= 0) S.solids.splice(i, 1); };
+  A.stops = () => { for (const l of list) if (l.g) { const rest = l.g.position.distanceTo(l.p) < .1 && l.g.quaternion.angleTo(l.q) < .3; if (rest !== l.in) { l.in = rest; rest ? S.solids.push(l.e) : out(l.e); } } };
+  return () => { dark(); S.scene.remove(A.root); for (const l of list) out(l.e); A.stops = null; };
 }
