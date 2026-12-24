@@ -5,6 +5,9 @@ Status: **Santa Slays is paused.** This is Colin's spitballing plus concept pict
 > "I wanted to be a completely different game. Right now it's just cyanide with a shitty twist."
 > "as close to realistic ... not photo realistic ... a nice cozy neighborhood"; "modelled after real houses, real homes with Christmas lights ... very cozy and good and warm"
 
+## The name (Dec 24)
+Colin's favourite: **Silent Night Shift** (possibly "Silent Night Shift: A Santa Story"). Not final: nothing is renamed, and no logo or loading screen carries a name yet. Santa Slays is only the working name: it is a registered US trademark for online games (no. 7429797, another owner), so not for release. No exact match for Silent Night Shift was found on Steam, in the App Store search or among US trademarks; "Night Shift" alone has several owners, one of them in a class with games and toys. A lawyer should look before release.
+
 ## The tone
 A washed-up, slightly drunk-on-milk Santa who secretly holds a grudge against Christmas and does the job because he should. Milk bottles and cookies everywhere. Naughty jokes are implied only, everyone clearly adult, behind `CONTENT.level`.
 
