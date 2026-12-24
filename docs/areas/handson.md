@@ -43,7 +43,22 @@ city cells (24 m); all numbers in the `HND` table. Broken ones come back after 4
 Checked headless with synthetic touches: grab, aim, throw (kills a snowman), kick, swipe toss, put down, knock-down. Red elf: palms 0 cm off all six things while running.
 About .5 ms a frame with 14 things (desktop CPU). Co-op only with made-up messages, never two real phones. Not checked: real phone, sounds, brown elf in the game.
 
+### Living enemies (sheet `7_live_enemies.jpg`, table `HNP`)
+A part of an enemy near him becomes a thing that is still stuck on; the same GRAB button takes it. The enemy is held while he pulls, other toys cannot knock him off it.
+- **Snowman**: either arm, while his middle ball is there. The arm is a club (melee swipe swings it). Right arm gone = he throws no more snowballs.
+- **Tin driller**: the key, from behind, only while he has run down. Half a second later he falls apart.
+- **Mouse parade**: any mouse but the drummer leaves the parade in his arms and can be thrown.
+- The grenade button with full hands throws the thing, no grenade is spent. `window.HANDS.carrying` tells other parts that his hands are full.
+
+### Deliveries, doors, places
+- **One call for a delivery**: 12w `dvLand(point, 'foot')`. A present or parcel that he threw, kicked or put down asks it at every touch and once it lies still, before it can break (`hndGive`). THE ROUND wraps the same call.
+  Tested in the game: thrown 6 m at a safe house's door, put down at a door: both counted once.
+- **Chimney house**: a present that comes down on its flue fills the stockings (05zz `chhDeliver`), counts once and tells the friends. Beside the flue: no.
+- **Front doors** of the breakable houses (12nb): the melee swipe in front of one kicks it in (`hndDoor`, sheet `8_front_door.jpg`). Walking into it still opens it too.
+- **Places behind the arch**: `api.loose = [[kind, x, y, z], ...]` in the place's metres lays those things and switches HANDS ON on in there. Kinds: present, parcel, bauble, snowball, ball, crate, cane.
+- **Co-op, enemy parts**: event `hn` `c` = it came off (every phone cuts it off its own copy, the phone that runs the enemy does the harm), `h` = hold him still. So a friend sees the arm, key or mouse, and enemies run by
+  another phone can be grabbed too. Tested with made-up messages on one side only.
+
 ## Next
-- Doors: the city has none that open, so there is nothing to kick yet; only the test room has one. Places (the arch) have no loose things.
-- Enemies: pick up the mouse, the driller's key, the snowman's arm work in the test room only.
+- Shoulder carry for medium heavy things, first touch under 2 cm, the door kick landing on the door.
 - `Body` is measured once per character: if STOCKY BODY becomes the default, check the holds again.

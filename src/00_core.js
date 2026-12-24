@@ -91,7 +91,7 @@ const NET = { url: 'wss://robits-server.onrender.com', prefix: 'SS-', hz: 15, de
 const SLOW = { t: 0, k: .3 }; /* (12b) the death's slow-motion beat: real seconds left + the time scale -- read by 10's loop */
 const BOT = { n: 0, match: null, list: [], bul: [], diff: 'medium', youTeam: 0, youK: 0, youD: 0, shooter: null, lastBy: null, lastByT: 0, err: '' };
 // SANTA SLAYS v2: built on the Cyanide engine (colinwillow/jax build 2111); Santa's builds start at 100.
-const BUILD = 262;
+const BUILD = 287;
 /* (2010, Colin for footage: "every page needs a new tap before audio plays ... if he does tap, the tap makes his hero JUMP") FIRST TAP UNLOCK ONLY: while
    this page's audio has never run, the FIRST gesture (touch / pointer / mouse / key) ONLY unlocks audio: it resumes the AudioContext inside the gesture and
    is swallowed whole (down, moves, up and the synthesised mouse / click, until 400 ms after the last finger lifts) before any game handler sees it -- no jump,
@@ -300,29 +300,10 @@ const TIME = { mode: 'DREAM', dream: .55, e: 0, f: 0, sunOff: new THREE.Vector3(
        NIGHT:   { sun: 0x9cb6ff, sunI: .75, sky: 0x4a62b0, gnd: 0x1a2440, hemiI: .42, fog: 0x101a30, fillI: .12, env: .2, exp: .82 } } };
 try { const v = localStorage.getItem('santa.time2'); if (TIME.order.includes(v)) TIME.mode = v; } catch (e) {} // (build 198: a new key, so DREAM is everyone's default once)
 const nightG = new THREE.Group(); nightSkyBuild(nightG); nightG.scale.setScalar(.6); /* (build 706) .34 -> .6: the dome (r 700 x s) must sit BEHIND the HORIZON ranges (to ~400 m) or its stars paint over the peaks; centred on the camera, so every star, the moon + the aurora keep their angles */ nightG.visible = false; scene.add(nightG);
-// THE OTHER REALITY in the sky (his: "big weird alternate-reality things in the sky... tubes, glowing things, very cyberpunk"): two vast tilted
-// rings of light, a slow vertical tube of energy, and black monolith cubes with neon edges drifting high up. Additive, unfogged, inside the dome.
-const SKYX = [];
-{
-  const neon = (c, o = 1) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(2.2), transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide });
-  const r1 = new THREE.Mesh(new THREE.TorusGeometry(170, 2.2, 8, 160), neon(0xff3ad0, .75)); r1.position.set(-120, 260, -420); r1.rotation.set(1.1, .4, .2);
-  const r2 = new THREE.Mesh(new THREE.TorusGeometry(110, 1.4, 8, 140), neon(0x35fff0, .7)); r2.position.set(260, 330, -300); r2.rotation.set(.5, -.7, .9);
-  const r3 = new THREE.Mesh(new THREE.TorusGeometry(60, 6, 10, 90), neon(0x8a46ff, .35)); r3.position.set(-320, 200, 210); r3.rotation.set(1.4, 0, .6);
-  const tube = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 900, 24, 1, true), neon(0x3affc8, .22)); tube.position.set(380, 300, 120);
-  const core = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 900, 12, 1, true), neon(0xd8fff6, .6)); core.position.copy(tube.position);
-  for (const m of [r1, r2, r3, tube, core]) { m.frustumCulled = false; m.renderOrder = -2; nightG.add(m); SKYX.push(m); }
-  for (let i = 0; i < 6; i++) { // monoliths: dark cubes with neon edges
-    const sz = 18 + Math.random() * 30, g = new THREE.BoxGeometry(sz, sz * 1.6, sz);
-    const box = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x05060c, fog: false, transparent: true, opacity: 0 })); box.userData.mono = 1; /* (build 221) fades in with the night (was full black even in DREAM) */
-    const edge = new THREE.LineSegments(new THREE.EdgesGeometry(g), new THREE.LineBasicMaterial({ color: new THREE.Color(i % 2 ? 0xff3ad0 : 0x35fff0).multiplyScalar(2), fog: false }));
-    box.add(edge); const a = i / 6 * Math.PI * 2 + .3; box.position.set(Math.cos(a) * 420, 230 + Math.random() * 140, Math.sin(a) * 420);
-    box.rotation.set(Math.random(), Math.random() * 6, Math.random()); box.userData.spin = (Math.random() - .5) * .05; box.frustumCulled = false; nightG.add(box); SKYX.push(box);
-  }
-}
 const NSU = NIGHTSKY.U, AUG = NIGHTSKY.AU.uGain.value;
 /* (build 324, his: "favour the daytime look of everything ASIDE FROM THE SKY... the glowing night sky: stars, the moon, the aurora"): over HIS PANORAMAS the
    night dome no longer paints its own opaque sky -- it ADDS its stars / Milky Way / meteors / aurora on top, dims the pano toward the night zenith
-   (premultiplied blend: one draw), drops its own moon (the pano has one) and its black monoliths. SUNSET keeps the old dome. SKYFOG: the fog / haze /
+   (premultiplied blend: one draw), drops its own moon (the pano has one). SUNSET keeps the old dome. SKYFOG: the fog / haze /
    horizon per sky and time [DAY, EVENING, NIGHT], sampled from the pano's horizon band, so the city and the far mountains melt into it */
 const SKYADD = SKYPICK !== 'SUNSET';
 const SKYFOG = { 'SNOW NIGHT': [0x7a82bc, 0x6a6aa4, 0x1a2044], 'NEBULA MOON': [0x9a88c8, 0x8a66ae, 0x2a1f4a], 'RUINS': [0x8e94c4, 0x7e7aac, 0x1e2244], 'PINK MOON': [0x8a6a96, 0x7a4a72, 0x24142a] };
@@ -333,132 +314,26 @@ const _c1 = new THREE.Color(), _c2 = new THREE.Color();
 function timeMix(k, out) { const D = TIME.P.DAY, E = TIME.P.EVENING, N = TIME.P.NIGHT;
   if (typeof D[k] === 'number' && D[k] > 1000) { out.setHex(D[k]).lerp(_c2.setHex(E[k]), TIME.e).lerp(_c1.setHex(N[k]), TIME.f); return out; }
   return (D[k] + (E[k] - D[k]) * TIME.e) * (1 - TIME.f) + N[k] * TIME.f; }
-// ---------------------------------------------------------------- THE FAR MOUNTAINS (Korajin's rule: 2+ layers of big far mountains in every
-// scene, unreachable, with mist at their feet, composed with the sky). Two rings of ridgeline around the camera (inside the far plane), shaded by
-// height (dark peaks, bases melting into the haze) and tinted by the time of day; a band of mist at their feet.
-// (build 431, his: "those OLD MOUNTAINS don't fit the game anymore") the BACKDROP switch (perf panel, remembered): CYBER (default: towers, the ring,
-// floating structures -- 00c_backdrop) or MOUNTAINS (the far ridges + the mesa GLBs below). The off set is not even loaded.
-// (build 706) + HORIZON (the default): his mountains made COLOSSAL in three ranges round the whole horizon (00_core MTN.hrows), mist at their feet, with
-// the CYBER backdrop's far spires + the giant ring between the ranges and its near bluffs (00c). BACKDROPS: the switch's cycle.
-const BACKDROPS = ['HORIZON', 'CYBER', 'MOUNTAINS'];
-/* (1262, his: "some of the background mountains have been decimated ... you can see triangles doing weird artifacts. I kind of don't intend to have those mountains
-   in the background ... I was envisioning the big background skyline being more BLACK, OMINOUS CYBERPUNK: buildings, towers, generators, creatures, robotic
-   structures") the SKYLINE switch (perf LOOK, reloads): CYBER (default) = BACKDROP 'SKYLINE' -- the black layered skyline (00c, SKL) + the ring layer + the squid
-   brought into view; no mountains / bluffs are even loaded. MOUNTAINS = the old backdrops (the BACKDROP cycle below: HORIZON / CYBER / MOUNTAINS) */
-const SKYLINE = (() => { try { return localStorage.getItem('santa.skyline') === 'MOUNTAINS' ? 'MOUNTAINS' : 'CYBER'; } catch (e) { return 'CYBER'; } })();
-const BACKDROP = SKYLINE === 'CYBER' ? 'SKYLINE' : (() => { try { const v = localStorage.getItem('santa.backdrop2'); return BACKDROPS.includes(v) ? v : 'HORIZON'; } catch (e) { return 'HORIZON'; } })();
-if (BACKDROP === 'SKYLINE') nightG.scale.setScalar(.93);   /* (horizon breakers, 00c HZN) under SKYLINE the far ridges stand to ~615 m: the night dome (r ~650) behind them, inside the 700 m far plane, or its stars paint over them */
-const FAR = { layers: [{ r: 288, h: 44, col: [0x7d8fb0, 0x8a6a88, 0x101830], k: .55 }, { r: 296, h: 70, col: [0x9fb0cc, 0xa07a98, 0x182444], k: .35 }] }; // (build 178) pushed back: the far wash behind his mountains
+// ---------------------------------------------------------------- THE FAR LAND: mist at its feet, and the colours every far piece shares (the pieces: 00c_backdrop)
+nightG.scale.setScalar(.93);   /* the dome (r ~650) behind the farthest peaks, inside the 700 m far plane, or its stars paint over them */
 const farG = new THREE.Group(); scene.add(farG);
-const farMats = [];
+const farMats = [], MTNU = { uFog: { value: new THREE.Color() }, uNight: { value: 0 }, uEve: { value: 0 } };
 {
-  const ridge = (a, seed) => { let v = 0, amp = 1, fq = 1; for (let o = 0; o < 4; o++) { v += amp * (Math.sin(a * fq * 3 + seed * (o + 1)) * .5 + Math.sin(a * fq * 7.3 + seed * 2.1 * (o + 1)) * .5); amp *= .5; fq *= 2.1; } return .45 + v * .4; };
-  FAR.layers.forEach((L, li) => {
-    const n = 220, pos = [], idx = [], ht = [];
-    for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, h = Math.max(.12, ridge(a, 1.7 + li * 3.3)) * L.h, x = Math.sin(a) * L.r, z = Math.cos(a) * L.r;
-      pos.push(x, -8, z, x, h, z); ht.push(0, 1); if (i < n) { const b = i * 2; idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); } }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aH', new THREE.Float32BufferAttribute(ht, 1)); g.setIndex(idx);
-    const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, depthWrite: false, fog: false, transparent: true,
-      uniforms: { uCol: { value: new THREE.Color(L.col[0]) }, uFog: { value: new THREE.Color() }, uK: { value: L.k } },
-      vertexShader: 'attribute float aH; varying float vH; void main() { vH = aH; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'uniform vec3 uCol, uFog; uniform float uK; varying float vH; void main() { vec3 c = mix(uFog, uCol, mix(uK * .35, uK + .25, smoothstep(.0, 1.0, vH))); gl_FragColor = vec4(c, 1.0);\n#include <colorspace_fragment>\n}' });
-    const mesh = new THREE.Mesh(g, m); mesh.renderOrder = -1 - li; mesh.frustumCulled = false; mesh.visible = BACKDROP === 'MOUNTAINS'; farG.add(mesh); farMats.push([m, L]);
-  });
   // the MIST at their feet: a soft band, brightest at the base
   const mist = new THREE.Mesh(new THREE.CylinderGeometry(165, 165, 16, 96, 1, true), new THREE.ShaderMaterial({ side: THREE.BackSide, transparent: true, depthWrite: false, fog: false,
     uniforms: { uFog: { value: new THREE.Color() } }, vertexShader: 'varying float vY; void main() { vY = uv.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: 'uniform vec3 uFog; varying float vY; void main() { gl_FragColor = vec4(uFog, (1.0 - smoothstep(.0, 1.0, vY)) * .8);\n#include <colorspace_fragment>\n}' }));
-  mist.position.y = 2; mist.renderOrder = -1; farG.add(mist); farMats.push([mist.material, null]);
+  mist.position.y = 2; mist.renderOrder = -1; farG.add(mist); farMats.push(mist.material);
 }
-// HIS KORAJIN MOUNTAINS (build 178, his: "that mountain in the background and the cliff bluffs -- borrow them from the sky meadow; depth layers,
-// parallax, mist"): his Sky Meadow mountain kit (models/environment/mountains: peak_ridge_A / B, cliff_mesa_A) laid in THREE DEPTHS round the
-// camera, inside the far plane: BLUFFS (cliffs + mesas, darkest, least haze), RIDGES, then the HERO PEAK framed straight ahead of the start.
-// Each layer: its own aerial perspective (hazes toward the fog colour, more at the feet), a moonlit form term, tinted for day / evening / night;
-// a MIST band at each layer's feet. PARALLAX: each layer trails the camera at its own rate (the near bluffs lag most), so walking slides them
-// against each other; standing still they settle. ~12 draws.
-const MTN = { file: 'models/environment/mountains/', par: [.08, .045, .02, .11], parMax: [26, 16, 8, 30], near: [135, 170, 205, 80],
-  rows: [ // [file, node, bearing (rad, 0 = +Z ahead of the start), distance, height, yaw, layer]
-    ['peak_ridge_A', 'mtn_peak_A', 0, 268, 175, 0, 2],
-    ['peak_ridge_B', 'mtn_peak_B', 2.4, 262, 150, .6, 2], ['peak_ridge_B', 'mtn_peak_B', -2.2, 266, 140, -.8, 2],
-    ['peak_ridge_A', 'mtn_ridge_A', -.55, 228, 95, .3, 1], ['peak_ridge_B', 'mtn_ridge_B', .6, 232, 105, -.3, 1], ['peak_ridge_A', 'mtn_ridge_A', 1.5, 226, 90, 1.2, 1],
-    ['peak_ridge_B', 'mtn_ridge_B', 3.0, 230, 100, 2.4, 1], ['peak_ridge_A', 'mtn_ridge_A', -1.6, 224, 92, -1, 1],
-    ['cliff_mesa_A', 'mtn_cliff_A', -.32, 178, 62, .25, 0], ['cliff_mesa_A', 'mtn_cliff_A', .34, 184, 66, -.25, 0], ['cliff_mesa_A', 'mtn_mesa_A', -1.05, 172, 48, .5, 0],
-    ['cliff_mesa_A', 'mtn_mesa_A', 1.1, 176, 52, -.4, 0], ['cliff_mesa_A', 'mtn_cliff_A', 2.0, 180, 58, 1.6, 0], ['cliff_mesa_A', 'mtn_mesa_A', -2.6, 174, 50, -2.2, 0] ],
-  layers: [{ haze: .28, tint: [.62, .6, .7] }, { haze: .5, tint: [.58, .62, .76] }, { haze: .66, tint: [.6, .66, .8] }, { haze: .1, tint: [.56, .54, .66] }], y0: -14,
-  // (build 706, his Korajin horizon: "so much of the screen is made up of that stuff, figuring out how to build the horizon line is crucial") HORIZON:
-  // the same kit, COLOSSAL, all the way round -- a near range of dark sharp cliffs (~190 m, 75-100 m tall), a mid range of ridges (~250 m, 150-190 m),
-  // a far range of hazy peaks (~320 m, 240-290 m) -- merged per range + model (5 draws), parallax as MOUNTAINS, mist at the feet
-  hnear: [138, 195, 245, 78],   /* (build 718, his camera stays: the near + medium ranges come CLOSER and TALLER so they rise higher in the default frame) */ hrows: (() => { const r = [], J = i => Math.sin(i * 12.9898) * .5;
-    // (build 712, his: "some shorter MEDIUM ones, also unreachable, that break up the line") the MEDIUM range (layer 3): mesas + cliffs at ~105-135 m, 28-58 m
-    // tall at irregular heights + gaps, overlapping -- just past the loaded city; its tops break the fog line the tall ranges sit behind
-    for (let i = 0; i < 11; i++) { const b = i / 11 * 6.283 + .35 + J(i + 23) * .3; if (Math.abs(Math.sin(b * 2)) < .12) continue;   /* (keep the four avenue axes open: the far peaks end them) */
-      r.push(['cliff_mesa_A', i % 3 ? 'mtn_mesa_A' : 'mtn_cliff_A', b, 100 + J(i + 29) * 14, 55 + J(i + 31) * 40, i * 1.3, 3]); }
-    for (let i = 0; i < 9; i++) r.push(['cliff_mesa_A', i & 1 ? 'mtn_mesa_A' : 'mtn_cliff_A', i / 9 * 6.283 + .2 + J(i) * .25, 165 + J(i + 3) * 10, 105 + J(i + 7) * 40, i * 1.7, 0]);
-    for (let i = 0; i < 8; i++) r.push([i & 1 ? 'peak_ridge_B' : 'peak_ridge_A', i & 1 ? 'mtn_ridge_B' : 'mtn_ridge_A', i / 8 * 6.283 + .55 + J(i + 11) * .2, 250 + J(i + 5) * 12, 170 + J(i + 2) * 40, i * 2.3, 1]);
-    for (let i = 0; i < 8; i++) r.push([i & 1 ? 'peak_ridge_B' : 'peak_ridge_A', i & 1 ? 'mtn_peak_B' : 'mtn_peak_A', i / 8 * 6.283 + (i & 1 ? J(i + 17) * .2 : .05), 322 + J(i + 9) * 10, (i & 1 ? 240 : 290) + J(i + 4) * 30, i * 2.9, 2]);   /* (build 711) the even ones stand on the four AVENUE axes: each long street ends on a peak */
-    return r; })() };
-const mtnL = [0, 1, 2, 3].map(() => { const g = new THREE.Group(); scene.add(g); return g; }), MTNU = { uFog: { value: new THREE.Color() }, uNight: { value: 0 }, uEve: { value: 0 } };
-function mtnMat(map, L) { return new THREE.ShaderMaterial({ fog: false, uniforms: { ...MTNU, uMap: { value: map }, uHaze: { value: L.haze }, uFeet: { value: .45 }, uTint: { value: new THREE.Color(...L.tint) }, uY0: { value: MTN.y0 }, uH: { value: 100 } },
-  vertexShader: 'varying vec2 vU; varying vec3 vN; varying float vY; void main() { vU = uv; vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.); vY = w.y; gl_Position = projectionMatrix * viewMatrix * w; }',
-  fragmentShader: `uniform sampler2D uMap; uniform vec3 uFog, uTint; uniform float uHaze, uFeet, uNight, uEve, uY0, uH; varying vec2 vU; varying vec3 vN; varying float vY;
-    void main() { vec3 t = texture2D(uMap, vU).rgb; vec3 L = normalize(vec3(-.4, .55, -.6)); float lam = .45 + .55 * max(dot(normalize(vN), L), 0.);
-      vec3 day = t * uTint * 1.25 * lam, night = t * vec3(.16, .2, .38) * (.55 + .7 * lam), eve = t * vec3(.85, .5, .6) * lam;
-      vec3 c = mix(mix(day, eve, uEve), night, uNight);
-      float h = clamp((vY - uY0) / uH, 0., 1.), hz = clamp(uHaze + (1. - h) * uFeet, 0., .94);
-      c = mix(c, uFog, hz); gl_FragColor = vec4(c, 1.);
-      #include <colorspace_fragment>
-    }` }); }
-// (build 706) a colossal far mountain needs no 9k-tri detail: VERTEX CLUSTERING -- every corner snaps to a grid of cell m, a triangle whose corners
-// meet is dropped, the facets re-lit flat (at 190-320 m, 2.5-6 m cells read as the same silhouette); ~70-85 % fewer tris
-/* CLIFF DETAIL (frame-rate pass, his versus match heating the phone): the HORIZON ranges were ~67k tris in every view (6 merged meshes). LIGHT (default) clusters
-   the far ranges on bigger cells (near cliffs 3 -> 4 m, ridges 5 -> 9, peaks 7 -> 14) and keeps the MEDIUM range (the closest, ~100-135 m) at its 2.5 m -- coarser
-   there flattened the near cliff face: 67k -> 42k tris, same silhouettes; FULL = the cells as before. Read at load. Perf PERFORMANCE: CLIFF DETAIL (santa.cliffs) */
-const MTNCELL = { full: [3, 5, 7, 2.5], light: [4, 9, 14, 2.5] }, MTNDET = (() => { try { return localStorage.getItem('santa.cliffs') === 'full' ? 'full' : 'light'; } catch (e) { return 'light'; } })();
-setTimeout(() => { if (typeof perfRow !== 'function') return; const b = document.createElement('button'); let want = MTNDET; const lb = () => b.textContent = 'CLIFF DETAIL: ' + (want === 'light' ? 'LIGHT (far ranges coarser, 67k -> 42k tris)' : 'FULL') + (want !== MTNDET ? ' (reload to apply)' : ''); lb();
-  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); want = want === 'light' ? 'full' : 'light'; lb(); try { localStorage.setItem('santa.cliffs', want); } catch (er) {} }); perfRow('PERFORMANCE', b); }, 0);
-function mtnSimplify(g, cell) { const P = g.attributes.position.array, U = g.attributes.uv ? g.attributes.uv.array : null, op = [], ou = [], s = v => Math.round(v / cell) * cell;
-  for (let t = 0; t < P.length; t += 9) { const q = []; for (let k = 0; k < 9; k++) q.push(s(P[t + k]));
-    if ((q[0] === q[3] && q[1] === q[4] && q[2] === q[5]) || (q[0] === q[6] && q[1] === q[7] && q[2] === q[8]) || (q[3] === q[6] && q[4] === q[7] && q[5] === q[8])) continue;
-    op.push(...q); if (U) { const u = t / 9 * 6; ou.push(U[u], U[u + 1], U[u + 2], U[u + 3], U[u + 4], U[u + 5]); } }
-  // (build 712, his: "they look like boxes, not organic peaks") SMOOTH normals: every corner sharing a snapped point shares one area-weighted normal
-  const acc = new Map(), on = new Float32Array(op.length);
-  for (let t = 0; t < op.length; t += 9) { const ax = op[t + 3] - op[t], ay = op[t + 4] - op[t + 1], az = op[t + 5] - op[t + 2], bx = op[t + 6] - op[t], by = op[t + 7] - op[t + 1], bz = op[t + 8] - op[t + 2];
-    const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
-    for (let k = 0; k < 9; k += 3) { const K = op[t + k] + ',' + op[t + k + 1] + ',' + op[t + k + 2], a = acc.get(K); if (a) { a[0] += nx; a[1] += ny; a[2] += nz; } else acc.set(K, [nx, ny, nz]); } }
-  for (let v = 0; v < op.length; v += 3) { const a = acc.get(op[v] + ',' + op[v + 1] + ',' + op[v + 2]), l = Math.hypot(a[0], a[1], a[2]) || 1; on[v] = a[0] / l; on[v + 1] = a[1] / l; on[v + 2] = a[2] / l; }
-  const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(op, 3)); if (U) o.setAttribute('uv', new THREE.Float32BufferAttribute(ou, 2)); o.setAttribute('normal', new THREE.BufferAttribute(on, 3)); return o; }
-setTimeout(() => { if (BACKDROP !== 'MOUNTAINS' && BACKDROP !== 'HORIZON') return; const HZ = BACKDROP === 'HORIZON', ROWS = HZ ? MTN.hrows : MTN.rows, NEAR = HZ ? MTN.hnear : MTN.near, merge = {}; const files = {}; for (const r of ROWS) files[r[0]] = 1; // (after the module has run: gltfLoader is declared in a later part)
-  for (const f in files) gltfLoader.load(MTN.file + f + '.glb?v=' + BUILD, g => { g.scene.updateMatrixWorld(true);
-    for (const [ff, node, bear, dist, ht, yaw, li] of ROWS) { if (ff !== f) continue; const src = g.scene.getObjectByName(node); if (!src) continue; let mesh = null; src.traverse(o => { if (!mesh && o.isMesh) mesh = o; }); if (!mesh) continue;
-      const geo = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld); geo.computeBoundingBox(); const bb = geo.boundingBox, sz = bb.getSize(new THREE.Vector3());
-      /* (build 195, his: "the background is encroaching, cutting off the scene"): scaled by height alone the ridges / peaks came out 300-400 m wide, so
-         their near edges reached ~70 m from her -- inside the city. Now the WIDTH is capped so no part comes nearer than MTN.near[layer]; height kept */
-      const k = ht / sz.y, kxz = Math.min(k, 2 * Math.max(20, dist - NEAR[li]) / Math.max(sz.x, sz.z)); geo.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2); geo.scale(kxz, k, kxz); geo.computeVertexNormals();
-      const mat = mtnMat(mesh.material.map, MTN.layers[li]); mat.uniforms.uH.value = ht + 14;
-      if (HZ) { /* one mesh per range + model: bake the placement into the geometry and merge */ geo.rotateY(yaw + bear + Math.PI); geo.translate(Math.sin(bear) * dist, MTN.y0, Math.cos(bear) * dist);
-        for (const a of Object.keys(geo.attributes)) if (!['position', 'normal', 'uv'].includes(a)) geo.deleteAttribute(a); const g2 = mtnSimplify(geo.index ? geo.toNonIndexed() : geo, MTNCELL[MTNDET][li]);
-        const K = li + '|' + f, M = merge[K] || (merge[K] = { list: [], li, map: mesh.material.map, h: 0 }); M.list.push(g2); M.h = Math.max(M.h, ht); continue; }
-      const m = new THREE.Mesh(geo, mat); m.position.set(Math.sin(bear) * dist, MTN.y0, Math.cos(bear) * dist); m.rotation.y = yaw + bear + Math.PI; m.frustumCulled = false; m.renderOrder = -3; mtnL[li].add(m); }
-    if (HZ) for (const K in merge) { const M = merge[K]; if (!K.endsWith('|' + f)) continue; const mat = mtnMat(M.map, MTN.layers[M.li]); mat.uniforms.uH.value = M.h + 14;
-      mat.uniforms.uHaze.value = [.12, .32, .5, .06][M.li]; mat.uniforms.uFeet.value = M.li === 3 ? .5 : .22;   /* the medium range: darkest, its feet in the fog */   /* (build 711) dark silhouettes rising out of the low mist, not a fogged wall */
-      const m = new THREE.Mesh(mergeGeometries(M.list), mat); m.frustumCulled = false; m.renderOrder = -3; mtnL[M.li].add(m); M.list.length = 0; } },
-    undefined, e => console.warn('mountains', e)); }, 0);
 { // the MIST at each layer's feet
-  for (const [r, h, a] of BACKDROP === 'SKYLINE' ? [[196, 18, .7], [262, 26, .62], [330, 34, .55]] : BACKDROP === 'HORIZON' ? [[200, 14, .6], [248, 20, .55], [285, 26, .5]] : [[200, 34, .75], [248, 46, .7], [285, 60, .65]]) {   /* (build 711) HORIZON: a LOW mist at the ranges' feet -- the tall bands were the flat fog wall across the street's end */ const mist = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 96, 1, true), new THREE.ShaderMaterial({ side: THREE.BackSide, transparent: true, depthWrite: false, fog: false,
+  for (const [r, h, a] of [[196, 18, .7], [262, 26, .62], [330, 34, .55]]) { const mist = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 96, 1, true), new THREE.ShaderMaterial({ side: THREE.BackSide, transparent: true, depthWrite: false, fog: false,
       uniforms: { uFog: MTNU.uFog, uA: { value: a } }, vertexShader: 'varying float vY; void main() { vY = uv.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: 'uniform vec3 uFog; uniform float uA; varying float vY; void main() { gl_FragColor = vec4(uFog, pow(max(1.0 - vY, 0.0), 1.6) * uA);\n#include <colorspace_fragment>\n}' }));
-    mist.position.y = MTN.y0 + h / 2 + 2; mist.renderOrder = -2; mist.frustumCulled = false; farG.add(mist); } }
+    mist.position.y = h / 2 - 12; mist.renderOrder = -2; mist.frustumCulled = false; farG.add(mist); } }
 function farTick() {
-  farG.position.set(camera.position.x, 0, camera.position.z); cybTick(player.dtLast || .016); /* the CYBER backdrop (00c) */ try { skyLifeTick(player.dtLast || .016); } catch (e) { if (!SKYLIFE.err) { SKYLIFE.err = 1; console.warn('skylife', e); } } /* (00d, build 947) the sky life */
-  { MTNU.uFog.value.copy(scene.fog.color); MTNU.uNight.value = TIME.f; MTNU.uEve.value = TIME.e; // the mountain layers: a fixed, calm parallax
-    /* (build 222, his: "the parallax mountains are moving around, crazy looking"): they used to CHASE the camera with a lag, so they slid in after
-       START, drifted after she stopped and swung with the camera. Now each layer is pinned to the camera minus a fixed small share of where she
-       has walked (clamped, so roaming far never brings them nearer): no lag, nothing moves unless she moves, the bluffs a touch more than the peaks */
-    mtnL.forEach((g, i) => { const s = MTN.par[i], cl = MTN.parMax[i]; let ox = -camera.position.x * s, oz = -camera.position.z * s; const d = Math.hypot(ox, oz); if (d > cl) { ox *= cl / d; oz *= cl / d; }
-      g.position.set(camera.position.x + ox, 0, camera.position.z + oz); }); }
-  for (const [m, L] of farMats) { m.uniforms.uFog.value.copy(scene.fog.color);
-    if (L) m.uniforms.uCol.value.setHex(L.col[0]).lerp(_c2.setHex(L.col[1]), TIME.e).lerp(_c1.setHex(L.col[2]), TIME.f); }
-}
+  farG.position.set(camera.position.x, 0, camera.position.z); cybTick(player.dtLast || .016); /* the backdrop (00c) */
+  MTNU.uFog.value.copy(scene.fog.color); MTNU.uNight.value = TIME.f; MTNU.uEve.value = TIME.e;
+  for (const m of farMats) m.uniforms.uFog.value.copy(scene.fog.color); }
 // ---------------------------------------------------------------- SUN SHAFTS (Korajin: billboard shafts on the sun vector, never a volumetric pass):
 // a few long soft additive cards leaning from the sun's direction around him, drifting; strongest in the evening, a faint cold moonbeam at night.
 const RAYS = { n: 7, k: [.07, .16, .05] };
@@ -497,9 +372,8 @@ function timeTick(dt) {
   const dusk = new THREE.Vector3(SUN_OFF.x, SUN_OFF.y * .45, SUN_OFF.z).normalize().multiplyScalar(45);
   TIME.sunOff.copy(SUN_OFF).lerp(dusk, TIME.e).lerp(MOON_OFF, TIME.f);
   nightG.visible = TIME.f > .01; NSU.uFade.value = TIME.f; NIGHTSKY.AU.uGain.value = AUG * TIME.f; NSU.uDusk.value = TIME.e * (1 - TIME.f);
-  if (nightG.visible) { for (const m of SKYX) { if (m.userData.spin) { m.rotation.y += m.userData.spin * dt; m.rotation.x += m.userData.spin * .5 * dt; } else if (m.geometry.type === 'TorusGeometry') m.rotation.z += dt * .01; }
-    NSU.uT.value += dt; NSU.uHor.value.copy(scene.fog.color); nightG.position.copy(camera.position); nightG.rotation.y = SKY.turn;
-    for (const m of SKYX) if (m.userData.mono) { const o = SKYADD ? 0 : Math.max(0, (TIME.f - .6) / .4); m.material.opacity = o; m.children[0].material.transparent = true; m.children[0].material.opacity = o; m.visible = o > .01; } }
+  if (nightG.visible) {
+    NSU.uT.value += dt; NSU.uHor.value.copy(scene.fog.color); nightG.position.copy(camera.position); nightG.rotation.y = SKY.turn; }
   farTick(dt); raysTick(dt);
 }
 const timeEl = document.getElementById('time');
@@ -566,7 +440,7 @@ function skyLoad(file, turn) { const my = ++SKYLD.n; new THREE.TextureLoader().l
   const pm = new THREE.PMREMGenerator(renderer); const ps = pmSrc(), env = pm.fromEquirectangular(ps).texture; pm.dispose(); if (ps !== t) ps.dispose();
   try { SKY.envH = env.image && env.image.height || 0; } catch (e) {}   /* (1994) the city env's cube-UV height: the day sky's env is made at it (dskyBuild) */
   SKYLD.env = env; const wasE = scene.environment; if (!oldE || wasE === oldE) { scene.environment = env; scene.environmentIntensity = SKY.env; } if (!oldE || stage.environment === oldE) { stage.environment = env; stage.environmentIntensity = SKY.env; }
-  try { if (typeof DSKY !== 'undefined' && DSKY.neb === oldE) DSKY.neb = env; } catch (e) {} if (oldT) { try { oldT.dispose(); } catch (e) {} } if (oldE) { try { oldE.dispose(); } catch (e) {} }
+  try { if (typeof DSKY !== 'undefined' && DSKY.neb === oldE) DSKY.neb = env; } catch (e) {} if (oldT) { try { oldT.dispose(); } catch (e) {} } if (oldE) { try { oldE.dispose(); } catch (e) {} } else if (wasE && wasE !== env && stage.environment !== wasE) { try { wasE.dispose(); } catch (e) {} } /* (MEMORY) the sky light of the first moments: 6 MB nobody freed */
   let envRT = null; CTXL.envRebuild.push(() => { const pm2 = new THREE.PMREMGenerator(renderer), ps2 = pmSrc(), rt2 = pm2.fromEquirectangular(ps2), e2 = rt2.texture; pm2.dispose(); if (ps2 !== t) ps2.dispose(); const old = scene.environment; if (envRT) try { envRT.dispose(); } catch (e) {} envRT = rt2;
     if (scene.environment === old) scene.environment = e2; if (stage.environment === old || stage.environment === env) stage.environment = e2; }); /* CONTEXT RESTORE: the PMREM is a render target -- lost */
 }); }

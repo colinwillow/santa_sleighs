@@ -19,8 +19,8 @@ Sheet: `images/feedback/push/look/now-painted.jpg`. HUD proposal (picture only):
 | pink / cyan paint marks and glowing marks on walls, props, enemies | `03c_accent.js` | `ACCU.uAcOn` | one texture read per pixel | off |
 | glowing flecks, hazard bands, violet stains in the ground | `01_world.js` GROUNDFS | `GU.uGV`, new `GU.uGN` | noise per pixel | off |
 | pink pool under Santa | `04_enemies.js` HLUM | `HLUM.ground` .7 | one draw | off |
-| neon city, black hills with specks, mech, flying ships, rings, squid | `00c_backdrop.js` (HZN, TBD, cybL), `00_core.js` SKYX, `00d_skylife.js` | `HZN.on.*`, `TBD.on` | about 20 draws | off: **the snow mountains (SNP) stood behind them all the time** |
-| magenta clouds | `00c_backdrop.js` CLD, the picture itself | new `CYBU.uWarm` | none | moonlit blue-violet |
+| neon city, black hills, mech, flying ships, rings, squid, monoliths | **removed for good (Dec 24)**, see the end | | about 20 draws saved in both looks | |
+| clouds (by day and evening) | `00c_backdrop.js` CLD | the sheet is cooled to snowy white | none | the same in both looks |
 | flat grey-violet light | `00_core.js` TIME.P, written every frame by `timeTick` | `TIME.P`, `TIME.dream` | none | its own table, after the showroom's NIGHT |
 | pink / cyan gun over an open crate | `05s_hud.js` lcrHolo | new `uHa`, `uHb` | none | warm gold |
 | sci-fi supply crates | `05s_hud.js` LCR, `models/powerups/crate_1k.glb` | PROPS | 2 draws each, as before | present crates (guns), coal chests (power-ups) |
@@ -61,3 +61,27 @@ Picture: `images/feedback/push/look/road-and-present.jpg` (top now, below and ri
 - **Jump ramps:** timber with red arrows. In BOTH looks the ramp now has real texture coordinates (`05m_jumpkit.js` jkWedge): they were all 0, so its concrete was one dark pixel.
 - **The black specks in the sky** came from no merge. New streets build themselves out of falling blocks, and the blocks still waiting hung in the air, small and dark; the old black skyline hid them. Now a waiting block is not drawn, and a house gets its fairy lights when it stands (`02_mega.js`, `12zx_xlights.js`, both looks).
 - Still from the old game: the neon ship hanging over the start.
+
+## The old sky is out, in both looks (Dec 24, Colin: "these don't have anything to do with our game ... just remove them")
+- **Gone, code and files:** sky traffic (the ship over the start was a flat picture: `images/sky/traffic_atlas.webp`), the rings and other Tripo sky pieces, the neon skyline cards and mech (`images/horizon/`), the older black towers and bluffs, the squids (`00d_skylife.js`), the neon rings, light tube and monoliths of `00_core.js`, the never-loaded mountain kits, and all their options (BACKDROP, SKYLINE, HORIZON ..., TRIPO, SKY TRAFFIC, SKY LIFE, SQUIDS, CLIFF DETAIL). Saved settings with those keys do nothing now. The rest of his settings are untouched.
+- **Instead:** `00c_backdrop.js` is 156 lines instead of 717: the painted night (NSKY, `pieces/layout/roads/sky.js`) for NIGHT and DREAM in NOW and PAINTED; the snowy range (SNP, its neon foot removed) and the clouds by DAY and EVENING; the fog floor and fog wall as before.
+- **Floating block islands (SKY PADS):** a random climbing route with a bomb and power gift on the top one. Nothing else used them, so they are out too. The town itself is the same: the route was the last dice roll of a block.
+- Tested headless in the real game: both looks, dream, night, day, 95 m up. Not tested: evening, co-op, planets, a phone. Picture: `images/feedback/push/look/sky-clean.jpg` (top NOW, below PAINTED).
+
+## The ring over the plaza is a flying wreath (Dec 24)
+The black blocks with cyan and pink edges near the start were this: the arrival platform over the plaza (`05zg_ringblocks.js` on `03d_arrival.js`), not the SKY PADS above. A jump pad on the plaza throws Santa onto it, it turns, breaks and grows back, so it stays, in new colours: snow on top, fir below, red berries, warm lamps (`RBK.look`, `lamps`, `berry`, `dark`). Same blocks, same 2 draws. The options row still offers OLD (the ROBITS mesh). Picture: `images/feedback/push/look/wreath.jpg` (top NOW, below PAINTED).
+
+## What still looks like Cyanide (sweep, Dec 24)
+Sheet: `images/feedback/push/look/cyanide-left.jpg`, 18 numbers. Walked in the live game, NOW look, night, headless: the start, the plaza, the four hives, select screen, pause menu. Not walked: planets, interiors, co-op, versus, the far city.
+
+**Removed at once (plain decoration):** the neon crystals (`addCrystals` and the scatter's `crys`; the seeded roll in `02_mega.js` stays, so the town is the same) and the spiky teal grass (now `tuftGeo`, dry stalks in a clump of snow, in both looks).
+
+**On the sheet, for Colin:** 1 robot, 2 wasps, 3 flyers, 4 Kasa, 5 walker hive, 6 flyer hive, 7 neon road lines, 8 street lamps, 9 half-pipes, 10 gun beacons (done, below), 11 black blocks, 12 health / ammo / coins, 13 map frame, 14 combo numbers, 15 robot / goggles / skates buttons, 16 T+CRT button, 17 select screen backdrop and buttons, 18 pause menu.
+
+**Names only:** the options list has over a thousand rows, dozens still named after Cyanide parts (NEON BOARD, SELECT TITLE: NEON, ARRIVAL LOOK CYANIDE, HELPER ROBOT, ARM SABER ...). They are debug rows, so none were renamed.
+**Dead stubs, harmless:** `sfTick` / `SF` in `00e_cut.js`, still called by `10_update.js`.
+
+## Fairy lights round the guns, a gift on the roof (Dec 24)
+- **Guns in the city (`05k_beacon.js`):** the cyan light cone and column are gone. A ring of fairy lights on the snow (`base` shader, 15 to 24 bulbs), a soft warm beam only over the rare ones, rarity cream / green / red / gold (`GB.tierCol`, `tierCss`). `PKL.mode` FAIRY is the default; options row PICKUP LOOK still has the old ones. The column "where the sleigh waits" was one of these guns, the sleigh has none of its own. The guns themselves: NICE WEAPONS.
+- **Bot name bars (`12_bots.js`):** cream for friends, warm red for foes, energy gold. Team colours in versus (BLUE / ORANGE) stay.
+- **Gift on the roof (`12nc_roofgift.js`, `RGIFT`):** on the ridge of the chimney house, power 30 + six special bombs, back after 60 s, drops if the roof breaks. Tested headless: taken once, came back. The way up on foot was not tested, nor co-op.

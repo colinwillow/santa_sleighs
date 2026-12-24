@@ -151,4 +151,5 @@ export async function house(ctx, o) {
       if (o.smoke && !low | 0 && power > .6 && !back && (smokeT -= dt) < 0) { smokeT = .42; puff(...o.smoke, .24, 0x5a5688, .1, 3.6, .7); }
       let n = 0; for (let i = 0; i < PN; i++) { const p = puffs[i]; if (p.t < 1) { p.t += dt / p.life; p.v.multiplyScalar(Math.exp(-1.6 * dt)); if (p.life > 2.2) { p.v.x += .25 * dt; p.v.y += .5 * dt; } p.p.addScaledVector(p.v, dt); } const s = p.t >= 1 ? 0 : p.s * Math.min(1, p.t * 7) * (1 + p.t) * (1 - p.t ** 3); if (s) n = i + 1; _m.makeScale(s, s * .85, s).setPosition(p.p); pm.setMatrixAt(i, _m); } pm.count = n; pm.visible = n > 0; pm.instanceMatrix.needsUpdate = true;
       if (dirty) { pt.needsUpdate = true; dirty = false; } if (idxD) { if (idxN - live > idxN * .3) pack(); g2.index.needsUpdate = true; g2.setDrawRange(0, idxN); idxD = false; } },
+    lamp(hex) { U.uLamp.value.set(hex).multiplyScalar(1.9); },
     dispose() { pt.dispose(); g2.dispose(); L.m.dispose(); L.d.dispose(); pg.dispose(); pm.material.dispose(); pm.dispose(); } }; if (globalThis.location && /[?&]shot=1/.test(location.search)) globalThis.__house = out; return out; }

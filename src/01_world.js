@@ -1062,7 +1062,7 @@ const rebuildQ = new Map();  // structure id -> bricks still to drop, lowest fir
 const inFlight = new Set();  // keys of bricks falling right now
 const rain = [];             // { c, t }
 let recording = false, clock = 0;
-const ANCHSID = new Set(); // (build 701) structures whose cells are held where they are (a block sky pad floats: a hit takes ONE block, the rest stay)
+const ANCHSID = new Set(); // structures whose cells are held where they are: a hit takes ONE block, the rest stay
 const REB = { delay: 6, rate: 22, fall: .45, height: .3 }; /* (build 456, his: 'I can see it FROZEN in the air above where it's going to land'): no more rain from 16 m -- a brick MATERIALISES in its slot (02_mega: a cyan scan shell, it grows up out of its slot) and settles .3 m */
 
 function staticTopAt(x, z) { // top of an unbreakable box under (x, z), else 0
@@ -1078,7 +1078,7 @@ function addCell(i, j, k, color, sid, fam = 'base') {
   const M = famMesh(fam), cap = fam === 'base' ? MAXCELLS : fam.startsWith('crate') ? 3000 : 14000;
   if (cells.has(K) || M.count >= cap) return;
   const x = (i + .5) * CELL, y = (j + .5) * CELL, z = (k + .5) * CELL;
-  const anchored = j === 0 || ANCHSID.has(sid) || Math.abs(staticTopAt(x, z) - j * CELL) < 1e-3;   /* (build 701) ANCHSID: a floating structure held in the air (the block sky pads) */
+  const anchored = j === 0 || ANCHSID.has(sid) || Math.abs(staticTopAt(x, z) - j * CELL) < 1e-3;   /* (build 701) ANCHSID: a floating structure held in the air */
   const c = { i, j, k, K, idx: -1, color, sid, anchored, fam, m: M };
   cells.set(K, c); showCell(c);
   if (!structs.has(sid)) structs.set(sid, new Set());
@@ -1285,8 +1285,6 @@ function buildLevel() {
   for (const [x, z] of GOLEM_HOME) { if (quietAt(x, z)) continue; const G = addGolem(x, z, 0); G.home = [x, z]; }
   for (const L of [...LAMPS]) if (L.home) removeLamp(L);
   for (const [x, z] of LAMP_HOME) addLamp(x, z).home = 1;
-  for (const C of [...CRYSTALS]) if (C.home) removeCrystals(C);
-  for (const [x, z] of CRYSTAL_HOME) addCrystals(x, z).home = 1;
 }
 
 // ================================================================ ENDLESS WORLD
@@ -1348,7 +1346,7 @@ function unloadChunk(ch) { const g = unloadChunkG(ch); while (!g.next().done); }
    unloaded (scene.remove only): headless, 75 s at 25 m/s, +180 geometries / +34 textures over a fresh load at the stop. Now, at the end of each unload, the
    top-level objects it removed that one of those builders made give back every geometry / texture no object still in the scene uses -- and never one made at
    module load (the shared kit tables: HWG.box & co. keep their GPU copy, no re-upload churn). Perf PERFORMANCE: CHUNK FREE. */
-const CFREE = { on: (() => { try { return localStorage.getItem('santa.cfree') !== '0'; } catch (e) { return true; } })(), g0: 0, t0: 0, geo: 0, tex: 0, by: /hubMake|hiveBeaconMake|hiveWalkerMake|walkerPlinth|hiveFlyerMake|hiveBuild|skyBlocks|addJetPickup|lootDrop|hvMerge|hvRootMerge/ };
+const CFREE = { on: (() => { try { return localStorage.getItem('santa.cfree') !== '0'; } catch (e) { return true; } })(), g0: 0, t0: 0, geo: 0, tex: 0, by: /hubMake|hiveBeaconMake|hiveWalkerMake|walkerPlinth|hiveFlyerMake|hiveBuild|addJetPickup|lootDrop|hvMerge|hvRootMerge/ };
 function chunkFree(before) { const gone = []; for (const o of before) if (!o.parent && CFREE.by.test(o.userData._by || '')) gone.push(o); if (!gone.length) return;
   const G = new Set(), T = new Set(), mt = m => { for (const k of ['map', 'emissiveMap', 'normalMap', 'alphaMap', 'roughnessMap', 'metalnessMap', 'aoMap']) if (m[k] && m[k].isTexture) T.add(m[k]); };
   for (const r of gone) r.traverse(o => { if (o.isSkinnedMesh) return; if (o.geometry && o.geometry.id > CFREE.g0) G.add(o.geometry); for (const m of [].concat(o.material || [])) if (m) mt(m); });
@@ -1369,11 +1367,9 @@ function* unloadChunkG(ch) { if (typeof CHSTG !== 'undefined' && CHSTG.g && CHST
   for (const J of ch.pickups) { scene.remove(J.m); scene.remove(J.ring); try { skelFree(J.m); } catch (e) {} /* (2007) its skinned jetpack's BONE TEXTURE (an 8x8 data texture each: +36 after one run) */ const i = jetPickups.indexOf(J); if (i >= 0) jetPickups.splice(i, 1); }
   for (const m of ch.decor) { scene.remove(m); m.geometry?.dispose(); }
   if (ch.lot) glotSet(ch.lot[0], ch.lot[1], 0); // (build 332) its painted lot goes with it
-  skyUnload(ch); // (build 165)
   hiveChunkUnload(ch); /* (build 553) its hive sector (05d) */ try { jkUnload(ch); } catch (e) {} /* (1999) its jump-kit ramps (05m) */ try { qpUnload(ch); } catch (e) {} /* (2020) its vert walls (05z) */
   for (const st of ch.hw || []) { const i = STATIC.indexOf(st); if (i >= 0) STATIC.splice(i, 1); } // (build 166) the skyway colliders
   for (const L of ch.lamps || []) removeLamp(L);
-  for (const C of ch.crystals || []) removeCrystals(C);
   if (frBefore) try { chunkFree(frBefore); } catch (e) { console.warn('chunk free', e); }
   cellsDirty();
 }
@@ -1428,7 +1424,7 @@ function newSid() { const sid = nextSid++; CUR.sids.push(sid); return sid; }
 // gather on paths' scuffed borders and in dust, tufts along patch / path edges, crystals in rare clusters. Never on lots, pads, streets, blocks or
 // statics. Rebuilt only when she has moved 4 m (a few hundred hash checks), faded out by distance (22..30 m). 4 draws, no shadows, no lights.
 // Follows GROUND VARIETY ON / OFF.
-const GSCAT = { R: 30, RB: 35, step: 2, at: null, max: { peb: 740, scrap: 230, tuft: 900, crys: 200 }, n: {},
+const GSCAT = { R: 30, RB: 35, step: 2, at: null, max: { peb: 740, scrap: 230, tuft: 900 }, n: {},
   /* (build 534, his: "they just POP in... can we have them FADE in -- GROWING out of the ground... put it on a slider, or AUTO") every piece GROWS out of the ground in the vertex shader:
      a distance band (fully up inside R-9, sunk at R-1, a little overshoot on the way) + density thinning (a per-piece priority aGsP: the smallest first, the far ones before the
      near); placement reaches RB = R+5 so nothing is ever added where it shows. DENSITY: AUTO / 100 / 75 / 50 / 25 / OFF (perf panel), eased slowly -- the ground breathes.
@@ -1446,16 +1442,18 @@ function gLotAt(x, z) { const cs = 32, cx = Math.round(x / cs), cz = Math.round(
   if (!k) return 0; const lx = x - cx * cs, lz = z - cz * cs, e = Math.min(16 - Math.abs(lx), 16 - Math.abs(lz));
   if (e < 7.5) return -1;   /* the street / apron band of a generated chunk */
   return (Math.abs(lx) < GLOT.data[i + 1] / 255 * 16 + .5 && Math.abs(lz) < GLOT.data[i + 2] / 255 * 16 + .5 && k <= 2) ? -1 : k; }
+/* a clump of snow with a few dry stalks through it (Dec 24; it was a spiky teal tuft, and neon crystals stood between them) */
+function tuftGeo() { const put = (g, a, b) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); const P = g.attributes.position, C = []; for (let i = 0; i < P.count; i++) C.push(...(P.getY(i) > .3 ? b : a)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); return g; };
+  const heap = new THREE.SphereGeometry(.34, 7, 2, 0, 6.2832, 0, 1.57); heap.scale(1, .34, .8); const L = [put(heap, [.72, .82, 1.02], [.72, .82, 1.02])];
+  for (let i = 0; i < 4; i++) { const h = .3 + (i % 3) * .1, g = new THREE.ConeGeometry(.026, h, 3, 1, true); g.translate(0, h / 2, 0); g.rotateZ((i - 1.5) * .3); g.rotateY(i * 1.7); g.translate(Math.cos(i * 2.4) * .07, .06, Math.sin(i * 2.4) * .07); L.push(put(g, [1.15, .66, .3], [1.5, 1.05, .6])); }
+  const g = mergeGeometries(L); g.computeVertexNormals(); return g; }
 function gScatMk() { if (GSCAT.mk) return; GSCAT.mk = 1; const ms = [];
   const peb = new THREE.IcosahedronGeometry(1, 0); peb.scale(1, .55, 1);
   const scrap = new THREE.BoxGeometry(1, .12, .35);
-  const tuft = mergeGeometries([0, 1, 2, 3, 4].map(i => { const g = new THREE.ConeGeometry(.05, .5 + (i % 3) * .14, 3, 1); g.translate(0, .25 + (i % 3) * .07, 0); g.rotateZ((i - 2) * .22); g.rotateY(i * 1.3); g.translate(Math.cos(i * 2.4) * .08, 0, Math.sin(i * 2.4) * .08); return g.toNonIndexed(); }));
-  tuft.setAttribute('color', new THREE.BufferAttribute(new Float32Array(tuft.attributes.position.count * 3).fill(1), 3));   /* white = the colour it had; the painted tuft (12zz) brings its own */
-  const crys = new THREE.OctahedronGeometry(1, 0); crys.scale(.35, 1, .35); crys.translate(0, .6, 0);
+  const tuft = tuftGeo();
   const M = { peb: new THREE.MeshStandardMaterial({ color: 0x8a7f9e, roughness: .8, flatShading: true }),
     scrap: new THREE.MeshStandardMaterial({ color: 0x6a4a52, roughness: .55, metalness: .6, flatShading: true }),
-    tuft: new THREE.MeshStandardMaterial({ vertexColors: true, color: 0x1d4a66, emissive: new THREE.Color(.02, .12, .2), roughness: .9, flatShading: true }),
-    crys: new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }) };
+    tuft: new THREE.MeshStandardMaterial({ vertexColors: true, color: 0xffffff, roughness: .9, flatShading: true }) };
   GSCAT.M = M;
   for (const k in M) { const prev = M[k].onBeforeCompile; M[k].onBeforeCompile = function (sh, r) { if (prev) prev.call(this, sh, r); Object.assign(sh.uniforms, GSCAT.U);
       sh.vertexShader = 'attribute float aGsP; uniform vec3 uGsP; uniform float uGsR, uGsD;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -1464,12 +1462,12 @@ function gScatMk() { if (GSCAT.mk) return; GSCAT.mk = 1; const ms = [];
         float k = clamp(kd * kp, 0., 1.), ko = k * (1. + .22 * sin(3.14159 * k));   /* a little overshoot as it rises */
         transformed *= max(ko, 1e-4); transformed.y -= (1. - k) * .3; }`); };
     M[k].customProgramCacheKey = () => 'gsgrow1' + k; }
-  for (const [k, g] of [['peb', peb], ['scrap', scrap], ['tuft', tuft], ['crys', crys]]) { g.setAttribute('aGsP', new THREE.InstancedBufferAttribute(new Float32Array(GSCAT.max[k]), 1));
-    const m = new THREE.InstancedMesh(g, M[k], GSCAT.max[k]); m.count = 0; m.frustumCulled = false; m.receiveShadow = k !== 'crys'; m.name = 'gscat_' + k;
+  for (const [k, g] of [['peb', peb], ['scrap', scrap], ['tuft', tuft]]) { g.setAttribute('aGsP', new THREE.InstancedBufferAttribute(new Float32Array(GSCAT.max[k]), 1));
+    const m = new THREE.InstancedMesh(g, M[k], GSCAT.max[k]); m.count = 0; m.frustumCulled = false; m.receiveShadow = true; m.name = 'gscat_' + k;
     if (k !== 'peb') m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(GSCAT.max[k] * 3), 3);
     if (typeof wsCutPatch === 'function') wsCutPatch(M[k]); scene.add(m); GSCAT[k] = m; } }
 const _gsO = new THREE.Object3D(), _gsC = new THREE.Color();
-function gscatBuild(px, pz) { gScatMk(); const S = GSCAT, st = S.step, R = S.RB, n = { peb: 0, scrap: 0, tuft: 0, crys: 0 };
+function gscatBuild(px, pz) { gScatMk(); const S = GSCAT, st = S.step, R = S.RB, n = { peb: 0, scrap: 0, tuft: 0 };
   const put = (k, x, y, z, s, sy, ry, rx = 0, col = null, pr = .5) => { if (n[k] >= S.max[k]) return; _gsO.position.set(x, y, z); _gsO.rotation.set(rx, ry, 0); _gsO.scale.set(s, sy, s); _gsO.updateMatrix(); S[k].setMatrixAt(n[k], _gsO.matrix); if (col) S[k].setColorAt(n[k], col); S[k].geometry.attributes.aGsP.array[n[k]] = pr; n[k]++; };
   const blocked = (x, z) => gHome(x, z) || (typeof arnFloor === 'function' && arnFloor(x, z, 1) !== null) /* (05y) none on the arena's pitch */ || cells.has(key(Math.floor(x / CELL), 0, Math.floor(z / CELL))) || STATIC.some(b => b.min.y < .6 && x > b.min.x - .2 && x < b.max.x + .2 && z > b.min.z - .2 && z < b.max.z + .2)
     || STREETS.some(S2 => S2.pts.some(([sx, sz]) => Math.hypot(sx - x, sz - z) < 7));
@@ -1487,11 +1485,7 @@ function gscatBuild(px, pz) { gScatMk(); const S = GSCAT, st = S.step, R = S.RB,
     if (h4 < pScrap) { _gsC.setHSL(.95 + h1 * .1, .3, .42 + h2 * .18); const s = (.35 + h2 * .4) * fade; put('scrap', x + .6, .04, z - .4, s, s, h1 * 6.28, (h3 - .5) * .3, _gsC, .3 + .5 * h3); }
     const h5 = hash01(gx * 2.17 + gz * 0.37 + 5.5);
     if (h5 < pTuft) for (let q = 0, c = 1 + Math.floor(hash01(gx - gz + 2.2) * 3); q < c; q++) { const a = (h5 * 17 + q * 2.4) * 6.28, r = .3 + q * .4, s = (.7 + hash01(gx * 2 + q) * .7) * fade;
-      _gsC.setRGB(.55 + zone * .5, .75 - zone * .25, 1); put('tuft', x + Math.cos(a) * r, 0, z + Math.sin(a) * r, s, s * (.8 + h2 * .6), a, 0, _gsC, .15 + .6 * hash01(gx * 3 + gz + q * 5) + (q ? .2 : 0)); }
-    const cc = hash01(Math.floor(x / 10) * 13.7 + Math.floor(z / 10) * 3.1);   /* CRYSTALS: a few 10 m cells hold a cluster near their centre */
-    if (cc < .07 && lot !== 1) { const ccx = Math.floor(x / 10) * 10 + 5, ccz = Math.floor(z / 10) * 10 + 5, dc = Math.hypot(x - ccx, z - ccz);
-      if (dc < 2.4) for (let q = 0, c = 2 + Math.floor(h4 * 3); q < c; q++) { const a = (h3 * 7 + q * 1.9) * 6.28, r = q * .25, s = (.18 + hash01(gx + q * 7) * .22) * fade;
-        if (cc < .035) _gsC.setRGB(.35, 2.2, 2.8); else _gsC.setRGB(2.6, .4, 2); put('crys', x + Math.cos(a) * r, 0, z + Math.sin(a) * r, s, s * (1 + q * .25), a, (hash01(q + gx) - .5) * .5, _gsC, .1 + .4 * hash01(gx * 5 + q)); } } }
+      _gsC.setScalar(.88 + h2 * .14); put('tuft', x + Math.cos(a) * r, 0, z + Math.sin(a) * r, s, s * (.8 + h2 * .6), a, 0, _gsC, .15 + .6 * hash01(gx * 3 + gz + q * 5) + (q ? .2 : 0)); } }
   for (const k in n) { S[k].count = n[k]; S[k].instanceMatrix.needsUpdate = true; if (S[k].instanceColor) S[k].instanceColor.needsUpdate = true; S[k].geometry.attributes.aGsP.needsUpdate = true; } S.n = n; S.at = [px, pz]; }
 function gscatSync() { const on = GVAR.on && GPAINT.on; if (!GSCAT.mk && !on) return; gScatMk(); if (on) GSCAT.at = null; }
 function gscatTarget() { return !(GVAR.on && GPAINT.on) ? 0 : GSCAT.mode === 'AUTO' ? GSCAT.autoK : GSCAT.mode; }
@@ -1500,7 +1494,7 @@ function gscatShed() { if (GSCAT.mode !== 'AUTO' || GSCAT.autoK <= 0 || !(GVAR.o
 function gscatGrow() { if (GSCAT.mode === 'AUTO' && GSCAT.autoK < 1) GSCAT.autoK = Math.min(1, +(GSCAT.autoK + .25).toFixed(2)); }
 setInterval(() => { if (!GSCAT.mk || typeof player === 'undefined') return; const tg = gscatTarget(); GSCAT.den += (tg - GSCAT.den) * .06;   /* ~1.5 s to settle: the ground breathes */
   if (Math.abs(tg - GSCAT.den) < .002) GSCAT.den = tg; GSCAT.U.uGsD.value = GSCAT.den * 1.05; GSCAT.U.uGsP.value.copy(player.pos); GSCAT.U.uGsR.value = GSCAT.R;
-  const vis = GSCAT.den > .004 && ground.visible; for (const k of ['peb', 'scrap', 'tuft', 'crys']) GSCAT[k].visible = vis; if (gscatSet.lbl) gscatSet.lbl(); }, 50);
+  const vis = GSCAT.den > .004 && ground.visible; for (const k of ['peb', 'scrap', 'tuft']) GSCAT[k].visible = vis; if (gscatSet.lbl) gscatSet.lbl(); }, 50);
 function gscatSet(m) { GSCAT.mode = m; try { localStorage.setItem('santa.gscat2', String(m)); } catch (e) {} if (gscatSet.lbl) gscatSet.lbl(); }
 setTimeout(() => { const row = document.querySelector('#perf .prow'); if (!row) return; const b = document.createElement('button');
   gscatSet.lbl = () => { const t = 'GROUND SCATTER ' + (GSCAT.mode === 'AUTO' ? 'AUTO ' + Math.round(GSCAT.autoK * 100) + '%' : GSCAT.mode ? Math.round(GSCAT.mode * 100) + '%' : 'OFF'); if (b.textContent !== t) b.textContent = t; }; gscatSet.lbl();

@@ -120,6 +120,31 @@ other players see (`niceTwin`), and draws the icon in the weapon rack (`niceIcon
 - If the piece fails to load, the old launcher stays (seen in a test).
 - A new piece must be in `pieces/index.json` (`node tools/pieces_index.mjs`) before the game can load it.
 
+**Candy cane chainsaw** (the SABER's place in the melee swing: swipe left / right). Switch: PLAYER & MOVES, "CANDY CANE CHAINSAW" (`santa.nicesaw`, default ON; OFF = the saber with its old numbers). Everything is in `src/09zz_sawcane.js`, numbers in `SAW`.
+- Same clips, lock and hits as the saber (09f / 09g). Reach 3.2 (was 2.6), blade 1.66 m (was 1.2), damage 3 (was 2.2).
+- It stands where the saber stands (`ARMS.root` x `ARMS.local`); the saber's own meshes are hidden, not removed. It opens in .16 s, faster than the rule, because the swing hits early; folds after the swing and is gone.
+- `sawBusy()`: the hip guns are put away while it swings and unfold again after it (asked in `09k gatHold0` and `09w niceLongTick`).
+- `sawChew`: teeth in a block or an enemy throw splinters and sugar sparks. The blocks themselves are cut by the game's own `melSweep`.
+- Sound: the recorded drill of the Gatling, quicker, over the recorded generator (`mech_conv_loop`). No recorded chainsaw was found; a real one would be better.
+- Test: `SAW=1 ONLY=shots node pieces/weapons_nice/_tools/game.mjs <out> mg`.
+
+**Ornament launcher** (the RIFLE, `rifle`) and **candy gun** (the AUTO RIFLE, `rifle_auto`). Both in `src/09zza_rack.js`, one row each in `RACKW`. Switches: `santa.niceorn`, `santa.nicecandy`, default ON; OFF = the old rifles.
+- Ornament: hip carry, 1.4 x its showroom size (`L.size`). Four balls, then the wheel is refilled; the order is always red, green, gold, blue. The ball flies a bow that comes down where he aims (the locked target, else 11 m). What it does is the SACK's own bauble (`skLand`), so it grows with theirs, and other phones get it by the sack's own message. No scope any more.
+- Candy: both hands (pose_rifle), 1.18 x. Two barrels in turn, 6.7 mints a second, each a spinning peppermint that bursts into sugar. 24 in the gun.
+- `gunRow(GN)` (09w): a held-and-released shot fires a COPY of the gun's row. Compare guns through `gunRow`, never `GN === GUNS.x`. The nutcracker did that wrong until this build: on touch a released shot was a plain bullet.
+
+**Hook hammer** and **bell flail**. No new button: `src/09zzb_bells.js` (`BELLT`) shares the swipe left / right with the chainsaw. On the ground: saw, saw, and the third swing (the full turn, `katana_360h`) is the FLAIL with its chain run out; in the air a swipe is the HAMMER. `sawTool(m)` says which tool a swing is. Switch: `santa.nicebells`, default ON; it needs the chainsaw ON. Sizes: hammer 1.85 x, flail 1.7 x.
+- Where they land they ring: wave 3.4 m (hammer) / 4.6 m (flail), throws everybody in it; the hammer also blows a small hole (radius 1.5).
+- The old saber's hum and pink trail are off while the chainsaw is on.
+- Test: `BELLS=1 ONLY=shots node pieces/weapons_nice/_tools/game.mjs <out> mg`.
+
+**Cap pistol** (`cappistol/`, `src/09zzc_cappistol.js`, `CAPP`). Replaces the model of PISTOL, both DUAL pistols and the UZI (same gun with a roll of mints below, "CANDY POPPER"). Their hold, holster, bots' and friends' copies all clone what lies in the group `pistol`, so swapping its children is enough. Every shot is a mint; unfired for 1.1 s it loads by itself: a party cracker jumps out at the muzzle and the next shot does 3.2 x damage with a small burst. Only with pistol type CLASSIC. Switch: `santa.nicecap`, default ON. The burst is only on the shooter's own screen; the damage is synced as any bullet.
+- Test: `ONLY=shots node pieces/weapons_nice/_tools/game.mjs <out> pistol` (or `dual`).
+
+## Pick-ups (`src/09zzd_pickup.js`, `PICKW`)
+No glass, nothing floats. A gun to pick up lies FOLDED (the piece's CARRY pose, frozen once by `still()` in `_lib/rig.js`; `L.twin.ground`) in a heap of snow with seven warm bulbs: on the open present crate (the crate is the LOOK worker's, 12zz), at a beacon, or where it was dropped. In the air it still tumbles. Every gun is fitted to .7 to 1.15 m. One heap geometry for all. The power-ups in the coal chests show their own model instead of the hologram, and still hover. Switch: `santa.nicepick`, default ON; OFF = the old hologram.
+- Test: `ONLY=shots PICK=1 node pieces/weapons_nice/_tools/game.mjs <out> pistol`.
+
 ## THE UNFOLD RULE (all big arsenal guns, `docs/arsenal/`)
 One rule, so every big gun feels the same in the hand and anybody can swap to any other.
 

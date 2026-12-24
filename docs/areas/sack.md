@@ -86,3 +86,21 @@ All pieces of the brief are built. Open: wiring into the game (needs the owner o
 - Checked headless: thrown on flat street, on a jump ramp (tilts with it), against a building (bounces off, stands in front), fold, break, the 4 limit. Also: snowmen break the wall with their fists (8 to 4 in 5 s by two), decoy, turret, globe, snow bank, mine, bridge over a 4.6 m gap and up a ramp, two bites from the biter, a pick-up taken, counting with the switch off, a bot's blue bauble freezing two. NOT checked: two phones, versus against a real player, sound by ear, frame rate on a phone, the exact feel of any number.
 - Later the same night: bots threw six baubles by themselves in a street fight; the `sk` events were fed in by hand (`JAX.sack.net({ id, a, n, k, p, v, q })`) and flew, stood, broke, folded. Cost standing (LOW): 1500 to 3500 triangles, 1 to 3 draws each.
 - Open: flyers and robots do not fall for the decoy; the globe's patch of snow is a bit bright; the biter has no counterpart on the other phones.
+
+## Bigger, clearer (Dec 24, `src/12qb_sackfx.js`, sheet `images/feedback/push/sack/ingame_3.webp`)
+- `skBoom(kind, at, power)`: one clear colour AND one clear shape each. red = spiked fire star + crimson cloud, blue = ring of ice spikes taller than Santa, gold = carousel of stars, green = green cloud + a fir twice as big, silver = a man-high bell that swings while it rings, mint (mine) = red and white. Numbers in `SKFX`. Debug `JAX.boom('red', x, z)`; `JAX.SKFX.stop = .3` freezes the sack .3 s after the next burst, for a picture.
+- Clouds and bits come from the shared pool `pieces/fx/_fx/burst.js` (2 draws, none while nothing flies). New there: clouds in one colour (`RED_ BLUE_ GOLD_ GREEN_ SILVER_`), and its bounds are huge on purpose: the game's FAR CULL hid the whole pool because its group stands at the world's origin.
+- Standing things a third bigger (row `size`). The decoy has a big head and a bull's eye on a pole, the turret a fat candy-striped barrel (`SKSIGN`).
+- The decoy also draws the wind-up toys (one more person in `tsPeople`) and the tin drillers (`drillThink` with him standing there); both hurt it.
+- The wheel has two groups, THROW and BUILD (`skGrp`, or `grp` in a row). Another part adds its own thing with `skAdd(key, { name, say, img, lim, throw(p, v) {} })`; `HANDS.carrying` keeps the wheel shut.
+- North Pole beacon: among the presents to pick up; a draped, ragged patch of amber lamplight shows how far it heals (`PBCIR` in 12qa).
+
+
+## Four more things (src/12qc_sackmore.js)
+Present bomb, ornament cluster, wreath net, snowman kit: pieces in `pieces/sack/`, rows added to `SKK`, all numbers in the rows, own icon files `images/ui/sack_{pbomb,cluster,net,guard}.webp`.
+- **pbomb**: turns to the nearest enemy, three punches (cone, 3 damage, throws them back), then the box blows up (`skBoom('gift')`).
+- **cluster**: spits 12 small baubles, each its own small coloured bang (`api.onpop`), 2 damage in 1.7 m.
+- **net**: holds whoever is under it in the first .4 s until it folds (6 s). Uses `skFz` like the ice; `skNt` keeps the ice mark off. A player caught by a hostile one is held 2.5 s.
+- **guard**: a bodyguard with an ice shield and a gold star over his hat (so he is not taken for an enemy), 25 s or 16 hits, stays by his owner, punches what comes near.
+Checked in the game headless: each one opens, hurts or holds, and goes away; pictures in `images/feedback/push/sack/ingame_4.webp` (last pictures: look PAINTED), models in `four_more.webp`.
+Not checked: a real phone, sound by ear, two phones, frame rate. Triangles HIGH 8.6k to 12.8k (over the 8k guide), LOW 2.5k to 4k (snowman over the 3k guide).
