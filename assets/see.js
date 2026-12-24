@@ -14,5 +14,5 @@ export function see(A, o) {
   A.walls = o.walls; A.see = (cam, who, rest) => {
     A.root.updateWorldMatrix(true, false); inv.copy(A.root.matrixWorld).invert(); c.copy(cam).applyMatrix4(inv); p.copy(who || cam).applyMatrix4(inv); const b = o.in, m = was ? .12 : 0, here = p.x > b[0] - m && p.x < b[1] + m && p.z > b[2] - m && p.z < b[3] + m && p.y > b[4] - .3 && p.y < b[5]; let ch = false;
     for (const w of W) { const off = here && w.test(w.off); if (off !== w.off) { w.off = off; ch = true; } } if (ch || kept.size) hide(new Set(W.flatMap(w => w.off ? w.L : [])), kept);
-    if (here !== was) { was = here; hide(here && rest ? new Set(rest) : none, street); o.enter?.(here); } if (here) o.look?.(c, p); return here; };
+    if (here ? rest : street.size) hide(here ? new Set(rest) : none, street); if (here !== was) { was = here; o.enter?.(here); } if (here) o.look?.(c, p); return here; };
 }
