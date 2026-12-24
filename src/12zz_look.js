@@ -23,16 +23,10 @@ function pntList() { const L = [], S = STREETM, P = PNT, put = (o, k, v) => { if
   vec(RDU.uRdE.value, P.edge); vec(RDU.uRdD.value, P.dash); vec(RDU.uRdT.value, P.tint); vec(RDU.uRdG.value, P.pool);
   for (const w in S) for (const [k, c] of [['lip', P.lip], ['edge', P.edge], ['dash', P.dash], ['zebra', P.zebra], ['tubeP', P.tubeA], ['tubeC', P.tubeB]]) if (S[w][k]) vec(S[w][k].color, c);
   if (LCR.holo) { vec(LCR.holo.uniforms.uHa.value, P.holoA); vec(LCR.holo.uniforms.uHb.value, P.holoB); }
-  if (GSCAT.M) { L.push([GSCAT.M.tuft.color, 'vec', [1, 1, 1]], [GSCAT.M.tuft.emissive, 'vec', [0, 0, 0]], [GSCAT.tuft, 'geometry', PNT.tuftG || (PNT.tuftG = pntTuft())], [GSCAT.M.crys.color, 'vec', [.3, .34, .5]]); }
   /* the jump ramps: boards with red arrows */
   if (JK.mat && PNT.wood) { put(JK.mat, 'map', PNT.wood); vec(JK.mat.color, [1, .86, .78]); vec(JK.haz.color, [.5, .035, .03]); }
   if (SNOWU.p) { L.push([SNOWU.p, 'arr', P.snow.slice(0, 4)], [SNOWU.c, 'arr', P.snow.slice(4)]); }
   return L; }
-/* a clump of snow with a few dry stalks through it, as many triangles as the spiky one */
-function pntTuft() { const put = (g, a, b) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); const P = g.attributes.position, C = []; for (let i = 0; i < P.count; i++) C.push(...(P.getY(i) > .3 ? b : a)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); return g; };
-  const heap = new THREE.SphereGeometry(.34, 7, 2, 0, 6.2832, 0, 1.57); heap.scale(1, .34, .8); const L = [put(heap, [1.6, 1.34, 1.05], [1.6, 1.34, 1.05])];   /* the scatter tints every tuft blue: these numbers take that back */
-  for (let i = 0; i < 4; i++) { const h = .3 + (i % 3) * .1, g = new THREE.ConeGeometry(.026, h, 3, 1, true); g.translate(0, h / 2, 0); g.rotateZ((i - 1.5) * .3); g.rotateY(i * 1.7); g.translate(Math.cos(i * 2.4) * .07, .06, Math.sin(i * 2.4) * .07); L.push(put(g, [2.6, 1.45, .42], [2.9, 1.9, .8])); }
-  const g = mergeGeometries(L); g.computeVertexNormals(); g.setAttribute('aGsP', GSCAT.tuft.geometry.attributes.aGsP); return g; }
 const pntGet = (o, k) => k === 'vec' ? o.toArray() : k === 'arr' ? Array.from(o) : o[k];
 const pntPut = (o, k, v) => { if (k === 'vec') o.fromArray(v); else if (k === 'arr') o.set(v); else o[k] = v; };
 function pntSet(on, save) { if (on !== PNT.on) {

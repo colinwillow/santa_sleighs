@@ -67,3 +67,16 @@ Picture: `images/feedback/push/look/road-and-present.jpg` (top now, below and ri
 - **Instead:** `00c_backdrop.js` is 156 lines instead of 717: the painted night (NSKY, `pieces/layout/roads/sky.js`) for NIGHT and DREAM in NOW and PAINTED; the snowy range (SNP, its neon foot removed) and the clouds by DAY and EVENING; the fog floor and fog wall as before.
 - **Floating block islands (SKY PADS):** a random climbing route with a bomb and power gift on the top one. Nothing else used them, so they are out too. The town itself is the same: the route was the last dice roll of a block.
 - Tested headless in the real game: both looks, dream, night, day, 95 m up. Not tested: evening, co-op, planets, a phone. Picture: `images/feedback/push/look/sky-clean.jpg` (top NOW, below PAINTED).
+
+## The ring over the plaza is a flying wreath (Dec 24)
+The black blocks with cyan and pink edges near the start were this: the arrival platform over the plaza (`05zg_ringblocks.js` on `03d_arrival.js`), not the SKY PADS above. A jump pad on the plaza throws Santa onto it, it turns, breaks and grows back, so it stays, in new colours: snow on top, fir below, red berries, warm lamps (`RBK.look`, `lamps`, `berry`, `dark`). Same blocks, same 2 draws. The options row still offers OLD (the ROBITS mesh). Picture: `images/feedback/push/look/wreath.jpg` (top NOW, below PAINTED).
+
+## What still looks like Cyanide (sweep, Dec 24)
+Sheet: `images/feedback/push/look/cyanide-left.jpg`, 18 numbers. Walked in the live game, NOW look, night, headless: the start, the plaza, the four hives, select screen, pause menu. Not walked: planets, interiors, co-op, versus, the far city.
+
+**Removed at once (plain decoration):** the neon crystals (`addCrystals` and the scatter's `crys`; the seeded roll in `02_mega.js` stays, so the town is the same) and the spiky teal grass (now `tuftGeo`, dry stalks in a clump of snow, in both looks).
+
+**On the sheet, for Colin:** 1 robot, 2 wasps, 3 flyers, 4 Kasa, 5 walker hive, 6 flyer hive, 7 neon road lines, 8 street lamps, 9 half-pipes, 10 gun beacons (`05k`), 11 black blocks, 12 health / ammo / coins, 13 map frame, 14 combo numbers, 15 robot / goggles / skates buttons, 16 T+CRT button, 17 select screen backdrop and buttons, 18 pause menu.
+
+**Names only:** the options list has over a thousand rows, dozens still named after Cyanide parts (NEON BOARD, SELECT TITLE: NEON, ARRIVAL LOOK CYANIDE, HELPER ROBOT, ARM SABER ...). They are debug rows, so none were renamed.
+**Dead stubs, harmless:** `sfTick` / `SF` in `00e_cut.js`, still called by `10_update.js`.

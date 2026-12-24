@@ -1,0 +1,52 @@
+// ================================================================ THE ORNAMENT LAUNCHER and THE CANDY GUN (pieces/weapons_nice/ornament, shotgun; docs/areas/weapons_nice.md "In the game")
+// ORNAMENT LAUNCHER = the RIFLE's place (weapon 'rifle'), carried at the hip: a little boot kicks a glass ball out of a wheel of four, always in the same order: red bangs, green stands a fir tree up,
+//   gold dazzles, blue freezes (12q_sack does what the ball does: skLand). It lobs, so there is no scope on it. CANDY GUN = the AUTO RIFLE's place (weapon 'rifle_auto'), held in both hands:
+//   two cane barrels in turn spit spinning peppermints that burst into sugar. Switches: PLAYER & MOVES (santa.niceorn, santa.nicecandy), default ON; OFF = the old rifles with their old numbers.
+const RACKW = {
+  orn: { key: 'rifle', id: 'ornament', ls: 'santa.niceorn', name: 'ORNAMENT', ammo: 'BAUBLES', icon: 'orn', label: 'ORNAMENT LAUNCHER', off: 'the sniper rifle', size: 1.4, hip: true, cap: 4, len: 2.1, eq: 'eq_heavy',
+    gun: { cd: .72, dmg: 2, speed: 22, spread: 0, kick: .9, assistK: .8, life: 3 }, r: .17, grav: 14, far: 24, near: 11 },
+  candy: { key: 'rifle_auto', id: 'shotgun', ls: 'santa.nicecandy', name: 'CANDY GUN', ammo: 'MINTS', icon: 'candy', label: 'CANDY GUN', off: 'the auto rifle', size: 1.18, hip: false, cap: 24, len: 2, eq: 'eq_rifle',
+    gun: { cd: .15, dmg: 1.05, speed: 46, spread: .03, vol: .5, kick: .5, assistK: .6, life: .9 }, r: .15 } };
+const RACKB = { balls: [], mints: [], geo: null, mat: null, pool: [], n: { balls: 0, lands: 0, mints: 0, bursts: 0 }, kinds: ['red', 'green', 'gold', 'blue'] };
+const _rkV = new THREE.Vector3(), _rkD = new THREE.Vector3();
+for (const k in RACKW) { const R = RACKW[k]; R.on = (() => { try { return localStorage.getItem(R.ls) !== '0'; } catch (e) { return true; } })(); R.L = niceLong(R.key, R.id, on => rackUse(R, on)); R.L.fold = true; R.L.hip = R.hip; R.L.size = R.size; }
+const rackOn = R => R.on && R.L.on && !!R.L.twin;
+/* the numbers, names and pictures of the slot; the old ones are kept for OFF */
+function rackUse(R, on) { const g = R.key; if (!R.old) R.old = { gun: { ...GUNS[g] }, cap: AR.cap[g], len: AR.len[g], name: GB.gunName[g], ammo: AMMO_NAME[g], eq: EQSND[g] }; const O = R.old; for (const k in GUNS[g]) delete GUNS[g][k]; Object.assign(GUNS[g], O.gun, on ? R.gun : {});
+  AR.cap[g] = on ? R.cap : O.cap; AR.len[g] = on ? R.len : O.len; AR.mag[g] = undefined; GB.gunName[g] = on ? R.name : O.name; AMMO_NAME[g] = on ? R.ammo : O.ammo; EQSND[g] = on ? R.eq : O.eq; niceIcon(g, on ? R.icon : ''); if (on && g === 'rifle_auto' && !RACKB.geo) rackMint(); if (on && g === 'rifle') for (const k of RACKB.kinds) try { skReady(k); } catch (e) {} }
+/* a peppermint: a fat disc, eight twisted stripes, lit in its colours */
+function rackMint() { const g = new THREE.CylinderGeometry(1, 1, .5, 24, 1).toNonIndexed(), p = g.attributes.position, n = g.attributes.normal, c = new Float32Array(p.count * 3), a = new THREE.Color(0xfff3ea), b = new THREE.Color(0xe0202e), q = new THREE.Color();
+  for (let i = 0; i < p.count; i += 3) { const x = p.getX(i) + p.getX(i + 1) + p.getX(i + 2), z = p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2), s = Math.floor((Math.atan2(z, x) / 6.2832 + 1) * 8 + .01) & 1; for (let j = i; j < i + 3; j++) q.copy(s ? b : a).multiplyScalar(Math.abs(n.getY(j)) > .5 ? 1.15 : .75).toArray(c, j * 3); }
+  g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.rotateX(Math.PI / 2 - .5); RACKB.geo = g; RACKB.mat = new THREE.MeshBasicMaterial({ vertexColors: true }); try { const w = new THREE.Mesh(g, RACKB.mat); w.scale.setScalar(.01); w.position.y = -60; scene.add(w); } catch (e) {} }
+/* THE BALL: thrown in a bow that comes down where he aimed */
+function ornFired(U) { const R = RACKW.orn, k = RACKB.kinds[R.L.piece.shot()], d = _rkD.copy(U.v).normalize(); scene.remove(U.m); RACKB.n.balls++; (GAT.aimD || (GAT.aimD = new THREE.Vector3())).copy(d); GAT.aimT = performance.now();
+  let far = R.near; try { if (XH.tgtC && !aimGone(XH.tgtC)) far = XH.tgtC.pt().distanceTo(U.o); } catch (e) {} const v = U.v.clone(); v.y += R.grav * Math.min(far, R.far) / v.length() * .5; rackBall(k, U.o, v, U.dmg, true); sfxSet('imp_wood', .45, .9, 1.05); sfxSet('whoosh', .35, 1.1, 1.25); haptic(16); }
+function rackBall(k, o, v, dmg, mine) { let S = null; try { S = SKGEO.get(k); if (!S) skReady(k); } catch (e) {} const m = new THREE.Mesh(S ? S.g : bulGeo, S ? S.mat : bulMat), s = S ? RACKW.orn.r / S.r : 2; m.scale.setScalar(s); m.castShadow = true; m.position.copy(o); scene.add(m); RACKB.balls.push({ k, m, p: o.clone(), v, dmg, mine, t: 0, w: rand(6, 11) }); }
+function ornLand(B, hit) { RACKB.n.lands++; if (!B.mine) return; const at = B.p.clone(), g = groundUnder(at.x, at.z, at.y + .4); at.y = B.k === 'red' ? Math.max(g, at.y - .25) : g; if (B.k !== 'red' && hit !== 'ground') { _rkD.copy(B.v).setY(0).normalize(); at.addScaledVector(_rkD, -.45); }
+  if (typeof skLand !== 'function') { explode(at, 1.8, .8, 1); return; } const yaw = Math.atan2(B.v.x, B.v.z); skLand(B.k, at, yaw, ++SACK.seq, SACK.mine); try { skSend({ a: 'l', n: SACK.seq, k: B.k, p: skR(at), q: yaw }); } catch (e) {} }
+/* THE MINT bursts into sugar where the round ends */
+function mintBurst(p, v) { RACKB.n.bursts++; for (let i = 0; i < 3; i++) spawnDebris(p.x, p.y, p.z, rand(-4, 4) - v.x * .05, rand(2, 6), rand(-4, 4) - v.z * .05, i & 1 ? 0xe32a3a : 0xfff1e4, rand(.06, .13), rand(.7, 1.2), 16); for (let i = 0; i < 2; i++) puff(p.clone(), new THREE.Vector3(rand(-2, 2), rand(0, 2), rand(-2, 2)), rand(.25, .4), .12, .5, 0xffffff, 0xffc4cc, false, .8, 4); }
+function rackTick(dt) { const G = RACKW.orn.grav; for (let i = RACKB.balls.length - 1; i >= 0; i--) { const B = RACKB.balls[i]; B.t += dt; const n = Math.max(1, Math.ceil(B.v.length() * dt / .2)), h = dt / n; let end = B.t > 3;
+    for (let s = 0; s < n && !end; s++) { B.v.y -= G * h; B.p.addScaledVector(B.v, h); const dir = _rkV.copy(B.v).normalize().clone(); let hit = B.p.y - .1 < groundUnder(B.p.x, B.p.z, B.p.y + .4) ? 'ground' : B.mine ? bulletHit(B.p, dir, B.dmg) : solidAt(B.p); if (hit) { ornLand(B, hit); end = true; } }
+    B.m.position.copy(B.p); B.m.rotation.x += B.w * dt; B.m.rotation.y += dt * 4; if (end) { scene.remove(B.m); RACKB.balls.splice(i, 1); } }
+  for (let i = RACKB.mints.length - 1; i >= 0; i--) { const M = RACKB.mints[i], live = M.U.m.parent && bullets.includes(M.U); if (live) { M.U.m.rotateY(dt * 26); M.p.copy(M.U.m.position); continue; } if (M.U.age < (M.U.life || 1) - .02) mintBurst(M.p, M.U.v); RACKB.mints.splice(i, 1); } }
+function mintSkin(U) { U.m.geometry = RACKB.geo; U.m.material = RACKB.mat; U.m.scale.setScalar(RACKW.candy.r); }
+setTimeout(() => {
+  const err = (w, e) => { if (!RACKB.err) { RACKB.err = 1; console.warn('[nice rack] ' + w, e); } }, go = (R, on) => R.L.use(on).catch(e => { err('the old ' + R.key + ' instead', e); R.on = false; });
+  /* the old guns come from a file: wait for them, so OFF has something to go back to */
+  for (const k in RACKW) { const R = RACKW[k]; if (!R.on) continue; const t0 = performance.now(), w = setInterval(() => { if (LONG[R.key] || performance.now() - t0 > 60000) { clearInterval(w); if (R.on) go(R, true); } }, 250); }
+  const mine = GN => { const g = gunRow(GN); if (g === GUNS.rifle && rackOn(RACKW.orn)) return RACKW.orn; if (g === GUNS.rifle_auto && rackOn(RACKW.candy)) return RACKW.candy; return null; };
+  gsynFire = (f => function (GN) { const R = mine(GN); if (!R) return f.apply(this, arguments); if (R === RACKW.candy) { sfxSet('imp_wood', .4, 1.3, 1.5); sfxSet('shot', .3, 1.05, 1.2); } return true; })(gsynFire);
+  fireBullet = (f => function (from, dir, GN) { const R = BOT.shooter || (typeof JETV !== 'undefined' && JETV.shooting) ? null : mine(GN); if (!R || !R.L.twin.root.visible) return f.apply(this, arguments); const n = bullets.length, r = f.call(this, from, dir, GUNS[R.key]);
+    try { for (const U of bullets.slice(n)) { U.dmg = GN.dmg; if (R === RACKW.orn) { bullets.splice(bullets.indexOf(U), 1); ornFired(U); } else { mintSkin(U); R.L.piece.shot(); RACKB.mints.push({ U, p: U.m.position.clone() }); RACKB.n.mints++; } } } catch (e) { err('shot', e); } return r; })(fireBullet);
+  safeMuzzle = (f => function (m) { const r = f.apply(this, arguments); for (const k in RACKW) { const R = RACKW[k]; if (weapon() === R.key && rackOn(R) && R.L.twin.root.visible) { R.L.twin.pts.muzzle.getWorldPosition(m); return m; } } return r; })(safeMuzzle);
+  updateBullets = (f => function (dt) { const r = f.apply(this, arguments); if (RACKB.balls.length || RACKB.mints.length) try { rackTick(Math.min(.1, dt)); } catch (e) { err('flight', e); for (const B of RACKB.balls) scene.remove(B.m); RACKB.balls.length = RACKB.mints.length = 0; } return r; })(updateBullets);
+  /* it lobs: nothing to look through */
+  scopeGun = (f => function () { return rackOn(RACKW.orn) ? false : f.apply(this, arguments); })(scopeGun);
+  /* a friend's shots: his ball flies the same bow (what it does comes as the sack's own message), his mints spin */
+  netGhostShot = (f => function (P, m) { const n = NGB.length, r = f.apply(this, arguments); try { if (m.g === 'rifle' && RACKW.orn.on) { for (const U of NGB.splice(n)) { scene.remove(U.m); const v = U.v.clone(); v.y += RACKW.orn.grav * RACKW.orn.near / v.length() * .5; rackBall(RACKB.kinds[P.ornK = ((P.ornK === undefined ? -1 : P.ornK) + 1) % 4], U.m.position, v, 0, false); } } else if (m.g === 'rifle_auto' && RACKB.geo && RACKW.candy.on) for (let i = n; i < NGB.length; i++) mintSkin(NGB[i]); } catch (e) { err('ghost', e); } return r; })(netGhostShot);
+  wlblName = (f => function () { for (const k in RACKW) if (weapon() === RACKW[k].key && rackOn(RACKW[k]) && !(typeof JETV !== 'undefined' && JETV.ride)) return RACKW[k].name; return f.apply(this, arguments); })(wlblName);
+  if (NGAT.on) WLBL.N.mg = 'MINIGUN';
+  if (window.JAX) window.JAX.rack = { RACKW, RACKB, rel: q => { RF.shotQ = q; }, now: () => clock };
+  if (typeof perfRow !== 'function') return; for (const k in RACKW) { const R = RACKW[k], b = document.createElement('button'), l = () => b.textContent = R.label + ': ' + (R.on ? 'ON' : 'OFF (' + R.off + ')'); l();
+    b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); R.on = !R.on; try { localStorage.setItem(R.ls, R.on ? '1' : '0'); } catch (er) {} go(R, R.on); l(); }); perfRow('PLAYER & MOVES', b); } }, 0);

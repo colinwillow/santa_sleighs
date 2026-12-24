@@ -35,8 +35,8 @@ setTimeout(() => {
   /* the old shotgun is made when the rifle's file has come: wait for it, so OFF has something to go back to */
   if (NUT.on) { const t0 = performance.now(), w = setInterval(() => { if (LONG.shotgun || performance.now() - t0 > 60000) { clearInterval(w); if (NUT.on) go(true); } }, 250); }
   sgShot = (f => function (U, GN) { return nutOn() ? undefined : f.apply(this, arguments); })(sgShot);
-  gsynFire = (f => function (GN) { return GN === GUNS.shotgun && nutOn() ? false : f.apply(this, arguments); })(gsynFire);
-  fireBullet = (f => function (from, dir, GN) { if (GN !== GUNS.shotgun || !nutOn() || !NUT.L.twin.root.visible) return f.apply(this, arguments); const n = bullets.length, r = f.apply(this, arguments); try { for (const U of bullets.splice(n)) nutFired(U); } catch (e) { err('shot', e); } return r; })(fireBullet);
+  gsynFire = (f => function (GN) { return gunRow(GN) === GUNS.shotgun && nutOn() ? false : f.apply(this, arguments); })(gsynFire);
+  fireBullet = (f => function (from, dir, GN) { if (gunRow(GN) !== GUNS.shotgun || BOT.shooter || !nutOn() || !NUT.L.twin.root.visible) return f.apply(this, arguments); const n = bullets.length, r = f.call(this, from, dir, GUNS.shotgun); try { for (const U of bullets.splice(n)) { U.dmg = GN.dmg; nutFired(U); } } catch (e) { err('shot', e); } return r; })(fireBullet);
   safeMuzzle = (f => function (m) { const r = f.apply(this, arguments); if (nutOn() && weapon() === 'shotgun' && NUT.L.twin.root.visible) { NUT.L.twin.pts.muzzle.getWorldPosition(m); return m; } return r; })(safeMuzzle);
   updateBullets = (f => function (dt) { const r = f.apply(this, arguments); if (NUT.list.length) try { nutTick(Math.min(.1, dt)); } catch (e) { err('walnut', e); for (const B of NUT.list) nutGone(B); NUT.list.length = 0; } return r; })(updateBullets);
   /* a friend's walnut */

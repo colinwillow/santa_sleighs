@@ -76,6 +76,8 @@
 09y_nutcracker
 09z_organ
 09zz_sawcane
+09zza_rack
+09zzb_bells
 10_update
 10b_weather
 10c_goggles
