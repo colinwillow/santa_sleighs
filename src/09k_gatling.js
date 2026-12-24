@@ -164,8 +164,7 @@ setTimeout(() => {
   /* (b176) ONLINE: a remote Santa's Gatling is his gear #9 (11 netGear); its barrels spin on the puppet while that player fires (the pose stream's f flag) */
   if (typeof netDraw === 'function') netDraw = (f => function (dt, now) { const r = f.apply(this, arguments); try { for (const id in NET.peers) { const P = NET.peers[id], C = P.gear && P.gear[9]; if (!C || !C.o.visible) continue;
       niceNetShow(C.o); if (C.bar === undefined) C.bar = C.o.getObjectByName('barrels') || null; if (!C.bar) continue; P.gatW = (P.gatW || 0) + ((P.f ? GATLING.barrelRPS * 6.283 : 0) - (P.gatW || 0)) * (1 - Math.exp(-(P.f ? 4 : 1.2) * dt)); C.bar.rotation.x += P.gatW * dt; } } catch (e) {} return r; })(netDraw);
-  /* the nice gun has its own flash, and its rounds land in snow, paper and splinters instead of brown chips */
-  if (typeof mgFlash === 'function') mgFlash = (f => function () { if (NGAT.on && NGAT.piece && gatHoldOn()) return; return f.apply(this, arguments); })(mgFlash);
+  /* its rounds land in snow, paper and splinters instead of brown chips */
   if (typeof impactFx === 'function') impactFx = (f => function (p) { const r = f.apply(this, arguments); try { if (NGAT.on && NGAT.piece && bullets.some(U => U.gat && U.m.position === p)) { const t = performance.now() / 1000; if (t - NGAT.fT > NGAT.fxGap) { NGAT.fT = t; NGAT.piece.impact(p); } } } catch (e) {} return r; })(impactFx);
   /* another player's Santa shoots presents too */
   if (typeof netGhostShot === 'function') netGhostShot = (f => function (P, m) { const n = NGB.length, r = f.apply(this, arguments); try { if (NGAT.on && NGAT.piece && m.g === 'mg' && P.c === 'santa' && NGB.length > n) { const b = NGB[NGB.length - 1].m, R = NGAT.piece.rounds; b.geometry = R.geo[NGAT.n++ % 2]; b.material = R.mat; b.scale.setScalar(NGAT.round); } } catch (e) {} return r; })(netGhostShot);

@@ -32,7 +32,7 @@ function cvFlowCut(P) { return !P.grounded || P.slideT > 0 || P.rollT > 0 || P.f
   (typeof BIKE !== 'undefined' && BIKE.ride) || (typeof selecting !== 'undefined' && selecting); }
 // one probe pass: the nearest face in 8 directions at waist height, its height at him, and (a full wall) the nearest vertical edge
 function cvProbe(P) { const x = P.pos.x, y = P.pos.y, z = P.pos.z, A = COVER; A.near3.length = 0;
-  for (const b of STATIC) if (b.max.x > x - 3 && b.min.x < x + 3 && b.max.z > z - 3 && b.min.z < z + 3 && b.max.y > y && b.min.y < y + 2.6) A.near3.push(b);
+  for (const b of sgBox(x - 3, z - 3, x + 3, z + 3)) if (b.max.x > x - 3 && b.min.x < x + 3 && b.max.z > z - 3 && b.min.z < z + 3 && b.max.y > y && b.min.y < y + 2.6) A.near3.push(b);
   let bd = 9, bx = 0, bz = 0; const wy = y + .55, RL = A.near + (A.kind ? A.stay : 0), R = Math.max(RL, MAG.on && MAG.coolT <= 0 ? MAG.range : 0);   /* a wall edge is looked for out to the magnet's range */   /* hysteresis: once in, it holds a little further out */
   for (let a = 0; a < 8; a++) { const dx = Math.sin(a * Math.PI / 4), dz = Math.cos(a * Math.PI / 4);
     for (let t = .1; t <= R + .05 && t < bd; t += .05) if (cvSolid(x + dx * t, wy, z + dz * t)) { bd = t; bx = dx; bz = dz; break; } }

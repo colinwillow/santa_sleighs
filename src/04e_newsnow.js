@@ -6,9 +6,9 @@
 //     where the damage is applied (the owner), once.
 //   * G.snow stays set (the rescue kids, the lights, the self-light ask for it); G.snow.ns marks the new body. 04d's wrappers still run round it.
 //   * his shove has a tell now: he rears up first and the brain's shove is held back until his arms land.
-// Tunables: NSNOW. Perf ENEMIES & BOTS: NEW SNOWMEN ON / OFF (santa.newsnow). OFF or a failed load = the 04d snowman.
+// Tunables: NSNOW. Perf ENEMIES & BOTS: NEW SNOWMEN ON / OFF (santa.newsnow2, OFF by default since Dec 24). OFF or a failed load = the 04d snowman.
 const NSNOW = {
-  on: (() => { try { return localStorage.getItem('santa.newsnow') !== '0'; } catch (e) { return true; } })(),
+  on: (() => { try { return localStorage.getItem('santa.newsnow2') === '1'; } catch (e) { return false; } })(),   /* OFF: his own snowman monster (04d) is the one you meet */
   file: './pieces/enemies_big/snowman/index.js', mod: null, fx: null, err: '',
   hp: 3,                                                                       /* the old one had GOLEM.hp = 2: one pistol hit per ball, two to the head */
   vol: { 3: [.62, 2.2, 1.15], 2: [.6, 1.65, .9], 1: [.5, .85, .4] },           /* r, h, cy per life stage: what bullets, blades and aim assist see */
@@ -80,4 +80,4 @@ setTimeout(() => {
   if (NSNOW.on) nsLoad();
   if (window.JAX) window.JAX.newsnow = { NSNOW, NSLIVE, NSDEAD, swap: on => { NSNOW.on = on; if (on && !NSNOW.mod) nsLoad(); else nsSwap(); }, list: () => golems.filter(G => G.alive && G.snow && G.snow.ns), add: (x, z) => addGolem(x, z, 0), hurt: (...a) => hurtGolem(...a), at: p => bulletHit(...p) };
   if (typeof perfRow !== 'function') return; const b = document.createElement('button'), l = () => b.textContent = 'NEW SNOWMEN: ' + (NSNOW.on ? 'ON' : 'OFF'); l();
-  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); try { localStorage.setItem('santa.newsnow', NSNOW.on ? '0' : '1'); } catch (er) {} NSNOW.err = ''; window.JAX.newsnow.swap(!NSNOW.on); l(); }); perfRow('ENEMIES & BOTS', b); }, 0);
+  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); try { localStorage.setItem('santa.newsnow2', NSNOW.on ? '0' : '1'); } catch (er) {} NSNOW.err = ''; window.JAX.newsnow.swap(!NSNOW.on); l(); }); perfRow('ENEMIES & BOTS', b); }, 0);

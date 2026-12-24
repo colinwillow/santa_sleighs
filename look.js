@@ -251,6 +251,9 @@ function postQuad(R) {
    its native size and only the WORLD renders at hiK of it; HER layer (KL.heroLayer: her root, every gun / arm / fx on her) is drawn at full size into her
    own target over the world's depth (upsampled, so walls in front still hide her), merged, and the bloom + grade + warps run on the merged image (so the
    post applies to her exactly as to the world). */
+/* the scene drawn AGAIN in the same frame (his layer, the see-through things over him, the ink's mask): nothing has moved since the first draw, so three does not
+   walk the whole scene (5000 things, hidden ones too) working out every place anew */
+function drawAgain(R, S, cam) { const a = S.matrixWorldAutoUpdate; S.matrixWorldAutoUpdate = false; try { R.render(S, cam); } finally { S.matrixWorldAutoUpdate = a; } }
 function hiPass(R, S, cam, q, W, H, hf, ms) { const k = KL.hiK, Wl = Math.max(1, Math.round(W * k)), Hl = Math.max(1, Math.round(H * k)), L = KL.heroLayer;
   const mk = (w, h, depth, dt) => { const t = new THREE.WebGLRenderTarget(w, h, { type: hf ? THREE.HalfFloatType : THREE.UnsignedByteType, depthBuffer: depth, stencilBuffer: depth }); if (dt) { t.depthTexture = new THREE.DepthTexture(w, h); t.depthTexture.format = THREE.DepthStencilFormat; t.depthTexture.type = THREE.UnsignedInt248Type; } return t; };
   if (!q.wr || q.wr.width !== Wl || q.wr.height !== Hl) { if (q.wr) { q.wr.depthTexture && q.wr.depthTexture.dispose(); q.wr.dispose(); } q.wr = mk(Wl, Hl, true, true); }
@@ -278,13 +281,13 @@ function hiPass(R, S, cam, q, W, H, hf, ms) { const k = KL.hiK, Wl = Math.max(1,
     R.setRenderTarget(q.hr); R.setClearColor(0x000000, 0); R.clear(true, true, true);            /* 2. her target: clear, then the world's depth upsampled in */
     if (hb && !(KL.boxDbg & 1)) hbOn(q.hr, bx(W, H));
     q.dz.uniforms.tZ.value = q.wr.depthTexture; q.me.material = q.dz; R.render(q.s, q.cam);
-    cam.layers.set(L); R.autoClear = false; S.background = null; R.shadowMap.autoUpdate = false; R.render(S, cam);   /* 3. her, full res, depth-tested against it */
+    cam.layers.set(L); R.autoClear = false; S.background = null; R.shadowMap.autoUpdate = false; drawAgain(R, S, cam);   /* 3. her, full res, depth-tested against it */
     if (hb) { hbOff(q.hr); R.setRenderTarget(q.hr); }
     if (fx) { R.setRenderTarget(q.tr); R.autoClear = ac; R.setClearColor(0x000000, 0); R.clear(true, true, true); const r = hb && !(KL.boxDbg & 2) ? bx(Wl, Hl) : null; if (r) hbOn(q.tr, r);
       q.zm.uniforms.tZ.value = q.wr.depthTexture; q.zm.uniforms.tZh.value = q.hr.depthTexture; q.me.material = q.zm; R.render(q.s, q.cam);
       if (r) { q.tr.viewport.set(r[0], r[1], r[2], r[3]); R.setRenderTarget(q.tr); const V = cam.view, en = !!(V && V.enabled), b = en ? { ...V } : { fullWidth: 1, fullHeight: 1, offsetX: 0, offsetY: 0, width: 1, height: 1 }; vo = en ? { ...V } : 1;   /* inside the view window already set (the play lens shift) */
         cam.view = { enabled: true, fullWidth: b.fullWidth, fullHeight: b.fullHeight, offsetX: b.offsetX + r[0] / Wl * b.width, offsetY: b.offsetY + (Hl - r[1] - r[3]) / Hl * b.height, width: r[2] / Wl * b.width, height: r[3] / Hl * b.height }; cam.updateProjectionMatrix(); }
-      cam.layers.set(KL.fxLayer); R.autoClear = false; if (KL.fxPre) KL.fxPre(); try { R.render(S, cam); } finally { if (KL.fxPost) KL.fxPost(); } }   /* (1758) fxPre: additive fx add colour but no ALPHA here (alpha = cover: it dimmed her behind a glow) */   /* 3b. the transparent fx in front of her, low res */
+      cam.layers.set(KL.fxLayer); R.autoClear = false; if (KL.fxPre) KL.fxPre(); try { drawAgain(R, S, cam); } finally { if (KL.fxPost) KL.fxPost(); } }   /* (1758) fxPre: additive fx add colour but no ALPHA here (alpha = cover: it dimmed her behind a glow) */   /* 3b. the transparent fx in front of her, low res */
   } finally { cam.layers.mask = mask; R.autoClear = ac; S.background = bg; R.shadowMap.autoUpdate = sau; R.setClearColor(cc, ca); if (vo) { if (vo === 1) { cam.view.enabled = false; } else cam.view = vo; cam.updateProjectionMatrix(); } if (hb) { hbOff(q.hr); if (q.tr) hbOff(q.tr); } }
   q.mg.uniforms.tW.value = q.wr.texture; q.mg.uniforms.tH.value = q.hr.texture; q.mg.uniforms.uT.value = fx ? 1 : 0; q.mg.uniforms.tT.value = fx ? q.tr.texture : q.wr.texture; q.me.material = q.mg;
   /* 4. merged: only his box. The rest of the screen is the world as it is, and the grade + the bloom read that straight from its own target (uHb) */
@@ -322,7 +325,7 @@ function inkMask(R, S, cam, q, W, H, hi) { const L = INKFX.L;
   const zA = hi ? q.wr && q.wr.depthTexture : q.rt.depthTexture, zB = hi ? q.hr && q.hr.depthTexture : zA; if (!zA) { q.fmOn = false; return; }
   const mask = cam.layers.mask, ac = R.autoClear, bg = S.background, sau = R.shadowMap.autoUpdate, cc = R.getClearColor(new THREE.Color()), ca = R.getClearAlpha(), fog = S.fog;
   try { R.setRenderTarget(q.fm); R.setClearColor(0x000000, 0); R.clear(true, true, false); q.idz.uniforms.tZ.value = zA; q.idz.uniforms.tZh.value = zB; q.me.material = q.idz; R.render(q.s, q.cam);
-    cam.layers.set(L); R.autoClear = false; S.background = null; R.shadowMap.autoUpdate = false; R.render(S, cam); q.fmOn = true; }
+    cam.layers.set(L); R.autoClear = false; S.background = null; R.shadowMap.autoUpdate = false; drawAgain(R, S, cam); q.fmOn = true; }
   finally { cam.layers.mask = mask; R.autoClear = ac; S.background = bg; R.shadowMap.autoUpdate = sau; R.setClearColor(cc, ca); S.fog = fog; } }
 function fltPass(R, q, F, prevT, W, H) { if (!q.fl) q.fl = fltMat(); const m = q.fl, U = m.uniforms; U.tC.value = q.ft.texture; U.uLo.value.set(W, H); U.uPx.value = F.px; U.uOff.value.set(F.off ? F.off[0] : 0, F.off ? F.off[1] : 0);
   q.me.material = m; R.setRenderTarget(prevT); R.render(q.s, q.cam); }

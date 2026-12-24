@@ -14,6 +14,10 @@ import { NIGHTSKY, nightSkyBuild } from './nightsky.js?v=324';
 import { cbox, kitMats, kitBuild, kitTick, irisHatch } from './kit.js?v=64';
 import { ORB_KINDS, makeOrb, tickOrb, updateFX, plasmaBlast, fireworkStar, clusterPop, vortexPull, vortexBlast } from './fx_orbs.js?v=64';
 import { buildSlice, SLICE } from './slice_arch.js?v=s220';
+/* ---- OUR WORLD (Colin, Dec 24: "It's a completely different game"): the world is LAYOUT's snowy street (12pa0_home). The old city is not built, loaded or run. ?city=1 = the old city, for us only,
+   until everything of ours has moved out of it; then its code goes. The ?sb= test rooms still need it */
+const HOMEW = !/[?&](city=1|sb=|zone=)/.test(location.search);
+if (HOMEW) SLICE.spawn.splice(0, 3, -100, 0, 0);
 // ---- (the memory hunt, Colin Dec 6: "the game had RESET when I came back" = iOS dropping the tab; play held ~459 MB of GPU textures) FX SHEET MEMORY: every
 // effect flipbook (sparks, fire, the jet sprays, images/fx + textures/fx) is uploaded WITHOUT mipmaps (a sprite is never minified enough to need them: -25 %),
 // and the ones that are small on screen (sparks, fire, the jet boot / pack sprays) at HALF size. Applied as each loads (after the loader's own callback, so
@@ -91,7 +95,7 @@ const NET = { url: 'wss://robits-server.onrender.com', prefix: 'SS-', hz: 15, de
 const SLOW = { t: 0, k: .3 }; /* (12b) the death's slow-motion beat: real seconds left + the time scale -- read by 10's loop */
 const BOT = { n: 0, match: null, list: [], bul: [], diff: 'medium', youTeam: 0, youK: 0, youD: 0, shooter: null, lastBy: null, lastByT: 0, err: '' };
 // SANTA SLAYS v2: built on the Cyanide engine (colinwillow/jax build 2111); Santa's builds start at 100.
-const BUILD = 353;
+const BUILD = 366;
 /* (2010, Colin for footage: "every page needs a new tap before audio plays ... if he does tap, the tap makes his hero JUMP") FIRST TAP UNLOCK ONLY: while
    this page's audio has never run, the FIRST gesture (touch / pointer / mouse / key) ONLY unlocks audio: it resumes the AudioContext inside the gesture and
    is swallowed whole (down, moves, up and the synthesised mouse / click, until 400 ms after the last finger lifts) before any game handler sees it -- no jump,

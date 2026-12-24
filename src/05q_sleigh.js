@@ -365,7 +365,8 @@ function jvBombs(dt) { const J = JETV; J.bombT -= dt;
       b.live = false; b.sitT = typeof DELIVER !== 'undefined' ? DELIVER.sitT : 20; p.y = floorBelow(p.x, p.z, p.y + 1) + .19; b.m.rotation.set(0, b.m.rotation.y, 0); J.sat = (J.sat || 0) + 1; continue; }
     if (hit) { b.live = false; b.m.visible = false; J.booms++; if (J.ride || J.pos.distanceTo(player.pos) < JV.bombR + 2) player.grace = Math.max(player.grace || 0, .15); try { explode(p.clone(), JV.bombR, JV.bombP, 1, false, 'boom'); } catch (e) {} slbBoom(p, b);   /* (her own bomb: her damage grace, not NET.noHurt -- that one turns ALL the damage off) */ try { netBoom(p.clone(), JV.bombR, JV.bombP, 'boom'); } catch (e) {} shk('misc', .25); } }
   if (!J.mark) { J.mark = new THREE.Mesh(new THREE.RingGeometry(.7, .9, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd36a, toneMapped: false, transparent: true, opacity: .7, depthWrite: false })); J.mark.renderOrder = 8; scene.add(J.mark); }
-  J.mark.visible = false; if (!J.ride || flipMountActive() || J.onGround) return; { const nk = slbNext(); J.mark.material.color.setHex(nk === 'gift' ? 0xff4a5a : nk === 'milk' ? 0xfff6e8 : 0xffd36a); }
+  if (!J.ride || flipMountActive() || J.onGround) { J.mark.visible = false; J.markN = 0; return; } J.markN = (J.markN || 0) + 1; if (J.markN % 3 !== 1) { J.mark.position.x += J.vel.x * dt; J.mark.position.z += J.vel.z * dt; return; }   /* (speed) worked out every third frame, carried along between */
+  J.mark.visible = false; { const nk = slbNext(); J.mark.material.color.setHex(nk === 'gift' ? 0xff4a5a : nk === 'milk' ? 0xfff6e8 : 0xffd36a); }
   jvDropPt(_jvA); _jvC.copy(J.vel).add(_jvB.set(0, -2, 0));   /* where a bomb dropped now would land */
   for (let i = 0; i < 80; i++) { _jvC.y -= 18 * .04; _jvA.addScaledVector(_jvC, .04); const g = floorBelow(_jvA.x, _jvA.z, _jvA.y + 1); if (_jvA.y <= g + .15 || solidAt(_jvA)) { J.mark.position.set(_jvA.x, Math.max(g, _jvA.y - .1) + .06, _jvA.z); J.mark.visible = true; break; } } }
 function slbGiftSet(on) { SLBOMB.gift = !!on; try { sfxSet('ui', .35, on ? 1.3 : 1, on ? 1.4 : 1.1); } catch (e) {} const c = slbChip(); c.innerHTML = SLBOMB.gift ? SLICON.gift : SLICON.bomb; c.classList.toggle('gift', SLBOMB.gift); c.setAttribute('aria-label', SLBOMB.gift ? 'dropping presents' : 'dropping bombs'); }
@@ -387,8 +388,10 @@ addEventListener('keydown', e => { if (JETV.ride && JV.bombOn && e.code === 'Key
 function jvAimPt(out) { const J = JETV; if (JV.ctl3 < 2) return out.copy(J.pos).add(_jvA.set(Math.sin(J.yaw) * 60, .4, Math.cos(J.yaw) * 60)); jvCamDir(_jvD);
   const o = _jvO.set(J.pos.x, J.pos.y + (JV.camH * jvCs()) * 1.1, J.pos.z);   /* (his: "sometimes it's just not hitting them") the point the reticle is ON: the camera's centre line marched into the world (blocks, the street) */
   const hitAt = p => solidAt(p) || p.y <= floorBelow(p.x, p.z, p.y + .5) + .05; let t0 = 2, hit = 0;
-  for (let t = 2; t < 150; t += t < 30 ? .5 : 1.5) { out.copy(o).addScaledVector(_jvD, t); if (hitAt(out)) { hit = t; break; } t0 = t; }
-  if (hit) { let a = t0, b = hit; for (let i = 0; i < 7; i++) { const m = (a + b) / 2; out.copy(o).addScaledVector(_jvD, m); if (hitAt(out)) b = m; else a = m; } hit = b; }   /* (Dec 8: "the bullets aren't really going right where it is") the surface to ~1 cm, not the march's 0.5 / 1.5 m step */
+  /* (speed, Dec 24) the walk through the world every third frame (every second while firing); between, the same distance along the view as it is now */
+  J.aimN = (J.aimN || 0) + 1; const full = J.aimRay == null || J.aimN % (J.inp && J.inp.fire ? 2 : 3) === 0; if (!full) hit = J.aimRay;
+  if (full) for (let t = 2; t < 150; t += t < 30 ? .5 : 1.5) { out.copy(o).addScaledVector(_jvD, t); if (hitAt(out)) { hit = t; break; } t0 = t; }
+  if (full && hit) { let a = t0, b = hit; for (let i = 0; i < 7; i++) { const m = (a + b) / 2; out.copy(o).addScaledVector(_jvD, m); if (hitAt(out)) b = m; else a = m; } hit = b; } J.aimRay = hit;   /* (Dec 8: "the bullets aren't really going right where it is") the surface to ~1 cm, not the march's 0.5 / 1.5 m step */
   const ob = jvLineObj(o, _jvD, hit || JV.retFar); if (ob) { J.aimHit = ob.t; J.aimObj = ob; return out.copy(o).addScaledVector(_jvD, ob.t); } J.aimObj = null;   /* a barrel / lamp / robot ON the line: the reticle sits on IT */
   J.aimHit = hit; return out.copy(o).addScaledVector(_jvD, hit || JV.retFar); }
 /* the shootables (09 aimCands: robots, bots, barrels, props, objectives) + the street lamps (01 SLAMP) near a line: [{ p, r, ref, tier }] */
@@ -541,7 +544,7 @@ function jetPost0(cam, P, dt) { const J = JETV; if (!J.root || selecting || !J.o
 /* B's camera: orbits on the drag (yaw + pitch); the screen centre ray runs through a point over the craft along the camera's look, so the reticle = the missiles' line */
 function jvCamB(cam, dt) { const J = JETV, d = jvCamDir(_jvD), piv = _jvO.set(J.pos.x, J.pos.y + (JV.camH * jvCs()) * 1.1, J.pos.z), want = _jvB.copy(piv).addScaledVector(d, -((JV.camD * jvCs()) + J.speed * .06) * (J.padAimK || 1));   /* (2086) LT AIM: the camera comes in */
   { const fl = floorBelow(want.x, want.z, want.y + 1); if (want.y < fl + .8) want.y = fl + .8; }
-  { const dl = want.distanceTo(piv), st = Math.ceil(dl / .35); let k = 1; for (let i = 1; i <= st; i++) if (solidAt(_jvA.lerpVectors(piv, want, i / st))) { k = Math.max(.15, (i - 1.5) / st); break; } if (k < 1) want.lerpVectors(piv, want, k); }
+  { const dl = want.distanceTo(piv), st = Math.ceil(dl / .35); let k = 1; J.camN = (J.camN || 0) + 1; if (J.camN % 2 && !J.camSnap && J.camClr != null) k = J.camClr; else { for (let i = 1; i <= st; i++) if (solidAt(_jvA.lerpVectors(piv, want, i / st))) { k = Math.max(.15, (i - 1.5) / st); break; } J.camClr = k; } if (k < 1) want.lerpVectors(piv, want, k); }
   if (J.camSnap) { J.cp.copy(want); J.camSnap = false; } else J.cp.lerp(want, 1 - Math.exp(-JV.camK * 2 * dt)); cam.position.copy(J.cp); cam.lookAt(_jvA.copy(piv).addScaledVector(d, 25));
   const f = JV.fov + 6 * Math.min(1, J.speed / JV.vF); if (Math.abs(cam.fov - f) > .1) { cam.fov += (f - cam.fov) * Math.min(1, 4 * dt); cam.updateProjectionMatrix(); } }
 // ---- perf (BIKE section: vehicles)

@@ -35,7 +35,7 @@ let jkH = null; /* (1999) the JUMP KIT's ramp surface (05m jkRampH), set when th
 function groundUnder(x, z, y) { // highest solid top at or below y (static boxes + ground)
   if (GF.local) return gravFloor(x, z, y); // (build 226) in her local frame: the top under her along her own down
   let top = ugFloor(x, z, y); /* (958) the street plane -- or, over a manhole / below the street, the tunnel floor (01b) */
-  for (const b of STATIC) if (!b.jk && x > b.min.x && x < b.max.x && z > b.min.z && z < b.max.z && b.max.y <= y + .3) top = Math.max(top, b.max.y);   /* (1999) a ramp's walking steps: its exact slope below instead */
+  for (const b of sgAt(x, z)) if (!b.jk && x > b.min.x && x < b.max.x && z > b.min.z && z < b.max.z && b.max.y <= y + .3) top = Math.max(top, b.max.y);   /* (1999) a ramp's walking steps: its exact slope below instead */
   if (jkH) { const h = jkH(x, z); if (h !== null && h <= y + .3 && h > top) top = h; }
   
   top = Math.max(top, bkGroundAt(x, z, y)); /* (05m) the bike track's surface (?sb=bike) */
@@ -50,7 +50,7 @@ function fxoGrid() { const c = FXO.c, M = FXO.m; M.clear(); FXO.big.length = 0;
   for (const b of STATIC) { if (b.jk) continue; const i0 = Math.floor(b.min.x / c), i1 = Math.floor(b.max.x / c), k0 = Math.floor(b.min.z / c), k1 = Math.floor(b.max.z / c);
     if ((i1 - i0 + 1) * (k1 - k0 + 1) > 48) { FXO.big.push(b); continue; } for (let i = i0; i <= i1; i++) for (let k = k0; k <= k1; k++) { const K = i * 73856093 ^ k * 19349663; let L = M.get(K); if (!L) M.set(K, L = []); L.push(b); } }
   FXO.n = STATIC.length; FXO.t = performance.now(); }
-function groundUnderFx(x, z, y) { if (!FXO.on || GF.local) return groundUnder(x, z, y); if (STATIC.length !== FXO.n || performance.now() - FXO.t > 500) fxoGrid(); FXO.hit++;
+function groundUnderFx(x, z, y) { if (!FXO.on || GF.local || SGRID.on) return groundUnder(x, z, y);   /* (01_world NEAR BOXES does this for everybody, exactly) */ if (STATIC.length !== FXO.n || performance.now() - FXO.t > 500) fxoGrid(); FXO.hit++;
   let top = ugFloor(x, z, y); const L = FXO.m.get(Math.floor(x / FXO.c) * 73856093 ^ Math.floor(z / FXO.c) * 19349663), y3 = y + .3;
   if (L) for (const b of L) if (x > b.min.x && x < b.max.x && z > b.min.z && z < b.max.z && b.max.y <= y3 && b.max.y > top) top = b.max.y;
   for (const b of FXO.big) if (x > b.min.x && x < b.max.x && z > b.min.z && z < b.max.z && b.max.y <= y3 && b.max.y > top) top = b.max.y;

@@ -1,5 +1,12 @@
 # PIECES IN THE LIVE GAME
 
+## OUR WORLD (read first)
+The game starts on LAYOUT's suburb street, and that street is the world (`src/12paa_home.js`). The old city is not built, loaded or simulated (`HOMEW` in 00_core, default ON). `?city=1` still opens it, for developers only, until its code is deleted.
+- **A spot in the world: `WORLDSPOT(id, { r })`** gives `{ x, y, z, yaw, r }` or null, on clear snow, street trees removed. Ids and numbers: table `HOMESPOTS` (arch, sleigh, fire, cutter, house1-3, chim1-3, camp1-3, free1-6). Never write old-city coordinates.
+- **Which piece is he in: `plcHere()`**: the place behind the arch, else the street. Use it instead of `PLC.cur` unless you mean only places.
+- Outside the street the land is `hmLand(x, z)`, a snow mesh that follows him.
+- **What a frame costs: `node tools/perf.mjs`** (`--top` lists the dearest functions). It measures only our script, drawing off. Compare builds with it; it says nothing about fps on a phone.
+
 How a piece from `pieces/` gets into `src/`. Two parts do it: `src/12p_pieces.js` (loader, enemies) and `src/12pa_places.js` (places). Both load after `12o_shake`. Bring your own piece as your own new part after these two, or as one row in a table here.
 
 ## The loader: `PCS`

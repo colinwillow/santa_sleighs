@@ -173,7 +173,7 @@ function crashFx(x, y, z, ux, uz, big) { const now = performance.now(); if (now 
 function crashSmashFoot(P, dt) { if (!CRASH.on || !(P.mel || P.swingT < SWING.dur || P.slideT > 0)) return; const hs = Math.hypot(P.vel.x, P.vel.z), m = crashMass(); if (hs * Math.sqrt(m) < CRASH.vSmash) return; const ux = P.vel.x / hs, uz = P.vel.z / hs, ahead = hs * dt + .6;
   const hx = P.pos.x + ux * ahead, hz = P.pos.z + uz * ahead; if (!solidAt(new THREE.Vector3(hx, P.pos.y + 1, hz))) return; const n = crashLine(P.pos.x + ux * .3, P.pos.y, P.pos.z + uz * .3, ux, uz, ahead + 1.2, P.vel.x, P.vel.z);
   if (n) { CRASH.smash++; crashFx(hx, P.pos.y, hz, ux, uz, true); const k = Math.max(.75, 1 - n * .008 / m); P.vel.x *= k; P.vel.z *= k; } }
-function crashStaticAt(x0, y0, z0, x1, y1, z1) { for (const b of STATIC) if (!b.jk && b.max.x > x0 && b.min.x < x1 && b.max.y > y0 && b.min.y < y1 && b.max.z > z0 && b.min.z < z1) return true; return false; }
+function crashStaticAt(x0, y0, z0, x1, y1, z1) { for (const b of sgBox(x0, z0, x1, z1)) if (!b.jk && b.max.x > x0 && b.min.x < x1 && b.max.y > y0 && b.min.y < y1 && b.max.z > z0 && b.min.z < z1) return true; return false; }
 setTimeout(() => { if (window.JAX) { window.JAX.CRASH = CRASH; CRASH.dbg = { cells, key, CELL }; } if (typeof perfRow !== 'function') return; const b = document.createElement('button'), l = () => b.textContent = 'CRASH INTO BUILDINGS: ' + (CRASH.on ? 'ON (over ' + CRASH.v + ' m/s a hit breaks a hole; a melee / slide over ' + CRASH.vSmash + ' smashes through: ' + CRASH.hits + ' hits, ' + CRASH.smash + ' smashes)' : 'OFF (a wall just stops her)'); l(); setInterval(l, 3000);
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); CRASH.on = !CRASH.on; l(); try { localStorage.setItem('santa.crash2', CRASH.on ? '1' : '0'); } catch (er) {} }); perfRow('PLAYER & MOVES', b); }, 0);
 function slamCarveEnd() { const t0 = performance.now(); if (SLB.sids.size) { collapse(new Set(SLB.sids)); SLB.sids.clear(); } SLB.colT = 0; SLB.endMs = performance.now() - t0; }
@@ -234,7 +234,7 @@ function pickHit(sweep) {
   n += voxMelee(c, SWING.radius + .25, gravDir(P.swingDir.clone()), 12); /* (build 252) the pick digs the voxel sandbox (02b) */
   for (const b of barrels) if (b.alive && b.fuse < 0 && Math.hypot(b.pos.x - c.x, b.pos.z - c.z) < .9) b.fuse = .5; // whack a barrel: run!
   for (const G of golems) if (G.alive && Math.hypot(G.pos.x - c.x, G.pos.z - c.z) < 1.2 && Math.abs(G.pos.y + .6 - c.y) < 1.2) { hurtGolem(G, 1, gravDir(P.swingDir.clone())); n++; }
-  let hard = false; for (const b of STATIC) if (c.x > b.min.x - .3 && c.x < b.max.x + .3 && c.y > b.min.y && c.y < b.max.y + .3 && c.z > b.min.z - .3 && c.z < b.max.z + .3) hard = true;
+  let hard = false; for (const b of sgBox(c.x - .3, c.z - .3, c.x + .3, c.z + .3)) if (c.x > b.min.x - .3 && c.x < b.max.x + .3 && c.y > b.min.y && c.y < b.max.y + .3 && c.z > b.min.z - .3 && c.z < b.max.z + .3) hard = true;
   if (n || hard) {
     for (let q = 0; q < 8; q++) puff(c, new THREE.Vector3(rand(-3, 3), rand(1, 4), rand(-3, 3)), rand(.15, .3), .1, .03, facH(0xffffd0), facH(0xffa040), true, 1, 1, -10);
     puff(c, new THREE.Vector3(0, .5, 0), .8, .3, 1, facH(0xbdb3a3), facH(0x8a8174), false, .6, 2);
@@ -494,7 +494,7 @@ function swordGlow(dt) { const on = pick.visible && swordParts.visible && !selec
   // sparks shed off a fast blade
   if (onS && sp > 10 && Math.random() < .6) { const u = rand(.3, 1); spark(_sbB.clone().lerp(_sbT, u), new THREE.Vector3(rand(-1, 1), rand(-.5, 1.5), rand(-1, 1)), rand(.2, .35), rand(.12, .22), Math.floor(rand(0, 4)), facH(cosC('melee', [1.8, .6, 1.5])), { drag: 3 }); }
   // the hum + the swing VWOOM
-  if (AC) { if (!saberHum) { const lp = AC.createBiquadFilter(), g = AC.createGain(); lp.type = 'lowpass'; lp.frequency.value = 420; g.gain.value = 0; lp.connect(g);
+  if (AC && (onS || saberHum)) { if (!saberHum) { const lp = AC.createBiquadFilter(), g = AC.createGain(); lp.type = 'lowpass'; lp.frequency.value = 420; g.gain.value = 0; lp.connect(g);
       const src = sndLoop('loop_hum', lp); if (src) { g.connect(OUT()); saberHum = { src, lp, g }; } } /* (build 331) a recorded hum loop (was two detuned saws); none until it decodes */
     const t = AC.currentTime, k = clamp(SWORDM.sp / 22, 0, 1);
     if (saberHum) { saberHum.g.gain.setTargetAtTime(onS ? SABER.hum * 2.2 * (1 + k * 2.2) : 0, t, .05); saberHum.lp.frequency.setTargetAtTime(420 + k * 1600, t, .04);
@@ -827,7 +827,7 @@ function addJetPickup(x, z) {
   const ring = new THREE.Mesh(new THREE.RingGeometry(.55, .7, 32), padMat); ring.rotation.x = -Math.PI / 2; ring.position.set(x, y + .04, z); ring.visible = false; /* (build 372, his: no glow discs under pickups) */
   const J = { m, ring, y, t: 0, taken: -1 }; jetPickups.push(J); if (CUR) CUR.pickups.push(J);
 }
-for (const [x, z] of [[3, -2], [-14, 27], [20, 0], [24, 26]]) addJetPickup(x, z);
+if (!HOMEW) for (const [x, z] of [[3, -2], [-14, 27], [20, 0], [24, 26]]) addJetPickup(x, z);
 function updateJet(dt) {
   const P = player; JETPK.pickPulse.value = .85 + .3 * Math.sin(clock * 2.6);
   for (const J of jetPickups) {
@@ -860,7 +860,7 @@ const _noz = new THREE.Vector3();
 // swelling while it fires, with a whoosh on ignition.
 let jetSnd = null;
 function jetSound(on, dt) { if (!AC) return;
-  if (!jetSnd) { const bp = AC.createBiquadFilter(); bp.type = 'lowpass'; bp.frequency.value = 700; const g = AC.createGain(); g.gain.value = 0; bp.connect(g);
+  if (!jetSnd) { if (!on) return; const bp = AC.createBiquadFilter(); bp.type = 'lowpass'; bp.frequency.value = 700; const g = AC.createGain(); g.gain.value = 0; bp.connect(g);
     const src = sndLoop('loop_jet', bp); if (!src) return; g.connect(OUT()); jetSnd = { g, bp, src }; } /* (build 331) a recorded motor-roar loop (was filtered noise + a saw); none until it decodes */
   const t = AC.currentTime; jetSnd.g.gain.setTargetAtTime(on ? .8 : 0, t, on ? .04 : .12); jetSnd.bp.frequency.setTargetAtTime(on ? 2600 + Math.random() * 600 : 600, t, .05); jetSnd.src.playbackRate.setTargetAtTime(on ? 1 + Math.random() * .06 : .8, t, .05);
   if (on && !jetSnd.was) sfxSet('whoosh', .5, .7, .8); jetSnd.was = on; }
@@ -1242,7 +1242,7 @@ for (const m of [laserCore, laserHalo, laserDot]) { m.visible = false; m.frustum
 const _gp = new THREE.Vector3(), _gd = new THREE.Vector3(), _lp = new THREE.Vector3();
 function laserTouch(p) { // the first thing a laser point is inside: blocks, solid boxes, golems, barrels, the ground (no side effects)
   if (p.y <= 0 || cellAt(p.x, p.y, p.z) || craneAt(p)) return true;
-  for (const b of STATIC) if (p.x > b.min.x && p.x < b.max.x && p.y > b.min.y && p.y < b.max.y && p.z > b.min.z && p.z < b.max.z) return true;
+  for (const b of sgAt(p.x, p.z)) if (p.x > b.min.x && p.x < b.max.x && p.y > b.min.y && p.y < b.max.y && p.z > b.min.z && p.z < b.max.z) return true;
   for (const G of golems) if (G.alive && Math.hypot(p.x - G.pos.x, p.z - G.pos.z) < (G.r || .5) && p.y > G.pos.y && p.y < G.pos.y + (G.h || 1.5)) return true;
   for (const b of barrels) if (b.alive && Math.hypot(p.x - b.pos.x, p.z - b.pos.z) < .45 && Math.abs(p.y - b.pos.y) < .6) return true;
   return false;
@@ -1388,7 +1388,7 @@ function wSolid(p) { const l = GF.local; GF.local = false; try {
   if (GF.orb) { for (const b of GF.orb.bodies) if (orbDist(b, p) < 0) return true; } /* (build 6xx) the orbit cubes: their real ROUNDED shape (their STATIC boxes are skipped below) */
   else if (GF.kind === 'cube') { const c = GF.cube.c, h = GF.cube.h; if (Math.abs(p.x - c.x) < h && Math.abs(p.y - c.y) < h && Math.abs(p.z - c.z) < h) return true; }
   if ((GF.kind === 'flat' || (GF.orb && GF.orb.own === 'world')) && p.y <= 0 && !ugAir(p.x, p.y, p.z)) return true; if (cellAt(p.x, p.y, p.z)) return true;
-  for (const b of STATIC) if (!(GF.orb && b.czI !== undefined) && p.x > b.min.x && p.x < b.max.x && p.y > b.min.y && p.y < b.max.y && p.z > b.min.z && p.z < b.max.z) return true; return false; } finally { GF.local = l; } }
+  for (const b of sgAt(p.x, p.z)) if (!(GF.orb && b.czI !== undefined) && p.x > b.min.x && p.x < b.max.x && p.y > b.min.y && p.y < b.max.y && p.z > b.min.z && p.z < b.max.z) return true; return false; } finally { GF.local = l; } }
 const _ls = new THREE.Vector3();
 function losClear(a, b) { const d = a.distanceTo(b) - ASSIST.near; for (let t = .3; t < d; t += ASSIST.step) { _ls.copy(b).sub(a).normalize().multiplyScalar(t).add(a); if (wSolid(_ls)) return false; } return true; }
 function rayHitD(a, dir, maxD) { for (let t = .3; t < maxD; t += ASSIST.step) { _ls.copy(a).addScaledVector(dir, t); if (wSolid(_ls)) return t; } return Infinity; }
@@ -1834,14 +1834,14 @@ function gripCurl(dt, title) { if (title !== !!tposeOn()) return; /* one writer 
     if (!held && cands.length && now - (S.look || 0) > 250) { S.look = now; for (const c of cands) { T = near(c[0]); if (T) { held = c; break; } } } /* a newly held thing: looked for 4x a second, on its triangles */
     if (held) { const key = charId + held[1] + held[0].uuid; held[0].updateWorldMatrix(true, false); _fgM.copy(b.hand.matrixWorld).invert().multiply(held[0].matrixWorld); const rp = new THREE.Vector3(), rq = new THREE.Quaternion(); _fgM.decompose(rp, rq, _fgP);
       const moved = !S.relP || rp.distanceTo(S.relP) * b.hand.getWorldScale(_fgB).x > .01 || 2 * Math.acos(Math.min(1, Math.abs(rq.dot(S.relQ)))) > .1;
-      if (S.k !== key || !S.res || (moved && now - S.t > (title ? 400 : GRIP.eco ? GRIP.ecoMove : 120)) || (!title && now - S.t > (GRIP.eco ? GRIP.ecoIdle : 500))) { /* (938) the title: the gun sits fixed in her grip mount -- re-solved only on a real change, not twice a second (fgSolve was the title's biggest steady JS cost) */ T = T || near(held[0]); if (!T) held = null; else { S.res = fgSolve(side, F, T, L, r); GRIP.solves++; S.k = key; S.t = now; S.relP = rp; S.relQ = rq; GRIP.stat[side] = { gun: held[1], f: S.res }; } } }
+      if (S.k !== key || !S.res || (moved && now - S.t > (title ? 400 : GRIP.eco ? (S.n > 3 ? GRIP.ecoRest : GRIP.ecoMove) : 120)) || (!title && now - S.t > (GRIP.eco ? (S.n > 3 ? GRIP.ecoRest * 4 : GRIP.ecoIdle) : 500))) { /* (938) the title: the gun sits fixed in her grip mount -- re-solved only on a real change, not twice a second (fgSolve was the title's biggest steady JS cost) */ T = T || near(held[0]); if (!T) held = null; else { S.res = fgSolve(side, F, T, L, r); GRIP.solves++; S.n = S.k === key ? (S.n || 0) + 1 : 1; S.k = key; S.t = now; S.relP = rp; S.relQ = rq; GRIP.stat[side] = { gun: held[1], f: S.res }; } } }
     S.held = held; if (!held) GRIP.stat[side] = null; S.w = damp(S.w, held ? 1 : 0, GRIP.rate, dt); if (!held && S.w < .03) { S.res = null; S.k = null; S.held = null; GRIP.stat[side] = null; for (const c of ch) for (const bn of c.ch) S.base.delete(bn); continue; }
     if (!S.res) continue; for (const c of ch) { const base = c.ch.map(bn => bn.quaternion.clone()), o = S.res[c.f]; if (!o) continue; fgTurn(c, base, o.w * S.w, F.n, (o.w2 || 0) * S.w); c.ch.forEach((bn, j) => S.base.set(bn, { base: base[j], out: bn.quaternion.clone() })); } } }
 /* (frame-rate pass, his versus match heating the phone) GRIP ECO: in play the finger solve re-ran every 120 ms whenever the gun shifted in the hand (recoil kicks
    it every shot) and every 500 ms anyway -- each solve walks every finger chain against the gun's triangles near the palm: the biggest steady JS cost in a
    fight (~1.3 ms a frame headless, both hands). ECO (default): re-solved at most every 300 ms on a shift, every 1.5 s otherwise; the fingers between solves
    hold the last result (blended as before). Perf PERFORMANCE: GRIP ECO ON / OFF (santa.fgeco); GRIP.solves counts the solves. */
-GRIP.eco = (() => { try { return localStorage.getItem('santa.fgeco') !== '0'; } catch (e) { return true; } })(); GRIP.ecoMove = 300; GRIP.ecoIdle = 1500; GRIP.solves = 0;
+GRIP.eco = (() => { try { return localStorage.getItem('santa.fgeco') !== '0'; } catch (e) { return true; } })(); GRIP.ecoMove = 300; GRIP.ecoIdle = 1500; GRIP.ecoRest = 3000; /* (Santa) after four solves of the same thing in the same fist the fingers are right: then every 3 s at most */ GRIP.solves = 0;
 setTimeout(() => { if (typeof perfRow !== 'function') return; const b = document.createElement('button'), lb = () => b.textContent = 'GRIP ECO: ' + (GRIP.eco ? 'ON (finger grip re-solved less often)' : 'OFF'); lb();
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); GRIP.eco = !GRIP.eco; lb(); try { localStorage.setItem('santa.fgeco', GRIP.eco ? '1' : '0'); } catch (er) {} }); perfRow('PERFORMANCE', b); }, 0);
 const DUALPOSE = { low: -1.25, reach: .96, rate: 22, rateDown: 8, pitchCap: .42, out: .75, down: 1, inward: 0, spread: .1, back: .15, backDown: 1.6 }; /* (1339) reach .92 -> .96 (arms extended), out .55 -> .75 (elbows out, not in), pitchCap: the arms within ~24 deg of level unless a lock, rateDown: eased down */ /* low (878): the free barrel UP + a little forward -- the READY hold (dualReady) */ /* spread: each hand held this far out to its own side (his: "TWO STREAMS") */
@@ -2607,7 +2607,7 @@ function bhnWP(o, out) { if (!BHN.on || !BHN.inUB) return o.getWorldPosition(out
 function bhnNear(p, v, dt) { const k = BHN.pad, ex = p.x + v.x * dt, ey = p.y + v.y * dt, ez = p.z + v.z * dt;
   const x0 = Math.min(p.x, ex) - k, x1 = Math.max(p.x, ex) + k, y0 = Math.min(p.y, ey) - k, y1 = Math.max(p.y, ey) + k, z0 = Math.min(p.z, ez) - k, z1 = Math.max(p.z, ez) + k;
   const A = BHN.A, B = BHN.B, C = BHN.C; A.length = B.length = C.length = 0;
-  for (const b of STATIC) if (b.max.x > x0 && b.min.x < x1 && b.max.y > y0 && b.min.y < y1 && b.max.z > z0 && b.min.z < z1) A.push(b);
+  for (const b of sgBox(x0, z0, x1, z1)) if (b.max.x > x0 && b.min.x < x1 && b.max.y > y0 && b.min.y < y1 && b.max.z > z0 && b.min.z < z1) A.push(b);
   for (const G of golems) { const q = G.pos; if (q && q.x > x0 - 2 && q.x < x1 + 2 && q.z > z0 - 2 && q.z < z1 + 2 && q.y < y1 + 2 && q.y + (G.h || 1.6) + 2 > y0) B.push(G); }
   for (const b of barrels) { const q = b.pos; if (q && q.x > x0 && q.x < x1 && q.z > z0 && q.z < z1 && q.y < y1 + 1 && q.y > y0 - 1) C.push(b); }
   const D = BHN.D; D.length = 0; for (const R of PROPS) { const b = R.st; if (R.alive && b.max.x > x0 && b.min.x < x1 && b.max.y > y0 && b.min.y < y1 && b.max.z > z0 && b.min.z < z1) D.push(R); }
