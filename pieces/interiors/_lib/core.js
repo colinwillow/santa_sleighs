@@ -15,7 +15,8 @@ export const S = { wood: cellA(0, 0), stone: cellA(1, 0), plaster: cellA(2, 0), 
   quilt: cellB(0, 3), tile: cellB(1, 3), check: cellB(2, 3), brick: cellB(3, 3), paper: cellB(4, 3), cookie: cellB(5, 3) };
 /* a clean patch of the plaster: for things with hardly any texture (wax, glass, enamel) */
 S.plain = [(1024 + 150) / 1536, 1 - 150 / 2048, 90 / 1536, 90 / 2048];
-export const sheet = () => tex(new URL('./sheet.webp', import.meta.url).href);
+/* LOW gets it at half the size: 4 MB of graphics memory instead of 16 */
+export const sheet = (low = false) => tex(new URL(low ? './sheet_low.webp' : './sheet.webp', import.meta.url).href);
 
 /* ---- shapes the kit doesn't have */
 /* a box with cut corners; jit = how crooked (metres), seg = cuts along its longest side (so it can bend), bend(p) moves points */
@@ -132,7 +133,7 @@ export function sceneMeshes(P, { self = .16, ink = !P.low } = {}) {
   const vs = s => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uT; varying vec4 vF; varying float vL;\n' + PART_GLSL)
     .replace('#include <beginnormal_vertex>', 'vec4 pa, pb, pc; partRows(pa, pb, pc); vF = aF; vL = color.a; vec3 objectNormal = normalize(vec3(dot(pa.xyz, normal), dot(pb.xyz, normal), dot(pc.xyz, normal)));')
     .replace('#include <begin_vertex>', 'vec4 pq = vec4(position, 1.0); vec3 transformed = vec3(dot(pa, pq), dot(pb, pq), dot(pc, pq));').replace('#include <color_vertex>', 'vColor.rgb = pow(color.rgb, vec3(2.2)); vColor.a = 1.0;'); };
-  const m = new THREE.MeshToonMaterial({ map: sheet(), gradientMap: RAMP, vertexColors: true });
+  const m = new THREE.MeshToonMaterial({ map: sheet(P.low), gradientMap: RAMP, vertexColors: true });
   m.onBeforeCompile = s => { vs(s); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uT; varying vec4 vF; varying float vL;').replace('#include <emissivemap_fragment>', `float tw = vF.y > 0.0 ? .55 + .45 * step(.0, sin(uT * 2.2 + vF.y * 40.0)) : 1.0; totalEmissiveRadiance += diffuseColor.rgb * (${self.toFixed(3)} + vL * 1.7 * tw);`); };
   m.customProgramCacheKey = () => 'intprop' + self; const a = new THREE.Mesh(P.geo, m); a.castShadow = a.receiveShadow = true; a.frustumCulled = false;
   const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); dm.onBeforeCompile = s => { s.uniforms.uParts = u.uParts; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + PART_GLSL).replace('#include <begin_vertex>', 'vec4 pa, pb, pc; partRows(pa, pb, pc); vec4 pq = vec4(position, 1.0); vec3 transformed = vec3(dot(pa, pq), dot(pb, pq), dot(pc, pq));'); }; a.customDepthMaterial = dm; G.add(a);

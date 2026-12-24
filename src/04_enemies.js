@@ -44,26 +44,6 @@ const golemParts = (() => {
 const golemGlow = new THREE.MeshBasicMaterial({ color: new THREE.Color(.25, 1.9, 2.2), toneMapped: false });
 const golemMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85, metalness: .05 });
 const eyeGeo = new THREE.PlaneGeometry(.12, .09); const eyeMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffb030).multiplyScalar(3.2), toneMapped: false }); // (build 71: HDR -- the eyes bloom at night)
-/* (Dec 14) MECH MODEL: LOW (default: his models/enemies/mech_biped_pink_01.glb, 2.2k tris in ONE unrigged mesh, its 2K map at 1K -> _1k.glb + its KTX2 copy) / OLD
-   (mech_02_w.glb, 6.7k tris in 87 pieces). The rig is the same rigid one either way: mechLowSplit cuts the low mesh triangle by triangle into the old pieces' 6 groups
-   (torso / head / arms / legs -- the same position rule, the models share their bounds) and each group into its connected islands (the BLOW-APART pieces), so the
-   golem walk / aim / the plasma bolt / mechBlowApart / deathFx run unchanged. Perf DEBUG: MECH MODEL LOW / OLD (santa.mechModel, a reload). */
-const MECHM = { model: (() => { try { return localStorage.getItem('santa.mechModel') === 'OLD' ? 'OLD' : 'LOW'; } catch (e) { return 'LOW'; } })(), low: './models/enemies/mech_biped_pink_01_1k.glb', old: './models/mech_02_w.glb', stat: null };
-const mechGrp = c => c.y > .82 ? 'head' : (c.y < .3 || (c.y < .5 && Math.abs(c.x) < .2)) ? (c.x > 0 ? 'legL' : 'legR') : Math.abs(c.x) > .2 ? (c.x > 0 ? 'armL' : 'armR') : 'torso';
-function mechLowSplit(scene) { scene.updateMatrixWorld(true); const src = []; scene.traverse(o => { if (o.isMesh) src.push(o); }); const root = new THREE.Group(); let tris = 0, isl = 0;
-  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), nm = new THREE.Matrix3();
-  for (const o of src) { const G = o.geometry, ix = G.index ? G.index.array : null, P = G.attributes.position, N = G.attributes.normal, U = G.attributes.uv, T = (ix ? ix.length : P.count) / 3, M = o.matrixWorld; nm.getNormalMatrix(M);
-    const vi = (t, k) => ix ? ix[t * 3 + k] : t * 3 + k, groups = {};
-    for (let t = 0; t < T; t++) { a.fromBufferAttribute(P, vi(t, 0)).applyMatrix4(M); b.fromBufferAttribute(P, vi(t, 1)).applyMatrix4(M); c.fromBufferAttribute(P, vi(t, 2)).applyMatrix4(M); (groups[mechGrp(a.add(b).add(c).multiplyScalar(1 / 3))] ||= []).push(t); }
-    for (const k in groups) { const L = groups[k], par = new Map(), f = x => { while (par.get(x) !== x) { par.set(x, par.get(par.get(x))); x = par.get(x); } return x; }, un = (x, y) => { x = f(x); y = f(y); if (x !== y) par.set(x, y); };
-      for (const t of L) for (let q = 0; q < 3; q++) { const v = vi(t, q); if (!par.has(v)) par.set(v, v); } for (const t of L) { un(vi(t, 0), vi(t, 1)); un(vi(t, 0), vi(t, 2)); }   /* islands: triangles sharing a vertex */
-      const by = new Map(); for (const t of L) { const r = f(vi(t, 0)); if (!by.has(r)) by.set(r, []); by.get(r).push(t); }
-      const parts = [], small = []; for (const l of by.values()) (l.length < 24 ? small : parts).push(l); if (small.length) parts.push(small.flat());   /* crumbs: one piece */
-      for (const l of parts) { const pos = new Float32Array(l.length * 9), nor = N ? new Float32Array(l.length * 9) : null, uv = U ? new Float32Array(l.length * 6) : null;
-        l.forEach((t, i) => { for (let q = 0; q < 3; q++) { const v = vi(t, q); a.fromBufferAttribute(P, v).applyMatrix4(M); pos.set([a.x, a.y, a.z], i * 9 + q * 3); if (nor) { n.fromBufferAttribute(N, v).applyMatrix3(nm).normalize(); nor.set([n.x, n.y, n.z], i * 9 + q * 3); } if (uv) uv.set([U.getX(v), U.getY(v)], i * 6 + q * 2); } });
-        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); if (nor) g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); else g.computeVertexNormals(); if (uv) g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-        const m = new THREE.Mesh(g, o.material); m.userData.grpPre = k; root.add(m); tris += l.length; isl++; } } }
-  MECHM.stat = { tris, pieces: isl, src: src.length }; return root; }
 const MECH2 = { file: './models/mech_02_w.glb', S: 1.6, glb: null, piv: null, shot: { min: 4.5, max: 14, cd: [2.8, 4.6], wind: .6, v: 15, r: .75, push: 7, life: 2 } };
 const mshots = [];
 function addGolem(x, z, drop = 0) {
@@ -242,14 +222,7 @@ function robotBuild(glb) {
    Targets: pistol ~45 hits, rockets / grenades ~10 (45 / (3 x 2.2 x .75)). Perf: BOSS HP, BOSS BLAST RESIST %. */
 Object.assign(ROBOT, { bossHp: 45, blastK: 2.2, aggro: 8, resist: 25, hitCap: 6, blastOnce: true }); try { const o = JSON.parse(localStorage.getItem('santa.boss') || 'null'); if (o) { if (+o.bossHp === 26 || +o.bossHp === 35) o.bossHp = 45; for (const k of ['bossHp', 'blastK', 'aggro']) if (o[k] > 0) ROBOT[k] = +o[k]; if (o.resist >= 0) ROBOT.resist = +o.resist; } } catch (e) {}
 const BLASTHIT = { on: false };
-function spawnRobot(x, z) {
-  if (!ROBOGLB) { gltfLoader.load(ROBOT.file + '?v=' + BUILD, g => { ROBOGLB = g; spawnRobot(x, z); }, undefined, e => console.warn('robot', e)); return; }
-  if (!ROBOANIM.ready) { robotAnimsLoad(() => spawnRobot(x, z)); return; }
-  const R = robotBuild(ROBOGLB); R.root.position.set(x, groundUnder(x, z, 40), z); scene.add(R.root); robotRig(R);
-  Object.assign(R, { holes: [], yaw: rand(0, 6.28), ph: 0, cdP: 1, cdL: 2, cdF: 3, act: null, at: 0, hp: ROBOT.hp, bhp: ROBOT.bossHp, hits: 0, flash: 0, home: [x, z], fist: null, fall: 0 });
-  R.G = { robot: R, pos: R.root.position, alive: true, drop: 0, hp: 1, r: ROBOT.S * .3, h: ROBOT.S, cy: ROBOT.S * .5, vel: new THREE.Vector3(), yaw: 0, m: R.root };
-  golems.push(R.G); robots.push(R); return R;
-}
+function spawnRobot() { return null; }   /* (Dec 24) the pink robot is out of the game, its files too: the snowman and the fort golem (12pf_fort) have its place. What is left of its code never runs */
 function robotHurt(R, dmg, push, at) {
   if (!R.alive || R.dying) return; robotSfx('hurt', R.root.position, { who: 'R' }); /* (build 801) ROBOT SOUND (06) */
   /* THE BOSS FIGHT: the pool, the aggro, the stagger */
@@ -1369,35 +1342,10 @@ function updateGreens(dt) { const P = player;
 // flinch / hits stay; its pieces are sorted by where they sit into the golem rig (torso / head / arms / legs on MECH2.piv), so golemPose
 // walks it. NEW: a PLASMA BOLT at range (the arm comes up, plasma gathers in the fist, a straight bolt -- sidestep it) and the shove is a
 // PLASMA PUNCH (a burst on contact). Death: it BLOWS APART -- every piece flies off on its own and goes the robot-parts way (sink / fizzle / dust).
-setTimeout(() => gltfLoader.load((MECHM.model === 'LOW' ? MECHM.low : MECHM.old) + '?v=' + BUILD, g => { if (MECHM.model === 'LOW') { try { g.scene = mechLowSplit(g.scene); } catch (e) { console.warn('mech low split', e); } } MECH2.glb = g; const S = MECH2.S;
-  MECH2.piv = { torso: [0, .47 * S, 0], head: [0, .8 * S, -.05 * S], armL: [.3 * S, .7 * S, 0], armR: [-.3 * S, .7 * S, 0], legL: [.13 * S, .47 * S, 0], legR: [-.13 * S, .47 * S, 0] };
-  g.scene.updateMatrixWorld(true); const seen = new Set();
-  g.scene.traverse(o => { if (!o.isMesh) return; o.geometry.computeBoundingBox(); const c = o.geometry.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(o.matrixWorld);
-    o.userData.grp = o.userData.grpPre || (c.y > .82 ? 'head' : (c.y < .3 || (c.y < .5 && Math.abs(c.x) < .2)) ? (c.x > 0 ? 'legL' : 'legR') : Math.abs(c.x) > .2 ? (c.x > 0 ? 'armL' : 'armR') : 'torso');   /* (LOW) the split's own group */
-    const gc = o.geometry.boundingBox.getCenter(new THREE.Vector3()); o.geometry = o.geometry.clone(); o.geometry.translate(-gc.x, -gc.y, -gc.z); o.geometry.computeBoundingBox(); o.geometry.computeBoundingSphere();
-    o.userData.wm = o.matrixWorld.clone().multiply(new THREE.Matrix4().makeTranslation(gc.x, gc.y, gc.z)); // (build 144) each piece pivots on its OWN centre: a flying piece lands ON the ground, not its origin
-    if (!seen.has(o.material)) { seen.add(o.material); glowPatch(o.material, { self: 1, kC: 2.2, vC: .45, kM: 1.4, vM: .5 }); } });
-  for (const G of golems) if (G.alive && !G.robot && !G.kasa && !G.wasp && !G.flyer && !G.centi && !G.mech) mechSkin(G);
-}, undefined, e => console.warn('mech02', e)), 0); // (after the module has run: gltfLoader is declared further down)
-setTimeout(() => { if (window.JAX) window.JAX.MECHM = MECHM; if (typeof perfRow !== 'function') return; const b = document.createElement('button'), l = () => b.textContent = 'MECH MODEL: ' + (MECHM.model === 'LOW' ? 'LOW (his low-poly, 2.2k tris)' : 'OLD (mech_02, 6.7k tris)') + ' -- reload'; l();
-  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); MECHM.model = MECHM.model === 'LOW' ? 'OLD' : 'LOW'; try { localStorage.setItem('santa.mechModel', MECHM.model); } catch (er) {} l(); }); perfRow('DEBUG', b); }, 0);
-function mechSkin(G) { // swap a golem's stone body for MECH-02
-  const P = MECH2.piv, S = MECH2.S, rig = {};
-  for (const k of ['torso', 'head', 'armL', 'armR', 'legL', 'legR']) rig[k] = new THREE.Group();
-  const inv = new THREE.Matrix4(), sc = new THREE.Matrix4().makeScale(S, S, S);
-  // (build 170, his: "1412 draws, it's getting slow"): each mech was 87 meshes (~20 mechs = ~1700 draws). Now the pieces are MERGED once per
-  // body part (6 shared geometries, MECH2.parts) and every mech draws 6 meshes; the separate pieces (MECH2.pieces) are only made when it blows apart
-  if (!MECH2.parts) { MECH2.parts = {}; MECH2.pieces = {}; const lists = {};
-    MECH2.glb.scene.traverse(o => { if (!o.isMesh) return; const k = o.userData.grp, pv = P[k]; MECH2.mat = o.material;
-      const m4 = new THREE.Matrix4().makeTranslation(-pv[0], -pv[1], -pv[2]).multiply(sc).multiply(o.userData.wm);
-      (MECH2.pieces[k] = MECH2.pieces[k] || []).push({ geo: o.geometry, m4 }); (lists[k] = lists[k] || []).push(o.geometry.clone().applyMatrix4(m4)); });
-    for (const k in lists) MECH2.parts[k] = mergeGeometries(lists[k].map(g => g.index ? g.toNonIndexed() : g)); }
-  for (const k in MECH2.parts) { const m = new THREE.Mesh(MECH2.parts[k], MECH2.mat); m.castShadow = true; m.userData.shKeep = 1; m.userData.mechPart = k; rig[k].add(m); }
-  for (const c of [...G.m.children]) G.m.remove(c);
-  G.m.add(rig.torso, rig.legL, rig.legR); for (const k of ['head', 'armL', 'armR']) rig.torso.add(rig[k]);
-  for (const k in rig) { const pv = P[k], par = ['head', 'armL', 'armR'].includes(k) ? P.torso : [0, 0, 0]; rig[k].position.set(pv[0] - par[0], pv[1] - par[1], pv[2] - par[2]); }
-  G.rig = rig; G.body = rig.torso; G.piv = P; G.mech = true; G.r = .55; G.h = 1.55; G.cy = .85; G.scd = rand(...MECH2.shot.cd);
-}
+/* (Dec 24) THE PINK MECH IS OUT: only its brain is left. The body is the snowman's (04e, 04d wrap mechSkin); until his file is there a golem keeps its stone body */
+MECH2.glb = true;
+const golemPlain = G => G.alive && !G.robot && !G.kasa && !G.wasp && !G.flyer && !G.centi && !G.spider && !G.piece && !G.mech;
+function mechSkin(G) {}
 function mechBlowApart(G, push) { // every piece flies off on its own
   G.m.updateMatrixWorld(true); const c = G.pos.clone().setY(G.pos.y + .8);
   const parts = []; // (build 170) the merged parts break back into their real pieces here

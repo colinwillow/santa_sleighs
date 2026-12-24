@@ -50,8 +50,21 @@ A part of an enemy near him becomes a thing that is still stuck on; the same GRA
 - **Mouse parade**: any mouse but the drummer leaves the parade in his arms and can be thrown.
 - The grenade button with full hands throws the thing, no grenade is spent. `window.HANDS.carrying` tells other parts that his hands are full.
 
+### Deliveries, doors, places
+- **One call for a delivery**: 12w `dvLand(point, 'foot')`. A present or parcel that he threw, kicked or put down asks it at every touch and once it lies still, before it can break (`hndGive`). THE ROUND wraps the same call.
+  Tested in the game: thrown 6 m at a safe house's door, put down at a door: both counted once.
+- **Chimney house**: a present that comes down on its flue fills the stockings (05zz `chhDeliver`), counts once and tells the friends. Beside the flue: no.
+- **Front doors** of the breakable houses (12nb): the melee swipe in front of one kicks it in (`hndDoor`, sheet `8_front_door.jpg`). Walking into it still opens it too.
+- **Places behind the arch**: `api.loose = [[kind, x, y, z], ...]` in the place's metres lays those things and switches HANDS ON on in there. Kinds: present, parcel, bauble, snowball, ball, crate, cane.
+- **Co-op, enemy parts**: event `hn` `c` = it came off (every phone cuts it off its own copy, the phone that runs the enemy does the harm), `h` = hold him still. So a friend sees the arm, key or mouse, and enemies run by
+  another phone can be grabbed too. Tested with made-up messages on one side only.
+
+### Shoulder carry, first touch, door kick
+- Things from 12 kg (times the character's strength) whose middle side is under 72 cm go up on the shoulder about half a second after the lift; one arm holds them, the view is free, he walks a little faster. Aim, throw and put down
+  bring them back in front first. If one arm does not really reach round it, both arms keep it: the elves carry the crate in front and the cocoa keg on the shoulder. Numbers: `TUNE.sho`. An object can say `carry: 'hug'` to never go up.
+- First touch: palm on the skin within 1 cm for all test things (the snow boulder was 5 cm off). `TUNE.slack`.
+- Kick: the hips follow when the kicking leg is too short, so the right boot lands on the door as well (it stopped 18 cm short). Within about 1 cm.
+- The cocoa keg now lies in the streets too.
+
 ## Next
-- Doors: the city has none that open, so there is nothing to kick yet; only the test room has one. Places (the arch) have no loose things.
-- Shoulder carry for medium heavy things, first touch under 2 cm, the door kick landing on the door.
-- Enemy parts in co-op: only enemies your own phone runs, and a friend does not see the part.
 - `Body` is measured once per character: if STOCKY BODY becomes the default, check the holds again.
