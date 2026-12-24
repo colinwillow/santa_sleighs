@@ -119,9 +119,9 @@ export function place(S, A, x, z, yaw = 0, o = {}) {
 }
 
 // Once a frame, after Santa and the camera have moved, for everything that stands in the street: list = the assets, who = Santa: what santa() gives back (with it he can hold on to things, ride.js), or only his P (pos, vel; still: true = nobody walks there, only the walls are put back); eye = the camera's position.
-// Walls of a room the camera stands behind go away (see.js), the street's own things and the falling snow are gone while he is in a room, and what he runs against answers (bump), what notices him is told where he is (A.meet(pos), assets/diner/near.js). Gives back true while he is in a room.
+// Walls of a room the camera stands behind go away (see.js), the street's own things and the falling snow are gone while he is in a room, and what he runs against answers (bump), what notices him is told where he is (A.meet(pos, eye), assets/diner/near.js). Gives back true while he is in a room.
 export function among(S, list, who, eye, dt) {
-  const P = who.P || who, H = who.P ? who : null; let room = false; for (const A of list) { if (A.see?.(eye, P.pos, list.filter(q => q !== A).map(q => q.root))) room = true; if (P.still) continue; A.meet?.(P.pos); A.bumps?.(P, dt); A.roam?.(P, dt, H); }
+  const P = who.P || who, H = who.P ? who : null; let room = false; for (const A of list) { if (A.see?.(eye, P.pos, list.filter(q => q !== A).map(q => q.root))) room = true; if (P.still) continue; A.meet?.(P.pos, eye); A.bumps?.(P, dt); A.roam?.(P, dt, H); }
   const f = S.falling ||= S.scene.children.find(m => m.isPoints && m.renderOrder === 4) || {}; f.visible = !room;
   // the street's own things (all that street() built, up to its snowman; not the road, not the sky) are off the stage meanwhile. Off the stage, not `visible`: the street switches that itself every frame
   const own = S.own ||= S.man ? S.scene.children.slice(0, S.scene.children.indexOf(S.man) + 1).filter(m => m !== S.road && m.material?.side !== T.BackSide && m.renderOrder !== 3 && !m.isPoints) : [];
