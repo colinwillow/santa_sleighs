@@ -96,13 +96,21 @@ Wait for the new reference and rules.
 
 ## The sled run you can ride: `pieces/sledride.html`
 - 690 m course made of the road kit (`pieces/layout/ride/course.js`: plan, hills `RISE`, everything that lies on it). Down from 19 m to the ground, banked bends both ways, over a street, out through the gate. About 24 s in a tuck, 35 s with no thumb at all.
-- **Thumbs**: left = steer, up = tuck (faster), down = brake. Right = shoot (a tap or hold picks the nearest target ahead, pull = aim). Button (or Space) = hop. Keys: WASD / arrows, mouse to shoot, R = again. `?low=1` = light version.
+- **Thumbs**: left = steer, up = tuck (faster), down = brake. Right = shoot (a tap or hold picks the nearest target ahead, pull = aim). Button (or Space) = hop. Keys: WASD / arrows, mouse to shoot, R = again. Phones get the light version by themselves; `?low=0` / `?low=1` forces it.
 - **What happens**: bends push you out and the rolled-up sides hand you back; ramps throw you, a long flight gives a little speed on landing; ram or shoot snowmen; ice costs half your speed (3 shots break it); hop the candy bars; gifts are counted; time and best time at the end.
+- **The rival**: a snowman on his own sledge with a mint flag. Goes round what stands in the way, takes ramps, hops the bars, bumps shoulders; three hits slow him for a second. He waits when far ahead and hurries when behind. Your place and the gap are on the screen. `?rival=0` = alone. Numbers: table `RV`. One rider = `s, a, v, y`, small enough to send online later.
 - **Speed** comes from a wider view, wind lines beside you, snow off the runners. No camera shake.
 - Numbers: table `S` at the top of `ride/ride.js`. Sounds are existing recordings: `sl_dirt`, `sl_bells_loop`, `pistol_shot_*`, `br_snow_*`, `br_glass_*`, `br_wood_*`, `impact_thud_a_*`, `pu_bell_*`, `throw_*`.
-- `ride/shot.mjs <folder> [w] [h] [low]` rides it by itself and prints numbers. Costs: 66k to 259k triangles / 112 draws HIGH upright, up to 292k / 144 wide, up to 150k / 84 LOW.
+- `ride/shot.mjs <folder> [w] [h] [low]` rides it by itself and prints numbers. Costs with the rival, sampled: up to 203k triangles / 129 draws HIGH upright, 229k / 163 wide (a little over the limit in one bend), 101k / 96 LOW.
 - Santa sits by turned bones (from his bind pose), not a clip; a real sitting clip would be better.
 
 ## New in the kit
 - The run tilts into its sweeps and **always comes down to the ground at both gates**, round a bend if it must, never over a street. `plan.RISE = [[metres, height], ...]` gives it hills. Checked for plans B and C.
 - `roads/dress.js`: house masses with doors, windows, eave bulbs and snow, fences, firs; `along(road, {...})` sets a row of houses, `cull(x, z)` swaps far tiles for simple houses and hides very far ones.
+
+## Hills, distance, the square, one finished street
+- **Hills**: `plan.HILL = [[row, metres], ...]`. Junctions and open ends lie flat at the hill's height, every road between them is one even ramp; the snow follows (`W.land(x, z)`), each place's block is flat at the height of its door. Plan B now drops 24 m from the Workshop to the Coalworks, steepest street 11 %. The run takes the tightest line above all streets, at most 12.8 m up. Not walked. Between two rows a flat block can end in a steep snow bank.
+- **Distance**: call `W.cull(x, z)` a few times a second (or wrap with `selfCull(W)`). Tiles of 96 m have a full and a simple drawing. Plan B without places, looking both ways every 40 m along all its streets: at most 105k triangles / 97 draws HIGH, 47k / 63 LOW (goal was 160k / 90k).
+- **Square** of plan C: paved, stone rim, an opening in the middle of each side.
+- **Finished street**: showroom piece `layout-roads-hairpin` (`roads/hairpin.js`): houses, fences, firs, lamps, a lit tree in the bend. Four street views: up to 148k triangles / 54 draws HIGH, two views LOW up to 87k / 52. The houses are simple masses, meant to be replaced or mixed with the real pieces.
+- Pictures now use the real Santa (`roads/santa.js`).
