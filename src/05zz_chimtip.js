@@ -61,7 +61,7 @@ function tipTick(P, dt, inRoom) { if (TIP.toastT > 0 && (TIP.toastT -= dt) <= 0 
   if (TIP.woke && (TIP.wokeT -= dt) <= 0) { TIP.woke = false; TIP.wake = TIPT.after; tipToast('...they dozed off again. Shhh.', 2); }
   TIP.wasG = g; TIP.vy = P.vel.y; TIP.spd = spd;
   TIP.bar.style.width = Math.round(TIP.wake * 100) + '%'; const k = TIP.wake;
-  TIP.txt.textContent = TIP.woke ? 'AWAKE!' : k < .35 ? 'SHHH... z z z' : k < .7 ? 'STIRRING...' : 'ALMOST AWAKE!';
+  { const e = TIP.woke ? 3 : k < .35 ? 0 : k < .7 ? 1 : 2; if (TIP.eye !== e) { TIP.eye = e; TIP.txt.innerHTML = '<svg viewBox="0 0 30 18" width="30" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">' + ['<path d="M3 8q12 9 24 0M8 13l-2 3M15 14.500v3M22 13l2 3"/>', '<path d="M3 10q12 7 24 0M3 10q12-3 24 0"/>', '<path d="M3 9q12-7 24 0q-12 8-24 0"/><circle cx="15" cy="10" r="2.500" fill="currentColor"/>', '<path d="M3 9Q15-6 27 9Q15 24 3 9"/><circle cx="15" cy="9" r="4" fill="currentColor"/>'][e] + '</svg>'; } }
   TIP.el.style.borderColor = TIP.woke ? '#ff3a2a' : '#ffce54'; }
 // ---- the jobs on the chimney button
 function tipAction(P) { if (!CHIM.H || typeof CRM === 'undefined') return null; const L = tipLocal(P);

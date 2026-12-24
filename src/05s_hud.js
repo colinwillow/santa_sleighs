@@ -1083,44 +1083,6 @@ setTimeout(() => {
   if (typeof hubTalkTick === 'function') hubTalkTick = (f => function () { const r = f.apply(this, arguments); try { ispotApply(hubTalkP); } catch (e) {} return r; })(hubTalkTick);
   addEventListener('resize', () => { ISPOT.t = 0; });
   if (window.JAX) window.JAX.ispot = { ISPOT, xy: () => { ISPOT.t = 0; return ispotXY(); }, rects: ispotRects }; }, 0);
-// ================================================================ FILTER BUTTON (Colin, Dec 14: flip the look filter OFF / ON while playing and see what it costs -- he drops to ~15 fps)
-// A small round button top-left, right of the health / power panel, in the camera / music buttons' style (a little TV glyph). TAP = the filter OFF <-> the last
-// mode that was on (05zh KL.flt.mode: CRT / PIXEL / TOON / TOON+CRT; first time = TOON). The SAME switch the perf LOOK > FILTER row writes: it saves santa.flt
-// and refreshes those rows (VFL.rows), so the menu shows it. The last on-mode: santa.fltlast. A small FPS chip under it (the last second's average, 2 x a
-// second, from one rAF counter) to compare on vs off. Hidden in RECORD MODE (html.recmode), FILM (body.film) and the select screens. No filter / shadow /
-// backdrop. Perf LOOK: HUD: FILTER BUTTON ON / OFF (default ON).
-var FLB = { on: (() => { try { return localStorage.getItem('santa.fltbtn') !== '0'; } catch (e) { return true; } })(), last: (() => { try { return localStorage.getItem('santa.fltlast') || ''; } catch (e) { return ''; } })(), fr: 0, t0: 0, fps: 0, n: 0 };
-function flbMode() { return typeof KL !== 'undefined' && KL.flt ? KL.flt.mode : 'OFF'; }
-function flbSet(mode) { if (typeof KL === 'undefined' || !KL.flt) return; const F = KL.flt; if (F.mode !== 'OFF') { FLB.last = F.mode; try { localStorage.setItem('santa.fltlast', F.mode); } catch (e) {} }
-  F.mode = mode; try { localStorage.setItem('santa.flt', mode); } catch (e) {} try { if (typeof VFL !== 'undefined') for (const f of VFL.rows) f(); } catch (e) {} FLB.n++; flbUI(); }
-function flbToggle() { const m = flbMode(); flbSet(m === 'OFF' ? (FLB.last && FLB.last !== 'OFF' ? FLB.last : 'TOON') : 'OFF'); try { sfxSet('ui', .45, 1.1, 1.2); } catch (e) {} }
-{ const b = document.createElement('div'); b.id = 'fltbtn'; b.setAttribute('role', 'button');
-  b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20"><rect x="3" y="6" width="18" height="12.5" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 2.8 12 6l3.5-3.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'
-    + '<path d="M6.5 10h11M6.5 12.4h11M6.5 14.8h11" stroke="currentColor" stroke-width="1" opacity=".55"/><path class="x" d="M5 20.5 19 4" stroke="#ff6a8a" stroke-width="2" stroke-linecap="round"/></svg><small></small>';
-  const fps = document.createElement('div'); fps.id = 'fltfps';
-  const st = document.createElement('style'); st.textContent = '#fltbtn { position: fixed; z-index: 7; width: 40px; height: 40px; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center;'
-    + ' background: rgba(10,14,10,.22); border: 1px solid rgba(255,255,255,.22); color: rgba(255,255,255,.7); touch-action: none; box-sizing: border-box; opacity: var(--hudop, .85); }'
-    + ' #fltbtn small { font: 800 6.5px/1 system-ui, sans-serif; letter-spacing: .08em; margin-top: 1px; } #fltbtn.on { border-color: rgba(54,244,255,.75); color: #bff; background: rgba(54,244,255,.2); } #fltbtn:not(.on) .x { display: inline; } #fltbtn.on .x { display: none; }'
-    + ' #fltfps { position: fixed; z-index: 7; font: 800 10px/1.15 system-ui, sans-serif; color: #dff; background: rgba(5,8,14,.55); border-radius: 6px; padding: 3px 4px; pointer-events: none; white-space: nowrap; text-align: center; transform: translateX(-50%); }'
-    + ' #fltfps span { font-size: 7px; letter-spacing: .06em; opacity: .8; }'
-    + ' html.recmode #fltbtn, html.recmode #fltfps, body.film #fltbtn, body.film #fltfps, body.selecting #fltbtn, body.selecting #fltfps, body.noflb #fltbtn, body.noflb #fltfps { display: none !important; }';
-  document.head.appendChild(st); document.body.appendChild(b); document.body.appendChild(fps); FLB.btn = b; FLB.fpsEl = fps;
-  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); try { audio(); } catch (er) {} flbToggle(); });
-  for (const ev of ['pointerup', 'click', 'touchstart', 'touchend']) b.addEventListener(ev, e => { e.stopPropagation(); if (e.cancelable && ev !== 'click') e.preventDefault(); }, { passive: false }); }
-function flbUI() { const b = FLB.btn; if (!b) return; const m = flbMode(), on = m !== 'OFF'; b.classList.toggle('on', on); const t = on ? m.replace('TOON+CRT', 'T+CRT') + (/CRT/.test(m) && KL.flt && !KL.flt.curve ? ' FLAT' : '') : 'OFF';   /* CRT CURVE OFF shows as CRT FLAT */ const sm = b.querySelector('small'); if (sm.textContent !== t) sm.textContent = t;
-  b.setAttribute('aria-label', 'look filter ' + (on ? m : 'off')); }
-function flbPlace() { const b = FLB.btn, f = FLB.fpsEl; if (!b) return; document.body.classList.toggle('noflb', !FLB.on); if (!FLB.on) return;
-  const hs = document.getElementById('hudstack'), r = hs && getComputedStyle(hs).display !== 'none' ? hs.getBoundingClientRect() : null, S = typeof SAFE !== 'undefined' ? SAFE : { l: 0, t: 0 };
-  let x = r && r.width ? r.right + 8 : S.l + 14, y = r && r.width ? r.top + 4 : S.t + 60;
-  const mm = document.getElementById('thudmap') || document.getElementById('minimap'), q = mm && getComputedStyle(mm).display !== 'none' ? mm.getBoundingClientRect() : null;
-  if (q && q.width && x + 40 > q.left - 6 && y < q.bottom) { x = r ? r.left + 8 : S.l + 14; y = (r ? r.bottom : S.t + 60) + 8; }   /* no room between the panel and the map: under the panel */
-  b.style.left = Math.round(x) + 'px'; b.style.top = Math.round(y) + 'px'; f.style.left = Math.round(x + 20) + 'px'; f.style.top = Math.round(y + 44) + 'px'; }   /* (centred under it: two short lines, clear of the map) */
-{ let last = performance.now(), frames = 0; const loop = now => { frames++; if (now - last >= 500) { FLB.fps = frames * 1000 / (now - last); frames = 0; last = now;
-      if (FLB.on && FLB.fpsEl && getComputedStyle(FLB.fpsEl).display !== 'none') { const h = Math.round(FLB.fps) + ' fps<br><span>' + (flbMode() === 'OFF' ? 'no filter' : flbMode()) + '</span>'; if (FLB.fpsEl.innerHTML !== h) FLB.fpsEl.innerHTML = h; } } requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
-setTimeout(() => { flbUI(); flbPlace(); setInterval(() => { try { flbPlace(); flbUI(); } catch (e) {} }, 700); addEventListener('resize', () => setTimeout(flbPlace, 60));
-  if (typeof perfRow === 'function') { const b = document.createElement('button'), l = () => b.textContent = 'HUD: FILTER BUTTON: ' + (FLB.on ? 'ON (top left: tap = the look filter off / on, + an fps chip)' : 'OFF'); l();
-    b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); FLB.on = !FLB.on; try { localStorage.setItem('santa.fltbtn', FLB.on ? '1' : '0'); } catch (er) {} flbPlace(); l(); }); perfRow('LOOK', b); }
-  if (window.JAX) window.JAX.flb = { FLB, toggle: flbToggle, mode: flbMode }; }, 0);
 // ================================================================ HUD LAYOUT RULE (Colin, on 2066 territory: "No UI or HUD elements should overlap. The winning bar should definitely
 // not be drawn in the centre of the screen ... Why would there be two maps?"). HLAY: a HUD panel REGISTERS (hlayReg: its elements, an anchor, a search region,
 // a priority); every HLAY.ms + on a resize the solver places each visible panel, in priority order, at the free spot NEAREST its anchor (top-left corner,

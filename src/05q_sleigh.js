@@ -181,13 +181,13 @@ addEventListener('keydown', e => { if (e.code === 'KeyT' && !e.repeat && !select
 function jvAutoUI() { const J = JETV, b = jvAutoBtn(), P = player; let t = '';
   if (J.ride && !flipMountActive() && J.state === 'fly') t = 'AUTO';
   else if (!J.ride && J.root && J.state !== 'dead' && !selecting && !jvOnDeck(P)) { if (J.auto === 2) t = 'COMING'; else if (J.auto === 1 || J.pos.distanceTo(P.pos) > SLAP.btnFar) t = 'CALL'; }
-  if (!t) { slShow(b, 'none'); return; } if (b.dataset.t !== t) { b.dataset.t = t; b.innerHTML = (t === 'AUTO' ? SLICON.auto : SLICON.sleigh) + '<small>' + t + '</small>'; b.classList.toggle('coming', t === 'COMING'); b.setAttribute('aria-label', t === 'AUTO' ? 'autopilot' : 'call the sleigh'); } slShow(b, 'flex'); if (slDocked()) { J.autoAt = ''; return; }
+  if (!t) { slShow(b, 'none'); return; } if (b.dataset.t !== t) { b.dataset.t = t; b.innerHTML = (t === 'AUTO' ? SLICON.auto : SLICON.sleigh) ; b.classList.toggle('coming', t === 'COMING'); b.setAttribute('aria-label', t === 'AUTO' ? 'autopilot' : 'call the sleigh'); } slShow(b, 'flex'); if (slDocked()) { J.autoAt = ''; return; }
   J.autoN = (J.autoN || 0) + 1; if (J.autoN % 15 !== 1 && J.autoAt === t) return; J.autoAt = t; const W = innerWidth, H = innerHeight, vis = e => !!e && e.style.display !== 'none' && e.getBoundingClientRect().width > 0;
   const ex = typeof RIDE_EXIT !== 'undefined' && RIDE_EXIT.el, ws = document.getElementById('wswap'); let x, y;
   if (J.ride && vis(ex)) { const r = ex.getBoundingClientRect(); x = r.left - 56; y = r.top; } else if (vis(ws)) { const r = ws.getBoundingClientRect(); x = r.right - 48; y = r.top + r.height / 2 > H * .45 ? r.top - 96 : r.bottom + 16; } else { x = W - 62; y = H * .3; }
   b.style.left = Math.round(clamp(x, 8, W - 56)) + 'px'; b.style.top = Math.round(clamp(y, 8, H * .62 - 40)) + 'px'; }
 // the EXIT button (the right thumb is the elevator now, so the hold cannot also be the way out)
-function jvExitBtn() { const J = JETV; if (J.exitEl) return J.exitEl; const b = document.createElement('div'); b.id = 'jvExit'; b.textContent = 'EXIT';
+function jvExitBtn() { const J = JETV; if (J.exitEl) return J.exitEl; const b = document.createElement('div'); b.id = 'jvExit'; b.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10M8 10.500l4 4 4-4M5 19h14"/></svg>';
   b.style.cssText = 'position:fixed;right:14px;top:34%;width:56px;height:56px;border-radius:50%;border:2px solid #ffce54;background:rgba(60,8,12,.55);color:#fff4dc;display:none;align-items:center;justify-content:center;font:700 13px ui-monospace,monospace;letter-spacing:1px;z-index:40;touch-action:none;user-select:none;-webkit-user-select:none';
   const go = e => { e.preventDefault(); e.stopPropagation(); if (J.ride) { J.ejWhy = 'button'; jvEject(player, false); } };
   b.addEventListener('pointerdown', go); b.addEventListener('touchstart', e => { e.stopPropagation(); }, { passive: true }); document.body.appendChild(b); J.exitEl = b;

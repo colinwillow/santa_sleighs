@@ -57,4 +57,4 @@ setTimeout(() => {
 function ckTeam() { if (!ckOn() || !(NET.match && NET.match.teams) || typeof netMate !== 'function') return null; let n = LOOT.volts; for (const id in CKN.cnt) if (NET.peers[id] && netMate(id)) n += CKN.cnt[id]; return n; }
 function ckTeamDraw() { const t = ckTeam(); if (typeof voltsEl === 'undefined' || !voltsEl) return; if (t == null) { if (CKN.el) CKN.el.style.display = 'none'; return; }
   if (!CKN.el) { const s = CKN.el = document.createElement('span'); s.style.cssText = 'position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:6px;padding:1px 6px;border-radius:8px;background:rgba(40,16,6,.6);color:#ffd28a;font:800 10px ui-rounded,system-ui,sans-serif;white-space:nowrap;pointer-events:none'; voltsEl.appendChild(s); }
-  CKN.el.style.display = ''; CKN.el.textContent = 'TEAM ' + t; }
+  CKN.el.style.display = ''; CKN.el.textContent = t; }

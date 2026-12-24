@@ -137,7 +137,10 @@ Piece `int-workshop`, in the game a place behind the arch (first row of `PLACES`
 - Works: big doors on the snowy valley (`_lib/valley.js`, 2 draws, no picture), map table with three medals (`_lib/workware.js`): stand at one, the glass button names it, the model plays a little scene, the game starts.
   present = THE ROUND, sledge = the race page, moon = Lights Out page. The war sleigh waits on rails: GO opens the doors and it runs out, then he stands in THE ROUND's street.
 - Seen in the headless game: ROUND, and GO's run; RACE and LIGHTS only up to the event that opens their page. Not checked: a phone, sound, two players.
-- Next: the gun wall, 12 trophies, build news in the letters basket. The peg wall, the shelf and the basket stand there empty.
+- Gun wall (`_lib/gunwall.js`, table SLOTS): the real models frozen, 45k triangles, ~21 draws, a chalk outline behind each. Hangs there once he has held it (`santa.found`) and while he does not carry it; ARM takes it down, the old gun goes back up.
+- Trophies (`_lib/trophies.js`): twelve, each a test on `santa.count`, kept once a second in `05zzc_workshop.js`. LIGHTS OUT saves no result, so its bulb only means "played". A new one drops into place on the next visit.
+- Letters (`workshop/letters.json`, `_lib/letter.js`): add news of the build there, max ~25 words. Handwriting = the phone's own font (Bradley Hand on iOS).
+- Seen in the headless game: ARM, READ, the shelf with five earned. 108 MB on entering, 99 after.
 - Chimney ride: while he is on the way down, pictures unused for .6 s go (`CHHT.rideIdle`), looked at every .3 s. Not measured yet.
 
 ## The houses move into the street (Dec 24, ~04:15)
@@ -147,3 +150,7 @@ Piece `int-workshop`, in the game a place behind the arch (first row of `PLACES`
 - Cosy and naughty share one room, which turns to whichever he stands at. Set all three turns, not only y: something rewrites a half turn as -pi, 0, -pi.
 - The grapple works in the streets behind the arch (roofs). Trees not yet.
 - **No words, no bar** (Colin): how awake they are = the light under the hall door grows, the snoring stops, steps, the door opens. The helper: `docs/areas/interiors_helper.md`.
+- Gun wall, second pass: a green chalkboard of 9.2 x 2.5 m, one place per gun; walls in warm plaster between dark posts instead of loud planks.
+
+## Swinging down the street (05zzb_grapple, table GRPF)
+The hook also bites lamp posts (`api.hooks = [{ at, side }]`, made in LAYOUT's ends.js from W.lamps) and firs beside the road (their trunk solids carry `tree` = size, dress.js). He passes beside the post and flies on over the road; the next star can be tapped in the air. A roof wins unless the lamp is much nearer to where he looks. Seen in the headless game: one swing at a lamp. Not seen: two in a row, a fir, a phone.

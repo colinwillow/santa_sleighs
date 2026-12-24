@@ -27,6 +27,6 @@ SKPOWER.antlers = { piece: 'sack-power-antlers', name: 'THE BIG ANTLERS', odds: 
 /* the hands and the back keep nothing in the way of the lean; what was showing comes back */
 function antGear(S, off) { ginGear(S, model, off); }
 /* what has its own body or flight cannot hang on a point; the plain snowmen can */
-const antBig = G => G.robot || G.kasa || G.wasp || G.flyer || G.centi || G.piece || G.spider;
+const antBig = G => G.piece;
 function antEnd(toss) { const S = PWB.on, P = player; if (!S || !S.c) return; const C = S.c, f = new THREE.Vector3(Math.sin(C.h), 0, Math.cos(C.h)), L = { own: SACK.mine, mine: true, p: P.pos, K: { dmg: ANTL.dmg } }; S.c = null; S.cool = ANTL.cool; PWB.X.api.hot = 0; P.vel.x = f.x * 7; P.vel.z = f.z * 7; const on = S.on; S.on = []; if (on.length) { PWB.X.api.jolt(10); skSnd('whoosh', .8, P.pos, .8, .9); } on.forEach((h, i) => { const G = h.G; if (!G.alive) return; const s = (i - (on.length - 1) / 2) * .7, d = new THREE.Vector3(-f.x * .35 + f.z * s, 0, -f.z * .35 - f.x * s).normalize(); skBlow(L, 'g', G, d, ANTL.dmg, 5, ANTL.toss); if (G.vel) { G.vel.x = d.x * 5; G.vel.z = d.z * 5; G.vel.y = Math.max(G.vel.y, ANTL.toss); } }); }
 setTimeout(() => { if (window.JAX && window.JAX.powers) window.JAX.powers.ANTL = ANTL; }, 0);
