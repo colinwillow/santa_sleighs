@@ -403,7 +403,14 @@ const MNAV = { prev: [], focus: null, rep: 0, dir: '', card: document.getElement
 // full health; a confirm) / OPTIONS (the settings card on top; closing it comes back here) / CHARACTER (heroes are picked on the title: it asks, then quits to
 // it) / CONTROLS (a reference card) / QUIT TO TITLE (a confirm -- there are no saves -- then back to the hero select WITHOUT a reload: the world rebuilt,
 // the HUD away, her on the title stage). Gamepad / keys: the menu navigator (d-pad / stick, A pick, B back, START resume).
-const PAUSE = { on: false };
+// (Dec 24) TWO OR MORE PLAYERS: the world runs on behind the menu. PAUSE.menu = the menu is open, PAUSE.on = the world stands still (alone only). His own Santa takes no damage
+// for PMSAFE.max seconds, used up while the menu is open and filled again slowly while he plays, so opening it again and again is no hiding place.
+const PAUSE = { on: false, menu: false, safe: 10 }, PMSAFE = { max: 10, fill: .25 };
+const pmOthers = () => { if (!NET.on) return false; for (const id in NET.peers) if (!id.includes(':')) return true; return false; };
+const pmLive = () => PAUSE.menu && !PAUSE.on;
+function pmTick(dt) { if (!PAUSE.menu) { if (PAUSE.safe < PMSAFE.max) PAUSE.safe = Math.min(PMSAFE.max, PAUSE.safe + dt * PMSAFE.fill); return; } const live = pmOthers(); if (live === PAUSE.on) PAUSE.on = !live; if (!live) return;
+  for (const k in keys) if (keys[k]) keys[k] = false; mouse.down = mouse.aim = false; for (const p of [pads.L, pads.R]) if (p.id !== null || p.x || p.y) { p.id = null; p.x = p.y = 0; p.pend = null; p.el.style.display = 'none'; }
+  if (PAUSE.safe > 0) { PAUSE.safe -= dt; player.grace = Math.max(player.grace || 0, .15); } }
 const PMENU = { el: document.createElement('div'), sub: '' };
 PMENU.el.id = 'pause';
 { const st = document.createElement('style'); st.textContent = '#pause { position: fixed; inset: 0; z-index: 12; display: none; align-items: center; justify-content: center; background: rgba(6,8,16,.5); }'
@@ -451,8 +458,8 @@ function pmShow(sub) { PMENU.sub = sub === 'main' ? '' : sub; const c = document
     c.appendChild(pmBtn('BACK', () => pmShow('main'))); }
   PMENU.el.textContent = ''; PMENU.el.appendChild(c); if (document.body.classList.contains('gpnav')) mnavCardOpen(); }
 function pmDuck(on) { try { if (MASTER) MASTER.gain.value = on ? VOL * .25 : VOL; } catch (e) {} }
-function pmOpen() { if (selecting || PMENU.el.classList.contains('on')) return; PAUSE.on = true; try { sndStopFire('pause'); } catch (e) {} pmDuck(true); pmShow('main'); PMENU.el.classList.add('on'); document.body.classList.add('paused'); try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) {} }
-function pmClose() { PMENU.el.classList.remove('on'); document.body.classList.remove('paused'); MNAV.card.classList.remove('on'); PMENU.sub = ''; PAUSE.on = false; pmDuck(false); mnavSet(null); try { sfxSet('ui', .45, .9, 1); } catch (e) {} }
+function pmOpen() { if (selecting || PMENU.el.classList.contains('on')) return; PAUSE.menu = true; PAUSE.on = !pmOthers(); try { sndStopFire('pause'); } catch (e) {} pmDuck(true); pmShow('main'); PMENU.el.classList.add('on'); document.body.classList.add('paused'); try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) {} }
+function pmClose() { PMENU.el.classList.remove('on'); document.body.classList.remove('paused'); MNAV.card.classList.remove('on'); PMENU.sub = ''; PAUSE.menu = PAUSE.on = false; pmDuck(false); mnavSet(null); try { sfxSet('ui', .45, .9, 1); } catch (e) {} }
 function pmOptions() { const set = MNAV.card; try { document.querySelector('#selmenu [data-m=settings]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); } catch (e) { set.classList.add('on'); } if (document.body.classList.contains('gpnav')) mnavCardOpen(); }
 function pmGpuSet(root, G, T, K) { root.traverse(o => { if (o.geometry) G.add(o.geometry); if (K && o.skeleton) K.add(o.skeleton); /* (879) skinned clones: each Skeleton owns a float bone texture */ for (const m of o.material ? [].concat(o.material) : []) for (const q in m) if (m[q] && m[q].isTexture) T.add(m[q]); }); }
 function pmReset() { const G0 = new Set(), T0 = new Set(), K0 = new Set(); pmGpuSet(scene, G0, T0, K0); /* (872) what REBUILD drops (lamps / crystals / foes are removed, never disposed) is freed */

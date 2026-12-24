@@ -1,0 +1,11 @@
+import { createRequire } from 'module'; import http from 'http'; import { readFile } from 'fs/promises'; import { join, extname } from 'path'; import { execFileSync } from 'child_process';
+const R=new URL('../../..', import.meta.url).pathname, S=process.env.SACKOUT || '/tmp/sacktools', pw = createRequire(import.meta.url)('playwright'), MIME={'.html':'text/html','.js':'text/javascript','.json':'application/json','.wasm':'application/wasm'};
+const srv = http.createServer(async (q, r) => { try { const f = decodeURIComponent(new URL(q.url, 'http://x').pathname), b = await readFile(join(R, f)); r.writeHead(200, { 'content-type': MIME[extname(f)] || 'application/octet-stream' }); r.end(b); } catch { r.writeHead(404); r.end(); } }); await new Promise(q => srv.listen(0, q));
+const b = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: 480, height: 480 } }); p.on('pageerror', e => console.log(e.message)); p.on('console', m => { if (m.type() === 'error' && !/404/.test(m.text())) console.log(m.text().slice(0, 300)); });
+await p.goto(`http://127.0.0.1:${srv.address().port}/showroom.html?shot=1&piece=sack-back`); await p.waitForFunction(() => window.SHOW && (SHOW.ready === 'sack-back' || SHOW.err), null, { timeout: 60000 }); await p.waitForFunction(() => SHOW.hero() && !SHOW.loading(), null, { timeout: 20000 });
+const V = JSON.parse(process.argv[2]); let i = 0; for (const [m, t, yaw, z, pitch] of V) { await p.evaluate(([m, t, yaw, z, pitch]) => {  SHOW.set({ time: 'NIGHT', yaw, zoom: z * .3, ...(pitch !== undefined ? { pit: pitch } : {}), hero: false }); if (m) SHOW.play(m); for (let i = 0; i < Math.round(t * 60); i++) SHOW.step(1 / 60, false); SHOW.step(0); }, [m, t, yaw, z, pitch]); await p.screenshot({ path: `${S}/s/bk${i++}.png` }); }
+console.log(await p.evaluate(() => { const o = []; const s = SHOW.scene || SHOW.root; return typeof s + ' ' + Object.keys(SHOW).join(); })); await b.close(); srv.close();
+execFileSync('python3', ['-c', `from PIL import Image
+n=${V.length};r=-(-n//4);s=Image.new('RGB',(1920,480*r))
+for i in range(n): s.paste(Image.open('${S}/s/bk%d.png'%i).convert('RGB'),(i%4*480,i//4*480))
+s.save('${S}/bg.jpg',quality=90)`]);

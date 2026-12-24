@@ -1,5 +1,7 @@
 # THE SACK: what Santa pulls out of his bag
 
+**Handover (Dec 24, game paused): at the end of `hud.md`.** Test scripts: `pieces/sack/_tools/`.
+
 Folder `pieces/sack/`. Pictures `images/feedback/push/sack/`. Not checked on a phone.
 
 ## Pieces

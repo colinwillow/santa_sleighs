@@ -1,5 +1,7 @@
 # SANTA SLAYS v2 -- working rules (repo: santa_sleighs)
 
+**PAUSED by Colin, Dec 24. Before building anything read `docs/VISION.md` (the direction in his words, concept pictures).**
+
 ## THE FIRST RULE (Colin, Dec 24, on a hive box repainted as a toy factory)
 > "all I wanted from the other game was the character controller, the locomotion, that kind of stuff. It's a completely different game. The ground grid shouldn't be
 > deforming. There shouldn't be a ground grid. There shouldn't be things from the other game just re-skinned. That's not what we're going for."
