@@ -102,6 +102,7 @@
 12o_shake
 12p_pieces
 12pa_places
+12paa_home
 12pb_texkeep
 12pb_hands
 12pc_toys

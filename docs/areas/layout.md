@@ -167,3 +167,11 @@ Picture: `images/feedback/push/layout/snow_country.webp`.
 - COLIN SAID YES to the ring plan, and to a frozen lake with one gigantic Christmas tree in the middle.
 - `roads/roofs.js`: the drawn roofs are ground for whoever is on or above them (`api.height(x, z, y)`); the boxes that stop him end below the roof. The two breakable houses still have only their boxes.
 - `api.chimneys = [{ at, ry, k, for: 'cosy' | 'naughty' | 'dinner', s }]`: three empty lots (place metres) for INTERIORS, none of them plays in THE ROUND. `api.trees = [{ at, h }]`: every fir inside the fences and fields.
+
+## Speed (Dec 24, feature freeze)
+- On LOW the street is one draw per KIND, not per tile: `roads/pool.js` (far houses, windows, bulbs, firs) and `one` in `roads/roads.js` (ground, kerbs, lamp posts, lamps). It is filled again only when he crosses into another tile; everything has matrixAutoUpdate off. HIGH keeps the tiles.
+- `roads/lean.js` = Painted whose square boxes have 12 triangles (the kit's have 28). `faces: 'YzZ'` keeps only the sides one can see. Use it for everything along the roads.
+- Windows and light strings of a house are handles now (`paint(colour, strength)`, `visible`), not meshes.
+- Collision boxes: 1,275 -> 575 (`joined()` puts boxes in one line together, askew walls are cut coarser).
+- Street alone, live game, LOW, draws / triangles: start 85 / 52,000 -> 19 / 42,000; middle of the street 20 / 54,000; from 24 m up 18 / 42,000. Budget for whoever adds something here: the street stays under 20 draws and 55,000 triangles.
+- The joined neighbourhood (east corner, old town, giant tree) is built but OFF until the street is fast on Colin's phone: `?ring=1` shows it.
