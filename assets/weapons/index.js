@@ -2,6 +2,7 @@
 // Every weapon has `stow` (1 = small and folded, run it backwards to take it out), `fire`, `reload`, and the spots grip (right hand), second (left hand), muzzle, strapA, strapB. It looks to +z.
 import { gatling } from './gatling.js'; import { milk } from './throwables.js'; import { launcher } from './bauble.js'; import { bomb } from './bomb.js'; import { snowblower } from './snowblower.js'; import { grapple } from './grapple.js'; import { wreathLauncher } from './wreath.js'; import { hook, star } from './blades.js'; import { jack } from './jack.js'; import { bellHammer } from './bell.js'; import { shield } from './shield.js';
 import { spear } from './icicle.js';
+import { tapeGun } from './tape.js'; import { crossbow } from './crossbow.js';
 import { worn } from './worn.js';
 export default {
   title: 'Weapons', plates: 'plates.webp',
@@ -22,5 +23,7 @@ export default {
     { id: 'jack', name: 'Jack-in-the-box mine', tags: ['weapon', 'put down'], size: [.8, 1.2, .8], build: worn(jack, { chips: 0 }) },
     { id: 'bell', name: 'Bell hammer', tags: ['weapon', 'melee', 'two hands'], size: [.55, 1.35, .7], build: worn(bellHammer) },
     { id: 'shield', name: 'Cookie tin shield', tags: ['weapon', 'shield'], size: [.84, .86, .35], build: worn(shield) },
+    { id: 'tape', name: 'Tape gun', tags: ['weapon', 'gun', 'tool'], size: [.34, .74, .9], build: worn(tapeGun, { chips: 14 }) },
+    { id: 'crossbow', name: 'Icicle crossbow', tags: ['weapon', 'gun', 'two hands'], size: [1.26, .65, 1.3], build: worn(crossbow, { soot: 0, chips: 8 }) },
   ],
 };

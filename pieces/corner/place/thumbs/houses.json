@@ -22,5 +22,20 @@
  ["cinema","Closed cinema with the broken sign",12992,4],
  ["cinema_night","Closed cinema with the broken sign, dark",12664,4],
  ["halfbuilt","House nobody finished",8311,4],
- ["halfbuilt_night","House nobody finished, dark",8303,4]
+ ["halfbuilt_night","House nobody finished, dark",8303,4],
+ ["ws_bench","Repair bench",3656,3],
+ ["ws_drawers","Forty-two drawers",3823,2],
+ ["ws_parts","Shelf of eyes, arms and springs",4979,3],
+ ["ws_clockwork","The works",3181,3],
+ ["ws_case","Glass case, one toy",1485,3],
+ ["ws_stove","Stove with a kettle",2304,4],
+ ["ws_stool","High stool",465,3],
+ ["ws_counter","Shop counter",281,2],
+ ["ws_bell","Counter bell",303,3],
+ ["ws_book","Book of repairs",129,2],
+ ["ws_tea","Tea, still warm",234,4],
+ ["ws_lamp","Counter lamp",297,3],
+ ["ws_door","Door, bolted from this side",683,2],
+ ["toyshop_room","Toy repair shop, the room",31407,4],
+ ["toyshop_whole","Toy repair shop, outside and inside",54086,4]
 ]

@@ -9,7 +9,7 @@ export function stairhouse(P, opt) {
   H.wall('front2', 0, z1, 0, W, f2, yf, [{ kind: 'door', name: 'upstairs', x: 1.45, y: f2 + .02, w: 1.0, h: 2.12, style: 'doorglass' }, { x: -.35, y: 4.05, w: .85, h: 1.25, room: 'pots', bars: [2, 2], ...bl }], { skin: up });
   H.wall('left1', x0, zm, -Math.PI / 2, sd, .12, f2, [{ x: .1, y: .95, w: 1.6, h: 1.3, room: 'gifts' }], { skin: dn });
   H.wall('left2', x0, zm, -Math.PI / 2, sd, f2, yf, [{ x: .1, y: 3.95, w: 1.95, h: 1.3, room: 'pots', bars: [2, 2], uv: [0, 0, 1, .67], ...bl }], { skin: up, shape: [[-sd / 2, f2], [sd / 2, f2], [sd / 2, yf + m], [-sd / 2, yb - m]] });
-  H.wall('right1', x1, zm, Math.PI / 2, sd, .12, f2, [{ x: .9, y: 1.1, w: .9, h: 1.1, room: 'lamp' }], { skin: dn });
+  H.wall('right1', x1, zm, Math.PI / 2, sd, .12, f2, [{ x: .9, y: 1.1, w: .9, h: 1.1, room: 'lamp' }], { skin: dn, thin: 1 });
   H.wall('right2', x1, zm, Math.PI / 2, sd, f2, yf, [{ x: -.6, y: 4.0, w: 1.0, h: 1.2, look: 'peek' }, { x: 1.2, y: 4.4, w: .5, h: .5, room: 'attic', bars: [1, 1] }], { skin: up, shape: [[-sd / 2, f2], [sd / 2, f2], [sd / 2, yb - m], [-sd / 2, yf + m]] });
   H.wall('back1', 0, z0, Math.PI, W, .12, f2, [{ x: -1.3, y: 1.0, w: 1.0, h: 1.2, room: 'pots' }], { skin: dn }); H.wall('back2', 0, z0, Math.PI, W, f2, yb, [{ x: 1.1, y: 4.05, w: 1.2, h: 1.2, room: 'lamp' }, { x: -1.4, y: 4.05, w: .8, h: 1.1, look: 'dark' }], { skin: up });
   for (const x of [x0, x1]) for (const z of [z0, z1]) H.post(x, z, .1, z > 0 ? yf : yb);

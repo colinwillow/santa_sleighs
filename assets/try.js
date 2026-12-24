@@ -15,7 +15,7 @@ export async function tryout(S, r, cam, H, q) {
   const rt = new T.WebGLRenderTarget(2048, 2048, { format: T.RedFormat, depthTexture: Object.assign(new T.DepthTexture(2048, 2048, T.UnsignedIntType), { compareFunction: T.LessEqualCompare, minFilter: T.LinearFilter, magFilter: T.LinearFilter }), minFilter: T.NearestFilter, magFilter: T.NearestFilter });
   // the street's shadow again, with it; Santa brings his own
   const bake = () => { if (S.indoors) return; const v = H.B.root.visible, old = U.uSs.value; H.B.root.visible = false; U.rt = rt; U.uSh.value = null; S.scene.updateMatrixWorld(true); bakeShadow(r, S.scene); H.B.root.visible = v; U.uSs.value = old; }; bake();
-  const inv = new T.Matrix4(), p = new T.Vector3(), names = Object.keys(A.acts), ray = new T.Raycaster(), hit = new T.Vector3(); let n = 0, was = false, wait = 0, t = 0, down = null, skip = false;
+  const inv = new T.Matrix4(), p = new T.Vector3(), names = Object.keys(A.acts).filter(k => !A.acts[k].near), ray = new T.Raycaster(), hit = new T.Vector3(); let n = 0, was = false, wait = 0, t = 0, down = null, skip = false;
   const near = () => { p.copy(P.pos).applyMatrix4(inv.copy(A.root.matrixWorld).invert()); return Math.hypot(Math.max(box.min.x - p.x, p.x - box.max.x, 0), Math.max(box.min.z - p.z, p.z - box.max.z, 0)) < REACH; };
   // one action goes on and off; more than one: each tap switches the next
   const use = () => { if (names.length) A.act(names[n++ % names.length]); };
@@ -27,7 +27,7 @@ export async function tryout(S, r, cam, H, q) {
 }
 
 // makes room for a whole building: what the street has inside its footprint is taken out for good (only for this try-out), a thing it only touches goes altogether, and the ground in there is level
-function clear(S, box, [ax, az, yaw = 0]) {
+export function clear(S, box, [ax, az, yaw = 0]) {
   const c = Math.cos(yaw), n = Math.sin(yaw), base = S.ground(ax, az), inside = (x, z, g = 0) => { const dx = x - ax, dz = z - az, u = c * dx - n * dz, w = n * dx + c * dz; return u > box.min.x - g && u < box.max.x + g && w > box.min.z - g && w < box.max.z + g; };
   const R = s => s.r ?? Math.hypot(s.hx, s.hz), gone = S.solids.filter(s => s.n !== 'edge' && inside(s.x, s.z, Math.min(R(s), 1.2))), small = gone.filter(s => R(s) < 3.2), out = (x, y, z) => inside(x, z) || small.some(s => { if (y > s.y1 + .5) return false; const dx = x - s.x, dz = z - s.z; if (s.r != null) return Math.hypot(dx, dz) < s.r + .3; const C = Math.cos(s.yaw || 0), N = Math.sin(s.yaw || 0); return Math.abs(C * dx - N * dz) < s.hx + .3 && Math.abs(N * dx + C * dz) < s.hz + .3; });
   for (const s of gone) S.solids.splice(S.solids.indexOf(s), 1); if (gone.some(s => s.n === 'snowman')) { S.man.visible = false; S.man.clear(); }

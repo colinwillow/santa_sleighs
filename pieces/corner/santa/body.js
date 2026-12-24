@@ -1,10 +1,14 @@
 // Santa's body in the drawn look: flat tones, the street's lamp and teal shadow, ink round him, a teal rim. Three draws: him, his ink, his shadow.
-// Another Santa: make.mjs + bake.py with his file, then a row in WHO. Nothing else here knows who he is.
+// Another Santa: make.mjs + bake.py with his file, then a row in WHO. Nothing else here knows who he is. ?santa=old brings back the first one.
+// beard = [where it starts, its tip] in the mesh's own units, tip = the tip seen from the head bone (metres). gait = metres a cycle of his sober steps. go = his drunk steps: metres a second on his legs, the fastest they may play, where the left foot passes under him (clips.py and bake print these).
 import * as T from 'three';
 import { GLTFLoader } from '../../../vendor/GLTFLoader.js';
 import { U, COMMON, LAMP } from '../look.js';
 import { FIX } from './drunk.js';
-export const WHO = { santa: { file: './santa.glb', arms: './santa_arms.glb', map: './santa.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .016, beard: [.54, .22] } };
+export const WHO = { santa: { file: './santa2.glb', map: './santa2.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .016, beard: [.40, .17], tip: [0, -.30, .26], gait: { walk: 1.5, jog: 2.8, legs_f: 2.65 }, go: { dwalk: { v: .5, max: 1.8, left: .344 }, drun: { v: 2.45, max: 1.7, left: .218 } }, sit: '' },
+  mailman: { file: '../mailman/mailman.glb', map: '../mailman/mailman.webp', hat: [], ink: .015 },
+  old: { file: './santa.glb', arms: './santa_arms.glb', map: './santa.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .016, beard: [.54, .22], sit: 'old/' } };
+const ASK = typeof location !== 'undefined' && new URLSearchParams(location.search).getAll('santa').includes('old') ? 'old' : 'santa';
 const SK = `uniform vec3 uBeard;
 #include <skinning_pars_vertex>\n`, POS = `vec3 transformed=position, objectNormal=normal;
 #include <skinbase_vertex>
@@ -30,7 +34,7 @@ const GV = far => SK + `uniform vec3 uPx; uniform float uInk; void main(){ ${POS
 const GF = COMMON + `uniform float uGhost; out vec4 o; void main(){ vec2 p=gl_FragCoord.xy/(6.5*uPx.z); p=mat2(.707,-.707,.707,.707)*p; if(length(fract(p)-.5)<mix(.72,.27,uGhost)) discard; o=vec4(0.); }`, NF = `out vec4 o; void main(){ o=vec4(0.); }`;
 const HF = COMMON + `in float vD; out vec4 o; void main(){ o=vec4(fog(vec3(.082,.094,.06),vD*1.3,0.),1.); }`;
 const at = u => new URL(u, import.meta.url).href;
-export async function body(scene, who = 'santa') {
+export async function body(scene, who = ASK) {
   // the solved arms are only fetched to compare (?fix=arms, ?fix=1)
   const W = WHO[who], old = FIX.arms && W.arms ? (await new GLTFLoader().loadAsync(at(W.arms))).animations : [], [g, img] = await Promise.all([new GLTFLoader().loadAsync(at(W.file)), new Promise((k, x) => { const i = new Image(); i.onload = () => k(i); i.onerror = x; i.src = at(W.map); })]);
   const map = new T.Texture(img); map.flipY = false; map.minFilter = T.LinearMipmapLinearFilter; map.anisotropy = 4; map.type = T.UnsignedShort5551Type; map.needsUpdate = true;

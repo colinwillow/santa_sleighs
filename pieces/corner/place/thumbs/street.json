@@ -51,5 +51,14 @@
  ["organ_red","Street organ, brown",4170,3],
  ["kettle","Donation kettle with a bell",1986,3],
  ["yellow_light","Traffic light, only ever yellow",1390,3],
- ["yellow_light_hanging","Traffic light for a wire",519,2]
+ ["yellow_light_hanging","Traffic light for a wire",519,2],
+ ["snow_roof","Roof with too much snow",1881,3],
+ ["cart","Shopping cart",1799,3],
+ ["cart_tipped","Shopping cart, tipped over",1799,3],
+ ["clothes_box","Clothing box that eats",2379,3],
+ ["grate","Sewer grate with company",1632,2],
+ ["telescope","Coin telescope, one window only",2116,3],
+ ["tree_stack","Stack of trees, one breathing",3030,2],
+ ["meter_windup","Parking meter that winds up",1820,3],
+ ["cat_flap","Fence with a small door",1487,3]
 ]

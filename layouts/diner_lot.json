@@ -1,0 +1,20 @@
+{ "name": "Diner and its lot", "ground": "empty", "things": [
+  ["diner/ground", -0.5, -9, 0, 100],
+  ["diner/diner_whole", -9, -11, 90, 100],
+  ["diner/canopy", 6, -13, 270, 100],
+  ["cars/sedan_teal", 5.05, -8.35, 90, 100],
+  ["cars/wagon_far", 5.0, -14.55, 92, 100],
+  ["diner/roadsign", 3.4, -1.0, 0, 100],
+  ["diner/pumps", 9.2, -2.4, 270, 100],
+  ["diner/tires", 10.9, -5.0, 300, 100],
+  ["diner/icebox", -8.4, -2.9, 0, 100],
+  ["diner/cigarettes", -10.3, -3.0, 0, 100],
+  ["diner/bench_news", -5.4, -2.3, 90, 100],
+  ["diner/phone", -5.2, 1.6, 90, 100],
+  ["street/lamp", 3.0, -20.6, 270, 100],
+  ["street/bin_far", -4.3, -18.6, 40, 100],
+  ["diner/wash", -7.9, -20.0, 90, 100],
+  ["diner/trash", -11.1, 1.5, 90, 100],
+  ["diner/arrow", 5.0, -0.9, 20, 100],
+  ["diner/skates", -12.45, -14.7, 270, 100]
+] }
