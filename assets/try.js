@@ -1,5 +1,5 @@
 // Trying an asset out: street.html?try=set/id stands it at the kerb in front of Santa, where the lamp falls on it. Walk up to it and tap it (or E): it does its first action; tap again: the next one, or back.
-// &at=x,z,yaw puts it somewhere else, &opt={"broken":1} makes it differently.
+// &at=x,z,yaw puts it somewhere else, &empty=1 on free ground, &spot=name starts Santa on one of its spots, &opt={"broken":1} makes it differently.
 import * as T from 'three';
 import { bakeShadow, U } from '../pieces/corner/look.js';
 import { make, place, among } from './kit.js';
@@ -12,6 +12,8 @@ export async function tryout(S, r, cam, H, q) {
   { const y = at[2] || 0, f = d + 1.5, g = Math.min(2.5, Math.max(box.max.x, 0) + .7); P.pos.set(Math.min(1.8, at[0] + Math.sin(y) * f + Math.cos(y) * g), 0, Math.min(-1, at[1] + Math.cos(y) * f - Math.sin(y) * g)); P.y = P.pos.y = S.ground(P.pos.x, P.pos.z); P.yaw = Math.atan2(at[0] - P.pos.x, at[1] - P.pos.z); H.C.face(y - .45); H.C.snap(P); }
   if (A.item.tags?.some(t => ['building', 'house', 'room'].includes(t)) || A.see) clear(S, box, at);
   place(S, A, at[0], at[1], at[2] || 0);
+  // &spot=name: he starts on one of its spots, looking the way the spot says
+  { const s = A.spots?.[q.get('spot')]; if (s) { const y = at[2] || 0, c = Math.cos(y), n = Math.sin(y), [a, b, e] = s.at, g = A.root.position.y; P.pos.set(at[0] + c * a + n * e, g + b, at[1] - n * a + c * e); P.y = P.pos.y; P.yaw = y + (Array.isArray(s.rot) ? s.rot[1] : s.rot || 0); H.C.face(P.yaw - Math.PI); H.C.snap(P); } }
   const rt = new T.WebGLRenderTarget(2048, 2048, { format: T.RedFormat, depthTexture: Object.assign(new T.DepthTexture(2048, 2048, T.UnsignedIntType), { compareFunction: T.LessEqualCompare, minFilter: T.LinearFilter, magFilter: T.LinearFilter }), minFilter: T.NearestFilter, magFilter: T.NearestFilter });
   // the street's shadow again, with it; Santa brings his own
   const bake = () => { if (S.indoors) return; const v = H.B.root.visible, old = U.uSs.value; H.B.root.visible = false; U.rt = rt; U.uSh.value = null; S.scene.updateMatrixWorld(true); bakeShadow(r, S.scene); H.B.root.visible = v; U.uSs.value = old; }; bake();
@@ -19,7 +21,7 @@ export async function tryout(S, r, cam, H, q) {
   const near = () => { p.copy(P.pos).applyMatrix4(inv.copy(A.root.matrixWorld).invert()); return Math.hypot(Math.max(box.min.x - p.x, p.x - box.max.x, 0), Math.max(box.min.z - p.z, p.z - box.max.z, 0)) < REACH; };
   const use = () => A.tap();
   addEventListener('pointerdown', e => { down = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp }; }, true);
-  addEventListener('pointerup', e => { if (!down || down.id !== e.pointerId || e.timeStamp - down.t > 260 || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 14 || !near()) return; ray.setFromCamera(new T.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), cam); ray.ray.applyMatrix4(inv); if (ray.ray.intersectBox(k.copy(box).expandByScalar(.15), hit)) { use(); skip = true; } }, true);
+  addEventListener('pointerup', e => { if (!down || down.id !== e.pointerId || e.timeStamp - down.t > 260 || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 14 || !near()) return; ray.setFromCamera(new T.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), cam); if (A.touch?.(H, ray.ray)) { skip = true; return; } ray.ray.applyMatrix4(inv); if (ray.ray.intersectBox(k.copy(box).expandByScalar(.15), hit)) { use(); skip = true; } }, true);
   addEventListener('keydown', e => { if (e.code === 'KeyE' && !e.repeat && near()) use(); });
   // before Santa's step: a tap on it is not a jump
   return window.TRY = { A, use, near, bake, step(dt) { if (skip) H.I.jump = skip = false; t += dt; among(S, [A], H, cam.position, dt); A.step(dt, t); wait -= dt; if ((A.moving && wait <= 0) || (was && !A.moving)) { bake(); wait = .12; } was = A.moving; } };
