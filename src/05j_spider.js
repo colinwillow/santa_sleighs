@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------- THE SPIDER WALKER (his models/enemies/walker_raw.glb -> tools/spider ->
-// models/enemies/spider_walker.glb: a rigid rig, body + 6 legs of hip (ball) -> knee (hinge) -> claw (hinge) -> tip, all legs on one shared mesh).
+// models/enemies/toy_crab.glb (spider_walker.glb repainted, Dec 24): a rigid rig, body + 6 legs of hip (ball) -> knee (hinge) -> claw (hinge) -> tip, all legs on one shared mesh).
 // His: "rig the leg... then make some animation, and we have a little walker guy on the ground." It takes over the WALKER BASE's spawns (05d
 // walkerOut): the golem AI stays (wander, chase inside GOLEM.see, shove at GOLEM.reach -- updateGolems moves G.pos / G.yaw), and the spider's own
 // PROCEDURAL GAIT replaces golemPose:
@@ -12,7 +12,7 @@
 //    a drop + every foot jolts), DEATH: the legs fly off as debris, the body bursts (spiderDie, from hurtGolem)
 //  * perf SPIDER LEGS 6 / 4 (default 6): 4 = legs 0-3 on the 4-leg sockets, 4 + 5 hidden, diagonal pairs
 const _spSep = new THREE.Vector3();
-const SPIDER = { space: .95, sepV: 2.6, /* (hive worker) the pack spreads out: min distance (x scale), push speed */ file: './models/enemies/spider_walker.glb', glb: null, scale: 1.45, legs: 6, stride: .3, strideRun: .22, stepT: .2, stepTRun: .12, lift: .16, lead: .26,
+const SPIDER = { space: .95, sepV: 2.6, /* (hive worker) the pack spreads out: min distance (x scale), push speed */ file: './models/enemies/toy_crab.glb', glb: null, scale: 1.45, legs: 6, stride: .3, strideRun: .22, stepT: .2, stepTRun: .12, lift: .16, lead: .26,
   bob: .025, hover: 1, tilt: .8, lean: .12, twitch: [2.5, 6], clawAbs: null, skitter: 3.2,
   cy: .45, probe: .32, turn: 4.5, speedK: 1.1,
   // JET HOP (his: "little JUMPING spiders: walking on the ground, then a little JUMP and a JETPACK for a few seconds -- one jet on the underside pointing
@@ -22,7 +22,7 @@ const SPIDER = { space: .95, sepV: 2.6, /* (hive worker) the pack spreads out: m
   ball: { r: .3, speed: 4.6, roll: [2, 3.4], near: 2.2, unfold: .45, aim: .3, hip: 1.25, knee: 1.6, claw: 1.2, hp: 3 },
   hop: { crouch: .38, up: 5, alt: 1.4, jet: [1.5, 3], steer: 3.2, drift: .9, cd: [4, 7.5], ledge: 1.2, near: 4.5, far: 11, chance: .6, idle: .2 } };   // cy: the body centre over its surface point; probe: the crawl probes' height (x scale); turn: rad/s the up may turn
 try { const v = +localStorage.getItem('santa.spiderlegs'); if (v === 4 || v === 6) SPIDER.legs = v; } catch (e) {}
-setTimeout(() => gltfLoader.load(SPIDER.file + '?v=' + BUILD, g => { /* (deferred: gltfLoader is a const of 07_player, a later part) */ SPIDER.glb = g.scene; g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.userData.shKeep = 1; if (o.material) { hitPatch(o.material); /* (1513, his: 'the walkers' textures haven't been showing up') their maps stay OUT of the runtime bitmap-shrink / release paths (07 TEXCAP, 00 MEMREL): headless the shrunk 512 bitmap is fine, but that createImageBitmap resize is the one step that differs on his iPhone (it has drawn black / flipped there before); three's upload cap still sizes them */ for (const k of ['map', 'emissiveMap', 'normalMap', 'roughnessMap', 'metalnessMap']) { const t = o.material[k]; if (t) { t.userData.noRel = 1; t.userData.near = 1; } } } } }); spiderRest(); }));
+setTimeout(() => gltfLoader.load(SPIDER.file + '?v=' + BUILD, g => { /* (deferred: gltfLoader is a const of 07_player, a later part) */ SPIDER.glb = g.scene; g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.userData.shKeep = 1; if (o.material) { hitPatch(o.material); o.material.userData.noAccent = 1; /* (1513, his: 'the walkers' textures haven't been showing up') their maps stay OUT of the runtime bitmap-shrink / release paths (07 TEXCAP, 00 MEMREL): headless the shrunk 512 bitmap is fine, but that createImageBitmap resize is the one step that differs on his iPhone (it has drawn black / flipped there before); three's upload cap still sizes them */ for (const k of ['map', 'emissiveMap', 'normalMap', 'roughnessMap', 'metalnessMap']) { const t = o.material[k]; if (t) { t.userData.noRel = 1; t.userData.near = 1; } } } } }); spiderRest(); }));
 // the REST, measured once off the file: per leg the link lengths + rest angles in the leg's plane (u = out along the hip's -X, v = up +Y)
 function spiderRest() { const R = SPIDER.glb, by = n => R.getObjectByName(n), k = by('leg0_knee'), c = by('leg0_claw'), t = by('leg0_tip');
   const uv = p => [-p.x, p.y]; const [ku, kv] = uv(k.position), [cu, cv] = uv(c.position), [tu, tv] = uv(t.position);

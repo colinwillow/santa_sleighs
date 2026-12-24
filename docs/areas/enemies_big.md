@@ -123,3 +123,13 @@ Picture: `images/feedback/push/enemies_big/fort-live.jpg` (asleep, smash, scoop,
 **Clean snow:** Cyanide's cyan / pink paint splashes (`03c_accent.js`) no longer land on anything made from `pieces/` (`PCS.clean`) nor on the snowmen.
 
 Not tested: co-op with the fort, a phone.
+
+## Live: the naughty toy factory (number 5, Dec 24)
+Picture: `images/feedback/push/enemies_big/factory-live.jpg`. Piece `pieces/enemies_big/toy_factory`, live part `src/12pe_factory.js` (table `TOYF`).
+
+Every walker hive wears it (4 stand near the start). `05d_hive.js` still runs everything that plays: walls, the door's clock, the core's 30 health, loot, false bottom, spawning. The old meshes are hidden, not removed: they still give the rubble. The bar says THE BOILER, the banner TOY FACTORY DESTROYED. New for the player: he can stand against the big chimney, the roof is .45 m higher (over the teeth). Dead: chimney, roof, doors, sign, key gone, charred rafters. The mound's pink neon rim is off.
+
+One draw (two with ink), 8,400 triangles, no new texture (the paint sheet of the snow fort). Four stay in memory as one geometry. Beyond 34 m the far version, beyond 95 m not drawn.
+
+**What walks out** was the pink crab robot. Same body, repainted: `models/enemies/toy_crab.glb` (cranberry, brass, mint eyes; 80 KB instead of 200). `spider_walker.glb` is the file it was painted from: not loaded any more, kept as the source.
+Tested headless: door opens, one comes out, the boiler takes a hit, blows, the treasure appears. Not tested: a phone, co-op.
