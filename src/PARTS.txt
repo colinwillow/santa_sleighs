@@ -52,6 +52,7 @@
 07e_cover
 07f_stepglide
 07h_stocky
+07i_lod
 08_select
 08e_chamber
 08f_chamber_snow
@@ -82,6 +83,7 @@
 09zzf_advent
 09zzg_candyfx
 09zzg_naughty
+09zzj_kick
 10_update
 10b_weather
 11_net

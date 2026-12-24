@@ -256,7 +256,7 @@ function dmodLoad() { if (DMOD.geo || DMOD.loading || typeof gltfLoader === 'und
       for (const v of barrels) v.sub(c).multiplyScalar(DMOD.k);
       const m = mat.clone(); m.side = THREE.FrontSide; if (typeof glowPatch === 'function') glowPatch(m, { self: 1, kC: 1.6, vC: .45, kM: 1.2, vM: .5 }); m.emissive = new THREE.Color(0);
       DMOD.geo = G; DMOD.mat = m; DMOD.muz = { L: barrels.filter(v => v.x < 0).sort((a, b) => b.y - a.y), R: barrels.filter(v => v.x > 0).sort((a, b) => b.y - a.y) }; DMOD.tris = G.attributes.position.count / 3; DMOD.draws = 1;
-      const w = new THREE.Mesh(G, m); w.position.set(0, -60, 0); scene.add(w); DMOD.warm = w; /* warmAll compiles it with the level: the first drop does not hitch */ } catch (e) { DMOD.err = String(e); console.warn('battle drone', e); } },
+      const w = new THREE.Mesh(G, m); w.position.set(0, -60, 0); w.userData.warmOnly = 1; scene.add(w); DMOD.warm = w; /* warmAll compiles it with the level: the first drop does not hitch */ } catch (e) { DMOD.err = String(e); console.warn('battle drone', e); } },
     undefined, e => { DMOD.err = String(e); DMOD.loading = false; }); }
 setTimeout(dmodLoad, 0);
 function dmodMesh() { const root = new THREE.Group(), body = new THREE.Group(); root.add(body); const hullM = DMOD.mat.clone(); hullM.emissive = new THREE.Color(0);

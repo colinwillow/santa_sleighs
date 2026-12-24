@@ -30,9 +30,13 @@ const _cvA = new THREE.Vector3(), _cvB = new THREE.Vector3(), _cvF = [new THREE.
 function cvSolid(x, y, z) { if (cellAt(x, y, z)) return true; for (const b of COVER.near3) if (x > b.min.x && x < b.max.x && y > b.min.y && y < b.max.y && z > b.min.z && z < b.max.z) return true; return false; }
 function cvFlowCut(P) { return !P.grounded || P.slideT > 0 || P.rollT > 0 || P.frollT > 0 || P.evadeT > 0 || P.kd || P.aflip || P.mel || P.mwp || P.wr || P.grind || P.down ||
   (typeof BIKE !== 'undefined' && BIKE.ride) || (typeof selecting !== 'undefined' && selecting); }
+// (Dec 24: free running down the street comes first) fences, hedges, snowmen, letterboxes and other low things of the street and the places (12pa plcBox: b.pc) are no cover: he keeps standing and running beside them.
+// Real cover there = as big as a car (GARDEN.side x GARDEN.long metres) or taller than GARDEN.top; snow forts, houses and walls he puts up himself are not touched by this.
+const GARDEN = { side: 1.4, long: 3, top: 2.4 };
+function cvGarden(b, y) { if (!b.pc || b.max.y - y > GARDEN.top) return false; const w = b.max.x - b.min.x, d = b.max.z - b.min.z; return Math.min(w, d) < GARDEN.side || Math.max(w, d) < GARDEN.long; }
 // one probe pass: the nearest face in 8 directions at waist height, its height at him, and (a full wall) the nearest vertical edge
 function cvProbe(P) { const x = P.pos.x, y = P.pos.y, z = P.pos.z, A = COVER; A.near3.length = 0;
-  for (const b of sgBox(x - 3, z - 3, x + 3, z + 3)) if (b.max.x > x - 3 && b.min.x < x + 3 && b.max.z > z - 3 && b.min.z < z + 3 && b.max.y > y && b.min.y < y + 2.6) A.near3.push(b);
+  for (const b of sgBox(x - 3, z - 3, x + 3, z + 3)) if (b.max.x > x - 3 && b.min.x < x + 3 && b.max.z > z - 3 && b.min.z < z + 3 && b.max.y > y && b.min.y < y + 2.6 && !cvGarden(b, y)) A.near3.push(b);
   let bd = 9, bx = 0, bz = 0; const wy = y + .55, RL = A.near + (A.kind ? A.stay : 0), R = Math.max(RL, MAG.on && MAG.coolT <= 0 ? MAG.range : 0);   /* a wall edge is looked for out to the magnet's range */   /* hysteresis: once in, it holds a little further out */
   for (let a = 0; a < 8; a++) { const dx = Math.sin(a * Math.PI / 4), dz = Math.cos(a * Math.PI / 4);
     for (let t = .1; t <= R + .05 && t < bd; t += .05) if (cvSolid(x + dx * t, wy, z + dz * t)) { bd = t; bx = dx; bz = dz; break; } }

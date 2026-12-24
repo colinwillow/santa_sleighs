@@ -12,7 +12,9 @@
 const SNOW = {
   on: (() => { try { return localStorage.getItem('santa.snowman') !== '0'; } catch (e) { return true; } })(),
   file: './models/enemies/snowman_game.glb', /* a light copy of his snowman.glb: half the triangles, his 13 enemy clips, a 1k picture (tools/snowman_light.mjs) */ scale: 1, glb: null, clips: null,
+  farFile: './models/enemies/snowman_far.glb', farGeo: null, farMat: null,
   r: .62, h: 2.15, cy: 1.1,                                   /* his hit volume (the mech: .55 / 1.55 / .85) */
+  wad: { step: [.5, .95], roll: .13, turn: .16, lean: .14, hop: [.07, .17] },   /* the far stand-in's waddle: metres per step (walk, run), tip and turn in rad, lean at a run, lift (walk, run) */
   walk: .3, run: 1.7, fade: 8, stride: { walk: .8, run: 1.33 },   /* speed (m/s) where walk / run take over; clip blend rate; the ground speed his feet cover in each clip at normal pace (measured): the clip runs as fast as he moves, so they don't slide */
   in: 26, out: 10,                                            /* blend rates of a one-shot move */
   /* the moves, in clip seconds: from = where it starts (the slow beginning left out), hit = the fist lands / the ball leaves, to = blended out from here; k = speed */
@@ -29,6 +31,7 @@ function snowStrip(clip) { for (const t of clip.tracks) { if (!/Hips\.position$/
 function snowLoad() { if (!SNOW.on || typeof gltfLoader === 'undefined') return; gltfLoader.load(SNOW.file + '?v=' + BUILD, g => { try {
     SNOW.glb = g; SNOW.clips = {}; const want = new Set(Object.values(SNOW.clip)); for (const c of g.animations) if (want.has(c.name)) SNOW.clips[c.name] = snowStrip(c);
     g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material.userData.noAccent = 1; o.geometry.computeBoundingSphere(); o.geometry.boundingSphere.radius *= SNOW.cullPad; } });   /* culled like any mesh; the sphere padded for his swinging arms */
+    gltfLoader.load(SNOW.farFile + '?v=' + BUILD, f => { let own = null; g.scene.traverse(o => { if (o.isMesh && !own) own = o.material; }); f.scene.traverse(o => { if (o.isMesh) SNOW.farGeo = o.geometry; }); SNOW.ownMat = own; }, undefined, e => console.warn('[snowman] far', e));
     for (const G of golems) if ((G.alive && G.mech && !G.snow) || golemPlain(G)) snowSkin(G);   /* mechs made before he loaded: re-skinned */
   } catch (e) { console.warn('[snowman] load', e); } }, undefined, e => console.warn('[snowman] load', e)); }
 setTimeout(snowLoad, 0);
@@ -49,8 +52,8 @@ function snowStrike(G, dt, d, can) { const S = G.snow; if (S.strike > 0) { S.str
 function snowPose(G, sp, dt) { const S = G.snow; if (!S) return; const W = G.wind || 0, wind = MECH2.shot.wind, M = SNOW.move;
   /* the shot: one throw, timed so that the arm is out as the ball leaves; the ball is in his hand until then */
   if (W > 0 && !(S.wind0 > 0)) { snowOnce(S, 'throw', (M.throw.hit - M.throw.from) / wind); if (!S.ball) { S.ball = new THREE.Mesh(snowBallGeo(), _sbMat); S.ball.position.set(-.05, -.4, .25); S.shotO.add(S.ball); } } S.wind0 = W; if (S.ball) S.ball.visible = W > 0;
-  /* a hit on him: any NEW one (the old test missed them all under 32 frames a second); never over the throw */
-  const fl = G.flinch || 0; if (fl > S.flinch0 + .001 && !(W > 0) && (S.once !== 'hit' || S.onceT < .3)) { S.strike = 0; snowOnce(S, 'hit'); } S.flinch0 = fl;
+  /* a hit on him: any NEW one, counted (hurtN): under steady fire at 30 frames a second the flinch value never rises between frames, so comparing it saw one hit in ten seconds; the value stays for a friend's mirror, which has no count. Never over the throw */
+  const fl = G.flinch || 0, hn = G.hurtN || 0, hitNew = hn !== (S.hurt0 || 0) || fl > S.flinch0 + .001; S.hurt0 = hn; if (hitNew && !(W > 0) && (S.once !== 'hit' || S.onceT < .3)) { S.strike = 0; snowOnce(S, 'hit'); } S.flinch0 = fl;
   /* first sight: a roar; the quirks */
   if (G.state === 'chase' && !S.seen) { S.seen = true; if (!S.once) snowOnce(S, 'roar'); } else if (G.state !== 'chase' && G.state !== 'attack') S.seen = false;
   const q = G.q && G.q.k; if (q && q !== S.q0 && !S.once) { const ok = q === 'look' ? snowOnce(S, 'look', 1) : q === 'scan' ? snowOnce(S, 'look', 1.2, .55) : q === 'stumble' ? snowOnce(S, 'stumble', 1.25) : false; if (ok && q !== 'stumble') S.onceT = Math.min(S.onceT, (G.q.T || 2) + .2); } S.q0 = q;   /* e_look is 11 s: cut to the quirk's own length */
@@ -59,21 +62,14 @@ function snowPose(G, sp, dt) { const S = G.snow; if (!S) return; const W = G.win
   const loop = sp > SNOW.run - (S.loop === 'run' ? .3 : 0) ? 'run' : sp > SNOW.walk ? 'walk' : 'idle', k = 1 - Math.exp(-SNOW.fade * dt), oneW = Math.min(1, sum); S.loop = loop;
   for (const n of ['idle', 'walk', 'run']) { const a = S.A[n]; if (!a) continue; S.w[n] = (S.w[n] || 0) + ((n === loop ? 1 : 0) - (S.w[n] || 0)) * k; a.setEffectiveWeight(S.w[n] * (1 - oneW)); }
   if (S.A.walk) S.A.walk.timeScale = clamp(sp / SNOW.stride.walk, .6, 2.1); if (S.A.run) S.A.run.timeScale = clamp(sp / SNOW.stride.run, .9, 2.3);
-  const dd = G.pos.distanceTo(player.pos); try { snowLod(G, dd); } catch (e) {} S.acc = (S.acc || 0) + dt; if (dd > SNOW.animFar || S.far) return;   /* (b215) a far stand-in needs no animation */ if (dd > SNOW.animHalf && (S.skip = !S.skip)) return; S.mixer.update(S.acc); S.acc = 0; }
-/* ---- (b215) THE FAR STAND-IN: one merged, vertex-coloured mesh (his silhouette: the squat snow body, head, top hat + red band, red scarf, fists, feet) */
-let _snLodGeo = null, _snLodMat = null;
-function snowLodGeo() { if (_snLodGeo) return _snLodGeo; const T = THREE, L = [], col = (g, c) => { const n = g.attributes.position.count, C = new Float32Array(n * 3), k = new T.Color(c); for (let i = 0; i < n; i++) k.toArray(C, i * 3); g.setAttribute('color', new T.BufferAttribute(C, 3)); g.deleteAttribute('uv'); return g; };
-  const put = (g, c, x, y, z, sx = 1, sy = 1, sz = 1) => { g.scale(sx, sy, sz); g.translate(x, y, z); L.push(col(g.index ? g.toNonIndexed() : g, c)); };
-  const snow = 0xe8edf6, hat = 0x4a2c1a, red = 0xc8222c, carrot = 0xe8862a;
-  put(new T.SphereGeometry(.62, 12, 9), snow, 0, 1.05, 0, 1.12, .95, .9);
-  put(new T.SphereGeometry(.38, 10, 8), snow, 0, 1.72, .12);
-  put(new T.CylinderGeometry(.27, .27, .42, 10), hat, 0, 2.12, .08); put(new T.CylinderGeometry(.42, .42, .05, 12), hat, 0, 1.93, .08); put(new T.CylinderGeometry(.28, .28, .08, 10), red, 0, 1.99, .08);
-  put(new T.TorusGeometry(.34, .09, 6, 14).rotateX(Math.PI / 2), red, 0, 1.5, .1);
-  put(new T.ConeGeometry(.05, .26, 6).rotateX(Math.PI / 2), carrot, 0, 1.72, .52);
-  for (const s of [-1, 1]) { put(new T.SphereGeometry(.26, 8, 6), snow, s * .78, .78, .1, 1, 1.3, 1); put(new T.SphereGeometry(.3, 8, 6), snow, s * .34, .25, .05, 1.1, .7, 1.2); }
-  _snLodGeo = mergeGeometries(L); _snLodGeo.computeVertexNormals(); _snLodGeo.computeBoundingSphere(); _snLodMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: .85 }); return _snLodGeo; }
+  const dd = G.pos.distanceTo(player.pos); try { snowLod(G, dd); if (S.far) snowWaddle(S, sp, dt); } catch (e) {} S.acc = (S.acc || 0) + dt; if (dd > SNOW.animFar || S.far) return;   /* (b215) a far stand-in needs no animation */ if (dd > SNOW.animHalf && (S.skip = !S.skip)) return; S.mixer.update(S.acc); S.acc = 0; }
+/* ---- THE FAR STAND-IN: his own body frozen at the most upright moment of his walk, 1.1k triangles, no bones (tools/snowman_far.mjs). Its material is a twin of his with all his light patches: one shared material would swap shaders at every draw, bones or no bones. Until it is there he stays himself at any distance */
+/* the stand-in walks: one rock from foot to foot per step, lifted as it tips so that the low foot stays on the snow, the shoulders turning along; it leans into a run. By the ground covered, so it never glides and never treads on the spot */
+function snowWaddle(S, sp, dt) { const W = SNOW.wad, m = S.lodM, run = clamp((sp - SNOW.walk) / 2, 0, 1), k = S.wadK = (S.wadK || 0) + ((sp > .15 ? 1 : 0) - (S.wadK || 0)) * (1 - Math.exp(-8 * dt)); S.wadP = ((S.wadP ?? Math.random() * 6.283) + sp * dt / (W.step[0] + (W.step[1] - W.step[0]) * run) * Math.PI) % 6.2832;
+  const s = Math.sin(S.wadP); m.rotation.set(W.lean * run * k, s * W.turn * k, s * W.roll * k); m.position.y = Math.abs(s) * (W.hop[0] + (W.hop[1] - W.hop[0]) * run) * k; }
+function snowFarMat() { const o = SNOW.ownMat; if (!o || !o.userData.slP) return null; let f = SNOW.farMat; if (!f) f = SNOW.farMat = o.clone(); if (SNOW.farVer !== o.version) { SNOW.farVer = o.version; f.userData = o.userData; f.onBeforeCompile = o.onBeforeCompile; f.customProgramCacheKey = o.customProgramCacheKey; f.needsUpdate = true; } return f; }
 function snowLod(G, dd) { const S = G.snow; if (!S) return; if (!SNOW.lod) { if (S.lodM && S.lodM.visible) { S.lodM.visible = false; S.m.visible = true; } return; }
-  if (!S.lodM) { const g = snowLodGeo(); S.lodM = new THREE.Mesh(g, _snLodMat); S.lodM.castShadow = false; S.lodM.visible = false; S.lodM.scale.setScalar(SNOW.scale); G.m.add(S.lodM); S.far = false; }
+  const fm = snowFarMat(); if (!S.lodM) { if (!SNOW.farGeo || !fm) return; S.lodM = new THREE.Mesh(SNOW.farGeo, fm); S.lodM.castShadow = false; S.lodM.visible = false; S.lodM.scale.setScalar(SNOW.scale); G.m.add(S.lodM); S.far = false; }
   const far = S.far ? dd > SNOW.lodR - SNOW.lodHyst : dd > SNOW.lodR + SNOW.lodHyst; if (far !== S.far || S.m.visible === far) { S.far = far; S.m.visible = !far; S.lodM.visible = far; }
   const sh = !far && dd < SNOW.shadowR; if (S.sh !== sh) { S.sh = sh; S.m.traverse(o => { if (o.isMesh) o.castShadow = sh; }); } }
 // ---- THE SNOWBALL: the mech's bolt, as a ball of snow (its own list: the same speed, line, reach, damage + push on her; a splat where it lands)
