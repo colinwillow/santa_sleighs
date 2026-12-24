@@ -43,11 +43,11 @@ const vert = (s, nrm) => { s = VS + s; if (nrm) s = s.replace('#include <uv_vert
   return s.replace('#include <begin_vertex>', (nrm ? '' : 'vec4 pP, pQ; pose(pP, pQ);') + ' vec3 transformed = qrot(pQ, position) * (pP.w > 5. ? pP.w - 10. : pP.w) + pP.xyz;'); };
 function looks(U) { const m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: RAMP });
   m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = vert(s.vertexShader, true);
-    s.fragmentShader = `precision highp sampler2DArray; uniform sampler2DArray uAtlas; uniform float uWarm, uTime, uSelf; uniform vec3 uLamp; flat varying vec3 vT; varying vec2 vU; varying float vW;\n` + s.fragmentShader
+    s.fragmentShader = `precision highp sampler2DArray; uniform sampler2DArray uAtlas; uniform float uWarm, uTime, uSelf; uniform vec3 uLamp; uniform vec4 uPane; flat varying vec3 vT; varying vec2 vU; varying float vW;\n` + s.fragmentShader
       .replace('#include <map_fragment>', `float lay = floor(vT.x + .5); vec3 tx = texture(uAtlas, vec3(vU, lay)).rgb; diffuseColor.rgb *= tx;`)
       .replace('#include <emissivemap_fragment>', `{ bool gl = lay == 17., wi = lay == 8. || lay == 9.; float on = vT.z * uWarm;
         if (gl) { float tw = .72 + .28 * smoothstep(-.35, .35, sin(uTime * 2.1 + vW * 40.)); vec3 q = diffuseColor.rgb; float f = pow(max(0., dot(normalize(normal), normalize(vViewPosition))), 1.6); totalEmissiveRadiance += (q * q * .55 + q * .45 + q * f * .35) * (vW < .003 ? 1. : tw) * (.12 + .88 * on); diffuseColor.rgb *= .35; }
-        else if (wi) { totalEmissiveRadiance += diffuseColor.rgb * diffuseColor.rgb * vec3(2.3, 1.9, 1.6) * on + diffuseColor.rgb * .15; diffuseColor.rgb *= mix(vec3(.35, .42, .7), vec3(.25), on); }
+        else if (wi) { /* held: the panes burn in the lamp's own hue, their painting stays */ diffuseColor.rgb = mix(diffuseColor.rgb, uPane.rgb * (dot(diffuseColor.rgb, vec3(.333)) * 1.7 + .05), uPane.a); totalEmissiveRadiance += diffuseColor.rgb * diffuseColor.rgb * vec3(2.3, 1.9, 1.6) * on + diffuseColor.rgb * .15; diffuseColor.rgb *= mix(vec3(.35, .42, .7), vec3(.25), on); }
         else { vec3 a = diffuseColor.rgb; totalEmissiveRadiance += a * (uSelf + (lay == 6. ? .05 : 0.)) + (a * .8 + .06) * uLamp * vW * uWarm; if (lay == 18.) totalEmissiveRadiance += vec3(.12, .17, .3) * (1.2 - abs(dot(normalize(normal), normalize(vViewPosition)))); } }`); };
   m.customProgramCacheKey = () => 'house1'; const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); d.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = vert(s.vertexShader, false); }; d.customProgramCacheKey = () => 'house1d'; return { m, d }; }
 
@@ -58,7 +58,7 @@ const V = () => new THREE.Vector3(), _a = V(), _b = V(), _c = V(), _d = V(), _q 
 export async function house(ctx, o) {
   const T = await load(o.url), { J, nb, ns, run, box, mat } = T, N = nb + ns, low = ctx.quality === 'LOW', A = await atlas(o.sheet, low ? 256 : 384), rnd = rng(77), R = (a, b) => a + (b - a) * rnd(), big = J.big, small = J.small, kind = big.map(b => J.parts[b.p].k), weak = kind.map(k => !!WEAK[k]);
   const PH = Math.ceil((N + 1) / 128), pose = new Float32Array(256 * PH * 4), pt = new THREE.DataTexture(pose, 256, PH, THREE.RGBAFormat, THREE.FloatType); pt.minFilter = pt.magFilter = THREE.NearestFilter;
-  const LIT = { DAY: .4, EVENING: .85, NIGHT: 1 }, U = { uPose: { value: pt }, uAtlas: { value: A }, uWarm: { value: 1 }, uTime: { value: 0 }, uSelf: { value: o.self ?? .17 }, uLamp: { value: new THREE.Color(o.lamp || 0xff9a3c).multiplyScalar(1.9) } }, L = looks(U), root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  const LIT = { DAY: .4, EVENING: .85, NIGHT: 1 }, U = { uPose: { value: pt }, uAtlas: { value: A }, uWarm: { value: 1 }, uTime: { value: 0 }, uSelf: { value: o.self ?? .17 }, uLamp: { value: new THREE.Color(o.lamp || 0xff9a3c).multiplyScalar(1.9) }, uPane: { value: new THREE.Vector4(0, 0, 0, 0) } }, L = looks(U), root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const g2 = T.A.clone(); g2.setIndex(new THREE.BufferAttribute(new Uint32Array(T.base.length), 1)); g2.index.setUsage(THREE.DynamicDrawUsage); for (const k in T.A.attributes) g2.setAttribute(k, T.A.attributes[k]);
   const mk = g => { const m = new THREE.Mesh(g, L.m); m.customDepthMaterial = L.d; m.castShadow = m.receiveShadow = true; body.add(m); return m; }, whole = mk(T.I), bits = mk(g2); bits.frustumCulled = false; bits.visible = false;
   // ---- puffs
@@ -156,5 +156,5 @@ export async function house(ctx, o) {
       if (o.smoke && !low | 0 && power > .6 && !back && (smokeT -= dt) < 0) { smokeT = .42; puff(...o.smoke, .24, 0x5a5688, .1, 3.6, .7); }
       let n = 0; for (let i = 0; i < PN; i++) { const p = puffs[i]; if (p.t < 1) { p.t += dt / p.life; p.v.multiplyScalar(Math.exp(-1.6 * dt)); if (p.life > 2.2) { p.v.x += .25 * dt; p.v.y += .5 * dt; } p.p.addScaledVector(p.v, dt); } const s = p.t >= 1 ? 0 : p.s * Math.min(1, p.t * 7) * (1 + p.t) * (1 - p.t ** 3); if (s) n = i + 1; _m.makeScale(s, s * .85, s).setPosition(p.p); pm.setMatrixAt(i, _m); } pm.count = n; pm.visible = n > 0; pm.instanceMatrix.needsUpdate = true;
       if (dirty) { pt.needsUpdate = true; dirty = false; } if (idxD) { if (idxN - live > idxN * .3) pack(); g2.index.needsUpdate = true; g2.setDrawRange(0, idxN); idxD = false; } },
-    lamp(hex) { U.uLamp.value.set(hex).multiplyScalar(1.9); },
+    lamp(hex) { const c = new THREE.Color(hex), m = Math.max(c.r, c.g, c.b, .01); U.uPane.value.set(c.r / m, c.g / m, c.b / m, c.getHex() === new THREE.Color(o.lamp || 0xff9a3c).getHex() ? 0 : 1); U.uLamp.value.copy(c).multiplyScalar(1.9); },
     dispose() { pt.dispose(); g2.dispose(); L.m.dispose(); L.d.dispose(); pg.dispose(); pm.material.dispose(); pm.dispose(); } }; if (globalThis.location && /[?&]shot=1/.test(location.search)) globalThis.__house = out; return out; }
