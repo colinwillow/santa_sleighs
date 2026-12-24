@@ -2,6 +2,7 @@
 import { WALLS } from './parts.js';
 import { narrow } from './narrow.js';
 import { bungalow } from './bungalow.js';
+import { tower } from './tower.js';
 export default {
   title: 'Houses', plates: 'plates.webp',
   items: [
@@ -11,5 +12,8 @@ export default {
     { id: 'bungalow', name: 'Bungalow with porch', tags: ['house', 'opens', 'chimney Santa fits'], size: [8.2, 7, 9.5], build: bungalow },
     { id: 'bungalow_night', name: 'Bungalow, deep snow', tags: ['house'], size: [8.2, 7, 9.5], build: (P, o) => bungalow(P, { wall: WALLS.teal, lights: false, snow: 1.5, number: 29, seed: 8, ...o }) },
     { id: 'bungalow_far', name: 'Bungalow, far away', tags: ['house', 'far'], size: [8.2, 7, 9.5], build: (P, o) => bungalow(P, { far: true, ...o }) },
+    { id: 'tower', name: 'Round tower house', tags: ['house', 'opens', 'chimney'], size: [7.5, 10.8, 7], build: tower },
+    { id: 'tower_night', name: 'Tower house, nobody home', tags: ['house'], size: [7.5, 10.8, 7], build: (P, o) => tower(P, { wall: 0x8f9a86, lights: false, snow: 1.3, number: 31, seed: 9, ...o }) },
+    { id: 'tower_far', name: 'Tower house, far away', tags: ['house', 'far'], size: [7.5, 10.8, 7], build: (P, o) => tower(P, { far: true, ...o }) },
   ],
 };
