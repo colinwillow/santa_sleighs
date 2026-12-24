@@ -9,7 +9,11 @@ commit() { if [ -n "${TRAILER:-}" ]; then git commit -qm "$1" -m "$TRAILER"; els
 pics() { local base ids; base=$(git merge-base origin/main HEAD); ids=$(git diff --cached --name-only --diff-filter=d "$base" -- pieces | cut -d/ -f1-3 | sort -u | while read -r d; do if [ -f "$d/piece.json" ]; then node -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).id' "$d/piece.json" 2>/dev/null; fi; done)
   [ -n "$ids" ] || return 0; timeout 75 node tools/piece_thumbs.mjs $ids || echo "no picture this time, pushing anyway"
   for i in $ids; do git add -A -- "pieces/_kit/thumbs/$i@*" 2>/dev/null || true; done; }
+# the placing tool's shelf: pictures of every set of assets/ and every layout this push touches (about 10 s per set). Runs with NOPICS too; never stops a push
+shelf() { local base w f; base=$(git merge-base origin/main HEAD); w=$(git diff --cached --name-only "$base" -- assets layouts | awk -F/ '$1=="layouts"{print "layouts"} $1=="assets"&&NF>2{print $2}' | sort -u | while read -r f; do if [ "$f" = layouts ] || [ -f "assets/$f/index.js" ]; then echo "$f"; fi; done)
+  [ -n "$w" ] || return 0; timeout 100 node pieces/corner/place/thumbs.mjs $w || echo "no shelf pictures this time, pushing anyway"; git add -A -- pieces/corner/place/thumbs; }
 [ -n "${NOPICS:-}" ] || pics || true
+shelf || true
 git diff --cached --quiet || commit "$1"
 for try in 1 2 3 4 5; do
   git fetch -q origin main
