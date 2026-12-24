@@ -84,8 +84,7 @@ function accentSweep(all) { accentPatch(cellMat, 'block');
     if (G.centi) { if (typeof cenShellMat !== 'undefined') accentPatch(cenShellMat, 'centi'); continue; }
     deep(G.m || (G.flyer && (G.flyer.root || G.flyer.g)) || (G.robot && G.robot.root), G.wasp ? 'wasp' : G.flyer ? 'flyer' : 'robot'); }
   if (typeof HVM !== 'undefined') for (const k in HVM) accentPatch(HVM[k], 'hive');
-  if (typeof barrelMat !== 'undefined') { accentPatch(barrelMat, 'prop'); for (const m of CRATEMAT) accentPatch(m, 'crate'); }
-  if (typeof SKYM !== 'undefined') for (const k in SKYM) accentPatch(SKYM[k], 'pad'); }
+  if (typeof barrelMat !== 'undefined') { accentPatch(barrelMat, 'prop'); for (const m of CRATEMAT) accentPatch(m, 'crate'); } }
 accentSweep(false); setTimeout(() => accentSweep(true), 0); setInterval(() => accentSweep(true), 1000);
 setInterval(() => { ACCU.uAcN.value = Math.max(TIME.f, TIME.e * .6); }, 200);
 function accSet(on, k) { if (on !== undefined) ACC.on = on; if (k !== undefined) ACC.k = k; ACCU.uAcOn.value = ACC.on ? 1 : 0; ACCU.uAcK.value = ACC.k;

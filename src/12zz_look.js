@@ -19,22 +19,19 @@ function pntList() { const L = [], S = STREETM, P = PNT, put = (o, k, v) => { if
   put(KL.flt, 'mode', 'OFF'); put(KL, 'wscr', 0); put(KL, 'bloomK', .3); put(KL, 'bloomT', 1.6); put(KL, 'sat', 1.04); put(KL, 'vig', .22); put(KL, 'sharpen', .4); vec(KL.warm, [1.03, 1, .98]); put(KL.cg, 'con', 1.12); put(KL.cg, 'sat', 1.06);
   if (typeof SLFX !== 'undefined') { put(SLFX, 'chroma', 0); put(SLFX, 'warp', 0); }
   put(WARP, 'mode', 'OFF'); put(NBOARD, 'on', false); put(HLUM, 'ground', 0);
-  put(ACCU.uAcOn, 'value', 0); put(GU.uGV, 'value', 0); put(GU.uGN, 'value', 0); put(CYBU.uWarm, 'value', 1);
+  put(ACCU.uAcOn, 'value', 0); put(GU.uGV, 'value', 0); put(GU.uGN, 'value', 0);
   vec(RDU.uRdE.value, P.edge); vec(RDU.uRdD.value, P.dash); vec(RDU.uRdT.value, P.tint); vec(RDU.uRdG.value, P.pool);
   for (const w in S) for (const [k, c] of [['lip', P.lip], ['edge', P.edge], ['dash', P.dash], ['zebra', P.zebra], ['tubeP', P.tubeA], ['tubeC', P.tubeB]]) if (S[w][k]) vec(S[w][k].color, c);
   if (LCR.holo) { vec(LCR.holo.uniforms.uHa.value, P.holoA); vec(LCR.holo.uniforms.uHb.value, P.holoB); }
-  if (GSCAT.M) { L.push([GSCAT.M.tuft.color, 'vec', [.2, .27, .3]], [GSCAT.M.tuft.emissive, 'vec', [0, 0, 0]], [GSCAT.M.crys.color, 'vec', [.3, .34, .5]]); }
-  /* what flies and glows in the sky of the old city */
-  for (const m of SKYX) L.push([m, 'hide', 1]); if (typeof SKYLIFE !== 'undefined') L.push([SKYLIFE.g, 'hide', 1]); L.push([cybL[2], 'hide', 1]);
-  /* the skyline, the black hills and the flying ships step aside: the snow mountains (SNP) were behind them all the time */
-  for (const k of ['cfar', 'cmid', 'cnear', 'cmark', 'edge', 'terr']) put(HZN.on, k, false); put(TBD, 'on', false);
+  /* the jump ramps: boards with red arrows */
+  if (JK.mat && PNT.wood) { put(JK.mat, 'map', PNT.wood); vec(JK.mat.color, [1, .86, .78]); vec(JK.haz.color, [.5, .035, .03]); }
   if (SNOWU.p) { L.push([SNOWU.p, 'arr', P.snow.slice(0, 4)], [SNOWU.c, 'arr', P.snow.slice(4)]); }
   return L; }
-const pntGet = (o, k) => k === 'vec' ? o.toArray() : k === 'arr' ? Array.from(o) : k === 'hide' ? o.scale.x : o[k];
-const pntPut = (o, k, v) => { if (k === 'vec') o.fromArray(v); else if (k === 'arr') o.set(v); else if (k === 'hide') o.scale.setScalar(v === 1 ? 1e-5 : v); else o[k] = v; };
+const pntGet = (o, k) => k === 'vec' ? o.toArray() : k === 'arr' ? Array.from(o) : o[k];
+const pntPut = (o, k, v) => { if (k === 'vec') o.fromArray(v); else if (k === 'arr') o.set(v); else o[k] = v; };
 function pntSet(on, save) { if (on !== PNT.on) {
     if (on) { PNT.on = true; PNT.sv = new Map(); pntMore(); }
-    else { PNT.on = false; for (const [o, m] of PNT.sv) for (const k in m) { if (k === 'hide') o.scale.setScalar(m[k]); else pntPut(o, k, m[k]); } PNT.sv = null; }
+    else { PNT.on = false; for (const [o, m] of PNT.sv) for (const k in m) pntPut(o, k, m[k]); PNT.sv = null; }
     try { vflToon(); } catch (e) {}
     if (on) PNT.tone = [LOOKU.uLkBandK.value, LOOKU.uLkRimK.value, LSU.uLsBand.value, LOOKU.uLkEdge.value];
     for (const S of WSH.list) { S._full = true; S._atRest = false; S._dirty = true; } if (on) { try { WGF.clear(); KL.wsrc.n = 0; } catch (e) {} }
@@ -67,7 +64,7 @@ function prpMat(m) { const c = m.clone(); c.onBeforeCompile = m.onBeforeCompile;
 function prpDress(C) { if (!C || C.state === 'broken') return; const on = PRP.on && !!PRP.crate, G = PRP.crate && PRP.crate[C.item && C.item.power ? 'coal' : 'gift']; C.mats.length = 0;
   C.g.traverse(o => { if (!o.isMesh || (o.name !== 'top' && o.name !== 'bottom')) return; const u = o.userData; if (on && !u.old) { u.old = [o.geometry, o.material]; o.geometry = G[o.name]; o.material = prpMat(PRP.crate.mat); } else if (!on && u.old) { o.material.dispose(); [o.geometry, o.material] = u.old; delete u.old; } C.mats.push(o.material); }); }
 async function prpLoad() { if (PRP.busy || PRP.crate) return; PRP.busy = true;
-  try { const F = await import(PCS.url('surfaces/surfaces.js')); const [cells] = await Promise.all([prpCells(F.SHEETS.main.url, F.SHEETS.main.cells), F.ready({ low: PCS.q === 'LOW' })]); PRP.kit = cells;
+  try { const F = await import(PCS.url('surfaces/surfaces.js')); const [cells] = await Promise.all([prpCells(F.SHEETS.main.url, F.SHEETS.main.cells), F.ready({ low: PCS.q === 'LOW' })]); PRP.kit = cells; { const t = new THREE.CanvasTexture(cells.timber); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; PNT.wood = t; }
     PRP.crate = { mat: prpMat(F.surfaceMat({ snow: .55, self: .2, side: THREE.DoubleSide })), gift: prpBuild(F, false), coal: prpBuild(F, true) };
     PRP.crate.mat.color.setRGB(1.2, 1.14, .92);
     const w = new THREE.Mesh(PRP.crate.gift.bottom, PRP.crate.mat); w.position.set(0, -60, 0); w.receiveShadow = true; scene.add(w); prpApply(); } catch (e) { console.warn('[props]', e); } }

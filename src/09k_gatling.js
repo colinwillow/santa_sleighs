@@ -118,7 +118,7 @@ function ngatFold(p, dt) { if (input.aiming || GAT.held || (MG.spin || 0) > .05)
 function gatHoldOn() { return gatActive() && GATM.ok && !selecting && model && RECS.santa && model === RECS.santa.scene && !(typeof RSC !== 'undefined' && RSC.tossT >= 0); }   /* (b177) slung while he tosses a rescued kid (12x rescue_toss uses both hands) */
 function gatHold() { gatHold0(); if (!NGAT.on || !NGAT.twin || GATM.root !== NGAT.twin.root) return; const up = NGAT.twin.root.visible, p = NGAT.piece;
   if (up && !NGAT.held) { p.play('DRAW'); NGAT.idle = 0; } NGAT.held = up; if (!up) return; const dt = GAT.dt || 0; ngatFold(p, dt); ngatLevel(dt); p.spin = MG.spin || 0; p.trigger = !!GAT.held; p.tick(dt * (p.spin > .5 && p.open >= 1 ? 1.6 : 1)); GAT.dt = 0; NGAT.twin.pts.muzzle.position.z = p.mz; NGAT.twin.sync(); }
-function gatHold0() { const R = GATM.root; if (!R) return; if (!gatHoldOn()) { R.visible = false; return; }
+function gatHold0() { const R = GATM.root; if (!R) return; if (!gatHoldOn() || sawBusy()) { R.visible = false; return; }
   const P = player, B = gatBones(RECS.santa); if (!B.Spine1 || !B.RightHand || !B.LeftHand) { R.visible = false; return; }
   if (typeof LONG !== 'undefined' && LONG.mg && LONG.mg.obj) LONG.mg.obj.visible = false;   /* the hand-held MG (and the stand-in on it) gives way to the posed gun */
   if (GPOSE.mount) { if (!GATM.pts.grip) { R.visible = false; return; }
