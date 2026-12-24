@@ -66,6 +66,8 @@ Sheets: `images/feedback/push/corner/santa_step1.jpg`, `santa_step2.jpg`, `santa
 
 ## Next: the new Santa and the mailman (prepared Dec 24, nothing built yet, waits for `santa2_rig.glb` and `mailman_rig.glb`)
 
+**The bodies** (from the producer, not measured yet): Santa is stocky again, 1.75 m with hat, wide, short legs, big boots, flat front with a wide belt, strong bare arms. So the arm distance in `clips.py` (`wide()`) stays, measured anew. The mailman is a normal lanky man.
+
 **Written for the old body only** (to be read from the bones or measured again):
 - `make.mjs`: throws away 26 % of the triangles (the new one has only about 5,800: keep them all); the names of the hat bones. `bake.py`: height 1.75, and `eyes.py` paints the old face's eyes (off for him).
 - `body.js`: `WHO` (hat, ink .016, beard range), beard only where z > .1, shadow box 1.7 round .8 m. `hat.js`: head ball .25 at .12 above the bone; beard tip and spring.

@@ -5,6 +5,9 @@ import { room } from './room.js';
 import * as I from './things.js';
 import * as M from './more.js';
 import { far } from './far.js';
+import { roadsign } from './roadsign.js';
+import * as O from './lot.js';
+import * as G from './pumps.js';
 // the first step makes the neon, before the kit pours everything together
 const rest = G => ({ ...G, ready(A) { G.step(0, 0, A.parts, A.state, A.lights); G.ready?.(A); } });
 // one thing alone; lift = how high it hangs over the floor in the inventory (0 = it stands)
@@ -30,5 +33,11 @@ export default {
     it('plate_pancakes', 'Pancakes, flat', ['food', 'throw'], [.28, .1, .28], one(K => M.pancakes(K.B, 1))), it('plate_eggs', 'Eggs, nervous', ['food', 'throw'], [.28, .05, .28], one(K => M.eggs(K.B, 1))), it('plate_meatloaf', 'Meatloaf, loose', ['food', 'throw'], [.28, .1, .28], one(K => M.meatloaf(K.B, 1))), it('plate_toast', 'Toast, one side', ['food', 'throw'], [.24, .05, .24], one(K => M.toast(K.B, 1))),
     it('setting', 'A place for Walter', ['table', 'read'], [.5, .13, .4], one(M.setting)), it('pendant', 'Hanging lamp', ['light', 'hangs'], [.4, .7, .4], one(I.pendant)),
     it('candle', 'Table light', ['small', 'light'], [.12, .17, .12], one(K => I.candle(K.B))), it('mug', 'Mug', ['small', 'throw'], [.12, .1, .09], one(K => I.mug(K.B, undefined, 1))), it('poster_pie', 'Poster: pie', ['wall', 'read'], [.42, .63, .01], one(K => I.poster(K.B, 'postA'))), it('poster_lost', 'Poster: lost', ['wall', 'read'], [.42, .63, .01], one(K => I.poster(K.B, 'postB'))),
+    // the lot outside
+    { id: 'roadsign', name: 'Tall sign: Tired Goose', tags: ['sign', 'light', 'falls'], size: [4.2, 6.9, .9], build: (P, o) => rest(roadsign(P, o)) }, { id: 'roadsign_dead', name: 'Tall sign, dark', tags: ['sign', 'falls'], size: [4.2, 6.9, .9], build: (P, o) => rest(roadsign(P, { dark: 1, ...o })) }, { id: 'roadsign_far', name: 'Tall sign, far away', tags: ['sign', 'far', 'light'], size: [4.2, 6.9, .9], build: (P, o) => roadsign(P, { far: 1, ...o }) },
+    { id: 'canopy', name: 'Drive-in roof, four bays', tags: ['building', 'light', 'roof', 'speaks'], size: [13, 4, 6.4], build: (P, o) => rest(O.canopy(P, o)) }, { id: 'canopy_far', name: 'Drive-in roof, far away', tags: ['building', 'far', 'light'], size: [13, 4, 6.4], build: (P, o) => O.canopy(P, { far: 1, ...o }) },
+    { id: 'speaker', name: 'Order speaker and tray', tags: ['light', 'speaks', 'food'], size: [.5, 1.9, .9], build: O.solo(O.speakerAlone) }, it('tray', 'Window tray, served', ['food', 'throw'], [.6, .3, .35], one(O.tray, {}, .5)), it('tray_empty', 'Window tray, snow', ['throw'], [.6, .3, .35], one(O.tray, { empty: 1 }, .5)),
+    { id: 'pumps', name: 'Two old pumps, gas and milk', tags: ['light', 'use', 'milk'], size: [3.1, 2.3, 1.2], build: O.solo(G.pumps) }, { id: 'pump_gas', name: 'Old pump, gas', tags: ['light', 'use'], size: [.9, 2.2, .6], build: O.solo(G.pumpAlone({ word: 'GAS' })) }, { id: 'pump_milk', name: 'Old pump, milk', tags: ['light', 'use', 'milk'], size: [.9, 2.2, .6], build: O.solo(G.pumpAlone({ word: 'MILK', c: 0x3f6e66, v: 24 })) },
+    { id: 'icebox', name: 'Ice box, somebody in it', tags: ['opens', 'search'], size: [1.9, 2, .9], build: O.solo(G.icebox) }, { id: 'tires', name: 'Stack of tires', tags: ['kick', 'hide'], size: [1.1, 1, .8], build: O.solo(G.tires) }, { id: 'cigarettes', name: 'Cigarette machine', tags: ['coins', 'light'], size: [.95, 1.65, .5], build: O.solo(G.cigs) }, { id: 'bench_news', name: 'Bench, snowed-in newspaper', tags: ['seat', 'read'], size: [1.9, .95, .7], build: G.bench },
   ],
 };
