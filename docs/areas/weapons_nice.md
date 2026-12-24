@@ -111,6 +111,15 @@ other players see (`niceTwin`), and draws the icon in the weapon rack (`niceIcon
 - The fold is `niceFold` in `09w_nice.js` (`L.fold = true`): any gun with `want / open / mz` gets THE UNFOLD RULE from it.
 - Weak: another player's copy is always open, and stands in the rifle hold's fist. In versus it counts as a blast.
 
+**Organ rockets** (weapons `rpg` AND `homing`). Switch: PLAYER & MOVES, "ORGAN ROCKETS" (`santa.niceorgan`, default ON; OFF = the old launcher). Everything is in `src/09z_organ.js`, numbers in `ORG`.
+- `rpg`: one pull = five firework rockets, .09 s apart, each out of its own pipe, curling round the aim line and onto it. Blast 1.5 each (the old rocket: one of 2.3). One ammo and one magazine round per volley. Straight down (the rocket jump) is still one big rocket.
+- `homing`: the heat-seekers' own steering, lock and blast, only the looks and the pipes are ours.
+- Each rocket rings the next note of Jingle Bells (1857) on the recorded pickup bell (`pu_chime`), pitched; `ORG.song`.
+- While it is on, `NICETUBE` makes both weapons LONG guns (`isTube / isLong / isGun` in `06`, `rlaFam` in `09h`), so none of the shoulder tube's arm work runs. `L.also` in `09w` = a second weapon for the same gun; `longGunUpdate` in `09` shows by object for that.
+- `05_props` `updateRockets` asks a rocket for its own blast (`R.org`, `orgBurst`). Other players' rockets look like fireworks too (`netGhostMesh`).
+- If the piece fails to load, the old launcher stays (seen in a test).
+- A new piece must be in `pieces/index.json` (`node tools/pieces_index.mjs`) before the game can load it.
+
 ## THE UNFOLD RULE (all big arsenal guns, `docs/arsenal/`)
 One rule, so every big gun feels the same in the hand and anybody can swap to any other.
 

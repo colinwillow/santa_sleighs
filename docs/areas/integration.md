@@ -63,3 +63,4 @@ Houses: `12nb_newhouses.js` (HOUSES), x -24..24, z -2..-75 from the spawn. Snowm
 - Longest single step on a desktop: 145 ms (attic), 90 to 125 ms market and kitchen, under 95 ms the rest (before: 55 to 450 ms in one go). Expect several times that on a phone; the veil's snow runs on the compositor meanwhile.
 - Behind the veil each mesh is drawn once, four a frame, at most `PLC.warm` s, so shaders and textures are ready before he looks round. `PLC.ms / gap / warmed` hold the numbers.
 - `foes` in a row = a pair of drillers, `snow` = that many snowmen, one every `PLC.snowT` s. A way out counts only when he walks out himself.
+- Round every place lies one mesh (`plcField`, table `PFLD`): rolling snow, firs, a few lit cottages; about 8,500 triangles, one draw, seeded by the id.

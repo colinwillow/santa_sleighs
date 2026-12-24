@@ -321,8 +321,8 @@ function updateRockets(dt) {
     }
     if (Math.random() < .9) puff(R.m.position.clone(), new THREE.Vector3(rand(-.3, .3), rand(0, .4), rand(-.3, .3)), rand(.5, 1) * (R.hm ? .8 : 1), R.hm ? .1 : .18, R.hm ? .42 : .7, facH(0xddd6cc), facH(0x8a857e), false, .55, 1.5, .6);
     puff(R.m.position.clone(), new THREE.Vector3(), .06, .22, .1, facH(0xfff0a0), facH(0xff6010), true);
-    if (hit || R.boom || R.age > (R.hm ? HOMING.life : 3)) { netBoom(R.m.position, R.hm ? HOMING.R : 2.3, R.hm ? HOMING.power : 1, 'boom'); /* ONLINE (11_net): the others see it go off */
-      if (R.hm) explode(R.m.position.clone(), HOMING.R, HOMING.power, .4); else explode(R.m.position.clone(), 2.3, 1, R.launch);
+    if (hit || R.boom || R.age > (R.hm ? HOMING.life : 3)) { netBoom(R.m.position, R.org ? R.org.R : R.hm ? HOMING.R : 2.3, R.org ? R.org.power : R.hm ? HOMING.power : 1, 'boom'); /* ONLINE (11_net): the others see it go off */
+      if (R.org) orgBurst(R); /* (09z) a firework */ else if (R.hm) explode(R.m.position.clone(), HOMING.R, HOMING.power, .4); else explode(R.m.position.clone(), 2.3, 1, R.launch);
       scene.remove(R.m); rockets.splice(r, 1);
     }
   }
