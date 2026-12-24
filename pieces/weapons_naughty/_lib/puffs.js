@@ -27,11 +27,12 @@ void main() { vec2 p = vP; float k = vI.w, t = vI.y, d;
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
-let shared = null;
+/* local = true: positions are in the space of what the mesh hangs in (a base module that stands somewhere); default: the world (hand-held things) */
+let shared = null, sharedLocal = null;
 export class Puffs {
-  constructor(max = 56) { this.max = max; this.p = []; this.r = rng(99); const g = this.g = new THREE.InstancedBufferGeometry(), v = [], ix = []; for (let L = 0; L < 3; L++) { const o = L * 4; v.push(-1, -1, L, 1, -1, L, 1, 1, L, -1, 1, L); ix.push(o, o + 1, o + 2, o, o + 2, o + 3); } g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(ix);
+  constructor(max = 56, local = false) { this.max = max; this.p = []; this.r = rng(99); const g = this.g = new THREE.InstancedBufferGeometry(), v = [], ix = []; for (let L = 0; L < 3; L++) { const o = L * 4; v.push(-1, -1, L, 1, -1, L, 1, 1, L, -1, 1, L); ix.push(o, o + 1, o + 2, o, o + 2, o + 3); } g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(ix);
     for (const [n, s] of [['iPos', 3], ['iAx', 3], ['iA', 4]]) { const a = new THREE.InstancedBufferAttribute(new Float32Array(max * s), s); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, a); } g.instanceCount = 0;
-    shared = shared || new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide }); this.mesh = new THREE.Mesh(g, shared); this.mesh.frustumCulled = false; this.mesh.raycast = () => {}; this.mesh.visible = false; }
+    const mk = vs => new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: FS, side: THREE.DoubleSide }); if (local) sharedLocal = sharedLocal || mk(VS.replaceAll('(viewMatrix', '(modelViewMatrix').replaceAll('= viewMatrix', '= modelViewMatrix')); else shared = shared || mk(VS); this.mesh = new THREE.Mesh(g, local ? sharedLocal : shared); this.mesh.frustumCulled = false; this.mesh.raycast = () => {}; this.mesh.visible = false; }
   /* o: size (metres, radius at birth), grow (radius at death), life, drag, up (m/s2), long (stretch along the flight), floor (stops there) */
   emit(kind, at, vel, o = {}) { const { size = .05, grow = size, life = .5, drag = 1.5, up = 0, long = 0, floor = null, spread = 0 } = o, r = this.r, s = () => (r() - .5) * 2 * spread; if (this.p.length >= this.max) this.p.shift(); this.p.push({ kind, x: at.x, y: at.y, z: at.z, vx: vel.x + s(), vy: vel.y + s(), vz: vel.z + s(), size: size * (.8 + r() * .4), grow: grow * (.8 + r() * .4), life: life * (.75 + r() * .5), t: 0, drag, up, long, floor, seed: r() }); }
   tick(dt) { const P = this.p, g = this.g, A = g.attributes.iPos.array, X = g.attributes.iAx.array, I = g.attributes.iA.array; let n = 0;
