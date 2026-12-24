@@ -772,11 +772,11 @@ const LCR = { on: LS('santa.crates', '1', v => v === '0' || v === '1') === '1', 
 function lcrLoad() { if (LCR.tpl || LCR.loading || typeof gltfLoader === 'undefined') return; LCR.loading = true;
   gltfLoader.load('models/powerups/crate_1k.glb', g => { const root = g.scene; let lid = null, body = null; root.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.material.side = THREE.DoubleSide; } if (o.name === 'top') lid = o; if (o.name === 'bottom') body = o; });
     LCR.tpl = root; LCR.lidName = lid ? lid.name : null; const w = root.clone(); w.position.set(0, -60, 0); scene.add(w); /* warmAll compiles it */ LCR.warm = w; }, undefined, e => { console.warn('crate', e); LCR.loading = false; }); }
-function lcrHolo() { if (LCR.holo) return LCR.holo; LCR.holo = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide, uniforms: { uT: PRX.t },
+function lcrHolo() { if (LCR.holo) return LCR.holo; LCR.holo = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide, uniforms: { uT: PRX.t, uHa: { value: new THREE.Vector3(.2, .95, 1) }, uHb: { value: new THREE.Vector3(1, .25, .85) } },
     vertexShader: 'varying vec3 vW; varying vec3 vN; varying vec3 vV; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }',
-    fragmentShader: `uniform float uT; varying vec3 vW; varying vec3 vN; varying vec3 vV;
+    fragmentShader: `uniform float uT; uniform vec3 uHa, uHb; varying vec3 vW; varying vec3 vN; varying vec3 vV;
       void main(){ float fr = pow(1. - abs(dot(normalize(vN), vV)), 2.); float sl = .55 + .45 * smoothstep(.35, .5, abs(fract(vW.y * 22. - uT * 1.6) - .5)); float fl = .85 + .15 * sin(uT * 37. + vW.y * 3.) * sin(uT * 13.);
-        vec3 c = mix(vec3(.2, .95, 1.), vec3(1., .25, .85), clamp(fract(vW.y * .7 + uT * .15) * 1.2, 0., 1.)); gl_FragColor = vec4(c * (.75 + fr * 1.1), min(1., (.55 + fr * .7) * sl * fl)); }` });
+        vec3 c = mix(uHa, uHb, clamp(fract(vW.y * .7 + uT * .15) * 1.2, 0., 1.)); gl_FragColor = vec4(c * (.75 + fr * 1.1), min(1., (.55 + fr * .7) * sl * fl)); }` });
   const w = new THREE.Mesh(new THREE.BoxGeometry(.2, .2, .2), LCR.holo); w.position.set(0, -60, 0); scene.add(w); /* pre-warmed: warmAll compiles it at boot */ return LCR.holo; }
 function lcrAt(x, z, item, yHint = 20) { if (!LCR.tpl) return null; const y = groundUnder(x, z, yHint), g = LCR.tpl.clone(true); g.scale.setScalar(LCR.k); g.position.set(x, y, z); g.rotation.y = rand(0, 6.283);
   const mats = []; g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); mats.push(o.material); } }); scene.add(g); let lid = null; g.traverse(o => { if (o.name === 'top') lid = o; });
