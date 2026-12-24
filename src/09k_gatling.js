@@ -20,7 +20,7 @@ const GATLING = {
 /* (THE NICE GATLING, Dec 24, Colin on the old one: "horrendous": arms through the body, a forced two-hand hold, a procedural-sounding shot) nice = pieces/weapons_nice/gatling, carried in one hand at the
    hip (lane B's gat_idle / gat_fire), shooting little inked presents, its sounds real recordings (the SKS of auto_shot_1..3 + sleigh bells that swell with the spin). OFF = the old gun and its old sounds.
    Perf PLAYER & MOVES: GATLING LOOK. round: the present's size (m); snd: seconds between two heard shots, volumes, pitch; fxGap: seconds between two landings that are drawn */
-const NGAT = { on: (() => { try { return localStorage.getItem('santa.nicegat') !== '0'; } catch (e) { return true; } })(), round: .18, lvl: { k: .94, pitch: .05, max: .85, rate: 16 }, fxGap: .06, snd: { every: .085, shot: .5, r0: .74, r1: .86, pop: .16, bells: .5, drill: .22 }, piece: null, twin: null, held: false, n: 0, sT: 0, fT: 0, bells: null, bellG: null };
+const NGAT = { on: (() => { try { return localStorage.getItem('santa.nicegat') !== '0'; } catch (e) { return true; } })(), round: .22, fold: { after: 2.5 }, lvl: { k: .94, pitch: .05, max: .85, rate: 16 }, fxGap: .06, snd: { every: .085, shot: .5, r0: .74, r1: .86, pop: .16, bells: .5, drill: .22 }, piece: null, twin: null, held: false, n: 0, sT: 0, fT: 0, bells: null, bellG: null };
 const GAT = { armed: false, mg0: null, sb: null, hub: null, buf: {}, loop: null, loopG: null, held: false, shotT: 0, spinA: 0 };
 function gatActive() { return GATLING.on && typeof charId !== 'undefined' && charId === 'santa' && weapon() === 'mg'; }
 // ---- the sounds, decoded once, played on the game's own output: shots = real AK-47 recordings, casings = real metal impacts (v1), spin-up / loop / wind-down = a real cordless drill (b150, CC0 "68 Workshop Sounds"; audio/CREDITS.txt). No synth.
@@ -93,7 +93,7 @@ function gatModelLoad() { if (GATM.loading || typeof gltfLoader === 'undefined')
   } catch (e) { console.warn('[gatling] model', e); } }, undefined, e => console.warn('[gatling] model load', e)); }
 /* the nice gun, or the old file: whichever is on becomes GATM.root / pts; a piece that cannot load falls back to the old file */
 async function gatUse() { for (const r of [GATM.root, NGAT.twin && NGAT.twin.root]) if (r) r.visible = false; GATM.ok = false; GATM.barrels = null;
-  if (NGAT.on) { try { if (!NGAT.twin) { const p = await niceLoad('gatling'), T = niceTwin('gatling', p), e = new THREE.Object3D(); e.name = 'eject'; e.position.set(-.17, -.18, .19); T.pts.grip.parent.add(e); T.pts.eject = e; NGAT.piece = p; NGAT.twin = T; try { renderer.compileAsync(T.view, camera, scene); } catch (er) {} }
+  if (NGAT.on) { try { if (!NGAT.twin) { const p = await niceLoad('gatling'), T = niceTwin('gatling', p), e = new THREE.Object3D(); e.name = 'eject'; e.position.set(-.26, -.2, .19); T.pts.grip.parent.add(e); T.pts.eject = e; NGAT.piece = p; NGAT.twin = T; try { renderer.compileAsync(T.view, camera, scene); } catch (er) {} }
       if (!NGAT.on) return; GATM.root = NGAT.twin.root; GATM.pts = NGAT.twin.pts; GATM.ok = true; return; } catch (e) { console.warn('[nice gatling] the old gun instead', e); NGAT.on = false; } }
   if (GATM.old) { Object.assign(GATM, GATM.old); GATM.ok = true; } else { GATM.pts = {}; GATM.loading = 0; gatModelLoad(); } }
 /* one round of the nice gun: the present, the flash, the sound. The hit itself is the MG's own (09 updateBullets) */
@@ -113,9 +113,11 @@ function ngatLevel(dt) { const L = NGAT.lvl, H = GATM.bones && GATM.bones.RightH
 setTimeout(() => { try { if (!SNDS.sl_bells) { SNDS.sl_bells = ['sl_bells_loop']; sndFetch('sl_bells_loop').then(r => r.arrayBuffer()).then(b => { SNDRAW.sl_bells_loop = b; }).catch(() => {}); } } catch (e) {} }, 0);
 setTimeout(gatUse, 0);
 function gatBones(rec) { if (GATM.rec === rec && GATM.bones) return GATM.bones; const B = {}; rec.scene.traverse(o => { if (!o.isBone) return; for (const k of ['Spine1', 'RightShoulder', 'RightArm', 'RightForeArm', 'RightHand', 'LeftShoulder', 'LeftArm', 'LeftForeArm', 'LeftHand']) if (!B[k] && o.name.endsWith(k) && !o.name.endsWith('_' + k + '_end')) B[k] = o; }); GATM.rec = rec; GATM.bones = B; return B; }
+/* the unfold rule (docs/areas/weapons_nice.md): it opens on aim or trigger, folds again NGAT.fold.after s after the last of either; not while he is hurt or in the air */
+function ngatFold(p, dt) { if (input.aiming || GAT.held || (MG.spin || 0) > .05) { NGAT.idle = 0; p.want(1); return; } if (!player.grounded || player.hitT > 0) return; if ((NGAT.idle = (NGAT.idle || 0) + dt) > NGAT.fold.after) p.want(0); }
 function gatHoldOn() { return gatActive() && GATM.ok && !selecting && model && RECS.santa && model === RECS.santa.scene && !(typeof RSC !== 'undefined' && RSC.tossT >= 0); }   /* (b177) slung while he tosses a rescued kid (12x rescue_toss uses both hands) */
 function gatHold() { gatHold0(); if (!NGAT.on || !NGAT.twin || GATM.root !== NGAT.twin.root) return; const up = NGAT.twin.root.visible, p = NGAT.piece;
-  if (up && !NGAT.held) p.play('DRAW'); NGAT.held = up; if (!up) return; ngatLevel(GAT.dt || 0); p.spin = MG.spin || 0; p.trigger = !!GAT.held; p.tick((GAT.dt || 0) * (p.spin > .5 ? 2 : 1.4)); GAT.dt = 0; NGAT.twin.sync(); }
+  if (up && !NGAT.held) { p.play('DRAW'); NGAT.idle = 0; } NGAT.held = up; if (!up) return; const dt = GAT.dt || 0; ngatFold(p, dt); ngatLevel(dt); p.spin = MG.spin || 0; p.trigger = !!GAT.held; p.tick(dt * (p.spin > .5 && p.open >= 1 ? 1.6 : 1)); GAT.dt = 0; NGAT.twin.pts.muzzle.position.z = p.mz; NGAT.twin.sync(); }
 function gatHold0() { const R = GATM.root; if (!R) return; if (!gatHoldOn()) { R.visible = false; return; }
   const P = player, B = gatBones(RECS.santa); if (!B.Spine1 || !B.RightHand || !B.LeftHand) { R.visible = false; return; }
   if (typeof LONG !== 'undefined' && LONG.mg && LONG.mg.obj) LONG.mg.obj.visible = false;   /* the hand-held MG (and the stand-in on it) gives way to the posed gun */
