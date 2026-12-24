@@ -120,6 +120,19 @@ other players see (`niceTwin`), and draws the icon in the weapon rack (`niceIcon
 - If the piece fails to load, the old launcher stays (seen in a test).
 - A new piece must be in `pieces/index.json` (`node tools/pieces_index.mjs`) before the game can load it.
 
+**Candy cane chainsaw** (the SABER's place in the melee swing: swipe left / right). Switch: PLAYER & MOVES, "CANDY CANE CHAINSAW" (`santa.nicesaw`, default ON; OFF = the saber with its old numbers). Everything is in `src/09zz_sawcane.js`, numbers in `SAW`.
+- Same clips, lock and hits as the saber (09f / 09g). Reach 3.2 (was 2.6), blade 1.66 m (was 1.2), damage 3 (was 2.2).
+- It stands where the saber stands (`ARMS.root` x `ARMS.local`); the saber's own meshes are hidden, not removed. It opens in .16 s, faster than the rule, because the swing hits early; folds after the swing and is gone.
+- `sawBusy()`: the hip guns are put away while it swings and unfold again after it (asked in `09k gatHold0` and `09w niceLongTick`).
+- `sawChew`: teeth in a block or an enemy throw splinters and sugar sparks. The blocks themselves are cut by the game's own `melSweep`.
+- Sound: the recorded drill of the Gatling, quicker, over the recorded generator (`mech_conv_loop`). No recorded chainsaw was found; a real one would be better.
+- Test: `SAW=1 ONLY=shots node pieces/weapons_nice/_tools/game.mjs <out> mg`.
+
+**Ornament launcher** (the RIFLE, `rifle`) and **candy gun** (the AUTO RIFLE, `rifle_auto`). Both in `src/09zza_rack.js`, one row each in `RACKW`. Switches: `santa.niceorn`, `santa.nicecandy`, default ON; OFF = the old rifles.
+- Ornament: hip carry, 1.4 x its showroom size (`L.size`). Four balls, then the wheel is refilled; the order is always red, green, gold, blue. The ball flies a bow that comes down where he aims (the locked target, else 11 m). What it does is the SACK's own bauble (`skLand`), so it grows with theirs, and other phones get it by the sack's own message. No scope any more.
+- Candy: both hands (pose_rifle), 1.18 x. Two barrels in turn, 6.7 mints a second, each a spinning peppermint that bursts into sugar. 24 in the gun.
+- `gunRow(GN)` (09w): a held-and-released shot fires a COPY of the gun's row. Compare guns through `gunRow`, never `GN === GUNS.x`. The nutcracker did that wrong until this build: on touch a released shot was a plain bullet.
+
 ## THE UNFOLD RULE (all big arsenal guns, `docs/arsenal/`)
 One rule, so every big gun feels the same in the hand and anybody can swap to any other.
 
