@@ -9,6 +9,8 @@ import { wreath, hedge } from './greens.js';
 import { shovel, sled, hose, woodpile, barrow } from './tools.js';
 import { pot, birdhouse, doghouse, cane, dish } from './garden.js';
 import { snowfolk } from './snowfolk.js';
+import { pond, bandstand, founder } from './park.js';
+import { sitter, bare, slide, seesaw, cart } from './park2.js';
 import { yard, PIECES } from './yards.js';
 import { chair, cups, pathbulbs, ladder, bulbbox, sign, postbox, field, prints, slush } from './small.js';
 import { washing, swings, pool, oldTree, trampoline } from './play.js';
@@ -80,6 +82,18 @@ const items = [
     it('field', 'Untouched snow', ['ground'], field),
     it('prints', 'Boot prints', ['ground'], prints),
     it('slush', 'Trodden path', ['ground'], slush),
+    it('pond', 'Pond, somebody lives there', ['park', 'ground', 'reacts'], pond),
+    it('bandstand', 'Bandstand', ['park', 'enter', 'lights', 'reacts'], bandstand),
+    it('founder', 'The founder of the town', ['park', 'figure', 'reacts'], founder),
+    it('lawn', 'Snowed lawn to stand on, covers a piece of road', ['ground'], field, { rx: 3.3, rz: 5.2, h: .17, square: .9, floor: 1, seg: 34, lumps: 12, seed: 12 }),
+    it('lawn_small', 'Snowed lawn, small', ['ground'], field, { rx: 1.5, rz: 1.3, h: .17, floor: 1, lumps: 5, seed: 13 }),
+    it('sitter', 'Bench with somebody on it, or not', ['park', 'figure', 'reacts'], sitter),
+    it('kite_tree', 'Bare tree with a kite', ['park', 'tree', 'reacts'], bare, { kite: 1, seed: 5 }),
+    it('bare_tree', 'Bare thin tree', ['park', 'tree', 'reacts'], bare, { seed: 8 }),
+    it('bare_tree_tall', 'Bare thin tree, tall', ['park', 'tree', 'reacts'], bare, { seed: 3, h: 5.4 }),
+    it('slide', 'Slide', ['park', 'reacts'], slide),
+    it('seesaw', 'Seesaw, never still', ['park', 'reacts'], seesaw),
+    it('cocoa_cart', 'Cocoa cart', ['park', 'reacts', 'light'], cart),
     it('yard_front', 'Yard: number 13', ['scene', 'opens'], yard('yard_front')),
     it('yard_trailer', 'Yard: somebody waits', ['scene', 'opens'], yard('yard_trailer')),
     it('yard_bungalow', 'Yard: the lost competition', ['scene', 'opens'], yard('yard_bungalow')),
