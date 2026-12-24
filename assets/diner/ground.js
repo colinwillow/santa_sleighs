@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { INK, rnd } from '../../pieces/corner/build.js';
 import { turned } from './geo.js';
+import { layout } from '../../pieces/corner/title/letters.js';
 const no = { ink: 0 }, Y = .16;
 export function ground(P, o = {}) {
   const B = P.part('ground', { mat: 'snow' }), R = rnd(17), ASPH = 0x3c4a43, SLUSH = 0x7b9088, TRACK = 0x5d8881, DIRT = 0x8d8b74; B.push(.5, 0, 9);
@@ -26,6 +27,10 @@ export function ground(P, o = {}) {
   // black pines behind it, two rows, cut out of the night. The road stays open
   const pine = (x, z, ry, h, w, c, y0) => { B.push(x, y0, z, ry); const n = 4, L = [], Q = []; for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n; L.push([w * (1 - a * .82) * (.9 + R() * .2), h * (.08 + a * .9) - R() * .12], [w * (1 - b) * .55 + .04, h * (.10 + b * .84)]); } L.push([0, h]); for (let i = 0; i < n; i++) { const b = (n - i) / n, a = (n - i - 1) / n; Q.push([-w * (1 - b) * .55 - .04, h * (.10 + b * .84)], [-w * (1 - a * .82) * (.9 + R() * .2), h * (.08 + a * .9) - R() * .12]); } const A = [...L, ...Q], S = T.ShapeUtils.triangulateShape(A.map(p => new T.Vector2(...p)), []); for (const t of S) B.poly(t.map(i => [A[i][0], A[i][1], 0]), { c, e: 1, ...no }); for (let i = 0; i < 3; i++) { const j = i * 2, p = L[j], s = i % 2 ? -1 : 1; B.poly([[p[0] * .92 * s, p[1] + .03, .02], [p[0] * .30 * s, p[1] + h * .035, .02], [p[0] * .42 * s, p[1] + h * .075, .02]], { c: 0x33605a, e: 1, ...no }); } B.pop(); };
   for (const [row, c, d] of [[0, 0x14302c, 0], [1, 0x1c3f3a, 2.4]]) { for (let z = -23; z < 4.5; z += 1.75 + R() * .9) { pine(13.6 + d + R() * .7, z + row, -Math.PI / 2, 4.2 + R() * 2.6 + row, 1.25 + R() * .5, c, .25); if (!row || R() > .3) pine(-14.6 - d - R() * .7, z + row, Math.PI / 2, 4.4 + R() * 2.6 + row, 1.25 + R() * .5, c, .25); } for (let x = -13.5; x < 13.5; x += 1.7 + R() * .8) if (x < -4.6 || x > 3.4) pine(x, -23.9 - d - R() * .5, 0, 4 + R() * 2.4 + row, 1.25 + R() * .5, c, .3); }
+  // the near end: the plough turned round here and left its load, somebody put a sawhorse in front of it
+  for (const [x, z, a, h, b, s] of [[-2.0, 4.7, 1.5, .62, .8, 81], [.5, 4.9, 1.7, .74, .9, 82], [2.6, 4.6, 1.1, .5, .7, 83]]) heap(x, z, a, h, b, s); for (const [x, z, a] of [[-1.5, 3.9, .22], [1.5, 3.85, .16]]) B.lump(x, 0, z, a * 1.6, a, a, 84, 7); P.box(-2.9, 3.4, 0, 1.1, 13.1, 14.2);
+  { const Q = P.part('horse', { at: [-.15, 0, 12.45], rot: [0, Math.PI - .10, 0], mat: 'wood', hp: 8 }), w = { c: 0x6b5c42, t: 'wood', ink: .01 }; for (const s of [-1, 1]) for (const f of [-1, 1]) Q.pipe([[s * .95, 0, f * .26], [s * .88, .95, 0]], .035, w, 4); Q.box(-1.15, 1.15, .70, .98, .02, .06, { c: 0xcfc49c, t: 'paint', ink: .014 }); for (let i = 0; i < 6; i++) { const x = -1.05 + i * .4; Q.poly([[x, .705, .064], [x + .17, .705, .064], [x + .30, .975, .064], [x + .13, .975, .064]], { c: 0x963829, ...no }); } Q.box(-.62, .62, .20, .62, .10, .13, { c: 0xb9ad86, t: 'paint', ink: .013 }); const word = (T0, y, h, w0, c) => { const { letters, w: W } = layout(T0, .24, .08); for (const L of letters) for (const s of L.strokes) Q.path(s.map(([a, b]) => [(a - W / 2) * h, y + b * h, .134]), w0, c, 0); }; word('ROAD CLOSED', .42, .125, .020, 0x963829); word('SO ARE WE', .28, .075, .013, 0x33352c); Q.cap([-1.1, .98, .03], [.9, .98, .03], .14, .10, { drip: .5, step: .22 }); P.round(-.15, 12.45, .3, 0, 1); P.box(-1.25, .95, 0, 1, 12.3, 12.6); }
+  for (const [row, d] of [[0, 0], [1, 2]]) for (let x = -14; x < 14; x += 1.8 + R() * .8) pine(x, 9.6 + d + R() * .5, Math.PI, 4 + R() * 2.4 + row, 1.25 + R() * .5, row ? 0x1c3f3a : 0x14302c, 1.0);
   B.pop(); return {};
 }
 
