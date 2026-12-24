@@ -7,6 +7,7 @@ import { STUFF, stuffOf, lookOf, putLook, paintShader } from './paint.js';
 export { THREE, mergeGeometries, STUFF };
 export * from './parts.js';
 export * from './fx.js';
+export { placeLight } from '../interiors/_lib/actorlight.js';
 
 /* ---- the house colours (docs/STYLE.md). Hex as seen on screen */
 export const C = { night: 0x1b1f45, plum: 0x3b2350, snow: 0xdfe6ff, snowShade: 0x9aa6dc, amber: 0xffb347, cranberry: 0xb3202e, pine: 0x1f5a40, brass: 0xc08a3a, tin: 0x8c93ab,
