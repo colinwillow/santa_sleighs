@@ -2,6 +2,8 @@
 
 Method, from Colin's city trick: start with a RACE TRACK; its curves become the main streets; then overlap another, grow outward. Ours is a sledding track down a snowy valley. **Blockout only.**
 
+> **STOPPED, Dec 24 (passed on by the producer): Colin rejects this shape.** "very weird looking", no organization, the curves aren't round, abstract. Build nothing more on the braid or the other four tracks. A new layout follows, from his reference and drawing rules. What may be reused: plots with gates, the place loader, far masses, terraces, the cost and walk checks. The live map was not started; nothing is in `src/`.
+
 ## Step 1: five tracks (done; the producer said go on with the braid, Colin has not chosen yet)
 Sheet: `images/feedback/push/layout/five_tracks.jpg`. Walk them: showroom `layout-tracks` (five buttons, real size).
 
@@ -63,5 +65,10 @@ Files: `town.js` (plan, in numbers), `townworld.js` (3D, height, boxes, loader),
 - Short cuts lie on the main road like a mat at the junctions. The valley stops at a hard edge seen from the air.
 - Not checked on a phone or in the game.
 
+## Step 3: plots (done)
+15 plots: the 11 places + `hill-icecave`, `oldtown-tram-stop` and the two bases. All five tracks have room for all of them. Each plot in `town.js` PLACES: `foot` (its real size), `w` (square on the 6 m grid), `gates` (x, z, width, way out; the first is the street gate), `pit` (brings its own ground), `masses` (far shape).
+- The bases are not searched: yard at the end of the run, outpost with its gate to the street, Workshop / Coalworks behind. `base-naughtyoutpost` has `wait: true` (masses only) until the piece is finished; then delete that word and run `build.mjs`.
+- Lights are merged per 250 m now, so fewer draws.
+
 ## Next
-3. Plots by size and mouth, places walked at their plots. 4. Three match maps of 80 to 120 m with a flow check (times, sight lines, routes, spawn safety). Limit 160 draws / 220k triangles.
+Wait for the new reference and rules.
