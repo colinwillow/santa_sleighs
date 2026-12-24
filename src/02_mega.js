@@ -263,7 +263,7 @@ function appearStep(ch, dt) {
     const r1 = hash01(K % 100003), r2 = hash01((K % 99991) + 7.3), r3 = hash01((K % 99989) + 19.1);
     const fall = APPEAR.fMin + r2 * (APPEAR.fMax - APPEAR.fMin), h = APPEAR.hMin + r3 * (APPEAR.hMax - APPEAR.hMin);
     const { u, off } = fallOf(delay, fall, h);
-    const sp = (1 - u) * APPEAR.spin * (r1 - .5), sc = .3 + .7 * u;
+    const sp = (1 - u) * APPEAR.spin * (r1 - .5), sc = T < delay ? 1e-4 : .3 + .7 * u;   /* (the look, Dec 24) a block still waiting is not drawn: hundreds of them hung in the sky as black specks */
     _q.setFromEuler(_e.set(sp, sp * (r2 - .5) * 2, sp * (r3 - .5) * 2));
     _m.compose(_v.set((c.i + .5) * CELL, (c.j + .5) * CELL + off, (c.k + .5) * CELL), _q, _s.set(sc, sc, sc));
     if (c.idx >= 0) { cellPose(c, u >= 1 ? null : _m); _apM.add(c.m); } /* (01 BLOCK FACES: every face slot of the cell) */ A.w = 1; A.c = c; A.i = c.idx; A.m = c.m;
