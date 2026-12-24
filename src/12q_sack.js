@@ -266,7 +266,7 @@ const SKWSack = { open: false, el: null, at: null, over: null, held: false };
 const skIcon = K => K.img ? `background:url(${K.img}) center / contain no-repeat` : skIcon0(K.icon);
 const skIcon0 = i => `background:url(${SACK.icons}) ${-(i % 5) * 100}% ${-Math.floor(i / 5) * 100}% / 500% 300%`;
 function skCss() { const st = document.createElement('style'); st.textContent = `
-#skw{position:fixed;z-index:8;display:none;padding:6px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 55%),rgba(12,14,22,.5);border:1px solid rgba(255,255,255,.3);touch-action:none;transform-origin:100% 100%}
+#skw{position:fixed;z-index:30;display:none;padding:6px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 55%),rgba(12,14,22,.8);border:1px solid rgba(255,255,255,.3);touch-action:none;transform-origin:100% 100%}
 #skw.on{display:block;animation:skwin .14s ease-out}@keyframes skwin{from{transform:scale(.6);opacity:0}}
 #skw .s{display:grid;gap:4px}#skw .h{font:800 9px/12px system-ui;letter-spacing:.12em;color:#fff;opacity:.55;margin:5px 3px 2px}#skw .h:first-child{margin-top:0}#skw .c{position:relative;width:${SACK.cell}px;height:${SACK.cell}px;border-radius:11px;border:1px solid rgba(255,255,255,.16);background:rgba(10,14,10,.28);box-sizing:border-box}
 #skw .c i{position:absolute;inset:3px;display:block}#skw .c.on{border-color:#ffd36a;background:rgba(255,211,106,.16)}#skw .c.hi{border-color:#fff;background:rgba(255,255,255,.26);transform:scale(1.1)}
