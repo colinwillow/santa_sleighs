@@ -2,7 +2,7 @@
 import { litUp, limb, Bulbs, rnd, lerp, geo, foot, smooth, clamp, TAU, SNOW, INK } from './util.js';
 const G = [0x3c5a42, 0x34503d, 0x446349];
 // one tier: a drooping skirt of branch fans. at(angle, t) is its skin: t 0 near the trunk, 1 at the tips
-function tier(k, y, hang, r, n, R) {
+export function tier(k, y, hang, r, n, R) {
   const a0 = R() * 6, F = Array.from({ length: n }, () => ({ l: .88 + R() * .2, d: (R() - .4) * .16 }));
   const at = (a, t, tooth = 0, up = 0) => {
     const q = (((a - a0) / TAU * n) % n + n) % n, i = Math.floor(q), u = (q - i) * 2 - 1, f = F[i % n], c = 1 - Math.abs(u) ** 2.2, l = r * f.l * (1 - .24 * t * (1 - c)) * (1 + tooth * .11 * t), s = .1 + .9 * t;
@@ -11,7 +11,7 @@ function tier(k, y, hang, r, n, R) {
   };
   return { at, n, mid: i => a0 + (i + .5) / n * TAU, step: TAU / n, a0 };
 }
-function skirt(B, q, m, far, c, ink) {
+export function skirt(B, q, m, far, c, ink) {
   const N = q.n * m, rows = far ? [0, .55, 1] : [0, .55, 1], p = [], id = [];
   for (const t of rows) for (let j = 0; j < N; j++) p.push(q.at(q.a0 + (j + .001) / N * TAU, t, t === 1 ? (j % 2 ? 1 : -.6) : 0));
   for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < N; j++) { const a = i * N + j, b = i * N + (j + 1) % N, d = a + N, e = b + N; id.push(a, b, d, b, e, d); }
