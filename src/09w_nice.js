@@ -15,10 +15,12 @@ function niceTwin(name, piece) { const root = new THREE.Group(), view = new THRE
   Object.defineProperty(view, 'visible', { get: () => root.visible && !selecting, set() {} }); view.matrixAutoUpdate = false; root.visible = false; root.userData.niceNet = 1; scene.add(root); scene.add(view);
   if (piece.freeze) { const F = piece.freeze(); for (const m of F.still) frame.add(m); if (F.turn.length) { const ax = new THREE.Group(), bar = new THREE.Group(); ax.position.set(...F.at); ax.rotation.y = -Math.PI / 2; bar.name = 'barrels'; ax.add(bar); frame.add(ax); for (const m of F.turn) { m.rotation.y = Math.PI / 2; bar.add(m); } }
     frame.traverse(o => { if (o.isMesh) o.layers.disableAll(); }); }
+  /* the pick-up: the same gun folded (09zzd) */
+  let ground = null; if (piece.still) { const F = piece.still(); if (F && F.length) { ground = new THREE.Group(); const gf = niceFrame(new THREE.Group(), piece.grip.line); ground.add(gf); for (const m of F) { m.frustumCulled = true; gf.add(m); } } }
   /* any copy of it (a friend's screen, a bot's hand, the gun lying in the street) is a drawn one */
   root.clone = function (deep) { const c = new THREE.Group().copy(this, deep); c.traverse(x => { if (x.isMesh) x.layers.set(0); }); return c; };
   try { slTag(root, 'gun'); slTag(view, 'gun'); } catch (e) {}
-  return { root, view, pts, fwd: new THREE.Vector3(0, 0, 1).applyQuaternion(frame.quaternion), sync() { root.updateMatrixWorld(true); view.matrix.copy(root.matrixWorld); view.updateMatrixWorld(true); } }; }
+  return { root, view, pts, ground, fwd: new THREE.Vector3(0, 0, 1).applyQuaternion(frame.quaternion), sync() { root.updateMatrixWorld(true); view.matrix.copy(root.matrixWorld); view.updateMatrixWorld(true); } }; }
 /* the far side: another player's copy of a twin is drawn (its meshes were cloned with their layers off) */
 function niceNetShow(o) { if (!o || o.userData.niceSeen) return; o.userData.niceSeen = 1; if (o.userData.niceNet) o.traverse(x => { if (x.isMesh) x.layers.set(0); }); }
 /* A LONG GUN (held as the rifle). niceLong at boot: a stub in longGun, in a fixed place in the tree, so the game's own code shows, hides and aims it like any LONG gun; the real gun follows the stub.
@@ -47,7 +49,7 @@ function niceFold(L, up, dt) { const p = L.piece, r = !!(AR.st && niceIs(L, AR.s
   if (input.aiming || input.firing || r) { L.idle = 0; p.want(1); } else if (player.grounded && !(player.hitT > 0) && (L.idle += dt) > NICEFOLD.after) p.want(0);
   if (p.open < NICEFOLD.shoot) player.fireCd = Math.max(player.fireCd, .04); const m = p.grip.muzzle; L.twin.pts.muzzle.position.set(m[0], m[1], p.mz); L.long.muzzle.set(m[0], m[1], p.mz).multiplyScalar(L.size || 1).applyQuaternion(L.twin.pts.grip.parent.quaternion); }
 /* the gun lying in the street: ours, once it is loaded; one that was lying there before gets its new looks */
-function niceGround(g) { const L = NICELONG.find(x => niceIs(x, g) && x.on); if (L) return L.twin.root; return g === 'mg' && NGAT.on && NGAT.twin && gatGround() ? NGAT.twin.root : null; }
+function niceGround(g) { const L = NICELONG.find(x => niceIs(x, g) && x.on); if (L) return L.twin.ground || L.twin.root; if (typeof CAPP !== 'undefined' && CAPP.live && (g === 'pistol' || g === 'dual' || g === 'uzi')) return g === 'uzi' ? CAPP.U : CAPP.A; return g === 'mg' && NGAT.on && NGAT.twin && gatGround() ? NGAT.twin.ground || NGAT.twin.root : null; }
 function gatGround() { return GATLING.on && charId === 'santa'; }
 function niceRedress(g) { try { for (const D of drops) if (D.type === 'weapon' && D.sub === g && !D.pull) { const m = worldGunModel(g); if (!m) continue; const b = D.m.userData.body; b.clear(); b.add(m); D.rim = m.userData.rim; D.hull = m.userData.hull; } } catch (e) { console.warn('[nice] ground', e); } }
 { let last = 0; setTimeout(() => {

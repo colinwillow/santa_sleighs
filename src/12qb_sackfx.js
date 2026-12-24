@@ -18,9 +18,10 @@ function skShapeGeo(k) { if (SKFX.geo[k]) return SKFX.geo[k]; const L = [], add 
   const g = mergeGeometries(L); g.computeBoundingSphere(); return SKFX.geo[k] = g; }
 function skShape(k, at, o = {}) { SKFX.mat ||= new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }); const m = new THREE.Mesh(skShapeGeo(k), SKFX.mat); m.position.copy(at); m.rotation.y = rand(0, 6.283); m.scale.setScalar(.01); scene.add(m); const S = { k, m, t: 0, y: at.y, at, ...SKFX[k], ...o }; SKFX.live.push(S); return S; }
 /* a sign on what stands there, read from across the street: the decoy holds up a bull's eye, the turret has a fat candy-striped barrel. big: bones that grow with it (a toy's head) */
-const SKSIGN = { decoy: { bone: 'r4', big: ['head', 1.55] }, turret: { bone: 'bc' } };
+const SKSIGN = { decoy: { bone: 'r4', big: ['head', 1.55] }, turret: { bone: 'bc' }, guard: { bone: 'head' } };
 function skSignGeo(k) { if (SKFX.geo['s' + k]) return SKFX.geo['s' + k]; const L = [], add = (g, h, m = 1.2) => L.push(skShade(g, () => [h, m]));
   if (k === 'decoy') { add(new THREE.CylinderGeometry(.014, .014, .62, 5).translate(0, .33, -.13), 0xf4e3c8); for (const [i, r] of [.235, .165, .1, .045].entries()) add(new THREE.CylinderGeometry(r, r, .03 + i * .012, 16).rotateX(Math.PI / 2).translate(0, .82, -.13), i % 2 ? 0xfff4ea : 0xe01226, 1.3); }
+  else if (k === 'guard') { for (const [R, z, h, m] of [[.2, .05, 0xffb21e, 1.4], [.12, .07, 0xffe9a8, 1.4]]) add(new THREE.ExtrudeGeometry(skStarShape(R, R * .45), { depth: z, bevelEnabled: false }).translate(0, .78, -z / 2), h, m); }
   else { for (let i = 0; i < 6; i++) add(new THREE.CylinderGeometry(.078 + i * .003, .075 + i * .003, .082, 12, 1).rotateX(Math.PI / 2).translate(0, 0, -.2 + i * .08), i % 2 ? 0xfff4ea : 0xe01226, 1.3); add(new THREE.TorusGeometry(.098, .024, 6, 14).translate(0, 0, .25), 0xffb21e, 1.35); add(new THREE.CircleGeometry(.08, 12).translate(0, 0, .256), 0x120c18, 1); }
   return SKFX.geo['s' + k] = mergeGeometries(L); }
 function skSign(L, dt) { const C = SKSIGN[L.k], X = L.X; if (!C || !X || !X.api.rig || !X.api.rig.b[C.bone]) return; const b = X.api.rig.b; if (!X.sign) { SKFX.mat ||= new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }); X.sign = new THREE.Mesh(skSignGeo(L.k), SKFX.mat); X.sign.frustumCulled = false; b[C.bone].add(X.sign); X.signK = 0; }
@@ -45,7 +46,7 @@ function skShapes(dt) { const L = SKFX.live; for (let i = L.length - 1; i >= 0; 
 
 setTimeout(() => {
   skBurst = (f => function (k, at, own) { const D = f.apply(this, arguments); try { skBoom(k, at); if (k === 'silver') { const S = skShape('bell', D.at, { on: () => !D.gone }); S.face = Math.atan2(player.pos.x - at.x, player.pos.z - at.z); skSnd('pu_bell', .8, at, .5, .56); } } catch (e) { skErr('boom', e); } return D; })(skBurst);
-  skBreak = (f => function (L) { const was = L.st, r = f.apply(this, arguments); if (was === 'open') try { skBoom(L.k === 'mine' ? 'mint' : 'break', L.p); } catch (e) { skErr('boom', e); } return r; })(skBreak);
+  skBreak = (f => function (L) { const was = L.st, r = f.apply(this, arguments); if (was === 'open') try { skBoom(L.K.boom || (L.k === 'mine' ? 'mint' : 'break'), L.p); } catch (e) { skErr('boom', e); } return r; })(skBreak);
   skStandStep = (f => function (L, dt) { const r = f.apply(this, arguments); if (!r) skSign(L, dt); return r; })(skStandStep);
   /* SKFX.stop = seconds: everything of the sack stands still that long after the next burst, for a picture; 0 = off */
   skTick = (f => function (dt) { if (SKFX.stop) { SKFX.age += dt; if (SKFX.age > SKFX.stop) return; } const r = f.call(this, dt); skShapes(dt); return r; })(skTick);
