@@ -7,14 +7,14 @@ const shp = Ls => Ls.filter(L => area(L) > 0).map(L => { const s = new T.Shape(L
 export const BAD = 3;
 // draws the letters into B (the part they stand on) and gives back a function that makes the glass
 export function sign(B, word = 'DINER', size = 1.02, dark = false) {
-  const N = new Neon(), { letters, w } = layout(word, .43, 0), s = size, top = .17;
+  const N = new Neon(), { letters, w } = layout(word, .62, 0), s = size, top = .17;
   letters.forEach((L, i) => {
     const f0 = dist(L.strokes), ox = -w / 2, f = (x, y) => f0(x / s - ox, y / s) * s, bx = [(L.x + ox - .3) * s, -.3 * s, (L.x + L.w + ox + .3) * s, 1.3 * s], off = dark || i === BAD, jig = [.012, -.01, .008, -.035, .014][i % 5];
-    B.push(0, 0, 0, 0, 0, jig); N.m.makeRotationZ(jig); const Ls = loops(f, bx, .165 * s, .034, .005), S = shp(Ls);
-    for (const q of S) { B.add(new T.ExtrudeGeometry(q, { depth: .2, bevelEnabled: false }), { c: off ? 0x2a2b26 : 0x7c2018, t: 'metal', e: off ? 0 : .45, ink: .014, ang: 40 }); const g = new T.ShapeGeometry(q); g.translate(0, 0, .203); B.add(g, { c: off ? 0x37372f : 0xd23a24, e: off ? 0 : .95, ink: 0 }); }
-    for (const q of loops(f, bx, .135 * s, .034, .005)) B.path([...q, q[0]].map(p => [...p, .206]), .009, off ? INK : 0x5e130e, 0);
-    for (const q of loops(f, bx, .07 * s, .026, .003)) { N.tube(q, .245, .026, i, 0); if (off) B.path([...q, q[0]].map(p => [...p, .21]), .012, INK, 0); }
-    N.glow((x, y) => Math.max(0, f(x, y) - .165 * s), [bx[0] - .25, bx[1] - .25, bx[2] + .25, bx[3] + .25], .42, -.02, i, 0, .75); N.glow((x, y) => Math.max(0, f(x, y) - .07), bx, .16, .212, i, 0, .7);
+    B.push(0, 0, 0, 0, 0, jig); N.m.makeRotationZ(jig); const Ls = loops(f, bx, .165 * s, .034, .009), S = shp(Ls);
+    for (const q of S) { B.add(new T.ExtrudeGeometry(q, { depth: .2, bevelEnabled: false }), { c: off ? 0x2a2b26 : 0x6a1c15, t: 'metal', e: off ? 0 : .45, ink: .014, ang: 40 }); const g = new T.ShapeGeometry(q); g.translate(0, 0, .203); B.add(g, { c: off ? 0x30312a : 0x5e1812, e: off ? 0 : .7, ink: 0 }); }
+    for (const q of loops(f, bx, .135 * s, .034, .009)) B.path([...q, q[0]].map(p => [...p, .206]), .009, off ? INK : 0x5e130e, 0);
+    for (const q of loops(f, bx, .075 * s, .026, .004)) { N.tube(q, .245, .021, i, 0, true, 3); if (off) B.path([...q, q[0]].map(p => [...p, .21]), .012, INK, 0); }
+    N.glow((x, y) => Math.max(0, f(x, y) - .165 * s), [bx[0] - .25, bx[1] - .25, bx[2] + .25, bx[3] + .25], .42, -.02, i, 0, .6); N.glow((x, y) => Math.max(0, f(x, y) - .075), bx, .13, .212, i, 0, .75);
     // feet, clamps, the box that feeds it
     for (const q of [L.x + ox + .02, L.x + ox + L.w - .02]) B.box(q * s - .022, q * s + .022, -.42, -.1, .05, .1, { c: 0x4a4a3f, t: 'metal', ink: .008 }); B.pop();
   });
