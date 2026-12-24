@@ -26,7 +26,7 @@ export function strap(B, pts, w, t, o = {}, side = [1, 0, 0]) {
 // bow of ribbon, looking to +z, s = half its width
 export function bow(B, s, o = {}, tails = true) {
   const q = { c: C.red, t: 'cloth', ink: .004, ...o };
-  for (const k of [-1, 1]) { const l = [[0, -.02, .05], [.28, .28, .16], [.66, .5, .14], [.96, .36, .02], [.92, .04, -.05], [.5, -.12, -.04], [0, 0, 0]].map(p => [k * p[0] * s, p[1] * s, p[2] * s]); strap(B, l, .5 * s, .05 * s, q, [0, .3, .954]);
+  for (const k of [-1, 1]) { const l = new T.CatmullRomCurve3([[0, -.02, .05], [.28, .28, .16], [.66, .5, .14], [.96, .36, .02], [.92, .04, -.05], [.5, -.12, -.04], [0, 0, 0]].map(p => new T.Vector3(k * p[0] * s, p[1] * s, p[2] * s))).getPoints(o.fine || 6).map(p => p.toArray()); strap(B, l, .5 * s, .05 * s, q, [0, .3, .954]);
     if (tails) strap(B, [[0, 0, .06], [.2, -.42, .16], [.3, -.8, .1], [.46, -1.15, .14]].map(p => [k * p[0] * s, p[1] * s, p[2] * s]), .34 * s, .05 * s, q, [.9, k * .3, .3]); }
   return ball(B, 0, 0, .08 * s, .2 * s, { ...q, ink: 0, gloss: 0 }, 8, 6, [1, 1.1, .8]);
 }
