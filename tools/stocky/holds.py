@@ -2,7 +2,7 @@
 Every hold is one pose: the chest turned by `chest` degrees (minus = to his right), the gun dead ahead and level in the right fist, the left hand on the fore-end, nothing inside him. The arms look
 for the place themselves: what counts as a natural shoulder / elbow / wrist is learned from all his clips. World here: +Z = where he shoots, -X = his right."""
 import sys, json, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from solve import *; from scipy.optimize import least_squares; from scipy.spatial.transform import Rotation as Ro
+from solve import *; from fingers import shape; from scipy.optimize import least_squares; from scipy.spatial.transform import Rotation as Ro
 SG = np.array([1, 1, 1.])
 def rv(q): return Ro.from_quat(np.asarray(q)).as_rotvec()
 def natural(g):
@@ -61,10 +61,6 @@ class Hold:
             rep[S[0] + '_odd'] = [round(float(np.linalg.norm(s.nat[S, n][1] @ x[k + i * 3:k + i * 3 + 3])), 1) for i, n in enumerate(('Arm', 'ForeArm', 'Hand'))]; k += 9
         if sl is not None: rep['left_off'] = round(100 * float(np.linalg.norm(WT[0, jl] - WT[0, jr] - ap(WR[:, jr], sl)[0])), 1)
         return R[0], rep
-def fingers(g, R, clip, S='Left', t=.3):
-    ts, Q, _ = g.sample(clip); k = int(t * (len(ts) - 1))
-    for n, i in g.id.items():
-        if n.startswith(S + 'Hand') and n != S + 'Hand': R[i] = Q[k, i]
 if __name__ == '__main__':
     who, src, pin, pout = sys.argv[1:5]; ROW = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bodies.json')))[who]; only = sys.argv[5].split(',') if len(sys.argv) > 5 else None
     g = Glb(src); B = Body(g); nat = natural(g); p = Glb(pin); p.skin() if hasattr(p, 'skin') and False else None; bt, bR, bT = g.sample(ROW['stand'][0]); k = int(ROW['stand'][1] * (len(bt) - 1)); H = Hold(g, (bR[k], bT[k]), nat, B)
@@ -74,7 +70,8 @@ if __name__ == '__main__':
     for n, h in ROW['holds'].items():
         if only and n not in only: continue
         R, rep = H.solve(h); print(n, json.dumps(rep), flush=True)
-        for S, c in h.get('fingers', {}).items(): fingers(g, R, c, S)
+        for S, c in h.get('fingers', {}).items():
+            for i, q in shape(g, c, S).items(): R[i] = q
         ts, Q, _ = p.sample(n)
         for name, i in g.id.items():
             if name in p.id and not name.startswith(('weapon', 'gun', 'hat')): p.write_rot(n, p.id[name], ts, np.repeat(R[i][None], len(ts), 0))
