@@ -2,7 +2,7 @@
 // Folded it is a hand bell with a bow: the handle slides up into the bell. Sounds needed: deep cracked bell, with a second lower note when it hits somebody; ratchet for the bow. Effects needed: ring of sound at `muzzle`.
 import * as T from 'three';
 import { C, pl, rod, post, ring, ball, lathe, strap, bow, bolts, at, over, hump, once } from './bits.js';
-const X = Math.PI / 2, brass = { c: 0xd89a45, t: 'metal' }, dark = { c: 0x5a3f1e, t: 'metal' }, Y = .93;
+const X = Math.PI / 2, brass = { c: 0xe6ac54, t: 'metal', e: .1 }, dark = { c: 0x8a6430, t: 'metal', e: .12 }, Y = .93;
 export function bellHammer(P) {
   const H = P.part('bell', { at: [0, Y, 0], mat: 'metal', hp: 60 });
   // the handle: wood above, red leather with a cord crossed over it below, a brass cap. Thick, for big gloves
