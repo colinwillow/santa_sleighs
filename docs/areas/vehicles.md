@@ -5,6 +5,7 @@ Frame as in `models/sleigh/SLEIGH.md`: nose +z, his left +x, runners on y 0. One
 | Piece | Size | Triangles with ink, HIGH | Draws | Moves |
 |---|---|---|---|---|
 | vehicle-warsleigh | 5.4 m, 1.9 wide (3.9 with wings out) | 12k | 4 to 5 | IDLE, FLY, BANK, BOOST, CLIMB AND DIVE, LAND, DROP, TAIL GUN, STAND UP, HURT, BREAK |
+| vehicle-coalcutter | 4.6 m | 11 to 12k | 5 | IDLE, FLY, BANK, BOOST, LAND, DROP COAL, HARPOON, STOKE, FREE THE PRESENTS, HURT, BREAK |
 
 ## Shared: `_lib/craft.js`
 `Spring` (a joint with overshoot), `Tub` (hull from stations, with straps and rails that follow it), `bar`, `plate`, `gift`, `Fire` (painted rocket flames, no glow blend, one draw for all), `Loose` (a bone comes off, flies, bounces, lies there; `back()` puts it on again), `anchors`. Material and builder: `pieces/hill/_nature.js`.
@@ -26,15 +27,23 @@ The prow is a ram: on BOOST it lowers its horns. **Take-off** (1.1 s): the engin
 Bench up (STAND UP) = a clear floor to stand and fight on. Two doors in the belly drop a present, the next one slides in. The gunner's seat turns; the barrels need half a second to spin up.
 Losing a booster makes it hang on that side with the arm smoking; it still flies.
 
+## The coal cutter (naughty)
+A stolen stove lying on its belly, its own door for a face. Two pipes that don't match; the small one misfires and the whole thing coughs every few seconds (a dip and a puff, on purpose). It leans to the right even when it flies straight. **Take-off**: a cough, the pipes point down, it lurches up, then the four bed-end skids swing out sideways one after the other and are its crooked wings; the blade under the chin lifts.
+**Rule for a fight: shoot the cage** (his left side, 5 hp): the flap drops and three stolen presents tumble out (`freed`). Pipes 8 and 5 hp, body 24.
+- `harpoon()` shoots a barb 11 m on a real chain, holds .5 s, reels in: events `harpoon { from, dir, reach }`, `taut`, `reel`, `loaded`. The game decides what it caught and drags it to `anchors.harpoon`. `aimHarpoon(yaw)` within .6.
+- `drop()` = hot coal from the ash door: `coal { at }` three times. STOKE (`play('STOKE')`) = the door swings open and it spits sparks: `breath { from, reach, wide }`.
+- `free()`, `wreck()`, `reset(air)`. Same `drive` and anchors as above, plus `seat_driver`, `harpoon`. `reins_L / R` are the handlebar and turn with it.
+- Its fire inside is orange (it is coal); everything that burns out of it is mint.
+
 ## Choices
 - Stubby wings are for looks and for banking (they flex), not physics.
 - The seated Santa in the sheet is posed by a test script; the game's own IK does it for real.
 
 ## Sounds needed (recorded CC0, not added)
-Engine idle and roar, hinge clunks (wings, skids), spring creak on landing, harness bells, bay doors, gun spin-up and shots, wood break.
+Engine idle and roar, hinge clunks (wings, skids), spring creak on landing, harness bells, bay doors, gun spin-up and shots, wood break. Coal cutter: cough and backfire, chain rattle and reel, iron clang, stove door squeal, cracked bell.
 
 ## Not checked
-A phone; in the game (05q_sleigh.js still loads its own model); LOW quality by eye; an elf in the gunner's seat; the game's reins IK on the moving `reins_L / R`.
+A phone; in the game (05q_sleigh.js still loads its own model); LOW quality by eye; an elf in the gunner's seat; the coal cutter with a naughty driver (the sheet shows Santa for size); the game's reins IK on the moving `reins_L / R`.
 
 ## Next
-The coal cutter, the mechanical reindeer, then elf snow scooter, two-person bobsled (runs on hill-sledrun), snowplough with teeth.
+The mechanical reindeer, then elf snow scooter, two-person bobsled (runs on hill-sledrun), snowplough with teeth.
