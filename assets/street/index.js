@@ -6,6 +6,7 @@ import { lamp, pole, sign } from './poles.js';
 import { hydrant, mailbox, newsbox, meter } from './post.js';
 import { pump, horse, bike, trees, ticket } from './more.js';
 import { headlines, suitcase, stop, organ, kettle, light } from './five.js';
+import { eave, cart, donate, grate, scope, stack, winder, flap } from './play.js';
 const like = (a, id, name, opt) => ({ ...a, id, name, opt });
 export default {
   title: 'Street', plates: 'plates.webp',
@@ -30,5 +31,10 @@ export default {
     organ, like(organ, 'organ_red', 'Street organ, brown', { c: 0x8a5a34 }), like(organ, 'organ_far', 'Street organ, for far away', { far: 1 }),
     kettle, like(kettle, 'kettle_far', 'Donation kettle, for far away', { far: 1 }),
     light, like(light, 'yellow_light_hanging', 'Traffic light for a wire', { post: false }), like(light, 'yellow_light_far', 'Traffic light, for far away', { far: 1 }),
+    eave, like(eave, 'snow_roof_far', 'Roof with snow, for far away', { far: 1 }),
+    cart, like(cart, 'cart_tipped', 'Shopping cart, tipped over', { tipped: 1, c: 0x3f7a70 }), like(cart, 'cart_far', 'Shopping cart, for far away', { far: 1 }),
+    donate, like(donate, 'clothes_box_far', 'Clothing box, for far away', { far: 1 }), grate, like(grate, 'grate_far', 'Sewer grate, for far away', { far: 1 }),
+    scope, like(scope, 'telescope_far', 'Telescope, for far away', { far: 1 }), stack, like(stack, 'tree_stack_far', 'Stack of trees, for far away', { far: 1 }),
+    winder, like(winder, 'meter_windup_far', 'Wind-up meter, for far away', { far: 1 }), flap, like(flap, 'cat_flap_far', 'Fence with a small door, for far away', { far: 1 }),
   ],
 };

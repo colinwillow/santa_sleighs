@@ -1,5 +1,6 @@
 // Small helpers the yard things share: smooth skins, tapered limbs, bulbs that can go out one by one.
 import * as T from 'three';
+import { U } from '../../pieces/corner/look.js';
 import { Build, INK, rnd } from '../../pieces/corner/build.js';
 export { INK, rnd };
 export const SNOW = 0xd2c8aa, TAU = Math.PI * 2;
@@ -107,3 +108,10 @@ export function cloth(B, f, nu, nv, o = {}, th = .012) {
 export function inner(B, at, r, e, hot = [255, 230, 150], cold = [196, 116, 44]) {
   const S = B.solid; for (let j = 0; j < S.p.length / 3; j++) { if (S.k[j * 4 + 1] !== Math.round(e * 100)) continue; const g = 1 - smooth(Math.hypot(S.p[j * 3] - at[0], S.p[j * 3 + 1] - at[1], S.p[j * 3 + 2] - at[2]) / r); for (let i = 0; i < 3; i++) { const c = S.c[j * 4 + i]; S.c[j * 4 + i] = Math.round(g > .5 ? lerp(c, hot[i], (g - .5) * 2) : lerp(cold[i], c, g * 2)); } S.k[j * 4 + 1] = Math.round(34 + 52 * g); }
 }
+// Where Santa is, seen from the thing itself (or null: nobody there, as in the inventory). Read from the matrix of his own shadow map, which body.js centres .8 m above his feet. When kit.js one day hands his position to step(), only this function changes.
+const W = new T.Vector3(), IM = new T.Matrix4();
+export function santa(parts) { const m = U.uSsM.value; if (!m.elements[15]) return null; let g = parts[Object.keys(parts)[0]]; while (g.parent && !g.parent.isScene && Object.values(parts).includes(g)) g = g.parent; W.set(0, 0, 11.8 / 13.9 - 1).applyMatrix4(IM.copy(m).invert()); W.y -= .8; return g.worldToLocal(W); }
+// state s of an act: on while `yes`, off again after
+export const during = (s, yes) => { if (yes !== null) s.to = +yes; };
+// state s of an act that runs once (a shake): starts when he comes, is ready again when he has gone
+export const once = (s, yes) => { if (yes && !s.k) s.to = 1; else if (!yes && s.k === 1 && s.to === 1) s.k = s.to = 0; };

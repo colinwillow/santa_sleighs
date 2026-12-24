@@ -23,5 +23,9 @@ export const TEXTS = {
   sweater: { label: 'Hand wash only. Made by Gran, with love and some of the cat.' },
   tin: { lid: 'Seven left. I counted. So did something else.' },
   milk: { note: ['Two quarts, please. And stop whistling at 4 in the morning.', 'That isn\'t me.  Your milkman'] },
+  list: { title: 'NAUGHTY', page: 'Sheet 4,117. Letter C.', rows: [['Cabb, Otto', 'Wrapped nothing. Told nobody.'], ['Clamm, Gerda', 'Gave a gift back to the giver.'], ['Claus, S.', ''], ['Cobb, Martin', 'The thing with the fish.'], ['Crimp, Ida', 'Sang before December.'], ['Cudd, the twins', 'Both of them know.']], crossed: 2, by: 'dealt with' },
+  calendar: { title: 'So many sleeps left', open: 24 },
+  drawing: { title: 'MY STREET', by: 'by Nellie', me: 'me', extra: 'this one is new' },
+  channel: { a: 'CHANNEL 9', b: 'is them. Do not hum along.' },
   mouse: { belly: 'WIND 3 TIMES. NOT 4.' },
 };

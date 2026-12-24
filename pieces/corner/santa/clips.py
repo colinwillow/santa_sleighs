@@ -1,4 +1,5 @@
-"""Mixamo clips put onto Santa's body: python3 clips.py <santa plain.glb> <folder with clips> <out.glb> name=File[:loop] ...
+"""Mixamo clips put onto Santa's body: python3 clips.py <santa plain.glb> <folder with clips> <out.glb> name=File[#clip in it][:loop, hold or floor] ...
+hold = the first frame held for three seconds, with a small breath. floor = he rolls on the ground: his lowest point (back, belly, boots) lies on it in every frame. Prints for looping steps how fast they walk on his legs and where the left foot passes under him (for WHO in body.js).
 Plain = after `gltf-transform copy`. Every bone turns in the world as it does on the Mixamo figure, hips scaled to his short legs, every frame kept. ARMS=1 also solves the arms out of the belly with tools/stocky (slow, half the frames; Dec 24: made his arms twitch, only for ?fix=arms). Wandering taken out (moving is moves.js's job)."""
 import sys, os, json, re, numpy as np
 os.environ.setdefault('OPENBLAS_NUM_THREADS', '1'); R0 = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..'); sys.path.insert(0, os.path.join(R0, 'tools/stocky'))
@@ -29,8 +30,21 @@ def wide(L, TT):
             return np.concatenate([(np.maximum(0, d + .01) * 10).ravel(), x * STAY, np.maximum(0, flex - 140) * .05])
         x = least_squares(cost, np.zeros(6), diff_step=1e-2, max_nfev=25).x if STAY else np.zeros(6); L = put(x, L); out[S] = [round(float(np.degrees(np.linalg.norm(x[i:i + 3])))) for i in (0, 3)]
     return L, out
+def breathe(L, ts):
+    w = .5 - .5 * np.cos(2 * np.pi * ts / ts[-1]); WR, _ = g.fk(L, np.repeat(g.T[None], len(L), 0))
+    for n, ax, deg in (('Spine1', 0, -1.), ('Spine2', 0, -1.2), ('Neck', 0, 1.9), ('LeftArm', 2, 1.5), ('RightArm', 2, -1.5)):
+        i = g.id[n]; pw = WR[:, g.par[i]]; a = np.zeros((len(L), 3)); a[:, ax] = np.radians(deg) * w; L[:, i] = qmul(qmul(qmul(qinv(pw), rotvec(a)), pw), L[:, i])
+def pace(L, TT, ts):
+    """metres a second over the ground: how fast a foot that is down goes back under him; and when the left foot passes under the hips"""
+    _, wt = g.fk(L, TT); f = wt[:, [g.id['LeftToeBase'], g.id['RightToeBase']]]; v = -np.gradient(f[..., 2], ts, axis=0); low = f[..., 1] < f[..., 1].min(0) + .035; m = low & (v > 0); z = f[:, 0, 2] - wt[:, g.id['Hips'], 2] - (g.fk(g.R[None], g.T[None])[1][0, g.id['LeftToeBase'], 2] - g.T[g.id['Hips'], 2]) * 0; c = [k for k in range(1, len(ts)) if z[k - 1] > z.mean() >= z[k] and low[k, 0]]
+    return round(float(np.median(v[m])), 2) if m.any() else 0, [round(float(ts[k] / ts[-1]), 3) for k in c], round(float(low.mean()), 2)
+def floor(L, TT):
+    P, J, Wt, _ = g.skin(); hat = (Wt * np.array(['hat' in n for n in g.names])[J]).sum(1); k = np.where(hat < .05)[0][::3]; y = A.B.skinned(k, *g.fk(L, TT))[..., 1].min(1); d = smooth_t(-y, False, 1.2); h = g.id['Hips']
+    TT[:, h] += (np.array([0, 1., 0]) * d[:, None]) if g.par[h] < 0 else qrot(qinv(g.fk(g.R[None], g.T[None])[0][0, g.par[h]]), np.array([0, 1., 0]) * d[:, None])
 def one(job):
-    name, f, loop = job; s = Glb(os.path.join(DIR, f + '.glb')); s.S[:] = np.where(s.S < .5, s.S, 1.); cn = next(iter(s.clips())); ts, R, T = s.sample(cn); fps = (len(ts) - 1) / ts[-1]
+    name, f, loop = job; f, _, cn = f.partition('#'); s = Glb(os.path.join(DIR, f + '.glb')); s.S[:] = np.where(s.S < .5, s.S, 1.); cn = cn or next(iter(s.clips())); ts, R, T = s.sample(cn);
+    if loop == 'hold': ts = np.arange(91) / 30; R = np.repeat(R[:1], 91, 0); T = np.repeat(T[:1], 91, 0)
+    fps = (len(ts) - 1) / ts[-1]
     if ARMS and len(ts) > 40: k = np.unique(np.r_[np.arange(0, len(ts), 2), len(ts) - 1]); ts, R, T = ts[k], R[k], T[k]
     WR, WT = s.fk(R, T); w0, p0 = s.fk(s.R[None], s.T[None]); t0, q0 = g.fk(g.R[None], g.T[None]); F = len(ts); L = np.repeat(g.R[None], F, 0); TT = np.repeat(g.T[None], F, 0); W = {}; rep = {}
     for i in g.order:
@@ -41,17 +55,19 @@ def one(job):
                 c = n.replace(base, LIMB[base]); a = q0[0, g.id[c]] - q0[0, i]; b = p0[0, s.id[c]] - p0[0, j]; al = qbetween(a[None], b[None])[0]; rep[n] = round(float(np.degrees(2 * np.arccos(np.clip(abs(al[3]), 0, 1)))))
             W[i] = qnorm(qmul(qmul(WR[:, j], qinv(w0[0, j])[None]), qmul(al, t0[0, i])[None])); L[:, i] = qmul(qinv(pw), W[i])
         else: W[i] = qmul(pw, L[:, i])
+    if loop == 'hold': breathe(L, ts)
     h, hs = g.id['Hips'], s.id['Hips']; leg = lambda P, I: np.linalg.norm(P[0, I['LeftUpLeg']] - P[0, I['LeftLeg']]) + np.linalg.norm(P[0, I['LeftLeg']] - P[0, I['LeftFoot']]); sc = leg(q0, g.id) / leg(p0, s.id); d = WT[:, hs] - p0[0, hs]; trav = d[-1] - d[0]
     for a in (0, 2): d[:, a] -= np.linspace(0, trav[a], F); d[:, a] -= d[:, a].mean()
     pos = q0[0, h] + d * sc; TT[:, h] = pos if g.par[h] < 0 else qrot(qinv(t0[0, g.par[h]]), pos - q0[0, g.par[h]])
     # his boots on the ground: the lower ankle never sinks, on average it touches
     def low(): _, wt = g.fk(L, TT); return np.minimum(wt[:, g.id['LeftToeBase'], 1], wt[:, g.id['RightToeBase'], 1]), wt
     lo, _ = low(); toe = min(q0[0, g.id['LeftToeBase'], 1], q0[0, g.id['RightToeBase'], 1]); up = np.array([0, 1., 0]) * (toe - np.percentile(lo, 15)); TT[:, h] += up if g.par[h] < 0 else qrot(qinv(t0[0, g.par[h]]), up)
+    if loop == 'floor': floor(L, TT)
     if not ARMS: calm(L, loop); L, out = wide(L, TT)
-    if not ARMS: return name, ts, L, TT, round(float(np.linalg.norm(trav * sc)), 2), {k: v for k, v in rep.items() if v > 12}, f'; arms hang further out by (upper, fore) {out} degrees, {fps:.0f} frames a second'
+    if not ARMS: return name, ts, L, TT, round(float(np.linalg.norm(trav * sc)), 2), {k: v for k, v in rep.items() if v > 12}, f';  arms out {out} deg, {fps:.0f} fps, ground speed / left foot under him / share down {pace(L, TT, ts)}'
     Rn, r = solve_clip(g, A, ts, L, TT, {'spine': 22, 'loop': bool(loop)}); return name, ts, Rn, TT, round(float(np.linalg.norm(trav * sc)), 2), {k: v for k, v in rep.items() if v > 12}, r.get('left_cm')
 if __name__ == '__main__':
-    start()
+    start(); g.j.setdefault('animations', [])
     with Pool(4, start) as p:
         for name, ts, R, T, tr, rep, left in p.imap_unordered(one, JOBS):
             g.j['animations'] = [a for a in g.j['animations'] if a['name'] != name]; g.j['animations'].append({'name': name, 'channels': [], 'samplers': []})

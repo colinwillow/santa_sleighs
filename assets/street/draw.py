@@ -161,12 +161,18 @@ def h3(): return head('MILK PRICES', '"FRIGHTENING"', 64)
 def kettle(): s = D(256, 72, CREAM, 65); s.wash((196, 182, 144), .72); s.line([(5, 5), (251, 5), (251, 67), (5, 67), (5, 5)], 4, RED, .6); s.text('WE HEARD THAT', 22, 20, 212, 32, REDD); s.rust(.12, .3); return s
 def organ():
     s = D(256, 104, (150, 52, 40), 66); s.wash((126, 42, 34), .68); s.line([(7, 7), (249, 7), (249, 97), (7, 97), (7, 7)], 5, (206, 156, 56), .6); s.text('NOBODY', 34, 18, 188, 42, (222, 196, 120)); s.text('IS PLAYING THIS', 40, 68, 176, 18, (222, 196, 120)); s.rust(.12, .34); return s
-AT = dict(h0=(768, 0), h1=(768, 84), h2=(768, 168), h3=(768, 252), kettle=(768, 336), organ=(768, 408), yellow=(0, 0), red=(1024, 0), news=(1536, 0), phone=(0, 512), manhole=(384, 512), drum=(896, 512), poster=(1408, 512), times=(1792, 512), knit=(0, 1024), PHONE=(1024, 1024), NEWSPAPER=(1024, 1152), mail=(1536, 1024), dial=(1792, 1024), nosleigh=(0, 1408), slow=(256, 1408), tow=(512, 1408), bus=(768, 1408), can=(1024, 1408), cup=(1280, 1408), carton=(1536, 1408), letter=(1792, 1408), zinc=(0, 1664), pile=(768, 1664), trash=(1536, 1664), pump=(512, 1024), horse=(768, 1024), tickets=(1280, 1664), TREES=(1024, 1536), GAS=(768, 1920), RIDE=(1536, 1920))
+def tag(t, u, c, k, seed, h=64): s = D(256, h, c, seed); s.wash(tuple(int(v * .88) for v in c), .72); s.line([(5, 5), (251, 5), (251, h - 5), (5, h - 5), (5, 5)], 4, k, .6); s.text(t, 18, 14, 220, h - 28 if not u else h * .44, k); u and s.text(u, 40, h * .68, 176, h * .16, k); s.rust(.1, .3); return s
+def clothes(): return tag('CLOTHES', 'IT IS HUNGRY', CREAM, REDD, 71, 96)
+def scope(): return tag('ONE WINDOW', '', (206, 156, 56), INK, 72)
+def notyou(): return tag('NOT YOU', '', CREAM, INK, 73)
+def wake(): return tag('DO NOT WAKE', '', CREAM, REDD, 74)
+def yours(): return tag('YOURS?', '', CREAM, INK, 75)
+AT = dict(clothes=(512, 1664), scope=(512, 1760), notyou=(512, 1824), wake=(512, 1888), yours=(512, 1952), h0=(768, 0), h1=(768, 84), h2=(768, 168), h3=(768, 252), kettle=(768, 336), organ=(768, 408), yellow=(0, 0), red=(1024, 0), news=(1536, 0), phone=(0, 512), manhole=(384, 512), drum=(896, 512), poster=(1408, 512), times=(1792, 512), knit=(0, 1024), PHONE=(1024, 1024), NEWSPAPER=(1024, 1152), mail=(1536, 1024), dial=(1792, 1024), nosleigh=(0, 1408), slow=(256, 1408), tow=(512, 1408), bus=(768, 1408), can=(1024, 1408), cup=(1280, 1408), carton=(1536, 1408), letter=(1792, 1408), zinc=(0, 1664), pile=(768, 1664), trash=(1536, 1664), pump=(512, 1024), horse=(768, 1024), tickets=(1280, 1664), TREES=(1024, 1536), GAS=(768, 1920), RIDE=(1536, 1920))
 NAMES = ['NAUGHTY LN', 'COAL ST', 'LAST CHANCE RD', 'SOBER AVE']
 if __name__ == '__main__':
     out = Image.new('RGBA', (2048, 2048), (60, 56, 46, 255))
     def put(s, x, y):
-        w, h = s.w // Q, s.h // Q; w = 768 if w == 1024 else w; i = s.i.resize((w, h), Image.LANCZOS).convert('RGBA')
+        w, h = s.w // Q, s.h // Q; w = {1024: 768, 768: 512}.get(w, w); i = s.i.resize((w, h), Image.LANCZOS).convert('RGBA')
         if s.cut and s.w == s.h: m = Image.new('L', (s.w, s.h)); d = ImageDraw.Draw(m); (d.ellipse([4, 4, s.w - 5, s.h - 5], fill=255) if s.cut == 1 else d.polygon([(s.w / 2, 2), (s.w - 3, s.h / 2), (s.w / 2, s.h - 3), (2, s.h / 2)], fill=255)); i.putalpha(m.resize((w, h), Image.LANCZOS))
         out.paste(i, (x, y))
     for k, p in AT.items(): put(globals()[k](), *p)
