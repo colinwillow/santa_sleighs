@@ -12,6 +12,23 @@
 | `int-chimney` DOWN THE CHIMNEY | the stack is 2.6 m over the roof line; the room is `int-living` | 180k with the room (stack + roof 25k) | 11 with the room | DOWN, UP, SNOW DOWN, LIGHT THE FIRE, TIDY UP |
 | `int-soldiers`, `-jack`, `-rockingdeer`, `-dollhouse`, `-drumbear`, `-trunks` | 1 to 1.9 m | 6k to 10k | 3 | BREAK, MEND + own |
 
+## HANDOVER (Dec 24, the game is paused; read `docs/VISION.md` first)
+**In the live game**
+- Three houses one can enter by the chimney: `src/05zz_chimhouse.js` (table `CHHT`), built from `pieces/interiors/chimney`, `living`, `dinner`. They stand ONLY on LAYOUT's lots beside the road (`chimneys` in `pieces/layout/roads/suburb.js`): cosy x -98, naughty x -53, dinner x 67. No lot, no house. `CHHT.street = false` takes all three away.
+- The hook on the arm: `src/05zzb_grapple.js`. The workshop: `src/05zzc_workshop.js`.
+- The loading screen: 34.2 s before, 15.9 s after, on a computer behaving like an iPhone. Everything about it, also what is left: `docs/areas/loading.md`.
+- The speed test on the phone: open `index.html?speedtest=1`, wait about 90 s, send the result picture. How it works and how to read it: `docs/areas/speedtest.md`. No result from Colin's phone yet.
+
+**Only in the showroom**: kitchen, attic, star room, all single furniture, the gingerbread man (`docs/areas/interiors_helper.md`, not wired into play; he would live in SACK's back-sack, wiring at the end of `docs/areas/sack.md`).
+
+**Open**
+- Nothing of this was seen on a phone since build 362: loader, rooms, speed test.
+- First time he takes out the shotgun the picture stops for .6 s, the uzi .37 s.
+- The first drawings under the loader (about 7 s) are the biggest wait left. Fewer kinds of material on the street is the only real cure.
+- Colin's vision asks for real, ordinary houses and calls the crooked Christmas houses "gross": the chimney cottage outside is one of those. The rooms, the ride down the flue and the quiet game do not depend on it; `ctx.house` in `pieces/interiors/chimney/index.js` takes any other house.
+
+**First things to do**: 1. his speed test picture, then cut what it names. 2. Ask him which of the rooms fit his direction before any more work on them. 3. Put the chimney on one real house in place of the cottage.
+
 ## How it is built (`_lib/`)
 - `core.js`: one room = ONE geometry of many PARTS. Each part has a matrix (3 texels in a small float texture), so every board, cushion, wheel and book moves and breaks alone, in one draw + one for ink. `Parts`: `prop()` starts a breakable thing, `part()` a piece of it, `add/box()` a shape with a cell of the painted sheet.
 - `light.js`: the room carries its own light and adds NO scene light. One fire with real shadows (a depth map drawn in plain JS at load, again 0.9 s after something breaks; the lookup sways, so shadows dance), six small lamps, the moon through the window bars. Unlit parts turn plum, never black. Also flames, the night outside a window, sparks / soot / dust.
