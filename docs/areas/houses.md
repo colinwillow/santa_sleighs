@@ -69,3 +69,7 @@ OPTIONS > NEW HOUSES (`santa.newhouses`, on by default, a change counts from the
 - **Doors**: the steps up to the porch get their boxes when the house loads, and solids leaning into a doorway are trimmed to a 1.05 m opening (`nhLoad`).
 - **Test**: `node tools/houses_game.mjs out=DIR rapier=DIR [house=...] [parts=weapons,door,sleigh,fall,net] [stay] [off]` runs the real game headless and prints what every weapon took off the house.
   Nothing is drawn while weapons are measured (the software renderer needs .4 s a frame).
+- **A new weapon, vehicle or enemy that should break houses** calls what the old ones call, nothing special: a round = `bulletHit(p, dir, dmg)`, a bomb = `explode(p, R, power)`, a fist / blade / drill / ram =
+  `frxImpact(p, R, power, dir)` (p in the world, R in metres, power 1 to 2; returns how many pieces went, 0 = nothing there). All three reach every house and every phone. A melee swing that goes through
+  `melSweep` is already covered. A drill: `frxImpact(tip, 1.2, 1.5, dir)` about 8 times a second; `NHS.ram` shows how the sleigh gets through without bouncing.
+- **PUNCH**: `NHS.punch` = the radius of the hole for one round of each gun (rows are found by the round's damage), `NHS.swing` / `swingFin` = one melee swing, `NHS.bite` = bombs. `NHFLY` = the dust, crumbs and candy.

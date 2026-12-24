@@ -80,6 +80,7 @@
 09zza_rack
 09zzb_bells
 09zzc_cappistol
+09zzd_pickup
 10_update
 10b_weather
 10c_goggles
@@ -107,6 +108,7 @@
 12q_sack
 12qa_polebeacon
 12qb_sackfx
+12qc_sackmore
 12w_deliver
 12x_rescue
 12y_helpers
