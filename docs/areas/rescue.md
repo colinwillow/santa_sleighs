@@ -29,26 +29,4 @@ Only once `BALLOON.ready()` is true.
 ## Seats
 Uses `rider_1` .. `rider_3` of the sleigh's anchors when VEHICLES has them (live since build 324; hips point, +z = facing, `userData.shut` = no room), else five fixed points on the open sleigh's bench.
 
-# HANDOVER, Dec 24 (Santa Slays is paused)
-One worker did these four. Everything is in the game and pushed; nothing below has been checked on a phone.
-
-**Where things are**
-- **Grab / carry / throw:** `src/12pb_hands.js`, `pieces/handson/_lib/`, `docs/areas/handson.md`.
-- **Balloon rescue:** this page, `src/12xb_balloon.js`, `pieces/rescue/_lib/`.
-- **What a pixel costs:** `look.js` (`KL.lite`, `KL.near`, `KL.rest`, `KL.heroShade`: cheaper far away; raise `look.js?v=` in `src/00_core.js` after every change), `src/12zy_selflit.js` (`SLSHADE`), `src/07_player.js` (`HONES`, one-sided characters),
-  `src/12f_prof.js` (`fcBox`, far cull). On the phone: `?speedtest=1` (`docs/areas/speedtest.md`).
-- **First-time stops:** `wuLast` at the end of `src/12h_pool.js`: shaders that were patched after they were warmed are made again and drawn once under the loading screen.
-- **Taps and swipes at a low frame rate:** `evNow` in `src/06_audio_input.js`: both sticks use the finger's own time; `tIn` is the game's time and is only for comparing with `player.jumpAt`.
-- **The round by thumb:** `tools/thumbs/` (README). Real touch events only. Pictures: `images/feedback/push/thumbs/`, the earlier scripted rounds `images/feedback/push/round/`.
-
-**Open**
-1. The test browser died twice near the cottages (Target crashed / browser closed). Cause unknown; memory was flat in the run that was measured; not seen in the later runs.
-2. Holding for the jet right after a jump was put on the right clock in build 401: not tested.
-3. One frame of about 400 ms shortly after landing from the sleigh (new geometry, no new shader).
-4. 3 of 13 taps on a hook star did nothing: the star moves with him, or the script was late. A blow is ignored while a slide is running.
-5. Not checked by thumb: landscape, skates, grab and throw, co-op.
-6. The hard-edged, cheaper shadow waits for his phone's `?speedtest=1` numbers; the soft shadow stays until he has seen both.
-7. `pieces/handson/_lib/hold_an_end.patch` (grab one end of a ribbon): never run, nothing loads it.
-8. `sit: 'mice'` captives were never looked at; captives stand in the old places, not chosen for the new street.
-
-**First, when it goes on:** have Colin play builds from 397 on and say whether jump and swipes feel right; get his `?speedtest=1` numbers; then run `tools/thumbs` twice with browser logging on to catch open point 1.
+**Handover, Dec 24:** at the top of `docs/areas/handson.md`.
