@@ -358,9 +358,9 @@ function herW(o = new THREE.Vector3()) { return GF.local ? gfW(player.pos, o) : 
 // the projectile styles (m: R swell radius, rv reveal tube, h the height it still reaches the sheet from; k / ky the in-plane / lift kicks per frame)
 const WSW = { pistol: { R: 1.4, rv: 1.8, h: 2.6, k: 5, ky: 4, dim: 2.6 }, auto: { R: 1.1, rv: 1.4, h: 2.4, k: 3, ky: 2.4, dim: 1.6 },   /* (build 337, his: "they should go UP off the plane a little") ky: the lift */
   rifle: { R: 1.2, rv: 2.4, h: 3, k: 8, ky: 6.5, dim: 4.2 }, rocket: { R: 2.6, rv: 3.2, h: 4, k: 3.5, ky: 3.6, dim: 1.6, g: 1 }, seeker: { R: 1.8, rv: 2.2, h: 3.5, k: 2, ky: 2, dim: .9, g: .55 } };
-function wsBlast(p, power, reach0, c, opt) { arrKick(p, power, Math.max(2, (opt && opt.rad ? opt.rad : 40 + power * 10) / 16));   /* the ARRIVAL PIECE (03d) takes every kick */ for (const S of WSH.list) { if (!S.group.visible) continue; const L = S.toLocal(p), reach = reach0 * S.uk; if (Math.abs(L.y) >= reach || Math.abs(L.x) > S.hw + reach || Math.abs(L.z) > S.hd + reach) continue;
+function wsBlast(p, power, reach0, c, opt) { for (const S of WSH.list) { if (!S.group.visible) continue; const L = S.toLocal(p), reach = reach0 * S.uk; if (Math.abs(L.y) >= reach || Math.abs(L.x) > S.hw + reach || Math.abs(L.z) > S.hd + reach) continue;
   const fo = 1 - Math.abs(L.y) / reach; if (fo > .02) { S.impactLocal(Math.max(-S.hw, Math.min(S.hw, L.x)), Math.max(-S.hd, Math.min(S.hd, L.z)), power * fo, c, opt); if (opt && opt.rv) S.revStamp(L.x, L.z, opt.rv * 16, fo); } } }
-function wsWake(p, amt, c, tintR = 20, tintA = .5) { arrKick(p, amt * .5, 1.2, false); for (const S of WSH.list) { if (!S.group.visible) continue; const L = S.toLocal(p); if (Math.abs(L.y) < S.cell * 1.4 * S.uk && Math.abs(L.x) < S.hw && Math.abs(L.z) < S.hd) { S.dimple(L.x, L.z, amt); if (c) S.tintLocal(L.x, L.z, tintR, c, tintA); } } }
+function wsWake(p, amt, c, tintR = 20, tintA = .5) { for (const S of WSH.list) { if (!S.group.visible) continue; const L = S.toLocal(p); if (Math.abs(L.y) < S.cell * 1.4 * S.uk && Math.abs(L.x) < S.hw && Math.abs(L.z) < S.hd) { S.dimple(L.x, L.z, amt); if (c) S.tintLocal(L.x, L.z, tintR, c, tintA); } } }
 function wsSwirl(p, dir, strength, radius, phase, c) { for (const S of WSH.list) { if (!S.group.visible) continue; const L = S.toLocal(p), ru = radius * S.uk; if (Math.abs(L.y) >= ru || Math.abs(L.x) > S.hw || Math.abs(L.z) > S.hd) continue;
   const lx = L.x, lz = L.z, D = _wsV.copy(dir).applyQuaternion(_wsQ.copy(S.group.quaternion).invert()), fo = 1 - Math.abs(L.y) / ru; S.swirlAxis(lx, lz, D.x, D.z, strength * fo, radius, phase); if (c) S.tintLocal(lx, lz, radius * .5, c, .45 * fo); } }
 function wsTick(dt) { const G = wsGround(); wsCube(); warpU().uWsD.value = WSH.cube && WARP.mode !== 'REVEAL' ? 1.6 : 0;   /* REVEAL keeps the cube's painted faces (no dark face, no depth push) */
@@ -469,7 +469,7 @@ function warpLand(p, k = 1) { if (!wSheet()) return; const q = GF.local ? gfW(p,
   if (wAir() && k > .7) WRINGS.push({ p: q.clone(), t: 0, life: .45, str: 1.2 * k, v: 9, w: .6 }); }
 function warpSuck(p, R = 4, k = 3) { const F = warpF(); if (F) F.push(p, R, -k, -k); }   // ROBITS suck: an implode (black holes, a pull) -- free for any part to call
 let warpSw = 0;
-function warpTick(dt) { arrTick(dt); /* the ARRIVAL PIECE (03d) */ const t0 = performance.now(), U = warpU(), m = WARP.mode;
+function warpTick(dt) { const t0 = performance.now(), U = warpU(), m = WARP.mode;
   if ((warpSw -= dt) <= 0) { warpSw = .5; warpSweep(); }
   U.uWfOn.value = m === 'WORLD' || m === 'MIX' || m === 'REVEAL' ? 1 : 0; U.uWfRest.value = m === 'REVEAL' ? 0 : .3; U.uWbOn.value = NBOARD.on && m !== 'REVEAL' ? 1 : 0; U.uWfT.value = WGF.tex; U.uWfK.value = WGF.ctex; U.uWfA.value = WARP.amp;
   if (m === 'CUBE') warpCubeField(); U.uWcOn.value = m === 'CUBE' && WCF ? 1 : 0;

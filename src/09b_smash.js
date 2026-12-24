@@ -348,4 +348,4 @@ function smashCam() { const rn = performance.now() / 1000, rdt = DBG.dt || Math.
     F.ring.scale.setScalar(K * 1.6); F.ring.u = fr / 7; F.ring.a = fr < 1 ? 0 : 1;
     F.lines.scale.setScalar(K * (1 + fr * .45)); F.lines.rotation.z = F.rot + .3; F.lines.material.opacity = fr < 1 ? .6 : fade; }
 }
-setTimeout(() => { if (window.JAX) Object.assign(window.JAX, { SMASH, SMSHEET, SMSTY, smCards, smashSheet, spawnWaspD: (x, z) => spawnWasp(x, z), smashSet, smFx, smashFlare, addGolem, camF }); }, 0); /* debug handles */
+setTimeout(() => { if (window.JAX) Object.assign(window.JAX, { SMASH, SMSHEET, SMSTY, smCards, smashSheet, smashSet, smFx, smashFlare, addGolem, camF }); }, 0); /* debug handles */

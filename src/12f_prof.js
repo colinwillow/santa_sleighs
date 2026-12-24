@@ -255,21 +255,21 @@ setTimeout(() => { if (window.JAX) window.JAX.FARCULL = FARCULL; if (typeof perf
 // (1393) collision micro-bench for the headless runs: each piece of overlaps() timed on a golem-sized box at every live golem
 setTimeout(() => { if (!window.JAX) return; window.JAX.mbOv = (n = 2000) => { const G = golems.filter(g => g.alive !== false && g.pos).slice(0, 8), o = [], r = {}; if (!G.length) return 'no golems';
   const t = (k, f) => { const t0 = performance.now(); for (let i = 0; i < n; i++) for (const g of G) f(g.pos.x - .6, g.pos.y + .05, g.pos.z - .6, g.pos.x + .6, g.pos.y + 2.4, g.pos.z + .6); r[k] = +((performance.now() - t0) / (n * G.length) * 1000).toFixed(2); };
-  t('all', (a, b, c, d, e, f) => overlaps(a, b, c, d, e, f, o)); t('vox', (a, b, c, d, e, f) => voxOverlaps(a, b, c, d, e, f, o)); t('arr', (a, b, c, d, e, f) => arrOverlaps(a, b, c, d, e, f, o)); t('bk', (a, b, c, d, e, f) => bkOverlaps(a, b, c, d, e, f, o));
+  t('all', (a, b, c, d, e, f) => overlaps(a, b, c, d, e, f, o)); t('vox', (a, b, c, d, e, f) => voxOverlaps(a, b, c, d, e, f, o)); t('bk', (a, b, c, d, e, f) => bkOverlaps(a, b, c, d, e, f, o));
   r.golems = G.length; r.static = STATIC.length; r.barrels = barrels.length; r.unit = 'us/call'; return r; }; }, 0);
 setTimeout(() => { if (!window.JAX) return; window.JAX.ovCount = (ms = 2000) => new Promise(res => { const f0 = overlaps, by = new Map(); let n = 0; const fr0 = renderer.info.render.frame;
   overlaps = function () { n++; if (n % 7 === 0) { const L = new Error().stack.split('\n'); const m = /at ([\w$.]+) /.exec(L[2] || ''); const k = m ? m[1] : '?'; by.set(k, (by.get(k) || 0) + 7); } return f0.apply(this, arguments); };
   setTimeout(() => { overlaps = f0; const fr = Math.max(1, renderer.info.render.frame - fr0); res({ perFrame: Math.round(n / fr), frames: fr, by: [...by].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k, v]) => [k, Math.round(v / fr)]) }); }, ms); }); }, 0);
 // (1393, his 1392 close-up: "top Golems 42.8" -- not reproduced headless, 8 golems cost ~0.3 ms there) the Golems timer SPLIT: its parts get their own
 // per-system times (they show in the top list / spike line as G.spider, G.pose, ...), so the next screenshot says which part it is
-setTimeout(() => { try { if (typeof sysW !== 'function') return; spiderUpdate = sysW('G.spider', spiderUpdate); golemPose = sysW('G.pose', golemPose); mechThink = sysW('G.think', mechThink);
+setTimeout(() => { try { if (typeof sysW !== 'function') return; golemPose = sysW('G.pose', golemPose); mechThink = sysW('G.think', mechThink);
   enemyStep = sysW('G.step', enemyStep); golemBlocked = sysW('G.blocked', golemBlocked); mechUnstick = sysW('G.unstick', mechUnstick); mechArm = sysW('G.arm', mechArm); } catch (e) { console.warn('[golem split]', e); } }, 0);
 // (1413) bullet micro-bench for the headless runs: bulletHit and each of its checks, timed on misses (points in the air 30 m over her, so nothing is hurt)
 setTimeout(() => { if (!window.JAX) return; window.JAX.mbBullet = (n = 3000) => { const P = player.pos, d = new THREE.Vector3(0, 0, 1), r = {}, pts = []; for (let i = 0; i < 64; i++) pts.push(new THREE.Vector3(P.x + (i % 8) * 3 - 12, P.y + 30, P.z + Math.floor(i / 8) * 3 - 12));
   const t = (k, f) => { const t0 = performance.now(); for (let i = 0; i < n; i++) f(pts[i & 63]); r[k] = +((performance.now() - t0) / n * 1000).toFixed(2); };
   const S = (k, f) => { try { t(k, f); } catch (e) { r[k] = 'err ' + e.message.slice(0, 40); } };
-  S('ALL', p => bulletHit(p, d, 0)); S('bot', p => BOT.list.length && botShot(p, d, 0)); S('drone', p => droneShot(p, d, 0)); S('kasa', p => kasaShot(p)); S('flyer', p => flyerShot(p)); S('puzzle', p => puzzleShot(p, d, 0)); S('slamp', p => slampShot(p)); S('cube', p => cubeShot(p));
-  S('centi', p => centiShot(p, 0)); S('centiB', p => centiBullet(p, d, 0)); S('sfCargo', p => typeof sfCargoShot === 'function' && sfCargoShot(p)); S('crane', p => craneAt(p)); S('hive', p => hiveAt(p)); S('prop', p => propAt(p)); S('vox', p => voxShot(p, d));
+  S('ALL', p => bulletHit(p, d, 0)); S('bot', p => BOT.list.length && botShot(p, d, 0)); S('drone', p => droneShot(p, d, 0)); S('puzzle', p => puzzleShot(p, d, 0)); S('slamp', p => slampShot(p)); S('cube', p => cubeShot(p));
+  S('centi', p => centiShot(p, 0)); S('centiB', p => centiBullet(p, d, 0)); S('sfCargo', p => typeof sfCargoShot === 'function' && sfCargoShot(p)); S('crane', p => craneAt(p)); S('prop', p => propAt(p)); S('vox', p => voxShot(p, d));
   S('golemLoop', p => { for (const G of golems) if (G.alive && G.drop <= 0 && Math.hypot(p.x - G.pos.x, p.z - G.pos.z) < (G.r || .6) && p.y > G.pos.y && p.y < G.pos.y + (G.h || 1.6)) return 1; });
   S('static', p => { for (const b of STATIC) if (p.x > b.min.x && p.x < b.max.x && p.y > b.min.y && p.y < b.max.y && p.z > b.min.z && p.z < b.max.z) return 1; });
   r.golems = golems.length; r.static = STATIC.length; r.barrels = barrels.length; r.bullets = bullets.length; r.unit = 'us/call'; return r; }; }, 0);
@@ -321,7 +321,7 @@ setTimeout(() => { if (window.JAX) window.JAX.FXREL = FXREL; if (typeof perfRow 
 // marked never to merge again). Never: skinned / instanced / transparent / morphing parts, her, the parked jet (its own merge), enemies, pickups, bots.
 // Perf PERFORMANCE: SET MERGE ON / OFF (santa.setm); OFF undoes every merge (the old path).
 const SETM = { on: TRICKS.on && (() => { try { return localStorage.getItem('santa.setm') !== '0'; } catch (e) { return true; } })(), calm: 4, minN: 3, sets: new Map(), merged: 0, saved: 0, undone: 0,
-  skipBy: /^(addGolem|spawnRobot|spawnKasa|spawnFlyer|spawnWasp|botMake|lootDrop|addJetPickup|jvBuild|spawnCenti|L976)$/ };
+  skipBy: /^(addGolem|spawnRobot|botMake|lootDrop|addJetPickup|jvBuild|spawnCenti|L976)$/ };
 const _smI = new THREE.Matrix4(), _smR = new THREE.Matrix4();
 function smRel(R, o, out) { return out.copy(_smI.copy(R.matrixWorld).invert()).multiply(o.matrixWorld); }
 function smSame(a, b) { const x = a.elements, y = b.elements; for (let i = 0; i < 16; i++) if (Math.abs(x[i] - y[i]) > 1e-4) return false; return true; }
