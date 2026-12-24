@@ -1,6 +1,6 @@
 // Small helpers the yard things share: smooth skins, tapered limbs, bulbs that can go out one by one.
 import * as T from 'three';
-import { INK, rnd } from '../../pieces/corner/build.js';
+import { Build, INK, rnd } from '../../pieces/corner/build.js';
 export { INK, rnd };
 export const SNOW = 0xd2c8aa, TAU = Math.PI * 2;
 export const lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
@@ -12,13 +12,16 @@ export function geo(p, idx, uv, flat) {
   let g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(p.flat()), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(uv ? uv.flat() : p.length * 2), 2));
   if (idx) g.setIndex(idx); if (flat && idx) g = g.toNonIndexed(); g.computeVertexNormals(); return g;
 }
-export function egg(B, x, y, z, rx, ry, rz, o = {}, seg = 12, rings = 8) { const g = new T.SphereGeometry(1, seg, rings); if (o.snow) { const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, .4 + (u.getX(i) - .5) * .22, u.getY(i) * .5); } g.scale(rx, ry, rz); g.translate(x, y, z); return B.add(g, { hull: 1, ink: 0, keepUV: [TAU * rx, Math.PI * ry], ...o }); }
+// while a far version is made, everything round gets few sides
+let low = false;
+export function egg(B, x, y, z, rx, ry, rz, o = {}, seg = 12, rings = 8) { if (low) { if (Math.max(rx, ry, rz) < .036) return B; seg = rx > .1 ? 6 : 4; rings = rx > .1 ? 4 : 3; } const g = new T.SphereGeometry(1, seg, rings); if (o.snow) { const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, .4 + (u.getX(i) - .5) * .22, u.getY(i) * .5); } g.scale(rx, ry, rz); g.translate(x, y, z); return B.add(g, { hull: 1, ink: 0, keepUV: [TAU * rx, Math.PI * ry], ...o }); }
 // turned shape: [[radius, height] ..] from the bottom up
-export function lathe(B, pts, o = {}, seg = 12) { const g = new T.LatheGeometry(pts.map(p => new T.Vector2(...p)), seg); const h = Math.abs(pts.at(-1)[1] - pts[0][1]); return B.add(g, { hull: 1, ink: 0, keepUV: [TAU * Math.max(...pts.map(p => p[0])), h], ...o }); }
+export function lathe(B, pts, o = {}, seg = 12) { if (low) seg = 6; const g = new T.LatheGeometry(pts.map(p => new T.Vector2(...p)), seg); const h = Math.abs(pts.at(-1)[1] - pts[0][1]); return B.add(g, { hull: 1, ink: 0, keepUV: [TAU * Math.max(...pts.map(p => p[0])), h], ...o }); }
 // a softer line through the same points
 export const curve = (pts, n) => new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p))).getPoints(n).map(p => p.toArray());
 // a limb: one closed skin along points with a radius at each (or [across, up] for a flat one); shape(angle, i) can dent it
 export function limb(B, pts, rad, o = {}, seg = 8, shape) {
+  if (low) seg = seg > 8 ? 6 : seg > 6 ? 4 : 3;
   const V = pts.map(p => new T.Vector3(...p)), n = V.length, p = [], id = [], uv = []; let N = new T.Vector3(...(o.up || [0, 0, 1])), l = 0;
   for (let i = 0; i < n; i++) {
     const d = V[Math.min(n - 1, i + 1)].clone().sub(V[Math.max(0, i - 1)]).normalize(); N.addScaledVector(d, -N.dot(d)); if (N.lengthSq() < 1e-6) N.set(1, 0, 0).addScaledVector(d, -d.x); N.normalize(); const Q = new T.Vector3().crossVectors(d, N), r = rad[i], a = r[0] ?? r, b = r[1] ?? r; if (i) l += V[i].distanceTo(V[i - 1]);
@@ -28,6 +31,19 @@ export function limb(B, pts, rad, o = {}, seg = 8, shape) {
   if (o.ends !== 0) for (const [i, f] of [[0, 1], [n - 1, 0]]) { const r = rad[i]; if ((r[0] ?? r) < .004) continue; const c = p.length; p.push([...V[i].toArray()]); uv.push([.5, i ? l : 0]); for (let j = 0; j < seg; j++) { const a = i * (seg + 1) + j; f ? id.push(c, a + 1, a) : id.push(c, a, a + 1); } }
   const m = Math.max(...rad.map(r => r[0] ?? r)); return B.add(geo(p, id, uv), { hull: 1, ink: 0, keepUV: [TAU * m, 1], ...o });
 }
+// a limb with its joints rounded off: the same points, m steps along a soft line
+export function soft(B, pts, rad, m, o, seg, shape) { if (low) m = Math.ceil(m * .4); const n = pts.length - 1, R = k => { const r = rad[k]; return r.length ? r : [r, r]; }; return limb(B, curve(pts, m), Array.from({ length: m + 1 }, (_, i) => { const f = i / m * n, a = Math.min(n - 1, f | 0), t = f - a, w = t * t * (3 - 2 * t), A = R(a), Z = R(a + 1); return [lerp(A[0], Z[0], w), lerp(A[1], Z[1], w)]; }), o, seg, shape); }
+// where a part rests, seen from the thing itself
+function rest(P, name) { const q = P.list.get(name), m = new T.Matrix4().compose(new T.Vector3(...q.at), new T.Quaternion().setFromEuler(new T.Euler(...q.rot, 'YXZ')), new T.Vector3(1, 1, 1)); return q.parent ? rest(P, q.parent).multiply(m) : m; }
+// a copy of all parts as they rest, in one builder D: it costs three draws at most (one without ink)
+function gather(P, D, ink) {
+  const v = new T.Vector3(), all = (a, b) => { for (let i = 0; i < b.length; i++) a.push(b[i]); }, pos = (a, b, m, s) => { for (let i = 0; i < b.length; i += s) { v.fromArray(b, i).applyMatrix4(m); a.push(v.x, v.y, v.z); if (s > 3) a.push(b[i + 3]); } }, nor = (a, b, m, k) => { for (let i = 0; i < b.length; i += 4) { v.fromArray(b, i).transformDirection(m); a.push(...(k ? [Math.round(v.x * 127), Math.round(v.y * 127), Math.round(v.z * 127)] : [v.x, v.y, v.z]), 0); } };
+  for (const q of [...P.list.values()]) { if (q.B === D || q.name === 'clods') continue; const m = rest(P, q.name), S = q.B; pos(D.solid.p, S.solid.p, m, 3); nor(D.solid.n, S.solid.n, m); for (const k of ['c', 'u', 'k']) all(D.solid[k], S.solid[k]); if (ink) { pos(D.hull.p, S.hull.p, m, 3); nor(D.hull.n, S.hull.n, m, 1); pos(D.L.a, S.L.a, m, 4); pos(D.L.b, S.L.b, m, 4); all(D.L.c, S.L.c); all(D.L.s, S.L.s); } }
+}
+// all parts once more as one piece called 'still'; show(parts, moving) swaps between it and the parts that move
+export function still(P, o = {}) { const tops = [...P.list.values()].filter(q => !q.parent).map(q => q.name); gather(P, P.part('still', o), 1); return (parts, moving) => { parts.still.visible = !moving; for (const n of tops) parts[n].visible = !!moving; }; }
+// opt.far: the same thing for the far end of a street: few sides, no ink, one draw, nothing moves
+export const withFar = build => (P, o = {}) => { if (!o.far) return build(P, o); low = true; const part = P.part; P.part = function (n, q) { const B = part.call(P, n, q), { cap, lump } = Object.getPrototypeOf(B); B.cap = (a, b, w, h, c) => cap.call(B, a, b, w, h, { ...c, step: .4 }); B.lump = (x, y, z, a, b, c, s) => lump.call(B, x, y, z, a, b, c, s, 5); return B; }; try { build(P, o); } finally { low = false; delete P.part; } const D = new Build(); gather(P, D); P.list.clear(); P.lights.length = 0; P.part('all').solid = D.solid; for (const k in P.spots) delete P.spots[k].part; for (const s of P.solids) delete s.part; return {}; };
 // bulbs in one part: every bulb can be on or out without costing a draw. add() while building, set(parts, i, on) afterwards
 export class Bulbs {
   constructor(P, name, o = {}) { this.name = name; this.B = P.part(name, { mat: 'glass', hp: 2, ...o }); this.at = []; }
@@ -42,6 +58,8 @@ export class Bulbs {
   // from outside: thing.parts.<name>.userData.set(i, on), .n = how many
   start(parts) { Object.assign(parts[this.name].userData, { set: (i, on) => this.set(parts, i, on), n: this.at.length }); }
 }
+// everything added to B since n (= B.solid.n.length then) catches the light from above
+export function litUp(B, n, k = .8) { const a = B.solid.n; for (let i = n; i < a.length; i += 4) { const y = a[i + 1] + k, l = Math.hypot(a[i], y, a[i + 2]) || 1; a[i] /= l; a[i + 1] = y / l; a[i + 2] /= l; } }
 // a skirt of snow on the ground round a foot
 export function foot(B, rx, rz, h, seed = 1, seg = 12) { const R = rnd(seed), a = R() * 6, p = [[0, h, 0]], id = [], n = 3; for (let j = 1; j <= n; j++) for (let i = 0; i < seg; i++) { const u = i / seg * TAU, k = j / n, w = 1 + (j === n ? .17 : .06) * Math.sin(u * 3 + a) + (j === n ? .05 : .03) * Math.sin(u * 7 + a * 2); p.push([Math.cos(u) * rx * k * w, h * (1 - k ** 2.2) * (1 + .18 * Math.sin(u * 4 + a + j)) - (j === n ? .012 : 0), Math.sin(u) * rz * k * w]); }
   for (let j = 0; j < n; j++) for (let i = 0; i < seg; i++) { const q = (i + 1) % seg, a = j ? 1 + (j - 1) * seg + i : 0, b = j ? 1 + (j - 1) * seg + q : 0, c = 1 + j * seg + i, d = 1 + j * seg + q; if (j) id.push(a, b, c); id.push(b, d, c); }
