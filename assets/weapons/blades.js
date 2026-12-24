@@ -1,0 +1,39 @@
+// Things he swings or throws by hand.
+// Sounds needed: cane whoosh, hook clack, spring twang and rewind; star ringing in the air, blades snapping out one after another; bell, dull and out of tune; biscuit tin clonk.
+import * as T from 'three';
+import { C, pl, rod, post, disc, ring, ball, lathe, strap, bow, bolts, at, over, out3, in2, hump, once, c01 } from './bits.js';
+const iron = { c: 0x94917a, t: 'metal' }, brass = { c: C.brass, t: 'metal' }, X = Math.PI / 2, ink = .005;
+// a bar with stripes that run round it, along points in the xy plane; the stripes meet at every joint
+export function cane(B, pts, r, o = {}, sides = 9, name = 'candy') {
+  const c = new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p))), L = c.getLength(), n = Math.max(1, Math.round(L / (r * 13))), N = Math.max(2, Math.round(L / (r * (o.fine || 1.7)) / n)), P = [], q = new T.Vector3(), S = n * N;
+  for (let i = 0; i <= S; i++) { const u = i / S, p = c.getPointAt(u), t = c.getTangentAt(u), k = o.tip && u > .93 ? Math.sqrt(Math.max(.004, 1 - ((u - .93) / .07) ** 2)) : 1; P.push([p, [-t.y, t.x, 0], k * r]); }
+  for (let s = 0; s < n; s++) { const pos = [], nor = [], uv = [], ix = []; for (let i = 0; i <= N; i++) { const [p, m, R] = P[s * N + i]; for (let j = 0; j <= sides; j++) { const a = j / sides * 6.28318, x = m[0] * Math.cos(a), y = m[1] * Math.cos(a), z = Math.sin(a); pos.push(p.x + x * R, p.y + y * R, p.z + z * R); nor.push(x, y, z); uv.push(j / sides, i / N); if (i < N && j < sides) { const e = i * (sides + 1) + j, f = e + sides + 1; ix.push(e, f, e + 1, e + 1, f, f + 1); } } }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(nor), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(uv), 2)); g.setIndex(ix); B.add(g, pl(name, { hull: 1, gloss: .5 })); }
+}
+const rope = (B, y0, n, r, w) => { for (let i = 0; i < n; i++) { const g = new T.TorusGeometry(r, w, 4, 8); g.rotateX(X + .12 * (i % 2 ? 1 : -1)); g.translate(0, y0 + i * w * 1.75, 0); B.add(g, { c: i % 2 ? 0xa88752 : 0x96733f, t: 'cloth', hull: 1, ink: 0 }); } };
+
+// CANDY CANE HOOK, stands on its ring, taller than a child. `fire`: the crook shoots off on its chain; `reload` winds it back.
+export function hook(P, o = {}) {
+  const B = P.part('staff', { mat: 'food', hp: 40 }), n = o.green ? 'green' : 'candy', H = .74; { const g = new T.TorusGeometry(.042, .01, 5, 12); g.translate(0, .045, 0); B.add(g, { c: C.brass, hull: 1, ink: 0, gloss: .7 }); } post(B, 0, 0, .085, .1, .034, brass, 9); post(B, 0, 0, .1, .19, .05, brass, 11, .056); bolts(B, [[0, .15, .053], [0, .15, -.053]], .012); cane(B, [[0, .17, 0], [0, .4, 0], [0, H, 0]], .044, {}, 9, n); rope(B, .235, 5, .047, .013); rope(B, .52, 4, .047, .013); B.pipe([[.045, .55, .0], [.066, .5, .012], [.058, .45, .02]], .009, { c: 0xa88752, t: 'cloth', ink: 0 }, 5); post(B, 0, 0, H - .03, H, .056, brass, 11);
+  const K = P.part('crook', { at: [0, H, 0], parent: 'staff', mat: 'food', hp: 30 }), R = .165, top = .27; post(K, 0, 0, 0, .035, .056, brass, 11); cane(K, [[0, .02, 0], [0, .15, 0], ...Array.from({ length: 9 }, (_, i) => { const a = Math.PI - i / 8 * 3.75; return [R + Math.cos(a) * R, top + Math.sin(a) * R, 0]; })], .049, { tip: 1, fine: .75 }, 9, n);
+  const Q = P.part('chain', { at: [0, H, 0], parent: 'staff', mat: 'metal', hp: 5 }); for (let i = 0; i < 9; i++) { const g = new T.TorusGeometry(.015, .0042, 4, 7); g.scale(.75, 1.3, 1); if (i % 2) g.rotateY(X); g.translate(0, .02 + i * .029, 0); Q.add(g, { c: 0xa09a80, hull: 0, ink: 0 }); }
+  P.round(0, 0, .06, 0, 1.2); P.spot('grip', [0, .28, 0]); P.spot('second', [0, .58, 0]); P.spot('muzzle', [.33, .95, 0]); P.spot('strapA', [0, .22, -.05]); P.spot('strapB', [0, .7, -.05]);
+  let w = 0, wv = 0;
+  return { acts: { stow: { time: .35, move(k, p) { const e = over(1 - k, 1.8); p.crook.position.y = H - .5 * (1 - e); p.crook.scale.setScalar(1.14 - .14 * e); p.crook.rotation.y = -3.14 * (1 - e); } }, fire: { time: .3, move() {} }, reload: { time: .7, move() {} } },
+    step(dt, t, p, st) { const f = st.fire.k, r = st.reload.k; let x = (st.fire.to ? over(f, 1.4) : f); if (r > 0) { x = 1 - over(at(r, .1, .9), 1.2); if (r > .9) st.fire.k = st.fire.to = 0; } once(st, 'reload'); x = Math.max(0, x); if (st.stow.k) return void (p.chain.visible = false); p.crook.position.y = H + .5 * x; p.chain.visible = x > .02; p.chain.scale.y = Math.max(.02, x * .5 / .27); wv += ((x > .5 ? Math.sin(t * 9) * 12 : 0) - w * 90 - wv * 6) * Math.min(dt, .03); w += wv * Math.min(dt, .03); p.crook.rotation.z = w * .5; if (r > 0) p.crook.rotation.y = -9.42 * at(r, .1, .9) + 9.42 * (r > .9 ? 1 : 0); else p.crook.rotation.y = 0; } };
+}
+
+// STAR BLADE: the star from the top of somebody's tree, sharpened. Folded it is a biscuit-sized knuckle of five leaves; thrown it flies out, bites and comes back.
+export function star(P) {
+  const B = P.part('hub', { at: [0, .27, 0], mat: 'metal', hp: 30 }), pent = r => Array.from({ length: 10 }, (_, i) => { const a = i * .62832 + X; return [Math.cos(a) * (i % 2 ? r * .9 : r), Math.sin(a) * (i % 2 ? r * .9 : r)]; });
+  { const s = new T.Shape(pent(.112).map(p => new T.Vector2(...p))), h = new T.Path(); h.absarc(0, 0, .058, 0, 6.2832, true); s.holes.push(h); const g = new T.ExtrudeGeometry(s, { depth: .036, bevelEnabled: false, curveSegments: 8 }); g.translate(0, 0, -.018); B.add(g, { c: 0xc8923a, t: 'metal', ink: .004, ang: 40 }); }
+  ring(B, 0, 0, 0, .058, .012, { c: 0x6e4a2c, t: 'cloth', gloss: 0 }, 13, 5); for (const z of [.019, -.019]) for (let i = 0; i < 5; i++) { const a = i * 1.2566 + X + .628; ball(B, Math.cos(a) * .086, Math.sin(a) * .086, z, .0115, { c: 0xe6d6a8, hull: 0, gloss: .8 }, 6, 4, [1, 1, .6]); }
+  for (let i = 0; i < 5; i++) { const a = i * 1.2566, L = P.part('leaf' + i, { at: [-Math.sin(a) * .082, Math.cos(a) * .082, 0], rot: [0, 0, a], parent: 'hub', mat: 'metal', hp: 8 });
+    // each leaf: two faces that meet in a ridge, chipped edge on one side
+    const e = [[-.068, -.012], [-.045, .06], [-.026, .118], [-.029, .127], [-.014, .165], [0, .205], [.022, .14], [.045, .06], [.068, -.012]], c = [0, .02], z = .02, th = .004; for (const s of [1, -1]) for (let j = 0; j < 8; j++) { const p = e[j], q = e[j + 1], tri = [[p[0], p[1], s * th * .2], [q[0], q[1], s * th * .2], [0, j < 4 ? .02 : .02, s * z]]; if (s > 0) tri.reverse(); L.poly(tri, { c: j < 5 === s > 0 ? 0xc9c3a8 : 0x9f9a84, t: 'metal', ink: 0 }); }
+    for (const s of [1, -1]) { L.path(e.map(p => [p[0], p[1], s * .001]), .005); L.seg([0, .02, s * z], [0, .2, s * .001], .003); const y = [[-.034, .004], [0, .105], [.034, .004]].map(([x, v]) => [x, v, s * (z + .002 - Math.max(0, v - .02) * .1)]); if (s < 0) y.reverse(); L.poly(s > 0 ? y.reverse() : y.reverse(), { c: 0xd6a03c, t: 'metal', ink: .003 }); } }
+  P.box(-.27, .27, 0, .56, -.03, .03); P.spot('grip', [0, .27, 0]); P.spot('muzzle', [0, .55, 0]); P.spot('strapA', [0, .27, -.03]);
+  let a = 0;
+  return { acts: { stow: { time: .45, move(k, p) { for (let i = 0; i < 5; i++) { const e = over(at(1 - k, i * .1, .55 + i * .1), 2.2); const L = p['leaf' + i]; L.rotation.z = i * 1.2566 - 2.6 * (1 - e); L.scale.setScalar(.5 + .5 * e); L.scale.z = .3 + .7 * e; L.position.z = (i - 2) * .003 * (1 - e); } } }, fire: { time: 1.3, move() {} }, reload: { time: .7, move(k, p) { if (!k) return; for (let i = 0; i < 5; i++) { const x = at(k, i * .1, .35 + i * .1), L = p['leaf' + i]; L.rotation.z = i * 1.2566 - 1.2 * Math.sin(x * Math.PI) * (1 - x * .3); } } } },
+    step(dt, t, p, st) { const f = st.fire.k; once(st, 'fire', 'reload'); const h = p.hub; if (f > 0) { const u = Math.sin(f * Math.PI); a = -f * 37.7; h.position.set(Math.sin(f * 6.2832) * .5, .27 + .5 * u, 3 * u); h.rotation.set(-1.1 * hump(f, 0, .1, .88, 1), 0, a); } else { h.position.set(0, .27, 0); h.rotation.set(0, 0, 0); } } };
+}

@@ -1,6 +1,6 @@
 // Santa's weapons: home-made from Christmas and household things. How to write one: docs/areas/assets.md. Shared bits: bits.js, painted surfaces: plates.py
 // Every weapon has `stow` (1 = small and folded, run it backwards to take it out), `fire`, `reload`, and the spots grip (right hand), second (left hand), muzzle, strapA, strapB. It looks to +z.
-import { gatling } from './gatling.js'; import { milk } from './throwables.js'; import { launcher } from './bauble.js'; import { bomb } from './bomb.js'; import { snowblower } from './snowblower.js'; import { grapple } from './grapple.js';
+import { gatling } from './gatling.js'; import { milk } from './throwables.js'; import { launcher } from './bauble.js'; import { bomb } from './bomb.js'; import { snowblower } from './snowblower.js'; import { grapple } from './grapple.js'; import { wreathLauncher } from './wreath.js'; import { hook, star } from './blades.js';
 export default {
   title: 'Weapons', plates: 'plates.webp',
   items: [
@@ -12,5 +12,9 @@ export default {
     { id: 'bomb_green', name: 'Present bomb, the other paper', tags: ['weapon', 'put down'], size: [.6, .55, .42], build: P => bomb(P, { plain: 1 }) },
     { id: 'snowblower', name: 'Snow blower cannon', tags: ['weapon', 'gun', 'two hands'], size: [.62, .9, 1.28], build: snowblower },
     { id: 'grapple', name: 'Light string grapple', tags: ['weapon', 'tool'], size: [.4, .45, .65], build: grapple },
+    { id: 'wreath', name: 'Wreath launcher', tags: ['weapon', 'gun', 'two hands'], size: [.5, .68, 1.25], build: wreathLauncher },
+    { id: 'hook', name: 'Candy cane hook', tags: ['weapon', 'melee', 'two hands'], size: [.45, 1.23, .12], build: P => hook(P) },
+    { id: 'hook_green', name: 'Candy cane hook, mint', tags: ['weapon', 'melee', 'two hands'], size: [.45, 1.23, .12], build: P => hook(P, { green: 1 }) },
+    { id: 'star', name: 'Star blade', tags: ['weapon', 'thrown', 'melee'], size: [.55, .56, .05], build: star },
   ],
 };
