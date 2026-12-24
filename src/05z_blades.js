@@ -115,7 +115,7 @@ const SKW = { calls: 0, hits: 0, endHit: 0 }, _skwP = new THREE.Vector3(); setTi
 /* what the skates' wall test meets: block cells, static boxes but the kit's invisible on-foot steps (jk: ramps, vert walls -- their own surfaces are in the SDF),
    the crane, a hive hull. (Not solidAt: the steps stopped her on a ramp / a vert wall the moment the test worked.) */
 function skSolid(x, y, z) { if (cellAt(x, y, z)) return true; for (const b of STATIC) if (!b.jk && x > b.min.x && x < b.max.x && y > b.min.y && y < b.max.y && z > b.min.z && z < b.max.z) return true;
-  _skwP.set(x, y, z); try { if (craneAt(_skwP) || hiveSolid(_skwP)) return true; } catch (e) {} return false; }
+  _skwP.set(x, y, z); try { if (craneAt(_skwP)) return true; } catch (e) {} return false; }
 function skWall(p, prev, v) { SKW.calls++; if (skArena() || typeof solidAt !== 'function') return; const hit = (x, z) => skSolid(x, p.y + .9, z) || skSolid(x, p.y + 1.5, z); if (hit(p.x, p.z)) SKW.endHit++;   /* (2042) solidAt takes a POINT: called as (x, y, z) it read x as the point and always said 'clear' -- the skates never met a city wall (his 'warps through buildings') */
   /* (2042) SWEPT: the step is walked in 25 cm samples (at 16 m/s a frame is ~0.8 m: a thin wall was stepped over -- she 'warped' through it) */
   const sx = p.x - prev.x, sz = p.z - prev.z, L = Math.hypot(sx, sz), ns = Math.max(1, Math.ceil(L / .25)); let hx = null, hz = null, fx = prev.x, fz = prev.z;
@@ -999,37 +999,5 @@ function landRoll(P, v) { const d = _zgN.set(v.x, 0, v.z); if (d.lengthSq() < .2
 setTimeout(() => { if (window.JAX) { window.JAX.airland = AIRLAND; window.JAX.QN = typeof QN !== 'undefined' ? QN : null; } if (typeof perfRow !== 'function') return; const b = document.createElement('button'), l = () => b.textContent = 'AIR LAND: ' + (AIRLAND.mode === 'ROLL' ? 'ROLL (flips never reverse; down mid-turn = a roll out)' : 'UPRIGHT (1743: settle onto her feet)'); l();
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); AIRLAND.mode = AIRLAND.mode === 'ROLL' ? 'UPRIGHT' : 'ROLL'; try { localStorage.setItem('santa.airland', AIRLAND.mode); } catch (er) {} l(); }); perfRow('PLAYER & MOVES', b); }, 0);
 
-// ---- (2020) VERT WALLS: placement + look (02 genChunk -> qpChunk)
-function qpChunk(ch) { if (!QPV.on || ch.skip || !ch.keys || !ch.keys.length || typeof grTops !== 'function') return; const D = distR(ch.cx, ch.cz), want = D === DISTRICTS.SKATE ? 3 : hash01(ch.cx * 13.7 + ch.cz * 91.3) < .15 ? 1 : 0; if (!want) return;
-  const T = grTops(ch), cands = [];
-  for (const [c, j] of T) { const top = (j + 1) * CELL; if (top < 3 || top > 14) continue; const i = Math.floor(c / 65536) - 32768, k = c % 65536 - 32768;
-    if (!cells.has(key(i, 0, k)) || !cells.has(key(i, 3, k))) continue;   /* standing on the street (not a sky block) */
-    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { if (!grEmpty(i + dx, k + dz, 0, j)) continue; cands.push([i, k, j, dx, dz]); } }
-  QPV.why.want += want; QPV.why.cand += cands.length; const R = rng(ch.cx * 7 + 3, ch.cz * 11 - 5), taken = [], geos = [], glow = [], P = new THREE.Vector3();
-  for (let tries = 0; tries < 40 && cands.length && taken.length < want; tries++) { const [i, k, j, dx, dz] = cands[Math.floor(R() * cands.length)], Hv = (j + 1) * CELL, tx = -dz, tz = dx, W = 4;
-    const fx = dx > 0 ? (i + 1) * CELL : dx < 0 ? i * CELL : (i + .5) * CELL, fz = dz > 0 ? (k + 1) * CELL : dz < 0 ? k * CELL : (k + .5) * CELL;   /* the facade point (this cell's outer face) */
-    const x0 = fx - tx * W / 2, z0 = fz - tz * W / 2; if (taken.some(q => Math.hypot(q[0] - fx, q[1] - fz) < 10)) continue;
-    let ok = true, depth = 99; for (let t = .25; t < W && ok; t += .5) { const wx = x0 + tx * t, wz = z0 + tz * t, wi = Math.floor((wx - dx * .25) / CELL), wk = Math.floor((wz - dz * .25) / CELL);   /* the wall stands the whole width, its top flat for 4 m behind */
-      { let have = 0; for (let jj = 0; jj <= j; jj++) if (cells.has(key(wi, jj, wk))) have++; let base = true; for (let jj = 0; jj < 4; jj++) if (!cells.has(key(wi, jj, wk))) base = false; if (!base || have < (j + 1) * .8 || !cells.has(key(wi, j, wk))) { ok = false; QPV.why.wall++; } }   /* the wall: solid at the base (the pipe's 2 m), 80% up, its top cell there (windows + tiers are fine) */
-      { let b = 1; for (; b <= 12; b++) { const bi = Math.floor((wx - dx * (.25 + b * .5)) / CELL), bk = Math.floor((wz - dz * (.25 + b * .5)) / CELL); if (!cells.has(key(bi, j, bk)) || cells.has(key(bi, j + 1, bk))) break; } const dep = (b - 1) * .5; if (dep < 2) { ok = false; QPV.why.roof++; } else depth = Math.min(depth, dep); }   /* the flat roof behind the edge: 2 m at least, its depth kept (the landing aims a third of it in) */
-      for (let a = .3; a < 12 && ok; a += .6) for (const y of [.3, 1.2, 2.2]) { P.set(wx + dx * a, y, wz + dz * a); if (solidAt(P)) { ok = false; QPV.why.run++; break; } } }
-    if (!ok) continue; const Rq = Math.min(QPV.R, Hv - .6), Q = { x0, z0, nx: dx, nz: dz, tx, tz, W, R: Rq, Hv, gap: QPV.gap, depth, ch, vert: 1 };
-    const ex = [x0, x0 + tx * W, x0 + dx * (Rq + QPV.gap + .3), x0 + tx * W + dx * (Rq + QPV.gap + .3)], ez = [z0, z0 + tz * W, z0 + dz * (Rq + QPV.gap + .3), z0 + tz * W + dz * (Rq + QPV.gap + .3)];
-    Q.bx0 = Math.min(...ex) - .1; Q.bx1 = Math.max(...ex) + .1; Q.bz0 = Math.min(...ez) - .1; Q.bz1 = Math.max(...ez) + .1;
-    QPV.list.push(Q); (ch.qp = ch.qp || []).push(Q); taken.push([fx, fz]); QPV.built++;
-    /* the look: the profile (quarter circle, the vertical, the lean) swept along the width, two side caps, a cyan coping */
-    const prof = []; for (let q = 0; q <= 12; q++) { const th = q / 12 * Math.PI / 2; prof.push([QPV.gap + Rq - Rq * Math.sin(th), Rq - Rq * Math.cos(th)]); } prof.push([QPV.gap, Hv - 1], [QPV.gap - QPV.lean, Hv]);
-    const W2 = (a, y, t) => [x0 + dx * a + tx * t, y + GRID.y, z0 + dz * a + tz * t], tri = [];
-    for (let q = 0; q < prof.length - 1; q++) { const [a0, y0] = prof[q], [a1, y1] = prof[q + 1]; const A0 = W2(a0, y0, 0), A1 = W2(a0, y0, W), B0 = W2(a1, y1, 0), B1 = W2(a1, y1, W); tri.push(A0, B1, A1, A0, B0, B1);   /* (wound to face the street: t is n turned 90 deg, the same handedness for every facing) */
-      for (const [t, sg] of [[0, 1], [W, -1]]) { const p0 = W2(a0, y0, t), p1 = W2(a1, y1, t), w0 = W2(0, y0, t), w1 = W2(0, y1, t); if (sg > 0) tri.push(p0, w1, p1, p0, w0, w1); else tri.push(p0, p1, w1, p0, w1, w0); } }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(tri.flat()), 3)); g.computeVertexNormals(); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(tri.length * 2), 2)); geos.push(g);
-    const cp = new THREE.CylinderGeometry(.06, .06, W, 8); cp.rotateZ(Math.PI / 2); cp.rotateY(Math.atan2(tz, tx) * -1); const c0 = W2(QPV.gap - QPV.lean, Hv + .03, W / 2); cp.translate(c0[0], c0[1], c0[2]); glow.push(cp);
-    if (QPV.steps) for (let q = 0; q < 12; q++) { const [a0, y0] = prof[q], [a1] = prof[q + 1], top = y0 + (prof[q + 1][1] - y0) * .5; if (top < .12) continue;   /* on foot: steps up the curve */
-      const ax = [x0 + dx * Math.min(a0, a1), x0 + dx * QPV.gap, x0 + tx * W + dx * Math.min(a0, a1), x0 + tx * W + dx * QPV.gap], az = [z0 + dz * Math.min(a0, a1), z0 + dz * QPV.gap, z0 + tz * W + dz * Math.min(a0, a1), z0 + tz * W + dz * QPV.gap];
-      const st = { min: new THREE.Vector3(Math.min(...ax), 0, Math.min(...az)), max: new THREE.Vector3(Math.max(...ax), top, Math.max(...az)), m: null, bk: 1, jk: 1, surf: 'metal' }; STATIC.push(st); (ch.hw = ch.hw || []).push(st); } }
-  if (!geos.length) return; if (!QPV.mat) { jkMats(); QPV.mat = JK.mat; QPV.glow = JK.glow; }
-  for (const [L, mat] of [[geos, QPV.mat], [glow, QPV.glow]]) { const gg = mergeGeometries(L.map(q => q.index ? q.toNonIndexed() : q)); L.forEach(q => q.dispose()); if (!gg) continue; const m = new THREE.Mesh(gg, mat); m.castShadow = m.receiveShadow = mat === QPV.mat; m.name = 'vert wall'; scene.add(m); ch.decor.push(m); } }
-function qpUnload(ch) { if (!ch.qp) return; for (const Q of ch.qp) { const i = QPV.list.indexOf(Q); if (i >= 0) QPV.list.splice(i, 1); } ch.qp = null; }
-setTimeout(() => { for (const ch of window.__qpq || []) try { if (chunks.get(ch.cx + ',' + ch.cz) === ch) qpChunk(ch); } catch (e) { console.warn('vert walls', e); } window.__qpq = null; if (window.JAX) { window.JAX.QPV = QPV; QPV.dbg = { skSDF, skGrad: (x, y, z) => skGrad(x, y, z).clone(), skFloor }; } if (typeof perfRow !== 'function') return;
-  const b = document.createElement('button'), l = () => b.textContent = 'VERT WALLS: ' + (QPV.on ? 'ON (' + QPV.list.length + ' loaded, ' + QPV.built + ' built)' : 'OFF') + ' -- new chunks'; l(); setInterval(l, 2000);
-  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); QPV.on = !QPV.on; l(); try { localStorage.setItem('santa.qpv', QPV.on ? '1' : '0'); } catch (er) {} }); perfRow('PERFORMANCE', b); }, 0);
+// (Dec 24, the first rule) the half-pipes at the feet of buildings are gone: QPV.list stays empty
+setTimeout(() => { if (window.JAX) window.JAX.skDbg = { skSDF, skGrad: (x, y, z) => skGrad(x, y, z).clone(), skFloor }; }, 0);

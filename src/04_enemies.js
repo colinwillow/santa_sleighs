@@ -8,6 +8,7 @@ const QUIET = { r: 38 };
 // (Colin, Dec 6, the heat hunt: "try ONLINE WITH NO ROBOTS to compare") NO ROBOTS: no enemies at all -- no golems / robots / mechs / wasps / flyers / kasas /
 // centipedes / spiders, no hives. The world's spawners are all quiet-ring gated (QUIET.r covers the world), every spawn function returns null (their
 // callers already allow it), no hive is built. Read at load (perf ONLINE: NO ROBOTS, applies on reload; ?norob=1; a host's room setting: 11_net `nr`).
+const GONE = new Set();   /* a generated chunk's enemy, killed: never generated again */
 const NOROB = { on: (() => { try { return /[?&]norob=1\b/.test(location.search) || localStorage.getItem('santa.norob') === '1'; } catch (e) { return false; } })() };
 if (NOROB.on) QUIET.r = 1e9;
 const quietAt = (x, z) => (typeof TER !== 'undefined' && TER.on && TER.calm) || (typeof CP !== 'undefined' && CP.on) || Math.hypot(x - SLICE.spawn[0], z - SLICE.spawn[2]) < QUIET.r;   /* (12h TERRITORY: the plus is calm -- TER is a var, hoisted) */
@@ -69,9 +70,6 @@ function removeGolem(G) { G.alive = false; scene.remove(G.m); skelFree(G.m); con
 function hurtGolem(G, dmg, push, at) {
   if (NET.coop && netCoopHurt(G, dmg, push, at)) return; /* ONLINE CO-OP: the host's enemies are the host's to hurt -- a guest sends its hit (11_net) */
   if (G.robot) { robotHurt(G.robot, dmg, push, at); return; }
-  if (G.kasa) { kasaHurt(G.kasa, dmg, push, at); return; }
-  if (G.wasp) { waspHurt(G.wasp, dmg, push); return; }
-  if (G.flyer) { flyerHurt(G.flyer, dmg, push, at); return; }
   if (G.centi) { centiHurt(G.centi, dmg, push, at); return; } /* (build 241) a centipede segment (05f) */
   if (!G.alive || G.drop > 0) return;
   G.hp -= dmg; G.flash = .15; G.flinch = 1; G.flinchDir = Math.atan2(push.x, push.z) - G.yaw;
@@ -79,11 +77,10 @@ function hurtGolem(G, dmg, push, at) {
   if (G.mech) G.vel.addScaledVector(push, 2.5); // (build 144, his: "the bouncy thing") a mech staggers, it does not pop up
   else { G.vel.addScaledVector(push, 6); G.vel.y = Math.max(G.vel.y, 4); G.grounded = false; }
   if (G.mech) robotSfx(G.hp > 0 ? 'hurt' : 'death', G.pos, { who: 'M', force: G.hp <= 0 }); /* (build 801) ROBOT SOUND (06) */
-  if (G.hp > 0) { sfxThud(); if (G.spider) spiderHit(G, push); /* (05j) knocked off a wall: the ball */ if (G.mech && !netMirrored(G)) mechStray(G); /* the arm jerks off + fires a stray (MLIFE) */ return; }
+  if (G.hp > 0) { sfxThud(); if (G.mech && !netMirrored(G)) mechStray(G); /* the arm jerks off + fires a stray (MLIFE) */ return; }
   // SHATTER: the golem comes apart into its own stone blocks
-  if (G.spider) { G.alive = false; powerBurst(G.pos.clone().setY(G.pos.y + .6), POWER.per.fodder); spiderDie(G, push); const i = golems.indexOf(G); if (i >= 0) golems.splice(i, 1); if (G.cid) HIVE.gone.add(G.cid); sfxThud(); shk('misc', .15); return; } /* the spider walker: its legs fly off (05j) */
   if (G.mech) { G.alive = false; powerBurst(G.pos.clone().setY(G.pos.y + .9), POWER.per.fodder); mechBlowApart(G, push); scene.remove(G.m); const i = golems.indexOf(G); if (i >= 0) golems.splice(i, 1);
-    if (G.cid) HIVE.gone.add(G.cid); /* (build 553) a chunk's golem, killed = never generated again */ if (G.home && HIVE.endless) setTimeout(() => { if (!selecting) { const N = addGolem(G.home[0], G.home[1], 1.5); N.home = G.home; } }, GOLEM.respawn * 1000); return; }
+    if (G.cid) GONE.add(G.cid); /* (build 553) a chunk's golem, killed = never generated again */ return; }
   G.alive = false; scene.remove(G.m); powerBurst(G.pos.clone().setY(G.pos.y + .9), POWER.per.fodder);
   for (let i = 0; i < 18; i++) spawnDebris(G.pos.x + rand(-.35, .35), G.pos.y + rand(.2, 1.3), G.pos.z + rand(-.35, .35),
     push.x * rand(2, 6) + rand(-3, 3), rand(3, 9), push.z * rand(2, 6) + rand(-3, 3), pickOf(Math.random, [0x8d877d, 0x9a948a, 0x7d776e, 0x5f8a3c]), rand(.15, .35), rand(2.5, 4.5), 9);
@@ -91,7 +88,7 @@ function hurtGolem(G, dmg, push, at) {
   puff(G.pos.clone().setY(G.pos.y + 1.15), new THREE.Vector3(0, 1, 0), .25, .4, .05, facE(0xffd070), facE(0xff8020), true); // the eyes go out
   if (!sfxSet('stone', .7, .7, .85)) sfxThud(); sfxThud(); shk('misc', .15); // (his: the "stupid tingle" -- a stone crack now)
   const i = golems.indexOf(G); if (i >= 0) golems.splice(i, 1);
-  if (G.cid) HIVE.gone.add(G.cid); /* (build 553) a chunk's golem, killed = never generated again */ if (G.home && HIVE.endless) setTimeout(() => { if (!selecting) { const N = addGolem(G.home[0], G.home[1], 1.5); N.home = G.home; } }, GOLEM.respawn * 1000);
+  if (G.cid) GONE.add(G.cid); /* (build 553) a chunk's golem, killed = never generated again */
 }
 // ---------------------------------------------------------------- THE ROBOT (build 104, his models/robot_01.glb: "hard surface rig it... blown
 // apart in Tripo so we can shoot parts of it off... walk like a robot, punch you up close, shoot you from afar -- out of its eye, or launch its fist,
@@ -541,7 +538,7 @@ function hpTick(dt) { const P = player; try { if (typeof shTick === 'function') 
 // POWER (build 147, his: "the loop should be about POWER -- you're a robot, when you kill the robots you suck up their power"): every kill
 // bursts POWER MOTES (spark-sheet glints) that hang a beat, then stream into her chest; each one that lands adds to POWER (the counter
 // under the HP bar pulses, a soft chime, her glow flashes). What POWER buys is still his call -- for now it is the score the loop grows on.
-const POWER = { n: 0, motes: [], per: { fodder: 3, wasp: 2, kasa: 12, robot: 60 } };
+const POWER = { n: 0, motes: [], per: { fodder: 3, robot: 60 } };
 const powEl = document.createElement('div');
 powEl.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 36px);transform:translateX(-50%);z-index:20;pointer-events:none;display:none;transition:transform .12s';
 const powVal = hudFrame(powEl, 'power', '#ff2aa8'); // (build 481) his POWER frame
@@ -707,7 +704,6 @@ function robotDie(R, push) {
   setTimeout(() => explode(c.clone().add(new THREE.Vector3(rand(-1, 1), rand(0, 1), rand(-1, 1))), 3, 1.2, 1, false), 220);
   R.beam.visible = R.aim.visible = false; R.holes.length = 0;
   setTimeout(() => { scene.remove(R.root); robotFree(R); /* (867) */ const k = robots.indexOf(R); if (k >= 0) robots.splice(k, 1); }, 300);
-  if (HIVE.endless) setTimeout(() => { if (!selecting) spawnRobot(R.home[0], R.home[1]); }, ROBOT.respawn * 1000); /* (build 553) no endless respawns: enemies come from hives (05d) */
 }
 function updateRobotBits(dt) {
   /* (frame-rate pass, the heavy fight) the 70 cap was only kept by 4 of the 7 spawn sites -- a robot / wasp / kasa death skipped it and a fight
@@ -946,332 +942,7 @@ function mechArm(G, R, dt) { const want = G.wind > 0 || (G.aimHold || 0) > 0; G.
   R.armR.rotation.set(wx + (ax - wx) * k, 0, wz + (MARM.z - wz) * Math.min(1, k)); }
 const GOV = [];
 function golemBlocked(x, y, z) { overlaps(x - GOLEM.half, y + .05, z - GOLEM.half, x + GOLEM.half, y + GOLEM.height, z + GOLEM.half, GOV); return GOV.length > 0; }
-// ---------------------------------------------------------------- KASA (his enemy_01, build 135). Since Dec 24 its body is THE HAUNTED BELL (pieces/enemies_big/haunted_bell): the rocks are jingle bells, the file below is only a source
-// (his: "an enemy in the enemies folder... a bunch of floating parts that need to be broken apart, his little ribbons dynamic, he basically
-// floats around... you shoot him"). models/enemies/enemy_01_parts.glb is his Tripo model WELDED and split into named pieces (Blender, tools
-// note in the commit): body / rock_1..8 / rib_1..6 / banner_1..2 / flame_1..4, each rock + flame pivoting on its own centre, each ribbon on its TOP.
-// It floats (hover + bob), drifts to keep a firing distance, the rocks ORBIT round it, the ribbons + banners SWAY (a vertex sway weighted
-// down their length, lagging its motion), the flames flicker. ROCKS break off one by one (each its own hit points; a blast takes the two
-// nearest) -- while half or more still orbit, the body takes HALF damage (the tactic: strip the rocks, then the body). ATTACK: the eye
-// flares, then it throws a green FLAME WISP that homes slowly on her (shoot it down, or dodge); a hit knocks her back. Death: every piece
-// left flies apart, tumbles, lands and sinks; a green burst.
-const KASA = { file: './models/enemies/enemy_01_parts.glb', S: 2.6, hover: 2.4, hp: 6, rockHp: 1, see: 28, near: 8, far: 14, speed: 2.4,
-  orbit: .55, fireEvery: [2.8, 4.2], flare: .6, bolt: { v: 7.5, turn: 1.6, life: 4.5, r: .7, push: 9 }, respawn: 25, sway: .035,
-  homes: [[-26, 46], [44, 12]] }; // (build 144) out past the quiet ring
-let KASAGLB = null; const kasas = [], kbolts = [];
-function kasaClothMat(base, U) { // the body material + a sway down the cloth (weight = how far below its pivot the vertex hangs)
-  const m = KASAGLB.ours(base.clone()), pre = m.onBeforeCompile; m.onBeforeCompile = sh => { pre.call(m, sh); sh.uniforms.uKT = U.t; sh.uniforms.uLag = U.lag;
-    sh.vertexShader = 'uniform float uKT; uniform vec3 uLag; attribute float aSw;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-      float kph = uKT * 2.3 + position.y * 7.0 + modelMatrix[3].x * 3.1 + modelMatrix[3].z * 2.3;
-      transformed.x += (sin(kph) * ${KASA.sway.toFixed(3)} - uLag.x) * aSw; transformed.z += (cos(kph * .83) * ${(KASA.sway * .8).toFixed(3)} - uLag.z) * aSw;
-      transformed.y += abs(uLag.x + uLag.z) * -.3 * aSw;`); };
-  m.customProgramCacheKey = () => 'kasacloth'; return m; }
-function spawnKasa(x, z) {
-  if (!KASAGLB) { toyFlier('kasa', g => { KASAGLB = KASAGLB || g; spawnKasa(x, z); }, e => console.warn('kasa', e)); return; }
-  const root = KASAGLB.scene.clone(true), S = KASA.S, U = { t: { value: 0 }, lag: { value: new THREE.Vector3() } };
-  root.scale.setScalar(S); const K = { root, U, hp: KASA.hp, alive: true, home: [x, z], vel: new THREE.Vector3(), t: rand(0, 9), cd: rand(1.5, 3), flareT: 0,
-    rocks: [], cloth: [], flames: [], body: null, clap: null, sw: 0, swv: 0, yaw: 0, orb: rand(0, 6.28), dead: null, flash: 0 };
-  const mats = new Map(), clothMats = new Map();
-  root.traverse(o => { if (!o.isMesh) return; o.castShadow = true; o.frustumCulled = !!o.isSkinnedMesh === false; /* rigid parts cull (frame-rate pass) */ const kind = o.name.split('_')[0];
-    let m = mats.get(o.material); if (!m) { m = KASAGLB.ours(o.material.clone()); m.emissive = new THREE.Color(0); mats.set(o.material, m); }
-    if (kind === 'rib' || kind === 'banner') { let c = clothMats.get(o.material); if (!c) { c = kasaClothMat(m, U); clothMats.set(o.material, c); } c.side = THREE.DoubleSide;
-      const pa = o.geometry.attributes.position, n = pa.count; o.geometry.computeBoundingBox(); const len = Math.max(.02, -o.geometry.boundingBox.min.y), w = new Float32Array(n);
-      for (let i = 0; i < n; i++) w[i] = Math.pow(clamp(-pa.getY(i) / len, 0, 1), 1.4); o.geometry = o.geometry.clone(); o.geometry.setAttribute('aSw', new THREE.BufferAttribute(w, 1)); o.material = c; K.cloth.push(o); }
-    else { o.material = m; if (kind === 'rock') K.rocks.push({ m: o, rest: o.position.clone(), hp: KASA.rockHp, alive: true, spin: new THREE.Vector3(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar(.8), ph: rand(0, 6.28) });
-      else if (kind === 'flame') K.flames.push({ m: o, rest: o.position.clone(), ph: rand(0, 6.28) }); else if (kind === 'body') K.body = o; else { (K.odd = K.odd || []).push(o); if (kind === 'clapper') K.clap = o; } } });
-  K.mats = [...mats.values(), ...clothMats.values()];
-  const y = groundUnder(x, z, 40) + KASA.hover; root.position.set(x, y, z); scene.add(root);
-  K.G = { kasa: K, pos: new THREE.Vector3(), alive: true, drop: 0, hp: 1, r: .32 * S, h: .86 * S, cy: .43 * S, vel: new THREE.Vector3(), yaw: 0, m: root };
-  golems.push(K.G); kasas.push(K); if (CUR) (CUR.kasas = CUR.kasas || []).push(K);
-  return K;
-}
-function kasaRockBreak(K, R, push) {
-  if (!R.alive) return; R.alive = false; const p = R.m.getWorldPosition(new THREE.Vector3()); R.m.visible = false;
-  for (let q = 0; q < 7; q++) spawnDebris(p.x + rand(-.2, .2), p.y + rand(-.2, .2), p.z + rand(-.2, .2), (push ? push.x * 3 : 0) + rand(-4, 4), rand(2, 6), (push ? push.z * 3 : 0) + rand(-4, 4), jitter(0xc99a64, .1), rand(.12, .26), rand(1.5, 3), 12);
-  for (let q = 0; q < 10; q++) puff(p, new THREE.Vector3(rand(-3, 3), rand(-1, 3), rand(-3, 3)), rand(.3, .5), .25, .05, facE(0xd0fff0), facE(0x30ffb0), true, 1, 2); // the rune's glow escaping
-  sfxSet('imp_metal', .6, 1.2, 1.4, p); sfxSet('jingle', .35, 1.1, 1.25, p);
-}
-function kasaHurt(K, dmg, push, at) {
-  if (!K.alive) return; push = push ? push.clone() : new THREE.Vector3();
-  const live = K.rocks.filter(r => r.alive);
-  // a shot that lands on a rock breaks the rock (bulletHit passes `at`); a blast (dmg >= 3) takes the two nearest rocks too
-  if (at) { let best = null, bd = .55 * KASA.S * .3 + .25; for (const R of live) { const d = R.m.getWorldPosition(_v).distanceTo(at); if (d < bd) { bd = d; best = R; } }
-    if (best) { best.hp -= dmg; K.flash = .08; sfxSet('imp_metal', .45, 1.3, 1.5); if (best.hp <= 0) kasaRockBreak(K, best, push); return; } }
-  if (dmg >= 3) { const c = K.root.position; live.sort((a, b) => a.m.getWorldPosition(_v).distanceTo(c) - b.m.getWorldPosition(_t).distanceTo(c)); for (const R of live.slice(0, 2)) kasaRockBreak(K, R, push); }
-  const shield = K.rocks.filter(r => r.alive).length > K.rocks.length / 2;
-  K.hp -= dmg * (shield ? .5 : 1); K.flash = .15; push.y = 0; if (push.lengthSq() > .01) K.vel.addScaledVector(push.normalize(), 3);
-  K.swv += (Math.random() < .5 ? -1 : 1) * 2.2; sfxSet(shield ? 'clang' : 'imp_metal', .5, .8, 1); if (K.hp <= 0) kasaDie(K, push);
-}
-function kasaCuts(body) { // the body's triangles in 6 chunks: 3 sectors round its vertical axis x top / bottom (cached on the geometry)
-  const g = body.geometry; if (g.userData.cuts) return g.userData.cuts; g.computeBoundingBox(); const bb = g.boundingBox, cy = (bb.min.y + bb.max.y) / 2;
-  const pos = g.attributes.position, uv = g.attributes.uv, idx = g.index ? g.index.array : [...Array(pos.count).keys()], P = [...Array(6)].map(() => []), U = [...Array(6)].map(() => []);
-  for (let t = 0; t < idx.length; t += 3) { let x = 0, y = 0, z = 0; for (let k = 0; k < 3; k++) { x += pos.getX(idx[t + k]); y += pos.getY(idx[t + k]); z += pos.getZ(idx[t + k]); }
-    const sec = Math.floor(((Math.atan2(z, x) + Math.PI) / (2 * Math.PI)) * 3) % 3, b = sec + (y / 3 > cy ? 3 : 0);
-    for (let k = 0; k < 3; k++) { const v = idx[t + k]; P[b].push(pos.getX(v), pos.getY(v), pos.getZ(v)); if (uv) U[b].push(uv.getX(v), uv.getY(v)); } }
-  return (g.userData.cuts = P.map((p, b) => { if (!p.length) return null; const n = new THREE.BufferGeometry(); n.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); if (uv) n.setAttribute('uv', new THREE.Float32BufferAttribute(U[b], 2)); n.computeVertexNormals(); return n; }).filter(Boolean)); }
-function kasaDie(K, push) {
-  K.alive = false; K.G.alive = false; powerBurst(K.root.position.clone().setY(K.root.position.y + 1.4), POWER.per.kasa); const i = golems.indexOf(K.G); if (i >= 0) golems.splice(i, 1);
-  const c = K.root.position.clone().setY(K.root.position.y + .55 * KASA.S);
-  for (let q = 0; q < 26; q++) puff(c, new THREE.Vector3(rand(-1, 1), rand(-.4, 1.2), rand(-1, 1)).multiplyScalar(rand(3, 8)), rand(.4, .8), .5, 1.6, facE(0xe0fff4), facE(0x20e0a0), true, .95, 2.2);
-  flash.color.setHex(facE(0x40ffc0)); /* (ENEMY CYAN) */ flash.position.copy(c); flash.intensity = 50; shk('misc', .35); if (LASERFIX.on) sfxSet('crash', .6, .7, .85); else sfxSet('plasmaHit', .8, .7, .85); sfxSet('boom', .5, .9, 1.05);
-  // (build 154, his: "the first flying enemy does the same thing -- it needs to blow into pieces"): the BODY (one mesh) is CUT into chunks
-  // (its triangles by sector round its axis x top / bottom, once per model -- kasaCuts) and every chunk, rock, ribbon and banner flies off
-  // spinning, lands, then sinks / fizzles / dusts like the robot parts; the flames burst into green sparks.
-  K.root.updateMatrixWorld(true); const flingK = (geo, mat, wm, k) => { geo.computeBoundingBox(); const ctr = geo.boundingBox.getCenter(new THREE.Vector3());
-      const g2 = geo.clone(); g2.userData.bitOwn = 1; g2.translate(-ctr.x, -ctr.y, -ctr.z); const m = new THREE.Mesh(g2, mat); m.castShadow = true;
-      wm.clone().multiply(new THREE.Matrix4().makeTranslation(ctr.x, ctr.y, ctr.z)).decompose(m.position, m.quaternion, m.scale); scene.add(m);
-      const d = m.position.clone().sub(c); d.y = Math.max(d.y, 0) + .3; d.normalize();
-      robotBits.push({ o: m, v: d.multiplyScalar(rand(4, 9) * k).add(new THREE.Vector3(push.x * 3, rand(2, 6), push.z * 3)), w: new THREE.Vector3(rand(-8, 8), rand(-6, 6), rand(-8, 8)), t: 0, small: 1 }); };
-  if (K.body) for (const geo of kasaCuts(K.body)) flingK(geo, K.body.material, K.body.matrixWorld, 1);
-  for (const R of K.rocks) if (R.alive) flingK(R.m.geometry, R.m.material, R.m.matrixWorld, 1.2);
-  for (const o of K.odd || []) flingK(o.geometry, o.material, o.matrixWorld, .9);
-  for (const o of K.cloth) flingK(o.geometry, o.material, o.matrixWorld, .7);
-  for (const F of K.flames) { const p = F.m.getWorldPosition(new THREE.Vector3()); for (let q = 0; q < 8; q++) spark(p, new THREE.Vector3(rand(-3, 3), rand(1, 4), rand(-3, 3)), rand(.4, .7), rand(.2, .4), 4 + Math.floor(rand(0, 4)), facE([.5, 1.8, 1]), { drag: 2 }); }
-  K.dead = [];
-  scene.remove(K.root); skelFree(K.root); K.deadT = 0; dropCore(c.clone()); // (build 141) the Kasa drops the crystal core (the robot drops the green)
-}
-function kasaBolt(K) {
-  const p = K.root.position.clone().add(new THREE.Vector3(0, .62 * KASA.S, 0)), aim = player.pos.clone().add(new THREE.Vector3(0, 1, 0)).sub(p).normalize();
-  kbolts.push({ p, v: aim.multiplyScalar(KASA.bolt.v), t: 0 }); sfxSet('whoosh', .5, .6, .7);
-}
-const _kq = new THREE.Quaternion(), _ke = new THREE.Euler();
-function updateKasas(dt) {
-  const P = player;
-  for (let i = kasas.length - 1; i >= 0; i--) { const K = kasas[i];
-    if (!K.alive) { K.deadT += dt; if (K.deadT > .5) { kasas.splice(i, 1); const h = K.home; if (HIVE.endless) setTimeout(() => { if (!selecting) spawnKasa(h[0], h[1]); }, KASA.respawn * 1000); } continue; }
-    if (K.G && K.G.dorm && DORM.on) continue; /* (1399) left far behind: frozen (05 DORM) */
-    K.t += dt; K.U.t.value = K.t; const r = K.root.position, S = KASA.S;
-    const dx = P.pos.x - r.x, dz = P.pos.z - r.z, d = Math.hypot(dx, dz), see = d < KASA.see && !selecting && K.G.eng !== false;
-    // drift: close in to `far`, back off inside `near`, circle a little in between; float at `hover` over the ground, bobbing
-    const want = new THREE.Vector3(); if (see) { const ux = dx / (d || 1), uz = dz / (d || 1); const radial = d > KASA.far ? 1 : d < KASA.near ? -1 : 0;
-      want.set(ux * radial - uz * .45, 0, uz * radial + ux * .45).multiplyScalar(KASA.speed); }
-    else { want.set(K.home[0] - r.x, 0, K.home[1] - r.z); if (want.length() > 1) want.setLength(KASA.speed * .5); else want.set(0, 0, 0); }
-    K.vel.x = damp(K.vel.x, want.x, 1.5, dt); K.vel.z = damp(K.vel.z, want.z, 1.5, dt); K.vel.add(K.G.vel); K.G.vel.set(0, 0, 0);
-    r.x += K.vel.x * dt; r.z += K.vel.z * dt;
-    const gy = groundUnder(r.x, r.z, r.y + 2); r.y = damp(r.y, gy + KASA.hover + Math.sin(K.t * 1.3) * .25, 2.2, dt);
-    // face her (slowly), lean into the drift
-    if (see) { let dy = Math.atan2(dx, dz) - K.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); K.yaw += clamp(dy, -1.5 * dt, 1.5 * dt); }
-    K.root.rotation.set(clamp(K.vel.z * .05, -.2, .2) * Math.cos(K.yaw) * 0, K.yaw, 0); K.root.rotateX(clamp((K.vel.x * Math.sin(K.yaw) + K.vel.z * Math.cos(K.yaw)) * .045, -.18, .18));
-    // the cloth lags the drift (in the model's own frame)
-    _v.set(K.vel.x, 0, K.vel.z).applyAxisAngle(new THREE.Vector3(0, 1, 0), -K.yaw).multiplyScalar(.012); K.U.lag.value.lerp(_v, 1 - Math.exp(-3 * dt));
-    // rocks orbit + tumble; flames flicker
-    K.orb += KASA.orbit * dt; const ca = Math.cos(K.orb), sa = Math.sin(K.orb);
-    for (const R of K.rocks) if (R.alive) { const q = R.rest; R.m.position.set(q.x * ca + q.z * sa, q.y + Math.sin(K.t * 1.7 + R.ph) * .025, -q.x * sa + q.z * ca); R.m.rotation.x += R.spin.x * dt; R.m.rotation.y += R.spin.y * dt; R.m.rotation.z += R.spin.z * dt; }
-    for (const F of K.flames) { const f = Math.sin(K.t * 9 + F.ph) * .5 + Math.sin(K.t * 15.3 + F.ph * 2) * .5; F.m.scale.set(1 - f * .07, 1 + f * .14, 1 - f * .07); F.m.position.y = F.rest.y + Math.sin(K.t * 2 + F.ph) * .02; }
-    // THE BELL SWINGS on its beam (a spring: its drift, a hit or the toll before a throw sets it going); the clapper lags
-    { const n = Math.max(1, Math.ceil(dt / .02)), h = dt / n; for (let q = 0; q < n; q++) { K.swv += (-9.5 * (K.sw - .1 * Math.sin(K.t * 1.7)) - (K.flareT > 0 ? .2 : 1.4) * K.swv) * h; K.sw = clamp(K.sw + K.swv * h, -.75, .75); } K.cl = damp(K.cl || 0, K.sw * 1.9, 7, dt); if (KASAGLB.swing && K.body) KASAGLB.swing(K.body, K.clap, K.sw, K.cl); }
-    // the hit flash + the eye flare before a throw
-    K.flash = Math.max(0, K.flash - dt); const fl = K.flareT > 0 ? (1 - K.flareT / KASA.flare) * .8 : 0;
-    for (const m of K.mats) m.emissive.setRGB(K.flash * 6 + fl * .1, K.flash * 6 + fl * 1.2, K.flash * 6 + fl * .9);
-    if (see && K.flareT <= 0) { K.cd -= dt; if (K.cd <= 0) { K.flareT = KASA.flare; K.swv += (K.sw > 0 ? -1 : 1) * 2.6; const o = K.root.position; sfxSet('pu_chime', .9, .4, .46, o); sfxSet('clang', .3, .5, .56, o); } } /* it TOLLS: the warning */
-    if (K.flareT > 0) { K.flareT -= dt; if (K.flareT <= 0) { kasaBolt(K); K.cd = rand(...KASA.fireEvery); } }
-    K.G.pos.set(r.x, r.y + .13 * S, r.z);
-  }
-  // the flame wisps: home slowly on her, trail green flame, burst on her / the ground / a shot
-  for (let i = kbolts.length - 1; i >= 0; i--) { const B = kbolts[i]; B.t += dt;
-    const to = P.pos.clone().add(new THREE.Vector3(0, 1, 0)).sub(B.p).normalize().multiplyScalar(KASA.bolt.v); B.v.lerp(to, 1 - Math.exp(-KASA.bolt.turn * dt)); B.p.addScaledVector(B.v, dt);
-    puff(B.p, B.v.clone().multiplyScalar(-.15).add(new THREE.Vector3(rand(-.4, .4), rand(.2, .9), rand(-.4, .4))), rand(.25, .4), .45, .1, facE(0xe8fff4), facE(0x20e8a0), true, .95, 1.5, 2);
-    const hitP = B.p.distanceTo(P.pos.clone().setY(P.pos.y + 1)) < KASA.bolt.r && !P.kd, gnd = B.p.y < groundUnder(B.p.x, B.p.z, B.p.y + .5) + .1;
-    if (hitP || gnd || B.t > KASA.bolt.life || B.dead) {
-      for (let q = 0; q < 14; q++) puff(B.p, new THREE.Vector3(rand(-3, 3), rand(0, 3), rand(-3, 3)), rand(.3, .5), .35, .05, facE(0xe8fff4), facE(0x20e8a0), true, 1, 2);
-      if (hitP) { const k = B.v.clone().setY(0).normalize(); P.vel.x += k.x * KASA.bolt.push; P.vel.z += k.z * KASA.bolt.push; P.vel.y = Math.max(P.vel.y, 5); P.grounded = false; P.blastT = .35; P.hitT = .55; P.hitN++; P.hitDmg = Math.max(P.hitDmg || 0, 2); shk('hurt', .3); sfxSet('plasmaHit', .7, .9, 1.1); }
-      else sfxSet('plasmaHit', .35, 1.1, 1.3);
-      kbolts.splice(i, 1); }
-  }
-}
-function kasaShot(p) { // bulletHit: a shot that meets a wisp pops it
-  for (const B of kbolts) if (!B.dead && B.p.distanceTo(p) < .55) { B.dead = true; return true; } return false; }
-// ---------------------------------------------------------------- WASPS (his enemy_wasp, build 137)
-// (his: "a wasp enemy that needs to be rigged and then he can become an enemy"). RIG (non-humanoid, so our own, Blender -- the script is in
-// the commit note): the Tripo mesh WELDED, split; the body SKINNED to three bones (thorax -> head, abdomen; weights blended across the neck +
-// the waist), the wings / antennae / scythe blades / claws are rigid pieces with their own pivots (wing roots, antenna bases, blade tops),
-// attached to thorax / head here. (Dec 24: the body is now the toy plane, toyFlier below; enemy_wasp_rig.glb and flyer_01.glb stay as sources, nothing loads them)
-// A SWARM enemy (FLOW FIRST: fodder you cut through): 2 hits. They hover 2.5-4 m up and CIRCLE her at 6-9 m, buzzing; ONE at a time
-// (WASP.slots) takes a turn: the abdomen curls under, the wings scream, a short wind-up, then it DIVES at her stinger-first; a miss
-// overshoots and climbs back. Death: the wings snap off and flutter down, the body tumbles to the ground with a burst of yellow ichor.
-const WASP = { file: './models/enemies/enemy_wasp_rig.glb', S: 1.9, hp: 1, ring: [6, 9], fly: [2.6, 4], speed: 7, dive: 17, wind: .55, cd: [1.6, 3.4],
-  band: [4, 9], ceil: 13, lag: 1.5, climb: 2.6, /* (build 593) the altitude band over the ground, its ceiling, the reaction delay, the climb rate */
-  slots: 1, push: 8, flapHz: 14, respawn: 18, swarms: [[34, 32, 3], [-42, 22, 3]] }; // (build 144) out past the quiet ring
-let WASPGLB = null; const wasps = [];
-/* THE SMALL FLIERS ARE TOYS (Dec 24, the look area's numbers 2 and 3): a wind-up biplane for the wasp, a bad bauble for the flyer. pieces/enemies_big/toy_fliers builds them under the old files'
-   piece names, so everything below stays as it was. toyFlier answers like gltfLoader.load; .ours = no hornet paint, no yellow, no glow by colour */
-function toyFlier(kind, ok, bad) { import(new URL('./pieces/enemies_big/' + (kind === 'kasa' ? 'haunted_bell' : 'toy_fliers') + '/index.js?v=' + BUILD, location.href).href).then(M => ok({ scene: kind === 'kasa' ? M.bell() : kind === 'wasp' ? M.plane() : M.bauble(), ours: M.paint, flap: .09, swing: M.swing })).catch(e => { console.warn('[toy flier] ' + kind, e); if (bad) bad(e); }); }
-function spawnWasp(x, z, home) {
-  /* (frame-rate pass) ONE load: every wasp that spawns while the model is still coming waits in the queue -- each used to start its OWN load (6 swarm
-     wasps = the GLB fetched + parsed 6 times, 6 textures, 6 merged geometries) */
-  if (!WASPGLB) { if (spawnWasp.q) { spawnWasp.q.push([x, z, home]); return; } spawnWasp.q = [[x, z, home]];
-    toyFlier('wasp', g => { WASPGLB = g; const q = spawnWasp.q; spawnWasp.q = null; for (const a of q) spawnWasp(...a); }, e => { spawnWasp.q = null; console.warn('wasp', e); }); return; }
-  const root = new THREE.Group(), model = skClone(WASPGLB.scene); root.add(model); model.scale.setScalar(WASP.S);
-  const B = {}; model.traverse(o => { if (o.isBone) B[o.name] = o; if (o.isMesh) { o.castShadow = true; o.frustumCulled = !!o.isSkinnedMesh === false; /* the rigid wing / claw / blade parts cull; the skinned body keeps drawing */ if (!o.material.userData.wg) { o.material = o.material.clone(); o.material.userData.wg = 1; WASPGLB.ours(o.material); o.material.emissive = new THREE.Color(0); } } });
-  model.updateMatrixWorld(true); const P = {};
-  for (const n of ['wing_up_L', 'wing_up_R', 'wing_lo_L', 'wing_lo_R', 'ant_L', 'ant_R', 'blade_L', 'blade_R', 'claw_L', 'claw_R']) { const o = model.getObjectByName(n); if (!o) continue;
-    (n.startsWith('ant') && !WASPGLB.ours ? B.head : B.thorax).attach(o); P[n] = { o, q: o.quaternion.clone() }; }
-  const W = { root, model, B, P, rq: { head: B.head.quaternion.clone(), abdomen: B.abdomen.quaternion.clone() }, hp: WASP.hp, alive: true, home: home || [x, z],
-    vel: new THREE.Vector3(), t: rand(0, 9), ang: rand(0, 6.28), rad: rand(...WASP.ring), alt: rand(...WASP.fly), cd: rand(...WASP.cd), st: 'circle', st_t: 0, yaw: 0, flash: 0, mats: [] };
-  model.traverse(o => { if (o.isMesh && !W.mats.includes(o.material)) W.mats.push(o.material); });
-  model.traverse(o => { if (o.isSkinnedMesh) W.body = o; });
-  if (W.body) { waspMerge(W); W.mats = [W.body.material]; } /* (frame-rate pass) the rigid parts ride the body's skin: 11 draws -> 1 */
-  /* (1996, his: 'hornet nests have always slowed things way down') WASP CULL: the skinned body was never frustum-culled (a skinned mesh's bounds follow its bones),
-     so every wasp in the world drew -- and posed its skeleton -- in every view and every shadow pass, on screen or not. Now ONE fixed sphere round the merged
-     body (its bind-pose bounds x WCULL.k for the wing flap + the dive curl): three culls it per camera, the shadow cameras too, and a culled wasp skips its
-     bone upload. Past WCULL.shR m from her a wasp casts no shadow. Perf PERFORMANCE: WASP CULL. */
-  if (W.body && WCULL.on) { const g = W.body.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); W.body.boundingSphere = g.boundingSphere.clone(); W.body.boundingSphere.radius *= WCULL.k; W.body.frustumCulled = true; }
-  root.position.set(x, groundUnder(x, z, 40) + W.alt, z); scene.add(root);
-  W.G = { wasp: W, pos: new THREE.Vector3(), alive: true, drop: 0, hp: 1, r: .55, h: 1.1, cy: .55, vel: new THREE.Vector3(), yaw: 0, m: root };
-  golems.push(W.G); wasps.push(W); return W;
-}
-// ONE DRAW A WASP (frame-rate pass, his: "when the wasps show up it gets really slow"): each wasp was its skinned body + 10 rigid parts (wings, antennae,
-// scythe blades, claws) -- 11 draws, 11 more in the shadow pass, and 11 copies of one material. Now each part becomes a BONE (hung where the part
-// hung, so W.P[n].o -- what the flap / twitch / swing code turns -- is that bone) and its vertices join the body's skinned geometry, weighted 1 to it.
-// The merged geometry is made once per model (every fresh wasp is in the same pose); the death burst still flings each part (W.P[n].geo / mat).
-const WCULL = { on: (() => { try { return localStorage.getItem('santa.wcull') !== '0'; } catch (e) { return true; } })(), k: 1.6, shR: 32 };
-/* (1996) WASP CAP (LOW): a hive hub launches no new wasp while WSPCAP.n are alive in the world (the swarm builds up over a long nest fight: every hub refills to
-   its own cap as fast as she kills them). Perf PERFORMANCE: WASP CAP. */
-const WSPCAP = { on: (() => { try { return localStorage.getItem('santa.wcap') !== '0'; } catch (e) { return true; } })(), n: 10, held: 0 };
-setTimeout(() => { if (window.JAX) Object.assign(window.JAX, { WCULL, WSPCAP }); if (typeof perfRow !== 'function') return;
-  const b = document.createElement('button'), l = () => b.textContent = 'WASP CULL: ' + (WCULL.on ? 'ON (off-screen wasps skipped; no shadow past ' + WCULL.shR + ' m)' : 'OFF (every wasp drawn everywhere)') + ' -- new wasps'; l();
-  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); WCULL.on = !WCULL.on; l(); try { localStorage.setItem('santa.wcull', WCULL.on ? '1' : '0'); } catch (er) {} }); perfRow('PERFORMANCE', b);
-  const c = document.createElement('button'), lc = () => c.textContent = 'WASP CAP: ' + (WSPCAP.on ? 'ON (LOW: hives stop launching at ' + WSPCAP.n + ' alive; held ' + WSPCAP.held + ')' : 'OFF'); lc(); setInterval(lc, 2000);
-  c.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); WSPCAP.on = !WSPCAP.on; lc(); try { localStorage.setItem('santa.wcap', WSPCAP.on ? '1' : '0'); } catch (er) {} }); perfRow('PERFORMANCE', c); }, 0);
-const waspSpeck = { done: 0 };
-function waspMerge(W) {
-  const body = W.body, sk = body.skeleton, bones = sk.bones.slice(), inv = sk.boneInverses.map(m => m.clone()), bindInv = body.bindMatrix.clone().invert();
-  W.model.updateMatrixWorld(true); const parts = [], si0 = body.geometry.attributes.skinIndex, sw0 = body.geometry.attributes.skinWeight, one = sw0.normalized ? (sw0.array.BYTES_PER_ELEMENT === 1 ? 255 : 65535) : 1;
-  for (const n in W.P) { const o = W.P[n].o, b = new THREE.Bone(); b.name = n + '_bone'; b.position.copy(o.position); b.quaternion.copy(o.quaternion); b.scale.copy(o.scale);
-    o.parent.add(b); b.updateMatrixWorld(true); const bi = bones.length; bones.push(b); inv.push(b.matrixWorld.clone().invert());
-    if (!WASPGLB.merged) { const g = o.geometry.clone(); for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
-      g.applyMatrix4(bindInv.clone().multiply(o.matrixWorld)); const c = g.attributes.position.count, I = new si0.array.constructor(c * 4), Wt = new sw0.array.constructor(c * 4);
-      for (let v = 0; v < c; v++) { I[v * 4] = bi; Wt[v * 4] = one; } const ia = new THREE.BufferAttribute(I, 4, si0.normalized), wa = new THREE.BufferAttribute(Wt, 4, sw0.normalized); if (si0.gpuType !== undefined) ia.gpuType = si0.gpuType; if (sw0.gpuType !== undefined) wa.gpuType = sw0.gpuType;
-      /* (1482, his 1481: "the wasps' wings draw on one side / from below they look wingless") the re-encoded wasp GLB (1470 texfit) loads its JOINTS with another gpuType: the merge
-         refused ("gpuType must be consistent") and fell back to the BODY ALONE -- no wings. The parts' skin attributes now copy the body's gpuType, whatever the file */
-      g.setAttribute('skinIndex', ia); g.setAttribute('skinWeight', wa); parts.push(g); }
-    W.P[n].geo = o.geometry; W.P[n].mat = o.material; o.parent.remove(o); W.P[n].o = b; }
-  if (!WASPGLB.merged) { const base = body.geometry.clone(); for (const k of Object.keys(base.attributes)) if (!['position', 'normal', 'uv', 'skinIndex', 'skinWeight'].includes(k)) base.deleteAttribute(k);
-    WASPGLB.bodyGeo = body.geometry; WASPGLB.merged = mergeGeometries([base, ...parts], false) || (console.warn('[wasp] part merge FAILED -- wings / claws missing'), body.geometry); parts.forEach(g => g.dispose()); }
-  body.geometry = WASPGLB.merged; body.bind(new THREE.Skeleton(bones, inv), body.bindMatrix);
-  /* (frame-rate pass) culled again: the merged body's rest-pose bounds x1.6 (the wing flap, the dive curl) in bind space -- a wasp behind her or off screen no longer draws */
-  if (!WASPGLB.sphere) { WASPGLB.merged.computeBoundingSphere(); WASPGLB.sphere = WASPGLB.merged.boundingSphere.clone(); WASPGLB.sphere.radius *= 1.6; }
-  body.boundingSphere = WASPGLB.sphere.clone(); body.frustumCulled = true;
-  for (const n in W.P) W.P[n].mat = body.material; /* the burst's pieces wear the body's own (patched, compiled) material */
-  // the burst draws them UNSKINNED -- a second program of that material. The first wasp carries a speck (1 mm, inside its head) drawn unskinned with it,
-  // so that program compiles at load with everything else instead of on the first kill (a hitch mid-fight)
-  if (!waspSpeck.done) { waspSpeck.done = 1; const sp = new THREE.Mesh(W.P.ant_L ? W.P.ant_L.geo : new THREE.BoxGeometry(.01, .01, .01), body.material); sp.scale.setScalar(.001); sp.frustumCulled = false;
-    sp.onAfterRender = () => setTimeout(() => { if (sp.parent) sp.parent.remove(sp); }, 0); W.B.head.add(sp); } /* drawn once (= compiled), then gone -- it used to stay, un-culled, on every wasp (6 draws) */
-}
-function waspHurt(W, dmg, push) {
-  if (!W.alive) return; W.hp -= dmg; W.flash = .12; if (push) { _v.copy(push).setY(0); if (_v.lengthSq() > .01) W.vel.addScaledVector(_v.normalize(), 6); }
-  if (W.st === 'wind' || W.st === 'dive') { W.st = 'recover'; W.st_t = 0; } // a hit knocks it out of its attack
-  sfxSet('mhit', .45, 1.2, 1.4, W.root.position); if (W.hp <= 0) waspDie(W, push || new THREE.Vector3());   /* (2033) local hearing */
-}
-function waspCuts(W) { // the skinned body split by its dominant bone (thorax / head / abdomen), in bind space; cached on the GLB
-  if (WASPGLB.cuts) return WASPGLB.cuts; const sk = W.body.skeleton, g = W.body.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, pos = g.attributes.position;
-  const idx = g.index ? g.index.array : [...Array(pos.count).keys()], out = [];
-  for (const bone of ['thorax', 'head', 'abdomen']) { const bi = sk.bones.findIndex(b => b.name === bone); if (bi < 0) continue; const dom = v => { let best = -1, bw = -1; for (let k = 0; k < 4; k++) { const w = sw.getComponent(v, k); if (w > bw) { bw = w; best = si.getComponent(v, k); } } return best; };
-    const P = []; for (let t = 0; t < idx.length; t += 3) { const a = idx[t], b = idx[t + 1], c2 = idx[t + 2]; if (dom(a) !== bi) continue; for (const v of [a, b, c2]) P.push(pos.getX(v), pos.getY(v), pos.getZ(v)); }
-    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.computeVertexNormals();
-    if (g.attributes.uv) { const U = []; for (let t = 0; t < idx.length; t += 3) { if (dom(idx[t]) !== bi) continue; for (const v of [idx[t], idx[t + 1], idx[t + 2]]) U.push(g.attributes.uv.getX(v), g.attributes.uv.getY(v)); } geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); }
-    out.push({ bone, bi, geo }); }
-  return (WASPGLB.cuts = out); }
-function waspDie(W, push) {
-  W.alive = false; W.G.alive = false; powerBurst(W.root.position, POWER.per.wasp); const i = golems.indexOf(W.G); if (i >= 0) golems.splice(i, 1);
-  const c = W.root.position.clone().setY(W.root.position.y + .3);
-  for (let q = 0; q < 16; q++) puff(c, new THREE.Vector3(rand(-4, 4), rand(-1, 4), rand(-4, 4)), rand(.3, .55), .18, .5, 0xf4ecdc, 0x8a86a8, false, .9, 2.5, -6); // sawdust and smoke
-  for (let q = 0; q < 10; q++) puff(c, new THREE.Vector3(rand(-6, 6), rand(0, 5), rand(-6, 6)), rand(.2, .35), .1, .02, facE(0xffffff), facE(0xffd040), true, 1, 1.5, -10);
-  sfxSet('imp_knock', .6, 1.1, 1.3, c); sfxSet('mhit', .6, .8, .95, c); shk('misc', .12);   /* (2033) local hearing */
-  // (build 153, his: "the wings come off, the body falls and then just disappears -- break it up"): it BURSTS APART. Every rigid piece
-  // (wings, antennae, scythe blades, claws) and the body cut into HEAD / THORAX / ABDOMEN (each vertex goes with the bone it follows most;
-  // the cut is made once per model, waspCuts) fly off with their own spin, land, and go the robot-parts way (sink / fizzle / dust).
-  W.model.updateMatrixWorld(true); const cuts = waspCuts(W), mk = (geo, mat, wm) => { geo.computeBoundingBox(); const ctr = geo.boundingBox.getCenter(new THREE.Vector3());
-      const g2 = geo.clone(); g2.userData.bitOwn = 1; g2.translate(-ctr.x, -ctr.y, -ctr.z); const m = new THREE.Mesh(g2, mat); m.castShadow = true;
-      wm.clone().multiply(new THREE.Matrix4().makeTranslation(ctr.x, ctr.y, ctr.z)).decompose(m.position, m.quaternion, m.scale); scene.add(m); return m; };
-  const fling = (o, k) => { const d = o.position.clone().sub(c); d.y = Math.max(d.y, 0) + .3; d.normalize();
-    robotBits.push({ o, v: d.multiplyScalar(rand(3, 7) * k).add(new THREE.Vector3(push.x * 3 + W.vel.x * .3, rand(2, 5), push.z * 3 + W.vel.z * .3)), w: new THREE.Vector3(rand(-10, 10), rand(-8, 8), rand(-10, 10)), t: 0, small: 1 }); };
-  for (const n in W.P) { const p = W.P[n], o = p.o; fling(mk(p.geo || o.geometry, p.mat || o.material, o.matrixWorld), n.startsWith('wing') ? .6 : 1); }
-  for (const cut of cuts) { const B = W.B[cut.bone], wm = W.body.matrixWorld.clone().multiply(W.body.bindMatrixInverse).multiply(B.matrixWorld).multiply(W.body.skeleton.boneInverses[cut.bi]).multiply(W.body.bindMatrix);
-    fling(mk(cut.geo, W.body.material, wm), .8); }
-  for (let q = 0; q < 14; q++) spark(c, new THREE.Vector3(rand(-5, 5), rand(0, 6), rand(-5, 5)), rand(.3, .5), rand(.2, .4), 8 + Math.floor(rand(0, 4)), facE([1.9, 1.5, .4]), { drag: 2, rise: -6 });
-  scene.remove(W.root); skelFree(W.root);
-  W.deadT = 0;
-}
-let _buzz = null;
-// (build 327, his: "that wasp noise is so annoying, it goes nonstop -- 100% of the time if they're around") THE BUZZ IS AN EVENT, NOT A DRONE: one shared
-// voice (the cap), loud only for a wasp that is ATTACKING (winding up / diving), fading with its distance (squared falloff, silent past BUZZ.far); a wasp
-// just circling makes at most a short PASS now and then (a ~.7 s swell, BUZZ.gap s apart) when it is close. Paused / no wasps = silence.
-const BUZZ = { far: 18, vol: .09, pass: .7, passR: 11, passVol: .045, gap: [5, 10], rate: [2.1, 2.9], volK: 3 };
-function buzzTick(near, angry, idle = 99, dt = 0) { // near: the nearest ATTACKING wasp; idle: the nearest circling one
-  /* (santa, lane E sound audit) RECORDED: the drone is the mechanical kit's motor loop (mech_conv_loop: 'Motor sound effect' + 'Generator loop', CC0,
-     audio/CREDITS.txt) sped up into a wasp-drone buzz (BUZZ.rate, angrier = faster); the two detuned saws + LFO are deleted. Silent until it has loaded. */
-  if (!AC) return; if (!_buzz) { if (AC.state !== 'running') return; const b = sndGet('mech_conv_loop'); if (!b) return; const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
-    s.buffer = b; s.loop = true; s.loopStart = .1; s.loopEnd = b.duration - .1; s.playbackRate.value = BUZZ.rate[0]; f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = .7; g.gain.value = 0;
-    s.connect(f); f.connect(g); g.connect(OUT()); s.start(0, .1); _buzz = { s, g, f }; }
-  if (!isFinite(near)) near = 99; /* (build 303) a NaN wasp position made this NaN and setTargetAtTime THREW 'non-finite' -- the throw stopped the frame loop (his freeze) */
-  if (!isFinite(idle)) idle = 99; const B = _buzz; B.cd = (B.cd ?? rand(...BUZZ.gap)) - dt; B.pt = Math.max(0, (B.pt || 0) - dt);
-  if (B.pt <= 0 && B.cd <= 0 && idle < BUZZ.passR) { B.pt = BUZZ.pass; B.cd = rand(...BUZZ.gap); B.pd = idle; } /* a circling wasp swings close: one short pass */
-  const fall = d => { const k = clamp(1 - d / BUZZ.far, 0, 1); return k * k; };
-  let v = near < 99 ? fall(near) * BUZZ.vol : 0; if (B.pt > 0) v = Math.max(v, fall(Math.min(idle, B.pd)) * BUZZ.passVol * Math.sin(Math.PI * B.pt / BUZZ.pass) * 2.2);
-  const t = AC.currentTime;
-  _buzz.g.gain.setTargetAtTime(v * BUZZ.volK, t, .08); _buzz.s.playbackRate.setTargetAtTime(angry ? BUZZ.rate[1] : BUZZ.rate[0], t, .1); _buzz.f.frequency.setTargetAtTime(angry ? 1500 : 900, t, .1);
-}
 const _wsq = new THREE.Quaternion(), _wsx = new THREE.Vector3(1, 0, 0), _wsy = new THREE.Vector3(0, 1, 0), _wsz = new THREE.Vector3(0, 0, 1);
-function updateWasps(dt) {
-  const P = player; let near = 99, idle = 99, angry = false, diving = wasps.filter(w => w.alive && (w.st === 'wind' || w.st === 'dive')).length;
-  for (let i = wasps.length - 1; i >= 0; i--) { const W = wasps[i];
-    if (!W.alive) { W.deadT += dt; if (W.deadT > .5) { wasps.splice(i, 1); const h = W.home; if (!h.hive && HIVE.endless) setTimeout(() => { if (!selecting) spawnWasp(h[0] + rand(-3, 3), h[1] + rand(-3, 3), h); }, WASP.respawn * 1000); } continue; }
-    if (W.G && W.G.dorm && DORM.on) continue; /* (1399) left far behind: frozen (05 DORM) */
-    if (W.body && WCULL.on) { const dx = W.root.position.x - P.pos.x, dz = W.root.position.z - P.pos.z, sh = dx * dx + dz * dz < WCULL.shR * WCULL.shR; if (W.body.castShadow !== sh) W.body.castShadow = sh; }
-    { const q = W.G && W.G.pos; if (q && !isFinite(q.x + q.y + q.z)) { q.set(W.home[0], (GF.kind === 'flat' ? 6 : 0), W.home[1]); if (W.G.vel) W.G.vel.set(0, 0, 0); if (W.vel) W.vel.set(0, 0, 0); } } /* (build 303) a NaN wasp is put back home */
-    if (GF.orb && GF.kind !== 'flat') continue; /* (build 614) ?sb=orbit: the world's wasps hold while a cube owns her (step 3: enemy gravity) */
-    if (GF.kind === 'flat') waspStep(W); else { if (!W.homeW) W.homeW = new THREE.Vector3(W.home[0], 0, W.home[1]); enemyFramed(W, () => waspStep(W)); } // (build 239) off the flat world: in the frame of the face under it
-  }
-  buzzTick(near, angry, idle, dt);
-  function waspStep(W) {
-    W.t += dt; W.st_t += dt; const r = W.root.position, dx = P.pos.x - r.x, dz = P.pos.z - r.z, d = Math.hypot(dx, dz), see = d < 30 && !selecting && W.G.eng !== false; { const d3 = Math.hypot(dx, dz, P.pos.y - r.y); if (W.st === 'wind' || W.st === 'dive') near = Math.min(near, d3); else idle = Math.min(idle, d3); } /* (build 327) only an attacker buzzes */
-    const gy = groundUnder(r.x, r.z, r.y + 1); let want = new THREE.Vector3(), curl = 0, flapK = 1, face = Math.atan2(dx, dz);
-    // (build 593, his: "no matter how high I am, they just go higher... there needs to be a DELAY, you need to be able to get higher than some of the flying
-    // creatures") THE BAND: each wasp cruises its own WASP.band m over the ground under it -- or over the last thing she STOOD on (a roof she fights from),
-    // never over where she is in the air -- capped at WASP.ceil. When that target rises it waits WASP.lag s, then climbs at most WASP.climb m/s: a jetpack
-    // burst or a high perch gets her ABOVE them. It does not wind up a dive at her while she is above it.
-    if (W.band == null) { W.band = rand(...WASP.band); W.tgtY = r.y; W.upT = 0; } if (P.grounded || W.herY === undefined) W.herY = P.pos.y;
-    { const tgt = Math.min(Math.max(gy, see ? Math.min(W.herY, r.y + 2) : gy) + W.band, gy + WASP.ceil);
-      if (tgt > W.tgtY + .3) { W.upT += dt; if (W.upT > WASP.lag) W.tgtY = Math.min(tgt, W.tgtY + WASP.climb * dt); } else { W.upT = 0; W.tgtY = tgt; } }
-    const above = P.pos.y > r.y + 1.5;
-    if (W.st === 'circle') { // orbit her at its own radius + height, weaving
-      if (see) { W.ang += dt * .7 * (W.rad < 7.5 ? 1 : -1); const tx = P.pos.x + Math.sin(W.ang) * W.rad, tz = P.pos.z + Math.cos(W.ang) * W.rad;
-        want.set(tx - r.x, 0, tz - r.z); if (want.length() > 1) want.setLength(WASP.speed); else want.multiplyScalar(WASP.speed);
-        W.cd -= dt; if (W.cd <= 0 && diving < WASP.slots && d < 14 && !above) { W.st = 'wind'; W.st_t = 0; diving++; } }
-      else { const hm = W.homeL || W.home; want.set(hm[0] - r.x, 0, hm[1] - r.z); if (want.length() > 1) want.setLength(WASP.speed * .5); }
-      want.y = clamp((W.tgtY + Math.sin(W.t * 2.1) * .35 - r.y) * 2.5, -4, WASP.climb); }
-    else if (W.st === 'wind') { // hangs, curls the stinger under, wings scream -- then commits
-      want.set(-dx, 0, -dz).setLength(1.2); want.y = clamp((W.tgtY + .6 - r.y) * 2, -4, WASP.climb); curl = Math.min(1, W.st_t / WASP.wind); flapK = 1.6; angry = true;
-      if (W.st_t > WASP.wind) { W.st = 'dive'; W.st_t = 0; W.aim = P.pos.clone().add(new THREE.Vector3(0, .9, 0)).sub(r).normalize(); W.vel.copy(W.aim).multiplyScalar(WASP.dive); sfxSet('whoosh', .5, 1.3, 1.5, r); } }   /* (2033) local hearing + the voice cap */
-    else if (W.st === 'dive') { curl = 1; flapK = 1.4; angry = true; face = Math.atan2(W.aim.x, W.aim.z);
-      const hb = r.clone().add(W.aim.clone().multiplyScalar(.6));
-      if (hb.distanceTo(P.pos.clone().setY(P.pos.y + .9)) < .95 && !P.kd) { const k = W.aim.clone().setY(0).normalize(); P.vel.x += k.x * WASP.push; P.vel.z += k.z * WASP.push; P.vel.y = Math.max(P.vel.y, 4.5); P.grounded = false; P.blastT = .3; P.hitT = .55; P.hitN++; P.hitDmg = Math.max(P.hitDmg || 0, 1); shk('hurt', .25); sfxSet('mhit', .7, .9, 1.1); W.st = 'recover'; W.st_t = 0; }
-      if (W.st_t > .55 || r.y < gy + .6) { W.st = 'recover'; W.st_t = 0; } }
-    else if (W.st === 'recover') { want.y = clamp((W.tgtY - r.y) * 2, -4, WASP.climb); flapK = 1.2; if (W.st_t > .8) { W.st = 'circle'; W.cd = rand(...WASP.cd); W.rad = rand(...WASP.ring); W.ang = Math.atan2(r.x - P.pos.x, r.z - P.pos.z); } }
-    if (W.st !== 'dive') { W.vel.x = damp(W.vel.x, want.x, 3, dt); W.vel.z = damp(W.vel.z, want.z, 3, dt); W.vel.y = damp(W.vel.y, want.y, 3, dt); }
-    r.addScaledVector(W.vel, dt); if (r.y < gy + .4) { r.y = gy + .4; W.vel.y = Math.max(0, W.vel.y); }
-    // wasps keep their space (no stacking)
-    for (const O of wasps) if (O !== W && O.alive) { _v.subVectors(r, O.root.position); const dd = _v.length(); if (dd < 1.4 && dd > 1e-3) r.addScaledVector(_v, (1.4 - dd) / dd * .5); }
-    // body: face her (or the dive line), pitch with speed, a bob
-    let dyaw = face - W.yaw; dyaw = Math.atan2(Math.sin(dyaw), Math.cos(dyaw)); W.yaw += clamp(dyaw, -5 * dt, 5 * dt);
-    const fwd = W.vel.x * Math.sin(W.yaw) + W.vel.z * Math.cos(W.yaw), side = W.vel.x * Math.cos(W.yaw) - W.vel.z * Math.sin(W.yaw);
-    W.root.rotation.set(0, W.yaw, 0); W.model.rotation.set(clamp(fwd * .04, -.5, .5) + (W.st === 'dive' ? Math.atan2(-W.aim.y, Math.hypot(W.aim.x, W.aim.z)) * .7 : 0), 0, clamp(-side * .05, -.4, .4));
-    W.model.position.y = Math.sin(W.t * 3.3) * .05;
-    // the rig: wings flap (about the body axis), antennae twitch, abdomen pumps / curls, the head tracks her, the blades swing on the dive
-    const B = W.B, fl = Math.sin(W.t * WASP.flapHz * flapK * Math.PI * 2);
-    for (const [n, s, a0] of [['wing_up_L', 1, .1], ['wing_up_R', -1, .1], ['wing_lo_L', 1, -.05], ['wing_lo_R', -1, -.05]]) { const p = W.P[n]; if (!p) continue;
-      p.o.quaternion.copy(p.q).premultiply(_wsq.setFromAxisAngle(_wsz, s * ((WASPGLB.ours ? 0 : a0) + fl * (WASPGLB.flap || .55) * (n.includes('lo') ? .8 : 1)))); }
-    for (const [n, s] of [['ant_L', 1], ['ant_R', -1]]) { const p = W.P[n]; if (p && WASPGLB.ours) { if (n === 'ant_L') p.o.rotation.set(0, 0, W.t * (W.st === 'wind' || W.st === 'dive' ? 55 : 31)); else p.o.rotation.set(0, W.t * 3.5, 0); } else if (p) p.o.quaternion.copy(p.q).premultiply(_wsq.setFromAxisAngle(_wsx, .12 * Math.sin(W.t * 5 + s) + .08 * Math.sin(W.t * 13 * s))); }
-    B.abdomen.quaternion.copy(W.rq.abdomen).multiply(_wsq.setFromAxisAngle(_wsx, .12 * Math.sin(W.t * 4) + curl * .75));
-    B.head.quaternion.copy(W.rq.head).multiply(_wsq.setFromAxisAngle(_wsx, -.15 * curl + .05 * Math.sin(W.t * 2.7)));
-    const sw = W.st === 'dive' ? -1.1 : W.st === 'wind' ? .5 * curl : .12 * Math.sin(W.t * 2);
-    for (const n of ['blade_L', 'blade_R', 'claw_L', 'claw_R']) { const p = W.P[n]; if (p) p.o.quaternion.copy(p.q).premultiply(_wsq.setFromAxisAngle(_wsx, sw * (n.startsWith('claw') ? .6 : 1))); }
-    W.flash = Math.max(0, W.flash - dt); const wf = W.st === 'wind' ? .4 + .4 * Math.sin(W.t * 30) : 0;
-    for (const m of W.mats) m.emissive.setRGB(W.flash * 7 + wf, W.flash * 7 + wf * .7, W.flash * 7);
-    W.G.pos.set(r.x, r.y - .5, r.z);
-  }
-}
 // POWER OF GREEN (his models/powerups/powerup_green.glb, build 139: "the thing that comes out of him [the Kasa]... make the part with the
 // green inside clear GLASS and put a swirly thing inside"): split in Blender (tools/split_green.py) into body / glass / tassel_L/R.
 //  * the GLASS: clear -- a fresnel shader, almost invisible face-on, bright green-white at its edges, a vertical highlight that slides round
@@ -1341,7 +1012,7 @@ function updateGreens(dt) { const P = player;
 // PLASMA PUNCH (a burst on contact). Death: it BLOWS APART -- every piece flies off on its own and goes the robot-parts way (sink / fizzle / dust).
 /* (Dec 24) THE PINK MECH IS OUT: only its brain is left. The body is the snowman's (04e, 04d wrap mechSkin); until his file is there a golem keeps its stone body */
 MECH2.glb = true;
-const golemPlain = G => G.alive && !G.robot && !G.kasa && !G.wasp && !G.flyer && !G.centi && !G.spider && !G.piece && !G.mech;
+const golemPlain = G => G.alive && !G.robot && !G.centi && !G.piece && !G.mech;
 function mechSkin(G) {}
 function mechBlowApart(G, push) { // every piece flies off on its own
   G.m.updateMatrixWorld(true); const c = G.pos.clone().setY(G.pos.y + .8);
@@ -1420,10 +1091,8 @@ addGolem = (f => function () { return NOROB.on ? null : f.apply(this, arguments)
 
 spawnRobot = (f => function () { return NOROB.on ? null : f.apply(this, arguments); })(spawnRobot); /* NO ROBOTS (04 NOROB) */
 
-spawnKasa = (f => function () { return NOROB.on ? null : f.apply(this, arguments); })(spawnKasa); /* NO ROBOTS (04 NOROB) */
 
-spawnWasp = (f => function () { return NOROB.on ? null : f.apply(this, arguments); })(spawnWasp); /* NO ROBOTS (04 NOROB) */
-setTimeout(() => { if (window.JAX) window.JAX.norob = { NOROB, count: () => ({ golems: golems.length, robots: robots.length, hives: (typeof HIVE !== 'undefined' && HIVE.list ? HIVE.list.length : null) }) }; }, 0);
+setTimeout(() => { if (window.JAX) window.JAX.norob = { NOROB, count: () => ({ golems: golems.length, robots: robots.length }) }; }, 0);
 // THE BOSS FIGHT tuning (perf ENEMIES): BOSS HP / BOSS BLAST x / BOSS AGGRO (s), each a stepper (tap = next value), remembered (santa.boss); a live boss's pool follows HP
 setTimeout(() => { if (typeof perfRow !== 'function') return; const save = () => { try { localStorage.setItem('santa.boss', JSON.stringify({ bossHp: ROBOT.bossHp, blastK: ROBOT.blastK, aggro: ROBOT.aggro, resist: ROBOT.resist })); } catch (e) {} };
   for (const [lab, k, L] of [['BOSS HP', 'bossHp', [15, 20, 26, 35, 45, 60, 80, 112]], ['BOSS BLAST x', 'blastK', [1, 1.5, 2.2, 3, 4]], ['BOSS AGGRO (s)', 'aggro', [4, 6, 8, 12, 20]], ['BOSS BLAST RESIST %', 'resist', [0, 10, 25, 40, 55, 70]]]) {
