@@ -2565,7 +2565,6 @@ function bulletHit(p, dir, dmg = PISTOL.dmg) {
   if (cubeShot(p)) return 'block_metal'; // (build 229) a cube planet switch (05e)
   if (centiShot(p, dmg)) return 'block_metal'; /* (build 251) a centipede's block, before the enemies round it (05f) */
   if (centiBullet(p, dir, dmg)) return 'robot'; /* (build 329) a centipede segment: a sphere on its true centre, any face (05f) */
-  { const SP = padAt(p); if (SP) { padHurt(SP, dmg); return 'block_metal'; } } // (build 171) the sky pads take shots
   { const sfh = typeof sfCargoShot === 'function' ? sfCargoShot(p) : null; if (sfh) return sfh; } /* (Dec 8) the sky freighter's cargo blocks (05u) */
   if (typeof hbShot === 'function' && hbShot(p, dir)) return 'block_metal'; /* (Dec 9) the helper robot takes shots (05w): hers + the bots' */
   { const RC = typeof craneRopeAt === 'function' ? craneRopeAt(p) : null; if (RC) { craneRopeHurt(RC, dmg, p); return 'block_metal'; } } /* (Dec 9) the crane's ROPE first: cut, the crate falls (05c) */

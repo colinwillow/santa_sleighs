@@ -43,7 +43,15 @@ city cells (24 m); all numbers in the `HND` table. Broken ones come back after 4
 Checked headless with synthetic touches: grab, aim, throw (kills a snowman), kick, swipe toss, put down, knock-down. Red elf: palms 0 cm off all six things while running.
 About .5 ms a frame with 14 things (desktop CPU). Co-op only with made-up messages, never two real phones. Not checked: real phone, sounds, brown elf in the game.
 
+### Living enemies (sheet `7_live_enemies.jpg`, table `HNP`)
+A part of an enemy near him becomes a thing that is still stuck on; the same GRAB button takes it. The enemy is held while he pulls, other toys cannot knock him off it.
+- **Snowman**: either arm, while his middle ball is there. The arm is a club (melee swipe swings it). Right arm gone = he throws no more snowballs.
+- **Tin driller**: the key, from behind, only while he has run down. Half a second later he falls apart.
+- **Mouse parade**: any mouse but the drummer leaves the parade in his arms and can be thrown.
+- The grenade button with full hands throws the thing, no grenade is spent. `window.HANDS.carrying` tells other parts that his hands are full.
+
 ## Next
 - Doors: the city has none that open, so there is nothing to kick yet; only the test room has one. Places (the arch) have no loose things.
-- Enemies: pick up the mouse, the driller's key, the snowman's arm work in the test room only.
+- Shoulder carry for medium heavy things, first touch under 2 cm, the door kick landing on the door.
+- Enemy parts in co-op: only enemies your own phone runs, and a friend does not see the part.
 - `Body` is measured once per character: if STOCKY BODY becomes the default, check the holds again.

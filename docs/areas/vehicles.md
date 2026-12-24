@@ -71,6 +71,9 @@ Sheet from the real game: `images/feedback/push/vehicles/warsleigh_ingame.jpg`. 
 - Where it waits at the start (solo): ahead of him, to the right of the view (`wsPlace`). It used to be behind the camera, so an upright phone started inside the presents. Co-op spots unchanged.
 - Seen in both looks (NOW and PAINTED).
 
+- **Through the wall** (wsSmash in 05q_sleighwar.js, numbers in WARSL.smash): above 13 m/s with him at the reins it breaks what its hull is about to touch: block buildings (explodeCarve) and fracture houses (frxImpact, at most ten times a second). Each smash keeps 72 % of the speed and costs 1 health through the normal hit path (GOD MODE, on by default, blocks that; never his last one). During one move the hull ignores house boxes and chunks. A big enemy bounces it off. What cannot break (floating platforms, the ground) still wrecks it above JV.crashV. JAX.war.WARSL.what names what it crashed into.
+- Presents lowered .32 and his seat raised .12 so he shows from the waist up from behind.
+
 ## The transforming sleigh (`transformer/`, pictures `images/feedback/push/arsenal/sleigh_1..4`)
 Grown from the war sleigh: same hull, bench, runners, frame, `drive` input and anchor names. The shape follows the input, no button: ground = SLEIGH, `air: 1` = GUNSHIP, `boost` over .55 = DRILL (back under .35).
 Measured until every part is within 6 % of its place: to gunship .90 s, to drill .68, back .78, to sleigh .82.
