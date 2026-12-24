@@ -47,6 +47,7 @@ export class House {
 
   // ---- walls
   // one closed panel with real holes. ops: [{ kind: 'win' | 'door' | 'hole', x (middle), y, w, h, arch, ... }]; o.gable = height of the point, o.skin, o.stop = false (no collision)
+  // the stops are 85 cm deep: the street's camera looks past anything thinner than 80, and would end up inside the empty house
   wall(name, x, z, ry, w, y0, y1, ops = [], o = {}) {
     const B = this.o.split ? this.P.part('wall_' + name, { at: [x, 0, z], rot: [0, ry, 0], mat: o.mat || 'wood', hp: 80 }) : this.B, go = B => { const m0 = mark(B); this.quiet = /^(back|left|right)/.test(name);
       const pts = o.shape || [[-w / 2, y0], [w / 2, y0], [w / 2, y1], ...(o.gable ? [[o.gx || 0, o.gable]] : []), [-w / 2, y1]], s = new T.Shape(pts.map(p => new T.Vector2(...p)));
@@ -59,7 +60,7 @@ export class House {
     };
     if (this.o.split) { this.fr = { x, y: 0, z, ry }; go(B); this.fr = null; } else this.at(x, z, ry, go);
     // walls stop him, doors only while they are shut
-    if (o.stop !== false) { const old = this.fr, lo = y0 > 1.2 ? y0 : 0; this.fr = { x, y: 0, z, ry }; let u = -w / 2; for (const d of ops.filter(q => q.kind === 'door' && q.y < y0 + 1.5).sort((a, b) => a.x - b.x)) { const a = d.x - d.w / 2, b = d.x + d.w / 2; if (a - u > .05) this.stop(u, a, -.4, 0, lo, y1); this.stop(a, b, -.4, 0, d.y + d.h, o.gable || y1); this.stop(a, b, -.4, 0, d.y, d.y + d.h, d.name || 'door'); u = b; } this.stop(u, w / 2, -.4, 0, lo, u > -w / 2 ? y1 : o.gable || y1); this.fr = old; }
+    if (o.stop !== false) { const old = this.fr, lo = y0 > 1.2 ? y0 : 0, in_ = this.see || this.o.room || o.thin ? -.4 : -.85; this.fr = { x, y: 0, z, ry }; let u = -w / 2; for (const d of ops.filter(q => q.kind === 'door' && q.y < y0 + 1.5).sort((a, b) => a.x - b.x)) { const a = d.x - d.w / 2, b = d.x + d.w / 2; if (a - u > .05) this.stop(u, a, in_, 0, lo, y1); this.stop(a, b, in_, 0, d.y + d.h, o.gable || y1); this.stop(a, b, -.4, 0, d.y, d.y + d.h, d.name || 'door'); u = b; } this.stop(u, w / 2, in_, 0, lo, u > -w / 2 ? y1 : o.gable || y1); this.fr = old; }
   }
   // a box that stops him, in wall axes, turned with the wall
   stop(x0, x1, z0, z1, y0, y1, part) { const { ry } = this.fr, c = this.out([(x0 + x1) / 2, 0, (z0 + z1) / 2]), q = Math.abs(Math.sin(ry * 2)) < .01; let a = (x1 - x0) / 2, b = (z1 - z0) / 2; if (q) { if (Math.abs(Math.sin(ry)) > .5) [a, b] = [b, a]; this.P.box(c[0] - a, c[0] + a, y0, y1, c[2] - b, c[2] + b, part); } else this.P.solids.push({ x: c[0], z: c[2], hx: a, hz: b, yaw: ry, y0, y1, part }); }

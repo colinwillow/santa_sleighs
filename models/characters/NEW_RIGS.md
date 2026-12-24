@@ -6,3 +6,5 @@ Colin's own Tripo models, rigged with Auto-Rig Pro. `santa2_rig.glb` (1.75 m wit
 - Both hands: `weapon_root_right/left`, `weapon_tip_2 / weapon_tip` (along a handle in the fist), `gun_tip_right/left` (the way the fingers point).
 - No milk jugs on Santa's belt: they are to be things of their own; Colin sees him with a bottle in one hand, or nothing.
 - `tools/rig/finish.py` did the last step (size, root, hat, bag). The step before (Auto-Rig Pro) lives in Colin's private blender-addons repository.
+- **Finger direction (Dec 24):** on both new rigs the hand and finger bones are rolled half a turn from Mixamo's own. Fingers close about local **-X** on both sides (Mixamo clips: +X). Copying local rotations bends them backwards: transfer in world space, or as a change from the rest pose turned into our bone's frame. The rig itself closes into a clean fist.
+- Mailman: the thighs under his coat had orange patches in the texture; painted as trousers in our copy (`tools/rig/mail_legs_*.py`), his original is untouched.
