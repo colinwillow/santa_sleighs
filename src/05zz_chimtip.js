@@ -20,7 +20,8 @@ function tipEls() { if (TIP.el) return; const d = document.createElement('div');
   document.body.appendChild(d); TIP.el = d; TIP.bar = d.querySelector('#tipBar'); TIP.txt = d.querySelector('#tipTxt');
   const t = document.createElement('div'); t.id = 'tipToast'; t.style.cssText = 'position:fixed;left:50%;top:24%;transform:translateX(-50%);padding:8px 16px;border-radius:12px;background:rgba(30,8,12,.7);border:2px solid #ffce54;color:#fff4dc;font:800 15px ui-monospace,monospace;letter-spacing:1px;display:none;z-index:41;pointer-events:none;text-align:center;white-space:nowrap';
   document.body.appendChild(t); TIP.toastEl = t; }
-function tipToast(s, t = 2.6) { tipEls(); TIP.toastEl.textContent = s; TIP.toastEl.style.display = 'block'; TIP.toastT = t; TIP.lastToast = s; }
+/* (Colin, Dec 24: "I don't need those little helper messages") NO helper text on the screen: tipToast, lootToast (05g) and hiveToast (05d) show nothing. Say it with a picture, a sound or a movement. Never add another way to write on the screen */
+function tipToast(s, t = 2.6) { TIP.lastToast = s; return; tipEls(); TIP.toastEl.textContent = s; TIP.toastEl.style.display = 'block'; TIP.toastT = t; TIP.lastToast = s; }
 // ---- the stand-in sleeper: the DOG on its bed (primitives), its Z's; awake it stands up, head up, a "!" over it
 function tipZ(ch, col) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.font = '900 52px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 6; x.strokeStyle = 'rgba(20,10,30,.8)'; x.strokeText(ch, 32, 34); x.fillStyle = col; x.fillText(ch, 32, 34);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, fog: false }); }
@@ -60,7 +61,7 @@ function tipTick(P, dt, inRoom) { if (TIP.toastT > 0 && (TIP.toastT -= dt) <= 0 
   if (TIP.woke && (TIP.wokeT -= dt) <= 0) { TIP.woke = false; TIP.wake = TIPT.after; tipToast('...they dozed off again. Shhh.', 2); }
   TIP.wasG = g; TIP.vy = P.vel.y; TIP.spd = spd;
   TIP.bar.style.width = Math.round(TIP.wake * 100) + '%'; const k = TIP.wake;
-  TIP.txt.textContent = TIP.woke ? 'AWAKE!' : k < .35 ? 'SHHH... z z z' : k < .7 ? 'STIRRING...' : 'ALMOST AWAKE!';
+  { const e = TIP.woke ? 3 : k < .35 ? 0 : k < .7 ? 1 : 2; if (TIP.eye !== e) { TIP.eye = e; TIP.txt.innerHTML = '<svg viewBox="0 0 30 18" width="30" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">' + ['<path d="M3 8q12 9 24 0M8 13l-2 3M15 14.500v3M22 13l2 3"/>', '<path d="M3 10q12 7 24 0M3 10q12-3 24 0"/>', '<path d="M3 9q12-7 24 0q-12 8-24 0"/><circle cx="15" cy="10" r="2.500" fill="currentColor"/>', '<path d="M3 9Q15-6 27 9Q15 24 3 9"/><circle cx="15" cy="9" r="4" fill="currentColor"/>'][e] + '</svg>'; } }
   TIP.el.style.borderColor = TIP.woke ? '#ff3a2a' : '#ffce54'; }
 // ---- the jobs on the chimney button
 function tipAction(P) { if (!CHIM.H || typeof CRM === 'undefined') return null; const L = tipLocal(P);

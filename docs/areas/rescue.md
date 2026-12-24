@@ -19,5 +19,12 @@ Only once `BALLOON.ready()` is true.
 - `BALLOON.addHome(x, y, z, yaw)` another warm place.
 - `BALLOON.listen((what, captive, { n, home }) => {})`, what = clip, float, burst, catch, home. Returns a function that stops it.
 
+`sit: 'mice'` in `put` = guarded by the mouse parade driving round and round (**not looked at yet**). A captive on a roof is just a high `y`; if the roof goes they come down on a parachute.
+
+**In THE ROUND** (`BLRD` in 12xb): from the second wave on somebody comes out of a saved house and waits; at most two at once; the fire stands on the road; `RND.sent` counts them.
+
+**Co-op.** Event 'bl'. The phone that clipped owns the balloon, the one that caught them owns the trip home; a tie goes to the lower id. Check: `node tools/balloon_mp.mjs` (about 6 minutes).
+**Memory.** The game frees every hero nobody wears; `BALLOON.keep` holds the bodies of the captives (textures at 1024 like the helpers'), LOW keeps one body.
+
 ## Seats
-Uses `rider_1` .. `rider_5` of the sleigh's anchors when VEHICLES has them (hips point, +z = facing, `userData.shut` = no room), else five fixed points on the open sleigh's bench.
+Uses `rider_1` .. `rider_3` of the sleigh's anchors when VEHICLES has them (live since build 324; hips point, +z = facing, `userData.shut` = no room), else five fixed points on the open sleigh's bench.

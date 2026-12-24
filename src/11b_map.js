@@ -68,42 +68,13 @@ function mapStep(dt) { const show = MAP.on && model && !selecting; const c = MAP
   if (c.style.display === 'none') { c.style.display = 'block'; mapSize(); if (MAP.mini) { c.style.transform = 'scale(.25)'; c.style.opacity = '0'; c.style.visibility = 'hidden'; } }
   if (MAP.frame) { const fd = MAP.frameOK && !MAP.mini && MAP.shape === 'quarter' ? 'block' : 'none'; if (MAP.frame.style.display !== fd) MAP.frame.style.display = fd; }
   if (MAP.mini) { c.style.pointerEvents = 'none'; return; } c.style.pointerEvents = 'auto';
-  mapReveal(); const now = performance.now(); if (now - MAP.bT > 400) { MAP.bT = now; mapBaseScan(); }
+  mapReveal(); const now = performance.now();
   if (now - MAP.posT > 500) { MAP.posT = now; mapPlace(); if (Math.min(2, window.devicePixelRatio || 1) !== MAP.dpr) mapSize(); }
   MAP.t += dt; if (MAP.t < 1 / MAP.hz) return; MAP.t = 0; mapDraw(now); }
 
-// ---------------------------------------------------------------- BASE MARKERS (his: "put beacons on the map so you can see where their BASES are, so
-// you know what to go blow up"). Every enemy base (pipe base, walker base, flyer base) as a square in its KIND COLOUR (HVK: flyer magenta, wasp
-// yellow, walker green), its generators as small dots; a blown base = a dim X, a dead generator a small dim x. Not a full spoiler: a base is
-// DETECTED once she has been within MAP.det m of it, then remembered (also after its chunk unloads). On the minimap a live base off the map clamps
-// to the rim as a small arrow in its colour.
-MAP.bases = new Map(); MAP.det = 120; MAP.bT = 0; const MAPKC = {};
-function mapKindCol(kind) { if (MAPKC[kind]) return MAPKC[kind]; let rgb = null; try { const K = HVK[kind]; rgb = K && K.rgb; } catch (e) {} rgb = rgb || [2.6, .6, 1.9];
-  const m = Math.max(...rgb) || 1; return MAPKC[kind] = 'rgb(' + rgb.map(v => Math.round(255 * Math.min(1, v / m))).join(',') + ')'; }
-function mapBaseScan() { let L; try { L = HIVE.live; } catch (e) { return; } if (!L) return; const P = player.pos;
-  for (const S of L) { const id = S.D && S.D.id; if (id == null || !S.c) continue; let B = MAP.bases.get(id);
-    if (!B) { if (Math.hypot(S.c.x - P.x, S.c.z - P.z) > MAP.det) continue; B = { id, kind: S.D.kind || 'flyer', gen: [] }; MAP.bases.set(id, B); }
-    B.x = S.c.x; B.z = S.c.z; B.base = !!(S.B || S.style); B.blown = !!S.blown;
-    B.gen = (S.hubs || []).map(H => ({ x: H.g.position.x, z: H.g.position.z, alive: !!H.alive, kind: H.kind || B.kind })); } }
-/* draws the bases (+ the waypoint) with a world->screen map; Rp > 0 = clamp live bases to a rim of radius Rp round (Cx, Cy); sc = icon scale */
+/* draws the waypoint (other parts hang their own marks on it) with a world->screen map; Rp > 0 = clamp live bases to a rim of radius Rp round (Cx, Cy); sc = icon scale */
 function mapMarks(g, sx, sy, Cx, Cy, Rp, sc) {
   const X = (x, z) => sx(x, z), Y = (x, z) => sy(x, z);
-  for (const B of MAP.bases.values()) { const col = mapKindCol(B.kind);
-    for (const H of B.gen) { const hx = X(H.x, H.z), hy = Y(H.x, H.z); if (Rp && Math.hypot(hx - Cx, hy - Cy) > Rp - 3) continue; const hc = mapKindCol(H.kind);
-      if (H.alive) { g.beginPath(); g.arc(hx, hy, 2.6 * sc, 0, 6.2832); g.fillStyle = hc; g.fill(); g.lineWidth = 1; g.strokeStyle = 'rgba(0,0,0,.75)'; g.stroke(); }
-      else { g.globalAlpha = .4; g.strokeStyle = hc; g.lineWidth = 1.2; const r = 2 * sc; g.beginPath(); g.moveTo(hx - r, hy - r); g.lineTo(hx + r, hy + r); g.moveTo(hx + r, hy - r); g.lineTo(hx - r, hy + r); g.stroke(); g.globalAlpha = 1; } }
-    if (!B.base) continue; let bx = X(B.x, B.z), by = Y(B.x, B.z);
-    if (B.blown) { if (Rp && Math.hypot(bx - Cx, by - Cy) > Rp - 4) continue; const r = 4 * sc; g.globalAlpha = .45; g.strokeStyle = col; g.lineWidth = 2;
-      g.beginPath(); g.moveTo(bx - r, by - r); g.lineTo(bx + r, by + r); g.moveTo(bx + r, by - r); g.lineTo(bx - r, by + r); g.stroke(); g.globalAlpha = 1; continue; }
-    const dx = bx - Cx, dy = by - Cy, L = Math.hypot(dx, dy), M = Rp - 7;
-    if (Rp && L > M) { const ux = dx / L, uy = dy / L, px = Cx + ux * M, py = Cy + uy * M; /* off the map: a small arrow on the rim */
-      g.beginPath(); g.moveTo(px + ux * 5, py + uy * 5); g.lineTo(px - uy * 4 - ux * 2, py + ux * 4 - uy * 2); g.lineTo(px + uy * 4 - ux * 2, py - ux * 4 - uy * 2); g.closePath();
-      g.fillStyle = col; g.fill(); g.lineWidth = 1; g.strokeStyle = 'rgba(0,0,0,.8)'; g.stroke(); continue; }
-    if (B.kind === 'rubik' || B.kind === 'gcube') { const r = 7 * sc, q = 2 * r / 3, C = B.kind === 'gcube' ? ['#36f4ff', '#ff3ab0', '#c070ff', '#36f4ff', '#ff3ab0', '#4ff0e0'] : ['#ff2448', '#2b72ff', '#ffd21a', '#22e86a', '#eef3ff', '#ff7514']; /* (879 fix) the orbit cubes too, in their own neon */ /* (05n) THE RUBIK CUBE: a bigger 3 x 3 colour icon -- it reads at a glance */
-      g.fillStyle = 'rgba(0,0,0,.9)'; g.fillRect(bx - r - 1.5, by - r - 1.5, 2 * r + 3, 2 * r + 3); for (let i = 0; i < 9; i++) { g.fillStyle = C[(i * 4 + 1) % 6]; g.fillRect(bx - r + (i % 3) * q + .6, by - r + Math.floor(i / 3) * q + .6, q - 1.2, q - 1.2); }
-      g.lineWidth = 1.5; g.strokeStyle = '#ffd21a'; g.strokeRect(bx - r - 1.5, by - r - 1.5, 2 * r + 3, 2 * r + 3); continue; }
-    const r = 4.2 * sc; g.fillStyle = col; g.fillRect(bx - r, by - r, 2 * r, 2 * r); g.lineWidth = 1.2; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeRect(bx - r, by - r, 2 * r, 2 * r);
-    g.fillStyle = 'rgba(0,0,0,.7)'; g.fillRect(bx - r * .35, by - r * .35, r * .7, r * .7); }
   if (typeof mapWpMark === 'function') mapWpMark(g, X, Y, Cx, Cy, Rp, sc); }
 function mapDraw(now) { const g = MAP.cx, d = MAP.dpr, S = MAP.size, RC = !!MAP.rect, Q = MAP.shape === 'quarter' && !RC, H = MAP.h || S, FM = Q && MAP.maskOK, Rp = Q ? S * .44 : RC ? Math.min(S, H) * .62 : S / 2, Cx = Q ? S * (FM ? MAP.fr.cx : .58) : S / 2, Cy = Q ? H * (FM ? MAP.fr.cy : .42) : RC ? H * .55 : S / 2, k = (Rp - 3) / MAP.R, P = player.pos, cY = Math.cos(camYaw), sY = Math.sin(camYaw);
   // world (x, z) -> screen: forward (camF) up, camR right
@@ -247,7 +218,7 @@ function bigDraw() { const cv = BIG.cv, g = BIG.g, r = cv.getBoundingClientRect(
   { const P = player.pos, X0 = sx(P.x, P.z), Y0 = sy(P.x, P.z), fx = -Math.sin(player.yaw), fy = -Math.cos(player.yaw); /* her facing on the north-up map */
     g.beginPath(); g.moveTo(X0 + fx * 10, Y0 + fy * 10); g.lineTo(X0 - fx * 6 - fy * 6, Y0 - fy * 6 + fx * 6); g.lineTo(X0 - fx * 3, Y0 - fy * 3); g.lineTo(X0 - fx * 6 + fy * 6, Y0 - fy * 6 - fx * 6); g.closePath();
     g.fillStyle = NET.on && NET.match && NET.match.teams ? netTeamCol(NET.myId) : MAP.col.me; g.fill(); g.lineWidth = 1.2; g.strokeStyle = 'rgba(0,0,0,.85)'; g.stroke(); }
-  g.fillStyle = 'rgba(200,255,245,.8)'; g.font = '800 11px system-ui'; g.textAlign = 'left'; g.fillText(Math.round(r.width / k) + ' m across', 14, 22); }
+  g.fillStyle = 'rgba(200,255,245,.8)'; g.font = '800 11px system-ui'; g.textAlign = 'left'; }
 /* the waypoint's mark on a map (called from mapMarks): a cyan diamond; on the minimap clamped to the rim */
 function mapWpMark(g, X, Y, Cx, Cy, Rp, sc) { const W = MAP.wp; if (!W) return; let x = X(W.x, W.z), y = Y(W.x, W.z), out = 0;
   if (Rp) { const dx = x - Cx, dy = y - Cy, L = Math.hypot(dx, dy), M = Rp - 7; if (L > M) { x = Cx + dx / L * M; y = Cy + dy / L * M; out = 1; } }
@@ -300,7 +271,7 @@ function mapXPlace() { const now = performance.now(); if (now - (MAP.xT || 0) < 
   const b3 = document.createElement('button'), lb3 = () => b3.textContent = 'ONLINE BEACONS ' + (BEACON.on ? 'ON' : 'OFF'); lb3();
   b3.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); BEACON.on = !BEACON.on; try { localStorage.setItem('santa.beacons', BEACON.on ? '1' : '0'); } catch (er) {} lb3(); });
   perfRow('ONLINE', b); perfRow('ONLINE', b2); perfRow('ONLINE', b3); }
-if (window.JAX) Object.assign(window.JAX, { MAP, mapPing, mapDraw, BEACON, mapBaseScan, BIG, bigOpen, bigClose, wpSet, WPH });
+if (window.JAX) Object.assign(window.JAX, { MAP, mapPing, mapDraw, BEACON, BIG, bigOpen, bigClose, wpSet, WPH });
 
 // ---------------------------------------------------------------- (778) HIS TOP HUD (his art: images/reference/hud; runtime copies images/ui/hud_*)
 // (782) SPLIT (default): his BARS piece top-left (the 04 hudStack with art set bsl SLANT / bsq SQUARE / bst STRIP = minimized) and his MAP FRAME alone

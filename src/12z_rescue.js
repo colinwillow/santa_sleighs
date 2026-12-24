@@ -86,7 +86,7 @@ function scoreEl() { if (SCORE.el) return SCORE.el; const st = document.createEl
     + '<div class="xp"><div class="xph"><span class="lv">LEVEL 1</span><span class="xpn"></span></div><div class="bar"><i></i></div><div class="lvl">LEVEL UP</div></div><div class="note"></div><div class="btns"></div></div>';
   document.body.appendChild(S); S.addEventListener('pointerdown', e => e.stopPropagation());
   SCORE.el = C; SCORE.scr = { root: S, rows: S.querySelector('.rows'), pts: S.querySelector('.pts'), lv: S.querySelector('.lv'), xpn: S.querySelector('.xpn'), bar: S.querySelector('.bar i'), lvl: S.querySelector('.lvl'), note: S.querySelector('.note'), btns: S.querySelector('.btns') }; return C; }
-function scoreCall(say, v, quiet) { const C = scoreEl(); if (C.children.length >= 4) C.firstChild.remove(); const d = document.createElement('div'); if (quiet) d.className = 'q'; d.textContent = say; const b = document.createElement('b'); b.textContent = '+' + v; d.appendChild(b); C.appendChild(d); setTimeout(() => d.remove(), 1600);
+function scoreCall(say, v, quiet) { return; const C = scoreEl(); if (C.children.length >= 4) C.firstChild.remove(); const d = document.createElement('div'); if (quiet) d.className = 'q'; d.textContent = say; const b = document.createElement('b'); b.textContent = '+' + v; d.appendChild(b); C.appendChild(d); setTimeout(() => d.remove(), 1600);
   if (!quiet) { try { sfxSet('ui', .35, 1.5, 1.7); } catch (e) {} } }
 
 // ---------------------------------------------------------------- the RUN: start / end (polled: leaving the title starts it, coming back ends it)

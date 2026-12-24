@@ -88,7 +88,7 @@ function melAim(h, tL = 0) { if (!MAIM.on || MAIM.k <= 0) return null; const ste
     if (d3 > R * (combo ? 1.3 : 1) || d3 < .05) return;
     const a = Math.atan2(dx, dz), off = d < MAIM.near ? 0 : Math.abs(Math.atan2(Math.sin(a - h), Math.cos(a - h))); if (off > (combo ? MAIM.swing : cone2 || cone)) return;
     const sc = tier * 1000 + d3 + off * 1.5 - (combo ? 1.5 : 0); if (sc < bs) { bs = sc; best = { p: new THREE.Vector3(px, py, pz), d, d3, dy, h: d < .05 ? h : a, G, hero: !!hero }; } };
-  for (const G of golems) if (G.alive && !(G.drop > 0)) consider(G.c || G.pos, G.c ? 0 : G.robot ? ROBOT.S * .55 : (G.cy || .8), G._smT && G._smT.v, G, 0);
+  for (const G of golems) if (G.alive && !(G.drop > 0)) consider(G.c || G.pos, G.c ? 0 : (G.cy || .8), G._smT && G._smT.v, G, 0);
   if (typeof VSM !== 'undefined' && VSM.on && typeof heroBodies === 'function') for (const H of heroBodies()) consider(H.p, .9, H.B ? H.B.vel : H.ref.vel, H.ref, 0, steer ? MSTEER.cone : VSM.cone, true); /* (L) MELEE MAGNET: bots + versus players */
   if (!best && typeof arnMelAim === 'function') best = arnMelAim(h, tL, R, cone) || null; /* (05y MELEE AT BALL) the arena ball: after enemies, before barrels / props */
   if (!best) { for (const b of barrels) if (b.alive) consider(b.pos, .5, null, null, 1); for (const Rp of PROPS) if (Rp.alive && Rp.c) consider(Rp.c, 0, null, null, 1); }
@@ -103,7 +103,7 @@ function smAssist(h, tS, R) { const P = player, cone = SMAS.ang * Math.PI / 180;
     const a = Math.atan2(dx, dz), off = Math.abs(Math.atan2(Math.sin(a - h), Math.cos(a - h))); if (off > cone) return;
     const dy = py - (P.pos.y + 1); if (Math.abs(dy) > SMAS.up || Math.atan2(Math.abs(dy), d) > SMAS.elev) return;
     const sc = tier * 1000 + d + off * 6; if (sc < bs) { bs = sc; best = { p: new THREE.Vector3(px, py, pz), d, h: a, dy, G }; } };
-  for (const G of golems) if (G.alive && !(G.drop > 0)) consider(G.c || G.pos, G.c ? 0 : G.robot ? ROBOT.S * .55 : (G.cy || .8), G._smT && G._smT.v, G, 0);
+  for (const G of golems) if (G.alive && !(G.drop > 0)) consider(G.c || G.pos, G.c ? 0 : (G.cy || .8), G._smT && G._smT.v, G, 0);
   if (!best) { for (const b of barrels) if (b.alive) consider(b.pos, .5, null, null, 1); for (const Rp of PROPS) if (Rp.alive && Rp.c) consider(Rp.c, 0, null, null, 1); }
   return best; }
 function smashSet(on) { SMASH.on = !!on; try { localStorage.setItem('santa.smash', SMASH.on ? '1' : '0'); } catch (e) {} }
@@ -177,7 +177,7 @@ function smashVel(dt, m) {
   else if (!P.grounded && P.vel.y < -1.5) P.vel.y = -1.5; // in the air the strike HANGS her (the boots catch her: 10 HOVER) -- she drops slowly through it
 }
 // the hit on a target (called from melSweep for an `sm` strike): the LAUNCH -- light enemies fly, a mech staggers, the robots take it in damage
-function smashLaunch(G, push, m) { const A = m.sm; if (!G || !G.vel || G.robot || G.kasa) return;
+function smashLaunch(G, push, m) { const A = m.sm; if ((!G || !G.vel)) return;
   const k = G.mech ? .25 : 1; G.vel.x += push.x * A.kb * k; G.vel.z += push.z * A.kb * k; if (!G.mech) { G.vel.y = Math.max(G.vel.y, A.up); G.grounded = false; } }
 // the impact feel, once per frame that connected (melSweep): hit-stop, camera kick, flash, the flare, the sound
 function smashHit(m, at, push, hit, cut, hm, kill, Gs) {
@@ -348,4 +348,4 @@ function smashCam() { const rn = performance.now() / 1000, rdt = DBG.dt || Math.
     F.ring.scale.setScalar(K * 1.6); F.ring.u = fr / 7; F.ring.a = fr < 1 ? 0 : 1;
     F.lines.scale.setScalar(K * (1 + fr * .45)); F.lines.rotation.z = F.rot + .3; F.lines.material.opacity = fr < 1 ? .6 : fade; }
 }
-setTimeout(() => { if (window.JAX) Object.assign(window.JAX, { SMASH, SMSHEET, SMSTY, smCards, smashSheet, spawnWaspD: (x, z) => spawnWasp(x, z), smashSet, smFx, smashFlare, addGolem, camF }); }, 0); /* debug handles */
+setTimeout(() => { if (window.JAX) Object.assign(window.JAX, { SMASH, SMSHEET, SMSTY, smCards, smashSheet, smashSet, smFx, smashFlare, addGolem, camF }); }, 0); /* debug handles */

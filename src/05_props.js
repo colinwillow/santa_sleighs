@@ -11,9 +11,9 @@ const GSL = { on: true, far: 70, every: 4 }; try { if (localStorage.getItem('san
 // Perf PERFORMANCE: LEFT-BEHIND ENEMIES DORMANT ON / OFF (santa.dorm); OFF = the old path (all of them run, forever).
 const DORM = { on: (() => { try { return localStorage.getItem('santa.dorm') !== '0'; } catch (e) { return true; } })(), r: 125, far: 190, ms: 500, frozen: 0, gone: 0 };
 setInterval(() => { try { if (selecting || typeof player === 'undefined' || !player) return; const P = player.pos; let fz = 0; const drop = [];
-  for (const G of golems) { if (!G.alive || !G.pos || G.centi) { G.dorm = false; continue; }
+  for (const G of golems) { if ((!G.alive || !G.pos)) { G.dorm = false; continue; }
     const d = Math.hypot(P.x - G.pos.x, P.z - G.pos.z); G.dorm = DORM.on && d > DORM.r; if (G.dorm) fz++;
-    if (G.robot || G.kasa || G.wasp || G.flyer) continue; /* (1399) wasps / flyers / Kasa / robot bosses: frozen past DORM.r too (their own loops, 04 / 04b), NEVER let go */
+     /* (1399) wasps / flyers / Kasa / robot bosses: frozen past DORM.r too (their own loops, 04 / 04b), NEVER let go */
     if (DORM.on && d > DORM.far && G.hiveHome !== undefined && G.hiveHome !== null) drop.push(G); }
   for (const G of drop) { try { removeGolem(G); DORM.gone++; } catch (e) {} } DORM.frozen = fz - drop.length; } catch (e) { console.warn('[dorm]', e); } }, DORM.ms);
 setTimeout(() => { if (window.JAX) window.JAX.DORM = DORM; if (typeof perfRow !== 'function') return; const b = document.createElement('button'), lb = () => b.textContent = 'LEFT-BEHIND ENEMIES DORMANT: ' + (DORM.on ? 'ON (> ' + DORM.r + ' m frozen: ' + DORM.frozen + '; hive spawns > ' + DORM.far + ' m let go: ' + DORM.gone + ')' : 'OFF (all run)'); lb(); setInterval(lb, 2000);
@@ -22,11 +22,10 @@ const _gsList = [];
 function updateGolems(dtAll) { let dt = dtAll;
   const P = player; _gsList.length = 0; for (const G of golems) _gsList.push(G);
   for (const G of _gsList) {
-    if (!G.alive || G.robot || G.kasa || G.wasp || G.flyer || G.centi || G.piece /* 12p */) continue;
+    if ((!G.alive) || G.piece /* 12p */) continue;
     if (G.dorm && DORM.on) continue; /* (1397) DORMANT: left far behind -- frozen as it is (below) */
-    dt = dtAll; if (GSL.on && !(G.drop > 0) && !G.spider) { G.slAcc = (G.slAcc || 0) + dtAll; G.slK = (G.slK || 0) + 1; if (Math.hypot(P.pos.x - G.pos.x, P.pos.z - G.pos.z) > GSL.far && G.slK % GSL.every && G.slAcc < .3) continue; dt = G.slAcc; G.slAcc = 0; }
-    try { enemyStride(G, G.spider ? 'spider' : G.mech ? 'mech' : 'golem'); } catch (e) {} /* (build 812) its footsteps, by distance covered */
-    if (G.spider) { spiderUpdate(G, dt); continue; } // (the spider walker crawls on any surface: its own AI + movement, 05j)
+    dt = dtAll; if ((GSL.on && !(G.drop > 0))) { G.slAcc = (G.slAcc || 0) + dtAll; G.slK = (G.slK || 0) + 1; if (Math.hypot(P.pos.x - G.pos.x, P.pos.z - G.pos.z) > GSL.far && G.slK % GSL.every && G.slAcc < .3) continue; dt = G.slAcc; G.slAcc = 0; }
+    try { enemyStride(G, (G.mech ? 'mech' : 'golem')); } catch (e) {} /* (build 812) its footsteps, by distance covered */
     G.t += dt;
     if (G.drop > 0) { // falling in from the sky
       G.drop -= dt; const floor = groundUnder(G.pos.x, G.pos.z, G.pos.y);
@@ -68,7 +67,7 @@ function updateGolems(dtAll) { let dt = dtAll;
     // THE FLINCH (his, build 54: "no hit animations"): a hit rocks it back AWAY from the shot and it springs upright again
     G.flinch = Math.max(0, (G.flinch || 0) - dt * 3.2); const fl = Math.sin(G.flinch * Math.PI) * G.flinch * .55, fd = G.flinchDir || 0;
     { const fk = G.mech ? .35 : 1; G.m.rotation.set(G.lunge * .5 * fk - Math.cos(fd) * fl * fk, G.yaw, Math.sin(fd) * fl * fk); }
-    if (G.spider) spiderTick(G, sp, dt); else golemPose(G, sp, dt); // (the spider walker: its own gait, 05j)
+    golemPose(G, sp, dt);
     G.flash = Math.max(0, G.flash - dt);
     if (!G.mech) G.body.scale.setScalar(1 + G.flash * .8); // (build 172, his: "the robot shouldn't do the cute squash")
     if (G.pos.y < -20) removeGolem(G);
@@ -204,7 +203,6 @@ function solidAt(p) {
   if (typeof arnSolid === 'function' && arnSolid(p)) return true; /* (05y) the arena ball: rockets burst on it, grenades bounce off it */
   if (typeof conSolid === 'function' && conSolid(p)) return true; /* (05za) the Construct's loose cubes */
   if (craneAt(p)) return true; // (build 202) the crane's parts stop rockets / grenades (05c)
-  if (hiveSolid(p)) return true; /* (hive worker) the flyer base's hull stops grenades (its open top lets them in) */
   for (const b of STATIC) if (p.x > b.min.x && p.x < b.max.x && p.y > b.min.y && p.y < b.max.y && p.z > b.min.z && p.z < b.max.z) return true;
   for (const b of barrels) if (b.alive && Math.hypot(p.x - b.pos.x, p.z - b.pos.z) < .5 && Math.abs(p.y - b.pos.y) < .6) { b.fuse = .001; return true; }
   return false;
@@ -574,7 +572,7 @@ function makeSticky() { const m = new THREE.Group();
   m.add(shell, core); m.userData = { sticky: true, core, coreM, rings }; return m; } /* (605) sticky: the flag -- a power orb (fx_orbs makeOrb) has a userData.core too, and no rings: that froze the world on 600 */
 // the first thing a sticky grenade meets (world point): null, true (static), or the carrier { pos } it rides
 function stickHit(p) { if (solidAt(p)) { for (const G of golems) if (G.alive && G.drop <= 0 && Math.hypot(p.x - G.pos.x, p.z - G.pos.z) < (G.r || .55) + .05 && p.y > G.pos.y && p.y < G.pos.y + (G.h || 1.4)) return { G }; return true; }
-  if (GF.local) return false; if (hiveAt(p, .05) || propAt(p, .03) || padAt(p, .02)) return true;
+  if (GF.local) return false; if (propAt(p, .03) || padAt(p, .02)) return true;
   if (typeof botAt === 'function' && BOT.list.length) { const B = botAt(p, .05); if (B) return { B }; }
   return false; }
 const _stN = new THREE.Vector3(), _stP = new THREE.Vector3(), _stD = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];

@@ -18,7 +18,7 @@ let bad = 0;
       let brk = '';
       if (q === 'city' && inPlay) { const r = await p.evaluate(async () => {
           /* our world (12paa): one blast at a corner of the first breakable house of the street must knock planks out of it; and nothing of the old city may stand in it */
-          const L = JAX.home && JAX.home.L; if (L) { const o = L.A.wrecks.list[0], stands = () => { let n = 0; for (const s of o.A.bits.st) if (s < 2) n++; return n; }, V = JAX.player.pos.constructor, n0 = stands(), old = JAX.pseat.cells.size; const h = L.A.round && L.A.round.houses.find(q => q.wo === o); if (h) h.st = 'bad'; /* THE ROUND only lets a house down once its wave has made it a held one */ JAX.boss.explode(new V(o.lo[0] + .4, 1.6, o.hi[2] - .4), 2.5, 1.2);
+          const L = JAX.home && JAX.home.L; if (L) { const o = L.A.wrecks.list[0], stands = () => { let n = 0; for (const s of o.A.bits.st) if (s < 2) n++; return n; }, V = JAX.player.pos.constructor, n0 = stands(), old = JAX.pseat.cells.size; const h = L.A.round && L.A.round.houses.find(q => q.wo === o); if (h) h.st = 'bad'; /* THE ROUND only lets a house down once its wave has made it a held one */ JAX.home.boom(new V(o.lo[0] + .4, 1.6, o.hi[2] - .4), 2.5, 1.2);
             for (let k = 0; k < 40; k++) { JAX.pieces.step(1 / 30); await new Promise(r => setTimeout(r, 30)); } return { removed: n0 - stands(), what: 'planks of ' + n0, xerr: JAX.xerr ? JAX.xerr.n : 0, last: JAX.xerr ? JAX.xerr.last : '', ...(old ? { err: old + ' blocks of the old city in our world' } : {}) }; }
           if (!/city=1/.test(location.search)) return { err: 'the street did not load' };
           const C = JAX.pseat.cells, CELL = JAX.pseat.CELL, P = JAX.player.pos, by = new Map();

@@ -132,10 +132,35 @@ Hook + HANDS ON (checked in the headless game): the enemy lands 1.12 m in front 
 Picture: `images/reference/interiors/workshop.webp`, with the floor plan in `images/feedback/push/interiors/int-workshop-plan.jpg`. 18 x 12 m. Spots, each with one glass button when he stands there: GUN WALL (owned guns on pegs, the others as painted outlines), MAP TABLE (the valley as a model with three markers: THE ROUND, SLED RACE, LIGHTS OUT), SLEIGH on rails before the big doors (GO), TROPHY SHELF (12 places), fire + chair, letters, bunk. A room first; whether it ever replaces the hero screen is Colin's decision.
 Memory: inside a chimney room the texture keeper lets the street's pictures go after 4 s (`CHHT.idle`): 126 MB on entering, 99 after about 25 s, 117 back outside (headless, LOW).
 
-## SANTA'S OWN WORKSHOP, first playable (Dec 24, ~04:30)
+## SANTA'S OWN WORKSHOP, first playable (Dec 24, ~04:00)
 Piece `int-workshop`, in the game a place behind the arch (first row of `PLACES`), its buttons in `src/05zzc_workshop.js`. 58k triangles + 36k ink on HIGH, 9 draws.
 - Works: big doors on the snowy valley (`_lib/valley.js`, 2 draws, no picture), map table with three medals (`_lib/workware.js`): stand at one, the glass button names it, the model plays a little scene, the game starts.
   present = THE ROUND, sledge = the race page, moon = Lights Out page. The war sleigh waits on rails: GO opens the doors and it runs out, then he stands in THE ROUND's street.
 - Seen in the headless game: ROUND, and GO's run; RACE and LIGHTS only up to the event that opens their page. Not checked: a phone, sound, two players.
-- Next: the gun wall, 12 trophies, build news in the letters basket. The peg wall, the shelf and the basket stand there empty.
+- Gun wall (`_lib/gunwall.js`, table SLOTS): the real models frozen, 45k triangles, ~21 draws, a chalk outline behind each. Hangs there once he has held it (`santa.found`) and while he does not carry it; ARM takes it down, the old gun goes back up.
+- Trophies (`_lib/trophies.js`): twelve, each a test on `santa.count`, kept once a second in `05zzc_workshop.js`. LIGHTS OUT saves no result, so its bulb only means "played". A new one drops into place on the next visit.
+- Letters (`workshop/letters.json`, `_lib/letter.js`): add news of the build there, max ~25 words. Handwriting = the phone's own font (Bradley Hand on iOS).
+- Seen in the headless game: ARM, READ, the shelf with five earned. 108 MB on entering, 99 after.
 - Chimney ride: while he is on the way down, pictures unused for .6 s go (`CHHT.rideIdle`), looked at every .3 s. Not measured yet.
+
+## The houses move into the street (Dec 24, ~04:15)
+- `chhSites([{ x, y, z, k, for: 'cosy' | 'naughty' | 'dinner' }])` (`src/05zz_chimhouse.js`), world metres, k = quarter turns. Houses that stand move over with their walls, new ones are built there; one without a lot is put away. Never called = they look for ground in the old city as before.
+- LAYOUT clears three lots and gives them as `api.chimneys`; until then nothing calls it in the game. Tried in the headless game on stand-in lots on the suburb street: down, room, door out, THE ROUND's clock waits for him alone and goes on with friends.
+- Pictures: 105 MB in the street, 100 in the room, 107 back outside (LOW). Peak in between not caught.
+- Cosy and naughty share one room, which turns to whichever he stands at. Set all three turns, not only y: something rewrites a half turn as -pi, 0, -pi.
+- The grapple works in the streets behind the arch (roofs). Trees not yet.
+- **No words, no bar** (Colin): how awake they are = the light under the hall door grows, the snoring stops, steps, the door opens. The helper: `docs/areas/interiors_helper.md`.
+- Gun wall, second pass: a green chalkboard of 9.2 x 2.5 m, one place per gun; walls in warm plaster between dark posts instead of loud planks.
+
+## Swinging down the street (05zzb_grapple, table GRPF)
+The hook also bites lamp posts (`api.hooks = [{ at, side }]`, made in LAYOUT's ends.js from W.lamps) and firs beside the road (their trunk solids carry `tree` = size, dress.js). He passes beside the post and flies on over the road; the next star can be tapped in the air. A roof wins unless the lamp is much nearer to where he looks. Seen in the headless game: one swing at a lamp. Not seen: two in a row, a fir, a phone.
+
+
+## Speed pass (Dec 24, Colin measured 7 to 8 frames per second on his phone)
+All numbers from a headless browser, LOW; the phone itself is not measured.
+- One chimney house: 28,804 -> 12,340 triangles (`chunk.lite` in `_lib/core.js`: every plank and stone without its cut corners on LOW). Three houses: 94k -> 45k with smoke and bulbs, 3 draws each; past `CHHT.see` (105 m) not drawn, smoke only within `fx` (34 m), its clock only within `live` (40 m).
+- The room is built only when he stands on the roof by the chimney (`near` 7 m; it was 46 m). Price: DOWN appears a moment later the first time. After that it stays built, hidden.
+- Its walls and furniture (39 to 44 boxes) are in STATIC only while he is inside or on a trip.
+- Room sounds: none outside (`chhRoomEvent` stops when he isn't in; a hidden room doesn't tick; no loops).
+- Grapple: one of 5 bearings every .13 s (was one of 7 every frame), none while he shoots or hits. One look costs about 1.9 ms on average in the street.
+- Parked: the three houses on the street's lots (`CHHT.street`, off), the gingerbread helper (`pieces/interiors/helper/part_12za_helper.js.txt`, not in the game).
