@@ -781,7 +781,7 @@ setInterval(() => { if (!ZPW.on || ZPW.done || ZPW.busy || !zpwZone() || selecti
   requestAnimationFrame(step); }, 500);
 setTimeout(() => { if (window.JAX) window.JAX.ZPW = ZPW; if (typeof perfRow !== 'function') return; const b = document.createElement('button'), l = () => b.textContent = 'ZONE POST-WARM (cube / ball arena): ' + (ZPW.on ? 'ON' + (ZPW.done ? ' (+' + ZPW.n + ' programs, ' + ZPW.ms0 + ' ms)' : '') : 'OFF'); l(); setInterval(l, 3000);
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); ZPW.on = !ZPW.on; try { localStorage.setItem('santa.zpw', ZPW.on ? '1' : '0'); } catch (er) {} l(); }); perfRow('PERFORMANCE', b); }, 0);
-const LDSTG = { on: (() => { try { return localStorage.getItem('santa.ldstaged') !== '0'; } catch (e) { return true; } })(), last: false, tMB: 1, prog: 3, gap: 50 };
+const LDSTG = { on: (() => { try { return localStorage.getItem('santa.ldstaged') !== '0'; } catch (e) { return true; } })(), last: false, tMB: HOMEW ? 2 : 1, prog: 3, gap: HOMEW ? 33 : 50 };
 /* staged: a HARD rate, not only a frame budget (with nothing drawn the frames are free, so ms slices ran back to back): <= tMB MB of texture / <= prog new
    programs a slice, slices >= gap ms apart */
 async function stgYield(t0) { await wuFrame(); const w = LDSTG.gap - (performance.now() - t0); if (w > 0) await new Promise(r => setTimeout(r, w)); }
@@ -833,7 +833,9 @@ const LDB = { progs: 250, texMB: 80 };
 function ldBudget(step) { try { if (!MEMSAFE.low) return; const p = renderer.info.programs.length, t = Math.round(JAX.mem ? JAX.mem(1).mb : 0); if (p > LDB.progs || t > LDB.texMB) { const m = 'OVER BUDGET ' + step + ': progs ' + p + '/' + LDB.progs + ' tex ' + t + '/' + LDB.texMB + ' MB'; console.warn('[budget]', m); if (typeof bbEv === 'function') bbEv(m); if (typeof BB !== 'undefined') BB.ovb = m; } } catch (e) {} }
 async function wuCompile(sc, safe) { if (renderer.extensions.has('KHR_parallel_shader_compile')) { const ex = sc === scene ? placeDetach() : []; let pr; try { pr = safe(sc); } finally { placeAttach(ex); } return pr; } const skip = new Set(sc === scene ? placeEx() : []), kids = [...sc.children].filter(o => !skip.has(o)), p0 = renderer.info.programs.length;
   if (LDSTG.last) { /* staged: mesh by mesh (one per material + kind), a slice ends at LDSTG.prog new programs */ const seen = new Set(), L = [];
-    for (const k of kids) k.traverse(o => { if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite) || !o.material) return; const key = [].concat(o.material).map(m => m && m.uuid).join() + (o.isInstancedMesh ? 'i' : '') + (o.isSkinnedMesh ? 's' : '') + (o.morphTargetInfluences ? 'm' : '') + (o.isPoints ? 'p' : o.isLine ? 'l' : o.isSprite ? 'S' : ''); if (!seen.has(key)) { seen.add(key); L.push(o); } });
+    /* our street: only what can be seen at the start; hidden and waiting things come later, one at a time (12zzu_late) */
+    const hid = HOMEW && WARMUP.hid || null, walk = hid ? (k, f) => { if (hid.has(k)) return; f(k); for (const c of k.children) walk(c, f); } : (k, f) => k.traverse(f);
+    for (const k of kids) walk(k, o => { if (hid && o.isInstancedMesh && !o.count || !(o.isMesh || o.isPoints || o.isLine || o.isSprite) || !o.material) return; const key = [].concat(o.material).map(m => m && m.uuid).join() + (o.isInstancedMesh ? 'i' : '') + (o.isSkinnedMesh ? 's' : '') + (o.morphTargetInfluences ? 'm' : '') + (o.isPoints ? 'p' : o.isLine ? 'l' : o.isSprite ? 'S' : ''); if (!seen.has(key)) { seen.add(key); L.push(o); } });
     let n0 = renderer.info.programs.length, t0 = performance.now(); for (const o of L) { try { wuPathCompile(o, sc); } catch (e) {} if (renderer.info.programs.length - n0 >= LDSTG.prog) { await stgYield(t0); n0 = renderer.info.programs.length; t0 = performance.now(); } }
     WARMUP.extra += renderer.info.programs.length - p0; return; }
   await wuEach(kids, o => wuPathCompile(o, sc)); WARMUP.extra += renderer.info.programs.length - p0; }
@@ -928,7 +930,7 @@ function playLoad() { if (PLOAD.on) { try { ldlog('PLAY LOADER asked again while
       /* (hitch hunt, his 707: "immediately when the enemies show up there's a hitch... maybe an enemy type I haven't seen") the boot-time spawns (robot
          1.5 s, kasas 2.2, wasps 2.6, flyers 3 s) land BEFORE the warm-up, and every lazily loaded enemy / drop model is fetched now and kept where its
          spawn code looks (so its first spawn neither loads, parses, uploads nor compiles in play); a clone of each joins the warm pass below */
-      while (performance.now() - PLOAD.boot < 3600) await wait(100);
+      while (!HOMEW && performance.now() - PLOAD.boot < 3600) await wait(100);
       /* a spawn's own model load still in flight would land AFTER ours and replace the warmed model (new textures = uploads at the next spawn): wait for it */
       bbStep('enemies'); setP(.2); bbStep('models');
       const get = f => new Promise(res => { const t = setTimeout(() => res(null), 9000); gltfLoader.load(f + '?v=' + BUILD, g => { clearTimeout(t); res(g); }, undefined, () => { clearTimeout(t); res(null); }); });
@@ -963,7 +965,7 @@ function playLoad() { if (PLOAD.on) { try { ldlog('PLAY LOADER asked again while
       setP(.25); bbStep('pools');
       giSweep(scene); warpSweep(); kSweep(scene); kSweep(stage); try { ehitSweep(); accentSweep(true); } catch (e) {}
       for (const root of [scene, stage]) root.traverse(o => { if (!o.visible && !o.isLight) { o.visible = true; shown.push(o); } if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.frustumCulled) { o.frustumCulled = false; culled.push(o); } });
-      setP(.35); bbStep('textures');
+      WARMUP.hid = new Set(shown); setP(.35); bbStep('textures');
       /* three's compile() gathers lights with a plain traverse (hidden ones too): the hidden lights step out of the scene for it, so it compiles the
          light set play really renders with */
       const offL = []; for (const root of [scene, stage]) root.traverse(o => { if (o.isLight && !o.visible && o.parent) offL.push([o, o.parent]); }); for (const [o, p] of offL) p.remove(o);
@@ -976,12 +978,12 @@ function playLoad() { if (PLOAD.on) { try { ldlog('PLAY LOADER asked again while
       const compileSafe = async (sc) => { let set; try { set = wuPathCompile(sc, sc); } catch (e) { console.warn('[pload] compile', e); return; }
         const P = renderer.properties, t0 = performance.now();
         while (set.size && performance.now() - t0 < 6000) { await wait(10); for (const m of set) { let pr = null; try { pr = P.get(m).currentProgram; } catch (e) {} if (!pr || !pr.isReady || pr.isReady()) set.delete(m); } } };
-      if (WU) { WARMUP.noDraw = true; try { await wuTextures(); setP(.45); bbStep('compile scene'); await wuCompile(scene, compileSafe); setP(.6); bbStep('compile stage'); ldBudget('compile scene'); if (!(LOADLEAN.on && MEMSAFE.low)) await wuCompile(stage, compileSafe); } finally { WARMUP.noDraw = false; } }
+      if (WU) { WARMUP.noDraw = true; try { await wuTextures(); setP(.45); bbStep('compile scene'); await wuCompile(scene, compileSafe); setP(.6); bbStep('compile stage'); ldBudget('compile scene'); if (!HOMEW && !(LOADLEAN.on && MEMSAFE.low)) await wuCompile(stage, compileSafe); } finally { WARMUP.noDraw = false; } }
       else { await compileSafe(scene); setP(.6); await compileSafe(stage); }
       for (const [o, p] of offL) p.add(o);
       for (const o of culled.splice(0)) o.frustumCulled = true; for (const o of shown.splice(0)) o.visible = false;
       setP(.7); bbStep('warm 1'); await frame(); warmAll(); setP(.8); bbStep('warm 2');
-      await wait(1200); newObjPatch(scene); warmAll(); setP(.9); await frame(); await frame();
+      if (!HOMEW) await wait(1200); newObjPatch(scene); warmAll(); setP(.9); await frame(); await frame();
       /* (hitch hunt 4, his 720: "a hitch right before the little flying robots show up, and during the fight") the proxies can't reproduce every
          variant a LIVE enemy builds (the wasp's merged skinned body + its hit flash, its death pieces, the grenade's fx): so under the cover, sound muted,
          ONE real wasp + ONE real flyer spawn 7 m ahead, a small real blast goes off above them, a warm render, then both die (death pieces, power burst,
@@ -997,12 +999,12 @@ function playLoad() { if (PLOAD.on) { try { ldlog('PLAY LOADER asked again while
         try { explode(new THREE.Vector3(ax, camera.position.y + 4, az), 1.6, .3, 0, false, 'boom'); } catch (e) {}
         /* (1059) the rest of a fight's firsts: one DROPPED GUN of each kind (the rim-lit pickup clone, 05g worldGun), a HERO DEATH (her shatter + the boom,
            11 netBodyBurst / heroBoom, on a throwaway clone of her) and the respawn SHIELD shell (12 rshShell) -- all far away, all gone after */
-        const wuG = [], wuC = []; if (WU) { const gp = new THREE.Vector3(ax - 3, camera.position.y, az);
+        const wuG = [], wuC = []; if (WU && !HOMEW) { const gp = new THREE.Vector3(ax - 3, camera.position.y, az);
           for (const g of ['pistol', 'dual', 'rpg', ...Object.keys(LONG)]) try { const D = worldGun(g, gp.clone().add(new THREE.Vector3(rand(-2, 2), 0, rand(-2, 2)))); if (D) wuG.push(D); } catch (e) {}
           if (WARMUP.lvl === 'FULL') try { const rec = RECS[charId]; if (rec && rec.scene) { const c = skClone(rec.scene), lz = []; c.traverse(o => { if (o.isLight) lz.push(o); }); for (const l of lz) l.removeFromParent(); /* no light joins the scene (a light count change = every program again) */
               c.position.set(ax + 4, camera.position.y, az + 2); scene.add(c); c.updateMatrixWorld(true); wuC.push(c); netBodyBurst(c, false); heroBoom(c.position.clone(), false); } } catch (e) { console.warn('[warmup] hero burst', e); }
           try { if (model) rshShell(model); } catch (e) {} }
-        try { const q = new THREE.Vector3(ax - d.z * 9, camera.position.y + 5, az + d.x * 9); explode(q, ORB_KINDS.plasma.R, .3, 0, false, 'plasma'); plasmaBlast(scene, q); } catch (e) {}   /* the GRENADE's own blast (05 updateGrenades) */
+        if (!HOMEW) try { const q = new THREE.Vector3(ax - d.z * 9, camera.position.y + 5, az + d.x * 9); explode(q, ORB_KINDS.plasma.R, .3, 0, false, 'plasma'); plasmaBlast(scene, q); } catch (e) {}   /* the GRENADE's own blast (05 updateGrenades) */
         /* (1272, his: "the FIRST time an enemy shows up and you shoot it there's a freeze; hit something in an explosion: a freeze") the rest of the first-use FX
            are DRAWN here too, far away under the cover: on the phone a program compiled ahead still builds its GPU pipeline on its first real draw. A red BARREL
            breaking (its pieces' batch + fire), its blast, every SMASH sheet card, a spark of each sheet row, a shock ring. */
@@ -1014,15 +1016,15 @@ function playLoad() { if (PLOAD.on) { try { ldlog('PLAY LOADER asked again while
         await frame(); await frame(); newObjPatch(scene); warmAll();
         try { if (Gw && Gw.alive) removeGolem(Gw); } catch (e) {}
         POWER.motes.length = Math.min(POWER.motes.length, motes0); Object.assign(COMBO, combo0);
-        await wait(700); newObjPatch(scene); warmAll(); await frame(); POWER.motes.length = Math.min(POWER.motes.length, motes0); Object.assign(COMBO, combo0);
-        if (WU && typeof wuPlay2 === 'function') try { await wuPlay2(ax, az, frame, wait); } catch (e) { console.warn('[wu2]', e); } /* (12h) PLAY REHEARSAL 2: kasa, mech, walker hive, freighter, loot, jet, barrel */
+        if (!HOMEW) await wait(700); newObjPatch(scene); warmAll(); await frame(); POWER.motes.length = Math.min(POWER.motes.length, motes0); Object.assign(COMBO, combo0);
+        if (WU && !HOMEW && typeof wuPlay2 === 'function') try { await wuPlay2(ax, az, frame, wait); } catch (e) { console.warn('[wu2]', e); } /* (12h) PLAY REHEARSAL 2: kasa, mech, walker hive, freighter, loot, jet, barrel */
         /* (1322, his HEAVY MG pickup froze, then the context lost) every weapon IN HER HAND for two real frames under the cover: the held-gun variants (the
            rifle_auto / mg materials measured compiling on first equip) are made here, not on the pickup */
-        if (WU) { const w0 = wpn; for (let i = 0; i < WEAPONS.length; i++) { try { setWeapon(i); } catch (e) {} await frame(); await frame(); } try { setWeapon(w0); } catch (e) {} }
+        if (WU) { const w0 = wpn; for (let i = 0; i < WEAPONS.length; i++) { if (HOMEW) break; try { setWeapon(i); } catch (e) {} await frame(); await frame(); } try { setWeapon(w0); } catch (e) {} }
         if (WU && typeof wuLast === 'function') try { await wuLast(frame); } catch (e) { console.warn('[wulast]', e); } /* (12h) what was patched after it was warmed */
         for (const D of wuG) { const i = drops.indexOf(D); if (i >= 0) drops.splice(i, 1); if (D.m && D.m.parent) D.m.parent.remove(D.m); }
         for (const c of wuC) { scene.remove(c); c.traverse(o => { if (o.skeleton) o.skeleton.dispose(); }); } }
-      setP(.95);
+      if (HOMEW) { bbStep('near him'); try { await latrFirst(frame); } catch (e) { console.warn('[later]', e); } } setP(.95);
       if (PLOAD.zoo) { scene.remove(PLOAD.zoo); ploadZooFree(PLOAD.zoo); PLOAD.zoo = null; }
     } catch (e) { console.warn('[pload]', e); }
     finally { if (PLOAD.mute) { try { PLOAD.mute[0].gain.value = PLOAD.mute[1] || VOL; if (MASTER && MASTER !== PLOAD.mute[0]) MASTER.gain.value = VOL; } catch (e) {} PLOAD.mute = null; } /* the sound back -- (1330, his 'no sound from the start of the match') never back to a captured 0: the saved volume */

@@ -1,4 +1,4 @@
-// THE NEW HOUSES IN THE REAL GAME, headless: node tools/houses_game.mjs [out=DIR] [house=house_ginger] [parts=weapons,door,sleigh,fall,net] [off]   (?rapier=DIR of the npm package)
+// THE NEW HOUSES IN THE REAL GAME, headless: node tools/houses_game.mjs [out=DIR] [house=house_ginger] [q=&homes=1] [parts=weapons,door,sleigh,fall,net] [off]   (?rapier=DIR of the npm package)
 // Boots the main game, waits for the street, hits the house with every weapon and prints what each one took off it, then door, sleigh, collapse, co-op message, frame cost.
 import { createRequire } from 'module'; import { spawn } from 'child_process'; import { existsSync, readFileSync, mkdirSync } from 'fs'; import path from 'path';
 const { chromium, devices } = createRequire(import.meta.url)('playwright'), root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..'), W = ms => new Promise(r => setTimeout(r, ms));
@@ -10,7 +10,7 @@ try {
   p.on('pageerror', e => console.log('PAGE ERROR', e.message.slice(0, 300))); p.on('console', m => { const t = m.text(); if (/\[houses\]|\[fracture\]/.test(t)) console.log(' >', t.slice(0, 260)); });
   if (RD) await p.route(/cdn\.jsdelivr\.net\/npm\/@dimforge\/rapier3d-compat@[^/]+\/dist\/(.*)$/, (r, q) => { const f = path.join(RD, 'dist', q.url().split('/dist/')[1].split('?')[0]); if (!existsSync(f)) return r.abort(); r.fulfill({ status: 200, contentType: /js$/.test(f) ? 'text/javascript' : 'application/octet-stream', body: readFileSync(f) }); });
   await p.addInitScript(off => { for (const [k, v] of [['alive', 'ok'], ['crashes', '0'], ['god', '1'], ['newhouses', off ? '0' : '1']]) localStorage.setItem('santa.' + k, v); }, OFF);
-  const t0 = Date.now(); await p.goto(`http://localhost:${port}/index.html?go=1&nhprof=1`);
+  const t0 = Date.now(); await p.goto(`http://localhost:${port}/index.html?go=1&nhprof=1${arg('q', '')}`);
   for (let i = 0; i < 420; i++) { if (await p.evaluate(off => !!(window.JAX && JAX.frxStreet && JAX.frxStreet.done && (off || (JAX.nhs.q && !JAX.nhs.q.length))), OFF).catch(() => false)) break; await W(1000); } console.log('cleared', await p.evaluate(() => JAX.nhs.cleared)); console.log('ready after', Math.round((Date.now() - t0) / 1000), 's');
   await p.addStyleTag({ content: '#fpschip, #perf, #psecs, #spkc, #err { display: none !important; }' });
   await p.evaluate(() => { window.PEAK = { tris: 0, house: 0, ph: 0 };
@@ -21,10 +21,11 @@ try {
   await J(() => { const s = JAX.frxSpawn(), P = JAX.frxPlayer(); P.pos.set(s[0], .05, s[2] + 3); P.vel.set(0, 0, 0); P.yaw = Math.PI; JAX.setCamYaw(Math.PI); }); await cost('at the start, looking down the street'); await shot('start');
   await J(() => { const P = JAX.frxPlayer(); P.pos.set(-3.2, .05, -92.5); P.yaw = -Math.PI / 2; JAX.setCamYaw(P.yaw); }); await cost('on the street, facing the mansion lot');
   if (OFF) { await shot('off'); process.exitCode = 0; } else {
+  if (NAME === 'none') { console.log('HOUSES', JSON.stringify(await J(() => JAX.frx.houses.map(h => [h.name || h.J.name, Math.round(h.x), Math.round(h.z)])))); } else
   await J(n => { window.H = JAX.nhs.placed.find(h => h.nh.f === n); window.IN = -1;
     /* u = metres out of the front, v = along it: the mansion's test numbers work for any turn */ const k = H.D.k; window.W = (u, v) => k === 1 ? [H.x + u, H.z + v] : [H.x - v, H.z + u]; window.DIR = (u, y, v) => { const a = W(u, v); return JAX.nhV(a[0] - H.x, y, a[1] - H.z); }; window.FX = { house_ginger: 4.75, house_red: 3.4, house_dark: 4.1 }[n]; window.YAW = k === 1 ? -Math.PI / 2 : Math.PI; window.AT = (dx, dz, yaw) => { const P = JAX.frxPlayer(), q = W(-IN * dx, dz); P.pos.set(q[0], .05, q[1]); P.vel.set(0, 0, 0); P.yaw = YAW; JAX.setCamYaw(P.yaw); }; 
     window.CAMAT = (a, l) => { JAX.camHook = a ? cam => { cam.position.set(...a); cam.lookAt(...l); } : null; }; }, NAME);
-  await J(() => AT(15, 3)); await cost('in front of ' + NAME + ', whole'); await J(() => CAMAT([W(15, 9)[0], 5, W(15, 9)[1]], [H.x, 4.8, H.z])); await W(900); await shot('whole');
+  if (NAME !== 'none') await J(() => AT(15, 3)); if (NAME !== 'none') await cost('in front of ' + NAME + ', whole'); if (NAME !== 'none') await J(() => CAMAT([W(15, 9)[0], 5, W(15, 9)[1]], [H.x, 4.8, H.z])); await W(900); await shot('whole');
   if (parts.includes('weapons')) {
     const guns = await J(() => Object.keys(JAX.nhGuns()).concat(['rpg', 'homing']));
     const line = async (n, f, a, wait = 1.5) => { await J(() => { window.BLIND = 1; JAX.frxReset(); AT(9.6, 1.6); }); await W(500); let first = null; await J(f, a); const c0 = await J(() => JAX.frx.clk); for (let t = 0; t < 400; t++) { await W(120); if (await J(() => JAX.frx.clk) - c0 > wait) break; if (!first) { const l = await J(() => JAX.nhLost(H)); if (l.big + l.small) first = l; } } const l = await J(() => JAX.nhLost(H)); console.log('HIT', n.padEnd(26), 'first', JSON.stringify(first && [first.big, first.small]), 'after', JSON.stringify([l.big, l.small]), l.big + l.small ? '' : '  <<< NOTHING'); };
