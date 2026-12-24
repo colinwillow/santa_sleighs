@@ -19,7 +19,7 @@ export async function tryout(S, r, cam, H, q) {
   const near = () => { p.copy(P.pos).applyMatrix4(inv.copy(A.root.matrixWorld).invert()); return Math.hypot(Math.max(box.min.x - p.x, p.x - box.max.x, 0), Math.max(box.min.z - p.z, p.z - box.max.z, 0)) < REACH; };
   const use = () => A.tap();
   addEventListener('pointerdown', e => { down = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp }; }, true);
-  addEventListener('pointerup', e => { if (!down || down.id !== e.pointerId || e.timeStamp - down.t > 260 || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 14 || !near()) return; ray.setFromCamera(new T.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), cam); ray.ray.applyMatrix4(inv); if (ray.ray.intersectBox(k.copy(box).expandByScalar(.15), hit)) { use(); skip = true; } }, true);
+  addEventListener('pointerup', e => { if (!down || down.id !== e.pointerId || e.timeStamp - down.t > 260 || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 14 || !near()) return; ray.setFromCamera(new T.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), cam); if (A.touch?.(H, ray.ray)) { skip = true; return; } ray.ray.applyMatrix4(inv); if (ray.ray.intersectBox(k.copy(box).expandByScalar(.15), hit) && use() !== false) skip = true; }, true);
   addEventListener('keydown', e => { if (e.code === 'KeyE' && !e.repeat && near()) use(); });
   // before Santa's step: a tap on it is not a jump
   return window.TRY = { A, use, near, bake, step(dt) { if (skip) H.I.jump = skip = false; t += dt; among(S, [A], H, cam.position, dt); A.step(dt, t); wait -= dt; if ((A.moving && wait <= 0) || (was && !A.moving)) { bake(); wait = .12; } was = A.moving; } };

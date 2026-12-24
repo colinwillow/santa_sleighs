@@ -5,10 +5,13 @@ import { C, pl, rod, post, disc, ring, ball, lathe, strap, bolts, at, over, out3
 const iron = { c: 0x9a7a48, t: 'metal' }, brass = { c: C.brass, t: 'metal' };
 
 // MILK BOTTLE GRENADE. Origin under the bottle; he holds it round the neck. `fire`: ring out, lever off, the milk starts to boil and the lid dances until it goes.
-export function milk(P, o = {}) {
-  const B = P.part('bottle', { mat: 'glass', hp: 3 }), m = { c: o.sour ? 0xc3cf96 : 0xf0dfb8 }, g = { c: 0x9db5a2, gloss: .3 };
+export function flask(B, o = {}) {
+  const m = { c: o.sour ? 0xc3cf96 : 0xf0dfb8 }, g = { c: 0x9db5a2, gloss: .3 };
   lathe(B, [[0, .012], [.05, .0], [.088, .004], [.1, .02], [.1, .2]], { ...g, c: 0xa9b9a2 }, 14); lathe(B, [[.1005, .03], [.1005, .205], [.096, .232], [.078, .262], [.066, .278]], { ...m, gloss: 0, hull: 0 }, 14); lathe(B, [[.1, .2], [.098, .234], [.08, .266], [.062, .29], [.06, .335]], { ...g, hull: 1 }, 14);
   { const q = new T.CylinderGeometry(.1022, .1022, .165, 10, 1, true, -1.15, 2.3); q.translate(0, .115, 0); B.add(q, pl('cow', { uv: [.12, .16, .88, .84], c: o.sour ? 0xd6e0a8 : 0xffffff })); }
+}
+export function milk(P, o = {}) {
+  const B = P.part('bottle', { mat: 'glass', hp: 3 }); flask(B, o);
   // everything that flies off when it goes
   const L = P.part('lid', { at: [0, .325, 0], parent: 'bottle', mat: 'metal', hp: 5 });
   post(L, 0, 0, -.012, .012, .074, { ...iron }, 14); post(L, 0, 0, .012, .05, .068, { c: 0x7d6440, t: 'metal' }, 14); post(L, 0, 0, .05, .062, .074, iron, 14); bolts(L, [0, 1.05, 2.1, 3.14, 4.2, 5.25].map(a => [Math.sin(a) * .069, .03, Math.cos(a) * .069]), .01);

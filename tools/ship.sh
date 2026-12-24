@@ -12,12 +12,16 @@ pics() { local base ids; base=$(git merge-base origin/main HEAD); ids=$(git diff
 # the placing tool's shelf: pictures of every set of assets/ and every layout this push touches (about 10 s per set). Runs with NOPICS too; never stops a push
 shelf() { local base w f; base=$(git merge-base origin/main HEAD); w=$(git diff --cached --name-only "$base" -- assets layouts | awk -F/ '$1=="layouts"{print "layouts"} $1=="assets"&&NF>2{print $2}' | sort -u | while read -r f; do if [ "$f" = layouts ] || [ -f "assets/$f/index.js" ]; then echo "$f"; fi; done)
   [ -n "$w" ] || return 0; timeout 100 node pieces/corner/place/thumbs.mjs $w || echo "no shelf pictures this time, pushing anyway"; git add -A -- pieces/corner/place/thumbs; }
+# two pushes drew the same shelf pictures: only those clash, so take theirs and draw them again from the merged files
+redraw() { local u f w T=pieces/corner/place/thumbs/; u=$(git diff --name-only --diff-filter=U); [ -n "$u" ] || return 1; if grep -qv "^$T" <<< "$u"; then return 1; fi
+  w=$(for f in $u; do git checkout -q --theirs -- "$f" 2>/dev/null || true; f=${f#"$T"}; case $f in layouts*) echo layouts;; *) f=${f%%.*}; if [ -f "assets/$f/index.js" ]; then echo "$f"; fi;; esac; done | sort -u)
+  [ -z "$w" ] || timeout 200 node pieces/corner/place/thumbs.mjs $w || echo "shelf pictures not redrawn, theirs stay"; git add -A -- "$T"; git commit -qm "Merge origin/main (shelf pictures redrawn)"; }
 [ -n "${NOPICS:-}" ] || pics || true
 shelf || true
 git diff --cached --quiet || commit "$1"
 for try in 1 2 3 4 5; do
   git fetch -q origin main
-  git merge -q origin/main -m "Merge origin/main" || { echo "MERGE CONFLICT: fix each file by hand, git add it, git commit, then run this again"; exit 1; }
+  git merge -q origin/main -m "Merge origin/main" || redraw || { echo "MERGE CONFLICT: fix each file by hand, git add it, git commit, then run this again"; exit 1; }
   if git grep -nE '^(<<<<<<< |>>>>>>> )' -- src index.html pieces docs tools '*.md'; then echo "MERGE MARKERS: stop"; exit 1; fi
   node tools/pieces_index.mjs
   for f in $(git diff --name-only --diff-filter=AM origin/main HEAD -- 'pieces/*.js'); do node --input-type=module --check < "$f" || { echo "SYNTAX: $f"; exit 1; }; done

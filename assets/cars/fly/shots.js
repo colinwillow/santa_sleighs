@@ -2,17 +2,17 @@
 import * as T from 'three';
 import { U, COMMON } from '../../../pieces/corner/look.js';
 const N = 28, K = 70, EVERY = .075, SPEED = 95;
-// many small things in one draw. kind 0: one colour each; 1: the geometry's own colours (vc; below 0 = the one's own colour); 2: the ink round it; 3: a light, flat colour
+// many small things in one draw. kind 0: one colour each; 1: the geometry's own colours (vc; below 0 = the one's own colour); 2: the ink round it; 3: a light, flat colour; 4: pale smoke, torn like the factory's
 export function pool(S, g, n, kind, both) {
   const m = new T.InstancedMesh(g, new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: U, side: kind === 2 ? T.BackSide : both ? T.DoubleSide : T.FrontSide, defines: { USE_INSTANCING_COLOR: '', KIND: kind }, vertexShader: `
 #if KIND==1
 in vec3 vc;
 #endif
-out vec3 n; out vec3 c; out float vD; void main(){ mat4 m=modelMatrix*instanceMatrix; n=mat3(m)*normal; c=instanceColor;
+out vec3 n; out vec3 c; out vec3 vO; out float vD; void main(){ vO=position; mat4 m=modelMatrix*instanceMatrix; n=mat3(m)*normal; c=instanceColor;
 #if KIND==1
 if(vc.x>=0.) c=vc;
 #endif
-vec4 q=viewMatrix*m*vec4(position,1.); vD=-q.z; gl_Position=projectionMatrix*q; }`, fragmentShader: COMMON + (kind === 3 ? 'in vec3 n,c; in float vD; out vec4 o; void main(){ o=vec4(paper(mix(c,fog(c,vD,0.),.5)),1.); }' : kind === 2 ? 'in vec3 n,c; in float vD; out vec4 o; void main(){ o=vec4(paper(fog(vec3(.075,.095,.075),vD,0.)),1.); }' : 'in vec3 n,c; in float vD; out vec4 o; void main(){ vec3 N=normalize(n); if(!gl_FrontFacing) N=-N; vec3 k=mix(c*vec3(.43,.62,.62),c,st(.15,dot(N,normalize(vec3(.3,.8,.35))))); o=vec4(paper(fog(k,vD,0.)),1.); }') }), n);
+vec4 q=viewMatrix*m*vec4(position,1.); vD=-q.z; gl_Position=projectionMatrix*q; }`, fragmentShader: COMMON + (kind === 4 ? `in vec3 n,c,vO; in float vD; out vec4 o; float h(vec3 p){ return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5); } float N(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z); } void main(){ if(N(vO*1.7+c*40.)<.36) discard; o=vec4(paper(fog(mix(c*vec3(.62,.80,.76),c,st(.1,dot(normalize(n),normalize(vec3(.3,.8,.35))))),vD,0.)),1.); }` : kind === 3 ? 'in vec3 n,c; in float vD; out vec4 o; void main(){ o=vec4(paper(mix(c,fog(c,vD,0.),.5)),1.); }' : kind === 2 ? 'in vec3 n,c; in float vD; out vec4 o; void main(){ o=vec4(paper(fog(vec3(.075,.095,.075),vD,0.)),1.); }' : 'in vec3 n,c; in float vD; out vec4 o; void main(){ vec3 N=normalize(n); if(!gl_FrontFacing) N=-N; vec3 k=mix(c*vec3(.43,.62,.62),c,st(.15,dot(N,normalize(vec3(.3,.8,.35))))); o=vec4(paper(fog(k,vD,0.)),1.); }') }), n);
   m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3); m.instanceMatrix.array.fill(0); m.frustumCulled = false; m.visible = false; m.userData.noShadow = 1; S.scene.add(m); return m;
 }
 export function shots(S, W, snd) {

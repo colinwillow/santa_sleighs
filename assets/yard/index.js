@@ -11,6 +11,8 @@ import { pot, birdhouse, doghouse, cane, dish } from './garden.js';
 import { snowfolk } from './snowfolk.js';
 import { pond, bandstand, founder } from './park.js';
 import { sitter, bare, slide, seesaw, cart } from './park2.js';
+import { railing, treeline, rise } from './edge.js';
+import { cut, rail, lights, trailer, netter, netted, board, barrel, gone } from './lot.js';
 import { yard, PIECES } from './yards.js';
 import { chair, cups, pathbulbs, ladder, bulbbox, sign, postbox, field, prints, slush } from './small.js';
 import { washing, swings, pool, oldTree, trampoline } from './play.js';
@@ -83,6 +85,7 @@ const items = [
     it('prints', 'Boot prints', ['ground'], prints),
     it('slush', 'Trodden path', ['ground'], slush),
     it('pond', 'Pond, somebody lives there', ['park', 'ground', 'reacts'], pond),
+    it('pond_long', 'Pond, lies along a road and covers it', ['park', 'ground', 'reacts'], pond, { rx: 4.7, rz: 2.7, face: 1.35 }),
     it('bandstand', 'Bandstand', ['park', 'enter', 'lights', 'reacts'], bandstand),
     it('founder', 'The founder of the town', ['park', 'figure', 'reacts'], founder),
     it('lawn', 'Snowed lawn to stand on, covers a piece of road', ['ground'], field, { rx: 3.3, rz: 5.2, h: .17, square: .9, floor: 1, seg: 34, lumps: 12, seed: 12 }),
@@ -94,6 +97,24 @@ const items = [
     it('slide', 'Slide', ['park', 'reacts'], slide),
     it('seesaw', 'Seesaw, never still', ['park', 'reacts'], seesaw),
     it('cocoa_cart', 'Cocoa cart', ['park', 'reacts', 'light'], cart),
+    it('railing', 'Park railing', ['park', 'edge'], railing),
+    it('treeline', 'Dark trees behind everything', ['edge', 'far'], treeline),
+    it('treeline_b', 'Dark trees, other ones', ['edge', 'far'], treeline, { seed: 9, n: 9, w: 7.5 }),
+    it('rise', 'A rise in the ground', ['ground'], rise),
+    it('rise_low', 'A rise in the ground, low and wide', ['ground'], rise, { r: 3, h: .34, seed: 11 }),
+    it('cut_tree', 'Tree for sale', ['lot', 'tree', 'reacts'], cut),
+    it('cut_tree_b', 'Tree for sale, tall', ['lot', 'tree', 'reacts'], cut, { h: 2.4, seed: 6 }),
+    it('cut_tree_c', 'Tree for sale, small, sold', ['lot', 'tree', 'reacts'], cut, { h: 1.6, seed: 9, sold: 1, snow: .3 }),
+    it('lot_rail', 'Rail for trees to lean on', ['lot'], rail),
+    it('lot_lights', 'Crooked pole with lights', ['lot', 'lights'], lights),
+    it('lot_lights_end', 'Two crooked poles with lights', ['lot', 'lights'], lights, { end: 1, seed: 4, dead: [1] }),
+    it('lot_trailer', 'Sales trailer, does not like customers', ['lot', 'light', 'reacts'], trailer),
+    it('netter', 'Netting machine', ['lot', 'reacts'], netter),
+    it('netted_snowman', 'Snowman, netted', ['lot', 'reacts'], netted),
+    it('netted_chair', 'Folding chair, netted', ['lot', 'reacts'], netted, { what: 'chair', lying: 1 }),
+    it('price_board', 'Price board, comes down', ['lot', 'read', 'reacts'], board),
+    it('burn_barrel', 'Burn barrel', ['lot', 'light', 'reacts'], barrel),
+    it('tree_gone', 'Where a tree is missing', ['lot', 'ground'], gone),
     it('yard_front', 'Yard: number 13', ['scene', 'opens'], yard('yard_front')),
     it('yard_trailer', 'Yard: somebody waits', ['scene', 'opens'], yard('yard_trailer')),
     it('yard_bungalow', 'Yard: the lost competition', ['scene', 'opens'], yard('yard_bungalow')),
