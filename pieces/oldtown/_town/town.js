@@ -162,8 +162,8 @@ export class Movers {
 
 /* ---- bulbs on wires, and flames */
 export const HUES = [0xffb347, 0xff4a35, 0x58c86a, 0xffe2a0];
-export class Bulbs { constructor() { this.g = []; }
-  one(p, ch, phase, hex, s = 1, tilt = [0, 0, 0]) { const g = new THREE.SphereGeometry(.078 * s, 9, 7); { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i) / (.078 * s), k = y > 0 ? 1 - .3 * y * y : 1; p.setXYZ(i, p.getX(i) * k, p.getY(i), p.getZ(i) * k); } } g.scale(1, 1.5, 1); g.translate(0, -.15 * s, 0); return this.put(g, p, ch, phase, hex, tilt, 0); }
+export class Bulbs { constructor(lite = false) { this.g = []; this.lite = lite; }
+  one(p, ch, phase, hex, s = 1, tilt = [0, 0, 0]) { const g = new THREE.SphereGeometry(.078 * s, ...(this.lite ? [7, 5] : [9, 7])); { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i) / (.078 * s), k = y > 0 ? 1 - .3 * y * y : 1; p.setXYZ(i, p.getX(i) * k, p.getY(i), p.getZ(i) * k); } } g.scale(1, 1.5, 1); g.translate(0, -.15 * s, 0); return this.put(g, p, ch, phase, hex, tilt, 0); }
   flame(p, phase, s = 1) { const g = new THREE.LatheGeometry([[0, 0], [.1, .08], [.115, .17], [.06, .32], [0, .48]].map(q => new THREE.Vector2(q[0] * s, q[1] * s)), 7); return this.put(g, p, -1, phase, 0xffb050, [0, 0, 0], 1); }
   put(g, p, ch, phase, hex, tilt, kind) { g = g.toNonIndexed(); g.applyMatrix4(TRS(p, tilt)); const n = g.attributes.position.count, c = new THREE.Color(hex), C = new Float32Array(n * 3), B = new Uint8Array(n * 4), P = new Float32Array(n * 4), sd = (this.g.length * .618) % 1; for (let i = 0; i < n; i++) { C.set([c.r, c.g, c.b], i * 3); if (ch >= 0) B[i * 4 + ch] = 255; P.set([phase, kind, sd, p[1] / 16], i * 4); } g.deleteAttribute('uv'); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('aB', new THREE.BufferAttribute(B, 4, true)); g.setAttribute('aP', new THREE.BufferAttribute(P, 4)); this.g.push(g); return this; }
   mesh(look, merge) { const g = merge(this.g); g.computeBoundingSphere(); const m = new THREE.Mesh(g, look.bulb); m.frustumCulled = false; this.g = null; return m; } }
