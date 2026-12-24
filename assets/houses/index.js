@@ -10,6 +10,8 @@ import { shop } from './shop.js';
 import { garage } from './garage.js';
 import { hall } from './hall.js';
 import { toyshop } from './toyshop.js';
+import * as I from './works.js';
+import { repairs } from './repairs.js';
 import { cinema } from './cinema.js';
 import { halfbuilt } from './halfbuilt.js';
 export default {
@@ -51,5 +53,20 @@ export default {
     { id: 'halfbuilt', name: 'House nobody finished', tags: ['house', 'walk in', 'climb', 'tarpaulin comes off'], size: [8, 8.2, 8], build: halfbuilt },
     { id: 'halfbuilt_night', name: 'House nobody finished, dark', tags: ['house'], size: [8, 8.2, 8], build: (P, o) => halfbuilt(P, { lights: false, seed: 37, snow: 1.3, ...o }) },
     { id: 'halfbuilt_far', name: 'House nobody finished, far away', tags: ['house', 'far'], size: [8, 8.2, 8], build: (P, o) => halfbuilt(P, { far: true, ...o }) },
+    { id: 'ws_bench', name: 'Repair bench', tags: ['toyshop', 'furniture', 'somebody on it'], size: [2.2, 1.4, .8], build: I.bench },
+    { id: 'ws_drawers', name: 'Forty-two drawers', tags: ['toyshop', 'furniture', 'search', 'opens by itself'], size: [1.7, 2.2, .5], build: I.drawers },
+    { id: 'ws_parts', name: 'Shelf of eyes, arms and springs', tags: ['toyshop', 'wall', 'looks'], size: [1.9, 1.2, .3], build: I.parts },
+    { id: 'ws_clockwork', name: 'The works', tags: ['toyshop', 'turns', 'lever'], size: [2.4, 2.4, .7], build: I.clockwork },
+    { id: 'ws_case', name: 'Glass case, one toy', tags: ['toyshop', 'toy', 'faces the wall'], size: [.6, 1.55, .6], build: I.glasscase },
+    { id: 'ws_stove', name: 'Stove with a kettle', tags: ['toyshop', 'fire', 'opens', 'light'], size: [.9, 2.6, .9], build: I.stove },
+    { id: 'ws_stool', name: 'High stool', tags: ['toyshop', 'seat', 'spins'], size: [.5, .8, .5], build: I.stool },
+    { id: 'ws_counter', name: 'Shop counter', tags: ['toyshop', 'furniture'], size: [2.2, 1, .6], build: I.counter },
+    { id: 'ws_bell', name: 'Counter bell', tags: ['toyshop', 'small', 'rings'], size: [.14, .12, .14], build: I.bell },
+    { id: 'ws_book', name: 'Book of repairs', tags: ['toyshop', 'small', 'read'], size: [.55, .05, .4], build: I.book },
+    { id: 'ws_tea', name: 'Tea, still warm', tags: ['toyshop', 'small'], size: [.16, .1, .16], build: I.tea },
+    { id: 'ws_lamp', name: 'Counter lamp', tags: ['toyshop', 'light'], size: [.35, .5, .25], build: I.lamp },
+    { id: 'ws_door', name: 'Door, bolted from this side', tags: ['toyshop', 'opens', 'somebody behind it'], size: [1.2, 2.2, .15], build: I.bolted },
+    { id: 'toyshop_room', name: 'Toy repair shop, the room', tags: ['toyshop', 'room', 'opens', 'light'], size: [6, 2.7, 4.4], build: repairs },
+    { id: 'toyshop_whole', name: 'Toy repair shop, outside and inside', tags: ['toyshop', 'building', 'room', 'opens', 'light'], size: [7.2, 9.6, 6.4], build: (P, o) => repairs(P, { ...o, whole: 1 }) },
   ],
 };
