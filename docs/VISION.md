@@ -8,6 +8,8 @@ Status: **Santa Slays is paused.** This is Colin's spitballing plus concept pict
 ## The tone
 A washed-up, slightly drunk-on-milk Santa who secretly holds a grudge against Christmas and does the job because he should. Milk bottles and cookies everywhere. Naughty jokes are implied only, everyone clearly adult, behind `CONTENT.level`.
 
+**DECIDED (Colin, Dec 24): "Yes, toy shop it is."** The direction is the creepy clockwork toy shop, as in `images/feedback/push/vision3/`. Santa Slays stays paused until characters and game loop are settled.
+
 ## THE LOOK (Colin's style picture, Dec 24; described, the picture itself is not ours)
 > "weird ... charmingly dystopian bad Santa ... really pushing the exaggerated interesting features"
 > "weird, crazy mechanical, fantastic, somewhat creepy but charmingly creepy, stylized exaggerated toy shop"
@@ -17,6 +19,9 @@ A washed-up, slightly drunk-on-milk Santa who secretly holds a grudge against Ch
 - Content: a clockwork toy shop gone wrong. Wind-up keys, porcelain faces, glass eyes, jack-in-the-boxes, tin, bellows, puppet strings, tape. "Santa sitting in his area" is too tame (his words on round 2): the machine is the star.
 - Producer's suggestion, not decided: the neighbourhood stays normal and cosy, and the toy machinery breaks into it. The contrast is the joke and the scare.
 - Pictures: round 2 = the drawing style (`images/feedback/push/vision2/`), round 3 = style plus weird content (`vision3/`). Round 1 (`vision/`) is only for the story beats; its painted look is out.
+
+## Characters (proposals, Dec 24; Colin has not chosen yet)
+`images/feedback/push/characters/`, front view, arms out, plain background, meant as input for his Tripo models: Santa redrawn, elf mechanic, the old man, present monster, tin soldier, carol singer. The three toys are hard-edged and could be modelled by us instead.
 
 ## The opening (about five minutes)
 1. It is just a neighbourhood. Fly in, land, walk through yards. An old man yells at him. Maybe stealth. Nothing strange.
