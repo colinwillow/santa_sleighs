@@ -14,6 +14,9 @@ export const HOLD = {
   hook: { s: 1, at: [-.19, 1.08, .49], rot: [-.3, -.35, 1.11], twist: .1, right: ['second', [0, 1, 0], [.5, 0, .8]], left: ['grip', [0, 1, 0], [-.7, 0, .7]], elbowR: [.06, -.31, .36], elbowL: [-.37, -1.05, 1.09] },
   star: { s: 1.15, first: 'rim', at: [-.64, 1.1, .22], rot: [-.1, 0, 0], twist: .1, right: ['rim', [1, 0, 0], [0, 1, 0]], elbowR: [-.6, -1, -.2] },
 };
+HOLD.icicle = { ...HOLD.hook, s: .95, rot: [-.3, -.35, .95] };
+HOLD.bell = { ...HOLD.hook, s: .85, rot: [-.35, -.35, .9] };
+HOLD.milk = HOLD.milk_sour = { s: .72, at: [-.53, .98, .22], rot: [-.15, 0, .1], twist: .1, right: ['grip', [0, 1, 0], [.4, 0, 1]], elbowR: [-.5, -1, -.1] };
 HOLD.hook_green = HOLD.hook;
 const V = (...a) => new T.Vector3(...a), REST = { arm: [.16, 0], curl: [.95, 1.15, .7] };
 export async function hold(H, what, o = {}) {
