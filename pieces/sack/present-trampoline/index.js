@@ -57,5 +57,6 @@ export async function make(ctx = {}) {
     play(m) { if (m === 'THROW') { reset(); box.throwIn(); sc.run('WAIT', {}, [[1.9, open]], 1.91); } else if (m === 'UNFOLD') { reset(); open(); } else { if (state !== 'OPEN') openNow(); if (m === 'BOUNCE') g = { t: 0, y: 1.5, v: 0, x: 0, d: 0, on: 0, off: 0, n: 0, end: 0, turn: 0 }; else { g = null; B.gin.scale.setScalar(HID); if (m === 'FOLD') fold(); else smash(); } } },
     tick(dt) { if (dt > 0) { t += dt; sc.tick(dt); } pose(dt); rig.tick(dt); },
     hit(at, dir, power = 1) { if (state === 'GONE') return; const d = dir || { x: 0, z: -1 }; if (state === 'BOX') { box.rx.kick(d.z * 2.4 * power); box.rz.kick(-d.x * 2.4 * power); box.nod.kick(-3); box.flop.kick(5); return; } mat.kick(4 * power); squash.kick(-3); side.kick(6 * Math.sign(d.z || 1)); for (let i = 0; i < 4; i++) chips.put([rnd(-.5, .5), .4, .5], [rnd(-1, 1), rnd(1, 2), rnd(0, 1)], { life: 1, spin: [9, 3, 9], k: .6 }); if (state === 'OPEN' && (hp -= power) <= 0) { g = null; B.gin.scale.setScalar(HID); smash(); } },
+    /* somebody lands on it: v = how hard, metres a second */ bump(v = 6) { mat.kick(v * 1.5); squash.kick(-v); side.kick(rnd(-2, 2)); },
     get state() { return state; }, solids: [{ min: [-.7, 0, -.7], max: [.7, .45, .7] }], dispose() { rig.dispose(); } };
   openNow(); pose(0); return api; }

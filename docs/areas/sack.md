@@ -70,3 +70,14 @@ Triangles are the present alone, as the game loads it: `make({ demo: false })` l
 
 ## Next
 All pieces of the brief are built. Open: wiring into the game (needs the owner of `src/`), a look on a phone, sounds, part-against-part clipping, bag and mine and ornaments under 8k, turret LOW from 3.3k under 3k.
+
+## In the live game (Dec 24), `src/12q_sack.js`
+- Hold the grenade button still for .45 s: THE WHEEL (glass grid, pictures in `images/ui/sack_icons.webp`). Slide onto one and let go, or let go and tap one. Tap / drag throw as before; a pull down while it is up shuts it and aims. Keyboard H, pad D-pad up: next one. Jugs are the default and untouched.
+- In: the five baubles, WALL, TRAMPOLINE. A tap tosses a standing thing 6 m ahead (a jug's tap goes to the crosshair, 24 m). Max 4 standing, the oldest folds.
+- One row per thing in `SKK`, the rest in `SACK`. Bodies come from `pieces/sack/` through `PCS.make` the first time one is picked, never at boot; used ones go back on a shelf.
+- Solid = a row of upright STATIC boxes along the turned wall, put in only where nobody stands. Own shots stop in it but do not count; enemy bolts, snowballs, fists and blasts do.
+- Frozen / dazzled enemies: `G.skFz` / `G.skDz` (until `clock`); the hold uses 05's DORM flag. Bots: the same marks, read in a botThink wrap.
+- Net: event `sk` (t thrown, l stands, h hit, g gone); the thrower's phone decides. NOT tried on two phones.
+- SACK OF EVERYTHING: settings card + perf PLAYER & MOVES, `santa.sackall`, ON for now.
+- Debug: `JAX.sack` (`land(kind, pos, yaw)`, `throw(kind, pos, vel)`, `hurt(L, n)`).
+- Checked headless: thrown on flat street, on a jump ramp (tilts with it), against a building (bounces off, stands in front), fold, break, the 4 limit.
