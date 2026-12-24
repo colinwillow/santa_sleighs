@@ -150,3 +150,7 @@ Piece `int-workshop`, in the game a place behind the arch (first row of `PLACES`
 - Cosy and naughty share one room, which turns to whichever he stands at. Set all three turns, not only y: something rewrites a half turn as -pi, 0, -pi.
 - The grapple works in the streets behind the arch (roofs). Trees not yet.
 - **No words, no bar** (Colin): how awake they are = the light under the hall door grows, the snoring stops, steps, the door opens. The helper: `docs/areas/interiors_helper.md`.
+- Gun wall, second pass: a green chalkboard of 9.2 x 2.5 m, one place per gun; walls in warm plaster between dark posts instead of loud planks.
+
+## Swinging down the street (05zzb_grapple, table GRPF)
+The hook also bites lamp posts (`api.hooks = [{ at, side }]`, made in LAYOUT's ends.js from W.lamps) and firs beside the road (their trunk solids carry `tree` = size, dress.js). He passes beside the post and flies on over the road; the next star can be tapped in the air. A roof wins unless the lamp is much nearer to where he looks. Seen in the headless game: one swing at a lamp. Not seen: two in a row, a fir, a phone.
