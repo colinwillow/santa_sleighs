@@ -273,3 +273,17 @@ requestAnimationFrame(hitchTick);
 setTimeout(() => { if (window.JAX) window.JAX.HITCH = HITCH; if (window.JAX) window.JAX.hitches = () => [...HITCH.list].sort((a, b) => b.ms - a.ms); if (typeof perfRow !== 'function') return; const d = document.createElement('div'); d.style.cssText = 'color:#cff;font:700 10px system-ui,sans-serif;white-space:normal;padding:2px 0';
   setInterval(() => { if (!d.offsetParent) return; const L = HITCH.list.slice(-4).reverse(); d.textContent = 'HITCHES (> ' + HITCH.ms + ' ms): ' + (L.length ? L.map(h => h.ms + ' ms @' + h.t + 's ' + h.why.trim().slice(0, 60)).join(' | ') : 'none'); }, 1000); perfRow('DEBUG', d); }, 0);
 setTimeout(() => { if (window.JAX) window.JAX.dropCoreT = () => dropCore(player.pos.clone().add(new THREE.Vector3(2, 1, 2))); }, 0);
+// THE LAST LOOK (Dec 24): things warmed early and patched again before play (the chimney room's light on Santa's gear, NOSNOW, the jug's own picture) were built a second time on their first
+// real draw: .7 s for the first milk jug, 1 s for the first exit from the sleigh. The last step of the loader brings every such thing up to date, also while it is hidden. Things that never had a shader are left alone.
+const WULAST = { n: 0, ms: 0, err: 0, names: [] };
+async function wuLast(frame) { const t0 = performance.now(), P = renderer.properties, p0 = renderer.info.programs.length; try { facPatch(nadeMat, 'hero', FAC.magenta); /* 03d does this to a thrown jug within a second: now it is done before the first one */ snowcMark(); snowcSweep(); newObjPatch(scene); } catch (e) { WULAST.err++; }
+  const seen = new Set(), L = []; scene.traverse(o => { if (!o.material || o.isSprite) return; for (const m of [].concat(o.material)) { const k = m && P.get(m); if (!k || !k.currentProgram || k.__version === m.version) continue; const id = m.uuid + (o.isSkinnedMesh ? 's' : '') + (o.isInstancedMesh ? 'i' : ''); if (seen.has(id)) continue; seen.add(id); L.push(o); break; } });
+  if (JETPK.root) JETPK.root.traverse(o => { if (o.material && !L.includes(o)) L.push(o); });   /* one material on a skinned and a plain mesh = two shaders */
+  let t = performance.now(); for (const o of L) { try { wuPathCompile(o, scene); } catch (e) { WULAST.err++; } WULAST.names.push(o.name || o.type); if (performance.now() - t > 40) { await frame(); t = performance.now(); } }
+  /* drawn once, 4 x 4 pixels: the driver finishes a shader at its first draw. Shown only for this one drawing */
+  const sh = [], cu = [], pv = renderer.getRenderTarget(); for (const o of L) { if (o.frustumCulled) { o.frustumCulled = false; cu.push(o); } for (let q = o; q && q !== scene; q = q.parent) if (!q.visible) { q.visible = true; sh.push(q); } }
+  try { renderer.shadowMap.needsUpdate = true; renderer.setRenderTarget(WARMUP.rt || null); if (WARMUP.rt) renderer.render(scene, camera); } catch (e) { WULAST.err++; } finally { renderer.setRenderTarget(pv); for (const o of sh) o.visible = false; for (const o of cu) o.frustumCulled = true; }
+  /* the jet on his back, worn for three real frames under the cover: he gets it when he leaves the sleigh, and the pass that draws him has its own first time */
+  { const f0 = JET.fuel; try { JET.fuel = JET.max; for (let i = 0; i < 3; i++) await frame(); WULAST.jet = !!(JETPK.root && JETPK.root.visible); } finally { JET.fuel = f0; } await frame(); }
+  WULAST.n = renderer.info.programs.length - p0; WULAST.ms = Math.round(performance.now() - t0); }
+setTimeout(() => { if (window.JAX) window.JAX.WULAST = WULAST; }, 0);

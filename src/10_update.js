@@ -1019,6 +1019,7 @@ function playLoad() { if (PLOAD.on) { try { ldlog('PLAY LOADER asked again while
         /* (1322, his HEAVY MG pickup froze, then the context lost) every weapon IN HER HAND for two real frames under the cover: the held-gun variants (the
            rifle_auto / mg materials measured compiling on first equip) are made here, not on the pickup */
         if (WU) { const w0 = wpn; for (let i = 0; i < WEAPONS.length; i++) { try { setWeapon(i); } catch (e) {} await frame(); await frame(); } try { setWeapon(w0); } catch (e) {} }
+        if (WU && typeof wuLast === 'function') try { await wuLast(frame); } catch (e) { console.warn('[wulast]', e); } /* (12h) what was patched after it was warmed */
         for (const D of wuG) { const i = drops.indexOf(D); if (i >= 0) drops.splice(i, 1); if (D.m && D.m.parent) D.m.parent.remove(D.m); }
         for (const c of wuC) { scene.remove(c); c.traverse(o => { if (o.skeleton) o.skeleton.dispose(); }); } }
       setP(.95);
