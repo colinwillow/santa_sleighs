@@ -56,7 +56,7 @@ Design picture: `images/reference/enemies_big/walking_house.webp`. Shapes in `bu
 | 0 asleep | 120 | 0 | HOME | any hit: RISE, 4 s, cannot be hurt |
 | 1 the house | 120 to 88 | 0 to 3 | BITE, STOMP | 32 damage: 4th piece flies off |
 | 2 half stripped | 88 to 48 | 4 to 8 | + CHIMNEY, FIST | 40 damage: 9th piece |
-| 3 the frame | 48 to 0 | 9 to 14 | all, 1.3x as fast | 48 damage: BREAK |
+| 3 the frame | 48 to 0 | 9 to 12 | all, 1.3x as fast | 48 damage: BREAK |
 
 | move | warning | hits | heart open after | to dodge |
 |---|---|---|---|---|
@@ -96,3 +96,17 @@ Design picture: `images/reference/enemies_big/walking_house.webp`. Shapes in `bu
 - POUNCE and ROLL move the body inside the root and walk home: in the game add that travel to the root instead.
 - The boss: `solids` is only the house box; the four feet move (`parts.foot0..3`), so give each a round collider of 0.9 m that follows. BITE, STOMP and FIST need their hurt boxes from `parts.porch`, `parts.foot0/1`, `parts.fist`. Loose walls are only for show: let them sink or remove them after about 10 s.
 - `skelFree` in 04 frees the skeleton: call `dispose()`. The perch (candy cane) is optional: `perch(false)`; `HOOK` / `HANG` are the heights.
+
+## The snowman is in the live game (Dec 24)
+`src/04e_newsnow.js`, right after `04d_snowman`. Switch: ENEMIES & BOTS, NEW SNOWMEN (`santa.newsnow`), ON by default, works live. OFF, or a failed load, gives the 04d snowman; his model file is only fetched then.
+- **Kept:** the brain (chase, throw, shove, quirks, unstick), spawning, sounds, damage to Santa, the flying ball, rescue kids and lights (`G.snow` stays set).
+- **Changed on purpose:** health 3 instead of 2, one ball per point. A hit whose line passes the head counts double (not blasts). Each ball lost makes him 15% / 35% faster. The bare head never throws. The shove now has a tell: he rears up and the brain's shove waits .62 s for the arms (.8 s for the bite), so stepping back saves you.
+- **Hit volume (r, height, aim point):** 3 balls .62 / 2.2 / 1.15, 2 balls .6 / 1.65 / .9, head .5 / .85 / .4.
+- **Co-op:** the balls follow `G.hp`, which is already sent, so there is no new message. The head's double is counted once, by the owner.
+- **Light:** the game's self-light burnt his snow white. `SNOWK` in `_lib/rig.js` (1 in the showroom, .56 in the game) dims only the snow swatch.
+- **Far:** `far(true)` past 24 m, shadow within 18 m, half the ticks past 20 m, none past 45 m.
+- **For the next piece in the game:** `create()` (no await), `ctx.held` (the owner runs the fight), `move`, `lower`, `nudge`, `loosen`, `shatter`, `drive`, `dispose`; one shared `powder()` for the crowd.
+- **Test:** `node pieces/enemies_big/_lib/game.mjs <outdir>` (about 4 minutes).
+- **Not checked:** a phone, real frame rate, two real phones in co-op (only a pretend mirrored one), balance.
+
+**The tree farm and the tree creature:** one rule, two coats. Same tell for both (it stands a little wrong until you are close), the hill's coat and mine differ; approved by the producer.
