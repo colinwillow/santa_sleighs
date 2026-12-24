@@ -3,7 +3,7 @@ import os,sys,random,math
 import numpy as np
 from PIL import Image,ImageDraw,ImageFont
 HERE=os.path.dirname(os.path.abspath(__file__));INK=(24,26,20);K=2;FD='/usr/share/fonts/'
-A=dict(enamel=(0,0,1024,256),inside=(0,256,1024,320),menu=(1024,0,640,420),juke=(1664,0,384,576),vinyl=(0,576,512,512),floor=(512,576,512,512),coffee=(1024,420,512,341),till=(1024,761,384,256),tv=(1536,576,512,341),pie=(1536,917,256,256),cream=(1792,917,256,256),wreath=(1024,1017,384,384),labels=(0,1088,512,256),formica=(512,1088,512,256),postA=(0,1344,340,512),postB=(340,1344,340,512),open=(680,1408,384,256),ceil=(680,1664,384,384),wood=(1408,1344,640,640))
+A=dict(enamel=(0,0,1024,256),inside=(0,256,1024,320),menu=(1024,0,640,420),juke=(1664,0,384,576),vinyl=(0,576,512,512),floor=(512,576,512,512),coffee=(1024,420,512,341),till=(1024,761,384,256),tv=(1536,576,512,341),pie=(1536,917,256,256),cream=(1792,917,256,256),wreath=(1024,1017,384,384),labels=(0,1088,512,256),formica=(512,1088,512,256),postA=(0,1344,340,512),postB=(340,1344,340,512),open=(680,1408,384,256),ceil=(680,1664,384,384),wood=(1408,1344,640,640),seat=(1072,1700,320,320))
 def noise(w,h,beta,seed,ax=1,ay=1):
     n=512;r=np.random.default_rng(seed);fx=np.fft.fftfreq(n)*n*ax;fy=np.fft.fftfreq(n)*n*ay;k=np.hypot(fx[None],fy[:,None]);k[0,0]=1
     f=np.fft.ifft2(np.fft.fft2(r.standard_normal((n,n)))*k**-beta).real;o=(np.argsort(np.argsort(f.ravel())).reshape(n,n)/(n*n-1)*255).astype('uint8')
@@ -105,6 +105,12 @@ def vinyl():
     for x,y,q in((196,122,24),(392,372,20)): t.ell(x,y,q*1.25,q,c,1.6,n=15,j=.28);t.ell(x+2,y+2,q*.8,q*.6,(198,148,56),1.2,n=12,j=.25);t.ticks(0)
     for _ in range(40): x,y=t.r.random()*512,t.r.random()*512;a=t.r.uniform(0,6.28);t.path([(x,y),(x+math.cos(a)*14,y+math.sin(a)*14),(x+math.cos(a+.6)*26,y+math.sin(a+.6)*26)],1)
     t.dots(60,1.5);return t.i
+def seat():
+    t=D('seat',(152,46,40),27);t.wash((130,38,34),.62);t.wash((168,60,50),.88,1.5);c=(200,182,140)
+    for k,(a,l) in enumerate(((.4,150),(2.3,130),(3.9,150),(5.3,110))): t.crack(160+math.cos(a)*14,160+math.sin(a)*14,a,l,17-k%2*4,c)
+    t.ell(150,166,21,16,c,1.6,n=13,j=.28);t.ell(151,167,13,9,(198,148,56),1.2,n=11,j=.25)
+    for _ in range(16): x,y=t.r.random()*320,t.r.random()*320;a=t.r.uniform(0,6.28);t.path([(x,y),(x+math.cos(a)*14,y+math.sin(a)*14),(x+math.cos(a+.6)*26,y+math.sin(a+.6)*26)],1)
+    t.dots(24,1.5);return t.i
 def floor():
     t=D('floor',(190,182,152),8);q=128
     for j in range(4):
