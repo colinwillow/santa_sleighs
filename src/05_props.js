@@ -205,7 +205,7 @@ function solidAt(p) {
   if (typeof arnSolid === 'function' && arnSolid(p)) return true; /* (05y) the arena ball: rockets burst on it, grenades bounce off it */
   if (typeof conSolid === 'function' && conSolid(p)) return true; /* (05za) the Construct's loose cubes */
   if (craneAt(p)) return true; // (build 202) the crane's parts stop rockets / grenades (05c)
-  for (const b of STATIC) if (p.x > b.min.x && p.x < b.max.x && p.y > b.min.y && p.y < b.max.y && p.z > b.min.z && p.z < b.max.z) return true;
+  for (const b of sgAt(p.x, p.z)) if (p.x > b.min.x && p.x < b.max.x && p.y > b.min.y && p.y < b.max.y && p.z > b.min.z && p.z < b.max.z) return true;
   for (const b of barrels) if (b.alive && Math.hypot(p.x - b.pos.x, p.z - b.pos.z) < .5 && Math.abs(p.y - b.pos.y) < .6) { b.fuse = .001; return true; }
   return false;
 }
@@ -468,7 +468,7 @@ const SURFSND = { on: (() => { try { return localStorage.getItem('santa.surfsnd'
 const _sfRay = new THREE.Raycaster(), _sfO = new THREE.Vector3(), _sfD = new THREE.Vector3(0, -1, 0);
 function surfAt(x, y, z) {
   const cl = cellAt(x, y - .15, z); if (cl) { const m = cellSurf(cl); SURFSND.why = 'block'; return m === 'metal' || m === 'wood' || m === 'glass' ? m : 'concrete'; }
-  let best = null; for (const b of STATIC) if (x > b.min.x && x < b.max.x && z > b.min.z && z < b.max.z && Math.abs(b.max.y - y) < .3 && (!best || b.max.y > best.max.y)) best = b;
+  let best = null; for (const b of sgAt(x, z)) if (x > b.min.x && x < b.max.x && z > b.min.z && z < b.max.z && Math.abs(b.max.y - y) < .3 && (!best || b.max.y > best.max.y)) best = b;
   if (best) { SURFSND.why = best.surf ? 'tag' : 'box'; return best.surf || (best.sky || best.cz || best.pz ? 'metal' : 'concrete'); }
   if (y < .6 && SURFM.length) { _sfO.set(x, y + .5, z); _sfRay.set(_sfO, _sfD); _sfRay.far = 1.2; const live = SURFM.filter(m => m.parent); if (live.length !== SURFM.length) { SURFM.length = 0; SURFM.push(...live); }
     const h = _sfRay.intersectObjects(SURFM, false)[0]; if (h && h.object.userData.surf) { SURFSND.why = 'street'; return h.object.userData.surf; } }

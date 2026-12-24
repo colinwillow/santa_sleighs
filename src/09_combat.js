@@ -173,7 +173,7 @@ function crashFx(x, y, z, ux, uz, big) { const now = performance.now(); if (now 
 function crashSmashFoot(P, dt) { if (!CRASH.on || !(P.mel || P.swingT < SWING.dur || P.slideT > 0)) return; const hs = Math.hypot(P.vel.x, P.vel.z), m = crashMass(); if (hs * Math.sqrt(m) < CRASH.vSmash) return; const ux = P.vel.x / hs, uz = P.vel.z / hs, ahead = hs * dt + .6;
   const hx = P.pos.x + ux * ahead, hz = P.pos.z + uz * ahead; if (!solidAt(new THREE.Vector3(hx, P.pos.y + 1, hz))) return; const n = crashLine(P.pos.x + ux * .3, P.pos.y, P.pos.z + uz * .3, ux, uz, ahead + 1.2, P.vel.x, P.vel.z);
   if (n) { CRASH.smash++; crashFx(hx, P.pos.y, hz, ux, uz, true); const k = Math.max(.75, 1 - n * .008 / m); P.vel.x *= k; P.vel.z *= k; } }
-function crashStaticAt(x0, y0, z0, x1, y1, z1) { for (const b of STATIC) if (!b.jk && b.max.x > x0 && b.min.x < x1 && b.max.y > y0 && b.min.y < y1 && b.max.z > z0 && b.min.z < z1) return true; return false; }
+function crashStaticAt(x0, y0, z0, x1, y1, z1) { for (const b of sgBox(x0, z0, x1, z1)) if (!b.jk && b.max.x > x0 && b.min.x < x1 && b.max.y > y0 && b.min.y < y1 && b.max.z > z0 && b.min.z < z1) return true; return false; }
 setTimeout(() => { if (window.JAX) { window.JAX.CRASH = CRASH; CRASH.dbg = { cells, key, CELL }; } if (typeof perfRow !== 'function') return; const b = document.createElement('button'), l = () => b.textContent = 'CRASH INTO BUILDINGS: ' + (CRASH.on ? 'ON (over ' + CRASH.v + ' m/s a hit breaks a hole; a melee / slide over ' + CRASH.vSmash + ' smashes through: ' + CRASH.hits + ' hits, ' + CRASH.smash + ' smashes)' : 'OFF (a wall just stops her)'); l(); setInterval(l, 3000);
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); CRASH.on = !CRASH.on; l(); try { localStorage.setItem('santa.crash2', CRASH.on ? '1' : '0'); } catch (er) {} }); perfRow('PLAYER & MOVES', b); }, 0);
 function slamCarveEnd() { const t0 = performance.now(); if (SLB.sids.size) { collapse(new Set(SLB.sids)); SLB.sids.clear(); } SLB.colT = 0; SLB.endMs = performance.now() - t0; }
@@ -234,7 +234,7 @@ function pickHit(sweep) {
   n += voxMelee(c, SWING.radius + .25, gravDir(P.swingDir.clone()), 12); /* (build 252) the pick digs the voxel sandbox (02b) */
   for (const b of barrels) if (b.alive && b.fuse < 0 && Math.hypot(b.pos.x - c.x, b.pos.z - c.z) < .9) b.fuse = .5; // whack a barrel: run!
   for (const G of golems) if (G.alive && Math.hypot(G.pos.x - c.x, G.pos.z - c.z) < 1.2 && Math.abs(G.pos.y + .6 - c.y) < 1.2) { hurtGolem(G, 1, gravDir(P.swingDir.clone())); n++; }
-  let hard = false; for (const b of STATIC) if (c.x > b.min.x - .3 && c.x < b.max.x + .3 && c.y > b.min.y && c.y < b.max.y + .3 && c.z > b.min.z - .3 && c.z < b.max.z + .3) hard = true;
+  let hard = false; for (const b of sgBox(c.x - .3, c.z - .3, c.x + .3, c.z + .3)) if (c.x > b.min.x - .3 && c.x < b.max.x + .3 && c.y > b.min.y && c.y < b.max.y + .3 && c.z > b.min.z - .3 && c.z < b.max.z + .3) hard = true;
   if (n || hard) {
     for (let q = 0; q < 8; q++) puff(c, new THREE.Vector3(rand(-3, 3), rand(1, 4), rand(-3, 3)), rand(.15, .3), .1, .03, facH(0xffffd0), facH(0xffa040), true, 1, 1, -10);
     puff(c, new THREE.Vector3(0, .5, 0), .8, .3, 1, facH(0xbdb3a3), facH(0x8a8174), false, .6, 2);
@@ -1242,7 +1242,7 @@ for (const m of [laserCore, laserHalo, laserDot]) { m.visible = false; m.frustum
 const _gp = new THREE.Vector3(), _gd = new THREE.Vector3(), _lp = new THREE.Vector3();
 function laserTouch(p) { // the first thing a laser point is inside: blocks, solid boxes, golems, barrels, the ground (no side effects)
   if (p.y <= 0 || cellAt(p.x, p.y, p.z) || craneAt(p)) return true;
-  for (const b of STATIC) if (p.x > b.min.x && p.x < b.max.x && p.y > b.min.y && p.y < b.max.y && p.z > b.min.z && p.z < b.max.z) return true;
+  for (const b of sgAt(p.x, p.z)) if (p.x > b.min.x && p.x < b.max.x && p.y > b.min.y && p.y < b.max.y && p.z > b.min.z && p.z < b.max.z) return true;
   for (const G of golems) if (G.alive && Math.hypot(p.x - G.pos.x, p.z - G.pos.z) < (G.r || .5) && p.y > G.pos.y && p.y < G.pos.y + (G.h || 1.5)) return true;
   for (const b of barrels) if (b.alive && Math.hypot(p.x - b.pos.x, p.z - b.pos.z) < .45 && Math.abs(p.y - b.pos.y) < .6) return true;
   return false;
@@ -1388,7 +1388,7 @@ function wSolid(p) { const l = GF.local; GF.local = false; try {
   if (GF.orb) { for (const b of GF.orb.bodies) if (orbDist(b, p) < 0) return true; } /* (build 6xx) the orbit cubes: their real ROUNDED shape (their STATIC boxes are skipped below) */
   else if (GF.kind === 'cube') { const c = GF.cube.c, h = GF.cube.h; if (Math.abs(p.x - c.x) < h && Math.abs(p.y - c.y) < h && Math.abs(p.z - c.z) < h) return true; }
   if ((GF.kind === 'flat' || (GF.orb && GF.orb.own === 'world')) && p.y <= 0 && !ugAir(p.x, p.y, p.z)) return true; if (cellAt(p.x, p.y, p.z)) return true;
-  for (const b of STATIC) if (!(GF.orb && b.czI !== undefined) && p.x > b.min.x && p.x < b.max.x && p.y > b.min.y && p.y < b.max.y && p.z > b.min.z && p.z < b.max.z) return true; return false; } finally { GF.local = l; } }
+  for (const b of sgAt(p.x, p.z)) if (!(GF.orb && b.czI !== undefined) && p.x > b.min.x && p.x < b.max.x && p.y > b.min.y && p.y < b.max.y && p.z > b.min.z && p.z < b.max.z) return true; return false; } finally { GF.local = l; } }
 const _ls = new THREE.Vector3();
 function losClear(a, b) { const d = a.distanceTo(b) - ASSIST.near; for (let t = .3; t < d; t += ASSIST.step) { _ls.copy(b).sub(a).normalize().multiplyScalar(t).add(a); if (wSolid(_ls)) return false; } return true; }
 function rayHitD(a, dir, maxD) { for (let t = .3; t < maxD; t += ASSIST.step) { _ls.copy(a).addScaledVector(dir, t); if (wSolid(_ls)) return t; } return Infinity; }
@@ -2607,7 +2607,7 @@ function bhnWP(o, out) { if (!BHN.on || !BHN.inUB) return o.getWorldPosition(out
 function bhnNear(p, v, dt) { const k = BHN.pad, ex = p.x + v.x * dt, ey = p.y + v.y * dt, ez = p.z + v.z * dt;
   const x0 = Math.min(p.x, ex) - k, x1 = Math.max(p.x, ex) + k, y0 = Math.min(p.y, ey) - k, y1 = Math.max(p.y, ey) + k, z0 = Math.min(p.z, ez) - k, z1 = Math.max(p.z, ez) + k;
   const A = BHN.A, B = BHN.B, C = BHN.C; A.length = B.length = C.length = 0;
-  for (const b of STATIC) if (b.max.x > x0 && b.min.x < x1 && b.max.y > y0 && b.min.y < y1 && b.max.z > z0 && b.min.z < z1) A.push(b);
+  for (const b of sgBox(x0, z0, x1, z1)) if (b.max.x > x0 && b.min.x < x1 && b.max.y > y0 && b.min.y < y1 && b.max.z > z0 && b.min.z < z1) A.push(b);
   for (const G of golems) { const q = G.pos; if (q && q.x > x0 - 2 && q.x < x1 + 2 && q.z > z0 - 2 && q.z < z1 + 2 && q.y < y1 + 2 && q.y + (G.h || 1.6) + 2 > y0) B.push(G); }
   for (const b of barrels) { const q = b.pos; if (q && q.x > x0 && q.x < x1 && q.z > z0 && q.z < z1 && q.y < y1 + 1 && q.y > y0 - 1) C.push(b); }
   const D = BHN.D; D.length = 0; for (const R of PROPS) { const b = R.st; if (R.alive && b.max.x > x0 && b.min.x < x1 && b.max.y > y0 && b.min.y < y1 && b.max.z > z0 && b.min.z < z1) D.push(R); }

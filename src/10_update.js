@@ -1946,14 +1946,14 @@ setTimeout(() => { const b = document.createElement('button'); SMC.btn = b; cons
 // a destruction move is on (the camera must not come in for the wall she is breaking)
 const smcBreaking = P => P.slideT > 0 || !!P.slam || (P.slamAfter || 0) > 0 || !!P.mel || P.rollT > 0 || !!P.bd || !!P.jd;
 // is this point inside a solid (a wide STATIC box or a block cell)?
-function smcSolid(x, y, z) { for (const b of STATIC) { const mn = b.min, mx = b.max; if (!mn || (mx.x - mn.x < SMC.thin && mx.z - mn.z < SMC.thin)) continue; if (x > mn.x && x < mx.x && y > mn.y && y < mx.y && z > mn.z && z < mx.z) return true; }
+function smcSolid(x, y, z) { for (const b of sgAt(x, z)) { const mn = b.min, mx = b.max; if (!mn || (mx.x - mn.x < SMC.thin && mx.z - mn.z < SMC.thin)) continue; if (x > mn.x && x < mx.x && y > mn.y && y < mx.y && z > mn.z && z < mx.z) return true; }
   return cells.size > 0 && cells.has(key(Math.floor(x / CELL), Math.floor(y / CELL), Math.floor(z / CELL))); }
 // genuinely INSIDE: a ceiling within 4 m over her head and >= 3 of 4 sides closed within 5 m
 function smcEnclosed(px, py, pz) { if (smcSolid(px, py, pz) || !(smcCast(px, py, pz, 0, 1, 0, .2, 4, 0) < 4)) return false; /* inside the wall itself (smashing through it) is not 'inside a room' */ let n = 0;
   for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (smcCast(px, py, pz, dx, 0, dz, .3, 5, 0) < 5) n++; return n >= 3; }
 // the first hit along pivot + dir * t (t in [t0, t1]) against the block grid (a .2 m march) and the wide STATIC boxes (slab test, grown by r); Infinity if none
-function smcCast(px, py, pz, dx, dy, dz, t0, t1, r) { let best = Infinity;
-  for (const b of STATIC) { const mn = b.min, mx = b.max; if (!mn || (mx.x - mn.x < SMC.thin && mx.z - mn.z < SMC.thin)) continue; /* thin: faded, not a pull-in */
+function smcCast(px, py, pz, dx, dy, dz, t0, t1, r) { let best = Infinity; const ex = px + dx * t1, ez = pz + dz * t1;
+  for (const b of sgBox(Math.min(px, ex) - r, Math.min(pz, ez) - r, Math.max(px, ex) + r, Math.max(pz, ez) + r)) { const mn = b.min, mx = b.max; if (!mn || (mx.x - mn.x < SMC.thin && mx.z - mn.z < SMC.thin)) continue; /* thin: faded, not a pull-in */
     let lo = t0, hi = Math.min(t1, best), ok = true;
     for (const [o, d, a, c] of [[px, dx, mn.x - r, mx.x + r], [py, dy, mn.y - r, mx.y + r], [pz, dz, mn.z - r, mx.z + r]]) {
       if (Math.abs(d) < 1e-6) { if (o < a || o > c) { ok = false; break; } continue; }
