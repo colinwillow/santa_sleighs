@@ -22,3 +22,15 @@ setTimeout(() => { if (window.JAX) window.JAX.xfx = Object.assign(XFX, { mel: f 
     /* the war sleigh's own turrets shoot in his name: their rounds hurt as before, but his hit marker and its sound are for what HE hits */
     if (typeof wsTurrets === 'function') wsTurrets = (f => function () { const n = bullets.length, r = f.apply(this, arguments); for (const U of bullets.slice(n)) U.tur = 1; return r; })(wsTurrets);
     if (typeof onHit === 'function') onHit = (f => function (T, dmg, dir, kind, at, o) { const a = arguments; if (o && o.mine && !o.killed && at && T.type === 'enemy' && bullets.some(U => U.tur && U.m.position.distanceToSquared(at) < 9)) return; return sfxFrom(null, () => f.apply(this, a)); })(onHit); }, 0), 0); }
+
+// ================================================================ THE WINTER WIND: one recorded wind (audio/loop_wind, a real storm, CC0), very quiet, over the volume slider like every sound (OUT).
+// It steps back while there is fighting and is silent in the menus. The file is 33 s of a 32 s loop: the loop points lie inside it, so no seam and no encoder silence.
+const WINDS = { on: (() => { try { return localStorage.getItem('santa.wind') !== '0'; } catch (e) { return true; } })(), vol: .26, duck: .3, slow: 2.5, fast: .25, start: .3, period: 32, v: null, fightT: -99 };
+try { SNDS.loop_wind = ['loop_wind']; } catch (e) {}
+function windTick() { if (!AC || !WINDS.on && !WINDS.v) return; const t = AC.currentTime, W = WINDS, out = OUT(); if (W.v && W.v.out !== out) { try { W.v.src.stop(); } catch (e) {} W.v = null; }
+  if (!W.v) { if (selecting || sndLoadHold()) return; if (!W.asked) { W.asked = 1; sndFetch('loop_wind').then(r => r.arrayBuffer()).then(b => { SNDRAW.loop_wind = b; }).catch(() => {}); return; }
+    const g = AC.createGain(); g.gain.value = 0; const src = sndLoop('loop_wind', g); if (!src) return; src.loopStart = W.start; src.loopEnd = W.start + W.period; g.connect(out); W.v = { src, g, out }; }
+  if (input.firing || player.mel || player.hitT > 0 || AG.live > 5) W.fightT = t; const fight = t - W.fightT < 1.5; W.v.g.gain.setTargetAtTime(!W.on || selecting ? 0 : W.vol * (fight ? W.duck : 1), t, fight ? W.fast : W.slow); }
+setInterval(() => { try { windTick(); } catch (e) { if (!WINDS.err) { WINDS.err = 1; console.warn('[wind]', e); } } }, 200);
+setTimeout(() => { if (typeof perfRow !== 'function') return; const b = document.createElement('button'), l = () => b.textContent = 'WINTER WIND: ' + (WINDS.on ? 'ON' : 'OFF'); l(); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); WINDS.on = !WINDS.on; try { localStorage.setItem('santa.wind', WINDS.on ? '1' : '0'); } catch (er) {} l(); }); perfRow('AUDIO', b); }, 0);
+setTimeout(() => { if (window.JAX) window.JAX.wind = WINDS; }, 0);
