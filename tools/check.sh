@@ -17,5 +17,6 @@ console.log("parts match (" + a.length + ")");'
 # (1577) `bash tools/check.sh --full`: + every sandbox booted headless to play, no page errors (tools/sbcheck.mjs, ~10 min) -- his BUILD 1417 manholes TDZ flood
 # (1964) `bash tools/check.sh --boot`: the MAIN GAME booted headless to play, failing at the first page error (a top-level throw: 1960's TDZ typeof killed his boot
 # while the syntax gate passed). ~1-3 min. Run it before pushing anything that runs code at module scope.
-if [ "$1" = "--boot" ]; then node tools/sbcheck.mjs city; fi
+# ... then what a frame costs, with a limit taken from build 228 (tools/perf.mjs, ~2 min more). NOPERF=1 leaves it out
+if [ "$1" = "--boot" ]; then node tools/sbcheck.mjs city; [ -n "${NOPERF:-}" ] || node tools/perf.mjs . "" --limit; fi
 if [ "$1" = "--full" ]; then node tools/sbcheck.mjs city,sewer,tunnel,arena; fi
