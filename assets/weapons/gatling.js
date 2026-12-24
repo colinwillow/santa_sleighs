@@ -71,6 +71,6 @@ export function gatling(P) {
       reload: { time: 1.5, move(k, p) { const d = hump(k, .06, .3, .42, .62); p.tin.position.y = -.34 * d; p.tin.position.x = -.16 * d; p.tin.rotation.z = .35 * hump(k, .06, .34, .4, .6); p.body.rotation.z = -.12 * hump(k, 0, .12, .66, .85) + .05 * hump(k, .6, .64, .66, .8); p.wheel.rotation.z = turn * 1.7 - 6.2832 * out3(at(k, .72, .98)); } },
     },
     step(dt, t, p, st) { once(st, 'reload'); const on = st.fire.to && st.stow.k === 0 ? 1 : 0; v += (on - v) * (1 - Math.exp(-(on ? 5 : 1.6) * dt)); if (v < .002) v = 0; turn += v * 17 * dt; stitch += v * 17 * 6 / 6.2832 * dt; const f = stitch % 1, hot = on && v > .7 ? 1 : 0, kick = hot * (1 - f) ** 2;
-      p.spin.rotation.z = turn; if (!st.reload.k) p.wheel.rotation.z = turn * 1.7; p.needle.position.y = .045 * Math.cos(f * 6.2832) * (v > .05 ? 1 : 0); p.belt.position.y = .055 * (hot ? out3(c01(f * 1.6)) : 0) * 1; p.body.position.z = -.035 * kick; if (!st.reload.k) { p.body.rotation.z = Math.sin(t * 61) * .008 * v; p.tin.rotation.z = Math.sin(t * 47) * .012 * v; } p.head.rotation.x = Math.sin(t * 73) * .01 * v; },
+      p.spin.rotation.z = turn; if (!st.reload.k) p.wheel.rotation.z = turn * 1.7; p.needle.position.y = .045 * Math.cos(f * 6.2832) * (v > .05 ? 1 : 0); p.belt.position.y = .055 * (hot ? out3(c01(f * 1.6)) : 0) * 1; p.body.position.z = -.05 * kick; if (!st.reload.k) { p.body.rotation.z = Math.sin(t * 61) * .016 * v; p.tin.rotation.z = Math.sin(t * 47) * .012 * v; } p.head.rotation.x = Math.sin(t * 73) * .01 * v; },
   };
 }

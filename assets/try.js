@@ -2,7 +2,7 @@
 // &at=x,z,yaw puts it somewhere else, &opt={"broken":1} makes it differently.
 import * as T from 'three';
 import { bakeShadow, U } from '../pieces/corner/look.js';
-import { make, place } from './kit.js';
+import { make, place, among } from './kit.js';
 export const REACH = 1.5;
 export async function tryout(S, r, cam, H, q) {
   const A = await make(q.get('try'), null, JSON.parse(q.get('opt') || '{}')), P = H.P, box = new T.Box3(), k = new T.Box3();
@@ -10,10 +10,11 @@ export async function tryout(S, r, cam, H, q) {
   const d = Math.max(box.max.z, box.max.x, .3), at = q.has('at') ? q.get('at').split(',').map(Number) : [-1.9 - Math.min(.5, d * .3), -12.2, .85];
   // Santa starts a few steps in front of it, whatever its size
   { const y = at[2] || 0, f = d + 1.5, g = Math.min(2.5, Math.max(box.max.x, 0) + .7); P.pos.set(Math.min(1.8, at[0] + Math.sin(y) * f + Math.cos(y) * g), 0, Math.min(-1, at[1] + Math.cos(y) * f - Math.sin(y) * g)); P.y = P.pos.y = S.ground(P.pos.x, P.pos.z); P.yaw = Math.atan2(at[0] - P.pos.x, at[1] - P.pos.z); H.C.face(y - .45); H.C.snap(P); }
+  if (A.item.tags?.some(t => ['building', 'house', 'room'].includes(t)) || A.see) clear(S, box, at);
   place(S, A, at[0], at[1], at[2] || 0);
   const rt = new T.WebGLRenderTarget(2048, 2048, { format: T.RedFormat, depthTexture: Object.assign(new T.DepthTexture(2048, 2048, T.UnsignedIntType), { compareFunction: T.LessEqualCompare, minFilter: T.LinearFilter, magFilter: T.LinearFilter }), minFilter: T.NearestFilter, magFilter: T.NearestFilter });
   // the street's shadow again, with it; Santa brings his own
-  const bake = () => { const v = H.B.root.visible, old = U.uSs.value; H.B.root.visible = false; U.rt = rt; U.uSh.value = null; S.scene.updateMatrixWorld(true); bakeShadow(r, S.scene); H.B.root.visible = v; U.uSs.value = old; }; bake();
+  const bake = () => { if (S.indoors) return; const v = H.B.root.visible, old = U.uSs.value; H.B.root.visible = false; U.rt = rt; U.uSh.value = null; S.scene.updateMatrixWorld(true); bakeShadow(r, S.scene); H.B.root.visible = v; U.uSs.value = old; }; bake();
   const inv = new T.Matrix4(), p = new T.Vector3(), names = Object.keys(A.acts), ray = new T.Raycaster(), hit = new T.Vector3(); let n = 0, was = false, wait = 0, t = 0, down = null, skip = false;
   const near = () => { p.copy(P.pos).applyMatrix4(inv.copy(A.root.matrixWorld).invert()); return Math.hypot(Math.max(box.min.x - p.x, p.x - box.max.x, 0), Math.max(box.min.z - p.z, p.z - box.max.z, 0)) < REACH; };
   // one action goes on and off; more than one: each tap switches the next
@@ -22,5 +23,16 @@ export async function tryout(S, r, cam, H, q) {
   addEventListener('pointerup', e => { if (!down || down.id !== e.pointerId || e.timeStamp - down.t > 260 || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 14 || !near()) return; ray.setFromCamera(new T.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), cam); ray.ray.applyMatrix4(inv); if (ray.ray.intersectBox(k.copy(box).expandByScalar(.15), hit)) { use(); skip = true; } }, true);
   addEventListener('keydown', e => { if (e.code === 'KeyE' && !e.repeat && near()) use(); });
   // before Santa's step: a tap on it is not a jump
-  return window.TRY = { A, use, near, bake, step(dt) { if (skip) H.I.jump = skip = false; t += dt; A.step(dt, t); wait -= dt; if ((A.moving && wait <= 0) || (was && !A.moving)) { bake(); wait = .12; } was = A.moving; } };
+  return window.TRY = { A, use, near, bake, step(dt) { if (skip) H.I.jump = skip = false; t += dt; among(S, [A], P, cam.position, dt); A.step(dt, t); wait -= dt; if ((A.moving && wait <= 0) || (was && !A.moving)) { bake(); wait = .12; } was = A.moving; } };
+}
+
+// makes room for a whole building: what the street has inside its footprint is taken out for good (only for this try-out), a thing it only touches goes altogether, and the ground in there is level
+function clear(S, box, [ax, az, yaw = 0]) {
+  const c = Math.cos(yaw), n = Math.sin(yaw), base = S.ground(ax, az), inside = (x, z, g = 0) => { const dx = x - ax, dz = z - az, u = c * dx - n * dz, w = n * dx + c * dz; return u > box.min.x - g && u < box.max.x + g && w > box.min.z - g && w < box.max.z + g; };
+  const R = s => s.r ?? Math.hypot(s.hx, s.hz), gone = S.solids.filter(s => s.n !== 'edge' && inside(s.x, s.z, Math.min(R(s), 1.2))), small = gone.filter(s => R(s) < 3.2), out = (x, y, z) => inside(x, z) || small.some(s => { if (y > s.y1 + .5) return false; const dx = x - s.x, dz = z - s.z; if (s.r != null) return Math.hypot(dx, dz) < s.r + .3; const C = Math.cos(s.yaw || 0), N = Math.sin(s.yaw || 0); return Math.abs(C * dx - N * dz) < s.hx + .3 && Math.abs(N * dx + C * dz) < s.hz + .3; });
+  for (const s of gone) S.solids.splice(S.solids.indexOf(s), 1); if (gone.some(s => s.n === 'snowman')) { S.man.visible = false; S.man.clear(); }
+  const g0 = S.ground; S.ground = (x, z) => inside(x, z) ? Math.min(base, g0(x, z)) : g0(x, z); S.scene.updateMatrixWorld(true);
+  S.scene.traverse(m => { if (!m.isMesh || m === S.road || m.renderOrder === 3) return; const G = m.geometry, a = G.attributes, e = m.matrixWorld.elements, moved = e[12] || e[13] || e[14] || e[0] !== 1; if (moved) return;
+    if (a.aA) { const A = a.aA.array, B = a.aB.array; for (let i = 0; i < A.length; i += 4) if (out((A[i] + B[i]) / 2, (A[i + 1] + B[i + 1]) / 2, (A[i + 2] + B[i + 2]) / 2)) { B[i] = A[i] = 0; B[i + 1] = A[i + 1] = -99; B[i + 2] = A[i + 2] = 0; } a.aA.needsUpdate = a.aB.needsUpdate = true; }
+    else if (a.position && !G.index) { const p = a.position.array; for (let i = 0; i < p.length; i += 9) if (out((p[i] + p[i + 3] + p[i + 6]) / 3, (p[i + 1] + p[i + 4] + p[i + 7]) / 3, (p[i + 2] + p[i + 5] + p[i + 8]) / 3)) p.fill(-99, i, i + 9); a.position.needsUpdate = true; } });
 }
