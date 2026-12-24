@@ -31,13 +31,30 @@ export class Bulbs {
     const B = this.B, S = B.solid, a = S.p.length / 3, c = i % 2 ? 0xc8432f : 0xf5b335;
     B.push(x, y, z, i * 1.7, 0, tilt, s); B.push(0, -.17, 0); const g = new T.LatheGeometry([[0, -.215], [.055, -.165], [.092, -.04], [.085, .05], [.042, .115]].map(p => new T.Vector2(...p)), seg); B.add(g, { c, e: 2, hull: 1, ink: 0 });
     if (seg > 5) B.add(new T.PlaneGeometry(.018, .08).rotateZ(.14).translate(.015, .01, .09), { c: i % 2 ? 0xf3a184 : 0xfff2b8, e: 1, ink: 0 }); const b = S.p.length / 3;
-    B.add(new T.CylinderGeometry(.036, .045, .085, seg, 1).translate(0, .14, 0), { c: 0x2c3a33, hull: seg > 5 ? 1 : 0, ink: 0 }); B.pop(); B.pop(); this.at.push({ a, b, on: 1, first: on }); return this;
+    B.add(new T.CylinderGeometry(.036, .045, .085, seg, 1).translate(0, .14, 0), { c: 0x2c3a33, hull: seg > 5 ? 1 : 0, ink: 0 }); B.pop(); B.pop(); const q = { a, b, on: 1, first: on }; this.at.push(q); if (!on) { q.c = S.c.slice(a * 4, b * 4); q.k = S.k.slice(a * 4, b * 4); this.paint(q, S.c, S.k, 0); } return this;
   }
-  set(parts, i, on) { const q = this.at[i]; if (!q || q.on === +on) return; q.on = +on; const g = parts[this.name].children[0].geometry, K = g.attributes.aK, C = g.attributes.color; q.c ||= C.array.slice(q.a * 4, q.b * 4); q.k ||= K.array.slice(q.a * 4, q.b * 4);
-    for (let j = q.a; j < q.b; j++) { const o = (j - q.a) * 4; for (let n = 0; n < 3; n++) C.array[j * 4 + n] = on ? q.c[o + n] : q.c[o + n] * .42 + 14; K.array[j * 4 + 1] = on ? q.k[o + 1] : 0; } K.needsUpdate = C.needsUpdate = true; }
-  start(parts) { this.at.forEach((q, i) => q.first || this.set(parts, i, 0)); }
+  paint(q, C, K, on) { q.on = on; for (let j = q.a; j < q.b; j++) { const o = (j - q.a) * 4; for (let n = 0; n < 3; n++) C[j * 4 + n] = on ? q.c[o + n] : q.c[o + n] * .42 + 14 | 0; K[j * 4 + 1] = on ? q.k[o + 1] : 0; } }
+  set(parts, i, on) { const q = this.at[i], g = parts[this.name].children[0]?.geometry; if (!q || !g || q.on === +on) return; const K = g.attributes.aK, C = g.attributes.color; q.c ||= C.array.slice(q.a * 4, q.b * 4); q.k ||= K.array.slice(q.a * 4, q.b * 4); this.paint(q, C.array, K.array, +on); K.needsUpdate = C.needsUpdate = true; }
+  // from outside: thing.parts.<name>.userData.set(i, on), .n = how many
+  start(parts) { Object.assign(parts[this.name].userData, { set: (i, on) => this.set(parts, i, on), n: this.at.length }); }
 }
 // a skirt of snow on the ground round a foot
 export function foot(B, rx, rz, h, seed = 1, seg = 12) { const R = rnd(seed), a = R() * 6, p = [[0, h, 0]], id = [], n = 3; for (let j = 1; j <= n; j++) for (let i = 0; i < seg; i++) { const u = i / seg * TAU, k = j / n, w = 1 + (j === n ? .17 : .06) * Math.sin(u * 3 + a) + (j === n ? .1 : .04) * Math.sin(u * 7 + a * 2); p.push([Math.cos(u) * rx * k * w, h * (1 - k ** 2.2) * (1 + .18 * Math.sin(u * 4 + a + j)) - (j === n ? .012 : 0), Math.sin(u) * rz * k * w]); }
   for (let j = 0; j < n; j++) for (let i = 0; i < seg; i++) { const q = (i + 1) % seg, a = j ? 1 + (j - 1) * seg + i : 0, b = j ? 1 + (j - 1) * seg + q : 0, c = 1 + j * seg + i, d = 1 + j * seg + q; if (j) id.push(a, b, c); id.push(b, d, c); }
   return B.add(geo(p, id), { c: SNOW, snow: 1, ink: 0, gloss: .7 }); }
+
+// snow lying along the top of a limb (same points and radii)
+export function onLimb(S, pts, rad, k = .85, h = .5) { const p = [], id = [], n = pts.length; for (let i = 0; i < n; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], dx = b[0] - a[0], dz = b[2] - a[2], q = Math.hypot(dx, dz) || 1, r = rad[i], e = i === 0 || i === n - 1 ? .25 : 1, w = r * k * (i % 2 ? 1 : .72) * e, sx = -dz / q * w, sz = dx / q * w, [x, y, z] = pts[i]; p.push([x + sx, y + r * .55, z + sz], [x, y + r * (1 + h * e), z], [x - sx, y + r * .55, z - sz]); }
+  for (let i = 0; i < n - 1; i++) for (let j = 0; j < 2; j++) { const a = i * 3 + j, b = a + 3; id.push(a, b, a + 1, a + 1, b, b + 1); } return S.add(geo(p, id), { c: SNOW, snow: 1, ink: 0, gloss: 1 }); }
+
+// clods that come down when something is shaken: hidden until fall(k, parts) runs, k 0..1
+export function clods(P, list, R, y0 = 0) { const C = P.part('clods', { mat: 'snow' }), a = []; list.forEach(([x, y, z, r], i) => { const n = C.solid.p.length / 3; C.lump(x, y, z, r * 1.2, r * .8, r, 70 + i, 6); a.push([n, C.solid.p.length / 3, y, R() * .3]); });
+  let own; return (k, p) => { const g = p.clods; if (!g.children[0]) { g.visible = false; return; } const m = g.children[0].geometry.attributes.position; own ||= m.array.slice(); g.visible = k > .01 && k < 1; for (const [i, j, y, d] of a) { const q = clamp((k - d) / .6), h = q * q * (y - y0), s = q >= 1 ? .001 : 1; for (let n = i; n < j; n++) { m.array[n * 3] = own[n * 3]; m.array[n * 3 + 1] = s === 1 ? own[n * 3 + 1] - h : y0 - .3; } } m.needsUpdate = true; }; }
+// one soft thing in several poses: draw(B, pose) must make the same pieces every time. Returns blend(parts, k), k = 0 .. poses - 1; flat = lowest y anything may have
+export function posed(P, name, draw, poses, o = {}) {
+  const main = P.part(name, o), all = poses.map((q, i) => { const B = i ? new main.constructor() : main; draw(B, q); const low = (a, s) => { for (let j = 1; j < a.length; j += s) { const l = .02 + (Math.sin(a[j - 1] * 9) + 1) * .008; if (a[j] < l) a[j] = l - (l - a[j]) * .02; } }; low(B.solid.p, 3); low(B.hull.p, 3); low(B.L.a, 4); low(B.L.b, 4);
+    return { p: new Float32Array(B.solid.p), n: new Int8Array(B.solid.n.map(x => Math.round(x * 127))), h: new Float32Array(B.hull.p), m: new Int8Array(B.hull.n), a: new Float32Array(B.L.a), b: new Float32Array(B.L.b) }; });
+  for (const q of all) for (const k in q) if (q[k].length !== all[0][k].length) throw new Error(`${name}: poses differ in ${k}`);
+  let was = -1; return (parts, k) => { if (k === was || !parts[name].children.length) return; was = k; const i = Math.min(all.length - 2, k | 0), f = k - i, A = all[i], Z = all[i + 1], ms = parts[name].children; const mix = (at, u, v) => { const d = at.array; for (let j = 0; j < d.length; j++) d[j] = u[j] + (v[j] - u[j]) * f; at.needsUpdate = true; };
+    for (const m of ms) { const g = m.geometry.attributes; m.frustumCulled = false; if (g.aA) { mix(g.aA, A.a, Z.a); mix(g.aB, A.b, Z.b); } else if (g.aK) { mix(g.position, A.p, Z.p); mix(g.normal, A.n, Z.n); } else { mix(g.position, A.h, Z.h); mix(g.normal, A.m, Z.m); } } };
+}
