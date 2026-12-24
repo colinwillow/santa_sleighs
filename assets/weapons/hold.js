@@ -38,7 +38,7 @@ const spear = (z, y, x) => ({ first: 'second', at: [x, y, z], rot: [1.5, 0, 0], 
 HOLD.star.fire = { time: .6, hit: .42, keys: [[.25, { at: [-.6, 1.32, -.02], rot: [-.4, 0, 0], twist: -.3 }], [.45, { at: [-.4, 1.2, .5], rot: [.1, 0, 0], twist: -.45 }], [.62, { at: [-.3, 1.0, .48], rot: [.3, 0, 0], twist: -.45 }]] };
 HOLD.icicle = { ...HOLD.hook, s: .95, rot: [-.3, -.35, .95], fire: { time: .9, hit: .36, keys: [[.3, { ...spear(-.12, 1.42, -.56), twist: -.0 }], [.46, { ...spear(.34, 1.34, -.46), twist: -.5 }], [.62, { ...spear(.36, 1.2, -.44), rot: [1.7, 0, 0], twist: -.55 }]] } };
 HOLD.bell = { ...HOLD.hook, s: .85, rot: [-.35, -.35, .9], fire: { time: .95, hit: .3, keys: smash  } };
-HOLD.milk = HOLD.milk_sour = { s: .72, at: [-.53, .98, .22], rot: [-.15, 0, .1], twist: .1, right: ['grip', [0, 1, 0], [.4, 0, 1]], elbowR: [-.5, -1, -.1], fire: { ...HOLD.star.fire, gone: .46, keys: HOLD.star.fire.keys.map(([u, k]) => [u, { ...k, at: [k.at[0] + .05, k.at[1] - .05, k.at[2]] }]) } };
+HOLD.milk = HOLD.milk_sour = { s: 1, at: [-.7, 1.1, .22], rot: [-.1, 0, -.16], twist: .1, right: ['grip', [0, 1, 0], [.4, 0, 1]], elbowR: [-.5, -1, -.1], fire: { ...HOLD.star.fire, gone: .46, keys: HOLD.star.fire.keys.map(([u, k]) => [u, { ...k, at: [k.at[0] + .05, k.at[1] - .05, k.at[2]] }]) } };
 // again = the moment there is a new one in his hand, from behind his back
 export const MORE = { time: 1.15, hit: 0, gone: .3, again: .62, keys: [[.15, { at: [-.6, 1.34, -.04], rot: [-.5, 0, 0], twist: -.3 }], [.3, { at: [-.42, 1.18, .48], rot: [.2, 0, 0], twist: -.5 }], [.4, { at: [-.32, .98, .46], rot: [.4, 0, 0], twist: -.5 }], [.62, { at: [-.52, .74, -.1], rot: [.5, 0, .2], twist: .3 }]] };
 // carried before the belly, flat hands on both sides
