@@ -5,7 +5,8 @@ import { INK, RIM, rnd } from '../../pieces/corner/build.js';
 import { PL, CH, around, plane, sweep, ribs, pane, fill, lid, blanket, turned, icicles, pt, skin } from './geo.js';
 import { sign, dying, BAD } from './sign.js';
 export const HX = 6.5, HZ = 3.1, R = 1.6, FY = .55, DX = -1.5, CEIL = 3.25, WAY = around(HX, HZ, R), SX = s => s - (HX - R);
-const Q = R * Math.PI / 2, F0 = -Q, F1 = 2 * (HX - R) + Q, E1 = F1 + 2 * (HZ - R), B1 = E1 + 2 * Q + 2 * (HX - R), DS = DX + HX - R, W0 = 1.55, W1 = 2.98, TOP = 3.55, UPY = .47;
+export const DS = DX + HX - R;
+const Q = R * Math.PI / 2, F0 = -Q, F1 = 2 * (HX - R) + Q, E1 = F1 + 2 * (HZ - R), B1 = E1 + 2 * Q + 2 * (HX - R), W0 = 1.55, W1 = 2.98, TOP = 3.55, UPY = .47;
 export const BACK = E1 + Q; // where the straight back wall begins (at its right hand end, x = +4.9)
 export const BX = 4.2, BS = BACK + (HX - R) - BX;
 const RED = 0xffffff, dull = { c: CH.steel, t: 'metal' };

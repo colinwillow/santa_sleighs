@@ -9,6 +9,9 @@ import { lights } from './lights.js';
 import { shop } from './shop.js';
 import { garage } from './garage.js';
 import { hall } from './hall.js';
+import { toyshop } from './toyshop.js';
+import { cinema } from './cinema.js';
+import { halfbuilt } from './halfbuilt.js';
 export default {
   title: 'Houses', plates: 'plates.webp',
   items: [
@@ -39,5 +42,14 @@ export default {
     { id: 'hall', name: 'Church hall with the wrong clock', tags: ['house', 'opens', 'bell rings'], size: [8, 11, 10], build: hall },
     { id: 'hall_night', name: 'Church hall with the wrong clock, shut', tags: ['house'], size: [8, 11, 10], build: (P, o) => hall(P, { lights: false, wall: WALLS.sage, seed: 23, snow: 1.3, ...o }) },
     { id: 'hall_far', name: 'Church hall with the wrong clock, far away', tags: ['house', 'far'], size: [8, 11, 10], build: (P, o) => hall(P, { far: true, ...o }) },
+    { id: 'toyshop', name: 'Toy repair shop', tags: ['house', 'opens', 'key winds it up', 'figure on the hour', 'chimney Santa fits'], size: [9, 10, 8], build: toyshop },
+    { id: 'toyshop_night', name: 'Toy repair shop, run down', tags: ['house'], size: [9, 10, 8], build: (P, o) => toyshop(P, { lights: false, wall: WALLS.sage, seed: 27, snow: 1.35, ...o }) },
+    { id: 'toyshop_far', name: 'Toy repair shop, far away', tags: ['house', 'far'], size: [9, 10, 8], build: (P, o) => toyshop(P, { far: true, ...o }) },
+    { id: 'cinema', name: 'Closed cinema with the broken sign', tags: ['house', 'opens', 'sign blows its fuses', 'doll in the ticket box'], size: [9, 9.6, 9], build: cinema },
+    { id: 'cinema_night', name: 'Closed cinema with the broken sign, dark', tags: ['house'], size: [9, 9.6, 9], build: (P, o) => cinema(P, { lights: false, wall: WALLS.clay, seed: 33, snow: 1.3, ...o }) },
+    { id: 'cinema_far', name: 'Closed cinema with the broken sign, far away', tags: ['house', 'far'], size: [9, 9.6, 9], build: (P, o) => cinema(P, { far: true, ...o }) },
+    { id: 'halfbuilt', name: 'House nobody finished', tags: ['house', 'walk in', 'climb', 'tarpaulin comes off'], size: [8, 8.2, 8], build: halfbuilt },
+    { id: 'halfbuilt_night', name: 'House nobody finished, dark', tags: ['house'], size: [8, 8.2, 8], build: (P, o) => halfbuilt(P, { lights: false, seed: 37, snow: 1.3, ...o }) },
+    { id: 'halfbuilt_far', name: 'House nobody finished, far away', tags: ['house', 'far'], size: [8, 8.2, 8], build: (P, o) => halfbuilt(P, { far: true, ...o }) },
   ],
 };

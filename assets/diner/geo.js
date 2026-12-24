@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { rnd } from '../../pieces/corner/build.js';
 // picture slots in plates.webp (plates.py)
-export const PL = { enamel: [0, 0, 1024, 256], inside: [0, 256, 1024, 320], menu: [1024, 0, 640, 420], juke: [1664, 0, 384, 576], vinyl: [0, 576, 512, 512], floor: [512, 576, 512, 512], coffee: [1024, 420, 512, 341], till: [1024, 761, 384, 256], tv: [1536, 576, 512, 341], pie: [1536, 917, 256, 256], cream: [1792, 917, 256, 256], wreath: [1024, 1017, 384, 384], labels: [0, 1088, 512, 256], formica: [512, 1088, 512, 256], postA: [0, 1344, 340, 512], postB: [340, 1344, 340, 512], open: [680, 1408, 384, 256], ceil: [680, 1664, 384, 384], wood: [1408, 1344, 640, 640], seat: [1072, 1700, 320, 320], wc: [1068, 1404, 336, 288], slips: [0, 1860, 340, 184] };
+export const PL = { enamel: [0, 0, 1024, 256], inside: [0, 256, 1024, 320], menu: [1024, 0, 640, 420], juke: [1664, 0, 384, 576], vinyl: [0, 576, 512, 512], floor: [512, 576, 512, 512], coffee: [1024, 420, 512, 341], till: [1024, 761, 384, 256], tv: [1536, 576, 512, 341], pie: [1536, 917, 256, 256], cream: [1792, 917, 256, 256], wreath: [1024, 1017, 384, 384], labels: [0, 1088, 512, 256], formica: [512, 1088, 512, 256], postA: [0, 1344, 340, 512], postB: [340, 1344, 340, 512], open: [680, 1408, 384, 256], ceil: [680, 1664, 384, 384], wood: [1408, 1344, 640, 640], seat: [1072, 1700, 320, 320], wc: [1068, 1404, 336, 288], slips: [0, 1860, 340, 184], card: [1412, 1178, 240, 150] };
 export const CH = { hi: 0xd2ccae, mid: 0x9c9a84, lo: 0x5f6153, dk: 0x33372f, steel: 0x8b8c79 };
 // rounded rectangle, starting at the front left where the straight begins, then right, round the end, back, and home
 export function around(hx, hz, R, cx = 0, cz = 0, k = 5) {
