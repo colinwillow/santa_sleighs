@@ -1,7 +1,7 @@
 // Santa gets into his sleigh and flies it: street.html?fly=1 (a rough test; nothing of this is loaded without it).
 // Next to it a round button appears: he hops in, the wings unfold, it lifts off. The same button lands it and he climbs out.
 // Left thumb: it goes that way (forward, back, left, right). Right thumb: sideways turns the view and the sleigh after it; held still in the middle climbs; pulled down sinks;
-// pushed up shoots, and as long as that thumb stays on, sliding it down aims down. Keys: WASD, Space climbs, C sinks, F shoots, E = the button.
+// pushed up shoots, and as long as that thumb stays on, sliding it down aims down. Keys: WASD, Space climbs, C sinks, F shoots, E = the button, G = a present.
 // Nothing in santa/ knows about this: his moves and his camera are swapped for these while he sits in it.
 import { sitting } from '../../../pieces/corner/santa/sit/sit.js';
 import * as T from 'three';
@@ -9,12 +9,15 @@ import { bakeShadow, U, LAMP } from '../../../pieces/corner/look.js';
 import { damp, sm, turn } from '../../../pieces/corner/santa/moves.js';
 import { make } from '../../kit.js';
 import { V, clamp } from '../rig.js';
+import { LIFT } from '../sleigh.js';
 import { space } from './space.js';
-import { button } from './button.js';
+import { button, GIFT } from './button.js';
 import { shots } from './shots.js';
+import { gifts } from './gifts.js';
+import { lighter } from './light.js';
 import { sounds } from './sound.js';
 export const FLY = { fwd: 13, back: 7, side: 9, up: 5.5, down: 6.5, acc: 2.4, glide: .8, vAcc: 3, turn: 2.3, turnIn: 5, bank: .42, slip: .03, tip: .35, start: 2.7, low: .45, high: 24, aim: 1.05 };
-const CAM = { wide: 8.0, tall: 10.6, up: 1.55, pitch: .27, near: 3.4 }, HOP = .8, START = [.15, -8.6, Math.PI + .06];
+const CAM = { wide: 8.0, tall: 10.6, up: 1.55, pitch: .30, near: 3.4, side: 1.9, sideTall: 1.3, keep: .45 }, HOP = .8, START = [.15, -8.6, Math.PI + .06];
 export async function fly(S, r, cam, H) {
   // low: a smaller sack, so that from behind one sees him and not only his hat
   const A = await make('cars', 'sleigh', { low: 1 }), { P, C, M, B, I } = H, W = space(S), body = A.parts.body, snd = sounds(cam), gun = shots(S, W, snd);
@@ -65,7 +68,7 @@ export async function fly(S, r, cam, H) {
   const a = V(0, 0, 0), b = V(0, 0, 0), qa = new T.Quaternion(), qb = new T.Quaternion(); let T0 = 0;
   M.pose = dt => { if (!riding()) return foot.pose(dt); T0 += dt; J.dt = dt; const X = A.air; X.flap = J.state === 'up' ? sm(J.vel.y, .1, 2) * .7 : J.lift ? 1 : J.state === 'land' ? sm(J.vel.y, -.5, -3) * .5 : Math.min(.35, Math.max(0, J.acc || 0) * .05); X.push = Math.min(1, Math.hypot(J.vel.x, J.vel.z) / 9 + (J.lift ? .6 : 0)); X.fire = damp(X.fire, J.fire ? 1 : 0, J.fire ? 9 : 2.5, dt);
     if (J.state === 'in' && J.t >= HOP) { to('up'); J.y0 = J.pos.y; A.act('fly', 1); snd.go('unfold', .6); } orient(); A.step(dt, T0); A.root.updateMatrixWorld(true);
-    let k = J.state === 'in' ? J.t / HOP : J.state === 'out' ? 1 - J.t / HOP : 1; const done = J.state === 'out' && k <= 0; k = clamp(k); const e = sm(k, 0, 1), s = sm(k, .45, .95); body.getWorldPosition(b); body.getWorldQuaternion(qb); qa.setFromAxisAngle(w.set(0, 1, 0), from.yaw); a.copy(from.p); B.root.position.lerpVectors(a, b, e); B.root.position.y += Math.sin(Math.PI * k) * (.95 - .25 * k); B.root.quaternion.copy(qa).slerp(qb, e); B.model.position.set(0, 0, 0); B.model.rotation.set(0, 0, 0);
+    let k = J.state === 'in' ? J.t / HOP : J.state === 'out' ? 1 - J.t / HOP : 1; const done = J.state === 'out' && k <= 0; k = clamp(k); const e = sm(k, 0, 1), s = sm(k, .45, .95); body.localToWorld(b.set(0, LIFT, 0)); body.getWorldQuaternion(qb); qa.setFromAxisAngle(w.set(0, 1, 0), from.yaw); a.copy(from.p); B.root.position.lerpVectors(a, b, e); B.root.position.y += Math.sin(Math.PI * k) * (.95 - .25 * k); B.root.quaternion.copy(qa).slerp(qb, e); B.model.position.set(0, 0, 0); B.model.rotation.set(0, 0, 0);
     const stand = (1 - s) * (1 - sm(k, 0, .15)); M.D.play?.(stand, 0, 0, dt); for (const n in M.act) { M.act[n].setEffectiveWeight(n === 'float' ? (1 - s) * sm(k, 0, .15) : n === 'calm' && !M.D.on ? stand : 0); } M.act.float.time = (M.act.float.time + dt) % M.act.float.getClip().duration; sit.setEffectiveWeight(s); sit.time = (sit.time + dt) % sit.getClip().duration; M.mix.update(0);
     // he leans with it: into the turn, forward when it pushes, and looks where he aims. Hips and arms stay with the sleigh, so his hands stay on the levers
     if (k >= 1) { const h = B.bones.mixamorig_Head; q.setFromEuler(E.set(clamp(-J.aim * .35 - J.pitch * .5, -.35, .4), clamp(turn((J.face ?? J.yaw) - J.yaw) * .5, -.5, .5), J.bank * .55)); h.quaternion.multiply(q); }
@@ -76,8 +79,12 @@ export async function fly(S, r, cam, H) {
   const eye = V(0, 0, 0), at = V(0, 0, 0), look = V(0, 0, 0), dir = V(0, 0, 0), qo = new T.Quaternion(), po = V(0, 0, 0); let room = 1, off = V(0, 0, 0);
   C.place = (p, dt) => { const on = J.state !== 'park' && J.state !== 'out'; J.k = clamp(J.k + dt * (on ? 1 / 1.5 : -1 / 1.1)); if (J.k <= 0) { off.set(0, 0, 0); return foot.place(p, dt); } if (J.k < 1) { foot.place(p, dt); po.copy(cam.position); qo.copy(cam.quaternion); }
     off.x = damp(off.x, J.vel.x * .07, 2.5, dt); off.z = damp(off.z, J.vel.z * .07, 2.5, dt); off.y = damp(off.y, J.vel.y * .08, 3, dt); at.copy(J.pos).add(off); at.y += CAM.up; const tall = innerWidth < innerHeight, pit = clamp(C.pitch + CAM.pitch - J.aim * .35, -.12, 1.1), full = tall ? CAM.tall : CAM.wide, cp = Math.cos(pit); dir.set(Math.sin(C.yaw) * cp, Math.sin(pit), Math.cos(C.yaw) * cp); look.copy(at); look.y += .55;
-    const free = clamp(W.ray(look, dir, full, .3) / full, CAM.near / full, 1); room = free < room ? damp(room, free, 10, dt) : damp(room, free, 2, dt); eye.copy(look).addScaledVector(dir, full * room); eye.y = Math.max(eye.y + (1 - room) * 1.6, S.ground(eye.x, eye.z) + .4); cam.position.copy(eye); cam.up.set(0, 1, 0); cam.lookAt(look); if (J.k < 1) { const k = J.k * J.k * (3 - 2 * J.k); cam.position.lerpVectors(po, eye, k); q2.copy(cam.quaternion); cam.quaternion.copy(qo).slerp(q2, k); } };
+    const free = clamp(W.ray(look, dir, full, .3) / full, CAM.near / full, 1); room = free < room ? damp(room, free, 10, dt) : damp(room, free, 2, dt); // a little to his right, so that one looks past the sack at him; the view itself is moved less than the eye
+    const sd = (tall ? CAM.sideTall : CAM.side) * room; v.set(Math.cos(C.yaw), 0, -Math.sin(C.yaw)); eye.copy(look).addScaledVector(dir, full * room).addScaledVector(v, sd); look.addScaledVector(v, sd * CAM.keep); eye.y = Math.max(eye.y + (1 - room) * 1.6, S.ground(eye.x, eye.z) + .4); cam.position.copy(eye); cam.up.set(0, 1, 0); cam.lookAt(look); if (J.k < 1) { const k = J.k * J.k * (3 - 2 * J.k); cam.position.lerpVectors(po, eye, k); q2.copy(cam.quaternion); cam.quaternion.copy(qo).slerp(q2, k); } };
   C.inside = p => J.k > 0 ? false : foot.inside(p); C.veil = (p, dt) => J.k > 0 ? 0 : foot.veil(p, dt); B.shadow = r => riding() ? both(r) : own(r);
+  const high = lighter(S, [A.root, B.root, W.snow, S.man]); let up = false;
+  // presents: windows are painted after the lists are sorted
+  const G = gifts(S, W, snd), drop = () => { if (J.state === 'air') G.drop(J, A); }, gift = button(drop, GIFT, 96, 86); addEventListener('keydown', e => { if (e.code === 'KeyG' && !e.repeat) drop(); });
   orient(); solid(true); A.step(0, 0); still(true);
-  return window.FLY = { J, A, W, hold, press, near, FLY, CAM, gun, step(dt) { if (!riding()) { T0 += dt; A.air.flap = A.air.push = A.air.fire = 0; A.step(dt, T0); orient(); snd.air(dt, J, A.air); gun.step(dt, J, A, A.air); } icon(near() ? 1 : J.state === 'air' ? 2 : 0, dt); } };
+  return window.FLY = { J, A, W, hold, press, near, G, drop, FLY, CAM, gun, step(dt) { up = riding() && cam.position.y > (up ? 7.2 : 8); high(up); if (!riding()) { T0 += dt; A.air.flap = A.air.push = A.air.fire = 0; A.step(dt, T0); orient(); snd.air(dt, J, A.air); gun.step(dt, J, A, A.air); } icon(near() ? 1 : J.state === 'air' ? 2 : 0, dt); G.step(dt); gift(J.state !== 'air' ? 0 : G.ready(J, A) ? 2 : 1); } };
 }

@@ -6,14 +6,17 @@ const pw = createRequire(import.meta.url)('playwright'), ME = dirname(fileURLToP
 const s = http.createServer(async (q, r) => { try { const f = new URL(q.url, 'http://x').pathname, b = await readFile(join(ROOT, f)); r.writeHead(200, { 'content-type': M[extname(f)] || 'application/octet-stream' }); r.end(b); } catch { r.writeHead(404); r.end(); } }); await new Promise(k => s.listen(0, '127.0.0.1', k));
 const b = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage(); p.on('pageerror', e => console.log('PAGE', e.message)); await p.goto(`http://127.0.0.1:${s.address().port}/street.html?shot=1&santa=1`); await p.waitForFunction(() => window.READY, null, { timeout: 60000 });
 const SITS = {
-  sit_sleigh: { seat: [0, 1.12, .04], hand: [.275, 1.262, .315], foot: [.29, .70, .52], palm: 0, lean: 0 },
+  sit_sleigh: { seat: [0, 1.12, .04], hand: [.275, 1.262, .315], foot: [.115, .80, .40], palm: 0, lean: 0 },
   sit_booth: { seat: [0, .57, 0], hand: [.265, .875, .40], foot: [.17, .195, .40], palm: 1, curl: .06, lean: .05, toe: -.20 },
   sit_stool: { seat: [0, .82, 0], hand: [.245, 1.02, .28], foot: [.20, .50, .42], palm: 1, curl: .3, lean: .03, toe: -.12 } };
 for (const [name, SIT] of Object.entries(SITS)) {
 const out = await p.evaluate(async ([name, SIT]) => {
   const T = await import('three'), { GLTFLoader } = await import('/vendor/GLTFLoader.js'), g = await new GLTFLoader().loadAsync('/v1/models/anims/Sitting_Idle_3.glb'), Q = () => new T.Quaternion(), V = (x, y, z) => new T.Vector3(x, y, z);
   const FPS = 10, BODY = { Spine: .8, Neck: .8, Head: .7 }, SEAT = V(...SIT.seat), at = a => s => V(s * a[0], a[1], a[2]), HAND = at(SIT.hand), FOOT = at(SIT.foot);
-  const B = CORNER.H.B, bone = n => B.bones['mixamorig_' + n]; B.skin.skeleton.pose(); B.root.position.set(0, 0, 0); B.root.rotation.set(0, 0, 0); B.model.position.set(0, 0, 0); B.model.rotation.set(0, 0, 0); B.root.updateMatrixWorld(true);
+  const B = CORNER.H.B, bone = n => B.bones['mixamorig_' + n], over = [];
+  // pose() leaves the bone above his hips in the packed file's units (scale .9, .8 m off): put it back, or he sits a metre too high
+  for (let o = bone('Hips').parent; o && o !== B.model; o = o.parent) over.push([o, o.position.clone(), o.quaternion.clone(), o.scale.clone()]);
+  const rest = () => { B.skin.skeleton.pose(); for (const [o, x, r, k] of over) { o.position.copy(x); o.quaternion.copy(r); o.scale.copy(k); } }; rest(); B.root.position.set(0, 0, 0); B.root.rotation.set(0, 0, 0); B.model.position.set(0, 0, 0); B.model.rotation.set(0, 0, 0); B.root.updateMatrixWorld(true);
   const src = {}; g.scene.traverse(o => { src[o.name] = o; }); g.scene.updateMatrixWorld(true); const wq = o => o.getWorldQuaternion(Q()), wp = o => o.getWorldPosition(V()), names = []; B.model.traverse(o => { if (o.isBone && /^mixamorig_/.test(o.name) && !/_End|4$|HatT/.test(o.name)) names.push(o.name); });
   const s0 = {}, t0 = {}; for (const n of names) { if (src[n]) s0[n] = wq(src[n]).invert(); t0[n] = wq(B.bones[n]); }
   const mix = new T.AnimationMixer(g.scene), c = g.animations[0], a = mix.clipAction(c); a.play(); const N = Math.round(c.duration * FPS), tr = Object.fromEntries(names.map(n => [n, []])), hips = [];
@@ -23,7 +26,7 @@ const out = await p.evaluate(async ([name, SIT]) => {
   // the clip's middle pose is thrown away for spine and head: he sits up behind his levers; only what moves round it stays
   const mean = {}, rot = []; for (let i = 0; i <= N; i++) { mix.setTime(Math.min(c.duration - 1e-4, i / FPS)); g.scene.updateMatrixWorld(true); const R = {}; for (const n of names) if (src[n]) R[n] = src[n].quaternion.clone(); rot.push(R); } for (const n of names) if (src[n]) { const q = Q(); for (const R of rot) { const k = R[n]; if (q.length() && q.dot(k) < 0) k.set(-k.x, -k.y, -k.z, -k.w); } mean[n] = rot[0][n].clone(); for (let i = 1; i < N; i++) mean[n].slerp(rot[i][n], 1 / (i + 1)); }
   const info = {};
-  for (let i = 0; i <= N; i++) { const R = rot[i % N]; B.skin.skeleton.pose(); B.root.updateMatrixWorld(true); const hp = bone('Hips'), q = Q();
+  for (let i = 0; i <= N; i++) { const R = rot[i % N]; rest(); B.root.updateMatrixWorld(true); const hp = bone('Hips'), q = Q();
     hp.position.copy(hp.parent.worldToLocal(SEAT.clone())); hp.updateMatrixWorld(true);
     // leaning back a little into the bench, chest a little forward again, head level
     const lean = { Hips: -.04, Spine: .02 + SIT.lean, Spine1: .06, Spine2: .10, Neck: .05, Head: .02 };
