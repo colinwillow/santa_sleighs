@@ -5,7 +5,7 @@
 // Nothing in santa/ knows about this: his moves and his camera are swapped for these while he sits in it.
 import { sitting } from '../../../pieces/corner/santa/sit/sit.js';
 import * as T from 'three';
-import { bakeShadow, U, LAMP } from '../../../pieces/corner/look.js';
+import { bakeShadow, U } from '../../../pieces/corner/look.js';
 import { damp, sm, turn } from '../../../pieces/corner/santa/moves.js';
 import { make } from '../../kit.js';
 import { V, clamp } from '../rig.js';
@@ -16,6 +16,7 @@ import { shots } from './shots.js';
 import { gifts } from './gifts.js';
 import { lighter } from './light.js';
 import { sounds } from './sound.js';
+import { twin } from './shade.js';
 export const FLY = { fwd: 13, back: 7, side: 9, up: 5.5, down: 6.5, acc: 2.4, glide: .8, vAcc: 3, turn: 2.3, turnIn: 5, bank: .42, slip: .03, tip: .35, start: 2.7, low: .45, high: 24, aim: 1.05 };
 const CAM = { wide: 8.0, tall: 10.6, up: 1.55, pitch: .30, near: 3.4, side: 1.9, sideTall: 1.3, keep: .45 }, HOP = .8, START = [.15, -8.6, Math.PI + .06];
 export async function fly(S, r, cam, H) {
@@ -30,10 +31,7 @@ export async function fly(S, r, cam, H) {
   // parked it stops him like everything else; its shadow is in the street's one drawing. In the air it has a shadow of its own, together with him
   let stops = [], rt = null; const own = B.shadow, solid = on => { for (const s of stops) S.solids.splice(S.solids.indexOf(s), 1); stops = on ? A.solids.map(s => { const x = (s.x0 + s.x1) / 2, z = (s.z0 + s.z1) / 2, c = Math.cos(J.yaw), n = Math.sin(J.yaw); return { x: J.pos.x + c * x + n * z, z: J.pos.z - n * x + c * z, y0: J.pos.y + s.y0 - .3, y1: J.pos.y + s.y1, hx: (s.x1 - s.x0) / 2, hz: (s.z1 - s.z0) / 2, yaw: J.yaw, n: 'sleigh' }; }) : []; S.solids.push(...stops); };
   const still = on => { const a = B.root.visible, b = A.root.visible, o = U.uSs.value; B.root.visible = false; A.root.visible = on; U.rt = rt ||= new T.WebGLRenderTarget(2048, 2048, { format: T.RedFormat, depthTexture: Object.assign(new T.DepthTexture(2048, 2048, T.UnsignedIntType), { compareFunction: T.LessEqualCompare, minFilter: T.LinearFilter, magFilter: T.LinearFilter }), minFilter: T.NearestFilter, magFilter: T.NearestFilter }); U.uSh.value = null; S.scene.updateMatrixWorld(true); bakeShadow(r, S.scene); B.root.visible = a; A.root.visible = b; U.uSs.value = o; };
-  const both = (() => { const R = new T.WebGLRenderTarget(1024, 1024, { format: T.RedFormat, minFilter: T.NearestFilter, magFilter: T.NearestFilter, depthTexture: Object.assign(new T.DepthTexture(1024, 1024, T.UnsignedIntType), { compareFunction: T.LessEqualCompare, minFilter: T.LinearFilter, magFilter: T.LinearFilter }) }), sc = new T.Scene(), sun = new T.OrthographicCamera(-4.6, 4.6, 4.6, -4.6, .1, 46), mt = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide }), mid = V(0, 0, 0), dir = V(0, 0, 0), list = []; sc.matrixWorldAutoUpdate = false; let ink = null; B.model.traverse(o => { if (o.isSkinnedMesh && o.name === 'ink') ink = o; });
-    const add = o => { const m = new T.SkinnedMesh(o.geometry, mt); m.bindMode = o.bindMode; m.bind(o.skeleton, o.bindMatrix); m.frustumCulled = false; m.matrixAutoUpdate = false; sc.add(m); list.push([m, o]); }; add(ink); for (const m of A.pack.meshes) if (m.geometry.attributes.aK) add(m);
-    return r => { mid.copy(J.pos); mid.y += 1.2; dir.set(LAMP.x - mid.x, 9.5, clamp(LAMP.z - mid.z, -4, 4)); dir.x = clamp(dir.x, -4, 4); dir.normalize(); sun.position.copy(mid).addScaledVector(dir, 6); sun.up.set(0, 0, 1); sun.lookAt(mid); sun.updateMatrixWorld(); B.key.set(dir.x, dir.y * .62, dir.z, 0).normalize(); for (const [m, o] of list) { m.matrixWorld.copy(o.matrixWorld); m.bindMatrixInverse.copy(o.bindMatrixInverse); }
-      r.setRenderTarget(R); r.clear(); r.render(sc, sun); r.setRenderTarget(null); U.uSs.value = R.depthTexture; U.uSsM.value.multiplyMatrices(sun.projectionMatrix, sun.matrixWorldInverse); }; })();
+  const both = twin(B, A, J.pos, 4.6);
   // where he stands beside it: next to it and free to stand
   const from = { p: V(0, 0, 0), yaw: 0 }, local = p => v.copy(p).sub(J.pos).applyAxisAngle(w.set(0, 1, 0), -J.yaw);
   const near = () => { if (J.state !== 'park' || !P.grounded || P.slideT > 0 || P.rollT > 0) return false; const l = local(P.pos); return Math.max(Math.abs(l.x) - 1, 0) < 1.5 && l.z > -2.7 && l.z < 3.2; };

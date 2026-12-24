@@ -8,3 +8,8 @@ Colin's own Tripo models, rigged with Auto-Rig Pro. `santa2_rig.glb` (1.75 m wit
 - `tools/rig/finish.py` did the last step (size, root, hat, bag). The step before (Auto-Rig Pro) lives in Colin's private blender-addons repository.
 - **Finger direction (Dec 24):** on both new rigs the hand and finger bones are rolled half a turn from Mixamo's own. Fingers close about local **-X** on both sides (Mixamo clips: +X). Copying local rotations bends them backwards: transfer in world space, or as a change from the rest pose turned into our bone's frame. The rig itself closes into a clean fist.
 - Mailman: the thighs under his coat had orange patches in the texture; painted as trousers in our copy (`tools/rig/mail_legs_*.py`), his original is untouched.
+
+# The neighbour and the old man (Dec 24, evening)
+Colin's own Tripo models, rigged the same way. `neighbor_rig.glb` (1.84 m with hair) and `oldman_rig.glb` (1.80 m with hair). Same names, T-pose, weapon bones, fingers closing about local -X. Self-illuminated texture in the file. No clips inside.
+- Neighbour: clean in walking, sitting and fist poses.
+- Old man: his bathrobe hangs on hips and thighs. With a leg far back a small piece of pyjama comes through the robe behind; sitting, the front corner of the robe is pulled to a point. Soften it like the mailman's coat. One loose hair floats above his head (it is in the original): remove it in our copy or leave it, not worth much time.

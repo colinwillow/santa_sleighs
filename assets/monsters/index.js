@@ -7,6 +7,7 @@ import { snake } from './snake.js';
 import { nutcracker } from './nutcracker.js';
 import { puffer } from './puffer.js';
 import { gnome } from './gnome.js';
+import { stocking } from './stocking.js';
 const tags = ['monster'];
 export default {
   title: 'Monsters',
@@ -40,5 +41,9 @@ export default {
     { id: 'gnome_far', name: 'Garden gnome, from far away', tags: [...tags, 'far'], size: [1.1, 1.5, 1.2], build: gnome({ seed: 1, far: 1 }) },
     { id: 'gnome_blue', name: 'Garden gnome, blue hat', tags, size: [1, 1.3, 1], build: gnome({ seed: 4, paint: 'blue', size: .88 }) },
     { id: 'gnome_bare', name: 'Garden gnome, the paint long gone', tags, size: [1.3, 1.8, 1.4], build: gnome({ seed: 7, paint: 'bare', size: 1.2 }) },
+    { id: 'stocking', name: 'Crawling stocking', tags, size: [1.4, 1.5, 2.4], build: stocking({ seed: 1 }) },
+    { id: 'stocking_far', name: 'Crawling stocking, from far away', tags: [...tags, 'far'], size: [1.4, 1.5, 2.4], build: stocking({ seed: 1, far: 1 }) },
+    { id: 'stocking_cream', name: 'Crawling stocking, cream', tags, size: [1.2, 1.2, 2], build: stocking({ seed: 3, wool: 'cream', size: .82 }) },
+    { id: 'stocking_green', name: 'Crawling stocking, green and very long in the family', tags, size: [1.8, 1.9, 3], build: stocking({ seed: 6, wool: 'green', size: 1.25 }) },
   ],
 };
