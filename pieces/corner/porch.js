@@ -64,6 +64,7 @@ export function porch(B) {
     B.box(3, 9.45, 3.66, 3.84, -4.94, -4.74, { c: C.trim, t: 'planks' });
     const rail = (a, b) => { B.box(a, b, 1.98, 2.08, -4.93, -4.72, { c: C.trim, t: 'paint' }); B.box(a, b, 1.46, 1.54, -4.88, -4.78, { c: C.trim, t: 'paint' }); const n = Math.round((b - a) / .17); for (let i = 0; i < n; i++) { const x = a + (b - a) * (i + .5) / n; B.box(x - .035, x + .035, 1.5, 2.0, -4.86, -4.8, { c: C.trim, t: 'paint', ink: .011 }); } B.cap([a, 2.07, -4.82], [b, 2.07, -4.82], .22, .055, { drip: .8 }); }; rail(5.62, 6.9); rail(8.04, 8.62); B.box(8.56, 8.66, 1.98, 2.08, -5.28, -4.93, { c: C.trim, t: 'paint' }); B.box(8.56, 9.7, 1.98, 2.08, -5.28, -5.18, { c: C.trim, t: 'paint' }); B.box(9.62, 9.7, 1.98, 2.08, -5.9, -5.28, { c: C.trim, t: 'paint' }); for (let i = 0; i < 6; i++) B.box(8.72 + i * .16, 8.78 + i * .16, 1.4, 2.0, -5.26, -5.2, { c: C.trim, t: 'paint', ink: .011 });
     // porch roof: slope, soffit, fascia, gutter snow
+    hit(B, .6, 9.5, 3.78, 4.4, -5.95, -4.5, 'roof');
     B.quad([.6, 4.12, -4.55], [9.5, 4.12, -4.55], [9.5, 4.72, -5.95], [.6, 4.72, -5.95], { c: 0xffffff, t: 'roof', ink: .014 });
     B.quad([.6, 3.84, -5.9], [9.48, 3.84, -5.9], [9.48, 3.84, -4.6], [.6, 3.84, -4.6], { c: C.soffit, t: 'planks', ink: 0 });
     B.box(.6, 9.5, 3.78, 4.1, -4.62, -4.55, { c: C.soffit, t: 'planks', ink: .018 }); B.box(.6, 9.53, 4.0, 4.12, -4.56, -4.44, { c: C.trim, t: 'paint', ink: .016 }); B.poly([[9.5, 3.8, -4.55], [9.5, 4.12, -4.55], [9.5, 4.72, -5.95], [9.5, 3.8, -5.95]], { c: C.wall, t: 'siding' });

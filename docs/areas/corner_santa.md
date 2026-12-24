@@ -20,3 +20,14 @@ Hard two-tone cel shading with the street's own light and teal shadow, thin ink 
 Budget for him: 15,000 triangles near, 3 draws with outline and shadow, 10 MB of textures; the whole view stays under 170,000 triangles. His speed must not depend on the frame rate (test 15, 30, 60).
 
 Out of scope: weapons, enemies, sleigh, sounds, text on screen. Colin will get a new Santa model later (`images/feedback/push/characters/1_santa.jpg`); make swapping the model easy.
+
+## Where it stands (Dec 24): steps 1 to 4 are in, shipped unverified (not tried on a phone by us)
+Sheets: `images/feedback/push/corner/santa_step1.jpg`, `santa_step2.jpg`, `santa_step4.jpg`. All in `pieces/corner/santa/`:
+- `body.js` his look and shadow; `moves.js` the feel (the game's numbers), solids, clips; `legs.js` planted feet (`GAIT`: metres per cycle and time on the ground); `camera.js` (`CAM`); `thumbs.js`; `hat.js`; `tracks.js` prints, grooves and flying snow; `index.js` ties them together.
+- **Differs from the game on purpose:** shorter, quicker steps (the game's run is played as 3.4 m per cycle, his legs make 2.65), because only then the planted foot stands still. Roll and slide clips lose their own travel when loaded.
+- Checks: `shot.mjs` (pictures at any moment, `sim(seconds, hz)`).
+- Cost: him 14,838 triangles with ink and shadow in 3 draws, tracks one more draw (520 triangles).
+
+**Another Santa:** `make.mjs` with his file, `bake.py` for the flat texture, a row in `WHO` (`body.js`). He needs Mixamo bone names and the clips listed in `make.mjs`. The colour rules in `bake.py` are written for this model's texture and will need a look.
+
+**Weakest now:** face is muddy close up, edges at straps and belt ragged, tight corners (between machine and pole, behind a car) hide much of him, no climbing onto roofs planned but a double jump reaches car tops.
