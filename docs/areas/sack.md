@@ -16,6 +16,8 @@ Triangles are the present alone, as the game loads it: `make({ demo: false })` l
 | `sack-present-bridge` | eight planks folded like a ruler tumble across a gap, flap a leaf out to either side, put up posts with lamps; a gingerbread man tries it | 3.8 m with its two banks; deck 3.56 x 1.31 m, flat, no gaps | 5.0k / 1.6k | 3 | THROW, UNFOLD, CROSS, FOLD, BREAK |
 | `sack-present-trampoline` | a ring of sixteen crossed pairs of bars: tall and narrow in the box, flat and 1.6 m wide on eight legs; a gingerbread man tries it | 2.2 m | 5.7k / 2.3k | 2 | THROW, UNFOLD, BOUNCE (higher each time, somersaults, bows), FOLD, BREAK |
 | `sack-present-decoy` | a jack-in-the-box Santa: five hoops inside each other on a real coil spring, tin arms, crooked painted eyes | 1.8 m with the hat up | 7.8k / 2.5k | 3 | THROW, UNFOLD (knocks three times, then out), TAUNT, BOP (three lumps of coal), FOLD, BREAK |
+| `sack-present-snow` | a parcel that climbs onto telescoping legs, slides out a snout, opens eight brass petals into a horn and blows a snow bank; a gingerbread man gets buried | 1.1 m, the bank 2.4 m wide and 0.75 m high, 1.35 m in front | 5.9k / 2.3k | 2 | THROW, UNFOLD (coughs twice first), SNOW, FOLD, BREAK |
+| `sack-present-biter` | NAUGHTY: a pretty present whose lid is a jaw; nails flip out of both rims, a ribbon tongue, two sour mint eyes in the dark | 0.55 m, 0.85 m with the jaw open | 4.0k / 1.5k | 3 | LURE (peeks out), WAKE, CHASE (hops and snaps), BITE (a gingerbread man looks too closely), BREAK |
 
 ## In the game (proposed numbers, nothing is wired up)
 | thing | does | lasts | counter | recorded sounds we already have |
@@ -35,6 +37,8 @@ Triangles are the present alone, as the game loads it: `make({ demo: false })` l
 | Present bridge | a way over a gap up to 2.7 m; one flat solid (`DECKSIZE` in its index.js; the boards lie within 2 cm of it), bends a little where somebody stands | until broken, 40 s at most | 8 hits, best while somebody is on it; the enemy can use it too | planks `br_wood_1..4` one per tumble, rising in pitch, leaves `rs_snap` quiet, landing `impact_thud_a_1..2`, garland `sl_metal` quiet, break `br_woodfall_1` |
 | Present trampoline | throws whoever lands on it up 1.5 to 2 m, more if he jumps in time; Santa can slam down from up there | 30 s, then it folds | 6 hits; enemies bounce too, off in the direction they came | ring `mech_lever` + `gat_spinup` short, cloth `rs_snap`, bounce `rs_squeak` + `impact_thud_a_1..2`, break `metal_clang_01..03` + `gat_casing_1..3` |
 | Decoy | every enemy within 12 m aims at him instead; whoever stands close when he swings back gets a knock | 12 s, then he folds himself up | 10 hits; bosses fall for it only once | knocks `br_wood_1..4`, out `rs_pop` + `rs_squeak`, swinging `rs_squeak` quiet, hits `impact_thud_a_1..2`, break `rs_snap` |
+| Present snow machine | blows a bank of snow: cover up to the chest for a friend, and whoever stands in it is slowed to a third | blows 5 s, the bank stays 20 s | 8 hits; tip it from the side, it only blows forward; run out of the stream in the first second | legs `mech_lever` x2, petals `gat_casing_1..3`, fan `gat_spinup` + `gat_spin_loop` low, snow `br_snow_1..4` |
+| Biter (enemy) | sits still among real presents; bites from 0.6 m, holds and chews 1.4 s, then sits still again | until killed | 6 hits; give-aways: it peeks and blinks, its bow is a little too neat; shoot it first and it wakes early; after a bite it is busy chewing | lid `br_wood_1..4`, teeth `metal_clang_01..03` quiet, bite `rs_snap`, chewing `impact_thud_a_1..2`; growl and burp have NO fitting recording yet |
 
 ## The cloth (`pieces/sack/bag/cloth.js`)
 756 points on springs toward drawn profiles (sit, open, float, tall, gape), each pulling its neighbours, so blows run through it as waves. About 0.3 ms per frame on this machine, not measured on a phone. The neck widens by itself for whatever passes (`cloth.swell`); lumps inside are `cloth.bulge`; a blow is `cloth.push(point, speed)`.
@@ -50,10 +54,12 @@ Triangles are the present alone, as the game loads it: `make({ demo: false })` l
 
 ## Choices
 - The lid stays on as a hat and the ribbon ends curl up: it still reads as a present from far away.
+- The biter keeps its walls up and has no legs: the longer it looks like a present, the better the joke. Its teeth lie flat in the rims until it wakes; no light on it except the eyes.
+- The snow machine and the bridge stand off-centre in the showroom; with `demo: false` the snow machine stands at the origin.
 - The decoy is a toy, not Santa: hoops, tin arms and a badly painted face, so nobody takes him for the player up close.
 - The green ribbon holds the torn wall halves together; the rising lid pulls it off, then the paper falls.
 - Budget per present: about 8k near, 3k far. `rig.js` cuts detail by SIZE of the part (nobody counts the corners of a 2 cm knob), thin sheets have no rims and a flat outline, tiny parts have no ink. Still over: bag 16k, of which 4.3k is cloth (one per player), mine 10.6k, ornaments 10k (five kinds at once).
 - `HID` must be imported: browsers have a global of that name (WebHID), so forgetting it gives NaN bones and no error.
 
 ## Next
-Snow machine, the present that bites.
+All pieces of the brief are built. Open: wiring into the game (needs the owner of `src/`), a look on a phone, sounds, part-against-part clipping, bag and mine and ornaments under 8k, turret LOW from 3.3k under 3k.
