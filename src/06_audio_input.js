@@ -1449,7 +1449,7 @@ function liRead(now, dt) { const R = pads.R, htf = htfOn(), on = (FA.mode === 'L
   else G.i.style.transform = L ? `translate(${bx}px,${by}px)` : `translate(${tx}px,${ty}px)`;
   const c = L ? 'rgba(140,255,255,.95)' : 'rgba(255,255,255,.5)', sh = L ? '0 0 0 2px rgba(0,0,0,.45), 0 0 10px rgba(120,240,255,.7)' : 'none';
   G.o.style.borderColor = c; G.i.style.borderColor = c; G.o.style.boxShadow = sh; G.i.style.boxShadow = sh; }
-const faBtn = document.createElement('div'); faBtn.id = 'fa3fire'; faBtn.textContent = 'FIRE';
+const faBtn = document.createElement('div'); faBtn.id = 'fa3fire'; faBtn.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg>';
 faBtn.style.cssText = 'position:fixed;left:0;top:0;width:78px;height:78px;margin:0;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(255,58,210,.22);color:#fff;font:700 13px system-ui,sans-serif;letter-spacing:.12em;display:none;align-items:center;justify-content:center;z-index:5;pointer-events:none;user-select:none;-webkit-user-select:none;touch-action:none';
 document.body.appendChild(faBtn);
 const faRet = document.createElement('div'); faRet.id = 'fa3ret'; faRet.style.cssText = 'position:fixed;left:50%;top:50%;width:0;height:0;z-index:4;pointer-events:none;display:none';

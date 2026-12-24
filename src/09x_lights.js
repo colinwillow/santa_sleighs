@@ -30,10 +30,10 @@ function lsHang(id, a, b, on, mine) { const S = lsS(); if (!S) return null; cons
 function lsDown(g) { if (g.dead || g.h.out) return; lsS().free(g.h); sfxSet('imp_glass', .22, 1.3, 1.6, _lsA.lerpVectors(g.a, g.b, .5).clone()); }
 /* ---- holding an enemy. The phone that owns him does it; the others only see the lights */
 function lsBody(G, H) { const c = G.c || G.pos, h = G.h || 1.6, y0 = G.c ? c.y - h * .3 : G.pos.y + h * .24, b = H.body; b.x = c.x; b.z = c.z; b.y0 = y0; b.y1 = y0 + h * .45; b.r = Math.min(1.6, (G.r || .6) * 1.02 + .06); return b; }
-function lsHold(G, t, wrap) { if (!G || !G.alive || G.centi) return false; let H = LSG.hold.get(G); if (H) { H.t = Math.max(H.t, t); } else { H = { t, z: G.m ? G.m.rotation.z : 0, life: 0, body: { floor: Math.max(0, groundUnder((G.c || G.pos).x, (G.c || G.pos).z, (G.c || G.pos).y + .3)) } }; LSG.hold.set(G, H); }
+function lsHold(G, t, wrap) { if ((!G || !G.alive)) return false; let H = LSG.hold.get(G); if (H) { H.t = Math.max(H.t, t); } else { H = { t, z: G.m ? G.m.rotation.z : 0, life: 0, body: { floor: Math.max(0, groundUnder((G.c || G.pos).x, (G.c || G.pos).z, (G.c || G.pos).y + .3)) } }; LSG.hold.set(G, H); }
   if (wrap && !H.h) { H.h = lsS().wrap(lsBody(G, H)); H.h.gone = () => { H.h = null; }; } if (H.h) H.h.flash = 1; return true; }
 function lsFree(G, H) { LSG.hold.delete(G); if (G.alive) { G.dorm = false; if (G.m) G.m.rotation.z = H.z; G.cd = Math.max(G.cd || 0, .5); if (H.h && !H.trip) sfxSet('imp_glass', .16, 1.7, 2, (G.c || G.pos).clone()); } if (H.h) lsS().free(H.h); }
-const lsTime = G => G.robot || (G.r || .6) > LSG.tie.bigR ? LSG.tie.big : LSG.tie.small;
+const lsTime = G => (G.r || .6) > LSG.tie.bigR ? LSG.tie.big : LSG.tie.small;
 function lsTie(G, at) { const t = lsTime(G); if (!lsHold(G, t, true)) return; LSG.stats.tied++; sfxSet('pu_bell', .26, 1.5, 1.65, at); sfxSet('imp_glass', .14, 1.9, 2.2, at); lsSay('tie', G, t); }
 /* which enemy: [the phone that owns him, his number there] */
 function lsSay(a, G, t, g) { if (!NET.on || G.nnid == null) return; lsNet({ a, s: G.nsrc != null ? G.nsrc : NET.myId, n: G.nnid, d: r3(t), g }); }
@@ -44,7 +44,7 @@ function lsNetIn(P, m) { if (!LSG.on || !lsS() || !lsFlat()) return; if (m.a ===
 /* ---- who walks through a garland */
 function lsTrips(g, now) { const ab = _lsA.subVectors(g.b, g.a);
   const near = (x, y0, y1, z, r) => { const u = clamp(((x - g.a.x) * ab.x + (z - g.a.z) * ab.z) / (ab.x * ab.x + ab.z * ab.z || 1e-6), 0, 1); if (u < .02 || u > .98) return false; const px = g.a.x + ab.x * u, pz = g.a.z + ab.z * u, py = g.a.y + ab.y * u - (g.h.sag || 0) * 4 * u * (1 - u); return Math.hypot(x - px, z - pz) < r + LSG.trip.r && py > y0 - .1 && py < y1 + .1; };
-  if (g.mine || !NET.on || !g.h.out) for (const G of golems) { if (!G.alive || G.drop > 0 || G.centi || G.nsrc != null || !G.pos || LSG.hold.has(G) || (g.last.get(G) || 0) > now) continue; const c = G.c || G.pos, y0 = G.c ? c.y - (G.h || 1) / 2 : G.pos.y; if (!near(c.x, y0, y0 + (G.h || 1.6), c.z, (G.r || .6) * .8)) continue;
+  if (g.mine || !NET.on || !g.h.out) for (const G of golems) { if ((!G.alive || G.drop > 0) || G.nsrc != null || !G.pos || LSG.hold.has(G) || (g.last.get(G) || 0) > now) continue; const c = G.c || G.pos, y0 = G.c ? c.y - (G.h || 1) / 2 : G.pos.y; if (!near(c.x, y0, y0 + (G.h || 1.6), c.z, (G.r || .6) * .8)) continue;
     g.last.set(G, now + LSG.trip.t + LSG.trip.again); const t = Math.min(LSG.trip.t, lsTime(G)); g.h.flash = 1; LSG.stats.tripped++; sfxSet('pu_bell', .3, 1.1, 1.2, c); sfxSet('imp_glass', .2, 1.5, 1.8, c); hurtGolem(G, LSG.trip.dmg, new THREE.Vector3(0, .2, 0), c.clone()); if (G.alive) { lsHold(G, t, false); LSG.hold.get(G).trip = true; } lsSay('trip', G, t, g.id); if (++g.trips >= LSG.trip.n) { lsDown(g); return; } }
   /* heroes: my own bots, and in versus this phone's player on a string that is not theirs */
   for (const B of BOT.list) if (!B.down && B.root && B.root.visible && g.mine && botHostile(BOT.you, B) && !((g.last.get(B) || 0) > now) && near(B.pos.x, B.pos.y, B.pos.y + 1.7, B.pos.z, .4)) { g.last.set(B, now + 3); g.h.flash = 1; B.mstunT = Math.max(B.mstunT || 0, LSG.trip.hero); B.vel.multiplyScalar(.2); if (++g.trips >= LSG.trip.n) { lsDown(g); return; } }
