@@ -28,6 +28,11 @@ Sheets: `images/feedback/push/corner/santa_step1.jpg`, `santa_step2.jpg`, `santa
 - Checks: `shot.mjs` (pictures at any moment, `sim(seconds, hz)`).
 - Cost: him 14,838 triangles with ink and shadow in 3 draws, tracks one more draw (520 triangles).
 
-**Another Santa:** `make.mjs` with his file, `bake.py` for the flat texture, a row in `WHO` (`body.js`). He needs Mixamo bone names and the clips listed in `make.mjs`. The colour rules in `bake.py` are written for this model's texture and will need a look.
+**Milk-drunk** (Colin, Dec 24: "kinda fun to play with is all the Mixamo drunk animations"): `drunk.js`. `?drunk=0`, `?drunk=0.5`, `?drunk=1` to compare; without it .5 standing and walking, .2 running (`LEVEL`). Only hips and up are drunk; legs, speed and direction stay the same. Sheets: `santa_drunk_clips.jpg` (each clip front and side), `santa_drunk.jpg` (rows: 0, 0.5, 1, then the stumble).
+- Good on his short fat body: all three Drunk_Idle (belly out, sways, takes turns), Drunk_Walk, Drunk_Run_Forward, Jogging_Stumble (sometimes when he stops dead from a run).
+- Not used: Stumbling and Stumble_Backwards (he falls flat and lies there for seconds: nice for being knocked over later), Drunk_Turn (turns the whole body by itself, that is the thumb's job). Not tried: the backwards and turning walks and runs.
+- Clips come from `colinwillow/retarget-anims` through `clips.py` (nine clips took 6 minutes), then `make.mjs`.
 
-**Weakest now:** face is muddy close up, edges at straps and belt ragged, tight corners (between machine and pole, behind a car) hide much of him, no climbing onto roofs planned but a double jump reaches car tops.
+**Another Santa:** `gltf-transform copy` his file, `clips.py` for the drunk clips, `make.mjs`, `bake.py` for the flat texture, a row in `WHO` (`body.js`). He needs Mixamo bone names and the clips listed in `make.mjs`. `bake.py` keeps the painter's own borders and only shifts reds and creams, so it should take another texture with few changes.
+
+**Weakest now:** his eyes are angry in the paint, not tired; a few pink patches in the shirt folds; in the stumble one foot leaves the ground; tight corners (between machine and pole, behind a car) hide much of him, no climbing onto roofs planned but a double jump reaches car tops.
