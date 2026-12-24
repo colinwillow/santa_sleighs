@@ -92,3 +92,6 @@ All numbers in `ARMS` (damage in pistol shots, reach, push, slow, trap), what ea
 - Furnace (reach grows with heat, overheats), whip (nobody near: lays a live wire; two or more: sweep), snatcher (takes a present out of him, then shoots it back; else coal), bulb killer (jumps to up to four, a full jar = FLASH), chimney mortar (three courses, then the pot), hobby horse (every third blow bites, shakes, throws).
 - Tricks worth keeping for the port: sparks far from the hand go to a second `Fx` in the world (`far`), string, rails and engine are put at world places after the piece's own tick (`put`), clips of the blow start at the right second (`BLOW`).
 - Seen from behind, two-hand guns are hidden by his body when he shoots away from the camera.
+
+### The snowman as a foe, and ten of them
+Menu: Snowman, TEN SNOWMEN (`?foe=big-snowman&n=10`). `count: 1` in `FOES` = the piece counts its own health (6, head double) and is moved with `move()` / `loosen()`, so lost balls stay lost. SHOVE warns 0.55 s, a thrown ball 1.4 s with a ring where it lands. Just the head left: it only hops and shoves. At most three of ten attack at once. Ten stand at 55k triangles in 26 meshes for the whole arena, all ten share one powder cloud; the frame rate is shown top right. No real frame rate measured, only a phone can tell.
