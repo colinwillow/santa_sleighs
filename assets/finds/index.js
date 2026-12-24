@@ -1,6 +1,6 @@
 // Small things to pick up, wear, shake and read. Texts: texts.js, printed into plates.webp by pages.mjs. How to write one: docs/areas/assets.md
 import { newspaper, letter, matchbook, cassette } from './paper.js'; import { globe, mouse, keys, photo } from './toys.js'; import { sweater, scarf, mitten, hat } from './wear.js'; import { antlers, crown, tin, bottles } from './kitchen.js';
-import { keysLight, mouseLight, globeLight } from './light.js'; import { worn } from '../weapons/worn.js';
+import { list, calendar, drawing, walkie } from './more.js'; import { keysLight, mouseLight, globeLight } from './light.js'; import { worn } from '../weapons/worn.js';
 const old = { low: .12, big: .3, chips: 14, dark: .88, dirt: .25, mats: /./, soot: 0 };
 export default {
   title: 'Finds', plates: 'plates.webp',
@@ -23,6 +23,10 @@ export default {
     { id: 'crown', name: 'Paper crown', tags: ['wear', 'paper'], size: [.24, .17, .24], build: crown },
     { id: 'tin', name: 'Tin of cookies', tags: ['read', 'food'], size: [.32, .3, .42], read: [.17, .17], build: tin },
     { id: 'bottles', name: 'Milk bottles', tags: ['read', 'food'], size: [.3, .34, .16], read: [.124, .124], build: bottles },
+    { id: 'list', name: 'Naughty list', tags: ['read'], size: [.51, .07, .24], read: [.38, .5], build: list },
+    { id: 'calendar', name: 'Advent calendar, one door open', tags: ['read', 'opens'], size: [.44, .06, .32], read: [.44, .234], build: calendar },
+    { id: 'drawing', name: 'Drawing of the street', tags: ['read'], size: [.38, .04, .2], read: [.38, .19], build: drawing },
+    { id: 'walkie', name: 'Walkie-talkie', tags: ['read', 'music'], size: [.2, .08, .46], read: [.12, .24], build: worn(walkie, { ...old, chips: 8, big: .25 }) },
     // for lying on the ground, far away or many at once. of = what to load when he picks it up
     { id: 'keys_light', of: 'keys', name: 'Bunch of keys, light', tags: ['light'], size: [.14, .03, .2], build: keysLight },
     { id: 'mouse_light', of: 'mouse', name: 'Wind-up mouse, light', tags: ['light'], size: [.12, .14, .28], build: mouseLight },
