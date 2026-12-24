@@ -18,7 +18,7 @@ export function bungalow(P, opt) {
   H.at(0, zp - .1, 0, () => { H.rail(B, col[0] + .24, col[1] - .24, fl, 0); H.rail(B, col[2] + .24, col[3] - .24, fl, 0); }); for (const s of [-1, 1]) H.at(s * 3.38, (z1 + zp) / 2 - .1, s * Math.PI / 2, () => H.rail(B, -.68, .62, fl, 0));
   H.roof('porch', { x0, x1, z0: z1 + .32, z1: zp, ye: 3.62, yp: 4.68, ov: .5, oz: .3, th: .11, gutter: false });
   H.at(0, z1, 0, () => {
-    H.tube(B, .5, 3.27, 1.62, 1.4, 3.6); H.number(B, 1.75, 2.75); H.meter(B, 2.7, 1.9, 3.7, 1.05); H.pipes(B, [[2.3, 3.6, .07], [2.3, 1.1, .07]], .04);
+    H.glow(B, .78, 2.95, 1.05, 1.5); H.tube(B, .5, 3.27, 1.62, 1.4, 3.6); H.number(B, 1.75, 2.75); H.meter(B, 2.7, 1.9, 3.7, 1.05); H.pipes(B, [[2.3, 3.6, .07], [2.3, 1.1, .07]], .04);
     if (!H.far) { B.box(-.36, .36, 4.62, 5.12, -.02, .07, { ...H.tr, ink: .013 }); B.box(-.26, .26, 4.71, 5.03, .05, .085, { c: 0x5b4426, t: 'planks', ink: .012 }); H.stain(B, -.1, 4.62, .3); H.scar(B, 2.9, 1.5, .12); }
   });
   // the string of bulbs under the porch gable; its tail came loose on the left
