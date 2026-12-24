@@ -32,6 +32,7 @@
 05q_sleighride
 05q_sleigh
 05q_sleighsnd
+05q_sleighwar
 05s_hud
 05t_gridpow
 05w_helperbot
@@ -45,6 +46,7 @@
 05zz_chimney
 05zz_chimroom
 05zz_chimtip
+05zz_chimhouse
 06_audio_input
 07_player
 07b_wallrun
@@ -52,6 +54,7 @@
 07d_cosacc
 07e_cover
 07f_stepglide
+07h_stocky
 08_select
 08e_chamber
 08f_chamber_snow
@@ -71,6 +74,7 @@
 09k_gatling
 09w_nice
 09x_lights
+09y_nutcracker
 10_update
 10b_weather
 10c_goggles
@@ -90,6 +94,7 @@
 12o_shake
 12p_pieces
 12pa_places
+12pc_toys
 12q_sack
 12qa_polebeacon
 12w_deliver
