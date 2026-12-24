@@ -92,7 +92,7 @@ function wing(P, s) {
     for (const [u, v, du, dv, c] of [[.2, .55, .3, .16, 0xa5452f], [.45, .28, .3, .14, 0x8a6a4c]].slice(i % 2, i % 2 + (i < 4 ? 1 : 0))) for (const d of [.014, -.014]) G.sheet(1, 1, (a, b, st) => { const p = f(u + a * du, v + b * dv, st); return [p[0], p[1], p[2] + d * mix(.4, 1, st.o)]; }, { c, t: 'cloth' }, d > 0 ? [{ pts: [[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]], w: .01 }] : []);
   }
   const M = {}, F = new T.Matrix4().makeScale(s, 1, 1); let was = -1;
-  return (p, st) => { const id = st.o * 7 + st.e; if (id === was) return; was = id; const fix = m => F.clone().multiply(m).multiply(F); M.arm = mat(0, 0, 0, 0, s < 0 ? Math.PI : 0, 0); M.wrist = fix(mat(ARM, 0, 0, 0, 0, st.o * 4)); for (let i = 0; i < 5; i++) { const a = ang(i, st) - Math.PI / 2, z = (i - 2) * .009 * (1 - st.o); M['a' + i] = fix(mat(ARM, 0, z, 0, 0, a)); M['b' + i] = fix(mat(ARM, 0, z, 0, 0, a).multiply(mat(0, len(i, st) - .85, 0))); } G.pose(p, M, st); };
+  return (p, st) => { const id = st.o * 7 + st.e; if (id === was) return; const fix = m => F.clone().multiply(m).multiply(F); M.arm = mat(0, 0, 0, 0, s < 0 ? Math.PI : 0, 0); M.wrist = fix(mat(ARM, 0, 0, 0, 0, st.o * 4)); for (let i = 0; i < 5; i++) { const a = ang(i, st) - Math.PI / 2, z = (i - 2) * .009 * (1 - st.o); M['a' + i] = fix(mat(ARM, 0, z, 0, 0, a)); M['b' + i] = fix(mat(ARM, 0, z, 0, 0, a).multiply(mat(0, len(i, st) - .85, 0))); } if (G.pose(p, M, st)) was = id; };
 }
 // a gun: waits behind the riveted plate beside the bonnet, swings out on a strut, pushes its barrels forward
 function gun(P, s) {
@@ -106,11 +106,11 @@ function gun(P, s) {
   function discZ(Q, z, r) { const g = new T.CircleGeometry(r, 6); g.translate(0, 0, z); Q.add(g, dark); }
   let was = -1; const muzzle = V();
   const pose = (p, st) => { // st: d plate, x out, e barrels
-    const c = V(s * mix(.52, 1.04, st.x), mix(.72, 1.12, soft(part(st.x, .35, 1))), mix(1.02, 1.14, st.x)), id = st.d + st.x * 9 + st.e * 77; p[bn].position.set(c.x, c.y, c.z + mix(.02, .42, st.e)); if (id === was) return; was = id;
+    const c = V(s * mix(.52, 1.04, st.x), mix(.72, 1.12, soft(part(st.x, .35, 1))), mix(1.02, 1.14, st.x)), id = st.d + st.x * 9 + st.e * 77; p[bn].position.set(c.x, c.y, c.z + mix(.02, .42, st.e)); if (id === was) return;
     const M = { hole: mat(0, 0, st.d > .002 ? 0 : 9999 * 0), plate: mat(s * .797, .5, .76, 0, s * (Math.PI / 2 - .03 + st.d * 2.1), 0), gun: mat(c.x, c.y, c.z) }, a = V(s * .66, .6, 1.06), b = V(c.x, c.y - .13, c.z - .02); M.rod = between(a, b); M.sleeve = between(a, b).multiply(mat(0, 0, 0, 0, 0, 0, [1, 1 / Math.max(.05, a.distanceTo(b)), 1]));
     if (st.x < .05) M.rod = M.sleeve = mat(s * .5, .6, 1.06, 0, 0, 0, [.1, .1, .1]);
     const q0 = V(c.x - s * .1, c.y - .02, c.z - .1), q1 = V(s * .7, .74, .92); for (let i = 0; i < 6; i++) { const t = (i + .5) / 6, y = mix(q0.y, q1.y, t) - .22 * 4 * t * (1 - t) * st.x, dx = q1.x - q0.x, dy = q1.y - q0.y - .88 * (1 - 2 * t) * st.x; M['c' + i] = mat(mix(q0.x, q1.x, t), y, mix(q0.z, q1.z, t), 0, 0, Math.atan2(dy, dx) + Math.PI / 2, st.x < .03 ? [.1, .1, .1] : null); }
-    G.pose(p, M, st); };
+    if (G.pose(p, M, st)) was = id; };
   P.spot(s > 0 ? 'muzzleL' : 'muzzleR', [s * 1.04, 1.12, 1.94]); return pose;
 }
 const RUN = [[1.6, .58], [1.72, .67], [1.88, .66], [1.99, .54], [2.0, .38], [1.92, .21], [1.76, .09], [1.52, .045], [-1.8, .045], [-1.98, .08], [-2.06, .16], [-2.02, .25], [-1.94, .25]], FEET = [1.18, .5, -.4, -1.3];
@@ -119,7 +119,7 @@ function runner(P, s) {
   G.bone('run', () => { ribbon(B, RUN, s > 0 ? .735 : -.875, s > 0 ? .875 : -.735, .075, { ...iron, ink: .014 }); for (const [a, b, h] of [[1.4, .85, .035], [.35, -.25, .045], [-.55, -1.15, .035], [-1.45, -1.85, .03]]) B.cap([s * .8, .08, a], [s * .8, .08, b], .13, h, { drip: .3, step: .22 }); B.cap([s * .8, .7, 1.68], [s * .8, .69, 1.86], .12, .035, { drip: .4 }); for (const z of FEET) B.box(s * .755, s * .855, .07, .115, z - .22, z - .06, { ...dirt, ink: .01 }); });
   FEET.forEach((z, i) => G.bone('s' + i, () => { B.box(-.035, .035, 0, 1, -.028, .028, { ...iron, ink: .012, ang: 20 }); }));
   let was = -1; const L = Math.hypot(.33, .14), a0 = Math.atan2(.14, .33), a1 = Math.acos(.055 / L);
-  return (p, k) => { if (k === was) return; was = k; const a = mix(a0, a1, k), dy = -Math.cos(a) * L + .33, dz = -Math.sin(a) * L + .14, M = { run: mat(0, dy, dz) }; FEET.forEach((z, i) => { M['s' + i] = between(V(s * .74, .42, z), V(s * .8, .09 + dy, z - .14 + dz)); }); G.pose(p, M); };
+  return (p, k) => { if (k === was) return; const a = mix(a0, a1, k), dy = -Math.cos(a) * L + .33, dz = -Math.sin(a) * L + .14, M = { run: mat(0, dy, dz) }; FEET.forEach((z, i) => { M['s' + i] = between(V(s * .74, .42, z), V(s * .8, .09 + dy, z - .14 + dz)); }); if (G.pose(p, M)) was = k; };
 }
 
 export default { id: 'sleigh', name: "Santa's sleigh", tags: ['sleigh', 'flies', 'seat', 'guns', 'opens'], size: [2, 2.3, 4.4],
@@ -148,7 +148,7 @@ export default { id: 'sleigh', name: "Santa's sleigh", tags: ['sleigh', 'flies',
       fly: { time: 3.6, move: set },
       lamp: { time: .3, move(k, p) { p.lamp.visible = !(k > 0 && (k > .85 || (k > .2 && k < .5))); } },
       drop: { time: .5, move(k, p) { const e = knock(k, 1.5), M = { in: mat(0, k > .001 ? 0 : .02, 0) }; for (const s of S2) M['d' + s] = mat(s * .3, 0, 0, 0, 0, s * e * 1.75); HG.pose(p, M); } },
-    }, step(dt, t, p, st) { const busy = st.fly.k !== st.fly.to ? (st.fly.to ? 1 : -1) : 0, want = busy ? busy * 7 : 1 + fly * 1.6; gv += (want - gv) * (1 - Math.exp(-5 * dt)); spin += gv * dt; p.gearA.rotation.x = spin * 1.1; p.gearB.rotation.x = -spin * 1.1 * 14 / 8 + .3; p.gearC.rotation.x = spin * 1.1 * 14 / 5 + .2;
+    }, ready(A) { for (const k in A.acts) A.acts[k].move(0, A.parts); }, step(dt, t, p, st, lights) { for (const l of lights || []) l.k = p.lamp.visible ? 1 : 0; const busy = st.fly.k !== st.fly.to ? (st.fly.to ? 1 : -1) : 0, want = busy ? busy * 7 : 1 + fly * 1.6; gv += (want - gv) * (1 - Math.exp(-5 * dt)); spin += gv * dt; p.gearA.rotation.x = spin * 1.1; p.gearB.rotation.x = -spin * 1.1 * 14 / 8 + .3; p.gearC.rotation.x = spin * 1.1 * 14 / 5 + .2;
       // the key goes in ticks, not round and round
       tick += dt * (busy ? 7 : 1.2); const n = Math.floor(tick), f = tick - n; key = (n + knock(clamp(f * 2.6), 2.2)) * Math.PI / 8; p.key.rotation.z = busy < 0 ? key : -key;
       p.needle.rotation.x = -.5 - Math.sin(t * 1.7) * .12 + Math.sin(t * 23) * .02 + (busy ? 1.2 + Math.sin(t * 40) * .2 : fly * .6); p.levers.rotation.x = Math.sin(t * .9) * .03 - fly * .22 + (busy ? Math.sin(t * 31) * .02 : 0);
