@@ -184,11 +184,11 @@ function postQuad(R) {
       float L(vec3 c) { float l = dot(c, vec3(0.299, 0.587, 0.114)); return sqrt(l / (1.0 + l)); }
       vec3 nzC(vec3 c) { return clamp((any(isnan(c)) || any(isinf(c))) ? vec3(0.0) : c, vec3(0.0), vec3(64.0)); }   /* (build 512) the clamp too: iOS fast-math can compile isnan() away, and max / min still drop a NaN */
       #ifdef LITE
-      /* (Dec 24, the whole-screen passes were a third of the frame) min / max alone drop a NaN. HI: outside HIS BOX the picture is read straight from the world's own target, so the merge only draws the box */
+      /* (Dec 24, the whole-screen passes were a third of the frame) min / max alone drop a NaN, but only with the constant FIRST: max(0, NaN) is 0, max(NaN, 0) may stay NaN. HI: outside HIS BOX the picture is read straight from the world's own target, so the merge only draws the box */
       #ifdef HI
-      vec3 T(vec2 u) { bool b = u.x > uHb.x && u.y > uHb.y && u.x < uHb.z && u.y < uHb.w; return min(max(b ? texture2D(tD, u).rgb : texture2D(tW, u).rgb, vec3(0.0)), vec3(64.0)); }
+      vec3 T(vec2 u) { bool b = u.x > uHb.x && u.y > uHb.y && u.x < uHb.z && u.y < uHb.w; return min(vec3(64.0), max(vec3(0.0), b ? texture2D(tD, u).rgb : texture2D(tW, u).rgb)); }
       #else
-      vec3 T(vec2 u) { return min(max(texture2D(tD, u).rgb, vec3(0.0)), vec3(64.0)); }
+      vec3 T(vec2 u) { return min(vec3(64.0), max(vec3(0.0), texture2D(tD, u).rgb)); }
       #endif
       #else
       vec3 T(vec2 u) { return nzC(texture2D(tD, u).rgb); }
