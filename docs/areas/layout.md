@@ -93,3 +93,16 @@ Files: `town.js` (plan, in numbers), `townworld.js` (3D, height, boxes, loader),
 
 ## Next
 Wait for the new reference and rules.
+
+## The sled run you can ride: `pieces/sledride.html`
+- 690 m course made of the road kit (`pieces/layout/ride/course.js`: plan, hills `RISE`, everything that lies on it). Down from 19 m to the ground, banked bends both ways, over a street, out through the gate. About 24 s in a tuck, 35 s with no thumb at all.
+- **Thumbs**: left = steer, up = tuck (faster), down = brake. Right = shoot (a tap or hold picks the nearest target ahead, pull = aim). Button (or Space) = hop. Keys: WASD / arrows, mouse to shoot, R = again. `?low=1` = light version.
+- **What happens**: bends push you out and the rolled-up sides hand you back; ramps throw you, a long flight gives a little speed on landing; ram or shoot snowmen; ice costs half your speed (3 shots break it); hop the candy bars; gifts are counted; time and best time at the end.
+- **Speed** comes from a wider view, wind lines beside you, snow off the runners. No camera shake.
+- Numbers: table `S` at the top of `ride/ride.js`. Sounds are existing recordings: `sl_dirt`, `sl_bells_loop`, `pistol_shot_*`, `br_snow_*`, `br_glass_*`, `br_wood_*`, `impact_thud_a_*`, `pu_bell_*`, `throw_*`.
+- `ride/shot.mjs <folder> [w] [h] [low]` rides it by itself and prints numbers. Costs: 66k to 259k triangles / 112 draws HIGH upright, up to 292k / 144 wide, up to 150k / 84 LOW.
+- Santa sits by turned bones (from his bind pose), not a clip; a real sitting clip would be better.
+
+## New in the kit
+- The run tilts into its sweeps and **always comes down to the ground at both gates**, round a bend if it must, never over a street. `plan.RISE = [[metres, height], ...]` gives it hills. Checked for plans B and C.
+- `roads/dress.js`: house masses with doors, windows, eave bulbs and snow, fences, firs; `along(road, {...})` sets a row of houses, `cull(x, z)` swaps far tiles for simple houses and hides very far ones.
