@@ -24,6 +24,7 @@ A washed-up, slightly drunk-on-milk Santa who secretly holds a grudge against Ch
 `images/feedback/push/characters/`, front view, arms out, plain background, meant as input for his Tripo models: Santa redrawn, elf mechanic, the old man, present monster, tin soldier, carol singer. The three toys are hard-edged and could be modelled by us instead.
 
 ## The opening (about five minutes)
+**Newer and fuller (Colin, Dec 24, evening): `docs/OPENING.md` with a storyboard. Where they differ, that one wins.**
 1. It is just a neighbourhood. Fly in, land, walk through yards. An old man yells at him. Maybe stealth. Nothing strange.
 2. The first monster. Santa reacts ("what the hell"), no real cutscene.
 3. It comes slowly and teaches the controls one at a time: evade (swipe), block (hold), punch, throw the milk he was drinking.
