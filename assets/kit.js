@@ -3,8 +3,10 @@
 import * as T from 'three';
 import { Build } from '../pieces/corner/build.js';
 import { U, materials } from '../pieces/corner/look.js';
+import { pack } from './pack.js';
 
 export const SETS = ['street', 'yard', 'houses', 'home', 'diner', 'cars', 'monsters', 'weapons', 'finds'];
+export const LOOSE = { on: false };
 const sets = {}, mats = new Map(); let patch = null;
 export async function loadSet(name) { return sets[name] ||= import(`./${name}/index.js`).then(m => ({ name, items: [], ...m.default, base: new URL(`./${name}/`, import.meta.url).href })); }
 // a page may change the materials before anything is made (the inventory's own light: studio.js)
@@ -62,29 +64,31 @@ async function plan(set, id, opt) {
   }
   return { set, item, P, got, root, parts, acts, kids };
 }
-async function mesh(D) {
+async function mesh(D, all) {
   const M = await materialsFor(D.set); let tris = 0, draws = 0;
-  for (const p of D.P.list.values()) { const c = p.B.count(); tris += c.solid + c.free + c.cut + c.hull + c.lines * .5; const ms = p.B.meshes(M).filter(m => m.geometry.attributes.position.count); draws += ms.length; if (ms.length) D.parts[p.name].add(...ms); }
-  for (const k in D.kids) { const c = await mesh(D.kids[k]); tris += c.tris; draws += c.draws; } return { tris, draws };
+  for (const p of D.P.list.values()) { const c = p.B.count(); tris += c.solid + c.free + c.cut + c.hull + c.lines * .5; const ms = p.B.meshes(M).filter(m => m.geometry.attributes.position.count); draws += ms.length; all.push(...ms); if (ms.length) D.parts[p.name].add(...ms); }
+  for (const k in D.kids) { const c = await mesh(D.kids[k], all); tris += c.tris; draws += c.draws; } return { tris, draws };
 }
 
 // makes one: { root, parts, acts, act(name, on), step(dt, t), solids, spots, lights, kids, tris, draws, item }.  make('street', 'bench', opt) or make('street/bench', null, opt)
 export async function make(set, id, opt = {}) {
-  const D = await plan(set, id, opt), { item, P, root, parts, acts, kids } = D, { tris, draws } = await mesh(D), st = {}; for (const k in acts) st[k] = { k: 0, to: 0 };
+  const D = await plan(set, id, opt), { item, P, root, parts, acts, kids } = D, all = [], { tris, draws } = await mesh(D, all), st = {}; for (const k in acts) st[k] = { k: 0, to: 0 };
+  let one = null;
   // a child sees its own actions under its own names
   const steps = [], walk = (d, pre) => { if (d.got.step) { const own = {}; for (const k in d.got.acts || {}) own[k] = st[pre + k]; steps.push((dt, t) => d.got.step(dt, t, d.parts, own, d.P.lights)); } for (const k in d.kids) walk(d.kids[k], pre + k + '.'); }; walk(D, '');
   // acts: { open: { time: .6, move(k, parts, t) } }  k runs 0..1 and back; ease and overshoot belong in move
   const A = { item, set: D.set, root, parts, acts, state: st, solids: P.solids, spots: P.spots, lights: P.lights, kids, tris: Math.round(tris), draws, moving: false,
     act(n = Object.keys(acts)[0], on) { const s = st[n]; if (!s) return; s.to = on === undefined ? +!s.to : +on; acts[n].start?.(s.to, parts); },
-    step(dt, t) { A.moving = false; for (const k in st) { const s = st[k]; if (s.k !== s.to) { A.moving = true; const d = dt / (acts[k].time || .6); s.k = s.to > s.k ? Math.min(s.to, s.k + d) : Math.max(s.to, s.k - d); acts[k].move?.(s.k, parts, t); } } for (const f of steps) f(dt, t); A.lit?.(); A.stops?.(); } };
-  D.got.ready?.(A); return A;
+    step(dt, t) { A.moving = false; for (const k in st) { const s = st[k]; if (s.k !== s.to) { A.moving = true; const d = dt / (acts[k].time || .6); s.k = s.to > s.k ? Math.min(s.to, s.k + d) : Math.max(s.to, s.k - d); acts[k].move?.(s.k, parts, t); } } for (const f of steps) f(dt, t); one?.check(); A.lit?.(); A.stops?.(); } };
+  // all parts in 1 to 4 draws, moving or not (pack.js). LOOSE.on = every part by itself, to compare
+  D.got.ready?.(A); const mine = all.filter(m => m.parent), other = A.draws - all.length; one = LOOSE.on || opt.loose ? null : pack(root, mine); if (one) { A.pack = one; one.alone = () => A.draws++; A.draws = one.draws + all.filter(m => m.parent && m.layers.mask).length + Math.max(0, other); } return A;
 }
 
 // its lights take the free places among the six the street can paint; lets go again with the function it returns
 export function lamps(A) {
   A.root.updateMatrixWorld(true); const got = [], s = A.root.getWorldScale(new T.Vector3()).x;
   for (const l of A.lights) { const i = U.uP.value.findIndex(p => p.x < -90); if (i < 0) break; const v = new T.Vector3(...l.at).applyMatrix4(A.root.matrixWorld); U.uP.value[i].set(v.x, v.y, v.z, l.reach * s); got.push([i, l]); }
-  A.lit = () => { for (const [i, l] of got) U.uC.value[i].set(l.color[0] * l.k, l.color[1] * l.k, l.color[2] * l.k); }; A.lit(); return () => { for (const [i] of got) U.uP.value[i].set(-99, 0, 0, 1); A.lit = null; };
+  A.lit = () => { for (const [i, l] of got) U.uP.value[i].w = Math.max(.001, l.reach * s), U.uC.value[i].set(l.color[0] * l.k, l.color[1] * l.k, l.color[2] * l.k); }; A.lit(); return () => { for (const [i] of got) U.uP.value[i].set(-99, 0, 0, 1); A.lit = null; };
 }
 
 // stands it in the real street: on the ground at x, z, turned by yaw; what stops you goes into `S.solids` (S = what street() gives). Returns a function that takes it away again.

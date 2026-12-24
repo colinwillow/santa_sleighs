@@ -9,6 +9,7 @@ import { wreath, hedge } from './greens.js';
 import { shovel, sled, hose, woodpile, barrow } from './tools.js';
 import { pot, birdhouse, doghouse, cane, dish } from './garden.js';
 import { snowfolk } from './snowfolk.js';
+import { washing, swings, pool, oldTree, trampoline } from './play.js';
 const it = (id, name, tags, build, opt = {}) => ({ id, name, tags: ['yard', ...tags], build: (P, o) => build(P, { ...opt, ...o }) });
 export default {
   title: 'Yard',
@@ -58,5 +59,10 @@ export default {
     it('dish', 'Satellite dish', ['moves'], dish),
     it('woodpile', 'Woodpile and axe', ['take', 'moves'], woodpile),
     it('barrow', 'Wheelbarrow', ['moves'], barrow),
+    it('washing', 'Washing line, frozen', ['hangs', 'moves'], washing),
+    it('swings', 'Swing set', ['moves', 'by itself'], swings),
+    it('pool', 'Paddling pool, frozen', ['moves', 'ice'], pool),
+    it('tree_out', 'Last year\'s tree', ['tree', 'light', 'rubbish'], oldTree),
+    it('trampoline', 'Trampoline', ['moves', 'throws'], trampoline),
   ],
 };
