@@ -7,7 +7,6 @@ const UGHFS = 'uniform vec4 uUGH[8];\nbool ugHoleHit(vec2 p) { for (int i = 0; i
 const CZ = { on: 0, built: 0, body: null, h: 0, mats: [], c: new THREE.Vector3(), bare: 0, floatBtn: 0, float: 0 };
 function cubeZoneBuild() {}
 function puzzleBuild() {}
-function terSkip() {}
 function bkChunkSkip() {}
 function ugChunk() {}
 const ugDeep = () => false;
@@ -19,12 +18,7 @@ function paintExplode() {}
 function puzzleBlast() {}
 const CZFACES = [];
 function czWorld() {}
-const cenBandMat = null;
-const cenEyeMat = null;
-function centiHurt() {}
-function terKO() {}
 function cpKO() {}
-function terRespawn() {}
 function cpRespawn() {}
 function arnGrad() { return new THREE.Vector3(0, 1, 0); }
 function arnSDF() { return Infinity; }
@@ -40,8 +34,6 @@ function secUnhost() {}
 function rbgQuiet() {}
 function czPaint() {}
 function czRoundBox() {}
-const CEN = { on: 0 };
-const centis = [];
 function craneHurt() {}
 const CR = { melee: 0 };
 const SFJ_VS = 'varying vec2 vU; void main(){ vU = vec2(uv.x, 1. - uv.y); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }';
@@ -69,8 +61,6 @@ function paintShot() {}
 function cpShot() {}
 function puzzleShot() {}
 function cubeShot() {}
-function centiShot() {}
-function centiBullet() {}
 function craneRopeHurt() {}
 const PK = { err: 0 };
 function bikePre() {}
@@ -83,13 +73,11 @@ function arnRLLook() {}
 function ugCam() {}
 function bcamOwn() {}
 function cpTick() {}
-function terTick() {}
 function craneTick() {}
 function sfTick() {}
 const SF = { err: 0 };
 function pkTick() {}
 function cubeZoneTick() {}
-function updateCentipedes() {}
 function puzzleTick() {}
 function rubikTick() {}
 function armsTick() {}
@@ -108,7 +96,6 @@ const SEC = { list: [] };
 function bkNetOut() {}
 function secLightQuiet() {}
 function secArmed() {}
-function cenSetOn() {}
 function secMapFill() {}
 const CONRV = { ph: 0 };
 const CONW = { t: -1 };

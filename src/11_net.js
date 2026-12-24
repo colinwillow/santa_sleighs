@@ -282,8 +282,8 @@ const NETCO = { hz: 10, delay: .13, keep: 6, lostT: 2500, zones: true, ownR: 60,
 try { const o = JSON.parse(localStorage.getItem('santa.netco') || 'null'); if (o) { if (o.zones != null) NETCO.zones = !!o.zones; if (o.ownR >= 20 && o.ownR <= 150) NETCO.ownR = +o.ownR; if (o.leash >= 30 && o.leash <= 200) NETCO.leash = +o.leash; } } catch (e) {}
 NET.mir = new Map(); NET.hostLive = new Map(); NET.snapsBy = new Map(); NET.nid = 0;
 function netGuest() { return !!NET.guest; }
-const netKindOf = G => G.piece ? 'p:' + G.piece /* 12p */ : G.robot ? 'r' : G.centi ? '' : 'm';
-const netBody = G => G.robot ? G.robot.root : G.m;
+const netKindOf = G => G.piece ? 'p:' + G.piece /* 12p */ : 'm';
+const netBody = G => G.m;
 const r3 = v => Math.round(v * 1e3) / 1e3;
 // the host order (as netHostId): -1 = a before b
 function netRankCmp(a, b) { if (a.cr !== b.cr) return a.cr > b.cr ? -1 : 1; if (a.jt !== b.jt) return a.jt < b.jt ? -1 : 1; return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; }
@@ -333,13 +333,13 @@ function netPropTold(R) { if (!NET.on || !NET.coop || NET.guest || NET.myId == n
 // (CO-OP step 2) a prop by its stable net id ('p<n>', fixed at boot in 01): never a PROPS index, which differs between phones once one has spliced it
 function netPropBy(id) { if (typeof id !== 'string') return null; for (const R of PROPS) if (R.nsid === id) return R; return null; }
 // a mirror plays its owner's death (its own die path: the burst, the bits, the power)
-function netMirKill(G, push) { netAuth(() => { const X = G.robot;
-  if (G.robot) robotDie(G.robot, push); else hurtGolem(G, 999, push, G.pos.clone()); if (X) X.alive = false; }); }
+function netMirKill(G, push) { netAuth(() => { 
+  hurtGolem(G, 999, push, G.pos.clone()); }); }
 // a body gone, quietly (somebody else runs this zone)
 function netCull(G) { G.alive = false; const i = golems.indexOf(G); if (i >= 0) golems.splice(i, 1);
-  const X = G.robot; if (X) { X.alive = false; X.deadT = 0; if (X.root) X.root.visible = false; } else if (G.m) scene.remove(G.m); }
+  if (G.m) scene.remove(G.m); }
 function netMirSpawn(src, e) { const [n, k, x, y, z] = e; let G = null;
-  if (k === 'r') { const R = spawnRobot(x, z); G = R && R.G; } else if (k === 'm') G = addGolem(x, z, 0);
+  if (k === 'm') G = addGolem(x, z, 0);
   if (G) { G.nnid = n; G.nsrc = src; NET.mir.set(src + '|' + n, G); } return G; }
 // MINE: the snapshot of the bodies I own (10 Hz) + the deaths since the last one. A body whose zone is somebody else's is culled quietly (no death:
 // they adopt their copy of it)
@@ -347,10 +347,9 @@ function netCoopHost(now) { if (now - (NET.snapT || 0) < 1000 / NETCO.hz) return
   for (const G of golems.slice()) { const k = netKindOf(G); if (!k || !G.alive || G.nsrc != null) continue; const o = netBody(G); if (!o) continue;
     if (!NET.freeze && !G.roam /* 12pg: a flyer that crosses zones stays with the phone that started it */ && netOwner(o.position.x, o.position.z) !== me) { if (G.nid != null) NET.hostLive.delete(G.nid); netCull(G); continue; }
     if (G.nid == null) G.nid = ++NET.nid; NET.hostLive.set(G.nid, G); if (!netNearPeer(o.position.x, o.position.z)) continue;
-    L.push([G.nid, k, r3(o.position.x), r3(o.position.y), r3(o.position.z), r3(o.quaternion.x), r3(o.quaternion.y), r3(o.quaternion.z), r3(o.quaternion.w), Math.round((G.robot ? 1 : G.hp || 0) * 10) / 10, ...(G.piece ? [pcNetOut(G)] : [])]); }
+    L.push([G.nid, k, r3(o.position.x), r3(o.position.y), r3(o.position.z), r3(o.quaternion.x), r3(o.quaternion.y), r3(o.quaternion.z), r3(o.quaternion.w), Math.round(((G.hp || 0)) * 10) / 10, ...(G.piece ? [pcNetOut(G)] : [])]); }
   for (const [n, G] of NET.hostLive) if (!G.alive || !golems.includes(G)) { NET.hostLive.delete(n); const p = G.lastPush; netEv('die', { n, p: p ? [r3(p.x), r3(p.y), r3(p.z)] : null }); }
   if (Object.keys(NET.peers).length && (L.length || NET.snapN)) netEv('sn', { L }); NET.snapN = L.length; }
-let _netCenSaved = null;
 function netStep2(dt, now) { const me = String(NET.myId), hid = netHostId(), coop = NET.on && NET.coop && NET.myId != null;
   /* (CO-OP step 8, docs/COOP.md 5.2) HOST MIGRATION: no latch any more -- the host is always netHostId(), so when it leaves (player_left, or 8 s silent and dropped)
      the next in the host order simply IS the host. Nothing needs handing over: every phone already runs its own zone's enemies (step 3), every phone holds the
@@ -367,13 +366,12 @@ function netStep2(dt, now) { const me = String(NET.myId), hid = netHostId(), coo
   else netLeashPill(false);
   if (NET.match && NET.on && NET.myId != null && netIsHost()) { netMatchHost(now); netSendBots(now); } else netMatchBotsOff(); }
 function netGuestSet(on) { NET.guest = on ? 1 : 0; NET.snapsBy.clear(); NET.hostT = performance.now();
-  if (on) { try { _netCenSaved = CEN.on; const sv = localStorage.getItem('santa.centi'); cenSetOn(false); if (sv != null) localStorage.setItem('santa.centi', sv); } catch (e) {} }
-  else { NET.freeze = 0; try { if (_netCenSaved != null) { const sv = localStorage.getItem('santa.centi'); cenSetOn(_netCenSaved); if (sv != null) localStorage.setItem('santa.centi', sv); } } catch (e) {} _netCenSaved = null; } }
+  if (!on) NET.freeze = 0; }
 // EVERY PHONE, every frame after its own enemy step (10_update): cull its own bodies in zones it does not own, mirror every owner's stream (each body put
 // where its owner had it NETCO.delay s ago), and adopt a mirror whose owner stopped sending it while its zone is now mine
 function netCoopAfter(dt) { if (!NET.on || !NET.coop || NET.myId == null) { if (NET.mir.size) { for (const G of NET.mir.values()) { G.nnid = undefined; G.nsrc = undefined; } NET.mir.clear(); } return; }
   const me = String(NET.myId), now = performance.now(), rt = now - NETCO.delay * 1000;
-  if (!NET.freeze) for (let i = golems.length - 1; i >= 0; i--) { const G = golems[i]; if (G.nsrc != null || G.centi || G.roam) continue; const o = netBody(G); if (o && !netMineAt(o.position.x, o.position.z)) { if (G.nid != null) NET.hostLive.delete(G.nid); netCull(G); } }
+  if (!NET.freeze) for (let i = golems.length - 1; i >= 0; i--) { const G = golems[i]; if (G.nsrc != null || G.roam) continue; const o = netBody(G); if (o && !netMineAt(o.position.x, o.position.z)) { if (G.nid != null) NET.hostLive.delete(G.nid); netCull(G); } }
   const seen = new Set();
   for (const [src, S] of NET.snapsBy) { if (!NET.peers[src]) { NET.snapsBy.delete(src); continue; } if (!S.length) continue; const last = S[S.length - 1];
     let a = S[0], b = last, u = 1; for (let i = 0; i < S.length - 1; i++) if (S[i].t <= rt && S[i + 1].t >= rt) { a = S[i]; b = S[i + 1]; u = (rt - a.t) / Math.max(1, b.t - a.t); break; } if (rt < S[0].t) { a = b = S[0]; u = 0; }
@@ -381,7 +379,7 @@ function netCoopAfter(dt) { if (!NET.on || !NET.coop || NET.myId == null) { if (
     for (const e of last.L) { const k = src + '|' + e[0]; seen.add(k); if (!NET.freeze && !NET.mir.has(k) && netNearMe(e[2], e[4]) && (e[1] === 'p:cutter' || !netMineAt(e[2], e[4]))) { const T = NET.spawnT || (NET.spawnT = {}); if (now - (T[k] || 0) > 1000) { T[k] = now; netMirSpawn(src, e); } } }
     for (const e of a.L) { const G = NET.mir.get(src + '|' + e[0]); if (!G || !G.alive) continue; const f = B.get(e[0]) || e, o = netBody(G); if (!o) continue;
       o.position.set(e[2] + (f[2] - e[2]) * u, e[3] + (f[3] - e[3]) * u, e[4] + (f[4] - e[4]) * u); _nq1.set(e[5], e[6], e[7], e[8]); _nq2.set(f[5], f[6], f[7], f[8]); o.quaternion.slerpQuaternions(_nq1, _nq2, u);
-      if (G.pos !== o.position) G.pos.copy(o.position); if (G.vel) G.vel.set(0, 0, 0); if (G.piece) pcNetIn(G, e[9], e[10]); else if (!G.robot) G.hp = Math.max(.1, e[9]); } }
+      if (G.pos !== o.position) G.pos.copy(o.position); if (G.vel) G.vel.set(0, 0, 0); if (G.piece) pcNetIn(G, e[9], e[10]); else G.hp = Math.max(.1, e[9]); } }
   for (const [k, G] of NET.mir) { if (seen.has(k) || !G.alive) { if (!G.alive) NET.mir.delete(k); continue; } const src = k.split('|')[0], S = NET.snapsBy.get(src), last = S && S[S.length - 1];
     if (last && now - last.t > 1000) continue;     /* its owner is quiet: hold it (the freeze / a hiccup), decide when it speaks again */
     NET.mir.delete(k); const o = netBody(G);

@@ -11,9 +11,9 @@ const GSL = { on: true, far: 70, every: 4 }; try { if (localStorage.getItem('san
 // Perf PERFORMANCE: LEFT-BEHIND ENEMIES DORMANT ON / OFF (santa.dorm); OFF = the old path (all of them run, forever).
 const DORM = { on: (() => { try { return localStorage.getItem('santa.dorm') !== '0'; } catch (e) { return true; } })(), r: 125, far: 190, ms: 500, frozen: 0, gone: 0 };
 setInterval(() => { try { if (selecting || typeof player === 'undefined' || !player) return; const P = player.pos; let fz = 0; const drop = [];
-  for (const G of golems) { if (!G.alive || !G.pos || G.centi) { G.dorm = false; continue; }
+  for (const G of golems) { if ((!G.alive || !G.pos)) { G.dorm = false; continue; }
     const d = Math.hypot(P.x - G.pos.x, P.z - G.pos.z); G.dorm = DORM.on && d > DORM.r; if (G.dorm) fz++;
-    if (G.robot) continue; /* (1399) wasps / flyers / Kasa / robot bosses: frozen past DORM.r too (their own loops, 04 / 04b), NEVER let go */
+     /* (1399) wasps / flyers / Kasa / robot bosses: frozen past DORM.r too (their own loops, 04 / 04b), NEVER let go */
     if (DORM.on && d > DORM.far && G.hiveHome !== undefined && G.hiveHome !== null) drop.push(G); }
   for (const G of drop) { try { removeGolem(G); DORM.gone++; } catch (e) {} } DORM.frozen = fz - drop.length; } catch (e) { console.warn('[dorm]', e); } }, DORM.ms);
 setTimeout(() => { if (window.JAX) window.JAX.DORM = DORM; if (typeof perfRow !== 'function') return; const b = document.createElement('button'), lb = () => b.textContent = 'LEFT-BEHIND ENEMIES DORMANT: ' + (DORM.on ? 'ON (> ' + DORM.r + ' m frozen: ' + DORM.frozen + '; hive spawns > ' + DORM.far + ' m let go: ' + DORM.gone + ')' : 'OFF (all run)'); lb(); setInterval(lb, 2000);
@@ -22,10 +22,10 @@ const _gsList = [];
 function updateGolems(dtAll) { let dt = dtAll;
   const P = player; _gsList.length = 0; for (const G of golems) _gsList.push(G);
   for (const G of _gsList) {
-    if (!G.alive || G.robot || G.centi || G.piece /* 12p */) continue;
+    if ((!G.alive) || G.piece /* 12p */) continue;
     if (G.dorm && DORM.on) continue; /* (1397) DORMANT: left far behind -- frozen as it is (below) */
-    dt = dtAll; if (GSL.on && !(G.drop > 0) && !G.spider) { G.slAcc = (G.slAcc || 0) + dtAll; G.slK = (G.slK || 0) + 1; if (Math.hypot(P.pos.x - G.pos.x, P.pos.z - G.pos.z) > GSL.far && G.slK % GSL.every && G.slAcc < .3) continue; dt = G.slAcc; G.slAcc = 0; }
-    try { enemyStride(G, G.spider ? 'spider' : G.mech ? 'mech' : 'golem'); } catch (e) {} /* (build 812) its footsteps, by distance covered */
+    dt = dtAll; if ((GSL.on && !(G.drop > 0))) { G.slAcc = (G.slAcc || 0) + dtAll; G.slK = (G.slK || 0) + 1; if (Math.hypot(P.pos.x - G.pos.x, P.pos.z - G.pos.z) > GSL.far && G.slK % GSL.every && G.slAcc < .3) continue; dt = G.slAcc; G.slAcc = 0; }
+    try { enemyStride(G, (G.mech ? 'mech' : 'golem')); } catch (e) {} /* (build 812) its footsteps, by distance covered */
     G.t += dt;
     if (G.drop > 0) { // falling in from the sky
       G.drop -= dt; const floor = groundUnder(G.pos.x, G.pos.z, G.pos.y);

@@ -12,7 +12,7 @@ const EBK = { on: (() => { try { return localStorage.getItem('santa.ebk2') === '
   life: (() => { try { const v = +localStorage.getItem('santa.ebkLife'); return [10, 20, 40, 0].includes(v) && localStorage.getItem('santa.ebkLife') !== null ? v : 20; } catch (e) { return 20; } })(),
   cap: 60, floatT: 4, fam: 'pj2', g: 22, list: [], fall: [], mesh: null, n: { wasp: 1, flyer: 1, spider: 1, walker: 1, golem: 2, kasa: 2, robot: 3, mech: 4 },
   col: { wasp: 0xf2c230, waspP: 0xb05ce0, flyer: 0xff4fb0, spider: 0xff5ad2, walker: 0xff5ad2, golem: 0xff5ad2, mech: 0xff5ad2, kasa: 0xff8a30, robot: 0xd040c0 }, made: 0, crumbled: 0 };
-function ebkKind(G) { return G.mech ? 'mech' : G.robot ? 'robot' : G.wasp ? 'wasp' : G.flyer ? 'flyer' : G.kasa ? 'kasa' : G.spider ? 'spider' : G.walker ? 'walker' : 'golem'; }
+function ebkKind(G) { return G.mech ? 'mech' : (G.walker ? 'walker' : 'golem'); }
 function ebkCol(kind) { return kind === 'wasp' && typeof HORNET !== 'undefined' && HORNET.skin === 'PURPLE' ? EBK.col.waspP : EBK.col[kind] ?? 0xd060c0; }
 function ebkMesh() { if (EBK.mesh) return EBK.mesh; const g = new THREE.BoxGeometry(1, 1, 1), m = new THREE.MeshStandardMaterial({ roughness: .55, metalness: .25 });
   const M = new THREE.InstancedMesh(g, m, EBK.cap); M.instanceMatrix.setUsage(THREE.DynamicDrawUsage); M.frustumCulled = false; M.castShadow = true; M.count = 1; M.setMatrixAt(0, new THREE.Matrix4().makeTranslation(0, -80, 0)); M.setColorAt(0, new THREE.Color(1, 1, 1));
@@ -52,10 +52,10 @@ function ebkTick(dt) { if (!EBK.list.length && !EBK.fall.length) return; const M
       EBK.fall.push({ x, z, y, vy: 0, i: B.i, k: B.k, kind: B.kind, rot: new THREE.Vector3(rand(-2, 2), rand(-2, 2), rand(-2, 2)), a: new THREE.Vector3(), t: 0 }); continue; }
     if (EBK.life > 0 && B.t > EBK.life) ebkCrumble(B, false); } }
 // THE HOOK: hurtGolem is the one way every enemy kind takes damage; a death through it leaves blocks where it stood / flew
-hurtGolem = (hg => function (G, dmg, push, at) { const was = G && G.alive && !G.centi, p = was ? (G.pos || (G.m && G.m.position)).clone() : null, kind = was ? ebkKind(G) : null, v = was && G.vel ? G.vel.clone() : null;
+hurtGolem = (hg => function (G, dmg, push, at) { const was = (G && G.alive), p = was ? (G.pos || (G.m && G.m.position)).clone() : null, kind = was ? ebkKind(G) : null, v = was && G.vel ? G.vel.clone() : null;
   const r = hg.apply(this, arguments); try { if (was && !G.alive && !G._ebk) { G._ebk = 1; ebkSpawn(p, kind, null, v); } } catch (e) { if (!EBK.err) { EBK.err = 1; console.warn('enemy blocks', e); } } return r; })(hurtGolem);
 // ... and any death that went another way (a direct waspHurt / flyerHurt): the per-frame sweep
-function ebkSweep() { if (!EBK.on || typeof golems === 'undefined') return; for (const G of golems) { if (!G || G.centi) continue; if (G.alive) { G._ebkA = 1; if (G.pos) (G._ebkP || (G._ebkP = new THREE.Vector3())).copy(G.pos); continue; }
+function ebkSweep() { if (!EBK.on || typeof golems === 'undefined') return; for (const G of golems) { if (!G) continue; if (G.alive) { G._ebkA = 1; if (G.pos) (G._ebkP || (G._ebkP = new THREE.Vector3())).copy(G.pos); continue; }
     if (G._ebkA && !G._ebk) { G._ebk = 1; ebkSpawn((G._ebkP || G.pos).clone(), ebkKind(G), null, G.vel); } } }
 update = (up => function (dt) { const r = up.apply(this, arguments); try { if (!selecting) { ebkSweep(); ebkTick(dt); } } catch (e) { if (!EBK.err2) { EBK.err2 = 1; console.warn('enemy blocks tick', e); } } return r; })(update);
 setTimeout(() => { if (window.JAX) window.JAX.ebk = { EBK, list: EBK.list, spawn: (x, y, z, kind = 'wasp', n) => ebkSpawn(new THREE.Vector3(x, y, z), kind, n), stat: () => ({ blocks: EBK.list.length, cells: EBK.list.reduce((s, B) => s + B.keys.filter(K => cells.has(K)).length, 0), falling: EBK.fall.length, made: EBK.made, crumbled: EBK.crumbled }) };
