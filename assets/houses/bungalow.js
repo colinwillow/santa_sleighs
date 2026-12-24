@@ -10,7 +10,7 @@ export function bungalow(P, opt) {
   H.wall('back', 0, z0, Math.PI, W, fl, ye, [{ kind: 'door', name: 'backdoor', x: -1.6, y: fl, w: 1.0, h: 2.15, style: 'doorglass', hinge: 'R' }, { x: 1.2, y: 1.85, w: 1.5, h: 1.15, room: 'pots', bars: [3, 1] }], { gable: yp });
   for (const x of [x0, x1]) for (const z of [z0, z1]) H.post(x, z, H.far ? 0 : .2, ye);
   H.roof('main', { x0, x1, z0, z1, ye, yp, ov: .42, oz: .4 });
-  H.chimney('broad', 1.7, -2.1, 4.3, 6.45); H.antenna(1.1, 5.1, .1, 1.9, 2.1, .3, .1);
+  H.chimney('broad', 1.7, -2.1, 4.3, 7.35, { gulp: 1 }); H.antenna(1.1, 5.1, .1, 1.9, 2.1, .3, .1);
   // porch: floor, brick piers, posts, its own low roof
   B.box(x0, x1, .72, fl, z1, zp, { ...H.tr, t: 'planks', ink: .015 }); B.box(x0 + .1, x1 - .1, 0, .72, z1, zp - .1, { c: H.far ? C.conc : 0x2a2f26, ink: 0 }); P.box(x0, x1, 0, fl, z1, zp); P.box(x0 - .4, x1 + .4, 3.5, 4.2, z1, zp + .4);
   const col = [-3.38, -.16, 1.78, 3.38]; for (const x of col) { H.post(x, zp - .1, fl + .78, 3.55, .2); B.box(x - .23, x + .23, 0, fl + .72, zp - .32, zp + .14, { ...H.conc, c: 0xa49a80 }); B.box(x - .28, x + .28, fl + .72, fl + .82, zp - .37, zp + .19, { ...H.tr, ink: .014 }); if (H.sn > .1 && !H.far) B.cap([x - .26, fl + .81, zp - .08], [x + .26, fl + .81, zp - .08], .5, .1 * H.sn, { step: .32, drip: .7 }); P.box(x - .25, x + .25, 0, 3.5, zp - .34, zp + .16); }
