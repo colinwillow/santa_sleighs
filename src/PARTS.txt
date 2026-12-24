@@ -81,6 +81,8 @@
 09zzb_bells
 09zzc_cappistol
 09zzd_pickup
+09zze_fireplace
+09zzf_advent
 10_update
 10b_weather
 10c_goggles
@@ -105,11 +107,13 @@
 12pb_hands
 12pc_toys
 12pd_round
+12pe_factory
 12pf_fort
 12q_sack
 12qa_polebeacon
 12qb_sackfx
 12qc_sackmore
+12qd_bagfloat
 12w_deliver
 12x_rescue
 12y_helpers

@@ -35,14 +35,14 @@ function pcMove(G, dx, dz) { let hit = false; if (!golemBlocked(G.pos.x + dx, G.
 function pcStrike(dx, dz, push, up, dmg) { const P = player, d = Math.hypot(dx, dz) || 1; if (P.kd || P.down || P.hitT > .2) return false; P.vel.x += dx / d * push; P.vel.z += dz / d * push; P.vel.y = Math.max(P.vel.y, up); P.grounded = false; P.blastT = .3; P.hitT = .55; P.hitN++; P.hitDmg = Math.max(P.hitDmg || 0, dmg); shk('hurt', .25); sfxThud(); return true; }
 
 // ---- THE TIN DRILLER (toy-driller). In pairs. Lunge = a line he cannot leave; floor drill = a crack that runs forward (jump it); after a few of those his spring runs down until the other one winds him.
-const DRILL = { on: pcFlag('Driller'), hp: 10, see: 19, speed: 1.9, near: 3.1, far: 7.5, turn: 2.6, spent: 3, down: 8, cap: 2, spawnR: [30, 44], goneR: 85, every: 25, dmg: { lunge: 2, crack: 1 }, list: [], dead: [], pool: [], busy: false, next: 6, lib: null };
+const DRILL = { on: pcFlag('Driller'), hp: 10, see: 19, seeIn: 36, speed: 1.9, near: 3.1, far: 7.5, turn: 2.6, spent: 3, down: 8, cap: 2, spawnR: [30, 44], goneR: 85, every: 25, dmg: { lunge: 2, crack: 1 }, list: [], dead: [], pool: [], busy: false, next: 6, lib: null };
 async function drillBody() { const X = DRILL.pool.pop(); if (X) { X.api.play('IDLE'); PCS.live.add(X); return X; } DRILL.lib ||= await import(PCS.url('enemies_toys/_lib/toy.js')); return PCS.make('toy-driller'); }
 function drillAdd(X, x, z, y) { const G = pcEnemy(X, 'driller', x, z, { hp: DRILL.hp, r: .62, h: 2.2, cy: 1.15, y }); X.api.play('WALK'); X.api.drive(G.pos.x, G.pos.z, G.yaw, true); G.ai.wait = rand(.4, 1.6); G.ai.dir = rand(0, 6.28); DRILL.list.push(G); return G; }
 /* the point behind his back where the comrade stands to turn the key */
 const drillBack = G => { const s = Math.sin(G.yaw), c = Math.cos(G.yaw); return [G.pos.x + .4 * c - 1.2 * s, G.pos.z - .4 * s - 1.2 * c]; };
 function drillTurn(G, a, dt) { const d = Math.atan2(Math.sin(a - G.yaw), Math.cos(a - G.yaw)); G.yaw += clamp(d, -DRILL.turn * dt, DRILL.turn * dt); return Math.abs(d); }
 function drillThink(G, dt) { const A = G.X.api, B = G.ai, P = player, st = A.state, dx = P.pos.x - G.pos.x, dz = P.pos.z - G.pos.z, d = Math.hypot(dx, dz), to = Math.atan2(dx, dz); let want = 0;
-  const sees = d < DRILL.see && Math.abs(P.pos.y - G.pos.y) < 5 && !selecting && !P.down; G.state = sees ? 'chase' : 'wander'; B.wait -= dt;
+  const sees = d < (typeof PLC !== "undefined" && PLC.cur ? DRILL.seeIn : DRILL.see) && Math.abs(P.pos.y - G.pos.y) < 5 && !selecting && !P.down; G.state = sees ? 'chase' : 'wander'; B.wait -= dt;
   if (st === 'RUN DOWN') { B.downT = (B.downT || 0) + dt; if (B.downT > DRILL.down) { B.downT = 0; B.n = 0; A.windFrom(.3); A.play('WIND UP'); } return 0; } B.downT = 0;
   if (st === 'WIND UP' || st === 'HURT' || st === 'ATTACK' || st === 'FLOOR DRILL' || st === 'ALERT') return 0;
   /* a comrade has run down: go behind him and wind. One hit on the winder before the third click and it was for nothing */
