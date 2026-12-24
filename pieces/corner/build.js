@@ -65,7 +65,7 @@ export class Build {
   }
   // a lumpy cap of snow along a line; side = which way it leans over (unit xz), w wide, h high
   cap(a, b, w, h, o = {}) {
-    const len = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), k = Math.max(3, Math.round(len / (o.step || .13))), R = rnd(Math.round(a[0] * 91 + a[2] * 57 + a[1] * 31 + len * 100)), M = 7, dx = b[0] - a[0], dz = b[2] - a[2], q = Math.hypot(dx, dz) || 1, sx = -dz / q, sz = dx / q, pos = [], idx = []; let hh = h, ov = 0;
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), k = Math.max(3, Math.round(len / (o.step || .17))), R = rnd(Math.round(a[0] * 91 + a[2] * 57 + a[1] * 31 + len * 100)), M = 7, dx = b[0] - a[0], dz = b[2] - a[2], q = Math.hypot(dx, dz) || 1, sx = -dz / q, sz = dx / q, pos = [], idx = []; let hh = h, ov = 0;
     for (let i = 0; i <= k; i++) { const t = i / k, end = Math.min(1, Math.min(t, 1 - t) * len / .12 + .15); hh += (h * (.65 + R() * .8) - hh) * .7; ov = R() * (o.drip ?? .5) * h;
       for (let j = 0; j <= M; j++) { const f = j / M * Math.PI, c = -Math.cos(f), s = Math.sin(f), low = j === 0 || j === M; pos.push(a[0] + dx * t + sx * c * w / 2 * (.92 + .1 * end), a[1] + (b[1] - a[1]) * t + (low ? -ov : Math.pow(s, .65) * hh * end), a[2] + dz * t + sz * c * w / 2 * (.92 + .1 * end)); } }
     for (let i = 0; i < k; i++) for (let j = 0; j < M; j++) { const p = i * (M + 1) + j; idx.push(p, p + 1, p + M + 1, p + 1, p + M + 2, p + M + 1); }

@@ -1,6 +1,7 @@
 // The porch house on the left. Inside F() the axes are (d, y, X): d = metres up the street, X = across it.
 import * as T from 'three';
 import { RIM } from './build.js';
+import { box as hit } from './solids.js';
 export const F = (B, f) => { B.push(0, 0, 0, Math.PI / 2); f(); B.pop(); };
 export const C = { wall: 0xa9a288, trim: 0xb7af94, dark: 0x6f6b55, soffit: 0x7f7555, conc: 0x9a917a, rust: 0x8d7458, tin: 0x9c977f, red: 0xa04330, brick: 0x8e4a38, amber: 0xf3b13a, tube: 0xfffbe0, cap: 0x3f5148 };
 export function bulb(B, x, y, z, i, s = 1, seg = 8) {
@@ -31,6 +32,9 @@ export function gable(B, X, d0, d1, ye, yp, s, back, o = {}) {
 }
 export function porch(B) {
   F(B, () => {
+    // what stops you: walls, floor, steps, rails, posts, boiler
+    hit(B, .6, 5.3, -.5, 5.4, -9, -4.8, 'house'); hit(B, 5.3, 10.3, -.5, 5.4, -9, -5.84, 'house'); hit(B, 5.3, 8.62, -.5, 1.4, -5.9, -4.72, 'porch floor'); hit(B, 8.62, 9.7, -.5, 1.4, -5.9, -5.2, 'porch floor'); [[-4.62, 1.14, 7, 8.3], [-4.32, .88, 6.95, 8.2], [-4.02, .6, 6.88, 8.05]].forEach(([x, y, a, b]) => hit(B, a, b, -.5, y, -4.95, x, 'step'));
+    hit(B, 5.3, 6.9, 1.4, 2.12, -4.93, -4.72, 'rail'); hit(B, 8.04, 8.62, 1.4, 2.12, -4.93, -4.72, 'rail'); hit(B, 8.56, 8.66, 1.4, 2.12, -5.2, -4.72, 'rail'); hit(B, 8.56, 9.7, 1.4, 2.12, -5.28, -5.18, 'rail'); hit(B, 9.6, 9.7, 1.4, 2.12, -5.9, -5.2, 'rail'); for (const d of [6.96, 8.02]) hit(B, d - .06, d + .06, 1.4, 3.8, -4.92, -4.75, 'post'); hit(B, 5.36, 5.82, -.5, 1.55, -4.6, -4.2, 'boiler');
     // walls: the block next to the camera, then the wall set back behind the porch
     B.box(.6, 5.3, .2, 3.8, -9, -4.8, { c: C.wall, t: 'siding' });
     const sid = { c: C.wall, t: 'siding' };
@@ -47,15 +51,18 @@ export function porch(B) {
     B.quad([7.93, 2.47, -5.95], [8.34, 2.47, -5.95], [8.34, 3.12, -5.95], [7.93, 3.12, -5.95], { pl: 'plant', cut: 1, c: 0xf0f0d8, e: 1, ink: 0 });
     // door
     B.box(8.5, 9.62, 1.4, 3.74, -5.98, -5.84, { c: C.trim, t: 'paint' }); B.quad([8.6, 1.42, -5.83], [9.52, 1.42, -5.83], [9.52, 3.64, -5.83], [8.6, 3.64, -5.83], { pl: 'door', c: 0xe6dcc0, ink: .02 });
+    { const g = new T.TorusGeometry(.29, .085, 7, 22); g.translate(9.06, 3.0, -5.765); B.add(g, { c: 0x2c4a30, ink: 0, hull: 1 }); }
+    // the bow is its own small shape, so it reads from the side as well
+    { const o = { c: 0xb8402f, t: 'cloth', ink: .012, ang: 50, hull: 1 }; B.push(9.06, 2.7, -5.67); for (const s of [-1, 1]) { B.push(0, 0, 0, 0, 0, s * .22); let g = new T.ConeGeometry(.1, .24, 6); g.scale(1, 1, .6); g.rotateZ(s * Math.PI / 2); g.translate(s * .13, .01, 0); B.add(g, o); B.pop(); B.poly([[s * .01, -.02, .02], [s * .09, -.05, .02], [s * .19, -.34, .02], [s * .12, -.31, .02], [s * .06, -.36, .02]].slice()[s > 0 ? 'reverse' : 'slice'](), { ...o, hull: 0 }); } const k = new T.SphereGeometry(.055, 8, 6); B.add(k, { ...o, ink: 0 }); B.pop(); }
     { const g = new T.PlaneGeometry(.86, .9, 8, 8), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const r = Math.hypot(p.getX(i), p.getY(i)); p.setZ(i, .1 * Math.exp(-Math.pow((r - .3) / .12, 2))); } g.computeVertexNormals(); g.translate(9.06, 2.98, -5.79); B.add(g, { pl: 'wreath', cut: 1, e: .95, c: 0xffffff, ink: 0 }); }
     // floor, brick foundation, steps
-    B.box(5.3, 8.6, 1.16, 1.4, -5.9, -4.72, { c: C.trim, t: 'metal' }); B.box(5.35, 8.55, .1, 1.16, -5.9, -4.86, { c: C.brick, t: 'brick' });
+    B.box(8.6, 9.7, 1.16, 1.4, -5.9, -5.2, { c: C.trim, t: 'metal' }); B.box(5.3, 8.6, 1.16, 1.4, -5.9, -4.72, { c: C.trim, t: 'metal' }); B.box(8.55, 9.65, .1, 1.16, -5.9, -5.26, { c: C.brick, t: 'brick' }); B.box(5.35, 8.55, .1, 1.16, -5.9, -4.86, { c: C.brick, t: 'brick' });
     [[-4.62, 1.14, 7.0, 8.3], [-4.32, .88, 6.95, 8.2], [-4.02, .6, 6.88, 8.05]].forEach(([x, y, a, b], i) => { B.box(a, b, -.1, y, -4.95 + i * .3, x, { c: C.conc, t: 'metal', ink: .017 }); B.cap([a + .04, y - .01, x - .1], [b - .04, y - .01, x - .1], .22, .045, { drip: 1 }); });
     B.box(7.0, 8.5, 1.14, 1.4, -4.95, -4.72, { c: C.conc, t: 'metal' }); B.cap([7.02, 1.39, -4.84], [8.5, 1.39, -4.84], .28, .08, { drip: 1.4 });
     // posts, beams, rail
     const post = d => { B.box(d - .06, d + .06, 1.4, 3.8, -4.92, -4.75, { c: C.trim, t: 'metal', ink: .016 }); }; [6.96, 8.02].forEach(post);
     B.box(3, 9.45, 3.66, 3.84, -4.94, -4.74, { c: C.trim, t: 'planks' });
-    const rail = (a, b) => { B.box(a, b, 1.98, 2.08, -4.93, -4.72, { c: C.trim, t: 'paint' }); B.box(a, b, 1.46, 1.54, -4.88, -4.78, { c: C.trim, t: 'paint' }); const n = Math.round((b - a) / .17); for (let i = 0; i < n; i++) { const x = a + (b - a) * (i + .5) / n; B.box(x - .035, x + .035, 1.5, 2.0, -4.86, -4.8, { c: C.trim, t: 'paint', ink: .011 }); } B.cap([a, 2.07, -4.82], [b, 2.07, -4.82], .22, .055, { drip: .8 }); }; rail(5.62, 6.9); rail(8.04, 8.62);
+    const rail = (a, b) => { B.box(a, b, 1.98, 2.08, -4.93, -4.72, { c: C.trim, t: 'paint' }); B.box(a, b, 1.46, 1.54, -4.88, -4.78, { c: C.trim, t: 'paint' }); const n = Math.round((b - a) / .17); for (let i = 0; i < n; i++) { const x = a + (b - a) * (i + .5) / n; B.box(x - .035, x + .035, 1.5, 2.0, -4.86, -4.8, { c: C.trim, t: 'paint', ink: .011 }); } B.cap([a, 2.07, -4.82], [b, 2.07, -4.82], .22, .055, { drip: .8 }); }; rail(5.62, 6.9); rail(8.04, 8.62); B.box(8.56, 8.66, 1.98, 2.08, -5.28, -4.93, { c: C.trim, t: 'paint' }); B.box(8.56, 9.7, 1.98, 2.08, -5.28, -5.18, { c: C.trim, t: 'paint' }); B.box(9.62, 9.7, 1.98, 2.08, -5.9, -5.28, { c: C.trim, t: 'paint' }); for (let i = 0; i < 6; i++) B.box(8.72 + i * .16, 8.78 + i * .16, 1.4, 2.0, -5.26, -5.2, { c: C.trim, t: 'paint', ink: .011 });
     // porch roof: slope, soffit, fascia, gutter snow
     B.quad([.6, 4.12, -4.55], [9.5, 4.12, -4.55], [9.5, 4.72, -5.95], [.6, 4.72, -5.95], { c: 0xffffff, t: 'roof', ink: .014 });
     B.quad([.6, 3.84, -5.9], [9.48, 3.84, -5.9], [9.48, 3.84, -4.6], [.6, 3.84, -4.6], { c: C.soffit, t: 'planks', ink: 0 });
