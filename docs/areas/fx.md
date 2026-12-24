@@ -10,6 +10,25 @@ Every module: made once, `tick(dt)` each frame, `dispose()` at the end. All moti
 | bulbs that listen | `cheer.js` | 1 / 1 | about 60 triangles a bulb; written only while bulbs change | `const b = bulbs(ch, [{ at: [x, y, z], hex }], { fx: puffs() }); root.add(b.mesh)` |
 | 3, 4, 5. EVERYTHING THAT FLIES | `burst.js` | 2 / 2, none while nothing flies | up to 170 / 76 bits (96 / 28 triangles each), 90 / 45 puffs (6 triangles) | `const fx = bursts(scene, { height }); fx.snow(pos, dir, 1); fx.tick(dt)` |
 | 6. ICE | `ice.js` | 0 / 0 | per pixel: 3 noises, while it is cracked also 27 cells | `const ice = freezer(model, { fx }); ice.freeze(pos); ice.crack(); ice.tick(dt)` |
+| 7. trails | `sky.js` | 1 / 1 | 2 ribbons: 132 / 80 triangles, rewritten each frame | `const t = trail(scene, sleigh, { points: [[-.4, 0, -1], [.4, 0, -1]] }); t.tick(dt)` |
+| 7. beacon beam | `sky.js` | 1 / 1, see-through | 36 triangles | `const b = beam(tower, { reach: 16 }); b.rise(k); b.tick(dt)` |
+| 7. northern lights | `sky.js` | 1 / 1, see-through | 240 triangles, wide on the screen | `const a = aurora(scene, { ring: 60 }); a.unroll(k); a.tick(dt)` |
+| 7. blizzard front | `sky.js` | 1 / 1 | 6 / 4 sheets, 3 to 4 noises per pixel each: the dearest one here, a phone may feel it | `const z = blizzard(scene, { wide: 40 }); z.mesh.position.z += 4 * dt; z.tick(dt)` |
+
+| THE CHEER ON A MAP | `cheermap.js` | 0 / 0 | per pixel: 1 texture look-up + 2 noises (LOW 1), whatever the number of lights; a grid of 88 x 56 cells on the processor, only while something moves | `const ch = cheermap({ half: [30, 17] }).on(street); const l = ch.light(x, z, 6); l.off(); ch.gloom(x, z); ch.tick(dt)` |
+
+## LIGHTS OUT: the cheer wave as a game (`pieces/lightsout.html`, sheet `images/feedback/push/fx/lightsout.jpg`)
+https://colinwillow.github.io/santa_sleighs/pieces/lightsout.html (`?low=1` = the cheap version). A test bench like the arena, not the game.
+- A dead street, 60 x 34 m. Every light sends a wave and then holds a circle: shoot a lamp (7 shots, 6 m), hang a string between two posts (button, or E: once at the first post, once near the next one, 5 to 15 m apart), walk into or shoot the bell (8 m), stand by the crate until the star beacon is up (5 s, 13 m), take a present from the heap to a door (10 m).
+- The toys (their own brain, brain.js, unchanged) go for whatever is nearest, him or a light: a light is handed to `fight.tick` as if it were a person. In cheer they are slower, take double and hurt half; in gloom the other way round.
+- Every 17 s the boiler of the Dark House sends a pulse: circles shrink for two seconds, every light loses one point. Shoot the boiler (45 shots): no more pulses, fewer toys, and the house is ours.
+- 87 % lit for 2.5 s = won: the wave takes everything, strings hang themselves, the toys fall apart, northern lights. No light left = lost. Santa himself only lies down for 4 s. From 2:10 on the toys get fewer, so a round ends.
+- All numbers are in `N` at the top of `_lightsout/game.js`.
+- Test: `node pieces/fx/_lightsout/test.mjs play 6` (a scripted player), `idle 2` (one who does nothing), `shot out.jpg [portrait]`. Last run: the player won 6 of 6 in 68 to 335 s (mostly 70 to 110; it never misses, a person will need longer), idle lost after 51 and 55 s.
+- Cost, HIGH / LOW: about 30 draws and 190 to 230k / 145 to 155k triangles with the shadow pass, three houses included. On LOW: houses and firs throw no shadow, one noise less.
+- `cheermap` or `cheer`? One or a few big waves: `cheer.js`. Many lights that each hold a place: `cheermap.js`. `bulbs()` works with both.
+- Sounds: the game's own recordings (`pu_bell`, `br_glass`, `pad_latch`, `jingle_1` ...); nothing new.
+- Weak: he holds the pistol while he hangs strings, the light-string gun itself is not in his hand; a string is broken at its middle, on the ground below it; the toys mostly leave him alone while a light is nearer; cheer is flat, a high roof lights up a little later than the ground. Not checked on a phone, the frame rate not measured.
 
 ## 1. Snow under feet (`fx-footprints`, sheet `images/feedback/push/fx/footprints.jpg`)
 - A mark is one flat quad that looks INTO the snow: the shader works out where the eye meets the floor of the hole, so there are walls and a floor that shift as you move. No ground has to be changed, it fits any snow, any light, any time of day (it only darkens or lightens what is under it).
@@ -52,10 +71,17 @@ All take `(pos, dir, power)`; `pos` and `dir` are arrays or vectors in the space
 - Ice creeps from the point that was hit, over anything, also moving skinned characters. `ice.state` is `free`, `creeping` or `frozen`; `onFrozen`, `onFree` tell the game (stop his clip, let him go). `ice.crack(.34)` three times and he bursts out; `ice.shake` runs from 1 to 0 after a knock.
 - One `freezer` per character: characters that share a material would freeze together, so clone it first.
 
+## 7. In the air (`fx-sky`, sheet sky.jpg)
+- `trail`: one ribbon per point, from white gold to cranberry to torn ends, with little cut stars. Any object: sleigh, rocket, comet. `hot`, `mid`, `cold` colours; `on = false` hides it, `clear()` after a teleport.
+- `beam`: `up: false` + `tilt` makes it a sweeping searchlight. `rise(0..1)` runs it out of the lamp.
+- `aurora`: `from`, `to` = the arc in radians. Good as the sky's answer when cheer has won a place. Leave mint for the naughty side.
+- `blizzard`: you move `mesh.position`, it goes along its own +z (`mesh.rotation.y` turns it). `thick(x, z)` 0..1 for the game: slow people, hide them, put lamps out. Sheets tear open round the camera.
+- Weak: the beam is flat wedges, seen from right under it they show.
+
 ## Tools
 `node pieces/fx/_fx/shot.mjs out.jpg fx-cheer[:LOW] "0,4,13>0,2,-3@NIGHT" "CHEER:1" "+2"`: cameras, moves and waits, one frame each.
 
 Pictures used: 0 of 8. Nothing here was checked on a phone or inside the game.
 
 ## Next
-7 sleigh trails, beacon beam, aurora, blizzard front.
+Nothing open. Ideas: a hit star for melee, footprints that glow behind a cheer power-up.

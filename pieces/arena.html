@@ -15,18 +15,19 @@ button.on{border-color:#ffb347;background-color:rgba(192,138,58,.5)}button:activ
 #stat{position:fixed;right:calc(14px + var(--r));top:calc(66px + var(--t));font-size:12px;font-weight:500;opacity:.85;text-align:right;white-space:pre-line;pointer-events:none;text-shadow:0 1px 4px #0d0b18}
 .stick{position:fixed;width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:58px;display:none;pointer-events:none}.stick i{position:absolute;left:34px;top:34px;width:46px;height:46px;border-radius:23px;background:#ffeed266;border:1px solid #ffeed2aa;box-sizing:border-box}
 #dodge{position:fixed;right:calc(18px + var(--r));bottom:calc(262px + var(--b));width:70px;height:70px;border-radius:35px;padding:0;touch-action:none}#dodge svg{width:32px;height:32px}
+#arm{position:fixed;right:calc(14px + var(--r));bottom:calc(346px + var(--b));max-width:44vw;touch-action:none}#arm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#arm svg{width:19px;height:19px}
 #hurt{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 70px 8px #a01420}
 #sheet,#end{position:fixed;inset:0;background:#0d0b18b8;display:none;align-items:center;justify-content:center;padding:calc(16px + var(--t)) calc(16px + var(--r)) calc(16px + var(--b)) calc(16px + var(--l))}
 #sheet>div,#end>div{background:#1f2052;border:1px solid #ffffff55;border-radius:20px;padding:16px;width:min(480px,100%);max-height:100%;overflow-y:auto;box-sizing:border-box}
-#sheet h2,#end h2{font-size:17px;margin:2px 0 12px}#sheet h3{font-size:13px;margin:16px 0 8px;opacity:.85}#picks,#more,#num{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}#num{grid-template-columns:repeat(4,1fr)}
-#end{background:none;pointer-events:none;align-items:flex-end;padding-bottom:14vh}#end>div{pointer-events:auto;width:auto;text-align:center}#end div div{display:flex;gap:8px;justify-content:center}
-body.shot #top,body.shot #stat,body.shot #dodge,body.shot #life{display:none}
-@media (max-height:480px){#dodge{bottom:calc(176px + var(--b))}}
+#sheet h2,#end h2{font-size:17px;margin:2px 0 12px}#sheet h3{font-size:13px;margin:16px 0 8px;opacity:.85}#picks,#more,#num,#arms,#armsN{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}#num{grid-template-columns:repeat(4,1fr)}
+#sheet{z-index:5}#end{background:none;pointer-events:none;align-items:flex-end;padding-bottom:14vh}#end>div{pointer-events:auto;width:auto;text-align:center}#end div div{display:flex;gap:8px;justify-content:center}
+body.shot #top,body.shot #stat,body.shot #dodge,body.shot #arm,body.shot #life{display:none}
+@media (max-height:480px){#arm{bottom:calc(258px + var(--b))}#dodge{bottom:calc(176px + var(--b))}}
 </style></head><body>
 <div id="hurt"></div>
 <div id="top"><button id="back" class="ic" aria-label="To the showroom"></button><button id="who" aria-label="Choose the enemy"><span>Loading</span></button><button id="snd" class="ic" aria-label="Sound"></button><button id="again" class="ic" aria-label="Start again"></button></div>
 <div id="life" class="glass"><i></i></div><div id="stat"></div>
-<div id="SL" class="stick glass"><i></i></div><div id="SR" class="stick glass"><i></i></div><button id="dodge" aria-label="Dodge"></button>
-<div id="sheet"><div><h2>Who do you want to fight?</h2><div id="picks"></div><h3>How many</h3><div id="num"></div><h3>The big ones</h3><div id="more"></div></div></div>
+<div id="SL" class="stick glass"><i></i></div><div id="SR" class="stick glass"><i></i></div><button id="dodge" aria-label="Dodge"></button><button id="arm" aria-label="Next weapon"><span>Pistol</span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+<div id="sheet"><div><h2>Who do you want to fight?</h2><div id="picks"></div><h3>How many</h3><div id="num"></div><h3>The big ones</h3><div id="more"></div><h3>Weapons, nice</h3><div id="arms"></div><h3>Weapons, naughty</h3><div id="armsN"></div></div></div>
 <div id="end"><div><h2></h2><div><button id="re">Again</button><button id="ch">Someone else</button></div></div></div>
 <script type="module" src="./enemies_toys/_lib/arena.js"></script></body></html>
