@@ -20,10 +20,13 @@ So: the sign of logo_1_motel, the company of logo_2_shop, the place of logo_3_si
 - Santa will probably be redesigned: his part must work with another model.
 - Order: 1 and 2 first, then a sheet; then 3 and 4; then 5; then 6. Each one a small push.
 
-## Where it stands (Dec 24): steps 1 to 4 are in, shipped unverified (not tried on a phone)
+## Where it stands (Dec 24): all six steps are in, shipped unverified (not tried on a phone)
 Sheets: `images/feedback/push/title/sheet_1.jpg` (sign), `sheet_2.jpg` (the shot). All in `pieces/corner/title/`:
 - `sign.js` the sign; `WORDS` at the top holds the three words. `letters.js` bends any A to Z word into tubes. `neon.js` glass and painted glow. `plates.py` the painted enamel.
 - `gag.js` the failing tube and THE SWITCH (`NAUGHTY`); `?clean=1` shows the version with the G. `company.js` Santa's slump, the snowman's eyes, milk, shovel. `index.js` light on the street, camera (`VIEW`).
 - Pictures: `node pieces/corner/title/shot.mjs out.png W H DPR "js"`; `TITLE.letter('SHIFT', 3, 0)` puts one letter out, `TITLE.joke.now()` starts the gag.
-- For step 5: his thumbs are ignored while `TITLE.on`, and `S.rear` (the houses behind the camera) is taken out of the scene; both have to come back when the game starts. The snowman stands nearer and smaller in the title (`C.man(...)` in `company.js`); `C.man(null)` puts him back by the porch and must happen while he is out of view, with the shadow baked again. On upright phones the sign stands 1.15 m higher (`up` in `VIEW`), which only shows in its posts.
+- `data.js` every number the 3D sign and the loading picture share: words, places, snow, `VIEW` (camera per format). Change the sign there and both follow.
+- **Into the game** (`start.js`, times in `GO`): tap = the switch clunks, the sign jolts, 2.35 s glide while Santa turns round on his own feet. A pushed stick counts at once, a second tap skips the rest. The sign stays standing. The snowman walks home to the porch (`C.man(null)`) only while neither place is in view. Sound: a recorded spark from `audio/` when the bad tube fails, after the first tap; no recorded neon hum in the library yet, so none.
+- `blocks.js` cuts the street into blocks (title page only) so that only what is in view is drawn: this pays for the sign. Still over 170,000 in landscape when he walks far back behind the start and looks at the sign (up to about 183,000).
+- **Loading** (`load.js`): the same sign drawn flat, about 13 KB before the first picture; a letter per step of real progress (80 % bytes, 20 % building). After adding or removing files run `node pieces/corner/title/files.mjs` and fix `FILES`. `sheet_3.jpg` shows 5 and 6.
 - The road's reflection of the letters is the `SIGN` part of the road shader in `look.js`, compiled only here; every streak has its letter's own light.
