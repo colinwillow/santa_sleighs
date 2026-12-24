@@ -1,4 +1,4 @@
-"""Mixamo clips put onto Santa's body: python3 clips.py <santa plain.glb> <folder with clips> <out.glb> name=File[#clip in it][:loop, hold or floor] ...
+"""Mixamo clips put onto Santa's body: python3 clips.py <santa plain.glb> <folder with clips> <out.glb> name=File[#clip in it][:loop, hold, floor or step/metres a cycle/cycles/longest way a foot is down] ...
 hold = the first frame held for three seconds, with a small breath. floor = he rolls on the ground: his lowest point (back, belly, boots) lies on it in every frame. Prints for looping steps how fast they walk on his legs and where the left foot passes under him (for WHO in body.js).
 Plain = after `gltf-transform copy`. Every bone turns in the world as it does on the Mixamo figure, hips scaled to his short legs, every frame kept. ARMS=1 also solves the arms out of the belly with tools/stocky (slow, half the frames; Dec 24: made his arms twitch, only for ?fix=arms). Wandering taken out (moving is moves.js's job)."""
 import sys, os, json, re, numpy as np
@@ -41,8 +41,48 @@ def pace(L, TT, ts):
 def floor(L, TT):
     P, J, Wt, _ = g.skin(); hat = (Wt * np.array(['hat' in n for n in g.names])[J]).sum(1); k = np.where(hat < .05)[0][::3]; y = A.B.skinned(k, *g.fk(L, TT))[..., 1].min(1); d = smooth_t(-y, False, 1.2); h = g.id['Hips']
     TT[:, h] += (np.array([0, 1., 0]) * d[:, None]) if g.par[h] < 0 else qrot(qinv(g.fk(g.R[None], g.T[None])[0][0, g.par[h]]), np.array([0, 1., 0]) * d[:, None])
+def lift(TT, y):
+    h = g.id['Hips']; up = np.array([0, 1., 0]) * y[:, None]; TT[:, h] += up if g.par[h] < 0 else qrot(qinv(g.fk(g.R[None], g.T[None])[0][0, g.par[h]]), up)
+def plant(L, TT, ts, down, o):
+    """Steps for his short legs and big boots. down[f, 2] = the Mixamo figure's foot is on the ground. While a foot carries him its sole lies ON the ground and goes back at exactly the speed of the road (o: metres a step cycle, cycles in the clip, longest way a foot stays down); in the air it flies as in the clip, led over from one footprint to the next.
+    Legs solved here once, feet keep their angle, knees their side. Nothing of this runs in the game."""
+    from scipy.ndimage import gaussian_filter1d as ga, maximum_filter1d as mx
+    from scipy.spatial.transform import Rotation, Slerp
+    ts = ts - ts[0]; D = ts[-1]; n = int(round(D * 60)); t = np.arange(n + 1) / n * D; L = np.stack([Slerp(ts, Rotation.from_quat(L[:, i]))(np.minimum(t, D)).as_quat() for i in range(L.shape[1])], 1); TT = np.stack([[np.interp(t, ts, TT[:, i, a]) for a in range(3)] for i in range(TT.shape[1])]).transpose(2, 0, 1); L[-1] = L[0]; TT[-1] = TT[0]
+    step, cyc, most = o; V = step * cyc / D; dt = D / n; P, J, W, _ = g.skin(); W0, X0 = g.fk(L[:n], TT[:n]); k = np.arange(n); sm = lambda x, s: ga(x, s, mode='wrap'); fix = []; info = []
+    for q, S in enumerate(('Left', 'Right')):
+        w = sum((W * (J == g.id[S + x])).sum(1) for x in ('Foot', 'ToeBase')); so = np.where((w > .5) & (P[:, 1] < .05))[0]; y = A.B.skinned(so, W0, X0)[..., 1].min(1); toe = X0[:, g.id[S + 'ToeBase']]; on = np.interp(t[:n], ts, down[:, q].astype(float)) > .5; runs = []
+        if on.all() or not on.any(): raise SystemExit('no steps in ' + S)
+        z = int(np.where(~on)[0][0]); u = np.roll(on, -z); a = 0
+        while a < n:
+            if not u[a]: a += 1; continue
+            b = a
+            while b < n and u[b:b + 4].any(): b += 1
+            runs.append((a + z, b - 1 + z)); a = b
+        runs = [x for x in runs if x[1] - x[0] > .07 / dt]; m = int(most / V / dt); near = X0[:, g.id['Hips'], 2]; F = np.full((n, 3), np.nan); carry = np.zeros(n, bool)
+        for a, b in runs:
+            if b - a > m:
+                # the part of the step in which the foot is under him
+                c = min(range(a + m // 2, b - m // 2 + 1), key=lambda i: abs(toe[i % n, 2] - near[i % n] - .02)); a, b = c - m // 2, c + m // 2
+            i = np.arange(a, b + 1); j = i % n; mid = (a + b) / 2; F[j, 2] = toe[j, 2].mean() - V * (i - mid) * dt - toe[j, 2]; F[j, 0] = toe[j, 0].mean() - toe[j, 0]; F[j, 1] = -y[j]; carry[j] = True; info.append(round((b - a) * dt * V, 2))
+        ok = np.where(carry)[0]; O = np.zeros((n, 3)); up_ = np.zeros(n)
+        for i in k:
+            if carry[i]: O[i] = F[i]; continue
+            a = max([x - n for x in ok] + [x for x in ok if x < i], key=lambda x: x if x < i else -1e9); b = min([x for x in ok if x > i] + [x + n for x in ok]); f = (i - a) / (b - a); up_[i] = .045 * np.sin(np.pi * f) ** .6; f = f * f * (3 - 2 * f); O[i] = F[a % n] * (1 - f) + F[b % n] * f
+        free = ~carry; O[free, 1] = np.maximum(O[free, 1], up_[free] - y[free]); O[free] = np.stack([sm(O[:, a], 1.3) for a in range(3)], 1)[free]; fix.append((S, O, carry))
+    # his hips: as much higher or lower as the carrying foot asks for, slowly; then low enough that the legs reach
+    num = sum(np.where(c, O[:, 1], 0) for _, O, c in fix); den = sum(c.astype(float) for *_, c in fix); s0 = .07 * n / cyc; hy = sm(num, s0) / np.maximum(sm(den, s0), 1e-3); X = X0.copy(); reach = []
+    for S, O, _ in fix:
+        u, f, a = (g.id[S + x] for x in ('UpLeg', 'Leg', 'Foot')); ll = np.linalg.norm(X0[0, f] - X0[0, u]) + np.linalg.norm(X0[0, a] - X0[0, f]); g_ = X0[:, a] + O; h = X0[:, u] + [0, 1, 0] * hy[:, None]; flat = np.hypot(g_[:, 0] - h[:, 0], g_[:, 2] - h[:, 2]); top = g_[:, 1] + np.sqrt(np.maximum((ll * .985) ** 2 - flat ** 2, .01)); reach.append(np.maximum(0, h[:, 1] - top))
+    need = np.max(reach, 0); w = max(3, int(n / cyc * .08)); hy = hy - sm(mx(need, 2 * w + 1, mode='wrap'), w * .6); lift(TT, np.r_[hy, hy[0]]); X = X0 + [0, 1, 0] * hy[:, None, None]
+    for S, O, _ in fix:
+        u, f, a = (g.id[S + x] for x in ('UpLeg', 'Leg', 'Foot')); goal = X0[:, a] + O; la, lb = np.linalg.norm(X0[0, f] - X0[0, u]), np.linalg.norm(X0[0, a] - X0[0, f]); d = goal - X[:, u]; l = np.minimum(np.linalg.norm(d, axis=1), (la + lb) * .998); d /= np.linalg.norm(d, axis=1)[:, None]; e = X0[:, f] - X0[:, u]; old = X0[:, a] - X0[:, u]; sd = e - d * (e * d).sum(1)[:, None]; sd /= np.maximum(np.linalg.norm(sd, axis=1), 1e-6)[:, None]
+        c = (la * la + l * l - lb * lb) / (2 * la * l); knee = X[:, u] + d * (la * c)[:, None] + sd * (la * np.sqrt(np.maximum(0, 1 - c * c)))[:, None]; foot = X[:, u] + d * l[:, None]; w1 = qmul(qbetween(e, knee - X[:, u]), W0[:, u]); w2 = qmul(qbetween(X0[:, a] - X0[:, f], foot - knee), W0[:, f]); up = W0[:, g.par[u]]
+        for i, v in ((u, qmul(qinv(up), w1)), (f, qmul(qinv(w1), w2)), (a, qmul(qinv(w2), W0[:, a]))): L[:n, i] = qnorm(v); L[-1, i] = L[0, i]
+    left = next(c for S, _, c in fix if S == 'Left'); zz = X0[:, g.id['LeftToeBase'], 2] - X0[:, g.id['Hips'], 2] + fix[0][1][:, 2]; under = [round(i / n, 3) for i in k if left[i] and zz[i - 1] > .02 >= zz[i]]
+    return L, TT, t, f'STEPS {V:.2f} m/s at normal pace, {step} m a cycle, feet down over {info} m, left foot under him {under}, hips moved {hy.min() * 100:.0f}..{hy.max() * 100:.0f} cm'
 def one(job):
-    name, f, loop = job; f, _, cn = f.partition('#'); s = Glb(os.path.join(DIR, f + '.glb')); s.S[:] = np.where(s.S < .5, s.S, 1.); cn = cn or next(iter(s.clips())); ts, R, T = s.sample(cn);
+    name, f, loop = job; how = loop.split('/'); loop = how[0]; f, _, cn = f.partition('#'); s = Glb(os.path.join(DIR, f + '.glb')); s.S[:] = np.where(s.S < .5, s.S, 1.); cn = cn or next(iter(s.clips())); ts, R, T = s.sample(cn);
     if loop == 'hold': ts = np.arange(91) / 30; R = np.repeat(R[:1], 91, 0); T = np.repeat(T[:1], 91, 0)
     fps = (len(ts) - 1) / ts[-1]
     if ARMS and len(ts) > 40: k = np.unique(np.r_[np.arange(0, len(ts), 2), len(ts) - 1]); ts, R, T = ts[k], R[k], T[k]
@@ -62,9 +102,12 @@ def one(job):
     # his boots on the ground: the lower ankle never sinks, on average it touches
     def low(): _, wt = g.fk(L, TT); return np.minimum(wt[:, g.id['LeftToeBase'], 1], wt[:, g.id['RightToeBase'], 1]), wt
     lo, _ = low(); toe = min(q0[0, g.id['LeftToeBase'], 1], q0[0, g.id['RightToeBase'], 1]); up = np.array([0, 1., 0]) * (toe - np.percentile(lo, 15)); TT[:, h] += up if g.par[h] < 0 else qrot(qinv(t0[0, g.par[h]]), up)
+    steps = ''
+    if loop == 'step':
+        rel = np.stack([np.minimum(WT[:, s.id[S + 'Foot'], 1] - p0[0, s.id[S + 'Foot'], 1], WT[:, s.id[S + 'ToeBase'], 1] - p0[0, s.id[S + 'ToeBase'], 1]) for S in ('Left', 'Right')], 1) * sc; back = np.stack([-np.gradient(WT[:, s.id[S + 'ToeBase'], 2]) for S in ('Left', 'Right')], 1) > 0; loop = 'loop'; L, TT, ts, steps = plant(L, TT, ts, (rel < np.percentile(rel, 5) + .035) & back, [float(x) for x in how[1:]]); F = len(ts); fps = (F - 1) / ts[-1]
     if loop == 'floor': floor(L, TT)
     if not ARMS: calm(L, loop); L, out = wide(L, TT)
-    if not ARMS: return name, ts, L, TT, round(float(np.linalg.norm(trav * sc)), 2), {k: v for k, v in rep.items() if v > 12}, f';  arms out {out} deg, {fps:.0f} fps, ground speed / left foot under him / share down {pace(L, TT, ts)}'
+    if not ARMS: return name, ts, L, TT, round(float(np.linalg.norm(trav * sc)), 2), {k: v for k, v in rep.items() if v > 12}, f';  arms out {out} deg, {fps:.0f} fps, ground speed / left foot under him / share down {pace(L, TT, ts)} {steps}'
     Rn, r = solve_clip(g, A, ts, L, TT, {'spine': 22, 'loop': bool(loop)}); return name, ts, Rn, TT, round(float(np.linalg.norm(trav * sc)), 2), {k: v for k, v in rep.items() if v > 12}, r.get('left_cm')
 if __name__ == '__main__':
     start(); g.j.setdefault('animations', [])
