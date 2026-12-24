@@ -29,43 +29,31 @@ for t in I:
     if not k.any(): continue
     y, x = gy[k], gx[k]; W = np.stack([w0[k], w1[k], w2[k]], 1); pos[y, x] = W @ V[t]; nor[y, x] = W @ NR[t]; cov[y, x] = 1; grp[y, x] = VG[t][W.argmax(1)]
 im = np.asarray(Image.open(tex).convert('RGB').resize((N, N), Image.LANCZOS)).astype('f4') / 255
-yx = np.argwhere(cov); X = pos[cov]; GR = grp[cov]; NN = nor[cov]; NN /= np.linalg.norm(NN, axis=1, keepdims=True) + 1e-9; c = im[cov]; print('texels', len(X))
-# a small blur on the body itself first, so brush strokes do not decide
-tr = cKDTree(X); _, q = tr.query(X[:], k=12, distance_upper_bound=.006, workers=-1); q[q == len(X)] = -1
-own = np.arange(len(X))[:, None]; q = np.where((q < 0), own, q); ok = (NN[q] * NN[:, None]).sum(2) > .3; w = ok[..., None].astype('f4'); s = (c[q] * w).sum(1) / np.maximum(w.sum(1), 1)
-R, G, Bl = s.T; mx = s.max(1); mn = s.min(1); sat = (mx - mn) / np.maximum(mx, 1e-3); hue = np.degrees(np.arctan2(np.sqrt(3) * (G - Bl), 2 * R - G - Bl))
-# materials: 0 red cloth, 1 cream (shirt, beard, fur), 2 skin, 3 dark leather, 4 tan leather, 5 brass, 6 near black
-L = np.full(len(X), 1)
-red = (hue < 14) & ((sat > .8) | (sat > .68) & (mx > .5)); L[red] = 0
-brass = (hue > 29) & (sat > .62) & (mx > .5); L[brass] = 5
-lea = ~red & ~brass & (mx < .40); L[lea] = 3
-tan = ~red & ~brass & ~lea & (sat > .56) & (hue >= 14) & (mx < .78); L[tan] = 4
-skin = ~red & ~brass & ~lea & ~tan & (sat > .43) & (mx > .7); L[skin] = 2
-L[(mx < .13)] = 6
-# his body tells more than the paint: no bare skin on the trunk or in the hat, boots are all leather, the face is only the warm part of the head
-L[(L == 2) & np.isin(GR, (0, 4, 5))] = 1; L[(L == 4) & (GR == 0) & (X[:, 1] > .2) & (sat < .72) & (mx > .47)] = 1; L[(L == 2) & (GR == 3) & (sat < .5)] = 1; L[(L == 0) & (GR == 5)] = 3; L[(L == 4) & (GR == 3) & (sat < .66)] = 1; L[(L == 4) & (GR == 4)] = 1
-L[(L == 2) & (GR == 1) & (abs(X[:, 0]) < .43)] = 1; L[np.isin(L, (2, 4)) & (GR == 3) & (X[:, 2] < -.03)] = 1; L[(L == 0) & (GR == 3) & (X[:, 1] < .5) & (X[:, 2] < 0)] = 1
-np.savez('/tmp/bake_dbg.npz', X=X, s=s, L=L, hue=hue, sat=sat, mx=mx) if '-d' in sys.argv else None
-# votes among neighbours on the body. Shirt, skin and tan leather share their brown shadows: those three also ask a wider ring
-rs = np.random.default_rng(1); sub = rs.permutation(len(X))[:130000]; ts = cKDTree(X[sub])
-def vote(r, k, only=None):
-    global L
-    i = np.arange(len(X)) if only is None else np.where(np.isin(L, only))[0]; _, q = ts.query(X[i], k=k, distance_upper_bound=r, workers=-1); bad = q == len(sub); q = sub[np.where(bad, 0, q)]; ok = ~bad & ((NN[q] * NN[i][:, None]).sum(2) > .2); lq = L[q]
-    w = ok * np.clip(.3 + mx[q], 0, 1.2); v = np.stack([((lq == m) * w).sum(1) if only is None or m in only else np.zeros(len(i)) for m in range(7)], 1); L2 = L.copy(); g = v.sum(1) > 0; L2[i[g]] = v.argmax(1)[g]; L = L2
-vote(.011, 20); vote(.04, 60, (1, 2, 4)); vote(.04, 60, (1, 2, 4)); vote(.011, 20)
-print('share', np.bincount(L, minlength=7) / len(L))
-# the painter's deep folds stay, as ONE darker tone with a hard edge
-lum = s @ np.array([.3, .59, .11]); med = np.array([np.median(lum[L == m]) if (L == m).any() else 1 for m in range(7)]); rel = lum / med[L]; _, q = tr.query(X, k=16, distance_upper_bound=.009, workers=-1); q = np.where(q == len(X), own, q); rel = rel[q].mean(1)
-fold = rel < np.array([.60, .70, .70, .55, .62, .55, 0])[L]
-PAL = np.array([[.66, .15, .125], [.80, .755, .64], [.80, .50, .355], [.205, .145, .105], [.385, .215, .115], [.72, .50, .135], [.085, .09, .075]]); DK = np.array([.62, .125 * 4.2, .66])
-col = PAL[L]; col[fold] *= np.array([.60, .60, .62]); 
-# ink where materials meet
-ink = np.zeros(len(X), bool)
-for m in range(7):
-    a = L == m
-    if not a.any() or a.all(): continue
-    o = cKDTree(X[~a]); dd, qi = o.query(X[a], distance_upper_bound=.004, workers=-1); hit = dd < (.0030 if m in (3, 6) else .0022); ink[np.where(a)[0][hit]] = 1
-col[ink] = [.082, .094, .06]
+X = pos[cov].astype('f4'); GR = grp[cov]; NN = nor[cov]; NN /= np.linalg.norm(NN, axis=1, keepdims=True) + 1e-9; c = im[cov].copy(); print('texels', len(X))
+face = (GR == 3) & (X[:, 2] > .02)
+# flat areas with their own sharp borders: every point takes the mean of its neighbours ON THE BODY that already have nearly its colour, a few times over. Finer steps on the face.
+rs = np.random.default_rng(1); sub = np.sort(rs.permutation(len(X))[:len(X) // 3]); ts = cKDTree(X[sub])
+def calm(idx, r, k, sig, times):
+    global c
+    _, q = ts.query(X[idx], k=k, distance_upper_bound=r, workers=-1); bad = q == len(sub); q = sub[np.where(bad, 0, q)]; ok = (~bad & ((NN[q] * NN[idx][:, None]).sum(2) > .2)).astype('f4')
+    for _ in range(times):
+        d = ((c[q] - c[idx][:, None]) ** 2).sum(2); w = ok * np.exp(-d / (2 * sig * sig)); n = w.sum(1, keepdims=True); a = c.copy(); a[idx] = np.where(n > .5, (c[q] * w[..., None]).sum(1) / np.maximum(n, 1e-6), c[idx]); c = a
+def parts(m, *a):
+    ix = np.where(m)[0]
+    for h in np.array_split(ix, max(1, len(ix) // 400000)): calm(h, *a)
+parts(face, .004, 10, .07, 3); parts(~face, .007, 20, .08, 3); parts(~face, .014, 28, .075, 3)
+# the street's colours: worn red, cream instead of pink, calmer browns
+R, G, Bl = c.T; mx = c.max(1); mn = c.min(1); sat = (mx - mn) / np.maximum(mx, 1e-3); lum = c @ np.array([.3, .59, .11], 'f4'); st = lambda a, b, x: np.clip((x - a) / (b - a), 0, 1)
+wr = st(.36, .26, G / np.maximum(R, 1e-3)) * st(.12, .2, R); boot = (GR == 5) & (wr > .1); wr[boot] = 0; wr[face] *= .45; hair = (GR == 4) | ((GR == 3) & ~face); wc = np.where(hair, st(.66, .54, sat), st(.50, .36, sat)) * st(.35, .6, mx) * (1 - wr)
+tone = lambda v, lo, md, hi: np.where(v < 1, lo + (md - lo) * st(.45, .95, v), md + (hi - md) * st(1.05, 1.5, v))   # few steps of light and dark inside one colour
+step = lambda v: np.round(v * 5) / 5
+mr = np.median(mx[wr > .9]); mc = np.median(mx[wc > .9]); print('medians', mr, mc, 'shares', (wr > .5).mean(), (wc > .5).mean())
+red = np.array([.60, .178, .135]) * tone(step(mx / mr), .60, 1., 1.12)[:, None]; crm = np.array([.83, .765, .625]) * tone(step(mx / mc), .66, 1., 1.03)[:, None]; crm[face] = (np.array([.83, .765, .625]) * (.45 + .55 * mx[face] / mc)[:, None])
+gray = lum[:, None]; oth = (gray + (c - gray) * .84) * np.array([.92, .87, .82]); hue = np.degrees(np.arctan2(np.sqrt(3) * (G - Bl), 2 * R - G - Bl))
+lea = (st(.55, .68, sat) * st(.72, .58, mx) * st(32, 27, hue) * (GR != 1) * (~face | (hue < 40)))[:, None]; oth = oth * (1 - lea) + lea * (gray + (c - gray) * .62) * np.array([.72, .69, .68]); oth[boot] = (np.array([.34, .235, .165]) * step(lum / np.median(lum[boot])).clip(.5, 1.5)[:, None])[boot]; col = red * wr[:, None] + crm * wc[:, None] + oth * np.clip(1 - wr - wc, 0, 1)[:, None]
+# ink on the dark side of every strong edge
+_, q = ts.query(X, k=14, distance_upper_bound=.0052, workers=-1); bad = q == len(sub); q = sub[np.where(bad, 0, q)]; ok = ~bad & ((NN[q] * NN[:, None]).sum(2) > .1); cl = col @ np.array([.3, .59, .11]); df = np.sqrt(((col[q] - col[:, None]) ** 2).sum(2)) * ok; up = np.where(ok, cl[q] - cl[:, None], 0)
+e = (np.where(up > .02, df, 0)).max(1); k = st(.20, .34, e) * np.where(face, .75, .9); col = col * (1 - k[:, None]) + np.array([.10, .085, .06]) * k[:, None]
 I2 = np.zeros((N, N, 3), 'f4'); I2[cov] = col; m = cov.copy()
 for _ in range(8):   # colour runs over the island edges, for the smaller mip levels
     acc2 = np.zeros_like(I2); cn = np.zeros((N, N, 1), 'f4')

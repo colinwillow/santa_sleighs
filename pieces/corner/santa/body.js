@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { GLTFLoader } from '../../../vendor/GLTFLoader.js';
 import { U, COMMON, LAMP } from '../look.js';
-export const WHO = { santa: { file: './santa.glb', map: './santa.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .011 } };
+export const WHO = { santa: { file: './santa.glb', map: './santa.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .016 } };
 const SK = `#include <skinning_pars_vertex>\n`, POS = `vec3 transformed=position, objectNormal=normal;
 #include <skinbase_vertex>
 #include <skinnormal_vertex>
@@ -12,13 +12,13 @@ vec4 w=modelMatrix*vec4(transformed,1.); vec3 wn=normalize(mat3(modelMatrix)*obj
 const VS = SK + `out vec3 vP,vN; out vec2 vU; out float vD; void main(){ ${POS} vP=w.xyz; vN=wn; vU=uv; vec4 q=viewMatrix*w; vD=-q.z; gl_Position=projectionMatrix*q; }`;
 const FS = COMMON + `uniform sampler2D uMap; uniform vec4 uKey; uniform float projMatY; in vec3 vP,vN; in vec2 vU; in float vD; out vec4 o;
 void main(){
-  vec3 a=texture(uMap,vU).rgb, N=normalize(vN), V=normalize(cameraPosition-vP), L=normalize(uKey.xyz*.75+vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0])*.55+normalize(V+vec3(0,.001,0))*.5); if(!gl_FrontFacing) N=-N;
-  float red=st(.22,a.r-a.g)*st(.3,a.r-a.b), dark=1.-st(.25,a.r), nl=dot(N,L), sh=nl>-.1?shade(vP,N,.5)*him(vP+N*.03):1., lit=st(.20,nl)*sh;
-  vec3 c=mix(a*vec3(.56,.585,.53),a,lit), H=normalize(L+V); c=mix(c,min(a*1.3+vec3(.13,.10,.08),1.),lit*st(.955,dot(N,H))*max(red,dark));
+  vec3 a=texture(uMap,vU).rgb, N=normalize(vN), V=normalize(cameraPosition-vP), L=normalize(uKey.xyz*.75+vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0])*.55+normalize(V+vec3(0,.001,0))*.95); if(!gl_FrontFacing) N=-N;
+  float red=st(.22,a.r-a.g)*st(.3,a.r-a.b), dark=1.-st(.25,a.r), nl=dot(N,L), sh=nl>-.1?shade(vP,N,.5)*him(vP+N*.03):1., lit=st(.13,nl)*sh;
+  vec3 c=mix(a*mix(vec3(.66,.655,.60),vec3(.60,.50,.50),red),a,lit), H=normalize(L+V); c=mix(c,min(a*1.22+vec3(.09,.07,.05),1.),lit*st(.955,dot(N,H))*max(red,dark));
   for(int i=0;i<6;i++){ vec3 r=uP[i].xyz-vP; float d=length(r); float f=st(.05,dot(N,r/d))*(st(d,uP[i].w)*.5+st(d,uP[i].w*.8)*.5); c=max(c,mix(c,a*uC[i],f)); }
   vec3 Nv=mat3(viewMatrix)*N, Vv=mat3(viewMatrix)*V; float nv=max(dot(N,V),0.), px=nv/max(fwidth(nv),1e-4), wd=clamp(.020*projMatY*uPx.y*.5/vD,1.6*uPx.z,9.*uPx.z); c=mix(c,vec3(.29,.80,.73),clamp(wd-px+.5,0.,1.)*st(.70,1.-nv)*step(2.2,fwidth(nv)*projMatY*uPx.y*.5/vD)*st(.35,dot(Nv,normalize(vec3(-.86,.42,-.3)))));
   o=vec4(paper(fog(c,vD,0.)),1.); }`;
-const HV = SK + `uniform vec3 uPx; uniform float uInk; out float vD; void main(){ ${POS} vec4 q=viewMatrix*w; vec3 n=mat3(viewMatrix)*wn; vD=-q.z; float k=clamp(uInk*projectionMatrix[1][1]*uPx.y*.5/max(vD,.1),.8*uPx.z,3.2*uPx.z); vec4 p=projectionMatrix*q; p.xy+=normalize(n.xy+1e-5)*k/uPx.xy*2.*p.w; p.z+=.0004*p.w; gl_Position=p; }`;
+const HV = SK + `uniform vec3 uPx; uniform float uInk; out float vD; void main(){ ${POS} vec4 q=viewMatrix*w; vec3 n=mat3(viewMatrix)*wn; vD=-q.z; float k=clamp(uInk*projectionMatrix[1][1]*uPx.y*.5/max(vD,.1),.8*uPx.z,4.4*uPx.z); vec4 p=projectionMatrix*q; p.xy+=normalize(n.xy+1e-5)*k/uPx.xy*2.*p.w; p.z+=.0004*p.w; gl_Position=p; }`;
 const HF = COMMON + `in float vD; out vec4 o; void main(){ o=vec4(fog(vec3(.082,.094,.06),vD*1.3,0.),1.); }`;
 const at = u => new URL(u, import.meta.url).href;
 export async function body(scene, who = 'santa') {
