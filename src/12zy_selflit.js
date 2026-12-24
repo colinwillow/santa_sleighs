@@ -16,10 +16,13 @@ function slSave() { try { const o = {}; for (const k in SELFL_DEF) o[k] = SELFL[
 const SLU = {};
 for (const c of ['hero', 'snow', 'gun', 'prop']) SLU[c] = { get value() { return SELFL.on ? SELFL[c] * (.6 + .7 * ((typeof TIME !== 'undefined' && TIME.f) || 0)) : 0; } };
 function slLit(m) { return !!m && (m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.isMeshToonMaterial); }
+/* A SHADOW STAYS A SHADOW (Dec 24): the street's snow is self-lit too, and that light filled every shadow on it (a full shadow was only 9 % darker: nobody stood on the ground). Where someone
+   stands in the sun's way the whole colour goes down. gShade comes from look.js, already worked out: no extra read. Never on the heroes, snowmen or guns themselves */
+const SLSHADE = '#ifdef SHADED\noutgoingLight *= mix(vec3(.42, .45, .6), vec3(1.0), gShade);\n#endif\n';
 function slPatch(m, cls) { if (!slLit(m) || m.userData.slP) return; m.userData.slP = cls; const prev = m.onBeforeCompile, pk = m.customProgramCacheKey, U = SLU[cls];
   m.onBeforeCompile = function (sh, r) { if (prev) prev.call(this, sh, r); sh.uniforms.uSLum = U;
-    sh.fragmentShader = 'uniform float uSLum;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * uSLum; /* SELF-LIGHT (12zy) */\n#include <opaque_fragment>'); };
-  m.customProgramCacheKey = function () { return (pk ? pk.call(this) : '') + '|sl1'; }; m.needsUpdate = true; SELFL.mats++; }
+    sh.fragmentShader = 'uniform float uSLum;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * uSLum; /* SELF-LIGHT (12zy) */\n' + (cls === 'prop' ? SLSHADE : '') + '#include <opaque_fragment>'); };
+  m.customProgramCacheKey = function () { return (pk ? pk.call(this) : '') + (cls === 'prop' ? '|sl1p' : '|sl1'); }; m.needsUpdate = true; SELFL.mats++; }
 function slGlowMat(m) { return !!m && m.blending === THREE.AdditiveBlending && (m.isMeshBasicMaterial || m.isSpriteMaterial || m.isPointsMaterial) && m.color; }
 function slGlowSet(m) { const u = m.userData; if (!u.slC0) { u.slC0 = m.color.clone(); SELFL.glowN++; } u.slK = SELFL.glow; m.color.copy(u.slC0).multiplyScalar(SELFL.glow); }
 function slTag(root, cls) { if (root && root.userData) root.userData.slCls = cls; }

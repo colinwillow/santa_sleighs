@@ -186,3 +186,7 @@ THE SACK (src/12q_sack.js) -- recorded CC0 only: the biting present
 THE COAL CUTTER (src/12pg_cutter.js) -- recorded CC0 only: a real foghorn
 - cc_horn_1 (the two-tone call), cc_toot_1 (the short warning): "Original foghorn at East Brother Island Lighthouse" by Elwood P. Dowd, recorded March 2024, CC0:
   https://commons.wikimedia.org/wiki/File:Original_foghorn_at_East_Brother_Island_Lighthouse.ogg (cut, mono, levelled)
+
+THE WINTER WIND (src/09zzg_candyfx.js) -- recorded CC0 only
+- loop_wind (32 s, no seam): "Storm Arwen 2022" by Tsorthan Grove, a recording of the real storm, CC0: https://opengameart.org/content/storm-arwen-2022
+  (its calmest half minute, mono 22 kHz, rain hiss and rumble taken off, levelled, ends crossfaded over 5 s)
