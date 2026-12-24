@@ -101,7 +101,7 @@ export class House {
   // ---- doors. The leaf is its own part on its hinge; behind it a painted hall until a room is joined on. P.spots.door is the threshold, with the real opening size
   door(B, q) {
     const { x, y, w, h } = q, a = x - w / 2, b = x + w / 2, t = y + h, name = q.name || 'door', style = q.style || 'door', s = q.hinge === 'R' ? -1 : 1, tr = { ...this.tr, ...q.trim }, P = this.P;
-    if (this.far) { B.quad([a, y, .012], [b, y, .012], [b, t, .012], [a, t, .012], { pl: PLATE[style], c: this.o.door, ink: .03 }); this.deadGlass(B, style, a, w, y, h, .02); B.box(a - .1, b + .1, t, t + .1, 0, .06, { ...tr, ink: 0 }); }
+    if (this.far) { B.quad([a, y, .012], [b, y, .012], [b, t, .012], [a, t, .012], { pl: PLATE[style], c: this.o.door, ink: .03 }); this.deadGlass(B, style, a, w, y, h, .02); if (this.lit && style === 'door') B.quad([a + w * .1, y + h * .835, .02], [a + w * .9, y + h * .835, .02], [a + w * .9, y + h * .96, .02], [a + w * .1, y + h * .96, .02], { c: C.amber, e: 1, ink: 0 }); B.box(a - .1, b + .1, t, t + .1, 0, .06, { ...tr, ink: 0 }); }
     else {
       const f = q.frame ?? .16; B.box(a - f, a, y, t, -TH - .02, .06, { ...tr, ink: .013 }); B.box(b, b + f, y, t, -TH - .02, .06, { ...tr, ink: .013 }); B.box(a - f - .05, b + f + .05, t, t + f + .04, -TH - .02, .09, { ...tr, ink: .015 }); B.box(a - .02, b + .02, y - .05, y + .02, -TH, .1, { c: C.wood, t: 'wood', ink: .012 });
       for (const yy of [y + .2, y + .7, y + 1.2, y + 1.7, y + 2.1]) for (const xx of [a - f / 2, b + f / 2]) this.nail(B, xx, yy, .064);
