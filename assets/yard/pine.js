@@ -32,5 +32,5 @@ export function pine(P, o = {}) {
   P.round(0, 0, H * .07, 0, H * .5); P.round(0, 0, W * .6, H * .12, H * .5); P.spot('top', [0, H, 0], [0, 0, 0], 'tree');
   if (S && !far) acts.bump = { time: 1.5, move(k, p) { const w = Math.sin(k * 26) * (1 - k) ** 2 * .07; p.tree.rotation.set(w * .6, 0, w); // the snow lets go from the top down, slides out, drops and is gone in the heap at the foot. SOUND: branches creak, soft thump of snow
       S.forEach((_, i) => { const g = p['snow' + i], d = clamp((k - .06 - (2 - i) * .09) / .42), y = H * (.1 + i * .27); g.position.set(0, -d * d * y * 1.05, 0); g.scale.set(1 + d * .28, 1 - d * .55, 1 + d * .28); g.rotation.y = d * .3; g.visible = d < 1; }); const h = smooth((k - .3) / .4); p.ground.scale.set(1 + h * .75, 1 + h * 1.3, 1 + h * .75); } };
-  return { acts };
+  return { acts: { ...(acts.bump && { bump: acts.bump }), ...(acts.out && { out: acts.out }) } };
 }
