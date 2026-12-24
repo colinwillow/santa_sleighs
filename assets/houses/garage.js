@@ -4,6 +4,7 @@ import { House, PLATE, C, TH } from './parts.js';
 export function garage(P, opt) {
   const H = new House(P, opt, { number: 7, seed: 31 }), B = H.B, far = H.far, x0 = -2.4, x1 = 2.4, z0 = -3.1, z1 = 2.4, fl = .08, ye = 2.95, yp = 4.35, dw = 3.1, dh = 2.32, D = z1 - z0, zm = (z0 + z1) / 2, W = x1 - x0;
   H.base(x0, x1, z0, z1, fl);
+  H.see = 1;
   H.wall('front', 0, z1, 0, W, fl, ye, [{ kind: 'hole', x: 0, y: fl, w: dw, h: dh }, { x: 0, y: 3.15, w: .75, h: .55, room: 'attic', bars: [2, 1], curtains: false, look: 'dark' }], { gable: yp, stop: false });
   H.wall('left', x0, zm, -Math.PI / 2, D - 2 * TH, fl, ye, [{ x: -.6, y: 1.35, w: 1.1, h: .9, look: 'boarded' }]);
   H.wall('right', x1, zm, Math.PI / 2, D - 2 * TH, fl, ye, [{ kind: 'door', name: 'sidedoor', x: 1.3, y: fl, w: .95, h: 2.1, style: 'door' }, { x: -1.2, y: 1.35, w: .9, h: .85, look: 'dark', bars: [2, 1], curtains: false, deep: .1, wide: .02 }]); H.wall('back', 0, z0, Math.PI, W, fl, ye, [], { gable: yp });

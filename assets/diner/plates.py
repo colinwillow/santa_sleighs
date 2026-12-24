@@ -3,7 +3,7 @@ import os,sys,random,math
 import numpy as np
 from PIL import Image,ImageDraw,ImageFont
 HERE=os.path.dirname(os.path.abspath(__file__));INK=(24,26,20);K=2;FD='/usr/share/fonts/'
-A=dict(enamel=(0,0,1024,256),inside=(0,256,1024,320),menu=(1024,0,640,420),juke=(1664,0,384,576),vinyl=(0,576,512,512),floor=(512,576,512,512),coffee=(1024,420,512,341),till=(1024,761,384,256),tv=(1536,576,512,341),pie=(1536,917,256,256),cream=(1792,917,256,256),wreath=(1024,1017,384,384),labels=(0,1088,512,256),formica=(512,1088,512,256),postA=(0,1344,340,512),postB=(340,1344,340,512),open=(680,1408,384,256),ceil=(680,1664,384,384),wood=(1408,1344,640,640),seat=(1072,1700,320,320),wc=(1068,1404,336,288),slips=(0,1860,340,184),card=(1412,1178,240,150))
+A=dict(enamel=(0,0,1024,256),inside=(0,256,1024,320),menu=(1024,0,640,420),juke=(1664,0,384,576),vinyl=(0,576,512,512),floor=(512,576,512,512),coffee=(1024,420,512,341),till=(1024,761,384,256),tv=(1536,576,512,341),pie=(1536,917,256,256),cream=(1792,917,256,256),wreath=(1024,1017,384,384),labels=(0,1088,512,256),formica=(512,1088,512,256),postA=(0,1344,340,512),postB=(340,1344,340,512),open=(680,1408,384,256),ceil=(680,1664,384,384),wood=(1408,1344,640,640),seat=(1072,1700,320,320),wc=(1068,1404,336,288),slips=(0,1860,340,184),card=(1412,1178,240,150),digits=(1400,1986,640,60),cig=(342,1860,334,184),ice=(1656,1184,200,150),order=(1862,1184,110,150),drive=(1408,762,126,388))
 def noise(w,h,beta,seed,ax=1,ay=1):
     n=512;r=np.random.default_rng(seed);fx=np.fft.fftfreq(n)*n*ax;fy=np.fft.fftfreq(n)*n*ay;k=np.hypot(fx[None],fy[:,None]);k[0,0]=1
     f=np.fft.ifft2(np.fft.fft2(r.standard_normal((n,n)))*k**-beta).real;o=(np.argsort(np.argsort(f.ravel())).reshape(n,n)/(n*n-1)*255).astype('uint8')
@@ -57,18 +57,19 @@ def enamel():
     t.i.paste(Image.new('RGB',(W,H),(38,26,20)),(0,0),E);t.i.paste(Image.new('RGB',(W,H),(162,152,126)),(0,0),M);S=np.array(M.filter(ImageFilter.MinFilter(9)))*(noise(W,H,1.4,71)>.72);t.i.paste(Image.new('RGB',(W,H),(128,82,54)),(0,0),Image.fromarray(S.astype('uint8')));t.d=ImageDraw.Draw(t.i)
     t.ticks(60,12,1.2);t.dots(110,1.5);t.ticks(14,46,1.1,sl=1.57);return t.i
 def inside():
-    t=D('inside',(236,168,54),4);d,m,l=(150,92,26),(198,130,36),(250,196,84)
-    for x in range(0,1024,26): t.line(x,0,x,240,1.2,(206,138,40),.05)
-    t.wash((224,154,46),.62,1.7,.5,1)
-    t.box(0,0,1024,16,m,1.5,d);t.box(0,112,390,119,d,0);t.box(660,112,1024,119,d,0)
+    # the room itself, squinted at: brown boards, pools under the lamps, black board, steel, red benches
+    t=D('inside',(158,102,46),4);d,m,l=(66,42,24),(112,72,36),(214,150,62);dk=(74,46,24)
+    for x in range(0,1024,26): t.line(x,0,x,240,1.3,(112,70,32),.05)
+    t.wash((138,88,40),.62,1.7,.5,1)
+    for x in (70,250,470,690,900): t.ell(x,62,78,64,(196,132,54),0,j=.05);t.ell(x,48,50,40,(228,166,72),0,j=.05)
+    t.box(0,0,1024,14,(92,84,50),1.5,d);t.box(0,112,390,119,d,0);t.box(660,112,1024,119,d,0)
     for a,b in((10,380),(668,1010)):
         x=a
         while x<b-14:
-            w=t.r.uniform(9,17);h=t.r.uniform(13,34);c=t.r.choice([m,m,l,d]);t.box(x,112-h,x+w,112,c,1.2,(120,72,20));t.line(x+2,112-h*.6,x+w-2,112-h*.6,1,(120,72,20));x+=w+t.r.choice([2,3,4,18])
-    t.box(404,56,646,196,(120,72,22),2.2,(96,56,16));t.box(414,66,636,186,l,1.5,d);t.ell(470,150,26,34,m,1.3,d);t.box(520,120,620,186,m,1.3,d);t.line(414,150,636,150,2,d)
-    for k in range(5): t.box(560-k*9,72,566-k*9,96+k%2*6,(246,226,160),1,d)
-    t.box(120,140,232,236,m,1.8,d);t.box(132,152,220,184,l,1.2,d);[t.ell(146+k*20,146,3.5,3.5,d,0) for k in range(4)];t.box(700,150,840,236,l,1.8,d);t.line(700,192,840,192,1.6,d);[t.ell(735+k*50,188,20,9,m,1.2,d) for k in range(2)];[t.ell(735+k*50,232,20,9,m,1.2,d) for k in range(2)]
-    t.box(0,236,1024,250,l,1.8,d);t.box(0,250,1024,320,m,0);[t.line(x,250,x,320,1.2,d,.06) for x in range(20,1024,52)];return t.i
+            w=t.r.uniform(9,17);h=t.r.uniform(13,34);c=t.r.choice([(170,164,140),(150,56,42),(196,180,140),(92,110,100)]);t.box(x,112-h,x+w,112,c,1.2,dk);t.line(x+2,112-h*.6,x+w-2,112-h*.6,1,dk);x+=w+t.r.choice([2,3,4,18])
+    t.box(404,56,646,196,(82,54,30),2.2,d);t.box(414,66,636,186,(33,34,28),1.5,d);[t.line(430,84+k*17,430+t.r.uniform(60,90),84+k*17,2.2,(196,186,150),.1) for k in range(6)];[t.line(540,84+k*17,540+t.r.uniform(50,80),84+k*17,2.2,(196,186,150),.1) for k in range(6)]
+    t.box(120,140,232,236,(136,136,118),1.8,d);t.box(132,152,220,184,(196,190,160),1.2,d);[t.ell(146+k*20,146,3.5,3.5,(150,52,38),0) for k in range(4)];t.box(700,150,840,236,(150,150,130),1.8,d);t.line(700,192,840,192,1.6,d);[t.ell(735+k*50,188,20,9,(204,138,58),1.2,d) for k in range(2)];[t.ell(735+k*50,232,20,9,(204,138,58),1.2,d) for k in range(2)]
+    t.box(0,236,1024,250,(188,184,156),1.8,d);t.box(0,250,1024,320,(146,50,38),0);[t.line(x,250,x,320,1.4,(78,28,22),.06) for x in range(20,1024,52)];return t.i
 def menu():
     t=D('menu',(132,128,108),5);t.wash((108,104,88),.6);t.box(4,4,636,416,(132,128,108),0);t.box(16,16,624,404,(29,31,26),2.4);t.wash((37,40,33),.6,box=(18,18,622,402))
     for y in range(28,400,9): t.line(18,y,622,y,.8,(20,22,18))
@@ -235,12 +236,41 @@ def wood():
         for _ in range(4): y=t.r.uniform(0,480);z=x+t.r.uniform(14,68);t.line(z,y,z+t.r.uniform(-5,5),y+t.r.uniform(50,190),1.3,(36,30,21),.1)
         if t.r.random()<.5: y=t.r.uniform(60,560);t.ell(x+42,y,8,12,(56,42,26),1.5);t.ell(x+42,y,3.5,6,(34,27,18),0)
     t.dots(50,1.8);t.ticks(20,24,1.2);return t.i
+# the lot outside
+def digits():
+    t=D('digits',(206,198,168),31);t.wash((188,178,146),.66)
+    for k in range(10): t.text(k*64+32,2,str(k),50,(34,34,28),mid=1,jit=1.2);t.line(k*64,0,k*64,60,1.2,(110,104,86))
+    return t.i
+def cig():
+    t=D('cig',(212,196,150),32);t.wash((196,176,126),.6);C=[(158,54,42),(62,110,102),(214,158,56),(226,218,190),(88,92,80),(170,96,48),(120,60,66),(140,148,120)]
+    t.box(6,6,328,178,(212,196,150),2.4);t.text(167,10,'CIGARETTES',26,(120,40,32),mid=1,sp=3);t.line(18,42,316,42,1.6)
+    for k in range(8):
+        x=16+k*38.6;c=C[k];e=k in(2,6);t.box(x,54,x+32,116,(58,52,40) if e else c,1.8)
+        if not e:
+            t.box(x,54,x+32,68,mix(c,(240,232,204),.7),1.2);q=k%4
+            if q==0: t.ell(x+16,92,8,8,(232,222,190),1.2)
+            elif q==1: t.poly([(x+16,80),(x+26,102),(x+6,102)],(232,222,190),1.2)
+            elif q==2: t.box(x+5,84,x+27,98,(150,52,40),1.2)
+            else: [t.line(x+5,82+j*7,x+27,82+j*7,2.2,(150,52,40)) for j in range(4)]
+        else: t.text(x+16,78,'NO',12,(214,202,160),mid=1)
+        t.box(x+3,124,x+29,136,(236,228,200),1.1);t.text(x+16,124,'.35' if k!=4 else '1.90',9,(40,38,30),mid=1)
+    t.text(167,146,'PULL HARD. HARDER.',17,(62,54,40),mid=1,sp=1);t.dots(26,1.5);return t.i
+def ice():
+    t=D('ice',(196,196,176),33);t.wash((172,178,160),.6);t.text(100,-4,'ICE',92,(158,50,40),mid=1,sp=5)
+    for x in(36,64,98,130,166): h=t.r.uniform(10,26);t.poly([(x-7,86),(x+7,86),(x+1,86+h)],(150,196,186),1.2)
+    t.text(100,112,'AS IF YOU NEEDED IT',16,(44,60,56),mid=1);t.ticks(16,9,1.1);t.dots(22,1.8,(96,60,38));return t.i
+def order():
+    t=D('order',(206,194,156),34);t.wash((190,176,134),.6);t.box(4,4,106,146,(206,194,156),2);t.box(4,4,106,28,(150,50,40),1.6);t.text(55,6,'EAT HERE',16,(236,226,196),mid=1)
+    for k,(a,b) in enumerate((('BURGER','.60'),('FRIES','.25'),('SHAKE','.40'),('REGRET','FREE'))): t.text(11,36+k*20,a,13,(40,36,28));t.text(74,36+k*20,b,13,(150,50,40))
+    t.line(12,120,98,120,1.4);t.text(55,124,'HONK TWICE',12,(40,36,28),mid=1);return t.i
+def drive():
+    w,h=A['drive'][2:];A['drv']=(0,0,h,w);t=D('drv',(206,196,160),35);del A['drv'];t.wash((186,174,136),.6);t.box(5,5,h-5,w-5,(206,196,160),2.6);t.box(12,12,h-12,w-12,(206,196,160),1.4,(150,50,40))
+    t.text(h/2,14,'DRIVE IN',58,(156,50,40),mid=1,sp=4,jit=1.5);t.text(h/2,78,'EAT IN YOUR CAR. WE DO NOT MIND.',17,(44,42,34),mid=1,sp=.5);t.dots(60,2.2,(120,74,44));t.ticks(18,12,1.3,(110,70,44));return t.i.rotate(90,expand=True)
 if __name__=='__main__':
     a=sys.argv[1:];v=a.pop(a.index('--view')+1) if '--view' in a else None;a=[x for x in a if x[0]!='-'];O=Image.new('RGBA',(2048,2048),(128,128,128,255))
     for k,(x,y,w,h) in A.items():
         if k=='wreath': O.paste(Image.open(HERE+'/../../pieces/corner/art/plates.webp').convert('RGBA').crop((1536,1024,1920,1408)),(x,y));continue
         f=f'{a[0]}/{k}.png' if a else '';p=Image.open(f).convert('RGB') if f and os.path.exists(f) else globals()['open_' if k=='open' else k]()
-        if k=='inside': q=np.array(p).astype(int);r=q[...,0]-q[...,1];q[...,1]-=((r>40)*q[...,0]*.075).astype(int);p=Image.fromarray(q.clip(0,255).astype('uint8'))
         O.paste(p.resize((w,h),Image.LANCZOS),(x,y))
     O.save(HERE+'/plates.webp',quality=88,method=5,exact=True)
     if v: O.convert('RGB').save(v)

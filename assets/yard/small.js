@@ -75,6 +75,7 @@ export function field(P, o = {}) {
   const B = P.part('snow', { mat: 'snow' }), rx = o.rx || 2, rz = o.rz || 1.6, h = o.h ?? .06, R = rnd(o.seed || 1), a = R() * 6, n = o.seg || 26, K = [.45, .84, .95, 1], p = [[0, h, 0]], uv = [[3, 3]], id = [], box = o.square ?? .5;
   K.forEach((k, j) => { for (let i = 0; i < n; i++) { const u = i / n * TAU, c = Math.cos(u), s = Math.sin(u), q = lerp(1, 1 / Math.max(Math.abs(c), Math.abs(s)), box), w = k * q * (1 + (j > 0 ? .035 * Math.sin(u * 5 + a) + .025 * Math.sin(u * 9 + a * 2) : 0) + (j === 3 ? (i % 2 ? -.02 : .025) : 0)), x = c * rx * w, z = s * rz * w; p.push([x, j === 3 ? -.012 : h * [1, 1.0, .7][j], z]); uv.push([x * 1.1, z * 1.1]); } });
   for (let j = 0; j < 4; j++) for (let i = 0; i < n; i++) { const q = (i + 1) % n, A = j ? 1 + (j - 1) * n + i : 0, b = j ? 1 + (j - 1) * n + q : 0, c = 1 + j * n + i, e = 1 + j * n + q; if (j) id.push(A, b, c); id.push(b, e, c); } B.add(geo(p, id, uv), { c: SNOW, snow: 1, ink: 0, gloss: .5, keepUV: [1, 1] });
+  if (o.floor) P.box(-rx * .93, rx * .93, 0, h, -rz * .93, rz * .93);
   const m = o.lumps ?? 7; for (let i = 0; i < m; i++) { const u = a + (i + R() * .7) / m * TAU, r = .17 + R() * .13, c = Math.cos(u), s = Math.sin(u), q = lerp(1, 1 / Math.max(Math.abs(c), Math.abs(s)), box) * .9; B.lump(c * rx * q, -.02, s * rz * q, r * 1.5, .1 + R() * .08, r, i + 20, 8); }
   // soft swells: what the snow has covered
   for (const [x, z, r] of o.swells || [[-.5, -.35, .5], [.45, .3, .42]]) B.lump(x * rx, h - .035, z * rz, r * 1.35, .1 + r * .12, r, 60 + r * 90 | 0, 10);
