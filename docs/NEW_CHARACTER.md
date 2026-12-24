@@ -8,6 +8,17 @@ Tools needed once per container: `bash ../blender-addons/pipeline/setup.sh` (pip
 the Auto-Rig Pro + AI parts only if the character needs rigging). Repos beside this one: `blender-addons`, `retarget-anims`, `jax`.
 Pip bpy reads neither Draco nor WebP: `gltf-transform copy` + `gltf-transform png` first. His original model files are never edited.
 
+## THE QUICK WAY: from a model file to playable (one session)
+Steps 1 to 6 below explain each part. This is the order, with the commands.
+0. Once per container: `bash ../blender-addons/pipeline/setup.sh` (repos `blender-addons`, `retarget-anims`, `jax` beside this one), and `scipy` into `/home/user/arp/bl` (`python -m pip install scipy`).
+1. **Bones.** A model without a skeleton: `bash ../blender-addons/pipeline/run_rig.sh model.glb out` (`--a2t` if the arms hang down), then `arp2mix.py` = Mixamo names. A model with Mixamo bones: go on. Look at the hands now: five fingers, three bones each.
+2. **Clips, hands, weapon joints.** One line for it in the `case` of `tools/rig_elf.sh` (`SRC`, `OUT`, `H` = height in metres, `TAG`, `LABEL`; `FING=1` if the fingers bend badly; `RGAME` copied from the red elf, step 3 solves the front hand again), then `bash tools/rig_elf.sh <who>`. It bakes about 60 clips, writes `weapon_root_right` / `left` and tips, makes `<TAG>.glb` + `<TAG>_poses.glb` and the check sheets. With a big belly look at `tools/rig_santa.sh` too.
+3. **Fit it to its shape.** A row in `tools/stocky/bodies.json`, then `bash tools/stocky/build.sh <id>` (last section of this page). Do this for every new body, slim ones too: it also closes fingers and sets the gun stances.
+4. **Into the game.** A row in `CHARS_ALL` in `src/07_player.js` and its id in `SANTA_ROSTER` (copy `elf_red`: id, name, voice, file, poses, `headY` = height of the head joint) and a line in `STOCKY.rows` in `src/07h_stocky.js`. `bash tools/check.sh`.
+5. **Look, play camera first:** stand and run with the rifle, minigun, pistol; one chainsaw swing; skates; the bag. Wrong = back to the row in step 3, not to code.
+6. `git add` your files, `bash tools/ship.sh "new character: <name>"`, then show Colin.
+Known gap: the one-hand hip clips `gat_idle` / `gat_fire` exist only for Santa (`tools/rig_santa_gat.py`); the others use the game's own hip pose, which looks right on both elves. Steps 1 and 2 have not been run again for a brand-new model since step 3 exists.
+
 ## 1. Rig
 - Mixamo bone names (`mixamorig_*`): Hips > Spine > Spine1 > Spine2 > Neck > Head (+ HeadTop_End), Shoulder > Arm > ForeArm > Hand, UpLeg > Leg >
   Foot > ToeBase. A fresh model: `blender-addons/pipeline/run_rig.sh` (Auto-Rig Pro, Smart + AI) then `arp2mix.py`. A v1 rig: reuse it.
