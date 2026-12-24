@@ -7,16 +7,17 @@ export const pl = (n, o = {}) => ({ pl: PL[n], c: 0xffffff, ink: 0, ...o });
 const paper = 0xe2d1a6;
 // flat sheet in the xy plane looking to +z, with a plain back
 export function page(B, x0, x1, y0, y1, n, uv = [0, 0, 1, 1], back = { c: paper }, z = .0008) { B.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], pl(n, { uv })); B.quad([x1, y0, -z], [x0, y0, -z], [x0, y1, -z], [x1, y1, -z], { ink: 0, ...back }); B.path([[x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0], [x0, y0, 0]], .0022, undefined, .0005); }
-// a crumpled sheet lying on the ground
-function crumple(B, w, d, nx, nz, amp, seed, y0, n, uv) {
-  const R = rnd(seed), v = [], g = new T.PlaneGeometry(w, d, nx, nz), P = g.attributes.position; g.rotateX(-Math.PI / 2);
-  for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), e = Math.max(Math.abs(x) / w, Math.abs(z) / d) * 2; P.setXYZ(i, x * (1 - .12 * e * R()) + (R() - .5) * w / nx * .6, y0 + (e > .95 ? R() * amp * .5 : (.35 + R() * .65) * amp), z * (1 - .12 * e * R()) + (R() - .5) * d / nz * .6); }
-  const f = g.toNonIndexed(); f.computeVertexNormals(); return B.add(f, pl(n, { uv, ink: .0015, ang: 48 }));
+// a sheet lying on the ground: calm, a little wavy, with one edge (+x) crumpled up by `amp`
+function lying(B, w, d, y0, seed, n, uv, amp = 0) {
+  const R = rnd(seed), nx = 7, nz = 4, g = new T.PlaneGeometry(w, d, nx, nz), P = g.attributes.position; g.rotateX(-Math.PI / 2);
+  for (let i = 0; i < P.count; i++) { const u = P.getX(i) / w + .5, v = P.getZ(i) / d, e = Math.max(0, (u - .68) / .32), zig = (Math.round(u * nx) % 2 ? 1 : .15); P.setXYZ(i, P.getX(i) - .1 * w * e * amp / .04 * (.6 + .5 * R()), y0 + .004 * Math.sin(u * 5 + v * 3 + seed) ** 2 + amp * e ** .7 * zig * (.55 + .6 * R()), P.getZ(i) + e * (R() - .5) * .05 * amp / .04); }
+  const f = g.toNonIndexed(); f.computeVertexNormals(); B.add(f, pl(n, { uv, ink: 0 })); const row = k => Array.from({ length: nx + 1 }, (_, i) => { const q = k * (nx + 1) + i; return [P.getX(q), P.getY(q) + .0006, P.getZ(q)]; }), a = row(0), b = row(nz), side = c => Array.from({ length: nz + 1 }, (_, i) => { const q = i * (nx + 1) + c; return [P.getX(q), P.getY(q) + .0006, P.getZ(q)]; });
+  for (const l of [a, b, side(0), side(nx)]) { B.path(l, .0024, undefined, .0005); for (let k = 1; k < l.length; k++) { const [p, q] = [l[k - 1], l[k]], lo = m => [m[0], Math.max(0, m[1] - .006), m[2]]; if (y0 < .012 || amp) { B.quad(lo(p), lo(q), q, p, { c: 0xb9a67c, ink: 0 }); B.quad(p, q, lo(q), lo(p), { c: 0xb9a67c, ink: 0 }); } } } return B;
 }
 const rise = (p, k, y, x0 = 0) => { const e = over(k, 1.1); p.position.y = y * e; p.rotation.x = x0 + (Math.PI / 2 - x0) * e; };
 
 export function newspaper(P) {
-  const w = P.part('wad', { mat: 'cloth', hp: 1 }); crumple(w, .36, .28, 8, 6, .06, 5, .003, 'news', [0, .0, 1, .55]); w.push(.02, .04, .0, .5, .12, -.1); crumple(w, .28, .21, 7, 5, .075, 11, .0, 'news', [0, .5, 1, 1]); w.pop();
+  const w = P.part('wad', { mat: 'cloth', hp: 1 }); w.push(-.02, 0, .03, .32); lying(w, .4, .3, .004, 5, 'news', [0, 0, 1, .5]); w.pop(); w.push(.03, 0, -.01, -.22); lying(w, .4, .29, .011, 9, 'news', [0, .0, 1, .5]); w.pop(); lying(w, .42, .295, .02, 3, 'news', [0, .5, 1, 1], .05);
   const W = .23, H = .322, a = P.part('top', { at: [0, .01, 0], mat: 'cloth', hp: 1 }), b = P.part('bottom', { parent: 'top', mat: 'cloth', hp: 1 }); page(a, -W, W, 0, H, 'news', [0, .5, 1, 1]); page(b, -W, W, -H, 0, 'news', [0, 0, 1, .5]);
   P.spot('take', [0, .08, 0]); P.spot('page', [0, .5, 0]);
   return { acts: { read: { time: .9, move(k, p) { const o = at(k, .1, .6), s = 1 - out3(at(k, .05, .4)); p.wad.scale.setScalar(Math.max(.001, s)); p.wad.visible = s > .01; p.wad.position.y = .3 * o; p.wad.rotation.y = 1.4 * o; const v = out3(at(k, .12, .5)); p.top.visible = v > 0; p.top.scale.setScalar(.2 + .8 * v); p.top.position.y = .02 + .48 * over(at(k, .12, .75), 1.2); p.top.rotation.x = -1.2 * (1 - out3(at(k, .12, .7))); p.top.rotation.z = -.35 * (1 - over(at(k, .2, .9), 2)); p.bottom.rotation.x = 3.0 * (1 - over(at(k, .4, 1), 1.4)); } } },
