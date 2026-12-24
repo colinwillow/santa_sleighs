@@ -2,6 +2,29 @@
 
 Method, from Colin's city trick: start with a RACE TRACK; its curves become the main streets; then overlap another, grow outward. Ours is a sledding track down a snowy valley. **Blockout only.**
 
+## Now: plans on the 48 m grid (rules: `docs/plans/README.md`)
+`pieces/layout/plans/`: `plans.py` = plans B and C in numbers, `python3 pieces/layout/plans/draw.py <folder>` draws and checks them and writes `plan_b.json`, `plan_c.json`. Pictures: `images/feedback/push/layout/plan_b.png`, `plan_c.png`. Both are drawings waiting for Colin's word.
+- **B, the switchbacks:** 408 x 480 m, 6 hairpins, the sled run (1,028 m) crosses the street 3 times. 96 s base to base.
+- **C, the square:** 480 x 288 m, a 96 m square in the middle, everything else turned half round, so both sides have the same way. The run (414 m) goes straight over the square. 96 s, across the open square.
+- Checked: no place cut by a street, every door on a street, no place under the run, side streets join on straight parts only.
+
+## The road kit and the builder (`pieces/layout/roads/`)
+A plan's numbers go in, the 3D road comes out. Showroom: `layout-roads-test` (cut out of plan B: a pair of switchbacks and the crossing under the run), `layout-roads-kit` (every piece). Picture: `images/feedback/push/layout/roads.webp`.
+```js
+import { roads, load } from '../roads/roads.js';   await load(low);
+const W = roads(plan, { low });                    // plan = { STREETS: [[corners, closed]], SIDE, RUN, PLACES } as in plans.py
+W.root, W.solids, W.height(x, z, y0), W.doors, W.lamps, W.lines.edge(x, z).d   // d = metres behind the kerb, below 0 = on the street
+```
+- **Exact:** `geometry.js` (no Three.js) holds only straights and true arcs. `node pieces/layout/roads/check.mjs` measures all plans: B and C are 0.000 mm off the kerb line, no open joints. It says so when a radius is too big or a side street ends on a bend.
+- **Streets:** straight, corners of any radius (20, 24, 43 m), S-bend, hairpin; an arc is cut every 3 degrees (LOW 6). A 4th number on a corner is its height: the straight between two heights becomes an even ramp with stone walls.
+- **Junctions:** T and cross are found by the builder. The arms stop in front of it and the junction is one floor with its own round kerbs (4 m, side street 3 m). Nothing lies on anything.
+- **Across a street:** cobbles, a gutter of flat stones, a round kerb, a snow bank, snow cut exactly 2 m behind the kerb. At the door of every place the kerb drops, 6 m wide. An open end is a half circle.
+- **Sled run:** 12 m wide, 8 m up, ice lane, snow sides, red boards, candy rail, trestles about every 12 m. Over a street the trestles step aside and a red arch takes the span. `ENDS: ['ramp', 'high']`: an end with 72 m of straight comes down to the ground (68 m ramp), otherwise it ends 8 m up at its gate. Nice gate red and cream, naughty gate iron with mint bulbs.
+- **Cost:** whole plan B: 303k triangles, LOW 160k; the longest view 246k / 79 draws, LOW 130k / 61. One mesh per 96 m. The town will need distance culling on HIGH before the places go in.
+- **Not there yet:** the floor of plan C's square; blocks at different heights (the snow is level, a raised street stands on walls); the place's corner at a junction wants a 2 m chamfer. Not walked, not checked on a phone.
+
+> **STOPPED, Dec 24 (passed on by the producer): Colin rejects this shape.** "very weird looking", no organization, the curves aren't round, abstract. Build nothing more on the braid or the other four tracks. A new layout follows, from his reference and drawing rules. What may be reused: plots with gates, the place loader, far masses, terraces, the cost and walk checks. The live map was not started; nothing is in `src/`.
+
 ## Step 1: five tracks (done; the producer said go on with the braid, Colin has not chosen yet)
 Sheet: `images/feedback/push/layout/five_tracks.jpg`. Walk them: showroom `layout-tracks` (five buttons, real size).
 
@@ -63,5 +86,31 @@ Files: `town.js` (plan, in numbers), `townworld.js` (3D, height, boxes, loader),
 - Short cuts lie on the main road like a mat at the junctions. The valley stops at a hard edge seen from the air.
 - Not checked on a phone or in the game.
 
+## Step 3: plots (done)
+15 plots: the 11 places + `hill-icecave`, `oldtown-tram-stop` and the two bases. All five tracks have room for all of them. Each plot in `town.js` PLACES: `foot` (its real size), `w` (square on the 6 m grid), `gates` (x, z, width, way out; the first is the street gate), `pit` (brings its own ground), `masses` (far shape).
+- The bases are not searched: yard at the end of the run, outpost with its gate to the street, Workshop / Coalworks behind. `base-naughtyoutpost` has `wait: true` (masses only) until the piece is finished; then delete that word and run `build.mjs`.
+- Lights are merged per 250 m now, so fewer draws.
+
 ## Next
-3. Plots by size and mouth, places walked at their plots. 4. Three match maps of 80 to 120 m with a flow check (times, sight lines, routes, spawn safety). Limit 160 draws / 220k triangles.
+Wait for the new reference and rules.
+
+## The sled run you can ride: `pieces/sledride.html`
+- 690 m course made of the road kit (`pieces/layout/ride/course.js`: plan, hills `RISE`, everything that lies on it). Down from 19 m to the ground, banked bends both ways, over a street, out through the gate. About 24 s in a tuck, 35 s with no thumb at all.
+- **Thumbs**: left = steer, up = tuck (faster), down = brake. Right = shoot (a tap or hold picks the nearest target ahead, pull = aim). Button (or Space) = hop. Keys: WASD / arrows, mouse to shoot, R = again. Phones get the light version by themselves; `?low=0` / `?low=1` forces it.
+- **What happens**: bends push you out and the rolled-up sides hand you back; ramps throw you, a long flight gives a little speed on landing; ram or shoot snowmen; ice costs half your speed (3 shots break it); hop the candy bars; gifts are counted; time and best time at the end.
+- **The rival**: a snowman on his own sledge with a mint flag. Goes round what stands in the way, takes ramps, hops the bars, bumps shoulders; three hits slow him for a second. He waits when far ahead and hurries when behind. Your place and the gap are on the screen. `?rival=0` = alone. Numbers: table `RV`. One rider = `s, a, v, y`, small enough to send online later.
+- **Speed** comes from a wider view, wind lines beside you, snow off the runners. No camera shake.
+- Numbers: table `S` at the top of `ride/ride.js`. Sounds are existing recordings: `sl_dirt`, `sl_bells_loop`, `pistol_shot_*`, `br_snow_*`, `br_glass_*`, `br_wood_*`, `impact_thud_a_*`, `pu_bell_*`, `throw_*`.
+- `ride/shot.mjs <folder> [w] [h] [low]` rides it by itself and prints numbers. Costs with the rival, sampled: up to 203k triangles / 129 draws HIGH upright, 229k / 163 wide (a little over the limit in one bend), 101k / 96 LOW.
+- Santa sits by turned bones (from his bind pose), not a clip; a real sitting clip would be better.
+
+## New in the kit
+- The run tilts into its sweeps and **always comes down to the ground at both gates**, round a bend if it must, never over a street. `plan.RISE = [[metres, height], ...]` gives it hills. Checked for plans B and C.
+- `roads/dress.js`: house masses with doors, windows, eave bulbs and snow, fences, firs; `along(road, {...})` sets a row of houses, `cull(x, z)` swaps far tiles for simple houses and hides very far ones.
+
+## Hills, distance, the square, one finished street
+- **Hills**: `plan.HILL = [[row, metres], ...]`. Junctions and open ends lie flat at the hill's height, every road between them is one even ramp; the snow follows (`W.land(x, z)`), each place's block is flat at the height of its door. Plan B now drops 24 m from the Workshop to the Coalworks, steepest street 11 %. The run takes the tightest line above all streets, at most 12.8 m up. Not walked. Between two rows a flat block can end in a steep snow bank.
+- **Distance**: call `W.cull(x, z)` a few times a second (or wrap with `selfCull(W)`). Tiles of 96 m have a full and a simple drawing. Plan B without places, looking both ways every 40 m along all its streets: at most 105k triangles / 97 draws HIGH, 47k / 63 LOW (goal was 160k / 90k).
+- **Square** of plan C: paved, stone rim, an opening in the middle of each side.
+- **Finished street**: showroom piece `layout-roads-hairpin` (`roads/hairpin.js`): houses, fences, firs, lamps, a lit tree in the bend. Four street views: up to 148k triangles / 54 draws HIGH, two views LOW up to 87k / 52. The houses are simple masses, meant to be replaced or mixed with the real pieces.
+- Pictures now use the real Santa (`roads/santa.js`).

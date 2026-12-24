@@ -45,7 +45,7 @@ GMAC.tex = new THREE.DataTexture(GMAC.d, GMAC.N, GMAC.N + 16); GMAC.tex.wrapS = 
 function gmac(x, z, c) { const N = GMAC.N, fx = ((x / GMAC.M * N - .5) % N + N) % N, fz = ((z / GMAC.M * N - .5) % N + N) % N, i = Math.floor(fx), j = Math.floor(fz), tx = fx - i, tz = fz - j;   /* the same bilinear read as the shader */
   const at = (a, b) => GMAC.d[(((b % N) * N) + (a % N)) * 4 + c] / 255; return (at(i, j) * (1 - tx) + at(i + 1, j) * tx) * (1 - tz) + (at(i, j + 1) * (1 - tx) + at(i + 1, j + 1) * tx) * tz; }
 const GVAR = { on: true }; try { GVAR.on = localStorage.getItem('santa.gvar') !== '0'; } catch (e) {}
-const GU = { uGOn: { value: GPAINT.on ? 1 : 0 }, uGP: { value: GTEX.plate }, uGC: { value: GTEX.cem }, uGD: { value: GTEX.dirt }, uGM: { value: GMAC.tex }, uGV: { value: GVAR.on ? 1 : 0 }, uGLod: { value: 1 }, uGFx: { value: 1 } };
+const GU = { uGOn: { value: GPAINT.on ? 1 : 0 }, uGP: { value: GTEX.plate }, uGC: { value: GTEX.cem }, uGD: { value: GTEX.dirt }, uGM: { value: GMAC.tex }, uGV: { value: GVAR.on ? 1 : 0 }, uGLod: { value: 1 }, uGFx: { value: 1 }, uGN: { value: 1 } };
 const GROUNDFS = `
   vec3 gGlow = vec3(0.);
   { vec2 p = vGW, dpx = dFdx(p), dpy = dFdy(p);
@@ -118,13 +118,13 @@ const GROUNDFS = `
 `;const ground = new THREE.Mesh(new THREE.PlaneGeometry(WORLD * 2, WORLD * 2), new THREE.MeshStandardMaterial({ map: GTEX.turf, roughness: .92, metalness: .05 }));
 ground.material.onBeforeCompile = sh => { Object.assign(sh.uniforms, GU); sh.uniforms.uGT = GLOWU.uGT; sh.uniforms.uWet = WETU.uWet; sh.uniforms.uUGH = UGU.uUGH; /* (958) the manhole holes (01b) */
   sh.vertexShader = 'varying vec2 vGW;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n  vGW = (modelMatrix * vec4(transformed, 1.)).xz;');
-  sh.fragmentShader = `varying vec2 vGW; uniform float uGOn, uGT, uGV, uWet; uniform sampler2D uGP, uGC, uGD, uGM;
+  sh.fragmentShader = `varying vec2 vGW; uniform float uGOn, uGT, uGV, uWet, uGN; uniform sampler2D uGP, uGC, uGD, uGM;
 float gHash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 float gNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(gHash(i), gHash(i + vec2(1., 0.)), f.x), mix(gHash(i + vec2(0., 1.)), gHash(i + 1.), f.x), f.y); }
 uniform float uGLod, uGFx;   /* (build 488) the ground's texture reads: an EXPLICIT mip (textureLod, from the pre-branch derivatives; every 1K paint) -- textureGrad aliased on his phone (a pixel dither in contour rings round her); GRAD = the old path, for A/B */
 vec4 gTex(sampler2D s, vec2 uv, vec2 dx, vec2 dy) { if (uGLod > .5) return textureLod(s, uv, max(.5 * log2(max(dot(dx, dx), dot(dy, dy)) * 1048576.), 0.)); return textureGrad(s, uv, dx, dy); }
-` + UGHFS + sh.fragmentShader.replace('void main() {', 'void main() {\n  if (ugHoleHit(vGW)) discard;').replace('#include <map_fragment>', GROUNDFS).replace('#include <roughnessmap_fragment>', WETROUGH).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += gGlow * (.35 + .65 * uGOn);'); };
-ground.material.customProgramCacheKey = () => 'gpaint5';
+` + UGHFS + sh.fragmentShader.replace('void main() {', 'void main() {\n  if (ugHoleHit(vGW)) discard;').replace('#include <map_fragment>', GROUNDFS).replace('#include <roughnessmap_fragment>', WETROUGH).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += gGlow * uGN * (.35 + .65 * uGOn);'); };
+ground.material.customProgramCacheKey = () => 'gpaint6';
 function gpaintSet(on) { GPAINT.on = on; GU.uGOn.value = on ? 1 : 0; try { localStorage.setItem('santa.gpaint', on ? '1' : '0'); } catch (e) {} if (gpaintSet.lbl) gpaintSet.lbl(); }
 setTimeout(() => { const row = document.querySelector('#perf .prow'); if (!row) return; const b = document.createElement('button'); gpaintSet.lbl = () => b.textContent = 'GROUND PAINT ' + (GPAINT.on ? 'ON' : 'OFF'); gpaintSet.lbl();
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); gpaintSet(!GPAINT.on); }); row.appendChild(b);
@@ -352,6 +352,8 @@ const WETROUGH = `#include <roughnessmap_fragment>
     roughnessFactor = mix(roughnessFactor, mix(max(.55, roughnessFactor - .25), .16 + .12 * grain, pud), uWet);
     diffuseColor.rgb *= 1. - uWet * (.22 + .3 * pud); }`;
 const STREETM = {};
+/* (the look, Dec 24) the street's own light, as uniforms so a LOOK preset (12zz_look) can change it live: the lines along the kerb, the dash in the middle, the road's self tint, the pool under a lamp, and the ground's glow */
+const RDU = { uRdE: { value: new THREE.Vector3(.32, 2.4, 3.52) }, uRdD: { value: new THREE.Vector3(3.6, .45, 2.4) }, uRdT: { value: new THREE.Vector3(.1225, .0525, .21) }, uRdG: { value: new THREE.Vector3(.9, .35, 1.) } };
 function gritFlat(m) { m.onBeforeCompile = sh => { sh.uniforms.uWet = WETU.uWet; sh.vertexShader = 'varying vec2 vAW;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n  vAW = (modelMatrix * vec4(transformed, 1.)).xz;');
   sh.fragmentShader = 'varying vec2 vAW;\n' + GRITH + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + gritFS('vAW.x', 'vAW.y', 0)).replace('#include <roughnessmap_fragment>', GRITROUGH)
     .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += diffuseColor.rgb * vec3(.35, .15, .6) * .35;'); }; /* (build 807) the same self-tint as the road (neonroad2) */
@@ -395,17 +397,17 @@ setTimeout(() => { if (typeof perfRow !== 'function') return; const b = document
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); SLAMP.on = !SLAMP.on; try { localStorage.setItem('santa.slamp', SLAMP.on ? '1' : '0'); } catch (er) {} l(); }); perfRow('LOOK', b); }, 0);
 function streetMats(w) { if (STREETM[w]) return STREETM[w];
   const roadM = new THREE.MeshStandardMaterial({ map: STREETTEX.asphalt, roughness: .55, metalness: .15 });
-  roadM.onBeforeCompile = sh => { sh.uniforms.uGT = GLOWU.uGT; sh.uniforms.uWet = WETU.uWet; sh.uniforms.uUGH = UGU.uUGH; /* (958) the manhole holes (01b) */
+  roadM.onBeforeCompile = sh => { sh.uniforms.uGT = GLOWU.uGT; sh.uniforms.uWet = WETU.uWet; sh.uniforms.uUGH = UGU.uUGH; Object.assign(sh.uniforms, RDU); /* (958) the manhole holes (01b) */
     sh.vertexShader = 'varying vec2 vSU; varying vec2 vUGW;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vSU = uv;').replace('#include <project_vertex>', '#include <project_vertex>\n vUGW = (modelMatrix * vec4(transformed, 1.)).xz;');
-    sh.fragmentShader = 'varying vec2 vSU; varying vec2 vUGW; uniform float uGT;\n' + UGHFS + GRITH + 'float stL(float d, float w) { float f = max(fwidth(d), 1e-4), w2 = max(w, f * .85); return (1. - smoothstep(w2 - f * .5, w2 + f * .5, d)) * (w / w2); }\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n  if (ugHoleHit(vUGW)) discard;')
+    sh.fragmentShader = 'varying vec2 vSU; varying vec2 vUGW; uniform float uGT; uniform vec3 uRdE, uRdD, uRdT;\n' + UGHFS + GRITH + 'float stL(float d, float w) { float f = max(fwidth(d), 1e-4), w2 = max(w, f * .85); return (1. - smoothstep(w2 - f * .5, w2 + f * .5, d)) * (w / w2); }\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n  if (ugHoleHit(vUGW)) discard;')
       .replace('#include <map_fragment>', '#include <map_fragment>\n' + gritFS('vSU.x * ' + w.toFixed(1), 'vSU.y * 6.', (w / 2).toFixed(2))).replace('#include <roughnessmap_fragment>', GRITROUGH).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       { float w = ${w.toFixed(1)}, x = vSU.x * w; vec2 lq = vec2(x, vSU.y * 6.); float rag = (aN(lq * vec2(9., 4.)) - .5) * .022 + (aN(lq * vec2(23., 11.)) - .5) * .012;   /* (build 427) the paint's edge goes ragged; the core stays bright */
         float edge = stL(abs(x - .35) + rag, .07) + stL(abs(x - (w - .35)) + rag, .07); /* (build 162) anti-aliased, pre-filtered (see pjL) */
         float dash = step(fract(vSU.y * 2.), .55) * stL(abs(x - w * .5) + rag, .055); /* v is in 6 m units: a 3 m dash period */
         float pulse = .8 + .2 * sin(uGT * 2. - vSU.y * .9);
-        totalEmissiveRadiance += vec3(.2, 1.5, 2.2) * edge * 1.6 * pulse + vec3(2.4, .3, 1.6) * dash * 1.5;
-        totalEmissiveRadiance += diffuseColor.rgb * vec3(.35, .15, .6) * .35; }`); };
-  roadM.customProgramCacheKey = () => 'neonroad3' + w;
+        totalEmissiveRadiance += uRdE * edge * pulse + uRdD * dash;
+        totalEmissiveRadiance += diffuseColor.rgb * uRdT; }`); };
+  roadM.customProgramCacheKey = () => 'neonroad4' + w;
   return (STREETM[w] = { road: roadM, walk: new THREE.MeshStandardMaterial({ map: STREETTEX.walk, roughness: .8 }),
     kerb: FMF0() ? new THREE.MeshStandardMaterial({ map: GTEX.cem, color: 0x7a7094, roughness: .85, side: THREE.DoubleSide }) /* (1530) FLAT MAT FIX: the parapet's painted concrete (its program), uv in real metres */ : new THREE.MeshStandardMaterial({ color: 0x3a3450, roughness: .6, metalness: .2, side: THREE.DoubleSide }),
     lip: new THREE.MeshBasicMaterial({ color: new THREE.Color(.25, 1.6, 2.3), toneMapped: false }),
@@ -415,9 +417,9 @@ function streetMats(w) { if (STREETM[w]) return STREETM[w];
     edge: new THREE.MeshBasicMaterial({ color: new THREE.Color(.32, 2.4, 3.5), toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 }), dash: new THREE.MeshBasicMaterial({ color: new THREE.Color(3.6, .45, 2.4), toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 }), /* (build 495) the road markings carried through the kit pieces */
     post: new THREE.MeshStandardMaterial({ color: 0x1c1a26, roughness: .4, metalness: .7 }),
     tubeP: slampPatch(new THREE.MeshBasicMaterial({ color: new THREE.Color(3, .5, 2.2), toneMapped: false })), tubeC: slampPatch(new THREE.MeshBasicMaterial({ color: new THREE.Color(.4, 2.2, 3), toneMapped: false })),
-    glow: new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+    glow: new THREE.ShaderMaterial({ uniforms: { uRdG: RDU.uRdG }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
       vertexShader: 'attribute float aDead; varying float vDead; varying vec2 vU; void main() { vU = uv; vDead = aDead; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-      fragmentShader: 'varying vec2 vU; varying float vDead; void main() { float r = length(vU - .5) * 2.; gl_FragColor = vec4(vec3(.9, .35, 1.) * exp(-r * r * 4.) * .45 * (1. - smoothstep(.85, 1., r)) * (1. - vDead), 1.); }' }) }); }   /* (1297) aDead: a shot-out lamp's glow off (SLAMP) */
+      fragmentShader: 'uniform vec3 uRdG; varying vec2 vU; varying float vDead; void main() { float r = length(vU - .5) * 2.; gl_FragColor = vec4(uRdG * exp(-r * r * 4.) * .45 * (1. - smoothstep(.85, 1., r)) * (1. - vDead), 1.); }' }) }); }   /* (1297) aDead: a shot-out lamp's glow off (SLAMP) */
 function streetGeo(S, acc) {
   for (const k of ['road', 'walk', 'kerb', 'lip', 'post', 'tubeP', 'tubeC', 'glow', 'para', 'paraLow']) acc[k] = acc[k] || []; acc.lampRec = acc.lampRec || []; /* (1297) SLAMP: each lamp's head + its tube / glow index */
   const curve = new THREE.CatmullRomCurve3(S.pts.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal'), L = curve.getLength(), n = Math.max(2, Math.ceil(L / .5));
@@ -1453,6 +1455,7 @@ function gScatMk() { if (GSCAT.mk) return; GSCAT.mk = 1; const ms = [];
     scrap: new THREE.MeshStandardMaterial({ color: 0x6a4a52, roughness: .55, metalness: .6, flatShading: true }),
     tuft: new THREE.MeshStandardMaterial({ color: 0x1d4a66, emissive: new THREE.Color(.02, .12, .2), roughness: .9, flatShading: true }),
     crys: new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }) };
+  GSCAT.M = M;
   for (const k in M) { const prev = M[k].onBeforeCompile; M[k].onBeforeCompile = function (sh, r) { if (prev) prev.call(this, sh, r); Object.assign(sh.uniforms, GSCAT.U);
       sh.vertexShader = 'attribute float aGsP; uniform vec3 uGsP; uniform float uGsR, uGsD;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       { vec3 ip = instanceMatrix[3].xyz; float d = length(ip.xz - uGsP.xz), kd = 1. - smoothstep(uGsR - 9., uGsR - 1., d);   /* GROW: the distance band */
