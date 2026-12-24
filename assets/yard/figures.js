@@ -1,6 +1,6 @@
 // Lawn figures: the plastic reindeer with one dark eye, the wind-up soldier, the gnome that turns its head when nobody looks.
 import * as T from 'three';
-import { curve, soft, still, withFar, egg, limb, lathe, eye, glow, skinOf, foot, geo, lerp, clamp, smooth, rnd, TAU, SNOW, INK } from './util.js';
+import { curve, soft, withFar, egg, limb, lathe, eye, glow, skinOf, foot, geo, lerp, clamp, smooth, rnd, TAU, SNOW, INK } from './util.js';
 const STONE = { c: 0x99937c, t: 'metal' }, ring = (r, y, n = 14, sz = 1) => Array.from({ length: n + 1 }, (_, i) => [Math.cos(i / n * TAU) * r, y, Math.sin(i / n * TAU) * r * sz]);
 export const reindeer = withFar((P, o = {}) => {
   const PL = { c: o.c || 0xf6cd70, e: .66 }, DK = { c: 0x5a4130, t: 'cloth' }, B = P.part('body', { mat: 'plastic', hp: 14 }), G = P.part('base', { mat: 'metal' });
@@ -48,10 +48,8 @@ export function soldier(P, o = {}) {
   lathe(H, [[.1, .23], [.108, .235], [.108, .262]], BLK, 12); { const g = new T.CylinderGeometry(.155, .155, .012, 12, 1, false, -1.25, 2.5); g.rotateX(.3); g.translate(0, .222, .012); H.add(g, { ...BLK, hull: 1, ink: 0 }); } lathe(H, [[.105, .258], [.128, .55], [.118, .565], [0, .57]], { ...RED }, 12); lathe(H, [[.112, .262], [.114, .295]], GOLD, 12); lathe(H, [[.131, .53], [.133, .56]], GOLD, 12);
   { const z = .124, c = [[0, .47], [.012, .435], [.03, .45], [.028, .41], [.045, .415], [.024, .36], [0, .335], [-.024, .36], [-.045, .415], [-.028, .41], [-.03, .45], [-.012, .435]]; H.prism(c.slice().reverse().map(([x, y]) => [x, y]), z - .012, z + .008, { ...GOLD, ink: .007 }); } H.cap([-.09, .56, 0], [.09, .56, 0], .235, .06, { lit: .9, drip: .9 }); H.pop();
   P.box(-.25, .25, 0, 1.6, -.2, .2); P.spot('key', [0, .85, -.32], [0, Math.PI, 0]);
-  // until somebody winds him up he is one piece: three draws instead of seventeen
-  const show = still(P, { mat: 'wood', hp: 22 });
   // wound up: the key runs backwards in small clicks, the arms swing stiffly, the head goes left, right, and stops looking at you. SOUND: ratchet, tin clockwork running down
-  return { acts: { wind: { time: 5, move(k, p) { show(p, k > 0); const run = k > 0 && k < 1, w = clamp(k / .22), r = clamp((k - .26) / .74), slow = 1 - r * r, a = r * 34 * (1 - r * .45), st = Math.sin(a), sq = clamp(st * 2.4, -1, 1); p.key.rotation.z = k < .26 ? -Math.floor(w * 8 + .001) / 8 * TAU * 1.5 : -TAU * 1.5 + r * TAU * 1.5 * (2 - r); const m = run && k > .26 ? .25 + slow * .75 : 0; p.armL.rotation.x = sq * .75 * m; p.armR.rotation.x = -sq * .75 * m; p.body.rotation.set(0, 0, sq * .035 * m); p.body.position.y = .15 + Math.abs(Math.cos(a)) * .012 * m; p.head.rotation.y = run ? (k > .26 ? clamp(Math.sin(a * .33) * 1.8, -1, 1) * .75 * (1 - r ** 4) - .5 * r ** 4 : 0) : k ? -.5 : 0; } } } };
+  return { acts: { wind: { time: 5, move(k, p) { const run = k > 0 && k < 1, w = clamp(k / .22), r = clamp((k - .26) / .74), slow = 1 - r * r, a = r * 34 * (1 - r * .45), st = Math.sin(a), sq = clamp(st * 2.4, -1, 1); p.key.rotation.z = k < .26 ? -Math.floor(w * 8 + .001) / 8 * TAU * 1.5 : -TAU * 1.5 + r * TAU * 1.5 * (2 - r); const m = run && k > .26 ? .25 + slow * .75 : 0; p.armL.rotation.x = sq * .75 * m; p.armR.rotation.x = -sq * .75 * m; p.body.rotation.set(0, 0, sq * .035 * m); p.body.position.y = .15 + Math.abs(Math.cos(a)) * .012 * m; p.head.rotation.y = run ? (k > .26 ? clamp(Math.sin(a * .33) * 1.8, -1, 1) * .75 * (1 - r ** 4) - .5 * r ** 4 : 0) : k ? -.5 : 0; } } } };
 }
 export const gnome = withFar((P, o = {}) => {
   const COAT = { c: o.coat || 0x5e7058, t: 'paint' }, HAT = { c: o.hat || 0xa93b2b, t: 'paint' }, SK = { c: 0xc98f6c, t: 'paint' }, HAIR = { c: 0xd9d0b4, t: 'paint' }, BOOT = { c: 0x5e4433, t: 'paint' }, B = P.part('body', { mat: 'brick', hp: 16 });
