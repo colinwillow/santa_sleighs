@@ -125,3 +125,16 @@ Wait for the new reference and rules.
 - **Houses that come down** (`roads/wrecks.js`): the red house and the gingerbread mansion of `pieces/houses` stand on two suburb lots, 120 m apart, broken by their own solver (12n knows only ground at y = 0, a place floats 600 m up). An unseen box catches the shot, the house then finds the plank. Under 45 % of its big pieces standing the walls stop being solid and a 0.9 m heap is left. A rocket always counts as 1.5 m up: the game does not tell a place its height. One cannot walk in before it falls.
 - **LOW, 220 views from inside the street, looking every way**: old town 83k, suburb 103k (a whole breakable house in view; a broken one is about 35k more), hairpin 98k at most.
 - Pictures now use the real Santa (`roads/santa.js`).
+
+## THE ROUND (first playable, Dec 24)
+Picture: `images/feedback/push/layout/round.webp`. Through the arch, SUBURB STREET. 4 minutes, ten houses in four waves (2 + 1, 1 + 1, 1 + 1, 1 + 2; warm + held).
+- **Warm house**: amber windows. Present on his back + DELIVER at the door (12w), a thrown present (HANDS ON), or DELIVER on the roof by the chimney. Then its bulbs light up. The next present lies in the heaps by the kerb.
+- **Held house**: mint windows and smoke. 14 hits or one bomb: the front bursts, the crew comes out; all beaten = the house is saved and wants a present too. The red and the ginger house (HOUSES) come down and stand up again when saved.
+- **Files**: rules, numbers (`ROUND`) and looks in `pieces/layout/roads/round.js`, which knows no game; the game's side in `src/12pd_round.js` (`RND`: crew alive at once 5, helpers' pause 32 s). Windows and bulbs of its own per house: `own: {}` on a home in dress.js.
+- **Helpers**: the two elves come along and walk a present to a door now and then, never to the one he is heading for.
+- **Co-op**: the lowest id in the place decides and tells the others twice a second (`rd`). Only written, never tried with two phones.
+- **For every place behind the arch**: 12pd also gives flying splinters the place's floor. Without it each looked for a floor 800 m down, cell by cell, and a blast froze the game.
+- Showroom: move ROUND on the suburb street (no enemies there, held houses clear by themselves).
+- LOW: worst of 220 views 94k (was 103k); 27k of that is the red house. On top comes what it throws when it breaks. Goal 90k not reached.
+- Test: `JAX.round.RND`, `JAX.pieces.go('layout-roads-suburb')`.
+- Next: panes of the red house stay red while held (HOUSES asked); smoke is weak from afar; the sleigh is not in the place yet; tune times and crews after Colin has played.
