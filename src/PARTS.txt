@@ -19,7 +19,6 @@
 04_enemies
 04c_eblocks
 04d_snowman
-04e_newsnow
 05_props
 05i_barrel
 05d_calls
@@ -127,4 +126,5 @@
 12zy_selflit
 12zz_look
 12zzs_screen
+12zzt_pause
 12zzt_speedtest

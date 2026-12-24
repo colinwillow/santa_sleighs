@@ -494,7 +494,7 @@ function swordGlow(dt) { const on = pick.visible && swordParts.visible && !selec
   // sparks shed off a fast blade
   if (onS && sp > 10 && Math.random() < .6) { const u = rand(.3, 1); spark(_sbB.clone().lerp(_sbT, u), new THREE.Vector3(rand(-1, 1), rand(-.5, 1.5), rand(-1, 1)), rand(.2, .35), rand(.12, .22), Math.floor(rand(0, 4)), facH(cosC('melee', [1.8, .6, 1.5])), { drag: 3 }); }
   // the hum + the swing VWOOM
-  if (AC) { if (!saberHum) { const lp = AC.createBiquadFilter(), g = AC.createGain(); lp.type = 'lowpass'; lp.frequency.value = 420; g.gain.value = 0; lp.connect(g);
+  if (AC && (onS || saberHum)) { if (!saberHum) { const lp = AC.createBiquadFilter(), g = AC.createGain(); lp.type = 'lowpass'; lp.frequency.value = 420; g.gain.value = 0; lp.connect(g);
       const src = sndLoop('loop_hum', lp); if (src) { g.connect(OUT()); saberHum = { src, lp, g }; } } /* (build 331) a recorded hum loop (was two detuned saws); none until it decodes */
     const t = AC.currentTime, k = clamp(SWORDM.sp / 22, 0, 1);
     if (saberHum) { saberHum.g.gain.setTargetAtTime(onS ? SABER.hum * 2.2 * (1 + k * 2.2) : 0, t, .05); saberHum.lp.frequency.setTargetAtTime(420 + k * 1600, t, .04);
@@ -860,7 +860,7 @@ const _noz = new THREE.Vector3();
 // swelling while it fires, with a whoosh on ignition.
 let jetSnd = null;
 function jetSound(on, dt) { if (!AC) return;
-  if (!jetSnd) { const bp = AC.createBiquadFilter(); bp.type = 'lowpass'; bp.frequency.value = 700; const g = AC.createGain(); g.gain.value = 0; bp.connect(g);
+  if (!jetSnd) { if (!on) return; const bp = AC.createBiquadFilter(); bp.type = 'lowpass'; bp.frequency.value = 700; const g = AC.createGain(); g.gain.value = 0; bp.connect(g);
     const src = sndLoop('loop_jet', bp); if (!src) return; g.connect(OUT()); jetSnd = { g, bp, src }; } /* (build 331) a recorded motor-roar loop (was filtered noise + a saw); none until it decodes */
   const t = AC.currentTime; jetSnd.g.gain.setTargetAtTime(on ? .8 : 0, t, on ? .04 : .12); jetSnd.bp.frequency.setTargetAtTime(on ? 2600 + Math.random() * 600 : 600, t, .05); jetSnd.src.playbackRate.setTargetAtTime(on ? 1 + Math.random() * .06 : .8, t, .05);
   if (on && !jetSnd.was) sfxSet('whoosh', .5, .7, .8); jetSnd.was = on; }
@@ -1834,14 +1834,14 @@ function gripCurl(dt, title) { if (title !== !!tposeOn()) return; /* one writer 
     if (!held && cands.length && now - (S.look || 0) > 250) { S.look = now; for (const c of cands) { T = near(c[0]); if (T) { held = c; break; } } } /* a newly held thing: looked for 4x a second, on its triangles */
     if (held) { const key = charId + held[1] + held[0].uuid; held[0].updateWorldMatrix(true, false); _fgM.copy(b.hand.matrixWorld).invert().multiply(held[0].matrixWorld); const rp = new THREE.Vector3(), rq = new THREE.Quaternion(); _fgM.decompose(rp, rq, _fgP);
       const moved = !S.relP || rp.distanceTo(S.relP) * b.hand.getWorldScale(_fgB).x > .01 || 2 * Math.acos(Math.min(1, Math.abs(rq.dot(S.relQ)))) > .1;
-      if (S.k !== key || !S.res || (moved && now - S.t > (title ? 400 : GRIP.eco ? GRIP.ecoMove : 120)) || (!title && now - S.t > (GRIP.eco ? GRIP.ecoIdle : 500))) { /* (938) the title: the gun sits fixed in her grip mount -- re-solved only on a real change, not twice a second (fgSolve was the title's biggest steady JS cost) */ T = T || near(held[0]); if (!T) held = null; else { S.res = fgSolve(side, F, T, L, r); GRIP.solves++; S.k = key; S.t = now; S.relP = rp; S.relQ = rq; GRIP.stat[side] = { gun: held[1], f: S.res }; } } }
+      if (S.k !== key || !S.res || (moved && now - S.t > (title ? 400 : GRIP.eco ? (S.n > 3 ? GRIP.ecoRest : GRIP.ecoMove) : 120)) || (!title && now - S.t > (GRIP.eco ? (S.n > 3 ? GRIP.ecoRest * 4 : GRIP.ecoIdle) : 500))) { /* (938) the title: the gun sits fixed in her grip mount -- re-solved only on a real change, not twice a second (fgSolve was the title's biggest steady JS cost) */ T = T || near(held[0]); if (!T) held = null; else { S.res = fgSolve(side, F, T, L, r); GRIP.solves++; S.n = S.k === key ? (S.n || 0) + 1 : 1; S.k = key; S.t = now; S.relP = rp; S.relQ = rq; GRIP.stat[side] = { gun: held[1], f: S.res }; } } }
     S.held = held; if (!held) GRIP.stat[side] = null; S.w = damp(S.w, held ? 1 : 0, GRIP.rate, dt); if (!held && S.w < .03) { S.res = null; S.k = null; S.held = null; GRIP.stat[side] = null; for (const c of ch) for (const bn of c.ch) S.base.delete(bn); continue; }
     if (!S.res) continue; for (const c of ch) { const base = c.ch.map(bn => bn.quaternion.clone()), o = S.res[c.f]; if (!o) continue; fgTurn(c, base, o.w * S.w, F.n, (o.w2 || 0) * S.w); c.ch.forEach((bn, j) => S.base.set(bn, { base: base[j], out: bn.quaternion.clone() })); } } }
 /* (frame-rate pass, his versus match heating the phone) GRIP ECO: in play the finger solve re-ran every 120 ms whenever the gun shifted in the hand (recoil kicks
    it every shot) and every 500 ms anyway -- each solve walks every finger chain against the gun's triangles near the palm: the biggest steady JS cost in a
    fight (~1.3 ms a frame headless, both hands). ECO (default): re-solved at most every 300 ms on a shift, every 1.5 s otherwise; the fingers between solves
    hold the last result (blended as before). Perf PERFORMANCE: GRIP ECO ON / OFF (santa.fgeco); GRIP.solves counts the solves. */
-GRIP.eco = (() => { try { return localStorage.getItem('santa.fgeco') !== '0'; } catch (e) { return true; } })(); GRIP.ecoMove = 300; GRIP.ecoIdle = 1500; GRIP.solves = 0;
+GRIP.eco = (() => { try { return localStorage.getItem('santa.fgeco') !== '0'; } catch (e) { return true; } })(); GRIP.ecoMove = 300; GRIP.ecoIdle = 1500; GRIP.ecoRest = 3000; /* (Santa) after four solves of the same thing in the same fist the fingers are right: then every 3 s at most */ GRIP.solves = 0;
 setTimeout(() => { if (typeof perfRow !== 'function') return; const b = document.createElement('button'), lb = () => b.textContent = 'GRIP ECO: ' + (GRIP.eco ? 'ON (finger grip re-solved less often)' : 'OFF'); lb();
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); GRIP.eco = !GRIP.eco; lb(); try { localStorage.setItem('santa.fgeco', GRIP.eco ? '1' : '0'); } catch (er) {} }); perfRow('PERFORMANCE', b); }, 0);
 const DUALPOSE = { low: -1.25, reach: .96, rate: 22, rateDown: 8, pitchCap: .42, out: .75, down: 1, inward: 0, spread: .1, back: .15, backDown: 1.6 }; /* (1339) reach .92 -> .96 (arms extended), out .55 -> .75 (elbows out, not in), pitchCap: the arms within ~24 deg of level unless a lock, rateDown: eased down */ /* low (878): the free barrel UP + a little forward -- the READY hold (dualReady) */ /* spread: each hand held this far out to its own side (his: "TWO STREAMS") */

@@ -180,3 +180,13 @@ One rule, so every big gun feels the same in the hand and anybody can swap to an
 Standing still for two minutes used to play about 70 sounds, up to full loudness. Where they came from: rivals shooting houses and snowmen out of sight (thuds, crunches, falling walls: the calls had no place, so they
 were as loud at 80 m as at his feet), the arena announcer, robot noises of hurt enemies, cookies picked up one by one. Now a hit, a round landing or a rival's shot sounds from its own spot (full within 8 m, silent at 30 m), the
 announcer is mute (`VO.mute`), no robot noises, a handful of cookies is one crunch at half loudness. No loop is audible while he stands: gun, bells, sleigh and jet loops sit at 0.
+
+## Shooting from behind, and cost (Dec 24, after "it looked better as the Cyanide port")
+Compared in the live camera with build 228 (34095d4). Main cause: from build ~246 to 335 Santa's clips failed to load (`stub.clone` in 09w before its gun was there), so he had 8 of 66 moves and no hip hold; fixed in 336.
+Gone back to the old: the minigun's soft flash with its warm light instead of twenty hard yellow stars a second; a third of the paper, smaller, gone in half a second. The guns, holds and rounds stay ours.
+Cost with only the pistol in hand: none of the other guns is drawn, lit or shows up in the frame profile. The finger solve (09 `gripCurl`) ran every 300 ms for ever: 1.67 -> 0.26 ms a frame. The jet and saber hum loops start only when used.
+## Held back by the freeze: `pieces/weapons_nice/_held/`
+`09zzi_star.js` (the star wheel in the game), `09zzh_own.js` (own tricks for minigun, candy gun, saw), `hooks.patch` (their hooks + the fireplace fire that friends see too, tested with two games), made against a2e9fc7. Nothing loads them.
+
+Sound, second pass: the war sleigh's turrets shot in his name, so his own hit marker rang up to 15 times while he stood still (their rounds are tagged `tur` now: same damage, no marker); all robot voices off (`ROBOTSND.mute`);
+a held house's knock carries 30 m, not 60. The log tool counts sounds STARTED and their loudness, nobody has listened. There is no wind sound in the game.
