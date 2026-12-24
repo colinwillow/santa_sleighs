@@ -3,7 +3,7 @@
 // 12n does the breaking (support graph, solver, blasts, shots, melee, co-op events); this part gives those houses: their own painted sheet + toon material (baked lamplight),
 // index lists that hold only the chunks still there (a collapse stays cheap), a far version, a jolt on every hit, the door that gives way, the sleigh ploughing through,
 // and one small message that makes the same parts gone on every phone.
-const NHS = { on: FRX.city && (() => { try { return localStorage.getItem('santa.newhouses') !== '0'; } catch (e) { return true; } })(), T: {}, cur: null, U: null, far: 46, /* a blast by hand (R under sky) counts as hand / power squared at most: one red bauble must not fell a house, the sleigh's bomb may */ hand: 3, sill: .34, wade: 1.6, sky: 3.6, bite: .58, ruin: .28, shaken: .04,
+const NHS = { on: FRX.city && (() => { try { return localStorage.getItem('santa.newhouses') !== '0'; } catch (e) { return true; } })(), T: {}, cur: null, U: null, far: 46, /* a blast by hand (R under sky) counts as hand / power squared at most: one red bauble must not fell a house, the sleigh's bomb may */ hand: 3, sill: .34, wade: 1.6, sky: 3.6, up: [], lod: FRX.phone ? { at: [13, 27], min: [24, 44, 60] } : { at: [24, 48], min: [0, 32, 60] }, bite: .58, ruin: .28, shaken: .04,
   /* PUNCH: how wide (m, radius) one hit opens the wall. Rounds are told apart by their damage (09 GUNS dmg; every phone knows it from the 'fr' event), a gun that is not listed takes the row nearest to its own */
   punch: { ink: [.2, .2], uzi: [.45, .5], mg: [.55, .68], rifle_auto: [.6, .55], shotgun_arc: [.7, .5], pistol_dual: [1, .55], heavy: [2, .85], rifle: [4, 1.1] }, swing: 1.25, swingFin: 1.35, t: 0, placed: [], why: [], skipped: [], q: null, px: FRX.phone ? 256 : 384,
   /* house, x and z of its middle from the spawn, quarter turns (0 = its front looks north, back at the spawn; 1 = east). The roads run every 32 m (x +-16, z -80, -112, -144): keep 6 m off them */
@@ -36,6 +36,12 @@ function nhFar(g) { const P = g.attributes.position, ix = g.index.array, n = P.c
   const B = new Map(); for (let i = 0; i < n; i++) { const r = root(i); let b = B.get(r); if (!b) B.set(r, b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]); const v = [P.getX(i), P.getY(i), P.getZ(i)]; for (let a = 0; a < 3; a++) { b[a] = Math.min(b[a], v[a]); b[a + 3] = Math.max(b[a + 3], v[a]); } }
   const out = []; for (let i = 0; i < ix.length; i += 3) { const b = B.get(root(ix[i])); if (Math.hypot(b[3] - b[0], b[4] - b[1], b[5] - b[2]) > .9) out.push(ix[i], ix[i + 1], ix[i + 2]); }
   return new THREE.BufferAttribute(new Uint32Array(out), 1); }
+/* THREE STAGES of a whole house by distance (NHS.lod). shell.bin (_gen/shell.mjs) says for each triangle how big it ever gets from outside (0 = never seen). Without the file: whole, whole, far */
+function nhStages(T, sh) { const src = T.ixI.array, n = src.length / 3; if (!sh || sh.length !== n) { T.ixL = [T.ixI, T.ixI, T.ixF]; return; } const big = new Set(); { const f = T.ixF.array; for (let i = 0; i < f.length; i += 3) big.add(f[i] * 1048576 + f[i + 1]); }
+  T.ixL = NHS.lod.min.map((m, k) => { const o = []; for (let i = 0; i < n; i++) if (sh[i] > m && (k < 2 || big.has(src[i * 3] * 1048576 + src[i * 3 + 1]))) o.push(src[i * 3], src[i * 3 + 1], src[i * 3 + 2]); return new THREE.BufferAttribute(new Uint32Array(o), 1); }); }
+/* the shadow pass draws the coarse stage: same mesh, another index for that moment */
+function nhShade(H) { const I = H.I.m, B = H.B.m, T = H.nh; I.onBeforeShadow = () => { I.nIx = I.geometry.index; I.geometry.index = T.ixL[2]; }; I.onAfterShadow = () => { I.geometry.index = I.nIx; };
+  B.onBeforeShadow = () => { B.nDr = B.geometry.drawRange.count; if (H.nB && H.nBs) B.geometry.drawRange.count = H.nBs; }; B.onAfterShadow = () => { B.geometry.drawRange.count = B.nDr; }; H.S.m.castShadow = !FRX.phone; }
 /* 12n lets weak parts hang only on strong ones and never stand on the ground: a gumdrop on the path, a lamp on a string. What would drop at the first touch gets a footing here */
 function nhFoot(J) { const n = J.big.length, W = i => FRXWEAK[J.parts[J.big[i].p].k], stood = new Set();
   J.big.forEach((b, i) => { if (b.a && W(i)) stood.add(b.p); }); for (const p of stood) J.parts[p].k = 'found';
@@ -44,7 +50,7 @@ function nhFoot(J) { const n = J.big.length, W = i => FRXWEAK[J.parts[J.big[i].p
   for (let i = 0; i < n; i++) { if (up[i]) continue; const a = J.big[i]; let bi = -1, bd = 1e9; for (let j = 0; j < n; j++) { if (!up[j] || (W(j) && !W(i))) continue; const b = J.big[j]; let d = 0; for (let k = 0; k < 3; k++) { const g = Math.max(a.c[k] + a.lo[k] - b.c[k] - b.hi[k], b.c[k] + b.lo[k] - a.c[k] - a.hi[k], 0); d += g * g; } if (d < bd) { bd = d; bi = j; } }
     if (bi < 0) continue; a.n.push(bi); J.big[bi].n.push(i); up[i] = 1; q.push(i); flow(); tied++; } return { stood: stood.size, tied }; }
 async function nhLoad(f) { const D = NHS.types[f], u = './pieces/houses/'; D.st = 'loading';
-  try { const [J, G, A] = await Promise.all([fetch(u + D.dir + '/house.json?v=' + BUILD).then(r => r.json()), new Promise((res, rej) => gltfLoader.load(u + D.dir + '/house.glb?v=' + BUILD, res, undefined, rej)), nhAtlas(u + '_rt/' + D.sheet + '.webp?v=' + BUILD)]);
+  try { const [J, G, A, SH] = await Promise.all([fetch(u + D.dir + '/house.json?v=' + BUILD).then(r => r.json()), new Promise((res, rej) => gltfLoader.load(u + D.dir + '/house.glb?v=' + BUILD, res, undefined, rej)), nhAtlas(u + '_rt/' + D.sheet + '.webp?v=' + BUILD), fetch(u + D.dir + '/shell.bin?v=' + BUILD).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)]);
     const M = {}; G.scene.traverse(o => { if (o.isMesh) M[o.name] = o.geometry; });
     for (const p of J.parts) if (p.w && !FRXWEAK[p.k]) p.k = 'pipe';
     /* the steps up to the porch were too thin for the model to give them a box: they get one down to the ground, so the porch can be walked up to */
@@ -56,7 +62,7 @@ async function nhLoad(f) { const D = NHS.types[f], u = './pieces/houses/'; D.st 
       for (const p of J.parts) if (p !== d && p.k !== 'floor' && p.k !== 'found') for (const [l, h] of p.col || []) { if (h[o] < d.lo[o] - .5 || l[o] > d.hi[o] + .5 || l[1] > d.lo[1] + 1.9 || h[1] < d.lo[1] + .3 || h[w] <= a || l[w] >= b) continue; if ((l[w] + h[w]) / 2 < m) { if (l[w] < a - .02) h[w] = a; } else if (h[w] > b + .02) l[w] = b; } }
     const foot = nhFoot(J);
     const T = { f, J, G, A, runB: nhRuns(M.big, J.big.length), runS: nhRuns(M.small, J.small.length), ixB: M.big.index, ixS: M.small.index, ixI: M.intact.index, lamp: new THREE.Color(D.lamp), doors: [] };
-    T.ixF = nhFar(M.intact); T.tris = { whole: M.intact.index.count / 3, far: T.ixF.count / 3, big: M.big.index.count / 3, ...foot };
+    T.ixF = nhFar(M.intact); nhStages(T, SH && new Uint8Array(SH)); T.tris = { stages: T.ixL.map(q => q.count / 3).join(), whole: M.intact.index.count / 3, far: T.ixF.count / 3, big: M.big.index.count / 3, ...foot };
     NHS.T[f] = T; FRX.types[f] = { J, G }; D.st = 'in'; console.log('[houses] ' + f, JSON.stringify(T.tris)); }
   catch (e) { D.st = 'failed'; console.warn('[houses] ' + f, e); } }
 
@@ -82,8 +88,9 @@ function nhMat(tex, W) { const T = NHS.cur, U = { uPose: { value: tex }, uW: { v
   d.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = nhVert(s.vertexShader, false); }; d.customProgramCacheKey = () => 'nh1d'; return { m, d }; }
 
 // ---------------------------------------------------------------- the index lists: only what is still there is drawn
-function nhFill(H, big) { const T = H.nh, M = big ? H.B : H.S, run = big ? T.runB : T.runS, src = (big ? T.ixB : T.ixS).array, A = M.P.a, N = big ? H.nb : H.ns, at = big ? H.nB : H.nS, out = at.array; let n = 0, live = 0;
-  for (let i = 0; i < N; i++) { if (A[i * 8 + 3] === 0 || (big && H.isFar && H.nTiny[i])) continue; live++; const a = run[i], b = run[i + 1]; if (b > a) { out.set(src.subarray(a, b), n); n += b - a; } }
+function nhFill(H, big) { if (big) H.nBs = 0; const T = H.nh, M = big ? H.B : H.S, run = big ? T.runB : T.runS, src = (big ? T.ixB : T.ixS).array, A = M.P.a, N = big ? H.nb : H.ns, at = big ? H.nB : H.nS, out = at.array; let n = 0, live = 0;
+  /* the big plain pieces come first: the shadow pass draws only those (nhShade) */
+  for (let g = big ? 0 : 1; g < 2; g++) { for (let i = 0; i < N; i++) { if (A[i * 8 + 3] === 0) continue; if (big) { if (H.nBulk[i] !== 1 - g) continue; live++; if (H.nLod && H.nTiny[i] >= 3 - H.nLod) continue; } else live++; const a = run[i], b = run[i + 1]; if (b > a) { out.set(src.subarray(a, b), n); n += b - a; } } if (big && !g) H.nBs = n; }
   at.clearUpdateRanges(); at.addUpdateRange(0, n); at.needsUpdate = true; const g = M.m.geometry;
   if (big) { g.setDrawRange(0, n); H.nBn = live; H.triB = n / 3; H.nBt = FRX.clk; } else { g.clearGroups(); if (n) g.addGroup(0, n, 0); H.nSn = live; H.triS = n / 3; } }
 function nhLive(P, N) { let n = 0; const a = P.a; for (let i = 0; i < N; i++) if (a[i * 8 + 3] !== 0) n++; return n; }
@@ -103,10 +110,10 @@ function nhFly(p, k, dir = null, H = null) { H = H || frxHit(p, 1.5).find(h => h
   for (let i = 0; i < np; i++) puff(new THREE.Vector3(p.x + rand(-.4, .4) * s, p.y + rand(-.3, .4) * s, p.z + rand(-.4, .4) * s), new THREE.Vector3(x * rand(.6, 2.4) + rand(-1.4, 1.4) * s, rand(.2, 1.8), z * rand(.6, 2.4) + rand(-1.4, 1.4) * s), rand(.7, 1.3) + k * .3, .25 * s, rand(.9, 1.5) * s, facH(F.dust[0]), facH(F.dust[1]), false, .75, 1.8, .2);
   for (let i = 0; i < nb; i++) spawnDebris(p.x + rand(-.25, .25) * s, p.y + rand(-.2, .3) * s, p.z + rand(-.25, .25) * s, x * rand(2, 5) + rand(-2.5, 2.5) * s, rand(2, 5) + k * 1.5, z * rand(2, 5) + rand(-2.5, 2.5) * s, F.bits[Math.floor(Math.random() * F.bits.length)], rand(.06, .15), rand(1.4, 2.8), 14); }
 /* a bomb that goes off on something in the front yard, up to 2 m short of the wall, goes off at the wall */
-function nhPull(p) { if (FRXNET.in) return p; const H = frxHit(p, .5).find(h => h.nh); if (!H) return p; const y = clamp(p.y, .9, H.J.hi[1] * .6), d = new THREE.Vector3(H.x - p.x, 0, H.z - p.z).normalize(), q = new THREE.Vector3();
+function nhPull(p) { if (FRXNET.in) return p; const H = frxHit(p, .5).find(h => h.nh); if (!H) return p; const g = H.gy || 0, y = clamp(p.y, g + .9, g + (H.J.hi[1] - g) * .6), d = new THREE.Vector3(H.x - p.x, 0, H.z - p.z).normalize(), q = new THREE.Vector3();
   for (let k = 0; k <= 2; k += .1) { q.set(p.x, y, p.z).addScaledVector(d, k); const i = frxChunkAt(H, q, .05); if (i >= 0 && !FRXWEAK[H.J.parts[H.J.big[i].p].k]) return k < .25 ? p : q; } return p; }
 /* the wall under the line of a round: the first standing wall piece at hip height on the way in (it may have gone through the window over it) */
-function nhUnder(q, dir) { const H = frxHit(q, .3).find(h => h.nh), t = new THREE.Vector3(); if (!H) return null; for (let k = 3; k >= -.2; k -= .1) { t.set(q.x - dir.x * k, .95, q.z - dir.z * k); const i = frxChunkAt(H, t, .06); if (i < 0) continue; const n = H.J.parts[H.J.big[i].p].k; if (n === 'wall' || n === 'post' || n === 'door' || n === 'frame') return nhR(t); } return null; }
+function nhUnder(q, dir) { const H = frxHit(q, .3).find(h => h.nh), t = new THREE.Vector3(); if (!H) return null; for (let k = 3; k >= -.2; k -= .1) { t.set(q.x - dir.x * k, (H.gy || 0) + .95, q.z - dir.z * k); const i = frxChunkAt(H, t, .06); if (i < 0) continue; const n = H.J.parts[H.J.big[i].p].k; if (n === 'wall' || n === 'post' || n === 'door' || n === 'frame') return nhR(t); } return null; }
 /* each blast shakes the house: the share it may lose before it all comes down shrinks (a big one counts 1, an organ rocket .2). One bomb never fells it by this rule, the third or fourth does */
 function nhRuin(H) { return Math.max(NHS.ruin * .45, NHS.ruin - NHS.shaken * Math.max(0, (H.nHit || 0) - 1)); }
 /* THE FRONT BURSTS OPEN from inside, the house stays up (enemies come out). H: a standing house (NHS.placed). It goes over the net like any hit. Gives the doorstep and the way out in the world, null = no front door */
@@ -119,7 +126,7 @@ function nhJolt(p, R, amp, dir) { for (const H of frxHit(p, R)) { if (!H.nh) con
 function nhLost(H) { let big = 0, small = 0; for (let i = 0; i < H.nb; i++) if (H.bSt[i] >= 2) big++; for (let i = 0; i < H.ns; i++) if (H.sSt[i] >= 2) small++; return { big, small, of: H.nb }; }
 
 // ---------------------------------------------------------------- one truth for everybody: a house that has changed sends which big chunks are gone; the others drop those too
-const nhKey = H => H.nh.f;
+const nhKey = H => H.nid || H.nh.f;
 function nhMask(H) { const b = new Uint8Array(Math.ceil(H.nb / 8)); for (let i = 0; i < H.nb; i++) if (H.bSt[i] >= 2) b[i >> 3] |= 1 << (i & 7); return b; }
 function nhNet(dt) { if ((NHS.nt = (NHS.nt || 0) + dt) < .5 || typeof NET === 'undefined' || !NET.on || NET.myId == null) return; NHS.nt = 0;
   const who = Object.keys(NET.peers).sort().join(); if (!who) { NHS.who = ''; return; } const join = who !== NHS.who; NHS.who = who;
@@ -131,19 +138,34 @@ function nhNetIn(m) { const H = NHS.placed.find(q => nhKey(q) === m.h); if (!H) 
   FRX.dirty = true; }
 
 // ---------------------------------------------------------------- where they stand: the street behind the spawn, one after another as they load
+function nhDoors(H) { const T = H.nh; if (!T.doors.length) H.J.big.forEach((b, i) => { if (H.J.parts[b.p].k === 'door') T.doors.push(i); }); }
+/* A HOUSE ON A GROUND OF ITS OWN HEIGHT (a place floats 600 m up; 12n knows only y = 0): the house's own data is lifted, so shots, blasts, boxes and pieces are all in the world's metres;
+   the ground under it is told to the light solver (frxFloor) and to Rapier (a slab). await nhBuild('house_red', x, y, z, quarterTurns, id) -> H; nhRaze(H) takes it away; nhAgain(H) -> a whole one in its place.
+   Same id on every phone. Everything else (nhFront, nhLost, guns, bombs, melee, net) works as in the street */
+function nhGround(p) { for (const H of NHS.up) if (p.y > H.gy - 3 && Math.abs(p.x - H.x) < 15 && Math.abs(p.z - H.z) < 15) return H.gy; return 0; }
+function nhLift(J, y, G) { const v = c => [c[0], c[1] + y, c[2]]; const L = Object.assign({}, J, { lo: J.lo, hi: v(J.hi), _yaw: null, _hull: frxHulls(J, G), parts: J.parts.map(p => Object.assign({}, p, { lo: v(p.lo), hi: v(p.hi), col: (p.col || []).map(([a, b]) => [v(a), v(b)]) })),
+    big: J.big.map(b => Object.assign({}, b, { c: v(b.c) })), small: J.small.map(q => Object.assign({}, q, { c: v(q.c) })) }); L._base = L; return L; }
+function nhSlab(H) { if (!FRX.W || H.nSW === FRX.W) return; const R = RPH.R; H.nSW = FRX.W; H.nSlab = FRX.W.createCollider(R.ColliderDesc.cuboid(16, 1, 16).setTranslation(H.x, H.gy - 1, H.z).setFriction(.9).setRestitution(.05)); }
+async function nhBuild(f, x, y, z, k = 0, id = f + '@' + Math.round(x) + ',' + Math.round(z)) { if (!NHS.on || !NHS.types[f]) return null; const D = NHS.types[f]; for (let n = 0; n < 600 && (!FRX.ready || D.st !== 'in') && D.st !== 'failed'; n++) { if (FRX.ready && !D.st) nhLoad(f); await new Promise(r => setTimeout(r, 100)); } if (D.st !== 'in') return null;
+  const old = NHS.placed.find(H => H.nid === id); if (old) nhRaze(old); const T = NHS.T[f], J0 = frxYawJ(T.J, k), key = f + '^' + k + '^' + y.toFixed(2); if (!FRX.types[key]) FRX.types[key] = { J: nhLift(J0, y, T.G), G: T.G, warm: 1 }; NHS.T[key] = T;
+  const H = frxPlace({ f: key, k: 0 }, x, z); H.gy = y; H.J0 = J0; H.D = { f: key, k }; H.nid = id; H.I.P.a[1] = y; H.I.P.t.needsUpdate = true; for (const M of [H.I, H.B, H.S]) { const b = M.m.geometry.boundingSphere = M.m.geometry.boundingSphere.clone(); b.center.y += y; M.m.geometry.boundingBox = new THREE.Box3(new THREE.Vector3(-b.radius, y - 1, -b.radius), new THREE.Vector3(b.radius, y + b.radius * 1.5, b.radius)); } H.nArg = [f, x, y, z, k, id]; nhDoors(H); NHS.placed.push(H); NHS.up.push(H); nhSlab(H);
+  if (NHS.wait && NHS.wait[id]) nhNetIn(NHS.wait[id]); return H; }
+function nhRaze(H) { for (const L of [NHS.placed, NHS.up]) { const i = L.indexOf(H); if (i >= 0) L.splice(i, 1); } if (H.nSlab && FRX.W === H.nSW) try { FRX.W.removeCollider(H.nSlab, false); } catch (e) {} H.nSlab = null; if (NHS.wait) delete NHS.wait[H.nid]; frxFree(H); }
+function nhAgain(H) { return nhBuild(...H.nArg); }
 function nhStand() { if (!FRXSTREET.done || !FRX.ready || !NHS.q) return; const L = NHS.q[0]; if (!L) return; const [f, lx, dz, k] = L, D = NHS.types[f];
   if (!D.st) { nhLoad(f); return; } if (D.st === 'loading') return; NHS.q.shift(); if (D.st !== 'in') return;
   const T = NHS.T[f], sp = SLICE.spawn, J = frxYawJ(T.J, k), x = sp[0] + lx - (J.lo[0] + J.hi[0]) / 2; let z = null; FRXSTREET.why.length = 0;
   for (const s of NHS.slide) { const zz = sp[2] + dz + s - (J.lo[2] + J.hi[2]) / 2, z0 = zz + J.lo[2] - .4, z1 = zz + J.hi[2] + .4; if (FRX.houses.some(H => H.x + H.J.hi[0] > x + J.lo[0] && H.x + H.J.lo[0] < x + J.hi[0] && H.z + H.J.hi[2] > z0 && H.z + H.J.lo[2] < z1)) continue; if (frxClear(x + J.lo[0], z0, x + J.hi[0], z1)) { z = zz; break; } }
   if (z == null) { NHS.skipped.push(f); NHS.why = FRXSTREET.why.slice(0, 6); console.warn('[houses] no room for ' + f, JSON.stringify(NHS.why)); return; }
-  const H = frxPlace({ f, k }, x, z); H.street = 1; NHS.placed.push(H); H.J.big.forEach((b, i) => { if (H.J.parts[b.p].k === 'door') T.doors.push(i); });
+  const H = frxPlace({ f, k }, x, z); H.street = 1; NHS.placed.push(H); nhDoors(H);
   console.log('[houses] ' + f + ' stands at', x.toFixed(1), z.toFixed(1)); if (NHS.wait && NHS.wait[f]) nhNetIn(NHS.wait[f]); }
 
 function nhBodies() { const L = []; if (player && player.pos) L.push(player); if (typeof BOT !== 'undefined') for (const B of BOT.list) if (B.pos && !B.down) L.push(B); return L; }
 function nhTick(dt) { NHS.t += dt; NHFLY.left = NHFLY.max; NHG.uTime.value = NHS.t; const nf = typeof TIME !== 'undefined' ? TIME.f || 0 : 0; NHG.uWarm.value = .6 + .4 * nf; NHG.uSelf.value = .1 + .06 * nf;
   if (!NHS.q) NHS.q = NHS.lots.slice(); nhStand(); if (!NHS.placed.length) return; const P = player.pos;
-  for (const H of NHS.placed) { const u = H.nU.uHit.value; if (H.nJ > .001) { H.nJt += dt; H.nJ *= Math.exp(-7 * dt); u.w = H.nJ * Math.cos(H.nJt * 34); } else u.w = 0;
-    const far = Math.hypot(P.x - H.x, P.z - H.z) > NHS.far + (H.isFar ? -4 : 0); if (far !== !!H.isFar) { H.isFar = far; H.I.m.geometry.setIndex(far ? H.nh.ixF : H.nh.ixI); if (H.nB) nhFill(H, true); }
+  for (const H of NHS.up) { nhSlab(H); const v = Math.abs(P.y - H.gy) < 90; if (H.grp.visible !== v) H.grp.visible = v; }
+  for (const H of NHS.placed) { if (H.gy && !H.grp.visible) continue; const u = H.nU.uHit.value; if (H.nJ > .001) { H.nJt += dt; H.nJ *= Math.exp(-7 * dt); u.w = H.nJ * Math.cos(H.nJt * 34); } else u.w = 0;
+    const dst = Math.hypot(P.x - H.x, P.z - H.z), far = dst > NHS.far + (H.isFar ? -4 : 0), D = NHS.lod.at, lod = dst > D[1] - (H.nLod > 1 ? 3 : 0) ? 2 : dst > D[0] - (H.nLod > 0 ? 2 : 0) ? 1 : 0; H.isFar = far; if (lod !== H.nLod) { H.nLod = lod; H.I.m.geometry.setIndex(H.nh.ixL[lod]); if (H.nB) nhFill(H, true); }
     if (far) continue;
     /* the door gives way to whoever walks into it */
     for (const i of H.nh.doors) { if (H.bSt[i] !== 0) continue; const b = H.J.big[i], x = H.x + b.c[0], z = H.z + b.c[2]; for (const B of nhBodies()) { const q = B.pos; if (Math.abs(q.y + .9 - b.c[1]) > 1.6 || Math.hypot(q.x - x, q.z - z) > .85 + Math.max(b.hi[0], b.hi[2]) * .4) continue; const d = new THREE.Vector3(x - q.x, 0, z - q.z).normalize(); frxImpact(new THREE.Vector3(x, b.c[1], z), .6, 1, d); break; } } }
@@ -152,11 +174,11 @@ function nhTick(dt) { NHS.t += dt; NHFLY.left = NHFLY.max; NHG.uTime.value = NHS
 if (NHS.on) {
   frxMat = (f => function (tex, W) { return NHS.cur ? nhMat(tex, W) : f.apply(this, arguments); })(frxMat);
   frxHouse = (f => function (D, J, G, x, z) { const T = NHS.T[D.f]; if (!T) return f.apply(this, arguments); NHS.cur = T; NHS.U = { uHit: { value: new THREE.Vector4(0, 0, 0, 0) }, uHitD: { value: new THREE.Vector3(0, 0, 1) } }; let H; try { H = f.apply(this, arguments); } finally { NHS.cur = null; }
-    H.nh = T; H.nU = NHS.U; H.nTiny = new Uint8Array(H.nb); J.big.forEach((b, i) => { H.nTiny[i] = Math.hypot(b.hi[0] - b.lo[0], b.hi[1] - b.lo[1], b.hi[2] - b.lo[2]) < .6 ? 1 : 0; });
+    H.nh = T; H.nU = NHS.U; H.nTiny = new Float32Array(H.nb); J.big.forEach((b, i) => { H.nTiny[i] = Math.hypot(b.hi[0] - b.lo[0], b.hi[1] - b.lo[1], b.hi[2] - b.lo[2]) ; H.nTiny[i] = H.nTiny[i] < .35 ? 2 : H.nTiny[i] < .6 ? 1 : 0; }); H.nBulk = Uint8Array.from(J.big, (b, i) => H.nTiny[i] ? 0 : +['wall', 'roof', 'floor', 'chimney', 'post'].includes(J.parts[b.p].k)); nhShade(H); H.nLod = 0; H.I.m.geometry.setIndex(T.ixL[0]);
     for (const M of [H.B, H.S]) { M.m.frustumCulled = true; const s = M.m.geometry.boundingSphere = M.m.geometry.boundingSphere.clone(); s.radius += 6; } return H; })(frxHouse);
   /* 12n drops everything above a storey that has lost 62 % of its walls; these stand on more small parts, so a storey goes at 80 %; knee height does not count (there it is the boiler, the tree and the fence that stand, not the walls).
      And with NHS.ruin of all its pieces gone the rest of the walls gives up too: rockets at one side alone would only hollow that side out */
-  frxLevels = (f => function (H) { const had = H.lv, L = f.apply(this, arguments); if (!H.nh || L.a.length < 2) return L; if (!had) { for (let k = 0; k < L.a.length; k++) L.a[k] *= k ? .53 : 0; L.a1 = L.a[1]; } L.a[1] = nhLost(H).big > H.nb * nhRuin(H) ? 1e9 : L.a1; return L; })(frxLevels);
+  frxLevels = (f => function (H) { const had = H.lv, J = H.J; let L; if (H.gy && !had) { H.J = H.J0; try { L = f.call(this, H); L.h = L.h.map(y => y + H.gy); } finally { H.J = J; } } else L = f.apply(this, arguments); if (!H.nh || L.a.length < 2) return L; if (!had) { for (let k = 0; k < L.a.length; k++) L.a[k] *= k ? .53 : 0; L.a1 = L.a[1]; } L.a[1] = nhLost(H).big > H.nb * nhRuin(H) ? 1e9 : L.a1; return L; })(frxLevels);
   frxFree = (f => function (H) { const k = NHS.placed.indexOf(H); if (k >= 0) NHS.placed.splice(k, 1); return f.apply(this, arguments); })(frxFree);
   frxReset = (f => function () { const r = f.apply(this, arguments); for (const H of NHS.placed) { H.nB = H.nS = null; H.nBd = 0; H.nN = 0; H.B.m.geometry.setIndex(H.nh.ixB); H.B.m.geometry.setDrawRange(0, Infinity); H.S.m.geometry.setIndex(H.nh.ixS); } return r; })(frxReset);
   /* a loose chunk loses the lamplight on it: its scale is written as 10 + scale */
@@ -171,17 +193,18 @@ if (NHS.on) {
     if (!r && !FRXNET.in && !solidAt(p)) return r;
     for (let k = 1; !r && k <= 32; k++) { const t = nhR(p.clone().addScaledVector(dir, k * .04)); if (FRX.houses.some(H => H.nh && frxChunkAt(H, t, .04) >= 0)) { q = t; r = nhSeed(q, () => f.call(this, q, dir, dmg)); } }
     const hole = nhPunch(dmg); if (!r) { const n = frxImpact(q, Math.max(.4, hole), .8, dir); return n ? 'block_wood' : r; } nhJolt(q, .3, .03 + .08 * hole, dir); nhFly(q, hole * .7, dir);
-    { const was = FRXNET.in; FRXNET.in = 1; NHS.fine = 1; try { frxImpact(q, hole, .9 + hole * .6, dir); /* a big round at chest height takes the wall under it too: a way in, not a window */ if (hole >= .65 && q.y > .7 && q.y < 2.2) { const w = nhUnder(q, dir); if (w) { frxImpact(w, hole + .1, 1, dir); w.y = 1.95; frxImpact(w, hole + .1, 1, dir); } } } finally { FRXNET.in = was; NHS.fine = 0; } } return r; })(frxShot);
+    { const was = FRXNET.in; FRXNET.in = 1; NHS.fine = 1; try { frxImpact(q, hole, .9 + hole * .6, dir); /* a big round at chest height takes the wall under it too: a way in, not a window */ const gy = NHS.up.length ? nhGround(q) : 0; if (hole >= .65 && q.y > gy + .7 && q.y < gy + 2.2) { const w = nhUnder(q, dir); if (w) { frxImpact(w, hole + .1, 1, dir); w.y = gy + 1.95; frxImpact(w, hole + .1, 1, dir); } } } finally { FRXNET.in = was; NHS.fine = 0; } } return r; })(frxShot);
   /* A SWING (fists, sword, any blade weapon) opens the wall he stands at, once per swing, at chest height: two make a way through */
   melSweep = (f => function (m) { const r = f.apply(this, arguments); try { if (FRX.ready && NHS.placed.length && m && m.hitT && !m.hitT.has(NHS) && nhNear(player.pos, 2.6)) { const d = new THREE.Vector3(Math.sin(m.h), 0, Math.cos(m.h)), q = new THREE.Vector3();
-      for (let k = .3; k <= 2; k += .15) { q.copy(player.pos).addScaledVector(d, k); q.y += 1.05; if (!FRX.houses.some(H => H.nh && frxChunkAt(H, q, .12) >= 0)) continue; m.hitT.set(NHS, m.t); const R = m.fin || m.sm ? NHS.swingFin : NHS.swing; frxImpact(q, R, 1.5, d); if (q.y < 2) { q.y += .85; frxImpact(q, R * .8, 1.5, d); } break; } } } catch (e) { if (!NHS.err) { NHS.err = String(e); console.warn('[houses] swing', e); } } return r; })(melSweep);
+      for (let k = .3; k <= 2; k += .15) { q.copy(player.pos).addScaledVector(d, k); q.y += 1.05; if (!FRX.houses.some(H => H.nh && frxChunkAt(H, q, .12) >= 0)) continue; m.hitT.set(NHS, m.t); const R = m.fin || m.sm ? NHS.swingFin : NHS.swing; frxImpact(q, R, 1.5, d); if (q.y < 2 + (NHS.up.length ? nhGround(q) : 0)) { q.y += .85; frxImpact(q, R * .8, 1.5, d); } break; } } } catch (e) { if (!NHS.err) { NHS.err = String(e); console.warn('[houses] swing', e); } } return r; })(melSweep);
   frxStreet = (f => function () { if (!NHS.cut) { NHS.cut = 1; FRXSTREET.lots = FRXSTREET.lots.filter(L => L[4]); } return f.apply(this, arguments); })(frxStreet);
-  frxStat = (f => function (H, j) { f.apply(this, arguments); const s = H.bBox[j]; if (H.nh && s && H.J.parts[H.J.big[j].p].k === 'found' && s.max.y < .85) s.max.y = Math.min(s.max.y, NHS.sill); })(frxStat);
+  frxFloor = (f => function (x, z, y) { const r = f.apply(this, arguments); for (const H of NHS.up) if (y > H.gy - 3 && Math.abs(x - H.x) < 15 && Math.abs(z - H.z) < 15) return Math.max(r, H.gy); return r; })(frxFloor);
+  frxStat = (f => function (H, j) { f.apply(this, arguments); const s = H.bBox[j]; if (H.nh && s && H.J.parts[H.J.big[j].p].k === 'found' && s.max.y < (H.gy || 0) + .85) s.max.y = Math.min(s.max.y, (H.gy || 0) + NHS.sill); })(frxStat);
   /* loose rubble of a new house under NHS.wade high is no wall: a gap shot open stays open, he wades through the bits */
   frxRubStatic = (f => function (B, lo, hi) { if (B.H.nh && hi.y - lo.y < NHS.wade) return; return f.apply(this, arguments); })(frxRubStatic);
   /* a big house comes down a little slower than a cottage, and more of it may be on the move at once: a heap is left, not a puff */
   frxCrumble = (f => function (H, keep) { const n = FRX.crQ.length; NHS.quiet = H.nh && keep.length < H.nb * .3; let r; try { r = f.apply(this, arguments); } finally { NHS.quiet = false; }
-    if (H.nh && keep.length > H.nb * .3) { NHFLY.left = NHFLY.max * 2.5; for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; nhFly(new THREE.Vector3(H.x + Math.sin(a) * 3.6, .6 + (i % 3) * 1.3, H.z + Math.cos(a) * 3.6), 1.1, null, H); } }
+    if (H.nh && keep.length > H.nb * .3) { NHFLY.left = NHFLY.max * 2.5; for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; nhFly(new THREE.Vector3(H.x + Math.sin(a) * 3.6, (H.gy || 0) + .6 + (i % 3) * 1.3, H.z + Math.cos(a) * 3.6), 1.1, null, H); } }
     if (H.nh && FRX.crQ.length > n) { const own = new Set(keep), t0 = FRX.clk; for (const e of FRX.crQ) if (e.H === H && own.has(e.i)) e.t = t0 + (e.t - t0) * 2.2 + (H.J.parts[H.J.big[e.i].p].k === 'chimney' ? 1.1 : 0); /* the chimney stands a moment longer */ FRX.crQ.sort((a, b) => a.t - b.t); } return r; })(frxCrumble);
   frxOwnActive = (f => function () { const n = f.apply(this, arguments); return NHS.placed.length ? n / 1.5 : n; })(frxOwnActive);
   /* their lots are theirs: the town's generator builds nothing on them, on any phone (12n's own wrap comes in a timeout too: this one goes outside it) */
@@ -229,4 +252,4 @@ if (NHP.on && NHS.on) { const w = (n, f) => function () { const t0 = performance
 setTimeout(() => { const card = document.querySelector('#settings .card'), at = card && card.querySelector('[data-s="look"]'); if (!at) return; const r = document.createElement('div'); r.className = 'r'; r.innerHTML = '<span>NEW HOUSES</span><button>ON</button><button>OFF</button>'; at.parentNode.after(r);
   let on = NHS.on; const B = [...r.querySelectorAll('button')], show = () => { B[0].classList.toggle('on', on); B[1].classList.toggle('on', !on); r.firstChild.textContent = 'NEW HOUSES' + (on === NHS.on ? '' : ' (next start)'); }; show();
   B.forEach((b, i) => b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); on = i === 0; try { localStorage.setItem('santa.newhouses', on ? '1' : '0'); } catch (er) {} show(); })); }, 1200);
-try { if (window.JAX) Object.assign(window.JAX, { nhs: NHS, nhFly: NHFLY, nhp: NHP, nhq: NHQ, nhLost, nhFront, nhNetIn, nhMask, nhStatic: () => STATIC.length, nhV: (x, y, z) => new THREE.Vector3(x, y, z), nhBullet: (p, d, g) => bulletHit(p, d, g), nhGuns: () => GUNS, nhSleigh: () => JETV, nhMove: dt => jvMove(dt), nhBoard: () => jvBoard(player, false), nhEject: () => jvEject(player, false), nhBomb: () => jvBombDrop(), nhFire: (w, p, d) => w === 'rpg' ? fireRocket(p, d) : w === 'homing' ? explode(p.addScaledVector(d, 5), HOMING.R, HOMING.power, .4) : fireBullet(p, d, GUNS[w]), nhJug: (p, v) => throwGrenade(p, v), nhMelee: s => { if (s) MEL.style = s; return meleeGo(null); }, nhBlade: s => mwpGo(s), nhSlam: h => slamImpact(player.pos.clone(), h), nhSlide: d => { player.slideDir = d; slideTackle(player, .05); }, nhSmoke: () => NHS.placed.map(H => [nhKey(H), H.x, H.z]) }); } catch (e) {}
+try { if (window.JAX) Object.assign(window.JAX, { nhs: NHS, nhFly: NHFLY, nhp: NHP, nhq: NHQ, nhLost, nhFront, nhBuild, nhRaze, nhAgain, nhNetIn, nhMask, nhStatic: () => STATIC.length, nhV: (x, y, z) => new THREE.Vector3(x, y, z), nhBullet: (p, d, g) => bulletHit(p, d, g), nhGuns: () => GUNS, nhSleigh: () => JETV, nhMove: dt => jvMove(dt), nhBoard: () => jvBoard(player, false), nhEject: () => jvEject(player, false), nhBomb: () => jvBombDrop(), nhFire: (w, p, d) => w === 'rpg' ? fireRocket(p, d) : w === 'homing' ? explode(p.addScaledVector(d, 5), HOMING.R, HOMING.power, .4) : fireBullet(p, d, GUNS[w]), nhJug: (p, v) => throwGrenade(p, v), nhMelee: s => { if (s) MEL.style = s; return meleeGo(null); }, nhBlade: s => mwpGo(s), nhSlam: h => slamImpact(player.pos.clone(), h), nhSlide: d => { player.slideDir = d; slideTackle(player, .05); }, nhSmoke: () => NHS.placed.map(H => [nhKey(H), H.x, H.z]) }); } catch (e) {}
