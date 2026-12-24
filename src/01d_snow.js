@@ -71,10 +71,10 @@ if (vSnK > .5 && snWN.y > ${f(SNOWC.cap[0] - SNOWC.edge * .5)}) {   /* (b196, co
     float snSl = smoothstep(.5, .74, snN(vSnW.xz * .3 + 3.1) * .7 + snA * .3);   /* PACKED snow on the roads, with dark slush where the traffic churned it */
     snS = max(snS * .55, snCap * min(1., uSnP.w + .18 * snA)); snSl *= 1. - .75 * uSnC.a; snC = mix(vec3(.66, .68, .82) * mix(vec3(1.), uSnC.rgb, uSnC.a), vec3(.3, .3, .42), snSl) * (.92 + .16 * snA); snGl = .25;
     #ifdef SNOW_RUTS
-    { float rx = vSU.x * SNOW_RUTS, wob = (snN(vec2(vSU.y * 4.2, 1.7)) - .5) * .3, ln = SNOW_RUTS * .25;   /* the road's own across / along (vSU: x 0..1 across, y in 6 m): two tyre RUTS per lane */
-      float dr = min(min(abs(rx - ln + .8 + wob), abs(rx - ln - .8 + wob)), min(abs(rx - 3. * ln + .8 + wob), abs(rx - 3. * ln - .8 + wob)));
-      float rut = (1. - smoothstep(.16, .34, dr)) * snCap, kerb = (1. - smoothstep(.35, 1.2, min(rx, SNOW_RUTS - rx) + (snA - .5) * .4)) * snCap;   /* + snow heaped along the kerbs */
-      snC = mix(snC, mix(vec3(.2, .2, .3), vec3(.36, .37, .56), uSnC.a), rut * .8); snS = max(snS, rut * .8); snC = mix(snC, mix(vec3(.86, .89, 1.), uSnC.rgb, uSnC.a), kerb); snS = max(snS, kerb); }
+    { float rx = vSU.x * SNOW_RUTS, wob = (snN(vec2(vSU.y * 4.2, 1.7)) - .5) * .3, ln = SNOW_RUTS * .25;   /* the road's own across / along (vSU: x 0..1 across, y in 6 m): two tyre RUTS per lane; the painted look (uSnC.a = 1) makes them the thin tracks of sled runners with a raised edge */ float ro = mix(.8, .4, uSnC.a), sf = fwidth(rx) * uSnC.a;
+      float dr = min(min(abs(rx - ln + ro + wob), abs(rx - ln - ro + wob)), min(abs(rx - 3. * ln + ro + wob), abs(rx - 3. * ln - ro + wob)));
+      float rut = (1. - smoothstep(mix(.16, .05, uSnC.a), mix(.34, .12, uSnC.a) + sf, dr)) * snCap, ridge = uSnC.a * smoothstep(.1, .16, dr) * (1. - smoothstep(.18, .3, dr)) * snCap, kerb = (1. - smoothstep(.35, 1.2, min(rx, SNOW_RUTS - rx) + (snA - .5) * .4)) * snCap;   /* + snow heaped along the kerbs */
+      snC = mix(snC, mix(vec3(.2, .2, .3), vec3(.24, .26, .5), uSnC.a), rut * .8); snC = mix(snC, vec3(.8, .84, 1.), ridge * .6); snS = max(snS, rut * .8); snC = mix(snC, mix(vec3(.86, .89, 1.), uSnC.rgb, uSnC.a), kerb); snS = max(snS, kerb); }
     #endif
   #endif
   snS0 = snS; snC0 = snC; snGl0 = snGl; snUp0 = snWN.y;   /* applied in lights_physical_fragment, AFTER every later paint (the grid warp's dark board on the roads ...) */

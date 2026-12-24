@@ -67,3 +67,5 @@ Sheet from the real game: `images/feedback/push/vehicles/warsleigh_ingame.jpg`. 
 - Checked headless: board, take off, bank, flat out, ram (3 hp enemy killed), shoot, bomb, autopilot + deck, call, land, crash, OFF / ON, a made-up co-op sleigh. `check.sh --boot` ok.
 - Weak: flat out the camera sits low behind, so only his hat shows over the presents. Not checked: a phone, real co-op, helper elves on the deck.
 - Sounds wanted (recorded CC0): wing leaves clacking open, wicker creak in a bank, ram thud.
+- Where it waits at the start (solo): ahead of him, to the right of the view (`wsPlace`). It used to be behind the camera, so an upright phone started inside the presents. Co-op spots unchanged.
+- Seen in both looks (NOW and PAINTED).
