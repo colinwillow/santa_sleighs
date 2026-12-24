@@ -56,7 +56,7 @@ function nsCrunch(p, vol) { try { sfxSet('imp_wood', .45 * vol, .7, .95, p); sfx
 function nsDie(G, push) { const A = G.snow.ns, i = NSLIVE.findIndex(L => L.api === A); if (i >= 0) NSLIVE.splice(i, 1);
   A.root.position.copy(G.pos); A.root.rotation.set(0, G.yaw, 0); scene.add(A.root); A.drive(0, 0); A.shatter(nsLocal(G, push ? push.x : 0, push ? push.z : 0, new THREE.Vector3())); NSDEAD.push({ api: A, t: 0 });
   for (let k = 0; k < 8; k++) puff(G.pos.clone().setY(G.pos.y + G.cy), new THREE.Vector3(rand(-1, 1), rand(-.2, 1.4), rand(-1, 1)).multiplyScalar(rand(1.5, 4)), rand(.4, .8), .25, .8, 0xffffff, 0xdfe8ff, false, .8, 2.4, -1);
-  nsCrunch(G.pos, 1.1); try { if (typeof cookieCrunch === 'function') cookieCrunch(1.6); } catch (e) {} }
+  nsCrunch(G.pos, 1.1); try { if (typeof cookieCrunch === 'function') cookieCrunch(1.6, G.pos); } catch (e) {} }
 function nsTick(dt) { if (!NSNOW.fx) return; NSNOW.fx.tick(dt); if (_sbMat && !_sbMat.userData.slP && typeof slPatch === 'function') slPatch(_sbMat, 'snow');
   for (let i = NSDEAD.length - 1; i >= 0; i--) { const D = NSDEAD[i]; D.t += dt; D.api.tick(Math.min(.1, dt)); if (D.t > NSNOW.dead - .5) D.api.root.position.y -= dt * .9; if (D.t > NSNOW.dead) { scene.remove(D.api.root); D.api.dispose(); NSDEAD.splice(i, 1); } }
   /* gone without dying (culled, out of the world, handed to another phone): let the body go */
