@@ -1,9 +1,9 @@
 // THE LIVING ROOM. Down the chimney, round the loose boards, over the toy train, to the tree and back, and nobody wakes up.
 // Inside 16 x 13 m, 4.4 m at the eaves, 7.6 m at the ridge. x right, z towards the front door, the fire at the back wall.
 import { naughty, NAUGHTY } from '../_lib/naughty.js';
-import { Parts, S, chunk, sweep, tube, ball, tris, lathe, rng, THREE, C, clamp } from '../_lib/core.js';
+import { Parts, S, chunk, sweep, tube, ball, tris, lathe, rng, THREE, C, clamp, pace } from '../_lib/core.js';
 import { fireplace, swells, doorLight } from '../_lib/hearth.js';
-import { roomMeshes, flames, nightPane, Bits } from '../_lib/light.js';
+import { roomMeshes, bakeLight, flames, nightPane, Bits } from '../_lib/light.js';
 import { floor, wall, roof, windowFrame, door, boarded } from '../_lib/shell.js';
 import * as F from '../_lib/furniture.js';
 const W = F.W, PI = Math.PI, BOX = { min: [-8, 0, -6.5], max: [8, 7.6, 6.5] }, EAVES = 4.4, RIDGE = 7.6, top = x => EAVES + (RIDGE - EAVES) * (1 - Math.abs(x) / 8);
@@ -17,44 +17,38 @@ const trackAt = a => { const c = Math.cos(a), s = Math.sin(a); return [4.25 + 3.
 export const QUIET = [[0, -4.95], [-.55, -3.35], [-.6, -2.2], [.5, -1.55], [2.35, -1.35]];
 
 export async function make(ctx = {}) {
-  const low = ctx.quality === 'LOW', P = new Parts({ low }), r = rng(77), rest = ctx.rest || (() => null);
+  const low = ctx.quality === 'LOW', P = new Parts({ low }), r = rng(77), lap = pace(ctx.rest, ctx.slice);
   /* ---- the shell */
-  const boards = floor(P, BOX, LOOSE); wall(P, 4, BOX, top, { ...PAPER, posts: [-7.85, -4.9, 4.9, 7.85], skip: [[-1.9, 1.9]] }); wall(P, 3, BOX, top, { ...PAPER, posts: [-7.85, -.9, 7.85], skip: [[-4, -2.4]] }); wall(P, 2, BOX, () => EAVES, { ...PAPER, posts: [-4.4, -.2, 6.35], skip: [[2.7, 4.9]] }); wall(P, 1, BOX, () => EAVES, { ...PAPER, posts: [-6.35, -4.4, -.2, 4.1, 6.35] }); roof(P, BOX, EAVES, RIDGE, [-4.4, -.2, 4.1]); const flue = fireplace(P);
-  const win = [windowFrame(P, 2, [-7.97, 0, -2.3], { w: .85, y0: 1.15, y1: 4.1 }), windowFrame(P, 3, [3.4, 0, 6.47], { w: .8, y0: 1.3, y1: 4.1 })], dr = door(P, 3, [-3.2, 0, 6.46]); boarded(P, 2, [-7.97, 0, 3.8]);
-  await rest();
+  const boards = floor(P, BOX, LOOSE); await lap(); wall(P, 4, BOX, top, { ...PAPER, posts: [-7.85, -4.9, 4.9, 7.85], skip: [[-1.9, 1.9]] }); await lap(); wall(P, 3, BOX, top, { ...PAPER, posts: [-7.85, -.9, 7.85], skip: [[-4, -2.4]] }); await lap(); wall(P, 2, BOX, () => EAVES, { ...PAPER, posts: [-4.4, -.2, 6.35], skip: [[2.7, 4.9]] }); await lap(); wall(P, 1, BOX, () => EAVES, { ...PAPER, posts: [-6.35, -4.4, -.2, 4.1, 6.35] }); await lap(); roof(P, BOX, EAVES, RIDGE, [-4.4, -.2, 4.1]); await lap(); const flue = fireplace(P); await lap();
+  const win = [windowFrame(P, 2, [-7.97, 0, -2.3], { w: .85, y0: 1.15, y1: 4.1 }), windowFrame(P, 3, [3.4, 0, 6.47], { w: .8, y0: 1.3, y1: 4.1 })], dr = door(P, 3, [-3.2, 0, 6.46]); await lap(); boarded(P, 2, [-7.97, 0, 3.8]); await lap();
   /* ---- the hearth's own things */
-  for (const [x, h] of [[-1.95, .22], [-1.6, .42], [-1.3, .3], [1.38, .27], [1.72, .4], [2.02, .2]]) F.candle(P, [x, 2.34 + .07 * Math.cos(x * .9 + .4) - .02, -5.33], h);
-  const SK = [['knitRed', 0xffeed2], ['knitGreen', 0xb3202e], ['knitRed', 0x35684a], ['knitPlum', 0xe0aa4c], ['knitGreen', 0xffeed2], ['knitPlum', 0xffeed2], ['knitRed', 0xffeed2]]; SK.forEach(([cell, trim], i) => F.stocking(P, [-1.52 + i * .5, 2.0 + .03 * Math.sin(i * 2.4), -4.93], { cell, trim, k: [.98, .84, .9, .72, .92, .8, 1][i], ry: (r() - .5) * .3, rz: (r() - .5) * .12, foot: i < 3 ? 1 : i > 4 ? -1 : i % 2 ? 1 : -1 }));
-  F.garland(P, [[-2.65, 1.75, -5.05], [-2.4, 2.3, -5.03], [-1.2, 2.42, -5.02], [0, 2.44, -5.0], [1.2, 2.36, -5.02], [2.4, 2.28, -5.03], [2.68, 1.7, -5.05]], { n: 34 }); F.bow(P, [0, 2.42, -4.88], .3);
+  for (const [x, h] of [[-1.95, .22], [-1.6, .42], [-1.3, .3], [1.38, .27], [1.72, .4], [2.02, .2]]) F.candle(P, [x, 2.34 + .07 * Math.cos(x * .9 + .4) - .02, -5.33], h); await lap();
+  const SK = [['knitRed', 0xffeed2], ['knitGreen', 0xb3202e], ['knitRed', 0x35684a], ['knitPlum', 0xe0aa4c], ['knitGreen', 0xffeed2], ['knitPlum', 0xffeed2], ['knitRed', 0xffeed2]]; await lap(); SK.forEach(([cell, trim], i) => F.stocking(P, [-1.52 + i * .5, 2.0 + .03 * Math.sin(i * 2.4), -4.93], { cell, trim, k: [.98, .84, .9, .72, .92, .8, 1][i], ry: (r() - .5) * .3, rz: (r() - .5) * .12, foot: i < 3 ? 1 : i > 4 ? -1 : i % 2 ? 1 : -1 })); await lap();
+  F.garland(P, [[-2.65, 1.75, -5.05], [-2.4, 2.3, -5.03], [-1.2, 2.42, -5.02], [0, 2.44, -5.0], [1.2, 2.36, -5.02], [2.4, 2.28, -5.03], [2.68, 1.7, -5.05]], { n: 34 }); await lap(); F.bow(P, [0, 2.42, -4.88], .3); await lap();
   { const ring = []; for (let i = 0; i <= 12; i++) { const a = i / 12 * PI * 2; ring.push([Math.sin(a) * .56, 3.72 + Math.cos(a) * .56, -5.28]); } F.garland(P, ring, { n: 30, k: 1.05, name: 'wreath' }); P.part(null, { cast: false }); const pt = [], t = []; for (let i = 0; i < 16; i++) { const a = i / 16 * PI * 2, q = i % 4 === 0 ? .36 : i % 4 === 2 ? .24 : .1; pt.push([Math.sin(a) * q, Math.cos(a) * q, 0]); } pt.push([0, 0, .08], [0, 0, -.05]); for (let i = 0; i < 16; i++) t.push([(i + 1) % 16, i, 16], [i, (i + 1) % 16, 17]); P.add(tris(pt, t), S.brass, 0xffdc90, { at: [0, 3.7, -5.2], spec: 1, lit: .12, du: 2, dv: 2 }); }
   for (const s of [1, -1]) { P.prop('bell', { at: [s * 2.55, 1.72, -4.98], hp: 1, stuff: 'brass' }); P.cur.pivot = [0, 0, 0]; P.add(lathe([[0, 0], [.03, -.005], [.05, -.06], [.07, -.14], [.12, -.2], [.1, -.205], [0, -.15]], 10), S.brass, 0xffd596, { spec: 1 }); P.add(ball(.03, 6, 5), S.iron, 0x9a90a8, { at: [0, -.21, 0] }); }
-  F.picture(P, [-3.2, 3.5, -6.44], { pic: 'picSea', w: .85, h: .85, rz: -.07 }); F.picture(P, [3.15, 3.45, -6.44], { pic: 'picDeer', w: .8, h: .8, rz: .05 });
-  await rest();
+  F.picture(P, [-3.2, 3.5, -6.44], { pic: 'picSea', w: .85, h: .85, rz: -.07 }); await lap(); F.picture(P, [3.15, 3.45, -6.44], { pic: 'picDeer', w: .8, h: .8, rz: .05 }); await lap();
   /* ---- the furniture: a ring round the rug, lanes of 1.5 m and more between */
-  F.clock(P, [-3.75, 0, -5.75], { ry: .3 }); F.wingchair(P, [-3.95, 0, -2.5], { ry: 1.05 }); F.sidetable(P, [-4.25, 0, -.95], { ry: .5 }); F.basket(P, [-3.3, 0, 1.75], { ry: .7 }); F.tinMouse(P, [-3.3, .16, 1.78], { ry: .9 }); F.rug(P, [-.85, 0, -2.35], { r: 1.85, ry: .06 }); F.rug(P, [-3.2, 0, 5.45], { r: .75, ry: .1 }); F.logs(P, [2.75, 0, -5.55], { ry: .4 });
-  F.bookcase(P, [7.72, 0, 3.0], { ry: -PI / 2, side: 1 }); F.bookcase(P, [-7.72, 0, .95], { ry: PI / 2, side: 2, w: 1.2, h: 2.2, seed: 8 }); F.settee(P, [3.1, 0, 5.1], { ry: PI - .12 }); F.lamp(P, [4.95, 0, 5.5], { on: false }); F.toychest(P, [7.2, 0, 5.4], { ry: -PI / 2 - .25 });
-  await rest();
-  const tr = F.tree(P, TREE, { H: 5.0, R: 2.3, top: [-.95, .42, .6] });
-  [[3.3, -.6, .62, .5, .5, 0, .3], [3.75, .05, .5, .38, .5, 1, -.2], [4.5, .2, .46, .62, .46, 2, .15], [5.35, .15, .7, .45, .55, 3, -.35], [6.1, -.5, .5, .5, .5, 4, .5], [3.05, -1.45, .42, .32, .42, 3, .1], [4.05, -.35, .4, .9, .4, 0, .05], [3.35, -2.6, .55, .4, .45, 1, -.5], [5.1, -.35, .5, .72, .5, 1, .2]].forEach(([x, z, w, h, d, look, ry]) => F.present(P, [x, 0, z], { w, h, d, look, ry })); 
+  F.clock(P, [-3.75, 0, -5.75], { ry: .3 }); await lap(); F.wingchair(P, [-3.95, 0, -2.5], { ry: 1.05 }); await lap(); F.sidetable(P, [-4.25, 0, -.95], { ry: .5 }); await lap(); F.basket(P, [-3.3, 0, 1.75], { ry: .7 }); await lap(); F.tinMouse(P, [-3.3, .16, 1.78], { ry: .9 }); await lap(); F.rug(P, [-.85, 0, -2.35], { r: 1.85, ry: .06 }); await lap(); F.rug(P, [-3.2, 0, 5.45], { r: .75, ry: .1 }); await lap(); F.logs(P, [2.75, 0, -5.55], { ry: .4 }); await lap();
+  F.bookcase(P, [7.72, 0, 3.0], { ry: -PI / 2, side: 1 }); await lap(); F.bookcase(P, [-7.72, 0, .95], { ry: PI / 2, side: 2, w: 1.2, h: 2.2, seed: 8 }); await lap(); F.settee(P, [3.1, 0, 5.1], { ry: PI - .12 }); await lap(); F.lamp(P, [4.95, 0, 5.5], { on: false }); await lap(); F.toychest(P, [7.2, 0, 5.4], { ry: -PI / 2 - .25 }); await lap();
+  const tr = F.tree(P, TREE, { H: 5.0, R: 2.3, top: [-.95, .42, .6] }); await lap();
+  [[3.3, -.6, .62, .5, .5, 0, .3], [3.75, .05, .5, .38, .5, 1, -.2], [4.5, .2, .46, .62, .46, 2, .15], [5.35, .15, .7, .45, .55, 3, -.35], [6.1, -.5, .5, .5, .5, 4, .5], [3.05, -1.45, .42, .32, .42, 3, .1], [4.05, -.35, .4, .9, .4, 0, .05], [3.35, -2.6, .55, .4, .45, 1, -.5], [5.1, -.35, .5, .72, .5, 1, .2]].forEach(([x, z, w, h, d, look, ry]) => F.present(P, [x, 0, z], { w, h, d, look, ry })); await lap(); 
   /* small parcels on top of big ones */
-  F.present(P, [3.32, .57, -.6], { w: .34, h: .26, d: .34, look: 2, ry: .8 }); F.present(P, [5.36, .52, .15], { w: .36, h: .22, d: .3, look: 0, ry: .3 });
-  await rest();
+  F.present(P, [3.32, .57, -.6], { w: .34, h: .26, d: .34, look: 2, ry: .8 }); await lap(); F.present(P, [5.36, .52, .15], { w: .36, h: .22, d: .3, look: 0, ry: .3 }); await lap();
   /* ---- the string of lights under the beams */
   { P.prop('string', { hp: Infinity }); P.part([0, 0, 0], { cast: false, ink: false }); const cols = [0xffa62e, 0xff4a30, 0x58c45c, 0xffc84a, 0x5a86ff]; let k = 0; for (const [a, b] of [[[-7.6, 4.1, -4.1], [-3.4, 5.1, .1]], [[-3.4, 5.1, .1], [0, 6.0, -.1]], [[0, 6.0, -.1], [4.2, 5.35, 3.9]], [[4.2, 5.35, 3.9], [7.7, 4.1, 1.6]], [[-7.6, 4.1, 5.9], [-3.4, 5.1, .1]]]) { const pts = Array.from({ length: 13 }, (_, i) => { const f = i / 12; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f - .62 * 4 * f * (1 - f) * .8, a[2] + (b[2] - a[2]) * f]; }); P.add(sweep(pts, [.012], { seg: 3, up: [0, 1, 0], cap: false }), S.velvet, 0x2c3a34, { uv: 'own' }); for (let i = 1; i < 13; i++) { k++; P.add(sweep([[0, 0, 0], [0, -.05, 0], [0, -.1, 0], [0, -.17, 0]], [.02, .056, .05, .004], { seg: 5, cap: false }), S.plain, cols[k % 5], { at: [pts[i][0], pts[i][1] - .02, pts[i][2]], uv: 'own', lit: .95, tw: (k % 5 + 1) * .15 + .02 }); P.add(new THREE.CylinderGeometry(.024, .024, .04, 4, 1, true), S.brass, 0x9a7a50, { at: pts[i] }); } } }
   /* ---- the track and the train */
-  const TN = 240, pts = [], len = [0]; for (let i = 0; i <= TN; i++) { pts.push(trackAt(i / TN * PI * 2)); if (i) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); } const LEN = len[TN];
-  const onTrack = s => { s = ((s % LEN) + LEN) % LEN; let a = 0, b = TN; while (b - a > 1) { const m = (a + b) >> 1; if (len[m] <= s) a = m; else b = m; } const f = (s - len[a]) / (len[b] - len[a] || 1), p = pts[a], q = pts[b]; return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, Math.atan2(q[0] - p[0], q[1] - p[1])]; };
+  const TN = 240, pts = [], len = [0]; await lap(); for (let i = 0; i <= TN; i++) { pts.push(trackAt(i / TN * PI * 2)); if (i) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); } const LEN = len[TN]; await lap();
+  const onTrack = s => { s = ((s % LEN) + LEN) % LEN; let a = 0, b = TN; while (b - a > 1) { const m = (a + b) >> 1; if (len[m] <= s) a = m; else b = m; } const f = (s - len[a]) / (len[b] - len[a] || 1), p = pts[a], q = pts[b]; return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, Math.atan2(q[0] - p[0], q[1] - p[1])]; }; await lap();
   { P.prop('track', { hp: Infinity, stuff: 'tin' }); P.part([0, 0, 0], { cast: false, ink: false }); const nS = Math.round(LEN / .36); for (let i = 0; i < nS; i++) { const [x, z, a] = onTrack(i * LEN / nS); P.box(.44, .035, .1, S.wood, i % 3 ? W.oak : W.honey, { at: [x, .018, z], rot: [0, a, 0], plain: 1, du: 1 }); } P.part([0, 0, 0], { cast: false, ink: false }); const nR = 66; for (const s of [1, -1]) P.add(sweep(Array.from({ length: nR }, (_, i) => { const [x, z, a] = onTrack(i / nR * LEN); return [x + Math.cos(a) * .13 * s, .048, z - Math.sin(a) * .13 * s]; }), [[.012, .016]], { seg: 4, close: true, up: [0, 1, 0] }), S.brass, 0xffc67a, { uv: 'own', rep: [1, 30], spec: 1 }); }
-  const train = [F.loco(P, [0, 0, 0]), F.wagon(P, [0, 0, 0], { load: 0 }), F.wagon(P, [0, 0, 0], { load: 1, tint: 0x9c2433 }), F.wagon(P, [0, 0, 0], { load: 2, tint: 0x3e5c8c })], back = [0, .78, 1.38, 1.98]; for (const p of train) for (const q of p.parts) q.nofoot = true;
+  const train = [F.loco(P, [0, 0, 0]), F.wagon(P, [0, 0, 0], { load: 0 }), F.wagon(P, [0, 0, 0], { load: 1, tint: 0x9c2433 }), F.wagon(P, [0, 0, 0], { load: 2, tint: 0x3e5c8c })], back = [0, .78, 1.38, 1.98]; await lap(); for (const p of train) for (const q of p.parts) q.nofoot = true; await lap();
   /* ---- three presents that arrive by chimney (they wait up the flue) */
-  const gifts = [[.46, .42, 0], [.4, .46, 1], [.42, .36, 3]].map(([w, h, look], i) => ({ p: F.present(P, [0, 3 + i * .7, -5.95], { w, h, d: w, look, cast: false, name: 'gift' }), w, h, t: -1, spot: [[2.75, .35], [2.35, -.6], [3.0, 1.0]][i] })); for (const g of gifts) for (const q of g.p.parts) q.nofoot = true;
-
-  await rest();
-  P.finish(); const root = new THREE.Group(); if (ctx.showroom) root.position.y = .06;
+  const gifts = [[.46, .42, 0], [.4, .46, 1], [.42, .36, 3]].map(([w, h, look], i) => ({ p: F.present(P, [0, 3 + i * .7, -5.95], { w, h, d: w, look, cast: false, name: 'gift' }), w, h, t: -1, spot: [[2.75, .35], [2.35, -.6], [3.0, 1.0]][i] })); await lap(); for (const g of gifts) for (const q of g.p.parts) q.nofoot = true; await lap();
+  await P.finishLater(lap); const root = new THREE.Group(); if (ctx.showroom) root.position.y = .06;
   const L = { lift: 1.7, door: { x: -3.2 }, fire: [0, .78, -5.3], fireK: 8.5, fireR: 9.5, top, box: BOX, ambient: { up: 0xcabcff, down: 0x8a78c8 }, moon: { dir: [-.78, .56, -.2], wall: -7.97, y0: 1.15, y1: 4.1, z: -2.3, w: .85, k: 4.2, color: 0x6f90ff },
     lamps: [{ at: [3.6, 2.2, .3], color: 0xffb060, k: 2.2, r: 2.6 }, { at: [0, 1.5, -3.5], color: 0xffa858, k: 2.3, r: 1.7 }, { at: [-3.4, 4.9, .3], color: 0xff9a50, k: 1.3, r: 2.6 }, { at: [3.6, 5.0, 3], color: 0xffa050, k: 1.3, r: 2.6 }, { at: [0, .6, -5.75], color: 0xff7a28, k: 3.2, r: .9 }, { at: [-3.0, 1.0, 5.7], color: 0xffa24a, k: 0, r: 1.9 }] };
-  await rest();
-  const M = roomMeshes(P, L, { low }), U = M.uniforms; root.add(M.group); await rest();
+  await lap();
+  const pre = await bakeLight(P, L, { low }, lap), M = roomMeshes(P, L, { low, pre }), U = M.uniforms; root.add(M.group); await lap();
   const fire = flames([[-.36, .3, -5.95, 1.0, 1.15], [.38, .3, -5.97, .95, 1.0], [0, .32, -5.9, 1.3, 1.45], [.16, .24, -5.52, .6, .55], [-.42, .22, -5.5, .5, .5]]); root.add(fire.mesh);
   const panes = win.map((w, i) => { const n = nightPane(w.shape, w.w, w.h, low); n.mesh.position.set(...w.at); n.mesh.rotation.y = w.ry; n.mesh.translateZ(.02); root.add(n.mesh); n.side = i ? 'z' : 'y'; n.mesh.onBeforeRender = () => {}; return n; });
   /* light under the front door, with somebody's feet in it */
