@@ -1444,8 +1444,8 @@ function gLotAt(x, z) { const cs = 32, cx = Math.round(x / cs), cz = Math.round(
   return (Math.abs(lx) < GLOT.data[i + 1] / 255 * 16 + .5 && Math.abs(lz) < GLOT.data[i + 2] / 255 * 16 + .5 && k <= 2) ? -1 : k; }
 /* a clump of snow with a few dry stalks through it (Dec 24; it was a spiky teal tuft, and neon crystals stood between them) */
 function tuftGeo() { const put = (g, a, b) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); const P = g.attributes.position, C = []; for (let i = 0; i < P.count; i++) C.push(...(P.getY(i) > .3 ? b : a)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); return g; };
-  const heap = new THREE.SphereGeometry(.34, 7, 2, 0, 6.2832, 0, 1.57); heap.scale(1, .34, .8); const L = [put(heap, [1.6, 1.34, 1.05], [1.6, 1.34, 1.05])];   /* the scatter tints every tuft blue: these numbers take that back */
-  for (let i = 0; i < 4; i++) { const h = .3 + (i % 3) * .1, g = new THREE.ConeGeometry(.026, h, 3, 1, true); g.translate(0, h / 2, 0); g.rotateZ((i - 1.5) * .3); g.rotateY(i * 1.7); g.translate(Math.cos(i * 2.4) * .07, .06, Math.sin(i * 2.4) * .07); L.push(put(g, [2.6, 1.45, .42], [2.9, 1.9, .8])); }
+  const heap = new THREE.SphereGeometry(.34, 7, 2, 0, 6.2832, 0, 1.57); heap.scale(1, .34, .8); const L = [put(heap, [.72, .82, 1.02], [.72, .82, 1.02])];
+  for (let i = 0; i < 4; i++) { const h = .3 + (i % 3) * .1, g = new THREE.ConeGeometry(.026, h, 3, 1, true); g.translate(0, h / 2, 0); g.rotateZ((i - 1.5) * .3); g.rotateY(i * 1.7); g.translate(Math.cos(i * 2.4) * .07, .06, Math.sin(i * 2.4) * .07); L.push(put(g, [1.15, .66, .3], [1.5, 1.05, .6])); }
   const g = mergeGeometries(L); g.computeVertexNormals(); return g; }
 function gScatMk() { if (GSCAT.mk) return; GSCAT.mk = 1; const ms = [];
   const peb = new THREE.IcosahedronGeometry(1, 0); peb.scale(1, .55, 1);
@@ -1485,7 +1485,7 @@ function gscatBuild(px, pz) { gScatMk(); const S = GSCAT, st = S.step, R = S.RB,
     if (h4 < pScrap) { _gsC.setHSL(.95 + h1 * .1, .3, .42 + h2 * .18); const s = (.35 + h2 * .4) * fade; put('scrap', x + .6, .04, z - .4, s, s, h1 * 6.28, (h3 - .5) * .3, _gsC, .3 + .5 * h3); }
     const h5 = hash01(gx * 2.17 + gz * 0.37 + 5.5);
     if (h5 < pTuft) for (let q = 0, c = 1 + Math.floor(hash01(gx - gz + 2.2) * 3); q < c; q++) { const a = (h5 * 17 + q * 2.4) * 6.28, r = .3 + q * .4, s = (.7 + hash01(gx * 2 + q) * .7) * fade;
-      _gsC.setRGB(.55 + zone * .5, .75 - zone * .25, 1); put('tuft', x + Math.cos(a) * r, 0, z + Math.sin(a) * r, s, s * (.8 + h2 * .6), a, 0, _gsC, .15 + .6 * hash01(gx * 3 + gz + q * 5) + (q ? .2 : 0)); } }
+      _gsC.setScalar(.88 + h2 * .14); put('tuft', x + Math.cos(a) * r, 0, z + Math.sin(a) * r, s, s * (.8 + h2 * .6), a, 0, _gsC, .15 + .6 * hash01(gx * 3 + gz + q * 5) + (q ? .2 : 0)); } }
   for (const k in n) { S[k].count = n[k]; S[k].instanceMatrix.needsUpdate = true; if (S[k].instanceColor) S[k].instanceColor.needsUpdate = true; S[k].geometry.attributes.aGsP.needsUpdate = true; } S.n = n; S.at = [px, pz]; }
 function gscatSync() { const on = GVAR.on && GPAINT.on; if (!GSCAT.mk && !on) return; gScatMk(); if (on) GSCAT.at = null; }
 function gscatTarget() { return !(GVAR.on && GPAINT.on) ? 0 : GSCAT.mode === 'AUTO' ? GSCAT.autoK : GSCAT.mode; }

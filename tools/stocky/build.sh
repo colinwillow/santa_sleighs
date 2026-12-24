@@ -5,3 +5,5 @@ F=$($PY -c "import json;r=json.load(open('$R/tools/stocky/bodies.json'))['$W'];p
 $GT copy $R/$1 $T/plain.glb >/dev/null; $PY $R/tools/stocky/build.py $W $T/plain.glb $T/solved.glb
 # prune drops the old tracks, draco packs it again
 $GT prune $T/solved.glb $T/p.glb >/dev/null; $GT draco $T/p.glb $R/$2 >/dev/null; ls -la $R/$2
+P=$($PY -c "import json;r=json.load(open('$R/tools/stocky/bodies.json'))['$W'];print(*r.get('poses',[]))"); [ -n "$P" ] || exit 0; set -- $P
+$GT copy $R/$1 $T/poses.glb >/dev/null; $PY $R/tools/stocky/holds.py $W $T/solved.glb $T/poses.glb $T/poses2.glb; $GT prune $T/poses2.glb $R/$2 >/dev/null; ls -la $R/$2
