@@ -107,7 +107,8 @@ export const SHAPES = {
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1);
 export const TRS = (at = [0, 0, 0], rot = [0, 0, 0], s = 1) => new THREE.Matrix4().compose(new THREE.Vector3(...at), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), Array.isArray(s) ? new THREE.Vector3(...s) : new THREE.Vector3(s, s, s));
 export class Town {
-  constructor(seed = 1) { this.R = rng(seed); this.L = []; this.n = 0; this.F = [new THREE.Matrix4()]; this.parts = []; this.cur = null; this.def = {}; }
+  /* lite: for far away and weak phones. No bevels, fewer sides, coarser snow; the same parts in the same places */
+  constructor(seed = 1, lite = false) { this.lite = lite; this.R = rng(seed); this.L = []; this.n = 0; this.F = [new THREE.Matrix4()]; this.parts = []; this.cur = null; this.def = {}; }
   in(at, rot, s) { this.F.push(this.F[this.F.length - 1].clone().multiply(TRS(at, rot, s))); return this; }
   out() { this.F.pop(); return this; }
   part(name, pivot = null, data = {}) { this.end(); const p = { name, a: this.n, b: this.n, frame: this.F[this.F.length - 1].clone(), pivot: null, m: new THREE.Matrix4(), ...data }; if (pivot) p.pivot = new THREE.Vector3(...pivot).applyMatrix4(p.frame); this.parts.push(p); this.cur = p; return p; }
@@ -125,15 +126,15 @@ export class Town {
         const ao = o.ao === 0 ? 1 : .62 + .38 * Math.min(1, Math.max(0, wy / .9)), f = 127.5 * k * ao; col[w * 4] = Math.min(255, c.r * f); col[w * 4 + 1] = Math.min(255, c.g * f); col[w * 4 + 2] = Math.min(255, c.b * f); col[w * 4 + 3] = (o.wake || 0) * 255;
         at[w * 4] = t[0]; at[w * 4 + 1] = Math.min(1, o.snow ?? .8) * 255; at[w * 4 + 2] = o.lit ? 255 : 0; at[w * 4 + 3] = (o.base || 0) * 255; w++; } }
     this.L.push({ pos: pos.subarray(0, w * 3), nor: nor.subarray(0, w * 4), uv: uv.subarray(0, w * 2), col: col.subarray(0, w * 4), at: at.subarray(0, w * 4), w }); this.n += w; return this; }
-  box(w, h, d, tile, o = {}) { const m = Math.min(w, h, d); return this.add(boxGeo(w, h, d, o.c ?? (m < .11 ? 0 : Math.min(.035, m * .16)), o.j ?? Math.min(.018, m * .1), this.R), tile, o); }
+  box(w, h, d, tile, o = {}) { if (this.lite) o = { ...o, c: 0, j: 0 }; const m = Math.min(w, h, d); return this.add(boxGeo(w, h, d, o.c ?? (m < .11 ? 0 : Math.min(.035, m * .16)), o.j ?? Math.min(.018, m * .1), this.R), tile, o); }
   /* a house body: only its front and its two sides */
   wall(w, h, d, tile, o = {}) { const g = new THREE.BufferGeometry(), a = w / 2, b = h / 2, c = d / 2, q = (A, B, C, D) => [...A, ...B, ...C, ...A, ...C, ...D]; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([...q([-a, -b, c], [a, -b, c], [a, b, c], [-a, b, c]), ...q([a, -b, c], [a, -b, -c], [a, b, -c], [a, b, c]), ...q([-a, -b, -c], [-a, -b, c], [-a, b, c], [-a, b, -c])]), 3)); g.computeVertexNormals(); return this.add(g, tile, o); }
-  cyl(r0, r1, h, tile, o = {}) { return this.add(new THREE.CylinderGeometry(r1, r0, h, o.seg ?? 12, 1, !!o.open), tile, { grain: 1, ...o }); }
-  ball(r, tile, o = {}) { return this.add(new THREE.SphereGeometry(r, o.seg ?? 10, o.rows ?? 7), tile, o); }
-  ring(r, t, tile, o = {}) { return this.add(new THREE.TorusGeometry(r, t, o.rows ?? 6, o.seg ?? 18, o.arc ?? Math.PI * 2), tile, o); }
-  lathe(pts, tile, o = {}) { if (pts[0][1] > pts[pts.length - 1][1]) pts = [...pts].reverse(); return this.add(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), o.seg ?? 12), tile, { grain: 1, ...o }); }
-  tube(pts, r, tile, o = {}) { return this.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), o.seg ?? 12, r, o.sides ?? 5), tile, o); }
-  snow(w, d, h, o = {}) { return this.add(snowGeo(w, d, h, { seed: this.R() * 50, ...o }), 'snow', { snow: 1, ao: 0, dim: 1.08, ...o }); }
+  cyl(r0, r1, h, tile, o = {}) { return this.add(new THREE.CylinderGeometry(r1, r0, h, this.lite ? Math.min(6, o.seg ?? 12) : o.seg ?? 12, 1, !!o.open), tile, { grain: 1, ...o }); }
+  ball(r, tile, o = {}) { if (this.lite) return this.box(r * 1.5, r * 1.5, r * 1.5, tile, o); return this.add(new THREE.SphereGeometry(r, o.seg ?? 10, o.rows ?? 7), tile, o); }
+  ring(r, t, tile, o = {}) { return this.add(new THREE.TorusGeometry(r, t, this.lite ? 3 : o.rows ?? 6, this.lite ? Math.min(9, o.seg ?? 18) : o.seg ?? 18, o.arc ?? Math.PI * 2), tile, o); }
+  lathe(pts, tile, o = {}) { if (pts[0][1] > pts[pts.length - 1][1]) pts = [...pts].reverse(); return this.add(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), this.lite ? 6 : o.seg ?? 12), tile, { grain: 1, ...o }); }
+  tube(pts, r, tile, o = {}) { return this.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), this.lite ? Math.min(7, o.seg ?? 12) : o.seg ?? 12, r, this.lite ? 3 : o.sides ?? 5), tile, o); }
+  snow(w, d, h, o = {}) { if (this.lite) o = { ...o, cell: Math.max(w, d) / 3 }; return this.add(snowGeo(w, d, h, { seed: this.R() * 50, ...o }), 'snow', { snow: 1, ao: 0, dim: 1.08, ...o }); }
   /* a beam from a to b (frame space) */
   beam(a, b, w, d, tile, o = {}) { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), D = B.clone().sub(A), l = D.length(); _q.setFromUnitVectors(new THREE.Vector3(0, 1, 0), D.normalize()); _e.setFromQuaternion(_q); return this.box(w, l, d, tile, { ...o, at: A.add(B).multiplyScalar(.5).toArray(), rot: [_e.x, _e.y, _e.z] }); }
   /* lights: [{ p: [x,y,z], ch: 0..3 | 'base' | 'wake', k, r }]; solids: boxes that throw shadows on the ground (only where o.shade) */
