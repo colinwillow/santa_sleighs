@@ -4,6 +4,7 @@ import { INK, rnd } from '../../pieces/corner/build.js';
 import { layout } from '../../pieces/corner/title/letters.js';
 import { PL, turned, soft } from './geo.js';
 import { dying } from './sign.js';
+import { meet as notice } from './near.js';
 const TIN = { c: 0x8b8c79, t: 'metal' }, IRON = { c: 0x4a4c42, t: 'metal' }, CREAM = { c: 0xb9ad86, t: 'metal' }, RED = { c: 0x963829, t: 'metal' }, no = { ink: 0 }, ease = k => k * k * (3 - 2 * k), swing = (k, a) => { const e = 1 - (1 - k) ** 3; return (e + Math.sin(k * 11) * (1 - k) * .1) * a; }, card = (B, x0, x1, y0, y1, z, pl, o) => B.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], { pl, c: 0xffffff, ink: .01, ...o });
 const paint = (B, word, x, y, z, h, w, c, gap = .24) => { const { letters, w: W } = layout(word, gap, .08); for (const L of letters) for (const s of L.strokes) B.path(s.filter((_, i) => s.length < 9 || i % 2 === 0 || i === s.length - 1).map(([a, b]) => [x + (a - W / 2) * h, y + b * h, z]), w, c, 0); };
 
@@ -71,7 +72,7 @@ export function cigs(K, o = {}) {
   B.box(-.34, .34, .40, .56, d, d + .006, { c: 0x1d1f1a, ink: .009 }); B.box(-.36, .36, .37, .40, d - .01, d + .07, { ...TIN, ink: .008 }); const Q = K.part('pack', { at: [at(4) - .02, .404, d + .035], rot: [0, .4, 0], mat: 'cloth', hp: 1 }); Q.box(-.035, .035, 0, .022, -.05, .05, { c: 0x585c50, ink: .006 }); Q.box(-.035, .035, .0, .0225, .02, .0505, { c: 0xd8cfae, ...no });
   { const x = .30, y = .62; B.box(x - .05, x + .05, y - .03, y + .02, d, d + .015, { ...TIN, ink: .006 }); B.seg([x - .02, y, d + .017], [x + .02, y, d + .017], .008); } B.cap([-w + .03, 1.5, -.03], [w - .03, 1.5, -.05], .34, .17, { drip: .8 }); B.lump(-.45, 0, .1, .36, .2, .36, 71, 9); K.box(-w, w, 0, 1.5, -d, d); K.spot('front', [0, 0, .8]); K.light([0, 1.1, .7], 1.2, [1.0, .88, .62]);
   // a pull, it sticks, a harder pull, it gives; the pack comes when you have stopped waiting. sounds wanted: spring, clunk, a small cardboard drop
-  K.act('pull', { time: 1.7, start() {}, move(k, p) { const e = k < .2 ? k * 1.5 : k < .45 ? .3 + Math.sin(k * 90) * .05 : k < .55 ? .3 + (k - .45) * 7 : Math.max(0, 1 - (k - .55) * 8), g = K.of(p, 'knob'), c = Math.cos(K.ry), s = Math.sin(K.ry), o = K.org || [0, 0, 0], x = at(4), z = d + .01 + e * .13; g.position.set(o[0] + x * c + z * s, o[1] + .76, o[2] - x * s + z * c); const q = K.of(p, 'pack'), u = Math.min(1, Math.max(0, (k - .8) / .14)); q.visible = u > 0; q.position.y = (K.org?.[1] || 0) + .404 + (1 - u * u) * .12; } });
+  let back = false; K.act('pull', { time: 1.7, start(to) { back = !to; }, move(k, p) { const e = back ? 0 : k < .2 ? k * 1.5 : k < .45 ? .3 + Math.sin(k * 90) * .05 : k < .55 ? .3 + (k - .45) * 7 : Math.max(0, 1 - (k - .55) * 8), g = K.of(p, 'knob'), c = Math.cos(K.ry), s = Math.sin(K.ry), o = K.org || [0, 0, 0], x = at(4), z = d + .01 + e * .13; g.position.set(o[0] + x * c + z * s, o[1] + .76, o[2] - x * s + z * c); const q = K.of(p, 'pack'), u = Math.min(1, Math.max(0, (k - .8) / .14)); q.visible = u > 0 && !back; q.position.y = (K.org?.[1] || 0) + .404 + (1 - u * u) * .12; } });
   K.step((dt, t, p, st) => { if (!st[K.pre + 'pull']?.k) K.of(p, 'pack').visible = false; });
 }
 
@@ -81,4 +82,10 @@ export function bench(P, o = {}) {
   B.cap([-.72, .50, -.10], [-.42, .52, -.12], .22, .09, { drip: .1, step: .1 }); B.cap([.02, .47, -.08], [.5, .47, -.1], .24, .07, { drip: .1, step: .12 });
   // the shape of somebody: two dents where he sat, his cup
   B.push(.66, .47, .08); turned(B, [[.03, 0], [.042, .09]], { c: 0xb9ad86, ink: .006 }, 8); turned(B, [[.043, .09], [.046, .1], [0, .125]], { c: 0xd2c8aa, snow: 1, ink: 0 }, 8); B.pop(); return {};
+}
+
+// ---- the street's phone booth, only this one knows when somebody walks past. It waits a moment first, so he has to turn round for it
+export function phone(P, o = {}) {
+  P.put('booth', 'street/booth', { opt: o }); let left = -1, calm = 0, A0 = null;
+  return { ready(A) { A0 = A; A.meet = null; notice(A, [{ at: [0, 0, .4], r: 2.6, go(x) { if (x && calm <= 0) { left = .7; calm = 9; } } }]); }, step(dt, t, p, st) { calm = Math.max(0, calm - dt); if (left > 0 && (left -= dt) <= 0) { if (!A0.state['booth.phone'].to) A0.hit('booth.ring'); } } };
 }
