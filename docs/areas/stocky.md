@@ -52,3 +52,10 @@ Seen and good: chainsaw swings, kick, skates (stand, roll, aim, turn, back, jump
 
 ## The elves (Dec 24)
 Same command, no weight change. Red: 1.6 cm at worst left in any clip, nothing touches in the stances. Brown: at most 6 cm in one flip; the gun sits lower, because the head is low and wide. Sheets: `ingame_elf_red.jpg`, `ingame_elf_brown.jpg`. How to add a character: `docs/NEW_CHARACTER.md`, last section.
+
+## Last checks and handover (Dec 24)
+- Seen in the game with the new guns: hit, roll, jump, slide, both get-ups, jug and throw (`ingame_moves.jpg`), hanging under the bag (`ingame_bag.jpg`): good. The hit, throw, slide and get-ups were frozen frames of the clip, not played out.
+- Aim on the hip carry (nutcracker, organ, minigun; stand, run, strafes, back): 0 degrees sideways, up / down at most 3 (organ always 3, minigun 1).
+- Feet: Santa's boots never come within 1.2 cm of each other in any clip. So no stride or stance change was made. Red elf: brief touches in run_fl, roll and flip.
+- Not done: belly / beard follow-through; the naughty weapons (they are not in the game yet, only in `pieces/`). Deepest arm moments left: katana_jump_attack 11 cm, slide, rescue_toss, up_back, slide_kick about 7. Brown elf's feet not measured. Never run on a phone.
+- Bodies must keep bone names, joints and rest pose: HANDS ON measures them at load. If a body goes live, tell them the build.
