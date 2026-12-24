@@ -31,7 +31,7 @@ try { const o = JSON.parse(localStorage.getItem('santa.entint') || 'null'); if (
 function entApply(save = true) { FACU.uEnHue.value = ENT.hue / 360; FACU.uEnSat.value = ENT.sat; FACU.uEnVal.value = ENT.val; FACU.uEnOn.value = ENT.hue !== 0 || ENT.sat !== 1 || ENT.val !== 1 ? 1 : 0;
   if (save) try { localStorage.setItem('santa.entint', JSON.stringify({ hue: ENT.hue, sat: ENT.sat, val: ENT.val })); } catch (e) {} }
 entApply(false);
-function enemyTint(G, deg) { const root = G && (G.m || (G.flyer && (G.flyer.root || G.flyer.g)) || (G.robot && G.robot.root) || (G.wasp && G.wasp.root) || G.root); if (!root || !root.traverse) return 0; let n = 0; if (G) G.tintHue = deg;
+function enemyTint(G, deg) { const root = G && (G.m || G.root); if (!root || !root.traverse) return 0; let n = 0; if (G) G.tintHue = deg;
   root.traverse(o => { if (o.isMesh || o.isSkinnedMesh) for (const m of [].concat(o.material)) if (m && m.userData && m.userData.facU) { m.userData.facU.uEnOv.value = (deg || 0) / 360; n++; } }); return n; }
 const FACFN = `uniform float uFacOn, uFacHue, uFacWin, uFacPaint, uEnOn, uEnHue, uEnSat, uEnVal, uEnOv, uEnSide, uEnCy, uEnCyH;
 vec3 facHsv(vec3 c) { vec4 K = vec4(0., -1. / 3., 2. / 3., -1.); vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g)); vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r));
@@ -55,10 +55,8 @@ function facPatch(m, side, hue, cyh) { if (!m || !m.isMaterial || m.userData.fac
     else if (basic && sh.fragmentShader.indexOf('#include <opaque_fragment>') >= 0) sh.fragmentShader = FACFN + sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight = enTint(enCyan(facHue(outgoingLight)));\n#include <opaque_fragment>'); };
   m.customProgramCacheKey = function () { return (pk ? pk.call(this) : '') + '|fac3'; }; m.needsUpdate = true; }
 function facSweep() { const deep = (root, side, hue) => root && root.traverse && root.traverse(o => { if (o.isMesh || o.isSkinnedMesh) for (const m of [].concat(o.material)) facPatch(m, side, hue); });
-  if (typeof golems !== 'undefined') for (const G of golems) { if (!G) continue; const kind = G.robot ? 'robot' : G.wasp ? 'wasp' : G.flyer ? 'flyer' : G.kasa ? 'kasa' : G.centi ? 'centi' : G.walker || G.spider ? 'walker' : 'golem';
-    if (G.centi) continue; deep(G.m || (G.flyer && (G.flyer.root || G.flyer.g)) || (G.robot && G.robot.root) || (G.wasp && G.wasp.root), kind === 'wasp' ? 'paint' : 'enemy', FAC.kindHue[kind], encyAcc(kind)); }
-  if (typeof cenShellMat !== 'undefined') { facPatch(cenShellMat, 'enemy', FAC.kindHue.centi, encyAcc('centi')); facPatch(cenBandMat, 'enemy', FAC.kindHue.centi, encyAcc('centi')); facPatch(cenEyeMat, 'enemy', FAC.kindHue.centi, encyAcc('centi')); }
-  if (typeof robots !== 'undefined') for (const R of robots) { if (R.beam) facPatch(R.beam.material, 'enemy', FAC.kindHue.robot, encyAcc('robot')); if (R.aim) facPatch(R.aim.material, 'enemy', FAC.kindHue.robot, encyAcc('robot')); }   /* (build 602) their beams */
+  if (typeof golems !== 'undefined') for (const G of golems) { if (!G) continue; const kind = (G.walker ? 'walker' : 'golem');
+     deep(G.m, 'enemy', FAC.kindHue[kind], encyAcc(kind)); }
   /* HER side: only what is cyan today turns magenta */
   if (typeof bulMat !== 'undefined') facPatch(bulMat, 'hero', FAC.magenta);
   if (typeof grenades !== 'undefined') for (const N of grenades) deep(N.m, 'hero', FAC.magenta);
@@ -74,7 +72,7 @@ function facSet(m) { if (!FAC.modes.includes(m)) return; const was = FAC.mode; F
 setTimeout(() => { try { if (typeof golems !== 'undefined' && !golems._facP) { const gp = golems.push.bind(golems); golems.push = (...a) => { const r = gp(...a); try { facSweep(); } catch (e) {}
       /* (1658) ...and the rest of an enemy's patches, NOW and in the order the boot enemies got them (faction, hit flash, accent, GI): the program key is
          built in patch order, so a new robot's first draws compiled the half-patched '…fac1|ac1' variant (the combat A/B's 241 ms frame) */
-      try { for (const G of a) { const R0 = G && (G.m || (G.flyer && (G.flyer.root || G.flyer.g)) || (G.robot && G.robot.root) || (G.wasp && G.wasp.root)); if (!R0) continue;
+      try { for (const G of a) { const R0 = G && (G.m); if (!R0) continue;
           R0.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && typeof ehitPatch === 'function') ehitPatch(m); });
           if (typeof accentSweep === 'function') accentSweep(true); if (typeof giSweep === 'function') giSweep(R0); } } catch (e) {} return r; }; golems._facP = 1; } } catch (e) {} }, 0);
 setTimeout(() => { facSweep(); facSet(FAC.mode); setInterval(facSweep, 1000);

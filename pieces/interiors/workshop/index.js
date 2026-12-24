@@ -20,12 +20,12 @@ const TABLE = [1.1, 0, .55], BENCH = [-1.6, 0, 5.75], GAMES = ['round', 'sled', 
 const SCENE = { len: 2.2, hop: .5 }, LEAF = { rest: [1.2, 1.42], wind: .035 };
 /* the sleigh: where it waits, seconds to the street, how far it runs */
 const SLED = { x: -5.25, y: .13, len: 1.9, run: 15 };
-const CUP = 1.38, LOOSE = [[3.9, -2.2], [-2.6, 2.7], [4.8, 3.9]], WALLS = { paper: 'wood', tint: 0x6e5262, dado: 1.1, plankTint: [0x5a3a44, 0x4e3340, 0x66434a] };
+const WALL = { x: -1.6, y: 1.36, w: 9.2, h: 2.5 }, CUP = 1.38, LOOSE = [[3.9, -2.2], [-2.6, 2.7], [4.8, 3.9]], WALLS = { paper: 'plaster', tint: 0xc08a68, dado: 1.1, plankTint: [0x5a3a44, 0x4e3340, 0x66434a] };
 
 export async function make(ctx = {}) {
   const low = ctx.quality === 'LOW', P = new Parts({ low }), r = rng(61), rest = ctx.rest || (() => null);
   const boards = floor(P, BOX, LOOSE); await rest();
-  wall(P, 4, BOX, top, { ...WALLS, posts: [-7.85, -6.1, -3.1, 3.1, 7.85], skip: [[-1.9, 1.9]] }); wall(P, 3, BOX, top, { ...WALLS, posts: [-7.85, -4.7, 1.6, 7.85] }); wall(P, 1, BOX, () => EAVES, { ...WALLS, posts: [-6.35, -.2, 6.35], skip: [[2.7, 4.3]] });
+  wall(P, 4, BOX, top, { ...WALLS, posts: [-7.85, -6.1, -3.1, 3.1, 7.85], skip: [[-1.9, 1.9]] }); wall(P, 3, BOX, top, { ...WALLS, posts: [-7.85, -6.6, 3.4, 7.85] }); wall(P, 1, BOX, () => EAVES, { ...WALLS, posts: [-6.35, -.2, 6.35], skip: [[2.7, 4.3]] });
   for (const [a, b] of [[-6.5, -HALF - .3], [HALF + .3, 6.5]]) wall(P, 2, { min: [-8, 0, a], max: [8, 7.6, b] }, () => EAVES, { ...WALLS, posts: [a < 0 ? -6.35 : 6.35] }); X.barndoors(P, -8, { half: HALF, eaves: EAVES }); roof(P, BOX, EAVES, RIDGE, [-4.4, -.2, 4.1]); const flue = fireplace(P); await rest();
   const win = [windowFrame(P, 1, [7.97, 0, -2.6], { w: .8, y0: 1.4, y1: 3.9 })]; door(P, 1, [7.96, 0, 3.5], { tint: 0x35684a });
   /* the fire, dressed */
@@ -37,7 +37,7 @@ export async function make(ctx = {}) {
   /* the doors' side: rails for the sleigh */
   X.rails(P, -8, -3.1);
   /* his bench under the guns, a lamp on a chain over it */
-  X.bench(P, BENCH, { ry: PI, l: 5.4 }); X.pegwall(P, [BENCH[0], 1.42, 6.38], { ry: PI, side: 3, w: 5.6, h: 2.1 }); K.pendant(P, [BENCH[0] + .2, 5.0, 4.5], 1.35); K.stool(P, [BENCH[0] - 1.0, 0, 4.35], { ry: .3 }); await rest();
+  X.bench(P, BENCH, { ry: PI, l: 5.4 }); X.pegwall(P, [WALL.x, WALL.y, 6.38], { ry: PI, side: 3, w: WALL.w, h: WALL.h, cloth: 0x2c5a50 }); K.pendant(P, [BENCH[0] + .2, 5.0, 4.5], 1.35); K.stool(P, [BENCH[0] - 1.0, 0, 4.35], { ry: .3 }); await rest();
   /* the middle: a rug, the valley on its table, a lamp low over it */
   X.patchrug(P, [TABLE[0] + .3, 0, TABLE[2] + .1], { ry: .05 }); X.maptable(P, TABLE); K.pendant(P, [TABLE[0] - .1, 7.0, TABLE[2] - .1], 3.55); K.stool(P, [TABLE[0] + 2.55, 0, TABLE[2] - 1.15], { ry: 1.2, h: .52 });
   X.letters(P, [5.05, 0, -3.9], { ry: .3 }); K.pendant(P, [-3.5, 6.0, 0], 2.1); T.pegs(P, [7.9, 1.95, .75], { ry: -PI / 2, side: 1 }); F.toychest(P, [7.3, 0, -.5 + 1.2], { ry: -PI / 2 }); [[7.0, -4.5, .62, .5], [6.65, -3.75, .42, 1], [7.4, -3.8, .4, 2]].forEach(([x, z, s, k], i) => F.present(P, [x, 0, z], { w: s, h: s * .85, d: s, look: i + 1, ry: k }));
@@ -49,7 +49,7 @@ export async function make(ctx = {}) {
   const post = letterSheet({ list: await fetch(new URL('./letters.json', import.meta.url)).then(q => q.json()).catch(() => []) }), BASKET = [5.05, 0, -3.9];
   let pinned = false, wide = 0, wideW = 0, pick = -1, act = null, near = -1, hop = [0, 0, 0], wake = 0;
   /* what he has found so far: ids in santa.found, written by the game. The showroom shows all but two */
-  let found = null; try { found = ctx.showroom === false ? new Set(JSON.parse(localStorage.getItem('santa.found') || '[]')) : new Set(['gatling', 'nutcracker', 'organ', 'lightstring', 'ornament', 'shotgun', 'fireplace']); } catch (e) { found = new Set(); } const G = await gunwall({ found, low, rest }); G.root.position.set(BENCH[0], 1.42, 6.35); G.root.rotation.y = PI;
+  let found = null; try { found = ctx.showroom === false ? new Set(JSON.parse(localStorage.getItem('santa.found') || '[]')) : new Set(['gatling', 'nutcracker', 'organ', 'lightstring', 'ornament', 'shotgun', 'fireplace']); } catch (e) { found = new Set(); } const G = await gunwall({ found, low, rest }); G.root.position.set(WALL.x, WALL.y, 6.35); G.root.rotation.y = PI;
   const V = valley({ low }), sl = await warsleigh({ quality: ctx.quality, dim: ctx.dim }); sl.root.position.set(SLED.x, SLED.y, 0); sl.root.rotation.y = -PI / 2; sl.root.name = 'field'; let off = -1;
   const api = room(P, ctx, { boards, windows: win, sway: .8, hallK: 0, ground: (x, z) => Math.abs(x) < 2.2 && z < -4.65 ? .17 : 0,
     L: { lift: 1.45, door: { x: 99 }, fire: [0, .78, -5.3], fireK: 8.5, fireR: 9.5, top, box: BOX, ambient: { up: 0xc8b4f4, down: 0x8a78c0 }, moon: { dir: [-.80, .50, -.12], wall: -7.97, y0: -.2, y1: 3.85, z: 0, w: HALF, k: 2.1, color: 0x6f90ff },
@@ -85,5 +85,5 @@ export async function make(ctx = {}) {
   Object.defineProperties(api, Object.getOwnPropertyDescriptors({ games: GAMES, marks: GAMES.map((id, i) => ({ id, at: [TABLE[0] + marks[i].pivot[0] + .9, 0, TABLE[2] + marks[i].pivot[2] * 1.5] })),
     /* which medal he stands before: the nearest, or -1 */
     at(x, z) { near = -1; if (table.broken) return -1; let d = 1.0; api.marks.forEach((m, i) => { const q = Math.hypot(m.at[0] - x, m.at[2] - z) - (x < TABLE[0] + 1.4 ? -9 : 0); if (q < d) { d = q; near = i; } }); return near; },
-    guns: G, basket: [5.0, 0, -2.7], eye: null, get reading() { return post.on; }, read(k) { if (k === false || post.on && k !== true) { post.shut(); return; } if (P.find('letters').broken) return; post.open([BASKET[0], .7, BASKET[2]], [BASKET[0], 1.74, BASKET[2] + .3]); api.say('letter', BASKET); }, /* before the board, facing it: which gun */ gunAt(x, z) { return G.at(z > 3.7 && Math.abs(x - BENCH[0]) < 2.9 ? BENCH[0] - x : null); }, get byDoor() { return off < 0; }, sleigh: [SLED.x + 2.9, 0, 0], go() { if (off >= 0 || act) return false; off = 0; wideW = 1; api.say('gosleigh', [SLED.x, 1, 0]); return true; }, choose(i) { if (act || off >= 0 || table.broken) return false; pick = i; act = { i, t: 0 }; api.say('pick', TABLE); return true; }, get busy() { return !!act || off >= 0; }, doors(k) { wideW = k; } }));
+    guns: G, basket: [5.0, 0, -2.7], eye: null, get reading() { return post.on; }, read(k) { if (k === false || post.on && k !== true) { post.shut(); return; } if (P.find('letters').broken) return; post.open([BASKET[0], .7, BASKET[2]], [BASKET[0], 1.74, BASKET[2] + .3]); api.say('letter', BASKET); }, /* before the board, facing it: which gun */ gunAt(x, z) { return G.at(z > 3.7 && Math.abs(x - WALL.x) < WALL.w / 2 + .3 ? WALL.x - x : null); }, get byDoor() { return off < 0; }, sleigh: [SLED.x + 2.9, 0, 0], go() { if (off >= 0 || act) return false; off = 0; wideW = 1; api.say('gosleigh', [SLED.x, 1, 0]); return true; }, choose(i) { if (act || off >= 0 || table.broken) return false; pick = i; act = { i, t: 0 }; api.say('pick', TABLE); return true; }, get busy() { return !!act || off >= 0; }, doors(k) { wideW = k; } }));
   const end = api.dispose; api.dispose = () => { V.dispose(); G.dispose(); post.dispose(); sl.dispose && sl.dispose(); end(); }; return api; }

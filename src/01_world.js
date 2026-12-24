@@ -1324,13 +1324,13 @@ function updateChunks() {
     const cx = pcx + dx, cz = pcz + dz;
     if (hubStrip(cx, cz)) continue;   /* (build 619) only the plus's cross is authored */
     if (typeof FRX !== 'undefined' && FRX.on && frxSkip(cx, cz)) continue;   /* (lane G, 12n FRACTURE) the lot is the houses' */
-    if (typeof TER !== 'undefined' && TER.on && terSkip(cx, cz)) continue;   /* (12h TERRITORY) only the map's plus is generated */
+       /* (12h TERRITORY) only the map's plus is generated */
     if (chunks.has(cx + ',' + cz)) continue;
     const d = Math.hypot(cx * cs - P.pos.x, cz * cs - P.pos.z), dl = Math.hypot(cx * cs - ax, cz * cs - az);
     if (d < CH.load && dl < bd) { bd = dl; best = [cx, cz]; }
   }
   if (LMG.on && !(best && bd < cs)) { /* (1943) a landmark ahead, built early (unless the ground under her is missing) */ const [LX, LZ] = lmCell(pcx, pcz); let lb = null, ld = 1e9;
-    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const sp = lmSpot(LX + a, LZ + b); if (chunks.has(sp[0] + ',' + sp[1]) || hubStrip(sp[0], sp[1]) || (typeof TER !== 'undefined' && TER.on && terSkip(sp[0], sp[1]))) continue; const d = Math.hypot(sp[0] * cs - P.pos.x, sp[1] * cs - P.pos.z), dl = Math.hypot(sp[0] * cs - ax, sp[1] * cs - az);
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const sp = lmSpot(LX + a, LZ + b); if ((chunks.has(sp[0] + ',' + sp[1]) || hubStrip(sp[0], sp[1]))) continue; const d = Math.hypot(sp[0] * cs - P.pos.x, sp[1] * cs - P.pos.z), dl = Math.hypot(sp[0] * cs - ax, sp[1] * cs - az);
       if (d < LMG.ahead && dl < ld) { ld = dl; lb = sp; } }
     if (lb) { best = lb; LMG.built.push([Math.round(performance.now()), lb[0] + ',' + lb[1], Math.round(Math.hypot(lb[0] * cs - P.pos.x, lb[1] * cs - P.pos.z))]); if (LMG.built.length > 40) LMG.built.shift(); } }
   if (best) { if (stg) { CHSTG.g = genChunkG(best[0], best[1]); const t0 = performance.now(); CHSTG.live = true; try { do { const r = CHSTG.g.next(); if (r.done) { CHSTG.g = null; CHSTG.n++; break; } CHSTG.ch = r.value === 1 ? chunks.get(best[0] + ',' + best[1]) : null; } while (performance.now() - t0 < CHSTG.ms); } catch (e) { console.warn('chunk staged', e); CHSTG.g = null; try { recording = false; CUR = null; } catch (er) {} } finally { CHSTG.live = false; } }
