@@ -90,6 +90,11 @@ other players see (`niceTwin`), and draws the icon in the weapon rack (`niceIcon
 - The saved pose key moved to `santa.gatpose4`, so an old saved two-hand hold is dropped.
 - The sleigh bells' file was never registered (05q runs before the sound table exists); 09k registers it now, so the SLEIGH's bells are heard too.
 
+**THE MINIGUN** (Dec 24, the same piece id `nice-gatling` and the same switch) replaced the first sleigh Gatling: 1.55 m open, .8 m folded, eight barrels in three stages, a bell ring that turns the other way, a sack for a magazine.
+- It folds by THE UNFOLD RULE below: `ngatFold` in `09k_gatling.js` (`NGAT.fold.after` = 2.5 s). The spin-up (.55 s) is longer than the opening, so no shot waits.
+- Bigger in the game than in the showroom on purpose: flames x1.9, paper x2.8 (`W ?` in the piece).
+- One hand, hanging below the fist: lowest point .72 m under it.
+
 **Light-string gun** (weapon `arc`: it has the ARC GUN's place). Switch: PLAYER & MOVES, "LIGHT-STRING GUN" (`santa.nicelights`, default ON; OFF = the arc gun with its old numbers). Everything is in `src/09x_lights.js`, numbers in `LSG`.
 - A plug into a wall, a block or the street bites and trails its string to the muzzle; the next plug within 15 m hangs the garland. Enemies who cross it trip (2.2 s, small hurt), four trips and it comes down; also when its block is shot away, or after 45 s. Five garlands at most.
 - A plug into an enemy ties him up for 4.5 s (robots and the big ones 1.8 s). "Held" is the game's own sleep (`G.dorm`, 05_props), renewed every frame, so no enemy brain was touched.
@@ -98,6 +103,13 @@ other players see (`niceTwin`), and draws the icon in the weapon rack (`niceIcon
 - The strings are `lightstring/strings.js`: all of them together 4 draws. The meshes have a town-sized box on purpose: the game's far cull reads a box once and would hide them.
 - Hooks outside: `isPis` / `isLong` in `06_audio_input.js`, `rlaFam` in `09h_reload.js` (all ask `NICELS`), `worldGunModel` in `05g_loot.js` (asks `niceGround`), one lies at the start (`LOAD.start`).
 - Any other long gun: `niceLong(weapon, piece id, after)` in `09w_nice.js`; `.use(true / false)` swaps it with the old one.
+
+**Nutcracker cannon** (weapon `shotgun`). Switch: PLAYER & MOVES, "NUTCRACKER CANNON" (`santa.nicenut`, default ON; OFF = the shotgun with its old numbers). Everything is in `src/09y_nutcracker.js`, numbers in `NUT`.
+- One pull = one iron walnut: skips up to 3 times over flat ground, goes on through up to 3 enemies it kills, cracks on the first thing that stands (`explode`, radius 1.75, so blocks, houses and co-op go the usual way).
+- The snow wall in front of the jaw pushes back everybody within 4.2 m. Three in the hat, reload 2 s.
+- Held at the HIP: `L.hip = true` in `09w_nice.js` (`niceHip`, `niceHang`) gives any long gun the minigun's one-handed carry on Santa; `gatUpper` in `09k` asks it. On the shoulder the gun went through his face. Others keep the rifle hold.
+- The fold is `niceFold` in `09w_nice.js` (`L.fold = true`): any gun with `want / open / mz` gets THE UNFOLD RULE from it.
+- Weak: another player's copy is always open, and stands in the rifle hold's fist. In versus it counts as a blast.
 
 ## THE UNFOLD RULE (all big arsenal guns, `docs/arsenal/`)
 One rule, so every big gun feels the same in the hand and anybody can swap to any other.

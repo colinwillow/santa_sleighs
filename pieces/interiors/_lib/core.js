@@ -27,6 +27,7 @@ export function chunk(w, h, d, { bevel = Math.min(w, h, d) * .16, jit = 0, r = n
   for (let i = 0; i < rows.length - 1; i++) for (let k = 0; k < 8; k++) { const a = i * 8 + k, c = i * 8 + (k + 1) % 8; T.push([a, c, c + 8], [a, c + 8, a + 8]); }
   for (const [o, f] of [[0, 1], [(rows.length - 1) * 8, 0]]) for (let k = 1; k < 7; k++) T.push(f ? [o, o + k + 1, o + k] : [o, o + k, o + k + 1]);
   if (bend) for (const p of P) bend(p);
+  if (back === 'cut') return tris(P, T.filter(t => t.some(i => P[i][2] > -Z + b * 1.7)));
   if (!back) return tris(P, T.filter(t => t.some(i => P[i][2] > -Z * .7)));
   return tris(P, T); }
 export function tris(P, T) { const a = new Float32Array(T.length * 9); let n = 0; for (const t of T) for (const i of t) { a[n++] = P[i][0]; a[n++] = P[i][1]; a[n++] = P[i][2]; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); g.computeVertexNormals(); return g; }

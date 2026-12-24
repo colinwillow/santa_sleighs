@@ -1,0 +1,6 @@
+// ================================================================ STOCKY BODIES (Dec 24, docs/areas/stocky.md): short round characters with clips, weights and gun stances made for THEIR shape.
+// tools/stocky/build.sh makes the files; this part only picks which file a character loads. santa.stocky in localStorage: '1' = the new body, anything else = the old one until the gun holds are done. Perf PLAYER & MOVES: STOCKY BODY.
+const STOCKY = { on: (() => { try { return localStorage.getItem('santa.stocky') === '1'; } catch (e) { return false; } })(), rows: { santa: { file: './models/characters/santa_stocky.glb' } } };
+if (STOCKY.on) for (const id in STOCKY.rows) { const d = CHARS_ALL.find(c => c.id === id); if (d) for (const k in STOCKY.rows[id]) d[k] = STOCKY.rows[id][k] + '?v=' + BUILD; }
+setTimeout(() => { if (typeof perfRow !== 'function') return; const b = document.createElement('button'); b.textContent = 'STOCKY BODY (Santa: belly, arms, gun holds): ' + (STOCKY.on ? 'NEW' : 'OLD') + ' (tap = reload)';
+  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); try { localStorage.setItem('santa.stocky', STOCKY.on ? '0' : '1'); } catch (er) {} location.reload(); }); perfRow('PLAYER & MOVES', b); }, 0);
