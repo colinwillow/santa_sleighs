@@ -76,6 +76,8 @@ Sheet: `images/feedback/push/look/cyanide-left.jpg`, 18 numbers. Walked in the l
 
 **Removed at once (plain decoration):** the neon crystals (`addCrystals` and the scatter's `crys`; the seeded roll in `02_mega.js` stays, so the town is the same) and the spiky teal grass (now `tuftGeo`, dry stalks in a clump of snow, in both looks).
 
+**Done since (Dec 24, live, see `enemies_big.md`):** 1 fort golem and snowman, 2 toy planes, 3 bad baubles, 4 haunted bell, 5 toy factory, 6 bauble nest. Next: 11.
+
 **On the sheet, for Colin:** 1 robot, 2 wasps, 3 flyers, 4 Kasa, 5 walker hive, 6 flyer hive, 7 neon road lines, 8 street lamps, 9 half-pipes, 10 gun beacons (done, below), 11 black blocks, 12 health / ammo / coins, 13 map frame, 14 combo numbers, 15 robot / goggles / skates buttons, 16 T+CRT button, 17 select screen backdrop and buttons, 18 pause menu.
 
 **Names only:** the options list has over a thousand rows, dozens still named after Cyanide parts (NEON BOARD, SELECT TITLE: NEON, ARRIVAL LOOK CYANIDE, HELPER ROBOT, ARM SABER ...). They are debug rows, so none were renamed.

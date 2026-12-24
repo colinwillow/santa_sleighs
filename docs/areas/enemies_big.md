@@ -149,3 +149,10 @@ Tested headless: hatch, hit, burst, list, fall, loot. Not tested: a phone, co-op
 - The fort golem: size x1.33 (4.5 m), glowing slits, darker packed snow low down, blocks roll 1.1 to 2.4 as hard, drops the hive loot (`FORT.size`, `FORT.loot`).
 - Checked in the headless game: plane wind-up, dive, hit, burst; bauble bomb run, burst; fort throws, smashes, dies. Texture memory 109 to 117 MB at rest, 143 MB once in a busy minute (the budget keeper stepped in).
   Not checked: a phone, co-op.
+
+## Live: the haunted bell (number 4 of the look list)
+- `pieces/enemies_big/haunted_bell`: `bell()` under the old Kasa's piece names (`04_enemies.js`, KASA). Its rocks are jingle bells: same armour rule (shoot them off, then the bell), same flight, same mint wisps, loot, homes and respawn.
+  New: the bell swings on its beam (a spring: drift, hits), and it TOLLS before each throw (the recorded pickup bell slowed down, plus a clang). `enemy_01_parts.glb` stays as a source, nothing loads it.
+- `_lib/toykit.js`: the shared paint and part builder for the plane, the bauble and the bell.
+- The sleeping fort burns a fire inside its walls (`FORT.fire`): flames over the top, warm smoke. Clear at 12 m, still small at 40 m.
+- Checked headless: throws, hits, armour, burst, no script errors from it. Not checked: a phone, co-op, the sound by ear.
