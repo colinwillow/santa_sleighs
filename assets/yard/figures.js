@@ -66,6 +66,6 @@ export function gnome(P, o = {}) {
   // he only moves while he is off the screen: his mesh tells us when a camera has drawn it. The head may go all the way round. SOUND: stone grinding on stone, once, behind you
   let seen = 9, eyeAt = null, hook = false, want = 0, forced = 0; const v = new T.Vector3();
   return { acts: { turn: { time: .9, move(k, p) { forced = k; const q = k < .12 ? 0 : 1 - (1 - (k - .12) / .88) ** 3; p.head.rotation.y = want + q * 2.6 + Math.sin(k * 60) * .012 * (k < 1 && k > .1); } } },
-    step(dt, t, p) { const m = skinOf(p.head); if (!m) return; if (!hook) { hook = true; m.onBeforeRender = (r, s, c) => { if (c.isPerspectiveCamera && c.far > 60) { seen = 0; (eyeAt ||= new T.Vector3()).setFromMatrixPosition(c.matrixWorld); } }; }
+    step(dt, t, p) { const m = skinOf(p.head); if (!m) return; if (!hook) { hook = true; m.onBeforeRender = (r, s, c) => { if (c.isPerspectiveCamera && c.fov < 100) { seen = 0; (eyeAt ||= new T.Vector3()).setFromMatrixPosition(c.matrixWorld); } }; }
       seen += dt; if (seen > .35 && eyeAt && !forced) { v.copy(p.head.userData.look || eyeAt); p.body.worldToLocal(v); want = Math.atan2(v.x, v.z); p.head.rotation.y = want; } } };
 }
