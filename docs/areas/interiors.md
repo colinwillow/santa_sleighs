@@ -127,3 +127,7 @@ Table `NAUGHTY.cure`. He falls, 16 baubles (LOW 9) burst off and roll about, the
 - TEXTURE MEMORY on LOW: 18.4 MB before, 6.4 MB now, room and both houses together (`sheet_low.webp`, half size). Render targets not counted. The texture keeper (12pb_texkeep) was on in the test, nothing of ours went black.
 
 Hook + HANDS ON (checked in the headless game): the enemy lands 1.12 m in front of him, cannot strike while he is on the hook, stays where he fell while he is tied up, and HANDS ON can pull an arm off him.
+
+## NEXT: SANTA'S OWN WORKSHOP (plan only, Dec 24)
+Picture: `images/reference/interiors/workshop.webp`, with the floor plan in `images/feedback/push/interiors/int-workshop-plan.jpg`. 18 x 12 m. Spots, each with one glass button when he stands there: GUN WALL (owned guns on pegs, the others as painted outlines), MAP TABLE (the valley as a model with three markers: THE ROUND, SLED RACE, LIGHTS OUT), SLEIGH on rails before the big doors (GO), TROPHY SHELF (12 places), fire + chair, letters, bunk. A room first; whether it ever replaces the hero screen is Colin's decision.
+Memory: inside a chimney room the texture keeper lets the street's pictures go after 4 s (`CHHT.idle`): 126 MB on entering, 99 after about 25 s, 117 back outside (headless, LOW).
