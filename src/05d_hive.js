@@ -40,7 +40,7 @@ const HIVE_KINDS = {
   golem: { cap: 2, ground: 1, spawn(x, y, z, home, H) { const o = H ? H.out : null, gx = o ? o.x : x, gz = o ? o.z : z; const G = addGolem(gx, gz, 1.2); if (!G) return null; G.hiveHome = home; return G; },
     mine: (home) => golems.filter(g => g.alive && g.hiveHome === home).length },
   // (build 328) WASPS from a hive (the cube): launched out of its mouth, they keep the hive as home (they circle back to it when she is out of sight)
-  wasp: { cap: 3, spawn(x, y, z, home, H) { if (WSPCAP.on && MEMSAFE.low && wasps.reduce((n, w) => n + (w.alive ? 1 : 0), 0) >= WSPCAP.n) { WSPCAP.held++; return null; } /* (1996) WASP CAP (04 WSPCAP) */ if (!WASPGLB) { if (!HIVE.wLoad) { HIVE.wLoad = 1; gltfLoader.load(WASP.file + '?v=' + BUILD, g => { if (!WASPGLB) WASPGLB = g; }, undefined, e => console.warn('wasp', e)); } return null; }
+  wasp: { cap: 3, spawn(x, y, z, home, H) { if (WSPCAP.on && MEMSAFE.low && wasps.reduce((n, w) => n + (w.alive ? 1 : 0), 0) >= WSPCAP.n) { WSPCAP.held++; return null; } /* (1996) WASP CAP (04 WSPCAP) */ if (!WASPGLB) { if (!HIVE.wLoad) { HIVE.wLoad = 1; toyFlier('wasp', g => { if (!WASPGLB) WASPGLB = g; }); } return null; }
       const W = spawnWasp(x, z, home); if (!W) return null; W.root.position.set(x, y, z); W.homeW = H ? H.b0.clone() : new THREE.Vector3(x, y, z); W.lastOk = W.root.position.clone();
       if (H) W.vel.copy(H.up).multiplyScalar(6); W.G.pos.copy(W.root.position); return W; },
     mine: (home) => wasps.filter(w => w.alive && w.home === home).length },
@@ -464,7 +464,7 @@ function hiveCube() { const hubs = [], land = CZ.c.clone().add(new THREE.Vector3
       for (let a = -2; a <= 2 && ok; a++) for (let b = -2; b <= 2 && ok; b++) for (let h = .25; h < 4; h += .5) if (cellAt(...czWorld(F, x + a, h, z + b, Q).toArray())) { ok = false; break; }
       if (ok) { hubs.push({ p: W.toArray(), up: F.n.toArray(), kind: 'wasp', k: HIVECUBE.k }); break; } } }
   const S = hiveBuild({ id: 'cube', beacon: CZ.c.toArray(), hubs, regen: HIVE.regen, noBeacon: true }); console.log('[hive] cube hives', hubs.length);
-  if (!WASPGLB && !HIVE.wLoad) { HIVE.wLoad = 1; gltfLoader.load(WASP.file + '?v=' + BUILD, g => { if (!WASPGLB) WASPGLB = g; }, undefined, e => console.warn('wasp', e)); } /* the model loads now, not at the first launch */ return S; }
+  if (!WASPGLB && !HIVE.wLoad) { HIVE.wLoad = 1; toyFlier('wasp', g => { if (!WASPGLB) WASPGLB = g; }); } /* the model loads now, not at the first launch */ return S; }
 function hiveCubeRegrow() { for (const S of HIVE.live) if (S.D.id === 'cube') for (const H of S.hubs) if (!H.alive) hubRevive(H); }
 
 // ================================================================ HIVE SECTORS IN THE WORLD (build 553)
@@ -876,8 +876,8 @@ function hiveShatter(m, from, k = 1) { if (!m) return; m.updateWorldMatrix(true,
 // ================================================================ ONE KIND = ONE COLOUR (build 590; his: "we should be COLOUR COORDINATING things: wasps -- make them
 // YELLOW, and their base yellow"). The table every system reads (bases, generators, conduits, rings, spawn flashes, the bars, the minimap markers):
 // HIVE_COLORS[kind] = { hex: '#rrggbb' (CSS / the map), rgb: [r, g, b] (HDR, for the spark sheet), neon: the shared neon material }.
-const HIVE_COLORS = { flyer: { hex: '#ff3ab0', rgb: [2.6, .6, 1.9] }, wasp: { hex: '#ffe02a', rgb: [2.6, 2.3, .3] }, golem: { hex: '#3aff7a', rgb: [.6, 2.4, 1] } };
-HIVE_COLORS.golem = { hex: '#ff5ad2', rgb: [2.8, .7, 2.0] }; HVK.golem.neon.color.setRGB(2.9, .7, 2.0); HVK.golem.rgb = HIVE_COLORS.golem.rgb; if (HVK.golem.glassM) HVK.golem.glassM.color.setRGB(1, .35, .85); /* (build 8xx) the walker bases spawn the PINK spiders: their kind wears pink (was green) */
+const HIVE_COLORS = { flyer: { hex: '#5cf0a4', rgb: [.6, 2.4, 1.1] } /* the bauble nest: sour mint (was pink) */, wasp: { hex: '#ffe02a', rgb: [2.6, 2.3, .3] }, golem: { hex: '#3aff7a', rgb: [.6, 2.4, 1] } };
+HIVE_COLORS.golem = { hex: '#ff7a5a', rgb: [2.8, 1.2, .5] }; HVK.golem.neon.color.setRGB(2.9, 1.1, .5); HVK.golem.rgb = HIVE_COLORS.golem.rgb; HVK.flyer.rgb = HIVE_COLORS.flyer.rgb; if (HVK.golem.glassM) HVK.golem.glassM.color.setRGB(1, .5, .3); /* Dec 24: the toy factory and its crabs, warm red (was pink) */ /* (build 8xx) the walker bases spawn the PINK spiders: their kind wears pink (was green) */
 HIVE_COLORS.walker = HIVE_COLORS.golem;
 if (typeof HORNET !== 'undefined' && HORNET.skin === 'PURPLE') { HIVE_COLORS.wasp = { hex: '#c65cff', rgb: [2.0, .8, 2.9] }; HVK.wasp.neon.color.setRGB(2.2, .85, 3.0); HVK.wasp.rgb = HIVE_COLORS.wasp.rgb; HVK.wasp.glassM.color.setRGB(.8, .38, 1); }   /* (Dec 14) HORNET SKIN PURPLE: the map / bars / sparks / its base's neon match his paint (YELLOW / OFF: the yellow below) */
 else { HVK.wasp.neon.color.setRGB(3.0, 2.6, .25); HVK.wasp.rgb = HIVE_COLORS.wasp.rgb; HVK.wasp.glassM.color.setRGB(1, .88, .12); }
