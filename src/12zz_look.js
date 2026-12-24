@@ -66,7 +66,7 @@ async function prpLoad() { if (PRP.busy || PRP.crate) return; PRP.busy = true;
   try { const F = await import(PCS.url('surfaces/surfaces.js')); const [cells] = await Promise.all([prpCells(F.SHEETS.main.url, F.SHEETS.main.cells), F.ready({ low: PCS.q === 'LOW' })]); PRP.kit = cells; { const t = new THREE.CanvasTexture(cells.timber); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; PNT.wood = t; }
     PRP.crate = { mat: prpMat(F.surfaceMat({ snow: .55, self: .2, side: THREE.DoubleSide })), gift: prpBuild(F, false), coal: prpBuild(F, true) };
     PRP.crate.mat.color.setRGB(1.2, 1.14, .92);
-    const w = new THREE.Mesh(PRP.crate.gift.bottom, PRP.crate.mat); w.position.set(0, -60, 0); w.receiveShadow = true; scene.add(w); prpApply(); } catch (e) { console.warn('[props]', e); } }
+    const w = new THREE.Mesh(PRP.crate.gift.bottom, PRP.crate.mat); w.position.set(0, -60, 0); w.userData.warmOnly = 1; w.receiveShadow = true; scene.add(w); prpApply(); } catch (e) { console.warn('[props]', e); } }
 const prpOld = new Map();
 function prpApply() { const M = kitMats(), on = PRP.on && !!PRP.kit;
   for (const k in PRP.wear) { const t = M[k] && M[k].map; if (!t || !t.image) continue; if (on && !prpOld.has(k)) { prpOld.set(k, t.image); t.image = PRP.kit[PRP.wear[k]]; t.needsUpdate = true; } else if (!on && prpOld.has(k)) { t.image = prpOld.get(k); prpOld.delete(k); t.needsUpdate = true; } }

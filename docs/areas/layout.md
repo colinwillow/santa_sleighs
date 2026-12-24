@@ -188,3 +188,26 @@ What makes build 228 (`/before/`) read as a neighbourhood, looked at in the game
 For the suburb street, once building is open again: wall colours down to three calm ones (white, warm red brick, grey blue) with white trim; shutters and a porch instead of more trim; one eave string per house in one colour; add the white two-storey type, so the row has two heights; one special house on the street at most.
 - Picture of the calmer street beside build 228 and today: `images/feedback/push/layout/calm_street.webp`. Number 3 is a painting over the game picture with HOUSES' bungalow in it; waiting for Colin's yes.
 - `A.lots` = all 20 lots (at, turn, side of the garage, wall, straight, taken, chimney, wreck). With `?homes=1` LAYOUT builds no house on the ten straight lots without a chimney (ginger's too; `taken: true`); drives, fences and gardens stay. Whoever builds there sets `lots[i].paint = (colour, strength, state) => {}` and the round tells the house when it is held, asleep or warm.
+
+## Light bodies for the elves (Dec 24)
+- `src/07i_lod.js`: friends, bots and the balloon crew wear a light copy of the red / brown elf: 2,570 triangles near, 790 from 20 m on and for every shadow (full: 12,900 and 10,893, drawn twice). The one you play keeps the full body. Off: `santa.lite=0`.
+- Made by `node tools/lod/lod.mjs elf_red elf_brown` (`PICS=<dir>` also takes pictures). The tool only reads the model files; it finds a simpler body with the same bones and repaints it from the original's own picture. After changing an elf's .glb, run it again. The stocky bodies have none yet (their full body is used).
+- Same push: the sun shafts from Cyanide are out, the parked warm-up copies (`userData.warmOnly`) hide after the load, the power-up crates and the two naughty weapons at the old start are out in the home world.
+- Whole game, LOW, headless, same script before and after: start 189 draws / 204,000 triangles -> 114 / 148,000; middle of the street 120 / 89,000 -> 80 / 107,000 (others' work came in between, bots stand elsewhere); from above 145 / 155,000 -> 102 / 127,000. The light bodies alone: 197,000 -> 112,000 triangles in one and the same view. Still over the goal of 100 / 90,000. Picture: `images/feedback/push/layout/light_elves.webp` (faces: full, near, far; street: light above, full below).
+
+## HANDOVER (Dec 24, Colin paused the game)
+**Where things are**
+- The suburb street is the world of the game: `pieces/layout/roads/suburb.js` (plan and lots), `roads.js` (road, ground), `dress.js` (gardens), `pool.js` (one draw per kind on LOW), `land.js` (hills), `sky.js`, `round.js` + `src/12pd_round.js` (THE ROUND), `ends.js` (what the game reads: `piece()`). `api.height` now also gives the real height of the far hills (equal to the drawn triangles at six points, up to 9.3 m); inside the flat box it is .3.
+- Light elves: `src/07i_lod.js`, `tools/lod/`. Sheet `images/feedback/push/layout/light_elves.webp`.
+- Switches, both off in the normal game: `?homes=1` (ten straight lots stay empty for HOUSES' bungalows, list in `A.lots`), `?ring=1` (old town and giant tree; not tested again since it was switched off).
+- The calmer street is ONLY a painting: `images/feedback/push/layout/calm_street.webp`. Nothing of it is built, Colin has not answered. The two-storey home in it has no model.
+
+**Open**
+1. GUNS. He starts with the Gatling in his hands and the pistol in a pocket. Rifle, auto rifle, launcher, homing launcher, the arc and furnace guns and a second Gatling and pistol lie in eight crates at x -155 to -164, z 38 to 53, about 60 m BEHIND the start: `src/12paa_home.js` line 55 moves them into the street, then `src/05s_hud.js` (the `loadTick` wrap) stretches the places by 1.7. The shotgun and the uzi lie nowhere. Enemies counted in `golems` drop a gun 12 times in 100 (`gbKills`); not checked whether the street's enemies count there. The sack holds gadgets, no guns. So do NOT delete the crates before the guns have another place.
+2. Speed: start 114 draws / 148,000 triangles, goal 100 / 90,000. Next: empty effect pools (26 draws, a pool with nothing alive should not draw), screen passes (16), guns in hands (12). Nothing begun.
+3. My big present (`present()` in `ends.js`, place `E.gift` in `close()`) is the red thing in the middle of the road at x 110, z 45: move it to the side.
+4. The sleigh stands half on the road at x -108, z -4. In the home world `spots.sleigh` is not read (12ph only looks at `PLC.cur`); `jvPark` picks a free spot near him. The drive of lot 0 or 10 (x -106, z about -9 or 9) would fit; not tried, look for a parked car first.
+5. Stocky bodies have no light copy. The drive of some lots cuts over the kerb with a hard edge.
+6. Nothing here was checked on a phone.
+
+**What I would do first:** measure on his phone with build 391 or later, then the effect pools, then the guns.
