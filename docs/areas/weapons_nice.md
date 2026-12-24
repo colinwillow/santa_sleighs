@@ -190,3 +190,5 @@ Cost with only the pistol in hand: none of the other guns is drawn, lit or shows
 
 Sound, second pass: the war sleigh's turrets shot in his name, so his own hit marker rang up to 15 times while he stood still (their rounds are tagged `tur` now: same damage, no marker); all robot voices off (`ROBOTSND.mute`);
 a held house's knock carries 30 m, not 60. The log tool counts sounds STARTED and their loudness, nobody has listened. There is no wind sound in the game.
+
+A gun nobody holds is not in the scene (`niceInScene` in 09w: setting `root.visible` adds / removes root and view; the view is compiled when it is made). Pistol in hand, headless: 3142 -> 1768 objects, lookRender 6.15 -> 5.64 ms, matrices 1.88 -> 1.40 ms a frame.
