@@ -44,5 +44,6 @@ export function room(P, o = {}) {
   const acts = Object.assign({}, ...all.map(a => a.acts)); acts.front = { time: 1, move(k, p) { for (const n of ['front', 'door', 'drifts']) if (p[n]) p[n].visible = k < .5; } };
   // From the street the windows show the painted warm room (parts 'guests'); the real one appears the moment a door moves, or with act inside. The game sets inside when he is through the door
   const OUTER = new Set(['base', 'front', 'back', 'endR', 'endL', 'door', 'backdoor', 'roof', 'drifts', 'sign', 'guests']), whole = o.out !== 0; if (whole) acts.inside = { time: .1, move() {} };
-  return { acts, step(dt, t, p, st) { for (const a of all) a.step?.(dt, t, p, st); if (!whole) return; const on = ['open', 'back', 'inside', 'lift', 'front'].some(k => st[k]?.k > 0); if (p.guests.visible === on) { p.guests.visible = !on; for (const n in p) if (!OUTER.has(n) && !/^puff/.test(n)) p[n].visible = on; if (on) for (const a of all) for (const k in a.acts) if (k !== 'lift') a.acts[k].move?.(st[k]?.k || 0, p, t); } } };
+  let was = null;
+  return { acts, step(dt, t, p, st) { for (const a of all) a.step?.(dt, t, p, st); if (!whole) return; const on = ['open', 'back', 'inside', 'lift', 'front'].some(k => st[k]?.k > 0); if (was !== on) { was = on; p.guests.visible = !on; for (const n in p) if (!OUTER.has(n) && !/^puff/.test(n)) p[n].visible = on; if (on) for (const a of all) for (const k in a.acts) if (k !== 'lift') a.acts[k].move?.(st[k]?.k || 0, p, t); } } };
 }
