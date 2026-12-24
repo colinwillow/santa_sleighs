@@ -19,3 +19,10 @@ So: the sign of logo_1_motel, the company of logo_2_shop, the place of logo_3_si
 - Sound: a recorded neon buzz and flicker only, never procedural, after the first tap. If no good one is found, leave it silent and say so.
 - Santa will probably be redesigned: his part must work with another model.
 - Order: 1 and 2 first, then a sheet; then 3 and 4; then 5; then 6. Each one a small push.
+
+## Where it stands (Dec 24): steps 1 to 4 are in, shipped unverified (not tried on a phone)
+Sheets: `images/feedback/push/title/sheet_1.jpg` (sign), `sheet_2.jpg` (the shot). All in `pieces/corner/title/`:
+- `sign.js` the sign; `WORDS` at the top holds the three words. `letters.js` bends any A to Z word into tubes. `neon.js` glass and painted glow. `plates.py` the painted enamel.
+- `gag.js` the failing tube and THE SWITCH (`NAUGHTY`); `?clean=1` shows the version with the G. `company.js` Santa's slump, the snowman's eyes, milk, shovel. `index.js` light on the street, camera (`VIEW`).
+- Pictures: `node pieces/corner/title/shot.mjs out.png W H DPR "js"`; `TITLE.letter('SHIFT', 3, 0)` puts one letter out, `TITLE.joke.now()` starts the gag.
+- For step 5: his thumbs are ignored while `TITLE.on`, and `S.rear` (the houses behind the camera) is taken out of the scene; both have to come back when the game starts.

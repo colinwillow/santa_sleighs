@@ -7,6 +7,9 @@ const cyl = (r, r2, h, seg = 12) => new T.CylinderGeometry(r2, r, h, seg), V2 = 
 const arc = (cx, cy, r, a0, a1, n = 8, ry = r) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx + Math.cos(a) * r, cy + Math.sin(a) * ry]; });
 
 // the tired inflatable snowman; stands on its own so it can sway. Origin at its foot, looking along +z
+const HEAD = [-.08, 3.1, .02], onHead = B => (az, el, f, up = .012) => { az += .26; B.push(...HEAD, az, -el); const k = 1 / Math.sqrt((Math.sin(az) * Math.cos(el) / .78) ** 2 + (Math.sin(el) / .96) ** 2 + (Math.cos(az) * Math.cos(el) / .78) ** 2); B.push(0, 0, k + up); f(); B.pop(); B.pop(); };
+// his eyes. With `ball` the pupils are left out and ball(matrix, w) is told where they belong (the title screen lets them slide)
+export function eyes(B, ball, up = .03) { const on = onHead(B); for (const [az, w] of [[-.3, .19], [.42, .17]]) on(az, .16, () => { const lid = [[-w, .02, 0], ...arc(0, .02, w, Math.PI, Math.PI * 2, 10, w * .92).map(p => [...p, 0])]; B.poly(lid, { c: 0xe6dcc0, e: .6, ink: 0 }); B.path([...lid, lid[0]], .02, INK, .001); if (ball) ball(B.m.clone(), w); else B.poly(arc(.01, .02, w * .45, Math.PI, Math.PI * 2, 8, w * .62).map(p => [...p, .004]), { c: 0x10120d, e: 1, ink: 0 }); B.seg([-w * 1.25, .045, .006], [w * 1.2, .015, .006], .035); }, up); }
 export function snowman(B) {
   const wht = { c: 0xcdbf9d, t: 'cloth', hull: 1, ink: 0, ang: 60 }, red = { c: 0xa94331, t: 'cloth', hull: 1, ink: 0 };
   const egg = (x, y, z, rx, ry, rz, o, sy = 16) => { const g = new T.SphereGeometry(1, 26, sy); g.scale(rx, ry, rz); g.translate(x, y, z); return B.add(g, { keepUV: [6.28 * rx, 3.14 * ry], ...o }); };
@@ -22,8 +25,7 @@ export function snowman(B) {
     for (let j = 0; j < ring.length - 1; j++) for (let i = 0; i < seg; i++) { const p = j * (seg + 1) + i, q = p + seg + 1; idx.push(p, q, p + 1, p + 1, q, q + 1); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); g.setIndex(idx); g.computeVertexNormals(); B.add(g, { ...red, rim: 1 }); }
   B.path([[-.5, .5, .3], [-.38, .34, .52], [-.34, .2, .66]], .018); B.path([[-.62, .46, .24], [-.56, .3, .4]], .014); B.path([[-.2, .72, .44], [-.12, .5, .64], [-.02, .3, .74]], .016); B.path([[-.5, .86, .28], [-.3, .8, .4], [-.1, .7, .48]], .014); B.path([[-.86, .74, .2], [-.8, .6, .24], [-.7, .52, .24]], .014); egg(-1.12, .0, .52, .24, .25, .25, { ...wht, t: 'cloth' }, 10); B.pop();
   // the face, laid on the skin of the head
-  const on = (az, el, f, up = .012) => { az += .26; B.push(...H, az, -el); const k = 1 / Math.sqrt((Math.sin(az) * Math.cos(el) / .78) ** 2 + (Math.sin(el) / .96) ** 2 + (Math.cos(az) * Math.cos(el) / .78) ** 2); B.push(0, 0, k + up); f(); B.pop(); B.pop(); };
-  for (const [az, w] of [[-.3, .19], [.42, .17]]) on(az, .16, () => { const lid = [[-w, .02, 0], ...arc(0, .02, w, Math.PI, Math.PI * 2, 10, w * .92).map(p => [...p, 0])]; B.poly(lid, { c: 0xe6dcc0, e: .6, ink: 0 }); B.path([...lid, lid[0]], .02, INK, .001); B.poly(arc(.01, .02, w * .45, Math.PI, Math.PI * 2, 8, w * .62).map(p => [...p, .004]), { c: 0x10120d, e: 1, ink: 0 }); B.seg([-w * 1.25, .045, .006], [w * 1.2, .015, .006], .035); }, .03);
+  const on = onHead(B); eyes(B);
   on(.17, -.08, () => { B.push(0, 0, -.05, .55, .05); const g = new T.ConeGeometry(.11, .55, 10); g.rotateX(Math.PI / 2); g.translate(0, 0, .26); B.add(g, { c: 0xb5512f, t: 'cloth', hull: 1, ink: 0 }); B.pop(); });
   { const p = []; for (let i = 0; i <= 6; i++) { const az = -.12 + i * .1; on(az, -.36, () => p.push(new T.Vector3(0, 0, 0).applyMatrix4(B.m).toArray()), .02); } B.path(p, .028, INK, .002); }
   // buttons, patches, seams

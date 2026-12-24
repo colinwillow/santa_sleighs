@@ -21,5 +21,5 @@ export async function street(r) {
   scene.add(...life()); const sky = new T.Mesh(new T.SphereGeometry(10, 24, 12), M.sky); sky.frustumCulled = false; sky.userData.noShadow = 1; sky.renderOrder = 3; scene.add(sky);
   const rear = new T.Group(), far = new T.Group();  near.add(...N.meshes(M)); scene.add(near); rear.add(...K.meshes(M)); far.add(...Z.meshes(M)); scene.add(...B.meshes(M), rear, far); const G = new Build(), man = new T.Group(); snowman(G); man.add(...G.meshes(M)); man.position.set(-5.02, .32, -11.1); man.rotation.set(0, .46, -.02); man.scale.set(1.04, .88, 1.04); scene.add(man); scene.updateMatrixWorld(true); bakeShadow(r, scene);
   edges(); groundMap(); solids.push({ x: -5.02, z: -11.1, r: 1.3, y0: 0, y1: 3.8, n: 'snowman' });
-  return { solids, ground: height, scene, cnt, rear, far, near, update(t) { U.uT.value = t; man.rotation.z = -.02 + Math.sin(t * .9) * .018 + Math.sin(t * 2.1) * .006; man.rotation.x = Math.sin(t * .7 + 1) * .014; } };
+  return { man, solids, ground: height, scene, cnt, rear, far, near, update(t) { U.uT.value = t; man.rotation.z = -.02 + Math.sin(t * .9) * .018 + Math.sin(t * 2.1) * .006; man.rotation.x = Math.sin(t * .7 + 1) * .014; } };
 }
