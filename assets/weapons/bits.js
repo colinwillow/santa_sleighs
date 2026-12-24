@@ -31,7 +31,7 @@ export function bow(B, s, o = {}, tails = true) {
   return ball(B, 0, 0, .08 * s, .2 * s, { ...q, ink: 0, gloss: 0 }, 8, 6, [1, 1.1, .8]);
 }
 // wind-up key: shaft from the origin along +z, the two eyes beyond it. s = its length
-export function key(B, s, o = {}) { const q = { c: C.brass, ...o }; rod(B, 0, 0, 0, s * .55, s * .07, q, 8); for (const k of [-1, 1]) { B.push(0, 0, 0, Math.PI / 2 * 0, Math.PI / 2 * 0); B.pop(); const g = new T.TorusGeometry(s * .2, s * .075, 6, 12); g.rotateY(Math.PI / 2 * 0); g.rotateX(Math.PI / 2); g.translate(k * s * .24, 0, s * .72); B.add(g, { hull: 1, ink: 0, gloss: .7, ...q }); } return B; }
+export function key(B, s, o = {}) { const q = { c: C.brass, ...o }; rod(B, 0, 0, 0, s * .55, s * .07, q, 7); for (const k of [-1, 1]) { const g = new T.TorusGeometry(s * .2, s * .075, 4, 10); g.rotateX(Math.PI / 2); g.translate(k * s * .24, 0, s * .72); B.add(g, { hull: 1, ink: 0, gloss: .7, ...q }); } return B; }
 export function gear(B, x, y, z, r, th, n, o = {}) { const p = []; for (let i = 0; i < n * 4; i++) { const a = i / (n * 4) * 6.2832, q = i % 4 < 2 ? r : r * .8; p.push([x + Math.cos(a) * q, y + Math.sin(a) * q]); } return B.prism(p, z, z + th, { c: C.brass, hull: 0, ink: .004, ang: 40, ...o }); }
 export const bolts = (B, pts, r, o = {}) => { for (const p of pts) ball(B, ...p, r, { c: C.brass, hull: 0, gloss: 1, ...o }, 5, 3); return B; };
 // movement. c01 clamps; part of a move: at(k, from, to) runs 0..1 inside it

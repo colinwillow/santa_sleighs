@@ -1,16 +1,23 @@
-// Street things. The dumpster is the example for how an asset is written.
-const rust = { c: 0x5d6b5a, t: 'metal', ink: .014 };
+// Street things. Surfaces: draw.py makes plates.webp, places in it are in bits.js.
+import { dumpster, bin } from './trash.js';
+import { booth } from './phone.js';
+import { bench, shelter, drum, manhole } from './seats.js';
+import { lamp, pole, sign } from './poles.js';
+import { hydrant, mailbox, newsbox, meter } from './post.js';
+const like = (a, id, name, opt) => ({ ...a, id, name, opt });
 export default {
-  title: 'Street',
+  title: 'Street', plates: 'plates.webp',
   items: [
-    { id: 'dumpster', name: 'Dumpster', tags: ['street', 'opens', 'search'], size: [2, 1.4, 1.2],
-      build(P) {
-        const B = P.part('body', { mat: 'metal', hp: 60 });
-        B.box(-1, 1, .16, .2, -.55, .55, rust); B.box(-1, 1, .2, 1.1, -.55, -.5, rust); B.box(-1, 1, .2, 1.0, .5, .55, rust); for (const s of [-1, 1]) { B.box(s * 1, s * .95, .2, 1.05, -.55, .55, rust); B.box(s * 1.0, s * 1.09, .62, .74, -.4, .4, { ...rust, c: 0x4a5648 }); for (const z of [-.42, .42]) B.box(s * .8 - .06, s * .8 + .06, 0, .16, z - .06, z + .06, { c: 0x23261f }); }
-        B.rbox(-.8, -.1, .5, .95, -.4, .1, .1, { c: 0x2c3530, t: 'cloth', hull: 1, ink: 0 }); B.rbox(-.1, .7, .45, .9, -.3, .4, .12, { c: 0x3a352a, t: 'cloth', hull: 1, ink: 0 });
-        for (const [n, x] of [['lidL', -.5], ['lidR', .5]]) { const L = P.part(n, { at: [x, 1.1, -.53], mat: 'metal', hp: 20 }); L.box(-.49, .49, 0, .05, 0, 1.1, { ...rust, c: 0x3f4a40 }); L.cap([-.42, .05, .5], [.42, .05, .5], .8, .1); }
-        P.box(-1, 1, 0, 1.1, -.55, .55); P.spot('search', [0, .9, .9]);
-        return { acts: { open: { time: .7, move(k, p) { const e = 1 - (1 - k) ** 3, b = Math.sin(k * 9) * (1 - k) * .12; p.lidL.rotation.x = -(e * 1.9 + b); p.lidR.rotation.x = -(Math.max(0, e * 1.25 - .25) * 1.9); } } } };
-      } },
+    dumpster, like(dumpster, 'dumpster_shut', 'Dumpster, shut', { shut: 1, tidy: 1 }), like(dumpster, 'dumpster_green', 'Dumpster, green', { c: 0x6f9a86 }),
+    bin, like(bin, 'bin_open', 'Bin without belt', { chain: false, bent: 2 }), like(bin, 'bin_tipped', 'Bin, tipped over', { tipped: 1 }), like(bin, 'bin_far', 'Bin, for far away', { far: 1 }),
+    booth, like(booth, 'booth_dead', 'Phone booth, dark', { dead: 1, open: 1 }),
+    hydrant, like(hydrant, 'hydrant_bare', 'Hydrant, bare', { hat: false }),
+    mailbox, newsbox, meter, like(meter, 'meter_two', 'Parking meter, double', { two: 1, lean: -.09 }),
+    lamp, like(lamp, 'lamp_two', 'Street lamp, two arms', { two: 1, lean: -.05, h: 4.3 }), like(lamp, 'lamp_ill', 'Street lamp, on its last leg', { ill: 1, lean: .24, h: 3.5 }), like(lamp, 'lamp_far', 'Street lamp, for far away', { far: 1 }),
+    pole, like(pole, 'pole_lamp', 'Telephone pole with lamp', { lamp: 1, cans: 2, arms: 3, lean: -.07, h: 6.6 }), like(pole, 'pole_plain', 'Telephone pole, plain', { cans: 0, box: false, arms: 1, lean: .1, h: 5.2, seed: 9 }), like(pole, 'pole_far', 'Telephone pole, for far away', { far: 1, lamp: 1 }),
+    sign, like(sign, 'sign_chance', 'Street sign, Last Chance', { plates: ['s2', 's3'], lean: -.08 }), like(sign, 'sign_sleigh', 'No sleighs', { plates: ['nosleigh'], lean: -.05 }), like(sign, 'sign_slow', 'Slow: slippery old man', { plates: ['slow'], lean: .09 }), like(sign, 'sign_tow', 'No parking', { plates: ['tow'], h: 2.2, lean: .04 }), like(sign, 'sign_bus', 'Bus stop sign', { plates: ['bus'], lean: -.03 }),
+    bench, like(bench, 'bench_broken', 'Bench, broken', { broken: 1 }), like(bench, 'bench_red', 'Bench, short and red', { w: 1.3, c: 0x9a4a38 }), like(bench, 'bench_far', 'Bench, for far away', { far: 1 }),
+    shelter, like(shelter, 'shelter_broken', 'Bus shelter, dark and broken', { dead: 1, broken: 1 }),
+    drum, like(drum, 'drum_table', 'Cable drum as a table', { lying: 1, empty: 1 }), manhole, like(manhole, 'manhole_calm', 'Manhole, frozen', { calm: 1, frozen: 1 }),
   ],
 };

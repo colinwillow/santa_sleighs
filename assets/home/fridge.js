@@ -13,6 +13,7 @@ export function fridge(P, opt = {}) {
   B.quad([-x1, y0, z0], [x1, y0, z0], [x1, y1, z0], [-x1, y1, z0], { ...L, c: 0xe2a945 }); B.quad([-x1, y0, zf], [-x1, y0, z0], [-x1, y1, z0], [-x1, y1, zf], { ...L, c: 0xc99238 }); B.quad([x1, y0, z0], [x1, y0, zf], [x1, y1, zf], [x1, y1, z0], { ...L, c: 0xb9832f }); B.quad([-x1, y0 + .004, zf], [x1, y0 + .004, zf], [x1, y0 + .004, z0], [-x1, y0 + .004, z0], { ...L, c: 0xd8b468 }); B.quad([-x1, y1, z0], [x1, y1, z0], [x1, y1, zf], [-x1, y1, zf], { ...L, c: 0x9a6c2a });
   B.box(-.14, .14, y1 - .045, y1 - .01, -.1, .1, { c: 0xfff3c4, e: 1, ink: .008 });
   for (const y of [.68, 1.04]) { B.box(-x1, x1, y - .012, y, z0, .2, { c: 0xcfc49a, e: .5, ink: .009 }); }
+  const keep = B.hull.p.length; // from afar the food needs no outline
   // food, lit by the same bulb
   const F = B.add.bind(B); B.add = (g, o = {}) => F(g, { ...o, e: Math.max(o.e || 0, .42) });
   jar(B, -.24, 1.04, .03, .068, .2, 0x8c2f28); jar(B, -.08, 1.04, .06, .07, .21, 0x6f7434); jar(B, .07, 1.04, -.06, .066, .23, 0x7d7a35, K.must);
@@ -22,6 +23,7 @@ export function fridge(P, opt = {}) {
   lathe(B.push(.19, y0, .05), [[0, .005], [.06, .005], [.075, .03], [.13, .09], [.12, .092], [0, .07]], { c: 0xd8d2b2, gloss: 1 }, 11); for (const [x, y, z] of [[-.06, .1, .03], [.02, .1, .06], [.07, .1, 0], [0, .1, -.05], [.02, .155, .01]]) ball(B, x, y, z, .043, { c: 0xa83a2c, gloss: 1 }, 8); B.pop();
   soft(B, -.05, .06, y0, y0 + .15, -.02, .1, .02, { c: 0xc9a878, t: 'cloth', n: [2, 2, 2] }); B.seg([-.05, y0 + .12, .102], [.06, y0 + .12, .102], .008);
   soft(B, -.3, -.1, y0, y0 + .1, -.26, -.12, .03, { c: 0x6f8a52, t: 'cloth', n: [2, 2, 2] }); delete B.add;
+  if (opt.light) { B.hull.p.length = Math.min(B.hull.p.length, keep); B.hull.n.length = B.hull.p.length / 3 * 4; }
   // something at the very back looks out
   for (const x of [-.235, -.195]) { ball(B, x, .79, -.27, .016, { c: 0xf6efce, e: 1 }, 7); ball(B, x + .003, .788, -.257, .007, { c: INK, e: 1, hull: 0 }, 5); }
   // rust
@@ -35,7 +37,7 @@ export function fridge(P, opt = {}) {
   D.prism(rrect(X(.08), -.08, d0 + .08, d1 - .08, [.04, .04, .1, .1], 2), -.04, -.01, { c: 0xd6cba6, ink: .008 });
   for (const [y, h] of [[.4, .1], [.78, .09], [1.18, .07]]) { D.box(X(.1), -.1, y, y + .012, -.14, -.03, { c: 0xc3b88f, ink: .008 }); D.box(X(.1), -.1, y, y + h, -.15, -.138, { c: 0xd9cfab, ink: .009 }); for (const x of [X(.1), -.112]) D.box(x, x + .012, y, y + h, -.14, -.03, { c: 0xc3b88f, ink: .008 }); }
   for (let i = 0; i < 6; i++) ball(D, X(.16 + i * .092), 1.25, -.085, .036, { c: i === 3 ? 0xe4d6b4 : 0xb98256, sc: [1, 1.2, 1], hull: 0 }, 8);
-  bottle(D, X(.2), .79, -.085, .034, .24, 0xc4932f); bottle(D, X(.3), .79, -.085, .032, .22, 0x7e2c22, K.creamD); jar(D, X(.45), .79, -.085, .042, .13, 0xc9a24a, K.creamD); bottle(D, X(.2), .41, -.085, .034, .27, 0x8c2f24); bottle(D, X(.31), .41, -.085, .034, .26, 0x8c2f24, K.cream); jar(D, X(.5), .41, -.085, .045, .16, 0x5d6d38, K.red);
+  if (!opt.light) { bottle(D, X(.2), .79, -.085, .034, .24, 0xc4932f); bottle(D, X(.3), .79, -.085, .032, .22, 0x7e2c22, K.creamD); jar(D, X(.45), .79, -.085, .042, .13, 0xc9a24a, K.creamD); bottle(D, X(.2), .41, -.085, .034, .27, 0x8c2f24); bottle(D, X(.31), .41, -.085, .034, .26, 0x8c2f24, K.cream); jar(D, X(.5), .41, -.085, .045, .16, 0x5d6d38, K.red); } else { bottle(D, X(.3), .79, -.085, .032, .22, 0x7e2c22, K.creamD); bottle(D, X(.2), .41, -.085, .034, .27, 0x8c2f24); }
   // handle, hinges, badge plate, the notes on the front
   const ch = { c: K.chrome, t: 'metal', gloss: 1 }; D.box(X(.055), X(.105), .92, 1.0, .08, .11, { ...ch, ink: .006 }); D.box(X(.055), X(.105), 1.22, 1.3, .08, .11, { ...ch, ink: .006 }); D.pipe([[X(.08), .9, .12], [X(.08), .94, .135], [X(.08), 1.28, .135], [X(.08), 1.33, .12]], .018, { ...ch, ink: 0 }, 6);
   for (const y of [.42, 1.38]) D.box(-.05, .012, y, y + .09, .03, .1, { ...ch, ink: .007 }); D.box(X(.3), X(.5), 1.42, 1.455, .08, .096, { ...ch, ink: .006 });
