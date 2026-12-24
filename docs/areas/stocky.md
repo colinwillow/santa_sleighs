@@ -67,3 +67,12 @@ Same command, no weight change. Red: 1.6 cm at worst left in any clip, nothing t
 - His hat chain (`hat_01`) works unchanged on the new body: up to 70 degrees on a jump, settled in about half a second.
 - Weak: only the player's own character swings, not friends' or bots' copies. Brown elf: a few locks go into the present on her back in a run stop (not compared with before).
 - Sheets, one picture every .05 s: `life_santa.jpg` (off / on), `life_elves.jpg`.
+
+## Dec 24: BACK TO BUILD 228 (Colin on his phone: "he runs weird", "him shooting, everything looks kind of messed up", "it looked better as the Cyanide port")
+The round body is OFF for Santa and both elves (`santa.stocky2` = '1' or Perf STOCKY BODY brings it back for a look; an old saved `santa.stocky` no longer counts). His old body, clips and gun stances are the default again.
+Compared from the play camera, today / build 228 / Cyanide: `images/feedback/push/stocky/moves_compare1.jpg` (run, run + shoot, stand + shoot), `moves_compare2.jpg` (turn, stop, jump).
+- **The gun stance was the worst of it.** Judged from the front and the side it looked fine; the player sees him from behind: hips 22 cm lower, chest turned so far that one bare shoulder filled the view, hat slumped, present hung at the hip, and that crouch pasted onto running legs (chest lean 17 degrees against 9). Next time: judge every pose from the play camera first.
+- **Every jump with a folded long gun was a slow float on jet flames, gun up.** `09w_nice` niceFold held `fireCd` up while the gun was folded, so the game thought he was shooting. Now only while the trigger is held; the furnace had the same while overheated. All 12 guns: 0.77 s in the air, no false hang.
+- **The present leaned sideways** when he faced east or west (rotation order, there since 228; the new street runs east-west).
+- Not worse than 228, so left alone: leg clips, stride and speed (same numbers). His planted foot slides at 3.9 m/s at a 6.8 m/s run, in 228 too: short legs on a long stride. A shorter stride fixes the slide and makes the steps quicker; try it only with Colin watching.
+- 8 / 30 / 60 fps: body numbers the same at all three. At 8 fps the whole game runs at 40 % speed (6.9 m/s becomes 2.7: a frame counts for at most 1/20 s), in 228 and Cyanide too. A low frame rate alone makes him run in slow motion.
