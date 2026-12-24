@@ -53,3 +53,16 @@ A heap is one height map, so boards pass through each other in it. Flying pieces
 
 ## Next
 The trailer smothered in decorations, the crooked tower house.
+
+## In the live game (`src/12nb_newhouses.js`, right after `12n_fracture`)
+OPTIONS > NEW HOUSES (`santa.newhouses`, on by default, a change counts from the next start). Main game only.
+- **What is where**: `NHS.lots` (house, side of the street, metres south of the spawn). `house_ginger` stands left of the street, 20 m down, in view from the first second. The town's generator
+  leaves those lots empty on every phone (`megaEmit` wrap), and 12n's own street houses that would stand there are not built. The red and the dark house run on the same code; they still need lots of their own.
+- **12n does the breaking**: explode, bulletHit, slam, slide, melee, solids, co-op events. The part wraps its functions (`frxHouse`, `frxMat`, `frxPoses`, `frxShot`, `frxBlast`, `frxImpact`, `frxLevels` ...) and
+  touches only houses with `H.nh`; the older houses are as they were.
+- **Its own**: the painted sheet + toon material with the baked lamplight; index lists with only the chunks still there; a version without small parts past 46 m; a jolt through the wall on every hit;
+  the door gives way to whoever walks into it (players and bots); the sleigh ploughs through (above 20 m/s it also crashes, as anywhere).
+- **Everybody sees the same house**: the hits travel as 12n's `fr` event with the same random numbers on each phone, and 1.5 s after a change the list of missing big chunks goes round (`nh`), also to whoever joins late.
+- **Tuning**: `NHS.bite` (how far blasts reach into these houses), `frxLevels` wrap (when a storey gives up), `NHS.far`.
+- **Test**: `node tools/houses_game.mjs out=DIR rapier=DIR [house=...] [parts=weapons,door,sleigh,fall,net] [stay] [off]` runs the real game headless and prints what every weapon took off the house.
+  Nothing is drawn while weapons are measured (the software renderer needs .4 s a frame).
