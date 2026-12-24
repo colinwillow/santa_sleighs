@@ -104,3 +104,7 @@ Present bomb, ornament cluster, wreath net, snowman kit: pieces in `pieces/sack/
 - **guard**: a bodyguard with an ice shield and a gold star over his hat (so he is not taken for an enemy), 25 s or 16 hits, stays by his owner, punches what comes near.
 Checked in the game headless: each one opens, hurts or holds, and goes away; pictures in `images/feedback/push/sack/ingame_4.webp` (last pictures: look PAINTED), models in `four_more.webp`.
 Not checked: a real phone, sound by ear, two phones, frame rate. Triangles HIGH 8.6k to 12.8k (over the 8k guide), LOW 2.5k to 4k (snowman over the 3k guide).
+
+## The bag float, live (src/12qd_bagfloat.js)
+Jump, keep jump held: once his rise slows and he is 1.1 m up, the bag fills over his head and carries him: 1.7 to 1.9 m/s down, steered with the stick, as long as the hold lasts. His left fist holds the bar (IK over the hanging clip), the right hand keeps the gun. It replaces the jet-feet hover on the same hold (wrap of `bootTick`); skates, jetpack, grapple, cracker and vehicles come first. Perf PLAYER & MOVES: BAG FLOAT (`santa.bagfloat`), default ON; OFF = the jet feet. Numbers in `BGF`, debug `JAX.bag`. Others online see the bag over him (event `bgf`).
+Checked in the game headless: slow fall, steering, letting go, landing, OFF. Picture: `images/feedback/push/sack/bag_float_live.webp`. Not checked: phone thumb hold, two phones, jumping off the sleigh, sound by ear.

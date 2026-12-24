@@ -434,13 +434,13 @@ function hiveJingle() { if (!AC) return; sfxSet('jingle', .75, .98, 1.02); sfxSe
    IMAGE: images/ui/banner_<word>.webp (transparent background), used when it exists, the text otherwise. BANNER.words lists every word the game shows. */
 const BANNER = { k: (() => { try { const v = parseFloat(localStorage.getItem('santa.bannerk')); return v >= .3 && v <= 1.5 ? v : .55; } catch (e) { return .55; } })(), img: {},
   words: ['DESTROYED', 'DOWN', 'DIRECT HIT', 'CRYSTAL', 'TREASURE', 'KO', 'READY', 'GO'],
-  msg: { 'WALKER BASE DESTROYED': ['WALKER BASE', 'DESTROYED'], 'FLYER BASE DOWN': ['FLYER BASE', 'DOWN'], 'POWER CRYSTAL': ['POWER', 'CRYSTAL'], 'DIRECT HIT': ['', 'DIRECT HIT'], 'TREASURE': ['', 'TREASURE'] } };
+  msg: { 'TOY FACTORY DESTROYED': ['TOY FACTORY', 'DESTROYED'], 'FLYER BASE DOWN': ['FLYER BASE', 'DOWN'], 'POWER CRYSTAL': ['POWER', 'CRYSTAL'], 'DIRECT HIT': ['', 'DIRECT HIT'], 'TREASURE': ['', 'TREASURE'] } };
 const bannerSlug = w => String(w).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
 function bannerImg(word) { const s = bannerSlug(word); if (!s) return null; if (BANNER.img[s] === undefined) { BANNER.img[s] = null; const im = new Image(); im.onload = () => { BANNER.img[s] = im.src; }; im.onerror = () => { BANNER.img[s] = false; }; im.src = './images/ui/banner_' + s + '.webp?v=' + BUILD; } return BANNER.img[s] || null; }
 setTimeout(() => { for (const w of BANNER.words) bannerImg(w); }, 0);
 setTimeout(() => { const row = document.querySelector('#perf .prow'); if (!row) return; const box = document.createElement('label'); Object.assign(box.style, { display: 'flex', alignItems: 'center', gap: '6px', color: '#cff', font: '800 10px system-ui, sans-serif' });
   const t = document.createElement('span'), i = document.createElement('input'); i.type = 'range'; i.min = 30; i.max = 150; i.step = 5; i.value = Math.round(BANNER.k * 100); const lbl = () => t.textContent = 'BANNER SIZE ' + i.value + '%'; lbl();
-  i.addEventListener('input', () => { BANNER.k = i.value / 100; lbl(); try { localStorage.setItem('santa.bannerk', BANNER.k); } catch (e) {} hiveToast('WALKER BASE DESTROYED', 'NO MORE WALKERS'); });
+  i.addEventListener('input', () => { BANNER.k = i.value / 100; lbl(); try { localStorage.setItem('santa.bannerk', BANNER.k); } catch (e) {} hiveToast('TOY FACTORY DESTROYED', 'IT MAKES NO MORE'); });
   box.append(t, i); row.appendChild(box); }, 0);
 function hiveToast(a, b) { if (/DESTROYED|BASE DOWN|CRYSTAL/.test(a) && typeof jigCue === 'function') jigCue(a); if (typeof hudPulse === 'function') hudPulse('big'); /* (785) a wave across the top HUD */ /* (769) a big kill: her VICTORY JIG (08 JIG) */ let el = HIVE.toastEl; if (!el) { el = HIVE.toastEl = document.createElement('div');
     el.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 15%);transform:translate(-50%,0) scale(.9);z-index:21;pointer-events:none;text-align:center;opacity:0;transition:opacity .25s,transform .25s;color:#9ffcf0;white-space:nowrap';
@@ -529,7 +529,7 @@ function hiveCoreBar(S) { let el = HIVE.coreEl; const cub = S.style === 'cubehiv
     el.style.top = Math.round(Math.max(y + 10, 12)) + 'px'; }
   const fb = S.style === 'flyerbase', nP = cub ? CHV.port.filter(o => o.st !== 'blown').length : 0, f = cub ? nP / CHV.port.length : fb ? S.thr.reduce((a, T) => a + Math.max(0, T.alive ? T.hp : 0), 0) / (HFB.hp * HFB.n) : S.coreHp / (S.coreMax || HIVE.coreHp);
   { const hx = (HIVE_COLORS[S.D.kind] || HIVE_COLORS.flyer).hex; const bar = el.firstElementChild.firstElementChild; bar.style.background = 'linear-gradient(90deg,' + hx + ',#fff)'; el.style.color = hx; el.style.textShadow = '0 0 6px ' + hx + ',0 1px 2px #000'; }
-  el.firstChild.textContent = cub ? (CHV.port.some(o => o.st === 'armour') ? 'SHOOT THE HATCHES  ' : CHV.port.some(o => o.st === 'open') ? 'GRENADE IN  ' : '') + 'PORTS ' + nP + ' / ' + CHV.port.length : fb ? 'THRUSTERS ' + S.thr.filter(T => T.alive).length + ' / ' + HFB.n : 'POWER CORE'; el.firstElementChild.firstElementChild.style.width = Math.max(0, f * 100) + '%';
+  el.firstChild.textContent = cub ? (CHV.port.some(o => o.st === 'armour') ? 'SHOOT THE HATCHES  ' : CHV.port.some(o => o.st === 'open') ? 'GRENADE IN  ' : '') + 'PORTS ' + nP + ' / ' + CHV.port.length : fb ? 'THRUSTERS ' + S.thr.filter(T => T.alive).length + ' / ' + HFB.n : S.style === 'walker' ? 'THE BOILER' : 'POWER CORE'; el.firstElementChild.firstElementChild.style.width = Math.max(0, f * 100) + '%';
   /* (799, his: "it says its thing for a second or two, then fades out, so it doesn't stay on so long"): shown when it appears or changes (a hit), held HCB.hold s, then fades;
      every hit brings it back. Perf HUD: BASE BAR FADE ON / OFF */
   { const now = performance.now() / 1000, key = S.D.id + ':' + Math.round(f * 1000) + ':' + (HIVE.coreBarS ? 1 : 0); if (HCB.key !== key) { HCB.key = key; HCB.t = now; }
@@ -679,7 +679,7 @@ function walkerBlow(S) { if (S.blown) return; S.blown = true; S.B.alive = false;
   for (let q = 0; q < 28; q++) spawnDebris(mid.x, mid.y + rand(0, 2), mid.z, rand(-8, 8), rand(3, 10), rand(-8, 8), q % 3 ? 0x2a2833 : 0x5b5866, rand(.2, .5), rand(3, 6), 10);
   for (let q = 0; q < 36; q++) spark(mid, new THREE.Vector3(rand(-9, 9), rand(0, 10), rand(-9, 9)), rand(.5, .9), rand(.4, .8), 8 + Math.floor(rand(0, 4)), q % 2 ? [2.6, 1.2, .4] : S.KV.rgb, { drag: 1.5, rise: -5 });
   flash.color.setHex(0xff8030); flash.position.copy(mid); flash.intensity = 120; shk('big', 1); haptic(70); sfxSet('crash', .7, .8, .9);
-  powerBurst(mid, HIVE.power.crystal); hiveToast('WALKER BASE DESTROYED', 'NO MORE WALKERS'); walkerWreck(S, false); S.fireT = 5;
+  powerBurst(mid, HIVE.power.crystal); hiveToast('TOY FACTORY DESTROYED', 'IT MAKES NO MORE'); walkerWreck(S, false); S.fireT = 5;
   setTimeout(() => { if (!S.M.loot && !S.cache && HIVE.live.includes(S)) walkerReveal(S, false); }, 900); } /* (build 8xx) the TREASURE: its false bottom gives way, after the after-blasts */
 function walkerWreck(S, quiet) { S.blown = true; S.B.alive = false; for (const w of S.walls) { if (w.userData.fmf != null) fmTint(w, [.16, .14, .18]); else w.material = HVM.wreck; } if (S.plinth && S.plinth.neon) S.plinth.neon.material = HVM.dead; for (const m of S.neon) m.visible = false; for (const l of S.lamps) l.material = HVM.dead; S.coreG.visible = false;
   if (quiet) { S.roof.visible = false; for (const m of S.doors) m.visible = false; if (!S.M.loot) walkerReveal(S, true); } for (const b of [S.doorCol, S.cols[S.cols.length - 1], S.cols[S.cols.length - 2]]) { const i = STATIC.indexOf(b); if (i >= 0) STATIC.splice(i, 1); } hiveCoreBar(S); }

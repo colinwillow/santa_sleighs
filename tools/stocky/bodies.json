@@ -218,5 +218,327 @@
     "fingers": {}
    }
   }
+ },
+ "elf_red": {
+  "file": "models/characters/elf_red.glb",
+  "out": "models/characters/elf_red_stocky.glb",
+  "weights": null,
+  "solve": {},
+  "keep": [
+   "walk",
+   "calm",
+   "fall",
+   "pose_rifle",
+   "pose_pistol",
+   "pose_rpg"
+  ],
+  "loop": [
+   "idle",
+   "idle2",
+   "jog",
+   "legs_f",
+   "legs_b",
+   "legs_l",
+   "legs_r",
+   "run_f",
+   "run_fl",
+   "run_fr",
+   "run_l",
+   "run_r",
+   "run_b",
+   "run_bl",
+   "run_br",
+   "p_idle",
+   "p_run",
+   "p_runb",
+   "p_strl",
+   "p_strr",
+   "float",
+   "float_back",
+   "float_belly",
+   "katana_idle"
+  ],
+  "clips": {},
+  "stand": [
+   "calm",
+   0
+  ],
+  "poses": [
+   "models/characters/elf_red_poses.glb",
+   "models/characters/elf_red_stocky_poses.glb"
+  ],
+  "holds": {
+   "pose_rifle": {
+    "bar": [
+     -0.93,
+     0.36,
+     0
+    ],
+    "box": [
+     [
+      -0.3,
+      -0.08,
+      -0.05
+     ],
+     [
+      1.0,
+      0.2,
+      0.05
+     ]
+    ],
+    "support": [
+     0.21,
+     0.01,
+     0
+    ],
+    "chest": -52,
+    "fist": [
+     -0.3,
+     1.02,
+     0.14
+    ],
+    "fingers": {
+     "Left": "grip"
+    },
+    "elbow": 0.06,
+    "loose": [
+     0.05,
+     0.06,
+     0.08
+    ]
+   },
+   "pose_rpg": {
+    "bar": [
+     -0.82,
+     0.57,
+     0
+    ],
+    "box": [
+     [
+      -0.38,
+      0.02,
+      -0.07
+     ],
+     [
+      0.45,
+      0.18,
+      0.07
+     ]
+    ],
+    "support": [
+     0.24,
+     0.04,
+     0.02
+    ],
+    "chest": -48,
+    "fist": [
+     -0.27,
+     1.13,
+     0.14
+    ],
+    "fingers": {
+     "Left": "grip"
+    },
+    "elbow": 0.09,
+    "loose": [
+     0.04,
+     0.06,
+     0.08
+    ],
+    "elbowk": 60
+   },
+   "pose_pistol": {
+    "bar": [
+     -0.9435,
+     0.3312,
+     0
+    ],
+    "box": [
+     [
+      -0.05,
+      -0.05,
+      -0.02
+     ],
+     [
+      0.24,
+      0.1,
+      0.02
+     ]
+    ],
+    "chest": -22,
+    "fist": [
+     -0.2,
+     1.12,
+     0.36
+    ],
+    "left": [
+     0.32,
+     0.82,
+     0.1
+    ],
+    "fingers": {}
+   }
+  }
+ },
+ "elf_brown": {
+  "file": "models/characters/elf_brown.glb",
+  "out": "models/characters/elf_brown_stocky.glb",
+  "weights": null,
+  "solve": {},
+  "keep": [
+   "walk",
+   "calm",
+   "fall",
+   "pose_rifle",
+   "pose_pistol",
+   "pose_rpg"
+  ],
+  "loop": [
+   "idle",
+   "idle2",
+   "jog",
+   "legs_f",
+   "legs_b",
+   "legs_l",
+   "legs_r",
+   "run_f",
+   "run_fl",
+   "run_fr",
+   "run_l",
+   "run_r",
+   "run_b",
+   "run_bl",
+   "run_br",
+   "p_idle",
+   "p_run",
+   "p_runb",
+   "p_strl",
+   "p_strr",
+   "float",
+   "float_back",
+   "float_belly",
+   "katana_idle"
+  ],
+  "clips": {},
+  "stand": [
+   "calm",
+   0
+  ],
+  "poses": [
+   "models/characters/elf_brown_poses.glb",
+   "models/characters/elf_brown_stocky_poses.glb"
+  ],
+  "holds": {
+   "pose_rifle": {
+    "bar": [
+     -0.93,
+     0.36,
+     0
+    ],
+    "box": [
+     [
+      -0.3,
+      -0.08,
+      -0.05
+     ],
+     [
+      1.0,
+      0.2,
+      0.05
+     ]
+    ],
+    "support": [
+     0.21,
+     0.01,
+     0
+    ],
+    "chest": -58,
+    "fist": [
+     -0.32,
+     0.84,
+     0.1
+    ],
+    "fingers": {
+     "Left": "grip"
+    },
+    "elbow": 0.06,
+    "loose": [
+     0.05,
+     0.06,
+     0.08
+    ]
+   },
+   "pose_rpg": {
+    "bar": [
+     -0.82,
+     0.57,
+     0
+    ],
+    "box": [
+     [
+      -0.38,
+      0.02,
+      -0.06
+     ],
+     [
+      0.45,
+      0.16,
+      0.06
+     ]
+    ],
+    "support": [
+     0.24,
+     0.04,
+     0.02
+    ],
+    "chest": -60,
+    "fist": [
+     -0.34,
+     0.86,
+     0.1
+    ],
+    "fingers": {
+     "Left": "grip"
+    },
+    "elbow": 0.09,
+    "loose": [
+     0.04,
+     0.06,
+     0.08
+    ],
+    "elbowk": 60
+   },
+   "pose_pistol": {
+    "bar": [
+     -0.9435,
+     0.3312,
+     0
+    ],
+    "box": [
+     [
+      -0.05,
+      -0.05,
+      -0.02
+     ],
+     [
+      0.24,
+      0.1,
+      0.02
+     ]
+    ],
+    "chest": -22,
+    "fist": [
+     -0.22,
+     0.98,
+     0.28
+    ],
+    "left": [
+     0.32,
+     0.74,
+     0.08
+    ],
+    "fingers": {}
+   }
+  }
  }
 }
