@@ -9,12 +9,16 @@
 //  - CREAMY's numbers for the grade and the lights (hemi sky / ground, the warm sun, the cool fill, the aerial blue).
 import * as THREE from 'three';
 
-export const KL = { msaaLow: true, bloomDiv: 2, /* (heat pass) the bloom chain's resolution: 2 = half (as before), 4 = quarter (1/16 the pixels; the blur step scales so the glow keeps its size) */
+export const KL = { lite: true, /* the lean full-screen passes; false = as they were (A/B) */ near: true, /* solid things near first */ msaaLow: true, bloomDiv: 2, /* (heat pass) the bloom chain's resolution: 2 = half (as before), 4 = quarter (1/16 the pixels; the blur step scales so the glow keeps its size) */
   // CREAMY (korajin): bloomK .32 / bloomT 1.05, vig .5, sat 1.18, warm (1.035, 1, .965), ACES at exposure 1, sharpen .28
   bloomK: .42, bloomT: 1.0, vig: .5, sat: 1.18, warm: new THREE.Vector3(1.035, 1.0, .965), sharpen: .28, exposure: 1.0,
   shade: { sky: 0xb4cbff, gnd: 0x7d8aa0, sun: 0xffdcae, fill: 0x9fc0ff }, fogCol: 0xbcd4ec,
   on: true, aa: 'FXAA', // (build 100) AA: OFF / FXAA / MSAA (4x multisampled scene target, WebGL2) / MSAA+FXAA
 };
+
+/* A LIGHT THAT GIVES NOTHING HERE COSTS NOTHING (Dec 24): three works out every light for every pixel, also the ones at 0 (the three of the title stage, the flash) and lamps out of
+   reach. One compare each instead; the light COUNT stays the same, so nothing is compiled anew. Same picture */
+{ const C = THREE.ShaderChunk, a = 'RE_Direct( directLight,'; C.lights_fragment_begin = C.lights_fragment_begin.split(a).join('if ( directLight.color.r + directLight.color.g + directLight.color.b > 1e-5 ) ' + a); }
 
 // ---------------------------------------------------------------- the material patches (one chained onBeforeCompile)
 export const LSU = { uLsOn: { value: 1 }, uLsK: { value: .42 }, uLsWrap: { value: .6 }, uLsRough: { value: .85 }, uLsRimK: { value: 0 },
@@ -113,9 +117,12 @@ function postQuad(R) {
   const m = new THREE.ShaderMaterial({
     uniforms: { tD: { value: null }, tB: { value: null }, uPx: { value: new THREE.Vector2() }, uFx: { value: 1 }, uSh: { value: 0 }, uBk: { value: 0 }, uVig: { value: 0 },
       uAsp: { value: 1 }, uWarm: { value: new THREE.Vector3(1, 1, 1) }, uSat: { value: 1 }, uExp: { value: 1 }, uWp: { value: new THREE.Vector4(.5, .5, 0, 0) },
-      uWn: { value: 0 }, uCG: { value: 0 }, uCon: { value: 1 }, uCSat: { value: 1 }, uCVig: { value: 0 }, uCMul: { value: new THREE.Vector3(1, 1, 1) }, uLGG: { value: new THREE.Vector3(0, 1, 1) }, uTM: { value: 4 }, uTE: { value: 1 }, tZ: { value: null }, tZw: { value: null }, tFx: { value: null }, uFxM: { value: 0 }, uInk: { value: 0 }, uInkB: { value: 1 }, uNF: { value: new THREE.Vector2(.1, 700) }, uPN: { value: 0 }, uDith: { value: 1 }, uDS: { value: .1 }, uOut: { value: 0 }, uPal: { value: Array.from({ length: 64 }, () => new THREE.Vector3()) }, uWc: { value: new THREE.Vector3() }, uWa: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uWb: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) } }, /* GRID WARP LOCAL (src/03b_warp.js, KL.wsrc) */
+      uWn: { value: 0 }, uCG: { value: 0 }, uCon: { value: 1 }, uCSat: { value: 1 }, uCVig: { value: 0 }, uCMul: { value: new THREE.Vector3(1, 1, 1) }, uLGG: { value: new THREE.Vector3(0, 1, 1) }, uTM: { value: 4 }, uTE: { value: 1 }, tZ: { value: null }, tZw: { value: null }, tFx: { value: null }, uFxM: { value: 0 }, uInk: { value: 0 }, uInkB: { value: 1 }, uNF: { value: new THREE.Vector2(.1, 700) }, uHb: { value: new THREE.Vector4(-1, -1, 2, 2) }, tW: { value: null }, uPN: { value: 0 }, uDith: { value: 1 }, uDS: { value: .1 }, uOut: { value: 0 }, uPal: { value: Array.from({ length: 64 }, () => new THREE.Vector3()) }, uWc: { value: new THREE.Vector3() }, uWa: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uWb: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) } }, /* GRID WARP LOCAL (src/03b_warp.js, KL.wsrc) */
     depthTest: false, depthWrite: false, vertexShader: VS,
     fragmentShader: `uniform sampler2D tD, tB; uniform vec2 uPx; uniform float uFx, uSh, uBk, uVig, uAsp, uSat, uExp; uniform vec3 uWarm; uniform vec4 uWp; uniform float uWn; uniform vec3 uWc; uniform vec4 uWa[8], uWb[8]; varying vec2 vUv;
+      #ifdef HI
+      uniform sampler2D tW; uniform vec4 uHb;
+      #endif
       #ifdef FT
       /* (FILTER) the composite into the filter's LDR target: three applies its tone map + sRGB only when drawing to the SCREEN, so they are inlined here
          (the renderer's own curve: uTM 4 = ACES, 7 = NEUTRAL (the select screen's CLEAN), else none) */
@@ -150,7 +157,13 @@ function postQuad(R) {
       uniform sampler2D tZ, tFx; uniform vec2 uNF; uniform float uInk, uFxM, uInkB;
       #ifdef INK2
       uniform sampler2D tZw;
+      #ifdef LITE
+      /* inside his box his own depth already holds the world's; outside it only the world's counts: one read, not two */
+      float iz2(vec2 u) { return u.x > uHb.x && u.y > uHb.y && u.x < uHb.z && u.y < uHb.w ? texture2D(tZ, u).r : texture2D(tZw, u).r; }
+      #define IZ(u) ((uNF.y - iz2(u) * (uNF.y - uNF.x)) / (uNF.x * uNF.y))
+      #else
       #define IZ(u) ((uNF.y - min(texture2D(tZ, u).r, texture2D(tZw, u).r) * (uNF.y - uNF.x)) / (uNF.x * uNF.y))
+      #endif
       #else
       #define IZ(u) ((uNF.y - texture2D(tZ, u).r * (uNF.y - uNF.x)) / (uNF.x * uNF.y))
       #endif
@@ -170,14 +183,29 @@ function postQuad(R) {
         if (uCVig > 0.0) { vec2 q = (vUv - 0.5) * vec2(uAsp, 1.0) * (1.1 / length(vec2(uAsp, 1.0))); c *= mix(1.0, smoothstep(1.0, 0.2, length(q) * 1.2), uCVig); } return c; }
       float L(vec3 c) { float l = dot(c, vec3(0.299, 0.587, 0.114)); return sqrt(l / (1.0 + l)); }
       vec3 nzC(vec3 c) { return clamp((any(isnan(c)) || any(isinf(c))) ? vec3(0.0) : c, vec3(0.0), vec3(64.0)); }   /* (build 512) the clamp too: iOS fast-math can compile isnan() away, and max / min still drop a NaN */
-      vec3 T(vec2 u) { return nzC(texture2D(tD, u).rgb); }   /* every scene tap guarded: one NaN pixel (FXAA / sharpen neighbours) smeared a 3 px BLACK blot, a row of them a black line */
+      #ifdef LITE
+      /* (Dec 24, the whole-screen passes were a third of the frame) min / max alone drop a NaN. HI: outside HIS BOX the picture is read straight from the world's own target, so the merge only draws the box */
+      #ifdef HI
+      vec3 T(vec2 u) { bool b = u.x > uHb.x && u.y > uHb.y && u.x < uHb.z && u.y < uHb.w; return min(max(b ? texture2D(tD, u).rgb : texture2D(tW, u).rgb, vec3(0.0)), vec3(64.0)); }
+      #else
+      vec3 T(vec2 u) { return min(max(texture2D(tD, u).rgb, vec3(0.0)), vec3(64.0)); }
+      #endif
+      #else
+      vec3 T(vec2 u) { return nzC(texture2D(tD, u).rgb); }
+      #endif   /* every scene tap guarded: one NaN pixel (FXAA / sharpen neighbours) smeared a 3 px BLACK blot, a row of them a black line */
       void main() { vec3 cM = T(vUv); vec3 c = cM;
         if (uFx > 0.5) { vec3 cNW = T(vUv + vec2(-1., -1.) * uPx), cNE = T(vUv + vec2(1., -1.) * uPx), cSW = T(vUv + vec2(-1., 1.) * uPx), cSE = T(vUv + vec2(1., 1.) * uPx);
           float lNW = L(cNW), lNE = L(cNE), lSW = L(cSW), lSE = L(cSE), lM = L(cM), lMin = min(lM, min(min(lNW, lNE), min(lSW, lSE))), lMax = max(lM, max(max(lNW, lNE), max(lSW, lSE)));
+          #ifdef LITE
+          if (lMax - lMin > max(0.025, lMax * 0.06)) {   /* no edge here: nothing to smooth, four reads saved on most of the screen */
+          #endif
           vec2 dir = vec2(-((lNW + lNE) - (lSW + lSE)), (lNW + lSW) - (lNE + lSE)); float red = max((lNW + lNE + lSW + lSE) * 0.03125, 1.0 / 128.0), rcp = 1.0 / (min(abs(dir.x), abs(dir.y)) + red);
           dir = clamp(dir * rcp, vec2(-8.0), vec2(8.0)) * uPx;
           vec3 cA = 0.5 * (T(vUv + dir * (1.0 / 3.0 - 0.5)) + T(vUv + dir * (2.0 / 3.0 - 0.5))), cB = cA * 0.5 + 0.25 * (T(vUv - dir * 0.5) + T(vUv + dir * 0.5));
           float lB = L(cB); c = (lB < lMin || lB > lMax) ? cA : cB;
+          #ifdef LITE
+          }
+          #endif
           if (uSh > 0.0) { float edge = clamp((lMax - lMin) * 4.0, 0.0, 1.0); c = max(c + clamp(cM - 0.25 * (cNW + cNE + cSW + cSE), -0.12, 0.12) * uSh * (1.0 - edge), c * 0.75); } }
         else if (uSh > 0.0) { vec3 s4 = T(vUv + vec2(-1., -1.) * uPx) + T(vUv + vec2(1., -1.) * uPx) + T(vUv + vec2(-1., 1.) * uPx) + T(vUv + vec2(1., 1.) * uPx);
           c = max(c + clamp(cM - 0.25 * s4, -0.12, 0.12) * uSh, c * 0.75); }   /* (build 233, his: "rings... somehow there's an outline being drawn"): a thin HDR-bright line (the sky's neon rings, x2.2) made cM - its neighbours hugely NEGATIVE beside it, so the sharpen crushed those pixels to BLACK -- dashed black rings. The difference is clamped and a pixel can never drop below 75% of itself */   // (build 100) the sharpen without FXAA (AA OFF / MSAA)
@@ -211,12 +239,12 @@ function postQuad(R) {
       }` });
   // (heat pass) uOff > 0 (the quarter-res bloom): four bilinear taps, each thresholded, averaged -- every full-res pixel of the 4 x 4 block counts, so a
   // 1-pixel neon line still blooms evenly (one tap made it dotted)
-  const bp = new THREE.ShaderMaterial({ uniforms: { tD: { value: null }, uT: { value: 1 }, uOff: { value: new THREE.Vector2() } }, depthTest: false, depthWrite: false, toneMapped: false, vertexShader: VS,
-    fragmentShader: 'uniform sampler2D tD; uniform float uT; uniform vec2 uOff; varying vec2 vUv; vec3 br(vec2 u) { vec3 c = texture2D(tD, u).rgb; if (any(isnan(c)) || any(isinf(c))) c = vec3(0.0); c = clamp(c, vec3(0.0), vec3(6e4)); float l = max(c.r, max(c.g, c.b)); float k = clamp((l - uT * 0.6) / (uT * 0.8), 0.0, 1.0); return min(c * k * k, vec3(4.0)); } void main() { vec3 c; if (uOff.x > 0.0) c = (br(vUv + uOff) + br(vUv - uOff) + br(vUv + vec2(uOff.x, -uOff.y)) + br(vUv + vec2(-uOff.x, uOff.y))) * 0.25; else c = br(vUv); gl_FragColor = vec4(c, 1.0); }' });
+  const bp = new THREE.ShaderMaterial({ uniforms: { tD: { value: null }, uT: { value: 1 }, uOff: { value: new THREE.Vector2() }, tW: { value: null }, uHb: { value: new THREE.Vector4(-1, -1, 2, 2) } }, depthTest: false, depthWrite: false, toneMapped: false, vertexShader: VS,
+    fragmentShader: 'uniform sampler2D tD; uniform float uT; uniform vec2 uOff; varying vec2 vUv; \n#ifdef HI\nuniform sampler2D tW; uniform vec4 uHb;\n#endif\nvec3 br(vec2 u) { vec3 c;\n#ifdef HI\nbool b = u.x > uHb.x && u.y > uHb.y && u.x < uHb.z && u.y < uHb.w; c = b ? texture2D(tD, u).rgb : texture2D(tW, u).rgb;\n#else\nc = texture2D(tD, u).rgb;\n#endif\nif (any(isnan(c)) || any(isinf(c))) c = vec3(0.0); c = clamp(c, vec3(0.0), vec3(6e4)); float l = max(c.r, max(c.g, c.b)); float k = clamp((l - uT * 0.6) / (uT * 0.8), 0.0, 1.0); return min(c * k * k, vec3(4.0)); } void main() { vec3 c; if (uOff.x > 0.0) c = (br(vUv + uOff) + br(vUv - uOff) + br(vUv + vec2(uOff.x, -uOff.y)) + br(vUv + vec2(-uOff.x, uOff.y))) * 0.25; else c = br(vUv); gl_FragColor = vec4(c, 1.0); }' });
   const bl = new THREE.ShaderMaterial({ uniforms: { tD: { value: null }, uDir: { value: new THREE.Vector2() } }, depthTest: false, depthWrite: false, toneMapped: false, vertexShader: VS,
     fragmentShader: 'uniform sampler2D tD; uniform vec2 uDir; varying vec2 vUv; void main() { vec3 c = texture2D(tD, vUv).rgb * 0.2270; c += (texture2D(tD, vUv + uDir * 1.3846).rgb + texture2D(tD, vUv - uDir * 1.3846).rgb) * 0.3162; c += (texture2D(tD, vUv + uDir * 3.2308).rgb + texture2D(tD, vUv - uDir * 3.2308).rgb) * 0.0703; gl_FragColor = vec4(c, 1.0); }' });
   const s = new THREE.Scene(), me = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); me.frustumCulled = false; s.add(me);
-  Q = { s, me, m, bp, bl, cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), rt: null, B: [], sz: new THREE.Vector2() };
+  Q = { s, me, m, bp, bl, cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), rt: null, B: [], sz: new THREE.Vector2(), hb: new THREE.Vector4(-1, -1, 2, 2) };
   return Q;
 }
 /* (1636, his phone at the lowest auto resolution: everything soft, the HTML HUD sharp) PLAYER HI-RES: KL.hiK < 1 (set by 10 PLAYER HI-RES) = the canvas stays at
@@ -258,7 +286,10 @@ function hiPass(R, S, cam, q, W, H, hf, ms) { const k = KL.hiK, Wl = Math.max(1,
         cam.view = { enabled: true, fullWidth: b.fullWidth, fullHeight: b.fullHeight, offsetX: b.offsetX + r[0] / Wl * b.width, offsetY: b.offsetY + (Hl - r[1] - r[3]) / Hl * b.height, width: r[2] / Wl * b.width, height: r[3] / Hl * b.height }; cam.updateProjectionMatrix(); }
       cam.layers.set(KL.fxLayer); R.autoClear = false; if (KL.fxPre) KL.fxPre(); try { R.render(S, cam); } finally { if (KL.fxPost) KL.fxPost(); } }   /* (1758) fxPre: additive fx add colour but no ALPHA here (alpha = cover: it dimmed her behind a glow) */   /* 3b. the transparent fx in front of her, low res */
   } finally { cam.layers.mask = mask; R.autoClear = ac; S.background = bg; R.shadowMap.autoUpdate = sau; R.setClearColor(cc, ca); if (vo) { if (vo === 1) { cam.view.enabled = false; } else cam.view = vo; cam.updateProjectionMatrix(); } if (hb) { hbOff(q.hr); if (q.tr) hbOff(q.tr); } }
-  q.mg.uniforms.tW.value = q.wr.texture; q.mg.uniforms.tH.value = q.hr.texture; q.mg.uniforms.uT.value = fx ? 1 : 0; q.mg.uniforms.tT.value = fx ? q.tr.texture : q.wr.texture; q.me.material = q.mg; R.setRenderTarget(q.rt); R.render(q.s, q.cam); }   /* 4. merged */
+  q.mg.uniforms.tW.value = q.wr.texture; q.mg.uniforms.tH.value = q.hr.texture; q.mg.uniforms.uT.value = fx ? 1 : 0; q.mg.uniforms.tT.value = fx ? q.tr.texture : q.wr.texture; q.me.material = q.mg;
+  /* 4. merged: only his box. The rest of the screen is the world as it is, and the grade + the bloom read that straight from its own target (uHb) */
+  const r4 = KL.lite && hb ? bx(W, H) : null, m1 = (v, n) => (v <= 0 ? -1 : (v + 1) / n), m2 = (v, n) => (v >= n ? 2 : (v - 1) / n); if (r4) q.hb.set(m1(r4[0], W), m1(r4[1], H), m2(r4[0] + r4[2], W), m2(r4[1] + r4[3], H)); else q.hb.set(-1, -1, 2, 2);
+  R.setRenderTarget(q.rt); if (r4) { R.clear(true, false, false); hbOn(q.rt, r4); const a0 = R.autoClear; R.autoClear = false; try { R.render(q.s, q.cam); } finally { R.autoClear = a0; hbOff(q.rt); } } else R.render(q.s, q.cam); }
 /* FILTER (KL.flt, perf LOOK > FILTER: OFF / PIXEL / TOON; 05zh_filter.js owns the switches). TOON is no pass of its own: its ink is the last lines of the
    composite (INK above), straight to the screen. Only PIXEL still needs one: it renders the WHOLE pipeline at 1/PIXEL SIZE into q.ft and upscales it nearest, with a
    palette and outlines, the camera snapped to the low-res grid (STABLE). The old-TV look (CRT) is gone for good (Colin, Dec 24). */
@@ -295,8 +326,14 @@ function inkMask(R, S, cam, q, W, H, hi) { const L = INKFX.L;
   finally { cam.layers.mask = mask; R.autoClear = ac; S.background = bg; R.shadowMap.autoUpdate = sau; R.setClearColor(cc, ca); S.fog = fog; } }
 function fltPass(R, q, F, prevT, W, H) { if (!q.fl) q.fl = fltMat(); const m = q.fl, U = m.uniforms; U.tC.value = q.ft.texture; U.uLo.value.set(W, H); U.uPx.value = F.px; U.uOff.value.set(F.off ? F.off[0] : 0, F.off ? F.off[1] : 0);
   q.me.material = m; R.setRenderTarget(prevT); R.render(q.s, q.cam); }
+/* NEAR THINGS FIRST (Dec 24): three sorts solid things by material before distance, so the ground and the far walls were worked out and then painted over. Now by distance, in steps of 4 m so that
+   things of one material still go together; what is huge (the ground, the far hills) goes last. Same picture */
+const nearKey = i => { const o = i.object, g = o.geometry; let b = o.userData.big; if (b === undefined) { const c = g && g.boundingSphere; b = c ? (c.radius * o.matrixWorld.getMaxScaleOnAxis() > 60 ? 1 : 0) : 0; if (c) o.userData.big = b; } return b ? 1e6 : i.z; };
+function nearFirst(a, b) { if (a.groupOrder !== b.groupOrder) return a.groupOrder - b.groupOrder; if (a.renderOrder !== b.renderOrder) return a.renderOrder - b.renderOrder;
+  const za = Math.floor(nearKey(a) / 4), zb = Math.floor(nearKey(b) / 4); return za - zb || a.material.id - b.material.id || a.z - b.z || a.id - b.id; }
+
 export function postDraw(R, S, cam) {
-  const q = postQuad(R);
+  const q = postQuad(R); if (q.near !== KL.near) { q.near = KL.near; R.setOpaqueSort(KL.near ? nearFirst : null); }
   /* (FILTER) debug bench: KL.fltBench = { n } runs the WHOLE post (scene, bloom, composite, filter) n more times, synced by a 1-px readPixels at both ends;
      the ms per run lands in .ms (its cost includes what PIXEL saves by drawing the scene small) */
   if (KL.fltBench && !q.inB) { const B = KL.fltBench, g = R.getContext(), px = new Uint8Array(4), pt = R.getRenderTarget(); KL.fltBench = null; q.inB = 1;
@@ -330,6 +367,7 @@ export function postDraw(R, S, cam) {
      screen depth-stencil buffer nobody reads again. Nothing after this samples it (bloom + composite read the colour only): drop it the same way. */
   if (!hi && !ms && !wz && R.capabilities.isWebGL2) { const gl = R.getContext(); R.setRenderTarget(q.rt); try { gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.DEPTH_STENCIL_ATTACHMENT]); } catch (e) {} }
   // BLOOM: half-res bright pass, then a horizontal and a vertical blur
+  const HI = hi && KL.lite; if (!!q.bpHi !== !!HI) { q.bpHi = HI; q.bp.defines = HI ? { HI: 1 } : {}; q.bp.needsUpdate = true; } if (HI) for (const u of [q.bp.uniforms, q.m.uniforms]) { u.tW.value = q.wr.texture; u.uHb.value.copy(q.hb); }
   q.me.material = q.bp; q.bp.uniforms.tD.value = q.rt.texture; q.bp.uniforms.uT.value = KL.bloomT; q.bp.uniforms.uOff.value.set(bd === 2 ? 1 / W : 0, bd === 2 ? 1 / H : 0); R.setRenderTarget(q.B[0]); R.render(q.s, q.cam);
   q.me.material = q.bl; q.bl.uniforms.tD.value = q.B[0].texture; q.bl.uniforms.uDir.value.set(1 / (W >> 1), 0); /* the same step in screen space at either size */ R.setRenderTarget(q.B[1]); R.render(q.s, q.cam);
   q.bl.uniforms.tD.value = q.B[1].texture; q.bl.uniforms.uDir.value.set(0, 1 / (H >> 1)); R.setRenderTarget(q.B[0]); R.render(q.s, q.cam);
@@ -340,7 +378,7 @@ export function postDraw(R, S, cam) {
     if (on) { U.uCon.value = G.con; U.uCSat.value = G.sat; U.uCMul.value.set(1 + .12 * G.temp, 1 - .1 * G.tint, 1 - .12 * G.temp); U.uLGG.value.set(G.lift, G.gamma, G.gain); U.uCVig.value = G.vig; } }
   U.uVig.value = KL.vig; U.uAsp.value = W / Math.max(1, H); U.uWarm.value.copy(KL.warm); U.uSat.value = KL.sat; U.uExp.value = KL.exposure * (KL.cg && KL.cg.exp ? Math.pow(2, KL.cg.exp) : 1); if (KL.warp) { U.uWp.value.copy(KL.warp); U.uWp.value.z *= KL.wscr != null ? KL.wscr : 1; } else U.uWp.value.z = 0;   /* the combo ripple follows SCREEN WARP (03b) */
   { const S = KL.wsrc; U.uWn.value = S ? S.n : 0; if (S && S.c) U.uWc.value.copy(S.c); else U.uWc.value.z = 0; if (S) for (let i = 0; i < S.n; i++) { U.uWa.value[i].copy(S.a[i]); U.uWb.value[i].copy(S.b[i]); } } /* GRID WARP LOCAL (03b) */
-  const ik2 = tz && hi, fd = !F ? '' : PX ? 'FT+FPX' : tz ? ik2 ? 'FT+INK2' : 'FT+INK' : 'FT'; if ((q.fd || '') !== fd) { q.fd = fd; q.m.defines = !F ? {} : PX ? { FT: 1, FPX: 1 } : tz ? ik2 ? { FT: 1, INK: 1, INK2: 1 } : { FT: 1, INK: 1 } : { FT: 1 }; q.m.needsUpdate = true; }
+  const ik2 = tz && hi, fd = (!F ? '' : PX ? 'FT+FPX' : tz ? ik2 ? 'FT+INK2' : 'FT+INK' : 'FT') + (KL.lite ? '+L' : '') + (HI ? '+H' : ''); if ((q.fd || '') !== fd) { q.fd = fd; q.m.defines = !F ? {} : PX ? { FT: 1, FPX: 1 } : tz ? ik2 ? { FT: 1, INK: 1, INK2: 1 } : { FT: 1, INK: 1 } : { FT: 1 }; if (KL.lite) q.m.defines.LITE = 1; if (HI) q.m.defines.HI = 1; q.m.needsUpdate = true; }
   if (PX) { U.uOut.value = F.outl && q.rt.depthTexture ? 1 : 0; U.tZ.value = q.rt.depthTexture || null; U.uNF.value.set(cam.near, cam.far);
     const n = F.pal | 0; if (n !== q.fpn) { q.fpn = n; if (n) fltPal(n).forEach((c, i) => U.uPal.value[i].set(c[0], c[1], c[2])); } U.uPN.value = n; U.uDith.value = F.dith ? 1 : 0; U.uDS.value = n === 16 ? .12 : n === 32 ? .09 : .07; }
   if (F) { U.uTM.value = R.toneMapping; U.uTE.value = R.toneMappingExposure; if (PX) U.uFx.value = 0; if (tz && KL.aa !== 'OFF') U.uFx.value = 1; if (!tz || !INKFX.on) q.fmOn = false; else if (!q.fm || (INKFX.f = (INKFX.f + 1) % INKFX.every) === 0) { const pt = R.getRenderTarget(); try { inkMask(R, S, cam, q, W, H, hi); } catch (e) { q.fmOn = false; } R.setRenderTarget(pt); q.me.material = q.m; } if (tz) { U.tZ.value = hi ? q.hr.depthTexture : q.rt.depthTexture; U.tZw.value = hi ? q.wr.depthTexture : null; U.uFxM.value = q.fmOn ? 1 : 0; U.tFx.value = q.fmOn ? q.fm.texture : null;
