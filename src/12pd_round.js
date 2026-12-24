@@ -66,6 +66,8 @@ setTimeout(() => {
   dvLand = (f => function (p, how) { return RND.L ? rndLand(p, how) : f.apply(this, arguments); })(dvLand);
   /* in every place high over the city: splinters land on ITS ground. Without this each one looked for a floor cell by cell, 800 m down, every frame: a blast froze the game */
   floorBelowFx = (f => function (x, z, y) { const L = typeof PLC !== 'undefined' && PLC.cur; if (!L || y < L.O.y - 15) return f.apply(this, arguments); return Math.max(groundUnderFx(x, z, y), plcFloor(L, x, z, y + .3), L.O.y - 3); })(floorBelowFx);
+  /* a splinter whose place or speed is not a number spoils its neighbours too: one ended at x = 7e16, where the count over the heap's cells never ends and the game stands still for good. Such a one is not made */
+  spawnDebris = (f => function (x, y, z, vx, vy, vz) { if (!isFinite(x + y + z + vx + vy + vz)) { if (RND.err++ < 3) console.warn('[pieces] splinter without a place'); return null; } return f.apply(this, arguments); })(spawnDebris);
   floorBelow = (f => function (x, z, y) { const L = typeof PLC !== 'undefined' && PLC.cur; if (!L || y < L.O.y - 15) return f.apply(this, arguments); return Math.max(groundUnder(x, z, y), L.O.y - 3); })(floorBelow);
   mapMarks = (f => function (g, sx, sy, Cx, Cy, Rp, sc) { if (!RND.L) return f.apply(this, arguments); try { rndMap(g, sx, sy, Cx, Cy, Rp, sc); shMapMarks(g, sx, sy, Cx, Cy, Rp, sc); } catch (e) { pcErr('round map', e); } })(mapMarks);
   update = (f => function (dt) { const r = f.apply(this, arguments); try { rndTick(Math.min(.1, dt || 0)); } catch (e) { pcErr('round', e); } return r; })(update);
