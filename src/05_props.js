@@ -112,23 +112,10 @@ function addLamp(x, z) {
   LAMPS.push(L); if (CUR) CUR.lamps.push(L); try { slampAdd({ a: L.pos.clone().setY(L.pos.y + .17), b: L.pos.clone().setY(L.pos.y - .17), r: .26, glass, lamp: L, obj: g }); } catch (e) {} /* (1297) shootable (01 SLAMP) */ return L;
 }
 function removeLamp(L) { scene.remove(L.g); const i = LAMPS.indexOf(L); if (i >= 0) LAMPS.splice(i, 1); }
-const CRYSTALS = [];
-const crystalMat = new THREE.MeshStandardMaterial({ color: 0x9effe6, emissive: 0x3fe6c0, emissiveIntensity: .35, roughness: .3, metalness: .1, flatShading: true });
-const crystalGeo = new THREE.OctahedronGeometry(.5, 0); crystalGeo.scale(.55, 1.6, .55);
-function addCrystals(x, z) { // a grounded CLUSTER (never a lone floating diamond): a big one, two leaning ones, little ones at the foot
-  const y = groundUnder(x, z, 40), g = new THREE.Group();
-  for (let i = 0; i < 6; i++) { const c = new THREE.Mesh(crystalGeo, crystalMat), s = i === 0 ? 1.1 : rand(.35, .75);
-    c.scale.setScalar(s); c.position.set(i ? rand(-.6, .6) : 0, .55 * s * 1.2 - .15, i ? rand(-.6, .6) : 0); c.rotation.set(i ? rand(-.5, .5) : 0, rand(0, 6), i ? rand(-.5, .5) : 0); c.castShadow = true; g.add(c); }
-  g.position.set(x, y, z); scene.add(g);
-  const C = { g, pos: new THREE.Vector3(x, y + 1, z), col: 0x5fffd0, k: 7, ph: rand(0, 9) }; CRYSTALS.push(C); if (CUR) CUR.crystals.push(C); return C;
-}
-function removeCrystals(C) { scene.remove(C.g); const i = CRYSTALS.indexOf(C); if (i >= 0) CRYSTALS.splice(i, 1); }
-const CRYSTAL_HOME = [[9.5, 30], [-9.5, 26], [30, 9.5], [-26, -9.5]]; // (build 607) inside the loop's quarters
 const _nlc = [];
 function updateNightLights(dt) {
   const f = TIME.f, P = player;
   lampGlassMat.emissiveIntensity = .15 + 4.5 * f;
-  crystalMat.emissiveIntensity = .35 + 3.2 * f + .4 * Math.sin(clock * 1.3);
   gunLight.intensity = NL.gunI * f * (launcher.visible ? 1 : 0);
   if (launcher.visible) { launcher.updateMatrixWorld(true); gunLight.position.set(0, .12, .7).applyMatrix4(launcher.matrixWorld); }
   eyeMat.color.setRGB(1 + 2.5 * f, .69 * (1 + 2.5 * f), .19 * (1 + 2.5 * f));
@@ -136,7 +123,6 @@ function updateNightLights(dt) {
   _nlc.length = 0;
   if (f > .03) {
     for (const L of LAMPS) _nlc.push([L.pos.distanceToSquared(P.pos), L.pos, L.col, L.k * (.92 + .08 * Math.sin(clock * 9 + L.ph))]);
-    for (const C of CRYSTALS) _nlc.push([C.pos.distanceToSquared(P.pos), C.pos, C.col, C.k * (.8 + .2 * Math.sin(clock * 1.6 + C.ph))]);
     // BURNING BARRELS at night: a flame on top (pooled puffs) and a flickering light
     for (const b of barrels) { if (!b.alive) continue; const d2 = b.pos.distanceToSquared(P.pos); if (d2 > 900) continue;
       const fl = .8 + .2 * Math.sin(clock * 17 + b.pos.x) * Math.sin(clock * 11 + b.pos.z);
