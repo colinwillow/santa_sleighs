@@ -18,12 +18,14 @@ export function bender({ lean = [0, 0], curve = 0, sag = 0, settle = 0, ridge, a
 // skip = parts whose own action puts them in place in metres: their hinge stays, only their shape bends
 const FIX = /^(snow_|leaf|eyes|awn)/, NOT = /^(smoke|pile_|spark)/;
 export function bend(P, W) {
-  const seen = new Set(), move = a => { if (!a || seen.has(a)) return; seen.add(a); const q = W(a); a[0] = q[0]; a[1] = q[1]; a[2] = q[2]; };
+  const was = new Map(), seen = new Set(), move = a => { if (!a || seen.has(a)) return; seen.add(a); const q = W(a); a[0] = q[0]; a[1] = q[1]; a[2] = q[2]; };
   // is this edge bent so much that it needs a joint?
   const off = (a, b) => { const p = W([a[0], a[1], a[2]]), q = W([b[0], b[1], b[2]]), m = W([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]); return Math.max(Math.hypot(m[0] - (p[0] + q[0]) / 2, m[2] - (p[2] + q[2]) / 2) * 1.6, Math.abs(m[1] - (p[1] + q[1]) / 2)); }, TOL = .010; let tol = W.tol || TOL;
   for (const part of P.list.values()) {
     if (NOT.test(part.name)) { if (/^(smoke|spark)/.test(part.name)) move(part.at); continue; }
-    const e = new T.Euler(...part.rot, 'YXZ'), q = new T.Quaternion().setFromEuler(e), one = new T.Vector3(1, 1, 1), M = new T.Matrix4().compose(new T.Vector3(...part.at), q, one); if (!FIX.test(part.name)) move(part.at); const I = new T.Matrix4().compose(new T.Vector3(...part.at), q, one).invert(), B = part.B;
+    // a part that hangs on another part is bent where it stands in the house, and hung back on its parent's new place
+    const q = new T.Quaternion().setFromEuler(new T.Euler(...part.rot, 'YXZ')), one = new T.Vector3(1, 1, 1), up = part.parent && was.get(part.parent), here = () => new T.Matrix4().compose(new T.Vector3(...part.at), q, one), M = here(); if (up) M.premultiply(up[0]);
+    if (up) { if (!FIX.test(part.name)) { const w = W([M.elements[12], M.elements[13], M.elements[14]]); v.set(...w).applyMatrix4(up[1].clone().invert()); part.at = [v.x, v.y, v.z]; } } else if (!FIX.test(part.name)) move(part.at); const N0 = here(); if (up) N0.premultiply(up[1]); was.set(part.name, [M, N0]); const I = N0.clone().invert(), B = part.B;
     const go = (p, i) => { v.set(p[i], p[i + 1], p[i + 2]).applyMatrix4(M); return [v.x, v.y, v.z]; }, back = a => { const w = W(a); return v.set(w[0], w[1], w[2]).applyMatrix4(I); };
     // a triangle = three corners, a corner = [x, y, z, then every other number of it]
     const cut = (tri, out, d) => { let n = -1, best = tol; if (d < 5) for (let i = 0; i < 3; i++) { const a = tri[i], b = tri[(i + 1) % 3]; if (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < .5) continue; const f = off(a, b); if (f > best) { best = f; n = i; } } if (n < 0) { out.push(tri); return; } const a = tri[n], b = tri[(n + 1) % 3], c = tri[(n + 2) % 3], m = a.map((x, i) => (x + b[i]) / 2); cut([a, m, c], out, d + 1); cut([m, b, c], out, d + 1); };
