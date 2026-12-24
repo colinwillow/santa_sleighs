@@ -8,6 +8,12 @@ Every module: made once, `tick(dt)` each frame, `dispose()` at the end. All moti
 | 1. SNOW UNDER FEET | `tracks.js` | 1 / 1 | up to 420 / 180 marks, 2 triangles each; the buffer is written only when a mark is made | `const snow = tracks(scene, { height }); snow.follow(santa, { kind: 'boot' }); snow.burst(pos, dir, 1); snow.tick(dt)` |
 | 2. THE CHEER WAVE, THE GLOOM | `cheer.js` | 0 / 0 (it changes the materials that are there) | per pixel: 4 distances + 3 noises (LOW 2); next to nothing where cheer has won and no lamp is near | `const ch = cheer({ dark: true }).on(street); ch.light(pos); ch.gloom(pos); ch.tick(dt)` |
 | bulbs that listen | `cheer.js` | 1 / 1 | about 60 triangles a bulb; written only while bulbs change | `const b = bulbs(ch, [{ at: [x, y, z], hex }], { fx: puffs() }); root.add(b.mesh)` |
+| 3, 4, 5. EVERYTHING THAT FLIES | `burst.js` | 2 / 2, none while nothing flies | up to 170 / 76 bits (96 / 28 triangles each), 90 / 45 puffs (6 triangles) | `const fx = bursts(scene, { height }); fx.snow(pos, dir, 1); fx.tick(dt)` |
+| 6. ICE | `ice.js` | 0 / 0 | per pixel: 3 noises, while it is cracked also 27 cells | `const ice = freezer(model, { fx }); ice.freeze(pos); ice.crack(); ice.tick(dt)` |
+| 7. trails | `sky.js` | 1 / 1 | 2 ribbons: 132 / 80 triangles, rewritten each frame | `const t = trail(scene, sleigh, { points: [[-.4, 0, -1], [.4, 0, -1]] }); t.tick(dt)` |
+| 7. beacon beam | `sky.js` | 1 / 1, see-through | 36 triangles | `const b = beam(tower, { reach: 16 }); b.rise(k); b.tick(dt)` |
+| 7. northern lights | `sky.js` | 1 / 1, see-through | 240 triangles, wide on the screen | `const a = aurora(scene, { ring: 60 }); a.unroll(k); a.tick(dt)` |
+| 7. blizzard front | `sky.js` | 1 / 1 | 6 / 4 sheets, 3 to 4 noises per pixel each: the dearest one here, a phone may feel it | `const z = blizzard(scene, { wide: 40 }); z.mesh.position.z += 4 * dt; z.tick(dt)` |
 
 ## 1. Snow under feet (`fx-footprints`, sheet `images/feedback/push/fx/footprints.jpg`)
 - A mark is one flat quad that looks INTO the snow: the shader works out where the eye meets the floor of the hole, so there are walls and a floor that shift as you move. No ground has to be changed, it fits any snow, any light, any time of day (it only darkens or lightens what is under it).
@@ -27,10 +33,40 @@ Every module: made once, `tick(dt)` each frame, `dispose()` at the end. All moti
 - Weak: the showroom's own ground and sky stay as they are (only the street is painted); the ragged edge and `at()` differ by up to about 1.5 m; black ink lines do not change.
 - Sounds that would fit: `pu_bell` as strings come on, `br_glass` for bursting bulbs.
 
+## 3, 4, 5. Everything that flies (`fx-snow`, `fx-coalfire`, `fx-party`; sheets snow.jpg, coalfire.jpg, party.jpg)
+One pool for the whole game: make it once per scene, call it from anywhere. **Please use this one** instead of writing another puff: bits are solid and inked, bounce, lie flat, sink into the snow; puffs melt into one cloud with one outline.
+All take `(pos, dir, power)`; `pos` and `dir` are arrays or vectors in the space of the parent.
+
+| call | what |
+|---|---|
+| `fx.snow` | a hit: chunks along the shot, crumbs, a cloud. power 1 = a snowball, 4 = a bomb |
+| `fx.powder(p, d, n, size)` | only the cloud |
+| `fx.shed(a, b, n, size, push)` | snow sliding off an edge from a to b: a roof, a branch, a sign |
+| `fx.paper`, `fx.tinsel`, `fx.glitter`, `fx.candy`, `fx.ice` | wrapping paper and tinsel flutter, candy bounces |
+| `fx.glass(p, d, hex, n)`, `fx.wood(p, d, n)`, `fx.coal(p, d, n)` | an ornament, splinters, coal with soot |
+| `const f = fx.fire(object or pos, { mint: true, size, smoke })` | goes on until `f.off()`; `f.power` 0 = out, 2 = roaring. Mint for the naughty side only |
+| `fx.smoke(object or pos, { kind: SOOT, SMOKE or STEAM, size, rate })` | a chimney, a pipe |
+| `fx.bit(...)`, `fx.puff(...)` | one piece of your own; the recipes at the top of `burst.js` show the fields |
+
+- `light: [r, g, b]` tints everything to the place (day, night). `stay`: seconds before bits sink.
+- `fx-snow` also shows how to take snow off for real: a cap is its own part, hidden the moment `shed` runs where it was.
+- Weak: bits fall through roofs and benches (they only know `height`); the fir in the showpiece has a thin seam in its cones.
+
+## 6. Freezing over, cracking free (`fx-ice`, sheet ice.jpg)
+- Ice creeps from the point that was hit, over anything, also moving skinned characters. `ice.state` is `free`, `creeping` or `frozen`; `onFrozen`, `onFree` tell the game (stop his clip, let him go). `ice.crack(.34)` three times and he bursts out; `ice.shake` runs from 1 to 0 after a knock.
+- One `freezer` per character: characters that share a material would freeze together, so clone it first.
+
+## 7. In the air (`fx-sky`, sheet sky.jpg)
+- `trail`: one ribbon per point, from white gold to cranberry to torn ends, with little cut stars. Any object: sleigh, rocket, comet. `hot`, `mid`, `cold` colours; `on = false` hides it, `clear()` after a teleport.
+- `beam`: `up: false` + `tilt` makes it a sweeping searchlight. `rise(0..1)` runs it out of the lamp.
+- `aurora`: `from`, `to` = the arc in radians. Good as the sky's answer when cheer has won a place. Leave mint for the naughty side.
+- `blizzard`: you move `mesh.position`, it goes along its own +z (`mesh.rotation.y` turns it). `thick(x, z)` 0..1 for the game: slow people, hide them, put lamps out. Sheets tear open round the camera.
+- Weak: the beam is flat wedges, seen from right under it they show.
+
 ## Tools
 `node pieces/fx/_fx/shot.mjs out.jpg fx-cheer[:LOW] "0,4,13>0,2,-3@NIGHT" "CHEER:1" "+2"`: cameras, moves and waits, one frame each.
 
 Pictures used: 0 of 8. Nothing here was checked on a phone or inside the game.
 
 ## Next
-3 snow that moves, 4 coal fire and stove smoke, 5 glitter / tinsel / paper / candy bursts, 6 ice, 7 sleigh trails, beacon beam, aurora, blizzard front.
+Nothing open. Ideas: a hit star for melee, footprints that glow behind a cheer power-up.
