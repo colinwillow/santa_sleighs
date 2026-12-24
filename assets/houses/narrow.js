@@ -12,7 +12,7 @@ export function narrow(P, opt) {
   H.chimney('crooked', .7, -.3, 6.2, 8.9);
   H.antenna(-.5, 7.2, -1.1, 2.2, 1.6, .35, .14);
   H.at(0, z1, 0, () => {
-    H.hood(B, -.02, 3.9, 2.0, .74, .42); H.tube(B, .05, 3.2, .3, 1.15); H.stairs(B, .1, fl, 1.55, 0, 3, .32); H.number(B, .97, 2.5);
+    H.hood(B, -.02, 3.9, 2.0, .74, .42); H.tube(B, .05, 3.2, .3, 1.15); H.glow(B, .1, 2.95, 1.3, 1.1); H.stairs(B, .1, fl, 1.55, 0, 3, .32); H.number(B, .97, 2.5);
     H.meter(B, -.86, 1.6, 3.3, .8);
     if (!H.far) { B.box(-W / 2, W / 2, 3.96, 4.06, -.02, .05, { ...H.tr, ink: .013 }); B.box(-.24, .24, 6.66, 7.24, -.02, .07, { ...H.tr, ink: .013 }); B.box(-.13, .13, 6.77, 7.13, .05, .085, { c: 0x5b4426, t: 'planks', ink: .012 }); H.stain(B, -.05, 6.72, .4); H.crack(B, -.95, 5.6, .8); H.crack(B, .9, 5.3, .6); H.scar(B, -.85, 4.25, .1); H.stain(B, .85, 3.96, .5, .06); H.crack(B, -.95, 3.2, .5); }
   });
@@ -26,5 +26,6 @@ export function narrow(P, opt) {
   // the crate that fell out of the sleigh and was never picked up
   if (!H.far) { B.push(1.72, .02, 1.0, .5, -.32, .1); const o = { c: C.wood, t: 'wood', ink: .013 }; B.box(-.42, .42, 0, .72, -.14, .14, { ...o, c: 0x6b4d30 }); for (const y of [.02, .62]) B.box(-.45, .45, y, y + .1, .13, .18, o); for (const x of [-.45, .35]) B.box(x, x + .1, .02, .72, .13, .175, o); B.push(0, .37, .155, 0, 0, .62); B.box(-.42, .42, -.045, .045, -.01, .02, o); B.pop(); if (H.sn > .1) B.cap([-.4, .71, 0], [.4, .71, 0], .3, .08 * H.sn, { step: .32, drip: .7 }); B.pop(); P.box(1.35, 2.1, 0, .7, .75, 1.25); }
   H.drift(x0 - .05, x1 + .05, z0 - .05, z1 + .1, [[-.7, .95, z1, z1 + 1.3]]);
+  H.bent = { lean: [-.034, .004], curve: .9, sag: .2, settle: .04, also: (x, y, z) => [x * (1 - .09 * Math.min(1, Math.max(0, y - .5) / 1.5)), y + .17 * Math.max(0, y - 3.3), z] };
   return H.done();
 }
