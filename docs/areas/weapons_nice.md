@@ -138,6 +138,9 @@ other players see (`niceTwin`), and draws the icon in the weapon rack (`niceIcon
 - The old saber's hum and pink trail are off while the chainsaw is on.
 - Test: `BELLS=1 ONLY=shots node pieces/weapons_nice/_tools/game.mjs <out> mg`.
 
+**Cap pistol** (`cappistol/`, `src/09zzc_cappistol.js`, `CAPP`). Replaces the model of PISTOL, both DUAL pistols and the UZI (same gun with a roll of mints below, "CANDY POPPER"). Their hold, holster, bots' and friends' copies all clone what lies in the group `pistol`, so swapping its children is enough. Every shot is a mint; unfired for 1.1 s it loads by itself: a party cracker jumps out at the muzzle and the next shot does 3.2 x damage with a small burst. Only with pistol type CLASSIC. Switch: `santa.nicecap`, default ON. The burst is only on the shooter's own screen; the damage is synced as any bullet.
+- Test: `ONLY=shots node pieces/weapons_nice/_tools/game.mjs <out> pistol` (or `dual`).
+
 ## THE UNFOLD RULE (all big arsenal guns, `docs/arsenal/`)
 One rule, so every big gun feels the same in the hand and anybody can swap to any other.
 

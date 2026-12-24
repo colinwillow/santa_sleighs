@@ -36,8 +36,8 @@ GB.plinth = (() => { try { return localStorage.getItem('santa.gb.plinth') || 'ho
 GB.hip = .78; GB.near = 4; GB.skyFar = 160;
 GB.tier = { pistol: 0, uzi: 0, arc: 1, rifle: 1, shotgun: 1, rifle_auto: 1, mg: 2, rpg: 2, homing: 3 };
 GB.tierName = ['COMMON', 'RARE', 'EPIC', 'LEGENDARY'];
-GB.tierCol = [[.55, 1.5, 1.35], [.45, .9, 2.2], [1.6, .45, 2.2], [2.3, 1.45, .35]];
-GB.tierCss = ['#7fffe6', '#6aa8ff', '#d26aff', '#ffc23a'];
+GB.tierCol = [[1.5, 1.2, .8], [.45, 1.6, .5], [2.1, .4, .25], [2.3, 1.45, .35]];   /* cream, green, red, gold (they were cyan, blue, violet) */
+GB.tierCss = ['#ffe9c4', '#7fe08a', '#ff7a66', '#ffc23a'];
 GB.gunName = { pistol: 'PISTOL', uzi: 'UZI', arc: 'ARC GUN', ink: 'INK JET', rifle: 'RIFLE', rifle_auto: 'AUTO RIFLE', shotgun: 'SHOTGUN', mg: 'MINIGUN', rpg: 'RPG', homing: 'SEEKER' };
 { const head = `attribute vec3 aC; attribute vec4 aK; attribute vec2 aL; varying vec3 vC; varying vec4 vK; varying vec3 vP, vW; varying vec2 vU; uniform float uT;`;
   const lnF = `float ln(float x, float w) { float f = max(fwidth(x), 1e-4); return 1. - smoothstep(w, w + f * 1.5, abs(x)); }`;
@@ -45,14 +45,12 @@ GB.gunName = { pistol: 'PISTOL', uzi: 'UZI', arc: 'ARC GUN', ink: 'INK JET', rif
     vertexShader: head + vs, fragmentShader: `uniform float uT; varying vec3 vC; varying vec4 vK; varying vec3 vP, vW; varying vec2 vU; ${lnF}\n` + fs + `\n#include <colorspace_fragment>\n}` });
   /* aK = (unfold 0..1, collapse 0..1, tier, phase); aL = lean (world xz, m at the top); aC = colour (dimmed while it waits to respawn) */
   const base = mk(`void main() { vC = aC; vK = aK; vP = position; vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-    `void main() { float c = vK.y, u = vK.x, tier = vK.z; float r = length(vP.xz) / max(.08, 1. - c * .9); if (r > 1.5) discard; float a = atan(vP.z, vP.x + 1e-5) / 6.2832 + .5;
-  float spd = .02 + tier * .018, fw = max(fwidth(r), 1e-4) / max(r, .05) / 6.2832;
-  float S = 10. + tier * 6., sg = fract(a * S + uT * spd * 3. + vK.w); float seg = smoothstep(.3 - fw * S, .3, sg) * (1. - smoothstep(.92, .92 + fw * S, sg));
-  float tk = fract(a * 48. - uT * spd * 5.), tick = 1. - smoothstep(.12, .12 + fw * 48. * 1.5, abs(tk - .5) * 2. - .75);
-  float dsh = fract(a * 6. - uT * spd * 2.); float dash = step(.25, dsh);
-  float v = ln(r - .62, .006) + ln(r - .76, .013) * seg * .9 + ln(r - .86, .035) * tick * step(.82, r) * .55 + ln(r - .44, .006) * dash * .7;
-  v *= .55 + .45 * u; v += exp(-r * r * 4.) * (.07 + .06 * u) + ln(r - 1.05 - .1 * sin(uT * 2. + vK.w * 6.), .004) * .25 * u;
-  float wipe = mix(1., step(.5, fract(vW.x * 26. + vW.z * 26. + uT * 9.)), c); gl_FragColor = vec4(vC * v * wipe * (1. - c), 1.);`);
+    /* (Dec 24) A RING OF FAIRY LIGHTS on the snow (it was laser rings): bulbs on a thin cord, two warm ones in the rarity's colour, then one red or green; a soft warm pool under it */
+    `void main() { float c = vK.y, u = vK.x, tier = vK.z; float r = length(vP.xz) / max(.08, 1. - c * .9); if (r > 1.45) discard; float a = atan(vP.z, vP.x + 1e-5) / 6.2832 + .5;
+  float N = 15. + floor(tier + .5) * 3., q = a * N + vK.w, id = mod(floor(q), N), R = .86 + .035 * sin(a * 6.2832 * 5. + vK.w * 9.); vec2 d = vec2((fract(q) - .5) / N * 6.2832 * R, r - R);
+  float k = mod(id, 3.); vec3 col = k < 1.5 ? mix(vec3(2.2, 1.35, .5), vC * 1.3, .6) : mod(id, 2.) < .5 ? vec3(2.1, .22, .12) : vec3(.25, 1.5, .35);
+  float tw = .7 + .3 * sin(uT * 2.2 + id * 2.4 + vK.w * 20.), b = 1. - smoothstep(.028, .046, length(d)), g = exp(-dot(d, d) * 150.) * .4;
+  vec3 v = (col * (b * 1.5 + g) + vec3(.9, .8, .6) * b * .5) * tw * (.75 + .25 * u) + vec3(1., .62, .26) * exp(-r * r * 2.6) * (.1 + .07 * u); gl_FragColor = vec4(v * (1. - c) * smoothstep(.3, 1.1, max(vC.r, vC.g)), 1.);`);
   const lines = mk(`void main() { vC = aC; vK = aK; vP = position; vec3 q = position; float h = q.y; q.xz *= mix(.72, 1., aK.x); vec4 w = modelMatrix * instanceMatrix * vec4(q, 1.); w.xz += aL * h * h; vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     `void main() { float c = vK.y, u = vK.x, tier = vK.z, h = vP.y; float N = 3. + tier, a = atan(vP.z, vP.x + 1e-5) / 6.2832; float f = fract(a * N + uT * (.03 + .03 * tier) + vK.w), d = min(f, 1. - f);
   float fw = max(N * length(fwidth(vP.xz)) / 3.1416, 1e-4), line = 1. - smoothstep(fw * .7, fw * 1.7, d);
@@ -68,7 +66,7 @@ GB.gunName = { pistol: 'PISTOL', uzi: 'UZI', arc: 'ARC GUN', ink: 'INK JET', rif
     `void main() { float c = vK.y, u = vK.x; float e = min(min(vU.x, 1. - vU.x), min(vU.y, 1. - vU.y)), fw = max(fwidth(e), 1e-4); float edge = 1. - smoothstep(fw * .8, fw * 2., e);
   float grid = (ln(fract(vU.x * 8.) - .5, .02) + ln(fract(vU.y * 5.) - .5, .03)) * .12; float v = (edge * 1.1 + .06 + grid) * (.4 + .6 * u) * (1. - c); gl_FragColor = vec4(vC * v, 1.);`);
   const sky = mk(`void main() { vC = aC; vK = aK; vP = position; vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.); vW = w.xyz; vU = uv; gl_Position = projectionMatrix * viewMatrix * w; }`,
-    `void main() { float h = vU.y, pl = .6 + .4 * step(.82, fract(h * 9. - uT * 1.2)); float v = pow(1. - h, 1.4) * smoothstep(0., .02, h) * pl * (1. - vK.y); gl_FragColor = vec4(vC * v * 1.3, 1.);`);
+    `void main() { float h = vU.y, v = pow(1. - h, 2.2) * smoothstep(0., .03, h) * (.85 + .15 * sin(uT * 1.3 + vK.w * 9.)) * (1. - vK.y); gl_FragColor = vec4(mix(vC, vec3(1.7, 1.1, .45), .5) * v * .75, 1.);`);
   const shard = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, vertexShader: `attribute vec3 aC; varying vec3 vC; void main() { vC = aC; gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.); }`,
     fragmentShader: `varying vec3 vC; void main() { gl_FragColor = vec4(vC, 1.);\n#include <colorspace_fragment>\n}` });
   const G = { base: new THREE.PlaneGeometry(3, 3).rotateX(-Math.PI / 2).translate(0, .02, 0), lines: new THREE.CylinderGeometry(.5, .5, 1, 40, 1, true).translate(0, .5, 0), cage: new THREE.BoxGeometry(1, 1, 1),

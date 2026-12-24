@@ -434,8 +434,8 @@ function botTag(B) { if (!B.tag) { const cv = document.createElement('canvas'); 
   if (B.tagDirty) { const c = B.cv.getContext('2d'), foe = botHostile(BOT.you, B); c.clearRect(0, 0, 256, 64); c.font = 'bold 26px sans-serif'; c.textAlign = 'center'; c.lineWidth = 6;
     c.fillStyle = 'rgba(0,0,0,.65)'; c.fillRect(46, 4, 164, 12); c.fillStyle = 'rgba(255,255,255,.9)'; c.fillRect(48, 6, 160 * Math.max(0, B.hpTr ?? B.hp) / HP.max, 8);
     c.fillStyle = B.hp > HP.max * .3 ? (foe ? '#ff5a6a' : '#5dff9a') : '#ff2a3a'; c.fillRect(48, 6, 160 * Math.max(0, B.hp) / HP.max, 8);
-    if (typeof EN !== 'undefined' && EN.on) { c.fillStyle = 'rgba(0,0,0,.65)'; c.fillRect(46, 15, 164, 6); c.fillStyle = '#bff6ff'; c.fillRect(48, 16, 160 * Math.max(0, B.en ?? EN.max) / EN.max, 4); } /* (12e) its ENERGY under the HP */
-    c.strokeStyle = 'rgba(0,0,0,.75)'; c.fillStyle = foe ? '#ff6a7a' : '#5affe0'; const nm = B.name + ' [BOT]'; c.strokeText(nm, 128, 44); c.fillText(nm, 128, 44);
+    if (typeof EN !== 'undefined' && EN.on) { c.fillStyle = 'rgba(0,0,0,.65)'; c.fillRect(46, 15, 164, 6); c.fillStyle = '#ffd27a'; c.fillRect(48, 16, 160 * Math.max(0, B.en ?? EN.max) / EN.max, 4); } /* (12e) its ENERGY under the HP */
+    c.strokeStyle = 'rgba(0,0,0,.75)'; c.fillStyle = foe ? '#ff7a66' : '#ffe9c4'; const nm = B.name + ' [BOT]'; c.strokeText(nm, 128, 44); c.fillText(nm, 128, 44);
     B.tag.material.map.needsUpdate = true; B.tagDirty = 0; }
   B.tag.visible = B.root.visible && !B.down; if (!B.tag.visible) return;
   if (B.bones.Head) { B.bones.Head.getWorldPosition(B.tag.position); B.tag.position.y += BOTX.tagH; } else B.tag.position.copy(B.pos).y += 2.1; }

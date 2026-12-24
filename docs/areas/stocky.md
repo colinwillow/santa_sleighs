@@ -30,3 +30,14 @@ Fists close round and smooth, nothing tears, each finger has its own weights (`a
 
 ### Good already
 walk, calm, fall, the Gatling carry, land, tuck, float: stay as they are.
+
+## Steps 2 to 4, first round (Dec 24)
+One command: `bash tools/stocky/build.sh santa` (3 minutes). Settings: `tools/stocky/bodies.json`, one row per character. It never changes the old files: it writes `santa_stocky.glb` + `santa_stocky_poses.glb`.
+Switch: perf menu, PLAYER & MOVES, **STOCKY BODY** (`santa.stocky` = '1'), OLD by default until melee, skates and the bag are checked too.
+- `weights.py`: hips to chest move as one round mass, a thigh no longer pulls the belly, belt things (pouches, bottles, cartridges, buckle) are stiff. Narrowest belly over all clips: 72 to 88 % of its girth before, 79 to 95 % now.
+- `solve.py`: every frame of every clip: the smallest smooth change of the arms that keeps them outside the measured body; two hands that are together stay together; the spine bends at most about 16 degrees a joint.
+- `holds.py`: his own rifle and launcher stance: chest 55 degrees round, gun ahead of the right shoulder, left hand reaching the fore-end. The old stance had the gun across the chest and the game twisted his waist to correct it.
+  The arms may only bend the way they bend in his clips. His reach is 40 cm, so a support hand can be at most about 24 cm ahead of the grip.
+- `src/07h_stocky.js`: the right wrist takes up each gun's own angle in the fist. Measured in the game over 40 frames each of standing, running, both strafes, back and turning: rifle, auto rifle, shotgun 0 degrees off sideways; up / down 0 to 3, one moment of 17 (shotgun, start of a left strafe).
+- The pistols use the game's raised arm (09 pisOneHandTick), not a baked pose; on the new body they are clean.
+Weak: from behind, the 0.9 m guns still show little more than the muzzle beside his head. Not checked: melee weapons in the hand, skates, bag, elves, a phone.
