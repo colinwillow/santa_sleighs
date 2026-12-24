@@ -185,7 +185,7 @@ function empPulse() { const P = player, c = empChest().clone(), perfect = EMP.ca
   try { WRINGS.push({ p: c.clone(), t: 0, life: .7, str: big ? 2.6 : 1.8, v: 15, w: .9, chs: big ? 2 : 1.4 }); if (WRINGS.length > 16) WRINGS.shift(); } catch (e) {} /* the screen-space ripple (03b) */
   empCrackle(c, R, big); empThoom(big); try { sfxVolt(1, true); } catch (e) {} shk('misc', big ? .3 : .15);
   const s0 = CMBX.src; CMBX.src = 'blast';
-  try { for (const G of [...golems]) { if (!G.alive || G.robot || G.drop > 0) continue; const gp = G.pos || (G.m && G.m.position); if (!gp) continue; const dx = gp.x - c.x, dz = gp.z - c.z, d = Math.hypot(dx, dz);
+  try { for (const G of [...golems]) { if (!G.alive || G.drop > 0) continue; const gp = G.pos || (G.m && G.m.position); if (!gp) continue; const dx = gp.x - c.x, dz = gp.z - c.z, d = Math.hypot(dx, dz);
       if (d > R || Math.abs(gp.y - P.pos.y) > 3) continue; hurtGolem(G, big ? 1 : .5, new THREE.Vector3(dx, 0, dz), gp.clone()); } } finally { CMBX.src = s0; }
   if (big) { HST.t = Math.max(HST.t, EMP.beat); try { lootToast(perfect > 1 ? 'PERFECT EMP x' + perfect : 'PERFECT EMP', 0x9ff8ff); } catch (e) {} try { powerBurst(c, 6 * perfect); } catch (e) {} }
   else if (got) { try { lootToast(got > 1 ? 'EMP x' + got : 'EMP', 0x8fe0ff); } catch (e) {} }
@@ -245,7 +245,7 @@ readInput = (ri => function () { const r = ri.apply(this, arguments); if (!EMP.s
 update = (up => function (dt) { const r = up.apply(this, arguments); if (!EMP.sb) return r;
   if (!MTUR.built && model && !selecting) empBuild();
   if (!EMP.ph) EMP.t = Math.max(0, EMP.t - dt); empStep(dt); turTick(dt); mslTick(dt); empFxTick(dt); earcTick(dt); mwTick(dt);
-  if (MTUR.built && !golems.some(G => G.alive && !G.robot)) { EMP.gT = (EMP.gT || 0) + dt; if (EMP.gT > 4) { EMP.gT = 0; empGolems(); } }
+  if (MTUR.built && !golems.some(G => G.alive)) { EMP.gT = (EMP.gT || 0) + dt; if (EMP.gT > 4) { EMP.gT = 0; empGolems(); } }
   return r; })(update);
 
 // ---- perf section EMP

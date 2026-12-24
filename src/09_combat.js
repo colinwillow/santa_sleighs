@@ -683,7 +683,6 @@ function melSweep(m) {
     { if (typeof hbMelee === 'function' && !m.hitT.has(HB) && hbMelee(b, push)) { m.hitT.set(HB, m.t); at.copy(b); hit++; hm = 'metal'; } } /* (Dec 9) her melee knocks the helper robot (05w) */
     { const CC = craneAt(b, .15); if (CC && !m.hitT.has(CC)) { m.hitT.set(CC, m.t); craneHurt(CC, CR.melee, b.clone()); at.copy(b); hit++; hm = 'metal'; } } // (build 202) the crane (05c)
     if (typeof FRX !== 'undefined' && FRX.on && !m.hitT.has(FRX)) { const fn = frxImpact(b, sword ? .5 : m.sm ? .75 : .55, m.fin || m.sm ? 1.5 : 1, push); if (fn) { m.hitT.set(FRX, m.t); at.copy(b); cut += Math.min(4, fn); hm = hm || 'stone'; } }   /* (lane G, 12n) the fractured houses take his melee */
-    { const HV = hiveAt(b, .15); if (HV && !m.hitT.has(HV)) { m.hitT.set(HV, m.t); hiveHurt(HV, 3, b.clone()); at.copy(b); hit++; hm = 'robot'; } } // (build 216) the hive (05d)
     // the blocks it passes through (the sword cuts; fists knock out a few)
     for (let s = 0; s <= 2; s++) { const q = _k.copy(a).lerp(b, s / 2), R = sword ? .32 : .24;
       for (let ii = Math.floor((q.x - R) / CELL); ii <= Math.floor((q.x + R) / CELL); ii++) for (let jj = Math.max(0, Math.floor((q.y - R) / CELL)); jj <= Math.floor((q.y + R) / CELL); jj++) for (let kk = Math.floor((q.z - R) / CELL); kk <= Math.floor((q.z + R) / CELL); kk++) {
@@ -710,7 +709,7 @@ function melSweep(m) {
 }
 
 // what an enemy is MADE OF, for the sword's impact sound (build 329): the robots / drones / mechs / centipede are metal machines, the kasa is rock, the wasp is soft
-function melMat(G) { return G.wasp ? 'flesh' : 'robot'; }
+function melMat(G) { return 'robot'; }
 function propAt(p, pad = 0, L = PROPS) { for (const R of L) if (R.alive && p.x > R.st.min.x - pad && p.x < R.st.max.x + pad && p.y > R.st.min.y - pad && p.y < R.st.max.y + pad && p.z > R.st.min.z - pad && p.z < R.st.max.z + pad) return R; return null; }
 function hurtProp(R, dmg, push, at) { if (!R.alive) return; if (NET.coop && netCoopProp(R, 'h', dmg, push)) return; /* ONLINE CO-OP (11_net) */ R.hp -= dmg; sfxSet(R.kind === 'set' ? 'stone' : 'imp_wood', .55, .85, 1.1);
   if (R.dcol !== undefined) { const p = at || R.c; for (let q = 0; q < 4; q++) spawnDebris(p.x, p.y, p.z, rand(-2.5, 2.5) - (push ? push.x : 0) * 2, rand(1.5, 4), rand(-2.5, 2.5) - (push ? push.z : 0) * 2, q % 2 ? R.dcol : 0x8a8292, rand(.05, .1), rand(.8, 1.4), 10); /* (build 382) every hit CHIPS it, in its colour */
@@ -1242,7 +1241,7 @@ const laserDot = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTex, color:
 for (const m of [laserCore, laserHalo, laserDot]) { m.visible = false; m.frustumCulled = false; scene.add(m); }
 const _gp = new THREE.Vector3(), _gd = new THREE.Vector3(), _lp = new THREE.Vector3();
 function laserTouch(p) { // the first thing a laser point is inside: blocks, solid boxes, golems, barrels, the ground (no side effects)
-  if (p.y <= 0 || cellAt(p.x, p.y, p.z) || craneAt(p) || hiveAt(p)) return true;
+  if (p.y <= 0 || cellAt(p.x, p.y, p.z) || craneAt(p)) return true;
   for (const b of STATIC) if (p.x > b.min.x && p.x < b.max.x && p.y > b.min.y && p.y < b.max.y && p.z > b.min.z && p.z < b.max.z) return true;
   for (const G of golems) if (G.alive && Math.hypot(p.x - G.pos.x, p.z - G.pos.z) < (G.r || .5) && p.y > G.pos.y && p.y < G.pos.y + (G.h || 1.5)) return true;
   for (const b of barrels) if (b.alive && Math.hypot(p.x - b.pos.x, p.z - b.pos.z) < .45 && Math.abs(p.y - b.pos.y) < .6) return true;
@@ -1433,7 +1432,7 @@ setTimeout(() => { if (typeof perfStep === 'function') perfStep('AIM: NON-ENEMY 
 const aimGone = C => !!C.ref && (C.ref.alive === false || !!C.ref.down || !!C.ref.dead);
 function losClearR(a, b, r) { const d = a.distanceTo(b) - Math.max(ASSIST.near, r + .25); for (let t = .3; t < d; t += ASSIST.step) { _ls.copy(b).sub(a).normalize().multiplyScalar(t).add(a); if (wSolid(_ls)) return false; } return true; }
 setTimeout(() => { /* this file's own: the enemies, the barrels, the breakable props */
-  aimRegister(1, 'enemies', add => { for (const G of golems) if (G.alive && !(G.drop > 0)) add(() => G.c ? G.c.clone() : G.pos.clone().addScaledVector(GF.kind === 'flat' ? _v.set(0, 1, 0) : gravUp(G.pos, _v), G.cy ?? (G.robot ? ROBOT.S * .66 : .75)) /* (build 822) its own body centre (cy) */, Math.min(.8, G.r || .6), G); });
+  aimRegister(1, 'enemies', add => { for (const G of golems) if (G.alive && !(G.drop > 0)) add(() => G.c ? G.c.clone() : G.pos.clone().addScaledVector(GF.kind === 'flat' ? _v.set(0, 1, 0) : gravUp(G.pos, _v), G.cy ?? (.75)) /* (build 822) its own body centre (cy) */, Math.min(.8, G.r || .6), G); });
   aimRegister(3, 'barrels', add => { for (const b of barrels) if (b.alive) add(() => b.pos.clone(), .5, b); });
   aimRegister(3, 'props', add => { for (const R of PROPS) if (R.alive && R.c) add(() => R.c.clone(), .8, R); }); }, 0);
 // ---- (AIM, Colin Dec 6) AIMV: the tie-break weight. DUAL SPLIT AIM: with the dual pistols, when TWO tier-1 targets sit on roughly her line (the second within
@@ -1618,12 +1617,13 @@ function airNadeSim(dvx, dvz) { /* the grenade's own flight from the drop: NADE_
 function airNadeLand() { const A = AIRNADE; const t0 = airNadeSim(0, 0), base = _anP.clone();
   const fx = Math.sin(camYaw), fz = Math.cos(camYaw), ox = A.off.x * fz + A.off.y * fx, oz = -A.off.x * fx + A.off.y * fz; /* off: x = camera right, y = camera forward (m) */
   const T = Math.max(.15, t0); A.dv.set(ox / T, 0, oz / T); A.tF = airNadeSim(A.dv.x, A.dv.z); A.land.copy(_anP); if (!isFinite(A.land.x)) A.land.copy(base); }
+const aimRingGeo = new THREE.RingGeometry(.82, 1, 28).rotateX(-Math.PI / 2);
 function airNadeTick(dt) { const A = AIRNADE, P = player, now = performance.now();
   if (A.btn && !A.on && !A.arc && now - A.t0 > A.hold * 1000) { if (airNadeOK()) { if (AIRG.mode === 'ARC+DOWN') { A.arc = true; QN.held = true; } else airNadeAim(); } else A.btn = null; } /* (09c) ARC+DOWN: the held pad / key opens the throw arc (the crosshair's point) */
   if (typeof gb !== 'undefined' && gb && !gb.stick && !gb.air && !A.on && airNadeOK() && now - gb.t0 > A.hold * 1000) { if (AIRG.mode === 'ARC+DOWN') gbOpen(); else { gb.air = true; airNadeAim(); } }
   if (A.on && (P.grounded || selecting)) { A.on = false; A.btn = null; if (typeof gb !== 'undefined' && gb) gb.air = false; } /* landed while aiming: back to normal */
   P.dropBend = damp(P.dropBend || 0, A.on ? -1.1 : typeof AIRG !== 'undefined' && airArcHeld() ? -1.1 * AIRG.cu : 0, 10, dt); /* (09c ARC+DOWN) tips over by how far the arc is pulled in */ /* the full down-shot tip (DSCAM.max): the landing ring well in view */
-  if (!A.ring) { A.ring = new THREE.Mesh(fbRingGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(.4, 2.2, 2.6), toneMapped: false, transparent: true, opacity: .85, depthWrite: false })); A.ring.renderOrder = 2; A.ring.visible = false; scene.add(A.ring); }
+  if (!A.ring) { A.ring = new THREE.Mesh(aimRingGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(.4, 2.2, 2.6), toneMapped: false, transparent: true, opacity: .85, depthWrite: false })); A.ring.renderOrder = 2; A.ring.visible = false; scene.add(A.ring); }
   if (!A.on) { A.ring.visible = false; return; }
   // the nudge: touch = the button's drag, pad = the right stick (camera right / forward), eased
   let nx = 0, ny = 0; if (typeof gb !== 'undefined' && gb && gb.air) { nx = gb.kx / GBTN.R; ny = -gb.ky / GBTN.R; } else if (A.btn === 'pad') { nx = A.sx; ny = -A.sy; }
@@ -2188,7 +2188,7 @@ function relShot(dir, GN, muzzle) { RF.nShot = (RF.nShot || 0) + 1; if (scopeSho
   if (C && muzzle && RF.lockOn && !aimGone(C)) { const p = C.pt(), R = C.ref, v = (R && R.flyer && R.flyer.vel) || (R && R.wasp && R.wasp.vel) || (R && R.vel && R.vel.isVector3 ? R.vel : null), s = (GN.speed || 70) * BSPD.mult;
     let t = p.distanceTo(muzzle) / s; if (v) { for (let k = 0; k < 3; k++) t = _ls.copy(p).addScaledVector(v, t).distanceTo(muzzle) / s; led = v.length() * t; p.addScaledVector(v, t); }
     dir.copy(p).sub(muzzle).normalize(); RF.lockD = p.distanceTo(muzzle); } else { RF.lockD = 0; if (RF.lockFree) dir.addScaledVector(gravUp(player.pos, _v), -RF.lockFree * .06).normalize(); /* no lock that way: the small free aim the reticle showed */ }
-  RF.last = { off: +off.toFixed(1), tgt: C ? (C.ref && C.ref.flyer ? 'flyer' : C.ref && C.ref.wasp ? 'wasp' : C.ref && C.ref.kasa ? 'kasa' : C.name) : 'none', led: +led.toFixed(2), q: +q.toFixed(2), res: '...' }; rfChip();
+  RF.last = { off: +off.toFixed(1), tgt: C ? C.name : 'none', led: +led.toFixed(2), q: +q.toFixed(2), res: '...' }; rfChip();
   if (q < .3) { const s = .05 * (1 - q / .3); dir.add(new THREE.Vector3(rand(-1, 1), rand(-.5, .5), rand(-1, 1)).multiplyScalar(s)).normalize(); }
   const k = perfect ? 1.35 : q < .3 ? .85 : 1;
   sfxSet(weapon() === 'shotgun' ? 'rifle' : 'rifle', perfect ? .5 : .32, perfect ? .78 : .9, perfect ? .84 : .98); shk('gun', perfect ? .16 : .1);
@@ -2486,7 +2486,7 @@ function tpsTarget() { camera.updateMatrixWorld(); _td.set(0, 0, .5).unproject(c
   const d0 = Math.max(2, (P.pos.x - camera.position.x) * _td.x + (P.pos.y + 1.2 - camera.position.y) * _td.y + (P.pos.z - camera.position.z) * _td.z + .6);
   for (let d = d0; d <= 90; d += .5) { _tr.copy(camera.position).addScaledVector(_td, d);
     if (_tr.distanceTo(_v.set(P.pos.x, P.pos.y + 1, P.pos.z)) < 1.4) continue; // not her own body
-    if ((GF.kind === 'flat' || GF.local ? _tr.y <= groundUnder(_tr.x, _tr.z, _tr.y + .01) + .02 : false) /* (cube, world frame) the city's street is not under her */ || cellAt(_tr.x, _tr.y, _tr.z) || craneAt(_tr) || hiveAt(_tr) || propAt(GF.local ? gfW(_tr, _tw) : _tr) || barrelAt(GF.local ? gfW(_tr, _tw) : _tr)) { T.copy(_tr); return T; } /* (a crate / prop: the crosshair's point, so the shot drops onto it) */
+    if ((GF.kind === 'flat' || GF.local ? _tr.y <= groundUnder(_tr.x, _tr.z, _tr.y + .01) + .02 : false) /* (cube, world frame) the city's street is not under her */ || cellAt(_tr.x, _tr.y, _tr.z) || craneAt(_tr) || propAt(GF.local ? gfW(_tr, _tw) : _tr) || barrelAt(GF.local ? gfW(_tr, _tw) : _tr)) { T.copy(_tr); return T; } /* (a crate / prop: the crosshair's point, so the shot drops onto it) */
     { const w = GF.local ? gfW(_tr, _tw) : _tr; /* (cube) the golems live in the world */ if (GF.kind === 'cube' && wSolid(w)) { T.copy(_tr); return T; } /* (cube) the planet's solid stops the ray in either frame */
       for (const G of golems) if (G.alive && w.distanceTo(G.c ? G.c : _tw2.copy(G.pos).addScaledVector(GF.kind === 'flat' ? _tu.set(0, 1, 0) : gravUp(G.pos, _tu), (G.h || 1.6) * .5)) < Math.max(G.r || .6, (G.h || 1.6) * .55)) { T.copy(_tr); return T; } } }
   return T.copy(_tr); }
@@ -2558,20 +2558,14 @@ function bulletHit(p, dir, dmg = PISTOL.dmg) {
   if (typeof CP !== 'undefined' && CP.on && cpShot(p, dir, dmg)) return 'robot'; /* (12i) a CUBE PAINT bot */
   if (typeof hublShot === 'function' && hublShot(p, dir, dmg)) return 'robot'; /* (12g) the hub's NPCs: a flinch, never damage */
   if (droneShot(p, dir, dmg)) return 'robot'; /* (1029) a DRONE (12c): hers / a bot's / another phone's, if it is hostile to the shooter */
-  if (kasaShot(p)) return 'barrel';
-  if (flyerShot(p)) return 'robot'; // (build 206) a flyer's bomb, held or dropped
   if (puzzleShot(p, dir, dmg)) return 'block_metal'; /* the puzzle kit: switches, boxes (05h) */
   if (slampShot(p)) return 'block_metal'; /* (1297) a street lamp's head pops (01 SLAMP) */
   if (cubeShot(p)) return 'block_metal'; // (build 229) a cube planet switch (05e)
-  if (centiShot(p, dmg)) return 'block_metal'; /* (build 251) a centipede's block, before the enemies round it (05f) */
-  if (centiBullet(p, dir, dmg)) return 'robot'; /* (build 329) a centipede segment: a sphere on its true centre, any face (05f) */
   { const sfh = typeof sfCargoShot === 'function' ? sfCargoShot(p) : null; if (sfh) return sfh; } /* (Dec 8) the sky freighter's cargo blocks (05u) */
   if (typeof hbShot === 'function' && hbShot(p, dir)) return 'block_metal'; /* (Dec 9) the helper robot takes shots (05w): hers + the bots' */
   { const RC = typeof craneRopeAt === 'function' ? craneRopeAt(p) : null; if (RC) { craneRopeHurt(RC, dmg, p); return 'block_metal'; } } /* (Dec 9) the crane's ROPE first: cut, the crate falls (05c) */
   { const CC = craneAt(p); if (CC) { craneHurt(CC, dmg, p); return 'block_metal'; } } // (build 202) and the crane's parts (05c)
-  { const HV = hiveAt(p); if (HV) { hiveHurt(HV, dmg, p.clone()); return 'block_metal'; } } // (build 216) the hive's hubs + beacon (05d)
-  for (const K of kasas) if (K.alive) for (const R of K.rocks) if (R.alive && bhnWP(R.m, _t).distanceTo(p) < .42) { kasaHurt(K, dmg, dir.clone(), p.clone()); return 'stone'; }
-  for (const G of (BHN.gl || golems)) if (G.alive && G.drop <= 0 && Math.hypot(p.x - G.pos.x, p.z - G.pos.z) < (G.r || .6) && p.y > G.pos.y && p.y < G.pos.y + (G.h || 1.6)) { hurtGolem(G, dmg, dir.clone(), p.clone()); enemyHitFx(G, dmg, dir, p, !G.alive); return G.robot || G.mech ? 'robot' : 'golem'; } // (build 180) a mech rings as metal
+  for (const G of (BHN.gl || golems)) if (G.alive && G.drop <= 0 && Math.hypot(p.x - G.pos.x, p.z - G.pos.z) < (G.r || .6) && p.y > G.pos.y && p.y < G.pos.y + (G.h || 1.6)) { hurtGolem(G, dmg, dir.clone(), p.clone()); enemyHitFx(G, dmg, dir, p, !G.alive); return G.mech ? 'robot' : 'golem'; } // (build 180) a mech rings as metal
   { const R = propAt(p, 0, BHN.pr || PROPS); if (R) { hurtProp(R, dmg, dir, p.clone()); return R.kind === 'set' ? 'stone' : 'block_wood'; } }
   { const vh = voxShot(p, dir); if (vh) return vh; } /* (build 250) the voxel sandbox (02b) */
   if (p.y <= 0 && !ugAir(p.x, p.y, p.z)) return 'ground';
@@ -2669,7 +2663,6 @@ function homingUp(p) { return GF.kind === 'flat' ? _hU.set(0, 1, 0) : gravUp(p, 
 function homingTargets(o, d, cone = HOMING.cone, range = HOMING.range) { const out = []; const ca = Math.cos(cone);
   const add = (p, ref) => { const dx = p.x - o.x, dy = p.y - o.y, dz = p.z - o.z, L = Math.hypot(dx, dy, dz); if (L < 1.2 || L > range) return; const c = (dx * d.x + dy * d.y + dz * d.z) / L; if (c < ca) return; out.push({ ref, p, s: L * (1.6 - c) }); };
   for (const G of golems) if (G.alive && !(G.drop > 0)) add(homingPos({ ref: G }), G);
-  if (typeof HIVE !== 'undefined') for (const S of HIVE.live) if (S.awake) for (const H of S.hubs) if (H.alive) add(homingPos({ ref: H }), H);
   out.sort((a, b) => a.s - b.s); return out; }
 const homingPos = t => { const r = t.ref, b = r.g ? r.g.position : r.pos, k = r.g ? 1 : (r.cy || (r.h || 1.4) * .55); return b.clone().addScaledVector(homingUp(b), k); };
 const homingLive = t => t && t.ref && t.ref.alive && !(t.ref.drop > 0);

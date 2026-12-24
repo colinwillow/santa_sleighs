@@ -129,7 +129,7 @@ function drnMapDraw(g, sx, sy, Cx, Cy, Rp, now) { if (!drnRadarOn()) return; con
     const a = Math.atan2(Y, X), lag = ((sw - a) % 6.2832 + 6.2832) % 6.2832, lit = 1 - Math.min(1, lag / 4); const r = (big ? 3.6 : 2.6) * (out ? .8 : 1);
     g.globalAlpha = (out ? .55 : .75) + .25 * lit; g.beginPath(); g.moveTo(X + Cx, Y + Cy - r); g.lineTo(X + Cx + r, Y + Cy); g.lineTo(X + Cx, Y + Cy + r); g.lineTo(X + Cx - r, Y + Cy); g.closePath();
     g.fillStyle = big ? '#ff2a5a' : '#ff3b3b'; g.fill(); g.lineWidth = 1; g.strokeStyle = 'rgba(0,0,0,.8)'; g.stroke(); };
-  for (const G of golems) { if (!G.alive || !G.pos || G.drop > 0) continue; if (Math.abs(G.pos.x - P.x) > R2 || Math.abs(G.pos.z - P.z) > R2) continue; mark(G.pos.x, G.pos.z, !!(G.robot || G.mech)); }
+  for (const G of golems) { if (!G.alive || !G.pos || G.drop > 0) continue; if (Math.abs(G.pos.x - P.x) > R2 || Math.abs(G.pos.z - P.z) > R2) continue; mark(G.pos.x, G.pos.z, !!(G.mech)); }
   try { for (const B of BOT.list) if (!B.down && B.pos && botHostile(BOT.you, B)) mark(B.pos.x, B.pos.z, true); } catch (e) {}
   if (NET.on && NET.vs) for (const id of netHumanIds()) { const Q = NET.peers[id]; if (Q && Q.model && Q.model.visible && !netMate(id)) mark(Q.model.position.x, Q.model.position.z, true); }
   g.globalAlpha = .9; g.fillStyle = '#ff6a6a'; g.font = '900 8px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('UAV', Cx, Cy + Math.min(Rp * .62, 30)); g.restore(); }

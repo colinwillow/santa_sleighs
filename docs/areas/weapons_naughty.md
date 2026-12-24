@@ -57,9 +57,13 @@ Switch: PLAYER & MOVES, NAUGHTY WEAPONS (`santa.naughtyw`, default ON).
 | weapon | twin of | state |
 |---|---|---|
 | furnace thrower | fireplace (`ink`) | live: pick-up near the start, bots, dropped when they fall |
-| tinsel whip, present snatcher, bulb killer, chimney mortar, hobby horse | not chosen | pieces only |
+| tinsel whip | light string (`arc`) | live: pick-up near the start, bots |
+| present snatcher, bulb killer, chimney mortar, hobby horse | not chosen | pieces only |
 
-- **Furnace**: hold = mint flame, 2.6 m cold to 5.2 m hot. Held too long, both side doors burst (scalds within 3 m) and it must blow off. Coal = 55 ticks. Damage `.42` a tick x (.6 to 1.4 by heat), every .1 s.
+- **Furnace**: hold = mint flame, 2.6 m cold to 5.6 m hot. Held too long, both side doors burst (scalds within 3 m) and it must blow off. Coal = 55 ticks. Damage `.42` a tick x (.6 to 1.4 by heat), every .1 s.
+- **Tinsel whip**: every shot cracks (4.1 m, sharpest in the last 1.3 m); the third quick one sweeps all round and trips. The RELOAD stakes the wire across the street: whoever walks into it falls over (`lsHold`, 09x). The next shot rips it out and pulls whoever hangs in it. It comes in by itself after 25 s or 11 m.
+- **Tin driller with the furnace**: about 4 pairs in 10 have one (`NAUT.ink.toy`). It coughs smoke for .7 s, then burns 1.3 s; hurt it while it coughs and it goes out. It drops the furnace when it falls.
+- A new weapon = one row in `NAUT` + its shot in `fireBullet` + its moments in `NAUCUE`.
 - **Hold**: one hand at the hip, by an upright handle on the stove's inner side (`CARRY` in the piece, live game only; the showroom keeps the two-hand grip). On the pistol grip the stove stood in front of his face.
 - **On the ground** it is the folded stove; the drop carries `D.nau`. `NAUW.mk` tells `niceGround` which twin is being dressed.
 - **Bots**: every second hostile bot draws it within 7 m and puts it away past 10 m. Their fire and a friend's fire (net event `nf`) are drawn by one shared `Puffs`.
