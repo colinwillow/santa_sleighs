@@ -191,3 +191,4 @@ THE WINTER WIND (src/09zzg_candyfx.js) -- recorded CC0 only
 - loop_wind (32 s, no seam): "Storm Arwen 2022" by Tsorthan Grove, a recording of the real storm, CC0: https://opengameart.org/content/storm-arwen-2022
   (its calmest half minute, mono 22 kHz, rain hiss and rumble taken off, levelled, ends crossfaded over 5 s)
 - Santa's sleigh, presents (assets/cars/fly): pu_bell_1..3 (windows light up), br_snow_1..3 (landing), impact_thud_a_1 / 2 (soot), all as credited above
+- Bell hammer (assets/weapons): pu_bell_1 played slow (the ring), impact_thud_a_1 (the blow), both as credited above
