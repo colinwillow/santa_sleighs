@@ -1,0 +1,36 @@
+# EFFECTS (`pieces/fx/`)
+
+Look at them: `showroom.html?piece=fx-<name>`. The modules others import are in `pieces/fx/_fx/`. Painted look: flat steps, ragged edges, no glow discs, no flat rings, no camera shake.
+Every module: made once, `tick(dt)` each frame, `dispose()` at the end. All motion comes from `dt`.
+
+| what | module | draws HIGH / LOW | cost | one line |
+|---|---|---|---|---|
+| 1. SNOW UNDER FEET | `tracks.js` | 1 / 1 | up to 420 / 180 marks, 2 triangles each; the buffer is written only when a mark is made | `const snow = tracks(scene, { height }); snow.follow(santa, { kind: 'boot' }); snow.burst(pos, dir, 1); snow.tick(dt)` |
+| 2. THE CHEER WAVE, THE GLOOM | `cheer.js` | 0 / 0 (it changes the materials that are there) | per pixel: 4 distances + 3 noises (LOW 2); next to nothing where cheer has won and no lamp is near | `const ch = cheer({ dark: true }).on(street); ch.light(pos); ch.gloom(pos); ch.tick(dt)` |
+| bulbs that listen | `cheer.js` | 1 / 1 | about 60 triangles a bulb; written only while bulbs change | `const b = bulbs(ch, [{ at: [x, y, z], hex }], { fx: puffs() }); root.add(b.mesh)` |
+
+## 1. Snow under feet (`fx-footprints`, sheet `images/feedback/push/fx/footprints.jpg`)
+- A mark is one flat quad that looks INTO the snow: the shader works out where the eye meets the floor of the hole, so there are walls and a floor that shift as you move. No ground has to be changed, it fits any snow, any light, any time of day (it only darkens or lightens what is under it).
+- Marks close from their edges in about 45 s (`life`), craters in 72 s; they never fade.
+- `follow(object, { kind, size, stride, gap, wide, on })`: kinds `boot`, `paw`, `hoof` (steps, left and right), `sled`, `wheel`, `drag` (runs). `on: () => !santa.air` stops it in mid air. `step(...)` and `line(...)` if the game knows better when a foot lands.
+- `height(x, z)`: the ground. Marks tilt with it. On a sharp bump a wide crater can lie a little off the snow.
+- Put it into the scene once per ground, not once per player. Call it for snow only: it does not know what it stands on.
+- Only the boot, the sledge and the crater have been looked at; `paw`, `hoof`, `wheel`, `drag` have not.
+
+## 2. The cheer wave and the gloom (`fx-cheer`, sheet `images/feedback/push/fx/cheer.jpg`)
+- A front runs out from a point at `speed` m/s with a ragged golden brush edge; behind it colour comes back, frost draws back from the windows a few metres later, lamps throw warm light on the ground, bulbs come on one after another (dark, blink, overshoot, settle). THE GLOOM: a mint edge, black soot behind it, then grey, blotched with soot; bulbs flare and burst.
+- `ch.on(root, { pane })` adds a few lines to every toon / standard / lambert / phong material under root, also those with their own `onBeforeCompile` (houses, ground, kit, characters). Do it once, after the place is built: it means one shader build per material. `ch.off()` puts them back. Plain ShaderMaterials (puffs, sky) are left alone.
+- `pane`: GLSL that says which pixels are glass. `HOUSE` is the one for `pieces/houses`. Without it windows just go dark.
+- **A game mode:** `ch.at(x, y, z).k` is 1 in cheer, 0 in gloom (the same object each time: read it at once). Up to 4 fronts at once, the newer wins where they meet. `ch.light(pos, { reach: 6 })` stops at 6 m and stays: a beacon's safe circle; the returned front can be moved (`f.move`) or ended (`f.stop()`). `size` = metres to the far end of the place; a front that is past it has won and frees its slot. A fifth front pushes the oldest out.
+- `ch.lamp(i, x, y, z, r)`: warm light on the ground, six lamps at most (0..5). `ch.each(fn)`: your own thing on each tick.
+- Moves in the showroom: CHEER, GLOOM, TUG OF WAR, SAFE CIRCLE. Hit anything: that spot changes sides.
+- Weak: the showroom's own ground and sky stay as they are (only the street is painted); the ragged edge and `at()` differ by up to about 1.5 m; black ink lines do not change.
+- Sounds that would fit: `pu_bell` as strings come on, `br_glass` for bursting bulbs.
+
+## Tools
+`node pieces/fx/_fx/shot.mjs out.jpg fx-cheer[:LOW] "0,4,13>0,2,-3@NIGHT" "CHEER:1" "+2"`: cameras, moves and waits, one frame each.
+
+Pictures used: 0 of 8. Nothing here was checked on a phone or inside the game.
+
+## Next
+3 snow that moves, 4 coal fire and stove smoke, 5 glitter / tinsel / paper / candy bursts, 6 ice, 7 sleigh trails, beacon beam, aurora, blizzard front.

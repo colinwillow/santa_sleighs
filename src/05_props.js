@@ -106,7 +106,7 @@ const _gsList = [];
 function updateGolems(dtAll) { let dt = dtAll;
   const P = player; _gsList.length = 0; for (const G of golems) _gsList.push(G);
   for (const G of _gsList) {
-    if (!G.alive || G.robot || G.kasa || G.wasp || G.flyer || G.centi) continue;
+    if (!G.alive || G.robot || G.kasa || G.wasp || G.flyer || G.centi || G.piece /* 12p */) continue;
     if (G.dorm && DORM.on) continue; /* (1397) DORMANT: left far behind -- frozen as it is (below) */
     dt = dtAll; if (GSL.on && !(G.drop > 0) && !G.spider) { G.slAcc = (G.slAcc || 0) + dtAll; G.slK = (G.slK || 0) + 1; if (Math.hypot(P.pos.x - G.pos.x, P.pos.z - G.pos.z) > GSL.far && G.slK % GSL.every && G.slAcc < .3) continue; dt = G.slAcc; G.slAcc = 0; }
     try { enemyStride(G, G.spider ? 'spider' : G.mech ? 'mech' : 'golem'); } catch (e) {} /* (build 812) its footsteps, by distance covered */
