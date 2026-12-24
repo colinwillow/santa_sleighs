@@ -7,7 +7,7 @@ const HAND = .36, BAR = .235, TAU = Math.PI * 2;      // showroom height of the 
 const HEAT = { up: .3, down: .11, burst: 1, cool: .42 }, FLAME = { cold: 3.4, hot: 7.6, gap: .034 };
 
 /* the live game carries it one-handed: an upright handle on the stove's inner side, the fist is there and not on the pistol grip */
-const CARRY = [.215, .34, -.01];
+const CARRY = [.29, .34, -.01];
 function build(quality, live) {
   const R = new Rig(11, quality), body = R.part('body', null, [0, 0, 0]);
   /* the stove: crooked cranberry box in a soot-iron frame */
@@ -87,9 +87,9 @@ function build(quality, live) {
 export async function make(ctx = {}) {
   const root = new THREE.Group(), gun = new THREE.Group(), W = build(ctx.quality, !ctx.showroom), F = new Puffs(ctx.quality === 'LOW' ? 36 : 60), S = W.set, r = rng(21); gun.add(W.mesh); root.add(gun, F.mesh); if (ctx.showroom) gun.position.y = HAND; else gun.position.set(-CARRY[0], -CARRY[1], -CARRY[2]);
   const floor = ctx.showroom ? .015 : null, s = { open: 1, want: 1, heat: .12, coal: 1, move: 'IDLE', t: 0, clock: 0, puff: 0, idle: 0, valve: 0, pump: .35, pumpWant: .35, kick: 0, flare: 0, wob: 0, wobV: 0, sway: 0, swayV: 0, burst: 0, shake: 0, last: -1, drops: -1, wx: 0 }, P = new THREE.Vector3(), D = new THREE.Vector3(), O = new THREE.Vector3();
-  const go = m => { s.move = m; s.t = 0; s.gap = 0; s.done = 0; }, live = !ctx.showroom, FAR = live ? 2.1 : 1;
+  const go = m => { s.move = m; s.t = 0; s.gap = 0; s.done = 0; }, live = !ctx.showroom, FAR = live ? 2.6 : 1, OUTWARD = live ? [-.16, .1, 1] : [0, 0, 1];
   const muzzle = [0, 0, .22], still3 = () => W.freeze().map(m => { m.position.copy(gun.position); return m; });
-  function flame(dt, k) { s.puff -= dt; while (s.puff < 0) { s.puff += FLAME.gap; W.at('nozzle', muzzle, P); W.dir('nozzle', [0, 0, 1], D).multiplyScalar((FLAME.cold + (FLAME.hot - FLAME.cold) * s.heat) * FAR); D.y += .15; F.emit(FIRE, P, D, { size: .05 * FAR, grow: (.17 + .1 * s.heat) * FAR, life: .42 * k, drag: 1.3, up: 1.4, long: .75, spread: .28 * FAR }); if (r() < .3) F.emit(SPARK, P, D, { size: .012, grow: .008, life: .6, drag: 1, up: -1, long: 2.4, spread: 1.1 }); if (r() < .16) F.emit(SMOKE, P.addScaledVector(D, .3), D.multiplyScalar(.35), { size: .05, grow: .16, life: 1, up: .9, spread: .3 }); } }
+  function flame(dt, k) { s.puff -= dt; while (s.puff < 0) { s.puff += FLAME.gap; W.at('nozzle', muzzle, P); W.dir('nozzle', OUTWARD, D).normalize().multiplyScalar((FLAME.cold + (FLAME.hot - FLAME.cold) * s.heat) * FAR); D.y += .15; F.emit(FIRE, P, D, { size: .05 * FAR, grow: (.17 + .1 * s.heat) * FAR, life: .42 * k, drag: 1.3, up: 1.4, long: .75, spread: .28 * FAR }); if (r() < .3) F.emit(SPARK, P, D, { size: .012, grow: .008, life: .6, drag: 1, up: -1, long: 2.4, spread: 1.1 }); if (r() < .16) F.emit(SMOKE, P.addScaledVector(D, .3), D.multiplyScalar(.35), { size: .05, grow: .16, life: 1, up: .9, spread: .3 }); } }
   const flue = (k, n = 1) => { for (const [b, x] of [['tineL', .115], ['tineR', -.115]]) for (let i = 0; i < n; i++) { W.at(b, [x, .25, -.01], P); F.emit(SMOKE, P, D.set((r() - .5) * .1, .35 + k * .8, -.12), { size: .018 + k * .012, grow: .05 + k * .07, life: 1 + k * .4, drag: .8, up: .25, spread: .06 + k * .1 }); } };
   function steam(n) { for (const [d, x] of [['doorL', 1], ['doorR', -1]]) for (let i = 0; i < n; i++) { W.at('body', [x * .14, .22, .02], P); F.emit(STEAM, P, W.dir('body', [x, .15, -.1], D).multiplyScalar(2.6), { size: .035, grow: .16, life: .6, drag: 3.2, up: .7, long: .35, spread: .4 }); } }
   const api = { root, held: gun, tris: W.tris, by: W.by, moves: ['DRAW', 'IDLE', 'FIRE', 'OVERHEAT', 'LAST COAL', 'RELOAD', 'STOW'], state: s, grip: { right: [0, 0, 0], left: ctx.showroom ? [0, .115, .255] : null, muzzle: ctx.showroom ? [0, BAR, .69] : [-CARRY[0], BAR - CARRY[1], .69 - CARRY[2]], line: ctx.showroom ? [0, -.97, -.24] : [0, -1, -.12], mount: gun },

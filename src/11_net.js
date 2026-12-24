@@ -282,8 +282,8 @@ const NETCO = { hz: 10, delay: .13, keep: 6, lostT: 2500, zones: true, ownR: 60,
 try { const o = JSON.parse(localStorage.getItem('santa.netco') || 'null'); if (o) { if (o.zones != null) NETCO.zones = !!o.zones; if (o.ownR >= 20 && o.ownR <= 150) NETCO.ownR = +o.ownR; if (o.leash >= 30 && o.leash <= 200) NETCO.leash = +o.leash; } } catch (e) {}
 NET.mir = new Map(); NET.hostLive = new Map(); NET.snapsBy = new Map(); NET.nid = 0;
 function netGuest() { return !!NET.guest; }
-const netKindOf = G => G.piece ? 'p:' + G.piece /* 12p */ : G.robot ? 'r' : G.kasa ? 'k' : G.wasp ? 'w' : G.flyer ? 'f' : G.centi ? '' : G.spider ? 's' : 'm';
-const netBody = G => G.robot ? G.robot.root : G.kasa ? G.kasa.root : G.wasp ? G.wasp.root : G.flyer ? G.flyer.root : G.m;
+const netKindOf = G => G.piece ? 'p:' + G.piece /* 12p */ : G.robot ? 'r' : G.centi ? '' : 'm';
+const netBody = G => G.robot ? G.robot.root : G.m;
 const r3 = v => Math.round(v * 1e3) / 1e3;
 // the host order (as netHostId): -1 = a before b
 function netRankCmp(a, b) { if (a.cr !== b.cr) return a.cr > b.cr ? -1 : 1; if (a.jt !== b.jt) return a.jt < b.jt ? -1 : 1; return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; }
@@ -300,7 +300,6 @@ function netNearMe(x, z) { const R = NETCO.ownR + 40, dx = player.pos.x - x, dz 
 function netNearPeer(x, z) { const R = NETCO.ownR + 40, R2 = R * R, me = String(NET.myId); for (const w of netWho()) { if (w.id === me) continue; const dx = w.x - x, dz = w.z - z; if (dx * dx + dz * dz < R2) return true; } return false; }
 // a hive / hub / thruster runs here (spawns, takes hits) only when its zone is mine -- what the hive code asks instead of "am I a guest" (05d)
 function netZoneGuest(p) { if (!NET.on || !NET.coop || NET.myId == null) return false; if (!p) return !!NET.guest; return !netMineAt(p.x, p.z); }
-function netHubAt(H) { return H.c || H.b0 || (H.S && H.S.c) || null; }
 // a body that is somebody else's copy (its owner runs it): no strays, no shots of its own
 function netMirrored(G) { return !!(G && G.nsrc != null); }
 // a hit on a body (04 hurtGolem): mine = applied here; a mirror = an intent to its owner (nothing applied here unless it is the owner's word coming back, NET.authOK)
@@ -309,64 +308,38 @@ function netCoopHurt(G, dmg, push, at) { if (!NET.on) return false; if (G.nsrc =
   G.flash = .15; return true; }
 function netCoopProp(R, how, dmg, push) { if (!NET.on) return false; if (!NET.guest) { if (how === 's') netPropTold(R); return false; } if (NET.authOK) return false; const i = R.nsid; if (i == null) return false; /* (CO-OP step 2) its stable id; a local-only crate (no id) breaks here */
   if (!NET.replay) netEv('pr', { to: netHostId(), i, h: how, d: dmg, p: push ? [r3(push.x), 0, r3(push.z)] : null }); return true; }
-// a hit on a hive part: its zone's owner applies it (here, or as an intent sent to them)
-function netCoopHive(H, dmg, p) { if (!NET.on || NET.authOK || NET.myId == null) return false; const at = netHubAt(H), own = at ? netOwner(at.x, at.z) : netHostId(); if (own === String(NET.myId)) return false;
-  if (!NET.replay) netEv('hh', { to: own, s: H.S.D.id, i: H.i, d: dmg, a: [r3(p.x), r3(p.y), r3(p.z)] }); return true; }
-function netCoopHubDie(H) { if (NET.on && NET.coop && NET.myId != null && !NET.replay) netEv('hd', { s: H.S.D.id, i: H.i }); }
-function netHub(sid, i) { for (const S of HIVE.live) if (S.D.id === sid) return (i === -1 ? S.B : i < -1 ? S.thr && S.thr[-2 - i] : S.hubs[i]) || null; return null; } /* (build 557) i = -1: the beacon's core (05d) */
 function netAuth(f) { NET.authOK = 1; NET.replay = 1; try { f(); } finally { NET.authOK = 0; NET.replay = 0; } }
-function netCoopSync(to) { if (!NET.coop || NET.myId == null || !NET.on) return; const pr = [], hd = [];
-  for (const R of PROPS) if (!R.alive && R.nsid != null) pr.push(R.nsid); for (const S of HIVE.live) { for (const H of S.hubs) if (!H.alive && H.i != null) hd.push([S.D.id, H.i]); if (S.B && !S.B.alive) hd.push([S.D.id, -1]); for (const T of S.thr || []) if (!T.alive) hd.push([S.D.id, T.i]); } /* (build 562) + the beacon's core (05d) */
-  const mem = {}; for (const id in HIVE.mem) { const M = HIVE.mem[id]; if (M.dead.length || M.open || M.taken || M.armed) mem[id] = { d: M.dead.slice(), o: M.open ? 1 : 0, t: M.taken ? 1 : 0, a: M.armed ? 1 : 0 }; }
-  netEv('sy', { to, pr, hd, mem, mo: NET.mode }); }
-// (CO-OP step 4, docs/COOP.md 1.3) SHARED SECTOR PROGRESS. HIVE.mem (dead hubs, an opened core, a taken crystal, an armed beacon) is the ROOM's: every change
-// is told to everyone (`hd` a hub / core, `ct` the crystal, `sa` the beacon armed) and lands the same way here -- through the real code under netAuth when
-// the sector is loaded (the hub shatters, the core blows, the beacon's pulse + beam + dome + radio play), or into HIVE.mem when it is not (it comes back that
-// way when its chunk loads: 05d hiveBuild / 05o secHost read the memory). A newcomer gets everyone's memory in the SYNC (`sy.mem`), merged (a union).
-function netSecLive(id) { for (const S of HIVE.live) if (S.D.id === id) return S; return null; }
-function netHdIn(sid, i) { const H = netHub(sid, i); if (H) { if (H.alive) netAuth(() => hubDie(H)); return; } if (netSecLive(sid)) return; const M = hiveMem(sid); if (i === -1) M.open = true; else if (i >= 0 && !M.dead.includes(i)) M.dead.push(i); }
-// the crystal, taken on another phone: here it just goes (no hold-up beat, no power -- that was theirs), the sector is CLEARED, a toast says who
-function netCrystalIn(sid, who) { const S = netSecLive(sid), M = hiveMem(sid); if (M.taken) return; M.taken = true; if (!S) return;
-  if (S.gem) S.gem.visible = false; if (S.bst === 'open') S.bst = 'clear'; if (typeof hiveSegs === 'function' && S.segs) try { hiveSegs(S); } catch (e) {} hiveToast('POWER CRYSTAL', (who || 'A TEAMMATE') + ' TOOK IT'); }
-function netCrystalOut(S) { if (NET.on && NET.coop && NET.myId != null && !NET.replay) netEv('ct', { s: S.D.id, w: netName() }); }
-// the beacon, armed on another phone: every segment lit, then the real ARMED (the pulse, the beam, the dome, the radio) here too
-function netArmIn(sid) { const S = netSecLive(sid), M = hiveMem(sid); if (M.armed) return; const B = S && S.secB; if (!B) { M.armed = true; return; } if (B.armed) return;
-  netAuth(() => { B.bases.forEach((b, i) => secLightQuiet(B, i)); B.ready = true; B.rim.visible = true; secArmed(B); }); M.armed = true; }
-function netArmOut(B) { if (NET.on && NET.coop && NET.myId != null && !NET.replay && B.S) netEv('sa', { s: B.S.D.id }); }
+function netCoopSync(to) { if (!NET.coop || NET.myId == null || !NET.on) return; const pr = [];
+  for (const R of PROPS) if (!R.alive && R.nsid != null) pr.push(R.nsid);
+  netEv('sy', { to, pr, mo: NET.mode }); }
 // (CO-OP step 5, docs/COOP.md 1.4) LOOT: PER PLAYER (Colin). Every crate, barrel, hub and supply drop already rolls on each phone through its own code, so
 // nobody takes a friend's ammo. GUN BEACONS are world objects: first touch wins -- the taker's phone tells the room (`gt`, the beacon's stable id) and
 // the gun leaves every other pedestal at once; each phone's respawn timer starts then (its re-roll is its own).
 function netGbTaken(B) { if (NET.on && NET.coop && NET.myId != null && B.sid) netEv('gt', { g: B.sid }); }
 function netGbIn(sid) { for (const B of GB.list) if (B.sid === sid) { if (B.D) { const d = drops.indexOf(B.D); if (d >= 0) drops.splice(d, 1); scene.remove(B.D.m); B.D = null; B.t = GB.respawn; } return; } }     /* (no shatter here: that flies into the taker) */
-function netMemIn(mem) { for (const id in mem || {}) { const o = mem[id]; for (const i of o.d || []) netHdIn(id, i); if (o.o) netHdIn(id, -1); if (o.t) netCrystalIn(id, null); if (o.a) netArmIn(id); } }
 function netEvent3(P, m) { const e = m.e, src = String(m.id);
   if (e === 'sn') { let S = NET.snapsBy.get(src); if (!S) NET.snapsBy.set(src, S = []); S.push({ t: performance.now(), L: m.L }); if (S.length > NETCO.keep) S.shift(); if (src === netHostId()) NET.hostT = performance.now(); return; }
   if (e === 'hu') { NET.huIn = (NET.huIn || 0) + 1; const G = NET.hostLive.get(m.n); if (G && G.alive && G.nsrc == null) hurtGolem(G, m.d, m.p ? new THREE.Vector3(...m.p) : new THREE.Vector3(), m.a ? new THREE.Vector3(...m.a) : G.pos.clone()); return; }
   if (e === 'pr' && !NET.guest) { const R = netPropBy(m.i); if (R && R.alive) { const pv = m.p ? new THREE.Vector3(...m.p) : new THREE.Vector3(); if (m.h === 's') smashProp(R, pv); else hurtProp(R, m.d, pv); } return; }
-  if (e === 'hh') { const H = netHub(m.s, m.i); if (H && H.alive) hiveHurt(H, m.d, new THREE.Vector3(...m.a)); return; }
   if (e === 'die') { const k = src + '|' + m.n, G = NET.mir.get(k); if (G) { netMirKill(G, m.p ? new THREE.Vector3(...m.p) : new THREE.Vector3(rand(-1, 1), 0, rand(-1, 1))); NET.mir.delete(k); } return; }
   if (e === 'pk' && NET.guest) { const R = netPropBy(m.i); if (R && R.alive) netAuth(() => smashProp(R, m.p ? new THREE.Vector3(...m.p) : null)); return; }
-  if (e === 'hd') { netHdIn(m.s, m.i); return; }
-  if (e === 'ct') { netCrystalIn(m.s, m.w); return; }
-  if (e === 'sa') { netArmIn(m.s); return; }
   if (e === 'gt') { netGbIn(m.g); return; }
   if (e === 'mpar') { if (String(m.to) === String(NET.myId) && typeof melStagger === 'function') { const Q = NET.peers[src]; melStagger(Q && Q.model ? Q.model.position : null); } return; }     /* my blow was countered on their phone (12 MELV) */
   if (e === 'rb') { if (typeof rbgNetIn === 'function') rbgNetIn(src, m); return; }
   if (e === 'rbc') { if (typeof rbgTeam === 'function' && typeof RBG !== 'undefined' && RBG.on && !RBG.guest && (m.c === 'repair' || m.c === 'pulse')) rbgTeam(m.c); return; }     /* ROBUGS: a guest's TEAM card (05p) */     /* ROBUGS: the host's run state (05p) */
-  if (e === 'sy') { for (const i of m.pr || []) {     /* (step 8) a smashed crate is smashed for good: anyone's word, so a host coming back after a migration catches up */ const R = netPropBy(i); if (R && R.alive) netAuth(() => smashProp(R, null)); } for (const [sid, i] of m.hd || []) netHdIn(sid, i); netMemIn(m.mem); return; } }
+  if (e === 'sy') { for (const i of m.pr || []) {     /* (step 8) a smashed crate is smashed for good: anyone's word, so a host coming back after a migration catches up */ const R = netPropBy(i); if (R && R.alive) netAuth(() => smashProp(R, null)); } return; } }
 // a host smash of a crate (host-side, its own or a guest's intent) tells the guests
 function netPropTold(R) { if (!NET.on || !NET.coop || NET.guest || NET.myId == null || NET.replay) return; if (R.nsid != null) netEv('pk', { i: R.nsid }); }
 // (CO-OP step 2) a prop by its stable net id ('p<n>', fixed at boot in 01): never a PROPS index, which differs between phones once one has spliced it
 function netPropBy(id) { if (typeof id !== 'string') return null; for (const R of PROPS) if (R.nsid === id) return R; return null; }
 // a mirror plays its owner's death (its own die path: the burst, the bits, the power)
-function netMirKill(G, push) { netAuth(() => { const X = G.robot || G.kasa || G.wasp || G.flyer;
-  if (G.robot) robotDie(G.robot, push); else if (G.kasa) kasaDie(G.kasa, push); else if (G.wasp) waspDie(G.wasp, push); else if (G.flyer) flyerDie(G.flyer, push); else hurtGolem(G, 999, push, G.pos.clone()); if (X) X.alive = false; }); }
+function netMirKill(G, push) { netAuth(() => { const X = G.robot;
+  if (G.robot) robotDie(G.robot, push); else hurtGolem(G, 999, push, G.pos.clone()); if (X) X.alive = false; }); }
 // a body gone, quietly (somebody else runs this zone)
 function netCull(G) { G.alive = false; const i = golems.indexOf(G); if (i >= 0) golems.splice(i, 1);
-  const X = G.robot || G.kasa || G.wasp || G.flyer; if (X) { X.alive = false; X.deadT = 0; if (X.root) X.root.visible = false; } else if (G.m) scene.remove(G.m); }
+  const X = G.robot; if (X) { X.alive = false; X.deadT = 0; if (X.root) X.root.visible = false; } else if (G.m) scene.remove(G.m); }
 function netMirSpawn(src, e) { const [n, k, x, y, z] = e; let G = null;
-  if (k === 'r') { const R = spawnRobot(x, z); G = R && R.G; } else if (k === 'k') { const K = spawnKasa(x, z); G = K && K.G; } else if (k === 'w') { const W = spawnWasp(x, z, [x, z]); G = W && W.G; }
-  else if (k === 'f') { const F = spawnFlyer(x, z, [x, z]); G = F && F.G; } else if (k === 'm' || k === 's') { G = addGolem(x, z, 0); if (G && k === 's' && typeof spiderSkin === 'function') spiderSkin(G); }
+  if (k === 'r') { const R = spawnRobot(x, z); G = R && R.G; } else if (k === 'm') G = addGolem(x, z, 0);
   if (G) { G.nnid = n; G.nsrc = src; NET.mir.set(src + '|' + n, G); } return G; }
 // MINE: the snapshot of the bodies I own (10 Hz) + the deaths since the last one. A body whose zone is somebody else's is culled quietly (no death:
 // they adopt their copy of it)

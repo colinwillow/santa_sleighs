@@ -37,7 +37,7 @@ function groundUnder(x, z, y) { // highest solid top at or below y (static boxes
   let top = ugFloor(x, z, y); /* (958) the street plane -- or, over a manhole / below the street, the tunnel floor (01b) */
   for (const b of STATIC) if (!b.jk && x > b.min.x && x < b.max.x && z > b.min.z && z < b.max.z && b.max.y <= y + .3) top = Math.max(top, b.max.y);   /* (1999) a ramp's walking steps: its exact slope below instead */
   if (jkH) { const h = jkH(x, z); if (h !== null && h <= y + .3 && h > top) top = h; }
-  top = Math.max(top, arrGround(x, z, y)); /* the ARRIVAL PIECE (03d) */
+  
   top = Math.max(top, bkGroundAt(x, z, y)); /* (05m) the bike track's surface (?sb=bike) */
   return top;
 }
@@ -55,7 +55,7 @@ function groundUnderFx(x, z, y) { if (!FXO.on || GF.local) return groundUnder(x,
   if (L) for (const b of L) if (x > b.min.x && x < b.max.x && z > b.min.z && z < b.max.z && b.max.y <= y3 && b.max.y > top) top = b.max.y;
   for (const b of FXO.big) if (x > b.min.x && x < b.max.x && z > b.min.z && z < b.max.z && b.max.y <= y3 && b.max.y > top) top = b.max.y;
   if (jkH) { const h = jkH(x, z); if (h !== null && h <= y3 && h > top) top = h; }
-  top = Math.max(top, arrGround(x, z, y)); top = Math.max(top, bkGroundAt(x, z, y)); return top; }
+  top = Math.max(top, bkGroundAt(x, z, y)); return top; }
 setTimeout(() => { if (window.JAX) window.JAX.FXO = FXO; if (typeof perfRow !== 'function') return; const b = document.createElement('button'), lb = () => b.textContent = 'FIGHT FX OPT: ' + (FXO.on ? 'ON (grid ground for debris / bits, no per-death geometry copies, lean debris push)' : 'OFF (the old paths)'); lb();
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); FXO.on = !FXO.on; try { localStorage.setItem('santa.fxopt', FXO.on ? 'ON' : 'OFF'); } catch (er) {} lb(); }); perfRow('MISC', b); }, 1600);
 function floorBelowFx(x, z, y) { if (!FXO.on) return floorBelow(x, z, y); let top = groundUnderFx(x, z, y);
@@ -324,7 +324,7 @@ function explodeCarve(p, R) { const touched = new Set(), r1 = R + CELL;
     try { spawnDebris((i + .5) * CELL, (j + .5) * CELL, (k + .5) * CELL, rand(-4, 4), rand(2, 7), rand(-4, 4), c.color, CELL * .7, rand(3, 6), 10, c.fam); } catch (e) {} removeCell(c); }
   if (touched.size) { try { collapse(touched); markHit(touched); } catch (e) { xerr('blast', e); } } }
 function explode(p, R = 2.3, power = 1, launch = 1, knock = false, snd = 'boom', fx = null) { const cheap = blbCheap(); try { if (typeof hublBoom === 'function') hublBoom(p, R, power); } catch (e) {} /* (12g) the hub's NPCs stagger from it */
-  const nh = NET.noHurt; /* ONLINE (11_net): a blast replayed from another phone carves + shows, but hurts / pushes nothing here */ if (!nh) { craneBlast(p, R); hiveBlast(p, R); try { if (typeof hbBlast === 'function') hbBlast(p, R); } catch (e) {} try { if (typeof sfCargoBlast === 'function') sfCargoBlast(p, R); } catch (e) {} /* (Dec 8) the freighter's cargo (05u) */ if (BOT.list.length) botBlast(p, R, power); if (typeof CP !== 'undefined' && CP.on) cpBlast(p, R); /* (12i) */ if (typeof PKIT !== 'undefined') { towerBlast(p, R); paintExplode(p, R); } /* (12j) TOWERS + WHAT PAINTS: EXPLOSIONS */ /* BOT PLAYERS (12_bots) */ } voxBlast(p, R, power); /* (build 250) the voxel sandbox (02b) */ puzzleBlast(p, R); /* the puzzle kit: boxes, keyed doors, cracks (05h) */ if (!cheap) warpBlast(p, R, power, fx, snd, launch); /* GRID WARP (03b) */ // (build 202) and crane parts (05c), (build 216) the hive (05d)
+  const nh = NET.noHurt; /* ONLINE (11_net): a blast replayed from another phone carves + shows, but hurts / pushes nothing here */ if (!nh) { craneBlast(p, R); try { if (typeof hbBlast === 'function') hbBlast(p, R); } catch (e) {} try { if (typeof sfCargoBlast === 'function') sfCargoBlast(p, R); } catch (e) {} /* (Dec 8) the freighter's cargo (05u) */ if (BOT.list.length) botBlast(p, R, power); if (typeof CP !== 'undefined' && CP.on) cpBlast(p, R); /* (12i) */ if (typeof PKIT !== 'undefined') { towerBlast(p, R); paintExplode(p, R); } /* (12j) TOWERS + WHAT PAINTS: EXPLOSIONS */ /* BOT PLAYERS (12_bots) */ } voxBlast(p, R, power); /* (build 250) the voxel sandbox (02b) */ puzzleBlast(p, R); /* the puzzle kit: boxes, keyed doors, cracks (05h) */ if (!cheap) warpBlast(p, R, power, fx, snd, launch); /* GRID WARP (03b) */ // (build 202) and crane parts (05c), (build 216) the hive (05d)
   const styQ = STY.quiet; /* (1571) a STYLIZED grenade (03g) draws its own burst: no puffs / shock ring / ground fx here (the gameplay, debris, flash, shake, sound stay) */
   if (!styQ && !cheap && fx !== 'pop' && R >= 1.5) ringFx(p.clone(), { kind: 'shock', r: R * 1.35, T: .5, normal: gravDir(new THREE.Vector3(0, 1, 0)), tint: facH([1.6, .95, .55]), sparks: 12 }); /* (build 449) a ground SHOCKWAVE (03c ring) */
   try { lootBlast(p, R); } catch (e) {} /* (build 518) a blast tosses loot / world guns: they fall back and settle (05g) */
