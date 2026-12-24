@@ -82,6 +82,8 @@ Sheets: `mailman_letter`, `mailman_moves1` (stands, walks, looks about), `mailma
 - He comes in after the street has loaded (1.2 MB), so he does not hold up the start. About 9,000 to 12,000 triangles more in view.
 - Nobody takes the letter yet: what is in it is Colin's.
 
-## Next: the milk (prepared Dec 24, nothing built yet)
-
-**Milk** (`?milk=1`): the library has no standing swig; only Sitting_Drinking brings the right hand to the mouth, so its upper body on his standing legs.
+## The milk (Dec 24, `?milk=1`, off by default; `pieces/corner/santa/milk/`)
+Sheets: `santa2_milk` (close), `santa2_milk_moves` (rows from the side and the front, drunk and sober).
+- A big bottle with cow spots, held by the neck in his right hand. After 1.6 s of standing he takes a swig, then one about every 7 s; the moment he moves he stops drinking (arm back in 0.16 s). Nothing about the controls changes.
+- The library has no standing swig: right arm, fingers, neck and head come from Sitting_Drinking (7.0 to 12.4 s), the rest of him plays on. `milk/bake.py` brings the opening to his lips and tips the bottle up, baked into `swig.json` (70 KB, only loaded with `?milk=1`).
+- Not there yet: the milk does not get less, no sound, no milk in the beard.
