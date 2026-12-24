@@ -24,7 +24,7 @@ export class Build {
   pop() { this.m = this.st.pop(); return this; }
   // o: c colour, t surface, e glow 0..1 (2 = flickers), rim 0..1, gloss 0..1, ink line width in metres (0 = none), hull = outline for round things, snow, cut
   add(geo, o = {}) {
-    const g = geo.index ? geo.toNonIndexed() : geo, P = g.attributes.position, Q = g.attributes.normal, UV = g.attributes.uv, D = o.cut ? this.cut : o.free ? this.free : this.solid, c = rgb(o.c ?? 0xa09a80), [ly, sc] = TX[o.t || 'none'], pl = o.pl && PL[o.pl];
+    const g = geo.index ? geo.toNonIndexed() : geo, P = g.attributes.position, Q = g.attributes.normal, UV = g.attributes.uv, D = o.cut ? this.cut : o.free ? this.free : this.solid, c = rgb(o.c ?? 0xa09a80), [ly, sc] = TX[o.t || 'none'], pl = Array.isArray(o.pl) ? o.pl : o.pl && PL[o.pl];
     const K = [pl ? 100 : o.snow ? 60 : ly < 0 ? 50 : ly, Math.round((o.e || 0) * 100), Math.round((o.rim || 0) * 100), Math.round((o.gloss || 0) * 100)], off = o.off ?? hash(this.st.length + D.p.length * .01, 1, 2); m3.getNormalMatrix(this.m);
     for (let i = 0; i < P.count; i++) {
       v.fromBufferAttribute(P, i); n.fromBufferAttribute(Q, i); let a = 0, b = 0;

@@ -53,3 +53,4 @@ New work goes into `pieces/` (own folder per area, seen in `showroom.html`), not
   the body; it wrecks round characters). Stand-still clips are a planted, near-symmetric stance instead: an ACTION idle (left foot a little
   forward, right back, facing forward, arms asymmetric and ready) or a Dwarf Idle. `v1/` and Cyanide both used Neutral_Idle for `calm`: don't copy it.
 - Naughty gags stay behind `CONTENT.level` (off on iOS), implied only, every such character clearly adult.
+- Dec 24: assets are being built in sets for later use: `docs/areas/assets.md` (rules, limits, who makes what), inventory page `assets.html`.
