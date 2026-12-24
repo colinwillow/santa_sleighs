@@ -1451,7 +1451,7 @@ function xrayChar(rec) {
   rec.xray = mat;
 }
 // what she CARRIES counts as her too (the gun in her hand / holster, the launcher, the sword): it writes the same stencil, so it never shows her x-ray
-function xraySweep() { for (const root of [model, launcher, longGun, pick]) if (root) root.traverse(o => { if (!o.isMesh || o.userData.xray || o.userData.stw) return; o.userData.stw = 1;
+function xraySweep() { for (const root of [model, launcher, longGun, pick, typeof DVF !== 'undefined' ? DVF.m : null]) /* DVF.m: the present on his back (12w) */ if (root) root.traverse(o => { if (!o.isMesh || o.userData.xray || o.userData.stw) return; o.userData.stw = 1;
   for (const m of [].concat(o.material)) { if (!m) continue; m.stencilWrite = true; m.stencilRef = 1; m.stencilFunc = THREE.AlwaysStencilFunc; m.stencilZPass = THREE.ReplaceStencilOp; } }); }
 // HERO HUE (his, build 369: "the game is called CYANIDE and it's mostly magenta -- if she's our main character maybe she should literally be CYAN.
 // Do a tint and a HUE ROLL"; colour-coded factions to come: cyan / magenta / yellow-orange / green). A look switch on the perf panel: her ARMOUR
