@@ -946,7 +946,7 @@ function mechArm(G, R, dt) { const want = G.wind > 0 || (G.aimHold || 0) > 0; G.
   R.armR.rotation.set(wx + (ax - wx) * k, 0, wz + (MARM.z - wz) * Math.min(1, k)); }
 const GOV = [];
 function golemBlocked(x, y, z) { overlaps(x - GOLEM.half, y + .05, z - GOLEM.half, x + GOLEM.half, y + GOLEM.height, z + GOLEM.half, GOV); return GOV.length > 0; }
-// ---------------------------------------------------------------- KASA (his enemy_01, build 135)
+// ---------------------------------------------------------------- KASA (his enemy_01, build 135). Since Dec 24 its body is THE HAUNTED BELL (pieces/enemies_big/haunted_bell): the rocks are jingle bells, the file below is only a source
 // (his: "an enemy in the enemies folder... a bunch of floating parts that need to be broken apart, his little ribbons dynamic, he basically
 // floats around... you shoot him"). models/enemies/enemy_01_parts.glb is his Tripo model WELDED and split into named pieces (Blender, tools
 // note in the commit): body / rock_1..8 / rib_1..6 / banner_1..2 / flame_1..4, each rock + flame pivoting on its own centre, each ribbon on its TOP.
@@ -960,25 +960,25 @@ const KASA = { file: './models/enemies/enemy_01_parts.glb', S: 2.6, hover: 2.4, 
   homes: [[-26, 46], [44, 12]] }; // (build 144) out past the quiet ring
 let KASAGLB = null; const kasas = [], kbolts = [];
 function kasaClothMat(base, U) { // the body material + a sway down the cloth (weight = how far below its pivot the vertex hangs)
-  const m = base.clone(); m.onBeforeCompile = sh => { sh.uniforms.uKT = U.t; sh.uniforms.uLag = U.lag;
+  const m = KASAGLB.ours(base.clone()), pre = m.onBeforeCompile; m.onBeforeCompile = sh => { pre.call(m, sh); sh.uniforms.uKT = U.t; sh.uniforms.uLag = U.lag;
     sh.vertexShader = 'uniform float uKT; uniform vec3 uLag; attribute float aSw;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       float kph = uKT * 2.3 + position.y * 7.0 + modelMatrix[3].x * 3.1 + modelMatrix[3].z * 2.3;
       transformed.x += (sin(kph) * ${KASA.sway.toFixed(3)} - uLag.x) * aSw; transformed.z += (cos(kph * .83) * ${(KASA.sway * .8).toFixed(3)} - uLag.z) * aSw;
       transformed.y += abs(uLag.x + uLag.z) * -.3 * aSw;`); };
   m.customProgramCacheKey = () => 'kasacloth'; return m; }
 function spawnKasa(x, z) {
-  if (!KASAGLB) { gltfLoader.load(KASA.file + '?v=' + BUILD, g => { KASAGLB = g; spawnKasa(x, z); }, undefined, e => console.warn('kasa', e)); return; }
+  if (!KASAGLB) { toyFlier('kasa', g => { KASAGLB = KASAGLB || g; spawnKasa(x, z); }, e => console.warn('kasa', e)); return; }
   const root = KASAGLB.scene.clone(true), S = KASA.S, U = { t: { value: 0 }, lag: { value: new THREE.Vector3() } };
   root.scale.setScalar(S); const K = { root, U, hp: KASA.hp, alive: true, home: [x, z], vel: new THREE.Vector3(), t: rand(0, 9), cd: rand(1.5, 3), flareT: 0,
-    rocks: [], cloth: [], flames: [], body: null, yaw: 0, orb: rand(0, 6.28), dead: null, flash: 0 };
+    rocks: [], cloth: [], flames: [], body: null, clap: null, sw: 0, swv: 0, yaw: 0, orb: rand(0, 6.28), dead: null, flash: 0 };
   const mats = new Map(), clothMats = new Map();
   root.traverse(o => { if (!o.isMesh) return; o.castShadow = true; o.frustumCulled = !!o.isSkinnedMesh === false; /* rigid parts cull (frame-rate pass) */ const kind = o.name.split('_')[0];
-    let m = mats.get(o.material); if (!m) { m = o.material.clone(); glowPatch(m, { self: 1, kC: 2.6, vC: .45 }); m.emissive = new THREE.Color(0); mats.set(o.material, m); }
+    let m = mats.get(o.material); if (!m) { m = KASAGLB.ours(o.material.clone()); m.emissive = new THREE.Color(0); mats.set(o.material, m); }
     if (kind === 'rib' || kind === 'banner') { let c = clothMats.get(o.material); if (!c) { c = kasaClothMat(m, U); clothMats.set(o.material, c); } c.side = THREE.DoubleSide;
       const pa = o.geometry.attributes.position, n = pa.count; o.geometry.computeBoundingBox(); const len = Math.max(.02, -o.geometry.boundingBox.min.y), w = new Float32Array(n);
       for (let i = 0; i < n; i++) w[i] = Math.pow(clamp(-pa.getY(i) / len, 0, 1), 1.4); o.geometry = o.geometry.clone(); o.geometry.setAttribute('aSw', new THREE.BufferAttribute(w, 1)); o.material = c; K.cloth.push(o); }
     else { o.material = m; if (kind === 'rock') K.rocks.push({ m: o, rest: o.position.clone(), hp: KASA.rockHp, alive: true, spin: new THREE.Vector3(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar(.8), ph: rand(0, 6.28) });
-      else if (kind === 'flame') K.flames.push({ m: o, rest: o.position.clone(), ph: rand(0, 6.28) }); else if (kind === 'body') K.body = o; } });
+      else if (kind === 'flame') K.flames.push({ m: o, rest: o.position.clone(), ph: rand(0, 6.28) }); else if (kind === 'body') K.body = o; else { (K.odd = K.odd || []).push(o); if (kind === 'clapper') K.clap = o; } } });
   K.mats = [...mats.values(), ...clothMats.values()];
   const y = groundUnder(x, z, 40) + KASA.hover; root.position.set(x, y, z); scene.add(root);
   K.G = { kasa: K, pos: new THREE.Vector3(), alive: true, drop: 0, hp: 1, r: .32 * S, h: .86 * S, cy: .43 * S, vel: new THREE.Vector3(), yaw: 0, m: root };
@@ -989,18 +989,18 @@ function kasaRockBreak(K, R, push) {
   if (!R.alive) return; R.alive = false; const p = R.m.getWorldPosition(new THREE.Vector3()); R.m.visible = false;
   for (let q = 0; q < 7; q++) spawnDebris(p.x + rand(-.2, .2), p.y + rand(-.2, .2), p.z + rand(-.2, .2), (push ? push.x * 3 : 0) + rand(-4, 4), rand(2, 6), (push ? push.z * 3 : 0) + rand(-4, 4), jitter(0xc99a64, .1), rand(.12, .26), rand(1.5, 3), 12);
   for (let q = 0; q < 10; q++) puff(p, new THREE.Vector3(rand(-3, 3), rand(-1, 3), rand(-3, 3)), rand(.3, .5), .25, .05, facE(0xd0fff0), facE(0x30ffb0), true, 1, 2); // the rune's glow escaping
-  sfxSet('imp_rock', .7, .85, 1.05); sfxSet('stone', .4, .8, 1);
+  sfxSet('imp_metal', .6, 1.2, 1.4, p); sfxSet('jingle', .35, 1.1, 1.25, p);
 }
 function kasaHurt(K, dmg, push, at) {
   if (!K.alive) return; push = push ? push.clone() : new THREE.Vector3();
   const live = K.rocks.filter(r => r.alive);
   // a shot that lands on a rock breaks the rock (bulletHit passes `at`); a blast (dmg >= 3) takes the two nearest rocks too
   if (at) { let best = null, bd = .55 * KASA.S * .3 + .25; for (const R of live) { const d = R.m.getWorldPosition(_v).distanceTo(at); if (d < bd) { bd = d; best = R; } }
-    if (best) { best.hp -= dmg; K.flash = .08; sfxSet('imp_rock', .45, 1, 1.2); if (best.hp <= 0) kasaRockBreak(K, best, push); return; } }
+    if (best) { best.hp -= dmg; K.flash = .08; sfxSet('imp_metal', .45, 1.3, 1.5); if (best.hp <= 0) kasaRockBreak(K, best, push); return; } }
   if (dmg >= 3) { const c = K.root.position; live.sort((a, b) => a.m.getWorldPosition(_v).distanceTo(c) - b.m.getWorldPosition(_t).distanceTo(c)); for (const R of live.slice(0, 2)) kasaRockBreak(K, R, push); }
   const shield = K.rocks.filter(r => r.alive).length > K.rocks.length / 2;
   K.hp -= dmg * (shield ? .5 : 1); K.flash = .15; push.y = 0; if (push.lengthSq() > .01) K.vel.addScaledVector(push.normalize(), 3);
-  sfxSet(shield ? 'clang' : 'imp_metal', .5, .8, 1); if (K.hp <= 0) kasaDie(K, push);
+  K.swv += (Math.random() < .5 ? -1 : 1) * 2.2; sfxSet(shield ? 'clang' : 'imp_metal', .5, .8, 1); if (K.hp <= 0) kasaDie(K, push);
 }
 function kasaCuts(body) { // the body's triangles in 6 chunks: 3 sectors round its vertical axis x top / bottom (cached on the geometry)
   const g = body.geometry; if (g.userData.cuts) return g.userData.cuts; g.computeBoundingBox(); const bb = g.boundingBox, cy = (bb.min.y + bb.max.y) / 2;
@@ -1024,6 +1024,7 @@ function kasaDie(K, push) {
       robotBits.push({ o: m, v: d.multiplyScalar(rand(4, 9) * k).add(new THREE.Vector3(push.x * 3, rand(2, 6), push.z * 3)), w: new THREE.Vector3(rand(-8, 8), rand(-6, 6), rand(-8, 8)), t: 0, small: 1 }); };
   if (K.body) for (const geo of kasaCuts(K.body)) flingK(geo, K.body.material, K.body.matrixWorld, 1);
   for (const R of K.rocks) if (R.alive) flingK(R.m.geometry, R.m.material, R.m.matrixWorld, 1.2);
+  for (const o of K.odd || []) flingK(o.geometry, o.material, o.matrixWorld, .9);
   for (const o of K.cloth) flingK(o.geometry, o.material, o.matrixWorld, .7);
   for (const F of K.flames) { const p = F.m.getWorldPosition(new THREE.Vector3()); for (let q = 0; q < 8; q++) spark(p, new THREE.Vector3(rand(-3, 3), rand(1, 4), rand(-3, 3)), rand(.4, .7), rand(.2, .4), 4 + Math.floor(rand(0, 4)), facE([.5, 1.8, 1]), { drag: 2 }); }
   K.dead = [];
@@ -1057,10 +1058,12 @@ function updateKasas(dt) {
     K.orb += KASA.orbit * dt; const ca = Math.cos(K.orb), sa = Math.sin(K.orb);
     for (const R of K.rocks) if (R.alive) { const q = R.rest; R.m.position.set(q.x * ca + q.z * sa, q.y + Math.sin(K.t * 1.7 + R.ph) * .025, -q.x * sa + q.z * ca); R.m.rotation.x += R.spin.x * dt; R.m.rotation.y += R.spin.y * dt; R.m.rotation.z += R.spin.z * dt; }
     for (const F of K.flames) { const f = Math.sin(K.t * 9 + F.ph) * .5 + Math.sin(K.t * 15.3 + F.ph * 2) * .5; F.m.scale.set(1 - f * .07, 1 + f * .14, 1 - f * .07); F.m.position.y = F.rest.y + Math.sin(K.t * 2 + F.ph) * .02; }
+    // THE BELL SWINGS on its beam (a spring: its drift, a hit or the toll before a throw sets it going); the clapper lags
+    { const n = Math.max(1, Math.ceil(dt / .02)), h = dt / n; for (let q = 0; q < n; q++) { K.swv += (-9.5 * (K.sw - .1 * Math.sin(K.t * 1.7)) - (K.flareT > 0 ? .2 : 1.4) * K.swv) * h; K.sw = clamp(K.sw + K.swv * h, -.75, .75); } K.cl = damp(K.cl || 0, K.sw * 1.9, 7, dt); if (KASAGLB.swing && K.body) KASAGLB.swing(K.body, K.clap, K.sw, K.cl); }
     // the hit flash + the eye flare before a throw
     K.flash = Math.max(0, K.flash - dt); const fl = K.flareT > 0 ? (1 - K.flareT / KASA.flare) * .8 : 0;
     for (const m of K.mats) m.emissive.setRGB(K.flash * 6 + fl * .1, K.flash * 6 + fl * 1.2, K.flash * 6 + fl * .9);
-    if (see && K.flareT <= 0) { K.cd -= dt; if (K.cd <= 0) K.flareT = KASA.flare; }
+    if (see && K.flareT <= 0) { K.cd -= dt; if (K.cd <= 0) { K.flareT = KASA.flare; K.swv += (K.sw > 0 ? -1 : 1) * 2.6; const o = K.root.position; sfxSet('pu_chime', .9, .4, .46, o); sfxSet('clang', .3, .5, .56, o); } } /* it TOLLS: the warning */
     if (K.flareT > 0) { K.flareT -= dt; if (K.flareT <= 0) { kasaBolt(K); K.cd = rand(...KASA.fireEvery); } }
     K.G.pos.set(r.x, r.y + .13 * S, r.z);
   }
@@ -1092,7 +1095,7 @@ const WASP = { file: './models/enemies/enemy_wasp_rig.glb', S: 1.9, hp: 1, ring:
 let WASPGLB = null; const wasps = [];
 /* THE SMALL FLIERS ARE TOYS (Dec 24, the look area's numbers 2 and 3): a wind-up biplane for the wasp, a bad bauble for the flyer. pieces/enemies_big/toy_fliers builds them under the old files'
    piece names, so everything below stays as it was. toyFlier answers like gltfLoader.load; .ours = no hornet paint, no yellow, no glow by colour */
-function toyFlier(kind, ok, bad) { import(new URL('./pieces/enemies_big/toy_fliers/index.js?v=' + BUILD, location.href).href).then(M => ok({ scene: kind === 'wasp' ? M.plane() : M.bauble(), ours: M.paint, flap: .09 })).catch(e => { console.warn('[toy flier] ' + kind, e); if (bad) bad(e); }); }
+function toyFlier(kind, ok, bad) { import(new URL('./pieces/enemies_big/' + (kind === 'kasa' ? 'haunted_bell' : 'toy_fliers') + '/index.js?v=' + BUILD, location.href).href).then(M => ok({ scene: kind === 'kasa' ? M.bell() : kind === 'wasp' ? M.plane() : M.bauble(), ours: M.paint, flap: .09, swing: M.swing })).catch(e => { console.warn('[toy flier] ' + kind, e); if (bad) bad(e); }); }
 function spawnWasp(x, z, home) {
   /* (frame-rate pass) ONE load: every wasp that spawns while the model is still coming waits in the queue -- each used to start its OWN load (6 swarm
      wasps = the GLB fetched + parsed 6 times, 6 textures, 6 merged geometries) */

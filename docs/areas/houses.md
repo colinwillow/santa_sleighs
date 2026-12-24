@@ -74,7 +74,8 @@ OPTIONS > NEW HOUSES (`santa.newhouses`, on by default, a change counts from the
   `melSweep` is already covered. A drill: `frxImpact(tip, 1.2, 1.5, dir)` about 8 times a second; `NHS.ram` shows how the sleigh gets through without bouncing.
 - **PUNCH**: `NHS.punch` = the radius of the hole for one round of each gun (rows are found by the round's damage), `NHS.swing` / `swingFin` = one melee swing, `NHS.bite` = bombs. `NHFLY` = the dust, crumbs and candy.
 - **WAY IN**: a big round (hole .65 m and up) and every melee swing also break the wall under and over the hole (`nhUnder`), man-high. The stone base is a step (`NHS.sill`, his step is .55 m), loose rubble under
-  `NHS.wade` high does not block. One blast by hand counts as `NHS.hand` at most, so one red bauble does not fell a house; the sleigh's bomb may.
+  `NHS.wade` high does not block. One blast by hand counts as `NHS.hand` / power squared at most, and a house comes down once `NHS.ruin` of its
+  big pieces are gone; every blast it has taken lowers that share by `NHS.shaken`. So one red bauble does not fell a house, a few jugs do; the sleigh's bomb may at once.
 - **NO STUTTER** (`NHQ`): at most `bits` new loose pieces and `rb` new rigid bodies a frame, a falling part carries at most 16 hulls, hulls of gone pieces are taken away 1.2 ms a frame. The big one: the wall hulls hang on
   NO Rapier body (`FRX.fixed` = undefined); with 6600 hulls on one fixed body, removing one cost 18 ms in that frame. `?nhprof=1` keeps the worst frames, split by step, in `JAX.nhp.worst`.
 - The dark house stands beside burning barrels: they (and blasts of dying enemies) can bring it down with nobody aiming at it.
