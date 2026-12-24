@@ -152,12 +152,21 @@ def TREES():
     s = D(512, 128, (166, 124, 78), 45); s.wash((146, 106, 64), .62, 1.5, .3, 3); s.line([(0, 62), (512, 66)], 4); s.text('TREES', 26, 18, 230, 82, CREAM, 'cond', 2); s.text('ALMOST FRESH', 290, 26, 196, 30, CREAM, 'cond', -1); s.line([(290, 74), (484, 70)], 4, RED); s.text('$40 $30', 292, 80, 116, 28, CREAM); s.line([(290, 96), (346, 90)], 4, RED); s.text('$9', 432, 78, 50, 38, RED); s.ticks(20, 16); return s
 def GAS(): return strip('LAST GAS', RED, REDD, CREAM, 46)
 def RIDE(): return strip('LUCKY', (206, 156, 56), (184, 132, 44), REDD, 47)
-AT = dict(yellow=(0, 0), red=(1024, 0), news=(1536, 0), phone=(0, 512), manhole=(384, 512), drum=(896, 512), poster=(1408, 512), times=(1792, 512), knit=(0, 1024), PHONE=(1024, 1024), NEWSPAPER=(1024, 1152), mail=(1536, 1024), dial=(1792, 1024), nosleigh=(0, 1408), slow=(256, 1408), tow=(512, 1408), bus=(768, 1408), can=(1024, 1408), cup=(1280, 1408), carton=(1536, 1408), letter=(1792, 1408), zinc=(0, 1664), pile=(768, 1664), trash=(1536, 1664), pump=(512, 1024), horse=(768, 1024), tickets=(1280, 1664), TREES=(1024, 1536), GAS=(768, 1920), RIDE=(1536, 1920))
+def head(a, b, seed):
+    s = D(256, 84, (206, 192, 152), seed); s.wash((190, 174, 132), .74); s.text(a, 10, 6, 236, 40 if b else 70, INK); b and s.text(b, 10, 50, 236, 28, INK); return s
+def h0(): return head('ELF DENIES', 'EVERYTHING', 61)
+def h1(): return head('SNOW.', 'MORE SNOW EXPECTED', 62)
+def h2(): return head('MAN STARES', 'AT NEWSPAPER', 63)
+def h3(): return head('MILK PRICES', '"FRIGHTENING"', 64)
+def kettle(): s = D(256, 72, CREAM, 65); s.wash((196, 182, 144), .72); s.line([(5, 5), (251, 5), (251, 67), (5, 67), (5, 5)], 4, RED, .6); s.text('WE HEARD THAT', 22, 20, 212, 32, REDD); s.rust(.12, .3); return s
+def organ():
+    s = D(256, 104, (150, 52, 40), 66); s.wash((126, 42, 34), .68); s.line([(7, 7), (249, 7), (249, 97), (7, 97), (7, 7)], 5, (206, 156, 56), .6); s.text('NOBODY', 34, 18, 188, 42, (222, 196, 120)); s.text('IS PLAYING THIS', 40, 68, 176, 18, (222, 196, 120)); s.rust(.12, .34); return s
+AT = dict(h0=(768, 0), h1=(768, 84), h2=(768, 168), h3=(768, 252), kettle=(768, 336), organ=(768, 408), yellow=(0, 0), red=(1024, 0), news=(1536, 0), phone=(0, 512), manhole=(384, 512), drum=(896, 512), poster=(1408, 512), times=(1792, 512), knit=(0, 1024), PHONE=(1024, 1024), NEWSPAPER=(1024, 1152), mail=(1536, 1024), dial=(1792, 1024), nosleigh=(0, 1408), slow=(256, 1408), tow=(512, 1408), bus=(768, 1408), can=(1024, 1408), cup=(1280, 1408), carton=(1536, 1408), letter=(1792, 1408), zinc=(0, 1664), pile=(768, 1664), trash=(1536, 1664), pump=(512, 1024), horse=(768, 1024), tickets=(1280, 1664), TREES=(1024, 1536), GAS=(768, 1920), RIDE=(1536, 1920))
 NAMES = ['NAUGHTY LN', 'COAL ST', 'LAST CHANCE RD', 'SOBER AVE']
 if __name__ == '__main__':
     out = Image.new('RGBA', (2048, 2048), (60, 56, 46, 255))
     def put(s, x, y):
-        w, h = s.w // Q, s.h // Q; i = s.i.resize((w, h), Image.LANCZOS).convert('RGBA')
+        w, h = s.w // Q, s.h // Q; w = 768 if w == 1024 else w; i = s.i.resize((w, h), Image.LANCZOS).convert('RGBA')
         if s.cut and s.w == s.h: m = Image.new('L', (s.w, s.h)); d = ImageDraw.Draw(m); (d.ellipse([4, 4, s.w - 5, s.h - 5], fill=255) if s.cut == 1 else d.polygon([(s.w / 2, 2), (s.w - 3, s.h / 2), (s.w / 2, s.h - 3), (2, s.h / 2)], fill=255)); i.putalpha(m.resize((w, h), Image.LANCZOS))
         out.paste(i, (x, y))
     for k, p in AT.items(): put(globals()[k](), *p)
