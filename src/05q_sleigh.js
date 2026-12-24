@@ -194,7 +194,7 @@ function jvExitBtn() { const J = JETV; if (J.exitEl) return J.exitEl; const b = 
   const r = document.createElement('div'); r.id = 'jvRet'; r.style.cssText = 'position:fixed;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border:2px solid #ffd36a;border-radius:50%;box-shadow:0 0 6px #ffd36a;pointer-events:none;display:none;z-index:39';
   r.innerHTML = '<div style="position:absolute;left:15px;top:15px;width:4px;height:4px;background:#e8242c;border-radius:50%"></div>'; document.body.appendChild(r); J.retEl = r; return b; }
 // a clear spot on the street: no block in a 3 m disc up to 3 m
-function jvSpot(c, r0, r1, a0 = 0) { for (let r = r0; r <= r1; r += 2) for (let a = 0; a < 6.283; a += .4) { const x = c.x + Math.sin(a + a0) * r, z = c.z + Math.cos(a + a0) * r, y = floorBelow(x, z, 30); if (y > 1) continue; let ok = true;
+function jvSpot(c, r0, r1, a0 = 0) { for (let r = r0; r <= r1; r += 2) for (let a = 0; a < 6.283; a += .4) { const x = c.x + Math.sin(a + a0) * r, z = c.z + Math.cos(a + a0) * r, b = typeof slpFloor === 'function' ? slpFloor(c) : 0, y = floorBelow(x, z, b + 30); if (y > b + 1) continue; let ok = true;
     const hw = JETV.glb ? 3 : 2.4; for (let dx = -hw; dx <= hw && ok; dx += hw / 2) for (let dz = -hw; dz <= hw && ok; dz += hw / 2) for (const h of [.4, 1.2, 2.2, 3.2]) if (solidAt(_jvA.set(x + dx, y + h, z + dz))) { ok = false; break; }
     if (ok) return new THREE.Vector3(x, y, z); } return null; }
 function jvPark(first) { const J = JETV; if (!J.root) return; if (first || !J.home) { const P = player, s = jvSpot(P.pos, J.sb ? 5 : 9, 60, jvNetAng()); J.home = s || P.pos.clone().add(_jvA.set(0, 0, 6)); J.homeYaw = P.yaw || 0; }
@@ -275,7 +275,7 @@ function jvMove(dt, lift, pil) { const J = JETV;
     if (!stuck && jvHit()) { J.pos[ax] -= d; if (Math.abs(J.vel[ax]) > JV.crashV) { jvCrash('block'); return; } J.vel[ax] *= -.25; J.bumps = (J.bumps || 0) + 1; } }
   const g = floorBelow(J.pos.x, J.pos.z, J.pos.y + 1.5), lo = g + jvRest(); J.onGround = J.pos.y <= lo + .02;
   if (J.pos.y < lo) { if (J.vel.y < -JV.crashV) { jvCrash('ground'); return; } J.pos.y = lo; if (J.vel.y < 0) J.vel.y = 0; }
-  if (J.pos.y > 170) { J.pos.y = 170; J.vel.y = Math.min(J.vel.y, 0); }
+  const roof = typeof slpRoof === 'function' ? slpRoof() : 170;   /* 12ph: inside a place its own */ if (J.pos.y > roof) { J.pos.y = roof; J.vel.y = Math.min(J.vel.y, 0); }
   J.speed = Math.hypot(J.vel.x, J.vel.z); if (!J.ride && J.onGround && J.speed < .6) { J.state = 'park'; J.vel.set(0, 0, 0); }
   J.thr = lift ? 1 : pil ? .35 + .35 * Math.min(1, J.speed / JV.vF) : J.onGround ? 0 : .15; }
 // the springs: every joint swings onto its target with a little overshoot (JV.jK stiffness, JV.jZ damping ratio)
