@@ -13,13 +13,21 @@ export async function loadSet(name) { return sets[name] ||= import(`./${name}/in
 export function onMaterials(f) { patch = f; }
 
 // a set can bring one own picture atlas, 2048 x 2048 (same rules as pieces/corner/art/plates.webp); without one it uses the street's
-async function materialsFor(set) {
-  const key = set.plates ? set.name : '';
+// EVERYTHING SHOWS ITS OWN PAINT (Colin's rule): a little of it is there without any light, dark paint lifted more than light paint, so nothing goes black in shadow. Not a glow: lamps and neon come on top.
+// SELF.on = how much, for all sets. One asset otherwise: self: 1.5 in its item (0 = none). It is laid on last, so painted rooms (home/light.js, houses/roomlight.js) have it too. The street's own walls and snow keep their look.
+export const SELF = { on: 1 };
+const OWN = 'float w0=max(dot(a,vec3(.3,.6,.1)),.004), w1=1.-smoothstep(.04,.42,w0); c+=(a*.55+vec3(.030,.040,.036))*w1*uSelf*(1.-.6*min(dot(c,vec3(.3,.6,.1))/w0,1.))*(1.-min(e,1.)); ', END = 'c=fog(c,vD,min(e,1.));';
+function selfLit(M, k) {
+  for (const n of ['solid', 'cut']) { const f = M[n].fragmentShader; if (!f.includes(END)) throw new Error('kit.js: look.js has changed at ' + END); M[n].fragmentShader = f.replace(END, OWN + END).replace('uniform float uT;', 'uniform float uT; uniform float uSelf;'); M[n].uniforms = { ...M[n].uniforms, uSelf: { get value() { return SELF.on * k; } } }; }
+  return M;
+}
+async function materialsFor(set, self = 1) {
+  const key = (set.plates ? set.name : '') + '|' + self;
   if (!mats.has(key)) mats.set(key, (async () => {
-    const M = materials(); patch?.(M); if (!set.plates) return M;
+    const M = materials(); patch?.(M); selfLit(M, self); if (!set.plates) return M;
     const i = new Image(); i.src = new URL(set.plates, set.base).href; await i.decode();
     const x = new T.Texture(i); x.flipY = false; x.premultiplyAlpha = false; x.anisotropy = 4; x.minFilter = T.LinearMipmapLinearFilter; x.needsUpdate = true;
-    for (const k of ['solid', 'cut']) M[k].uniforms = { ...U, uPl: { value: x } }; return M;
+    for (const k of ['solid', 'cut']) M[k].uniforms = { ...M[k].uniforms, uPl: { value: x } }; return M;
   })());
   return mats.get(key);
 }
@@ -69,7 +77,7 @@ async function plan(set, id, opt) {
   return { set, item, P, got, root, parts, acts, kids };
 }
 async function mesh(D, all) {
-  const M = await materialsFor(D.set); let tris = 0, draws = 0;
+  const M = await materialsFor(D.set, D.item.self); let tris = 0, draws = 0;
   for (const p of D.P.list.values()) { if (PAUSE.on) await PAUSE.on(); const c = p.B.count(); tris += c.solid + c.free + c.cut + c.hull + c.lines * .5; const ms = p.B.meshes(M).filter(m => m.geometry.attributes.position.count); draws += ms.length; all.push(...ms); if (ms.length) D.parts[p.name].add(...ms); }
   for (const k in D.kids) { const c = await mesh(D.kids[k], all); tris += c.tris; draws += c.draws; } return { tris, draws };
 }
