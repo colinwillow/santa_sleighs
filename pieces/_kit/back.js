@@ -1,0 +1,4 @@
+/* a way back into the game for a page the game opened (?back=1): a small glass button, bottom middle, out of the thumbs' way */
+if (new URLSearchParams(location.search).get('back')) { const a = document.createElement('a'); a.href = new URL('../../index.html?go=1', import.meta.url).href; a.textContent = '\u2190 GAME'; a.setAttribute('aria-label', 'Back to the game');
+  a.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:9000;padding:12px 16px;border-radius:22px;color:#fff;text-decoration:none;font:700 13px system-ui,sans-serif;pointer-events:auto;background:rgba(30,34,72,.62);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.25)';
+  for (const e of ['pointerdown', 'touchstart', 'mousedown']) a.addEventListener(e, x => x.stopPropagation(), { passive: true }); document.body.append(a); }

@@ -566,7 +566,7 @@ function skyLoad(file, turn) { const my = ++SKYLD.n; new THREE.TextureLoader().l
   const pm = new THREE.PMREMGenerator(renderer); const ps = pmSrc(), env = pm.fromEquirectangular(ps).texture; pm.dispose(); if (ps !== t) ps.dispose();
   try { SKY.envH = env.image && env.image.height || 0; } catch (e) {}   /* (1994) the city env's cube-UV height: the day sky's env is made at it (dskyBuild) */
   SKYLD.env = env; const wasE = scene.environment; if (!oldE || wasE === oldE) { scene.environment = env; scene.environmentIntensity = SKY.env; } if (!oldE || stage.environment === oldE) { stage.environment = env; stage.environmentIntensity = SKY.env; }
-  try { if (typeof DSKY !== 'undefined' && DSKY.neb === oldE) DSKY.neb = env; } catch (e) {} if (oldT) { try { oldT.dispose(); } catch (e) {} } if (oldE) { try { oldE.dispose(); } catch (e) {} }
+  try { if (typeof DSKY !== 'undefined' && DSKY.neb === oldE) DSKY.neb = env; } catch (e) {} if (oldT) { try { oldT.dispose(); } catch (e) {} } if (oldE) { try { oldE.dispose(); } catch (e) {} } else if (wasE && wasE !== env && stage.environment !== wasE) { try { wasE.dispose(); } catch (e) {} } /* (MEMORY) the sky light of the first moments: 6 MB nobody freed */
   let envRT = null; CTXL.envRebuild.push(() => { const pm2 = new THREE.PMREMGenerator(renderer), ps2 = pmSrc(), rt2 = pm2.fromEquirectangular(ps2), e2 = rt2.texture; pm2.dispose(); if (ps2 !== t) ps2.dispose(); const old = scene.environment; if (envRT) try { envRT.dispose(); } catch (e) {} envRT = rt2;
     if (scene.environment === old) scene.environment = e2; if (stage.environment === old || stage.environment === env) stage.environment = e2; }); /* CONTEXT RESTORE: the PMREM is a render target -- lost */
 }); }

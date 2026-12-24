@@ -2468,7 +2468,7 @@ function titleRes() { if (selecting && TQ.res === 'FULL') { const now = performa
 function tqStudio() { if (TQ.studio) return TQ.studio;
   const e = new THREE.Scene(), room = new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10), new THREE.MeshBasicMaterial({ color: 0x3c3c3e, side: THREE.BackSide })); e.add(room);
   for (const [x, y, z, k] of [[-3, 3, 3, 3], [3, 1, 2, 1.2], [0, 2, -4, 1.5]]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(3, 3), new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k, k) })); p.position.set(x, y, z); p.lookAt(0, 1, 0); e.add(p); }
-  const pm = new THREE.PMREMGenerator(renderer), env = pm.fromScene(e, .04).texture; pm.dispose();
+  const pm = new THREE.PMREMGenerator(renderer), env = pm.fromScene(e, .04, .1, 100, { size: MEMSAFE.low ? 64 : 256 }).texture; pm.dispose(); /* (MEMORY) four soft lamps in a box need no 256 px on a phone */
   const key = new THREE.DirectionalLight(0xfff6ee, 0), fill = new THREE.DirectionalLight(0xdfe8ff, 0), rim = new THREE.DirectionalLight(0xffffff, 0), hemi = new THREE.HemisphereLight(0xffffff, 0x4a4a4a, 0);
   key.position.set(-2, 3.2, 3.5); fill.position.set(3, 1.2, 2.5); rim.position.set(1.2, 2.6, -3.5); stage.add(key, fill, rim, hemi);
   return TQ.studio = { env, L: [[key, 1.25], [fill, .45], [rim, .85], [hemi, .3]], gameEnv: stage.environment, gameEnvK: stage.environmentIntensity }; }
