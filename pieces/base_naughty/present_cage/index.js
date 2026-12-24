@@ -47,7 +47,7 @@ function build(quality) {
   const cream = [1.4, 1.2, .85], fl = y0 + .1; gift(c, -.62, fl, -.3, .66, .62, 'dots', 'green', .15, 1.35); gift(c, .1, fl, -.32, .64, .54, 'snow', 'red', -.2, cream); gift(c, .7, fl, -.25, .5, .74, 'green', 'red', .1, 1.5); gift(c, -.35, fl + .64, -.28, .5, .44, 'stripe', 'green', .5, 1.3); gift(c, .4, fl + .6, -.3, .42, .4, 'red', 'snow', -.35, 1.6);
   for (let i = 0; i < NG; i++) { const w = [.5, .44, .52, .4][i]; gift(R.part('g' + i, null), 0, 0, 0, w, [.42, .5, .36, .38][i], ['snow', 'stripe', 'dots', 'snow'][i], ['red', 'red', 'green', 'green'][i], 0, i === 0 || i === 3 ? cream : 1.35); }
   /* chain links */
-  for (let i = 0; i < NL; i++) R.part('c' + i, null).pipe([[0, .15, 0], [.075, .09, 0], [.075, -.09, 0], [0, -.15, 0], [-.075, -.09, 0], [-.075, .09, 0], [0, .15, 0]], .034, 'iron', { seg: quality === 'LOW' ? 9 : 8, sides: quality === 'LOW' ? 5 : 4, tint: 2.4 });
+  for (let i = 0; i < NL; i++) R.part('c' + i, null).pipe([[0, .15, 0], [.075, .09, 0], [.075, -.09, 0], [0, -.15, 0], [-.075, -.09, 0], [-.075, .09, 0], [0, .15, 0]], .034, 'iron', { seg: quality === 'LOW' ? 9 : 8, sides: quality === 'LOW' ? 5 : 3, ink: 0, tint: 2.4 });
   return R.finish({ quality, ink: .02, side: THREE.DoubleSide, self: .26 }); }
 
 export async function make(ctx = {}) {
