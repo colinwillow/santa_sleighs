@@ -273,6 +273,13 @@ requestAnimationFrame(hitchTick);
 setTimeout(() => { if (window.JAX) window.JAX.HITCH = HITCH; if (window.JAX) window.JAX.hitches = () => [...HITCH.list].sort((a, b) => b.ms - a.ms); if (typeof perfRow !== 'function') return; const d = document.createElement('div'); d.style.cssText = 'color:#cff;font:700 10px system-ui,sans-serif;white-space:normal;padding:2px 0';
   setInterval(() => { if (!d.offsetParent) return; const L = HITCH.list.slice(-4).reverse(); d.textContent = 'HITCHES (> ' + HITCH.ms + ' ms): ' + (L.length ? L.map(h => h.ms + ' ms @' + h.t + 's ' + h.why.trim().slice(0, 60)).join(' | ') : 'none'); }, 1000); perfRow('DEBUG', d); }, 0);
 setTimeout(() => { if (window.JAX) window.JAX.dropCoreT = () => dropCore(player.pos.clone().add(new THREE.Vector3(2, 1, 2))); }, 0);
+/* LOOKS THAT FIRST TURN UP IN A FIGHT, built just after the start (speed, Dec 24): the snowball and the ice and stars on an enemy the sack has frozen or dazzled (the pack on his back: WULAST, below).
+   One at a time (05q vhWarm), when the patches of the first seconds are on, so it is the same shader play asks for. santa.latewarm = 0 leaves it out */
+const LATEW = { on: (() => { try { return localStorage.getItem('santa.latewarm') !== '0'; } catch (e) { return true; } })(), after: 2.5, st: 0 };
+if (LATEW.on) { const id = setInterval(() => { if (selecting || WARMUP.hold || PLOAD.on) { LATEW.st = 0; return; } LATEW.st += .5; if (LATEW.st < LATEW.after) return; clearInterval(id);
+  try { if (!SKMSack.ice) skMarkGeo(); const g = new THREE.Group(); g.add(new THREE.Mesh(SKMSack.ice, SKMSack.mat)); snowBallGeo(); g.add(new THREE.Mesh(_sbGeo, _sbMat)); facPatch(_sbMat, 'enemy', FAC.kindHue.golem, encyAcc('golem')); g.position.y = -60; scene.add(g);
+    /* in the scene for a second, below the ground: the sweeps that patch new things find them there */
+    setTimeout(() => vhWarm(g).catch(e => console.warn('late warm', e)).finally(() => { scene.remove(g); LATEW.done = true; }), 1500); } catch (e) { console.warn('late warm', e); } }, 500); }
 // THE LAST LOOK (Dec 24): things warmed early and patched again before play (the chimney room's light on Santa's gear, NOSNOW, the jug's own picture) were built a second time on their first
 // real draw: .7 s for the first milk jug, 1 s for the first exit from the sleigh. The last step of the loader brings every such thing up to date, also while it is hidden. Things that never had a shader are left alone.
 const WULAST = { n: 0, ms: 0, err: 0, names: [] };

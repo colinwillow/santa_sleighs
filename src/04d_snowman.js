@@ -74,7 +74,7 @@ function snowLod(G, dd) { const S = G.snow; if (!S) return; if (!SNOW.lod) { if 
   const sh = !far && dd < SNOW.shadowR; if (S.sh !== sh) { S.sh = sh; S.m.traverse(o => { if (o.isMesh) o.castShadow = sh; }); } }
 // ---- THE SNOWBALL: the mech's bolt, as a ball of snow (its own list: the same speed, line, reach, damage + push on her; a splat where it lands)
 const SNOWB = [], _sbV = new THREE.Vector3(); let _sbGeo = null, _sbMat = null;
-function snowBallGeo() { if (!_sbGeo) { _sbGeo = new THREE.IcosahedronGeometry(SNOW.ball.r, 1); _sbMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, emissive: 0xdfe4ff, emissiveIntensity: .8 }); } return _sbGeo; }
+function snowBallGeo() { if (!_sbGeo) { _sbGeo = new THREE.IcosahedronGeometry(SNOW.ball.r, 1); _sbMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, emissive: 0xdfe4ff, emissiveIntensity: .8 }); _sbMat.userData.noAccent = 1; } return _sbGeo; }
 function snowBall(B) { try { window.JAX && JAX.snow && JAX.snow.seen.balls++; } catch (e) {} snowBallGeo();
   const m = new THREE.Mesh(_sbGeo, _sbMat); m.castShadow = true; m.position.copy(B.p); scene.add(m); SNOWB.push({ p: B.p.clone(), v: B.v.clone(), t: 0, m, by: B.by }); }
 function snowSplat(p, n) { for (let i = 0; i < n; i++) puff(p.clone(), new THREE.Vector3(rand(-1, 1), rand(0, 1.4), rand(-1, 1)).multiplyScalar(rand(1, 3.5)), rand(.3, .6), .1, .4, 0xffffff, 0xdfe8ff, false, .95, 2.6, -5);
