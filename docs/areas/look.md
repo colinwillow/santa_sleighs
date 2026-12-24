@@ -54,3 +54,10 @@ The computer on the yellow stand, the dark arrival disc with pink and cyan lamps
 ## The present on Santa's back turned into a white-cyan slab (fixed in both looks, build 243)
 It was his own X-ray: the silhouette that shows him through whatever hides him. Things he carries are marked (stencil 1) so it skips them, but the present was not marked, and it was drawn in the coarse world picture while he is drawn in the sharp one, so a mark alone did not help. Now it is marked (`07_player.js` xraySweep) and drawn with him (`10_update.js` hiRoots). **Anything new he wears or carries that hangs on the scene and not on his bones needs both.** Tested with the X-ray forced on; I did not catch it happening by itself.
 Picture: `images/feedback/push/look/road-and-present.jpg` (top now, below and right PAINTED).
+
+## Second pass of PAINTED (Dec 24)
+- **Sky:** LAYOUT's `pieces/layout/roads/sky.js`, one draw, 4,072 triangles, over the old sky pictures; the moon stands where the game's sun stands, so shadows agree. The old peaks and clouds are off while it shows. NIGHT and DREAM only; by day and evening the old sky stays. Not shown on planets. It needs a moment to load after the first switch.
+- **Grass:** small snow heaps with straw stalks instead of dark spikes, same number of triangles (`pntTuft`).
+- **Jump ramps:** timber with red arrows. In BOTH looks the ramp now has real texture coordinates (`05m_jumpkit.js` jkWedge): they were all 0, so its concrete was one dark pixel.
+- **The black specks in the sky** came from no merge. New streets build themselves out of falling blocks, and the blocks still waiting hung in the air, small and dark; the old black skyline hid them. Now a waiting block is not drawn, and a house gets its fairy lights when it stands (`02_mega.js`, `12zx_xlights.js`, both looks).
+- Still from the old game: the neon ship hanging over the start.

@@ -75,6 +75,7 @@
 09w_nice
 09x_lights
 09y_nutcracker
+09z_organ
 10_update
 10b_weather
 10c_goggles
@@ -96,6 +97,7 @@
 12pa_places
 12pc_toys
 12q_sack
+12qa_polebeacon
 12w_deliver
 12x_rescue
 12y_helpers

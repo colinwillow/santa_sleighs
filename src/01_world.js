@@ -1450,10 +1450,11 @@ function gScatMk() { if (GSCAT.mk) return; GSCAT.mk = 1; const ms = [];
   const peb = new THREE.IcosahedronGeometry(1, 0); peb.scale(1, .55, 1);
   const scrap = new THREE.BoxGeometry(1, .12, .35);
   const tuft = mergeGeometries([0, 1, 2, 3, 4].map(i => { const g = new THREE.ConeGeometry(.05, .5 + (i % 3) * .14, 3, 1); g.translate(0, .25 + (i % 3) * .07, 0); g.rotateZ((i - 2) * .22); g.rotateY(i * 1.3); g.translate(Math.cos(i * 2.4) * .08, 0, Math.sin(i * 2.4) * .08); return g.toNonIndexed(); }));
+  tuft.setAttribute('color', new THREE.BufferAttribute(new Float32Array(tuft.attributes.position.count * 3).fill(1), 3));   /* white = the colour it had; the painted tuft (12zz) brings its own */
   const crys = new THREE.OctahedronGeometry(1, 0); crys.scale(.35, 1, .35); crys.translate(0, .6, 0);
   const M = { peb: new THREE.MeshStandardMaterial({ color: 0x8a7f9e, roughness: .8, flatShading: true }),
     scrap: new THREE.MeshStandardMaterial({ color: 0x6a4a52, roughness: .55, metalness: .6, flatShading: true }),
-    tuft: new THREE.MeshStandardMaterial({ color: 0x1d4a66, emissive: new THREE.Color(.02, .12, .2), roughness: .9, flatShading: true }),
+    tuft: new THREE.MeshStandardMaterial({ vertexColors: true, color: 0x1d4a66, emissive: new THREE.Color(.02, .12, .2), roughness: .9, flatShading: true }),
     crys: new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }) };
   GSCAT.M = M;
   for (const k in M) { const prev = M[k].onBeforeCompile; M[k].onBeforeCompile = function (sh, r) { if (prev) prev.call(this, sh, r); Object.assign(sh.uniforms, GSCAT.U);
