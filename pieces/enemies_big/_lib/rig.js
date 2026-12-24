@@ -8,14 +8,16 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z), W = 0xffffff;
 
 /* ---- material */
 const RAMP = (() => { const t = new THREE.DataTexture(new Uint8Array([70, 150, 225, 255]), 4, 1, THREE.RedFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
+/* how bright the snow swatch is painted: 1 in the showroom; a game whose own light would burn it to flat white turns it down (the wood, tin and wool stay) */
+export const SNOWK = { value: 1 };
 let MAT = null; const INK = new Map();
 export function rigMat() { if (MAT) return MAT;
   const sheet = tex(new URL('./sheet.webp', import.meta.url).href), m = new THREE.MeshToonMaterial({ gradientMap: RAMP, vertexColors: true, side: THREE.DoubleSide });
-  m.onBeforeCompile = s => { s.uniforms.tSheet = { value: sheet };
+  m.onBeforeCompile = s => { s.uniforms.tSheet = { value: sheet }; s.uniforms.uSnowK = SNOWK;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aTex; attribute float aLamp; varying vec3 vTex; varying vec3 vLamp;')
-      .replace('#include <skinning_vertex>', '#include <skinning_vertex>\n vTex = aTex; vLamp = aLamp < 0. ? vec3(0.) : getBoneMatrix(aLamp)[0].xyz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tSheet; varying vec3 vTex; varying vec3 vLamp;')
-      .replace('#include <map_fragment>', `vec3 paint; { vec2 g = vTex.xy, f = abs(fract(g * .5) * 2. - 1.); float c = floor(vTex.z + .5); vec3 k = vec3(1.); if (c == 10.) { bool r = fract(vTex.x + vTex.y) < .5; c = r ? 1. : 9.; k = r ? vec3(1.) : vec3(1.12, .98, .78); }
+      .replace('#include <skinning_vertex>', '#include <skinning_vertex>\n vTex = aTex; \n#ifdef USE_SKINNING\n vLamp = aLamp < 0. ? vec3(0.) : getBoneMatrix(aLamp)[0].xyz;\n#else\n vLamp = vec3(0.);\n#endif');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tSheet; uniform float uSnowK; varying vec3 vTex; varying vec3 vLamp;')
+      .replace('#include <map_fragment>', `vec3 paint; { vec2 g = vTex.xy, f = abs(fract(g * .5) * 2. - 1.); float c = floor(vTex.z + .5); vec3 k = vec3(1.); if (c == 10.) { bool r = fract(vTex.x + vTex.y) < .5; c = r ? 1. : 9.; k = r ? vec3(1.) : vec3(1.12, .98, .78); } if (c == 11.) k *= uSnowK;
         vec2 u = (vec2(mod(c, 4.), 3. - floor(c / 4.)) + (8. + f * 240.) / 256.) * .25;
         paint = k * textureGrad(tSheet, u, dFdx(g) * .234, dFdy(g) * .234).rgb; diffuseColor.rgb *= paint; if (!gl_FrontFacing) diffuseColor.rgb *= .3; }`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * .2 + (paint * .8 + .1) * vLamp;'); };
@@ -105,9 +107,11 @@ export class Bits { constructor(rig) { this.rig = rig; this.l = []; }
   clear() { this.l.length = 0; } }
 
 /* ---- a pool of small lumps (puffs, coal, splinters) that live in the same draw: rig.part() each, hidden at size 0 */
-export class Lumps { constructor(rig, name, n, build, { powder = 0, floor = 0, fx = null } = {}) { this.l = []; this.pw = powder; this.own = !fx; this.pn = 0; if (powder) { this.fx = fx ?? puffs({ max: 40, floor }); if (!fx) { rig.root.add(this.fx.root); (rig.junk ??= []).push(this.fx.root.geometry); } } for (let i = 0; i < n; i++) { const P = rig.part(name + i); build(P, i); this.l.push({ b: P.bone, t: 9, life: 1, v: V(), s: 1, spin: V(), g: 0, drag: 0, grow: 0 }); } this.at = 0; }
+const PA = new THREE.Vector3(), PB = new THREE.Vector3();
+export class Lumps { constructor(rig, name, n, build, { powder = 0, floor = 0, fx = null } = {}) { this.l = []; this.root = rig.root; this.pw = powder; this.own = !fx; this.pn = 0; if (powder) { this.fx = fx ?? puffs({ max: 40, floor }); if (!fx) { rig.root.add(this.fx.root); (rig.junk ??= []).push(this.fx.root.geometry); } } for (let i = 0; i < n; i++) { const P = rig.part(name + i); build(P, i); this.l.push({ b: P.bone, t: 9, life: 1, v: V(), s: 1, spin: V(), g: 0, drag: 0, grow: 0 }); } this.at = 0; }
   /* p, v in the root's space; g gravity, drag, s size, grow per second, bounce */
-  add(p, v, { life = .8, s = 1, g = 9, drag = 1, grow = 0, bounce = .3, spin = 6, fast = .08 } = {}) { const L = this.l[this.at = (this.at + 1) % this.l.length]; if (this.pw && this.pn++ % 3 === 0) this.fx.smoke(p, 1, { dir: [v[0], .12, v[2]], hex: this.pn % 2 ? 0xdcdcff : 0xb4b6ff, size: this.pw * (.6 + s * .4), speed: Math.min(1.1, Math.hypot(...v) * .3) }); L.t = 0; L.life = life; L.s = s; L.g = g; L.drag = drag; L.grow = grow; L.bounce = bounce; L.fast = fast; L.b.position.set(...p); L.v.set(...v); L.spin.set(Math.sin(this.at * 7) * spin, Math.sin(this.at * 3) * spin, Math.cos(this.at * 5) * spin); return L; }
+  add(p, v, { life = .8, s = 1, g = 9, drag = 1, grow = 0, bounce = .3, spin = 6, fast = .08 } = {}) { const L = this.l[this.at = (this.at + 1) % this.l.length]; if (this.pw && this.pn++ % 3 === 0) { let q = p, u = [v[0], .12, v[2]]; if (!this.own) { /* a cloud shared by a crowd lives in its owner's space */ this.root.updateWorldMatrix(true, false); PA.set(...p).applyMatrix4(this.root.matrixWorld); PB.set(...u).transformDirection(this.root.matrixWorld); const par = this.fx.root.parent; if (par) par.worldToLocal(PA); q = PA.toArray(); u = PB.toArray(); }
+      this.fx.smoke(q, 1, { dir: u, hex: this.pn % 2 ? 0xdcdcff : 0xb4b6ff, size: this.pw * (.6 + s * .4), speed: Math.min(1.1, Math.hypot(...v) * .3) }); } L.t = 0; L.life = life; L.s = s; L.g = g; L.drag = drag; L.grow = grow; L.bounce = bounce; L.fast = fast; L.b.position.set(...p); L.v.set(...v); L.spin.set(Math.sin(this.at * 7) * spin, Math.sin(this.at * 3) * spin, Math.cos(this.at * 5) * spin); return L; }
   tick(dt) { if (this.pw && this.own) this.fx.tick(dt); for (const L of this.l) { if (L.t >= L.life) { L.b.scale.setScalar(1e-4); continue; } L.t += dt; L.v.y -= L.g * dt; L.v.multiplyScalar(Math.exp(-L.drag * dt)); L.b.position.addScaledVector(L.v, dt); L.b.rotation.x += L.spin.x * dt; L.b.rotation.y += L.spin.y * dt; L.b.rotation.z += L.spin.z * dt; const q = L.t / L.life, k = Math.min(1, L.t / L.fast + .3) * Math.min(1, (1 - q) * 3) * (L.s + L.grow * L.t); if (L.b.position.y < .5 * k * .1 && L.v.y < 0 && L.g > 0) { L.b.position.y = .05 * k; L.v.y *= -L.bounce; L.v.x *= .6; L.v.z *= .6; } L.b.scale.setScalar(Math.max(1e-4, k)); } }
   clear() { for (const L of this.l) { L.t = 9; L.life = 1; } } }
 
