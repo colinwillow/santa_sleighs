@@ -2,7 +2,7 @@
 //   yield* landParts(root, { box: [x0, z0, x1, z1] of the street's own flat ground, y, low, ways: [[[x, z], ...], ...] roads that run on })  ->  { H(x, z), dispose() }
 import { THREE, rng } from '../../_kit/kit.js'; import { where } from '../../surfaces/surfaces.js'; import { Sheet } from '../_lib/world.js'; import { snowMat } from './snow.js';
 const pc = (x, a = 0, b = 1) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-export const LAND = { far: 620, high: 58, fade: [150, 560], dark: [.34, .37, .66], firs: [640, 1300], homes: 13 };
+export const LAND = { far: 620, high: 58, fade: [150, 560], dark: [.34, .37, .66], firs: [420, 1300], homes: 13 };
 export function* landParts(root, { box, y = .3, low = false, ways = [], seed = 11, homes = LAND.homes } = {}) {
   const [x0, z0, x1, z1] = box, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, hx = (x1 - x0) / 2, hz = (z1 - z0) / 2, R = rng(seed), out = (x, z) => Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1));
   /* metres from the nearest road that runs on, and along it the land is calmer */
