@@ -9,7 +9,7 @@
 //  - CREAMY's numbers for the grade and the lights (hemi sky / ground, the warm sun, the cool fill, the aerial blue).
 import * as THREE from 'three';
 
-export const KL = { lite: true, /* the lean full-screen passes; false = as they were (A/B) */ heroShadow: true, near: true, /* solid things near first */ msaaLow: true, bloomDiv: 2, /* (heat pass) the bloom chain's resolution: 2 = half (as before), 4 = quarter (1/16 the pixels; the blur step scales so the glow keeps its size) */
+export const KL = { lite: true, /* the lean full-screen passes; false = as they were (A/B) */ heroShadow: true, rest: true, near: true, /* solid things near first */ msaaLow: true, bloomDiv: 2, /* (heat pass) the bloom chain's resolution: 2 = half (as before), 4 = quarter (1/16 the pixels; the blur step scales so the glow keeps its size) */
   // CREAMY (korajin): bloomK .32 / bloomT 1.05, vig .5, sat 1.18, warm (1.035, 1, .965), ACES at exposure 1, sharpen .28
   bloomK: .42, bloomT: 1.0, vig: .5, sat: 1.18, warm: new THREE.Vector3(1.035, 1.0, .965), sharpen: .28, exposure: 1.0,
   shade: { sky: 0xb4cbff, gnd: 0x7d8aa0, sun: 0xffdcae, fill: 0x9fc0ff }, fogCol: 0xbcd4ec,
@@ -342,8 +342,14 @@ function nearFirst(a, b) { if (a.groupOrder !== b.groupOrder) return a.groupOrde
    for the shadow map alone */
 function heroShade(R) { const M = R.shadowMap, r0 = M.render; M.render = function (l, s, c) { const m = c.layers.mask; if (KL.heroShadow && KL.heroLayer && KL.hiK > 0) c.layers.enable(KL.heroLayer); try { return r0.call(this, l, s, c); } finally { c.layers.mask = m; } }; }
 
+/* THE WEAPONS IN THE SACK (Dec 24): a dozen weapon models wait hidden in the scene with ~100 bones each, and three worked out the place of every bone every frame, seen or not. A hidden
+   one rests now; the frame it is shown it is worked out whole */
+const _rest = Object.getPrototypeOf(THREE.Scene.prototype).updateMatrixWorld; let restN = 0;
+function restView(f) { if (!this.visible) { this.userData.rested = true; return; } if (this.userData.rested) { this.userData.rested = false; f = true; } _rest.call(this, f); }
+function restSweep(S) { if (!KL.rest || (restN++ % 90)) return; for (const o of S.children) if (/ view$/.test(o.name) && !Object.prototype.hasOwnProperty.call(o, 'updateMatrixWorld')) o.updateMatrixWorld = restView; }
+
 export function postDraw(R, S, cam) {
-  const q = postQuad(R); if (!q.shd) { q.shd = 1; heroShade(R); } if (q.near !== KL.near) { q.near = KL.near; R.setOpaqueSort(KL.near ? nearFirst : null); }
+  restSweep(S); const q = postQuad(R); if (!q.shd) { q.shd = 1; heroShade(R); } if (q.near !== KL.near) { q.near = KL.near; R.setOpaqueSort(KL.near ? nearFirst : null); }
   /* (FILTER) debug bench: KL.fltBench = { n } runs the WHOLE post (scene, bloom, composite, filter) n more times, synced by a 1-px readPixels at both ends;
      the ms per run lands in .ms (its cost includes what PIXEL saves by drawing the scene small) */
   if (KL.fltBench && !q.inB) { const B = KL.fltBench, g = R.getContext(), px = new Uint8Array(4), pt = R.getRenderTarget(); KL.fltBench = null; q.inB = 1;
