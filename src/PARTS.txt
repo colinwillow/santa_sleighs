@@ -44,6 +44,7 @@
 05zz_chimney
 05zz_chimroom
 05zz_chimtip
+05zz_chimhouse
 06_audio_input
 07_player
 07b_wallrun
