@@ -19,8 +19,8 @@ Sheet: `images/feedback/push/look/now-painted.jpg`. HUD proposal (picture only):
 | pink / cyan paint marks and glowing marks on walls, props, enemies | `03c_accent.js` | `ACCU.uAcOn` | one texture read per pixel | off |
 | glowing flecks, hazard bands, violet stains in the ground | `01_world.js` GROUNDFS | `GU.uGV`, new `GU.uGN` | noise per pixel | off |
 | pink pool under Santa | `04_enemies.js` HLUM | `HLUM.ground` .7 | one draw | off |
-| neon city, black hills with specks, mech, flying ships, rings, squid | `00c_backdrop.js` (HZN, TBD, cybL), `00_core.js` SKYX, `00d_skylife.js` | `HZN.on.*`, `TBD.on` | about 20 draws | off: **the snow mountains (SNP) stood behind them all the time** |
-| magenta clouds | `00c_backdrop.js` CLD, the picture itself | new `CYBU.uWarm` | none | moonlit blue-violet |
+| neon city, black hills, mech, flying ships, rings, squid, monoliths | **removed for good (Dec 24)**, see the end | | about 20 draws saved in both looks | |
+| clouds (by day and evening) | `00c_backdrop.js` CLD | the sheet is cooled to snowy white | none | the same in both looks |
 | flat grey-violet light | `00_core.js` TIME.P, written every frame by `timeTick` | `TIME.P`, `TIME.dream` | none | its own table, after the showroom's NIGHT |
 | pink / cyan gun over an open crate | `05s_hud.js` lcrHolo | new `uHa`, `uHb` | none | warm gold |
 | sci-fi supply crates | `05s_hud.js` LCR, `models/powerups/crate_1k.glb` | PROPS | 2 draws each, as before | present crates (guns), coal chests (power-ups) |
@@ -54,3 +54,19 @@ The computer on the yellow stand, the dark arrival disc with pink and cyan lamps
 ## The present on Santa's back turned into a white-cyan slab (fixed in both looks, build 243)
 It was his own X-ray: the silhouette that shows him through whatever hides him. Things he carries are marked (stencil 1) so it skips them, but the present was not marked, and it was drawn in the coarse world picture while he is drawn in the sharp one, so a mark alone did not help. Now it is marked (`07_player.js` xraySweep) and drawn with him (`10_update.js` hiRoots). **Anything new he wears or carries that hangs on the scene and not on his bones needs both.** Tested with the X-ray forced on; I did not catch it happening by itself.
 Picture: `images/feedback/push/look/road-and-present.jpg` (top now, below and right PAINTED).
+
+## Second pass of PAINTED (Dec 24)
+- **Sky:** LAYOUT's `pieces/layout/roads/sky.js`, one draw, 4,072 triangles, over the old sky pictures; the moon stands where the game's sun stands, so shadows agree. The old peaks and clouds are off while it shows. NIGHT and DREAM only; by day and evening the old sky stays. Not shown on planets. It needs a moment to load after the first switch.
+- **Grass:** small snow heaps with straw stalks instead of dark spikes, same number of triangles (`pntTuft`).
+- **Jump ramps:** timber with red arrows. In BOTH looks the ramp now has real texture coordinates (`05m_jumpkit.js` jkWedge): they were all 0, so its concrete was one dark pixel.
+- **The black specks in the sky** came from no merge. New streets build themselves out of falling blocks, and the blocks still waiting hung in the air, small and dark; the old black skyline hid them. Now a waiting block is not drawn, and a house gets its fairy lights when it stands (`02_mega.js`, `12zx_xlights.js`, both looks).
+- Still from the old game: the neon ship hanging over the start.
+
+## The old sky is out, in both looks (Dec 24, Colin: "these don't have anything to do with our game ... just remove them")
+- **Gone, code and files:** sky traffic (the ship over the start was a flat picture: `images/sky/traffic_atlas.webp`), the rings and other Tripo sky pieces, the neon skyline cards and mech (`images/horizon/`), the older black towers and bluffs, the squids (`00d_skylife.js`), the neon rings, light tube and monoliths of `00_core.js`, the never-loaded mountain kits, and all their options (BACKDROP, SKYLINE, HORIZON ..., TRIPO, SKY TRAFFIC, SKY LIFE, SQUIDS, CLIFF DETAIL). Saved settings with those keys do nothing now. The rest of his settings are untouched.
+- **Instead:** `00c_backdrop.js` is 156 lines instead of 717: the painted night (NSKY, `pieces/layout/roads/sky.js`) for NIGHT and DREAM in NOW and PAINTED; the snowy range (SNP, its neon foot removed) and the clouds by DAY and EVENING; the fog floor and fog wall as before.
+- **Floating block islands (SKY PADS):** a random climbing route with a bomb and power gift on the top one. Nothing else used them, so they are out too. The town itself is the same: the route was the last dice roll of a block.
+- Tested headless in the real game: both looks, dream, night, day, 95 m up. Not tested: evening, co-op, planets, a phone. Picture: `images/feedback/push/look/sky-clean.jpg` (top NOW, below PAINTED).
+
+## The ring over the plaza is a flying wreath (Dec 24)
+The black blocks with cyan and pink edges near the start were this: the arrival platform over the plaza (`05zg_ringblocks.js` on `03d_arrival.js`), not the SKY PADS above. A jump pad on the plaza throws Santa onto it, it turns, breaks and grows back, so it stays, in new colours: snow on top, fir below, red berries, warm lamps (`RBK.look`, `lamps`, `berry`, `dark`). Same blocks, same 2 draws. The options row still offers OLD (the ROBITS mesh). Picture: `images/feedback/push/look/wreath.jpg` (top NOW, below PAINTED).

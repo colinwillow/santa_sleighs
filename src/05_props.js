@@ -1,87 +1,3 @@
-// ---------------------------------------------------------------- SKYP PADS (build 165, his: "floating platforms with jets on them so you have to
-// figure out how to get up to them"). A ROUTE of 4-6 hex platforms climbs from a launch spot: each a step of 3.5-5 m across and 2.4-3.3 m up (a
-// double jump, the AIR HANG + boot jets, or the jetpack / a rocket jump for the long ones), the first 3 m up. Every platform hovers on THREE JETS
-// (flames + sparks out of the nozzles, a cyan ring underneath) and bobs; every other one SLIDES back and forth and carries her. The TOP one holds
-// a POWER CACHE (a spinning crystal): land on it = a burst of power + bomb charges. Colliders are live STATIC boxes moved each frame; a route
-// avoids the chunk's blocks (a platform that would sit in a building is raised until it is clear).
-const SKYP = { hp: 4, back: 25, r: 2.2, th: .4, first: 3, step: [4.4, 6], wallGap: 1.2, /* (hive worker, his: 'the yellow platforms are too small to hop between on mobile' + 'a platform in the side of the wall I was wall-running up'): wider, and kept wallGap m off any wall */ rise: [2.4, 3.3], n: [4, 6], slide: 2.4, period: 7 };
-const skyPads = [];
-// (build 701, his: "everything in the game is textured... the buildings got the blocks, the yellow blocks around the outside, gray blocks on the inside...
-// those yellow platforms just do not fit... make them out of blocks"): SKY PADS: BLOCKS (default) builds each pad from the city's own cells -- a
-// stepped hex top (a yellow block rim with a few blue / pink accent blocks, grey inside) on a tapering stack underneath -- breakable block by block
-// (ANCHSID: a hit takes one block, the rest float on) and REBUILT by the world's regrow (REB: ~6 s, then the scan-in, never into her). OLD = the
-// hex meshes. Block pads stand still for now (follow-up: moving block pads). The switch applies to pads built after it (new chunks / REBUILD).
-const SKYB = { mode: (() => { try { return localStorage.getItem('santa.skypads') === 'OLD' ? 'OLD' : 'BLOCKS'; } catch (e) { return 'BLOCKS'; } })() };
-function skyBlocks(px, py, pz, top) { const sid = nextSid++; if (CUR) CUR.sids.push(sid); ANCHSID.add(sid);
-  const jT = Math.round((py + SKYP.th / 2) / CELL) - 1, ci = Math.floor(px / CELL), ck = Math.floor(pz / CELL), R = SKYP.r + .2, n = Math.ceil(R / CELL) + 1;
-  const hex = (dx, dz, r) => Math.abs(dz) <= r * .866 && Math.abs(dx) * .866 + Math.abs(dz) * .5 <= r * .866;
-  for (const [L, r] of [[0, R], [1, R - .7], [2, R - 1.3], [3, R - 1.8]]) for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) {
-    const dx = (ci + a + .5) * CELL - px, dz = (ck + b + .5) * CELL - pz; if (!hex(dx, dz, r)) continue; const rim = !hex(dx, dz, r - .5);
-    const fam = !rim ? 'pj0' : L === 0 ? ((((a + b) % 7) + 7) % 7 === 3 ? 'pj4' : (((a - b) % 9) + 9) % 9 === 5 ? 'pj9' : 'pj3') : L === 1 ? 'pj2' : 'pj5';   /* the city's own: grey pj0 deck, yellow pj3 rim, blue pj4 / pink pj9 accents, trim + foundation under */
-    addCell(ci + a, jT - L, ck + b, FAMCOL[fam] ?? 0x56525e, sid, fam); }
-  const yTop = (jT + 1) * CELL, g = new THREE.Group(); g.position.set(px, yTop - SKYP.th / 2, pz); scene.add(g);
-  const st = { min: new THREE.Vector3(px - R * .75, yTop - .3, pz - R * .75), max: new THREE.Vector3(px + R * .75, yTop, pz + R * .75), m: null, sky: 1 };   /* (not in STATIC: the cells are the floor) the claim box */
-  const P = { g, st, noz: [], home: new THREE.Vector3(px, yTop, pz), ph: 0, slide: null, ch: CUR, top, prev: g.position.clone(), blocks: true, sid };
-  if (top) { const gem = new THREE.Mesh(coreGemGeo(), new THREE.ShaderMaterial({ uniforms: { uT: GLOWU.uGT, uGlow: { value: .7 } }, vertexShader: CRYSTAL_VS, fragmentShader: CRYSTAL_FS, toneMapped: false }));
-    gem.scale.setScalar(1.3); gem.position.y = SKYP.th / 2 + 1.1; g.add(gem); P.gem = gem; }
-  return P; }
-setTimeout(() => { const b = document.createElement('button'), lbl = () => b.textContent = 'SKY PADS ' + SKYB.mode; lbl();
-  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); SKYB.mode = SKYB.mode === 'BLOCKS' ? 'OLD' : 'BLOCKS'; try { localStorage.setItem('santa.skypads', SKYB.mode); } catch (er) {} lbl(); sfxSet('ui', .5, 1.1, 1.2); });
-  if (typeof perfRow === 'function') perfRow('LOOK', b); else { const row = document.querySelector('#perf .prow'); if (row) row.appendChild(b); } }, 0);
-const SKYM = { deck: new THREE.MeshStandardMaterial({ color: 0x3a3646, roughness: .45, metalness: .5 }), rim: new THREE.MeshStandardMaterial({ color: 0xd49a2a, roughness: .35, metalness: .7, emissive: new THREE.Color(.25, .14, 0) }),
-  ring: new THREE.MeshBasicMaterial({ color: new THREE.Color(.3, 1.8, 2.4), toneMapped: false }), noz: new THREE.MeshStandardMaterial({ color: 0x22202a, roughness: .4, metalness: .8 }) };
-const SKYG = { deck: new THREE.CylinderGeometry(SKYP.r, SKYP.r * .85, SKYP.th, 6), rim: new THREE.CylinderGeometry(SKYP.r + .06, SKYP.r + .06, .09, 6), ring: new THREE.TorusGeometry(SKYP.r * .62, .05, 6, 24), noz: new THREE.CylinderGeometry(.13, .2, .35, 8) };
-SKYG.ring.rotateX(Math.PI / 2);
-function skyRoute(x, z, R) {
-  const n = SKYP.n[0] + Math.floor(R() * (SKYP.n[1] - SKYP.n[0] + 1)); let a = R() * 6.28, px = x, pz = z, py = SKYP.first; const made = [];
-  for (let q = 0; q < n; q++) {
-    if (q) { a += between(R, -.9, .9); const d = between(R, ...SKYP.step); px += Math.cos(a) * d; pz += Math.sin(a) * d; py += between(R, ...SKYP.rise); }
-    { const clear = (x, y, zz) => { const w = SKYP.r + SKYP.wallGap; overlaps(x - w, y - .6, zz - w, x + w, y + 2.4, zz + w, GOV); return !GOV.length; };
-      let ok = clear(px, py, pz); // blocked: slide sideways first (keeps the climb reachable), only then rise
-      for (let t = 1; !ok && t <= 8; t++) { const aa = a + (t % 2 ? 1 : -1) * Math.ceil(t / 2) * .8, d = 2 + Math.ceil(t / 2) * 1.5, nx = px + Math.cos(aa) * d, nz = pz + Math.sin(aa) * d; if (clear(nx, py, nz)) { px = nx; pz = nz; ok = true; } }
-      for (let t = 0; !ok && t < 6; t++) { py += 2.5; ok = clear(px, py, pz); } }
-    if (SKYB.mode === 'BLOCKS') { const P = skyBlocks(px, py, pz, q === n - 1); skyPads.push(P); made.push(P); (CUR.skies = CUR.skies || []).push(P); continue; }
-    const g = new THREE.Group(), deck = new THREE.Mesh(SKYG.deck, SKYM.deck), rim = new THREE.Mesh(SKYG.rim, SKYM.rim), ring = new THREE.Mesh(SKYG.ring, SKYM.ring);
-    rim.position.y = SKYP.th / 2; ring.position.y = -SKYP.th / 2 - .02; g.add(deck, rim, ring); const noz = [];
-    for (let k = 0; k < 3; k++) { const m = new THREE.Mesh(SKYG.noz, SKYM.noz), aa = k / 3 * 6.283; m.position.set(Math.cos(aa) * SKYP.r * .55, -SKYP.th / 2 - .15, Math.sin(aa) * SKYP.r * .55); g.add(m); noz.push(m); }
-    deck.castShadow = true; deck.receiveShadow = true; g.position.set(px, py, pz); scene.add(g);
-    const st = { min: new THREE.Vector3(), max: new THREE.Vector3(), m: null, sky: 1 }; STATIC.push(st);
-    let sl = q % 2 === 1 ? new THREE.Vector3(Math.cos(a + 1.57), 0, Math.sin(a + 1.57)) : null;
-    if (sl) { const w = SKYP.r + SKYP.wallGap; for (const sg of [-1, 1]) { const x = px + sl.x * SKYP.slide * sg, zz = pz + sl.z * SKYP.slide * sg; overlaps(x - w, py - .6, zz - w, x + w, py + 2.4, zz + w, GOV); if (GOV.length) { sl = null; break; } } } /* (hive worker) a sliding pad whose slide would bring it within wallGap of a wall stays put */
-    const P = { g, st, noz, home: new THREE.Vector3(px, py, pz), ph: R() * 6.28, slide: sl, ch: CUR, top: q === n - 1, prev: new THREE.Vector3(px, py, pz) };
-    if (P.top) { const gem = new THREE.Mesh(coreGemGeo(), new THREE.ShaderMaterial({ uniforms: { uT: GLOWU.uGT, uGlow: { value: .7 } }, vertexShader: CRYSTAL_VS, fragmentShader: CRYSTAL_FS, toneMapped: false }));
-      gem.scale.setScalar(1.3); gem.position.y = SKYP.th / 2 + 1.1; g.add(gem); P.gem = gem; }
-    skyPads.push(P); made.push(P); (CUR.skies = CUR.skies || []).push(P); }
-  return made; }
-const _sk = new THREE.Vector3();
-function updateSky(dt) { const Pl = player;
-  for (const P of skyPads) { if (P.broken) continue;
-    if (P.blocks) { if (P.top && !P.claimed && Pl.grounded && Math.abs(Pl.pos.y - P.st.max.y) < .15 && Pl.pos.x > P.st.min.x && Pl.pos.x < P.st.max.x && Pl.pos.z > P.st.min.z && Pl.pos.z < P.st.max.z) {   /* (build 701) a block pad: still; its cache */
-        P.claimed = true; powerBurst(P.home.clone().setY(P.home.y + 1.2), 30); setCharges(pickOf(Math.random, ['plasma', 'cluster', 'vortex'])); sfxSet('powerup', .8, 1, 1.1) || sfxPickup(); if (P.gem) P.gem.visible = false; }
-      if (P.gem && !P.claimed) P.gem.rotation.y += dt * 1.3; continue; }
-    P.prev.copy(P.g.position);
-    const t = clock + P.ph; P.g.position.copy(P.home); P.g.position.y += Math.sin(t * .9) * .22;
-    if (P.slide) P.g.position.addScaledVector(P.slide, Math.sin(t * 6.283 / SKYP.period) * SKYP.slide);
-    P.g.rotation.y += dt * .15;
-    const p = P.g.position; P.st.min.set(p.x - SKYP.r * .9, p.y - SKYP.th / 2, p.z - SKYP.r * .9); P.st.max.set(p.x + SKYP.r * .9, p.y + SKYP.th / 2 + .05, p.z + SKYP.r * .9); /* (hive worker) the top = the yellow rim's top: she stands on it and her landing marker shows over it (it sat inside the rim) */
-    // she rides it: standing on top, take its motion
-    const on = Pl.grounded && Math.abs(Pl.pos.y - P.st.max.y) < .15 && Pl.pos.x > P.st.min.x && Pl.pos.x < P.st.max.x && Pl.pos.z > P.st.min.z && Pl.pos.z < P.st.max.z;
-    if (on) { Pl.pos.x += p.x - P.prev.x; Pl.pos.z += p.z - P.prev.z; Pl.pos.y = P.st.max.y;
-      if (P.top && !P.claimed) { P.claimed = true; powerBurst(p.clone().setY(p.y + 1.2), 30); setCharges(pickOf(Math.random, ['plasma', 'cluster', 'vortex'])); sfxSet('powerup', .8, 1, 1.1) || sfxPickup(); if (P.gem) P.gem.visible = false; } }
-    if (P.gem && !P.claimed) P.gem.rotation.y += dt * 1.3;
-    // the jets (only near her)
-    if (p.distanceTo(Pl.pos) < 34) for (const nz of P.noz) { if (Math.random() < .5) { nz.getWorldPosition(_sk); _sk.y -= .2;
-        puff(_sk, new THREE.Vector3(rand(-.3, .3), -rand(3, 6), rand(-.3, .3)), rand(.14, .24), .12, .03, facH(0xd8f8ff), facH(0x30a0ff), true, 1, 3); } }
-  } }
-// (build 171, his: "these platforms should be destructible"): every pad has SKYP.hp; shots chip it, a blast in reach takes 3; at 0 it BREAKS --
-// gold + dark chunks, a plasma burst, its jets cut out -- and drops out of the route (she falls with it). It is rebuilt SKYP.back s later.
-function padHurt(P, dmg) { if (P.broken) return; P.hp = (P.hp ?? SKYP.hp) - dmg; P.g.position.y -= .06; sfxSet('imp_metal', .5, .9, 1.1);
-  if (P.hp > 0) return; P.broken = true; P.g.visible = false; const i = STATIC.indexOf(P.st); if (i >= 0) STATIC.splice(i, 1); const p = P.g.position;
-  for (let q = 0; q < 16; q++) spawnDebris(p.x + rand(-1.2, 1.2), p.y, p.z + rand(-1.2, 1.2), rand(-4, 4), rand(1, 6), rand(-4, 4), q % 3 ? 0x3a3646 : 0xd49a2a, rand(.15, .35), rand(2, 4), 12);
-  explode(p.clone(), 1.6, .7, .5, false, LASERFIX.on ? 'crash' : 'plasma', 'plasma'); sfxSet('clang', .7, .7, .85);
-  setTimeout(() => { if (!skyPads.includes(P)) return; P.broken = false; P.hp = SKYP.hp; P.g.visible = true; STATIC.push(P.st); }, SKYP.back * 1000); }
-function padAt(p, pad = .25) { for (const P of skyPads) { if (P.broken || P.blocks) continue; const a = P.st.min, b = P.st.max; if (p.x > a.x - pad && p.x < b.x + pad && p.y > a.y - pad - .4 && p.y < b.y + pad && p.z > a.z - pad && p.z < b.z + pad) return P; } return null; }
-function skyUnload(ch) { for (const P of ch.skies || []) { scene.remove(P.g); if (P.sid) ANCHSID.delete(P.sid); const i = STATIC.indexOf(P.st); if (i >= 0) STATIC.splice(i, 1); const j = skyPads.indexOf(P); if (j >= 0) skyPads.splice(j, 1); } }
 // (the heat hunt, Colin Dec 6) GOLEMS SLEEP FAR: a golem more than GSL.far m from her ticks every GSL.every-th frame with the time banked (its own dt: the walk,
 // the waddle, the timers keep their pace); near: every frame, unchanged. The list is no longer copied every frame. Perf PERFORMANCE: GOLEM SLEEP.
 const GSL = { on: true, far: 70, every: 4 }; try { if (localStorage.getItem('santa.gsleep') === '0') GSL.on = false; } catch (e) {}
@@ -321,8 +237,8 @@ function updateRockets(dt) {
     }
     if (Math.random() < .9) puff(R.m.position.clone(), new THREE.Vector3(rand(-.3, .3), rand(0, .4), rand(-.3, .3)), rand(.5, 1) * (R.hm ? .8 : 1), R.hm ? .1 : .18, R.hm ? .42 : .7, facH(0xddd6cc), facH(0x8a857e), false, .55, 1.5, .6);
     puff(R.m.position.clone(), new THREE.Vector3(), .06, .22, .1, facH(0xfff0a0), facH(0xff6010), true);
-    if (hit || R.boom || R.age > (R.hm ? HOMING.life : 3)) { netBoom(R.m.position, R.hm ? HOMING.R : 2.3, R.hm ? HOMING.power : 1, 'boom'); /* ONLINE (11_net): the others see it go off */
-      if (R.hm) explode(R.m.position.clone(), HOMING.R, HOMING.power, .4); else explode(R.m.position.clone(), 2.3, 1, R.launch);
+    if (hit || R.boom || R.age > (R.hm ? HOMING.life : 3)) { netBoom(R.m.position, R.org ? R.org.R : R.hm ? HOMING.R : 2.3, R.org ? R.org.power : R.hm ? HOMING.power : 1, 'boom'); /* ONLINE (11_net): the others see it go off */
+      if (R.org) orgBurst(R); /* (09z) a firework */ else if (R.hm) explode(R.m.position.clone(), HOMING.R, HOMING.power, .4); else explode(R.m.position.clone(), 2.3, 1, R.launch);
       scene.remove(R.m); rockets.splice(r, 1);
     }
   }
