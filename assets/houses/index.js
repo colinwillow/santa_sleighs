@@ -2,6 +2,10 @@
 import { WALLS } from './parts.js';
 import { narrow } from './narrow.js';
 import { bungalow } from './bungalow.js';
+import { tower } from './tower.js';
+import { trailer } from './trailer.js';
+import { stairhouse } from './stairs.js';
+import { lights } from './lights.js';
 export default {
   title: 'Houses', plates: 'plates.webp',
   items: [
@@ -11,5 +15,17 @@ export default {
     { id: 'bungalow', name: 'Bungalow with porch', tags: ['house', 'opens', 'chimney Santa fits'], size: [8.2, 7, 9.5], build: bungalow },
     { id: 'bungalow_night', name: 'Bungalow, deep snow', tags: ['house'], size: [8.2, 7, 9.5], build: (P, o) => bungalow(P, { wall: WALLS.teal, lights: false, snow: 1.5, number: 29, seed: 8, ...o }) },
     { id: 'bungalow_far', name: 'Bungalow, far away', tags: ['house', 'far'], size: [8.2, 7, 9.5], build: (P, o) => bungalow(P, { far: true, ...o }) },
+    { id: 'tower', name: 'Round tower house', tags: ['house', 'opens', 'chimney'], size: [7.5, 10.8, 7], build: tower },
+    { id: 'tower_night', name: 'Tower house, nobody home', tags: ['house'], size: [7.5, 10.8, 7], build: (P, o) => tower(P, { wall: 0x8f9a86, lights: false, snow: 1.3, number: 31, seed: 9, ...o }) },
+    { id: 'tower_far', name: 'Tower house, far away', tags: ['house', 'far'], size: [7.5, 10.8, 7], build: (P, o) => tower(P, { far: true, ...o }) },
+    { id: 'trailer', name: 'Trailer home', tags: ['house', 'opens', 'awning rolls up'], size: [7.4, 5.2, 4.6], build: trailer },
+    { id: 'trailer_night', name: 'Trailer, moved out', tags: ['house'], size: [7.4, 5.2, 4.6], build: (P, o) => trailer(P, { wall: 0xa8b0a0, band: 0x3f6b66, lights: false, snow: 1.4, number: 66, seed: 12, chimney: 'tin', ...o }) },
+    { id: 'trailer_far', name: 'Trailer, far away', tags: ['house', 'far'], size: [7.4, 5.2, 4.6], build: (P, o) => trailer(P, { far: true, ...o }) },
+    { id: 'stairs', name: 'Two storeys, outside staircase', tags: ['house', 'opens', 'climb'], size: [7, 8.3, 7], build: stairhouse },
+    { id: 'stairs_night', name: 'Two storeys, half given up', tags: ['house'], size: [7, 8.3, 7], build: (P, o) => stairhouse(P, { wall: WALLS.clay, lights: false, snow: 1.35, number: 52, seed: 15, ...o }) },
+    { id: 'stairs_far', name: 'Two storeys, far away', tags: ['house', 'far'], size: [7, 8.3, 7], build: (P, o) => stairhouse(P, { far: true, ...o }) },
+    { id: 'lights', name: 'Far too many lights', tags: ['house', 'opens', 'power fails in waves'], size: [8.4, 8, 8], build: lights },
+    { id: 'lights_night', name: 'Too many lights, bill not paid', tags: ['house'], size: [8.4, 8, 8], build: (P, o) => lights(P, { wall: WALLS.sage, lights: false, snow: 1.2, number: 101, seed: 19, ...o }) },
+    { id: 'lights_far', name: 'Too many lights, far away', tags: ['house', 'far'], size: [8.4, 8, 8], build: (P, o) => lights(P, { far: true, ...o }) },
   ],
 };

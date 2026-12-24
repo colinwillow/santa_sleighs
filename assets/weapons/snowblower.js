@@ -1,0 +1,40 @@
+// SNOW BLOWER CANNON: the front half of a garden snow blower, sawn off and carried. It eats what lies in front and spits it out of the chute in lumps.
+// The chute stands up front, engine and exhaust on the outside (-x), so his belly side stays flat.
+// Sounds needed: pull cord, petrol engine stutter and roar, auger grinding, wet slap per lump. Effects needed: stream of snow lumps from `muzzle`, snow sucked in at `mouth`, exhaust puffs at `pipe`; whoever is hit turns white.
+import * as T from 'three';
+import { C, pl, rod, post, disc, ring, ball, strap, bolts, at, over, out3, in2, hump, once, c01 } from './bits.js';
+const red = { c: 0xc8523a, t: 'metal' }, iron = { c: 0x8d8c78, t: 'metal' }, brass = { c: C.brass, t: 'metal' }, ink = .006, X = Math.PI / 2;
+export function snowblower(P) {
+  const B = P.part('body', { mat: 'metal', hp: 90 }), side = [[.22, .02], [.6, .0], [.66, .06], [.62, .3], [.5, .42], [.3, .42], [.2, .3]].map(([z, y]) => [-z, y]);
+  // the mouth: two cheeks, a curved back, a scraper with teeth
+  for (const x of [-.3, .28]) B.prism(side, x, x + .02, { ...red, ink, shape: g => g.rotateY(X) });
+  const back = [[.6, .02], [.32, .02], [.24, .12], [.24, .28], [.32, .4], [.5, .42]]; for (let i = 1; i < back.length; i++) { const [z0, y0] = back[i - 1], [z1, y1] = back[i]; for (const [d, c] of [[0, 0x5e3028], [.014, 0xb84834]]) { const n = [-(y1 - y0), z1 - z0], l = Math.hypot(...n), q = d ? d / l : 0, Z = -n[0] * q * -1, Y = n[1] * q; B.quad([-.29, y0 + (d ? Y * (i > 3 ? 1 : 1) * -1 * (z1 < z0 ? 1 : -1) * -1 : 0), z0 - (d ? .014 : 0) * (i < 4 ? 1 : .3)], [.29, y0 + (d ? Y * (z1 < z0 ? 1 : -1) : 0), z0 - (d ? .014 : 0) * (i < 4 ? 1 : .3)], [.29, y1 + (d ? Y * (z1 < z0 ? 1 : -1) : 0), z1 - (d ? .014 : 0) * (i < 4 ? 1 : .3)], [-.29, y1 + (d ? Y * (z1 < z0 ? 1 : -1) : 0), z1 - (d ? .014 : 0) * (i < 4 ? 1 : .3)], { c, t: 'metal', ink: d ? ink : 0 }); } }
+  B.box(-.3, .3, -.005, .025, .57, .62, { ...iron, ink }); for (let i = 0; i < 6; i++) B.prism([[-.28 + i * .1, .62], [-.21 + i * .1, .62], [-.245 + i * .1, .68]].map(([x, z]) => [x, -z]), .0, .014, { ...iron, ink: .004, shape: g => g.rotateX(-X) });
+  bolts(B, [[-.305, .2, .45], [.305, .2, .45]], .03); B.cap([-.27, .425, .42], [.27, .425, .42], .16, .05, { step: .09 }); B.cap([-.3, .02, .5], [.3, .02, .5], .12, .05, { step: .1 });
+  // the drum behind the mouth and a wooden plank that holds it all
+  rod(B, 0, .24, .0, .26, .15, red, 14); rod(B, 0, .24, -.02, .02, .16, iron, 14); B.box(-.07, .07, .2, .27, -.46, .0, { c: C.wood, t: 'wood', ink }); B.quad([.29 + .012, .07, .56], [.302, .07, .34], [.302, .3, .34], [.302, .3, .56], pl('flake', { ink: .005 })); B.quad([-.302, .07, .34], [-.302, .07, .56], [-.302, .3, .56], [-.302, .3, .34], pl('flake', { ink: .005 }));
+  // handles
+  B.box(-.04, .04, .42, .455, -.6, -.4, { ...iron, ink }); B.box(-.04, .04, .19, .23, -.6, -.4, { ...iron, ink }); B.box(-.04, .04, .2, .45, -.43, -.39, { ...iron, ink }); post(B, 0, -.56, .23, .42, .043, { c: C.wood, t: 'wood' }, 9); B.box(-.012, .012, .32, .38, -.52, -.46, { c: C.red, ink: .003 });
+  B.pipe([[.05, .36, -.02], [.12, .47, .02], [.16, .47, .02]], .018, iron, 6); { const g = new T.CylinderGeometry(.042, .042, .17, 9); g.rotateZ(X); g.translate(.24, .47, .02); B.add(g, { c: C.wood, t: 'wood', hull: 1, ink: 0 }); }
+  // engine, on the outside
+  const E = P.part('engine', { at: [-.16, .29, -.2], parent: 'body', mat: 'metal', hp: 30 }); E.box(-.11, .06, -.08, .05, -.13, .13, { c: 0x6a6d60, t: 'metal', ink }); for (let i = 0; i < 4; i++) E.box(-.125, .07, .055 + i * .022, .066 + i * .022, -.12, .0, { c: 0x57594e, ink: .003 }); E.box(-.1, .05, .05, .145, -.105, -.015, { c: 0x3c3f37, ink: 0 });
+  E.rbox(-.12, .06, .05, .17, .01, .14, .02, { c: 0xc8923a, t: 'metal', ink: .004 }); post(E, -.03, .075, .17, .19, .026, { c: C.dark }, 8); rod(E, -.03, -.02, -.165, -.13, .075, { c: C.red, t: 'metal' }, 12); disc(E, -.03, -.02, -.166, .07, { ...pl('motor') }, 12); E.pipe([[-.11, .0, -.06], [-.155, .02, -.06], [-.155, .02, .1], [-.155, .13, .13]], .02, { c: 0x7a5a3c, t: 'metal' }, 6);
+  // the pull cord with a wooden toggle
+  const cord = P.part('cord', { at: [-.19, .27, -.37], parent: 'body', mat: 'wood', hp: 1 }); { const g = new T.CylinderGeometry(.014, .014, .08, 7); g.rotateZ(X); cord.add(g, { c: C.wood, hull: 1, ink: 0 }); cord.seg([0, 0, 0], [0, 0, .14], .008, 0xd8c08a, 0); }
+  // auger: two ribbons that push to the middle
+  const A = P.part('auger', { at: [0, .2, .44], parent: 'body', mat: 'metal', hp: 30 }); { const g = new T.CylinderGeometry(.024, .024, .56, 8); g.rotateZ(X); A.add(g, { ...iron, ink: 0 }); } for (const s of [-1, 1]) { const p = [], ix = [], n = 22; for (let i = 0; i <= n; i++) { const a = i / n * 6.283 * 2.25, x = s * (.03 + i / n * .235); p.push(x, Math.cos(a) * .03, Math.sin(a) * .03, x, Math.cos(a) * .148, Math.sin(a) * .148); if (i < n) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); if (i) A.seg(p.slice(-9, -6), p.slice(-3), .008, undefined, 0); } let g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(p), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(p.length / 3 * 2), 2)); g.setIndex(ix); g = g.toNonIndexed(); g.computeVertexNormals(); A.add(g, { c: 0xb5b19a, t: 'metal', ink: 0 }); }
+  // chute: turns on the drum, folds down over the mouth
+  const D = P.part('chute', { at: [0, .37, .13], parent: 'body', mat: 'metal', hp: 25 }); post(D, 0, 0, .0, .045, .105, iron, 12);
+  const pts = [[0, .04, .19, .17], [-.012, .16, .19, .17], [-.0, .28, .19, .165], [.05, .38, .2, .16], [.13, .45, .21, .15], [.23, .47, .23, .14]], R = i => { const [z, y, w, d] = pts[i], a = pts[Math.max(0, i - 1)], b = pts[Math.min(5, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), nz = (b[1] - a[1]) / l, ny = -(b[0] - a[0]) / l; return [[-w / 2, y - ny * d / 2, z - nz * d / 2], [w / 2, y - ny * d / 2, z - nz * d / 2], [w / 2, y + ny * d / 2, z + nz * d / 2], [-w / 2, y + ny * d / 2, z + nz * d / 2]]; };
+  for (let i = 0; i < 5; i++) { const a = R(i), b = R(i + 1); for (let j = 0; j < 4; j++) { const k = (j + 1) % 4; D.quad(a[k], a[j], b[j], b[k], { ...red, ink: 0 }); D.quad(...[a[j], a[k], b[k], b[j]].map(([x, y, z]) => [x * .93, y, z]), { c: 0x3c211c, ink: 0 }); D.seg(a[j], b[j], .008); } if (i === 0 || i === 3) for (let j = 0; j < 4; j++) D.seg(a[j], a[(j + 1) % 4], .006); } { const e = R(5); for (let j = 0; j < 4; j++) D.pipe([e[j], e[(j + 1) % 4]], .011, iron, 5); }
+  D.cap([0, .545, .06], [0, .555, .24], .2, .055, { step: .06 });
+  P.box(-.3, .3, 0, .85, -.6, .68); P.spot('grip', [0, .32, -.56]); P.spot('second', [.24, .47, .02], [0, 0, -X]); P.spot('muzzle', [0, .84, .4]); P.spot('mouth', [0, .2, .6]); P.spot('pipe', [-.315, .43, -.07]); P.spot('strapA', [-.07, .25, .0]); P.spot('strapB', [-.07, .25, -.44]);
+  let v = 0, a = 0;
+  return { acts: {
+    stow: { time: .55, move(k, p) { const e = over(at(1 - k, .1, .8), 1.7); p.chute.rotation.x = 1.62 * (1 - e); p.chute.scale.y = .8 + .2 * e; p.engine.position.x = -.16 + .06 * (1 - over(at(1 - k, .4, 1), 2)); } },
+    fire: { time: .5, move() {} },
+    // engine dies, one long pull on the cord, it catches
+    reload: { time: 1.3, move() {} } },
+    step(dt, t, p, st) { const r = st.reload.k; once(st, 'reload'); const on = st.fire.to && !st.stow.k && !r ? 1 : 0; v += (on - v) * (1 - Math.exp(-(on ? 4 : 2) * dt)); a += dt * (v * 15 + (r > .5 ? 6 * hump(r, .5, .6, .7, .95) : 0)); p.auger.rotation.x = a; const y1 = hump(r, .08, .22, .24, .34) * .12 + hump(r, .4, .54, .58, .7) * .3; p.cord.position.z = -.37 - y1; p.body.rotation.y = -.1 * hump(r, .38, .54, .6, .8);
+      const idle = st.stow.k ? 0 : .0025 + .006 * v; p.engine.position.y = .29 + Math.sin(t * 71) * idle; p.engine.rotation.z = Math.sin(t * 53) * idle * 2.5; const lump = Math.max(0, Math.sin(t * 19)) * v; if (!st.stow.k) { p.chute.rotation.x = -.07 * lump; p.chute.scale.y = 1 + .035 * lump; } p.body.position.z = -.02 * lump; } };
+}

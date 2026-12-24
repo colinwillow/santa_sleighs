@@ -22,16 +22,16 @@ export function band(B, pts, w, side, o = {}) {
   if (o.cut) { const e = L[N - 1], d = p[N - 1].clone().sub(p[N - 2]).normalize().multiplyScalar(o.cut), k = (a, f) => a.map((x, i) => x + d.toArray()[i] * f), mid = (a, b) => a.map((x, i) => (x + b[i]) / 2); const m0 = mid(e[0], e[1]), m1 = mid(e[3], e[2]); for (const j of [0, 1]) { const t0 = k(e[j], 1), t1 = k(e[j ? 2 : 3], 1), b1 = e[j ? 2 : 3]; q.push(...e[j], ...m0, ...t0, ...b1, ...t1, ...m1); if (o.ink !== 0) { B.path([m0, t0, e[j]], o.lw ?? .012, INK, .001); } } }
   const g = mesh(q); B.add(g, { t: 'cloth', c: COL.red, ...o, ink: 0 }); if (o.ink !== 0) for (const j of [0, 1]) B.path(L.map(a => a[j].map((x, i) => (x + a[3 - j][i]) / 2)), o.lw ?? .012, INK, .001); if (o.ink !== 0 && !o.cut) B.seg(L[N - 1][0], L[N - 1][1], o.lw ?? .012, INK, .001); return B;
 }
-// wind-up key: shaft along +z from 0, handle standing in the xy plane
+// wind-up key: shaft along +z from 0, the handle lies in the plane of shaft and x
 export function key(B, s = 1, c = COL.brass) {
   const o = { c, t: 'metal', gloss: 1, hull: 1, ink: 0 }; cyl(B, 0, 0, .1 * s, .024 * s, .024 * s, .2 * s, { ...o, ink: 0 }, 8, 'z'); cyl(B, 0, 0, .19 * s, .038 * s, .038 * s, .035 * s, o, 8, 'z');
-  for (const q of [-1, 1]) { const h = new T.Shape(); h.absarc(q * .085 * s, 0, .082 * s, 0, 6.2832); const w = new T.Path(); w.absarc(q * .092 * s, 0, .043 * s, 0, 6.2832); h.holes.push(w); const g = new T.ExtrudeGeometry(h, { depth: .032 * s, bevelEnabled: false, curveSegments: 7 }); g.translate(0, 0, .2 * s); B.add(g, { ...o, ink: .009, ang: 60 }); }
-  B.box(-.045 * s, .045 * s, -.03 * s, .03 * s, .195 * s, .238 * s, { ...o, hull: 0, ink: .007 });
+  for (const q of [-1, 1]) { const h = new T.Shape(); h.absarc(q * .085, 0, .082, 0, Math.PI * 2); const w = new T.Path(); w.absarc(q * .092, 0, .043, 0, Math.PI * 2); h.holes.push(w); const g = new T.ExtrudeGeometry(h, { depth: .03, bevelEnabled: false, curveSegments: 6 }); g.translate(0, 0, -.015); g.rotateX(Math.PI / 2); g.translate(0, 0, .255); g.scale(s, s, s); B.add(g, { ...o, ink: .009, ang: 50, hull: 0 }); }
+  B.box(-.04 * s, .04 * s, -.022 * s, .022 * s, .2 * s, .3 * s, { ...o, hull: 0, ink: .007 });
 }
 export function gear(B, r, teeth, th, o = {}) {
   const s = new T.Shape(), N = teeth * 4; for (let i = 0; i < N; i++) { const a = i / N * 6.2832, q = (i % 4) < 2 ? r : r * .84; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } s.closePath();
   const sp = o.spokes ?? 4; for (let i = 0; i < sp; i++) { const w = new T.Path(), a = i / sp * 6.2832 + .22, b = (i + 1) / sp * 6.2832 - .22, m = 3; for (let j = 0; j <= m; j++) { const u = a + (b - a) * j / m; w[j ? 'lineTo' : 'moveTo'](Math.cos(u) * r * .68, Math.sin(u) * r * .68); } for (const u of [b, a]) w.lineTo(Math.cos(u) * r * .3, Math.sin(u) * r * .3); w.closePath(); s.holes.push(w); }
-  const g = new T.ExtrudeGeometry(s, { depth: th, bevelEnabled: false }); g.translate(0, 0, -th / 2); B.add(g, { c: COL.brass, t: 'metal', gloss: 1, ink: .008, ang: 60, ...o }); return cyl(B, 0, 0, 0, r * .15, r * .15, th * 1.8, { c: COL.iron, hull: 0, ink: .007, ...o.hub }, 6, 'z');
+  const g = new T.ExtrudeGeometry(s, { depth: th, bevelEnabled: false }); g.translate(0, 0, -th / 2); B.add(g, { c: COL.brass, t: 'metal', gloss: 1, ...o, ink: 0 }); const ln = p => B.path([...p, p[0]].map(q => [q.x, q.y, th / 2 + .003]), .012, INK, 0); ln(s.getPoints()); for (const h of s.holes) ln(h.getPoints()); return cyl(B, 0, 0, 0, r * .15, r * .15, th * 1.8, { c: COL.iron, hull: 0, ink: 0, ...o.hub }, 6, 'z');
 }
 // christmas bulb hanging down from its origin; lit = only the glowing skin, a hair bigger
 const BP = [[0, -1], [.3, -.86], [.42, -.55], [.37, -.25], [.2, 0]];
