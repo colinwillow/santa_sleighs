@@ -1,5 +1,6 @@
 00_core
 01d_snow
+01e_speedshader
 00e_cut
 00f_xmasfx
 00c_backdrop
@@ -125,3 +126,4 @@
 12zy_selflit
 12zz_look
 12zzs_screen
+12zzt_speedtest
