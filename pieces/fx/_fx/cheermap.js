@@ -7,7 +7,7 @@ const GLSL = `uniform sampler2D uCmT; uniform vec4 uCmB, uCmG, uCmW;
 float cmH(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
 float cmN(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec2 e = vec2(0., 1.); return mix(mix(mix(cmH(i), cmH(i + e.yxx), f.x), mix(cmH(i + e.xyx), cmH(i + e.yyx), f.x), f.y), mix(mix(cmH(i + e.xxy), cmH(i + e.yxy), f.x), mix(cmH(i + e.xyy), cmH(i + e.yyy), f.x), f.y), f.z); }
 void cmGrade(inout vec3 c, vec3 p, float glass) {
-  vec2 q = p.xz - uCmB.xy; vec4 t = texture2D(uCmT, q / uCmB.zw * .5 + .5); float outside = length(max(abs(q) - uCmB.zw + .6, 0.)), up = max(0., p.y) * .3, F = min((t.r - .5) * ${(FAR * 2).toFixed(1)}, ${FAR.toFixed(1)} - .1) - outside, win = uCmW.z - distance(p.xz, uCmW.xy), move = t.g;
+  vec2 q = p.xz - uCmB.xy; vec4 t = texture2D(uCmT, q / uCmB.zw * .5 + .5); t.b -= max(0., p.y - .3) * .6; float outside = length(max(abs(q) - uCmB.zw + .6, 0.)), up = max(0., p.y) * .3, F = min((t.r - .5) * ${(FAR * 2).toFixed(1)}, ${FAR.toFixed(1)} - .1) - outside, win = uCmW.z - distance(p.xz, uCmW.xy), move = t.g;
   if (win > F) { F = win; move = 1.; } float g = uCmG.z > 0. ? abs(uCmG.z - distance(p.xz, uCmG.xy)) : 99.; F -= F < 9. ? up : 0.;
   if (F > 4.5 && t.b < .02 && g > 2.) { c *= vec3(1.08, 1.04, 1.); return; }
   float n1 = cmN(p * .85), n2 = CM_FINE, rough = (n1 - .5) * 1.5 + (n2 - .5) * .7; F += rough; float near = abs(F), l = dot(c, vec3(.25, .6, .15)); bool pane = glass > .5;

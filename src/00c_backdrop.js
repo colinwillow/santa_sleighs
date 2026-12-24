@@ -10,7 +10,7 @@
 // CYBER (default) / MOUNTAINS (the old mesas + ridges, 00_core).
 const CYB = { par: [.07, .04, .015], parMax: [22, 14, 6], y0: -14, haze: [.08, .16, .24], t: 0 };
 const cybL = [0, 1, 2].map((_, i) => { const g = new THREE.Group(); g.visible = BACKDROP === 'CYBER' || BACKDROP === 'HORIZON' || (BACKDROP === 'SKYLINE' && i === 2); /* (1262) SKYLINE keeps the far ring layer */ if (BACKDROP === 'HORIZON' && !i) g.scale.setScalar(.68); scene.add(g); return g; });   /* (build 712) HORIZON: the squat megastructures too, drawn in to ~125 m -- the MEDIUM layer's cyber tops */
-const CYBU = { uFog: MTNU.uFog, uNight: MTNU.uNight, uEve: MTNU.uEve, uT: { value: 0 } };
+const CYBU = { uFog: MTNU.uFog, uNight: MTNU.uNight, uEve: MTNU.uEve, uT: { value: 0 }, uWarm: { value: 0 } };
 function cybMat(haze, H) { return new THREE.ShaderMaterial({ fog: false, uniforms: { ...CYBU, uHaze: { value: haze }, uY0: { value: CYB.y0 }, uH: { value: H } },
   vertexShader: 'attribute float aS; varying vec3 vN, vW; varying float vS; void main() { vS = aS; vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
   fragmentShader: `uniform vec3 uFog; uniform float uNight, uEve, uT, uHaze, uY0, uH; varying vec3 vN, vW; varying float vS;
@@ -140,7 +140,7 @@ if (BACKDROP === 'HORIZON') { const near = [['F1', .9, 168, 16, 150, 2], ['M2', 
   CLD.list.splice(2, 0, ...near); CLD.nearN = near.length; }
 if (BACKDROP === 'SKYLINE') for (const c of CLD.list) if (c[5] === 0) { c[2] = 605; c[3] += 40; c[4] *= 1.6; }   /* (horizon follow-up) the big cumulus BEHIND the far ring (they hid its towers) -- in front of the fog wall */
 CLD.n = { DENSE: CLD.list.length, NORMAL: 13 + (CLD.nearN || 0), SPARSE: 7 + Math.min(4, CLD.nearN || 0), OFF: 0 };
-const cldU = { uMap: { value: null }, uT: CYBU.uT, uFog: MTNU.uFog, uNight: MTNU.uNight, uEve: MTNU.uEve, uOff0: { value: new THREE.Vector3() }, uOff1: { value: new THREE.Vector3() }, uOff2: { value: new THREE.Vector3() }, uStorm: WETU.uStorm, uFlash: WETU.uFlash };
+const cldU = { uMap: { value: null }, uT: CYBU.uT, uWarm: CYBU.uWarm, uFog: MTNU.uFog, uNight: MTNU.uNight, uEve: MTNU.uEve, uOff0: { value: new THREE.Vector3() }, uOff1: { value: new THREE.Vector3() }, uOff2: { value: new THREE.Vector3() }, uStorm: WETU.uStorm, uFlash: WETU.uFlash };
 const cldMesh = (() => { const P = new THREE.PlaneGeometry(1, 1), g = new THREE.InstancedBufferGeometry(); g.index = P.index; g.setAttribute('position', P.attributes.position);
   const n = CLD.list.length, aP = new Float32Array(n * 4), aS = new Float32Array(n * 2), aR = new Float32Array(n * 4);
   CLD.list.forEach(([k, b, d, y, w, L], i) => { const r = CLD.R[k], h = w * (r[3] - r[1]) / (r[2] - r[0]);
@@ -156,8 +156,8 @@ const cldMesh = (() => { const P = new THREE.PlaneGeometry(1, 1), g = new THREE.
         vec3 wp = c + right * position.x * aS.x + vec3(0., 1., 0.) * position.y * aS.y;
         vU = mix(aR.xy, aR.zw, position.xy + .5); vB = position.y + .5; vX = position.x + .5; vWY = wp.y; vHz = L < .5 ? .22 : L < 1.5 ? .1 : .3;
         gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.); }`,
-    fragmentShader: `uniform sampler2D uMap; uniform vec3 uFog; uniform float uNight, uEve, uStorm, uFlash; varying vec2 vU; varying float vHz, vB, vX, vWY;
-      void main() { vec4 t = texture2D(uMap, vU); t.a *= smoothstep(0., .22, vB) * smoothstep(0., 10., vWY) * smoothstep(0., .1, vX) * smoothstep(1., .9, vX);   /* + both sides fade (a card's atlas rect could cut a cloud straight) */   /* + gone before the street: from above, the ground cut their low edge straight */ if (t.a < .004) discard;   /* (horizon follow-up) a soft bottom: no flat-cut cloud base from above */
+    fragmentShader: `uniform sampler2D uMap; uniform vec3 uFog; uniform float uNight, uEve, uStorm, uFlash, uWarm; varying vec2 vU; varying float vHz, vB, vX, vWY;
+      void main() { vec4 t = texture2D(uMap, vU); t.rgb = mix(t.rgb, dot(t.rgb, vec3(.4, .4, .2)) * vec3(.78, .8, 1.3), uWarm * .85); t.a *= smoothstep(0., .22, vB) * smoothstep(0., 10., vWY) * smoothstep(0., .1, vX) * smoothstep(1., .9, vX);   /* + both sides fade (a card's atlas rect could cut a cloud straight) */   /* + gone before the street: from above, the ground cut their low edge straight */ if (t.a < .004) discard;   /* (horizon follow-up) a soft bottom: no flat-cut cloud base from above */
         vec3 tint = mix(mix(vec3(1.), vec3(1.06, .86, .92), uEve), vec3(.8, .72, 1.05), uNight);
         vec3 c = mix(t.rgb * tint * (1. + .3 * uNight), uFog, vHz * (1. - .6 * uNight));   // a little haze by day; at night they keep their magenta and glow
         c = c * (1. - .5 * uStorm) + (t.rgb * .6 + vec3(.5, .45, .8)) * uFlash * 1.3;   // (weather) a storm darkens them, the lightning lights them from inside
@@ -491,10 +491,11 @@ setTimeout(() => { if (BACKDROP !== 'SKYLINE' || MEMSAFE.low) return; /* (1433) 
 function hzcMat(file, haze, feet) { const t = new THREE.TextureLoader().load('./images/horizon/' + file + '.webp?v=' + BUILD); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return new THREE.ShaderMaterial({ fog: false, transparent: true, depthWrite: true, side: THREE.DoubleSide, uniforms: { ...CYBU, uMap: { value: t }, uHaze: { value: haze }, uY0: { value: CYB.y0 }, uFeet: { value: feet } },
     vertexShader: 'attribute vec2 aE; attribute float aB; varying vec2 vU, vE; varying vec3 vW; varying float vB; void main() { vU = uv; vE = aE; vB = aB; vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-    fragmentShader: `uniform sampler2D uMap; uniform vec3 uFog; uniform float uNight, uEve, uHaze, uY0, uFeet; varying vec2 vU, vE; varying vec3 vW; varying float vB;
+    fragmentShader: `uniform sampler2D uMap; uniform vec3 uFog; uniform float uNight, uEve, uHaze, uY0, uFeet, uWarm; varying vec2 vU, vE; varying vec3 vW; varying float vB;
       void main() { vec4 t = texture2D(uMap, vU); t.a *= smoothstep(0., .07, vE.x) * smoothstep(1., .93, vE.x) * smoothstep(1., .94, vE.y);   // every card edge that isn't art fades to nothing (sides + top; the feet go into the mist)
         if (t.a < .015) discard; vec3 c = t.rgb;
         float lum = max(c.r, max(c.g, c.b)), sat = lum - min(c.r, min(c.g, c.b)), glow = smoothstep(.42, .85, lum) * smoothstep(.12, .35, sat);   // the windows / neon / signs
+        c = mix(c, mix(vec3(dot(c, vec3(.3, .5, .2))) * vec3(.62, .66, 1.15), vec3(1., .56, .2) * lum * .62, glow), uWarm);   // LOOK: PAINTED, far lamps are amber and the walls moonlit
         vec3 day = c * mix(vec3(.82, .78, .92), vec3(1., .82, .88), uEve) + glow * c * .25;
         vec3 ngt = c * .42 + glow * c * 1.9;
         c = mix(day, ngt, uNight);
@@ -685,7 +686,7 @@ function snpBuild() { const R = cybRng(4507), N = SNP.n, J = SNP.rows, fr = [2, 
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: SNPU, fog: false, side: THREE.DoubleSide, transparent: true, depthWrite: true,
     vertexShader: 'varying vec3 vN, vW; void main() { vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-    fragmentShader: `uniform vec3 uFog; uniform float uNight, uEve, uT, uY0, uSnowY; varying vec3 vN, vW;
+    fragmentShader: `uniform vec3 uFog; uniform float uNight, uEve, uT, uY0, uSnowY, uWarm; varying vec3 vN, vW;
       float h1(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float n2(vec2 p) { vec2 i = floor(p), q = fract(p); q = q * q * (3. - 2. * q); return mix(mix(h1(i), h1(i + vec2(1, 0)), q.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), q.x), q.y); }
       void main() { vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n; float y = vW.y - uY0;
@@ -700,7 +701,7 @@ function snpBuild() { const R = cybRng(4507), N = SNP.n, J = SNP.rows, fr = [2, 
         vec3 c = mix(rock * (.45 + .8 * lit), mix(snS, snL, smoothstep(.0, .7, lit)), snow);
         float hz = pow(1. - clamp(y / 90., 0., 1.), 2.4);   /* the feet melt into the fog */
         vec3 neon = mix(vec3(.25, .85, 1.), vec3(1., .3, .8), .5 + .5 * sin(atan(vW.x, vW.z) * 3.));
-        c = mix(c, uFog, .14 + .08 * uNight) + neon * pow(1. - clamp(y / 90., 0., 1.), 3.) * .16 * uNight;
+        c = mix(c, uFog, .14 + .08 * uNight) + neon * pow(1. - clamp(y / 90., 0., 1.), 3.) * .16 * uNight * (1. - uWarm);
         c = mix(c, uFog, hz);
         gl_FragColor = vec4(c, 1.);
         #include <colorspace_fragment>

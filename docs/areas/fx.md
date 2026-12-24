@@ -19,16 +19,17 @@ Every module: made once, `tick(dt)` each frame, `dispose()` at the end. All moti
 
 ## LIGHTS OUT: the cheer wave as a game (`pieces/lightsout.html`, sheet `images/feedback/push/fx/lightsout.jpg`)
 https://colinwillow.github.io/santa_sleighs/pieces/lightsout.html (`?low=1` = the cheap version). A test bench like the arena, not the game.
-- A dead street, 60 x 34 m. Every light sends a wave and then holds a circle: shoot a lamp (7 shots, 6 m), hang a string between two posts (button, or E: once at the first post, once near the next one, 5 to 15 m apart), walk into or shoot the bell (8 m), stand by the crate until the star beacon is up (5 s, 13 m), take a present from the heap to a door (10 m).
+- A dead street, 60 x 34 m. Every light sends a wave and then holds a circle: shoot a lamp (7 shots, 6 m), hang a string between two posts (button, or E: once at the first post, once near the next one, 5 to 15 m apart), walk into or shoot the bell (8 m), stand by the crate until the star beacon is up (5 s, 13 m), take a present from the heap to a door (10 m), throw a North Pole beacon (button or Q, 9 m; two in the sack, a new one for every five toys broken).
 - The toys (their own brain, brain.js, unchanged) go for whatever is nearest, him or a light: a light is handed to `fight.tick` as if it were a person. In cheer they are slower, take double and hurt half; in gloom the other way round.
 - Every 17 s the boiler of the Dark House sends a pulse: circles shrink for two seconds, every light loses one point. Shoot the boiler (45 shots): no more pulses, fewer toys, and the house is ours.
 - 87 % lit for 2.5 s = won: the wave takes everything, strings hang themselves, the toys fall apart, northern lights. No light left = lost. Santa himself only lies down for 4 s. From 2:10 on the toys get fewer, so a round ends.
+- A toy he shoots turns on him for 4 s, whatever is nearer. While he hangs a string he holds the light-string gun, the string runs from its muzzle.
 - All numbers are in `N` at the top of `_lightsout/game.js`.
-- Test: `node pieces/fx/_lightsout/test.mjs play 6` (a scripted player), `idle 2` (one who does nothing), `shot out.jpg [portrait]`. Last run: the player won 6 of 6 in 68 to 335 s (mostly 70 to 110; it never misses, a person will need longer), idle lost after 51 and 55 s.
-- Cost, HIGH / LOW: about 30 draws and 190 to 230k / 145 to 155k triangles with the shadow pass, three houses included. On LOW: houses and firs throw no shadow, one noise less.
+- Test: `node pieces/fx/_lightsout/test.mjs play 6` (a scripted player), `idle 2` (one who does nothing), `shot out.jpg [portrait]`. Last run: the player won 5 of 5 in 78 to 182 s (it never misses, a person will need longer), idle lost after 53 s.
+- Cost, HIGH / LOW: about 30 draws and 190 to 235k / 145 to 160k triangles with the shadow pass, three houses included. On LOW: houses and firs throw no shadow, one noise less.
 - `cheermap` or `cheer`? One or a few big waves: `cheer.js`. Many lights that each hold a place: `cheermap.js`. `bulbs()` works with both.
 - Sounds: the game's own recordings (`pu_bell`, `br_glass`, `pad_latch`, `jingle_1` ...); nothing new.
-- Weak: he holds the pistol while he hangs strings, the light-string gun itself is not in his hand; a string is broken at its middle, on the ground below it; the toys mostly leave him alone while a light is nearer; cheer is flat, a high roof lights up a little later than the ground. Not checked on a phone, the frame rate not measured.
+- Weak: a string is broken at its middle, on the ground below it; cheer is flat, a high roof lights up a little later than the ground. Not checked on a phone, the frame rate not measured.
 
 ## 1. Snow under feet (`fx-footprints`, sheet `images/feedback/push/fx/footprints.jpg`)
 - A mark is one flat quad that looks INTO the snow: the shader works out where the eye meets the floor of the hole, so there are walls and a floor that shift as you move. No ground has to be changed, it fits any snow, any light, any time of day (it only darkens or lightens what is under it).

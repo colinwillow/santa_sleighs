@@ -70,6 +70,7 @@
 09j_milkjug
 09k_gatling
 09w_nice
+09x_lights
 10_update
 10b_weather
 10c_goggles
@@ -90,9 +91,11 @@
 12p_pieces
 12pa_places
 12pc_toys
+12q_sack
 12w_deliver
 12x_rescue
 12y_helpers
 12z_rescue
 12zx_xlights
 12zy_selflit
+12zz_look
