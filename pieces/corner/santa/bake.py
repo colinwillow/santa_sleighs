@@ -51,9 +51,20 @@ mr = np.median(mx[wr > .9]); mc = np.median(mx[wc > .9]); print('medians', mr, m
 red = np.array([.60, .178, .135]) * tone(step(mx / mr), .60, 1., 1.12)[:, None]; crm = np.array([.83, .765, .625]) * tone(step(mx / mc), .66, 1., 1.03)[:, None]; crm[face] = (np.array([.83, .765, .625]) * (.45 + .55 * mx[face] / mc)[:, None])
 gray = lum[:, None]; oth = (gray + (c - gray) * .84) * np.array([.92, .87, .82]); hue = np.degrees(np.arctan2(np.sqrt(3) * (G - Bl), 2 * R - G - Bl))
 lea = (st(.55, .68, sat) * st(.72, .58, mx) * st(32, 27, hue) * (GR != 1) * (~face | (hue < 40)))[:, None]; oth = oth * (1 - lea) + lea * (gray + (c - gray) * .62) * np.array([.72, .69, .68]); oth[boot] = (np.array([.34, .235, .165]) * step(lum / np.median(lum[boot])).clip(.5, 1.5)[:, None])[boot]; col = red * wr[:, None] + crm * wc[:, None] + oth * np.clip(1 - wr - wc, 0, 1)[:, None]
+# pink shadows in the shirt and beard: whatever is pinkish and has enough cream around it becomes a warm grey cream
+cloth = (GR <= 1) | ((GR == 3) & (X[:, 1] * H / 1.75 < .55)); pk = cloth & (wr < .8) & (wc < .95) & (sat < .72) & (mx > .25) & (hue < 38); cre = ((wc > .5) & cloth).astype('f4'); near = np.zeros(len(X), 'f4'); ix = np.where(pk)[0]; _, q = ts.query(X[ix], k=160, distance_upper_bound=.045, workers=-1); bad = q == len(sub); near[ix] = (np.where(bad, 0, cre[sub[np.where(bad, 0, q)]])).sum(1) / np.maximum((~bad).sum(1), 1)
+sh = pk * st(.12, .32, near)
+for _ in range(3):   # on the trunk, where no skin shows, it grows into the deepest folds
+    m2 = (GR[ix] == 0) & (sh[ix] < .9); iy = ix[m2]; q2 = q[m2]; b2 = bad[m2]; cr2 = np.maximum(cre, sh); near = np.where(b2, 0, cr2[sub[np.where(b2, 0, q2)]]).sum(1) / np.maximum((~b2).sum(1), 1); sh[iy] = np.maximum(sh[iy], st(.12, .32, near))
+sh = sh[:, None]; col = col * (1 - sh) + sh * np.array([.765, .70, .57]) * tone(step(mx / mc), .74, 1., 1.06)[:, None]; print('pink to grey cream', (sh > .5).mean())
 # ink on the dark side of every strong edge
 _, q = ts.query(X, k=14, distance_upper_bound=.0052, workers=-1); bad = q == len(sub); q = sub[np.where(bad, 0, q)]; ok = ~bad & ((NN[q] * NN[:, None]).sum(2) > .1); cl = col @ np.array([.3, .59, .11]); df = np.sqrt(((col[q] - col[:, None]) ** 2).sum(2)) * ok; up = np.where(ok, cl[q] - cl[:, None], 0)
 e = (np.where(up > .02, df, 0)).max(1); k = st(.20, .34, e) * np.where(face, .75, .9); col = col * (1 - k[:, None]) + np.array([.10, .085, .06]) * k[:, None]
+# tired eyes, laid on from the front (eyes.py): only on the skin that is seen from there
+from eyes import paint
+E = np.asarray(paint()).astype('f4') / 255; s0 = H / 1.75; ex = (X[:, 0] * s0 + .3) / .6 * 1000; ey = (.8 - X[:, 1] * s0) / .4 * 667; on = np.where((GR >= 3) & (GR <= 4) & (NN[:, 2] > .05) & (ex > 1) & (ex < 998) & (ey > 1) & (ey < 665))[0]
+g = np.full((168, 251), -9., 'f4'); np.maximum.at(g, ((ey[on] / 4).astype(int), (ex[on] / 4).astype(int)), X[on, 2]); on = on[X[on, 2] > g[(ey[on] / 4).astype(int), (ex[on] / 4).astype(int)] - .035]; on = on[~((ey[on] > 306) & ((wc[on] > .4) | (np.abs(ex[on] - 525) < 100)))]
+x0 = ex[on].astype(int); y0 = ey[on].astype(int); fx = (ex[on] - x0)[:, None]; fy = (ey[on] - y0)[:, None]; px = (E[y0, x0] * (1 - fx) + E[y0, x0 + 1] * fx) * (1 - fy) + (E[y0 + 1, x0] * (1 - fx) + E[y0 + 1, x0 + 1] * fx) * fy; col[on] = col[on] * (1 - px[:, 3:]) + px[:, :3] * px[:, 3:]
 I2 = np.zeros((N, N, 3), 'f4'); I2[cov] = col; m = cov.copy()
 for _ in range(8):   # colour runs over the island edges, for the smaller mip levels
     acc2 = np.zeros_like(I2); cn = np.zeros((N, N, 1), 'f4')
