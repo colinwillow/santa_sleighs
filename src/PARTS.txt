@@ -83,6 +83,7 @@
 09zzf_advent
 09zzg_candyfx
 09zzg_naughty
+09zzj_kick
 10_update
 10b_weather
 11_net
