@@ -195,7 +195,7 @@ function dvBack(dt) { const P = player, show = DVF.carry && !!model && !(typeof 
 function dvBtnEl() { if (DVF.btn) return DVF.btn; const b = document.createElement('div'); b.id = 'dvDeliver'; b.setAttribute('role', 'button'); b.setAttribute('aria-label', 'deliver the present');
   /* (Dec 20) the HUD's glass round button (the grenade button's look, 05q slDockCss), a present line icon + a tiny DELIVER, the cyan ready rim */
   try { slDockCss(); } catch (e) {} b.style.cssText = 'right:calc(env(safe-area-inset-right) + 96px);bottom:34%;display:none';
-  try { b.innerHTML = SLICON.gift + '<small>DELIVER</small>'; } catch (e) { b.textContent = 'DELIVER'; }
+  try { b.innerHTML = SLICON.gift; } catch (e) {}
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); dvFootGo(); }); b.addEventListener('touchstart', e => e.stopPropagation(), { passive: true }); document.body.appendChild(b); return (DVF.btn = b); }
 addEventListener('keydown', e => { if (e.code === 'KeyV' && !e.repeat) dvFootGo(); });
 /* the nearest undelivered door he stands by, or null */

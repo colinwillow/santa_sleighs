@@ -8,11 +8,11 @@
 // out pays POWER (hits x (rank + 1) x CMBX.pay) with a tally pop ("42 HITS . S . +120 POWER"). HUD: a white-glass readout on the RIGHT under the map -- the hit
 // count big, the rank letter, the window bar; it lights in the rank colour on a rank-up, fades back to glass when idle, hidden at 0. (The old 248 kill combo still
 // counts underneath -- its warp keeps working -- but its 'COMBO xn' is hidden while this is on.) Perf section COMBO.
-const CMBX = { style: 'ARCADE', size: 1, on: true, win: 2, dropMode: 'DROP', th: 1, mulK: 1, pay: .5, decay: 14, dedupe: .07,
+const CMBX = { style: 'ARCADE', size: 1, on: false, win: 2, dropMode: 'DROP', th: 1, mulK: 1, pay: .5, decay: 14, dedupe: .07,
   ranks: ['D', 'C', 'B', 'A', 'S', 'SS', 'SSS'], at: [0, 40, 100, 180, 280, 400, 550], mul: [1, 1.25, 1.5, 1.75, 2, 2.5, 3],
   cols: ['#b8c4cc', '#8ab8ff', '#5ae0ff', '#6aff9a', '#ffd84a', '#ff9a4a', '#ff4ad2'],
   n: 0, t: 0, s: 0, r: 0, last: null, rep: 0, recent: [], seen: {}, lastHitT: -9, vacc: 0, src: '' };
-try { const S = JSON.parse(localStorage.getItem('santa.combo') || '{}'); for (const k of ['on', 'win', 'dropMode', 'th', 'mulK', 'style', 'size', 'spot', 'ph']) if (S[k] !== undefined) CMBX[k] = S[k]; } catch (e) {}
+try { const S = JSON.parse(localStorage.getItem('santa.combo') || '{}'); for (const k of ['win', 'dropMode', 'th', 'mulK', 'style', 'size', 'spot', 'ph']) if (S[k] !== undefined) CMBX[k] = S[k]; } catch (e) {}
 if (CMBX.spot !== 'CENTER') CMBX.spot = 'TOP GAP'; if (!(CMBX.ph >= .08 && CMBX.ph <= .5) || CMBX.ph === .2) CMBX.ph = .17; /* (Dec 8: up slightly, was .2) */ /* (854) COMBO HEIGHT (portrait) */ /* (852) COMBO SPOT: TOP GAP (default) / CENTER */
 const cmbSave = () => { try { localStorage.setItem('santa.combo', JSON.stringify({ on: CMBX.on, win: CMBX.win, dropMode: CMBX.dropMode, th: CMBX.th, mulK: CMBX.mulK, style: CMBX.style, size: CMBX.size, spot: CMBX.spot, ph: CMBX.ph })); } catch (e) {} };
 // ---- the HUD
@@ -92,7 +92,7 @@ function comboHit(verb, G) { if (!CMBX.on || selecting) return; verb = verb || '
   if (now - (CMBX.seen[verb] ?? -9) < CMBX.dedupe) return; CMBX.seen[verb] = now; /* one per verb per beat: a shotgun's pellets, a blast's victims */
   const P = player; let v = 10;
   if (verb === CMBX.last) { CMBX.rep++; v *= Math.max(.15, Math.pow(.72, CMBX.rep)); } else { if (CMBX.last) v *= 1.5; CMBX.rep = 0; if (!CMBX.recent.includes(verb)) v += 5; }
-  if (!P.grounded) v *= 1.4; if (G && !G.wasp && !G.flyer && (G.grounded === false || (G.vel && G.vel.y > 1.5))) v *= 1.3; /* a juggle */
+  if (!P.grounded) v *= 1.4; if (G && (G.grounded === false || (G.vel && G.vel.y > 1.5))) v *= 1.3; /* a juggle */
   CMBX.last = verb; CMBX.recent.push(verb); if (CMBX.recent.length > 4) CMBX.recent.shift();
   CMBX.n++; CMBX.t = CMBX.win; CMBX.s += v; CMBX.lastHitT = now;
   const r = cmbRankOf(CMBX.s); if (r > CMBX.r) cmbRankUp(r); /* down only through the bleed (cmbTick) */
@@ -182,7 +182,7 @@ setTimeout(() => { const sec = 'COMBO';
 setTimeout(() => { if (window.JAX) Object.assign(window.JAX, { CMBX, comboHit, comboHurt, cmbEnd }); }, 0);
 // ---- debug: a per-hit PROFILER (window.PROF = {} to start: ms + calls per function) + every hit-stop arm (window.HSTLOG = [])
 { const prof = (name, fn) => function (...a) { const P = window.PROF; if (!P) return fn.apply(this, a); const t0 = performance.now(); try { return fn.apply(this, a); } finally { const e = P[name] || (P[name] = { ms: 0, n: 0 }); e.ms += performance.now() - t0; e.n++; } };
-  bulletHit = prof('bulletHit', bulletHit); hurtGolem = prof('hurtGolem', hurtGolem); enemyHitFx = prof('enemyHitFx', enemyHitFx); robotHurt = prof('robotHurt', robotHurt); comboHit = prof('comboHit', comboHit); update = prof('update', update);
+  bulletHit = prof('bulletHit', bulletHit); hurtGolem = prof('hurtGolem', hurtGolem); enemyHitFx = prof('enemyHitFx', enemyHitFx); comboHit = prof('comboHit', comboHit); update = prof('update', update);
 }
 // THE HIT-STOP GOVERNOR (his, on 834: "I had to shoot him 111 times ... it was so SLOW the entire time ... in slow mode the entire time until he was dead"). MEASURED
 // (work/robo.mjs, the giant robot, pistol every .15 s): every bullet hit re-armed enemyHitFx's hit-stop (.012 + .014 x dmg, the WHOLE game at 5% speed) -- 23 arms
@@ -202,4 +202,4 @@ try { const m = localStorage.getItem('santa.hitstop'); if (['SMART', 'FULL', 'OF
 setTimeout(() => { const b = document.createElement('button'), L = ['SMART', 'FULL', 'OFF'], draw = () => { b.textContent = 'HIT STOP: ' + HITSTOP.mode; }; draw();
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); HITSTOP.mode = L[(L.indexOf(HITSTOP.mode) + 1) % L.length]; try { localStorage.setItem('santa.hitstop', HITSTOP.mode); } catch (er) {} draw(); sfxSet('ui', .4, 1.1, 1.2); });
   perfRow('PLAYER & MOVES', b); }, 0);
-setTimeout(() => { if (window.JAX) Object.assign(window.JAX, { HST, HITSTOP, spawnRobotD: (x, z) => spawnRobot(x, z) }); }, 0);
+setTimeout(() => { if (window.JAX) Object.assign(window.JAX, { HST, HITSTOP }); }, 0);

@@ -171,9 +171,8 @@ setTimeout(() => { if (typeof perfRow !== 'function') return; const b = document
   if (window.JAX) Object.assign(window.JAX, { IDLED, SELDANCE, DANCES, DAMT, DSPD, DFEET, DARM, GCLR, DHEAD, DGUN, GUNUP, ensureDanceAct: (n, k) => ensureDanceAct(RECS[charId], n, k) }); }, 0);
 function jigCue(why) { if (!JIG.on || selecting) return; JIG.want = clock; JIG.why = why; }
 function jigThreat() { const P = player, r2 = JIG.safeR * JIG.safeR, near = p => p && (p.x - P.pos.x) ** 2 + (p.y - P.pos.y) ** 2 + (p.z - P.pos.z) ** 2 < r2;
-  const lists = [typeof golems !== 'undefined' && golems, typeof robots !== 'undefined' && robots];
+  const lists = [typeof golems !== 'undefined' && golems];
   for (const L of lists) if (L) for (const e of L) if (e && e.alive !== false && !(e.dead) && near(e.pos || (e.g && e.g.position) || (e.mesh && e.mesh.position))) return true;
-  if (typeof centis !== 'undefined') for (const C of centis) if (C.alive && C.trail && C.trail[0] && near(C.trail[0].p)) return true;
   return false; }
 function jigInput(speed01) { const P = player; return speed01 > .12 || input.move.lengthSq() > .02 || input.firing || input.aiming || P.aimNow || input.jump || input.roll || input.swing || P.rollT > 0 || P.swingT < SWING.dur || !!P.mel || P.throwT < THROW.end || (typeof QN !== 'undefined' && QN.held); }
 // per frame, from animate: starts a cued jig when it is safe, ends it on input / danger / its last frame; returns the jig playing (or null)

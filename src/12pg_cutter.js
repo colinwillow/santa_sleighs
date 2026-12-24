@@ -11,7 +11,6 @@ const CUT = { on: pcFlag('Cutter'), hp: 30, pipe: { A: 9, B: 7 }, speed: 11, fas
 const CTM = ['COME', 'STEAL', 'HOOK', 'BOMB', 'RUN', 'PASS', 'FLEE', 'LEAVE', 'DOWN'], _ctA = new THREE.Vector3(), _ctB = new THREE.Vector3(), _ctE = new THREE.Euler();
 try { for (const n of ['cc_horn', 'cc_toot']) { SNDS[n] = [n + '_1']; sndFetch(n + '_1').then(r => r.arrayBuffer()).then(b => { SNDRAW[n + '_1'] = b; }).catch(() => {}); } } catch (e) {}
 function ctSnd(G, n, v, a, b) { try { sfxSet(n, v, a, b, G.pos.clone(), true); } catch (e) {} }
-function ctSay(s, t = 3) { try { tipToast(s, t); } catch (e) {} }
 async function ctBody() { if (CUT.pool) { const X = CUT.pool; CUT.pool = null; X.api.reset(1); scene.add(X.root, X.api.fx); PCS.live.add(X); return X; }
   const H = { floor: 0, yaw: 0, vel: new THREE.Vector3() }, X = await PCS.make('vehicle-coalcutter', { host: H }); X.H = H; X.api.tick(0); const g = new THREE.Group(); g.add(X.root); try { await Promise.race([renderer.compileAsync(g, camera, scene), new Promise(r => setTimeout(r, 4000))]); } catch (e) {} g.remove(X.root); scene.add(X.root, X.api.fx); return X; }
 function ctShelf(X) { scene.remove(X.root, X.api.fx); PCS.live.delete(X); if (!CUT.pool) CUT.pool = X; else X.dispose(); }
@@ -29,13 +28,13 @@ function ctBreak(p, r, k) { const L = ctL(), W = L && L.A.wrecks; if (W && W.bla
 function ctTop(x, z) { let t = floorBelow(x, z, ctB() + 60); for (const H of ctHouses()) if (Math.hypot(H.x - x, H.z - z) < H.J.hi[0] + 1) t = Math.max(t, H.J.hi[1]); return t; }
 /* what changes when it takes up something new; on every phone */
 function ctMode(G, m) { const C = G.brain, A = G.X.api; if (C.mode === m) return; C.mode = m; C.t = 0; C.did = 0;
-  if (m === 'COME') { ctSnd(G, 'cc_horn', 1, .96, 1); ctSay('THE COAL CUTTER IS COMING: IT STEALS PRESENTS!', 3.4); }
+  if (m === 'COME') { ctSnd(G, 'cc_horn', 1, .96, 1); }
   if (m === 'FLEE') { C.home.copy(player.pos); C.ang = Math.atan2(G.pos.x - C.home.x, G.pos.z - C.home.z); C.dir = Math.random() < .5 ? 1 : -1; C.tail = 2.5; }
   if (m === 'HOOK') { ctSnd(G, 'cc_toot', .9, 1.02, 1.08); A.play('STOKE'); }
-  if (m === 'LEAVE') { ctSnd(G, 'cc_horn', .8, 1.04, 1.08); ctSay(C.stole ? 'THE COAL CUTTER GETS AWAY WITH ' + C.stole + (C.stole > 1 ? ' PRESENTS' : ' PRESENT') : 'THE COAL CUTTER FLIES HOME', 3); }
-  if (m === 'DOWN') { for (const q of ['A', 'B']) if (!A.lost(q)) A.lose(q); ctSnd(G, 'cc_horn', 1, .62, .66); ctSnd(G, 'crash', .8, .7, .8); ctSay('IT IS GOING DOWN!', 2.2); } }
+  if (m === 'LEAVE') { ctSnd(G, 'cc_horn', .8, 1.04, 1.08); }
+  if (m === 'DOWN') { for (const q of ['A', 'B']) if (!A.lost(q)) A.lose(q); ctSnd(G, 'cc_horn', 1, .62, .66); ctSnd(G, 'crash', .8, .7, .8); } }
 function ctEvent(G, e) { if (e.type === 'cough') ctSnd(G, 'fj_pfft', .5, .5, .62); if (e.type === 'harpoon') { ctSnd(G, 'throw', .8, .6, .7); ctSnd(G, 'clang', .5, .8, .9); } if (e.type === 'taut') ctHooked(G); if (e.type === 'reel') ctSnd(G, 'fc_clink', .5, .6, .7); if (e.type === 'loaded') { ctSnd(G, 'clang', .5, .6, .7); if (G.brain.box) { G.brain.stole++; scene.remove(G.brain.box); G.brain.box = null; } }
-  if (e.type === 'lost' && G.brain.mode !== 'DOWN') { ctSnd(G, 'crash', .8, .9, 1); ctSnd(G, 'cc_toot', .8, .8, .85); ctSay('A BOOSTER IS OFF!', 1.8); } if (e.type === 'ash') ctSnd(G, 'clang', .4, .5, .6); }
+  if (e.type === 'lost' && G.brain.mode !== 'DOWN') { ctSnd(G, 'crash', .8, .9, 1); ctSnd(G, 'cc_toot', .8, .8, .85); } if (e.type === 'ash') ctSnd(G, 'clang', .4, .5, .6); }
 /* the harpoon is in the wall: a hole, and a present comes out on the hook */
 function ctHooked(G) { const C = G.brain, H = C.house, p = G.X.api.anchors.harpoon.getWorldPosition(new THREE.Vector3()); CUT.stat.stole++; const m = slbMesh('gift'); m.visible = true; m.scale.setScalar(1.5); scene.add(m); C.box = m; ctSnd(G, 'br_wood', .8, .8, 1); for (let i = 0; i < 6; i++) spawnDebris(p.x, p.y, p.z, rand(-3, 3), rand(1, 4), rand(-3, 3), 0x8a5a34, rand(.1, .22), rand(1.5, 2.5), 10);
   if (H) ctBreak(p, 1.2, 1.5); }
@@ -95,7 +94,7 @@ function ctCrash(G) { if (!G.alive) return; const A = G.X.api, C = G.brain, p = 
   const q = p.clone().setY(f + 1); try { explode(q, 2.6, 1.1, 1, false, 'boom'); } catch (e) { pcErr('cutter boom', e); } for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283; puff(q.clone(), new THREE.Vector3(Math.sin(a) * rand(4, 8), rand(2, 6), Math.cos(a) * rand(4, 8)), rand(.7, 1.2), .5, 1.6, 0xffffff, 0xdfe8ff, false, .9, 2, -3); } for (let i = 0; i < 16; i++) spawnDebris(q.x + rand(-1, 1), q.y, q.z + rand(-1, 1), rand(-7, 7), rand(4, 10), rand(-7, 7), 0x2a2430, rand(.14, .3), rand(3, 5), 14);
   ctSnd(G, 'crash', 1, .6, .7); setTimeout(() => ctSnd(G, 'clang', .7, .5, .6), 260);
   try { for (let i = 0; i < 12; i++) lootDrop('volts', q, null, i / 12); lootDrop('ammo', q, lootAmmoGun(), .1); lootDrop('weapon', q, pickOf(Math.random, ['mg', 'rpg', 'homing', 'shotgun']), .5); const n = 1 + Math.min(4, C.stole); for (let i = 0; i < n; i++) lootDrop('power', q, pickOf(Math.random, Object.keys(PWD).filter(k => !PWD[k].drone)), .2 + i / n); } catch (e) { pcErr('cutter loot', e); }
-  for (let i = 0; i < 3; i++) powerBurst(q, POWER.per.fodder); ctSay(C.stole ? 'THE COAL CUTTER IS DOWN! ' + C.stole + (C.stole > 1 ? ' PRESENTS ARE' : ' PRESENT IS') + ' BACK' : 'THE COAL CUTTER IS DOWN!', 3.4); CUT.next = Math.max(CUT.next, CUT.every); }
+  for (let i = 0; i < 3; i++) powerBurst(q, POWER.per.fodder); CUT.next = Math.max(CUT.next, CUT.every); }
 function ctHurt(G, dmg, push, at) { if (!G.alive) return; const C = G.brain, A = G.X.api; if (G.nsrc != null && dmg > 900) return ctCrash(G); if (C.mode === 'DOWN') return; const d = _ctB.copy(push); if (d.lengthSq() < .001) d.set(0, -1, 0); d.normalize(); const p = at ? at.clone() : G.pos.clone().setY(G.pos.y + G.cy).addScaledVector(d, -1.6), help = !!BOT.shooter || dmg < .2, k = Math.min(dmg, 12) * (BOT.shooter ? CUT.helper : 1); /* helpers and turrets only scratch it: a booster or the last hit is a player's */ if (help && (G.hp - k < 4 || Math.min(A.state.hp.A, A.state.hp.B) < 2)) { G.flash = .1; return; } A.hit(p, d.clone(), k); G.hp = Math.max(.1, G.hp - k); G.flash = .15; ctSnd(G, 'imp_metal', .35, .7, 1); C.hurt = (C.hurt || 0) + k;
   if (G.hp <= .2 || (A.lost('A') && A.lost('B'))) return ctMode(G, 'DOWN'); if (JETV.ride && !help && C.hurt > 3 && !['FLEE', 'HOOK', 'LEAVE'].includes(C.mode)) { C.hurt = 0; C.fl = CUT.flee; ctMode(G, 'FLEE'); } }
 /* one frame: the owner thinks, a mirror follows; both show it, sound it and smoke */

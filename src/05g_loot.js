@@ -608,7 +608,7 @@ function comboKill(p) { COMBO.n = COMBO.t > 0 ? COMBO.n + 1 : 1; COMBO.t = COMBO
 function comboWarp(p, k) { if (!COMBO.warp) return; _lootA.copy(p).project(camera); if (_lootA.z > 1 || Math.abs(_lootA.x) > 1.2 || Math.abs(_lootA.y) > 1.2) return;
   const W = KL.warp; if (W.z > k * .6 && W.w < .25) return; W.set((_lootA.x + 1) / 2, (_lootA.y + 1) / 2, Math.min(1.2, k), 0); }
 function comboTick(dt) { if (COMBO.t > 0) { COMBO.t -= dt; if (COMBO.t <= 0) { COMBO.n = 0; } }
-  const show = COMBO.n >= 2 && !selecting && !CMBX.on; /* (09d) the HIT combo replaces this readout */ if (comboEl.style.display !== (show ? '' : 'none')) comboEl.style.display = show ? '' : 'none';
+  const show = false; /* (09d) the HIT combo replaces this readout */ if (comboEl.style.display !== (show ? '' : 'none')) comboEl.style.display = show ? '' : 'none';
   if (show) comboBar.style.width = (100 * COMBO.t / COMBO.win).toFixed(1) + '%';
   const W = KL.warp; if (W.z > 0) { W.w += dt * .75; W.z *= Math.exp(-3.2 * dt); if (W.z < .003 || !COMBO.warp) W.z = 0; }
   const fl = .55 + .25 * Math.sin(clock * 37) + .2 * Math.sin(clock * 23); BLOOK.fire.opacity = .45 + .35 * fl; }
@@ -1572,7 +1572,7 @@ function rktRise(P, dt) { const S = RKT.st; S.t += dt; if ((P.grounded && S.t > 
   /* BODIES */ for (const G of golems) { if (!G.alive || G.drop > 0 || S.hit.has(G)) continue; const gp = G.c || G.pos, gr = (G.r || .6), gh = (G.h || 1.8);
     if (Math.hypot(gp.x - x, gp.z - z) > R + gr) continue; const gy0 = (G.c ? gp.y - gh * .5 : gp.y), gy1 = gy0 + gh; if (gy1 < y0 || gy0 > y1) continue;
     S.hit.add(G); const at = new THREE.Vector3(x, clamp(gy0 + gh * .5, y0, y1), z); hurtGolem(G, dmg, up.clone().multiplyScalar(4 + 6 * S.k), at); try { enemyHitFx(G, dmg, up.clone(), at, !G.alive); } catch (e) {}
-    if (G.alive && G.vel && !G.robot) G.vel.y = Math.max(G.vel.y || 0, Math.max(P.vel.y, 8) * .85); /* the juggle pop */
+    if ((G.alive && G.vel)) G.vel.y = Math.max(G.vel.y || 0, Math.max(P.vel.y, 8) * .85); /* the juggle pop */
     kick = at; RKT.hits = (RKT.hits || 0) + 1; }
   for (let yy = y0; yy <= y1 + .01; yy += .35) { const p = new THREE.Vector3(x, Math.min(yy, y1), z);
     try { const PR = propAt(p, R); if (PR && !S.hit.has(PR)) { S.hit.add(PR); hurtProp(PR, 3, up.clone(), p.clone()); } } catch (e) {}

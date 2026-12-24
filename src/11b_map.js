@@ -218,7 +218,7 @@ function bigDraw() { const cv = BIG.cv, g = BIG.g, r = cv.getBoundingClientRect(
   { const P = player.pos, X0 = sx(P.x, P.z), Y0 = sy(P.x, P.z), fx = -Math.sin(player.yaw), fy = -Math.cos(player.yaw); /* her facing on the north-up map */
     g.beginPath(); g.moveTo(X0 + fx * 10, Y0 + fy * 10); g.lineTo(X0 - fx * 6 - fy * 6, Y0 - fy * 6 + fx * 6); g.lineTo(X0 - fx * 3, Y0 - fy * 3); g.lineTo(X0 - fx * 6 + fy * 6, Y0 - fy * 6 - fx * 6); g.closePath();
     g.fillStyle = NET.on && NET.match && NET.match.teams ? netTeamCol(NET.myId) : MAP.col.me; g.fill(); g.lineWidth = 1.2; g.strokeStyle = 'rgba(0,0,0,.85)'; g.stroke(); }
-  g.fillStyle = 'rgba(200,255,245,.8)'; g.font = '800 11px system-ui'; g.textAlign = 'left'; g.fillText(Math.round(r.width / k) + ' m across', 14, 22); }
+  g.fillStyle = 'rgba(200,255,245,.8)'; g.font = '800 11px system-ui'; g.textAlign = 'left'; }
 /* the waypoint's mark on a map (called from mapMarks): a cyan diamond; on the minimap clamped to the rim */
 function mapWpMark(g, X, Y, Cx, Cy, Rp, sc) { const W = MAP.wp; if (!W) return; let x = X(W.x, W.z), y = Y(W.x, W.z), out = 0;
   if (Rp) { const dx = x - Cx, dy = y - Cy, L = Math.hypot(dx, dy), M = Rp - 7; if (L > M) { x = Cx + dx / L * M; y = Cy + dy / L * M; out = 1; } }
