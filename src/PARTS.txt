@@ -81,6 +81,7 @@
 09zzb_bells
 09zzc_cappistol
 09zzd_pickup
+09zze_fireplace
 10_update
 10b_weather
 10c_goggles
