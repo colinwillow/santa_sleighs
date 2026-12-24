@@ -26,7 +26,7 @@ function niceNetShow(o) { if (!o || o.userData.niceSeen) return; o.userData.nice
 /* A LONG GUN (held as the rifle). niceLong at boot: a stub in longGun, in a fixed place in the tree, so the game's own code shows, hides and aims it like any LONG gun; the real gun follows the stub.
    L = { key, id, stub, long, twin, piece, use(on) }; use(true) loads it the first time and puts it in LONG[key], use(false) puts the old gun back */
 const NICELONG = [];
-var NICELS = false, NICETUBE = false, NICEINK = false;
+var NICELS = false, NICETUBE = false, NICEINK = false, NICEADV = false;
 /* L.also = a second weapon the same gun stands for (the organ: the rocket launcher and the heat-seekers) */
 const niceIs = (L, w) => !!w && (L.key === w || L.also === w);
 function niceLong(key, id, after) { const stub = new THREE.Group(), L = { key, id, stub, twin: null, piece: null, on: false, old: undefined, held: false }; stub.name = 'nice ' + id; stub.add(new THREE.Object3D()); stub.visible = false; longGun.add(stub); NICELONG.push(L);
@@ -61,6 +61,7 @@ const NICEICON = {
   organ: '<path d="M4 12l8-6 8 6v9H4z M4 12h16 M8 21v-5h8v5 M12 6V2 M20 17l7 2 M20 15h9 M20 13l9-3 M20 12l7-6"/><path d="M27 17l5 3-1.500 2-5-2z M29 13h6v3.500h-6z M28 8l6-2 1 3-6 2z M26 4l5-4 2 2.500-5 4z M38 5l3-2 M39 9h4 M38 15l4 1 M35 20l4 2"/>',
   organ2: '<path d="M4 12l8-6 8 6v9H4z M4 12h16 M8 21v-5h8v5 M12 6V2 M20 17l6 2 M20 14h7 M20 12l6-4"/><circle cx="38" cy="12" r="6"/><path d="M38 3v5 M38 16v5 M29 12h5 M42 12h5"/>',
   fire: '<path d="M10 9h28v3H10z M13 12h22v10H13z M18 22v-5q6-6 12 0v5 M24 21q-4-3 0-7q4 4 0 7"/><path d="M30 9l4-6 6 3-3 5"/>',
+  advent: '<path d="M12 21A19 19 0 0 1 14 3 M12 21L15 2 M12 21L24 3 M12 21L31 8 M12 21L34 16 M12 21L34 22 M15 2Q34 3 34 22 M13 11Q23 12 24 21"/><circle cx="12" cy="20" r="2.500"/><path d="M38 6h4 M39 11h5 M39 16h4"/>',
   cap: '<path d="M12 7h9v7h-9z M21 8h9v5h-9z M23 8l-2 5 M27 8l-2 5 M14 14l-2 7h5l2-7 M19 14q0 3 3 2.500 M30 7h7v7h-7z M37 9l5-4v11l-5-4 M33 7v7"/><circle cx="9" cy="5" r="2.500"/>',
   pop: '<path d="M12 7h9v7h-9z M21 8h17v5H21z M24 8l-2 5 M29 8l-2 5 M34 8l-2 5 M14 14l-2 7h5l2-7 M38 7h3v7h-3"/><circle cx="27" cy="17" r="4"/><path d="M27 13v8 M23 17h8"/><circle cx="9" cy="5" r="2.500"/>',
   orn: '<path d="M4 9h16v5H4z M7 14l-2 7h5l2-7 M33 8a7 7 0 0 1 0 8"/><circle cx="26" cy="7" r="4.500"/><circle cx="26" cy="17" r="4.500"/><path d="M26 2.500v-2 M21.500 7q4.500 3 9 0 M22 16l8 2 M36 5l4-2 M37 12h5 M36 19l4 2"/>',

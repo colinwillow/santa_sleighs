@@ -1247,14 +1247,14 @@ function robotShot(then) { if (TGA.dead) { then(); return; } MSHOT.busy = true; 
 // bob, a slow sway toward the camera, the arms swinging a little, a cyan eye light that flickers. Shot: every part flies apart (spin, gravity), a flash, a shock
 // ring, sparks; it flies back in TGA.back s later. The drawing stays as the fallback until the model is in.
 const TBOT = { root: null, ok: false, parts: [], back: -1.2, /* (867, his: 'the arm hyperextends, reaching BACK -- aiming UP and FORWARD'): in FRONT of her (toward the camera), was .7 m behind */ h: .6, eye: new THREE.Vector3(), t: 0, light: null, fx: [], blowT: -1, inT: -1, ctr: new THREE.Vector3() };
-function tbotLoad() { if (TBOT.loading) return; TBOT.loading = true; tbotStep('title robot load'); gltfLoader.load(FLYER.file + '?v=' + BUILD, g => { tbotStep('title robot build'); g.scene.updateMatrixWorld(true); const root = new THREE.Group(), body = new THREE.Group(); root.add(body); let mat = null;
+function tbotLoad() { if (TBOT.loading) return; TBOT.loading = true; tbotStep('title robot load'); toyFlier('flyer', g => { tbotStep('title robot build'); g.scene.updateMatrixWorld(true); const root = new THREE.Group(), body = new THREE.Group(); root.add(body); let mat = null;
     const bb = new THREE.Box3().setFromObject(g.scene), c = bb.getCenter(new THREE.Vector3()); TBOT.hRaw = bb.max.y - bb.min.y;
-    g.scene.traverse(o => { if (!o.isMesh) return; if (!mat) { mat = o.material.clone(); glowPatch(mat, { kC: 2.2, vC: .45 }); } const geo = o.geometry.clone().applyMatrix4(o.matrixWorld).translate(-c.x, -c.y, -c.z); geo.computeBoundingBox();
+    g.scene.traverse(o => { if (!o.isMesh) return; if (!mat) { mat = o.material.clone(); g.ours(mat); } const geo = o.geometry.clone().applyMatrix4(o.matrixWorld).translate(-c.x, -c.y, -c.z); geo.computeBoundingBox();
       const pc = geo.boundingBox.getCenter(new THREE.Vector3()); geo.translate(-pc.x, -pc.y, -pc.z); const m = new THREE.Mesh(geo, mat); m.position.copy(pc); body.add(m);
       TBOT.parts.push({ m, rest: pc.clone(), v: new THREE.Vector3(), w: new THREE.Vector3(), arm: /tripo_part_[13568]$/.test(o.name) ? (/[138]$/.test(o.name) ? -1 : 1) : 0 }); });
     const L = new THREE.PointLight(0x5ff8ff, 0, .9, 2); L.position.set(0, .05, .62); body.add(L); TBOT.light = L; // the eyes' glow on the shell
     root.visible = false; stage.add(root); TBOT.root = root; TBOT.body = body; TBOT.ok = true; setTimeout(() => { try { tbotPool(); } catch (e) {} }, 400); /* (1195) its blast pool, compiled while idle */ if (SBOT.el) SBOT.el.style.visibility = 'hidden';
-  }, undefined, e => { console.warn('title robot', e); TBOT.loading = false; }); }
+  }, e => { console.warn('title robot', e); TBOT.loading = false; }); }
 /* (1853) TITLE ROBOT 3D on phones: OFF by default (LOW / SAFE) -- the one title piece on in every title death (1826 / 1833 LOW + SAFE / 1852 LOW) and off in the run that
    survived (1852 SAFE); its 2D drawing stays. Perf TITLE: TITLE ROBOT 3D ON / OFF (santa.tbot3d) */
 /* (SANTA b118, his: the title's floating robot is Cyanide's) TITLE ROBOT HIDDEN (default): no 3-D title robot, no 2-D #selbot drawing, and START goes on

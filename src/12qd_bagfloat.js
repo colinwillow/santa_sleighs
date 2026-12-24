@@ -8,7 +8,7 @@ const BGF = { on: (() => { try { return localStorage.getItem('santa.bagfloat') !
 const _bgA = new THREE.Vector3(), _bgB = new THREE.Vector3(), _bgF = new THREE.Vector3(), _bgQ = new THREE.Quaternion();
 const bgMake = async () => { const X = await PCS.make('sack-bag', { demo: false }); X.api.fly(true); X.root.visible = false; X.root.userData.tkeep = 1; scene.add(X.root); return X; };
 function bgLoad() { BGF.state = 'loading'; bgMake().then(X => { BGF.X = X; BGF.state = 'ready'; try { pickWarm(X.root); } catch (e) {} }).catch(e => { BGF.state = 'failed'; console.warn('[bag float]', e && e.stack || e); }); }
-const bgCan = P => BGF.on && BGF.X && !P.sk && !P.kd && !P.down && !P.wr && !P.grind && !P.ride && !P.mel && !P.slam && GF.kind === 'flat' && !JET.on && !(typeof GRP !== 'undefined' && GRP.T) && !(typeof CRK !== 'undefined' && CRK.J) && !(typeof HANDS !== 'undefined' && HANDS.carrying);
+const bgCan = P => BGF.on && BGF.X && !PWB.on && !P.sk && !P.kd && !P.down && !P.wr && !P.grind && !P.ride && !P.mel && !P.slam && GF.kind === 'flat' && !JET.on && !(typeof GRP !== 'undefined' && GRP.T) && !(typeof CRK !== 'undefined' && CRK.J) && !(typeof HANDS !== 'undefined' && HANDS.carrying);
 /* the bar at `fist`, the bag above it; k = how full */
 function bgPut(X, fist, yaw, k) { const s = BGF.size * k, b = X.api.handle; X.root.scale.setScalar(Math.max(.001, s)); X.root.rotation.set(0, yaw, 0); X.root.position.copy(_bgA.copy(b).multiplyScalar(s).applyQuaternion(X.root.quaternion)).negate().add(fist); X.root.visible = k > .02; }
 const bgPop = k => { const u = clamp(k, 0, 1); return u * (1 + .32 * Math.sin(u * Math.PI)); };

@@ -29,7 +29,7 @@ function flyPivot(g) { const p = g.attributes.position; let y0 = 1e9, y1 = -1e9;
 function flyPrep(g) { // once per GLB: the baked part geometries, the measured pivots, each segment's geometry moved onto its own pivot
   g.scene.updateMatrixWorld(true); const raw = {}; let mat = null;
   g.scene.traverse(o => { if (!o.isMesh) return; for (const k in FLYPART) if (FLYPART[k] === o.name) { raw[k] = o.geometry.clone().applyMatrix4(o.matrixWorld); mat = o.material; } });
-  mat = mat.clone(); glowPatch(mat, { self: 1, kC: 2.2, vC: .45 }); // the cyan eyes / lights glow at night (not the pink shell), one shared material for every flyer
+  mat = mat.clone(); if (g.ours) g.ours(mat); else glowPatch(mat, { self: 1, kC: 2.2, vC: .45 }); // the cyan eyes / lights glow at night (not the pink shell), one shared material for every flyer
   const T = new THREE.Vector3(0, .56, 0), P = { T }; for (const s of ['L', 'R']) { P['sh' + s] = flyPivot(raw['up' + s]); P['el' + s] = flyPivot(raw['lo' + s]); P['wr' + s] = flyPivot(raw['hd' + s]); }
   const at = (geo, v) => geo.clone().translate(-v.x, -v.y, -v.z), body = ['body', 'top', 'nub'].map(k => at(raw[k], T));
   const G = { body: mergeGeometries(body.map(x => x.index ? x.toNonIndexed() : x)), bodyPieces: body };
@@ -47,7 +47,7 @@ function makeFBomb() { // the bomb: a dark shell + cap, a band that blinks (two 
   return { g, band, ring, st: 'held', v: new THREE.Vector3(), t: 0, fuse: 0, blink: 0, owner: null }; }
 function spawnFlyer(x, z, home) {
   if (!FLYGLB) { if (FLYER.loading) { FLYER.loading.push([x, z, home]); return; } FLYER.loading = [[x, z, home]];
-    gltfLoader.load(FLYER.file + '?v=' + BUILD, g => { FLYGLB = g; flyPrep(g); const L = FLYER.loading; FLYER.loading = null; for (const a of L) spawnFlyer(...a); }, undefined, e => console.warn('flyer', e)); return; }
+    toyFlier('flyer', g => { FLYGLB = g; flyPrep(g); const L = FLYER.loading; FLYER.loading = null; for (const a of L) spawnFlyer(...a); }, e => console.warn('flyer', e)); return; }
   const R = FLYGLB.rig, P = R.P, root = new THREE.Group(), model = new THREE.Group(); model.scale.setScalar(FLYER.S); root.add(model);
   const mesh = geo => { const m = new THREE.Mesh(geo, R.mat); m.castShadow = true; m.userData.shKeep = 1; return m; };
   const torso = new THREE.Group(); torso.position.copy(P.T); torso.add(mesh(R.G.body)); model.add(torso);
@@ -129,7 +129,7 @@ function flyerDie(F, push, how) {
   for (const geo of R.G.bodyPieces) fling(mk(geo, F.torso.matrixWorld));
   for (const s of ['L', 'R']) for (const [j, g] of [['sh', 'up'], ['el', 'lo'], ['wr', 'hd']]) fling(mk(R.G[g + s], F.J[j + s].o.matrixWorld));
   while (robotBits.length > 70) { const b = robotBits.shift(); bitFree(b); }
-  for (let q = 0; q < 16; q++) spark(c, new THREE.Vector3(rand(-6, 6), rand(0, 6), rand(-6, 6)), rand(.3, .55), rand(.2, .4), 8 + Math.floor(rand(0, 4)), q % 3 ? facE([2, .45, 1.6]) : facE([.5, 1.7, 2.3]), { drag: 2, rise: -6 });
+  for (let q = 0; q < 16; q++) spark(c, new THREE.Vector3(rand(-6, 6), rand(0, 6), rand(-6, 6)), rand(.3, .55), rand(.2, .4), 8 + Math.floor(rand(0, 4)), q % 3 ? [2.5, 1.5, .5] : [.5, 2.4, 1.1], { drag: 2, rise: -6 });
   for (let q = 0; q < 6; q++) puff(c, new THREE.Vector3(rand(-2, 2), rand(.5, 2.5), rand(-2, 2)), rand(.6, 1), .2, .9, facE(0x5a5048), facE(0x2c2a28), false, .6, 1.6, .5);
   explodeSmall(c); sfxSet('boom', .5, 1.25, 1.45); sfxSet('imp_metal', .55, .8, 1); shk('misc', .14);
   scene.remove(F.root); skelFree(F.root); F.deadT = 0;
