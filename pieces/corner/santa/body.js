@@ -6,6 +6,7 @@ import { GLTFLoader } from '../../../vendor/GLTFLoader.js';
 import { U, COMMON, LAMP } from '../look.js';
 import { FIX } from './drunk.js';
 export const WHO = { santa: { file: './santa2.glb', map: './santa2.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .016, beard: [.40, .17], tip: [0, -.30, .26], gait: { walk: 1.5, jog: 2.8, legs_f: 2.65 }, go: { dwalk: { v: .5, max: 1.8, left: .344 }, drun: { v: 2.45, max: 1.7, left: .218 } }, sit: '' },
+  mailman: { file: '../mailman/mailman.glb', map: '../mailman/mailman.webp', hat: [], ink: .015 },
   old: { file: './santa.glb', arms: './santa_arms.glb', map: './santa.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .016, beard: [.54, .22], sit: 'old/' } };
 const ASK = typeof location !== 'undefined' && new URLSearchParams(location.search).getAll('santa').includes('old') ? 'old' : 'santa';
 const SK = `uniform vec3 uBeard;
