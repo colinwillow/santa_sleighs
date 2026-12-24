@@ -77,3 +77,16 @@ wrong gets an authored `socket_<name>` bone.
 - Row: `{ id, name, voice, file: './models/characters/<file>.glb?v=' + BUILD, headY, heft }` (`headY` = the head joint height you want; no
   `clipsFrom` / `armOut` when the clips are baked on him). Lane A pastes it.
 - Push first, then show Colin the strips. He verifies on his phone.
+
+## Short, round or big-headed characters: the stocky pass (Dec 24)
+Clips come from slim people. On a round body the hands end up in the belly and the guns in the beard. This pass runs on the FINISHED game files (after everything above), changes no original, and takes 2 to 5 minutes a character.
+1. A row in `tools/stocky/bodies.json` (copy `santa` for a round body, `elf_red` for a slim one):
+   - `file`, `out`, `poses` (old, new): the game files it reads and the new ones it writes.
+   - `weights`: only for a real belly. `crease` = heights (m) between which the thigh lets go of the belly; `hard` = balls [x, y, z, r] round stiff things that are part of the body mesh (a buckle). Loose pieces are found by themselves. `null` = leave the weights alone.
+   - `solve.spine` = most degrees one spine joint bends (16 for a barrel; leave out for a slim body). `keep` = clips that are right as they are. `loop` = clips that repeat.
+   - `stand` = clip and time whose legs the gun stances use. NEVER Neutral_Idle.
+   - `holds`: per stance `fist` = where the right fist should be (m; -x = his right, +z = ahead), `chest` = how far the chest turns (minus = to his right), `support` = the front grip, metres ahead of the fist, `loose` = how freely each may move. Start with the fist about .15 below the shoulder joint.
+2. `bash tools/stocky/build.sh <id>`. Read the numbers: `deepest point left` under 4 cm is fine for a quick move. In a hold: `gun_in`, `R_in`, `L_in` near 0 or below, `left_off` under 3, `cost` under 20, no `odd` over 4 (= a joint bent further than in any of the clips). Too high = move `fist` lower or further out, turn the chest more, bring `support` closer.
+3. `python tools/stocky/bodyfile.py <id> /tmp/stocky_<id>/solved.glb models/characters/<id>_body.json` for the hands-on system.
+4. A line in `STOCKY.rows` in `src/07h_stocky.js`, then look at it in the game, play camera first. `tools/stocky/audit.py` gives the before table.
+The arms' reach decides what is possible: Santa's is 40 cm, so a front grip sits at most 24 cm ahead of the trigger hand, and big guns go on the one-hand hip carry.

@@ -15,7 +15,7 @@ def reweight(g, o):
     up = np.clip((u[:, 1] - o.get('crease', [.80, .92])[0]) / (o.get('crease', [.80, .92])[1] - o.get('crease', [.80, .92])[0]), 0, 1); up = up * up * (3 - 2 * up)
     for q in leg: t = U[:, q] * up; U[:, q] -= t; U[:, T[0]] += t
     # hard things: one set of weights for the whole thing, taken where it touches him
-    main = np.bincount(L).argsort()[::-1][:2]; bodyv = np.where(np.isin(L[np.unique(inv, return_index=True)[1]], main))[0]; tr = cKDTree(u[bodyv]); ul = np.zeros(len(u), int); ul[inv] = L
+    main = np.where(np.bincount(L) > len(L) * .1)[0]; bodyv = np.where(np.isin(L[np.unique(inv, return_index=True)[1]], main))[0]; tr = cKDTree(u[bodyv]); ul = np.zeros(len(u), int); ul[inv] = L
     def stiff(w):
         w = w.copy(); w[[i for i, nm in enumerate(g.names) if re.search('Head|Neck|Arm|Shoulder|Hand', nm)]] = 0; i = np.argsort(-w)[:2]; r = np.zeros(N); r[i] = w[i]; return r / r.sum()
     for k in range(n):
