@@ -26,8 +26,9 @@ export default {
     { id: 'snake_far', name: 'String of bulbs, from far away', tags: [...tags, 'far'], size: [2, 1.4, 2.8], build: snake({ seed: 1, far: 1 }) },
     { id: 'snake_green', name: 'String of bulbs (green wire)', tags, size: [1.8, 1.2, 2.4], build: snake({ seed: 5, set: 'green', bulb: .16, size: .85 }) },
     { id: 'snake_red', name: 'String of bulbs (long, red)', tags, size: [2.5, 1.7, 3.4], build: snake({ seed: 9, set: 'red', bulb: .22, size: 1.2 }) },
-    { id: 'nutcracker', name: 'Nutcracker', tags, size: [1.7, 2.9, 1.6], build: nutcracker({ seed: 1 }) },
-    { id: 'nutcracker_green', name: 'Nutcracker (green coat)', tags, size: [1.4, 2.4, 1.4], build: nutcracker({ seed: 4, coat: 'green', size: .82 }) },
-    { id: 'nutcracker_big', name: 'Nutcracker (big, biggest jaw)', tags, size: [2.2, 3.6, 2.1], build: nutcracker({ seed: 8, coat: 'mustard', size: 1.25, jaw: 1.18 }) },
+    { id: 'nutcracker', name: 'Nutcracker', tags, size: [2.1, 3.3, 1.7], build: nutcracker({ seed: 1 }) },
+    { id: 'nutcracker_far', name: 'Nutcracker, from far away', tags: [...tags, 'far'], size: [2.1, 3.3, 1.6], build: nutcracker({ seed: 1, far: 1 }) },
+    { id: 'nutcracker_green', name: 'Nutcracker (green coat)', tags, size: [1.7, 2.7, 1.4], build: nutcracker({ seed: 4, coat: 'green', size: .82 }) },
+    { id: 'nutcracker_big', name: 'Nutcracker (big, biggest jaw)', tags, size: [2.6, 4.1, 2.2], build: nutcracker({ seed: 8, coat: 'mustard', size: 1.25, jaw: 1.3 }) },
   ],
 };
