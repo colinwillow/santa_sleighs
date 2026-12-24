@@ -3,12 +3,12 @@
 const CYB = { y0: -14, t: 0 };
 const CYBU = { uFog: MTNU.uFog, uNight: MTNU.uNight, uEve: MTNU.uEve, uT: { value: 0 } };
 function cybRng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-// ---------------------------------------------------------------- THE PAINTED NIGHT (pieces/layout/roads/sky.js: stars, moon, clouds, northern lights, two ranges, a line of firs; one draw, no picture file). It lies over the
+// ---------------------------------------------------------------- THE PAINTED NIGHT (pieces/layout/roads/sky.js: stars, moon, clouds, northern lights, two ranges, a line of firs; two draws, no picture file). It lies over the
 // old sky picture and its dome; peaks and clouds step aside while it is up. Not on the planets (GF.local) or behind the title. moon = its direction, atan2(x, z); high = how far up.
 const NSKY = { S: null, busy: false, on: false, tries: 0, fog: 0x2f2f6c, moon: 1.63, high: .56, from: .5 };
 async function nskLoad() { NSKY.busy = true; try { const F = await import(new URL('./pieces/layout/roads/sky.js', location.href).href); const S = F.nightSky(scene, { moon: NSKY.moon, high: NSKY.high, fog: NSKY.fog, low: PCS.q === 'LOW' }), m = S.mesh;
-    m.renderOrder = -.9; m.visible = false; m.userData.noLook = true; m.material.toneMapped = false; NSKY.S = S; } catch (e) { console.warn('night sky', e); if (++NSKY.tries < 4) setTimeout(() => NSKY.busy = false, 8000); } }
-function nskTick(dt) { const want = TIME.f > NSKY.from && !GF.local && !selecting; if (want && !NSKY.S && !NSKY.busy) nskLoad(); NSKY.on = want && !!NSKY.S; if (!NSKY.S) return; NSKY.S.mesh.visible = NSKY.on; if (NSKY.on) { nightG.visible = false; NSKY.S.tick(dt); } }
+    m.visible = false; m.userData.noLook = true; m.material.toneMapped = false; NSKY.S = S; } catch (e) { console.warn('night sky', e); if (++NSKY.tries < 4) setTimeout(() => NSKY.busy = false, 8000); } }
+function nskTick(dt) { const want = TIME.f > NSKY.from && !GF.local && !selecting; if (want && !NSKY.S && !NSKY.busy) nskLoad(); NSKY.on = want && !!NSKY.S; /* the old sky picture under it is not painted meanwhile */ if (NSKY.on && scene.background) { NSKY.bg = scene.background; scene.background = null; } else if (!NSKY.on && NSKY.bg) { if (!scene.background) scene.background = NSKY.bg; NSKY.bg = null; } if (!NSKY.S) return; NSKY.S.mesh.visible = NSKY.on; if (NSKY.on) { nightG.visible = false; NSKY.S.tick(dt); } }
 
 // ---------------------------------------------------------------- CLOUD CARDS (build 504, his: "I thought we could use these just as images"): his painted
 // cloud sheet (images/sky/clouds_magenta.webp, 2000x667, one atlas) as upright camera-facing CARDS in three drifting depth layers, composed with the

@@ -2287,7 +2287,7 @@ function psecSweep() { if (!psecInit()) return; const now = performance.now();
   /* (1731) TITLE: every title / select / menu switch gathers into one section at the top (open by default), so the title's DEBUG pill shows them first */
   for (const n of PSEC.names) { if (n === 'TITLE') continue; for (const el of [...PSEC.el[n].children]) { const t = (el.textContent || '').trim().toUpperCase(); if (PSEC.titleRe.test(t)) { PSEC.el.TITLE.appendChild(el); el.dataset.psec = 'TITLE'; } } }
   for (const n of PSEC.names) { const b = PSEC.el[n], h = b.previousSibling; const want = b.children.length ? '' : 'none'; if (h.style.display !== want) h.style.display = want; } } // empty sections hide
-setInterval(psecSweep, PSEC.every);
+setInterval(() => { const p = document.getElementById('perf'); if (p && p.classList.contains('on')) psecSweep(); }, PSEC.every);
 /* (1731, Colin: "I can't reach the debug panel from the START screen") the title's DEBUG PILL: bottom-left inside the safe area, styled like the FPS chip. Tap = the same perf panel
    (search bar, TITLE section on top) over the title. Its chevron (or a press-and-hold) folds it into a 7 px edge tab for clean footage; tap the tab to bring it back (santa.tdbgfold).
    Title screens only; FILM MODE and pause hide it. */
