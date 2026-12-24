@@ -6,6 +6,9 @@ const SLP = { top: 25, edge: 6, from: 38, L: null, save: null, gift: null, calls
 const slpIn = L => !!L && !L.room && Math.abs(JETV.pos.y - L.O.y) < 60;
 function slpCur() { return typeof PLC !== 'undefined' ? PLC.cur : null; }
 function slpRoof() { const L = slpCur(); return slpIn(L) ? L.O.y + SLP.top : 170; }
+/* our own world (Dec 24): the snow under the sleigh, whatever its height: the far hills are solid, he skims over them and never comes out below. Boxes and roofs are asked elsewhere */
+function slpSnow(x, z) { if (typeof HOMEW === 'undefined' || !HOMEW || !PLC.home || PLC.cur) return -1e9; return PLC.home.A.height(x, z, -99); }
+function slpLift() { const J = JETV, h = slpSnow(J.pos.x, J.pos.z) + jvRest(); if (J.state === 'dead' || J.pos.y >= h) return; J.pos.y = h; if (J.vel.y < 0) J.vel.y = 0; J.onGround = true; }
 function slpFloor(c) { const L = slpCur(); return L && c.y > L.O.y - 15 ? c.y : 0; }
 function slpKeep(L) { const J = JETV, e = SLP.edge; for (const [q, v, a, b] of [['x', 'x', L.lo[0] + L.O.x, L.hi[0] + L.O.x], ['z', 'z', L.lo[1] + L.O.z, L.hi[1] + L.O.z]]) { const m = (a + b) / 2, lo = Math.min(m, a + e), hi = Math.max(m, b - e); if (J.pos[q] < lo) { J.pos[q] = lo; if (J.vel[v] < 0) J.vel[v] = 0; } else if (J.pos[q] > hi) { J.pos[q] = hi; if (J.vel[v] > 0) J.vel[v] = 0; } } }
 /* where it comes from: over the houses, as far off as the place allows, in front of him if there is room */
@@ -20,7 +23,7 @@ function slpTick() { const L = slpCur(), J = JETV; if (L !== SLP.L) { SLP.L = L;
   if (SLP.stand > 0 && !J.ride && !(J.auto === 2) && --SLP.stand % 10 === 0 && slpStand(L)) SLP.stand = 0; if (!L || !J.ride) return; if (typeof RND !== 'undefined' && RND.L && SLP.gift == null) { SLP.gift = !!SLBOMB.gift; if (!SLBOMB.gift) slbGiftSet(true); } }
 setTimeout(() => {
   jvCall = (f => function (P) { const L = slpCur(), J = JETV; if (L && L.room) { return false; } if (L && !slpIn(L) && !J.ride && J.root && J.state !== 'dead' && !PLC.tp) slpBring(L, P); return f.apply(this, arguments); })(jvCall);
-  jvMove = (f => function (dt) { const r = f.apply(this, arguments), L = slpCur(), J = JETV; if (L && slpIn(L)) { slpKeep(L);
+  jvMove = (f => function (dt) { const r = f.apply(this, arguments), L = slpCur(), J = JETV; if (!L) slpLift(); if (L && slpIn(L)) { slpKeep(L);
     /* coming in it swings round until its nose points where he looks: he takes off into the street, not out of it */
     if (J.auto === 2 && Math.hypot(J.pos.x - player.pos.x, J.pos.z - player.pos.z) < 16) { J.yaw += Math.atan2(Math.sin(camYaw - J.yaw), Math.cos(camYaw - J.yaw)) * (1 - Math.exp(-3 * dt)); J.yr = 0; J.homeYaw = J.yaw; } } return r; })(jvMove);
   update = (f => function () { const r = f.apply(this, arguments); try { slpTick(); } catch (e) { pcErr('sleigh place', e); } return r; })(update);

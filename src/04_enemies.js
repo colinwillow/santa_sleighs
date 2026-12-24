@@ -72,7 +72,7 @@ function hurtGolem(G, dmg, push, at) {
   
    /* (build 241) a centipede segment (05f) */
   if (!G.alive || G.drop > 0) return;
-  G.hp -= dmg; G.flash = .15; G.flinch = 1; G.flinchDir = Math.atan2(push.x, push.z) - G.yaw;
+  G.hp -= dmg; G.flash = .15; G.flinch = 1; G.hurtN = (G.hurtN || 0) + 1; G.flinchDir = Math.atan2(push.x, push.z) - G.yaw;
   push.y = 0; if (push.lengthSq() > .01) push.normalize();
   if (G.mech) G.vel.addScaledVector(push, 2.5); // (build 144, his: "the bouncy thing") a mech staggers, it does not pop up
   else { G.vel.addScaledVector(push, 6); G.vel.y = Math.max(G.vel.y, 4); G.grounded = false; }
@@ -649,9 +649,9 @@ function mechThink(G, dt, d, dx, dz) { // the ranged PLASMA BOLT: wind-up (arm u
   const SH = MECH2.shot;
   { const ch = G.state === 'chase'; if (ch && !G.sndSeen) robotSfx('alert', G.pos, { who: 'M' }); G.sndSeen = ch; G.chatT = (G.chatT ?? rand(2, 8)) - dt; if (G.chatT <= 0) { G.chatT = ECHAT.on ? rand(10, 18) : rand(5, 11); if (!ECHAT.on || ch) robotSfx('idle', G.pos, { who: 'M' }); } } /* (build 801) ROBOT SOUND: spotted / quiet chatter */
   if (G.wind > 0) { G.wind -= dt; const f = G.rig.armR.localToWorld(new THREE.Vector3(-.05, -.4, .25));
-    if (Math.random() < .7) spark(f.clone().add(new THREE.Vector3(rand(-.4, .4), rand(-.4, .4), rand(-.4, .4))), f.clone().sub(new THREE.Vector3()).multiplyScalar(0).add(new THREE.Vector3(rand(-1, 1), rand(-1, 1), rand(-1, 1))), .3, rand(.2, .35), Math.floor(rand(0, 4)), facE([1.6, .6, 2]), { drag: 4 });
+    if (!G.snow && Math.random() < .7) spark(f.clone().add(new THREE.Vector3(rand(-.4, .4), rand(-.4, .4), rand(-.4, .4))), f.clone().sub(new THREE.Vector3()).multiplyScalar(0).add(new THREE.Vector3(rand(-1, 1), rand(-1, 1), rand(-1, 1))), .3, rand(.2, .35), Math.floor(rand(0, 4)), facE([1.6, .6, 2]), { drag: 4 });
     if (G.wind <= 0 && G._los === false) { G.scd = rand(...SH.cd) * .5; return; } /* (build 659) lost sight during the wind-up: no shot */
-    if (G.wind <= 0) { const aim = drnMechAim(G, f).sub(f).normalize(); /* (1029) a drone it wound up at, else her (12c) */ mshots.push({ p: f, v: aim.multiplyScalar(SH.v), t: 0, by: G }); sfxSet('plasmaHit', .5, 1.3, 1.5); G.scd = rand(...SH.cd); G.aimHold = MARM.hold; G.aimKick = 1; /* the recoil kick + a beat held up (MARM) */ }
+    if (G.wind <= 0) { const aim = drnMechAim(G, f).sub(f).normalize(); /* (1029) a drone it wound up at, else her (12c) */ mshots.push({ p: f, v: aim.multiplyScalar(SH.v), t: 0, by: G }); if (G.snow) sfxSet('whoosh', .45, 1, 1.2); else sfxSet('plasmaHit', .5, 1.3, 1.5); G.scd = rand(...SH.cd); G.aimHold = MARM.hold; G.aimKick = 1; /* the recoil kick + a beat held up (MARM) */ }
     return; }
   G.scd -= dt; if (G.scd <= 0 && ((d > SH.min && d < SH.max && G.state === 'chase' && G._los !== false) || drnMechWant(G))) { G.wind = SH.wind; /* (1029) or a DRONE in reach (12c drnMechWant) */ /* (build 659) only with line of sight (05d engAware) */ sfxSet('whoosh', .3, .6, .7); robotSfx('windup', G.pos, { who: 'M' }); }
 }

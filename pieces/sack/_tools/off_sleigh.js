@@ -1,0 +1,5 @@
+await p.evaluate(() => { try { document.exitPointerLock(); } catch (e) {} for (const e of document.querySelectorAll('#perf, #spike, #perfhud')) e.style.display = 'none'; JAX.sleigh.board(); }); await p.waitForTimeout(8000);
+const cam = () => p.evaluate(() => { const J = JAX.sleigh.JETV, c = JAX.pieces.camera.position, P = JAX.player.pos, f = v => v.toArray().map(x => +x.toFixed(1)).join(','); return `st ${J.state} ride ${J.ride} ground ${J.onGround} sleigh ${f(J.pos)} P ${f(P)} cam ${f(c)} d(cam,sleigh) ${c.distanceTo(J.pos).toFixed(1)} d(cam,P) ${c.distanceTo(P).toFixed(1)} fort ${JAX.war.WARSL.fort ?? ''}`; });
+log('ride ' + await cam());
+await p.evaluate(() => { const r = document.getElementById('rideExit'); r.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); r.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true })); });
+for (let i = 0; i < 9; i++) { await p.waitForTimeout(i < 4 ? 900 : 2500); log(i + ' ' + await cam()); await shot('off' + i); }

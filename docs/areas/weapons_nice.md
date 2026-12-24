@@ -182,7 +182,7 @@ were as loud at 80 m as at his feet), the arena announcer, robot noises of hurt 
 announcer is mute (`VO.mute`), no robot noises, a handful of cookies is one crunch at half loudness. No loop is audible while he stands: gun, bells, sleigh and jet loops sit at 0.
 
 ## Shooting from behind, and cost (Dec 24, after "it looked better as the Cyanide port")
-Compared in the live camera with build 228 (34095d4). Main cause: from build ~246 to 335 Santa's clips failed to load (`stub.clone` in 09w before its gun was there), so he had 8 of 66 moves and no hip hold; fixed in 336.
+Compared in the live camera with build 228 (34095d4). Main cause: somewhere between builds 246 and 335 Santa's clips failed to load (`stub.clone` in 09w before its gun was there: it depended on what loaded first; 246 itself still loads all, 335 only 3 of 62), so no hip hold and most moves gone; fixed in 336. `node tools/clipcheck.mjs` now fails when a clip is missing.
 Gone back to the old: the minigun's soft flash with its warm light instead of twenty hard yellow stars a second; a third of the paper, smaller, gone in half a second. The guns, holds and rounds stay ours.
 Cost with only the pistol in hand: none of the other guns is drawn, lit or shows up in the frame profile. The finger solve (09 `gripCurl`) ran every 300 ms for ever: 1.67 -> 0.26 ms a frame. The jet and saber hum loops start only when used.
 ## Held back by the freeze: `pieces/weapons_nice/_held/`
@@ -192,3 +192,22 @@ Sound, second pass: the war sleigh's turrets shot in his name, so his own hit ma
 a held house's knock carries 30 m, not 60. The log tool counts sounds STARTED and their loudness, nobody has listened. There is no wind sound in the game.
 
 A gun nobody holds is not in the scene (`niceInScene` in 09w: setting `root.visible` adds / removes root and view; the view is compiled when it is made). Pistol in hand, headless: 3142 -> 1768 objects, lookRender 6.15 -> 5.64 ms, matrices 1.88 -> 1.40 ms a frame.
+
+## HANDOVER (Dec 24, this session stops; the STOCKY / WEAPONS NAUGHTY session takes over shooting)
+**Where everything is.** Pieces: `pieces/weapons_nice/<gun>/`, shared parts `_lib/`, tools `_tools/`. In the game: `src/09k_gatling.js` (minigun), `09w_nice` (loading, holding, unfolding, in and out of the scene), `09x_lights`, `09y_nutcracker`, `09z_organ`,
+`09zz_sawcane`, `09zza_rack`, `09zzb_bells`, `09zzc_cappistol`, `09zzd_pickup`, `09zze_fireplace`, `09zzf_advent`, `09zzg_candyfx` (candy gun effects, and at its end: where sounds come from, the wind). Held back: `_held/` (see above) and the star piece (showroom).
+Nothing of this day was tried on a phone or listened to.
+
+| open point | how far |
+|---|---|
+| Wind | DONE, live since build 377: `WINDS` in 09zzg, one recorded storm (CC0), 32 s loop without a seam, quieter while he fights, off in menus, follows the volume. Checked by numbers only; loudness `WINDS.vol` .26 is a guess |
+| Hidden guns out of the scene | DONE, live since build 376: 3142 -> 1768 objects, lookRender 6.15 -> 5.64 ms (headless). NOT done: merging still parts inside the gun he holds. Not checked with friends or bots carrying the guns after this change |
+| Clip check | DONE as `tools/clipcheck.mjs`, proven on the real bug (3 of 62 clips = fails). NOT in check.sh yet: the KIT session has the two lines for sbcheck.mjs |
+| boomboxTick | NOTHING TO REMOVE: it is the HUD's own tick with an old name (`05s_hud.js`, about .5 ms a frame headless). Somebody could rename it and look at what in it costs |
+| Shooting in motion beside build 228 | HALF: `images/feedback/push/weapons_nice/shoot_motion.jpg` (rows in pairs, 228 then now: minigun standing, minigun running, pistol running; every 2nd frame). See below |
+| The snow that reacts to shots | NOT STARTED: no piece of it exists. The order is: marks that stay, a soft wave, light from inside the snow; showroom first, three strengths, Colin picks. LAYOUT keeps a slot for it: `SNOW_MARKS` in `pieces/layout/roads/snow.js`, look at `pieces/fx/_fx/tracks.js` |
+| Snow cannon, longest frame with five organ rockets, minigun opening a wall in 3 s (with HOUSES) | NOT STARTED |
+
+**What the motion strips show.** Standing with the minigun, the barrel is 4 degrees off the camera's line (228: 7.6). In BOTH builds the minigun hardly kicks: the grip moves 1 to 3 mm while it fires. The gun moves on its own piece (`kick`), but hand and body do not; if Colin misses
+weight in the shot, start there. The pistol matches 228: fires in the running direction, flash at the muzzle, same recoil numbers, no visible lift of the arm in either. The minigun-running rows are NOT a shot: both were filmed during a reload, so firing on the run is still unjudged. Hand on the grip was not measured.
+**Tools of the day** (`_tools/`, all take the repo folder): `sounds.mjs` (every sound started while he stands still), `motion.mjs <root> <out>` + `strip2.py` (even slow-time frames; its side camera does not work), `objects.mjs` (objects in the scene, each gun drawn once), `two.mjs` (two games).

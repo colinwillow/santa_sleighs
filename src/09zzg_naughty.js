@@ -72,8 +72,8 @@ function nauRoar(k, heat) { if (k > 0 && !NAUW.loop && AC) try { const g = AC.cr
   L.g.gain.setTargetAtTime(k * NAUW.vol * (.6 + .4 * heat), t, .05); L.s.playbackRate.setTargetAtTime(.55 + .35 * heat, t, .1); if (k <= 0) { try { L.s.stop(t + .35); } catch (e) {} NAUW.loop = null; } }
 function nauTick(dt) { if (NAUW.fx) NAUW.fx.P.tick(dt); nauLashTick(dt); if (!NAUW.on || selecting) { nauRoar(0, 0); return; }
   /* both are fetched one after the other once the game runs, and one of each lies near the start */
-  if (!NAUW.busy && LOAD.placed && model) { NAUW.busy = true; (async () => { await nauFx(); for (const g in NAUT) { const N = NAUT[g]; try { await nauLoad(N); const x = N.at[0], z = N.at[1] + SLICE.dz; nauDrop(new THREE.Vector3(x, groundUnder(x, z, 20), z), g); N.placed = true; } catch (e) { console.warn('[naughty] ' + N.id, e); } } })().catch(e => console.warn('[naughty]', e)); }
-  const F = NAUT.ink, up = nauHeld('ink'), s = F.L.piece && F.L.piece.s; nauRoar(up && s.hold > 0 && s.move === 'FIRE' ? 1 : 0, s ? s.heat : 0); if (up && s.move === 'OVERHEAT') player.fireCd = Math.max(player.fireCd, .06);
+  if (!NAUW.busy && LOAD.placed && model) { NAUW.busy = true; (async () => { await nauFx(); for (const g in NAUT) { const N = NAUT[g]; try { await nauLoad(N); const x = N.at[0], z = N.at[1] + SLICE.dz; if (!HOMEW) nauDrop(new THREE.Vector3(x, groundUnder(x, z, 20), z), g); N.placed = true; } catch (e) { console.warn('[naughty] ' + N.id, e); } } })().catch(e => console.warn('[naughty]', e)); }
+  const F = NAUT.ink, up = nauHeld('ink'), s = F.L.piece && F.L.piece.s; nauRoar(up && s.hold > 0 && s.move === 'FIRE' ? 1 : 0, s ? s.heat : 0); if (up && s.move === 'OVERHEAT' && input.firing) player.fireCd = Math.max(player.fireCd, .06);
   const W = NAUT.arc, w = W.L.piece; if (w) { if (nauHeld('arc')) { if (!w.s.lay) w.land(nauStreet()); if (w.lies) nauWire(W, dt); } else if (w.s.lay) w.drop(); }
   nauToys(dt); }
 // ---- IN BOTS' HANDS: every bot of the other side has one of them (by his number) and draws it when somebody comes near; the rest of the time he shoots as before

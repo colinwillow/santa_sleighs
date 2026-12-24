@@ -210,7 +210,7 @@ function puff(p, v, life, s0, s1, c0, c1, add, a = 1, drag = 2, rise = 0) {
   P.s.position.copy(p); P.v.copy(v); P.age = 0; P.life = life; P.s0 = s0; P.s1 = s1; P.c0.setHex(c0); P.c1.setHex(c1);
   P.a = a; P.drag = drag; P.rise = rise; P.live = true; P.s.add = !!add; P.s.rot = rand(0, 6.28);
 }
-function updateParts(dt) {
+function updateParts(dt) { leanMarks(dt);
   for (const P of PARTS) {
     if (!P.live) continue;
     P.age += dt; const t = P.age / P.life;
@@ -329,7 +329,14 @@ function explodeCarve(p, R) { const touched = new Set(), r1 = R + CELL;
 function snowLump(x, y, z, vx, vy, vz, size, life) { const r = RPH.on; RPH.on = false; try { return spawnDebris(x, y, z, vx, vy, vz, 0xffffff, size, life, 8, 'snowlump'); } finally { RPH.on = r; } }
 // THE LEAN BLAST (Dec 24, his phone: 34 big see-through clouds at once from ONE blast; it asked for 68). On a phone a blast makes 11 big puffs and they are gone in under a second; its weight is one very short
 // bright flash, the ring on the ground and lumps of snow flying off (solid, so they cost next to nothing). Damage, carving, pushes, light and sound are the same. santa.leanb 0 / 1 forces it off / on.
-const LEANB = { on: (() => { try { const v = localStorage.getItem('santa.leanb'); return v === null ? MEMSAFE.low : v === '1'; } catch (e) { return true; } })(), flash: [.2, 1.1, 2.1], fire: 4, smoke: 3, snow: 3, lumps: 12 };
+const LEANB = { on: (() => { try { const v = localStorage.getItem('santa.leanb'); return v === null ? MEMSAFE.low : v === '1'; } catch (e) { return true; } })(), flash: [.2, 1.1, 2.1], fire: 4, smoke: 3, snow: 3, lumps: 14, big: 8, bigSize: [.42, .66], size: [.16, .34], mark: { n: 4, a: .75, r: .8, life: 4 } };
+// THE MARK ON THE SNOW: a small dark burn with torn edges and specks of soot thrown round it; it fades in a few seconds. A pool of LEANB.mark.n flat meshes, one draw each, never a new one.
+const LEANM = (() => { const V = [], blob = (cx, cz, r0, n, tear) => { const pt = []; for (let i = 0; i < n; i++) { const h = Math.sin(i * 12.99 + cx * 7.3 + cz * 3.1) * 43758.5; pt.push(r0 * (1 - tear * (h - Math.floor(h)))); } for (let i = 0; i < n; i++) { const j = (i + 1) % n, a = i / n * 6.283, b = j / n * 6.283; V.push(cx, 0, cz, cx + Math.sin(a) * pt[i], 0, cz + Math.cos(a) * pt[i], cx + Math.sin(b) * pt[j], 0, cz + Math.cos(b) * pt[j]); } };
+  blob(0, 0, .8, 26, .5); for (let i = 0; i < 16; i++) { const a = i * 2.4, d = .95 + (i * .37 % 1) * .95; blob(Math.sin(a) * d, Math.cos(a) * d, .035 + (i * .61 % 1) * .09, 6, .4); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); g.computeBoundingSphere(); const L = [];
+  for (let i = 0; i < LEANB.mark.n; i++) { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x2b2136, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); m.visible = false; m.name = 'burn mark'; scene.add(m); L.push({ m, t: 0 }); } return { L, i: 0 }; })();
+function leanMark(p, R) { const y = groundUnder(p.x, p.z, p.y + .5); if (p.y - y > R) return; const K = LEANM.L[LEANM.i++ % LEANM.L.length], q = new THREE.Vector3(p.x, y, p.z); K.t = LEANB.mark.life; K.m.visible = true; alignDecal(K.m, q, hsurfN(p.x, y, p.z, new THREE.Vector3()), .03, rand(0, 6.283)); K.m.scale.setScalar(R * LEANB.mark.r); K.m.material.opacity = LEANB.mark.a; }
+function leanMarks(dt) { for (const K of LEANM.L) if (K.t > 0) { K.t -= dt; K.m.material.opacity = clamp(K.t / LEANB.mark.life * 1.5, 0, 1) * LEANB.mark.a; if (K.t <= 0) K.m.visible = false; } }
 function leanGround(p, R) { const y = groundUnder(p.x, p.z, p.y + .5); return p.y - y < R ? p.clone().setY(y + .12) : p.clone(); }
 function leanBlast(p, R, power, pn) { if (!pn) return; const L = LEANB, all = PFX.all; PFX.all = true; try {
   puff(p, _xpV.set(0, 0, 0), L.flash[0], R * L.flash[1], R * L.flash[2], facH(0xfffbe8), facH(0xffc060), true, 1, 1);
@@ -382,7 +389,7 @@ function explode(p, R = 2.3, power = 1, launch = 1, knock = false, snd = 'boom',
   if (touched.size) { collapse(touched); markHit(touched); }
   cellsDirty(); rphBlast(p, R, power); /* (build 383) PHYSICS: RAPIER -- the blast kicks the live bodies (02c) */
   // dirt kicked from the ground
-  if (LEANB.on) { if (!bcap && p.y - groundUnder(p.x, p.z, p.y + .5) < R) for (let i = 0; i < (cheap ? 3 : LEANB.lumps); i++) { const a = i / LEANB.lumps * 6.283 + rand(-.2, .2), v = rand(3, 7); snowLump(p.x + Math.sin(a) * .4, p.y + .15, p.z + Math.cos(a) * .4, Math.sin(a) * v, rand(5, 10), Math.cos(a) * v, rand(.16, .42), rand(1.2, 2.2)); } }
+  if (LEANB.on) { if (!cheap && !styQ && (!fx || fx === 'blast')) try { leanMark(p, R); } catch (e) {} if (!bcap && p.y - groundUnder(p.x, p.z, p.y + .5) < R) for (let i = 0; i < (cheap ? 3 : LEANB.lumps); i++) { const a = i / LEANB.lumps * 6.283 + rand(-.2, .2), v = rand(3, 7); snowLump(p.x + Math.sin(a) * .4, p.y + .15, p.z + Math.cos(a) * .4, Math.sin(a) * v, rand(5, 10), Math.cos(a) * v, rand(...(i % 7 < LEANB.big / 2 ? LEANB.bigSize : LEANB.size)), rand(1.4, 2.4)); } }
   else if (p.y < 1) for (let i = 0; i < (bcap ? 0 : cheap ? 3 : 10); i++) spawnDebris(p.x + rand(-.5, .5), .1, p.z + rand(-.5, .5), rand(-5, 5), rand(5, 10), rand(-5, 5), jitter(0x5f4a30, .08), rand(.1, .25), rand(1.5, 3), 12);
 
   if (!nh) for (const G of golems) if (G.alive) { const d = Math.hypot(G.pos.x - p.x, G.pos.y + (G.cy || .6) - p.y, G.pos.z - p.z); if (d < R + (G.r || .9)) { BLASTHIT.on = true; try { hurtGolem(G, 3, G.pos.clone().sub(p), p.clone()); } finally { BLASTHIT.on = false; } } enemyHitFx(G, 3, G.pos.clone().sub(p).normalize(), G.pos.clone().setY(G.pos.y + (G.cy || .6)).lerp(p, .35), !G.alive, { blast: 1 }); } // (build 180) the mesh flash + a kill's beat

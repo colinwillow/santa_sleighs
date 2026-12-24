@@ -146,10 +146,67 @@ Sheet: `images/feedback/push/enemies_big/big-torn-one.jpg`.
 
 ## Dec 24: Colin's snowman monster is back, enemies made cheap
 - **The snowman you meet is HIS** (`04d_snowman.js`), as in build 228. `04e_newsnow` (the plain three-ball one) is out of `PARTS`: the file stays, but nothing loads or compiles it. He asked for his; do not turn the plain one on again without his word.
-- He loads `models/enemies/snowman_game.glb`, a light copy made by `tools/snowman_light.mjs`: 5.2k triangles (was 10.4k), his 13 enemy clips of 74, no finger tracks, 1k picture, 1.1 MB (was 6.1). `snowman.glb` is untouched. Past 24 m the 1k stand-in.
+- He loads `models/enemies/snowman_game.glb`, a light copy made by `tools/snowman_light.mjs`: 5.2k triangles (was 10.4k), his 13 enemy clips of 74, no finger tracks, 1k picture, 1.1 MB (was 6.1). `snowman.glb` is untouched. Past 24 m the 1k stand-in (since build 390 made from his own body).
 - Enemies think every 3rd frame past 30 m (`GSL`, was 70 m, every 4th) and are frozen past 60 m (`DORM.r`, was 125). Past 12 m their floor comes from the grid (`enemyGround`), not from a walk over 1800 solids.
 - Measured headless, start in the city, two minutes: 20 to 34 snowmen alive plus up to 5 others (build 228: 20 to 34 plus 15 little golems, 6 flyers, 6 wasps), 0 to 4 within 24 m. Enemies' share of a frame: build 228 2.3 ms, build 347 4.7 ms, now 0.8 to 2.4 ms (desktop CPU; not measured on a phone).
 - The Torn One stays in the showroom until the feature freeze ends. Two notes for it: the last metre of the ribbon wider, gold-edged, with a bell or a tag; more light on eyes and mouth. HANDS ON keeps "holding an end" ready as a patch.
 - **How many, where from** (`SNOWCREW`, end of `04d_snowman.js`): while THE ROUND runs, groups of 2 or 3 of his snowmen come up the street out of his sight (24 to 40 m) and walk to where he is, every 14 s at most. LOW: they stop at 5 enemies within 40 m or 9 alive in all (12 minus 3 kept free for the round's crews); left more than 70 m behind = gone. Simulated 3 minutes on the street: 2 to 9 alive, up to 6 within 24 m. Enemies 0.5 ms of a 4.5 ms update (desktop CPU, headless).
 - **Big smoke (1.5 m or more):** one `explode()` asks for 30 fire and smoke puffs plus 38 from `groundFx`, 68 in all; a phone keeps half = 34. Since build 363 at most 22 live at once. Enemies' own: the sleeping fort's fire (8 flames and 8 clouds alive, all the time, seen from 70 m) now small, slower, within 45 m; the Coal Cutter's coal and engine smoke under 1.5 m; his snow burst 10 puffs instead of 26 on LOW.
 - **The lean blast** (`LEANB`, `leanBlast` in `03_fx.js`; on for phones, `santa.leanb` 0 / 1 forces it): 11 big puffs instead of 68 asked for: one flash (.2 s), 4 fire, 3 smoke, 3 snow powder, plus the ring laid on the ground and 12 solid lumps of snow (`snowLump`, one shared white mesh, also used when his snowman falls apart). Damage, carving, light, sound unchanged. Counted headless, one blast 6 m away, puffs only (the ring is not in it): see-through area at its peak .72 of a screen before, .31 now; summed over its life 1.05 screen-seconds before, .15 now; last big puff gone after .9 s instead of 2.3. Picture: `images/feedback/push/enemies_big/blast_before_after.jpg`.
+- **Blast, more weight without more smoke:** 14 lumps, 8 of them big (.42 to .66 m), and a burn mark with specks of soot on the ground (`LEANM`, 4 flat meshes in a pool, 4 s, fades). No more until Colin has felt it.
+
+### Dec 24: his snowman in motion (`SNOW.move`, `SNOW.stride` in `04d_snowman.js`; strip: `images/feedback/push/enemies_big/his_snowman_moves.jpg`)
+- **Feet:** his clips cover .8 m/s (walk) and 1.33 m/s (run) at normal pace, measured from the foot bones; the clip now runs as fast as he moves. Before, a run at 2.6 m/s played at .74 speed, so his feet covered 1 m/s and slid. Now a planted foot stays within 2 to 5 cm. He stands still for a throw, a punch, a hit and the roar.
+- **Hit:** the reaction never played under 32 frames a second (it waited for a value that had already dropped), so never on Colin's phone. Any new hit starts it now, and it breaks off a punch he has begun. `hitback` is out: that clip is a full fall on his back.
+- **Punch and swipe:** Santa was pushed at the start of the swing; now when the fist arrives (.26 s and .41 s later), and only if he is still there, so he can step away.
+- **Throw:** one throw, a white snowball in his hand until the arm is out. Before: a pick-up at 4 times speed, then a hold with the arm already forward. The purple plasma sparks and plasma sound of the old robot are gone from his throw and punch.
+- **Fall:** starts without the .6 s of standing, burst after 1.9 s (was 5.1), white lumps. Moves blend in and out instead of jumping.
+- The far stand-in (over 24 m) waddles, see below. `04e_newsnow` would need `snowStrike` if it ever came back.
+
+### Dec 24: what depends on the frame rate (same scripted fight at 60, 30, 15 and 8 fps, headless; not a phone)
+| 10 s of | 60 | 30 | 15 |
+|---|---|---|---|
+| his snowman's reactions under steady Gatling fire, before | 30 | **1** | 1 |
+| the same, now (hits are counted, `G.hurtN`) | 30 | 30 | 22 |
+| uzi shots (no reload) | 120 | **100** | 75 |
+| Gatling shots (no reload) | 285 | 300 | **150** |
+| melee swings, up / side (a flick every .7 s) | 15 / 13 | 14 / 13 | 12 / 10 |
+
+- Same at 60 and 30: run, dodge (5.8 to 5.9 m), jump (2.3 / 2.2 m), a thrown jug's fuse, reload and the perfect tap, his punches, balls and their sounds, the driller's three drills, the fort's smash.
+- **Guns fire at most once a frame and forget the rest** (`P.fireCd = GN.cd`, `10_update.js`), so a gun's real pace is its number rounded up to whole frames. Weapons' owner.
+- **Under 20 fps everything runs slow:** a frame counts for .05 s at most (`10_update.js`, main loop): 75 % speed at 15 fps, 40 % at 8. Not my file.
+- Not tested: two players, the combo counter (my script read nothing), flick down (nothing swung at any frame rate).
+- **The far stand-in is him now** (`models/enemies/snowman_far.glb`, 111 KB, 1.1k triangles, made by `tools/snowman_far.mjs`): before, past 24 m, a blue-grey three-ball snowman with a black top hat stood in for him and visibly turned into him. Now his own body at the most upright moment of his walk; every triangle points at one spot of his picture with the right colour, and the material is a twin of his with the same light. Until it has loaded he stays himself.
+- **The far stand-in waddles** (`snowWaddle`, `SNOW.wad`): one tip from foot to foot per .5 m (walk) to .95 m (run), a lift so that the low foot stays on the snow, a small turn, a lean at a run; by the ground covered. No extra mesh, no extra draw.
+
+# HANDOVER, Dec 24 (Colin paused the game; last code: build 394)
+
+**Where things are**
+- His snowman, body, moves, far stand-in, how many come: `src/04d_snowman.js` (`SNOW`, `SNOWCREW` at the end). Brain, shove, flinch: `src/04_enemies.js`, `src/05_props.js`.
+- Lean blast, burn mark, snow lumps: `src/03_fx.js` (`LEANB`, `LEANM`, `snowLump`). Driller, toys, fort: `src/12p_pieces.js`, `12pc_toys.js`, `12pf_fort.js`.
+- The Torn One: `pieces/enemies_big/torn_one/`, showroom only. The five and their stories: `who_ruins_christmas.md`.
+- `tools/snowman_light.mjs`, `tools/snowman_far.mjs` make his two light files. His original `snowman.glb` is untouched. `tools/fps_check.txt`: the frame-rate script.
+
+**What depends on the frame rate**
+Measured (table above):
+1. Guns: at most one shot a frame, and the time left over is thrown away: `P.fireCd = GN.cd` (`10_update.js`, the shot in `update`). Uzi 12 shots a second at 60, 10 at 30. Gatling 30 at 30 fps, 15 to 20 below 20. A cure to try: carry the rest over (`P.fireCd = Math.max(P.fireCd, -dt) + GN.cd`) and allow two rounds in one frame. It makes some guns faster than Colin knows them, so he has to feel it.
+2. Under 20 fps the game runs slow: `Math.min(.05, ...)` in the main loop (`10_update.js`).
+3. Jump height 2.3 m at 60, 2.2 at 30, 2.1 at 15.
+Found by reading only, not measured:
+4. Smoothing without time in it: `05g_loot.js` (two `.lerp(..., .2)` near line 1040), `05q_sleighride.js` line 48 and `10_update.js` line 414 (`.lerp(..., .35)`), `02b_voxel.js` lines 284 and 285, `03b_warp.js` line 303 (`beat *= .9`).
+5. About a hundred `if (Math.random() < n)` per frame, nearly all sparks and smoke: twice as many at 60 as at 30.
+6. `05z_blades.js` line 350: a window one and a half frames wide.
+Fixed: the snowman's reaction to a hit (steady fire at 30 fps gave 1 in ten seconds, now 30).
+
+**Open**
+- **Enemy health bars:** close to the camera one grows over a third of the screen. Wanted: 60 px wide at most, only after a hit, gone after 2 s. Not started.
+- **Violet lumps:** while Santa sat in the parked sleigh with snowmen near, a big dark violet jagged shape stood behind his head and lumps hung round the sleigh (`images/feedback/push/round/problems.jpg`, right). Suspect: `snowLump`. Not traced. Wanted: lighter, smaller or shorter when he is the one hit.
+- His snowman's far shader is built the first time one stands past 24 m; whether that costs a stutter was not measured.
+- Nothing of this was checked on a phone, or with two players.
+- The Torn One: the last metre of ribbon wider, gold-edged, with a bell or tag; more light on eyes and mouth; a rustle of paper as warning (a real CC0 recording, not found yet). Then live as `src/12pi_torn.js`, built like `12pf_fort.js`; HANDS ON's `pieces/handson/_lib/hold_an_end.patch` lets Santa take the ribbon's end.
+- Light Eater, Old Soot, Big Roller, Carol Coats: on paper only.
+- The Carol Coats' song: Coventry Carol, U.S. Army Band "Pershing's Own" chorus, about 2010, 3:08. Work of the U.S. government, public domain (17 USC 105). https://commons.wikimedia.org/wiki/File:U.S._Army_Band_-_Coventry_Carol.ogg . Not downloaded (the site said "too many requests"); credit it in `audio/CREDITS.txt` when it is.
+
+**Tried and dropped:** the plain three-ball snowman (`04e_newsnow.js`, not loaded); his clip `hitback` (a full fall on his back); the far stand-in with his picture stretched over it (it broke into shards) and frozen in his idle pose (too deep a crouch).
+
+**First, if it goes on:** the health bars and the violet lumps, both small and both in his face. Then let Colin feel the snowman's punch and fall on his phone before any new enemy.

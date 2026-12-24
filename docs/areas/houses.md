@@ -108,3 +108,13 @@ Off in the normal game; add `?homes=1` to the address. Ten bungalows stand on th
 - Cost with / without the switch (draws, thousand triangles): spawn 157, 183 / 167, 177; middle 127, 127 / 157, 151; far straight 105, 91 / 134, 119; back 132, 128 / 166, 128.
 - NOT checked: a phone, frame rate, the PAINTED look, bots inside them.
 - FOUND, live game, not changed: the old-city lots are still built round the spawn at -100, 0 (ginger -118, -20; red -100, -61; `house_gc` with yard -84, -19).
+- The ten lots come from LAYOUT's `suburb.js` (`taken`, build 380); `take()` only gives them colours, sides and spots.
+
+### HANDOVER (Dec 24, the game is paused; read `docs/VISION.md` first)
+Done: the bungalow (whole, breaking, far coat) and the street behind `?homes=1`; the normal game doesn't use them. Picture: `images/feedback/push/houses/homes_street.jpg`.
+Open, in the order I would do it:
+1. Colin walks the street with `?homes=1` on his phone: are these the homes he means, does it run smoothly?
+2. The old-city houses at the live spawn (see FOUND above): decide, then empty `NHS.lots` and `FRXSTREET.lots` for HOMEW, as `12pdh_homes.js` does with the switch on.
+3. LAYOUT's wishes, not done: grey blue as a wall colour instead of green, and one string of small warm-white lights instead of the coloured bulbs. (LAYOUT: Colin hasn't said yes to that painting yet.)
+4. Triangles of each near house (6,118 on a phone within 8 m, 5,141 to 15 m; all ten far off 4,560 together).
+5. The lots in the bends still hold LAYOUT's own houses: 12n only knows quarter turns.

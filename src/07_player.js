@@ -1670,7 +1670,7 @@ function loadChar1(def, srcRec) {
     { const an = Math.min(8, renderer.capabilities.getMaxAnisotropy()); gltf.scene.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) for (const k of ['map', 'emissiveMap', 'normalMap']) if (m[k]) { m[k].anisotropy = an; m[k].needsUpdate = true; } }); } // (build 629) the heroes' maps ANISOTROPIC (was 1: a 3/4 view smeared the texture detail)
     if (CHARS_ALL.some(c => c.clipsFrom === def.id)) { rec.rawAnims = gltf.animations; rec.srcScene = skClone(gltf.scene); } // (build 628) her untouched clips + a rest-pose copy of her rig: what a borrowing hero retargets from
     rec.scene.traverse(o => {
-      if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; o.userData.shKeep = 1; }
+      if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; o.userData.shKeep = 1; try { heroOneSide(o, def); } catch (e) { console.warn('[one side]', e); } }
       if (o.isBone && /RightShoulder$/.test(o.name)) rec.shoulderR = o;
       if (o.isBone && /Spine2$/.test(o.name)) rec.spine2 = o;
       if (o.isBone && /Spine$/.test(o.name)) rec.spine = o;
@@ -2008,4 +2008,26 @@ function stageBgTick() { if (!STAGEBG.on) return;
   if (sa > ia) { const k = ia / sa; T.repeat.set(1, k); T.offset.set(0, (1 - k) * .5); } else { const k = sa / ia; T.repeat.set(k, 1); T.offset.set((1 - k) * .5, 0); } }
 function updateStage(dt) { stageT += dt; for (const f of stageAnim) f(stageT); stageBgTick(); }
 stage.add(launcher); // the launcher starts on the stage with him
-
+/* ONE-SIDED HEROES (Dec 24, speed): their files say 'two-sided', so the inside of the body was worked out pixel by pixel at his full sharpness: 12 % of the whole frame. The body is
+   drawn from outside only now. Where the skin is OPEN (scarf ends, leaves, a hem: an edge with one triangle on it) the triangles within HONES.rings of that edge get a turned-round copy,
+   so nothing you can look behind goes missing. Only heroes looked at from ten sides are on the list (Santa, the red elf: at most .13 % of him differs). Not the brown elf: the lining of her
+   cape went missing. A NEW hero file: check it, then add it. santa.oneside=0 = the old way */
+const HONES = { on: (() => { try { return localStorage.getItem('santa.oneside') !== '0'; } catch (e) { return true; } })(), rings: 2, grid: 2e4, n: [],
+  ok: { santa: 10690, elf_red: 10072 } };   /* hero id: triangles of the file that was looked at; another file = two-sided again until it is checked */
+function heroOneSide(o, def) { const m = o.material, g = o.geometry, I = g && g.index; if (!HONES.on || !def || !o.isSkinnedMesh || !I || Array.isArray(m) || m.side !== THREE.DoubleSide || m.transparent || Object.keys(g.morphAttributes || {}).length || (!g.userData.hones && I.count / 3 !== HONES.ok[def.id])) return;
+  if (!g.userData.hones) { const P = g.attributes.position, n = I.count, nv = P.count, id = new Uint32Array(nv), W = new Map(), q = v => Math.round(v * HONES.grid) + 65536;
+    for (let i = 0; i < nv; i++) { const k = (q(P.getX(i)) * 131072 + q(P.getY(i))) + '_' + q(P.getZ(i)); let w = W.get(k); if (w === undefined) W.set(k, w = i); id[i] = w; }
+    const E = new Map(), near = new Uint8Array(nv), fl = new Uint8Array(n / 3);
+    for (let i = 0; i < n; i += 3) for (let k = 0; k < 3; k++) { const a = id[I.getX(i + k)], b = id[I.getX(i + (k + 1) % 3)]; if (a === b) continue; const e = a < b ? a * nv + b : b * nv + a; E.set(e, (E.get(e) || 0) + 1); }
+    for (const [e, c] of E) if (c === 1) { near[Math.floor(e / nv)] = 1; near[e % nv] = 1; }
+    for (let r = 0; r < HONES.rings; r++) { const add = []; for (let t = 0; t < n / 3; t++) { if (fl[t]) continue; const a = id[I.getX(t * 3)], b = id[I.getX(t * 3 + 1)], c = id[I.getX(t * 3 + 2)]; if (near[a] || near[b] || near[c]) { fl[t] = 1; add.push(a, b, c); } } for (const v of add) near[v] = 1; }
+    const to = new Map(), src = [], ix = Array.from(I.array); for (let t = 0; t < n / 3; t++) if (fl[t]) for (const k of [0, 2, 1]) { const v = I.getX(t * 3 + k); let w = to.get(v); if (w === undefined) { to.set(v, w = nv + src.length); src.push(v); } ix.push(w); }
+    const all = nv + src.length;
+    for (const name of Object.keys(g.attributes)) { const A = g.attributes[name], z = A.itemSize, il = A.isInterleavedBufferAttribute, T = il ? A.data.array.constructor : A.array.constructor, out = new T(all * z), sg = name === 'normal' ? -1 : 1;
+      const raw = (i, k) => il ? A.data.array[i * A.data.stride + A.offset + k] : A.array[i * z + k];
+      for (let i = 0; i < nv; i++) for (let k = 0; k < z; k++) out[i * z + k] = raw(i, k);
+      for (let i = 0; i < src.length; i++) for (let k = 0; k < z; k++) out[(nv + i) * z + k] = raw(src[i], k) * (name === 'tangent' && k === 3 ? 1 : sg);
+      g.setAttribute(name, new THREE.BufferAttribute(out, z, A.normalized)); }
+    g.setIndex(new THREE.BufferAttribute(all > 65535 ? new Uint32Array(ix) : new Uint16Array(ix), 1)); g.userData.hones = 1; HONES.n.push([o.name, n / 3, (ix.length - n) / 3]); }
+  m.side = THREE.FrontSide; m.shadowSide = THREE.DoubleSide; m.needsUpdate = true; }
+setTimeout(() => { if (window.JAX) window.JAX.HONES = HONES; }, 0);
