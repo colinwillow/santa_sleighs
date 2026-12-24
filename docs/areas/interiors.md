@@ -52,6 +52,19 @@ He hops on the lip, drops in to the belly and sticks, flaps his arms, POP. The s
 - **Putting it out**: SNOW DOWN pushes the snow off the lip, a small bulge runs down, hiss, steam, embers. `room.fire.douse()` / `.light()` do the same for a snowball.
 - Times: down 5.8 s (hot 6.3, `quick` 3.8 for later visits), up 3.7 s (hot 3.0).
 
+### THE CHIMNEY HOUSE, in the real game (Dec 24)
+`src/05zz_chimhouse.js` (one part; no hook in any other file: it wraps `chimPre`, `bodyCull`, `animate`, `bulletHit`, `explode`, `gbMapMarks`, `netEvent3` and `renderer.render` in place). OPTIONS > CHIMNEY HOUSE, default ON (`santa.chimhouse`); OFF removes the house, its colliders and the old gingerbread chimney. Perf panel, CHIMNEY: TAKE ME TO THE ROOF. Debug: `JAX.chh`.
+- **The house**: `_lib/cottage.js`, unbreakable, built into the stack's own two draws (29k triangles + 26k ink with the stack). It takes the first free lot of `CHHT.lots`, else the nearest free one; the door faces the start; on every phone the same lot. Bulbs, warm windows, smoke, a gold star on the map (green once delivered). The way up: three big presents on the right side (.95, 1.75, 2.45 m), then the roof.
+- **The room** stands 480 m over the house and is built when somebody is within 46 m, in eight slices of 5 to 180 ms (headless). 119k triangles, one toon draw and one ink draw. Inside, `chhDraw` hides every street object around the render, the far plane is 60 m, the street's sun and sky are at 30 %, and the picture's exposure x .87 and colour x .84 (the game's TOON + CRT filter turned the warm room red).
+- **Button** (small glass disc, right side; key H): DOWN, FILL (the stockings), UP, OUT.
+- **The squeeze**: he drops in, sticks for 1.9 s, looks about and heaves three times, each harder; his cheeks puff out (`ride.cheeks` 0..1, the game scales the head bone, `CHHT.cheek`), the camera moves in; on landing a ring of soot rolls out over the floor.
+- **Somebody at home** (living room, `WAKE`): too loud = the tin mouse in the dog's basket goes off, light comes on under the front door, eight steps come along behind the front wall (dust falls, the furniture there shakes), two feet stand in the light, the handle rattles, and after 10 s the door opens (`seen`). `room.left` = seconds until then; events `ring, step, rattle, seen`. The game's meter counts down OUT! 9, 8 ...
+- **Reward** when he leaves with full stockings (once per game): nobody woke 40 cookies, out in time 12, seen 0 (`CHHT.cookies`).
+- **Safe**: no damage from the hop until he is out again; bullets, blows and blasts smash the furniture and wake the house; a broken chair stops blocking.
+- **Helpers** go down after him one by one and leave with him; their landings make no noise.
+- **Online**: `chh` on the pose stream; the others play the same trip. Stockings filled and house awake are shared, broken furniture is not.
+- **Numbers** in `CHHT` (lots, reach, exposure, light on him, helpers' delay) and `CHHS` (event -> recorded sounds).
+
 ### THE CHIMNEY, for the game
 `const c = await make({ quality, time })` from `pieces/interiors/chimney/index.js`, once, while the player is still on the street: building the room takes part of a second.
 1. **Place it.** `c.stack` is a group whose 0, 0, 0 is the middle of the flue on the roof line: put it on any house, any turn. Pass `ctx.roofY = x => height` for your own roof (then no roof patch is built; x = 1.72 is where he stands). `c.room.root` may be anywhere the city can't be seen, at full size, visible only while a trip or a visitor needs it. Same scene, so there is no loading.
