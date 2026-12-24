@@ -24,6 +24,8 @@ async function materialsFor(set) {
   return mats.get(key);
 }
 
+// making something big while he plays: PAUSE.on = async () => { wait for the next frame when this one has had enough }. null = all at once
+export const PAUSE = { on: null };
 class Parts {
   constructor() { this.list = new Map(); this.solids = []; this.lights = []; this.spots = {}; this.puts = []; }
   // a part that can move: its own origin (the hinge) at `at`, in the axes of `parent`
@@ -58,7 +60,7 @@ async function plan(set, id, opt) {
   for (const p of P.list.values()) { const g = parts[p.name] = new T.Group(); g.name = p.name; g.position.set(...p.at); g.rotation.set(...p.rot, 'YXZ'); g.userData = { mat: p.mat, hp: p.hp }; }
   for (const p of P.list.values()) (p.parent ? parts[p.parent] : root).add(parts[p.name]); for (const k in acts) acts[k].move?.(0, parts, 0); root.updateMatrixWorld(true);
   for (const q of P.puts) {
-    const K = await plan(q.what, null, q.opt), h = q.parent ? parts[q.parent] : root; K.root.position.set(...q.at); K.root.rotation.set(...q.rot, 'YXZ'); K.root.scale.setScalar(q.s); h.add(K.root); K.root.updateMatrixWorld(true); const m = K.root.matrixWorld, v = new T.Vector3(), yaw = Math.atan2(m.elements[8], m.elements[0]), at = a => v.set(...a).applyMatrix4(m).toArray();
+    if (PAUSE.on) await PAUSE.on(); const K = await plan(q.what, null, q.opt), h = q.parent ? parts[q.parent] : root; K.root.position.set(...q.at); K.root.rotation.set(...q.rot, 'YXZ'); K.root.scale.setScalar(q.s); h.add(K.root); K.root.updateMatrixWorld(true); const m = K.root.matrixWorld, v = new T.Vector3(), yaw = Math.atan2(m.elements[8], m.elements[0]), at = a => v.set(...a).applyMatrix4(m).toArray();
     for (const n in K.P.spots) { const s = K.P.spots[n]; P.spots[q.name + '.' + n] = { at: at(s.at), rot: [s.rot[0], s.rot[1] + yaw, s.rot[2]] }; } for (const l of K.P.lights) { l.at = at(l.at); l.reach *= q.s; P.lights.push(l); }
     for (const s of K.P.solids) { const round = s.r != null, c = at([round ? s.x : (s.x0 + s.x1) / 2, 0, round ? s.z : (s.z0 + s.z1) / 2]), o = { y0: c[1] + s.y0 * q.s, y1: c[1] + s.y1 * q.s, n: s.n || K.item.id, bump: s.bump && q.name + '.' + s.bump, then: s.then && q.name + '.' + s.then, g: s.g || (s.part && K.parts[s.part]) }; P.solids.push(round ? { ...o, x: c[0], z: c[2], r: s.r * q.s } : { ...o, x: c[0], z: c[2], hx: (s.hx ?? Math.abs(s.x1 - s.x0) / 2) * q.s, hz: (s.hz ?? Math.abs(s.z1 - s.z0) / 2) * q.s, yaw: yaw + (s.yaw || 0) }); }
     if (q.still && !Object.keys(K.kids).length && (!K.set.plates || K.set === set)) { const to = q.parent || P.list.keys().next().value, inv = parts[to].matrixWorld.clone().invert(); for (const p of K.P.list.values()) pour(P.list.get(to).B, p.B, inv.clone().multiply(K.parts[p.name].matrixWorld)); h.remove(K.root); continue; }
@@ -68,7 +70,7 @@ async function plan(set, id, opt) {
 }
 async function mesh(D, all) {
   const M = await materialsFor(D.set); let tris = 0, draws = 0;
-  for (const p of D.P.list.values()) { const c = p.B.count(); tris += c.solid + c.free + c.cut + c.hull + c.lines * .5; const ms = p.B.meshes(M).filter(m => m.geometry.attributes.position.count); draws += ms.length; all.push(...ms); if (ms.length) D.parts[p.name].add(...ms); }
+  for (const p of D.P.list.values()) { if (PAUSE.on) await PAUSE.on(); const c = p.B.count(); tris += c.solid + c.free + c.cut + c.hull + c.lines * .5; const ms = p.B.meshes(M).filter(m => m.geometry.attributes.position.count); draws += ms.length; all.push(...ms); if (ms.length) D.parts[p.name].add(...ms); }
   for (const k in D.kids) { const c = await mesh(D.kids[k], all); tris += c.tris; draws += c.draws; } return { tris, draws };
 }
 

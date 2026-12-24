@@ -17,7 +17,7 @@ for (const a of R.listAnimations()) for (const c of a.listChannels()) { const n 
   const O = new Float32Array(N0.length); for (let i = 0; i < id.length; i++) for (let j = 0; j < 3; j++) O[i * 3 + j] = M[id[i] * 3 + j]; Na.setArray(O); }
 // him in fewer triangles, and a still lighter copy without paint (mesh "ink") for his outline and his shadow
 { const body = R.listMeshes()[0], node = R.listNodes().find(n => n.getMesh() === body), p = body.listPrimitives()[0], q = p.clone(); for (const k of q.listSemantics()) if (/TEXCOORD|TANGENT/.test(k)) q.setAttribute(k, null); else q.setAttribute(k, q.getAttribute(k).clone()); q.setIndices(q.getIndices().clone());
-  F.weldPrimitive(q); F.simplifyPrimitive(q, { simplifier: MS, ratio: .3, error: .006 }); F.simplifyPrimitive(p, { simplifier: MS, ratio: .74, error: .003 }); console.log('triangles', p.getIndices().getCount() / 3, q.getIndices().getCount() / 3);
+  F.weldPrimitive(q); const n = p.getIndices().getCount() / 3; F.simplifyPrimitive(q, { simplifier: MS, ratio: Math.min(1, 3200 / n), error: .006 }); if (n > 7900) F.simplifyPrimitive(p, { simplifier: MS, ratio: 7900 / n, error: .003 }); console.log('triangles', p.getIndices().getCount() / 3, q.getIndices().getCount() / 3);
   body.setName('body'); node.getParentNode()?.addChild(doc.createNode('ink').setMesh(doc.createMesh('ink').addPrimitive(q)).setSkin(node.getSkin())); }
 for (const t of R.listTextures()) { writeFileSync(texF, await sharp(t.getImage()).png().toBuffer()); t.dispose(); }
 for (const e of R.listExtensionsUsed()) if (/draco|webp/i.test(e.extensionName)) e.dispose();

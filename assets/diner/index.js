@@ -8,6 +8,8 @@ import { far } from './far.js';
 import { roadsign } from './roadsign.js';
 import * as O from './lot.js';
 import * as G from './pumps.js';
+import * as Y from './ground.js';
+import { wash } from './wash.js';
 // the first step makes the neon, before the kit pours everything together
 const rest = G => ({ ...G, ready(A) { G.step(0, 0, A.parts, A.state, A.lights); G.ready?.(A); } });
 // one thing alone; lift = how high it hangs over the floor in the inventory (0 = it stands)
@@ -40,5 +42,7 @@ export default {
     { id: 'pumps', name: 'Two old pumps, gas and milk', tags: ['light', 'use', 'milk'], size: [3.1, 2.3, 1.2], build: O.solo(G.pumps) }, { id: 'pump_gas', name: 'Old pump, gas', tags: ['light', 'use'], size: [.9, 2.2, .6], build: O.solo(G.pumpAlone({ word: 'GAS' })) }, { id: 'pump_milk', name: 'Old pump, milk', tags: ['light', 'use', 'milk'], size: [.9, 2.2, .6], build: O.solo(G.pumpAlone({ word: 'MILK', c: 0x3f6e66, v: 24 })) },
     { id: 'icebox', name: 'Ice box, somebody in it', tags: ['opens', 'search'], size: [1.9, 2, .9], build: O.solo(G.icebox) }, { id: 'tires', name: 'Stack of tires', tags: ['kick', 'hide'], size: [1.1, 1, .8], build: O.solo(G.tires) }, { id: 'cigarettes', name: 'Cigarette machine', tags: ['coins', 'light'], size: [.95, 1.65, .5], build: O.solo(G.cigs) }, { id: 'bench_news', name: 'Bench, snowed-in newspaper', tags: ['seat', 'read'], size: [1.9, .95, .7], build: G.bench }, { id: 'phone', name: 'Phone booth that knows you', tags: ['light', 'opens', 'rings'], size: [1, 2.4, 1], build: G.phone },
     { id: 'lot_far', name: 'Diner and its lot, far away', tags: ['building', 'far', 'light'], size: [26, 7, 22], build: O.lotFar },
+    { id: 'ground', name: 'Ground of the lot', tags: ['ground'], size: [30, 6, 30], build: Y.ground }, { id: 'arrow', name: 'Neon arrow, fallen off', tags: ['light', 'sparks'], size: [2, .5, 1.2], build: O.solo(Y.arrowDown) }, { id: 'skates', name: 'Roller skates of the carhop', tags: ['small', 'rolls'], size: [.9, .4, .5], build: O.solo(Y.skates) }, { id: 'trash', name: 'Trash corner, lived in', tags: ['search', 'eyes'], size: [3.8, 1.6, 2], build: Y.trash },
+    { id: 'wash', name: 'Car wash, frozen', tags: ['building', 'walk through', 'light'], size: [4.2, 4, 6.6], build: wash },
   ],
 };

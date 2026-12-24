@@ -7,13 +7,13 @@ export function hall(P, opt) {
   // coloured glass right behind the frame; it keeps its picture when the lamps are out
   const gl = o => ({ w: .85, h: 1.9, y: 1.25, arch: true, bars: [1, 1], curtains: false, deep: .1, wide: .02, ...o, inside: (B, on) => { const a = o.x - (o.w || .85) / 2, b = o.x + (o.w || .85) / 2, y = o.y || 1.25, t = y + (o.h || 1.9); B.quad([a, y, -TH - .03], [b, y, -TH - .03], [b, t, -TH - .03], [a, t, -TH - .03], { pl: PLATE.glass, c: on ? 0xffffff : 0x5f7a70, e: on ? 1 : 0, ink: 0 }); } });
   const wins = (B, l) => { if (!far) return; for (const o of l) { const w = .85, h = 1.9, y = 1.25; B.quad([o.x - w / 2, y, .02], [o.x + w / 2, y, .02], [o.x + w / 2, y + h, .02], [o.x - w / 2, y + h, .02], { pl: PLATE.glass, c: 0xffffff, e: H.lit ? 1 : 0, ink: .03 }); } }, fw = [{ x: -1.85 }, { x: 1.85 }], sw = [{ x: -2.1 }, { x: -.1 }, { x: 1.9 }];
-  H.wall('front', 0, z1, 0, x1 - x0, fl, ye, far ? [] : fw.map(gl), { gable: yp }); H.at(0, z1, 0, () => wins(B, fw));
+  H.wall('front', 0, z1, 0, x1 - x0, fl, ye, far ? [] : fw.map(gl), { gable: yp, thin: 1 }); H.at(0, z1, 0, () => wins(B, fw));
   for (const [n, x, r] of [['left', x0, -1], ['right', x1, 1]]) { H.wall(n, x, zm, r * Math.PI / 2, D - 2 * TH, fl, ye, far ? [] : sw.map(gl)); H.at(x, zm, r * Math.PI / 2, () => { wins(B, sw); for (const u of [-3.1, -1.1, .9, 2.9]) { B.box(u - .14, u + .14, 0, 2.4, 0, .34, { ...H.conc, t: 'planks', ink: far ? .02 : .013 }); B.prism([[u - .16, 2.4], [u + .16, 2.4], [u + .16, 2.46], [u - .16, 2.46]], 0, .36, { ...H.tr, ink: far ? 0 : .011 }); if (!far && H.sn > .1) B.cap([u - .15, 2.45, .19], [u + .15, 2.45, .19], .3, .1 * H.sn, { step: .32, drip: .7 }); } H.stain(B, -2.6, 3.3, .5, .06); H.crack(B, .4, 3.3, .8); H.scar(B, 1.0, .9, .2); }); }
   H.wall('back', 0, z0, Math.PI, x1 - x0, fl, ye, [{ kind: 'door', name: 'backdoor', x: 1.5, y: fl, w: 1, h: 2.1 }, { x: -.8, y: 1.5, w: 1.2, h: 1.2, room: 'pots' }], { gable: yp });
   for (const x of [x0, x1]) for (const z of [z0, z1]) H.post(x, z, fl, ye);
   H.roof('main', { x0, x1, z0, z1, ye, yp, ov: .4, oz: .3 });
   // tower: two-leaf door, clock, open bell room, crooked cap
-  const T2 = 2 * tw, dk = { skin: { c: H.o.wall, t: 'siding', off: .1 } };
+  const T2 = 2 * tw, dk = { thin: 1, skin: { c: H.o.wall, t: 'siding', off: .1 } };
   H.wall('tfront', 0, tz1, 0, T2, fl, yb, [{ kind: 'door', x: -.36, y: fl, w: .72, h: 2.15, frame: .1, angle: 1.7, room: false }, { kind: 'door', name: 'door2', x: .36, y: fl, w: .72, h: 2.15, hinge: 'R', frame: .1, angle: 1.7, room: false }], dk); H.wall('tleft', -tw, tm, -Math.PI / 2, tz1 - tz0 - 2 * TH, fl, yb, [], dk); H.wall('tright', tw, tm, Math.PI / 2, tz1 - tz0 - 2 * TH, fl, yb, [], dk); H.wall('tback', 0, tz0, Math.PI, T2, 5.2, yb, [], dk);
   for (const x of [-tw, tw]) { H.post(x, tz1, fl, yb); H.post(x, tz0, 4.6, yb); }
   if (!H.o.inside) { P.box(-tw, tw, fl, 3, tz1 - 1.7, tz1 - 1.45); for (const s of [-1, 1]) P.box(s < 0 ? -tw : .74, s < 0 ? -.74 : tw, fl, 3, tz1 - 1.5, tz1 - TH); }
