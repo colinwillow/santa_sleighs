@@ -608,7 +608,7 @@ function comboKill(p) { COMBO.n = COMBO.t > 0 ? COMBO.n + 1 : 1; COMBO.t = COMBO
 function comboWarp(p, k) { if (!COMBO.warp) return; _lootA.copy(p).project(camera); if (_lootA.z > 1 || Math.abs(_lootA.x) > 1.2 || Math.abs(_lootA.y) > 1.2) return;
   const W = KL.warp; if (W.z > k * .6 && W.w < .25) return; W.set((_lootA.x + 1) / 2, (_lootA.y + 1) / 2, Math.min(1.2, k), 0); }
 function comboTick(dt) { if (COMBO.t > 0) { COMBO.t -= dt; if (COMBO.t <= 0) { COMBO.n = 0; } }
-  const show = COMBO.n >= 2 && !selecting && !CMBX.on; /* (09d) the HIT combo replaces this readout */ if (comboEl.style.display !== (show ? '' : 'none')) comboEl.style.display = show ? '' : 'none';
+  const show = false; /* (09d) the HIT combo replaces this readout */ if (comboEl.style.display !== (show ? '' : 'none')) comboEl.style.display = show ? '' : 'none';
   if (show) comboBar.style.width = (100 * COMBO.t / COMBO.win).toFixed(1) + '%';
   const W = KL.warp; if (W.z > 0) { W.w += dt * .75; W.z *= Math.exp(-3.2 * dt); if (W.z < .003 || !COMBO.warp) W.z = 0; }
   const fl = .55 + .25 * Math.sin(clock * 37) + .2 * Math.sin(clock * 23); BLOOK.fire.opacity = .45 + .35 * fl; }

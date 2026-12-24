@@ -11,7 +11,7 @@
 //  * The bots' HP BAR sits above the name, thin, and drops with a trailing white DAMAGE CHUNK that catches up a beat later.
 // Perf panel: HIT MARKER ON / OFF, DMG NUMBERS ON / OFF (remembered).
 const HFX = { marker: true, nums: true, tick: 0, list: [], pool: [], max: 12, rise: 1.1, life: .8, merge: .3 };
-try { HFX.marker = localStorage.getItem('santa.hitmark') !== '0'; HFX.nums = localStorage.getItem('santa.dmgnum') !== '0'; } catch (e) {}
+try { HFX.marker = localStorage.getItem('santa.hitmark') !== '0'; HFX.nums = localStorage.getItem('santa.dmgnum2') === '1'; } catch (e) {}
 const hfxLayer = document.createElement('div'); hfxLayer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden'; document.body.appendChild(hfxLayer);
 const hfxMark = document.createElement('div'); hfxMark.style.cssText = 'position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;opacity:0;will-change:transform,opacity';
 for (const r of [45, 135, 225, 315]) { const b = document.createElement('div'); b.style.cssText = `position:absolute;left:12px;top:0;width:2.5px;height:8px;border-radius:1px;background:#fff;box-shadow:0 0 3px rgba(0,0,0,.9);transform-origin:1.25px 13px;transform:rotate(${r}deg)`; hfxMark.appendChild(b); }
@@ -131,7 +131,7 @@ function pfbTick(dt) { const P = player, now = performance.now();
 
 // ---- THE PERF PANEL (last)
 { const row = document.querySelector('#perf .prow');
-  if (row) for (const [k, key, name] of [['marker', 'santa.hitmark', 'HIT MARKER'], ['nums', 'santa.dmgnum', 'DMG NUMBERS']]) { const b = document.createElement('button'); const lbl = () => b.textContent = name + ' ' + (HFX[k] ? 'ON' : 'OFF'); lbl(); row.appendChild(b);
+  if (row) for (const [k, key, name] of [['marker', 'santa.hitmark', 'HIT MARKER'], ['nums', 'santa.dmgnum2', 'DMG NUMBERS']]) { const b = document.createElement('button'); const lbl = () => b.textContent = name + ' ' + (HFX[k] ? 'ON' : 'OFF'); lbl(); row.appendChild(b);
     b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); HFX[k] = !HFX[k]; try { localStorage.setItem(key, HFX[k] ? '1' : '0'); } catch (er) {} lbl(); }); } }
 if (window.JAX) Object.assign(window.JAX, { HFX, onHit });
 // ---------------------------------------------------------------- HERO ARMOR (Colin, Dec 6: "hard to tell if you're even hitting them... uneventful, not nearly as fun as
