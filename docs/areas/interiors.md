@@ -60,6 +60,12 @@ He hops on the lip, drops in to the belly and sticks, flaps his arms, POP. The s
 - **The squeeze**: he drops in, sticks for 1.9 s, looks about and heaves three times, each harder; his cheeks puff out (`ride.cheeks` 0..1, the game scales the head bone, `CHHT.cheek`), the camera moves in (his hi-res picture is not cropped during a trip: `heroBoxCalc`); on landing a ring of soot rolls out over the floor.
 - **Somebody at home** (living room, `WAKE`): too loud = the tin mouse in the dog's basket goes off, light comes on under the front door, eight steps come along behind the front wall (dust falls, the furniture there shakes), two feet stand in the light, the handle rattles, and after 10 s the door opens (`seen`). `room.left` = seconds until then; events `ring, step, rattle, seen`. The game's meter counts down OUT! 9, 8 ...
 - **Reward** when he leaves with full stockings (once per game): nobody woke 40 cookies, out in time 12, seen 0 (`CHHT.cookies`).
+- **THE NAUGHTY TWIN** (`_lib/naughty.js`, numbers in `NAUGHTY`; the game's side `chhTwin, chhUse, chhMode, chhFoes, chhHurt`, `CHHT.bad`): a second cottage 24 to 76 m from the start, the same house with green light in the windows (`cottage(P, { bad: true })`). It SHARES the one living room (`ctx.share`): no second room, no new pictures. `room.naughty(true)` = green fire and lamps, everything back in place, 7 (LOW 5) of the presents and the tree wake up. Showroom: button NAUGHTY on int-living.
+  - Presents: look like presents until he comes within 3.4 m (or it gets loud), then peek, hop after him (three at a time), crouch wide open .5 s, leap 2.3 m and bite (1). 3 hits kill one.
+  - Tree: wakes after three presents, on coal, or when shot. Near: leans back .95 s over a green strip, falls on it (2, flung aside), lies dizzy 1.35 s and takes double. Far: three baubles, each with a ring where it lands (1). 34 hits.
+  - The button says COAL instead of FILL. On leaving, once per game: coal 20, tree 40, 2 per present. In again after a win = a new fight, no cookies.
+  - Each enemy has a stand-in in `golems` (`G.chh`), so aim assist, bullets, blows and blasts work. Online every phone fights its own copies (not synced); players in the other house's room do not see each other.
+  - The room is tidied when he goes into the other house: broken furniture is whole again.
 - **Safe**: no damage from the hop until he is out again; bullets, blows and blasts smash the furniture and wake the house; a broken chair stops blocking.
 - **Helpers** go down after him one by one and leave with him; their landings make no noise.
 - **Online**: `chh` on the pose stream; the others play the same trip. Stockings filled and house awake are shared, broken furniture is not.
@@ -89,3 +95,16 @@ Not picked yet: see `audio/CREDITS.txt`; the old room uses `rs_squeak` and `imp_
 
 ## Next
 The cellar, the shop window.
+
+## THE LIGHT GRAPPLE (Dec 24, live + showroom `int-grapple`)
+Colin: "a grappling hook where the line is Christmas lights". The thing: `pieces/interiors/_lib/grapple.js` (gun, hook, up to 4 strings; no textures of its own, 3 to 4 draws). The game: `src/05zzb_grapple.js` (table `GRPT`).
+- INPUT: no button. A small glass star hangs over the roof edge he could reach; tap it (T on a keyboard). Jump lets go in mid-air, his speed stays.
+- The finder feels the ground outwards along seven bearings, one a frame (about 0.4 ms headless): first edge 2.1 to 13 m up, or level with a gap between = a swing. Needs free sight and room to stand.
+- Off while he carries something (`HANDS.carrying`), rides, is down, or is indoors. The string hangs for 9 s; online the others see it (`grp` event).
+- LESSON: anything drawn in world metres from a root at 0, 0, 0 is hidden by the far cull (12f) unless its geometry carries city-sized bounds.
+- NOT there yet: allies riding the hanging string, hooking small enemies, trees and chimneys as their own targets.
+
+## THE CRACKER JUMP (Dec 24, live + showroom move CRACKER in `int-grapple`)
+`_lib/cracker.js` (two torn halves, four paper crowns, a twist of streamers, confetti), in the game a thing of THE SACK's wheel (`skAdd('cracker')`, 12q; also lies in the streets, odds 2). Numbers: `CRKT` in 05zzb_grapple.
+- With a roof edge in view (the same finder as the grapple) the leap is worked out so that he lands on it; else 6.2 m up and a little forwards. Jump, or the stick when there is no roof, gives him back his own air control.
+- The stocking glider was dropped: holding jump in the air belongs to THE SACK's bag float.

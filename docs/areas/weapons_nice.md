@@ -133,6 +133,14 @@ other players see (`niceTwin`), and draws the icon in the weapon rack (`niceIcon
 - Candy: both hands (pose_rifle), 1.18 x. Two barrels in turn, 6.7 mints a second, each a spinning peppermint that bursts into sugar. 24 in the gun.
 - `gunRow(GN)` (09w): a held-and-released shot fires a COPY of the gun's row. Compare guns through `gunRow`, never `GN === GUNS.x`. The nutcracker did that wrong until this build: on touch a released shot was a plain bullet.
 
+**Hook hammer** and **bell flail**. No new button: `src/09zzb_bells.js` (`BELLT`) shares the swipe left / right with the chainsaw. On the ground: saw, saw, and the third swing (the full turn, `katana_360h`) is the FLAIL with its chain run out; in the air a swipe is the HAMMER. `sawTool(m)` says which tool a swing is. Switch: `santa.nicebells`, default ON; it needs the chainsaw ON. Sizes: hammer 1.85 x, flail 1.7 x.
+- Where they land they ring: wave 3.4 m (hammer) / 4.6 m (flail), throws everybody in it; the hammer also blows a small hole (radius 1.5).
+- The old saber's hum and pink trail are off while the chainsaw is on.
+- Test: `BELLS=1 ONLY=shots node pieces/weapons_nice/_tools/game.mjs <out> mg`.
+
+**Cap pistol** (`cappistol/`, `src/09zzc_cappistol.js`, `CAPP`). Replaces the model of PISTOL, both DUAL pistols and the UZI (same gun with a roll of mints below, "CANDY POPPER"). Their hold, holster, bots' and friends' copies all clone what lies in the group `pistol`, so swapping its children is enough. Every shot is a mint; unfired for 1.1 s it loads by itself: a party cracker jumps out at the muzzle and the next shot does 3.2 x damage with a small burst. Only with pistol type CLASSIC. Switch: `santa.nicecap`, default ON. The burst is only on the shooter's own screen; the damage is synced as any bullet.
+- Test: `ONLY=shots node pieces/weapons_nice/_tools/game.mjs <out> pistol` (or `dual`).
+
 ## THE UNFOLD RULE (all big arsenal guns, `docs/arsenal/`)
 One rule, so every big gun feels the same in the hand and anybody can swap to any other.
 

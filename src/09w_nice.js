@@ -58,6 +58,8 @@ function niceRedress(g) { try { for (const D of drops) if (D.type === 'weapon' &
 const NICEICON = {
   organ: '<path d="M4 12l8-6 8 6v9H4z M4 12h16 M8 21v-5h8v5 M12 6V2 M20 17l7 2 M20 15h9 M20 13l9-3 M20 12l7-6"/><path d="M27 17l5 3-1.500 2-5-2z M29 13h6v3.500h-6z M28 8l6-2 1 3-6 2z M26 4l5-4 2 2.500-5 4z M38 5l3-2 M39 9h4 M38 15l4 1 M35 20l4 2"/>',
   organ2: '<path d="M4 12l8-6 8 6v9H4z M4 12h16 M8 21v-5h8v5 M12 6V2 M20 17l6 2 M20 14h7 M20 12l6-4"/><circle cx="38" cy="12" r="6"/><path d="M38 3v5 M38 16v5 M29 12h5 M42 12h5"/>',
+  cap: '<path d="M12 7h9v7h-9z M21 8h9v5h-9z M23 8l-2 5 M27 8l-2 5 M14 14l-2 7h5l2-7 M19 14q0 3 3 2.500 M30 7h7v7h-7z M37 9l5-4v11l-5-4 M33 7v7"/><circle cx="9" cy="5" r="2.500"/>',
+  pop: '<path d="M12 7h9v7h-9z M21 8h17v5H21z M24 8l-2 5 M29 8l-2 5 M34 8l-2 5 M14 14l-2 7h5l2-7 M38 7h3v7h-3"/><circle cx="27" cy="17" r="4"/><path d="M27 13v8 M23 17h8"/><circle cx="9" cy="5" r="2.500"/>',
   orn: '<path d="M4 9h16v5H4z M7 14l-2 7h5l2-7 M33 8a7 7 0 0 1 0 8"/><circle cx="26" cy="7" r="4.500"/><circle cx="26" cy="17" r="4.500"/><path d="M26 2.500v-2 M21.500 7q4.500 3 9 0 M22 16l8 2 M36 5l4-2 M37 12h5 M36 19l4 2"/>',
   candy: '<path d="M10 7h28v4H10z M10 13h28v4H10z M16 7l-3 4 M23 7l-3 4 M30 7l-3 4 M37 7l-3 4 M16 13l-3 4 M23 13l-3 4 M30 13l-3 4 M37 13l-3 4 M38 6h3v12h-3 M10 8Q4 9 5 15t-2 6"/>',
   nut: '<path d="M29 9h13v9H29z M31 9V3h9v6 M29 9h15 M33 12.500h.5 M38 12.500h.5 M31 15.500h9 M31 18l1 4h7l1-4 M29 8H12q-3 0-3 3.500t3 3.500h17 M9 9H3v6h6 M27 5.500l-3 5 3 5 M16 15l-2 6h4l1-6"/>',
