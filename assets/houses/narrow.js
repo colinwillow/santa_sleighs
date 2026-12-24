@@ -24,7 +24,7 @@ export function narrow(P, opt) {
   });
   H.at(0, z0, Math.PI, () => { H.meter(B, .9, 1.5, 3.2); H.crack(B, .6, 5.5, .9); if (!H.far) H.scar(B, -.8, 2.2, .26); });
   // the crate that fell out of the sleigh and was never picked up
-  if (!H.far) { B.push(1.72, .02, 1.0, .5, -.32, .1); const o = { c: C.wood, t: 'wood', ink: .013 }; B.box(-.42, .42, 0, .72, -.14, .14, { ...o, c: 0x6b4d30 }); for (const y of [.02, .62]) B.box(-.45, .45, y, y + .1, .13, .18, o); for (const x of [-.45, .35]) B.box(x, x + .1, .02, .72, .13, .175, o); B.push(0, .37, .155, 0, 0, .62); B.box(-.42, .42, -.045, .045, -.01, .02, o); B.pop(); if (H.sn > .1) B.cap([-.4, .71, 0], [.4, .71, 0], .3, .08 * H.sn, { drip: .7 }); B.pop(); P.box(1.35, 2.1, 0, .7, .75, 1.25); }
+  if (!H.far) { B.push(1.72, .02, 1.0, .5, -.32, .1); const o = { c: C.wood, t: 'wood', ink: .013 }; B.box(-.42, .42, 0, .72, -.14, .14, { ...o, c: 0x6b4d30 }); for (const y of [.02, .62]) B.box(-.45, .45, y, y + .1, .13, .18, o); for (const x of [-.45, .35]) B.box(x, x + .1, .02, .72, .13, .175, o); B.push(0, .37, .155, 0, 0, .62); B.box(-.42, .42, -.045, .045, -.01, .02, o); B.pop(); if (H.sn > .1) B.cap([-.4, .71, 0], [.4, .71, 0], .3, .08 * H.sn, { step: .32, drip: .7 }); B.pop(); P.box(1.35, 2.1, 0, .7, .75, 1.25); }
   H.drift(x0 - .05, x1 + .05, z0 - .05, z1 + .1, [[-.7, .95, z1, z1 + 1.3]]);
   return H.done();
 }
