@@ -18,22 +18,42 @@ How a piece from `pieces/` gets into `src/`. Two parts do it: `src/12p_pieces.js
 - **Co-op**: the owner's snapshot carries the kind as `p:<piece id>` and one state number (`pcNetOut`); the other phone makes a mirror (`pcMirror`) and plays the same state (`pcNetIn`). A mirror never thinks, but it does hurt the player of its own phone.
 - Off in versus, matches, sandbox and on planets.
 
-## A place (pattern: the Christmas market)
-One row in `PLACES`. An archway (`kit-archway`) stands on clear ground near the start; walking through it closes a veil, and you are in the place, which stands 400 m above, so the city needs no free lot.
-- It loads when the player is within 16 m of the arch, and is disposed 20 s after they are more than 40 m away.
-- `solids` become boxes in `STATIC` while the player is inside; one whose `gone` turns true is taken out. Use only straight boxes.
-- `use: [{ id, at, r }]`: touched or shot, the place gets `play(id)`. `state().on` is counted for the message, `state().wake >= 1` pays out once.
-- Shots and hits on a solid with an `id` go to `hit(point, dir, power)` in the place's own coordinates.
-- `light(model)` is called for the player's model on the way in, the `undo` it returns on the way out. A place without it still gets the game's light on characters.
+## A place: one row in `PLACES` (`src/12pa_places.js`)
+One archway (`kit-archway`) stands on clear ground near the start. Step through it, choose from the pictures, and you are there. The place is built behind the veil in a pocket high over the street (each has its own height), so the city needs no free lot, and it is thrown away 20 s after you leave or as soon as you choose another one.
+
+`{ id, g: 'OLD TOWN', name, sub: 'the hint', done: 'said when it is solved', foes: 2, strict: 1, spawn: [x, y, z], ask: (A, [x, y, z]) => true, after: 2 }`. Only `id`, `g`, `name`, `sub`, `done` are needed. The rest comes from the piece:
+
+| The piece says | The game does |
+|---|---|
+| `solids` (live: `gone`, added, removed, `v`) | boxes in `STATIC`, same list every frame; a box with `v` carries and pushes him |
+| `height(x, z, y)` | the ground, also for enemies; without it the ground is flat at 0 |
+| `movers` | he rides on them |
+| `spots.players` / `spots.player` / a spot named `spawn` | where he starts |
+| `mouths` | the ways out (not those with `shut`, `opens`, or a window, a wall, a chimney). A solid with id `gate` in front moves the line inwards |
+| `tick(dt, bodies)`, `see(list)`, `walk(x, z, speed, dt)` | called every frame; the first body is the player here, then the others, then drillers |
+| `hit(point, dir, power)`, `blast(x, z, r, power)` | a shot or a blow meets the first thing DRAWN along its line, as a tap in the showroom |
+| `use` with `state().on` as a list | touched or shot = `play(id)`, counted aloud |
+| `take()` / `gift` / `spots.presents` with `open` / `spots.deliver` | the present: walk up to it. `ask` in the row replaces this. `dim` in the row (default .88) turns a place down that is too bright in the game |
+| `onEvent({ type, x, z, r, dmg })` | bite, stab, crash, toss, splash hurt and throw him; launch throws him |
+| `bounce()`, `zip()` | the trampoline, the cable |
+| `light(model)` | on when he comes, its `undo` when he leaves |
+
+- `strict`: for pieces whose `hit()` answers any stray shot. A shot then only counts near a `use` point or on a solid with an id.
+- Co-op: switches, hits and blasts are sent to whoever is in the same place, and replayed for somebody who comes later (`plcTell`, `plcNet`). What runs by itself (a tram's position, a lift between two chairs) can differ a little between two phones.
 - Watch out: the game's `clamp(x, a, b)` needs all three numbers, the kit's does not.
-- `home: { at, w }`: walking past that line takes you back.
-- The place is each phone's own: co-op partners see each other there, but strings, stalls and gates are not shared yet.
+- Not in the list: `int-living`, `int-chimney` (INTERIORS brings them through the chimney).
 
 ## Options
-Perf menu, ENEMIES & BOTS: TIN DRILLERS (`santa.pcDriller`), THE CHRISTMAS MARKET (`santa.pcPlaces`). Default ON.
+Perf menu, ENEMIES & BOTS: TIN DRILLERS (`santa.pcDriller`), PLACES (`santa.pcPlaces`). Default ON.
+
+## Lessons from the snowman (`04e_newsnow.js`, ENEMIES)
+- Pale snow burns to flat white under the self-light: dim the snow swatch (.56), and tag the root `slTag(root, 'prop')` or a skinned body counts as a hero.
+- Guard `getBoneMatrix` in your shader with `#ifdef USE_SKINNING`: the game may compile a material once without bones.
+- An enemy can vanish without dying: sweep your own list each frame and dispose bodies whose owner is gone.
+- One shared `puffs()` cloud for a crowd, its root in the scene, ticked once a frame.
 
 ## Testing
-`bash tools/check.sh`, then `--boot`. In a console: `JAX.pieces.pair(x, z)` two drillers, `JAX.pieces.go()` into the market, `JAX.pieces.use(0..3)` a string, `JAX.pieces.out()` back.
+`bash tools/check.sh`, then `--boot`. In a console: `JAX.pieces.pair(x, z)` two drillers, `JAX.pieces.go('hill-pond')` into a place, `JAX.pieces.use(0)` its first switch, `JAX.pieces.out()` back, `JAX.pieces.menu(true)` the list.
 
 ## Who has what
 Houses: `12nb_newhouses.js` (HOUSES), x -24..24, z -2..-75 from the spawn. Snowman: `04e_newsnow.js` (ENEMIES BIG). Weapons: WEAPONS NICE.
