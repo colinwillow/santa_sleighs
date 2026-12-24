@@ -10,14 +10,14 @@ function skinned(m) {
   const k = new T.ShaderMaterial({ glslVersion: m.glslVersion, uniforms: m.uniforms, vertexShader: v, fragmentShader: m.fragmentShader, side: m.side }); made.set(m, k); return k;
 }
 const cat = (list, C) => { const o = new C(list.reduce((n, a) => n + a.length, 0)); let i = 0; for (const a of list) { o.set(a, i); i += a.length; } return o; };
-// soft: { part: (point in the monster's rest axes) => [other part, weight 0..1] }  bends a part between two bones
+// soft: { part: (point in the monster's rest axes) => [other part, weight 0..1, first part when it is not this one] }  bends a part between two bones
 export function pack(A, soft = {}) {
   const names = Object.keys(A.parts), bones = names.map(n => A.parts[n]), back = A.root.parent, bag = new Map(), v = new T.Vector3(), n = new T.Vector3(), box = new T.Box3(), info = {};
   if (back) back.remove(A.root); const keep = [A.root.position.clone(), A.root.quaternion.clone(), A.root.scale.clone()]; A.root.position.set(0, 0, 0); A.root.quaternion.identity(); A.root.scale.set(1, 1, 1); A.root.updateMatrixWorld(true);
   const inv = bones.map(b => b.matrixWorld.clone().invert());
   bones.forEach((g, i) => { const own = new T.Box3(), nm = new T.Matrix3().getNormalMatrix(g.matrixWorld), sf = soft[names[i]];
     for (const m of g.children.filter(c => c.isMesh)) { g.remove(m); const G = m.geometry, a = G.attributes, key = m.material.uuid + (m.userData.noShadow ? 1 : 0); if (!bag.has(key)) bag.set(key, { m, line: !!a.aA, c: {} }); const c = bag.get(key).c, put = (k, x) => (c[k] ||= []).push(x);
-      const bone = p => { const r = sf?.(p); return r ? [i, names.indexOf(r[0]), r[1]] : [i, i, 0]; };
+      const bone = p => { const r = sf?.(p); return r ? [r[2] ? names.indexOf(r[2]) : i, names.indexOf(r[0]), r[1]] : [i, i, 0]; };
       if (a.aA) { const N = a.aA.count, J = new Uint8Array(N * 4), W = new Float32Array(N * 2); for (const [k, e] of [['aA', 0], ['aB', 1]]) { const x = a[k].array.slice(); for (let j = 0; j < N; j++) { v.fromArray(x, j * 4); own.expandByPoint(v); v.applyMatrix4(g.matrixWorld); v.toArray(x, j * 4); const b = bone(v); J[j * 4 + e * 2] = b[0]; J[j * 4 + e * 2 + 1] = b[1]; W[j * 2 + e] = b[2]; } put(k, x); } put('aC', a.aC.array); put('aS', a.aS.array); put('aJ', J); put('aW', W); }
       else { const N = a.position.count, x = a.position.array.slice(), q = a.normal.array.slice(), J = new Uint8Array(N * 4), W = new Float32Array(N * 4); for (let j = 0; j < N; j++) { v.fromArray(x, j * 3); own.expandByPoint(v); v.applyMatrix4(g.matrixWorld); v.toArray(x, j * 3); n.fromArray(q, j * 4).applyMatrix3(nm).normalize().multiplyScalar(127).round(); n.toArray(q, j * 4); const b = bone(v); J[j * 4] = b[0]; J[j * 4 + 1] = b[1]; W[j * 4] = 1 - b[2]; W[j * 4 + 1] = b[2]; }
         put('position', x); put('normal', q); if (a.color) { put('color', a.color.array); put('uv', a.uv.array); put('aK', a.aK.array); } put('skinIndex', J); put('skinWeight', W); }
