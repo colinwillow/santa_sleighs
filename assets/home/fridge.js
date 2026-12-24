@@ -41,6 +41,7 @@ export function fridge(P, opt = {}) {
   // handle, hinges, badge plate, the notes on the front
   const ch = { c: K.chrome, t: 'metal', gloss: 1 }; D.box(X(.055), X(.105), .92, 1.0, .08, .11, { ...ch, ink: .006 }); D.box(X(.055), X(.105), 1.22, 1.3, .08, .11, { ...ch, ink: .006 }); D.pipe([[X(.08), .9, .12], [X(.08), .94, .135], [X(.08), 1.28, .135], [X(.08), 1.33, .12]], .018, { ...ch, ink: 0 }, 6);
   for (const y of [.42, 1.38]) D.box(-.05, .012, y, y + .09, .03, .1, { ...ch, ink: .007 }); D.box(X(.3), X(.5), 1.42, 1.455, .08, .096, { ...ch, ink: .006 });
+  if (!opt.plain) P.put('letter', 'home/letter', { at: [X(.36), 1.32, .088], parent: 'door', opt: { y: 1.25 } });
   D.push(X(.47), 1.03, .09, 0, 0, -.07); pic(D, 'draw', -.1, .1, -.13, .13, 0); cyl(D, 0, .1, 0, .016, .014, { rx: Math.PI / 2, c: K.red, ink: 0, seg: 8 }); D.pop(); D.push(X(.27), .76, .09, 0, 0, .09); pic(D, 'ph2', -.05, .05, -.05, .05, 0); cyl(D, 0, .035, 0, .012, .012, { rx: Math.PI / 2, c: K.must, ink: 0, seg: 8 }); D.pop();
   patch(D, X(.09), .36, .087, .09, .1, 11); patch(D, -.1, .34, .087, .12, .07, 12); patch(D, -.05, 1.0, .087, .04, .16, 13); patch(D, X(.6), 1.5, .087, .1, .03, 14);
   // towel over the handle

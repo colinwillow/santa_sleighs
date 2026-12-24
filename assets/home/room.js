@@ -2,16 +2,16 @@
 // Every wall and both ceilings are parts of their own: hide wall_front, wall_left ..., ceiling (its tube lamp hangs from it) as the camera needs. opt.open = without front wall and ceilings.
 import { K, T, A, INK, RIM, rnd, cyl, ball, frame, pic, rod, patch, swing, smooth, shape, milk, disc } from './lib.js';
 import { papered } from './things.js';
-import { indoors } from './light.js';
+import { indoors, makeWay } from './light.js';
 export const ROOM = { x0: -2.5, x1: 2.5, z0: -2.35, z1: 2.4, h: 2.55, kx: 5.4, kz0: -1.5, kz1: 2.4 };
-const TR = { c: 0x4a756d, t: 'paint' }, OUT = { c: 0x7d7a66, t: 'siding' };
+export const TR = { c: 0x4a756d, t: 'paint' }, OUT = { c: 0x7d7a66, t: 'siding' };
 // a wall in its own axes: runs along x, looks to +z. holes: [x0, x1, y0, y1]
-function wall(B, x0, x1, h, holes, o = {}) {
+export function wall(B, x0, x1, h, holes, o = {}) {
   const xs = [x0, ...holes.flatMap(q => [q[0], q[1]]), x1].sort((a, b) => a - b), skirt = (a, b) => b - a > .02 && B.box(a, b, 0, .14, 0, .022, { ...TR, ink: .009 });
   for (let i = 0; i < xs.length - 1; i++) { const a = xs[i], b = xs[i + 1]; if (b - a < .001) continue; const q = holes.find(q => q[0] <= a + 1e-6 && q[1] >= b - 1e-6), R = q ? [[0, q[2]], [q[3], h]] : [[0, h]]; for (const [c, d] of R) if (d - c > .01) { B.box(a, b, c, d, -.12, -.004, { ...OUT, ink: 0 }); if (o.tile && c < o.tile) { papered(B, a, b, c, Math.min(d, o.tile), 0, 'tiles', .75); if (d > o.tile) papered(B, a, b, o.tile, d, 0, o.pl, o.m); B.box(a, b, o.tile - .015, o.tile + .015, 0, .012, { ...TR, ink: .006 }); } else papered(B, a, b, c, d, 0, o.pl || 'wall', o.m || 1.7); } if (!q || q[2] > .2) skirt(a, b); }
   for (const x of [x0, x1]) B.seg([x, 0, .002], [x, h, .002], .016); B.seg([x0, h, .002], [x1, h, .002], .018); if (!o.bare) B.box(x0, x1, h - .07, h - .02, 0, .03, { ...TR, ink: .008 });
 }
-const casing = (B, x0, x1, y1, w = .1, z = .035) => { for (const [a, b] of [[x0 - w, x0], [x1, x1 + w]]) B.box(a, b, 0, y1 + w, -.13, z, { ...TR, ink: .012 }); B.box(x0 - w - .03, x1 + w + .03, y1, y1 + w, -.13, z + .012, { ...TR, ink: .012 }); };
+export const casing = (B, x0, x1, y1, w = .1, z = .035) => { for (const [a, b] of [[x0 - w, x0], [x1, x1 + w]]) B.box(a, b, 0, y1 + w, -.13, z, { ...TR, ink: .012 }); B.box(x0 - w - .03, x1 + w + .03, y1, y1 + w, -.13, z + .012, { ...TR, ink: .012 }); };
 export function room(P, opt = {}) {
   const { x0, x1, z0, z1, h, kx, kz0, kz1 } = ROOM, cx = (x0 + x1) / 2, part = (n, o = {}) => P.part(n, { mat: 'wood', hp: 200, ...o }), R = rnd(6), H = Math.PI / 2;
   // floors: boards with a few loose, lino in the kitchen
@@ -54,10 +54,10 @@ export function room(P, opt = {}) {
   const hide = (p, on) => { for (const n of ['wall_front', 'ceiling', 'kitchen_front', 'kitchen_ceiling', 'door']) p[n].visible = !on; };
   let relight; return { step() { relight?.(); }, ready(A) {
     // where the light comes from; painted once, the torn patches of the six lamps lie on top of it
-    const kz = .75, kX = kc + .1; const st = A.state, on = (...k) => () => k.some(n => st[n].k > .5) ? 0 : 1; relight = indoors(A, { cells: [{ x0, x1: x1 + .06, y1: h, z0, z1 }, { x0: x1 + .06, x1: kx, y1: h, z0: kz0, z1: kz1 }], doors: [{ x: x1 + .06, z0: op[0], z1: op[1], y1: 2.1 }], ambient: [.22, .275, .25], max: 1.0, split: ['floor', 'wall_back', 'wall_left', 'wall_right', 'wall_front', 'ceiling', 'kitchen_back', 'kitchen_right', 'kitchen_front', 'kitchen_left', 'kitchen_ceiling'],
-      lights: [{ at: [x0 + 1.0, .6, -.75], color: [2.0, 1.22, .58], reach: 1.35, on: on('fire.out') }, { at: [2.1, 1.2, -.5], color: [2.0, 1.42, .72], reach: .95, on: on('lamp.light') }, { at: [x0 + .62, 1.66, -1.3], color: [.8, .5, .2], reach: .6 }, { at: [0, .85, z0 + .85], color: [.55, .8, .88], reach: .8, on: on('tv.off') }, { at: [1.45, .9, -.9], color: [.7, .5, .24], reach: .8 }, { at: [.1, 2.2, -.3], color: [.5, .6, .5], reach: 2.0, down: 1, on: on('tube.off') }, { at: [kX, 1.65, kz], color: [1.9, 1.5, .9], reach: 1.7 }, { at: [x1 + .62, 1.0, kz0 + .66], color: [1.5, 1.15, .6], reach: .7, on: () => st['fridge.open'].k > .5 ? 1 : 0 }] });
+    const kz = .75, kX = kc + .1; const st = A.state, on = (...k) => () => k.some(n => st[n].k > .5) ? 0 : 1; relight = indoors(A, { cells: [{ x0, x1: x1 + .06, y1: h, z0, z1 }, { x0: x1 + .06, x1: kx, y1: h, z0: kz0, z1: kz1 }], doors: [{ x: x1 + .06, z0: op[0], z1: op[1], y1: 2.1 }], ambient: [.27, .335, .305], max: 1.0, split: ['floor', 'wall_back', 'wall_left', 'wall_right', 'wall_front', 'ceiling', 'kitchen_back', 'kitchen_right', 'kitchen_front', 'kitchen_left', 'kitchen_ceiling'],
+      lights: [{ at: [x0 + 1.0, .6, -.75], color: [2.0, 1.22, .58], reach: 1.35, on: on('fire.out') }, { at: [2.1, 1.2, -.5], color: [2.0, 1.42, .72], reach: .95, on: on('lamp.light') }, { at: [x0 + .62, 1.66, -1.3], color: [.8, .5, .2], reach: .6 }, { at: [0, .85, z0 + .85], color: [.55, .8, .88], reach: .8, on: on('tv.off') }, { at: [1.45, .9, -.9], color: [.7, .5, .24], reach: .8 }, { at: [.1, 2.2, -.3], color: [.62, .74, .64], reach: 2.2, down: 1, on: on('tube.off') }, { at: [kX, 1.65, kz], color: [1.9, 1.5, .9], reach: 1.7 }, { at: [x1 + .62, 1.0, kz0 + .66], color: [1.5, 1.15, .6], reach: .7, on: () => st['fridge.open'].k > .5 ? 1 : 0 }] });
     // a wall between the camera and him is not drawn, with what hangs on it or leans on it. n looks outward, d = where the wall stands along n
     const kd = A.kids, G = (...n) => n.map(k => A.parts[k] || kd[k].root); A.walls = [{ n: [0, 1], d: z1, g: G('wall_front', 'door') }, { n: [0, -1], d: -z0, g: G('wall_back') }, { n: [-1, 0], d: -x0, g: G('wall_left', 'fire', 'ivy', 'clock', 'radio', 'lava', 'town', 'photos', 'photos2') }, { n: [1, 0], d: x1 + .06, g: G('wall_right', 'kitchen_left') }, { n: [0, 1], d: kz1, g: G('kitchen_front') }, { n: [0, -1], d: -kz0, g: G('kitchen_back'), x: x1 }, { n: [1, 0], d: kx, g: G('kitchen_right') }, { up: h - .12, g: G('ceiling', 'kitchen_ceiling') }];
-    const c = new T.Vector3(), m = new T.Vector3(); A.see = (cam, him) => { A.root.worldToLocal(c.copy(cam)); A.root.worldToLocal(m.copy(him)); for (const w of A.walls) { const e = w.off ? -.3 : 0; let off; if (w.up) off = c.y > w.up + e && m.y < w.up; else { const a = c.x * w.n[0] + c.z * w.n[1] - w.d, b = m.x * w.n[0] + m.z * w.n[1] - w.d; off = (a > e && b < 0) || (a < -e && b > 0 && w.g.length === 2 && w.n[0] === 1) || (w.n[1] === 1 && a < -e && b > 0); if (w.x && c.x < w.x) off = false; } if (off !== !!w.off) { w.off = off; for (const g of w.g) g.visible = !off; } } };
+    makeWay(A);
   }, acts: { door: { time: 1, move(k, p) { p.door.rotation.y = 1.72 * swing(k); } }, walls: { time: .1, move(k, p) { hide(p, opt.open ? k < .5 : k > .5); } } } };
 }

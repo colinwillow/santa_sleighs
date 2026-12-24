@@ -41,3 +41,8 @@ export function indoors(A, o) {
   return () => { const w = lights.map(l => l.on ? l.on() : 1); if (w.some((v, i) => Math.abs(v - (want || lv)[i]) > .02)) { want = w; j = 0; i0 = 0; w.forEach((v, i) => lv[i] = v); } if (j < 0) return; room = (room || new T.Matrix4()).copy(A.root.matrixWorld).invert();
     for (let left = 9000; left > 0;) { const q = jobs[j]; if (!q) { j = -1; break; } const e = Math.min(q.n, i0 + left); paint(q, i0, e); left -= e - i0; i0 = e; if (e >= q.n) { q.a.needsUpdate = true; j++; i0 = 0; } } };
 }
+// Gives a room A.see(camera, him), both places in the world: call it every step. A wall of A.walls that stands between the two is not drawn, with all of its group.
+export function makeWay(A) {
+  const c = new T.Vector3(), m = new T.Vector3();
+  A.see = (cam, him) => { A.root.worldToLocal(c.copy(cam)); A.root.worldToLocal(m.copy(him)); for (const w of A.walls) { const e = w.off ? -.3 : 0; let off; if (w.up) off = c.y > w.up + e && m.y < w.up; else { const a = c.x * w.n[0] + c.z * w.n[1] - w.d, b = m.x * w.n[0] + m.z * w.n[1] - w.d; off = (a > e && b < 0) || (a < -e && b > 0); if (w.x && c.x < w.x) off = false; } if (off !== !!w.off) { w.off = off; for (const g of w.g) g.visible = !off; } } };
+}
