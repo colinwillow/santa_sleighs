@@ -2,6 +2,12 @@
 
 Method, from Colin's city trick: start with a RACE TRACK; its curves become the main streets; then overlap another, grow outward. Ours is a sledding track down a snowy valley. **Blockout only.**
 
+## Now: plans on the 48 m grid (rules: `docs/plans/README.md`)
+`pieces/layout/plans/`: `plans.py` = plans B and C in numbers, `python3 pieces/layout/plans/draw.py <folder>` draws and checks them and writes `plan_b.json`, `plan_c.json`. Pictures: `images/feedback/push/layout/plan_b.png`, `plan_c.png`. Both are drawings waiting for Colin's word.
+- **B, the switchbacks:** 408 x 480 m, 6 hairpins, the sled run (1,028 m) crosses the street 3 times. 96 s base to base.
+- **C, the square:** 480 x 288 m, a 96 m square in the middle, everything else turned half round, so both sides have the same way. The run (414 m) goes straight over the square. 96 s, across the open square.
+- Checked: no place cut by a street, every door on a street, no place under the run, side streets join on straight parts only.
+
 > **STOPPED, Dec 24 (passed on by the producer): Colin rejects this shape.** "very weird looking", no organization, the curves aren't round, abstract. Build nothing more on the braid or the other four tracks. A new layout follows, from his reference and drawing rules. What may be reused: plots with gates, the place loader, far masses, terraces, the cost and walk checks. The live map was not started; nothing is in `src/`.
 
 ## Step 1: five tracks (done; the producer said go on with the braid, Colin has not chosen yet)
