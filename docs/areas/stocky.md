@@ -84,3 +84,29 @@ The shot goes through his body: fist and forearm, right shoulder, chest, head (t
 a shudder while it fires (fist 4 cm from frame to frame, before .1). Laid over the finished pose and taken off again before the next frame, so it cannot add up. Switch: perf PLAYER & MOVES, SHOT KICK (0 / 50 / 100 / 150 %). Pictures: `images/feedback/push/stocky/shot_kick.jpg`.
 Only pistol and minigun have a row; the other guns do as before. Not checked: a phone, how friends see it, during jumps and rides.
 **Open, a question of feel:** the minigun holds 50 rounds (`AR.cap.mg`): it fires 1.6 s, then reloads 2.3 s. So he spends more time reloading than shooting.
+
+## HANDOVER (Dec 24, the project is paused; body, moves and guns)
+**What is live (build 392).** Santa = `santa_nocoat.glb` with the old poses, elves = the old files. Nothing of this day was tried on a phone.
+
+| where | what |
+|---|---|
+| `src/07h_stocky.js` | the round body and its stances, OFF (`santa.stocky2` = '1' turns it on). It looked wrong from the play camera, which is why the old body is back |
+| `src/08_select.js` animate | legs and upper body as two layers. `src/07_player.js` loads the bodies and clips (`HONES`: one-sided drawing, goes by triangle count) |
+| `src/07e_cover.js` | cover by itself; `GARDEN`: fences and hedges are no cover |
+| `src/09zzj_kick.js` | the kick of a shot, `KICK.rows` (pistol, minigun) |
+| `src/09k_gatling.js`, `09w_nice.js`, `09x` to `09zzg` | the guns, listed in the handover of `weapons_nice.md` |
+| `tools/stocky/body.py` | measures depth inside the body over all clips |
+| `tools/stocky/compare/` | strips and speeds from the real play camera: `start.sh` starts the game on port 7911 (its paths point to this session's folder, change them first), then `take.py`, `ana.py`, `sheet.py`, `tk.py` (gun kick), `c2.txt` (cover), `fps.txt` (speed at each frame rate), `mag.txt` (magazine) |
+| `tools/stocky/parked_moves/` | new moves for the ROUND body, a patch and its script. Never in the game, nothing loads them |
+
+**Open**
+1. **Slow motion below 20 fps: NOT STARTED, no code exists.** The producer wants it. `src/10_update.js`, the frame's `dt` is capped at .05 s and `update(dt)` runs once: 15 fps = 75 % speed, 8 fps = 40 %. Plan: when the real frame is longer than .05 s, run `update` twice with half the time each (each at most .05 s:
+   full speed down to 10 fps), never more than twice. In the second run no button may count again (jump, throw, taps), co-op messages go out once a frame, and cloth, hat and vehicles, which run after `update`, need the whole time in steps they can take. A switch to turn it off. Test at 10, 15, 20, 30, 60 fps: distance in 5 s,
+   jump height, reload time, number of shots, one tap = one throw. ENEMIES (`tools`, their area page) looked for things that depend on the frame rate: compare first.
+2. **Minigun: 1.6 s of fire, 2.3 s of reload** (`AR.cap.mg` 50, `09h_reload.js`). Suggestion 150. Colin's decision, not asked by us directly.
+3. Sliding feet: known, left on purpose.
+4. The kick for the other guns; how friends see it; the kick in jumps and on rides.
+5. The showroom sack sits right on the live body (`images/feedback/push/stocky/back_sack_try.jpg`), but in rolls and when he gets up from his back it goes into the ground.
+6. No button to take cover on purpose.
+
+**What I would do first:** 1, because it is felt in every second of play on a slow phone; then play ten minutes on a phone before anything new. And judge every pose from the play camera, from behind, before it goes in: from the front the round body looked fine.

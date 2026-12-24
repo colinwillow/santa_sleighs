@@ -1,0 +1,189 @@
+diff --git a/models/characters/santa_stocky.glb b/models/characters/santa_stocky.glb
+index 76c557a..ad67a74 100644
+Binary files a/models/characters/santa_stocky.glb and b/models/characters/santa_stocky.glb differ
+diff --git a/src/07_player.js b/src/07_player.js
+index 25d4821..00184ac 100644
+--- a/src/07_player.js
++++ b/src/07_player.js
+@@ -1768,11 +1768,11 @@ function loadChar1(def, srcRec) {
+     // (902, his: 'it kind of waits every time a new character comes up') the clip setup (the katana mirror, seam blends, the halves + actions: ~2/3 of a
+     // hero's load, measured) is TIME-SLICED: CLIPSLICE.ms of it per slice, then the frame goes on -- no ~200 ms freeze on a hero's arrival
+     const clipStep = async name => {
+-      let c = gltf.animations.find(a => a.name === name);
++      const own = ownClip(def.id, gltf.animations, name) /* (07h) his own way of moving */; let c = own || gltf.animations.find(a => a.name === name);
+       if (!c) { console.warn(def.id, 'missing clip', name); return; }
+       if (gltf.rtLazy) { c = retargetClips(gltf.rtLazy.src, [c], gltf.scene, gltf.rtCache)[0]; if (gltf.armOut) armSpread(gltf.scene, [c], gltf.armOut, def.armMin !== false); } // (902) retargeted here, one clip a step
+       const full = stripRootXZ(MIRROR.on && MIRROR.test(name) ? await mirrorClip(gltf.scene, c) : c, name === 'flip' || name === 'float'); // (build 169) katana clips mirrored: the left arm leads
+-      if (LOOPS.idle.includes(name)) seamBlend(full, BLEND.seamIdle); else if (LOOPS.loop.includes(name) || name.startsWith('run_') || name.startsWith('legs_') || name.startsWith('p_')) seamBlend(full, BLEND.seamLoop);
++      if (own) ; else if (LOOPS.idle.includes(name)) seamBlend(full, BLEND.seamIdle); else if (LOOPS.loop.includes(name) || name.startsWith('run_') || name.startsWith('legs_') || name.startsWith('p_')) seamBlend(full, BLEND.seamLoop);
+       if (STRELAX.on && STRELAX.re.test(name) && rec.restLocal && rec.def.stanceRelax !== false) try { danceRelax(rec, full, ['Left'], DRELAX.curl, 0); } catch (e) {} /* (1385) the stance clips' off hand: the relaxed curl, fingers only */
+       const half = (keep, tag) => { const h = full.clone(); h.name = name + tag; h.tracks = h.tracks.filter(t => keep(LOWER.test(t.name))); return h; };
+       const pair = { lo: rec.mixer.clipAction(half(lo => lo, '|lo')), up: rec.mixer.clipAction(half(lo => !lo, '|up')) };
+diff --git a/src/07h_stocky.js b/src/07h_stocky.js
+index a6cda9d..0314c67 100644
+--- a/src/07h_stocky.js
++++ b/src/07h_stocky.js
+@@ -46,3 +46,16 @@ function lifeTick(rec, dt) { if (!rec || !rec.scene || !rec.scene.parent) return
+ const _lfMx = new THREE.Matrix4();
+ setTimeout(() => { clothTick = (f => function (rec, dt) { const r = f.apply(this, arguments); lifeTick(rec, dt); return r; })(clothTick); if (window.JAX) window.JAX.LIFE = LIFE; if (typeof perfRow !== 'function') return;
+   const b = document.createElement('button'), l = () => { b.textContent = 'BELLY + BEARD SWING: ' + (LIFE.on ? 'ON' : 'OFF'); }; l(); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); LIFE.on = !LIFE.on; try { localStorage.setItem('santa.life', LIFE.on ? '1' : '0'); } catch (er) {} l(); }); perfRow('LOOK', b); }, 0);
++
++// HIS OWN WAY OF MOVING (Dec 24): walk, jog, run, jump, air, soft and hard landing, roll and slide made from scratch for a short, round, strong body (tools/stocky/moves.py writes them into his file as own_<clip>).
++// The controller is untouched: the same moments, the same speeds, another body language. The one-knee hero landing from high up is gone for whoever has own moves: he lands on his belly (OWNM.big = the part of the clip the held stick covers; OWNM.up = clip second from which a run may take over).
++// Perf PLAYER & MOVES: HOW SANTA MOVES (santa.ownmoves), default OWN.
++const OWNM = { on: (() => { try { return localStorage.getItem('santa.ownmoves') !== '0'; } catch (e) { return true; } })(), has: {}, big: .82, up: .6 };
++function ownClip(id, L, name) { const c = OWNM.on ? L.find(a => a.name === 'own_' + name) : null; if (!c) return null; OWNM.has[id] = 1; const d = c.clone(); d.name = name; return d; }
++const ownMoves = () => OWNM.on && !!OWNM.has[charId];
++setTimeout(() => {
++  animate = (f => function (dt, m, s) { const P = player; if (ownMoves() && P.hrdT > 0 && !P.hlInT && P.grounded && !P.sk) P.frollT = Math.max(.02, FROLL.dur * (1 - OWNM.big * (1 - P.hrdT / (P.hlDur || 1))));
++    else if (ownMoves() && P.frollT > 0 && s > .4 && (FROLL.dur - P.frollT) * FROLL.speed > OWNM.up) P.frollT = 0; return f.apply(this, arguments); })(animate);
++  hlIK = (f => function () { return ownMoves() && !player.hlInT ? undefined : f.apply(this, arguments); })(hlIK);
++  if (window.JAX) window.JAX.OWNM = OWNM; if (typeof perfRow !== 'function') return; const b = document.createElement('button'); b.textContent = 'HOW SANTA MOVES: ' + (OWNM.on ? 'OWN (heavy, round)' : 'OLD (the other game\'s hero)') + ' (tap = reload)';
++  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); try { localStorage.setItem('santa.ownmoves', OWNM.on ? '0' : '1'); } catch (er) {} location.reload(); }); perfRow('PLAYER & MOVES', b); }, 0);
+diff --git a/tools/stocky/__pycache__/glb.cpython-313.pyc b/tools/stocky/__pycache__/glb.cpython-313.pyc
+index 296f7cf..0c4bb53 100644
+Binary files a/tools/stocky/__pycache__/glb.cpython-313.pyc and b/tools/stocky/__pycache__/glb.cpython-313.pyc differ
+diff --git a/tools/stocky/bodies.json b/tools/stocky/bodies.json
+index 774861b..dd43820 100644
+--- a/tools/stocky/bodies.json
++++ b/tools/stocky/bodies.json
+@@ -281,7 +281,110 @@
+      0.18
+     ]
+    }
+-  ]
++  ],
++  "moves": {
++   "walk": {
++    "kind": "gait",
++    "dur": 0.96,
++    "len": 1.45,
++    "contact": 0.44,
++    "hip": 0.665,
++    "bounce": 0.018,
++    "sway": 0.05,
++    "roll": 8,
++    "lean": 2,
++    "back": -7,
++    "kick": 26,
++    "lift": 0.09,
++    "pump": [
++     0.13,
++     0.03
++    ],
++    "wide": 0.25,
++    "toe": 13,
++    "hand": [
++     0.47,
++     -0.17,
++     0.05
++    ],
++    "twist": 11
++   },
++   "jog": {
++    "kind": "gait",
++    "dur": 0.66,
++    "len": 2.5,
++    "contact": 0.25,
++    "hip": 0.66,
++    "bounce": 0.035,
++    "sway": 0.045,
++    "roll": 8,
++    "lean": 5,
++    "back": -9,
++    "kick": 46,
++    "lift": 0.17,
++    "pump": [
++     0.19,
++     0.07
++    ],
++    "wide": 0.25,
++    "toe": 13,
++    "hand": [
++     0.47,
++     -0.17,
++     0.05
++    ],
++    "twist": 11
++   },
++   "legs_f": {
++    "kind": "gait",
++    "dur": 0.6,
++    "len": 3.4,
++    "contact": 0.185,
++    "hip": 0.655,
++    "bounce": 0.05,
++    "sway": 0.035,
++    "roll": 7,
++    "lean": 9,
++    "back": -10,
++    "kick": 62,
++    "lift": 0.23,
++    "pump": [
++     0.24,
++     0.1
++    ],
++    "wide": 0.25,
++    "toe": 13,
++    "hand": [
++     0.47,
++     -0.17,
++     0.05
++    ],
++    "twist": 13
++   },
++   "float": {
++    "kind": "air",
++    "dur": 1.2,
++    "hip": 0.8,
++    "steps": 2,
++    "flaps": 3
++   },
++   "jump": {
++    "kind": "takeoff",
++    "hip": 0.8
++   },
++   "land": {
++    "kind": "plump"
++   },
++   "fallroll": {
++    "kind": "flop"
++   },
++   "roll": {
++    "kind": "ball"
++   },
++   "slide": {
++    "kind": "bum"
++   }
++  }
+  },
+  "elf_red": {
+   "file": "models/characters/elf_red.glb",
+diff --git a/tools/stocky/build.sh b/tools/stocky/build.sh
+index 66e2a9d..7014e66 100644
+--- a/tools/stocky/build.sh
++++ b/tools/stocky/build.sh
+@@ -4,6 +4,6 @@ set -e; W=${1:-santa}; R=$(cd "$(dirname "$0")/../.." && pwd); PY=/home/user/arp
+ F=$($PY -c "import json;r=json.load(open('$R/tools/stocky/bodies.json'))['$W'];print(r['file'],r['out'])"); set -- $F
+ $GT copy $R/$1 $T/plain.glb >/dev/null; $PY $R/tools/stocky/build.py $W $T/plain.glb $T/solved.glb
+ # prune drops the old tracks, draco packs it again
+-$PY $R/tools/stocky/life.py $W $T/solved.glb $T/life.glb; $GT prune $T/life.glb $T/p.glb >/dev/null; $GT draco $T/p.glb $R/$2 >/dev/null; ls -la $R/$2
++$PY $R/tools/stocky/life.py $W $T/solved.glb $T/life.glb; $PY $R/tools/stocky/moves.py $W $T/life.glb $T/moves.glb; $GT prune $T/moves.glb $T/p.glb >/dev/null; $GT draco $T/p.glb $R/$2 >/dev/null; ls -la $R/$2
+ P=$($PY -c "import json;r=json.load(open('$R/tools/stocky/bodies.json'))['$W'];print(*r.get('poses',[]))"); [ -n "$P" ] || exit 0; set -- $P
+ $GT copy $R/$1 $T/poses.glb >/dev/null; $PY $R/tools/stocky/holds.py $W $T/solved.glb $T/poses.glb $T/poses2.glb; $GT prune $T/poses2.glb $R/$2 >/dev/null; ls -la $R/$2
+diff --git a/tools/stocky/glb.py b/tools/stocky/glb.py
+index 7e9d03f..ac1f955 100644
+--- a/tools/stocky/glb.py
++++ b/tools/stocky/glb.py
+@@ -78,6 +78,11 @@ class Glb:
+         a['samplers'].append({'input': ti, 'output': new(q, 'VEC4'), 'interpolation': 'LINEAR'}); si = len(a['samplers']) - 1
+         if ch: ch['sampler'] = si
+         else: a['channels'].append({'sampler': si, 'target': {'node': node, 'path': 'rotation'}})
++    def write_pos(s, name, node, ts, v):
++        """the same for a joint's place (the hips' path)"""
++        a = s.clips()[name]; A = s.j['accessors']
++        def new(arr, ty): A.append({'componentType': 5126, 'type': ty, 'count': len(arr), 'bufferView': 0, **({'min': [0], 'max': [0]} if ty == 'SCALAR' else {})}); s.put(len(A) - 1, np.asarray(arr, float)); return len(A) - 1
++        a['samplers'].append({'input': new(np.asarray(ts)[:, None], 'SCALAR'), 'output': new(v, 'VEC3'), 'interpolation': 'LINEAR'}); a['channels'].append({'sampler': len(a['samplers']) - 1, 'target': {'node': node, 'path': 'translation'}})
+     def save(s, path):
+         s.j['buffers'] = [{'byteLength': len(s.bin)}]; j = json.dumps(s.j, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); b = bytes(s.bin) + b'\0' * (-len(s.bin) % 4)
+         open(path, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28 + len(j) + len(b)) + struct.pack('<I4s', len(j), b'JSON') + j + struct.pack('<I4s', len(b), b'BIN\0') + b)
