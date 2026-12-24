@@ -2,6 +2,7 @@
 import { THREE, clamp } from '../../_kit/kit.js';
 import { Rig, Score, Spring, clack, drop, soft, W, TAU, HID } from '../shared/rig.js';
 import { Present } from '../shared/present.js';
+import { ginger } from '../shared/ginger.js';
 const N = 6, L = .42, TH = .058, SL = .19, LEN = L + SL, HI = .55, BX = -1.76, Y0 = .07, POST = .33, LINKS = 3;   /* planks, length, thickness, how far each stretches, height of the banks, where the box stands */
 const X0 = BX - .21, END = X0 + N * LEN;
 export async function make(ctx = {}) {
@@ -21,9 +22,7 @@ export async function make(ctx = {}) {
   bone('lip', 'e' + (N - 1), [L, 0, 0]); on('lip', { t: 'iron' }).box(.05, .03, .36, W, { at: [.02, -.004, 0], k: 1.7, bevel: .008 });
   for (const z of 'ab') for (let i = 0; i < N * LINKS; i++) { const n = `g${z}${i}`; bone(n); on(n, { t: 'green', ink: .0032 }).box(1, .013, .013, W, { at: [.5, 0, 0], k: 1.8, s: 1 }); const l = `l${z}${i}`; bone(l); if (i % LINKS < LINKS - 1) { on(l, { glow: 1 }).ball(.018, i % 4 < 2 ? 0xffc46a : 0xff9a50, { at: [0, -.024, 0], seg: 7, rows: 5, k: 1.2 }); on(l, { t: 'brass', ink: .003 }).cyl(.011, .009, .014, W, { at: [0, -.005, 0], seg: 6, k: 1.4 }); } }
   /* ---- somebody to try it: a gingerbread man, stiff as a board */
-  bone('gin'); bone('gb', 'gin', [0, .13, 0]); { const g = on('gb', { t: 'kraft' }), slab = (pts, d = .035) => { const s = new THREE.Shape(); s.absellipse(0, 0, pts[0], pts[1], 0, TAU); return new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: .008, bevelThickness: .008, bevelSegments: 1, curveSegments: 6 }).translate(0, 0, -d / 2); }, br = 0xf0b070; g.add(slab([.075, .1]), br, { at: [0, .08, 0], k: 1.25, s: .3 }).add(slab([.078, .072]), br, { at: [0, .235, 0], k: 1.25, s: .3 }); for (const s of [-1, 1]) g.add(slab([.07, .034]), br, { at: [s * .1, .12, 0], rot: [0, 0, s * .35], k: 1.25, s: .3 });
-    const w = on('gb', { t: 'snow', ink: false }); for (const s of [-1, 1]) w.box(.012, .05, .008, W, { at: [s * .14, .134, .028], rot: [0, 0, s * .35], k: 1.6 }).ball(.011, 0x2a1a18, { at: [s * .028, .25, .027], seg: 6, rows: 4, k: .6 }); w.tube([[-.032, .218, .028], [0, .203, .029], [.032, .218, .028]], .005, W, { k: 1.6, seg: 5, sides: 4 }); for (const y of [.05, .09, .13]) w.ball(.013, 0xe25058, { at: [0, y, .027], seg: 6, rows: 4, k: 1.5 }); on('gb', { t: 'plaid' }).box(.12, .03, .055, W, { at: [0, .168, 0], k: 1.7, s: .2, bevel: .01 }).box(.03, .08, .012, W, { at: [.035, .135, .034], rot: [0, 0, .15], k: 1.7, s: .2 });
-    for (const s of [-1, 1]) { bone('leg' + s, 'gb', [s * .042, .01, 0]); on('leg' + s, { t: 'kraft' }).add(slab([.036, .072]), br, { at: [0, -.062, 0], k: 1.2, s: .3 }); on('leg' + s, { t: 'snow', ink: false }).box(.045, .01, .008, W, { at: [0, -.1, .028], k: 1.6 }); } }
+  ginger(rig);
   const chips = rig.pool('chip', 14, (b, i) => b.add(new THREE.BoxGeometry(.06 + .02 * (i % 3), .014, .012), W, { t: 'wood', k: 1.5 }), { g: 9.8, drag: .3, bounce: .4, r: .008, ink: .003 });
   rig.bake();
 

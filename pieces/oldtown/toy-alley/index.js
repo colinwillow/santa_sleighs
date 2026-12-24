@@ -2,7 +2,7 @@
 // One rule: the shop is shy. A round window in the corner turret WATCHES; its look is the only strong light. While it sees somebody the parcel belt stands still.
 // Out of its sight (behind the van, the crates, along the dock), or with its blind pulled down, it dozes off, and the belt brings parcels out to the cart.
 import { THREE, mergeGeometries, clamp, span, settle, ease } from '../../_kit/kit.js';
-import { Town, Movers, Bulbs, Bits, townLook, hang, noise, snowGeo, cutGeo, starGeo, SHAPES, drop } from '../_town/town.js';
+import { Town, Movers, Bulbs, Bits, townLook, townActor, settleIn, hang, noise, snowGeo, cutGeo, starGeo, SHAPES, drop } from '../_town/town.js';
 import { house, icicles } from '../_town/houses.js';
 import { sign, crate, barrel, lantern, pipe, Keep, aim, floor, boots, RED, CREAM, GREEN, DK, IRON } from '../_town/props.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), PI = Math.PI, FACE = -.3, TX = .9, TZ = -4.35;       // the eye looks a little west of south: at the mouth, the yard and the cart. Its blind side is the east
@@ -97,7 +97,8 @@ M.in([-2.2, 0, 0], [0, -PI / 2, 0]); pipe(M, 4.75, 0, 6); M.box(4.3, 2.75, .05, 
   const rebase = (p) => { const e = p.shift.elements; for (let i = p.a; i < p.b; i++) { const a = i * 3, b = i * 4, x = mv.P[a], y = mv.P[a + 1], z = mv.P[a + 2]; mv.P[a] = e[0] * x + e[4] * y + e[8] * z + e[12]; mv.P[a + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; mv.P[a + 2] = e[2] * x + e[6] * y + e[10] * z + e[14]; for (const A of [mv.N, mv.I]) if (A) { const u = A[b], v = A[b + 1], w = A[b + 2]; A[b] = e[0] * u + e[4] * v + e[8] * w; A[b + 1] = e[1] * u + e[5] * v + e[9] * w; A[b + 2] = e[2] * u + e[6] * v + e[10] * w; } } p.shift = null; };
   const GH = new THREE.CatmullRomCurve3([[-5, 13], [-4, 7], [-3.4, 3.4], [-.6, 2.2], [3, 2.6], [3.4, -1.6], [5.2, -7], [6, -13]].map(q => V(q[0], 1.1, q[1])));
   KP.pose(mv); for (let i = 0; i < N; i++) poseParcel(i); mv.flush();
-  return { root, ownLight: true, moves: ['SOMEBODY COMES', 'PULL THE BLIND', 'TIP THE CART', 'GATES'],
+  settleIn(look, root, fac); const actor = townActor(look, lights, 18, 30);
+  return { root, ownLight: true, light: actor.light, moves: ['SOMEBODY COMES', 'PULL THE BLIND', 'TIP THE CART', 'GATES'],
     /* the game calls this every frame with where the players and enemies are ([[x, y, z], ...], piece space). Returns the index its light has reached, or -1: the light needs a moment to swing round, that is the warning */
     see(list) { people = list; return this.watching; }, watching: -1,
     play(m) { if (m === 'SOMEBODY COMES') { ghost = 9; blind = 0; } if (m === 'PULL THE BLIND') pullBlind(); if (m === 'TIP THE CART') spill(); if (m === 'GATES') KP.toggle(); },
@@ -117,4 +118,4 @@ M.in([-2.2, 0, 0], [0, -PI / 2, 0]); pipe(M, 4.75, 0, 6); M.box(4.3, 2.75, .05, 
     mouths: [{ at: [-6, 0, 15], width: 6, out: [0, 0, 1] }, { at: [6, 0, -15], width: 6, out: [0, 0, -1] }],
     spots: { players: [[-5, 0, 11], [5.4, 0, -11]], enemies: [[-3.4, 0, 0], [3, 0, 1.9], [4.6, 0, -6.5], [-4.2, 0, 8.6], [2.4, 3.12, 3.7], [-1.6, 4.29, -3.4]], presents: [[-4.4, 0, 5.2], [-4.2, 0, 4.2]], loot: [[-7.2, 0, -1.6], [4.6, 3.12, 3.8], [-4.4, 4.29, -3.3], [7.6, 0, -7.7]] },
     views: [{ name: 'SOUTH MOUTH', pos: [-5.2, 2.2, 11.6], look: [-1.6, 3.2, -3] }, { name: 'THE EYE', pos: [-1.9, 2.0, 3.6], look: [.6, 4.2, -3.5] }, { name: 'THE BELT', pos: [-1.6, 2.3, 4.0], look: [-6.4, 2.8, -.6] }, { name: 'NORTH MOUTH', pos: [6, 2.2, -11.6], look: [3.6, 2.6, 0] }, { name: 'BALCONY', pos: [4.6, 4.9, 3.4], look: [-3.6, 3.4, -2.4] }, { name: 'BEHIND THE VAN', pos: [7, 2, 2.7], look: [.4, 3.4, -3] }, { name: 'DOCK', pos: [-3.8, 3.0, -3.2], look: [3, 2.3, 1.5] }],
-    dispose() { root.traverse(o => o.geometry && o.geometry.dispose()); look.dispose(); bits.m.material.dispose(); } }; }
+    dispose() { root.traverse(o => o.geometry && o.geometry.dispose()); look.dispose(); actor.dispose(); bits.m.material.dispose(); } }; }
