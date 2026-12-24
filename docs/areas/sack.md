@@ -9,7 +9,8 @@ Triangles are the present alone, as the game loads it: `make({ demo: false })` l
 |---|---|---|---|---|---|
 | `sack-present-turret` | a 0.5 m present that stands up as a wind-up gun wearing its lid as a hat | 1.15 m | 8.0k / 3.3k | 3 | THROW UNFOLD AIM FIRE FOLD BREAK |
 | `sack-bag` | Santa's velvet bag: real springy cloth, gives gifts, carries him, swallows | 1.25 m | 16.0k / 7.1k | 6 (LOW 4) | OPEN, PULL OUT (press three times: present, ornament, a cane far too long), FLOAT, GULP |
-| `sack-peppermint-mine` | a wrapped sweet that unwraps itself into a trap | 0.75 m | 10.6k / 3.5k | 3 | THROW, ARM, SNAP (an old boot steps on it), BANG |
+| `sack-bag-float` | the same bag carrying the REAL Santa: he hops onto the bar, kicks, sinks slowly, hops off | 4.1 m with the bag above him | the bag's 16.0k / 7.1k + Santa himself | the bag's 6 + Santa | FLOAT |
+| `sack-peppermint-mine` | a wrapped sweet that unwraps itself into a trap | 0.75 m | 11.5k / 3.5k | 3 | THROW, ARM, SNAP (an old boot steps on it), BANG |
 | `sack-ornament-bombs` | a crate of five baubles, told apart by shape and colour, and a snow dummy that shows what each does | the fir 1.5 m high, 1.2 m wide | 10.0k / 2.9k for all five | 3 | RED: BANG, BLUE: FREEZE, GOLD: DAZZLE, GREEN: FIR TREE, SILVER: BELLS |
 | `sack-snow-globe` | a thrown globe that opens like a flower; its little house rides up on a scissor lift and sows a dome of slow heavy snow | 2.4 m dome, the globe 0.65 m | 7.9k / 2.6k | 5 (LOW 4) | THROW, OPEN, SLOW (somebody throws coal through it), FOLD, BREAK |
 | `sack-present-wall` | a present that pumps up and pulls open like a concertina into a painted fence, 3.2 m wide, 1.3 m high, with two loopholes | 3 m | 7.2k / 2.2k | 2 | THROW, UNFOLD, BLOCK (coal thrown at it), FOLD, BREAK |
@@ -43,6 +44,12 @@ Triangles are the present alone, as the game loads it: `make({ demo: false })` l
 ## The cloth (`pieces/sack/bag/cloth.js`)
 756 points on springs toward drawn profiles (sit, open, float, tall, gape), each pulling its neighbours, so blows run through it as waves. About 0.3 ms per frame on this machine, not measured on a phone. The neck widens by itself for whatever passes (`cloth.swell`); lumps inside are `cloth.bulge`; a blow is `cloth.push(point, speed)`.
 
+## Santa on the bar (`pieces/sack/bag-float/index.js`)
+- `hang(santaScene, clips)` builds the pose from clips he has: arms = `hitback` at 0.37 s (both hands up, 58 cm apart), fists = `katana_idle`, legs = `fall`, rest = `idle2`. `bag.bar` is the bone he holds; IK only closes the last bit. A baked hang clip on his rig (owner of the characters) would be better than this mix.
+- The mixer skips a bone whose clip value did not change: anything laid over a clip must be taken off again before `mixer.update`, or his arms stay up after landing.
+- `make({ rider: true })` in `bag/index.js` = the higher, slower flight. On the ground the fan, bar and ropes are packed away, so an open mouth shows an empty glowing sack.
+- Ornaments use the launcher's four colours and rules (`nice-ornament`: red bang, green fir, gold dazzle, blue freeze); silver bells exist only here. This snow globe slows an AREA, open snow without glass; the globe mortar traps ONE enemy under glass.
+
 ## How the folding works (`pieces/sack/shared/rig.js`)
 - Every hinge and slide is a bone; the whole machine is ONE skinned mesh + one for ink + one for what glows, so 100+ moving parts cost 3 draws.
 - Parts are BUILT IN THE FOLDED POSE at true size. Opening only turns and slides bones. No part of the machine is scaled; only loose bits (snow, scraps, casings, sparks), the muzzle flash and the broken gun's coil spring change size.
@@ -58,7 +65,7 @@ Triangles are the present alone, as the game loads it: `make({ demo: false })` l
 - The snow machine and the bridge stand off-centre in the showroom; with `demo: false` the snow machine stands at the origin.
 - The decoy is a toy, not Santa: hoops, tin arms and a badly painted face, so nobody takes him for the player up close.
 - The green ribbon holds the torn wall halves together; the rising lid pulls it off, then the paper falls.
-- Budget per present: about 8k near, 3k far. `rig.js` cuts detail by SIZE of the part (nobody counts the corners of a 2 cm knob), thin sheets have no rims and a flat outline, tiny parts have no ink. Still over: bag 16k, of which 4.3k is cloth (one per player), mine 10.6k, ornaments 10k (five kinds at once).
+- Budget per present: about 8k near, 3k far. `rig.js` cuts detail by SIZE of the part (nobody counts the corners of a 2 cm knob), thin sheets have no rims and a flat outline, tiny parts have no ink. Still over: bag 16k, of which 4.3k is cloth (one per player), mine 11.5k, ornaments 10k (five kinds at once).
 - `HID` must be imported: browsers have a global of that name (WebHID), so forgetting it gives NaN bones and no error.
 
 ## Next
