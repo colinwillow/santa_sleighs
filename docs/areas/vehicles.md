@@ -114,3 +114,9 @@ Measured until every part is within 6 % of its place: to gunship .53 s, back fro
 
 ## Parked: the reindeer walker
 Waits (producer, Dec 24). Plan, nothing built: riding on the ground and pushing the stick = legs. Four legs folded under the side panels (thigh forward / back, shin beside it, hoof), the ram's horns uncurl into antlers joint by joint, the pine cone nose goes up and forward on a neck of nested brass rings and opens as a jaw, lids roll off two eyes. Feet planted by a trot with IK on `floorBelow`. RISE takes off. Picture: `images/feedback/push/arsenal/sleigh_2_walker.jpg`.
+
+## Speed (Dec 24, after Colin's 7 fps)
+- **Parked = asleep** (`wsSleep`, 05q_sleighwar): once the fortress stands, `transformer/parked.bin` (one still mesh, 5,900 of 9,500 triangles, only what is visible from outside) takes its place. No bones, springs, embers; healing, turret shots and presents run on timers. Riding, CALL, autopilot or damage wake it. Friends' parked sleighs the same. **After any change to body.js, tent.js or the fortress pose run `node pieces/vehicles/_tools/park.mjs`.**
+- Its ink line is drawn only within 24 m. Skinned bodies have a fixed ball, so they are culled behind the camera.
+- Flying: aim line and drop marker walk the world every third frame (aim every second while firing), camera wall check every second; between, the last distance is carried along.
+- Measured on LOW, headless, suburb street. Parked: 6.5 draws / 25.4k tris / 0.9 ms -> 2 / 11.7k / 0.03 (0 when out of view). Flying: 6.5 draws / 25k tris, CPU about 10 -> 5.5 ms (same machine speed). Cutter: 3 draws / 7k / 0.5 ms. No lights in any of them.
