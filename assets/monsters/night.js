@@ -16,10 +16,10 @@ export const ROUND = [
 ];
 // the lamps at the end: x, height, z, reach
 const LAMPS = [[-1.6, 4.2, -13.5, 6.5], [2.2, 4.2, -19.5, 6.5], [-1.8, 4.2, -26, 6.5], [2, 4.2, -33, 7]];
-export async function night(S, r, cam, H, q) {
+export async function night(S, r, cam, H, q, gate) {
   // from far away a sleeping one is its light version, the snowman the one everybody knows
   const man = S.man, twin = async e => { if (e.id === 'snowman') return man; const F = await make('monsters/' + e.id + '_far', null, e.opt), A = e.h.A.root; F.beast.hung = !!e.leap; F.beast.setState('asleep'); F.step(0, 0); F.root.position.copy(A.position); F.root.rotation.copy(A.rotation); F.root.visible = false; F.root.traverse(m => { m.userData.noShadow = true; }); S.scene.add(F.root); return F.root; };
-  const waves = []; for (const w of ROUND) { const L = []; for (const m of w.who) { const e = { ...m, dead: false }; e.h = await hunt(S, r, cam, H, q, { id: m.id, spots: m.at && [m.at], opt: m.opt, leap: m.leap, hold: true, once: true, fell: f => { e.dead = true; e.t = 0; } }); e.far = await twin(e); L.push(e); } waves.push({ ...w, who: L, t: 0, on: false }); }
+  const waves = []; for (const w of ROUND) { const L = []; for (const m of w.who) { const e = { ...m, dead: false }; if (gate) await gate(m.id); e.h = await hunt(S, r, cam, H, q, { id: m.id, spots: m.at && [m.at], opt: m.opt, leap: m.leap, hold: true, once: true, fell: f => { e.dead = true; e.t = 0; } }); e.far = await twin(e); L.push(e); } waves.push({ ...w, who: L, t: 0, on: false }); }
   const all = waves.flatMap(w => w.who), P = H.P; let i = 0, quiet = 0, end = -1; const c0 = U.uC.value.map(c => c.clone()), w0 = U.uP.value.map(p => p.w), rc = U.uRC.value.map(c => c.clone()), slot = [], v = new Vector3();
   // on like an old tube: twice for a moment, then for good
   const tube = t => t < 0 ? 0 : t < .07 ? .8 : t < .19 ? .08 : t < .25 ? .9 : t < .42 ? .15 : clamp(.6 + (t - .42) * 1.2);
@@ -31,9 +31,11 @@ export async function night(S, r, cam, H, q) {
   return window.NIGHT = { waves, all, info: () => ({ i, end, awake: all.filter(e => !e.dead && e.h.info().state !== 'asleep').map(e => e.id), list: all.map(e => [e.id, e.dead ? 'dead' : e.h.info().state, +e.h.info().hp.toFixed(1)]) }),
     step(dt) { for (const e of all) { dt = e.h.step(dt); if (e.dead && e.t >= 0) { e.t += dt; if (e.t > .5) { e.t = -1; const p = e.h.foe.pos; if (e.drop) S.drop?.(e.drop, { x: p.x, z: p.z }, { x: P.pos.x - p.x, z: P.pos.z - p.z }); } }
         // far off and asleep, or long dead: not drawn
-        const D = Math.hypot(e.h.foe.pos.x - P.pos.x, e.h.foe.pos.z - P.pos.z); const sleeps = !e.dead && e.h.info().state === 'asleep', far = sleeps && (D > 11 || e.far === man); e.far.visible = far && !(D > 26 && e.h.foe.h < 1.2);
+        const D = Math.hypot(e.h.foe.pos.x - P.pos.x, e.h.foe.pos.z - P.pos.z); const sleeps = !e.dead && e.h.info().state === 'asleep', far = sleeps && (S.calm || D > 11 || e.far === man); e.far.visible = far && !(D > 26 && e.h.foe.h < 1.2);
         // pieces stay as long as he can see them
         if (e.dead && !e.gone && (e.old = (e.old || 0) + dt) > 12) { v.set(e.h.foe.pos.x, 1, e.h.foe.pos.z).project(cam); e.gone = D > 5 && (v.z > 1 || Math.abs(v.x) > 1.5); } const vis = !far && !e.gone; if (vis !== e.vis) e.h.A.root.visible = e.vis = vis; }
+      // the opening still plays (assets/home/opening.js)
+      if (S.calm) return dt;
       const w = waves[i]; if (!w) { quiet += dt; if (quiet > 2.6) lights(dt); return dt; }
       if (!w.on) { quiet += dt; if (quiet < w.wait) return dt; w.on = true; w.t = 0; for (const e of w.who) if (e.h.foe.thing) { e.h.foe.thing = false; S.foes.push(e.h.foe); } }
       w.t += dt; const woke = w.who.some(e => e.dead || e.h.info().state !== 'asleep'); if (w.t > w.call || (w.who.length > 1 && woke && w.t > 1)) for (const e of w.who) e.h.foe.call = true;

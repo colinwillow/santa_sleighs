@@ -37,7 +37,7 @@ export const KINDS = {
 };
 // o (night.js): id, spots, opt for the model, hold: it stays a thing until foe.thing is false; foe.call: it wakes however far he is; once: no new one afterwards; leap: [x, z] where it jumps to from where it hangs, fell: told when it is dead
 export async function hunt(S, r, cam, H, q, o = {}) {
-  const id = o.id || (/^[a-z]/.test(q.get('hunt')) ? q.get('hunt') : 'present'), kind = KINDS[id.split('_')[0]] ? id.split('_')[0] : 'present', K = { ...KINDS[kind], ...TOUGH[kind] }, A = (kind === 'snowman' && S.sleeper) || await make('monsters/' + id, null, o.opt), b = A.beast, P = H.P, z = A.root.scale.x, armed = q.has('arm'), R = Math.random, spots = (o.spots || K.at).slice(); let spot = 0;
+  const id = o.id || (/^[a-z]/.test(q.get('hunt')) ? q.get('hunt') : 'present'), kind = KINDS[id.split('_')[0]] ? id.split('_')[0] : 'present', K = { ...KINDS[kind], ...TOUGH[kind] }, A = await make('monsters/' + id, null, o.opt), b = A.beast, P = H.P, z = A.root.scale.x, armed = q.has('arm'), R = Math.random, spots = (o.spots || K.at).slice(); let spot = 0;
   // the snowman takes the place of the one everybody knows
   if (K.man && S.man) { const m = S.man, i = S.solids.findIndex(s => s.n === 'snowman'); if (i >= 0) S.solids.splice(i, 1); m.visible = false; spots[0] = [m.position.x, m.position.z, m.rotation.y]; }
   // a page may have its own place for it (the snow plough: in the middle of the road)
