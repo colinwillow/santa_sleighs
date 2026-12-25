@@ -28,7 +28,7 @@ hand0 = (P0[I['RightHand']] - P0[I['RightArm']]) / AL; K = [(0, hand0), (.13, A(
 for i in range(18):
     t = i / FPS; R, T = R0.copy(), T0.copy()
     for n in ('Spine', 'Spine1', 'Spine2'): turn(R, T, n, lean(t), tw(t), -.35 * tw(t))
-    turn(R, T, 'Neck', -lean(t), -tw(t)); turn(R, T, 'Head', -2 * lean(t) - 8 * sm(t, .05, .2) * (1 - sm(t, .35, .55)), -1.6 * tw(t)); up = sm(t, .14, .26) * (1 - sm(t, .30, .44)); turn(R, T, 'RightShoulder', 0, 0, -16 * up)
+    turn(R, T, 'Neck', -lean(t), -tw(t)); turn(R, T, 'Head', -2 * lean(t) - 8 * sm(t, .05, .2) * (1 - sm(t, .35, .55)), -1.6 * tw(t))
     if 0 < i < 17: limb(R, T, ARM('Right'), at(R, T, 'RightArm') + go(t) * AL, A(-.8, -.35, -.3) if t > .05 else A(-.6, -.2, -.8), None)
     shut(R, 'Right', sm(t, 0, .06) * (1 - sm(t, .24, .28) * .9) if t < .30 else .1 * (1 - sm(t, .3, .5))); RR.append(R); TT.append(T[h])
 save('fling', RR, TT, UPPER)
@@ -37,7 +37,7 @@ N = 36; RR, TT, short = [], [], 0; crown = at(R0, T0, 'Head_End' if 'Head_End' i
 for i in range(N + 1):
     w = 2 * np.pi * i / N; R, T = R0.copy(), T0.copy(); s1, s2 = np.sin(w), np.sin(2 * w); T[h] = T0[h] + qrot(qinv(pq), A(.02 * s1, .015 * s2, 0)); turn(R, T, 'Hips', 42 + 4 * s1, -8 + 3 * s1, -7)
     for n in ('Spine', 'Spine1', 'Spine2'): turn(R, T, n, -3 - s2, -3, -3)
-    turn(R, T, 'Neck', -20, 5, 3); turn(R, T, 'Head', -28 + 2 * s2, 6, 4); turn(R, T, 'RightShoulder', 0, 0, -26)
+    turn(R, T, 'Neck', -20, 5, 3); turn(R, T, 'Head', -28 + 2 * s2, 6, 4)
     short = max(short, limb(R, T, ARM('Right'), at(R, T, 'RightArm') + AL * A(.08, .86, .50), A(-1, 0, -.3), None)); shut(R, 'Right', 1)
     for sd, x in SIDES: a = w + (0 if x < 0 else np.pi); limb(R, T, LEG(sd), at(R, T, sd + 'UpLeg') + LL * A(.12 * x, -.66 + .16 * np.cos(a), -.60 + .22 * np.sin(a)), A(.35 * x, -.1, 1), None); turn(R, T, sd + 'Foot', 34)
     W, X = fk(R, T); top = X[I['Head']] + qrot(W[I['Head']] if 0 else qmul(W[I['Head']], qinv(W0[I['Head']])), HAT := A(.17, .235, -.03) * (LL / .5)); short = max(short, 0); m = limb(R, T, ARM('Left'), top, A(1, .1, .1), None); RR.append(R); TT.append(T[h])

@@ -16,7 +16,7 @@ GRAB, UP, END = .27, .46, .87; SIZE = 1 if 'bottle_1' in I else P0[I['RightArm']
 for i in range(int(round(END * FPS)) + 1):
     t = i / FPS; R, T = R0.copy(), T0.copy(); down = sm(t, 0, GRAB - .03) * (1 - sm(t, GRAB + .05, UP)); yank = sm(t, GRAB + .02, UP - .04) * (1 - sm(t, UP, END)); ready = sm(t, GRAB + .08, UP + .16)
     for n in ('Spine', 'Spine1', 'Spine2'): turn(R, T, n, 5 * down - 3 * yank, -4 * down + 5 * yank, 3 * down - 1.5 * yank)
-    turn(R, T, 'RightShoulder', 0, -8 * down, 6 * down); turn(R, T, 'Neck', 9 * down, -10 * down); turn(R, T, 'Head', 11 * down - 4 * yank, -16 * down)
+    turn(R, T, 'Neck', 9 * down, -10 * down); turn(R, T, 'Head', 11 * down - 4 * yank, -16 * down)
     W, X = fk(R, T); rest = X[I['RightHand']].copy(); q = R.copy()
     for n in ('RightShoulder', 'RightArm', 'RightForeArm', 'RightHand'): q[I[n]] = TH[I[n]]
     W2, X2 = fk(q, T); aim = X2[I['RightHand']]; at = bottle + A(-.03, .115, .02); high = A(-.36, 1.22, .34)
