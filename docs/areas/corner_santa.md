@@ -108,3 +108,11 @@ Sheets: `santa2_milk` (close), `santa2_milk_moves` (rows from the side and the f
 - Small life: `life.js`. The cigar wobbles when he grumbles, smokes, slides to the corner while he drinks. `H.life.bottle()` = one belt bottle is used, back after `BACK` seconds (called when he throws milk, `assets/weapons/arm.js`).
 - Looked at in renders: weapon holds, plough, sleigh, stool, booth, counter with glass: no number of theirs had to change.
 - Open: `assets/houses/hat.json` lists the hat faces of santa2 only, so the thief cannot take this one's hat yet (he keeps it, no error).
+
+## The waitress of the diner (`pieces/corner/people/waitress.js`, sheet `waitress_1.jpg`)
+- `diner.html` (or `?try=diner/diner_whole...`, `?people=0` without her); `?who=waitress` = her alone, `&move=pour`.
+- Alone she wipes the counter (the cloth goes with her hand), stands with a hand on her hip, smokes, looks over her glasses. Her head follows Santa while she stands, not while she works.
+- He sits down at the counter: she looks, walks over, takes the jug, pours, pushes the glass, walks back. About 12 s until the glass is before him (diner/waitress.js planned 9.3). If she is smoking she leaves out the second pull. An empty glass that comes back is filled again.
+- Places, jug and glass are the diner's (`assets/diner/waitress.js`, `A.serves`); her moves are in `gestures.py` (`MOVES['waitress']`, made from those same numbers: if the diner moves the jug, glass, cloth or ashtray, make her again). Hand kinds 4 = cigarette, 5 = flat. `wisps.py` = takes loose scraps of hair out. `smoke()` in `santa/life.js` = the thin smoke for both.
+- Making: `wisps.py` -> `santa/clips.py` (`breath=Unarmed_Idle_01:cut/1/6.8/.5 walk=Female_Walk:step/.95/1/.62`) -> `gestures.py` -> `make.mjs`, `bake.py` (own colours and flat redraw mixed 40/60), `lit.py`.
+- Not done: coffee pot, booth with the pad, leaning on her elbows, smoking outside; no sound of her own; in the layouts (`?place=`) she is not there yet.
