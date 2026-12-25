@@ -128,6 +128,6 @@ export async function placing(S, r, cam, H, q) {
   // ---- which layout: a link, a committed one, or where he left off
   let L = location.hash.startsWith('#layout=') ? fromText(location.hash) : null; const file = q.get('layout'); if (!L && /^[\w-]+$/.test(file || '')) { try { L = fromJSON(await (await fetch(new URL(`../../../layouts/${file}.json`, import.meta.url))).json()); } catch { } }
   if (L && L.empty !== EMPTY) { location.replace(`${location.pathname}?place=1${L.empty ? '&empty=1' : ''}${W}#layout=${toText(L)}`); return A; }
-  if (L) { take(L); history.replaceState(null, '', location.pathname + '?place=1' + (EMPTY ? '&empty=1' : '') + W); } else if (store.all[store.cur[G]]) cur = store.cur[G]; else { L = Object.keys(store.all).find(k => gOf(store.all[k].t) === G); if (L) cur = store.cur[G] = L; else begin({ name: newName(), things: [] }); }
+  if (L) { take(L); if (!q.has('fight')) history.replaceState(null, '', location.pathname + '?place=1' + (EMPTY ? '&empty=1' : '') + W); } else if (store.all[store.cur[G]]) cur = store.cur[G]; else { L = Object.keys(store.all).find(k => gOf(store.all[k].t) === G); if (L) cur = store.cur[G] = L; else begin({ name: newName(), things: [] }); }
   wires(false); eye(); list = await ui.start(); ui.undo(false); fill(fromText(store.all[cur].t) || {}).then(() => { if (WALK && !walking) { F.set(-.5, 0, EMPTY ? 1 : -2); v.a = 0; walk(true); const P = H.P, a = Math.atan2(P.pos.x + .5, P.pos.z + 12); P.yaw = a + Math.PI; H.C.face(a); H.C.snap(P); } }); weigh(); return A;
 }
