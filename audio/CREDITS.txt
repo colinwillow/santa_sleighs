@@ -215,3 +215,11 @@ MONSTERS, SANTA'S STEPS, LETTER, PLOUGH (audio/ms_*.mp3, sa_*.mp3, pl_*.mp3; cut
 - "42 snow and gravel footsteps" (recorded by Corsica_S, cut by Iwan Gabovitch, released as CC0): every boot of Santa's in snow: https://opengameart.org/content/42-snow-and-gravel-footsteps
 - "10 book page flips" (StarNinjas): paper: https://opengameart.org/content/10-book-page-flips
 - "Car sound effects pack" (recorded with a phone): the plough's engine: https://opengameart.org/content/car-sound-effects-pack-low-quality
+FINDS, DINER, CARS (audio/fi_*.mp3, di_*.mp3, ca_*.mp3; cut by tools/sfx_assets.py) -- recorded CC0 only, from the packs named above (small bells: sl_bells_loop, already credited) and
+- "Steam release sounds": the cigar in the camper's mug: https://opengameart.org/content/steam-release-sounds
+THE QUIET BED OF THE STREET (audio/bd_*.mp3; cut by tools/sfx_assets.py) -- recorded, each one CC0 (looked up on its own page)
+  bd_wind_loop: from loop_wind ("Storm Arwen 2022" by Tsorthan Grove, see above)
+  bd_factory_loop: "UnderBridgeFactory.wav" by peqdavid5, a factory heard from outside, https://freesound.org/s/478650/
+  bd_hum_loop: "transformer at night.wav" by ideaph, https://freesound.org/s/641208/
+  bd_tube_loop: "Fluorescent lightbulb hum buzz (Extended)" by Developer_Jake, https://freesound.org/s/638895/
+  bd_dog_*: "Dog Barking at Night" by spirit.zip, https://freesound.org/s/849570/
