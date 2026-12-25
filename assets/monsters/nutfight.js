@@ -7,7 +7,7 @@ import { Vector3 } from 'three';
 import { clamp } from './rig.js';
 // need: points a chapter lasts (a quick blow in the open 1, the end of a string 2, a full big one 3). open: most of them in one opening. shut, back: share that counts on his closed front and from behind. key: from behind in the last chapter so many times as much. gun, gunOpen: points a second of steady fire
 // front: quick blows on the front until he shoves, forget: seconds until they are forgotten. bomb: points of a blast
-export const FIGHT = { need: [5.5, 6, 6], open: 5, shut: .07, back: .3, key: 2, gun: .2, gunOpen: 1, front: 4, forget: 1.7, bomb: 3 };
+export const FIGHT = { need: [5.5, 6, 6], open: 5, shut: .07, back: .3, key: 2, gun: .2, gunOpen: 1, front: 4, forget: 1.7, bomb: 3, bare: .35 };
 // v, turn: marching. wind: seconds the jaw is cranked open, again: the second lunge. far: metres of a lunge at most, from: begins it so near. stuck, dizzy: seconds he is open. rest: seconds between two big blows. sweep: how often it is the arm. whirl: seconds, quick: metres a second
 export const CHAPTER = [
   { v: 2.2, turn: 2.6, wind: 1.05, far: 2.7, from: 3.5, stuck: 1.9, rest: [.9, 1.4], sweep: .4 },
@@ -19,7 +19,7 @@ export const CHAPTER = [
 export const SHOVE = { brace: .36, v: 14, up: 4.6, reach: 2.3, rest: .5 };
 // bite: how near his mouth, high: jumps over it from here. arm: how long, low: slides under it, over: jumps over it. whirl: how near
 const REACH = { bite: .85, front: 1, high: .75, arm: 2.45, over: .6, whirl: 1.55 };
-const OFF = [['hat', 'plate'], ['coatF', 'coatB', 'arm0', 'lever']], IN = 'jaw', BUSY = /^(brace|shove|lunge|stuck|sweep|whirl)$/;
+const IN = 'jaw', BUSY = /^(brace|shove|lunge|stuck|sweep|whirl)$/;
 const V = () => new Vector3(), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 export function extra({ S, P, A, b, foe, K, shift, world, bite, tear, die, setHp, stop }) {
   const need = FIGHT.need.map(n => n * (K.short || 1)), at = V(), d = V(), m = V(), run = V(), say = (...q) => A.say?.(...q), R = Math.random, fl = foe.feel;
@@ -29,11 +29,12 @@ export function extra({ S, P, A, b, foe, K, shift, world, bite, tear, die, setHp
   const open = () => !calm && budget > 0 && (b.state === 'stuck' || b.state === 'dizzy' || b.state === 'reel' || fl.busy || (b.state === 'sweep' && b.t > 1.02));
   const gapes = () => !calm && ((b.state === 'lunge' && b.t > b.plan.wind * .2 && b.t < b.plan.wind + .12) || b.state === 'dizzy');
   const go = (s, opens) => { A.drive(); b.setState(s); done = false; if (opens) budget = FIGHT.open; }, free = (k = 1) => { set = false; const [p, q] = C().rest; rest = (p + R() * (q - p)) * k; go('stand'); };
-  const show = () => { let left = -got; for (let i = ch; i < 3; i++) left += need[i]; setHp(K.hp * clamp(left / need.reduce((x, y) => x + y), .02, 1)); };
-  const lose = (list, dir) => { fl.lose(list, dir, 1.3); for (const n of list) b.gone.add(n); };
+  const share = () => { let left = -got; for (let i = ch; i < 3; i++) left += need[i]; return clamp(left / need.reduce((x, y) => x + y), .02, 1); }, show = () => setHp(K.hp * share());
+  // the fewer boards on him, the more hurry: this much at the end
+  const bare = () => { b.bare = fl.worn.bare; K.v = C().v * (1 + FIGHT.bare * b.bare); };
   // a chapter is over: what hangs loose flies off, he flies the other way, and gets up as somebody else
   function next(place, dir) { got = 0; front = 0; second = false; caught = null; if (ch === 2) { setHp(0); fl.hit(4, place, dir, { kind: 'end', force: 17, up: 6, big: true }, 0, true); tear(place, dir, 16); say('ms_woodbreak', 1, .8); die(dir, 17); return; }
-    const L = OFF[ch]; b.setState('hit'); fl.hit(4, place, dir, { kind: 'end', force: 18, up: 8, big: true }, .5, false); lose(L, dir); ch++; b.ch = ch; calm = thrown = true; K.v = C().v; K.turn = C().turn; S.pow?.(place, dir, 2, foe.id, 4); tear(place, dir, 16); say('ms_woodbreak', 1, 1); say('ms_spring', 1, .8); show(); }
+    b.setState('hit'); fl.hit(4, place, dir, { kind: 'end', force: 18, up: 8, big: true }, .5, false); fl.worn.strip(ch, dir); ch++; b.ch = ch; calm = thrown = true; K.v = C().v; K.turn = C().turn; S.pow?.(place, dir, 2, foe.id, 4); tear(place, dir, 16); say('ms_woodbreak', 1, 1); say('ms_spring', 1, .8); show(); }
   // hunt.js hands every hit over: how counted what it was, shot, since = seconds since the one before
   function own(power, point, dir, how, shot, since) {
     const place = V().copy(point || at.copy(foe.pos).addScaledVector(dir, -foe.r).setY(foe.pos.y + 1.4)), y = yaw(), before = -(dir.x * Math.sin(y) + dir.z * Math.cos(y)) > -.15, big = !!how.big || (!shot && power >= 3), blast = how.kind === 'blast', s = b.state;
@@ -44,7 +45,7 @@ export function extra({ S, P, A, b, foe, K, shift, world, bite, tear, die, setHp
     if (o && !blast) { n = Math.min(n, budget); budget -= n; } got += n; if (got >= need[ch]) { next(place, dir); return true; } show();
     // shut: he only jolts. Open: every blow sends him back, a big one on his back
     const stay = s === 'stuck' && b.plan.on !== 'ground', throws = (o && big && !fl.busy) || (blast && power >= 3); if (throws) { b.S.jaw.to = .6; thrown = true; }
-    fl.hit(shot ? Math.min(power, 1.5) : throws ? Math.max(3, power) : Math.min(power, 2), place, dir, throws ? { ...how, force: Math.max(11, Math.min(how.force || 0, 15)), up: 5, big: true } : { ...how, big: false, force: Math.min(how.force ?? 5, o ? 6 : 4), up: 0 }, .5, false); if (stay && !throws) fl.slow(0);
+    stop(fl.hit(shot ? Math.min(power, 1.5) : throws ? Math.max(3, power) : Math.min(power, 2), place, dir, throws ? { ...how, force: Math.max(11, Math.min(how.force || 0, 15)), up: 5, big: true, own: true } : { ...how, big: false, force: Math.min(how.force ?? 5, o ? 6 : 4), up: 0, own: true }, share(), false) || 0); bare(); if (stay && !throws) fl.slow(0);
     if (!shot || since > .3) { tear(place, dir, shot ? 2 : throws ? 14 : o ? 9 : 3); S.pow?.(place, dir, shot || !o ? 0 : big ? 2 : 1, foe.id, power); }
     if (!shot && !o && !blast && !(set && (s === 'lunge' || s === 'sweep')) && !(s === 'lunge' && b.t > b.plan.wind * .6) && !(s === 'sweep' && b.t > .4)) { front += (before ? 1 : .6) * (big ? 1.5 : 1); idle = 0; if (front >= FIGHT.front && !fl.busy) { front = 0; go('brace'); } }
     return true; }
@@ -63,8 +64,8 @@ export function extra({ S, P, A, b, foe, K, shift, world, bite, tear, die, setHp
     // milk into the open jaw is a bang as well; otherwise it only gums him up
     wet() { if (calm || b.state === 'chomp' || !foe.alive) return false; if (gapes()) { chomp(); return true; } if (b.state === 'whirl') return false; if (!fl.busy) { b.plan.reel = 1; go('reel', true); budget = 2; } say('ms_plop', .8, .8); return true; },
     // the hook: with the key out it pulls the key, otherwise it turns him round, his back to Santa. The line then pulls Santa to him
-    hooked(place, dir) { if (calm || !foe.alive || b.state === 'chomp') return; say('ms_ratchet', 1, 1.5); if (ch === 2 && !b.gone.has('key')) { lose(['key'], m.copy(dir).negate()); say('ms_spring', 1, 1); b.plan.dizzy = 3; go('dizzy', true); got += 3; if (got >= need[2]) got = need[2] - .1; show(); return; } turnBy = Math.PI; b.plan.reel = 1.7; go('reel', true); },
-    fresh() { ch = got = budget = front = 0; calm = done = second = thrown = false; caught = null; idle = 9; rest = .6; last = was = ''; turnBy = 0; b.ch = 0; b.gone.clear(); K.v = C().v; K.turn = C().turn; },
+    hooked(place, dir) { if (calm || !foe.alive || b.state === 'chomp') return; say('ms_ratchet', 1, 1.5); if (ch === 2 && !b.gone.has('key')) { fl.lose(['key'], m.copy(dir).negate(), 1.3); say('ms_spring', 1, 1); b.plan.dizzy = 3; go('dizzy', true); got += 3; if (got >= need[2]) got = need[2] - .1; show(); return; } turnBy = Math.PI; b.plan.reel = 1.7; go('reel', true); },
+    fresh() { ch = got = budget = front = 0; calm = done = second = thrown = false; caught = null; idle = 9; rest = .6; last = was = ''; turnBy = 0; b.ch = 0; b.bare = 0; K.v = C().v; K.turn = C().turn; },
     mind(dt, D, turn, way, aim) {
       const s = b.state, t = b.t, to = Math.atan2(P.pos.x - foe.pos.x, P.pos.z - foe.pos.z), off = wrap(to - yaw()), near = Math.hypot(P.pos.x - foe.pos.x, P.pos.z - foe.pos.z); if (foe.dazed || foe.goal) return false;
       if (thrown) { thrown = false; if (calm) { go('change'); return true; } free(.5); }
@@ -91,7 +92,7 @@ export function extra({ S, P, A, b, foe, K, shift, world, bite, tear, die, setHp
       if (b.bang) { b.bang = false; mouth(at); say(b.plan.on === 'ground' ? 'ms_plop' : 'ms_woodbreak', 1, .7); tear(at, d.set(0, .6, 0), b.plan.on === 'ground' ? 14 : 8, b.plan.on === 'ground' ? [0xf2eedd, 0xe4e0d0, 0xc9d6d0] : K.bits); } if (b.tug) { b.tug = false; say('ms_ratchet', .5, .6); mouth(at); tear(at, d.set(0, .5, 0), 3, [0xf2eedd, 0xe4e0d0]); } if (b.pop) { b.pop = false; say('ms_plop', 1, 1.3); }
       if (b.whoosh) { b.whoosh = false; say('ms_woodstep', 1, 1.5); S.shove?.({ x: foe.pos.x + Math.sin(yaw()), y: foe.pos.y + .9, z: foe.pos.z + Math.cos(yaw()) }, 1.7, { x: Math.sin(yaw()), z: Math.cos(yaw()) }, 3, 'hit'); } if (b.state !== was) { if (/sweep|stuck|whirl/.test(was)) set = false; if (b.state === 'whirl') say('ms_spin', 1, 1); was = b.state; } if (b.state === 'whirl' && b.t > .7) A.hum?.('ms_roll', .8, 1.3); },
     // for tests and pictures: this chapter is over now; no big blow for so long
-    force: () => next(V().copy(foe.pos).setY(foe.pos.y + 1.5), V().set(-Math.sin(yaw()), 0, -Math.cos(yaw()))), rest: x => { rest = x; },
+    force: () => next(V().copy(foe.pos).setY(foe.pos.y + 1.5), V().set(-Math.sin(yaw()), 0, -Math.cos(yaw()))), rest: x => { rest = x; }, open: () => { b.plan.reel = 9; go('reel', true); },
     info: () => ({ ch, set, got: +got.toFixed(2), budget: +budget.toFixed(2), open: open(), calm, rest: +rest.toFixed(2), front }),
   };
 }
