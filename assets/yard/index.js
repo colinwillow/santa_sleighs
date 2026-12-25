@@ -21,6 +21,7 @@ import { grump, chair as hisChair, pile, signs, you, square, snake, bell, meek, 
 import { yard, PIECES } from './yards.js';
 import { chair, cups, pathbulbs, ladder, bulbbox, sign, postbox, field, prints, slush } from './small.js';
 import { walkers, hopeful, vain, shy } from './residents.js';
+import { snowmaker } from './snowmaker.js';
 import { washing, swings, pool, oldTree, trampoline } from './play.js';
 const it = (id, name, tags, build, opt = {}) => ({ id, name, tags: ['yard', ...tags], build: (P, o) => build(P, { ...opt, ...o }) });
 const items = [
@@ -152,6 +153,7 @@ const items = [
     it('yard_trailer', 'Yard: somebody waits', ['scene', 'opens'], yard('yard_trailer')),
     it('yard_bungalow', 'Yard: the lost competition', ['scene', 'opens'], yard('yard_bungalow')),
     it('yard_empty', 'Yard: nobody home', ['scene'], yard('yard_empty')),
+    it('snowman_machine', 'Snowman machine, home-made, with a crank', ['park', 'reacts', 'takes a hand'], snowmaker),
     it('trampoline', 'Trampoline', ['moves', 'throws'], trampoline),
 ];
 for (const [id, from, opt] of PIECES) { const b = items.find(i => i.id === from); items.push({ id, name: `${b.name} (${id.split('_').pop()})`, tags: [...b.tags, 'part of a yard'], build: (P, o) => b.build(P, { ...opt, ...o }) }); }

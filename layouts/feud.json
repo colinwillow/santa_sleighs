@@ -30,5 +30,7 @@
   ["yard/treeline_b",-0.6,-28.6,0,110],
   ["yard/treeline",6.8,-25,180,100],
   ["yard/treeline_b",-15.4,-9.2,270,110],
-  ["yard/treeline_b",-15.4,-0.8,270,100]
+  ["yard/treeline_b",-15.4,-0.8,270,100],
+  ["wear/colander",-5.9,-13.0,90,100],
+  ["wear/vest",-7.7,-10.0,100,100]
 ] }
