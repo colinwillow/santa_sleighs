@@ -17,7 +17,7 @@ const dash = (B, a, b, w = .0035, c) => B.seg(a, b, w, c, 0);
 export function eared(P, o = {}) {
   const B = P.part('it', { mat: 'cloth', hp: 3 }), n = 24, Y = 0xd99a2b, C = 0xe8d9b0, R = 0x8e3324, G = 0x2f5f58;
   // the dome, a little pointed, slouching to the back
-  const H = [[-.012, .168], [.03, .176], [.062, .178], [.094, .172], [.124, .158], [.150, .136], [.171, .106], [.186, .07], [.194, .034], [.196, .004]], ring = ([y, r], k = 0) => oval(0, y, -.012 * (y / .1) ** 1.5, r + k, (r + k) * 1.06, n, (i, a) => [1 + .012 * Math.sin(i * PI), 0]);
+  const H = [[-.012, .168], [.03, .176], [.062, .178], [.094, .172], [.124, .158], [.150, .136], [.171, .106], [.186, .07], [.194, .034], [.196, .004]], ring = ([y, r], k = 0) => oval(0, y, -.012 * (Math.max(0, y) / .1) ** 1.5, r + k, (r + k) * 1.06, n, (i, a) => [1 + .012 * Math.sin(i * PI), 0]);
   // one zigzag, two plain lines, a dotted one, green on top
   knit(B, H.map(h => ring(h)), (i, j) => { const k = j % 4; if (i === 1) return C; if (i === 2) return k === 0 ? R : C; if (i === 3) return k % 2 ? R : C; if (i === 4) return k === 2 ? R : C; if (i === 6) return j % 2 ? C : Y; return i > 6 ? G : Y; }, { e: .22 });
   // stitches: small slanting strokes, denser towards the shade

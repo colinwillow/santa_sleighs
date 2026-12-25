@@ -7,7 +7,7 @@ const FEAR = { foe: 9, shot: 13, santa: 2.4, speed: 4.2, quiet: 4.5, calm: 5 };
 export const MOVES = ['idle', 'look', 'wring', 'peek', 'walk', 'run', 'startle', 'cower'], LOOPS = ['idle', 'wring', 'walk', 'run', 'cower'], RATE = { walk: 1.35, run: 1.2 }, FAST = { startle: .12, run: .2 };
 export async function neighbour(S, H) {
   const p = await person(S, 'neighbour', { at: [HOME[0], TOP, HOME[1]], yaw: YAW, loops: LOOPS, pace: { walk: .75, run: 2.48 }, rate: RATE, fast: FAST }); let wait = 4, fear = 0, safe = 0, path = [], mode = 'home', last = '', noise = 0;
-  S.loud = (at, far = FEAR.shot) => { if (Math.hypot(at.x - p.pos.x, at.z - p.pos.z) < far) noise = 1; };
+  const was = S.loud; S.loud = (at, far = FEAR.shot) => { was?.(at, far); if (Math.hypot(at.x - p.pos.x, at.z - p.pos.z) < far) noise = 1; };
   const pick = a => { const b = a.filter(n => n !== last); return last = b[Math.floor(Math.random() * b.length)]; }, home = () => Math.hypot(HOME[0] - p.pos.x, HOME[1] - p.pos.z) < .2;
   // his step is a step: he goes up and down it, everywhere else he stands on the snow
   const level = dt => { const k = Math.max(0, Math.min(1, (-3.72 - p.pos.x) / .3)), y = Math.max(S.ground(p.pos.x, p.pos.z), TOP * k * k * (3 - 2 * k) + (1 - k) * S.ground(p.pos.x, p.pos.z)); p.pos.y += (y - p.pos.y) * (1 - Math.exp(-14 * dt)); };

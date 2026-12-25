@@ -12,7 +12,7 @@ import { TR } from './towerroom.js';
 import { nap, NOISE } from './nap.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), sm = (x, a = 0, b = 1) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 // seconds: over the rim, stuck, plop, the way through the house, out of the fire, sitting there. hurry = how much faster while the stick is pushed
-const DOWN = { hop: .75, stuck: 1.35, plop: .3, way: 2.1, fall: .55, sit: 1.0 }, UP = { stoop: .7, way: 1.1 }, HURRY = 2.3, PUT = 1.7, THICK = .85, STUCK = .24, TIP = .6, FREE = -.5;
+const DOWN = { hop: .75, stuck: 1.35, plop: .3, way: 2.1, fall: .55, sit: 1.0 }, UP = { stoop: .7, way: 1.1 }, HURRY = 2.3, PUT = 1.7, THICK = .85, STUCK = .24, TIP = .34, FREE = -.5;
 export async function flue({ S, r, cam, H, L, K, e, ash, roof, give, wake }) {
   addSounds('flue', { one: { fl_squeak: 'rs_squeak', fl_pop: 'rs_pop', fl_brick: ['br_rockfall_1', 'br_rockfall_2'], fl_snow: 'st_snow_down', fl_thud: ['st_bag_2', 'st_bag_3'], fl_soot: ['ms_rustle_1', 'ms_rustle_2'], fl_creak: ['hm_creak_1', 'hm_creak_2'], fl_shut: 'ca_shut' } });
   const { P, M, I, B, C } = H, A = e.A, a = V(), b = V(), c = V(), q0 = new T.Quaternion(), out = e.out, side = V(out.z, 0, -out.x), top = e.top, yaw = e.yaw, UPV = V(0, 1, 0);
@@ -60,7 +60,7 @@ export async function flue({ S, r, cam, H, L, K, e, ash, roof, give, wake }) {
   const again = () => { if (K.state === 'back') return; K.show(true); sack = true; K.hold(); taking = true; pick = 2; };
   const done = () => { again(); cool = 1.5; if (given) { given = false; wake(e); } };
   // the present: out of the sack, on the floor in front of the tree. It stays there
-  function put(dt) { const k = t / PUT, to = W(TR.tree[0] + .5, .02, TR.tree[1] + .42); let y = Math.atan2(to.x - P.pos.x, to.z - P.pos.z) - P.yaw; y = Math.atan2(Math.sin(y), Math.cos(y)); P.yaw += y * (1 - Math.exp(-11 * dt)); P.vel.set(0, 0, 0); if (at(PUT * .1)) give.took(e); const d = sm(k, .42, .72); L.bend(1.12 * d * (1 - sm(k, .8, 1)), P.yaw); if (k < .77) { give.carry(e, to, k, d); give.hold(e, sm(k, 0, .18)); } else { e.gift.root.position.copy(to); give.hold(e, 1 - sm(k, .77, .97)); } if (at(PUT * .77)) { given = true; e.state = 'inside'; say(home, 'fl_soot', .5, 1.2); } if (k >= 1) play = null; }
+  function put(dt) { const k = t / PUT, to = W(TR.tree[0] + TR.gift[0], .02, TR.tree[1] + TR.gift[1]); let y = Math.atan2(to.x - P.pos.x, to.z - P.pos.z) - P.yaw; y = Math.atan2(Math.sin(y), Math.cos(y)); P.yaw += y * (1 - Math.exp(-11 * dt)); P.vel.set(0, 0, 0); if (at(PUT * .1)) give.took(e); const d = sm(k, .42, .72); L.bend(1.12 * d * (1 - sm(k, .8, 1)), P.yaw); if (k < .77) { give.carry(e, to, k, d); give.hold(e, sm(k, 0, .18)); } else { e.gift.root.position.copy(to); give.hold(e, 1 - sm(k, .77, .97)); } if (at(PUT * .77)) { given = true; e.state = 'inside'; say(home, 'fl_soot', .5, 1.2); } if (k >= 1) play = null; }
   const froze = dt => { P.grounded = true; if (N.froze(t, dt, at, look)) { end(); back = 0; cool = .6; } }, eat = dt => { P.grounded = true; if (N.eat(t, dt, at, look)) { end(); back = 0; } };
   const move = M.move, ask = M.ask, quiet = { x: 0, y: 0 }; let wx = 0, wz = 0, still = 0;
   M.move = dt => { if (!play || play === put || play === eat || play === froze) return move(dt); };
@@ -75,8 +75,8 @@ export async function flue({ S, r, cam, H, L, K, e, ash, roof, give, wake }) {
       if (play) { was = t; t += dt * (hurry && play !== put && play !== froze ? HURRY : 1); play(dt); if (play) { B.root.position.copy(P.pos); B.root.rotation.y = P.yaw; B.root.updateMatrixWorld(true); tuck(play === down && !isIn && t > DOWN.hop * .86, t > DOWN.hop + DOWN.stuck + .07); if (fume) fume.visible = false; if (play === down && !isIn) rims(sm(t, DOWN.hop * .55, DOWN.hop)); } }
       else if (tucked) tuck(false); if (!play && back > 0) { back = Math.max(0, back - dt); const k = 1 - sm(back / .7); cam.position.lerpVectors(from.p, cam.position, k); cam.quaternion.slerpQuaternions(from.q, q0.copy(cam.quaternion), k); }
       if (!isIn) return; R.see(cam.position, P.pos); if (play) { still = 0; return; } if (N.up) { begin(froze); return; } here(); still += dt; const l = Math.hypot(wx, wz), yw = Math.cos(yaw), ys = Math.sin(yaw), x = wx * yw - wz * ys, z = wx * ys + wz * yw;
-      if (!given && e.state === 'asleep' && still > .35 && Math.hypot(inside.x - TR.tree[0] - .75, inside.z - TR.tree[1] - .5) < .8 && /back|down/.test(K.state)) { begin(put); return; }
-      if (!N.eaten && still > .35 && Math.hypot(inside.x - TR.stool[0], inside.z - TR.stool[1]) < .85 && /back|down/.test(K.state)) { begin(eat); return; }
+      if (!given && e.state === 'asleep' && still > .35 && Math.hypot(inside.x - TR.tree[0] - TR.put[0], inside.z - TR.tree[1] - TR.put[1]) < .8 && /back|down/.test(K.state)) { begin(put); return; }
+      if (!N.eaten && still > .35 && Math.hypot(inside.x - TR.stool[0], inside.z - TR.stool[1]) < 1.0 && /back|down/.test(K.state)) { begin(eat); return; }
       const d = [Math.sin(Math.PI / 3), Math.cos(Math.PI / 3)], fire = Math.abs(inside.x) < .55 && inside.z < TR.fire[1] + 1.0 && z < -.7 * l, out2 = inside.x * d[0] + inside.z * d[1] > TR.r - .52 && Math.abs(inside.x * d[1] - inside.z * d[0]) < .5 && x * d[0] + z * d[1] > .7 * l; push = !cool && l > .25 && (fire || out2) ? push + dt : 0; if (push > .22) { push = 0; begin(fire ? rise : door); } } };
   return F;
 }

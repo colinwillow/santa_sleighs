@@ -1,4 +1,4 @@
-// Santa's whole-body blows and throws: smash (heavy, from over his shoulder down into the ground: the bell), sweep (quick, both fists on the handle, down across him: the candy cane), throw (standing), throw_run (while he runs), take (a letter from somebody's hand, take.mjs), belt (a bottle off his belt, also while he walks; ends where throw begins), kick (flat boot against something hip-high .75 m in front of him, then he hops, moves.py).
+// Santa's whole-body blows and throws: smash (heavy, from over his shoulder down into the ground: the bell), sweep (quick, both fists on the handle, down across him: the candy cane), throw (standing), throw_run (while he runs), take (a letter from somebody's hand, take.mjs), belt (a bottle off his belt, also while he walks; ends where throw begins), kick (flat boot against something hip-high .75 m in front of him, then he hops, moves.py), yawn, slap (flat right hand at his side), tug (something out of his beard), tired.py.
 //   const a = await act(H.M, 'smash');     once
 //   a.go();                                 starts it; again while it plays = from the start
 //   a.run(dt);                              every frame BEFORE H.step(dt): lays it over whatever he is doing, in and out by itself. True on the one frame in which it hits or lets go.
@@ -6,7 +6,7 @@
 // a.on = it plays, a.t = seconds, a.hit = second of the blow or the release, a.stop() ends it early. Weapon or thing: child of the bone weapon_root_right, handle towards weapon_tip_2.
 // Only his upper body plays while he runs or walks (legs: false), his own legs carry on; standing still he puts his whole body into it.
 import * as T from 'three';
-export const ACTS = { smash: { hit: .8 }, sweep: { hit: .6 }, throw: { hit: .53 }, throw_run: { hit: .53, legs: false }, take: { hit: .7, in: .3 }, belt: { hit: .27, legs: false, in: .08 }, kick: { hit: .42, in: .06 } }, FADE = { in: .12, out: .22 };
+export const ACTS = { smash: { hit: .8 }, sweep: { hit: .6 }, throw: { hit: .53 }, throw_run: { hit: .53, legs: false }, take: { hit: .7, in: .3 }, belt: { hit: .27, legs: false, in: .08 }, kick: { hit: .42, in: .06 }, yawn: { hit: 2.8, legs: false }, slap: { hit: .46, legs: false, in: .06 }, tug: { hit: 1.62, in: .06 } }, FADE = { in: .12, out: .22 };
 const LOW = /(Hips|UpLeg|Leg|Foot|ToeBase|Toe_End)$/;
 const swap = (n, v) => { const q = v.slice(); for (let i = 0; i < q.length; i += 4) { q[i + 1] *= -1; q[i + 2] *= -1; } return [n.replace(/Left|Right/, s => s === 'Left' ? 'Right' : 'Left'), q]; };
 export async function act(M, name, other = false) {
