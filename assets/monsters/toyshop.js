@@ -3,13 +3,14 @@
 // joined(S, H, A): A = the front, already standing. Gives { back, inBack(), open(on), ready }: open(1) draws the bolts and lets him through
 import * as T from 'three';
 import { make, place } from '../kit.js';
+import { fight } from './shopfight.js';
 import { R as BACK } from './shop.js';
 import { R as FRONT } from '../houses/repairs.js';
 // where the bolted door is in the front's back wall, and the back's own front door (their own axes), the two floors
 const DOOR = { x: 1.5, w: .46, h: 2.05 }, IN = { x: -3.9, w: 1.1 }, FLOOR = { front: .78, back: .09 }, FAR = new T.Vector3(0, -500, 0);
 // the music box stands on the counter, looks to where he comes in. A turn of the crank is worth TURN; left alone it runs down again
 const BOX = { x: .3, y: .98, z: -1.2, yaw: Math.PI / 2, reach: 1.45 }, TURN = .17, DOWN = .045;
-export async function joined(S, H, A) {
+export async function joined(S, H, A, r, cam, q) {
   const P = H.P, B = await make('monsters/shop'), yaw = A.root.rotation.y, c = Math.cos(yaw), n = Math.sin(yaw), dx = DOOR.x - IN.x, dz = FRONT.z0 - BACK.z1, first = S.solids.length;
   place(S, B, A.root.position.x + c * dx + n * dz, A.root.position.z - n * dx + c * dz, yaw, { y: A.root.position.y + FLOOR.front - FLOOR.back });
   const stops = S.solids.splice(first), M = await make('monsters/windbox'), theirs = Object.keys(A.kids).some(k => /music/i.test(k));
@@ -20,7 +21,7 @@ export async function joined(S, H, A) {
   const outer = local(1.47, FRONT.z0 + .01), door = S.solids.filter(s => s.hx < .7 && s.hz < .3 && Math.hypot(s.x - outer.x, s.z - outer.z) < .08 && Math.abs(s.y0 - A.root.position.y - FLOOR.front) < .05);
   const piece = (a, b) => ({ ...wall, ...local((a + b) / 2, FRONT.z0 - .075), hx: (b - a) / 2 }), halves = [piece(FRONT.x0 - .15, DOOR.x - DOOR.w), piece(DOOR.x + DOOR.w, FRONT.x1 + .15)];
   const add = l => { for (const e of l) if (!S.solids.includes(e)) S.solids.push(e); }, drop = l => { for (const e of l) { const i = S.solids.indexOf(e); if (i >= 0) S.solids.splice(i, 1); } };
-  let inB = false, free = false, opened = 0; const API = { back: B, front: A, inBack: () => inB, open(on = 1) { if (free === !!on) return; free = !!on; act.call(A, 'bolted.open', +free); if (!free) { drop(halves); drop(stops); add([wall, ...door]); } }, stops, plug, door };
+  let inB = false, free = false, closed = false, opened = 0; const API = { back: B, front: A, inBack: () => inB, open(on = 1) { if (free === !!on) return; free = !!on; act.call(A, 'bolted.open', +free); if (!free) { drop(halves); drop(stops); add([wall, ...door]); } }, stops, plug, door, shut(on) { closed = !!on; on ? add(plug) : drop(plug); B.say('ms_block', 1, on ? .7 : 1.1); } };
   { const q = local(BOX.x, BOX.z); place(S, M, q.x, q.z, yaw + BOX.yaw, { y: A.root.position.y + FLOOR.front + BOX.y }); M.root.visible = false; }
   // winding: every tap on it (or E beside it) is half a turn of the crank. The bolts of the big door follow, one after the other; stop, and they slide home again
   const m = M.box, box = new T.Box3(), hit = new T.Vector3(); let goal = 0, turn = 0, last = 0;
@@ -40,7 +41,8 @@ export async function joined(S, H, A) {
     // the one he is not in is told that he is far away, before the other one takes over the camera
     let here; if (inB) { base(cam, FAR, rest); B.root.visible = true; here = B.see(cam, who, rest); A.parts.full.position.y = 9; } else { B.see(cam, FAR, rest); B.root.visible = false; here = base(cam, who, rest); } A.root.visible = !inB; M.root.visible = !theirs && !!A.inside && !inB; if (inB) { v.set(IN.x + .4, 1.2, BACK.z1 - .5).applyMatrix4(B.root.matrixWorld); B.parts.door.visible = B.parts.wall_front.visible && v.distanceTo(cam) > 1.7; } return here; };
   API.inv = new T.Matrix4();
-  A.step = function (dt, t) { step.call(A, dt, t); play(dt); M.step(dt, t); if (free || inB) { const k = A.state['bolted.open'].k, on = k > .85; if (on !== set) { set = on; if (on) { drop([wall, ...door]); add(halves); add(stops.filter(e => !plug.includes(e))); } } } B.step(inB ? dt : 0, t); if (inB) { const D = B.parts.door; D.rotation.y += (Math.PI + (free ? 1.45 : 0) - D.rotation.y) * (1 - Math.exp(-6 * dt)); } };
+  A.step = function (dt, t) { step.call(A, dt, t); play(dt); M.step(dt, t); if (free || inB) { const k = A.state['bolted.open'].k, on = k > .85; if (on !== set) { set = on; if (on) { drop([wall, ...door]); add(halves); add(stops.filter(e => !plug.includes(e))); } } } B.step(inB ? dt : 0, t); if (inB) { const D = B.parts.door; D.rotation.y += (Math.PI + (free && !closed ? 1.45 : 0) - D.rotation.y) * (1 - Math.exp(-6 * dt)); } };
   A.roam = (...q) => { roam?.(...q); if (inB) B.roam?.(...q); }; A.strike = (...q) => inB ? B.strike(...q) : strike ? strike(...q) : false; A.tap = () => inB ? false : near() ? wind() : tap(); A.touch = (who, ray) => { if (inB) return false; if (near()) { box.setFromObject(M.root).expandByScalar(.08); if (ray.intersectBox(box, hit)) { wind(); return true; } } return touch(who, ray); };
+  API.fight = await fight(S, r, cam, H, q, B, API.shut); API.crossed = on => { if (!on) window.TRY?.bake(); };
   return window.SHOP = API;
 }

@@ -124,7 +124,7 @@ export function chain(P, steps, x, z, st) {
   const run = (B, pts, n) => { const c = new T.CatmullRomCurve3(pts.map(q => V(...q))); let a = c.getPointAt(0); for (let i = 1; i <= n; i++) { const b = c.getPointAt(i / n); link(B, a.toArray(), b.toArray(), i % 2); a = b; } };
   const B = P.part('chain', { at: [x, 1.42, z], mat: 'metal' }); run(B, [[-.2, .02, -.03], [-.12, .0, .07], [0, -.1, .08], [.12, .02, .07], [.2, .0, -.03]], 8); run(B, [[-.2, -.08, -.03], [-.1, -.2, .07], [.03, -.26, .08], [.13, -.16, .07], [.2, -.1, -.03]], 9); run(B, [[.16, -.14, .06], [.2, -.34, .05], [.18, -.52, .04]], 4);
   B.rbox(-.085, .085, -.5, -.33, .04, .12, .015, m(0xb08a3e, { ink: .01, gloss: 1 })); B.pipe([[-.05, -.34, .08], [-.05, -.24, .08], [.05, -.24, .08], [.05, -.34, .08]], .014, m(0x8f9080, { hull: 0 }), 5); disc(B, 0, -.4, .122, .02, { c: INK }, 1, 7); B.seg([0, -.4, .123], [0, -.45, .123], .014, INK, 0);
-  steps.push((dt, t, q) => { const k = st.bang; q.chain.rotation.z = Math.sin(t * 31) * .06 * k; q.chain.position.z = z + .03 * k * Math.abs(Math.sin(t * 23)); q.iron.position.z = st.iz + .02 * k * Math.sin(t * 40); });
+  steps.push((dt, t, q) => { const k = st.bang; q.chain.rotation.z = Math.sin(t * 31) * .06 * k; q.chain.position.z = z + .03 * k * Math.abs(Math.sin(t * 23)); q.iron.position.z = st.iz + .02 * k * Math.sin(t * 40); const u = (st.push || 0) * (1 + .06 * Math.sin(t * 34)); q.leafL.rotation.y = -.17 * u; q.leafR.rotation.y = .17 * u; if (u > .01) { q.chain.position.z = z + .13 * u; q.chain.rotation.z += Math.sin(t * 38) * .05 * u; q.chain.scale.set(1 + .12 * u, 1 - .25 * u, 1); } else q.chain.scale.set(1, 1, 1); });
 }
 
 // ---- pieces of what broke: a few parts used over and over
