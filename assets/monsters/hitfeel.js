@@ -8,6 +8,7 @@
 // It sits on top of whatever the monster does by itself: pose() after its step, undo() before the next one.
 import * as T from 'three';
 import { MATTER, debris } from './debris.js';
+import { WEAR, wear } from './wear.js';
 // size: 0 small, 1 medium, 2 big. link: metres a second it is pushed back by a shot, a blow. jolt: how far it is thrown out of its line (radians) by a shot, a blow, a heavy one
 // far: metres a second out of the blow's force, at most. low: metres a second up out of its `up`, at most (a launch and whoever is in the air already keep all of it). skid: metres a second it loses each second. down: seconds it lies there. rise: seconds until it stands
 // Colin, Dec 25: whoever is hit goes flying, small farther than medium, big ones a kick back now and then. every: so many blows of a string until one throws it by itself (0 = only the heavy ones); pop: along and up, metres a second, for a small one thrown by an ordinary blow
@@ -44,12 +45,15 @@ export function feel({ A, b, foe, kind, S, cam, tear, floor }) {
     for (const [n, p, q] of list) put(n, p, q); }
   // a part as it lies in the world now, whatever its parent does
   const put = (n, p, q) => { const g = A.parts[n]; keep(n); m1.copy(g.parent.matrixWorld).invert(); g.parent.matrixWorld.decompose(v3, q2, v2); g.position.copy(v3.copy(p).applyMatrix4(m1)); g.quaternion.copy(q2.invert().multiply(q)); g.updateMatrixWorld(true); };
-  function lose(list, dir, f = 1) { for (const n of list) { const g = A.parts[n]; if (!g || !names.includes(n) || lost(n)) continue; g.updateWorldMatrix(true, true); const e = { n, p: V(), q: new T.Quaternion(), s: V(), c: V(), v: V(), a: new T.Vector3(R() * 2 - 1, (R() * 2 - 1) * .4, R() * 2 - 1).normalize(), w: 7 + R() * 9, still: false, h: Math.max(.03, Math.min(A.info[n].h.x, A.info[n].h.y, A.info[n].h.z)) }; g.matrixWorld.decompose(e.p, e.q, e.s); middle(n, e.c); e.arm = e.p.clone().sub(e.c).applyQuaternion(q1.copy(e.q).invert());
-      const sd = (R() - .5) * 1.3; e.v.set(dir.x + dir.z * sd, 0, dir.z - dir.x * sd).multiplyScalar((3.4 + R() * 3) * f); e.v.y = 2.6 + R() * 2.2; off.push(e); } A.say?.('ms_tin', .5, 1.2); }
+  function lose(list, dir, f = 1) { for (const n of list) { const g = A.parts[n]; if (!g || !names.includes(n) || lost(n)) continue; g.updateWorldMatrix(true, true); const e = { n, p: V(), q: new T.Quaternion(), s: V(), c: V(), v: V(), a: new T.Vector3(R() * 2 - 1, (R() * 2 - 1) * .4, R() * 2 - 1).normalize(), w: 7 + R() * 9, still: false, t: 0, d: depth(n), h: Math.max(.03, Math.min(A.info[n].h.x, A.info[n].h.y, A.info[n].h.z)) }; g.matrixWorld.decompose(e.p, e.q, e.s); middle(n, e.c); e.arm = e.p.clone().sub(e.c).applyQuaternion(q1.copy(e.q).invert());
+      const sd = (R() - .5) * 1.3; e.v.set(dir.x + dir.z * sd, 0, dir.z - dir.x * sd).multiplyScalar((3.4 + R() * 3) * f); e.v.y = 2.6 + R() * 2.2; off.push(e); off.sort((a, c) => a.d - c.d); b.gone?.add(n); } if (!worn) A.say?.('ms_tin', .5, 1.2); }
+  const depth = n => { let d = 0; for (let g = A.parts[n]; g && g !== A.root; g = g.parent) d++; return d; }, worn = wear({ kind, A, foe, S, lose, keep });
+  // what flew off: it falls, bounces, lies there and sinks into the snow
+  function lying(dt) { if (!off.length) return; A.root.updateMatrixWorld(true); for (const e of off) { if (e.t > WEAR.lie + WEAR.sink) { put(e.n, v1.set(e.c.x, e.c.y - 40, e.c.z).clone(), e.q); continue; } if (!e.still) { e.v.y -= 15 * dt; e.c.addScaledVector(e.v, dt); e.q.premultiply(q1.setFromAxisAngle(e.a, e.w * dt)); const y = floor(e.c.x, e.c.z, e.c.y) + e.h; if (e.c.y < y) { e.c.y = y; if (e.v.y < -1) { e.v.y *= -.3; e.v.x *= .6; e.v.z *= .6; e.w *= .5; } else e.still = true; } } else if ((e.t += dt) > WEAR.lie) e.c.y -= dt * .7 / WEAR.sink; put(e.n, v1.copy(e.arm).applyQuaternion(e.q).add(e.c).clone(), e.q); } }
   const flying = () => mode === 'fly' || mode === 'skid', speed = () => Math.hypot(o.x, o.z), low = a => Math.abs(Math.cos(a)) * foe.h * .5 + Math.abs(Math.sin(a)) * foe.r * .85;
   const thud = (k, n) => { S.shards(v1.set(foe.pos.x, foe.pos.y - high + .06, foe.pos.z), v2.set(o.x, 0, o.z).normalize(), n, ['snow'], SNOW, .45); A.say?.('ms_plop', k, .7); };
   const F = {
-    paint, size, slide: o, off, met, lose,
+    paint, size, slide: o, off, met, lose, scar, worn,
     // power and how as in assets/hit.js, share = how much of its life is left
     hit(power, at, dir, how, share, dead) {
       const shot = how.kind ? how.kind === 'shot' || how.kind === 'gun' : power <= 1.5, k0 = shot ? 0 : how.big || power >= 3 || (how.force ?? 0) >= 9 ? 2 : 1, due = k0 === 1 && !(how.force < 1) && !(up0(how) < 0) && FEEL.every[size] > 0 && ++blows % FEEL.every[size] === 0, k = due && size === 2 ? 2 : k0, pop = due && !size, l = Math.hypot(dir.x, dir.z) || 1, x = dir.x / l, w = dir.z / l, up = how.up ?? 0, force = how.force ?? [2, 6, 16][k], air = o.y > .3, weak = force < 1;
@@ -59,8 +63,8 @@ export function feel({ A, b, foe, kind, S, cam, tear, floor }) {
           const lift = how.kind === 'launch' || air, v = Math.max(pop ? FEEL.pop[0] : 0, Math.min(FEEL.most[size], force * FEEL.far[size])) * (.92 + R() * .16); o.x = x * v; o.z = w * v; o.vy = Math.max(lift ? o.vy : 0, lift ? up * [1, .5][size] : Math.max(pop ? FEEL.pop[1] : 1.6, Math.min(FEEL.lowMost[size], up * FEEL.low[size]))); go('fly', x, w); met.clear(); }
         else if (!mode || shot) { const v = FEEL.link[size][Math.min(k, 1)] + (size === 2 && k === 2 ? Math.max(due ? 7 : 0, Math.min(FEEL.most[2], force * FEEL.far[2])) : 0); if (shot) { if (!mode) { o.x += x * v; o.z += w * v; const m = speed(); if (m > 3) { o.x *= 3 / m; o.z *= 3 / m; } } } else { o.x = x * v; o.z = w * v; o.tw = (links++ % 2 ? 1 : -1) * [.5, .22, .05][size]; } if (size === 2 && k === 2) { o.sag = FEEL.limp; o.side = R() < .5 ? 1 : -1; } } }
       // what comes off: the nearest thing, two at a heavy one
-      if (!b.bits && !dead) { if (shot) { while (plan.length && share <= plan[0][0]) lose(plan.shift().slice(1), dir, .6); } else if (!weak) for (let i = 0; i < k && plan.length; i++) { const L = plan.map(p => [Math.min(...p.slice(1).filter(n => names.includes(n)).map(n => middle(n, v1).distanceTo(at)), 9), p]).sort((a, c) => a[0] - c[0])[0][1]; plan.splice(plan.indexOf(L), 1); lose(L.slice(1), dir); } }
-      if (!shot || R() < .3) scar(at, shot ? .07 : k === 2 ? .27 : .19); if (!shot && !b.bits) { if (dead) o.j = o.p = 0; F.undo(); F.pose(0, 0); } const say = window.FIGHT; return dead && shot ? FEEL.stop.kill : shot || say ? 0 : k === 2 ? FEEL.stop.hard : FEEL.stop.blow;
+      let gap = 0; if (worn && !b.bits && !dead && how.kind !== 'end') gap = worn.blow(at, dir, { shot, heavy: k === 2, blast: how.kind === 'blast' && power >= 3, share, own: how.own }), b.bare = worn.bare; else if (!b.bits && !dead) { if (shot) { while (plan.length && share <= plan[0][0]) lose(plan.shift().slice(1), dir, .6); } else if (!weak) for (let i = 0; i < k && plan.length; i++) { const L = plan.map(p => [Math.min(...p.slice(1).filter(n => names.includes(n)).map(n => middle(n, v1).distanceTo(at)), 9), p]).sort((a, c) => a[0] - c[0])[0][1]; plan.splice(plan.indexOf(L), 1); lose(L.slice(1), dir); } }
+      if (!shot || R() < .3) scar(at, shot ? .07 : k === 2 ? .27 : .19); if (!shot && !b.bits) { if (dead) o.j = o.p = 0; F.undo(); F.pose(0, 0); } const say = window.FIGHT; return dead && shot ? FEEL.stop.kill : shot || say ? gap : k === 2 ? FEEL.stop.hard : FEEL.stop.blow;
     },
     // off its feet: it can do nothing until it stands again
     get air() { return flying(); }, get busy() { return !!mode; }, get mode() { return mode; }, get fast() { return flying() && speed() > FEEL.crash; },
@@ -75,7 +79,7 @@ export function feel({ A, b, foe, kind, S, cam, tear, floor }) {
     // how far it goes in this step, in the world
     push(dt, out) { out.set(o.x * dt, 0, o.z * dt); if (mode === 'fly') return out; const m = speed(); if (mode === 'skid') { const k = Math.max(0, m - FEEL.skid[size] * dt) / (m || 1); o.x *= k; o.z *= k; } else { const e = Math.exp(-FEEL.grip * dt); o.x *= e; o.z *= e; } if (speed() < .06) o.x = o.z = 0; return out; },
     pose(dt, real) {
-      white = Math.max(0, white - dt); const still = (window.FIGHT?.stop || 0) > 0; if (fresh && !still && dt > .002) fresh = fresh > 1 ? 0 : fresh + 1; if (b.bits) { off.length = 0; return; }
+      white = Math.max(0, white - dt); const still = (window.FIGHT?.stop || 0) > 0; if (fresh && !still && dt > .002) fresh = fresh > 1 ? 0 : fresh + 1; if (b.bits) { lying(dt); return; } worn?.pose(dt);
       o.j += (o.p - o.j) * (1 - Math.exp(-48 * dt)); o.p *= Math.exp(-FEEL.back * dt); if (o.p < .004) { o.p = 0; if (o.j < .004) o.j = 0; } if (!mode) o.tw *= Math.exp(-6 * dt); o.sag = Math.max(0, o.sag - dt); over(dt);
       F2.k *= Math.exp(-FOLD.back * dt); if (F2.k > .02) bend(); else F2.k = 0;
       const shiver = fresh && still ? (flip = -flip) * FEEL.tremble[size] : 0, sag = o.sag > 0 ? Math.sin(Math.min(1, (FEEL.limp - o.sag) / .16) * PI / 2) * Math.min(1, o.sag / .4) * .15 : 0;
@@ -83,9 +87,8 @@ export function feel({ A, b, foe, kind, S, cam, tear, floor }) {
         if (mode) { const h = foe.h * .5; v2.set(foe.pos.x, g.position.y + h, foe.pos.z); q1.setFromAxisAngle(v1.set(o.ez, 0, -o.ex), o.a).multiply(q2.setFromAxisAngle(Y, o.s)); g.position.sub(v2).applyQuaternion(q1); v2.y += o.y + low(o.a) - h; g.position.add(v2); g.quaternion.premultiply(q1); high = o.y; foe.pos.y += high; }
         else { v2.set(foe.pos.x, g.position.y, foe.pos.z); q1.setFromAxisAngle(v1.set(o.jz, 0, -o.jx), Math.min(.6, o.j)); if (o.tw) q1.multiply(q2.setFromAxisAngle(Y, o.tw)); if (sag) q1.premultiply(q2.setFromAxisAngle(v1.set(o.jx * o.side, 0, o.jz * o.side), sag)); g.position.sub(v2).applyQuaternion(q1).add(v2); g.quaternion.premultiply(q1); g.position.y += Math.sin(Math.min(.6, o.j)) * foe.r * (size === 2 ? .25 : .55); }
         g.position.x += o.jx * shiver; g.position.z += o.jz * shiver; if (st) { g.updateMatrixWorld(true); put('slab', sp, sq); } }
-      if (!off.length) return; A.root.updateMatrixWorld(true); for (const e of off) { if (!e.still) { e.v.y -= 15 * dt; e.c.addScaledVector(e.v, dt); e.q.premultiply(q1.setFromAxisAngle(e.a, e.w * dt)); const y = floor(e.c.x, e.c.z, e.c.y) + e.h; if (e.c.y < y) { e.c.y = y; if (e.v.y < -1) { e.v.y *= -.3; e.v.x *= .6; e.v.z *= .6; e.w *= .5; } else e.still = true; } } put(e.n, v1.copy(e.arm).applyQuaternion(e.q).add(e.c).clone(), e.q); }
-    },
-    reset() { foe.pos.y -= high; high = 0; off.length = scars.length = 0; held.clear(); met.clear(); on = null; mode = ''; white = fresh = links = blows = F2.k = 0; plan = (LOOSE[kind] || []).slice(); for (const k in o) o[k] = 0; o.ez = o.jz = o.side = 1; },
+      lying(dt); },
+    reset() { foe.pos.y -= high; high = 0; off.length = scars.length = 0; held.clear(); met.clear(); on = null; mode = ''; white = fresh = links = blows = F2.k = 0; plan = (LOOSE[kind] || []).slice(); b.gone?.clear(); b.bare = 0; worn?.fresh(); for (const k in o) o[k] = 0; o.ez = o.jz = o.side = 1; },
   };
   // it goes over backwards, so that it comes down lying; from high up once more round
   function go(m, x, w) { const was = mode; mode = m; o.t = 0; if (!was || was === 'up') { o.a = was ? wrap(o.a) : 0; if (!was) o.s = 0; } if (was && Math.sign(o.ex * x + o.ez * w) < 0) o.a = -o.a; o.ex = x; o.ez = w; const T1 = Math.max(.12, (o.vy + Math.sqrt(Math.max(0, o.vy * o.vy + 2 * FEEL.fall * o.y))) / FEEL.fall), to = PI / 2 + (T1 > .62 && !size ? 2 * PI : 0); let d = to - wrap(o.a); if (d < .3) d += PI; o.w = d / T1; o.sv = (R() < .5 ? -1 : 1) * (size ? .4 : 1 + R() * 2.4); }
