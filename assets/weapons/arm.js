@@ -154,7 +154,7 @@ export async function arm(S, r, cam, H, q) {
   // with ?night or ?search he starts with the cane and finds the rest
   const CA = found ? carry(S, H, F, snd, { got, own, wear }) : null;
   if (found || town) SE = await search(S, r, H, F, snd, { smash: acts.smash, give: (...x) => S.give(...x), free: () => free() && !doing && !star && !G.busy && !LN.busy && !BG.busy && !CK.on && !HU.on && !home(), list: town || q.has('place') ? [] : SPOTS.street, live: town ? () => window.PLACE ? [...window.PLACE.V.values()].map(w => w.A) : [] : null });
-  return window.ARM = { SE, CA, get firing() { return fire() || !!doing; }, on, again, step, next, load, later, F, own, LT, LN, BG, CK, HU, get id() { return id; }, get G() { return G; }, left, want: v => { key = v; }, tip: v => { tip = v; }, info: () => ({ yaw, pitch, turn: G.turn, back, aim, live: F.live.length, star: star && [...star.p.toArray(), star.back, star.n], twin: twin?.root.visible, hand: G.g.visible, busy: G.busy, tris: F.W.tris }) };
+  return window.ARM = { SE, CA, get firing() { return fire() || !!doing; }, on, again, step, next, load, later, F, own, ready, wear, LT, LN, BG, CK, HU, get id() { return id; }, get G() { return G; }, left, want: v => { key = v; }, tip: v => { tip = v; }, info: () => ({ yaw, pitch, turn: G.turn, back, aim, live: F.live.length, star: star && [...star.p.toArray(), star.back, star.n], twin: twin?.root.visible, hand: G.g.visible, busy: G.busy, tris: F.W.tris }) };
 }
 const hullOf = root => { let h = null; root.traverse(m => { if (m.isMesh && !m.userData.packed && m.material.side === T.BackSide) h ||= m.material; }); return h; };
 // a small ring of paper where the shot will land
