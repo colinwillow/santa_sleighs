@@ -20,3 +20,7 @@ Milliseconds per frame, headless browser, everything computed without a graphics
 | flight | 624 | 526 | 455 | 386 | 285 |
 
 Picture: `images/feedback/push/corner/sharp.webp`.
+
+# How big the picture is
+
+`pieces/corner/screen.js`, a plain script first in the head of `street.html`, `start.html`, `assets.html` (a new page: the same line, plus the two `apple-mobile-web-app` lines). Started from the home screen, an iPhone sometimes reports a page that is shorter by the height of the status bar, and a strip at the bottom stays empty. Then `innerWidth` / `innerHeight` give the real size and `body` holds everything that is `position:fixed`, so nobody has to think of it: `inset:0` is the whole screen, `bottom: env(safe-area-inset-bottom)` is above the home bar. Everywhere else it does nothing. `?fps=1` shows "screen +59 393x852 of 393x852" when it had to help. Not checked on an iPhone.
