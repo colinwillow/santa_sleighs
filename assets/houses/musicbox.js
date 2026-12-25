@@ -1,4 +1,4 @@
-// The music box on the counter of the toy repair shop. Every tap is one turn of its key, and the bolts of the back door twitch with it (clock.tug). After TURNS the lid opens,
+// The music box on the counter of the toy repair shop. Every tap is one turn of its key, and one bolt of the back door goes back with it (clock.drawn), the others twitch (clock.tug). After TURNS the lid opens,
 // a tin reindeer goes round on its plate, the tune runs down slower and slower, and with the last note clock.sung goes up by one: whoever has to do with it does his part (repairs.js opens the bolted door).
 // The tune is a recorded one (audio/CREDITS.txt, hm_music_loop). Its own axes: looks to +z, the key sticks out on the right.
 import * as T from 'three';
@@ -30,7 +30,7 @@ export function musicbox(P, o = {}) {
   let last = 0, turns = 0, ang = 0, to = 0, play = -1, spin = 0, lid = 0; const acts = { wind: { time: .7, move() {} } };
   return { acts, step(dt, t, q, st) {
     const now = st?.wind?.to ?? 0; if (now !== last) { last = now; if (play < 0) { turns++; to -= Math.PI; ck.tug = 1; say(q.box, 'mb_turn', .8, .9 + turns * .08); if (turns === TURNS) { play = 0; say(q.box, 'mb_lid', .5); } } }
-    ang += (to - ang) * (1 - Math.exp(-9 * dt)); ck.tug = Math.max(0, (ck.tug || 0) - dt * 1.6); let v = 0;
+    ang += (to - ang) * (1 - Math.exp(-9 * dt)); ck.drawn ||= [0, 0, 0]; for (let i = 0; i < 3; i++) if (turns > i || play >= 0 || ck.sung) ck.drawn[i] += (1 - ck.drawn[i]) * (1 - Math.exp(-7 * dt)); ck.tug = Math.max(0, (ck.tug || 0) - dt * 1.6); let v = 0;
     if (play >= 0) { play += dt; const u = play / LONG; v = u < 1 ? smooth(0, .06, u) * (1 - .72 * smooth(.45, 1, u)) : 0; ck.sings = u < 1; if (u < 1) { hum(q.box, 'mb_tune', .8 * smooth(0, .03, u), Math.max(.3, v)); ang += dt * v * TURNS * Math.PI / (LONG * .66); to = ang; } else { play = -1; turns = 0; ck.sung = (ck.sung || 0) + 1; } }
     spin += dt * v * 2.1; lid += ((play >= 0 || ck.sung ? 1 : 0) - lid) * (1 - Math.exp(-4 * dt)); q.key.rotation.x = ang; q.lid.rotation.x = -1.75 * lid; q.deer.rotation.y = -.5 + spin; const up = smooth(.35, 1, lid); q.deer.scale.set(1, Math.max(.02, up), 1); q.deer.visible = lid > .05; } };
 }
