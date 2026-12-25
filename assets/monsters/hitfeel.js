@@ -16,14 +16,15 @@ const V = () => new T.Vector3(), v1 = V(), v2 = V(), v3 = V(), q1 = new T.Quater
 export function feel({ A, b, foe, kind, S, tear, floor }) {
   const size = SIZE[kind] ?? 0, o = { x: 0, z: 0, tx: 0, tz: 0, wx: 0, wz: 0, y: 0, vy: 0, sx: 0, sz: 0, sp: 0, sv: 0 }, off = [], held = new Map(), jump = new Map(), hitAt = V(); let on = null, high = 0, white = 0, spot = .3, step = 0; let lifted = 0; const plan = LOOSE[kind] || [];
   // white where it was hit: its materials are shared by all monsters, so the number is handed over right before each of its own draws
-  for (const m of A.meshes || []) { const u = m.material.uniforms?.uHit; if (!u) continue; const old = m.onBeforeRender; m.onBeforeRender = function (...a) { old?.apply(this, a); const w = white > 0 ? spot * Math.min(1, white / FEEL.flash * 1.6) : 0; if (u.value.w === 0 && w === 0) return; u.value.set(hitAt.x, hitAt.y, hitAt.z, w); m.material.uniformsNeedUpdate = true; }; }
+  const paint = L => { for (const m of L || []) { const u = m.material.uniforms?.uHit; if (!u) continue; const old = m.onBeforeRender; m.onBeforeRender = function (...a) { old?.apply(this, a); const w = white > 0 ? spot * Math.min(1, white / FEEL.flash * 1.6) : 0; if (u.value.w === 0 && w === 0) return; u.value.set(hitAt.x, hitAt.y, hitAt.z, w); m.material.uniformsNeedUpdate = true; }; } }; paint(A.meshes);
   const names = Object.keys(A.parts).filter(n => A.info?.[n]?.h.lengthSq() > 1e-4), middle = (n, out) => out.copy(A.info[n].c).applyMatrix4(A.parts[n].matrixWorld), keep = n => { const g = A.parts[n]; if (!held.has(n)) held.set(n, [g.position.clone(), g.quaternion.clone()]); };
   // a part as it lies in the world now, whatever its parent does
   const put = (n, p, q) => { const g = A.parts[n]; keep(n); m1.copy(g.parent.matrixWorld).invert(); g.parent.matrixWorld.decompose(v3, q2, v2); g.position.copy(v3.copy(p).applyMatrix4(m1)); g.quaternion.copy(q2.invert().multiply(q)); g.updateMatrixWorld(true); };
   function lose(list, dir) { for (const n of list) { const g = A.parts[n]; if (!g || !names.includes(n) || off.some(e => e.n === n)) continue; g.updateWorldMatrix(true, true); const e = { n, p: V(), q: new T.Quaternion(), s: V(), c: V(), v: V(), a: new T.Vector3(R() * 2 - 1, (R() * 2 - 1) * .4, R() * 2 - 1).normalize(), w: 4 + R() * 4, still: false, h: Math.max(.03, Math.min(A.info[n].h.x, A.info[n].h.y, A.info[n].h.z)) }; g.matrixWorld.decompose(e.p, e.q, e.s); middle(n, e.c); e.arm = e.p.clone().sub(e.c).applyQuaternion(q1.copy(e.q).invert());
       e.v.subVectors(e.c, foe.pos).setY(0); if (e.v.lengthSq() < 1e-3) e.v.set(R() - .5, 0, R() - .5); e.v.normalize().multiplyScalar(1.2 + R() * .8); e.v.y = 1.8 + R() + (size ? 1 : 0); if (dir) e.v.addScaledVector(dir, 1.6); off.push(e); tear(e.c, e.v, 5); } A.say?.('ms_tin', .5, 1.2); }
   return {
-    size, slide: o, off,
+    // its light version for far away goes white, too
+    paint, size, slide: o, off,
     // power and how as in assets/hit.js, share = how much of its life is left. Gives back how long everything about it stands still
     hit(power, at, dir, how, share, dead) {
       const k = how.big || power >= 3 ? 2 : (how.kind ? how.kind === 'shot' || how.kind === 'gun' : power <= 1.5) ? 0 : 1, l = Math.hypot(dir.x, dir.z) || 1, x = dir.x / l, z = dir.z / l; hitAt.copy(at); white = FEEL.flash; spot = FEEL.spot[k] * [1, 1.5, 2.2][size]; const v = (how.force ?? FEEL.back[k]) * FEEL.slideBy[size], w = FEEL.tip[k] * FEEL.tipBy[size], most = Math.max(FEEL.most, v);

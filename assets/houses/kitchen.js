@@ -5,6 +5,7 @@ import * as T from 'three';
 import { addSounds, say } from '../sound.js';
 import { swap } from './swap.js';
 import { NOISE } from './nap.js';
+import { use } from '../use.js';
 import { glow } from '../yard/util.js';
 import { U } from '../../pieces/corner/look.js';
 import { KR, CUE, DRY, OFFER, mix, STRIPS, pose, pinAt, sliceAt, sm, lin } from './contraption.js';
@@ -68,7 +69,7 @@ export function kitchen({ S, r, cam, H, L, K, e, give, wake }) {
   const catchMilk = () => { if (S.wet === wet || !S.wet) return; const inner = S.wet; wet = S.wet = (p, ...x) => { inner(p, ...x); a.copy(p).applyMatrix4(X.inv); if (X.in && (Math.abs(a.z - KR.wool) < .55 && a.y < .7 || a.distanceTo(b.set(...KR.bucket)) < .75 || (a.x < -.6 && Math.abs(a.z - KR.wool) < .5))) run(); }; wet.inner = inner; }, lose = () => { if (S.wet === wet && wet) S.wet = wet.inner; wet = null; if (ghost && S.foes) { const i = S.foes.indexOf(ghost); if (i >= 0) S.foes.splice(i, 1); } ghost = null; };
   const move = M.move, ask = M.ask, quiet = { x: 0, y: 0 };
   M.move = dt => { if (!play) return move(dt); };
-  M.ask = (i, y) => { const cs = Math.cos(y), s = Math.sin(y); wx = i.x * cs + i.y * s; wz = -i.x * s + i.y * cs; const l = Math.hypot(wx, wz); still = l < .2 ? still : 0; if (play) { i.jump = i.slide = false; i.roll = null; return ask(quiet, y); } if (X.in && l > .01 && l <= NOISE.quiet) { i.x *= TIP; i.y *= TIP; } if (!X.in && waiting && !cool && l > .35 && P.pos.distanceTo(e.stand) < 1.15) { push = -(wx * out.x + wz * out.z) / l > .55 ? push + 1 / 60 : 0; if (push > .12) { push = 0; X.load(); begin(into); return ask(quiet, y); } } return ask(i, y); };
+  M.ask = (i, y) => { const cs = Math.cos(y), s = Math.sin(y); wx = i.x * cs + i.y * s; wz = -i.x * s + i.y * cs; const l = Math.hypot(wx, wz); still = l < .2 ? still : 0; if (play) { i.jump = i.slide = false; i.roll = null; return ask(quiet, y); } if (X.in && l > .01 && l <= NOISE.quiet) { i.x *= TIP; i.y *= TIP; } return ask(i, y); };
   const F = { patient: false, get on() { return !!play; }, get in() { return X.in; }, get ready() { return X.ready; }, get tm() { return tm; }, set tm(v) { tm = tw = v; }, get waiting() { return waiting; }, get given() { return given; }, room: X, Q, run, load() { X.load(); }, press() { X.here(me); begin(caught); }, skip() { if (play === first) end(0); }, get scene() { return play?.name; },
     // the slot has drawn: at the point where the present is stuck the door gives way and everything waits for him
     ajar(dt) { if (e.state !== 'takes') { waiting = false; return; } if (!decided && e.t >= STUCK && X.ready) { if (!waiting) { waiting = true; held = 0; say(e.leaf, 'kt_click', .8, .7); say(e.leaf, 'kt_creak', .8, .9); } held += dt; e.t = STUCK; if (!play && !F.patient && (P.pos.distanceTo(e.door) > AJAR.far || held > AJAR.long)) decided = true; } if (decided && waiting) waiting = false; if (!play) { const want = waiting ? AJAR.open : 0; opened += (want - opened) * (1 - Math.exp(-(waiting ? 5 : 11) * dt)); if (decided && opened > .03) e.t = STUCK; } if (opened > .001 && e.t <= STUCK + .001) { e.leaf.rotation.y = e.shut + opened; const g = e.gift.root; a.copy(e.leaf.getWorldPosition(V())); b.copy(g.position).sub(a); b.applyAxisAngle(UPV, opened); g.position.copy(a).add(b); g.rotation.y = yaw + opened; } },
@@ -87,10 +88,13 @@ export function kitchen({ S, r, cam, H, L, K, e, give, wake }) {
       if (tm < 0) { if ((was0.z - KR.wool) * (me.z - KR.wool) <= 0 && was0.z !== me.z && !soft && P.pos.y - X.y0 < .24) { run(); if (me.z < was0.z) { begin(caught); was0.copy(me); return; } } if (window.ARM?.swinging && Math.abs(dz) < 1.7) run(); }
       // somebody set it off from a distance and then stands in the way
       if (tm > CUE.loose - .1 && tm < CUE.hits && Math.abs(me.x) < .8 && me.z < .75 && me.z > KR.cage.z - .4) { begin(caught); from.late = true; was0.copy(me); return; }
-      was0.copy(me); still += dt; const inn = -(wx * out.x + wz * out.z);
-      if ((tm > CUE.offer || Q.plain > DRY.offer) && !Q.eaten && !cool && Math.hypot(me.x - OFFER.x, me.z - OFFER.z) < 1.10 && (still > .2 || Math.hypot(me.x - OFFER.x, me.z - OFFER.z) < .75)) { begin(eat); return; }
-      if (!given && !cool && still > .35 && Math.hypot(me.x - KR.tree[0] - KR.put[0], me.z - KR.tree[1] - KR.put[1]) < .8) { begin(put); return; }
-      push = !cool && l > .25 && me.z > KR.z - .72 && Math.abs(me.x) < .75 && inn < -.7 * l ? push + dt : 0; if (push > .2) { push = 0; begin(leave); } } };
+      was0.copy(me); } };
+  // in, out, the present, the toast: with the hand button (use.js)
+  const idle = () => X.in && !play && !cool, place = (x, y, z) => { let p = null; return () => p ||= W(x, y, z); };
+  use({ at: () => e.door, r: 2.2, up: 2, icon: 'door', edge: () => e.leaf, when: () => !X.in && !play && !cool && waiting, go: () => { X.load(); begin(into); } });
+  use({ at: place(OFFER.x, 1, OFFER.z), r: 1.3, icon: 'cookie', when: () => idle() && (tm > CUE.offer || Q.plain > DRY.offer) && !Q.eaten, go: () => begin(eat) });
+  use({ at: place(KR.tree[0] + KR.put[0], .4, KR.tree[1] + KR.put[1]), r: 1.3, back: true, icon: 'gift', when: () => idle() && !given, go: () => begin(put) });
+  use({ at: place(0, 1, KR.z), r: 1.4, icon: 'door', edge: () => X.R?.parts.door, when: idle, go: () => begin(leave) });
   // the pin and the cage stand in the way until the toast is eaten: then both go up again
   let bar = null; function block() { const shut = tm > CUE.stop && Q.up < .6; if (shut && !bar) { const p = W(0, 0, KR.rail.end - .3); bar = { x: p.x, z: p.z, hx: .92, hz: .5, yaw, y0: X.y0 + .3, y1: X.y0 + 1.5, n: 'cage' }; } if (bar) { const i = S.solids.indexOf(bar); if (shut && i < 0 && !play) S.solids.push(bar); if ((!shut || play) && i >= 0) S.solids.splice(i, 1); } }
   return F;
