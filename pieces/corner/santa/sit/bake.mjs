@@ -13,14 +13,23 @@ const THREE = {
   sit_booth: { seat: [0, .57, -.10], hand: [.33, .875, .42], foot: [.24, .21, .34], palm: 1, curl: .06, lean: .02, toe: -.20 },
   sit_stool: { seat: [0, .82, 0], hand: [.36, 1.0, .30], foot: [.26, .50, .38], palm: 1, curl: .3, lean: .0, toe: -.12 },
   sit_counter: { seat: [0, .82, -.10], hand: [.34, 1.085, .36], foot: [.20, .33, .20], palm: 1, curl: .16, lean: .02, toe: -.10 } };
+// WHO=elf: half as tall, so he sits on the very edge, leans to reach what is before him, and his feet hang in the air. sit_beside: a passenger, fists on his belly. mouth: his head bone stands on its head
+const ELF = {
+  sit_sleigh: { seat: [0, 1.13, .27], hand: [.24, 1.29, .52], foot: [.12, .92, .52], palm: 0, lean: .26, toe: .06 },
+  sit_beside: { seat: [0, 1.13, .02], hand: [.17, 1.33, .24], foot: [.12, .93, .28], palm: 1, curl: .8, lean: -.04, toe: .08 },
+  // hat: both fists at the rim of his hat, pulling it down over his ears
+  sit_hat: { seat: [0, 1.11, .02], hand: [.215, 1.60, .00], foot: [.12, .95, .29], palm: 0, curl: .9, lean: .10, toe: .16, hat: 1 },
+  sit_booth: { seat: [0, .52, .10], hand: [.22, .885, .42], foot: [.12, .32, .36], palm: 1, curl: .06, lean: .10, toe: .02 },
+  sit_stool: { seat: [0, .88, 0], hand: [.21, 1.08, .22], foot: [.13, .67, .26], palm: 1, curl: .3, lean: .02, toe: -.04 },
+  sit_counter: { seat: [0, .88, .07], hand: [.23, 1.085, .36], foot: [.13, .67, .33], palm: 1, curl: .16, lean: .16, toe: -.04 } };
 const SITS = {
   sit_sleigh: { seat: [0, 1.12, .04], hand: [.275, 1.262, .315], foot: [.115, .80, .40], palm: 0, lean: 0 },
   sit_booth: { seat: [0, .57, 0], hand: [.265, .875, .40], foot: [.17, .195, .40], palm: 1, curl: .06, lean: .05, toe: -.20 },
   sit_stool: { seat: [0, .82, 0], hand: [.245, 1.02, .28], foot: [.20, .50, .42], palm: 1, curl: .3, lean: .03, toe: -.12 },
   // at the diner's counter (assets/diner/things.js: near edge .31 in front of the middle of the stool, top 1.021, foot rail .20 high, .28 in front)
   sit_counter: { seat: [0, .82, 0], hand: [.27, 1.085, .335], foot: [.13, .315, .20], palm: 1, curl: .16, lean: .07, toe: -.10 } };
-const OWN = process.env.WHO === '3' ? 'three' : '';
-if (OWN) Object.assign(SITS, THREE);
+const OWN = { 3: 'three', elf: 'elf' }[process.env.WHO] || '';
+if (OWN) Object.assign(SITS, OWN === 'elf' ? ELF : THREE); if (OWN === 'elf') Object.assign(DRINK, { mouth: [-.02, -.005, -.165], glass: [-.12, 1.021, .40] });
 SITS.sit_counter_drink = { ...SITS.sit_counter, drink: DRINK };
 const only = process.argv.slice(2);
 for (const [name, SIT] of Object.entries(SITS).filter(e => !only.length || only.includes(e[0]))) {
@@ -42,7 +51,7 @@ const out = await p.evaluate(async ([name, SIT]) => {
   const info = {}, ramp = (x, [a, b]) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, GRIPY = .115; let held = null;
   // the right hand of a swig: rest -> beside the glass -> round it -> the glass to his lips, tipped -> back. Returns wrist, turn of the hand, how far the fingers are closed
   const swig = (t, wr0, q0, head) => { const up0 = ramp(t, DK.lift) * (1 - ramp(t, DK.back)), tp = ramp(t, DK.tip) * (1 - ramp(t, [DK.back[0] - .25, DK.back[0] + .3])), th = (.35 * up0 + 1.25 * tp) * 1, up = V(0, Math.cos(th), -Math.sin(th)), near = V(0, -Math.sin(th), -Math.cos(th));
-    const stand = V(...DK.glass), lips = head.localToWorld(V(0, -.075, .175)).addScaledVector(up, -DK.high).addScaledVector(near, -DK.rim), base = stand.clone().lerp(lips, up0); base.z += Math.sin(up0 * Math.PI) * .03;
+    const stand = V(...DK.glass), lips = head.localToWorld(V(...(DK.mouth || [0, -.075, .175]))).addScaledVector(up, -DK.high).addScaledVector(near, -DK.rim), base = stand.clone().lerp(lips, up0); base.z += Math.sin(up0 * Math.PI) * .03;
     const phi = .55 + .55 * up0, y = V(Math.sin(phi), 0, Math.cos(phi)).applyAxisAngle(V(1, 0, 0), -th), x = up.clone().negate(), z = x.clone().cross(y), qg = Q().setFromRotationMatrix(new T.Matrix4().makeBasis(x, y, z));
     const wide = (1 - ramp(t, DK.close)) + ramp(t, DK.open), wr = base.clone().addScaledVector(up, DK.low).addScaledVector(y, -GRIPY).addScaledVector(z, DK.r + .020 + .035 * wide), k = ramp(t, DK.reach) * (1 - ramp(t, DK.home)), off = V(-.02, .035, -.03).multiplyScalar(Math.sin(k * Math.PI));
     held = { base, up }; return { wr: wr0.clone().lerp(wr, k).add(off), q: q0.clone().slerp(qg, k), k, grip: ramp(t, DK.close) * (1 - ramp(t, DK.open)), up0, tp }; };
@@ -52,9 +61,9 @@ const out = await p.evaluate(async ([name, SIT]) => {
     const lean = { Hips: -.04, Spine: .02 + SIT.lean, Spine1: .06, Spine2: .10, Neck: .05 + .10 * look - .16 * tip, Head: .02 + .14 * look - .26 * tip }; if (DK) { lean.Spine2 -= .05 * tip; }
     for (const n in lean) { const o = bone(n), w = Q().setFromAxisAngle(V(1, 0, 0), lean[n]).multiply(wq(o)), k = BODY[n.replace(/\d/, '')] || 0; set(o, w); if (k && src['mixamorig_' + n]) { const d = mean['mixamorig_' + n].clone().invert().multiply(R['mixamorig_' + n]); q.identity().slerp(d, k); o.quaternion.multiply(q); o.updateMatrixWorld(true); } }
     for (const [n, s] of [['Left', 1], ['Right', -1]]) { ik(bone(n + 'UpLeg'), bone(n + 'Leg'), bone(n + 'Foot'), FOOT(s), V(s * .35, 1, .2)); aim(bone(n + 'Foot'), bone(n + 'ToeBase'), FOOT(s).add(V(s * .05, .03 + (SIT.toe || 0), .3)));
-      ik(bone(n + 'Arm'), bone(n + 'ForeArm'), bone(n + 'Hand'), HAND(s), V(s, -.75, -.15)); aim(bone(n + 'Hand'), bone(n + 'HandMiddle1'), HAND(s).add(V(-s * (SIT.palm ? .035 : .02), SIT.palm ? -.02 : -.035, .1)));
+      ik(bone(n + 'Arm'), bone(n + 'ForeArm'), bone(n + 'Hand'), HAND(s), V(s, -.75, -.15)); aim(bone(n + 'Hand'), bone(n + 'HandMiddle1'), HAND(s).add(SIT.hat ? V(-s * .05, .1, .02) : V(-s * (SIT.palm ? .035 : .02), SIT.palm ? -.02 : -.035, .1)));
       // the back of the hand up, fingers round the bar
-      const h = bone(n + 'Hand'), f = wp(bone(n + 'HandMiddle1')).sub(wp(h)).normalize(), across = wp(bone(n + 'HandIndex1')).sub(wp(bone(n + 'HandPinky1') || bone(n + 'HandRing1'))), want = V(-s, 0, 0); across.addScaledVector(f, -across.dot(f)).normalize(); want.addScaledVector(f, -want.dot(f)).normalize(); set(h, Q().setFromUnitVectors(across, want).multiply(wq(h)));
+      const h = bone(n + 'Hand'), f = wp(bone(n + 'HandMiddle1')).sub(wp(h)).normalize(), across = wp(bone(n + 'HandIndex1')).sub(wp(bone(n + 'HandPinky1') || bone(n + 'HandRing1'))), want = SIT.hat ? V(0, 0, 1) : V(-s, 0, 0); across.addScaledVector(f, -across.dot(f)).normalize(); want.addScaledVector(f, -want.dot(f)).normalize(); set(h, Q().setFromUnitVectors(across, want).multiply(wq(h)));
       const ax = V(1, 0, 0); for (const F of ['Index', 'Middle', 'Ring', 'Pinky']) for (const [j, t] of [[1, .95], [2, 1.15], [3, .7]]) { const o = bone(n + 'Hand' + F + j); if (o) set(o, Q().setFromAxisAngle(ax, t * (SIT.curl ?? 1)).multiply(wq(o))); }
       if (DK && n === 'Right') { const rel = {}; for (const F of ['Index', 'Middle', 'Ring', 'Pinky']) for (const j of [1, 2, 3]) { const o = bone(n + 'Hand' + F + j); if (o) rel[F + j] = o; }
         const w = swig(t, wp(h), wq(h), bone('Head')); ik(bone(n + 'Arm'), bone(n + 'ForeArm'), h, w.wr, V(-1, -.75 + .1 * w.up0, -.15)); set(h, w.q);

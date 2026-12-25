@@ -42,13 +42,13 @@ export const PIECES = Object.entries(YARDS).flatMap(([y, L]) => L.filter(own).ma
 
 // THE LITTLE PARK behind the houses: single things only, [what, x, z, degrees, percent, height]. The road runs into it and ends at the pond.
 export const PARK = [
-  ['yard/pond_long', -.55, -8.7, 270, 100, .02], ['yard/bandstand', -.5, -18, 0, 100, .12], ['yard/lawn', -.55, -17.6, 0, 100], ['yard/lawn_small', -3.2, -13.3, 90, 118, .03], ['yard/lawn_small', 2.1, -13.3, 90, 118, .03], ['yard/founder', 4.2, -3.2, 335, 100], ['yard/sitter', -6.6, -7.6, 70, 100],
-  ['yard/cocoa_cart', -5.1, -1.3, 62, 100], ['yard/slide', 9.2, -9.4, 300, 100], ['yard/seesaw', 7.6, -5.2, 12, 100], ['yard/rise', 6.6, -14.4, 0, 100], ['yard/kite_tree', 6.6, -14.4, 0, 110, .4], ['yard/rise_low', -8.4, -13.0, 40, 100], ['yard/bare_tree', -8.7, -13.2, 40, 105, .26], ['yard/bare_tree_tall', 7.6, -19.4, 0, 100], ['yard/rise_low', 9.8, -1.0, 0, 90], ['yard/bare_tree', 9.9, -1.0, 200, 95, .24],
-  ['street/lamp', -3.95, -3.2, 90, 100], ['street/lamp_ill', 3.3, -14.6, 250, 100], ['street/lamp_far', -4.6, -15.6, 60, 100], ['street/bin_open', -6.4, -4.9, 70, 100], ['street/bench_red', 5.5, -9.0, 285, 100],
+  ['yard/pond_hungry', -.55, -8.7, 270, 100, .02], ['yard/bandstand_shy', -.5, -18, 0, 100, .12], ['yard/lawn', -.55, -17.6, 0, 100], ['yard/lawn_small', -3.2, -13.3, 90, 118, .03], ['yard/lawn_small', 2.1, -13.3, 90, 118, .03], ['yard/founder_wants', 4.2, -3.2, 335, 100], ['yard/sitter', -6.6, -7.6, 70, 100],
+  ['yard/cocoa_cart', -5.1, -1.3, 62, 100], ['yard/slide', 9.2, -9.4, 300, 100], ['yard/snowmen_shifty', 8.2, -7.4, 0, 100], ['yard/seesaw', 7.6, -5.2, 12, 100], ['yard/rise', 6.6, -14.4, 0, 100], ['yard/kite_tree', 6.6, -14.4, 0, 110, .4], ['yard/rise_low', -8.4, -13.0, 40, 100], ['yard/bare_tree', -8.7, -13.2, 40, 105, .26], ['yard/bare_tree_tall', 7.6, -19.4, 0, 100], ['yard/rise_low', 9.8, -1.0, 0, 90], ['yard/bare_tree', 9.9, -1.0, 200, 95, .24],
+  ['street/lamp', -3.95, -3.2, 90, 100], ['street/lamp_ill', 3.3, -14.6, 250, 100], ['street/lamp_far', -4.6, -15.6, 60, 100], ['street/bench_red', 5.5, -9.0, 285, 100],
   ['yard/railing', -11, -22.2, 0, 100], ['yard/railing', -7, -22.2, 0, 100], ['yard/railing', -3, -22.2, 0, 100], ['yard/railing', 1, -22.2, 0, 100], ['yard/railing', 5, -22.2, 0, 100], ['yard/railing', 9, -22.2, 0, 100],
   ['yard/treeline', -9.2, -25.2, 0, 100], ['yard/treeline_b', -1.2, -25.8, 0, 105], ['yard/treeline', 6.8, -25.2, 180, 100], ['yard/treeline_b', -14.6, -17.6, 90, 100], ['yard/treeline_b', 14.0, -17.4, 270, 100], ['yard/treeline_b', 14.4, -7.6, 90, 95], ['yard/treeline_b', -14.8, -8.2, 270, 95],
   ['yard/pine_far', -10.9, -18.6, 0, 120], ['yard/pine_far', -11.4, -7.2, 150, 105], ['yard/pine_far', 11.2, -13.0, 220, 115],
-  ['yard/snow_far', 6.4, .8, 200, 100], ['yard/prints', -5.6, -3.6, 25, 100],
+  ['yard/prints', -5.6, -3.6, 25, 100],
 ];
 // THE TREE LOT on the empty corner: the trees left of the road, the machine and what it has done to the right
 const R3 = (x, z, a) => [['yard/lot_rail', x, z, 90, 100]].concat([['cut_tree', -1.45, a], ['cut_tree_b', 0, a], ['cut_tree_c', 1.4, a], ['cut_tree', -.7, -a], ['cut_tree_c', .8, -a]].map(([k, d, s], i) => ['yard/' + k, x + s * .52, z + d, s > 0 ? 90 : 270, [100, 95, 105, 90, 110][i]]));
@@ -68,4 +68,13 @@ export const FEUD = [
   M('yard/meek_house', 0, 0), M('yard/meek_man', 0, 0), M('yard/meek_snowman', 2.55, 3.35, 0), M('yard/meek_tins', 0, 2.95, 0, 95), M('yard/postbox_full', 1.35, 5.45, 10), M('yard/fence_gate', 0, 5.0, 0), M('yard/fence', 2.4, 5.0, 0), M('yard/fence', -2.4, 5.0, 0), M('yard/slush', 0, 3.6, 0),
   ['cars/camper', -10.2, -19.7, 90, 100], ['yard/prints', -7.0, -19.4, 200, 90], ['houses/narrow_far', 9.0, -15.6, 270, 100], ['yard/pine_far', 6.4, -7.2, 20, 120], ['yard/pine_far', -11.3, -9.6, 0, 125], ['yard/pine_far', -5.9, -18.5, 80, 110],
   ['yard/treeline', -9.0, -29.0, 0, 115], ['yard/treeline_b', -.6, -28.6, 0, 110], ['yard/treeline', 6.8, -25.0, 180, 100], ['yard/treeline_b', -15.4, -9.2, 270, 110], ['yard/treeline_b', -15.4, -.8, 270, 100],
+];
+// TWO HALF PIECES for the gaps along the roads: 13 m of road, everything left of it. Written like the feud: seen from the road, x to the right, z towards it
+const C = plot(-8.6, -9);
+export const GRAVES = [
+  C('yard/graves', 0, 0), C('yard/grave_yours', 2.75, -.4, -8), C('yard/grave_arch', .55, 4.5), C('yard/railing', -2.55, 4.5), C('yard/railing', -5.3, 4.5, 0, 60), C('yard/railing', 3.7, 4.5), C('yard/fence_post', 5.9, 4.5),
+  C('yard/slush', .5, 3.0), C('yard/bare_tree', 5.2, -2.9, 40, 105), C('yard/wreath_tired', -.47, 4.6, 0, 60), C('yard/shovel', 5.0, 2.7, -40, 90), C('yard/pine_far', -5.9, -4.1, 30, 105), C('street/lamp_ill', -5.5, 2.6, 140), C('yard/treeline_b', 0, -4.9),
+];
+export const GARAGE = [
+  C('yard/garage', -.7, -.6, 3), C('yard/car_shy', -2.75, 2.3, 9), C('yard/ladder', 2.2, -1.6, 90), C('yard/burn_barrel', 2.9, 1.2), C('yard/sled_broken', 4.6, -.7, 60), C('yard/cut_tree_c', 4.9, 1.8, 200), C('yard/fence_broken', 4.0, 4.4), C('yard/pine_far', 4.9, -3.4, 0, 110), C('yard/hedge_far', -5.6, 1.6, 90), C('yard/slush', .9, 3.0), C('yard/treeline', 0, -4.9),
 ];
