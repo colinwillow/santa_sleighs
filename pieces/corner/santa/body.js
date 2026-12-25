@@ -43,6 +43,8 @@ const HV = SK + `uniform vec3 uPx; uniform float uInk; out float vD; void main()
 // What stands between him and the camera turns into a screen of dots where he is: first mark the holes, then empty them, then he is drawn as usual. Things closer than NEAR to him (snow round his boots) stay whole.
 const GV = far => SK + `uniform vec3 uPx; uniform float uInk; void main(){ ${POS} vec4 q=viewMatrix*w; vec3 n=mat3(viewMatrix)*wn; float k=clamp(uInk*projectionMatrix[1][1]*uPx.y*.5/max(-q.z,.1),.8*uPx.z,4.4*uPx.z); ${far ? '' : 'q.xyz*=1.-min(.6,.35/length(q.xyz));'} vec4 p=projectionMatrix*q; p.xy+=normalize(n.xy+1e-5)*k/uPx.xy*2.*p.w; ${far ? 'p.z=p.w;' : ''} gl_Position=p; }`;
 const GF = COMMON + `uniform float uGhost; out vec4 o; void main(){ vec2 p=gl_FragCoord.xy/(6.5*uPx.z); p=mat2(.707,-.707,.707,.707)*p; if(length(fract(p)-.5)<mix(.72,.27,uGhost)) discard; o=vec4(0.); }`, NF = `out vec4 o; void main(){ o=vec4(0.); }`;
+// the same without bones: his hat by itself (hatoff.js)
+const RIGID = `vec4 w=modelMatrix*vec4(position,1.); vec3 wn=normalize(mat3(modelMatrix)*normal);`, VR = `out vec3 vP,vN; out vec2 vU; out float vD; void main(){ ${RIGID} vP=w.xyz; vN=wn; vU=uv; vec4 q=viewMatrix*w; vD=-q.z; gl_Position=projectionMatrix*q; }`, HR = HV.replace(SK, '').replace(POS, RIGID);
 const HF = COMMON + `in float vD; out vec4 o; void main(){ o=vec4(fog(vec3(.082,.094,.06),vD*1.3,0.),1.); }`;
 const at = u => new URL(u, import.meta.url).href;
 export async function body(scene, who = ASK) {
@@ -63,7 +65,7 @@ export async function body(scene, who = ASK) {
   if (LOOK.play) { scene.remove(root); await Promise.race([LOOK.r.compileAsync(root, new T.PerspectiveCamera(), scene).catch(() => {}), new Promise(k => setTimeout(k, 3000))]); scene.add(root); }
   // a picture may be asked for before he has taken his first step (place/index.js, the small picture of a layout): without a painted map in this slot nothing that has a shadow is drawn at all
   if (!U.uSs.value && LOOK.r) { const was = LOOK.r.getRenderTarget(); LOOK.r.setRenderTarget(rt); LOOK.r.clear(); LOOK.r.setRenderTarget(was); U.uSs.value = rt.depthTexture; }
-  return { root, model, skin, bones, cast: sc, clips: g.animations.map(c => old.find(o => o.name === c.name) || c), W, key: uni.uKey.value, beard: uni.uBeard.value, hide(h) { skin.visible = !h; if (ink) ink.visible = !h; }, ghost(g) { uni.uGhost.value = g; const v = g > .02 || warm-- > 0; for (const m of ghosts) m.visible = v; },
+  return { kit: { skin, ink, more: [...ghosts, cast], mk, VR, HR, FS, HF }, root, model, skin, bones, cast: sc, clips: g.animations.map(c => old.find(o => o.name === c.name) || c), W, key: uni.uKey.value, beard: uni.uBeard.value, hide(h) { skin.visible = !h; if (ink) ink.visible = !h; }, ghost(g) { uni.uGhost.value = g; const v = g > .02 || warm-- > 0; for (const m of ghosts) m.visible = v; },
     shadow(r) { mid.setFromMatrixPosition(root.matrixWorld); mid.y += .8; dir.set(LAMP.x - mid.x, 8.5, Math.max(-5, Math.min(5, LAMP.z - mid.z))).normalize(); sun.position.copy(mid).addScaledVector(dir, 6); sun.up.set(0, 0, 1); sun.lookAt(mid); sun.updateMatrixWorld();
       uni.uKey.value.set(dir.x, dir.y * .62, dir.z, 0).normalize(); cast.matrixWorld.copy(ink.matrixWorld); cast.bindMatrixInverse.copy(ink.bindMatrixInverse); if (!root.visible) { U.uSsM.value.multiplyScalar(0); return; }
       r.setRenderTarget(rt); r.clear(); r.render(sc, sun); r.setRenderTarget(null); U.uSs.value = rt.depthTexture; U.uSsM.value.multiplyMatrices(sun.projectionMatrix, sun.matrixWorldInverse); } };

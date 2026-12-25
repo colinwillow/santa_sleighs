@@ -22,7 +22,7 @@ export function elfish(S, B, M) {
   const move = M.move; M.move = dt => { if (slip.lengthSq() > 1e-4) { P.pos.x += slip.x * dt; P.pos.z += slip.z * dt; slip.multiplyScalar(Math.exp(-(P.grounded ? DRAG : 1.5) * dt)); } move(dt); };
   // something else moves his body: a blow, a letter, a seat, the milk
   const others = () => M.mix._actions.some(a => { const n = a.getClip().name; return !A[n] && !M.act[n] && a.getEffectiveWeight() > .02; });
-  function fidget(dt) { const free = !E.full && calm() && !held() && slip.lengthSq() < .01 && !spin && !others() && !B.bones.mixamorig_RightHand.children.some(o => o.isMesh && o.visible); still = free ? still + dt : 0;
+  function fidget(dt) { const free = !E.full && !window.FIGHT?.busy && calm() && !held() && slip.lengthSq() < .01 && !spin && !others() && !B.bones.mixamorig_RightHand.children.some(o => o.isMesh && o.visible); still = free ? still + dt : 0;
     if (!free) now = null; else if (!now && still > BORED) { now = 'i_cross'; left = CROSS[0] + Math.random() * (CROSS[1] - CROSS[0]); A.i_cross.time = 0; }
     else if (now) { left -= dt; if (left < 0) { if (now === 'i_cross') { const L = SMALL.filter(n => n !== last); now = last = L[Math.floor(Math.random() * L.length)]; A[now].time = 0; left = now === 'i_pockets' ? 4 + Math.random() * 3 : len(now) - FADE; } else { now = 'i_cross'; left = CROSS[0] + Math.random() * (CROSS[1] - CROSS[0]); } } }
     let s = 0; for (const n in A) { w[n] = Math.max(0, Math.min(1, w[n] + (n === now ? dt / FADE : -dt / (free ? FADE : .16)))); if (w[n] > 0) A[n].time = (A[n].time + dt) % len(n); s += w[n]; }
