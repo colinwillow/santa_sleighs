@@ -26,6 +26,17 @@ A washed-up, slightly drunk-on-milk Santa who secretly holds a grudge against Ch
 ## Characters (proposals, Dec 24; Colin has not chosen yet)
 `images/feedback/push/characters/`, front view, arms out, plain background, meant as input for his Tripo models: Santa redrawn, elf mechanic, the old man, present monster, tin soldier, carol singer. The three toys are hard-edged and could be modelled by us instead.
 
+## THE MACHINES: a tinkerer's garage, not a laboratory (Colin, Dec 25)
+Colin: "old-school retro but also like they're doing inventor stuff ... mechanical things popping out, big boosters ... retro futuristic, just little contraption mechanical stuff. I love that vibe for this game." He named a clay-animated inventor and his dog, and the scientist with the time-travelling car, as the FEELING he means. Take the feeling only: never their characters, machines, vehicles or scenes.
+What it means here:
+1. Somebody BUILT this, at home, over forty years, out of what was lying around: a toaster, a bicycle chain, a vacuum cleaner, a hair dryer hood, an egg timer, garden hose, a record player, a typewriter, brass and Bakelite, one wrong screw. You can tell what every part used to be.
+2. Big effort, small result. A machine with nine steps butters a cookie. Or the other way round: a small hatch, and something far too big unfolds out of it.
+3. You SEE how it works: lever, cable, cog, ball, flap, bell. One thing sets off the next, slowly enough to follow with the eye. No screens, no holograms, no magic glow. Lights are bulbs, dials and tubes.
+4. It nearly works. It coughs, sticks, needs a kick, does one thing too many, and is terribly proud at the end (a little bell).
+5. Everything has a rhythm: wait, click, wait, then all at once. The pause before is the joke.
+6. The naughty side has the same machines, but nobody knows any more who built them, and they go on working without anybody.
+Colours, ink lines and dirt stay as they are. It is not neon cyberpunk and not polished steampunk with goggles on everything.
+
 ## The opening (about five minutes)
 **Newer and fuller (Colin, Dec 24, evening): `docs/OPENING.md` with a storyboard. Where they differ, that one wins.**
 1. It is just a neighbourhood. Fly in, land, walk through yards. An old man yells at him. Maybe stealth. Nothing strange.
