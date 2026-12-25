@@ -32,6 +32,6 @@ export function thumbs(el) {
     const u = -R.y, on = (p, v) => p > HOLD.wait || v > HOLD.at - (p ? HOLD.back : 0); if (R.id !== null) { R.up = !R.down && on(R.up, u) ? R.up + dt : 0; R.down = !R.up && on(R.down, R.down ? -u : -u > Math.abs(R.x) ? -u : 0) ? R.down + dt : 0; }
     for (const [k, q] of [['KeyF', 'up'], ['KeyV', 'down']]) { if (key[k]) kh[q] += dt; else if (kh[q]) { if (q === 'up') upQ = kh.up; else if (kh.down > HOLD.wait) downQ = kh.down; kh[q] = 0; } }
     I.up = R.up || kh.up; I.down = I.up ? 0 : R.down || kh.down; I.upEnd = upQ; I.downEnd = downQ; upQ = downQ = 0; };
-  // the right thumb itself, for the sleigh (assets/cars/fly)
-  I.R = R; return I;
+  // the thumbs themselves: right for the sleigh (assets/cars/fly), both for assets/sticks.js
+  I.L = L; I.R = R; return I;
 }
