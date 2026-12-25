@@ -1,6 +1,6 @@
 # CARS AND SLEIGH TO DRIVE: where it stands (Dec 25, the end of the big push)
 
-**Done.** `?drive=plough|mail|icecream|tinker` and `?fly=1` (`&sleigh=2`) load the whole town (`assets/cars/intown.js`); `&layout=<name>` or `?lot=1` another place; `&street=1` the old single street.
+**Done.** `?drive=plough|mail|icecream|tinker|small` and `?fly=1` (`&sleigh=2`) load the whole town (`assets/cars/intown.js`); `&layout=<name>` or `?lot=1` another place; `&street=1` the old single street.
 - No invisible walls: 9 m outside the last squares a snowbank goes all round, with a barrier and a lamp where roads leave (`pieces/corner/place/rim.js`), for walkers, cars and monsters alike. The sleigh flies over it and comes round by itself further out; it lands wherever there is room.
 - Cars drive through yards and snow, slower there. Fences fall over (`LIGHT` in intown.js), houses stop them. Stuck, a car backs off by itself. With a wall behind it the camera goes up over the roof. Ploughed snow stays ploughed (`town()` in `drive/snow.js`).
 - In and out by the hand button (`assets/use.js`, built in by the yard session).
@@ -8,6 +8,12 @@
 **The parking lot (`?lot=1`): the ice cream van stands there and can be driven** (`assets/cars/lotvan.js`, its place and speed in `VAN`; it is no longer in `layouts/lot.json`). Hatch lit, cone turning, soft music = that one. Steering is Cyanide's (`wheel: 1` in `drive/index.js`): left stick up = gas, sideways = the wheel, back = brake, then reverse, a resting right thumb = gas. Small monsters are run over and thrown, big ones get hurt and stop it; who bites him rocks the van (`struck`, one line in `monsters/hunt.js`). Parked cars, carts, dumpsters and lamps react through `S.shove`; snowed-in cars and houses stop it.
 
 **Backwards** (`BACK` in `drive/index.js`): only the left stick decides, pulled back past about 100 degrees from straight up, whatever the view or a resting right thumb does. It brakes, then reverses; beeper (`audio/pl_back.mp3`, a real truck), the plough's blade goes up. Before, the direction was read in the picture and the camera stands to one side, so a slanted pull meant forwards.
+
+**The small car he really sits in** (`?drive=small`, and beside the ice cream van in `?lot=1`: `SMALL` in `lotvan.js`). A test for "the big guy in a small car": the roof cars stay as they are.
+- `assets/cars/small.js`: our own shabby late seventies hatchback, no real make, built round him: roof as low as his bent head allows, one seat pushed right back. Door, bonnet, hatch and bumpers are parts of their own.
+- `assets/cars/drive/small/moves.py` writes `in.json` and `out.json`: getting in and out in the car's own axes, with the sinking of the car (`lean`, `drop`) and the door in the same file. `check` as last word lists every place where he stands in the metal. The sitting pose is the last picture of `in`. After a change to the car's sizes, `WHEEL` or `SEAT`: run it again.
+- `assets/cars/drive/smallrun.js` plays them: button only at the driver's door, he walks the last steps himself, two tries at the door. Pressed again, or a monster within 7 m (`FIT.near`): about a second, one try. No room for the door: it knocks and he stays where he is. Driving: hands stay on the rim, elbow on the window edge, he nods when it brakes, the body hangs on his side while the wheels stay on the ground.
+- A car with its own way in and out only needs a `crew` with `near, at, enter, exit, pre, own` (see there); `index.js` then leaves the jump onto the roof out.
 
 **Open.** All seen in a headless browser only, never on a phone, frame rate not measured; the plough reached 187,000 triangles in the busiest view. The full letter box and the big mailbox still stopped the car in the last test although they are on the `LIGHT` list; snowmen and bins are on it too, but were not seen falling. Trees stop a car. Fallen things are back after a reload.
 
