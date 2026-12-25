@@ -24,7 +24,7 @@ function cloth(B, w, len, from, to, n, c, lining, off) {
   for (const l of [col(0, 0), col(n, 0), row(0)]) B.path(l, .014, INK, .002); return pt;
 }
 export class Singer extends Beast {
-  constructor(o = {}) { super(o); this.K = WHO[o.who || 'tall']; this.states = ['asleep', 'wake', 'stand', 'walk', 'go', 'attack', 'hit', 'skip', 'mute', 'dead']; this.spring('nod', 90, 9); this.spring('tilt', 80, 8); this.spring('hat', 150, 9); this.spring('puff', 170, 11); this.spring('sway', 60, 7); this.spring('sq', 200, 12); this.ch = 0; this.ph = 0; this.spin = 0; this.air = 0; this.face = 0; this.beat = null; this.mates = null; }
+  constructor(o = {}) { super(o); this.K = WHO[o.who || 'tall']; this.states = ['asleep', 'wake', 'stand', 'walk', 'go', 'attack', 'hit', 'skip', 'mute', 'dead']; this.spring('nod', 90, 9); this.spring('tilt', 80, 8); this.spring('hat', 150, 9); this.spring('puff', 170, 11); this.spring('sway', 60, 7); this.spring('sq', 200, 12); this.ch = 0; this.ph = 0; this.spin = 0; this.air = 0; this.face = 0; this.mates = null; this.limp = 0; this.led = false; }
   build(P) {
     if (this.o.far) P = low(P, .03); const K = this.K, n = K.n, w = K.w, H = K.h0, far = this.o.far; this.lens = {};
     const body = P.part('body', { mat: 'wood', hp: 20 }); body.box(-.01, .01, .01, .02, -.01, .01, { c: INK, ink: 0 });
@@ -73,12 +73,12 @@ export class Singer extends Beast {
     if (n === 0) for (let m = 0; m < 2; m++) for (let i = 0; i < 7; i++) { const Q = P.part('c' + m + i, { parent: 'body', mat: 'wood' }); cyl(Q, 0, .5, 0, .017, .017, 1.02, { c: i % 2 ? 0xa3583a : 0xc7a861, t: 'cloth', e: .1, hull: 1 }, 5); }
     return P;
   }
-  reset() { if (this.bits) this.together(); for (const n in this.S) this.S[n].set(0); this.ch = 0; this.pos.set(0, 0, 0); this.yaw = 0; this.v.set(0, 0, 0); this.ph = 0; this.done = false; this.fell = null; this.turned = 0; this.high = 0; }
+  reset() { if (this.bits) this.together(); for (const n in this.S) this.S[n].set(0); this.ch = 0; this.pos.set(0, 0, 0); this.yaw = 0; this.v.set(0, 0, 0); this.ph = 0; this.done = false; this.fell = null; this.turned = 0; this.high = 0; this.limp = 0; this.led = false; }
   up() { this.ch = TURN.time; }
   enter(s) { if (s === 'hit') { this.S.nod.v -= 3; this.S.hat.v += 2; this.S.tilt.v += 3; } }
   // what the time says. round: turned to Santa. rise: stand, coat, hat. out: the works
   opened(t) { const Q = TURN, o = Q.out[0] + (2 - this.K.n) * Q.out[1], k = clamp((t - o) / Q.out[2]); return { round: smooth(...Q.turn, t), rise: clamp((t - Q.rise[0]) / (Q.rise[1] - Q.rise[0])), out: k, needle: t < Q.lift ? 0 : t < Q.drop ? smooth(Q.lift, Q.lift + .18, t) : 1 - smooth(Q.drop, Q.drop + .25, t) }; }
-  acting(dt) { const s = this.state, W = this.want; if (s === 'go' || s === 'walk') { this.ph += dt * 1.6; const u = Math.sin(this.ph * TAU / 2), v = W ? W : [0, .6, 0]; this.travel(dt, v[0], v[1], v[2], s === 'walk'); this.high = Math.abs(u) * .06; this.S.tilt.to = u * .1; } else { this.high = 0; this.S.tilt.to = 0; } if (s === 'hit' && this.t > .6) this.setState('stand'); }
+  acting(dt) { const s = this.state, W = this.want; if (s === 'dead') { const to = TURN.rise[0] - .05; this.led = false; this.high = 0; this.ch = Math.max(to, this.ch - dt * 1.15); this.limp += (1 - this.limp) * (1 - Math.exp(-3 * dt)); this.S.puff.to = 0; this.S.nod.to = .3; this.S.tilt.to = 0; if (this.ch <= to && this.t > 2.6) this.done = true; return; } if (this.led) { if (s === 'hit' && this.t > .6) this.setState('stand'); return; } if (s === 'go' || s === 'walk') { this.ph += dt * 1.6; const u = Math.sin(this.ph * TAU / 2), v = W ? W : [0, .6, 0]; this.travel(dt, v[0], v[1], v[2], s === 'walk'); this.high = Math.abs(u) * .06; this.S.tilt.to = u * .1; } else { this.high = 0; this.S.tilt.to = 0; } if (s === 'hit' && this.t > .6) this.setState('stand'); }
   step(dt, t) {
     if (!this.on) return; this.t += dt; const s = this.state, p = this.p, S = this.S, K = this.K, n = K.n, w = K.w;
     if (this.bits) { this.fall(dt); return; }
@@ -110,7 +110,7 @@ export class Singer extends Beast {
   }
   spill() { const h = this.p.hat.position; this.fell = { t: 0, x: h.x, y: h.y, z: h.z, vx: .3 * (this.R() - .5), vz: -.5 }; }
   // shoulder to hand: sheets in front of him while he sings, the tall one with the lantern out to the side; open, both arms go out like a singer's
-  arms(dt, t, H, c, r, hum) { const p = this.p, K = this.K, n = K.n, w = K.w, a = K.arm, S = this.S, q = r * (1 - S.puff.x * .2), beat = Math.sin(t * 2.5) * .02 * hum; for (const x of [1, -1]) { const k = x > 0 ? 'r' : 'l', h = v1.set(x * (.215 * w + .02), H - .1 * w, .02); const shut = n === 0 && x > 0 ? v2.set(.46, H - .34 + beat, .24) : v2.set(x * .085, H - .3 * (.5 + w * .5) + beat, .36 * (.55 + w * .45)); const open = v3.set(x * (.215 * w + a * 1.55), H + a * .35 + Math.sin(t * 2 + x) * .03 + S.puff.x * .14, .18 + a * .3); shut.lerp(open, clamp(q)); hand[x > 0 ? 0 : 1].copy(shut); limb(p['a' + k], p['b' + k], h.clone(), shut.clone(), a, a, v4.set(x * .5, -.8, -.4), 1); }
+  arms(dt, t, H, c, r, hum) { const p = this.p, K = this.K, n = K.n, w = K.w, a = K.arm, S = this.S, q = r * (1 - S.puff.x * .2), beat = Math.sin(t * 2.5) * .02 * hum; for (const x of [1, -1]) { const k = x > 0 ? 'r' : 'l', h = v1.set(x * (.215 * w + .02), H - .1 * w, .02); const shut = n === 0 && x > 0 ? v2.set(.46, H - .34 + beat, .24) : v2.set(x * .085, H - .3 * (.5 + w * .5) + beat, .36 * (.55 + w * .45)); const open = v3.set(x * (.215 * w + a * 1.55), H + a * .35 + Math.sin(t * 2 + x) * .03 + S.puff.x * .14, .18 + a * .3); shut.lerp(open, clamp(q)); if (this.limp > .01) shut.lerp(v4.set(x * (.215 * w + .05), H - a * 1.8, .06), this.limp); hand[x > 0 ? 0 : 1].copy(shut); limb(p['a' + k], p['b' + k], h.clone(), shut.clone(), a, a, v4.set(x * .5, -.8, -.4), 1); }
     const one = n === 0 ? hand[1] : v1.copy(hand[0]).add(hand[1]).multiplyScalar(.5).lerp(hand[1], clamp(r)); p.book.position.set(one.x + (n === 0 ? .06 * (1 - r) : 0), one.y + .0, one.z + .03); p.book.rotation.set(-.35 + r * .1, Math.PI + r * -.25, S.sway.x, 'YXZ');
     if (n === 0) { p.lamp.position.copy(hand[0]).add(v1.set(0, -.03, .0)); p.lamp.rotation.set(-S.nod.x * .8, 0, Math.sin(t * 1.7) * .05 - S.sway.x * 2 - S.tilt.x); } }
   // mates: two points in his own root's axes (where the wires go in); a wire lies on the snow in between
