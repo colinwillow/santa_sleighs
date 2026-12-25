@@ -53,10 +53,19 @@ export const PARK = [
 // THE TREE LOT on the empty corner: the trees left of the road, the machine and what it has done to the right
 const R3 = (x, z, a) => [['yard/lot_rail', x, z, 90, 100]].concat([['cut_tree', -1.45, a], ['cut_tree_b', 0, a], ['cut_tree_c', 1.4, a], ['cut_tree', -.7, -a], ['cut_tree_c', .8, -a]].map(([k, d, s], i) => ['yard/' + k, x + s * .52, z + d, s > 0 ? 90 : 270, [100, 95, 105, 90, 110][i]]));
 export const LOT = [
-  ...R3(-6.2, -9.4, 1), ...R3(-6.2, -14.6, -1).filter((_, i) => i !== 2), ...R3(-9.4, -9.4, -1), ...R3(-9.4, -14.6, 1),
+  ...R3(-6.2, -9.4, 1), ...R3(-6.2, -14.6, -1).filter((_, i) => i < 2 || i === 3), ...R3(-9.4, -9.4, -1), ...R3(-9.4, -14.6, 1),
   ['yard/tree_gone', -6.75, -14.6, 180, 100],
   ['yard/lot_trailer', -9.6, -2.6, 38, 100], ['yard/burn_barrel', -6.3, -3.9, 0, 100], ['yard/price_board', -4.6, .3, 32, 115], ['yard/chair_guest', -7.5, -3.6, 80, 100],
   ['yard/lot_lights_end', -4.05, -1.6, 90, 100], ['yard/lot_lights_end', -4.05, -9.2, 90, 100], ['yard/lot_lights_end', -4.2, -6.7, 180, 105], ['yard/lot_lights_end', -12.2, -6.6, 90, 100], ['yard/lot_lights_end', -13.9, -17.7, 0, 100], ['yard/lot_lights_end', 3.4, -9.9, 90, 100],
   ['street/trees', 6.4, -3.4, 300, 100], ['yard/netter', 6.2, -9.0, 340, 100], ['yard/netted_snowman', 9.6, -8.2, 330, 100], ['yard/netted_chair', 8.7, -11.0, 20, 100], ['street/tree_stack', 9.9, -4.9, 300, 100], ['cars/pickup', 6.6, -15.6, 200, 100],
   ['yard/treeline', -9.2, -23.6, 0, 100], ['yard/treeline_b', -14.6, -12, 90, 100], ['yard/treeline', 7.0, -23.8, 180, 100], ['yard/treeline_b', 14, -11, 270, 100], ['yard/treeline_b', -1.2, -26, 0, 105], ['yard/treeline_b', -14.8, -2.8, 270, 100], ['yard/treeline', 14.6, -2, 90, 95], ['yard/pine_far', -11.6, -20.4, 30, 115], ['yard/snow_far', 9.4, .2, 200, 100], ['yard/fence_broken', 3.4, .6, 270, 100],
+];
+// THE FEUD: the old man (the near house) and his neighbour, side by side left of the road, the fence between them. ry(x, z) = a place in a yard seen from its own house, front to the road
+const plot = (cx, cz) => (what, x, z, a = 0, s = 100, y = 0) => [what, +(cx + z).toFixed(2), +(cz - x).toFixed(2), (90 + a + 360) % 360, s, y], G = plot(-9.5, -4.4), M = plot(-9.5, -14.2);
+export const FEUD = [
+  G('yard/grump_house', 0, 0), G('yard/grump_chair', 1.75, .72, 0, 100, .36), G('yard/grump_bell', -.72, 1.3, 15, 100, .36), G('yard/grump_pile', -2.35, 3.05, 20), G('yard/grump_square', 1.95, 4.05), G('yard/grump_you', .35, 4.75, 0), G('yard/grump_hose', 3.55, 2.5, 10), G('yard/grump_signs', -1.15, 5.35, -8), G('yard/slush', -.35, 3.9, 0),
+  ['yard/feud_fence', -6.6, -9.3, 0, 100],
+  M('yard/meek_house', 0, 0), M('yard/meek_snowman', 2.55, 3.35, 0), M('yard/meek_tins', 0, 2.95, 0, 95), M('yard/postbox_full', 1.35, 5.45, 10), M('yard/fence_gate', 0, 5.0, 0), M('yard/fence', 2.4, 5.0, 0), M('yard/fence', -2.4, 5.0, 0), M('yard/slush', 0, 3.6, 0),
+  ['street/lamp', 2.7, -18.6, 270, 100], ['cars/camper', -10.2, -19.7, 90, 100], ['yard/prints', -7.0, -19.4, 200, 90], ['houses/narrow_far', 9.0, -15.6, 270, 100], ['houses/bungalow_far', 9.0, -5.4, 270, 90], ['yard/pine_far', -11.3, -9.6, 0, 125], ['yard/pine_far', -5.9, -18.5, 80, 110],
+  ['yard/treeline', -9.0, -29.0, 0, 115], ['yard/treeline_b', -.6, -28.6, 0, 110], ['yard/treeline', 6.8, -25.0, 180, 100], ['yard/treeline_b', -15.4, -9.2, 270, 110], ['yard/treeline_b', -15.4, -.8, 270, 100],
 ];

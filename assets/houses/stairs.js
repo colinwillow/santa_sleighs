@@ -7,7 +7,7 @@ export function stairhouse(P, opt) {
   // with the hallway joined on (flat.js) the walls round it stop him only where they really are; the rest stays deep for the camera
   const hall = H.o.room ? { deep: .18 } : {}, solid = H.o.room ? { deep: .85 } : {};
   const bl = { blinds: .42, curtains: false };
-  H.wall('front1', 0, z1, 0, W, .12, f2, [{ kind: 'door', name: H.o.room ? undefined : 'door', x: 2.0, y: .14, w: 1.0, h: 2.12, style: 'doorglass' }, { x: .3, y: 1.15, w: .7, h: .7, room: 'attic', look: 'boarded' }], { skin: dn, ...hall });
+  H.wall('front1', 0, z1, 0, W, .12, f2, [{ kind: 'door', name: H.o.room ? undefined : 'door', hinge: H.o.room ? 'R' : 'L', angle: H.o.room ? 1.56 : 1.5, x: 2.0, y: .14, w: 1.0, h: 2.12, style: 'doorglass' }, { x: .3, y: 1.15, w: .7, h: .7, room: 'attic', look: 'boarded' }], { skin: dn, ...hall });
   H.wall('front2', 0, z1, 0, W, f2, yf, [{ kind: 'door', name: 'upstairs', x: 1.45, y: f2 + .02, w: 1.0, h: 2.12, style: 'doorglass' }, { x: -.35, y: 4.05, w: .85, h: 1.25, room: 'pots', bars: [2, 2], ...bl }], { skin: up, ...solid });
   H.wall('left1', x0, zm, -Math.PI / 2, sd, .12, f2, [{ x: .1, y: .95, w: 1.6, h: 1.3, room: 'gifts' }], { skin: dn, ...solid });
   H.wall('left2', x0, zm, -Math.PI / 2, sd, f2, yf, [{ x: .1, y: 3.95, w: 1.95, h: 1.3, room: 'pots', bars: [2, 2], uv: [0, 0, 1, .67], ...bl }], { skin: up, ...solid, shape: [[-sd / 2, f2], [sd / 2, f2], [sd / 2, yf + m], [-sd / 2, yb - m]] });

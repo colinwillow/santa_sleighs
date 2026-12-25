@@ -1,5 +1,7 @@
 // Santa does it himself: a tap on a thing close to him sets that one thing going (the lever, a page, the bell), not just the next one in the list.
 // In ready(A): touch(A, { list: [{ act, g: thing, grow, ring, wag: [part, axis, how far] }], here: () => is he in reach of them at all, sound: (act, on) => {} })
+//   moves: true = it does not lie where it lay when the room was made: measured again at every tap
+//   can: () => false = not now (it still lies under something)
 //   wag = how it draws his eye when he stands beside it: that part stirs by itself now and then. No words needed
 // The street asks A.touch(H, ray) for every tap (ray in world axes, H = what santa() returns): true = done. A tap that meets nothing falls to A.tap(): in reach of the things that is nothing (then he jumps), elsewhere o.out(null).
 import * as T from 'three';
@@ -11,8 +13,8 @@ export function touch(A, o) {
   const far = (l, p) => Math.hypot(Math.max(l.b.min.x - p.x, p.x - l.b.max.x, 0), Math.max(l.b.min.z - p.z, p.z - l.b.max.z, 0));
   const old = A.tap; A.tap = () => o.here() ? false : o.out ? o.out(null, me) : old();
   A.touch = (H, world) => {
-    const who = H.P; v.copy(who.pos).applyMatrix4(inv.copy(A.root.matrixWorld).invert()); const ray = R.copy(world).applyMatrix4(inv); if (!o.here()) return !!o.out?.(ray, v); o.tapped?.(); let best = null, k = 1e9;
-    for (const l of L) if (far(l, v) < REACH && ray.intersectBox(l.fat, hit) && l.size < k) { k = l.size; best = l; }
+    const who = H.P; v.copy(who.pos).applyMatrix4(inv.copy(A.root.matrixWorld).invert()); const ray = R.copy(world).applyMatrix4(inv); if (!o.here()) return !!o.out?.(ray, v); o.tapped?.(); for (const l of L) if (l.moves) { l.b.copy(bounds(A, l.g)); l.fat.copy(l.b).expandByScalar(l.grow ?? .07); } let best = null, k = 1e9;
+    for (const l of L) if ((!l.can || l.can()) && far(l, v) < REACH && ray.intersectBox(l.fat, hit) && l.size < k) { k = l.size; best = l; }
     if (!best) return false; const c = best.b.getCenter(new T.Vector3()); P = who; turn = Math.atan2(c.x - v.x, c.z - v.z) + A.root.rotation.y; A.act(best.act); best.t = 0; o.sound?.(best.act, !!A.state[best.act].to); return true;
   };
   const meet = A.meet, step = A.step; A.meet = (who, cam) => { meet?.(who, cam); if (who) me.copy(who).applyMatrix4(inv.copy(A.root.matrixWorld).invert()); else me.set(99, 0, 99); };

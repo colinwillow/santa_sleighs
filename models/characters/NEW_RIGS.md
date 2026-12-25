@@ -13,3 +13,8 @@ Colin's own Tripo models, rigged with Auto-Rig Pro. `santa2_rig.glb` (1.75 m wit
 Colin's own Tripo models, rigged the same way. `neighbor_rig.glb` (1.84 m with hair) and `oldman_rig.glb` (1.80 m with hair). Same names, T-pose, weapon bones, fingers closing about local -X. Self-illuminated texture in the file. No clips inside.
 - Neighbour: clean in walking, sitting and fist poses.
 - Old man: his bathrobe hangs on hips and thighs. With a leg far back a small piece of pyjama comes through the robe behind; sitting, the front corner of the robe is pulled to a point. Soften it like the mailman's coat. One loose hair floats above his head (it is in the original): remove it in our copy or leave it, not worth much time.
+
+## Dec 25: santa3 and the waitress
+`santa3_rig.glb` (1.75 m, 5,699 triangles) = Colin's third Santa: big, round, crossed straps, cigar, two milk bottles on the belt. Same bones as santa2 plus the hat chain (hat_01, hat_02, hat_03, hat_tip). Bottles are fixed to the hips, cigar to the head. The inner thighs carry a pale patch in the original paint: repaint it red in OUR copy.
+`waitress_rig.glb` (1.80 m with hair, about 5,200 triangles). The skirt is weighted smoothly over both legs, folds over the knees when she sits, and has a dark lining. Hair, glasses, pencil and earrings are fixed to the head, the bow to the hips.
+Both: finger bones close about local -X; `<map>_lit.webp` is made with pieces/corner/santa/lit.py. Pose test: images/feedback/push/characters/santa3_waitress_rig.jpg
