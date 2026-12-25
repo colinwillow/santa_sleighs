@@ -1,6 +1,7 @@
 // The street as one mesh is drawn whole, whichever way you look. Cut into blocks along the street (same vertices, only new lists of triangles) it leaves room for the sign: only what is in view is drawn.
 import * as T from 'three';
-const MIN = 900;
+// LINE: from here on the thick outline shells of round things are left out (thinner than a pixel, 7,000 triangles)
+const MIN = 900, LINE = 20;
 function cut(m, zs, side) {
   const g = m.geometry, P = g.attributes.position, A = g.attributes.aA, B = g.attributes.aB, ink = !!g.isInstancedBufferGeometry, n = ink ? A.count : P.count / 3, bin = new Map(), v = new T.Vector3(); if (g.index || n < MIN) return null;
   const at = (z, x) => zs.filter(q => z > q).length * 2 + (side && x > -.5 ? 1 : 0);
@@ -15,7 +16,7 @@ const q = new T.Vector4();
 // out of sight: all eight corners beyond one edge of the view
 export function seen(b, M) { const n = [0, 0, 0, 0, 0]; for (let i = 0; i < 8; i++) { const { x, y, w } = q.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z, 1).applyMatrix4(M); if (x < -w) n[0]++; if (x > w) n[1]++; if (y < -w) n[2]++; if (y > w) n[3]++; if (w < .05) n[4]++; } return !n.includes(8); }
 export function blocks(S) {
-  const all = [], swap = (p, zs, side) => { for (const m of [...p.children]) { if (!m.isMesh || m === S.road || m.isSkinnedMesh) continue; if (m.geometry.isInstancedBufferGeometry) { if (!m.geometry.attributes.aA) continue; m.geometry.index0 = m.geometry.index; m.geometry.index = null; } const l = cut(m, zs, side); if (!l) { if (m.geometry.index0) m.geometry.index = m.geometry.index0; continue; } p.remove(m); p.add(...l); all.push(...l); } };
-  swap(S.scene, [-44, -17, -6]); swap(S.rear, [3, 7, 11, 16], true);
-  return { all, show(M) { for (const o of all) o.visible = !M || seen(o.userData.box, M); } };
+  const all = [], swap = (p, zs, side, more) => { for (const m of [...p.children]) { if (!m.isMesh || m === S.road || m.isSkinnedMesh) continue; if (m.geometry.isInstancedBufferGeometry) { if (!m.geometry.attributes.aA) continue; m.geometry.index0 = m.geometry.index; m.geometry.index = null; } const g = m.geometry, line = !g.attributes.aA && !g.attributes.aK, l = cut(m, line && more ? [...zs, ...more].sort((a, b) => a - b) : zs, side); if (l && line) for (const o of l) o.userData.line = true; if (!l) { if (m.geometry.index0) m.geometry.index = m.geometry.index0; continue; } p.remove(m); p.add(...l); all.push(...l); } };
+  swap(S.scene, [-44, -17, -6], false, [-30, -23]); swap(S.far, [-60], false); swap(S.rear, [3, 7, 11, 16], true);
+  return { all, show(M, eye) { for (const o of all) o.visible = !M || ((!o.userData.line || !eye || o.userData.box.distanceToPoint(eye) < LINE) && seen(o.userData.box, M)); } };
 }
