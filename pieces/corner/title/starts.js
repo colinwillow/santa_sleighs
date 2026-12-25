@@ -165,7 +165,7 @@ export const STARTS = {
     'assets/sack': {'hold.js': 5},
     'assets/street': {'machines.js': 4},
     'assets/weapons': {'arm.js': 37, 'bag.js': 7, 'bauble.js': 8, 'bell.js': 5, 'bits.js': 7, 'blades.js': 8, 'bomb.js': 6, 'carry.js': 4, 'cork.js': 6, 'crossbow.js': 9, 'ears.js': 5, 'gatling.js': 11, 'grapple.js': 7, 'hold.js': 25, 'hurt.js': 14, 'icicle.js': 6, 'index.js': 4, 'jack.js': 9, 'line.js': 19, 'lit.js': 1, 'loot.js': 11, 'plates_s.webp': 49, 'sack.js': 6, 'search.js': 19, 'shield.js': 5, 'shots.js': 42, 'snowblower.js': 11, 'tape.js': 9, 'throwables.js': 4, 'toast.js': 7, 'toaster.js': 9, 'worn.js': 3, 'wreath.js': 6},
-    'pieces/corner/mailman': {'index.js': 13, 'mailman.webp': 253, 'mailman_lit.webp': 58},
+    'pieces/corner/mailman': {'index.js': 13},
     'pieces/corner/santa/act': {'act.js': 5},
     'pieces/corner/santa/act/three': {'belly.json': 45, 'crouch.json': 16, 'haymaker.json': 54, 'hook.json': 54, 'hurt_b.json': 62, 'hurt_f.json': 50, 'hurt_gut.json': 62, 'hurt_l.json': 51, 'hurt_r.json': 50, 'left.json': 50, 'rise.json': 35, 'smash.json': 84, 'sweep.json': 56, 'throw.json': 62, 'throw_run.json': 53, 'wound.json': 12},
     'pieces/corner/santa': {'fight.js': 20},
