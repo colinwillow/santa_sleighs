@@ -206,3 +206,11 @@ THINGS IN THE STREET AND THE HOUSE (audio/st_*.mp3, audio/hm_*.mp3; cut and laye
   hm_music_loop: "78 rpm.aif" by Walter_Odington: "In the Gloaming" (Annie Fortescue Harrison, 1877) on a late 19th century 78 player, by the uploader's word out of copyright, https://freesound.org/s/18627/
   hm_static_loop: "Estatica Televisor" by SmirnoffLulo, a real television recorded with a phone, https://freesound.org/s/585861/
 - plus br_snow_1, br_snowwet_* (snow sliding: 18 of these steps laid over each other, slowed) and rs_pop (the hydrant's cork), credited above
+
+THE DINER (audio/dn_*.mp3, cut by tools/sfx_diner.py, played by assets/sound.js) -- recorded, all CC0 on Freesound, no synthesis
+- dn_bell: "Shop Bell" by NachtmahrTV, https://freesound.org/s/556710/
+- dn_squeak: "Chair Squeak 2.wav" by connersaw8, https://freesound.org/s/125139/        dn_sofa: "04_Sillón_rechinando.wav" by JoseAgudelo, https://freesound.org/s/472373/
+- dn_slide: "glass_slide 06.wav" by ShadowSilhouette, https://freesound.org/s/489757/   dn_pour: "CoffeePouringInCupSennheiserME66.WAV" by kvgarlic, https://freesound.org/s/348268/
+- dn_till: "old cash register open and close with a bing" by clubmydia, https://freesound.org/s/584168/      dn_zap: "TV Static Burst" by Qvantor, https://freesound.org/s/881756/
+- dn_jukeclick: "Jukebox 3.aif" (the mechanism of a real jukebox) by jukkako, https://freesound.org/s/616081/   dn_juke_loop: "double bass happy hillbilly blues" by elzozo, https://freesound.org/s/613388/
+- the rest of the diner (glass set down, gulps, bites, knocks, kitchen bell, gumball handle, pie case) are files credited above
