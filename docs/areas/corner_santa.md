@@ -1,4 +1,14 @@
 # SANTA IN THE CORNER
+
+## Where it stands (Dec 25, end of the big push; stopped until further notice)
+- **Done, on main, not checked on a phone or by ear:** the melee (`pieces/corner/santa/fight.js`: string, charge, slide, launch-up, fists and cane), his hit reactions (`HURT` there), the sack as the first blow (`hurl` in `assets/sack/index.js`). Details below under "The melee"; sheets `images/feedback/push/corner/melee_*.jpg`. Tuning numbers: the tables at the top of fight.js.
+- **In the waves (`?horde=1`) he starts with the Gatling:** swipe up shoots there, only slide and launch-up are blows. For the fists: `?hunt=gnome`; for the cane and the sack: `?deliver=1&night=1`.
+- **Open, not begun:** side by side with Cyanide (thumb to contact, lunge, hit stop; ours: fists .18 s, sack about .3 s, next blow after .40 s); a try in the parking lot `?lot=1`; blows with the bell; a start page entry of its own (the waves have one).
+- **Open, the sack on the roof:** it stays on his back there and he may strike, but that was not played through; the elf throwing it up to him and the landscape run to the star are not built.
+- **Open, knees:** measured for Santa's normal walk only; not for mailman, shoveller, kids, nor his special walks (tiptoe, drunk, dragging, belly, with a weapon).
+- **Known:** `assets/monsters/hunt.js` bite() still turns him towards the biter first, so real bites nearly always play "from the front"; its yaw, velocity and frollT lines can go. `?santa=old` asks for a missing belt.json (older, harmless).
+- **Parked:** the clips hang_float, scoop, spit.
+
 Colin, Dec 24, after walking the street on his phone: "it runs smooth, put Santa in it".
 
 **Goal:** `street.html`, Santa seen from behind, left thumb moves him, right thumb turns the camera, and he looks as if he had been drawn in the same picture. References: `images/feedback/push/vision2/6_old_man.jpg` and `7_first_monster.jpg` (how he stands in this street), `vision2/4_choose.jpg` (his tones).
