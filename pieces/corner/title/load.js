@@ -6,8 +6,8 @@ import { wait } from './wait.js';
 // what is fetched, in KB unpacked, only to know how far it is (node pieces/corner/title/files.mjs prints this list). A file missing here is loaded all the same, it just does not count.
 export const FILES = {
   vendor: { 'three.core.min.js': 372, 'three.module.min.js': 331, 'GLTFLoader.js': 113, 'BufferGeometryUtils.js': 35 },
-  'pieces/corner': { 'look.js': 12, 'street.js': 3, 'zones.js': 6, 'furrow.js': 8, 'land.js': 7, 'menu.js': 7, 'sharp.js': 12, 'build.js': 13, 'snow.js': 4, 'solids.js': 3, 'porch.js': 15, 'walls.js': 8, 'life.js': 3, 'things.js': 35, 'art/tiles.webp': 149, 'art/plates.webp': 425, 'strips.js': 4, 'art/noise.webp': 361 },
-  'pieces/corner/santa': { 'index.js': 1, 'moves.js': 14, 'thumbs.js': 5, 'body.js': 8, 'hat.js': 4, 'camera.js': 9, 'tracks.js': 7, 'legs.js': 6, 'drunk.js': 7, 'sound.js': 6, 'life.js': 5, 'santa3.webp': 441, 'santa3_lit.webp': 106, 'santa3.glb': 1122 },
+  'pieces/corner': { 'screen.js': 4, 'look.js': 12, 'street.js': 3, 'zones.js': 6, 'furrow.js': 8, 'land.js': 7, 'menu.js': 7, 'sharp.js': 12, 'build.js': 13, 'snow.js': 4, 'solids.js': 3, 'porch.js': 15, 'walls.js': 8, 'life.js': 3, 'things.js': 35, 'art/tiles.webp': 149, 'art/plates_s.webp': 46, 'strips.js': 4, 'art/noise.webp': 361 },
+  'pieces/corner/santa': { 'index.js': 1, 'moves.js': 14, 'thumbs.js': 5, 'body.js': 8, 'hat.js': 4, 'camera.js': 9, 'tracks.js': 7, 'legs.js': 6, 'drunk.js': 7, 'sound.js': 6, 'life.js': 5, 'santa3.webp': 441, 'santa3_lit.webp': 106, 'santa3.glz': 578 },
   assets: { 'sound.js': 6, 'street/bed.js': 4 },
   'pieces/corner/title': { 'index.js': 6, 'sign.js': 15, 'neon.js': 8, 'gag.js': 2, 'company.js': 5, 'blocks.js': 3, 'start.js': 5, 'art/sign.webp': 137 },
 };
@@ -58,7 +58,7 @@ export function loader(o = {}) {
   // one at a time, never two at once, however fast it goes
   function run() { timer = 0; if (gone || lit >= want) return; const t = performance.now(); if (t - last > 34) { last = t; lit++; show(); } timer = setTimeout(run, 36); }
   const at = p => { want = Math.max(want, p >= 1 ? N + 1 : Math.floor(p * N)); if (!timer) run(); };
-  const own = (o.starts || []).filter(k => STARTS[k]).flatMap(k => Object.entries(STARTS[k])), all = [...Object.entries(FILES).filter(([d]) => o.title !== false || !d.endsWith('/title')), ...own].flatMap(([d, l]) => Object.entries(l).map(([f, n]) => [o.santa ? f.replace(/^santa2(?=[._])/, o.santa) : f, n]).map(([f, n]) => ({ u: new URL(`../../../${d}/${f}`, import.meta.url).href, n: n * 1024, k: 0 }))).filter((f, i, l) => l.findIndex(g => g.u === f.u) === i), sum = all.reduce((s, f) => s + f.n, 0), count = () => at(BYTES * all.reduce((s, f) => s + f.k * f.n, 0) / sum);
+  const own = (o.starts?.includes('town') ? ['town'] : o.starts || []).filter(k => STARTS[k]).flatMap(k => Object.entries(STARTS[k])), all = [...Object.entries(FILES).filter(([d]) => o.title !== false || !d.endsWith('/title')), ...own].flatMap(([d, l]) => Object.entries(l).map(([f, n]) => [o.santa ? f.replace(/^santa2(?=[._])/, o.santa) : f, n]).map(([f, n]) => ({ u: new URL(`../../../${d}/${f}`, import.meta.url).href, n: n * 1024, k: 0 }))).filter((f, i, l) => l.findIndex(g => g.u === f.u) === i), sum = all.reduce((s, f) => s + f.n, 0), count = () => at(BYTES * all.reduce((s, f) => s + f.k * f.n, 0) / sum);
   async function get(f) { try { const r = await fetch(f.u), b = r.body && r.body.getReader(); if (b) for (let n = 0; ;) { const { done, value } = await b.read(); if (done) break; n += value.length; f.k = Math.min(.99, n / f.n); count(); } else await r.arrayBuffer(); } catch (e) { } f.k = 1; count(); }
   const paint = () => new Promise(k => { const t = setTimeout(k, 120); requestAnimationFrame(() => setTimeout(() => { clearTimeout(t); k(); }, 0)); });
   const fresh = o.title === false ? wait(box, new URLSearchParams(location.search).get('wait')) : (draw(), draw); addEventListener('resize', fresh);

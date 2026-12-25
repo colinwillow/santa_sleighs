@@ -2,7 +2,7 @@
 //   const t = await picture(url, { anisotropy: 4, type })      t = an ordinary three.js texture to look at, no flip, clamped
 // Before the street stands (LOOK.play is false) nobody sees a stop: then in one go, that is quicker. A browser that lacks something gets it the old way.
 import * as T from 'three';
-export const LOOK = { r: null, play: false };
+export const LOOK = { r: null, play: false, soft: false };
 const frame = () => new Promise(k => { let on = true; const go = () => { if (on) { on = false; k(); } }; requestAnimationFrame(go); setTimeout(go, 200); });
 const WORK = `onmessage = async e => { const { id, src, step } = e.data; try { const n = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }, a = await fetch(src); if (!a.ok) throw a.status; const b = await createImageBitmap(await a.blob(), n), l = []; for (let y = 0; y < b.height; y += step) l.push(await createImageBitmap(b, 0, y, b.width, Math.min(step, b.height - y), n)); postMessage({ id, W: b.width, H: b.height, l }, l); b.close(); } catch (x) { postMessage({ id, bad: String(x) }); } }`;
 let job = null, no = 0; const wait = new Map();
@@ -33,4 +33,23 @@ export function picture(src, o = {}) {
 }
 function later(src, o) {
   const mine = line.then(() => strips(src, o)).catch(() => whole(src, o)); line = mine.catch(() => {}); return mine;
+}
+
+// The painted sheet of a set (plates.webp, 2048 x 2048) into u.value. With LOOK.soft (street.html, never for the shooting tools; ?small=1 / ?small=0) the start takes the small copy (tools/small.py), a tenth of the size, and sharpen() puts the real ones in its place as soon as he plays, one after the other. Every material has to share the one u.
+const due = [];
+export async function sheet(src, u) {
+  if (LOOK.soft && !LOOK.play && !await kept(src)) try { u.value = await picture(src.replace('.webp', '_s.webp')); due.push([src, u]); if (LOOK.play) sharpen(); return; } catch { }
+  u.value = await picture(src);
+}
+// already on his phone from last time: then sharp at once
+const kept = src => Promise.race([fetch(src, { cache: 'only-if-cached', mode: 'same-origin' }).then(r => { r.body?.cancel(); return r.ok; }).catch(() => false), new Promise(k => setTimeout(k, 300, false))]);
+let busy = false;
+export async function sharpen() {
+  if (busy) return; busy = true;
+  for (let d; d = due.shift();) { const [src, u] = d, was = u.value; try { const t = await picture(src); if (u.value === was) { u.value = t; was.dispose(); } else t.dispose(); } catch { } }
+  busy = false;
+}
+// a person's model, packed (.glz, tools/small.py); a browser that cannot unpack it, or no such file: the plain one
+export async function glb(L, src) {
+  try { const r = await fetch(src.replace('.glb', '.glz')); if (!r.ok) throw 0; return await L.parseAsync(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), src.slice(0, src.lastIndexOf('/') + 1)); } catch { return L.loadAsync(src); }
 }
