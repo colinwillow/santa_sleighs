@@ -31,7 +31,7 @@ void main(){ float k=vK.x, l=vK.y, sd=vK.z, t=vK.w; const vec3 I=vec3(.082,.094,
  else if(k<8.5){ float e=pow(abs(q.x),.55)+pow(abs(q.y),.55)-.95; if(e>0.) discard; c=e<-.35?vec3(1.15,1.08,.86):vC; f=0.; }
  // milk in the air: fat and round, pearl in front, a soft shadow below, a pen line round it. A string is the same, thin in the middle
  else { float y=q.y*vF, h=vF-1., d; if(k<9.5){ float r=1.-.62*smoothstep(-.1,-1.,q.y)*min(1.,h); d=length(vec2(q.x,max(0.,abs(y)-max(0.,h))))-r; } else { float a=abs(q.y); d=abs(q.x)-(.42+.55*smoothstep(.45,.85,a))*sqrt(max(0.,1.-pow(a,8.))); }
-  if(d>0.) discard; float s=dot(vP-vec3(0.),vec3(0.)); float lit=-q.x*.55+(k<9.5?q.y*.6:0.)+.25; c=lit>.05?vec3(.97,.94,.84):vec3(.62,.70,.66); if(lit>.62&&d<-.3) c=vec3(1.08,1.06,.98); if(d>-.15-w*.3&&w<.4) c=I*1.6; }
+  if(d>0.) discard; float s=dot(vP-vec3(0.),vec3(0.)); float lit=-q.x*.55+(k<9.5?q.y*.6:0.)+.25; c=lit>.05?vec3(.97,.94,.84):vec3(.74,.77,.70); if(lit>.62&&d<-.3) c=vec3(1.08,1.06,.98); c*=vC; if(d>-.15-w*.3&&w<.4) c=I*1.6; }
  o=vec4(paper(fog(c,vD,1.-f)),1.); }`;
 export function fx(S) {
   const g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.instanceCount = 1;
@@ -48,7 +48,7 @@ export function fx(S) {
 }
 // flat on the ground: a disc of rings laid over the street and the snow as they are drawn. frag = its picture: q = -1..1 across, t = seconds, l = 0..1 of its life, sd = its own number; it sets c and may discard. rise = how thick it lies in the middle, in metres
 const RINGS = 6, SEGS = 26;
-export function floor(S, W, { most = 4, frag, grow = 'min(1.,.5+t*3.)', rise = 0, lit = 1 }) {
+export function floor(S, W, { most = 4, frag, grow = 'min(1.,.5+t*3.)', rise = 0, lit = 1, step = .65 }) {
   const list = [], N = 1 + RINGS * SEGS, ix = []; for (let r = 0; r < RINGS; r++) for (let s = 0; s < SEGS; s++) { const a = r ? 1 + (r - 1) * SEGS + s : 0, b = r ? 1 + (r - 1) * SEGS + (s + 1) % SEGS : 0, c = 1 + r * SEGS + s, d = 1 + r * SEGS + (s + 1) % SEGS; ix.push(a, d, c); if (r) ix.push(a, b, d); }
   const uni0 = { uNow: { value: 0 } }, down = V(0, -1, 0), p = V();
   const mat = one => new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: { ...U, ...uni0, uO: one }, vertexShader: `precision highp float; in vec2 a; out vec2 q; out vec3 vP; out float vD; uniform float uNow; uniform vec4 uO; void main(){ float t=uNow-uO.x, g=${grow}; q=a/max(g,.05); vec3 p=position; p.y+=.014+${rise.toFixed(3)}*max(0.,1.-dot(q,q)); vP=p; vec4 v=viewMatrix*vec4(p,1.); v.xyz*=1.-.05/max(length(v.xyz),.3); vD=-v.z; gl_Position=projectionMatrix*v; if(t<0.||t>uO.y) gl_Position=vec4(2.,2.,2.,1.); }`,
@@ -58,7 +58,7 @@ ${frag}
  float s=mix(.62,1.,shade(vP,vec3(0.,1.,0.),.5))*mix(.7,1.,him(vP)); o=vec4(paper(fog(c*mix(1.,s,${lit.toFixed(2)}),vD,0.)),1.); }` });
   for (let i = 0; i < most; i++) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(N * 3), 3)); g.setAttribute('a', new T.BufferAttribute(new Float32Array(N * 2), 2)); g.setIndex(ix); const one = { value: new T.Vector4(-1e6, 1, 0, 0) }, m = new T.Mesh(g, mat(one)); m.frustumCulled = false; m.userData.noShadow = 1; m.renderOrder = 2; m.visible = i === 0; S.scene.add(m); list.push({ m, one, p: V(), size: 0, end: 0, first: i === 0 }); }
   let i = 0, warm = 0; return { list, get now() { return uni0.uNow.value; }, put(at, size, life) { const O = list[i]; i = (i + 1) % most; const P = O.m.geometry.attributes.position, Q = O.m.geometry.attributes.a, y0 = at.y; let last = y0;
-      for (let k = 0; k < N; k++) { const r = k ? 1 + (k - 1) / SEGS | 0 : 0, a = ((k - 1) % SEGS) / SEGS * 6.2832 + r * .12, x = k ? Math.cos(a) * r / RINGS : 0, z = k ? Math.sin(a) * r / RINGS : 0; p.set(at.x + x * size, y0 + .7, at.z + z * size); const h = W.ray(p, down, 2.2); let y = h && h.n.y > .4 && Math.abs(h.p.y - y0) < .65 ? h.p.y : S.ground(p.x, p.z); if (Math.abs(y - y0) > .7) y = last; last = y; P.setXYZ(k, p.x, y, p.z); Q.setXY(k, x, z); }
+      for (let k = 0; k < N; k++) { const r = k ? 1 + (k - 1) / SEGS | 0 : 0, a = ((k - 1) % SEGS) / SEGS * 6.2832 + r * .12, x = k ? Math.cos(a) * r / RINGS : 0, z = k ? Math.sin(a) * r / RINGS : 0; p.set(at.x + x * size, y0 + .7, at.z + z * size); const h = W.ray(p, down, 2.2); let y = h && h.n.y > .4 && Math.abs(h.p.y - y0) < step ? h.p.y : S.ground(p.x, p.z); if (Math.abs(y - y0) > .7) y = last; last = y; P.setXYZ(k, p.x, y, p.z); Q.setXY(k, x, z); }
       P.needsUpdate = Q.needsUpdate = true; O.p.copy(at); O.size = size; O.end = uni0.uNow.value + life; O.one.value.set(uni0.uNow.value, life, Math.random(), size); O.m.visible = true; return O; },
     step(dt) { uni0.uNow.value += dt; warm++; for (const O of list) if (O.m.visible && uni0.uNow.value > O.end && warm > 3) O.m.visible = false; } };
 }
