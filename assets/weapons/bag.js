@@ -1,7 +1,8 @@
 // The sack in play. In the air a pull of the trigger throws it over his head: it fills and he sinks slowly, until he lands or pulls again.
 // On the ground he swings it low from right to left: somebody small goes in, struggles, and the next pull spits him out again, straight at the others.
 import * as T from 'three';
-export const BAG = { sink: 1.35, lift: 1.6, reach: 2.2, wide: 1.25, small: { r: .75, h: 1.7 }, stay: 9, v: 21, drop: 9, hurt: 3, time: .62, hit: .46 };
+import { CAM } from '../../pieces/corner/santa/camera.js';
+export const BAG = { sink: 1.35, lift: 1.6, reach: 2.2, wide: 1.25, small: { r: .75, h: 1.7 }, stay: 9, v: 21, drop: 9, hurt: 3, time: .62, hit: .46, back: 1.9, low: .2 };
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), UP = V(0, 1, 0);
 export function bag(S, H, F, snd) {
   const { P, M } = H, a = V(), b = V(); let G = null, lock = false, st = 'idle', t = 0, was = false, inside = null, met = false, thump = 0, sway = 0; const fly = [];
@@ -21,6 +22,8 @@ export function bag(S, H, F, snd) {
       if (f || w || low || s.t > 3) { fly.splice(fly.indexOf(s), 1); const p = f ? e.p : w ? w.p : s.p.clone(), n = w && !f ? w.n : d.clone().negate(), g = p.clone().addScaledVector(V(n.x, 0, n.z), s.f.r + .1), fl = d.clone().setY(0).normalize(); s.f.put(g); if (f) f.hit(BAG.hurt, p, fl); else if (w?.A) F.shake(w.A, w.bump, 3, w.p, d, 'body', 1.5); s.f.hit(BAG.hurt, p, fl.clone().negate()); F.spray(p, 18, [F.cols.WHITE, F.cols.CREAM, F.cols.GOLD], .05, 3.6, n); snd.go('slam', .6, 1); snd.go(f ? 'thud' : w?.snow ? 'snow' : 'tok', .6, .8); } else { s.p.addScaledVector(s.v, dt); s.f.fly(s.p, s.ax, s.a); } } }
   // he hangs under it
   { const move = M.move; M.move = dt => { move(dt); if (st !== 'float') return; P.flip = null; P.frollT = 0; if (P.grounded) return; const k = Math.min(1, t / .25); P.vel.y = Math.max(P.vel.y, -BAG.sink - (1 - k) * 3); }; }
+  // and the camera goes lower and further back: the street under him, the sack against the sky
+  let far = 0; { const C = H.C, place = C.place; C.place = (p, dt) => { far += ((st === 'float' ? 1 : 0) - far) * (1 - Math.exp(-3.2 * dt)); if (far < .01) return place(p, dt); const d = CAM.dist, y = C.pitch; CAM.dist += BAG.back * far; C.pitch = y - BAG.low * far; place(p, dt); CAM.dist = d; C.pitch = y; }; }
   return { get busy() { return st !== 'idle'; }, get state() { return st; }, get inside() { return inside; }, fly,
     // on = the trigger; free = his body has time for it
     trig(g, on, free, at, dir) { G = g; const down = on && !was; was = on; if (!on) lock = false; if (st === 'idle' && on && high() && down) { open(); return; } if (!free) return; if (st === 'float' && down && t > .3) shut(); else if (st === 'idle' && on && !lock && P.grounded) swing(); else if (st === 'full' && on && (down || t > .5)) spit(at, dir); },

@@ -4,6 +4,7 @@
   ["diner/canopy", 6, -13, 270, 100],
   ["cars/sedan_teal", 5.05, -8.35, 90, 100],
   ["cars/wagon_far", 5.0, -14.55, 92, 100],
+  ["diner/tray_car", 5.32, -7.44, 0, 100],
   ["diner/roadsign", 3.4, -1.0, 0, 100],
   ["diner/pumps", 9.2, -2.4, 270, 100],
   ["diner/tires", 10.9, -5.0, 300, 100],
