@@ -10,7 +10,7 @@ import { dress, trim, KEYS } from './dress.js';
 import { beacon } from './beacon.js';
 // real at any distance: light that calls from afar, and its glow in the air (metres above the ground)
 const CALLS = { 'diner/roadsign': 5.2 };
-export const isPlace = o => !!o && o.k.startsWith('places/'), ROADS = { road_straight: 'one', road_bend: 'bend', road_cross: 'cross', road_end: 'end' }, YARD = { w: TILE / 2, x0: -13, x1: -3 };
+export const isPlace = o => !!o && o.k.startsWith('places/'), ROADS = { road_straight: 'one', road_bend: 'bend', road_cross: 'cross', road_end: 'end', road_lot: 'lot', road_lotx: 'lotx' }, YARD = { w: TILE / 2, x0: -13, x1: -3 };
 // how near (metres, to the edge of the thing) it becomes the real one, how far the simplest version begins, where even a house is left out (small things much earlier, by their size), and what all of it together may cost
 export const NEAR = { hand: 2.4, first: 40, real: 13, plain: 13, none: 76, tris: 146000, draws: 178 };
 const rad = Math.PI / 180, cell = (x, z) => [Math.round((x - MID[0]) / TILE), Math.round((z - MID[1]) / TILE)], mid = (i, j) => [MID[0] + i * TILE, MID[1] + j * TILE], q4 = a => ((Math.round(a / 90) % 4) + 4) % 4, turn = (a, x, z) => { const c = Math.cos(a * rad), s = Math.sin(a * rad); return [c * x + s * z, c * z - s * x]; };
@@ -25,7 +25,7 @@ export function town(S, { own, stand, cost, busy }) {
   const alongside = async k => { SZ ||= await boxes(); return SZ.has(k) || SZ.has(k + '_town') ? SZ.has(k + '_town') : (await loadSet(k.split('/')[0]).catch(() => null))?.items.some(i => i.id === k.split('/')[1] + '_town'); };
   const D = o => G.get(o.u)?.d;
   // ---- the ground under all of it
-  function lay(now, bare) { const P = now.filter(o => isPlace(o) && D(o) && !D(o).yard), sq = P.map(o => { const [x, z] = cell(o.x, o.z); return { x, z, a: q4(o.a / 1), road: D(o).road, bare: !!D(o).bare }; }), at0 = o => { const c = cell(o.x, o.z); return !c[0] && !c[1]; };
+  function lay(now, bare) { const P = now.filter(o => isPlace(o) && D(o) && !D(o).yard), sq = P.map(o => { const [x, z] = cell(o.x, o.z); return { x, z, a: q4(o.a / 1), road: D(o).road, bare: !!D(o).bare || !!bare && /^places\/road_lot/.test(o.k) }; }), at0 = o => { const c = cell(o.x, o.z); return !c[0] && !c[1]; };
     if (!sq.some(s => !s.x && !s.z) && (!sq.length || now.some(o => at0(o) && (!isPlace(o) || D(o)?.yard)))) sq.unshift({ x: 0, z: 0, a: 0, road: 'one', bare, home: 1 }); bareHome = !now.some(o => at0(o) && (!isPlace(o) || D(o)?.yard)); squares = sq; return S.lay(sq.map(({ home, ...s }) => s)); }
   // ---- where a piece goes when it is let go at x, z: beside another one, turned so that the roads meet
   function fit(o, x, z, d, keepTurn) { const others = squares.filter(s => s.home ? !bareHome : !(o.at && s.x === o.at[0] && s.z === o.at[1]));
