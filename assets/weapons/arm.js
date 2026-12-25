@@ -60,7 +60,7 @@ export async function arm(S, r, cam, H, q) {
       // backwards: the same steps, played the other way
       wasT = GAITS.map(a => a.time); }; }
   let athome = false, empty = false, held = 1; const last = { at: V(), dir: V() };
-  let wasT = []; const GAITS = B.clips.filter(c => /^(dwalk|drun)$/.test(c.name)).map(c => M.mix.clipAction(c)), play = M.D.play; M.D.play = (...a) => { play?.(...a); if (back && aim > .5) GAITS.forEach((A, i) => { const d = A.getClip().duration, go = A.time - wasT[i]; A.time = (((wasT[i] - (go < 0 ? go + d : go)) % d) + d) % d; }); };
+  let wasT = []; const GAITS = B.clips.filter(c => /^(dwalk|drun|trudge|tjog)$/.test(c.name)).map(c => M.mix.clipAction(c)), play = M.D.play; M.D.play = (...a) => { play?.(...a); if (back && aim > .5) GAITS.forEach((A, i) => { const d = A.getClip().duration, go = A.time - wasT[i]; A.time = (((wasT[i] - (go < 0 ? go + d : go)) % d) + d) % d; }); };
   addEventListener('keydown', e => { if (e.repeat) return; if (e.code === 'KeyF') key = true; if (e.code === 'KeyX') next(); if (e.code === 'KeyR') load(); }); addEventListener('keyup', e => { if (e.code === 'KeyF') key = false; }); addEventListener('blur', () => { key = mouse = false; });
   r.domElement.addEventListener('pointerdown', e => { if (e.button === 2) mouse = true; }); addEventListener('pointerup', e => { if (e.button === 2) mouse = false; });
   // --- he turns to the aim; his legs go on where he walks, at most AIM.twist away from it, or backwards
