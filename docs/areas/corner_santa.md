@@ -153,3 +153,6 @@ Sheets: `santa2_milk` (close), `santa2_milk_moves` (rows from the side and the f
 
 ## The elf rides along (Dec 25)
 In sleigh 2 he sits beside Santa unless `?elf=0` (or the player is the elf). `people/beside.js`: `company(S, FLY)`. If the sleigh slept under snow, its coughing throws him out of the trunk onto the bench. The opening fetches him when the first fight begins, not earlier. Sheet: `images/feedback/push/corner/elf_trunk.jpg`.
+
+## A bottle off the belt, a kick (Dec 25)
+Both through `santa/act/act.js`, made by `santa/act/moves.py` for Santa 3. `act(M, 'belt')`: .87 s, his hand closes round the bottle at .27, right arm and upper body only, works while he walks and ends where `throw` begins. `act(M, 'kick')`: the flat right boot, on it at .42, .75 m in front of him and .7 m high; then three hops on the other foot, 2.7 s in all. Sheet: `images/feedback/push/corner/santa3_belt_kick.jpg`.
