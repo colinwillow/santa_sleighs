@@ -65,3 +65,4 @@ Steering, gas, brake and reverse are Cyanide's (12z_drive.js). Different: top sp
 ## Added Dec 25 (Colin)
 - **Weapon button:** a tap puts the weapon away (bare fists) or takes it out again; held = all he has and his bare hands (the mitten) to choose from. Put away stays put away until he takes something. `ARM.put`, `ARM.away(v)`.
 - **The sack as a parachute in the parking lot:** jump or double jump, then right stick held down. He has it on him folded up (`state: 'pocket'`, assets/sack), both hands stay free on the ground.
+- **Tall enemies:** the camera stays high and goes back a little; it never sinks to the ground to get somebody into the picture (assets/monsters/hunt.js `cam`, `tip` >= .15; the fall of a big one in assets/weapons/arm.js FALL).
