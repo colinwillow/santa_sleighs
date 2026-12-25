@@ -10,7 +10,7 @@ import { dress, trim, KEYS } from './dress.js';
 import { beacon } from './beacon.js';
 // real at any distance: light that calls from afar, and its glow in the air (metres above the ground)
 const CALLS = { 'diner/roadsign': 5.2 };
-export const isPlace = o => !!o && o.k.startsWith('places/'), ROADS = { road_straight: 'one', road_bend: 'bend', road_cross: 'cross', road_end: 'end' }, YARD = { w: TILE / 2, x0: -13, x1: -3 };
+export const isPlace = o => !!o && o.k.startsWith('places/'), ROADS = { road_straight: 'one', road_bend: 'bend', road_cross: 'cross', road_end: 'end', road_lot: 'lot', road_lotx: 'lotx' }, YARD = { w: TILE / 2, x0: -13, x1: -3 };
 // how near (metres, to the edge of the thing) it becomes the real one, how far the simplest version begins, where even a house is left out (small things much earlier, by their size), and what all of it together may cost
 export const NEAR = { hand: 2.4, first: 40, real: 13, plain: 13, none: 76, tris: 146000, draws: 178 };
 const rad = Math.PI / 180, cell = (x, z) => [Math.round((x - MID[0]) / TILE), Math.round((z - MID[1]) / TILE)], mid = (i, j) => [MID[0] + i * TILE, MID[1] + j * TILE], q4 = a => ((Math.round(a / 90) % 4) + 4) % 4, turn = (a, x, z) => { const c = Math.cos(a * rad), s = Math.sin(a * rad); return [c * x + s * z, c * z - s * x]; };
@@ -25,7 +25,7 @@ export function town(S, { own, stand, cost, busy }) {
   const alongside = async k => { SZ ||= await boxes(); return SZ.has(k) || SZ.has(k + '_town') ? SZ.has(k + '_town') : (await loadSet(k.split('/')[0]).catch(() => null))?.items.some(i => i.id === k.split('/')[1] + '_town'); };
   const D = o => G.get(o.u)?.d;
   // ---- the ground under all of it
-  function lay(now, bare) { const P = now.filter(o => isPlace(o) && D(o) && !D(o).yard), sq = P.map(o => { const [x, z] = cell(o.x, o.z); return { x, z, a: q4(o.a / 1), road: D(o).road, bare: !!D(o).bare }; }), at0 = o => { const c = cell(o.x, o.z); return !c[0] && !c[1]; };
+  function lay(now, bare) { const P = now.filter(o => isPlace(o) && D(o) && !D(o).yard), sq = P.map(o => { const [x, z] = cell(o.x, o.z); return { x, z, a: q4(o.a / 1), road: D(o).road, bare: !!D(o).bare || !!bare && /^places\/road_lot/.test(o.k) }; }), at0 = o => { const c = cell(o.x, o.z); return !c[0] && !c[1]; };
     if (!sq.some(s => !s.x && !s.z) && (!sq.length || now.some(o => at0(o) && (!isPlace(o) || D(o)?.yard)))) sq.unshift({ x: 0, z: 0, a: 0, road: 'one', bare, home: 1 }); bareHome = !now.some(o => at0(o) && (!isPlace(o) || D(o)?.yard)); squares = sq; return S.lay(sq.map(({ home, ...s }) => s)); }
   // ---- where a piece goes when it is let go at x, z: beside another one, turned so that the roads meet
   function fit(o, x, z, d, keepTurn) { const others = squares.filter(s => s.home ? !bareHome : !(o.at && s.x === o.at[0] && s.z === o.at[1]));
@@ -98,8 +98,6 @@ export function town(S, { own, stand, cost, busy }) {
   const A = { def, fit, heart, sync, D, G, on, tris: 0, get squares() { return squares; }, get ready() { return ready; }, get list() { return list; }, cell, mid, get busy() { return !!making; },
     // monsters among the things: on = live ones take their place (play.js); gives back [id, x, z, turn]
     asleep(on) { const l = []; for (const g of list) for (const t of g.items) if (/^monsters\//.test(t.o.k) && !!t.live !== on && (t.live || !t.gone)) { t.live = on; if (on) l.push([t.o.k.slice(9), t.X, t.Z, (g.home ? t.o.a : t.A0) * Math.PI / 180]); } backdrop(); return l; },
-    // a finger on something that belongs to a place: ray, who = where Santa stands
-    tap(H, ray) { let best = null, far = 9e9; const m = new T.Matrix4(), b = new T.Box3(), at = new T.Vector3(), r = new T.Ray(); for (const g of list) for (const t of g.items) { if (!t.A || t.is) continue; if (t.A.touch?.(H, ray)) return true; if (!t.h || !t.b || dist(t, H.P.pos) > 1.6) continue; r.copy(ray).applyMatrix4(m.copy(t.A.root.matrixWorld).invert()); if (!r.intersectBox(b.copy(t.h.box).expandByScalar(.1), at)) continue; const d = at.applyMatrix4(t.A.root.matrixWorld).distanceTo(ray.origin); if (d < far) { far = d; best = t.A; } } return !!best && best.tap() !== false; },
     live: () => list.flatMap(g => g.items.filter(t => t.A && !t.is).map(t => t.A)), all: () => list.flatMap(g => g.home ? [] : g.items.filter(t => !t.gone)),
     move(o) { const g = G.get(o.u); if (g) { for (const t of g.items) away(t); g.o = o; g.root.position.set(o.x, 0, o.z); g.root.rotation.y = o.a * rad; if (g.stale) draw(g); } },
     // a shot meets the houses that are only pictures at the moment: one box each. { t, p, n } or null

@@ -12,6 +12,7 @@
 //     stand  [x, z, yaw] in the world, or a function: while the ring fills he steps to that spot and turns that way, so that his hands reach it
 //     seated true = he may be sitting or riding (getting out). Everything else is only offered while he stands on his feet
 //     of     the asset (kit.js) it belongs to: while that is hidden or gone from the scene, so is the button; when the town throws the asset away (its geometry is disposed), it goes too. r may be a function too
+//     lead   metres it is treated as nearer than it is: what he came for goes first
 //     back   true = also when it is behind him
 // The nearest one in front of him counts, and it stays the one until another is clearly nearer (numbers: Cyanide's 15z_onebutton.js). A short tap goes on to the next one in reach. A thumb that slides off the button becomes the right stick, so it never takes the stick away.
 import * as T from 'three';
@@ -56,7 +57,7 @@ let waits = false; function start() { if (H || waits) return; const C = window.C
 const where = E => { let q = E.at; if (typeof q === 'function') q = q(H); if (!q) return null; if (q.isObject3D) return w.setFromMatrixPosition(q.matrixWorld); return Array.isArray(q) ? w.set(...q) : w.copy(q); };
 const there = A => { let o = A.root; for (; o; o = o.parent) { if (!o.visible) return false; if (o.isScene) return true; } return false; };
 function far(E) { const P = H.P; if (E.of) { if (!there(E.of)) return null; if (!E.tied) { E.tied = true; let g = null; E.of.root.traverse(m => { if (!g && m.isMesh && !m.userData.edge) g = m.geometry; }); g?.addEventListener('dispose', E.off); } } const reach = typeof E.r === 'function' ? E.r(H) : E.r; if (!E.seated && (P.still || P.grounded === false)) return null; if (E.when && !E.when(H)) return null; const q = where(E); if (!q || Math.abs(q.y - P.pos.y) > E.up && Math.abs(q.y - P.pos.y - 1) > E.up) return null;
-  const dx = q.x - P.pos.x, dz = q.z - P.pos.z, d = Math.hypot(dx, dz), front = d > .3 && !E.back && !E.seated ? (dx * Math.sin(P.yaw) + dz * Math.cos(P.yaw)) / d : 1; if (d > reach + (E === cur ? .15 : 0)) return null; if (front < (E === cur ? -.5 : -.2) && d > .45) return null; return d + .5 * (1 - front); }
+  const dx = q.x - P.pos.x, dz = q.z - P.pos.z, d = Math.hypot(dx, dz), front = d > .3 && !E.back && !E.seated ? (dx * Math.sin(P.yaw) + dz * Math.cos(P.yaw)) / d : 1; if (d > reach + (E === cur ? .15 : 0)) return null; if (front < (E === cur ? -.5 : -.2) && d > .45) return null; return d + .5 * (1 - front) - (E.lead || 0); }
 let chosen = null; // by a short tap: it stays the one for as long as it is in reach
 function pick() { if (chosen) { if (far(chosen) !== null) return chosen; chosen = null; } let b = null, bd = 1e9, cd = null; for (const E of all) { const d = far(E); if (d === null) continue; if (E === cur) cd = d; if (d < bd) { bd = d; b = E; } } return cd !== null && (held > 0 || cd - USE.keep <= bd) ? cur : b; }
 
@@ -106,7 +107,7 @@ function edgeStep(dt, k) { if (want && cur && (look += dt) > .3) { look = 0; con
 
 // the small piece of an asset that lies at this place in the world (for the light edge, where nobody has said which piece is meant); null = nothing small enough
 const bx = new T.Box3(), b1 = new T.Box3(), mid = new T.Vector3(), dim = new T.Vector3();
-export function pieceAt(A, at, near = .5) { let best = null, bd = near; for (const n in A.parts) { const g = A.parts[n]; if (!g?.visible) continue; bx.makeEmpty(); for (const m of g.children) if (m.isMesh && m.visible && !m.userData.edge && !m.userData.packed && m.geometry.attributes.position?.count) { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); bx.union(b1.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld)); } if (bx.isEmpty() || bx.getSize(dim).length() > 1.7) continue; const d = bx.getCenter(mid).distanceTo(at) + dim.length() * .1; if (d < bd) { bd = d; best = g; } } return best; }
+export function pieceAt(A, at, near = .5) { let best = null, bd = near; for (const n in A.parts) { const g = A.parts[n]; if (!g?.visible) continue; bx.makeEmpty(); for (const m of g.children) if (m.isMesh && m.visible && !m.userData.edge && !m.userData.packed && m.geometry.attributes.position?.count) { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); bx.union(b1.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld)); } if (bx.isEmpty()) continue; const l = bx.getSize(dim).length(); /* a stray point can stretch the box: then the pivot counts */ const d = l > 1.7 ? mid.setFromMatrixPosition(g.matrixWorld).distanceTo(at) + (l > 3 ? 9 : .2) : bx.getCenter(mid).distanceTo(at) + l * .1; if (d < bd) { bd = d; best = g; } } return best; }
 
 // Placed things with nobody to look after them (a gate, a lamp, a telescope): one button for all of them together, for the nearest one that has an action a hand can do. What has uses of its own is left alone.
 //   pokes(() => list of assets)      once per page
