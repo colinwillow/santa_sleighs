@@ -2,7 +2,7 @@
 # One loaded brush, few frames, ink edge. Red = value (0 ink, .33 in the shade, .66 the colour, 1 lit), green = first or second colour, alpha. Colours are given in strike.js.
 import sys, os, numpy as np, cv2
 sys.path.insert(0, os.path.dirname(__file__)); from pen import *
-pi = np.pi; W, H = 1024, 1280
+pi = np.pi; W, H = 1024, 2144  # the stars are drawn on 192 and kept at 288: they stand large on the screen
 INK, SH, BODY, LIT = 0., .33, .66, 1.
 def lay(c, m, w=2.6, lit=True, R=14, mm=0.0, soft=2.0, hi=.55, lo=-.12):  # a solid shape: ink round it, a shaded underside, a lit top, both with a hard edge
     if not m.any(): return
@@ -45,7 +45,8 @@ def star(c, f, thin=False):
         an = i / n * 2 * pi + R.uniform(-.16, .16) + .2; k = 1 if i % 2 == 0 else R.uniform(.55, .74); w = (9 if thin else 17) * (1 if i % 2 == 0 else .75) * [1, 1, .72, .42][f]
         S, D = c.stroke([(96 + np.cos(an) * r1 * k * st, 96 + np.sin(an) * r1 * k * st), (96 + np.cos(an) * r1 * k, 96 + np.sin(an) * r1 * k)], 60); m |= np.abs(D) < w * np.where((S > 0) & (S < 1), np.clip(S * 7 + (st == 0), 0, 1) * (1 - S) ** .8 * 1.15, 0)
     if f == 0: m |= c.poly(jag(96, 96, 24, 62, 9, 3))
-    c.paint(c.grow(m, 3.2 if f < 2 else 2.4), INK, 0); c.paint(m, BODY, 0); d = c.depth(m); an = np.arctan2(c.y - 96, c.x - 96); rr = np.hypot(c.x - 96, c.y - 96)
+    # the ink is as thin as Santa's own outline (Colin, Dec 25)
+    c.paint(c.grow(m, 1.3 if f < 2 else 1.1), INK, 0); c.paint(m, BODY, 0); d = c.depth(m); an = np.arctan2(c.y - 96, c.x - 96); rr = np.hypot(c.x - 96, c.y - 96)
     if f == 0: c.paint(m & c.poly(jag(96, 96, 17, 46, 9, 3)) & (d > 2), BODY, 1); c.paint(m & c.poly(jag(96, 96, 9, 27, 7, 8)), LIT, 0)
     else: c.paint(m & (d > 2.2) & (rr < r1 * ([.62, .74, .86][f - 1] + .07 * np.sin(an * 13))), BODY, 1); c.paint(m & (d > 3.4) & (rr < r1 * ([.44, 0, 0][f - 1] + .05 * np.sin(an * 11))), LIT, 0)
 def puff(c, f):
@@ -55,25 +56,25 @@ def puff(c, f):
     lay(c, m, 2.4, R=11)
 def chip(c, i):
     R = np.random.RandomState(i * 3 + 1); k = i // 4  # 0-3 lumps, 4-7 slush: a drop with a tail, 8-11 splinters, 12-15 tin and glass slivers, 16-19 threads and wool, 20-23 needles and grit
-    if k == 0: m = blob(c, 32, 33, 14 + 2.5 * (i % 4), i * 2.1, .85); lay(c, m, 2.3, R=9); return
+    if k == 0: m = blob(c, 32, 33, 14 + 2.5 * (i % 4), i * 2.1, .85); lay(c, m, 1.3, R=9); return
     if k == 1:
         S, D = c.stroke(wave(6, 54, 32, 4, 2.5, i)); m = np.abs(D) < 10 * np.where((S > 0) & (S < 1), S ** 1.1 * np.clip((1 - S) * 6, 0, 1) ** .5, 0); m |= blob(c, 13 + 3 * (i % 3), 40, 3, i)
     elif k == 2: a = R.uniform(-.2, .2); m = c.poly([(7, 32 + R.uniform(-3, 3)), (24, 24 + 2 * (i % 3)), (57, 27 + R.uniform(-3, 3)), (47, 34), (55, 40), (22, 39)])
     elif k == 3: m = c.poly([(10, 34), (30, 18 + R.uniform(-3, 3)), (54, 26), (38, 46 + R.uniform(-4, 3))])
     elif k == 4: S, D = c.stroke(wave(10, 54, 32, 9, 5, i)); m = np.abs(D) < 5.4 * np.where((S > 0) & (S < 1), np.clip(np.minimum(S, 1 - S) * 6, 0, 1), 0)
     else: m = c.poly([(8, 33), (30, 28), (57, 32), (30, 37)]) if i % 2 else (blob(c, 24, 30, 7, i) | blob(c, 42, 38, 5, i + 1))
-    lay(c, m, 2.1, R=6, mm=1.0 if k == 2 and i % 2 else 0.0)
+    lay(c, m, 1.1, R=6, mm=1.0 if k == 2 and i % 2 else 0.0)
 def crater(c, f):  # seen from above: a rim of pushed snow, a dark hollow, cracks running out. Its light comes from the upper left as everywhere
     a = np.arctan2(c.y - 128, c.x - 128); d = np.hypot(c.x - 128, c.y - 128); wob = 1 + .10 * np.sin(5 * a + 1) + .06 * np.sin(9 * a + 2) + .05 * np.sin(14 * a); out = d < 96 * wob; inn = d < 68 * (1 + .08 * np.sin(6 * a + 2) + .05 * np.sin(11 * a)); m = out.copy(); R = np.random.RandomState(3)
     for i in range(11): an = i / 11 * 2 * pi + R.uniform(-.2, .2); m |= blob(c, 128 + np.cos(an) * 99, 128 + np.sin(an) * 99, R.uniform(8, 17), i)
     lay(c, m, 2.6, R=16); ang = -(c.x - 128) * .55 - (c.y - 128) * .83; c.paint(c.grow(inn, 2.0), INK, 0); c.paint(inn, .19, 0); c.paint(inn & (ang < -26 + 9 * np.sin(a * 7)), SH, 0)
     for i in range(7): an = i / 7 * 2 * pi + .3; S, D = c.stroke([(128 + np.cos(an) * 14, 128 + np.sin(an) * 14), (128 + np.cos(an + .16) * 38, 128 + np.sin(an + .16) * 38), (128 + np.cos(an - .05) * 63, 128 + np.sin(an - .05) * 63)], 50); c.paint(np.abs(D) < 2.6 * np.where((S > 0) & (S < 1), 1 - S * .7, 0), INK, 0)
-AT = [(lambda c, f: stroke(c, f, False), [(0, 0, 512, 128), (512, 0, 512, 128), (0, 128, 512, 128)]), (lambda c, f: stroke(c, f, True), [(512, 128, 512, 128), (0, 256, 512, 128), (512, 256, 512, 128)]), (plume, [(192 * i, 384, 192, 192) for i in range(5)]), (star, [(192 * i, 576, 192, 192) for i in range(4)]),
-      (puff, [(128 * i, 768, 128, 128) for i in range(4)]), (chip, [(512 + 64 * (i % 8), 768 + 64 * (i // 8), 64, 64) for i in range(16)] + [(768 + 64 * (i % 4), 896 + 64 * (i // 4), 64, 64) for i in range(8)]), (crater, [(0, 1024, 256, 256)]), (lambda c, f: star(c, f, True), [(256 + 192 * i, 1024, 192, 192) for i in range(3)])]
+AT = [(lambda c, f: stroke(c, f, False), [(0, 0, 512, 128), (512, 0, 512, 128), (0, 128, 512, 128)]), (lambda c, f: stroke(c, f, True), [(512, 128, 512, 128), (0, 256, 512, 128), (512, 256, 512, 128)]), (plume, [(192 * i, 384, 192, 192) for i in range(5)]), (star, [(288 * (i % 3), 1280 + 288 * (i // 3), 288, 288) for i in range(4)]),
+      (puff, [(128 * i, 768, 128, 128) for i in range(4)]), (chip, [(512 + 64 * (i % 8), 768 + 64 * (i // 8), 64, 64) for i in range(16)] + [(768 + 64 * (i % 4), 896 + 64 * (i // 4), 64, 64) for i in range(8)]), (crater, [(0, 1024, 256, 256)]), (lambda c, f: star(c, f, True), [(288 * ((i + 4) % 3), 1280 + 288 * ((i + 4) // 3), 288, 288) for i in range(3)])]
 if __name__ == '__main__':
     from PIL import Image; S = np.zeros((H, W, 3), np.float32)
     for k, (draw, cells) in enumerate(AT):
-        for f, (x, y, w, h) in enumerate(cells): c = Cel(w, h, 11 + 7 * k); draw(c, f); S[y:y + h, x:x + w] = c.out()
+        for f, (x, y, w, h) in enumerate(cells): big = y >= 1280; c = Cel(192 if big else w, 192 if big else h, 11 + 7 * k); draw(c, f); c.w, c.h = w, h; S[y:y + h, x:x + w] = c.out()
     im = (np.dstack([S[..., 0], S[..., 1], np.zeros_like(S[..., 0]), S[..., 2]]) * 255 + .5).astype(np.uint8); f = os.path.join(os.path.dirname(__file__), '../../assets/fx/strike.webp'); Image.fromarray(im, 'RGBA').save(f, lossless=True, exact=True, method=6); print(os.path.getsize(f) // 1024, 'KB')
     if os.environ.get('LOOK'):
         P = np.array([[[.07, .09, .07], [.36, .55, .52], [.87, .82, .68], [.99, .96, .86]], [[.07, .09, .07], [.40, .12, .10], [.72, .22, .16], [.9, .45, .3]]], np.float32); v, g, a = S[..., 0:1] * 3, S[..., 1:2], S[..., 2:3]; i = np.clip(np.floor(v[..., 0]).astype(int), 0, 2); u = v - i[..., None]; col = [P[k][i] * (1 - u) + P[k][i + 1] * u for k in (0, 1)]; Image.fromarray((np.clip((col[0] * (1 - g) + col[1] * g) * a + np.array([.17, .32, .31]) * (1 - a), 0, 1) * 255).astype(np.uint8)).save(os.environ['LOOK'])

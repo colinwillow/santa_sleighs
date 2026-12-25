@@ -4,9 +4,10 @@
 //   I.upEnd set for the one frame in which it is let go: seconds held (a swipe: less than HOLD.wait)
 //   I.down  seconds it has been held down, 0 = not (a hold in the same way)       I.downEnd  for one frame, only after a hold; a swipe down sets I.slide
 // Read them after I.read(dt) in the same frame. A touch the phone takes away: I.up falls to 0 without I.upEnd.
-// Mouse: drag turns. Keys: WASD, Space, Shift, C = slide, F = up, V = down, J / L = turn. Everything ends in `I`, read once a frame.
+// Mouse: drag turns. Keys: WASD, Space, Shift, C = slide, F = up, V = down, J / L = turn. Controller: pad.js. Everything ends in `I`, read once a frame.
 //   I.sprint true while the right thumb has rested in the middle from the start (REST.dead, REST.wait); once it is, a push to the side only turns the camera. Up or down past HOLD.at ends it
 // Shift: short = dodge, held = sprint.
+import { pad } from './pad.js';
 export const /* while a string of blows runs (I.chain, set by fight.js) a flick of the right thumb any way = I.flick { x, y }, y towards him; straight up within `straight` radians stays the plain swipe up. The camera gets back what the flick turned it by */ CHAIN = { straight: .52 }, HOLD = { at: .6, back: .1, wait: .17 }, REST = { dead: .2, wait: .25 };
 const PAD = 65, FL = { at: .8, within: 160, let: 140 }, TURN = { dead: .22, curve: 1.6, rate: 2.8 };
 export function thumbs(el) {
@@ -38,5 +39,5 @@ export function thumbs(el) {
     for (const [k, q] of [['KeyF', 'up'], ['KeyV', 'down']]) { if (key[k]) kh[q] += dt; else if (kh[q]) { if (q === 'up') upQ = kh.up; else if (kh.down > HOLD.wait) downQ = kh.down; kh[q] = 0; } }
     I.up = R.up || kh.up; I.down = I.up ? 0 : R.down || kh.down; I.upEnd = upQ; I.downEnd = downQ; upQ = downQ = 0; };
   // the thumbs themselves: right for the sleigh (assets/cars/fly), both for assets/sticks.js
-  I.L = L; I.R = R; return I;
+  I.L = L; I.R = R; const read = I.read, gp = pad(I); I.read = dt => { read(dt); gp.read(dt); }; return I;
 }
