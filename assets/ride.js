@@ -10,7 +10,8 @@ const ik = (u, l, e, to, pole) => { const A = wp(u), L1 = A.distanceTo(wp(l)), L
 export function rider(H, S) {
   const { B, M, P } = H, bone = n => B.bones['mixamorig_' + n], all = []; B.model.traverse(o => { if (o.isBone) all.push([o, o.position.clone(), o.quaternion.clone(), o.scale.clone()]); });
   const was = [B.root, B.model].map(o => [o.position.clone(), o.quaternion.clone()]), info = {}; for (const o of [B.root, B.model]) { o.position.set(0, 0, 0); o.quaternion.identity(); }
-  const rest = () => { B.skin.skeleton.pose(); B.root.updateMatrixWorld(true); }; rest();
+  const base = all.filter(l => !/^mixamorig_/.test(l[0].name)), rest = () => { B.skin.skeleton.pose(); for (const [o, p, q, k] of base) { o.position.copy(p); o.quaternion.copy(q); o.scale.copy(k); } B.root.updateMatrixWorld(true); }; rest();
+  // base = bones above his hips: in the bind pose of the newest Santa that one is shifted and shrunk, when he plays it is not
   // what his body is like: the sole under the ankle, the ball of the foot, how far his belly stands out
   const hip = wp(bone('Hips')), ank = wp(bone('LeftFoot')), ball = wp(bone('LeftToeBase')), leg = wp(bone('LeftUpLeg')).distanceTo(wp(bone('LeftLeg'))) + wp(bone('LeftLeg')).distanceTo(ank), up = wp(bone('LeftUpLeg')).y - hip.y, foot0 = {}; for (const n of ['Left', 'Right']) foot0[n] = [wq(bone(n + 'Foot')), wq(bone(n + 'ToeBase'))];
   let belly = 0, floor = 9; { const a = B.skin.geometry.attributes.position, v = V(), y0 = hip.y - .05, y1 = wp(bone('Spine2')).y; for (let i = 0; i < a.count; i += 2) { B.skin.getVertexPosition(i, v).applyMatrix4(B.skin.matrixWorld); floor = Math.min(floor, v.y); if (Math.abs(v.x) < .16 && v.y > y0 && v.y < y1) belly = Math.max(belly, v.z - hip.z); } }
