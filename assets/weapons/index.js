@@ -4,6 +4,7 @@ import { gatling } from './gatling.js'; import { milk } from './throwables.js'; 
 import { spear } from './icicle.js';
 import { tapeGun } from './tape.js'; import { crossbow } from './crossbow.js';
 import { worn } from './worn.js';
+import { lit } from './lit.js';
 export default {
   title: 'Weapons', plates: 'plates.webp',
   items: [
@@ -25,5 +26,5 @@ export default {
     { id: 'shield', name: 'Cookie tin shield', tags: ['weapon', 'shield'], size: [.84, .86, .35], build: worn(shield) },
     { id: 'tape', name: 'Tape gun', tags: ['weapon', 'gun', 'tool'], size: [.34, .74, .9], build: worn(tapeGun, { chips: 14, top: .4 }) },
     { id: 'crossbow', name: 'Icicle crossbow', tags: ['weapon', 'gun', 'two hands'], size: [1.26, .65, 1.3], build: worn(crossbow, { soot: 0, chips: 8, top: .6 }) },
-  ],
+  ].map(o => ({ ...o, build: lit(o.build) })),
 };

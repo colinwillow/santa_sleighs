@@ -8,6 +8,7 @@ import { nutcracker } from './nutcracker.js';
 import { puffer } from './puffer.js';
 import { gnome } from './gnome.js';
 import { stocking } from './stocking.js';
+import { wreath } from './wreath.js';
 const tags = ['monster'];
 export default {
   title: 'Monsters',
@@ -45,5 +46,9 @@ export default {
     { id: 'stocking_far', name: 'Crawling stocking, from far away', tags: [...tags, 'far'], size: [1.4, 1.5, 2.4], build: stocking({ seed: 1, far: 1 }) },
     { id: 'stocking_cream', name: 'Crawling stocking, cream', tags, size: [1.2, 1.2, 2], build: stocking({ seed: 3, wool: 'cream', size: .82 }) },
     { id: 'stocking_green', name: 'Crawling stocking, green and very long in the family', tags, size: [1.8, 1.9, 3], build: stocking({ seed: 6, wool: 'green', size: 1.25 }) },
+    { id: 'wreath', name: 'Rolling wreath', tags, size: [1.8, 1.9, 2], build: wreath({ seed: 1 }) },
+    { id: 'wreath_far', name: 'Rolling wreath, from far away', tags: [...tags, 'far'], size: [1.8, 1.9, 2], build: wreath({ seed: 1, far: 1 }) },
+    { id: 'wreath_holly', name: 'Rolling wreath, small, all holly berries', tags, size: [1.4, 1.5, 1.6], build: wreath({ seed: 3, greens: 'holly', size: .76 }) },
+    { id: 'wreath_dry', name: 'Rolling wreath from last year', tags, size: [2.1, 2.2, 2.4], build: wreath({ seed: 5, greens: 'dry', size: 1.18 }) },
   ],
 };

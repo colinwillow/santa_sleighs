@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { damp, clamp, sm, RUN } from './moves.js';
 export const CAM = { dist: 4.3, look: 1.18, lead: 1.1 * .55 / RUN, pitch: .15, min: -.32, max: .62, up: .42, side: .4, tall: .74, wide: 1.0, porch: { dist: 2.7, pitch: .13 }, fast: 22 };
-const UP = new T.Vector3(0, 1, 0), LIFT = [0, .2, .4], LOW = /^(car|bin|block)/, SIDE = [.5, .8, 1.1, 1.4, 1.7, 2.2, 2.7];
+const UP = new T.Vector3(0, 1, 0), LIFT = [0, .2, .4], LOW = /^(car|bin|block)/, DESK = /_counter$/, STEP = [.3, .5, .7, .9, 1.15, 1.4], SIDE = [.5, .8, 1.1, 1.4, 1.7, 2.2, 2.7];
 export function follow(cam, S) {
   const look = new T.Vector3(), lead = new T.Vector3(), dir = new T.Vector3(), a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3(), e = new T.Vector3(); let hard = 0, half = 1, y1 = null, yawT = .12, pitT = CAM.pitch, d = 1, lift = 0, rise = 0, home = 0, past = false, swing = 0, turned = 0, was = null; const now = new T.Vector3(), step = new T.Vector3(); const F = { yaw: .12, pitch: CAM.pitch };
   // how far the view line runs before it meets something solid (boxes a hand wider than they are)
@@ -11,6 +11,8 @@ export function follow(cam, S) {
       else { const c = Math.cos(s.yaw || 0), n = Math.sin(s.yaw || 0); cut(c * dx - n * dz, c * v.x - n * v.z, -s.hx - g, s.hx + g); cut(n * dx + c * dz, n * v.x + c * v.z, -s.hz - g, s.hz + g); }
       // poles, rails and posts may pass between him and the camera; it only may not stand in one
       if (t0 < t1 && t0 < hard && t1 >= max - .05) hard = t0; if (t0 < t1 && t0 < best && !(t1 < max - .05 && ((s.r ?? Math.min(s.hx, s.hz)) < .4 || (past && LOW.test(s.n))))) best = t0; } return best; }
+  // a shop counter (its asset's id ends in _counter) hides his legs and is no wall: does it stand between his hips and the lens p?
+  function desk(p, P) { const y = P.y + .75; for (const s of S.solids) { if (!DESK.test(s.n) || s.hx == null) continue; const c = Math.cos(s.yaw || 0), n = Math.sin(s.yaw || 0), dx = P.pos.x - s.x, dz = P.pos.z - s.z, vx = p.x - P.pos.x, vz = p.z - P.pos.z, o = [c * dx - n * dz, y, n * dx + c * dz], v = [c * vx - n * vz, p.y - y, n * vx + c * vz], lo = [-s.hx - .2, s.y0, -s.hz - .2], hi = [s.hx + .2, s.y1, s.hz + .2]; let a = 0, b = 1; for (let i = 0; i < 3; i++) { if (Math.abs(v[i]) < 1e-6) { if (o[i] < lo[i] || o[i] > hi[i]) b = -1; } else { const t = (lo[i] - o[i]) / v[i], u = (hi[i] - o[i]) / v[i]; a = Math.max(a, Math.min(t, u)); b = Math.min(b, Math.max(t, u)); } } if (a < b) return true; } return false; }
   // last word: the lens itself never stands in something
   function out(p) { const g = .1; for (let k = 0; k < 2; k++) for (const s of S.solids) { if (s.n === 'edge' || p.y < s.y0 - g || p.y > s.y1 + g) continue; const dx = p.x - s.x, dz = p.z - s.z; if (s.r != null) { const l = Math.hypot(dx, dz) || 1e-4, m = s.r + g - l; if (m > 0) { p.x += dx / l * m; p.z += dz / l * m; } continue; }
       const c = Math.cos(s.yaw || 0), n = Math.sin(s.yaw || 0), x = c * dx - n * dz, z = n * dx + c * dz, a = s.hx + g - Math.abs(x), b = s.hz + g - Math.abs(z); if (a <= 0 || b <= 0) continue; const up = s.y1 + g - p.y; if (up < a && up < b) { p.y += up; continue; } const ax = a < b ? (x < 0 ? -a : a) : 0, az = a < b ? 0 : (z < 0 ? -b : b); p.x += c * ax + n * az; p.z += -n * ax + c * az; } }
@@ -30,7 +32,10 @@ export function follow(cam, S) {
     // from his head to where the camera wants to be: a car in between is looked over, or through (the dots) when that would take the camera too high; a wall pulls it in
     c.set(P.pos.x, P.y + 1.4, P.pos.z); let full = 1, yw = F.yaw; const aim = p => { const cp = Math.cos(p); dir.set(Math.sin(yw) * cp, Math.sin(p), Math.cos(yw) * cp); e.copy(a).addScaledVector(dir, dist).sub(c); full = e.length(); e.divideScalar(full); return Math.max(.02, room(c, e, full) / full); };
     // under a roof with a wall at his back there is no way up: the camera swings round to his side, the nearest one with room
-    past = false; let want = 0; if (roof(P) && aim(pit) * full < 1.5) { let most = .9; const s = Math.sign(turned) || 1; for (const u of SIDE) { for (const g of [s, -s]) { yw = F.yaw + u * g; const l = Math.min(1.5, aim(pit) * full); if (l > most + .05) { most = l; want = u * g; } } } } turned = want; swing = damp(swing, want, want ? 7 : 4, dt); yw = F.yaw + swing;
+    past = false; let want = 0; if (roof(P) && aim(pit) * full < 1.5) { let most = .9; const s = Math.sign(turned) || 1; for (const u of SIDE) { for (const g of [s, -s]) { yw = F.yaw + u * g; const l = Math.min(1.5, aim(pit) * full); if (l > most + .05) { most = l; want = u * g; } } } }
+    // behind a counter it takes a small step to the side, the smallest one that shows all of him
+    if (!want) { const lens = u => { yw = F.yaw + u; const l = aim(pit) * full; return l > 1.3 && !desk(b.copy(c).addScaledVector(e, l), P); }; yw = F.yaw; aim(pit); if (desk(b.copy(c).addScaledVector(e, full), P)) { const s = Math.sign(turned) || 1; for (const u of STEP) { if (lens(u * s)) { want = u * s; break; } if (lens(-u * s)) { want = -u * s; break; } } } }
+    turned = want; swing = damp(swing, want, want ? 7 : 4, dt); yw = F.yaw + swing;
     let up = 0; const top = LIFT.at(-1); if (!LIFT.some(u => aim(pit + u) > .9 && (up = u, true))) { past = true; up = aim(pit + top) > aim(pit) + .05 ? top : 0; } lift = damp(lift, up, up > lift ? 9 : 3, dt); const w = aim(pit + lift); const wall = Math.max(.02, hard / full); d = w < d ? damp(d, w, 9, dt) : damp(d, w, 2.6, dt); d = Math.min(d, wall + .008); cam.position.copy(c).addScaledVector(e, full * d);
     // pressed against him by a wall: up over his head instead of into his back
     const near = sm(1 - d, .45, .85); rise = damp(rise, near > 0 ? Math.min(near * 1.7, room(c, UP, 1.7)) : 0, 12, dt); cam.position.y = Math.max(cam.position.y + rise, S.ground(cam.position.x, cam.position.z) + .28); out(cam.position);

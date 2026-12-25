@@ -2,6 +2,7 @@
 import { newspaper, letter, matchbook, cassette } from './paper.js'; import { globe, mouse, keys, photo } from './toys.js'; import { sweater, scarf, mitten, hat } from './wear.js'; import { antlers, crown, tin, bottles } from './kitchen.js';
 import { list, calendar, drawing, walkie } from './more.js'; import { keysLight, mouseLight, globeLight } from './light.js'; import { worn } from '../weapons/worn.js';
 const old = { low: .12, big: .3, chips: 14, dark: .88, dirt: .25, mats: /./, soot: 0 };
+import { lit } from '../weapons/lit.js';
 export default {
   title: 'Finds', plates: 'plates.webp',
   items: [
@@ -32,5 +33,5 @@ export default {
     { id: 'mouse_light', of: 'mouse', name: 'Wind-up mouse, light', tags: ['light'], size: [.12, .14, .28], build: mouseLight },
     { id: 'globe_light', of: 'globe', name: 'Snow globe, light', tags: ['light'], size: [.21, .27, .21], build: globeLight },
     { id: 'globe_green_light', of: 'globe_green', name: 'Snow globe, green foot, light', tags: ['light'], size: [.21, .27, .21], build: P => globeLight(P, { green: 1 }) },
-  ],
+  ].map(o => ({ ...o, build: lit(o.build) })),
 };

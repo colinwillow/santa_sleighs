@@ -6,6 +6,8 @@
 
 **Layouts** save themselves on the phone (`santa.place`). Share copies a link that holds everything: `...#layout=1~name~e~street.bench,120,-340,90,100~...` (x and z in centimetres, turn in degrees, size in percent).
 **For workers:** `layouts/<name>.json`, opened with `?place=1&empty=1&layout=<name>`: `["street/bench", x, z, degrees, percent]`. From a link to a file: `node pieces/corner/place/text.mjs '<link>' name`; back: `node pieces/corner/place/text.mjs name`. `layout.js` reads and writes all three forms without three.js.
-**New asset made?** `node pieces/corner/place/thumbs.mjs <set>` draws its shelf picture. Without it the phone draws one itself. Ids that share their first word are variants of each other (`ALONE` in `index.js` lists the exceptions); `<id>_far` never shows on the shelf.
+**The pile** (left button above): his own layouts on top, below the line the ones from `layouts/`. A tap opens one as a copy of his own; the file is never changed. Every layout opens with all of it in view, looking at the house fronts.
+**Rooms** (`A.see`) are open like a doll's house while arranging. While he walks, `among()` from kit.js makes the walls give way and takes snow and street away inside.
+**Pictures come by themselves:** `tools/ship.sh` redraws the shelf of every set in `assets/` and every layout a push touches (about 10 s per set; it never stops a push). By hand: `node pieces/corner/place/thumbs.mjs [set ...] [layouts]`. Without a picture the phone draws one itself. If `thumbs/` ever conflicts: take either side and run that line. Ids that share their first word are variants of each other (`ALONE` in `index.js` lists the exceptions); `<id>_far` never shows on the shelf.
 
 Example: `street.html?place=1&empty=1&layout=corner_house` (two houses, a yard, two cars, street things). Sheet: `images/feedback/push/place/sheet_1.jpg`. Not tried on a phone.

@@ -1,8 +1,9 @@
-// Santa armed: street.html?arm=gatling (snowblower, bauble, wreath, crossbow, tape, milk, star). Together with other addresses: ?hunt=present&arm=gatling, ?try=street/bench&arm=bauble.
+// Santa armed: street.html?arm=gatling (snowblower, bauble, wreath, crossbow, tape, milk, star, hook, bell). Together with other addresses: ?hunt=present&arm=gatling, ?try=street/bench&arm=bauble.
 // Right thumb as in the game: sideways turns the view, held up = he turns to the aim and fires; from there further up or back down tips the aim. Tap = jump. The round picture = the next weapon.
 // Keys: F (or the right mouse button) fires, X next weapon, R reload.
 import * as T from 'three';
-import { hold, HOLD, MORE } from './hold.js';
+import { act } from '../../pieces/corner/santa/act/act.js';
+import { hold } from './hold.js';
 import { shots } from './shots.js';
 import { ears } from './ears.js';
 import { U } from '../../pieces/corner/look.js';
@@ -15,8 +16,12 @@ const GUNS = {
   wreath: { mag: 1, every: .3, shot: 'wreath', power: 2, spread: 0, loft: 1, flash: .95, load: .85, rest: .3 },
   crossbow: { mag: 1, every: .3, shot: 'ice', power: 2, spread: 0, loft: 1, load: 1.1, rest: .25 },
   tape: { mag: 8, every: .3, shot: 'tape', power: .5, spread: .015, loft: 1, load: 1.2, rest: .3 },
-  milk: { mag: 1e9, every: 1.2, shot: 'jug', power: 1, spread: 0, loft: 1, hand: 1 },
-  star: { hand: 1, mag: 1e9, every: .7, power: 2, spread: 0, loft: 0 },
+  // act = his whole-body move for it (run = the one while he walks), from = where in it he starts, pace = how much quicker than it was recorded
+  milk: { mag: 1e9, every: .1, shot: 'jug', power: 1, spread: 0, loft: 1, hand: 1, act: 'throw', run: 'throw_run', from: .12, pace: 1.3 },
+  star: { hand: 1, mag: 1e9, every: .1, power: 2, spread: 0, loft: 0, act: 'throw', run: 'throw_run', from: .16, pace: 1.45 },
+  // reach = metres from his middle, wide = to each side, deep = where it comes down before him
+  hook: { mag: 1e9, every: .05, act: 'sweep', from: .1, pace: 1.3, blow: { power: 2, reach: 2, wide: 1.1 } },
+  bell: { mag: 1e9, every: .1, act: 'smash', late: .06, from: .16, pace: 1.25, blow: { power: 4, reach: 2, wide: .75, deep: 1.35 } },
 };
 // what the armed camera adds to Santa's own: metres to his right and up
 export const SHOULDER = { side: .46, up: .2, wide: .3 };
@@ -24,14 +29,18 @@ const AIM = { at: .6, wait: .17, slow: .66, stay: .5, up: .52, down: -.5, det: .
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp;
 export async function arm(S, r, cam, H, q) {
   const { P, I, C, M, B } = H, ids = Object.keys(GUNS), snd = ears(), assets = () => [window.TRY?.A, ...(window.PLACE ? [...window.PLACE.V.values()].map(w => w.A) : [])].filter(A => A?.root?.parent);
-  let first = q.get('arm'); if (!GUNS[first]) first = 'gatling'; const got = {}, left = {}; for (const k of ids) left[k] = GUNS[k].mag;
-  const take = async id => got[id] ||= await hold(H, id, id === 'star' ? { fire: { ...HOLD.star.fire, gone: .46 } } : id === 'milk' ? { fire: MORE } : {}); let id = first, G = await take(id), GU = GUNS[id], old = null;
+  let first = q.get('arm'); if (first === 'cane') first = 'hook'; if (!GUNS[first]) first = 'gatling'; const got = {}, left = {}; for (const k of ids) left[k] = GUNS[k].mag;
+  const take = async id => got[id] ||= await hold(H, id); let id = first, G = await take(id), GU = GUNS[id], old = null;
   let paint = null; G.A.root.traverse(m => { const u = m.isMesh && m.material.uniforms; if (u?.uPl && m.geometry.attributes.aK && !m.userData.packed && !/t\.a<\.5/.test(m.material.fragmentShader)) paint ||= m.material; });
   const F = await shots(S, cam, { solid: paint, cut: paint, hull: hullOf(G.A.root), line: null }, assets, snd);
+  // blows and throws: the clips move him, the weapon hangs in his fist
+  const acts = {}; for (const n of ['smash', 'sweep', 'throw', 'throw_run']) acts[n] = await act(H.M, n); let doing = null, stopT = 0, met = false, reach = 0;
+  const strike = () => { const n = GU.run && Math.hypot(P.vel.x, P.vel.z) > .4 ? GU.run : GU.act; doing = acts[n]; doing.go(); doing.t = GU.from; G.fist(true); reach = 0; };
+  const acting = dt => { stopT -= dt; for (const n in acts) { const a = acts[n]; if (a === doing && a.on && !free()) a.stop(); const t0 = a.t; a.run(dt * (stopT > 0 ? .06 : GU.pace || 1)); const h = a.hit + (GU.late || 0); if (a === doing && t0 < h && a.t >= h) met = true; } if (id === 'hook' && doing) { if (reach === 0 && doing.t > doing.hit - .16) { reach = 1; G.A.act('fire', 1); } if (reach === 1 && doing.t > doing.hit + .16) { reach = 2; G.A.act('reload', 1); } } if (doing && !doing.on) { G.fist(false); doing = null; if (id === 'milk') { G.away(false); G.A.act('reload', 1); } } };
   let want = false, key = false, mouse = false, out = 0, arm0 = null, yaw = P.yaw, pitch = 0, beside = 0, tip = 0, aim = 0, idle = 9, wait = 0, spun = 0, back = false, t = 0, spinning = false, star = null, side = 0, reloaded = true, seen = 0;
   // --- thumbs
   const fire = () => want || key || mouse;
-  { const read = I.read; I.read = dt => { const R = I.R, p0 = I.pitch; read(dt); const up = -R.y; if (R.id === null) { out = 0; want = false; arm0 = null; } else { if (up > AIM.at) out += dt; else if (!want) out = 0; if (!want && out > AIM.wait) { want = true; arm0 = R.oy + R.y * 65; }
+  { const read = I.read; I.read = dt => { acting(dt); const R = I.R, p0 = I.pitch; read(dt); const up = -R.y; if (R.id === null) { out = 0; want = false; arm0 = null; } else { if (up > AIM.at) out += dt; else if (!want) out = 0; if (!want && out > AIM.wait) { want = true; arm0 = R.oy + R.y * 65; }
         // on its way up, and as long as he fires, the thumb tips the aim, not the view
         if (want || up > .25) { I.pitch = p0; R.tilted = 0; } if (want) { R.pend = null; const go = (arm0 - (R.oy + R.y * 65)) / 65, a = Math.max(0, Math.abs(go) - AIM.det) / AIM.span; tip = Math.sign(go) * Math.min(1, a) * (go > 0 ? AIM.up : -AIM.down); } }
       if (!fire()) tip = 0; if (aim > .5) { I.x *= AIM.slow; I.y *= AIM.slow; }
@@ -54,7 +63,7 @@ export async function arm(S, r, cam, H, q) {
   // the line of fire lies in the middle of the picture, right under the sight; the shots leave the muzzle and meet it where it ends
   const side0 = v => { const a = C.yaw + Math.PI; v.set(P.pos.x - Math.cos(a) * beside, P.y + 1.3, P.pos.z + Math.sin(a) * beside); }, mid = V();
   function look(dt) { let y = C.yaw + Math.PI, p = tip, best = AIM.help, m = null; side0(eye);
-    for (const f of S.foes || []) { if (f.alive === false) continue; const x = f.pos.x - eye.x, z = f.pos.z - eye.z, l = Math.hypot(x, z); if (l > AIM.far || l < .3) continue; const a = Math.max(0, Math.abs(turn(Math.atan2(x, z) - y)) - Math.min(.5, f.r / l)) + l * .004; if (a < best) { best = a; m = f; } }
+    for (const f of S.foes || []) { if (f.alive === false) continue; const x = f.pos.x - eye.x, z = f.pos.z - eye.z, l = Math.hypot(x, z); if (l > (GU.blow ? 5 : AIM.far) || l < .3) continue; const a = Math.max(0, Math.abs(turn(Math.atan2(x, z) - y)) - Math.min(.5, f.r / l)) + l * .004; if (a < best) { best = a; m = f; } }
     if (!m && fire()) { best = AIM.low; for (const f of F.loose()) { const x = f.pos.x - eye.x, z = f.pos.z - eye.z, l = Math.hypot(x, z); if (l > 8 || l < .6) continue; const a = Math.max(0, Math.abs(turn(Math.atan2(x, z) - y)) - Math.min(.3, f.r / l)) + Math.abs(tip) * .3; if (a < best) { best = a; m = f; } } }
     if (m) { const x = m.pos.x - eye.x, z = m.pos.z - eye.z; y = Math.atan2(x, z); p = clamp(Math.atan2(m.pos.y + m.h * .55 - eye.y, Math.hypot(x, z)), -1, 1); }
     const jump = aim < .05 ? 1 : 1 - Math.exp(-22 * dt); yaw += turn(y - yaw) * jump; pitch += (p - pitch) * jump; dir.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)); const h = F.ray(eye, dir, 30), f = F.foeHit(eye, dir, h ? h.t : 30, .05); at.copy(eye).addScaledVector(dir, f ? f.t + .15 : h ? h.t : 30); return Math.max(.1, at.distanceTo(eye)); }
@@ -74,13 +83,13 @@ export async function arm(S, r, cam, H, q) {
   function throwStar(m) { if (!twin || star) return; const h = look(0); star = { p: V().setFromMatrixPosition(m), d: V(), far: Math.min(13, h - .1), n: 0, back: false, a: 0, bit: new Set(), hold: 0 }; star.d.copy(at).sub(star.p).normalize(); snd.go('snap', .5); }
   function flyStar(dt) { const s = star, v = 19 * dt; twin.root.visible = true; s.a += dt * 26; if (s.hold > 0) { s.hold -= dt; s.a -= dt * 26; } else { if (s.back) { G.A.root.updateWorldMatrix(true, false); go.set(0, .27, 0).applyMatrix4(G.A.root.matrixWorld).sub(s.p); const l = go.length(); if (l < Math.max(.35, v)) { star = null; twin.root.visible = false; G.A.state.fire.k = G.A.state.fire.to = 0; snd.go('snap', .4, .8); return; } go.divideScalar(l); if (!s.turned) { s.turned = true; s.d.copy(go).add(V(-go.z, .25, go.x).multiplyScalar(.45)).normalize(); } s.d.lerp(go, 1 - Math.exp(-5 * dt)).normalize(); if (l < 1.5) s.d.copy(go); }
         const f = F.foeHit(s.p, s.d, v, .28); if (f && !s.bit.has(f.f)) { s.bit.add(f.f); f.f.hit(2, f.p, s.d.clone()); F.spray(f.p, 8, [F.cols.GOLD, F.cols.WHITE], .024, 2.6, s.d.clone().negate()); snd.go('tok', .5); if (!s.back) { s.back = true; s.hold = .07; } }
-        if (!s.back) { const h = F.ray(s.p, s.d, v); if (h || s.n * 19 > s.far) { s.back = true; s.n = 0; if (h) { s.hold = .16; s.p.copy(h.p).addScaledVector(h.n, .03); if (h.A) F.shake(h.A, h.bump); else F.marks.add(4, h.p, h.n, .19); F.spray(h.p, 7, [h.snow ? F.cols.WHITE : F.cols.CREAM, F.cols.GOLD], .022, 2, h.n); snd.go(h.snow ? 'snow' : 'thud', .5); } } } if (!s.hold) s.p.addScaledVector(s.d, v); s.n += dt; if (s.hold <= 0) F.trail(s.p, s.d); }
+        if (!s.back) { const h = F.ray(s.p, s.d, v); if (h || s.n * 19 > s.far) { s.back = true; s.n = 0; if (h) { s.hold = .16; s.p.copy(h.p).addScaledVector(h.n, .03); if (h.A) F.shake(h.A, h.bump, 2, h.p, s.d, 'star', 1.2); else F.marks.add(4, h.p, h.n, .19); F.spray(h.p, 7, [h.snow ? F.cols.WHITE : F.cols.CREAM, F.cols.GOLD], .022, 2, h.n); snd.go(h.snow ? 'snow' : 'thud', .5); } } } if (!s.hold) s.p.addScaledVector(s.d, v); s.n += dt; if (s.hold <= 0) F.trail(s.p, s.d); }
     const o = twin.root; o.position.set(0, 0, 0); o.rotation.set(1.15, Math.atan2(s.d.x, s.d.z), 0, 'YXZ'); o.scale.setScalar(1.3); o.rotateZ(s.a); o.position.set(0, -.27 * 1.3, 0).applyQuaternion(o.quaternion).add(s.p); twin.step(dt, t); }
   function load() { if (G.busy || GU.mag > 1e6 || left[id] === GU.mag) return; if (spinning) { G.fire(0); spinning = false; } if (GU.load) G.pace('reload', GU.load); G.reload(); reloaded = false; }
   // --- the round picture
   const face = button(() => next(), () => ids.map(k => ({ k, pic: pics[k], now: k === id })), k => next(k)), pics = {}; const ring = () => { const k = GU.mag > 1e6 ? 1 : clamp(left[id] / GU.mag, 0, 1); face.fill(k); };
   const shotOf = async k => { const g = await take(k); if (g !== G && g !== old) { g.on(false); g.step(9, t); } return pics[k] ||= portrait(r, S.scene, g); };
-  async function next(to) { if (star) return; const k = to || ids[(ids.indexOf(id) + 1) % ids.length]; if (k === id || !pics[k]) return; if (spinning) G.fire(0); spinning = false; if (old) { old.on(false); old.step(9, t); } old = G; old.on(false); id = k; GU = GUNS[k]; G = got[k]; G.on(true); wait = .25; spun = 0; reloaded = true; face.show(pics[k]); snd.go('snap', .4); hands(); }
+  async function next(to) { if (star || doing) return; const k = to || ids[(ids.indexOf(id) + 1) % ids.length]; if (k === id || !pics[k]) return; if (spinning) G.fire(0); spinning = false; if (old) { old.on(false); old.step(9, t); } old = G; old.on(false); id = k; GU = GUNS[k]; G = got[k]; G.on(true); wait = .25; spun = 0; reloaded = true; face.show(pics[k]); snd.go('snap', .4); hands(); }
   B.shadow(r); G.A.step(.02, 0); face.show(await shotOf(id)); if (id === 'star') await starTwin(); hands();
   function hands() { if (id === 'star') G.thrown = throwStar; if (id === 'milk') G.thrown = m => { hand.setFromMatrixPosition(m); look(0); shoot(hand); }; }
   // the others come in quietly, one after the other
@@ -92,11 +101,11 @@ export async function arm(S, r, cam, H, q) {
     if (!G.busy && !reloaded) { reloaded = true; left[id] = GU.mag; } wait -= dt; const auto = GU.spin !== undefined, can = on && f && !G.busy && reloaded && !star;
     if (left[id] <= 0 && reloaded && !G.busy && wait < -(GU.rest || 0) + .3) load(); else if (!on && idle > 1.4 && left[id] < GU.mag * .6 && f) load();
     if (auto) { const go = can && left[id] > 0; if (go !== spinning) { spinning = go; G.fire(go ? 1 : 0); if (id === 'gatling') snd.go(go ? 'up' : 'down', .3); } spun = go ? spun + dt : 0; snd.hum('spin', go ? (id === 'gatling' ? .16 : .2) : 0, id === 'gatling' ? 1.1 : .62); } else snd.hum('spin', 0);
-    if (old) { old.turn = G.turn; old.up = G.up; old.step(dt, t); if (old.gone) old = null; } G.step(dt, t); if (id === 'snowblower') for (let i = 0; i < 6; i++) G.A.parts['snow' + i].visible = false; if (star) G.g.visible = false;
+    if (old) { old.turn = G.turn; old.up = G.up; old.step(dt, t); if (old.gone) old = null; } G.step(dt, t); if (id === 'snowblower') for (let i = 0; i < 6; i++) G.A.parts['snow' + i].visible = false; if (star) G.g.visible = false; if (met) { met = false; if (GU.hand) { G.g.updateWorldMatrix(true, false); G.thrown?.(G.g.matrixWorld); if (id === 'milk') G.away(true); } else { mid.set(P.pos.x, P.y + 1.05, P.pos.z); const n = F.blow(id, mid, yaw, GU.blow); if (n) stopT = .07; if (id === 'bell') { snd.go('bell', .7, .55); snd.go('slam', .6, .8); } else { snd.go(n ? 'thud' : 'snap', .5, n ? 1.2 : .8); } } }
     // what the shelf shows flying out of them flies for real here
     if (id === 'crossbow' && G.A.state.fire.k > 0 && !G.A.state.reload.k) G.A.parts.bolt.visible = false; if (id === 'tape') G.A.parts.strip.visible = false;
-    if (can && wait <= 0 && left[id] > 0 && Math.abs(turn(yaw - P.yaw) - G.turn) < .5) { if (auto) { if (spun > GU.spin) { shoot(); wait = Math.max(wait + GU.every, 0); } } else { G.fire(); wait = GU.every; if (!GU.hand) { shoot(); wait = GU.every; } } } if (wait < -1) wait = -1;
-    if (star) flyStar(dt); F.step(dt); ring(); seen = damp(seen, aim > .5 ? 1 : 0, 14, dt); aimer(at, cam, seen); }
+    if (can && wait <= 0 && left[id] > 0 && Math.abs(turn(yaw - P.yaw) - G.turn) < .5) { if (auto) { if (spun > GU.spin) { shoot(); wait = Math.max(wait + GU.every, 0); } } else if (GU.act) { if (!doing) { strike(); wait = GU.every; } } else { G.fire(); wait = GU.every; if (!GU.hand) { shoot(); wait = GU.every; } } } if (wait < -1) wait = -1;
+    if (star) flyStar(dt); F.step(dt); ring(); seen = damp(seen, aim > .5 && !GU.blow ? 1 : 0, 14, dt); aimer(at, cam, seen); }
   return window.ARM = { step, next, load, later, F, get id() { return id; }, get G() { return G; }, left, want: v => { key = v; }, tip: v => { tip = v; }, info: () => ({ yaw, pitch, turn: G.turn, back, aim, live: F.live.length, star: star && [...star.p.toArray(), star.back, star.n], twin: twin?.root.visible, hand: G.g.visible, busy: G.busy, tris: F.W.tris }) };
 }
 const hullOf = root => { let h = null; root.traverse(m => { if (m.isMesh && !m.userData.packed && m.material.side === T.BackSide) h ||= m.material; }); return h; };
