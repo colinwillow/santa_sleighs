@@ -15,12 +15,13 @@ function open() {
 }
 if (typeof window !== 'undefined') { addEventListener('pointerup', open, true); addEventListener('keydown', open, true); document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); }); }
 export function addSounds(name, t) { if (!t || addSounds[name]) return; addSounds[name] = true; for (const k in t.one || {}) one[k] = [].concat(t.one[k]); Object.assign(loops, t.loop); fetchAll(); }
-const far = o => { if (!EAR.at) return 1; const d = o.getWorldPosition(v).distanceTo(EAR.at); return d > 30 ? 0 : 1 / (1 + (Math.max(0, d - 3) / 4.5) ** 2); };
+const far = (o, reach = 4.5) => { if (!EAR.at) return 1; const d = o.getWorldPosition(v).distanceTo(EAR.at); return d > Math.max(30, reach * 3) ? 0 : 1 / (1 + (Math.max(0, d - 3) / reach) ** 2); };
 export const heard = [];
-export function say(root, k, vol = 1, rate = 1) {
+// o: { reach: metres at which it is half as loud (4.5), pan: -1 left .. 1 right }, for what must be heard from the other end of the street
+export function say(root, k, vol = 1, rate = 1, o = null) {
   if (EAR.only && !EAR.only.has(k)) return;
-  if (EAR.test) heard.push(k); if (!ac || ac.state !== 'running' || !EAR.on || !one[k]) return; const f = one[k][Math.random() * one[k].length | 0], t = ac.currentTime, g0 = vol * far(root); if (!buf[f] || g0 < .015 || t - (last[k] ?? -1) < .05) return; last[k] = t;
-  const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[f]; s.playbackRate.value = rate * (.95 + Math.random() * .1); g.gain.value = g0; s.connect(g); g.connect(out); s.start();
+  if (EAR.test) heard.push(k); if (!ac || ac.state !== 'running' || !EAR.on || !one[k]) return; const f = one[k][Math.random() * one[k].length | 0], t = ac.currentTime, g0 = vol * far(root, o?.reach); if (!buf[f] || g0 < .015 || t - (last[k] ?? -1) < .05) return; last[k] = t;
+  const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[f]; s.playbackRate.value = rate * (.95 + Math.random() * .1); g.gain.value = g0; s.connect(g); if (o?.pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = o.pan; g.connect(p); p.connect(out); } else g.connect(out); s.start();
 }
 export function hum(root, k, vol = 1, rate = 1) {
   if (EAR.only && !EAR.only.has(k)) return;

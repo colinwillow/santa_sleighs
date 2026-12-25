@@ -107,7 +107,11 @@ Sheets: `santa2_milk` (close), `santa2_milk_moves` (rows from the side and the f
 - His own versions of the moves lie in `act/three/`, `milk/three/`, `sit/three/` (made with `WHO=3` for `act/take.mjs` and `sit/bake.mjs`, `OWN=three` for `milk/bake.py`); the names stay the same, the loaders pick the folder.
 - Small life: `life.js`. The cigar wobbles when he grumbles, smokes, slides to the corner while he drinks. `H.life.bottle()` = one belt bottle is used, back after `BACK` seconds (called when he throws milk, `assets/weapons/arm.js`).
 - Looked at in renders: weapon holds, plough, sleigh, stool, booth, counter with glass: no number of theirs had to change.
-- Open: `assets/houses/hat.json` lists the hat faces of santa2 only, so the thief cannot take this one's hat yet (he keeps it, no error).
+- `assets/houses/hat.json` lists his hat by face number: after every new model it must be made again. Dec 25: carried over by position (328 of 328 faces at the same place).
+- **Hands** (Colin, Dec 25: they were wrong; sheet `santa3_hands_street`): the model had two extra fingers, now gone. `HANDS=1 clips.py`: fingers are hinges, they only close (about their own -X), never backwards, no twist; how far comes from the clip. The thumb's axis is another one than Mixamo's, it follows the fingers (`THUMB`, `SHUT`). Empty hands are half closed (`EASY`, `EASE`), falls and throws keep the clip's. `HELD` = a hand that holds something all through a clip (swig).
+- His row in `body.js`: `grip` = how deep a handle lies in his palm, `thumb` = how far it closes round it (both read by `assets/weapons/hold.js`), `letter` = where the envelope lies between thumb and two fingers.
+- Check hands with `python3 -B tools/rig/handcheck.py plain.glb out.jpg rest clip:seconds ...`: every finger its own colour, four sides. Do it for every new figure.
+- Making him: `HANDS=1 clips.py` -> `three.py bones` -> `make.mjs`; `three.py paint` -> `WARM=1 DRAW=1 PLAIN=1 bake.py` -> `lit.py`; then `act/bake.py`, `milk/bake.py`, `WHO=3 act/take.mjs`, `WHO=3 sit/bake.mjs`.
 
 ## The waitress of the diner (`pieces/corner/people/waitress.js`, sheet `waitress_1.jpg`)
 - `diner.html` (or `?try=diner/diner_whole...`, `?people=0` without her); `?who=waitress` = her alone, `&move=pour`.
