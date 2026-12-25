@@ -30,6 +30,8 @@ Open: the parking lot has the folded one, so that one can fight with both hands.
 | break into a toy factory, stop the machine | contraption puzzle, guards | the machine builds something out of its scraps |
 | find out what happened to somebody | talking, reading, dumpsters | he was here himself last year |
 
+**Newer: docs/STORY.md (whole story, chapter 1 in beats). Colin wants the story settled before any mission is built.** What follows is the older idea.
+
 ## First whole mission (proposal): "The old man at the end of the street"
 1. Diner: the waitress worries, the old man has not come for his coffee.
 2. Fly there; the sleigh hovers, the bag goes down the string of lights first, he after it.
