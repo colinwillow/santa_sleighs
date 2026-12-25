@@ -13,6 +13,8 @@ import { pond, bandstand, founder } from './park.js';
 import { sitter, bare, slide, seesaw, cart } from './park2.js';
 import { railing, treeline, rise } from './edge.js';
 import { cut, rail, lights, trailer, netter, netted, board, barrel, gone } from './lot.js';
+import { hisMan, itsMan } from './men.js';
+import { sounds, SAYS } from './sound.js';
 import { grump, chair as hisChair, pile, signs, you, square, snake, bell, meek, safe, tins, feud } from './feud.js';
 import { yard, PIECES } from './yards.js';
 import { chair, cups, pathbulbs, ladder, bulbbox, sign, postbox, field, prints, slush } from './small.js';
@@ -127,6 +129,8 @@ const items = [
     it('meek_house', 'The neighbour, his house', ['feud', 'house', 'light', 'reacts'], meek),
     it('meek_snowman', 'Snowman, safe', ['feud', 'reacts'], safe),
     it('meek_tins', 'Tins on a string', ['feud', 'reacts'], tins),
+    it('grump_man', 'The old man himself (in a layout)', ['feud', 'person', 'reacts'], hisMan),
+    it('meek_man', 'The neighbour himself (in a layout)', ['feud', 'person', 'reacts'], itsMan),
     it('feud_fence', 'Fence both have built on', ['feud', 'fence', 'reacts'], feud),
     it('yard_front', 'Yard: number 13', ['scene', 'opens'], yard('yard_front')),
     it('yard_trailer', 'Yard: somebody waits', ['scene', 'opens'], yard('yard_trailer')),
@@ -135,4 +139,5 @@ const items = [
     it('trampoline', 'Trampoline', ['moves', 'throws'], trampoline),
 ];
 for (const [id, from, opt] of PIECES) { const b = items.find(i => i.id === from); items.push({ id, name: `${b.name} (${id.split('_').pop()})`, tags: [...b.tags, 'part of a yard'], build: (P, o) => b.build(P, { ...opt, ...o }) }); }
-export default { title: 'Yard', items };
+for (const i of items) if (SAYS[i.id]) i.says = SAYS[i.id];
+export default { title: 'Yard', items, sounds };
