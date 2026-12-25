@@ -9,7 +9,8 @@ import { make, place } from '../kit.js';
 import { limbs } from '../home/limbs.js';
 import { soot } from '../home/soot.js';
 import { addSounds, say } from '../sound.js';
-import { asleep, given } from './given.js';
+import { asleep, given, dim } from './given.js';
+import { lured } from './lured.js';
 // side -1 = left, z = along the road, x = how far its middle stands from the middle of the road, lot = what of the old street goes: [z0, z1], roof = the front corners the wires run to, take = how it takes the present in
 export const ROUND = [
   { id: 'narrow', side: -1, x: 6.5, z: -19.6, lot: [-24, -14.35], take: 'hand', gift: 'present_long', roof: [[-1.5, 5.75, 1.6], [1.55, 5.7, 1.6]] },
@@ -56,7 +57,7 @@ export async function deliver(S, r, cam, H, q) {
   const lots = ROUND.map(h => ({ side: h.side, z0: h.lot[0], z1: h.lot[1], kerb: h.kerb || 4.25 })); room(S, lots, [[-3.9, -29], [3.8, -19.6], [3.9, -31], [-3.9, -37]]); const street = others(S, -30); street.dark();
   for (const h of ROUND) {
     const A = await make('houses/' + h.id), F = await make('houses/' + h.id + '_far'), yaw = -h.side * Math.PI / 2, x = h.side * h.x, y = Math.min(S.ground(x, h.z), S.ground(h.side * 4.6, h.z)); asleep(A); asleep(F); place(S, A, x, h.z, yaw, { y }); F.root.position.copy(A.root.position); F.root.rotation.copy(A.root.rotation); F.root.visible = false; F.root.traverse(m => { m.userData.noShadow = 1; }); S.scene.add(F.root); A.root.updateMatrixWorld(true);
-    const e = { ...h, A, F, yaw, state: 'asleep', t: 0, out: V(Math.sin(yaw), 0, Math.cos(yaw)) }, w = (o, s = 1) => V(...o).applyMatrix4(A.root.matrixWorld), door = A.spots.door, top = A.spots.chimney; e.door = w(door.at); e.size = door.size; e.leaf = A.parts.door; e.shut = e.leaf.rotation.y; e.top = w(top.at); e.wide = top.size[0]; e.small = A.parts.small;
+    const e = { ...h, A, F, yaw, state: 'asleep', t: 0, power: 1, out: V(Math.sin(yaw), 0, Math.cos(yaw)) }, w = (o, s = 1) => V(...o).applyMatrix4(A.root.matrixWorld), door = A.spots.door, top = A.spots.chimney; e.door = w(door.at); e.size = door.size; e.leaf = A.parts.door; e.shut = e.leaf.rotation.y; e.top = w(top.at); e.wide = top.size[0]; e.small = A.parts.small;
     // where he stands, and where the steps begin
     const z1 = Math.max(...A.solids.filter(s => s.x0 != null && s.x0 < door.at[0] && s.x1 > door.at[0] && s.y1 < door.at[1] + .1).map(s => s.z1)); e.foot = w([door.at[0], 0, z1 + .55]); e.stand = w([door.at[0] + .05, door.at[1], door.at[2] + (h.take === 'dog' ? 1.3 : 1.02)]);
     e.mat = await make('houses/take_mat'); e.mat.root.position.copy(w([door.at[0], door.at[1] + .02, door.at[2] + (h.take === 'dog' ? .66 : .34)])); e.mat.root.rotation.y = yaw; S.scene.add(e.mat.root); e.matAt = e.mat.root.position.clone();
@@ -143,13 +144,13 @@ export async function deliver(S, r, cam, H, q) {
       // it waits until he is off the mat, but not for ever
       if (e.state === 'knocked' && ((e.t > .55 && P.pos.distanceTo(e.stand) > .95) || e.t > 4)) { e.state = 'takes'; e.t = 0; e.at = () => false; e.first = 1; }
       if (e.state === 'takes' || e.state === 'falls') { if (TAKE[e.state === 'falls' ? 'falls' : e.take](e, e.t)) { leaf(e, 0); for (const k of e.arms || []) k.root.visible = false; if (e.hole?.parts.dog) e.hole.parts.dog.visible = false; e.gift.root.visible = false; wake(e); } }
-      if (e.state === 'awake') { up++; if (e.how === 'chimney') e.wires.wires.F.value = Math.max(0, (e.wires.wires.far + 1.5) * (1 - c01((e.t - .9) / 1.5))); if (e.t > e.total + 2 && !e.F.given) given(e.F, { now: true }); }
+      if (e.state === 'awake') { up++; if (e.how === 'chimney') e.wires.wires.F.value = Math.max(0, (e.wires.wires.far + 1.5) * (1 - c01((e.t - .9) / 1.5) * c01((e.power - .5) / .5))); if (e.t > e.total + .3 && !e.F.given) given(e.F, { now: true }); }
       // near: the whole house. Far: its light version
-      const D = Math.hypot(cam.position.x - e.A.root.position.x, cam.position.z - e.A.root.position.z), near = D < (e === first ? NEAR : 6.5) + (e.near ? 1.5 : 0) || (e.state !== 'asleep' && !(e.state === 'awake' && e.t > e.total + 2.2)) || act?.e === e; if (near !== e.near) { e.near = near; e.A.root.visible = e.mat.root.visible = near; e.F.root.visible = !near; }
-      if (near) { e.A.step(dt, T0); e.mat.step(dt, T0); e.wires.step(dt, T0); e.hole?.step(dt, T0); for (const k of e.arms || []) if (k.root.visible) k.step(dt, T0); if (e.gift.root.visible) e.gift.step(dt, T0); if (e.how === 'door' && e.small) e.small.visible = false; } else e.F.step(dt, T0); }
+      const D = Math.hypot(cam.position.x - e.A.root.position.x, cam.position.z - e.A.root.position.z), near = D < (e === first ? NEAR : night ? -9 : 6.5) + (e.near ? 1.5 : 0) || (e.state !== 'asleep' && !(e.state === 'awake' && e.t > e.total + .5)) || act?.e === e; if (near !== e.near) { e.near = near; e.A.root.visible = e.mat.root.visible = near; e.F.root.visible = !near; }
+      if (near) { e.A.step(dt, T0); e.mat.step(dt, T0); e.wires.step(dt, T0); e.hole?.step(dt, T0); for (const k of e.arms || []) if (k.root.visible) k.step(dt, T0); if (e.gift.root.visible) e.gift.step(dt, T0); if (e.how === 'door' && e.small) e.small.visible = false; } else e.F.step(dt, T0); dim(near ? e.A : e.F, e.power, T0); }
     // all of them: the light goes on down the whole street, everything breathes in, and then it is quiet
-    if (up === list.length && list.every(e => e.t > e.total * .8)) { if (glow < 0) glow = 0; glow += dt; street.step(glow); const k = sm(glow, .3, 2.6), q = sm(glow, 7, 12); U.uSelf.value = 1 + k * (1.1 - .7 * q); street.groups.forEach((g, i) => fog.set(i, g.on ? c01((glow - g.t) * 1.5) : 0)); fog.m.material.uniforms.uAll.value = .34 + .4 * k * (1 + .15 * Math.sin(glow * 1.7)) * (1 - q); }
-    for (const e of list) { const v = e.state === 'awake' ? c01((e.t - .6) / 1.6) : 0; for (let i = 0; i < e.air[1]; i++) fog.set(e.air[0] + i, v); } fog.m.material.uniforms.uH.value = r.getDrawingBufferSize(size).y; }
+    if (glow >= 0 || (up === list.length && list.every(e => e.t > (night ? e.total + 3.6 : e.total * .8) && e.power > .97))) { if (glow < 0) glow = 0; glow += dt; street.step(glow); const k = sm(glow, .3, 2.6), q = sm(glow, 7, 12); U.uSelf.value = 1 + k * (1.1 - .7 * q); street.groups.forEach((g, i) => fog.set(i, g.on ? c01((glow - g.t) * 1.5) : 0)); fog.m.material.uniforms.uAll.value = .34 + .4 * k * (1 + .15 * Math.sin(glow * 1.7)) * (1 - q); }
+    for (const e of list) { const v = e.state === 'awake' ? c01((e.t - .6) / 1.6) * e.power : 0; for (let i = 0; i < e.air[1]; i++) fog.set(e.air[0] + i, v); } fog.m.material.uniforms.uH.value = r.getDrawingBufferSize(size).y; }
 
   // the sack hangs from his right fist over his shoulder and swings a little behind what he does. As thick as what is left in it
   const sh = B.bones.mixamorig_RightArm, chest = B.bones.mixamorig_Spine2, qa = new T.Quaternion(), y1 = V(0, 1, 0); let kick = 0, last = left;
@@ -165,7 +166,9 @@ export async function deliver(S, r, cam, H, q) {
   let fly = null; const ey = V(), eyeQ = new T.Quaternion(), look4 = new T.Matrix4(), UP = V(0, 1, 0);
   const swing = dt => { const e = list.find(e => e.how === 'chimney' && !e.shown && (e.state === 'awake' || (e.state === 'falls' && e.t > .95))); if (e && Math.hypot(P.pos.x - e.top.x, P.pos.z - e.top.z) < 4) { e.shown = 1; fly = { e, t: 0 }; } else if (e) e.shown = 1; if (!fly) return; fly.t += dt; const u = fly.t, stay = fly.e.stay || VIEW.stay, k = sm(u, 0, .85) * (1 - sm(u, stay, stay + .8)); if (u > stay + .8 || window.LOCK) { fly = null; return; }
     const h = fly.e; ey.set(-h.side * VIEW.x, S.ground(0, h.z) + VIEW.y, h.z + VIEW.z); a.set(h.side * h.x * .8, h.top.y * .56, h.z); look4.lookAt(ey, a, UP); eyeQ.setFromRotationMatrix(look4); cam.position.lerp(ey, k); cam.position.y += Math.sin(k * Math.PI) * 1.6; cam.quaternion.slerp(eyeQ, k); B.hide(false); B.ghost(0); };
-  return window.DELIVER = { list, lit, on: f => told.push(f), start, street, bag, get left() { return left; }, get act() { return act?.s; }, get busy() { return !free(); }, get glow() { return glow; },
+  // ?night=1: the light attracts them
+  const night = q.has('night') ? await lured({ list, on: f => told.push(f), hide: [bag.root, ...list.map(e => e.gift.root)], get glow() { return glow; } }, S, r, cam, H, q) : null;
+  return window.DELIVER = { night, list, lit, on: f => told.push(f), start, street, bag, get left() { return left; }, get act() { return act?.s; }, get busy() { return !free(); }, get glow() { return glow; },
     // after his pose, and after what he has in his hands
-    step(dt) { T0 += dt; chimneys(); hands(dt); houses(dt); sack(dt); view(dt); swing(dt); ash.step(dt); } };
+    step(dt) { T0 += dt; chimneys(); if (night) night.step(dt); hands(dt); houses(dt); sack(dt); view(dt); swing(dt); ash.step(dt); } };
 }

@@ -14,7 +14,11 @@ const SAY = {
   meek_tins: { rattle: [[0, 'st_tin*3', 1, 1.1], [.06, 'st_tin*3', 1, 1.3], [.13, 'st_tin*3', .9, .95], [.22, 'st_tin*3', .8, 1.2], [.34, 'st_tin*3', .6, 1.05], [.5, 'st_tin*3', .4, 1.25]] },
   meek_man: { gasp: [[0, 'ms_gasp', .9, 1.15]], feet: [[0, 'ms_patter*3', .8, .9]] },
   feud_fence: { outdo: [[.04, 'st_wood*2', 1, .9], [.09, 'st_wood*2', 1, .85], [.14, 'st_wood*2', 1, .9], [.26, 'st_wood*2', .5, 1.4], [.32, 'st_wood*2', .5, 1.45], [.48, 'st_wood*2', 1, .85], [.55, 'st_wood*2', 1, .9], [.74, 'st_wood*2', .5, 1.4], [.84, 'st_wood*2', .5, 1.45]] },
+  washing_walks: { knock: [[0, 'ms_ice*2', .7]], more: [[0, 'ms_woodstep*2'], [0, 'ms_clack*2']] },
+  chair_hopeful: { sit: [[0, 'hm_creak*2', .7]], more: [[0, 'st_squeal*2']] },
+  inflatable_vain: { more: [[0, 'ms_breathin'], [0, 'ms_pop*2'], [0, 'ms_raspberry'], [0, '~ms_fan_loop']] },
+  swings_shy: { more: [[0, 'ms_patter*3'], [0, 'sa_snow*6'], [0, 'st_snow_plop']] },
   fence_gate: { open: [[.05, 'st_squeal*2', .6], [.05, 'st_wood*2', .6, 1.2, -1]] },
 };
-const LOOP = { sa_slide_loop: 2.08, ms_roll_loop: 2.2 }, key = n => n.replace('~', '').split('*')[0]; export const sounds = { one: {}, loop: {} }, SAYS = {};
+const LOOP = { sa_slide_loop: 2.08, ms_roll_loop: 2.2, ms_fan_loop: 3.7 }, key = n => n.replace('~', '').split('*')[0]; export const sounds = { one: {}, loop: {} }, SAYS = {};
 for (const id in SAY) for (const act in SAY[id]) for (const e of SAY[id][act]) { const [, n] = e, k = key(n), c = +n.split('*')[1]; if (n[0] === '~') sounds.loop[k] = [k, LOOP[k]]; else sounds.one['yd_' + k] = c ? Array.from({ length: c }, (_, i) => `${k}_${i + 1}`) : k; ((SAYS[id] ||= {})[act] ||= []).push([e[0], n[0] === '~' ? n : 'yd_' + k, ...e.slice(2)]); }

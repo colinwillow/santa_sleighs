@@ -26,3 +26,8 @@ Both: finger bones close about local -X; `<map>_lit.webp` is made with pieces/co
 - Very short legs in a round pair of overalls, very long arms, a huge head: refit every clip, keep hands off the belly. Fingers close about local -X.
 - Two small grey scraps are left in the hair at the back: paint them hair-coloured in the cel version.
 - Tools: tools/rig/elf_weights.py (arms are found by distance along the surface from the fingertips). Found on the way: Auto-Rig Pro mirrors about x = 0, and the centring step in the pipeline's orient.py took hanging fingertips for feet; use the lowest 5 percent, not 15.
+
+## Dec 25: santa3's hands repaired
+Colin saw that his hands were wrong. The Tripo model itself had two extra fingers on the back of each hand (a thumb and six fingers). `tools/rig/extra_fingers.py` cut them off, closed and smoothed the back of the hand, and gave that area to the Hand bone (`IN=santa3_rig.glb python3 tools/rig/extra_fingers.py .14 1 40 .15 out.glb`, made for this model only). Bones, rest pose, map and everything else are unchanged: 5,699 -> 5,535 triangles. Vertex and face numbers are new, so everything that lists faces by number (assets/houses/hat.json) must be made again. Before and after: images/feedback/push/characters/santa3_hands.jpg
+Check every new Tripo model for this: count the fingers from above before rigging.
+The old man's ring finger and little finger were tied to the wrong bones, so they stood out of his fist. `python3 tools/rig/finger_weights.py in.glb out.glb` ties each finger to its own three bones (finds the fingertips by distance along the surface). Only weights changed, same vertices, same bones. Waitress, neighbor and elf were looked at: right number of fingers, closing properly.

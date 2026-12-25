@@ -18,6 +18,7 @@ import { sounds, SAYS } from './sound.js';
 import { grump, chair as hisChair, pile, signs, you, square, snake, bell, meek, safe, tins, feud } from './feud.js';
 import { yard, PIECES } from './yards.js';
 import { chair, cups, pathbulbs, ladder, bulbbox, sign, postbox, field, prints, slush } from './small.js';
+import { walkers, hopeful, vain, shy } from './residents.js';
 import { washing, swings, pool, oldTree, trampoline } from './play.js';
 const it = (id, name, tags, build, opt = {}) => ({ id, name, tags: ['yard', ...tags], build: (P, o) => build(P, { ...opt, ...o }) });
 const items = [
@@ -69,6 +70,10 @@ const items = [
     it('woodpile', 'Woodpile and axe', ['take', 'moves'], woodpile),
     it('barrow', 'Wheelbarrow', ['moves'], barrow),
     it('washing', 'Washing line, frozen', ['hangs', 'moves'], washing),
+    it('washing_walks', 'Washing line, its long johns walk when nobody looks', ['hangs', 'moves', 'reacts'], walkers),
+    it('swings_shy', 'Swing set with somebody on it', ['moves', 'by itself', 'reacts'], shy),
+    it('chair_hopeful', 'Folding chair that wants to be sat on', ['seat', 'reacts'], hopeful),
+    it('inflatable_vain', 'Inflatable Santa, gets up to be the bigger one', ['figure', 'reacts'], vain),
     it('washing_far', 'Washing line, far away', ['far'], washing, { far: 1 }),
     it('swings', 'Swing set', ['moves', 'by itself'], swings),
     it('swings_far', 'Swing set, far away', ['far'], swings, { far: 1 }),
