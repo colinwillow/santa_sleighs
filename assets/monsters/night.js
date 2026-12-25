@@ -33,9 +33,9 @@ export async function night(S, r, cam, H, q, gate) {
   return window.NIGHT = { waves, all, look, begin() { held = false; }, info: () => ({ i, end, awake: all.filter(e => !e.dead && e.h.info().state !== 'asleep').map(e => e.id), list: all.map(e => [e.id, e.dead ? 'dead' : e.h.info().state, +e.h.info().hp.toFixed(1)]) }),
     step(dt) { for (const e of all) { dt = e.h.step(dt); if (e.dead && e.t >= 0) { e.t += dt; if (e.t > .5) { e.t = -1; const p = e.h.foe.pos; if (e.drop) S.drop?.(e.drop, { x: p.x, z: p.z }, { x: P.pos.x - p.x, z: P.pos.z - p.z }); } }
         // far off and asleep, or long dead: not drawn
-        const D = Math.hypot(e.h.foe.pos.x - P.pos.x, e.h.foe.pos.z - P.pos.z); const sleeps = !e.dead && e.h.info().state === 'asleep', far = sleeps && (held || D > 11 || e.far === man) && !(held && e === boss); e.far.visible = far && !(D > 26 && e.h.foe.h < 1.2);
+        const D = Math.hypot(e.h.foe.pos.x - P.pos.x, e.h.foe.pos.z - P.pos.z); const sleeps = !e.dead && e.h.info().state === 'asleep', far = sleeps && (held || D > 7.5 || e.far === man) && !(held && e === boss); e.far.visible = far && !(D > 26 && e.h.foe.h < 1.2);
         // pieces stay as long as he can see them
-        if (e.dead && !e.gone && (e.old = (e.old || 0) + dt) > 12) { v.set(e.h.foe.pos.x, 1, e.h.foe.pos.z).project(cam); e.gone = D > 5 && (v.z > 1 || Math.abs(v.x) > 1.5); } const vis = !far && !e.gone; if (vis !== e.vis) e.h.A.root.visible = e.vis = vis; }
+        if (e.dead && !e.gone && (e.old = (e.old || 0) + dt) > 5) { v.set(e.h.foe.pos.x, 1, e.h.foe.pos.z).project(cam); e.gone = D > 14 || (D > 3 && (v.z > 1 || Math.abs(v.x) > 1.4)); } const vis = !far && !e.gone; if (vis !== e.vis) e.h.A.root.visible = e.vis = vis; }
       if (held) return dt; const w = waves[i]; if (!w) { quiet += dt; if (quiet > 2.6) lights(dt); return dt; }
       if (!w.on) { quiet += dt; if (quiet < w.wait) return dt; w.on = true; w.t = 0; for (const e of w.who) if (e.h.foe.thing) { e.h.foe.thing = false; S.foes.push(e.h.foe); } }
       w.t += dt; const woke = w.who.some(e => e.dead || e.h.info().state !== 'asleep'); if (w.t > w.call || (w.who.length > 1 && woke && w.t > 1)) for (const e of w.who) e.h.foe.call = true;
