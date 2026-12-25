@@ -63,3 +63,7 @@ One piece for the guns and for the throw: whoever aims says which way he looks (
 
 ## The wind-up of the throw (`milk.js` COCK)
 As in Cyanide (THROW.cock): the pin is out, then the throw's own clip is played to .33 s and held there while the thumb pulls; letting go plays it on from exactly there (the ball leaves at .53). A full pull leans him back `COCK.lean`. No fixed pose any more. While one hand throws, the hold of the other hand's weapon leaves his chest to the clip (`G.loose`). Sheet: `throw_windup.jpg`.
+
+## The arm that carries something (`hold.js` CLIP)
+Colin, Dec 25: "in the air he should be doing the motion, when he's running it should be doing the motion." A pose only counts while he stands still, aims, loads or strikes. As soon as he moves or is in the air, shoulder, elbow and hand belong to his clip, in and out of it in `CLIP.t` s; the thing goes along in his fist. Big guns: `CLIP.heavy` of the clip's way, a little behind it. Wrist at most 15 degrees. What he carries by one end goes out to the side when it would touch his leg, his belly or the snow (`keepOff`).
+Upper arm, radians from furthest forward to furthest back in a run: empty hands 1.94, cane 1.94, bell 1.94, cannon 1.94, tape 1.94, Gatling 1.33 (before: cane .06, Gatling about .6). Left arm 2.39. The elf: empty 1.88, cane 1.86, Gatling 1.01. Sheet: `carry_arm.jpg`.
