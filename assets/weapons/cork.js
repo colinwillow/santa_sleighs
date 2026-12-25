@@ -1,8 +1,9 @@
-// The chimney of a house with nobody to visit: narrower than Santa. He dives in head first, sticks at the belly, his legs run in the air, and it spits him out again, black with soot.
+// The chimney of a house with nobody to visit: narrower than Santa. He stands on it, and with the hand button he dives in head first, sticks at the belly, his legs run in the air, and it spits him out again, black with soot.
 // The legs are his own running clip; a hop (jump) gets him out sooner. Houses one can go into take him down instead (assets/home/inside.js).
 import * as T from 'three';
 import { soot } from '../home/soot.js';
-export const CORK = { dive: .3, stuck: 2.1, soon: .8, up: 8.2, over: 2.4, near: .75, pull: 1.9, dirty: 16, squeeze: .34, sit: .42 };
+import { use } from '../use.js';
+export const CORK = { dive: .3, stuck: 2.1, soon: .8, up: 8.2, over: 2.4, dirty: 16, squeeze: .34, sit: .42 };
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), c01 = x => Math.max(0, Math.min(1, x)), sm = (x, a, b) => { x = c01((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 export function cork(S, H, F, snd, LN) {
   const { P, M, B, I } = H, puffs = soot([.36, .34, .29], [.12, .115, .1]), spine = B.bones.mixamorig_Spine, hip = B.bones.mixamorig_Hips, from = V(), last = V(), a = V(), dirty = { value: 0 }; S.scene.add(puffs.mesh); B.root.updateMatrixWorld(true);
@@ -11,6 +12,10 @@ export function cork(S, H, F, snd, LN) {
   { const m = B.skin.material, f = m.fragmentShader, end = 'o=vec4(paper('; if (f.includes(end)) { m.uniforms.uSoot = dirty; m.fragmentShader = f.replace('void main(){', `uniform float uSoot; float sh1(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5); } float sn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(sh1(i),sh1(i+vec2(1,0)),f.x),mix(sh1(i+vec2(0,1)),sh1(i+vec2(1,1)),f.x),f.y); }\nvoid main(){`).replace(end, `if(uSoot>.01){ float k=sn(vU*26.)*.6+sn(vU*71.)*.4; c=mix(c,c*.42+vec3(.05,.047,.04),smoothstep(-.02,.02,uSoot*.60-k)*.92); }\n  ` + end); m.needsUpdate = true; } }
   function dive(c) { now = c; t = 0; from.copy(P.pos); P.vel.set(0, 0, 0); P.rollT = P.slideT = P.frollT = 0; P.flip = null; P.lean = P.bank = 0; I.jump = false; snd.go('snap', .4, .7); }
   function pop() { const c = now; now = null; spine.scale.setScalar(1); away = 1.4; out = V(last.x, 0, last.z); if (Math.hypot(last.x - c.x, last.z - c.z) > 3 || last.y < c.y0 - 2) out.set(c.x - Math.sign(c.x) * 1.7, 0, c.z + .8); LN.perch(); P.pos.y = P.y = c.y1 + .1; P.yv = 0; P.vel.set(0, CORK.up, 0); P.grounded = false; P.jumps = 2; P.air = .3; P.jumpT = 9; P.flip = { ax: 'x', th: Math.PI, w: 11, tgt: null }; dirty.value = 1; drip = 0; a.set(c.x, c.y1 + .15, c.z); puffs.puff(a, V(0, 1.9, 0), 1.25); F.spray(a.clone(), 16, [[.12, .115, .1], [.3, .28, .24]], .05, 3.2, V(0, 1, 0), 2.4); snd.go('pop', .8, .55); snd.go('slam', .4, 1.2); }
+  // he can stand on every chimney. In he goes only when he wants to: the hand button (assets/use.js), from the rim or from the roof beside it
+  const rim = new Map(); let seen = null, many = -1; function rims() { const L = LN.stacks; if (L.length === many && L[0] === seen) return; many = L.length; seen = L[0]; for (const [c, e] of rim) if (!L.includes(c)) { const i = S.solids.indexOf(e); if (i >= 0) S.solids.splice(i, 1); rim.delete(c); }
+    for (const c of L) { if (c.home || rim.has(c) || S.solids.some(e => Math.hypot(e.x - c.x, e.z - c.z) < .5 && Math.abs(e.y1 - c.y1) < .35)) continue; const e = { n: 'chimney', x: c.x, z: c.z, hx: c.r + .08, hz: c.r + .08, y0: c.y1 - .6, y1: c.y1 }; rim.set(c, e); S.solids.push(e); } }
+  let mean = null; use({ icon: 'chimney', r: 1.25, up: 1.9, at: () => { mean = null; let d = 1.4; for (const c of LN.stacks) { const l = Math.hypot(c.x - P.pos.x, c.z - P.pos.z); if (!c.home && l < d) { d = l; mean = c; } } return mean && [mean.x, mean.y1, mean.z]; }, when: () => !now && !away && !LN.busy, go: () => { if (mean) dive(mean); } });
   // while he is in there nobody moves him but the chimney
   const ask = M.ask; M.ask = (i, yaw) => { if (!now) return ask(i, yaw); if (I.jump && t > CORK.soon) t = Math.max(t, CORK.stuck - .12); I.jump = I.slide = false; I.roll = null; ask({ x: 0, y: -1 }, yaw); };
   const move = M.move; M.move = dt => { away = Math.max(0, away - dt);
@@ -18,7 +23,7 @@ export function cork(S, H, F, snd, LN) {
     move(dt); if (P.grounded) { last.copy(P.pos); out = null; }
     // out again he comes down where he came from, unless a thumb takes him elsewhere
     if (out && Math.hypot(I.x, I.y) < .2) { const k = 1 - Math.exp(-8 * dt); P.vel.x += ((out.x - P.pos.x) * 2 - P.vel.x) * k; P.vel.z += ((out.z - P.pos.z) * 2 - P.vel.z) * k; }
-    if (away || P.grounded || LN.busy) return; for (const c of LN.stacks) { if (c.home) continue; const x = c.x - P.pos.x, z = c.z - P.pos.z, d = Math.hypot(x, z); if (P.pos.y < c.y1 - .1 || d > CORK.pull || P.pos.y > c.y1 + 3) continue; if (d < CORK.near && P.vel.y <= 0 && P.pos.y < c.y1 + 1) { dive(c); return; } if (P.vel.y < 4) { const l = Math.min(1, 7 / (d * 7 || 1)) * 7, k = 1 - Math.exp(-14 * dt); P.vel.x += (x * l - P.vel.x) * k; P.vel.z += (z * l - P.vel.z) * k; } } };
+rims(); };
   const pose = M.pose; M.pose = dt => { if (!now) return pose(dt); const v = 5.2 * (1 - .75 * sm(t, 1.0, 1.1) * (1 - sm(t, 1.3, 1.4))) + (t > 1.4 ? 2 : 0); P.vel.set(Math.sin(P.yaw) * v, 0, Math.cos(P.yaw) * v); P.grounded = true; pose(dt); P.grounded = false; P.vel.set(0, 0, 0); const k = sm(t, 0, CORK.dive), m = B.model; m.rotation.set(Math.PI * k, 0, 0); q.copy(pv).applyEuler(m.rotation); m.position.copy(pv).sub(q); spine.scale.setScalar(1 - (1 - CORK.squeeze) * sm(t, CORK.dive * .55, CORK.dive)); B.root.updateMatrixWorld(true); };
   function step(dt) { puffs.step(dt); if (now || dirty.value <= 0) return; dirty.value = Math.max(0, dirty.value - dt / CORK.dirty); drip -= dt; if (drip < 0 && dirty.value > .35) { drip = .09 / dirty.value; F.spray(V(P.pos.x, P.y + .7 + Math.random() * .7, P.pos.z), 1, [[.12, .115, .1]], .026, .7, V(0, -.2, 0), .3); } }
   return { step, get on() { return !!now; }, get t() { return t; }, dirty };
