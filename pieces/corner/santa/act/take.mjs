@@ -3,7 +3,7 @@
 import { createRequire } from 'module'; import http from 'http'; import { readFile, writeFile } from 'fs/promises'; import { join, dirname, extname } from 'path'; import { fileURLToPath } from 'url';
 const pw = createRequire(import.meta.url)('playwright'), ME = dirname(fileURLToPath(import.meta.url)), ROOT = join(ME, '../../../..'), M = { '.html': 'text/html', '.js': 'text/javascript' };
 const s = http.createServer(async (q, r) => { try { const f = new URL(q.url, 'http://x').pathname, b = await readFile(join(ROOT, f)); r.writeHead(200, { 'content-type': M[extname(f)] || 'application/octet-stream' }); r.end(b); } catch { r.writeHead(404); r.end(); } }); await new Promise(k => s.listen(0, '127.0.0.1', k));
-const b = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage(); p.on('pageerror', e => console.log('PAGE', e.message)); await p.goto(`http://127.0.0.1:${s.address().port}/street.html?shot=1&santa=1&mail=0`); await p.waitForFunction(() => window.READY, null, { timeout: 60000 });
+const b = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage(); p.on('pageerror', e => console.log('PAGE', e.message)); await p.goto(`http://127.0.0.1:${s.address().port}/street.html?shot=1&santa=${process.env.WHO || 2}&mail=0`); await p.waitForFunction(() => window.READY, null, { timeout: 60000 });
 const K = { len: 4.1, fps: 30, keys: [
   { t: 0 },
   { t: .6, wrist: [-.13, .86, .33], fing: [.1, .02, 1], palm: [1, .35, 0], pinch: 0 },
@@ -18,6 +18,8 @@ const K = { len: 4.1, fps: 30, keys: [
   { t: 4.1 }],
   // head and neck, + = down, in turns of 1; look: towards the letter
   head: [[0, 0], [.5, .22], [.8, .20], [1.3, .16], [2.0, .16], [2.4, .20], [3.0, .20], [3.5, .05], [4.1, 0]] };
+// WHO=3: the round one: everything further out from his belly, the pocket behind the bottles
+if (process.env.WHO === '3') { const W = [, [-.16, .98, .46], [-.16, .99, .45], [-.20, 1.16, .50], [-.20, 1.17, .50], [-.18, 1.16, .49], [-.18, 1.16, .49], [-.42, 1.02, .30], [-.50, .90, .0], [-.50, .88, -.01]]; W.forEach((w, i) => { if (w) K.keys[i].wrist = w; }); }
 const out = await p.evaluate(async K => {
   const T = await import('three'), B = CORNER.H.B, V = a => new T.Vector3(...a), Q = () => new T.Quaternion(), bone = n => B.bones['mixamorig_' + n], wq = o => o.getWorldQuaternion(Q()), wp = o => o.getWorldPosition(new T.Vector3()), sm = x => x * x * (3 - 2 * x);
   B.root.position.set(0, 0, 0); B.root.rotation.set(0, 0, 0); B.model.position.set(0, 0, 0); B.model.rotation.set(0, 0, 0); const mix = new T.AnimationMixer(B.model), a = mix.clipAction(B.clips.find(c => c.name === 'calm').clone()); a.play(); a.time = 0; mix.update(0); B.root.updateMatrixWorld(true);
@@ -38,4 +40,4 @@ const out = await p.evaluate(async K => {
   for (const n in tr) { const v = tr[n]; for (let i = 4; i < v.length; i += 4) if (v[i] * v[i - 4] + v[i + 1] * v[i - 3] + v[i + 2] * v[i - 2] + v[i + 3] * v[i - 1] < 0) for (let j = 0; j < 4; j++) v[i + j] *= -1; tr[n] = v.map(x => +x.toFixed(4)); }
   return { info: { rest: w0.toArray(), out_of_reach: far, twist: tw.filter((_, i) => i % 5 === 0) }, clip: { fps: K.fps, frames: N + 1, hips: hp.map(x => +x.toFixed(4)), tr } };
 }, K);
-console.log(JSON.stringify(out.info), Object.keys(out.clip.tr).length, 'bones', out.clip.frames, 'frames'); await writeFile(join(ME, 'take.json'), JSON.stringify(out.clip)); await b.close(); s.close();
+console.log(JSON.stringify(out.info), Object.keys(out.clip.tr).length, 'bones', out.clip.frames, 'frames'); await writeFile(join(ME, process.env.WHO === '3' ? 'three' : '', 'take.json'), JSON.stringify(out.clip)); await b.close(); s.close();

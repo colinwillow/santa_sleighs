@@ -8,11 +8,14 @@ import { FIX } from './drunk.js';
 // gait: metres a step cycle, under: when the left foot passes under him, go: the same for the drunk clips (v = metres a second at normal pace), run: from which speeds he runs, both printed by clips.py
 // long: his jog clip takes the longest steps, so he keeps it up to full speed
 export const WHO = { santa: { file: './santa2.glb', map: './santa2.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .016, beard: [.40, .17], tip: [0, -.30, .26], gait: { walk: 1.05, jog: 2.7, legs_f: 2.07 }, under: { walk: .69, jog: .447 }, long: 1, go: { dwalk: { v: .67, max: 2.1, left: .456 }, drun: { v: 2.84, max: 2.1, left: .264 }, run: [1.05, 1.4] }, sit: '' },
+  // the round one with cigar and two bottles (three.py); own: the folder in sit/, act/ and milk/ with what was made for his body
+  three: { file: './santa3.glb', map: './santa3.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .016, beard: [.40, .21], tip: [0, -.35, .37], gait: { walk: 1.05, jog: 2.7, legs_f: 2.07 }, under: { walk: .69, jog: .447 }, long: 1, go: { dwalk: { v: .67, max: 2.1, left: .456 }, drun: { v: 2.84, max: 2.1, left: .264 }, run: [1.05, 1.4] }, sit: 'three/', own: 'three/' },
   mailman: { file: '../mailman/mailman.glb', map: '../mailman/mailman.webp', hat: [], ink: .015 },
   neighbour: { file: '../people/neighbour.glb', map: '../people/neighbour.webp', hat: [], ink: .015 },
   oldman: { file: '../people/oldman.glb', map: '../people/oldman.webp', hat: [], ink: .015 },
   old: { file: './santa.glb', arms: './santa_arms.glb', map: './santa.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .016, beard: [.54, .22], sit: 'old/' } };
-const ASK = typeof location !== 'undefined' && new URLSearchParams(location.search).getAll('santa').includes('old') ? 'old' : 'santa';
+// ?santa=2, 3 or old
+const ASK = { 2: 'santa', 3: 'three', old: 'old' }[typeof location !== 'undefined' && new URLSearchParams(location.search).getAll('santa').find(k => /^(2|3|old)$/.test(k))] || 'santa';
 const SK = `uniform vec3 uBeard;
 #include <skinning_pars_vertex>\n`, POS = `vec3 transformed=position, objectNormal=normal;
 #include <skinbase_vertex>
