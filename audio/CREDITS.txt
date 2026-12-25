@@ -201,6 +201,10 @@ THINGS IN THE STREET AND THE HOUSE (audio/st_*.mp3, audio/hm_*.mp3; cut and laye
 - "Bicycle sounds": spokes (cart), rotating bell (bicycle, alarm, telephone): https://opengameart.org/content/bicycle-sounds
 - "202 more sound effects" (recorded at home): plastic bags, coins, paper, gulps, kitchen: https://opengameart.org/content/202-more-sound-effects
 - "Walking on snow sound" and "Ice breaking/shattering" (crystalgames.space): the roof's snow, ice: https://opengameart.org/content/walking-on-snow-sound , https://opengameart.org/content/ice-breakingshattering
+- the record player and the television (cut by tools/sfx_home.py, all CC0 on Freesound):
+  hm_needle: "Record Player Needle is dropped & Vinyl crackling" by Breviceps, https://freesound.org/s/556722/
+  hm_music_loop: "78 rpm.aif" by Walter_Odington: "In the Gloaming" (Annie Fortescue Harrison, 1877) on a late 19th century 78 player, by the uploader's word out of copyright, https://freesound.org/s/18627/
+  hm_static_loop: "Estatica Televisor" by SmirnoffLulo, a real television recorded with a phone, https://freesound.org/s/585861/
 - plus br_snow_1, br_snowwet_* (snow sliding: 18 of these steps laid over each other, slowed) and rs_pop (the hydrant's cork), credited above
 
 MONSTERS, SANTA'S STEPS, LETTER, PLOUGH (audio/ms_*.mp3, sa_*.mp3, pl_*.mp3; cut by tools/sfx_assets.py) -- recorded CC0 only, from the packs named above and:
