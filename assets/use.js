@@ -3,7 +3,7 @@
 //   const u = use({ at, r: 1.3, icon: 'door', hold: .35, edge: A.parts.door, when: () => shut, go: H => A.act('open') });     u.off() = gone for good
 //     at     where it is in the world: a Vector3, [x, y, z], an Object3D, or a function that gives one of these (null = not now)
 //     r      how near he has to be, on the ground (1.3 m); up: how far above or below him it may be (1.6 m)
-//     icon   a shape from ICON (assets/glass.js and below): hand door chimney enter leave turn cookie talk read wear gift milk kick; a function may choose
+//     icon   a shape from ICON (assets/glass.js and below): hand door chimney enter leave sleigh turn cookie talk read wear sit gift milk kick; a function may choose
 //     hold   seconds until it happens (.35, as in Cyanide)
 //     when   may it be used now? Say no while it is busy; the button goes away
 //     edge   what gets the fine light edge: an Object3D, a part, or a list of them (a function may choose). Only small things and the piece one really takes hold of, not a whole house
@@ -11,6 +11,7 @@
 //     run    instead of go, for cranks: run(dt, H) every frame for as long as the thumb stays down (after the ring is full), end(H) when it lets go
 //     stand  [x, z, yaw] in the world, or a function: while the ring fills he steps to that spot and turns that way, so that his hands reach it
 //     seated true = he may be sitting or riding (getting out). Everything else is only offered while he stands on his feet
+//     of     the asset (kit.js) it belongs to: while that is hidden or gone from the scene, so is the button; when the town throws the asset away (its geometry is disposed), it goes too. r may be a function too
 //     back   true = also when it is behind him
 // The nearest one in front of him counts, and it stays the one until another is clearly nearer (numbers: Cyanide's 15z_onebutton.js). A short tap goes on to the next one in reach. A thumb that slides off the button becomes the right stick, so it never takes the stick away.
 import * as T from 'three';
@@ -27,6 +28,10 @@ const NEW = {
   // a car from the side, arrow in, arrow out
   enter: f('M2 26 V21.500 Q2 19.500 5 19 L8 14.500 Q9 13 11 13 H20 Q22 13 23.300 14.500 L26 18.500 Q30 19 30 22 V26 H27 a3.600 3.600 0 0 0 -7.200 0 H12.200 a3.600 3.600 0 0 0 -7.200 0 Z M10.500 18.500 H15 V15.300 H12 Z M17 18.500 H23 L21 15.300 H17 Z M6.200 26.500 a2.400 2.400 0 1 0 4.800 0 a2.400 2.400 0 1 0 -4.800 0 Z M21 26.500 a2.400 2.400 0 1 0 4.800 0 a2.400 2.400 0 1 0 -4.800 0 Z M14.300 1 H17.700 V5 H21 L16 11 L11 5 H14.300 Z'),
   leave: f('M2 26 V21.500 Q2 19.500 5 19 L8 14.500 Q9 13 11 13 H20 Q22 13 23.300 14.500 L26 18.500 Q30 19 30 22 V26 H27 a3.600 3.600 0 0 0 -7.200 0 H12.200 a3.600 3.600 0 0 0 -7.200 0 Z M10.500 18.500 H15 V15.300 H12 Z M17 18.500 H23 L21 15.300 H17 Z M6.200 26.500 a2.400 2.400 0 1 0 4.800 0 a2.400 2.400 0 1 0 -4.800 0 Z M21 26.500 a2.400 2.400 0 1 0 4.800 0 a2.400 2.400 0 1 0 -4.800 0 Z M14.300 11 H17.700 V7 H21 L16 1 L11 7 H14.300 Z'),
+  // a sleigh from the side, arrow in
+  sleigh: f('M3 12.500 Q3 10.500 5 10.500 H8 V16.500 H21 Q25 16.500 26 12.500 L27 10 H29.500 L28.300 17 Q27 23 21 23 H9 Q3 23 3 17 Z M12.300 1 H15.700 V6.500 H19 L14 13.500 L9 6.500 H12.300 Z')+s('M3 28 H25 Q29.500 28 29.500 24 M10 23.500 V28 M21 23.500 V28', 2.2),
+  // a stool
+  sit: f('M6 7 Q6 4 9 4 H23 Q26 4 26 7 V10.500 Q26 12.500 24 12.500 H8 Q6 12.500 6 10.500 Z M14 13.500 H18 V25 H14 Z M7 26 H25 V29.500 H7 Z M9 18 H23 V20.500 H9 Z'),
   // a crank: hub, arm, handle, and the way round
   turn: s('M12 19 L21.500 9.500', 4) + f('M7 19 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M10.200 19 a1.800 1.800 0 1 0 3.600 0 a1.800 1.800 0 1 0 -3.600 0 Z M18 6.500 L21 3.500 L28 10.500 L25 13.500 Z') + s('M25.500 18.500 Q24.500 29.500 13.500 29.800') + f('M15 25.800 V32 L9 29.500 Z'),
   // one bite is missing
@@ -49,8 +54,9 @@ let waits = false; function start() { if (H || waits) return; const C = window.C
   H = C.H; const step = H.step; H.step = function (dt, ...a) { const r = step.call(this, dt, ...a); tick(dt, a[0]); return r; }; }
 
 const where = E => { let q = E.at; if (typeof q === 'function') q = q(H); if (!q) return null; if (q.isObject3D) return w.setFromMatrixPosition(q.matrixWorld); return Array.isArray(q) ? w.set(...q) : w.copy(q); };
-function far(E) { const P = H.P; if (!E.seated && (P.still || P.grounded === false)) return null; if (E.when && !E.when(H)) return null; const q = where(E); if (!q || Math.abs(q.y - P.pos.y) > E.up && Math.abs(q.y - P.pos.y - 1) > E.up) return null;
-  const dx = q.x - P.pos.x, dz = q.z - P.pos.z, d = Math.hypot(dx, dz), front = d > .3 && !E.back && !E.seated ? (dx * Math.sin(P.yaw) + dz * Math.cos(P.yaw)) / d : 1; if (d > E.r + (E === cur ? .15 : 0)) return null; if (front < (E === cur ? -.5 : -.2) && d > .45) return null; return d + .5 * (1 - front); }
+const there = A => { let o = A.root; for (; o; o = o.parent) { if (!o.visible) return false; if (o.isScene) return true; } return false; };
+function far(E) { const P = H.P; if (E.of) { if (!there(E.of)) return null; if (!E.tied) { E.tied = true; let g = null; E.of.root.traverse(m => { if (!g && m.isMesh && !m.userData.edge) g = m.geometry; }); g?.addEventListener('dispose', E.off); } } const reach = typeof E.r === 'function' ? E.r(H) : E.r; if (!E.seated && (P.still || P.grounded === false)) return null; if (E.when && !E.when(H)) return null; const q = where(E); if (!q || Math.abs(q.y - P.pos.y) > E.up && Math.abs(q.y - P.pos.y - 1) > E.up) return null;
+  const dx = q.x - P.pos.x, dz = q.z - P.pos.z, d = Math.hypot(dx, dz), front = d > .3 && !E.back && !E.seated ? (dx * Math.sin(P.yaw) + dz * Math.cos(P.yaw)) / d : 1; if (d > reach + (E === cur ? .15 : 0)) return null; if (front < (E === cur ? -.5 : -.2) && d > .45) return null; return d + .5 * (1 - front); }
 let chosen = null; // by a short tap: it stays the one for as long as it is in reach
 function pick() { if (chosen) { if (far(chosen) !== null) return chosen; chosen = null; } let b = null, bd = 1e9, cd = null; for (const E of all) { const d = far(E); if (d === null) continue; if (E === cur) cd = d; if (d < bd) { bd = d; b = E; } } return cd !== null && (held > 0 || cd - USE.keep <= bd) ? cur : b; }
 
@@ -97,3 +103,7 @@ function shell(root) { const old = shells.get(root), now = age(root); if (old &&
   shells.set(root, out); return out; }
 function edge(E) { let q = E?.edge; if (typeof q === 'function') q = q(H); want = q ? 1 : 0; if (!q) return; for (const m of lit) m.visible = false; lit = (Array.isArray(q) ? q : [q]).filter(Boolean).flatMap(shell); wide = look = 0; for (const m of lit) m.visible = true; }
 function edgeStep(dt, k) { if (want && cur && (look += dt) > .3) { look = 0; const w = wide; edge(cur); wide = w; } if (!lit.length) return; wide += ((want ? 1 + k * .7 : 0) - wide) * (1 - Math.exp(-14 * dt)); if (!want && wide < .06) { for (const m of lit) m.visible = false; lit = []; return; } const x = USE.edge * wide * 2; EM.uniforms.w.value.set(x / innerWidth, x / innerHeight); }
+
+// the small piece of an asset that lies at this place in the world (for the light edge, where nobody has said which piece is meant); null = nothing small enough
+const bx = new T.Box3(), b1 = new T.Box3(), mid = new T.Vector3(), dim = new T.Vector3();
+export function pieceAt(A, at, near = .5) { let best = null, bd = near; for (const n in A.parts) { const g = A.parts[n]; if (!g?.visible) continue; bx.makeEmpty(); for (const m of g.children) if (m.isMesh && m.visible && !m.userData.edge && !m.userData.packed && m.geometry.attributes.position?.count) { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); bx.union(b1.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld)); } if (bx.isEmpty() || bx.getSize(dim).length() > 1.7) continue; const d = bx.getCenter(mid).distanceTo(at) + dim.length() * .1; if (d < bd) { bd = d; best = g; } } return best; }

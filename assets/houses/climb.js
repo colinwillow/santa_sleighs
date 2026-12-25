@@ -1,8 +1,9 @@
-// The ladder that leans at the last house of the round: push against it and he goes up, pull back and he comes down, jump and he lets go. deliver.js asks for it.
+// The ladder that leans at the last house of the round: the hand button (use.js) at its foot and he goes up, pull back and he comes down, jump and he lets go. deliver.js asks for it.
 // const L = await climb(S, H, limbs, { foot, top, land }): three points of the world: where it stands, where it touches the eave, where he steps off on the roof.
 import * as T from 'three';
 import { make, place } from '../kit.js';
 import { say, addSounds } from '../sound.js';
+import { use } from '../use.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), sm = (x, a = 0, b = 1) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 // metres a second up; how near he must be; how far his body stays off the rungs; the way from rung to rung; the last step over the eave, in seconds
 const CLIMB = { up: 1.55, near: .8, off: .36, rung: .3, over: .55 };
@@ -13,8 +14,9 @@ export async function climb(S, H, L, { foot, top, land }) {
   let on = null, wx = 0, wz = 0, last = 0; const p = V(), h = V(), body = s => p.copy(foot).addScaledVector(dir, s).addScaledVector(out, CLIMB.off);
   // the thumbs, as a direction in the world
   const ask = M.ask, still = { x: 0, y: 0 }; M.ask = (I, y) => { const c = Math.cos(y), s = Math.sin(y); wx = I.x * c + I.y * s; wz = -I.x * s + I.y * c; const push = -(wx * out.x + wz * out.z);
-    if (!on && P.grounded && push > .35 && Math.hypot(P.pos.x - foot.x - out.x * .4, P.pos.z - foot.z - out.z * .4) < CLIMB.near && P.pos.y < foot.y + .8 && P.rollT <= 0 && P.slideT <= 0) { on = { s: Math.max(0, P.pos.y - foot.y), from: P.pos.clone(), t: 0, over: 0 }; P.flip = null; A.act('rock', 1); say(A.root, 'cl_rattle', .4, 1.2); }
     if (!on) return ask(I, y); if (I.jump && !on.over) { I.jump = false; on = null; P.grounded = false; P.air = .2; P.vel.set(out.x * 2.2, 2, out.z * 2.2); return ask(I, y); } I.jump = I.slide = false; I.roll = null; on.go = push < -.35 ? -1 : 1; ask(still, y); };
+  // only when he means it: whoever is pushed against it in a fight stays on the ground
+  use({ at: V(foot.x + out.x * .15, foot.y + .8, foot.z + out.z * .15), r: CLIMB.near + .45, icon: 'hand', edge: () => A.root, when: () => !on && P.grounded && P.pos.y < foot.y + .8 && P.rollT <= 0 && P.slideT <= 0, go: () => { on = { s: Math.max(0, P.pos.y - foot.y), from: P.pos.clone(), t: 0, over: 0 }; P.flip = null; A.act('rock', 1); say(A.root, 'cl_rattle', .4, 1.2); } });
   // on the ladder the ground has no say
   const move = M.move; M.move = dt => { if (!on) return move(dt); on.t += dt; const e = long - .95;
     if (on.over) { on.over += dt / CLIMB.over; const k = Math.min(1, on.over); p.lerpVectors(on.from, land, sm(k)); p.y = on.from.y + (land.y - on.from.y) * sm(k, 0, .7) + .12 * Math.sin(k * Math.PI); if (k >= 1) on.done = 1; }

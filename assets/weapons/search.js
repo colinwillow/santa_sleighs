@@ -1,12 +1,13 @@
 // Things in the street with something in them. What is inside is the same every time at the same place, so that players can tell each other.
 // Nothing is written: when he is near the lid lifts a little, warm light comes through the crack and a bell rings inside. What rocks by itself and has eyes bites.
-// He looks in when he walks against it, or by a tap on it (E): both arms in, a tug, and out it comes with a pop.
+// He looks in with the hand button (assets/use.js): both arms in, a tug, and out it comes with a pop.
 import * as T from 'three';
 import { make, place } from '../kit.js';
 import { bakeShadow } from '../../pieces/corner/look.js';
 import { shine } from './loot.js';
 import { act } from '../../pieces/corner/santa/act/act.js';
 import { reach } from '../../pieces/corner/santa/reach/reach.js';
+import { use } from '../use.js';
 // at: x, z, turn. mouth: where the thing comes out (its own axes). gap: how far the lid lifts as a hint (0..1 of `open`). lid: the action that opens it. gives: a weapon, cookie, bite, duck, or breath (somebody at the other end, who hangs up); with own moves a list is given one after the other. cough: spits first. own: its own moves instead of his, late: seconds until what it gives comes out, shy: how far he jumps back from it, call: how it draws attention
 export const SPOTS = {
   street: [
@@ -33,11 +34,11 @@ export const KINDS = {
   fridge: { mouth: [0, .9, .3], wide: .6, lid: 'open', gap: .12, gives: ['milk'] },
 };
 const ALIAS = { dumpster_shut: 'dumpster', dumpster_green: 'dumpster', bin_open: 'bin', bin_light: 'bin', fridge_teal: 'fridge' }, kindOf = A => { const n = A.item?.id?.split('/').pop(); return KINDS[n] ? n : ALIAS[n] || (A.state?.trunk && A.state.doorFL ? 'car' : null); };
-// near, reach: metres to its edge. push: seconds he has to walk against it. in: seconds until his arm is in, dig: how long he rummages, lid: how fast it opens, hands: so long after the find the stick has him back. boot: how far before it he stands to kick it. view: where the camera glides meanwhile, turned from straight behind him, face: the side he looks to. again: seconds until what bites bites again
-export const LOOK_IN = { far: 5.2, round: 2.4, fight: .9, gone: 34, near: 4.2, reach: .75, push: .22, in: .62, dig: .34, lid: .3, hands: .3, boot: .75, again: 2.5, bell: [1.6, 2.8], back: 7, view: { turns: [1.1, -1.1, .85, -.85, .65, -.65], face: -1, look: 1.12, high: 1.5, back: 3.5, in: .5, home: .6, out: .26 } };
+// near, reach: metres to its edge. in: seconds until his arm is in, dig: how long he rummages, lid: how fast it opens, hands: so long after the find the stick has him back. boot: how far before it he stands to kick it. view: where the camera glides meanwhile, turned from straight behind him, face: the side he looks to. again: seconds until what bites bites again
+export const LOOK_IN = { far: 5.2, round: 2.4, fight: .9, gone: 34, near: 4.2, reach: 1.2, in: .62, dig: .34, lid: .3, hands: .3, boot: .75, again: 2.5, bell: [1.6, 2.8], back: 7, view: { turns: [1.1, -1.1, .85, -.85, .65, -.65], face: -1, look: 1.12, high: 1.5, back: 3.5, in: .5, home: .6, out: .26 } };
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rnd = (a, b) => a + Math.random() * (b - a), turn = a => Math.atan2(Math.sin(a), Math.cos(a)), K = LOOK_IN;
 export async function search(S, r, H, F, snd, { free, give, list, live }) {
-  const { P, I, C } = H, all = [], a = V(), b = V(), ray = new T.Raycaster(), R = await reach(H), KICK = await act(H.M, 'kick'), disc = new T.CircleGeometry(1, 24), eye = new T.CircleGeometry(.03, 10).scale(1, .8, 1); let now = null, t = 0, push = 0, sum = 0;
+  const { P, I, C } = H, all = [], a = V(), b = V(), R = await reach(H), KICK = await act(H.M, 'kick'), disc = new T.CircleGeometry(1, 24), eye = new T.CircleGeometry(.03, 10).scale(1, .8, 1); let now = null, t = 0;
   const glow = () => { const o = new T.Mesh(disc, shine('float f=max(0.,1.-d); f=f*f*(3.-2.*f); gl_FragColor=vec4(vec3(1.,.66,.26)*f*k,1.);')); o.userData.noShadow = 1; o.renderOrder = 3; o.visible = false; return o; };
   // some have no size of their own: measured, unturned
   const measure = A => { const o = A.root, q = o.quaternion.clone(); o.quaternion.identity(); o.updateMatrixWorld(true); const z = new T.Box3().setFromObject(o).getSize(V()).toArray(); o.quaternion.copy(q); o.updateMatrixWorld(true); return z.map(x => Math.min(x, 2.4)); };
@@ -60,12 +61,14 @@ export async function search(S, r, H, F, snd, { free, give, list, live }) {
   // where he stands for it: in front of its opening, or, where one can reach in from everywhere (any), in front of the edge that is nearest
   function face1(e, room) { const o = e.A.root, n = e.front.clone(), kind = e.m.y - P.pos.y > .95 ? 'high' : 'low'; a.copy(P.pos).applyMatrix4(e.inv); if (e.s.any) { const x = Math.abs(a.x) - e.hx, z = Math.abs(a.z) - e.hz; b.copy(a); a.set(x > z ? Math.sign(a.x) : 0, 0, x > z ? 0 : Math.sign(a.z)); const l = V(x > z ? a.x * e.hx : Math.max(.45 - e.hx, Math.min(e.hx - .45, b.x)), 0, x > z ? Math.max(.45 - e.hz, Math.min(e.hz - .45, b.z)) : a.z * e.hz); if (e.hx < .5) l.x = x > z ? l.x : 0; if (e.hz < .5) l.z = x > z ? 0 : l.z; const to = l.applyMatrix4(o.matrixWorld); n.copy(a).transformDirection(o.matrixWorld); return { n, to: to.addScaledVector(n, R.stand(kind)).setY(P.pos.y) }; }
     b.copy(P.pos).sub(e.m).setY(0); if (b.dot(n) < 0) return null; const f = a.copy(n).transformDirection(e.inv), edge = Math.abs(f.x) * e.hx + Math.abs(f.z) * e.hz, mid = b.copy(o.position).sub(e.m).setY(0).dot(n); return { n, to: e.m.clone().addScaledVector(n, mid + edge + (room || R.stand(kind))).setY(P.pos.y) }; }
-  let down = null, skip = false;
-  addEventListener('pointerdown', e => { down = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp }; }, true);
-  addEventListener('pointerup', e => { if (!down || down.id !== e.pointerId || e.timeStamp - down.t > 260 || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 14) return; ray.setFromCamera(new T.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), F.cam); for (const x of all) if (ray.ray.distanceToPoint(b.copy(x.m).setY(x.m.y - .3)) < x.s.wide * .5 + .35 && start(x)) { skip = true; break; } }, true);
-  addEventListener('keydown', e => { if (e.code === 'KeyE' && !e.repeat) for (const x of all) if (start(x)) break; });
+  // a real blow opens it as well: the lid flies up and what is in it comes out by itself. Shots do not
+  const hitIt = A => { const e = all.find(e => e.A === A); if (!e || e.done || e.wait > 0 || now?.e === e) return; if (e.s.own) { for (const n of e.s.own) A.act(n, 1); e.wait = e.s.again || .9; if (e.s.gives) e.owes = e.s.late; return; } if (e.s.gives === 'bite') { lid(e, 0); e.wait = K.again; return; } if (e.s.lid) { lid(e, 1); if (e.s.lid !== 'cough') A.state[e.s.lid].k = Math.max(A.state[e.s.lid].k, .7); } out(e); e.done = true; };
+  { const shake = F.shake; F.shake = (A, bump, force, ...x) => { const v = shake(A, bump, force, ...x); if (force >= 2) hitIt(A); return v; }; }
+  // the hand button (assets/use.js): the one nearest to him that has something in it, at the spot of its edge where he stands
+  let mine = null; const spot = V(), nearest = () => { mine = null; for (const e of all) if (ready(e) && (!mine || e.D < mine.D)) mine = e; if (!mine) return null; spot.copy(P.pos).applyMatrix4(mine.inv); spot.x = Math.max(-mine.hx, Math.min(mine.hx, spot.x)); spot.z = Math.max(-mine.hz, Math.min(mine.hz, spot.z)); spot.y = 0; return spot.applyMatrix4(mine.A.root.matrixWorld); };
+  use({ at: nearest, r: K.reach, up: 2.2, icon: () => mine?.s.kick ? 'kick' : 'hand', edge: () => { const p = mine?.A.parts; return p && (p[mine.s.lid] || p.lid || p.flap || p.trunk || p.door || null); }, go: () => { if (mine) start(mine); } });
   // the stick: while it is still pushed from walking up it counts for nothing; let go and pushed again, he lets it be
-  let pushed = false; { const read = I.read; I.read = dt => { if (KICK.run(dt) && now?.kick) now.hit = true; read(dt); if (skip) I.jump = skip = false; if (now) { const l = Math.hypot(I.x, I.y); if (l < .3) now.let = true; pushed = l > .5 && !!now.let || I.jump; I.x = I.y = 0; I.jump = false; } }; }
+  let pushed = false; { const read = I.read; I.read = dt => { if (KICK.run(dt) && now?.kick) now.hit = true; read(dt); if (now) { const l = Math.hypot(I.x, I.y); if (l < .3) now.let = true; pushed = l > .5 && !!now.let || I.jump; I.x = I.y = 0; I.jump = false; } }; }
   { const hurt = S.hurt; if (hurt) S.hurt = (...x) => { if (now) quit(); hurt(...x); }; }
   // the camera glides round to his side and a little lower, so that one sees his face and what he has his arm in; to the side where nothing stands in the way
   let near = 0, eye0 = false, held = false; const side = V(), look = V(), q0 = new T.Quaternion(), m4 = new T.Matrix4(), UP = V(0, 1, 0), VIEW = LOOK_IN.view;
@@ -93,9 +96,6 @@ export async function search(S, r, H, F, snd, { free, give, list, live }) {
       if (close && now?.e !== e && (e.ring -= dt) < 0) { e.ring = rnd(...K.bell); if (bites) { e.A.hit?.('knock'); e.A.act?.('knock', 1); } else { snd.go('bell', .13 * (1 - e.D / (K.near + 1)) + .03, 2.1); e.A.act?.(e.s.call || 'knock', 1); } }
       if (e.owes > 0 && (e.owes -= dt) <= 0) out(e); if (e.hang > 0 && (e.hang -= dt) <= 0) { snd.go('hang', .8, 1.2); for (const n of e.s.own) e.A.act(n, 0); }
       if (!e.low && !e.key) e.A.step(dt, t); }
-    if (now) return scene(dt);
-    // walking against it is asking
-    sum = Math.hypot(I.x, I.y);
-    const e = all.reduce((m, x) => !m || x.D < m.D ? x : m, null); if (e && ready(e) && sum > .5 && e.D < .5) { b.copy(e.m).sub(P.pos).setY(0).normalize(); const y = P.yaw; push = Math.sin(y) * b.x + Math.cos(y) * b.z > .75 && Math.hypot(P.vel.x, P.vel.z) < 1.2 ? push + dt : 0; if (push > K.push) { push = 0; start(e); } } else push = 0; }
+    if (now) return scene(dt); }
   return { all, step, start, R, get on() { return !!now; } };
 }
