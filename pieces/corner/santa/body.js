@@ -16,7 +16,7 @@ export const WHO = { santa: { file: './santa2.glb', map: './santa2.webp', hat: [
   waitress: { file: '../people/waitress.glb', map: '../people/waitress.webp', hat: [], ink: .013 },
   elf: { file: '../people/elf.glb', map: '../people/elf.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .012, skull: .14 },
   // the elf with Santa's own moves, to play him: ?santa=elf. Short legs, short fast steps; sober; look: how high the camera looks at him
-  play: { file: '../people/elf_moves.glb', map: '../people/elf.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .012, skull: .14, gait: { walk: .52, jog: 1.45, legs_f: 1.4 }, under: { walk: .672, jog: .447 }, long: 1, sit: '', own: 'elf/', grip: [0, .075, -.045], letter: [-.06, .19, -.05], look: .85, elf: 1 },
+  play: { file: '../people/elf_moves.glb', map: '../people/elf.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .012, skull: .14, gait: { walk: .52, jog: 1.45, legs_f: 1.4 }, under: { walk: .672, jog: .447 }, long: 1, sit: 'elf/', own: 'elf/', grip: [0, .075, -.045], letter: [-.06, .19, -.05], look: .85, elf: 1 },
   oldman: { file: '../people/oldman.glb', map: '../people/oldman.webp', hat: [], ink: .015 },
   old: { file: './santa.glb', arms: './santa_arms.glb', map: './santa.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .016, beard: [.54, .22], sit: 'old/' } };
 // ?santa=2, 3, old or elf
@@ -39,7 +39,7 @@ void main(){
   for(int i=0;i<6;i++){ vec3 r=uP[i].xyz-vP; float d=length(r); float f=st(.05,dot(N,r/d))*(st(d,uP[i].w)*.5+st(d,uP[i].w*.8)*.5); c=max(c,mix(c,a*uC[i],f)); }
   vec3 Nv=mat3(viewMatrix)*N, Vv=mat3(viewMatrix)*V; float nv=max(dot(N,V),0.), px=nv/max(fwidth(nv),1e-4), wd=clamp(.020*projMatY*uPx.y*.5/vD,1.6*uPx.z,9.*uPx.z); c=mix(c,vec3(.29,.80,.73),clamp(wd-px+.5,0.,1.)*st(.70,1.-nv)*step(2.2,fwidth(nv)*projMatY*uPx.y*.5/vD)*st(.35,dot(Nv,normalize(vec3(-.86,.42,-.3)))));
   o=vec4(paper(fog(c,vD,0.)),1.); }`;
-const HV = SK + `uniform vec3 uPx; uniform float uInk; out float vD; void main(){ ${POS} vec4 q=viewMatrix*w; vec3 n=mat3(viewMatrix)*wn; vD=-q.z; float k=clamp(uInk*projectionMatrix[1][1]*uPx.y*.5/max(vD,.1),.8*uPx.z,4.4*uPx.z); vec4 p=projectionMatrix*q; p.xy+=normalize(n.xy+1e-5)*k/uPx.xy*2.*p.w; p.z+=.0004*p.w; gl_Position=p; }`;
+const HV = SK + `uniform vec3 uPx; uniform float uInk; out float vD; void main(){ ${POS} vec4 q=viewMatrix*w; vec3 n=mat3(viewMatrix)*wn; vD=-q.z; float k=clamp(uInk*projectionMatrix[1][1]*uPx.y*.5/max(vD,.1),.8*uPx.z,4.4*uPx.z); vec4 p=projectionMatrix*q; p.xy+=normalize(n.xy+1e-5)*k/uPx.xy*2.*p.w; p.z+=.0004*p.w*max(1.,projectionMatrix[3][2]*projectionMatrix[2][3]*6.25); gl_Position=p; }`;
 // What stands between him and the camera turns into a screen of dots where he is: first mark the holes, then empty them, then he is drawn as usual. Things closer than NEAR to him (snow round his boots) stay whole.
 const GV = far => SK + `uniform vec3 uPx; uniform float uInk; void main(){ ${POS} vec4 q=viewMatrix*w; vec3 n=mat3(viewMatrix)*wn; float k=clamp(uInk*projectionMatrix[1][1]*uPx.y*.5/max(-q.z,.1),.8*uPx.z,4.4*uPx.z); ${far ? '' : 'q.xyz*=1.-min(.6,.35/length(q.xyz));'} vec4 p=projectionMatrix*q; p.xy+=normalize(n.xy+1e-5)*k/uPx.xy*2.*p.w; ${far ? 'p.z=p.w;' : ''} gl_Position=p; }`;
 const GF = COMMON + `uniform float uGhost; out vec4 o; void main(){ vec2 p=gl_FragCoord.xy/(6.5*uPx.z); p=mat2(.707,-.707,.707,.707)*p; if(length(fract(p)-.5)<mix(.72,.27,uGhost)) discard; o=vec4(0.); }`, NF = `out vec4 o; void main(){ o=vec4(0.); }`;

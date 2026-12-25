@@ -28,6 +28,8 @@ export function elfish(S, B, M) {
     let s = 0; for (const n in A) { w[n] = Math.max(0, Math.min(1, w[n] + (n === now ? dt / FADE : -dt / (free ? FADE : .16)))); if (w[n] > 0) A[n].time = (A[n].time + dt) % len(n); s += w[n]; }
     // the mixer shares by weight: all of his own together get e, the rest is what he does anyway
     const e = Math.min(1, s), k = e * e * (3 - 2 * e), all = k > .998 ? 500 : k / (1 - k); for (const n in A) A[n].setEffectiveWeight(s > 0 ? all * w[n] / s : 0); }
+  // he sits down (sit/sit.js): none of this then
+  M.quiet = () => { if (!now && !still) return; now = null; still = 0; for (const n in A) { w[n] = 0; A[n].setEffectiveWeight(0); } };
   const pose = M.pose; M.pose = dt => { if (!arm && window.ARM?.F) listen(window.ARM); fidget(dt); const on = held(), v = slip.length(), l0 = P.lean, b0 = P.bank, y0 = P.yaw, ok = P.grounded && !P.over;
     const goal = !ok ? 0 : v > .25 ? PUSH * Math.min(1, v / 1.1) : on ? -(HOLD[on] || 0) : 0; lean += (goal - lean) * (1 - Math.exp(-9 * dt)); jolt *= Math.exp(-6 * dt); dizzy += dt;
     if (spin) { spin.t += dt; if (spin.t >= spin.len || !P.grounded || P.rollT > 0 || P.slideT > 0) { spin = null; dizzy = 0; } }

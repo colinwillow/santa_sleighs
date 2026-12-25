@@ -19,7 +19,7 @@ function collect(A) {
   // which window it belongs to; the door and what hangs round it comes first; all the rest runs along the house
   const when = p => { let best = 1, own = 0; for (const w of panes) { q.copy(p).sub(w.c); const x = q.x * w.co - q.z * w.si, z = q.x * w.si + q.z * w.co; const far = z > .3 ? 9 : Math.max(Math.abs(x) / w.w, Math.abs(q.y) / w.h, -z / w.d); if (far < best) { best = far; own = w.t; } } if (own) return own; if (Math.hypot(p.x - door.x, p.z - door.z) < 1.5 && Math.abs(p.y - door.y - 1.2) < 1.7) return .12; return end + .2 + Math.round(clamp((p.x - x0) / (x1 - x0)) * 9) / 9 * 1.1; };
   const groups = new Map(), put = (t, k, x) => { const g = groups.get(t) || groups.set(t, { t, on: true, m: new Map() }).get(t); (g.m.get(k) || g.m.set(k, []).get(k)).push(x); };
-  for (const n in A.parts) if (!SMOKE.test(n) && !/^(dead\d+|small)$/.test(n)) for (const o of A.parts[n].children) {
+  for (const n in A.parts) if (!SMOKE.test(n) && !/^(dead\d+|small.*)$/.test(n)) for (const o of A.parts[n].children) {
     const g = o.geometry, K = g?.attributes.aK, L = g?.attributes.aC; M.multiplyMatrices(inv, o.matrixWorld);
     if (K) { const c = g.attributes.color, u = g.attributes.uv, P = g.attributes.position; if (c.array instanceof Float32Array) continue; const mid = new T.Vector3(), at = new T.Vector3();
       // a triangle belongs together
