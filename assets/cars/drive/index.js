@@ -1,8 +1,9 @@
-// Santa drives: street.html?drive=plough. Walk up to it (its lamp starts to turn), tap it (or E): he jumps up and drops into it. Tap it again: it stops and he climbs out.
+// Santa drives: street.html?drive=plough. Walk up to it (its lamp starts to turn), hold the hand button (E): he jumps up and drops into it. Let it roll out and hold the button again: he climbs out.
 // The big snowman stands in the middle of the road (&hunt=0: not): the blade stops dead against him, the wheels spin, and then he gives way.
 // Left thumb = that way, seen from the camera; pulled back = reverse. Right thumb looks round. Heavy and slow.
-// CARS: what a car needs to be driven. A car that is not in there is snowed in: a tap makes it cough, spin its wheels and give up (street.html?drive=sedan).
+// CARS: what a car needs to be driven. A car that is not in there is snowed in: trying it makes it cough, spin its wheels and give up (street.html?drive=sedan).
 // The road is under fresh snow (snow.js); what the blade has cleared stays cleared. Snow, a letter box, a fence, a tree, a snowman and monsters go along in front of it; in reverse the blade goes up and the heap stays where it is.
+import { use } from '../../use.js';
 import * as T from 'three';
 import { sitting } from '../../../pieces/corner/santa/sit/sit.js';
 import { bakeShadow, U } from '../../../pieces/corner/look.js';
@@ -57,13 +58,15 @@ export async function drive(S, r, cam, H, q) {
   const fling = (x, y, z, n, vx, vy, vz, s) => { for (let i = 0; i < n; i++) { const o = bits[ci]; o.t = o.len = .5 + rnd() * .5; o.p.set(x + rnd() * .5 - .25, y, z + rnd() * .5 - .25); o.v.set(vx + rnd() * 2 - 1, vy * (.5 + rnd() * .7), vz + rnd() * 2 - 1); o.s = s * (.4 + rnd()); chunk.setColorAt(ci, col.setRGB(.80, .77, .65)); ci = (ci + 1) % N; } chunk.instanceColor.needsUpdate = true; };
   const chunks = dt => { let on = false; for (let i = 0; i < N; i++) { const o = bits[i]; if (o.t > 0) { on = true; o.t -= dt; o.v.y -= 9 * dt; o.p.addScaledVector(o.v, dt); } const k = o.t > 0 ? o.s * Math.min(1, o.t * 5) : 0; chunk.setMatrixAt(i, m4.compose(o.p, qq.setFromAxisAngle(ax, o.t * 8 + i), sc.set(k, k * .8, k))); } if (on || chunk.visible) chunk.instanceMatrix.needsUpdate = true; chunk.visible = on; };
 
-  // ---- a tap on it
-  const inv = new T.Matrix4(), ray = new T.Raycaster(), hit = V(0, 0, 0), grown = new T.Box3(); let down = null, skip = false;
+  // ---- the hand button (assets/use.js) takes him in and out
+  const inv = new T.Matrix4();
   const near = () => { if (J.state !== 'park' || !P.grounded || P.slideT > 0 || P.rollT > 0) return false; v.copy(P.pos).applyMatrix4(inv.copy(A.root.matrixWorld).invert()); return Math.hypot(Math.max(box.min.x - v.x, v.x - box.max.x, 0), Math.max(box.min.z - v.z, v.z - box.max.z, 0)) < (D ? REACH : 1.7); };
   const press = () => { if (J.state === 'drive') { if (!crew?.press?.()) J.out = true; return true; } if (!near()) return false; if (!D) { if (J.cough > 0) return true; J.cough = 2.3; snd.go('start', .7, .7); return true; } from.p.copy(P.pos); from.p.y = P.y; from.yaw = P.yaw; J.hop = HOP + Math.max(0, from.p.distanceTo(J.pos) - 2.5) * .07; to('in'); snd.go('lever', .5); still(false); return true; };
-  addEventListener('pointerdown', e => { down = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp }; }, true);
-  addEventListener('pointerup', e => { if (!down || down.id !== e.pointerId || e.timeStamp - down.t > 260 || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 14) return; ray.setFromCamera(new T.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), cam); ray.ray.applyMatrix4(inv.copy(A.root.matrixWorld).invert()); grown.copy(box).expandByScalar(.2); if (J.state === 'drive') grown.max.y += 1.2; if (ray.ray.intersectBox(grown, hit) && press()) skip = true; }, true);
-  addEventListener('keydown', e => { if (e.code === 'KeyE' && !e.repeat) press(); });
+  // the side of the car that is nearest to him
+  const rim = V(0, 0, 0), flank = () => { rim.copy(P.pos).applyMatrix4(inv.copy(A.root.matrixWorld).invert()); rim.set(clamp(rim.x, box.min.x, box.max.x), 0, clamp(rim.z, box.min.z, box.max.z)); const l = rim.x > 0; doorAt = A.parts[l ? 'doorFL' : 'doorFR'] || A.parts[l ? 'doorL' : 'doorR']; return rim.applyMatrix4(A.root.matrixWorld); }; let doorAt = null;
+  use({ at: flank, r: D ? REACH : 1.7, up: 2.5, icon: 'enter', edge: () => doorAt, when: () => J.state === 'park' && near() && !(J.cough > 0), go: press });
+  // out again: only when it hardly rolls and his thumb is off the stick, so that a resting thumb does not throw him out on the way. Something stuck on the roof wants a slap first
+  use({ at: () => P.pos, seated: true, back: true, up: 9, hold: .45, icon: () => crew?.stuck ? 'hand' : 'leave', when: () => J.state === 'drive' && !J.out && J.t > .6 && crew?.mode !== 'pack' && !crew?.want && (!!crew?.stuck || !J.gas && Math.abs(J.v) < .7), go: press });
   const from = { p: V(0, 0, 0), yaw: 0 }, to = s => { J.state = s; J.t = 0; };
   // where he can stand beside it
   const beside = () => { let best = null; for (const [x, z] of [[2, .4], [-2, .4], [2, -1.2], [-2, -1.2], [2.1, 1.6], [-2.1, 1.6], [0, box.min.z - .8], [1.2, box.min.z - .8], [-1.2, box.min.z - .8]]) { v.set(x, 0, z).applyAxisAngle(UP, J.yaw).add(J.pos); if (!S.solids.some(s => { if (s.y1 < J.pos.y + .5 || s.y0 > J.pos.y + 1.7) return false; const c = Math.cos(s.yaw || 0), n = Math.sin(s.yaw || 0), dx = v.x - s.x, dz = v.z - s.z; return Math.abs(c * dx - n * dz) < (s.r ?? s.hx) + .38 && Math.abs(n * dx + c * dz) < (s.r ?? s.hz) + .38; })) { best = v.clone(); break; } } best ||= v.clone(); best.y = S.ground(best.x, best.z); return best; };
@@ -156,5 +159,5 @@ export async function drive(S, r, cam, H, q) {
   const stuck = dt => { const c = J.cough || 0; if (c > 0) { J.cough = c - dt; const u = 2.3 - c, k = Math.min(1, u * 4) * sm(c, 0, .5) * (.6 + .4 * Math.sin(u * 9) * Math.sin(u * 4)); J.spin += k * 13 * dt; J.pitch = Math.sin(u * 41) * .006 * k; J.lean = Math.sin(u * 33) * .010 * k; if (A.state.lights) { const on = c > .5 && Math.sin(u * 23) > -.3 ? 1 : 0; if (A.state.lights.to !== on) A.act('lights', on); } J.spray = (J.spray || 0) + k * 40 * dt; while (J.spray > 1) { J.spray--; const s = rnd() < .5 ? -.75 : .75; v.set(s, .25, -2.1).applyMatrix4(A.root.matrixWorld); fling(v.x, v.y, v.z, 1, -Math.sin(J.yaw) * 4, 3.4, -Math.cos(J.yaw) * 4, .07); } snd.loop('motor', .3 * k, .9 + k * .8); if (J.cough <= 0) { snd.go('stop', .7, .7); if (A.state.lights) A.act('lights', 0); snd.loop('motor', 0, .5); J.pitch = J.lean = 0; } } };
   if (!D) { J.pos.y = snow.ground(J.pos.x, J.pos.z); const c = Math.cos(J.yaw), n = Math.sin(J.yaw); for (let i = 0; i < 26; i++) { const t = i / 26 * 6.283, x = Math.cos(t) * 1.15, z = Math.sin(t) * 2.7; snow.pile(J.pos.x + c * x + n * z, J.pos.z - n * x + c * z, .55 + rnd() * .45, .40 + rnd() * .30); } }
   orient(); carry(); A.step(0, 0); if (b) { J.load = 0; heaps(0); } A.root.updateMatrixWorld(true); snow.step(); still(true);
-  return window.DRIVE = { CAM, J, A, D, W, hold, press, near, snow, way, free, step(dt) { if (skip) I.jump = skip = false; if (riding()) return; if (!D) stuck(dt); else { J.steer = damp(J.steer, 0, 2, dt); J.pitch = damp(J.pitch, 0, 6, dt); } show(dt); crew?.step(dt); prints(); }, crew };
+  return window.DRIVE = { CAM, J, A, D, W, hold, press, near, snow, way, free, step(dt) { if (riding()) return; if (!D) stuck(dt); else { J.steer = damp(J.steer, 0, 2, dt); J.pitch = damp(J.pitch, 0, 6, dt); } show(dt); crew?.step(dt); prints(); }, crew };
 }
