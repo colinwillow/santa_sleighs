@@ -58,14 +58,15 @@ void main(){
   float fl=e>1.5?st(.12,fract(sin(floor(uT*9.+vCol.r*40.+floor(vP.z*2.2)*3.7)*12.9)*43758.5)):1.;
   if(e>2.2) fl=st(.45,texture(uNo,vec2(uT*.37,uT*.11)).g); c=mix(c,a*(e>1.5?mix(e>2.2?.74:.55,1.,fl):1.),min(e,1.)); c=ownPaint(c,a,(snow?.15:1.)*(1.-min(e,1.))); c=fog(c,vD,min(e,1.)); o=vec4(paper(c),1.);
 }`;
-const HV = `precision highp float; uniform vec3 uPx; out float vD; void main(){ vec4 q=viewMatrix*modelMatrix*vec4(position,1.); vec3 n=mat3(viewMatrix)*mat3(modelMatrix)*normal; vD=-q.z; float w=clamp(.011*projectionMatrix[1][1]*uPx.y*.5/max(vD,.1),.55*uPx.z,2.6*uPx.z); vec4 p=projectionMatrix*q; vec2 m=normalize(n.xy+1e-5); p.xy+=m*w/uPx.xy*2.*p.w; p.z+=.0004*p.w*max(1.,projectionMatrix[3][2]*projectionMatrix[2][3]*6.25); gl_Position=p; }`;
+const HV = `precision highp float; uniform vec3 uPx; out float vD; void main(){ vec4 q=viewMatrix*modelMatrix*vec4(position,1.); vec3 n=mat3(viewMatrix)*mat3(modelMatrix)*normal; vD=-q.z; float w=clamp(.011*projectionMatrix[1][1]*uPx.y*.5/max(vD,.1),.55*uPx.z,2.6*uPx.z); vec4 p=projectionMatrix*q; vec2 m=normalize(n.xy+1e-5); p.xy+=m*w/uPx.xy*2.*p.w; p.z+=.0004*p.w*max(1.,projectionMatrix[3][2]*projectionMatrix[2][3]*6.25); p.z+=(p.x-projectionMatrix[0][0]*q.x-projectionMatrix[2][0]*q.z)/projectionMatrix[0][0]*projectionMatrix[0][2]+(p.y-projectionMatrix[1][1]*q.y-projectionMatrix[2][1]*q.z)/projectionMatrix[1][1]*projectionMatrix[1][2]; gl_Position=p; }`;
 const HF = COMMON + `in float vD; out vec4 o; void main(){ o=vec4(fog(vec3(.082,.094,.06),vD*1.3,0.),1.); }`;
 const LV = `precision highp float; in vec4 aA,aB,aC; in vec2 aS; uniform vec3 uPx; uniform float uT; out float vD; out vec3 vC;
 void main(){ vec3 pa=aA.xyz,pb=aB.xyz; vec3 w=vec3(sin(uT*1.1+pa.z*.13),.25*sin(uT*2.3+pa.x),0.); vec3 w2=vec3(sin(uT*1.1+pb.z*.13),.25*sin(uT*2.3+pb.x),0.); pa+=w*aS.x; pb+=w2*aS.y;
  vec4 a=modelViewMatrix*vec4(pa,1.),b=modelViewMatrix*vec4(pb,1.); if(a.z>-.06&&b.z>-.06){ gl_Position=vec4(2.,2.,2.,1.); return; } if(a.z>-.06) a.xyz=mix(a.xyz,b.xyz,(-.06-a.z)/(b.z-a.z)); if(b.z>-.06) b.xyz=mix(b.xyz,a.xyz,(-.06-b.z)/(a.z-b.z));
  vec4 p=projectionMatrix*vec4(a.xyz*.9975,1.),q=projectionMatrix*vec4(b.xyz*.9975,1.); vec2 s=(q.xy/q.w-p.xy/p.w)*uPx.xy; vec2 t=normalize(s+1e-5),r=vec2(-t.y,t.x); vec4 g=position.x<.5?p:q; float ww=position.x<.5?aA.w:aB.w; vD=g.w;
- float px=clamp(ww*projectionMatrix[1][1]*uPx.y*.5/g.w,.62*uPx.z,5.*uPx.z)*.5; g.xy+=(r*position.y+t*(position.x*2.-1.)*.4)*px/uPx.xy*2.*g.w; vC=aC.rgb; gl_Position=g; }`;
+ float px=clamp(ww*projectionMatrix[1][1]*uPx.y*.5/g.w,.62*uPx.z,5.*uPx.z)*.5; vec2 g0=g.xy; g.xy+=(r*position.y+t*(position.x*2.-1.)*.4)*px/uPx.xy*2.*g.w; g.z+=dot((g.xy-g0)/vec2(projectionMatrix[0][0],projectionMatrix[1][1]),vec2(projectionMatrix[0][2],projectionMatrix[1][2])); vC=aC.rgb; gl_Position=g; }`;
 const LF = COMMON + `in float vD; in vec3 vC; out vec4 o; void main(){ o=vec4(fog(vC,vD*1.25,0.),1.); }`;
+// the pushed-out ink takes its depth along (projectionMatrix[0][2], [1][2]): nothing as a rule, but where the camera cuts a car away (santa/camera.js, cut) the picture begins at a slant and ink would stand before the paint
 // road: asphalt, slush, torn reflections of the lit windows
 // TOWN: the road of a square knows where it runs (uv = across from the lamp's street, along)
 const RV = `precision highp float; out vec3 vP; out float vD;

@@ -280,3 +280,4 @@ COLLECTING AND BUTTONS (audio/go_*, built by tools/sfx_got.py, played by assets/
 - go_up (st_cork, ms_clack), go_cookie (ck_crunch, sa_fist, ms_clack, st_coin), go_milk and go_gold (ms_clink, ms_clack, hm_gulp, ms_box, sa_thump, st_coin, st_bell), go_gun (sa_thump, pad_latch, mk_metal, ms_clack, mech_lever, st_lid, fi_cassette)
 - go_ammo (gat_casing, ms_rattle, ms_clack, st_lid), go_gift (rs_snap, ms_rustle, ms_tear, ms_box, ms_clack), go_rare (st_ratchet, sa_fistbig, pad_latch, ms_clack, st_bell, mech_lever, st_bikebell, st_coin), go_sack (st_bag, sa_thump, ms_box)
 - go_tap, go_tick, go_out, go_in, go_dry (ms_clack, hm_switch, fi_cassette)
+- Santa's sideways bell stroke (pieces/corner/santa/sideways.js): pu_bell_1 played slow, as credited above
