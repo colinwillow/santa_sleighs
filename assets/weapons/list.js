@@ -26,6 +26,8 @@ export const GUNS = {
   // combo = one blow after the other as long as he goes on: from the right, from the left, the big one. next = seconds after a hit until the next may begin
   hook: { mag: 1e9, every: .05, act: 'sweep', next: .16, combo: [{ act: 'sweep', from: .12, pace: 1.35, power: 2, reach: 2, wide: 1.1 }, { act: 'sweepL', from: .2, pace: 1.35, power: 2, reach: 2, wide: 1.1 }, { act: 'smash', from: .3, pace: 1.35, late: .06, power: 4, reach: 2.1, wide: .8, deep: 1.35 }] },
   bell: { mag: 1e9, every: .1, act: 'sweep', next: .24, combo: [{ act: 'sweep', from: .1, pace: 1.1, power: 3, reach: 2, wide: 1.1 }, { act: 'sweepL', from: .18, pace: 1.1, power: 3, reach: 2, wide: 1.1 }, { act: 'smash', from: .22, pace: 1.2, late: .06, power: 5, reach: 2.1, wide: .85, deep: 1.35 }] },
+  // THE BOXING GLOVES (gloves.js): both = a pair, one on each hand, always together. He does not shoot or swing them himself: his blows are his bare fists' (santa/fight.js), arm.js only runs the engines
+  gloves: { extra: 1, both: 1, mag: 1e9, every: 1, act: 'fists' },
   // extra: only from the backpack of god mode so far, nobody finds it or starts with it
   icicle: { extra: 1, mag: 1e9, every: .05, act: 'sweep', next: .18, combo: [{ act: 'sweep', from: .12, pace: 1.35, power: 2, reach: 2.2, wide: .9 }, { act: 'sweepL', from: .2, pace: 1.35, power: 2, reach: 2.2, wide: .9 }, { act: 'smash', from: .3, pace: 1.35, late: .06, power: 4, reach: 2.3, wide: .7, deep: 1.35 }] },
 };

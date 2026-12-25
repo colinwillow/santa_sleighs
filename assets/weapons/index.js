@@ -3,7 +3,7 @@
 import { gatling } from './gatling.js'; import { sack } from './sack.js'; import { milk } from './throwables.js'; import { launcher } from './bauble.js'; import { bomb } from './bomb.js'; import { snowblower } from './snowblower.js'; import { grapple } from './grapple.js'; import { wreathLauncher } from './wreath.js'; import { hook, star } from './blades.js'; import { jack } from './jack.js'; import { bellHammer } from './bell.js'; import { shield } from './shield.js';
 import { spear } from './icicle.js';
 import { tapeGun } from './tape.js'; import { crossbow } from './crossbow.js';
-import { cannon } from './cannon.js'; import { stitch } from './stitch.js';
+import { cannon } from './cannon.js'; import { stitch } from './stitch.js'; import { gloves } from './gloves.js';
 import { toaster, slice } from './toaster.js';
 import { worn } from './worn.js';
 import { lit } from './lit.js';
@@ -35,6 +35,7 @@ export default {
     { id: 'tape', name: 'Tape gun', tags: ['weapon', 'gun', 'tool'], size: [.34, .74, .9], build: worn(tapeGun, { chips: 14, top: .4 }) },
     { id: 'cannon', name: 'Alarm clock cannon', tags: ['weapon', 'gun', 'hand gun'], size: [.3, .53, .53], build: worn(cannon, { chips: 8, top: .4 }) },
     { id: 'stitch', name: 'Sewing machine', tags: ['weapon', 'gun', 'hand gun'], size: [.2, .54, .62], build: worn(stitch, { chips: 0, top: .7, dark: 1 }) },
+    { id: 'gloves', name: 'Boxing gloves', tags: ['weapon', 'melee', 'pair'], size: [1.2, .54, .92], build: worn(gloves, { chips: 0, top: .7, dark: 1 }) },
     { id: 'crossbow', name: 'Icicle crossbow', tags: ['weapon', 'gun', 'two hands'], size: [1.26, .65, 1.3], build: worn(crossbow, { soot: 0, chips: 8, top: .6 }) },
   ].map(o => ({ ...o, build: lit(o.build) })),
 };

@@ -82,6 +82,8 @@ HOLD.tape = { s: .85, at: [-.54, .94, .28], rot: [0, 0, 0], twist: .1, right: ['
 { const c = (g, twist) => ({ ...bring(g), at: [-.5, 1.0, .22], twist }); HOLD.crossbow = { ...HOLD.bauble, push: 0, low: { ...LOW, rot: [.14, .04, -Math.PI / 2], right: ['carry', [0, 0, 1], [1, -.35, 0]] }, reload: { time: 1.5, hit: 0, carry: { hand: 'Left', part: 'bolt', from: .4, to: .66, c: [0, 0, .45], out: .05 }, keys: [[.1, c([.36, .6, .16], .5)], [.28, c([.32, .6, -.04], .25)], [.38, c([.18, .4, .2], .4)], [.6, c([.16, .7, .2], .45)], [.72, c([.18, .62, .18], .4)]] } }; }
 HOLD.cannon = { fist: 1, s: 1.1, at: [-.52, 1.22, .6], rot: [0, 0, 0], twist: 0, elbowR: [-.35, -1, 0], jolt: 2.2, throw: { up: .95, fore: .45, stay: .07, back: 5.5 }, wall: { at: [-.46, 1.2, .34], rot: [-1.05, 0, 0], twist: 0 }, elf: { s: .6, at: [-.36, 1.15, .38] } };
 HOLD.stitch = { ...HOLD.cannon, s: 1.06, jolt: .35, throw: { up: .2, fore: .12, stay: .015, back: 13 }, elf: { s: .56, at: [-.36, 1.15, .38] } };
+// the boxing gloves: like hand guns that are never raised: they sit on his fists and go wherever those go
+JOINT.gloves = { a: [0, .225, 0], b: [0, .425, 0], face: [0, 0, 1] }; HOLD.gloves = { fist: 1, both: 1, s: 1.12, at: [-.66, .84, .14], rot: [0, 0, 0], twist: 0, elbowR: [-.5, 0, -1], jolt: .5, throw: { up: 0, fore: 0, stay: 0, back: 9 }, elf: { s: .6, at: [-.46, .9, .1] } };
 HOLD.hook_green = HOLD.hook;
 for (const n of ['tape', 'grapple']) HOLD[n].low = { ...LOW, first: 'grip', hang1: 1, at: [-.64, .74, .12], rot: [n === 'tape' ? .95 : .8, .05, 0], right: HOLD[n].right };
 // a wall closer than the weapon is long: he holds it up before his chest (G.near 0..1, arm.js says how much)

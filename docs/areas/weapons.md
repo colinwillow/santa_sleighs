@@ -67,3 +67,10 @@ As in Cyanide (THROW.cock): the pin is out, then the throw's own clip is played 
 ## The arm that carries something (`hold.js` CLIP)
 Colin, Dec 25: "in the air he should be doing the motion, when he's running it should be doing the motion." A pose only counts while he stands still, aims, loads or strikes. As soon as he moves or is in the air, shoulder, elbow and hand belong to his clip, in and out of it in `CLIP.t` s; the thing goes along in his fist. Big guns: `CLIP.heavy` of the clip's way, a little behind it. Wrist at most 15 degrees. What he carries by one end goes out to the side when it would touch his leg, his belly or the snow (`keepOff`).
 Upper arm, radians from furthest forward to furthest back in a run: empty hands 1.94, cane 1.94, bell 1.94, cannon 1.94, tape 1.94, Gatling 1.33 (before: cane .06, Gatling about .6). Left arm 2.39. The elf: empty 1.88, cane 1.86, Gatling 1.01. Sheet: `carry_arm.jpg`.
+
+## The boxing gloves (`gloves.js`, `GUNS.gloves` both: 1)
+Colin, Dec 25: "big Santa gloves where he basically just does big punches and melee launches". A pair, each .5 m wide (his size x 1.12, the elf x .6): red leather with cracks and patches, fur, laces; at the wrist a steam piston between two rails, a bed spring, a ratchet, a valve and a gauge that looks back at him. Always both together, one body per hand (`ARM.G`, `ARM.off.G`), one icon. They have no pose of their own: they sit on his fists, whatever the clip does. Hands count as bare fists for `santa/fight.js` (`hands()` = 'fist').
+- By themselves: a blow winds up = front drawn back, spring squeezed, ratchet turns, needle climbs; the hit = the glove farthest ahead shoots out .34 m (both when level), steam, then back in five clicks.
+- For the moves: `ARM.id === 'gloves'`; `ARM.gloves.cock(0..1, side)`, `ARM.gloves.punch(side)`, `ARM.gloves.reset(side)`, side = 'Right', 'Left' or nothing for both. Whoever calls them has the engines to himself for .7 s.
+- The slingshot: the ball lies between thumb and palm of the left glove (spot 'ball').
+- Row in ?lot=1, god mode's backpack, ?arm=gloves. Sounds: Cyanide's blast higher, ca_hiss, ms_clack, hm_tick. Sheet: `gloves.jpg`.
