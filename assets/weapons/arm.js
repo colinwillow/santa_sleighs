@@ -56,7 +56,7 @@ export async function arm(S, r, cam, H, q, lazy = GOD.on) {
   r.domElement.addEventListener('pointerdown', e => { if (e.button === 2) mouse = true; }); addEventListener('pointerup', e => { if (e.button === 2) mouse = false; });
   // --- he turns to the aim; his legs go on where he walks, sideways or backwards (stride.js)
   // (window.FIGHT.busy: he crouches or flies up, santa/fight.js has his arms)
-  const free = () => !(P.rollT > 0 || P.slideT > 0 || P.frollT > 0 || P.flip || !GU.act && window.FIGHT?.busy);
+  const free = () => !(P.rollT > 0 || P.slideT > 0 || P.frollT > 0 || (P.flip && !P.flip.keep) || !GU.act && window.FIGHT?.busy);
   const Z = stride(H); Z.faces.push(() => aim < .5 ? null : { yaw, turn: free() && !LN.busy && BG.state !== 'float', rate: GU.act ? 28 : 15 });
   // --- the camera over his right shoulder
   const near = () => window.NIGHT ? window.NIGHT.all.filter(e => !e.dead && e.h.foe.pos.y > -50).map(e => e.h.foe) : (S.foes || []).filter(f => f.alive && f.r > .3);
