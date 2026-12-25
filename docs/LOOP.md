@@ -1,6 +1,18 @@
 # THE GAME LOOP (proposal, Dec 25; Colin has not chosen yet)
 Colin: "as isolated things are fun ... we need to start adding more complexity into the game loop and putting some of these pieces together". He likes: flying in on the sleigh, it stays up in the air, he zip-lines down, does a mission; breaking into toy factories; protecting neighborhoods; angry neighbors; sneaking in with presents; rescuing kids; diners, bars, people; "mostly combat, story, cinematic, fun little interesting moments". Not a huge open world, not procedural.
 
+## THE BAG IS THE HEART OF IT (Colin, Dec 25, decided)
+His words: "the fact that the bag is so dynamic and physical and real is incredible. We need to like really really really push that angle." Dragging it through the neighborhood, dropping it, just picking it up again: "a crucial aspect where the bag is involved in so many things."
+**One real bag.** It is always somewhere: in his hand, on his back, on the ground, on the sleigh, or in somebody else's paws. What is in it is really in it: it gets fatter, heavier, lumpier.
+- **Hand or fight.** Dragging = one hand busy, slower. To fight properly he lets go of it, and then it lies there and somebody may want it.
+- **They want the bag.** Small thieves drag it off, two of them together faster; hit them and they drop it. A heavy blow knocks it out of his hand, things roll out.
+- **Set it down cleverly.** On a pressure plate, in a door so that it stays open, as a step, as bait. Fat bag = heavy, empty bag = light, fits through.
+- **In and out by hand.** Presents out, under the tree or down the chimney. Kids in (they peek out, talk, giggle, wriggle), parts and toys from factories in.
+- **It helps.** Parachute, a swing with a full bag, something soft to land on.
+- **The way back** to the sleigh with a full bag is the most exciting part of every mission.
+- Lost it? Never game over: one sees who has it and where they take it.
+Open: the parking lot has the folded one, so that one can fight with both hands. In missions there is only the real one.
+
 ## The frame: one night shift, stop by stop
 1. **Diner / workshop** (calm): people talk, someone has a problem, he picks the next stop, new things go into the bag.
 2. **Fly**: small places lie under the clouds, far apart; what is between them is only sky. So it feels open and each place stays the size of Cyanide's alley.
@@ -19,4 +31,11 @@ Colin: "as isolated things are fun ... we need to start adding more complexity i
 | find out what happened to somebody | talking, reading, dumpsters | he was here himself last year |
 
 ## First whole mission (proposal): "The old man at the end of the street"
-Diner: the waitress worries, the old man has not come for his coffee. Fly there, down the string of lights. The street is too quiet, gnomes. His door is blocked: over the roof, down the chimney, quietly, present under the tree. He wakes and tells something. Outside the nutcracker has the street. Fight. The lights come on, up to the sleigh. About ten minutes, almost everything exists already as a single piece.
+1. Diner: the waitress worries, the old man has not come for his coffee.
+2. Fly there; the sleigh hovers, the bag goes down the string of lights first, he after it.
+3. He drags the bag through the much too quiet street. First gnomes: they are not after him, they are after the BAG.
+4. The door is blocked. Up onto the roof with the bag, bag down the chimney, he after it.
+5. Inside, quietly: present out of the bag, under the tree. The old man wakes and tells something. His grandchild has been hiding from the monsters: into the bag with the kid.
+6. Outside the nutcracker has the street. Put the bag down somewhere safe, fight, and keep an eye on it: gnomes try to run off with it, the kid in it shouts.
+7. Back to the sleigh with the wriggling bag, bag up the string of lights, the street lights up behind him.
+About ten minutes. Most of it exists as single pieces (bag, chimney, delivery, old man, gnomes, nutcracker, sleigh). New: thieves, the kid in the bag (Colin's model is still to come, until then only hat and hands peeking out), the string of lights, how it all hangs together.
