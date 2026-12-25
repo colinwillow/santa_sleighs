@@ -1,4 +1,7 @@
 // The inside, in the same axes as the shell: it fits into the body without a gap, so you walk in through the door and nothing loads.
+import { round, caller, FIGHT } from './round.js';
+import { puddle } from './slip.js';
+import { scared } from './scared.js';
 import { HER, props } from './waitress.js';
 import * as T from 'three';
 import { INK, rnd } from '../../pieces/corner/build.js';
@@ -32,6 +35,7 @@ function backbar(P) {
   P.box(x0, x1, FY, FY + .9, z0, z1); return z1;
 }
 // the hanging lamps; one the camera comes too close to goes away for that moment (shrunk to nothing)
+const LOOK = -2.6;
 const LAMPS = [['la0_', -3.62, 2.2], ['la1_', .62, 2.2], ['la2_', 2.62, 2.2], ['la3_', 4.75, 2.2], ['lb0_', -3.3, -.75], ['lb1_', -1.3, -.75], ['lb2_', .7, -.75]];
 const OUT = /^(base|front|back|endR|endL|door|backdoor|roof|drifts|sign|guests|gaze\w*|night\w*|sill_\w+|puff\d)$/;
 export function room(P, o = {}) {
@@ -107,7 +111,7 @@ export function room(P, o = {}) {
   function slice(A, H) { if (A.state.pies_open.to) return; A.act('pies_open', true); cut.H = H; cut.t = 0; cut.n = A.root.worldToLocal(H.P.pos.clone()).z > -.7 && slices.left && !eater(H).on ? 1 : 0; }
   const serve = (dt, A) => { if (cut.t < 0) return; const t0 = cut.t; cut.t += dt; if (t0 < .42 && cut.t >= .42 && cut.n) slices.go(A, cut.H); if (cut.t > 1.5) { cut.t = -1; A.act('pies_open', false); } };
   // the milk that was in the jug, once it lies on the floor
-  { const B = P.part('spill', { at: [0, y + .012, .5], mat: 'food' }), rim = i => { const a = i / 14 * 6.2832, r = .6 + .1 * Math.sin(a * 3 + 1) + .05 * Math.sin(a * 5); return [Math.cos(a) * r * 1.2, 0, Math.sin(a) * r]; }; for (let i = 0; i < 14; i += 2) B.quad([0, 0, 0], rim(i + 2), rim(i + 1), rim(i), { c: 0xf4eed8, e: .55, ink: 0 }); }
+  puddle(P.part('spill', { at: [0, y + .008, .5], mat: 'food' }));
   // what a fight does in here
   const war = fight({ y, on, HX: HX - IN, HZ: HZ - IN, CEIL, bar: [-4.3, 2.1, CZ - .35, CZ + .35], tables: [-3.62, .62, 2.62, 4.55].map(x => [x - .32, x + .32, 1.55, HZ - IN, y + .77]), door: [DX, HZ], shown: A => !whole || was === true, held: n => /^cake/.test(n) && dish.x !== dish.to && Math.abs(dish.x - dish.to) > .02,
     stools: [0, 1, 2, 3, 4, 5].map(i => [`stool${i + 1}_seat`, -3.75 + i * 1.03, -.34]), lamps: LAMPS.map(([n, x, z]) => ['hang_' + n, x, z]),
@@ -117,5 +121,9 @@ export function room(P, o = {}) {
   // a tap that meets none of them is a jump, not the next thing in some list
   if (whole) for (const k in acts) acts[k].quiet = true;
   const ready = A => { S.ready?.(A); meet(A, [{ at: [CAKE[0], y, CAKE[2]], r: 9, go(v) { if (!v) { war.tidy(); cakes.full(A); slices.full(A); } } }]); war.ready(A); me = A; seats(A, [...stools, ...sofas], [...war.throws, ...more, { at: [-5.3, y + .95, -1.9], r: .75, reach: 2.6, go(A) { A.act('juke_slap', true); A.act('juke_slap', false); } }, { get at() { return [milk.x, on + .1, CZ + .29]; }, r: .3, reach: 1.6, only: S => S.on, go: swig }]); if (whole) A.parts.night.visible = false; return see(A, { high: CEIL, in: [-HX, HX, -HZ, HZ, FY, CEIL + 1], ceil: ['roof', 'ceiling', 'hang_*', 'fan*', 't3_*', 'sign', 'puff*'], walls: [{ parts: ['front', 'front_in', 'sill_front', 'door', 'drifts', 'bell_*'], n: [0, 1], d: HZ - .2 }, { parts: ['back', 'back_in', 'backdoor', 'backbar', 'wallthings', 'coffee_*', 'tv_*', 'hatch_*'], n: [0, -1], d: HZ - .2 }, { parts: ['endR', 'endR_in', 'sill_endR', 'closet', 'wc_*'], n: [1, 0], d: HX - .2 }, { parts: ['endL', 'endL_in', 'sill_endL', 'juke*'], n: [-1, 0], d: HX - .2 }, ...[['front', 0, 1, HZ], ['back', 0, -1, HZ], ['endR', 1, 0, HX], ['endL', -1, 0, HX]].map(([k, x, z, d]) => ({ parts: ['night_' + k], n: [x, z], d: d + 2.65 }))], look: c => { for (const [n, x, z] of LAMPS) A.parts['hang_' + n].scale.setScalar(Math.hypot(c.x - x, c.z - z) < 1.15 ? .001 : 1); }, enter: v => { if (whole) { if (v) show(A.parts, true); A.act('inside', v ? 1 : 0); A.parts.night.visible = v; } } }); };
-  return { acts, ready, step(dt, t, p, st) { for (const a of all) a.step?.(dt, t, p, st); pour(dt, p); if (me) serve(dt, me); war.step(dt, p); if (!whole) return; const on = ['open', 'back', 'inside', 'lift', 'front'].some(k => st[k]?.k > 0); if (was !== on) { was = on; show(p, on); if (on) for (const a of all) for (const k in a.acts) if (k !== 'lift') a.acts[k].move?.(st[k]?.k || 0, p, t); } } };
+  // ?fight=1: how the diner round begins (round.js)
+  let full = false, she = null, asked = false, fear = null, hid = false; const R = FIGHT && whole ? round({ y, door: [DX, HZ], look: LOOK, drunk: () => { if (milk.lv > .9) full = true; return full && milk.lv < .8 && !milk.held; } }) : null; if (R) { caller(P, { y, door: [DX, HZ] }); OUTER.add('caller').add('caller_eyes'); }
+  return { acts, ready, ...(whole && { round: R, roam(x) {
+    // the waitress (pieces/corner/people) comes to work once the diner stands in a street; ?try= has her already
+    if (!asked && x.H && window.PLACE) { asked = true; import('../../pieces/corner/people/index.js').then(m => m.diner?.(x.S, x.H, x.A)).then(w => { she = w; if (R && !w.duck) fear = scared(w, x.A, -2.2); }).catch(() => { she = null; }); } R?.roam(x); if (she) { if (fear) fear(x.dt, R.hide); else she.step(x.dt); if (R && R.hide !== hid) she.duck?.(hid = R.hide); } } }), step(dt, t, p, st) { for (const a of all) a.step?.(dt, t, p, st); pour(dt, p); if (me) serve(dt, me); war.step(dt, p); R?.step(dt, p); if (!whole) return; const on = ['open', 'back', 'inside', 'lift', 'front'].some(k => st[k]?.k > 0); if (was !== on) { was = on; show(p, on); if (on) for (const a of all) for (const k in a.acts) if (k !== 'lift') a.acts[k].move?.(st[k]?.k || 0, p, t); } } };
 }

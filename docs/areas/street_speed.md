@@ -44,8 +44,26 @@ Other starts, seconds until Santa can move, once their own files come along: `?d
 - **Weapons:** the round picture on the button does not wait for the graphics chip any more; the map of the street for shots is made in slices.
 - **One shadow for the whole first round** instead of one for each monster.
 
+- **Pictures asked for while loading** go to the graphics chip at once, not at the moment they are first seen; late ones in strips. **People who come while he plays** wait off the stage until their shaders are made. Start with a weapon (`?arm=1`): longest frame 69 -> 14 to 19 ms.
+- **The ground for the boot prints** is read back without waiting (`santa/tracks.js`).
+- The first moment of a layout (`?place=feud`), once 70 ms: now 4 ms.
+
+## Triangles in the picture (Dec 25)
+Street with Santa, no monsters, `pieces/corner/zones.js`. Before -> after, phone upright (across is about 6,000 more at the start, otherwise the same):
+
+| he stands at | up the street | back down the street |
+|---|---|---|
+| the start | 152,000 -> 115,000 | 131,000 -> 59,000 |
+| 12 m on | 125,000 -> 107,000 | 131,000 -> 94,000 |
+| 20 m on | 129,000 -> 85,000 | 147,000 -> 131,000 |
+| 30 m on | 126,000 -> 66,000 | 152,000 -> 125,000 |
+| 45 m on | 125,000 -> 51,000 | 154,000 -> 117,000 |
+
+- **Snow under snow is gone:** 12,000 triangles of the heaps lay inside other heaps, where nobody can look.
+- **The street is cut into pieces along its length;** what is not in the view is not drawn, for any camera. Right before each picture, so nothing comes late when he turns.
+- **Far pieces go without their fine parts:** outline shells from 16 m on, lines up to 12 mm wide from 21 m on (`FAR`). Side by side at most .22 % of the points of a picture differ visibly.
+- Drawing calls: 26 -> 45 at the start, at most 49. Costs about 60 ms once while loading.
+- Not reached: the goal of 120,000 when he looks back from 20 to 30 m on (125,000 to 131,000). Next would be a coarser second version of the near snow and the snow caps.
+
 ## Still open
-- The first quarter second of a layout: 70 ms (the shaders of the layout itself).
-- `?arm=1`, a weapon taken out for the first time: was 44 ms, not measured again yet.
-- `tracks.js` reads the ground back from the graphics chip at the start, about .1 s.
 - Never measured on a phone.
