@@ -1,5 +1,6 @@
 // street.html?night=1: the first round. The street is quiet and everything in it is a harmless thing. One after the other they are not.
-// Which comes when, and where it waits as a thing. Santa has the cane; the big present drops the gatling. At the end the lights come on, one house after another.
+// Which comes when, and where it waits as a thing. Santa has the cane; the big present drops the gatling, the nutcracker the glass balls, the snowman the string of lights for the roofs. At the end the lights come on, one house after another.
+// One alone never gets near him: from the second time on they come in twos and threes, one from the front, one from behind.
 import { Vector3 } from 'three';
 import { U } from '../../pieces/corner/look.js';
 import { hunt } from './hunt.js';
@@ -7,19 +8,19 @@ import { clamp } from './rig.js';
 import { make } from '../kit.js';
 // at: x, z, turn (and height where it hangs). wait: quiet seconds before it may wake. call: after so many more it comes by itself, wherever he is. drop: what falls out of it
 export const ROUND = [
-  { wait: 2, call: 9, who: [{ id: 'gnome', at: [2.35, -13.2, -.9] }] },
-  { wait: 4, call: 12, who: [{ id: 'stocking', at: [-2.2, -11.2, .9], drop: 'cookie' }] },
-  { wait: 5, call: 14, who: [{ id: 'wreath', at: [-4.02, -21.2, Math.PI / 2, 1.35], leap: [-1.3, -21.4], drop: 'cookie' }] },
-  { wait: 5, call: 14, who: [{ id: 'present', at: [1.5, -27.5, -.5], opt: { size: 1.25 }, drop: 'gatling' }] },
-  { wait: 7, call: 12, who: [{ id: 'snake', at: [1.6, -36.5, -.4], drop: 'cookie' }, { id: 'nutcracker', at: [-1.9, -34.5, .5], drop: 'gift' }] },
-  { wait: 9, call: 2, who: [{ id: 'snowman', opt: { lite: 1 }, drop: 'gift' }] },
+  { wait: 1.5, call: 7, who: [{ id: 'gnome', at: [2.35, -13.2, -.9] }] },
+  { wait: 2.5, call: 8, who: [{ id: 'stocking', at: [-2.2, -11.2, .9], drop: 'cookie' }, { id: 'gnome', at: [2.2, -7.6, -1.2] }] },
+  { wait: 3, call: 9, who: [{ id: 'wreath', at: [-4.02, -21.2, Math.PI / 2, 1.35], leap: [-1.3, -21.4], drop: 'cookie' }, { id: 'present', at: [1.5, -25.5, -.5], opt: { size: 1.25 }, drop: 'gatling' }] },
+  { wait: 5, call: 6, who: [{ id: 'snake', at: [1.6, -36.5, -.4], drop: 'cookie' }, { id: 'gnome', at: [-1.9, -30.6, .5] }] },
+  { wait: 4, call: 8, who: [{ id: 'nutcracker', at: [-1.9, -34.5, .5], drop: 'bauble' }, { id: 'stocking', at: [2.1, -29.4, -.8], drop: 'cookie' }] },
+  { wait: 6, call: 1, who: [{ id: 'snowman', opt: { lite: 1 }, drop: 'grapple' }, { id: 'gnome', at: [2.2, -20.4, -.7] }] },
 ];
 // the lamps at the end: x, height, z, reach
 const LAMPS = [[-1.2, 4.6, -12.5, 9], [1.4, 4.6, -20, 9], [-1.4, 4.6, -28, 9], [1.4, 4.6, -36, 10]];
-export async function night(S, r, cam, H, q) {
+export async function night(S, r, cam, H, q, gate) {
   // from far away a sleeping one is its light version, the snowman the one everybody knows
   const man = S.man, twin = async e => { if (e.id === 'snowman') return man; const F = await make('monsters/' + e.id + '_far', null, e.opt), A = e.h.A.root; F.beast.hung = !!e.leap; F.beast.setState('asleep'); F.step(0, 0); F.root.position.copy(A.position); F.root.rotation.copy(A.rotation); F.root.visible = false; F.root.traverse(m => { m.userData.noShadow = true; }); S.scene.add(F.root); return F.root; };
-  const waves = []; for (const w of ROUND) { const L = []; for (const m of w.who) { const e = { ...m, dead: false }; e.h = await hunt(S, r, cam, H, q, { id: m.id, spots: m.at && [m.at], opt: m.opt, leap: m.leap, hold: true, once: true, fell: f => { e.dead = true; e.t = 0; } }); e.far = await twin(e); L.push(e); } waves.push({ ...w, who: L, t: 0, on: false }); }
+  const waves = []; for (const w of ROUND) { const L = []; for (const m of w.who) { const e = { ...m, dead: false }; if (gate) await gate(m.id); e.h = await hunt(S, r, cam, H, q, { id: m.id, spots: m.at && [m.at], opt: m.opt, leap: m.leap, hold: true, once: true, fell: f => { e.dead = true; e.t = 0; } }); e.far = await twin(e); L.push(e); } waves.push({ ...w, who: L, t: 0, on: false }); }
   const all = waves.flatMap(w => w.who), P = H.P; let i = 0, quiet = 0, end = -1, held = q.has('opening'); const boss = all.find(e => e.id === 'snowman'), c0 = U.uC.value.map(c => c.clone()), w0 = U.uP.value.map(p => p.w), rc = U.uRC.value.map(c => c.clone()), slot = [], v = new Vector3();
   // on like an old tube: twice for a moment, then for good
   const tube = t => t < 0 ? 0 : t < .07 ? .8 : t < .19 ? .08 : t < .25 ? .9 : t < .42 ? .15 : clamp(.6 + (t - .42) * 1.2);
@@ -33,7 +34,7 @@ export async function night(S, r, cam, H, q) {
   return window.NIGHT = { waves, all, look, begin() { held = false; }, info: () => ({ i, end, awake: all.filter(e => !e.dead && e.h.info().state !== 'asleep').map(e => e.id), list: all.map(e => [e.id, e.dead ? 'dead' : e.h.info().state, +e.h.info().hp.toFixed(1)]) }),
     step(dt) { for (const e of all) { dt = e.h.step(dt); if (e.dead && e.t >= 0) { e.t += dt; if (e.t > .5) { e.t = -1; const p = e.h.foe.pos; if (e.drop) S.drop?.(e.drop, { x: p.x, z: p.z }, { x: P.pos.x - p.x, z: P.pos.z - p.z }); } }
         // far off and asleep, or long dead: not drawn
-        const D = Math.hypot(e.h.foe.pos.x - P.pos.x, e.h.foe.pos.z - P.pos.z); const sleeps = !e.dead && e.h.info().state === 'asleep', far = sleeps && (D > 7.5 || e.far === man) && !(held && e === boss); e.far.visible = far && !(D > 26 && e.h.foe.h < 1.2);
+        const D = Math.hypot(e.h.foe.pos.x - P.pos.x, e.h.foe.pos.z - P.pos.z); const sleeps = !e.dead && e.h.info().state === 'asleep', far = sleeps && (held || D > 7.5 || e.far === man) && !(held && e === boss); e.far.visible = far && !(D > 24 && e.h.foe.h < 1.6);
         // pieces stay as long as he can see them
         if (e.dead && !e.gone && (e.old = (e.old || 0) + dt) > 5) { v.set(e.h.foe.pos.x, 1, e.h.foe.pos.z).project(cam); e.gone = D > 14 || (D > 3 && (v.z > 1 || Math.abs(v.x) > 1.4)); } const vis = !far && !e.gone; if (vis !== e.vis) e.h.A.root.visible = e.vis = vis; }
       if (held) return dt; const w = waves[i]; if (!w) { quiet += dt; if (quiet > 2.6) lights(dt); return dt; }
