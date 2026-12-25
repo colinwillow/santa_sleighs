@@ -1,4 +1,4 @@
-"""python3 -B arcade.py <glb with the clip rest (the elf: calm)> <folder with wound.json> -> k_hook.json, k_back.json, k_spin.json, k_belly.json, k_haymaker.json (fists), c_*.json (cane, bell), a_*.json (in the air, whatever he holds) for arcade.js.
+"""python3 -B arcade.py <glb with the clip rest (the elf: calm)> <folder with wound.json> -> k_hook.json, k_back.json, k_spin.json, k_belly.json, k_haymaker.json (fists), c_*.json (cane, bell), a_*.json (in the air), g_*.json (a gun, on the ground and in the air) for arcade.js.
 The arcade style shows POSES, not a movement (Colin, Dec 25): eight pictures a blow. 0 START, 1 the same, a little further; 2 and 3 on the way (smear); 4 CONTACT; 5 the same, further still; 6 springing back; 7 READY for whatever comes.
 Drawn by hand after his clips (Right_Hook, Mutant_Punch, the backhand spin, the belly), everything pushed further: shoulders, hips, belly. Sizes in heights of the hips, so the elf's come out as his own."""
 import sys, os, json
@@ -97,3 +97,8 @@ def fly(K, L):
 UP = [((.10, .34, .20), (.12, .22, -.20)), ((.10, .36, .20), (.12, .24, -.22)), ((.10, .20, -.10), (.10, .30, -.30)), ((.12, .22, .10), (.14, .20, -.44)), ((.12, .28, .22), (.16, .16, -.50)), ((.12, .28, .22), (.16, .16, -.52)), ((.10, .18, .12), (.12, .14, -.24)), ((.08, .12, .12), (.10, .10, -.16))]
 save('a_sweep', fly(cane(SWEEP, CS), UP)); save('a_back', fly(cane(BACK, CB), UP))
 save('a_smash', fly(SMASH, [((.14, .30, -.24), (.14, .30, -.34)), ((.14, .34, -.28), (.14, .34, -.38)), ((.14, .30, -.10), (.14, .30, -.20)), ((.14, .34, .20), (.14, .34, .10)), ((.16, .44, .26), (.16, .40, .16)), ((.16, .46, .26), (.16, .42, .16)), ((.12, .22, .10), (.12, .20, -.04)), ((.08, .12, .12), (.10, .10, -.16))]))
+# --- with a gun in his right fist: held by its middle, muzzle ahead, stock behind. How its barrel lies in RightHand is measured in the game (the big ones, assets/weapons/hold.js, G.swung)
+U = un(A(*((-.94, .34, 0) if OUT.rstrip('/').endswith('elf') else (-.945, .31, .11)))); BEND = 66
+save('g_sweep', cane(SWEEP, CS)); save('g_back', cane(BACK, CB)); GS = [d(k, both=.15 if k.get('both') else 0) for k in SMASH]
+save('g_smash', GS); save('g_sweepA', fly(cane(SWEEP, CS), UP)); save('g_backA', fly(cane(BACK, CB), UP))
+save('g_smashA', fly(GS, [((.14, .30, -.24), (.14, .30, -.34)), ((.14, .34, -.28), (.14, .34, -.38)), ((.14, .30, -.10), (.14, .30, -.20)), ((.14, .34, .20), (.14, .34, .10)), ((.16, .44, .26), (.16, .40, .16)), ((.16, .46, .26), (.16, .42, .16)), ((.12, .22, .10), (.12, .20, -.04)), ((.08, .12, .12), (.10, .10, -.16))]))
