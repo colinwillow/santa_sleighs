@@ -1,0 +1,3 @@
+// Self-lit paint (Colin's rule for everything): every colour shows a little by itself, dark ones lifted more than light ones, so nothing goes black in shadow. No glow, the ink lines stay dark.
+export const LIT = { up: 30, fade: 1.6 };
+export const lit = build => (P, opt) => { const got = build(P, opt); for (const p of P.list.values()) for (const D of [p.B.solid, p.B.free, p.B.cut]) { const c = D.c; for (let i = 0; i < c.length; i += 4) { if (D.k[i] > 90) continue; const m = Math.max(c[i], c[i + 1], c[i + 2], 1), a = LIT.up * Math.max(0, 1 - m / 255) ** LIT.fade, s = (m + a) / m, t = Math.min(s, 1.6); for (let k = 0; k < 3; k++) c[i + k] = Math.min(255, Math.round(c[i + k] * t + a * .3)); } } return got; };
