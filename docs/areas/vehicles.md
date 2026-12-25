@@ -7,6 +7,8 @@
 
 **The parking lot (`?lot=1`): the ice cream van stands there and can be driven** (`assets/cars/lotvan.js`, its place and speed in `VAN`; it is no longer in `layouts/lot.json`). Hatch lit, cone turning, soft music = that one. Steering is Cyanide's (`wheel: 1` in `drive/index.js`): left stick up = gas, sideways = the wheel, back = brake, then reverse, a resting right thumb = gas. Small monsters are run over and thrown, big ones get hurt and stop it; who bites him rocks the van (`struck`, one line in `monsters/hunt.js`). Parked cars, carts, dumpsters and lamps react through `S.shove`; snowed-in cars and houses stop it.
 
+**Backwards** (`BACK` in `drive/index.js`): only the left stick decides, pulled back past about 100 degrees from straight up, whatever the view or a resting right thumb does. It brakes, then reverses; beeper (`audio/pl_back.mp3`, a real truck), the plough's blade goes up. Before, the direction was read in the picture and the camera stands to one side, so a slanted pull meant forwards.
+
 **Open.** All seen in a headless browser only, never on a phone, frame rate not measured; the plough reached 187,000 triangles in the busiest view. The full letter box and the big mailbox still stopped the car in the last test although they are on the `LIGHT` list; snowmen and bins are on it too, but were not seen falling. Trees stop a car. Fallen things are back after a reload.
 
 **Parked: THE TINKERER'S YARD.** Models finished (`assets/cars/yard.js`, `drive/here.js`, `layouts/tinker_yard.json`, `shut` in `tinker.js`), linked from nowhere. Car leaves the yard; the rest of the scene is not played through.
