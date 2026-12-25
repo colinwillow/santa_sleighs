@@ -1,5 +1,6 @@
 // Santa armed: street.html?arm=gatling (snowblower, bauble, wreath, crossbow, tape, milk, star, hook, bell). Together with other addresses: ?hunt=present&arm=gatling, ?try=street/bench&arm=bauble.
-// Right thumb as in the game: sideways turns the view, held up = he turns to the aim and fires; from there further up or back down tips the aim. Tap = jump. The round picture = the next weapon.
+// Right thumb as in Cyanide (docs/PLAY.md): sideways turns the view, held up = he turns his back to the camera and fires at the sight in the middle of the picture for as long as it is held. Which way is his, the height is found for him.
+// Nothing changes the weapon by itself: the button, or he takes one that lies there (hand button, or sliding through it).
 // Keys: F (or the right mouse button) fires, X next weapon, R reload.
 import { glass, GLASS } from '../glass.js';
 import * as T from 'three';
@@ -17,17 +18,21 @@ import { carry, CARRY } from './carry.js';
 import { U } from '../../pieces/corner/look.js';
 import { CAM } from '../../pieces/corner/santa/camera.js';
 import { damp, turn, RUN } from '../../pieces/corner/santa/moves.js';
-// mag = how much is in it, every = seconds between two shots, load = how fast he reloads
+// mag = how much is in it, every = seconds between two shots, load = how fast he reloads, rest = pause before that
+// Rhythm, magazines and cones are Cyanide's (09_combat.js GUNS and GACC, 09h_reload.js AR): the Gatling is its heavy machine gun, bauble and wreath its rocket launcher, the crossbow its rifle, the tape its pistol.
+// Our single-shot ones have no magazine to empty, so their reload is Cyanide's time per shot, taken over a whole magazine
+// (power 1 = a stream: the monsters count it in seconds of steady fire, assets/monsters/hunt.js, so its rate changes nothing about how much they take)
+// cone = [half angle at rest, more with every shot, at most, back per second] in radians; slow = how fast he still walks while he fires; back = the shot pushes him, metres a second
 const GUNS = {
-  gatling: { mag: 90, every: .085, spin: .26, shot: 'candy', power: 1, spread: .02, loft: 0, flash: .62 },
-  snowblower: { mag: 110, every: .075, spin: .3, shot: 'lump', power: 1, spread: .085, loft: 1 },
-  bauble: { mag: 1, every: .3, shot: 'ball', power: 2, spread: 0, loft: 1, flash: .8, load: 1.05, rest: .28 },
-  wreath: { mag: 1, every: .3, shot: 'wreath', power: 2, spread: 0, loft: 1, flash: .95, load: .85, rest: .3 },
-  crossbow: { mag: 1, every: .3, shot: 'ice', power: 2, spread: 0, loft: 1, load: 1.1, rest: .25 },
+  gatling: { mag: 50, every: .055, spin: .2, shot: 'candy', power: 1, spread: 0, cone: [.0077, .0014, .021, .07], slow: .8, load: 2.2, loft: 0, flash: .62 },
+  snowblower: { mag: 110, every: .06, spin: .2, shot: 'lump', power: 1, spread: .085, slow: .8, load: 2.2, loft: 1 },
+  bauble: { mag: 1, every: .3, shot: 'ball', power: 2, spread: 0, loft: 1, flash: .8, load: 1.05, rest: .12, back: 1.5 },
+  wreath: { mag: 1, every: .3, shot: 'wreath', power: 2, spread: 0, loft: 1, flash: .95, load: .85, rest: .12, back: 1.5 },
+  crossbow: { mag: 1, every: .3, shot: 'ice', power: 4, spread: 0, loft: 1, load: .5, rest: .1 },
   toaster: { mag: 1e9, every: .1, tool: 3 },
   grapple: { mag: 1e9, every: .45, tool: 1 },
   sack: { mag: 1e9, every: .1, tool: 2 },
-  tape: { mag: 8, every: .3, shot: 'tape', power: .5, spread: .015, loft: 1, load: 1.2, rest: .3 },
+  tape: { mag: 12, every: .15, shot: 'tape', power: .5, spread: .006, loft: 1, load: 1.1, rest: .1 },
   // act = his whole-body move for it (run = the one while he walks), from = where in it he starts, pace = how much quicker than it was recorded
   milk: { mag: 1e9, every: .1, shot: 'jug', power: 1, spread: 0, loft: 1, hand: 1, act: 'throw', run: 'throw_run', from: .12, pace: 1.3 },
   star: { hand: 1, mag: 1e9, every: .1, power: 2, spread: 0, loft: 0, act: 'throw', run: 'throw_run', from: .16, pace: 1.45 },
@@ -36,12 +41,13 @@ const GUNS = {
   hook: { mag: 1e9, every: .05, act: 'sweep', next: .16, combo: [{ act: 'sweep', from: .12, pace: 1.35, power: 2, reach: 2, wide: 1.1 }, { act: 'sweepL', from: .2, pace: 1.35, power: 2, reach: 2, wide: 1.1 }, { act: 'smash', from: .3, pace: 1.35, late: .06, power: 4, reach: 2.1, wide: .8, deep: 1.35 }] },
   bell: { mag: 1e9, every: .1, act: 'sweep', next: .24, combo: [{ act: 'sweep', from: .1, pace: 1.1, power: 3, reach: 2, wide: 1.1 }, { act: 'sweepL', from: .18, pace: 1.1, power: 3, reach: 2, wide: 1.1 }, { act: 'smash', from: .22, pace: 1.2, late: .06, power: 5, reach: 2.1, wide: .85, deep: 1.35 }] },
 };
-// what the armed camera adds to Santa's own: metres to his right and up
-export const SHOULDER = { side: .46, up: .2, wide: .3 };
-// he tries a find: seconds, how far up, and how far away the next monster must be
-const TRY = { go: .42, once: .5, up: .8, quiet: 9 };
-const AIM = { at: .6, wait: .17, slow: .66, stay: .5, up: .52, down: -.5, det: .25, span: 1.1, help: .24, low: .13, far: 20, twist: .8 };
+// Cyanide's aim (09_combat.js aimPri, RF, XH). wait = seconds held up until he fires, stay = so long he keeps facing that way afterwards
+// The way is his alone. Height: whoever stands within `cone` of that line, or `side` metres beside it when he is nearer than `close` (3 in Cyanide, but its robots are twice as wide as our monsters), out to `far` metres and at most `below` under level per metre. Things that are no enemies only within `things` metres, and never before an enemy. The camera stands beside him: whoever comes straight at him is off the line of the sight, but on his own. Up to `own` metres everything between the two lines counts as aimed at. off = what a radian beside the line counts against a metre of distance
+// tilt = how far and how fast the camera goes up and down so that the sight stands in the middle of the picture; seen = how fast the sight comes, goes, and how long it stays
+const AIM = { wait: .17, stay: .5, cone: 3 * Math.PI / 180, side: .45, close: 9, far: 60, below: .9, things: 28, off: 2, own: 12, twist: .8, tilt: { up: .7, down: -.55, rate: 9 }, seen: { in: 22, out: 7, stay: .6 } };
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp;
+// not used here any more (the camera is santa/camera.js); assets/monsters/lotfight.js still reads it
+export const SHOULDER = { side: .46, up: .2, wide: .3 };
 export async function arm(S, r, cam, H, q) {
   let SE = null; const { P, I, C, M, B } = H, ids = Object.keys(GUNS), night = q.has('night'), named = new URLSearchParams(location.search).get('arm'), town = q.has('town'), found = night || q.has('search') || town && !named, own = new Set(found ? ['hook'] : ids), has = () => ids.filter(k => own.has(k) && k !== 'milk'), snd = ears(), assets = () => [window.TRY?.A, ...(SE ? SE.all.map(e => e.A) : []), ...(window.IN ? [window.IN.house] : []), ...(window.PLACE ? [...window.PLACE.V.values()].map(w => w.A) : [])].filter(A => A?.root?.parent);
   let first = q.get('arm'); if (first === 'cane' || night || town && !named) first = 'hook'; if (first === 'milk') first = 'hook'; if (!GUNS[first]) first = 'gatling'; const got = {}, left = {}; for (const k of ids) left[k] = GUNS[k].mag;
@@ -53,14 +59,14 @@ export async function arm(S, r, cam, H, q) {
   const acts = {}; for (const n of ['smash', 'sweep', 'throw', 'throw_run']) acts[n] = await act(H.M, n); acts.sweepL = await act(H.M, 'sweep', true); let doing = null, stopT = 0, met = false, reach = 0, turnNo = 0, sinceBlow = 9, blow = null, asked = false, was = false;
   const strike = () => { if (doing) doing.stop(); asked = false; if (GU.combo) { turnNo = sinceBlow < .45 ? (turnNo + 1) % GU.combo.length : 0; blow = GU.combo[turnNo]; } else blow = { act: GU.run && Math.hypot(P.vel.x, P.vel.z) > .4 ? GU.run : GU.act, from: GU.from, pace: GU.pace }; doing = acts[blow.act]; doing.go(); doing.t = blow.from; G.fist(true, blow.act === 'sweepL'); reach = 0; };
   const acting = dt => { stopT -= dt; sinceBlow = doing ? 0 : sinceBlow + dt; { const f = fire(); if (f && !was && doing) asked = true; was = f; } for (const n in acts) { const a = acts[n]; if (a === doing && a.on && !free()) a.stop(); const t0 = a.t; a.run(dt * (stopT > 0 ? .06 : blow?.pace || 1)); const h = a.hit + (blow?.late || 0); if (a === doing && t0 < h && a.t >= h) met = true; } if (id === 'hook' && doing) { if (reach === 0 && blow.act !== 'sweepL' && doing.t > doing.hit - .16) { reach = 1; G.A.act('fire', 1); } if (reach === 1 && doing.t > doing.hit + .05) { reach = 2; G.pace('reload', .26); G.A.act('reload', 1); } } if (doing && !doing.on) { G.fist(false); doing = null; if (id === 'milk') { G.away(false); G.A.act('reload', 1); } } };
-  let slept = false, reading = null, want = false, key = false, mouse = false, tapT = 0, blows = true, yaw = P.yaw, pitch = 0, beside = 0, tip = 0, aim = 0, idle = 9, wait = 0, spun = 0, back = false, t = 0, spinning = false, star = null, self = 0, side = 0, reloaded = true, seen = 0;
+  let tilt = 0, bloom = 0, slept = false, reading = null, want = false, key = false, mouse = false, tapT = 0, blows = true, yaw = P.yaw, pitch = 0, beside = 0, tip = 0, aim = 0, idle = 9, wait = 0, spun = 0, back = false, t = 0, spinning = false, star = null, side = 0, reloaded = true, seen = 0;
   // --- thumbs. S.sack (assets/sack) is asked first: in his hand it takes the pull for its own blow, or he lets go of it and the weapon is there
   // down a chimney or in somebody's living room his hands are his own
-  const home = () => S.calm || slept || window.DELIVER?.busy || window.DELIVER?.laden || SE?.on || window.IN && (window.IN.state === 'in' || window.IN.play), fire = () => { const on = (want || tapT > 0 || key || mouse || self > 0) && !home() && !CK.on && !HU.on && !(GU.act && window.MILK?.throwing); return !S.sack?.trigger(on) && on; };
+  const home = () => S.calm || slept || window.DELIVER?.busy || window.DELIVER?.laden || SE?.on || window.IN && (window.IN.state === 'in' || window.IN.play), fire = () => { const on = (want || tapT > 0 || key || mouse) && !home() && !CK.on && !HU.on && !(GU.act && window.MILK?.throwing); return !S.sack?.trigger(on) && on; };
   { const read = I.read; I.read = dt => { if ((want || tapT > 0 || key || mouse) && window.DELIVER?.laden && !DELIVER.busy) DELIVER.down(); acting(dt); read(dt);
         // up on the right stick (santa/thumbs.js): with a gun as long as it is held, with something to hit also a swipe. ARM.blows = false: somebody else does the blows
         want = I.up > AIM.wait; if (GU.act && I.upEnd && I.upEnd <= AIM.wait) tapT = .09; else tapT -= dt; if (GU.act && !blows) { want = false; tapT = 0; }
-      if (!fire()) tip = 0; if (aim > .5) { I.x *= AIM.slow; I.y *= AIM.slow; }
+      if (!fire()) tip = 0; if (aim > .5 && fire()) { const s = GU.slow || 1; I.x *= s; I.y *= s; }
       // backwards: the same steps, played the other way
       wasT = GAITS.map(a => a.time); }; }
   let athome = false, empty = false, held = 1; const last = { at: V(), dir: V() };
@@ -77,7 +83,9 @@ export async function arm(S, r, cam, H, q) {
   // --- the camera over his right shoulder
   const near = () => window.NIGHT ? window.NIGHT.all.filter(e => !e.dead && e.h.foe.pos.y > -50).map(e => e.h.foe) : (S.foes || []).filter(f => f.alive && f.r > .3);
   // the camera itself is santa/camera.js: it gets how far he aims (C.aim: then he stands beside the middle) and says how far right of him the middle lies (C.beside)
-  const rt = V(), go = V(); { const place = C.place; C.place = (p, dt) => { C.aim = GU.act || slept || empty ? 0 : aim; place(p, dt); beside = C.beside; if (S.fall && dt) fall(p, dt); };
+  const rt = V(), go = V(); { const place = C.place; C.place = (p, dt) => { C.aim = GU.act || slept || empty ? 0 : aim; place(p, dt); beside = C.beside; look2(dt); if (S.fall && dt) fall(p, dt); };
+    // while he aims the camera tips so far that the sight stands in the middle of the picture
+    function look2(dt) { let want = 0; if (aim > .3 && !GU.act && !GU.tool && !CAM.small && !S.fall) { cam.getWorldDirection(fd); go.copy(at).sub(cam.position); want = clamp(Math.atan2(go.y, Math.hypot(go.x, go.z)) - Math.asin(clamp(fd.y, -1, 1)), AIM.tilt.down, AIM.tilt.up); } tilt = dt ? damp(tilt, want, want ? AIM.tilt.rate : 5, dt) : tilt; if (Math.abs(tilt) > 1e-4) cam.rotateX(tilt); }
     // the big one falls: for two seconds the camera goes back and down and shows both of them, from the nearest side with a free view
     const FALL = { time: 2.3, in: .4, out: .7, far: [8.5, 7, 5.8, 4.6], up: 1.25, look: 1.7 }, fm = V(), fp = V(), fd = V(), fq = cam.quaternion.clone(), mm = cam.matrix.clone();
     function fall(p, dt) { const f = S.fall; if (!f.to) { f.to = V(); fm.copy(p.pos).lerp(f.p, .6); fm.y = p.y + FALL.look; let best = -1e9; for (const far of FALL.far) for (const u of [0, .3, -.3, .6, -.6, .9, -.9, 1.2, -1.2, 1.6, -1.6]) { fd.set(Math.sin(C.yaw + u) * far, FALL.up - FALL.look, Math.cos(C.yaw + u) * far); const l = fd.length(); fd.divideScalar(l); if (F.W.ray(fm, fd, l + .5)) continue; fp.copy(fm).addScaledVector(fd, l); let k = far - Math.abs(u) * 2.2; for (const q of [p.pos, f.p]) { fd.set(q.x, p.y + 1.3, q.z).sub(fp); const m = fd.length(); if (F.W.ray(fp, fd.divideScalar(m), m - .6)) k -= 5; } if (k > best) { best = k; f.to.copy(fp); } } if (best < -1e8) { S.fall = null; return; } f.look = fm.clone(); }
@@ -86,14 +94,19 @@ export async function arm(S, r, cam, H, q) {
   const eye = V(), dir = V(), at = V(), mz = V(), d = V(), from = V();
   // the line of fire lies in the middle of the picture, right under the sight; the shots leave the muzzle and meet it where it ends
   const side0 = v => { const a = C.yaw + Math.PI; v.set(P.pos.x - Math.cos(a) * beside, P.y + 1.3, P.pos.z + Math.sin(a) * beside); }, mid = V();
-  function look(dt) { let y = C.yaw + Math.PI, p = tip, best = AIM.help, m = null; side0(eye);
-    for (const f of S.foes || []) { if (f.alive === false) continue; const x = f.pos.x - eye.x, z = f.pos.z - eye.z, l = Math.hypot(x, z); if (l > (GU.combo ? 5 : AIM.far) || l < .3) continue; const a = Math.max(0, Math.abs(turn(Math.atan2(x, z) - y)) - Math.min(.5, f.r / l)) + l * .004; if (a < best) { best = a; m = f; } }
-    if (!m && fire()) { best = AIM.low; for (const f of F.loose()) { const x = f.pos.x - eye.x, z = f.pos.z - eye.z, l = Math.hypot(x, z); if (l > 8 || l < .6) continue; const a = Math.max(0, Math.abs(turn(Math.atan2(x, z) - y)) - Math.min(.3, f.r / l)) + Math.abs(tip) * .3; if (a < best) { best = a; m = f; } } }
-    if (m) { const x = m.pos.x - eye.x, z = m.pos.z - eye.z; y = Math.atan2(x, z); p = clamp(Math.atan2(m.pos.y + m.h * .55 - eye.y, Math.hypot(x, z)), -1, 1); }
-    const jump = aim < .05 ? 1 : 1 - Math.exp(-22 * dt); yaw += turn(y - yaw) * jump; pitch += (p - pitch) * jump; dir.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)); const h = F.ray(eye, dir, 30), f = F.foeHit(eye, dir, h ? h.t : 30, .05); at.copy(eye).addScaledVector(dir, f ? f.t + .15 : h ? h.t : 30); return Math.max(.1, at.distanceTo(eye)); }
+  // Cyanide's ladder: enemies first, then things, always the nearest that he can see; a thing never takes the aim from an enemy
+  const sees = (x, y, z, r) => { go.set(x, y, z).sub(eye); const l = go.length(); if (l < r + .3) return true; const h = F.ray(eye, go.divideScalar(l), l - r); return !h; };
+  function mark(L, far, y, best, tall) { let m = null; const sy = Math.sin(y), cy = Math.cos(y); for (const f of L) { if (f.alive === false || f.pos.y < -50) continue; const x = f.pos.x - eye.x, z = f.pos.z - eye.z, l = Math.hypot(x, z); if (l > far || l < .05) continue; const fwd = x * sy + z * cy, lat = x * cy - z * sy, own = ((P.pos.x - eye.x) * cy - (P.pos.z - eye.z) * sy) * clamp((AIM.own - l) / AIM.own * 2, 0, 1), wide = Math.max(0, lat - Math.max(0, own), Math.min(0, own) - lat), off = Math.atan2(wide, Math.max(l, 1)); if (!(fwd > 0 && wide < Math.max(AIM.cone * l, f.r * .8, l < AIM.close ? AIM.side : 0))) continue; const h = f.pos.y + tall(f), k = Math.hypot(l, h - eye.y) + off * AIM.off; if (k >= best || (h - eye.y) / Math.max(1, l) < -AIM.below || !sees(f.pos.x, h, f.pos.z, f.r + .1)) continue; best = k; m = f; } return m; }
+  function look(dt) { let y = C.yaw + Math.PI, p = tip, m = null; side0(eye); const all = S.foes || [], mid1 = f => f.h * .55;
+    if (GU.combo) { let best = .24; for (const f of all) { if (f.alive === false) continue; const x = f.pos.x - eye.x, z = f.pos.z - eye.z, l = Math.hypot(x, z), a = Math.max(0, Math.abs(turn(Math.atan2(x, z) - y)) - Math.min(.5, f.r / l)) + l * .004; if (l < 5 && l > .3 && a < best) { best = a; m = f; } } }
+    else if (aim > .02 || fire()) m = mark(all.filter(f => !f.thing), AIM.far, y, 1e9, mid1) || mark(all.filter(f => f.thing), AIM.things, y, 1e9, mid1) || fire() && mark(F.loose(), AIM.things, y, 1e9, mid1) || null;
+    if (m && !GU.combo) { const x = m.pos.x - eye.x, z = m.pos.z - eye.z; if (Math.abs(x * Math.cos(y) - z * Math.sin(y)) > Math.max(m.r * .7, AIM.cone * Math.hypot(x, z))) y = Math.atan2(x, z); }
+    if (m) p = Math.atan2(m.pos.y + m.h * .55 - eye.y, Math.max(1, Math.hypot(m.pos.x - eye.x, m.pos.z - eye.z)));
+    const jump = aim < .05 ? 1 : 1 - Math.exp(-22 * dt); yaw += turn(y - yaw) * (Math.abs(turn(y - yaw)) < .02 ? 1 : jump); pitch += (p - pitch) * jump; dir.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)); const h = F.ray(eye, dir, 48), f = F.foeHit(eye, dir, h ? h.t : 48, .05); at.copy(eye).addScaledVector(dir, f ? f.t + .15 : h ? h.t : 48); return Math.max(.1, at.distanceTo(eye)); }
   // one shot leaves the weapon
   const hand = V(); function shoot(by) { const A = G.A, k = GU, spot = n => V(...A.spots[n].at).applyMatrix4(A.root.matrixWorld); A.root.updateWorldMatrix(true, false); mz.copy(by || spot('muzzle')); S.loud?.(mz); d.copy(at).sub(mz); let l = d.length(); if (l < .9 || d.dot(dir) < 0) d.copy(dir); d.normalize(); const K = F.kinds[k.shot];
-    if (k.loft && K.g) { l = Math.min(l, k.shot === 'lump' ? 9 : k.shot === 'jug' ? 11 : 13); const up = .5 * Math.asin(clamp(K.g * l / K.v ** 2, 0, .9)); go.set(d.x, 0, d.z).normalize(); const p = Math.asin(clamp(d.y, -1, 1)) + up; d.set(go.x * Math.cos(p), Math.sin(p), go.z * Math.cos(p)); }
+    if (k.loft && K.g) { l = Math.min(l, k.shot === 'lump' ? 12 : k.shot === 'jug' ? 11 : 24); const up = .5 * Math.asin(clamp(K.g * l / K.v ** 2, 0, .9)); go.set(d.x, 0, d.z).normalize(); const p = Math.asin(clamp(d.y, -1, 1)) + up; d.set(go.x * Math.cos(p), Math.sin(p), go.z * Math.cos(p)); }
+    if (k.cone) { const r = (k.cone[0] + bloom) * Math.sqrt(Math.random()), a = Math.random() * 6.283; bloom = Math.min(k.cone[2], bloom + k.cone[1]); rt.set(d.z, 0, -d.x).normalize(); d.addScaledVector(rt, Math.cos(a) * r); d.y += Math.sin(a) * r; d.normalize(); } if (k.back) { P.vel.x -= d.x * k.back; P.vel.z -= d.z * k.back; }
     if (k.spread) d.add(go.set(Math.random() - .5, Math.random() - .5, Math.random() - .5).multiplyScalar(k.spread * 2)).normalize();
     // the muzzle may stand in a wall he presses against: then it is the wall that gets it
     mid.set(P.pos.x, P.y + 1.15, P.pos.z); go.copy(mz).sub(mid); const m = go.length(); go.divideScalar(m); const h = F.ray(mid, go, m); from.copy(mz); if (h) from.copy(h.p).addScaledVector(go, -.06);
@@ -112,7 +125,7 @@ export async function arm(S, r, cam, H, q) {
   function load() { if (G.busy || GU.mag > 1e6 || left[id] === GU.mag) return; if (spinning) { G.fire(0); spinning = false; } if (GU.load) G.pace('reload', GU.load); G.reload(); reloaded = false; }
   // a weapon he finds: it is his from now on, and in his hands as soon as they are free. False = he has it already
   // ready = its body, for the present to lift out; wear() asks for it, true once it is on its way into his fists
-  const ready = async k => { if (!GUNS[k]) return null; own.add(k); left[k] = GUNS[k].mag; await shotOf(k); return got[k]; }, wear = k => { if (k === 'milk') { window.MILK?.golden(3); return true; } if (id === k) return true; if (doing || star || G.busy || LN.busy || BG.busy || TO.hot || !free()) return false; const had = id; next(k); if (id !== k) return false; face.pop(); if (CA && own.size > CARRY.two) { old = null; CA.lay(had); } return true; };
+  const ready = async k => { if (!GUNS[k]) return null; own.add(k); left[k] = GUNS[k].mag; await shotOf(k); return got[k]; }, wear = k => { if (k === 'milk') { window.MILK?.golden(3); return true; } if (id === k) return true; if (doing || star || G.busy || LN.busy || BG.busy || TO.hot || !(free() || P.slideT > 0)) return false; const had = id; next(k); if (id !== k) return false; face.pop(); if (CA && own.size > CARRY.two) { old = null; CA.lay(had); } return true; };
   // --- the round picture
   const face = button(() => next(), () => has().map(k => ({ k, pic: pics[k], now: k === id })), k => next(k)), pics = {}; const ring = () => { const k = GU.mag > 1e6 ? null : clamp(left[id] / GU.mag, 0, 1); face.arc(k); face.empty(k === 0); };
   const shotOf = async k => { const g = await take(k); if (g !== G && g !== old) { g.on(false); g.step(9, t); } if (!pics[k]) { g.fold(0); pics[k] = true; warm(r, g); if (g !== G) g.fold(1); } return pics[k]; };
@@ -123,11 +136,9 @@ export async function arm(S, r, cam, H, q) {
   // the others come in quietly, one after the other
   const later = (async () => { for (const k of ids) { if (got[k] && pics[k]) continue; if (!window.LOCK) await new Promise(f => setTimeout(f, 500)); await shotOf(k); } await starTwin(); })();
   const LN = await lines(S, H, F, snd), BG = bag(S, H, F, snd), TO = await toast(S, H, F, snd), aimer = sight(S.scene), CK = cork(S, H, F, snd, LN), HU = await hurt(S, H, F, snd, () => LN.busy || BG.busy || BG.state === 'float' || CK.on || home() || !!star), LT = found || town || q.has('loot') ? await loot(S, H, { ready, wear, own }, F, snd) : null; if (q.has('loot')) { S.drop('gift', { x: P.pos.x + .9, z: P.pos.z - 2.6 }); S.drop('cookie', { x: P.pos.x - .7, z: P.pos.z - 2 }); }
-  // right after a find he tries it out once by himself, into the air; the stick, a trigger or anything coming close, and he leaves it
-  S.onGift = k => { if (k === id && (GU.tool === undefined || GU.tool === 3) && !near().some(f => Math.hypot(f.pos.x - P.pos.x, f.pos.z - P.pos.z) < TRY.quiet)) self = GU.tool === 3 ? 1.1 : GU.spin === undefined ? TRY.once : GU.spin + TRY.go; };
   // how far the weapon reaches ahead of him, and how much of that a wall takes away
   const longs = new Map(), wa = V(), wb = V(); function near2(dt) { if (!G.high) return 0; let L = longs.get(id); if (!L) { const m = G.A.spots.muzzle?.at || [0, 0, 1], g = G.A.spots.grip?.at || [0, 0, 0]; longs.set(id, L = G.K.at[2] + (G.K.long || m[2] - g[2]) * G.K.s + .12); } const y = P.yaw + G.turn - G.side; let t = L; for (const x of [-.55, -.1]) { wa.set(P.pos.x - Math.sin(P.yaw) * .1 + Math.cos(y) * x, P.y + 1.2, P.pos.z - Math.cos(P.yaw) * .1 - Math.sin(y) * x); const h = F.ray(wa, wb.set(Math.sin(y), 0, Math.cos(y)), L); if (h) t = Math.min(t, h.t); } const to = empty ? 0 : clamp((L - t) / (L * .42), 0, fire() ? .5 : 1); return damp(G.near, to, to > G.near ? 15 : 6, dt); }
-  function step(dt) { if (self > 0) { if (!home() && (self -= dt) <= 0 || Math.hypot(I.x, I.y) > .3 || want || key || mouse || doing && GU.act || GU.spin === undefined && left[id] < GU.mag) self = 0; else if (!GU.act) tip = TRY.up; if (!self) tip = 0; } t += dt; const h0 = !!home(); if (h0 !== athome) { athome = h0; face.visible(!h0); } const e0 = h0 || CK.on || HU.on || !!S.sack?.held; if (e0 !== empty) { empty = e0; G.on(!e0); } CK.step(dt); HU.step(dt); const on = fire(), f = free(); idle = on ? 0 : idle + dt; aim = damp(aim, (on || idle < AIM.stay) && f ? 1 : 0, on ? 26 : 9, dt); if (on && aim < .5) aim = .5; const far = look(dt); if (GU.tool === 1 && on) { const c = LN.mean(eye, C.yaw + Math.PI, tip); if (c) { at.copy(c); dir.copy(c).sub(eye).normalize(); } }
+  function step(dt) { t += dt; if (GU.cone) bloom = Math.max(0, bloom - GU.cone[3] * dt); const h0 = !!home(); if (h0 !== athome) { athome = h0; face.visible(!h0); } const e0 = h0 || CK.on || HU.on || !!S.sack?.held; if (e0 !== empty) { empty = e0; G.on(!e0); } CK.step(dt); HU.step(dt); const on = fire(), f = free(); idle = on ? 0 : idle + dt; aim = damp(aim, (on || idle < AIM.stay) && f ? 1 : 0, on ? 26 : 9, dt); if (on && aim < .5) aim = .5; const far = look(dt); if (GU.tool === 1 && on) { const c = LN.mean(eye, C.yaw + Math.PI, tip); if (c) { at.copy(c); dir.copy(c).sub(eye).normalize(); } }
     const w = aim > .02 && f && !GU.act ? clamp(turn(yaw - P.yaw), -1.25, 1.25) * aim : 0; G.turn = damp(G.turn, w, 24, dt); G.up = damp(G.up, pitch * aim * .8, 14, dt); if (G.turn !== 0 && Math.abs(G.turn) < 1e-4) G.turn = 0;
     // empty, or left alone half empty: he fills it up by himself
     if (!G.busy && !reloaded) { reloaded = true; left[id] = GU.mag; } wait -= dt; const wide = G.open; if (wide < 1 && !empty) { if (on || want || key) G.hurry(); wait = Math.max(wait, .02); }
@@ -143,7 +154,7 @@ export async function arm(S, r, cam, H, q) {
     // what the shelf shows flying out of them flies for real here
     if (id === 'crossbow' && G.A.state.fire.k > 0 && !G.A.state.reload.k) G.A.parts.bolt.visible = false; if (id === 'tape') G.A.parts.strip.visible = false;
     if (!GU.tool && (can || (asked && f && !G.busy && !star)) && (!doing || (GU.combo && doing.t > doing.hit + (blow.late || 0) + GU.next)) && wait <= 0 && left[id] > 0 && Math.abs(turn(yaw - P.yaw) - G.turn) < (GU.act ? .3 : .5)) { if (auto) { if (spun > GU.spin) { shoot(); wait = Math.max(wait + GU.every, 0); } } else if (GU.act) { strike(); wait = doing ? 0 : GU.every; } else { G.fire(); wait = GU.every; if (!GU.hand) { shoot(); wait = GU.every; } } } if (wait < -1) wait = -1;
-    if (star) flyStar(dt); F.step(dt); LT?.step(dt, t); SE?.step(dt); CA?.step(dt); LN.step(dt, t); ring(); seen = damp(seen, aim > .5 && !GU.combo ? 1 : 0, 14, dt); aimer(at, cam, seen); }
+    if (star) flyStar(dt); F.step(dt); LT?.step(dt, t); SE?.step(dt); CA?.step(dt); LN.step(dt, t); ring(); { const s = !GU.combo && f && idle < AIM.seen.stay ? 1 : 0; seen = damp(seen, s, s ? AIM.seen.in : AIM.seen.out, dt); } aimer(at, cam, seen); }
   // on(false): he has no weapon, no button, and takes no taps, until on(true); step() need not be called meanwhile. For the table where places are put together
   function on(v) { if (slept === !v) return; slept = !v; want = key = mouse = false; if (slept) { if (spinning) { G.fire(0); spinning = false; } TO.drop(); snd.hum('spin', 0); if (doing) { doing.stop(); doing = null; } if (star) { star = null; twin.root.visible = false; } if (old) { old.on(false); old.step(9, t); old = null; } athome = empty = true; aim = 0; face.visible(false); G.on(false); G.step(9, t); seen = 0; aimer(at, cam, 0); } }
   // the ground has changed: the triangles are read again, a slice a frame. area = { x0, x1, z0, z1 }, without it the street. Until it is done the old ones count
