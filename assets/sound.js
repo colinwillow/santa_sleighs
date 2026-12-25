@@ -7,8 +7,8 @@ import * as T from 'three'; import { gain, from } from './levels.js';
 // EAR.only = new Set([...names]): everything else is silent for a moment (a scene)
 export const EAR = { at: null, on: true };
 const one = {}, loops = {}, buf = {}, last = {}, runs = new Map(), v = new T.Vector3(); let ac = null, out = null, asked = new Set();
-const url = f => new URL(`../audio/${f}.mp3`, import.meta.url);
-async function fetchAll() { if (!ac) return; for (const f of [...Object.values(one).flat(), ...Object.values(loops).map(l => l[0])]) { if (asked.has(f)) continue; asked.add(f); try { const r = await fetch(url(f)); if (!r.ok) continue; const b = await r.arrayBuffer(); ac.decodeAudioData(b, x => { buf[f] = x; }, () => {}); } catch (e) { asked.delete(f); } } }
+const url = f => new URL(`../audio/${f}${f.endsWith('.jxa') ? '' : '.mp3'}`, import.meta.url);
+async function fetchAll() { if (!ac) return; for (const f of [...Object.values(one).flat(), ...Object.values(loops).map(l => l[0])]) { if (asked.has(f)) continue; asked.add(f); try { const r = await fetch(url(f)); if (!r.ok) continue; const b = await r.arrayBuffer(); if (f.endsWith('.jxa')) { buf[f] = (await import('./cars/fly/sound.js')).unpack(ac, b); continue; } ac.decodeAudioData(b, x => { buf[f] = x; }, () => {}); } catch (e) { asked.delete(f); } } }
 function open() {
   if (ac) { if (ac.state !== 'running') ac.resume(); return; } if (!Object.keys(one).length) return; try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
   ac.resume(); out = ac.createGain(); out.gain.value = .8; const c = ac.createDynamicsCompressor(); out.connect(c); c.connect(ac.destination); fetchAll();
