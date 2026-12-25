@@ -17,16 +17,20 @@ import { gifts } from './gifts.js';
 import { lighter } from './light.js';
 import { sounds } from './sound.js';
 import { twin } from './shade.js';
+import { nap } from './nap.js';
+import { air } from '../drive/air.js';
 export const FLY = { fwd: 13, back: 7, side: 9, up: 5.5, down: 6.5, acc: 2.4, glide: .8, vAcc: 3, turn: 2.3, turnIn: 5, bank: .42, slip: .03, tip: .35, start: 2.7, low: .45, high: 24, aim: 1.05 };
-const CAM = { wide: 8.0, tall: 10.6, up: 1.55, pitch: .30, near: 3.4, side: 1.9, sideTall: 1.3, keep: .45 }, HOP = .8, START = [.15, -8.6, Math.PI + .06];
-export async function fly(S, r, cam, H) {
+const CAM = { wide: 8.0, tall: 10.6, up: 1.55, pitch: .30, near: 3.4, side: 1.9, sideTall: 1.3, keep: .45 }, HOP = .8, PLACE = [.15, -8.6, Math.PI + .06];
+// o.at: x, z, yaw where it is parked instead of PLACE. o.from: x, z where Santa starts, looking at it. o.nap: it sleeps under snow, wakes when he comes near, has reins and coughs before it flies (nap.js). o.hidden: loaded, but not there until show(). o.left(): told once, when he has flown up and away
+export async function fly(S, r, cam, H, o = {}) {
+  const START = o.at || PLACE; if (o.from) { const [x, z] = o.from, { P, C } = H; P.pos.set(x, 0, z); P.y = P.pos.y = S.ground(x, z); P.yaw = Math.atan2(START[0] - x, START[1] - z); C.face(P.yaw + Math.PI); C.snap(P); }
   // low: a smaller sack, so that from behind one sees him and not only his hat
-  const A = await make('cars', 'sleigh', { low: 1 }), { P, C, M, B, I } = H, W = space(S), body = A.parts.body, snd = sounds(cam), gun = shots(S, W, snd);
+  const A = await make('cars', 'sleigh', { low: 1, ...(o.nap ? { nap: 1, reins: 1 } : {}) }), { P, C, M, B, I } = H, W = space(S), body = A.parts.body, snd = sounds(cam), gun = shots(S, W, snd);
   const J = { state: 'park', t: 0, pos: V(START[0], 0, START[1]), vel: V(0, 0, 0), yaw: START[2], yr: 0, pitch: 0, bank: 0, vp: 0, vb: 0, aim: 0, fire: false, lift: false, down: false, latch: false, k: 0, dt: .016, bump: 0, spot: null }; J.pos.y = S.ground(J.pos.x, J.pos.z); A.root.rotation.order = 'YXZ'; S.scene.add(A.root); W.field(S.scene);
   // his sitting clip: he only breathes and looks round
   const sit = await sitting(M, 'sit_sleigh');
   // two of the street's six lamp places for the headlamp and the tail lights, carried along
-  const lit = A.lights.map(l => { const i = U.uP.value.findIndex(p => p.x < -90); if (i >= 0) U.uP.value[i].x = 0; return [i, l]; }).filter(l => l[0] >= 0), v = V(0, 0, 0), w = V(0, 0, 0), q = new T.Quaternion(), q2 = new T.Quaternion();
+  let lit = []; const light = () => { lit = A.lights.map(l => { const i = U.uP.value.findIndex(p => p.x < -90); if (i >= 0) U.uP.value[i].x = 0; return [i, l]; }).filter(l => l[0] >= 0); }; if (!o.hidden) light(); const v = V(0, 0, 0), w = V(0, 0, 0), q = new T.Quaternion(), q2 = new T.Quaternion();
   const orient = () => { A.root.position.copy(J.pos); A.root.rotation.set(J.pitch, J.yaw, -J.bank); A.root.updateMatrixWorld(true); for (const [i, l] of lit) { v.set(...l.at).applyMatrix4(A.root.matrixWorld); U.uP.value[i].set(v.x, v.y, v.z, Math.max(.001, l.reach * l.k)); U.uC.value[i].set(...l.color); } };
   // parked it stops him like everything else; its shadow is in the street's one drawing. In the air it has a shadow of its own, together with him
   let stops = [], rt = null; const own = B.shadow, solid = on => { for (const s of stops) S.solids.splice(S.solids.indexOf(s), 1); stops = on ? A.solids.map(s => { const x = (s.x0 + s.x1) / 2, z = (s.z0 + s.z1) / 2, c = Math.cos(J.yaw), n = Math.sin(J.yaw); return { x: J.pos.x + c * x + n * z, z: J.pos.z - n * x + c * z, y0: J.pos.y + s.y0 - .3, y1: J.pos.y + s.y1, hx: (s.x1 - s.x0) / 2, hz: (s.z1 - s.z0) / 2, yaw: J.yaw, n: 'sleigh' }; }) : []; S.solids.push(...stops); };
@@ -34,7 +38,7 @@ export async function fly(S, r, cam, H) {
   const both = twin(B, A, J.pos, 4.6);
   // where he stands beside it: next to it and free to stand
   const from = { p: V(0, 0, 0), yaw: 0 }, local = p => v.copy(p).sub(J.pos).applyAxisAngle(w.set(0, 1, 0), -J.yaw);
-  const near = () => { if (J.state !== 'park' || !P.grounded || P.slideT > 0 || P.rollT > 0) return false; const l = local(P.pos); return Math.max(Math.abs(l.x) - 1, 0) < 1.5 && l.z > -2.7 && l.z < 3.2; };
+  const near = () => { if (!A.root.visible || J.state !== 'park' || !P.grounded || P.slideT > 0 || P.rollT > 0) return false; const l = local(P.pos); return Math.max(Math.abs(l.x) - 1, 0) < 1.5 && l.z > -2.7 && l.z < 3.2; };
   const beside = () => { for (const [x, z] of [[1.75, .5], [-1.75, .5], [1.75, -.8], [-1.75, -.8], [2.3, .3], [-2.3, .3], [0, 3.1]]) { v.set(x, 0, z).applyAxisAngle(w.set(0, 1, 0), J.yaw).add(J.pos); if (!S.solids.some(s => { if (s.n === 'sleigh' || s.y1 < J.pos.y + .45 || s.y0 > J.pos.y + 1.7) return false; const c = Math.cos(s.yaw || 0), n = Math.sin(s.yaw || 0), dx = v.x - s.x, dz = v.z - s.z; return Math.abs(c * dx - n * dz) < (s.r ?? s.hx) + .4 && Math.abs(n * dx + c * dz) < (s.r ?? s.hz) + .4; })) break; } v.y = S.ground(v.x, v.z); return v.clone(); };
   const to = s => { J.state = s; J.t = 0; };
   const press = () => { if (near()) { from.p.copy(P.pos); from.p.y = P.y; from.yaw = P.yaw; J.k0 = J.k; to('in'); snd.go('lever', .5); solid(false); still(false); } else if (J.state === 'up' || J.state === 'air') { J.spot = W.free(J.pos, J.yaw); to('land'); } };
@@ -51,7 +55,7 @@ export async function fly(S, r, cam, H) {
     if (flying()) { let vyT = 0, err = 0, tx = 0, tz = 0, k = FLY.glide;
       if (J.state === 'land') { const G = J.spot, dx = G.x - J.pos.x, dz = G.z - J.pos.z, l = Math.hypot(dx, dz), g = W.floor(G.x, G.z), h = J.pos.y - g, over = l > 1.2 && Math.abs(J.pos.x) > 2.4, up = over ? Math.max(9.6, g) : 0; err = turn(G.yaw - J.yaw); const sp = Math.min(FLY.fwd * .75, l * 1.6), go = over && J.pos.y < up - 1.2 ? 0 : 1; tx = dx / (l || 1) * sp * go; tz = dz / (l || 1) * sp * go; k = 3.2; vyT = over ? clamp((up - J.pos.y) * 1.5, -4, FLY.up) : l > .8 ? clamp((Math.max(g + 3, Math.min(J.pos.y, l * .8 + g + 2.4)) - J.pos.y) * 1.5, -4, 3) : -Math.min(FLY.down * .7, .35 + h * 1.1);
         if (h < 1.5 && l < .8 && A.state.fly.to) { A.act('fly', 0); snd.go('fold', .5); } if (h < .02 && l < .25) { J.vel.set(0, 0, 0); J.pos.y = g; if (!A.state.fly.to && A.state.fly.k <= 0) { snd.go('down', .5); to('out'); from.p.copy(beside()); from.yaw = Math.atan2(from.p.x - J.pos.x, from.p.z - J.pos.z); still(true); } } }
-      else if (J.state === 'up') { const h = sm(A.state.fly.k, .30, .95) * FLY.start; vyT = (J.y0 + h - J.pos.y) * 6; err = 0; if (A.state.fly.k >= 1) to('air'); }
+      else if (J.state === 'up') { const h = sm(A.state.fly.k, .30, .95) * FLY.start; vyT = (J.y0 + h - J.pos.y) * 6; err = 0; if (o.nap) { const e = sm(A.state.fly.k, .25, .5); tx = clamp(.2 - J.pos.x, -1, 1) * 1.6 * e; k = 3; } if (A.state.fly.k >= 1) to('air'); }
       else { err = turn(J.face - J.yaw); const c = Math.cos(J.face), s = Math.sin(J.face), m = Math.hypot(wish.x, wish.z), f = -wish.z * (wish.z < 0 ? FLY.fwd : FLY.back), d = -wish.x * FLY.side; tx = s * f + c * d; tz = c * f - s * d; if (m > .12) k = FLY.acc; vyT = J.lift ? FLY.up : J.down ? -FLY.down : 0; const E = W.edge(J.pos, tx, tz, vyT, FLY); tx = E.x; tz = E.z; vyT = E.y; }
       const yT = clamp(err * 4, -FLY.turn, FLY.turn); J.yr += (yT - J.yr) * (1 - Math.exp(-FLY.turnIn * dt)); J.yaw += J.yr * dt; const fx = Math.sin(J.yaw), fz = Math.cos(J.yaw), f0 = v3.x * fx + v3.z * fz, a = 1 - Math.exp(-k * dt); v3.x += (tx - v3.x) * a; v3.z += (tz - v3.z) * a; v3.y += (vyT - v3.y) * (1 - Math.exp(-(J.state === 'air' ? FLY.vAcc : 6) * dt)); J.pos.addScaledVector(v3, dt);
       const g = W.floor(J.pos.x, J.pos.z), lo = J.state === 'air' ? g + FLY.low : g; if (J.pos.y < lo) { J.pos.y = J.state === 'air' ? damp(J.pos.y, lo, 10, dt) : lo; if (v3.y < 0) v3.y *= Math.exp(-12 * dt); }
@@ -65,13 +69,13 @@ export async function fly(S, r, cam, H) {
   // ---- what is drawn: sleigh, then him on its bench
   const a = V(0, 0, 0), b = V(0, 0, 0), qa = new T.Quaternion(), qb = new T.Quaternion(); let T0 = 0;
   M.pose = dt => { if (!riding()) return foot.pose(dt); T0 += dt; J.dt = dt; const X = A.air; X.flap = J.state === 'up' ? sm(J.vel.y, .1, 2) * .7 : J.lift ? 1 : J.state === 'land' ? sm(J.vel.y, -.5, -3) * .5 : Math.min(.35, Math.max(0, J.acc || 0) * .05); X.push = Math.min(1, Math.hypot(J.vel.x, J.vel.z) / 9 + (J.lift ? .6 : 0)); X.fire = damp(X.fire, J.fire ? 1 : 0, J.fire ? 9 : 2.5, dt);
-    if (J.state === 'in' && J.t >= HOP) { to('up'); J.y0 = J.pos.y; A.act('fly', 1); snd.go('unfold', .6); } orient(); A.step(dt, T0); A.root.updateMatrixWorld(true);
+    if (J.state === 'in' && J.t >= HOP && Z && !Z.done) { to('cough'); snd.go('thud', .5); } if (J.state === 'in' && J.t >= HOP || J.state === 'cough' && Z.cough(dt)) { if (Z) Z.done = true; to('up'); J.y0 = J.pos.y; A.act('fly', 1); snd.go('unfold', .6); } orient(); A.step(dt, T0); A.root.updateMatrixWorld(true);
     let k = J.state === 'in' ? J.t / HOP : J.state === 'out' ? 1 - J.t / HOP : 1; const done = J.state === 'out' && k <= 0; k = clamp(k); const e = sm(k, 0, 1), s = sm(k, .45, .95); body.localToWorld(b.set(0, LIFT, 0)); body.getWorldQuaternion(qb); qa.setFromAxisAngle(w.set(0, 1, 0), from.yaw); a.copy(from.p); B.root.position.lerpVectors(a, b, e); B.root.position.y += Math.sin(Math.PI * k) * (.95 - .25 * k); B.root.quaternion.copy(qa).slerp(qb, e); B.model.position.set(0, 0, 0); B.model.rotation.set(0, 0, 0);
     const stand = (1 - s) * (1 - sm(k, 0, .15)); M.D.play?.(stand, 0, 0, dt); for (const n in M.act) { M.act[n].setEffectiveWeight(n === 'float' ? (1 - s) * sm(k, 0, .15) : n === 'calm' && !M.D.on ? stand : 0); } M.act.float.time = (M.act.float.time + dt) % M.act.float.getClip().duration; sit.setEffectiveWeight(s); sit.time = (sit.time + dt) % sit.getClip().duration; M.mix.update(0);
     // he leans with it: into the turn, forward when it pushes, and looks where he aims. Hips and arms stay with the sleigh, so his hands stay on the levers
     if (k >= 1) { const h = B.bones.mixamorig_Head; q.setFromEuler(E.set(clamp(-J.aim * .35 - J.pitch * .5, -.35, .4), clamp(turn((J.face ?? J.yaw) - J.yaw) * .5, -.5, .5), J.bank * .55)); h.quaternion.multiply(q); }
-    B.root.updateMatrixWorld(true); if (J.state === 'in' || J.state === 'out') { P.pos.copy(B.root.position); P.y = P.pos.y; }
-    gun.step(dt, J, A, X); snd.air(dt, J, X); if (done) { to('park'); solid(true); P.pos.copy(from.p); P.y = P.pos.y = S.ground(P.pos.x, P.pos.z); P.yv = 0; P.yaw = from.yaw; P.vel.set(0, 0, 0); P.grounded = true; P.air = P.jumps = 0; P.jumpBuf = 0; P.landT = 9; P.flip = null; for (const n in M.W) M.W[n] = 0; M.W.calm = 1; sit.setEffectiveWeight(0); B.root.rotation.set(0, P.yaw, 0); foot.pose(0); } };
+    if (Z) { Z.step(dt); if (k >= 1) Z.jerk(); } B.root.updateMatrixWorld(true); Z?.reins(k > .9); if (J.state === 'in' || J.state === 'out') { P.pos.copy(B.root.position); P.y = P.pos.y; }
+    gun.step(dt, J, A, X); if (J.state !== 'cough') snd.air(dt, J, X); if (o.left && J.state === 'air' && (J.pos.y > 9 || J.t > 7)) { const f = o.left; o.left = null; f(); } if (done) { to('park'); solid(true); P.pos.copy(from.p); P.y = P.pos.y = S.ground(P.pos.x, P.pos.z); P.yv = 0; P.yaw = from.yaw; P.vel.set(0, 0, 0); P.grounded = true; P.air = P.jumps = 0; P.jumpBuf = 0; P.landT = 9; P.flip = null; for (const n in M.W) M.W[n] = 0; M.W.calm = 1; sit.setEffectiveWeight(0); B.root.rotation.set(0, P.yaw, 0); foot.pose(0); } };
   const E = new T.Euler(0, 0, 0, 'YXZ');
   // ---- the camera: further back and higher, held up by walls, the street's own one takes over again on foot
   const eye = V(0, 0, 0), at = V(0, 0, 0), look = V(0, 0, 0), dir = V(0, 0, 0), qo = new T.Quaternion(), po = V(0, 0, 0); let room = 1, off = V(0, 0, 0);
@@ -80,9 +84,12 @@ export async function fly(S, r, cam, H) {
     const free = clamp(W.ray(look, dir, full, .3) / full, CAM.near / full, 1); room = free < room ? damp(room, free, 10, dt) : damp(room, free, 2, dt); // a little to his right, so that one looks past the sack at him; the view itself is moved less than the eye
     const sd = (tall ? CAM.sideTall : CAM.side) * room; v.set(Math.cos(C.yaw), 0, -Math.sin(C.yaw)); eye.copy(look).addScaledVector(dir, full * room).addScaledVector(v, sd); look.addScaledVector(v, sd * CAM.keep); eye.y = Math.max(eye.y + (1 - room) * 1.6, S.ground(eye.x, eye.z) + .4); cam.position.copy(eye); cam.up.set(0, 1, 0); cam.lookAt(look); if (J.k < 1) { const k = J.k * J.k * (3 - 2 * J.k); cam.position.lerpVectors(po, eye, k); q2.copy(cam.quaternion); cam.quaternion.copy(qo).slerp(q2, k); } };
   C.inside = p => J.k > 0 ? false : foot.inside(p); C.veil = (p, dt) => J.k > 0 ? 0 : foot.veil(p, dt); B.shadow = r => riding() ? both(r) : own(r);
+  // beside the road he takes off between wires and a pole: what stands before the lens dissolves
+  const over = o.nap ? air(S) : null, seen = C.place; if (over) W.snow.visible = false; if (over) C.place = (p, dt) => { W.snow.visible = J.k > 0; const low = J.k > 0 && cam.position.y < 9; over.step(cam.position.z, low ? cam.position : null); over.fade(low ? sm(J.k, .3, 1) : 0, cam.position.distanceTo(J.pos) + 1.5); seen(p, dt); };
   const high = lighter(S, [A.root, B.root, W.snow, S.man]); let up = false;
   // presents: windows are painted after the lists are sorted
   const G = gifts(S, W, snd, cam), drop = () => { if (J.state === 'air') G.drop(J, A); }, gift = button(drop, GIFT, 96, 86); addEventListener('keydown', e => { if (e.code === 'KeyG' && !e.repeat) drop(); });
-  orient(); solid(true); A.step(0, 0); still(true);
-  return window.FLY = { J, A, W, hold, press, near, G, drop, FLY, CAM, gun, step(dt) { up = riding() && cam.position.y > (up ? 7.2 : 8); high(up); if (!riding()) { T0 += dt; A.air.flap = A.air.push = A.air.fire = 0; A.step(dt, T0); orient(); snd.air(dt, J, A.air); gun.step(dt, J, A, A.air); } icon(near() ? 1 : J.state === 'air' ? 2 : 0, dt); G.step(dt); gift(J.state !== 'air' ? 0 : G.ready(J, A) ? 2 : 1); } };
+  const Z = o.nap ? nap(S, A, J, H, snd) : null, show = () => { if (A.root.visible) return; A.root.visible = true; light(); solid(true); orient(); still(true); };
+  A.step(0, 0); if (o.hidden) A.root.visible = false; else solid(true); orient(); if (!o.hidden) still(true);
+  return window.FLY = { J, A, W, hold, press, near, G, drop, FLY, CAM, gun, nap: Z, show, step(dt) { up = riding() && cam.position.y > (up ? 7.2 : 8) - (Z ? 2.6 : 0); high(up); if (!riding()) { A.air.flap = A.air.push = A.air.fire = 0; if (Z) Z.step(dt); if (!Z?.asleep) T0 += dt; A.step(Z?.asleep && A.state.lamp.k === A.state.lamp.to ? 0 : dt, T0); if (Z?.asleep) for (let k = 0; k < 3; k++) A.parts['puff' + k].visible = false; orient(); snd.air(dt, J, A.air); gun.step(dt, J, A, A.air); } icon(near() ? 1 : J.state === 'air' ? 2 : 0, dt); G.step(dt); gift(J.state !== 'air' ? 0 : G.ready(J, A) ? 2 : 1); } };
 }
