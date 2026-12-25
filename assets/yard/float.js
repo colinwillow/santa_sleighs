@@ -5,7 +5,7 @@
 import * as T from 'three';
 import { say, hum } from '../sound.js';
 import { limbs } from '../home/limbs.js';
-import { withFar, Bulbs, egg, limb, lathe, soft, glow, geo, lerp, clamp, smooth, TAU, INK } from './util.js';
+import { withFar, busy, Bulbs, egg, limb, lathe, soft, glow, geo, lerp, clamp, smooth, TAU, INK } from './util.js';
 import { root } from './feud.js';
 import { text as ink } from './lot.js';
 import { near } from '../kit.js';
@@ -128,7 +128,7 @@ function sounds(g, was, u, dt) { const t = u.T; if (t <= 0 || t === was || t < w
 // ---- HANDS
 function hands(bulbs) {
   const u = { T: 0, turn: 0, v: 0, grip: 0, still: 0, ready: true, view: 0, watch: false, z: 0, s: { m: 0, c: 0 }, eye: [0, 0], base: null }; let hook = null, rt = null; const Hd = new T.Vector3(), W1 = new T.Vector3(), a = new T.Vector3(), b = new T.Vector3(), M = new T.Matrix4(), Q = new T.Quaternion(), UP = new T.Vector3(0, 1, 0);
-  const grab = H => { if (hook === H) return; hook = H; const was = H.M.pose, l = limbs(H.B); H.M.pose = dt => { was(dt); if (u.grip < .01 && u.own) { u.own(); u.own = null; } if (u.grip < .01 || !rt?.parent) return; Hd.set(HUB[0] + Math.sin(u.turn) * ARM, HUB[1] + Math.cos(u.turn) * ARM, HUB[2] + .14); rt.localToWorld(Hd); const D = H.M.D; if (D && !u.own) { const w = D.swig, no = () => { }; D.swig = no; u.own = () => { if (D.swig === no) D.swig = w; }; } const e = smooth(u.grip); l.bend((.14 - .11 * Math.cos(u.turn)) * e, H.P.yaw); l.arm('Right', Hd, e); };
+  const grab = H => { if (hook === H) return; hook = H; const was = H.M.pose, l = limbs(H.B); H.M.pose = dt => { was(dt); const mine = !!rt?.parent && (u.grip > .01 || u.watch); if (mine || u.own) busy(H, u.own = mine); if (u.grip < .01 || !rt?.parent) return; Hd.set(HUB[0] + Math.sin(u.turn) * ARM, HUB[1] + Math.cos(u.turn) * ARM, HUB[2] + .14); rt.localToWorld(Hd); const e = smooth(u.grip); l.bend((.14 - .11 * Math.cos(u.turn)) * e, H.P.yaw); l.arm('Right', Hd, e); };
     // he, the crank and the head in one picture; a little back for the proud moment
     const Cm = H.C, place = Cm.place, cam = globalThis.CORNER.cam; Cm.place = (P, dt) => { place(P, dt); u.view += ((u.watch ? 1 : 0) - u.view) * (1 - Math.exp(-(u.watch ? 2.2 : 3) * dt)); if (u.view < .004 || !rt?.parent) return; const tall = innerHeight > innerWidth, k = sm(u.T, C.lights, C.proud + .4) * (1 - sm(u.T, C.sigh + 1, C.end)); a.set(lerp(1.3, 1.5, k), lerp(1.9, 2.1, k), lerp(tall ? 6.1 : 4.5, tall ? 7.1 : 5.3, k)); b.set(a.x - (tall ? .213 : .16) * 5, a.y + (tall ? -.10 : .02) * 5 + .25, a.z - 5); rt.localToWorld(a); rt.localToWorld(b); M.lookAt(a, b, UP); Q.setFromRotationMatrix(M); const v = smooth(u.view); cam.position.lerp(a, v); cam.quaternion.slerp(Q, v); cam.updateMatrixWorld(); }; };
   return {
