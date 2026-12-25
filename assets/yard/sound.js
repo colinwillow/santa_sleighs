@@ -25,7 +25,7 @@ const SAY = {
   grave_yours: { more: [[0, 'ms_spade'], [0, 'ms_spadehit'], [0, 'ms_woodstep*2'], [0, 'st_snow_plop'], [0, 'sa_snow*6']] },
   grave_arch: { more: [[0, 'hm_creak*2']] },
   garage: { more: [[0, 'ca_shutter'], [0, 'st_wood*2'], [0, 'st_iron']] },
-  car_shy: { more: [[0, 'cc_toot'], [0, 'sa_snow*6']] },
+  car_shy: { more: [[0, 'cc_toot*1'], [0, 'sa_snow*6']] },
   founder_wants: { more: [[0, 'st_coin*2'], [0, 'st_iron']] },
   fence_gate: { open: [[.05, 'st_squeal*2', .6], [.05, 'st_wood*2', .6, 1.2, -1]] },
 };
