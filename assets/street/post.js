@@ -31,7 +31,11 @@ export const hydrant = { id: 'hydrant', name: 'Hydrant', tags: ['street', 'wear'
     drift(B, .4, .4, 8, { n: 8, k: .62 }); P.round(0, 0, .25, 0, .85); P.spot('front', [0, 0, .7]); P.spot('water', [0, .44, .3]); P.spot('hat', [0, .7, 0]);
     // sounds wanted: iron cap squeals, cork pop, wool has none
     const acts = { cap: { time: 1, move(k, p) { const a = part(k, 0, .55), b = part(k, .55, 1); p.cap.rotation.z = -a * 9; p.cap.position.set(b * .07, .44 - .3 * ease(b) * b, .24 + a * .04 - b * .035); p.cap.rotation.x = b * .9; } } };
-    return { acts: o.hat === false ? acts : { hat: { time: .9, move(k, p) { const e = ease(k); p.hat.position.set(e * .42, .64 + Math.sin(k * Math.PI) * .42 - e * .61, e * .34); p.hat.rotation.set(-.08 + e * .12, .25 + e * 2.4, .1 + Math.sin(k * Math.PI) * .7); } }, ...acts } };
+    // shot open: the water comes out and is ice before it lands. One more shot and it is in pieces. Not for a finger (quiet), only while the cap is off
+    const J = P.part('jet', { mat: 'glass' }), arc = Array.from({ length: 8 }, (_, i) => { const u = i / 7; return [Math.sin(u * 5) * .012, .44 + .32 * u - .76 * u * u, .3 + u * .88]; }), ice = { c: 0xc4ebe4, ink: .006 }; J.pipe(arc.slice(0, 4), .038, ice, 6); J.pipe(arc.slice(3, 6), .047, ice, 6); J.pipe(arc.slice(5), .06, ice, 6);
+    for (const [k, h, r] of [[2, .16, .022], [3, .24, .028], [4, .19, .026], [5, .13, .022]]) { const g = new T.ConeGeometry(r, h, 5); g.rotateX(Math.PI); g.translate(0, arc[k][1] - .02 - h / 2, arc[k][2] + .03); J.add(g, ice); } J.lump(0, 0, 1.2, .3, .06, .22, 21, 7);
+    acts.freeze = { quiet: true, time: .7, move() {} }; const step = (dt, t, p, st) => { const f = st.freeze.to && st.cap.k > .5 ? st.freeze.k : 0; p.jet.visible = f > 0; if (f > 0) p.jet.scale.set(1, Math.min(1, .35 + f), Math.max(.05, Math.min(1, f * 1.5))); };
+    return { step, acts: o.hat === false ? acts : { hat: { time: .9, move(k, p) { const e = ease(k); p.hat.position.set(e * .42, .64 + Math.sin(k * Math.PI) * .42 - e * .61, e * .34); p.hat.rotation.set(-.08 + e * .12, .25 + e * 2.4, .1 + Math.sin(k * Math.PI) * .7); } }, ...acts } };
   } };
 const v = new T.Vector3();
 // a bobble: a round ball of yarn ends, tufts all over, short dark strokes between them
