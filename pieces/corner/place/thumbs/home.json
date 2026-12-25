@@ -3,14 +3,16 @@
  ["fridge_teal","Refrigerator, teal",5775,4],
  ["fireplace","Fireplace, brick",5180,5],
  ["fireplace_stone","Fireplace, stone",5900,5],
- ["tree","Christmas tree",5347,3],
- ["tree_small","Christmas tree, small",5347,3],
+ ["tree","Christmas tree",5775,3],
+ ["tree_small","Christmas tree, small",5775,3],
  ["tv","Television",1968,3],
  ["tv_flat","Television without legs",1840,3],
  ["sofa","Sofa, plaid",3721,3],
  ["sofa_mustard","Sofa, mustard",4049,3],
  ["chair_red","Armchair, red leather",1402,3],
  ["armchair","Armchair with lace",2072,4],
+ ["small_feet","Bare feet under a nightshirt",3064,3],
+ ["plate_held","Plate of cookies in two small hands",3091,3],
  ["coffee_table","Coffee table",2292,3],
  ["lamp","Floor lamp",845,3],
  ["phone","Rotary phone on its table",1627,4],
@@ -71,6 +73,6 @@
  ["chimney_bulge","Chimney bricks that bulge",792,2],
  ["bedroom","Child's bedroom, open",16024,5],
  ["bedroom_closed","Child's bedroom, all walls",16024,5],
- ["living_room","Living room and kitchen, open",44905,5],
- ["living_room_closed","Living room and kitchen, all walls",44905,5]
+ ["living_room","Living room and kitchen, open",45333,5],
+ ["living_room_closed","Living room and kitchen, all walls",45333,5]
 ]
