@@ -23,8 +23,10 @@ export function sitter(H) {
 }
 export function seats(A, list, things = []) {
   const v = new T.Vector3(), w = p => A.root.localToWorld(new T.Vector3(...p));
+  // he sits down there: A.touch does it, and A.sitAt(H, n) puts him on seat n of the list
+  const take = (q, H) => { const ry = A.root.rotation.y; return sitter(H).sit({ clip: q.clip, drink: q.drink, held: (m, d) => q.held?.(A, m, d), drunk: () => q.drunk?.(A), yaw: q.ry + ry, pos: w(q.at), out: w([q.out[0], q.at[1], q.out[1]]), on: () => q.on?.(A, H), gone: () => q.off?.(A, H) }); }; A.sitAt = (H, n) => take(list[n], H);
   A.touch = (H, ray) => { A.root.updateWorldMatrix(true, false); const S = sitter(H), me = H.P.pos; let best = null, bd = 9; const off = list.length && Math.abs(A.root.worldToLocal(v.copy(me)).y - list[0].at[1]) > .35;
     const look = (q, h, r, reach) => { const p = w([q.at[0], q.at[1] + h, q.at[2]]), d = ray.distanceToPoint(p); if (d < r && d / r < bd && Math.hypot(p.x - me.x, p.z - me.z) < reach) { bd = d / r; best = q; } };
     for (const q of things) if ((q.any || !off) && (!q.only || q.only(S))) look(q, 0, q.r, q.reach); if (!S.on && !off) for (const q of list) look(q, q.h * .8, .42, 2.4); if (!best) return false; if (best.go) { best.go(A, H); return true; }
-    const q = best, ry = A.root.rotation.y; S.sit({ clip: q.clip, drink: q.drink, held: (m, d) => q.held?.(A, m, d), drunk: () => q.drunk?.(A), yaw: q.ry + ry, pos: w(q.at), out: w([q.out[0], q.at[1], q.out[1]]), on: () => q.on?.(A, H), gone: () => q.off?.(A, H) }); return true; };
+    take(best, H); return true; };
 }
