@@ -98,7 +98,7 @@ export async function fly(S, r, cam, H, o = {}) {
   let high; if (o.street) { // beside a running picture: one mesh after the other, a few in every frame
     await PAUSE.on?.(); const l = [], f = []; for (const c of o.street) if (c !== S.man) c.traverse(m => l.push(m)); for (const m of l) { f.push(lighter(S, [], [{ traverse: g => g(m) }])); await PAUSE.on?.(); } high = on => { for (const g of f) g(on); }; } else high = lighter(S, [A.root, B.root, W.snow, S.man]); let up = false;
   // presents: windows are painted after the lists are sorted
-  const G = o.gifts === false ? { ready: () => null, drop() {}, step() {} } : gifts(S, W, snd, cam, o.street), drop = () => { if (J.state === 'air') G.drop(J, A); }, gift = button(drop, GIFT, 96, 86); addEventListener('keydown', e => { if (e.code === 'KeyG' && !e.repeat) drop(); });
+  const G = o.gifts === false ? { ready: () => null, drop() {}, step() {} } : gifts(S, W, snd, cam, o.street), drop = () => { if (J.state === 'air') G.drop(J, A); }, gift = button(drop, GIFT); addEventListener('keydown', e => { if (e.code === 'KeyG' && !e.repeat) drop(); });
   // hidden, he is not touched until show(): then these moves lie over whatever has been added to his since
   const mine = [M.ask, M.move, M.pose, C.place, C.inside, C.veil], give = l => { [M.ask, M.move, M.pose, C.place, C.inside, C.veil] = l; }; if (o.hidden) give([foot.ask, foot.move, foot.pose, foot.place, foot.inside, foot.veil]);
   const Z = o.nap ? nap(S, A, J, H, snd) : null, show = () => { if (J.shown) return; J.shown = true; Object.assign(foot, { ask: M.ask, move: M.move, pose: M.pose, place: C.place, inside: C.inside, veil: C.veil }); give(mine); A.root.visible = true; light(); solid(true); orient(); still(true); };
