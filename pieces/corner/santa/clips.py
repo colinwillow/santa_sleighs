@@ -4,7 +4,7 @@ Plain = after `gltf-transform copy`. Every bone turns in the world as it does on
 import sys, os, json, re, numpy as np
 os.environ.setdefault('OPENBLAS_NUM_THREADS', '1'); R0 = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..'); sys.path.insert(0, os.path.join(R0, 'tools/stocky'))
 from solve import *; from multiprocessing import Pool
-SRC, DIR, OUT = sys.argv[1:4]; ARMS = os.environ.get('ARMS') == '1'; HANDS = os.environ.get('HANDS') == '1'; SOFT = float(os.environ.get('SOFT', 1.5)); STAY = float(os.environ.get('STAY', 5)); JOBS = [(a.split('=')[0], *(a.split('=')[1].split(':') + [''])[:2]) for a in sys.argv[4:]]
+SRC, DIR, OUT = sys.argv[1:4]; ARMS = os.environ.get('ARMS') == '1'; HANDS = os.environ.get('HANDS') == '1'; SOFT = float(os.environ.get('SOFT', 1.5)); STAY = float(os.environ.get('STAY', 5)); STRAIGHT = float(os.environ.get('STRAIGHT', .97)); FOLD = float(os.environ.get('FOLD', .42)); JOBS = [(a.split('=')[0], *(a.split('=')[1].split(':') + [''])[:2]) for a in sys.argv[4:]]
 LIMB = {'Arm': 'ForeArm', 'ForeArm': 'Hand', 'UpLeg': 'Leg', 'Leg': 'Foot'}
 def start():
     global g, A; g = Glb(SRC); g.skin(); A = Arms(g, Body(g))
@@ -62,7 +62,7 @@ def lift(TT, y):
     h = g.id['Hips']; up = np.array([0, 1., 0]) * y[:, None]; TT[:, h] += up if g.par[h] < 0 else qrot(qinv(g.fk(g.R[None], g.T[None])[0][0, g.par[h]]), up)
 def plant(L, TT, ts, down, o):
     """Steps for his short legs and big boots. down[f, 2] = the Mixamo figure's foot is on the ground. While a foot carries him its sole lies ON the ground and goes back at exactly the speed of the road (o: metres a step cycle, cycles in the clip, longest way a foot stays down); in the air it flies as in the clip, led over from one footprint to the next.
-    Legs solved here once, feet keep their angle, knees their side. Nothing of this runs in the game."""
+    Legs solved here once, feet keep their angle. A knee points where hip and foot point; the clip only has a say where the leg is well bent: nearly straight its side is chance, and it flipped behind the leg and back (Colin, Dec 25: "his knees pop"). STRAIGHT = how long a leg may get, part of its full length: the last few hundredths turn the knee by many degrees for a few millimetres of the foot."""
     from scipy.ndimage import gaussian_filter1d as ga, maximum_filter1d as mx
     from scipy.spatial.transform import Rotation, Slerp
     ts = ts - ts[0]; D = ts[-1]; n = int(round(D * 60)); t = np.arange(n + 1) / n * D; L = np.stack([Slerp(ts, Rotation.from_quat(L[:, i]))(np.minimum(t, D)).as_quat() for i in range(L.shape[1])], 1); TT = np.stack([[np.interp(t, ts, TT[:, i, a]) for a in range(3)] for i in range(TT.shape[1])]).transpose(2, 0, 1); L[-1] = L[0]; TT[-1] = TT[0]
@@ -90,10 +90,15 @@ def plant(L, TT, ts, down, o):
     # his hips: as much higher or lower as the carrying foot asks for, slowly; then low enough that the legs reach
     num = sum(np.where(c, O[:, 1], 0) for _, O, c in fix); den = sum(c.astype(float) for *_, c in fix); s0 = .07 * n / cyc; hy = sm(num, s0) / np.maximum(sm(den, s0), 1e-3); X = X0.copy(); reach = []
     for S, O, _ in fix:
-        u, f, a = (g.id[S + x] for x in ('UpLeg', 'Leg', 'Foot')); ll = np.linalg.norm(X0[0, f] - X0[0, u]) + np.linalg.norm(X0[0, a] - X0[0, f]); g_ = X0[:, a] + O; h = X0[:, u] + [0, 1, 0] * hy[:, None]; flat = np.hypot(g_[:, 0] - h[:, 0], g_[:, 2] - h[:, 2]); top = g_[:, 1] + np.sqrt(np.maximum((ll * .985) ** 2 - flat ** 2, .01)); reach.append(np.maximum(0, h[:, 1] - top))
+        u, f, a = (g.id[S + x] for x in ('UpLeg', 'Leg', 'Foot')); ll = np.linalg.norm(X0[0, f] - X0[0, u]) + np.linalg.norm(X0[0, a] - X0[0, f]); g_ = X0[:, a] + O; h = X0[:, u] + [0, 1, 0] * hy[:, None]; flat = np.hypot(g_[:, 0] - h[:, 0], g_[:, 2] - h[:, 2]); top = g_[:, 1] + np.sqrt(np.maximum((ll * STRAIGHT) ** 2 - flat ** 2, .01)); reach.append(np.maximum(0, h[:, 1] - top))
     need = np.max(reach, 0); w = max(3, int(n / cyc * .08)); hy = hy - sm(mx(need, 2 * w + 1, mode='wrap'), w * .6); lift(TT, np.r_[hy, hy[0]]); X = X0 + [0, 1, 0] * hy[:, None, None]
     for S, O, _ in fix:
-        u, f, a = (g.id[S + x] for x in ('UpLeg', 'Leg', 'Foot')); goal = X0[:, a] + O; la, lb = np.linalg.norm(X0[0, f] - X0[0, u]), np.linalg.norm(X0[0, a] - X0[0, f]); d = goal - X[:, u]; l = np.minimum(np.linalg.norm(d, axis=1), (la + lb) * .998); d /= np.linalg.norm(d, axis=1)[:, None]; e = X0[:, f] - X0[:, u]; old = X0[:, a] - X0[:, u]; sd = e - d * (e * d).sum(1)[:, None]; sd /= np.maximum(np.linalg.norm(sd, axis=1), 1e-6)[:, None]
+        u, f, a = (g.id[S + x] for x in ('UpLeg', 'Leg', 'Foot')); goal = X0[:, a] + O; la, lb = np.linalg.norm(X0[0, f] - X0[0, u]), np.linalg.norm(X0[0, a] - X0[0, f]); full = la + lb; d = goal - X[:, u]
+        # on short legs a heel thrown up meets the hip, and the knee whirls round: such a foot stays lower
+        dn, tight = -d[:, 1], np.sqrt(np.maximum((FOLD * full) ** 2 - d[:, 0] ** 2 - d[:, 2] ** 2, 0)); so_ = .05 * full; lower = tight + so_ * np.logaddexp(0, (dn - tight) / so_) - dn; d[:, 1] -= sm(lower * np.clip(tight / (.3 * FOLD * full), 0, 1), 1.); goal = X[:, u] + d; l = np.linalg.norm(d, axis=1); s_ = STRAIGHT - .03; l = np.where(l > full * s_, full * (s_ + .045 * (1 - np.exp(-(l / full - s_) / .045))), l); d /= np.linalg.norm(d, axis=1)[:, None]; e = X0[:, f] - X0[:, u]; old = X0[:, a] - X0[:, u]; sd = e - d * (e * d).sum(1)[:, None]; bent = np.linalg.norm(sd, axis=1) / la; sd /= np.maximum(bent * la, 1e-6)[:, None]
+        # where hip and foot point, square to the leg: up when the leg is held out in front, down when the shin is thrown back
+        fw = X0[:, g.id[S + 'ToeBase']] - X0[:, a]; fw[:, 1] = 0; fw /= np.maximum(np.linalg.norm(fw, axis=1), 1e-6)[:, None]; fw = fw * .5 * np.clip(fw[:, 2:] * 2, 0, 1) + [0, 0, 1]; fw = np.stack([sm(fw[:, i], 2.) for i in range(3)], 1); pole = np.cross(d, np.cross([0, 1, 0], fw)); pole /= np.linalg.norm(pole, axis=1)[:, None]
+        w_ = np.clip((bent - .25) / .3, 0, 1) * np.clip((sd * pole).sum(1) * 2 - .6, 0, 1); w_ = (w_ * w_ * (3 - 2 * w_))[:, None]; sd = pole * (1 - w_) + sd * w_; sd = np.stack([sm(sd[:, i], 1.5) for i in range(3)], 1); sd -= d * (sd * d).sum(1)[:, None]; sd /= np.linalg.norm(sd, axis=1)[:, None]
         c = (la * la + l * l - lb * lb) / (2 * la * l); knee = X[:, u] + d * (la * c)[:, None] + sd * (la * np.sqrt(np.maximum(0, 1 - c * c)))[:, None]; foot = X[:, u] + d * l[:, None]; w1 = qmul(qbetween(e, knee - X[:, u]), W0[:, u]); w2 = qmul(qbetween(X0[:, a] - X0[:, f], foot - knee), W0[:, f]); up = W0[:, g.par[u]]
         for i, v in ((u, qmul(qinv(up), w1)), (f, qmul(qinv(w1), w2)), (a, qmul(qinv(w2), W0[:, a]))): L[:n, i] = qnorm(v); L[-1, i] = L[0, i]
     left = next(c for S, _, c in fix if S == 'Left'); zz = X0[:, g.id['LeftToeBase'], 2] - X0[:, g.id['Hips'], 2] + fix[0][1][:, 2]; under = [round(i / n, 3) for i in k if left[i] and zz[i - 1] > .02 >= zz[i]]

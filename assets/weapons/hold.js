@@ -26,6 +26,8 @@ const near = { at: [-.5, 1.04, .06], rot: [-.1, -.04, 0], twist: .7 };
 // while it unfolds he turns it out to the side, so that one sees it from behind him too
 HOLD.show = { turn: .7, up: 1 }; HOLD.gatling.push = .07; HOLD.snowblower.push = .09;
 HOLD.gatling.reload = { time: 1.5, hit: 0, carry: { hand: 'Left', part: 'tin', from: .22, to: .6, c: [-.21, .08, .06], out: .08 }, keys: [[.16, bag], [.26, bag], [.46, bring([.42, .34, .04], near)], [.62, bring([.38, .42, .02], near)], [.68, bring([.38, .37, .02], near)]] };
+// the toaster: his left hand pushes the lever down and stays on it until it flies up
+HOLD.toaster = { ...HOLD.gatling, push: .03, fire: { time: .55, hit: 0, stay: .5, keys: [[.12, bring([.47, .46, 0])], [.4, bring([.47, .24, 0])], [.5, bring([.47, .24, 0])], [.62, bring([.47, .47, 0])]] } };
 HOLD.wreath.reload = { time: 1.1, hit: .12, keys: [[.2, bag], [.3, bag], [.55, bring([.46, .6, .02], near)], [.7, bring([.44, .52, .1], near)]] };
 HOLD.bauble.reload = { time: 1.5, hit: 0, carry: { hand: 'Left', part: 'ball', from: .22, to: .5, c: [0, 0, 0], out: .15 }, keys: [[.16, bag], [.26, bag], [.5, bring([.44, .44, .06], near)], [.62, bring([.42, .41, .02], near)]] };
 // the right hand lets go and pulls the cord

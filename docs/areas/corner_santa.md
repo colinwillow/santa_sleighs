@@ -167,8 +167,8 @@ For the clocking-in machine, played like every other move (`act(H.M, 'yawn' | 's
 ## The old man ducks (Dec 25, `people/oldman.js`; sheet `oldman_flinch.jpg`)
 A shot within 13 m (`S.loud(at, far)`) makes him duck with his hands at his face for a good half second; then he comes up and shakes his fist. At most once in 6 s. `S.loud` is a chain now: whoever wants to hear shots keeps the old one and calls it first (old man, neighbour, `assets/yard/men.js`).
 
-## The elf comes along on the delivery round (Dec 25, `people/helper.js`; `?deliver=1&elf=1`; sheet `elf_helper.jpg`)
-Off without `elf=1`; one line in `assets/houses/deliver.js` brings him. All numbers are in `HELP`.
+## The elf comes along on the delivery round (Dec 25, `people/helper.js`; sheets `elf_helper.jpg`, `elf_along.jpg`)
+In every round, `?elf=0` without him; one line in `assets/houses/deliver.js` brings him. All numbers are in `HELP`.
 - He trots with his too big present at Santa's shoulder, .45 m back and .95 m to the side on an upright phone, 1.2 and 1.35 on a wide one. Two or three metres behind would be behind the camera. He keeps to the way Santa took; far behind and out of the picture he takes a short cut.
 - Every 16 to 30 s of trotting he runs into a pole or a bin that is near, falls, fetches the present.
 - The big dumpster (only where the weapons are, `ARM.SE`): he is in it first, head down, boots kicking, until Santa has searched it or for 6.5 s. He finds nothing; what is inside stays Santa's.
@@ -176,3 +176,21 @@ Off without `elf=1`; one line in `assets/houses/deliver.js` brings him. All numb
 - A monster within 8 m (`S.foes`): throws the present at it (power .16, a bottle of milk has .5), runs, hides behind a car. After 2.5 s without one within 13 m he comes back; if his present is far away he gets a new one from the sack.
 - He is in no list of solids or foes: nobody bumps into him, nothing hits him. While Santa is on a roof he waits below.
 - Weight: `far.mjs` makes shorter lists of triangles over the same points (`elf_far.bin` 3600, `elf_far_ink.bin` 1600), used from 2.4 m on; no outline from 11 m, nothing from 32 m. With present about 6,500.
+- He shows the way (sheet `elf_there.jpg`): Santa stands 4.5 s and nothing is going on, so the elf puts the present down, goes to a free place in the PICTURE beside Santa (worked out from the camera, on the side the house is on), face to us, and throws his whole arm out at the nearest house still asleep, or at the sack while it lies in the snow; looks along it, then at Santa. Twice, then not again for 14 s; stops as soon as Santa walks. The arm never points straight away from the camera, that shows nothing. Clip `there` = `gestures.py` (`MOVES['helper']`) -> `there.py` -> `elf_there.json`; `there_r` is the same mirrored while loading.
+- Testing: a loop of single DRAWN steps piles up pictures in the headless browser until the screenshot times out. Step blind (`CORNER.step(1/60, true)`), draw once.
+
+## The cigar's smoke (Dec 25, Colin: "a little bit more billowy and thick"; sheet `smoke_puffs.jpg`: before, drawn over him, puffs, from behind, walking)
+- `smoke(scene, size)` in `santa/life.js`, numbers in `SMOKE`: up to 28 round puffs, one draw, light on top, dark underneath, thicker while he stands or grumbles, a thin trail when he walks, shorter the faster he goes. The nearest is drawn first and written into the depth, so each pixel is painted once. Puffs shrink within 2.1 m of the camera and are gone at 1.1.
+- It lay UNDER him once the sharpness had stepped down: `sharp.js` asked where the mesh is, and that was 0,0,0. Anything whose points are written straight into the world names a point: `mesh.userData.at`. Only shows at `?sharp=1.25` on a screen with two dots per point (`DPR=2` for shot.mjs).
+
+## Knees (Dec 25, Colin: "His knees pop when he walks"; sheet `knees.jpg`: before above, after below)
+- Not `legs.js` (that only runs with `?fix=legs`): it was baked into the clips. `plant()` in `clips.py` took the knee's side from the clip's own leg, which is nearly straight while it carries him, so the side was chance: in `trudge`, his walk, the left knee was BEHIND the leg in 57 of 169 frames and jumped up to 25 cm between two frames.
+- Now a knee points where hip and foot point, the clip has a say only where the leg is well bent; a leg gets no longer than about .97 to .985 of its length (`STRAIGHT`); a heel thrown up stays clear of the hip (`FOLD`, for the elf's short legs). Made again: walk, jog, dwalk, drun, trudge of santa2 and santa3, walk and flee of the elf, walk and jog of the elf when played. Old man, neighbour, waitress were clean.
+- Measured in the street with `santa/knee.js`: biggest jolt at a slow walk 123 -> 5.5 degrees a frame, .35 stick 142 -> 9.6, none backwards; feet on the ground slide as before (.02 and .07 cm a frame). The elf when played: 369 -> 41 at a walk, 684 -> 81 at a run, still the least smooth.
+- After a new `elf.glb` run `far.mjs` again (helper.js, points must be the same).
+
+## The elf in every round (Dec 25, sheet `elf_along.jpg`)
+- Out of the opening (`arrive=1`) he hops off the sleigh a second after Santa (`hop`; when the cloud is gone) and takes a present out of the sack. The elf of the flight is on the page before, so there is only ever one.
+- He does not climb. While Santa is on the ladder or the roof he waits below (`below`): at the tower at its foot, looking up (`gaze`); when the lump comes down inside he has his flat hand on the wall (`feel`) and the wall pushes him back through the snow, by exactly as much as `gulp.js` bends it. Anywhere else he stays where he is and looks up. Clips: `gestures.py helper` -> `there.py`.
+- With the real monsters he used to stay in his hiding place for the rest of the night: now, when Santa is more than 10.5 m on and nothing is near the elf, he comes after him; and when he runs against a wall he hides right there.
+- Test: a whole round played by a stand-in who walks, beats the monsters, climbs and goes down the chimney: five doors to the star without an error, most triangles 146,000, at the arrival 163,000; he himself about 5,000. He hides for about a third of the night.

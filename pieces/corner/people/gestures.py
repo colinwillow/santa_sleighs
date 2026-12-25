@@ -64,6 +64,13 @@ MOVES['elf'] = {
   'point': {'base': 'sigh', 'len': 2.6, 'keys': [(0,), (.4, [-.30, .82, .26], [-.12, .10, 1], [.5, -1, 0], 2), (1.9, [-.30, .82, .26], [-.12, .10, 1], [.5, -1, 0], 2), (2.6,)], 'left': [(0,), (.4, *POL), (1.9, *POL), (2.6,)], 'shake': (.45, 1.7, 2.4, [0, .02, .06], [0, .12, 0]), 'body': [(0, 0), (.4, .10), (1.9, .10), (2.6, 0)], 'head': [(0, 0), (.4, 0), (1.9, 0), (2.6, 0)]}}
 # the elf when he is played and nobody asks anything of him (santa/elfish.js): the same, and arms crossed, one foot tapping
 MOVES['play'] = {'i_cross': {'base': 'dwarf', 'len': 0, 'loop': 1, 'keep': 1, 'keys': [(0, [.025, .635, .235], [.95, .12, -.28], [0, -.25, -1], 3)], 'left': [(0, [-.025, .595, .270], [-.95, .18, -.24], [0, -.2, -1], 3)], 'tap': 2.0, 'body': [(0, -.10), (9, -.10)], 'head': [(0, .08), (9, .08)], 'sway': (1, .22)}, **{'i_' + k: MOVES['elf'][k] for k in ('belly', 'note', 'pockets')}}
+# there! He stands side-on, face to the camera, and throws his whole arm out to his right and a little back, jabbing; looks along it, then at Santa: well? (helper.js, taken out of the file by there.py)
+THERE = ([-.55, .92, -.14], [-.93, .22, -.30], [.1, -1, 0], 2)
+WALL = ([-.13, .78, .40], [.05, 1, .10], [0, -.1, 1], 0)
+MOVES['helper'] = {'there': {'base': 'sigh', 'len': 3.2, 'keys': [(0,), (.28, [-.30, .62, .20], [-.3, .5, .8], [.3, -1, 0], 2), (.5, *THERE), (2.6, *THERE), (3.2,)], 'left': [(0,), (.4, *POL), (2.7, *POL), (3.2,)], 'shake': (.6, 2.5, 2.2, [.10, -.03, .035], [0, .10, 0]), 'side': [(0, 0), (.28, -.10), (.5, .26), (2.5, .22), (3.2, 0)], 'body': [(0, 0), (.5, -.04), (2.6, -.04), (3.2, 0)], 'look': [(0, .3), (.35, -.75), (1.05, -.75), (1.35, .75), (2.7, .75), (3.2, .3)], 'head': [(0, 0), (.4, -.12), (2.6, -.12), (3.2, 0)]},
+  # Santa is on the roof: head right back, fists in his pockets. And his flat hand on the wall while something fat comes down inside
+  'gaze': {'base': 'dwarf', 'len': 0, 'loop': 1, 'keep': 1, 'keys': [(0, *POC)], 'left': [(0, *POL)], 'body': [(0, -.22), (9, -.22)], 'head': [(0, -.62), (9, -.62)], 'sway': (1, .20)},
+  'feel': {'base': 'dwarf', 'len': 0, 'loop': 1, 'keep': 1, 'keys': [(0, *WALL)], 'left': [(0, *POL)], 'rub': (3, 0, [.02, .035, 0], [0, 0, 0], [0, 0, 0]), 'body': [(0, .10), (9, .10)], 'head': [(0, -.42), (9, -.42)], 'sway': (1, .10)}}
 g = Glb(sys.argv[1]); ID = g.id; TH = 'Thumb'
 def track(ks, t): return np.interp(t, [k[0] for k in ks], [k[1] for k in ks]) if ks else 0
 for name, M in MOVES[sys.argv[3]].items():

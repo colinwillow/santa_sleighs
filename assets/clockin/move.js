@@ -1,6 +1,6 @@
 // How every part of the machine moves: pose(p, T, S) sets all of them from the machine's own time T, never from the frame before. S = { V: which step fails (0..2), w: seconds it has stood still (null = it runs), hit: true after the slap, lev: { red, yellow, green } 0..1, t: real time, him: points on Santa }.
 import * as T3 from 'three';
-import { CUE as C, FAIL, WAIT, ROLL, LEVERS, NA, ARM, sm, lin, wob, back, e01 } from './plan.js';
+import { CUE as C, FAIL, WAIT, ROLL, LEVERS, NA, ARM, RAIL, ROPE, SWING, sm, lin, wob, back, e01 } from './plan.js';
 const V = (x = 0, y = 0, z = 0) => new T3.Vector3(x, y, z), x = V(), y = V(), z = V(), m = new T3.Matrix4(), q = new T3.Quaternion(), h = V(), OUT = V(0, 0, 1), HP2 = Math.PI / 2;
 // a part whose -y runs from a to b, stretched to that length (it was built 1 long); its front looks along out
 export function lay(g, a, b, out = OUT, long = true) { y.subVectors(a, b); const l = y.length() || 1e-4; y.divideScalar(l); z.copy(out).addScaledVector(y, -out.dot(y)); if (z.lengthSq() < 1e-5) z.set(1, 0, 0); z.normalize(); x.crossVectors(y, z); g.quaternion.setFromRotationMatrix(m.makeBasis(x, y, z)); g.position.copy(a); if (long) g.scale.set(1, l, 1); }
@@ -17,6 +17,11 @@ export const nozzle = (T, him, o) => { // up under the ceiling, down over his he
 // the comb: where it combs, and how it lets go
 export const comb = (T, him, o) => { const b0 = him.beard; o.set(b0.x + .04, b0.y + .08, b0.z + .11); o.y -= .17 * (sm(T, C.comb, C.comb + .25) - sm(T, C.comb + .25, C.comb + .35) + sm(T, C.comb + .35, C.stuck)); for (const s of [.1, .4, .7]) o.x -= .07 * Math.sin(Math.PI * lin(T, C.stuck + s, C.stuck + s + .2)); if (T > C.free) o.lerp(c.set(-.75, 1.95, 2.05), back(T, C.free, C.free + .35)); return o; };
 const AC = new T3.CatmullRomCurve3([...ARM.map(p => V(...p)), V()]), J = Array.from({ length: NA + 1 }, () => V()), ZIG = V();
+// his sack on the curtain rail. It rolls down to the rail's end, swings on and hits him in the back. Only when S.take = true (somebody has the real sack ready): its neck goes to his left hand (him.hand) and from C.hand on this one is gone
+const RC = new T3.CatmullRomCurve3(RAIL.map(p => V(...p))), HAND = V(-.12, .86, .86), TO = V(.94, 0, -.34), neck = V(), foot = V();
+const load = (p, T, S, t) => { const { trolley: tr, load: g, load_rope: r } = p; if (!g) return; for (const n of ['rail', 'peg', 'trolley', 'load', 'load_rope']) if (p[n]) p[n].visible = !!S.take; if (!S.take) return; const T0 = C.peg + .08, T1 = C.shove - .12, k = lin(T, T0, T1) ** 1.8, gone = sm(T, C.shove + .03, C.hand); RC.getPoint(k, tr.position); RC.getTangent(k, dir); dir.y = 0; dir.normalize(); const idle = .018 * Math.sin(t * 1.3) * (T < T0 ? 1 : 0), lag = -.42 * Math.sin(Math.PI * Math.min(1, lin(T, T0, T1) * 1.15)) * (T < T1 ? 1 : 0), hit = T < T1 ? 0 : T < C.shove ? SWING * sm(T, T1, C.shove) : SWING * Math.exp(-.45 * (T - C.shove)) * Math.cos((T - C.shove) * 2.1) - .10 * wob(T, C.shove, 11, 3);
+  tr.rotation.y = Math.atan2(-dir.z, dir.x); d1.copy(dir).lerp(TO, sm(T, T1 - .2, T1)); neck.copy(tr.position).addScaledVector(d1, idle + lag + hit); neck.y -= Math.sqrt(ROPE * ROPE - (idle + lag + hit) ** 2); foot.copy(neck).sub(tr.position).normalize().addScaledVector(d1, -.10 * wob(T, C.shove, 9, 3)); lay(r, a.copy(tr.position).add(b.set(0, -.18, 0)), neck);
+  if (gone > 0) { neck.lerp(S.him.hand || HAND, gone); foot.lerp(b.set(-.62, -.74, -.10), gone * .8).normalize(); r.scale.y *= 1 - .75 * gone; } b.copy(neck).add(foot); lay(g, neck, b, OUT, false); g.visible = T < C.hand; if (p.peg) { p.peg.rotation.z = -2.2 * back(T, C.peg, C.peg + .2); } };
 export function pose(p, T, S) {
   const { t, lev, V: fail, w, him } = S, stop = w != null, tremble = stop && w > WAIT.hit ? wob(w, WAIT.hit, 60, 6) : 0, set = (n, f) => { if (p[n]) f(p[n]); };
   for (const k in LEVERS) set('lever_' + k, g => { g.rotation.x = -.55 + 1.15 * back(lev[k], 0, 1); });
@@ -50,6 +55,7 @@ export function pose(p, T, S) {
   // 9 the sack falls, the gate goes up
   const fall = lin(T, C.sack, C.sack + .45) ** 2, yS = 4.05 - 1.62 * fall + .10 * Math.abs(wob(T, C.sack + .45, 12, 5)); set('sack', g => { g.position.set(1.22, yS, .62); g.rotation.z = .06 * wob(T, C.sack + .45, 9, 2); }); set('rope', g => lay(g, a.set(1.22, 4.62, .62), b.set(1.22, yS + .36, .62))); set('latch', g => { g.rotation.z = -.9 * sm(T, C.free, C.sack); }); set('pull', g => lay(g, a.set(.62, 2.22, .06), b.set(1.02, 4.52, .30)));
   const up = .06 * lin(T, C.gate, C.gate + .2) + .94 * sm(T, C.gate + .35, C.open) + .012 * wob(T, C.open, 20, 5); S.gate = up; for (let i = 0; i < 9; i++) set('slat' + i, g => { const H = 2.75, s = i * H / 9 + up * H; g.position.y = Math.min(s, H + .02) ; g.visible = s < H - .01; });
+  load(p, T, S, t);
   // 10 the bell
   set('bell', g => { g.rotation.z = .5 * wob(T, C.bell, 15, 3.2) + .7 * wob(T, C.bell2, 15, 2.4); });
 }
