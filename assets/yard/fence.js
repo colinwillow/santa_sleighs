@@ -3,9 +3,9 @@ import { egg, lathe, rnd, lerp, foot, clamp, smooth, geo, santa, TAU, SNOW, INK 
 const LEN = 2.4, H = .98, W = 0xdcd5bb, RAIL = 0xc6bd9f, BARE = 0xa07c58;
 const bare = (B, x, y, z, w, h, R) => { const p = []; for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, k = i % 2 ? 1 : .6 + R() * .3; p.push([x + Math.cos(a) * w * k, y + Math.sin(a) * h * k, z]); } B.poly(p, { c: BARE, t: 'wood', ink: 0 }); };
 function post(B, S, x, z, R, h = 1.16) {
-  B.push(x, 0, z, 0, (R() - .5) * .03, (R() - .5) * .05); B.box(-.085, .085, -.08, h, -.085, .085, { c: W, t: 'wood', ink: .013 }); B.box(-.12, .12, h, h + .06, -.12, .12, { c: W, t: 'paint', ink: .013 }); lathe(B, [[.05, h + .06], [.045, h + .085], [.1, h + .13], [.115, h + .185], [.09, h + .25], [0, h + .285]], { c: W, t: 'paint' }, 8);
+  B.push(x, 0, z, 0, (R() - .5) * .03, (R() - .5) * .05); B.box(-.085, .085, -.08, h, -.085, .085, { c: W, t: 'wood', ink: .013 }); B.box(-.12, .12, h, h + .06, -.12, .12, { c: W, t: 'paint', ink: .013 }); lathe(B, [[.05, h + .06], [.045, h + .085], [.1, h + .13], [.115, h + .185], [.09, h + .25], [0, h + .285]], { c: W, t: 'paint' }, 7);
   bare(B, .02, .3 + R() * .5, .087, .035, .16, R); B.box(-.092, .092, .02, .16, -.092, .092, { c: 0xb0a98c, t: 'wood', ink: 0 }); B.pop();
-  S.push(x, 0, z); lathe(S, [[.108, h + .205], [.112, h + .235], [.08, h + .295], [0, h + .325]], { c: SNOW, snow: 1, hull: 1, gloss: .6 }, 8); S.cap([-.11, h + .055, .02], [.11, h + .055, .02], .22, .035, { lit: .6 }); S.pop();
+  S.push(x, 0, z); lathe(S, [[.108, h + .205], [.112, h + .235], [.08, h + .295], [0, h + .325]], { c: SNOW, snow: 1, hull: 1, gloss: .6 }, 7); S.cap([-.11, h + .055, .02], [.11, h + .055, .02], .22, .035, { lit: .6 }); S.pop();
 }
 // one board; cut = [height, slant]: snapped there
 function picket(B, S, x, z, R, o = {}) {

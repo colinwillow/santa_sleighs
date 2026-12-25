@@ -63,9 +63,9 @@ export const LOT = [
 // THE FEUD: the old man (the near house) and his neighbour, side by side left of the road, the fence between them. ry(x, z) = a place in a yard seen from its own house, front to the road
 const plot = (cx, cz) => (what, x, z, a = 0, s = 100, y = 0) => [what, +(cx + z).toFixed(2), +(cz - x).toFixed(2), (90 + a + 360) % 360, s, y], G = plot(-9.5, -4.4), M = plot(-9.5, -14.2);
 export const FEUD = [
-  G('yard/grump_house', 0, 0), G('yard/grump_chair', 1.75, .72, 0, 100, .36), G('yard/grump_bell', -.72, 1.3, 15, 100, .36), G('yard/grump_pile', -2.35, 3.05, 20), G('yard/grump_square', 1.95, 4.05), G('yard/grump_you', .35, 4.75, 0), G('yard/grump_hose', 3.55, 2.5, 10), G('yard/grump_signs', -1.15, 5.35, -8), G('yard/slush', -.35, 3.9, 0),
+  G('yard/grump_house', 0, 0), G('yard/grump_man', 0, 0), G('yard/grump_chair', 1.75, .72, 0, 100, .36), G('yard/grump_bell', -.72, 1.3, 15, 100, .36), G('yard/grump_pile', -2.35, 3.05, 20), G('yard/grump_square', 1.95, 4.05), G('yard/grump_you', .35, 4.75, 0), G('yard/grump_hose', 3.55, 2.5, 10), G('yard/grump_signs', -1.15, 5.35, -8), G('yard/slush', -.35, 3.9, 0),
   ['yard/feud_fence', -6.6, -9.3, 0, 100],
-  M('yard/meek_house', 0, 0), M('yard/meek_snowman', 2.55, 3.35, 0), M('yard/meek_tins', 0, 2.95, 0, 95), M('yard/postbox_full', 1.35, 5.45, 10), M('yard/fence_gate', 0, 5.0, 0), M('yard/fence', 2.4, 5.0, 0), M('yard/fence', -2.4, 5.0, 0), M('yard/slush', 0, 3.6, 0),
-  ['street/lamp', 2.7, -18.6, 270, 100], ['cars/camper', -10.2, -19.7, 90, 100], ['yard/prints', -7.0, -19.4, 200, 90], ['houses/narrow_far', 9.0, -15.6, 270, 100], ['houses/bungalow_far', 9.0, -5.4, 270, 90], ['yard/pine_far', -11.3, -9.6, 0, 125], ['yard/pine_far', -5.9, -18.5, 80, 110],
+  M('yard/meek_house', 0, 0), M('yard/meek_man', 0, 0), M('yard/meek_snowman', 2.55, 3.35, 0), M('yard/meek_tins', 0, 2.95, 0, 95), M('yard/postbox_full', 1.35, 5.45, 10), M('yard/fence_gate', 0, 5.0, 0), M('yard/fence', 2.4, 5.0, 0), M('yard/fence', -2.4, 5.0, 0), M('yard/slush', 0, 3.6, 0),
+  ['cars/camper', -10.2, -19.7, 90, 100], ['yard/prints', -7.0, -19.4, 200, 90], ['houses/narrow_far', 9.0, -15.6, 270, 100], ['yard/pine_far', 6.4, -7.2, 20, 120], ['yard/pine_far', -11.3, -9.6, 0, 125], ['yard/pine_far', -5.9, -18.5, 80, 110],
   ['yard/treeline', -9.0, -29.0, 0, 115], ['yard/treeline_b', -.6, -28.6, 0, 110], ['yard/treeline', 6.8, -25.0, 180, 100], ['yard/treeline_b', -15.4, -9.2, 270, 110], ['yard/treeline_b', -15.4, -.8, 270, 100],
 ];
