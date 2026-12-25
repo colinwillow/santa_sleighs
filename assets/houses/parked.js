@@ -1,0 +1,14 @@
+// A thing that only stands there: near = itself with everything hidden that sleeps inside it, far = the same shape made coarse, one draw. Nothing has to be modelled twice.
+// const K = await parked(S, 'cars', 'sleigh2', [x, z, yaw], { hide: ['engL', ...], cell: .1, near: 15 }); every frame K.step(cam)
+import * as T from 'three';
+import { make, place } from '../kit.js';
+export async function parked(S, set, id, [x, z, yaw], { hide = [], cell = .1, near = 15 } = {}) {
+  const A = await make(set, id, { low: 1 }); place(S, A, x, z, yaw); A.step(1 / 60, 0); for (const n of hide) if (A.parts[n]) A.parts[n].visible = false; A.root.updateWorldMatrix(true, true);
+  // the coarse one: all corners that share a small cube of space and a paint become one, triangles that shrink to nothing fall out
+  const inv = A.root.matrixWorld.clone().invert(), m = new T.Matrix4(), nm = new T.Matrix3(), v = new T.Vector3(), pos = [], nor = [], col = [], uv = [], k4 = [], at = new Map(), idx = [], seen = new Set(); let mat = null;
+  for (const n in A.parts) { if (!A.parts[n].visible) continue; for (const o of A.parts[n].children) { const g = o.geometry, a = g?.attributes; if (!o.isMesh || !a?.color || g.isInstancedBufferGeometry || o.isSkinnedMesh) continue; mat = o.material; m.multiplyMatrices(inv, o.matrixWorld); nm.getNormalMatrix(m); const I = g.index, c = I ? I.count : a.position.count, id = i => { v.fromBufferAttribute(a.position, i).applyMatrix4(m); const p = v.toArray(), C = [0, 1, 2, 3].map(j => a.color.getComponent(i, j)), key = p.map(q => Math.round(q / cell)).join() + '|' + C.slice(0, 3).map(q => Math.round(q * 5)).join(); let e = at.get(key); if (e === undefined) { at.set(key, e = pos.length / 3); pos.push(...p); v.fromBufferAttribute(a.normal, i).applyMatrix3(nm).normalize(); nor.push(v.x, v.y, v.z, a.normal.getW(i)); col.push(...C); uv.push(a.uv.getX(i), a.uv.getY(i)); k4.push(...a.aK.array.slice(i * 4, i * 4 + 4)); } return e; };
+    for (let i = 0; i < c; i += 3) { const t = [0, 1, 2].map(j => id(I ? I.getX(i + j) : i + j)); if (t[0] === t[1] || t[1] === t[2] || t[0] === t[2]) continue; const s = t.slice().sort((p, q) => p - q).join(); if (!seen.has(s)) { seen.add(s); idx.push(...t); } } } }
+  const G = new T.BufferGeometry(), f = (n, arr, k) => G.setAttribute(n, new T.BufferAttribute(new Float32Array(arr), k)); f('position', pos, 3); f('normal', nor, 4); f('color', col, 4); f('uv', uv, 2); G.setAttribute('aK', new T.BufferAttribute(new Uint8Array(k4), 4)); G.setIndex(idx); G.computeBoundingSphere();
+  const far = new T.Mesh(G, mat); far.userData.noShadow = 1; far.matrixAutoUpdate = false; far.matrix.copy(A.root.matrixWorld); far.visible = false; S.scene.add(far); let close = true; const here = A.root.position;
+  return { A, far, tris: idx.length / 3, step(cam) { const d = Math.hypot(cam.position.x - here.x, cam.position.z - here.z); close = d < (close ? near + 1 : near); A.root.visible = close; far.visible = !close; } };
+}
