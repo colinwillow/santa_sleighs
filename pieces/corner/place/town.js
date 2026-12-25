@@ -98,8 +98,6 @@ export function town(S, { own, stand, cost, busy }) {
   const A = { def, fit, heart, sync, D, G, on, tris: 0, get squares() { return squares; }, get ready() { return ready; }, get list() { return list; }, cell, mid, get busy() { return !!making; },
     // monsters among the things: on = live ones take their place (play.js); gives back [id, x, z, turn]
     asleep(on) { const l = []; for (const g of list) for (const t of g.items) if (/^monsters\//.test(t.o.k) && !!t.live !== on && (t.live || !t.gone)) { t.live = on; if (on) l.push([t.o.k.slice(9), t.X, t.Z, (g.home ? t.o.a : t.A0) * Math.PI / 180]); } backdrop(); return l; },
-    // a finger on something that belongs to a place: ray, who = where Santa stands
-    tap(H, ray) { let best = null, far = 9e9; const m = new T.Matrix4(), b = new T.Box3(), at = new T.Vector3(), r = new T.Ray(); for (const g of list) for (const t of g.items) { if (!t.A || t.is) continue; if (t.A.touch?.(H, ray)) return true; if (!t.h || !t.b || dist(t, H.P.pos) > 1.6) continue; r.copy(ray).applyMatrix4(m.copy(t.A.root.matrixWorld).invert()); if (!r.intersectBox(b.copy(t.h.box).expandByScalar(.1), at)) continue; const d = at.applyMatrix4(t.A.root.matrixWorld).distanceTo(ray.origin); if (d < far) { far = d; best = t.A; } } return !!best && best.tap() !== false; },
     live: () => list.flatMap(g => g.items.filter(t => t.A && !t.is).map(t => t.A)), all: () => list.flatMap(g => g.home ? [] : g.items.filter(t => !t.gone)),
     move(o) { const g = G.get(o.u); if (g) { for (const t of g.items) away(t); g.o = o; g.root.position.set(o.x, 0, o.z); g.root.rotation.y = o.a * rad; if (g.stale) draw(g); } },
     // a shot meets the houses that are only pictures at the moment: one box each. { t, p, n } or null

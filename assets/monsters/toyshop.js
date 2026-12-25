@@ -1,6 +1,7 @@
 // The toy shop, front and back in one: houses/toyshop_whole in front, monsters/shop behind its bolted door (street.html?toyshop=1).
 // Only one of the two is ever drawn. The open door shows a black hole; at the threshold the front goes off and the back comes on. The back's stops are only there while he can get to them.
 // joined(S, H, A): A = the front, already standing. Gives { back, inBack(), open(on), ready }: open(1) draws the bolts and lets him through
+import { use } from '../use.js';
 import * as T from 'three';
 import { make, place } from '../kit.js';
 import { fight } from './shopfight.js';
@@ -35,14 +36,16 @@ export async function joined(S, H, A, r, cam, q) {
   API.box = M; API.wind = wind;
   // a finger on the bolted door: before it is free it only rattles
   const act = A.act; A.act = function (k, on) { if (theirs) return act.call(A, k, on); if (k === 'works.stop') return; if (k === 'bolted.open') { if (!free) B.say('ms_rattle', .5, 1.1); return; } return act.call(A, k, on); };
-  const base = A.see, step = A.step, tap = A.tap, touch = A.touch, roam = A.roam, strike = A.strike; let set = null;
+  const base = A.see, step = A.step, tap = A.tap, roam = A.roam, strike = A.strike; let set = null;
   A.see = (cam, who, rest) => {
     if (who) { v.copy(who).applyMatrix4(API.inv.copy(A.root.matrixWorld).invert()); const was = inB; if (free) inB = inB ? v.z < FRONT.z0 + .12 : v.z < FRONT.z0 - .02 && v.z > FRONT.z0 - .6 && Math.abs(v.x - DOOR.x) < .7 && v.y > .2; if (was !== inB) API.crossed?.(inB); }
     // the one he is not in is told that he is far away, before the other one takes over the camera
     let here; if (inB) { base(cam, FAR, rest); B.root.visible = true; here = B.see(cam, who, rest); A.parts.full.position.y = 9; } else { B.see(cam, FAR, rest); B.root.visible = false; here = base(cam, who, rest); } A.root.visible = !inB; M.root.visible = !theirs && !!A.inside && !inB; if (inB) { v.set(IN.x + .4, 1.2, BACK.z1 - .5).applyMatrix4(B.root.matrixWorld); B.parts.door.visible = B.parts.wall_front.visible && v.distanceTo(cam) > 1.7; } return here; };
   API.inv = new T.Matrix4();
   A.step = function (dt, t) { step.call(A, dt, t); play(dt); M.step(dt, t); if (free || inB) { const k = A.state['bolted.open'].k, on = k > .85; if (on !== set) { set = on; if (on) { drop([wall, ...door]); add(halves); add(stops.filter(e => !plug.includes(e))); } } } B.step(inB ? dt : 0, t); if (inB) { const D = B.parts.door; D.rotation.y += (Math.PI + (free && !closed ? 1.45 : 0) - D.rotation.y) * (1 - Math.exp(-6 * dt)); } };
-  A.roam = (...q) => { roam?.(...q); if (inB) B.roam?.(...q); }; A.strike = (...q) => inB ? B.strike(...q) : strike ? strike(...q) : false; A.tap = () => inB ? false : near() ? wind() : tap(); A.touch = (who, ray) => { if (inB) return false; if (near()) { box.setFromObject(M.root).expandByScalar(.08); if (ray.intersectBox(box, hit)) { wind(); return true; } } return touch(who, ray); };
+  A.roam = (...q) => { roam?.(...q); if (inB) B.roam?.(...q); }; A.strike = (...q) => inB ? B.strike(...q) : strike ? strike(...q) : false; A.tap = () => inB ? false : near() ? wind() : tap();
+  // the hand button (assets/use.js): as long as he holds it he goes on winding, half a turn at a time
+  let beat = 0; use({ at: () => M.root.position, r: BOX.reach, up: 2.4, lead: .9, icon: 'turn', edge: () => M.parts?.crank || M.parts?.handle || M.root, when: () => near() && !free, run: dt => { beat -= dt; if (beat <= 0) { beat = .34; wind(); } }, end: () => { beat = 0; } });
   API.fight = await fight(S, r, cam, H, q, B, API.shut); API.crossed = on => { if (!on) window.TRY?.bake(); };
   return window.SHOP = API;
 }
