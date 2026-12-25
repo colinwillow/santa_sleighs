@@ -1,0 +1,20 @@
+# The drawn effects of the fight: `assets/fx/strike.js`
+
+Flat brush strokes and thrown snow with an ink edge, few frames, no glow. One sheet (`assets/fx/strike.webp`, 1024 x 1280), drawn by code: `python3 tools/strike/sheet.py` (needs numpy, opencv-python-headless, Pillow; `LOOK=<file>` also writes a coloured picture). One mesh and one draw for everything, a second one for the craters. It only draws: hits, reach and timing stay in `fight.js` and with the monsters.
+
+`window.FX` is there as soon as `window.STRIKES` is done (`street.html`), so call `window.FX?.hit(...)`. All points in the world's metres, `pos` = his feet, `k` 0..1 = how hard.
+
+| call | when |
+|---|---|
+| `const s = FX.slash(kind, FX.tip('Right'))`, then `s.stop()` | as a blow begins, stop when it is over or cut short. `kind`: `hook left swat hammer belly haymaker sweep sweepL smash rise launch sack claw`. `FX.tip(hand)` gives the end of the cane or bell while it is in his fist, else his knuckles; any `v => v.set(...)` works too |
+| `FX.slash(kind, from, to, up)` | the same without bones: an arc, for monsters' claws |
+| `FX.spin(() => waist, r, side, k)` | the turn all the way round |
+| `FX.hit(point, dir, power, what)` | at the contact. `what`: `flesh wood tin stone snow`; `power` as in `assets/hit.js`. The star goes on during the pause of the hit |
+| `FX.slam(pos, k)` | slam, butt slam |
+| `FX.land(pos, k)` | landing; from .35 snow goes up, from .7 it leaves a hole |
+| `FX.jump(pos)`, `FX.jump2(pos)` | first jump, jump in the air |
+| `FX.dash(pos, dir)`, `FX.roll(pos, dir)` | once, as it begins |
+| `FX.slide(pos, dir)` | every frame while he slides |
+| `const t = FX.throwTrail(object)` | something that flies; ends when it lies still, or `t.stop()` |
+
+Sizes and tails of the strokes: `SLASH` at the top of the file. The strokes run a little farther out than the hand (1.5 x, cane 1.18 x), so they are seen past his back; a hit he hides himself is lifted to over his shoulder.
