@@ -26,8 +26,8 @@ export const BLOWS = {
   spin:     { act: 'spin',     from: .08, hit: .55, next: .88, exit: 1.0, pace: 1.75, step: .9, power: 3, force: 12, up: 6, stun: .8, reach: 1.6, wide: 3.2, late: .2, whole: true },
   spinC:    { act: 'spin',     from: .08, hit: .55, next: .88, exit: 1.0, pace: 1.75, step: .9, power: 3, force: 12, up: 6, stun: .8, reach: 2.2, wide: 3.2, late: .2, whole: true, cane: true },
   smash:    { act: 'smash',    from: .44, hit: .78, next: 1.0, exit: 1.1, pace: 1.6, step: 1.3, power: 4, force: 18, up: 9, stun: .7, reach: 2.1, wide: .8, big: true, whole: true, deep: 1.5, cane: true },
-  // the hat leaves his hand (hatthrow.js): this only stands for the arm
-  hat:      { act: 'flick',    from: .22, hit: .60, next: .86, exit: 1.0, pace: 1.6, step: 0, power: 0, force: 0, up: 0, reach: 0, wide: 0, whole: true, hat: true },
+  // the hat leaves his hand (hatthrow.js): this only stands for the arm. hit = while the arm is at its fastest, not when it is out already (Colin: "it just stops for a second and then the hat throws")
+  hat:      { act: 'flick',    from: .22, hit: .34, next: .66, exit: .74, pace: 1.6, step: 0, power: 0, force: 0, up: 0, reach: 0, wide: 0, whole: true, hat: true },
   // in the air: a slap to one side, a backhand to the other, both fists down. Each holds him up for a moment (hop), the first two keep the one he hits up there, the third drives it into the ground
   swat:     { act: 'swat',     air: true, from: .42, hit: .72, next: .97, exit: 1.0, pace: 1.9, step: .5, power: 2, force: 2.5, up: 6.5, hop: 3.4, stun: .9, reach: 1.45, wide: 1.2 },
   swatL:    { act: 'swat', other: true, air: true, from: .42, hit: .72, next: .97, exit: 1.0, pace: 1.9, step: .5, power: 2, force: 2.5, up: 6.5, hop: 3.4, stun: .9, reach: 1.45, wide: 1.2 },
@@ -182,7 +182,7 @@ export async function fight(S, H) {
   // the snow he kicks up, all round
   // the drawn strokes (assets/fx/strike.js). A blow's own begins a little before it meets and ends a little after; the star at the contact comes from whoever is hit (S.pow)
   const FX = () => window.FX, tip = l => window.FX.tip(l ? 'Left' : 'Right'), cut = q => { q?.fx?.stop?.(); if (q) q.fx = null; };
-  function stroke(q) { const b = q.b, a = q.a.t; if (!q.drawn && a > b.hit - DRAWN.lead && FX()) { q.drawn = true; if (b.act === 'spin') window.FX.spin(() => P.pos.clone().setY(P.pos.y + 1.05), b.reach * .95, -1, b.cane ? .6 : .3); else q.fx = window.FX.slash(b.act, tip(b.other || b.act === 'left'), 1 + DRAWN.big * q.k); } if (q.fx && a > b.hit + DRAWN.rest) cut(q); }
+  function stroke(q) { const b = q.b, a = q.a.t; if (!q.drawn && a > b.hit - DRAWN.lead && FX()) { q.drawn = true; if (b.act === 'spin') window.FX.spin(() => P.pos.clone().setY(P.pos.y + 1.05), b.reach * .95, -1, b.cane ? .6 : .3); else q.fx = window.FX.slash(b.hat ? 'whirl' : b.act, tip(b.other || b.act === 'left'), 1 + DRAWN.big * q.k); } if (q.fx && a > b.hit + DRAWN.rest) cut(q); }
   // --- out of the crouch: flat forwards, spinning to a side, backwards onto his backside. He faces where the camera looks all the time and bends to whoever is near that way
   function launch(w, k) { if (w.startsWith('spin')) return swirl('side', k, w === 'spinL' ? 1 : -1); if (load()) shed(); if (now) over(); drop(); const n = w.startsWith('spin') ? 'spin' : w, K = GO[n], face = ahead2(), way0 = turn(face + { belly: 0, spinL: Math.PI / 2, spinR: -Math.PI / 2, butt: Math.PI }[w]), f = seek(way0, K.far), way = f ? Math.atan2(f.pos.x - P.pos.x, f.pos.z - P.pos.z) : way0, v = between(K.v, k), up = between(K.up, k), a = A[K.act + (w === 'spinR' ? '_' : '')];
     go = { n, K, k, a, f: n === 'butt' ? f : null, way, v, face: n === 'belly' ? way : face, t: 0, T: up / 14.5, after: 0, down: false, met: new Set(), hit: false }; if (n === 'butt' && f) go.v = clamp((Math.hypot(f.pos.x - P.pos.x, f.pos.z - P.pos.z) - f.r * .3) / go.T, 2, K.v[1]);
