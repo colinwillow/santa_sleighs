@@ -9,7 +9,7 @@ import { act } from '../santa/act/act.js';
 // his round (x, z), and how fast his feet carry him (metres a second, measured by clips.py: at this speed they do not slide)
 const WAY = [[1.35, -6.2], [1.15, -13.6]], PACE = .716, NEAR = 1.9, TURN = 2.2, FADE = .45;
 // give: he reaches out, waits with the letter, and takes it back. letter = from when to when it is in his hand
-const GIVE = { reach: 1.75, wait: 1.8, letter: [.9, 3.3] }, STARTLE = { from: .75, to: 3.4, speed: 4.5, near: 2.6, rest: 7 };
+const GIVE = { reach: 1.75, wait: 4, letter: [.9, 3.3] }, STARTLE = { from: .75, to: 3.4, speed: 4.5, near: 2.6, rest: 7 };
 // his head hangs so low in these clips that his cap hides his face: lifted by so many radians, neck and head together, once when he is made
 const LIFT = { idle: .36, idle2: .44, walk: .68, sit: .12 };
 // Santa takes the letter with the hand button. spot: where he steps to, from the mailman (x = his left, z = in front). grip: the letter in Santa's right hand. gone: second of `take` in which it is in his pocket

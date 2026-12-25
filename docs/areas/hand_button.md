@@ -12,12 +12,13 @@ A short tap on the button goes to the next thing in reach.
 | bins, mailbox, phone booth, vending machine, clothes box; a real blow opens them too | assets/weapons/search.js | YARD for WEAPONS | yes |
 | cars in and out (out only when it hardly rolls), sleigh in; landing keeps its own glass button | assets/cars/drive, assets/cars/fly | YARD for CARS | yes |
 | seats, counter, jukebox, order box, the machine | assets/diner/sit.js (`seats`) | YARD for DINER | yes |
-| the mailman's letter | pieces/corner/mailman/index.js | YARD | yes |
+| the mailman's letter | pieces/corner/mailman/index.js | HOME | yes |
 | things in rooms of houses | assets/houses/touch.js | YARD for HOUSES | yes |
 | anything in ?try= | assets/try.js | YARD | yes |
 | chimneys and dark doors with a present, the old man's room, the inventor's kitchen | assets/houses | HOUSES | yes |
 | placed things: gate, telescope, organ, gift from the drain | `pokes()` in assets/use.js is ready; the taps are in pieces/corner/place/index.js and town.js | PLACING | |
-| the house one can go into | assets/home/inside.js | HOME | |
-| living room, tree, cookies, milk, fridge, opening, garage | assets/home, assets/clockin | HOME | |
+| the house one can go into: chimney, front door, fireplace | assets/home/inside.js | HOME | yes |
+| living room, tree, cookies, milk, fridge, opening | assets/home | HOME | yes |
+| garage | assets/clockin | HOME | |
 
 Not moved on purpose: the belly throw in assets/monsters/hunt.js (a blow; it goes out with the melee stick), the big key in shop.js (he holds it with the stick).
