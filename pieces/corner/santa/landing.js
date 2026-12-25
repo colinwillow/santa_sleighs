@@ -7,7 +7,7 @@ const L = { touch: .12, soft: 6.5, high: 23, run: 2.4, free: { land: .1, heavy: 
 export async function landing(H) {
   const { P, M } = H, S = H.S, A = {}; await Promise.all(['land', 'heavy', 'stride'].map(async k => A[k] = await act(M, k)));
   let on = null, was = true, last = '';
-  const busy = () => { const F = H.F; return !!(F?.busy || F?.sore) || P.rollT > 0 || P.slideT > 0 || P.frollT > 0 || !!P.flip?.roll || S.down || S.calm || !!S.sack?.up || !!window.ARM?.LN?.busy || !!window.ARM?.BG?.busy || !!window.LOCK || !!P.blow || M.over?.(); };
+  const busy = () => { const F = H.F; return !!(F?.busy || F?.sore) || P.rollT > 0 || P.slideT > 0 || P.frollT > 0 || !!P.flip?.roll || !!P.evade || S.down || S.calm || !!S.sack?.up || !!window.ARM?.LN?.busy || !!window.ARM?.BG?.busy || !!window.LOCK || !!P.blow || M.over?.(); };
   const end = () => { if (on) { on.a.whole = false; on.a.stop(); on = null; } };
   const begin = (vy, t) => { const v = Math.hypot(P.vel.x, P.vel.z), n = v > L.run ? 'stride' : vy > L.high ? 'heavy' : 'land'; on = { n, a: A[n], down: false }; on.a.whole = true; on.a.go(); on.a.t = t; last = n + ' ' + vy.toFixed(1); };
   function step(dt) {
