@@ -1,0 +1,48 @@
+# HOW IT PLAYS (Colin's first long play test, Dec 24 evening). Goes before every new place or machine.
+
+The point: the look, the puzzles and the contraptions stay. But it has to be a really fun SHOOTER and BRAWLER, and that was already
+solved and tuned in Cyanide. "I don't necessarily want to reinvent the wheel." So: take Cyanide's controller, guns, throw and hit
+feel with their TUNED DEFAULTS from its current main (github.com/colinwillow/jax, read only; attach it with add_repo, access read).
+Not the old copy in this repo's src/, and not from memory. Port the rules and the numbers; the look stays ours.
+
+## The sticks (owner: WEAPONS, pieces/corner/santa/thumbs.js; nobody else edits it)
+Left stick: walk. Tap = jump, flick = dodge, as now.
+Right stick:
+- left / right: turns the camera. Up / down NEVER tilts it. The camera finds its own height (that is what frees up and down).
+- UP with a gun in hand: shoots for as long as it is held. He faces away from the camera, a reticle shows in the middle of the screen,
+  and the shot goes where the reticle is. Height is found automatically (Cyanide's vertical assist).
+- UP without a gun (fists, cane, any melee weapon): quick swipe = quick hit, swipe swipe swipe = a string, hold = charge, let go = the big one.
+- DOWN swipe: slide tackle. DOWN held, then let go: charged launch-up attack.
+- Melee and slide always go the way he is RUNNING, not where the camera looks. Standing still: the way he faces. Only guns go to the middle of the screen.
+What thumbs.js hands out each frame (fixed names, so that others can build at once):
+  I.up       seconds the stick has been held up, 0 = not          I.upEnd    set once on release: seconds held (short = a swipe)
+  I.down     seconds held down, 0 = not                           I.downEnd  set once on release after a hold; a swipe sets I.slide as now
+Who reads I.up: with a gun in hand assets/weapons, otherwise the melee.
+Weapons change only when HE changes them: no automatic swap. Exception, as in Cyanide: sliding through a weapon that lies there takes it.
+Grenades (Cyanide 06_audio_input.js "gb" + GTURN, 05_props.js grenadeAim): grab the icon, pull back like Angry Birds; the start of the arc
+from his body and the landing spot are shown; pulled to the edge of the screen it goes on turning the camera.
+Sticks on the screen: hidden by default, a small glass button turns them on; it is remembered.
+
+## The hand button (owner: YARD, assets/use.js)
+One button on the right, in reach of the right thumb, only there while something can be used. PRESS AND HOLD, a ring fills, then it happens:
+doors, chimneys, cars in and out, cranks, cookies, talking, reading, presents. Nothing of that starts by itself or by touching it any more.
+Automatic stays only: picking up the sack by walking through it (he loves it). Things like dumpsters and doors also open when he hits them.
+
+## Who does what
+| who | first | then |
+|---|---|---|
+| WEAPONS | the sticks above, contract first (20 min) | guns: aim, reticle, no auto swap, slide pickup; the grenade throw |
+| SANTA | melee: string, charge, launch-up, slide hits, with fists and cane | his own hit reactions |
+| MONSTERS | hit feel: kickback, flash, pieces fly off, small ones in numbers | waves for the lot; the snowman shoves things |
+| STREET | things react: cars, dumpsters, ornaments, poles, wires | hit and blast sounds with punch |
+| PLACING | the open parking lot, ?lot=1, the place to fight and test | houses popping between near and far; more room to roam |
+| DINER | camera: things vanish far too often | two bottles at once in the diner |
+| YARD | the hand button and the button for the sticks | every existing use moved over to it |
+| HOUSES | the old man's house bigger, chimney where he really comes down | the squeeze itself better |
+| HOME | hands that really do it: present out of the sack and set down, cookie picked up and eaten | the garage arms no longer go through his body |
+| CARS | no invisible walls for car and sleigh | the elf as a sidekick |
+Parked, not cancelled: carolers' fight, order machine, smashing the gingerbread house, laundromat, unfolding presents, Santa's room, tinkerer's yard.
+
+## Done means
+Compared side by side with Cyanide, in its numbers (speed, times, damage steps, kickback). Upright 390 x 844, with thumb events, in ?lot=1 once it is there.
+Nothing disappears, nothing swaps by itself, no text on the screen. Small pushes to main, one owner per file; ask the owner before touching his.
