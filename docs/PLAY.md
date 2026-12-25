@@ -43,7 +43,7 @@ from his body and the landing spot are shown; pulled to the edge of the screen i
 Sticks on the screen: hidden by default, a small glass button turns them on; it is remembered.
 
 ## The hand button (owner: YARD, assets/use.js)
-One button on the right, in reach of the right thumb, only there while something can be used. PRESS AND HOLD, a ring fills, then it happens:
+One button on the right, in reach of the right thumb, only there while something can be used. A TAP does it (Colin, Dec 25: "you just tap the button that pops up, you don't press and hold it"; holding still works, cranks go on turning while held):
 doors, chimneys, cars in and out, cranks, cookies, talking, reading, presents. Nothing of that starts by itself or by touching it any more.
 Automatic stays only: picking up the sack by walking through it (he loves it). Things like dumpsters and doors also open when he hits them.
 
@@ -73,7 +73,7 @@ Steering, gas, brake and reverse are Cyanide's (12z_drive.js). Different: top sp
 - **Weapon button:** a tap puts the weapon away (bare fists) or takes it out again; held = all he has and his bare hands (the mitten) to choose from. Put away stays put away until he takes something. `ARM.put`, `ARM.away(v)`.
 - **The sack as a parachute in the parking lot:** jump or double jump, then right stick held down. He has it on him folded up (`state: 'pocket'`, assets/sack), both hands stay free on the ground.
 - **Tall enemies:** the camera stays high and goes back a little; it never sinks to the ground to get somebody into the picture (assets/monsters/hunt.js `cam`, `tip` >= .15; the fall of a big one in assets/weapons/arm.js FALL).
-- **Controller** (pieces/corner/santa/pad.js, buttons as in Cyanide): left stick walks, right stick turns; A jump, X blow, RT held = shoot / big move, LT quick = slide or slam, held = crouch charge, in the air the sack; LB held = throw, right stick up / down = nearer / further; B quick = weapon away / out, held = ring; Y held = use, get in and out; L3 quick = dodge, held = sprint; d-pad down = other thing to throw, right = backpack; START = pause. Driving: RT gas, LT brake. Not yet: the sleigh, the left hand's button, choosing in the pause menu and on the start page.
+- **Controller** (pieces/corner/santa/pad.js, buttons as in Cyanide): left stick walks, right stick turns; A jump, X blow, RT held = shoot / big move, LT quick = slide or slam, held = crouch charge, in the air the sack; LB held = throw, right stick up / down = nearer / further; B quick = weapon away / out, held = ring; Y = use, get in and out; L3 quick = dodge, held = sprint; d-pad down = other thing to throw, right = backpack; START = pause. Driving: RT gas, LT brake. Not yet: the sleigh, the left hand's button, choosing in the pause menu and on the start page.
 - **Effects:** outline of star and splinters as thin as Santa's own (tools/strike/sheet.py). See-through: not tried yet.
 - **Whoever is hit goes flying** (Colin, Dec 25; `FEEL` in assets/monsters/hitfeel.js): small ones farthest (every second ordinary blow, every heavy one), medium ones on heavy blows, big ones are only shoved back, by heavy blows and every fourth ordinary one. Then they get up and come back. In the air he stays up while he goes on swiping (fight.js, SANTA).
 - **Santa talks** (pieces/corner/santa/voice.js, Colin's ElevenLabs voices): grunts when he strikes, jumps, is hit; now and then a line after a kill, a throw, a drink, a hard landing, or when he stands about. `?voice=2` = the second voice, `?voice=0` = off. Talking to people: next.
