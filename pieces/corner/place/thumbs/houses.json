@@ -2,6 +2,7 @@
  ["narrow","Narrow house",11584,5],
  ["narrow_night","Narrow, nobody home",10510,4],
  ["bungalow","Bungalow with porch",16737,5],
+ ["black","The one that is new",3021,3],
  ["bungalow_night","Bungalow, deep snow",16041,5],
  ["tower","Round tower house",16901,5],
  ["tower_night","Tower house, nobody home",16192,5],
@@ -36,6 +37,6 @@
  ["ws_tea","Tea, still warm",234,4],
  ["ws_lamp","Counter lamp",297,3],
  ["ws_door","Door, bolted from this side",683,2],
- ["toyshop_room","Toy repair shop, the room",31407,4],
- ["toyshop_whole","Toy repair shop, outside and inside",54086,4]
+ ["toyshop_room","Toy repair shop, the room",33783,4],
+ ["toyshop_whole","Toy repair shop, outside and inside",54765,7]
 ]
