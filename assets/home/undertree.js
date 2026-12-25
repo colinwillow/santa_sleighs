@@ -1,6 +1,6 @@
 // The place in Colin's opening (docs/OPENING.md, 3): he bends down under the tree and stuffs a present in, the camera sinks to the floor behind him, and something small passes close in front of it: only feet and a shadow. He notices nothing.
 // Then a floorboard creaks: he stops, shoots up with his head in the branches, the tree wobbles, a bauble falls and rolls away. He turns round: nobody.
-// street.html?inside=1&scene=tree: it begins when he comes near the tree, once; a tap ends it. The child is Colin's and comes later: until then only bare feet and a hem (small.js); swap the asset, keep at(x, z, yaw, dist).
+// street.html?inside=1&scene=tree: it begins with the first present he sets down (hand button, hands.js), once; a tap or walking off ends it. The child is Colin's and comes later: until then only bare feet and a hem (small.js); swap the asset, keep at(x, z, yaw, dist).
 import * as T from 'three';
 import { say } from '../sound.js';
 import { cookies, TIME as MORE } from './cookies.js';
@@ -15,11 +15,15 @@ function small(A) {
 }
 // c: { live, H, L, D (doings), home, room(x, y, z) -> house axes, look(eye, aim, k), pos(x, y, z), yaw0 }
 export function undertree(c) {
-  const { live, H, L, D, home, room, pos, yaw0 } = c, { P } = H, kid = small(live.kids.small), tree = live.kids.tree, ball = tree.parts.b0, V = (...a) => new T.Vector3(...a), q = V(), p = V(), from = V(), last = V(), done = {}; const floor = new T.Group(); floor.position.set(...room(0, 0, 0)); floor.add(kid.pivot); home.add(floor); const fall = { on: 0, p: V(), v: V() }; let y0 = 0, i = 0; const next = cookies(c, SPOT);
+  let away = false; const sack = on => { if (on !== away) return; away = !on; window.CORNER.S.sack?.show(on); };
+  const { live, H, L, D, home, room, pos, yaw0 } = c, { P } = H, kid = small(live.kids.small), tree = live.kids.tree, ball = tree.parts.b0, V = (...a) => new T.Vector3(...a), q = V(), p = V(), done = {}; const floor = new T.Group(); floor.position.set(...room(0, 0, 0)); floor.add(kid.pivot); home.add(floor); const fall = { on: 0, p: V(), v: V() }; let y0 = 0, now = 0; const next = cookies(c, SPOT);
   const once = (n, t, a, f) => { if (t >= a && !done[n]) { done[n] = 1; f(); } };
-  return { mesh: floor, start(x, z, yaw) { from.set(x, 0, z); y0 = Math.atan2(Math.sin(yaw - yaw0), Math.cos(yaw - yaw0)); for (const k in done) delete done[k]; i = D.state.given; if (i < 3) D.take(); next.start(); },
+  return { mesh: floor, start() { now = 0; for (const k in done) delete done[k]; next.start(); },
+    // what the hands ask: where he squats, how long he stays down there
+    story: { stand: V(...room(SPOT[0], 0, SPOT[1])).applyMatrix4(home.matrixWorld), quick: .75, stay: () => now < 5.62 },
     // t seconds in; gives back true when it is over
-    step(t, dt) { if (t >= TURNED) { kid.show(false); return next.step(t - TURNED, dt); } const to = Math.atan2(1.5 - SPOT[0], -1.2 - SPOT[1]), go = sm(t, 0, .7), turn = sm(t, 6.75, 7.3); last.copy(P.pos); pos(...room(from.x + (SPOT[0] - from.x) * go, 0, from.z + (SPOT[1] - from.z) * go)); if (dt > 0) P.vel.copy(P.pos).sub(last).divideScalar(dt); let d = to - y0; d = Math.atan2(Math.sin(d), Math.cos(d)); P.yaw = yaw0 + y0 + d * sm(t, 0, .5) - 2.75 * turn + .1 * Math.sin(t * 5) * sm(t, 7.3, 7.6) * (1 - sm(t, 8.3, 8.8)); P.grounded = true; P.air = 0;
+    // the lens goes down to the floor where his sack stands: for that long the sack is not in the picture
+    step(t, dt) { now = t; sack(t < .85 || t >= TURNED); if (t >= TURNED) { kid.show(false); return next.step(t - TURNED, dt); } const turn = sm(t, 6.75, 7.3); if (D.HA.on) y0 = P.yaw; else { pos(...room(SPOT[0], 0, SPOT[1])); P.vel.set(0, 0, 0); P.yaw = y0 - 2.75 * turn + .1 * Math.sin(t * 5) * sm(t, 7.3, 7.6) * (1 - sm(t, 8.3, 8.8)); } P.grounded = true; P.air = 0;
       const eye = V(...room(.72, .19, 1.42)), up = V(...room(.95, 1.55, 1.75)), aim = V(...room(1.32, .62, -.6)); const k = sm(t, .25, 1.6), b = sm(t, 7.0, 8.6), jolt = t > 6.02 ? .02 * Math.exp(-(t - 6.02) * 7) * Math.sin((t - 6.02) * 55) : 0; eye.y += jolt; c.look(eye.lerp(up, b), aim.lerp(V(...room(1.22, 1.15, -.2)), b), k);
       const u = (t - 2.6) / 2.5, on = u > 0 && u < 1; kid.show(on); if (on) { const s = u * 2.7; kid.at(2.2 - s, .84 + .05 * Math.sin(s * 2), -Math.PI / 2, s, .95 - .5 * u); }
       once('a', t, 2.15, () => live.act('tree.knock')); once('b', t, 2.5, () => live.act('gift2.shake')); once('c', t, 3.6, () => live.act('gift3.shake')); once('d', t, 4.3, () => live.act('tree.knock'));
@@ -30,6 +34,6 @@ export function undertree(c) {
     // the bauble goes on by itself, also after the scene
     roll(dt) { next.roll(dt); if (!fall.on) return; const { p: a, v } = fall, r = .075; v.y -= 7 * dt; a.addScaledVector(v, dt); if (a.y < r + .1) { if (v.y < 0) { a.y = r + .1; if (v.y < -.5) say(live.kids.tree.root, 'hm_bauble', Math.min(1, -v.y * .4)); v.y = v.y < -.5 ? -v.y * .42 : 0; } const k = Math.exp(-(v.y ? 1.2 : .9) * dt); v.x *= k; v.z *= k; } if (a.z > .62) { a.z = .62; v.z *= -.3; } if (Math.hypot(v.x, v.z) < .03 && !v.y) fall.on = 0; ball.rotation.x += v.z / r * dt; ball.rotation.z -= v.x / r * dt; q.set(0, .09, 0).applyEuler(ball.rotation); ball.position.copy(a).add(q); ball.position.y -= .1; },
     // after his pose
-    pose(t) { if (t >= TURNED) return next.pose(t - TURNED); const dn = sm(t, .7, 1.4) * (1 - sm(t, 5.85, 6.12)), work = sm(t, 1.5, 1.9) * (1 - sm(t, 5.25, 5.3)), back = sm(t, 5.95, 6.15) * (1 - sm(t, 6.3, 6.8)), w = P.yaw, sx = Math.sin(w), sz = Math.cos(w); L.bend((1.42 + .07 * Math.sin(t * 7) * work) * dn - .3 * back, w); if (dn <= 0) return; const g = i < 3 && D.gifts[i], push = .06 * Math.sin(t * 7) * work, r = i < 3 ? D.rest[i] : V(1.1, 0, -.75); q.copy(r).applyMatrix4(live.root.matrixWorld); if (g) { g.visible = t > .55; g.scale.setScalar(D.size[i] * sm(t, .55, .85)); p.copy(P.pos); p.x += sx * .42; p.z += sz * .42; p.y += L.HIP + .1; p.lerp(q, sm(t, .85, 1.5)); p.x += sx * push; p.z += sz * push; if (t > 5.3) p.copy(q); live.root.worldToLocal(p); g.position.copy(p); live.root.localToWorld(p); } else p.copy(q); for (const [n, s] of [['Left', 1], ['Right', -1]]) { q.set(p.x + sz * .16 * s, p.y + .13, p.z - sx * .16 * s); L.arm(n, q, Math.min(dn, 1 - sm(t, 5.6, 5.85))); } },
-    end() { kid.show(false); next.end(); if (i < 3) { const g = D.gifts[i]; g.visible = true; g.scale.setScalar(D.size[i]); g.position.copy(D.rest[i]); } } };
+    pose(t) { if (t >= TURNED) return next.pose(t - TURNED); const back = sm(t, 5.95, 6.15) * (1 - sm(t, 6.3, 6.8)); if (back > 0) L.bend(-.26 * back, P.yaw); },
+    end() { kid.show(false); sack(true); next.end(); now = 99; } };
 }
