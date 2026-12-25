@@ -5,7 +5,8 @@
 // golden(n): the next n are the good ones, they burst wider and hurt.
 import * as T from 'three';
 import { act } from '../../pieces/corner/santa/act/act.js';
-import { milk as bottleOf } from '../../pieces/corner/santa/milk/index.js';
+import { milk as bottleOf, flask, GRIP } from '../../pieces/corner/santa/milk/index.js';
+import { bottleGrip } from '../../pieces/corner/santa/milk/grip.js';
 import { turn } from '../../pieces/corner/santa/moves.js';
 import { hold } from './hold.js';
 import { ears } from './ears.js';
@@ -16,12 +17,10 @@ const BELT = { Right: [{ lean: .04, twist: -.12, right: [{ m: [-.34, 1.08, .3] }
 const VIEW = { up: 1.75, wide: .22, turn: 1.9 };
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp, soft = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 export async function milk(S, r, cam, H) {
-  const { P, I, C, M, B } = H, snd = ears(), own = await bottleOf(B), A = { Right: { stand: await act(M, 'throw'), run: await act(M, 'throw_run') }, Left: { stand: await act(M, 'throw', true), run: await act(M, 'throw_run', true) } };
+  const { P, I, C, M, B } = H, snd = ears(), own = await bottleOf(B), A = { Right: { stand: await act(M, 'throw'), run: await act(M, 'throw_run') }, Left: { stand: await act(M, 'throw', true), run: await act(M, 'throw_run', true) } }, belt = await act(M, 'belt'), other2 = flask(B), left = bottleGrip(B, other2.bottle, { side: 'Left', profile: other2.profile, top: other2.top, neck: GRIP.hang, belly: GRIP.belly }); other2.bottle.visible = false;
   const K = await hold(H, 'weapons/milk'); K.on(false); const poses = {}; for (const s of ['Right', 'Left']) poses[s] = BELT[s].map(o => K.pose({ left: null, right: null, ...o }).set); K.drop();
   lens(cam.matrixWorld); const guide = arc(S.scene), but = knob(), a = V(), b = V(), v = V(), q = new T.Quaternion(), target = V(), low = V();
-  // the same bottle in the other fist: everything mirrored
-  const grip = { Right: { p: own.bottle.position.clone(), q: own.bottle.quaternion.clone() } }; { const { p, q } = grip.Right; grip.Left = { p: V(-p.x, p.y, p.z), q: new T.Quaternion(q.x, -q.y, -q.z, q.w) }; }
-  let F = null, wait = null, T0 = -1, live = false; const shots1 = async () => { const [{ shots }, { Build }] = await Promise.all([import('./shots.js'), import('../../pieces/corner/build.js')]); let mat = null, hull = null; K.A.root.traverse(m => { const u = m.isMesh && m.material.uniforms; if (u?.uPl && m.geometry.attributes.aK && !m.userData.packed && !/t\.a<\.5/.test(m.material.fragmentShader)) mat ||= m.material; if (m.isMesh && !m.userData.packed && m.material.side === T.BackSide) hull ||= m.material; }); F = await shots(S, cam, { solid: mat, cut: mat, hull, line: null }, () => [window.TRY?.A, ...(window.IN ? [window.IN.house] : []), ...(window.PLACE ? [...window.PLACE.V.values()].map(w => w.A) : [])].filter(A => A?.root?.parent), snd); };
+  let hangs = 1, F = null, wait = null, T0 = -1, live = false; const shots1 = async () => { const [{ shots }, { Build }] = await Promise.all([import('./shots.js'), import('../../pieces/corner/build.js')]); let mat = null, hull = null; K.A.root.traverse(m => { const u = m.isMesh && m.material.uniforms; if (u?.uPl && m.geometry.attributes.aK && !m.userData.packed && !/t\.a<\.5/.test(m.material.fragmentShader)) mat ||= m.material; if (m.isMesh && !m.userData.packed && m.material.side === T.BackSide) hull ||= m.material; }); F = await shots(S, cam, { solid: mat, cut: mat, hull, line: null }, () => [window.TRY?.A, ...(window.IN ? [window.IN.house] : []), ...(window.PLACE ? [...window.PLACE.V.values()].map(w => w.A) : [])].filter(A => A?.root?.parent), snd); };
   const arm = () => live ? window.ARM : null, fly = () => arm()?.F || F;
   // --- where he is: which hand, whose bottle, may he
   const op = () => window.OPEN && OPEN.bottle !== 'gone' ? OPEN : null, two = () => { const X = arm(); return X && !X.G.gone && !!X.G.K.left; }, armed = () => { const X = arm(); return !!X && !X.G.gone; };
@@ -38,31 +37,32 @@ export async function milk(S, r, cam, H) {
   const speed = (from, o) => { const d = Math.hypot(target.x - from.x, target.z - from.z), s = clamp(.32 + d * .058, .36, 1); return o.copy(target).sub(from).divideScalar(s).add(low.set(0, .5 * MILK.g * s, 0)); };
   // --- a throw: from the hand, or first off the belt
   function want(pull) { if (away()) return; asked = { pull, t: .7 }; }
-  function begin() { const w = asked; asked = null; if (!have) { now = 'reach'; t = 0; w.t = 9; asked = w; return; } D.stop?.(); const m = goal(w); yaw = Math.atan2(target.x - P.pos.x, target.z - P.pos.z); clip = A[side][Math.hypot(P.vel.x, P.vel.z) > .4 ? 'run' : 'stand']; clip.go(); clip.t = MILK.from; now = 'throw'; t = 0; since = 0; aim = { m, p: target.clone() }; }
-  function letgo() { const X = fly(); D.bottle.updateWorldMatrix(true, false); a.setFromMatrixPosition(D.bottle.matrixWorld); if (aim.m && aim.m.alive !== false) target.set(aim.m.pos.x, aim.m.pos.y + aim.m.h * .5, aim.m.pos.z); else target.copy(aim.p); have = false; since = 0; if (!X) return;
+  function begin() { const w = asked; asked = null; if (!have) { fetch1(); w.t = 9; asked = w; return; } D.stop?.(); const m = goal(w); yaw = Math.atan2(target.x - P.pos.x, target.z - P.pos.z); clip = A[side][Math.hypot(P.vel.x, P.vel.z) > .4 ? 'run' : 'stand']; clip.go(); clip.t = MILK.from; now = 'throw'; t = 0; since = 0; aim = { m, p: target.clone() }; }
+  function fetch1() { now = 'reach'; t = 0; if (side === 'Right') belt.go(); }
+  function letgo() { const X = fly(); const Q = D === own && side === 'Left' ? other2.bottle : D.bottle; Q.updateWorldMatrix(true, false); a.set(0, .19, 0).applyMatrix4(Q.matrixWorld); if (aim.m && aim.m.alive !== false) target.set(aim.m.pos.x, aim.m.pos.y + aim.m.h * .5, aim.m.pos.z); else target.copy(aim.p); have = false; since = 0; if (!X) return;
     // his hand may be beyond a wall he stands at
-    mid(b); v.copy(a).sub(b); const l = v.length(), h = X.ray(b, v.divideScalar(l || 1), l); if (h) a.copy(h.p).addScaledVector(v, -.08); speed(a, v); const s = v.length(); const o = X.fly('jug', a, v.clone().divideScalar(s), isGold ? MILK.gold : MILK.power); o.v.copy(v); o.g = MILK.g; o.s = .92; o.gold = isGold; say('snap', .45, .8); S.loud?.(a); }
+    mid(b); v.copy(a).sub(b); const l = v.length(), h = X.ray(b, v.divideScalar(l || 1), l); if (h) a.copy(h.p).addScaledVector(v, -.08); speed(a, v); const s = v.length(); const o = X.fly('jug', a, v.clone().divideScalar(s), isGold ? MILK.gold : MILK.power); o.v.copy(v); o.g = MILK.g; o.s = 1; o.gold = isGold; say('snap', .45, .8); S.loud?.(a); }
   function grab() { H.life?.take?.(cam); have = true; isGold = gold > 0; if (gold > 0) gold--; say('clink', .7); mark(); }
-  function mark() { but.gold = gold > 0 || isGold; own.gold?.(isGold); }
+  function mark() { but.gold = gold > 0 || isGold; own.gold(isGold); other2.gold.value = isGold ? 1 : 0; }
   // --- thumbs come first, his clips next, then the arm on its way to the belt
-  { const read = I.read; I.read = dt => { read(dt); { const w = but.pull(); if (w && Math.abs(w.a) > VIEW.wide) I.yaw += Math.sign(w.a) * Math.min(VIEW.turn, (Math.abs(w.a) - VIEW.wide) * 2.4) * dt; } for (const s in A) for (const n in A[s]) { const c = A[s][n], hit = c.run(dt * (c === clip ? MILK.pace : 1)); if (hit && c === clip && now === 'throw') { letgo(); now = 'after'; t = 0; } } }; }
+  { const read = I.read; I.read = dt => { read(dt); { const w = but.pull(); if (w && Math.abs(w.a) > VIEW.wide) I.yaw += Math.sign(w.a) * Math.min(VIEW.turn, (Math.abs(w.a) - VIEW.wide) * 2.4) * dt; } for (const s in A) for (const n in A[s]) { const c = A[s][n], hit = c.run(dt * (c === clip ? MILK.pace : 1)); if (hit && c === clip && now === 'throw') { letgo(); now = 'after'; t = 0; } } if (belt.run(dt) && now === 'reach') { grab(); now = 'pull'; t = -.18; } }; }
   { const move = M.move; M.move = dt => { move(dt); if (yaw !== null && (now === 'throw' || now === 'after')) P.yaw += turn(yaw - P.yaw) * (1 - Math.exp(-26 * dt)); else yaw = null; }; }
-  { const pose = M.pose; M.pose = dt => { pose(dt); if (D === own && side === 'Right' && have && !armed()) own.step(dt, P); arms(dt); }; }
+  { const pose = M.pose; M.pose = dt => { pose(dt); if (D === own && side === 'Right' && have && !armed()) own.step(dt, P); arms(dt); { const k = now || clip?.on || belt.on ? 0 : 1; hangs = Math.max(0, Math.min(1, hangs + (k ? dt / .2 : -dt / .08))); D.holds = hangs > .99; if (have) { if (side === 'Left' && D === own) left.step(0, soft(hangs), 1); else if (!D.holds && D.bottle.parent === B.bones.mixamorig_RightHand) D.fist.step(0, soft(hangs), 1); } } }; }
   // while he aims the camera rises and looks down over his head, or the place where it lands is hidden behind his own back
   let lift = 0; { const place = C.place, c0 = V(), m = new T.Matrix4(), UP = V(0, 1, 0), dir = V(); C.place = (p, dt) => { place(p, dt); const on = but.pull() && !away() ? 1 : 0; lift += (on - lift) * (1 - Math.exp(-(on ? 9 : 6) * dt)); if (lift < .004) return; const k = soft(lift); cam.getWorldDirection(dir); c0.set(p.pos.x + Math.sin(C.yaw) * -4.5, p.y + .5, p.pos.z + Math.cos(C.yaw) * -4.5); const h = fly()?.W.ray(cam.position, UP, VIEW.up + .3), up = Math.min(VIEW.up, h ? Math.max(0, h.t - .3) : VIEW.up); cam.position.y += up * k; q.setFromRotationMatrix(m.lookAt(cam.position, c0, UP)); cam.quaternion.slerp(q, k); }; }
-  const fist = side => { for (const [o, x] of poses[side][1]) if (/Hand(Thumb|Index|Middle|Ring|Pinky)/.test(o.name)) o.quaternion.copy(x); };
-  function arms() { if (have && !two() && (side === 'Left' || D !== own)) fist(side); if (e < .002) return; const k = soft(e), g = u * u * (3 - 2 * u), [p0, p1] = poses[side]; for (const [o, x] of p0) { q.copy(x).slerp(p1.get(o) || x, g); o.quaternion.slerp(q, k); } B.root.updateMatrixWorld(true); }
+  function arms() { if (e < .002) return; const k = soft(e), g = u * u * (3 - 2 * u), [p0, p1] = poses[side]; for (const [o, x] of p0) { q.copy(x).slerp(p1.get(o) || x, g); o.quaternion.slerp(q, k); } B.root.updateMatrixWorld(true); }
   function step(dt) { const X = window.ARM; if (X) { live = X.clock !== T0; T0 = X.clock; } else live = false; t += dt; since += dt;
     if (!F && !arm() && !wait && !window.LOCK && (away() === false || S.foes?.length)) wait = shots1(); if (F) F.step(dt);
-    const off = away(), W = arm()?.G, w2 = two(), o = op(), d = o ? o.drink : own; if (!now) { side = armed() ? 'Left' : 'Right'; if (w2 && have) have = false; else if (!w2 && !have && !off && !other() && since > .3) { now = 'reach'; t = 0; } } if (d !== D) { if (D === own) own.bottle.visible = false; D = d; have = true; }
+    const off = away(), W = arm()?.G, w2 = two(), o = op(), d = o ? o.drink : own; if (!now) { side = armed() ? 'Left' : 'Right'; if (w2 && have) have = false; else if (!w2 && !have && !off && !other() && since > .3) fetch1(); } if (d !== D) { if (D === own) own.bottle.visible = false; D = d; have = true; }
     if (asked && !now && !off && !loose() && !other() && since > MILK.gap - .35) begin(); else if (asked && (asked.t -= dt) < 0) asked = null;
-    if ((off || loose() || other()) && now) { if (now === 'throw') clip.stop(); if (now === 'reach' && off) have = !w2; now = null; }
-    if (now === 'throw' && t > 1.2) now = null; if (now === 'after' && t > MILK.then) { clip.stop(); now = 'reach'; t = 0; }
-    if (now === 'reach') { if (w2 && !asked) now = null; else if (t > MILK.reach) { grab(); now = 'pull'; t = 0; } } else if (now === 'pull' && t > MILK.pull) { now = null; if (asked) { asked.t = .5; since = 9; begin(); } }
-    const up = now === 'reach' ? 1 : now === 'pull' ? 1 : 0; e = clamp(e + (up ? dt / MILK.reach : -dt / MILK.back), 0, 1); u = now === 'reach' ? 0 : clamp(u + dt / MILK.pull, 0, 1);
+    if ((off || loose() || other()) && now) { if (now === 'throw') clip.stop(); belt.stop(); if (now === 'reach' && off) have = !w2; now = null; }
+    if (now === 'throw' && t > 1.2) now = null; if (now === 'after' && t > MILK.then) { clip.stop(); fetch1(); }
+    if (now === 'reach') { if (w2 && !asked) now = null; else if (side === 'Left' && t > MILK.reach) { grab(); now = 'pull'; t = 0; } } else if (now === 'pull' && t > MILK.pull) { now = null; if (asked) { asked.t = .5; since = 9; begin(); } }
+    const up = side === 'Left' && (now === 'reach' || now === 'pull') ? 1 : 0; e = clamp(e + (up ? dt / MILK.reach : -dt / MILK.back), 0, 1); u = now === 'reach' ? 0 : clamp(u + dt / MILK.pull, 0, 1);
     // the gun keeps his right hand, the left one is free as long as it has something to do here
     if (W) { const l = w2 && (now || clip?.on && since < 1) ? 1 : 0; W.loose = (W.loose || 0) + (l - (W.loose || 0)) * (1 - Math.exp(-(l ? 26 : 12) * dt)); }
-    const s = D === own ? side : 'Right', x = D.bottle; if (D === own) { const hand = B.bones[`mixamorig_${s}Hand`]; if (x.parent !== hand) { hand.add(x); x.position.copy(grip[s].p); x.quaternion.copy(grip[s].q); } } if (D !== own || side === 'Right') { if (!off || D !== own) x.visible = have && !(arm()?.SE?.on) && B.skin.visible && (D === own || !w2); } else x.visible = have; if (D === own && (off && !window.OPEN && (S.calm || window.DELIVER?.busy || window.DELIVER?.laden || window.IN && IN.play) || arm()?.SE?.on || arm()?.HU?.on || arm()?.bothHands || arm()?.LN?.busy)) x.visible = false;
+    // which of the bottles is seen: his own in the right hand or in the left, or the one the opening gave him
+    const mine = D === own, hide = !!X?.HU?.on || !!arm()?.SE?.on || !!arm()?.bothHands || !!arm()?.LN?.busy || off && (S.calm || !!window.DELIVER?.busy || !!window.DELIVER?.laden || !!window.IN?.play), see = have && !hide && B.skin.visible; if (mine) { own.bottle.visible = see && side === 'Right'; other2.bottle.visible = see && side === 'Left'; } else { other2.bottle.visible = false; if (!off) D.bottle.visible = have && B.skin.visible; }
     // the button and the bow of the throw
     const show = !off; if (show !== shown) { shown = show; but.visible(show); } but.fill(have ? 1 : w2 && !now ? 1 : now === 'reach' ? .5 : now === 'pull' ? .8 : .15, gold > 0 || isGold && have);
     const pull = show && but.pull(); if (pull) { ahead(pull.a, pull.d); mid(b); speed(b, v); guide.show(b, v, fly(), low); } else guide.hide(); }

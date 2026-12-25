@@ -9,7 +9,7 @@ import { cane } from './blades.js';
 import { bauble } from './bauble.js';
 import { wreath } from './wreath.js';
 import { icicle } from './icicle.js';
-import { flask } from './throwables.js';
+import { SHAPE } from '../../pieces/corner/santa/milk/index.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rnd = (a = 0, b = 1) => a + Math.random() * (b - a), pick = l => l[Math.random() * l.length | 0], clamp = T.MathUtils.clamp;
 
 // The street as it is drawn, every triangle of it, sorted into squares of half a metre: so a shot stops exactly at the wall you see. ray(o, d, max) gives { t, p, n, snow } or null.
@@ -93,7 +93,7 @@ export async function shots(S, cam, M, assets, sound) {
   // a yard of striped tape, and the same tape round whoever got it
   kinds.tape = { v: 24, g: 1.5, r: .12, n: 34, spin: 0, build: B => { const m = 9, w = .075, p = (i, s) => [s * w, .045 * Math.sin(i / m * 8.5), (i / m - .5) * .95]; for (let i = 0; i < m; i++) { const Q = [p(i + 1, -1), p(i + 1, 1), p(i, 1), p(i, -1)], v = i % 4 * .25; B.quad(...Q, pl('candy', { uv: [0, v, 1, v + .25], e: .12 })); B.quad(...Q.reverse(), pl('candy', { uv: [0, v, 1, v + .25], e: .12 })); B.seg(p(i, 1), p(i + 1, 1), .004); B.seg(p(i, -1), p(i + 1, -1), .004); } for (const i of [0, m]) B.seg(p(i, -1), p(i, 1), .005); } };
   kinds.band = { n: 8, build: B => { const m = 18, p = (i, y) => { const a = i / m * 6.2832; return [Math.sin(a), y + .02 * Math.sin(a * 2), Math.cos(a)]; }; for (let i = 0; i < m; i++) { const v = i % 4 * .25; B.quad(p(i, -.085), p(i + 1, -.085), p(i + 1, .085), p(i, .085), pl('candy', { uv: [0, v, 1, v + .25], e: .12 })); B.seg(p(i, .085), p(i + 1, .085), .005); B.seg(p(i, -.085), p(i + 1, -.085), .005); } } };
-  kinds.jug = { v: 13, g: 14, r: .14, n: 3, spin: 9, build: B => { B.push(0, -.2, 0); flask(B); post(B, 0, 0, .31, .37, .072, { c: 0x8b8d7a, t: 'metal' }, 12); B.pop(); } };
+  kinds.jug = { v: 13, g: 14, r: .14, n: 3, spin: 9, build: B => { const z = 1.55, part = (a, b, c) => { const g = new T.LatheGeometry(SHAPE.slice(a, b).map(p => new T.Vector2(p[0] * z, p[1] * z)), 12); g.translate(0, -.19, 0); B.add(g, { c, hull: 1, ink: 0 }); }; part(0, 6, 0xe9dfc4); part(5, 9, 0x5f8a7f); part(8, 13, 0xa83a28); } };
   for (const k in kinds) kinds[k].F = flock(scene, M, kinds[k].n, kinds[k].build);
   // where a shot lands: a paper star that opens and is gone
   const pops = [], popF = flock(scene, M, 26, B => { const n = 7; for (const [k, z, c] of [[1, 0, 0x15180f], [.86, .012, 0xe58a32], [.5, .024, 0xfff2cc]]) for (let i = 0; i < n; i++) { const a = i / n * 6.2832, b = 3.1416 / n, l = k * (i % 2 ? .72 : 1), P = (t, q) => [Math.cos(t) * q, Math.sin(t) * q, z]; B.quad(P(a - b, k * .42), P(a, l), P(a + b, k * .42), [0, 0, z], { c, e: k < 1 ? 1 : 0, ink: 0 }); } }), pop = (at, n, size) => { pops.push({ p: V().copy(at).addScaledVector(n, .07), s: size, a: rnd(0, 6), t: 0 }); if (pops.length > 26) pops.shift(); };
