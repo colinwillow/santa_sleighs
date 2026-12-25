@@ -32,7 +32,7 @@ export const JOINT = {
 };
 // HAND GUNS (fist: 1): one in his right fist, and a second one in the left when he has two (hold(H, id, { hand: 'Left' }): the same row seen in a mirror). While he does not shoot there is no pose at all: his arms belong to his walk and the gun goes with the fist. Shooting = the arm straight out at the sight, elbow down.
 // throw = what a shot does to that arm: up, the whole arm in radians, fore, the forearm; stay = seconds it is up there, back = how fast it comes down
-JOINT.cannon = { a: [0, .125, -.112], b: [0, .325, -.075], face: [0, 0, 1] };
+JOINT.stitch = JOINT.cannon = { a: [0, .125, -.112], b: [0, .325, -.075], face: [0, 0, 1] };
 JOINT.hook_green = JOINT.hook; JOINT.milk_sour = JOINT.milk;
 // TWO HANDS (Colin, Dec 25: "his left arm is like upside down"): both elbows hang down beside his belly, a good way under the shoulders, forearms ahead, wrists straight. His left fist is round an upright handle before his belly (foregrip in bits.js, the spot 'second'), back of the glove outward. Never push an elbow up to reach something: bring the handle to him.
 const TWO = { right: ['grip', [0, 1, 0], [-.2, 0, 1]], left: ['second', [0, 1, 0], [-.6, .05, .8]], elbowR: [-1, -1, -.3], elbowL: [.7, -1, 0] }; for (const n of ['gatling', 'snowblower', 'wreath', 'bauble']) Object.assign(HOLD[n], TWO, { s: n === 'gatling' || n === 'wreath' ? .75 : .8, at: [-.52, 1.04, .2] });
@@ -81,6 +81,7 @@ HOLD.shield = { s: .85, at: [-.02, .98, .5], rot: [0, .25, 0], twist: -.35, left
 HOLD.tape = { s: .85, at: [-.54, .94, .28], rot: [0, 0, 0], twist: .1, right: ['grip', [0, 1, 0], [0, 0, 1]], elbowR: [-.7, -1, -.4], reload: { time: 1.4, hit: 0, carry: { hand: 'Left', part: 'roll', from: .22, to: .56, c: [0, 0, 0], out: .1 }, keys: [[.16, bag], [.27, bag], [.5, { ...bring([.36, .52, .0]), at: [-.42, .98, .33], twist: .3 }], [.62, { ...bring([.2, .52, .0]), at: [-.4, 1.02, .34], twist: .35 }], [.72, { ...bring([.22, .6, .1]), at: [-.42, 1.0, .33], twist: .3 }]] } };
 { const c = (g, twist) => ({ ...bring(g), at: [-.5, 1.0, .22], twist }); HOLD.crossbow = { ...HOLD.bauble, push: 0, low: { ...LOW, rot: [.14, .04, -Math.PI / 2], right: ['carry', [0, 0, 1], [1, -.35, 0]] }, reload: { time: 1.5, hit: 0, carry: { hand: 'Left', part: 'bolt', from: .4, to: .66, c: [0, 0, .45], out: .05 }, keys: [[.1, c([.36, .6, .16], .5)], [.28, c([.32, .6, -.04], .25)], [.38, c([.18, .4, .2], .4)], [.6, c([.16, .7, .2], .45)], [.72, c([.18, .62, .18], .4)]] } }; }
 HOLD.cannon = { fist: 1, s: 1.1, at: [-.52, 1.22, .6], rot: [0, 0, 0], twist: 0, elbowR: [-.35, -1, 0], jolt: 2.2, throw: { up: .95, fore: .45, stay: .07, back: 5.5 }, wall: { at: [-.46, 1.2, .34], rot: [-1.05, 0, 0], twist: 0 }, elf: { s: .6, at: [-.36, 1.15, .38] } };
+HOLD.stitch = { ...HOLD.cannon, s: 1.06, jolt: .35, throw: { up: .2, fore: .12, stay: .015, back: 13 }, elf: { s: .56, at: [-.36, 1.15, .38] } };
 HOLD.hook_green = HOLD.hook;
 for (const n of ['tape', 'grapple']) HOLD[n].low = { ...LOW, first: 'grip', hang1: 1, at: [-.64, .74, .12], rot: [n === 'tape' ? .95 : .8, .05, 0], right: HOLD[n].right };
 // a wall closer than the weapon is long: he holds it up before his chest (G.near 0..1, arm.js says how much)
