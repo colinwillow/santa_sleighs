@@ -11,12 +11,13 @@ export const MOVES = ['dwarf', 'carry', 'peek', 'trip', 'up', 'kick', 'dis', 'si
 // the way he goes, left of the middle of the road; TRIPS = seconds of carrying until his feet get mixed up, FALL = when the present leaves his hands (seconds of the clip), how far he slides, KICK = when his boot arrives and when he has had enough, TOSS = when it leaves his hands, PENCIL = from when to when he has the pencil in his hand
 const WAY = [[-1.55, -5.2], [-1.75, -12], [-1.45, -21]], TRIPS = [7, 13], FALL = [.30, .95, .42], KICK = [1.18, 1.8], STEP = .39, TOSS = .62, PENCIL = [.45, 4.0];
 // the present: how much bigger than the ones in the homes, and where its middle is from the middle between his wrists: when he carries it from below, and when he takes hold of its sides on the ground
-const BIG = 1.95, HELD = [0, .395, .375], LOW = [0, .19, .355], G = 9.8;
+export const BIG = 1.95, HELD = [0, .395, .375], LOW = [0, .19, .355], G = 9.8;
 // while he looks past it the present slides over to the other side on his hands: [seconds of the clip, metres to his right]
 const OVER = { peek: [[0, 0], [.5, .11], [1.2, .11], [1.55, .05], [1.95, .19], [2.8, .19], [3.35, 0]], hold: [[0, 0], [.7, .18], [1.7, .18], [2.3, -.18], [3.1, -.18], [3.8, 0]] };
 addSounds('elf', { one: { elf_thud: ['impact_thud_a_1', 'impact_thud_a_2'], elf_bell: ['pu_bell_1', 'pu_bell_2', 'pu_bell_3'] }, loop: { elf_bells: ['sl_bells_loop', 6.05] } });
 // something that flies, turns over about its near edge and comes to rest on the ground again. half: half its height and half its depth; it always ends on a whole side
-function box(S, A) {
+// free: it is in nobody's way
+export function box(S, A, free) {
   const o = A.root, [w, h, d] = A.item.size.map(v => v * BIG), spot = shade(); spot.scale.set(w * 1.5, 1, w * 1.5); S.scene.add(spot);
   const c = new T.Vector3(), v = new T.Vector3(), q = new T.Quaternion(), X = new T.Vector3(1, 0, 0), up = new T.Vector3(); let yaw = 0, turn = 0, goal = 0, rate = 0, mode = 'held', hits = 0, wob = 0, t = 0;
   const high = a => (Math.abs(Math.cos(a)) * h + Math.abs(Math.sin(a)) * d) / 2;
@@ -29,7 +30,7 @@ function box(S, A) {
       c.addScaledVector(v, dt); v.y -= G * dt; turn = rate > 0 ? Math.min(goal, turn + rate * dt) : Math.max(goal, turn + rate * dt); if (bump(S, c, v, w / 2, h / 2)) B.onland?.(1.5); const g = S.ground(c.x, c.z) + high(turn);
       if (c.y < g) { c.y = g; if (v.y < -.35 && hits < 3) { const k = -v.y; v.y *= -.28; v.x *= .5; v.z *= .5; hits++; wob = Math.min(.09, k * .03); B.onland?.(k); } else { v.y = 0; const f = Math.exp(-6 * dt); v.x *= f; v.z *= f; if (Math.abs(turn - goal) < .01 && Math.hypot(v.x, v.z) < .03) { turn = goal = goal % (Math.PI * 2); mode = 'rest'; } } }
       B.put(); } };
-  S.scene.add(o); S.solids.push(B.solid); return B;
+  S.scene.add(o); if (!free) S.solids.push(B.solid); return B;
 }
 export async function elf(S, H, o = {}) {
   const way = o.way || WAY, A = await make('home/present', null, { wrap: 2 }); A.root.scale.setScalar(BIG); const p = await person(S, 'elf', { at: [way[0][0], S.ground(...way[0]), way[0][1]], yaw: Math.PI, loops: LOOPS, pace: { walk: STEP, carry: STEP, peek: STEP, flee: 1.58 }, rate: RATE, fast: FAST, alone: o.alone }), tail = hat(p.B), pen = pencil(S.scene, p.B.bones), b = box(S, A), L = p.B.bones.mixamorig_LeftHand, R = p.B.bones.mixamorig_RightHand, u = new T.Vector3(), v = new T.Vector3(), f = new T.Vector3();
