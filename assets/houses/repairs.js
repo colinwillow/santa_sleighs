@@ -1,5 +1,6 @@
 // Inside the toy repair shop. One room, in the shop's own measures: front door, window and back door are where they are outside, so it fits behind the front without a gap (toyshop_whole).
 // The owner is gone; the tea is warm. The works in the corner drive everything by belts under the ceiling. Pull the lever and all stands still, and then whatever has eyes looks at you.
+import { burst } from '../burst.js';
 import * as T from 'three';
 import { PLATE, swing } from './parts.js';
 import { ball, rod, disc, face } from './tin.js';
@@ -116,7 +117,7 @@ export function repairs(P, o = {}) {
     touch(A, { here: () => !whole || !!A.inside, tapped: () => N.open(), sound(act, on) { if (act === 'works.stop') { N.go('lever', .8); N.go(on ? 'stop' : 'start', .5, .8); } else if (act === 'bell.ring') N.go('bell', .5); else if (/^(stove|drawers|bolted)/.test(act) || act === 'open') N.go('thud', .16, 1.5); },
       // outside: the door is the door; anywhere else on the house the old round of tricks
       out(ray, me) { if (ray) { if (Math.hypot(Math.max(box.min.x - me.x, me.x - box.max.x, 0), Math.max(box.min.z - me.z, me.z - box.max.z, 0)) > 1.6 || !ray.intersectBox(box, at)) return false; A.act('open'); } else A.act(OUT[nth++ % OUT.length]); return true; },
-      list: [{ act: 'works.stop', g: K('works', 'lever'), grow: .16, wag: [K('works', 'lever'), 'x', .16] }, item('book.page', 'book', [K('book', 'leaf'), 'z', .2]), item('bell.ring', 'bell', [K('bell', 'dome'), 'z', .16], .1), item('bench.wake', 'bench'), item('shelf.look', 'shelf'), item('drawers.open', 'drawers'), item('case.turn', 'case'), item('stove.open', 'stove', [K('stove', 'door'), 'y', -.2]), item('stool.spin', 'stool', [K('stool', 'seat'), 'y', .3]), item('bolted.open', 'bolted'), item('open', 'door')].filter(l => A.acts[l.act]) });
+      list: [{ act: 'works.stop', g: K('works', 'lever'), grow: .16, wag: [K('works', 'lever'), 'x', .16] }, item('book.page', 'book', [K('book', 'leaf'), 'z', .2]), item('bell.ring', 'bell', [K('bell', 'dome'), 'z', .16], .1), item('bench.wake', 'bench'), item('shelf.look', 'shelf'), item('drawers.open', 'drawers'), item('case.turn', 'case'), item('stove.open', 'stove', [K('stove', 'door'), 'y', -.2]), item('stool.spin', 'stool', [K('stool', 'seat'), 'y', .3]), item('bolted.open', 'bolted'), { ...item('open', 'door'), icon: 'door', can: () => !A.burst }].filter(l => A.acts[l.act]) }); if (A.acts.open) burst(A);
   } };
 }
 
