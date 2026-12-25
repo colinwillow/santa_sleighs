@@ -3,7 +3,7 @@ export const STARTS = {
   opening: {
     'assets/cars/fly': {'sound.js': 5},
     'assets/finds': {'paper.js': 11, 'places.js': 1, 'wear.js': 16},
-    'assets/home': {'atlas.js': 2, 'doings.js': 9, 'inside.js': 27, 'lib.js': 13, 'light.js': 9, 'limbs.js': 4, 'odds.js': 20, 'opening.js': 26, 'soot.js': 3, 'strips.js': 3, 'tables.js': 6, 'things.js': 19},
+    'assets/home': {'atlas.js': 2, 'doings.js': 9, 'inside.js': 27, 'lib.js': 13, 'light.js': 9, 'limbs.js': 4, 'odds.js': 20, 'opening.js': 27, 'soot.js': 3, 'strips.js': 3, 'tables.js': 6, 'things.js': 19},
     'assets/houses': {'bend.js': 6, 'black.js': 7, 'bulbs.js': 4, 'bungalow.js': 6, 'cinema.js': 18, 'flat.js': 16, 'garage.js': 11, 'given.js': 10, 'halfbuilt.js': 15, 'hall.js': 11, 'hat.js': 8, 'index.js': 10, 'lights.js': 14, 'loot.js': 15, 'narrow.js': 4, 'parts.js': 74, 'plates.webp': 621, 'repairs.js': 28, 'roomlight.js': 9, 'shell.js': 1, 'shop.js': 13, 'sound.js': 2, 'stairs.js': 9, 'takers.js': 7, 'thief.js': 13, 'tin.js': 16, 'touch.js': 4, 'tower.js': 7, 'toyshop.js': 25, 'trailer.js': 13, 'works.js': 39},
     'assets': {'kit.js': 19, 'pack.js': 9, 'see.js': 3, 'try.js': 7, 'voices.js': 8},
     'assets/monsters': {'shapes.js': 12},
@@ -85,7 +85,7 @@ export const STARTS = {
     'assets/houses': {'hat.js': 8, 'hat.json': 8},
     'assets': {'kit.js': 19, 'pack.js': 9, 'voices.js': 8},
     'assets/weapons': {'arm.js': 37, 'bag.js': 7, 'bauble.js': 8, 'bell.js': 5, 'bits.js': 6, 'blades.js': 8, 'bomb.js': 6, 'cork.js': 5, 'crossbow.js': 9, 'ears.js': 3, 'gatling.js': 11, 'grapple.js': 7, 'hold.js': 23, 'hurt.js': 13, 'icicle.js': 6, 'index.js': 4, 'jack.js': 9, 'line.js': 19, 'lit.js': 1, 'loot.js': 9, 'plates.webp': 436, 'sack.js': 6, 'shield.js': 5, 'shots.js': 40, 'snowblower.js': 9, 'tape.js': 9, 'throwables.js': 4, 'worn.js': 3, 'wreath.js': 6},
-    'pieces/corner/mailman': {'index.js': 14, 'mailman.glb': 715, 'mailman.webp': 253, 'mailman_lit.webp': 58},
+    'pieces/corner/mailman': {'index.js': 14},
     'pieces/corner/santa/act': {'act.js': 3},
     'pieces/corner/santa/act/three': {'smash.json': 84, 'sweep.json': 56, 'throw.json': 62, 'throw_run.json': 53},
     'pieces/corner/santa/sit': {'sit.js': 2},
@@ -94,7 +94,7 @@ export const STARTS = {
   fly: {
     'assets/cars': {'buried.js': 9, 'camper.js': 25, 'car.js': 27, 'icecream.js': 21, 'index.js': 1, 'mail.js': 27, 'models.js': 23, 'places.js': 1, 'plates.webp': 373, 'plough.js': 32, 'rig.js': 11, 'sleigh.js': 38, 'sleigh2.js': 20, 'van.js': 20},
     'assets/cars/drive': {'air.js': 8},
-    'assets/cars/fly': {'button.js': 3, 'finish.js': 5, 'gifts.js': 15, 'index.js': 17, 'light.js': 3, 'nap.js': 5, 'shade.js': 2, 'shots.js': 6, 'sound.js': 5, 'space.js': 8},
+    'assets/cars/fly': {'button.js': 3, 'finish.js': 5, 'gifts.js': 15, 'index.js': 19, 'light.js': 3, 'nap.js': 5, 'shade.js': 2, 'shots.js': 6, 'sound.js': 5, 'space.js': 8},
     'assets/home': {'soot.js': 3},
     'assets': {'kit.js': 19, 'pack.js': 9, 'voices.js': 8},
     'pieces/corner/santa/sit': {'sit.js': 2},
