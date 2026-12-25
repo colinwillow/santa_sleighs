@@ -33,7 +33,7 @@ export const ROUND = [
 ];
 // seconds without a new light until the child blinks: at the last dark house, at any
 // first: at the very start, so that he knows where to go (it is the narrow one's: high up, and the house is turned to him a little)
-const WAIT = { first: 2, last: 12, any: 60 }, FIRST = 'narrow', CHEEKY = 'trailer';
+const WAIT = { first: 2, last: 12, any: 60 }, FIRST = 'narrow', CHEEKY = 'lights';
 // where he begins, and the sleigh: x, z, which way (the sleigh's nose points away from the houses); the sack behind it: x, z, which way its neck lies
 export const START = { him: [-1.05, -7.1, Math.PI], sleigh: [2.0, .5, .12], sack: [.0, -6.7, -1.9] };
 // what stands here and not in the other street: what, x, z, turned, how big
@@ -225,7 +225,7 @@ export async function deliver(S, r, cam, H, q, o = {}) {
   lamp.add(Object.assign(new T.Mesh(new T.RingGeometry(.1, .135, 20), new T.MeshBasicMaterial({ color: 0x15180f })), { userData: { noShadow: 1 } }));
   const SWEEP = 1.9, run = V(), away = e => { b.copy(e.win).applyMatrix4(cam.matrixWorldInverse); if (b.z > -.5) return true; b.applyMatrix4(cam.projectionMatrix); return Math.abs(b.x) > .86 || Math.abs(b.y) > .95; };
   // the trailer: its door gives way under the present that sticks in it. Behind it a machine guards the tree (kitchen.js)
-  { const e = list.find(e => e.id === CHEEKY); KF = kitchen({ S, r, cam, H, L, K, e, give: { carry, hold }, wake }); KF.e = e; }
+  { const e = list.find(e => e.id === 'trailer'); KF = kitchen({ S, r, cam, H, L, K, e, give: { carry, hold }, wake }); KF.e = e; }
   const torch = dt => { chimneySign(dt, who === eL && list.every(e => e === eL || e.state !== 'asleep')); if (waits) { idle = 0; return; }
     const dark = list.filter(e => e.state === 'asleep'); idle = act ? 0 : idle + dt; if (who && (who.state !== 'asleep' || act)) { fog.set(who.tor, 0); if (who.state === 'asleep' && who.small) who.small.scale.setScalar(1e-4); who = null; lamp.visible = false; }
     if (!who && dark.length && idle > (dark.length === list.length ? WAIT.first : dark.length === 1 ? WAIT.last : WAIT.any)) { who = dark.length === list.length && dark.find(e => e.id === FIRST) || dark.reduce((x, y) => P.pos.distanceTo(x.foot) < P.pos.distanceTo(y.foot) ? x : y); tw = away(who) ? -SWEEP : 0; run.copy(P.pos); } if (!who) return;
