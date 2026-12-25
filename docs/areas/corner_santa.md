@@ -163,3 +163,6 @@ Playing them: `const p = await person(...), M = { mix: p.mix, act: p.A, D: {}, s
 
 ## Yawn, slap, tug (Dec 25, `santa/act/tired.py`; sheet `santa3_tired_moves.jpg`)
 For the clocking-in machine, played like every other move (`act(H.M, 'yawn' | 'slap' | 'tug')`, go, run). `yawn` 5.2 s, the big stretch, arms widest at 2.8 s. `slap` 1.2 s, lands at .46 s: the wrist is then .86 m to his right, 1.18 m high, .10 m in front of his middle, palm outwards, and stays there till .66 s. `tug` 2.6 s: grabs at .45 s, short tugs at .80 and 1.13 s, the big one from 1.42 s, comes free at 1.62 s. All start and end in `rest`, for Santa 3 only. The milk bottle in his hand (`assets/weapons/milk.js`) bends his right arm: put it away first.
+
+## The old man ducks (Dec 25, `people/oldman.js`; sheet `oldman_flinch.jpg`)
+A shot within 13 m (`S.loud(at, far)`) makes him duck with his hands at his face for a good half second; then he comes up and shakes his fist. At most once in 6 s. `S.loud` is a chain now: whoever wants to hear shots keeps the old one and calls it first (old man, neighbour, `assets/yard/men.js`).
