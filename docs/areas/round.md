@@ -7,16 +7,16 @@ Written by `node tools/round.mjs` (top of that file: how). Every entry of the st
 | | entry | address | there | moves | KB | triangles | draws | buttons | when |
 |---|---|---|---|---|---|---|---|---|---|
 | ok | opening | street.html?opening=1 | 6.6 s | 0.6 s | 0 | 167565 | 78 | 1 | 12-25 04:37 f987a2b |
-| ok | lot | street.html?lot=1 | 12.2 s | 0.1 s | 0 | 409606 | 275 | 18 | 12-25 07:16 dede3087 |
+| ok | lot | street.html?lot=1 | 11.8 s | 0.1 s | 0 | 453869 | 283 | 19 | 12-25 07:45 e118fc96 |
 | ok | delivery | street.html?deliver=1&night=1 | 30.1 s | 0.1 s | 0 | 155758 | 95 | 3 | 12-25 05:17 dc61ac7 |
 | ok | kitchen | street.html?kitchen=1 | 22 s | 0.1 s | 0 | 143786 | 81 | 1 | 12-25 04:58 b1e9325 |
 | ok | chimney | street.html?chimney=1 | 18.2 s | 0.1 s | 0 | 114671 | 59 | 1 | 12-25 05:03 b1e9325 |
 | ok | night | street.html?night=1 | 14 s | 0.1 s | 0 | 173023 | 82 | 3 | 12-25 05:28 8ca3b173 |
-| ok | snowman | street.html?night=1&snowman=1 | 13.6 s | 0.1 s | 0 | 160922 | 72 | 3 | 12-25 05:28 8ca3b173 |
+| ok | snowman | street.html?night=1&snowman=1 | 19 s | 0.1 s | 0 | 165611 | 90 | 4 | 12-25 07:45 e118fc96 |
 | ok | town | street.html?town=1 | 7.6 s | 0.1 s | 0 | 321188 | 207 | 19 | 12-25 07:16 dede3087 |
 | ok | diner | street.html?layout=diner_lot&fight=1 | 23 s | 0.1 s | 0 | 143884 | 71 | 2 | 12-25 05:18 dc61ac7 |
 | ok | drivein | street.html?try=diner/drivein&empty=1&at=0,-14,0&spot=order | 40.9 s | 0.4 s | 0 | 38871 | 29 | 1 | 12-25 04:41 f987a2b |
-| ok | toyshop | street.html?toyshop=1 | 52.7 s | 0.1 s | 0 | 58199 | 34 | 3 | 12-25 05:19 dc61ac7 |
+| ok | toyshop | street.html?toyshop=1 | 6.4 s | 0.1 s | 0 | 56441 | 38 | 4 | 12-25 07:44 e118fc96 |
 | ok | machines | street.html?machines=1 | 6.5 s | 0.1 s | 0 | 189898 | 105 | 1 | 12-25 04:58 b1e9325 |
 | ok | treelot | street.html?layout=tree_lot&fight=1 | 12.7 s | 0.1 s | 0 | 74831 | 120 | 3 | 12-25 07:15 dede3087 |
 | ok | sleigh | street.html?fly=1 | 13.2 s | 0.1 s | 0 | 157627 | 54 | 0 | 12-25 04:42 f987a2b |
@@ -42,7 +42,7 @@ Written by `node tools/round.mjs` (top of that file: how). Every entry of the st
 | ok | placing | street.html?place=1 | 23.8 s | 76.8 s | 0 | 219684 | 93 | 16 | 12-25 05:05 b1e9325 |
 | ok | inside | street.html?inside=1 | 38.7 s | 0.1 s | 0 | 143597 | 61 | 0 | 12-25 04:51 f987a2b |
 | ok | inside, tree | street.html?inside=1&scene=tree | 29.5 s | 0.1 s | 0 | 143595 | 61 | 0 | 12-25 04:52 f987a2b |
-| ok | hunt | street.html?hunt=1 | 8 s | 0.1 s | 0 | 137165 | 59 | 2 | 12-25 05:28 8ca3b173 |
+| ok | hunt | street.html?hunt=1 | 26 s | 0.1 s | 0 | 142727 | 69 | 3 | 12-25 07:45 e118fc96 |
 | ok | gatling | street.html?arm=gatling | 20.8 s | 0.1 s | 0 | 193019 | 106 | 2 | 12-25 04:52 f987a2b |
 | ok | train gun | street.html?arm=nice-train | 16.6 s | 0.1 s | 0 | 203689 | 110 | 2 | 12-25 04:53 f987a2b |
 | ok | grapple | street.html?arm=grapple | 3.9 s | 0.1 s | 0 | 200290 | 111 | 2 | 12-25 05:05 b1e9325 |

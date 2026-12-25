@@ -22,11 +22,6 @@ def stroke(c, f, cane):  # a crescent: a long dry tail that splits into bristles
     c.paint(c.grow(m, 2.8 if f < 2 else 2.0), INK, 0); c.paint(m, BODY, 0); c.paint(m & (u > .36 + .22 * (n1(S, 7, 14) - .5) + .3 * (1 - q)), SH, 0)
     r0, r1 = (-.62, .16) if cane else (-.16, .20); c.paint(m & (u > r0 + .3 * (n1(S, 8, 18) - .5)) & (u < r1 + .3 * (n1(S, 9, 22) - .5)) & (n1(S * 26 + u * 3, 10) > [.12, .3][not cane]), BODY, 1)
     c.paint(m & (u < -.66) & (u > -.86) & (n1(S, 11, 9) > .42) & (q > .3), LIT, 0); c.paint(m & hair, INK, 0)
-def dash(c, f):
-    a, b = [(0, 1), (.2, .96), (.5, .9)][f]; m = np.zeros((c.H, c.W), bool)
-    for y, w, x0, x1 in [(64, 17, 8, 246), (34, 8, 50, 216), (95, 9, 36, 226), (14, 4, 96, 190), (114, 4, 90, 200)]:
-        S, D = c.stroke(wave(x0, x1, y, 2, 3, y)); q = np.clip((S - a) / (b - a), 0, 1); w0 = w * np.where((S > a) & (S < b), q ** .7 * np.clip((1 - q) * 9, 0, 1) ** .5, 0) * [1, .8, .5][f]; k, u = bristle(c, S, D, w0, y, [.12, .3, .5][f] * (1.2 - q)); m |= k
-    lay(c, m, 2.2, R=9, hi=.5)
 # ---- a burst of snow standing on the ground (y = 184), 0 low and wide .. 2 full .. 4 crumbs
 TONG = [(-1.0, .50, 20), (-.62, .84, 27), (-.18, .70, 30), (.20, 1.0, 30), (.62, .72, 26), (1.02, .56, 20)]  # lean, height, half width: one torn crown, not one like the other
 def plume(c, f):
@@ -74,7 +69,7 @@ def crater(c, f):  # seen from above: a rim of pushed snow, a dark hollow, crack
     lay(c, m, 2.6, R=16); ang = -(c.x - 128) * .55 - (c.y - 128) * .83; c.paint(c.grow(inn, 2.0), INK, 0); c.paint(inn, .19, 0); c.paint(inn & (ang < -26 + 9 * np.sin(a * 7)), SH, 0)
     for i in range(7): an = i / 7 * 2 * pi + .3; S, D = c.stroke([(128 + np.cos(an) * 14, 128 + np.sin(an) * 14), (128 + np.cos(an + .16) * 38, 128 + np.sin(an + .16) * 38), (128 + np.cos(an - .05) * 63, 128 + np.sin(an - .05) * 63)], 50); c.paint(np.abs(D) < 2.6 * np.where((S > 0) & (S < 1), 1 - S * .7, 0), INK, 0)
 AT = [(lambda c, f: stroke(c, f, False), [(0, 0, 512, 128), (512, 0, 512, 128), (0, 128, 512, 128)]), (lambda c, f: stroke(c, f, True), [(512, 128, 512, 128), (0, 256, 512, 128), (512, 256, 512, 128)]), (plume, [(192 * i, 384, 192, 192) for i in range(5)]), (star, [(192 * i, 576, 192, 192) for i in range(4)]),
-      (puff, [(128 * i, 768, 128, 128) for i in range(4)]), (chip, [(512 + 64 * (i % 8), 768 + 64 * (i // 8), 64, 64) for i in range(16)] + [(768 + 64 * (i % 4), 896 + 64 * (i // 4), 64, 64) for i in range(8)]), (dash, [(256 * i, 896, 256, 128) for i in range(3)]), (crater, [(0, 1024, 256, 256)]), (lambda c, f: star(c, f, True), [(256 + 192 * i, 1024, 192, 192) for i in range(3)])]
+      (puff, [(128 * i, 768, 128, 128) for i in range(4)]), (chip, [(512 + 64 * (i % 8), 768 + 64 * (i // 8), 64, 64) for i in range(16)] + [(768 + 64 * (i % 4), 896 + 64 * (i // 4), 64, 64) for i in range(8)]), (crater, [(0, 1024, 256, 256)]), (lambda c, f: star(c, f, True), [(256 + 192 * i, 1024, 192, 192) for i in range(3)])]
 if __name__ == '__main__':
     from PIL import Image; S = np.zeros((H, W, 3), np.float32)
     for k, (draw, cells) in enumerate(AT):
