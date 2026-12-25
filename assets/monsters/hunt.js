@@ -125,7 +125,7 @@ export async function hunt(S, r, cam, H, q, o = {}) {
     const turn = wrap(Math.atan2(d.x, d.z) - y), s = b.state;
     // eyes on him
     { const g = A.root.rotation.y, x = aim.x - A.root.position.x, w = aim.z - A.root.position.z; if (blind > 0 || s === 'asleep' || (s === 'wake' && b.t < 4)) A.aimAt(); else A.aimAt((x * c(g) - w * n(g)) / z, ((aim.y ?? pos.y) + 1.1 - A.root.position.y) / z, (x * n(g) + w * c(g)) / z); }
-    if (s === 'asleep') { if (!foe.thing && !watched && (foe.call || (D < K.wake && (!K.past || own || P.pos.z < pos.z - K.past)))) { b.setState('wake'); if (K.skip) b.t = K.skip; laid = true; bake(false); } return; }
+    if (s === 'asleep') { if (!foe.thing && !watched && (foe.call || (D < K.wake && (!K.past || own || S.open || P.pos.z < pos.z - K.past)))) { b.setState('wake'); if (K.skip) b.t = K.skip; laid = true; bake(false); } return; }
     if (held > 0 && s !== 'wake' && s !== 'dead') { held -= dt; if (s !== 'hit') b.setState('hit'); return; }
     if (lies > 0 && s !== 'wake' && s !== 'dead') { if (s !== 'hit') b.setState('hit'); return; }
     if (s === 'wake' || s === 'hit' || s === 'dead') return;
