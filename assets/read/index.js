@@ -6,7 +6,7 @@ import { lerp, during, smooth } from '../yard/util.js';
 import { lit } from '../weapons/lit.js';
 const paper = (id, X) => (P, o = {}) => {
   const Q = sheet(P, id, X, o), u = { k: 1, up: 0 }; let A = null, first = true;
-  return { acts: { read: { time: .9, move() { } } }, ready(a) { A = a; a.paper = { id, X, ...Q, at: 'rest', k: 1 }; },
+  return { acts: { read: { time: .9, move() { } } }, ready(a) { A = a; a.root.userData.small = true; a.paper = { id, X, ...Q, at: 'rest', k: 1 }; },
     step(dt, t, p, s) {
       const I = A?.paper; if (!I) return; near.add(A); const H = globalThis.CORNER?.H; if (H && first) { reader(H); first = false; } if (gone(A)) { A.root.visible = false; return; }
       // in the inventory: tapped, it stands up by itself

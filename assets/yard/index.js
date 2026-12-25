@@ -116,7 +116,7 @@ const items = [
     it('slide', 'Slide', ['park', 'reacts'], slide),
     it('seesaw', 'Seesaw, never still', ['park', 'reacts'], seesaw),
     it('cocoa_cart', 'Cocoa cart', ['park', 'reacts', 'light'], cart),
-    it('railing', 'Park railing', ['park', 'edge'], railing),
+    it('railing', 'Park railing', ['park', 'edge'], railing), it('railing_long', 'Park railing, six in a row', ['park', 'edge'], railing, { run: 6 }),
     it('treeline', 'Dark trees behind everything', ['edge', 'far'], treeline),
     it('treeline_b', 'Dark trees, other ones', ['edge', 'far'], treeline, { seed: 9, n: 9, w: 7.5 }),
     it('rise', 'A rise in the ground', ['ground'], rise),
