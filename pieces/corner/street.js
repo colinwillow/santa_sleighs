@@ -8,7 +8,7 @@ import { walls, small } from './walls.js';
 import { life } from './life.js';
 import { pieces } from './zones.js';
 import { land } from './land.js';
-import { things, snowman, behind, distant } from './things.js';
+import { things, snowman, behind, distant, ropes } from './things.js';
 export async function street(r) {
   await textures(r); const M = materials(), scene = new T.Scene(), B = new Build(); const cnt = [], tick = n => cnt.push([n, B.count()]); porch(B); tick('porch'); const dig = snow(B); tick('+snow'); things(B); tick('+things'); walls(B); tick('+walls'); dig(); tick('without buried snow'); const N = new Build(); small(N); cnt.push(['small', N.count()]); const Z = new Build(); distant(Z); const K = new Build(); behind(K); snow(K, 1)(); cnt.push(['behind', K.count()]);
   // lamps that paint a warm or pale patch with a hard edge: x y z reach, colour (times the surface)
@@ -21,7 +21,7 @@ export async function street(r) {
   // the small things on the first houses are left out once you are far down the street (the road is drawn every frame, so it is the one that looks)
   const near = new T.Group(), parts = [], PV = new T.Matrix4(), eye = new T.Vector3(); scene.onBeforeRender = (r, s, cam) => { PV.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); eye.setFromMatrixPosition(cam.matrixWorld); near.visible = eye.z > -30; for (const f of parts) f(PV, eye); };
   scene.add(...life()); const sky = new T.Mesh(new T.SphereGeometry(10, 24, 12), M.sky); sky.frustumCulled = false; sky.userData.noShadow = 1; sky.renderOrder = 3; scene.add(sky);
-  const rear = new T.Group(), far = new T.Group();  scene.add(near); parts.push(pieces(N, [], 0, M, near), pieces(K, [7], 1, M, rear), pieces(Z, [-56], 0, M, far), pieces(B, [-9, -17, -26], 0, M, scene)); scene.add(rear, far); const around = land(M); scene.add(around); const G = new Build(), man = new T.Group(); snowman(G); man.add(...G.meshes(M)); man.position.set(-5.02, .32, -11.1); man.rotation.set(0, .46, -.02); man.scale.set(1.04, .88, 1.04); scene.add(man); scene.updateMatrixWorld(true); bakeShadow(r, scene);
+  const rear = new T.Group(), far = new T.Group();  scene.add(near); parts.push(pieces(N, [], 0, M, near), pieces(K, [7], 1, M, rear), pieces(Z, [-56], 0, M, far), pieces(B, [-9, -17, -26], 0, M, scene)); scene.add(rear, far); const around = land(M); scene.add(around); const G = new Build(), man = new T.Group(); snowman(G); man.add(...G.meshes(M)); man.position.set(-5.02, .32, -11.1); man.rotation.set(0, .46, -.02); man.scale.set(1.04, .88, 1.04); scene.add(man); const ro = new Build(), tied = new T.Group(); ropes(ro); tied.add(...ro.meshes(M).filter(m => m.geometry.attributes.aA ? m.geometry.instanceCount : m.geometry.attributes.position.count)); scene.add(tied); scene.updateMatrixWorld(true); bakeShadow(r, scene);
   edges(); groundMap(); solids.push({ x: -5.02, z: -11.1, r: 1.3, y0: 0, y1: 3.8, n: 'snowman' });
-  return { man, road, solids, ground: height, scene, cnt, rear, far, near, land: around, update(t) { U.uT.value = t; man.rotation.z = -.02 + Math.sin(t * .9) * .018 + Math.sin(t * 2.1) * .006; man.rotation.x = Math.sin(t * .7 + 1) * .014; } };
+  return { man, tied, road, solids, ground: height, scene, cnt, rear, far, near, land: around, update(t) { U.uT.value = t; man.rotation.z = -.02 + Math.sin(t * .9) * .018 + Math.sin(t * 2.1) * .006; man.rotation.x = Math.sin(t * .7 + 1) * .014; } };
 }
