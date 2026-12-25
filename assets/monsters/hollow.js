@@ -13,6 +13,8 @@ const SKIN = new T.Matrix4().compose(V(), new T.Quaternion().setFromAxisAngle(V(
 const WOOD = 0x9a7446, PALE = 0xb8925a, CANE = 0xc79d58, STEEL = 0x87908a, BRASS = 0xb98a35, RED = 0xa94331, SNOW = 0xcdbf9d;
 // closed and open: height of the mangle's foot, of the hub the panels hang on, of the ribs' angle, of the lower halves
 const LOW = { m: .42, s: .78, hub: 2.06, leg: 1.42, ls: .66 }, HIGH = { m: 1.6, s: 1, hub: 3.42, leg: .64, ls: 1, neck: .3, rib: .98, tuck: 1.12 };
+// what he does in a fight, all in seconds. beat: he beats himself clean (the warning), draws back, strikes, is done. pull: the wheel turns from .. to. fold: shut in so long, then hops (when, how long each, how many, how high), a rest, and open again. last: the end, backwards and slow
+export const MOVES = { beat: { clean: .95, back: 1.4, hot: [1.55, 1.72], end: 2.6 }, pull: { on: .55, off: 3.1, end: 3.5 }, jam: 2.8, chew: 1.75, fold: { shut: .9, hop: [1.25, .92, 3], high: .95, rest: .6, open: 1.0 }, last: { shut: 1.5, wait: .35, down: 2.6, bell: .5 } };
 const LEG = 2.04, UP = .62, BEAT = 1.62, ST = .86;
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), ragged = (a, y) => .07 * Math.sin(y * 7.3 + a * 2) + .05 * Math.sin(y * 17 + a * 5);
 // which panel a point of the belly belongs to: [0..5, upper?]
@@ -20,7 +22,7 @@ const panel = (x, y, z) => { const a = Math.atan2(x / EGG[0], z / EGG[2]) - MID,
 const az = i => MID + i / N * TAU;
 
 class Hollow extends Beast {
-  states = ['wake', 'stand', 'walk', 'go', 'attack', 'hit', 'dead', 'asleep'];
+  states = ['wake', 'stand', 'walk', 'go', 'attack', 'hit', 'jam', 'chew', 'fold', 'dead', 'asleep'];
   build(P) {
     const far = this.o.far, R = rnd(5), body = P.part('body'), D = { x: .3, y: 2.3 };
     P.part('hub', { parent: 'body', at: [0, LOW.hub, 0], mat: 'wood', hp: 30 });
@@ -45,8 +47,8 @@ class Hollow extends Beast {
     street(new Sort());
     this.inside(P, far, R);
     P.round(0, 0, 1.25, 0, 3.2, 'body'); P.spot('weak', [1, 2.1, 0], [0, Math.PI / 2, 0], 'crank'); P.spot('mouth', [0, 2.2, .6], [0, 0, 0], 'mangle'); this.eyeY = 4.3;
-    for (const [k, a, b, x] of [['tilt', 60, 5, 0], ['nod', 60, 5, 0], ['jolt', 150, 9, 0], ['wob', 70, 3.4, 0]]) this.spring(k, a, b, x); for (const s of 'LR') for (const c of 'xyz') this.spring('h' + s + c, 60, 8, 0);
-    this.ch = 0; this.face = 0; this.roll = 0; this.feed = 0; this.crumbs = []; for (let i = 0; i < (far ? 0 : 14); i++) { ball(P.part('fl' + i, { mat: 'snow' }), 0, 0, 0, .1, .07, .09, { c: 0xd8cfb2, snow: 1, hull: 0 }, 5, 3); this.crumbs.push({ t: -1, d: 0, s: 1, p: V(), v: V() }); }
+    for (const [k, a, b, x] of [['tilt', 60, 5, 0], ['nod', 60, 5, 0], ['jolt', 150, 9, 0], ['wob', 70, 3.4, 0], ['sq', 260, 9, 0], ['out', 90, 9, 0]]) this.spring(k, a, b, x); for (const s of 'LR') for (const c of 'xyz') this.spring('h' + s + c, 60, 8, 0);
+    this.ch = 0; this.face = 0; this.roll = 0; this.feed = 0; this.crumbs = []; for (let i = 0; i < (far ? 0 : 20); i++) { ball(P.part('fl' + i, { mat: 'snow' }), 0, 0, 0, .1, .07, .09, { c: 0xd8cfb2, snow: 1, hull: 0 }, 5, 3); this.crumbs.push({ t: -1, d: 0, s: 1, p: V(), v: V() }); }
     const me = this, acts = { change: { time: SCREW.time, move(k) { if (me.on) { me.ch = k * SCREW.time; me.fix = true; } } }, ...this.acts() }; delete acts.wake;
     return { acts, step: (dt, t, p) => this.tick(dt, t, p), ready: A => { this.ready(A); A.root.scale.setScalar(this.o.size || 1); A.frame(new T.Box3(V(-2.1, 0, -1.8), V(2.1, 5.1, 1.8))); } };
   }
@@ -89,8 +91,31 @@ class Hollow extends Beast {
     for (const [q, s2] of [['L', -1], ['R', 1]]) { const U = P.part('a' + q, { parent: 'body', at: [s2 * .5, 1.1, -.1], mat: 'metal', hp: 20 }), F = P.part('b' + q, { parent: 'body', at: [s2 * .5, 1.1, -.1], mat: 'wood', hp: 25 }); U.box(-.035, .035, 0, UP, -.022, .022, { ...steel, ink: .011 }); cyl(U, 0, UP, 0, .06, .06, .09, brass, 8, 'z'); cyl(U, 0, 0, 0, .075, .075, .1, brass, 8, 'z');
       const cane = { c: 0xd6ab62, t: 'wood', e: .2, hull: far ? 0 : 1 }, ring = (x, y, r, k = .042) => { const n = far ? 8 : 16, p = []; for (let i = 0; i <= n; i++) { const a = i / n * TAU; p.push([x + Math.sin(a) * r, y + Math.cos(a) * r, Math.sin(a * 2) * .02]); } tube(F, p, k, cane, far ? 3 : 5); }; tube(F, [[0, 0, 0], [0, .35, .01], [0, .8, 0]], .042, cane, 5); for (let i = 0; i < (far ? 0 : 5); i++) cyl(F, 0, .06 + i * .055, 0, .052, .052, .03, { c: 0x8a3a2a, t: 'cloth', ink: 0, hull: 0 }, 6); ring(-.17, 1.02, .2); ring(.17, 1.02, .2); ring(0, 1.32, .23); ring(0, 1.1, .1, .034); cyl(F, 0, .78, 0, .062, .062, .08, { c: 0x8a3a2a, t: 'cloth', hull: 1, ink: 0 }, 7); }
   }
-  reset() { if (this.bits) this.together(); for (const n in this.S) this.S[n].set(0); this.ch = 0; this.fix = false; this.pos.set(0, 0, 0); this.yaw = 0; this.v.set(0, 0, 0); this.a0 = null; this.seen0 = 0; this.last = 0; this.crumbs?.forEach(q => { q.t = -1; }); }
+  reset() { if (this.bits) this.together(); for (const n in this.S) this.S[n].set(0); this.ch = 0; this.fix = false; this.pos.set(0, 0, 0); this.yaw = 0; this.v.set(0, 0, 0); this.done = this.end = false; this.turning = 0; this.mode = 'beat'; this.ph = 0; this.high = 0; this.last = 0; this.crumbs?.forEach(q => { q.t = -1; }); }
   up() { this.ch = SCREW.time; this.fix = false; }
+  // the closed part of a fold and the last bow both run the change backwards
+  enter(s) { const S = this.S; this.turning = 0; this.high = 0; this.landed = 0; this.burst = false; this.from = this.ch; if (s === 'hit') { S.nod.v -= 2.2; S.wob.v += 5; S.jolt.v += 2; this.shake(.4, 3); } if (s === 'jam') { S.nod.v += 2; S.wob.v += 7; } if (s === 'fold' || s === 'dead') this.dir = this.dir || 1; if (s === 'stand' && this.ch < SCREW.time) this.up(); }
+  get closed() { return this.ch < SCREW.crack; }
+  get hop() { const F = MOVES.fold, k = (this.t - F.hop[0]) / F.hop[1]; return this.state !== 'fold' || k < 0 || k >= F.hop[2] ? null : [Math.floor(k), k % 1]; }
+  acting(dt, t) {
+    const s = this.state, S = this.S, M = MOVES, k = this.t; S.nod.to = 0; S.tilt.to = 0; S.sq.to = 0; S.out.to = 0; this.hot = false; const W = this.want;
+    if (s === 'go' || s === 'walk') { const v = W ? Math.hypot(W[0], W[1]) : .7, p0 = this.ph; this.ph += dt * (1.1 + v * .55); const u = Math.sin(this.ph * Math.PI * 2), g = Math.abs(u); this.travel(dt, (W ? W[0] : 0) * g * 1.5, (W ? W[1] : v) * g * 1.5, W ? W[2] : 0, s === 'walk'); S.tilt.to = u * .13; S.nod.to = .06; this.high = g * .05; if (Math.floor(this.ph * 2) !== Math.floor(p0 * 2)) { S.wob.v += u > 0 ? -1 : 1; this.stepped = true; } }
+    if (s === 'attack' && this.mode === 'beat') { const B = M.beat; if (k < B.clean && Math.floor(k / .3) !== Math.floor((k - dt) / .3)) { S.wob.v += 4; this.shake(.5, 3.2); this.whack = true; } S.nod.to = k < B.back ? -.13 : k < B.hot[1] + .35 ? .42 : 0; this.hot = k > B.hot[0] && k < B.hot[1]; if (this.after(B.hot[0], dt, k)) { S.nod.v += 5; this.slam = true; } if (k > B.end) this.setState('stand'); }
+    if (s === 'attack' && this.mode === 'pull') { const B = M.pull, on = k > B.on && k < B.off; this.turning = on ? 11 * smooth(B.on, B.on + .5, k) : 0; S.nod.to = on ? .2 : 0; S.out.to = on ? 1 : 0; if (on) S.wob.v += Math.sin(t * 31) * 9 * dt; if (k > B.end) this.setState('stand'); }
+    if (s === 'chew') { this.turning = k < .7 ? 9 : k < 1.35 ? -9 : 0; S.out.to = 1; S.nod.to = .12; if (k > M.chew) this.setState('stand'); }
+    if (s === 'jam') { this.turning = Math.sin(k * 26) * 7 * (k < M.jam - .6 ? 1 : 0); S.wob.v += Math.sin(k * 37) * 26 * dt; S.out.to = .6; if (k > M.jam) this.setState('stand'); }
+    if (s === 'hit' && k > .75) this.setState('stand');
+    if (s === 'fold') { const F = M.fold, h = this.hop, over = F.hop[0] + F.hop[1] * F.hop[2] + F.rest; if (k < F.shut) this.ch = lerp(this.from, .001, smooth(0, F.shut, k)); else if (k < over) this.ch = .001; else { if (!this.burst) { this.burst = true; this.shake(1, 1.5); } const u = (k - over) / F.open; this.ch = lerp(SCREW.crack, SCREW.time, clamp(u) ** .7); if (u >= 1.1) this.setState('stand'); }
+      if (h) { const [n, u] = h; if (u < .3) S.sq.to = .2; else if (u < .86) { const q = (u - .3) / .56; this.high = F.high * 4 * q * (1 - q); S.sq.to = -.14; } else { if (this.landed <= n) { this.landed = n + 1; S.sq.v += 3.2; this.land = true; this.shake(.35, .4); } } } }
+    // the last bow: shut, a pause, the head goes down again click by click, one small bell, and he is the one everybody knows
+    if (s === 'dead') { const L = M.last; if (k < L.shut) { this.ch = Math.min(this.from, lerp(this.from, SCREW.crack - .01, smooth(.25, L.shut, k))); } else if (k < L.shut + L.wait) this.ch = Math.min(this.ch, SCREW.turn[1]); else this.ch = lerp(SCREW.turn[1], SCREW.turn[0], clamp((k - L.shut - L.wait) / L.down)); if (k > L.shut + L.wait + L.down) this.ch = 0; if (!this.done && k > L.shut + L.wait + L.down + L.bell) { this.done = true; this.ring = true; } }
+  }
+  // the hands, in his own axes: x out to the side, y up, z forwards
+  hands(q, s, t) {
+    const k = this.t, M = MOVES; if (this.state === 'attack' && this.mode === 'beat') { const B = M.beat; if (k < B.clean) { const u = (k + (s > 0 ? 0 : .15)) % .3 / .3; return [s * (1.25 + .3 * Math.sin(u * Math.PI)), 2.95 + .75 * Math.sin(u * Math.PI), 1.15]; } if (k < B.back + .12) return [s * .95, 4.1, -.2]; if (k < B.hot[1] + .45) return [s * .42, 1.25, 1.95]; }
+    if (this.state === 'attack' && this.mode === 'pull') { const u = Math.sin(t * 7 + s); return [s * (1.35 + u * .25), 1.9 + u * .15, 1.35 + u * .3]; }
+    if (this.state === 'jam' || this.state === 'hit') return [s * (1.7 + Math.sin(t * 21 + s) * .2), 2.7 + Math.sin(t * 17 + s * 2) * .35, .5]; if (this.state === 'go') { const u = Math.sin(this.ph * TAU); return [s * 1.55, 2.0 - s * u * .3, .95 + s * u * .35]; } return null;
+  }
   // what the time says: how far round, how high, how open. turn goes on from where he was looking and ends where Santa is
   turned(t) {
     const S = SCREW, n = S.clicks, k = clamp((t - S.turn[0]) / (S.turn[1] - S.turn[0])) * n, i = Math.min(n, Math.floor(k)), r = i >= n ? n : i + smooth(0, .62, k - i), o = smooth(...S.open, t);
@@ -100,34 +125,36 @@ class Hollow extends Beast {
     if (!this.on) return; this.t += dt; this.R0 = t; const s = this.state, p = this.p, S = this.S;
     if (this.bits) { this.fall(dt); this.crumb(dt); return; }
     if (s === 'wake' && !this.fix) { this.ch = Math.min(SCREW.time, this.t); if (this.t > SCREW.time + .35) this.setState('stand'); }
-    const c = this.turned(this.ch), L = (a, b, k = c.open) => lerp(a, b, k);
+    if (!this.fix && s !== 'asleep' && s !== 'wake') this.acting(dt, t); const c = this.turned(this.ch), L = (a, b, k = c.open) => lerp(a, b, k);
     // where he looks: slowly after Santa while he is still a snowman, no further than over his shoulder
-    let a = 0, drop = 0; if (this.aim) { const x = this.aim.x - this.pos.x, z = this.aim.z - this.pos.z; a = wrap(Math.atan2(x, z) - this.yaw); drop = Math.atan2(this.aim.y - (c.open * 1.9 + 2.4), Math.hypot(x, z)); } const lim = 1.5, want = this.side ?? clamp(a, -lim, lim); if (s === 'asleep' || c.round > 0) this.face += clamp(want - this.face, -1, 1) * (1 - Math.exp(-(s === 'asleep' ? 1.6 : 3) * dt)); else if (this.ch < .1) this.face += (want - this.face) * (1 - Math.exp(-1.6 * dt)); if (!dt && !this.side) this.face = want * (this.aim ? 1 : 0);
+    let a = 0, drop = 0; if (this.aim) { const x = this.aim.x - this.pos.x, z = this.aim.z - this.pos.z; a = wrap(Math.atan2(x, z) - this.yaw); drop = Math.atan2(this.aim.y - (c.open * 1.9 + 2.4), Math.hypot(x, z)); } const lim = 1.5, want = this.side ?? clamp(a, -lim, lim); if (s === 'asleep' || c.round > 0) this.face += clamp((s === 'dead' ? 0 : want) - this.face, -1, 1) * (1 - Math.exp(-(s === 'asleep' ? 1.6 : 3) * dt)); else if (this.ch < .1 && s !== 'dead') this.face += (want - this.face) * (1 - Math.exp(-1.6 * dt)); if (!dt && !this.side) this.face = want * (this.aim ? 1 : 0);
     const dir = this.dir = this.ch > 0 ? this.dir || (this.face >= 0 ? 1 : -1) : 0;
     // clicks: each one jolts the head, and a little snow comes loose
-    const click = Math.floor(clamp(c.round) * SCREW.clicks + .001); if (click > this.last && s === 'wake') { S.jolt.v += .5; this.shake(.22, 2.2); } this.last = click; if (s === 'wake' && this.after(SCREW.crack, dt, this.t)) this.shake(1, 1.6); if (s === 'wake' && this.after(SCREW.open[0], dt, this.t)) this.shake(1, 2);
+    const click = Math.floor(clamp(c.round) * SCREW.clicks + .001); if (click !== this.last && (s === 'wake' || s === 'dead')) { S.jolt.v += .5; this.clicked = true; this.shake(.22, 2.2); } this.last = click; if (s === 'wake' && this.after(SCREW.crack, dt, this.t)) this.shake(1, 1.6); if (s === 'wake' && this.after(SCREW.open[0], dt, this.t)) this.shake(1, 2);
     for (const k in S) S[k].step(dt);
     const breathe = Math.sin(t * 1.3) * .012 * c.open, m = L(LOW.m, HIGH.m), ms = L(LOW.s, HIGH.s), hub = L(LOW.hub, HIGH.hub) + breathe;
-    p.body.position.copy(this.pos); p.body.rotation.set(S.nod.x, this.yaw, S.tilt.x, 'YXZ');
+    p.body.position.copy(this.pos); p.body.position.y = this.high; const sq = S.sq.x * (1 - c.open); p.body.scale.set(1 + sq * .5, 1 - sq, 1 + sq * .5); p.body.rotation.set(S.nod.x, this.yaw, S.tilt.x, 'YXZ');
     p.hub.position.set(0, hub, 0); p.hub.rotation.set(S.wob.x * .3, 0, S.wob.x * .2);
     p.head.position.set(lerp(this.neck.x, 0, clamp(c.round * 4)), this.neck.y - LOW.hub + c.rise + HIGH.neck * c.open + S.jolt.x * .1, lerp(this.neck.z, 0, clamp(c.round * 4))); p.head.rotation.set(0, this.face + dir * c.round * TAU, S.wob.x * .5);
-    this.pup.forEach(q => { const u = clamp(a - this.face, -1, 1), g = p[q.n]; g.position.copy(q.a).addScaledVector(q.s, u).addScaledVector(q.u, clamp(drop * 1.5, -1, .25)); });
+    this.pup.forEach(q => { const u = clamp(a - this.face, -1, 1), g = p[q.n]; g.position.copy(q.a).addScaledVector(q.s, this.done ? Math.max(-2.1, u * 2.1 - .35) : u).addScaledVector(q.u, clamp(drop * 1.5, -1, .25)); });
     // panels: a crack all round first, then up like an umbrella; the lower halves hang like a curtain and tuck in last
     this.hinge.forEach((q, i) => { const u = p['u' + i], d = p['d' + i], w = c.open * (HIGH.rib + (i % 2) * .05) + Math.sin(t * 1.7 + i * 1.9) * .012 * c.open + S.wob.x * .1 * (i % 2 ? 1 : -1), rx = q.ax; const out = c.crack * (1 - c.open); u.position.set(q.h.x + rx.z * -out, q.h.y - LOW.hub, q.h.z + rx.x * out); u.quaternion.setFromAxisAngle(rx, -w - out * .4); d.quaternion.setFromAxisAngle(rx, c.fold * HIGH.tuck + out * .8); });
     // mangle, legs, post, ribs
-    p.mangle.position.set(0, m, 0); p.mangle.scale.setScalar(ms); const th = L(LOW.leg, HIGH.leg), ls = L(LOW.ls, HIGH.ls), hh = LEG / 2 * Math.cos(th) * ls; p.fa.position.set(0, hh + .02, 0); p.fb.position.copy(p.fa.position); p.fa.scale.setScalar(ls); p.fb.scale.setScalar(ls); p.fa.rotation.z = th; p.fb.rotation.z = -th;
+    p.mangle.position.set(0, m, S.out.x * .22); p.mangle.scale.setScalar(ms); const th = L(LOW.leg, HIGH.leg), ls = L(LOW.ls, HIGH.ls), hh = LEG / 2 * Math.cos(th) * ls; p.fa.position.set(0, hh + .02, 0); p.fb.position.copy(p.fa.position); p.fa.scale.setScalar(ls); p.fb.scale.setScalar(ls); p.fa.rotation.z = th; p.fb.rotation.z = -th;
     for (const [n, x, f, l] of [['sockA', -.2, .42, 1], ['sockB', .16, .42, 1]]) { const g = p[n]; g.position.set((n === 'sockA' ? -1 : 1) * Math.sin(th) * f * ls + x * .2, hh + .02 + Math.cos(th) * f * ls, (.35 + .1) * ls * (n === 'sockA' ? .75 : -.6)); g.rotation.set(0, n === 'sockA' ? .2 : 2.8, Math.sin(t * 2 + x * 9) * .07 + S.tilt.x); g.scale.setScalar(Math.max(.001, c.open)); }
     const top = m + 1.1 * ms; p.post.position.set(0, top, 0); p.post.scale.set(1, Math.max(.05, hub - top), 1); const sl = lerp(top + .08, hub - .42, c.open); p.slide.position.set(0, sl, 0);
     this.hinge.forEach((q, i) => { const g = p['st' + i], u = p['u' + i], si = Math.sin(az(i)), co = Math.cos(az(i)); v1.set(si * .15, sl, co * .15); v2.set(q.e.x - q.h.x, q.e.y - q.h.y, q.e.z - q.h.z).multiplyScalar(.5).add(v3.set(-si * .1, -.12, -co * .1)).applyQuaternion(u.quaternion).add(u.position).add(p.hub.position); v3.subVectors(v2, v1); const l = v3.length(); along(g, v1, v3.normalize(), v4.set(co, 0, -si)); g.scale.set(1, l / ST, 1); g.visible = true; if (c.open < .02) g.scale.setScalar(.001); });
     // rollers and wheel turn together
-    this.roll += dt * (this.turning || 0); p.r0.rotation.x = -this.roll; p.r1.rotation.x = this.roll; p.crank.rotation.x = this.roll; p.tongue.rotation.x = Math.sin(t * 1.9) * .05 + S.nod.x;
+    this.roll += dt * (this.turning || 0); p.r0.rotation.x = -this.roll; p.r1.rotation.x = this.roll; p.crank.rotation.x = this.roll; p.tongue.rotation.x = Math.sin(t * 1.9) * .05 + S.nod.x - S.out.x * .5;
     this.arms(dt, t, c, m, ms); this.crumb(dt); if (this.A?.ball) { this.A.ball.center.set(this.pos.x, 2.5, this.pos.z); this.A.ball.radius = 3.6; }
   }
   arms(dt, t, c, m, ms) {
-    const p = this.p, S = this.S, k = c.arms; for (const [q, s] of [['L', -1], ['R', 1]]) { const w = this.hands?.(q, s, t) || [s * (1.62 + Math.sin(t * 1.1 + s) * .04), 2.0 + s * .16 + Math.sin(t * 1.3 + s * 2) * .07, .95]; ['x', 'y', 'z'].forEach((a, i) => { S['h' + q + a].to = w[i]; if (!dt || k <= 0) S['h' + q + a].set(w[i]); }); v1.set(s * .7 * ms, m + .98 * ms, .1); v2.set(S['h' + q + 'x'].x, S['h' + q + 'y'].x, S['h' + q + 'z'].x); v2.lerp(v3.set(s * .55, m + .2, -.3), 1 - k); const z = Math.max(.001, smooth(0, .25, k)); limb(p['a' + q], p['b' + q], v1, v2, UP, BEAT * .8, v4.set(s * .8, -.35, -.3), z); }
+    const p = this.p, S = this.S, k = c.arms; for (const [q, s] of [['L', -1], ['R', 1]]) { const w = this.hands(q, s, t) || [s * (1.62 + Math.sin(t * 1.1 + s) * .04), 2.0 + s * .16 + Math.sin(t * 1.3 + s * 2) * .07, .95]; ['x', 'y', 'z'].forEach((a, i) => { S['h' + q + a].to = w[i]; if (!dt || k <= 0) S['h' + q + a].set(w[i]); }); v1.set(s * .7 * ms, m + .98 * ms, .1); v2.set(S['h' + q + 'x'].x, S['h' + q + 'y'].x, S['h' + q + 'z'].x); v2.lerp(v3.set(s * .55, m + .2, -.3), 1 - k); const z = Math.max(.001, smooth(0, .25, k)); limb(p['a' + q], p['b' + q], v1, v2, UP, BEAT * .8, v4.set(s * .8, -.35, -.3), z); }
   }
-  shake(f, up) { for (const q of this.crumbs) if (q.t < 0 && this.R() < f) { const a = this.R() * TAU; q.t = q.d = 0; q.s = .5 + this.R() * .9; q.p.set(this.pos.x + Math.sin(a) * .8, up + (this.R() - .5) * .5, this.pos.z + Math.cos(a) * .8); q.v.set(Math.sin(a) * (.3 + this.R() * .6), .3 + this.R() * .6, Math.cos(a) * (.3 + this.R() * .6)); } }
+  shake(f, up) { for (const q of this.crumbs) if (q.t < 0 && this.R() < f) { const a = this.R() * TAU; q.t = q.d = 0; q.s = (this.burst ? 1.1 : .5) + this.R() * .9; q.p.set(this.pos.x + Math.sin(a) * .8, up + (this.R() - .5) * .5, this.pos.z + Math.cos(a) * .8); q.v.set(Math.sin(a) * (.3 + this.R() * .6), .3 + this.R() * .6, Math.cos(a) * (.3 + this.R() * .6)); } }
   crumb(dt) { this.crumbs.forEach((q, i) => { const g = this.p['fl' + i]; if (q.t < 0) { g.scale.setScalar(.001); g.position.set(this.pos.x, 1, this.pos.z); return; } q.t += dt; q.v.y -= 9 * dt; q.p.addScaledVector(q.v, dt); if (q.p.y < .04) { q.p.y = .04; q.v.set(0, 0, 0); q.d += dt; } g.position.copy(q.p); g.rotation.set(q.d ? 0 : q.t * 3, i, 0); const z = q.s * (1 - smooth(.6, 1.6, q.d)); g.scale.setScalar(Math.max(.001, z)); if (q.d > 1.6) q.t = -1; }); }
 }
+// where a button of his sits now, in the axes of the panel it is sewn on
+export const button = (b, i) => { const [a, y] = [[.56, 1.9], [.62, 1.36]][i], q = Math.sqrt(1 - ((y - EY) / EGG[1]) ** 2); return V(Math.sin(a) * q * EGG[0], y, Math.cos(a) * q * EGG[2]).applyMatrix4(SKIN).sub(b.hinge[0].h); };
 const v1 = V(), v2 = V(), v3 = V(), v4 = V();
 export const hollow = base => (P, opt = {}) => new Hollow({ ...base, ...opt }).build(P);
