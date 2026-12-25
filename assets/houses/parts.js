@@ -37,8 +37,10 @@ export class House {
     this.am = this.lit ? C.amber : C.night; this.amD = this.lit ? C.amberD : C.nightD;
   }
   done() {
+    this.child();
     const o = this.o, R = rnd(o.seed * 17 + 5), side = R() < .5 ? -1 : 1, r = this.ridge; if (!o.straight) { const q = { lean: [side * (.02 + .016 * R()), .02 * (R() - .5)], curve: .4, sag: r ? Math.min(.3, .036 * (r.z1 - r.z0) + .04) : 0, settle: .05, ridge: r, seed: o.seed, ...this.bent }; if (typeof o.lean === 'number') q.lean = [o.lean, 0]; else if (o.lean) q.lean = o.lean; if (o.sag !== undefined) q.sag = o.sag; this.W = bender(q); bend(this.P, this.W); }
     if (this.bulbs) { const l = this.bulbs; if (this.W) for (const b of l) b.p = this.W(b.p); const K = this.lamps = bulbs(l, this.fuse || [0, 0, 0], this.lit), old = this.ready; this.ready = A => { A.root.add(...K.meshes); A.draws += K.meshes.length; A.tris += K.tris; old?.(A); }; }
+    { const old = this.ready; this.ready = A => { A.house = { panes: this.panes || [], lamps: this.lamps, lit: this.lit, bend: this.W }; for (const n in A.parts) if (/^(dead\d|small$)/.test(n)) A.parts[n].scale.setScalar(1e-4); old?.(A); }; }
     const s = this.steps; return { acts: this.acts, ready: this.ready, step: s.length ? (dt, t, p, st) => { for (const f of s) f(dt, t, p, st); } : undefined }; }
   // run f in the axes of a wall
   at(x, z, ry, f, y = 0, B = this.B) { B.push(x, y, z, ry); this.fr = { x, y, z, ry }; f(B); B.pop(); this.fr = null; }
@@ -108,6 +110,7 @@ export class House {
   win(B, q) {
     const { x, y, w, h } = q, a = x - w / 2, b = x + w / 2, t = y + h, look = !this.lit && q.look !== 'boarded' ? 'dark' : q.look || 'warm', on = look === 'warm' || look === 'peek', A = on ? C.amber : C.night, AD = on ? C.amberD : C.nightD, room = on ? q.room || 'pots' : 'dark', tr = { ...this.tr, ...q.trim }, [nc, nr] = q.bars || [2, 2], f = q.frame ?? .15;
     const asp = Math.min(1, w / h), uv = q.uv || [.5 - asp / 2, 0, .5 + asp / 2, Math.min(1, h / w)];
+    if (!this.o.inside) (this.panes ||= []).push({ at: this.out([x, y + h / 2, 0]), ry: this.fr.ry, w: w / 2 + (q.wide ?? .3) + .32, h: h / 2 + .38, d: (q.deep || .62) + .5, kid: look === 'warm' && q.kid !== false && Math.abs(this.fr.ry) < .01 && w >= .7 && h >= .5 ? [this.out([x + (q.inside ? q.kid ?? w * .3 : 0), y, -TH - (q.inside ? .015 : .3)]), Math.min(.2, w * .21, h * .3)] : null, plain: !q.inside });
     if (this.far) { B.quad([a, y, .012], [b, y, .012], [b, t, .012], [a, t, .012], { pl: PLATE[room], uv, c: 0xffffff, e: 1, ink: .03 }); for (let i = 1; i < nc; i++) B.seg([a + w * i / nc, y, .016], [a + w * i / nc, t, .016], .035, undefined, 0); for (let i = 1; i < nr; i++) B.seg([a, y + h * i / nr, .016], [b, y + h * i / nr, .016], .035, undefined, 0); B.box(a - .1, b + .1, y - .1, y, 0, .1, { ...tr, ink: 0 }); return; }
     const d = q.deep || .62, zb = -TH - d, X = q.wide ?? .3;
     if (!this.o.inside) {
@@ -145,7 +148,7 @@ export class House {
   // ---- doors. The leaf is its own part on its hinge; behind it a painted hall until a room is joined on. P.spots.door is the threshold, with the real opening size
   door(B, q) {
     const { x, y, w, h } = q, a = x - w / 2, b = x + w / 2, t = y + h, name = q.name || 'door', style = q.style || 'door', s = q.hinge === 'R' ? -1 : 1, tr = { ...this.tr, ...q.trim }, P = this.P;
-    if (this.far) { B.quad([a, y, .012], [b, y, .012], [b, t, .012], [a, t, .012], { pl: PLATE[style], c: this.o.door, ink: .03 }); this.deadGlass(B, style, a, w, y, h, .02); if (this.lit && style === 'door') B.quad([a + w * .1, y + h * .835, .02], [a + w * .9, y + h * .835, .02], [a + w * .9, y + h * .96, .02], [a + w * .1, y + h * .96, .02], { c: C.amber, e: 1, ink: 0 }); B.box(a - .1, b + .1, t, t + .1, 0, .06, { ...tr, ink: 0 }); }
+    if (this.far) { B.quad([a, y, .012], [b, y, .012], [b, t, .012], [a, t, .012], { pl: PLATE[style], c: this.o.door, ink: .03 }); this.deadGlass(B, style, a, w, y, h, .02); this.dead(style, a, w, y, h, .02); if (this.lit && style === 'door') B.quad([a + w * .1, y + h * .835, .02], [a + w * .9, y + h * .835, .02], [a + w * .9, y + h * .96, .02], [a + w * .1, y + h * .96, .02], { c: C.amber, e: 1, ink: 0 }); B.box(a - .1, b + .1, t, t + .1, 0, .06, { ...tr, ink: 0 }); }
     else {
       const f = q.frame ?? .16; B.box(a - f, a, y, t, -TH - .02, .06, { ...tr, ink: .013 }); B.box(b, b + f, y, t, -TH - .02, .06, { ...tr, ink: .013 }); B.box(a - f - .05, b + f + .05, t, t + f + .04, -TH - .02, .09, { ...tr, ink: .015 }); B.box(a - .02, b + .02, y - .05, y + .02, -TH, .1, { c: C.wood, t: 'wood', ink: .012 });
       for (const yy of [y + .2, y + .7, y + 1.2, y + 1.7, y + 2.1]) for (const xx of [a - f / 2, b + f / 2]) this.nail(B, xx, yy, .064);
@@ -155,7 +158,7 @@ export class House {
       if (this.lit && style === 'doorglass') D.quad([X0 + W * .16, H * .635, .008], [X0 + W * .85, H * .635, .008], [X0 + W * .85, H * .945, .008], [X0 + W * .16, H * .945, .008], { pl: PLATE.doorglass, uv: s > 0 ? [.16, .635, .85, .945] : [.84, .635, .15, .945], c: 0xffffff, e: 1, ink: 0 });
       if (this.lit && style === 'doorshop') D.quad([X0 + W * .13, H * .33, .008], [X0 + W * .87, H * .33, .008], [X0 + W * .87, H * .94, .008], [X0 + W * .13, H * .94, .008], { pl: PLATE.doorshop, uv: s > 0 ? [.13, .33, .87, .94] : [.87, .33, .13, .94], c: 0xffffff, e: 1, ink: 0 });
       if (this.lit && style === 'door') D.quad([X0 + W * .1, H * .835, .008], [X0 + W * .9, H * .835, .008], [X0 + W * .9, H * .96, .008], [X0 + W * .1, H * .96, .008], { c: C.amber, e: 1, ink: 0 }), D.box(X0 + W * .47, X0 + W * .53, H * .83, H * .97, 0, .014, { c: C.red, t: 'paint', ink: .008 });
-      if (s > 0 || style === 'doorglass' || style === 'doorshop') this.deadGlass(D, style, X0, W, 0, H, .014);
+      if (s > 0 || style === 'doorglass' || style === 'doorshop') this.deadGlass(D, style, X0, W, 0, H, .014), this.dead(style, X0, W, 0, H, .014, name);
       if (q.wreath) wreath(D, X0 + W / 2, H * .68, .03, W * .38, this.lit);
       const lim = q.angle || 1.5; this.acts[name === 'door' ? 'open' : 'open ' + name] = { time: .95, move: (k, p) => { p[name].rotation.y = ry + s * lim * swing(k); } };
     }
@@ -164,7 +167,17 @@ export class House {
   }
 
   // the painted glass in a door goes dark when nobody is home
-  deadGlass(B, style, x0, w, y, h, z) { if (this.lit) return; const o = { c: C.night, e: 1, ink: 0 }, q = (a, b, c, d) => B.quad([x0 + w * a, y + h * b, z], [x0 + w * c, y + h * b, z], [x0 + w * c, y + h * d, z], [x0 + w * a, y + h * d, z], o); if (style === 'doorglass') { for (const [a, c] of [[.16, .48], [.53, .84]]) for (const [b, d] of [[.64, .78], [.805, .94]]) q(a, b, c, d); } else if (style === 'doorshop') q(.13, .33, .86, .94); else if (style === 'doorround') B.poly(Array.from({ length: 12 }, (_, i) => [x0 + w * (.505 + .165 * Math.cos(i / 6 * Math.PI)), y + h * (.775 + .11 * Math.sin(i / 6 * Math.PI)), z]), o); }
+  // the same panes for a lit house, folded away until given.js puts it to sleep
+  dead(style, x0, w, y, h, z, parent) { if (!this.lit || !/^door(glass|shop|round)$/.test(style)) return; const n = 'dead' + (this.deads = (this.deads || 0) + 1); this.deadGlass(this.P.part(n, parent ? { parent, mat: 'glass' } : { at: this.out([0, 0, 0]), rot: [0, this.fr.ry, 0], mat: 'glass' }), style, x0, w, y, h, z, true); }
+  // somebody small behind the curtain of a front window, only seen after a present has come (given.js moves the part 'small')
+  child() {
+    const q = this.far || !this.lit ? null : (this.panes || []).filter(p => p.kid).sort((a, b) => b.plain - a.plain || Math.round(a.at[1] - b.at[1]) || b.w - a.w)[0]; if (!q) return; const [at, k] = q.kid, M = this.P.part('small', { at, mat: 'cloth', hp: 0 }), D = 0x3a2412, o = c => ({ c, e: 1, ink: 0 }), oval = (x, y, u, v, z, c, m = 12) => M.poly(Array.from({ length: m }, (_, i) => [x + Math.cos(i / m * 6.283) * u, y + Math.sin(i / m * 6.283) * v, z]), o(c));
+    M.poly([[-k * 1.15, -.6, 0], [k * 1.15, -.6, 0], [k * .95, k * .5, 0], [k * .3, k * .8, 0], [-k * .3, k * .8, 0], [-k * .95, k * .5, 0]], o(D)); oval(0, k * 1.55, k * .92, k * .9, .004, D);
+    for (const [x, y, a] of [[-.45, 2.3, .5], [-.1, 2.42, .1], [.3, 2.36, -.35]]) M.poly([[k * (x - .17), k * (y - .3), .002], [k * (x + .17), k * (y - .3), .002], [k * (x - a * .8), k * (y + .32), .002]], o(D));
+    for (const s of [-1, 1]) { oval(s * k * .34, k * 1.6, k * .23, k * .26, .008, 0xf6e6b0, 9); oval(s * k * .31, k * 1.64, k * .1, k * .14, .012, 0x1a120a, 7); oval(s * k * 1.0, k * .42, k * .27, k * .2, .02, D, 8); for (let i = -1; i < 2; i++) oval(s * k * 1.0 + i * k * .17, k * .64, k * .085, k * .16, .022, D, 6); }
+    M.path([[-k * .24, k * 1.2, .012], [0, k * 1.12, .012], [k * .24, k * 1.2, .012]], k * .07, 0xf6e6b0);
+  }
+  deadGlass(B, style, x0, w, y, h, z, any) { if (this.lit && !any) return; const o = { c: C.night, e: 1, ink: 0 }, q = (a, b, c, d) => B.quad([x0 + w * a, y + h * b, z], [x0 + w * c, y + h * b, z], [x0 + w * c, y + h * d, z], [x0 + w * a, y + h * d, z], o); if (style === 'doorglass') { for (const [a, c] of [[.16, .48], [.53, .84]]) for (const [b, d] of [[.64, .78], [.805, .94]]) q(a, b, c, d); } else if (style === 'doorshop') q(.13, .33, .86, .94); else if (style === 'doorround') B.poly(Array.from({ length: 12 }, (_, i) => [x0 + w * (.505 + .165 * Math.cos(i / 6 * Math.PI)), y + h * (.775 + .11 * Math.sin(i / 6 * Math.PI)), z]), o); }
 
   // a flat slab of any outline seen from above, pts [x, z]
   flat(B, pts, y0, y1, o) { B.push(0, y0, 0, 0, -Math.PI / 2); let q = pts.map(([x, z]) => [x, -z]), A = 0; for (let i = 0; i < q.length; i++) { const a = q[i], b = q[(i + 1) % q.length]; A += a[0] * b[1] - b[0] * a[1]; } if (A < 0) q = q.reverse(); B.prism(q, 0, y1 - y0, o); B.pop(); }
