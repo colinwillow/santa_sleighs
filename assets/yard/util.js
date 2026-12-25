@@ -117,3 +117,6 @@ export const yawOf = g => { const e = g.matrixWorld.elements; return Math.atan2(
 export const during = (s, yes) => { if (yes !== null) s.to = +yes; };
 // state s of an act that runs once (a shake): starts when he comes, is ready again when he has gone
 export const once = (s, yes) => { if (yes && !s.k) s.to = 1; else if (!yes && s.k === 1 && s.to === 1) s.k = s.to = 0; };
+// his hands belong to a crank: bottle and gun are put away, he does not drink meanwhile. busy(H, true) every frame as long as he holds on, busy(H, false) lets go
+const held = { on: false, D: null, was: null, no: () => { } };
+export function busy(H, on) { const S = globalThis.CORNER?.S, D = H.M.D; if (on) { if (!held.on && S && !S.calm) { held.on = true; S.calm = true; } if (D && D.swig !== held.no) { held.D = D; held.was = D.swig; D.swig = held.no; } } else { if (held.on) { held.on = false; S.calm = false; } if (held.D) { if (held.D.swig === held.no) held.D.swig = held.was; held.D = null; } } }
