@@ -13,7 +13,9 @@ Right stick:
   and the shot goes where the reticle is. Height is found automatically (Cyanide's vertical assist).
 - UP without a gun (fists, cane, any melee weapon): quick swipe = quick hit, swipe swipe swipe = a string, hold = charge, let go = the big one.
 - DOWN swipe: slide tackle. DOWN held, then let go: charged launch-up attack.
-- Melee and slide always go the way he is RUNNING, not where the camera looks. Standing still: the way he faces. Only guns go to the middle of the screen.
+- **Where a blow goes** (Colin, Dec 25, after playing): a swipe hits where the LEFT stick points, seen from the camera; stick at rest: where he faces; it bends to a near enemy that way, and every swipe of a string can go another way. HOLDING it he turns to where the camera looks and goes sideways and backwards; let go = the big one goes where the camera looks. Fists and cane alike. Slide: where he runs, standing: where he faces. Only guns go to the middle of the screen.
+- In the AIR a swipe DOWN = the slam: a short hang, straight down, stronger the higher he was.
+- The third blow of a string is a backhand, once all the way round: it meets everybody round him.
 What thumbs.js hands out each frame (fixed names, so that others can build at once):
   I.up       seconds the stick has been held up, 0 = not          I.upEnd    set once on release: seconds held (short = a swipe)
   I.down     seconds held down, 0 = not                           I.downEnd  set once on release after a hold; a swipe sets I.slide as now

@@ -9,6 +9,7 @@ import { make } from '../kit.js';
 // fire / reload = { time, hit, back, keys: [[moment 0..1, what differs from the hold], ...] }: more fixed poses, all worked out at take-up too, he goes from one to the next. hit = the moment the weapon's own action starts, back = when it is taken back (the cane's hook).
 // A place for a hand is a spot's name, { g: [x, y, z] } on the weapon or { m: [x, y, z] } on him.
 // carry = { hand, part, from, to, c, out }: between those moments the part lies in that hand; c = the point of the part he holds, out = how far it stands off the palm. push = how far he leans into it while it fires.
+// elf = what differs for the elf's shorter arms (?santa=elf).
 // elbow = where the elbows are pushed. no left = that arm keeps swinging with his walk
 export const HOLD = {
   gatling: { s: 1.04, at: [-.63, 1.08, .12], rot: [-.17, -.3, 0], twist: .55, right: ['grip', [0, 1, 0], [0, 0, 1]], left: ['second', [1, 0, 0], [0, 0, 1]], elbowR: [0, -.62, -.32], elbowL: [.39, 1.4, .95] },
@@ -16,7 +17,8 @@ export const HOLD = {
   wreath: { s: 1.04, at: [-.62, 1.07, .1], rot: [-.15, -.26, 0], twist: .6, right: ['grip', [0, 1, 0], [0, 0, 1]], left: ['second', [1, 0, 0], [0, 0, 1]], elbowR: [-1.02, -1.08, .24], elbowL: [-.08, .57, .45] },
   bauble: { s: 1.04, at: [-.62, 1.08, .1], rot: [-.15, -.26, 0], twist: .6, right: ['grip', [0, 1, 0], [0, 0, 1]], left: ['second', [1, 0, 0], [0, 0, 1]], elbowR: [.94, -.81, -.9], elbowL: [.27, 1.4, .36] },
   grapple: { s: .85, at: [-.61, .9, .19], rot: [0, 0, 0], twist: .15, right: ['grip', [1, 0, 0], [0, 0, 1]], elbowR: [-.48, -1.4, -.73] },
-  hook: { s: 1, at: [-.19, 1.08, .49], rot: [-.3, -.35, 1.11], twist: .1, right: ['second', [0, 1, 0], [.5, 0, .8]], elbowR: [.06, -.31, .36] },
+  // over his shoulder, elbow out beside the belly (Colin, Dec 25: in front of his beard the arm folded up)
+  hook: { s: 1, at: [-.68, .98, .32], rot: [-.72, -.1, .12], twist: .05, right: ['grip', [0, 1, 0], [-.65, 0, .75]], elbowR: [-.9, -.9, -.5], elf: { s: .85, at: [-.44, 1.05, .3] } },
   star: { s: 1.15, first: 'rim', at: [-.64, 1.1, .22], rot: [-.1, 0, 0], twist: .1, right: ['rim', [1, 0, 0], [0, 1, 0]], elbowR: [-.6, -1, -.2] },
 };
 // the left hand gets something out of the bag at his hip, brings it to the gun, and goes back to its handle
@@ -47,8 +49,8 @@ const smash = [[.26, club([-.52, 1.34, .02], [-.7, -.1, .15], .35)], [.42, club(
 HOLD.hook.fire = { time: 1, hit: .4, back: .56, keys: smash };
 const spear = (z, y, x) => ({ first: 'second', at: [x, y, z], rot: [1.5, 0, 0], right: ['second', [0, 1, 0], [1, 0, 0]], elbowR: [-1, -.4, -.3], left: [{ m: [.5, 1.04, .42] }, [1, 0, 0], [0, .3, 1]], elbowL: [1, -.6, 0] });
 HOLD.star.fire = { time: .6, hit: .42, keys: [[.25, { at: [-.6, 1.32, -.02], rot: [-.4, 0, 0], twist: -.3 }], [.45, { at: [-.4, 1.2, .5], rot: [.1, 0, 0], twist: -.45 }], [.62, { at: [-.3, 1.0, .48], rot: [.3, 0, 0], twist: -.45 }]] };
-HOLD.icicle = { ...HOLD.hook, s: .95, rot: [-.3, -.35, .95], fire: { time: .9, hit: .36, keys: [[.3, { ...spear(-.12, 1.42, -.56), twist: -.0 }], [.46, { ...spear(.34, 1.34, -.46), twist: -.5 }], [.62, { ...spear(.36, 1.2, -.44), rot: [1.7, 0, 0], twist: -.55 }]] } };
-HOLD.bell = { ...HOLD.hook, s: .85, rot: [-.35, -.35, .9], fire: { time: .95, hit: .3, keys: smash  } };
+HOLD.icicle = { ...HOLD.hook, s: .95, fire: { time: .9, hit: .36, keys: [[.3, { ...spear(-.12, 1.42, -.56), twist: -.0 }], [.46, { ...spear(.34, 1.34, -.46), twist: -.5 }], [.62, { ...spear(.36, 1.2, -.44), rot: [1.7, 0, 0], twist: -.55 }]] } };
+HOLD.bell = { ...HOLD.hook, s: .85, fire: { time: .95, hit: .3, keys: smash  } };
 HOLD.milk = HOLD.milk_sour = { s: 1, at: [-.7, 1.1, .22], rot: [-.1, 0, -.16], twist: .1, right: ['grip', [0, 1, 0], [.4, 0, 1]], elbowR: [-.5, -1, -.1], fire: { ...HOLD.star.fire, gone: .46, keys: HOLD.star.fire.keys.map(([u, k]) => [u, { ...k, at: [k.at[0] + .05, k.at[1] - .05, k.at[2]] }]) } };
 // hang = in a blow or a throw (santa/act) it hangs in his right fist: how far it is turned round its handle
 HOLD.hook.hang = 0; HOLD.bell.hang = 0; HOLD.star.hang = 0; HOLD.milk.hang = 0;
@@ -65,7 +67,7 @@ for (const n of ['gatling', 'snowblower', 'wreath', 'bauble', 'crossbow', 'toast
 HOLD.toaster.long = .85; HOLD.snowblower.long = 1.25; HOLD.tape.wall = { at: [-.54, .98, .16], rot: [-1.1, 0, 0] }; HOLD.grapple.wall = { at: [-.58, .98, .1], rot: [-1.25, 0, 0] };
 const V = (...a) => new T.Vector3(...a), rot = new T.Matrix4(), clamp = T.MathUtils.clamp, REST = { arm: [.16, 0], curl: [.95, 1.15, .7] };
 export async function hold(H, what, o = {}) {
-  const id = what.split('/').pop(), K = { ...HOLD[id], ...o }, A = await make(what.includes('/') ? what : 'weapons/' + what, null, o.opt || {}), b = n => H.B.bones['mixamorig_' + n], root = H.B.root, chest = b('Spine2'), q = new T.Quaternion(), q2 = new T.Quaternion(), rq = new T.Quaternion(), v = V(), w = V();
+  const id = what.split('/').pop(), K = { ...HOLD[id], ...(H.B.W.elf && HOLD[id].elf), ...o }, A = await make(what.includes('/') ? what : 'weapons/' + what, null, o.opt || {}), b = n => H.B.bones['mixamorig_' + n], root = H.B.root, chest = b('Spine2'), q = new T.Quaternion(), q2 = new T.Quaternion(), rq = new T.Quaternion(), v = V(), w = V();
   const world = o => { o.updateWorldMatrix(true, false); return o.getWorldQuaternion(new T.Quaternion()); }, pos = o => V().setFromMatrixPosition(o.matrixWorld);
   // his chest as he stands with it, seen from between his feet
   const want = new T.Quaternion(), turned = (lean, twist) => want.setFromEuler(new T.Euler(lean, -twist, 0, 'YXZ')), aim = (k, f = 1) => { rq.copy(H.B.model.getWorldQuaternion(new T.Quaternion())); const p = world(chest); q.copy(rq).multiply(want).slerp(p, k); const s = b('Spine'), sw = world(s); q2.copy(p).invert().premultiply(q); if (f < 1) q2.slerp(new T.Quaternion(), 1 - f); sw.premultiply(q2); s.quaternion.copy(world(s.parent).invert().multiply(sw)); s.updateWorldMatrix(false, true); };
