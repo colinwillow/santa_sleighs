@@ -2,7 +2,7 @@
 // Held at the right hip like the gatling; the wide tree stands well in front of his belly.
 // Sounds needed: crank and ratchet, hollow cork pop, glass squeak when the ball goes in, plywood rattle. Effects needed: puff of glitter at `muzzle`, glass burst where it lands.
 import * as T from 'three';
-import { C, pl, rod, post, disc, ring, ball, gear, bolts, at, over, out3, in2, hump, once, c01 } from './bits.js';
+import { carrygrip, foregrip, C, pl, rod, post, disc, ring, ball, gear, bolts, at, over, out3, in2, hump, once, c01 } from './bits.js';
 const Y = .33, TILT = .34, iron = { c: 0x94917a, t: 'metal' }, red = { c: C.red, t: 'paint' }, brass = { c: C.brass, t: 'metal' }, ink = .006;
 export const glass = { red: 0xc04030, gold: 0xd29a34, green: 0x5f8f5a, blue: 0x4f8a90 };
 // a bauble with its cap and wire, hanging from the origin side: cap towards +y
@@ -17,7 +17,7 @@ export function launcher(P, o = {}) {
   { const g = new T.CylinderGeometry(.038, .038, .33, 9); g.rotateZ(Math.PI / 2); g.translate(0, Y + .02, 0); B.add(g, { ...brass, hull: 1, ink: 0 }); }
   // spade handle behind, rolling-pin handle on the belly side
   B.box(0.04, 0.12, .4, .435, -.56, -.34, { ...iron, ink }); B.box(0.035, 0.125, .14, .18, -.56, -.34, { ...iron, ink }); post(B, 0.08, -.52, .18, .4, .043, { c: C.wood, t: 'wood' }, 9); B.box(0.035, 0.125, .18, .435, -.37, -.33, { ...iron, ink }); B.box(0.068, 0.092, .26, .32, -.48, -.42, { c: C.red, ink: .003 });
-  { const g = new T.CylinderGeometry(.042, .042, .17, 9); g.rotateZ(Math.PI / 2); g.translate(.47, .4, -.03); B.add(g, { c: C.wood, t: 'wood', hull: 1, ink: 0 }); B.pipe([[.13, .3, .0], [.2, .4, -.03], [.39, .4, -.03]], .02, iron, 6); }
+  foregrip(P, 'body', [[.17, .28, .0], [.26, .36, 0], [.45, .35, -.02]], [.55, .19, -.02]); carrygrip(B, [0, .6, -.03], [[-.2, .3], [.13, .42]]);
   // the lower skirt of the tree is fixed, the rest folds back over the breech
   const G = { c: 0x5f8a52, t: 'planks', ink: .007 }, edge = 0xcaa14a;
   const notch = []; for (let i = 0; i <= 7; i++) { const a = Math.PI * i / 7; notch.push([Math.cos(a) * .13, .375 - Math.sin(a) * .125]); }
@@ -43,9 +43,10 @@ export function launcher(P, o = {}) {
   // three spare baubles in an egg tray on the outside
   B.box(-.215, -.135, .1, .13, .0, .2, { c: 0xa89878, t: 'cloth', ink: .004 }); for (const [z, k] of [[.05, 'gold'], [.15, 'green']]) ball(B, -.18, .165, z, .045, { c: glass[k], gloss: .5 }, 7, 5);
 
-  P.box(-.3, .3, 0, .95, -.56, .7); P.spot('grip', [0.08, .29, -.52]); P.spot('second', [.47, .4, -.03], [0, 0, -Math.PI / 2]); P.spot('muzzle', [0, Y + .17, .66]); P.spot('strapA', [-.12, .1, .24]); P.spot('strapB', [-.12, .1, -.37]);
+  P.box(-.3, .3, 0, .95, -.56, .7); P.spot('grip', [0.08, .29, -.52]); P.spot('second', [.55, .19, -.02]); P.spot('carry', [0, .6, -.03]); P.spot('muzzle', [0, Y + .17, .66]); P.spot('strapA', [-.12, .1, .24]); P.spot('strapB', [-.12, .1, -.37]);
   let s = 0, sv = 0, last = 0;
-  return { acts: {
+  // carried: the tree lies down along the barrel; up it jumps when he aims
+  return { low(k, p, st) { if (!st.stow.k) p.tree.rotation.x += 1.12 * (1 - over(1 - k, 1.8)); }, acts: {
       stow: { time: .5, move(k, p) { const e = over(at(1 - k, .15, .9), 1.5), g = over(at(1 - k, 0, .55), 1.2); p.tree.rotation.x = -1.52 * (1 - e); p.pipe.scale.z = .72 + .28 * g; } },
       fire: { time: .5, move() {} }, reload: { time: 1.5, move() {} } },
     step(dt, t, p, st) { const f = st.fire.k, r = st.reload.k; if (st.reload.to && r > .3 && f) st.fire.k = st.fire.to = 0; if (f > 0 && last === 0 && st.fire.to) sv += 9; last = f; once(st, 'reload');

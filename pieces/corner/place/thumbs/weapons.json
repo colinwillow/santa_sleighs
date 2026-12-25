@@ -1,18 +1,18 @@
 [
- ["gatling","Candy cane gatling",4629,3],
+ ["gatling","Candy cane gatling",4923,3],
  ["ornament","Christmas ball with a pin",969,3],
  ["milk","Milk bottle grenade",1594,3],
  ["milk_sour","Milk bottle, gone off",1594,3],
- ["bauble","Bauble launcher",3571,3],
- ["toaster","The toaster",5182,3],
+ ["bauble","Bauble launcher",4665,3],
+ ["toaster","The toaster",6327,3],
  ["slice","Gingerbread slice",514,2],
  ["slice_burnt","Gingerbread slice, burnt",304,2],
  ["bomb","Present bomb",3707,3],
  ["bomb_green","Present bomb, the other paper",3707,3],
- ["snowblower","Snow blower cannon",4845,3],
+ ["snowblower","Snow blower cannon",6143,3],
  ["grapple","Light string grapple",3334,3],
  ["sack","Santa's sack",4396,3],
- ["wreath","Wreath launcher",3892,3],
+ ["wreath","Wreath launcher",4715,3],
  ["hook","Candy cane hook",3564,2],
  ["hook_green","Candy cane hook, mint",3564,2],
  ["icicle","Icicle spear",2689,3],
@@ -21,5 +21,5 @@
  ["bell","Bell hammer",3367,3],
  ["shield","Cookie tin shield",3830,3],
  ["tape","Tape gun",2275,3],
- ["crossbow","Icicle crossbow",3277,3]
+ ["crossbow","Icicle crossbow",3498,3]
 ]

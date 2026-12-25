@@ -2,7 +2,7 @@
 // The chute stands up front, engine and exhaust on the outside (-x), so his belly side stays flat.
 // Sounds needed: pull cord, petrol engine stutter and roar, auger grinding, wet slap per lump. Effects needed: stream of snow lumps from `muzzle`, snow sucked in at `mouth`, exhaust puffs at `pipe`; whoever is hit turns white.
 import * as T from 'three';
-import { C, pl, rod, post, disc, ring, ball, strap, bolts, gear, gauge, bulb, at, over, out3, in2, hump, once, c01 } from './bits.js';
+import { carrygrip, foregrip, C, pl, rod, post, disc, ring, ball, strap, bolts, gear, gauge, bulb, at, over, out3, in2, hump, once, c01 } from './bits.js';
 const red = { c: 0xc8523a, t: 'metal' }, iron = { c: 0x8d8c78, t: 'metal' }, brass = { c: C.brass, t: 'metal' }, ink = .006, X = Math.PI / 2;
 export function snowblower(P) {
   const B = P.part('body', { mat: 'metal', hp: 90 }), side = [[.22, .02], [.6, .0], [.66, .06], [.62, .3], [.5, .42], [.3, .42], [.2, .3]].map(([z, y]) => [-z, y]);
@@ -17,9 +17,9 @@ export function snowblower(P) {
   // handles
   B.box(0.05, 0.13, .42, .455, -.6, -.4, { ...iron, ink }); B.box(0.05, 0.13, .19, .23, -.6, -.4, { ...iron, ink }); B.box(0.05, 0.13, .2, .45, -.43, -.39, { ...iron, ink }); post(B, 0.09, -.56, .23, .42, .043, { c: C.wood, t: 'wood' }, 9); B.box(0.078, 0.102, .32, .38, -.52, -.46, { c: C.red, ink: .003 });
   // its own handlebar, bent forward over the engine: that is what his left hand holds. And its two wheels, which he never took off
-  B.pipe([[-.16, .24, -.34], [-.2, .42, -.3], [-.2, .57, -.08], [-.17, .6, -.04], [.38, .6, -.04]], .02, iron, 6); B.pipe([[.12, .24, -.3], [.14, .42, -.24], [.14, .58, -.05]], .02, iron, 6);
+  B.pipe([[-.16, .24, -.34], [-.2, .42, -.3], [-.2, .57, -.08], [-.17, .6, -.04], [.18, .6, -.04]], .02, iron, 6); B.pipe([[.12, .24, -.3], [.14, .42, -.24], [.14, .58, -.05]], .02, iron, 6);
   for (const s of [-1, 1]) { const W = P.part('wheel' + (s > 0), { at: [s * .2, .13, .1], parent: 'body', mat: 'metal', hp: 8 }); W.push(0, 0, 0, X); rod(W, 0, 0, -.045, .045, .13, { c: 0x34352d, t: 'cloth', gloss: 0 }, 13); rod(W, 0, 0, -.05, .05, .075, { c: 0xc8923a, t: 'metal' }, 10); rod(W, 0, 0, -.06, .06, .024, iron, 7); for (let i = 0; i < 13; i++) { const a = i / 13 * 6.283; W.seg([Math.cos(a) * .131, Math.sin(a) * .131, -.04], [Math.cos(a + .2) * .131, Math.sin(a + .2) * .131, .04], .009, undefined, 0); } W.pop(); }
-  { const g = new T.CylinderGeometry(.042, .042, .19, 9); g.rotateZ(X); g.translate(.48, .6, -.04); B.add(g, { c: C.wood, t: 'wood', hull: 1, ink: 0 }); }
+  foregrip(P, 'body', [[.2, .44, -.04], [.28, .44, -.04], [.46, .4, -.04]], [.55, .24, -.04]); carrygrip(B, [0, .66, -.16], [[-.36, .38], [.03, .38]]);
   // engine, on the outside
   const E = P.part('engine', { at: [-.16, .29, -.2], parent: 'body', mat: 'metal', hp: 30 }); E.box(-.11, .06, -.08, .05, -.13, .13, { c: 0x6a6d60, t: 'metal', ink }); for (let i = 0; i < 4; i++) E.box(-.125, .07, .055 + i * .022, .066 + i * .022, -.12, .0, { c: 0x57594e, ink: .003 }); E.box(-.1, .05, .05, .145, -.105, -.015, { c: 0x3c3f37, ink: 0 });
   E.rbox(-.12, .06, .05, .17, .01, .14, .02, { c: 0xc8923a, t: 'metal', ink: .004 }); post(E, -.03, .075, .17, .19, .026, { c: C.dark }, 8); rod(E, -.03, -.02, -.165, -.13, .075, { c: C.red, t: 'metal' }, 12); disc(E, -.03, -.02, -.166, .07, { ...pl('motor') }, 12); E.pipe([[-.11, .0, -.06], [-.155, .02, -.06], [-.155, .02, .1], [-.155, .13, .13]], .02, { c: 0x7a5a3c, t: 'metal' }, 6);
@@ -38,7 +38,7 @@ export function snowblower(P) {
   B.box(.06, .12, .455, .5, -.5, -.44, { ...iron, ink: .004 }); gauge(P, 'dial', { at: [.09, .545, -.49], rot: [.35, Math.PI, 0], r: .062, parent: 'body' }); bulb(P, 'bulb', { at: [-.02, .27, -.4], r: .03, parent: 'body' });
   // the snow it throws: six lumps, one after the other out of the chute
   for (let i = 0; i < 6; i++) { const c = P.part('snow' + i, { at: [0, .84, .4], parent: 'body', mat: 'snow', hp: 1 }); c.add(new T.IcosahedronGeometry(.085 + .02 * (i % 3), 0), { c: 0xfff6e2, e: .45, t: 'cloth', ink: 0, hull: 1 }); }
-  P.box(-.3, .3, 0, .85, -.6, .68); P.spot('grip', [0.09, .32, -.56]); P.spot('second', [.48, .6, -.04], [0, 0, -X]); P.spot('muzzle', [0, .84, .4]); P.spot('mouth', [0, .2, .6]); P.spot('pipe', [-.315, .43, -.07]); P.spot('strapA', [-.07, .25, .0]); P.spot('strapB', [-.07, .25, -.44]);
+  P.box(-.3, .3, 0, .85, -.6, .68); P.spot('grip', [0.09, .32, -.56]); P.spot('second', [.55, .24, -.04]); P.spot('carry', [0, .66, -.16]); P.spot('muzzle', [0, .84, .4]); P.spot('mouth', [0, .2, .6]); P.spot('pipe', [-.315, .43, -.07]); P.spot('strapA', [-.07, .25, .0]); P.spot('strapB', [-.07, .25, -.44]);
   let v = 0, a = 0, heat = 0;
   return { acts: {
     // folded: the scoop pushed together like a drawer, the wheels tucked in, the chute lying over it. Out: click, the scoop runs forward; click, it springs far too wide; CLACK, the chute stands up
