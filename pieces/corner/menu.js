@@ -18,6 +18,7 @@ const svg = (k, rim) => !PIC[k] ? '' : `<svg viewBox="0 0 100 100" width="100%" 
 const CSS = `#mn,#mn *{box-sizing:border-box;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#mn button{display:block;padding:0;border:0;background:none;cursor:pointer;outline:0}#mn svg{display:block;pointer-events:none}
 #mn-b{position:fixed;z-index:7;left:max(6px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 6px);width:56px;height:56px;padding:0}#mn-b:not(.gl){padding:6px!important}body.ld #mn-b{display:none}#mn button:active{transform:scale(.92)}
 #mn-s{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;gap:clamp(12px,4vw,34px);background:#0d1a16b8}#mn-s.on{display:flex}#mn-s button{width:min(24vw,104px);height:min(24vw,104px)}#mn-s button.go{width:min(36vw,156px);height:min(36vw,156px)}#mn-s.on button{animation:mn .24s cubic-bezier(.3,1.7,.5,1) backwards}#mn-s.on button:not(.go){animation-delay:.05s}@keyframes mn{from{transform:scale(.6);opacity:0}}
+#mn-s button.try{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:64px;height:64px}
 #mn button:focus-visible{outline:3px solid ${WARM};border-radius:50%}
 /* while he builds, the top left belongs to the building buttons: underneath them */
 body:has(#pl-l:not(.off)) #mn-b{top:calc(max(10px,env(safe-area-inset-top)) + 52px)}body:has(.pile) #mn-b{display:none}`;
@@ -40,8 +41,11 @@ function set(on) { if (MENU.open === on) return; const s = document.getElementBy
 function put() { const st = document.createElement('style'); st.textContent = CSS; document.head.append(st); root = document.createElement('div'); root.id = 'mn'; document.body.append(root); }
 export function menu() {
   if (root) return; put(); const b = make(root, 'mn-b', 'stop', 'menu', 0, 'gl'); b.innerHTML = inner('stop'); const s = document.createElement('div'); s.id = 'mn-s'; root.append(s); const again = make(s, '', 'again', 'again from the start', 1), on = make(s, '', 'go', 'go on', 1, 'go'), home = make(s, '', 'home', 'start page', 1);
-  todo = x => { if (x === b) set(true); else if (x === on) set(false); else if (x === again) location.reload(); else if (x === home) go(START); };
+  todo = x => { if (x === b) set(true); else if (x === on) set(false); else if (x === again) location.reload(); else if (x === home) go(START); else tests.get(x)?.(); };
   // keys: while it is open the game hears nothing. Letting go it still hears, or a key would stay down
   addEventListener('keydown', e => { if (e.code === 'Escape' && !e.repeat) { e.stopImmediatePropagation(); set(!MENU.open); } else if (MENU.open) e.stopImmediatePropagation(); }, true);
 }
+// something to try both ways: a small picture at the bottom right of the open menu. draw() = its inside for a field of 100 x 100, tap() switches it
+const tests = new Map();
+export function trial(label, draw, tap) { const s = document.getElementById('mn-s'); if (!s) return; const b = make(s, '', '', label, 0, 'try'), show = () => { b.innerHTML = `<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="47" fill="${TEAL}" stroke="${INK}" stroke-width="4.500"/>${draw({ area, line, RED, CREAM, SNOW, WARM })}</svg>`; }; show(); tests.set(b, () => { tap(); show(); }); }
 export function back() { if (root) return; put(); const b = make(root, 'mn-b', 'home', 'start page'); todo = x => { if (x === b) go(START); }; }

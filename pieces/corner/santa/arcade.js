@@ -1,0 +1,53 @@
+// THE ARCADE STYLE of his blows (Colin, Dec 25: "initial pose, tween pose with lurch forward and smear, ending at the enemy and hit pause and clank, then recoil"). Poses, not a movement: act/arcade.py draws eight a blow.
+//   START  the moment the thumb goes up, on the very next picture, and held as long as the thumb is there (a hold goes on into the wound-up one)
+//   LURCH  the thumb lifts: he shoots to whoever stands there in LURCH seconds, two poses, his back drawn out behind him (body.js uSmear)
+//   CONTACT  exactly there, stretched as far as he goes; everything stands still (STILL). From here on the next blow cuts straight in
+//   RECOIL  springs back into a stance out of which he can do anything
+// Only the pose goes in steps; where he is and what the camera sees move smoothly. How he fights before: ?melee=smooth, or santa.melee = 'smooth' in localStorage (STYLE.set).
+//   const K = arcade(H, act, X): X = what fight.js lends: { seek, heading, meet, FX, say }.  K.next(name, k, big, to) = the start pose; q.go = true: off he goes; K.step(q, dt)
+import * as T from 'three';
+import { damp, clamp, turn, RUN } from './moves.js';
+import { trial } from '../menu.js';
+const KEY = 'santa.melee', ask = typeof location !== 'undefined' && new URLSearchParams(location.search).get('melee'); let kept = null; try { kept = localStorage.getItem(KEY); } catch (e) {}
+export const STYLE = { now: /^(smooth|arcade)$/.test(ask) ? ask : kept === 'smooth' ? 'smooth' : 'arcade', set(s) { STYLE.now = s; try { localStorage.setItem(KEY, s); } catch (e) {} } };
+// act: its poses. of: the blow in fight.js whose power, force and reach it has. near: metres between the two middles, less the other's, at the contact. side: which way the other one is bent, 1 = to his left. line: the stroke, from, bulge, to (x to his left, y up, z forward, metres from where he will stand)
+export const ARC = {
+  hook:  { act: 'k_hook', of: 'hook', near: .72, side: 1, line: [[-.95, 1.35, -.1], [-.35, .15, .95], [.6, 1.1, 1.0]] },
+  left:  { act: 'k_back', of: 'hook', near: .68, side: -1, line: [[.55, 1.35, .75], [.2, .1, .8], [-1.15, 1.3, .35]] },
+  spin:  { act: 'k_spin', of: 'spin', near: .74, side: -1 },
+  belly: { act: 'k_belly', of: 'belly', near: .52, side: 0, last: true },
+  haymaker: { act: 'k_haymaker', of: 'haymaker', near: .92, side: 1, last: true, line: [[-.8, 1.7, -.2], [-.3, .5, .6], [.1, 1.05, 1.5]] } };
+// cock: so long the start pose stands at least. v: metres a second of the lurch, T: between so many seconds. free: metres when nobody is there, free0: seconds for them
+const LURCH = { cock: .032, v: 26, T: [.064, .15], free: 1.25, free0: .075, big: .6, smear: .85, stretch: .2 };
+// seconds everything stands still: a blow, the last of a string, a big one at full charge
+export const STILL = { hit: .09, last: .15, full: .18 };
+// after it: hold = the contact pose, hit / miss = until the next may begin, back = springing back, back0 = when it met nobody, end = the ready stance before he goes on as he was; push: metres a second he bounces off
+const AFTER = { hold: .035, hit: .01, miss: .07, back: .12, back0: .2, end: .06, push: 1.5, lens: .045 };
+const F = i => i / 30;
+// the pause menu's small picture: his fist, with the star = arcade, without = as before
+const fist = ({ area }, on) => (on ? area('M50 6 L58 27 L78 14 L73 36 L95 40 L76 52 L90 71 L67 67 L64 90 L49 73 L33 89 L31 66 L9 70 L24 51 L5 38 L28 36 L23 14 L42 27 Z', '#e9ae3c', 3.5) : '') + area('M30 62 L30 45 C30 37 39 36 41 41 C42 34 51 33 53 39 C55 33 63 34 64 40 C67 36 74 39 73 46 L72 60 C71 70 62 74 52 74 C40 75 31 72 30 62 Z', '#b84634', 4) + area('M34 73 h33 v11 h-33 Z', '#f1ead2', 3.5);
+export function arcade(H, A, X) {
+  const { P, B } = H, at = new T.Vector3(), a1 = new T.Vector3(), a2 = new T.Vector3(), sm = B.skin.material.uniforms.uSmear?.value, W = (yaw, p, o) => o.set(P.pos.x + Math.cos(yaw) * p[0] + Math.sin(yaw) * p[2], P.pos.y + p[1], P.pos.z - Math.sin(yaw) * p[0] + Math.cos(yaw) * p[2]), small = B.W.elf ? .6 : 1;
+  // his body for a picture: longer along the way, or squashed
+  const shape = (z, y) => { const x = 1 / Math.sqrt(z * y); B.root.scale.set(x, y, z); };
+  const show = (q, f) => { q.a.t = Math.min(q.a.len - 1e-3, F(f)); q.a.run(0); };
+  const K = {
+    // the start pose: at once
+    begin(name, b, k, big, to) { const R = ARC[name], a = A[R.act]; a.whole = true; a.go(true); const yaw = to ?? X.heading(), q = { arc: R, b, a, k, big, to, yaw, f: X.seek(yaw), v0: Math.hypot(P.vel.x, P.vel.z), rush: P.sprint || 0, t: 0, part: 'cock', go: false, hit: false, met: new Set(), free: false }; q.f && (q.yaw = Math.atan2(q.f.pos.x - P.pos.x, q.f.pos.z - P.pos.z)); show(q, 0); shape(.96, .93); return q; },
+    end(q) { shape(1, 1); B.root.scale.set(1, 1, 1); sm?.set(0, 0, 0); q.fx?.stop?.(); q.fx = null; },
+    step(q, dt) { const R = q.arc, b = q.b; q.t += dt; q.free = false;
+      if (q.part === 'cock') { if (q.f && !q.f.alive) q.f = null; if (q.to == null) { const y = X.heading(); if (Math.abs(turn(y - (q.ask ?? y))) > .3 || !q.f) q.f = X.seek(y); q.ask = y; q.yaw = q.f ? Math.atan2(q.f.pos.x - P.pos.x, q.f.pos.z - P.pos.z) : y; }
+        show(q, q.t < .05 ? 0 : Math.floor(q.t * 14) % 2 ? 0 : 1); P.blow = { yaw: q.yaw, v: Math.min(q.v0, RUN) * .55 * Math.exp(-7 * q.t) }; if (q.go && q.t >= LURCH.cock) this.leave(q); return; }
+      if (q.part === 'lurch') { const f = q.f; let left; if (f) { const x = f.pos.x - P.pos.x, z = f.pos.z - P.pos.z, l = Math.hypot(x, z); if (l > .05) q.yaw = Math.atan2(x, z); left = l - f.r - R.near * small; } else left = q.D - q.gone;
+        const T1 = q.T - q.t + dt; if (T1 <= dt * .6) { this.meet(q); return; } const v = clamp(left / Math.max(dt, T1), f ? -6 : 0, LURCH.v * 1.5); q.gone += v * dt; P.vel.x = Math.sin(q.yaw) * v; P.vel.z = Math.cos(q.yaw) * v; P.yaw = q.yaw; P.blow = { yaw: q.yaw, v }; const u = q.t / q.T; show(q, u < .55 ? 2 : 3); const s = Math.min(1, v / 14); shape(1 + LURCH.stretch * s * (1 + .4 * q.k), 1 - .07 * s); sm?.set(Math.sin(q.yaw), .0, Math.cos(q.yaw)).multiplyScalar(LURCH.smear * s * (u < .55 ? .6 : 1) * (q.big ? 1.3 : 1) * small); return; }
+      // from here on it has met, or not
+      const c = q.met.size || q.thing, hold = AFTER.hold * (R.last ? 2 : 1), back = c ? AFTER.back : AFTER.back0; q.free = q.t >= (c ? AFTER.hit : AFTER.miss) && (!R.last || q.t > hold);
+      if (q.t < hold) { show(q, q.t < .016 ? 4 : 5); shape(q.t < .016 ? 1.1 : 1.04, .98); sm?.multiplyScalar(0); P.blow = { yaw: q.yaw, v: c ? 0 : q.out }; }
+      else { const u = clamp((q.t - hold) / back, 0, 1), e = 1 - (1 - u) ** 2, s = Math.sin(Math.min(1, u * 1.6) * Math.PI) * .05; q.fx?.stop?.(); q.fx = null; show(q, 5 + 2 * Math.floor(e * 4.99) / 4); shape(1 - s, 1 + s); q.out = damp(q.out, c ? 0 : Math.min(q.v0, RUN) * .6, 14, dt); P.blow = { yaw: q.yaw, v: c ? -AFTER.push * (1 - e) : q.out }; if (u >= 1) q.done = q.t > hold + back + AFTER.end || X.moves(); else if (u > .5 && X.moves()) q.done = true; } },
+    leave(q) { const R = q.arc; q.t = 0; q.part = 'lurch'; q.gone = 0; const f = q.f = q.f && q.f.alive ? q.f : q.to == null ? X.seek(q.yaw) : q.f; let D; if (f) { D = Math.max(0, Math.hypot(f.pos.x - P.pos.x, f.pos.z - P.pos.z) - f.r - R.near * small); q.T = clamp(D / LURCH.v, ...LURCH.T); } else { D = LURCH.free + LURCH.big * q.k + Math.min(q.v0, 9) * .08; q.T = LURCH.free0 + .03 * q.k; } q.D = D; q.out = f ? 0 : Math.min(q.v0, RUN) * .6 + 1;
+      X.say(q.big || R.last ? .9 : .7, q.big || R.last ? .8 : 1.12); const FX = X.FX(); if (!FX) return; const y = q.yaw, go = Math.max(.2, D); if (R.line) { const end = o => { o.x += Math.sin(y) * go; o.z += Math.cos(y) * go; return o; }; const s = p => [p[0] * small, p[1] * small, p[2] * small]; end(W(y, s(R.line[0]), at)); end(W(y, s(R.line[2]), a1)); W(y, s(R.line[1]), a2).sub(P.pos); q.fx = FX.slash(q.big ? 'haymaker' : 'hook', at, a1, a2, 1.35 + .4 * q.k); } else if (R.act === 'k_spin') FX.spin(() => P.pos.clone().setY(P.pos.y + 1.05 * small), 1.35 * small, -1, .35); if (D > .8 || R.last) FX.dash(P.pos, at.set(Math.sin(y), 0, Math.cos(y))); },
+    meet(q) { q.part = 'met'; q.t = 0; q.hit = true; P.vel.x = P.vel.z = 0; P.yaw = q.yaw; show(q, 4); shape(1.1, .98); sm?.multiplyScalar(.45); const c = X.meet(q); q.thing = !q.met.size && c > 0; P.blow = { yaw: q.yaw, v: c ? 0 : q.out }; if (c && (q.big || q.arc.last)) H.C.punch = AFTER.lens; },
+  };
+  trial('blows: arcade or smooth', g => fist(g, STYLE.now === 'arcade'), () => STYLE.set(STYLE.now === 'arcade' ? 'smooth' : 'arcade'));
+  return K;
+}
