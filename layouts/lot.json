@@ -15,7 +15,6 @@
   ["cars/van", 14, -34.8, 182, 100],
   ["cars/pickup", 25.4, -21.8, 2, 100],
   ["cars/camper", -30, -9.2, 87, 100],
-  ["cars/icecream", -19, 4, 95, 100],
   ["cars/round_mint", 21.2, 3.9, 3, 100],
   ["cars/pickup", -27, 17, 176, 100],
   ["cars/sedan", 12, 16.8, 352, 100],
@@ -50,7 +49,7 @@
   ["street/lamp_two", -19, 4.6, 0, 100],
   ["street/lamp_two", 25, -9, 0, 100],
   ["street/lamp_two", -9.4, -22.4, 0, 100],
-  ["street/cart_tipped", 3.4, 3.2, 70, 100],
+  ["street/cart_tipped", 9.4, 3.2, 70, 100],
   ["street/cart", -4.8, 4.8, 140, 100],
   ["street/pole_town", -9.8, -35.6, 0, 100],
   ["street/pole_town", 11.2, -20.4, 0, 100]

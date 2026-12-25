@@ -22,13 +22,15 @@ export const WHO = { santa: { file: './santa2.glb', map: './santa2.webp', hat: [
 // ?santa=2, 3, old or elf
 const ASK = { 2: 'santa', 3: 'three', old: 'old', elf: 'play' }[typeof location !== 'undefined' && new URLSearchParams(location.search).getAll('santa').find(k => /^(2|3|old|elf)$/.test(k))] || 'three';
 // which bone is the head and where the beard hangs are numbers, not #defines: so everybody in the street shares the same shaders and nothing stops when the next one appears
-const SK = `uniform vec3 uBeard; uniform int uHead; uniform vec2 uHang;
+// uSmear: that way he shoots, so many metres: whatever of him looks back is drawn out behind him in strands (arcade.js); 0 = nothing
+const SK = `uniform vec3 uBeard; uniform vec3 uSmear; uniform int uHead; uniform vec2 uHang;
 #include <skinning_pars_vertex>\n`, POS = `vec3 transformed=position, objectNormal=normal;
 #include <skinbase_vertex>
 #include <skinnormal_vertex>
 #include <skinning_vertex>
 vec4 w=modelMatrix*vec4(transformed,1.); vec3 wn=normalize(mat3(modelMatrix)*objectNormal);
 w.xyz+=uBeard*smoothstep(uHang.x,uHang.y,position.y)*smoothstep(.1,.2,position.z)*dot(vec4(equal(ivec4(skinIndex+.5),ivec4(uHead))),skinWeight);
+w.xyz-=uSmear*max(0.,-dot(wn,uSmear))/(length(uSmear)+1e-4)*(.25+.75*pow(.5+.5*sin(position.y*38.+position.x*9.),2.));
 `;
 const VS = SK + `out vec3 vP,vN; out vec2 vU; out float vD; void main(){ ${POS} vP=w.xyz; vN=wn; vU=uv; vec4 q=viewMatrix*w; vD=-q.z; gl_Position=projectionMatrix*q; }`;
 const FS = COMMON + `uniform sampler2D uMap,uLit; uniform vec4 uKey; uniform float projMatY; in vec3 vP,vN; in vec2 vU; in float vD; out vec4 o;
@@ -51,7 +53,7 @@ export async function body(scene, who = ASK) {
   // the solved arms are only fetched to compare (?fix=arms, ?fix=1)
   const W = WHO[who], old = FIX.arms && W.arms ? (await new GLTFLoader().loadAsync(at(W.arms))).animations : [], pic = f => picture(at(f), { type: T.UnsignedShort5551Type }), [g, map, glow] = await Promise.all([glb(new GLTFLoader(), at(W.file)), pic(W.map), pic(W.map.replace('.webp', '_lit.webp'))]);
   // two textures for everybody: his paint, and the self-illuminated one (lit.py), which is what shows where no light falls on him
-  const uni = { ...U, uMap: { value: map }, uLit: { value: glow }, uKey: { value: new T.Vector4(0, 1, 0, 0) }, uInk: { value: W.ink }, projMatY: { value: 2 }, uBeard: { value: new T.Vector3() }, uGhost: { value: 0 }, uHead: { value: 0 }, uHang: { value: new T.Vector2(...(W.beard || [.4, .17])) } }, mk = (v, f, x) => new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: uni, vertexShader: v, fragmentShader: f, ...x });
+  const uni = { ...U, uMap: { value: map }, uLit: { value: glow }, uKey: { value: new T.Vector4(0, 1, 0, 0) }, uInk: { value: W.ink }, projMatY: { value: 2 }, uBeard: { value: new T.Vector3() }, uSmear: { value: new T.Vector3() }, uGhost: { value: 0 }, uHead: { value: 0 }, uHang: { value: new T.Vector2(...(W.beard || [.4, .17])) } }, mk = (v, f, x) => new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: uni, vertexShader: v, fragmentShader: f, ...x });
   const root = new T.Group(), model = g.scene; root.add(model); root.userData.sharp = who === ASK ? 2 : 1; scene.add(root); let skin, ink; model.traverse(o => { if (o.isSkinnedMesh) { if (o.name === 'ink') ink = o; else skin = o; } }); uni.uHead.value = skin.skeleton.bones.findIndex(b => b.name === 'mixamorig_Head'); skin.material = mk(VS, FS); skin.frustumCulled = false; skin.renderOrder = 8; skin.onBeforeRender = (r, s, c) => { uni.projMatY.value = c.projectionMatrix.elements[5]; skin.material.uniformsNeedUpdate = true; };
     ink.material = mk(HV, HF, { side: T.BackSide }); ink.renderOrder = 9; ink.frustumCulled = false;
   const ghosts = [[GV(false), GF, 6, { depthFunc: T.GreaterDepth, depthWrite: false, stencilFunc: T.AlwaysStencilFunc, stencilZPass: T.ReplaceStencilOp }], [GV(true), NF, 7, { depthFunc: T.AlwaysDepth, stencilFunc: T.EqualStencilFunc, stencilZPass: T.ZeroStencilOp }]].map(([v, f, n, x]) => { const m = new T.SkinnedMesh(ink.geometry, mk(v, f, { colorWrite: false, stencilWrite: true, stencilRef: 1, ...x })); m.bind(ink.skeleton, ink.bindMatrix); m.frustumCulled = false; m.renderOrder = n; m.visible = false; ink.parent.add(m); m.position.copy(ink.position); m.quaternion.copy(ink.quaternion); m.scale.copy(ink.scale); return m; });

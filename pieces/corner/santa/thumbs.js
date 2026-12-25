@@ -23,7 +23,7 @@ export function thumbs(el) {
       // by the touch's own clock, so that a frame that hangs never makes a hold out of a swipe
       const swipe = f && t - p.out < HOLD.wait * 1000 && Math.max(p.up, p.down) < .4;
       if (p === R && !swipe && p.up > HOLD.wait) upQ = p.up; else if (p === R && !swipe && p.down > HOLD.wait) downQ = p.down;
-      else if (f && p === L) { const l = Math.hypot(f.x, f.y); I.roll = { x: f.x / l, y: f.y / l, t }; } else if (f && p === R) { if (Math.abs(f.y) > Math.abs(f.x)) { I.yaw -= p.turned; if (f.y > 0) I.slide = true; else upQ = Math.max(.01, Math.min(p.up, HOLD.wait)); } } else if (t - p.t0 < 220 && p.far < .35) I.jump = true; free(p); } };
+      else if (f && p === L) { const l = Math.hypot(f.x, f.y); I.roll = { x: f.x / l, y: f.y / l, t }; } else if (f && p === R) { if (Math.abs(f.y) > Math.abs(f.x)) { I.yaw -= p.turned; if (f.y > 0) I.slide = true; else upQ = Math.max(.01, Math.min(p.up, HOLD.wait)); } } else if (p === R && p.up > 0 && !p.gone && Math.abs(p.y) > Math.abs(p.x)) upQ = p.up; else if (t - p.t0 < 220 && p.far < .35) I.jump = true; free(p); } };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
   let shift = 0; const dodge = () => I.roll = { x: 0, y: 0, t: performance.now() };
   const drop = () => { for (const k in key) key[k] = 0; kh.up = kh.down = 0; free(L); free(R); M.id = null; }; addEventListener('blur', drop); document.addEventListener('visibilitychange', () => { if (document.hidden) drop(); });
@@ -32,7 +32,8 @@ export function thumbs(el) {
   I.read = dt => { const K = (a, b) => key[a] || key[b] ? 1 : 0; let x = L.x + K('KeyD', 'ArrowRight') - K('KeyA', 'ArrowLeft'), y = L.y + K('KeyS', 'ArrowDown') - K('KeyW', 'ArrowUp'); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } else if (l > .02 && l < .2) { x *= .2 / l; y *= .2 / l; } else if (l <= .02) x = y = 0; I.x = x; I.y = y; I.raw = Math.hypot(x, y);
     const c = v => { const a = Math.abs(v); return a > TURN.dead ? Math.sign(v) * ((a - TURN.dead) / (1 - TURN.dead)) ** TURN.curve : 0; }; if (R.id !== null) { R.age += dt; const a = -c(R.x) * TURN.rate * dt; I.yaw += a; if (R.age < .3) R.turned += a; else R.turned = 0; } I.yaw += (K('KeyJ') - K('KeyL')) * TURN.rate * dt;
     // up and down: held once it is out past HOLD.at for HOLD.wait, and then until the thumb lifts
-    const u = -R.y, on = (p, v) => p > HOLD.wait || v > HOLD.at - (p ? HOLD.back : 0); if (R.id !== null) { R.up = !R.down && on(R.up, u) ? R.up + dt : 0; R.down = !R.up && on(R.down, R.down ? -u : -u > Math.abs(R.x) ? -u : 0) ? R.down + dt : 0; }
+    const u = -R.y, on = (p, v) => p > HOLD.wait || v > HOLD.at - (p ? HOLD.back : 0); // a swipe that comes back by itself has struck as well: nobody has to lift for it
+    if (R.id !== null) { if (R.up > 0 && R.up < HOLD.wait && u < HOLD.at - HOLD.back && u > -HOLD.at) { upQ = R.up; R.gone = true; R.pend = null; R.hist = [{ x: R.x, y: R.y, t: performance.now() }]; } else if (R.up) R.gone = false; R.up = !R.down && on(R.up, u) ? R.up + dt : 0; R.down = !R.up && on(R.down, R.down ? -u : -u > Math.abs(R.x) ? -u : 0) ? R.down + dt : 0; }
     if (R.id !== null) { if (R.up || R.down || Math.abs(R.y) > HOLD.at) R.rest = false; else if (R.far < REST.dead && !R.pend && R.age > REST.wait) R.rest = true; } I.sprint = (R.id !== null && R.rest) || (!!(key.ShiftLeft || key.ShiftRight) && performance.now() - shift > REST.wait * 1000);
     for (const [k, q] of [['KeyF', 'up'], ['KeyV', 'down']]) { if (key[k]) kh[q] += dt; else if (kh[q]) { if (q === 'up') upQ = kh.up; else if (kh.down > HOLD.wait) downQ = kh.down; kh[q] = 0; } }
     I.up = R.up || kh.up; I.down = I.up ? 0 : R.down || kh.down; I.upEnd = upQ; I.downEnd = downQ; upQ = downQ = 0; };
