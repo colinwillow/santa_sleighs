@@ -20,8 +20,10 @@ function melt(b, cell) {
 // The file, packed (pack.js) and gzipped: length of the head (4 bytes), the head as JSON, then the numbers. A bundle: n corners as x y z (millimetres / 2), normal, colour, uv, kind; ink: n strokes as two ends with width, colour, sway.
 const files = new Map(), PER = 6 + 3 + 3 + 8 + 4, INK = 12 + 4 + 3 + 2;
 // one/<set>_<thing>.bin: a single thing, for what the roads wear. boxes.json: how big everything is that has a light version, so that a town can be laid out before any of it is there
-export const single = k => baked('one/' + k.replace('/', '_')).then(() => harvest(k));
-let sizes = null; export const boxes = () => sizes ||= fetch(new URL('./light/boxes.json', import.meta.url)).then(r => r.json()).then(j => new Map(Object.entries(j).map(([k, b]) => [k, new T.Box3(new T.Vector3(...b.slice(0, 3)), new T.Vector3(...b.slice(3)))]))).catch(() => new Map());
+// the same house from outside, with or without its room: one light version
+const LIKE = { 'houses/toyshop_whole': 'houses/toyshop' };
+export const single = k => baked('one/' + (LIKE[k] || k).replace('/', '_')).then(() => harvest(k));
+let sizes = null; export const boxes = () => sizes ||= fetch(new URL('./light/boxes.json', import.meta.url)).then(r => r.json()).then(j => { for (const k in LIKE) j[k] ||= j[LIKE[k]]; return new Map(Object.entries(j).map(([k, b]) => [k, new T.Box3(new T.Vector3(...b.slice(0, 3)), new T.Vector3(...b.slice(3)))])); }).catch(() => new Map());
 export function baked(id) { if (!files.has(id)) files.set(id, read(id).catch(() => null)); return files.get(id); }
 async function read(id) {
   if (id.startsWith('my-')) return; const r = await fetch(new URL(`./light/${id}.bin`, import.meta.url)); if (!r.ok) return; const buf = unpack(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), D = new DataView(buf), n = D.getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))); let o = 4 + n;
@@ -38,7 +40,7 @@ export async function bake(keys) {
     head.push([k, [...h.box.min.toArray(), ...h.box.max.toArray()].map(x => +x.toFixed(3)), +h.size.toFixed(2), L]); }
   const j = new TextEncoder().encode(JSON.stringify(head)), z = new Uint8Array(await new Response(new Blob([pack(new Uint8Array(await new Blob([new Uint32Array([j.length]), j, ...parts]).arrayBuffer()))]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); let s = ''; for (let i = 0; i < z.length; i += 8192) s += String.fromCharCode(...z.subarray(i, i + 8192)); return btoa(s);
 }
-export function harvest(k) { if (!done.has(k)) done.set(k, take(k).catch(e => { done.delete(k); throw e; })); return done.get(k); }
+export function harvest(k) { k = LIKE[k] || k; if (!done.has(k)) done.set(k, take(k).catch(e => { done.delete(k); throw e; })); return done.get(k); }
 async function take(k) {
   const f = await farId(k), own = f && (await loadSet(k.split('/')[0])).items.find(i => i.id === k.split('/')[1])?.opt, A = await make(f && !k.startsWith('cars/') ? f : k, null, { ...own, ...(f ? { far: 1 } : {}), loose: true }), by = new Map(), ink = { mat: null, a: [], b: [], c: [], s: [] }, box = new T.Box3(); A.root.updateMatrixWorld(true); inv.copy(A.root.matrixWorld).invert();
   A.root.traverse(m => { const g = m.geometry; if (!m.isMesh || m.userData.packed) return; for (let q = m; q; q = q.parent) if (!q.visible) return; rel.multiplyMatrices(inv, m.matrixWorld);
