@@ -19,7 +19,7 @@ export const TOUGH = {
   snake: { gun: 3, hp: 6, belly: 3, push: .5, weak: ['plug', .24, .6] },
   tree: { gun: 5, hp: 14, belly: 6, push: .35, weak: ['star', .3, .4] },
   puffer: { gun: 8, hp: 18, belly: 5, push: .35, weak: ['box', .45, 1], own: 1 },
-  nutcracker: { gun: 8, hp: 18, belly: 5, push: .3, weak: ['jaw', .13, .2] },
+  nutcracker: { gun: 12, hp: 18, belly: 5, push: .3, weak: ['jaw', .13, .12, 2] },
   snowman: { gun: 13, hp: 34, belly: 6, push: .13, weak: ['key', .5, .2] },
 };
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -37,7 +37,7 @@ export const KINDS = {
 };
 // o (night.js): id, spots, opt for the model, hold: it stays a thing until foe.thing is false; foe.call: it wakes however far he is; once: no new one afterwards; leap: [x, z] where it jumps to from where it hangs, fell: told when it is dead
 export async function hunt(S, r, cam, H, q, o = {}) {
-  const id = o.id || (/^[a-z]/.test(q.get('hunt')) ? q.get('hunt') : 'present'), kind = KINDS[id.split('_')[0]] ? id.split('_')[0] : 'present', K = { ...KINDS[kind], ...TOUGH[kind] }, A = await make('monsters/' + id, null, o.opt), b = A.beast, P = H.P, z = A.root.scale.x, armed = q.has('arm'), R = Math.random, spots = (o.spots || K.at).slice(); let spot = 0;
+  const id = o.id || (/^[a-z]/.test(q.get('hunt')) ? q.get('hunt') : 'present'), kind = KINDS[id.split('_')[0]] ? id.split('_')[0] : 'present', K = { ...KINDS[kind], ...TOUGH[kind] }, A = (kind === 'snowman' && S.sleeper) || await make('monsters/' + id, null, o.opt), b = A.beast, P = H.P, z = A.root.scale.x, armed = q.has('arm'), R = Math.random, spots = (o.spots || K.at).slice(); let spot = 0;
   // the snowman takes the place of the one everybody knows
   if (K.man && S.man) { const m = S.man, i = S.solids.findIndex(s => s.n === 'snowman'); if (i >= 0) S.solids.splice(i, 1); m.visible = false; spots[0] = [m.position.x, m.position.z, m.rotation.y]; }
   // a page may have its own place for it (the snow plough: in the middle of the road)
@@ -87,7 +87,7 @@ export async function hunt(S, r, cam, H, q, o = {}) {
   const W = K.weak, wp = V(), wq = V(), wc = V(); let wn = 0, wt = 9, wk = 0, fan = null, ws = null;
   const weakAt = () => { const g = A.parts[W[0]]; g.updateWorldMatrix(true, false); return wp.copy(A.info?.[W[0]]?.c || wc.set(0, 0, 0)).applyMatrix4(g.matrixWorld); };
   const open = () => K.open && b.state === 'attack' && b.t > K.open[0] && b.t < K.open[1];
-  const finds = (power, point, dir) => { if (!W || wt < 1.1 || b.state === 'asleep') return false; if (open()) return true; if (!W[0] || !point || !dir) return false; weakAt(); wq.copy(dir).normalize(); const l = wc.subVectors(wp, point).dot(wq); return l < foe.r && wc.addScaledVector(wq, -l).length() < (W[1] + (power > 1.5 ? .3 : .06)) * z; };
+  const finds = (power, point, dir) => { if (!W || wt < (W[3] || 1.1) || b.state === 'asleep') return false; if (open()) return true; if (!W[0] || !point || !dir) return false; weakAt(); wq.copy(dir).normalize(); const l = wc.subVectors(wp, point).dot(wq); return l < foe.r && wc.addScaledVector(wq, -l).length() < (W[1] + (power > 1.5 ? .3 : .06)) * z; };
   function hit(power = 1, point, dir, sure) { if (!foe.alive || foe.thing || (K.tough && b.state === 'wake')) return false; if (dir) d.copy(dir).setY(0); else d.subVectors(pos, P.pos).setY(0); d.normalize(); const quick = power <= 1.5 && hurtT < .3; let sore = false; if (sure || finds(power, point, dir)) { wn += quick ? 1 : 6; wk = Math.max(wk, .5); if (wn >= 6) { sore = true; wn = 0; wt = 0; wk = 1.4; } } if (quick) { power *= hurtT * (K.hp - 1) / K.gun; kick.addScaledVector(d, K.push); } if (sore) power = Math.max(2, power, W[2] * K.hp + .01); hp -= power; if (b.state === 'asleep' || b.state === 'wake') { if (b.state === 'wake') b.up(); laid = true; bake(false); } kick.addScaledVector(d, (K.tough ? .8 : 3.2) * Math.min(2, power)).clampLength(0, 5); const deep = sore || (power >= .8 ? flinch > .5 : flinch > 1.6); if (deep) rest = .35 + R() * .3;
     if (hp <= 0) { foe.alive = false; b.setState('dead'); const i = S.solids.indexOf(body); if (i >= 0) S.solids.splice(i, 1); seen = 0; if (fan) fan.alive = false; o.fell?.(foe); } else if (deep && (sore || !(K.tough && b.state === 'attack'))) { b.setState('hit'); flinch = 0; } if (power >= .8 || hurtT > .3 || R() < .3) { at.copy(point || d2.copy(pos).addScaledVector(d, -foe.r).setY(pos.y + foe.h * .5)); tear(at, d, sore ? 20 : power >= .8 ? 9 : 2); } if (power < .8) sv -= .9; else { halt = hp <= 0 ? .13 : .075; sv -= 5; sq -= .14; } hurtT = 0; return true; }
   // its blow meets Santa: he is thrown back, tumbling
