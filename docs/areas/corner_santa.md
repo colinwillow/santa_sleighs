@@ -203,3 +203,11 @@ Three moves for `act.js`, for Santa and the elf (`act/three`, `act/elf`); not ye
 - From hanging to climbing without a jump: haul him until `P.pos` = that place, `ACTS.climb_over.under` = [.76 m out from the edge, .87 m down] away from it (elf: `.elf`); then in one frame `P.pos` = where he will stand, `hang.stop(true)`, `climb.go(true)`. Measured over that frame: his hips move 6 cm, his right hand 12 cm.
 - The elf also has `belt` now (a bottle from his side; before, `?santa=elf` asked for a file that wasn't there).
 Rebuild: `python3 -B act/grapple.py <glb with rest or calm, swig> <folder>`.
+
+## The melee (`santa/fight.js`, Dec 25, docs/PLAY.md)
+All numbers in tables at the top: `BLOWS`, `STRING`, `MEL`, `STOP`, `CHARGE`, `RISE`, `SLIDE`. `window.FIGHT.info()` says what he is doing. `?fight=0` without it.
+- Up, short: the next blow of the string (fists: hook, left, belly bump; cane: sweep, other side, smash; bell: smash), a blow every .4 s, goes on if the last hit was less than 1.05 s ago. Up, held: he winds up and walks slowly, trembles faster the fuller it is (full after 1 s); let go = haymaker / smash. Down, held: crouch, let go = up with 7 to 27 m/s, fist first, whoever stands beside him comes along. The slide knocks over what it meets, each one once.
+- Direction: the way he runs, else the way he faces; then towards whoever is there (3.5 m, .9 / 1.05 rad), lunges so that he arrives when the blow does and stops against them.
+- Monsters: `foe.hit(power, at, dir, { kind, force, up, stun, big })` (`assets/hit.js`). Things: `S.shove` and the weapons' `F.blow`. The world stands nearly still for .06 s (big: .10 to .14) at most .18 s per second: `H.F.time(dt)` in street.html.
+- `P.blow = { yaw, v }` (moves.js) = something takes him along; `P.slow` = so much of his walking is left. `a.whole = true` (act.js) = his legs play the blow too.
+- Clips: `hook` (Right_Hook), `left` (Standing_Melee_Punch), `haymaker` (Mutant_Punch) through clips.py + act/bake.py; `belly`, `wound`, `crouch`, `rise` by hand in `act/blows.py`; all for Santa 3 and the elf. The two older Santas have none.
