@@ -7,9 +7,10 @@ import { hydrant, mailbox, newsbox, meter } from './post.js';
 import { pump, horse, bike, trees, ticket } from './more.js';
 import { headlines, suitcase, stop, organ, kettle, light } from './five.js';
 import { eave, cart, donate, grate, scope, stack, winder, flap } from './play.js';
+import { sounds, voiced } from './sound.js';
 const like = (a, id, name, opt) => ({ ...a, id, name, opt });
 export default {
-  title: 'Street', plates: 'plates.webp',
+  title: 'Street', plates: 'plates.webp', sounds,
   items: [
     dumpster, like(dumpster, 'dumpster_shut', 'Dumpster, shut', { shut: 1, tidy: 1 }), like(dumpster, 'dumpster_green', 'Dumpster, green', { c: 0x6f9a86 }), like(dumpster, 'dumpster_far', 'Dumpster, for far away', { far: 1 }),
     bin, like(bin, 'bin_open', 'Bin without belt', { chain: false, bent: 2 }), like(bin, 'bin_tipped', 'Bin, tipped over', { tipped: 1 }), like(bin, 'bin_far', 'Bin, for far away', { far: 1 }),
@@ -36,5 +37,5 @@ export default {
     donate, like(donate, 'clothes_box_far', 'Clothing box, for far away', { far: 1 }), grate, like(grate, 'grate_far', 'Sewer grate, for far away', { far: 1 }),
     scope, like(scope, 'telescope_far', 'Telescope, for far away', { far: 1 }), stack, like(stack, 'tree_stack_far', 'Stack of trees, for far away', { far: 1 }),
     winder, like(winder, 'meter_windup_far', 'Wind-up meter, for far away', { far: 1 }), flap, like(flap, 'cat_flap_far', 'Fence with a small door, for far away', { far: 1 }),
-  ],
+  ].map(voiced),
 };
