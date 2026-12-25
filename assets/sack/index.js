@@ -15,7 +15,7 @@ addSounds('sack', { one: { sk_cloth: ['fi_cloth_1', 'fi_cloth_2'], sk_bag: ['st_
 // over the shoulder, in the axes of his upper back: where the fist holds the neck in front of his shoulder, where the elbow goes, which way the neck runs from the fist to the sack, how the hand stands
 const FIST = V(-.19, .16, .30), ELBOW = V(-.55, -.8, .35), NECK = V(.02, .35, -1), HAND = V(.25, 1, .15), OVER = V(-.13, .52, -.12), GROOVE = { 4: [-.185, .5], 5: [-.17, .4], 6: [-.13, .35], 7: [-.07, .3], 8: [-.03, .25], 9: [-.01, .2], 10: [0, .15] };
 // dragged, in his own axes from the ground up: the arm hangs back
-const PULL = V(-.42, .66, -.56), PELBOW = V(-.8, -.1, -.55);
+const PULL = V(-.40, .60, -.60), PELBOW = V(-.8, -.1, -.55);
 // how much of his turning and of his starting and stopping the sack simply goes along with; how fast he still is while he drags (full, empty)
 const CARRY = [.86, .6], SLOW = [.40, .8];
 // the swing: [seconds, second of the clip]. TAKE = the moment before, in which he turns to it and takes the neck
@@ -75,7 +75,7 @@ export async function sack(S, H, o = {}) {
   // the neck in his fist: y runs out of the front of the fist, z is its upper side, turned back up slowly
   function frame(r) { a.copy(up); if (Math.abs(y.y) > .85) own(V(0, 0, -1), a); a.addScaledVector(y, -a.dot(y)).normalize(); z.addScaledVector(y, -z.dot(y)); if (z.lengthSq() < 1e-4) z.copy(a); z.normalize().lerp(a, r).addScaledVector(y, -z.dot(y)).normalize(); x.crossVectors(y, z); const g = grip.m; g[0] = x.x; g[1] = x.y; g[2] = x.z; g[3] = y.x; g[4] = y.y; g[5] = y.z; g[6] = z.x; g[7] = z.y; g[8] = z.z;
     if (state === 'back' || (state === 'swing' && t > .86)) { const w = state === 'back' ? 1 : sm(t, .86, 1.15); a.set(1, 0, 0).transformDirection(back.matrixWorld); b.setFromMatrixPosition(back.matrixWorld); const at = {}; for (const j in GROOVE) at[j] = [GROOVE[j][0], GROOVE[j][1] * w]; C.saddle = { x: b.x, y: b.y, z: b.z, sx: a.x, sy: a.y, sz: a.z, fx: Math.sin(P.yaw), fz: Math.cos(P.yaw), behind: w > .2 ? -.30 : undefined, at }; } else C.saddle = null; }
-  function step(m, dt) { C.grip = held ? grip : null; const run = Math.min(1, Math.hypot(P.vel.x, P.vel.z) / 5) * +P.grounded, dy = turn(P.yaw - yaw); let turnBy = 0, ax = 0, az = 0, i = 0; C.grav = 1; C.sag = 1.5; C.ice = .5;
+  function step(m, dt) { C.grip = held ? grip : null; const run = Math.min(1, Math.hypot(P.vel.x, P.vel.z) / 5) * +P.grounded, dy = turn(P.yaw - yaw); let turnBy = 0, ax = 0, az = 0, i = 0; C.grav = 1; C.sag = 1.5; C.ice = .5; C.haul = 0; if (state === 'drag') { C.haul = 3 + 2.5 * C.fill; C.sag = 2.6; C.grav = 2.2 + 1.6 * C.fill; }
     if (state === 'back') { turnBy = dy * CARRY[0]; ax = (P.vel.x - vx) * CARRY[1]; az = (P.vel.z - vz) * CARRY[1];
       // every step he takes throws it up a little and lets it slap down: long and heavy below, not a ball
       const h = Math.sin(P.phase * Math.PI * 4 - .9); C.grav = 1 + run * (.7 + 2.1 * h); C.sag = 1.5 + run * 2; }
