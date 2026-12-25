@@ -1,0 +1,10 @@
+// One round button for the sack. The picture on it is what comes next: drag it, set it down, swing it onto his back. No words.
+import { button } from '../cars/fly/button.js';
+const BAG = (t, x = '') => `<g class="${t}" stroke="#15180f" stroke-width="2.4">${x}</g>`, S = '#bd9760', R = '#a43d2d', G = '#cdc3a6', Y = '#e9c55a';
+const sack = '<path d="M-7 -20 L-10 -29 L0 -26 L10 -29 L7 -20 Q22 -8 23 8 Q22 22 0 22 Q-22 22 -23 8 Q-22 -8 -7 -20 Z" fill="' + S + '"/><path d="M-8 -20 L8 -20" stroke-width="4"/><path d="M4 2 L15 0 L16 11 L5 13 Z" fill="' + R + '"/>';
+const SVG = `<svg viewBox="0 0 100 100" width="100%" height="100%" fill="none" stroke-linejoin="round" stroke-linecap="round"><circle cx="50" cy="50" r="46" fill="#1d2a24" stroke="#15180f" stroke-width="5"/><circle cx="50" cy="50" r="42" stroke="${G}" stroke-width="3.2"/>
+${BAG('drag', `<g transform="translate(40 58) rotate(62) scale(.86)">${sack}</g><path d="M16 80 L72 80 M24 86 L58 86" stroke="${G}" stroke-width="3"/><path d="M68 30 L86 40 L70 50 L70 44 L62 44 L62 36 L69 36 Z" fill="${Y}"/>`)}
+${BAG('down', `<g transform="translate(50 57)">${sack}</g><path d="M22 81 L78 81" stroke="${G}" stroke-width="3.4"/><path d="M77 24 L77 40 L84 40 L73 54 L62 40 L69 40 L69 24 Z" fill="${Y}" transform="translate(5 4)"/>`)}
+${BAG('back', `<g transform="translate(62 46) rotate(-14) scale(.9)">${sack}</g><path d="M22 74 Q14 40 34 22" stroke="${Y}" stroke-width="6"/><path d="M26 18 L44 14 L39 32 Z" fill="${Y}"/>`)}
+${BAG('hit', `<path d="M20 62 A32 26 0 1 0 50 24" stroke="${Y}" stroke-width="6"/><g transform="translate(66 34) rotate(70) scale(.72)">${sack}</g><path d="M12 60 L30 58 L20 76 Z" fill="${Y}"/>`)}</svg>`;
+export function sackButton(press) { const show = button(press, SVG, 0, 78), all = [...document.querySelectorAll('svg')].pop(), g = ['drag', 'down', 'back', 'hit'].map(n => all.querySelector('.' + n)); return next => { show(next ? 1 : 0); if (next) g.forEach(e => { e.style.display = e.classList.contains(next) ? '' : 'none'; }); }; }
