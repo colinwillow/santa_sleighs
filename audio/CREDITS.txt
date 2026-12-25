@@ -257,3 +257,9 @@ HANDS (audio/ha_*.mp3, played by assets/home/hands.js), recorded CC0:
 SANTA'S FISTS (audio/sa_fist_*, sa_fistbig, sa_swing_*, sa_thump) -- recorded, all CC0, taken over from Cyanide's mk_body_1..4, mk_fin_1, swing_1..5, slm_thump_1
 - the blows and the thump: "37 hits/punches" (independent.nu, CC0): https://opengameart.org/content/37-hitspunches ; "Punch" by qubodup (CC0): https://opengameart.org/content/punch
 - the swing: "Swishes sound pack" (CC0), pitched down: https://opengameart.org/content/swishes-sound-pack ; "Air whoosh" (CC0): https://opengameart.org/content/air-whoosh
+
+BANGS FOR THE FIGHT (Dec 25) -- recorded, all CC0, taken over from Cyanide (colinwillow/jax audio/, where every layer is listed)
+- mg_b_loop, mg_b_tail (the candy cane Gatling): real AK-47 bursts from "The Free Firearm Sound Library": https://opengameart.org/content/the-free-firearm-sound-library ; "Dull explosion" as the thump under each shot: https://opengameart.org/content/dull-explosion
+- launch_1..3 (bauble and wreath launchers), xboom_1..4 (the bauble bursts): "Rocket launch", "Missile sound", "Explosion", "Chunky Explosion", "Various sound effects", "Dull explosion": https://opengameart.org/content/rocket-launch , /missile-sound , /explosion-0 , /chunky-explosion , /various-sound-effects-0
+- mk_metal_1..4 (cars and dumpsters that are hit), slm_crack_1..4, slm_debris_1..3 (poles, monsters falling to pieces): "37 hits/punches" (independent.nu), "Punch" (qubodup), "75 CC0 breaking / falling / hit sfx", "80 CC0 RPG SFX" and "100 CC0 metal and wood SFX" (rubberduck), Kenney "Impact Sounds"
+- bh_stone, bh_metal, bh_wood, bh_dirt (where a shot lands): "75 CC0 breaking / falling / hit sfx", "100 CC0 SFX" (rubberduck), "Metal impact sounds", sword clashes (StarNinjas)

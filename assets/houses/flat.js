@@ -1,6 +1,7 @@
 // The shabby house with the staircase outside, and its downstairs flat: one narrow hallway he can walk into (stairs_whole). Paper, phone, clock, lamp, pictures and the cellar door come from the living room's kit (assets/home); only the boots, the floor and what is on the plate are from here.
 // At the far end is the cellar door with light under it. It knocks, unbolts itself and opens, and something down there pushes a thing out along the floor for him: cookies, milk, a present. When he comes close, or has looked long enough, the door is shut again. The second and third time it waits until he looks away.
 // The cookies can be eaten (a tap each). Who has eaten and opened his present gets to know it: thief.js.
+import { burst } from '../burst.js';
 import * as T from 'three';
 import { stairhouse } from './stairs.js';
 import { section } from './repairs.js';
@@ -73,8 +74,8 @@ export function flat(P, o = {}) {
     const base = A.see; let last = false; A.see = (cam, who, rest) => { if (!last) A.room(true); const here = base(cam, who, rest); last = here; if (!here) A.room(!!shown); for (const n of sides) { const s = sink[n], L = with_[n].filter(k => /^w_/.test(k)).map(K); s.off = here && !L[0].visible; if (!here) s.k = 0; for (const g of L) { if (s.off && s.k < 1) g.visible = true; g.scale.y = Math.max(.02, 1 - s.k); } } const off = n => sink[n].off; for (const [n, a, b] of [['front', 'left', 'right'], ['back', 'right', 'left'], ['left', 'back', 'front'], ['right', 'front', 'back']]) { A.parts['cut_' + n].visible = off(n); A.parts['cut_' + n + '_a'].visible = off(n) && !off(a); A.parts['cut_' + n + '_b'].visible = off(n) && !off(b); } return here; };
     TH.ready(A, { mid: xm, hole: new T.Vector3(DX, FY + .62, z0 - .06), stuck: new T.Vector3(DX + .56, FY + 1.02, z0 + .12), door: k => { if (A.state['cellar.open'].to !== k) { A.act('cellar.open', k); if (k) N?.go('lever', .35, .8); } }, rattle: () => A.act('cellar.knock'), sound: (n, v, r) => N?.go(n, v, r) });
     N = noises(); const box = bounds(A, A.parts.door).expandByScalar(.2), hit = new T.Vector3(), item = (act, g, wag, grow) => ({ act, g, wag, grow });
-    touch(A, { here: () => !!A.inside, tapped: () => N.open(), sound(act) { if (act === 'cellar.knock') { if (!TH.bang()) N.go('thud', .4, .8); } else if (act === 'open') N.go('thud', .16, 1.5); },
+    touch(A, { here: () => !!A.inside, tapped: H => { who = H; N.open(); }, sound(act) { if (act === 'cellar.knock') { if (!TH.bang()) N.go('thud', .4, .8); } else if (act === 'open') N.go('thud', .16, 1.5); },
       out(ray, me) { if (!ray) { A.act(OUT[nth++ % OUT.length]); return true; } if (Math.hypot(Math.max(box.min.x - me.x, me.x - box.max.x, 0), Math.max(box.min.z - me.z, me.z - box.max.z, 0)) > 1.6 || !ray.intersectBox(box, hit)) return false; A.act('open'); return true; },
-      list: [item('phone.answer', K('phone'), [A.kids.phone.parts.ear, 'y', .12]), item('cellar.knock', K('cellar')), item('window.open', K('window')), item('ship.bump', K('ship')), item('town.bump', K('town')), { ...item('gift.open', K('gift')), moves: true }, { ...item('eat', A.parts.cookies, null, .14), moves: true }, item('open', A.parts.door)].filter(l => A.acts[l.act]) }); { const f = A.touch; A.touch = (H, ray) => { who = H; return f(H, ray); }; }
+      list: [item('phone.answer', K('phone'), [A.kids.phone.parts.ear, 'y', .12]), item('cellar.knock', K('cellar')), item('window.open', K('window')), item('ship.bump', K('ship')), item('town.bump', K('town')), { ...item('gift.open', K('gift')), moves: true }, { ...item('eat', A.parts.cookies, null, .14), moves: true }, { ...item('open', A.parts.door), icon: 'door', can: () => !A.burst }].filter(l => A.acts[l.act]) }); burst(A);
   } };
 }

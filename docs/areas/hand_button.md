@@ -19,6 +19,6 @@ A short tap on the button goes to the next thing in reach.
 | placed things: gate, telescope, organ, gift from the drain | `pokes()` in assets/use.js is ready; the taps are in pieces/corner/place/index.js and town.js | PLACING | |
 | the house one can go into: chimney, front door, fireplace | assets/home/inside.js | HOME | yes |
 | living room, tree, cookies, milk, fridge, opening | assets/home | HOME | yes |
-| garage | assets/clockin | HOME | |
+| garage (the punch card; the levers stay a tap) | assets/clockin | HOME | yes |
 
 Not moved on purpose: the belly throw in assets/monsters/hunt.js (a blow; it goes out with the melee stick), the big key in shop.js (he holds it with the stick).

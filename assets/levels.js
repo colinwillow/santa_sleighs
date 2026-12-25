@@ -3,6 +3,8 @@
 export const GAIN = {
   // hits
   br_wood_1: 1.91, br_wood_3: .72, br_glass_1: .88, br_glass_3: 1.15, bh_wood_1: 1.45, deb_tok_3: 1.35, metal_clang_01: .31, metal_clang_02: .28, imp_metal_hit_01: 1.3, imp_metal_hit_02: .85, imp_wood_hit_02: .81,
+  // bangs: louder than the small hits on purpose, but even among themselves
+  slm_crack_1: .75, slm_crack_2: .9, slm_crack_3: .68, slm_crack_4: .67, bh_metal_4: .5, bh_metal_5: .5, bh_stone_5: .65, bh_dirt_3: .5, xboom_1: .75, xboom_4: .75,
   // monsters
   ms_block: .52, ms_boxsnap: .68, ms_jaw: .72, ms_spade: .62, ms_spadehit: .67, ms_trap: .62, ms_collapse: .73, ms_sockburst: .76, ms_ice_2: .7, ms_clink_3: 1.32, ms_pop_2: .78, ms_twigs_1: .57, ms_patter_2: .84,
   // machines, doors, bells

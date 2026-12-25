@@ -15,7 +15,7 @@ export function touch(A, o) {
   const old = A.tap; A.tap = () => o.here() ? false : o.out ? o.out(null, me) : old();
   // the hand button (assets/use.js): the spot of its box that is nearest to him
   for (const l of L) { const at = new T.Vector3(); use({ of: A, r: REACH - .1, up: 2.4, icon: l.icon || 'hand', edge: () => l.g, when: () => !!o.here() && (!l.can || !!l.can()), at: H => { if (l.moves) l.b.copy(bounds(A, l.g)); at.copy(H.P.pos).applyMatrix4(inv.copy(A.root.matrixWorld).invert()); at.set(Math.max(l.b.min.x, Math.min(l.b.max.x, at.x)), (l.b.min.y + l.b.max.y) / 2, Math.max(l.b.min.z, Math.min(l.b.max.z, at.z))); return at.applyMatrix4(A.root.matrixWorld); },
-    go: H => { const who = H.P; o.tapped?.(); v.copy(who.pos).applyMatrix4(inv.copy(A.root.matrixWorld).invert()); const c = l.b.getCenter(new T.Vector3()); P = who; turn = Math.atan2(c.x - v.x, c.z - v.z) + A.root.rotation.y; A.act(l.act); l.t = 0; o.sound?.(l.act, !!A.state[l.act].to); } }); }
+    go: H => { const who = H.P; o.tapped?.(H); v.copy(who.pos).applyMatrix4(inv.copy(A.root.matrixWorld).invert()); const c = l.b.getCenter(new T.Vector3()); P = who; turn = Math.atan2(c.x - v.x, c.z - v.z) + A.root.rotation.y; A.act(l.act); l.t = 0; o.sound?.(l.act, !!A.state[l.act].to); } }); }
   const meet = A.meet, step = A.step; A.meet = (who, cam) => { meet?.(who, cam); if (who) me.copy(who).applyMatrix4(inv.copy(A.root.matrixWorld).invert()); else me.set(99, 0, 99); };
   A.step = function (dt, t) {
     for (const l of L) if (l.off) { l.wag[0].rotation[l.wag[1]] -= l.off; l.off = 0; }

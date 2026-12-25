@@ -1,7 +1,7 @@
 // The machine as it really is: worn household things of the seventies, held together with tape, wire and the wrong knobs. The same parts in the same places as the grey run; move.js moves them.
 import { T, INK, rnd, cyl, lathe, ball, torus, rod, rrect, slab, shape, patch, arc } from '../home/lib.js';
 import { ROOM as R, GUT, LEVERS, NA, RAIL } from './plan.js';
-import { NH, PIV } from './move.js';
+import { NH, PIV, FOOT } from './move.js';
 const TIN = 0x9aa197, TIND = 0x5f665d, CREAM = 0xcdbf98, ORANGE = 0xc4692c, TEAL = 0x4f8478, RED = 0xb23a2a, WOOD = 0x7d5533, WOODD = 0x543920, BRASS = 0xc09240, TAPE = 0xa9aaa0, BLACK = 0x2b2c26, RUST = 0x8a5232, SKIN = 0xf0bc3e, HP = Math.PI / 2, TAU = Math.PI * 2;
 const metal = (c = TIN, o = {}) => ({ c, t: 'metal', gloss: .6, ...o }), paint = (c, o = {}) => ({ c, t: 'paint', ...o }), wood = (c = WOOD, o = {}) => ({ c, t: 'wood', ...o });
 // a strip of tape round a pipe or over an edge, a little crooked; wire wound round something; a screw head
@@ -68,7 +68,7 @@ export function things(P) {
   // ---- 6 a hairdresser's hood for his boots
   for (const n of ['hood_a', 'hood_b']) part(n, [0, 0, 0], B => { rod(B, [[0, 0, 0], [0, -1, 0]], .020, { ...metal(TIN), seg: 7 }); ball(B, 0, 0, 0, .034, metal(TIND), 8); });
   part('hood', [0, .5, 1], B => { lathe(B, [[.215, -.10], [.222, -.085], [.215, .0], [.18, .085], [.11, .14], [.05, .158], [0, .16]], { c: TEAL, t: 'paint', gloss: 1 }, 18); lathe(B, [[0, .14], [.10, .122], [.17, .07], [.204, -.01], [.213, -.10]], { c: 0xd6823a, e: .35 }, 14); torus(B, 0, -.092, 0, .22, .010, metal(0xc7c6b2, { rx: HP, gloss: 1 }), 20); for (let i = 0; i < 7; i++) { const a = -1.1 + i * .37; B.push(Math.sin(a) * .206, .03, Math.cos(a) * .206, a, -.35); B.box(-.012, .012, -.03, .03, -.002, .003, { c: 0x22261f, ink: 0 }); B.pop(); } cyl(B, .0, .15, 0, .045, .05, { ...metal(TIN), seg: 10, ink: .006 }); knob(B.push(-.09, .11, .13, -.6, -.5), 0, 0, 0, .024, 0xb08a4c); B.pop(); strip(B.push(.10, .075, .165, .55, -.5), 0, 0, .01, .13, .045, .2); B.pop(); }, { s: 1.42 });
-  part('hood_foot', [-1.02, 0, .75], B => { cyl(B, 0, .035, 0, .15, .03, { ...metal(TIND), seg: 14, ink: .007 }); cyl(B, 0, .06, 0, .035, .07, { ...metal(TIN), seg: 8, ink: .005 }); }, { s: 1.2 });
+  part('hood_foot', [FOOT[0], 0, FOOT[1]], B => { cyl(B, 0, .035, 0, .15, .03, { ...metal(TIND), seg: 14, ink: .007 }); cyl(B, 0, .06, 0, .035, .07, { ...metal(TIN), seg: 8, ink: .005 }); }, { s: 1.2 });
   // ---- 7 the washing machine that pumps milk, the toaster on it, taps, a tray with two bottles
   part('pump', [1.08, 0, .78], B => {
     B.rbox(-.25, .25, .05, .55, -.25, .25, .018, { c: CREAM, t: 'paint', ink: .010, hull: 1 }); for (const x of [-.2, .2]) for (const z of [-.2, .2]) cyl(B, x, .01, z, .022, .05, { c: BLACK, seg: 7, ink: 0 }); B.box(-.235, .235, .455, .53, .25, .257, metal(0x8fa098, { ink: .006 })); knob(B, -.18, .493, .255, .026, BLACK); cyl(B, -.09, .493, .255, .026, .028, { rx: HP, ...wood(0xb58b52), seg: 10, ink: .005, hull: 0 }); for (let i = 0; i < 4; i++) B.box(.0 + i * .055, .035 + i * .055, .482, .505, .256, .263, { c: i === 1 ? RED : 0xe4dcc0, ink: .004 });
