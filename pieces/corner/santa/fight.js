@@ -10,7 +10,7 @@ import * as T from 'three';
 import { act } from './act/act.js';
 import { damp, clamp, turn, RUN } from './moves.js';
 import { hatThrow } from './hatthrow.js';
-import { arcade, ARC, STYLE, STILL } from './arcade.js';
+import { arcade, ARC, STYLE, STILL, HEAVY } from './arcade.js';
 import { HOLD } from './thumbs.js';
 import { addSounds, say } from '../../../assets/sound.js';
 // from, hit, next, exit, pace: seconds in the clip: where it starts, meets, may be followed by the next one, lets go of his legs; so much quicker than recorded. step: metres he goes along when nobody is there.
@@ -85,7 +85,9 @@ addSounds('santa_fists', { one: { sa_fist: n('sa_fist', 4), sa_fistbig: 'sa_fist
 export async function fight(S, H) {
   const { P, I, C, M, B } = H, A = {}, at = V(), d = V(), want = new Set(['spin_', ...Object.values(BLOWS).map(b => b.act + (b.other ? '_' : '')), ...Object.values(ARC).map(b => b.act)]); await Promise.all([...want, 'w_fist', 'w_cane', 'w_gun', 'hang', 'crouch', 'rise', 'wound', 'slam', 'slamC', 'fly', 'butt', 'hurt_f', 'hurt_b', 'hurt_l', 'hurt_r', 'hurt_gut'].map(async k => { A[k] = await act(M, k.replace(/_$/, ''), k.endsWith('_')); }));
   let now = null, link = 0, since = 9, asked = 0, more = 0, wind = null, windK = 0, low = null, rise = null, slam = null, go = null, airN = 0, chute = null, kept = false, sore = null, bitten = S.bite, stop = 0, sinceStop = 9, spent = 0, shake = 0, dt0 = 0; const slid = new Set(), pushed = V(); let sliding = false;
-  const hands = () => { const X = window.ARM; if (!X || X.put || X.G?.gone) return 'fist'; const mine = !!STRING[X.id]; if (X.blows === mine) X.blows = !mine; return mine ? X.id : X.gun ? 'gun' : X.id === 'star' || X.id === 'milk' ? null : 'fist'; }, things = () => window.ARM?.F || window.MILK?.F;
+  // the spear of ice is swung like the cane
+  const LONG = { hook: 'hook', icicle: 'hook', bell: 'bell' };
+  const hands = () => { const X = window.ARM; if (!X || X.put || X.G?.gone) return 'fist'; const w = LONG[X.id] || X.id, mine = !!STRING[w]; if (X.blows === mine) X.blows = !mine; return mine ? w : X.gun ? 'gun' : X.id === 'star' || X.id === 'milk' ? null : 'fist'; }, things = () => window.ARM?.F || window.MILK?.F;
   const may = () => !S.calm && B.root.visible && M.act && !(window.OPEN && /title|shift|back/.test(OPEN.stage)) && !(window.IN && (IN.state !== 'out' || IN.play)) && !(window.DELIVER && (DELIVER.busy || DELIVER.climb?.on || DELIVER.flue?.on)) && !(window.PLACE && !PLACE.walking) && !window.LOCK && ![...(M.sits || [])].some(x => x.getEffectiveWeight() > .1);
   // --- where to: the way he runs, else the way he faces; and who stands there
   const push = () => { const c = Math.cos(C.yaw), s = Math.sin(C.yaw); return pushed.set(I.x * c + I.y * s, 0, -I.x * s + I.y * c); };
@@ -115,7 +117,7 @@ export async function fight(S, H) {
   const ready = () => now && now.arc && now.part === 'cock' && !now.go;
   function draws() { const h = hands(), up = aloft(); now0 = link; air0 = airN; if (up) { const s = AIR[h]; if (airN >= s.length) return; link = airN; cock(s[airN++]); return; } const s = STRING[h]; link = since < MEL.window || now ? (link + 1) % s.length : 0; cock(s[link]); }
   let now0 = 0, air0 = 0; const undo = () => { over(); link = now0; airN = air0; };
-  const K = arcade(H, A, { seek, heading, FX: () => window.FX, say: (v, p) => say(B.root, 'sa_swing', v, p), heavy: () => !!window.ARM?.G?.heavy, least: b => b.up < 0 ? -99 : M.floor(P.pos.x, P.pos.z, P.pos.y) + AIR.keep, moves: () => push().length() > .2 || (!P.grounded && P.vel.y > 2),
+  const K = arcade(H, A, { seek, heading, FX: () => window.FX, say: (v, p) => say(B.root, 'sa_swing', v, p), heavy: () => window.ARM?.G?.heavy ? 1 : window.ARM?.pair?.r === window.ARM?.id ? HEAVY.light : 0, least: b => b.up < 0 ? -99 : M.floor(P.pos.x, P.pos.z, P.pos.y) + AIR.keep, moves: () => push().length() > .2 || (!P.grounded && P.vel.y > 2),
     meet(q) { const b = q.b, o = { ...b, still: true, big: !!(b.big || q.rush > .5), side: q.arc.side, late: 0, ...(q.big ? { power: CHARGE.power[0] + (CHARGE.power[1] - CHARGE.power[0]) * q.k, force: CHARGE.force[0] + (CHARGE.force[1] - CHARGE.force[0]) * q.k, push: 2 + q.k } : q.rush > .5 ? { power: b.power * RUSH.power, force: b.force * RUSH.force, push: 2 } : {}), reach: b.reach + .5 * q.k }; let c = sweepOver(o, q.yaw, q.met, q.f, KIND[hands()] || 'fist', 1.4 + (b.air ? .5 : 0), b.air ? 1.3 : .4); since = 0; const s = street(o, q.yaw, b.gun ? 'hook' : hands() || 'fist'); if (!c && s) c = s; if (c) { felt(c, o.big, q.k); stop = Math.max(stop, q.big ? STILL.last + (STILL.full - STILL.last) * q.k : q.arc.last ? STILL.last : STILL.hit); say(B.root, 'sa_thump', o.big ? .8 : .5, o.big ? 1 : 1.35); } return c; } });
   function over(cutIn) { if (!now) return; if (now.arc) { K.end(now); now.a.whole = false; now.a.stop(cutIn === true); now = null; P.blow = null; if (cutIn !== true) grip(false); return; } cut(now); if (now.b.hat && !now.hit) HT.back(); now.a.whole = false; if (now.a.on && now.a.t < now.b.exit) now.a.stop(); now = null; P.blow = null; grip(false); }
   // --- the sack: the first blow IS the sack, once round him and it lies there (assets/sack hurl); for all the rest he lets go of it at once. On a roof or a ladder it stays on his back (DELIVER.laden is false there) and he fights as he is

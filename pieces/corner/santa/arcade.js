@@ -49,7 +49,8 @@ export const STILL = { hit: .09, last: .15, full: .18 };
 // after it: hold = the contact pose, hit / miss = until the next may begin, back = springing back, back0 = when it met nobody, end = the ready stance before he goes on as he was; push: metres a second he bounces off
 const AFTER = { hold: .035, hit: .01, miss: .07, back: .12, back0: .2, end: .06, push: 1.5, lens: .045 };
 // a heavy gun: the start pose stands that much longer, the next blow may begin later, he springs back slower
-const HEAVY = { cock: .034, hit: .055, back: 1.35 };
+// light: a hand gun is as quick as a fist, that much of it the other way
+export const HEAVY = { cock: .034, hit: .055, back: 1.35, light: -.6 };
 const F = i => i / 30;
 // the pause menu's small picture: his fist, with the star = arcade, without = as before
 const fist = ({ area }, on) => (on ? area('M50 6 L58 27 L78 14 L73 36 L95 40 L76 52 L90 71 L67 67 L64 90 L49 73 L33 89 L31 66 L9 70 L24 51 L5 38 L28 36 L23 14 L42 27 Z', '#e9ae3c', 3.5) : '') + area('M30 62 L30 45 C30 37 39 36 41 41 C42 34 51 33 53 39 C55 33 63 34 64 40 C67 36 74 39 73 46 L72 60 C71 70 62 74 52 74 C40 75 31 72 30 62 Z', '#b84634', 4) + area('M34 73 h33 v11 h-33 Z', '#f1ead2', 3.5);
@@ -62,7 +63,7 @@ export function arcade(H, A, X) {
     shape, smear(yaw, v) { sm?.set(Math.sin(yaw), 0, Math.cos(yaw)).multiplyScalar(v * small); },
     draw(on) { if (on) B.root.scale.copy(form); else B.root.scale.set(1, 1, 1); },
     // the start pose: at once
-    begin(name, b, k, big, to, flick) { const R = ARC[name], a = A[R.act]; a.whole = true; a.go(true); const yaw = to ?? X.heading(), q = { arc: R, b, a, k, big, to, flick, yaw, f: X.seek(yaw, undefined, flick), v0: Math.hypot(P.vel.x, P.vel.z), rush: P.sprint || 0, t: 0, part: 'cock', heavy: b.gun && X.heavy() ? 1 : 0, go: false, hit: false, met: new Set(), free: false }; q.f && (q.yaw = Math.atan2(q.f.pos.x - P.pos.x, q.f.pos.z - P.pos.z)); if (b.air) { P.flip = null; P.jumpT = 9; } show(q, 0); shape(.96, .93); return q; },
+    begin(name, b, k, big, to, flick) { const R = ARC[name], a = A[R.act]; a.whole = true; a.go(true); const yaw = to ?? X.heading(), q = { arc: R, b, a, k, big, to, flick, yaw, f: X.seek(yaw, undefined, flick), v0: Math.hypot(P.vel.x, P.vel.z), rush: P.sprint || 0, t: 0, part: 'cock', heavy: b.gun ? X.heavy() : 0, go: false, hit: false, met: new Set(), free: false }; q.f && (q.yaw = Math.atan2(q.f.pos.x - P.pos.x, q.f.pos.z - P.pos.z)); if (b.air) { P.flip = null; P.jumpT = 9; } show(q, 0); shape(.96, .93); return q; },
     // the thumb went another way than up: he turns there, start pose and all
     aim(q, yaw) { q.to = yaw; q.flick = true; q.f = X.seek(yaw, undefined, true); q.yaw = q.f ? Math.atan2(q.f.pos.x - P.pos.x, q.f.pos.z - P.pos.z) : yaw; },
     end(q) { shape(1, 1); sm?.set(0, 0, 0); q.fx?.stop?.(!!q.arc.spin); q.fx = null; },
@@ -72,7 +73,7 @@ export function arcade(H, A, X) {
       if (q.part === 'lurch') { const f = q.f; let left; if (f) { const x = f.pos.x - P.pos.x, z = f.pos.z - P.pos.z, l = Math.hypot(x, z); if (l > .05) q.yaw = Math.atan2(x, z); left = l - f.r - R.near * small; } else left = q.D - q.gone;
         const T1 = q.T - q.t + dt; if (T1 <= dt * .6) { this.meet(q); return; } const v = clamp(left / Math.max(dt, T1), f ? -6 : 0, LURCH.v * 1.5); q.gone += v * dt; P.vel.x = Math.sin(q.yaw) * v; P.vel.z = Math.cos(q.yaw) * v; P.yaw = q.yaw; P.blow = { yaw: q.yaw, v }; const u = q.t / q.T; show(q, u < .55 ? 2 : 3); const s = Math.min(1, v / 14); shape(1 + LURCH.stretch * s * (1 + .4 * q.k), 1 - .07 * s); sm?.set(Math.sin(q.yaw), .0, Math.cos(q.yaw)).multiplyScalar(LURCH.smear * s * (u < .55 ? .6 : 1) * (q.big ? 1.3 : 1) * small); return; }
       // from here on it has met, or not
-      const c = q.met.size || q.thing, hold = AFTER.hold * (R.last ? 2 : 1), back = (c ? AFTER.back : AFTER.back0) * (q.heavy ? HEAVY.back : 1); q.free = q.t >= (c ? AFTER.hit : AFTER.miss) + HEAVY.hit * q.heavy && (!R.last || q.t > hold);
+      const c = q.met.size || q.thing, hold = AFTER.hold * (R.last ? 2 : 1), back = (c ? AFTER.back : AFTER.back0) * (q.heavy > 0 ? HEAVY.back : 1); q.free = q.t >= (c ? AFTER.hit : AFTER.miss) + HEAVY.hit * q.heavy && (!R.last || q.t > hold);
       if (q.t < hold) { show(q, q.t < .016 ? 4 : 5); shape(q.t < .016 ? 1.1 : 1.04, .98); sm?.multiplyScalar(0); P.blow = { yaw: q.yaw, v: c ? 0 : q.out }; }
       else { const u = clamp((q.t - hold) / back, 0, 1), e = 1 - (1 - u) ** 2, s = Math.sin(Math.min(1, u * 1.6) * Math.PI) * .05; if (!R.spin || q.t > ROUND.after) { q.fx?.stop?.(); q.fx = null; } show(q, 5 + 2 * Math.floor(e * 4.99) / 4); shape(1 - s, 1 + s); q.out = damp(q.out, c ? 0 : Math.min(q.v0, RUN) * .6, 14, dt); P.blow = { yaw: q.yaw, v: c ? -AFTER.push * (1 - e) : q.out }; if (u >= 1) q.done = q.t > hold + back + AFTER.end || X.moves(); else if (u > .5 && X.moves()) q.done = true; if (b.air && P.grounded) q.done = true; } },
     // the way up or down to whoever he goes for: there with the contact, then held for a moment
