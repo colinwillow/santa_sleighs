@@ -45,7 +45,7 @@ export const PARK = [
   ['yard/pond_hungry', -.55, -8.7, 270, 100, .02], ['yard/bandstand_shy', -.5, -18, 0, 100, .12], ['yard/lawn', -.55, -17.6, 0, 100], ['yard/lawn_small', -3.2, -13.3, 90, 118, .03], ['yard/lawn_small', 2.1, -13.3, 90, 118, .03], ['yard/founder_wants', 4.2, -3.2, 335, 100], ['yard/sitter', -6.6, -7.6, 70, 100],
   ['yard/cocoa_cart', -5.1, -1.3, 62, 100], ['read/concert', -2.9, -14.6, 12, 100], ['read/news_bench', 4.45, -8.2, 300, 100], ['yard/slide', 9.2, -9.4, 300, 100], ['yard/snowmen_shifty', 8.2, -7.4, 0, 100], ['yard/seesaw', 7.6, -5.2, 12, 100], ['yard/rise', 6.6, -14.4, 0, 100], ['yard/kite_tree', 6.6, -14.4, 0, 110, .4], ['yard/rise_low', -8.4, -13.0, 40, 100], ['yard/bare_tree', -8.7, -13.2, 40, 105, .26], ['yard/bare_tree_tall', 7.6, -19.4, 0, 100], ['yard/rise_low', 9.8, -1.0, 0, 90], ['yard/bare_tree', 9.9, -1.0, 200, 95, .24],
   ['street/lamp', -3.95, -3.2, 90, 100], ['street/lamp_ill', 3.3, -14.6, 250, 100], ['street/lamp_far', -4.6, -15.6, 60, 100], ['street/bench_red', 5.5, -9.0, 285, 100],
-  ['yard/railing', -11, -22.2, 0, 100], ['yard/railing', -7, -22.2, 0, 100], ['yard/railing', -3, -22.2, 0, 100], ['yard/railing', 1, -22.2, 0, 100], ['yard/railing', 5, -22.2, 0, 100], ['yard/railing', 9, -22.2, 0, 100],
+  ['yard/railing_long', -1, -22.2, 0, 100],
   ['yard/treeline', -9.2, -25.2, 0, 100], ['yard/treeline_b', -1.2, -25.8, 0, 105], ['yard/treeline', 6.8, -25.2, 180, 100], ['yard/treeline_b', -14.6, -17.6, 90, 100], ['yard/treeline_b', 14.0, -17.4, 270, 100], ['yard/treeline_b', 14.4, -7.6, 90, 95], ['yard/treeline_b', -14.8, -8.2, 270, 95],
   ['yard/pine_far', -10.9, -18.6, 0, 120], ['yard/pine_far', -11.4, -7.2, 150, 105], ['yard/pine_far', 11.2, -13.0, 220, 115],
   ['yard/prints', -5.6, -3.6, 25, 100],
