@@ -51,6 +51,8 @@ export async function hunt(S, r, cam, H, q) {
   const shift = (x, w, feet) => { const y = A.root.rotation.y, lx2 = (x * c(y) - w * n(y)) / z, lz2 = (x * n(y) + w * c(y)) / z; b.pos.x += lx2; b.pos.z += lz2; if (feet) for (const f of b.feet || []) for (const k of ['p', 'from', 'to']) if (f[k]) { f[k].x += lx2; f[k].z += lz2; } };
   // something heavy takes it along, feet and all (the snow plough)
   foe.shove = (x, w) => { shift(x, w, true); world(); };
+  // tied up (the string of lights, the sack): it only struggles for that long
+  let held = 0; foe.hold = t => { held = t; };
   // out of walls, cars and poles
   function clear() { for (let k = 0; k < 3; k++) for (const s of S.solids) { if (s === body || s.y1 < pos.y + .35 || s.y0 > pos.y + foe.h * .7) continue; const C = c(s.yaw || 0), N = n(s.yaw || 0), dx = pos.x - s.x, dz = pos.z - s.z; let x, w; if (s.r != null) { const l = Math.hypot(dx, dz) || 1e-4, m = s.r + foe.r - l; if (m <= 0) continue; x = dx / l * m; w = dz / l * m; } else { const u = C * dx - N * dz, v = N * dx + C * dz, qx = clamp(u, -s.hx, s.hx), qz = clamp(v, -s.hz, s.hz); let ax = u - qx, az = v - qz, l = Math.hypot(ax, az), m; if (l > 1e-5) { m = foe.r - l; ax /= l; az /= l; } else { const e = s.hx - Math.abs(u), f = s.hz - Math.abs(v); if (e < f) { ax = Math.sign(u) || 1; az = 0; m = e + foe.r; } else { ax = 0; az = Math.sign(v) || 1; m = f + foe.r; } } if (m <= 0) continue; x = (C * ax + N * az) * m; w = (-N * ax + C * az) * m; } shift(x, w); world(); } }
   function hit(power = 1, point, dir) { if (!foe.alive || (K.tough && b.state === 'wake')) return false; if (dir) d.copy(dir).setY(0); else d.subVectors(pos, P.pos).setY(0); d.normalize(); if (power <= 1.5) power *= clamp(hurtT / .5, .16, 1); hp -= power; if (b.state === 'asleep' || b.state === 'wake') { if (b.state === 'wake') b.up(); laid = true; bake(false); } kick.addScaledVector(d, (K.tough ? .8 : 3.2) * Math.min(2, power)).clampLength(0, 5); const deep = power >= .8 ? flinch > .5 : flinch > 1.6; if (deep) rest = .35 + R() * .3;
@@ -69,6 +71,7 @@ export async function hunt(S, r, cam, H, q) {
     // eyes on him
     { const g = A.root.rotation.y, x = P.pos.x - A.root.position.x, w = P.pos.z - A.root.position.z; if (s === 'asleep' || (s === 'wake' && b.t < 4)) A.aimAt(); else A.aimAt((x * c(g) - w * n(g)) / z, (P.pos.y + 1.1 - A.root.position.y) / z, (x * n(g) + w * c(g)) / z); }
     if (s === 'asleep') { if (D < K.wake && !watched && (!K.past || P.pos.z < pos.z - K.past)) { b.setState('wake'); if (K.skip) b.t = K.skip; laid = true; bake(false); } return; }
+    if (held > 0 && s !== 'wake' && s !== 'dead') { held -= dt; if (s !== 'hit') b.setState('hit'); return; }
     if (s === 'wake' || s === 'hit' || s === 'dead' || (watched && K.shy)) return;
     if (s === 'attack') { if (!A.hot && !bit && b.t < .9) b.yaw += clamp(turn, -1, 1) * 1.1 * dt; if (A.hot && !bit) { at.set(pos.x + n(y) * K.front * z, 0, pos.z + c(y) * K.front * z); if (Math.hypot(P.pos.x - at.x, P.pos.z - at.z) < K.reach * z + .3 && high < foe.h && P.rollT <= 0) { bit = true; bite(); } } return; }
     rest -= dt; if (D < K.from * z && Math.abs(turn) < .4 && rest <= 0 && high < foe.h + .4) { bit = false; A.drive(); b.setState('attack'); rest = .7 + R() * .8; return; }

@@ -4,7 +4,7 @@
 import { INK, rnd } from '../../pieces/corner/build.js';
 import { PL, clamp, mix, part, soft, knock, arc, skin, cylZ, cylY, cylX, ball, discZ, discX, tube, turn, lerpT } from './rig.js';
 import { S2, chrome, dark, snowOn, blot, plan, frame, shine, bumper, wheel, bigger, K } from './car.js';
-const MINT = 0x7fa28a, CREAM = 0xd3c5a0, PINK = 0xbf6f63, REDP = 0xa43d2d, WAFFLE = 0xb98042, LIT = { c: 0xfbf0b4, e: 1, ink: 0 }, RED = { c: 0xe8452c, e: 1, ink: 0 }, SNOW = { c: 0xd6ccb0, snow: 1, rim: 0, gloss: .5, hull: 1, ink: 0 };
+const MINT = 0x769d92, CREAM = 0xd3c5a0, PINK = 0xbf6f63, REDP = 0xa43d2d, WAFFLE = 0xb98042, LIT = { c: 0xfbf0b4, e: 1, ink: 0 }, RED = { c: 0xe8452c, e: 1, ink: 0 }, SNOW = { c: 0xd6ccb0, snow: 1, rim: 0, gloss: .5, hull: 1, ink: 0 };
 const zr = -2.2, zf = 2.06, belt = 1.10, eave = 1.93, W = .95, H0 = -1.55, H1 = -.12, Y0 = 1.18, Y1 = 1.86, FW = 1.52, L = .36, N = 4;
 export default function icecream(P0, opt = {}) {
   const P = bigger(P0), o = { snow: .85, rust: .45, seed: 57, c: MINT, ...opt }, far = !!o.far, R = rnd(o.seed * 13 + 1), B = P.part('body', { mat: 'metal', hp: 350 });
