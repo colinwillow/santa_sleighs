@@ -12,8 +12,10 @@ Right stick:
 - UP with a gun in hand: shoots for as long as it is held. He faces away from the camera, a reticle shows in the middle of the screen,
   and the shot goes where the reticle is. Height is found automatically (Cyanide's vertical assist).
 - UP without a gun (fists, cane, any melee weapon): quick swipe = quick hit, swipe swipe swipe = a string, hold = charge, let go = the big one.
-- DOWN swipe: slide tackle. DOWN held, then let go: charged launch-up attack.
+- DOWN swipe: slide tackle. DOWN held (Colin, Dec 25): he crouches, wound up, and steps about with the left stick, always facing where the camera looks. Let go: left stick at rest = straight up, fist first; forward = belly first, flat through the air; left / right = a spin attack to that side; back = the butt slam: backwards onto his backside, on whoever is behind him, he sits there for a beat (the next swipe cuts it short). Held longer = farther and harder.
 - **Where a blow goes** (Colin, Dec 25, after playing): a swipe hits where the LEFT stick points, seen from the camera; stick at rest: where he faces; it bends to a near enemy that way, and every swipe of a string can go another way. HOLDING it he turns to where the camera looks and goes sideways and backwards; let go = the big one goes where the camera looks. Fists and cane alike. Slide: where he runs, standing: where he faces. Only guns go to the middle of the screen.
+- In the AIR swipes UP are a string of their own, three long: a slap to one side, a backhand to the other, both fists (or the cane) down. Each holds him up for a moment; an enemy sent up by the launch-up can be hit up there.
+- AIM ASSIST: he turns onto the enemy the left stick points at (60 degrees to each side, 3.5 m), stick at rest: onto the nearest; keeps the one he just hit; nobody there: a thing in the street. Every swipe counts: up to three made during a blow are remembered.
 - In the AIR a swipe DOWN = the slam: a short hang, straight down, stronger the higher he was.
 - The third blow of a string is a backhand, once all the way round: it meets everybody round him.
 What thumbs.js hands out each frame (fixed names, so that others can build at once):

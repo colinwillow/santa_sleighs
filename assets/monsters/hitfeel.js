@@ -29,6 +29,8 @@ export function feel({ A, b, foe, kind, S, tear, floor }) {
     hit(power, at, dir, how, share, dead) {
       const k = how.big || power >= 3 ? 2 : (how.kind ? how.kind === 'shot' || how.kind === 'gun' : power <= 1.5) ? 0 : 1, l = Math.hypot(dir.x, dir.z) || 1, x = dir.x / l, z = dir.z / l; hitAt.copy(at); white = FEEL.flash; spot = FEEL.spot[k] * [1, 1.5, 2.2][size]; const v = (how.force ?? FEEL.back[k]) * FEEL.slideBy[size], w = FEEL.tip[k] * FEEL.tipBy[size], most = Math.max(FEEL.most, v);
       o.x += x * v; o.z += z * v; let m = Math.hypot(o.x, o.z); if (m > most) { o.x *= most / m; o.z *= most / m; } o.wx += z * w; o.wz -= x * w; m = Math.hypot(o.wx, o.wz); if (m > FEEL.tipMost) { o.wx *= FEEL.tipMost / m; o.wz *= FEEL.tipMost / m; }
+      // struck out of the air: down
+      if (how.up < 0 && o.y > .02) o.vy = Math.min(o.vy, how.up);
       const up = (how.up ?? 0) * FEEL.upBy[size]; if (up > 0 && !dead) { o.vy = Math.max(o.vy, up); if (up >= FEEL.over && !size) { const T1 = (o.vy + Math.sqrt(o.vy * o.vy + 2 * FEEL.fall * o.y)) / FEEL.fall; o.sx = z; o.sz = -x; o.sv = (Math.PI * 2 - o.sp) / T1; } }
       // the part that was hit gives way by itself
       if (!b.bits) { let n = null, bd = 1e9; for (const y of names) { if (off.some(e => e.n === y)) continue; const d = middle(y, v1).distanceTo(at) - Math.min(.3, A.info[y].h.length() * .5); if (d < bd) { bd = d; n = y; } } if (n) { const q = jump.get(n) || { d: V(), v: V() }; q.v.addScaledVector(dir, [1.1, 2, 3][k] * [1, 1.15, 1.6][size]).clampLength(0, 5); jump.set(n, q); } }
