@@ -34,7 +34,7 @@ export function mover(B, S) {
   // his head stops under a roof
   function bonk(y0) { const p = P.pos, a = y0 + SIZE.h, b = p.y + SIZE.h; for (const s of S.solids) { if (s.y0 < a - .02 || s.y0 > b) continue; const c = Math.cos(s.yaw || 0), n = Math.sin(s.yaw || 0), dx = p.x - s.x, dz = p.z - s.z; if (s.r != null ? Math.hypot(dx, dz) < s.r + .2 : Math.abs(c * dx - n * dz) < s.hx + .2 && Math.abs(n * dx + c * dz) < s.hz + .2) { p.y = s.y0 - SIZE.h; P.vel.y = Math.min(P.vel.y, 0); return; } } }
   function flipGo(d) { const fx = Math.sin(P.yaw), fz = Math.cos(P.yaw); let ax = 'x', sg = 1; if (d) { const fw = d.x * fx + d.z * fz, lf = d.x * fz - d.z * fx; if (Math.abs(fw) >= Math.abs(lf)) sg = fw >= 0 ? 1 : -1; else { ax = 'z'; sg = lf > 0 ? -1 : 1; } } P.flip = { ax, th: 0, w: sg * FLIP.rate, tgt: null }; }
-  // tired, the first half of the stick's way is for walking (STICK.at of it = STICK.speed m/s); a full stick is as fast as ever. Whoever has already held the thumb back (a sack, a scene) is not slowed twice
+  // tired, the first part of the stick's way is for walking (STICK.at of it = STICK.speed m/s); a full stick is as fast as ever. Whoever has already held the thumb back (a sack, a scene) is not slowed twice
   function slow(I) { const l = Math.hypot(I.x, I.y), r = I.raw ?? 0, a = STICK.at, v = STICK.speed / RUN; if (l < .01 || l > r + .001) return 1; return Math.min(l, r < a ? r / a * v : v + (r - a) / (1 - a) * (1 - v)) / l; }
   // once a frame: what the thumbs ask, turned into the camera's directions
   function ask(I, yaw) { const c = Math.cos(yaw), s = Math.sin(yaw); wish.set(I.x * c + I.y * s, 0, -I.x * s + I.y * c); if (!D.drunk && D.on) wish.multiplyScalar(slow(I)); const mv = wish.lengthSq() > .001;
