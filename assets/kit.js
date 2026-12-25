@@ -121,7 +121,10 @@ export function lamps(A) {
 export function place(S, A, x, z, yaw = 0, o = {}) {
   const y = o.y ?? S.ground(x, z), c = Math.cos(yaw), n = Math.sin(yaw), list = [], q = new T.Quaternion(); A.root.position.set(x, y, z); A.root.rotation.y = yaw; S.scene.add(A.root); const dark = lamps(A);
   for (const s of A.solids) { const r = s.r != null, b = s.hx != null, a = r || b ? s.x : (s.x0 + s.x1) / 2, d = r || b ? s.z : (s.z0 + s.z1) / 2, e = { x: x + c * a + n * d, z: z - n * a + c * d, y0: y + s.y0 - (s.y0 < .05 ? .5 : 0), y1: y + s.y1, n: s.n || A.item.id }; if (r) e.r = s.r; else { e.hx = b ? s.hx : Math.abs(s.x1 - s.x0) / 2; e.hz = b ? s.hz : Math.abs(s.z1 - s.z0) / 2; e.yaw = yaw + (s.yaw || 0); }
-    const g = s.g || (s.part && A.parts[s.part]); list.push({ e, g, bump: s.bump, then: s.then, s, wait: 0, p: g?.position.clone(), q: g?.quaternion.clone(), in: true }); S.solids.push(e); }
+    const g = s.g || (s.part && A.parts[s.part]);
+    // monsters open this one instead of walking round it (monsters/path.js)
+    if (s.part === 'door' && A.acts?.open) e.door = A;
+    list.push({ e, g, bump: s.bump, then: s.then, s, wait: 0, p: g?.position.clone(), q: g?.quaternion.clone(), in: true }); S.solids.push(e); }
   const out = e => { const i = S.solids.indexOf(e); if (i >= 0) S.solids.splice(i, 1); };
   A.stops = () => { for (const l of list) if (l.g) { const rest = l.g.position.distanceTo(l.p) < .1 && l.g.quaternion.angleTo(l.q) < .3; if (rest !== l.in) { l.in = rest; rest ? S.solids.push(l.e) : out(l.e); } } };
   // who runs against a stop that has `bump`: how fast he came the frame before counts, the stop itself takes his speed away
