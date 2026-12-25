@@ -7,10 +7,10 @@
 // Mouse: drag turns. Keys: WASD, Space, Shift, C = slide, F = up, V = down, J / L = turn. Everything ends in `I`, read once a frame.
 //   I.sprint true while the right thumb has rested in the middle from the start (REST.dead, REST.wait); once it is, a push to the side only turns the camera. Up or down past HOLD.at ends it
 // Shift: short = dodge, held = sprint.
-export const HOLD = { at: .6, back: .1, wait: .17 }, REST = { dead: .2, wait: .25 };
+export const /* while a string of blows runs (I.chain, set by fight.js) a flick of the right thumb any way = I.flick { x, y }, y towards him; straight up within `straight` radians stays the plain swipe up. The camera gets back what the flick turned it by */ CHAIN = { straight: .52 }, HOLD = { at: .6, back: .1, wait: .17 }, REST = { dead: .2, wait: .25 };
 const PAD = 65, FL = { at: .8, within: 160, let: 140 }, TURN = { dead: .22, curve: 1.6, rate: 2.8 };
 export function thumbs(el) {
-  const I = { x: 0, y: 0, sprint: false, yaw: 0, pitch: 0, jump: false, roll: null, slide: false, up: 0, upEnd: 0, down: 0, downEnd: 0 }, key = {}, kh = { up: 0, down: 0 }, mk = () => ({ id: null, ox: 0, oy: 0, x: 0, y: 0, t0: 0, far: 0, hist: [], pend: null, turned: 0, age: 0, up: 0, down: 0 }), L = mk(), R = mk(), M = { id: null, x: 0, y: 0 };
+  const I = { x: 0, y: 0, sprint: false, yaw: 0, pitch: 0, jump: false, roll: null, slide: false, up: 0, upEnd: 0, down: 0, downEnd: 0, flick: null, chain: false }, key = {}, kh = { up: 0, down: 0 }, mk = () => ({ id: null, ox: 0, oy: 0, x: 0, y: 0, t0: 0, far: 0, hist: [], pend: null, turned: 0, age: 0, up: 0, down: 0 }), L = mk(), R = mk(), M = { id: null, x: 0, y: 0 };
   const now = e => { const n = performance.now(), t = e.timeStamp; return t > n - 3000 && t <= n ? t : n; }, free = p => { p.id = null; p.x = p.y = p.up = p.down = 0; p.pend = null; }; let upQ = 0, downQ = 0;
   el.addEventListener('pointerdown', e => { try { el.setPointerCapture(e.pointerId); } catch (x) {} if (e.pointerType === 'mouse') { Object.assign(M, { id: e.pointerId, x: e.clientX, y: e.clientY }); return; }
     if (e.isPrimary) for (const q of [L, R]) if (q.id !== null && q.id !== e.pointerId) free(q); let p = e.clientX < innerWidth / 2 ? L : R; if (p.id !== null) p = p === L ? R : L; if (p.id !== null) return;
@@ -23,7 +23,7 @@ export function thumbs(el) {
       // by the touch's own clock, so that a frame that hangs never makes a hold out of a swipe
       const swipe = f && t - p.out < HOLD.wait * 1000 && Math.max(p.up, p.down) < .4;
       if (p === R && !swipe && p.up > HOLD.wait) upQ = p.up; else if (p === R && !swipe && p.down > HOLD.wait) downQ = p.down;
-      else if (f && p === L) { const l = Math.hypot(f.x, f.y); I.roll = { x: f.x / l, y: f.y / l, t }; } else if (f && p === R) { if (Math.abs(f.y) > Math.abs(f.x)) { I.yaw -= p.turned; if (f.y > 0) I.slide = true; else upQ = Math.max(.01, Math.min(p.up, HOLD.wait)); } } else if (p === R && p.up > 0 && !p.gone && Math.abs(p.y) > Math.abs(p.x)) upQ = p.up; else if (t - p.t0 < 220 && p.far < .35) I.jump = true; free(p); } };
+      else if (f && p === L) { const l = Math.hypot(f.x, f.y); I.roll = { x: f.x / l, y: f.y / l, t }; } else if (f && p === R && I.chain && Math.abs(Math.atan2(f.x, -f.y)) > CHAIN.straight) { I.yaw -= p.turned; const l = Math.hypot(f.x, f.y); I.flick = { x: f.x / l, y: f.y / l }; } else if (f && p === R) { if (Math.abs(f.y) > Math.abs(f.x)) { I.yaw -= p.turned; if (f.y > 0) I.slide = true; else upQ = Math.max(.01, Math.min(p.up, HOLD.wait)); } } else if (p === R && p.up > 0 && !p.gone && Math.abs(p.y) > Math.abs(p.x)) upQ = p.up; else if (t - p.t0 < 220 && p.far < .35) I.jump = true; free(p); } };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
   let shift = 0; const dodge = () => I.roll = { x: 0, y: 0, t: performance.now() };
   const drop = () => { for (const k in key) key[k] = 0; kh.up = kh.down = 0; free(L); free(R); M.id = null; }; addEventListener('blur', drop); document.addEventListener('visibilitychange', () => { if (document.hidden) drop(); });
