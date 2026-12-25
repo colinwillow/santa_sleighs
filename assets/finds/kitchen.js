@@ -60,3 +60,11 @@ export function bottles(P) {
   P.box(-.14, .14, 0, .31, -.07, .07); P.spot('take', [0, .3, 0]); P.spot('page', [0, .234, .147]);
   return { acts: { shake: { time: .7, move() {} }, read: { time: .6, move() {} } }, step(dt, t, p, st) { const k = st.shake.k, h = hump(k, 0, .15, .7, 1), e = over(st.read.k, 1.1); once(st, 'shake'); p.carrier.position.y = .08 * h; p.carrier.rotation.z = Math.sin(k * 26) * .13 * h; p.full.rotation.z = Math.sin(k * 40) * .06 * h; p.half.rotation.z = Math.sin(k * 40 + 2) * .08 * h; p.note.position.set(-x0 * (1 - e), .19 + .11 * e, .067 + .08 * e); p.note.rotation.set(-.03 * (1 - e), .1 * (1 - e), .06 * (1 - e) + Math.sin(k * 26 - 1) * .3 * h); } };
 }
+
+// THE GINGERBREAD MAN: lies or stands about where a monster fell, for Santa to eat. `shake`: he hops, he knows.
+export function cookie(P) {
+  const B = P.part('man', { mat: 'food', hp: 1 }), k = 3.1, o = { c: 0xc98542, t: 'cloth', ink: .007, hull: 1, ang: 50 }, half = [[0, .062], [.02, .057], [.027, .042], [.021, .026], [.03, .02], [.05, .024], [.055, .012], [.047, .002], [.026, -.002], [.024, -.016], [.036, -.045], [.03, -.056], [.016, -.054], [0, -.026]].map(([x, y]) => [x * k, (y + .056) * k]);
+  B.prism([...half.map(([x, y]) => [-x, y]).reverse(), ...half.slice(1, -1)].reverse(), -.028, .028, o); const dot = (x, y, r, c, n = 8) => { for (const s of [1, -1]) { const m = new T.CircleGeometry(r, n); if (s < 0) m.rotateY(Math.PI); m.translate(x * k, (y + .056) * k, s * .0295); B.add(m, { c, t: 'none', ink: 0 }); } }, line = (l, w = .012) => { for (const s of [1, -1]) B.path(l.map(([x, y]) => [x * k, (y + .056) * k, s * .031]), w, 0xf6efda, 0); };
+  for (const s of [-1, 1]) { dot(s * .010, .045, .0135, 0x2a1a12); line([[s * .043, .020], [s * .040, .013], [s * .045, .006]]); line([[s * .021, -.043], [s * .027, -.038], [s * .033, -.042]]); } line([[-.012, .033], [-.006, .029], [.006, .029], [.012, .033]]); dot(0, .013, .016, 0xb8402f); dot(0, -.003, .016, 0x4f7a4a);
+  P.round(0, 0, .12, 0, .36); P.spot('take', [0, .18, 0]); let h = 0; return { acts: { shake: { time: .4, start() { h = 1; }, move() {} } }, step(dt, t, p) { h = Math.max(0, h - dt * 2.2); const j = Math.sin(h * Math.PI); p.man.position.y = .16 * j; p.man.rotation.z = Math.sin(h * 9) * .22 * h; p.man.scale.set(1 - .08 * j, 1 + .1 * j, 1); } };
+}

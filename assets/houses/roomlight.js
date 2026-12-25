@@ -27,7 +27,7 @@ function fine(g, max, inside) {
 }
 export function indoors(A, o) {
   A.root.updateMatrixWorld(true); const { cells, doors = [], lights } = o, amb = o.ambient || [.16, .21, .2], e = .05, p = new T.Vector3(), n = new T.Vector3(), nm = new T.Matrix3(), at = (x, y, z) => cells.findIndex(c => x > c.x0 - e && x < c.x1 + e && y > -e && y < c.y1 + e && z > c.z0 - e && z < c.z1 + e);
-  const things = A.solids.filter(s => (s.hx != null || s.r != null) && s.y0 < .4 && s.y1 > .2), home = lights.map(l => at(...l.at)), split = new Set((o.split || []).flatMap(k => A.parts[k] ? [A.parts[k]] : []));
+  const things = A.solids.filter(s => (s.hx != null || s.r != null) && s.y0 < .4 && s.y1 > .2), home = lights.map(l => at(...l.at)), split = new Set((o.split || []).flatMap(k => typeof k !== 'string' ? [k] : A.parts[k] ? [A.parts[k]] : []));
   const lv = lights.map(l => l.on ? l.on() : 1), jobs = [], L = [0, 0, 0], under = (x, z) => { let k = 1; for (const s of things) { let d; if (s.r != null) d = Math.hypot(x - s.x, z - s.z) - s.r; else { const c = Math.cos(s.yaw || 0), i = Math.sin(s.yaw || 0), a = x - s.x, b = z - s.z, u = Math.abs(a * c - b * i) - s.hx, w = Math.abs(a * i + b * c) - s.hz; d = Math.hypot(Math.max(u, 0), Math.max(w, 0)) + Math.min(0, Math.max(u, w)); } k = Math.min(k, .38 + .62 * clamp(d / .28 + .2)); } return k; };
   function light(cell) { const c = cells[cell]; let ao = 1; for (const [d, q] of [[p.x - c.x0, n.x], [c.x1 - p.x, n.x], [p.z - c.z0, n.z], [c.z1 - p.z, n.z], [p.y, n.y], [c.y1 - p.y, n.y]]) if (Math.abs(q) < .6) ao *= 1 - .42 * Math.exp(-Math.max(0, d) / .42);
     for (let i = 0; i < 3; i++) L[i] = amb[i];
