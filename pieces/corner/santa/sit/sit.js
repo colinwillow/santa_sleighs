@@ -14,7 +14,7 @@ export async function sitting(M, name) {
   a.play(); a.paused = true; a.setEffectiveWeight(0);
   // what else moves him (the elf's fidgeting, santa/elfish.js) stops as soon as he sits
   const weigh = a.setEffectiveWeight; a.setEffectiveWeight = w => { if (w > 0) M.quiet?.(); return weigh.call(a, w); };
-  const all = M.sits ||= new Set(), len = a.getClip().duration; all.add(a); a.glass = r.glass; Object.defineProperties(a, { at: { get: () => a.time / len }, done: { get: () => !!r.once && a.time >= len } }); a.go = () => { a.time = 0; };
+  const all = M.sits ||= new Set(), len = a.getClip().duration; all.add(a); a.glass = r.glass; a.marks = r.marks; Object.defineProperties(a, { at: { get: () => a.time / len }, done: { get: () => !!r.once && a.time >= len } }); a.go = () => { a.time = 0; };
   a.sit = dt => { M.D.play?.(0, 0, 0, dt); for (const n in M.act) M.act[n].setEffectiveWeight(0); let o = 0; for (const b of all) if (b !== a) { const w = Math.max(0, b.getEffectiveWeight() - dt / FADE); b.setEffectiveWeight(w); o = Math.max(o, w); } a.setEffectiveWeight(1 - Math.min(1, o)); a.time = r.once ? Math.min(len, a.time + dt) : (a.time + dt) % len; M.mix.update(0); };
   return a;
 }
