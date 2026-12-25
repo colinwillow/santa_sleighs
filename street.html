@@ -41,6 +41,8 @@ function step(dt, blind) {
   cam.updateMatrixWorld(); PV.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); S.rear.visible = (seen(-14, -5, -1, 12, -.6, 52) || seen(5, 14, -1, 12, -2.2, 52) || seen(-5, 5, -1, 12, 0, 52)); S.far.visible = seen(-62, 42, -1, 60, -173, -34); SH.draw(S.scene, cam);
 }
 window.CORNER = { H, cam, step, eye, S, r, play: () => { window.LOCK = 0; H.B.root.visible = true; fit(); }, set: (x, y, z, a = 0, p = 0) => { window.LOCK = 1; fit(); eye.set(x, y, z); yaw = a; pit = p; }, info: () => ({ ...r.info.render }) };
+// the small button that shows and hides the two sticks (assets/sticks.js)
+if (!q.has('shot')) import('./assets/sticks.js').then(m => m.sticks(H));
 // all shaders at once, beside the page where the phone can do that; the sign goes on flickering meanwhile
 if (LD || AR) { cam.updateMatrixWorld(); await Promise.race([r.compileAsync(S.scene, cam).catch(() => {}), new Promise(k => setTimeout(k, 6000))]); }
 step(0);
