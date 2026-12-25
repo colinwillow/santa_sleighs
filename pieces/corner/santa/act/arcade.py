@@ -113,3 +113,52 @@ save('g_sweep', cane(SWEEP, CS)); save('g_back', cane(BACK, CB)); GS = [d(k, bot
 save('g_smash', GS); save('g_sweepA', fly(cane(SWEEP, CS), UP)); save('g_backA', fly(cane(BACK, CB), UP))
 save('g_smashA', fly(GS, [((.14, .30, -.24), (.14, .30, -.34)), ((.14, .34, -.28), (.14, .34, -.38)), ((.14, .30, -.10), (.14, .30, -.20)), ((.14, .34, .20), (.14, .34, .10)), ((.16, .44, .26), (.16, .40, .16)), ((.16, .46, .26), (.16, .42, .16)), ((.12, .22, .10), (.12, .20, -.04)), ((.08, .12, .12), (.10, .10, -.16))]))
 whirl_set('w_gun', 1)
+# --- THE BOXING GLOVES (Colin, Dec 25: "big punches and melee launches ... an acrobatic boxer"): each is half a metre wide, so the fists stay away from his belly, his face and one another. Everything bigger than with bare fists, further back and further through
+GUARD = dict(hips=(0, -.10, .02), tilt=7, yaw=-16, spine=4, neck=-8, face=12, L=(.24, .06, .44), R=(.32, -.02, .30), l=(.08, 0, .18), r=(.12, 0, -.18), toe=(4, 18), low=1)
+# JAB: the left one straight out of the shoulder, the right one stays at his chin
+a = dict(hips=(.03, -.17, -.12), tilt=4, roll=5, yaw=14, twist=26, spine=2, neck=-6, face=-32, L=(.34, .06, -.02), R=(.30, .04, .34), l=(.08, 0, .20), r=(.12, 0, -.16), toe=(0, 8), low=.8)
+c = dict(hips=(0, -.13, .30), tilt=18, roll=-3, yaw=-26, twist=-34, spine=5, neck=-12, face=42, L=(.12, .13, .65), R=(.36, .06, .16), l=(.06, 0, .56), r=(.12, 0, -.38), toe=(0, 50), low=.4)
+JAB = [a, d(a, hips=(.05, -.19, -.16), twist=32, L=(.36, .06, -.08)), dict(hips=(.01, -.10, .10), tilt=16, yaw=-6, twist=-4, spine=4, neck=-9, L=(.24, .06, .30), R=(.34, .04, .26), l=(.06, .12, .40), r=(.12, 0, -.30), toe=(0, 40), low=.6), d(c, hips=(0, -.11, .22), twist=-22, yaw=-18, L=(.16, .12, .56)),
+  c, d(c, hips=(0, -.13, .34), twist=-40, L=(.09, .13, .65)), d(c, hips=(0, -.13, .16), tilt=11, yaw=-20, twist=-14, face=26, L=(.18, .04, .50), low=.8, l=(.08, 0, .36), r=(.12, 0, -.26), toe=(0, 30)), GUARD]
+save('b_jab', JAB)
+# CROSS: the right one, hips and all, the back foot turns with it
+a = dict(hips=(-.05, -.19, -.16), tilt=2, roll=-7, yaw=-34, twist=-44, spine=-2, neck=-4, face=54, L=(.22, .08, .42), R=(.44, .10, -.16), l=(.08, 0, .22), r=(.12, 0, -.18), toe=(0, 6), low=.8)
+c = dict(hips=(.03, -.15, .34), tilt=24, roll=5, yaw=32, twist=42, spine=6, neck=-15, face=-54, L=(.40, .02, .06), R=(.12, .14, .65), l=(.08, 0, .56), r=(.12, .02, -.42), toe=(0, 62), low=.4)
+CROSS = [a, d(a, hips=(-.07, -.21, -.20), twist=-52, R=(.46, .12, -.24)), dict(hips=(-.01, -.09, .12), tilt=22, yaw=-4, twist=-8, spine=5, neck=-11, face=8, L=(.32, .04, .26), R=(.36, .10, .16), l=(.06, .12, .42), r=(.12, .02, -.40), toe=(0, 60), low=.6), d(c, hips=(.02, -.12, .26), yaw=20, twist=24, face=-30, R=(.18, .13, .59)),
+  c, d(c, hips=(.03, -.15, .38), twist=50, R=(.09, .14, .65)), d(c, hips=(.01, -.15, .18), tilt=14, yaw=16, twist=20, face=-28, spine=4, neck=-9, L=(.30, .02, .24), R=(.16, .02, .46), low=.8, l=(.08, 0, .36), r=(.12, 0, -.28), toe=(0, 34)), GUARD]
+save('b_cross', CROSS)
+# WIDE HOOK: the left one, arm like a crane, from far behind him all the way across to his right
+a = dict(hips=(.08, -.22, -.12), tilt=6, roll=11, yaw=38, twist=56, spine=2, neck=-5, face=-66, L=(.52, .16, -.26), R=(.22, .06, .42), l=(.14, 0, -.10), r=(.10, 0, .16), toe=(8, 0), low=.4)
+c = dict(hips=(-.05, -.19, .26), tilt=18, roll=-9, yaw=-36, twist=-50, spine=5, neck=-10, face=62, L=(-.26, .10, .56), R=(.52, -.02, -.14), l=(.16, 0, -.36), r=(.10, 0, .50), toe=(50, 0), out=(0, 12), low=.1)
+HOOK = [a, d(a, hips=(.10, -.25, -.15), twist=64, L=(.52, .20, -.34)), dict(hips=(.03, -.12, .06), tilt=18, roll=5, yaw=12, twist=16, spine=4, neck=-8, face=-18, L=(.64, .14, .10), R=(.36, .02, .24), l=(.12, .06, -.34), r=(.08, .12, .34), toe=(60, 0), low=.1), d(c, hips=(-.01, -.15, .18), yaw=-14, twist=-20, roll=-3, face=28, L=(.30, .14, .58)),
+  c, d(c, hips=(-.07, -.20, .29), twist=-60, L=(-.32, .08, .52)), d(c, hips=(-.03, -.16, .14), tilt=11, yaw=-24, twist=-26, roll=-4, face=38, L=(.06, .04, .50), R=(.40, .0, .10), low=.7, l=(.12, 0, -.22), r=(.10, 0, .30), toe=(26, 0)), d(GUARD, yaw=-18)]
+save('b_hook', HOOK)
+# SPINNING UPPERCUT: down into his knees, once round himself on the way up, the right one straight to the sky
+a = dict(hips=(-.03, -.36, -.06), tilt=26, roll=-7, yaw=-30, twist=-46, spine=6, neck=-16, face=50, L=(.26, .06, .38), R=(.36, -.44, -.10), l=(.10, 0, .18), r=(.14, 0, -.14), toe=(0, 16), out=(8, 8), low=.6)
+c = dict(hips=(.02, .16, .20), tilt=-9, roll=5, yaw=22, twist=30, spine=-5, neck=2, face=-34, L=(.40, -.32, .02), R=(.02, .66, .26), l=(.10, .30, .16), r=(.12, .08, -.24), toe=(20, 70), low=.2)
+UPPER = [a, d(a, hips=(-.04, -.41, -.08), twist=-54, R=(.36, -.46, -.16)), d(a, hips=(0, -.20, .06), tilt=12, whirl=120, twist=-20, yaw=-10, face=10, R=(.34, -.24, .30), r=(.10, .10, -.20), toe=(20, 50)), d(c, hips=(.01, .02, .14), whirl=245, tilt=0, twist=8, yaw=8, R=(.16, .24, .50), l=(.10, .20, .10)),
+  d(c, whirl=360), d(c, whirl=378, hips=(.02, .22, .20), tilt=-13, R=(-.02, .68, .18), l=(.10, .36, .18)), dict(hips=(0, -.12, .10), tilt=6, yaw=6, twist=10, spine=0, neck=-4, L=(.30, -.10, .28), R=(.24, .30, .40), l=(.08, 0, .22), r=(.12, 0, -.20), toe=(6, 24), low=.6, whirl=360), d(GUARD, whirl=360)]
+save('b_upper', UPPER)
+# in the air: jab and cross with the legs behind him, for the flurry; then both of them down
+AIRL = [((.10, .30, .16), (.12, .20, -.20)), ((.10, .32, .16), (.12, .22, -.22)), ((.10, .24, .0), (.10, .24, -.30)), ((.12, .24, .06), (.14, .20, -.44)), ((.12, .30, .18), (.16, .16, -.50)), ((.12, .30, .18), (.16, .16, -.52)), ((.10, .20, .12), (.12, .14, -.26)), ((.08, .14, .12), (.10, .12, -.16))]
+save('b_jabA', fly(JAB, AIRL)); save('b_crossA', fly(CROSS, [(r, l) for l, r in AIRL]))
+a = dict(hips=(0, -.10, -.10), tilt=-14, spine=-8, neck=8, L=(.14, .60, .04), R=(.14, .60, .04)); c = dict(hips=(0, -.16, .18), tilt=40, spine=9, neck=-24, L=(.06, -.20, .56), R=(.06, -.20, .56))
+save('b_hammer', fly([a, d(a, tilt=-19, L=(.14, .60, -.06), R=(.14, .60, -.06)), d(a, tilt=0, spine=0, neck=0, L=(.12, .58, .28), R=(.12, .58, .28)), d(c, tilt=22, spine=5, neck=-14, L=(.08, .24, .60), R=(.08, .24, .60)), c, d(c, tilt=46, L=(.06, -.28, .52), R=(.06, -.28, .52)), d(c, tilt=18, spine=4, neck=-10, L=(.20, -.10, .46), R=(.24, -.12, .40)), GUARD],
+  [((.14, .30, -.24), (.14, .30, -.34)), ((.14, .34, -.28), (.14, .34, -.38)), ((.14, .30, -.10), (.14, .30, -.20)), ((.14, .34, .20), (.14, .34, .10)), ((.16, .44, .26), (.16, .40, .16)), ((.16, .46, .26), (.16, .42, .16)), ((.12, .22, .10), (.12, .20, -.04)), ((.08, .12, .12), (.10, .10, -.16))]))
+# held up: the right one as far back as it goes, the left one points; he trembles with it (a loop)
+b0 = dict(hips=(-.06, -.26, -.16), tilt=2, roll=-9, yaw=-42, twist=-54, spine=-3, neck=-3, face=68, L=(.16, .10, .52), R=(.46, .16, -.36), l=(.08, 0, .28), r=(.14, 0, -.22), toe=(0, 4), low=.6)
+save('b_wound', [b0, d(b0, hips=(-.065, -.27, -.17), R=(.47, .18, -.38)), d(b0, hips=(-.055, -.265, -.16), R=(.45, .17, -.37)), d(b0, hips=(-.065, -.255, -.17), R=(.47, .15, -.38)), d(b0, hips=(-.06, -.265, -.165), R=(.46, .17, -.36)), d(b0, hips=(-.055, -.26, -.17), R=(.45, .16, -.38)), d(b0, hips=(-.065, -.265, -.16), R=(.47, .17, -.37)), b0])
+# let go: flat behind the glove, a long line from his boots to the leather
+c = dict(hips=(.03, .06, .40), tilt=52, roll=5, yaw=30, twist=40, spine=5, neck=-28, face=-50, L=(.42, -.10, -.30), R=(-.04, .22, .64), l=(.10, .26, -.44), r=(.12, .40, -.62), toe=(70, 78), low=.3)
+save('b_big', [d(b0, hips=(-.08, -.28, -.20)), dict(hips=(0, -.06, .14), tilt=32, yaw=0, twist=-4, spine=5, neck=-16, L=(.36, .0, .10), R=(.40, .14, .20), l=(.08, .14, .30), r=(.12, .10, -.46), toe=(20, 70)), d(c, tilt=46), c, c, d(c, tilt=55, twist=46), d(c, l=(.10, .32, -.42), r=(.12, .36, -.62)), c])
+# rocket: out of the knees, straight up behind the right one
+c = dict(hips=(.02, .12, .06), tilt=-10, roll=4, yaw=16, twist=24, spine=-5, neck=6, face=-26, L=(.36, -.42, -.06), R=(.0, .70, .14), l=(.10, .16, -.06), r=(.12, .34, .14), toe=(66, 40), low=.2)
+save('b_rocket', [a := dict(hips=(-.03, -.38, -.06), tilt=24, roll=-6, yaw=-24, twist=-36, spine=6, neck=-16, face=40, L=(.26, .04, .38), R=(.34, -.42, .0), l=(.10, 0, .14), r=(.14, 0, -.12), toe=(0, 16), low=.6), d(c, hips=(0, -.10, .10), tilt=6, twist=-6, yaw=0, face=0, R=(.20, .20, .46), l=(.10, 0, .10), r=(.12, 0, -.20), toe=(10, 60)), d(c, R=(.06, .62, .28)), c, c, d(c, tilt=-13), c, c])
+# both of them ahead, flying
+c = dict(hips=(0, .04, .30), tilt=50, spine=5, neck=-28, L=(.10, .22, .64), R=(.10, .22, .64), l=(.12, .30, -.52), r=(.12, .34, -.58), toe=(74, 76), low=.3)
+save('b_double', [dict(hips=(0, -.30, -.16), tilt=22, spine=6, neck=-16, L=(.40, -.10, -.18), R=(.40, -.10, -.18), l=(.12, 0, .10), r=(.12, 0, -.14), toe=(0, 14)), dict(hips=(0, -.06, .12), tilt=36, spine=5, neck=-20, L=(.32, .06, .28), R=(.32, .06, .28), l=(.12, .10, -.24), r=(.12, .06, -.42), toe=(50, 70)), c, c, c, d(c, tilt=54), d(c, l=(.12, .26, -.52), r=(.12, .38, -.56)), c])
+# --- how he stands and walks with them: up and down on his toes, two bounces, the weight from one foot to the other, the fists going a little against it (a loop, 30 pictures)
+B = []
+for i in range(31):
+    t = i / 30 * 2 * np.pi; u = abs(np.sin(t)); s = np.cos(t); B.append(d(GUARD, hips=(.025 * s, -.15 + .085 * u, .02), roll=2.5 * s, tilt=8 - 2 * u, twist=4 * s, L=(.24, .06 + .03 * np.sin(2 * t), .44 + .02 * s), R=(.32, -.02 - .03 * np.sin(2 * t + .6), .30 - .02 * s), l=(.08, .05 * max(0, np.sin(t)), .18), r=(.12, .05 * max(0, -np.sin(t)), -.18), toe=(4 + 22 * u, 18 + 16 * u)))
+save('b_guard', B)

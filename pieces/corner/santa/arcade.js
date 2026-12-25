@@ -37,6 +37,15 @@ Object.assign(ARC, {
   gunA:    { act: 'g_sweepA', near: 1.1, side: 1, fx: 'sweep', line: [[-1.7, 1.5, -.3], [-.3, 0, 1.2], [1.2, .85, 1.3]] },
   gunLA:   { act: 'g_backA', near: .95, side: -1, fx: 'sweepL', line: [[1.3, 1.45, .3], [.3, 0, 1.1], [-1.6, 1.0, .6]] },
   gunSA:   { act: 'g_smashA', near: 1.1, side: 'above', last: true, fx: 'smash', line: [[0, 2.6, -.6], [0, 1.0, 1.3], [0, .4, 1.8]] } });
+// the boxing gloves: each is half a metre long before his fist, and shoots out a hand's breadth more when it meets
+Object.assign(ARC, {
+  gJab:    { act: 'b_jab', near: 1.3, side: 0, line: [[.5, 1.25, .2], [.25, .15, .7], [0, 1.3, 1.7]] },
+  gCross:  { act: 'b_cross', near: 1.4, side: 1, line: [[-.6, 1.3, .1], [-.3, .15, .7], [0, 1.25, 1.8]] },
+  gHook:   { act: 'b_hook', near: 1.2, side: -1, line: [[1.4, 1.5, -.2], [.5, .15, 1.3], [-1.0, 1.15, 1.2]] },
+  gUpper:  { act: 'b_upper', near: .85, side: 'above', last: true, line: [[-.5, .3, .2], [-.2, .1, 1.2], [.05, 2.5, .5]] },
+  gJabA:   { act: 'b_jabA', near: 1.2, side: 0, line: [[.5, 1.25, .2], [.25, .15, .7], [0, 1.3, 1.6]] },
+  gCrossA: { act: 'b_crossA', near: 1.25, side: 1, line: [[-.6, 1.3, .1], [-.3, .15, .7], [0, 1.25, 1.7]] },
+  gHammer: { act: 'b_hammer', near: .95, side: 'above', last: true, fx: 'hammer', line: [[0, 2.4, 0], [0, .8, 1.3], [0, .5, 1.3]] } });
 ARC.spin.spin = 1.35;
 // a turn on the spot leaves a thin stroke behind the fist or the crook, never a closed ring before him; gone so many seconds after the contact, or when the next blow begins
 const ROUND = { after: .1, y: 1.12 };
@@ -64,7 +73,7 @@ export function arcade(H, A, X) {
     shape, smear(yaw, v) { sm?.set(Math.sin(yaw), 0, Math.cos(yaw)).multiplyScalar(v * small); },
     draw(on) { if (on) B.root.scale.copy(form); else B.root.scale.set(1, 1, 1); },
     // the start pose: at once
-    begin(name, b, k, big, to, flick) { const R = ARC[name], a = A[R.act]; a.whole = true; a.go(true); const yaw = to ?? X.heading(), q = { arc: R, b, a, k, big, to, flick, yaw, f: X.seek(yaw, undefined, flick), v0: Math.hypot(P.vel.x, P.vel.z), rush: P.sprint || 0, t: 0, part: 'cock', heavy: b.gun ? X.heavy() : 0, go: false, hit: false, met: new Set(), free: false }; q.f && (q.yaw = Math.atan2(q.f.pos.x - P.pos.x, q.f.pos.z - P.pos.z)); if (b.air) { P.flip = null; P.jumpT = 9; } show(q, 0); shape(.96, .93); return q; },
+    begin(name, b, k, big, to, flick) { const R = ARC[name], a = A[R.act]; a.whole = true; a.go(true); const yaw = to ?? X.heading(), q = { arc: R, b, a, k, big, to, flick, yaw, f: X.seek(yaw, undefined, flick), v0: Math.hypot(P.vel.x, P.vel.z), rush: P.sprint || 0, t: 0, part: 'cock', heavy: b.gun ? X.heavy() : b.weight || 0, go: false, hit: false, met: new Set(), free: false }; q.f && (q.yaw = Math.atan2(q.f.pos.x - P.pos.x, q.f.pos.z - P.pos.z)); if (b.air) { P.flip = null; P.jumpT = 9; } show(q, 0); shape(.96, .93); return q; },
     // the thumb went another way than up: he turns there, start pose and all
     aim(q, yaw) { q.to = yaw; q.flick = true; q.f = X.seek(yaw, undefined, true); q.yaw = q.f ? Math.atan2(q.f.pos.x - P.pos.x, q.f.pos.z - P.pos.z) : yaw; },
     end(q) { shape(1, 1); sm?.set(0, 0, 0); q.fx?.stop?.(!!q.arc.spin); q.fx = null; },
