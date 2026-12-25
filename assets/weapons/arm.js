@@ -29,7 +29,7 @@ const AIM = { at: .6, wait: .17, slow: .66, stay: .5, up: .52, down: -.5, det: .
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp;
 export async function arm(S, r, cam, H, q) {
   const { P, I, C, M, B } = H, ids = Object.keys(GUNS), snd = ears(), assets = () => [window.TRY?.A, ...(window.PLACE ? [...window.PLACE.V.values()].map(w => w.A) : [])].filter(A => A?.root?.parent);
-  let first = q.get('arm'); if (!GUNS[first]) first = 'gatling'; const got = {}, left = {}; for (const k of ids) left[k] = GUNS[k].mag;
+  let first = q.get('arm'); if (first === 'cane') first = 'hook'; if (!GUNS[first]) first = 'gatling'; const got = {}, left = {}; for (const k of ids) left[k] = GUNS[k].mag;
   const take = async id => got[id] ||= await hold(H, id); let id = first, G = await take(id), GU = GUNS[id], old = null;
   let paint = null; G.A.root.traverse(m => { const u = m.isMesh && m.material.uniforms; if (u?.uPl && m.geometry.attributes.aK && !m.userData.packed && !/t\.a<\.5/.test(m.material.fragmentShader)) paint ||= m.material; });
   const F = await shots(S, cam, { solid: paint, cut: paint, hull: hullOf(G.A.root), line: null }, assets, snd);

@@ -5,11 +5,12 @@ import { Neon } from '../../pieces/corner/title/neon.js';
 import { layout } from '../../pieces/corner/title/letters.js';
 import { PL, stand, turned, soft, wrap, icicles, plane } from './geo.js';
 import { meet } from './near.js';
+import { seats } from './sit.js';
 import { wet, GOLD } from '../wet.js';
 import { dying } from './sign.js';
 const TIN = { c: 0x8b8c79, t: 'metal' }, IRON = { c: 0x4a4c42, t: 'metal' }, CREAM = { c: 0xb9ad86, t: 'paint' }, RED = { c: 0x963829, t: 'metal' }, no = { ink: 0 }, ease = k => k * k * (3 - 2 * k), out = k => 1 - (1 - k) ** 3, card = (B, x0, x1, y0, y1, z, pl, o) => B.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], { pl, c: 0xffffff, ink: .01, ...o });
 // one thing alone, with what it notices; near is a list for meet()
-export const solo = f => (P, o = {}) => { const K = stand(P), near = f(K, o) || []; return { ...K.done(), ready(A) { if (near.length) meet(A, near); } }; };
+export const solo = f => (P, o = {}) => { const K = stand(P), near = f(K, o) || []; return { ...K.done(), ready(A) { if (near.length) meet(A, near); if (near.touch) seats(A, [], near.touch); } }; };
 // writing with a brush: strokes, not a picture
 const paint = (B, word, x, y, z, h, w, c, gap = .24) => { const { letters, w: W } = layout(word, gap, .08); for (const L of letters) for (const s of L.strokes) B.path(s.filter((_, i) => s.length < 9 || i % 2 === 0 || i === s.length - 1).map(([a, b]) => [x + (a - W / 2) * h, y + b * h, z]), w, c, 0); };
 
