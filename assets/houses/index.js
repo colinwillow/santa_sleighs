@@ -71,7 +71,7 @@ export default {
     { id: 'ws_lamp', name: 'Counter lamp', tags: ['toyshop', 'light'], size: [.35, .5, .25], build: I.lamp },
     { id: 'ws_door', name: 'Door, bolted from this side', tags: ['toyshop', 'opens', 'somebody behind it'], size: [1.2, 2.2, .15], build: I.bolted },
     { id: 'toyshop_room', name: 'Toy repair shop, the room', tags: ['toyshop', 'room', 'opens', 'light'], size: [6, 2.7, 4.4], build: repairs },
-    { id: 'stairs_whole', name: 'Two storeys, the downstairs hallway', tags: ['house', 'building', 'room', 'opens', 'door opens by itself', 'light'], size: [7, 8.3, 7], build: flat },
+    { id: 'stairs_whole', name: 'Two storeys, the downstairs hallway', tags: ['house', 'building', 'room', 'opens', 'door opens by itself', 'light'], size: [7, 8.3, 7], build: flat, start: { at: [-4.4, -25, .15], stand: [1.75, 7.4], see: [1.9, 1.6], act: 'open' } },
     { id: 'toyshop_whole', name: 'Toy repair shop, outside and inside', tags: ['toyshop', 'building', 'room', 'opens', 'light'], size: [7.2, 9.6, 6.4], build: (P, o) => repairs(P, { ...o, whole: 1 }) },
   ],
 };

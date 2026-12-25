@@ -1,6 +1,6 @@
 // Santa's weapons: home-made from Christmas and household things. How to write one: docs/areas/assets.md. Shared bits: bits.js, painted surfaces: plates.py
 // Every weapon has `stow` (1 = small and folded, run it backwards to take it out), `fire`, `reload`, and the spots grip (right hand), second (left hand), muzzle, strapA, strapB. It looks to +z.
-import { gatling } from './gatling.js'; import { milk } from './throwables.js'; import { launcher } from './bauble.js'; import { bomb } from './bomb.js'; import { snowblower } from './snowblower.js'; import { grapple } from './grapple.js'; import { wreathLauncher } from './wreath.js'; import { hook, star } from './blades.js'; import { jack } from './jack.js'; import { bellHammer } from './bell.js'; import { shield } from './shield.js';
+import { gatling } from './gatling.js'; import { sack } from './sack.js'; import { milk } from './throwables.js'; import { launcher } from './bauble.js'; import { bomb } from './bomb.js'; import { snowblower } from './snowblower.js'; import { grapple } from './grapple.js'; import { wreathLauncher } from './wreath.js'; import { hook, star } from './blades.js'; import { jack } from './jack.js'; import { bellHammer } from './bell.js'; import { shield } from './shield.js';
 import { spear } from './icicle.js';
 import { tapeGun } from './tape.js'; import { crossbow } from './crossbow.js';
 import { worn } from './worn.js';
@@ -16,6 +16,7 @@ export default {
     { id: 'bomb_green', name: 'Present bomb, the other paper', tags: ['weapon', 'put down'], size: [.6, .55, .42], build: worn(P => bomb(P, { plain: 1 })) },
     { id: 'snowblower', name: 'Snow blower cannon', tags: ['weapon', 'gun', 'two hands'], size: [.62, .9, 1.28], build: worn(snowblower, { top: .5 }) },
     { id: 'grapple', name: 'Light string grapple', tags: ['weapon', 'tool'], size: [.4, .45, .65], build: worn(grapple, { top: .5 }) },
+    { id: 'sack', name: "Santa's sack", tags: ['weapon', 'tool', 'two hands'], size: [.6, .9, .6], build: worn(sack, { soot: 0, chips: 0 }) },
     { id: 'wreath', name: 'Wreath launcher', tags: ['weapon', 'gun', 'two hands'], size: [.85, .74, 1.14], build: worn(wreathLauncher, { top: .5 }) },
     { id: 'hook', name: 'Candy cane hook', tags: ['weapon', 'melee', 'two hands'], size: [.45, 1.23, .12], build: worn(P => hook(P)) },
     { id: 'hook_green', name: 'Candy cane hook, mint', tags: ['weapon', 'melee', 'two hands'], size: [.45, 1.23, .12], build: worn(P => hook(P, { green: 1 })) },

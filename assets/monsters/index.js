@@ -9,9 +9,11 @@ import { puffer } from './puffer.js';
 import { gnome } from './gnome.js';
 import { stocking } from './stocking.js';
 import { wreath } from './wreath.js';
+import { sounds, voiced } from './sound.js';
 const tags = ['monster'];
 export default {
   title: 'Monsters',
+  sounds,
   items: [
     { id: 'present', name: 'Present spider', tags, size: [2.6, 1.2, 2.6], build: toy({ seed: 1 }) },
     { id: 'present_cream', name: 'Present spider, ribbon legs', tags, size: [1.6, 1.1, 1.6], build: present({ paper: 'cream', seed: 1 }) },
@@ -50,5 +52,5 @@ export default {
     { id: 'wreath_far', name: 'Rolling wreath, from far away', tags: [...tags, 'far'], size: [1.8, 1.9, 2], build: wreath({ seed: 1, far: 1 }) },
     { id: 'wreath_holly', name: 'Rolling wreath, small, all holly berries', tags, size: [1.4, 1.5, 1.6], build: wreath({ seed: 3, greens: 'holly', size: .76 }) },
     { id: 'wreath_dry', name: 'Rolling wreath from last year', tags, size: [2.1, 2.2, 2.4], build: wreath({ seed: 5, greens: 'dry', size: 1.18 }) },
-  ],
+  ].map(voiced),
 };

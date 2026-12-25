@@ -33,9 +33,9 @@ export async function night(S, r, cam, H, q) {
         // far off and asleep, or long dead: not drawn
         const D = Math.hypot(e.h.foe.pos.x - P.pos.x, e.h.foe.pos.z - P.pos.z); const sleeps = !e.dead && e.h.info().state === 'asleep', far = sleeps && (D > 11 || e.far === man); e.far.visible = far && !(D > 26 && e.h.foe.h < 1.2);
         // pieces stay as long as he can see them
-        if (e.dead && !e.gone && (e.old = (e.old || 0) + dt) > 12) { v.set(e.h.foe.pos.x, 1, e.h.foe.pos.z).project(cam); e.gone = D > 5 && (v.z > 1 || Math.abs(v.x) > 1.5); } e.h.A.root.visible = !far && !e.gone; }
+        if (e.dead && !e.gone && (e.old = (e.old || 0) + dt) > 12) { v.set(e.h.foe.pos.x, 1, e.h.foe.pos.z).project(cam); e.gone = D > 5 && (v.z > 1 || Math.abs(v.x) > 1.5); } const vis = !far && !e.gone; if (vis !== e.vis) e.h.A.root.visible = e.vis = vis; }
       const w = waves[i]; if (!w) { quiet += dt; if (quiet > 2.6) lights(dt); return dt; }
-      if (!w.on) { quiet += dt; if (quiet < w.wait) return dt; w.on = true; w.t = 0; for (const e of w.who) if (e.h.foe.hold) { e.h.foe.hold = false; S.foes.push(e.h.foe); } }
+      if (!w.on) { quiet += dt; if (quiet < w.wait) return dt; w.on = true; w.t = 0; for (const e of w.who) if (e.h.foe.thing) { e.h.foe.thing = false; S.foes.push(e.h.foe); } }
       w.t += dt; const woke = w.who.some(e => e.dead || e.h.info().state !== 'asleep'); if (w.t > w.call || (w.who.length > 1 && woke && w.t > 1)) for (const e of w.who) e.h.foe.call = true;
       if (w.who.every(e => e.dead)) { i++; quiet = 0; while (waves[i]?.who.every(e => e.dead)) i++; } else if (!woke && w.t > w.call + 4 && waves[i + 1]) { waves.splice(i + 2, 0, w); w.on = false; w.t = 0; i++; quiet = 0; waves[i - 1] = { who: [], call: 0 }; }
       return dt; } };
