@@ -27,7 +27,7 @@ const FIST = V(-.19, .16, .30), ELBOW = V(-.55, -.8, .35), NECK = V(.02, .35, -1
 // dragged, in his own axes from the ground up: the arm hangs back
 const PULL = V(-.50, .74, -.36), PELBOW = V(-.55, -.1, -.85);
 // STRIDE = how much wider the room gets while he walks, for the boot that swings back
-const STRIDE = .22;
+const STRIDE = .22, GIRTH = .09;
 // MOST = how far the arm may ever be stretched (part of its length): the elbow stays bent by 30 degrees and more. BACK = how far the shoulder is pulled back. ROUND_HIM = the room round his legs the sack never gets into: height, radius below and above. TURNS = how fast he turns with it, radians a second (full, empty)
 const MOST = .965, BACK = .34, ROUND_HIM = [.16, .60, .86, .43], TURNS = [4.2, 8];
 // how much of his turning and of his starting and stopping the sack simply goes along with; how fast he still is while he drags (full, empty)
@@ -47,8 +47,8 @@ export async function sack(S, H, o = {}) {
   const RE = await reacher(S, H, { say: (n, v, r) => say(B.root, n, v, r) }), WI = wish(S, H, C, (n, v, r) => say(B.root, n, v, r)), mouth = V(), lefts = V(), poke = { name: 'poke', a: V(), b: V(), ra: .15, rb: .15, va: V(), vb: V() }, skin = K.caps.filter(c => !/^Right (fore)?arm/.test(c.name)).concat(poke); let from0 = V(), open = 0, digT = 0;
   C.caps = K.caps; C.fill = o.fill ?? 1;
   let full = C.fill, out = 0; const level = () => { const v = Math.min(1, Math.max(0, full - out)); if (Math.abs(v - C.fill) > 1e-4) C.still = 0; C.fill = v; };
-  const berth = { name: 'berth', a: V(), b: V(), ra: ROUND_HIM[1], rb: ROUND_HIM[3], va: V(), vb: V() }, // each boot is a post as well, from below the ground to the knee: a boot pushes the sack aside, never down into the ground (which would only push it up into the boot again)
-    posts = K.caps.filter(c => /foot|toes/i.test(c.name)).flatMap(c => ['a', 'b'].map(e => ({ name: 'post', of: c, e, a: V(), b: V(), va: V(), vb: V(), ra: c['r' + e] + .035, rb: c['r' + e] + .035 }))), roomed = K.caps.concat(berth, posts), stood = V(), stands = V(); let twist = 0, faced = null;
+  const berth = { name: 'berth', a: V(), b: V(), ra: ROUND_HIM[1], rb: ROUND_HIM[3], va: V(), vb: V() }, // each boot is a post as well, from below the ground to the knee: a boot pushes the sack aside, never down into the ground (which would only push it up into the boot again). GIRTH: thicker than the boot, because the points of the cloth are 15 cm apart and a boot fits between two of them
+    posts = K.caps.filter(c => /foot|toes/i.test(c.name)).flatMap(c => ['a', 'b'].map(e => ({ name: 'post', of: c, e, a: V(), b: V(), va: V(), vb: V(), ra: c['r' + e] + GIRTH, rb: c['r' + e] + GIRTH }))), roomed = K.caps.concat(berth, posts), stood = V(), stands = V(); let twist = 0, faced = null;
   C.posts = posts;
   let blow = null, breath = 0, pulled = false, gasp = 0; const FI = fight(S, H, C, (n, v, r) => say(B.root, n, v, r), d => { out = Math.max(0, out - d); level(); });
   // turned to the sack, then all the way round, over his right side, until he looks at the one he means
@@ -90,6 +90,8 @@ export async function sack(S, H, o = {}) {
     // he stands behind the neck, the sack in front of him a little to his right
     a.subVectors(neck, mid).setY(0); if (a.lengthSq() < .01) a.set(P.pos.x - mid.x, 0, P.pos.z - mid.z); a.normalize(); stand.copy(neck).addScaledVector(a, .52); b.subVectors(stand, P.pos).setY(0); if (b.length() > .8) b.setLength(.8); stand.copy(P.pos).add(b); if (Math.abs(S.ground(stand.x, stand.z) - P.pos.y) > .3) stand.copy(P.pos); yaw0 = P.yaw; yaw1 = yaw0 + turn(Math.atan2(mid.x - stand.x, mid.z - stand.z) + .35 - yaw0); hoop.copy(P.pos); state = 'swing'; t = -TAKE; landed = false; ang = null; C.still = 0; return true; }
   function lower(then = 'drag') { if (state !== 'back' || !P.grounded) return false; state = 'lower'; after = then; t = 0; landed = false; ang = null; say(B.root, 'sk_cloth', .8); return true; }
+  // at once in his fist, laid out behind him: after a scene in which he had no sack
+  function hold() { state = 'drag'; held = true; k = mix = 1; takeT = 9; ang = null; ready = false; C.still = 0; faced = null; }
   function drop() { if (state === 'down' || state === 'cargo' || gone) return; wantLoad = null; state = 'down'; wantDig = false; if (held) say(B.root, 'sk_cloth', .7, 1.1); held = false; off = .45; C.grip = null; C.saddle = null; C.still = 0; landed = false; on.drop?.(); }
   const next = () => state === 'cargo' ? unload() : state === 'drag' && !FI.near() && atSleigh() ? load() : state === 'back' ? lower('drag') : state === 'drag' ? (FI.near() ? strike() : (drop(), true)) : swing();
   // the thumbs, before they reach him: nothing while he swings it, slower while he drags; a jump or a dodge lets it go
