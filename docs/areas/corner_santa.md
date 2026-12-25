@@ -167,8 +167,8 @@ For the clocking-in machine, played like every other move (`act(H.M, 'yawn' | 's
 ## The old man ducks (Dec 25, `people/oldman.js`; sheet `oldman_flinch.jpg`)
 A shot within 13 m (`S.loud(at, far)`) makes him duck with his hands at his face for a good half second; then he comes up and shakes his fist. At most once in 6 s. `S.loud` is a chain now: whoever wants to hear shots keeps the old one and calls it first (old man, neighbour, `assets/yard/men.js`).
 
-## The elf comes along on the delivery round (Dec 25, `people/helper.js`; `?deliver=1&elf=1`; sheet `elf_helper.jpg`)
-Off without `elf=1`; one line in `assets/houses/deliver.js` brings him. All numbers are in `HELP`.
+## The elf comes along on the delivery round (Dec 25, `people/helper.js`; sheets `elf_helper.jpg`, `elf_along.jpg`)
+In every round, `?elf=0` without him; one line in `assets/houses/deliver.js` brings him. All numbers are in `HELP`.
 - He trots with his too big present at Santa's shoulder, .45 m back and .95 m to the side on an upright phone, 1.2 and 1.35 on a wide one. Two or three metres behind would be behind the camera. He keeps to the way Santa took; far behind and out of the picture he takes a short cut.
 - Every 16 to 30 s of trotting he runs into a pole or a bin that is near, falls, fetches the present.
 - The big dumpster (only where the weapons are, `ARM.SE`): he is in it first, head down, boots kicking, until Santa has searched it or for 6.5 s. He finds nothing; what is inside stays Santa's.
@@ -188,3 +188,9 @@ Off without `elf=1`; one line in `assets/houses/deliver.js` brings him. All numb
 - Now a knee points where hip and foot point, the clip has a say only where the leg is well bent; a leg gets no longer than about .97 to .985 of its length (`STRAIGHT`); a heel thrown up stays clear of the hip (`FOLD`, for the elf's short legs). Made again: walk, jog, dwalk, drun, trudge of santa2 and santa3, walk and flee of the elf, walk and jog of the elf when played. Old man, neighbour, waitress were clean.
 - Measured in the street with `santa/knee.js`: biggest jolt at a slow walk 123 -> 5.5 degrees a frame, .35 stick 142 -> 9.6, none backwards; feet on the ground slide as before (.02 and .07 cm a frame). The elf when played: 369 -> 41 at a walk, 684 -> 81 at a run, still the least smooth.
 - After a new `elf.glb` run `far.mjs` again (helper.js, points must be the same).
+
+## The elf in every round (Dec 25, sheet `elf_along.jpg`)
+- Out of the opening (`arrive=1`) he hops off the sleigh a second after Santa (`hop`; when the cloud is gone) and takes a present out of the sack. The elf of the flight is on the page before, so there is only ever one.
+- He does not climb. While Santa is on the ladder or the roof he waits below (`below`): at the tower at its foot, looking up (`gaze`); when the lump comes down inside he has his flat hand on the wall (`feel`) and the wall pushes him back through the snow, by exactly as much as `gulp.js` bends it. Anywhere else he stays where he is and looks up. Clips: `gestures.py helper` -> `there.py`.
+- With the real monsters he used to stay in his hiding place for the rest of the night: now, when Santa is more than 10.5 m on and nothing is near the elf, he comes after him; and when he runs against a wall he hides right there.
+- Test: a whole round played by a stand-in who walks, beats the monsters, climbs and goes down the chimney: five doors to the star without an error, most triangles 146,000, at the arrival 163,000; he himself about 5,000. He hides for about a third of the night.
