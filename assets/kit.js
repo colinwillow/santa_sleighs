@@ -1,5 +1,6 @@
 // The kit every asset is made with. An asset is one item of a set; it builds itself from named parts that can move on their own.
 // How to write one: docs/areas/assets.md
+import { drift, spot } from './drift.js';
 import * as T from 'three';
 import { Build } from '../pieces/corner/build.js';
 import { U, materials } from '../pieces/corner/look.js';
@@ -79,7 +80,7 @@ async function plan(set, id, opt) {
     for (const w of K.P.panes) P.panes.push({ ...w, at: at(w.at), ry: w.ry + yaw, w: w.w * q.s, h: w.h * q.s });
     for (const s of K.P.solids) { const round = s.r != null, c = at([round ? s.x : (s.x0 + s.x1) / 2, 0, round ? s.z : (s.z0 + s.z1) / 2]), o = { y0: c[1] + s.y0 * q.s, y1: c[1] + s.y1 * q.s, n: s.n || K.item.id, bump: s.bump && q.name + '.' + s.bump, then: s.then && q.name + '.' + s.then, g: s.g || (s.part && K.parts[s.part]) }; P.solids.push(round ? { ...o, x: c[0], z: c[2], r: s.r * q.s } : { ...o, x: c[0], z: c[2], hx: (s.hx ?? Math.abs(s.x1 - s.x0) / 2) * q.s, hz: (s.hz ?? Math.abs(s.z1 - s.z0) / 2) * q.s, yaw: yaw + (s.yaw || 0) }); }
     if (q.still && !Object.keys(K.kids).length && (!K.set.plates || K.set === set)) { const to = q.parent || P.list.keys().next().value, inv = parts[to].matrixWorld.clone().invert(); for (const p of K.P.list.values()) pour(P.list.get(to).B, p.B, inv.clone().multiply(K.parts[p.name].matrixWorld)); h.remove(K.root); continue; }
-    kids[q.name] = K; for (const k in K.acts) { const a = K.acts[k]; acts[q.name + '.' + k] = { ...a, near: a.near && ((e, s) => [e[0], e[2], a.near[2] * s])(at([a.near[0], 0, a.near[1]]), q.s), move: a.move && ((x, _, t) => a.move(x, K.parts, t)), start: a.start && (x => a.start(x, K.parts)) }; }
+    kids[q.name] = K; for (const k in K.acts) { const a = K.acts[k]; acts[q.name + '.' + k] = { ...a, near: a.near && ((e, s) => [e[0], e[2], a.near[2] * s])(at([a.near[0], 0, a.near[1]]), q.s), move: a.move && ((x, _, t) => a.move(x, K.parts, t)), again: a.again && (x => a.again(x, K.parts)), start: a.start && (x => a.start(x, K.parts)) }; }
   }
   return { set, item, P, got, root, parts, acts, kids };
 }
@@ -103,7 +104,7 @@ const ready = new Map(), keyOf = (set, id, o) => typeof set !== 'string' || Obje
 export async function ahead(set, id, opt = {}) { const k = keyOf(set, id, opt), A = await fresh(set, id, opt); ready.has(k) ? ready.get(k).push(A) : ready.set(k, [A]); }
 async function fresh(set, id, opt) {
   const D = await plan(set, id, opt), { item, P, root, parts, acts, kids } = D, all = [], { tris, draws } = await mesh(D, all), st = {}; for (const k in acts) st[k] = { k: 0, to: 0 };
-  let one = null;
+  let one = null, DF = null;
   // a child sees its own actions under its own names
   const steps = [], walk = (d, pre) => { if (d.got.step) { const own = {}; for (const k in d.got.acts || {}) own[k] = st[pre + k]; steps.push((dt, t) => d.got.step(dt, t, d.parts, own, d.P.lights)); } for (const k in d.kids) walk(d.kids[k], pre + k + '.'); }; walk(D, '');
   // once: true = a tap plays it once and it is at rest again, ready for the next time (not on and off)
@@ -111,14 +112,14 @@ async function fresh(set, id, opt) {
   const A = { item, got: D.got, set: D.set, root, parts, acts, state: st, solids: P.solids, spots: P.spots, panes: P.panes, lights: P.lights, kids, tris: Math.round(tris), draws, moving: false,
     // sounds (assets/sound.js): once; or every frame as long as something goes on
     say: (k, vol, rate) => say(root, k, vol, rate), hum: (k, vol, rate) => hum(root, k, vol, rate),
-    act(n = Object.keys(acts)[0], on) { const s = st[n]; if (!s) return; if (on === undefined && acts[n].once) return A.hit(n); s.once = false; s.to = on === undefined ? +!s.to : +on; acts[n].start?.(s.to, parts); },
+    act(n = Object.keys(acts)[0], on) { const s = st[n]; if (!s) return; if (acts[n].lasts && s.to && !on) { DF?.back(); return; } if (on === undefined && acts[n].once) return A.hit(n); s.once = false; s.to = on === undefined ? +!s.to : +on; acts[n].start?.(s.to, parts); },
     // plays an action once and is at rest again, without playing it backwards
     // a finger on it: the next action in turn. Left out: what starts by itself (near) and what only answers a knock (quiet); an act with `then` stays done and plays that one from then on
     tap() { const l = Object.keys(acts).filter(k => !acts[k].near && !acts[k].quiet); if (!l.length) return false; const n = l[A.taps = ((A.taps ?? -1) + 1) % l.length], c = acts[n], s = st[n]; if (c.once && s.k) return true; if (c.then && s.to) { if (s.k === 1) A.hit(c.then); } else A.act(n); return true; },
     hit(n) { const s = st[n]; if (!s || s.k || s.to) return false; A.act(n, 1); s.once = true; return true; },
-    step(dt, t) { A.moving = false; for (const k in st) { const s = st[k]; if (s.k !== s.to) { A.moving = true; const d = dt / (acts[k].time || .6); const was = s.k; s.k = s.to > s.k ? Math.min(s.to, s.k + d) : Math.max(s.to, s.k - d); for (const [at, name, vol, rate, back] of acts[k].says || []) if (name[0] === '~') continue; else if (back < 0 ? was > s.k && (at >= 1 ? was >= 1 : at < was && at >= s.k) : s.k > was && (at <= 0 ? was <= 0 : at > was && at <= s.k)) say(root, name, vol, rate); acts[k].move?.(s.k, parts, t); if (s.once && s.k === 1) { s.once = false; s.k = s.to = 0; acts[k].move?.(0, parts, t); } } } for (const k in st) if (st[k].k > 0) for (const [at, name, vol, rate, end = 1] of acts[k].says || []) if (name[0] === '~' && st[k].k >= at && st[k].k <= end) hum(root, name.slice(1), vol, rate); for (const f of steps) f(dt, t); one?.check(); A.lit?.(); A.stops?.(); } };
+    step(dt, t) { A.moving = false; let was0 = null, back0 = false; for (const k in st) { const s = st[k]; if (s.k !== s.to) { A.moving = true; if (DF) { was0 ||= DF.before(); if (s.to < s.k || (s.once && !acts[k].lasts && s.k + dt / (acts[k].time || .6) >= 1)) back0 = true; } const d = dt / (acts[k].time || .6); const was = s.k; s.k = s.to > s.k ? Math.min(s.to, s.k + d) : Math.max(s.to, s.k - d); for (const [at, name, vol, rate, back] of acts[k].says || []) if (name[0] === '~') continue; else if (back < 0 ? was > s.k && (at >= 1 ? was >= 1 : at < was && at >= s.k) : s.k > was && (at <= 0 ? was <= 0 : at > was && at <= s.k)) say(root, name, vol, rate); acts[k].move?.(s.k, parts, t); if (s.k === 1 && acts[k].lasts) { s.once = false; DF?.done(); } else if (s.once && s.k === 1) { s.once = false; if (DF) was0 = DF.before(); s.k = s.to = 0; acts[k].move?.(0, parts, t); } } } if (was0) DF.after(was0, back0); for (const k in st) if (st[k].k > 0) for (const [at, name, vol, rate, end = 1] of acts[k].says || []) if (name[0] === '~' && st[k].k >= at && st[k].k <= end) hum(root, name.slice(1), vol, rate); for (const f of steps) f(dt, t); one?.check(); A.lit?.(); A.stops?.(); } };
   // all parts in 1 to 4 draws, moving or not (pack.js). LOOSE.on = every part by itself, to compare
-  await rest(); D.got.ready?.(A); await rest(); const mine = all.filter(m => m.parent), other = A.draws - all.length; one = LOOSE.on || opt.loose ? null : pack(root, mine); if (one) { const more = all.filter(m => m.parent && m.layers.mask).length + Math.max(0, other); A.pack = one; Object.defineProperty(A, 'draws', { get: () => one.draws + more }); } know(A); return A;
+  await rest(); D.got.ready?.(A); await rest(); const mine = all.filter(m => m.parent), other = A.draws - all.length; one = LOOSE.on || opt.loose ? null : pack(root, mine); if (one) { const more = all.filter(m => m.parent && m.layers.mask).length + Math.max(0, other); A.pack = one; Object.defineProperty(A, 'draws', { get: () => one.draws + more }); } DF = A.drift = drift(A, D, () => one?.check()); know(A); return A;
 }
 
 // its lights take the free places among the six the street can paint; lets go again with the function it returns
@@ -131,7 +132,7 @@ export function lamps(A) {
 // stands it in the real street: on the ground at x, z, turned by yaw; what stops you goes into `S.solids` (S = what street() gives). Returns a function that takes it away again.
 // The street's shadow is drawn only once: after placing, call bakeShadow (try.js shows how).
 export function place(S, A, x, z, yaw = 0, o = {}) {
-  const y = o.y ?? S.ground(x, z), c = Math.cos(yaw), n = Math.sin(yaw), list = [], q = new T.Quaternion(); A.root.position.set(x, y, z); A.root.rotation.y = yaw; S.scene.add(A.root); (S.here ||= new Set()).add(A); const dark = lamps(A);
+  const y = o.y ?? S.ground(x, z), c = Math.cos(yaw), n = Math.sin(yaw), list = [], q = new T.Quaternion(); A.root.position.set(x, y, z); A.root.rotation.y = yaw; S.scene.add(A.root); (S.here ||= new Set()).add(A); A.drift?.at(spot(A.item.id, x, z)); const dark = lamps(A);
   for (const s of A.solids) { const r = s.r != null, b = s.hx != null, a = r || b ? s.x : (s.x0 + s.x1) / 2, d = r || b ? s.z : (s.z0 + s.z1) / 2, e = { x: x + c * a + n * d, z: z - n * a + c * d, y0: y + s.y0 - (s.y0 < .05 ? .5 : 0), y1: y + s.y1, n: s.n || A.item.id }; if (r) e.r = s.r; else { e.hx = b ? s.hx : Math.abs(s.x1 - s.x0) / 2; e.hz = b ? s.hz : Math.abs(s.z1 - s.z0) / 2; e.yaw = yaw + (s.yaw || 0); }
     const g = s.g || (s.part && A.parts[s.part]);
     // monsters open this one instead of walking round it (monsters/path.js)
@@ -146,7 +147,7 @@ export function place(S, A, x, z, yaw = 0, o = {}) {
   // something that goes places by itself (a cart): roam({ A, P, S, dt, own, go, H }) from build() is called every frame; go(x, z, yaw, y, solid) stands it somewhere else, stops and all; own = its stops in S.solids
   const own = new Set(list.map(l => l.e)), go = A.go = (X, Zz, w, Y = S.ground(X, Zz), solid = true) => { const k = A.root.scale.x, C = Math.cos(w) * k, N = Math.sin(w) * k; A.root.position.set(X, Y, Zz); A.root.rotation.y = w; for (const l of list) { const s = l.s, a = s.r != null || s.hx != null ? s.x : (s.x0 + s.x1) / 2, d = s.r != null || s.hx != null ? s.z : (s.z0 + s.z1) / 2; l.e.x = X + C * a + N * d; l.e.z = Zz - N * a + C * d; l.e.y0 = Y + s.y0 * k - .5; l.e.y1 = Y + s.y1 * k; if (s.r == null) l.e.yaw = w + (s.yaw || 0); if (solid !== S.solids.includes(l.e)) solid ? S.solids.push(l.e) : out(l.e); } };
   A.roam = A.got.roam ? (P, dt, H) => A.got.roam({ A, P, S, dt, own, go, H }) : null;
-  return () => { dark(); S.here.delete(A); S.scene.remove(A.root); for (const l of list) out(l.e); A.stops = A.bumps = A.roam = A.go = null; };
+  return () => { dark(); A.drift?.off(); S.here.delete(A); S.scene.remove(A.root); for (const l of list) out(l.e); A.stops = A.bumps = A.roam = A.go = null; };
 }
 
 // Once a frame, after Santa and the camera have moved, for everything that stands in the street: list = the assets, who = Santa: what santa() gives back (with it he can hold on to things, ride.js), or only his P (pos, vel; still: true = nobody walks there, only the walls are put back); eye = the camera's position.

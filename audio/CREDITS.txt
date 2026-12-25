@@ -263,3 +263,8 @@ BANGS FOR THE FIGHT (Dec 25) -- recorded, all CC0, taken over from Cyanide (coli
 - launch_1..3 (bauble and wreath launchers), xboom_1..4 (the bauble bursts): "Rocket launch", "Missile sound", "Explosion", "Chunky Explosion", "Various sound effects", "Dull explosion": https://opengameart.org/content/rocket-launch , /missile-sound , /explosion-0 , /chunky-explosion , /various-sound-effects-0
 - mk_metal_1..4 (cars and dumpsters that are hit), slm_crack_1..4, slm_debris_1..3 (poles, monsters falling to pieces): "37 hits/punches" (independent.nu), "Punch" (qubodup), "75 CC0 breaking / falling / hit sfx", "80 CC0 RPG SFX" and "100 CC0 metal and wood SFX" (rubberduck), Kenney "Impact Sounds"
 - bh_stone, bh_metal, bh_wood, bh_dirt (where a shot lands): "75 CC0 breaking / falling / hit sfx", "100 CC0 SFX" (rubberduck), "Metal impact sounds", sword clashes (StarNinjas)
+
+THE ORNAMENT BOMB AND THE MILK (audio/ob_*, built by tools/sfx_bomb.py) -- recorded, all CC0, layered
+- ob_bang_1..2 (the blast), ob_sky_1..3 (a rocket opens), ob_crackle_1: "25 CC0 bang / firework SFX" by rubberduck (CC0): https://opengameart.org/content/25-cc0-bang-firework-sfx ; the roll under the blast is Cyanide's xboom_2, xboom_3 (listed above)
+- ob_milk_1..2 (a bottle bursts): "40 CC0 water / splash / slime SFX" by rubberduck (CC0): https://opengameart.org/content/40-cc0-water-splash-slime-sfx ; "Water splash and sand footsteps" by Peludo (CC0): https://opengameart.org/content/water-splash-and-sand-footsteps
+- the three blinks and the ball on the road: imp_glass_hit_01, imp_glass_hit_02 (listed above)
