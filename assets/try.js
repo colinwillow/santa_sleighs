@@ -14,6 +14,7 @@ export async function tryout(S, r, cam, H, q) {
   if (A.item.tags?.some(t => ['building', 'house', 'room'].includes(t)) || A.see) clear(S, box, at);
   place(S, A, at[0], at[1], at[2] || 0);
   if (own?.stand) { const y = at[2] || 0, c = Math.cos(y), n = Math.sin(y), w = ([a, e]) => [at[0] + c * a + n * e, at[1] - n * a + c * e], [x, z] = w(own.stand), [u, v] = w(own.see || [0, 0]); P.pos.set(x, 0, z); P.y = P.pos.y = S.ground(x, z); P.yaw = Math.atan2(u - x, v - z); H.C.face(P.yaw - Math.PI); H.C.snap(P); if (own.act) A.act(own.act, 1); }
+  A.him = H;
   // &spot=name: he starts on one of its spots, looking the way the spot says
   { const s = A.spots?.[q.get('spot')]; if (s) { const y = at[2] || 0, c = Math.cos(y), n = Math.sin(y), [a, b, e] = s.at, g = A.root.position.y; P.pos.set(at[0] + c * a + n * e, g + b, at[1] - n * a + c * e); P.y = P.pos.y; P.yaw = y + (Array.isArray(s.rot) ? s.rot[1] : s.rot || 0); H.C.face(P.yaw - Math.PI); H.C.snap(P); } }
   const rt = new T.WebGLRenderTarget(2048, 2048, { format: T.RedFormat, depthTexture: Object.assign(new T.DepthTexture(2048, 2048, T.UnsignedIntType), { compareFunction: T.LessEqualCompare, minFilter: T.LinearFilter, magFilter: T.LinearFilter }), minFilter: T.NearestFilter, magFilter: T.NearestFilter });
