@@ -1,4 +1,4 @@
-// Santa's wardrobe: one for him, for every garment anywhere. A tap on a garment close to him (or any tap while he stands right at it) and he puts it on; what he had on in that place, his own hat included, goes where the new thing was. It stays on until he swaps it.
+// Santa's wardrobe: one for him, for every garment anywhere. He stands at a garment, holds the hand button (assets/use.js) and puts it on; what he had on in that place, his own hat included, goes where the new thing was. It stays on until he swaps it.
 //   const W = closet(H);  W.put(A) puts it on   W.on.head / .face / .neck / .body / .belly = what he wears there (an asset) or null
 // Hats and the damage (assets/weapons/hurt.js): the hat flies off, he is bald, it comes back. hurt.js knows only hatter(H) of assets/houses/hat.js: state, off(), on(). Those three are replaced here, so that they mean whatever hat he has on.
 import * as T from 'three';
@@ -6,6 +6,7 @@ import { limbs } from '../home/limbs.js';
 import { hatter } from '../houses/hat.js';
 import { skinOf } from '../yard/util.js';
 import { say } from '../sound.js';
+import { use } from '../use.js';
 export const near = new Set(); const men = new WeakMap(), V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), Q = () => new T.Quaternion(), c01 = x => Math.min(1, Math.max(0, x)), sm = (x, a, b) => { x = c01((x - a) / (b - a)); return x * x * (3 - 2 * x); }, UP = V(0, 1, 0), ONE = V(1, 1, 1);
 // where a thing sits on him: the bone and the place in its axes. hat.json's skull says how big his head is
 export const SEAT = { head: { bone: 'Head', at: [0, .118, -.066] }, face: { bone: 'Head', at: 'nose' }, neck: { bone: 'Neck', at: [0, 0, .2] }, body: { bone: 'Spine1', at: [0, 0, .42] }, belly: { bone: 'Spine', at: [0, .05, .5] } };
@@ -55,12 +56,12 @@ export function closet(H) {
   const hang = (A, s, dt) => { const K = A.wear, h = s ? s.q : { vx: 0, vz: 0, x: 0, z: 0 }; K.swing ||= K.hang.map(() => ({ x: 0, z: 0, vx: 0, vz: 0 })); K.hang.forEach((n, i) => { const g = A.parts[n], w = K.swing[i], r = g.userData.r0 ||= g.rotation.clone(), z = 70 + i * 14, e = Math.min(dt, .03); w.vx += (-w.x * z - h.vx * 9) * e; w.vz += (-w.z * z - h.vz * 9) * e; w.vx *= Math.exp(-3.5 * e); w.vz *= Math.exp(-3.5 * e); w.x = Math.max(-.8, Math.min(.8, w.x + w.vx * e)); w.z = Math.max(-.8, Math.min(.8, w.z + w.vz * e)); g.rotation.set(r.x + w.x, r.y, r.z + w.z); }); };
   // his shadow is made of his own shape only: head and hat are added to it
   const dark = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide }), caps = []; const shade = () => { if (!B.cast) return; const A = on.head, want = A ? [W.bald.children[0], skinOf(A.parts.it)] : []; if (caps.of !== A) { for (const x of caps) x.removeFromParent(); caps.length = 0; caps.of = A; for (const x of want) if (x) { const n = new T.Mesh(x.geometry, dark); n.frustumCulled = false; n.matrixAutoUpdate = false; n.userData.of = x; B.cast.add(n); caps.push(n); } } for (const n of caps) { const x = n.userData.of; x.parent.updateWorldMatrix(true, false); n.matrixWorld.copy(x.parent.matrixWorld); n.visible = B.skin.visible; } };
-  // ---- the tap; it is not a jump as well
-  const read = I.read; I.read = dt => { read(dt); if (skip) { I.jump = false; skip = false; } };
-  const ray = new T.Raycaster(); const pick = (x, y) => { ray.setFromCamera({ x: x / innerWidth * 2 - 1, y: 1 - y / innerHeight * 2 }, cam); let best = null, bd = 9; for (const A of near) { if (A.wear.at !== 'rest' || !A.root.visible) continue; if (!A.root.parent) { near.delete(A); continue; } A.root.getWorldPosition(a); a.y += .1; const d = Math.hypot(a.x - P.pos.x, a.z - P.pos.z); if (d > 2.1 || Math.abs(a.y - P.pos.y) > 2.6) continue; const hit = ray.ray.distanceToPoint(a), slow = Math.hypot(P.vel.x, P.vel.z) < .7; if (hit < .32 || (d < .85 && slow)) { const w = hit < .32 ? hit : 1 + d; if (w < bd) { bd = w; best = A; } } } return best; };
+  // ---- the hand button (assets/use.js) offers the nearest one
+  const read = I.read; I.read = dt => { read(dt); offers(); };
+  const known = new WeakSet(), offers = () => { for (const A of near) { if (known.has(A)) continue; known.add(A); const u = use({ icon: 'wear', r: 1.5, up: 2.6, edge: A.parts?.it || A.root, when: () => !busy && !globalThis.READER?.state && !globalThis.PLACE?.GO?.armed, go: () => put(A),
+    at: () => { if (!A.root.parent || !near.has(A)) { known.delete(A); u.off(); if (!A.root.parent) near.delete(A); return null; } if (A.wear.at !== 'rest' || !A.root.visible) return null; A.root.getWorldPosition(a); a.y += .1; return a; } }); } };
   // somebody else pulls it off him (assets/monsters/hollowfight.js): the garment lies free in the world until back(); has he put on another one meanwhile, it falls at his feet
   R.lend = s => { const A = on[s]; if (!A || busy) return null; const w = A.wear; seats[s].g.updateWorldMatrix(true, false); a.setFromMatrixPosition(seats[s].g.matrixWorld); on[s] = null; w.at = 'lost'; if (w.body) { w.body.off(); w.body = null; w.live?.(0, 0, A.parts, 0); } world().attach(A.root); A.root.position.copy(a); A.root.rotation.set(0, P.yaw, 0); A.root.visible = true; return { A, back() { if (!on[s]) { sit(A); if (!w.dress) land(w); } else { A.root.scale.setScalar(1); lay(A, { x: P.pos.x, y: P.pos.y, z: P.pos.z, a: P.yaw }); } } }; };
-  R.pick = pick; R.free = () => !busy; R.W = () => W; if (typeof addEventListener === 'function') { addEventListener('pointerdown', e => { dn = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp }; }, true);
-    addEventListener('pointerup', e => { if (globalThis.LOCK || globalThis.READER?.state || globalThis.PLACE?.GO?.armed || !dn || dn.id !== e.pointerId || e.timeStamp - dn.t > 260 || Math.hypot(e.clientX - dn.x, e.clientY - dn.y) > 14 || e.target?.tagName !== 'CANVAS') return; const A = pick(e.clientX, e.clientY); if (A && put(A)) skip = true; }, true); }
+  R.free = () => !busy; R.W = () => W;
   men.set(H, R); globalThis.CLOSET = R; return R;
 }
