@@ -2,6 +2,7 @@
 // Its own axes: the door to the shop is in the front wall (+z) on the left, he comes in there and looks to -z, at the key in the back wall. The door on the right of the key is chained from this side.
 import * as T from 'three';
 import { gear, key, ball, rod, disc } from '../houses/tin.js';
+import { low } from './shapes.js';
 import { indoors } from '../houses/roomlight.js';
 import { shell } from '../houses/shell.js';
 import { CAM } from '../../pieces/corner/santa/camera.js';
@@ -69,7 +70,9 @@ export function shop(P) {
     const G = part('wheel', { at: [kx, ky, kz + .06], mat: 'metal' }); gear(G, 28, .083, .09, m(0x9a7a38, { ink: .012 }), 6); const K = part('key', { at: [kx, ky, kz + .1], rot: [0, 0, 0], mat: 'metal', hp: 999 }); K.push(0, 0, 0, -H); key(K, 1.45, {}, .5); K.pop(); steps.push((dt, t, q) => { q.wheel.rotation.z = -ck.t * F0.SPEED; q.key.rotation.z = -ck.t * F0.SPEED; }); }
   // ---- what fills it (shopfill.js), all on the key's time. It stands on the floor: the parts of these are lifted by FY like the others
   const rail = { x: -.2, z: .55, l: 2.4, r: 1.2, y: 2.96 }, pup = { x: 4.4, y: 3.32, z1: .2 }, Q = { list: P.list, part, box: (a, b, c, d, e, f, ...o) => P.box(a, b, c + FY, d + FY, e, f, ...o) };
-  F0.drive(Q, steps, ck, KEY, R, rail, [-4.15, 2.45], pup); F0.above(Q, steps, ck, KEY, R, brk); F0.gnomes(Q, steps, ck, rail, brk, h); F0.bench(Q, steps, ck, brk); F0.eyes(Q, steps, ck, R, brk); F0.clock(Q, steps, ck, [-4.15, 2.45], z0, brk); F0.puppets(Q, steps, ck, pup, brk); bang.iz = z0 - .06; F0.chain(Q, steps, OUT[0], z0 + .1, bang); const bits = F0.shards(P);
+  // what hangs under the ceiling and stands on the shelves is mostly far from him: no outline and no fine ink there
+  const L = low(Q);
+  F0.drive(L, steps, ck, KEY, R, rail, [-4.15, 2.45], pup); F0.above(L, steps, ck, KEY, R, brk); F0.gnomes(Q, steps, ck, rail, brk, h); F0.bench(Q, steps, ck, brk); F0.eyes(L, steps, ck, R, brk); F0.clock(Q, steps, ck, [-4.15, 2.45], z0, brk); F0.puppets(L, steps, ck, pup, brk); bang.iz = z0 - .06; F0.chain(Q, steps, OUT[0], z0 + .1, bang); const bits = F0.shards(P);
   P.put('lamp', 'houses/ws_lamp', { at: [1.45, FY + F0.BENCH.y, .78], rot: [0, 2.4, 0], opt: { reach: 1.4 } }); P.put('parts', 'houses/ws_parts', { at: [x1 - .01, 1.45 + FY, 1.75], rot: [0, -H, 0], opt: { clock: ck } });
   // ---- the tubes: three pairs on chains under tin hoods. The one on the right is dying
   const TUBE = [-3.1, 0, 3.1], ty = 3.05, on = [1, 1, 1], out3 = [0, 0, 0]; TUBE.forEach((x, i) => { const B = part('hood' + i, { at: [x, ty, .1], rot: [0, 0, i === 2 ? .07 : 0], mat: 'metal', hp: 12 }); B.prism([[-.3, 0], [.3, 0], [.12, .15], [-.12, .15]], -.0, .0001, m(0x5c6a5c)); B.push(0, 0, 0, H); B.prism([[-.3, 0], [-.11, .15], [.11, .15], [.3, 0], [.28, 0], [.1, .13], [-.1, .13], [-.28, 0]].reverse(), -.95, .95, m(0x5f7264, { ink: .014 })); B.pop(); for (const s of [-1, 1]) { B.path([[s * .8, .15, 0], [s * .74, h - ty, 0]], .018, 0x20241f, 0); }

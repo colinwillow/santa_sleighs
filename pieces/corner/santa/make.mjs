@@ -3,7 +3,7 @@
 // A new Santa: same command with his file. Needs Mixamo bone names and clips called as in CLIPS (rename them in the row below if his are called differently).
 import { createRequire } from 'module'; import { writeFileSync } from 'fs'; import { pathToFileURL } from 'url'; import { join } from 'path';
 const [, , inF, outF, texF, nm] = process.argv, rq = createRequire(join(nm || process.cwd(), 'x.js')), im = n => import(pathToFileURL(rq.resolve(n)).href);
-export const CLIPS = ['calm', 'walk', 'jog', 'legs_f', 'legs_l', 'legs_r', 'legs_b', 'jump', 'float', 'land', 'roll', 'slide', 'tuck', 'flip_open', 'fallroll', ...(process.env.CLIPS || 'di1,di2,di3,dwalk,drun,djog').split(',')];
+export const CLIPS = ['calm', 'walk', 'jog', 'legs_f', 'legs_l', 'legs_r', 'legs_b', 'jump', 'float', 'land', 'roll', 'slide', 'tuck', 'flip_open', 'fallroll', ...(process.env.CLIPS || 'di1,di2,di3,dwalk,drun,djog,rest,trudge').split(',')];
 const { NodeIO } = await im('@gltf-transform/core'), { ALL_EXTENSIONS } = await im('@gltf-transform/extensions'), F = await im('@gltf-transform/functions'), draco = (await im('draco3dgltf')).default, sharp = (await im('sharp')).default, { MeshoptSimplifier: MS } = await im('meshoptimizer'); await MS.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'draco3d.decoder': await draco.createDecoderModule() }), doc = await io.read(inF), R = doc.getRoot();
 for (const a of R.listAnimations()) if (!CLIPS.includes(a.getName())) { a.listChannels().forEach(c => c.dispose()); a.listSamplers().forEach(s => s.dispose()); a.dispose(); }
