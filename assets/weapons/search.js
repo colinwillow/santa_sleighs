@@ -55,5 +55,5 @@ export async function search(S, r, H, F, snd, { smash, free, give, list }) {
     // walking against it is asking
     sum = Math.hypot(I.x, I.y);
     const e = all.reduce((m, x) => !m || x.D < m.D ? x : m, null); if (e && ready(e) && sum > .5 && e.D < .5) { b.copy(e.m).sub(P.pos).setY(0).normalize(); const y = P.yaw; push = Math.sin(y) * b.x + Math.cos(y) * b.z > .75 && Math.hypot(P.vel.x, P.vel.z) < 1.2 ? push + dt : 0; if (push > K.push) { push = 0; start(e); } } else push = 0; }
-  return { all, step, start, get on() { return !!now || (after > 0 && near > 0 && bit); } };
+  return { all, step, start, get on() { return !!now || (bit && near > .12); } };
 }
