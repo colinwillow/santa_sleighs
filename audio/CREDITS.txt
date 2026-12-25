@@ -233,3 +233,9 @@ THE ROOM IN THE TOWER (audio/tw_*.mp3) -- recorded, all CC0, cut and levelled wi
 - tw_snore_1, tw_snore_2: snore_02 (played slower) and snore from "80 CC0 creature SFX #2" and "80 CC0 creature SFX" (rubberduck), credited above
 - tw_mumble_1..4: "Little Grunts", noises somebody made in their own sleep: https://opengameart.org/content/little-grunts
 - tw_cat_1, tw_cat_2: "Cat purr & meow": https://opengameart.org/content/cat-purr-meow
+
+THE CLOCKING-IN MACHINE (audio/ci_*.mp3, cut by tools/sfx_clockin.py) -- recorded, all CC0 on Freesound (looked up on their own pages), no synthesis; its other sounds are files credited above
+- ci_vac_on, ci_vac_loop: "Vacuum Turning On and Running.wav" by jpkweli, https://freesound.org/s/154783/        ci_dryer_loop: "Hairdryer.wav" by ryanharding95, https://freesound.org/s/272446/
+- ci_timer_ring: "Egg Timer, Ticking, Ringing" by Kinoton, https://freesound.org/s/468081/        ci_toast_on, ci_toast_pop: "Toaster Start and Stop" by drewtait, https://freesound.org/s/676374/
+- ci_garage: "Opening Old Garage Door" (its author's account is deleted), https://freesound.org/s/383828/        ci_crackle_loop: "gramophone_crackle.wav" by 3bagbrew, https://freesound.org/s/57746/
+- ci_yawn: "Yawn Male" by alegemaate, https://freesound.org/s/364695/ (played slower)
