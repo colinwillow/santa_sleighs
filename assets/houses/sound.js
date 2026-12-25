@@ -1,6 +1,6 @@
 // The workshop's noises, all recorded (audio/, sources in audio/CREDITS.txt). Nothing is loaded before the first tap. The works hum while they run and he is in the room.
 import { unpack } from '../cars/fly/sound.js';
-const ONE = { lever: 'mech_lever', stop: 'mech_conv_stop', start: 'mech_conv_start', bell: 'pu_bell_1', loop: 'mech_conv_loop', thud: 'impact_thud_a_1' };
+const ONE = { lever: 'mech_lever', stop: 'mech_conv_stop', start: 'mech_conv_start', bell: 'pu_bell_1', loop: 'mech_conv_loop', thud: 'impact_thud_a_1', bite: 'ck_crunch_1', bite2: 'ck_crunch_2', bite3: 'ck_crunch_3', swish: 'k_swoosh_1', jingle: 'jingle_1', bang: 'br_wood_1' };
 export function noises() {
   let ac = null, out = null, hum = null; const buf = {}, wait = [];
   const open = () => { if (ac) { if (ac.state !== 'running' && !document.hidden) ac.resume(); return; } try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; } ac.resume(); out = ac.createGain(); out.gain.value = .7; out.connect(ac.destination);
