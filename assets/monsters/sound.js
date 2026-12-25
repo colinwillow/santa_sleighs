@@ -10,6 +10,7 @@ export const sounds = { one: {
   ms_rope: 'ms_rope', ms_snap: 'ms_snap', ms_ice: n('ice', 2), ms_spring: 'ms_spring', ms_boot: n('boot', 2), ms_block: 'ms_block', ms_growl: 'ms_growl', ms_collapse: 'ms_collapse',
   ms_clack: n('clack', 2), ms_woodstep: n('woodstep', 2), ms_jaw: 'ms_jaw', ms_woodbreak: 'ms_woodbreak', ms_bauble: n('bauble', 2), ms_root: n('root', 2), ms_breathin: 'ms_breathin', ms_gate: 'ms_gate',
   ms_pop: n('pop', 2), ms_rattle: 'ms_rattle', ms_glassfall: 'ms_glassfall', ms_spark: ['el_spark_1', 'el_spark_2'], ms_nylon: n('nylon', 2), ms_raspberry: 'ms_raspberry', ms_belly: 'ms_belly', ms_tin: ['st_tin_1', 'st_tin_2', 'st_tin_3'],
+  ms_punch: ['sa_fist_1', 'sa_fist_2', 'sa_fist_3', 'sa_fist_4'], ms_break: ['slm_crack_1.jxa', 'slm_crack_2.jxa', 'slm_crack_3.jxa', 'slm_crack_4.jxa'], ms_thump: 'sa_thump',
   ms_strike: 'st_bell', ms_hotel: 'st_bikebell', ms_proud: 'fi_bells', ms_needle: 'hm_needle', ms_squeak: 'rs_squeak', ms_shears: 'ca_blade', ms_pail: ['st_tin_1', 'st_tin_3'], ms_bowl: 'ms_block', ms_lid: 'st_lid_up', ms_lidshut: ['st_lid_1', 'st_lid_2'],
 }, loop: { ms_tune: ['hm_music_loop', 34], ms_roll: ['ms_roll_loop', 2.2], ms_fan: ['ms_fan_loop', 3.7] } };
 export const VOICE = {
@@ -30,11 +31,13 @@ export const VOICE = {
 };
 function listen(A, b, V, m) {
   const s = b.state, fresh = s !== m.s, k = V.clock && s === 'wake' ? b[V.clock] : b.t; if (fresh) { m.s = s; m.k = -.001; m.bit = false; }
-  const play = x => A.say(x[1], x[2] ?? 1, x[3] ?? 1);
+  const play = x => A.say(x[1], (x[2] ?? 1) * (s === 'hit' ? .5 : 1), x[3] ?? 1);
   if (V[s] && k > m.k && k - m.k < .45) for (const x of V[s]) if (x[0] > m.k && x[0] <= k) play(x); m.k = k;
+  // every blow that tells has a real punch under what the monster is made of; it falls to pieces with a crack
+  if (fresh && s === 'hit') A.say('ms_punch', .8, 1); if (fresh && s === 'dead') { A.say('ms_punch', 1, .85); A.say('ms_thump', .8, 1); }
   if (s === 'attack' && !m.bit) { if (b.hot) m.h ??= b.t; if (m.h !== undefined && b.t >= m.h + V.bite[0]) { m.bit = true; m.h = undefined; play(V.bite); } } else m.h = undefined;
   if (V.still && b.seen !== m.seen) { m.seen = b.seen; if (b.seen && s !== 'asleep' && s !== 'dead') A.say(...V.still); }
-  if (b.bits) { if (m.bits !== b.bits) { m.bits = b.bits; m.v = b.bits.map(() => 0); A.say(...V.apart); } let c = 0; b.bits.forEach((x, i) => { const v = m.v[i]; m.v[i] = x.v.y; if (v < -1.4 && x.v.y > v + 1.2 && c++ < 2) { const q = V.bits.find(q => q[0].test(x.n)); if (q) A.say(q[1], q[2] * Math.min(1, -v / 4), q[3] ?? 1); } }); return; } m.bits = null;
+  if (b.bits) { if (m.bits !== b.bits) { m.bits = b.bits; m.v = b.bits.map(() => 0); A.say(...V.apart); A.say('ms_break', 1, .9); A.say('ms_thump', .7, .8); } let c = 0; b.bits.forEach((x, i) => { const v = m.v[i]; m.v[i] = x.v.y; if (v < -1.4 && x.v.y > v + 1.2 && c++ < 2) { const q = V.bits.find(q => q[0].test(x.n)); if (q) A.say(q[1], q[2] * Math.min(1, -v / 4), q[3] ?? 1); } }); return; } m.bits = null;
   if (s === 'asleep' || s === 'dead') return;
   m.gap -= m.dt; if (V.foot && b.feet) b.feet.forEach((f, i) => { const y = f.p.y, up = m.up[i]; m.up[i] = y > .03 || (up && y > .006); if (up && !m.up[i] && s !== 'wake' && m.gap <= 0) { m.gap = V.foot[3] || 0; A.say(...V.foot); } });
   const v = Math.hypot(b.v.x, b.v.z); if (V.way && s !== 'wake') { m.way += v * m.dt; if (m.way > V.way[0]) { m.way = 0; A.say(...V.way.slice(1)); } }
