@@ -22,8 +22,27 @@ Everything is on main. Checked in a headless browser only, never on a phone, and
 ### Every gun has two holds (Colin, Dec 25)
 - **Carried** (standing, walking, running, sprinting): from the right hand only, low beside his thigh, by the handle above its middle (spot `carry`), muzzle ahead. The left arm belongs to his walk. The gun follows the hand joint; his wrist lets it hang level. Table: `LOW` and `HOLD.<id>.low` in `assets/weapons/hold.js`; speeds in `RAISE`.
 - **Shooting**: `ARM.G.aimed` lifts it in .15 s, both hands on it, and .7 s after the last shot (`AIM.lower`) it goes down again. The first shot leaves on the way up. Table: `TWO` and `HOLD.<id>`.
-- **Elbows always hang down**, 25 cm or more under the shoulder, never up. If a hand cannot reach a handle, move the handle, not the elbow. The left hand holds an upright handle on a hinged iron (`foregrip` in `bits.js`, spot `second`); it folds forward along the gun while he carries it.
+- **Elbows always hang down**, 25 cm or more under the shoulder (the elf: about 15), never up. If a hand cannot reach a handle, move the handle, not the elbow. The left hand holds an upright handle on a hinged iron (`foregrip` in `bits.js`, spot `second`); it folds forward along the gun while he carries it.
 - A new gun: spots `grip`, `second`, `carry`; `foregrip()` and `carrygrip()`; a row in HOLD with `TWO` and `low`. Something may fold away for the carry: `low(k, parts, state)` in what the model returns, k = 1 carried (the bauble cannon lays its tree down).
 - `ARM.raised` (0..1) says which hold; `H.P.sprint` (0..1) is read for a wider swing.
 - The elf has smaller ones (`HOLD.<id>.elf`), otherwise they drag through the snow.
 - Pictures: `images/feedback/push/assets/built/guns_two_holds.jpg`.
+
+## God mode (Colin, Dec 25)
+- Switch: pause menu, the round backpack under the big "go on". Remembered (`santa.god`), off by default; `?god=1` = on for this visit. State: `GOD` in `assets/god.js`.
+- On: a backpack under the weapon button (column place 1). Hold it = every weapon as pictures, the game stands still; tap one, or slide to it and let go. Beside them = closed.
+- **One list: `assets/weapons/list.js`.** `GUNS` = what he can hold (`extra: 1` = only from the backpack so far: the icicle spear), `THROWN` = what the round button throws. A new row plus a picture of the same name in `ICON` (`assets/glass.js`) is all it takes.
+- With god mode on, a weapon is loaded when he chooses it. On the plain street `arm.js` itself comes with the first one.
+- Something to throw chosen: the weapon is put away (`ARM.bare`) until he fires. Golden bottles never run out.
+- Not in it, because nothing uses them in a fight yet: present bomb, jack-in-the-box, cookie tin shield.
+
+## The throw button
+- `thumb()` in `assets/glass.js`: Cyanide's place, middle 72 px from the right edge and 259 px above the bottom (390 x 844); sideways 114 px from the right, 126 px from the top. The kind button and the hand button lie relative to it. The weapon button is right above it, where Cyanide has its guns (39 px from the right, 337 px above the bottom; sideways 37 and 125 from the top); the other places of the column go up from there, sideways down.
+
+## Straight wrists (Colin, Dec 25: "I don't like how his wrist is always bent")
+- Forearm, wrist and back of the hand are one line: at most 15 degrees at rest and carrying, 25 shooting and loading (`WRIST` in hold.js). The solver `arm()` keeps it for every pose by itself: the fist turns round the handle first, then the handle lies aslant in the fist. A new weapon cannot break it.
+- Cane, bell, icicle, star: the arm hangs beside the hip, the weapon points ahead and slightly up. The raised hold is only the wind-up of a blow.
+- Carried guns hang level by turning in the fist (`RAISE.loose`), not by the wrist.
+- A hand that a clip moves and that holds something: `straight(B, side)` from hold.js (his ball and bottle, milk.js). Empty hands: the clips (santa).
+- Blows with a gun (santa/fight.js): `FIGHT.gun` true = no shot, `G.swung`: his arms belong to the clip, the gun stays in his right fist. `ARM.G.front`, `ARM.G.butt` (Vector3 in the space of `weapon_root_right`), `ARM.G.heavy`.
+- Sheet: `images/feedback/push/assets/built/wrists.jpg`.

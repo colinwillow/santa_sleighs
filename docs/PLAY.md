@@ -2,6 +2,7 @@
 
 The point: the look, the puzzles and the contraptions stay. But it has to be a really fun SHOOTER and BRAWLER, and that was already
 solved and tuned in Cyanide. "I don't necessarily want to reinvent the wheel." So: take Cyanide's controller, guns, throw and hit
+**CYANIDE FIRST (Colin, Dec 25: "my answer to everything: take example from Cyanide. I don't know why we are reinventing the wheel").** Before building or changing any control, button, camera, hold, move, hit or feel: open how Cyanide does it (`colinwillow/jax`, its code and its tuned defaults) and start from that, position and numbers included. Only looks, places, contraptions and gags are our own. Anything that differs on purpose is listed here with the reason.
 feel with their TUNED DEFAULTS from its current main (github.com/colinwillow/jax, read only; attach it with add_repo, access read).
 Not the old copy in this repo's src/, and not from memory. Port the rules and the numbers; the look stays ours.
 
