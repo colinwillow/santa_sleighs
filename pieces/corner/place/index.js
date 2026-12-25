@@ -8,9 +8,9 @@ import { SETS, SIZE, MAX, thing, toText, fromText, fromJSON } from './layout.js'
 import { screen } from './ui.js';
 import { town, isPlace, ROADS } from './town.js';
 import { ALONE } from './light.js';
-const TILT = .93, NEAR = 4.5, WIDE = 150, FARAWAY = 25, RISE = .06, LIMIT = { tris: 170000, draws: 200 }, KEY = 'santa.place', rad = Math.PI / 180, clamp = T.MathUtils.clamp;
+const TILT = .93, NEAR = 4.5, WIDE = 210, FARAWAY = 25, RISE = .06, LIMIT = { tris: 170000, draws: 200 }, KEY = 'santa.place', rad = Math.PI / 180, clamp = T.MathUtils.clamp;
 export async function placing(S, r, cam, H, q) {
-  const EMPTY = q.has('empty'), WALK = q.has('walk'), W = WALK ? '&walk=1' : '', FAR = EMPTY ? WIDE : 52, ROOM = EMPTY ? { ...S.box } : { x0: -9, x1: 9, z0: -42, z1: 6 }, BASE = EMPTY ? { tris: 32000, draws: 14 } : { tris: 150000, draws: 24 };
+  const EMPTY = q.has('empty'), WALK = q.has('walk'), W = WALK ? '&walk=1' : '', FAR = EMPTY ? WIDE : 52, ROOM = EMPTY ? { ...S.box } : { x0: -9, x1: 9, z0: -42, z1: 6 }, BASE = EMPTY ? { tris: 44000, draws: 26 } : { tris: 150000, draws: 24 };
   let now = [], last = '[]', past = [], sel = null, n = 1, walking = false, lit = [], list = {}, cur = null, bare = false, t = 0, dirty = false, soon = 0, look = 0; const V = new Map(), F = new T.Vector3(-.5, 0, -7), v = { a: .35, d: innerWidth < innerHeight ? 21 : 15 };
   const plain = l => l.map(({ k, x, z, a, s, y }) => ({ k, x, z, a, s, y })), str = l => JSON.stringify(l.map(({ u, ...o }) => ({ u, ...plain([o])[0] })));
   // ---- what is stored on the phone: { cur: { s: id, e: id }, all: { id: { t: text, p: picture } } }
@@ -35,7 +35,7 @@ export async function placing(S, r, cam, H, q) {
     dirty = true; shine(); weigh(); if (at(sel)) ring(); }).catch(e => console.warn(e));
   // ---- whole places as pieces (town.js), on free ground only
   const pieces = () => TN && now.some(isPlace), plainOwn = () => now.filter(o => !isPlace(o)), land = () => Object.assign(ROOM, S.box), mine = id => { const L = fromText(store.all[id]?.t || ''); return L && L.empty && L.things.length && !L.things.some(isPlace) ? L : null; };
-  const TN = EMPTY ? town(S, { own: mine, stand: put, cost: k => { const [set, id] = k.split('/'), i = list[set]?.find(i => i[0] === id); return i ? [i[2], i[3]] : [6000, 4]; }, busy: [() => plainOwn().map(o => { const f = foot(o, V.get(o.u)); return [f[0], f[1], f[2]]; })] }) : null; if (TN) TN.on.live = u => V.get(u)?.A;
+  const TN = EMPTY ? town(S, { own: mine, stand: put, cost: k => { const [set, id] = k.split('/'), i = list[set]?.find(i => i[0] === id); return i ? [i[2], i[3]] : [6000, 4]; }, busy: [() => plainOwn().map(o => { const f = foot(o, V.get(o.u)); return [f[0], f[1], f[2]]; })] }) : null; if (TN) TN.on.live = u => V.get(u)?.A; if (TN) S.afar = TN.ray;
   // puts a piece where it fits best near x, z; keep = it stays turned the way it is
   async function dock(o, x, z, keep) { const d = await TN.def(o.k), f = TN.fit(o, x, z, d, keep); if (!f) return false; o.x = f.x; o.z = f.z; o.a = f.a; Object.assign(o, thing(o)); o.at = d.yard ? null : TN.cell(o.x, o.z); return true; }
   // the street can paint only a few lamps: the nearest get them
@@ -78,7 +78,7 @@ export async function placing(S, r, cam, H, q) {
     undo: () => { if (!past.length) return; last = past.pop(); now = JSON.parse(last); ui.undo(past.length); if (!at(sel)) pick(null); else pick(sel); sync().then(ring); save(); },
     camera: () => walk(!walking),
     async pick(k, e) { if (now.length >= MAX) return; touched = true; ui.wait(e, true); try { if (k.startsWith('places/')) return await newPlace(k); loaded[k.split('/')[0]] = await loadSet(k.split('/')[0]); const [x, z] = [clamp(F.x, ROOM.x0, ROOM.x1), clamp(F.z, ROOM.z0, ROOM.z1)], [set, id] = k.split('/'), big = (list[set]?.find(i => i[0] === id)?.[2] || 0) > 6000, o = { ...thing({ k, x, z, a: big ? 0 : Math.round(v.a / rad / 45) * 45 }), u: n++ }; now.push(o); await sync(); const w = V.get(o.u), R = foot(o, w); let bx = o.x, bz = o.z; for (let i = 0; i < 260; i++) { const a = i * 2.4, d = .32 * Math.sqrt(i), X = clamp(x + Math.cos(a) * d * 1.3, ROOM.x0, ROOM.x1), Z = clamp(z + Math.sin(a) * d * 1.3, ROOM.z0, ROOM.z1); if (now.every(q => { if (q === o) return true; const f = foot(q, V.get(q.u)); return Math.hypot(f[0] - X - R[0] + o.x, f[1] - Z - R[1] + o.z) > (f[2] + R[2]) * .82; })) { bx = X; bz = Z; break; } } if (!at(o.u)) return; o.x = bx; o.z = bz; Object.assign(o, thing(o)); commit(); await work; pick(o.u); } finally { ui.wait(e, false); } },
-    async fresh(set, have) { try { const s = loaded[set] = await loadSet(set); return s.items.filter(i => !/_far$/.test(i.id) && !have.includes(i.id)).map(i => [i.id, i.name]); } catch { return []; } },
+    async fresh(set, have) { try { const s = loaded[set] = await loadSet(set); return s.items.filter(i => !/_(far|town)$/.test(i.id) && !have.includes(i.id)).map(i => [i.id, i.name]); } catch { return []; } },
     draw: k => (work = work.then(() => thumb(k).catch(() => null))),
     async share() { save(); const s = `${location.origin}${location.pathname}?place=1${EMPTY ? '&empty=1' : ''}#layout=${toText(withParts(layout()))}`; try { await navigator.clipboard.writeText(s); ui.ok(true); setTimeout(() => ui.ok(false), 1600); } catch { ui.text(s); } },
     layouts: () => (save(shoot()), Object.keys(store.all)).map(id => ({ id, name: nameOf(id), pic: store.all[id].p, on: id === cur })), name(id, s) { const L = fromText(store.all[id]?.t || ''); if (!L) return; L.name = s.trim() || newName(); store.all[id].t = toText(L); keep(); },
