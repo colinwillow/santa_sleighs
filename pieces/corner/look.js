@@ -12,12 +12,14 @@ export const U = {
   uSelf: { value: 1 },
   // metres of clear air before the fog begins, for looking at a town from high above
   uAir: { value: 0 },
+  // 1 = a town while he walks: what is far off lies darker, so that one sign can call
+  uDusk: { value: 0 },
   // squares: first and last one; which square has which part of the shadow sheet; how much of the sheet the near one leaves free
   uTw: { value: new T.Vector4(0, 0, 0, 0) }, uTs: { value: [0, 99, 99, 99, 99].map(i => new T.Vector4(i, i, 0, 0)) }, uTn: { value: new T.Vector2() },
   uP: { value: [] }, uC: { value: [] }, uR: { value: [] }, uRC: { value: [] },
 };
 export const COMMON = `precision highp float; precision highp sampler2DArray;
-uniform sampler2DArray uTiles; uniform sampler2D uPl,uNo; uniform highp sampler2DShadow uSh,uSs; uniform mat4 uShM,uSsM; uniform float uT; uniform float uSelf; uniform float uAir; uniform vec3 uPx; uniform vec4 uP[6]; uniform vec3 uC[6]; uniform vec4 uTw,uTs[5]; uniform vec2 uTn;
+uniform sampler2DArray uTiles; uniform sampler2D uPl,uNo; uniform highp sampler2DShadow uSh,uSs; uniform mat4 uShM,uSsM; uniform float uT; uniform float uSelf; uniform float uAir; uniform float uDusk; uniform vec3 uPx; uniform vec4 uP[6]; uniform vec3 uC[6]; uniform vec4 uTw,uTs[5]; uniform vec2 uTn;
 vec2 tile(vec3 p){ return clamp(floor((p.xz-vec2(-.5,-9.))/26.+.5),uTw.xy,uTw.zw); }
 const vec3 FOG=vec3(.176,.306,.267), LAMP=vec3(${LAMP.x.toFixed(2)},${LAMP.y.toFixed(2)},${LAMP.z.toFixed(2)});
 // dark paint gets more of its own colour back than light paint, what is lit already gets little; a = the paint, c = as it is lit
@@ -26,7 +28,7 @@ vec3 warm(vec3 a, vec3 C){ return mix(a*C, dot(a,vec3(.3,.6,.1))*C*vec3(.88,.92,
 vec3 ownPaint(vec3 c,vec3 a,float k){ const vec3 G=vec3(.3,.6,.1); float w=max(dot(a,G),.004); return c+(a*.80+vec3(.022,.029,.026))*(1.-smoothstep(.10,.80,w))*k*uSelf*(1.-.8*min(dot(c,G)/w,1.)); }
 float st(float a,float x){ return clamp((x-a)/max(fwidth(x-a),1e-5)+.5,0.,1.); }
 vec3 paper(vec3 c){ vec2 q=gl_FragCoord.xy/uPx.z; float g=texture(uNo,q/380.).b-.5, m=texture(uNo,q/900.).r-.5; return c*(1.+g*.2+m*.09)+g*.018; }
-vec3 fog(vec3 c,float d,float e){ return mix(c,FOG,(1.-exp(-max(d-13.-uAir,0.)/62.))*(1.-.8*min(e,1.))); }
+vec3 fog(vec3 c,float d,float e){ c*=1.-uDusk*smoothstep(15.,55.,d)*(.26+.22*min(e,1.)); return mix(c,FOG,(1.-exp(-max(d-13.-uAir,0.)/62.))*(1.-.8*min(e,1.))); }
 // his own moving shadow (santa/body.js); a matrix of zeros = nobody there
 float him(vec3 p){ vec4 q=uSsM*vec4(p,1.); vec3 s=q.xyz*.5+.5; if(q.w<.5||s.x<0.||s.y<0.||s.x>1.||s.y>1.||s.z>1.) return 1.; return st(.5,texture(uSs,vec3(s.xy,s.z-.0022))); }
 float shade(vec3 p,vec3 N,float j){ vec3 w=(j-.5)*vec3(.2,.14,.2); w-=N*dot(N,w); vec2 t=tile(p),k=1.-uTn; vec4 b=uTs[0]; if(t!=b.xy){ k=vec2(.25,.5); for(int i=1;i<5;i++) if(t==uTs[i].xy) b=uTs[i]; } p-=vec3(t.x,0.,t.y)*26.; if(uTn.x>0.&&13.-max(abs(p.x+.5),abs(p.z+9.))<j*3.4-.6) return 1.; vec4 q=uShM*vec4(p+N*.06+w,1.); vec3 s=q.xyz/q.w*.5+.5; if(t!=b.xy||s.x<0.||s.y<0.||s.x>1.||s.y>1.) return 1.; return st(.5,texture(uSh,vec3(b.zw+s.xy*k,s.z-.0006))); }

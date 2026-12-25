@@ -1,4 +1,5 @@
 // Houses, built from one box of parts (parts.js). Each house has its own file; opt: wall, door, snow, lights, far, number, inside, split.
+import { snowEased } from './snow_eased.js';
 import { WALLS } from './parts.js';
 import { frame } from './star.js';
 import { narrow } from './narrow.js';
@@ -7,6 +8,7 @@ import { bungalow } from './bungalow.js';
 import { tower } from './tower.js';
 import { towerroom } from './towerroom.js';
 import { trailer } from './trailer.js';
+import { kitchenroom } from './kitchenroom.js';
 import { stairhouse } from './stairs.js';
 import { lights } from './lights.js';
 import { shop } from './shop.js';
@@ -35,6 +37,7 @@ export default {
     { id: 'tower_night', name: 'Tower house, nobody home', tags: ['house'], size: [7.5, 10.8, 7], build: (P, o) => tower(P, { wall: 0x8f9a86, lights: false, snow: 1.3, number: 31, seed: 9, ...o }) },
     { id: 'tower_far', name: 'Tower house, far away', tags: ['house', 'far'], size: [7.5, 10.8, 7], build: (P, o) => tower(P, { far: true, ...o }) },
     { id: 'tower_room', name: 'Round room in the tower', tags: ['house', 'room', 'chimney Santa fits', 'christmas'], size: [5, 2.9, 5], build: towerroom },
+    { id: 'inventor_kitchen', name: 'Inventor\'s kitchen, in the trailer', tags: ['house', 'room', 'machine', 'christmas'], size: [4, 3.6, 5.8], build: kitchenroom },
     { id: 'trailer', name: 'Trailer home', tags: ['house', 'opens', 'awning rolls up'], size: [7.4, 5.2, 4.6], build: trailer },
     { id: 'trailer_night', name: 'Trailer, moved out', tags: ['house'], size: [7.4, 5.2, 4.6], build: (P, o) => trailer(P, { wall: 0xa8b0a0, band: 0x3f6b66, lights: false, snow: 1.4, number: 66, seed: 12, chimney: 'tin', ...o }) },
     { id: 'trailer_far', name: 'Trailer, far away', tags: ['house', 'far'], size: [7.4, 5.2, 4.6], build: (P, o) => trailer(P, { far: true, ...o }) },
@@ -63,6 +66,7 @@ export default {
     { id: 'halfbuilt_night', name: 'House nobody finished, dark', tags: ['house'], size: [8, 8.2, 8], build: (P, o) => halfbuilt(P, { lights: false, seed: 37, snow: 1.3, ...o }) },
     { id: 'halfbuilt_far', name: 'House nobody finished, far away', tags: ['house', 'far'], size: [8, 8.2, 8], build: (P, o) => halfbuilt(P, { far: true, ...o }) },
     { id: 'street_star', name: 'Star over the road, a point for every house', tags: ['street', 'light'], size: [8.6, 7, .6], build: frame },
+    { id: 'snow_eased', name: 'Snow family, street lit again', tags: ['figure'], size: [1.9, 1.5, 1.3], build: snowEased },
     { id: 'take_mat', name: 'Doormat, worn through', tags: ['door', 'small'], size: [1, .04, .55], build: K.mat },
     { id: 'take_arm', name: 'Somebody\'s arm, too long', tags: ['door', 'grabs'], size: [.2, .2, 1.9], build: K.arm },
     { id: 'take_flap', name: 'Dog\'s flap, and whose it is', tags: ['door', 'opens', 'dog'], size: [.55, .6, .7], build: K.flap },

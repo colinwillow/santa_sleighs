@@ -85,7 +85,8 @@ export async function hunt(S, r, cam, H, q, o = {}) {
   const eye = dt => { let v = false; for (const y of [.1, foe.h * .6, foe.h]) { at.copy(pos).setY(pos.y + y).project(cam); if (at.z < 1 && Math.abs(at.x) < 1.06 && Math.abs(at.y) < 1.1) v = true; } d2.subVectors(pos, P.pos).setY(0); if (v && d2.length() < 5 && d2.normalize().x * n(P.yaw) + d2.z * c(P.yaw) < -.15) v = false; away = v ? 0 : away + dt; watched = v || away < .12; A.watch(watched); };
   // a blow stops everything for a moment, and it gives under it like dough
   let halt = 0, sq = 0, sv = 0;
-  const world = () => { const y = A.root.rotation.y; pos.set(A.root.position.x + (b.pos.x * c(y) + b.pos.z * n(y)) * z, pos.y, A.root.position.z + (b.pos.z * c(y) - b.pos.x * n(y)) * z); pos.y = floorAt(S, pos.x, pos.z, pos.y); return pos; };
+  // the ball that says whether it is in the picture goes along with it (gnome, stocking, wreath and puffer never moved theirs and vanished; found by the diner)
+  const world = () => { if (A.ball && kind !== 'snake') { A.ball.center.x = b.pos.x; A.ball.center.z = b.pos.z; } const y = A.root.rotation.y; pos.set(A.root.position.x + (b.pos.x * c(y) + b.pos.z * n(y)) * z, pos.y, A.root.position.z + (b.pos.z * c(y) - b.pos.x * n(y)) * z); pos.y = floorAt(S, pos.x, pos.z, pos.y); return pos; };
   pos.y = o.leap ? S.ground(spots[0][0], spots[0][1]) : spots[0][3] ?? S.ground(spots[0][0], spots[0][1]);
   // shifts it in the world; planted feet stay unless `feet`
   const shift = (x, w, feet) => { const y = A.root.rotation.y, lx2 = (x * c(y) - w * n(y)) / z, lz2 = (x * n(y) + w * c(y)) / z; b.pos.x += lx2; b.pos.z += lz2; if (feet) for (const f of b.feet || []) for (const k of ['p', 'from', 'to']) if (f[k]) { f[k].x += lx2; f[k].z += lz2; } };
