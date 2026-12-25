@@ -274,6 +274,7 @@ THE SEWING MACHINE -- no new files: pistol_shot_1..4, ms_clack (all listed above
 
 SANTA'S VOICE (sv1_*, sv2_*.mp3): generated with ElevenLabs (eleven_v3) on Colin's account, his own designed voices santa_washed_up_01 (sv1) and santa_washed_up_02 (sv2); used by pieces/corner/santa/voice.js sv2_gar_1 to 10: ten lines for the garage, the same voice, played by assets/garage/lines.js.
 sv3_*.mp3: ElevenLabs Speech to Speech (eleven_multilingual_sts_v2), the sv2 takes performed in the voice santa_washed_up_01
+- pl_back (the reverse beeper of the cars): "Back Up BEEP Only" by Bon_Vivant_Pictures, CC0, a construction truck backing up, recorded with a Tascam DR-07: https://freesound.org/s/449081/ (one beep, cut from the free preview, the rumble below 700 Hz taken out)
 
 COLLECTING AND BUTTONS (audio/go_*, built by tools/sfx_got.py, played by assets/got.js) -- recorded, all CC0, layered from files credited above, nothing downloaded for it, no synthesis:
 - go_up (st_cork, ms_clack), go_cookie (ck_crunch, sa_fist, ms_clack, st_coin), go_milk and go_gold (ms_clink, ms_clack, hm_gulp, ms_box, sa_thump, st_coin, st_bell), go_gun (sa_thump, pad_latch, mk_metal, ms_clack, mech_lever, st_lid, fi_cassette)
