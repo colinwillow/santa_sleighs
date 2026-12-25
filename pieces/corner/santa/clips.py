@@ -83,6 +83,7 @@ def plant(L, TT, ts, down, o):
     return L, TT, t, f'STEPS {V:.2f} m/s at normal pace, {step} m a cycle, feet down over {info} m, left foot under him {under}, hips moved {hy.min() * 100:.0f}..{hy.max() * 100:.0f} cm'
 def one(job):
     name, f, loop = job; how = loop.split('/'); loop = how[0]; f, _, cn = f.partition('#'); s = Glb(os.path.join(DIR, f + '.glb')); s.S[:] = np.where(s.S < .5, s.S, 1.); cn = cn or next(iter(s.clips())); ts, R, T = s.sample(cn);
+    if loop == 'part': a, b = [int(np.abs(ts - float(v)).argmin()) for v in how[1:3]]; R = R[a:b + 1]; T = T[a:b + 1]; ts = ts[a:b + 1] - ts[a]; loop = 'once'
     if loop == 'cut':
         # a piece out of a long clip, from:to:blend in seconds, closed to a loop: its end melts into what came just before its beginning
         a, b, x = [int(np.abs(ts - v).argmin()) for v in (float(how[1]), float(how[2]), float(how[3]))]; k = (np.arange(x) + 1)[:, None, None] / (x + 1); k = k * k * (3 - 2 * k); r, q = R[a:b].copy(), T[a:b].copy(); r[-x:] = slerp(r[-x:], R[a - x:a], k); q[-x:] = q[-x:] * (1 - k) + T[a - x:a] * k; R = np.r_[r, r[:1]]; T = np.r_[q, q[:1]]; ts = np.arange(len(R)) * (ts[1] - ts[0]); loop = 'loop'
