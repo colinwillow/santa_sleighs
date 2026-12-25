@@ -9,12 +9,13 @@ const sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); retur
 let sq = [{ x: 0, z: 0, a: 0, road: 'one' }], at = new Map([['0,0', sq[0]]]);
 const COS = [1, 0, -1, 0], SIN = [0, 1, 0, -1], home = (s, x, z) => { const X = x - MID[0] - s.x * TILE, Z = z - MID[1] - s.z * TILE, c = COS[s.a], n = SIN[s.a]; return [c * X - n * Z, n * X + c * Z]; };
 // how far from the middle of the road, in the square's own axes
-const off = (road, x, z) => road === 'cross' ? Math.min(Math.abs(x), Math.abs(z)) : road === 'bend' ? Math.abs(Math.hypot(x - H2, z - H2) - H2) : road === 'end' && z < 0 ? Math.hypot(x, z) : Math.abs(x);
-const side = (s, x, z) => .16 * sm(2.55, 3, off(s.road, ...home(s, x, z)));
+// 'lot' = a parking lot: two cleared lanes from side to side in every square, between them low snow where the cars stand; 'lotx' = the same with a lane across
+const LANE = 6.5, LOTTY = r => r === 'lot' || r === 'lotx', off = (road, x, z) => LOTTY(road) ? Math.min(Math.abs(Math.abs(z) - LANE), road === 'lotx' ? Math.abs(x) : 99) : road === 'cross' ? Math.min(Math.abs(x), Math.abs(z)) : road === 'bend' ? Math.abs(Math.hypot(x - H2, z - H2) - H2) : road === 'end' && z < 0 ? Math.hypot(x, z) : Math.abs(x);
+const side = (s, x, z) => (LOTTY(s.road) ? .06 : .16) * sm(2.55, 3, off(s.road, ...home(s, x, z)));
 // the same for a square that lies alone, in its own axes
-export const alone = (road, x, z) => { const d = Math.max(0, Math.abs(x) - H2, Math.abs(z) - H2); return .16 * sm(2.55, 3, off(road, x, z)) * (1 - sm(0, 3, d)) + .16 * sm(0, 3, d) + sm(0, 10, d) * .6; };
+export const alone = (road, x, z) => { const d = Math.max(0, Math.abs(x) - H2, Math.abs(z) - H2); return (LOTTY(road) ? .06 : .16) * sm(2.55, 3, off(road, x, z)) * (1 - sm(0, 3, d)) + .16 * sm(0, 3, d) + sm(0, 10, d) * .6; };
 // which sides the road leaves by, as steps in the grid
-export const ends = (road, a) => (road === 'cross' ? [[0, 1], [0, -1], [1, 0], [-1, 0]] : road === 'bend' ? [[0, 1], [1, 0]] : road === 'end' ? [[0, 1]] : [[0, 1], [0, -1]]).map(([x, z]) => [COS[a] * x + SIN[a] * z, COS[a] * z - SIN[a] * x]);
+export const ends = (road, a) => (LOTTY(road) ? [] : road === 'cross' ? [[0, 1], [0, -1], [1, 0], [-1, 0]] : road === 'bend' ? [[0, 1], [1, 0]] : road === 'end' ? [[0, 1]] : [[0, 1], [0, -1]]).map(([x, z]) => [COS[a] * x + SIN[a] * z, COS[a] * z - SIN[a] * x]);
 // how far a spot is from the middle of the nearest road of its square
 export const roadOff = (x, z) => { const s = at.get(Math.floor((x - AREA.x0) / TILE) + ',' + Math.floor((z - AREA.z0) / TILE)); return s ? off(s.road, ...home(s, x, z)) : 99; };
 // height you stand on: road 0, pavement and yards under a hand of snow, from the edge on a very gentle rise
@@ -22,6 +23,7 @@ export function ground(x, z) {
   const i = Math.floor((x - AREA.x0) / TILE), j = Math.floor((z - AREA.z0) / TILE), s = at.get(i + ',' + j); if (s) return side(s, x, z);
   let best = sq[0], d = 1e9; for (const s of sq) { const e = Math.max(Math.abs(x - MID[0] - s.x * TILE), Math.abs(z - MID[1] - s.z * TILE)) - H2; if (e < d) { d = e; best = s; } } d = Math.max(0, d); return side(best, x, z) * (1 - sm(0, 3, d)) + .16 * sm(0, 3, d) + sm(0, 10, d) * .6;
 }
+const ROWS = [-13, -LANE, 0, LANE, 13].flatMap(c => c % 13 ? [-3, -2.75, -2.55, 0, 2.55, 2.75, 3].map(o => c + o) : [c]).concat(0);
 const FINE = [-13, -11, -8.5, -6, -4.1, -3, -2.75, -2.55, -1.2, 0, 1.2, 2.55, 2.75, 3, 4.1, 6, 8.5, 11, 13], OUT = [1, 2.2, 3.6, 5.5, 8, 10, 14, 24, 45, 75];
 export async function empty(r) {
   await textures(r); const M = materials(), scene = new T.Scene(), solids = [], cnt = [];
@@ -34,7 +36,7 @@ export async function empty(r) {
     const key = JSON.stringify(l); if (key === was) return false; was = key; sq = l; at = new Map(l.map(s => [s.x + ',' + s.z, s])); const xs = l.map(s => s.x), zs = l.map(s => s.z), lo = [Math.min(...xs), Math.min(...zs)], hi = [Math.max(...xs), Math.max(...zs)]; U.uTw.value.set(...lo, ...hi); TOWN.cells = l.map(s => [s.x, s.z]);
     const box = S.box = { x0: AREA.x0 + lo[0] * TILE, x1: AREA.x1 + hi[0] * TILE, z0: AREA.z0 + lo[1] * TILE, z1: AREA.z1 + hi[1] * TILE };
     // the snow: one net over everything, fine where a road's edge runs. A square of the net that lies in the road is left out
-    const lines = (k, a, b, m) => { const q = new Set(OUT.flatMap(o => [a - o, b + o])); for (let i = lo[k]; i <= hi[k]; i++) for (const f of FINE) q.add(+(m + i * TILE + f).toFixed(3)); return [...q].sort((x, y) => x - y); }, X = lines(0, box.x0, box.x1, MID[0]), Z = lines(1, box.z0, box.z1, MID[1]), n = X.length, pos = [], ix = [], B = new Build();
+    const lines = (k, a, b, m) => { const q = new Set(OUT.flatMap(o => [a - o, b + o])); for (let i = lo[k]; i <= hi[k]; i++) for (const f of k && l.some(s => LOTTY(s.road)) ? ROWS : FINE) q.add(+(m + i * TILE + f).toFixed(3)); return [...q].sort((x, y) => x - y); }, X = lines(0, box.x0, box.x1, MID[0]), Z = lines(1, box.z0, box.z1, MID[1]), n = X.length, pos = [], ix = [], B = new Build();
     for (const z of Z) for (const x of X) { const h = ground(x - 1e-3 * Math.sign(x - MID[0]), z - 1e-3 * Math.sign(z - MID[1])); pos.push(x, h < .004 ? -.09 : h, z); }
     // a road that is not straight gets its own strips of snow along it, the net only begins beside them
     const round = l.filter(s => s.road === 'bend' || s.road === 'end'), near = (x, z) => round.some(s => { const [u, w] = home(s, x, z); return Math.abs(u) < H2 && Math.abs(w) < H2 && off(s.road, u, w) < 3.05; });
@@ -45,8 +47,8 @@ export async function empty(r) {
     for (const I of lots.values()) { const h = new T.BufferGeometry(), no = new Map(), P = [], Q = [], J = I.map(i => { if (!no.has(i)) { no.set(i, no.size); P.push(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]); Q.push(N.getX(i), N.getY(i), N.getZ(i)); } return no.get(i); }); h.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); h.setAttribute('normal', new T.BufferAttribute(new Float32Array(Q), 3)); h.setIndex(J); const C = new Build(); C.add(h, { c: 0xcdc3a6, snow: 1, ink: 0 }); land.add(...C.meshes(M).filter(m => m.geometry.attributes.position.count)); }
     if (round.length) land.add(...B.meshes(M).filter(m => m.geometry.attributes.position.count));
     // the roads: across and along instead of x and z, so that the wheel tracks run on from square to square
-    const rp = [], ru = [], quad = (s, x0, x1, z0, z1, turn) => { const cx = MID[0] + s.x * TILE, cz = MID[1] + s.z * TILE; for (const [x, z] of [[x0, z0], [x0, z1], [x1, z0], [x1, z0], [x0, z1], [x1, z1]]) { rp.push(cx + x, 0, cz + z); if (turn) ru.push(z + MID[0], 16.5 - cx - x); else ru.push(x + MID[0], cz + z); } }, w = 3.2;
-    for (const s of l) { if (s.road === 'bend') arc(s, rp, ru); else if (s.road === 'end') arc(s, rp, ru, 1); else if (s.road === 'cross') { quad(s, -w, w, -H2, H2, 0); quad(s, -H2, -w, -w, w, 1); quad(s, w, H2, -w, w, 1); } else if (s.a % 2) quad(s, -H2, H2, -w, w, 1); else quad(s, -w, w, -H2, H2, 0); }
+    const rp = [], ru = [], quad = (s, x0, x1, z0, z1, turn, c = 0) => { const cx = MID[0] + s.x * TILE, cz = MID[1] + s.z * TILE; for (const [x, z] of [[x0, z0], [x0, z1], [x1, z0], [x1, z0], [x0, z1], [x1, z1]]) { rp.push(cx + x, 0, cz + z); if (turn) ru.push(z - c + MID[0], 16.5 - cx - x); else ru.push(x + MID[0], cz + z); } }, w = 3.2;
+    for (const s of l) { if (s.road === 'bend') arc(s, rp, ru); else if (s.road === 'end') arc(s, rp, ru, 1); else if (LOTTY(s.road)) for (const c of [-LANE, LANE]) { quad(s, -H2, H2, c - w, c + w, 1, c); if (s.road === 'lotx' && c < 0) for (const [a, b] of [[-H2, -LANE - w], [w - LANE, LANE - w], [LANE + w, H2]]) quad(s, -w, w, a, b, 0); } else if (s.road === 'cross') { quad(s, -w, w, -H2, H2, 0); quad(s, -H2, -w, -w, w, 1); quad(s, w, H2, -w, w, 1); } else if (s.a % 2) quad(s, -H2, H2, -w, w, 1); else quad(s, -w, w, -H2, H2, 0); }
     road.geometry.dispose(); road.geometry = new T.BufferGeometry(); road.geometry.setAttribute('position', new T.BufferAttribute(new Float32Array(rp), 3)); road.geometry.setAttribute('uv', new T.BufferAttribute(new Float32Array(ru), 2));
     // kerbs from end to end, so that they run on without a gap, and a few soft drifts. A layout with ground 'bare' goes without them
     wipe(kerbs); for (const s of l) if (!s.bare) { const K = new Build(); edge(K, s); kerbs.add(...K.meshes(M).filter(m => m.geometry.attributes.position.count)); }
