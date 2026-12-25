@@ -1,13 +1,13 @@
 // What goes along when Santa drives the mail van: two straps from his fists to the mirrors, like reins; the mailman, who jumps up into the open door and holds on, one hand on his cap;
 // and the letters: the shutter at the back stands open and they stream out behind and stay lying on the road.
-// const C = await crew(S, H, A, J, snow); C.step(dt) once a frame, after the van and Santa are where they belong
+// const C = await crew(S, H, A, J, snow, snd); C.step(dt) once a frame, after the van and Santa are where they belong
 import * as T from 'three';
 import { V, clamp, mix } from '../rig.js';
 import { K } from '../car.js';
 import { body } from '../../../pieces/corner/santa/body.js';
 import { sm } from '../../../pieces/corner/santa/moves.js';
 const MAN = { ground: [-1.75, 1.0], sill: [-.90, .40, .50], turn: -.35, frame: [-.90, 1.62, .90], hop: .55 }, REAR = -1.95;
-export async function crew(S, H, A, J, snow) {
+export async function crew(S, H, A, J, snow, snd) {
   const M = await body(S.scene, 'mailman'), b = M.bones, mixer = new T.AnimationMixer(M.model), act = n => { const a = mixer.clipAction(M.clips.find(c => c.name === n)); a.play(); a.paused = true; return a; }, idle = act('idle'), look = act('look'); look.setEffectiveWeight(0);
   const p = A.parts, v = V(0, 0, 0), w = V(0, 0, 0), a = V(0, 0, 0), c = V(0, 0, 0), e = V(0, 0, 0), q = new T.Quaternion(), q2 = new T.Quaternion(), m4 = new T.Matrix4(), one = V(1, 1, 1), eu = new T.Euler(0, 0, 0, 'YXZ'), UP = V(0, 1, 0), at = (o, x, y, z) => o.set(x * K, y * K, z * K).applyMatrix4(A.root.matrixWorld), wp = (o, n) => o.setFromMatrixPosition(b[n].matrixWorld);
   // a bone turned so that what hangs on it comes to lie at `to`, k = how much
@@ -23,14 +23,16 @@ export async function crew(S, H, A, J, snow) {
     if (k > .3) { const h = sm(k, .3, 1); at(tgt, ...MAN.frame); out.set(0, -1, 0).applyQuaternion(A.root.quaternion); arm('Left', tgt, out, h); wp(tgt, 'mixamorig_Head'); out.set(-.9, .25, .2).applyQuaternion(A.root.quaternion).normalize(); v.set(-.09, .20, .02).applyQuaternion(M.root.quaternion); arm('Right', tgt.add(v), out, h); } };
   // the letters: each a part of the van, but lying in the world
   const row = (c, n) => Array.from({ length: n }, (_, i) => c + i), l0 = [...row('l', 26), ...row('k', 14)], names = row('m', 44).flatMap((n, i) => [n, l0[i]]).filter(n => p[n]), L = names.map(() => null), R = Math.random;
+  let was = 'park', gust = 0, leaf = 0;
+  const noise = dt => { if (J.state !== was) { if (J.state === 'in') snd.go('shutter', .7); if (J.state === 'park' && was === 'out') snd.go('shutter', .7, .9); was = J.state; } gust -= dt; if (J.state === 'drive' && Math.abs(J.lean) > .11 && Math.abs(J.v) > 2 && gust <= 0) { gust = 2.4; snd.go('gust', .55); } };
   const mail = dt => { const run = J.state === 'drive' ? clamp(Math.abs(J.v) / 2) : 0; open += ((J.state === 'in' || J.state === 'drive' ? 1 : 0) - open) * (1 - Math.exp(-5 * dt)); const flap = open * run * .05 * Math.sin(t * 19); p.shutter.scale.set(1, clamp(1 - open * .72 + flap, .06, 1), 1); p.load.scale.set(1, 1 - .25 * open, 1);
     if (J.state === 'drive') owed += dt * (Math.abs(J.v) * 2.8 + Math.abs(J.lean) * 14 * run); const fx = Math.sin(J.yaw), fz = Math.cos(J.yaw);
-    while (owed > 1) { owed--; const i = next++ % L.length; at(v, (R() * 2 - 1) * .55, 1.0 + R() * .55, REAR - .08); L[i] = { p: v.clone(), v: V(fx * (J.v * .35 - 1.1) + (R() * 2 - 1) * .9, 1.2 + R() * 2, fz * (J.v * .35 - 1.1) + (R() * 2 - 1) * .9), r: R() * 6, s: 4 + R() * 9, f: R() * 6, on: true }; }
+    while (owed > 1) { owed--; const i = next++ % L.length; if (++leaf % 7 === 0) snd.go('leaf', .3, 1.1); at(v, (R() * 2 - 1) * .55, 1.0 + R() * .55, REAR - .08); L[i] = { p: v.clone(), v: V(fx * (J.v * .35 - 1.1) + (R() * 2 - 1) * .9, 1.2 + R() * 2, fz * (J.v * .35 - 1.1) + (R() * 2 - 1) * .9), r: R() * 6, s: 4 + R() * 9, f: R() * 6, on: true }; }
     L.forEach((o, i) => { const g = p[names[i]]; if (!o) return; if (o.on) { o.v.y -= 7 * dt; const dr = Math.exp(-1.6 * dt); o.v.x *= dr; o.v.z *= dr; if (o.v.y < 0) o.v.y *= Math.exp(-3 * dt); o.p.addScaledVector(o.v, dt); o.p.x += Math.sin(t * 6 + o.f) * .5 * dt; o.r += o.s * dt; const y = Math.max(snow.at(o.p.x, o.p.z), S.ground(o.p.x, o.p.z)) + .03; if (o.p.y < y && o.v.y < 0) { o.p.y = y; o.on = false; } }
       q.setFromEuler(o.on ? eu.set(o.r, o.r * .7, Math.sin(o.r) * .5) : eu.set(.10, o.r, .08)); g.visible = true; m4.copy(A.root.matrixWorld).invert().multiply(m4b.compose(o.p, q, one)).decompose(g.position, g.quaternion, g.scale); }); };
   const m4b = new T.Matrix4(), hands = ['Left', 'Right'].map(s => H.B.bones[`mixamorig_${s}Hand`]);
   // the reins: from his fists to the mirrors
   const reins = () => { const on = J.state === 'drive' || (J.state === 'in' && J.t / J.hop > .8); hands.forEach((h, i) => { const g = p[i ? 'reinR' : 'reinL']; if (!g) return; g.visible = on; if (!on) return; v.setFromMatrixPosition(h.matrixWorld); A.root.worldToLocal(v); e.set((i ? -1 : 1) * 1.10 * K, 1.72 * K, 1.12 * K); g.position.copy(v); c.copy(e).sub(v); const l = c.length(); g.quaternion.setFromUnitVectors(w.set(0, 0, 1), c.normalize()); g.scale.set(1, 1, l); }); };
   for (const n of names) p[n].visible = false;
-  A.act('doorR', 1); return { man: M, letters: L, step(dt) { t += dt; man(dt); mail(dt); reins(); } };
+  A.act('doorR', 1); return { man: M, letters: L, step(dt) { t += dt; noise(dt); man(dt); mail(dt); reins(); } };
 }
