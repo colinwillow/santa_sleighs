@@ -1,7 +1,8 @@
-// The picture while the street loads, with ?title=1 and without: the same sign drawn flat from the same numbers (data.js), seen by the same eye. One letter comes on for every step of real progress. No three.js in here, everything together about 20 KB.
+// The picture while the street loads. Without the title: one of the stills of wait.js. With ?title=1 or ?opening=1: the same sign drawn flat from the same numbers (data.js), seen by the same eye. One letter comes on for every step of real progress. No three.js in here, everything together about 20 KB.
 import { WORDS, AT, YAW, FRONT, DEPTH, ARROW, MOON, DRIFTS, VIEW, outline, letters, tubes, faces, ridge } from './data.js';
 import { loops } from './letters.js';
 import { STARTS } from './starts.js';
+import { wait } from './wait.js';
 // what is fetched, in KB unpacked, only to know how far it is (node pieces/corner/title/files.mjs prints this list). A file missing here is loaded all the same, it just does not count.
 export const FILES = {
   vendor: { 'three.core.min.js': 372, 'three.module.min.js': 331, 'GLTFLoader.js': 113, 'BufferGeometryUtils.js': 35 },
@@ -13,7 +14,7 @@ export const FILES = {
 const BYTES = .80, INK = '#14120d', SKY = ['#23443d', '#2c5249'], C = { red: '#3b1412', yel: '#4c4715', side: '#2f2516', rim: '#5a4a26', snow: '#cfc6aa', shade: '#78a9a2', off: '#6c736f', offHi: '#a5a9a4', iron: '#5c3a28' }, LIT = [{ glow: '#ff2d18', tube: '#ff4c30', core: '#ffc2a6' }, { glow: '#ffb01c', tube: '#ffcb3c', core: '#fff3bd' }];
 // o.title: false = the street without the title screen (its files are not fetched, and the sign goes the moment the street stands); o.santa: another Santa's files; o.starts: words of the address (opening, inside ...) whose own files come along (starts.js)
 export function loader(o = {}) {
-  const box = document.createElement('div'); box.style.cssText = 'position:fixed;inset:0;z-index:5;pointer-events:none;background:#284c44;transition:opacity .55s linear'; const css = document.createElement('style'); css.textContent = '@keyframes tube{0%{opacity:0}8%{opacity:.9}16%{opacity:.1}30%{opacity:.15}36%{opacity:1}46%{opacity:.35}56%,100%{opacity:1}}.tube{opacity:0;position:absolute}.tube.on{animation:tube .42s linear forwards}'; document.head.append(css); document.body.append(box);
+  const box = document.createElement('div'); box.style.cssText = 'position:fixed;inset:0;z-index:5;pointer-events:none;background:#284c44;transition:opacity .55s linear'; const css = document.createElement('style'); css.textContent = '@keyframes tube{0%{opacity:0}8%{opacity:.9}16%{opacity:.1}30%{opacity:.15}36%{opacity:1}46%{opacity:.35}56%,100%{opacity:1}}.tube{opacity:0;position:absolute}.tube.on{animation:tube .42s linear forwards}'; document.head.append(css); document.body.append(box); document.body.classList.add('ld');
   const Ls = letters().map(L => ({ ...L, T: tubes(L), F: L.word === 1 ? faces(L) : null })), N = Ls.length, els = []; let lit = 0, want = 0, last = 0, timer = 0, gone = false;
   const ms = MOON.s, H = MOON.hat, hu = [-Math.sin(H.rot), Math.cos(H.rot)], moonF = (x, y) => Math.max(Math.hypot(x, y) - .5 * ms, .471 * ms - Math.hypot(x + .404 * ms, y), (x - H.at[0]) * hu[0] + (y - H.at[1]) * hu[1] - .06), mb = [-.55 * ms, -.55 * ms, .55 * ms, .55 * ms], moon = loops(moonF, mb, -.012, .05, .008), moonT = loops(moonF, mb, -.05, .035, .004);
   function draw() {
@@ -53,15 +54,15 @@ export function loader(o = {}) {
       poly(h2, [[-.62, .02], [-.5, .16], [0, .2], [.5, .13], [.64, -.02], [.56, -.2], [0, -.13], [-.54, -.2]].map(p => PH(p[0], p[1] - .02, .3)), C.snow, INK, ink * 1.3); const [x, y] = PH(H.pom[0], H.pom[1], H.pom[2]); h2.beginPath(); h2.arc(x, y, .21 * k, 0, 7); h2.fillStyle = C.snow; h2.fill(); h2.lineWidth = ink * 1.3; h2.strokeStyle = INK; h2.stroke(); }
     const e2 = [PA(-1.2, -1, 0), PA(1.3, 1, 0)], G2 = sheet(Math.floor(e2[0][0] - 6), Math.floor(e2[1][1] - 6), e2[1][0] + 6, e2[0][1] + 6, 'tube'); for (const [x, y] of ARROW.bulbs) { const p = PA(x, y, FRONT + .06), r = .062 * k; g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.fillStyle = C.off; g.fill(); G2.beginPath(); G2.arc(p[0], p[1], r, 0, 7); G2.shadowColor = '#ffb83a'; G2.shadowBlur = .16 * k * d; G2.fillStyle = '#fff0c0'; G2.fill(); G2.fill(); } last.push(G2.canvas); els.last = last; show(true);
   }
-  function show(all) { els.forEach((c, i) => { if (i < lit && !c.classList.contains('on')) { c.classList.add('on'); if (all) c.style.animation = 'none', c.style.opacity = 1; } }); if (lit > N) els.last.forEach(c => c.classList.add('on')); }
+  function show(all) { if (o.title === false) return; els.forEach((c, i) => { if (i < lit && !c.classList.contains('on')) { c.classList.add('on'); if (all) c.style.animation = 'none', c.style.opacity = 1; } }); if (lit > N) els.last.forEach(c => c.classList.add('on')); }
   // one at a time, never two at once, however fast it goes
   function run() { timer = 0; if (gone || lit >= want) return; const t = performance.now(); if (t - last > 34) { last = t; lit++; show(); } timer = setTimeout(run, 36); }
   const at = p => { want = Math.max(want, p >= 1 ? N + 1 : Math.floor(p * N)); if (!timer) run(); };
   const own = (o.starts || []).filter(k => STARTS[k]).flatMap(k => Object.entries(STARTS[k])), all = [...Object.entries(FILES).filter(([d]) => o.title !== false || !d.endsWith('/title')), ...own].flatMap(([d, l]) => Object.entries(l).map(([f, n]) => [o.santa ? f.replace(/^santa2(?=[._])/, o.santa) : f, n]).map(([f, n]) => ({ u: new URL(`../../../${d}/${f}`, import.meta.url).href, n: n * 1024, k: 0 }))).filter((f, i, l) => l.findIndex(g => g.u === f.u) === i), sum = all.reduce((s, f) => s + f.n, 0), count = () => at(BYTES * all.reduce((s, f) => s + f.k * f.n, 0) / sum);
   async function get(f) { try { const r = await fetch(f.u), b = r.body && r.body.getReader(); if (b) for (let n = 0; ;) { const { done, value } = await b.read(); if (done) break; n += value.length; f.k = Math.min(.99, n / f.n); count(); } else await r.arrayBuffer(); } catch (e) { } f.k = 1; count(); }
   const paint = () => new Promise(k => { const t = setTimeout(k, 120); requestAnimationFrame(() => setTimeout(() => { clearTimeout(t); k(); }, 0)); });
-  draw(); addEventListener('resize', draw);
+  const fresh = o.title === false ? wait(box, new URLSearchParams(location.search).get('wait')) : (draw(), draw); addEventListener('resize', fresh);
   return { at, get lit() { return lit; }, files: () => paint().then(() => Promise.all(all.map(get))), step: p => { at(p); return paint(); },
     // the real sign stands behind it, drawn at least twice: let go
-    async done() { at(1); if (o.title === false) { await paint(); await paint(); } else { while (lit <= N) await new Promise(k => setTimeout(k, 30)); await paint(); await paint(); await new Promise(k => setTimeout(k, 260)); } gone = true; removeEventListener('resize', draw); box.style.opacity = 0; setTimeout(() => { box.remove(); css.remove(); }, 700); } };
+    async done() { at(1); if (o.title === false) { await paint(); await paint(); } else { while (lit <= N) await new Promise(k => setTimeout(k, 30)); await paint(); await paint(); await new Promise(k => setTimeout(k, 260)); } gone = true; document.body.classList.remove('ld'); removeEventListener('resize', fresh); box.style.opacity = 0; setTimeout(() => { box.remove(); css.remove(); }, 700); } };
 }

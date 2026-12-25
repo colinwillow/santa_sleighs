@@ -1,5 +1,5 @@
 [
- ["shop","Behind the bolted door of the toy repair shop",44912,6],
+ ["shop","Behind the bolted door of the toy repair shop",40239,6],
  ["windbox","Music box with a bolted door",1829,3],
  ["present","Present spider",10737,4],
  ["present_cream","Present spider, ribbon legs",7094,4],
@@ -11,6 +11,9 @@
  ["tree","Christmas tree",9996,3],
  ["tree_dry","Christmas tree (thrown out)",7980,3],
  ["tree_small","Christmas tree (small)",8588,3],
+ ["tree_lot","Christmas tree among trees for sale",7179,3],
+ ["sale","Tree for sale on its cross",773,3],
+ ["trail","Trail of needles",148,1],
  ["snake","String of bulbs",9943,3],
  ["snake_green","String of bulbs (green wire)",9943,3],
  ["snake_red","String of bulbs (long, red)",9943,3],

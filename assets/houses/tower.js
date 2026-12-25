@@ -1,6 +1,7 @@
 // The stone one with the round tower: somebody here once had money, and a taste for castles.
 import * as T from 'three';
 import { House, C, TH } from './parts.js';
+import { pliant } from './gulp.js';
 export function tower(P, opt) {
   const H = new House(P, { wall: 0xb0a68a, ...opt }, { number: 4, seed: 6 }), B = H.B, far = H.far, x0 = -3.3, x1 = .9, z0 = -3.1, z1 = 1.0, fl = .75, ye = 5.1, yp = 7.25, cx = 1.8, cz = .45, r = 1.6, zm = (z0 + z1) / 2, D = z1 - z0, red = 0x8a3a2c;
   H.skin = { c: H.o.wall, t: 'brick', keepUV: [.3, .3], off: .2 }; const st = { ...H.skin, c: 0xa49a80 };
@@ -30,7 +31,7 @@ export function tower(P, opt) {
   H.lean('pent', { o: [(x0 + ex - ew) / 2 - .12, 3.12, z1 + .52], w: ex - ew - x0 + .22, l: .74, ang: .62, side: 0 });
   const lx = 3.05, lz = -3.0; H.wall('leanR', lx, -1.9, Math.PI / 2, 2.2, .1, 2.75, [{ x: .1, y: 1.3, w: .6, h: .7, room: 'pots', look: 'dark', bars: [2, 1] }]); H.wall('leanB', (x1 + lx) / 2, lz, Math.PI, lx - x1, .1, 2.75, [{ kind: 'door', name: 'cellar', x: .1, y: .1, w: .95, h: 2.1, style: 'doorglass', hinge: 'R' }]);
   H.lean('back', { o: [lx + .3, 2.85, -1.95], w: 2.6, l: 2.75, ang: .5, side: 1 }); if (!far) B.prism([[x1, 2.72], [lx, 2.72], [x1, 3.95]], lz, lz + .1, { ...H.skin, ink: .012 });
-  H.chimney('square', -.75, -.75, 6.0, 8.75); H.antenna(-2.5, 5.7, -.9, 2.5, 1.7, .5, -.16);
+  H.chimney('square', -.75, -.75, 6.0, 8.75, { pot: false }); H.antenna(-2.5, 5.7, -.9, 2.5, 1.7, .5, -.16);
   H.at((x0 + x1) / 2, z1, 0, () => { if (!far) { B.box(-.24, .24, 6.0, 6.55, -.02, .07, { ...H.tr, ink: .013 }); B.box(-.14, .14, 6.1, 6.45, .05, .085, { c: 0x5b4426, t: 'planks', ink: .012 }); H.crack(B, .8, 5.0, .7); H.crack(B, -1.7, 4.9, .8); H.stain(B, -1.7, 2.2, .5, .06); H.meter(B, .15, 1.2, 0, .85); } });
   H.at(x0, zm, -Math.PI / 2, () => { H.drain(B, 1.78, 4.8, .3, .4); H.pipes(B, [[-1.6, .1, .12], [-1.6, 4.7, .12]], .055); H.meter(B, -.2, 1.4, 3.3, 1.1); H.crack(B, .2, 4.8, .8); });
   // a pipe that somebody screwed onto the castle, and a stone box with firewood
@@ -40,5 +41,5 @@ export function tower(P, opt) {
   H.twigs(-3.7, 1.3, 1.5, 3); H.twigs(1.05, 2.4, 1.2, 5); H.twigs(3.7, .4, 1.6, 8);
   H.drift(x0 - .05, 3.2, z0 - .05, 2.0, [[-1.2, .7, 1.9, 3.4], [1.0, 2.2, -4.2, -3], [-9, -2.2, 1.9, 3]]);
   H.bent = { tol: .02, lean: [.016, .004], sag: .22, also: (x, y, z) => { const d = Math.hypot(x - cx, z - cz), w = 1 - Math.min(1, Math.max(0, (d - 2.35) / .5)), f = 1 + .13 * w * Math.max(0, Math.min(1, (y - 1) / 6.2)), t = Math.max(0, y - 7.6) / 3.2 * w; return [cx + (x - cx) * f + .62 * t * t, y - .1 * t * t, cz + (z - cz) * f]; } };
-  return H.done();
+  return far ? H.done() : pliant(H.done(), { at: [cx, cz], r, top: 7.2 }, { at: [-.75, -.75], y0: 6.0, y1: 8.75 });
 }
