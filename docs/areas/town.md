@@ -44,3 +44,9 @@ Where the built part stops there is a reason one can see (`ends.js`): west a fal
 4. **The toy shop** (west end): the heaviest inside, so after the others. The fallen pole is cleared for it.
 5. **The sleigh over the town** last: from up there many zones are in sight at once, and all need a good dozing form first.
 
+## Numbers (Dec 25, a computer without a graphics card, no phone)
+- 27 spots, 8 directions each = 216 views, landscape 844 x 390: at most 161,947 triangles, 195 draws (195 only from deep in the garage with the gate open; outside at most 124). None over the limit. Portrait 390 x 844, before Walter's rooms were joined: at most 154,194 and 162.
+- Ten times garage, street, Walter's, the east end and back: draws, triangles, geometries (372, 373), textures (83) stay the same. Five times in and out of Walter's front door: the same.
+- On foot with jumping: 12 places at the ends and behind the houses, he stops at the bank or the snow fence. The plough: stops at the west bank; the east one not driven at.
+- Not tested: a phone, the sounds by ear, the dressing in the garage played through by hand up to the gate (it was skipped to the open gate), Walter waking up and chasing him out onto this street.
+- Sheet: `images/feedback/push/town/home_1.jpg`. Tuning: `S.trail`, `S.spare` in `index.js` (how far behind him the budget is reckoned from, what is kept free of it).

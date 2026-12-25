@@ -51,5 +51,7 @@
  ["toyshop_room","Toy repair shop, the room",33783,4],
  ["stairs_whole","Two storeys, the downstairs hallway",31356,4],
  ["garage_whole","Garage, under the cover is everything the street is missing",44607,15],
- ["toyshop_whole","Toy repair shop, outside and inside",55374,7]
+ ["toyshop_whole","Toy repair shop, outside and inside",55374,7],
+ ["walter","Walter's house",13508,5],
+ ["walter_room","Walter's house, the inside",58905,7]
 ]
