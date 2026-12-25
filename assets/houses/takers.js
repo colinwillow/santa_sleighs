@@ -37,3 +37,5 @@ export function wires(P, { runs = [[[0, 3, 0], [2, 1, 2]], [[0, 3, 0], [-2, 1, 2
   for (const [a, b] of runs) { B.cable(a, b, sag, .02, 0, 9, 0x1b2419); const len = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), n = Math.max(2, Math.round(len / gap)); for (let j = 0; j <= n; j++) { const t = (j + .5) / (n + 1); l.push({ p: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t) - .12, a[2] + (b[2] - a[2]) * t], c: col[i++ % 6], s: .15, h: .62 }); } }
   const K = bulbs(l, runs[0][1], true); K.F.value = 1000; return { ready(A) { A.root.add(...K.meshes); A.draws += K.meshes.length; A.tris += K.tris; A.wires = K; } };
 }
+// one string of bulbs torn loose at one end: from 0 along +z, `long` metres; lured.js turns and stretches it between the eave and whoever pulls
+export const loose = (P, { long = 4 } = {}) => wires(P, { runs: [[[0, 0, 0], [0, 0, long]]], sag: .22, gap: .42 });
