@@ -18,3 +18,12 @@ Everything is on main. Checked in a headless browser only, never on a phone, and
 - **Open, not checked:** throwing while he runs or in a crowd. `?lot=1&arm=<weapon>` leaves out the row of weapons (`found` in `arm.js`); plain `?lot=1` has it.
 - **Open, not begun:** `TOAST.power` against the night and the tree lot (`toaster.js`); the cane's longer reach in SANTA's string (`arm.js`, `FIGHT.info()`); the moves fling, hang_pull and climb_over in `line.js` (numbers: `corner_santa.md`); Gatling and snow blower icons as one big shape each (`assets/glass.js`); the old hook and bell combo in `arm.js` no longer runs and can go.
 - **Parked by the producer:** presents that unfold.
+
+### Every gun has two holds (Colin, Dec 25)
+- **Carried** (standing, walking, running, sprinting): from the right hand only, low beside his thigh, by the handle above its middle (spot `carry`), muzzle ahead. The left arm belongs to his walk. The gun follows the hand joint; his wrist lets it hang level. Table: `LOW` and `HOLD.<id>.low` in `assets/weapons/hold.js`; speeds in `RAISE`.
+- **Shooting**: `ARM.G.aimed` lifts it in .15 s, both hands on it, and .7 s after the last shot (`AIM.lower`) it goes down again. The first shot leaves on the way up. Table: `TWO` and `HOLD.<id>`.
+- **Elbows always hang down**, 25 cm or more under the shoulder, never up. If a hand cannot reach a handle, move the handle, not the elbow. The left hand holds an upright handle on a hinged iron (`foregrip` in `bits.js`, spot `second`); it folds forward along the gun while he carries it.
+- A new gun: spots `grip`, `second`, `carry`; `foregrip()` and `carrygrip()`; a row in HOLD with `TWO` and `low`. Something may fold away for the carry: `low(k, parts, state)` in what the model returns, k = 1 carried (the bauble cannon lays its tree down).
+- `ARM.raised` (0..1) says which hold; `H.P.sprint` (0..1) is read for a wider swing.
+- The elf has smaller ones (`HOLD.<id>.elf`), otherwise they drag through the snow.
+- Pictures: `images/feedback/push/assets/built/guns_two_holds.jpg`.

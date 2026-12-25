@@ -5,14 +5,16 @@
 //   I.down  seconds it has been held down, 0 = not (a hold in the same way)       I.downEnd  for one frame, only after a hold; a swipe down sets I.slide
 // Read them after I.read(dt) in the same frame. A touch the phone takes away: I.up falls to 0 without I.upEnd.
 // Mouse: drag turns. Keys: WASD, Space, Shift, C = slide, F = up, V = down, J / L = turn. Everything ends in `I`, read once a frame.
-export const HOLD = { at: .6, back: .1, wait: .17 };
+//   I.sprint true while the right thumb has rested in the middle from the start (REST.dead, REST.wait); once it is, a push to the side only turns the camera. Up or down past HOLD.at ends it
+// Shift: short = dodge, held = sprint.
+export const HOLD = { at: .6, back: .1, wait: .17 }, REST = { dead: .2, wait: .25 };
 const PAD = 65, FL = { at: .8, within: 160, let: 140 }, TURN = { dead: .22, curve: 1.6, rate: 2.8 };
 export function thumbs(el) {
-  const I = { x: 0, y: 0, yaw: 0, pitch: 0, jump: false, roll: null, slide: false, up: 0, upEnd: 0, down: 0, downEnd: 0 }, key = {}, kh = { up: 0, down: 0 }, mk = () => ({ id: null, ox: 0, oy: 0, x: 0, y: 0, t0: 0, far: 0, hist: [], pend: null, turned: 0, age: 0, up: 0, down: 0 }), L = mk(), R = mk(), M = { id: null, x: 0, y: 0 };
+  const I = { x: 0, y: 0, sprint: false, yaw: 0, pitch: 0, jump: false, roll: null, slide: false, up: 0, upEnd: 0, down: 0, downEnd: 0 }, key = {}, kh = { up: 0, down: 0 }, mk = () => ({ id: null, ox: 0, oy: 0, x: 0, y: 0, t0: 0, far: 0, hist: [], pend: null, turned: 0, age: 0, up: 0, down: 0 }), L = mk(), R = mk(), M = { id: null, x: 0, y: 0 };
   const now = e => { const n = performance.now(), t = e.timeStamp; return t > n - 3000 && t <= n ? t : n; }, free = p => { p.id = null; p.x = p.y = p.up = p.down = 0; p.pend = null; }; let upQ = 0, downQ = 0;
   el.addEventListener('pointerdown', e => { try { el.setPointerCapture(e.pointerId); } catch (x) {} if (e.pointerType === 'mouse') { Object.assign(M, { id: e.pointerId, x: e.clientX, y: e.clientY }); return; }
     if (e.isPrimary) for (const q of [L, R]) if (q.id !== null && q.id !== e.pointerId) free(q); let p = e.clientX < innerWidth / 2 ? L : R; if (p.id !== null) p = p === L ? R : L; if (p.id !== null) return;
-    const t = now(e); Object.assign(p, { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: 0, y: 0, t0: t, far: 0, pend: null, hist: [{ x: 0, y: 0, t }], turned: 0, age: 0, up: 0, down: 0, out: 0 }); });
+    const t = now(e); Object.assign(p, { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: 0, y: 0, t0: t, far: 0, pend: null, hist: [{ x: 0, y: 0, t }], turned: 0, age: 0, up: 0, down: 0, out: 0, rest: false }); });
   addEventListener('pointermove', e => { if (e.pointerId === M.id) { const k = 2.6 / Math.min(innerWidth, innerHeight); I.yaw += (M.x - e.clientX) * k; M.x = e.clientX; M.y = e.clientY; return; }
     for (const p of [L, R]) { if (p.id !== e.pointerId) continue; let x = (e.clientX - p.ox) / PAD, y = (e.clientY - p.oy) / PAD; const l = Math.hypot(x, y); if (l > 1) { p.ox += x / l * (l - 1) * PAD; p.oy += y / l * (l - 1) * PAD; x /= l; y /= l; }
       p.x = x; p.y = y; if (Math.abs(y) < HOLD.at - HOLD.back) p.out = 0; else if (!p.out && Math.abs(y) > HOLD.at) p.out = now(e); p.far = Math.max(p.far, Math.hypot(x, y)); const mid = (e.getCoalescedEvents ? e.getCoalescedEvents() : []).slice(0, -1).map(c => { const a = (c.clientX - p.ox) / PAD, b = (c.clientY - p.oy) / PAD, q = Math.max(1, Math.hypot(a, b)); return { x: a / q, y: b / q, t: now(c) }; });
@@ -23,13 +25,15 @@ export function thumbs(el) {
       if (p === R && !swipe && p.up > HOLD.wait) upQ = p.up; else if (p === R && !swipe && p.down > HOLD.wait) downQ = p.down;
       else if (f && p === L) { const l = Math.hypot(f.x, f.y); I.roll = { x: f.x / l, y: f.y / l, t }; } else if (f && p === R) { if (Math.abs(f.y) > Math.abs(f.x)) { I.yaw -= p.turned; if (f.y > 0) I.slide = true; else upQ = Math.max(.01, Math.min(p.up, HOLD.wait)); } } else if (t - p.t0 < 220 && p.far < .35) I.jump = true; free(p); } };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  let shift = 0; const dodge = () => I.roll = { x: 0, y: 0, t: performance.now() };
   const drop = () => { for (const k in key) key[k] = 0; kh.up = kh.down = 0; free(L); free(R); M.id = null; }; addEventListener('blur', drop); document.addEventListener('visibilitychange', () => { if (document.hidden) drop(); });
-  addEventListener('keydown', e => { key[e.code] = 1; if (e.repeat) return; if (e.code === 'Space') { I.jump = true; e.preventDefault(); } if (/^(Shift|KeyQ)/.test(e.code)) I.roll = { x: 0, y: 0, t: performance.now() }; if (e.code === 'KeyC') I.slide = true; }); addEventListener('keyup', e => key[e.code] = 0); document.addEventListener('gesturestart', e => e.preventDefault()); el.addEventListener('contextmenu', e => e.preventDefault());
+  addEventListener('keydown', e => { key[e.code] = 1; if (e.repeat) return; if (e.code === 'Space') { I.jump = true; e.preventDefault(); } if (/^Shift/.test(e.code)) shift = performance.now(); if (e.code === 'KeyQ') dodge(); if (e.code === 'KeyC') I.slide = true; }); addEventListener('keyup', e => { key[e.code] = 0; if (/^Shift/.test(e.code) && performance.now() - shift < REST.wait * 1000) dodge(); }); document.addEventListener('gesturestart', e => e.preventDefault()); el.addEventListener('contextmenu', e => e.preventDefault());
   // what the sticks ask for this frame: x right, y back; the view turns by I.yaw (taken by the camera; I.pitch is there for scenes, no thumb touches it)
   I.read = dt => { const K = (a, b) => key[a] || key[b] ? 1 : 0; let x = L.x + K('KeyD', 'ArrowRight') - K('KeyA', 'ArrowLeft'), y = L.y + K('KeyS', 'ArrowDown') - K('KeyW', 'ArrowUp'); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } else if (l > .02 && l < .2) { x *= .2 / l; y *= .2 / l; } else if (l <= .02) x = y = 0; I.x = x; I.y = y; I.raw = Math.hypot(x, y);
     const c = v => { const a = Math.abs(v); return a > TURN.dead ? Math.sign(v) * ((a - TURN.dead) / (1 - TURN.dead)) ** TURN.curve : 0; }; if (R.id !== null) { R.age += dt; const a = -c(R.x) * TURN.rate * dt; I.yaw += a; if (R.age < .3) R.turned += a; else R.turned = 0; } I.yaw += (K('KeyJ') - K('KeyL')) * TURN.rate * dt;
     // up and down: held once it is out past HOLD.at for HOLD.wait, and then until the thumb lifts
     const u = -R.y, on = (p, v) => p > HOLD.wait || v > HOLD.at - (p ? HOLD.back : 0); if (R.id !== null) { R.up = !R.down && on(R.up, u) ? R.up + dt : 0; R.down = !R.up && on(R.down, R.down ? -u : -u > Math.abs(R.x) ? -u : 0) ? R.down + dt : 0; }
+    if (R.id !== null) { if (R.up || R.down || Math.abs(R.y) > HOLD.at) R.rest = false; else if (R.far < REST.dead && !R.pend && R.age > REST.wait) R.rest = true; } I.sprint = (R.id !== null && R.rest) || (!!(key.ShiftLeft || key.ShiftRight) && performance.now() - shift > REST.wait * 1000);
     for (const [k, q] of [['KeyF', 'up'], ['KeyV', 'down']]) { if (key[k]) kh[q] += dt; else if (kh[q]) { if (q === 'up') upQ = kh.up; else if (kh.down > HOLD.wait) downQ = kh.down; kh[q] = 0; } }
     I.up = R.up || kh.up; I.down = I.up ? 0 : R.down || kh.down; I.upEnd = upQ; I.downEnd = downQ; upQ = downQ = 0; };
   // the thumbs themselves: right for the sleigh (assets/cars/fly), both for assets/sticks.js

@@ -2,7 +2,7 @@
 // `fire`: the skis snap straight and the icicle is gone. `reload`: string back to the notch, one icicle broken off from under the gutter and laid on top.
 // Sounds needed: wooden snap, a hum of the wire, ice cracking off, a click at the notch. Effects needed: splinters where it hits, a little frost at `muzzle`.
 import * as T from 'three';
-import { C, pl, rod, post, ball, strap, bolts, at, over, out3, in2, hump, once } from './bits.js'; import { icicle } from './icicle.js';
+import { foregrip, C, pl, rod, post, ball, strap, bolts, at, over, out3, in2, hump, once } from './bits.js'; import { icicle } from './icicle.js';
 const X = Math.PI / 2, ink = .005, tin = { c: 0xd4dac6, t: 'metal' }, wood = { c: 0xd8a066, t: 'wood' }, iron = { c: 0x969886, t: 'metal' }, side = { shape: g => g.rotateY(X) }, zy = q => q.map(([z, y]) => [-z, y]), LAMPS = [0xffc04a, 0xe0523a, 0x7fc48a];
 export function crossbow(P) {
   const B = P.part('stock', { mat: 'wood', hp: 50 }), Y = .5;
@@ -15,7 +15,7 @@ export function crossbow(P) {
   // notch
   B.box(-.03, .03, Y + .0, Y + .05, -.33, -.27, { ...iron, ink: .004 }); B.box(-.012, .012, Y + .05, Y + .085, -.31, -.29, { c: C.brass, t: 'metal', ink: .003 });
   // side bar for his left hand: the other half of the banister
-  B.pipe([[.03, .44, -.02], [.16, .42, -.02], [.3, .41, -.03], [.39, .41, -.03]], .018, iron, 5); { const g = new T.CylinderGeometry(.032, .036, .17, 8); g.rotateZ(X); g.translate(.47, .41, -.03); B.add(g, { c: 0xd8a066, t: 'wood', hull: 1, ink: 0 }); ball(B, .562, .41, -.03, .036, { c: 0xa06c44, t: 'wood' }, 7, 5); }
+  foregrip(P, 'stock', [[.05, .43, 0], [.16, .42, 0], [.37, .33, -.01]], [.48, .15, -.02], 0xa06c44);
   // spare icicles, as they grew
   const icy = [[-.12, .15, .021], [-.02, .22, .024], [.09, .17, .022], [.2, .13, .018], [.3, .19, .022]]; for (const [i, [z, l, r]] of icy.entries()) { const p = i === 3 ? P.part('next', { at: [0, 0, 0], parent: 'stock', mat: 'glass', hp: 2 }) : B; const s = i % 2 ? -1 : 1; p.push(s * .052, Y - .0, z, 0, Math.PI); icicle(p, 0, 0, 0, l, r, 3 + i, 5, 3); p.pop(); }
   B.cap([-.05, Y + .048, .56], [.05, Y + .05, .62], .05, .035, { step: .05 });
@@ -28,7 +28,7 @@ export function crossbow(P) {
   for (let i = 0; i < 4; i++) { const p = P.part('lamp' + i, { parent: 'stock', mat: 'glass', hp: 1 }); p.box(-.007, .007, -.01, .008, -.007, .007, { c: C.dark, ink: 0 }); ball(p, 0, -.026, 0, .015, { c: LAMPS[i % 3], e: .9, hull: 1, gloss: 1 }, 6, 4, [1, 1.5, 1]); }
   // the bolt: an icicle with a tail of fir
   const I = P.part('bolt', { at: [0, Y + .043, -.27], parent: 'stock', mat: 'glass', hp: 2 }); I.push(0, 0, .02, 0, X); icicle(I, 0, 0, 0, .86, .036, 11, 6, 5); I.pop(); for (let i = 0; i < 3; i++) { I.push(0, 0, 0, 0, 0, i * 2.094 + 1.57); I.quad([.02, 0, -.0], [.085, 0, -.05], [.075, 0, .05], [.02, 0, .1], { c: 0x47703f, ink: .003 }); I.quad([.02, -.002, .1], [.075, -.002, .05], [.085, -.002, -.05], [.02, -.002, 0], { c: 0x35552f, ink: 0 }); I.pop(); } strap(I, [[.032, 0, .04], [.016, .028, .04], [-.016, .028, .04], [-.032, 0, .04], [-.016, -.028, .04], [.016, -.028, .04], [.032, 0, .04]], .03, .008, { c: 0xb0483a, t: 'cloth' }, [0, 0, 1]);
-  P.box(-.62, .62, .05, .65, -.65, .66); P.spot('grip', [0, .24, -.49]); P.spot('second', [.47, .41, -.03], [0, 0, -X]); P.spot('muzzle', [0, Y + .043, .62]); P.spot('strapA', [0, .4, .3]); P.spot('strapB', [0, .35, -.54]); P.light([0, .3, .3], .35, [1.1, .8, .45]);
+  P.box(-.62, .62, .05, .65, -.65, .66); P.spot('grip', [0, .24, -.49]); P.spot('second', [.48, .15, -.02]); P.spot('carry', [0, .44, -.06]); P.spot('muzzle', [0, Y + .043, .62]); P.spot('strapA', [0, .4, .3]); P.spot('strapB', [0, .35, -.54]); P.light([0, .3, .3], .35, [1.1, .8, .45]);
   let ring = 0, rv = 0; const A = new T.Vector3(), M = new T.Vector3(), up = new T.Vector3(0, 1, 0);
   return { acts: {
     stow: { time: .45, move() {} }, fire: { time: .5, move() {} }, reload: { time: 1.5, move() {} } },

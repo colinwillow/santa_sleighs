@@ -2,7 +2,7 @@
 // Carried like the gatling: fist on the spade handle behind, the left hand on the lever, which stands out on his belly side. The egg timer at the back is what he looks at while he waits.
 // What happens to it in play (heat, lever, slices in it) is set from toast.js through parts.body.userData: heat 0..1 = ready, up to 2 = burnt; down 0..1; full = the slices are in.
 import * as T from 'three';
-import { C, pl, rod, post, disc, ball, bolts, gauge, bulb, at, over, hump, once, c01 } from './bits.js';
+import { carrygrip, foregrip, C, pl, rod, post, disc, ball, bolts, gauge, bulb, at, over, hump, once, c01 } from './bits.js';
 const X = Math.PI / 2, ink = .006, iron = { c: 0x8d8c78, t: 'metal' }, chrome = { c: 0xc9c6b2, t: 'metal', gloss: 1 }, bak = { c: 0x4a2a1c, gloss: 1 };
 // a slice standing on y = 0, looking to +z. burnt: black, with embers along its edge
 export function slice(P, o = {}) {
@@ -40,11 +40,11 @@ export function toaster(P) {
   // the same wires, red hot
   { const Q = P.part('hot', { at: [0, 0, 0], parent: 'rack', mat: 'metal', hp: 1 }); for (const x of [-.115, 0, .115]) Q.pipe([[x, .2, -.17], [x, .56, -.2], [x, .6, -.16], [x, .6, .16], [x, .56, .2], [x, .2, .17]], .0165, { c: 0xff7a2a, e: 1, ink: 0, hull: 0 }, 4); }
   // the lever: a fork out of the pram, its knob a rolling pin
-  const L = P.part('lever', { at: [0, .44, 0], parent: 'body', mat: 'wood', hp: 5 }); L.pipe([[.235, 0, 0], [.4, 0, 0]], .02, iron, 6); rod(L, .255, 0, -.03, .03, .032, { c: C.brass, t: 'metal' }, 8); { const g = new T.CylinderGeometry(.043, .043, .18, 9); g.rotateZ(X); g.translate(.47, 0, 0); L.add(g, { c: C.wood, t: 'wood', hull: 1, ink: 0 }); ball(L, .57, 0, 0, .038, { c: C.red }, 7, 4); }
+  const L = P.part('lever', { at: [0, .44, 0], parent: 'body', mat: 'wood', hp: 5 }); rod(L, .255, 0, -.03, .03, .032, { c: C.brass, t: 'metal' }, 8); foregrip(P, 'lever', [[.255, 0, 0], [.34, .01, 0], [.46, .03, -.01]], [.57, -.11, -.02]);
   // what looks out of the rack while it bakes
   for (const s of [-1, 1]) { const D = P.part(s < 0 ? 'breadL' : 'breadR', { at: [s * .058, .3, 0], parent: 'body', mat: 'food', hp: 2 }); D.prism([[-.13, 0], [.13, 0], [.135, .2], [.16, .24], [.13, .3], [0, .325], [-.13, .3], [-.16, .24], [-.135, .2]].map(([z, y]) => [-z, y]), -.024, .024, { c: 0xb56a2c, ink: .006, e: .15, shape: g => g.rotateY(X) }); }
   for (let i = 0; i < 5; i++) { const s = P.part('puff' + i, { at: [-.21, .5, -.22], parent: 'body', mat: 'cloth', hp: 1 }); s.add(new T.SphereGeometry(.06 + .012 * (i % 3), 8, 6), { c: 0x9a9888, e: .25, ang: 80, ink: 0, hull: 1 }); }
-  P.box(-.3, .3, 0, .7, -.57, .32); P.spot('grip', [.085, .3, -.53]); P.spot('second', [.47, .44, 0], [0, 0, -X]); P.spot('muzzle', [0, .66, 0]); P.spot('strapA', [-.12, .11, .2]); P.spot('strapB', [-.12, .11, -.3]);
+  P.box(-.3, .3, 0, .7, -.57, .32); P.spot('grip', [.085, .3, -.53]); P.spot('second', [.57, .33, -.02]); P.spot('carry', [0, .76, 0]); carrygrip(B, [0, .76, 0], [[-.22, .42], [.22, .42]]); P.spot('muzzle', [0, .66, 0]); P.spot('strapA', [-.12, .11, .2]); P.spot('strapB', [-.12, .11, -.3]);
   let smoke = 0, a = 0;
   return { acts: {
     // folded: a toaster. Out: click, it opens in the middle; click, it opens further than a toaster can; CLACK, the rack stands up

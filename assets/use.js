@@ -16,7 +16,7 @@
 //     back   true = also when it is behind him
 // The nearest one in front of him counts, and it stays the one until another is clearly nearer (numbers: Cyanide's 15z_onebutton.js). A short tap goes on to the next one in reach. A thumb that slides off the button becomes the right stick, so it never takes the stick away.
 import * as T from 'three';
-import { glass, ICON } from './glass.js';
+import { glass, thumb, ICON } from './glass.js';
 export const USE = { hold: .35, r: 1.3, up: 1.6, keep: .4, lose: .16, tap: 220, arm: .18, slide: 16, size: 54, edge: 2.2 };
 const f = d => `<path fill="#fff" fill-rule="evenodd" d="${d}"/>`, s = (d, w = 2.6) => `<path fill="none" stroke="#fff" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" d="${d}"/>`;
 const NEW = {
@@ -76,8 +76,8 @@ function drop() { let_go(); cur = null; since = lost = 0; show(); }
 function show() { B?.show(!!cur); edge(cur); }
 
 function button() { B = glass({ size: USE.size, icon: 'hand', label: 'use' }); last = 'hand'; const el = B.el, touch = USE.size + 10; el.id = 'use'; Object.assign(el.style, { width: touch + 'px', height: touch + 'px', zIndex: 6 }); B.show(false);
-  // under the column at the right edge, where the thumb lies anyway; on a low screen beside the column
-  const put = () => { const low = innerHeight < 620; el.style.right = `calc(env(safe-area-inset-right) + ${low ? 76 : 14}px)`; el.style.top = low ? 'calc(58% - 32px)' : `calc(max(30% + 322px, 68%) - 8px)`; }; put(); addEventListener('resize', put);
+  // just under the throw button; sideways under it too, beside the column
+  thumb(el, [-30, -10], 62);
   el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (finger || !cur) return; finger = { id: e.pointerId, x: e.clientX, y: e.clientY, first: e.isPrimary, t: performance.now(), type: e.pointerType }; spent = false; try { el.setPointerCapture(e.pointerId); } catch (x) {} });
   // slides off before anything has happened: it was meant for the stick, so the stick gets this finger, from where it began
   el.addEventListener('pointermove', e => { const g = finger; if (!g || g.id !== e.pointerId || running || spent || g.type === 'mouse' || Math.hypot(e.clientX - g.x, e.clientY - g.y) < USE.slide) return; finger = null; held = 0; const c = window.CORNER.r.domElement; try { el.releasePointerCapture(g.id); } catch (x) {}
