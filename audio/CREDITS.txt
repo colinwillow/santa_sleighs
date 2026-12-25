@@ -222,6 +222,7 @@ THE DINER (audio/dn_*.mp3, cut by tools/sfx_diner.py) -- recorded, all CC0 on Fr
 - dn_squeak: "Chair Squeak 2.wav" by connersaw8, https://freesound.org/s/125139/        dn_sofa: "04_Sillón_rechinando.wav" by JoseAgudelo, https://freesound.org/s/472373/
 - dn_honk_1, dn_honk_2: "R18-31-Old Car Ahooga Horn.wav" by craigsmith, https://freesound.org/s/480002/ (the two honks, cut, mono, louder)
 - dn_zap: "TV Static Burst" by Qvantor, https://freesound.org/s/881756/        dn_juke_loop: "double bass happy hillbilly blues" by elzozo, https://freesound.org/s/613388/
+- dn_box_1, dn_box_2, dn_box_3 (the voice in the order box; python3 tools/sfx_diner.py box): cut together from tw_mumble_1..4, ci_crackle_loop and dn_zap, all credited here
 THE QUIET BED OF THE STREET (audio/bd_*.mp3; cut by tools/sfx_assets.py) -- recorded, each one CC0 (looked up on its own page)
   bd_wind_loop: from loop_wind ("Storm Arwen 2022" by Tsorthan Grove, see above)
   bd_factory_loop: "UnderBridgeFactory.wav" by peqdavid5, a factory heard from outside, https://freesound.org/s/478650/
@@ -239,3 +240,7 @@ THE CLOCKING-IN MACHINE (audio/ci_*.mp3, cut by tools/sfx_clockin.py) -- recorde
 - ci_timer_ring: "Egg Timer, Ticking, Ringing" by Kinoton, https://freesound.org/s/468081/        ci_toast_on, ci_toast_pop: "Toaster Start and Stop" by drewtait, https://freesound.org/s/676374/
 - ci_garage: "Opening Old Garage Door" (its author's account is deleted), https://freesound.org/s/383828/        ci_crackle_loop: "gramophone_crackle.wav" by 3bagbrew, https://freesound.org/s/57746/
 - ci_yawn: "Yawn Male" by alegemaate, https://freesound.org/s/364695/ (played slower)
+FOUND WITHOUT A LINE (Dec 25, sound by numbers; the notes were in Cyanide's audio/AUDIO.md)
+- loop_jet (the two-seater sleigh's engine): the steady 2.0-4.7 s of "Rocket launch" (l.mp3), CC0: https://opengameart.org/content/rocket-launch
+- loop_footjet, loop_slide, jingle_1: not recordings all through (sci-fi engines, a blade drone, a game tune): only the paused old game plays them; the new one plays mech_conv_loop, sa_slide_loop and pu_bell_2 instead
+- bh_wood_1..4 (the wood bumps under the flying sleigh): "75 CC0 breaking / falling / hit SFX" and "100 CC0 SFX" (rubberduck), layered, build 334: https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx , https://opengameart.org/content/100-cc0-sfx

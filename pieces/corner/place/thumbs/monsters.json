@@ -1,5 +1,5 @@
 [
- ["shop","Behind the bolted door of the toy repair shop",40239,6],
+ ["shop","Behind the bolted door of the toy repair shop",48401,6],
  ["windbox","Music box with a bolted door",1829,3],
  ["present","Present spider",10737,4],
  ["present_cream","Present spider, ribbon legs",7094,4],
@@ -7,6 +7,7 @@
  ["present_tall","Present spider, tall",6141,4],
  ["present_small","Present spider, small",5843,4],
  ["snowman","Snowman",20482,3],
+ ["hollow","The snowman that isn't one",29155,3],
  ["snowman_green","Snowman, smaller, green",9248,3],
  ["tree","Christmas tree",9996,3],
  ["tree_dry","Christmas tree (thrown out)",7980,3],

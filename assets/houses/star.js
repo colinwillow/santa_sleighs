@@ -1,5 +1,5 @@
 // The star of the dark street: it hangs crooked over the road where he lands, between two bent candy canes. Five points, five houses: a point comes on when its house does, so the street itself shows how far he is.
-// const X = await star(S, { x, z });  X.set(i, 0..1) how much point i is lit;  X.step(dt, t)
+// const X = await star(S, { x, z });  X.set(i, 0..1) how much point i is lit;  X.again() before it lights up all over once more;  X.step(dt, t)
 import * as T from 'three';
 import { U, COMMON } from '../../pieces/corner/look.js';
 import { make, place } from '../kit.js';
@@ -29,6 +29,6 @@ export async function star(S, { x = 0, z = -13.5 } = {}) {
     fragmentShader: COMMON + 'in vec3 vN,vE,vC,vO; in float vL,vD; out vec4 o; void main(){ vec3 n=normalize(vN); float f=.72+.34*step(0.,dot(n,normalize(vec3(-.6,.75,.2)))*sign(n.z+1e-4)); float dirt=st(.55,fract(sin(floor(vO.x*7.)*12.9+floor(vO.y*5.)*78.2)*43758.5)); vec3 off=mix(vC*.34+vec3(.03,.07,.06),vec3(.20,.23,.19),.25*dirt)*f, on=(vC*1.12+vec3(.10,.07,.02))*f; float r=length(vO.xy); on=mix(on,vec3(1.18,1.02,.66),vE.z>.5?.55:(1.-smoothstep(.15,1.0,r))*.55); vec3 c=mix(fog(off,vD,0.),fog(on,vD*.4,0.),vL); if(vE.z<.5){ float a=min(vE.y,1.-0.), w=fwidth(vE.y)*1.6+.012; c=mix(vec3(.07,.09,.07),c,smoothstep(0.,w,a)); } o=vec4(paper(c),1.); }' }));
   m.position.y = -HANG.drop; m.rotation.z = HANG.tilt; m.frustumCulled = false; m.userData.noShadow = 1; A.parts.star.add(m); A.root.traverse(q => { q.userData.noShadow = 1; });
   const was = [0, 0, 0, 0, 0], at = A.parts.star.getWorldPosition(new T.Vector3()); at.y -= HANG.drop; let v = 0, w = 0;
-  return { A, at, lit, get sum() { return lit.reduce((a, b) => a + b, 0); }, set(i, k) { if (k > .1 && !was[i]) { was[i] = 1; v += (i % 2 ? 1 : -1) * .5; say(A.root, 'sr_on', .8, .8); say(A.root, 'sr_bell', .5, .9 + i * .06); say(A.root, 'sr_creak', .5, .8); } lit[i] = k; },
+  return { A, at, lit, get sum() { return lit.reduce((a, b) => a + b, 0); }, set(i, k) { if (k > .5 && !was[i]) { was[i] = 1; v += (i % 2 ? 1 : -1) * .5; say(A.root, 'sr_on', .8, .8); say(A.root, 'sr_bell', .5, .9 + i * .06); say(A.root, 'sr_creak', .5, .8); } lit[i] = k; }, again() { was.fill(0); say(A.root, 'sr_creak', .8, .6); },
     step(dt, t) { v += (-9 * w - 1.1 * v + .035 * Math.sin(t * 1.3)) * dt; w += v * dt; A.parts.star.rotation.z = w; } };
 }
