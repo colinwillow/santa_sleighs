@@ -2,7 +2,7 @@
 const SAY = {
   grump_house: { shout: [[.02, 'st_wood*2', .9, .8], [.1, 'st_creak', .7, 1.2], [.2, 'di_burst', 1, .8], [.42, 'di_burst', 1, .7], [.62, 'di_burst', .9, .85], [.93, 'st_wood*2', 1, .75]], lamp: [[0, 'pl_relay'], [.9, 'pl_relay', .7, .9, -1]] },
   grump_chair: { boing: [[0, 'st_spring*2', .7, .9], [.15, 'hm_creak*2', .6]] },
-  grump_pile: { escape: [[.02, 'ms_rustle*3', .4, .8], [.46, 'ms_rope', .8, 1.2], [.62, 'ms_sock*2', .6, 1.1], [.76, 'ms_sock*2', .35, 1.2]] },
+  grump_pile: { free: [[.02, 'st_chain', .9, 1.1]], topple: [[.55, 'st_wood*2', 1, .8], [.6, 'st_chain', 1, .85]], roll: [[0, '~ms_roll_loop']], escape: [[.02, 'ms_rustle*3', .4, .8], [.46, 'ms_rope', .8, 1.2], [.62, 'ms_sock*2', .6, 1.1], [.76, 'ms_sock*2', .35, 1.2]] },
   grump_signs: { shake: [[0, 'st_wood*2', .7, 1.2], [.2, 'st_wood*2', .4, 1.3]] },
   grump_you: { up: [[.02, 'st_snow_plop', .7, 1.2], [.35, 'st_spring*2', .8, .8], [.45, 'st_wood*2', .8, 1.1]] },
   grump_square: { crossed: [[.02, 'st_spring*2', .7, 1.4], [.25, 'fi_cloth*2', .9, 1.3], [.5, 'fi_cloth*2', .7, 1.5]], foot: [[0, 'st_snow_crack', .9]], tidy: [[.03, '~sa_slide_loop', .22, .6, .92]] },
@@ -16,5 +16,5 @@ const SAY = {
   feud_fence: { outdo: [[.04, 'st_wood*2', 1, .9], [.09, 'st_wood*2', 1, .85], [.14, 'st_wood*2', 1, .9], [.26, 'st_wood*2', .5, 1.4], [.32, 'st_wood*2', .5, 1.45], [.48, 'st_wood*2', 1, .85], [.55, 'st_wood*2', 1, .9], [.74, 'st_wood*2', .5, 1.4], [.84, 'st_wood*2', .5, 1.45]] },
   fence_gate: { open: [[.05, 'st_squeal*2', .6], [.05, 'st_wood*2', .6, 1.2, -1]] },
 };
-const LOOP = { sa_slide_loop: 2.08 }, key = n => n.replace('~', '').split('*')[0]; export const sounds = { one: {}, loop: {} }, SAYS = {};
+const LOOP = { sa_slide_loop: 2.08, ms_roll_loop: 2.2 }, key = n => n.replace('~', '').split('*')[0]; export const sounds = { one: {}, loop: {} }, SAYS = {};
 for (const id in SAY) for (const act in SAY[id]) for (const e of SAY[id][act]) { const [, n] = e, k = key(n), c = +n.split('*')[1]; if (n[0] === '~') sounds.loop[k] = [k, LOOP[k]]; else sounds.one['yd_' + k] = c ? Array.from({ length: c }, (_, i) => `${k}_${i + 1}`) : k; ((SAYS[id] ||= {})[act] ||= []).push([e[0], n[0] === '~' ? n : 'yd_' + k, ...e.slice(2)]); }
