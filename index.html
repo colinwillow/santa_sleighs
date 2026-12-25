@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* the main address opens the new game's start page; the old Cyanide-based game stays at index.html?old=1 (and any other ?…) */
+if (!location.search && !location.hash) location.replace('start.html');</script>
 <script>/* SPEED TEST (docs/areas/speedtest.md): only with ?speedtest=1. Goes straight into play; this page writes into a pretend storage, so nothing of his is changed, also when it is closed halfway */
 if (/[?&]speedtest=1(&|$)/.test(location.search)) (function () { window.SPEEDTEST = true; try { if (!/[?&]go=1(&|$)/.test(location.search)) history.replaceState(null, '', location.pathname + location.search + '&go=1' + location.hash); } catch (e) {}
   try { var P = Storage.prototype, g = P.getItem, s = P.setItem, r = P.removeItem, c = P.clear, L = window.localStorage, M = new Map([['santa.splash', 'OFF']]);

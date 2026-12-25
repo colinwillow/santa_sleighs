@@ -119,18 +119,26 @@ export default { id: 'sleigh2', name: "Santa's hot rod sleigh", tags: ['sleigh',
     const JB = P.part('jets', { parent: 'body', mat: 'metal', hp: 80 }), JG = new Rig(JB, 'jets'); jetParts(JB, JG);
     // the arm of a corner: f = folded 0..1, reach yaw, pod: which way it blows (unit, in the body's axes)
     const down = V(0, -1, 0), M = {}, q1 = new T.Quaternion(), jets = (p, J) => { for (let c = 0; c < 4; c++) { const s = c % 2 ? -1 : 1, d = c < 2 ? 1 : -1, j = J[c], a0 = s > 0 ? 0 : Math.PI, a = a0 + s * d * j.a, b = a + s * d * j.b, [x, y, z] = CORNER[c], ex = x + Math.cos(a) * ARM[0], ez = z - Math.sin(a) * ARM[0], fx = ex + Math.cos(b) * ARM[1], fz = ez - Math.sin(b) * ARM[1]; M['u' + c] = mat(x, y, z, 0, a, 0); M['v' + c] = mat(ex, y, ez, 0, b, 0); q1.setFromUnitVectors(down, j.to); M['j' + c] = new T.Matrix4().compose(V(fx, y, fz), q1, V(1, 1, 1)); j.at = [fx, y, fz]; } JG.pose(p, M); };
-    const J = Array.from({ length: 4 }, (_, c) => ({ a: .95, b: -1.75, to: V(0, -1, c < 2 ? -.10 : .10).normalize(), k: 0 }));
+    // folded the arm lies along the side and the pod hangs with its nose up; out = 0..1 a little over
+    const OUT = [.38, -.30], IN = [1.38, -1.62], REST = [0, 1, 2, 3].map(c => V(0, -1, c < 2 ? -.12 : .12).normalize()), J = REST.map(v => ({ a: 0, b: 0, to: v.clone(), k: 0, o: 0, ov: 0 }));
+    const PODS = CORNER.map(([x, y, z], c) => { const s = c % 2 ? -1 : 1, d = c < 2 ? 1 : -1, a = d * OUT[0], b = d * OUT[1]; return [x + s * (Math.cos(a) * ARM[0] + Math.cos(b) * ARM[1]), y, z - Math.sin(a) * ARM[0] - Math.sin(b) * ARM[1]]; });
+    // flames cut out of paper, all of them together
+    const FB = P.part('fires', { parent: 'body', mat: 'glass', hp: 0 }), FG = new Rig(FB, 'fires'), flame = (r, n) => { for (const [w, l, c, e] of [[1, 1, 0xd9562a, .8], [1.05, .66, 0xf0a23a, 1], [1.10, .34, 0xfff0b4, 1]]) skin(FB, 2 * n, 2, (i, j) => { const a = i / (2 * n) * 6.2832 + w, tip = i % 2 ? .40 : .82 + .18 * Math.cos(i * 2.1), y = [0, .30, 1][j] * (j === 2 ? tip : 1) * l, k = [w * .9, w * (1.08 - .3 * (1 - l) * .3), w * Math.max(j === 2 && !(i % 2) ? .05 : .5, 1.06 * (1 - (l * tip - .3) / .72) * (l < 1 ? 1 : 0))][j] * r; return [Math.cos(a) * k, -y, Math.sin(a) * k]; }, { c, e, flat: 1, flip: 1, hull: w === 1 ? 1 : 0, ink: 0 }); };
+    for (let c = 0; c < 4; c++) FG.bone('f' + c, () => flame(.115, 5));
+    const FM = {}, spin = [0, 0, 0, 0], len = [1, 1, 1, 1], qa = new T.Quaternion(), qb = new T.Quaternion(), UP = V(0, 1, 0); let ft = 0;
+    const small = (p, dt) => { ft += dt; const pick = ft > 1 / 12; if (pick) ft = 0; let lit = false; for (let c = 0; c < 4; c++) { const j = J[c], to = air.jets?.[c], on = air.out ? 1 : 0, go = on && air.outT > c * .07 ? 1 : 0, h = Math.min(dt, .03); j.ov += ((go - j.o) * 210 - j.ov * 17) * h; j.o += j.ov * h; j.a = mix(IN[0], OUT[0], j.o); j.b = mix(IN[1], OUT[1], j.o); j.to.copy(REST[c]); if (to) j.to.lerp(to.to, clamp(j.o)).normalize(); j.k = to && j.o > .6 && air.lit !== 0 ? to.k : 0; if (j.k > .02) lit = true; if (pick) { spin[c] = Math.random() * 6.28; len[c] = .88 + Math.random() * .24; } }
+      jets(p, J); p.fires.visible = lit; if (lit) { for (let c = 0; c < 4; c++) { const j = J[c], k = j.k; qa.setFromUnitVectors(down, j.to); qb.setFromAxisAngle(UP, spin[c]); const y = Math.max(.001, .22 + .52 * (k - .4) * len[c]) * (k > .02 ? 1 : 0) + .0001, w = k > .02 ? clamp(.72 + k * .28, .6, 1.35) : .0001; FM['f' + c] = new T.Matrix4().compose(V(...j.at).addScaledVector(j.to, .285), qa.clone().multiply(qb), V(w, y, w)); } FG.pose(p, FM); } };
     for (let i = 0; i < 3; i++) { const k = sub('puff' + i, [0, 0, 0], 'snow', 0); ball(k, 0, 0, 0, 1, .85, 1, { c: 0x5a5a4c, e: .2, free: 1, hull: 0 }, 6, 4); }
     if (o.nap) { const n = { drip: .9, lit: .5, step: .3 }; [[[-.55, 1.42, .98], [.55, 1.42, .98], .44, .15], [[-.60, 1.17, 1.44], [.60, 1.17, 1.44], .30, .10], [[-.60, 1.22, 0], [.60, 1.22, 0], .40, .18], [[-.62, 1.72, -1.38], [.62, 1.70, -1.38], .52, .16], [[-.62, 2.08, -.70], [.62, 2.08, -.70], .20, .13]].forEach((a, i) => sub('drift' + i, [0, 0, 0], 'snow', 0).cap(...a, n)); }
     P.box(-.86, .86, 0, 1.40, -1.80, 1.62); P.box(-.8, .8, 1.2, 2.1, -1.75, -.55); P.box(-1.1, 1.1, .8, 1.6, -1.8, -1.05); P.box(-1.2, 1.2, .5, 1.6, 1.0, 1.5);
     P.spot('seat', [0, 1.04, -.02]); P.spot('reinL', [.27, 1.18, .645]); P.spot('reinR', [-.27, 1.18, .645]); P.spot('bomb', [0, .25, -.6]); P.spot('stepL', [1.05, .40, .15], [0, -Math.PI / 2, 0]); P.spot('stepR', [-1.05, .40, .15], [0, Math.PI / 2, 0]); P.spot('hitch', [0, .70, 1.72]); P.spot('lamp', [0, 1.64, 1.3]); P.spot('muzzleL', [.72, .5, 2.0]); P.spot('muzzleR', [-.72, .5, 2.0]);
     P.light([0, 1.2, 2.7], 2.4, [1.25, 1.12, .78], 'lamp'); P.light([0, 1.0, -2.5], .9, [1.3, .7, .35], 'lamp');
-    const air = { flap: 0, push: 0, fire: 0, beat: 0 }, H = { hL: 0, hR: 0 };
+    const air = { flap: 0, push: 0, fire: 0, beat: 0, out: 0, outT: 0 }, H = { hL: 0, hR: 0 };
     const loose = (p, t) => { const m = {}; LAN.forEach((a, i) => { m['l' + i] = mat(a[0], a[1], a[2], Math.sin(t * 1.5 + i) * .05, 0, Math.sin(t * 1.1 + i * 1.4) * .04); }); m.l2 = mat(-.52, 1.18, -2.0, Math.sin(t * 1.7) * .10, 0, Math.sin(t * 1.2 + 1) * .06); m.hL = mat(0, TR.y - .01, 0, 0, 0, H.hL * 1.5); m.hR = mat(0, TR.y - .01, 0, 0, 0, -H.hR * 1.5); m.latch = mat(-.32, 1.36, -1.80); L.pose(p, m); };
-    return { lift: LIFT, acts: {
-      fly: { time: 3.6, move(k, p) { p.body.position.y = 0; } },
+    return { lift: LIFT, pods: PODS, foldAt: .03, rise: k => soft(part(k, .45, 1)), acts: {
+      fly: { time: 1.6, move() {} },
       lamp: { time: .3, move(k, p) { p.lamp.visible = !(k > 0 && (k > .85 || (k > .2 && k < .5))); } },
       drop: { time: .5, move() {} },
-    }, ready(A) { A.air = air; for (const k in A.acts) A.acts[k].move(0, A.parts); jets(A.parts, J); loose(A.parts, 0); },
-      step(dt, t, p, st, lights) { for (const l of lights || []) l.k = p.lamp.visible ? 1 : 0; loose(p, t); for (let i = 0; i < 3; i++) p['puff' + i].scale.setScalar(.0001); } };
+    }, ready(A) { A.air = air; for (const k in A.acts) A.acts[k].move(0, A.parts); small(A.parts, 0); FG.pose(A.parts, { f0: mat(), f1: mat(), f2: mat(), f3: mat() }); A.parts.fires.visible = false; loose(A.parts, 0); },
+      step(dt, t, p, st, lights) { air.outT = air.out ? air.outT + dt : 0; small(p, dt); for (const l of lights || []) l.k = p.lamp.visible ? 1 : 0; loose(p, t); for (let i = 0; i < 3; i++) p['puff' + i].scale.setScalar(.0001); } };
   } };
