@@ -19,13 +19,18 @@ export const HOLD = {
   grapple: { s: .85, at: [-.61, .9, .19], rot: [0, 0, 0], twist: .15, right: ['grip', [1, 0, 0], [0, 0, 1]], elbowR: [-.48, -1.4, -.73] },
   // over his shoulder, elbow out beside the belly (Colin, Dec 25: in front of his beard the arm folded up)
   hook: { s: 1, at: [-.7, 1.05, .31], line: [-.24, .82, -.52], over: [-.7, .35, .65], twist: .05, elbowR: [-.3, -1, -.25], elf: { s: .85, at: [-.42, .98, .25] } },
-  star: { s: 1.15, first: 'rim', at: [-.64, 1.1, .22], rot: [-.1, 0, 0], twist: .1, right: ['rim', [1, 0, 0], [0, 1, 0]], elbowR: [-.6, -1, -.2] },
+  star: { s: 1.15, first: 'rim', at: [-.64, 1.02, .3], line: [-.45, .85, -.2], over: [-.25, .1, 1], twist: .1, elbowR: [-.4, -1, -.3] },
 };
 // WHAT HANGS IN HIS FIST (jax docs/WEAPON_JOINTS.md): two points on the handle and which way it faces. The line a -> b lies on the line of his closed fist, weapon_root_right -> weapon_tip_2 (that way his thumb is), a in the middle of the fist, `face` out over his knuckles.
 // at / rot in HOLD then only say where it should be; the hand goes there with it, and from then on it follows the hand alone, carried and in every blow, so there is no jump between the two. A new weapon that hangs in one hand: a row here and a row in HOLD.
 export const JOINT = {
   hook: { a: [0, .28, 0], b: [0, .58, 0], face: [1, 0, 0] },
+  bell: { a: [0, .2, 0], b: [0, .6, 0], face: [0, 0, 1] },
+  icicle: { a: [0, .33, 0], b: [0, .6, 0], face: [0, 0, 1] },
+  star: { a: [0, .185, 0], b: [.1, .185, 0], face: [0, 1, 0] },
+  milk: { a: [0, .27, 0], b: [0, .4, 0], face: [0, 0, 1] },
 };
+JOINT.hook_green = JOINT.hook; JOINT.milk_sour = JOINT.milk;
 // the left hand gets something out of the bag at his hip, brings it to the gun, and goes back to its handle
 const bag = { left: [{ m: [.47, .86, .2] }, [0, 0, 1], [.1, -1, 0]], elbowL: [1, .1, -.6] }, bring = (g, more) => ({ left: [{ g }, [1, 0, 0], [0, 0, 1]], ...more });
 // he pulls a big one in to load it
