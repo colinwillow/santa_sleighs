@@ -3,14 +3,22 @@ import * as T from 'three';
 import { LOOK } from './strips.js';
 const S = (c) => '#version 300 es\n' + c;
 export const LAMP = new T.Vector3(.8, 10.5, -9);
+// Several places side by side (place/town.js): a grid of squares, TILE metres each, every one lit by its own lamp like the first. at = the square Santa is in, cells = the squares that get shadows, all = first and last square. LAMP is always the lamp of the square he is in. The street is one square and never notices.
+export const TILE = 26, MID = [-.5, -9], TOWN = { at: [0, 0], cells: [[0, 0]], quick: false, rt: null }, L0 = LAMP.clone();
+export function townAt(x, z) { TOWN.at = [x, z]; LAMP.set(L0.x + x * TILE, L0.y, L0.z + z * TILE); }
 export const U = {
   uTiles: { value: null }, uPl: { value: null }, uNo: { value: null }, uSh: { value: null }, uShM: { value: new T.Matrix4() }, uSs: { value: null }, uSsM: { value: new T.Matrix4().multiplyScalar(0) }, uT: { value: 0 }, uPx: { value: new T.Vector3(1536, 1024, 1) }, uFog: { value: new T.Color(0, 0, 0) },
   // how much of its own paint everything shows without any light (Colin's rule), the street and all assets. 0 = none
   uSelf: { value: 1 },
+  // metres of clear air before the fog begins, for looking at a town from high above
+  uAir: { value: 0 },
+  // squares: first and last one; which square has which part of the shadow sheet; how much of the sheet the near one leaves free
+  uTw: { value: new T.Vector4(0, 0, 0, 0) }, uTs: { value: [0, 99, 99, 99, 99].map(i => new T.Vector4(i, i, 0, 0)) }, uTn: { value: new T.Vector2() },
   uP: { value: [] }, uC: { value: [] }, uR: { value: [] }, uRC: { value: [] },
 };
 export const COMMON = `precision highp float; precision highp sampler2DArray;
-uniform sampler2DArray uTiles; uniform sampler2D uPl,uNo; uniform highp sampler2DShadow uSh,uSs; uniform mat4 uShM,uSsM; uniform float uT; uniform float uSelf; uniform vec3 uPx; uniform vec4 uP[6]; uniform vec3 uC[6];
+uniform sampler2DArray uTiles; uniform sampler2D uPl,uNo; uniform highp sampler2DShadow uSh,uSs; uniform mat4 uShM,uSsM; uniform float uT; uniform float uSelf; uniform float uAir; uniform vec3 uPx; uniform vec4 uP[6]; uniform vec3 uC[6]; uniform vec4 uTw,uTs[5]; uniform vec2 uTn;
+vec2 tile(vec3 p){ return clamp(floor((p.xz-vec2(-.5,-9.))/26.+.5),uTw.xy,uTw.zw); }
 const vec3 FOG=vec3(.176,.306,.267), LAMP=vec3(${LAMP.x.toFixed(2)},${LAMP.y.toFixed(2)},${LAMP.z.toFixed(2)});
 // dark paint gets more of its own colour back than light paint, what is lit already gets little; a = the paint, c = as it is lit
 // warm light on teal paint turns olive and ochre, never lime green: the colder the paint, the more only its brightness counts
@@ -18,10 +26,10 @@ vec3 warm(vec3 a, vec3 C){ return mix(a*C, dot(a,vec3(.3,.6,.1))*C*vec3(.88,.92,
 vec3 ownPaint(vec3 c,vec3 a,float k){ const vec3 G=vec3(.3,.6,.1); float w=max(dot(a,G),.004); return c+(a*.80+vec3(.022,.029,.026))*(1.-smoothstep(.10,.80,w))*k*uSelf*(1.-.8*min(dot(c,G)/w,1.)); }
 float st(float a,float x){ return clamp((x-a)/max(fwidth(x-a),1e-5)+.5,0.,1.); }
 vec3 paper(vec3 c){ vec2 q=gl_FragCoord.xy/uPx.z; float g=texture(uNo,q/380.).b-.5, m=texture(uNo,q/900.).r-.5; return c*(1.+g*.2+m*.09)+g*.018; }
-vec3 fog(vec3 c,float d,float e){ return mix(c,FOG,(1.-exp(-max(d-13.,0.)/62.))*(1.-.8*min(e,1.))); }
+vec3 fog(vec3 c,float d,float e){ return mix(c,FOG,(1.-exp(-max(d-13.-uAir,0.)/62.))*(1.-.8*min(e,1.))); }
 // his own moving shadow (santa/body.js); a matrix of zeros = nobody there
 float him(vec3 p){ vec4 q=uSsM*vec4(p,1.); vec3 s=q.xyz*.5+.5; if(q.w<.5||s.x<0.||s.y<0.||s.x>1.||s.y>1.||s.z>1.) return 1.; return st(.5,texture(uSs,vec3(s.xy,s.z-.0022))); }
-float shade(vec3 p,vec3 N,float j){ vec3 w=(j-.5)*vec3(.2,.14,.2); w-=N*dot(N,w); vec4 q=uShM*vec4(p+N*.06+w,1.); vec3 s=q.xyz/q.w*.5+.5; if(s.x<0.||s.y<0.||s.x>1.||s.y>1.) return 1.; return st(.5,texture(uSh,vec3(s.xy,s.z-.0006))); }
+float shade(vec3 p,vec3 N,float j){ vec3 w=(j-.5)*vec3(.2,.14,.2); w-=N*dot(N,w); vec2 t=tile(p),k=1.-uTn; vec4 b=uTs[0]; if(t!=b.xy){ k=vec2(.25,.5); for(int i=1;i<5;i++) if(t==uTs[i].xy) b=uTs[i]; } p-=vec3(t.x,0.,t.y)*26.; if(uTn.x>0.&&13.-max(abs(p.x+.5),abs(p.z+9.))<j*3.4-.6) return 1.; vec4 q=uShM*vec4(p+N*.06+w,1.); vec3 s=q.xyz/q.w*.5+.5; if(t!=b.xy||s.x<0.||s.y<0.||s.x>1.||s.y>1.) return 1.; return st(.5,texture(uSh,vec3(b.zw+s.xy*k,s.z-.0006))); }
 `;
 const VS = `precision highp float; in vec4 color; in vec4 aK; out vec3 vP,vN,vCol; out vec2 vU; flat out vec4 vK; out float vD; uniform float uT;
 void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vN=mat3(modelMatrix)*normal; vCol=color.rgb; vU=uv; vK=aK; vec4 q=viewMatrix*w; vD=-q.z; gl_Position=projectionMatrix*q; }`;
@@ -33,8 +41,8 @@ void main(){
   vec2 q=vec2(vP.x+vP.z*.83+vP.y*.21, vP.y*1.15-vP.x*.31+vP.z*.27);
   if(snow) q=vU;
   vec4 n1=texture(uNo,q*(snow?.33:.19)), n2=texture(uNo,q*1.9+.3); float j=n1.g*.75+n2.g*.25;
-  float rt=smoothstep(.3,2.4,vP.x); vec3 L=vec3(LAMP.x-vP.x-(snow?0.:3.6*rt), LAMP.y-vP.y, snow?-3.2:mix(clamp(LAMP.z-vP.z,-6.,2.6),1.8,rt)); if(k==7.) L=vec3(5.2,3.6,4.4); L=normalize(L);
-  float nl=dot(N,L), tru=dot(N,normalize(LAMP-vP)), sh=tru>.02&&vP.z>-14.45?shade(vP,N,j):1., hm=him(vP+N*.03);
+  vec2 ti=tile(vP); vec3 tp=vP-vec3(ti.x,0.,ti.y)*26.; float rt=smoothstep(.3,2.4,tp.x); vec3 L=vec3(LAMP.x-tp.x-(snow?0.:3.6*rt), LAMP.y-vP.y, snow?-3.2:mix(clamp(LAMP.z-tp.z,-6.,2.6),1.8,rt)); if(k==7.) L=vec3(5.2,3.6,4.4); L=normalize(L);
+  float nl=dot(N,L), tru=dot(N,normalize(LAMP-vP+vec3(ti.x,0.,ti.y)*26.)), sh=tru>.02&&(vP.z-ti.y*26.>-14.45||uTw!=vec4(0.))?shade(vP,N,j):1., hm=him(vP+N*.03);
   vec3 c;
   if(snow){
     float am=clamp(9./vD,.4,1.), wx=vU.x*1.25+(n1.r-.5)*1.6, sc=max(abs(sin(wx*3.14)),.8*abs(sin(wx*5.3+1.))); float t=nl+(j-.5)*.13*am+(n1.r-.5)*.20+(sc-.72)*.30*am+vK.w*.0042; float lit=st(.68,t)*max(sh,vK.w*.01)*hm; vec3 sd=a*vec3(.43,.665,.70); sd=mix(sd,sd*vec3(.84,.9,.9),st(t,.16));
@@ -44,7 +52,7 @@ void main(){
     c=mix(sd,a,lit); vec3 H=normalize(L+V); float g=vK.w*.01; c=mix(c,min(a*1.35+vec3(.16,.15,.1),1.),lit*st(1.-.055*g,dot(N,H)+(j-.5)*.012)*st(.01,g));
   }
   for(int i=0;i<6;i++){ vec3 r=uP[i].xyz-vP; float d=length(r)+(j-.5)*.3; float f=st(.05,dot(N,r/d))*(st(d,uP[i].w)*.5+st(d,uP[i].w*.8)*.5); c=max(c,mix(c,warm(a,uC[i]),f)); }
-  float fr=1.-max(dot(N,V),0.); c=mix(c,vec3(.29,.80,.73),st((snow?.87:.80)-.10*(j-.5),fr)*st(.02,N.y+.35*N.x*sign(vP.x))*vK.z*.01);
+  float fr=1.-max(dot(N,V),0.); c=mix(c,vec3(.29,.80,.73),st((snow?.87:.80)-.10*(j-.5),fr)*st(.02,N.y+.35*N.x*sign(vP.x-ti.x*26.))*vK.z*.01);
   float fl=e>1.5?st(.12,fract(sin(floor(uT*9.+vCol.r*40.+floor(vP.z*2.2)*3.7)*12.9)*43758.5)):1.;
   if(e>2.2) fl=st(.45,texture(uNo,vec2(uT*.37,uT*.11)).g); c=mix(c,a*(e>1.5?mix(e>2.2?.74:.55,1.,fl):1.),min(e,1.)); c=ownPaint(c,a,(snow?.15:1.)*(1.-min(e,1.))); c=fog(c,vD,min(e,1.)); o=vec4(paper(c),1.);
 }`;
@@ -57,7 +65,16 @@ void main(){ vec3 pa=aA.xyz,pb=aB.xyz; vec3 w=vec3(sin(uT*1.1+pa.z*.13),.25*sin(
  float px=clamp(ww*projectionMatrix[1][1]*uPx.y*.5/g.w,.62*uPx.z,5.*uPx.z)*.5; g.xy+=(r*position.y+t*(position.x*2.-1.)*.4)*px/uPx.xy*2.*g.w; vC=aC.rgb; gl_Position=g; }`;
 const LF = COMMON + `in float vD; in vec3 vC; out vec4 o; void main(){ o=vec4(fog(vC,vD*1.25,0.),1.); }`;
 // road: asphalt, slush, torn reflections of the lit windows
-const RV = `precision highp float; out vec3 vP; out float vD; void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vec4 q=viewMatrix*w; vD=-q.z; gl_Position=projectionMatrix*q; }`;
+// TOWN: the road of a square knows where it runs (uv = across from the lamp's street, along)
+const RV = `precision highp float; out vec3 vP; out float vD;
+#ifdef TOWN
+out vec2 vQ;
+#endif
+void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz;
+#ifdef TOWN
+vQ=uv;
+#endif
+ vec4 q=viewMatrix*w; vD=-q.z; gl_Position=projectionMatrix*q; }`;
 // only with the title screen's sign (define SIGN): every letter stands on its head in the wet road as a long broken streak, lit by its own number
 const SG = `
 #ifdef SIGN
@@ -68,16 +85,30 @@ const RF = COMMON + `
 #ifdef SIGN
 uniform sampler2D uTX; uniform vec4 uTB; uniform float uL[32];
 #endif
+#ifdef TOWN
+in vec2 vQ;
+#define PXZ vQ
+#define KB 2.53-abs(p.x+.5)
+#else
+#define KB min(p.x+3.12,1.95-p.x)
+#define PXZ vP.xz
+#endif
 in vec3 vP; in float vD; uniform vec4 uR[12]; uniform vec4 uRC[12]; out vec4 o;
-void main(){ vec2 p=vP.xz; float a=texture(uNo,p*vec2(.21,.052)+.13).g, b=texture(uNo,p*vec2(.62,.17)).g, c3=texture(uNo,p*vec2(1.7,.6)).g, w=texture(uNo,vec2(p.x*.05,p.y*.23)).r, w2=texture(uNo,vec2(p.x*.12,p.y*.42)+.4).r*.8+texture(uNo,vec2(p.x*.3,p.y*.9)).g*.2;
+void main(){ vec2 p=PXZ; float a=texture(uNo,p*vec2(.21,.052)+.13).g, b=texture(uNo,p*vec2(.62,.17)).g, c3=texture(uNo,p*vec2(1.7,.6)).g, w=texture(uNo,vec2(p.x*.05,p.y*.23)).r, w2=texture(uNo,vec2(p.x*.12,p.y*.42)+.4).r*.8+texture(uNo,vec2(p.x*.3,p.y*.9)).g*.2;
   vec3 c=mix(vec3(.165,.225,.2),vec3(.2,.268,.24),st(.56,b*.6+a*.4)); float wet=st(a*.5+b*.5,.6);
   vec3 r=reflect(normalize(vP-cameraPosition),vec3(0,1,0)); float hit=0.;
   // sky and houses standing on their heads in the wet road
   float up=r.y/length(r.xz)+(w-.5)*.25; vec3 rf=mix(vec3(.13,.19,.165),vec3(.24,.385,.34),st(.3,up)); c=mix(c,rf,.5*st(.44,w*.5+b*.5));
   for(int i=0;i<12;i++){ vec4 s=uR[i]; float t=(s.y-vP.z)/r.z; if(t<=0.) continue; float j=((w-.5)*.9+(w2-.5)*.7)*min(1.,s.w*3.); float x=vP.x+r.x*t, y=r.y*t; float in1=st(abs(x-s.x+j*s.w*1.1),s.w), v=st(s.z,y+j)*st(y+j,s.z+uRC[i].w); c=mix(c,uRC[i].rgb,in1*v*st(.30,w2)); c=mix(c,mix(c,uRC[i].rgb,.4),(1.-in1)*st(abs(x-s.x-j*s.w),s.w*1.5)*v*st(.5,w2)); }
 ${SG}  // slush: long torn tongues between the wheel tracks, thicker at the kerbs
-  float x0=p.x+(texture(uNo,vec2(.3,p.y*.035)).r-.5)*.5; vec2 T0=vec2((x0+1.08)/.36,(x0-.72)/.40); float t3=exp(-T0.y*T0.y), tr=.72*exp(-T0.x*T0.x)+.80*t3+.60*exp(-pow((x0+.32)/.15,2.))*(.4+.6*smoothstep(-9.,-4.,p.y))+.52*exp(-pow((x0+2.35)/.24,2.));
-  float sl=tr+(b-.5)*.55+(c3-.5)*.3+(a-.5)*.35; float kb=smoothstep(.3,.0,min(p.x+3.12,1.95-p.x)); sl+=kb*.35;
+  float x0=p.x+(texture(uNo,vec2(.3,p.y*.035)).r-.5)*.5; vec2 T0=vec2((x0+1.08)/.36,(x0-.72)/.40); 
+#ifdef TOWN
+  // the tracks wander, but meet in the middle where two squares touch (along = 4 there, and every 26 metres)
+  float sq=fract((p.y-4.)/26.); x0=mix(p.x,x0,smoothstep(0.,.16,min(sq,1.-sq))); float ax=abs(x0+.5), t3=exp(-pow((ax-.9)/.38,2.)), tr=.77*t3+.42*exp(-pow((x0+.5)/.15,2.))+.40*exp(-pow((ax-1.85)/.24,2.));
+#else
+  float t3=exp(-T0.y*T0.y), tr=.72*exp(-T0.x*T0.x)+.80*t3+.60*exp(-pow((x0+.32)/.15,2.))*(.4+.6*smoothstep(-9.,-4.,p.y))+.52*exp(-pow((x0+2.35)/.24,2.));
+#endif
+  float sl=tr+(b-.5)*.55+(c3-.5)*.3+(a-.5)*.35; float kb=smoothstep(.3,.0,KB); sl+=kb*.35;
   float dk=st(.44,sl+(c3-.5)*.1)*(1.-st(.50,sl)); c=mix(c,vec3(.085,.115,.10),dk*st(.5,c3)); c=mix(c,vec3(.40,.515,.465),st(.50,sl)); c=mix(c,vec3(.50,.60,.53),st(.86,sl+(c3-.5)*.2)); c=mix(c,vec3(.80,.77,.65),st(.95,sl*(.55+.6*t3)+kb*.35+(b-.5)*.3));
   c*=mix(vec3(.50,.58,.60),vec3(1.),him(vP)); o=vec4(paper(fog(c,vD,0.)),1.); }`;
 const SV = `precision highp float; out vec3 vP; void main(){ vP=position; vec4 q=projectionMatrix*vec4(mat3(viewMatrix)*position,1.); gl_Position=vec4(q.xy,q.w*.99999,q.w); }`;
@@ -97,10 +128,14 @@ export async function textures(r) {
   const mk = (i, w) => { const x = new T.Texture(i); x.wrapS = x.wrapT = w; x.flipY = false; x.minFilter = T.LinearMipmapLinearFilter; x.magFilter = T.LinearFilter; x.anisotropy = 4; x.premultiplyAlpha = false; x.needsUpdate = true; return x; };
   U.uTiles.value = a; U.uPl.value = mk(p, T.ClampToEdgeWrapping); U.uNo.value = no;
 }
-// the one shadow: drawn once from the lamp over the street, then only looked up
+// the one shadow: drawn once from the lamp over the street, then only looked up. With several squares: a sheet twice as wide, half of it for the square Santa is in, an eighth for each of four others (TOWN.quick: only his)
+const sheet = (w, h) => new T.WebGLRenderTarget(w, h, { format: T.RedFormat, depthTexture: Object.assign(new T.DepthTexture(w, h, T.UnsignedIntType), { compareFunction: T.LessEqualCompare, minFilter: T.LinearFilter, magFilter: T.LinearFilter }), minFilter: T.NearestFilter, magFilter: T.NearestFilter });
 export function bakeShadow(r, scene) {
-  const cam = new T.PerspectiveCamera(128, 1, 3, 40); cam.position.copy(LAMP); cam.up.set(0, 0, -1); cam.lookAt(LAMP.x, 0, LAMP.z); cam.updateMatrixWorld();
-  const rt = U.rt || (U.rt = new T.WebGLRenderTarget(2048, 2048, { format: T.RedFormat, depthTexture: Object.assign(new T.DepthTexture(2048, 2048, T.UnsignedIntType), { compareFunction: T.LessEqualCompare, minFilter: T.LinearFilter, magFilter: T.LinearFilter }), minFilter: T.NearestFilter, magFilter: T.NearestFilter })), off = []; delete U.rt;
-  scene.traverse(o => { if (o.isMesh && (o.userData.noShadow) && o.visible) { o.visible = false; off.push(o); } }); scene.overrideMaterial = new T.MeshBasicMaterial({ side: T.DoubleSide, colorWrite: false }); r.setRenderTarget(rt); r.clear(); r.render(scene, cam); r.setRenderTarget(null); scene.overrideMaterial = null; off.forEach(o => o.visible = true);
-  U.uSh.value = rt.depthTexture; U.uShM.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+  const many = TOWN.cells.length > 1, near = TOWN.at, cam = new T.PerspectiveCamera(128, 1, 3, 40), look = ([x, z]) => { cam.position.set(L0.x + x * TILE, L0.y, L0.z + z * TILE); cam.up.set(0, 0, -1); cam.lookAt(cam.position.x, 0, cam.position.z); cam.updateMatrixWorld(); };
+  const rt = many ? TOWN.rt ||= sheet(4096, 2048) : U.rt || sheet(2048, 2048), off = []; delete U.rt;
+  scene.traverse(o => { if (o.isMesh && (o.userData.noShadow) && o.visible) { o.visible = false; off.push(o); } }); scene.overrideMaterial = new T.MeshBasicMaterial({ side: T.DoubleSide, colorWrite: false });
+  const l = [near, ...TOWN.cells.filter(c => c[0] !== near[0] || c[1] !== near[1]).sort((a, b) => Math.hypot(a[0] - near[0], a[1] - near[1]) - Math.hypot(b[0] - near[0], b[1] - near[1])).slice(0, 4)];
+  for (let i = 0; i < 5; i++) { const c = l[i]; U.uTs.value[i].set(...(c || [99, 99]), i ? .5 + .25 * ((i - 1) % 2) : 0, i > 2 ? .5 : 0); if (!c || (i && TOWN.quick)) continue; look(c); if (many) { const v = i ? [2048 + 1024 * ((i - 1) % 2), i > 2 ? 1024 : 0, 1024, 1024] : [0, 0, 2048, 2048]; rt.viewport.set(...v); rt.scissor.set(...v); rt.scissorTest = true; } r.setRenderTarget(rt); r.clear(); r.render(scene, cam); }
+  r.setRenderTarget(null); scene.overrideMaterial = null; off.forEach(o => o.visible = true); U.uTn.value.set(many ? .5 : 0, 0);
+  U.uSh.value = rt.depthTexture; look([0, 0]); U.uShM.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
 }

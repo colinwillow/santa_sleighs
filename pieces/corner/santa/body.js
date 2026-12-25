@@ -10,7 +10,7 @@ import { FIX } from './drunk.js';
 // long: his jog clip takes the longest steps, so he keeps it up to full speed
 export const WHO = { santa: { file: './santa2.glb', map: './santa2.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .016, beard: [.40, .17], tip: [0, -.30, .26], gait: { walk: 1.05, jog: 2.7, legs_f: 2.07 }, under: { walk: .69, jog: .447 }, long: 1, go: { dwalk: { v: .67, max: 2.1, left: .456 }, drun: { v: 2.84, max: 2.1, left: .264 }, run: [1.05, 1.4] }, sit: '' },
   // the round one with cigar and two bottles (three.py); own: the folder in sit/, act/ and milk/ with what was made for his body
-  three: { file: './santa3.glb', map: './santa3.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .016, beard: [.40, .21], tip: [0, -.35, .37], gait: { walk: 1.05, jog: 2.7, legs_f: 2.07 }, under: { walk: .69, jog: .447 }, long: 1, go: { dwalk: { v: .67, max: 2.1, left: .456 }, drun: { v: 2.84, max: 2.1, left: .264 }, run: [1.05, 1.4] }, sit: 'three/', own: 'three/' },
+  three: { file: './santa3.glb', map: './santa3.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .016, beard: [.40, .21], tip: [0, -.35, .37], gait: { walk: 1.05, jog: 2.7, legs_f: 2.07 }, under: { walk: .69, jog: .447 }, long: 1, go: { dwalk: { v: .67, max: 2.1, left: .456 }, drun: { v: 2.84, max: 2.1, left: .264 }, run: [1.05, 1.4] }, sit: 'three/', own: 'three/', grip: [0, .082, -.068], thumb: [.30, .45, .40], letter: [-.07, .235, -.056] },
   mailman: { file: '../mailman/mailman.glb', map: '../mailman/mailman.webp', hat: [], ink: .015 },
   neighbour: { file: '../people/neighbour.glb', map: '../people/neighbour.webp', hat: [], ink: .015 },
   waitress: { file: '../people/waitress.glb', map: '../people/waitress.webp', hat: [], ink: .013 },
@@ -55,10 +55,10 @@ export async function body(scene, who = ASK) {
   const sc = new T.Scene(), sun = new T.OrthographicCamera(-1.7, 1.7, 1.7, -1.7, .1, 14), cast = new T.SkinnedMesh(ink.geometry, new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide })); cast.bind(ink.skeleton, ink.bindMatrix); cast.frustumCulled = false; cast.matrixAutoUpdate = false; sc.add(cast); sc.matrixWorldAutoUpdate = false;
   // the first two pictures draw his see-through dots too, all holes, so that their shaders are ready when he first walks behind something
   let warm = 2;
-  const bones = {}; model.traverse(o => { if (o.isBone) bones[o.name] = o; }); const mid = new T.Vector3(), dir = new T.Vector3();
+  const bones = {}; model.traverse(o => { if (o.isBone) { bones[o.name] = o; o.userData.rest = o.quaternion.clone(); } }); const mid = new T.Vector3(), dir = new T.Vector3();
   // somebody who comes while the game runs waits off the stage until his shaders are made
   if (LOOK.play) { scene.remove(root); await Promise.race([LOOK.r.compileAsync(root, new T.PerspectiveCamera(), scene).catch(() => {}), new Promise(k => setTimeout(k, 3000))]); scene.add(root); }
-  return { root, model, skin, bones, clips: g.animations.map(c => old.find(o => o.name === c.name) || c), W, key: uni.uKey.value, beard: uni.uBeard.value, hide(h) { skin.visible = !h; if (ink) ink.visible = !h; }, ghost(g) { uni.uGhost.value = g; const v = g > .02 || warm-- > 0; for (const m of ghosts) m.visible = v; },
+  return { root, model, skin, bones, cast: sc, clips: g.animations.map(c => old.find(o => o.name === c.name) || c), W, key: uni.uKey.value, beard: uni.uBeard.value, hide(h) { skin.visible = !h; if (ink) ink.visible = !h; }, ghost(g) { uni.uGhost.value = g; const v = g > .02 || warm-- > 0; for (const m of ghosts) m.visible = v; },
     shadow(r) { mid.setFromMatrixPosition(root.matrixWorld); mid.y += .8; dir.set(LAMP.x - mid.x, 8.5, Math.max(-5, Math.min(5, LAMP.z - mid.z))).normalize(); sun.position.copy(mid).addScaledVector(dir, 6); sun.up.set(0, 0, 1); sun.lookAt(mid); sun.updateMatrixWorld();
       uni.uKey.value.set(dir.x, dir.y * .62, dir.z, 0).normalize(); cast.matrixWorld.copy(ink.matrixWorld); cast.bindMatrixInverse.copy(ink.bindMatrixInverse); if (!root.visible) { U.uSsM.value.multiplyScalar(0); return; }
       r.setRenderTarget(rt); r.clear(); r.render(sc, sun); r.setRenderTarget(null); U.uSs.value = rt.depthTexture; U.uSsM.value.multiplyMatrices(sun.projectionMatrix, sun.matrixWorldInverse); } };

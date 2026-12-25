@@ -111,6 +111,8 @@ export function inner(B, at, r, e, hot = [255, 230, 150], cold = [196, 116, 44])
 // Where Santa is, seen from the thing itself (or null: nobody there, as in the inventory). Read from the matrix of his own shadow map, which body.js centres .8 m above his feet. When kit.js one day hands his position to step(), only this function changes.
 const W = new T.Vector3(), IM = new T.Matrix4();
 export function santa(parts) { const m = U.uSsM.value; if (!m.elements[15]) return null; let g = parts[Object.keys(parts)[0]]; while (g.parent && !g.parent.isScene && Object.values(parts).includes(g)) g = g.parent; W.set(0, 0, 11.8 / 13.9 - 1).applyMatrix4(IM.copy(m).invert()); W.y -= .8; return g.worldToLocal(W); }
+// which way a thing is turned in the street, however many turned groups it stands in
+export const yawOf = g => { const e = g.matrixWorld.elements; return Math.atan2(e[8], e[0]); };
 // state s of an act: on while `yes`, off again after
 export const during = (s, yes) => { if (yes !== null) s.to = +yes; };
 // state s of an act that runs once (a shake): starts when he comes, is ready again when he has gone

@@ -20,12 +20,13 @@ import { twin } from './shade.js';
 import { nap } from './nap.js';
 import { air } from '../drive/air.js';
 export const FLY = { fwd: 13, back: 7, side: 9, up: 5.5, down: 6.5, acc: 2.4, glide: .8, vAcc: 3, turn: 2.3, turnIn: 5, bank: .42, slip: .03, tip: .35, start: 2.7, low: .45, high: 24, aim: 1.05 };
+const TWO = new URLSearchParams(location.search).get('sleigh') === '2';
 const CAM = { wide: 8.0, tall: 10.6, up: 1.55, pitch: .30, near: 3.4, side: 1.9, sideTall: 1.3, keep: .45 }, HOP = .8, PLACE = [.15, -8.6, Math.PI + .06];
 // o.gifts: false = no presents to throw and no sleeping houses. o.at: x, z, yaw where it is parked instead of PLACE. o.from: x, z where Santa starts, looking at it. o.nap: it sleeps under snow, wakes when he comes near, has reins and coughs before it flies (nap.js). o.hidden: loaded, but not there until show(). o.wait(): as long as it says true the sleigh sleeps on and he cannot get in. o.street: the street's own things in S.scene, when there is more in it (rooms, monsters): only those are cut up and sorted. o.left(): told once, when he has flown up and away
 export async function fly(S, r, cam, H, o = {}) {
   const START = o.at || PLACE; if (o.from) { const [x, z] = o.from, { P, C } = H; P.pos.set(x, 0, z); P.y = P.pos.y = S.ground(x, z); P.yaw = Math.atan2(START[0] - x, START[1] - z); C.face(P.yaw + Math.PI); C.snap(P); }
   // low: a smaller sack, so that from behind one sees him and not only his hat
-  const A = await make('cars', 'sleigh', { low: 1, ...(o.nap ? { nap: 1, reins: 1 } : {}) }), { P, C, M, B, I } = H, W = space(S), body = A.parts.body, snd = sounds(cam), gun = shots(S, W, snd);
+  const A = await make('cars', TWO ? 'sleigh2' : 'sleigh', { low: 1, ...(o.nap ? { nap: 1, reins: 1 } : {}) }), { P, C, M, B, I } = H, W = space(S), body = A.parts.body, snd = sounds(cam), gun = shots(S, W, snd);
   const J = { state: 'park', t: 0, pos: V(START[0], 0, START[1]), vel: V(0, 0, 0), yaw: START[2], yr: 0, pitch: 0, bank: 0, vp: 0, vb: 0, aim: 0, fire: false, lift: false, down: false, latch: false, wait: o.wait, k: 0, dt: .016, bump: 0, spot: null }; J.pos.y = S.ground(J.pos.x, J.pos.z); A.root.rotation.order = 'YXZ'; S.scene.add(A.root); W.field(S.scene);
   // his sitting clip: he only breathes and looks round
   const sit = await sitting(M, 'sit_sleigh');
