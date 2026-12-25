@@ -1,0 +1,22 @@
+// Somebody who lives in the street: body, clips that melt into each other, turning, walking, a dark spot under the feet. What he does with them is his own file (oldman.js, ...).
+//   const p = await person(S, 'oldman', { at: [x, y, z], yaw, loops: ['cross', ...], pace: metres a second of the clip `walk` });
+//   p.go(name), p.now, p.done (a clip that is not in `loops` has played to its end), p.face(yaw, dt, rate), p.walk(x, z, dt) -> true when there, p.step(dt) last
+import * as T from 'three';
+import { U, COMMON, LAMP } from '../look.js';
+import { body } from '../santa/body.js';
+export const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+export async function person(S, who, o) {
+  const FADE = o.fade || .4, B = await body(S.scene, who), mix = new T.AnimationMixer(B.model), A = {}, w = {}, p = B.root.position, loops = new Set(o.loops); for (const c of B.clips) { const a = A[c.name] = mix.clipAction(c); a.play(); a.paused = true; w[c.name] = 0; a.setEffectiveWeight(0); }
+  const len = n => A[n].getClip().duration, L = new T.Vector3(); let now = o.loops[0], yaw = o.yaw || 0, moved = 0; w[now] = 1; p.set(...o.at);
+  const solid = { n: who, x: p.x, z: p.z, r: .24, y0: p.y, y1: p.y + 1.8 }; if (!o.alone) S.solids.push(solid);
+  const spot = new T.Mesh(new T.CircleGeometry(.34, 20).rotateX(-Math.PI / 2), new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: U, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.ZeroFactor, blendDst: T.SrcColorFactor, vertexShader: 'out vec2 q; void main(){ q=uv-.5; vec4 v=modelViewMatrix*vec4(position,1.); v.xyz*=.997; gl_Position=projectionMatrix*v; }', fragmentShader: COMMON + 'in vec2 q; out vec4 o; void main(){ float d=length(q); if(d>.49) discard; o=vec4(mix(vec3(.55,.62,.62),vec3(.78,.82,.81),step(.36,d)),1.); }' })); spot.position.y = .012; spot.scale.set(.95, 1, 1.1); spot.renderOrder = 5; B.root.add(spot);
+  const M = { B, A, w, solid, pos: p, get now() { return now; }, get t() { return A[now].time; }, get done() { return !loops.has(now) && A[now].time >= len(now) - FADE; }, get yaw() { return yaw; }, set yaw(v) { yaw = v; }, len,
+    go(n) { if (n === now) return; now = n; if (w[n] < .02 || !loops.has(n)) A[n].time = 0; },
+    face(to, dt, rate = 2.4) { const t = wrap(to - yaw), m = rate * dt; yaw += Math.max(-m, Math.min(m, t * (1 - Math.exp(-7 * dt)))); return Math.abs(t); },
+    // his feet carry him: only as fast as the walking clip is really showing, and only once he looks where he goes
+    walk(x, z, dt) { const ex = x - p.x, ez = z - p.z, d = Math.hypot(ex, ez); if (d < .06) return true; const to = Math.atan2(ex, ez), v = o.pace * w.walk * Math.max(0, Math.cos(wrap(to - yaw))); M.face(to, dt); if (Math.abs(wrap(to - yaw)) > 1.2) return false; const s = Math.min(d, v * dt); p.x += Math.sin(to) * s; p.z += Math.cos(to) * s; return false; },
+    step(dt) { let s = 0; for (const n in w) { w[n] = Math.max(0, Math.min(1, w[n] + (n === now ? dt : -dt) / FADE)); s += w[n]; }
+      for (const n in A) { const a = A[n]; if (w[n] > 0) a.time = loops.has(n) ? (a.time + dt) % len(n) : Math.min(len(n) - 1e-3, a.time + dt); a.setEffectiveWeight(w[n] * w[n] * (3 - 2 * w[n])); } if (s <= 0) return;
+      mix.update(0); B.root.rotation.y = yaw; B.root.updateMatrixWorld(true); solid.x = p.x; solid.z = p.z; L.set(LAMP.x - p.x, 8.5, Math.max(-5, Math.min(5, LAMP.z - p.z))).normalize(); B.key.set(L.x, L.y * .62, L.z, 0).normalize(); } };
+  M.step(0); return M;
+}

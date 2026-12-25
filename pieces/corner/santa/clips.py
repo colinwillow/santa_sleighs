@@ -49,7 +49,7 @@ def plant(L, TT, ts, down, o):
     from scipy.ndimage import gaussian_filter1d as ga, maximum_filter1d as mx
     from scipy.spatial.transform import Rotation, Slerp
     ts = ts - ts[0]; D = ts[-1]; n = int(round(D * 60)); t = np.arange(n + 1) / n * D; L = np.stack([Slerp(ts, Rotation.from_quat(L[:, i]))(np.minimum(t, D)).as_quat() for i in range(L.shape[1])], 1); TT = np.stack([[np.interp(t, ts, TT[:, i, a]) for a in range(3)] for i in range(TT.shape[1])]).transpose(2, 0, 1); L[-1] = L[0]; TT[-1] = TT[0]
-    step, cyc, most = o; V = step * cyc / D; dt = D / n; P, J, W, _ = g.skin(); W0, X0 = g.fk(L[:n], TT[:n]); k = np.arange(n); sm = lambda x, s: ga(x, s, mode='wrap'); fix = []; info = []
+    step, cyc, most, high = (list(o) + [.045])[:4]; V = step * cyc / D; dt = D / n; P, J, W, _ = g.skin(); W0, X0 = g.fk(L[:n], TT[:n]); k = np.arange(n); sm = lambda x, s: ga(x, s, mode='wrap'); fix = []; info = []
     for q, S in enumerate(('Left', 'Right')):
         w = sum((W * (J == g.id[S + x])).sum(1) for x in ('Foot', 'ToeBase')); so = np.where((w > .5) & (P[:, 1] < .05))[0]; y = A.B.skinned(so, W0, X0)[..., 1].min(1); toe = X0[:, g.id[S + 'ToeBase']]; on = np.interp(t[:n], ts, down[:, q].astype(float)) > .5; runs = []
         if on.all() or not on.any(): raise SystemExit('no steps in ' + S)
@@ -68,7 +68,7 @@ def plant(L, TT, ts, down, o):
         ok = np.where(carry)[0]; O = np.zeros((n, 3)); up_ = np.zeros(n)
         for i in k:
             if carry[i]: O[i] = F[i]; continue
-            a = max([x - n for x in ok] + [x for x in ok if x < i], key=lambda x: x if x < i else -1e9); b = min([x for x in ok if x > i] + [x + n for x in ok]); f = (i - a) / (b - a); up_[i] = .045 * np.sin(np.pi * f) ** .6; f = f * f * (3 - 2 * f); O[i] = F[a % n] * (1 - f) + F[b % n] * f
+            a = max([x - n for x in ok] + [x for x in ok if x < i], key=lambda x: x if x < i else -1e9); b = min([x for x in ok if x > i] + [x + n for x in ok]); f = (i - a) / (b - a); up_[i] = high * np.sin(np.pi * f) ** .6; f = f * f * (3 - 2 * f); O[i] = F[a % n] * (1 - f) + F[b % n] * f
         free = ~carry; O[free, 1] = np.maximum(O[free, 1], up_[free] - y[free]); O[free] = np.stack([sm(O[:, a], 1.3) for a in range(3)], 1)[free]; fix.append((S, O, carry))
     # his hips: as much higher or lower as the carrying foot asks for, slowly; then low enough that the legs reach
     num = sum(np.where(c, O[:, 1], 0) for _, O, c in fix); den = sum(c.astype(float) for *_, c in fix); s0 = .07 * n / cyc; hy = sm(num, s0) / np.maximum(sm(den, s0), 1e-3); X = X0.copy(); reach = []
@@ -83,6 +83,9 @@ def plant(L, TT, ts, down, o):
     return L, TT, t, f'STEPS {V:.2f} m/s at normal pace, {step} m a cycle, feet down over {info} m, left foot under him {under}, hips moved {hy.min() * 100:.0f}..{hy.max() * 100:.0f} cm'
 def one(job):
     name, f, loop = job; how = loop.split('/'); loop = how[0]; f, _, cn = f.partition('#'); s = Glb(os.path.join(DIR, f + '.glb')); s.S[:] = np.where(s.S < .5, s.S, 1.); cn = cn or next(iter(s.clips())); ts, R, T = s.sample(cn);
+    if loop == 'cut':
+        # a piece out of a long clip, from:to:blend in seconds, closed to a loop: its end melts into what came just before its beginning
+        a, b, x = [int(np.abs(ts - v).argmin()) for v in (float(how[1]), float(how[2]), float(how[3]))]; k = (np.arange(x) + 1)[:, None, None] / (x + 1); k = k * k * (3 - 2 * k); r, q = R[a:b].copy(), T[a:b].copy(); r[-x:] = slerp(r[-x:], R[a - x:a], k); q[-x:] = q[-x:] * (1 - k) + T[a - x:a] * k; R = np.r_[r, r[:1]]; T = np.r_[q, q[:1]]; ts = np.arange(len(R)) * (ts[1] - ts[0]); loop = 'loop'
     if loop == 'hold': ts = np.arange(91) / 30; R = np.repeat(R[:1], 91, 0); T = np.repeat(T[:1], 91, 0)
     fps = (len(ts) - 1) / ts[-1]
     if ARMS and len(ts) > 40: k = np.unique(np.r_[np.arange(0, len(ts), 2), len(ts) - 1]); ts, R, T = ts[k], R[k], T[k]

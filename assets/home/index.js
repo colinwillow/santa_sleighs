@@ -12,11 +12,12 @@ import { room } from './room.js';
 import { bed, chest, nightlight, closet, mobile } from './child.js';
 import { bedroom } from './bedroom.js';
 import { small } from './small.js';
+import { offer } from './offer.js';
 import { stool, train_engine, train, cellar, washer, letter, stairs, bulge } from './odds.js';
 const SET = {
   title: 'Home', indoor: true, plates: 'plates.webp',
-  sounds: { one: { hm_switch: 'hm_switch', hm_fridge_open: 'hm_fridge_open', hm_fridge_shut: 'hm_fridge_shut', hm_gulp: ['hm_gulp_1', 'hm_gulp_2'], hm_creak: ['hm_creak_1', 'hm_creak_2'], hm_bauble: 'hm_bauble', hm_bite: ['ck_crunch_1', 'ck_crunch_2', 'ck_crunch_3', 'ck_crunch_4'], hm_needle: 'hm_needle' },
-    loop: { hm_fridge: ['hm_fridge_loop', 5.6], hm_music: ['hm_music_loop', 40], hm_static: ['hm_static_loop', 3] } },
+  sounds: { one: { hm_switch: 'hm_switch', hm_fridge_open: 'hm_fridge_open', hm_fridge_shut: 'hm_fridge_shut', hm_gulp: ['hm_gulp_1', 'hm_gulp_2'], hm_creak: ['hm_creak_1', 'hm_creak_2'], hm_bauble: 'hm_bauble', hm_bite: ['ck_crunch_1', 'ck_crunch_2', 'ck_crunch_3', 'ck_crunch_4'], hm_needle: 'hm_needle', hm_burp: ['sk_burp_1', 'sk_burp_2'] },
+    loop: { hm_fridge: ['hm_fridge_loop', 5.6], hm_music: ['hm_music_loop', 34], hm_static: ['hm_static_loop', 3] } },
   items: [
     { id: 'fridge', name: 'Refrigerator', tags: ['kitchen', 'opens', 'food', 'search'], size: [.8, 1.62, .72], build: fridge },
     { id: 'fridge_teal', name: 'Refrigerator, teal', tags: ['kitchen', 'opens', 'food', 'search'], size: [.8, 1.62, .72], build: fridge, opt: { c: 0x6f9486 } },
@@ -31,6 +32,7 @@ const SET = {
     { id: 'chair_red', name: 'Armchair, red leather', tags: ['living room', 'seat'], size: [.75, .95, .95], build: chair_red },
     { id: 'armchair', name: 'Armchair with lace', tags: ['living room', 'seat'], size: [1, 1.05, .95], build: armchair },
     { id: 'small_feet', name: 'Bare feet under a nightshirt', tags: ['scene', 'small'], size: [.36, 1.08, .4], build: small },
+    { id: 'plate_held', name: 'Plate of cookies in two small hands', tags: ['scene', 'small'], size: [.4, .1, .6], build: offer },
     { id: 'coffee_table', name: 'Coffee table', tags: ['living room', 'food'], size: [1.24, .55, .66], build: coffee },
     { id: 'lamp', name: 'Floor lamp', tags: ['living room', 'light'], size: [.48, 1.52, .48], build: lamp },
     { id: 'phone', name: 'Rotary phone on its table', tags: ['living room', 'phone'], size: [.56, .84, .56], build: phone },
