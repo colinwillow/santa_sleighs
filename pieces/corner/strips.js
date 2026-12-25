@@ -26,6 +26,11 @@ async function strips(src, o) {
   } finally { if (t) gl.deleteTexture(t); }
 }
 export function picture(src, o = {}) {
-  if (!LOOK.play || !LOOK.r || !T.ExternalTexture || !self.createImageBitmap || !self.Worker) return whole(src, o);
+  const can = LOOK.r && T.ExternalTexture && self.createImageBitmap && self.Worker;
+  // asked for while loading: over to the graphics card at once, not when it is first seen. If the game has begun meanwhile, in strips after all
+  if (!LOOK.play || !can) return whole(src, o).then(t => { if (!LOOK.play) { LOOK.r?.initTexture(t); return t; } if (!can) return t; t.dispose(); return later(src, o); });
+  return later(src, o);
+}
+function later(src, o) {
   const mine = line.then(() => strips(src, o)).catch(() => whole(src, o)); line = mine.catch(() => {}); return mine;
 }

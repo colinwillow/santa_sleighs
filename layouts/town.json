@@ -1,0 +1,7 @@
+{ "name": "The first town", "ground": "empty", "things": [
+  ["places/road_cross", -0.5, -9, 0, 100],
+  ["places/play_street", -0.5, 17, 0, 100],
+  ["places/diner_lot", -0.5, -35, 0, 100],
+  ["places/feud", 25.5, -9, 90, 100],
+  ["places/park", -26.5, -9, 90, 100]
+] }
