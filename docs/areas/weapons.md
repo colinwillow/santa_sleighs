@@ -54,4 +54,6 @@ Everything is on main. Checked in a headless browser only, never on a phone, and
 - They never run empty. A throw: the left gun hangs at his belt meanwhile.
 - Blows: `G.front`, `G.butt` for the right (space of `weapon_root_right`) and `ARM.off.G.front / butt` for the left (space of `weapon_root_left`).
 - `cannon`, the alarm clock cannon: one walnut a second, power 1.8, throws whoever it hits. Sheet: `images/feedback/push/assets/built/cannon.jpg`.
+- `stitch`, the sewing machine: nine coat buttons a second while held, power .6 (counted like the Gatling, in seconds of steady fire: `stream`). Wheel, needle and reel move with every shot. Sheet: `stitch.jpg`.
+- Measured on one gnome 3 m away, seconds: Gatling .8, cannon 2.1, two cannons 1.4, sewing machine 1.7, two .9, mixed 1.35.
 - Found so far: in the row of `?lot=1` (two of each) and in the backpack of god mode. Not in presents yet.
