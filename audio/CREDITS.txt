@@ -203,14 +203,21 @@ THINGS IN THE STREET AND THE HOUSE (audio/st_*.mp3, audio/hm_*.mp3; cut and laye
 - "Walking on snow sound" and "Ice breaking/shattering" (crystalgames.space): the roof's snow, ice: https://opengameart.org/content/walking-on-snow-sound , https://opengameart.org/content/ice-breakingshattering
 - the record player and the television (cut by tools/sfx_home.py, all CC0 on Freesound):
   hm_needle: "Record Player Needle is dropped & Vinyl crackling" by Breviceps, https://freesound.org/s/556722/
-  hm_music_loop: "78 rpm.aif" by Walter_Odington: "In the Gloaming" (Annie Fortescue Harrison, 1877) on a late 19th century 78 player, by the uploader's word out of copyright, https://freesound.org/s/18627/
+  hm_music_loop: "Music Box - Joy To The World" by mhtaylor67, https://freesound.org/s/260557/ (recorded and given free by the owner: a wind-up snow globe, so nobody performs; the tune is Lowell Mason's of 1839),
+    under it the crackle of "Record vinyl needle drop start scratches crackle" by TRP, https://freesound.org/s/572533/
+    (before: "78 rpm.aif", https://freesound.org/s/18627/, "In the Gloaming". Taken out: marked CC0, but the uploader's "recorded in 1886" is before discs were sold, and neither singer, label nor year of the disc is named, so nothing shows that the recording is free)
   hm_static_loop: "Estatica Televisor" by SmirnoffLulo, a real television recorded with a phone, https://freesound.org/s/585861/
 - plus br_snow_1, br_snowwet_* (snow sliding: 18 of these steps laid over each other, slowed) and rs_pop (the hydrant's cork), credited above
 
-THE DINER (audio/dn_*.mp3, cut by tools/sfx_diner.py, played by assets/sound.js) -- recorded, all CC0 on Freesound, no synthesis
-- dn_bell: "Shop Bell" by NachtmahrTV, https://freesound.org/s/556710/
+MONSTERS, SANTA'S STEPS, LETTER, PLOUGH (audio/ms_*.mp3, sa_*.mp3, pl_*.mp3; cut by tools/sfx_assets.py) -- recorded CC0 only, from the packs named above and:
+- "75 CC0 breaking / falling / hit SFX" (rubberduck): pots, shards, wood, glass, blocks: https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+- "80 CC0 creature SFX" and "80 CC0 creature SFX #2" (rubberduck): coughs, growl, breath, bites, burps: https://opengameart.org/content/80-cc0-creature-sfx , https://opengameart.org/content/80-cc0-creture-sfx-2
+- "42 snow and gravel footsteps" (recorded by Corsica_S, cut by Iwan Gabovitch, released as CC0): every boot of Santa's in snow: https://opengameart.org/content/42-snow-and-gravel-footsteps
+- "10 book page flips" (StarNinjas): paper: https://opengameart.org/content/10-book-page-flips
+- "Car sound effects pack" (recorded with a phone): the plough's engine: https://opengameart.org/content/car-sound-effects-pack-low-quality
+FINDS, DINER, CARS (audio/fi_*.mp3, di_*.mp3, ca_*.mp3; cut by tools/sfx_assets.py) -- recorded CC0 only, from the packs named above (small bells: sl_bells_loop, already credited) and
+- "Steam release sounds": the cigar in the camper's mug: https://opengameart.org/content/steam-release-sounds
+
+THE DINER (audio/dn_*.mp3, cut by tools/sfx_diner.py) -- recorded, all CC0 on Freesound, no synthesis; its other sounds are the di_ files and files credited above
 - dn_squeak: "Chair Squeak 2.wav" by connersaw8, https://freesound.org/s/125139/        dn_sofa: "04_Sillón_rechinando.wav" by JoseAgudelo, https://freesound.org/s/472373/
-- dn_slide: "glass_slide 06.wav" by ShadowSilhouette, https://freesound.org/s/489757/   dn_pour: "CoffeePouringInCupSennheiserME66.WAV" by kvgarlic, https://freesound.org/s/348268/
-- dn_till: "old cash register open and close with a bing" by clubmydia, https://freesound.org/s/584168/      dn_zap: "TV Static Burst" by Qvantor, https://freesound.org/s/881756/
-- dn_jukeclick: "Jukebox 3.aif" (the mechanism of a real jukebox) by jukkako, https://freesound.org/s/616081/   dn_juke_loop: "double bass happy hillbilly blues" by elzozo, https://freesound.org/s/613388/
-- the rest of the diner (glass set down, gulps, bites, knocks, kitchen bell, gumball handle, pie case) are files credited above
+- dn_zap: "TV Static Burst" by Qvantor, https://freesound.org/s/881756/        dn_juke_loop: "double bass happy hillbilly blues" by elzozo, https://freesound.org/s/613388/

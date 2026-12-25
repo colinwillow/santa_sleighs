@@ -14,22 +14,23 @@ import { wash } from './wash.js';
 const rest = G => ({ ...G, ready(A) { G.step(0, 0, A.parts, A.state, A.lights); G.ready?.(A); } });
 // one thing alone; lift = how high it hangs over the floor in the inventory (0 = it stands)
 const one = (f, opt = {}, lift = 0) => (P, o) => { const K = stand(P, { at: [0, lift, 0] }); if (lift) K.B.push(0, lift, 0); f(K, { ...opt, ...o }); if (lift) K.B.pop(); return K.done(); };
+const SONG = [[0, 'pl_relay'], [.9, '~dn_juke', .9]];
 const it = (id, name, tags, size, build) => ({ id, name, tags, size, build });
 export default {
   title: 'Diner', plates: 'plates.webp',
   // recorded files only (audio/CREDITS.txt); cut by tools/sfx_diner.py
-  sounds: { one: { dn_bell: 'dn_bell', dn_squeak: 'dn_squeak', dn_sofa: 'dn_sofa', dn_slide: 'dn_slide', dn_clink: ['fc_clink'], dn_gulp: ['hm_gulp_1', 'hm_gulp_2'], dn_bite: ['ck_crunch_1', 'ck_crunch_2', 'ck_crunch_3', 'ck_crunch_4'], dn_zap: 'dn_zap', dn_slap: ['st_wood_1', 'st_wood_2'], dn_jukeclick: 'dn_jukeclick', dn_pour: 'dn_pour', dn_till: 'dn_till', dn_ding: 'st_bikebell', dn_knock: ['st_wood_1', 'st_wood_2'], dn_gum: 'st_ratchet', dn_lid: 'st_creak' }, loop: { dn_juke: ['dn_juke_loop', 29] } },
+  sounds: { one: { dn_squeak: 'dn_squeak', dn_sofa: 'dn_sofa', dn_bite: ['ck_crunch_1', 'ck_crunch_2', 'ck_crunch_3', 'ck_crunch_4'], dn_zap: 'dn_zap' }, loop: { dn_juke: ['dn_juke_loop', 29] } },
   items: [
     { id: 'diner', name: 'Diner, outside', tags: ['building', 'opens', 'light'], size: [13, 6.5, 9], build: (P, o) => o.far ? far(P, o) : rest(shell(P, o)) },
     { id: 'diner_shut', name: 'Diner, shut for good', tags: ['building'], size: [13, 6.5, 9], build: (P, o) => o.far ? far(P, { dark: 1, ...o }) : rest(shell(P, { dark: 1, snow: 1.4, ...o })) },
     { id: 'diner_far', name: 'Diner, far away', tags: ['building', 'far', 'light'], size: [13, 6.5, 9], build: (P, o) => far(P, o) },
-    { id: 'diner_room', name: 'Diner, the room', tags: ['room', 'opens', 'light'], size: [13, 3, 6.2], build: (P, o) => rest(room(P, { out: 0, ...o })) },
-    { id: 'diner_whole', name: 'Diner, outside and inside', tags: ['building', 'room', 'opens', 'light'], size: [13, 6.5, 9], build: (P, o) => rest(room(P, o)) },
+    { id: 'diner_room', name: 'Diner, the room', tags: ['room', 'opens', 'light'], size: [13, 3, 6.2], build: (P, o) => rest(room(P, { out: 0, ...o })), says: { juke_play: SONG } },
+    { id: 'diner_whole', name: 'Diner, outside and inside', tags: ['building', 'room', 'opens', 'light'], size: [13, 6.5, 9], build: (P, o) => rest(room(P, o)), says: { juke_play: SONG } },
     it('stool', 'Stool', ['seat', 'spins'], [.52, .8, .52], one(I.stool)), it('stool_taped', 'Stool, taped', ['seat', 'spins'], [.52, .8, .52], one(I.stool, { seed: 1, tape: 1 })),
     it('booth', 'Booth', ['seat'], [2, 1.15, 1.2], one(I.booth)), it('booth_half', 'Booth, one bench', ['seat'], [1.4, 1.15, 1.2], one(I.booth, { seed: 1, right: 0 })),
     it('counter', 'Counter', ['room'], [3, 1.02, .7], one(I.counter)), it('piecase', 'Pie case', ['opens', 'food', 'light'], [1.12, .64, .56], one(I.piecase)),
     it('pie_cherry', 'Pie, one slice gone', ['food'], [.33, .07, .33], one(K => I.pie(K.B, { cut: 1, fork: 1 }))), it('pie_cream', 'Cream pie', ['food', 'throw'], [.33, .1, .33], one(K => I.pie(K.B, { cream: 1 }))),
-    it('coffee', 'Coffee machine', ['opens', 'light'], [1, .75, .5], one(I.coffee)), it('jukebox', 'Jukebox', ['light', 'plays'], [1, 1.65, .6], one(I.juke)),
+    it('coffee', 'Coffee machine', ['opens', 'light'], [1, .75, .5], one(I.coffee)), { ...it('jukebox', 'Jukebox', ['light', 'plays'], [1, 1.65, .6], one(I.juke)), says: { play: SONG } },
     it('fan', 'Ceiling fan', ['hangs', 'light', 'spins'], [1.6, .6, 1.6], one(I.fan, {}, 1.5)), it('tube', 'Tube light', ['hangs', 'light'], [1.5, .15, .3], one(I.tube, {}, 1.2)), it('tube_broken', 'Tube light, half down', ['hangs', 'light'], [1.5, .5, .3], one(I.tube, { broken: 1 }, 1.2)),
     it('tinsel', 'Tinsel', ['hangs', 'christmas'], [3, .4, .1], one(K => I.tinsel(K.B, [[-1.5, 1, 0], [-.5, 1.04, 0], [.5, .98, 0], [1.5, 1.02, 0]], { n: 60, r: .06 }))), it('sauces', 'Napkins and sauces', ['small'], [.35, .22, .2], one(I.sauces)),
     it('doorbell', 'Bell over the door', ['hangs', 'rings'], [.17, .35, .3], one(I.doorbell, {}, 1)), it('order_pad', 'Order pad, noughts and crosses', ['small', 'read'], [.15, .03, .17], one(K => I.pad(K.B))),

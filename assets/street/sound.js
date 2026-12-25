@@ -6,7 +6,7 @@ export const sounds = {
   loop: { cart: ['st_cart_loop', 2.76], water: ['st_water_loop', 3.66] },
 };
 // item (or the beginning of its id): action: [at, sound, volume, speed, -1 = on the way back]
-const SAYS = {
+export const SAYS = {
   dumpster: { open: [[0, 'lid_up'], [.5, 'lid', .9], [.62, 'lid', .6, 1.1], [.95, 'lid_up', .7, 1, -1], [.3, 'lid', 1, .95, -1], [.12, 'lid', .8, 1.05, -1]], rummage: [[.02, 'bag'], [.3, 'bag', .8], [.42, 'tin', .5], [.6, 'bag'], [.95, 'tin', .4]] },
   bin: { open: [[.02, 'chain', .8], [.33, 'sheet', .5], [.8, 'sheet', 1], [.9, 'tin', .6], [.25, 'sheet', .9, 1.05, -1]] },
   booth: { open: [[.05, 'squeal', .7, .8], [.9, 'sheet', .5], [.9, 'squeal', .6, .75, -1], [.1, 'sheet', .7, 1, -1]], ring: [[0, 'bikebell', .8, .9]], phone: [[.1, 'chain', .5], [.9, 'tin', .3]] },
@@ -26,7 +26,7 @@ const SAYS = {
   cat_flap: { knock: [[.02, 'wood', .7, 1.2], [.06, 'wood', .7, 1.2], [.4, 'squeal', .4, 1.2], [.6, 'china']], shake: [[0, 'wood', .8]] },
 };
 // struck: sound = what it sounds like, rock = how far the whole thing tips (radians for a hard hit, 0 = stands fast), go = what it does once it has had enough: [force needed, action, 'flip' = open and shut, 'on' = stays, else once], one after the other, round and round
-const HIT = {
+export const HIT = {
   dumpster: { sound: ['sheet', .8], rock: .012, go: [[5, 'open', 'flip'], [5, 'rummage'], [4, 'open', 'flip']] }, bin: { sound: ['sheet', 1.2], rock: .16, go: [[3, 'open', 'flip']] },
   booth: { sound: ['tin', .9], rock: .015, go: [[3, 'ring'], [3, 'open', 'flip']] }, hydrant: { sound: ['post', 1.1], rock: 0, go: [[.5, 'hat', 'on'], [4, 'cap', 'on'], [2, 'freeze', 'on'], [2, 'freeze', 'off']] },
   mailbox: { sound: ['sheet', 1], rock: .04, go: [[2, 'cough'], [4, 'door', 'flip']] }, newsbox: { sound: ['sheet', 1.1], rock: .04, go: [[1, 'turn'], [4, 'open', 'flip']] }, meter: { sound: ['tin', .9], rock: .05, go: [[3, 'hit']] },
