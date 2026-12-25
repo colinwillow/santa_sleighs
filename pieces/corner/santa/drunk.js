@@ -25,15 +25,28 @@ export function drunk(mix, clips) {
   D.sway = g => { if (can) up.djog.setEffectiveWeight(e < .01 ? 0 : g * e / (1 - e)); };
   D.fall = () => { st = 0; }; D.info = () => ({ now, st, e }); return D;
 }
-// Whole clips: one plays, or two cross over when he starts, stops or speeds up. Never a standing mix of two leg poses, so ?drunk below .5 is sober and the rest is drunk.
+// Whole clips: one plays, or two cross over when he starts, stops or speeds up. Never a standing mix of two leg poses.
+// Two sets. TIRED is how he is in normal play (Colin, Dec 25: the drunk walk is annoying, the drunk idle moves far too much): a heavy straight walk, a plain jog, hardly moving when he stands; a big sway only after EVENT seconds of standing, once, half as fast.
+// DRUNK, the whole thing, is only for moments in which the story moves him, never while the player steers: D.tipsy(true), D.tipsy(seconds), D.tipsy(false). ?drunk=.5 ... 1 always drunk, ?drunk=0 the plain sober clips.
+const SETS = { tired: { idles: ['rest'], walk: 'trudge', run: 'tjog', least: .4 }, drunk: { idles: IDLE, walk: 'dwalk', run: 'drun', least: .4 } }, EVENT = { from: 12, to: 20, rate: .55, fade: .9 };
+export const STICK = { at: .30, speed: 1.4 };
 export function plain(mix, clips, GO = GO1) {
-  const act = {}, w = {}, from = {}; for (const c of clips) if (/^(di\d|dwalk|drun)$/.test(c.name)) { const a = mix.clipAction(c); a.play(); a.setEffectiveWeight(0); a.paused = true; act[c.name] = a; w[c.name] = from[c.name] = 0; }
-  const idles = IDLE.filter(n => act[n]), pick = () => { const o = idles.filter(n => n !== last); return last = o[Math.floor(Math.random() * o.length)]; }, can = idles.length > 1 && act.dwalk && act.drun && (ALL ?? 1) >= .5, D = { on: !!can, info: () => ({ now: cur, rate, e: 0 }), fall() {} }; let cur = idles[0], last = cur, off = 9, t = 1, len = 1, rate = 1; if (can) w[cur] = 1;
-  const len1 = n => act[n].getClip().duration, to = (n, d) => { if (n === cur) return; for (const k in w) from[k] = w[k]; if (w[n] < .01) act[n].time = !GO[n] ? 0 : (GO[cur] ? act[cur].time / len1(cur) - GO[cur].left + GO[n].left + 1 : GO[n].left) % 1 * len1(n); cur = n; t = 0; len = d; };
+  const act = {}, w = {}, from = {}, jog = clips.find(c => c.name === 'jog'), quick = GO.tired && jog && clips.find(c => c.name === 'trudge') && clips.find(c => c.name === 'rest'); if (quick) { const c = jog.clone(); c.name = 'tjog'; clips.push(c); }
+  for (const c of clips) if (/^(di\d|dwalk|drun|rest|trudge|tjog)$/.test(c.name)) { const a = mix.clipAction(c); a.play(); a.setEffectiveWeight(0); a.paused = true; act[c.name] = a; w[c.name] = from[c.name] = 0; }
+  const G = { ...GO, ...GO.tired }, big = IDLE.filter(n => act[n]), drunkOk = big.length > 1 && act.dwalk && act.drun, can = drunkOk && (ALL ?? 1) >= .5; let tipsy = ALL !== null || !quick, sober = 0, set = tipsy ? SETS.drunk : SETS.tired, still = 0, swigs = false, due = EVENT.from + Math.random() * (EVENT.to - EVENT.from);
+  const tired = () => set === SETS.tired, one = L => { const o = L.filter(n => n !== last); return last = o[Math.floor(Math.random() * o.length)] || L[0]; }, pick = () => tired() ? 'rest' : one(big), D = { on: !!can, fixed: ALL !== null || !quick, info: () => ({ now: cur, rate, e: 0 }), fall() {}, get drunk() { return !tired(); },
+    tipsy(v) { if (ALL !== null || !quick) return; sober = typeof v === 'number' ? v : 0; tipsy = !!v; } };
+  let cur = tired() ? 'rest' : big[0], last = big[0], off = 9, t = 1, len = 1, rate = 1; if (can) w[cur] = 1;
+  const len1 = n => act[n].getClip().duration, to = (n, d) => { if (n === cur) return; for (const k in w) from[k] = w[k]; if (w[n] < .01) act[n].time = !G[n] ? 0 : (G[cur] ? act[cur].time / len1(cur) - G[cur].left + G[n].left + 1 : G[n].left) % 1 * len1(n); cur = n; t = 0; len = d; };
   // to(): a clip that can still be seen is never rewound, or the arms jump
   // a thumb trembling round the middle asks for walking and standing many times a second: he only stands again after .15 s without a wish
   // share = how much of him is on his feet (not jumping, rolling, sliding); speed = what he does, ask = what the thumb wants, both in m/s
-  D.play = (share, speed, ask, dt) => { if (!can) return; const run = cur === 'drun', want = (off = ask < .15 ? off + dt : 0) > .15 ? null : ask < .15 ? cur : Math.max(ask, 0) > (GO.run ?? [1.7, 2.2])[run ? 0 : 1] ? 'drun' : 'dwalk'; if (want && (GO[want] || off < .001)) to(want, FADE.move); else if (want === null && GO[cur]) to(pick(), FADE.move); else if (act[cur].time > len1(cur) - FADE.idle - .05) to(pick(), FADE.idle);
-    const g = GO[cur], r = g ? Math.min(g.max, Math.max(GO.run ? .4 : .7, speed / g.v)) : 1; rate += (r - rate) * (1 - Math.exp(-10 * dt)); t = Math.min(1, t + dt / len); const k = t * t * (3 - 2 * t); for (const n in w) { w[n] = from[n] * (1 - k) + (n === cur ? k : 0); if (t >= 1) w[n] = n === cur ? 1 : 0; const a = act[n]; if (w[n] > 0) a.time = GO[n] ? (a.time + dt * (n === cur ? rate : Math.min(rate, GO[n].max))) % len1(n) : Math.min(len1(n) - 1e-3, a.time + dt); a.setEffectiveWeight(w[n] * share); } };
+  D.play = (share, speed, ask, dt) => { if (!can) return; if (sober > 0 && (sober -= dt) <= 0) tipsy = false; set = tipsy ? SETS.drunk : SETS.tired;
+    const tr = tired(), bounds = (tr ? GO.tired.run : GO.run) ?? [1.7, 2.2], run = cur === 'drun' || cur === 'tjog', want = (off = ask < .15 ? off + dt : 0) > .15 ? null : ask < .15 ? cur : ask > bounds[run ? 0 : 1] ? set.run : set.walk; still = tr && want === null && share > .5 ? still + dt : 0;
+    if (want && (G[want] || off < .001)) to(want, FADE.move); else if (want === null && G[cur]) to(pick(), FADE.move);
+    else if (tr && want === null) { if (cur === 'rest') { if (still > due) { if (!D.swig || (swigs = !swigs, !swigs)) to(one(big), EVENT.fade); else D.swig(); still = 0; due = EVENT.from + Math.random() * (EVENT.to - EVENT.from); } } else if (act[cur].time > len1(cur) - EVENT.fade * EVENT.rate - .05) { to('rest', EVENT.fade); still = 0; } }
+    else if (!G[cur] && (cur === 'rest' || act[cur].time > len1(cur) - FADE.idle - .05)) to(pick(), FADE.idle);
+    const g = G[cur], r = g ? Math.min(g.max, Math.max(GO.run ? set.least : .7, speed / g.v)) : 1; rate += (r - rate) * (1 - Math.exp(-10 * dt)); t = Math.min(1, t + dt / len); const k = t * t * (3 - 2 * t);
+    for (const n in w) { w[n] = from[n] * (1 - k) + (n === cur ? k : 0); if (t >= 1) w[n] = n === cur ? 1 : 0; const a = act[n]; if (w[n] > 0) a.time = G[n] ? (a.time + dt * (n === cur ? rate : Math.min(rate, G[n].max))) % len1(n) : n === 'rest' ? (a.time + dt) % len1(n) : Math.min(len1(n) - 1e-3, a.time + dt * (tr ? EVENT.rate : 1)); a.setEffectiveWeight(w[n] * share); } };
   return D;
 }
