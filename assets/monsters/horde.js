@@ -13,11 +13,11 @@ export const SMALL = {
   wreath: { v: 3.8, hp: 3, gun: .8, knock: 6 },
   present: { v: 3.3, hp: 4, gun: .9, knock: 6 },
 };
-const BIG = { nutcracker: { hp: 10, gun: 3.5 }, snowman: {} };
+const BIG = { nutcracker: { short: .7 }, snowman: {} };
 // how many of each are ready, how many run about at most
 export const POOL = { gnome: 7, stocking: 4, wreath: 3, present: 4 };
 // most: so many run about at once. turn: so many go for him at the same time, back: of them from behind. circle: how far away the others wait. gap: seconds between two arrivals in each wave, the last number for all later ones. rest: quiet between two waves. near: the full model up to here, for so many at once. cookie, milk: every so many-th beaten one leaves it (a big one always a cookie). light: so many seconds after its end one is drawn as its simple version (also in night.js); not the stocking, its pattern would be missed
-export const HORDE = { most: 16, turn: 5, back: 2, circle: 4.6, gap: [.5, .4, .25, .2], rest: 5, near: 7, full: 3, cookie: 8, milk: 6, light: .3 };
+export const HORDE = { most: 16, turn: 5, /* while the nutcracker does one of his big things only so many of the others dare */ awed: 1, back: 2, circle: 4.6, gap: [.5, .4, .25, .2], rest: 5, near: 7, full: 3, cookie: 8, milk: 6, light: .3 };
 // who comes, one after the other; after the last one it goes on from `again`, two more each time
 const many = (g, s2, w, p) => { const L = [], n = { gnome: g, stocking: s2, present: p, wreath: w }; while (Object.values(n).some(x => x > 0)) for (const k in n) if (n[k]-- > 0) L.push(k); return L; };
 export const WAVES = [
@@ -59,7 +59,8 @@ export async function horde(S, r, cam, H, q) {
     let m = 0; for (const e of L) if (e.turn && e.back && ++m > HORDE.back && e.h.A.beast.state !== 'attack') { e.turn = false; e.wait = .3; }
     // their lights on the ground behind him together are as bright as one
     const B = L.filter(e => e.back); for (const e of L) e.h.foe.dim = e.turn ? 1 / Math.max(1, B.filter(x => x.turn).length) : 0;
-    let k = L.filter(e => e.turn).length, b = L.filter(e => e.turn && e.back).length; const free = L.filter(e => !e.turn && (e.wait <= 0 || L.length <= HORDE.turn)), T = L.filter(e => e.turn), apart = e => Math.min(3.2, ...T.map(t => Math.abs(Math.atan2(Math.sin(e.a - t.a), Math.cos(e.a - t.a))))); while (k < HORDE.turn && free.length) { let g = -1, bs = -99; free.forEach((e, i) => { if (e.back && b >= HORDE.back) return; const w = (big(e.id) ? 9 : 0) + apart(e) * 1.5 - e.D * .35 - (e.back ? .8 : 0); if (w > bs) { bs = w; g = i; } }); if (g < 0) break; const e = free.splice(g, 1)[0]; e.turn = true; T.push(e); k++; if (e.back) b++; }
+    let k = L.filter(e => e.turn).length, b = L.filter(e => e.turn && e.back).length; const free = L.filter(e => !e.turn && (e.wait <= 0 || L.length <= HORDE.turn)), T = L.filter(e => e.turn), apart = e => Math.min(3.2, ...T.map(t => Math.abs(Math.atan2(Math.sin(e.a - t.a), Math.cos(e.a - t.a))))); const awe = L.some(e => e.h.foe.show), most1 = awe ? HORDE.awed + 1 : HORDE.turn; while (k < most1 && free.length) { let g = -1, bs = -99; free.forEach((e, i) => { if (e.back && b >= HORDE.back) return; const w = (big(e.id) ? 9 : 0) + apart(e) * 1.5 - e.D * .35 - (e.back ? .8 : 0); if (w > bs) { bs = w; g = i; } }); if (g < 0) break; const e = free.splice(g, 1)[0]; e.turn = true; T.push(e); k++; if (e.back) b++; }
+    if (awe) { let n = 0; for (const e of T) if (!e.h.foe.show && ++n > HORDE.awed && e.h.A.beast.state !== 'attack') { e.turn = false; e.wait = .4 + R() * .4; } }
     // the circle: everybody at his own angle, apart from the next one
     const C = L.filter(e => !e.turn).sort((a, c) => a.a - c.a), gap = Math.min(.75, 6.283 / Math.max(1, C.length)); for (const e of L) if (e.turn) e.h.foe.ring = null; C.forEach((e, i) => { let a = e.a; const p = C[(i + C.length - 1) % C.length], m = C[(i + 1) % C.length]; if (C.length > 1) { const d1 = ((a - p.a) % 6.283 + 6.283) % 6.283, d2 = ((m.a - a) % 6.283 + 6.283) % 6.283; if (d1 < gap) a += (gap - d1) * .5; if (d2 < gap) a -= (gap - d2) * .5; } const q2 = e.h.foe.ring ||= { x: 0, z: 0 }, c = HORDE.circle + (i % 2) * .8; q2.x = P.pos.x + Math.sin(a) * c; q2.z = P.pos.z + Math.cos(a) * c; if (S.lot) { q2.x = clamp(q2.x, S.lot.x - S.lot.hx, S.lot.x + S.lot.hx); q2.z = clamp(q2.z, S.lot.z - S.lot.hz, S.lot.z + S.lot.hz); } });
   }

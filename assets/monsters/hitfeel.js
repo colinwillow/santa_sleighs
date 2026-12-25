@@ -18,7 +18,7 @@ export const SIZE = { gnome: 0, present: 0, stocking: 0, wreath: 0, snake: 0, ca
 // what comes off whole: bullets take it when only this share of its life is left, a blow takes the one nearest to the place. Its own things, never what it stands or bites with
 export const LOOSE = {
   gnome: [[.75, 'hat1'], [.45, 'hat0', 'sh3']], present: [[.75, 'tag', 'bow'], [.45, 'key', 'fbow']], stocking: [[.75, 'loop'], [.45, 'eye1']], wreath: [[.75, 'bow', 'tail0', 'tail1'], [.45, 'q3', 'q7']], snake: [[.75, 'b3', 'b6'], [.45, 'b9', 'b12']],
-  nutcracker: [[.75, 'hat'], [.5, 'ey1'], [.25, 'lever']], tree: [[.8, 'bb1', 'bb4'], [.55, 'star'], [.3, 'bb2', 'bb6']], puffer: [[.7, 'buckle'], [.4, 'pom']], snowman: [[.85, 'bt0'], [.7, 'hat', 'bt1'], [.5, 'g0', 'k3'], [.3, 'scarf', 'g2'], [.15, 'bt2', 'k5', 'g1']],
+  tree: [[.8, 'bb1', 'bb4'], [.55, 'star'], [.3, 'bb2', 'bb6']], puffer: [[.7, 'buckle'], [.4, 'pom']], snowman: [[.85, 'bt0'], [.7, 'hat', 'bt1'], [.5, 'g0', 'k3'], [.3, 'scarf', 'g2'], [.15, 'bt2', 'k5', 'g1']],
   hollow: [[.8, 'hat'], [.5, 'scarf']], caroltall: [[.5, 'hat']], carolwireless: [[.5, 'hat']], carollittle: [[.5, 'hat']],
 };
 const V = () => new T.Vector3(), v1 = V(), v2 = V(), v3 = V(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), m1 = new T.Matrix4(), R = Math.random, PI = Math.PI, sp = V(), sq = new T.Quaternion(), Y = new T.Vector3(0, 1, 0), SNOW = [0xf2eedd, 0xe4e0d0, 0xc9d6d0], wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -49,7 +49,7 @@ export function feel({ A, b, foe, kind, S, cam, tear, floor }) {
   const flying = () => mode === 'fly' || mode === 'skid', speed = () => Math.hypot(o.x, o.z), low = a => Math.abs(Math.cos(a)) * foe.h * .5 + Math.abs(Math.sin(a)) * foe.r * .85;
   const thud = (k, n) => { S.shards(v1.set(foe.pos.x, foe.pos.y - high + .06, foe.pos.z), v2.set(o.x, 0, o.z).normalize(), n, ['snow'], SNOW, .45); A.say?.('ms_plop', k, .7); };
   const F = {
-    paint, size, slide: o, off, met,
+    paint, size, slide: o, off, met, lose,
     // power and how as in assets/hit.js, share = how much of its life is left
     hit(power, at, dir, how, share, dead) {
       const shot = how.kind ? how.kind === 'shot' || how.kind === 'gun' : power <= 1.5, k0 = shot ? 0 : how.big || power >= 3 || (how.force ?? 0) >= 9 ? 2 : 1, due = k0 === 1 && !(how.force < 1) && !(up0(how) < 0) && FEEL.every[size] > 0 && ++blows % FEEL.every[size] === 0, k = due && size === 2 ? 2 : k0, pop = due && !size, l = Math.hypot(dir.x, dir.z) || 1, x = dir.x / l, w = dir.z / l, up = how.up ?? 0, force = how.force ?? [2, 6, 16][k], air = o.y > .3, weak = force < 1;
