@@ -144,3 +144,6 @@ Sheets: `santa2_milk` (close), `santa2_milk_moves` (rows from the side and the f
 - The first 45 % of the stick is for walking (`STICK` in `santa/drunk.js`), a full stick is as fast as before.
 - The whole drunk set is for the story: `M.D.tipsy(true | seconds | false)`. The opening uses it on the title and on the way back; a swig brings 20 s of it. `?drunk=.5..1` always drunk, `?drunk=0` sober.
 - Old and new side by side: `images/feedback/push/corner/santa3_tired.jpg`.
+
+## The elf runs for it after the throw (Dec 25)
+`people/elf.js` + `people/hide.js`: `toss(x, z)` throws the present there, then he runs with his arms up to the nearest car, on the side away from the danger, pulls his hat over his ears, and peeps out round the end of it; `flee(x, z)` without a throw, `hidden` is true once he is down, `again()` brings him back. He goes round cars, never through them. Sheet: `images/feedback/push/corner/elf_flee.jpg`.
