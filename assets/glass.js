@@ -1,7 +1,7 @@
 // The buttons on the play screen, one family: see-through glass and one white shape in it, everything else is left out (Colin, Dec 25). No colour, no plate, no rim. What is left of something = a thin white arc on the edge.
 //   const b = glass({ slot: 0, icon: 'gatling' });  slot 0..4 = its place in the column at the right edge, 'menu' = top left, null = put it where you like (b.el.style)
 //   b.icon(name)  b.arc(0..1 or null) = only seen while something is missing, fades when it is full (1, true = stays)  b.empty(on)  b.on(on) = brighter  b.show(on)  b.pop();  b.el takes the thumb (56 px at least), b.size is what one sees
-// Free slots and who has them: 0 weapon, 1 free (the throw button lies lower: thumb()), 2 a hand in the sack, 3 sack or the present in the air, 4 sleigh
+// Free slots and who has them: 0 weapon, 1 the backpack of god mode (the throw button lies lower: thumb()), 2 a hand in the sack, 3 sack or the present in the air, 4 sleigh
 export const GLASS = { fill: 'rgba(10,14,10,.26)', edge: 'rgba(255,255,255,.22)', lit: 'rgba(255,255,255,.16)', icon: .82, on: 1, empty: .28, all: .92, big: 48, small: 42, touch: 56, gap: 62, side: 8 };
 // a white shape on 32 x 32. f = filled (holes stay open), s = a line of that width; t = turned by so many degrees
 const f = (d, t) => `<path fill="#fff" fill-rule="evenodd" d="${d}"${t ? ` transform="rotate(${t} 16 16)"` : ''}/>`, s = (d, w = 2.4, x = '') => `<path fill="none" stroke="#fff" stroke-width="${w}" stroke-linejoin="round" d="${d}" ${x}/>`, g = (t, x) => `<g transform="${t}">${x}</g>`;
@@ -24,6 +24,10 @@ export const ICON = {
   star: f('M16 1.800 L20.100 11.400 L30.500 12.300 L22.600 19.100 L25 29.300 L16 23.900 L7 29.300 L9.400 19.100 L1.500 12.300 L11.900 11.400 Z M12.900 17 a3.100 3.100 0 1 0 6.200 0 a3.100 3.100 0 1 0 -6.200 0 Z'),
   hook: g('rotate(18 16 16)', s('M12 30 V10.500 a5 5 0 0 1 10 0 V13.500', 5, 'stroke-dasharray="4.600 1.500"')),
   bell: g('rotate(24 16 16)', f('M13.800 -.5 H18.200 L17.700 7.500 H14.300 Z M16 8.800 Q22 9 22.300 15.500 Q22.500 20.500 26.500 23.500 V26 H5.500 V23.500 Q9.500 20.500 9.700 15.500 Q10 9 16 8.800 Z M9 20.300 L8 22.200 H24 L23 20.300 Z M13 27.500 H19 Q19 31.500 16 31.500 Q13 31.500 13 27.500 Z')),
+  // the spear of ice: a long point with ridges, the wrapped grip below
+  icicle: g('rotate(38 16 16)', f('M16 -4 L19.300 9 L18.700 10.200 L20.400 20 H11.600 L13.300 10.200 L12.700 9 Z M15 4 L14.200 18 H15.400 L16 4 Z M12.500 21.500 H19.500 V24 H12.500 Z M12.900 25.200 H19.100 V27.700 H12.900 Z M13.300 28.900 H18.700 L16 36 Z')),
+  // the backpack of god mode: a rolled blanket on top, two straps, a pocket
+  pack: f('M9 7 Q9 1.500 16 1.500 Q23 1.500 23 7 H20.500 Q20.500 4 16 4 Q11.500 4 11.500 7 Z M8.500 8 H23.500 Q26 9.500 26 13 V17.300 H6 V13 Q6 9.500 8.500 8 Z M6 19 H10.300 V22.500 H13.300 V19 H18.700 V22.500 H21.700 V19 H26 V27 Q26 30.500 22.500 30.500 H9.500 Q6 30.500 6 27 Z M4.500 17 V27.500 Q1.500 27 1.500 24 V20 Q1.500 17.500 4.500 17 Z M27.500 17 V27.500 Q30.500 27 30.500 24 V20 Q30.500 17.500 27.500 17 Z'),
   crossbow: s('M3 16 Q6.500 6.500 16 6.500 Q25.500 6.500 29 16', 3) + s('M3.800 16 L16 21.500 L28.200 16', 1.300) + f('M16 .5 L19 5 H13 Z M14.300 8.800 H17.700 V31 H14.300 Z'),
   grapple: s('M16 11 V24 M5.500 17.500 Q6 25.500 16 25.500 Q26 25.500 26.500 17.500', 3) + f('M5.500 12.500 L9.600 19 H1.600 Z M26.500 12.500 L30.400 19 H22.400 Z M16 31 L12.800 26 H19.200 Z') + s('M13 7.500 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0', 2.200),
   sack: SACK,

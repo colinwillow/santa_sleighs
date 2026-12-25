@@ -16,5 +16,5 @@ export function carry(S, H, F, snd, { got, own, wear }) {
     }
     // one with every slide: the nearest
     if (P.slideT > 0 && !S.slid) { let b = null, bd = CARRY.slide; for (const L of lies) { const p = L.G.A.root.position, d = Math.hypot(p.x + L.mid.x - P.pos.x, p.z + L.mid.z - P.pos.z); if (L.down && d < bd && Math.abs(p.y - P.y) < CARRY.high) { bd = d; b = L; } } if (b && take(b)) S.slid = true; } }
-  return { lies, lay, step };
+  return { lies, lay, take, step };
 }
