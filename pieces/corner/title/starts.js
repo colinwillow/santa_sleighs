@@ -2,12 +2,11 @@
 export const STARTS = {
   opening: {
     'assets/cars/fly': {'sound.js': 5},
-    'assets/finds': {'paper.js': 11, 'places.js': 1, 'wear.js': 16},
-    'assets/home': {'atlas.js': 2, 'doings.js': 9, 'inside.js': 27, 'lib.js': 13, 'light.js': 9, 'limbs.js': 4, 'odds.js': 20, 'opening.js': 29, 'soot.js': 3, 'strips.js': 3, 'tables.js': 6, 'things.js': 19},
+    'assets/home': {'atlas.js': 2, 'doings.js': 9, 'inside.js': 27, 'lib.js': 13, 'light.js': 9, 'limbs.js': 4, 'odds.js': 20, 'opening.js': 26, 'soot.js': 3, 'strips.js': 3, 'tables.js': 6, 'things.js': 19},
     'assets/houses': {'bend.js': 6, 'black.js': 7, 'bulbs.js': 4, 'bungalow.js': 6, 'cinema.js': 18, 'flat.js': 16, 'garage.js': 11, 'given.js': 10, 'halfbuilt.js': 15, 'hall.js': 11, 'hat.js': 8, 'index.js': 10, 'kids.js': 7, 'lights.js': 14, 'loot.js': 15, 'narrow.js': 4, 'parts.js': 70, 'plates.webp': 621, 'repairs.js': 29, 'roomlight.js': 9, 'shell.js': 1, 'shop.js': 13, 'sound.js': 2, 'stairs.js': 9, 'takers.js': 7, 'thief.js': 13, 'tin.js': 17, 'touch.js': 4, 'tower.js': 7, 'toyshop.js': 25, 'trailer.js': 13, 'works.js': 39},
     'assets': {'kit.js': 19, 'pack.js': 9, 'see.js': 3, 'try.js': 7, 'voices.js': 8},
     'assets/monsters': {'shapes.js': 12},
-    'assets/weapons': {'bauble.js': 8, 'bell.js': 5, 'bits.js': 6, 'blades.js': 8, 'bomb.js': 6, 'crossbow.js': 9, 'gatling.js': 11, 'grapple.js': 7, 'icicle.js': 6, 'index.js': 4, 'jack.js': 9, 'lit.js': 1, 'plates.webp': 436, 'sack.js': 6, 'shield.js': 5, 'snowblower.js': 9, 'tape.js': 9, 'throwables.js': 4, 'worn.js': 3, 'wreath.js': 6},
+    'assets/sack': {'bend.json': 13, 'body.js': 5, 'cloth.js': 15, 'draw.js': 19, 'fight.js': 7, 'hold.js': 5, 'index.js': 33, 'reach.js': 13, 'swing.json': 36, 'wish.js': 4},
     'pieces/corner/santa/act': {'act.js': 3},
     'pieces/corner/santa/milk': {'index.js': 4},
     'pieces/corner/santa/milk/three': {'swig.json': 70},
@@ -72,7 +71,7 @@ export const STARTS = {
     'assets/monsters': {'shapes.js': 12},
     'assets/read': {'index.js': 2, 'plates.webp': 386, 'reader.js': 12, 'sheet.js': 4, 'texts.js': 5},
     'assets/street': {'bits.js': 10, 'five.js': 19, 'index.js': 5, 'more.js': 33, 'phone.js': 10, 'plates.webp': 719, 'play.js': 39, 'poles.js': 15, 'post.js': 24, 'seats.js': 20, 'shaft.js': 3, 'sound.js': 8, 'trash.js': 18},
-    'assets/weapons': {'arm.js': 40, 'bits.js': 6, 'ears.js': 3, 'hold.js': 23, 'lit.js': 1, 'shots.js': 40, 'worn.js': 3},
+    'assets/weapons': {'arm.js': 40, 'bits.js': 6, 'hold.js': 23, 'lit.js': 1, 'shots.js': 40, 'worn.js': 3},
     'assets/yard': {'balls.js': 8, 'carry.js': 1, 'edge.js': 4, 'fence.js': 9, 'feud.js': 64, 'figures.js': 18, 'garden.js': 24, 'greens.js': 10, 'index.js': 13, 'inflatable.js': 12, 'lot.js': 32, 'lots.js': 27, 'men.js': 17, 'park.js': 24, 'park2.js': 27, 'park3.js': 24, 'pine.js': 9, 'play.js': 37, 'residents.js': 17, 'small.js': 21, 'snowfolk.js': 9, 'sound.js': 4, 'string.js': 2, 'tools.js': 22, 'tree.js': 7, 'util.js': 19, 'yards.js': 11},
     'layouts': {'diner_lot.json': 1, 'feud.json': 1, 'park.json': 2, 'play_street.json': 1, 'town.json': 1},
     'pieces/corner/place': {'empty.js': 13, 'horizon.js': 2, 'index.js': 43, 'layout.js': 4, 'light.js': 10, 'play.js': 4, 'town.js': 20, 'ui.js': 14},

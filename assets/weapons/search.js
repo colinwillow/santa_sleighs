@@ -15,7 +15,7 @@ export const SPOTS = {
     { size: [1.48, 2.6, 1.06], at: [4.49, -10.29, -1.2], mouth: [-.1, 1.02, .6], wide: .55, gap: 0, own: [], late: .3, gives: 'milk' },
     // he only bumps into it. The next two do something of their own: the box chews and spits out what it does not like, the phone rings and drops its receiver
     { id: 'street/clothes_box', far: 1, at: [3.95, -23.3, -Math.PI / 2], mouth: [0, 1.25, .45], wide: .85, gap: 0, call: 'burp', own: ['feed'], shy: 3.6, again: 5 },
-    { id: 'street/booth', far: 1, at: [-3.75, -20.2, Math.PI / 2], mouth: [0, 1.15, .5], wide: .8, gap: 0, call: 'ring', own: ['open', 'phone'], late: .75, gives: 'cookie' },
+    { id: 'street/booth', far: 1, at: [-3.75, -21.9, Math.PI / 2], mouth: [0, 1.15, .5], wide: .8, gap: 0, call: 'ring', own: ['open', 'phone'], late: .75, gives: 'cookie' },
   ],
 };
 // the same for things that somebody has put into a town, by their name. gives: a list; which of them is in it follows from the place where it stands. back: it opens at the back. any: nothing at all is an answer too
