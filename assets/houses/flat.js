@@ -16,6 +16,10 @@ import { glass } from '../home/lib.js';
 export const F = { x0: .72, x1: 2.62, z0: -2.7, z1: 1.5, y: .14, h: 2.7, door: [1.5, 2.5, 2.14] };
 const Q = Math.PI / 2, DX = 1.3, OUT = ['open upstairs', 'slide'], THINGS = [[-.2, .98], [.0, .8], [.24, .98]];
 const ease = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
+// six boots, none of them a pair: s = 1 all left ones (here), -1 all right ones (loot.js has them)
+export function boots(BO, s = 1) {
+  [[0x7a3324, .3], [0x4a5a4c, .2], [0x5a4028, .34], [0x2f5a58, .26], [0x8a6a34, .16], [0x3a3a34, .3]].forEach(([c, t], i) => { const q = { c, t: 'cloth', ink: .009 }; BO.push(s * (-.62 + i * .25), 0, .06 + (i * 5 % 3) * .02, s * (i * 7 % 5 - 2) * .07); BO.box(-.055, .05, 0, .03, 0, .2, { c: 0x2a221a, ink: 0 }); BO.box(s > 0 ? -.03 : -.055, s > 0 ? .055 : .03, 0, .03, .2, .28, { c: 0x2a221a, ink: .006 }); BO.rbox(-.05 + s * .008, .045 + s * .008, .03, .12, .01, .265, .02, q); BO.rbox(-.05, .045, .1, .1 + t, .005, .125, .02, q); BO.box(-.056, .051, .08 + t, .12 + t, 0, .13, { c: 0xcbbf9b, t: 'cloth', ink: .008 }); BO.pop(); });
+}
 export function flat(P, o = {}) {
   const { x0, x1, z0, z1, y: FY, h, door } = F, zm = (z0 + z1) / 2, D = z1 - z0, W = x1 - x0, xm = (x0 + x1) / 2, house = stairhouse(P, { ...o, room: 1 }), outer = new Set(P.list.keys());
   const part = (n, q = {}) => P.part(n, { mat: 'wood', hp: 100, ...q });
@@ -36,7 +40,7 @@ export function flat(P, o = {}) {
   const BAY = part('bay', { at: [x1, FY + .96, -1.5], rot: [0, -Q, 0] }), TB = { c: 0x4f7a72, t: 'paint', ink: .01 }; for (const s of [-1, 1]) BAY.box(Math.min(s * .42, s * .5), Math.max(s * .42, s * .5), -.02, 1.15, 0, .17, TB); BAY.box(-.5, .5, 1.05, 1.15, 0, .17, TB); BAY.box(-.54, .54, -.06, 0, 0, .19, TB);
   // a row of boots under the pegs, all of them left ones
   const BO = part('boots', { at: [x0, FY, .42], rot: [0, Q, 0], mat: 'cloth', hp: 6 }); BO.box(-.75, .75, 1.52, 1.62, 0, .025, { c: 0x5a3c26, t: 'wood', ink: .01 }); for (const x of [-.6, -.2, .2, .6]) BO.pipe([[x, 1.57, .02], [x, 1.55, .09], [x, 1.6, .1]], .012, { c: 0xb08a3c, t: 'metal', hull: 0 }, 4);
-  [[0x7a3324, .3], [0x4a5a4c, .2], [0x5a4028, .34], [0x2f5a58, .26], [0x8a6a34, .16], [0x3a3a34, .3]].forEach(([c, t], i) => { const q = { c, t: 'cloth', ink: .009 }; BO.push(-.62 + i * .25, 0, .06 + (i * 5 % 3) * .02, (i * 7 % 5 - 2) * .07); BO.box(-.055, .05, 0, .03, 0, .27, { c: 0x2a221a, ink: .006 }); BO.rbox(-.05, .045, .03, .12, .01, .26, .02, q); BO.rbox(-.05, .045, .1, .1 + t, .005, .125, .02, q); BO.box(-.056, .051, .08 + t, .12 + t, 0, .13, { c: 0xcbbf9b, t: 'cloth', ink: .008 }); BO.pop(); });
+  boots(BO);
   // his coat never left
   { const g = new T.LatheGeometry([[.15, 0], [.2, .015], [.17, .3], [.15, .58], [.16, .76], [.1, .85], [.05, .87]].map(q => new T.Vector2(...q)), 9); g.scale(1, 1, .5); g.translate(.6, .7, .12); const c = { c: 0x5c6650, t: 'cloth', ink: .01, hull: 1 }; BO.add(g, { ...c, ink: 0 }); BO.pipe([[.47, 1.48, .13], [.41, 1.2, .16], [.42, .95, .15]], .055, c, 6); BO.pipe([[.73, 1.48, .13], [.79, 1.2, .16], [.78, .95, .15]], .055, c, 6); BO.path([[.6, 1.5, .185], [.605, 1.1, .2], [.6, .72, .215]], .012, undefined, 0); }
   for (const y of [1.3, 1.1, .92]) BO.box(.59, .61, y, y + .02, .185, .215, { c: 0x1f1d16, ink: 0 }); P.box(x0, x0 + .32, 0, .6, -.35, 1.18);

@@ -3,7 +3,10 @@
 //   W.small() → the same hat some sizes too small, with bells on it, on his bald head; it wobbles by itself and calls W.ring(how hard)
 import * as T from 'three';
 const TAU = Math.PI * 2, v = new T.Vector3(), n = new T.Vector3(), inv = new T.Matrix4();
-export async function hatter(H) {
+// one per Santa, whoever asks first; HATS.now = the one in use, so that the garage knows whose hat hangs there (loot.js)
+export const HATS = { now: null }; const had = new WeakMap();
+export const hatter = H => had.get(H) || had.set(H, lifted(H).then(W => HATS.now = W)).get(H);
+async function lifted(H) {
   const B = H.B, skin = B.skin, head = B.bones.mixamorig_Head, J = await (await fetch(new URL('./hat.json', import.meta.url))).json(); let ink = null; B.model.traverse(o => { if (o.isSkinnedMesh && o.name === 'ink') ink = o; });
   const G = skin.geometry, K = ink?.geometry; if (!head || !K || G.index.count !== J.skin || K.index.count !== J.ink) return null;
   const full = [G.index, K.index], less = (g, list) => { const cut = new Set(list), a = g.index.array, o = []; for (let i = 0; i < a.length; i += 3) if (!cut.has(i / 3)) o.push(a[i], a[i + 1], a[i + 2]); return new T.BufferAttribute(new Uint16Array(o), 1); }, bare = [less(G, J.hat), less(K, J.line)];
@@ -20,7 +23,7 @@ export async function hatter(H) {
   const skull = dab(new T.SphereGeometry(1, 20, 12), 'skin'); skull.scale(.158, .165, .158); skull.rotateX(-.3); skull.translate(0, .112, -.012); const hair = [[-.02, .5], [.015, -.2], [.0, 1.3]].map(([x, a], i) => { const c = new T.CatmullRomCurve3([0, 1, 2, 3].map(k => new T.Vector3(x + Math.sin(a * 2 + i) * .028 * k * k * .5, .268 + [0, .045, .08, .085][k], -.02 + Math.cos(a + i * 2) * .018 * k))); return dab(new T.TubeGeometry(c, 6, .0045, 4), 'white'); });
   const heads = [join([skull, ...hair]), skull], bald = both(heads[0], skull); bald.visible = false; head.add(bald);
   const W = { bald, head, ring: null, state: 'on',
-    set(on) { G.setIndex(on ? full[0] : bare[0]); K.setIndex(on ? full[1] : bare[1]); bald.visible = !on; W.state = on ? 'on' : 'off'; }, on() { W.set(true); }, taken: null,
+    set(on) { G.setIndex(on ? full[0] : bare[0]); K.setIndex(on ? full[1] : bare[1]); bald.visible = !on; W.state = on ? 'on' : 'off'; }, on() { W.little?.removeFromParent(); W.taken?.removeFromParent(); W.set(true); bald.children[0].geometry = heads[0]; }, taken: null,
     off() { const g = both(lift(skin, full[0], J.hat), lift(ink, full[1], J.line)); W.set(false); W.taken = g; return g; },
     // too small, and it has bells now: one row on the fur, a big one where the bobble was sewn on
     small() {
