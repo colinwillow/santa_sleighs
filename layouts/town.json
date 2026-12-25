@@ -1,7 +1,16 @@
 { "name": "The first town", "ground": "empty", "things": [
   ["places/road_cross", -0.5, -9, 0, 100],
-  ["places/play_street", -0.5, 17, 0, 100],
   ["places/diner_lot", -0.5, -35, 0, 100],
-  ["places/feud", 25.5, -9, 90, 100],
-  ["places/park", -26.5, -9, 90, 100]
+  ["places/park", -26.5, -9, 90, 100],
+  ["places/road_straight", -0.5, 17, 0, 100],
+  ["places/yard_front", -0.5, 10.5, 0, 100],
+  ["places/yard_trailer", -0.5, 23.5, 0, 100],
+  ["places/yard_bungalow", -0.5, 10.5, 180, 100],
+  ["places/yard_empty", -0.5, 23.5, 180, 100],
+  ["places/play_street", -0.5, 43, 0, 100],
+  ["places/road_bend", 25.5, -9, 180, 100],
+  ["places/feud", 25.5, -35, 0, 100],
+  ["places/road_straight", 25.5, -61, 0, 100],
+  ["houses/toyshop", -0.5, -55.5, 0, 100],
+  ["cars/plough", 25.2, -70.5, 172, 100]
 ] }

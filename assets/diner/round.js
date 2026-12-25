@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { say } from '../sound.js';
 import { sitter } from './sit.js';
+import { dark } from './dark.js';
 export const FIGHT = typeof window !== 'undefined' && !!window.FIGHT;
 // seen against the snow: shoulders with fringes, a wide jaw, a tall hat that the frame cuts off
 export function caller(P, o) {
@@ -18,6 +19,7 @@ export function caller(P, o) {
   for (const s of [-1, 1]) { const e = (r, k, C, d) => { for (let i = 0; i < 8; i += 2) { const p = j => { const a = j / 8 * 6.2832; return [s * .10 + Math.cos(a) * r, Math.sin(a) * r * k, d]; }; E.quad([s * .10, 0, d], p(i + 2), p(i + 1), p(i), { c: C, e: 1, ink: 0 }); } }; e(.056, 1, 0xffe9a8, 0); e(.022, 1.2, 0x1d1510, -.006); }
 }
 export function round(o) {
+  const cold = dark(o.cold);
   let t = -1, A = null, H = null, sat = false, dim = 1, base = null, glow = null, was = 1, there = 0, shake = 0, next = 0, wait = 0, done = false; const R = { then: null, hide: false, k: undefined, get t() { return t; } };
   // [when, for how long, how dark] the lamps are weak
   const DARK = [[5.2, .09, .25], [5.42, .05, .5], [7.6, .08, .2], [7.8, .22, .08], [8.2, .06, .4], [10.3, .07, .2], [10.5, 1.75, 0], [16.6, .1, .3], [16.85, 1.1, 0]];
@@ -37,7 +39,7 @@ export function round(o) {
   const over = new T.Group(); for (const s of [-1, 1]) for (const [r, c, n] of [[.062, 0xffe9a8, 1001], [.026, 0x1d1510, 1002]]) { const m = new T.Mesh(new T.CircleGeometry(r, 12), new T.ShaderMaterial({ uniforms: { c: { value: new T.Vector3(...[16, 8, 0].map(b => (c >> b & 255) / 255)) } }, vertexShader: 'void main(){ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform vec3 c; void main(){ gl_FragColor=vec4(c,1.); }', transparent: true, depthWrite: false })); m.position.set(s * .10, 0, r < .05 ? -.01 : -.004); m.rotation.y = Math.PI; m.renderOrder = n; m.userData.noShadow = true; over.add(m); }
   R.step = (dt, p) => { if (A && !night.parent) { A.root.add(night); A.root.add(over); } const g = p.caller, e = p.caller_eyes; if (!g) return; g.scale.setScalar(there ? 1 : .0001); const wink = there && t % 2.9 < .11 ? .08 : 1; e.scale.set(there ? 1 : .0001, there ? wink : .0001, there ? 1 : .0001); if (!A || t < 0) return;
     if (there) { const u = Math.sin(t * 1.3); g.rotation.z = .02 * u; e.position.x = o.door[0] - .02 * u; g.position.y = o.y + .012 * Math.sin(t * 2.2); }
-    let k = 1; for (const [a, l, v] of DARK) if (t >= a && t < a + l) k = v; if (R.k !== undefined) k = R.k; if (k !== 1 || dim !== 1) { dim = k; lamps(k); night.material.uniforms.k.value = (1 - k) * .8; night.visible = k < 1; } over.visible = !!there; over.position.copy(e.position); over.scale.set(1, wink, 1);
+    let k = 1; for (const [a, l, v] of DARK) if (t >= a && t < a + l) k = v; if (R.k !== undefined) k = R.k; if (k !== 1 || dim !== 1) { dim = k; lamps(k); night.material.uniforms.k.value = (1 - k) * .8; night.visible = k < 1; cold.show(A, Math.min(1, Math.max(0, (.5 - k) / .4)), R.eyes || []); } over.visible = !!there; over.position.copy(e.position); over.scale.set(1, wink, 1);
     if (shake > 0) { shake = Math.max(0, shake - dt); p.door.rotation.y = shake ? .03 * Math.abs(Math.sin(shake * 38)) * Math.min(1, shake * 4) : 0; } };
   return R;
 }

@@ -5,7 +5,7 @@ const AT = new URL('../../../images/load/', import.meta.url).href;
 // w = landscape, t = upright. size of the file, the point that must stay in sight when the screen has another shape (shares), and where the small thing is: on = the lit tube (left, top, width, height in percent, printed by the tool), tip = the end of his cigar
 export const PICS = {
   sleigh: { w: { size: [1600, 800], keep: [.46, .3], tip: [54.6, 36] }, t: { size: [768, 1536], keep: [.42, .35], tip: [48.6, 35.9] } },
-  diner: { w: { size: [1600, 800], keep: [.45, .4], on: [41.69, 3.5, 8.94, 22.25] }, t: { size: [768, 1536], keep: [.5, .4], on: [34.38, 17.51, 26.04, 16.6] } },
+  diner: { w: { size: [1600, 800], keep: [.45, .4], on: [41.69, 3.5, 8.94, 22.25] }, t: { size: [768, 1536], keep: [.5, .4], on: [53.39, 22.79, 22.4, 14.84] } },
   snowman: { w: { size: [1600, 800], keep: [.42, .4], snow: 1 }, t: { size: [768, 1536], keep: [.45, .4], snow: 1 } },
 };
 const CSS = `.wt{position:absolute;opacity:0;transition:opacity .25s linear}.wt img{position:absolute;display:block}.wt i{position:absolute;display:block}
