@@ -55,6 +55,8 @@ export async function hunt(S, r, cam, H, q, o = {}) {
   const swap = () => { if (twin) { const f = b.state === 'asleep' && Math.hypot(P.pos.x - pos.x, P.pos.z - pos.z) > 16; if (twin.visible !== f || A.root.visible === f) { twin.visible = f; A.root.visible = !f; } } }; b.setState('asleep');
   const pos = V(), at = V(), to = V(), d = V(), d2 = V(), kick = V(), c = Math.cos, n = Math.sin, foe = { id, pos, r: K.r * z, h: K.h * z, alive: true, hit, thing: !!o.hold, call: false }; body.foe = foe; S.foes ||= []; if (!o.hold) S.foes.push(foe);
   // his own flat shadow while it moves; asleep and in pieces it lies in the shadow of the street
+  // whoever he fights is drawn as sharp as he is, also when the phone makes the street's picture smaller (pieces/corner/sharp.js)
+  A.root.userData.sharp = 1;
   const dark = new T.Mesh(new T.CircleGeometry(1, 22), new T.MeshBasicMaterial({ color: new T.Color().setRGB(.5, .62, .62), blending: T.MultiplyBlending, premultipliedAlpha: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 })); dark.geometry.rotateX(-Math.PI / 2); dark.userData.noShadow = true; dark.visible = false; dark.renderOrder = 1; S.scene.add(dark);
   const rt = S.huntRT ||= new T.WebGLRenderTarget(2048, 2048, { format: T.RedFormat, depthTexture: Object.assign(new T.DepthTexture(2048, 2048, T.UnsignedIntType), { compareFunction: T.LessEqualCompare, minFilter: T.LinearFilter, magFilter: T.LinearFilter }), minFilter: T.NearestFilter, magFilter: T.NearestFilter });
   // what lies still is in the street's shadow, everybody who moves is left out of it
