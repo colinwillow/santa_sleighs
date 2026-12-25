@@ -64,7 +64,7 @@ export function given(A, { now = false } = {}) {
   if (now) { for (const g of D.list) paint(g, true); for (const l of D.lights) lamp(l, 1); if (D.lamps) D.lamps.F.value = 0; for (const d of D.dead) d.g.scale.setScalar(1e-4); } return now ? 0 : D.total;
 }
 export function dim(A, k, t = 0) {
-  const D = A.sleeps; if (!D || D.t < D.total + 1 || (k >= 1 && !D.low)) return; D.low = k < 1; const n = D.list.length, edge = k > 0 && k < 1 && (Math.sin(Math.floor(t * 15) * 78.2) * 43758.5 % 1 + 1) % 1 < .5 ? .5 / n : 0;
+  const D = A.sleeps; if (!D || D.t < D.total + 1 || (k >= 1 && !D.low)) return; D.low = k < 1; const n = D.list.length, edge = k > 0 && k < 1 && (Math.sin(Math.floor(t * 6) * 78.2) * 43758.5 % 1 + 1) % 1 < .5 ? .5 / n : 0;
   D.list.forEach((g, i) => paint(g, (i + .5) / n < k + edge)); for (const l of D.lights) lamp(l, k >= 1 || l.t / D.total < k ? 1 : 0); for (const d of D.dead) d.g.scale.setScalar(k > .12 ? 1e-4 : 1); if (D.lamps) D.lamps.F.value = (D.lamps.far + 1.5) * clamp((1 - k) / .45);
   for (const m of ['smoke', 'smoke2']) if (A.parts[m] && k < .2) A.parts[m].visible = false; if (k < .4) for (const g of folk(A)) g.visible = false; if (A.parts.small && k < .4) A.parts.small.scale.setScalar(1e-4);
 }
