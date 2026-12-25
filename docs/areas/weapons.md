@@ -60,3 +60,6 @@ Everything is on main. Checked in a headless browser only, never on a phone, and
 
 ## Looking one way, walking another (`stride.js`)
 One piece for the guns and for the throw: whoever aims says which way he looks (`stride(H).faces`), his legs step backwards and sideways (`legs_f _b _l _r`). While the thumb holds a bomb or a bottle out of its button he faces the bow (also with the thumb back in the middle), until it has left his hand or the thumb lets go in the middle. With empty hands, cane, guns, and for the elf. `MILK.face` = that way, or null. Sheet: `pull_strafe.jpg`.
+
+## The wind-up of the throw (`milk.js` COCK)
+As in Cyanide (THROW.cock): the pin is out, then the throw's own clip is played to .33 s and held there while the thumb pulls; letting go plays it on from exactly there (the ball leaves at .53). A full pull leans him back `COCK.lean`. No fixed pose any more. While one hand throws, the hold of the other hand's weapon leaves his chest to the clip (`G.loose`). Sheet: `throw_windup.jpg`.
