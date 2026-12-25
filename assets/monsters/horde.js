@@ -16,8 +16,8 @@ export const SMALL = {
 const BIG = { nutcracker: { hp: 10, gun: 3.5 }, snowman: {} };
 // how many of each are ready, how many run about at most
 export const POOL = { gnome: 7, stocking: 4, wreath: 3, present: 4 };
-// most: so many run about at once. turn: so many go for him at the same time, back: of them from behind. circle: how far away the others wait. gap: seconds between two arrivals in each wave, the last number for all later ones. rest: quiet between two waves. near: the full model up to here, for so many at once. cookie, milk: every so many-th beaten one leaves it (a big one always a cookie)
-export const HORDE = { most: 16, turn: 5, back: 2, circle: 4.6, gap: [.5, .4, .25, .2], rest: 5, near: 7, full: 3, cookie: 8, milk: 6 };
+// most: so many run about at once. turn: so many go for him at the same time, back: of them from behind. circle: how far away the others wait. gap: seconds between two arrivals in each wave, the last number for all later ones. rest: quiet between two waves. near: the full model up to here, for so many at once. cookie, milk: every so many-th beaten one leaves it (a big one always a cookie). light: so many seconds after its end one is drawn as its simple version (also in night.js); not the stocking, its pattern would be missed
+export const HORDE = { most: 16, turn: 5, back: 2, circle: 4.6, gap: [.5, .4, .25, .2], rest: 5, near: 7, full: 3, cookie: 8, milk: 6, light: .3 };
 // who comes, one after the other; after the last one it goes on from `again`, two more each time
 const many = (g, s2, w, p) => { const L = [], n = { gnome: g, stocking: s2, present: p, wreath: w }; while (Object.values(n).some(x => x > 0)) for (const k in n) if (n[k]-- > 0) L.push(k); return L; };
 export const WAVES = [
@@ -45,7 +45,7 @@ export async function horde(S, r, cam, H, q) {
     for (let i = 0; i < 12; i++) { const a = R() * 6.283, D = far + 1 + R() * 3, X = P.pos.x + Math.sin(a) * D, Z = P.pos.z + Math.cos(a) * D; if (open(X, Z) && !sees(X, Z)) add(X, Z, 5); }
     if (!C.length) return null; C.sort((a, b) => a[2] - b[2]); seen = [C[0], ...seen].slice(0, 5); return C[0]; }
   // he has run away from one: out of the picture it comes again from nearer by
-  const lag = e => { const p = e.h.foe.pos; if (!S.lot || big(e.id) || Math.hypot(p.x - P.pos.x, p.z - P.pos.z) < 17 || sees(p.x, p.z)) return; const g = behind(9.5); if (g) e.h.fresh(g[0], g[1], Math.atan2(P.pos.x - g[0], P.pos.z - g[1])); };
+  const lag = e => { const p = e.h.foe.pos; if (!S.lot || big(e.id) || p.y < -50 || Math.hypot(p.x - P.pos.x, p.z - P.pos.z) < 17 || sees(p.x, p.z)) return; const g = behind(9.5); if (g) e.h.fresh(g[0], g[1], Math.atan2(P.pos.x - g[0], P.pos.z - g[1])); };
   // in the lot it begins when he has taken a weapon, or gone some way
   let from = null; const ready = () => { if (!q.has('lot')) return true; field(); if (!S.lot) return false; from ||= { x: P.pos.x, z: P.pos.z, n: window.ARM?.own.size }; return n >= 0 || (window.ARM && from.n !== undefined && ARM.own.size > from.n) || Math.hypot(P.pos.x - from.x, P.pos.z - from.z) > 12; };
   let last = 0; const gate = far => { if (S.lot && !S.lot.gates) { const g = behind(far); if (g) return g; } const L = S.lot?.gates; if (L?.length) { const g = L.map((g, i) => [g, Math.hypot(g[0] - P.pos.x, g[1] - P.pos.z), i]).filter(g => g[1] > 5 && g[2] !== last), s = (g.length ? g : [[L[0], 0, 0]])[R() * Math.max(1, g.length) | 0]; last = s[2]; return s[0]; }
@@ -71,5 +71,5 @@ export async function horde(S, r, cam, H, q) {
         if (!e.dead) lag(e); if (e.dead) { const t0 = e.old; e.old += real; if (t0 < .4 && e.old >= .4 && (big(e.id) || e.no % HORDE.milk === 0 || e.no % HORDE.cookie === 0)) if (!big(e.id) && e.no % HORDE.milk === 0) DR.leave(p, { x: P.pos.x - p.x, z: P.pos.z - p.z }); else S.drop?.('cookie', { x: p.x, z: p.z }, { x: P.pos.x - p.x, z: P.pos.z - p.z });
           // the pieces lie there for a while, then the snow takes them
           const t2 = big(e.id) ? 6 : 2.6, k = clamp((e.old - t2) / 1); e.y0 ??= e.h.A.root.position.y; if (k > 0) e.h.A.root.position.y = e.y0 - k * k * 1.3; if (k >= 1) { e.on = false; e.h.gone(); e.F.root.visible = false; return; } }
-        const D = Math.hypot(p.x - P.pos.x, p.z - P.pos.z), full = i < HORDE.full && D < HORDE.near + (e.full ? .5 : 0); e.full = full; if (!full) e.pose(); e.F.root.visible = !full; e.h.A.root.visible = full; }); return dt; } };
+        const D = Math.hypot(p.x - P.pos.x, p.z - P.pos.z), full = !(e.dead && e.id !== 'stocking' && e.old > HORDE.light) && i < HORDE.full && D < HORDE.near + (e.full ? .5 : 0); e.full = full; if (!full) e.pose(); e.F.root.visible = !full; e.h.A.root.visible = full; }); return dt; } };
 }
