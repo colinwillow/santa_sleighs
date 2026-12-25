@@ -33,7 +33,7 @@ export async function fight(S, H) {
   const { P, I, C, M, B } = H, A = {}, at = V(), d = V(), want = new Set(Object.values(BLOWS).map(b => b.act + (b.other ? '_' : ''))); await Promise.all([...want, 'crouch', 'rise', 'wound', 'hurt_f', 'hurt_b', 'hurt_l', 'hurt_r', 'hurt_gut'].map(async k => { A[k] = await act(M, k.replace(/_$/, ''), k.endsWith('_')); }));
   let now = null, link = 0, since = 9, asked = 0, wind = null, windK = 0, low = null, rise = null, sore = null, bitten = S.bite, stop = 0, sinceStop = 9, spent = 0, shake = 0, dt0 = 0; const slid = new Set(), pushed = V(); let sliding = false;
   const hands = () => { const X = window.ARM; if (!X || X.G?.gone) return 'fist'; const mine = !!STRING[X.id]; if (X.blows === mine) X.blows = !mine; return mine ? X.id : X.gun || X.id === 'star' || X.id === 'milk' ? null : 'fist'; }, things = () => window.ARM?.F || window.MILK?.F;
-  const may = () => !S.calm && B.root.visible && M.act && !(window.OPEN && /title|shift|back/.test(OPEN.stage)) && !(window.IN && (IN.state !== 'out' || IN.play)) && !(window.DELIVER && (DELIVER.busy || DELIVER.laden || DELIVER.climb?.on || DELIVER.flue?.on)) && !(window.PLACE && !PLACE.walking) && !window.LOCK && ![...(M.sits || [])].some(x => x.getEffectiveWeight() > .1);
+  const may = () => !S.calm && B.root.visible && M.act && !(window.OPEN && /title|shift|back/.test(OPEN.stage)) && !(window.IN && (IN.state !== 'out' || IN.play)) && !(window.DELIVER && (DELIVER.busy || DELIVER.climb?.on || DELIVER.flue?.on)) && !(window.PLACE && !PLACE.walking) && !window.LOCK && ![...(M.sits || [])].some(x => x.getEffectiveWeight() > .1);
   // --- where to: the way he runs, else the way he faces; and who stands there
   const push = () => { const c = Math.cos(C.yaw), s = Math.sin(C.yaw); return pushed.set(I.x * c + I.y * s, 0, -I.x * s + I.y * c); };
   function heading() { const p = push(); if (p.length() > .2) return Math.atan2(p.x, p.z); return P.yaw; }
@@ -46,6 +46,10 @@ export async function fight(S, H) {
   let gripped = false; const grip = (on, left) => { if (on || gripped) window.ARM?.G?.fist?.(on, left); gripped = on; };
   function next() { const h = hands(); if (!h) return; const s = STRING[h]; link = since < MEL.window || now ? (link + 1) % s.length : 0; strike(s[link]); }
   function over() { if (!now) return; now.a.whole = false; if (now.a.on && now.a.t < now.b.exit) now.a.stop(); now = null; P.blow = null; grip(false); }
+  // --- the sack: the first blow IS the sack, once round him and it lies there (assets/sack hurl); for all the rest he lets go of it at once. On a roof or a ladder it stays on his back (DELIVER.laden is false there) and he fights as he is
+  let round = null; const load = () => { const K = S.sack; return K && /^(back|drag|swing|lower|dig|blow)$/.test(K.state) && !(window.DELIVER && !DELIVER.laden) ? K : null; };
+  const shed = () => { const K = load(); if (!K) return; round = null; P.blow = null; if (!K.draw()) K.drop(); };
+  function hurl(K) { const run = push().length() > .2, yaw = heading(), f = seek(yaw, run ? MEL.run : MEL.stand), v0 = Math.max(0, P.vel.x * Math.sin(yaw) + P.vel.z * Math.cos(yaw)); if (!K.hurl(f ? Math.atan2(f.pos.x - P.pos.x, f.pos.z - P.pos.z) : yaw, f)) return false; round = { K, yaw, met: 0, thing: false, v: f ? 0 : Math.min(RUN, Math.max(2, v0)) * .6, f }; asked = 0; say(B.root, 'sa_swing', 1, .7); return true; }
   // --- it meets
   const freeze = (s, big) => { if (sinceStop < STOP.every && !big) return; s = Math.min(s, STOP.budget - spent); if (s <= .01) return; stop = Math.max(stop, s); spent += s; sinceStop = 0; };
   function land(f, o, dir, kind) { at.set(f.pos.x - dir.x * f.r, clamp(P.pos.y + 1.05, f.pos.y + .1, f.pos.y + f.h * .85), f.pos.z - dir.z * f.r); return f.hit(o.power, at.clone(), dir.clone(), { kind, force: o.force, up: o.up, stun: o.stun, big: !!o.big }); }
@@ -61,6 +65,10 @@ export async function fight(S, H) {
   function ask(dt) { dt0 = dt; const up = I.up || 0, down = I.down || 0, upEnd = I.upEnd || 0, downEnd = I.downEnd || 0; if (I.upEnd) I.upEnd = 0; if (I.downEnd) I.downEnd = 0; since += dt; asked -= dt; if (S.bite !== bitten) { bitten = S.bite; if (B.root.visible) hurt(bitten); } if (sore && sore.t < sore.K.hold) { I.x = I.y = 0; I.jump = I.slide = false; I.roll = null; P.slow = 1; return; } const ok = may(), h = ok && hands();
     if (!ok) { if (now) over(); drop(); return; }
     if (P.rollT > 0 || P.slideT > 0 || I.roll) { if (now) over(); if (wind) drop(); }
+    // --- with the sack
+    if (round && round.K.state !== 'blow') { round = null; P.blow = null; since = 0; link = -1; }
+    if (round) { if (upEnd) asked = 1; if (I.slide || I.roll || I.jump || downEnd || down > CHARGE.wait) shed(); else { P.slow = 1; I.held = false; return; } }
+    else { const K = load(); if (K && h && upEnd && upEnd < CHARGE.wait && K.state !== 'swing' && K.state !== 'lower' && K.state !== 'dig' && hurl(K)) return; if (K && (h && (upEnd || up > CHARGE.wait) || I.slide || downEnd || down > CHARGE.wait)) shed(); }
     if (upEnd && h) { if (upEnd < CHARGE.wait && !wind) asked = MEL.queue; else { const k = clamp(((wind?.t ?? upEnd) - CHARGE.wait) / (CHARGE.full - CHARGE.wait), 0, 1); strike(BIG[h], k, true); link = 0; since = 9; } }
     else if (up > CHARGE.wait && h && !now && !low) { if (!wind) { wind = { a: A.wound, t: up }; A.wound.go(); } wind.t = up; }
     else if (!up && wind) drop();
@@ -76,6 +84,8 @@ export async function fight(S, H) {
   function step(dt) { windK = damp(windK, wind ? 1 : 0, 14, dt);
     if (now) { const q = now, b = q.b; if (!q.a.on) over(); else { const T1 = Math.max(.02, (b.hit - q.a.t) / b.pace); if (q.f && !q.f.alive) q.f = null; if (!q.hit) { let v = Math.max(q.v0 * MEL.keep, (b.step + 1.4 * q.k) / ((b.hit - b.from) / b.pace)); if (q.f) { const x = q.f.pos.x - P.pos.x, z = q.f.pos.z - P.pos.z; q.yaw += turn(Math.atan2(x, z) - q.yaw) * (1 - Math.exp(-MEL.turn * dt)); v = clamp((Math.hypot(x, z) - q.f.r - MEL.near) / T1, 0, MEL.most); } else if (push().length() > .2) q.yaw += turn(heading() - q.yaw) * (1 - Math.exp(-6 * dt)); q.v = v; } else if (q.met.size) { q.v = 0; } else q.v = damp(q.v, Math.min(q.v0, RUN) * .45, 11, dt);
           P.blow = q.hit && q.a.t >= b.exit ? null : { yaw: q.yaw, v: q.v }; } }
+    // the sack goes round: each one it meets is felt, and once on its way whatever stands about
+    if (round) { const o = round, n = o.K.FI.met; if (!o.f) P.blow = { yaw: P.yaw, v: o.met ? 0 : o.v, x: Math.sin(o.yaw), z: Math.cos(o.yaw) }; if (o.f && !o.f.alive) o.f = null; if (n > o.met) { o.met = n; felt(1, true, .3); } if (!o.thing && o.K.t > .22) { o.thing = true; const s = street({ reach: 1.9, wide: 1.4, power: 2.5, push: 2.5, big: true, act: 'sack' }, o.yaw, 'sack'); if (s) felt(s, true); } }
     // once he may, whatever he does next takes over from the staggering
     if (sore) { sore.t += dt; if (sore.t < sore.K.hold && P.grounded && !sore.big) P.blow = { yaw: P.yaw, v: sore.f * (1 - .7 * sore.t / sore.K.hold), x: sore.x, z: sore.z }; else if (P.blow && 'x' in P.blow) P.blow = null; if (sore.t > sore.K.hold) { const go = push().length() > .2 && P.grounded; if (go) sore.a.whole = false; if (now || wind || low || rise || P.rollT > 0 || P.slideT > 0 || P.flip || sore.t > sore.K.most || !sore.a.on) { sore.a.whole = false; sore.a.stop(); sore = null; } } }
     for (const k in A) { const a = A[k]; if (sore && a === sore.a) { a.run(dt * sore.K.pace); continue; } if (wind && a === wind.a) { const u = dt * (CHARGE.shiver[0] + (CHARGE.shiver[1] - CHARGE.shiver[0]) * F.charge); a.run(u); continue; } if (low && a === low.a) { const u = dt * (.4 + 1.8 * clamp(low.t, 0, 1)); a.run(u); continue; } if (rise && a === rise.a) { a.run(a.t + dt > RISE.hold ? 0 : dt); continue; }
@@ -89,6 +99,6 @@ export async function fight(S, H) {
   // the world's time: nearly still for a moment when it lands
   function time(dt) { sinceStop += dt; spent = Math.max(0, spent - dt * STOP.budget); if (stop <= 0) return dt; const s = Math.min(dt, stop); stop -= s; return s * STOP.slow + dt - s; }
   let phase = 0; function look(cam, dt) { if (shake < .002) return; phase += dt * 60; cam.position.y += Math.sin(phase * .9) * shake * .7; cam.position.addScaledVector(d.setFromMatrixColumn(cam.matrix, 0), Math.sin(phase * 1.3 + 1) * shake * .5); shake *= Math.exp(-11 * dt); }
-  const F = { ask, step, time, look, hurt, get sore() { return sore ? sore.side : null; }, get busy() { return !!(now || wind || low || rise); }, get stop() { return stop; }, get charge() { return wind ? clamp((wind.t - CHARGE.wait) / (CHARGE.full - CHARGE.wait), 0, 1) : 0; }, info: () => ({ now: now && now.b.act, t: now && +now.a.t.toFixed(2), foe: now?.f?.id, link, wind: !!wind, low: !!low, rise: !!rise, stop }) };
+  const F = { ask, step, time, look, hurt, get sore() { return sore ? sore.side : null; }, get busy() { return !!(now || wind || low || rise || round); }, get stop() { return stop; }, get charge() { return wind ? clamp((wind.t - CHARGE.wait) / (CHARGE.full - CHARGE.wait), 0, 1) : 0; }, info: () => ({ now: now && now.b.act, t: now && +now.a.t.toFixed(2), foe: now?.f?.id, link, wind: !!wind, low: !!low, rise: !!rise, stop }) };
   return window.FIGHT = F;
 }
