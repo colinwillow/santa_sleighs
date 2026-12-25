@@ -19,7 +19,7 @@ const K = { len: 4.1, fps: 30, keys: [
   // head and neck, + = down, in turns of 1; look: towards the letter
   head: [[0, 0], [.5, .22], [.8, .20], [1.3, .16], [2.0, .16], [2.4, .20], [3.0, .20], [3.5, .05], [4.1, 0]] };
 // WHO=3: the round one: everything further out from his belly, the pocket behind the bottles
-if (process.env.WHO === '3') { const W = [, [-.16, .98, .46], [-.16, .99, .45], [-.20, 1.16, .50], [-.20, 1.17, .50], [-.18, 1.16, .49], [-.18, 1.16, .49], [-.42, 1.02, .30], [-.50, .90, .0], [-.50, .88, -.01]]; W.forEach((w, i) => { if (w) K.keys[i].wrist = w; }); }
+if (process.env.WHO === '3') { const W = [, [-.16, .98, .46], [-.16, .99, .45], [-.20, 1.16, .50], [-.20, 1.17, .50], [-.18, 1.16, .49], [-.18, 1.16, .49], [-.42, 1.02, .30], [-.50, .90, .0], [-.50, .88, -.01]]; W.forEach((w, i) => { if (w) K.keys[i].wrist = w; }); K.three = [-.052, .139, .004]; }
 const out = await p.evaluate(async K => {
   const T = await import('three'), B = CORNER.H.B, V = a => new T.Vector3(...a), Q = () => new T.Quaternion(), bone = n => B.bones['mixamorig_' + n], wq = o => o.getWorldQuaternion(Q()), wp = o => o.getWorldPosition(new T.Vector3()), sm = x => x * x * (3 - 2 * x);
   B.root.position.set(0, 0, 0); B.root.rotation.set(0, 0, 0); B.model.position.set(0, 0, 0); B.model.rotation.set(0, 0, 0); const mix = new T.AnimationMixer(B.model), a = mix.clipAction(B.clips.find(c => c.name === 'calm').clone()); a.play(); a.time = 0; mix.update(0); B.root.updateMatrixWorld(true);
@@ -35,7 +35,9 @@ const out = await p.evaluate(async K => {
     if (on > .001) { aim(U, L, s.clone().addScaledVector(d, x).addScaledVector(pole, y)); aim(L, H, end); }
     // half of the hand's turn about its own length is the forearm's
     { const r = relH.clone().invert().multiply(wq(L).invert().multiply(q)); let a = 2 * Math.atan2(r.y, r.w); a = Math.atan2(Math.sin(a), Math.cos(a)); tw.push(Math.round(a * 57.3)); const ax = wp(H).sub(wp(L)).normalize(); set(L, Q().setFromAxisAngle(ax, a * .5 * on).multiply(wq(L))); set(H, q); }
-    for (const n in FR) { const j = +n.slice(-1), g = Q().copy(FR[n]).multiply(Q().setFromAxisAngle(V([1, 0, 0]), -(.10 + pinch * [0, .42, .30, .22][j]))); B.bones[n].quaternion.slerp(g, on); }
+    // K.three: the letter lies on index and middle finger, both nearly straight, the thumb on top of it, the other two closed out of its way
+    for (const n in FR) { const j = +n.slice(-1), c = !K.three ? [0, .42, .30, .22] : /Index|Middle/.test(n) ? [0, .06, .08, .06] : [0, .55, .60, .40], g = Q().copy(FR[n]).multiply(Q().setFromAxisAngle(V([1, 0, 0]), -(.10 + pinch * c[j]))); B.bones[n].quaternion.slerp(g, on); }
+    if (K.three) { const o = bone('RightHandThumb1'); o.quaternion.slerp(Q().setFromUnitVectors(V([-.112, .099, -.02]).normalize(), V(K.three).normalize()).multiply(o.userData.rest), pinch * on); }
     for (const n of names) tr[n].push(...B.bones[n].quaternion.toArray()); hp.push(...hips); }
   for (const n in tr) { const v = tr[n]; for (let i = 4; i < v.length; i += 4) if (v[i] * v[i - 4] + v[i + 1] * v[i - 3] + v[i + 2] * v[i - 2] + v[i + 3] * v[i - 1] < 0) for (let j = 0; j < 4; j++) v[i + j] *= -1; tr[n] = v.map(x => +x.toFixed(4)); }
   return { info: { rest: w0.toArray(), out_of_reach: far, twist: tw.filter((_, i) => i % 5 === 0) }, clip: { fps: K.fps, frames: N + 1, hips: hp.map(x => +x.toFixed(4)), tr } };
