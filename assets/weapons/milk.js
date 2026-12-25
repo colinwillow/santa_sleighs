@@ -26,7 +26,7 @@ export async function milk(S, r, cam, H) {
   // --- where he is: which hand, whose bottle, may he
   const op = () => window.OPEN && OPEN.bottle !== 'gone' ? OPEN : null, two = () => { const X = arm(); return X && !X.G.gone && !!X.G.K.left; }, armed = () => { const X = arm(); return !!X && !X.G.gone; };
   const away = () => S.calm || !B.skin.visible || !B.root.visible || window.OPEN && (OPEN.stage === 'title' || OPEN.stage === 'back') || window.IN && (IN.state !== 'out' || IN.play) || window.DELIVER && (DELIVER.busy || DELIVER.laden) || window.PLACE && !PLACE.walking || [...(M.sits || [])].some(x => x.getEffectiveWeight() > .1);
-  const loose = () => P.rollT > 0 || P.slideT > 0 || P.frollT > 0 || !!P.flip, other = () => { const X = arm(); return !!X && (X.SE?.on || X.CK?.on || X.HU?.on || X.LN?.busy || X.BG?.busy || X.BG?.state === 'float' || X.swinging); };
+  const loose = () => P.rollT > 0 || P.slideT > 0 || P.frollT > 0 || !!P.flip, other = () => { const X = arm(); return !!H.hand?.() || !!X && (X.SE?.on || X.CK?.on || X.HU?.on || X.LN?.busy || X.BG?.busy || X.BG?.state === 'float' || X.swinging); };
   let side = 'Right', have = true, now = null, t = 0, e = 0, u = 0, asked = null, since = 9, gold = 0, isGold = false, aim = null, yaw = null, shown = null, D = own, clip = null, lost = 0;
   const say = (k, x, y) => snd.go(k, x, y);
   // --- what he throws at: the pull of the thumb, or the nearest monster
@@ -63,7 +63,7 @@ export async function milk(S, r, cam, H) {
     // the gun keeps his right hand, the left one is free as long as it has something to do here
     if (W) { const l = w2 && (now || clip?.on && since < 1) ? 1 : 0; W.loose = (W.loose || 0) + (l - (W.loose || 0)) * (1 - Math.exp(-(l ? 26 : 12) * dt)); }
     // which of the bottles is seen: his own in the right hand or in the left, or the one the opening gave him
-    const mine = D === own, hide = !!X?.HU?.on || !!arm()?.SE?.on || !!arm()?.bothHands || !!arm()?.LN?.busy || off && (S.calm || !!window.DELIVER?.busy || !!window.DELIVER?.laden || !!window.IN?.play), see = seen1 = have && !hide && B.skin.visible; if (mine) { own.bottle.visible = see && side === 'Right'; other2.bottle.visible = see && side === 'Left'; } else { other2.bottle.visible = false; if (!off) D.bottle.visible = have && B.skin.visible; }
+    const mine = D === own, hide = !!H.hand?.() || !!X?.HU?.on || !!arm()?.SE?.on || !!arm()?.bothHands || !!arm()?.LN?.busy || off && (S.calm || !!window.DELIVER?.busy || !!window.DELIVER?.laden || !!window.IN?.play), see = seen1 = have && !hide && B.skin.visible; if (mine) { own.bottle.visible = see && side === 'Right'; other2.bottle.visible = see && side === 'Left'; } else { other2.bottle.visible = false; if (!off) D.bottle.visible = have && B.skin.visible; }
     // the button and the bow of the throw
     const show = !off; if (show !== shown) { shown = show; but.visible(show); } but.fill(have ? 1 : w2 && !now ? 1 : now === 'reach' ? .5 : now === 'pull' ? .8 : .15, gold > 0 || isGold && have);
     const pull = show && but.pull(); if (pull) { ahead(pull.a, pull.d); mid(b); speed(b, v); guide.show(b, v, fly(), low); } else guide.hide(); }
