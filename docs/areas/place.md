@@ -27,12 +27,12 @@ As soon as a layout has more than one square, its roads dress themselves: lit ho
 - Their light versions are baked into `light/dress.bin`; after changing one of the houses, cars or the pole: `node pieces/corner/place/thumbs.mjs light houses` (or `cars`, `street`).
 - The budget counts what one look can hold (twelve directions), not the whole town. Small things are left out from about 11 times their size on, houses from 76 m.
 - Shots stop at houses that are only pictures: one box each (`S.afar`, used in `assets/weapons/shots.js`).
-- Measured in the test browser at 22 spots in 8 directions: at most 163,687 triangles and 153 draws (without monsters).
+- Measured in the test browser at 22 spots in 8 directions: at most 165,772 triangles and 168 draws (without monsters).
 
 ### What loads when (Dec 25)
 - `light/boxes.json` holds the size of everything that has a light version, so houses, poles and cars are given their places before any of it is loaded. Each thing the roads wear is its own file in `light/one/`.
 - `?town=1` starts between the yards, looking north. Before Santa can move: his own square and what lies ahead of him up to 40 m. Everything else follows by distance once he can move, also the pictures of papers and finds (`LATE` in `assets/kit.js`) and the shelf's pictures (only when one goes above).
-- `node tools/start_weight.mjs town`: 6.5 MB, before that 8.3 MB. A new place in the town: run `node pieces/corner/title/files.mjs` once.
+- `node tools/start_weight.mjs town`: 4.0 MB (8.3 before; half of the gain is the smaller sheets and packed files of the loading worker). A new place in the town: run `node pieces/corner/title/files.mjs` once.
 
 ### The sign that calls (Dec 25, `place/beacon.js`)
 While Santa walks in a town, what is far off lies darker (`U.uDusk` in `look.js`, 0 everywhere else). The diner's tall sign stays the real one up to 130 m, its neon is not swallowed by the fog, and its red light hangs in the air round it, the wider the further off. More signs of that kind: `CALLS` in `town.js`.

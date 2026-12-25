@@ -1,6 +1,6 @@
 // The look: flat cel tones with hard torn edges, teal shadow, thin ink, teal rim light, paper grain. No post effects: everything happens where the surface is drawn.
 import * as T from 'three';
-import { LOOK } from './strips.js';
+import { LOOK, sheet as painted } from './strips.js';
 const S = (c) => '#version 300 es\n' + c;
 export const LAMP = new T.Vector3(.8, 10.5, -9);
 // Several places side by side (place/town.js): a grid of squares, TILE metres each, every one lit by its own lamp like the first. at = the square Santa is in, cells = the squares that get shadows, all = first and last square. LAMP is always the lamp of the square he is in. The street is one square and never notices.
@@ -122,13 +122,12 @@ export function materials() {
 }
 const img = u => new Promise((k, x) => { const i = new Image(); i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => k(i)); i.onerror = x; i.src = new URL('./art/' + u, import.meta.url).href; });
 export async function textures(r) {
-  LOOK.r = r; const [t, p, n] = await Promise.all(['tiles.webp', 'plates.webp', 'noise.webp'].map(img)), N = 512, L = 9, cv = document.createElement('canvas'); cv.width = N; cv.height = N * L; const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(t, 0, 0);
+  LOOK.r = r; const [t, n] = await Promise.all([...['tiles.webp', 'noise.webp'].map(img), painted(new URL('./art/plates.webp', import.meta.url).href, U.uPl)]), N = 512, L = 9, cv = document.createElement('canvas'); cv.width = N; cv.height = N * L; const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(t, 0, 0);
   const a = new T.DataArrayTexture(new Uint8Array(cx.getImageData(0, 0, N, N * L).data.buffer), N, N, L); a.wrapS = a.wrapT = T.RepeatWrapping; a.minFilter = T.LinearMipmapLinearFilter; a.magFilter = T.LinearFilter; a.generateMipmaps = true; a.anisotropy = 4; a.needsUpdate = true;
   // the noise: its red, green and blue lie one under the other as three grey pictures (no colour in the file: half the size)
   cv.width = N; cv.height = N * 3; cx.drawImage(n, 0, 0); const g = cx.getImageData(0, 0, N, N * 3).data, o = new Uint8Array(N * N * 4), q = N * N * 4; for (let i = 0; i < q; i += 4) { o[i] = g[i]; o[i + 1] = g[i + q]; o[i + 2] = g[i + 2 * q]; o[i + 3] = 255; } cv.width = 1;
   const no = new T.DataTexture(o, N, N); no.wrapS = no.wrapT = T.RepeatWrapping; no.minFilter = T.LinearMipmapLinearFilter; no.magFilter = T.LinearFilter; no.anisotropy = 4; no.generateMipmaps = true; no.needsUpdate = true;
-  const mk = (i, w) => { const x = new T.Texture(i); x.wrapS = x.wrapT = w; x.flipY = false; x.minFilter = T.LinearMipmapLinearFilter; x.magFilter = T.LinearFilter; x.anisotropy = 4; x.premultiplyAlpha = false; x.needsUpdate = true; return x; };
-  U.uTiles.value = a; U.uPl.value = mk(p, T.ClampToEdgeWrapping); U.uNo.value = no;
+  U.uTiles.value = a; U.uNo.value = no;
 }
 // the one shadow: drawn once from the lamp over the street, then only looked up. With several squares: a sheet twice as wide, half of it for the square Santa is in, an eighth for each of four others (TOWN.quick: only his)
 const sheet = (w, h) => new T.WebGLRenderTarget(w, h, { format: T.RedFormat, depthTexture: Object.assign(new T.DepthTexture(w, h, T.UnsignedIntType), { compareFunction: T.LessEqualCompare, minFilter: T.LinearFilter, magFilter: T.LinearFilter }), minFilter: T.NearestFilter, magFilter: T.NearestFilter });
