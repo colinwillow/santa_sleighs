@@ -8,11 +8,13 @@ export function life(B, M, scene, drink) {
   const cig = B.bones.cigar, bot = [B.bones.bottle_1, B.bones.bottle_2].filter(Boolean); if (!cig) return null;
   const q0 = cig.quaternion.clone(), p0 = cig.position.clone(), head = cig.parent, inHead = new T.Quaternion(), e = new T.Euler(0, 0, 0, 'YXZ'), q = new T.Quaternion(), v = new T.Vector3(), gone = bot.map(() => 0), full = bot.map(b => b.scale.clone()); inHead.copy(q0);
   const fume = smoke(scene), line = fume.line, tip = new T.Vector3();
-  let t = 0, next = 2.5, mood = 0, corner = 0; const L = { drinks: false, line, grumble() { mood = GRUMBLE.long; }, bottle() { const i = gone.findIndex(x => x <= 0); if (i < 0) return false; gone[i] = BACK; return true; },
+  let t = 0, next = 2.5, mood = 0, corner = 0, eye = null; const seen = () => { if (!eye) return false; const x = eye.position.x - M.P.pos.x, z = eye.position.z - M.P.pos.z; return Math.sin(M.P.yaw) * x + Math.cos(M.P.yaw) * z > 0; }; const L = { drinks: false, line, grumble() { mood = GRUMBLE.long; }, bottle() { const i = gone.findIndex(x => x <= 0); if (i < 0) return false; gone[i] = BACK; return true; },
+    // take(cam): the next one off his belt, always. Both gone: the one that has been gone longest is there again, under his hand. It comes back only when the camera does not see his front
+    take(cam) { eye = cam; let i = gone.findIndex(x => x <= 0); if (i < 0) i = gone.indexOf(Math.min(...gone)); gone[i] = BACK; return bot[i]; },
     step(dt) { t += dt; if ((next -= dt) < 0) { mood = GRUMBLE.long; next = GRUMBLE.every[0] + Math.random() * (GRUMBLE.every[1] - GRUMBLE.every[0]); } mood = Math.max(0, mood - dt);
       let sip = L.drinks || (drink && drink.at > .2 && drink.at < 4.6); for (const a of M.sits || []) if (a.glass && a.getEffectiveWeight() > .3 && a.at > .05 && a.at < .82) sip = true; corner += ((sip ? 1 : 0) - corner) * (1 - Math.exp(-(sip ? 9 : 5) * dt));
       const k = Math.sin(Math.PI * Math.min(1, mood / GRUMBLE.long)), a = t * GRUMBLE.hz * 2 * Math.PI; e.set(-k * GRUMBLE.up * Math.sin(a) + CORNER.down * corner + .025 * Math.sin(t * 1.7), CORNER.yaw * corner + k * GRUMBLE.side * Math.sin(a * .5 + 1), 0); cig.quaternion.copy(inHead).multiply(q.setFromEuler(e)); cig.position.copy(p0).add(v.set(CORNER.x, 0, CORNER.z).multiplyScalar(corner).applyQuaternion(inHead));
-      bot.forEach((b, i) => { gone[i] = Math.max(0, gone[i] - dt); const s = gone[i] > .25 ? 1e-4 : 1 - gone[i] / .25; b.scale.copy(full[i]).multiplyScalar(Math.max(1e-4, s * (1 + .5 * Math.sin(Math.PI * s) * (gone[i] > 0 ? 1 : 0)))); }); cig.updateWorldMatrix(true, false);
+      bot.forEach((b, i) => { gone[i] = Math.max(gone[i] > .3 && seen() ? .3 : 0, gone[i] - dt); const s = gone[i] > .25 ? 1e-4 : 1 - gone[i] / .25; b.scale.copy(full[i]).multiplyScalar(Math.max(1e-4, s * (1 + .5 * Math.sin(Math.PI * s) * (gone[i] > 0 ? 1 : 0)))); }); cig.updateWorldMatrix(true, false);
       fume.step(dt, tip.fromArray(TIP).applyMatrix4(cig.matrixWorld), B.root.visible && B.skin.visible); } };
   return L;
 }

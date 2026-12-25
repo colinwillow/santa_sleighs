@@ -18,12 +18,16 @@ export function onMaterials(f) { patch = f; }
 // a set can bring one own picture atlas, 2048 x 2048 (same rules as pieces/corner/art/plates.webp); without one it uses the street's
 // Everything shows a little of its own paint without any light (Colin's rule): that is in pieces/corner/look.js, U.uSelf = how much, for the street and all sets. One asset otherwise: self: 1.5 in its item (0 = none).
 const own = (M, k) => { if (k !== 1) for (const n of ['solid', 'cut']) M[n].uniforms = { ...M[n].uniforms, uSelf: { get value() { return U.uSelf.value * k; } } }; };
+// sets whose picture may come later than the first look (small things: papers, finds): plain cream until he can walk, then their own. Filled by the placing tool for a start in a town
+export const LATE = new Set(); let cream = null;
 export async function materialsFor(set, self = 1) {
   const key = (set.plates ? set.name : '') + '|' + self;
   if (!mats.has(key)) mats.set(key, (async () => {
     const M = materials(); patch?.(M); own(M, self); if (!set.plates) return M;
     // one picture per set, however many kinds of material look at it
-    const src = new URL(set.plates, set.base).href; if (!plates.has(src)) plates.set(src, picture(src)); const x = await plates.get(src);
+    const src = new URL(set.plates, set.base).href; 
+    if (LATE.has(set.name) && !plates.has(src) && !window.READY) { cream ||= Object.assign(new T.DataTexture(new Uint8Array([214, 200, 164, 255]), 1, 1), { needsUpdate: true }); const u = { value: cream }; (async () => { while (!window.READY) await new Promise(k => setTimeout(k, 250)); if (!plates.has(src)) plates.set(src, picture(src)); u.value = await plates.get(src); })().catch(e => console.warn(e)); for (const k of ['solid', 'cut']) M[k].uniforms = { ...M[k].uniforms, uPl: u }; return M; }
+    if (!plates.has(src)) plates.set(src, picture(src)); const x = await plates.get(src);
     for (const k of ['solid', 'cut']) M[k].uniforms = { ...M[k].uniforms, uPl: { value: x } }; return M;
   })());
   return mats.get(key);

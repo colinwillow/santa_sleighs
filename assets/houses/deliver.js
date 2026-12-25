@@ -10,7 +10,7 @@ import * as T from 'three';
 import { bakeShadow, U } from '../../pieces/corner/look.js';
 import { make, place } from '../kit.js';
 import { limbs } from '../home/limbs.js';
-import { soot } from '../home/soot.js';
+import { ashes } from './ash.js';
 import { addSounds, say } from '../sound.js';
 import { asleep, given, dim } from './given.js';
 import { lured } from './lured.js';
@@ -103,7 +103,7 @@ export async function deliver(S, r, cam, H, q, o = {}) {
   // ---- his sack
   // the one sack of the whole game (assets/sack): real cloth over his shoulder, it takes his right arm by itself
   const K = await sack(S, H, { fill: 1, state: q.has('chimney') ? 'back' : 'down', at: START.sack }), bag = K.D; let left = ROUND.length;
-  const ash = soot([.36, .34, .29], [.12, .115, .1]); S.scene.add(ash.mesh);
+  const ash = ashes(); S.scene.add(ash.mesh);
   const rt = new T.WebGLRenderTarget(2048, 2048, { format: T.RedFormat, depthTexture: Object.assign(new T.DepthTexture(2048, 2048, T.UnsignedIntType), { compareFunction: T.LessEqualCompare, minFilter: T.LinearFilter, magFilter: T.LinearFilter }), minFilter: T.NearestFilter, magFilter: T.NearestFilter });
   { const v = B.root.visible, old = U.uSs.value; B.root.visible = bag.root.visible = false; for (const e of list) e.gift.root.visible = false; U.rt = rt; U.uSh.value = null; S.scene.updateMatrixWorld(true); bakeShadow(r, S.scene); B.root.visible = v; bag.root.visible = true; U.uSs.value = old; }
 
@@ -124,7 +124,7 @@ export async function deliver(S, r, cam, H, q, o = {}) {
   let still = 0, again = 0; const auto = dt => { if (up.on || FL?.F.on || roofed && !moved) return; again -= dt; still = Math.hypot(P.vel.x, P.vel.z) < .5 && !pushed ? still + dt : 0; if (act || again > 0 || still < STILL || !left || K.state !== 'back' || quiet < .6 || glow >= 0) return; const u = chimney(), e = u || nearest(2.4); if (e) start(e, u ? 'drop' : 'go'); };
   // ?chimney=1: straight to the roof of the tower house, the sack on his back. He waits there until the stick has moved once
   const roofed = q.has('chimney'); let moved = false;
-  let pushed = false; const ask = M.ask; M.ask = (i, yaw) => { pushed = Math.hypot(i.x, i.y) > .3 || i.jump || i.roll || i.slide; if (pushed) moved = true; if (K.state === 'swing' && pushed && K.t < .5) { K.drop(); quiet = 0; } if (skip) { skip = false; i.jump = false; } if (fly && fly.t > .1 && (Math.hypot(i.x, i.y) > .35 || i.jump || i.roll || i.slide)) fly = null; { const push = Math.hypot(i.x, i.y) > .35 || i.jump || i.roll || i.slide; if (end === 1 && push && !held) end = 2; held = push; }
+  let pushed = false; const ask = M.ask; M.ask = (i, yaw) => { pushed = Math.hypot(i.x, i.y) > .3 || i.jump || i.roll || i.slide; if (pushed) moved = true; if (K.state === 'swing' && pushed && K.t < .5 && !FL?.F.taking) { K.drop(); quiet = 0; } if (skip) { skip = false; i.jump = false; } if (fly && fly.t > .1 && (Math.hypot(i.x, i.y) > .35 || i.jump || i.roll || i.slide)) fly = null; { const push = Math.hypot(i.x, i.y) > .35 || i.jump || i.roll || i.slide; if (end === 1 && push && !held) end = 2; held = push; }
     if (act) { const push = Math.hypot(i.x, i.y) > .35 || i.jump || i.roll || i.slide; if (push && (act.s === 'go' || act.s === 'away' || act.s === 'look' || (act.s === 'put' && act.t < .5) || (act.s === 'drop' && act.t < .5))) cancel(); else if (push && act.s === 'knock' && act.t > .8) act = null; }
     if (!act) return ask(i, yaw); i.jump = i.slide = false; i.roll = null; steer.set(0, 0, 0); const e = act.e;
     // go: first to the foot of the steps, then up to the mat
@@ -176,7 +176,7 @@ export async function deliver(S, r, cam, H, q, o = {}) {
   function houses(dt) { let up = 0; fell = S.down ? 0 : fell + dt;
     // only one house is there in full: the closest, and one behind the view counts as further away (the others only right in front of it)
     cam.getWorldDirection(b); let first = null, best = 1e9; for (const e of list) { a.copy(e.A.root.position).sub(cam.position).setY(0); const d = a.length() + (a.dot(b) < 0 ? 4 : 0) - (e.near ? 1 : 0); if (d < best) { best = d; first = e; } }
-    for (const e of list) { const was = e.t; e.t += dt; e.at = x => was <= x && e.t > x;
+    for (const e of list) { const was = e.t; e.t += dt; if (e.state === 'asleep' || e.state === 'awake') e.mat.root.visible = cam.position.distanceTo(e.matAt) < 7; e.at = x => was <= x && e.t > x;
       if (e.state === 'there' && (!act || act.e !== e)) { e.state = 'knocked'; e.t = 0; e.how = 'door'; }
       // it waits until he is off the mat, but not for ever
       if (e.state === 'knocked' && ((e.t > .55 && P.pos.distanceTo(e.stand) > .95) || e.t > 4)) { e.state = 'takes'; e.t = 0; e.at = () => false; e.first = 1; }
@@ -238,5 +238,5 @@ export async function deliver(S, r, cam, H, q, o = {}) {
   if (roofed) { const l = up.land, t = eL.top; P.pos.copy(l); P.y = l.y; P.vel.set(0, 0, 0); P.grounded = true; P.yaw = Math.atan2(t.x - l.x, t.z - l.z); H.C.face(Math.atan2(l.x - t.x, l.z - t.z) + ROOFVIEW); H.C.snap(P); FL.F.load(); }
   return window.DELIVER = { wait: WAIT, night, list, lit, on: f => told.push(f), start, street, sack: K, get laden() { return laden() && !high(); }, down() { letgo(); }, get torch() { return lamp.visible ? who : null; }, get left() { return left; }, get act() { return act?.s; }, home: f => homes.push(f), begin, flue: FL.F, start0: START, climb: up, get busy() { return !free() || up.on || end === 1 || end === 2; }, get glow() { return glow; },
     // after his pose, and after what he has in his hands
-    step(dt) { T0 += dt; if (FL.F.in) { K.free(FL.F.on); if (!FL.F.on) K.fill += (THIN + (1 - THIN) * left / ROUND.length - K.fill) * (1 - Math.exp(-4 * dt)); if (eL.gift.root.visible) eL.gift.step(dt, T0); FL.F.step(dt, T0); ash.step(dt); return; } if (up.on || high() || list.every(e => e === eL || e.state !== 'asleep')) FL.F.load(); sleighs(); up.step(dt, T0); up.A.root.visible = Math.hypot(cam.position.x - up.foot.x, cam.position.z - up.foot.z) < 30; { const y = P.y + 1.1; CLEAR.value.set(P.pos.x, y, P.pos.z, 1).applyMatrix4(cam.matrixWorldInverse); CLEAR.value.w = 1; } chimneys(); if (night) night.step(dt); auto(dt); hands(dt); houses(dt); load(dt); view(dt); swing(dt); torch(dt); finale(dt); FL.F.step(dt, T0); ash.step(dt); } };
+    step(dt) { T0 += dt; if (FL.F.in) { K.free(FL.F.on); if (!FL.F.on) K.fill += (THIN + (1 - THIN) * left / ROUND.length - K.fill) * (1 - Math.exp(-4 * dt)); if (eL.gift.root.visible) eL.gift.step(dt, T0); FL.F.step(dt, T0); ash.step(dt); return; } if (up.on || high() || list.every(e => e === eL || e.state !== 'asleep')) FL.F.load(); sleighs(); up.step(dt, T0); up.A.root.visible = Math.hypot(cam.position.x - up.foot.x, cam.position.z - up.foot.z) < 20; { const y = P.y + 1.1; CLEAR.value.set(P.pos.x, y, P.pos.z, 1).applyMatrix4(cam.matrixWorldInverse); CLEAR.value.w = 1; } chimneys(); if (night) night.step(dt); auto(dt); hands(dt); houses(dt); load(dt); view(dt); swing(dt); torch(dt); finale(dt); FL.F.step(dt, T0); ash.step(dt); } };
 }
