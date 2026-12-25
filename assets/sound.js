@@ -17,6 +17,8 @@ if (typeof window !== 'undefined') { addEventListener('pointerup', open, true); 
 export function addSounds(name, t) { if (!t || addSounds[name]) return; addSounds[name] = true; for (const k in t.one || {}) one[k] = [].concat(t.one[k]); Object.assign(loops, t.loop); fetchAll(); }
 const far = (o, reach = 4.5) => { if (!EAR.at) return 1; const d = o.getWorldPosition(v).distanceTo(EAR.at); return d > Math.max(30, reach * 3) ? 0 : 1 / (1 + (Math.max(0, d - 3) / reach) ** 2); };
 export const heard = [];
+// for a piece of music that needs its own hand on the clock (assets/monsters/carolfight.js): the running sound, or null. far(object3D, reach) = how loud it is from here
+export const studio = () => ac && ac.state === 'running' && EAR.on ? { ac, out, far, url } : null;
 // o: { reach: metres at which it is half as loud (4.5), pan: -1 left .. 1 right }, for what must be heard from the other end of the street
 export function say(root, k, vol = 1, rate = 1, o = null) {
   if (EAR.only && !EAR.only.has(k)) return;

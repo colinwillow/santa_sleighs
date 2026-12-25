@@ -4,6 +4,7 @@ import { toy } from './toy.js';
 import { snowman } from './snowman.js';
 import { hollow } from './hollow.js';
 import { caroler } from './carolers.js';
+import { door } from './caroldoor.js';
 import { tree } from './tree.js';
 import { snake } from './snake.js';
 import { nutcracker } from './nutcracker.js';
@@ -31,9 +32,13 @@ export default {
     { id: 'snowman', name: 'Snowman', tags, size: [4, 6.2, 3], build: snowman({ seed: 1 }) },
     { id: 'hollow', name: 'The snowman that isn\'t one', tags, size: [4, 5.1, 3.4], build: hollow({ seed: 1 }) },
     { id: 'hollow_far', name: 'The snowman that isn\'t one, from far away', tags: [...tags, 'far'], size: [4, 5.1, 3.4], build: hollow({ seed: 1, far: 1 }) },
-    { id: 'carol_tall', name: 'Caroler, tall: coat stand and record player', tags, size: [2.4, 4.7, 1.6], build: caroler({ who: 'tall', seed: 1 }) },
-    { id: 'carol_wireless', name: 'Caroler, wireless on a camera stand', tags, size: [2.2, 3.1, 1.4], build: caroler({ who: 'wireless', seed: 2 }) },
-    { id: 'carol_little', name: 'Caroler, little: tin funnel on a music stand', tags, size: [1.5, 2.2, 1.2], build: caroler({ who: 'little', seed: 3 }) },
+    { id: 'caroltall', name: 'Caroler, tall: coat stand and record player', tags, size: [2.4, 4.7, 1.6], build: caroler({ who: 'tall', seed: 1 }) },
+    { id: 'carolwireless', name: 'Caroler, wireless on a camera stand', tags, size: [2.2, 3.1, 1.4], build: caroler({ who: 'wireless', seed: 2 }) },
+    { id: 'carollittle', name: 'Caroler, little: tin funnel on a music stand', tags, size: [1.5, 2.2, 1.2], build: caroler({ who: 'little', seed: 3 }) },
+    { id: 'caroltall_far', name: 'Caroler, tall, from far away', tags: [...tags, 'far'], size: [2.4, 4.7, 1.6], build: caroler({ who: 'tall', seed: 1, far: 1 }) },
+    { id: 'carolwireless_far', name: 'Caroler, wireless, from far away', tags: [...tags, 'far'], size: [2.2, 3.1, 1.4], build: caroler({ who: 'wireless', seed: 2, far: 1 }) },
+    { id: 'carollittle_far', name: 'Caroler, little, from far away', tags: [...tags, 'far'], size: [1.5, 2.2, 1.2], build: caroler({ who: 'little', seed: 3, far: 1 }) },
+    { id: 'caroldoor', name: 'Door that opens a little, an arm with a plate of cookies', tags: ['house'], size: [1.4, 2.3, 2.4], build: door },
     { id: 'snowman_green', name: 'Snowman, smaller, green', tags, size: [3, 4.6, 2.2], build: snowman({ seed: 6, scarf: 0x5d7a4e, size: .74, lite: 1 }) },
     { id: 'snowman_far', name: 'Snowman, from far away', tags: [...tags, 'far'], size: [4, 6.2, 3], build: snowman({ seed: 1, far: 1 }) },
     { id: 'tree', name: 'Christmas tree', tags, size: [2.8, 4, 2.8], build: tree({ lights: 1, seed: 1 }) },
