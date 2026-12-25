@@ -74,3 +74,6 @@ Colin, Dec 25: "big Santa gloves where he basically just does big punches and me
 - For the moves: `ARM.id === 'gloves'`; `ARM.gloves.cock(0..1, side)`, `ARM.gloves.punch(side)`, `ARM.gloves.reset(side)`, side = 'Right', 'Left' or nothing for both. Whoever calls them has the engines to himself for .7 s.
 - The slingshot: the ball lies between thumb and palm of the left glove (spot 'ball').
 - Row in ?lot=1, god mode's backpack, ?arm=gloves. Sounds: Cyanide's blast higher, ca_hiss, ms_clack, hm_tick. Sheet: `gloves.jpg`.
+
+## The bow of a throw (`milk.js` BOW, MILK.air)
+Colin, Dec 25: "it should come up out of, like you go up a little bit, the little indicator". A stub of at most 2.1 m: starts in his belly, straight up, then over into the true flight; nothing at both ends, thickest in the middle. Every throw stays in the air at least `MILK.air` (.62 s and .02 s a metre), so a short one goes up as well. The ring shows where it lands. Sheet: `throw_arc.jpg`.

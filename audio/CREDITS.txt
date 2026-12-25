@@ -271,3 +271,6 @@ THE ORNAMENT BOMB AND THE MILK (audio/ob_*, built by tools/sfx_bomb.py) -- recor
 
 THE ALARM CLOCK CANNON -- no new files: ob_bang_1..2, sa_thump, st_bell, ms_clack (all listed above)
 THE SEWING MACHINE -- no new files: pistol_shot_1..4, ms_clack (all listed above)
+
+SANTA'S VOICE (sv1_*, sv2_*.mp3): generated with ElevenLabs (eleven_v3) on Colin's account, his own designed voices santa_washed_up_01 (sv1) and santa_washed_up_02 (sv2); used by pieces/corner/santa/voice.js
+sv3_*.mp3: ElevenLabs Speech to Speech (eleven_multilingual_sts_v2), the sv2 takes performed in the voice santa_washed_up_01
