@@ -1,10 +1,10 @@
-// THE HAND BUTTON (Colin's play test, docs/PLAY.md): one glass button at the right thumb, there only while something can be used. Press and hold, the ring fills, then it happens. Nothing starts by itself any more. Keyboard: hold E.
+// THE HAND BUTTON (Colin's play test, docs/PLAY.md): one glass button at the right thumb, there only while something can be used. A TAP does it (Colin, Dec 25: "you just tap the button that pops up, you don't press and hold it"); holding works too, and for cranks holding goes on turning. Nothing starts by itself. Keyboard: E.
 //   import { use } from '../use.js';
 //   const u = use({ at, r: 1.3, icon: 'door', hold: .35, edge: A.parts.door, when: () => shut, go: H => A.act('open') });     u.off() = gone for good
 //     at     where it is in the world: a Vector3, [x, y, z], an Object3D, or a function that gives one of these (null = not now)
 //     r      how near he has to be, on the ground (1.3 m); up: how far above or below him it may be (1.6 m)
 //     icon   a shape from ICON (assets/glass.js and below): hand door chimney enter leave sleigh turn cookie talk read wear sit gift milk kick; a function may choose
-//     hold   seconds until it happens (.35, as in Cyanide)
+//     hold   seconds until it happens (.35) when it is held instead of tapped
 //     when   may it be used now? Say no while it is busy; the button goes away
 //     edge   what gets the fine light edge: an Object3D, a part, or a list of them (a function may choose). Only small things and the piece one really takes hold of, not a whole house
 //     go     what happens, once per press
@@ -14,10 +14,10 @@
 //     of     the asset (kit.js) it belongs to: while that is hidden or gone from the scene, so is the button; when the town throws the asset away (its geometry is disposed), it goes too. r may be a function too
 //     lead   metres it is treated as nearer than it is: what he came for goes first
 //     back   true = also when it is behind him
-// The nearest one in front of him counts, and it stays the one until another is clearly nearer (numbers: Cyanide's 15z_onebutton.js). A short tap goes on to the next one in reach. A thumb that slides off the button becomes the right stick, so it never takes the stick away.
+// The nearest one in front of him counts, and it stays the one until another is clearly nearer (numbers: Cyanide's 15z_onebutton.js). A thumb that slides off the button becomes the right stick, so it never takes the stick away.
 import * as T from 'three';
 import { glass, thumb, ICON } from './glass.js';
-export const USE = { hold: .35, r: 1.3, up: 1.6, keep: .4, lose: .16, tap: 220, arm: .18, slide: 16, size: 54, edge: 2.2 };
+export const USE = { hold: .35, r: 1.3, up: 1.6, keep: .4, lose: .16, step: .12, crank: .6, arm: .12, slide: 16, size: 54, edge: 2.2 };
 const f = d => `<path fill="#fff" fill-rule="evenodd" d="${d}"/>`, s = (d, w = 2.6) => `<path fill="none" stroke="#fff" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" d="${d}"/>`;
 const NEW = {
   // a mitten
@@ -46,7 +46,7 @@ const NEW = {
 };
 for (const k in NEW) ICON[k] ||= NEW[k];
 
-const all = new Set(), w = new T.Vector3(); let B = null, cur = null, lost = 0, since = 0, finger = null, key = false, held = 0, spent = false, running = false, H = null, last = '';
+const all = new Set(), w = new T.Vector3(); let B = null, cur = null, lost = 0, since = 0, finger = null, key = false, held = 0, spent = false, running = false, tapped = null, H = null, last = '';
 export const uses = { all, get now() { return cur; }, get held() { return held; } };
 export function use(o) { const E = { hold: USE.hold, r: USE.r, up: USE.up, icon: 'hand', ...o, off() { all.delete(E); if (cur === E) drop(); } }; all.add(E); start(); return E; }
 
@@ -58,21 +58,19 @@ const where = E => { let q = E.at; if (typeof q === 'function') q = q(H); if (!q
 const there = A => { let o = A.root; for (; o; o = o.parent) { if (!o.visible) return false; if (o.isScene) return true; } return false; };
 function far(E) { const P = H.P; if (E.of) { if (!there(E.of)) return null; if (!E.tied) { E.tied = true; let g = null; E.of.root.traverse(m => { if (!g && m.isMesh && !m.userData.edge) g = m.geometry; }); g?.addEventListener('dispose', E.off); } } const reach = typeof E.r === 'function' ? E.r(H) : E.r; if (!E.seated && (P.still || P.grounded === false)) return null; if (E.when && !E.when(H)) return null; const q = where(E); if (!q || Math.abs(q.y - P.pos.y) > E.up && Math.abs(q.y - P.pos.y - 1) > E.up) return null;
   const dx = q.x - P.pos.x, dz = q.z - P.pos.z, d = Math.hypot(dx, dz), front = d > .3 && !E.back && !E.seated ? (dx * Math.sin(P.yaw) + dz * Math.cos(P.yaw)) / d : 1; if (d > reach + (E === cur ? .15 : 0)) return null; if (front < (E === cur ? -.5 : -.2) && d > .45) return null; return d + .5 * (1 - front) - (E.lead || 0); }
-let chosen = null; // by a short tap: it stays the one for as long as it is in reach
-function pick() { if (chosen) { if (far(chosen) !== null) return chosen; chosen = null; } let b = null, bd = 1e9, cd = null; for (const E of all) { const d = far(E); if (d === null) continue; if (E === cur) cd = d; if (d < bd) { bd = d; b = E; } } return cd !== null && (held > 0 || cd - USE.keep <= bd) ? cur : b; }
+function pick() { let b = null, bd = 1e9, cd = null; for (const E of all) { const d = far(E); if (d === null) continue; if (E === cur) cd = d; if (d < bd) { bd = d; b = E; } } return cd !== null && (held > 0 || cd - USE.keep <= bd || tapped?.E === cur) ? cur : b; }
 
 function tick(dt, locked) { if (!B) button(); if (locked) { if (cur) drop(); return; }
   const n = pick(); if (n !== cur) { if (!n && lost < USE.lose && !spent) lost += dt; else { let_go(); cur = n; since = 0; lost = 0; spent = !!(finger || key); show(); } } else { lost = 0; since += dt; }
-  const down = !!cur && n === cur && (finger !== null || key) && !spent && since > USE.arm; if (down) held += dt; else if (held) let_go();
-  const k = cur ? Math.min(1, held / Math.max(.01, cur.hold)) : 0; B.arc(down && k ? k : null, true); B.big(down ? 1.34 : 1); edgeStep(dt, k);
+  if (tapped && tapped.E !== cur) tapped = null; /* tapped: he takes the step to it, then it happens */ const down = !!cur && n === cur && (finger !== null || key || tapped) && !spent && since > USE.arm; need = !cur ? 1 : tapped ? Math.min(cur.hold, cur.stand ? USE.step : 0) : cur.hold; if (down) held += dt; else if (held) let_go();
+  const k = down || held ? Math.min(1, held / Math.max(.01, need)) : 0; B.arc(down && k && !tapped ? k : null, true); B.big(down ? 1.34 : 1); edgeStep(dt, k);
   if (down && cur.stand) step(dt);
-  if (down && k >= 1) { const E = cur; if (E.run) { if (!running) { running = true; B.pop(1.12); } E.run(dt, H); } else { spent = true; held = 0; B.pop(1.3); E.go?.(H, E); } }
+  if (down && k >= 1) { const E = cur; if (E.run) { if (!running) { running = true; B.pop(1.12); } E.run(dt, H); if (tapped && (tapped.t -= dt) <= 0) { tapped = null; let_go(); } } else { spent = !!(finger || key); tapped = null; held = 0; B.pop(1.3); E.go?.(H, E); } }
   if (cur) { const i = typeof cur.icon === 'function' ? cur.icon(H) : cur.icon; if (i !== last) B.icon(last = i); } }
-function step(dt) { let q = cur.stand; if (typeof q === 'function') q = q(H); if (!q) return; const P = H.P, u = Math.min(1, dt / Math.max(dt, cur.hold - held + dt)), turn = Math.atan2(Math.sin(q[2] - P.yaw), Math.cos(q[2] - P.yaw)); P.pos.x += (q[0] - P.pos.x) * u; P.pos.z += (q[1] - P.pos.z) * u; if (q[2] !== undefined) P.yaw += turn * u; }
-// a short tap: the next one that is in reach, from near to far
-function other() { const L = [...all].map(E => [far(E), E]).filter(q => q[0] !== null).sort((a, b) => a[0] - b[0]).map(q => q[1]); if (L.length < 2) { B.pop(.9); return; } let_go(); chosen = cur = L[(L.indexOf(cur) + 1) % L.length]; since = USE.arm; lost = 0; show(); B.pop(1.12); }
+function step(dt) { let q = cur.stand; if (typeof q === 'function') q = q(H); if (!q) return; const P = H.P, u = Math.min(1, dt / Math.max(dt, need - held + dt)), turn = Math.atan2(Math.sin(q[2] - P.yaw), Math.cos(q[2] - P.yaw)); P.pos.x += (q[0] - P.pos.x) * u; P.pos.z += (q[1] - P.pos.z) * u; if (q[2] !== undefined) P.yaw += turn * u; }
+let need = 1; const tap = () => { tapped = { E: cur, t: USE.crank }; since = Math.max(since, USE.arm + .01); held = 0; };
 function let_go() { if (running && cur) cur.end?.(H); running = false; held = 0; }
-function drop() { let_go(); cur = null; since = lost = 0; show(); }
+function drop() { let_go(); tapped = null; cur = null; since = lost = 0; show(); }
 function show() { B?.show(!!cur); edge(cur); }
 
 function button() { B = glass({ size: USE.size, icon: 'hand', label: 'use' }); last = 'hand'; const el = B.el, touch = USE.size + 10; el.id = 'use'; Object.assign(el.style, { width: touch + 'px', height: touch + 'px', zIndex: 6 }); B.show(false);
@@ -82,8 +80,8 @@ function button() { B = glass({ size: USE.size, icon: 'hand', label: 'use' }); l
   // slides off before anything has happened: it was meant for the stick, so the stick gets this finger, from where it began
   el.addEventListener('pointermove', e => { const g = finger; if (!g || g.id !== e.pointerId || running || spent || g.type === 'mouse' || Math.hypot(e.clientX - g.x, e.clientY - g.y) < USE.slide) return; finger = null; held = 0; const c = window.CORNER.r.domElement; try { el.releasePointerCapture(g.id); } catch (x) {}
     c.dispatchEvent(new PointerEvent('pointerdown', { pointerId: g.id, clientX: g.x, clientY: g.y, isPrimary: g.first, pointerType: g.type, bubbles: true, cancelable: true })); });
-  const up = e => { if (finger?.id === e.pointerId) { const quick = e.type === 'pointerup' && !spent && !running && cur && performance.now() - finger.t < USE.tap; finger = null; held = 0; if (quick) other(); spent = false; } }; for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(n, up); addEventListener('pointerup', up);
-  addEventListener('keydown', e => { if (e.code !== 'KeyE' || !cur) return; e.stopImmediatePropagation(); if (!e.repeat) { key = performance.now(); spent = false; } }, true); addEventListener('keyup', e => { if (e.code === 'KeyE') { const quick = key && !spent && !running && cur && performance.now() - key < USE.tap; key = false; spent = false; if (quick) { held = 0; other(); } } }); addEventListener('blur', () => { finger = null; key = spent = false; }); }
+  const up = e => { if (finger?.id === e.pointerId) { const did = e.type === 'pointerup' && !spent && !running && cur; finger = null; if (did) tap(); spent = false; } }; for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(n, up); addEventListener('pointerup', up);
+  addEventListener('keydown', e => { if (e.code !== 'KeyE' || !cur) return; e.stopImmediatePropagation(); if (!e.repeat) { key = performance.now(); spent = false; } }, true); addEventListener('keyup', e => { if (e.code === 'KeyE') { const did = key && !spent && !running && cur; key = false; spent = false; if (did) tap(); } }); addEventListener('blur', () => { finger = null; key = spent = false; }); }
 
 // THE LIGHT EDGE: a shell round the thing, pushed out by the same few pixels at every distance, only its far side is drawn. It hangs on the parts themselves, so it moves with them. Made once per thing, no cost while nothing is near
 const EM = new T.ShaderMaterial({ side: T.BackSide, uniforms: { w: { value: new T.Vector2() } }, vertexShader: 'uniform vec2 w; void main(){ vec4 q=modelViewMatrix*vec4(position,1.); vec3 n=normalMatrix*normal; gl_Position=projectionMatrix*q; gl_Position.xy+=normalize(n.xy+1e-5)*w*gl_Position.w; }', fragmentShader: 'void main(){ gl_FragColor=vec4(1.,.965,.86,1.); }' });
