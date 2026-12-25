@@ -1,11 +1,12 @@
 // Small things to pick up, wear, shake and read. Texts: texts.js, printed into plates.webp by pages.mjs. How to write one: docs/areas/assets.md
 import { newspaper, letter, matchbook, cassette } from './paper.js'; import { globe, mouse, keys, photo } from './toys.js'; import { sweater, scarf, mitten, hat } from './wear.js'; import { antlers, crown, tin, bottles, cookie } from './kitchen.js';
-import { list, calendar, drawing, walkie } from './more.js'; import { keysLight, mouseLight, globeLight } from './light.js'; import { worn } from '../weapons/worn.js';
+import { list, calendar, drawing, walkie } from './more.js'; import { keysLight, mouseLight, globeLight } from './light.js'; import { cat } from './cat.js'; import { worn } from '../weapons/worn.js';
 const old = { low: .12, big: .3, chips: 14, dark: .88, dirt: .25, mats: /./, soot: 0 };
 import { lit } from '../weapons/lit.js';
 export default {
   title: 'Finds', plates: 'plates.webp',
   items: [
+    { id: 'cat', name: 'Alley cat', tags: ['animal'], size: [.2, .5, .62], build: cat },
     { id: 'newspaper', name: 'Crumpled newspaper', tags: ['read'], size: [.46, .08, .38], read: [.46, .644], build: newspaper },
     { id: 'letter', name: 'Wet letter to Santa', tags: ['read'], size: [.3, .03, .2], read: [.24, .33], build: letter },
     { id: 'matchbook', name: 'Matchbook', tags: ['read', 'opens'], size: [.12, .03, .12], read: [.092, .092], build: matchbook },
