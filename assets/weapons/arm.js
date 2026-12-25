@@ -47,7 +47,7 @@ export async function arm(S, r, cam, H, q) {
   let want = false, key = false, mouse = false, out = 0, arm0 = null, yaw = P.yaw, pitch = 0, beside = 0, tip = 0, aim = 0, idle = 9, wait = 0, spun = 0, back = false, t = 0, spinning = false, star = null, side = 0, reloaded = true, seen = 0;
   // --- thumbs
   // down a chimney or in somebody's living room his hands are his own
-  const home = () => window.IN && (window.IN.state === 'in' || window.IN.play), fire = () => (want || key || mouse) && !home() && !CK.on;
+  const home = () => S.calm || window.IN && (window.IN.state === 'in' || window.IN.play), fire = () => (want || key || mouse) && !home() && !CK.on;
   { const read = I.read; I.read = dt => { acting(dt); const R = I.R, p0 = I.pitch; read(dt); const up = -R.y; if (R.id === null) { out = 0; want = false; arm0 = null; } else { if (up > AIM.at) out += dt; else if (!want) out = 0; if (!want && out > AIM.wait) { want = true; arm0 = R.oy + R.y * 65; }
         // on its way up, and as long as he fires, the thumb tips the aim, not the view
         if (want || up > .25) { I.pitch = p0; R.tilted = 0; } if (want) { R.pend = null; const go = (arm0 - (R.oy + R.y * 65)) / 65, a = Math.max(0, Math.abs(go) - AIM.det) / AIM.span; tip = Math.sign(go) * Math.min(1, a) * (go > 0 ? AIM.up : -AIM.down); } }
