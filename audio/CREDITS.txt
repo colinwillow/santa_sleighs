@@ -268,3 +268,5 @@ THE ORNAMENT BOMB AND THE MILK (audio/ob_*, built by tools/sfx_bomb.py) -- recor
 - ob_bang_1..2 (the blast), ob_sky_1..3 (a rocket opens), ob_crackle_1: "25 CC0 bang / firework SFX" by rubberduck (CC0): https://opengameart.org/content/25-cc0-bang-firework-sfx ; the roll under the blast is Cyanide's xboom_2, xboom_3 (listed above)
 - ob_milk_1..2 (a bottle bursts): "40 CC0 water / splash / slime SFX" by rubberduck (CC0): https://opengameart.org/content/40-cc0-water-splash-slime-sfx ; "Water splash and sand footsteps" by Peludo (CC0): https://opengameart.org/content/water-splash-and-sand-footsteps
 - the three blinks and the ball on the road: imp_glass_hit_01, imp_glass_hit_02 (listed above)
+
+THE ALARM CLOCK CANNON -- no new files: ob_bang_1..2, sa_thump, st_bell, ms_clack (all listed above)

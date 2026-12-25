@@ -4,7 +4,7 @@
 // In a town the arms belong to pieces/corner/place/play.js, in the opening they come with its fight: before that there is no backpack.
 // GOD.on, GOD.set(on), GOD.watch(f): f(on) now and at every change
 import { glass, inner } from './glass.js';
-import { PACK, THROWN } from './weapons/list.js';
+import { GUNS, PACK, THROWN } from './weapons/list.js';
 const KEY = 'santa.god', all = []; let on = false; try { on = localStorage.getItem(KEY) === '1'; } catch (e) {} { const v = new URLSearchParams(location.search).get('god'); if (v !== null) on = v !== '0'; }
 export const GOD = { get on() { return on; }, set(v) { on = !!v; try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {} for (const f of all) f(on); }, watch(f) { all.push(f); f(on); } };
 const HOLD = 220;
@@ -29,7 +29,8 @@ export function god(S, H, sheet, arm) {
   async function take(k) { want = k; if (THROWN[k] || busy) return; busy = true; try { while (want && !THROWN[want]) { const w = want; if (arm.get()?.CA?.lies.some(l => l.k === w)) break; if (window.PLACE?.GO && !PLACE.GO.armed) await arm.make(w); else if (arm.get()) await arm.get().ready(w); else await arm.make(w); if (w === want) break; } } catch (e) { want = null; console.warn(e); } busy = false; }
   const step = H.step; H.step = function (...a) { const r = step.apply(this, a), A = arm.get(), M = window.MILK;
     if (want && THROWN[want]) { if (!M) want = null; else if (M.choose(want)) { if (A) A.bare = true; want = null; } }
-    else if (want && !busy && A) { if (A.id === want && !A.bare) want = null; else { const L = A.CA?.lies.find(l => l.k === want); L ? A.CA.take(L) : A.next(want); } }
+    else if (want && !busy && A && GUNS[want].fist && A.pair.r) { const L = A.CA?.lies.find(l => l.k === want), Q = A.pair; if (!L && A.id !== Q.r && (Q.r === want || Q.l === want)) { A.next(Q.r); if (A.id === Q.r) want = null; } else if (L ? A.CA.take(L) : A.wear(want)) want = null; }
+    else if (want && !busy && A) { if (A.id === want && !A.bare) want = null; else { const L = A.CA?.lies.find(l => l.k === want); L ? A.CA.take(L) : A.next(want); if (A.id === want && !A.bare) want = null; } }
     if (busy) { turn += .02; but.arc(.12 + turn % .86, true); } else if (turn) { turn = 0; but.arc(null); }
     const v = on && (M ? !M.info().away : !!A) && (!!A || arm.may()); if (v !== shown) { shown = v; but.show(v); } return r; };
   GOD.watch(v => { if (!v && window.MILK?.gold > 1000) MILK.choose('milk'); }); but.show(false);
