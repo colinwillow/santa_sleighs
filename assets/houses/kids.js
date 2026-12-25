@@ -4,7 +4,7 @@
 const INK = 0x33211a, WHITE = 0xfbf1d2, TOOTH = 0xfff6dc;
 export const KIDS = {
   narrow: { skin: 0xdda27a, warm: 0xf2c394, cheek: 0xd9785a, hair: 0x8c4a28, iris: 0x4e7f78, hat: 0x2f6a62, knit: 0x9c4a2c },
-  trailer: { skin: 0xd79a70, warm: 0xf0bd8a, cheek: 0xd2704f, hair: 0xd9ac5c, iris: 0x5a7d4c, messy: 1, gap: 1, knit: 0x4d7470 },
+  trailer: { lamp: 1 },
   bungalow: { skin: 0xa8704c, warm: 0xcf9564, cheek: 0xb4583c, hair: 0x33221b, iris: 0x5d3a22, buns: 1, glass: 0xc04a35, knit: 0xc99a3c },
   lights: { skin: 0xe0aa84, warm: 0xf6caa0, cheek: 0xdd7e62, hair: 0xb8542c, iris: 0x4f7390, messy: 2, freckles: 1, gap: 1, glass: 0x2f6a62, knit: 0x7c3b34 },
   tower: { skin: 0xc98f66, warm: 0xe9b683, cheek: 0xc7694b, hair: 0x4a2c1c, iris: 0x6a4526, hat: 0xb4402f, gap: 1, knit: 0x54736c } };
@@ -15,6 +15,9 @@ export function kid(M, k, who, arm, tongue) {
   const q = KIDS[AT[who] || Object.keys(KIDS)[who % 5]], o = c => ({ c, e: 1, ink: 0 }); let z = -.006;
   const pts = l => { z += .0009; return l.map(([x, y]) => [x * k, y * k, z]); }, sh = (l, c) => fill(l, c), oval = (x, y, u, v, c, n = 14, r = 0) => sh(Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, X = Math.cos(a) * u, Y = Math.sin(a) * v; return [x + X * Math.cos(r) - Y * Math.sin(r), y + X * Math.sin(r) + Y * Math.cos(r)]; }), c), rim = (x, y, u, v, c, n, r) => { oval(x, y, u + .06, v + .06, INK, n, r); oval(x, y, u, v, c, n, r); }, line = (l, w, c = INK) => M.path(pts(l), k * w, c, 0), both = f => { f(-1); f(1); };
   const flip = (e, l) => e < 0 ? l.map(([x, y]) => [-x, y]).reverse() : l;
+  // in the trailer nobody is at home: the desk lamp from the kitchen looks out, and waves with the butter knife (kitchenroom.js)
+  if (q.lamp) { const G = 0x4f8478, D = 0x2f5a50, B = 0xc09240; for (const x of [-.12, .12]) line([[x - .62, -.6], [x - .30, .55]], .13, INK), line([[x - .62, -.6], [x - .30, .55]], .07, G); rim(-.34, .56, .17, .17, B, 12); rim(0, 1.16, .98, .98, G, 26); oval(0, 1.16, .80, .80, D, 24); oval(0, 1.13, .72, .72, 0xe9c97e, 24); oval(.02, 1.08, .44, .44, 0xffe7a6, 18); oval(.02, 1.08, .30, .30, 0xfffbe4, 14); sh(Array.from({ length: 13 }, (_, i) => { const a = Math.PI * (.12 + .76 * i / 12); return [Math.cos(a) * .98, 1.16 + Math.sin(a) * .98]; }), D); line([[-.91, 1.52], [.91, 1.52]], .06, INK);
+    if (arm) { const main = M; M = arm; z = .004; sh([[-.13, -.35], [.13, -.35], [.16, .42], [-.16, .42]], INK); sh([[-.07, -.29], [.07, -.29], [.10, .38], [-.10, .38]], 0x7d5533); sh([[-.17, .40], [.17, .40], [.21, 1.25], [.08, 1.48], [-.17, 1.40]], INK); sh([[-.11, .46], [.11, .46], [.15, 1.23], [.05, 1.40], [-.11, 1.33]], 0xdfe2d0); oval(.05, 1.16, .20, .15, 0xf3cf4e, 10); M = main; } return; }
   // hair behind the head
   if (q.buns) both(e => rim(e * .98, 1.95, .36, .36, q.hair, 12));
   // shoulders, ears low on the head, one round head that is wider at the cheeks than on top

@@ -22,6 +22,7 @@ import { yard, PIECES } from './yards.js';
 import { chair, cups, pathbulbs, ladder, bulbbox, sign, postbox, field, prints, slush } from './small.js';
 import { walkers, hopeful, vain, shy } from './residents.js';
 import { snowmaker } from './snowmaker.js';
+import { float, ribbon, floatFar } from './float.js';
 import { washing, swings, pool, oldTree, trampoline } from './play.js';
 const it = (id, name, tags, build, opt = {}) => ({ id, name, tags: ['yard', ...tags], build: (P, o) => build(P, { ...opt, ...o }) });
 const items = [
@@ -154,6 +155,9 @@ const items = [
     it('yard_bungalow', 'Yard: the lost competition', ['scene', 'opens'], yard('yard_bungalow')),
     it('yard_empty', 'Yard: nobody home', ['scene'], yard('yard_empty')),
     it('snowman_machine', 'Snowman machine, home-made, with a crank', ['park', 'reacts', 'takes a hand'], snowmaker),
+    it('parade_float', 'Parade float that never got going', ['street', 'reacts', 'takes a hand'], float),
+    it('parade_far', 'Parade float, far away', ['far'], floatFar, { far: 1 }),
+    it('finish_ribbon', 'Last year\'s finishing ribbon (five metres before the float)', ['street', 'reacts'], ribbon),
     it('trampoline', 'Trampoline', ['moves', 'throws'], trampoline),
 ];
 for (const [id, from, opt] of PIECES) { const b = items.find(i => i.id === from); items.push({ id, name: `${b.name} (${id.split('_').pop()})`, tags: [...b.tags, 'part of a yard'], build: (P, o) => b.build(P, { ...opt, ...o }) }); }
