@@ -1,4 +1,4 @@
-{ "name": "The little park", "ground": "empty", "things": [
+{ "name": "The little park", "ground": "bare", "things": [
   ["yard/pond_long",-0.55,-8.7,270,100,0.02],
   ["yard/bandstand",-0.5,-18,0,100,0.12],
   ["yard/lawn",-0.55,-17.6,0,100],

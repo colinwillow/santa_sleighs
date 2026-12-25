@@ -1,5 +1,6 @@
 // The look: flat cel tones with hard torn edges, teal shadow, thin ink, teal rim light, paper grain. No post effects: everything happens where the surface is drawn.
 import * as T from 'three';
+import { LOOK } from './strips.js';
 const S = (c) => '#version 300 es\n' + c;
 export const LAMP = new T.Vector3(.8, 10.5, -9);
 export const U = {
@@ -86,12 +87,15 @@ export function materials() {
   const mk = (v, f, x = {}) => new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: U, vertexShader: v.replace('precision highp float;', ''), fragmentShader: f, ...x });
   return { solid: mk(VS, FS(false), { side: T.DoubleSide }), cut: mk(VS, FS(true), { side: T.DoubleSide }), hull: mk(HV, HF, { side: T.BackSide }), line: mk(LV, LF, { side: T.DoubleSide }), road: mk(RV, RF), sky: mk(SV, SF, { side: T.BackSide, depthWrite: false }) };
 }
-const img = u => new Promise((k, x) => { const i = new Image(); i.onload = () => k(i); i.onerror = x; i.src = new URL('./art/' + u, import.meta.url).href; });
+const img = u => new Promise((k, x) => { const i = new Image(); i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => k(i)); i.onerror = x; i.src = new URL('./art/' + u, import.meta.url).href; });
 export async function textures(r) {
-  const [t, p, n] = await Promise.all(['tiles.webp', 'plates.webp', 'noise.png'].map(img)), N = 512, L = 9, cv = document.createElement('canvas'); cv.width = N; cv.height = N * L; const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(t, 0, 0);
-  const a = new T.DataArrayTexture(new Uint8Array(cx.getImageData(0, 0, N, N * L).data.buffer), N, N, L); a.wrapS = a.wrapT = T.RepeatWrapping; a.minFilter = T.LinearMipmapLinearFilter; a.magFilter = T.LinearFilter; a.generateMipmaps = true; a.anisotropy = 4; a.needsUpdate = true; cv.width = 1;
+  LOOK.r = r; const [t, p, n] = await Promise.all(['tiles.webp', 'plates.webp', 'noise.webp'].map(img)), N = 512, L = 9, cv = document.createElement('canvas'); cv.width = N; cv.height = N * L; const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(t, 0, 0);
+  const a = new T.DataArrayTexture(new Uint8Array(cx.getImageData(0, 0, N, N * L).data.buffer), N, N, L); a.wrapS = a.wrapT = T.RepeatWrapping; a.minFilter = T.LinearMipmapLinearFilter; a.magFilter = T.LinearFilter; a.generateMipmaps = true; a.anisotropy = 4; a.needsUpdate = true;
+  // the noise: its red, green and blue lie one under the other as three grey pictures (no colour in the file: half the size)
+  cv.width = N; cv.height = N * 3; cx.drawImage(n, 0, 0); const g = cx.getImageData(0, 0, N, N * 3).data, o = new Uint8Array(N * N * 4), q = N * N * 4; for (let i = 0; i < q; i += 4) { o[i] = g[i]; o[i + 1] = g[i + q]; o[i + 2] = g[i + 2 * q]; o[i + 3] = 255; } cv.width = 1;
+  const no = new T.DataTexture(o, N, N); no.wrapS = no.wrapT = T.RepeatWrapping; no.minFilter = T.LinearMipmapLinearFilter; no.magFilter = T.LinearFilter; no.anisotropy = 4; no.generateMipmaps = true; no.needsUpdate = true;
   const mk = (i, w) => { const x = new T.Texture(i); x.wrapS = x.wrapT = w; x.flipY = false; x.minFilter = T.LinearMipmapLinearFilter; x.magFilter = T.LinearFilter; x.anisotropy = 4; x.premultiplyAlpha = false; x.needsUpdate = true; return x; };
-  U.uTiles.value = a; U.uPl.value = mk(p, T.ClampToEdgeWrapping); U.uNo.value = mk(n, T.RepeatWrapping);
+  U.uTiles.value = a; U.uPl.value = mk(p, T.ClampToEdgeWrapping); U.uNo.value = no;
 }
 // the one shadow: drawn once from the lamp over the street, then only looked up
 export function bakeShadow(r, scene) {

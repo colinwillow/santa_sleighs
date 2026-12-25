@@ -5,11 +5,12 @@ import { Build } from '../pieces/corner/build.js';
 import { U, materials } from '../pieces/corner/look.js';
 import { say, hum, addSounds, EAR } from './sound.js';
 import { voice } from './voices.js';
+import { picture } from '../pieces/corner/strips.js';
 import { pack } from './pack.js';
 
 export const SETS = ['street', 'yard', 'houses', 'home', 'diner', 'cars', 'monsters', 'weapons', 'finds'];
 export const LOOSE = { on: false };
-const sets = {}, mats = new Map(); let patch = null;
+const sets = {}, mats = new Map(), plates = new Map(); let patch = null;
 export async function loadSet(name) { return sets[name] ||= import(`./${name}/index.js`).then(m => ({ name, items: [], ...m.default, base: new URL(`./${name}/`, import.meta.url).href })); }
 // a page may change the materials before anything is made (the inventory's own light: studio.js)
 export function onMaterials(f) { patch = f; }
@@ -21,8 +22,8 @@ async function materialsFor(set, self = 1) {
   const key = (set.plates ? set.name : '') + '|' + self;
   if (!mats.has(key)) mats.set(key, (async () => {
     const M = materials(); patch?.(M); own(M, self); if (!set.plates) return M;
-    const i = new Image(); i.src = new URL(set.plates, set.base).href; await i.decode();
-    const x = new T.Texture(i); x.flipY = false; x.premultiplyAlpha = false; x.anisotropy = 4; x.minFilter = T.LinearMipmapLinearFilter; x.needsUpdate = true;
+    // one picture per set, however many kinds of material look at it
+    const src = new URL(set.plates, set.base).href; if (!plates.has(src)) plates.set(src, picture(src)); const x = await plates.get(src);
     for (const k of ['solid', 'cut']) M[k].uniforms = { ...M[k].uniforms, uPl: { value: x } }; return M;
   })());
   return mats.get(key);

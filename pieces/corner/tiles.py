@@ -1,4 +1,4 @@
-"""Draws the repeating surfaces (tiles.webp, 9 x 512) and the noise (noise.png), and packs the painted plates (plates.webp).  python3 pieces/corner/tiles.py PLATESDIR"""
+"""Draws the repeating surfaces (tiles.webp, 9 x 512) and the noise (noise.webp), and packs the painted plates (plates.webp).  python3 pieces/corner/tiles.py PLATESDIR"""
 import sys,os,random,math
 import numpy as np
 from PIL import Image,ImageDraw,ImageFilter
@@ -89,7 +89,8 @@ S=Image.new('RGB',(512,512*9))
 for i,f in enumerate((paint,siding,metal,wood,brick,roof,planks,cloth,car)): S.paste(f().resize((512,512),Image.LANCZOS),(0,512*i))
 S.save(HERE+'tiles.webp',quality=86,method=6)
 g=np.random.default_rng(5).standard_normal((512,512));g=(g+np.roll(g,1,0)+np.roll(g,1,1))/1.73
-Image.fromarray((np.stack([fbm(512,1.9,31),fbm(512,1.25,32),np.clip(g*.17+.5,0,1),fbm(512,1.7,33,.35,2.6)],-1)*255).astype('uint8')).save(HERE+'noise.png')
+# three grey pictures one under the other, look.js puts them back into red, green and blue
+Image.fromarray((np.concatenate([fbm(512,1.9,31),fbm(512,1.25,32),np.clip(g*.17+.5,0,1)],0)*255).astype('uint8')).convert('RGB').save(HERE+'noise.webp',quality=95,method=6)
 # plates: name -> x,y,w,h in 2048
 A=dict(sky=(0,0,1024,684),door=(1024,0,340,512),vending=(1364,0,340,512),meter=(1704,0,170,256),win=(1704,256,256,256),garage=(1024,512,768,512),tv=(1792,512,256,256),fan=(1792,768,256,256),
  room=(0,684,512,340),factory=(0,1024,1024,684),wheel=(1024,1024,256,256),plant=(1280,1024,256,256),wreath=(1536,1024,384,384),grille=(1024,1408,768,192),tail=(1024,1600,768,192))
