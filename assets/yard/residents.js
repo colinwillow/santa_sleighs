@@ -10,11 +10,12 @@ import { chair } from './small.js';
 import { inflatable } from './inflatable.js';
 const A = new T.Vector3(), Q = new T.Vector3(), him = () => globalThis.CORNER?.H?.P, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), near = (a, r) => Math.max(r[0], Math.min(r[1], a)), ease = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 // is a place of the thing (its own axes) in the picture he sees
-const seen = (g, x, y, z) => { const c = globalThis.CORNER?.cam; if (!c) return true; g.localToWorld(A.set(x, y, z)); if (A.distanceTo(c.position) > 26) return false; A.project(c); return A.z < 1 && Math.abs(A.x) < 1.12 && Math.abs(A.y) < 1.25; };
+export const seen = (g, x, y, z) => { const c = globalThis.CORNER?.cam; if (!c) return true; g.localToWorld(A.set(x, y, z)); if (A.distanceTo(c.position) > 26) return false; A.project(c); return A.z < 1 && Math.abs(A.x) < 1.12 && Math.abs(A.y) < 1.25; };
 // how far from the middle of the picture (0) to its edge (1); 9 = behind him
-const aside = (g, x, y, z) => { const c = globalThis.CORNER?.cam; if (!c) return 0; A.set(x, y, z); g.localToWorld(A).project(c); return A.z < 1 ? Math.max(Math.abs(A.x), Math.abs(A.y) * .8) : 9; };
+export const aside = (g, x, y, z) => { const c = globalThis.CORNER?.cam; if (!c) return 0; A.set(x, y, z); g.localToWorld(A).project(c); return A.z < 1 ? Math.max(Math.abs(A.x), Math.abs(A.y) * .8) : 9; };
 // out of whatever stands in the yard. b = { x, z } in the axes of the thing, r how wide
-const body = { p: new T.Vector3(), v: new T.Vector3(), r: .2, hit: 0 }, clear = (g, b, r) => { const S = globalThis.CORNER?.S; if (!S) return; g.localToWorld(body.p.set(b.x, .6, b.z)); body.r = r; body.v.set(0, 0, 0); walls(S, body); g.worldToLocal(body.p); b.x = body.p.x; b.z = body.p.z; };
+const body = { p: new T.Vector3(), v: new T.Vector3(), r: .2, hit: 0 };
+export const clear = (g, b, r) => { const S = globalThis.CORNER?.S; if (!S) return; g.localToWorld(body.p.set(b.x, .6, b.z)); body.r = r; body.v.set(0, 0, 0); walls(S, body); g.worldToLocal(body.p); b.x = body.p.x; b.z = body.p.z; };
 // which way he looks, in the axes of the thing
 const facing = g => wrap(him().yaw - yawOf(g));
 // ---- NUMBER 13. They froze on the line. When nobody looks they are on their way, always to the place right behind him
