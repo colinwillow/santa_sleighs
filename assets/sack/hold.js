@@ -10,7 +10,7 @@ export function holder(B) {
   const palm = V(), save = {};
   // the point that lies in his closed fist
   const fist = (s, o) => { const A = arms[s]; axes(A); at(o, A.f.Middle[0]).add(at(b, A.f.Ring[0])).multiplyScalar(.5); return o.addScaledVector(n, .045).addScaledVector(w, .012); };
-  return { bone, arms, fist,
+  return { bone, arms, fist, thumb(s, o) { axes(arms[s]); return o.copy(u); },
     // to: where the fist goes, along: which way the thumb side points, fingers: which way the back of the hand runs, pole: where the elbow goes, k: 0..1
     reach(s, to, along, fingers, pole, k = 1) { if (k <= 0) return; const A = arms[s], was = [A.up, A.low, A.hand].map(o => o.quaternion.clone());
       for (let round = 0; round < 2; round++) {
