@@ -1,6 +1,6 @@
 // How sharp the picture is, by itself. Too slow for a second: the WORLD is drawn a step smaller and laid over the screen; Santa, whoever he fights and everything see-through in front of them are drawn on top of it at full sharpness, against the world's depth. Fast again for a while: a step back up.
 // At the top step nothing of this happens: one picture straight to the screen, as ever. ?sharp=1.5 holds one step, ?sharp=0 = always the top one; ?sharp=all or 1.5all = as on a phone that cannot do the trick, everything together.
-// Who stays sharp: root.userData.sharp = 1 (people, monsters, the sack, the parked sleigh): the nearest SHARP.many of those that are in view and nearer than SHARP.near metres. 2 = always (Santa, the sleigh while he sits in it). Nothing else to do for new things.
+// Who stays sharp: root.userData.sharp = 1 (people, monsters, the sack, the parked sleigh): the nearest SHARP.many of those that are in view and nearer than SHARP.near metres. 2 = always (Santa, the sleigh while he sits in it). Nothing else to do for new things, but smoke, trails and the like whose points are written straight into the world: mesh.userData.at = a point in the middle of it, kept up to date.
 import * as T from 'three';
 import { U } from './look.js';
 export const SHARP = {
@@ -24,12 +24,14 @@ export function sharp(r, q) {
   const list = [], keep = [], hero = [], some = [], v = new T.Vector3(), look = new T.Vector3(); const TOP = 1 << 20;
   // everything that is drawn on top gets a mark for the length of one frame. Blots and shadows on the ground stay with the world: they lie too close to it to be tested against a smaller picture's depth
   const flat = m => m.transparent && (m.polygonOffset || m.blending === T.CustomBlending && m.blendSrc === T.ZeroFactor);
+  // where a see-through thing really is. Points written straight into the world leave the mesh itself at 0,0,0: such a mesh says it (userData.at = a point), else its first point or first copy is taken
+  const where = (o, v) => { if (o.userData.at) return v.copy(o.userData.at); v.setFromMatrixPosition(o.matrixWorld); if (!o.frustumCulled && v.lengthSq() < 1e-6) { const p = o.geometry.attributes.position; if (o.isInstancedMesh) { const a = o.instanceMatrix.array; v.set(a[12], a[13], a[14]); } else if (p) v.fromBufferAttribute(p, 0); } return v; };
   function mark(scene, cam) { list.length = keep.length = hero.length = some.length = 0; const loose = []; cam.getWorldDirection(look);
     // s: 0 the world, 1 sharp, -1 asked for it but was not among the nearest
     const walk = (o, s) => { if (!o.visible) return; const k = s ? 0 : o.userData.sharp; if (k > 1) { hero.push(o); s = 1; } else if (k) { v.setFromMatrixPosition(o.matrixWorld).sub(cam.position); const n = v.length(); if (n < SHARP.near && v.dot(look) > -1.5) { some.push([n, o]); return; } }
       const m = o.material; if (m && o.layers.mask) { if (o.isPoints || s > 0 && !flat(m)) list.push(o); else if (m.transparent && !flat(m) && !m.stencilWrite) loose.push(o); } for (const c of o.children) walk(c, s); }; walk(scene, 0);
       some.sort((a, b) => a[0] - b[0]).forEach(([, o], n) => { if (n < SHARP.many) hero.push(o); walk(o, n < SHARP.many ? 1 : -1); });
-      for (const o of loose) { v.setFromMatrixPosition(o.matrixWorld); const n = v.distanceTo(cam.position); for (const h of hero) { const e = h.matrixWorld.elements; if (Math.hypot(e[12] - v.x, e[13] - v.y, e[14] - v.z) < 3 || n < 1.5) { list.push(o); break; } } } for (const o of list) { keep.push(o.layers.mask); o.layers.mask = TOP; } }
+      for (const o of loose) { where(o, v); const n = v.distanceTo(cam.position); for (const h of hero) { const e = h.matrixWorld.elements; if (Math.hypot(e[12] - v.x, e[13] - v.y, e[14] - v.z) < 3 || n < 1.5) { list.push(o); break; } } } for (const o of list) { keep.push(o.layers.mask); o.layers.mask = TOP; } }
   function draw(scene, cam) { const k = L[i]; r.info.reset(); if (k >= d || !able()) { r.render(scene, cam); return; }
     const w = Math.max(1, Math.round(size.x * k)), h = Math.max(1, Math.round(size.y * k)); if (!rt || rt.width !== w || rt.height !== h) { if (rt) drop(rt); rt = target(w, h); lay.uniforms.tC.value = rt.texture; lay.uniforms.tZ.value = rt.depthTexture; lay.uniforms.uE.value.set(1 / w, 1 / h, SHARP.crisp); }
     const lm = cam.layers.mask, ac = r.autoClear, au = scene.matrixWorldAutoUpdate; full.copy(PX); scene.updateMatrixWorld(); scene.matrixWorldAutoUpdate = false; mark(scene, cam);

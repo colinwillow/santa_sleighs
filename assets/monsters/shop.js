@@ -84,7 +84,7 @@ export function shop(P) {
   // ---- what stops him
   P.box(x0, x1, 0, FY, z0, z1, undefined, 'floor');
   const hit = (a, b, c, d, y1 = h, n, k) => P.box(a, b, FY - .1, FY + y1, c, d, k, n), T0 = .3; hit(x0 - T0, x0, z0 - T0, z1 + T0); hit(x1, x1 + T0, z0 - T0, z1 + T0); hit(x0, x1, z0 - T0, z0); hit(x0, IN[0] - IN[1] / 2, z1, z1 + T0); hit(IN[0] + IN[1] / 2, x1, z1, z1 + T0); hit(IN[0] - IN[1] / 2, IN[0] + IN[1] / 2, z1 - .06, z1 + .06, IN[2], undefined, 'door'); hit(IN[0] - IN[1] / 2, IN[0] + IN[1] / 2, z1 + .1, z1 + T0); P.box(x0, x1, FY + h, FY + h + .2, z0, z1, undefined, 'roof');
-  hit(x0, -2.0, z0, -2.15, 2.1);
+  hit(x0, -1.66, z0, -2.15, 2.1);
   hit(KEY[0] - 1.0, KEY[0] + 1.0, z0, z0 + 1.42, 3.3);
   // ---- holding the key. He walks up to it and leans into it: he pulls it upright, both fists round its lower ear, and everything stands still for as long as he pushes. Let go and it goes on, with a jerk
   const FRONT = z0 + 1.42, GRIP = { bar: [0, .05, .17], grip: [1.2, .6, .1] }, SP = F0.SPEED; let hold = false, still = 0, goal = 0, tick = 0, R0 = null, who = null, free = 0, knock = 0, self = null; const pin = new T.Matrix4(), lv = new T.Vector3();
