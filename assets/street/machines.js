@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { make, place } from '../kit.js';
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
-export const LIST = [['street', 'lamp_listens', 2.2, -3.05, 0], ['street', 'shoveler', 3.85, -15, -90, { size: 1.5 }], ['street', 'crossing', -1.15, -24.4, 24, { size: 1.7, stripes: { yaw: 24 * Math.PI / 180, k: 1.7, x: -.55 } }]];
+export const LIST = [['street', 'lamp_listens', 2.2, -3.05, 0], ['street', 'shoveler', 3.85, -15, -90, { size: 1.5 }], ['street', 'crossing', -1.15, -24.4, 24, { size: 1.7, stripes: { yaw: 24 * Math.PI / 180, k: 1.7, x: -.55 } }], ['street', 'letterbox', 2.9, -28, -60, { size: 1.15 }]];
 export async function machines(S, H, cam) {
   const all = []; for (const [set, id, x, z, a, opt = {}] of LIST) { const A = await make(set, id, opt).catch(e => console.warn(id, e)); if (!A) continue; A.root.scale.setScalar(opt.size || 1); place(S, A, x, z, a * Math.PI / 180); A.settle?.(S); A.step(0, 0); all.push(A); }
   const C = H.C, turn = C.turn, w = new T.Vector3(); let t = 0, his = 0, who = null, sp = 0; C.turn = I => { if (Math.abs(I.yaw) > .002) his = 2.5; turn(I); };
