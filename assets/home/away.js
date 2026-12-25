@@ -1,5 +1,5 @@
 // AFTER THE TAKE-OFF: he flies himself, over the roofs. Straight ahead, beyond the last house of the road, lies a street without a single light. When he comes near it, or after a while by itself, the sleigh coughs and sinks into it;
-// the snow it blows up covers the picture, and behind that the delivery round is loaded (street.html?deliver=1&night=1&arrive=1; here.js is what stands there then).
+// the snow it blows up covers the picture, and behind that the delivery round is loaded (street.html?deliver=1&night=1&arrive=1).
 // const A = away(S, SL, H); A.step(dt) once a frame     A.info()
 import * as T from 'three';
 import { materials } from '../../pieces/corner/look.js';
