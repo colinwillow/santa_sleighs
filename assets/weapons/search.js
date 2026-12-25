@@ -22,7 +22,7 @@ export const SPOTS = {
 };
 // the same for things that somebody has put into a town, by their name. gives: a list; which of them is in it follows from the place where it stands. side: it opens there and not in front. spot: a place of its own instead of mouth. spare: only right at its mouth
 export const KINDS = {
-  dumpster: { mouth: [0, 1.15, .5], wide: 1.9, lid: 'open', any: 1, gap: .34, gives: ['cookie', 'snowblower', 'gatling', 'cookie', 'bauble'] },
+  dumpster: { mouth: [0, 1.15, .5], wide: 1.9, lid: 'open', any: 1, gap: .34, gives: ['cookie', 'snowblower', 'toaster', 'gatling', 'cookie', 'bauble'] },
   mailbox: { mouth: [0, 1.0, .3], wide: .5, lid: 'cough', gap: 0, gives: ['cookie'] },
   bin: { mouth: [0, .84, .1], wide: .5, lid: 'open', any: 1, gap: .3, gives: ['cookie', 'bite', 'cookie'] },
   clothes_box: { mouth: [0, 1.25, .45], wide: .85, gap: 0, call: 'burp', own: ['feed'], shy: 3.6, again: 5 },
