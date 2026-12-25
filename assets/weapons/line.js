@@ -5,7 +5,7 @@
 import * as T from 'three';
 import { anchor, LAMPS } from './grapple.js';
 import { SIZE } from '../../pieces/corner/santa/moves.js';
-export const LINE = { far: 24, fast: 46, lit: .24, seg: .42, most: 3, stay: 6, out: 1.2, haul: 17, up: 5.5, pole: 2.2, drag: 9.5, small: { r: .75, h: 1.7 }, twitch: 2.2 };
+export const LINE = { far: 24, fast: 46, lit: .24, seg: .42, most: 3, stay: 6, out: 1.2, haul: 17, up: 5.5, pole: 2.2, drag: 9.5, small: { r: .75, h: 1.7 }, twitch: 2.2, big: 1.7 };
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), UP = V(0, 1, 0), Z = V(0, 0, 1), c01 = x => Math.max(0, Math.min(1, x)), turn = a => Math.atan2(Math.sin(a), Math.cos(a));
 export async function lines(S, H, F, snd) {
   const { P, M } = H, N = Math.ceil(LINE.far / LINE.seg) + 2, MOST = N * LINE.most, live = []; let now = null, roof = false, G = null;
@@ -25,7 +25,7 @@ export async function lines(S, H, F, snd) {
   // a car caught by its windscreen: onto its roof
   const top = h => { for (const s of S.solids) { if (s.hx == null || Math.min(s.hx, s.hz) < .5 || s.n === 'edge' || s.y1 > h.p.y + 1.2 || s.y1 < h.p.y - .3) continue; const C = Math.cos(s.yaw || 0), Q = Math.sin(s.yaw || 0), dx = h.p.x - s.x, dz = h.p.z - s.z, x = C * dx - Q * dz, z = Q * dx + C * dz; if (Math.abs(x) > s.hx + .3 || Math.abs(z) > s.hz + .3) continue; const u = Math.max(-s.hx + .5, Math.min(s.hx - .5, x)) * .7, w = Math.max(-s.hz + .5, Math.min(s.hz - .5, z)) * .7; return { hook: h.p.clone(), land: V(s.x + C * u + Q * w, s.y1, s.z - Q * u + C * w), n: V(h.n.x, 0, h.n.z).normalize() }; } return null; };
   // the chimney he means: the sight jumps to it, also when a gable hides most of it
-  const stacks = [...F.W.stacks]; if (window.IN) { const c = IN.top.clone().applyMatrix4(IN.home.matrixWorld); stacks.push({ x: c.x, z: c.z, r: .55, y0: c.y - 2.4, y1: c.y }); }
+  const stacks = [...F.W.stacks]; if (window.IN) { const c = IN.top.clone().applyMatrix4(IN.home.matrixWorld); stacks.push({ x: c.x, z: c.z, r: .55, y0: c.y - 2.4, y1: c.y, home: 1 }); }
   const mean = (eye, yaw, pitch) => { let best = null, bd = .2; for (const c of stacks) { const x = c.x - eye.x, z = c.z - eye.z, l = Math.hypot(x, z); if (l > LINE.far - 3 || l < 1) continue; const y = l > 5 ? c.y1 - .3 : Math.max(c.y0 + .4, Math.min(c.y1 - .3, eye.y + Math.tan(pitch) * l)), d = Math.hypot(turn(Math.atan2(x, z) - yaw), (Math.atan2(y - eye.y, l) - pitch) * .8); if (d < bd) { bd = d; best = V(c.x - x / l * c.r, y, c.z - z / l * c.r); } } return best; };
   function go(g, at, dir) { G = g; start(muz); const L = { t: 0, state: 'out', p: [], d: V().copy(at).sub(muz).normalize(), len: 0, lit: 0, age: 0, hook: muz.clone(), foe: null, end: null }; if (L.d.dot(dir) < 0) L.d.copy(dir); let w = F.ray(muz, L.d, LINE.far); const f = F.foeHit(muz, L.d, w ? w.t : LINE.far, .3); L.hit = w; L.far = f ? f.t : w ? w.t : LINE.far * .8; if (f) L.foe = f.f;
     // a car or a fence in between: over it in an arc, when what he aims at can be seen from up there
@@ -63,8 +63,8 @@ export async function lines(S, H, F, snd) {
       if (L.state === 'hang') hang(L, Math.min(dt, .033)); if (L.state === 'wrap') { L.lit = 1; wound(L, t); if (!L.foe.alive && L.age < 9) L.age = Math.max(L.age, LINE.twitch); }
       const stay = L.state === 'wrap' ? LINE.twitch : LINE.stay, off = L.state === 'hang' || L.state === 'wrap' ? c01((L.age - stay) / LINE.out) : 0; if (off >= 1) { live.splice(live.indexOf(L), 1); continue; }
       const c = L.p.length - 1; for (let i = 0; i < c; i++) { const u = i / c, p = L.p[i], o = L.p[i + 1]; a.copy(o).sub(p); const l = a.length() || 1e-3; q.setFromUnitVectors(Z, a.divideScalar(l)); if (off < u * .999 || !off) { cord.put(m.compose(p, q, s1.set(1, 1, l))); s1.set(1, 1, 1); b.lerpVectors(p, o, .5); q.setFromAxisAngle(UP, i * 1.7); cap.put(m.compose(b, q, s1)); const K = COL[i % 5]; let on = L.state === 'out' ? 0 : u <= L.lit ? 1 : 0; if (L.state === 'hang' && L.lit < .5) on = 0; if (L.state === 'wrap' || L.state === 'drag') on *= Math.sin(t * 26 + i * 1.9) > -.2 ? 1 : .25; bulb.put(m, col.copy(K).multiplyScalar(on ? .35 + .95 * on : .3)); if (on && n < MOST) { hp.set([b.x, b.y - .09, b.z], n * 3); hc.set([K.r * on, K.g * on, K.b * on], n * 3); n++; } } }
-      if (L.state !== 'wrap' && !off) { a.copy(L.state === 'out' ? L.d : L.p[c]).sub(L.state === 'out' ? b.set(0, 0, 0) : L.p[Math.max(0, c - 1)]).normalize(); if (L.state === 'hang') a.copy(L.d); q.setFromUnitVectors(Z, a); hooks.put(m.compose(L.hook, q, s1.set(1, 1, 1))); } }
+      if (L.state !== 'wrap' && !off) { a.copy(L.state === 'out' ? L.d : L.p[c]).sub(L.state === 'out' ? b.set(0, 0, 0) : L.p[Math.max(0, c - 1)]).normalize(); if (L.state === 'hang') a.copy(L.d); q.setFromUnitVectors(Z, a); hooks.put(m.compose(b.copy(L.hook).addScaledVector(a, L.state === 'out' ? 0 : -.1), q, s1.setScalar(LINE.big))); } }
     for (const f of [cord, bulb, cap, hooks]) f.done(); hg.setDrawRange(0, n); halo.visible = n > 0; if (n) hg.attributes.position.needsUpdate = hg.attributes.color.needsUpdate = true; if (!now) snd.hum('reel', 0);
     if (G) { const out = !!now; G.A.parts.hook.visible = !out; } }
-  return { go, step, mean, get busy() { return !!now; }, live, get roof() { return roof; } };
+  return { go, step, mean, stacks, perch() { roof = true; }, get busy() { return !!now; }, live, get roof() { return roof; } };
 }

@@ -4,15 +4,23 @@
 import { createRequire } from 'module'; import http from 'http'; import { readFile, writeFile } from 'fs/promises'; import { join, dirname, extname } from 'path'; import { fileURLToPath } from 'url';
 const pw = createRequire(import.meta.url)('playwright'), ME = dirname(fileURLToPath(import.meta.url)), ROOT = join(ME, '../../../..'), M = { '.html': 'text/html', '.js': 'text/javascript' };
 const s = http.createServer(async (q, r) => { try { const f = new URL(q.url, 'http://x').pathname, b = await readFile(join(ROOT, f)); r.writeHead(200, { 'content-type': M[extname(f)] || 'application/octet-stream' }); r.end(b); } catch { r.writeHead(404); r.end(); } }); await new Promise(k => s.listen(0, '127.0.0.1', k));
-const b = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage(); p.on('pageerror', e => console.log('PAGE', e.message)); await p.goto(`http://127.0.0.1:${s.address().port}/street.html?shot=1&santa=1`); await p.waitForFunction(() => window.READY, null, { timeout: 60000 });
+const b = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage(); p.on('pageerror', e => console.log('PAGE', e.message)); await p.goto(`http://127.0.0.1:${s.address().port}/street.html?shot=1&santa=${process.env.WHO || 2}`); await p.waitForFunction(() => window.READY, null, { timeout: 60000 });
 // one swig from a glass, in seconds. glass: where it stands (his right is -x), low: how far up he holds it, r: its radius there, high: its rim. The glass leads, the hand follows it.
 const DRINK = { fps: 20, len: 3.8, glass: [-.13, 1.021, .37], low: .074, r: .050, high: .210, rim: .057, reach: [.0, .5], close: [.45, .65], lift: [.68, 1.3], tip: [1.15, 2.2], back: [2.3, 3.0], open: [3.05, 3.22], home: [3.15, 3.75] };
+// WHO=3: the round one. He sits further back, hands wider and further out, round his belly
+const THREE = {
+  sit_sleigh: { seat: [0, 1.12, -.06], hand: [.33, 1.262, .36], foot: [.19, .80, .36], palm: 0, lean: 0 },
+  sit_booth: { seat: [0, .57, -.10], hand: [.33, .875, .42], foot: [.24, .21, .34], palm: 1, curl: .06, lean: .02, toe: -.20 },
+  sit_stool: { seat: [0, .82, 0], hand: [.36, 1.0, .30], foot: [.26, .50, .38], palm: 1, curl: .3, lean: .0, toe: -.12 },
+  sit_counter: { seat: [0, .82, -.10], hand: [.34, 1.085, .36], foot: [.20, .33, .20], palm: 1, curl: .16, lean: .02, toe: -.10 } };
 const SITS = {
   sit_sleigh: { seat: [0, 1.12, .04], hand: [.275, 1.262, .315], foot: [.115, .80, .40], palm: 0, lean: 0 },
   sit_booth: { seat: [0, .57, 0], hand: [.265, .875, .40], foot: [.17, .195, .40], palm: 1, curl: .06, lean: .05, toe: -.20 },
   sit_stool: { seat: [0, .82, 0], hand: [.245, 1.02, .28], foot: [.20, .50, .42], palm: 1, curl: .3, lean: .03, toe: -.12 },
   // at the diner's counter (assets/diner/things.js: near edge .31 in front of the middle of the stool, top 1.021, foot rail .20 high, .28 in front)
   sit_counter: { seat: [0, .82, 0], hand: [.27, 1.085, .335], foot: [.13, .315, .20], palm: 1, curl: .16, lean: .07, toe: -.10 } };
+const OWN = process.env.WHO === '3' ? 'three' : '';
+if (OWN) Object.assign(SITS, THREE);
 SITS.sit_counter_drink = { ...SITS.sit_counter, drink: DRINK };
 const only = process.argv.slice(2);
 for (const [name, SIT] of Object.entries(SITS).filter(e => !only.length || only.includes(e[0]))) {
@@ -57,5 +65,5 @@ const out = await p.evaluate(async ([name, SIT]) => {
     for (const n of names) tr[n].push(...B.bones[n].quaternion.toArray().map(v => +v.toFixed(4))); hips.push(...hp.position.toArray().map(v => +v.toFixed(4))); if (!i) info.hand = wp(bone('LeftHand')).toArray().map(v => +v.toFixed(3)), info.head = wp(bone('Head')).toArray().map(v => +v.toFixed(3)), info.foot = wp(bone('LeftFoot')).toArray().map(v => +v.toFixed(3)); }
   return { info, clip: { name, fps: FPS, frames: N + 1, ...(DK ? { once: 1, glass: info.glass } : {}), hips, tr } };
 }, [name, SIT]);
-console.log(name, JSON.stringify(out.info), Object.keys(out.clip.tr).length, 'bones', out.clip.frames, 'frames'); await writeFile(join(ME, name + '.json'), JSON.stringify(out.clip)); }
+console.log(name, JSON.stringify(out.info), Object.keys(out.clip.tr).length, 'bones', out.clip.frames, 'frames'); await writeFile(join(ME, OWN, name + '.json'), JSON.stringify(out.clip)); }
 await b.close(); s.close();
