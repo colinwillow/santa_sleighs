@@ -3,7 +3,7 @@
 //   const u = use({ at, r: 1.3, icon: 'door', hold: .35, edge: A.parts.door, when: () => shut, go: H => A.act('open') });     u.off() = gone for good
 //     at     where it is in the world: a Vector3, [x, y, z], an Object3D, or a function that gives one of these (null = not now)
 //     r      how near he has to be, on the ground (1.3 m); up: how far above or below him it may be (1.6 m)
-//     icon   a shape from ICON (assets/glass.js and below): hand door chimney enter leave turn cookie talk read wear gift milk kick; a function may choose
+//     icon   a shape from ICON (assets/glass.js and below): hand door chimney enter leave sleigh turn cookie talk read wear sit gift milk kick; a function may choose
 //     hold   seconds until it happens (.35, as in Cyanide)
 //     when   may it be used now? Say no while it is busy; the button goes away
 //     edge   what gets the fine light edge: an Object3D, a part, or a list of them (a function may choose). Only small things and the piece one really takes hold of, not a whole house
@@ -11,11 +11,12 @@
 //     run    instead of go, for cranks: run(dt, H) every frame for as long as the thumb stays down (after the ring is full), end(H) when it lets go
 //     stand  [x, z, yaw] in the world, or a function: while the ring fills he steps to that spot and turns that way, so that his hands reach it
 //     seated true = he may be sitting or riding (getting out). Everything else is only offered while he stands on his feet
+//     of     the asset (kit.js) it belongs to: while that is hidden or gone from the scene, so is the button; when the town throws the asset away (its geometry is disposed), it goes too. r may be a function too
 //     back   true = also when it is behind him
-// The nearest one in front of him counts, and it stays the one until another is clearly nearer (numbers: Cyanide's 15z_onebutton.js). A thumb that slides off the button becomes the right stick, so it never takes the stick away.
+// The nearest one in front of him counts, and it stays the one until another is clearly nearer (numbers: Cyanide's 15z_onebutton.js). A short tap goes on to the next one in reach. A thumb that slides off the button becomes the right stick, so it never takes the stick away.
 import * as T from 'three';
 import { glass, ICON } from './glass.js';
-export const USE = { hold: .35, r: 1.3, up: 1.6, keep: .4, lose: .16, arm: .18, slide: 16, size: 54, edge: 2.2 };
+export const USE = { hold: .35, r: 1.3, up: 1.6, keep: .4, lose: .16, tap: 220, arm: .18, slide: 16, size: 54, edge: 2.2 };
 const f = d => `<path fill="#fff" fill-rule="evenodd" d="${d}"/>`, s = (d, w = 2.6) => `<path fill="none" stroke="#fff" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" d="${d}"/>`;
 const NEW = {
   // a mitten
@@ -27,6 +28,10 @@ const NEW = {
   // a car from the side, arrow in, arrow out
   enter: f('M2 26 V21.500 Q2 19.500 5 19 L8 14.500 Q9 13 11 13 H20 Q22 13 23.300 14.500 L26 18.500 Q30 19 30 22 V26 H27 a3.600 3.600 0 0 0 -7.200 0 H12.200 a3.600 3.600 0 0 0 -7.200 0 Z M10.500 18.500 H15 V15.300 H12 Z M17 18.500 H23 L21 15.300 H17 Z M6.200 26.500 a2.400 2.400 0 1 0 4.800 0 a2.400 2.400 0 1 0 -4.800 0 Z M21 26.500 a2.400 2.400 0 1 0 4.800 0 a2.400 2.400 0 1 0 -4.800 0 Z M14.300 1 H17.700 V5 H21 L16 11 L11 5 H14.300 Z'),
   leave: f('M2 26 V21.500 Q2 19.500 5 19 L8 14.500 Q9 13 11 13 H20 Q22 13 23.300 14.500 L26 18.500 Q30 19 30 22 V26 H27 a3.600 3.600 0 0 0 -7.200 0 H12.200 a3.600 3.600 0 0 0 -7.200 0 Z M10.500 18.500 H15 V15.300 H12 Z M17 18.500 H23 L21 15.300 H17 Z M6.200 26.500 a2.400 2.400 0 1 0 4.800 0 a2.400 2.400 0 1 0 -4.800 0 Z M21 26.500 a2.400 2.400 0 1 0 4.800 0 a2.400 2.400 0 1 0 -4.800 0 Z M14.300 11 H17.700 V7 H21 L16 1 L11 7 H14.300 Z'),
+  // a sleigh from the side, arrow in
+  sleigh: f('M3 12.500 Q3 10.500 5 10.500 H8 V16.500 H21 Q25 16.500 26 12.500 L27 10 H29.500 L28.300 17 Q27 23 21 23 H9 Q3 23 3 17 Z M12.300 1 H15.700 V6.500 H19 L14 13.500 L9 6.500 H12.300 Z')+s('M3 28 H25 Q29.500 28 29.500 24 M10 23.500 V28 M21 23.500 V28', 2.2),
+  // a stool
+  sit: f('M6 7 Q6 4 9 4 H23 Q26 4 26 7 V10.500 Q26 12.500 24 12.500 H8 Q6 12.500 6 10.500 Z M14 13.500 H18 V25 H14 Z M7 26 H25 V29.500 H7 Z M9 18 H23 V20.500 H9 Z'),
   // a crank: hub, arm, handle, and the way round
   turn: s('M12 19 L21.500 9.500', 4) + f('M7 19 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M10.200 19 a1.800 1.800 0 1 0 3.600 0 a1.800 1.800 0 1 0 -3.600 0 Z M18 6.500 L21 3.500 L28 10.500 L25 13.500 Z') + s('M25.500 18.500 Q24.500 29.500 13.500 29.800') + f('M15 25.800 V32 L9 29.500 Z'),
   // one bite is missing
@@ -49,9 +54,11 @@ let waits = false; function start() { if (H || waits) return; const C = window.C
   H = C.H; const step = H.step; H.step = function (dt, ...a) { const r = step.call(this, dt, ...a); tick(dt, a[0]); return r; }; }
 
 const where = E => { let q = E.at; if (typeof q === 'function') q = q(H); if (!q) return null; if (q.isObject3D) return w.setFromMatrixPosition(q.matrixWorld); return Array.isArray(q) ? w.set(...q) : w.copy(q); };
-function far(E) { const P = H.P; if (!E.seated && (P.still || P.grounded === false)) return null; if (E.when && !E.when(H)) return null; const q = where(E); if (!q || Math.abs(q.y - P.pos.y) > E.up && Math.abs(q.y - P.pos.y - 1) > E.up) return null;
-  const dx = q.x - P.pos.x, dz = q.z - P.pos.z, d = Math.hypot(dx, dz), front = d > .3 && !E.back && !E.seated ? (dx * Math.sin(P.yaw) + dz * Math.cos(P.yaw)) / d : 1; if (d > E.r + (E === cur ? .15 : 0)) return null; if (front < (E === cur ? -.5 : -.2) && d > .45) return null; return d + .5 * (1 - front); }
-function pick() { let b = null, bd = 1e9, cd = null; for (const E of all) { const d = far(E); if (d === null) continue; if (E === cur) cd = d; if (d < bd) { bd = d; b = E; } } return cd !== null && (held > 0 || cd - USE.keep <= bd) ? cur : b; }
+const there = A => { let o = A.root; for (; o; o = o.parent) { if (!o.visible) return false; if (o.isScene) return true; } return false; };
+function far(E) { const P = H.P; if (E.of) { if (!there(E.of)) return null; if (!E.tied) { E.tied = true; let g = null; E.of.root.traverse(m => { if (!g && m.isMesh && !m.userData.edge) g = m.geometry; }); g?.addEventListener('dispose', E.off); } } const reach = typeof E.r === 'function' ? E.r(H) : E.r; if (!E.seated && (P.still || P.grounded === false)) return null; if (E.when && !E.when(H)) return null; const q = where(E); if (!q || Math.abs(q.y - P.pos.y) > E.up && Math.abs(q.y - P.pos.y - 1) > E.up) return null;
+  const dx = q.x - P.pos.x, dz = q.z - P.pos.z, d = Math.hypot(dx, dz), front = d > .3 && !E.back && !E.seated ? (dx * Math.sin(P.yaw) + dz * Math.cos(P.yaw)) / d : 1; if (d > reach + (E === cur ? .15 : 0)) return null; if (front < (E === cur ? -.5 : -.2) && d > .45) return null; return d + .5 * (1 - front); }
+let chosen = null; // by a short tap: it stays the one for as long as it is in reach
+function pick() { if (chosen) { if (far(chosen) !== null) return chosen; chosen = null; } let b = null, bd = 1e9, cd = null; for (const E of all) { const d = far(E); if (d === null) continue; if (E === cur) cd = d; if (d < bd) { bd = d; b = E; } } return cd !== null && (held > 0 || cd - USE.keep <= bd) ? cur : b; }
 
 function tick(dt, locked) { if (!B) button(); if (locked) { if (cur) drop(); return; }
   const n = pick(); if (n !== cur) { if (!n && lost < USE.lose && !spent) lost += dt; else { let_go(); cur = n; since = 0; lost = 0; spent = !!(finger || key); show(); } } else { lost = 0; since += dt; }
@@ -61,6 +68,8 @@ function tick(dt, locked) { if (!B) button(); if (locked) { if (cur) drop(); ret
   if (down && k >= 1) { const E = cur; if (E.run) { if (!running) { running = true; B.pop(1.12); } E.run(dt, H); } else { spent = true; held = 0; B.pop(1.3); E.go?.(H, E); } }
   if (cur) { const i = typeof cur.icon === 'function' ? cur.icon(H) : cur.icon; if (i !== last) B.icon(last = i); } }
 function step(dt) { let q = cur.stand; if (typeof q === 'function') q = q(H); if (!q) return; const P = H.P, u = Math.min(1, dt / Math.max(dt, cur.hold - held + dt)), turn = Math.atan2(Math.sin(q[2] - P.yaw), Math.cos(q[2] - P.yaw)); P.pos.x += (q[0] - P.pos.x) * u; P.pos.z += (q[1] - P.pos.z) * u; if (q[2] !== undefined) P.yaw += turn * u; }
+// a short tap: the next one that is in reach, from near to far
+function other() { const L = [...all].map(E => [far(E), E]).filter(q => q[0] !== null).sort((a, b) => a[0] - b[0]).map(q => q[1]); if (L.length < 2) { B.pop(.9); return; } let_go(); chosen = cur = L[(L.indexOf(cur) + 1) % L.length]; since = USE.arm; lost = 0; show(); B.pop(1.12); }
 function let_go() { if (running && cur) cur.end?.(H); running = false; held = 0; }
 function drop() { let_go(); cur = null; since = lost = 0; show(); }
 function show() { B?.show(!!cur); edge(cur); }
@@ -68,12 +77,12 @@ function show() { B?.show(!!cur); edge(cur); }
 function button() { B = glass({ size: USE.size, icon: 'hand', label: 'use' }); last = 'hand'; const el = B.el, touch = USE.size + 10; el.id = 'use'; Object.assign(el.style, { width: touch + 'px', height: touch + 'px', zIndex: 6 }); B.show(false);
   // under the column at the right edge, where the thumb lies anyway; on a low screen beside the column
   const put = () => { const low = innerHeight < 620; el.style.right = `calc(env(safe-area-inset-right) + ${low ? 76 : 14}px)`; el.style.top = low ? 'calc(58% - 32px)' : `calc(max(30% + 322px, 68%) - 8px)`; }; put(); addEventListener('resize', put);
-  el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (finger || !cur) return; finger = { id: e.pointerId, x: e.clientX, y: e.clientY, first: e.isPrimary, type: e.pointerType }; spent = false; try { el.setPointerCapture(e.pointerId); } catch (x) {} });
+  el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (finger || !cur) return; finger = { id: e.pointerId, x: e.clientX, y: e.clientY, first: e.isPrimary, t: performance.now(), type: e.pointerType }; spent = false; try { el.setPointerCapture(e.pointerId); } catch (x) {} });
   // slides off before anything has happened: it was meant for the stick, so the stick gets this finger, from where it began
   el.addEventListener('pointermove', e => { const g = finger; if (!g || g.id !== e.pointerId || running || spent || g.type === 'mouse' || Math.hypot(e.clientX - g.x, e.clientY - g.y) < USE.slide) return; finger = null; held = 0; const c = window.CORNER.r.domElement; try { el.releasePointerCapture(g.id); } catch (x) {}
     c.dispatchEvent(new PointerEvent('pointerdown', { pointerId: g.id, clientX: g.x, clientY: g.y, isPrimary: g.first, pointerType: g.type, bubbles: true, cancelable: true })); });
-  const up = e => { if (finger?.id === e.pointerId) { finger = null; spent = false; } }; for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(n, up); addEventListener('pointerup', up);
-  addEventListener('keydown', e => { if (e.code !== 'KeyE' || !cur) return; e.stopImmediatePropagation(); if (!e.repeat) { key = true; spent = false; } }, true); addEventListener('keyup', e => { if (e.code === 'KeyE') { key = false; spent = false; } }); addEventListener('blur', () => { finger = null; key = spent = false; }); }
+  const up = e => { if (finger?.id === e.pointerId) { const quick = e.type === 'pointerup' && !spent && !running && cur && performance.now() - finger.t < USE.tap; finger = null; held = 0; if (quick) other(); spent = false; } }; for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(n, up); addEventListener('pointerup', up);
+  addEventListener('keydown', e => { if (e.code !== 'KeyE' || !cur) return; e.stopImmediatePropagation(); if (!e.repeat) { key = performance.now(); spent = false; } }, true); addEventListener('keyup', e => { if (e.code === 'KeyE') { const quick = key && !spent && !running && cur && performance.now() - key < USE.tap; key = false; spent = false; if (quick) { held = 0; other(); } } }); addEventListener('blur', () => { finger = null; key = spent = false; }); }
 
 // THE LIGHT EDGE: a shell round the thing, pushed out by the same few pixels at every distance, only its far side is drawn. It hangs on the parts themselves, so it moves with them. Made once per thing, no cost while nothing is near
 const EM = new T.ShaderMaterial({ side: T.BackSide, uniforms: { w: { value: new T.Vector2() } }, vertexShader: 'uniform vec2 w; void main(){ vec4 q=modelViewMatrix*vec4(position,1.); vec3 n=normalMatrix*normal; gl_Position=projectionMatrix*q; gl_Position.xy+=normalize(n.xy+1e-5)*w*gl_Position.w; }', fragmentShader: 'void main(){ gl_FragColor=vec4(1.,.965,.86,1.); }' });
@@ -94,3 +103,18 @@ function shell(root) { const old = shells.get(root), now = age(root); if (old &&
   shells.set(root, out); return out; }
 function edge(E) { let q = E?.edge; if (typeof q === 'function') q = q(H); want = q ? 1 : 0; if (!q) return; for (const m of lit) m.visible = false; lit = (Array.isArray(q) ? q : [q]).filter(Boolean).flatMap(shell); wide = look = 0; for (const m of lit) m.visible = true; }
 function edgeStep(dt, k) { if (want && cur && (look += dt) > .3) { look = 0; const w = wide; edge(cur); wide = w; } if (!lit.length) return; wide += ((want ? 1 + k * .7 : 0) - wide) * (1 - Math.exp(-14 * dt)); if (!want && wide < .06) { for (const m of lit) m.visible = false; lit = []; return; } const x = USE.edge * wide * 2; EM.uniforms.w.value.set(x / innerWidth, x / innerHeight); }
+
+// the small piece of an asset that lies at this place in the world (for the light edge, where nobody has said which piece is meant); null = nothing small enough
+const bx = new T.Box3(), b1 = new T.Box3(), mid = new T.Vector3(), dim = new T.Vector3();
+export function pieceAt(A, at, near = .5) { let best = null, bd = near; for (const n in A.parts) { const g = A.parts[n]; if (!g?.visible) continue; bx.makeEmpty(); for (const m of g.children) if (m.isMesh && m.visible && !m.userData.edge && !m.userData.packed && m.geometry.attributes.position?.count) { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); bx.union(b1.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld)); } if (bx.isEmpty() || bx.getSize(dim).length() > 1.7) continue; const d = bx.getCenter(mid).distanceTo(at) + dim.length() * .1; if (d < bd) { bd = d; best = g; } } return best; }
+
+// Placed things with nobody to look after them (a gate, a lamp, a telescope): one button for all of them together, for the nearest one that has an action a hand can do. What has uses of its own is left alone.
+//   pokes(() => list of assets)      once per page
+export const HANDS = { open: 'hand', door: 'door', turn: 'turn', crank: 'turn', knock: 'hand', lamp: 'hand', ring: 'hand', pull: 'hand', play: 'hand', pay: 'hand', gift: 'gift', page: 'read', phone: 'hand', look: 'hand', press: 'hand', push: 'hand', lock: 'hand', serve: 'hand', drink: 'hand', cuckoo: 'hand', post: 'hand', tug: 'hand', hat: 'wear' };
+export function pokes(list) {
+  const boxes = new WeakMap(), inv = new T.Matrix4(), to = new T.Vector3(), at = new T.Vector3(); let A = null, act = '', seen = 0, own = new Set();
+  const box = X => { let b = boxes.get(X); if (b) return b; b = new T.Box3(); const q = new T.Matrix4(), k = new T.Box3(); X.root.updateMatrixWorld(true); q.copy(X.root.matrixWorld).invert(); X.root.traverse(m => { if (!m.isMesh || m.userData.packed || m.userData.edge || m.geometry.isInstancedBufferGeometry || !m.geometry.attributes.position?.count) return; if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); b.union(k.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld).applyMatrix4(q)); }); boxes.set(X, b); return b; };
+  const does = X => { for (const n in HANDS) { const c = X.acts?.[n]; if (c && !c.near && !c.quiet) return n; } return ''; };
+  const look = P => { A = null; let d = USE.r; own = new Set([...all].map(E => E.of).filter(Boolean)); const bins = window.ARM?.SE?.all; for (const X of list()) { if (!X?.root || !X.root.visible) continue; const o = X.root.position; if (Math.hypot(o.x - P.pos.x, o.z - P.pos.z) > 9 || own.has(X) || bins?.some(e => e.A === X)) continue; const n = does(X); if (!n || X.acts[n].once && X.state[n].k || !there(X)) continue; const b = box(X); if (b.isEmpty()) continue; to.copy(P.pos).applyMatrix4(inv.copy(X.root.matrixWorld).invert()); to.set(Math.max(b.min.x, Math.min(b.max.x, to.x)), 0, Math.max(b.min.z, Math.min(b.max.z, to.z))).applyMatrix4(X.root.matrixWorld); const l = Math.hypot(to.x - P.pos.x, to.z - P.pos.z); if (l < d) { d = l; A = X; act = n; at.copy(to).setY(P.pos.y); } } };
+  return use({ back: false, up: 9, icon: () => HANDS[act], at: H => { if (++seen % 6 === 0) look(H.P); return A && at; }, edge: () => A && (A.parts[act] || A.parts.door || A.parts.lid || A.parts.gate || pieceAt(A, at, 1.2)), go: () => { if (A) A.act(act); } });
+}

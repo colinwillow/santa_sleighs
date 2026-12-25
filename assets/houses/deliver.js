@@ -1,6 +1,6 @@
 // street.html?deliver=1: the delivery round. Five houses asleep, one after another up the road, and Santa with his sack.
-// A tap on a door: he walks up, puts a present on the mat, knocks and goes; then the house takes it in, each in its own way, and wakes up.
-// Up on the roof (?arm=grapple): a tap beside the chimney drops one in. The chimney gives more: the bulbs on the wires come on too, and the child is at the window.
+// The hand button at a door (use.js): he walks up, puts a present on the mat, knocks and goes; then the house takes it in, each in its own way, and wakes up.
+// Up on the roof (?arm=grapple): the hand button beside the chimney drops one in. The chimney gives more: the bulbs on the wires come on too, and the child is at the window.
 // The sack gets thinner with every present. When all five are awake the whole street glows, then it is quiet. No words anywhere.
 // He comes with the sleigh: it stands at the beginning of the street, its back to the houses, the sack lies behind it and he takes it up. When the street glows he may walk back to it.
 //   deliver(S, r, cam, H, q, { sleigh, wait }): sleigh = one that is already there (its root; nothing of ours is built then), wait() = as long as it says true nothing begins (he is still landing), and then DELIVER.begin() puts him beside it.
@@ -20,6 +20,7 @@ import { sack } from '../sack/index.js';
 import { CLEAR } from './bulbs.js';
 import { climb } from './climb.js';
 import { flue } from './flue.js';
+import { use } from '../use.js';
 import { kitchen } from './kitchen.js';
 import { parked } from './parked.js';
 import { milk } from '../../pieces/corner/santa/milk/index.js';
@@ -40,8 +41,7 @@ export const START = { him: [-1.05, -7.1, Math.PI], sleigh: [2.0, .5, .12], sack
 const HERE = [['cars/buried_far', 3.7, -6.6, Math.PI - .2], ['yard/snow_fedup', -5.3, -11.0, .7, 1.15, 'yard/snow_far']], STAR = { x: -.55, z: -13.6 };
 // the last house: its ladder in its own axes (foot, eave, where he steps off), LAST: whose chimney the child shows when only that house is dark
 const LAST = 'tower', LADDER = { foot: [-4.72, 0, .25], top: [-3.78, 5.0, .25], land: [-2.62, 5.3, .25] };
-// he stands still at a dark door (or chimney) with his sack: after so many seconds he does it by himself
-const STILL = .35, ROOFVIEW = .42, ASIDE = [.8, .6];
+const ROOFVIEW = .42, ASIDE = [.8, .6];
 // all five are awake: everything holds its breath (low = what is left of the light), the star comes on point by point, then the houses one after the other away from it, then the rest of the street
 const JOY = { low: .25, star: 2.2, point: .1, house: 2.9, next: .36, up: .7, rest: 4.6, eye: [1.0, 2.0, -3.9], look: [-.75, 3.35, -13.6], there: 2.1, leave: 6.2, snow: [-1.62, -11.4, .5] };
 // the sack: seconds without a fight before he takes it up again; THIN: how thick an empty one stays on his back
@@ -124,14 +124,10 @@ export async function deliver(S, r, cam, H, q, o = {}) {
   const free = () => !act || act.s === 'away' || act.s === 'look', busy = e => e.state !== 'asleep';
   const chimney = () => P.grounded && left && list.find(e => !busy(e) && Math.hypot(P.pos.x - e.top.x, P.pos.z - e.top.z) < GO.roof && P.pos.y > e.top.y - 4 && P.pos.y > e.door.y + 1.6);
   const cancel = () => { if (act.e.gift.root.visible && !act.done) act.e.gift.root.visible = false; act = null; again = 1.2; };
-  // a tap: on a door (or whatever of the house is right in front of it) from a few steps away; on the roof anywhere, if he stands beside the chimney
-  let down = null; const ray = new T.Raycaster(), box = new T.Box3(), hit = V();
-  const tap = (x, y) => { if (FL?.F.on || FL?.F.in || KF?.on || KF?.in) return true; if (act && !free()) return true; const up = chimney(); if (up) { start(up, 'drop'); return true; } if (!P.grounded) return false; ray.setFromCamera(new T.Vector2(x, y), cam); for (const e of list) { if (busy(e) || Math.min(P.pos.distanceTo(e.foot), P.pos.distanceTo(e.stand)) > GO.tap) continue; m4.copy(e.A.root.matrixWorld).invert(); const R = ray.ray.clone().applyMatrix4(m4), [dx, dy, dz] = e.A.spots.door.at; box.min.set(dx - e.size[0] * .75, dy - .5, dz - .3); box.max.set(dx + e.size[0] * .75, dy + e.size[1] + .15, dz + .75); if (R.intersectBox(box, hit)) { start(e, 'go'); return true; } } return false; };
-  addEventListener('pointerdown', e => { down = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp }; }, true);
-  addEventListener('pointerup', e => { if (!down || down.id !== e.pointerId || e.timeStamp - down.t > 260 || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 14) return; if (tap(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2)) skip = true; }, true);
-  const nearest = (d = GO.tap) => { let k = null; for (const e of list) { const n = Math.min(P.pos.distanceTo(e.foot), P.pos.distanceTo(e.stand)); if (!busy(e) && n < d) { d = n; k = e; } } return k; };
-  addEventListener('keydown', ev => { if (ev.code !== 'KeyE' || ev.repeat || FL?.F.on || FL?.F.in || KF?.on || KF?.in || (act && !free())) return; const u = chimney(), e = u || nearest(); if (e) start(e, u ? 'drop' : 'go'); });
-  let still = 0, again = 0; const auto = dt => { if (up.on || FL?.F.on || KF?.on || KF?.in || KF?.waiting || roofed && !moved) return; again -= dt; still = Math.hypot(P.vel.x, P.vel.z) < .5 && !pushed ? still + dt : 0; if (act || again > 0 || still < STILL || !left || K.state !== 'back' || quiet < .6 || glow >= 0) return; const u = chimney(), e = u || nearest(2.4); if (e) start(e, u ? 'drop' : 'go'); };
+  const nearest = d => { let k = null; for (const e of list) { const n = Math.min(P.pos.distanceTo(e.foot), P.pos.distanceTo(e.stand)); if (!busy(e) && n < d) { d = n; k = e; } } return k; };
+  // the hand button (use.js): at a dark door or on the roof beside a chimney, with the sack on his back. The house of the round that takes him himself shows the chimney, all others the present
+  let again = 0; const calls = { up: true, who: null }, offer = () => { calls.who = null; if (up.on || FL?.F.on || FL?.F.in || KF?.on || KF?.in || KF?.waiting || act && !free() || again > 0 || !left || K.state !== 'back' || glow >= 0) return null; const u = chimney(); calls.up = !!u; return calls.who = u || nearest(2.4); };
+  use({ at: () => offer() && (calls.up ? calls.who.top : calls.who.door), r: GO.roof, up: 4, back: true, icon: () => calls.up && calls.who === FL?.e ? 'chimney' : 'gift', edge: () => calls.up ? ['rimL', 'rimR'].map(n => calls.who.A.parts[n]).filter(Boolean) : calls.who.leaf, go: () => { const e = offer(); if (e) start(e, calls.up ? 'drop' : 'go'); } });
   // ?chimney=1: straight to the roof of the tower house, the sack on his back. He waits there until the stick has moved once
   const roofed = q.has('chimney'); let moved = false;
   let pushed = false; const ask = M.ask; M.ask = (i, yaw) => { pushed = Math.hypot(i.x, i.y) > .3 || i.jump || i.roll || i.slide; if (pushed) moved = true; if (K.state === 'swing' && pushed && K.t < .5 && !FL?.F.taking) { K.drop(); quiet = 0; } if (skip) { skip = false; i.jump = false; } if (fly && fly.t > .1 && (Math.hypot(i.x, i.y) > .35 || i.jump || i.roll || i.slide)) fly = null; { const push = Math.hypot(i.x, i.y) > .35 || i.jump || i.roll || i.slide; if (end === 1 && push && !held) end = 2; held = push; }
@@ -260,5 +256,5 @@ export async function deliver(S, r, cam, H, q, o = {}) {
   let elf = null; if (q.get('elf') !== '0' && q.get('santa') !== 'elf') elf = window.HELPER = await import('../../pieces/corner/people/helper.js').then(m => m.helper(S, H, cam, { wait: () => waits, sack: K, from: q.has('arrive') && [1.0, 1.2, -1.15, .45, -2.5] })).catch(e => (console.error(e), null));
   return window.DELIVER = { star: sign5, unseen: out,  wait: WAIT, night, list, lit, on: f => told.push(f), start, street, sack: K, get laden() { return laden() && !high(); }, down() { letgo(); }, get torch() { return lamp.visible ? who : null; }, get left() { return left; }, get act() { return act?.s; }, home: f => homes.push(f), begin, flue: FL.F, kitchen: KF, start0: START, climb: up, get busy() { return !free() || KF.on || up.on || end === 1 || end === 2; }, get glow() { return glow; },
     // after his pose, and after what he has in his hands
-    step(dt) { T0 += dt; if (FL.F.in) { K.free(FL.F.on); if (!FL.F.on) K.fill += (THIN + (1 - THIN) * left / ROUND.length - K.fill) * (1 - Math.exp(-4 * dt)); if (eL.gift.root.visible) eL.gift.step(dt, T0); FL.F.step(dt, T0); ash.step(dt); return; } if (KF.in) { CLEAR.value.w = 0; K.free(KF.on); if (!KF.on) K.fill += (THIN + (1 - THIN) * left / ROUND.length - K.fill) * (1 - Math.exp(-4 * dt)); KF.step(dt, T0); return; } if (KF.e.state === 'there' || KF.e.state === 'knocked' || act?.e === KF.e || q.has('kitchen')) KF.load(); if (up.on || high() || list.every(e => e === eL || e.state !== 'asleep')) FL.F.load(); sleighs(); up.step(dt, T0); up.A.root.visible = Math.hypot(cam.position.x - up.foot.x, cam.position.z - up.foot.z) < 20; { const y = P.y + 1.1; CLEAR.value.set(P.pos.x, y, P.pos.z, 1).applyMatrix4(cam.matrixWorldInverse); CLEAR.value.w = 1; } chimneys(); if (night) night.step(dt); auto(dt); hands(dt); houses(dt); load(dt); view(dt); aside(dt); swing(dt); torch(dt); finale(dt); FL.F.step(dt, T0); KF.step(dt, T0); ash.step(dt); elf?.step(dt); } };
+    step(dt) { T0 += dt; if (FL.F.in) { K.free(FL.F.on); if (!FL.F.on) K.fill += (THIN + (1 - THIN) * left / ROUND.length - K.fill) * (1 - Math.exp(-4 * dt)); if (eL.gift.root.visible) eL.gift.step(dt, T0); FL.F.step(dt, T0); ash.step(dt); return; } if (KF.in) { CLEAR.value.w = 0; K.free(KF.on); if (!KF.on) K.fill += (THIN + (1 - THIN) * left / ROUND.length - K.fill) * (1 - Math.exp(-4 * dt)); KF.step(dt, T0); return; } if (KF.e.state === 'there' || KF.e.state === 'knocked' || act?.e === KF.e || q.has('kitchen')) KF.load(); if (up.on || high() || list.every(e => e === eL || e.state !== 'asleep')) FL.F.load(); sleighs(); up.step(dt, T0); up.A.root.visible = Math.hypot(cam.position.x - up.foot.x, cam.position.z - up.foot.z) < 20; { const y = P.y + 1.1; CLEAR.value.set(P.pos.x, y, P.pos.z, 1).applyMatrix4(cam.matrixWorldInverse); CLEAR.value.w = 1; } chimneys(); if (night) night.step(dt); again -= dt; hands(dt); houses(dt); load(dt); view(dt); aside(dt); swing(dt); torch(dt); finale(dt); FL.F.step(dt, T0); KF.step(dt, T0); ash.step(dt); elf?.step(dt); } };
 }

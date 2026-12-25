@@ -3,6 +3,7 @@
 // Left thumb: it goes that way (forward, back, left, right). Right thumb: sideways turns the view and the sleigh after it; held still in the middle climbs; pulled down sinks;
 // pushed up shoots, and as long as that thumb stays on, sliding it down aims down. Keys: WASD, Space climbs, C sinks, F shoots, E = the button, G = a present.
 // Nothing in santa/ knows about this: his moves and his camera are swapped for these while he sits in it.
+import { use } from '../../use.js';
 import { sitting } from '../../../pieces/corner/santa/sit/sit.js';
 import * as T from 'three';
 import { bakeShadow, U } from '../../../pieces/corner/look.js';
@@ -46,7 +47,9 @@ export async function fly(S, r, cam, H, o = {}) {
   const beside = () => { for (const [x, z] of [[1.75, .5], [-1.75, .5], [1.75, -.8], [-1.75, -.8], [2.3, .3], [-2.3, .3], [0, 3.1]]) { v.set(x, 0, z).applyAxisAngle(w.set(0, 1, 0), J.yaw).add(J.pos); if (!S.solids.some(s => { if (s.n === 'sleigh' || s.y1 < J.pos.y + .45 || s.y0 > J.pos.y + 1.7) return false; const c = Math.cos(s.yaw || 0), n = Math.sin(s.yaw || 0), dx = v.x - s.x, dz = v.z - s.z; return Math.abs(c * dx - n * dz) < (s.r ?? s.hx) + .4 && Math.abs(n * dx + c * dz) < (s.r ?? s.hz) + .4; })) break; } v.y = S.ground(v.x, v.z); return v.clone(); };
   const to = s => { J.state = s; J.t = 0; A.root.userData.sharp = s === 'park' ? 1 : 2; }; A.root.userData.sharp = 1;
   const press = () => { if (near()) { if (S.sack?.load?.(press)) return; from.p.copy(P.pos); from.p.y = P.y; from.yaw = P.yaw; J.k0 = J.k; to('in'); snd.go('lever', .5); solid(false); still(false); } else if (!J.auto && (J.state === 'up' || J.state === 'air')) { J.spot = W.free(J.pos, J.yaw); to('land'); } };
-  const icon = button(press); addEventListener('keydown', e => { if (e.code === 'KeyE' && !e.repeat) press(); });
+  // in: the hand button (assets/use.js). Down again: the glass button at its own place, since a thumb rests on the screen all the time while he flies
+  const icon = button(press), aboard = V(0, 0, 0); use({ at: () => { const l = local(P.pos); return aboard.set(clamp(l.x, -1, 1), 0, clamp(l.z, -1.6, 1.9)).applyAxisAngle(w.set(0, 1, 0), J.yaw).add(J.pos); }, r: 1.6, up: 2.5, icon: 'sleigh', edge: () => A.parts.lamp, when: near, go: press });
+  addEventListener('keydown', e => { if (e.code === 'KeyE' && !e.repeat && J.state !== 'park') press(); });
   const key = {}, hold = {}; addEventListener('keydown', e => { key[e.code] = 1; }); addEventListener('keyup', e => { key[e.code] = 0; }); addEventListener('blur', () => { for (const k in key) key[k] = 0; });
   const riding = () => J.state !== 'park', flying = () => J.state === 'up' || J.state === 'air' || J.state === 'land', wish = V(0, 0, 0), foot = { ask: M.ask, move: M.move, pose: M.pose, place: C.place, inside: C.inside, veil: C.veil };
   // ---- the thumbs
@@ -104,5 +107,5 @@ export async function fly(S, r, cam, H, o = {}) {
   const Z = o.nap ? nap(S, A, J, H, snd) : null, show = () => { if (J.shown) return; J.shown = true; Object.assign(foot, { ask: M.ask, move: M.move, pose: M.pose, place: C.place, inside: C.inside, veil: C.veil }); give(mine); A.root.visible = true; light(); solid(true); orient(); still(true); };
   J.shown = !o.hidden; A.step(0, 0); if (o.hidden) A.root.visible = false; else solid(true); orient(); if (!o.hidden) still(true);
   S.sleigh = { A, J };
-  return window.FLY = { TH, J, A, W, hold, press, near, G, drop, FLY, CAM, gun, snd, nap: Z, show, step(dt) { S.sack?.ride?.(dt); up = riding() && cam.position.y > (up ? 7.2 : 8) - (Z ? 2.6 : 0); high(up); if (!riding()) { A.air.flap = A.air.push = A.air.fire = 0; if (Z) Z.step(dt); if (!Z?.asleep) T0 += dt; A.step(Z?.asleep && A.state.lamp.k === A.state.lamp.to ? 0 : dt, T0); if (Z?.asleep) for (let k = 0; k < 3; k++) A.parts['puff' + k].visible = false; orient(); TH?.step(dt); snd.air(dt, J, A.air); gun.step(dt, J, A, A.air); } icon(near() ? 1 : J.state === 'air' && !J.auto ? 2 : 0, dt); G.step(dt); gift(o.gifts === false || J.state !== 'air' ? 0 : G.ready(J, A) ? 2 : 1); } };
+  return window.FLY = { TH, J, A, W, hold, press, near, G, drop, FLY, CAM, gun, snd, nap: Z, show, step(dt) { S.sack?.ride?.(dt); up = riding() && cam.position.y > (up ? 7.2 : 8) - (Z ? 2.6 : 0); high(up); if (!riding()) { A.air.flap = A.air.push = A.air.fire = 0; if (Z) Z.step(dt); if (!Z?.asleep) T0 += dt; A.step(Z?.asleep && A.state.lamp.k === A.state.lamp.to ? 0 : dt, T0); if (Z?.asleep) for (let k = 0; k < 3; k++) A.parts['puff' + k].visible = false; orient(); TH?.step(dt); snd.air(dt, J, A.air); gun.step(dt, J, A, A.air); } icon(J.state === 'air' && !J.auto ? 2 : 0, dt); G.step(dt); gift(o.gifts === false || J.state !== 'air' ? 0 : G.ready(J, A) ? 2 : 1); } };
 }
