@@ -8,7 +8,7 @@ const G = 10, A = new T.Vector3(), N = new T.Vector3(), AX = new T.Vector3(), Q 
 // how high it is under a ball: the snow, or the top of something low it can roll onto
 const under = (S, x, z, y) => { if (!S) return 0; let h = S.ground(x, z); for (const s of S.solids) { if (s.y1 > y + .12 || s.y1 < h) continue; const c = Math.cos(s.yaw || 0), n = Math.sin(s.yaw || 0), dx = x - s.x, dz = z - s.z; if (s.r != null ? Math.hypot(dx, dz) < s.r : Math.abs(c * dx - n * dz) < s.hx && Math.abs(n * dx + c * dz) < s.hz) h = s.y1; } return h; };
 function knock(b, nx, nz, dd, e) { b.p.x += nx * dd; b.p.z += nz * dd; const v = b.v.x * nx + b.v.z * nz; if (v < 0) { b.v.x -= nx * v * (1 + e); b.v.z -= nz * v * (1 + e); if (v < -1.2) b.hit = -v; } }
-function walls(S, b) {
+export function walls(S, b) {
   for (const s of S.solids) { if (s.y1 < b.p.y - b.r + .13 || s.y0 > b.p.y + b.r) continue; const dx = b.p.x - s.x, dz = b.p.z - s.z; if (s.r != null) { const l = Math.hypot(dx, dz) || 1e-4, dd = s.r + b.r - l; if (dd > 0) knock(b, dx / l, dz / l, dd, .55); continue; }
     if (Math.abs(dx) + Math.abs(dz) > s.hx + s.hz + 2) continue; const c = Math.cos(s.yaw || 0), n = Math.sin(s.yaw || 0), x = c * dx - n * dz, z = n * dx + c * dz; let ax = x - clamp(x, -s.hx, s.hx), az = z - clamp(z, -s.hz, s.hz), l = Math.hypot(ax, az), dd = b.r - l; if (l < 1e-5) { const u = s.hx - Math.abs(x), w = s.hz - Math.abs(z); if (u < w) { ax = Math.sign(x) || 1; az = 0; dd = u + b.r; } else { ax = 0; az = Math.sign(z) || 1; dd = w + b.r; } l = 1; } if (dd > 0) { ax /= l; az /= l; knock(b, c * ax + n * az, -n * ax + c * az, dd, .55); } }
 }
