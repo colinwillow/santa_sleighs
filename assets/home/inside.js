@@ -113,7 +113,7 @@ export async function inside(S, r, cam, H, q) {
   // --- every frame, round Santa's own step
   const real = H.step; let D = null, TREE = null, treed = false, push = 0, T0 = 0, count = 0, loading = null;
   H.step = (dt, fr, blind) => { T0 += dt; if (++count > 20 && !loading) loading = load(); if (!blind || warm) warmUp(); away = Math.max(0, away - dt); l.copy(P.pos).applyMatrix4(inv); soot.step(dt);
-    if (!shown) { const by = ready && Math.hypot(l.x - sill[0], l.z - sill[2]) < 3.4 && l.y < 3; if (state === 'out' && by !== !!house.state.open.to) house.act('open', by); house.step(dt, T0); }
+    if (!shown) { const by = ready && !S.locked && Math.hypot(l.x - sill[0], l.z - sill[2]) < 3.4 && l.y < 3; if (state === 'out' && by !== !!house.state.open.to) house.act('open', by); house.step(dt, T0); }
     if (ready && live.root.visible) live.step(dt, T0); if (shown) { hall.step(dt, T0); if (bed.root.visible) bed.step(dt, T0); }
     if (shown && !play && H.I.jump && D.tap()) H.I.jump = false;
     if (play) { t += dt; H.I.read(dt); H.I.yaw = H.I.pitch = 0; M.ask({ x: 0, y: 0 }, C.yaw); const y = P.yaw, p = play; M.pose(p === under && t > .8 ? dt * .12 : dt); p(dt); B.root.position.copy(P.pos); B.root.rotation.y = P.yaw = play ? P.yaw : y; B.root.updateMatrixWorld(true); if (p === rise) { const k = sm(t, .3, .6) * (1 - sm(t, 1.25, 1.4)); L.point('Right', k); L.arm('Right', L.nose(nosed), k, true); } if (p === under) TREE.pose(t); B.ghost(0); if (!blind) B.shadow(r); if (!play) B.hide(false); }

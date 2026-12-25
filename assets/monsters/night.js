@@ -42,7 +42,7 @@ export async function night(S, r, cam, H, q, gate) {
         if (e.dead && !e.gone && (e.old = (e.old || 0) + dt) > 2) { v.set(e.h.foe.pos.x, 1, e.h.foe.pos.z).project(cam); const k = e === boss ? 0 : clamp((e.old - (e.id === 'nutcracker' ? 3.6 : 2.2)) / 1.1); e.y0 ??= e.h.A.root.position.y; e.h.A.root.position.y = e.y0 - k * k * 1.3; e.gone = k >= 1 || D > 14 || (D > 3 && (v.z > 1 || Math.abs(v.x) > 1.4)); } const vis = !far && !e.gone; if (vis !== e.vis) e.h.A.root.visible = e.vis = vis; }
       if (held) return dt; if (off < 9) { off += dt; houses.sleep(off); shine(1 - .7 * clamp(off / 4)); } const w = waves[i]; if (!w) { quiet += dt; if (quiet > 2.6) lights(dt); return dt; }
       if (!w.on) { quiet += dt; if (quiet < w.wait) return dt; w.on = true; w.t = 0; for (const e of w.who) if (e.h.foe.thing) { e.h.foe.thing = false; S.foes.push(e.h.foe); } }
-      w.t += dt; const woke = w.who.some(e => e.dead || e.h.info().state !== 'asleep'); if (w.t > w.call || (w.who.length > 1 && woke && w.t > 1)) for (const e of w.who) e.h.foe.call = true;
+      w.t += dt; const woke = w.who.some(e => e.dead || e.h.info().state !== 'asleep'); /* the second one follows, never both in the same breath */ w.first = woke ? (w.first || 0) + dt : 0; if (w.t > w.call || (w.who.length > 1 && woke && w.first > 2.4)) for (const e of w.who) e.h.foe.call = true;
       if (w.who.every(e => e.dead)) { i++; quiet = 0; while (waves[i]?.who.every(e => e.dead)) i++; } else if (!woke && w.t > w.call + 4 && waves[i + 1]) { waves.splice(i + 2, 0, w); w.on = false; w.t = 0; i++; quiet = 0; waves[i - 1] = { who: [], call: 0 }; }
       return dt; } };
 }
