@@ -9,6 +9,7 @@
 **Open, not begun:**
 - Driving (`assets/cars/drive/air.js`, used by `drive/index.js` and `fly/index.js`): everything over the road nearer than the car (`fade(k, full * room + 3)`) and every wall within .42 of that dissolves. In a 25 s drive with the plough something was dissolved in 198 of 250 looks, up to 91 % of the picture, because the lens stands in the houses. To do: keep the lens over the road instead of in the houses, then dissolve only what is within about 1.5 m of it. The big snowman is hidden within 9 m of the lens: about 2.4 m is enough.
 - Rooms (`indoor()` in camera.js, `assets/see.js`): walls and ceiling still go away as before. To do: the same cut at the wall's face. Beside the tree in the old man's house the tree can stand between him and the lens (`assets/houses/towerroom.js`).
+- Two things of the weapons sit on top of `C.place`: `look2` in `arm.js` (the sight in the middle while aiming) and the rise of 1.35 m in `milk.js` while he pulls a bottle back. Close to a house that rise can put a bulb of the light string right before the lens. To do: the rise inside camera.js, which knows what is in the way (weapons offers a flag for it).
 - Close to a thick pole (under 2 m) with his back to it he fills the picture. Not looked at: landscape while fighting, roofs and long falls, the opening.
 
 **Every place that hides something for the camera:**
