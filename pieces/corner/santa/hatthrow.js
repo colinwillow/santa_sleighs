@@ -42,6 +42,6 @@ export async function hatThrow(S, H, o) {
     // while he throws, it swings out along his arm
     if (!o.whirl()) c.subVectors(hand, d1.setFromMatrixPosition(arm.matrixWorld)).setY(0).normalize(); dirW.lerp(c, 1 - Math.exp(-30 * dt)).normalize(); q.setFromUnitVectors(axis, dirW); a.copy(O.tip).applyQuaternion(q).negate().add(hand); if (e < 1) { m.copy(head.matrixWorld); b.setFromMatrixPosition(m); q2.setFromRotationMatrix(m); q2.slerp(q, e); c.copy(O.tip).applyMatrix4(m).lerp(hand, e); q.copy(q2); a.copy(O.tip).applyQuaternion(q).negate().add(c); } put(a, q); }; let reach = 0; const dirW = V().set(1, 0, 0);
   // his hand is taken: no bottle and no weapon in it meanwhile (the same question the diner asks, H.hand)
-  { let theirs = H.hand; Object.defineProperty(H, 'hand', { configurable: true, get: () => { const t0 = theirs; return () => state === 'take' || state === 'whirl' || !!S.sack?.chute || !!t0?.(); }, set: x => { theirs = x; } }); }
+  { let theirs = H.hand; Object.defineProperty(H, 'hand', { configurable: true, get: () => { const t0 = theirs; return () => state === 'take' || state === 'whirl' || !!S.sack?.up || !!t0?.(); }, set: x => { theirs = x; } }); }
   return { get ready() { return state === 'head' && B.root.visible; }, get state() { return state; }, get flight() { return f; }, wind, keep() { live = 2; }, go, seek, back, step, O };
 }
