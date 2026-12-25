@@ -228,3 +228,8 @@ THE QUIET BED OF THE STREET (audio/bd_*.mp3; cut by tools/sfx_assets.py) -- reco
   bd_hum_loop: "transformer at night.wav" by ideaph, https://freesound.org/s/641208/
   bd_tube_loop: "Fluorescent lightbulb hum buzz (Extended)" by Developer_Jake, https://freesound.org/s/638895/
   bd_dog_*: "Dog Barking at Night" by spirit.zip, https://freesound.org/s/849570/
+
+THE ROOM IN THE TOWER (audio/tw_*.mp3) -- recorded, all CC0, cut and levelled with ffmpeg, no synthesis
+- tw_snore_1, tw_snore_2: snore_02 (played slower) and snore from "80 CC0 creature SFX #2" and "80 CC0 creature SFX" (rubberduck), credited above
+- tw_mumble_1..4: "Little Grunts", noises somebody made in their own sleep: https://opengameart.org/content/little-grunts
+- tw_cat_1, tw_cat_2: "Cat purr & meow": https://opengameart.org/content/cat-purr-meow
