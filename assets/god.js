@@ -3,7 +3,7 @@
 // The pictures come from ONE list, assets/weapons/list.js: a new weapon there is in the backpack by itself. A weapon is loaded when it is chosen, not before.
 // In a town the arms belong to pieces/corner/place/play.js, in the opening they come with its fight: before that there is no backpack.
 // GOD.on, GOD.set(on), GOD.watch(f): f(on) now and at every change
-import { glass, inner } from './glass.js';
+import { glass, inner } from './glass.js'; import { press } from './got.js';
 import { GUNS, PACK, THROWN } from './weapons/list.js';
 const KEY = 'santa.god', all = []; let on = false; try { on = localStorage.getItem(KEY) === '1'; } catch (e) {} { const v = new URLSearchParams(location.search).get('god'); if (v !== null) on = v !== '0'; }
 export const GOD = { get on() { return on; }, set(v) { on = !!v; try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {} for (const f of all) f(on); }, watch(f) { all.push(f); f(on); } };
@@ -13,18 +13,18 @@ const CSS = `.pack{position:fixed;inset:0;z-index:9;display:none;align-items:cen
 @media (orientation:landscape){.pack>div{grid-template-columns:repeat(8,78px);gap:4px 8px}.pack button{width:78px;height:78px}.pack hr{margin:4px 0}}`;
 export function god(S, H, sheet, arm) {
   const st = document.createElement('style'); st.textContent = CSS; document.head.append(st); const box = sheet.add('pack'), grid = document.createElement('div'), B = new Map(); box.append(grid);
-  const add = (k, icon) => { const b = document.createElement('button'); b.setAttribute('aria-label', k); b.innerHTML = inner(icon, 70); b.pick = () => { sheet.shut(); take(k); }; grid.append(b); B.set(k, b); };
+  const add = (k, icon) => { const b = document.createElement('button'); b.setAttribute('aria-label', k); b.innerHTML = inner(icon, 70); b.pick = () => { press('tap', true); sheet.shut(); take(k); }; grid.append(b); B.set(k, b); };
   for (const k of PACK) add(k, k); grid.append(document.createElement('hr')); for (const k in THROWN) add(k, THROWN[k]);
   // a tap beside the pictures closes it (menu.js)
   box.dataset.beside = 1;
   const but = glass({ slot: 1, icon: 'pack', label: 'backpack' }), el = but.el; let id = null, hold = 0, open = false, hot = null, want = null, busy = false, shown = null, turn = 0;
   const held = () => THROWN[want] ? want : arm.get() && !arm.get().bare ? arm.get().id : !window.MILK ? null : MILK.kind === 'ball' ? 'ball' : MILK.gold ? 'gold' : 'milk';
-  const at = e => { const x = document.elementsFromPoint(e.clientX, e.clientY).map(n => n.closest?.('.pack button')).find(Boolean); return x || null; }, heat = b => { if (hot !== b) { hot?.classList.remove('hot'); hot = b; b?.classList.add('hot'); } };
-  const show = () => { hold = 0; open = true; const h = held(); for (const [k, b] of B) b.classList.toggle('now', k === h); sheet.open(box); };
+  const at = e => { const x = document.elementsFromPoint(e.clientX, e.clientY).map(n => n.closest?.('.pack button')).find(Boolean); return x || null; }, heat = b => { if (hot !== b) { hot?.classList.remove('hot'); hot = b; b?.classList.add('hot'); if (b) press('tick', true); } };
+  const show = () => { hold = 0; open = true; const h = held(); for (const [k, b] of B) b.classList.toggle('now', k === h); sheet.open(box); press('out', true); };
   const end = () => { clearTimeout(hold); hold = 0; id = null; open = false; heat(null); };
   el.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); if (id !== null) return; id = e.pointerId; try { el.setPointerCapture(id); } catch (x) {} hold = setTimeout(show, HOLD); });
   el.addEventListener('pointermove', e => { if (e.pointerId === id && open) heat(at(e)); });
-  el.addEventListener('pointerup', e => { if (e.pointerId !== id) return; const b = hot, short = !open; end(); if (short) but.pop(); b?.pick(); }); el.addEventListener('pointercancel', e => { if (e.pointerId === id) end(); });
+  el.addEventListener('pointerup', e => { if (e.pointerId !== id) return; const b = hot, short = !open; end(); if (short) { but.pop(); press('tap'); } b?.pick(); }); el.addEventListener('pointercancel', e => { if (e.pointerId === id) end(); });
   // chosen: loaded if it has to be, and in his hands as soon as they are free
   async function take(k) { want = k; if (THROWN[k] || busy) return; busy = true; try { while (want && !THROWN[want]) { const w = want; if (arm.get()?.CA?.lies.some(l => l.k === w)) break; if (window.PLACE?.GO && !PLACE.GO.armed) await arm.make(w); else if (arm.get()) await arm.get().ready(w); else await arm.make(w); if (w === want) break; } } catch (e) { want = null; console.warn(e); } busy = false; }
   const step = H.step; H.step = function (...a) { const r = step.apply(this, a), A = arm.get(), M = window.MILK;

@@ -25,7 +25,7 @@ The game he remembers: one arm shoots where he looks, the other where he runs. H
 
 ## Order
 1. Buttons, picking, gray state, gun + cane, throwing with full hands (WEAPONS).
-2. Two canes / bells: string and double spin (SANTA).
+2. Two canes / bells: string and double spin (SANTA). Built Dec 25, unverified; also: the cane or bell strikes, whichever hand it is in.
 3. Two directions, behind the switch (WEAPONS).
 
 ## Ideas, not ordered: the magic bag

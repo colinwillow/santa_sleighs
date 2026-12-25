@@ -2,7 +2,7 @@
 // Pages without a game to stop: import { back } and call back(): the button is a little house and goes straight to the start page.
 // Import this first of all, before anything makes sounds or listens to touches: it keeps its own touches from everybody else, and it knows every sound machine so that it can hold them.
 import { inner } from '../../assets/glass.js';
-import { GOD } from '../../assets/god.js';
+import { GOD } from '../../assets/god.js'; import { press } from '../../assets/got.js';
 export const MENU = { open: false };
 const INK = '#15180f', RED = '#b84634', CREAM = '#e6d8b2', PAPER = '#d9c89a', TEAL = '#6f9488', SNOW = '#f1ead2', WARM = '#e9ae3c';
 // --- pictures, all in a field of 100 x 100
@@ -48,7 +48,7 @@ function set(on, s = on ? document.getElementById('mn-s') : up) { if (MENU.open 
 function put() { const st = document.createElement('style'); st.textContent = CSS; document.head.append(st); root = document.createElement('div'); root.id = 'mn'; document.body.append(root); }
 export function menu() {
   if (root) return; put(); const b = make(root, 'mn-b', 'stop', 'menu', 0, 'gl'); b.innerHTML = inner('stop'); const s = document.createElement('div'); s.id = 'mn-s'; root.append(s); const again = make(s, '', 'again', 'again from the start', 1), on = make(s, '', 'go', 'go on', 1, 'go'), home = make(s, '', 'home', 'start page', 1), pack = make(s, '', 'pack', 'god mode', 1, 'pk'); GOD.watch(v => { pack.classList.toggle('y', v); pack.setAttribute('aria-pressed', v); });
-  todo = x => { if (x === b) set(true); else if (x === on) set(false); else if (x === again) location.reload(); else if (x === home) go(START); else if (x === pack) GOD.set(!GOD.on); else x?.pick?.(); };
+  todo = x => { press(x === b ? 'out' : x === on ? 'in' : 'tap', true); if (x === b) set(true); else if (x === on) set(false); else if (x === again) location.reload(); else if (x === home) go(START); else if (x === pack) GOD.set(!GOD.on); else x?.pick?.(); };
   // keys: while it is open the game hears nothing. Letting go it still hears, or a key would stay down
   addEventListener('keydown', e => { if (e.code === 'Escape' && !e.repeat) { e.stopImmediatePropagation(); set(!MENU.open); } else if (MENU.open) e.stopImmediatePropagation(); }, true);
 }
