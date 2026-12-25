@@ -20,7 +20,9 @@ class Tris {
   }
 }
 export class Build {
-  constructor() { this.solid = new Tris(); this.free = new Tris(); this.cut = new Tris(); this.hull = { p: [], n: [] }; this.L = { a: [], b: [], c: [], s: [] }; this.m = new T.Matrix4(); this.st = []; }
+  constructor() { this.solid = new Tris(); this.free = new Tris(); this.cut = new Tris(); this.hull = { p: [], n: [] }; this.L = { a: [], b: [], c: [], s: [] }; this.m = new T.Matrix4(); this.st = []; this.tags = []; this.cables = []; }
+  // everything f() builds belongs to one thing that may come loose later (zones.js loose(), assets/react.js)
+  tag(name, o, f) { const at = () => ({ solid: this.solid.p.length / 9, free: this.free.p.length / 9, cut: this.cut.p.length / 9, hull: this.hull.p.length / 9, L: this.L.a.length / 4 }), t = { name, ...o, from: at(), runs: [] }; f(); t.to = at(); this.tags.push(t); return t; }
   push(x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0, s = 1) { this.st.push(this.m.clone()); this.m.multiply(new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, 'YXZ')), new T.Vector3(s, s, s))); return this; }
   pop() { this.m = this.st.pop(); return this; }
   // o: c colour, t surface, e glow 0..1 (2 = flickers), rim 0..1, gloss 0..1, ink line width in metres (0 = none), hull = outline for round things, snow, cut
@@ -53,7 +55,7 @@ export class Build {
   }
   path(pts, w, col, wob) { for (let i = 1; i < pts.length; i++) this.seg(pts[i - 1], pts[i], w, col, wob); return this; }
   // cable between two points, hanging by sag, swinging by sw
-  cable(a, b, sag = 1, w = .03, sw = .05, k = 14, col = INK) { const P = i => { const t = i / k; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t]; }, S = i => sw * 4 * (i / k) * (1 - i / k); for (let i = 0; i < k; i++) this.seg(P(i), P(i + 1), w, col, 0, [S(i), S(i + 1)]); return this; }
+  cable(a, b, sag = 1, w = .03, sw = .05, k = 14, col = INK) { if (this.wires) this.cables.push({ a, b, sag, w, k, from: this.L.a.length / 4, runs: [] }); const P = i => { const t = i / k; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t]; }, S = i => sw * 4 * (i / k) * (1 - i / k); for (let i = 0; i < k; i++) this.seg(P(i), P(i + 1), w, col, 0, [S(i), S(i + 1)]); return this; }
   // box from corner to corner in world axes
   box(x0, x1, y0, y1, z0, z1, o) { const g = new T.BoxGeometry(Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0)); g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); return this.add(g, o); }
   // box with cut corners all round: soft shapes with one outline (hull) instead of twelve hard lines
@@ -86,10 +88,10 @@ export class Build {
   }
   count() { return { solid: this.solid.p.length / 9 | 0, free: this.free.p.length / 9 | 0, cut: this.cut.p.length / 9 | 0, hull: this.hull.p.length / 9 | 0, lines: this.L.a.length / 2 }; }
   meshes(M) {
-    const out = [this.solid.mesh(M.solid)]; if (this.free.p.length) { const m = this.free.mesh(M.solid); m.userData.noShadow = 1; out.push(m); } if (this.cut.p.length) out.push(this.cut.mesh(M.cut));
-    if (this.hull.p.length) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(this.hull.p), 3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(this.hull.n), 4, true)); g.computeBoundingSphere(); const m = new T.Mesh(g, M.hull); m.userData.noShadow = 1; out.push(m); }
+    const made = this.made = {}, out = [made.solid = this.solid.mesh(M.solid)]; if (this.free.p.length) { const m = this.free.mesh(M.solid); m.userData.noShadow = 1; out.push(made.free = m); } if (this.cut.p.length) out.push(made.cut = this.cut.mesh(M.cut));
+    if (this.hull.p.length) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(this.hull.p), 3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(this.hull.n), 4, true)); g.computeBoundingSphere(); const m = made.hull = new T.Mesh(g, M.hull); m.userData.noShadow = 1; out.push(m); }
     if (this.L.a.length) { const g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('aA', new T.InstancedBufferAttribute(new Float32Array(this.L.a), 4)); g.setAttribute('aB', new T.InstancedBufferAttribute(new Float32Array(this.L.b), 4)); g.setAttribute('aC', new T.InstancedBufferAttribute(new Uint8Array(this.L.c), 4, true)); g.setAttribute('aS', new T.InstancedBufferAttribute(new Float32Array(this.L.s), 2));
-      g.instanceCount = this.L.a.length / 4; const bb = new T.Box3(); for (let i = 0; i < this.L.a.length; i += 4) bb.expandByPoint(v.set(this.L.a[i], this.L.a[i + 1], this.L.a[i + 2])); g.boundingSphere = bb.getBoundingSphere(new T.Sphere()); g.boundingSphere.radius += 1; const m = new T.Mesh(g, M.line); m.userData.noShadow = 1; m.renderOrder = 2; out.push(m); }
+      g.instanceCount = this.L.a.length / 4; const bb = new T.Box3(); for (let i = 0; i < this.L.a.length; i += 4) bb.expandByPoint(v.set(this.L.a[i], this.L.a[i + 1], this.L.a[i + 2])); g.boundingSphere = bb.getBoundingSphere(new T.Sphere()); g.boundingSphere.radius += 1; const m = made.L = new T.Mesh(g, M.line); m.userData.noShadow = 1; m.renderOrder = 2; out.push(m); }
     this.solid = this.free = this.cut = this.hull = this.L = null; return out;
   }
 }
