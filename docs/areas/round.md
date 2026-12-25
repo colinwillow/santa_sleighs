@@ -11,7 +11,7 @@ Written by `node tools/round.mjs` (top of that file: how). Every entry of the st
 | ok | kitchen | street.html?kitchen=1 | 22 s | 0.1 s | 0 | 143786 | 81 | 1 | 12-25 04:58 b1e9325 |
 | ok | chimney | street.html?chimney=1 | 18.2 s | 0.1 s | 0 | 114671 | 59 | 1 | 12-25 05:03 b1e9325 |
 | ok | night | street.html?night=1 | 17.4 s | 0.1 s | 0 | 163745 | 81 | 3 | 12-25 05:17 dc61ac7 |
-| ok | snowman | street.html?night=1&snowman=1 | 9 s | 0.1 s | 0 | 160882 | 79 | 3 | 12-25 05:16 dc61ac7 |
+| ok | snowman | street.html?night=1&snowman=1 | 13.3 s | 0.1 s | 0 | 171078 | 86 | 3 | 12-25 05:23 9c92b4c0 |
 | ok | town | street.html?town=1 | 14 s | 0.1 s | 0 | 176687 | 136 | 18 | 12-25 05:18 dc61ac7 |
 | ok | diner | street.html?layout=diner_lot&fight=1 | 23 s | 0.1 s | 0 | 143884 | 71 | 2 | 12-25 05:18 dc61ac7 |
 | ok | drivein | street.html?try=diner/drivein&empty=1&at=0,-14,0&spot=order | 40.9 s | 0.4 s | 0 | 38871 | 29 | 1 | 12-25 04:41 f987a2b |
@@ -26,7 +26,7 @@ Written by `node tools/round.mjs` (top of that file: how). Every entry of the st
 | ok | sack | street.html?sack=1 | 17.4 s | 0.1 s | 0 | 127447 | 56 | 2 | 12-25 04:44 f987a2b |
 | ok | elf | street.html?santa=elf | 5 s | 0.1 s | 0 | 142989 | 67 | 0 | 12-25 05:00 b1e9325 |
 | ok | things | assets.html | 1.7 s | - s | 0 | - | - | 25 | 12-25 04:44 f987a2b |
-| ok | street | street.html | 21 s | 0.1 s | 0 | 189900 | 105 | 2 | 12-25 05:19 dc61ac7 |
+| ok | street | street.html | 4.8 s | 0.1 s | 0 | 198736 | 108 | 2 | 12-25 05:23 9c92b4c0 |
 | ok | title only | street.html?title=1 | 9.7 s | 0.4 s | 0 | 151577 | 63 | 0 | 12-25 04:45 f987a2b |
 | ok | delivery, elf | street.html?deliver=1&elf=1 | 17.8 s | 0.1 s | 0 | 140322 | 73 | 1 | 12-25 05:01 b1e9325 |
 | ok | delivery, no elf | street.html?deliver=1&night=1&elf=0 | 35.3 s | 0.1 s | 0 | 150562 | 93 | 2 | 12-25 05:04 b1e9325 |
