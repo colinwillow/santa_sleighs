@@ -14,9 +14,8 @@ function inside(m) {
   f = swap(f, 'c=mix(sd,a,lit); vec3 H', 'float q0=sqrt(max(vL,.001))*5.2+(j-.5)*1.1, q1=floor(q0)+st(.5,fract(q0)), q2=q1/5.2; c=a*mix(1.,clamp(q2*q2/max(vL,.02),.55,1.6),.62)*mix(.55,1.,hm); lit=0.; vec3 H');
   k.vertexShader = v; k.fragmentShader = f; own.set(m, k); return k;
 }
-// pack.js pours everything of one material into one mesh and always sends all of it. Things that are seen and hidden together get their own copy of the material, so they are poured on their own: of(name of the top group) => which lot
-const lots = new Map();
-export function apart(A, of) { A.root.traverse(m => { if (!m.isMesh || !m.geometry.attributes.position) return; let g = m; while (g.parent && g.parent !== A.root) g = g.parent; const c = of(g.name); if (c == null || g === m) return; const k = m.material.uuid + c; if (!lots.has(k)) { const q = m.material.clone(); if (m.material.uniforms) q.uniforms = m.material.uniforms; lots.set(k, q); } m.material = lots.get(k); }); }
+// things that are seen and hidden together are poured together (pack.js, userData.cell): of(name of the top group) => which lot
+export const apart = (A, of) => { for (const g of A.root.children) { const c = of(g.name); if (c != null) g.userData.cell = c; } };
 // cuts triangles in two until no edge is longer than `max`
 function fine(g, max, inside) {
   const names = Object.keys(g.attributes), at = names.map(n => g.attributes[n]), out = at.map(() => []), P = g.attributes.position, V = [];
