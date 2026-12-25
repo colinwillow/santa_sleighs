@@ -1,6 +1,7 @@
 # HOUSES
 
 ## Where it stands (Dec 25, end of the big push). The houses one plays in: `assets/houses/`
+- **Done: Walter's house, the one you really walk into** (`street.html?walter=1`): `assets/houses/walter/`. TEMPLATE for all later houses, see just below. Sheets `houses_44.jpg` (plan, rooms), `houses_45.jpg` (Walter, the chase).
 - **Done: the old man's house** (`street.html?chimney=1`): `gulp.js` chimney, `flue.js` down and up, `towerroom.js` room, `nap.js` the sleeper, `climb.js` ladder. Free circle 6.1 m.
 - **Done: the inventor's trailer** (`?kitchen=1`): `kitchen.js` the play, `kitchenroom.js` + `workshop.js` the rooms, `contraption.js` the machine. Free circle 5.0 m.
 - Both: everything by the hand button; present and cookies with `assets/home/hands.js`; `aside.js` takes the camera to his side.
@@ -11,6 +12,21 @@
 - **Known flaw:** in the old man's room the tree can stand between the camera and Santa when he is right beside it.
 - **Question for Colin:** does the hint that Santa himself is a wind-up toy stay in the toy shop? It is still in.
 - Pictures: `images/feedback/push/assets/built/houses_41.jpg` to `houses_43.jpg`.
+
+### Walter's house = the template (`assets/houses/walter/`)
+Four things that can be exchanged one by one:
+| what | file | how |
+|---|---|---|
+| plan | `plan.js` | rooms, ways, doors, where couch, tree and table stand: plain numbers. `walter(S, H, { plan })` takes another one |
+| furniture | `tidy.js` | one `add(name, place, { build, box, wall })` per thing; `wall` = goes away together with that wall |
+| person | `sleeper.js`, `moves.py` | the noise table `NOISE`, clips made with `python3 assets/houses/walter/moves.py` |
+| reaction | `temper.js` | table `TEMPER`: speed, slaps, slippers. What comes after (lock, porch light, curtain): `AFTER` in `index.js` |
+
+- `outside.js` + `inside.js`: the shell. Only one is there at a time; the inside loads when he is within 22 m. Bigger inside (12.2 x 9 m) than outside (9 x 6.3 m).
+- Measured: largest empty rectangle in the living room 6.9 x 8.0 m, hall 3.2 m, ways 2.6 and 1.7 m, doors 1.6 m, ceiling 3.4 m. The way to the back room is under the 2.5 m asked for.
+- Cost: inside 75 to 94 thousand triangles, 28 to 58 draws; view from outside in an empty street 37 to 61 thousand, 29 to 45 draws.
+- Into a street: `const W = await walter(S, H, { x, z, a, r, cam })`, each frame `W.step(dt)`, and skip the street's own step while `W.in`.
+- **Not tested:** a phone and its frame rate, the sounds by ear, together with the town, the front door with his own fist (a blow of that strength was handed to it: it bursts, Walter turns over), shooting indoors.
 
 The rest of this page is the older set in `pieces/houses/`.
 
