@@ -28,7 +28,9 @@ const SAY = {
   car_shy: { more: [[0, 'cc_toot*1'], [0, 'sa_snow*6']] },
   founder_wants: { more: [[0, 'st_coin*2'], [0, 'st_iron']] },
   snowman_machine: { more: [[0, 'st_squeal*2'], [0, 'sa_snow*6'], [0, 'st_snow_plop'], [0, 'st_spring*2'], [0, 'st_wood*2'], [0, 'ms_patter*3'], [0, 'hm_creak*2'], [0, 'ms_clack*2'], [0, 'ms_breathin'], [0, 'ms_pop*2'], [0, 'ms_sock*2'], [0, 'st_ratchet'], [0, 'ms_woodstep*2'], [0, '~ms_roll_loop']] },
+  parade_float: { more: [[0, 'ca_hiss'], [0, 'fi_cloth*2'], [0, 'hm_creak*2'], [0, 'ms_ice*2'], [0, 'ms_icicle*2'], [0, 'pl_relay'], [0, 'st_bell'], [0, 'st_chain'], [0, 'st_lid*2'], [0, 'st_ratchet'], [0, 'st_snow_plop'], [0, 'st_snow_slide'], [0, 'st_spring*2'], [0, 'st_squeal*2'], [0, 'st_tin*3'], [0, 'st_wood*2'], [0, 'yf_ho'], [0, 'yf_sigh'], [0, 'yf_wake'], [0, '~yf_one_loop'], [0, '~yf_two_loop'], [0, '~ms_roll_loop']] },
+  finish_ribbon: { more: [[0, 'ms_tear']] },
   fence_gate: { open: [[.05, 'st_squeal*2', .6], [.05, 'st_wood*2', .6, 1.2, -1]] },
 };
-const LOOP = { sa_slide_loop: 2.08, ms_roll_loop: 2.2, ms_fan_loop: 3.7, hm_music_loop: 34 }, key = n => n.replace('~', '').split('*')[0]; export const sounds = { one: {}, loop: {} }, SAYS = {};
+const LOOP = { sa_slide_loop: 2.08, ms_roll_loop: 2.2, ms_fan_loop: 3.7, hm_music_loop: 34, yf_one_loop: 4, yf_two_loop: 4 }, key = n => n.replace('~', '').split('*')[0]; export const sounds = { one: {}, loop: {} }, SAYS = {};
 for (const id in SAY) for (const act in SAY[id]) for (const e of SAY[id][act]) { const [, n] = e, k = key(n), c = +n.split('*')[1]; if (n[0] === '~') sounds.loop[k] = [k, LOOP[k]]; else sounds.one['yd_' + k] = c ? Array.from({ length: c }, (_, i) => `${k}_${i + 1}`) : k; ((SAYS[id] ||= {})[act] ||= []).push([e[0], n[0] === '~' ? n : 'yd_' + k, ...e.slice(2)]); }
