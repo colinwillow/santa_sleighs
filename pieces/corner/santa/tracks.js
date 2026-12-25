@@ -1,6 +1,7 @@
 // What he leaves behind: boot prints and slide grooves in the snow, a few white steps on the road when he comes out of it, and lumps of snow flying off his boots. One draw for all of it.
 import * as T from 'three';
 import { U, COMMON } from '../look.js';
+import { furrow } from '../furrow.js';
 const N = 260, CHUNK = 90, BOX = { x0: -7, x1: 6.6, z0: -44, z1: 4, y0: -.1, y1: 1.5 }, CELL = .06;
 const V = `in vec4 a0,a1,a2; uniform float uNow; out vec2 q; out vec3 vP; out float vD,vA; flat out vec2 vK; flat out vec3 vN;
 void main(){ float t=uNow-a2.y, l=t/a2.w; vec3 p=a0.xyz; vec2 c=position.xy; q=c; vK=vec2(a2.z,a2.x); vA=l; vN=vec3(0,1,0); if(a2.w<=0.||l>1.){ gl_Position=vec4(2.,2.,2.,1.); return; }
@@ -26,11 +27,16 @@ export function tracks(S, r, B, M) {
   const uni = { ...U, uNow: { value: 0 } }, mesh = new T.Mesh(g, new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: uni, vertexShader: V, fragmentShader: F, side: T.DoubleSide })); mesh.frustumCulled = false; mesh.visible = false; S.scene.add(mesh);
   let now = 0, ic = 0, ip = 0, seed = 7, wet = 0, far = 0, was = [false, false], air = false, roll = false; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, set = (i, a, b, c) => { A[0].set(a, i * 4); A[1].set(b, i * 4); A[2].set(c, i * 4); for (const x of A) x.needsUpdate = true; mesh.visible = true; };
   const snowy = (x, z) => S.ground(x, z) > .035;
-  const mark = (x, z, yaw, kind, s) => { const e = .1, h = top(x, z), hx = top(x + e, z) - top(x - e, z), hz = top(x, z + e) - top(x, z - e); const k = .16 / Math.max(.16, Math.hypot(hx, hz)); set(CHUNK + ip, [x, h + .012, z, s], [-hx * k, 2 * e, -hz * k, 0], [yaw, now, kind, kind === 2 ? 7 : 16]); ip = (ip + 1) % (N - CHUNK); };
+  const floors = [];
+  const mark = (x, z, yaw, kind, s) => { const e = .1, f = floors.reduce((y, l) => l.floor(x, z) ?? y, null), h = f === null ? top(x, z) : Math.max(f, top(x, z)), hx = f !== null ? 0 : top(x + e, z) - top(x - e, z), hz = f !== null ? 0 : top(x, z + e) - top(x, z - e); const k = .16 / Math.max(.16, Math.hypot(hx, hz)); set(CHUNK + ip, [x, h + .012, z, s], [-hx * k, 2 * e, -hz * k, 0], [yaw, now, kind, kind === 2 ? 7 : 16]); ip = (ip + 1) % (N - CHUNK); };
   const fly = (x, y, z, n, vx, vz, up, s) => { for (let i = 0; i < n; i++) { const a = rnd() * 6.283, w = .35 + rnd() * .9; set(ic, [x + Math.cos(a) * .1, y + .04, z + Math.sin(a) * .1, s * (.5 + rnd() * .8)], [vx * (.5 + rnd() * .6) + Math.cos(a) * w, up * (.5 + rnd() * .7), vz * (.5 + rnd() * .6) + Math.sin(a) * w, 0], [rnd(), now, 0, .32 + up * .12 + rnd() * .16]); ic = (ic + 1) % CHUNK; } };
-  return dt => { now += dt; uni.uNow.value = now; const P = M.P, x = P.pos.x, z = P.pos.z, v = P.vel, sp = Math.hypot(v.x, v.z), sn = !P.on && snowy(x, z), fx = Math.sin(P.yaw), fz = Math.cos(P.yaw), d = M.step.down(P.phase, M.W); if (sn) wet = 5;
+  const go = dt => { now += dt; uni.uNow.value = now; const P = M.P, x = P.pos.x, z = P.pos.z, v = P.vel, sp = Math.hypot(v.x, v.z), sn = !P.on && snowy(x, z), fx = Math.sin(P.yaw), fz = Math.cos(P.yaw), d = M.step.down(P.phase, M.W); if (sn) wet = 5;
     if (P.grounded && !P.over && !P.on) d.forEach((on, s) => { if (on && !was[s] && sp > .5) { const f = M.step.foot(s), a = f.x - fx * .08, b = f.z - fz * .08, w = snowy(a, b); if (w) { mark(a, b, P.yaw, 1, .28); if (sp > 3) fly(a, top(a, b), b, 2 + Math.round(sp / 3), -v.x * .1, -v.z * .1, 1 + sp * .16, .045); } else if (wet > 0) { wet--; mark(a, b, P.yaw, 2, .225); } } }); was = d;
     // landing, dodge and slide throw more of it
     if (!P.grounded) air = true; else if (air) { air = false; if (sn) { fly(x, top(x, z), z, 12, v.x * .25, v.z * .25, 1.7, .06); mark(x, z, P.yaw, 3, .3); } else if (P.landed > 9) fly(x, .02, z, 4, v.x * .2, v.z * .2, 1.1, .035); P.landed = 0; }
     const low = P.grounded && (P.slideT > 0 || P.rollT > 0 || P.frollT > .5); if (low && sp > 2) { far += sp * dt; while (far > .26) { far -= .26; const b = Math.min(far, .5) / sp, a = x - v.x * b, c = z - v.z * b; if (P.on) continue; if (snowy(a, c)) { mark(a, c, Math.atan2(v.x, v.z), 3, .27); fly(a, top(a, c), c, 3, v.x * .3, v.z * .3, 1.9, .06); } else if (rnd() < .5) fly(a, .02, c, 1, v.x * .3, v.z * .3, 1.1, .035); } } else far = 0; };
+  // for what he pulls behind him: see furrow.js
+  // the prints that lie under a new floor come up on it
+  const over = (x, z, r, y) => { const a = A[0].array, n = A[1].array; let hit = false; for (let i = CHUNK; i < N; i++) { const k = i * 4; if (A[2].array[k + 2] < .5 || Math.hypot(a[k] - x, a[k + 2] - z) > r) continue; a[k + 1] = y + .012; n[k] = n[k + 2] = 0; n[k + 1] = .2; hit = true; } if (hit) A[0].needsUpdate = A[1].needsUpdate = true; };
+  go.furrow = o => { const f = furrow(S, top, { ...o, over }); floors.push(f); return f; }; return go;
 }
