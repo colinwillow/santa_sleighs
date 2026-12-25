@@ -29,10 +29,9 @@ for i in range(int(round(END * FPS)) + 1):
     for j in F: R[j] = mix(mix(R0[j], g.R[j], wide * .8), FIST[j], snap)
     RR.append(R); TT.append(T[h])
 print('belt: arm short by cm', round(miss * 100, 1)); save('belt', RR, TT, lambda n: any(s in n for s in ('Spine', 'Neck', 'Head', 'Right')) and not any(s in n for s in ('UpLeg', 'Leg', 'Foot', 'Toe')))
-A = one
-if 'bottle_1' not in I: raise SystemExit()
-# ---- the kick, and what it does to his foot (Santa only)
-COCK, HIT, OFF, HOP, N, END = .30, .42, .56, .86, 3, 2.75; ONE = .40; DONE = HOP + N * ONE; RR, TT, front, miss = [], [], 0, 0; f0 = P0[I['RightFoot']]; toes = lambda d: qmul(rotvec(np.radians(A(d, 0, 0))[None])[0], W0[I['RightFoot']])
+# ---- the kick, and what it does to his foot (everything in lengths of his leg)
+LEN = lambda s: sum(np.linalg.norm(P0[I[s + a]] - P0[I[s + b]]) for a, b in (('UpLeg', 'Leg'), ('Leg', 'Foot'))); KL = 1 if 'bottle_1' in I else LEN('Right') / .503; one_ = one; A = lambda *x: one_(*x) * KL
+COCK, HIT, OFF, HOP, N, END = .30, .42, .56, .86, 3, 2.75; ONE = .40; DONE = HOP + N * ONE; RR, TT, front, miss = [], [], 0, 0; f0 = P0[I['RightFoot']]; toes = lambda d: qmul(rotvec(np.radians(one_(d, 0, 0))[None])[0], W0[I['RightFoot']])
 for i in range(int(round(END * FPS)) + 1):
     t = i / FPS; R, T = R0.copy(), T0.copy(); cock = sm(t, .02, COCK) * (1 - sm(t, COCK, HIT)); hit = sm(t, COCK + .02, HIT) * (1 - sm(t, HIT + .07, OFF + .08)); hurt = sm(t, HIT + .10, HOP) * (1 - sm(t, DONE - .05, DONE + .40)); one = cock + hit + hurt; one = min(1, one)
     u = (t - HOP) / ONE; hop = np.sin(np.pi * (u % 1)) * (0 <= u < N); land = np.exp(-(u % 1) * 9) * (0 < u < N + .5); jar = np.exp(-max(0, t - HIT) * 9) * (t >= HIT)
