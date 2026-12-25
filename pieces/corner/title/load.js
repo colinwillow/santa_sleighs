@@ -1,15 +1,17 @@
-// The picture while the street loads: the same sign drawn flat from the same numbers (data.js), seen by the same eye. One letter comes on for every step of real progress. No three.js in here, everything together about 20 KB.
+// The picture while the street loads, with ?title=1 and without: the same sign drawn flat from the same numbers (data.js), seen by the same eye. One letter comes on for every step of real progress. No three.js in here, everything together about 20 KB.
 import { WORDS, AT, YAW, FRONT, DEPTH, ARROW, MOON, DRIFTS, VIEW, outline, letters, tubes, faces, ridge } from './data.js';
 import { loops } from './letters.js';
 // what is fetched, in KB unpacked, only to know how far it is (node pieces/corner/title/files.mjs prints this list). A file missing here is loaded all the same, it just does not count.
 export const FILES = {
   vendor: { 'three.core.min.js': 372, 'three.module.min.js': 331, 'GLTFLoader.js': 113, 'BufferGeometryUtils.js': 35 },
-  'pieces/corner': { 'look.js': 12, 'street.js': 3, 'build.js': 13, 'snow.js': 4, 'solids.js': 3, 'porch.js': 15, 'walls.js': 8, 'life.js': 3, 'things.js': 35, 'art/tiles.webp': 149, 'art/plates.webp': 425, 'art/noise.png': 732 },
-  'pieces/corner/santa': { 'index.js': 1, 'moves.js': 14, 'thumbs.js': 5, 'body.js': 8, 'hat.js': 4, 'camera.js': 9, 'tracks.js': 7, 'legs.js': 6, 'drunk.js': 7, 'santa2.webp': 361, 'santa2.glb': 1390 },
+  'pieces/corner': { 'look.js': 12, 'street.js': 3, 'build.js': 13, 'snow.js': 4, 'solids.js': 3, 'porch.js': 15, 'walls.js': 8, 'life.js': 3, 'things.js': 35, 'art/tiles.webp': 149, 'art/plates.webp': 425, 'strips.js': 4, 'art/noise.webp': 361 },
+  'pieces/corner/santa': { 'index.js': 1, 'moves.js': 14, 'thumbs.js': 5, 'body.js': 8, 'hat.js': 4, 'camera.js': 9, 'tracks.js': 7, 'legs.js': 6, 'drunk.js': 7, 'sound.js': 6, 'santa2.webp': 430, 'santa2_lit.webp': 105, 'santa2.glb': 1122 },
+  assets: { 'sound.js': 6, 'street/bed.js': 4 },
   'pieces/corner/title': { 'index.js': 6, 'sign.js': 15, 'neon.js': 8, 'gag.js': 2, 'company.js': 5, 'blocks.js': 3, 'start.js': 5, 'art/sign.webp': 137 },
 };
 const BYTES = .80, INK = '#14120d', SKY = ['#23443d', '#2c5249'], C = { red: '#3b1412', yel: '#4c4715', side: '#2f2516', rim: '#5a4a26', snow: '#cfc6aa', shade: '#78a9a2', off: '#6c736f', offHi: '#a5a9a4', iron: '#5c3a28' }, LIT = [{ glow: '#ff2d18', tube: '#ff4c30', core: '#ffc2a6' }, { glow: '#ffb01c', tube: '#ffcb3c', core: '#fff3bd' }];
-export function loader() {
+// o.title: false = the street without the title screen (its files are not fetched, and the sign goes the moment the street stands); o.santa: another Santa's files
+export function loader(o = {}) {
   const box = document.createElement('div'); box.style.cssText = 'position:fixed;inset:0;z-index:5;pointer-events:none;background:#284c44;transition:opacity .55s linear'; const css = document.createElement('style'); css.textContent = '@keyframes tube{0%{opacity:0}8%{opacity:.9}16%{opacity:.1}30%{opacity:.15}36%{opacity:1}46%{opacity:.35}56%,100%{opacity:1}}.tube{opacity:0;position:absolute}.tube.on{animation:tube .42s linear forwards}'; document.head.append(css); document.body.append(box);
   const Ls = letters().map(L => ({ ...L, T: tubes(L), F: L.word === 1 ? faces(L) : null })), N = Ls.length, els = []; let lit = 0, want = 0, last = 0, timer = 0, gone = false;
   const ms = MOON.s, H = MOON.hat, hu = [-Math.sin(H.rot), Math.cos(H.rot)], moonF = (x, y) => Math.max(Math.hypot(x, y) - .5 * ms, .471 * ms - Math.hypot(x + .404 * ms, y), (x - H.at[0]) * hu[0] + (y - H.at[1]) * hu[1] - .06), mb = [-.55 * ms, -.55 * ms, .55 * ms, .55 * ms], moon = loops(moonF, mb, -.012, .05, .008), moonT = loops(moonF, mb, -.05, .035, .004);
@@ -54,11 +56,11 @@ export function loader() {
   // one at a time, never two at once, however fast it goes
   function run() { timer = 0; if (gone || lit >= want) return; const t = performance.now(); if (t - last > 34) { last = t; lit++; show(); } timer = setTimeout(run, 36); }
   const at = p => { want = Math.max(want, p >= 1 ? N + 1 : Math.floor(p * N)); if (!timer) run(); };
-  const all = Object.entries(FILES).flatMap(([d, l]) => Object.entries(l).map(([f, n]) => ({ u: new URL(`../../../${d}/${f}`, import.meta.url).href, n: n * 1024, k: 0 }))), sum = all.reduce((s, f) => s + f.n, 0), count = () => at(BYTES * all.reduce((s, f) => s + f.k * f.n, 0) / sum);
+  const all = Object.entries(FILES).filter(([d]) => o.title !== false || !d.endsWith('/title')).flatMap(([d, l]) => Object.entries(l).map(([f, n]) => [o.santa ? f.replace(/^santa2(?=[._])/, o.santa) : f, n]).map(([f, n]) => ({ u: new URL(`../../../${d}/${f}`, import.meta.url).href, n: n * 1024, k: 0 }))), sum = all.reduce((s, f) => s + f.n, 0), count = () => at(BYTES * all.reduce((s, f) => s + f.k * f.n, 0) / sum);
   async function get(f) { try { const r = await fetch(f.u), b = r.body && r.body.getReader(); if (b) for (let n = 0; ;) { const { done, value } = await b.read(); if (done) break; n += value.length; f.k = Math.min(.99, n / f.n); count(); } else await r.arrayBuffer(); } catch (e) { } f.k = 1; count(); }
   const paint = () => new Promise(k => { const t = setTimeout(k, 120); requestAnimationFrame(() => setTimeout(() => { clearTimeout(t); k(); }, 0)); });
   draw(); addEventListener('resize', draw);
   return { at, get lit() { return lit; }, files: () => paint().then(() => Promise.all(all.map(get))), step: p => { at(p); return paint(); },
     // the real sign stands behind it, drawn at least twice: let go
-    async done() { at(1); while (lit <= N) await new Promise(k => setTimeout(k, 30)); await paint(); await paint(); await new Promise(k => setTimeout(k, 260)); gone = true; removeEventListener('resize', draw); box.style.opacity = 0; setTimeout(() => { box.remove(); css.remove(); }, 700); } };
+    async done() { at(1); if (o.title === false) { await paint(); await paint(); } else { while (lit <= N) await new Promise(k => setTimeout(k, 30)); await paint(); await paint(); await new Promise(k => setTimeout(k, 260)); } gone = true; removeEventListener('resize', draw); box.style.opacity = 0; setTimeout(() => { box.remove(); css.remove(); }, 700); } };
 }
