@@ -40,7 +40,7 @@ function step(dt, blind) {
 }
 window.CORNER = { H, cam, step, eye, S, r, play: () => { window.LOCK = 0; H.B.root.visible = true; fit(); }, set: (x, y, z, a = 0, p = 0) => { window.LOCK = 1; fit(); eye.set(x, y, z); yaw = a; pit = p; }, info: () => ({ ...r.info.render }) };
 // all shaders at once, beside the page where the phone can do that; the sign goes on flickering meanwhile
-if (AR) await (await import('./assets/home/here.js')).here(S); if (LD || AR) { cam.updateMatrixWorld(); await Promise.race([r.compileAsync(S.scene, cam).catch(() => {}), new Promise(k => setTimeout(k, 6000))]); }
+if (LD || AR) { cam.updateMatrixWorld(); await Promise.race([r.compileAsync(S.scene, cam).catch(() => {}), new Promise(k => setTimeout(k, 6000))]); }
 step(0);
 if (!q.has('shot')) (function loop(n) { requestAnimationFrame(loop); const ms = n - last, dt = Math.min(.1, Math.max(0, ms / 1000)); last = n; if (!MENU.open) { SH.tick(ms); step(dt); } })(last);
 // ?fps=1: everything about the speed in one screenshot (sharp.js)

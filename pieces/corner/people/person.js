@@ -12,7 +12,7 @@ export async function person(S, who, o) {
   const len = n => A[n].getClip().duration, L = new T.Vector3(); const rate = n => o.rate?.[n] || 1, pace = n => (o.pace[n] ?? o.pace) * rate(n); let now = o.loops[0], yaw = o.yaw || 0, moved = 0; w[now] = 1; p.set(...o.at);
   const solid = { n: who, x: p.x, z: p.z, r: .24, y0: p.y, y1: p.y + 1.8 }; if (!o.alone) S.solids.push(solid);
   const spot = shade(); spot.scale.set(.95, 1, 1.1); B.root.add(spot);
-  const M = { B, A, w, solid, pos: p, get now() { return now; }, get t() { return A[now].time; }, get done() { return !loops.has(now) && A[now].time >= len(now) - FADE; }, get yaw() { return yaw; }, set yaw(v) { yaw = v; }, len,
+  const M = { B, A, w, mix, solid, pos: p, get now() { return now; }, get t() { return A[now].time; }, get done() { return !loops.has(now) && A[now].time >= len(now) - FADE; }, get yaw() { return yaw; }, set yaw(v) { yaw = v; }, len,
     go(n) { if (n === now) return; now = n; if (w[n] < .02 || !loops.has(n)) A[n].time = 0; },
     face(to, dt, rate = 2.4) { const t = wrap(to - yaw), m = rate * dt; yaw += Math.max(-m, Math.min(m, t * (1 - Math.exp(-7 * dt)))); return Math.abs(t); },
     // (too = a second clip with the same steps) his feet carry him: only as fast as the walking clip is really showing, and only once he looks where he goes

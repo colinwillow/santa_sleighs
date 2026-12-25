@@ -156,3 +156,7 @@ In sleigh 2 he sits beside Santa unless `?elf=0` (or the player is the elf). `pe
 
 ## A bottle off the belt, a kick (Dec 25)
 Both through `santa/act/act.js`, made by `santa/act/moves.py` for Santa 3. `act(M, 'belt')`: .87 s, his hand closes round the bottle at .27, right arm and upper body only, works while he walks and ends where `throw` begins. `act(M, 'kick')`: the flat right boot, on it at .42, .75 m in front of him and .7 m high; then three hops on the other foot, 2.7 s in all. Sheet: `images/feedback/push/corner/santa3_belt_kick.jpg`.
+
+## The old man in the armchair (Dec 25, `people/doze.py`, `people/doze/*.json`; sheet `oldman_doze.jpg`)
+Baked clips for the armchair of `assets/home`: `doze` (loop, one breath 4.4 s, head on his shoulder, one hand on his belly, the other limp on the armrest), `stir` (once, 3 s: he jerks, wipes something from his face, sinks back), `glare` (loop: head up a little, for the one open eye), `sit` (loop: awake, both hands on the armrests).
+Playing them: `const p = await person(...), M = { mix: p.mix, act: p.A, D: {}, sit: '../../people/doze/' }, d = await sitting(M, 'doze')`, then `d.sit(dt)` every frame instead of `p.step(dt)`; `stir.go()` first, `stir.done` = back to `doze`. His root stands on the floor at the armchair's own place, same turn. Lids, bubble, snoring and what wakes him: `assets/houses/nap.js`.
