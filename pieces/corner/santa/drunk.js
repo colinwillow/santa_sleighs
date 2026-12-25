@@ -27,10 +27,9 @@ export function drunk(mix, clips) {
 }
 // Whole clips: one plays, or two cross over when he starts, stops or speeds up. Never a standing mix of two leg poses.
 // Two sets. TIRED is how he is in normal play (Colin, Dec 25: the drunk walk is annoying, the drunk idle moves far too much): a heavy straight walk, a plain jog, hardly moving when he stands; a big sway only after EVENT seconds of standing, once, half as fast.
-// DRUNK, the whole thing, is for the story and after the milk: D.tipsy(true), D.tipsy(seconds), D.tipsy(false). ?drunk=.5 ... 1 always drunk, ?drunk=0 the plain sober clips.
-export const MILK = 20;
+// DRUNK, the whole thing, is only for moments in which the story moves him, never while the player steers: D.tipsy(true), D.tipsy(seconds), D.tipsy(false). ?drunk=.5 ... 1 always drunk, ?drunk=0 the plain sober clips.
 const SETS = { tired: { idles: ['rest'], walk: 'trudge', run: 'tjog', least: .4 }, drunk: { idles: IDLE, walk: 'dwalk', run: 'drun', least: .4 } }, EVENT = { from: 12, to: 20, rate: .55, fade: .9 };
-export const STICK = { at: .45, speed: 1.0 };
+export const STICK = { at: .30, speed: 1.4 };
 export function plain(mix, clips, GO = GO1) {
   const act = {}, w = {}, from = {}, jog = clips.find(c => c.name === 'jog'), quick = GO.tired && jog && clips.find(c => c.name === 'trudge') && clips.find(c => c.name === 'rest'); if (quick) { const c = jog.clone(); c.name = 'tjog'; clips.push(c); }
   for (const c of clips) if (/^(di\d|dwalk|drun|rest|trudge|tjog)$/.test(c.name)) { const a = mix.clipAction(c); a.play(); a.setEffectiveWeight(0); a.paused = true; act[c.name] = a; w[c.name] = from[c.name] = 0; }
