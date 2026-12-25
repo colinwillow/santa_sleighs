@@ -1,6 +1,6 @@
 """python3 -B gestures.py in.glb out.glb who : gestures the clip library does not have, made on top of a clip the figure already has in the file. The right hand goes through KEYS (metres, from the floor under him; z = where he looks, his right = -x), arm solved once here, nothing of it runs in the game.
 left: the same for the left hand. loop: a clip that goes round; both hands stay where the keys say and `rub` moves them (times a clip, phase, wrist, fingers, palm).
-wrist, fing: where the fingers point, palm: where the palm looks, hand: 0 as in the clip, 1 fist, 2 first finger out. body: lean of the back, + forward; head: nod, + down."""
+wrist, fing: where the fingers point, palm: where the palm looks, hand: 0 as in the clip, 1 fist, 2 first finger out, 3 relaxed, 4 two fingers out (a cigarette), 5 flat. body: lean of the back, + forward; head: nod, + down."""
 import sys, os; sys.dont_write_bytecode = True; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../tools/stocky'))
 from glb import *
 R3 = lambda x: np.asarray(x, float); un = lambda v: v / np.linalg.norm(v); sm = lambda x: x * x * (3 - 2 * x); FPS = 30
@@ -19,6 +19,24 @@ MOVES = {'oldman': {
   'wring': {'base': 'idle', 'len': 3.2, 'loop': 1, 'keys': [(0, [-.075, 1.13, .27], [.80, .10, .38], [.25, -.55, -.8], 3)], 'left': [(0, [.085, 1.08, .25], [-.80, .25, .30], [.15, .75, -.45], 3)], 'rub': (4, .0, [.022, .012, .008], [0, .28, 0], [0, .35, .2]), 'rubl': (4, 2.2, [-.012, -.012, 0], [0, -.22, 0], [.2, -.3, 0]), 'body': [(0, .10), (3.2, .10)], 'sway': (1, .22)},
   # bends out sideways to see past something, one hand at his chest, and is back in a hurry
   'peek': {'base': 'idle', 'len': 3.4, 'keys': [(0,), (.7, [-.02, 1.24, .22], [.75, .55, .1], [.1, .1, -1], 3), (2.6, [-.02, 1.24, .22], [.75, .55, .1], [.1, .1, -1], 3), (3.2,), (3.4,)], 'side': [(0, 0), (.8, .42), (1.5, .36), (1.9, .46), (2.55, .44), (2.9, 0), (3.4, 0)], 'body': [(0, 0), (.8, .12), (2.55, .12), (2.9, 0), (3.4, 0)], 'look': [(0, 0), (.9, .15), (1.5, -.35), (1.9, .25), (2.6, .2), (2.9, 0), (3.4, 0)]}}}
+# the waitress: all places are assets/diner/waitress.js seen from where she stands (waitress_serve for pour and push, 1.55 m behind the middle of the room at waitress_counter's x for wipe and smoke)
+TOP = 1.021; HIP = ([.205, 1.0, -.045], [-.42, -.42, .80], [-.92, 0, -.4], 3)
+def grip(at, yaw=0, pitch=0, k=1):
+    """right fist round the jug's upright handle: at = the middle of the handle, the jug turned to her left by yaw and tipped by pitch"""
+    c, s_, C, S_ = np.cos(pitch), np.sin(pitch), np.cos(yaw), np.sin(yaw); T = lambda v: np.array([C * v[0] + S_ * (c * v[2] + s_ * v[1]), c * v[1] - s_ * v[2], -S_ * v[0] + C * (c * v[2] + s_ * v[1])]); f, p = T([0, 0, 1]), T([1, 0, 0]); return (list(R3(at) - .07 * f - .035 * p), list(f), list(p), k)
+def lip(at, yaw, pitch):
+    """where the handle is when the lip is at `at`"""
+    c, s_ = np.cos(pitch), np.sin(pitch); y, z = c * .095 - s_ * .19, s_ * .095 + c * .19; return R3(at) - [np.sin(yaw) * z, y, np.cos(yaw) * z]
+JUG, GLASS = [-.085, TOP + .14, .285], [.085, TOP + .09, .43]; SPOUT = lip([.075, TOP + .275, .43], 1.0, 1.15); ASH = [-.02, TOP + .075, .40]; CIG = ([-.29, 1.20, .13], [-.30, .88, .30], [.55, .25, .8], 4); LIPS = ([-.120, 1.232, .205], [.55, .72, -.28], [.35, .15, -.92], 4)
+MOVES['waitress'] = {
+  'stand': {'base': 'breath', 'len': 5.8, 'loop': 1, 'keys': [], 'left': [(0, *HIP)], 'sway': (1, .10), 'body': [(0, .03), (5.8, .03)], 'head': [(0, -.10), (5.8, -.10)]},
+  # over her glasses: the head goes down, the eyes stay on him
+  'glance': {'base': 'breath', 'len': 3.6, 'keys': [], 'left': [(0, *HIP), (3.6, *HIP)], 'head': [(0, 0), (.7, .30), (2.7, .34), (3.6, 0)], 'body': [(0, .03), (.7, .12), (2.7, .12), (3.6, .03)]},
+  'wipe': {'base': 'breath', 'len': 3.2, 'loop': 1, 'keys': [(0, [-.27, TOP + .055, .27], [-.05, -.18, 1], [0, -1, -.1], 5)], 'rub': (2, 0, [.075, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, .045]), 'left': [(0, *HIP)], 'body': [(0, .24), (3.2, .24)], 'head': [(0, .10), (3.2, .10)]},
+  'pour': {'base': 'breath', 'len': 4.5, 'left': [(0, *HIP), (4.5, *HIP)], 'keys': [(0,), (.6, *grip(JUG)), (.8, *grip(JUG)), (1.25, *grip(R3(JUG) + [-.02, .17, 0], .6, .2)), (1.6, *grip(SPOUT, 1.0, 1.15)), (2.95, *grip(SPOUT + R3([0, .02, 0]), 1.0, 1.35)), (3.3, *grip(R3(JUG) + [-.02, .15, 0], .4, .1)), (3.7, *grip(JUG)), (3.85, *grip(JUG)), (4.5,)], 'body': [(0, .03), (.6, .14), (3.8, .14), (4.5, .03)], 'head': [(0, 0), (.6, .18), (3.5, .18), (4.5, 0)]},
+  'push': {'base': 'breath', 'len': 2.4, 'keys': [], 'left': [(0, *HIP), (.6, [.165, TOP + .09, .345], [-.18, 0, 1], [-1, 0, -.2], 3), (.75, [.165, TOP + .09, .345], [-.18, 0, 1], [-1, 0, -.2], 3), (1.05, [.15, TOP + .10, .50], [-.12, .05, 1], [-.9, -.3, -.1], 3), (1.45, [.16, TOP + .13, .47], [-.1, .1, 1], [-.5, -.85, 0], 3), (2.3, *HIP), (2.4, *HIP)], 'body': [(0, .03), (.6, .16), (1.05, .30), (1.5, .24), (2.4, .03)], 'head': [(0, 0), (.6, .12), (1.05, -.02), (2.4, 0)]},
+  # takes it out of the ashtray, two pulls, puts it back
+  'smoke': {'base': 'breath', 'len': 9, 'left': [(0, *HIP), (9, *HIP)], 'keys': [(0,), (.8, ASH, [.05, -.55, .8], [.1, -.8, -.6], 4), (1.0, ASH, [.05, -.55, .8], [.1, -.8, -.6], 4), (1.9, *LIPS), (2.8, *LIPS), (3.6, *CIG), (5.3, *CIG), (6.0, *LIPS), (6.7, *LIPS), (7.3, *CIG), (7.6, *CIG), (8.2, ASH, [.05, -.55, .8], [.1, -.8, -.6], 4), (8.35, ASH, [.05, -.55, .8], [.1, -.8, -.6], 4), (9,)], 'body': [(0, .03), (.8, .24), (1.0, .24), (1.8, .0), (3.2, -.03), (7.6, -.03), (8.2, .24), (8.4, .24), (9, .03)], 'head': [(0, 0), (.8, .1), (1.8, .06), (2.9, .04), (3.5, -.18), (5.3, -.18), (5.8, .0), (6.7, .05), (7.2, -.18), (7.6, -.18), (8.0, .1), (9, 0)], 'look': [(0, 0), (2.9, 0), (3.5, .30), (5.3, .30), (5.9, 0), (6.7, 0), (7.2, .30), (7.6, .30), (8.1, 0), (9, 0)]}}
 g = Glb(sys.argv[1]); ID = g.id; TH = 'Thumb'
 def track(ks, t): return np.interp(t, [k[0] for k in ks], [k[1] for k in ks]) if ks else 0
 for name, M in MOVES[sys.argv[3]].items():
@@ -40,7 +58,7 @@ for name, M in MOVES[sys.argv[3]].items():
         U, E, H = ID[SD + 'Arm'], ID[SD + 'ForeArm'], ID[SD + 'Hand']; W, X = g.fk(L, TT); w0, q0 = X[:, H].copy(), W[:, H].copy(); sh = shake(t, *M['shake'][:3]) if 'shake' in M else 0 * t; SK = M.get('shake', (0, 0, 0, [0] * 3, [0] * 3)); out = 0; sg = -1 if SD == 'Left' else 1; KY = [*KY, (t[-1] + 1, *KY[0][1:])] if M.get('loop') else KY; rel = qmul(qinv(W[:, E]), W[:, H])
         fingers = [(ID[f'{SD}Hand{f}{j}'], f, j) for f in ('Index', 'Middle', 'Ring', 'Pinky', TH) for j in (1, 2, 3) if f'{SD}Hand{f}{j}' in ID]
         for f in range(len(t)):
-            if rub: a_ = 2 * np.pi * rub[0] * t[f] / t[-1] + rub[1]; r1, r2, r3 = R3(rub[2]) * np.sin(a_), R3(rub[3]) * np.cos(a_), R3(rub[4]) * np.sin(a_ + .8)
+            if rub: a_ = 2 * np.pi * rub[0] * t[f] / t[-1] + rub[1]; r1, r2, r3 = R3(rub[2]) * np.sin(a_) + (R3(rub[5]) * np.cos(a_) if len(rub) > 5 else 0), R3(rub[3]) * np.cos(a_), R3(rub[4]) * np.sin(a_ + .8)
             else: r1 = r2 = r3 = 0
             j = max(0, min(len(KY) - 2, sum(t[f] >= x[0] for x in KY) - 1)); A, B = KY[j], KY[j + 1]; u = sm(np.clip((t[f] - A[0]) / (B[0] - A[0]), 0, 1)); place = lambda K: (w0[f], q0[f], 0., 0) if len(K) < 2 else (R3(K[1]) + sh[f] * R3(SK[3]) + r1, basis(R3(K[2]) + sh[f] * R3(SK[4]) + r2, R3(K[3]) + r3), 1., K[4]); a, z = place(A), place(B); w = a[0] * (1 - u) + z[0] * u; q = slerp(a[1][None], z[1][None], u)[0]; on = a[2] * (1 - u) + z[2] * u; kind = max(a[3], z[3])
             if (a[2] < 1 or z[2] < 1): w = w + np.array([-.06 * sg, 0, .05]) * np.sin(np.pi * u)
@@ -50,7 +68,7 @@ for name, M in MOVES[sys.argv[3]].items():
             r = qmul(qinv(rel[f]), qmul(qinv(wf), q)); an = 2 * np.arctan2(r[1], r[3]); an = np.arctan2(np.sin(an), np.cos(an)); wf = qmul(rotvec((un(en - el) * an * .5 * on)[None])[0], wf)
             L[f, U] = qmul(qinv(W[f, g.par[U]]), wu); L[f, E] = qmul(qinv(wu), wf); L[f, H] = qmul(qinv(wf), q)
             for n_, fi, k_ in fingers:
-                bend = [.35, .55, .5][k_ - 1] if fi == TH else 0.03 if (kind == 2 and fi == 'Index') else [.55, .6, .4][k_ - 1] if kind == 3 else [1.35, 1.55, 1.0][k_ - 1]; goal = qmul(g.R[n_], rotvec(np.array([[-bend, 0, 0]]))[0]); L[f, n_] = slerp(L[f, n_][None], goal[None], min(1, on * 1.3))[0]
+                bend = [.35, .55, .5][k_ - 1] if fi == TH else 0.03 if (kind == 2 and fi == 'Index') else [.12, .18, .12][k_ - 1] if kind == 5 or (kind == 4 and fi in ('Index', 'Middle')) else [.55, .6, .4][k_ - 1] if kind == 3 else [1.35, 1.55, 1.0][k_ - 1]; goal = qmul(g.R[n_], rotvec(np.array([[-bend, 0, 0]]))[0]); L[f, n_] = slerp(L[f, n_][None], goal[None], min(1, on * 1.3))[0]
         print(name, SD, 'short of its goal by', round(out * 100, 1), 'cm')
     g.j['animations'].append({'name': name, 'channels': [], 'samplers': []})
     for i, n_ in enumerate(g.names):
