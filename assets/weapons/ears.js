@@ -1,5 +1,5 @@
 // The weapons' sounds: recorded ones only, out of audio/ (sources in audio/CREDITS.txt). What has none stays silent.
-import { unpack } from '../cars/fly/sound.js'; import { gain, from } from '../levels.js';
+import { unpack } from '../cars/fly/sound.js'; import { gain, from } from '../levels.js'; import { EAR, heard } from '../sound.js';
 // Guns, hits and blasts have Cyanide's recordings with punch in them (Colin, Dec 25: "more like a bang shooter"). 'shot' is no single shot but a gun that keeps firing: go('shot') for every round starts and feeds its loop, and when no more come the last round's echo follows.
 const F = u => new URL('../../audio/' + u, import.meta.url), n = (f, k, e = '.mp3') => Array.from({ length: k }, (_, i) => `${f}_${i + 1}${e}`);
 const GUN = { loop: 'mg_b_loop.jxa', tail: 'mg_b_tail.jxa', from: .1, len: 1.6, rate: 1.14, dog: .16 };
@@ -13,6 +13,6 @@ export function ears() {
   const cease = () => { const G = gun; gun = null; if (!G || !ac) return; const t = ac.currentTime; G.g.gain.setTargetAtTime(0, t, .015); G.s.stop(t + .1); if (buf[GUN.tail]) node(GUN.tail, G.vol, GUN.rate).s.start(); };
   const fire = vol => { if (!buf[GUN.loop]) return; if (!gun) { gun = node(GUN.loop, vol, GUN.rate * (.98 + Math.random() * .04)); gun.vol = vol; gun.s.loop = true; gun.s.loopStart = GUN.from; gun.s.loopEnd = GUN.from + GUN.len; gun.s.start(0, GUN.from); } clearTimeout(gun.dog); gun.dog = setTimeout(cease, GUN.dog * 1000); };
   // the same sound at most every 40 ms
-  return { go(k, vol = 1, rate = 1) { if (!ac || ac.state !== 'running') return; if (k === 'shot') { fire(vol); return; } const f = ONE[k][Math.random() * ONE[k].length | 0], t = ac.currentTime; if (!buf[f] || t - (last[k] ?? -1) < .04) return; last[k] = t; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[f]; s.playbackRate.value = rate * (.94 + Math.random() * .12); g.gain.value = vol * gain(f); s.connect(g); g.connect(out); s.start(0, from(f)); },
+  return { go(k, vol = 1, rate = 1) { if (EAR.test) heard.push('w ' + k); if (!ac || ac.state !== 'running') return; if (k === 'shot') { fire(vol); return; } const f = ONE[k][Math.random() * ONE[k].length | 0], t = ac.currentTime; if (!buf[f] || t - (last[k] ?? -1) < .04) return; last[k] = t; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[f]; s.playbackRate.value = rate * (.94 + Math.random() * .12); g.gain.value = vol * gain(f); s.connect(g); g.connect(out); s.start(0, from(f)); },
     hum(k, vol, rate = 1) { const l = loop[k]; if (!l) return; l.g.gain.setTargetAtTime(vol, ac.currentTime, .08); l.s.playbackRate.setTargetAtTime(rate, ac.currentTime, .08); } };
 }

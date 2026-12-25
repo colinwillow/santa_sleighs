@@ -5,7 +5,9 @@ import { Vector3 } from 'three';
 import { make } from '../kit.js';
 import { hunt } from './hunt.js';
 import { clamp } from './rig.js';
-import { drops } from './drops.js';
+import { drops } from './drops.js'; import { got } from '../got.js';
+// one comes out from behind something: the snow under it, and what it is made of. The nutcracker brings his own
+const COMES = { gnome: ['ms_pot', .9, 1.2], present: ['ms_rustle', 1, 1], stocking: ['ms_nuts', 1, 1], wreath: ['ms_twigs', 1, 1], snake: ['ms_clink', 1, .8], snowman: ['ms_ice', 1, .8], tree: ['ms_root', 1, .9], puffer: ['ms_nylon', 1, 1] };
 // how the small ones differ here from the ones in the street: quicker, weaker. hp: a quick blow takes 1, a real one 2, the end of a string 3. gun: seconds of steady fire
 export const SMALL = {
   gnome: { shy: 0, v: 3.7, hp: 3, gun: .7, knock: 5.5 },
@@ -50,7 +52,7 @@ export async function horde(S, r, cam, H, q) {
   let from = null; const ready = () => { if (!q.has('lot')) return true; field(); if (!S.lot) return false; from ||= { x: P.pos.x, z: P.pos.z, n: window.ARM?.own.size }; return n >= 0 || (window.ARM && from.n !== undefined && ARM.own.size > from.n) || Math.hypot(P.pos.x - from.x, P.pos.z - from.z) > 12; };
   let last = 0; const gate = far => { if (S.lot && !S.lot.gates) { const g = behind(far); if (g) return g; } const L = S.lot?.gates; if (L?.length) { const g = L.map((g, i) => [g, Math.hypot(g[0] - P.pos.x, g[1] - P.pos.z), i]).filter(g => g[1] > 5 && g[2] !== last), s = (g.length ? g : [[L[0], 0, 0]])[R() * Math.max(1, g.length) | 0]; last = s[2]; return s[0]; }
     for (let i = 0; i < 24; i++) { last += 2.4 + R() * .5; const D = far + R() * 3, x = clamp(P.pos.x + Math.sin(last) * D, -4.2, 4.2), z = P.pos.z + Math.cos(last) * D; if (Math.hypot(x - P.pos.x, z - P.pos.z) < 6 || S.ground(x, z) > .6 || S.solids.some(s => !s.foe && s.y1 > .5 && s.y0 < 1.5 && Math.hypot(x - s.x, z - s.z) < (s.r ?? Math.hypot(s.hx, s.hz)) + .5)) continue; return [x, z]; } return [0, P.pos.z - 12]; };
-  const come = id => { const e = all.find(e => e.id === id && !e.on); if (!e) return false; const [x, z] = gate(big(id) ? 12 : 9.5); e.on = true; e.dead = false; e.old = 0; e.y0 = null; e.turn = false; e.h.fresh(x, z, Math.atan2(P.pos.x - x, P.pos.z - z)); return true; };
+  const come = id => { const e = all.find(e => e.id === id && !e.on); if (!e) return false; const [x, z] = gate(big(id) ? 12 : 9.5); e.on = true; e.dead = false; e.old = 0; e.y0 = null; e.turn = false; e.h.fresh(x, z, Math.atan2(P.pos.x - x, P.pos.z - z)); if (COMES[id]) { got('snow', { root: e.h.A.root, rate: big(id) ? .7 : 1 }); e.h.A.say?.(...COMES[id]); } return true; };
   // whose turn it is, and where the others stand
   function turns(dt) { const L = all.filter(e => e.on && !e.dead); if (!L.length) return; v.set(0, 0, -1).applyQuaternion(cam.quaternion).setY(0).normalize(); for (const e of L) { const p = e.h.foe.pos, x = p.x - P.pos.x, z = p.z - P.pos.z; e.D = Math.hypot(x, z) || .01; e.a = Math.atan2(x, z); e.back = (x * v.x + z * v.z) / e.D < .15; }
     // who has struck or was struck goes back into the circle, now and then

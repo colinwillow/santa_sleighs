@@ -16,7 +16,7 @@
 //     back   true = also when it is behind him
 // The nearest one in front of him counts, and it stays the one until another is clearly nearer (numbers: Cyanide's 15z_onebutton.js). A thumb that slides off the button becomes the right stick, so it never takes the stick away.
 import * as T from 'three';
-import { glass, thumb, ICON } from './glass.js';
+import { glass, thumb, ICON } from './glass.js'; import { got } from './got.js';
 export const USE = { hold: .35, r: 1.3, up: 1.6, keep: .4, lose: .16, step: .12, crank: .6, arm: .12, slide: 16, size: 54, edge: 2.2 };
 const f = d => `<path fill="#fff" fill-rule="evenodd" d="${d}"/>`, s = (d, w = 2.6) => `<path fill="none" stroke="#fff" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" d="${d}"/>`;
 const NEW = {
@@ -65,7 +65,7 @@ function tick(dt, locked) { if (!B) button(); if (locked) { if (cur) drop(); ret
   if (tapped && tapped.E !== cur) tapped = null; /* tapped: he takes the step to it, then it happens */ const down = !!cur && n === cur && (finger !== null || key || tapped) && !spent && since > USE.arm; need = !cur ? 1 : tapped ? Math.min(cur.hold, cur.stand ? USE.step : 0) : cur.hold; if (down) held += dt; else if (held) let_go();
   const k = down || held ? Math.min(1, held / Math.max(.01, need)) : 0; B.arc(down && k && !tapped ? k : null, true); B.big(down ? 1.34 : 1); edgeStep(dt, k);
   if (down && cur.stand) step(dt);
-  if (down && k >= 1) { const E = cur; if (E.run) { if (!running) { running = true; B.pop(1.12); } E.run(dt, H); if (tapped && (tapped.t -= dt) <= 0) { tapped = null; let_go(); } } else { spent = !!(finger || key); tapped = null; held = 0; B.pop(1.3); E.go?.(H, E); } }
+  if (down && k >= 1) { const E = cur; if (E.run) { if (!running) { running = true; B.pop(1.12); got('tap'); } E.run(dt, H); if (tapped && (tapped.t -= dt) <= 0) { tapped = null; let_go(); } } else { spent = !!(finger || key); tapped = null; held = 0; B.pop(1.3); got('tap'); E.go?.(H, E); } }
   if (cur) { const i = typeof cur.icon === 'function' ? cur.icon(H) : cur.icon; if (i !== last) B.icon(last = i); } }
 function step(dt) { let q = cur.stand; if (typeof q === 'function') q = q(H); if (!q) return; const P = H.P, u = Math.min(1, dt / Math.max(dt, need - held + dt)), turn = Math.atan2(Math.sin(q[2] - P.yaw), Math.cos(q[2] - P.yaw)); P.pos.x += (q[0] - P.pos.x) * u; P.pos.z += (q[1] - P.pos.z) * u; if (q[2] !== undefined) P.yaw += turn * u; }
 let need = 1; const tap = () => { tapped = { E: cur, t: USE.crank }; since = Math.max(since, USE.arm + .01); held = 0; };

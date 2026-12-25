@@ -1,50 +1,52 @@
-# THE STORY (proposal by the producer, Dec 25; Colin has NOT said yes yet. Build nothing from it before he does)
-Colin asked for: a full story before the first mission is built; engaging, funny, interesting; little cutscenes in the game; variety, "do this, do that", never the same twice; punching as the base, the BAG in everything; flying drunk on milk, dropping presents down chimneys, "you think it's fine", then it turns out "nobody got a present"; clear beats, and each one built at the size of Cyanide's alley.
+# THE STORY, second version (Dec 25). Colin's outline, filled in by the producer. NOT approved yet: build nothing from it before he says so
+(p) = producer's proposal, not Colin's. The first version (a machine that wants the bag, people wound up with keys) is in git, c97de616; Colin was not sold on it.
 
-## In three sentences
-Santa stopped caring years ago and built a machine to make Christmas for him. Tonight it finally does the whole job without him, and it is horrible. One odd kid, a real bag and everybody in town who hates Christmas help him take his job back.
+## What Colin said
+- Likes: the garage; Santa as a washed-up slob, milk and cookies everywhere, mumbling, home-inventor machines doing half the work; delivering angrily, not looking; the kid's "this isn't what I wrote"; harmless scares; small talk with mailman, old man, diner.
+- Not sold: anybody wanting the bag; "the machine does exactly what he told it to". Why there are evil toys needs no big explanation, unless there is a clever one.
+- His line of events: garage, angry delivery, wrong gifts, home, passes out drunk on milk, wakes up hung over, neighbors rude, a second job plowing snow, double takes, the first present comes alive, he beats it up, puts it in the bag and acts as if that was normal; it happens again; the toy factory runs wild, he breaks in quietly, shuts it down, thinks it is solved; but they are loose all over town and nobody knows how long the machine had been running. From then on damage control: destroy the evil ones, deliver good presents, rescue kids and elves, get the neighbors to stop hating him, and act as if he had not messed up.
 
-## The secret (the player learns it in chapter 4)
-Forty years ago he was tired. In his garage he built a machine that reads the letters, makes the toys and packs the bag, and he gave it one order: "Make Christmas. Don't bother me." It obeyed. Letters are a nuisance, because kids keep changing their minds. So it makes presents that wind people up: whoever opens one gets a key in the back and is happy, always the same way, and never asks for anything again. It is not evil. It is doing exactly what he told it to.
-- **It wants the bag**, the one thing it cannot build. The machine gives what is on the list; the bag gives what somebody needs.
-- **Who is still awake?** Only those who never open presents: the grumpy old man (returns everything), the waitress ("I told you in '88, no gifts"), the mailman, the elf he fired by postcard. The people who hate Christmas save it.
-- **Santa is awake too, for the same reason.** A present with his name on it has stood in his room since last year. He never opened it. It turns up behind him again and again, a little nearer each time. He thinks it is one of them.
-- **The kid** never opened theirs either: "It was ticking." The kid asks him all night: "Did you read my letter?" He keeps dodging the question.
+## In two sentences
+Santa falls asleep drunk on milk with the toy machine running. Now the town is full of evil toys, everybody got the wrong present, and he has to fix it all without anybody finding out it was him.
 
-## The end
-You cannot win by hitting it. The machine has worked for forty years without one day off and nobody ever said thank you. In chapter 1 he punches in on the time clock; at the end he takes the machine's card and punches it OUT. All the keys stop. Dawn. He delivers the real presents by hand, sober. Last of all he opens his own present. It is from the kid. Inside is the letter: "Dear Santa. Everybody always asks you for something. What do YOU want?" (First line of the game: "Nobody ever asked him if he wanted to.")
-After the credits: next year, a mountain of letters, he is actually reading. Something in the sleigh ticks.
+## Why they are evil: one gag, five seconds (p)
+He passes out over the controls. His elbow pushes the lever from NICE to NAUGHTY, and the milk bottle tips over into the works. Gulp. The machine burps, the light turns a sour yellow, and it starts again, faster. He snores. WE know from the first minute; he works it out much later and never quite admits it ("Must be a wiring thing"). Nobody ever explains more. No use crying over spilled milk.
 
-## One night, six chapters
-| | Place | What happens | New in the game | Ends with |
+## What the bag is for (p, instead of thieves)
+**You can smash an evil toy, but it puts itself back together unless it is in the bag.** So he needs the bag with him: knock it out, stuff it in, before it gets up. That makes the bag his cover-up:
+- It fills with evidence. It kicks, giggles and rattles while he stands at a door saying "Evening, ma'am."
+- Good presents, bad toys, rescued elves and kids all ride in the same bag. What comes out first is not always what he wanted.
+- Full = heavy and slow: empty it into the furnace at home or in the sleigh.
+- He must set it down to fight and to climb, go back for it, get it through windows and down chimneys. Nobody steals it; it is simply always in the way and always needed.
+
+## How you see that you are getting somewhere (p)
+The neighbors. At first dirty looks and slammed doors. House by house: evil toys out, the right present in. A light goes on, somebody nods, somebody waves, at last somebody puts out cookies. No points on the screen.
+
+## The parts
+1. **The Night Shift.** Garage, delivery, the kid, passing out.
+2. **The Morning After.** Hung over. Everybody is angry and he does not know why. The snow plow, the diner, things that are gone when you look twice.
+3. **Nothing to See Here.** The first one comes alive. Into the bag. And another one.
+4. **The Factory.** He breaks into his own toy factory, quietly at first. Elves locked in, he frees them. Shuts it down, blows it up, walks away very pleased with himself.
+5. **They're Loose.** The counter on the wall: 11,482 made. In the factory were 300. The main part of the game: place after place, each with its own trouble, its own people, its own big toy. Plow by day, clean up by night.
+6. **Own Up.** (p) The cover-up gets bigger than the mess. The whole town stands in the street, the biggest toy behind him, the bag bursts open and everything he hid falls out. He has to say it: "It was me." Only then do the neighbors help him. Last scene: the kid's letter, which he finally reads: "Dear Santa. Everybody always asks you for something. What do YOU want?"
+
+## Parts 1 to 3 in beats (each no bigger than Cyanide's alley, one at a time)
+| # | Beat | Place | You do | There already? |
 |---|---|---|---|---|
-| 1. One More Shift (9 pm) | garage, sky, our street | routine, then everything goes wrong | everything basic, the bag | the whole town goes dark, and another Santa waves from another sleigh |
-| 2. Last Call (11 pm) | diner and its lot | the waitress, the people with keys, siege of the diner | talking, turning keys back, defending a place | the elf crashes in: "You fired me by postcard." |
-| 3. Some Assembly Required (midnight) | tinkerer's yard, tree lot | the sleigh is rebuilt, evil trees | grapple, sleigh weapons, the elf along | first flight with the big rocket, straight to the factory |
-| 4. Return to Sender (2 am) | the toy factory | break in with the bag, conveyor belts, free people | bag puzzles, sneaking | the plans on the wall are in HIS handwriting. The machine takes bag and kid |
-| 5. Dead Letters (4 am) | park, graveyard, post office | alone, no bag, no milk, sober; forty years of unopened letters | fighting with what lies around; the quietest chapter | he reads the kid's drawing; the grumps arrive with hoses and snow plough |
-| 6. Clocking Out (before dawn) | the machine, high up | all together, the other Santa, the bag back | everything at once | the time clock |
+| 1 | Slob in the garage: cookies, bottles, machines dress him and pack the bag; he looks at nothing | garage | poke at machines, load up | yes, needs much more life |
+| 2 | "Merry whatever." Angrily throwing presents down chimneys | sky over town | fly, throw | flying yes, throwing new |
+| 3 | One gets stuck: down the chimney himself. The kid opens the box. "This isn't what I asked for." "Close enough." Takes the cookies | living room | sneak, put down, talk | mostly |
+| 4 | Home, one more milk, passes out on the controls. Elbow, bottle, burp. The machine runs and runs, light and dark go past the window | garage | nothing, a scene | new, small |
+| 5 | Wakes up, milk hangover. Walks out. Dirty looks, the old man: "Oh, YOU." | street, by day | walk, talk | street yes, daylight and people new |
+| 6 | The second job: plowing snow. Rude remarks, burying somebody's car. In a window something looks at you; look again, gone | street | drive | plow yes |
+| 7 | Coffee, no, milk at the diner. Waitress, mailman with a sack of complaints. Everybody got the wrong thing, and some presents have "gone for a walk" | diner | sit, talk, read | diner and people yes |
+| 8 | Evening, the old man's yard. A noise: a cat. A noise: a branch. A noise: the present stands up | front yard | first fight | present and yard yes |
+| 9 | It pulls itself together again. Into the bag! The old man opens the door. Stand there and look normal while the bag kicks | front yard | stuff, hold still, comedy | new, the heart |
+| 10 | The kid's house, and this time it is a big one: the snowman. The kid has seen everything. "You did this, right?" "...Did what." On its foot: MADE IN his own factory | street | big fight | yes |
 
-## Chapter 1, One More Shift: eleven beats, about half an hour, FIVE places
-The street comes twice, before and after: the same place, a different feeling, built once.
-| # | Beat | Place | Kind | There already? |
-|---|---|---|---|---|
-| 1 | Punch in. The machine combs him, fills the milk, packs the bag. He does not look | garage | contraption | yes |
-| 2 | Drunk on milk in the sleigh, presents down the chimneys, half of them miss. "Good enough." | sky over town | flying | flying yes, dropping new |
-| 3 | One is stuck in the chimney. Land, drag the bag through the silent street. Cat, snowman | street | quiet | yes |
-| 4 | Under the tree. The kid. Cookies. "That's not what I wrote." | living room | scene | mostly |
-| 5 | The old man wants to give his present BACK. Get the bag over fence and yard past him and the hose | front yard | puzzle, joke | yard yes, bag puzzle new |
-| 6 | On the way back the snowman wakes up behind him | street | first fight | yes |
-| 7 | The key in the snow turns; house by house the lights go out, the neighbors stop in mid-movement | street | eerie, a minute | new, small |
-| 8 | The doors open. The presents walk out, HIS presents, and they want the bag | street | thieves, the bag dance | new, the heart |
-| 9 | The kid is the only one awake. Into the bag. It talks from in there | living room, street | escape | new |
-| 10 | The nutcracker stands before the sleigh. Put the bag down, fight, keep an eye on it | street | big fight | being rebuilt |
-| 11 | Up and away. Below everything is dark. The other sleigh. He waves. Neon title, the F goes out | sky | scene | logo yes |
-
-## Rules for building it
-1. ONE BEAT AT A TIME, one place no bigger than Cyanide's alley, one worker. Finished and played by Colin before the next begins.
-2. Every beat has a card first: one place, one thing to do, one joke, one surprise, what has changed afterwards. If a card needs two places, it is two beats.
-3. Never the same kind twice in a row (quiet, flying, puzzle, scene, fight, chase).
-4. The bag has a part in every beat, or there is a reason why it is gone.
-5. Scenes: under 30 seconds, in the real place, skippable, and the thumbs get him back without a cut.
-6. Only chapter 1 is planned in detail. Chapter 2 gets its beats when 1 is fun.
+## Rules for building
+1. One beat at a time, one place, one worker; finished and played by Colin before the next begins.
+2. First a card per beat: one thing to do, one joke, one surprise, what is different afterwards.
+3. Never the same kind twice in a row.
+4. Scenes under 30 seconds, in the real place, skippable.
+5. Later parts get their beats when the ones before are fun.
