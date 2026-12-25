@@ -1,5 +1,6 @@
 // The mailman: a sad, lanky man on his round. He walks a stretch of the road, stands, looks about him, and walks back. When Santa comes to him he holds out a letter; when Santa charges at him he flinches.
 // ?mail=0 without him, ?mail=idle, idle2, walk, look, startle, give or sit holds one of his clips. Same drawn look as Santa (santa/body.js), clips made with santa/clips.py.
+import { use } from '../../../assets/use.js';
 import * as T from 'three';
 import { U, COMMON, LAMP } from '../look.js';
 import { body } from '../santa/body.js';
@@ -8,7 +9,7 @@ import { act } from '../santa/act/act.js';
 // his round (x, z), and how fast his feet carry him (metres a second, measured by clips.py: at this speed they do not slide)
 const WAY = [[1.35, -6.2], [1.15, -13.6]], PACE = .716, NEAR = 1.9, TURN = 2.2, FADE = .45;
 // give: he reaches out, waits with the letter, and takes it back. letter = from when to when it is in his hand
-const GIVE = { reach: 1.75, wait: 1.8, letter: [.9, 3.3] }, STARTLE = { from: .75, to: 3.4, speed: 4.5, near: 2.6, rest: 7 };
+const GIVE = { reach: 1.75, wait: 4, letter: [.9, 3.3] }, STARTLE = { from: .75, to: 3.4, speed: 4.5, near: 2.6, rest: 7 };
 // his head hangs so low in these clips that his cap hides his face: lifted by so many radians, neck and head together, once when he is made
 const LIFT = { idle: .36, idle2: .44, walk: .68, sit: .12 };
 // Santa takes the letter when it is tapped (or key E). spot: where he steps to, from the mailman (x = his left, z = in front). grip: the letter in Santa's right hand. gone: second of `take` in which it is in his pocket
@@ -38,7 +39,8 @@ export async function mailman(S, H, only) {
   const back = () => { hand.add(letter); letter.position.copy(L0); letter.quaternion.copy(LQ); letter.visible = false; }, start = () => { if (!held_out()) return false; tk = { s: 'step', t: 0 }; return true; };
   addEventListener('pointerdown', e => { press = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp }; }, true);
   addEventListener('pointerup', e => { if (!press || press.id !== e.pointerId || e.timeStamp - press.t > 260 || Math.hypot(e.clientX - press.x, e.clientY - press.y) > 14 || !held_out()) return; tr.setFromCamera(new T.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), H.cam); if (tr.ray.distanceToPoint(letter.getWorldPosition(tv)) < TAKE.tap && start()) skip = true; }, true);
-  addEventListener('keydown', e => { if (e.code === 'KeyE' && !e.repeat) start(); });
+  // the hand button: only while he holds it out
+  use({ at: () => held_out() ? letter.getWorldPosition(new T.Vector3()) : null, r: TAKE.reach + .3, back: true, icon: 'read', edge: letter, go: start });
   H.M.ask = (I, y) => { if (skip) { I.jump = skip = false; } if (!tk || tk.s === 'his') return ask(I, y); if (Math.hypot(I.x, I.y) > .35 || I.jump || I.roll || I.slide) { take.stop(); tk = null; return ask(I, y); } const w = { x: 0, y: 0, jump: false, roll: null, slide: false }; if (tk.s === 'step') { const q = spot(), dx = q.x - P.pos.x, dz = q.z - P.pos.z, d = Math.hypot(dx, dz), v = Math.min(TAKE.walk, Math.max(.12, d * 1.1)); if (d > .05) { w.x = dx / d * v; w.y = dz / d * v; } } ask(w, 0); };
   function hand_over(dt) { const hit = take.run(dt); paper(); if (!tk) return; tk.t += dt; if (tk.s === 'step') { const q = spot(), d = Math.hypot(q.x - P.pos.x, q.z - P.pos.z); held = 0; if (d < .07 || (tk.t > 1.6 && d < .2)) { tk = { s: 'reach', t: 0 }; take.go(); } else if (tk.t > 3) tk = null; }
     else if (tk.s === 'reach') { held = Math.min(held, GIVE.wait - .1); P.yaw += wrap(yaw + Math.PI - P.yaw) * (1 - Math.exp(-9 * dt)); if (hit) { tk = { s: 'his', t: 0 }; got = true; sHand.attach(letter); letter.visible = true; tk.p = letter.position.clone(); tk.q = letter.quaternion.clone(); held = GIVE.wait; nod = -TAKE.nod[0]; leave = TAKE.leave; } }
