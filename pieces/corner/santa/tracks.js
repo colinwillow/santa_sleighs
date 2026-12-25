@@ -38,5 +38,7 @@ export function tracks(S, r, B, M) {
   // for what he pulls behind him: see furrow.js
   // the prints that lie under a new floor come up on it
   const over = (x, z, r, y) => { const a = A[0].array, n = A[1].array; let hit = false; for (let i = CHUNK; i < N; i++) { const k = i * 4; if (A[2].array[k + 2] < .5 || Math.hypot(a[k] - x, a[k + 2] - z) > r) continue; a[k + 1] = y + .012; n[k] = n[k + 2] = 0; n[k + 1] = .2; hit = true; } if (hit) A[0].needsUpdate = A[1].needsUpdate = true; };
-  go.furrow = o => { const f = furrow(S, top, { ...o, over }); floors.push(f); return f; }; return go;
+  const lay = o => { const f = furrow(S, top, { ...o, over }); floors.push(f); return f; };
+  // or the short way, for his sack: H.furrow(x, z, yaw, half its width, how heavy 0..1) every 12 cm or so; one furrow for all of these, a gap of more than .45 m begins a new piece
+  const sack = lay({}), at = [1e9, 0]; go.furrow = (x, z, yaw, wide = .4, deep = .6) => { if (typeof x !== 'number') return lay(x); if (Math.hypot(x - at[0], z - at[1]) > .45) sack.up(); at[0] = x; at[1] = z; sack.to(x, z, { width: wide * 2, depth: .04 + .1 * deep }); }; return go;
 }
