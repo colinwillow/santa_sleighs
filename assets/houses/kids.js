@@ -10,7 +10,8 @@ export const KIDS = {
   tower: { skin: 0xc98f66, warm: 0xe9b683, cheek: 0xc7694b, hair: 0x4a2c1c, iris: 0x6a4526, hat: 0xb4402f, gap: 1, knit: 0x54736c } };
 // who = the number on the house
 const AT = { 13: 'narrow', 7: 'trailer', 27: 'bungalow', 100: 'lights', 4: 'tower' };
-export function kid(M, k, who) {
+// arm: a part of its own that waves (turn z), tongue: only shown when somebody has earned it. Both wait behind the head until deliver.js brings them to the front
+export function kid(M, k, who, arm, tongue) {
   const q = KIDS[AT[who] || Object.keys(KIDS)[who % 5]], o = c => ({ c, e: 1, ink: 0 }); let z = -.006;
   const pts = l => { z += .0009; return l.map(([x, y]) => [x * k, y * k, z]); }, sh = (l, c) => fill(l, c), oval = (x, y, u, v, c, n = 14, r = 0) => sh(Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, X = Math.cos(a) * u, Y = Math.sin(a) * v; return [x + X * Math.cos(r) - Y * Math.sin(r), y + X * Math.sin(r) + Y * Math.cos(r)]; }), c), rim = (x, y, u, v, c, n, r) => { oval(x, y, u + .06, v + .06, INK, n, r); oval(x, y, u, v, c, n, r); }, line = (l, w, c = INK) => M.path(pts(l), k * w, c, 0), both = f => { f(-1); f(1); };
   const flip = (e, l) => e < 0 ? l.map(([x, y]) => [-x, y]).reverse() : l;
@@ -38,6 +39,8 @@ export function kid(M, k, who) {
     fill(grow(all), INK); fill(all, q.hair); }
   // sleeves too long, three fingers over the sill
   both(e => { rim(e * 1.12, .12, .24, .17, q.knit, 12); for (let i = -1; i < 2; i++) rim(e * 1.12 + i * .13, -.03, .04, .1, q.warm, 8); });
+  if (arm) { const main = M; M = arm; z = .004; rim(0, 0, .3, .24, q.knit, 12); rim(0, .32, .17, .42, q.knit, 12); rim(0, .86, .19, .2, q.warm, 12); for (let i = -1; i < 2; i++) rim(i * .13, 1.1 - Math.abs(i) * .04, .055, .14, q.warm, 8, -i * .25); rim(.22, .84, .05, .11, q.warm, 8, -.9); M = main; }
+  if (tongue) { const main = M; M = tongue; z = .012; sh([[-.1, .02], [.1, .02], [.11, -.13], [.05, -.21], [-.05, -.21], [-.11, -.13]], INK); sh([[-.065, .02], [.065, .02], [.075, -.12], [.035, -.17], [-.035, -.17], [-.075, -.12]], 0xd4574f); line([[0, 0], [0, -.11]], .02, 0x9a2f30); M = main; }
   // any outline cut into ears, all on one level
   function fill(l, c) { z += .0009; const Z = z, area = l.reduce((s, [x, y], i) => { const [u, v] = l[(i + 1) % l.length]; return s + x * v - u * y; }, 0), L = area < 0 ? [...l].reverse() : [...l], cr = (a, b, p) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]); let guard = 200;
     while (L.length > 2 && guard--) for (let i = 0; i < L.length; i++) { const a = L[(i + L.length - 1) % L.length], b = L[i], d = L[(i + 1) % L.length]; if (L.length > 3 && (cr(a, b, d) <= 0 || L.some(p => p !== a && p !== b && p !== d && cr(a, b, p) >= 0 && cr(b, d, p) >= 0 && cr(d, a, p) >= 0))) continue; M.poly([a, b, d].map(([x, y]) => [x * k, y * k, Z]), o(c)); L.splice(i, 1); break; } }
