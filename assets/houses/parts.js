@@ -5,6 +5,7 @@ import * as T from 'three';
 import { Build, RIM, rnd } from '../../pieces/corner/build.js';
 import { bend, bender } from './bend.js';
 import { bulbs } from './bulbs.js';
+import { kid } from './kids.js';
 import { bulb, icicle } from '../../pieces/corner/porch.js';
 export { RIM, rnd, bulb, icicle };
 export const TH = .16;
@@ -171,24 +172,7 @@ export class House {
   dead(style, x0, w, y, h, z, parent) { if (!this.lit || !/^door(glass|shop|round)$/.test(style)) return; const n = 'dead' + (this.deads = (this.deads || 0) + 1); this.deadGlass(this.P.part(n, parent ? { parent, mat: 'glass' } : { at: this.out([0, 0, 0]), rot: [0, this.fr.ry, 0], mat: 'glass' }), style, x0, w, y, h, z, true); }
   // somebody small behind the curtain of a front window, only seen after a present has come (given.js moves the part 'small')
   child() {
-    const q = this.far || !this.lit ? null : (this.panes || []).filter(p => p.kid).sort((a, b) => b.plain - a.plain || Math.round(a.at[1] - b.at[1]) || b.w - a.w)[0]; if (!q) return; const [at, k] = q.kid, M = this.P.part('small', { at, mat: 'cloth', hp: 0 }), INK = 0x2a1a10, SKIN = 0xd39a72, SHADE = 0xa8674f, HAT = 0x2f6a62, HAIR = 0xd8b271, WOOL = 0xe6cf9c, KNIT = 0x9c4a2c, WHITE = 0xf3e6bf, o = c => ({ c, e: 1, ink: 0 });
-    // everything is flat, one thing a hair in front of the other; m = [x, y] in heads
-    let z = -.006; const pts = l => { z += .0012; return l.map(([x, y]) => [x * k, y * k, z]); }, sh = (l, c) => M.poly(pts(l), o(c)), oval = (x, y, u, v, c, r = 0, n = 14) => sh(Array.from({ length: n }, (_, i) => { const a = i / n * 6.283, X = Math.cos(a) * u, Y = Math.sin(a) * v; return [x + X * Math.cos(r) - Y * Math.sin(r), y + X * Math.sin(r) + Y * Math.cos(r)]; }), c), rim = (x, y, u, v, c, r, n) => { oval(x, y, u + .065, v + .065, INK, r, n); oval(x, y, u, v, c, r, n); }, line = (l, w, c = INK) => M.path(pts(l), k * w, c, 0);
-    // narrow shoulders in somebody else's pullover, a thin neck
-    sh([[-1.12, -.6], [1.12, -.6], [.86, .2], [.3, .5], [-.3, .5], [-.86, .2]], INK); sh([[-1.05, -.6], [1.05, -.6], [.79, .15], [.27, .43], [-.27, .43], [-.79, .15]], KNIT); sh([[-.27, .3], [.27, .3], [.21, .75], [-.21, .75]], INK); sh([[-.2, .36], [.2, .36], [.15, .75], [-.15, .75]], SHADE);
-    // the old man's ears, his hair out at the sides, his long face
-    for (const e of [-1, 1]) { const p = l => e < 0 ? l.map(([x, y]) => [-x, y]).reverse() : l; rim(e * .82, 1.28, .16, .24, SKIN, e * -.25, 10); oval(e * .84, 1.27, .07, .14, SHADE, e * -.25, 8); for (const [y, t, w] of [[1.62, 1.95, .2], [1.8, 2.12, .16], [1.48, 1.68, .13]]) { sh(p([[.52, y - w - .06], [e * .1 + 1.24, t - .05], [.52, y + w + .05]]), INK); sh(p([[.52, y - w], [e * .1 + 1.14, t - .06], [.52, y + w]]), HAIR); } }
-    const jaw = d => [[-.34 - d * .7, .62 - d], [.02, .55 - d], [.36 + d * .7, .63 - d], [.62 + d, .92 - d * .5], [.73 + d, 1.35], [.68 + d, 1.8 + d], [.4, 2.05 + d], [-.4, 2.05 + d], [-.69 - d, 1.8 + d], [-.72 - d, 1.35], [-.6 - d, .94 - d * .5]]; sh(jaw(.065), INK); sh(jaw(0), SKIN);
-    // up far too long: heavy lids, one lower than the other, bags under both
-    for (const [e, r, lid] of [[-1, .24, .07], [1, .275, -.02]]) { const x = e * .31, y = 1.46; oval(x, y - .13, r * 1.02, r * .95, SHADE, 0, 12); oval(x, y - .08, r * .98, r * .9, SKIN, 0, 12); oval(x, y, r + .035, r + .02, INK, 0, 14); oval(x, y, r, r - .02, WHITE, 0, 14); oval(x - .03, y - .07, .068, .075, INK, 0, 8); const h = y + lid; sh([[x - r - .02, h], [x + r + .02, h - e * .02], [x + r * .75, y + r + .03], [x - r * .75, y + r + .03]], SHADE); line([[x - r - .04, h], [x + r + .04, h - e * .02]], .05); line([[x - r * .7, y - .3], [x, y - .34], [x + r * .7, y - .29]], .035, 0x8a4a3c); }
-    // his nose; a grin with one tooth gone and one too long
-    sh([[-.17, 1.2], [-.17, 1.08], [-.07, 1.0], [.09, 1.0], [.18, 1.09], [.16, 1.21], [0, 1.27]], INK); sh([[-.11, 1.19], [-.11, 1.1], [-.04, 1.05], [.07, 1.05], [.12, 1.11], [.1, 1.19], [0, 1.22]], 0xc7775a);
-    sh([[-.36, .9], [-.2, .73], [.08, .69], [.27, .77], [.37, .94], [.1, .885], [-.15, .87]], INK); sh([[-.22, .875], [-.2, .775], [-.08, .78], [-.08, .875]], WHITE); sh([[.1, .885], [.1, .735], [.215, .755], [.225, .905]], WHITE);
-    // a hat for a grown head: it has slid down on one side, and its end hangs over
-    sh([[-1.06, 1.68], [1.02, 1.98], [1.0, 2.5], [.62, 2.98], [.0, 3.1], [-.62, 2.85], [-1.0, 2.3]], INK); sh([[-.98, 1.74], [.95, 2.0], [.92, 2.46], [.58, 2.9], [.0, 3.02], [-.58, 2.78], [-.92, 2.26]], HAT); sh([[.3, 3.03], [.75, 2.55], [1.42, 2.12], [1.46, 2.3], [1.0, 2.9]], INK); sh([[.34, 2.95], [.8, 2.6], [1.38, 2.2], [1.36, 2.34], [.96, 2.82]], HAT); rim(1.44, 2.08, .19, .18, WOOL, 0, 9);
-    sh([[-1.14, 1.55], [1.1, 1.88], [1.08, 2.26], [-1.12, 1.94]], INK); sh([[-1.07, 1.63], [1.03, 1.94], [1.01, 2.18], [-1.05, 1.88]], WOOL); for (let i = -3; i < 4; i++) line([[i * .29, 1.8 + i * .043], [i * .29 - .02, 2.0 + i * .043]], .045, 0xa88a58);
-    // sleeves too long, three fingers over the sill
-    for (const e of [-1, 1]) { rim(e * .82, .2, .24, .2, KNIT, 0, 9); for (let i = -1; i < 2; i++) { rim(e * .82 + i * .13, -.02, .035, .12, SKIN, 0, 7); } }
+    const q = this.far || !this.lit ? null : (this.panes || []).filter(p => p.kid).sort((a, b) => b.plain - a.plain || Math.round(a.at[1] - b.at[1]) || b.w - a.w)[0]; if (!q) return; const [at, k] = q.kid; kid(this.P.part('small', { at, mat: 'cloth', hp: 0 }), k, this.o.number);
   }
   deadGlass(B, style, x0, w, y, h, z, any) { if (this.lit && !any) return; const o = { c: C.night, e: 1, ink: 0 }, q = (a, b, c, d) => B.quad([x0 + w * a, y + h * b, z], [x0 + w * c, y + h * b, z], [x0 + w * c, y + h * d, z], [x0 + w * a, y + h * d, z], o); if (style === 'doorglass') { for (const [a, c] of [[.16, .48], [.53, .84]]) for (const [b, d] of [[.64, .78], [.805, .94]]) q(a, b, c, d); } else if (style === 'doorshop') q(.13, .33, .86, .94); else if (style === 'doorround') B.poly(Array.from({ length: 12 }, (_, i) => [x0 + w * (.505 + .165 * Math.cos(i / 6 * Math.PI)), y + h * (.775 + .11 * Math.sin(i / 6 * Math.PI)), z]), o); }
 
