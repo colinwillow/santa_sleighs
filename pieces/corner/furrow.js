@@ -3,6 +3,7 @@
 //   f.to(x, z);  f.to(x, z, { width, depth });         every frame, where its middle touches the ground. Narrower or flatter on the way: say so
 //   f.up();                                            it is lifted or lies still for good: the furrow ends here, the next to() begins a new one
 //   f.clear();                                         all gone (the next round)
+// the short way: H.furrow(x, z, yaw, half its width, how heavy 0..1), see santa/tracks.js
 // or all at once, a line that is there already: f.line([[x, z], [x, z, width, depth], ...])
 import * as T from 'three';
 import { rnd } from './build.js';
