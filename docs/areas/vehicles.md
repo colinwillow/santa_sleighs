@@ -1,3 +1,16 @@
+# CARS AND SLEIGH TO DRIVE: where it stands (Dec 25, the end of the big push)
+
+**Done.** `?drive=plough|mail|icecream|tinker` and `?fly=1` (`&sleigh=2`) load the whole town (`assets/cars/intown.js`); `&layout=<name>` or `?lot=1` another place; `&street=1` the old single street.
+- No invisible walls: 9 m outside the last squares a snowbank goes all round, with a barrier and a lamp where roads leave (`pieces/corner/place/rim.js`), for walkers, cars and monsters alike. The sleigh flies over it and comes round by itself further out; it lands wherever there is room.
+- Cars drive through yards and snow, slower there. Fences fall over (`LIGHT` in intown.js), houses stop them. Stuck, a car backs off by itself. With a wall behind it the camera goes up over the roof. Ploughed snow stays ploughed (`town()` in `drive/snow.js`).
+- In and out by the hand button (`assets/use.js`, built in by the yard session).
+
+**Open.** All seen in a headless browser only, never on a phone, frame rate not measured; the plough reached 187,000 triangles in the busiest view. The full letter box and the big mailbox still stopped the car in the last test although they are on the `LIGHT` list; snowmen and bins are on it too, but were not seen falling. Trees stop a car. Fallen things are back after a reload.
+
+**Parked: THE TINKERER'S YARD.** Models finished (`assets/cars/yard.js`, `drive/here.js`, `layouts/tinker_yard.json`, `shut` in `tinker.js`), linked from nowhere. Car leaves the yard; the rest of the scene is not played through.
+
+**Not started: THE ELF AS A SIDEKICK.** Wanted: keeps 2 to 3 m beside or behind, steps aside, never knocked over by plain walking (only slide, punch, blast); tap him = a small glass half ring with pictures (come along, wait here, fetch / help), no words; in a fight he picks a useful spot. Today's helper: `pieces/corner/people/helper.js` (table HELP), beside the sleigh `people/beside.js`. His walk as the player still jolts at the knee: 41, 25, 37, 64, 81 degrees per frame at stick .2, .35, .5, .7, 1 (goal about 15), measured by the melee session with `pieces/corner/santa/knee.js`; levers FOLD, STRAIGHT and step length in `santa/clips.py`. Untested idea: longer steps with a hop, or the foot carried lower. His raw build files are only in that session's container.
+
 # VEHICLES: sleighs with personality (`pieces/vehicles/`)
 
 Frame as in `models/sleigh/SLEIGH.md`: nose +z, his left +x, runners on y 0. One rigid skin per vehicle (1 draw + 1 ink), one flame mesh, one debris mesh.

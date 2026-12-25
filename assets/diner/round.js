@@ -5,7 +5,7 @@ import * as T from 'three';
 import { say } from '../sound.js';
 import { sitter } from './sit.js';
 import { dark } from './dark.js';
-export const FIGHT = typeof window !== 'undefined' && !!window.FIGHT;
+export const FIGHT = typeof window !== 'undefined' && !!window.STAGED;
 // seen against the snow: shoulders with fringes, a wide jaw, a tall hat that the frame cuts off
 export function caller(P, o) {
   const [x, z] = o.door, B = P.part('caller', { at: [x, o.y, z + .34], mat: 'wood', hp: 99 }), E = P.part('caller_eyes', { at: [x, o.y + 1.66, z + .325], mat: 'glass', hp: 99 }), c = { c: 0x1d211d, e: .35, ink: 0 };

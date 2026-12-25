@@ -1,4 +1,13 @@
 # PLACING: arranging the town with a thumb
+
+## Where it stands (Dec 25, end of the big push)
+- **Done, the parking lot:** `street.html?lot=1`, 78 x 78 m, cars, lamp light, wires, heaps he runs over, a snowbank all round (`place/rim.js`, by the cars worker), ten weapons on the ground (slide), waves by the monsters worker (`&horde=0` without). Things: `layouts/lot.json`; snow, light, weapons row: `pieces/corner/place/lot.js`.
+- **Done, houses popping:** the whole and the simple version are now chosen by Santa's distance to the nearest wall, not by the camera (`WHOLE` in `assets/houses/deliver.js`, `swap()` in `place/index.js`, `NEAR` and `choose()` in `place/town.js`).
+- **Done, doors in the town:** toy shop and diner, walk in and out without loading.
+- **Done, weapons in the town and in every layout:** they had stopped loading since the fists took the name `window.FIGHT`; the page's own switch is now `window.STAGED`.
+- **Open:** nothing of this was tried on a phone. The shop's fight behind the town's door was not played through.
+- **By the cars worker:** no invisible walls at the edge of a place any more, a high bank 9 m further out (`place/rim.js`).
+- **Not started:** a lot for the gingerbread house, the parade float, the tinkerer's car, the hand-cranked traffic light and the snow machine.
 `street.html?place=1` = in the real street; `street.html?place=1&empty=1` = free ground, about an alley, for new areas. All in `pieces/corner/place/`, loaded only then.
 
 **With the fingers:** the shelf below: small pictures = sets, big ones = things; a tap stands one on the ground. One finger on a thing drags it (big ones are tapped first), one finger on the ground moves the view. Two fingers on the picked thing turn it (it catches at every 45 degrees), two fingers elsewhere turn and zoom the view. Buttons for the picked thing: turn, smaller, bigger, other variant, copy, delete. Above: layouts, share, weight, undo, Santa (walk through it) and back.

@@ -5,6 +5,7 @@
 import * as T from 'three';
 import { V, clamp, mix } from '../rig.js';
 import { K } from '../car.js';
+import { POWER } from '../yard.js';
 import { TUB, HORN, BOARD, WIPE } from '../tinker.js';
 import { holder } from '../../sack/hold.js';
 import { pool } from '../fly/shots.js';
@@ -14,13 +15,13 @@ import { flask } from '../../../pieces/corner/santa/milk/index.js';
 const SHOW = [[.50, 'red'], [1.0, 'hum'], [3.0, 'slap'], [3.5, 'click'], [3.95, 'click'], [4.3, 'skis'], [5.3, 'tub'], [8.1, 'prop'], [10.1, 'horn'], [12.2, 'toot'], [13.2, 'wipe'], [14.4, 'ding']];
 const PACK = [[.35, 'green'], [.8, 'ding0'], [1.0, 'wipe0'], [1.4, 'horn0'], [2.9, 'prop0'], [4.2, 'tub0'], [6.4, 'skis0'], [7.4, 'pop'], [8.6, 'shove'], [9.3, 'other'], [10.7, 'leave']];
 const LEFT = ['tapOut', 'prop', 'skiL', 'wipe'], SWING = [4.0, 7.2, 10.4, 14.2], ARC = { up: 7.4, side: 2.1, wide: 1.5, n: 40, g: 9 }, BURY = 42;
-export async function crew(S, H, A, J, snow, snd, { fling, D }) {
+export async function crew(S, H, A, J, snow, snd, { fling, D, place }) {
   const p = A.parts, st = A.state, B = H.B, hold = holder(B), rnd = Math.random, v = V(0, 0, 0), w = V(0, 0, 0), u = V(0, 0, 0), q = new T.Quaternion(), m = new T.Matrix4(), UP = V(0, 1, 0), at = (o, x, y, z) => o.set(x * K, y * K, z * K).applyMatrix4(A.root.matrixWorld), way = (o, x, y, z) => o.set(x, y, z).applyQuaternion(A.root.quaternion), act = (n, on) => A.act(n, on);
   const E = { round: 0, running: 0, times: 0, left: null, inks: [], t: 0, mode: 'off', side: -1, cars: [], stuck: 0 }; let next = 0, list = null, T0 = 0, spin = 0, wipe = 0, wipeOn = 0, slaps = 0, tubs = [[-1.42, 3.45, .36], [-.7, 3.4, .42], [0, 3.4, .42], [.7, 3.4, .42], [1.42, 3.45, .36]], dirt = 0, soil = 0;
   const kick = (a, b = 0) => { J.vp += a; J.vl += b; }, puff = (x, y, z, n, s = .07) => { at(v, x, y, z); fling(v.x, v.y, v.z, n, 0, 2, 0, s); };
   // ---- what each word in the lists does
   const DO = {
-    red() { act('leverR', 1); snd.go('lever', .8); }, hum() { E.radio = .75; }, slap() { slap(); E.running = 1; act('lights', 1); snd.go('cough', .8, .9); }, click() { snd.go('click', 1); act('switch', st.switch.to ? 0 : 1); kick(.05, .05); },
+    red() { act('leverR', 1); snd.go('lever', .8); }, hum() { E.radio = .75; }, slap() { slap(); E.running = 1; POWER.pull(13); act('lights', 1); snd.go('cough', .8, .9); }, click() { snd.go('click', 1); act('switch', st.switch.to ? 0 : 1); kick(.05, .05); },
     skis() { act('skiL', 1); act('skiR', 1); snd.go('drop', .9, .8); kick(-.55); setTimeout2(.55, () => { snd.go('clang', .7, .8); kick(.45); puff(.9, .1, 1.7, 4); puff(-.9, .1, 1.7, 4); }); },
     tub() { act('tapOut', 0); snd.go('flap', .8, 1.1); act('tub', 1); if (E.times % 3 === 0) { st.tub.to = .5; E.stuck = 1; } setTimeout2(.35, () => snd.go('up', .7, .8)); setTimeout2(1.35, () => { kick(.3); if (E.stuck) snd.go('creak', 1, .7); else snd.go('clang', .7, .6); }); if (!E.stuck) spread(2.0); },
     prop() { act('prop', 1); snd.go('shut', .8, 1.2); kick(-.25); setTimeout2(.6, () => snd.go('rail', .8)); }, horn() { act('horn', 1); snd.go('drop', .7, 1.3); for (let i = 0; i < HORN.n; i++) setTimeout2(.75 + i * .13, () => snd.go('click', .5, 1.2 + i * .05)); },
@@ -44,7 +45,9 @@ export async function crew(S, H, A, J, snow, snd, { fling, D }) {
   const loaf = new T.IcosahedronGeometry(1, 3); { const a = loaf.attributes.position; for (let i = 0; i < a.count; i++) { let x = a.getX(i), y = a.getY(i), z = a.getZ(i); const n = 1 + .07 * Math.sin(x * 5 + z * 3) + .05 * Math.sin(z * 9 + y * 4 + x * 2); x = Math.sign(x) * Math.abs(x) ** .72 * n; z = Math.sign(z) * Math.abs(z) ** .72 * n; y = Math.max(-.12, y) * n; a.setXYZ(i, x, y, z); } loaf.computeVertexNormals(); }
   const NM = 40, mound = pool(S, loaf, NM, 0), rod = pool(S, new T.CylinderGeometry(.018, .026, 1, 5).translate(0, .5, 0), 8, 0), tip = pool(S, new T.IcosahedronGeometry(.075, 1), 8, 0); mound.userData.noShadow = 0; let mi = 8; for (let i = 0; i < NM; i++) mound.setColorAt(i, col.setRGB(.82, .79, .67)); for (let i = 0; i < 8; i++) { rod.setColorAt(i, col.setRGB(.13, .15, .13)); tip.setColorAt(i, col.setRGB(.78, .25, .16)); }
   const heap = (i, x, y, z, yaw, a, h, b) => { mound.setMatrixAt(i, m.compose(v.set(x, y, z), q.setFromAxisAngle(UP, yaw), sc.set(a, h, b))); mound.instanceMatrix.needsUpdate = true; mound.visible = true; };
-  const cars = () => { if (E.cars.length) return; const body = S.solids.filter(s => s.n === 'car' && s.hx); for (const s of body.slice(0, 8)) { const top = S.solids.filter(o => o.n === 'car roof' && Math.hypot(o.x - s.x, o.z - s.z) < 1.4)[0]; E.cars.push({ s, n: 0, k: 0, top: (top?.y1 ?? s.y1 + .5), i: E.cars.length }); } };
+  // in the town the parked cars come and go with him: whoever is there now joins in, and whatever is buried stays buried
+  let look = 0; const more = () => { if (J.state === 'park' || (look -= J.dt) > 0) return; look = .5; for (const s of S.solids) { if (s.n !== 'car' || !s.hx || E.cars.some(c => Math.hypot(c.s.x - s.x, c.s.z - s.z) < .3)) continue; const top = S.solids.find(o => o.n === 'car roof' && Math.hypot(o.x - s.x, o.z - s.z) < 1.4), i = E.cars.length < 8 ? E.cars.length : E.cars.find(c => !c.n)?.i; if (i !== undefined) E.cars[i] = { s: { ...s }, n: 0, k: 0, top: top?.y1 ?? s.y1 + .5, i }; } };
+  const cars = () => { if (place) return more(); if (E.cars.length) return; const body = S.solids.filter(s => s.n === 'car' && s.hx); for (const s of body.slice(0, 8)) { const top = S.solids.filter(o => o.n === 'car roof' && Math.hypot(o.x - s.x, o.z - s.z) < 1.4)[0]; E.cars.push({ s, n: 0, k: 0, top: (top?.y1 ?? s.y1 + .5), i: E.cars.length }); } };
   const bury = dt => { for (const c of E.cars) { const to = clamp(c.n / BURY); if (Math.abs(to - c.k) < .001) continue; c.k = damp(c.k, to, 3, dt); const s = c.s, y = S.ground(s.x + 0, s.z), g = Math.min(s.y1 - .9, y), k = c.k; heap(c.i, s.x, g - .1, s.z, s.yaw || 0, s.hx * mix(.55, 1.22, Math.min(1, k * 1.5)), (c.top - g + .28) * mix(.62, 1, sm(k, 0, .8)), s.hz * mix(.55, 1.38, Math.min(1, k * 1.5)));
       const f = sm(k, .02, .1); rod.visible = tip.visible = true; nose(s, w); const hl = Math.max(s.hx, s.hz) * .55, hw = Math.min(s.hx, s.hz) * .6; v.set(s.x - w.x * hl + w.z * hw, c.top - .5, s.z - w.z * hl - w.x * hw); rod.setMatrixAt(c.i, m.compose(v, q.identity(), sc.set(1, 1.25 * f, 1))); v.y += 1.25 * f; tip.setMatrixAt(c.i, m.compose(v, q, sc.setScalar(f))); rod.instanceMatrix.needsUpdate = tip.instanceMatrix.needsUpdate = true; } };
   // which way a parked car's nose points: its roof sits further back
@@ -103,7 +106,7 @@ export async function crew(S, H, A, J, snow, snd, { fling, D }) {
     if (Math.sign(sw) !== was) { was = Math.sign(sw); if (wk > .5 && Math.abs(J.v) < 9) snd.go('wipe', dirt > .1 ? .3 : .10, 1.3); if (dirt > 0 && wk > .5) dirt = Math.max(0, dirt - .26); }
     // snow on his goggles until it has been wiped off
     spots.visible = dirt > .05; if (spots.visible) { h.getWorldQuaternion(q); for (let i = 0; i < 6; i++) { const s = clamp(dirt * 6 - i) * (.030 + (i % 3) * .010); v.set((i / 5 - .5) * .22, .09 + (i % 2) * .05, .155).applyQuaternion(q).add(u.setFromMatrixPosition(h.matrixWorld)); spots.setMatrixAt(i, m.compose(v, q, sc.set(s * 1.3, s, s * .5))); } spots.instanceMatrix.needsUpdate = true; } };
-  E.sip = () => { calm = 99; }; E.dirty = (k = 1) => { dirt = k; };
+  E.bottle = milk.bottle; E.sip = () => { calm = 99; }; E.dirty = (k = 1) => { dirt = k; };
 
   // ---- before the car moves: who stands before the tub
   E.before = dt => { cars(); if (J.state === 'drive') { scoop(); clear(dt); } };
