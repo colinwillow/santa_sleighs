@@ -12,7 +12,7 @@ void main(){ float v=vL.x,k=vL.y,y=vL.z; vec3 N=normalize(vN),V=normalize(camera
   else if(k<1.5){ float s=st(.60,n.g+(j-.5)*.2), r=st(.87,n.r+(j-.5)*.3); vec3 a=vec3(.60,.435,.12), l=mix(vec3(1.,.745,.17),vec3(.93,.63,.11),s); c=mix(a*vec3(.60,.62,.60),l*mix(.6,1.,v),on); c=mix(c,mix(vec3(.21,.15,.09),vec3(.50,.26,.07),on),r); }
   else if(k<2.5){ c=mix(vec3(.17,.145,.085),vec3(.42,.26,.05)*mix(.6,1.,v),on); if(N.y>.35) c*=1.35; }
   else { vec4 t=texture(uSign,vU); if(t.a<.5) discard; c=t.rgb; float e=st(.62,texture(uNo,vQ.xy*.5+.6).r*.35+abs(vU.x-.30)*1.05); c=mix(c*vec3(.52,.58,.56),c*mix(vec3(.98,1.06,1.5),vec3(.80,.78,.95),e)*mix(.62,1.,v),on); }
-  o=vec4(paper(fog(c,vD,on)),1.); }`;
+  o=vec4(paper(fog(c,mix(vD,min(vD,14.),clamp(on,0.,1.)*uDusk),on)),1.); }`;
 // the glow is painted: three flat steps with torn edges, laid on the board round each tube and a little in the air
 const GF = COMMON + `uniform sampler2D uSdf; in vec3 vP,vN,vQ; in vec2 vU; flat in vec4 vL; in float vD; out vec4 o;
 void main(){ float d=texture(uSdf,vU).r, n=(texture(uNo,vQ.xy*.55).g-.5)*.16+(texture(uNo,vQ.xy*2.1).g-.5)*.07, a=1.-d+n*(d+.15); float g=mix(.20,.28,vL.z)*st(.80,a)+.13*st(.58,a)+.08*st(.32,a); g*=st(.06,1.-d); vec3 c=mix(vec3(.92,.17,.10),vec3(.86,.55,.10),vL.z); o=vec4(c*g*vL.x*vL.w,1.); }`;
