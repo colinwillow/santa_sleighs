@@ -50,5 +50,5 @@ if (q.has('fps')) SH.panel(() => MENU.open);
 if (q.has('shot') && !q.has('santa')) H.B.root.visible = false; if (q.has('shot')) step(0); LOOK.play = true; setTimeout(sharpen, 1200);
 // is it a bad moment to hand over a big picture? 2 = a monster is about, 1 = the camera turns, 0 = calm
 { const was = cam.quaternion.clone(); LOOK.calm = () => { const turns = was.angleTo(cam.quaternion) > .004; was.copy(cam.quaternion); const P = H.P.pos; return (S.foes || []).some(f => f.alive !== false && f.pos && Math.hypot(f.pos.x - P.x, f.pos.z - P.z) < 25) ? 2 : turns ? 1 : 0; }; }
-if (bottle) window.BOTTLE = import('./assets/weapons/milk.js').then(m => m.milk(S, r, cam, H)).then(m => BO = m); window.READY = 1; if (LD) LD.done(); if (AR) AR.part();
+const arm = () => window.BOTTLE = import('./assets/weapons/milk.js').then(m => m.milk(S, r, cam, H)).then(m => BO = m); if (bottle) CI ? CI.after(arm) : arm(); window.READY = 1; if (LD) LD.done(); if (AR) AR.part();
 </script></body></html>
