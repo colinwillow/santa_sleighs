@@ -56,7 +56,7 @@ export async function body(scene, who = ASK) {
   // the first two pictures draw his see-through dots too, all holes, so that their shaders are ready when he first walks behind something
   let warm = 2;
   const bones = {}; model.traverse(o => { if (o.isBone) bones[o.name] = o; }); const mid = new T.Vector3(), dir = new T.Vector3();
-  return { root, model, skin, bones, clips: g.animations.map(c => old.find(o => o.name === c.name) || c), W, key: uni.uKey.value, beard: uni.uBeard.value, hide(h) { skin.visible = !h; if (ink) ink.visible = !h; }, ghost(g) { uni.uGhost.value = g; const v = g > .02 || warm-- > 0; for (const m of ghosts) m.visible = v; },
+  return { root, model, skin, bones, cast: sc, clips: g.animations.map(c => old.find(o => o.name === c.name) || c), W, key: uni.uKey.value, beard: uni.uBeard.value, hide(h) { skin.visible = !h; if (ink) ink.visible = !h; }, ghost(g) { uni.uGhost.value = g; const v = g > .02 || warm-- > 0; for (const m of ghosts) m.visible = v; },
     shadow(r) { mid.setFromMatrixPosition(root.matrixWorld); mid.y += .8; dir.set(LAMP.x - mid.x, 8.5, Math.max(-5, Math.min(5, LAMP.z - mid.z))).normalize(); sun.position.copy(mid).addScaledVector(dir, 6); sun.up.set(0, 0, 1); sun.lookAt(mid); sun.updateMatrixWorld();
       uni.uKey.value.set(dir.x, dir.y * .62, dir.z, 0).normalize(); cast.matrixWorld.copy(ink.matrixWorld); cast.bindMatrixInverse.copy(ink.bindMatrixInverse); if (!root.visible) { U.uSsM.value.multiplyScalar(0); return; }
       r.setRenderTarget(rt); r.clear(); r.render(sc, sun); r.setRenderTarget(null); U.uSs.value = rt.depthTexture; U.uSsM.value.multiplyMatrices(sun.projectionMatrix, sun.matrixWorldInverse); } };
