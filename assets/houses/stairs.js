@@ -4,14 +4,16 @@ import { House, C, TH } from './parts.js';
 export function stairhouse(P, opt) {
   const H = new House(P, opt, { number: 18, seed: 11 }), B = H.B, far = H.far, x0 = -2.8, x1 = 2.8, z0 = -2.9, z1 = 1.7, W = x1 - x0, D = z1 - z0, zm = (z0 + z1) / 2, f2 = 3.1, ang = .085, yf = 5.95, yb = yf + Math.tan(ang) * D, sd = D - 2 * TH, m = TH * Math.tan(ang), up = { c: H.o.wall, t: 'siding', turn: 1, off: .3 }, dn = { c: H.o.wall, t: 'planks', off: .1 };
   H.base(x0, x1, z0, z1, .16);
+  // with the hallway joined on (flat.js) the walls round it stop him only where they really are; the rest stays deep for the camera
+  const hall = H.o.room ? { deep: .18 } : {}, solid = H.o.room ? { deep: .85 } : {};
   const bl = { blinds: .42, curtains: false };
-  H.wall('front1', 0, z1, 0, W, .12, f2, [{ kind: 'door', name: 'door', x: 2.0, y: .14, w: 1.0, h: 2.12, style: 'doorglass' }, { x: .3, y: 1.15, w: .7, h: .7, room: 'attic', look: 'boarded' }], { skin: dn });
-  H.wall('front2', 0, z1, 0, W, f2, yf, [{ kind: 'door', name: 'upstairs', x: 1.45, y: f2 + .02, w: 1.0, h: 2.12, style: 'doorglass' }, { x: -.35, y: 4.05, w: .85, h: 1.25, room: 'pots', bars: [2, 2], ...bl }], { skin: up });
-  H.wall('left1', x0, zm, -Math.PI / 2, sd, .12, f2, [{ x: .1, y: .95, w: 1.6, h: 1.3, room: 'gifts' }], { skin: dn });
-  H.wall('left2', x0, zm, -Math.PI / 2, sd, f2, yf, [{ x: .1, y: 3.95, w: 1.95, h: 1.3, room: 'pots', bars: [2, 2], uv: [0, 0, 1, .67], ...bl }], { skin: up, shape: [[-sd / 2, f2], [sd / 2, f2], [sd / 2, yf + m], [-sd / 2, yb - m]] });
-  H.wall('right1', x1, zm, Math.PI / 2, sd, .12, f2, [{ x: .9, y: 1.1, w: .9, h: 1.1, room: 'lamp' }], { skin: dn, thin: 1 });
-  H.wall('right2', x1, zm, Math.PI / 2, sd, f2, yf, [{ x: -.6, y: 4.0, w: 1.0, h: 1.2, look: 'peek' }, { x: 1.2, y: 4.4, w: .5, h: .5, room: 'attic', bars: [1, 1] }], { skin: up, shape: [[-sd / 2, f2], [sd / 2, f2], [sd / 2, yb - m], [-sd / 2, yf + m]] });
-  H.wall('back1', 0, z0, Math.PI, W, .12, f2, [{ x: -1.3, y: 1.0, w: 1.0, h: 1.2, room: 'pots' }], { skin: dn }); H.wall('back2', 0, z0, Math.PI, W, f2, yb, [{ x: 1.1, y: 4.05, w: 1.2, h: 1.2, room: 'lamp' }, { x: -1.4, y: 4.05, w: .8, h: 1.1, look: 'dark' }], { skin: up });
+  H.wall('front1', 0, z1, 0, W, .12, f2, [{ kind: 'door', name: H.o.room ? undefined : 'door', hinge: H.o.room ? 'R' : 'L', angle: H.o.room ? 1.56 : 1.5, x: 2.0, y: .14, w: 1.0, h: 2.12, style: 'doorglass' }, { x: .3, y: 1.15, w: .7, h: .7, room: 'attic', look: 'boarded' }], { skin: dn, ...hall });
+  H.wall('front2', 0, z1, 0, W, f2, yf, [{ kind: 'door', name: 'upstairs', x: 1.45, y: f2 + .02, w: 1.0, h: 2.12, style: 'doorglass' }, { x: -.35, y: 4.05, w: .85, h: 1.25, room: 'pots', bars: [2, 2], ...bl }], { skin: up, ...solid });
+  H.wall('left1', x0, zm, -Math.PI / 2, sd, .12, f2, [{ x: .1, y: .95, w: 1.6, h: 1.3, room: 'gifts' }], { skin: dn, ...solid });
+  H.wall('left2', x0, zm, -Math.PI / 2, sd, f2, yf, [{ x: .1, y: 3.95, w: 1.95, h: 1.3, room: 'pots', bars: [2, 2], uv: [0, 0, 1, .67], ...bl }], { skin: up, ...solid, shape: [[-sd / 2, f2], [sd / 2, f2], [sd / 2, yf + m], [-sd / 2, yb - m]] });
+  H.wall('right1', x1, zm, Math.PI / 2, sd, .12, f2, [{ x: .9, y: 1.1, w: .9, h: 1.1, room: 'lamp' }], { skin: dn, thin: 1, ...hall });
+  H.wall('right2', x1, zm, Math.PI / 2, sd, f2, yf, [{ x: -.6, y: 4.0, w: 1.0, h: 1.2, look: 'peek' }, { x: 1.2, y: 4.4, w: .5, h: .5, room: 'attic', bars: [1, 1] }], { skin: up, ...solid, shape: [[-sd / 2, f2], [sd / 2, f2], [sd / 2, yb - m], [-sd / 2, yf + m]] });
+  H.wall('back1', 0, z0, Math.PI, W, .12, f2, [{ x: -1.3, y: 1.0, w: 1.0, h: 1.2, room: 'pots' }], { skin: dn, ...hall }); H.wall('back2', 0, z0, Math.PI, W, f2, yb, [{ x: 1.1, y: 4.05, w: 1.2, h: 1.2, room: 'lamp' }, { x: -1.4, y: 4.05, w: .8, h: 1.1, look: 'dark' }], { skin: up, ...solid });
   for (const x of [x0, x1]) for (const z of [z0, z1]) H.post(x, z, .1, z > 0 ? yf : yb);
   // the board between the floors, with its line of snow
   for (const [a, b, c, d] of [[x0 - .1, x1 + .1, z1 - .02, z1 + .09], [x0 - .1, x1 + .1, z0 - .09, z0 + .02], [x0 - .09, x0 + .02, z0, z1], [x1 - .02, x1 + .09, z0, z1]]) B.box(a, b, f2 - .16, f2 + .02, c, d, { ...H.tr, ink: far ? .02 : .014 });

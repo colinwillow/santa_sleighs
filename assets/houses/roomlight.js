@@ -14,6 +14,8 @@ function inside(m) {
   f = swap(f, 'c=mix(sd,a,lit); vec3 H', 'float q0=sqrt(max(vL,.001))*5.2+(j-.5)*1.1, q1=floor(q0)+st(.5,fract(q0)), q2=q1/5.2; c=a*mix(1.,clamp(q2*q2/max(vL,.02),.55,1.6),.62)*mix(.55,1.,hm); lit=0.; vec3 H');
   k.vertexShader = v; k.fragmentShader = f; own.set(m, k); return k;
 }
+// things that are seen and hidden together are poured together (pack.js, userData.cell): of(name of the top group) => which lot
+export const apart = (A, of) => { for (const g of A.root.children) { const c = of(g.name); if (c != null) g.userData.cell = c; } };
 // cuts triangles in two until no edge is longer than `max`
 function fine(g, max, inside) {
   const names = Object.keys(g.attributes), at = names.map(n => g.attributes[n]), out = at.map(() => []), P = g.attributes.position, V = [];
@@ -24,19 +26,22 @@ function fine(g, max, inside) {
 }
 export function indoors(A, o) {
   A.root.updateMatrixWorld(true); const { cells, doors = [], lights } = o, amb = o.ambient || [.16, .21, .2], e = .05, p = new T.Vector3(), n = new T.Vector3(), nm = new T.Matrix3(), at = (x, y, z) => cells.findIndex(c => x > c.x0 - e && x < c.x1 + e && y > -e && y < c.y1 + e && z > c.z0 - e && z < c.z1 + e);
-  const things = A.solids.filter(s => (s.hx != null || s.r != null) && s.y0 < .4 && s.y1 > .2), home = lights.map(l => at(...l.at)), split = new Set((o.split || []).flatMap(k => A.parts[k] ? [A.parts[k]] : []));
+  const things = A.solids.filter(s => (s.hx != null || s.r != null) && s.y0 < .4 && s.y1 > .2), home = lights.map(l => at(...l.at)), split = new Set((o.split || []).flatMap(k => typeof k !== 'string' ? [k] : A.parts[k] ? [A.parts[k]] : []));
   const lv = lights.map(l => l.on ? l.on() : 1), jobs = [], L = [0, 0, 0], under = (x, z) => { let k = 1; for (const s of things) { let d; if (s.r != null) d = Math.hypot(x - s.x, z - s.z) - s.r; else { const c = Math.cos(s.yaw || 0), i = Math.sin(s.yaw || 0), a = x - s.x, b = z - s.z, u = Math.abs(a * c - b * i) - s.hx, w = Math.abs(a * i + b * c) - s.hz; d = Math.hypot(Math.max(u, 0), Math.max(w, 0)) + Math.min(0, Math.max(u, w)); } k = Math.min(k, .38 + .62 * clamp(d / .28 + .2)); } return k; };
   function light(cell) { const c = cells[cell]; let ao = 1; for (const [d, q] of [[p.x - c.x0, n.x], [c.x1 - p.x, n.x], [p.z - c.z0, n.z], [c.z1 - p.z, n.z], [p.y, n.y], [c.y1 - p.y, n.y]]) if (Math.abs(q) < .6) ao *= 1 - .42 * Math.exp(-Math.max(0, d) / .42);
     for (let i = 0; i < 3; i++) L[i] = amb[i];
     lights.forEach((l, k) => { if (!lv[k]) return; let x = l.at[0] - p.x, y = l.at[1] - p.y, z = l.at[2] - p.z, d = Math.hypot(x, y, z) + 1e-4, w = .3 + .7 * Math.max(0, (x * n.x + y * n.y + z * n.z) / d); if (l.down) w *= clamp((y / d + .25) * 1.4); if (home[k] !== cell) { let f = 0; for (const g of doors) { const t = (g.x - p.x) / x; if (t > 0 && t < 1) { const zz = p.z + z * t, yy = p.y + y * t; f = Math.max(f, clamp((Math.min(zz - g.z0, g.z1 - zz, g.y1 - yy) + .12) / .24)); } } w *= f; } const r = d / l.reach, q = w / (1 + r * r) ** 1.6; for (let i = 0; i < 3; i++) L[i] += l.color[i] * q * lv[k]; });
     if (n.y > .7 && p.y < .1) ao *= under(p.x, p.z); for (let i = 0; i < 3; i++) L[i] *= ao; }
+  // its own paint always shows a little (CLAUDE.md, self-illuminated): never under this share of itself, dark paint lifted more than light paint; where a lamp shines nothing changes
+  const self = o.self ?? .5, own2 = (c0, o) => { const y = Math.sqrt((c0[o] * .35 + c0[o + 1] * .5 + c0[o + 2] * .15) / 255), f = self * (1 + 1.5 * Math.max(0, 1 - y * 1.25)); for (let i = 0; i < 3; i++) L[i] = Math.cbrt(L[i] ** 3 + f ** 3); };
   function paint({ m, g: G, c0, a }, from, to) { const M = m.matrixWorld, P = G.attributes.position, N = G.attributes.normal, K = G.attributes.aK, c = a.array; nm.getNormalMatrix(M);
-    for (let i = from; i < to; i++) { p.fromBufferAttribute(P, i).applyMatrix4(M); n.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); if (room) p.applyMatrix4(room), n.transformDirection(room); const q = at(p.x, p.y, p.z), g = Math.min(1, K.getY(i) * .01), o = i * 4, out = K.getX(i) === 100 ? .85 : .16; let l = 1; if (q >= 0 && g < 1) { light(q); l = g + (1 - g) * (L[0] * .35 + L[1] * .5 + L[2] * .15); for (let k = 0; k < 3; k++) c[o + k] = c0[o + k] / 255 * (g + (1 - g) * L[k]); } else for (let k = 0; k < 3; k++) c[o + k] = c0[o + k] / 255 * (q < 0 ? out : 1); c[o + 3] = q < 0 ? out : l; } }
+    for (let i = from; i < to; i++) { p.fromBufferAttribute(P, i).applyMatrix4(M); n.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); if (room) p.applyMatrix4(room), n.transformDirection(room); const q = at(p.x, p.y, p.z), g = Math.min(1, K.getY(i) * .01), o = i * 4, out = K.getX(i) === 100 ? .85 : .16; let l = 1; if (q >= 0 && g < 1) { light(q); own2(c0, o); l = g + (1 - g) * (L[0] * .35 + L[1] * .5 + L[2] * .15); for (let k = 0; k < 3; k++) c[o + k] = c0[o + k] / 255 * (g + (1 - g) * L[k]); } else for (let k = 0; k < 3; k++) c[o + k] = c0[o + k] / 255 * (q < 0 ? out : 1); c[o + 3] = q < 0 ? out : l; } }
   let more = 0, room = null; A.root.traverse(m => {
     if (!m.isMesh || !m.geometry.attributes.aK) return; const g = m.geometry, M = m.matrixWorld;
     if (split.has(m.parent)) more += fine(g, o.max || .5, v => { p.set(0, 0, 0); for (const q of v) p.x += q[0] / 3, p.y += q[1] / 3, p.z += q[2] / 3; p.applyMatrix4(M); return at(p.x, p.y, p.z) >= 0; });
     const n0 = g.attributes.position.count, c0 = g.attributes.color.array.slice(), at0 = new T.BufferAttribute(new Float32Array(n0 * 4), 4), job = { m, g, c0, a: at0, n: n0 }; paint(job, 0, n0); jobs.push(job);
     g.setAttribute('color', at0); m.material = inside(m.material); });
+  if (o.cell) apart(A, o.cell);
   // coloured strokes (fringes, pencil marks) stand in the same light; the moon's edge has no business in here
   A.root.traverse(m => { const a = m.isMesh && m.geometry.attributes; if (!a?.aC) return; const M = m.matrixWorld, C = a.aC; n.set(0, .6, .8); for (let i = 0; i < C.count; i++) { const o = i * 4, u = C.array; if (u[o] + u[o + 1] + u[o + 2] < 130) continue; p.set(a.aA.getX(i), a.aA.getY(i), a.aA.getZ(i)).applyMatrix4(M); const q = at(p.x, p.y, p.z); if (q < 0) continue; light(q); const t = Math.abs(u[o] - RIMC[0]) + Math.abs(u[o + 1] - RIMC[1]) + Math.abs(u[o + 2] - RIMC[2]) < 24 ? .25 : 1; for (let k = 0; k < 3; k++) u[o + k] = Math.min(255, u[o + k] * L[k] * t); } });
   A.tris = Math.round(A.tris + more); let j = -1, i0 = 0, want = null;
