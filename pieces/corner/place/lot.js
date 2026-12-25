@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { Build } from '../build.js';
 import { U } from '../look.js';
-export const ROW = { z: 9.6, x: -.5, gap: 2.3, seen: 26, all: ['gatling', 'snowblower', 'crossbow', 'bauble', 'wreath', 'star', 'bell', 'grapple', 'tape', 'toaster'], hands: ['cannon', 'stitch'] };
+export const ROW = { z: 9.6, x: -.5, gap: 2.3, seen: 26, all: ['gatling', 'snowblower', 'crossbow', 'bauble', 'wreath', 'star', 'bell', 'grapple', 'tape', 'toaster', 'gloves'], hands: ['cannon', 'stitch'] };
 const hash = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 // low heaps between the cars, up to the knee, he runs over them: x, z, half length, half width, height, turned
 const HEAPS = [[2.6, 5.2, 2.6, 1.5, .42, .3], [-9.5, 5.4, 3.2, 1.7, .5, -.2], [12.5, 3.2, 2.8, 1.6, .45, .5], [1.8, -21.6, 2.2, 1.4, .4, -.4], [-1.9, -9.4, 0, 0, 0, 0], [16, -8.4, 3, 1.7, .5, .15], [-15, -9.6, 3, 1.6, .5, .1], [-15.6, -23, 2.6, 1.7, .48, .6], [17, -22.4, 3.2, 1.7, .5, -.3], [-6, 17.6, 3, 1.6, .5, .2], [5.6, 18, 2.4, 1.5, .42, -.3], [-28, 5, 2.6, 1.6, .45, .3], [28, 4, 2.8, 1.6, .5, .4], [-14, -35, 3, 1.7, .5, 0], [20, -34.6, 2.6, 1.6, .45, .2]].filter(h => h[4]);
