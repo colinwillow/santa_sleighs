@@ -21,10 +21,11 @@ const SIDES = ([x0, x1, z0, z1]) => ({ left: { a: [x0, z1], b: [x0, z0], n: [1, 
 export function inside(P, plan = WALTER, set, o = {}) {
   const h = plan.h, walls = [], part = (n, at = [0, 0, 0], f, q = {}) => { const B = P.part(n, { at, mat: 'wood', hp: 0, ...q }); f(B); return B; }, F = set(plan);
   // ---- the shell
+  { const R = Object.values(plan.rooms), m = i => Math.min(...R.map(r => r[i])), M = i => Math.max(...R.map(r => r[i])), g = 4.5; part('apron', [0, -.03, 0], B => B.quad([m(0) - g, 0, M(3) + g], [M(1) + g, 0, M(3) + g], [M(1) + g, 0, m(2) - g], [m(0) - g, 0, m(2) - g], { c: 0x4a3020, t: 'planks', ink: 0 })); }
   for (const r in plan.rooms) { const R = plan.rooms[r], S = SIDES(R), [x0, x1, z0, z1] = R, style = F.rooms[r] || {};
     for (const s in S) { const w = S[s], l = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), u = (x, z) => (x - w.a[0]) * (w.b[0] - w.a[0]) / l + (z - w.a[1]) * (w.b[1] - w.a[1]) / l, holes = [];
       if (s === 'front' || s === 'back') { for (const k of plan.ways) if (k[s === 'front' ? 'b' : 'a'] === r) { const c = u(k.x, k.z); holes.push([c - k.w / 2, c + k.w / 2, k.h]); } for (const k of Object.values(plan.outs)) if (k.room === r && (k.face > 0) === (s === 'front')) { const c = u(k.x, k.z); holes.push([c - plan.door.w / 2, c + plan.door.w / 2, plan.door.h]); } }
-      const n = `${r}_${s}`; part(n, [0, 0, 0], B => stripes(B, w.a, w.b, h, holes, 0, style.paint)); walls.push({ n, r, s, ...w, l, holes });
+      const n = `${r}_${s}`; part(n, [0, 0, 0], B => stripes(B, w.a, w.b, h, holes, 0, style.paint)); walls.push({ ...w, id: n, r, s, l, holes });
       // what stops him: the wall beside, over and under its openings, 20 cm thick, outwards
       const box = (a, b, y0, y1) => { if (b - a < .02) return; const p = [w.a[0] + (w.b[0] - w.a[0]) * a / l, w.a[1] + (w.b[1] - w.a[1]) * a / l], q = [w.a[0] + (w.b[0] - w.a[0]) * b / l, w.a[1] + (w.b[1] - w.a[1]) * b / l], d = -.2; P.box(Math.min(p[0], q[0], p[0] + w.n[0] * d, q[0] + w.n[0] * d), Math.max(p[0], q[0], p[0] + w.n[0] * d, q[0] + w.n[0] * d), y0, y1, Math.min(p[1], q[1], p[1] + w.n[1] * d, q[1] + w.n[1] * d), Math.max(p[1], q[1], p[1] + w.n[1] * d, q[1] + w.n[1] * d), undefined, 'wall'); };
       let c = 0; for (const [a, b, y] of holes.slice().sort((p, q) => p[0] - q[0])) { box(c, a, 0, h); box(a, b, y, h); c = b; } box(c, l, 0, h); }
@@ -34,7 +35,7 @@ export function inside(P, plan = WALTER, set, o = {}) {
     // the night behind it, a little snow on the step
     part('night_' + n, [k.x, 0, k.z + f * .5], B => { B.push(0, 0, 0, f > 0 ? Math.PI : 0); B.quad([-2.4, -.5, -.6], [2.4, -.5, -.6], [2.4, 3.2, -.6], [-2.4, 3.2, -.6], { c: 0x1d4640, e: 1, ink: 0 }); for (let i = 0; i < 26; i++) { const x = -2.2 + (i * 1.37 % 4.4), y = .2 + (i * .83 % 2.8), q = .014 + (i % 3) * .008; B.poly([[x - q, y, -.58], [x, y - q, -.58], [x + q, y, -.58], [x, y + q, -.58]], { c: 0xd8dccb, e: 1, ink: 0 }); } B.pop(); B.box(-2.4, 2.4, -.14, -.02, f > 0 ? -.5 : -.1, f > 0 ? .1 : .5, { c: 0xaebfb0, e: .5, ink: .01 }); }); }
   // ---- the furniture: { n, at, yaw, wall: the wall it leans on, build(B, part) | put, box: [w, h, d] | r, tips }
-  const own = {}, tips = [];
+  const own = {}, tips = []; for (const n in plan.outs) { const k = plan.outs[n]; (own[`${k.room}_${k.face > 0 ? 'front' : 'back'}`] ||= []).push('leaf_' + n); }
   for (const t of F.things) { const yaw = t.yaw || 0, at = [t.at[0], t.at[1] || 0, t.at[2]]; if (t.wall) for (const w of [].concat(t.wall)) (own[w] ||= []).push(t.n); (own['in_' + (t.room || roomAt(plan, at[0], at[2], .05))] ||= []).push(t.n);
     if (t.put) P.put(t.n, t.put, { at, rot: [0, yaw, 0], s: t.s || 1, opt: t.opt || {} }); else { const B = P.part(t.n, { at, rot: [0, yaw, 0], mat: t.mat || 'wood', hp: 0 }); t.build(B, P, t.n); }
     if (t.tips) tips.push({ n: t.n, at, yaw, ...t.tips }); else if (t.r) P.round(at[0], at[2], t.r, at[1], at[1] + (t.h || 1), undefined, t.n); else if (t.box) { const [w, hh, d] = t.box, c = Math.abs(Math.cos(yaw)), s = Math.abs(Math.sin(yaw)), a = (w * c + d * s) / 2, e = (w * s + d * c) / 2; P.box(at[0] - a, at[0] + a, at[1], at[1] + hh, at[2] - e, at[2] + e, undefined, t.n); } }
@@ -43,7 +44,7 @@ export function inside(P, plan = WALTER, set, o = {}) {
   return { acts: { front: { time: .8, move: (k, p) => { p.leaf_front.rotation.y = 1.5 * k; } }, back: { time: .8, move: (k, p) => { p.leaf_back.rotation.y = 1.5 * k; } } }, step(dt, t) { if (!A) return; A.busy = relight?.(); F.step?.(A, dt, t); }, ready(a) { A = a; A.tips = tips; A.plan = plan; const cell = R => ({ x0: R[0] - .1, x1: R[1] + .1, y1: h + .1, z0: R[2] - .1, z1: R[3] + .1 });
     relight = indoors(A, { max: .40, self: .42, ambient: F.ambient || [.40, .38, .30], cells: Object.values(plan.rooms).map(cell), split: Object.keys(plan.rooms).flatMap(r => [r + '_floor', r + '_ceil', ...['left', 'right', 'front', 'back'].map(s => r + '_' + s)]), lights: F.lights.map(l => ({ at: l.at, color: l.color, reach: l.reach })) });
     // ---- what makes way
-    const all = n => n.map(k => A.parts[k] || A.kids[k]?.root).filter(Boolean), rooms = Object.keys(plan.rooms), of = r => [...['left', 'right', 'front', 'back'].map(s => r + '_' + s), r + '_floor', r + '_ceil'], groups = new Map(walls.map(w => [w.n, all([w.n, ...(own[w.n] || [])])])), was = new Map(), vis = (x, on) => { if (was.get(x) === on) return; was.set(x, on); x.visible = on; };
+    const all = n => n.map(k => A.parts[k] || A.kids[k]?.root).filter(Boolean), rooms = Object.keys(plan.rooms), of = r => [...['left', 'right', 'front', 'back'].map(s => r + '_' + s), r + '_floor', r + '_ceil'], groups = new Map(walls.map(w => [w.id, all([w.id, ...(own[w.id] || [])])])), was = new Map(), vis = (x, on) => { if (was.get(x) === on) { if (!on && x.visible) x.visible = false; return; } const first = !was.has(x); was.set(x, on); if (!on) { x.userData.seen = x.visible; x.visible = false; } else if (!first) x.visible = x.userData.seen ?? true; };
     const leaves = { front: all(['night_front']), back: all(['night_back']) }, st = { p: new T.Vector3() };
     see(A, { in: [Math.min(...rooms.map(r => plan.rooms[r][0])), Math.max(...rooms.map(r => plan.rooms[r][1])), Math.min(...rooms.map(r => plan.rooms[r][2])) - .4, Math.max(...rooms.map(r => plan.rooms[r][3])) + .4, -.3, h + 2], high: 99, walls: [], look(c, p) {
       const me = roomAt(plan, p.x, p.z, .25) || st.me || 'hall', eye = roomAt(plan, c.x, c.z, -.05); st.me = me;
@@ -51,7 +52,7 @@ export function inside(P, plan = WALTER, set, o = {}) {
       const hide = new Set(on); for (const n of off) for (const x of groups.get(n) || all([n])) hide.add(x);
       for (const w of walls) { const d = (c.x - w.a[0]) * w.n[0] + (c.z - w.a[1]) * w.n[1], e = (p.x - w.a[0]) * w.n[0] + (p.z - w.a[1]) * w.n[1]; let gone = d < .04;
         if (!gone && e < 0) { const k = d / (d - e), x = c.x + (p.x - c.x) * k, z = c.z + (p.z - c.z) * k, u = ((x - w.a[0]) * (w.b[0] - w.a[0]) + (z - w.a[1]) * (w.b[1] - w.a[1])) / w.l; gone = u > -.4 && u < w.l + .4 && !w.holes.some(q => u > q[0] + .3 && u < q[1] - .3); }
-        if (gone) for (const x of groups.get(w.n)) hide.add(x); }
+        if (gone) for (const x of groups.get(w.id)) hide.add(x); }
       if (c.y > h - .03) for (const r of rooms) for (const x of all([r + '_ceil', ...(own.ceil || [])])) hide.add(x);
       // a thing in the room that stands right before the lens, or between it and him
       for (const t of st.free) { const q = t.at, dx = q[0] - c.x, dz = q[2] - c.z, l = Math.hypot(p.x - c.x, p.z - c.z) || 1, a = (dx * (p.x - c.x) + dz * (p.z - c.z)) / l, b = Math.abs(dx * (p.z - c.z) - dz * (p.x - c.x)) / l; if (a > -t.w && a < l - t.w - .3 && b < t.w + .15 && t.top > .9) for (const x of t.L) hide.add(x); }
