@@ -15,10 +15,10 @@ export const ROUND = [
   { id: 'narrow', side: -1, x: 6.5, z: -19.6, lot: [-24, -14.35], take: 'hand', gift: 'present_long', roof: [[-1.5, 5.75, 1.6], [1.55, 5.7, 1.6]] },
   { id: 'trailer', side: 1, x: 6.5, z: -18, lot: [-24.2, -13.4], take: 'slot', gift: 'present_sock', roof: [[-3.1, 3.2, 1.25], [3.1, 3.2, 1.25]] },
   { id: 'bungalow', side: -1, x: 8.1, z: -28.9, lot: [-33.75, -24], kerb: 3.3, take: 'dog', gift: 'present', roof: [[-4, 3.7, 1.9], [3.7, 3.6, 1.9]] },
-  { id: 'lights', side: 1, x: 7.0, z: -29.8, lot: [-34.6, -24.2], take: 'crowd', gift: 'present_round', roof: [[-3.8, 3.0, 1.5], [1.2, 3.0, 1.5]] },
+  { id: 'lights', stay: 5.2, side: 1, x: 7.0, z: -29.8, lot: [-34.6, -24.2], take: 'crowd', gift: 'present_round', roof: [[-3.8, 3.0, 1.5], [1.2, 3.0, 1.5]] },
   { id: 'tower', side: -1, x: 6.9, z: -38.8, lot: [-44, -33.75], take: 'mat', gift: 'present_flat', roof: [[-3.6, 4.7, 1.3], [1.1, 4.7, 1.3]] },
 ];
-const NEAR = 12, GO = { tap: 7, slow: .62, put: 1.75, knock: 1.15, away: 1.25, drop: 1.7, roof: 2.6 }, SOUNDS = { one: { knock: ['st_wood_1', 'st_wood_2'], creak: ['hm_creak_1', 'hm_creak_2'], shut: 'ca_shut', drag: ['ms_drag_1', 'ms_drag_2'], put: ['st_bag_1', 'st_bag_2', 'st_bag_3'], pop: 'rs_pop', squeak: 'rs_squeak', flap: ['st_post_1', 'st_post_2'], bark: ['bd_dog_1', 'bd_dog_2'], cheer: 'dv_cheer_1', switch: 'hm_switch', patter: ['ms_patter_1', 'ms_patter_2'], bells: 'fi_bells', chomp: 'ck_crunch_1' } };
+const NEAR = 12, VIEW = { x: 3.4, y: 2.1, z: 3.2, stay: 2.9 }, GO = { tap: 7, slow: .62, put: 1.75, knock: 1.15, away: 1.25, drop: 1.7, roof: 2.6 }, SOUNDS = { one: { knock: ['st_wood_1', 'st_wood_2'], creak: ['hm_creak_1', 'hm_creak_2'], shut: 'ca_shut', drag: ['ms_drag_1', 'ms_drag_2'], put: ['st_bag_1', 'st_bag_2', 'st_bag_3'], pop: 'rs_pop', squeak: 'rs_squeak', flap: ['st_post_1', 'st_post_2'], bark: ['bd_dog_1', 'bd_dog_2'], cheer: 'dv_cheer_1', switch: 'hm_switch', patter: ['ms_patter_1', 'ms_patter_2'], bells: 'fi_bells', chomp: 'ck_crunch_1' } };
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), c01 = x => Math.max(0, Math.min(1, x)), sm = (x, a = 0, b = 1) => { x = c01((x - a) / (b - a)); return x * x * (3 - 2 * x); }, turn = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 // ---- the old street makes room
@@ -88,7 +88,7 @@ export async function deliver(S, r, cam, H, q) {
   addEventListener('pointerup', e => { if (!down || down.id !== e.pointerId || e.timeStamp - down.t > 260 || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 14) return; if (tap(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2)) skip = true; }, true);
   const nearest = () => { let k = null, d = GO.tap; for (const e of list) { const n = Math.min(P.pos.distanceTo(e.foot), P.pos.distanceTo(e.stand)); if (!busy(e) && n < d) { d = n; k = e; } } return k; };
   addEventListener('keydown', ev => { if (ev.code !== 'KeyE' || ev.repeat || (act && !free())) return; const u = chimney(), e = u || nearest(); if (e) start(e, u ? 'drop' : 'go'); });
-  const ask = M.ask; M.ask = (i, yaw) => { if (skip) { skip = false; i.jump = false; }
+  const ask = M.ask; M.ask = (i, yaw) => { if (skip) { skip = false; i.jump = false; } if (fly && fly.t > .1 && (Math.hypot(i.x, i.y) > .35 || i.jump || i.roll || i.slide)) fly = null;
     if (act) { const push = Math.hypot(i.x, i.y) > .35 || i.jump || i.roll || i.slide; if (push && (act.s === 'go' || act.s === 'away' || act.s === 'look' || (act.s === 'put' && act.t < .5) || (act.s === 'drop' && act.t < .5))) cancel(); else if (push && act.s === 'knock' && act.t > .8) act = null; }
     if (!act) return ask(i, yaw); i.jump = i.slide = false; i.roll = null; steer.set(0, 0, 0); const e = act.e;
     // go: first to the foot of the steps, then up to the mat
@@ -135,14 +135,15 @@ export async function deliver(S, r, cam, H, q) {
     // down the chimney: stuck for a moment, soot, a bump far below
     falls(e, t) { const g = e.gift.root, k = sm(t, .55, .8); g.position.copy(e.top); g.position.y += .12 - .16 * sm(t, 0, .12) - 1.4 * k; const w = Math.min(1, e.wide * .8 / (e.gift.item.size[0] * 1.25)), s = 1.25 * (1 - (1 - w) * sm(t, .3, .55)); g.scale.set(s, 1.25 * (1 + .2 * sm(t, .3, .55)), s); g.rotation.z = Math.sin(t * 30) * .08 * (t > .2 && t < .6 ? 1 : 0); if (e.at(.12)) say(g, 'squeak', .7, .8); if (e.at(.62)) { a.copy(e.top); a.y += .1; ash.puff(a, V(0, 1.6, 0), 1.1); say(g, 'pop', .8, .7); } if (k >= 1) g.visible = false; if (e.at(1.1)) say(g, 'put', .6, .6); return t > 1.5; },
   };
+  function houses(dt) { let up = 0;
     // only one house is there in full: the closest, and one behind the view counts as further away (the others only right in front of it)
     cam.getWorldDirection(b); let first = null, best = 1e9; for (const e of list) { a.copy(e.A.root.position).sub(cam.position).setY(0); const d = a.length() + (a.dot(b) < 0 ? 4 : 0) - (e.near ? 1 : 0); if (d < best) { best = d; first = e; } }
-  function houses(dt) { let d0 = 1e9, up = 0; for (const e of list) { const was = e.t; e.t += dt; e.at = x => was <= x && e.t > x;
+    for (const e of list) { const was = e.t; e.t += dt; e.at = x => was <= x && e.t > x;
       if (e.state === 'there' && (!act || act.e !== e)) { e.state = 'knocked'; e.t = 0; e.how = 'door'; }
       // it waits until he is off the mat, but not for ever
       if (e.state === 'knocked' && ((e.t > .55 && P.pos.distanceTo(e.stand) > .95) || e.t > 4)) { e.state = 'takes'; e.t = 0; e.at = () => false; e.first = 1; }
       if (e.state === 'takes' || e.state === 'falls') { if (TAKE[e.state === 'falls' ? 'falls' : e.take](e, e.t)) { leaf(e, 0); for (const k of e.arms || []) k.root.visible = false; if (e.hole?.parts.dog) e.hole.parts.dog.visible = false; e.gift.root.visible = false; wake(e); } }
-      if (e.state === 'awake') { up++; if (e.how === 'chimney') e.wires.wires.F.value = Math.max(0, (e.wires.wires.far + 1.5) * (1 - c01((e.t - e.total + 1.4) / 1.5))); if (e.t > e.total + 2 && !e.F.given) given(e.F, { now: true }); }
+      if (e.state === 'awake') { up++; if (e.how === 'chimney') e.wires.wires.F.value = Math.max(0, (e.wires.wires.far + 1.5) * (1 - c01((e.t - .9) / 1.5))); if (e.t > e.total + 2 && !e.F.given) given(e.F, { now: true }); }
       // near: the whole house. Far: its light version
       const D = Math.hypot(cam.position.x - e.A.root.position.x, cam.position.z - e.A.root.position.z), near = D < (e === first ? NEAR : 6.5) + (e.near ? 1.5 : 0) || (e.state !== 'asleep' && !(e.state === 'awake' && e.t > e.total + 2.2)) || act?.e === e; if (near !== e.near) { e.near = near; e.A.root.visible = e.mat.root.visible = near; e.F.root.visible = !near; }
       if (near) { e.A.step(dt, T0); e.mat.step(dt, T0); e.wires.step(dt, T0); e.hole?.step(dt, T0); for (const k of e.arms || []) if (k.root.visible) k.step(dt, T0); if (e.gift.root.visible) e.gift.step(dt, T0); if (e.how === 'door' && e.small) e.small.visible = false; } else e.F.step(dt, T0); }
@@ -158,9 +159,13 @@ export async function deliver(S, r, cam, H, q) {
   // for ?arm: the chimneys of the sleeping ones do not take Santa himself, only presents
   let sorted = false; const chimneys = () => { if (!window.ARM) return; const l = ARM.LN.stacks, mine = s => list.find(e => Math.hypot(s.x - e.top.x, s.z - e.top.z) < 1 && Math.abs(s.y1 - e.top.y) < 1.4); if (!sorted) { sorted = true; for (let i = l.length; i--;) if (!mine(l[i]) && ROUND.some(h => l[i].x * h.side > 4.3 && l[i].z > h.lot[0] && l[i].z < h.lot[1])) l.splice(i, 1); } for (const s of l) { const e = mine(s); if (e) s.home = e.state === 'awake' ? 0 : 1; } };
   if (!q.has('shot')) { P.pos.set(-.6, 0, -9.5); P.y = P.pos.y = S.ground(-.6, -9.5); P.yaw = Math.PI; H.C.face(0); H.C.snap(P); }
-  // while a house wakes and he stands and watches, the view tips up a little to its roof (from the roof: down, to what comes on below him), and back when he goes on
-  let tip = 0, seen = 0; const view = dt => { const e = list.find(e => e.state === 'awake' && e.t < e.total + 1.5), still = Math.hypot(P.vel.x, P.vel.z) < .5, want = e && still && P.grounded && P.pos.distanceTo(e.foot) < 4 ? Math.min(.42, .05 + e.top.y * .035) : e && still && P.grounded && e.how === 'chimney' && Math.hypot(P.pos.x - e.top.x, P.pos.z - e.top.z) < 3 ? -.42 : 0; seen = e ? 0 : seen + dt; if (!want && still && seen < 1) return; const n = tip + (want - tip) * (1 - Math.exp(-2.2 * dt)); I.pitch -= n - tip; tip = n; };
+  // while a house wakes and he stands before it and watches, the view tips up a little to its roof, and back when he goes on
+  let tip = 0, seen = 0; const view = dt => { const e = list.find(e => e.state === 'awake' && e.t < e.total + 1.5), still = Math.hypot(P.vel.x, P.vel.z) < .5, want = e && still && P.grounded && P.pos.distanceTo(e.foot) < 4 ? Math.min(.42, .05 + e.top.y * .035) : 0; seen = e ? 0 : seen + dt; if (!want && still && seen < 1) return; const n = tip + (want - tip) * (1 - Math.exp(-2.2 * dt)); I.pitch -= n - tip; tip = n; };
+  // a present down the chimney: the view flies out over the road, he is small up there beside it, the house comes on under him, and back. A push of the stick ends it at once
+  let fly = null; const ey = V(), eyeQ = new T.Quaternion(), look4 = new T.Matrix4(), UP = V(0, 1, 0);
+  const swing = dt => { const e = list.find(e => e.how === 'chimney' && !e.shown && (e.state === 'awake' || (e.state === 'falls' && e.t > .95))); if (e && Math.hypot(P.pos.x - e.top.x, P.pos.z - e.top.z) < 4) { e.shown = 1; fly = { e, t: 0 }; } else if (e) e.shown = 1; if (!fly) return; fly.t += dt; const u = fly.t, stay = fly.e.stay || VIEW.stay, k = sm(u, 0, .85) * (1 - sm(u, stay, stay + .8)); if (u > stay + .8 || window.LOCK) { fly = null; return; }
+    const h = fly.e; ey.set(-h.side * VIEW.x, S.ground(0, h.z) + VIEW.y, h.z + VIEW.z); a.set(h.side * h.x * .8, h.top.y * .56, h.z); look4.lookAt(ey, a, UP); eyeQ.setFromRotationMatrix(look4); cam.position.lerp(ey, k); cam.position.y += Math.sin(k * Math.PI) * 1.6; cam.quaternion.slerp(eyeQ, k); B.hide(false); B.ghost(0); };
   return window.DELIVER = { list, lit, on: f => told.push(f), start, street, bag, get left() { return left; }, get act() { return act?.s; }, get busy() { return !free(); }, get glow() { return glow; },
     // after his pose, and after what he has in his hands
-    step(dt) { T0 += dt; chimneys(); hands(dt); houses(dt); sack(dt); view(dt); ash.step(dt); } };
+    step(dt) { T0 += dt; chimneys(); hands(dt); houses(dt); sack(dt); view(dt); swing(dt); ash.step(dt); } };
 }
