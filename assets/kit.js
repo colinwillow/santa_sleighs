@@ -8,7 +8,7 @@ import { voice } from './voices.js';
 import { picture, LOOK } from '../pieces/corner/strips.js';
 import { pack } from './pack.js';
 
-export const SETS = ['street', 'yard', 'houses', 'home', 'diner', 'cars', 'monsters', 'weapons', 'finds', 'junk'];
+export const SETS = ['street', 'yard', 'houses', 'home', 'diner', 'cars', 'monsters', 'weapons', 'finds', 'junk', 'read'];
 export const LOOSE = { on: false };
 const sets = {}, mats = new Map(), plates = new Map(); let patch = null;
 export async function loadSet(name) { return sets[name] ||= import(`./${name}/index.js`).then(m => ({ name, items: [], ...m.default, base: new URL(`./${name}/`, import.meta.url).href })); }
