@@ -39,12 +39,12 @@ Object.assign(ARC, {
   gunSA:   { act: 'g_smashA', near: 1.1, side: 'above', last: true, fx: 'smash', line: [[0, 2.6, -.6], [0, 1.0, 1.3], [0, .4, 1.8]] } });
 // the boxing gloves: each is half a metre long before his fist, and shoots out a hand's breadth more when it meets
 Object.assign(ARC, {
-  gJab:    { act: 'b_jab', near: 1.3, side: 0, line: [[.5, 1.25, .2], [.25, .15, .7], [0, 1.3, 1.7]] },
-  gCross:  { act: 'b_cross', near: 1.4, side: 1, line: [[-.6, 1.3, .1], [-.3, .15, .7], [0, 1.25, 1.8]] },
+  gJab:    { act: 'b_jab', near: 1.42, side: 0, line: [[.5, 1.25, .2], [.25, .15, .7], [0, 1.3, 1.7]] },
+  gCross:  { act: 'b_cross', near: 1.52, side: 1, line: [[-.6, 1.3, .1], [-.3, .15, .7], [0, 1.25, 1.8]] },
   gHook:   { act: 'b_hook', near: 1.2, side: -1, line: [[1.4, 1.5, -.2], [.5, .15, 1.3], [-1.0, 1.15, 1.2]] },
   gUpper:  { act: 'b_upper', near: .85, side: 'above', last: true, line: [[-.5, .3, .2], [-.2, .1, 1.2], [.05, 2.5, .5]] },
-  gJabA:   { act: 'b_jabA', near: 1.2, side: 0, line: [[.5, 1.25, .2], [.25, .15, .7], [0, 1.3, 1.6]] },
-  gCrossA: { act: 'b_crossA', near: 1.25, side: 1, line: [[-.6, 1.3, .1], [-.3, .15, .7], [0, 1.25, 1.7]] },
+  gJabA:   { act: 'b_jabA', near: 1.32, side: 0, line: [[.5, 1.25, .2], [.25, .15, .7], [0, 1.3, 1.6]] },
+  gCrossA: { act: 'b_crossA', near: 1.37, side: 1, line: [[-.6, 1.3, .1], [-.3, .15, .7], [0, 1.25, 1.7]] },
   gHammer: { act: 'b_hammer', near: .95, side: 'above', last: true, fx: 'hammer', line: [[0, 2.4, 0], [0, .8, 1.3], [0, .5, 1.3]] } });
 ARC.spin.spin = 1.35;
 // a turn on the spot leaves a thin stroke behind the fist or the crook, never a closed ring before him; gone so many seconds after the contact, or when the next blow begins

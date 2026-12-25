@@ -115,7 +115,7 @@ export async function arm(S, r, cam, H, q, lazy = GOD.on) {
     let m = a && [a, 'r'], o = b && [b, 'l']; if (!m || (o && !GUNS[m[0]].fist && GUNS[o[0]].fist)) [m, o] = [o, m]; if (GUNS[m[0]].both) o = [m[0], 'l'];
     const body = x => { if (!x) return null; const g = x[1] === 'l' ? gotL[x[0]] : got[x[0]], l = lies(g), o = l && (x[1] === 'l' ? got[x[0]] : gotL[x[0]]); if (o && !lies(o)) CA.trade(l, o); return g; }, g1 = body(m), g2 = body(o);
     if (g1 !== G) { S.sack?.draw(); if (spinning) G.fire(0); spinning = false; spun = 0; reloaded = true; wait = .25; } for (const g of [G, off?.G]) if (g && g !== g1 && g !== g2 && !lies(g)) { g.on(false); g.loose = 0; g.swung = false; going1.add(g); } for (const g of [g1, g2]) going1.delete(g);
-    id = m[0]; GU = GUNS[id]; G = g1; off = g2 ? { k: o[0], G: g2, GU: GUNS[o[0]] } : null; for (const x of [G, off?.G]) x?.A.worn?.(true, x.A.parts); if (off) cd.l = .3; empty = null; tucked = false; hands(); }
+    id = m[0]; GU = GUNS[id]; G = g1; off = g2 ? { k: o[0], G: g2, GU: GUNS[o[0]] } : null; for (const x of [G, off?.G]) x?.A.got?.worn?.(true, x.A.parts); if (off) cd.l = .3; empty = null; tucked = false; hands(); }
   // a body that is neither in his hands nor in the snow hangs on him unseen
   const rest = k => { for (const g of [got[k], gotL[k]]) if (g && g !== G && g !== off?.G && !going1.has(g) && !lies(g)) { g.on(false); g.step(9, t); } };
   // from the ring, the keys, the backpack: k into that hand. What the other hand holds comes over, when he has only one of it

@@ -34,7 +34,7 @@ def save(name, K):
     RR, TT = [np.array(v) for v in zip(*[put(**k) for k in K])]
     for i in range(1, len(RR)): RR[i] *= np.where((RR[i] * RR[i - 1]).sum(-1, keepdims=True) < 0, -1, 1)
     json.dump({'fps': 30, 'frames': len(RR), 'hips': [round(float(v), 4) for v in TT.ravel()], 'tr': {n: [round(float(v), 4) for v in RR[:, i].ravel()] for i, n in enumerate(g.names) if n.startswith('mixamorig')}}, open(os.path.join(OUT, name + '.json'), 'w'), separators=(',', ':'))
-    W, X = fk(RR[4], np.where(np.arange(len(T0))[:, None] == h, TT[4], T0)); print(name, 'fists at the contact, metres in front of him: L %.2f R %.2f, up L %.2f R %.2f' % (X[I['LeftHand']][2], X[I['RightHand']][2], X[I['LeftHand']][1], X[I['RightHand']][1]))
+    W, X = fk(RR[4], np.where(np.arange(len(T0))[:, None] == h, TT[4], T0)); print(name, 'fists at the contact, metres in front of him: L %.2f R %.2f, up L %.2f R %.2f' % (X[I['LeftHand']][2], X[I['RightHand']][2], X[I['LeftHand']][1], X[I['RightHand']][1]), *(['pitch of the forearms %d %d' % tuple(np.degrees(np.arcsin(un(X[I[a + 'Hand']] - X[I[a + 'ForeArm']])[1])) for a in ('Left', 'Right'))] if name[0] == 'b' else []))
 d = lambda a, **k: {**a, **k}
 # after every blow he may stand like this for a moment: low, wide, fists up, belly first
 READY = dict(hips=(0, -.12, .02), tilt=6, yaw=-14, spine=3, neck=-7, L=(.14, .02, .34), R=(.20, -.06, .24), l=(.08, 0, .16), r=(.10, 0, -.16), toe=(0, 14), low=1)
@@ -117,15 +117,15 @@ whirl_set('w_gun', 1)
 GUARD = dict(hips=(0, -.10, .02), tilt=7, yaw=-16, spine=4, neck=-8, face=12, L=(.24, .06, .44), R=(.32, -.02, .30), l=(.08, 0, .18), r=(.12, 0, -.18), toe=(4, 18), low=1)
 # JAB: the left one straight out of the shoulder, the right one stays at his chin
 a = dict(hips=(.03, -.17, -.12), tilt=4, roll=5, yaw=14, twist=26, spine=2, neck=-6, face=-32, L=(.34, .06, -.02), R=(.30, .04, .34), l=(.08, 0, .20), r=(.12, 0, -.16), toe=(0, 8), low=.8)
-c = dict(hips=(0, -.13, .30), tilt=18, roll=-3, yaw=-26, twist=-34, spine=5, neck=-12, face=42, L=(.12, .13, .65), R=(.36, .06, .16), l=(.06, 0, .56), r=(.12, 0, -.38), toe=(0, 50), low=.4)
-JAB = [a, d(a, hips=(.05, -.19, -.16), twist=32, L=(.36, .06, -.08)), dict(hips=(.01, -.10, .10), tilt=16, yaw=-6, twist=-4, spine=4, neck=-9, L=(.24, .06, .30), R=(.34, .04, .26), l=(.06, .12, .40), r=(.12, 0, -.30), toe=(0, 40), low=.6), d(c, hips=(0, -.11, .22), twist=-22, yaw=-18, L=(.16, .12, .56)),
-  c, d(c, hips=(0, -.13, .34), twist=-40, L=(.09, .13, .65)), d(c, hips=(0, -.13, .16), tilt=11, yaw=-20, twist=-14, face=26, L=(.18, .04, .50), low=.8, l=(.08, 0, .36), r=(.12, 0, -.26), toe=(0, 30)), GUARD]
+c = dict(hips=(0, -.13, .30), tilt=18, roll=-3, yaw=-26, twist=-34, spine=5, neck=-12, face=42, L=(.14, .12, .95), R=(.36, .06, .16), l=(.06, 0, .56), r=(.12, 0, -.38), toe=(0, 50), low=0)
+JAB = [a, d(a, hips=(.05, -.19, -.16), twist=32, L=(.36, .06, -.08)), dict(hips=(.01, -.10, .10), tilt=16, yaw=-6, twist=-4, spine=4, neck=-9, L=(.24, .06, .30), R=(.34, .04, .26), l=(.06, .12, .40), r=(.12, 0, -.30), toe=(0, 40), low=.6), d(c, hips=(0, -.11, .22), twist=-22, yaw=-18, L=(.18, .12, .80)),
+  c, d(c, hips=(0, -.13, .34), twist=-40, L=(.12, .12, .95)), d(c, hips=(0, -.13, .16), tilt=11, yaw=-20, twist=-14, face=26, L=(.18, .04, .50), low=.8, l=(.08, 0, .36), r=(.12, 0, -.26), toe=(0, 30)), GUARD]
 save('b_jab', JAB)
 # CROSS: the right one, hips and all, the back foot turns with it
 a = dict(hips=(-.05, -.19, -.16), tilt=2, roll=-7, yaw=-34, twist=-44, spine=-2, neck=-4, face=54, L=(.22, .08, .42), R=(.44, .10, -.16), l=(.08, 0, .22), r=(.12, 0, -.18), toe=(0, 6), low=.8)
-c = dict(hips=(.03, -.15, .34), tilt=24, roll=5, yaw=32, twist=42, spine=6, neck=-15, face=-54, L=(.40, .02, .06), R=(.12, .14, .65), l=(.08, 0, .56), r=(.12, .02, -.42), toe=(0, 62), low=.4)
-CROSS = [a, d(a, hips=(-.07, -.21, -.20), twist=-52, R=(.46, .12, -.24)), dict(hips=(-.01, -.09, .12), tilt=22, yaw=-4, twist=-8, spine=5, neck=-11, face=8, L=(.32, .04, .26), R=(.36, .10, .16), l=(.06, .12, .42), r=(.12, .02, -.40), toe=(0, 60), low=.6), d(c, hips=(.02, -.12, .26), yaw=20, twist=24, face=-30, R=(.18, .13, .59)),
-  c, d(c, hips=(.03, -.15, .38), twist=50, R=(.09, .14, .65)), d(c, hips=(.01, -.15, .18), tilt=14, yaw=16, twist=20, face=-28, spine=4, neck=-9, L=(.30, .02, .24), R=(.16, .02, .46), low=.8, l=(.08, 0, .36), r=(.12, 0, -.28), toe=(0, 34)), GUARD]
+c = dict(hips=(.03, -.15, .34), tilt=24, roll=5, yaw=32, twist=42, spine=6, neck=-15, face=-54, L=(.40, .02, .06), R=(.14, .16, .95), l=(.08, 0, .56), r=(.12, .02, -.42), toe=(0, 62), low=0)
+CROSS = [a, d(a, hips=(-.07, -.21, -.20), twist=-52, R=(.46, .12, -.24)), dict(hips=(-.01, -.09, .12), tilt=22, yaw=-4, twist=-8, spine=5, neck=-11, face=8, L=(.32, .04, .26), R=(.36, .10, .16), l=(.06, .12, .42), r=(.12, .02, -.40), toe=(0, 60), low=.6), d(c, hips=(.02, -.12, .26), yaw=20, twist=24, face=-30, R=(.18, .16, .80)),
+  c, d(c, hips=(.03, -.15, .38), twist=50, R=(.12, .16, .95)), d(c, hips=(.01, -.15, .18), tilt=14, yaw=16, twist=20, face=-28, spine=4, neck=-9, L=(.30, .02, .24), R=(.16, .02, .46), low=.8, l=(.08, 0, .36), r=(.12, 0, -.28), toe=(0, 34)), GUARD]
 save('b_cross', CROSS)
 # WIDE HOOK: the left one, arm like a crane, from far behind him all the way across to his right
 a = dict(hips=(.08, -.22, -.12), tilt=6, roll=11, yaw=38, twist=56, spine=2, neck=-5, face=-66, L=(.52, .16, -.26), R=(.22, .06, .42), l=(.14, 0, -.10), r=(.10, 0, .16), toe=(8, 0), low=.4)
@@ -149,13 +149,13 @@ save('b_hammer', fly([a, d(a, tilt=-19, L=(.14, .60, -.06), R=(.14, .60, -.06)),
 b0 = dict(hips=(-.06, -.26, -.16), tilt=2, roll=-9, yaw=-42, twist=-54, spine=-3, neck=-3, face=68, L=(.16, .10, .52), R=(.46, .16, -.36), l=(.08, 0, .28), r=(.14, 0, -.22), toe=(0, 4), low=.6)
 save('b_wound', [b0, d(b0, hips=(-.065, -.27, -.17), R=(.47, .18, -.38)), d(b0, hips=(-.055, -.265, -.16), R=(.45, .17, -.37)), d(b0, hips=(-.065, -.255, -.17), R=(.47, .15, -.38)), d(b0, hips=(-.06, -.265, -.165), R=(.46, .17, -.36)), d(b0, hips=(-.055, -.26, -.17), R=(.45, .16, -.38)), d(b0, hips=(-.065, -.265, -.16), R=(.47, .17, -.37)), b0])
 # let go: flat behind the glove, a long line from his boots to the leather
-c = dict(hips=(.03, .06, .40), tilt=52, roll=5, yaw=30, twist=40, spine=5, neck=-28, face=-50, L=(.42, -.10, -.30), R=(-.04, .22, .64), l=(.10, .26, -.44), r=(.12, .40, -.62), toe=(70, 78), low=.3)
+c = dict(hips=(.03, .06, .40), tilt=52, roll=5, yaw=30, twist=40, spine=5, neck=-28, face=-50, L=(.48, -.34, -.34), R=(.08, .34, .92), l=(.10, .26, -.44), r=(.12, .40, -.62), toe=(70, 78), low=.3)
 save('b_big', [d(b0, hips=(-.08, -.28, -.20)), dict(hips=(0, -.06, .14), tilt=32, yaw=0, twist=-4, spine=5, neck=-16, L=(.36, .0, .10), R=(.40, .14, .20), l=(.08, .14, .30), r=(.12, .10, -.46), toe=(20, 70)), d(c, tilt=46), c, c, d(c, tilt=55, twist=46), d(c, l=(.10, .32, -.42), r=(.12, .36, -.62)), c])
 # rocket: out of the knees, straight up behind the right one
 c = dict(hips=(.02, .12, .06), tilt=-10, roll=4, yaw=16, twist=24, spine=-5, neck=6, face=-26, L=(.36, -.42, -.06), R=(.0, .70, .14), l=(.10, .16, -.06), r=(.12, .34, .14), toe=(66, 40), low=.2)
 save('b_rocket', [a := dict(hips=(-.03, -.38, -.06), tilt=24, roll=-6, yaw=-24, twist=-36, spine=6, neck=-16, face=40, L=(.26, .04, .38), R=(.34, -.42, .0), l=(.10, 0, .14), r=(.14, 0, -.12), toe=(0, 16), low=.6), d(c, hips=(0, -.10, .10), tilt=6, twist=-6, yaw=0, face=0, R=(.20, .20, .46), l=(.10, 0, .10), r=(.12, 0, -.20), toe=(10, 60)), d(c, R=(.06, .62, .28)), c, c, d(c, tilt=-13), c, c])
 # both of them ahead, flying
-c = dict(hips=(0, .04, .30), tilt=50, spine=5, neck=-28, L=(.10, .22, .64), R=(.10, .22, .64), l=(.12, .30, -.52), r=(.12, .34, -.58), toe=(74, 76), low=.3)
+c = dict(hips=(0, .04, .30), tilt=50, spine=5, neck=-28, L=(.14, .34, .92), R=(.14, .34, .92), l=(.12, .30, -.52), r=(.12, .34, -.58), toe=(74, 76), low=.3)
 save('b_double', [dict(hips=(0, -.30, -.16), tilt=22, spine=6, neck=-16, L=(.40, -.10, -.18), R=(.40, -.10, -.18), l=(.12, 0, .10), r=(.12, 0, -.14), toe=(0, 14)), dict(hips=(0, -.06, .12), tilt=36, spine=5, neck=-20, L=(.32, .06, .28), R=(.32, .06, .28), l=(.12, .10, -.24), r=(.12, .06, -.42), toe=(50, 70)), c, c, c, d(c, tilt=54), d(c, l=(.12, .26, -.52), r=(.12, .38, -.56)), c])
 # --- how he stands and walks with them: up and down on his toes, two bounces, the weight from one foot to the other, the fists going a little against it (a loop, 30 pictures)
 B = []

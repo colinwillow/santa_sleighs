@@ -13,9 +13,11 @@ const on = (u, w, o = 0) => { const a = u * 6.2832, c = -Math.cos(w * Math.PI), 
 function one(P, s, at, tag) {
   const n = x => tag + x, F = q => q.map(([x, y, z]) => [x * s, y, z]), cx = -.05 * s, par = tag ? { parent: 'mate' } : {}, B = P.part(n('body'), { at, mat: 'metal', hp: 60, ...par });
   // the leather sleeve and its laces, the fur at its end
-  B.push(cx * .5, 0, 0, 0, Math.PI / 2); lathe(B, [[.125, -.33], [.15, -.33], [.158, -.24], [.15, -.15], [.158, -.09], [.13, -.09], [.13, -.33]], red, 16); B.pop();
-  for (let i = 0; i < 4; i++) { const z = -.29 + i * .05; B.pipe([[cx * .5 - .045, .148, z], [cx * .5, .166, z + .012], [cx * .5 + .045, .148, z + .03]], .0085, cord, 5); B.pipe([[cx * .5 + .045, .149, z], [cx * .5, .168, z + .014], [cx * .5 - .045, .149, z + .03]], .0085, cord, 5); }
-  for (let i = 0; i < 13; i++) { const a = i / 13 * 6.2832, k = 1 + .12 * Math.sin(i * 2.7); ball(B, cx * .5 + Math.cos(a) * .15, Math.sin(a) * .15, -.345 + .012 * Math.sin(i * 1.9), .062 * k, { ...fur, c: i % 4 === 1 ? 0x9c8f6c : i % 5 === 2 ? 0xb3a67f : fur.c }, 8, 6, [1, 1, 1.15]); }
+  B.push(cx * .5, 0, 0, 0, Math.PI / 2); lathe(B, [[.15, -.33], [.18, -.33], [.189, -.24], [.182, -.15], [.186, -.09], [.13, -.09], [.13, -.33]], red, 16); B.pop();
+  // dark in there: nobody looks through between his arm and the leather
+  B.push(cx * .5, 0, 0, 0, Math.PI / 2); lathe(B, [[.004, -.27], [.155, -.285], [.155, -.262], [.004, -.25]], { c: 0x3a1610, t: 'cloth', hull: 0, ink: 0, e: .05 }, 16); B.pop();
+  for (let i = 0; i < 4; i++) { const z = -.29 + i * .05; B.pipe([[cx * .5 - .045, .180, z], [cx * .5, .198, z + .012], [cx * .5 + .045, .180, z + .03]], .0085, cord, 5); B.pipe([[cx * .5 + .045, .181, z], [cx * .5, .200, z + .014], [cx * .5 - .045, .181, z + .03]], .0085, cord, 5); }
+  for (let i = 0; i < 13; i++) { const a = i / 13 * 6.2832, k = 1 + .12 * Math.sin(i * 2.7); ball(B, cx * .5 + Math.cos(a) * .174, Math.sin(a) * .174, -.345 + .012 * Math.sin(i * 1.9), .062 * k, { ...fur, c: i % 4 === 1 ? 0x9c8f6c : i % 5 === 2 ? 0xb3a67f : fur.c }, 8, 6, [1, 1, 1.15]); }
   // the engine's bed: a brass collar with bolts, a drum round his fist, the two rails
   B.push(cx, 0, 0, 0, Math.PI / 2); lathe(B, [[.12, -.085], [.182, -.085], [.19, -.075], [.19, -.045], [.182, -.035], [.135, -.035], [.135, .13], [.12, .14], [.05, .14]], brass, 18); B.pop();
   bolts(B, Array.from({ length: 8 }, (_, i) => [cx + Math.cos(i * .7854 + .39) * .166, Math.sin(i * .7854 + .39) * .166, -.034]), .013, { c: 0x8a6428 });
@@ -44,7 +46,7 @@ function one(P, s, at, tag) {
     let q = new T.BufferGeometry(); q.setAttribute('position', new T.BufferAttribute(new Float32Array(g), 3)); q.setIndex(ids); q = q.toNonIndexed(); q.computeVertexNormals(); q.setAttribute('uv', new T.BufferAttribute(new Float32Array(q.attributes.position.count * 2), 2)); L.add(q, { c, t: 'cloth', hull: 0, ink: 0, ang: 60, e: .06 }); L.pipe([[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]].map(([i, j]) => pt(u + a * i, w + b * j, .006)), .004, { c: 0x2a2c25, hull: 0, ink: 0 }, 3);
     for (let i = 0; i < 12; i++) { const e = i >> 2, k = (i % 4 + .5) / 2 - 1, [x, y] = [[k, -1], [1, k], [k, 1], [-1, k]][e], o = .22, h = e % 2; L.pipe([pt(u + a * (h ? x * (1 - o) : x), w + b * (h ? y : y * (1 - o)), .010), pt(u + a * (h ? x * (1 + o) : x), w + b * (h ? y : y * (1 + o)), .006)], .0045, cord, 3); } }
   // a lace that came loose
-  const Z = P.part(n('lace'), { at: [cx * .5 - .045 * s, .15, -.29], parent: n('body'), mat: 'wood', hp: 2 }); Z.pipe([[0, 0, 0], [-.04 * s, .02, -.02], [-.10 * s, -.03, -.03], [-.12 * s, -.12, -.035]], .008, cord, 4); ball(Z, -.12 * s, -.125, -.035, .013, brass, 6, 4);
+  const Z = P.part(n('lace'), { at: [cx * .5 - .045 * s, .182, -.29], parent: n('body'), mat: 'wood', hp: 2 }); Z.pipe([[0, 0, 0], [-.04 * s, .02, -.02], [-.10 * s, -.03, -.03], [-.12 * s, -.12, -.035]], .008, cord, 4); ball(Z, -.12 * s, -.125, -.035, .013, brass, 6, 4);
 }
 export function gloves(P, opt = {}) {
   const s = opt.left ? -1 : 1; one(P, s, [0, H, 0], ''); const mate = !opt.left; if (mate) { P.part('mate', { at: [.62, H, .06], rot: [0, -.35, 0], mat: 'wood', hp: 60 }); one(P, -1, [0, 0, 0], 'm_'); }
