@@ -18,3 +18,11 @@ Colin's own Tripo models, rigged the same way. `neighbor_rig.glb` (1.84 m with h
 `santa3_rig.glb` (1.75 m, 5,699 triangles) = Colin's third Santa: big, round, crossed straps, cigar, two milk bottles on the belt. Same bones as santa2 plus the hat chain (hat_01, hat_02, hat_03, hat_tip). Bottles are fixed to the hips, cigar to the head. The inner thighs carry a pale patch in the original paint: repaint it red in OUR copy.
 `waitress_rig.glb` (1.80 m with hair, about 5,200 triangles). The skirt is weighted smoothly over both legs, folds over the knees when she sits, and has a dark lining. Hair, glasses, pencil and earrings are fixed to the head, the bow to the hips.
 Both: finger bones close about local -X; `<map>_lit.webp` is made with pieces/corner/santa/lit.py. Pose test: images/feedback/push/characters/santa3_waitress_rig.jpg
+
+## Dec 25: the elf
+`elf_rig.glb` (1.15 m with hat). Colin's own front and back drawing; the two side views and the model by Tripo (P2 quads, 3,500 faces, texture brought to 2K), rigged like the others. Views: images/feedback/push/characters/elf_views.jpg, pose test: elf_rig.jpg
+- Three fingers and a thumb. The rig has all five Mixamo fingers; Ring and Middle both sit in the middle finger, so curl them together.
+- `hat_01, hat_02, hat_03, hat_tip`: the bell hangs wholly on `hat_03`. Ears, pencil and hair are fixed to the head, overalls take nothing from the arms.
+- Very short legs in a round pair of overalls, very long arms, a huge head: refit every clip, keep hands off the belly. Fingers close about local -X.
+- Two small grey scraps are left in the hair at the back: paint them hair-coloured in the cel version.
+- Tools: tools/rig/elf_weights.py (arms are found by distance along the surface from the fingertips). Found on the way: Auto-Rig Pro mirrors about x = 0, and the centring step in the pipeline's orient.py took hanging fingertips for feet; use the lowest 5 percent, not 15.
