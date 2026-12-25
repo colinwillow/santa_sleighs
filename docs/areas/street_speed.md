@@ -1,0 +1,68 @@
+# How the street loads and runs
+Measured with `tools/street_load.mjs` (a line of 9 Mbit/s, 70 ms) and `tools/street_hitch.mjs` (30 seconds, walking and tapping), headless, on a computer without a graphics chip. **Not a phone: compare before and after, not the seconds themselves.** One run each, the seconds differ by half a second from run to run. 25 December.
+
+| page | loaded until Santa can move | files | seconds | longest frame afterwards |
+|---|---|---|---|---|
+| `street.html` | 3.29 -> 2.45 MB | 31 -> 36 | 5.7 -> 5.0 | 81 -> 13 ms |
+| `?inside=1` | 4.15 -> 3.31 MB | 80 -> 84 | 8.0 -> 7.5 | 26 -> 20 ms |
+| `?drive=plough` | 4.20 -> 3.36 MB | 98 -> 102 | 8.8 -> 8.4 | 31 -> 17 ms |
+| `?place=1&empty=1&layout=feud` | 4.27 -> 3.43 MB | 58 -> 64 | 5.4 -> 5.1 | 118 -> 70 ms |
+| `?hunt=1` | | | | 62 -> 15 ms |
+| `?arm=1` | | | | 88 -> 44 ms |
+
+The usual frame takes 2 to 4 ms there. The longest frame is the game's own time in it; what the graphics chip does by itself is not in it.
+
+## The opening, `?opening=1`
+Measured with `tools/street_opening.mjs`, which plays it from the title to the first monster. Only the page's own work counts, nothing is really drawn. Before and after making the first round ahead of time:
+
+| part | longest frame | frames over 16 ms |
+|---|---|---|
+| title (he only looks at the sign) | 88 -> 63 ms | 14 -> 42 |
+| he walks up the street, the first round is made | 81 -> 31 ms | 24 -> 4 |
+| into the house | 12 -> 22 ms | 0 -> 3 |
+| under the tree | 30 -> 23 ms | 1 -> 1 |
+| out again, everybody appears | 26 -> 26 ms | 1 -> 1 |
+| the walk back | 14 -> 20 ms | 0 -> 1 |
+| the first fight | 11 -> 9 ms | 0 -> 0 |
+
+Loading: 9.9 -> 7.9 s, the same 4 MB. The title now takes 7 seconds to make everything; who taps earlier gets the rest in slices on the way, and the round is only set up when all of it is there.
+
+Other starts, seconds until Santa can move, once their own files come along: `?drive=plough` 8.4 -> 7.0, `?inside=1` 7.5 -> 6.8, `?place=1...` 5.1 -> 5.4 (no gain).
+
+## What was done
+- **People's files:** clips in 16 bit instead of 32 (error under .003 degrees), Santa 1.11 -> .63 MB on the line, mailman .67 -> .40, neighbour .56 -> .36, old man .33 -> .23. `tools/rig/slimglb.py`; `tools/ship.sh` does it by itself for every new .glb in `pieces/corner/`.
+- **The noise picture:** `noise.png` .75 MB -> `noise.webp` .37, three grey pictures one under the other.
+- **Everything at once:** the files are fetched together from the list in `pieces/corner/title/load.js`, not one after the other as the code asks for them. `node pieces/corner/title/files.mjs` tells what is missing in the list. A file missing there still loads, only later.
+- **The neon sign lights up letter by letter at every start**, not only with `?title=1`. `?shot=1` goes without it.
+- **Big pictures that come while he plays** go to the graphics chip in strips, one a frame: `picture(url)` in `pieces/corner/strips.js`. Used for the plates of all sets and for the people. New big pictures: use it too, never `new T.Texture(image)` in the middle of play.
+- **Shaders:** all made before the first look. People differ in numbers, not in `#define`s, so nobody new needs shaders of his own. Santa's see-through dots are ready before he first walks behind something.
+
+- **Every start knows its own files:** `pieces/corner/title/starts.js`, written by `node pieces/corner/title/files.mjs`. Run it after adding files that load at the start.
+- **Made ahead:** `await ahead('monsters/gnome', null, opt)` (`assets/kit.js`) makes one while nobody minds; the next `make()` of the same thing with the same options gets it at once.
+- **Building rests by itself:** while he plays, `make()` works at most about 6 ms a frame, without `PAUSE`. One `build()` cannot be cut in two: a big one still takes its time in one go (sleigh 60 ms, big snowman 60 ms, most monsters 15 to 30). Make those ahead.
+- **The builder itself** is a third faster (the street 480 -> 320 ms). 440 things compared number by number: the same.
+- **Weapons:** the round picture on the button does not wait for the graphics chip any more; the map of the street for shots is made in slices.
+- **One shadow for the whole first round** instead of one for each monster.
+
+## Triangles in the picture (Dec 25)
+Street with Santa, no monsters, `pieces/corner/zones.js`. Before -> after, phone upright (across is about 6,000 more at the start, otherwise the same):
+
+| he stands at | up the street | back down the street |
+|---|---|---|
+| the start | 152,000 -> 115,000 | 131,000 -> 59,000 |
+| 12 m on | 125,000 -> 107,000 | 131,000 -> 94,000 |
+| 20 m on | 129,000 -> 85,000 | 147,000 -> 131,000 |
+| 30 m on | 126,000 -> 66,000 | 152,000 -> 125,000 |
+| 45 m on | 125,000 -> 51,000 | 154,000 -> 117,000 |
+
+- **Snow under snow is gone:** 12,000 triangles of the heaps lay inside other heaps, where nobody can look.
+- **The street is cut into pieces along its length;** what is not in the view is not drawn, for any camera. Right before each picture, so nothing comes late when he turns.
+- **Far pieces go without their fine parts:** outline shells from 16 m on, lines up to 12 mm wide from 21 m on (`FAR`). Side by side at most .22 % of the points of a picture differ visibly.
+- Drawing calls: 26 -> 45 at the start, at most 49. Costs about 60 ms once while loading.
+- Not reached: the goal of 120,000 when he looks back from 20 to 30 m on (125,000 to 131,000). Next would be a coarser second version of the near snow and the snow caps.
+
+## Still open
+- The first quarter second of a layout: 70 ms (the shaders of the layout itself).
+- `?arm=1`, a weapon taken out for the first time: was 44 ms, not measured again yet.
+- `tracks.js` reads the ground back from the graphics chip at the start, about .1 s.
+- Never measured on a phone.

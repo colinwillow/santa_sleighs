@@ -17,6 +17,7 @@ import { loot } from './loot.js';
 import { repairs } from './repairs.js';
 import { cinema } from './cinema.js';
 import { halfbuilt } from './halfbuilt.js';
+import * as K from './takers.js';
 export default {
   title: 'Houses', plates: 'plates.webp',
   items: [
@@ -58,6 +59,12 @@ export default {
     { id: 'halfbuilt', name: 'House nobody finished', tags: ['house', 'walk in', 'climb', 'tarpaulin comes off'], size: [8, 8.2, 8], build: halfbuilt },
     { id: 'halfbuilt_night', name: 'House nobody finished, dark', tags: ['house'], size: [8, 8.2, 8], build: (P, o) => halfbuilt(P, { lights: false, seed: 37, snow: 1.3, ...o }) },
     { id: 'halfbuilt_far', name: 'House nobody finished, far away', tags: ['house', 'far'], size: [8, 8.2, 8], build: (P, o) => halfbuilt(P, { far: true, ...o }) },
+    { id: 'take_mat', name: 'Doormat, worn through', tags: ['door', 'small'], size: [1, .04, .55], build: K.mat },
+    { id: 'take_arm', name: 'Somebody\'s arm, too long', tags: ['door', 'grabs'], size: [.2, .2, 1.9], build: K.arm },
+    { id: 'take_flap', name: 'Dog\'s flap, and whose it is', tags: ['door', 'opens', 'dog'], size: [.55, .6, .7], build: K.flap },
+    { id: 'take_slot', name: 'Letterbox for thin ones', tags: ['door', 'opens'], size: [.4, .16, .05], build: K.slot },
+    { id: 'take_wires', name: 'Wires up to the chimney', tags: ['light', 'roof'], size: [4, 3, 2], build: K.wires },
+    { id: 'take_loose', name: 'Wires up to the chimney', tags: ['light', 'roof'], size: [4, 3, 2], build: K.loose },
     { id: 'ws_bench', name: 'Repair bench', tags: ['toyshop', 'furniture', 'somebody on it'], size: [2.2, 1.4, .8], build: I.bench },
     { id: 'ws_drawers', name: 'Forty-two drawers', tags: ['toyshop', 'furniture', 'search', 'opens by itself'], size: [1.7, 2.2, .5], build: I.drawers },
     { id: 'ws_parts', name: 'Shelf of eyes, arms and springs', tags: ['toyshop', 'wall', 'looks'], size: [1.9, 1.2, .3], build: I.parts },

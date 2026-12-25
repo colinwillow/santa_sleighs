@@ -27,6 +27,15 @@ Santa has done this forever and is over it. He goes through the motions: a bit d
 
 **8. What's left. (proposal)** A pile of snow, a hat, and a brass wind-up key that still turns. On it the stamp of a toy shop that is not his. Down the street, one after the other, the lights in the windows go out. Christmas has been taken over, and somebody built this.
 
+## After the first fight: three ideas (proposal), Colin picks one
+His words: "you're like what the hell and then you figure out like Christmas has been taken over or what not". No words on the screen in any of them. Nothing here is built; the pictures are staged in the real street. In all three the toy repair shop stands across the end of the street, where there was only road before.
+
+**A. The letter (proposal).** `20_after_letter.jpg` It is quiet, and Santa remembers the mailman's letter and opens it. No wishes in it, only a child's drawing of this very street: the snowman and a present, both with a key in the back, and at the end a black house that has a key too. He lowers the paper, and there it stands, exactly where the child drew it, with its lights on. At the window behind him the curtain moves: the kid has known for days and nobody listened. He folds the drawing, puts it in his belt and walks towards the shop.
+
+**B. The key (proposal).** `21_after_key.jpg` In front of what is left of the snowman a brass key sticks in the snow, still turning. With every turn it makes, one more house in the street goes dark, until only the toy shop is lit, and the big key in its wall turns at the same speed. The old man at his window stops in the middle of a movement, like a toy that has run down. Santa takes the key and turns it back once: one house lights up again, and the old man goes on as if nothing had been. Now he knows what he has to do, house by house.
+
+**C. The other one (proposal).** `22_after_other.jpg` Santa has had enough and wants to go home, but somebody is sitting in his sleigh: the inflatable Santa from a front garden, grinning. Out of the house come the presents he has just put under the tree, on their own legs, past his boots and up into the sleigh. The old man waves from his window, at the wrong one. The sleigh drives off down the street and the doors of the toy shop close behind it. Santa stands there with an empty sack, and now it is personal.
+
 ## Who is the first monster?
 Colin: the snowman probably not this early, maybe a Christmas present spider creeping out from behind a house. Both are drawn (`11_monster`, `12_present_spider`).
 **Producer's pick: the snowman**, because players see him from the first second and he glares the whole time, so his change pays off everything before it. The present spider would then come second, in the next house, under the tree. Colin decides.

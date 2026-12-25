@@ -3,6 +3,7 @@
 // beard = [where it starts, its tip] in the mesh's own units, tip = the tip seen from the head bone (metres). gait = metres a cycle of his sober steps. go = his drunk steps: metres a second on his legs, the fastest they may play, where the left foot passes under him (clips.py and bake print these).
 import * as T from 'three';
 import { GLTFLoader } from '../../../vendor/GLTFLoader.js';
+import { picture } from '../strips.js';
 import { U, COMMON, LAMP } from '../look.js';
 import { FIX } from './drunk.js';
 // gait: metres a step cycle, under: when the left foot passes under him, go: the same for the drunk clips (v = metres a second at normal pace), run: from which speeds he runs, both printed by clips.py
@@ -12,19 +13,19 @@ export const WHO = { santa: { file: './santa2.glb', map: './santa2.webp', hat: [
   three: { file: './santa3.glb', map: './santa3.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .016, beard: [.40, .21], tip: [0, -.35, .37], gait: { walk: 1.05, jog: 2.7, legs_f: 2.07 }, under: { walk: .69, jog: .447 }, long: 1, go: { dwalk: { v: .67, max: 2.1, left: .456 }, drun: { v: 2.84, max: 2.1, left: .264 }, run: [1.05, 1.4] }, sit: 'three/', own: 'three/' },
   mailman: { file: '../mailman/mailman.glb', map: '../mailman/mailman.webp', hat: [], ink: .015 },
   neighbour: { file: '../people/neighbour.glb', map: '../people/neighbour.webp', hat: [], ink: .015 },
+  waitress: { file: '../people/waitress.glb', map: '../people/waitress.webp', hat: [], ink: .013 },
   oldman: { file: '../people/oldman.glb', map: '../people/oldman.webp', hat: [], ink: .015 },
   old: { file: './santa.glb', arms: './santa_arms.glb', map: './santa.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .016, beard: [.54, .22], sit: 'old/' } };
 // ?santa=2, 3 or old
-const ASK = { 2: 'santa', 3: 'three', old: 'old' }[typeof location !== 'undefined' && new URLSearchParams(location.search).getAll('santa').find(k => /^(2|3|old)$/.test(k))] || 'santa';
-const SK = `uniform vec3 uBeard;
+const ASK = { 2: 'santa', 3: 'three', old: 'old' }[typeof location !== 'undefined' && new URLSearchParams(location.search).getAll('santa').find(k => /^(2|3|old)$/.test(k))] || 'three';
+// which bone is the head and where the beard hangs are numbers, not #defines: so everybody in the street shares the same shaders and nothing stops when the next one appears
+const SK = `uniform vec3 uBeard; uniform int uHead; uniform vec2 uHang;
 #include <skinning_pars_vertex>\n`, POS = `vec3 transformed=position, objectNormal=normal;
 #include <skinbase_vertex>
 #include <skinnormal_vertex>
 #include <skinning_vertex>
 vec4 w=modelMatrix*vec4(transformed,1.); vec3 wn=normalize(mat3(modelMatrix)*objectNormal);
-#ifdef BEARD
-w.xyz+=uBeard*smoothstep(BEARD.x,BEARD.y,position.y)*smoothstep(.1,.2,position.z)*dot(vec4(equal(ivec4(skinIndex+.5),ivec4(HEAD))),skinWeight);
-#endif
+w.xyz+=uBeard*smoothstep(uHang.x,uHang.y,position.y)*smoothstep(.1,.2,position.z)*dot(vec4(equal(ivec4(skinIndex+.5),ivec4(uHead))),skinWeight);
 `;
 const VS = SK + `out vec3 vP,vN; out vec2 vU; out float vD; void main(){ ${POS} vP=w.xyz; vN=wn; vU=uv; vec4 q=viewMatrix*w; vD=-q.z; gl_Position=projectionMatrix*q; }`;
 const FS = COMMON + `uniform sampler2D uMap,uLit; uniform vec4 uKey; uniform float projMatY; in vec3 vP,vN; in vec2 vU; in float vD; out vec4 o;
@@ -43,18 +44,19 @@ const HF = COMMON + `in float vD; out vec4 o; void main(){ o=vec4(fog(vec3(.082,
 const at = u => new URL(u, import.meta.url).href;
 export async function body(scene, who = ASK) {
   // the solved arms are only fetched to compare (?fix=arms, ?fix=1)
-  const W = WHO[who], old = FIX.arms && W.arms ? (await new GLTFLoader().loadAsync(at(W.arms))).animations : [], pic = f => new Promise((k, x) => { const i = new Image(); i.onload = () => k(i); i.onerror = x; i.src = at(f); }), [g, img, lit] = await Promise.all([new GLTFLoader().loadAsync(at(W.file)), pic(W.map), pic(W.map.replace('.webp', '_lit.webp'))]);
+  const W = WHO[who], old = FIX.arms && W.arms ? (await new GLTFLoader().loadAsync(at(W.arms))).animations : [], pic = f => picture(at(f), { type: T.UnsignedShort5551Type }), [g, map, glow] = await Promise.all([new GLTFLoader().loadAsync(at(W.file)), pic(W.map), pic(W.map.replace('.webp', '_lit.webp'))]);
   // two textures for everybody: his paint, and the self-illuminated one (lit.py), which is what shows where no light falls on him
-  const [map, glow] = [img, lit].map(i => { const m = new T.Texture(i); m.flipY = false; m.minFilter = T.LinearMipmapLinearFilter; m.anisotropy = 4; m.type = T.UnsignedShort5551Type; m.needsUpdate = true; return m; });
-  const uni = { ...U, uMap: { value: map }, uLit: { value: glow }, uKey: { value: new T.Vector4(0, 1, 0, 0) }, uInk: { value: W.ink }, projMatY: { value: 2 }, uBeard: { value: new T.Vector3() }, uGhost: { value: 0 } }, mk = (v, f, x) => new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: uni, vertexShader: v, fragmentShader: f, ...x });
-  const root = new T.Group(), model = g.scene; root.add(model); scene.add(root); let skin, ink; model.traverse(o => { if (o.isSkinnedMesh) { if (o.name === 'ink') ink = o; else skin = o; } }); const df = { defines: { HEAD: skin.skeleton.bones.findIndex(b => b.name === 'mixamorig_Head'), ...(W.beard ? { BEARD: `vec2(${W.beard})` } : {}) } }; skin.material = mk(VS, FS, df); skin.frustumCulled = false; skin.renderOrder = 8; skin.onBeforeRender = (r, s, c) => { uni.projMatY.value = c.projectionMatrix.elements[5]; skin.material.uniformsNeedUpdate = true; };
-    ink.material = mk(HV, HF, { side: T.BackSide, ...df }); ink.renderOrder = 9; ink.frustumCulled = false;
-  const ghosts = [[GV(false), GF, 6, { depthFunc: T.GreaterDepth, depthWrite: false, stencilFunc: T.AlwaysStencilFunc, stencilZPass: T.ReplaceStencilOp }], [GV(true), NF, 7, { depthFunc: T.AlwaysDepth, stencilFunc: T.EqualStencilFunc, stencilZPass: T.ZeroStencilOp }]].map(([v, f, n, x]) => { const m = new T.SkinnedMesh(ink.geometry, mk(v, f, { colorWrite: false, stencilWrite: true, stencilRef: 1, ...df, ...x })); m.bind(ink.skeleton, ink.bindMatrix); m.frustumCulled = false; m.renderOrder = n; m.visible = false; ink.parent.add(m); m.position.copy(ink.position); m.quaternion.copy(ink.quaternion); m.scale.copy(ink.scale); return m; });
+  const uni = { ...U, uMap: { value: map }, uLit: { value: glow }, uKey: { value: new T.Vector4(0, 1, 0, 0) }, uInk: { value: W.ink }, projMatY: { value: 2 }, uBeard: { value: new T.Vector3() }, uGhost: { value: 0 }, uHead: { value: 0 }, uHang: { value: new T.Vector2(...(W.beard || [.4, .17])) } }, mk = (v, f, x) => new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: uni, vertexShader: v, fragmentShader: f, ...x });
+  const root = new T.Group(), model = g.scene; root.add(model); scene.add(root); let skin, ink; model.traverse(o => { if (o.isSkinnedMesh) { if (o.name === 'ink') ink = o; else skin = o; } }); uni.uHead.value = skin.skeleton.bones.findIndex(b => b.name === 'mixamorig_Head'); skin.material = mk(VS, FS); skin.frustumCulled = false; skin.renderOrder = 8; skin.onBeforeRender = (r, s, c) => { uni.projMatY.value = c.projectionMatrix.elements[5]; skin.material.uniformsNeedUpdate = true; };
+    ink.material = mk(HV, HF, { side: T.BackSide }); ink.renderOrder = 9; ink.frustumCulled = false;
+  const ghosts = [[GV(false), GF, 6, { depthFunc: T.GreaterDepth, depthWrite: false, stencilFunc: T.AlwaysStencilFunc, stencilZPass: T.ReplaceStencilOp }], [GV(true), NF, 7, { depthFunc: T.AlwaysDepth, stencilFunc: T.EqualStencilFunc, stencilZPass: T.ZeroStencilOp }]].map(([v, f, n, x]) => { const m = new T.SkinnedMesh(ink.geometry, mk(v, f, { colorWrite: false, stencilWrite: true, stencilRef: 1, ...x })); m.bind(ink.skeleton, ink.bindMatrix); m.frustumCulled = false; m.renderOrder = n; m.visible = false; ink.parent.add(m); m.position.copy(ink.position); m.quaternion.copy(ink.quaternion); m.scale.copy(ink.scale); return m; });
   // his shadow: a small map of its own, straight from the lamp, moving with him
   const rt = new T.WebGLRenderTarget(512, 512, { format: T.RedFormat, minFilter: T.NearestFilter, magFilter: T.NearestFilter, depthTexture: Object.assign(new T.DepthTexture(512, 512, T.UnsignedIntType), { compareFunction: T.LessEqualCompare, minFilter: T.LinearFilter, magFilter: T.LinearFilter }) });
   const sc = new T.Scene(), sun = new T.OrthographicCamera(-1.7, 1.7, 1.7, -1.7, .1, 14), cast = new T.SkinnedMesh(ink.geometry, new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide })); cast.bind(ink.skeleton, ink.bindMatrix); cast.frustumCulled = false; cast.matrixAutoUpdate = false; sc.add(cast); sc.matrixWorldAutoUpdate = false;
+  // the first two pictures draw his see-through dots too, all holes, so that their shaders are ready when he first walks behind something
+  let warm = 2;
   const bones = {}; model.traverse(o => { if (o.isBone) bones[o.name] = o; }); const mid = new T.Vector3(), dir = new T.Vector3();
-  return { root, model, skin, bones, clips: g.animations.map(c => old.find(o => o.name === c.name) || c), W, key: uni.uKey.value, beard: uni.uBeard.value, hide(h) { skin.visible = !h; if (ink) ink.visible = !h; }, ghost(g) { uni.uGhost.value = g; for (const m of ghosts) m.visible = g > .02; },
+  return { root, model, skin, bones, clips: g.animations.map(c => old.find(o => o.name === c.name) || c), W, key: uni.uKey.value, beard: uni.uBeard.value, hide(h) { skin.visible = !h; if (ink) ink.visible = !h; }, ghost(g) { uni.uGhost.value = g; const v = g > .02 || warm-- > 0; for (const m of ghosts) m.visible = v; },
     shadow(r) { mid.setFromMatrixPosition(root.matrixWorld); mid.y += .8; dir.set(LAMP.x - mid.x, 8.5, Math.max(-5, Math.min(5, LAMP.z - mid.z))).normalize(); sun.position.copy(mid).addScaledVector(dir, 6); sun.up.set(0, 0, 1); sun.lookAt(mid); sun.updateMatrixWorld();
       uni.uKey.value.set(dir.x, dir.y * .62, dir.z, 0).normalize(); cast.matrixWorld.copy(ink.matrixWorld); cast.bindMatrixInverse.copy(ink.bindMatrixInverse); if (!root.visible) { U.uSsM.value.multiplyScalar(0); return; }
       r.setRenderTarget(rt); r.clear(); r.render(sc, sun); r.setRenderTarget(null); U.uSs.value = rt.depthTexture; U.uSsM.value.multiplyMatrices(sun.projectionMatrix, sun.matrixWorldInverse); } };

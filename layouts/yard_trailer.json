@@ -1,7 +1,7 @@
 { "name": "Yard, somebody waits", "ground": "empty", "things": [
   ["houses/trailer",-10.6,-7,90,100],
   ["yard/cups",-8.25,-9.25,96,100],
-  ["yard/chair_guest",-8.1,-9.95,79,100],
+  ["yard/chair_hopeful",-8.1,-9.95,79,100],
   ["home/present_round",-8.98,-6.88,113,100,0.41],
   ["yard/slush_trailer",-6.4,-6.75,90,100],
   ["yard/bulbs_path_trailer",-6.3,-6.05,90,100],
