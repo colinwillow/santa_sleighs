@@ -3,14 +3,13 @@ Colin: "as isolated things are fun ... we need to start adding more complexity i
 
 ## THE BAG IS THE HEART OF IT (Colin, Dec 25, decided)
 His words: "the fact that the bag is so dynamic and physical and real is incredible. We need to like really really really push that angle." Dragging it through the neighborhood, dropping it, just picking it up again: "a crucial aspect where the bag is involved in so many things."
-**One real bag.** It is always somewhere: in his hand, on his back, on the ground, on the sleigh, or in somebody else's paws. What is in it is really in it: it gets fatter, heavier, lumpier.
-- **Hand or fight.** Dragging = one hand busy, slower. To fight properly he lets go of it, and then it lies there and somebody may want it.
-- **They want the bag.** Small thieves drag it off, two of them together faster; hit them and they drop it. A heavy blow knocks it out of his hand, things roll out.
+**One real bag.** It is always somewhere: in his hand, on his back, on the ground, on the sleigh. What is in it is really in it: it gets fatter, heavier, lumpier.
+- **Hand or fight.** Dragging = one hand busy, slower. To fight properly he lets go of it, and then it lies there.
+- **Nobody steals it** (Colin, Dec 25: not sold on them wanting the bag). He NEEDS it with him: for presents, kids, elves, and to put knocked-out toys in. A heavy blow can knock it out of his hand.
 - **Set it down cleverly.** On a pressure plate, in a door so that it stays open, as a step, as bait. Fat bag = heavy, empty bag = light, fits through.
 - **In and out by hand.** Presents out, under the tree or down the chimney. Kids in (they peek out, talk, giggle, wriggle), parts and toys from factories in.
 - **It helps.** Parachute, a swing with a full bag, something soft to land on.
 - **The way back** to the sleigh with a full bag is the most exciting part of every mission.
-- Lost it? Never game over: one sees who has it and where they take it.
 Open: the parking lot has the folded one, so that one can fight with both hands. In missions there is only the real one.
 
 ## The frame: one night shift, stop by stop
