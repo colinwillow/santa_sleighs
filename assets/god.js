@@ -29,7 +29,8 @@ export function god(S, H, sheet, arm) {
   async function take(k) { want = k; if (THROWN[k] || busy) return; busy = true; try { while (want && !THROWN[want]) { const w = want; if (arm.get()?.CA?.lies.some(l => l.k === w)) break; if (window.PLACE?.GO && !PLACE.GO.armed) await arm.make(w); else if (arm.get()) await arm.get().ready(w); else await arm.make(w); if (w === want) break; } } catch (e) { want = null; console.warn(e); } busy = false; }
   const step = H.step; H.step = function (...a) { const r = step.apply(this, a), A = arm.get(), M = window.MILK;
     if (want && THROWN[want]) { if (!M) want = null; else if (M.choose(want)) { if (A) A.bare = true; want = null; } }
-    else if (want && !busy && A && GUNS[want].fist && A.pair.r) { const L = A.CA?.lies.find(l => l.k === want), Q = A.pair; if (!L && A.id !== Q.r && (Q.r === want || Q.l === want)) { A.next(Q.r); if (A.id === Q.r) want = null; } else if (L ? A.CA.take(L) : A.wear(want)) want = null; }
+    // a hand gun: once = one of it, again = one in each hand
+    else if (want && !busy && A && GUNS[want].fist) { const L = A.CA?.lies.find(l => l.k === want); if (L ? A.CA.take(L) : A.wear(want)) want = null; }
     else if (want && !busy && A) { if (A.id === want && !A.bare) want = null; else { const L = A.CA?.lies.find(l => l.k === want); L ? A.CA.take(L) : A.next(want); if (A.id === want && !A.bare) want = null; } }
     if (busy) { turn += .02; but.arc(.12 + turn % .86, true); } else if (turn) { turn = 0; but.arc(null); }
     const v = on && (M ? !M.info().away : !!A) && (!!A || arm.may()); if (v !== shown) { shown = v; but.show(v); } return r; };
