@@ -10,6 +10,7 @@ import * as O from './lot.js';
 import * as G from './pumps.js';
 import * as Y from './ground.js';
 import { wash } from './wash.js';
+import { drivein } from './drivein.js';
 // the first step makes the neon, before the kit pours everything together
 const rest = G => ({ ...G, ready(A) { G.step(0, 0, A.parts, A.state, A.lights); G.ready?.(A); } });
 // one thing alone; lift = how high it hangs over the floor in the inventory (0 = it stands)
@@ -19,7 +20,7 @@ const it = (id, name, tags, size, build) => ({ id, name, tags, size, build });
 export default {
   title: 'Diner', plates: 'plates.webp',
   // recorded files only (audio/CREDITS.txt); cut by tools/sfx_diner.py
-  sounds: { one: { dn_squeak: 'dn_squeak', dn_sofa: 'dn_sofa', dn_bite: ['ck_crunch_1', 'ck_crunch_2', 'ck_crunch_3', 'ck_crunch_4'], dn_zap: 'dn_zap', dn_flop: ['ms_sock_1', 'ms_sock_2'], dn_honk: ['dn_honk_1', 'dn_honk_2'] }, loop: { dn_juke: ['dn_juke_loop', 29] } },
+  sounds: { one: { dn_squeak: 'dn_squeak', dn_sofa: 'dn_sofa', dn_bite: ['ck_crunch_1', 'ck_crunch_2', 'ck_crunch_3', 'ck_crunch_4'], dn_zap: 'dn_zap', dn_box_1: 'dn_box_1', dn_box_2: 'dn_box_2', dn_box_3: 'dn_box_3', dn_flop: ['ms_sock_1', 'ms_sock_2'], dn_honk: ['dn_honk_1', 'dn_honk_2'] }, loop: { dn_juke: ['dn_juke_loop', 29] } },
   items: [
     { id: 'diner', name: 'Diner, outside', tags: ['building', 'opens', 'light'], size: [13, 6.5, 9], build: (P, o) => o.far ? far(P, o) : rest(shell(P, o)) },
     { id: 'diner_shut', name: 'Diner, shut for good', tags: ['building'], size: [13, 6.5, 9], build: (P, o) => o.far ? far(P, { dark: 1, ...o }) : rest(shell(P, { dark: 1, snow: 1.4, ...o })) },
@@ -42,6 +43,7 @@ export default {
     // the lot outside
     { id: 'roadsign', name: 'Tall sign: Tired Goose', tags: ['sign', 'light', 'falls'], size: [4.2, 6.9, .9], build: (P, o) => rest(roadsign(P, o)) }, { id: 'roadsign_dead', name: 'Tall sign, dark', tags: ['sign', 'falls'], size: [4.2, 6.9, .9], build: (P, o) => rest(roadsign(P, { dark: 1, ...o })) }, { id: 'roadsign_far', name: 'Tall sign, far away', tags: ['sign', 'far', 'light'], size: [4.2, 6.9, .9], build: (P, o) => roadsign(P, { far: 1, ...o }) },
     { id: 'canopy', name: 'Drive-in roof, four bays', tags: ['building', 'light', 'roof', 'speaks'], size: [13, 4, 6.4], build: (P, o) => rest(O.canopy(P, o)) }, { id: 'canopy_far', name: 'Drive-in roof, far away', tags: ['building', 'far', 'light'], size: [13, 4, 6.4], build: (P, o) => O.canopy(P, { far: 1, ...o }) },
+    { id: 'drivein', name: 'Drive-in side: three bays, order box, somebody still waiting', tags: ['building', 'light', 'roof', 'speaks', 'use', 'food'], size: [10.9, 3.5, 7.2], build: drivein }, { id: 'drivein_shut', name: 'Drive-in side, shut', tags: ['building', 'roof'], size: [10.9, 3.5, 7.2], opt: { dead: 1 }, build: drivein }, { id: 'drivein_far', name: 'Drive-in side, far away', tags: ['building', 'far', 'light'], size: [10.9, 3.5, 7.2], opt: { far: 1 }, build: drivein },
     { id: 'tray_car', name: 'Served in the car: burger, fries, milk', tags: ['food', 'eats', 'small'], size: [.4, 1.25, .6], build: O.solo(O.carTray) }, { id: 'speaker', name: 'Order speaker and tray', tags: ['light', 'speaks', 'food'], size: [.5, 1.9, .9], build: O.solo(O.speakerAlone) }, it('tray', 'Window tray, served', ['food', 'throw'], [.6, .3, .35], one(O.tray, {}, .5)), it('tray_empty', 'Window tray, snow', ['throw'], [.6, .3, .35], one(O.tray, { empty: 1 }, .5)),
     { id: 'pumps', name: 'Two old pumps, gas and milk', tags: ['light', 'use', 'milk'], size: [3.1, 2.3, 1.2], build: O.solo(G.pumps) }, { id: 'pump_gas', name: 'Old pump, gas', tags: ['light', 'use'], size: [.9, 2.2, .6], build: O.solo(G.pumpAlone({ word: 'GAS' })) }, { id: 'pump_milk', name: 'Old pump, milk', tags: ['light', 'use', 'milk'], size: [.9, 2.2, .6], build: O.solo(G.pumpAlone({ word: 'MILK', c: 0x3f6e66, v: 24 })) },
     { id: 'icebox', name: 'Ice box, somebody in it', tags: ['opens', 'search'], size: [1.9, 2, .9], build: O.solo(G.icebox) }, { id: 'tires', name: 'Stack of tires', tags: ['kick', 'hide'], size: [1.1, 1, .8], build: O.solo(G.tires) }, { id: 'cigarettes', name: 'Cigarette machine', tags: ['coins', 'light'], size: [.95, 1.65, .5], build: O.solo(G.cigs) }, { id: 'bench_news', name: 'Bench, snowed-in newspaper', tags: ['seat', 'read'], size: [1.9, .95, .7], build: G.bench }, { id: 'phone', name: 'Phone booth that knows you', tags: ['light', 'opens', 'rings'], size: [1, 2.4, 1], build: G.phone },
