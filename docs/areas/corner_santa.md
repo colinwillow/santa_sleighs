@@ -138,3 +138,12 @@ Sheets: `santa2_milk` (close), `santa2_milk_moves` (rows from the side and the f
 - Making: `wisps.py` (also `CUT=triangles`) -> `HANDS=1 santa/clips.py` -> `gestures.py ... elf` -> `make.mjs`, `bake.py` (60 % redrawn), `lit.py`.
 - Sheet `elf_2`: he holds the present from below, back bent; now and then he peeks past it (`peek`, `hold`; the present slides to the other side: `OVER`). In between fists in his pockets, a scratch of the belly, a note with the pencil he licks first (`pencil()`). `point` (points something out) is only a clip so far. `e.toss()` = throws the present the way he looks, leaves his hands at .62 s of the clip `toss` (`TOSS`); nothing calls it yet, for the night fight.
 - **To play him: `?santa=elf`** (sheet `elf_moves`). All of Santa's moves, same speed and controls, short fast steps (`WHO.play` in `santa/body.js`, `people/elf_moves.glb`), sober. `look` = how high the camera looks. Blows, throws, the swig and the letter are his own (`act/elf`, `milk/elf`; `WHO=elf node act/take.mjs`). Not made yet: his seats (`sit/`: car, sleigh, booth, stool still use Santa 2's), so don't put him behind a wheel.
+
+## Santa's walk and stance in normal play (Colin, Dec 25: "his walk is a little ridiculous because of the drunk walk ... The drunk idle he's just moving too much")
+- Normal play is TIRED: clip `trudge` (Swagger_Walk, 1.55 m a cycle, straight), a plain jog above it, and `rest` (`santa/tired.py`: hips and legs still, a quarter of the drunk clip's movement, slowed 2.4 times, breathing, the head sinks once in 9.6 s). After 12 to 20 s of standing one big sway at about half speed, or with the milk a swig, taking turns.
+- The first 30 % of the stick is for walking, up to 1.4 m/s (`STICK` in `santa/drunk.js`), a full stick is as fast as before.
+- The whole drunk set is for moments in which the story moves him, NEVER while the player steers: `M.D.tipsy(true | seconds | false)`. The opening uses it on the title. A swig changes nothing about his walk. `?drunk=.5..1` always drunk, `?drunk=0` sober.
+- Old and new side by side: `images/feedback/push/corner/santa3_tired.jpg`.
+
+## The elf runs for it after the throw (Dec 25)
+`people/elf.js` + `people/hide.js`: `toss(x, z)` throws the present there, then he runs with his arms up to the nearest car, on the side away from the danger, pulls his hat over his ears, and peeps out round the end of it; `flee(x, z)` without a throw, `hidden` is true once he is down, `again()` brings him back. He goes round cars, never through them. Sheet: `images/feedback/push/corner/elf_flee.jpg`.

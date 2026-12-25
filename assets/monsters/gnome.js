@@ -33,7 +33,7 @@ const WIDE = new T.Vector3(1.17, 1, 1.14), e1 = new T.Euler(), q1 = new T.Quater
 export class Gnome extends Beast {
   states = ['wake', 'stand', 'walk', 'go', 'attack', 'hit', 'dead', 'asleep'];
   build(P) {
-    if (this.o.far) P = low(P, .05); const o = this.o, far = o.far, C = PAINT[o.paint || 'red'], S = o.size || 1, seed = o.seed || 1, coat = { c: C.coat }, hair = { c: HAIR, t: 'paint' }, skin = { c: C.skin, t: 'paint', gloss: 1 }, snow = o.snow ?? 1;
+    if (this.o.far) P = low(P, .05); else if (this.o.lite) P = low(P, 0, 1); const o = this.o, far = o.far, C = PAINT[o.paint || 'red'], S = o.size || 1, seed = o.seed || 1, coat = { c: C.coat }, hair = { c: HAIR, t: 'paint' }, skin = { c: C.skin, t: 'paint', gloss: 1 }, snow = o.snow ?? 1;
     const jag = (a, i) => (Math.sin(a * 7 + i * 2.3 + seed) + Math.sin(i * 4.1 + a * 3)) * .1;
     // the slab it was sold with
     { const B = P.part('slab', { mat: 'stone', hp: 20 }), g = new T.CylinderGeometry(.37, .4, SLAB, 9); g.translate(0, SLAB / 2, 0); B.add(g, { c: 0x77756a, t: 'brick', hull: 1, ink: .01, ang: 40 }); if (!far) { for (let i = 0; i < 6; i++) { const a = i * 1.1 + .3; B.path([[Math.sin(a) * .375, SLAB, Math.cos(a) * .375], [Math.sin(a + .03) * .392, .05, Math.cos(a + .03) * .392], [Math.sin(a - .02) * .4, .015, Math.cos(a - .02) * .4]], .011, INK, .002); } for (const s of [-1, 1]) { const p = Array.from({ length: 9 }, (_, i) => { const a = -i / 9 * TAU; return [s * X0 + Math.cos(a) * .075, SLAB + .003, .05 + Math.sin(a) * .13]; }); B.poly(p.reverse(), { c: 0x3a382f, ink: .008 }); } } if (snow) { B.lump(-.27, SLAB, .14, .1, .04, .09, seed + 2, 7); B.lump(.24, SLAB, -.18, .13, .05, .1, seed + 4, 7); B.lump(.02, SLAB, -.29, .1, .035, .07, seed + 5, 6); } }
