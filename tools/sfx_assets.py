@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""The sounds of the things in assets/ (audio/st_*.mp3 street, audio/hm_*.mp3 house): cut, layered and levelled from RECORDED CC0 files. Nothing is synthesised.
+  python3 tools/sfx_assets.py PACKS      PACKS = a folder with the unpacked OpenGameArt packs, named as in SRC below (addresses in audio/CREDITS.txt)
+A recipe is a list of takes: (file, start in the result, volume, speed, from, to). hp / lp = filters, db = loudness of the loudest 50 ms, loop = seconds: made seamless, its own first .2 s follows its end."""
+import os, subprocess, sys
+import numpy as np
+R = 32000; OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'audio'); P = sys.argv[1]
+SRC = {'mw': 'x_100-CC0-wood-metal-SFX', 'sf': 'x_100-CC0-SFX_0', 'v2': 'x_sfx_100_v2', 'lo': 'x_sfx_loops', 'by': 'x_bicycle_sounds', 'sw': 'x_SnowWalk/SnowWalk', 'mo': 'x_MoreSounds', 'me': '.', 'ice': 'x_IceShatters_0/IceShatters', 'here': os.path.abspath(OUT)}
+have = {}
+def take(f):
+    if f not in have:
+        k, n = f.split(':', 1); d = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(P, SRC[k], n), '-ac', '1', '-ar', str(R), '-f', 'f32le', '-'], capture_output=True, check=True).stdout; x = np.frombuffer(d, np.float32).copy()
+        a = np.flatnonzero(np.abs(x) > np.abs(x).max() * .02); have[f] = x[max(0, a[0] - 60):a[-1] + 1]
+    return have[f]
+def filt(x, hp, lp):
+    F = np.fft.rfft(x, len(x) + R // 4); f = np.fft.rfftfreq(len(x) + R // 4, 1 / R); g = np.ones_like(f)
+    if hp: g *= 1 / np.sqrt(1 + (hp / np.maximum(f, 1)) ** 6)
+    if lp: g *= 1 / np.sqrt(1 + (f / lp) ** 6)
+    return np.fft.irfft(F * g)[:len(x)]
+def make(name, takes, hp=60, lp=0, db=-14, loop=0, tail=.03, length=0):
+    parts = []
+    for t in takes:
+        f, at, vol, sp, a, b = (list(t) + [0, 1, 1, 0, 9][len(t) - 1:])[:6]; x = take(f)[int(a * R):int(b * R)]
+        n = int(len(x) / sp); x = np.interp(np.arange(n) * sp, np.arange(len(x)), x); x = x / max(1e-6, np.abs(x).max()) * vol; q = min(len(x) // 2, int(.012 * R)); x[-q:] *= np.linspace(1, 0, q)
+        if a: x[:q] *= np.linspace(0, 1, q)
+        parts.append((int(at * R), x))
+    if loop:
+        n = int(loop * R); y = np.zeros(n)
+        for at, x in parts:
+            for i in range(0, len(x), n): s = x[i:i + n]; np.add.at(y, (np.arange(len(s)) + at + i) % n, s)
+    else: y = np.zeros(max(a + len(x) for a, x in parts)); [y.__setitem__(slice(a, a + len(x)), y[a:a + len(x)] + x) for a, x in parts]
+    y = filt(np.concatenate([y, y, y]), hp, lp)[len(y):2 * len(y)] if loop else filt(y, hp, lp)
+    if length: y = y[:int(length * R)]
+    k = int(.05 * R); e = np.sqrt(np.convolve(y * y, np.ones(k) / k, 'same').max()); y *= 10 ** (db / 20) / e; pk = np.abs(y).max()
+    if pk > .9: y = np.tanh(y / pk * 1.4) / np.tanh(1.4) * .9
+    if loop: y = np.concatenate([y, y[:int(.2 * R)]])
+    else: q = min(len(y), int(tail * R)); y[-q:] *= np.linspace(1, 0, q)
+    f = os.path.join(OUT, name + '.mp3'); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(R), '-ac', '1', '-i', '-', '-map_metadata', '-1', '-c:a', 'libmp3lame', '-q:a', '5', f], input=y.astype(np.float32).tobytes(), check=True); print(f'{name:18s} {len(y) / R:5.2f} s {os.path.getsize(f):6d} bytes')
+# ---- street
+make('st_lid_up', [('mw:metal_open_01.ogg', 0, .6), ('mw:metal_sheet_06.ogg', .12, .7, .8)], db=-18)
+make('st_lid_1', [('mw:metal_slam_01.ogg', 0, 1, .9), ('mw:metal_sheet_01.ogg', .02, .5, .8)], db=-13); make('st_lid_2', [('mw:metal_slam_01.ogg', 0, 1, .82), ('mw:metal_sheet_04.ogg', .03, .5, .75)], db=-13)
+for i, (a, s) in enumerate([('mw:metal_hit_01.ogg', .9), ('mw:metal_hit_05.ogg', .85), ('v2:sfx100v2_metal_06.ogg', .8)], 1): make(f'st_tin_{i}', [(a, 0, 1, s)], db=-17)
+for i, (a, s) in enumerate([('mw:metal_hit_03.ogg', .75), ('v2:sfx100v2_metal_hit_01.ogg', .9)], 1): make(f'st_post_{i}', [(a, 0, 1, s)], db=-15)
+for i, (a, s) in enumerate([('mw:metal_sheet_03.ogg', .9), ('mw:metal_sheet_02.ogg', .85), ('mw:metal_sheet_06.ogg', .9)], 1): make(f'st_sheet_{i}', [(a, 0, 1, s)], db=-15)
+for i, (a, b) in enumerate([('mw:metal_sheet_05.ogg', 'mw:keys_02.ogg'), ('mw:metal_sheet_02.ogg', 'mw:keys_03.ogg'), ('mw:metal_hit_05.ogg', 'mw:keys_07.ogg')], 1): make(f'st_cart_hit_{i}', [(a, 0, 1), (b, .02, .55), ('v2:sfx100v2_metal_04.ogg', .05, .3)], db=-13)
+make('st_cart_loop', [('lo:rolling.ogg', 0, .8, 1.15), ('lo:rolling.ogg', .92, .8, 1.15), ('lo:rolling.ogg', 1.84, .8, 1.15), ('by:bicycle_spokes-1.wav', .1, .18, 1.3), ('by:bicycle_spokes-1.wav', 1.3, .18, 1.2)] + [(f'mw:keys_0{k}.ogg', t, v, s) for k, t, v, s in [(3, .15, .22, 1), (2, .62, .28, 1.1), (3, .98, .2, .9), (2, 1.42, .25, .95), (7, 1.9, .2, .8), (3, 2.3, .26, 1.05)]] + [('v2:sfx100v2_metal_02.ogg', .4, .16), ('v2:sfx100v2_metal_03.ogg', 1.2, .16), ('v2:sfx100v2_metal_02.ogg', 2.05, .14)], loop=2.76, hp=90, db=-19)
+make('st_squeal_1', [('mw:wood_squeak_01.ogg', 0, .5, 1.5), ('mw:metal_open_01.ogg', .05, .7, 1.1)], hp=300, db=-19); make('st_squeal_2', [('sf:door_open.ogg', 0, 1, .9)], hp=300, db=-19)
+make('st_cork', [('here:rs_pop.mp3', 0, 1, .8), ('sf:plop_01.ogg', .01, .8)], db=-14)
+make('st_water_loop', [('lo:water_flowing.ogg', 0, 1), ('lo:water_flowing.ogg', 1.83, 1), ('v2:sfx100v2_loop_water_01.ogg', 0, .5, 1, 0, 3.66)], loop=3.66, hp=120, db=-20)
+make('st_splash_1', [('sf:splash_01.ogg', 0, 1)], db=-16); make('st_splash_2', [('sf:splash_02.ogg', 0, 1)], db=-16)
+snow = ['here:br_snowwet_1.mp3', 'sw:SnowWalk.ogg', 'here:br_snowwet_3.mp3', 'sw:SnowWalk2.ogg', 'here:br_snowwet_2.mp3', 'here:br_snowwet_4.mp3']
+make('st_snow_slide', [(snow[i % 6], .06 * i, .16 + .84 * (i / 17) ** 1.6, .5 + .02 * (i % 5)) for i in range(18)], hp=180, lp=6500, db=-17, tail=.35)
+make('st_snow_crack', [('ice:LedasLuzta2.ogg', 0, .8, .7), ('mw:wood_cracking_03.ogg', .03, .6, .7)], db=-19)
+make('st_snow_down', [('here:impact_thud_a_1.mp3', 0, 1, .75), ('here:br_snowwet_2.mp3', 0, .8, .55), ('sw:SnowWalk.ogg', .08, .55, .6), ('here:br_snowwet_4.mp3', .15, .4, .6)], db=-13, tail=.2) if os.path.exists(os.path.join(OUT, 'impact_thud_a_1.mp3')) else make('st_snow_down', [('sf:slam_04.ogg', 0, 1, .6), ('here:br_snowwet_2.mp3', 0, .8, .55), ('sw:SnowWalk.ogg', .08, .55, .6), ('here:br_snowwet_4.mp3', .15, .4, .6)], lp=5000, db=-13, tail=.2)
+make('st_snow_plop', [('here:br_snowwet_4.mp3', 0, 1, .7), ('here:br_snow_1.mp3', 0, .6, .7)], db=-16)
+for i, (a, s) in enumerate([('mo:Plastic/Plastic_01.wav', .9), ('mo:Plastic/Plastic_03.wav', .9), ('mo:Plastic/Plastic_07.wav', .8)], 1): make(f'st_bag_{i}', [(a, 0, 1, s)], hp=150, db=-20)
+make('st_coin_1', [('mo:Money/Money_07.wav', 0, 1), ('mw:metal_hit_02.ogg', .16, .35)], db=-19); make('st_coin_2', [('mo:Money/Money_08.wav', 0, 1), ('mw:metal_hit_04.ogg', .18, .35)], db=-19)
+make('st_ratchet', [(f, .11 * i, .8 + .2 * (i % 2), s) for i, (f, s) in enumerate([('mw:metal_hit_04.ogg', 1.5), ('mw:metal_hit_02.ogg', 1.6), ('mw:metal_hit_04.ogg', 1.45), ('mw:metal_hit_02.ogg', 1.55), ('mw:metal_hit_04.ogg', 1.6)])], hp=700, db=-20, length=.62)
+make('st_alarm', [('by:rotating_bicycle_bell-1.wav', 1.2 * i, 1 - .12 * i, 1 - .03 * i) for i in range(3)], hp=400, db=-18, tail=.4)
+make('st_bell', [('sf:bell_02.ogg', 0, 1)], db=-19); make('st_bikebell', [('by:rotating_bicycle_bell-1.wav', 0, 1)], db=-19)
+for i in (1, 2): make(f'st_spring_{i}', [(f'mw:metal_spring_0{i}.ogg', 0, 1, .85)], db=-19)
+make('st_wood_1', [('mw:wood_misc_01.ogg', 0, 1)], db=-16); make('st_wood_2', [('mw:wood_hit_04.ogg', 0, 1, .8)], db=-16); make('st_creak', [('mw:wood_squeak_02.ogg', 0, 1, .7)], db=-20)
+make('st_chain', [('mw:keys_02.ogg', 0, 1, .8), ('mw:keys_07.ogg', .25, .7, .75)], db=-18); make('st_ice', [('ice:LedasLuzta5.ogg', 0, 1)], db=-18)
+make('st_twigs', [('mw:wood_cracking_01.ogg', 0, .7), ('mw:wood_cracking_04.ogg', .12, .6), ('mo:Paper & Stationery/Stationery_07.wav', 0, .7, .8)], db=-20); make('st_china', [('sf:glass_02.ogg', 0, 1, .9)], db=-20)
+make('st_iron', [('v2:sfx100v2_stones_03.ogg', 0, .7, .7), ('mw:metal_slam_01.ogg', .1, .8, .7), ('mw:metal_sheet_03.ogg', .1, .3, .6)], db=-15); make('st_paper', [('mo:Paper & Stationery/Stationery_05.wav', 0, 1)], db=-21)
+# ---- house (home lane)
+make('hm_switch', [('sf:switch_01.ogg', 0, 1)], db=-17); make('hm_fridge_open', [('sf:microwave_door_open.ogg', 0, 1, .8)], db=-17); make('hm_fridge_shut', [('sf:door_close_01.ogg', 0, 1, .85), ('mo:Kitchen/Kitchen_03.wav', .05, .4)], db=-15)
+make('hm_fridge_loop', [('lo:machine_11.ogg', 0, 1, 1, 0, 5.6)], loop=5.6, lp=900, db=-26)
+make('hm_gulp_1', [('mo:Drink/Drink_03.wav', 0, 1)], hp=90, db=-17); make('hm_gulp_2', [('mo:Drink/Drink_04.wav', 0, 1)], hp=90, db=-17)
+make('hm_creak_1', [('mw:wood_squeak_01.ogg', 0, 1, .55)], db=-21); make('hm_creak_2', [('mw:wood_squeak_02.ogg', 0, 1, .5)], db=-21)
+make('hm_bauble', [('sf:glass_01.ogg', 0, .7, 1.1), ('sf:glass_05.ogg', .02, 1, 1.1)], hp=300, db=-17)
