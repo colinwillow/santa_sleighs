@@ -27,6 +27,7 @@ const SAY = {
   garage: { more: [[0, 'ca_shutter'], [0, 'st_wood*2'], [0, 'st_iron']] },
   car_shy: { more: [[0, 'cc_toot'], [0, 'sa_snow*6']] },
   founder_wants: { more: [[0, 'st_coin*2'], [0, 'st_iron']] },
+  snowman_machine: { more: [[0, 'st_squeal*2'], [0, 'sa_snow*6'], [0, 'st_snow_plop'], [0, 'st_spring*2'], [0, 'st_wood*2'], [0, 'ms_patter*3'], [0, 'hm_creak*2'], [0, 'ms_clack*2'], [0, 'ms_breathin'], [0, 'ms_pop*2'], [0, 'ms_sock*2'], [0, 'st_ratchet'], [0, 'ms_woodstep*2'], [0, '~ms_roll_loop']] },
   fence_gate: { open: [[.05, 'st_squeal*2', .6], [.05, 'st_wood*2', .6, 1.2, -1]] },
 };
 const LOOP = { sa_slide_loop: 2.08, ms_roll_loop: 2.2, ms_fan_loop: 3.7, hm_music_loop: 34 }, key = n => n.replace('~', '').split('*')[0]; export const sounds = { one: {}, loop: {} }, SAYS = {};
