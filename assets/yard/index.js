@@ -13,6 +13,7 @@ import { pond, bandstand, founder } from './park.js';
 import { sitter, bare, slide, seesaw, cart } from './park2.js';
 import { railing, treeline, rise } from './edge.js';
 import { cut, rail, lights, trailer, netter, netted, board, barrel, gone } from './lot.js';
+import { grump, chair as hisChair, pile, signs, you, square, snake, bell, meek, safe, tins, feud } from './feud.js';
 import { yard, PIECES } from './yards.js';
 import { chair, cups, pathbulbs, ladder, bulbbox, sign, postbox, field, prints, slush } from './small.js';
 import { washing, swings, pool, oldTree, trampoline } from './play.js';
@@ -115,6 +116,18 @@ const items = [
     it('price_board', 'Price board, comes down', ['lot', 'read', 'reacts'], board),
     it('burn_barrel', 'Burn barrel', ['lot', 'light', 'reacts'], barrel),
     it('tree_gone', 'Where a tree is missing', ['lot', 'ground'], gone),
+    it('grump_house', 'The old man, his house', ['feud', 'house', 'light', 'reacts'], grump),
+    it('grump_chair', 'The old man, his chair', ['feud', 'sit', 'reacts'], hisChair),
+    it('grump_pile', 'What he has confiscated', ['feud', 'reacts'], pile),
+    it('grump_signs', 'What he has to say', ['feud', 'read', 'reacts'], signs),
+    it('grump_you', 'Sign that means you', ['feud', 'reacts'], you),
+    it('grump_square', 'The measured square', ['feud', 'ground', 'reacts'], square),
+    it('grump_hose', 'Hose that thinks it is a snake', ['feud', 'reacts'], snake),
+    it('grump_bell', 'Bell to ring at people', ['feud', 'reacts'], bell),
+    it('meek_house', 'The neighbour, his house', ['feud', 'house', 'light', 'reacts'], meek),
+    it('meek_snowman', 'Snowman, safe', ['feud', 'reacts'], safe),
+    it('meek_tins', 'Tins on a string', ['feud', 'reacts'], tins),
+    it('feud_fence', 'Fence both have built on', ['feud', 'fence', 'reacts'], feud),
     it('yard_front', 'Yard: number 13', ['scene', 'opens'], yard('yard_front')),
     it('yard_trailer', 'Yard: somebody waits', ['scene', 'opens'], yard('yard_trailer')),
     it('yard_bungalow', 'Yard: the lost competition', ['scene', 'opens'], yard('yard_bungalow')),
