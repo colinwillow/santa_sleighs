@@ -1,0 +1,32 @@
+// THE JOINED TOWN, first piece: his garage, the street in front of it, Walter next door. Where everything is, in metres. x along the road, z across it (smaller = away from the garage), the middle of the road at z = -9.
+// docs/areas/town.md says how a place becomes a zone.
+import { ROOM, AT } from '../../assets/garage/plan.js';
+export const [GX, GZ] = AT, ROAD = -9;
+// the garage room and its gate, in the world
+export const ROOMW = { x0: GX + ROOM.x0, x1: GX + ROOM.x1, z0: GZ, z1: GZ + ROOM.d, h: ROOM.h, top: ROOM.h + ROOM.top }, GATE = { x0: GX + ROOM.gate[0], x1: GX + ROOM.gate[1], y1: ROOM.gate[2], z: GZ };
+// Walter's house: middle of its front wall, the way it looks (at the road), its walls and the porch
+export const WALTER = { x: 12.1, z: 2.6, a: Math.PI, w: 4.5, back: 6.3, front: 3 };
+// where the built part ends: the middle of the bank that lies across everything
+export const ENDS = { west: -27.5, east: 32.5 };
+// the zones: the box he has to be in for them to be awake, and which ones are joined to them. grow: he has to be so far out of it before it goes to sleep again
+export const BOX = {
+  garage: { x0: ROOMW.x0 - .2, x1: ROOMW.x1 + .2, z0: GZ - 1.2, z1: ROOMW.z1 + .2, next: ['street'] },
+  street: { x0: ENDS.west, x1: ENDS.east, z0: -31, z1: GZ - .6, back: [ROOMW.z1 + .2, 13], next: ['garage', 'walter', 'west', 'east'] },
+  walter: { x0: WALTER.x - 20, x1: WALTER.x + 20, z0: -14, z1: 13, next: ['street'] },
+  west: { x0: -66, x1: ENDS.west - 2.6, z0: -31, z1: 13, next: ['street'] },
+  east: { x0: ENDS.east + 2.6, x1: 65, z0: -31, z1: 13, next: ['street'] },
+};
+// cleared snow: his drive, Walter's path; the garage has a floor of its own
+export const CUTS = [
+  { x0: ROOMW.x0 - .1, x1: ROOMW.x1 + .1, z0: GZ - .08, z1: ROOMW.z1 + .1, h: .03, hole: true, e: .01 },
+  { x0: GATE.x0 - .15, x1: GATE.x1 + .15, z0: -6.5, z1: GZ, h: .03, e: .55 },
+  { x0: WALTER.x - 1.25, x1: WALTER.x + 1.25, z0: -6.5, z1: WALTER.z - WALTER.front + .3, h: .03, e: .35 },
+];
+// ground the street may not fill by itself with houses, poles and cars [x0, x1, z0, z1]; mouths in the snowbank at the kerb [x, z, r]
+export const KEEP = [
+  [ROOMW.x0 - 3.2, ROOMW.x1 + .5, GZ - 4.2, 13], [GATE.x0 - .6, GATE.x1 + .6, -9.4, GZ], [WALTER.x - 7, WALTER.x + 7, -4.2, 13], [WALTER.x - 1.6, WALTER.x + 1.6, -9.4, 0],
+  [ENDS.west - 3.6, ENDS.west + 3.6, -31, 13], [ENDS.east - 3.6, ENDS.east + 3.6, -31, 13],
+];
+export const GAPS = [[GX, -6, 2.7], [WALTER.x, -6, 1.8]];
+// where they meet the road [x, half width]
+export const MOUTHS = [[GX, 2.15], [WALTER.x, 1.25]];
