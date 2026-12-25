@@ -74,7 +74,8 @@ export async function arm(S, r, cam, H, q) {
   addEventListener('keydown', e => { if (e.repeat) return; if (e.code === 'KeyX') next(); if (e.code === 'KeyR') load(); }); addEventListener('blur', () => { key = mouse = false; });
   r.domElement.addEventListener('pointerdown', e => { if (e.button === 2) mouse = true; }); addEventListener('pointerup', e => { if (e.button === 2) mouse = false; });
   // --- he turns to the aim; his legs go on where he walks, at most AIM.twist away from it, or backwards
-  const free = () => !(P.rollT > 0 || P.slideT > 0 || P.frollT > 0 || P.flip);
+  // (window.FIGHT.busy: he crouches or flies up, santa/fight.js has his arms)
+  const free = () => !(P.rollT > 0 || P.slideT > 0 || P.frollT > 0 || P.flip || !GU.act && window.FIGHT?.busy);
   { const move = M.move; M.move = dt => { const y0 = P.yaw; move(dt); if (aim < .5 || !free() || LN.busy || BG.state === 'float') return; let d = 0; if (Math.hypot(P.vel.x, P.vel.z) > .5) { d = turn(Math.atan2(P.vel.x, P.vel.z) - yaw); if (four) d = 0; const far = Math.abs(d); back = far > (back ? 1.6 : 1.95); if (back) d = turn(d + Math.PI); } else back = false; P.yaw = y0 + turn(yaw + clamp(d, -AIM.twist, AIM.twist) - y0) * (1 - Math.exp(-(GU.act ? 28 : 15) * dt)); }; }
   // legs for walking sideways and backwards while he aims (his own clips legs_f, _b, _l, _r); a body without them turns its legs into the walk instead
   const clip = n => B.clips.find(c => c.name === n), LEGS = ['legs_f', 'legs_b', 'legs_l', 'legs_r'].map(clip), four = LEGS.every(Boolean), W4 = [1, 0, 0, 0]; let step4 = 0;
