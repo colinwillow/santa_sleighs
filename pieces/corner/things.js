@@ -1,7 +1,7 @@
 // Snowman, cars, poles and cables, vending machine, the houses up the street, the factory.
 import * as T from 'three';
 import { Build, INK, RIM } from './build.js';
-import { box as hit, round as hitR } from './solids.js';
+import { box as hit, round as hitR, solids } from './solids.js';
 import { F, C, bulb, icicle, tubeLamp, antenna, chimney, gable } from './porch.js';
 const cyl = (r, r2, h, seg = 12) => new T.CylinderGeometry(r2, r, h, seg), V2 = a => a.map(p => new T.Vector2(...p));
 const arc = (cx, cy, r, a0, a1, n = 8, ry = r) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx + Math.cos(a) * r, cy + Math.sin(a) * ry]; });
@@ -165,15 +165,17 @@ export function wires(B, S) {
   for (let i = 0; i < 3; i++) B.cable(k(p3, -.6, -i * .4), [-5.2, 5 - i * .3, -36 - i * 6], 1.2, .035, .05, 8); B.cable(k(p2, .9, 0), [6.3, 6.35, -22.4], .5, .03, .04, 8); B.cable(k(p2, .7, -.4), [6.0, 4.45, -18], .8, .03, .04, 8);
 }
 export function things(B) {
-  block(B); car(B, -3.72, .06, -15.5, -.13, 0xb8954a, { s: 1.24 }); car(B, 3.45, .1, -6.45, Math.PI - .26, 0xb5452f, { s: 1.12, rim: 1 }); car(B, 3.75, .1, -19.6, Math.PI - .06, 0x8d8f76, { s: 1.12, wagon: 1, rim: 1 });
-  car(B, -3.9, .05, -29, .05, 0x8a6a34, { far: 1, s: 1.1 }); car(B, -3.9, .05, -37, .02, 0x8c4a36, { far: 1, s: 1.1 }); car(B, 3.9, .05, -31, Math.PI, 0x8c3f30, { far: 1, s: 1.1 }); car(B, 3.8, .05, -46, Math.PI, 0x7c7c62, { far: 1, s: 1.1 });
+  // what can be pushed about has a name of its own (assets/react.js)
+  const own = (name, f, x, y, z, ...o) => { const n = solids.length; B.tag(name, { at: [x, y, z] }, () => f(B, x, y, z, ...o)).solids = solids.slice(n); };
+  block(B); own('car', car, -3.72, .06, -15.5, -.13, 0xb8954a, { s: 1.24 }); own('car', car, 3.45, .1, -6.45, Math.PI - .26, 0xb5452f, { s: 1.12, rim: 1 }); own('car', car, 3.75, .1, -19.6, Math.PI - .06, 0x8d8f76, { s: 1.12, wagon: 1, rim: 1 });
+  own('car', car, -3.9, .05, -29, .05, 0x8a6a34, { far: 1, s: 1.1 }); own('car', car, -3.9, .05, -37, .02, 0x8c4a36, { far: 1, s: 1.1 }); own('car', car, 3.9, .05, -31, Math.PI, 0x8c3f30, { far: 1, s: 1.1 }); own('car', car, 3.8, .05, -46, Math.PI, 0x7c7c62, { far: 1, s: 1.1 });
   vending(B); rightHouse(B);
   house(B, -1, -5.2, 14.6, 23.6, { ye: 4.0, yp: 6.1, garage: [15.3, 21.8, 3.35], pw: .25, bulbs: .62, vent: .55, gut: 1, ch: [2.4, 1.1, .35], ant: [2.6, 3] });
   F(B, () => hit(B, 10.8, 14.2, -.5, 4.6, -13, -7, 'house')); F(B, () => B.box(10.8, 14.2, 0, 3.1, -13, -7, { c: C.wall, t: 'siding' })); gable(B, -7, 10.8, 14.2, 3.1, 4.6, -1, 6, {});
   house(B, -1, -5.3, 24.4, 33, { yp: 5.9, win: [[25.2, 27.6, 1.5, 3]], bulbs: .8, vent: .5, ventlit: 1, porch: [28.4, 33], gut: 1, ant: [2, 3] });
   longHouse(B); house(B, 1, 5.0, 25, 33.5, { ye: 3.7, yp: 6.1, win: [[26.2, 31, 1.5, 3.2]], ant: [2.4, 0], gut: 1 });
-  pole(B, 2.86, .1, -10.6, .2, 9.8, { big: 1, r: .33, lamp: [5.75, 1.42, -.06, -.42] }); pole(B, 2.95, .1, -20.5, -.17, 8.9, { r: .24, can: 1, lamp: [5.3, 1.1, .1] }); 
-  wires(B, { a: [2.7, 7.45, -10.4], b: [6, 8.6, -10.6], p2: [1.55, 8.3, -20.4], p3: [2.1, 8.0, -42], p4: [3.6, 7.8, -66], ch: [-6.3, 6.4, -9.8] });
+  own('pole', pole, 2.86, .1, -10.6, .2, 9.8, { big: 1, r: .33, lamp: [5.75, 1.42, -.06, -.42] }); own('pole', pole, 2.95, .1, -20.5, -.17, 8.9, { r: .24, can: 1, lamp: [5.3, 1.1, .1] }); 
+  B.wires = true; wires(B, { a: [2.7, 7.45, -10.4], b: [6, 8.6, -10.6], p2: [1.55, 8.3, -20.4], p3: [2.1, 8.0, -42], p4: [3.6, 7.8, -66], ch: [-6.3, 6.4, -9.8] }); B.wires = false;
 }
 // ropes from the snowman to rail and cinder block, on their own: gone when he walks off
 export function ropes(B) {

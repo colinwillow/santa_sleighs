@@ -6,7 +6,7 @@ const sm = (x, a = 0, b = 1) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))
 export const TIME = 7.5, EYE = [1.04, 1.24, 1.56], PLATE = [1.07, .97, 1.0], STAND = [1.1, .24];
 // c = undertree's; from = [x, z] where he stands at the beginning, face = yaw towards the child (without yaw0)
 export function cookies(c, from) {
-  const { live, H, L, D, room, pos, look, yaw0 } = c, { P } = H, A = live.kids.offer, g = A.root, { take, half } = A.parts, home = take.position.clone(), q = V(), p = V(), m = V(), hold = V(), last = V(), done = {}, fall = { on: 0, p: V(), v: V(), r: 0 };
+  const { live, H, L, D, room, pos, look, yaw0, back } = c, { P } = H, A = live.kids.offer, g = A.root, { take, half } = A.parts, home = take.position.clone(), q = V(), p = V(), m = V(), hold = V(), last = V(), done = {}, fall = { on: 0, p: V(), v: V(), r: 0 };
   const once = (n, on, f) => { if (on && !done[n]) { done[n] = 1; f(); } }, show = on => { g.visible = on; if (on) for (const n of ['plate', 'left', 'right']) A.parts[n].visible = true; };
   // a big one (Santa 3): the child stands a step further back and looks up more, and he passes with room for his arms
   const big = Math.min(1, Math.max(0, (L.WIDE - .95) / .35));
@@ -18,7 +18,7 @@ export function cookies(c, from) {
     step(u, dt) { last.copy(P.pos); const go = sm(u, 1.55, 2.15), out = sm(u, 5.65, 7.4); let x = from[0] + (STAND[0] - from[0]) * go, z = from[1] + (STAND[1] - from[1]) * go, face = Math.atan2(EYE[0] - x, EYE[2] - z);
       z -= .1 * sm(u, .55, .68) * (1 - go); if (out > 0) { way.getPointAt(out, p); x = p.x; z = p.z; way.getTangentAt(out, m); const w = Math.atan2(m.x, m.z) - face; face += Math.atan2(Math.sin(w), Math.cos(w)) * sm(u, 5.65, 6.0); }
       pos(...room(x, 0, z)); if (dt > 0) P.vel.copy(P.pos).sub(last).divideScalar(dt); const w = yaw0 + face - P.yaw; P.yaw += Math.atan2(Math.sin(w), Math.cos(w)) * (1 - Math.exp(-9 * dt)); P.grounded = true; P.air = 0;
-      show(true); const up = sm(u, .15, .95), low = sm(u, 5.9, 6.9), y = PLATE[1] - .5 * (1 - up) - .1 * low + .004 * Math.sin(u * 23) * (1 - .6 * sm(u, 1, 3)); g.position.set(PLATE[0], y + .012 * Math.exp(-Math.max(0, u - 2.75) * 9) * (u > 2.75 ? 1 : 0), PLATE[2]); g.rotation.set(.05 - .2 * (1 - up) + .1 * low, Math.PI, .02 * Math.sin(u * 2.1));
+      show(true); const up = sm(u, .15, .95), low = sm(u, 5.9, 6.9), y = PLATE[1] - .5 * (1 - up) - .1 * low + .004 * Math.sin(u * 23) * (1 - .6 * sm(u, 1, 3)); g.position.set(PLATE[0], y + .012 * Math.exp(-Math.max(0, u - 2.75) * 9) * (u > 2.75 ? 1 : 0), PLATE[2] + back); g.rotation.set(.05 - .2 * (1 - up) + .1 * low, Math.PI, .02 * Math.sin(u * 2.1));
       // the child looks up at him, then down after the half that fell, then after him
       const k = sm(u, 0, 1), dn = sm(u, 3.75, 4.05) * (1 - sm(u, 4.35, 4.75)), aim = V(...room(1.1, .98 + .16 * big, .1)), eye = V(...room(.95, 1.55, 1.75)).lerp(V(...room(EYE[0] + .3 * big * sm(u, 5.2, 6.2), EYE[1] + .06 * big, EYE[2] + .34 * big)), k); aim.lerp(V(...room(1.35, .3, .5)), dn * .7); if (out > 0) aim.lerp(V(...room(.2, 1.1, .6)), sm(u, 5.75, 6.4)); look(eye, V(...room(1.22, 1.15, -.2)).lerp(aim, k), 1);
       return u >= TIME; },
