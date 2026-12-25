@@ -4,7 +4,7 @@ import { flask } from './fit.js';
 import { loose } from './mess.js';
 import { T, INK, K as C, rnd, cyl, lathe, ball, torus, rod, soft, patch, milk, cookie } from '../home/lib.js';
 const HP = Math.PI / 2, TAU = Math.PI * 2, TIND = 0x5f665d, BRASS = 0xb98d3c, WOOD = 0x7d5533, WOODD = 0x543920, metal = (c, o) => ({ c, t: 'metal', ...o }), wood = (c = WOOD, o) => ({ c, t: 'wood', ink: .008, ...o });
-export const FRIDGES = [[3.02, 5.84, Math.PI, 0xc9bd96], [3.84, 5.84, Math.PI, 0x6f9486]], ICE = [.95, .72], LEVER = [2.08, 1.20, .10], TV = [1.02, 5.62, Math.PI - .12], VILLAGE = [1.98, 1.42, 6.02], SWEEP = [.22, .10, 6.14], CRUMB = [.22, 4.86], PHONO = [-2.78, 0, 5.62], BAG = [-2.45, 1.45];
+export const FRIDGES = [[3.02, R.d - .36, Math.PI, 0xc9bd96], [3.84, R.d - .36, Math.PI, 0x6f9486]], ICE = [.95, .72], LEVER = [2.08, 1.20, .10], TV = [1.02, R.d - .58, Math.PI - .12], VILLAGE = [1.98, 1.42, R.d - .18], SWEEP = [.42, .10, R.d - .06], CRUMB = [.42, R.d - 1.34], PHONO = [-3.45, 0, R.d - .42], BAG = [-2.90, 1.45];
 export function props(P) {
   const part = (n, at, f, o = {}) => { const B = P.part(n, { at, mat: 'metal', ...o }); f(B); return B; }, dice = rnd(9);
   // ---- two refrigerators. In both: milk
