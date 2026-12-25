@@ -3,6 +3,7 @@ import * as T from 'three';
 import { Build } from '../build.js';
 import { U, materials, textures, bakeShadow, TILE, MID, TOWN } from '../look.js';
 import { horizon } from './horizon.js';
+import { rim } from './rim.js';
 export const H2 = TILE / 2, AREA = { x0: MID[0] - H2, x1: MID[0] + H2, z0: MID[1] - H2, z1: MID[1] + H2 };
 const sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 // squares: { x, z: place in the grid, a: 0..3 quarter turns, road: 'one' | 'cross' | 'bend' (from +z round to +x) | 'end' (comes in from +z), bare: without kerbs and drifts }
@@ -29,8 +30,8 @@ export async function empty(r) {
   await textures(r); const M = materials(), scene = new T.Scene(), solids = [], cnt = [];
   U.uP.value = [...Array(6)].map(() => new T.Vector4(-99, 0, 0, 1)); U.uC.value = [...Array(6)].map(() => new T.Vector3(1, 1, 1)); U.uR.value = [...Array(12)].map(() => new T.Vector4(0, 50, 0, 0)); U.uRC.value = [...Array(12)].map(() => new T.Vector4());
   M.road = M.road.clone(); M.road.uniforms = U; M.road.defines = { TOWN: 1 }; const road = new T.Mesh(new T.BufferGeometry(), M.road); road.frustumCulled = false; road.renderOrder = 1; scene.add(road);
-  const land = new T.Group(), kerbs = new T.Group(), HZ = horizon(M); scene.add(land, kerbs, HZ.root); const sky = new T.Mesh(new T.SphereGeometry(10, 24, 12), M.sky); sky.frustumCulled = false; sky.userData.noShadow = 1; sky.renderOrder = 3; scene.add(sky);
-  const wipe = g => { for (const m of [...g.children]) { m.geometry.dispose(); g.remove(m); } }, S = { road, kerbs, solids, ground, scene, cnt, mats: M, squares: () => sq, rim: HZ.root, rear: new T.Group(), far: new T.Group(), near: new T.Group(), update(t) { U.uT.value = t; } };
+  const land = new T.Group(), kerbs = new T.Group(), bank = new T.Group(), HZ = horizon(M); scene.add(land, kerbs, bank, HZ.root); const sky = new T.Mesh(new T.SphereGeometry(10, 24, 12), M.sky); sky.frustumCulled = false; sky.userData.noShadow = 1; sky.renderOrder = 3; scene.add(sky);
+  const wipe = g => { for (const m of [...g.children]) { m.geometry.dispose(); g.remove(m); } }, S = { road, kerbs, solids, ground, scene, cnt, mats: M, squares: () => sq, rim: HZ.root, rimAt: b => HZ.at(b), rear: new T.Group(), far: new T.Group(), near: new T.Group(), update(t) { U.uT.value = t; } };
   // lays the ground anew; returns false when nothing has changed
   let was = ''; S.lay = l => {
     const key = JSON.stringify(l); if (key === was) return false; was = key; sq = l; at = new Map(l.map(s => [s.x + ',' + s.z, s])); const xs = l.map(s => s.x), zs = l.map(s => s.z), lo = [Math.min(...xs), Math.min(...zs)], hi = [Math.max(...xs), Math.max(...zs)]; U.uTw.value.set(...lo, ...hi); TOWN.cells = l.map(s => [s.x, s.z]);
@@ -52,8 +53,8 @@ export async function empty(r) {
     road.geometry.dispose(); road.geometry = new T.BufferGeometry(); road.geometry.setAttribute('position', new T.BufferAttribute(new Float32Array(rp), 3)); road.geometry.setAttribute('uv', new T.BufferAttribute(new Float32Array(ru), 2));
     // kerbs from end to end, so that they run on without a gap, and a few soft drifts. A layout with ground 'bare' goes without them
     wipe(kerbs); for (const s of l) if (!s.bare) { const K = new Build(); edge(K, s); kerbs.add(...K.meshes(M).filter(m => m.geometry.attributes.position.count)); }
-    // nobody walks off: a wall along every side that has no neighbour
-    for (let i = solids.length; i--;) if (solids[i].land) solids.splice(i, 1); for (const s of l) for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!at.has(s.x + dx + ',' + (s.z + dz))) solids.push({ x: MID[0] + s.x * TILE + dx * (H2 + 1.5), z: MID[1] + s.z * TILE + dz * (H2 + 1.5), hx: dx ? 1.5 : H2 + 1, hz: dz ? 1.5 : H2 + 1, yaw: 0, y0: -1, y1: 20, n: 'edge', land: 1 });
+    // nobody walks off, and one can see why: GAP metres beyond the last square lies the snow the ploughs have pushed out of the place, higher than he is, all the way round (rim.js). It is what stops him, at its foot
+    for (let i = solids.length; i--;) if (solids[i].land) solids.splice(i, 1); wipe(bank); for (const m of rim(l, ground, M, solids)) bank.add(m);
     HZ.at(box); scene.updateMatrixWorld(true); return true;
   };
   // points along the middle of a road: x, z, and which way is right (own axes)

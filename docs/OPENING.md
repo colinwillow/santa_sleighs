@@ -1,5 +1,14 @@
 # THE OPENING
 
+## Where it stands (Dec 25, HOME worker, stopped here until Colin says go)
+- **On main, seen only in a test browser, never on a phone, sounds not listened to:** the opening (`street.html?opening=1`, code `assets/home/opening.js`), the house, the garage machine (`assets/clockin`, `street.html?opening=1&clockin=1`).
+- **Hands** (`assets/home/hands.js`, `doings.js`): he really puts the present down, eats the cookie, drinks the milk. Sheet `home_37`.
+- **Living room** (`room.js`): 6.2 x 7.25 m, 3.4 m high, free circle 4.54 m. Sheet `home_38`.
+- **Garage:** the punch card starts with the hand button only; the levers are still a tap. The arms go round him. Measured with `node assets/clockin/touch.mjs 3 --fail=0` (body 2 or 3, fail 0 to 2): only hose, comb and bottles touch him. The elf was not measured. Sheet `home_39`.
+- **Open, not started:** the child's bedroom is still 2.1 m high; Santa's own room (about 8 x 6.5 m, 3.4 m high, clutter overhead, middle free, last year's present a little nearer every night); saving delivered houses.
+- **Not checked since the room grew:** landscape, a whole round from start to end, the child's camera with the two other bodies, `tools/street_opening.mjs`.
+- **Waiting for Colin:** ideas A, B, C below, the voices (`VOICE` in opening.js), whether the garage becomes the beginning, what is in last year's present.
+
 Colin's idea, Dec 24, told in his own words and filled in by the producer. Parts marked **(proposal)** are not his yet. Pictures: `images/feedback/push/opening/`.
 
 ## The feeling
