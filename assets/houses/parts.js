@@ -112,6 +112,8 @@ export class House {
     const { x, y, w, h } = q, a = x - w / 2, b = x + w / 2, t = y + h, look = !this.lit && q.look !== 'boarded' ? 'dark' : q.look || 'warm', on = look === 'warm' || look === 'peek', A = on ? C.amber : C.night, AD = on ? C.amberD : C.nightD, room = on ? q.room || 'pots' : 'dark', tr = { ...this.tr, ...q.trim }, [nc, nr] = q.bars || [2, 2], f = q.frame ?? .15;
     const asp = Math.min(1, w / h), uv = q.uv || [.5 - asp / 2, 0, .5 + asp / 2, Math.min(1, h / w)];
     if (!this.o.inside) (this.panes ||= []).push({ at: this.out([x, y + h / 2, 0]), ry: this.fr.ry, w: w / 2 + (q.wide ?? .3) + .32, h: h / 2 + .38, d: (q.deep || .62) + .5, kid: look === 'warm' && q.kid !== false && Math.abs(this.fr.ry) < .01 && w >= .7 && h >= .5 ? [this.out([x + (q.kid ?? w * (q.inside ? .3 : .17)), y, -TH - (q.inside ? .015 : .3)]), Math.min(.2, w * .21, h * .3)] : null, plain: !q.inside });
+    // the glass itself, for whoever wants to light it up from behind (assets/weapons/splash.js)
+    if (!this.o.inside && !this.far && look !== 'boarded' && !q.round && !q.arch) this.P.pane(this.out([x, y + h / 2, -.045]), this.fr.ry, w, h, on);
     if (this.far) { B.quad([a, y, .012], [b, y, .012], [b, t, .012], [a, t, .012], { pl: PLATE[room], uv, c: 0xffffff, e: 1, ink: .03 }); for (let i = 1; i < nc; i++) B.seg([a + w * i / nc, y, .016], [a + w * i / nc, t, .016], .035, undefined, 0); for (let i = 1; i < nr; i++) B.seg([a, y + h * i / nr, .016], [b, y + h * i / nr, .016], .035, undefined, 0); B.box(a - .1, b + .1, y - .1, y, 0, .1, { ...tr, ink: 0 }); return; }
     const d = q.deep || .62, zb = -TH - d, X = q.wide ?? .3;
     if (!this.o.inside) {
