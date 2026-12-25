@@ -1,0 +1,19 @@
+// What nobody can see at arm's length is not sent: dashes of ink and bits of outline of a few millimetres. Once, before everything is poured together (run.js).
+//   trim(meshes, { ink: .03, hull: .02 })  shorter than this in metres = gone
+import * as T from 'three';
+const a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3();
+// strokes have to be asked for their own ends: their `position` is only the little square every one of them is drawn with
+export const bound = g => { const A = g.attributes.aA; if (!A) { g.computeBoundingSphere(); return; } const E = g.attributes.aB, s = new T.Box3(), n = Math.min(A.count, g.instanceCount); for (let i = 0; i < n; i++) { s.expandByPoint(a.fromBufferAttribute(A, i)); s.expandByPoint(b.fromBufferAttribute(E, i)); } g.boundingBox = s; g.boundingSphere = s.getBoundingSphere(new T.Sphere()); g.boundingSphere.radius += .05; };
+// only these strokes / corners of a geometry
+const pick = (g, keep) => { const A = g.attributes.aA, h = A ? new T.InstancedBufferGeometry() : new T.BufferGeometry(); for (const k in g.attributes) { const q = g.attributes[k]; if (A && !q.isInstancedBufferAttribute) { h.setAttribute(k, q); continue; } const z = q.itemSize, u = new q.array.constructor(keep.length * z); keep.forEach((i, j) => { for (let e = 0; e < z; e++) u[j * z + e] = q.array[i * z + e]; }); h.setAttribute(k, A ? new T.InstancedBufferAttribute(u, z, q.normalized) : new T.BufferAttribute(u, z, q.normalized)); } if (A) { h.setIndex(g.index); h.instanceCount = keep.length; } bound(h); return h; };
+// a wall with everything on it is one part, but only a piece of it is on the screen: cut by where in the room it is, key(world point) => name of the lot. Gives back the list with the pieces in it
+export function split(list, key) {
+  return list.flatMap(m => { const g = m.geometry, A = g.attributes.aA, p = g.attributes.position; if (!p || g.index && !A) return [m]; const n = A ? Math.min(A.count, g.instanceCount) : p.count, bag = new Map(), W = m.matrixWorld; for (let i = 0; i < n; i += A ? 1 : 3) { if (A) a.fromBufferAttribute(A, i).add(b.fromBufferAttribute(g.attributes.aB, i)).multiplyScalar(.5); else a.fromBufferAttribute(p, i).add(b.fromBufferAttribute(p, i + 1)).add(c.fromBufferAttribute(p, i + 2)).divideScalar(3); const k = key(a.applyMatrix4(W)), l = bag.get(k) || bag.set(k, []).get(k); A ? l.push(i) : l.push(i, i + 1, i + 2); } if (bag.size < 2) return [m];
+    const out = [...bag.values()].map(l => { const q = new T.Mesh(pick(g, l), m.material); q.position.copy(m.position); q.quaternion.copy(m.quaternion); q.scale.copy(m.scale); q.layers.mask = m.layers.mask; q.renderOrder = m.renderOrder; q.frustumCulled = m.frustumCulled; q.castShadow = m.castShadow; q.receiveShadow = m.receiveShadow; Object.assign(q.userData, m.userData); m.parent.add(q); q.updateMatrixWorld(true); return q; }); m.parent.remove(m); return out; });
+}
+export function trim(list, { ink = .03, hull = .02, fill = 0 }) {
+  for (const m of list) { const g = m.geometry, A = g.attributes.aA, p = g.attributes.position; if (!p || g.index && !A) continue; const s = m.getWorldScale(c).x, keep = [];
+    if (A) { const E = g.attributes.aB, n = Math.min(A.count, g.instanceCount); for (let i = 0; i < n; i++) if (a.fromBufferAttribute(A, i).distanceTo(b.fromBufferAttribute(E, i)) * s >= ink) keep.push(i); if (keep.length === n || !keep.length) continue; }
+    else { const min = g.attributes.aK ? fill : hull; if (!min) continue; for (let i = 0; i < p.count; i += 3) { a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, i + 1); c.fromBufferAttribute(p, i + 2); if (Math.max(a.distanceTo(b), b.distanceTo(c), a.distanceTo(c)) * s >= min) keep.push(i, i + 1, i + 2); } if (keep.length === p.count || !keep.length) continue; }
+    m.geometry = pick(g, keep); }
+}

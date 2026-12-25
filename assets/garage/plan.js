@@ -1,5 +1,5 @@
 // SANTA'S GARAGE, beat 1 (docs/STORY.md): where everything is and when it happens. x across, y up, z into the room; the gate to the street is in the wall z = 0. AT = where that corner of the world is.
-export const ROOM = { x0: -3.5, x1: 4.9, d: 6.2, h: 4.3, gate: [-2.0, 2.0, 2.9] }, AT = [-.65, 3.45];
+export const ROOM = { x0: -3.5, x1: 4.9, d: 6.2, h: 3.5, top: .95, gate: [-2.0, 2.0, 2.9] }, AT = [-.65, 3.45];
 // the recliner: where its seat is, which way it looks. The clock stands at his right hand
 export const CHAIR = [-1.50, 5.02], FACE = Math.PI - .30, SEAT = .50, CLOCK = [-.50, 5.42, Math.PI + .16], TILT = .52;
 // along the right wall (its own axes: x = z of the room, z = out of the wall): crate of bottles, rail above it, cradle, mug, gutter, ramp
@@ -7,7 +7,7 @@ export const CRATE = [3.28, .92, .40], RAIL = 2.62, CRADLE = [4.52, 1.78, .42], 
 // the desk of the works against the left wall (x of the wall, z), the sleigh on its blocks: x, z, which way, how big
 export const DESK = [-3.5, 2.75], SLEIGH = [3.30, 1.72, -Math.PI / 2 - .10, .75];
 // the crane under the ceiling that feeds him: a bridge on two rails, a trolley on the bridge, scissors on the trolley
-export const CRANE = { y: 3.42, n: 5, l: .46 };
+export const CRANE = { y: 3.22, n: 5, l: .46 };
 export const CUT = { clamp: .9, lift: 1.5, go: 2.2, there: 3.8, seat: 4.3, cap: 4.8, tip: 5.3, full: 6.6, spill: 6.8, dry: 11.0, roll: 7.4, caught: 9.1, dip: 9.5, wet: 9.9, up: 10.4, cross: 10.9, over: 13.4, reach: 14.0, mouth: 14.8, chew: 14.95, door1: 17.0, slap1: 17.9, door2: 18.9, slap2: 19.8, door3: 22.0, punch: 22.14, awake: 22.4, look: 23.2, back: 23.9, end: 25.6 };
 // the camera of the scene: second, eye, what it looks at. From CUT.back on it glides behind him and the thumbs are his
 export const SHOTS = [[0, 3.98, 1.22, 2.86, 4.5, 1.06, 3.28], [1.5, 3.9, 1.22, 2.86, 4.5, 1.1, 3.28], [2.4, 3.4, 1.9, 2.9, 4.48, 1.95, 3.35], [3.8, 3.25, 2.0, 3.8, 4.48, 1.9, 4.5], [5.2, 3.3, 1.8, 4.1, 4.46, 1.58, 4.72], [6.8, 3.25, 1.55, 4.2, 4.44, 1.18, 4.9], [7.4, 3.1, 2.0, 3.6, 4.5, 2.05, 3.9], [9.1, 3.15, 1.95, 4.2, 4.46, 1.7, 4.8], [10.3, 3.25, 1.65, 4.1, 4.42, 1.35, 4.92], [11.0, 3.05, 1.8, 3.8, 4.25, 1.75, 4.92], [12.3, 0.1, 1.8, 2.6, 0.55, 1.7, 5.0], [13.5, -0.72, 1.95, 2.35, -1.38, 1.08, 4.95], [14.6, -0.98, 1.98, 3.05, -1.44, 1.08, 4.95], [16.4, -0.98, 1.92, 3.05, -1.42, 1.08, 4.95], [17.0, -0.5, 1.86, 1.95, -0.98, 1.06, 5.1], [21.6, -0.55, 1.8, 2.15, -1.0, 1.08, 5.1], [22.1, -0.55, 1.8, 2.18, -1.0, 1.08, 5.1], [22.6, -0.8, 1.7, 2.6, -1.15, 1.1, 5.0], [99, -0.8, 1.7, 2.6, -1.15, 1.1, 5.0]];
