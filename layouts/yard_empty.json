@@ -1,7 +1,7 @@
 { "name": "Yard, nobody home", "ground": "empty", "things": [
   ["houses/narrow_night",-10.6,-7,90,100],
   ["yard/field_empty",-6.75,-8.55,90,100],
-  ["yard/swings",-7.85,-10.1,87,100],
+  ["yard/swings_shy",-7.85,-10.1,87,100],
   ["yard/fence_gate",-4.6,-7.09,90,100],
   ["yard/fence",-4.6,-9.49,90,100],
   ["yard/fence_broken",-4.6,-11.89,90,100],
