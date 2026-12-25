@@ -31,6 +31,7 @@ export function drunk(mix, clips) {
 const SETS = { tired: { idles: ['rest'], walk: 'trudge', run: 'tjog', least: .4 }, drunk: { idles: IDLE, walk: 'dwalk', run: 'drun', least: .4 } }, EVENT = { from: 12, to: 20, rate: .55, fade: .9 };
 export const STICK = { at: .30, speed: 1.4 };
 export function plain(mix, clips, GO = GO1) {
+  // D.quiet = true: no big sway while he stands (something close round him: clockin/run.js)
   const act = {}, w = {}, from = {}, jog = clips.find(c => c.name === 'jog'), quick = GO.tired && jog && clips.find(c => c.name === 'trudge') && clips.find(c => c.name === 'rest'); if (quick) { const c = jog.clone(); c.name = 'tjog'; clips.push(c); }
   for (const c of clips) if (/^(di\d|dwalk|drun|rest|trudge|tjog)$/.test(c.name)) { const a = mix.clipAction(c); a.play(); a.setEffectiveWeight(0); a.paused = true; act[c.name] = a; w[c.name] = from[c.name] = 0; }
   const G = { ...GO, ...GO.tired }, big = IDLE.filter(n => act[n]), drunkOk = big.length > 1 && act.dwalk && act.drun, can = drunkOk && (ALL ?? 1) >= .5; let tipsy = ALL !== null || !quick, sober = 0, set = tipsy ? SETS.drunk : SETS.tired, still = 0, swigs = false, due = EVENT.from + Math.random() * (EVENT.to - EVENT.from);
@@ -42,7 +43,7 @@ export function plain(mix, clips, GO = GO1) {
   // a thumb trembling round the middle asks for walking and standing many times a second: he only stands again after .15 s without a wish
   // share = how much of him is on his feet (not jumping, rolling, sliding); speed = what he does, ask = what the thumb wants, both in m/s
   D.play = (share, speed, ask, dt) => { if (!can) return; if (sober > 0 && (sober -= dt) <= 0) tipsy = false; set = tipsy ? SETS.drunk : SETS.tired;
-    const tr = tired(), bounds = (tr ? GO.tired.run : GO.run) ?? [1.7, 2.2], run = cur === 'drun' || cur === 'tjog', want = (off = ask < .15 ? off + dt : 0) > .15 ? null : ask < .15 ? cur : ask > bounds[run ? 0 : 1] ? set.run : set.walk; still = tr && want === null && share > .5 ? still + dt : 0;
+    const tr = tired(), bounds = (tr ? GO.tired.run : GO.run) ?? [1.7, 2.2], run = cur === 'drun' || cur === 'tjog', want = (off = ask < .15 ? off + dt : 0) > .15 ? null : ask < .15 ? cur : ask > bounds[run ? 0 : 1] ? set.run : set.walk; still = tr && want === null && share > .5 && !D.quiet ? still + dt : 0; if (D.quiet && tr && want === null && cur !== 'rest' && !G[cur]) to('rest', EVENT.fade);
     if (want && (G[want] || off < .001)) to(want, FADE.move); else if (want === null && G[cur]) to(pick(), FADE.move);
     else if (tr && want === null) { if (cur === 'rest') { if (still > due) { if (!D.swig || (swigs = !swigs, !swigs)) to(one(big), EVENT.fade); else D.swig(); still = 0; due = EVENT.from + Math.random() * (EVENT.to - EVENT.from); } } else if (act[cur].time > len1(cur) - EVENT.fade * EVENT.rate - .05) { to('rest', EVENT.fade); still = 0; } }
     else if (!G[cur] && (cur === 'rest' || act[cur].time > len1(cur) - FADE.idle - .05)) to(pick(), FADE.idle);
