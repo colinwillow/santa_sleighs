@@ -38,7 +38,7 @@ export const PAUSE = { on: null };
 // without PAUSE.on: nothing waits before the first picture, and once he plays every frame gives at most 6 ms to building
 let begun = 0; const rest = () => PAUSE.on ? PAUSE.on() : !LOOK.play || performance.now() - begun < 6 ? null : new Promise(k => requestAnimationFrame(() => { begun = performance.now(); k(); }));
 class Parts {
-  constructor() { this.list = new Map(); this.solids = []; this.lights = []; this.spots = {}; this.puts = []; }
+  constructor() { this.list = new Map(); this.solids = []; this.lights = []; this.spots = {}; this.puts = []; this.panes = []; }
   // a part that can move: its own origin (the hinge) at `at`, in the axes of `parent`
   part(name, o = {}) { if (this.list.has(name)) return this.list.get(name).B; const B = new Build(); this.list.set(name, { B, name, at: o.at || [0, 0, 0], rot: o.rot || [0, 0, 0], parent: o.parent, mat: o.mat || 'wood', hp: o.hp ?? 0 }); return B; }
   // another asset standing in this one: put('radio', 'home/radio', { at, rot, s: size, parent: part name, opt }). Its actions become 'radio.open', its spots 'radio.seat'.
@@ -51,6 +51,8 @@ class Parts {
   round(x, z, r, y0, y1, part, n, o) { this.solids.push({ x, z, r, y0, y1, part, n, bump: o?.bump, then: o?.then }); }
   // a named place on it: seat, handle, muzzle, slot for a present ...
   spot(name, at, rot = [0, 0, 0], part) { this.spots[name] = { at, rot, part }; }
+  // a window somebody could stand behind: its middle, which way it looks, how wide and high, lit or dark. All of them are found again through near()
+  pane(at, ry, w, h, lit) { this.panes.push({ at, ry, w, h, lit }); }
   // a painted patch of light. step() may dim it: lights[0].k = 0..1
   light(at, reach, color, part) { this.lights.push({ at, reach, color, part, k: 1 }); }
 }
@@ -74,6 +76,7 @@ async function plan(set, id, opt) {
   for (const q of P.puts) {
     await rest(); const K = await plan(q.what, null, q.opt), h = q.parent ? parts[q.parent] : root; K.root.position.set(...q.at); K.root.rotation.set(...q.rot, 'YXZ'); K.root.scale.setScalar(q.s); h.add(K.root); K.root.updateMatrixWorld(true); const m = K.root.matrixWorld, v = new T.Vector3(), yaw = Math.atan2(m.elements[8], m.elements[0]), at = a => v.set(...a).applyMatrix4(m).toArray();
     for (const n in K.P.spots) { const s = K.P.spots[n]; P.spots[q.name + '.' + n] = { at: at(s.at), rot: [s.rot[0], s.rot[1] + yaw, s.rot[2]] }; } for (const l of K.P.lights) { l.at = at(l.at); l.reach *= q.s; P.lights.push(l); }
+    for (const w of K.P.panes) P.panes.push({ ...w, at: at(w.at), ry: w.ry + yaw, w: w.w * q.s, h: w.h * q.s });
     for (const s of K.P.solids) { const round = s.r != null, c = at([round ? s.x : (s.x0 + s.x1) / 2, 0, round ? s.z : (s.z0 + s.z1) / 2]), o = { y0: c[1] + s.y0 * q.s, y1: c[1] + s.y1 * q.s, n: s.n || K.item.id, bump: s.bump && q.name + '.' + s.bump, then: s.then && q.name + '.' + s.then, g: s.g || (s.part && K.parts[s.part]) }; P.solids.push(round ? { ...o, x: c[0], z: c[2], r: s.r * q.s } : { ...o, x: c[0], z: c[2], hx: (s.hx ?? Math.abs(s.x1 - s.x0) / 2) * q.s, hz: (s.hz ?? Math.abs(s.z1 - s.z0) / 2) * q.s, yaw: yaw + (s.yaw || 0) }); }
     if (q.still && !Object.keys(K.kids).length && (!K.set.plates || K.set === set)) { const to = q.parent || P.list.keys().next().value, inv = parts[to].matrixWorld.clone().invert(); for (const p of K.P.list.values()) pour(P.list.get(to).B, p.B, inv.clone().multiply(K.parts[p.name].matrixWorld)); h.remove(K.root); continue; }
     kids[q.name] = K; for (const k in K.acts) { const a = K.acts[k]; acts[q.name + '.' + k] = { ...a, near: a.near && ((e, s) => [e[0], e[2], a.near[2] * s])(at([a.near[0], 0, a.near[1]]), q.s), move: a.move && ((x, _, t) => a.move(x, K.parts, t)), start: a.start && (x => a.start(x, K.parts)) }; }
@@ -85,6 +88,10 @@ async function mesh(D, all) {
   for (const p of D.P.list.values()) { await rest(); const c = p.B.count(); tris += c.solid + c.free + c.cut + c.hull + c.lines * .5; const ms = p.B.meshes(M).filter(m => m.geometry.attributes.position.count); draws += ms.length; all.push(...ms); if (ms.length) D.parts[p.name].add(...ms); }
   for (const k in D.kids) { const c = await mesh(D.kids[k], all); tris += c.tris; draws += c.draws; } return { tris, draws };
 }
+
+// what answers to things that happen in the street, in every street by itself: all that has windows, and the snowmen. near(scene, x, z, r) = those that stand in the scene within r metres
+const known = [], know = A => { if (A.panes.length || /^snow(_|m)/.test(A.item.id) && !/_far$/.test(A.item.id)) known.push(new WeakRef(A)); };
+export function near(scene, x, z, r) { const out = []; for (let i = known.length - 1; i >= 0; i--) { const A = known[i].deref(); if (!A) { known.splice(i, 1); continue; } let o = A.root, on = o.visible; while (on && o.parent) { o = o.parent; on = o.visible; } if (!on || o !== scene) continue; const e = A.root.matrixWorld.elements; if (Math.hypot(e[12] - x, e[14] - z) < r) out.push(A); } return out; }
 
 // makes one: { root, parts, acts, act(name, on), step(dt, t), solids, spots, lights, kids, tris, draws, item }.  make('street', 'bench', opt) or make('street/bench', null, opt)
 export async function make(set, id, opt = {}) {
@@ -100,7 +107,7 @@ async function fresh(set, id, opt) {
   const steps = [], walk = (d, pre) => { if (d.got.step) { const own = {}; for (const k in d.got.acts || {}) own[k] = st[pre + k]; steps.push((dt, t) => d.got.step(dt, t, d.parts, own, d.P.lights)); } for (const k in d.kids) walk(d.kids[k], pre + k + '.'); }; walk(D, '');
   // once: true = a tap plays it once and it is at rest again, ready for the next time (not on and off)
   // acts: { open: { time: .6, move(k, parts, t) } }  k runs 0..1 and back; ease and overshoot belong in move
-  const A = { item, got: D.got, set: D.set, root, parts, acts, state: st, solids: P.solids, spots: P.spots, lights: P.lights, kids, tris: Math.round(tris), draws, moving: false,
+  const A = { item, got: D.got, set: D.set, root, parts, acts, state: st, solids: P.solids, spots: P.spots, panes: P.panes, lights: P.lights, kids, tris: Math.round(tris), draws, moving: false,
     // sounds (assets/sound.js): once; or every frame as long as something goes on
     say: (k, vol, rate) => say(root, k, vol, rate), hum: (k, vol, rate) => hum(root, k, vol, rate),
     act(n = Object.keys(acts)[0], on) { const s = st[n]; if (!s) return; if (on === undefined && acts[n].once) return A.hit(n); s.once = false; s.to = on === undefined ? +!s.to : +on; acts[n].start?.(s.to, parts); },
@@ -110,7 +117,7 @@ async function fresh(set, id, opt) {
     hit(n) { const s = st[n]; if (!s || s.k || s.to) return false; A.act(n, 1); s.once = true; return true; },
     step(dt, t) { A.moving = false; for (const k in st) { const s = st[k]; if (s.k !== s.to) { A.moving = true; const d = dt / (acts[k].time || .6); const was = s.k; s.k = s.to > s.k ? Math.min(s.to, s.k + d) : Math.max(s.to, s.k - d); for (const [at, name, vol, rate, back] of acts[k].says || []) if (name[0] === '~') continue; else if (back < 0 ? was > s.k && (at >= 1 ? was >= 1 : at < was && at >= s.k) : s.k > was && (at <= 0 ? was <= 0 : at > was && at <= s.k)) say(root, name, vol, rate); acts[k].move?.(s.k, parts, t); if (s.once && s.k === 1) { s.once = false; s.k = s.to = 0; acts[k].move?.(0, parts, t); } } } for (const k in st) if (st[k].k > 0) for (const [at, name, vol, rate, end = 1] of acts[k].says || []) if (name[0] === '~' && st[k].k >= at && st[k].k <= end) hum(root, name.slice(1), vol, rate); for (const f of steps) f(dt, t); one?.check(); A.lit?.(); A.stops?.(); } };
   // all parts in 1 to 4 draws, moving or not (pack.js). LOOSE.on = every part by itself, to compare
-  await rest(); D.got.ready?.(A); await rest(); const mine = all.filter(m => m.parent), other = A.draws - all.length; one = LOOSE.on || opt.loose ? null : pack(root, mine); if (one) { const more = all.filter(m => m.parent && m.layers.mask).length + Math.max(0, other); A.pack = one; Object.defineProperty(A, 'draws', { get: () => one.draws + more }); } return A;
+  await rest(); D.got.ready?.(A); await rest(); const mine = all.filter(m => m.parent), other = A.draws - all.length; one = LOOSE.on || opt.loose ? null : pack(root, mine); if (one) { const more = all.filter(m => m.parent && m.layers.mask).length + Math.max(0, other); A.pack = one; Object.defineProperty(A, 'draws', { get: () => one.draws + more }); } know(A); return A;
 }
 
 // its lights take the free places among the six the street can paint; lets go again with the function it returns
