@@ -23,6 +23,6 @@ export function away(S, SL, H) {
     // it coughs, drops a little every time, catches itself, and comes down in the road
     fall += dt; const dx = GO.down[0] - J.pos.x, dz = GO.down[1] - J.pos.z, l = Math.hypot(dx, dz) || 1, far = l > 34; while (n < GO.coughs.length && fall >= GO.coughs[n]) { n++; kick = 1; SL.snd.go('cough', .9, 1.1 - n * .1); SL.snd.go('clang', .35, .8); A.act('lamp', n % 2); for (const s of [1, -1]) nap.puff(s * .75, 1.5, -2.2, 6, 'smoke'); }
     kick = Math.max(0, kick - dt * 1.6); J.pitch += Math.sin(fall * 43) * .012 * kick; J.bank += Math.sin(fall * 37) * .014 * kick; if (n >= GO.coughs.length && Math.random() < dt * 9) nap.puff((Math.random() - .5) * 1.6, 1.4, -2.2, 1, 'smoke');
-    const v = Math.min(GO.most, 3 + l * .55), y = Math.min(J.pos.y, Math.max(.5, l * .28)); J.auto = { x: dx / l * v, z: dz / l * v, y: Math.max(-6.5, (far ? Math.max(9, y) - J.pos.y : y - J.pos.y) * 1.3) - kick * 2.2, yaw: l > 4 ? Math.atan2(dx, dz) : J.yaw };
+    const v = Math.min(GO.most, 3 + l * .55), y = Math.min(J.pos.y, Math.max(.5, l * .28)); J.auto = { x: dx / l * v, z: dz / l * v, y: Math.max(-6.5, (far ? Math.max(9, y) - J.pos.y : y - J.pos.y) * 1.3) - kick * 2.2, yaw: l > 30 ? Math.atan2(dx, dz) : Math.PI };
     if (!C && (J.pos.y < GO.low && l < 34 || fall > 16)) { C = cloud(); SL.snd.go('snow', 1, .7); SL.snd.go('thud', .9, .7); C.full.then(next); } } };
 }
