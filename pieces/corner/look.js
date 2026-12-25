@@ -12,6 +12,8 @@ export const COMMON = `precision highp float; precision highp sampler2DArray;
 uniform sampler2DArray uTiles; uniform sampler2D uPl,uNo; uniform highp sampler2DShadow uSh,uSs; uniform mat4 uShM,uSsM; uniform float uT; uniform float uSelf; uniform vec3 uPx; uniform vec4 uP[6]; uniform vec3 uC[6];
 const vec3 FOG=vec3(.176,.306,.267), LAMP=vec3(${LAMP.x.toFixed(2)},${LAMP.y.toFixed(2)},${LAMP.z.toFixed(2)});
 // dark paint gets more of its own colour back than light paint, what is lit already gets little; a = the paint, c = as it is lit
+// warm light on teal paint turns olive and ochre, never lime green: the colder the paint, the more only its brightness counts
+vec3 warm(vec3 a, vec3 C){ return mix(a*C, dot(a,vec3(.3,.6,.1))*C*vec3(.88,.92,.95), smoothstep(-.02,.10,min(a.g,a.b)-a.r)*smoothstep(.15,.6,C.r-C.b)); }
 vec3 ownPaint(vec3 c,vec3 a,float k){ const vec3 G=vec3(.3,.6,.1); float w=max(dot(a,G),.004); return c+(a*.80+vec3(.022,.029,.026))*(1.-smoothstep(.10,.80,w))*k*uSelf*(1.-.8*min(dot(c,G)/w,1.)); }
 float st(float a,float x){ return clamp((x-a)/max(fwidth(x-a),1e-5)+.5,0.,1.); }
 vec3 paper(vec3 c){ vec2 q=gl_FragCoord.xy/uPx.z; float g=texture(uNo,q/380.).b-.5, m=texture(uNo,q/900.).r-.5; return c*(1.+g*.2+m*.09)+g*.018; }
@@ -40,7 +42,7 @@ void main(){
     float t=nl+(j-.5)*.13; float lit=st(.30,t)*sh*hm; vec3 sd=a*vec3(.44,.545,.54); if(N.y<-.5) sd*=vec3(.74,.70,.66);
     c=mix(sd,a,lit); vec3 H=normalize(L+V); float g=vK.w*.01; c=mix(c,min(a*1.35+vec3(.16,.15,.1),1.),lit*st(1.-.055*g,dot(N,H)+(j-.5)*.012)*st(.01,g));
   }
-  for(int i=0;i<6;i++){ vec3 r=uP[i].xyz-vP; float d=length(r)+(j-.5)*.3; float f=st(.05,dot(N,r/d))*(st(d,uP[i].w)*.5+st(d,uP[i].w*.8)*.5); c=max(c,mix(c,a*uC[i],f)); }
+  for(int i=0;i<6;i++){ vec3 r=uP[i].xyz-vP; float d=length(r)+(j-.5)*.3; float f=st(.05,dot(N,r/d))*(st(d,uP[i].w)*.5+st(d,uP[i].w*.8)*.5); c=max(c,mix(c,warm(a,uC[i]),f)); }
   float fr=1.-max(dot(N,V),0.); c=mix(c,vec3(.29,.80,.73),st((snow?.87:.80)-.10*(j-.5),fr)*st(.02,N.y+.35*N.x*sign(vP.x))*vK.z*.01);
   float fl=e>1.5?st(.12,fract(sin(floor(uT*9.+vCol.r*40.+floor(vP.z*2.2)*3.7)*12.9)*43758.5)):1.;
   if(e>2.2) fl=st(.45,texture(uNo,vec2(uT*.37,uT*.11)).g); c=mix(c,a*(e>1.5?mix(e>2.2?.74:.55,1.,fl):1.),min(e,1.)); c=ownPaint(c,a,(snow?.15:1.)*(1.-min(e,1.))); c=fog(c,vD,min(e,1.)); o=vec4(paper(c),1.);

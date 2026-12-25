@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { make } from '../kit.js';
 // the present, in seconds: lid = it ducks, then the lid goes; up = the weapon is above it; fly = from there into his fists
-export const ORDER = ['gatling', 'bauble', 'snowblower', 'bell', 'crossbow', 'wreath', 'star', 'milk', 'tape'], LOOT = { reach: .95, high: 1.6, fall: 16, up: 4.4, away: 1.5, most: 10, fidget: 2.4 }, OPEN = { lid: .14, up: .62, fly: .34, gone: .5 };
+export const ORDER = ['gatling', 'bauble', 'snowblower', 'grapple', 'bell', 'crossbow', 'wreath', 'star', 'milk', 'tape'], LOOT = { reach: .95, high: 1.6, fall: 16, up: 4.4, away: 1.5, most: 10, fidget: 2.4 }, OPEN = { lid: .14, up: .62, fly: .34, gone: .5 };
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rnd = (a, b) => a + Math.random() * (b - a), c01 = x => Math.max(0, Math.min(1, x)), soft = x => x * x * (3 - 2 * x);
 // light on the ground, and the paper rays behind the weapon as it rises
 const shine = frag => new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: { k: { value: 1 }, t: { value: 0 } }, vertexShader: 'varying vec2 q; void main(){ q=position.xy; vec4 v=modelViewMatrix*vec4(position,1.); v.xyz*=1.-.10/max(length(v.xyz),.4); gl_Position=projectionMatrix*v; }', fragmentShader: 'varying vec2 q; uniform float k,t; void main(){ float d=length(q), a=atan(q.y,q.x); ' + frag + ' }' });
