@@ -13,13 +13,15 @@ import { flask } from './throwables.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rnd = (a = 0, b = 1) => a + Math.random() * (b - a), pick = l => l[Math.random() * l.length | 0], clamp = T.MathUtils.clamp;
 
 // The street as it is drawn, every triangle of it, sorted into squares of half a metre: so a shot stops exactly at the wall you see. ray(o, d, max) gives { t, p, n, snow } or null.
-const CELL = .5, X0 = -17, Z0 = -62, NX = 68, NZ = 150;
+// AREA: the street. Another stretch of ground can be named (arm.js again(area)): { x0, x1, z0, z1 } in metres, a square of 160 m is fine. Whole places drawn as one far picture (userData.town) are left out.
+const CELL = .5, AREA = { x0: -17, x1: 17, z0: -62, z1: 13 };
 // A window of the street is one flat picture of 3 x 2 panes (art/plates.webp): where they lie in it, from the left and from below
 const WIN = [1704, 256, 256, 256], PX = [[.105, .355], [.38, .62], [.648, .893]], PY = [[.147, .492], [.52, .865]];
-export async function world(S, skip = []) {
+export async function world(S, skip = [], area = AREA) {
+  const X0 = area.x0, Z0 = area.z0, NX = Math.min(400, Math.ceil((area.x1 - X0) / CELL)), NZ = Math.min(400, Math.ceil((area.z1 - Z0) / CELL));
   const G2 = new Map(), tower = [], P = [], K = [], v = V(), out = new Set([S.far, ...skip]); S.scene.updateMatrixWorld(true);
   // plain numbers, and a rest now and then (PAUSE in kit.js): this is every triangle of the street, while he plays
-  const L = [], find = o => { if (out.has(o)) return; const g = o.geometry, a = g?.attributes; if (o.isMesh && a.aK && !g.index && !o.isSkinnedMesh && !/t\.a<\.5/.test(o.material.fragmentShader)) L.push([a, o.matrixWorld.elements.slice()]); o.children.forEach(find); }; find(S.scene);
+  const L = [], find = o => { if (out.has(o) || o.userData.town || o.userData.unread) return; const g = o.geometry, a = g?.attributes; if (o.isMesh && a.aK && !g.index && !o.isSkinnedMesh && !o.isInstancedMesh && !/t\.a<\.5/.test(o.material.fragmentShader)) L.push([a, o.matrixWorld.elements.slice()]); o.children.forEach(find); }; find(S.scene);
   const grab = (a, E, from, to) => { const X = a.position.array, k4 = a.aK.array; for (let i = from; i < to; i += 3) {
     const k = k4[i * 4], at = P.length; let y = -9; for (let j = i * 3; j < i * 3 + 9; j += 3) { const p = X[j], q = X[j + 1], r = X[j + 2], h = E[1] * p + E[5] * q + E[9] * r + E[13]; P.push(E[0] * p + E[4] * q + E[8] * r + E[12], h, E[2] * p + E[6] * q + E[10] * r + E[14]); if (h > y) y = h; }
     if (y < -2) { P.length = at; continue; }
