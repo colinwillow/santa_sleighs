@@ -26,7 +26,7 @@ export async function milk(S, r, cam, H) {
   const arm = () => live ? window.ARM : null, fly = () => arm()?.F || F;
   // --- where he is: which hand, whose bottle, may he
   const op = () => window.OPEN && OPEN.bottle !== 'gone' ? OPEN : null, two = () => { const X = arm(); return X && !X.G.gone && !!X.G.K.left; }, armed = () => { const X = arm(); return !!X && !X.G.gone; };
-  const away = () => S.calm || !B.skin.visible || !B.root.visible || window.OPEN && (OPEN.stage === 'title' || OPEN.stage === 'back') || window.IN && (IN.state !== 'out' || IN.play) || window.DELIVER && (DELIVER.busy || DELIVER.laden) || window.PLACE && !PLACE.walking || [...(M.sits || [])].some(x => x.getEffectiveWeight() > .1);
+  const away = () => S.calm || !B.skin.visible || !B.root.visible || window.OPEN && (OPEN.stage === 'title' || OPEN.stage === 'shift' || OPEN.stage === 'back') || window.IN && (IN.state !== 'out' || IN.play) || window.DELIVER && (DELIVER.busy || DELIVER.laden) || window.PLACE && !PLACE.walking || [...(M.sits || [])].some(x => x.getEffectiveWeight() > .1);
   const loose = () => P.rollT > 0 || P.slideT > 0 || P.frollT > 0 || !!P.flip, other = () => { const X = arm(); return !!H.hand?.() || !!X && (X.SE?.on || X.CK?.on || X.HU?.on || X.LN?.busy || X.BG?.busy || X.BG?.state === 'float' || X.swinging); };
   let side = 'Right', have = true, now = null, t = 0, e = 0, u = 0, asked = null, since = 9, gold = 0, isGold = false, aim = null, yaw = null, shown = null, D = own, clip = null, lost = 0;
   const say = (k, x, y) => snd.go(k, x, y);

@@ -3,7 +3,7 @@ export const STARTS = {
   opening: {
     'assets/cars/fly': {'sound.js': 5},
     'assets': {'glass.js': 13, 'kit.js': 21, 'levels.js': 1, 'pack.js': 9, 'see.js': 4, 'try.js': 7, 'voices.js': 8},
-    'assets/home': {'atlas.js': 2, 'doings.js': 9, 'inside.js': 27, 'lib.js': 13, 'light.js': 9, 'limbs.js': 4, 'odds.js': 20, 'opening.js': 27, 'soot.js': 3, 'strips.js': 3, 'tables.js': 6, 'things.js': 19},
+    'assets/home': {'atlas.js': 2, 'doings.js': 9, 'inside.js': 27, 'lib.js': 13, 'light.js': 9, 'limbs.js': 4, 'odds.js': 20, 'opening.js': 30, 'soot.js': 3, 'strips.js': 3, 'tables.js': 6, 'things.js': 19},
     'assets/houses': {'bend.js': 6, 'black.js': 7, 'bulbs.js': 4, 'bungalow.js': 6, 'cinema.js': 18, 'contraption.js': 13, 'flat.js': 16, 'garage.js': 11, 'given.js': 10, 'gulp.js': 8, 'halfbuilt.js': 15, 'hall.js': 11, 'hat.js': 8, 'index.js': 11, 'kids.js': 8, 'kitchenroom.js': 33, 'lights.js': 14, 'loot.js': 15, 'narrow.js': 4, 'parts.js': 70, 'plates_s.webp': 53, 'repairs.js': 29, 'roomlight.js': 9, 'shell.js': 1, 'shop.js': 13, 'snow_eased.js': 1, 'sound.js': 2, 'stairs.js': 9, 'star.js': 7, 'takers.js': 7, 'thief.js': 13, 'tin.js': 17, 'touch.js': 4, 'tower.js': 8, 'towerroom.js': 16, 'toyshop.js': 25, 'trailer.js': 13, 'works.js': 39},
     'assets/monsters': {'shapes.js': 12},
     'assets/sack': {'bend.json': 13, 'body.js': 5, 'cloth.js': 16, 'draw.js': 21, 'fight.js': 7, 'hold.js': 5, 'index.js': 43, 'reach.js': 13, 'swing.json': 36, 'wish.js': 4},
@@ -11,6 +11,18 @@ export const STARTS = {
     'pieces/corner/santa/act': {'act.js': 4},
     'pieces/corner/santa/milk': {'grip.js': 9, 'index.js': 6},
     'pieces/corner/santa/milk/three': {'swig.json': 70},
+  },
+  clockin: {
+    'assets/clockin': {'index.js': 2, 'move.js': 14, 'plan.js': 4, 'room.js': 10, 'run.js': 24, 'things.js': 36},
+    'assets': {'glass.js': 13, 'kit.js': 21, 'levels.js': 1, 'pack.js': 9, 'voices.js': 8},
+    'assets/home': {'atlas.js': 2, 'lib.js': 13, 'limbs.js': 4},
+    'assets/houses': {'hat.js': 8, 'hat.json': 8, 'roomlight.js': 9},
+    'assets/read': {'street.js': 1},
+    'assets/weapons': {'lit.js': 1, 'milk.js': 18},
+    'assets/yard': {'util.js': 19},
+    'pieces/corner/mailman': {'index.js': 14},
+    'pieces/corner/santa/act': {'act.js': 4},
+    'pieces/corner/santa/act/three': {'slap.json': 48, 'tug.json': 121, 'yawn.json': 198},
   },
   inside: {
     'assets/cars/fly': {'sound.js': 5},
