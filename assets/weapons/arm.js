@@ -39,8 +39,8 @@ export const SHOULDER = { side: .46, up: .2, wide: .3 };
 const AIM = { at: .6, wait: .17, slow: .66, stay: .5, up: .52, down: -.5, det: .25, span: 1.1, help: .24, low: .13, far: 20, twist: .8 };
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp;
 export async function arm(S, r, cam, H, q) {
-  let SE = null; const { P, I, C, M, B } = H, ids = Object.keys(GUNS), night = q.has('night'), found = night || q.has('search'), own = new Set(found ? ['hook'] : ids), has = () => ids.filter(k => own.has(k)), snd = ears(), assets = () => [window.TRY?.A, ...(SE ? SE.all.map(e => e.A) : []), ...(window.IN ? [window.IN.house] : []), ...(window.PLACE ? [...window.PLACE.V.values()].map(w => w.A) : [])].filter(A => A?.root?.parent);
-  let first = q.get('arm'); if (first === 'cane' || night) first = 'hook'; if (!GUNS[first]) first = 'gatling'; const got = {}, left = {}; for (const k of ids) left[k] = GUNS[k].mag;
+  let SE = null; const { P, I, C, M, B } = H, ids = Object.keys(GUNS), night = q.has('night'), named = new URLSearchParams(location.search).get('arm'), town = q.has('town'), found = night || q.has('search') || town && !named, own = new Set(found ? ['hook'] : ids), has = () => ids.filter(k => own.has(k)), snd = ears(), assets = () => [window.TRY?.A, ...(SE ? SE.all.map(e => e.A) : []), ...(window.IN ? [window.IN.house] : []), ...(window.PLACE ? [...window.PLACE.V.values()].map(w => w.A) : [])].filter(A => A?.root?.parent);
+  let first = q.get('arm'); if (first === 'cane' || night || town && !named) first = 'hook'; if (!GUNS[first]) first = 'gatling'; const got = {}, left = {}; for (const k of ids) left[k] = GUNS[k].mag;
   const take = async id => got[id] ||= await hold(H, id); let id = first, G = await take(id), GU = GUNS[id], old = null;
   let paint = null; G.A.root.traverse(m => { const u = m.isMesh && m.material.uniforms; if (u?.uPl && m.geometry.attributes.aK && !m.userData.packed && !/t\.a<\.5/.test(m.material.fragmentShader)) paint ||= m.material; });
   B.root.userData.unread = 1;
@@ -60,7 +60,7 @@ export async function arm(S, r, cam, H, q) {
       // backwards: the same steps, played the other way
       wasT = GAITS.map(a => a.time); }; }
   let athome = false, empty = false, held = 1; const last = { at: V(), dir: V() };
-  let wasT = []; const GAITS = B.clips.filter(c => /^(dwalk|drun)$/.test(c.name)).map(c => M.mix.clipAction(c)), play = M.D.play; M.D.play = (...a) => { play?.(...a); if (back && aim > .5) GAITS.forEach((A, i) => { const d = A.getClip().duration, go = A.time - wasT[i]; A.time = (((wasT[i] - (go < 0 ? go + d : go)) % d) + d) % d; }); };
+  let wasT = []; const GAITS = B.clips.filter(c => /^(dwalk|drun|trudge|tjog)$/.test(c.name)).map(c => M.mix.clipAction(c)), play = M.D.play; M.D.play = (...a) => { play?.(...a); if (back && aim > .5) GAITS.forEach((A, i) => { const d = A.getClip().duration, go = A.time - wasT[i]; A.time = (((wasT[i] - (go < 0 ? go + d : go)) % d) + d) % d; }); };
   addEventListener('keydown', e => { if (e.repeat) return; if (e.code === 'KeyF') key = true; if (e.code === 'KeyX') next(); if (e.code === 'KeyR') load(); }); addEventListener('keyup', e => { if (e.code === 'KeyF') key = false; }); addEventListener('blur', () => { key = mouse = false; });
   r.domElement.addEventListener('pointerdown', e => { if (e.button === 2) mouse = true; }); addEventListener('pointerup', e => { if (e.button === 2) mouse = false; });
   // --- he turns to the aim; his legs go on where he walks, at most AIM.twist away from it, or backwards
@@ -132,7 +132,7 @@ export async function arm(S, r, cam, H, q) {
   function hands() { if (id === 'star') G.thrown = throwStar; if (id === 'milk') G.thrown = m => { H.life?.bottle(); hand.setFromMatrixPosition(m); look(0); shoot(hand); }; }
   // the others come in quietly, one after the other
   const later = (async () => { for (const k of ids) { if (got[k] && pics[k]) continue; if (!window.LOCK) await new Promise(f => setTimeout(f, 500)); await shotOf(k); } await starTwin(); })();
-  const LN = await lines(S, H, F, snd), BG = bag(S, H, F, snd), aimer = sight(S.scene), CK = cork(S, H, F, snd, LN), HU = await hurt(S, H, F, snd, () => LN.busy || BG.busy || BG.state === 'float' || CK.on || home() || !!star), LT = found || q.has('loot') ? await loot(S, H, { ready, wear, own }, F, snd) : null; if (q.has('loot')) { S.drop('gift', { x: P.pos.x + .9, z: P.pos.z - 2.6 }); S.drop('cookie', { x: P.pos.x - .7, z: P.pos.z - 2 }); }
+  const LN = await lines(S, H, F, snd), BG = bag(S, H, F, snd), aimer = sight(S.scene), CK = cork(S, H, F, snd, LN), HU = await hurt(S, H, F, snd, () => LN.busy || BG.busy || BG.state === 'float' || CK.on || home() || !!star), LT = found || town || q.has('loot') ? await loot(S, H, { ready, wear, own }, F, snd) : null; if (q.has('loot')) { S.drop('gift', { x: P.pos.x + .9, z: P.pos.z - 2.6 }); S.drop('cookie', { x: P.pos.x - .7, z: P.pos.z - 2 }); }
   function step(dt) { t += dt; const h0 = !!home(); if (h0 !== athome) { athome = h0; face.visible(!h0); } const e0 = h0 || CK.on || HU.on || !!S.sack?.held; if (e0 !== empty) { empty = e0; G.on(!e0); } CK.step(dt); HU.step(dt); const on = fire(), f = free(); idle = on ? 0 : idle + dt; aim = damp(aim, (on || idle < AIM.stay) && f ? 1 : 0, on ? 26 : 9, dt); if (on && aim < .5) aim = .5; const far = look(dt); if (GU.tool === 1 && on) { const c = LN.mean(eye, C.yaw + Math.PI, tip); if (c) { at.copy(c); dir.copy(c).sub(eye).normalize(); } }
     const w = aim > .02 && f && !GU.act ? clamp(turn(yaw - P.yaw), -1.25, 1.25) * aim : 0; G.turn = damp(G.turn, w, 24, dt); G.up = damp(G.up, pitch * aim * .8, 14, dt); if (G.turn !== 0 && Math.abs(G.turn) < 1e-4) G.turn = 0;
     // empty, or left alone half empty: he fills it up by himself
@@ -153,7 +153,7 @@ export async function arm(S, r, cam, H, q) {
   const again = area => reading = (reading || Promise.resolve()).then(async () => { Object.assign(F.W, await world(S, [...assets().map(a => a.root), B.root, ...(S.hunts || []).map(m => m.A.root), ...S.scene.children.filter(o => !o.visible && o !== S.near && o !== S.rear)], area)); LN.again(); });
   // with ?night or ?search he starts with the cane and finds the rest
   const CA = found ? carry(S, H, F, snd, { got, own, wear }) : null;
-  if (found) SE = await search(S, r, H, F, snd, { smash: acts.smash, give: (...x) => S.give(...x), free: () => free() && !doing && !star && !G.busy && !LN.busy && !BG.busy && !CK.on && !HU.on && !home(), list: q.has('town') || q.has('place') ? [] : SPOTS.street });
+  if (found || town) SE = await search(S, r, H, F, snd, { smash: acts.smash, give: (...x) => S.give(...x), free: () => free() && !doing && !star && !G.busy && !LN.busy && !BG.busy && !CK.on && !HU.on && !home(), list: town || q.has('place') ? [] : SPOTS.street, live: town ? () => window.PLACE ? [...window.PLACE.V.values()].map(w => w.A) : [] : null });
   return window.ARM = { SE, CA, get firing() { return fire() || !!doing; }, on, again, step, next, load, later, F, own, ready, wear, LT, LN, BG, CK, HU, get id() { return id; }, get G() { return G; }, left, want: v => { key = v; }, tip: v => { tip = v; }, info: () => ({ yaw, pitch, turn: G.turn, back, aim, live: F.live.length, star: star && [...star.p.toArray(), star.back, star.n], twin: twin?.root.visible, hand: G.g.visible, busy: G.busy, tris: F.W.tris }) };
 }
 const hullOf = root => { let h = null; root.traverse(m => { if (m.isMesh && !m.userData.packed && m.material.side === T.BackSide) h ||= m.material; }); return h; };

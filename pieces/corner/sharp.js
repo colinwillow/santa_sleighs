@@ -1,19 +1,19 @@
 // How sharp the picture is, by itself. Too slow for a second: the WORLD is drawn a step smaller and laid over the screen; Santa, whoever he fights and everything see-through in front of them are drawn on top of it at full sharpness, against the world's depth. Fast again for a while: a step back up.
-// At the top step nothing of this happens: one picture straight to the screen, as ever. ?sharp=1.5 holds one step, ?sharp=0 = always the top one.
-// Who stays sharp: anything with root.userData.sharp set (the monsters, the sack), nearer than SHARP.near metres; 2 = at any distance (Santa). Nothing else to do for new things.
+// At the top step nothing of this happens: one picture straight to the screen, as ever. ?sharp=1.5 holds one step, ?sharp=0 = always the top one; ?sharp=all or 1.5all = as on a phone that cannot do the trick, everything together.
+// Who stays sharp: root.userData.sharp = 1 (people, monsters, the sack, the parked sleigh): the nearest SHARP.many of those that are in view and nearer than SHARP.near metres. 2 = always (Santa, the sleigh while he sits in it). Nothing else to do for new things.
 import * as T from 'three';
 import { U } from './look.js';
 export const SHARP = {
-  steps: [2, 1.75, 1.5, 1.25, 1], near: 9,
+  steps: [2, 1.75, 1.5, 1.25, 1], near: 9, many: 3,
   // slow = longer than this per frame on average (ms), fine = shorter than this; look = seconds measured each time; wait = seconds it must run fine before a step up is tried, doubled each time that was too early, halved when it held
   slow: 19.6, fine: 17.6, look: 1, wait: 6, most: 180,
   // the smallest picture has to bring this much (share of the frame time). If not, it is not the pixels (a phone that saves power shows 30 a second whatever one does): back to where it was, and quiet for this many seconds, twice as long each time
   gain: .1, quiet: 60,
   // laying it over: how much of the crispness lost is given back; how far the thinnest ink line and the paper's grain shrink with the picture (1 = all the way, 0 = not at all, then lines get fat)
   crisp: .3, ink: .6 }; window.SHC = SHARP;
-const KEY = 'santa.sharp', FIX = new URLSearchParams(location.search).get('sharp');
+const KEY = 'santa.sharp', ASK = new URLSearchParams(location.search).get('sharp'), ALL = /all/.test(ASK || ''), FIX = ASK === null || ASK === 'all' ? null : parseFloat(ASK);
 export function sharp(r, q) {
-  const PX = U.uPx.value, full = new T.Vector3(), low = new T.Vector3(), size = new T.Vector2(1, 1); let d = 1, L = [1], i = 0, rt = null, good = null;
+  const PX = U.uPx.value, full = new T.Vector3(), low = new T.Vector3(), size = new T.Vector2(1, 1); let d = 1, L = [1], i = 0, rt = null, good = ALL ? false : null;
   const quad = new T.Scene(), eye = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), lay = new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: { tC: { value: null }, tZ: { value: null }, uE: { value: new T.Vector3() } }, depthFunc: T.AlwaysDepth, vertexShader: 'out vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }',
     fragmentShader: 'precision highp float; uniform sampler2D tC; uniform highp sampler2D tZ; uniform vec3 uE; in vec2 u; out vec4 o; void main(){ vec3 c=texture(tC,u).rgb, n=texture(tC,u+vec2(0.,uE.y)).rgb, s=texture(tC,u-vec2(0.,uE.y)).rgb, e=texture(tC,u+vec2(uE.x,0.)).rgb, w=texture(tC,u-vec2(uE.x,0.)).rgb; o=vec4(clamp(c+(c*4.-n-s-e-w)*uE.z,min(c,min(min(n,s),min(e,w))),max(c,max(max(n,s),max(e,w)))),1.); gl_FragDepth=texture(tZ,u).r; }' }), sheet = new T.Mesh(new T.PlaneGeometry(2, 2), lay); sheet.frustumCulled = false; quad.add(sheet);
   const target = (w, h) => { const z = new T.DepthTexture(w, h, T.UnsignedInt248Type); z.format = T.DepthStencilFormat; z.minFilter = z.magFilter = T.NearestFilter; return new T.WebGLRenderTarget(w, h, { samples: 4, stencilBuffer: true, depthTexture: z, generateMipmaps: false }); }, drop = t => { t.depthTexture.dispose(); t.dispose(); };
@@ -21,10 +21,14 @@ export function sharp(r, q) {
   function able() { if (good !== null) return good; const a = target(8, 8), b = new T.WebGLRenderTarget(8, 8, { depthBuffer: false }), s = new T.Scene(), mk = (f, u = {}, x = {}) => new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: u, vertexShader: 'void main(){ gl_Position=vec4(position.xy,-.5,1.); }', fragmentShader: 'precision highp float; out vec4 o; ' + f, ...x }), m = new T.Mesh(sheet.geometry, mk('void main(){ o=vec4(1.); }')), p = new Uint8Array(4), was = r.getRenderTarget(); m.frustumCulled = false; s.add(m);
     try { r.setRenderTarget(a); r.clear(); r.render(s, eye); const one = m.material; m.material = mk('uniform highp sampler2D z; void main(){ o=vec4(texture(z,vec2(.5)).r); }', { z: { value: a.depthTexture } }, { depthTest: false }); r.setRenderTarget(b); r.clear(); r.render(s, eye); { const gl = r.getContext(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); } r.readRenderTargetPixels(b, 4, 4, 1, 1, p); good = Math.abs(p[0] - 64) < 4; one.dispose(); m.material.dispose(); } catch (e) { good = false; } r.setRenderTarget(was); drop(a); b.dispose(); return good; }
   // --- drawing
-  const list = [], keep = [], hero = [], v = new T.Vector3(); const TOP = 1 << 20;
-  // everything that is drawn on top gets a mark for the length of one frame. Blots on the ground stay with the world: they lie too close to it to be tested against a smaller picture's depth
-  function mark(scene, cam) { list.length = keep.length = hero.length = 0; const loose = [];
-    const walk = (o, s) => { if (!o.visible) return; if (!s && o.userData.sharp) { s = o.userData.sharp > 1 || v.setFromMatrixPosition(o.matrixWorld).distanceTo(cam.position) < SHARP.near; if (s) hero.push(o); } const m = o.material; if (m && o.layers.mask) { if (s || o.isPoints) list.push(o); else if (m.transparent && !m.polygonOffset && !m.stencilWrite) loose.push(o); } for (const c of o.children) walk(c, s); }; walk(scene, false);
+  const list = [], keep = [], hero = [], some = [], v = new T.Vector3(), look = new T.Vector3(); const TOP = 1 << 20;
+  // everything that is drawn on top gets a mark for the length of one frame. Blots and shadows on the ground stay with the world: they lie too close to it to be tested against a smaller picture's depth
+  const flat = m => m.transparent && (m.polygonOffset || m.blending === T.CustomBlending && m.blendSrc === T.ZeroFactor);
+  function mark(scene, cam) { list.length = keep.length = hero.length = some.length = 0; const loose = []; cam.getWorldDirection(look);
+    // s: 0 the world, 1 sharp, -1 asked for it but was not among the nearest
+    const walk = (o, s) => { if (!o.visible) return; const k = s ? 0 : o.userData.sharp; if (k > 1) { hero.push(o); s = 1; } else if (k) { v.setFromMatrixPosition(o.matrixWorld).sub(cam.position); const n = v.length(); if (n < SHARP.near && v.dot(look) > -1.5) { some.push([n, o]); return; } }
+      const m = o.material; if (m && o.layers.mask) { if (o.isPoints || s > 0 && !flat(m)) list.push(o); else if (m.transparent && !flat(m) && !m.stencilWrite) loose.push(o); } for (const c of o.children) walk(c, s); }; walk(scene, 0);
+      some.sort((a, b) => a[0] - b[0]).forEach(([, o], n) => { if (n < SHARP.many) hero.push(o); walk(o, n < SHARP.many ? 1 : -1); });
       for (const o of loose) { v.setFromMatrixPosition(o.matrixWorld); const n = v.distanceTo(cam.position); for (const h of hero) { const e = h.matrixWorld.elements; if (Math.hypot(e[12] - v.x, e[13] - v.y, e[14] - v.z) < 3 || n < 1.5) { list.push(o); break; } } } for (const o of list) { keep.push(o.layers.mask); o.layers.mask = TOP; } }
   function draw(scene, cam) { const k = L[i]; r.info.reset(); if (k >= d || !able()) { r.render(scene, cam); return; }
     const w = Math.max(1, Math.round(size.x * k)), h = Math.max(1, Math.round(size.y * k)); if (!rt || rt.width !== w || rt.height !== h) { if (rt) drop(rt); rt = target(w, h); lay.uniforms.tC.value = rt.texture; lay.uniforms.tZ.value = rt.depthTexture; lay.uniforms.uE.value.set(1 / w, 1 / h, SHARP.crisp); }
@@ -51,5 +55,5 @@ export function sharp(r, q) {
     // for a look at the phone: step and size of the world's picture, frames a second now / slowest second of the last ten / longest frame of the last ten seconds, triangles and draws of a frame, how often it changed; below, the last changes
     panel(still) { const b = document.createElement('div'), s = []; b.style.cssText = 'position:fixed;z-index:6;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));font:600 13px/1.35 ui-monospace,monospace;color:#f1ead2;background:#15180fb8;padding:6px 9px;border-radius:6px;pointer-events:none;white-space:pre;text-align:right'; document.body.append(b); let c = 0, m = 0, t0 = performance.now(), l = t0;
       (function f(now) { requestAnimationFrame(f); c++; m = Math.max(m, now - l); l = now; if (now - t0 < 1000) return; if (!still?.()) { s.push([Math.round(c * 1000 / (now - t0)), Math.round(m)]); if (s.length > 10) s.shift(); } c = m = 0; t0 = now; if (!s.length) return; const R = r.info.render, k = L[i];
-        b.textContent = `sharp ${k} of ${+d.toFixed(2)}${able() ? '' : ' (all)'}  ${Math.round(size.x * k)}x${Math.round(size.y * k)}\n${s.at(-1)[0]} fps  slowest ${Math.min(...s.map(x => x[0]))}  longest ${Math.max(...s.map(x => x[1]))} ms\n${Math.round(R.triangles / 1000)}k triangles  ${R.calls} draws\n${log.length} changes` + log.slice(-3).map(x => `\n${x[0]} s  ${x[1]}  ${x[2]}`).join(''); })(l); } }; return window.SHARP = A;
+        b.textContent = `sharp ${k} of ${+d.toFixed(2)}${able() ? '' : ' (all)'}  ${Math.round(size.x * k)}x${Math.round(size.y * k)}\n${s.at(-1)[0]} fps  slowest ${Math.min(...s.map(x => x[0]))}  longest ${Math.max(...s.map(x => x[1]))} ms\n${Math.round(R.triangles / 1000)}k triangles  ${R.calls} draws\n${window.SCREEN?.on ? 'screen +' + SCREEN.gap : 'screen'} ${innerWidth}x${innerHeight} of ${screen.width}x${screen.height}\n${log.length} changes` + log.slice(-3).map(x => `\n${x[0]} s  ${x[1]}  ${x[2]}`).join(''); })(l); } }; return window.SHARP = A;
 }
