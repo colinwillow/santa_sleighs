@@ -1,6 +1,6 @@
 { "name": "Yard, lost competition", "ground": "empty", "things": [
   ["houses/bungalow",-10.6,-7,90,100],
-  ["yard/inflatable_flat",-4.85,-5.25,116,100],
+  ["yard/inflatable_vain",-4.85,-5.25,116,100],
   ["yard/ladder_bungalow",-5.75,-9.55,93,100],
   ["yard/string_tired_bungalow",-6,-10.6,90,100],
   ["yard/string_tired_bungalow2",-5.8,-9.1,90,100],
