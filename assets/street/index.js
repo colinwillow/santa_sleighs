@@ -13,7 +13,7 @@ export default {
   title: 'Street', plates: 'plates.webp', sounds,
   items: [
     dumpster, like(dumpster, 'dumpster_shut', 'Dumpster, shut', { shut: 1, tidy: 1 }), like(dumpster, 'dumpster_green', 'Dumpster, green', { c: 0x6f9a86 }), like(dumpster, 'dumpster_far', 'Dumpster, for far away', { far: 1 }),
-    bin, like(bin, 'bin_open', 'Bin without belt', { chain: false, bent: 2 }), like(bin, 'bin_tipped', 'Bin, tipped over', { tipped: 1 }), like(bin, 'bin_far', 'Bin, for far away', { far: 1 }),
+    bin, like(bin, 'bin_open', 'Bin without belt', { chain: false, bent: 2 }), like(bin, 'bin_tipped', 'Bin, tipped over', { tipped: 1 }), like(bin, 'bin_far', 'Bin, for far away', { far: 1 }), like(bin, 'bin_light', 'Bin, light, still rocks', { lite: 1 }),
     booth, like(booth, 'booth_dead', 'Phone booth, dark', { dead: 1, open: 1 }), like(booth, 'booth_far', 'Phone booth, for far away', { far: 1 }),
     hydrant, like(hydrant, 'hydrant_bare', 'Hydrant, bare', { hat: false }), like(hydrant, 'hydrant_far', 'Hydrant, for far away', { far: 1 }),
     mailbox, like(mailbox, 'mailbox_far', 'Mailbox, for far away', { far: 1 }), newsbox, like(newsbox, 'newsbox_far', 'Newspaper box, for far away', { far: 1 }), meter, like(meter, 'meter_far', 'Parking meter, for far away', { far: 1 }), like(meter, 'meter_two', 'Parking meter, double', { two: 1, lean: -.09, bend: .05 }),

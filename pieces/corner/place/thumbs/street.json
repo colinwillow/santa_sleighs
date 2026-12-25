@@ -5,6 +5,7 @@
  ["bin","Bin",3879,3],
  ["bin_open","Bin without belt",3087,3],
  ["bin_tipped","Bin, tipped over",3286,3],
+ ["bin_light","Bin, light, still rocks",1025,3],
  ["booth","Phone booth",3530,4],
  ["booth_dead","Phone booth, dark",3488,4],
  ["hydrant","Hydrant",5417,4],
