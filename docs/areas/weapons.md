@@ -46,3 +46,14 @@ Everything is on main. Checked in a headless browser only, never on a phone, and
 - A hand that a clip moves and that holds something: `straight(B, side)` from hold.js (his ball and bottle, milk.js). Empty hands: the clips (santa).
 - Blows with a gun (santa/fight.js): `FIGHT.gun` true = no shot, `G.swung`: his arms belong to the clip, the gun stays in his right fist. `ARM.G.front`, `ARM.G.butt` (Vector3 in the space of `weapon_root_right`), `ARM.G.heavy`.
 - Sheet: `images/feedback/push/assets/built/wrists.jpg`.
+
+## Hand guns (Colin, Dec 25: "big fat pistols and double pistols")
+- One in the right fist. **Taking another one puts it into the left hand**, same kind or mixed (Cyanide's DUAL BY PICKUP). There is no pickup for a pair. A third of another kind changes places with the one that differs. A pair counts as ONE weapon of the two he carries; the button brings both out, any other weapon puts both away.
+- `fist: 1` in `GUNS`; a row in HOLD with `fist`, `at`, `throw` (what the shot does to the arm) and `wall`; a row in JOINT. The left one is the same row in a mirror: `hold(H, id, { hand: 'Left' })`. State: `ARM.pair` = { r, l }, `ARM.off` = the left one while it is out.
+- Not shooting: no pose at all, his arms swing with the walk, the guns go with the fists. Shooting: arms straight out at the sight. Each hand has its own rhythm, damage, sound and kick; with two each hand is a quarter slower, so both together do 1.6 times as much as one, and never at the same moment.
+- They never run empty. A throw: the left gun hangs at his belt meanwhile.
+- Blows: `G.front`, `G.butt` for the right (space of `weapon_root_right`) and `ARM.off.G.front / butt` for the left (space of `weapon_root_left`).
+- `cannon`, the alarm clock cannon: one walnut a second, power 1.8, throws whoever it hits. Sheet: `images/feedback/push/assets/built/cannon.jpg`.
+- `stitch`, the sewing machine: nine coat buttons a second while held, power .6 (counted like the Gatling, in seconds of steady fire: `stream`). Wheel, needle and reel move with every shot. Sheet: `stitch.jpg`.
+- Measured on one gnome 3 m away, seconds: Gatling .8, cannon 2.1, two cannons 1.4, sewing machine 1.7, two .9, mixed 1.35.
+- Found so far: in the row of `?lot=1` (two of each) and in the backpack of god mode. Not in presents yet.
