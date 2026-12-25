@@ -6,10 +6,12 @@ import { tapeGun } from './tape.js'; import { crossbow } from './crossbow.js';
 import { toaster, slice } from './toaster.js';
 import { worn } from './worn.js';
 import { lit } from './lit.js';
+import { ornament } from './ornament.js';
 export default {
   title: 'Weapons', plates: 'plates.webp',
   items: [
     { id: 'gatling', name: 'Candy cane gatling', tags: ['weapon', 'gun', 'two hands'], size: [.65, .95, 1.55], build: worn(gatling, { chips: 8, top: .6 }) },
+    { id: 'ornament', name: 'Christmas ball with a pin', tags: ['weapon', 'thrown'], size: [.33, .36, .27], build: worn(ornament, { soot: 0, chips: 0, dirt: .05 }) },
     { id: 'milk', name: 'Milk bottle grenade', tags: ['weapon', 'thrown'], size: [.25, .47, .2], build: worn(P => milk(P)) },
     { id: 'milk_sour', name: 'Milk bottle, gone off', tags: ['weapon', 'thrown'], size: [.25, .47, .2], build: worn(P => milk(P, { sour: 1 })) },
     { id: 'bauble', name: 'Bauble launcher', tags: ['weapon', 'gun', 'two hands'], size: [.6, 1.06, 1.25], build: worn(P => launcher(P), { top: .5 }) },
