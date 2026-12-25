@@ -1,4 +1,4 @@
-# THE STORY, second version (Dec 25). Colin's outline, filled in by the producer. NOT approved yet: build nothing from it before he says so
+# THE STORY, second version (Dec 25), plus picks from ChatGPT at the end. Colin likes most of it and is still brainstorming: build nothing before he says so
 (p) = producer's proposal, not Colin's. The first version (a machine that wants the bag, people wound up with keys) is in git, c97de616; Colin was not sold on it.
 
 ## What Colin said
@@ -50,3 +50,34 @@ The neighbors. At first dirty looks and slammed doors. House by house: evil toys
 3. Never the same kind twice in a row.
 4. Scenes under 30 seconds, in the real place, skippable.
 5. Later parts get their beats when the ones before are fun.
+
+---
+# PICKS FROM CHATGPT'S VERSION (Dec 25; chosen by the producer, still brainstorming, nothing approved for building)
+Colin liked "pretty much everything" in the second version above and pasted ChatGPT's answer (written before it had seen that version) for picking through. More is coming.
+
+## Take
+1. **The coaster.** An elf's note: "SHUT DOWN THE WORKS. BY HAND. BOTH SWITCHES." He puts his milk on it. He passes out, the glass tips off the note into the machine. Replaces the NICE/NAUGHTY lever: one gag instead of two.
+2. **Both switches.** In the factory he pulls one, it goes quiet, he walks off, stops, comes back, pulls the other.
+3. **The coat over the red warning light** before he sits down.
+4. **Christmas things waking up is normal here**, like mice. He has dealt with a few before. This many is new. Mailman: "Is that snowman supposed to be moving?" Santa: "How fast?" No further explanation needed.
+5. **The present shakes back.** He shakes it, it shakes him. A clumsy, pathetic first fight outside the diner; everybody watches through the window; thumbs up, sweep it into the bag, drive off.
+6. **The tag with today's date.** That is how he finds out the factory is still running.
+7. **"The counter rolled over." "...Once?"** Replaces the number 11,482. Then the lights go out over town, eyes in the dark, TITLE. The title belongs here, at the end of the factory, when the game opens up.
+8. **The mailman kept copies of all the letters.** This is how one finds out who should have got what.
+9. **Wrong presents as running gags** (a bowling ball for a three-year-old, a belt sander, ballet slippers for the old man).
+10. **An elf's head out of the bag**, complaining about what else is in there.
+11. **The old man is a retired mechanic** and ends up improving the plow, still hating him.
+12. **The last mission is the first one again:** same roofs, same chimneys, this time awake and with the right presents. "Christmas was yesterday." "Yeah. Sorry I'm late."
+13. **He is tired, not mean**, and slowly starts to care again.
+14. Names to try: Mabel (waitress), Eddie (mailman), Walter (old man).
+
+## Leave out for now
+- Twelve chapters with twelve bosses and a semi-open world: far too big. Six parts, alley-sized places.
+- Reindeer, mall, school, canal, cinema, living factory: later, if ever.
+- Point bonuses, loadout and upgrade systems: decide when the first beats are fun.
+
+## Pip, the first toy (ChatGPT's idea, changed by the producer; OPEN, Colin decides)
+Pip: the first toy Santa ever carved, forgotten in the storeroom, a key in his back, NO. 1 on his foot.
+- **ChatGPT:** he is the villain who wants a perfect Christmas that never ends.
+- **Producer:** he is on our side and nobody knows it. Somebody small is seen running from houses at night, and there the RIGHT present lies under the tree. Santa thinks this is the one behind it all and hunts him through the game. He is the present in Santa's room, too, that stands a little nearer every time. When he finally catches him: Pip has been cleaning up behind him, reading the letters Santa did not read. Reason: a forgotten toy as villain has been done often; a helper taken for the villain fits a story about blaming somebody else.
+- Either way the last picture stays: Santa at the workbench with reading glasses, mending Pip, the first letter open.
