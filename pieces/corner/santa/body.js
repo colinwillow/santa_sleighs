@@ -16,7 +16,7 @@ export const WHO = { santa: { file: './santa2.glb', map: './santa2.webp', hat: [
   waitress: { file: '../people/waitress.glb', map: '../people/waitress.webp', hat: [], ink: .013 },
   elf: { file: '../people/elf.glb', map: '../people/elf.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .012, skull: .14 },
   // the elf with Santa's own moves, to play him: ?santa=elf. Short legs, short fast steps; sober; look: how high the camera looks at him
-  play: { file: '../people/elf_moves.glb', map: '../people/elf.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .012, skull: .14, gait: { walk: .52, jog: 1.45, legs_f: 1.4 }, under: { walk: .672, jog: .447 }, long: 1, sit: '', own: 'elf/', grip: [0, .075, -.045], letter: [-.06, .19, -.05], look: .85 },
+  play: { file: '../people/elf_moves.glb', map: '../people/elf.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .012, skull: .14, gait: { walk: .52, jog: 1.45, legs_f: 1.4 }, under: { walk: .672, jog: .447 }, long: 1, sit: '', own: 'elf/', grip: [0, .075, -.045], letter: [-.06, .19, -.05], look: .85, elf: 1 },
   oldman: { file: '../people/oldman.glb', map: '../people/oldman.webp', hat: [], ink: .015 },
   old: { file: './santa.glb', arms: './santa_arms.glb', map: './santa.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .016, beard: [.54, .22], sit: 'old/' } };
 // ?santa=2, 3, old or elf
