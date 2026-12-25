@@ -100,7 +100,7 @@ const GLOVE = {
   rocket: { v: 1.14, power: [4, 9], turn: .38, up: 1 }, tail: { spinL: 'gHook', spinR: 'gHook', butt: 'gUpper' }, flip: { v: .25, up: .22, most: .9, back: .33, seek: 6 }, slam: 1.35, still: .03 };
 export async function fight(S, H) {
   const { P, I, C, M, B } = H, A = {}, at = V(), d = V(), want = new Set(['spin_', ...Object.values(BLOWS).map(b => b.act + (b.other ? '_' : '')), ...Object.values(ARC).map(b => b.act)]); await Promise.all([...want, 'w_fist', 'w_cane', 'w_gun', 'b_big', 'b_double', 'b_rocket', 'b_wound', 'b_guard', 'hang', 'crouch', 'rise', 'wound', 'slam', 'slamC', 'fly', 'butt', 'hurt_f', 'hurt_b', 'hurt_l', 'hurt_r', 'hurt_gut'].map(async k => { A[k] = await act(M, k.replace(/_$/, ''), k.endsWith('_')); }));
-  let now = null, link = 0, since = 9, asked = 0, more = 0, wind = null, windK = 0, low = null, rise = null, slam = null, go = null, airN = 0, chute = null, kept = false, sore = null, bitten = S.bite, stop = 0, sinceStop = 9, spent = 0, shake = 0, dt0 = 0; const slid = new Set(), pushed = V(); let sliding = false;
+  let now = null, link = 0, since = 9, asked = 0, more = 0, wind = null, windK = 0, low = null, rise = null, slam = null, go = null, airN = 0, aired = 0, chute = null, kept = false, sore = null, bitten = S.bite, stop = 0, sinceStop = 9, spent = 0, shake = 0, dt0 = 0; const slid = new Set(), pushed = V(); let sliding = false;
   // the spear of ice is swung like the cane
   const LONG = { hook: 'hook', icicle: 'hook', bell: 'bell' };
   const hands = () => { const X = window.ARM; if (!X || X.put || X.G?.gone) return 'fist'; const w = LONG[X.id] || X.id, mine = !!STRING[w]; if (X.blows === mine) X.blows = !mine; return mine ? w : X.gun ? 'gun' : X.id === 'star' || X.id === 'milk' ? null : 'fist'; }, things = () => window.ARM?.F || window.MILK?.F;
@@ -170,6 +170,8 @@ export async function fight(S, H) {
     // --- in the air: down = the slam
     if (slam) { if (upEnd) asked = MEL.queue; if (!slam.down && P.grounded) impact(); if (slam.down && (slam.after > SLAM.after || (slam.after > SLAM.free && (asked > 0 || I.jump || I.roll || I.slide || push().length() > .3)))) fell(); if (slam) { I.jump = I.slide = false; I.roll = null; I.x = I.y = 0; P.slow = 1; return; } }
     // held: the sack over his head. While it isn't clear yet whether it is a swipe he hangs for a moment. What was held in the air counts for nothing on the ground
+    // a thumb that came down in the air and rests in the middle counts as well (Colin does it that way); one that was there before he jumped is the sprint
+    aired = P.grounded ? 0 : aired + dt; if (!P.grounded && !down && I.rest && I.rest < aired) down = I.rest;
     if (chute && (!down || P.grounded || I.slide)) shut();
     if (!P.grounded && down && !low && !go) { kept = true; if (!chute && S.sack?.can && aloft()) { if (down <= CHARGE.wait) P.vel.y = Math.max(P.vel.y, CHUTE.wait); else if (P.vel.y < CHUTE.from) { if (now) over(); if (wind) drop(); if (rise) { rise.a.whole = false; rise.a.stop(); cut(rise); rise = null; } if (S.sack.chute(true)) { chute = { a: A.hang, vy: P.vel.y }; A.hang.whole = true; A.hang.go(); asked = more = 0; } } } }
     if (chute) { I.jump = I.slide = false; I.roll = null; P.slow = 1; return; }

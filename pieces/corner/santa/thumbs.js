@@ -5,6 +5,7 @@
 //   I.down  seconds it has been held down, 0 = not (a hold in the same way)       I.downEnd  for one frame, only after a hold; a swipe down sets I.slide
 // Read them after I.read(dt) in the same frame. A touch the phone takes away: I.up falls to 0 without I.upEnd.
 // Mouse: drag turns. Keys: WASD, Space, Shift, C = slide, F = up, V = down, J / L = turn. Controller: pad.js. Everything ends in `I`, read once a frame.
+//   I.rest seconds since this thumb went down, while it rests in the middle, else 0 (in the air: the sack, fight.js)
 //   I.sprint true while the right thumb has rested in the middle from the start (REST.dead, REST.wait); once it is, a push to the side only turns the camera. Up or down past HOLD.at ends it
 // Shift: short = dodge, held = sprint.
 import { pad } from './pad.js';
@@ -35,7 +36,7 @@ export function thumbs(el) {
     // up and down: held once it is out past HOLD.at for HOLD.wait, and then until the thumb lifts
     const u = -R.y, on = (p, v) => p > HOLD.wait || v > HOLD.at - (p ? HOLD.back : 0); // a swipe that comes back by itself has struck as well: nobody has to lift for it
     if (R.id !== null) { if (R.up > 0 && R.up < HOLD.wait && u < HOLD.at - HOLD.back && u > -HOLD.at) { upQ = R.up; R.gone = true; R.pend = null; R.hist = [{ x: R.x, y: R.y, t: performance.now() }]; } else if (R.up) R.gone = false; R.up = !R.down && on(R.up, u) ? R.up + dt : 0; R.down = !R.up && on(R.down, R.down ? -u : -u > Math.abs(R.x) ? -u : 0) ? R.down + dt : 0; }
-    if (R.id !== null) { if (R.up || R.down || Math.abs(R.y) > HOLD.at) R.rest = false; else if (R.far < REST.dead && !R.pend && R.age > REST.wait) R.rest = true; } I.sprint = (R.id !== null && R.rest) || (!!(key.ShiftLeft || key.ShiftRight) && performance.now() - shift > REST.wait * 1000);
+    if (R.id !== null) { if (R.up || R.down || Math.abs(R.y) > HOLD.at) R.rest = false; else if (R.far < REST.dead && !R.pend && R.age > REST.wait) R.rest = true; } I.rest = R.id !== null && R.rest ? R.age : 0; I.sprint = (R.id !== null && R.rest) || (!!(key.ShiftLeft || key.ShiftRight) && performance.now() - shift > REST.wait * 1000);
     for (const [k, q] of [['KeyF', 'up'], ['KeyV', 'down']]) { if (key[k]) kh[q] += dt; else if (kh[q]) { if (q === 'up') upQ = kh.up; else if (kh.down > HOLD.wait) downQ = kh.down; kh[q] = 0; } }
     I.up = R.up || kh.up; I.down = I.up ? 0 : R.down || kh.down; I.upEnd = upQ; I.downEnd = downQ; upQ = downQ = 0; };
   // the thumbs themselves: right for the sleigh (assets/cars/fly), both for assets/sticks.js
