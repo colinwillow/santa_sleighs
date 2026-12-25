@@ -13,6 +13,6 @@
   ["places/road_straight", 25.5, -61, 0, 100],
   ["places/lot_garage", 25.5, -54.5, 0, 100],
   ["places/lot_graves", 25.5, -67.5, 180, 100],
-  ["houses/toyshop", -0.5, -55.5, 0, 100],
+  ["houses/toyshop_whole", -0.5, -55.5, 0, 100, -0.27],
   ["cars/plough", 25.2, -70.5, 172, 100]
 ] }
