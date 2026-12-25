@@ -20,6 +20,8 @@ const K = { len: 4.1, fps: 30, keys: [
   head: [[0, 0], [.5, .22], [.8, .20], [1.3, .16], [2.0, .16], [2.4, .20], [3.0, .20], [3.5, .05], [4.1, 0]] };
 // WHO=3: the round one: everything further out from his belly, the pocket behind the bottles
 if (process.env.WHO === '3') { const W = [, [-.16, .98, .46], [-.16, .99, .45], [-.20, 1.16, .50], [-.20, 1.17, .50], [-.18, 1.16, .49], [-.18, 1.16, .49], [-.42, 1.02, .30], [-.50, .90, .0], [-.50, .88, -.01]]; W.forEach((w, i) => { if (w) K.keys[i].wrist = w; }); K.three = [-.052, .139, .004]; }
+// WHO=elf: short arms, the letter just before his nose
+if (process.env.WHO === 'elf') { const W = [, [-.12, .60, .27], [-.12, .61, .26], [-.13, .66, .27], [-.13, .67, .27], [-.12, .66, .27], [-.12, .66, .27], [-.27, .58, .20], [-.34, .47, .0], [-.34, .46, -.01]]; W.forEach((w, i) => { if (w) K.keys[i].wrist = w; }); K.three = [-.052, .139, .004]; }
 const out = await p.evaluate(async K => {
   const T = await import('three'), B = CORNER.H.B, V = a => new T.Vector3(...a), Q = () => new T.Quaternion(), bone = n => B.bones['mixamorig_' + n], wq = o => o.getWorldQuaternion(Q()), wp = o => o.getWorldPosition(new T.Vector3()), sm = x => x * x * (3 - 2 * x);
   B.root.position.set(0, 0, 0); B.root.rotation.set(0, 0, 0); B.model.position.set(0, 0, 0); B.model.rotation.set(0, 0, 0); const mix = new T.AnimationMixer(B.model), a = mix.clipAction(B.clips.find(c => c.name === 'calm').clone()); a.play(); a.time = 0; mix.update(0); B.root.updateMatrixWorld(true);
@@ -42,4 +44,4 @@ const out = await p.evaluate(async K => {
   for (const n in tr) { const v = tr[n]; for (let i = 4; i < v.length; i += 4) if (v[i] * v[i - 4] + v[i + 1] * v[i - 3] + v[i + 2] * v[i - 2] + v[i + 3] * v[i - 1] < 0) for (let j = 0; j < 4; j++) v[i + j] *= -1; tr[n] = v.map(x => +x.toFixed(4)); }
   return { info: { rest: w0.toArray(), out_of_reach: far, twist: tw.filter((_, i) => i % 5 === 0) }, clip: { fps: K.fps, frames: N + 1, hips: hp.map(x => +x.toFixed(4)), tr } };
 }, K);
-console.log(JSON.stringify(out.info), Object.keys(out.clip.tr).length, 'bones', out.clip.frames, 'frames'); await writeFile(join(ME, process.env.WHO === '3' ? 'three' : '', 'take.json'), JSON.stringify(out.clip)); await b.close(); s.close();
+console.log(JSON.stringify(out.info), Object.keys(out.clip.tr).length, 'bones', out.clip.frames, 'frames'); await writeFile(join(ME, { 3: 'three', elf: 'elf' }[process.env.WHO] || '', 'take.json'), JSON.stringify(out.clip)); await b.close(); s.close();
