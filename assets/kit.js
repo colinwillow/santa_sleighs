@@ -18,7 +18,7 @@ export function onMaterials(f) { patch = f; }
 // a set can bring one own picture atlas, 2048 x 2048 (same rules as pieces/corner/art/plates.webp); without one it uses the street's
 // Everything shows a little of its own paint without any light (Colin's rule): that is in pieces/corner/look.js, U.uSelf = how much, for the street and all sets. One asset otherwise: self: 1.5 in its item (0 = none).
 const own = (M, k) => { if (k !== 1) for (const n of ['solid', 'cut']) M[n].uniforms = { ...M[n].uniforms, uSelf: { get value() { return U.uSelf.value * k; } } }; };
-async function materialsFor(set, self = 1) {
+export async function materialsFor(set, self = 1) {
   const key = (set.plates ? set.name : '') + '|' + self;
   if (!mats.has(key)) mats.set(key, (async () => {
     const M = materials(); patch?.(M); own(M, self); if (!set.plates) return M;

@@ -72,7 +72,7 @@ export async function hold(H, what, o = {}) {
   let gap = {}, set = null;
   const arm = (side, [name, bar, fing], elbow) => { const s = side === 'Right' ? -1 : 1, S = b(side + 'Shoulder'), U = b(side + 'Arm'), F = b(side + 'ForeArm'), N = b(side + 'Hand'), mq = H.B.model.getWorldQuaternion(new T.Quaternion()), dir = a => V(...a).applyQuaternion(name.m ? mq : world(g)).normalize(), to = name.m ? V(...name.m).sub(stand).add(hip).applyMatrix4(M) : spot(name).applyMatrix4(g.matrixWorld);
     // hand: bar across the palm, thumb end up the bar
-    const X = dir(bar).multiplyScalar(s), Y = dir(fing); Y.addScaledVector(X, -Y.dot(X)).normalize(); const Z = V().crossVectors(X, Y), hq = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(X, Y, Z)), wrist = to.clone().sub(V(0, .082, -.05).applyQuaternion(hq));
+    const X = dir(bar).multiplyScalar(s), Y = dir(fing); Y.addScaledVector(X, -Y.dot(X)).normalize(); const Z = V().crossVectors(X, Y), hq = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(X, Y, Z)), wrist = to.clone().sub(V(...(H.B.W.grip || [0, .082, -.05])).applyQuaternion(hq));
     const turn = (o, from, dest) => { const wq = world(o); q.setFromUnitVectors(from.clone().normalize(), dest.clone().normalize()); o.quaternion.copy(world(o.parent).invert().multiply(q.multiply(wq))); o.updateWorldMatrix(false, true); };
     // which way his elbow is made to bend, from how he stands
     const hinge = V().crossVectors(pos(F).sub(pos(U)), pos(N).sub(pos(F))).normalize().applyQuaternion(world(U).invert());
@@ -87,6 +87,8 @@ export async function hold(H, what, o = {}) {
     N.quaternion.copy(world(F).invert().multiply(hq)); N.updateWorldMatrix(false, true); gap[side] = +(full - d).toFixed(3); gap[side + 'Bend'] = +V(0, 1, 0).applyQuaternion(world(F)).angleTo(V(0, 1, 0).applyQuaternion(hq)).toFixed(2);
     // fist
     for (const f of ['Index', 'Middle', 'Ring', 'Pinky']) for (let i = 1; i < 4; i++) { const B = b(side + 'Hand' + f + i); if (B) B.quaternion.setFromAxisAngle(V(1, 0, 0), -(K.curl || REST.curl)[i - 1]); }
+    // his thumb round the handle, where his row in body.js says how far
+    if (H.B.W.thumb) for (let i = 1; i < 4; i++) { const B = b(side + 'HandThumb' + i); if (B) B.quaternion.copy(B.userData.rest).multiply(q.setFromAxisAngle(V(1, 0, 0), -H.B.W.thumb[i - 1])); }
     for (const n in H.B.bones) if (n.startsWith('mixamorig_' + side)  && /Shoulder|Arm|Hand/.test(n)) set.set(H.B.bones[n], H.B.bones[n].quaternion.clone()); };
   // a whole pose: chest, weapon, arms. All of them now, none later
   const pose = o => { const Q = { ...K, ...o }; still(); turned(Q.lean ?? -.03, Q.twist || 0); aim(0); root.updateMatrixWorld(true); put(Q); set = new Map(); gap = {}; if (Q.right) arm('Right', Q.right, Q.elbowR || [0, -1, -.15]); if (Q.left) arm('Left', Q.left, Q.elbowL || [.8, -.5, .1]); return { p: g.position.clone(), q: g.quaternion.clone(), lean: Q.lean ?? -.03, twist: Q.twist || 0, set, gap }; };
