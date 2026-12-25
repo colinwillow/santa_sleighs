@@ -7,7 +7,9 @@ function skinned(m) {
   if (made.has(m)) return made.get(m); let v = m.vertexShader;
   if (v.includes('aA.xyz')) { v = swap(v, 'void main(){', 'vec3 at2(vec3 p,vec2 j,float k){ vec4 q=bindMatrix*vec4(p,1.); return (bindMatrixInverse*(getBoneMatrix(j.x)*q*(1.-k)+getBoneMatrix(j.y)*q*k)).xyz; }\nvoid main(){'); v = swap(v, 'vec3 pa=aA.xyz,pb=aB.xyz;', 'vec3 pa=at2(aA.xyz,aJ.xy,aW.x),pb=at2(aB.xyz,aJ.zw,aW.y);'); v = '#include <skinning_pars_vertex>\nin vec4 aJ; in vec2 aW;\n' + v; }
   else { v = swap(v, 'void main(){', 'void main(){ ' + POS); v = swap(v, 'vec4(position,1.)', 'vec4(transformed,1.)'); v = swap(v, 'mat3(modelMatrix)*normal', 'mat3(modelMatrix)*objectNormal'); v = '#include <skinning_pars_vertex>\n' + v; }
-  const k = new T.ShaderMaterial({ glslVersion: m.glslVersion, uniforms: m.uniforms, vertexShader: v, fragmentShader: m.fragmentShader, side: m.side }); made.set(m, k); return k;
+  // white where it was hit (hitfeel.js): xyz the place in the world, w how far around it
+  let f = m.fragmentShader, u = m.uniforms; if (f.includes('vP,vN,vCol')) { u = { ...u, uHit: { value: new T.Vector4(0, 0, 0, 0) } }; const e = f.lastIndexOf('}'); f = f.slice(0, e) + ' if(uHit.w>0.) o.rgb=mix(o.rgb,vec3(1.,.95,.84),smoothstep(1.,.82,distance(vP,uHit.xyz)/uHit.w)); }' + f.slice(e + 1); f = swap(f, 'in vec3 vP,vN,vCol;', 'uniform vec4 uHit; in vec3 vP,vN,vCol;'); }
+  const k = new T.ShaderMaterial({ glslVersion: m.glslVersion, uniforms: u, vertexShader: v, fragmentShader: f, side: m.side }); made.set(m, k); return k;
 }
 const cat = (list, C) => { const o = new C(list.reduce((n, a) => n + a.length, 0)); let i = 0; for (const a of list) { o.set(a, i); i += a.length; } return o; };
 // soft: { part: (point in the monster's rest axes) => [other part, weight 0..1, first part when it is not this one] }  bends a part between two bones
