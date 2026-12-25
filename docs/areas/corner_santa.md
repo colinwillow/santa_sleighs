@@ -150,3 +150,6 @@ Sheets: `santa2_milk` (close), `santa2_milk_moves` (rows from the side and the f
 
 ## Reaching in (Dec 25)
 `santa/reach/reach.js`: `const R = await reach(H)`, `R.start('high' | 'low', yaw)`, `R.out(fn)`, `R.stop()`. His right arm goes in up to the shoulder, he looks away, rummages as long as you like, tears it out and has to take a step back (.34 m, it moves `P` itself). high: an opening 1.10 m up (dumpster, mailbox, car boot), low: .80 m (bin, sack). `R.stand(kind)` = how far from the near edge he stands. Made by `reach.py` for Santa 3 only; the elf is to fall in head first, still to do. Sheet: `images/feedback/push/corner/santa3_reach.jpg`.
+
+## The elf rides along (Dec 25)
+In sleigh 2 he sits beside Santa unless `?elf=0` (or the player is the elf). `people/beside.js`: `company(S, FLY)`. If the sleigh slept under snow, its coughing throws him out of the trunk onto the bench. The opening fetches him when the first fight begins, not earlier. Sheet: `images/feedback/push/corner/elf_trunk.jpg`.
