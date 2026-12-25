@@ -17,7 +17,7 @@ Santa Slays v2 uses the engine of **Cyanide** (`colinwillow/jax`, public: `GIT_L
 The old game (v1, build 94) lives in `v1/` (playable at `/v1/`, also tag `v1`): copy from it, never edit it.
 
 ## Dec 23 to 25: THE BIG PUSH
-New work goes into `pieces/` (own folder per area, seen in `showroom.html`), not into `src/`. Read `docs/BIG_PUSH.md` and `docs/STYLE.md`. Push with `bash tools/ship.sh "message"`.
+New work goes into `pieces/` (own folder per area, seen in `showroom.html`), not into `src/`. Read `docs/BIG_PUSH.md` and `docs/STYLE.md`. Push with `bash tools/ship.sh "message"`. Before planning or modelling an enemy: `docs/HITS.md` (the number of hits comes first).
 
 ## How Colin works
 - **Push straight to `main`.** No branches, no PRs. Commit, `git pull --rebase origin main`, `git push origin main`.
