@@ -6,7 +6,7 @@ Written by `node tools/sound_table.mjs` (do not edit by hand; run it again after
 - A kind is compared with its own middle. More than 6 dB above: brought down to about 4. More than 6 below: brought up only where the code asks for at least half volume (a low number was meant), at most doubled. Takes of one sound stay within about 3 dB of each other. The files are untouched.
 - Listening: `sounds.html` (in the game's volumes; round button left = all, one after the other).
 
-958 files, 367 of them played by the new game.
+1079 files, 409 of them played by the new game.
 
 ## Found on the way (Dec 25)
 
@@ -25,7 +25,6 @@ Only in the paused old game (288), by family: am, beep, bh_*, build_*, bv_*, cra
 
 | file | loud | peak | start | end | length | vol | fix | heard | | where |
 |---|---|---|---|---|---|---|---|---|---|---|
-| sa_fistbig | -15.8 | -0.6 | 0 | 243 | 0.6 | 1 |  | -15.8 |  | weapons, santa |
 | slm_crack_3.jxa | -13.3 | -0.5 | 0 | 159 | 0.73 | 1 | 0.68 | -16.6 |  | monsters, react, weapons |
 | launch_3.jxa | -14.8 | 0 | 0 | 9 | 1.13 | 0.8 |  | -16.7 |  | weapons |
 | slm_crack_4.jxa | -13.2 | -0.3 | 0 | 159 | 0.7 | 1 | 0.67 | -16.7 |  | monsters, react, weapons |
@@ -36,12 +35,13 @@ Only in the paused old game (288), by family: am, beep, bh_*, build_*, bv_*, cra
 | sa_fist_1 | -15.9 | -0.2 | 0 | 159 | 0.42 | 0.8 |  | -17.8 |  | monsters, weapons, santa |
 | sa_fist_2 | -16.1 | -0.5 | 0 | 117 | 0.42 | 0.8 |  | -18 |  | monsters, weapons, santa |
 | sa_fist_3 | -16.2 | -0.8 | 0 | 129 | 0.42 | 0.8 |  | -18.1 |  | monsters, weapons, santa |
+| sa_thump | -15.4 | -0.7 | 0 | 339 | 0.85 | 0.7 |  | -18.5 |  | monsters, react, weapons, santa |
 | xboom_1.jxa | -11.7 | -2 | 0 | 15 | 2.34 | 0.6 | 0.75 | -18.6 |  | weapons |
 | xboom_4.jxa | -11.8 | -2.7 | 0 | 42 | 2.4 | 0.6 | 0.75 | -18.7 |  | weapons |
 | xboom_3.jxa | -14.4 | -1.8 | 0 | 45 | 2.4 | 0.6 |  | -18.8 |  | weapons |
+| sa_fistbig | -15.8 | -0.6 | 0 | 243 | 0.6 | 0.7 |  | -18.9 |  | weapons, santa |
 | sa_fist_4 | -17.5 | -0.8 | 0 | 150 | 0.42 | 0.8 |  | -19.4 |  | monsters, weapons, santa |
 | mg_b_loop.jxa | -19.7 | -3.7 | 0 | 0 | 1.8 | 1 |  | -19.7 |  | weapons |
-| sa_thump | -15.4 | -0.7 | 0 | 339 | 0.85 | 0.6 |  | -19.8 |  | monsters, react, weapons, santa |
 | slm_debris_1.jxa | -20.1 | -1.6 | 3 | 72 | 1.04 | 1 |  | -20.1 |  | weapons |
 | mk_metal_2.jxa | -15.9 | 0 | 0 | 108 | 0.37 | 0.6 |  | -20.3 |  | react |
 | slm_debris_2.jxa | -20.4 | -2.1 | 0 | 108 | 1.06 | 1 |  | -20.4 |  | weapons |
@@ -75,6 +75,20 @@ Only in the paused old game (288), by family: am, beep, bh_*, build_*, bv_*, cra
 | sl_bells_loop | -27.2 | -9.4 | 0 | 0 | 6.05 | 0.1 |  | -47.2 | soft on purpose | people |
 | sl_bells_loop.jxa | -25 | -6.5 | 0 | 0 | 6.05 | 0.05 |  | -51 | soft on purpose | cars |
 
+## buttons (middle -23.9 dB)
+
+| file | loud | peak | start | end | length | vol | fix | heard | | where |
+|---|---|---|---|---|---|---|---|---|---|---|
+| go_out_1 | -16.4 | -1.5 | 0 | 30 | 0.32 | 0.45 |  | -23.3 |  | got_table |
+| go_dry_1 | -19 | -1 | 0 | 57 | 0.16 | 0.6 |  | -23.4 |  | got_table |
+| go_in_1 | -16.5 | -1.2 | 0 | 18 | 0.28 | 0.45 |  | -23.4 |  | got_table |
+| go_dry_2 | -19.3 | -0.8 | 0 | 54 | 0.16 | 0.6 |  | -23.7 |  | got_table |
+| go_up_2 | -14.5 | -1.4 | 0 | 42 | 0.2 | 0.34 |  | -23.9 |  | got_table |
+| go_up_1 | -14.6 | -1.1 | 0 | 42 | 0.2 | 0.34 |  | -24 |  | got_table |
+| go_tap_1 | -19 | -1.3 | 0 | 30 | 0.12 | 0.5 |  | -25 |  | got_table |
+| go_tap_2 | -19 | -1.4 | 0 | 30 | 0.12 | 0.5 |  | -25 |  | got_table |
+| go_tick_1 | -23.8 | -2 | 0 | 33 | 0.07 | 0.6 |  | -28.2 |  | got_table |
+
 ## cloth and paper (middle -23.3 dB)
 
 | file | loud | peak | start | end | length | vol | fix | heard | | where |
@@ -93,9 +107,9 @@ Only in the paused old game (288), by family: am, beep, bh_*, build_*, bv_*, cra
 | ms_rustle_2 | -22.8 | -4.5 | 0 | 27 | 0.5 | 0.8 |  | -24.7 |  | cars, home, houses, monsters, read, voices, wear, yard |
 | sa_letter_turn | -24.9 | -5.2 | 0 | 48 | 0.52 | 1 |  | -24.9 |  | voices, santa |
 | st_bag_2 | -23 | -1 | 0 | 9 | 1.05 | 0.8 |  | -24.9 |  | clockin, houses, sack, street |
-| fi_cloth_1 | -24.7 | -8.5 | 24 | 27 | 0.77 | 0.8 |  | -26.6 |  | clockin, home, read, sack, voices, wear, yard |
-| fi_cloth_2 | -24.7 | -7.2 | 0 | 42 | 0.72 | 0.8 |  | -26.6 |  | clockin, home, read, sack, voices, wear, yard |
-| ms_rustle_1 | -23.9 | -7.2 | 0 | 12 | 0.57 | 0.6 |  | -28.3 |  | cars, clockin, home, houses, monsters, read, voices, wear, yard |
+| fi_cloth_1 | -24.7 | -8.5 | 24 | 27 | 0.77 | 0.8 |  | -26.6 |  | clockin, home, read, sack, voices, wear, yard, santa |
+| fi_cloth_2 | -24.7 | -7.2 | 0 | 42 | 0.72 | 0.8 |  | -26.6 |  | clockin, home, read, sack, voices, wear, yard, santa |
+| ms_rustle_1 | -23.9 | -7.2 | 0 | 12 | 0.57 | 0.7 |  | -27 |  | cars, clockin, home, houses, monsters, read, voices, wear, yard |
 
 ## doors and lids (middle -21.5 dB)
 
@@ -113,13 +127,13 @@ Only in the paused old game (288), by family: am, beep, bh_*, build_*, bv_*, cra
 | ca_shut | -20.6 | -4.3 | 0 | 45 | 0.57 | 0.9 |  | -21.5 |  | houses, voices |
 | ca_salt | -21.8 | -0.9 | 0 | 69 | 1.78 | 1 |  | -21.8 |  | voices |
 | hm_fridge_shut | -21.2 | -0.9 | 0 | 12 | 0.35 | 0.9 |  | -22.1 |  | home, voices |
-| ca_hiss | -21.3 | -9.4 | 0 | 66 | 0.82 | 0.9 |  | -22.2 |  | clockin, diner, voices, yard |
 | st_lid_up | -20.3 | -6 | 0 | 12 | 0.63 | 0.8 |  | -22.2 |  | diner, monsters, street |
 | st_squeal_1 | -22.7 | -4.9 | 0 | 15 | 0.35 | 0.6 | 1.66 | -22.7 |  | street, voices, yard |
 | st_squeal_2 | -24.2 | -11 | 0 | 18 | 0.29 | 0.6 | 1.97 | -22.7 |  | street, voices, yard |
 | ca_trunk | -24.2 | -4.6 | 0 | 18 | 0.41 | 1 |  | -24.2 |  | cars, voices |
 | ca_hood | -23.2 | -5.6 | 0 | 87 | 0.62 | 0.8 |  | -25.1 |  | cars, voices |
 | ca_open | -24.4 | -2.7 | 0 | 15 | 0.36 | 0.9 |  | -25.3 |  | cars, voices |
+| ca_hiss | -21.3 | -9.4 | 0 | 66 | 0.82 | 0.5 |  | -27.3 |  | clockin, diner, voices, weapons, yard |
 
 ## engines and running things (middle -34.2 dB)
 
@@ -136,7 +150,7 @@ Only in the paused old game (288), by family: am, beep, bh_*, build_*, bv_*, cra
 | mech_conv_loop.jxa | -23.1 | -10.2 | 0 | 0 | 2.2 | 0.17 |  | -38.5 |  | cars, houses |
 | sk_scrape.jxa | -20.9 | -7.9 | 0 | 3 | 1.45 | 0.1 |  | -40.9 | soft on purpose | cars |
 
-## falls to pieces (middle -16.2 dB)
+## falls to pieces (middle -14.7 dB)
 
 | file | loud | peak | start | end | length | vol | fix | heard | | where |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -145,12 +159,12 @@ Only in the paused old game (288), by family: am, beep, bh_*, build_*, bv_*, cra
 | ms_sockburst | -9.8 | 0.5 | 0 | 18 | 1.13 | 1 | 0.76 | -12.2 |  | monsters |
 | ca_letters | -10.6 | 0 | 6 | 87 | 2.26 | 0.8 |  | -12.5 |  | cars, voices |
 | di_signfall | -12.7 | -1.2 | 6 | 27 | 2.62 | 1 |  | -12.7 |  | voices |
+| ms_woodbreak | -13.1 | -0.9 | 0 | 15 | 0.68 | 1 |  | -13.1 |  | burst, monsters |
 | st_snow_down | -12.8 | -0.8 | 0 | 21 | 1.17 | 0.8 |  | -14.7 |  | houses, sack, street, voices |
 | ms_glassfall | -15.3 | -0.5 | 0 | 9 | 0.86 | 0.9 |  | -16.2 |  | monsters |
 | ms_wreathburst | -16.9 | -0.8 | 0 | 9 | 0.86 | 1 |  | -16.9 |  | monsters |
 | ms_potbreak | -17.2 | -0.8 | 0 | 48 | 0.94 | 1 |  | -17.2 |  | monsters |
 | ms_tear | -18.1 | -0.4 | 0 | 9 | 0.74 | 1 |  | -18.1 |  | monsters, yard |
-| ms_woodbreak | -13.1 | -0.9 | 0 | 15 | 0.68 | 0.55 |  | -18.3 |  | monsters |
 | br_glassfall_1 | -14.5 | 0.4 | 0 | 3 | 0.3 | 0.25 |  | -26.5 | soft on purpose | weapons |
 | br_glassfall_2 | -17.7 | -0.1 | 0 | 0 | 0.77 | 0.25 |  | -29.7 | soft on purpose | weapons |
 
@@ -159,12 +173,14 @@ Only in the paused old game (288), by family: am, beep, bh_*, build_*, bv_*, cra
 | file | loud | peak | start | end | length | vol | fix | heard | | where |
 |---|---|---|---|---|---|---|---|---|---|---|
 | ms_trap | -14.4 | -0.4 | 0 | 15 | 0.26 | 1 | 0.62 | -18.6 |  | diner, monsters |
+| br_woodfall_2 | -17.9 | 1.2 | 0 | 48 | 0.32 | 0.9 |  | -18.8 |  | burst |
 | bh_metal_4.jxa | -13 | -0.8 | 0 | 51 | 0.44 | 1 | 0.5 | -19 |  | weapons |
 | bh_stone_5.jxa | -15.4 | 0 | 0 | 27 | 0.55 | 1 | 0.65 | -19.1 |  | weapons |
 | ms_jaw | -14.4 | -0.2 | 0 | 12 | 0.58 | 0.8 | 0.72 | -19.2 |  | diner, monsters |
 | bh_metal_5.jxa | -13.4 | -0.4 | 0 | 36 | 0.45 | 1 | 0.5 | -19.4 |  | weapons |
 | ms_potcrack_1 | -19.4 | -1.5 | 0 | 42 | 0.39 | 1 |  | -19.4 |  | houses, monsters |
 | st_cart_hit_2 | -13.7 | -0.8 | 0 | 15 | 0.39 | 0.5 |  | -19.7 |  | street |
+| br_woodfall_1 | -18.9 | 0.9 | 0 | 0 | 0.57 | 0.9 |  | -19.8 |  | burst |
 | metal_clang_01.jxa | -7 | 0 | 3 | 21 | 0.67 | 0.7 | 0.31 | -20.3 |  | cars |
 | metal_clang_02.jxa | -6.2 | 0 | 12 | 39 | 0.69 | 0.7 | 0.28 | -20.4 |  | cars |
 | ms_block | -12.8 | -0.8 | 0 | 60 | 1.15 | 0.8 | 0.52 | -20.4 |  | monsters |
@@ -172,7 +188,7 @@ Only in the paused old game (288), by family: am, beep, bh_*, build_*, bv_*, cra
 | ms_spade | -16.2 | -0.8 | 0 | 18 | 0.37 | 1 | 0.62 | -20.4 |  | monsters, yard |
 | ms_spadehit | -16.9 | -0.4 | 0 | 12 | 0.4 | 1 | 0.67 | -20.4 |  | monsters, yard |
 | bh_stone_3.jxa | -20.6 | -0.8 | 0 | 63 | 0.36 | 1 |  | -20.6 |  | weapons |
-| br_wood_3 | -17.8 | 0.9 | 3 | 3 | 0.28 | 1 | 0.72 | -20.7 |  | houses, react |
+| br_wood_3 | -17.8 | 0.9 | 3 | 3 | 0.28 | 1 | 0.72 | -20.7 |  | burst, houses, react |
 | bh_stone_2.jxa | -21 | 0 | 0 | 93 | 0.29 | 1 |  | -21 |  | weapons |
 | bh_dirt_3.jxa | -15.4 | 0 | 0 | 78 | 0.47 | 1 | 0.5 | -21.4 |  | weapons |
 | ms_potcrack_2 | -21.4 | -0.5 | 0 | 36 | 0.7 | 1 |  | -21.4 |  | houses, monsters |
@@ -184,18 +200,21 @@ Only in the paused old game (288), by family: am, beep, bh_*, build_*, bv_*, cra
 | st_cart_hit_3 | -16 | 0.1 | 0 | 15 | 0.53 | 0.5 |  | -22 |  | street |
 | bh_wood_4.jxa | -17 | 0 | 0 | 30 | 0.34 | 0.5 |  | -23 |  | cars, weapons |
 | sa_land | -17.1 | -1.3 | 0 | 39 | 0.86 | 0.5 |  | -23.1 |  | santa |
-| impact_thud_a_1.jxa | -20.1 | 0 | 3 | 27 | 0.31 | 0.7 |  | -23.2 |  | cars, houses, weapons |
 | br_rockfall_2 | -21.5 | 1 | 0 | 3 | 0.27 | 0.8 |  | -23.4 |  | houses |
 | bh_dirt_2.jxa | -23.5 | -0.8 | 0 | 84 | 0.33 | 1 |  | -23.5 |  | weapons |
 | imp_metal_hit_04.jxa | -19.1 | 0 | 0 | 72 | 0.28 | 0.6 |  | -23.5 |  | cars |
 | bh_wood_3.jxa | -17.6 | -0.1 | 0 | 69 | 0.33 | 0.5 |  | -23.6 |  | cars, weapons |
+| br_glass_1 | -16.5 | 1.6 | 0 | 24 | 0.4 | 0.5 | 0.88 | -23.6 |  | houses, weapons |
 | br_rockfall_1 | -21.8 | 0.9 | 0 | 3 | 0.76 | 0.8 |  | -23.7 |  | houses |
 | br_wood_4 | -23.7 | 0.5 | 0 | 0 | 0.2 | 1 |  | -23.7 |  | react |
+| br_glass_2 | -17.8 | -0.3 | 0 | 3 | 0.32 | 0.5 |  | -23.8 |  | houses, weapons |
 | br_wood_3.jxa | -17.8 | -0.3 | 3 | 21 | 0.28 | 0.7 | 0.72 | -23.8 |  | cars |
 | imp_wood_hit_02.jxa | -19 | 0 | 0 | 60 | 0.27 | 0.7 | 0.81 | -23.9 |  | cars |
 | bh_wood_2.jxa | -18.4 | -1.5 | 0 | 54 | 0.32 | 0.5 |  | -24.4 |  | cars, weapons |
 | st_cart_hit_1 | -18.4 | -2.7 | 0 | 18 | 0.35 | 0.5 |  | -24.4 |  | street |
 | imp_metal_hit_02.jxa | -17.1 | 0 | 0 | 225 | 0.49 | 0.5 | 0.85 | -24.5 |  | cars |
+| impact_thud_a_1.jxa | -20.1 | 0 | 3 | 27 | 0.31 | 0.6 |  | -24.5 |  | cars, houses, weapons |
+| imp_glass_hit_01.jxa | -18.6 | -2.2 | 0 | 66 | 0.22 | 0.5 |  | -24.6 |  | weapons |
 | imp_metal_hit_05.jxa | -20.2 | -0.3 | 0 | 66 | 0.31 | 0.6 |  | -24.6 |  | cars |
 | imp_metal_hit_03.jxa | -20.4 | -0.8 | 0 | 75 | 0.35 | 0.6 |  | -24.8 |  | cars |
 | bh_metal_3.jxa | -20.5 | 0 | 0 | 27 | 0.33 | 0.6 |  | -24.9 |  | react, weapons |
@@ -204,13 +223,13 @@ Only in the paused old game (288), by family: am, beep, bh_*, build_*, bv_*, cra
 | br_wood_2.jxa | -22.2 | -0.9 | 0 | 15 | 0.07 | 0.7 |  | -25.3 |  | cars |
 | imp_wood_hit_01.jxa | -22.3 | 0 | 0 | 87 | 0.19 | 0.7 |  | -25.4 |  | cars |
 | bh_wood_1.jxa | -22.7 | -0.3 | 0 | 90 | 0.22 | 0.5 | 1.45 | -25.5 |  | cars, weapons |
-| br_glass_1 | -16.5 | 1.6 | 0 | 24 | 0.4 | 0.4 | 0.88 | -25.6 |  | houses, weapons |
 | br_wood_1.jxa | -28.1 | 0 | 0 | 21 | 0.12 | 0.7 | 1.91 | -25.6 |  | cars, houses |
-| br_glass_2 | -17.8 | -0.3 | 0 | 3 | 0.32 | 0.4 |  | -25.8 |  | houses, weapons |
 | imp_metal_hit_06.jxa | -19.9 | 0 | 0 | 105 | 0.28 | 0.5 |  | -25.9 |  | cars |
 | ms_shard_1 | -24.3 | -0.5 | 0 | 15 | 0.13 | 0.8 |  | -26.2 |  | monsters |
 | impact_knock_a.jxa | -26.4 | -0.2 | 0 | 75 | 0.21 | 1 |  | -26.4 |  | cars |
+| br_glass_4 | -20.5 | 1.3 | 0 | 0 | 0.58 | 0.5 |  | -26.5 |  | weapons |
 | imp_wood_hit_03.jxa | -23.5 | 0 | 0 | 93 | 0.29 | 0.7 |  | -26.6 |  | cars |
+| br_glass_3 | -21.9 | 1 | 0 | 6 | 0.59 | 0.5 | 1.15 | -26.7 |  | houses, weapons |
 | deb_tok_3 | -25 | -7.3 | 3 | 39 | 0.2 | 0.6 | 1.35 | -26.8 |  | houses, weapons, wear |
 | bh_dirt_1.jxa | -26.9 | -2.4 | 0 | 63 | 0.39 | 1 |  | -26.9 |  | weapons |
 | ms_clack_1 | -25.1 | -8 | 0 | 24 | 0.21 | 0.8 |  | -27 |  | diner, monsters, weapons, yard |
@@ -218,10 +237,9 @@ Only in the paused old game (288), by family: am, beep, bh_*, build_*, bv_*, cra
 | deb_tok_2 | -23.1 | -0.8 | 0 | 36 | 0.2 | 0.6 |  | -27.5 |  | clockin, houses, weapons, wear |
 | imp_metal_hit_01.jxa | -23.8 | -1.1 | 0 | 81 | 0.21 | 0.5 | 1.3 | -27.5 |  | cars |
 | deb_tok_1 | -23.5 | -1.4 | 3 | 48 | 0.2 | 0.6 |  | -27.9 |  | clockin, houses, weapons, wear |
-| br_wood_2 | -22.2 | 0.3 | 0 | 0 | 0.07 | 0.5 |  | -28.2 |  | react, weapons, yard |
-| br_wood_1 | -28 | 0.8 | 0 | 0 | 0.12 | 0.5 | 1.91 | -28.4 |  | houses, react, weapons, yard |
-| br_glass_4 | -20.5 | 1.3 | 0 | 0 | 0.58 | 0.4 |  | -28.5 |  | weapons |
-| br_glass_3 | -21.9 | 1 | 0 | 6 | 0.59 | 0.4 | 1.15 | -28.6 |  | houses, weapons |
+| br_wood_2 | -22.2 | 0.3 | 0 | 0 | 0.07 | 0.5 |  | -28.2 |  | burst, react, weapons, yard |
+| br_wood_1 | -28 | 0.8 | 0 | 0 | 0.12 | 0.5 | 1.91 | -28.4 |  | burst, houses, react, weapons, yard |
+| imp_glass_hit_02.jxa | -14.2 | -0.7 | 0 | 63 | 0.28 | 0.14 |  | -31.3 | soft on purpose | weapons |
 | br_rock_2 | -22.6 | 0.9 | 0 | 0 | 0.8 | 0.03 |  | -53.1 | soft on purpose | houses |
 | br_rock_1 | -25 | 1.2 | 0 | 18 | 0.42 | 0.03 |  | -55.5 | soft on purpose | houses |
 | br_rock_3 | -25.6 | 0.5 | 0 | 0 | 0.4 | 0.03 |  | -56.1 | soft on purpose | houses |
@@ -262,26 +280,34 @@ Only in the paused old game (288), by family: am, beep, bh_*, build_*, bv_*, cra
 | dn_juke_loop | -22.5 | -3.7 | 675 | 210 | 29.2 | 0.9 |  | -23.4 |  | clockin, diner |
 | hm_music_loop | -20.1 | -5.8 | 51 | 0 | 34.2 | 0.5 |  | -26.1 |  | cars, home, monsters, voices, yard |
 
-## shots (middle -34.3 dB)
+## shots (middle -21.3 dB)
 
 | file | loud | peak | start | end | length | vol | fix | heard | | where |
 |---|---|---|---|---|---|---|---|---|---|---|
-| gat_shot_1 | -23.7 | -1.3 | 0 | 63 | 0.13 | 0.34 |  | -33.1 |  | cars |
-| gat_shot_4 | -24.6 | -1.8 | 0 | 87 | 0.13 | 0.34 |  | -34 |  | cars |
-| gat_shot_3 | -25.2 | -1.6 | 0 | 87 | 0.13 | 0.34 |  | -34.6 |  | cars |
-| gat_shot_2 | -25.5 | -1.6 | 0 | 45 | 0.13 | 0.34 |  | -34.9 |  | cars |
+| pistol_shot_4.jxa | -8.7 | 0 | 0 | 57 | 0.75 | 1 |  | -8.7 | loud | weapons |
+| pistol_shot_3.jxa | -8.8 | 0 | 0 | 63 | 0.75 | 1 |  | -8.8 | loud | weapons |
+| pistol_shot_2.jxa | -9 | 0 | 0 | 57 | 0.75 | 1 |  | -9 | loud | weapons |
+| pistol_shot_1.jxa | -9.5 | 0 | 0 | 54 | 0.75 | 1 |  | -9.5 | loud | weapons |
+| gat_shot_1 | -23.7 | -1.3 | 0 | 63 | 0.13 | 0.34 |  | -33.1 | soft on purpose | cars |
+| gat_shot_4 | -24.6 | -1.8 | 0 | 87 | 0.13 | 0.34 |  | -34 | soft on purpose | cars |
+| gat_shot_3 | -25.2 | -1.6 | 0 | 87 | 0.13 | 0.34 |  | -34.6 | soft on purpose | cars |
+| gat_shot_2 | -25.5 | -1.6 | 0 | 45 | 0.13 | 0.34 |  | -34.9 | soft on purpose | cars |
 
-## small things (middle -24.6 dB)
+## small things (middle -24.5 dB)
 
 | file | loud | peak | start | end | length | vol | fix | heard | | where |
 |---|---|---|---|---|---|---|---|---|---|---|
+| ob_bang_2.jxa | -8.1 | -0.8 | 0 | 69 | 2.6 | 1 |  | -8.1 | loud | weapons |
+| ob_bang_1.jxa | -10 | -0.5 | 0 | 51 | 2.6 | 1 |  | -10 | loud | weapons |
+| ob_milk_2.jxa | -11.5 | -0.4 | 0 | 174 | 1.13 | 0.9 |  | -12.4 | loud | weapons |
 | cl_carol | -13 | -3.4 | 54 | 6 | 72.16 | 1 |  | -13 | loud | monsters |
+| ob_milk_1.jxa | -12.4 | -0.7 | 0 | 432 | 1.26 | 0.9 |  | -13.3 | loud | weapons |
 | yf_ho | -15.3 | -4 | 0 | 6 | 0.55 | 1 |  | -15.3 | loud | yard |
 | yf_sigh | -16.4 | -5.4 | 0 | 75 | 3.4 | 1 |  | -16.4 | loud | yard |
 | cl_last | -17.3 | -5.2 | 9 | 150 | 3.84 | 1 |  | -17.3 | loud | monsters |
 | ha_groan_2 | -17.3 | -3.7 | 0 | 132 | 0.75 | 0.9 |  | -18.2 | loud | home |
-| ha_groan_1 | -17.6 | -5.9 | 0 | 108 | 0.75 | 0.9 |  | -18.5 | loud | home |
-| rs_squeak | -16.6 | -5.2 | 0 | 15 | 0.76 | 0.8 |  | -18.5 | loud | houses, monsters, weapons |
+| ha_groan_1 | -17.6 | -5.9 | 0 | 108 | 0.75 | 0.9 |  | -18.5 |  | home |
+| rs_squeak | -16.6 | -5.2 | 0 | 15 | 0.76 | 0.8 |  | -18.5 |  | houses, monsters, weapons |
 | sa_swing_2 | -19.1 | -4.9 | 0 | 33 | 0.28 | 1 |  | -19.1 |  | santa |
 | sa_swing_4 | -19.2 | -4.3 | 0 | 12 | 0.26 | 1 |  | -19.2 |  | santa |
 | ms_pop_1 | -19.4 | -0.6 | 0 | 12 | 0.28 | 1 |  | -19.4 |  | clockin, monsters, yard |
@@ -308,9 +334,10 @@ Only in the paused old game (288), by family: am, beep, bh_*, build_*, bv_*, cra
 | st_sheet_3 | -18.6 | -3.1 | 0 | 15 | 0.45 | 0.7 |  | -21.7 |  | react, street, voices |
 | st_sheet_2 | -19.5 | -2 | 0 | 12 | 0.31 | 0.7 |  | -22.6 |  | clockin, react, street, voices |
 | st_wood_1 | -21.1 | -2.9 | 0 | 15 | 0.3 | 0.8 |  | -23 |  | houses, street, voices, yard |
-| rs_snap | -17.1 | 0.7 | 0 | 33 | 0.16 | 0.5 |  | -23.1 |  | weapons |
 | ms_wire | -21.5 | -4.6 | 0 | 9 | 0.33 | 0.8 |  | -23.4 |  | monsters |
 | fi_keys_1 | -22.7 | -6.6 | 0 | 12 | 0.33 | 0.9 |  | -23.6 |  | voices |
+| ob_sky_3.jxa | -17.8 | -0.9 | 0 | 204 | 1.38 | 0.5 |  | -23.8 |  | weapons |
+| rs_snap | -17.1 | 0.7 | 0 | 33 | 0.16 | 0.45 |  | -24 |  | weapons |
 | st_coin_1 | -24 | -6.9 | 0 | 30 | 0.36 | 1 |  | -24 |  | street, voices, yard |
 | st_tin_2 | -21 | -0.5 | 0 | 9 | 0.14 | 0.7 |  | -24.1 |  | clockin, home, houses, monsters, street, voices, yard |
 | ms_rattle | -21.1 | -5.9 | 0 | 12 | 0.43 | 0.7 |  | -24.2 |  | diner, houses, monsters, sack, yard |
@@ -321,73 +348,75 @@ Only in the paused old game (288), by family: am, beep, bh_*, build_*, bv_*, cra
 | fi_keys_2 | -24.3 | -7.6 | 0 | 54 | 0.38 | 0.9 |  | -25.2 |  | voices |
 | di_slide | -24.4 | -7.8 | 0 | 15 | 0.86 | 0.9 |  | -25.3 |  | diner, voices |
 | di_gumball | -25.4 | -3.2 | 0 | 15 | 1.55 | 1 |  | -25.4 |  | voices |
+| ms_nuts_2 | -23.5 | 1 | 0 | 27 | 0.5 | 0.8 |  | -25.4 |  | monsters, voices |
+| ms_nuts_1 | -23.7 | -4.8 | 0 | 12 | 0.4 | 0.8 |  | -25.6 |  | monsters, voices |
 | st_tin_3 | -22.5 | -1.9 | 0 | 12 | 0.17 | 0.7 |  | -25.6 |  | home, monsters, street, voices, yard |
 | ci_yawn | -23.9 | -13.4 | 0 | 180 | 1.63 | 0.8 |  | -25.8 |  | clockin |
 | hm_creak_2 | -23.9 | -1.6 | 0 | 15 | 0.44 | 0.8 |  | -25.8 |  | cars, clockin, home, houses, yard |
 | ms_stretch | -23.9 | -1.7 | 0 | 12 | 0.33 | 0.8 |  | -25.8 |  | clockin, monsters |
 | hm_creak_1 | -24 | -2.2 | 0 | 12 | 0.48 | 0.8 |  | -25.9 |  | cars, clockin, home, houses, yard |
 | ms_box_1 | -21.9 | -4.4 | 0 | 117 | 0.52 | 0.6 |  | -26.3 |  | home, monsters, sack, voices, people |
-| hm_tick_2.jxa | -23.3 | -3 | 0 | 9 | 0.09 | 0.7 |  | -26.4 |  | weapons |
-| ms_nuts_2 | -23.5 | 1 | 0 | 27 | 0.5 | 0.7 |  | -26.6 |  | monsters, voices |
+| ms_pot_2 | -23.2 | -5.3 | 0 | 18 | 0.44 | 0.7 |  | -26.3 |  | monsters |
 | fi_cassette | -26.7 | -3.1 | 0 | 15 | 0.39 | 1 |  | -26.7 |  | voices |
-| ms_nuts_1 | -23.7 | -4.8 | 0 | 12 | 0.4 | 0.7 |  | -26.8 |  | monsters, voices |
+| gat_casing_2 | -20.8 | -1.3 | 0 | 51 | 0.26 | 0.5 |  | -26.8 |  | weapons |
 | st_tin_1 | -23.8 | -3.7 | 0 | 15 | 0.11 | 0.7 |  | -26.9 |  | clockin, home, houses, monsters, street, voices, weapons, yard |
 | st_creak | -21 | -0.9 | 0 | 9 | 0.32 | 0.5 |  | -27 |  | diner, street, voices, yard |
 | dn_zap | -22.7 | -11.4 | 0 | 3 | 0.34 | 0.6 |  | -27.1 |  | diner, react |
+| gat_casing_3 | -21.3 | -1.7 | 0 | 45 | 0.15 | 0.5 |  | -27.3 |  | weapons |
+| ms_pot_1 | -24.2 | -6.8 | 0 | 15 | 0.21 | 0.7 |  | -27.3 |  | monsters |
 | ms_bauble_2 | -27.4 | -10 | 0 | 12 | 0.2 | 1 |  | -27.4 |  | monsters |
+| gat_casing_1 | -21.7 | -1.7 | 0 | 54 | 0.21 | 0.5 |  | -27.7 |  | weapons |
 | ms_box_2 | -23.4 | -7.1 | 0 | 84 | 0.57 | 0.6 |  | -27.8 |  | home, monsters, sack, voices, people |
 | dn_squeak | -23.5 | -7.3 | 0 | 12 | 0.56 | 0.6 |  | -27.9 |  | cars, diner |
 | el_spark_2 | -26 | -4.5 | 0 | 0 | 0.22 | 0.8 |  | -27.9 |  | houses, monsters, react, voices, title |
 | hm_needle | -27 | -1.9 | 27 | 285 | 1.7 | 0.9 |  | -27.9 |  | clockin, diner, home, monsters, voices |
 | hm_switch | -26 | -1 | 0 | 12 | 0.06 | 0.8 |  | -27.9 |  | cars, clockin, home, houses, voices, weapons, yard |
 | ms_drag_1 | -26.3 | -9 | 0 | 33 | 0.7 | 0.8 |  | -28.2 |  | houses, monsters, sack, yard |
-| ms_pot_2 | -23.2 | -5.3 | 0 | 18 | 0.44 | 0.55 |  | -28.4 |  | monsters |
+| ob_sky_1.jxa | -22.2 | -0.6 | 0 | 288 | 1.22 | 0.5 |  | -28.2 |  | weapons |
 | dn_sofa | -28.5 | -9.1 | 0 | 228 | 0.99 | 1 |  | -28.5 |  | diner |
-| hm_tick_4.jxa | -26 | -3 | 0 | 9 | 0.07 | 0.7 |  | -29.1 |  | weapons |
-| ms_clink_2 | -24.9 | -10.3 | 0 | 12 | 0.2 | 0.6 |  | -29.3 |  | clockin, home, houses, monsters, voices, weapons |
-| ms_clink_3 | -27.3 | -8.8 | 0 | 15 | 0.17 | 0.6 | 1.32 | -29.3 |  | home, monsters, voices, weapons |
-| ms_pot_1 | -24.2 | -6.8 | 0 | 15 | 0.21 | 0.55 |  | -29.4 |  | monsters |
+| ms_clink_2 | -24.9 | -10.3 | 0 | 12 | 0.2 | 0.6 |  | -29.3 |  | clockin, got_table, home, houses, monsters, voices, weapons |
+| ms_clink_3 | -27.3 | -8.8 | 0 | 15 | 0.17 | 0.6 | 1.32 | -29.3 |  | got_table, home, monsters, voices, weapons |
 | ms_drag_2 | -27.9 | -6.9 | 0 | 42 | 0.62 | 0.8 |  | -29.8 |  | houses, monsters, sack, yard |
 | el_spark_1 | -28 | -1.7 | 0 | 84 | 0.21 | 0.8 |  | -29.9 |  | houses, monsters, react, voices, title |
 | st_china | -25.6 | -8.8 | 0 | 18 | 0.3 | 0.6 |  | -30 |  | diner, street, voices |
-| ms_clink_1 | -26.1 | -7.3 | 0 | 9 | 0.16 | 0.6 |  | -30.5 |  | clockin, home, houses, monsters, voices, weapons |
-| hm_tick_1.jxa | -27.6 | -5.7 | 0 | 18 | 0.08 | 0.7 |  | -30.7 | soft | weapons |
-| hm_tick_3.jxa | -30.8 | -8.8 | 0 | 3 | 0.06 | 0.7 |  | -33.9 | soft | weapons |
+| hm_tick_2.jxa | -23.3 | -3 | 0 | 9 | 0.09 | 0.45 |  | -30.2 |  | weapons |
+| ms_clink_1 | -26.1 | -7.3 | 0 | 9 | 0.16 | 0.6 |  | -30.5 |  | clockin, got_table, home, houses, monsters, voices, weapons |
+| ob_sky_2.jxa | -26.3 | -4.4 | 0 | 90 | 1.55 | 0.5 |  | -32.3 | soft | weapons |
+| hm_tick_4.jxa | -26 | -3 | 0 | 9 | 0.07 | 0.45 |  | -32.9 | soft on purpose | weapons |
 | hm_bauble | -22 | -2.7 | 0 | 27 | 0.24 | 0.24 |  | -34.4 | soft on purpose | home |
-| gat_casing_2 | -20.8 | -1.3 | 0 | 51 | 0.26 | 0.12 |  | -39.2 | soft on purpose | weapons |
-| gat_casing_3 | -21.3 | -1.7 | 0 | 45 | 0.15 | 0.12 |  | -39.7 | soft on purpose | weapons |
-| gat_casing_1 | -21.7 | -1.7 | 0 | 54 | 0.21 | 0.12 |  | -40.1 | soft on purpose | weapons |
+| hm_tick_1.jxa | -27.6 | -5.7 | 0 | 18 | 0.08 | 0.45 |  | -34.5 | soft on purpose | weapons |
+| hm_tick_3.jxa | -30.8 | -8.8 | 0 | 3 | 0.06 | 0.45 |  | -37.7 | soft on purpose | weapons |
 
-## snow and water (middle -23.8 dB)
+## snow and water (middle -23.5 dB)
 
 | file | loud | peak | start | end | length | vol | fix | heard | | where |
 |---|---|---|---|---|---|---|---|---|---|---|
 | st_splash_1 | -17.8 | -2.7 | 0 | 15 | 0.52 | 1 |  | -17.8 |  | street, yard |
 | st_snow_slide | -18.8 | -5.5 | 6 | 24 | 2.15 | 1 |  | -18.8 |  | home, street, voices, yard |
 | ms_ice_2 | -15.8 | -2.6 | 0 | 3 | 1.11 | 1 | 0.7 | -18.9 |  | monsters, yard |
-| br_snow_1.jxa | -19.1 | -0.5 | 0 | 15 | 0.39 | 1 |  | -19.1 |  | cars |
 | st_splash_2 | -19.4 | -2.3 | 0 | 15 | 0.55 | 1 |  | -19.4 |  | street, yard |
-| br_snow_2.jxa | -19.6 | -1.2 | 0 | 12 | 0.61 | 1 |  | -19.6 |  | cars |
 | di_wash | -17.5 | -2.9 | 18 | 39 | 4.77 | 1 | 0.77 | -19.8 |  | voices |
+| br_snow_1.jxa | -19.1 | -0.5 | 0 | 15 | 0.39 | 0.9 |  | -20 |  | cars |
+| br_snow_2.jxa | -19.6 | -1.2 | 0 | 12 | 0.61 | 0.9 |  | -20.5 |  | cars |
 | ms_ice_1 | -20.6 | -4.6 | 0 | 27 | 0.71 | 1 |  | -20.6 |  | monsters, yard |
 | st_ice | -20.6 | -6.9 | 0 | 21 | 0.67 | 1 |  | -20.6 |  | street, yard |
 | fi_slosh | -21 | -10 | 0 | 12 | 1.2 | 1 |  | -21 |  | cars, clockin, voices |
-| br_snow_3.jxa | -21.9 | -1.3 | 0 | 9 | 0.45 | 1 |  | -21.9 |  | cars |
-| st_snow_plop | -21.2 | -5.4 | 0 | 6 | 0.87 | 0.8 |  | -23.1 |  | cars, diner, home, monsters, street, voices, yard |
+| br_snow_3.jxa | -21.9 | -1.3 | 0 | 9 | 0.45 | 0.9 |  | -22.8 |  | cars |
+| st_snow_plop | -21.2 | -5.4 | 0 | 6 | 0.87 | 0.8 |  | -23.1 |  | cars, diner, got_table, home, monsters, street, voices, yard |
+| br_snowwet_3 | -14.8 | -0.1 | 0 | 0 | 0.39 | 0.35 |  | -23.9 |  | weapons |
 | ms_icicle_1 | -23.6 | -7 | 0 | 9 | 0.23 | 0.9 |  | -24.5 |  | monsters, yard |
 | st_snow_crack | -23.6 | -4.4 | 0 | 18 | 0.44 | 0.9 |  | -24.5 |  | street, voices, yard |
-| br_snowwet_3 | -14.8 | -0.1 | 0 | 0 | 0.39 | 0.28 |  | -25.9 |  | weapons |
+| br_snowwet_2 | -16.7 | -0.9 | 0 | 0 | 0.39 | 0.35 |  | -25.8 |  | weapons |
+| br_snowwet_1 | -16.8 | -0.2 | 0 | 0 | 0.36 | 0.35 |  | -25.9 |  | weapons |
 | ms_icicle_2 | -25.2 | -5 | 0 | 9 | 0.14 | 0.9 |  | -26.1 |  | monsters, yard |
-| br_snowwet_2 | -16.7 | -0.9 | 0 | 0 | 0.39 | 0.28 |  | -27.8 |  | weapons |
-| br_snowwet_1 | -16.8 | -0.2 | 0 | 0 | 0.36 | 0.28 |  | -27.9 |  | weapons |
-| br_snowwet_4 | -17.3 | -0.3 | 0 | 0 | 0.61 | 0.28 |  | -28.4 |  | weapons |
-| br_snow_1 | -19.1 | -0.5 | 0 | 0 | 0.39 | 0.3 |  | -29.6 |  | react, weapons |
+| br_snowwet_4 | -17.3 | -0.3 | 0 | 0 | 0.61 | 0.35 |  | -26.4 |  | weapons |
+| br_snow_1 | -19.1 | -0.5 | 0 | 0 | 0.39 | 0.3 |  | -29.6 | soft on purpose | react, weapons |
 | br_snow_4 | -19.4 | -0.4 | 0 | 0 | 0.44 | 0.3 |  | -29.9 | soft on purpose | weapons |
 | br_snow_2 | -19.6 | -1 | 0 | 0 | 0.61 | 0.3 |  | -30.1 | soft on purpose | react, weapons |
 | st_water_loop | -19.6 | -8.6 | 0 | 0 | 3.86 | 0.3 |  | -30.1 | soft on purpose | diner, street, voices |
 | br_snow_3 | -22 | -1.4 | 0 | 0 | 0.45 | 0.3 |  | -32.5 | soft on purpose | weapons |
 
-## steps (middle -25 dB)
+## steps (middle -24.5 dB)
 
 | file | loud | peak | start | end | length | vol | fix | heard | | where |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -400,9 +429,9 @@ Only in the paused old game (288), by family: am, beep, bh_*, build_*, bv_*, cra
 | sa_snow_6 | -22.8 | -2 | 0 | 45 | 0.71 | 1 |  | -22.8 |  | yard, santa |
 | sa_snow_4 | -23.3 | -3.2 | 0 | 6 | 0.76 | 1 |  | -23.3 |  | yard, santa |
 | sa_snow_5 | -23.5 | -5.8 | 0 | 33 | 0.65 | 1 |  | -23.5 |  | sack, yard, santa |
-| ms_root_1 | -23.9 | -6.1 | 0 | 9 | 0.86 | 0.9 |  | -24.8 |  | monsters |
+| ms_root_1 | -23.9 | -6.1 | 0 | 9 | 0.86 | 1 |  | -23.9 |  | monsters |
+| ms_root_2 | -24.3 | -4.4 | 0 | 21 | 0.64 | 1 |  | -24.3 |  | monsters |
 | ms_woodstep_1 | -24.8 | -1.8 | 0 | 9 | 0.08 | 1 |  | -24.8 |  | houses, monsters, voices, yard, santa |
-| ms_root_2 | -24.3 | -4.4 | 0 | 21 | 0.64 | 0.9 |  | -25.2 |  | monsters |
 | sa_road_1 | -25.4 | -8.1 | 0 | 60 | 0.61 | 1 |  | -25.4 |  | santa |
 | sa_road_3 | -25.5 | -7.9 | 0 | 96 | 0.51 | 1 |  | -25.5 |  | santa |
 | sa_road_4 | -25.8 | -6 | 0 | 24 | 0.5 | 1 |  | -25.8 |  | santa |
@@ -454,21 +483,44 @@ Only in the paused old game (288), by family: am, beep, bh_*, build_*, bv_*, cra
 | di_burst | -24 | -2.1 | 0 | 12 | 0.95 | 1 |  | -24 |  | diner, voices, yard |
 | tw_cat_1 | -19.3 | -5.3 | 33 | 33 | 0.55 | 0.5 |  | -25.3 |  | houses, weapons |
 | bd_dog_2 | -24.5 | -11.9 | 3 | 54 | 2.7 | 0.9 |  | -25.4 |  | houses, street |
-| ck_crunch_1 | -22.4 | -1.1 | 21 | 75 | 0.49 | 0.6 |  | -26.8 |  | diner, home, houses, weapons |
 | hm_gulp_1 | -26.2 | -7 | 0 | 45 | 0.29 | 0.9 |  | -27.1 |  | cars, home, houses, voices |
-| ck_crunch_2 | -20.3 | -1.6 | 3 | 90 | 0.51 | 0.45 |  | -27.2 |  | diner, home, houses, weapons |
 | bd_dog_1 | -26.7 | -13.1 | 6 | 135 | 1.9 | 0.9 |  | -27.6 | soft | houses, street |
 | ck_crunch_4 | -15.9 | -3.5 | 0 | 45 | 0.51 | 0.35 | 0.65 | -28.8 | soft on purpose | diner, home, houses, weapons |
-| ck_crunch_3 | -22 | -0.7 | 0 | 114 | 0.4 | 0.45 |  | -28.9 | soft on purpose | diner, home, houses, weapons |
+| ck_crunch_2 | -20.3 | -1.6 | 3 | 90 | 0.51 | 0.35 |  | -29.4 | soft on purpose | diner, home, houses, weapons |
+| ck_crunch_3 | -22 | -0.7 | 0 | 114 | 0.4 | 0.35 |  | -31.1 | soft on purpose | diner, home, houses, weapons |
+| ck_crunch_1 | -22.4 | -1.1 | 21 | 75 | 0.49 | 0.35 |  | -31.5 | soft on purpose | diner, home, houses, weapons |
 
-## wind and air (middle -36.2 dB)
+## what he collects (middle -18.1 dB)
+
+| file | loud | peak | start | end | length | vol | fix | heard | | where |
+|---|---|---|---|---|---|---|---|---|---|---|
+| go_rare_1 | -10.5 | -0.1 | 0 | 141 | 1.5 | 0.64 |  | -14.4 |  | got_table |
+| go_gun_2 | -11.4 | -0.9 | 0 | 198 | 0.6 | 0.55 |  | -16.6 |  | got_table |
+| go_gold_1 | -10.8 | 0.3 | 0 | 267 | 0.85 | 0.5 |  | -16.8 |  | got_table |
+| go_gun_1 | -11.7 | -0.9 | 0 | 123 | 0.6 | 0.55 |  | -16.9 |  | got_table |
+| go_gun_3 | -12.1 | -1.3 | 0 | 63 | 0.6 | 0.55 |  | -17.3 |  | got_table |
+| go_milk_2 | -12.4 | -1.4 | 0 | 9 | 0.55 | 0.56 |  | -17.4 |  | got_table |
+| go_sack_2 | -14 | -1.2 | 0 | 39 | 0.6 | 0.65 |  | -17.7 |  | got_table |
+| go_gift_2 | -13.5 | 0.2 | 0 | 21 | 0.75 | 0.6 |  | -17.9 |  | got_table |
+| go_gift_1 | -13.7 | -1.1 | 0 | 15 | 0.75 | 0.6 |  | -18.1 |  | got_table |
+| go_sack_1 | -14.6 | -1.1 | 0 | 39 | 0.6 | 0.65 |  | -18.3 |  | got_table |
+| go_milk_1 | -13.8 | -1.3 | 0 | 27 | 0.55 | 0.56 |  | -18.8 |  | got_table |
+| go_ammo_1 | -10.6 | -0.4 | 0 | 45 | 0.55 | 0.36 |  | -19.5 |  | got_table |
+| go_cookie_3 | -15.7 | -0.2 | 0 | 51 | 0.36 | 0.63 |  | -19.7 |  | got_table |
+| go_ammo_3 | -10.9 | -0.6 | 0 | 45 | 0.55 | 0.36 |  | -19.8 |  | got_table |
+| go_cookie_1 | -16.1 | -0.1 | 0 | 39 | 0.36 | 0.63 |  | -20.1 |  | got_table |
+| go_ammo_2 | -11.3 | -0.4 | 0 | 45 | 0.55 | 0.36 |  | -20.2 |  | got_table |
+| go_cookie_2 | -16.5 | -0.8 | 0 | 39 | 0.36 | 0.63 |  | -20.5 |  | got_table |
+
+## wind and air (middle -34.6 dB)
 
 | file | loud | peak | start | end | length | vol | fix | heard | | where |
 |---|---|---|---|---|---|---|---|---|---|---|
 | loop_wind.jxa | -23 | -6.3 | 0 | 0 | 33 | 1 |  | -23 | loud | cars |
+| ob_crackle_1.jxa | -25.2 | -2.3 | 0 | 99 | 1.99 | 0.5 |  | -31.2 |  | weapons |
 | bd_hum_loop | -24.7 | -15.2 | 0 | 0 | 8.2 | 0.4 |  | -32.7 |  | street |
+| bd_wind_loop | -24.8 | -9 | 0 | 0 | 22.2 | 0.34 |  | -34.2 |  | got_table, street |
 | bd_factory_loop | -24.5 | -10.9 | 0 | 0 | 18.2 | 0.3 |  | -35 |  | street |
-| bd_wind_loop | -24.8 | -9 | 0 | 0 | 22.2 | 0.27 |  | -36.2 |  | street |
 | hm_static_loop | -21 | -10.5 | 0 | 0 | 3.2 | 0.16 |  | -36.9 |  | home, voices |
 | ci_crackle_loop | -33.8 | -4.8 | 0 | 0 | 4.2 | 0.6 |  | -38.2 |  | clockin |
 | bd_tube_loop | -26.3 | -14.9 | 0 | 0 | 7.2 | 0.22 |  | -39.5 |  | street |
@@ -542,9 +594,7 @@ br_snowwet_3.jxa -14.8 0 0 9 0.39
 br_snowwet_4.jxa -17.2 -0.6 0 3 0.61  
 br_wood_4.jxa -24 -0.9 0 15 0.2  
 br_woodfall_1.jxa -18.9 -0.1 0 18 0.57  
-br_woodfall_1.mp3 -18.9 0.9 0 0 0.57  
 br_woodfall_2.jxa -17.9 0 0 48 0.32  
-br_woodfall_2.mp3 -17.9 1.2 0 48 0.32  
 build_in_1.jxa -17.8 -2.3 0 36 0.35  
 build_in_2.jxa -19.5 -0.4 0 87 0.34  
 build_in_3.jxa -17.9 -2.7 0 33 0.35  
@@ -670,8 +720,6 @@ hurt_heavy_3.jxa -14.1 -5.2 0 18 0.87
 hurt_light_1.jxa -16 -4.3 0 12 0.4  
 hurt_light_2.jxa -14.6 -2.6 0 18 0.6  
 hurt_light_3.jxa -13.1 -2.8 0 30 0.8  
-imp_glass_hit_01.jxa -18.6 -2.2 0 66 0.22  
-imp_glass_hit_02.jxa -14.2 -0.7 0 63 0.28  
 imp_rock_hit_01.jxa -25.2 -0.2 0 69 0.13  
 impact_chip_a.jxa -23.4 0 0 78 0.51  
 impact_chip_b.jxa -24.1 0 0 123 0.27  
@@ -749,10 +797,6 @@ mv_light_3.jxa -17.4 -2.1 0 18 0.21
 pad_latch_1.jxa -19.2 -0.9 0 153 0.68  
 pad_latch_2.jxa -17.8 -0.7 0 126 0.69  
 pad_rel.jxa -20.3 -3.3 0 111 0.54  
-pistol_shot_1.jxa -9.5 0 0 54 0.75  
-pistol_shot_2.jxa -9 0 0 57 0.75  
-pistol_shot_3.jxa -8.8 0 0 63 0.75  
-pistol_shot_4.jxa -8.7 0 0 57 0.75  
 pv_down_1.jxa -17.7 -4.9 0 189 1.31  
 pv_hurth_1.jxa -15.4 -1.6 0 162 0.44  
 pv_hurth_2.jxa -14.2 -0.1 0 48 0.44  
@@ -913,6 +957,93 @@ stone_hit_b.jxa -19.3 0 0 75 0.28
 stone_knock_a.jxa -25.7 0 0 78 0.21  
 stone_knock_b.jxa -22 0 0 63 0.28  
 stone_rumble.jxa -11.9 -1.1 0 63 1.21  
+sv1_big_1.mp3 -16.7 -7.3 0 0 1.58  
+sv1_big_2.mp3 -14.8 -3.4 0 0 2.05  
+sv1_drink_1.mp3 -15.8 -5.7 0 0 2.13  
+sv1_drink_2.mp3 -15.1 -2.8 0 0 1.53  
+sv1_hello_1.mp3 -16.2 -5.5 0 0 0.76  
+sv1_hello_2.mp3 -15.8 -3 0 0 1.44  
+sv1_hello_3.mp3 -14.2 -4.5 0 0 2.86  
+sv1_hit_1.mp3 -17.5 -7.5 0 0 0.74  
+sv1_hit_2.mp3 -18.1 -3.1 0 0 0.42  
+sv1_hit_3.mp3 -16.2 -4.8 0 9 0.95  
+sv1_hit_4.mp3 -15.4 -5.1 0 3 0.95  
+sv1_hit_5.mp3 -16.5 -6 0 3 0.72  
+sv1_hurt_1.mp3 -14.1 -2.9 0 0 1.58  
+sv1_hurt_2.mp3 -14.9 -4.6 0 0 1.95  
+sv1_hurt_3.mp3 -15.9 -4.6 0 0 0.97  
+sv1_idle_1.mp3 -13.9 -4.5 0 0 3.59  
+sv1_idle_2.mp3 -14.3 -3.5 0 0 3.5  
+sv1_idle_3.mp3 -13.9 -3.9 0 0 3.72  
+sv1_idle_4.mp3 -15 -3.1 0 0 2.06  
+sv1_jump_1.mp3 -16.7 -1.8 0 3 0.21  
+sv1_kill_1.mp3 -17.2 -6.6 0 0 0.79  
+sv1_kill_2.mp3 -14.8 -4.3 0 3 2.34  
+sv1_kill_3.mp3 -16 -5.6 0 3 1.21  
+sv1_kill_4.mp3 -16.1 -6.4 0 0 1.43  
+sv1_kill_5.mp3 -14.6 -3.3 0 0 2.24  
+sv1_land_1.mp3 -15.2 -4.7 0 0 2.26  
+sv1_start_1.mp3 -14.2 -4 0 0 3.32  
+sv1_throw_1.mp3 -16.5 -4.7 0 0 1.62  
+sv1_throw_2.mp3 -17 -3.7 0 0 0.64  
+sv2_big_1.mp3 -15.8 -6.2 0 3 1.43  
+sv2_big_2.mp3 -15.4 -5.4 0 0 2.55  
+sv2_drink_1.mp3 -15.2 -4.8 0 0 2.25  
+sv2_drink_2.mp3 -16.1 -4.2 0 0 1.44  
+sv2_hello_1.mp3 -16.2 -6.1 0 0 0.78  
+sv2_hello_2.mp3 -16.2 -4.9 0 0 1.36  
+sv2_hello_3.mp3 -15.1 -3.9 0 0 2.95  
+sv2_hit_1.mp3 -15.6 -5.6 0 0 0.91  
+sv2_hit_2.mp3 -16.6 -5 0 0 0.92  
+sv2_hit_3.mp3 -16.5 -6.1 0 3 0.95  
+sv2_hit_4.mp3 -13.3 -2 0 18 0.95  
+sv2_hit_5.mp3 -16.5 -5 0 99 0.95  
+sv2_hurt_1.mp3 -14.3 -5.6 0 0 1.42  
+sv2_hurt_2.mp3 -15.2 -3.6 0 0 1.77  
+sv2_hurt_3.mp3 -15.9 -5.8 0 0 0.78  
+sv2_idle_1.mp3 -15.3 -4.8 0 0 3.1  
+sv2_idle_2.mp3 -14.7 -4.9 0 0 3.93  
+sv2_idle_3.mp3 -14.8 -4.1 0 0 4.08  
+sv2_idle_4.mp3 -14.4 -3.4 0 0 2.45  
+sv2_jump_1.mp3 -16 -1.8 0 0 0.23  
+sv2_kill_1.mp3 -16.6 -6.3 0 0 1.15  
+sv2_kill_2.mp3 -15.7 -4.6 0 0 2.57  
+sv2_kill_3.mp3 -15.8 -6.4 0 0 1.44  
+sv2_kill_4.mp3 -16 -7.2 0 0 1.51  
+sv2_kill_5.mp3 -15.4 -5.1 0 0 2.24  
+sv2_land_1.mp3 -16.5 -5.6 0 0 2.16  
+sv2_start_1.mp3 -15.4 -5.4 0 0 2.79  
+sv2_throw_1.mp3 -16.3 -5.7 0 3 1.49  
+sv2_throw_2.mp3 -15.7 -5.3 0 0 1.49  
+sv3_big_1.mp3 -15.7 -4.3 0 0 1.4  
+sv3_big_2.mp3 -14.9 -2.5 0 0 2.54  
+sv3_drink_1.mp3 -14.9 -1.9 0 0 2.24  
+sv3_drink_2.mp3 -16.3 -1.6 0 3 1.39  
+sv3_hello_1.mp3 -16.1 -1.9 0 0 0.76  
+sv3_hello_2.mp3 -17.6 -2 0 0 1.3  
+sv3_hello_3.mp3 -15.2 -1.9 0 0 2.94  
+sv3_hit_1.mp3 -14.8 -3.6 0 0 0.9  
+sv3_hit_2.mp3 -16.9 -1.9 0 6 0.92  
+sv3_hit_3.mp3 -14.7 -5.3 0 3 0.95  
+sv3_hit_4.mp3 -17.1 -2 0 48 0.95  
+sv3_hit_5.mp3 -16.5 -2.2 0 0 0.82  
+sv3_hurt_1.mp3 -15.5 -1.7 0 0 1.42  
+sv3_hurt_2.mp3 -14.8 -2.1 0 0 1.77  
+sv3_hurt_3.mp3 -16.3 -4 0 0 0.65  
+sv3_idle_1.mp3 -15.3 -1.6 0 0 3.07  
+sv3_idle_2.mp3 -15.7 -1.8 0 0 3.91  
+sv3_idle_3.mp3 -14.7 -1.9 0 0 4.01  
+sv3_idle_4.mp3 -17.3 -0.7 0 0 2.41  
+sv3_jump_1.mp3 -15.6 -1.2 0 3 0.37  
+sv3_kill_1.mp3 -16.4 -1.9 0 0 1.09  
+sv3_kill_2.mp3 -15.1 -2.5 0 0 2.52  
+sv3_kill_3.mp3 -16.5 -2.2 0 0 1.38  
+sv3_kill_4.mp3 -16 -3.4 0 0 1.51  
+sv3_kill_5.mp3 -16.9 -2 0 0 2.2  
+sv3_land_1.mp3 -15.2 -2 0 0 2.12  
+sv3_start_1.mp3 -16.4 -2.3 0 0 2.8  
+sv3_throw_1.mp3 -16.5 -3.9 0 0 1.46  
+sv3_throw_2.mp3 -15.5 -4.7 0 0 0.9  
 sw_break_metal_1.jxa -11.4 -0.2 0 84 1.89  
 sw_break_metal_2.jxa -12.6 -0.2 0 159 1.73  
 sw_break_stone_1.jxa -15.4 -0.8 0 156 1.79  

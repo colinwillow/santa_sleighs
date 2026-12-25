@@ -7,16 +7,16 @@ Written by `node tools/round.mjs` (top of that file: how). Every entry of the st
 | | entry | address | there | moves | KB | triangles | draws | buttons | when |
 |---|---|---|---|---|---|---|---|---|---|
 | ok | opening | street.html?opening=1 | 6.6 s | 0.6 s | 0 | 167565 | 78 | 1 | 12-25 04:37 f987a2b |
-| ok | lot | street.html?lot=1 | 5.2 s | 0.4 s | 0 | 488161 | 299 | 19 | 12-25 09:04 d1856f6d |
+| ok | lot | street.html?lot=1 | 13.6 s | 0.1 s | 0 | 524100 | 308 | 25 | 12-25 10:58 e1ef5dc0 |
 | ok | delivery | street.html?deliver=1&night=1 | 30.1 s | 0.1 s | 0 | 155758 | 95 | 3 | 12-25 05:17 dc61ac7 |
 | ok | kitchen | street.html?kitchen=1 | 22 s | 0.1 s | 0 | 143786 | 81 | 1 | 12-25 04:58 b1e9325 |
 | ok | chimney | street.html?chimney=1 | 18.2 s | 0.1 s | 0 | 114671 | 59 | 1 | 12-25 05:03 b1e9325 |
-| ok | night | street.html?night=1 | 14.4 s | 0.1 s | 0 | 164575 | 98 | 4 | 12-25 08:58 efd1e42b |
-| ok | snowman | street.html?night=1&snowman=1 | 14.1 s | 0.4 s | 0 | 171492 | 101 | 4 | 12-25 08:57 efd1e42b |
+| ok | night | street.html?night=1 | 15.7 s | 0.4 s | 0 | 166272 | 93 | 4 | 12-25 10:57 e1ef5dc0 |
+| ok | snowman | street.html?night=1&snowman=1 | 14.4 s | 0.1 s | 0 | 164846 | 94 | 4 | 12-25 10:57 e1ef5dc0 |
 | ok | town | street.html?town=1 | 7.6 s | 0.1 s | 0 | 321188 | 207 | 19 | 12-25 07:16 dede3087 |
 | ok | diner | street.html?layout=diner_lot&fight=1 | 23 s | 0.1 s | 0 | 143884 | 71 | 2 | 12-25 05:18 dc61ac7 |
 | ok | drivein | street.html?try=diner/drivein&empty=1&at=0,-14,0&spot=order | 40.9 s | 0.4 s | 0 | 38871 | 29 | 1 | 12-25 04:41 f987a2b |
-| ok | toyshop | street.html?toyshop=1 | 31.2 s | 0.1 s | 0 | 56473 | 38 | 4 | 12-25 08:58 efd1e42b |
+| ok | toyshop | street.html?toyshop=1 | 24 s | 0.3 s | 0 | 56455 | 38 | 4 | 12-25 10:58 e1ef5dc0 |
 | ok | machines | street.html?machines=1 | 6.5 s | 0.1 s | 0 | 189898 | 105 | 1 | 12-25 04:58 b1e9325 |
 | ok | treelot | street.html?layout=tree_lot&fight=1 | 12.7 s | 0.1 s | 0 | 74831 | 120 | 3 | 12-25 07:15 dede3087 |
 | ok | sleigh | street.html?fly=1 | 13.2 s | 0.1 s | 0 | 157627 | 54 | 0 | 12-25 04:42 f987a2b |
@@ -32,7 +32,7 @@ Written by `node tools/round.mjs` (top of that file: how). Every entry of the st
 | ok | delivery, elf | street.html?deliver=1&elf=1 | 17.8 s | 0.1 s | 0 | 140322 | 73 | 1 | 12-25 05:01 b1e9325 |
 | ok | delivery, no elf | street.html?deliver=1&night=1&elf=0 | 35.3 s | 0.1 s | 0 | 150562 | 93 | 2 | 12-25 05:04 b1e9325 |
 | ok | delivery, cloud | street.html?deliver=1&night=1&arrive=1 | 30.9 s | 0.1 s | 0 | 155772 | 95 | 2 | 12-25 05:04 b1e9325 |
-| ok | search | street.html?arm=1&search=1 | 14.7 s | 0.1 s | 0 | 209538 | 117 | 2 | 12-25 04:59 b1e9325 |
+| ok | search | street.html?arm=1&search=1 | 19.1 s | 0.3 s | 0 | 178257 | 118 | 4 | 12-25 10:58 e1ef5dc0 |
 | ok | plough | street.html?drive=plough | 24.8 s | 0.1 s | 0 | 154775 | 104 | 1 | 12-25 05:20 dc61ac7 |
 | ok | mail van | street.html?drive=mail | 12.2 s | 0.1 s | 0 | 162219 | 117 | 0 | 12-25 04:48 f987a2b |
 | ok | ice cream van | street.html?drive=icecream | 18.7 s | 0.1 s | 0 | 163155 | 107 | 0 | 12-25 04:49 f987a2b |

@@ -1,6 +1,7 @@
 // WHAT COMES OUT of the sack when he reaches in. Not pure chance: hurt = milk; monsters about = a weapon, one he does not have yet if there is one; otherwise something silly, far too large for the sack. Used by index.js.
 //   W.choose(fill) -> { junk: [..], out }, W.give(thing) when it is out, W.force('silly' | 'weapon', id, ...junk ids) for testing: exactly these next time. W.keep() when he was interrupted: the same thing comes next time.
 import * as T from 'three';
+import { got } from '../got.js';
 // [what, how much larger, height at which he holds it, turned so that it stands up]. All turned things have their long side along z
 const UPR = [-Math.PI / 2, 0, 0];
 export const WEAPONS = { gatling: [1, .4, UPR], bauble: [1, .35, UPR], snowblower: [1, .35, UPR], crossbow: [1, .35, UPR], wreath: [1, .3, UPR], tape: [1, .25, UPR], bell: [1, .75], hook: [1, .7], star: [1.2, .3], milk: [1.5, .25] };
@@ -15,8 +16,8 @@ export function wish(S, H, C, say) {
   const right = x => x && (hurt() ? x.kind === 'milk' : danger() ? x.kind === 'weapon' : x.kind === 'silly');
   return { choose(fill) { const out = forced || (right(kept) ? kept : pick()); forced = null; kept = out; const quick = danger(), n = quick ? 1 : Math.random() < .35 ? 2 : 1; const J = thrown.length ? thrown : Array.from({ length: n }, () => at(junk())); thrown = []; return { junk: J, out }; }, keep() { }, get next() { return kept; }, force(kind, id, ...j) { thrown = j.map(n => at(JUNK.find(x => x[0] === n))); const L = kind === 'weapon' ? WEAPONS[id] : SILLY.find(x => x[0] === id)?.slice(1); forced = { ...at([kind === 'weapon' ? 'weapons/' + id : id, ...L]), kind, gun: id }; }, lying,
     give(x) { kept = null; if (!x?.g) return; const g = x.g;
-      if (x.kind === 'milk') { g.removeFromParent(); S.onEat?.(1); say('sk_tok', .4, 1.4); return; }
-      if (x.kind === 'weapon') { g.removeFromParent(); const A = window.ARM; if (!A) return; wait = x.gun; A.ready(x.gun).then(() => { let n = 0; const go = () => { if (wait !== x.gun || A.wear(x.gun) || ++n > 40) return; setTimeout(go, 50); }; go(); }); return; }
+      if (x.kind === 'milk') { g.removeFromParent(); S.onEat?.(1); got('milk'); return; }
+      if (x.kind === 'weapon') { g.removeFromParent(); const A = window.ARM; if (!A) return; wait = x.gun; A.ready(x.gun).then(() => { let n = 0; const go = () => { if (wait !== x.gun) return; if (A.wear(x.gun)) { if (x.gun !== 'milk') got('gun'); return; } if (++n > 40) return; setTimeout(go, 50); }; go(); }); return; }
       // the silly thing stays standing in the street, right where he lets go of it
       const s = Math.sin(P.yaw), c = Math.cos(P.yaw), p = V(P.pos.x - c * .75 + s * .35, 0, P.pos.z + s * .75 + c * .35); g.position.set(p.x, C.floor(p.x, p.z), p.z); g.rotation.set(0, P.yaw, 0); g.scale.setScalar(1); g.children[0].position.y = 0; say('sk_down', .6, 1.1); say('sk_tok', .6, .8); lying.push(g); while (lying.length > STAY) lying.shift().removeFromParent(); } };
 }

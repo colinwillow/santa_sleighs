@@ -274,3 +274,8 @@ THE SEWING MACHINE -- no new files: pistol_shot_1..4, ms_clack (all listed above
 
 SANTA'S VOICE (sv1_*, sv2_*.mp3): generated with ElevenLabs (eleven_v3) on Colin's account, his own designed voices santa_washed_up_01 (sv1) and santa_washed_up_02 (sv2); used by pieces/corner/santa/voice.js
 sv3_*.mp3: ElevenLabs Speech to Speech (eleven_multilingual_sts_v2), the sv2 takes performed in the voice santa_washed_up_01
+
+COLLECTING AND BUTTONS (audio/go_*, built by tools/sfx_got.py, played by assets/got.js) -- recorded, all CC0, layered from files credited above, nothing downloaded for it, no synthesis:
+- go_up (st_cork, ms_clack), go_cookie (ck_crunch, sa_fist, ms_clack, st_coin), go_milk and go_gold (ms_clink, ms_clack, hm_gulp, ms_box, sa_thump, st_coin, st_bell), go_gun (sa_thump, pad_latch, mk_metal, ms_clack, mech_lever, st_lid, fi_cassette)
+- go_ammo (gat_casing, ms_rattle, ms_clack, st_lid), go_gift (rs_snap, ms_rustle, ms_tear, ms_box, ms_clack), go_rare (st_ratchet, sa_fistbig, pad_latch, ms_clack, st_bell, mech_lever, st_bikebell, st_coin), go_sack (st_bag, sa_thump, ms_box)
+- go_tap, go_tick, go_out, go_in, go_dry (ms_clack, hm_switch, fi_cassette)
