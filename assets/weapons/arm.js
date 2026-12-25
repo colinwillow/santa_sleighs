@@ -9,6 +9,7 @@ import { ears } from './ears.js';
 import { loot } from './loot.js';
 import { lines } from './line.js';
 import { bag } from './bag.js';
+import { cork } from './cork.js';
 import { U } from '../../pieces/corner/look.js';
 import { damp, turn, RUN } from '../../pieces/corner/santa/moves.js';
 // mag = how much is in it, every = seconds between two shots, load = how fast he reloads
@@ -46,14 +47,14 @@ export async function arm(S, r, cam, H, q) {
   let want = false, key = false, mouse = false, out = 0, arm0 = null, yaw = P.yaw, pitch = 0, beside = 0, tip = 0, aim = 0, idle = 9, wait = 0, spun = 0, back = false, t = 0, spinning = false, star = null, side = 0, reloaded = true, seen = 0;
   // --- thumbs
   // down a chimney or in somebody's living room his hands are his own
-  const home = () => window.IN && (window.IN.state === 'in' || window.IN.play), fire = () => (want || key || mouse) && !home();
+  const home = () => window.IN && (window.IN.state === 'in' || window.IN.play), fire = () => (want || key || mouse) && !home() && !CK.on;
   { const read = I.read; I.read = dt => { acting(dt); const R = I.R, p0 = I.pitch; read(dt); const up = -R.y; if (R.id === null) { out = 0; want = false; arm0 = null; } else { if (up > AIM.at) out += dt; else if (!want) out = 0; if (!want && out > AIM.wait) { want = true; arm0 = R.oy + R.y * 65; }
         // on its way up, and as long as he fires, the thumb tips the aim, not the view
         if (want || up > .25) { I.pitch = p0; R.tilted = 0; } if (want) { R.pend = null; const go = (arm0 - (R.oy + R.y * 65)) / 65, a = Math.max(0, Math.abs(go) - AIM.det) / AIM.span; tip = Math.sign(go) * Math.min(1, a) * (go > 0 ? AIM.up : -AIM.down); } }
       if (!fire()) tip = 0; if (aim > .5) { I.x *= AIM.slow; I.y *= AIM.slow; }
       // backwards: the same steps, played the other way
       wasT = GAITS.map(a => a.time); }; }
-  let athome = false, held = 1; const last = { at: V(), dir: V() };
+  let athome = false, empty = false, held = 1; const last = { at: V(), dir: V() };
   let wasT = []; const GAITS = B.clips.filter(c => /^(dwalk|drun)$/.test(c.name)).map(c => M.mix.clipAction(c)), play = M.D.play; M.D.play = (...a) => { play?.(...a); if (back && aim > .5) GAITS.forEach((A, i) => { const d = A.getClip().duration, go = A.time - wasT[i]; A.time = (((wasT[i] - (go < 0 ? go + d : go)) % d) + d) % d; }); };
   addEventListener('keydown', e => { if (e.repeat) return; if (e.code === 'KeyF') key = true; if (e.code === 'KeyX') next(); if (e.code === 'KeyR') load(); }); addEventListener('keyup', e => { if (e.code === 'KeyF') key = false; }); addEventListener('blur', () => { key = mouse = false; });
   r.domElement.addEventListener('pointerdown', e => { if (e.button === 2) mouse = true; }); addEventListener('pointerup', e => { if (e.button === 2) mouse = false; });
@@ -105,8 +106,8 @@ export async function arm(S, r, cam, H, q) {
   function hands() { if (id === 'star') G.thrown = throwStar; if (id === 'milk') G.thrown = m => { hand.setFromMatrixPosition(m); look(0); shoot(hand); }; }
   // the others come in quietly, one after the other
   const later = (async () => { for (const k of ids) { if (got[k] && pics[k]) continue; if (!window.LOCK) await new Promise(f => setTimeout(f, 500)); await shotOf(k); } await starTwin(); })();
-  const LN = await lines(S, H, F, snd), BG = bag(S, H, F, snd), aimer = sight(S.scene), LT = q.has('night') || q.has('loot') ? await loot(S, H, { ready, wear, own }, F, snd) : null; if (q.has('loot')) { S.drop('gift', { x: P.pos.x + .9, z: P.pos.z - 2.6 }); S.drop('cookie', { x: P.pos.x - .7, z: P.pos.z - 2 }); }
-  function step(dt) { t += dt; const h0 = !!home(); if (h0 !== athome) { athome = h0; G.on(!h0); face.visible(!h0); } const on = fire(), f = free(); idle = on ? 0 : idle + dt; aim = damp(aim, (on || idle < AIM.stay) && f ? 1 : 0, on ? 26 : 9, dt); if (on && aim < .5) aim = .5; const far = look(dt); if (GU.tool === 1 && on) { const c = LN.mean(eye, C.yaw + Math.PI, tip); if (c) { at.copy(c); dir.copy(c).sub(eye).normalize(); } }
+  const LN = await lines(S, H, F, snd), BG = bag(S, H, F, snd), aimer = sight(S.scene), CK = cork(S, H, F, snd, LN), LT = q.has('night') || q.has('loot') ? await loot(S, H, { ready, wear, own }, F, snd) : null; if (q.has('loot')) { S.drop('gift', { x: P.pos.x + .9, z: P.pos.z - 2.6 }); S.drop('cookie', { x: P.pos.x - .7, z: P.pos.z - 2 }); }
+  function step(dt) { t += dt; const h0 = !!home(); if (h0 !== athome) { athome = h0; face.visible(!h0); } const e0 = h0 || CK.on; if (e0 !== empty) { empty = e0; G.on(!e0); } CK.step(dt); const on = fire(), f = free(); idle = on ? 0 : idle + dt; aim = damp(aim, (on || idle < AIM.stay) && f ? 1 : 0, on ? 26 : 9, dt); if (on && aim < .5) aim = .5; const far = look(dt); if (GU.tool === 1 && on) { const c = LN.mean(eye, C.yaw + Math.PI, tip); if (c) { at.copy(c); dir.copy(c).sub(eye).normalize(); } }
     const w = aim > .02 && f && !GU.act ? clamp(turn(yaw - P.yaw), -1.25, 1.25) * aim : 0; G.turn = damp(G.turn, w, 24, dt); G.up = damp(G.up, pitch * aim * .8, 14, dt); if (G.turn !== 0 && Math.abs(G.turn) < 1e-4) G.turn = 0;
     // empty, or left alone half empty: he fills it up by himself
     if (!G.busy && !reloaded) { reloaded = true; left[id] = GU.mag; } wait -= dt; const auto = GU.spin !== undefined, can = on && f && !G.busy && reloaded && !star;
@@ -120,7 +121,7 @@ export async function arm(S, r, cam, H, q) {
     if (id === 'crossbow' && G.A.state.fire.k > 0 && !G.A.state.reload.k) G.A.parts.bolt.visible = false; if (id === 'tape') G.A.parts.strip.visible = false;
     if (!GU.tool && (can || (asked && f && !G.busy && !star)) && (!doing || (GU.combo && doing.t > doing.hit + (blow.late || 0) + GU.next)) && wait <= 0 && left[id] > 0 && Math.abs(turn(yaw - P.yaw) - G.turn) < (GU.act ? .3 : .5)) { if (auto) { if (spun > GU.spin) { shoot(); wait = Math.max(wait + GU.every, 0); } } else if (GU.act) { strike(); wait = doing ? 0 : GU.every; } else { G.fire(); wait = GU.every; if (!GU.hand) { shoot(); wait = GU.every; } } } if (wait < -1) wait = -1;
     if (star) flyStar(dt); F.step(dt); LT?.step(dt, t); LN.step(dt, t); ring(); seen = damp(seen, aim > .5 && !GU.combo ? 1 : 0, 14, dt); aimer(at, cam, seen); }
-  return window.ARM = { step, next, load, later, F, own, LT, LN, BG, get id() { return id; }, get G() { return G; }, left, want: v => { key = v; }, tip: v => { tip = v; }, info: () => ({ yaw, pitch, turn: G.turn, back, aim, live: F.live.length, star: star && [...star.p.toArray(), star.back, star.n], twin: twin?.root.visible, hand: G.g.visible, busy: G.busy, tris: F.W.tris }) };
+  return window.ARM = { step, next, load, later, F, own, LT, LN, BG, CK, get id() { return id; }, get G() { return G; }, left, want: v => { key = v; }, tip: v => { tip = v; }, info: () => ({ yaw, pitch, turn: G.turn, back, aim, live: F.live.length, star: star && [...star.p.toArray(), star.back, star.n], twin: twin?.root.visible, hand: G.g.visible, busy: G.busy, tris: F.W.tris }) };
 }
 const hullOf = root => { let h = null; root.traverse(m => { if (m.isMesh && !m.userData.packed && m.material.side === T.BackSide) h ||= m.material; }); return h; };
 // a small ring of paper where the shot will land
