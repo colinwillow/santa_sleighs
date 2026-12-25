@@ -59,7 +59,7 @@ export async function garage(S, r, cam, H, q) {
   // ---- out of the chair. up = his clock while he does it (rise.js), hurry = the stick is pushed
   const RZ = riser(B), risen = V(), over = t => 1 - sm(t, 1.2, 2.4); let hurry = false, upT = 0;
   const mpose = M.pose; M.pose = dt => {
-    if (up > 0) { if (upT <= 0) { RZ.begin(V(ox + CHAIR[0], 0, oz + CHAIR[1]), FACE); if (held) { held = false; moved.forEach((x, i) => x.quaternion.copy(kept[i])); } } else RZ.undo(); upT = up; clip.setEffectiveWeight(0); mpose(dt); B.root.position.copy(P.pos); B.root.rotation.set(0, P.yaw, 0); RZ.body(up); const g = RZ.onChair(risen.set(-.47, .70, .30), up, c2), k1 = sm(up, .05, .30) * (1 - sm(up, .62, .95)); if (k1 > .01) lookAt(g, .8 * k1); return strip(); }
+    if (up > 0) { if (upT <= 0) { RZ.begin(V(ox + CHAIR[0], 0, oz + CHAIR[1]), FACE); if (held) { held = false; moved.forEach((x, i) => x.quaternion.copy(kept[i])); } } else RZ.undo(); upT = up; clip.setEffectiveWeight(0); mpose(dt); B.root.position.copy(P.pos); B.root.rotation.set(0, P.yaw, 0); RZ.quick = hurry; RZ.body(up); const g = RZ.onChair(risen.set(-.47, .70, .30), up, c2), k1 = sm(up, .05, .30) * (1 - sm(up, .62, .95)); if (k1 > .01) lookAt(g, .8 * k1); return strip(); }
     if (upT > 0) { upT = 0; RZ.undo(); }
     if (held) { held = false; moved.forEach((x, i) => x.quaternion.copy(kept[i])); }
     if (nap <= .001) { clip.setEffectiveWeight(0); mpose(dt); return strip(); }
@@ -69,9 +69,9 @@ export async function garage(S, r, cam, H, q) {
     side.set(Math.cos(P.yaw), 0, -Math.sin(P.yaw)); fwd.set(Math.sin(P.yaw), 0, Math.cos(P.yaw));
     // legs out on the footrest, belly up and down, chin on his chest or rolled to one side
     for (const s of ['Left', 'Right']) { const o = s === 'Left' ? 1 : -1; tip(s + 'UpLeg', side, (.42 * lie) * e); tip(s + 'Leg', side, (-1.05 * lie) * e); tip(s + 'UpLeg', fwd, o * .10 * lie * e); } tip('Spine1', side, (.05 * br * lie - .02) * e); if (sleep) { tip('Neck', side, (.10 + .05 * br) * e); tip('Head', side, (.16 + .05 * br) * e); tip('Head', fwd, .16 * e); }
-    B.root.updateMatrixWorld(true);
+    B.root.updateMatrixWorld(true); RZ.rest(P.pos, P.yaw, lie, e);
     // hands: the left one on his belly, the right one hangs over the arm of the chair until something rings
-    { bone('Spine').getWorldPosition(b); L.arm('Left', local(.16, .95 + .02 * br, .34, c), .95 * e * lie); L.arm('Right', local(-.54, .62, .22, c), .95 * e * (1 - slap.k)); if (slap.k > 0) L.arm('Right', slap.at, slap.k * e); }
+    { bone('Spine').getWorldPosition(b); L.arm('Left', local(.16, SEAT + .45 + .02 * br, .34, c), .95 * e * lie); L.arm('Right', local(-.60, .50, .20, c), .95 * e * (1 - slap.k)); if (slap.k > 0) L.arm('Right', slap.at, slap.k * e); }
     if (!sleep && Q.look) lookAt(Q.look, Q.lookK * e); { const j = jolt(); if (Math.abs(j) > .001) { L.bend(j, P.yaw); tip('Head', fwd, -j * 1.4); tip('Neck', UP, j * 1.1); } const ch = chew(); if (ch) tip('Head', side, .05 * ch); } { const t = mode === 'scene' ? Tm - C.chew : -9, nod = sm(t, -.10, .03) * (1 - sm(t, .10, .5)); if (nod > .01) tip('Head', side, .13 * nod); } strip(); };
   const asleep = () => up > 0 ? false : mode === 'scene' ? Tm < C.awake - .1 : mode === 'nap' ? wake < Z.punch : false, jolt = () => mode === 'scene' ? .55 * wob(Tm, C.punch, 10, 4) : mode === 'nap' ? .55 * wob(wake, Z.punch, 10, 4) : 0, chew = () => { const t = mode === 'scene' ? Tm - C.chew : Tm - Q.crumb; return t > 0 && t < 1.7 ? Math.sin(t * 17) * (1 - t / 1.8) : 0; };
   // where his mouth and belly are, for the crane and the ashtray
@@ -83,7 +83,7 @@ export async function garage(S, r, cam, H, q) {
   // ---- the clock. ring: what each door does in one second x after it opened
   const clockIn = p => { const dx = p.x - ox - CLOCK[0], dz = p.z - oz - CLOCK[1], c = Math.cos(CLOCK[2]), n = Math.sin(CLOCK[2]); p.set(c * dx - n * dz, p.y, n * dx + c * dz); return p; };
   // to his right ear they come, where his hand can get at them
-  const EARS = [[-.68, 1.30, .10], [-.66, 1.18, .16]]; for (const n of [0, 1]) { local(...EARS[n], Q.clock['t' + (n + 1)]); clockIn(Q.clock['t' + (n + 1)]); }
+  const EARS = [[-.66, .95, .10], [-.64, .84, .16]]; for (const n of [0, 1]) { local(...EARS[n], Q.clock['t' + (n + 1)]); clockIn(Q.clock['t' + (n + 1)]); }
   const slapAt = (n, o) => { local(...EARS[n - 1], o); o.y += .02; return o; }, clockRun = (t, c0) => { const k = Q.clock, pop = (x, s, e) => back(x, s, s + .42) * (1 - sm(x, e, e + .22)); k.door1 = pop(t, c0.door1, c0.slap1 + .1); k.pop1 = pop(t, c0.door1 + .08, c0.slap1); k.door2 = pop(t, c0.door2, c0.slap2 + .1); k.pop2 = pop(t, c0.door2 + .08, c0.slap2); k.blow = Math.abs(Math.sin(t * 22)) * k.pop2; k.door3 = back(t, c0.door3, c0.door3 + .1) * (1 - sm(t, c0.punch + 1.6, c0.punch + 2)); const o = c0.punch; k.punch = sm(t, o - .06, o + .05) * (1 - .85 * sm(t, o + .30, o + 1.2)) * (1 - sm(t, o + 1.3, o + 1.6)) + .03 * wob(t, o + .05, 30, 6); let s = 0; for (const [n, d] of [[1, c0.slap1], [2, c0.slap2]]) { const w = sm(t, d - .62, d - .18) * (1 - sm(t, d + .22, d + .75)); if (w > s) { s = w; slapAt(n, slap.at); const h = 1 - lin(t, d - .13, d); slap.at.y += .24 * h; slap.at.addScaledVector(side, -.08 * h); } } slap.k = s; };
   // the glove goes to his right cheek and stops there
   const aimGlove = () => { const t = Q.clock.t3; out(Q.him.mouth, t); t.y += .09; t.addScaledVector(side, -.13).addScaledVector(fwd, .04); clockIn(t); a.set(0, 1.545, .04).sub(t).normalize(); t.addScaledVector(a, .22); };
