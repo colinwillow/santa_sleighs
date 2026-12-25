@@ -8,6 +8,8 @@ import { HER } from '../../../assets/diner/waitress.js';
 export const MOVES = ['stand', 'glance', 'wipe', 'walk', 'pour', 'push', 'smoke'], LOOPS = ['stand', 'wipe', 'walk'], RATE = { walk: .85 }, FAST = { pour: .3, push: .25 };
 // seconds of her clips (gestures.py): when the jug is in her fist, when the milk runs, when the glass leaves her hand, when the cigarette is between her fingers
 const JUG = [.70, 3.76], MILK = [1.75, 3.15], PUSH = .80, CIG = [.88, 8.28];
+// while she serves, the camera behind him goes a little to the side: past his back and through the gap between till and pie case one sees her pour. [from which seat (x) on, how far]; the seats further left have no such line. A swipe of the player's ends it
+const SIDE = [[1, -.1], [0, .42], [-1, .28]], SWING = 1.7;
 const Z = HER.counter.stand, HOME = [-.35, Z], SERVE = [.67, Z], WAY = [.16, Z - .16], NOTICE = 1.1, SLOW = 1.2;
 export async function waitress(S, H, A) {
   const root = A.root, R = A.parts; root.updateMatrixWorld(true); const floor = A.spots.waitress_serve.at[1], v = new T.Vector3(), w3 = (x, z) => { v.set(x, floor, z).applyMatrix4(root.matrixWorld); return [v.x, v.z]; }, ry = root.rotation.y, top = v.set(0, floor, 0).applyMatrix4(root.matrixWorld).y, [x0, z0] = w3(...HOME);
@@ -32,6 +34,8 @@ export async function waitress(S, H, A) {
     else if (stage === 'push') { p.face(ry, dt, 6); if (!W.sent && p.t >= PUSH) { W.sent = true; job.glass.slide(); job = null; } if (p.done) { stage = 'watch'; t = 0; p.go('stand'); } }
     else if (stage === 'watch') { if (job) { stage = 'pour'; p.go('pour'); } else if (t > SLOW) { stage = 'back'; W.path = [WAY, HOME]; p.go('walk'); } }
     else if (stage === 'back') { if (to(W.path[0], dt)) { W.path.shift(); if (!W.path.length) { stage = 'home'; t = 0; p.go('wipe'); wait = 5; } } }
+    if (job && stage === 'go' && !W.side) { const k = SIDE.find(x => job.seat > x[0]); W.side = { a: k ? k[1] : 0, on: !!k && Math.abs(wrap(H.C.yaw - ry)) < .6 }; } if (stage === 'back' || stage === 'home') W.side = null;
+    if (W.side?.on && dt > 0) { if (Math.abs(H.I.yaw || 0) > 1e-4) W.side.on = false; else H.I.yaw = (H.I.yaw || 0) + wrap(ry + W.side.a - H.C.yaw) * (1 - Math.exp(-SWING * dt)); }
     p.step(dt); p.B.root.visible = seen;
     // her head: she looks at him while she stands, not while she works
     const eye = near < 6 && ['stand', 'glance', 'push'].includes(p.now), side = wrap(Math.atan2(H.P.pos.x - p.pos.x, H.P.pos.z - p.pos.z) - p.yaw); look += ((eye && Math.abs(side) < 1.9 ? Math.max(-.85, Math.min(.85, side)) : 0) - look) * (1 - Math.exp(-4 * dt));

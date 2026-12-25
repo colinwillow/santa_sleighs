@@ -19,7 +19,7 @@ const CELL = .5, AREA = { x0: -17, x1: 17, z0: -62, z1: 13 };
 const WIN = [1704, 256, 256, 256], PX = [[.105, .355], [.38, .62], [.648, .893]], PY = [[.147, .492], [.52, .865]];
 export async function world(S, skip = [], area = AREA) {
   const X0 = area.x0, Z0 = area.z0, NX = Math.min(400, Math.ceil((area.x1 - X0) / CELL)), NZ = Math.min(400, Math.ceil((area.z1 - Z0) / CELL));
-  const G2 = new Map(), tower = [], P = [], K = [], v = V(), out = new Set([S.far, ...skip]); S.scene.updateMatrixWorld(true);
+  const G2 = new Map(), tower = [], P = [], K = [], v = V(), out = new Set(skip); S.scene.updateMatrixWorld(true);
   // plain numbers, and a rest now and then (PAUSE in kit.js): this is every triangle of the street, while he plays
   const L = [], find = o => { if (out.has(o) || o.userData.town || o.userData.unread) return; const g = o.geometry, a = g?.attributes; if (o.isMesh && a.aK && !g.index && !o.isSkinnedMesh && !o.isInstancedMesh && !/t\.a<\.5/.test(o.material.fragmentShader)) L.push([a, o.matrixWorld.elements.slice()]); o.children.forEach(find); }; find(S.scene);
   const grab = (a, E, from, to) => { const X = a.position.array, k4 = a.aK.array; for (let i = from; i < to; i += 3) {
