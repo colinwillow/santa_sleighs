@@ -1,5 +1,5 @@
 # SILENT NIGHT SHIFT: THE STORY, third version (Dec 25)
-One clean version out of Colin's outline, the producer's second version and two answers from ChatGPT that Colin pasted for picking through. **Still brainstorming: build nothing before Colin says so.** Older versions are in git (c97de616, 05d4108b, cf9b350f).
+One clean version out of Colin's outline, the producer's second version and two answers from ChatGPT that Colin pasted for picking through. **Colin, Dec 25: "yes, start with the garage scene". Only beat 1 is approved for building; everything after it waits until he has played it and says go.** Older versions are in git (c97de616, 05d4108b, cf9b350f).
 
 ## In two sentences
 Santa ruins Christmas twice in one night, first out of laziness, then with a glass of milk. Now he has to fix it before anybody finds out it was him, and everybody has known since breakfast.
@@ -66,7 +66,7 @@ Returns → "product recall" → "scheduled maintenance" → a magnetic sign on 
 
 ## Card for beat 1, the garage (proposal, the first thing to build)
 - **Place:** the garage we have, one room.
-- **To do:** get up and get dressed: pants, boot, coat from the rafters, bag.
+- **To do:** get up and get dressed: pants, boot, hat from the rafters (his model has no coat), bag.
 - **Joke:** machines have been feeding him in his sleep, and they go on doing it while you try to walk past. Refrigerator: only milk. Second refrigerator: only milk.
 - **Surprise:** you can sit down again, and he falls asleep again.
 - **Afterwards:** he is dressed, the bag is in his hand, the door is open. You know him without a word being said.
