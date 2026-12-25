@@ -22,6 +22,7 @@ import { repairs } from './repairs.js';
 import { cinema } from './cinema.js';
 import { halfbuilt } from './halfbuilt.js';
 import * as K from './takers.js';
+import { gingerbread, SOUNDS as SB } from './gingerbread.js';
 export default {
   title: 'Houses', plates: 'plates.webp',
   items: [
@@ -65,6 +66,8 @@ export default {
     { id: 'halfbuilt', name: 'House nobody finished', tags: ['house', 'walk in', 'climb', 'tarpaulin comes off'], size: [8, 8.2, 8], build: halfbuilt },
     { id: 'halfbuilt_night', name: 'House nobody finished, dark', tags: ['house'], size: [8, 8.2, 8], build: (P, o) => halfbuilt(P, { lights: false, seed: 37, snow: 1.3, ...o }) },
     { id: 'halfbuilt_far', name: 'House nobody finished, far away', tags: ['house', 'far'], size: [8, 8.2, 8], build: (P, o) => halfbuilt(P, { far: true, ...o }) },
+    { id: 'gingerbread', name: 'Gingerbread house, second prize', tags: ['house', 'walk in', 'breaks'], onSnow: true, size: [8.8, 7.2, 5.8], build: gingerbread },
+    { id: 'gingerbread_far', name: 'Gingerbread house, far away', tags: ['house', 'far'], size: [8.8, 7.2, 5.8], build: (P, o) => gingerbread(P, { far: true, ...o }) },
     { id: 'street_star', name: 'Star over the road, a point for every house', tags: ['street', 'light'], size: [8.6, 7, .6], build: frame },
     { id: 'snow_eased', name: 'Snow family, street lit again', tags: ['figure'], size: [1.9, 1.5, 1.3], build: snowEased },
     { id: 'take_mat', name: 'Doormat, worn through', tags: ['door', 'small'], size: [1, .04, .55], build: K.mat },

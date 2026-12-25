@@ -1,0 +1,4 @@
+{ "name": "The parade float", "ground": "empty", "things": [
+  ["yard/parade_float",-0.5,-12,0,100],
+  ["yard/finish_ribbon",-0.5,-5.65,0,100]
+] }

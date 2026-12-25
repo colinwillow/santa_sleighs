@@ -240,7 +240,13 @@ THE CLOCKING-IN MACHINE (audio/ci_*.mp3, cut by tools/sfx_clockin.py) -- recorde
 - ci_timer_ring: "Egg Timer, Ticking, Ringing" by Kinoton, https://freesound.org/s/468081/        ci_toast_on, ci_toast_pop: "Toaster Start and Stop" by drewtait, https://freesound.org/s/676374/
 - ci_garage: "Opening Old Garage Door" (its author's account is deleted), https://freesound.org/s/383828/        ci_crackle_loop: "gramophone_crackle.wav" by 3bagbrew, https://freesound.org/s/57746/
 - ci_yawn: "Yawn Male" by alegemaate, https://freesound.org/s/364695/ (played slower)
+THE PARADE FLOAT (audio/yf_*.mp3, cut by tools/sfx_float.py) -- recorded, CC0 on Freesound (looked up on its own page), no synthesis; its other sounds are files credited above
+- yf_wake, yf_one_loop, yf_two_loop, yf_ho, yf_sigh: "Harmonium Samples - All Keys and Drones" by donyaquick, https://freesound.org/s/330410/ (single keys laid together to two chords; the sigh is played slower and slower)
 FOUND WITHOUT A LINE (Dec 25, sound by numbers; the notes were in Cyanide's audio/AUDIO.md)
 - loop_jet (the two-seater sleigh's engine): the steady 2.0-4.7 s of "Rocket launch" (l.mp3), CC0: https://opengameart.org/content/rocket-launch
 - loop_footjet, loop_slide, jingle_1: not recordings all through (sci-fi engines, a blade drone, a game tune): only the paused old game plays them; the new one plays mech_conv_loop, sa_slide_loop and pu_bell_2 instead
 - bh_wood_1..4 (the wood bumps under the flying sleigh): "75 CC0 breaking / falling / hit SFX" and "100 CC0 SFX" (rubberduck), layered, build 334: https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx , https://opengameart.org/content/100-cc0-sfx
+
+THE RECORD OF THE THREE SINGERS (audio/cl_*.mp3; cut by tools/sfx_carol.py) -- recorded, each one CC0 (looked up on its own page)
+- cl_carol, cl_last: "Good King Wenceslas.m4a" by guyburns, https://freesound.org/s/483810/ (18 people singing round a piano; the tune is of 1582, the words of 1853),
+  under it the crackle of "gramophone_crackle.wav" by 3bagbrew, https://freesound.org/s/57746/

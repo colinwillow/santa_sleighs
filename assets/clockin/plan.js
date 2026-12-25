@@ -2,7 +2,9 @@
 // Axes of the wall: x = to the right as one looks at it, y = up, z = out of the wall towards us. He stands at HIM and looks at us; the gate is in the wall on the right.
 export const ROOM = { x0: -2.3, x1: 1.45, h: 5.0, d: 4.7, gate: [.35, 2.95, 2.75] }, AT = [-2.3, 4.9, Math.PI / 2], HIM = [0, 0, 1.25];
 // seconds after the card is swallowed. Two seconds of nothing first: the pause is the joke
-export const CUE = { timer: 2, drop: 2.9, roll: 3.1, ladle: 6.9, needle: 7.9, wind: 8.2, vac: 9, hat1: 10.1, suck: 11, hat2: 12.3, back: 12.8, brooms: 13, grab: 13.7, snap1: 14.4, snap2: 15.2, hood: 15.3, warm: 16.1, toast: 17.1, pump: 17.8, full: 19, hang: 19.9, arm: 19.95, comb: 21.0, stuck: 21.6, tug: 22.6, free: 23.1, sack: 23.2, gate: 23.5, open: 25, bell: 25, bell2: 26.2, out: 25.4, end: 27.4 };
+export const CUE = { timer: 2, drop: 2.9, roll: 3.1, ladle: 6.9, needle: 7.9, wind: 8.2, vac: 9, hat1: 10.1, suck: 11, hat2: 12.3, back: 12.8, brooms: 13, grab: 13.7, snap1: 14.4, snap2: 15.2, hood: 15.3, warm: 16.1, toast: 17.1, pump: 17.8, full: 19, hang: 19.9, arm: 19.95, comb: 21.0, stuck: 21.6, tug: 22.6, free: 23.1, sack: 23.2, gate: 23.5, open: 25, bell: 25, bell2: 26.2, peg: 25.05, shove: 26.0, hand: 26.15, out: 25.4, end: 27.4 };
+// his sack comes along a bent curtain rail under the ceiling: where the rail runs, how long the rope is, how far the sack swings on at its end until his back stops it
+export const RAIL = [[-1.92, 4.66, 2.10], [-1.55, 4.61, 2.06], [-1.18, 4.55, 1.90], [-.86, 4.50, 1.62]], ROPE = 2.36, SWING = .25;
 // which step fails, and when the machine stands still for it: A the bauble, B the second glove, C the milk pump
 export const FAIL = [{ id: 'bauble', at: 6.75 }, { id: 'glove', at: 15.1 }, { id: 'pump', at: 18.1 }], WAIT = { long: 4.2, turn: 1.7, hit: 2.75 };
 // the bauble's way: down three gutters. [x, y, z] and the second it is there
