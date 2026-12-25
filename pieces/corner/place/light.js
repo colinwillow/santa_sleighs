@@ -1,4 +1,5 @@
 // The light versions of a thing, for places Santa is not in: its own set/word_far where there is one, else its shape with the small stuff melted together. No outline shells, no short strokes, nothing moves.
+// The far word is built with the colours and sizes of the thing itself.
 // harvest(k) gives two of them, near and far, as plain numbers in the thing's own axes, one bundle per material; town.js pours them into a few big meshes per place.
 import * as T from 'three';
 import { make, loadSet, materialsFor, SETS } from '../../../assets/kit.js';
@@ -35,7 +36,7 @@ export async function bake(keys) {
 }
 export function harvest(k) { if (!done.has(k)) done.set(k, take(k).catch(e => { done.delete(k); throw e; })); return done.get(k); }
 async function take(k) {
-  const f = await farId(k), A = await make(f || k, null, { loose: true }), by = new Map(), ink = { mat: null, a: [], b: [], c: [], s: [] }, box = new T.Box3(); A.root.updateMatrixWorld(true); inv.copy(A.root.matrixWorld).invert();
+  const f = await farId(k), own = f && (await loadSet(k.split('/')[0])).items.find(i => i.id === k.split('/')[1])?.opt, A = await make(f && !k.startsWith('cars/') ? f : k, null, { ...own, ...(f ? { far: 1 } : {}), loose: true }), by = new Map(), ink = { mat: null, a: [], b: [], c: [], s: [] }, box = new T.Box3(); A.root.updateMatrixWorld(true); inv.copy(A.root.matrixWorld).invert();
   A.root.traverse(m => { const g = m.geometry; if (!m.isMesh || m.userData.packed) return; for (let q = m; q; q = q.parent) if (!q.visible) return; rel.multiplyMatrices(inv, m.matrixWorld);
     if (g.attributes.aA) { ink.mat ||= m.material; const { aA, aB, aC, aS } = g.attributes; for (let i = 0; i < (g.instanceCount ?? aA.count); i++) { v.fromBufferAttribute(aA, i).applyMatrix4(rel); n.fromBufferAttribute(aB, i).applyMatrix4(rel); if (v.distanceTo(n) < (f ? .12 : .4)) continue; ink.a.push(v.x, v.y, v.z, aA.getW(i)); ink.b.push(n.x, n.y, n.z, aB.getW(i)); ink.c.push(aC.getX(i) * 255, aC.getY(i) * 255, aC.getZ(i) * 255, 255); ink.s.push(aS.getX(i), aS.getY(i)); } return; }
     if (!g.attributes.aK) return; N3.getNormalMatrix(rel); let b = by.get(m.material); if (!b) by.set(m.material, b = { mat: m.material, p: [], n: [], c: [], u: [], k: [] }); const { position: P, normal: Q, color: C, uv: W, aK: K } = g.attributes; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(rel); n.fromBufferAttribute(Q, i).applyMatrix3(N3).normalize(); box.expandByPoint(v); b.p.push(v.x, v.y, v.z); b.n.push(n.x, n.y, n.z); b.c.push(C.getX(i) * 255, C.getY(i) * 255, C.getZ(i) * 255); b.u.push(W.getX(i), W.getY(i)); b.k.push(K.getX(i), K.getY(i), K.getZ(i), K.getW(i)); } });
