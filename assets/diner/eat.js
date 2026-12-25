@@ -24,7 +24,8 @@ export function eater(H) {
     if (t < .46) o.from(from); L.bend((o.stand ? .42 : .30) * reach * (1 - up), P.yaw); L.mouth(m); p.copy(from).lerp(m, up); L.arm('Right', p, reach * (1 - sm(t, .92, END)));
     if (t > .38 && !o.done) { L.hand('Right', h); e.set(-.35 - .8 * up, P.yaw, 0, 'YXZ'); h.lerpVectors(from, h, sm(t, .38, .46)); o.held(mat.compose(h, q.setFromEuler(e), one), up); }
     if (t > .84 && !o.done) { o.done = 1; if (o.crumbs) { if (!dust) { dust = soot(...o.crumbs); B.root.parent.add(dust.mesh); } dust.puff(m, new T.Vector3(0, -.7, 0), .26); } say(B.root, 'dn_bite'); o.bite?.(m); } if (t >= END) o = null; };
-  men.set(H, E); return E;
+  // his milk (assets/weapons/milk.js) waits meanwhile, and the bottle is not in the same hand
+  H.hand = () => !!o; men.set(H, E); return E;
 }
 const inv = new T.Matrix4(), s = new T.Vector3();
 // puts a part where a world matrix says, whatever it hangs on

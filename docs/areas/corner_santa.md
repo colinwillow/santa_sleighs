@@ -166,3 +166,13 @@ For the clocking-in machine, played like every other move (`act(H.M, 'yawn' | 's
 
 ## The old man ducks (Dec 25, `people/oldman.js`; sheet `oldman_flinch.jpg`)
 A shot within 13 m (`S.loud(at, far)`) makes him duck with his hands at his face for a good half second; then he comes up and shakes his fist. At most once in 6 s. `S.loud` is a chain now: whoever wants to hear shots keeps the old one and calls it first (old man, neighbour, `assets/yard/men.js`).
+
+## The elf comes along on the delivery round (Dec 25, `people/helper.js`; `?deliver=1&elf=1`; sheet `elf_helper.jpg`)
+Off without `elf=1`; one line in `assets/houses/deliver.js` brings him. All numbers are in `HELP`.
+- He trots with his too big present at Santa's shoulder, .45 m back and .95 m to the side on an upright phone, 1.2 and 1.35 on a wide one. Two or three metres behind would be behind the camera. He keeps to the way Santa took; far behind and out of the picture he takes a short cut.
+- Every 16 to 30 s of trotting he runs into a pole or a bin that is near, falls, fetches the present.
+- The big dumpster (only where the weapons are, `ARM.SE`): he is in it first, head down, boots kicking, until Santa has searched it or for 6.5 s. He finds nothing; what is inside stays Santa's.
+- A door: puts the present down, up the steps, rings, cowers behind Santa until the light is on.
+- A monster within 8 m (`S.foes`): throws the present at it (power .16, a bottle of milk has .5), runs, hides behind a car. After 2.5 s without one within 13 m he comes back; if his present is far away he gets a new one from the sack.
+- He is in no list of solids or foes: nobody bumps into him, nothing hits him. While Santa is on a roof he waits below.
+- Weight: `far.mjs` makes shorter lists of triangles over the same points (`elf_far.bin` 3600, `elf_far_ink.bin` 1600), used from 2.4 m on; no outline from 11 m, nothing from 32 m. With present about 6,500.
