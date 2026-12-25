@@ -1,8 +1,8 @@
 [
  ["diner","Diner, outside",22184,4],
  ["diner_shut","Diner, shut for good",20560,4],
- ["diner_room","Diner, the room",44963,5],
- ["diner_whole","Diner, outside and inside",63994,4],
+ ["diner_room","Diner, the room",44977,5],
+ ["diner_whole","Diner, outside and inside",64008,4],
  ["stool","Stool",1634,3],
  ["stool_taped","Stool, taped",1654,3],
  ["booth","Booth",2004,3],
