@@ -1,35 +1,20 @@
 // The parking lot (street.html?lot=1): the open place to fight in. The ground, the cars and the lamps are layouts/lot.json; here is what a layout cannot say:
-// the bank of ploughed snow round it (that is where it ends: one sees what stops him), the wires from pole to pole, and all the weapons, lying in a row in the first lane.
+// torn snow edges, heaps, ruts, the light under the lamps, the wires from pole to pole, and all the weapons, lying in a row in the first lane. The bank round it, where it ends, is rim.js.
 import * as T from 'three';
 import { Build } from '../build.js';
 import { U } from '../look.js';
 export const ROW = { z: 9.6, x: -.5, gap: 2.3, seen: 26, all: ['gatling', 'snowblower', 'crossbow', 'bauble', 'wreath', 'star', 'bell', 'grapple', 'tape', 'toaster'] };
-const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), hash = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
-// from the inside to the outside: how far, how high
-const BANK = [[-1.5, -.05], [-.7, .42], [.1, 1.15], [1, 1.75], [2.2, 1.95], [3.8, 1.35], [6.5, .3]];
-function bank(S) {
-  const b = S.box, B = new Build(), W = b.x1 - b.x0, D = b.z1 - b.z0, R = 7, loop = [];
-  const line = (x0, z0, x1, z1, nx, nz) => { const l = Math.hypot(x1 - x0, z1 - z0), n = Math.round(l / 1.5); for (let i = 0; i < n; i++) loop.push([x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n, nx, nz]); }, arc = (cx, cz, a) => { for (let i = 0; i < 8; i++) { const w = a + i / 8 * Math.PI / 2; loop.push([cx + Math.cos(w) * R, cz + Math.sin(w) * R, Math.cos(w), Math.sin(w)]); } };
-  line(b.x0 + R, b.z0, b.x1 - R, b.z0, 0, -1); arc(b.x1 - R, b.z0 + R, -Math.PI / 2); line(b.x1, b.z0 + R, b.x1, b.z1 - R, 1, 0); arc(b.x1 - R, b.z1 - R, 0); line(b.x1 - R, b.z1, b.x0 + R, b.z1, 0, 1); arc(b.x0 + R, b.z1 - R, Math.PI / 2); line(b.x0, b.z1 - R, b.x0, b.z0 + R, -1, 0); arc(b.x0 + R, b.z0 + R, Math.PI);
-  const N = loop.length, shop = q => q[1] < b.z0 + .1 && q[0] > -14.6 && q[0] < 12.6, at = (i, j) => { const q = loop[(i + N) % N], e = (hash(i % N, j) - .5), [o, h] = BANK[j], k = .72 + .5 * hash((i % N) >> 1, 3) + (hash(i % N, 9) - .5) * .25, out = o + (j && j < 6 ? e * .55 : 0); return [q[0] + q[2] * out, S.ground(q[0] + q[2] * out, q[1] + q[3] * out) * (o > 0 ? 1 : 1) + (j && j < 6 ? h * k + e * .22 : h), q[1] + q[3] * out]; };
-  const pos = [], tri = (...p) => { for (const q of p) pos.push(...q); };
-  for (let i = 0; i < N; i++) { if (shop(loop[i]) || shop(loop[(i + 1) % N])) continue; for (let j = 0; j < BANK.length - 1; j++) { const a = at(i, j), c = at(i + 1, j), d = at(i, j + 1), e = at(i + 1, j + 1); (i + j) % 2 ? (tri(a, d, c), tri(c, d, e)) : (tri(a, d, e), tri(a, e, c)); } const p = at(i, 4), q = at(i + 1, 4); if (hash(i, 5) > .35) B.seg(p, q, .02, undefined, .02); }
-  for (let i = 0; i < pos.length; i += 9) { const y = (pos[i + 5] - pos[i + 2]) * (pos[i + 6] - pos[i]) - (pos[i + 3] - pos[i]) * (pos[i + 8] - pos[i + 2]); if (y < 0) for (let k = 0; k < 3; k++) [pos[i + 3 + k], pos[i + 6 + k]] = [pos[i + 6 + k], pos[i + 3 + k]]; }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); g.computeVertexNormals(); B.add(g, { c: 0xcdc3a6, snow: 1, ink: 0 });
-  // what stops him: the straight sides are there already (empty.js), the round corners are eight blocks each
-  for (const q of loop) if (Math.abs(q[2]) > .05 && Math.abs(q[3]) > .05) S.solids.push({ x: q[0] + q[2] * .9, z: q[1] + q[3] * .9, hx: .95, hz: .9, yaw: Math.atan2(q[2], q[3]), y0: -1, y1: 20, n: 'edge' });
-  return B;
-}
+const hash = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 // low heaps between the cars, up to the knee, he runs over them: x, z, half length, half width, height, turned
 const HEAPS = [[2.6, 5.2, 2.6, 1.5, .42, .3], [-9.5, 5.4, 3.2, 1.7, .5, -.2], [12.5, 3.2, 2.8, 1.6, .45, .5], [1.8, -21.6, 2.2, 1.4, .4, -.4], [-1.9, -9.4, 0, 0, 0, 0], [16, -8.4, 3, 1.7, .5, .15], [-15, -9.6, 3, 1.6, .5, .1], [-15.6, -23, 2.6, 1.7, .48, .6], [17, -22.4, 3.2, 1.7, .5, -.3], [-6, 17.6, 3, 1.6, .5, .2], [5.6, 18, 2.4, 1.5, .42, -.3], [-28, 5, 2.6, 1.6, .45, .3], [28, 4, 2.8, 1.6, .5, .4], [-14, -35, 3, 1.7, .5, 0], [20, -34.6, 2.6, 1.6, .45, .2]].filter(h => h[4]);
 const heapAt = (x, z) => { let y = 0; for (const [cx, cz, a, b, h, w] of HEAPS) { const c = Math.cos(w), s = Math.sin(w), u = ((x - cx) * c - (z - cz) * s) / a, v = ((x - cx) * s + (z - cz) * c) / b, r = u * u + v * v; if (r < 1) y = Math.max(y, h * (1 - r) * (1 - r) * (1 + .25 * Math.sin(u * 5 + cx)) + .02); } return y; };
-const LANE = 6.5, HALF = 2.55, MZ = -9;
+const LANE = 6.5, HALF = 2.55, MZ = -9, MX0 = -39.5, MX1 = 38.5, MZ0 = -48, MZ1 = 30;
 // torn edges: a low lip of snow along every lane, its rim wanders into the lane and back. Then the heaps, and the ruts of cars that turned in and stood here
 function snow(S, B) {
-  const pos = [], b = S.box, y = (x, z) => S.ground(x, z), geo = c => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); g.computeVertexNormals(); B.add(g, c); pos.length = 0; }, tri = (p, q, r) => { const up = (q[2] - p[2]) * (r[0] - p[0]) - (q[0] - p[0]) * (r[2] - p[2]); pos.push(...p, ...(up > 0 ? [...q, ...r] : [...r, ...q])); };
+  const pos = [], y = (x, z) => S.ground(x, z), geo = c => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); g.computeVertexNormals(); B.add(g, c); pos.length = 0; }, tri = (p, q, r) => { const up = (q[2] - p[2]) * (r[0] - p[0]) - (q[0] - p[0]) * (r[2] - p[2]); pos.push(...p, ...(up > 0 ? [...q, ...r] : [...r, ...q])); };
   const strip = (to, from, till, seed) => { let old = null; for (let t = from, i = 0; t < till + .01; t += .55, i++) { const n = hash(i, seed), m = Math.sin(t * .9 + seed) * .22 + Math.sin(t * .31 + seed * 2) * .3, inn = -.35 - Math.max(-.3, m) - n * .42, row = [[inn, .012], [inn + .16, .07 + n * .05], [.35 + n * .3, .13 + hash(i, seed + 9) * .1], [1.1 + n * .5, .055]].map(([o, h]) => { const [x, z] = to(t, o); return [x, y(x, z) * (o > .4 ? 1 : 0) + h, z]; }); if (old) for (let k = 0; k < 3; k++) { tri(old[k], old[k + 1], row[k]); tri(row[k], old[k + 1], row[k + 1]); } old = row; } };
-  for (const [k, sz] of [-1, 0, 1].flatMap(k => [-1, 1].map(s => [k, s]))) { const c = MZ + k * 26 + sz * LANE; for (const o of [-1, 1]) for (const [x0, x1] of [[b.x0 - .5, -.5 - HALF - .2], [-.5 + HALF + .2, b.x1 + .5]]) strip((t, u) => [t, c + o * (HALF + u)], x0, x1, c * 1.7 + o + x0); }
-  for (let j = -3; j < 3; j++) { const z0 = MZ + j * 13 + LANE + HALF, z1 = z0 + 13 - 2 * HALF; if (z1 < b.z0 || z0 > b.z1) continue; for (const o of [-1, 1]) strip((t, u) => [-.5 + o * (HALF + u), t], Math.max(b.z0, z0 - .3), Math.min(b.z1, z1 + .3), j * 3.1 + o); }
+  for (const [k, sz] of [-1, 0, 1].flatMap(k => [-1, 1].map(s => [k, s]))) { const c = MZ + k * 26 + sz * LANE; for (const o of [-1, 1]) for (const [x0, x1] of [[MX0, -.5 - HALF - .2], [-.5 + HALF + .2, MX1]]) strip((t, u) => [t, c + o * (HALF + u)], x0, x1, c * 1.7 + o + x0); }
+  for (let j = -3; j < 3; j++) { const z0 = MZ + j * 13 + LANE + HALF, z1 = z0 + 13 - 2 * HALF; if (z1 < MZ0 || z0 > MZ1) continue; for (const o of [-1, 1]) strip((t, u) => [-.5 + o * (HALF + u), t], Math.max(MZ0, z0 - .3), Math.min(MZ1, z1 + .3), j * 3.1 + o); }
   geo({ c: 0xcdc3a6, snow: 1, ink: 0 });
   for (const [cx, cz, a, w0, , w] of HEAPS) { const N = 18, M = 5, at = (i, j) => { const q = i / N * 6.2832, r = j / M, u = Math.cos(q) * a * r, v = Math.sin(q) * w0 * r, x = cx + u * Math.cos(w) + v * Math.sin(w), z = cz - u * Math.sin(w) + v * Math.cos(w); return [x, y(x, z) + heapAt(x, z) + .01, z]; }; for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { tri(at(i, j), at(i + 1, j), at(i, j + 1)); tri(at(i, j + 1), at(i + 1, j), at(i + 1, j + 1)); } }
   geo({ c: 0xcdc3a6, snow: 1, ink: 0 });
@@ -46,7 +31,7 @@ function light(S, scene, lamps) {
   scene.add(g);
 }
 export async function lot(S, H, things) {
-  const B = bank(S), root = new T.Group(), poles = things.filter(o => o.k === 'street/pole_town').sort((a, b) => a.x - b.x || a.z - b.z); snow(S, B); { const g = S.ground; S.ground = (x, z) => g(x, z) + heapAt(x, z); }
+  const B = new Build(), root = new T.Group(), poles = things.filter(o => o.k === 'street/pole_town').sort((a, b) => a.x - b.x || a.z - b.z); snow(S, B); { const g = S.ground; S.ground = (x, z) => g(x, z) + heapAt(x, z); }
   // the arms of the lamps, too thin for the light version
   for (const o of things) if (o.k === 'street/lamp_two') { const y = S.ground(o.x, o.z), at = [[-1.15, 4.5], [-.75, 4.52], [-.36, 4.15], [.2, 4.55], [.6, 4.55]]; for (let i = 1; i < 5; i++) B.seg([o.x + at[i - 1][0], y + at[i - 1][1], o.z], [o.x + at[i][0], y + at[i][1], o.z], .05); }
   light(S, S.scene, things.filter(o => o.k === 'street/lamp_two')); const over = [[-37.2, -22], [-9.8, -35.6], [11.2, -20.4], [36.2, -22]];
