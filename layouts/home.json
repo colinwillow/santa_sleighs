@@ -1,0 +1,7 @@
+{ "name": "Home street", "ground": "empty", "things": [
+  ["places/road_straight", -0.5, -9, 90, 100],
+  ["places/road_straight", 25.5, -9, 90, 100],
+  ["places/road_straight", -26.5, -9, 90, 100],
+  ["places/road_straight", 51.5, -9, 90, 100],
+  ["places/road_straight", -52.5, -9, 90, 100]
+] }

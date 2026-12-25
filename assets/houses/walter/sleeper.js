@@ -37,7 +37,7 @@ export async function sleeper({ S, home, plan, who = 'oldman' }) {
       if (shown === 3) { if (p.now === 'peek') peeked += dt; const d = me ? Math.hypot(me.x - cx, me.z - cz) : 99; if (peeked > .7 && d < NOISE.see && me.z < plan.rooms.living[3] + .4 && me.z > plan.rooms.living[2] && v > NOISE.moves) return Z.wake(); }
       // after a while on his side he rolls back
       lay = side && shown === 0 ? lay + dt : 0; if (lay > 16) { lay = 0; side = false; p.go('settle'); }
-      lid(shown === 3 && p.now === 'peek' ? 1 : 0, 0, dt); p.step(dt);
+      lid(0, shown === 3 && p.now === 'peek' ? 1 : 0, dt); p.step(dt);
       // the snoring goes with his breath
       if (shown === 0 && (p.now === 'lie' || p.now === 'side')) { const u = p.t / p.len(p.now); if (pt < .06 && u >= .06 || u < pt - .5 && u >= .06) say(p.B.root, 'wl_snore', .9, .95, { reach: 6 }); if (pt < .56 && u >= .56) say(p.B.root, 'wl_in', .45, .8, { reach: 6 }); pt = u; } } };
   Z.reset(); return Z;

@@ -81,12 +81,14 @@ export async function walter(S, H, { x, z, a: yaw = 0, r, cam, plan = WALTER, id
   use({ at: () => W(plan.picture[0], .8, plan.picture[2] + .5), r: 1.25, icon: 'hand', edge: () => A?.parts.picture, when: () => idle() && Z.asleep, go: () => { reach = { t: 0 }; } });
   use({ at: () => W(plan.stand[0], .4, plan.stand[1]), r: 1.4, back: true, icon: 'gift', when: () => idle() && Z.asleep && !given && !!S.sack && (/back|drag/.test(S.sack.state) || S.sack.near), go: give });
   let rattle = 0, rest = 0, froze = false, open0 = false;
+  // the camera inside the shut house, looking out: the walls are one-sided and make way, so what hangs on them has to go too (door, wreath, lantern). Only their meshes: a blow still finds the door
+  let shy = false; const eye = cam.position.clone(), clearWay = () => { const b = plan.body; O.root.worldToLocal(eye.copy(cam.position)); const k = eye.x > b[0] && eye.x < b[1] && eye.z > b[2] && eye.z < b[3] + .1 && eye.y < 4; if (k === shy) return; shy = k; for (const n of ['door', 'back', 'pl', 'pl_on']) for (const c of O.parts[n].children) c.visible = !k; };
   const API = { near: 22, get in() { return X.in; }, get ready() { return ready; }, get state() { return Z ? Z.state : ''; }, get level() { return Z?.level ?? 0; }, get given() { return given; }, get after() { return after?.part || ''; }, doors, O, room: X, tips, get Z() { return Z; }, get T() { return TE; }, load, place: { x, z, yaw },
     awake() { show('near'); load(); }, doze() { show('far'); }, asleep() { show(''); }, off() { off(); },
     step(dt) { clock += dt; if (taking && !--taking) S.sack?.swing(); X.here(me); for (const n in doors) if (doors[n].lock > 0) { doors[n].lock -= dt; if (doors[n].lock <= 0 && n === 'front') porch(true); }
-      if (O.burst && !open0) { open0 = true; doors.front.open = 1; doors.front.lock = 0; if (A) A.act('front', 1); if (Z) Z.add(2.2, 0, 0); }
+      if (O.burst && !open0) { open0 = true; doors.front.open = 1; doors.front.lock = 0; if (A) A.act('front', 1); if (Z) Z.add(2.7); }
       if (rattle > 0) { rattle = Math.max(0, rattle - dt); O.parts.door.rotation.y = .018 * Math.sin(rattle * 60) * rattle * 2; }
-      if (!X.in) { if (form !== 'near') return; O.step(dt, clock); O.stops?.(); if (!ready) return; if (after) goes(dt); else Z.step(dt, null, 0);
+      if (!X.in) { if (form !== 'near') return; clearWay(); O.step(dt, clock); O.stops?.(); if (!ready) return; if (after) goes(dt); else Z.step(dt, null, 0);
         for (const n in doors) { const o = plan.outs[n], f = o.face, dz = (me.z - o.out[1]) * f; if (doors[n].open && Math.abs(me.x - o.out[0]) < plan.door.w / 2 + .1 && dz < -IN && dz > -1.4 && Math.abs(me.y) < 1.2) { const up = after; goIn(n); if (up) { const p = Z.p; if (up.part === 'watch' || up.part === 'bed' || up.part === 'dark') { p.pos.set(-1.2, 0, -4.4); p.yaw = 0; } else if (up.n !== 'front' || up.part === 'come') p.pos.set(plan.ways[0].x, 0, plan.ways[0].z - 1); TE.start(); } break; } }
         if (!X.in) return; }
       S.indoors = true; wire('pow'); X.here(me); const v = hears(dt); passes(); leaves(); A.step(dt, clock); falls(dt); hangs(dt); foe.pos.copy(W(Z.p.pos.x, Z.asleep ? .3 : 0, Z.p.pos.z)); if (HA.on) AS.step(dt, true); else AS.step(dt, false);
