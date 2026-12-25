@@ -108,7 +108,7 @@ export async function hunt(S, r, cam, H, q, o = {}) {
     if (s === 'asleep') { if (!foe.thing && !watched && (foe.call || (D < K.wake && (!K.past || own || P.pos.z < pos.z - K.past)))) { b.setState('wake'); if (K.skip) b.t = K.skip; laid = true; bake(false); } return; }
     if (held > 0 && s !== 'wake' && s !== 'dead') { held -= dt; if (s !== 'hit') b.setState('hit'); return; }
     if (s === 'wake' || s === 'hit' || s === 'dead' || (watched && K.shy)) return;
-    if (s === 'attack') { if (!A.hot && !bit && b.t < .9) b.yaw += clamp(turn, -1, 1) * 1.1 * dt; if (A.hot && !bit) { at.set(pos.x + n(y) * K.front * z, 0, pos.z + c(y) * K.front * z); if (Math.hypot(P.pos.x - at.x, P.pos.z - at.z) < K.reach * z + .3 && high < foe.h && P.rollT <= 0) { bit = true; bite(); } } return; }
+    if (s === 'attack') { if (!A.hot && !bit && b.t < .9) b.yaw += clamp(turn, -1, 1) * 1.1 * dt; if (A.hot && !bit) { at.set(pos.x + n(y) * K.front * z, 0, pos.z + c(y) * K.front * z); if (Math.hypot(P.pos.x - at.x, P.pos.z - at.z) < K.reach * z + .3 && high < foe.h && P.rollT <= 0) { bit = true; if (!S.cover?.some(f => f(pos, P.pos, foe))) bite(); } } return; }
     rest -= dt; if (D < K.from * z && Math.abs(turn) < .4 && rest <= 0 && high < foe.h + .4) { bit = false; A.drive(); b.setState('attack'); rest = .7 + R() * .8; return; }
     const close = D < K.from * z * .8; if (close && Math.abs(turn) < .3) { if (s !== 'stand') { A.drive(); b.setState('stand'); } return; }
     // stuck on something: a few steps to the side
