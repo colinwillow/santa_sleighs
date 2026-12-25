@@ -56,7 +56,7 @@ export function kitchen({ S, r, cam, H, L, K, e, give, wake }) {
   // the present, in front of the tree
   function put(dt) { const k = t / PUT, to = W(KR.tree[0] + KR.gift[0], .02, KR.tree[1] + KR.gift[1]); turnTo(Math.atan2(to.x - P.pos.x, to.z - P.pos.z), 11, dt); P.vel.set(0, 0, 0); const d = sm(k, .42, .72); L.bend(1.12 * d * (1 - sm(k, .8, 1)), P.yaw); if (k < .77) { give.carry(e, to, k, d); give.hold(e, sm(k, 0, .18)); } else { e.gift.root.position.copy(to); give.hold(e, 1 - sm(k, .77, .97)); } if (at(PUT * .77)) { given = true; say(X.home, 'kt_thud', .5, 1.2); } if (k >= 1) { play = null; cool = .4; if (tm < 0) { Q.plain = 0; begin(sulk); } } }
   // the lamp has waited for this all night, and nobody touched the wool. He and the picture turn to it; the stick ends it at any time
-  function sulk(dt) { P.grounded = true; P.vel.set(0, 0, 0); const p = X.R.parts.head.position, g = W(p.x, p.y, p.z), up = tall(); if (t > .5) turnTo(Math.atan2(g.x - P.pos.x, g.z - P.pos.z), 5, dt); look(W(up ? -.05 : .1, 1.60, up ? 1.55 : .7), W(up ? -.42 : -.4, 1.18, -1.5), sm(t, 0, .7)); if (Q.plain > DRY.offer + .5 || (t > .5 && Math.hypot(wx, wz) > .35)) end(); }
+  function sulk(dt) { P.grounded = true; P.vel.set(0, 0, 0); const p = X.R.parts.head.position, g = W(p.x, p.y, p.z), up = tall(); if (t > .5) turnTo(Math.atan2(g.x - P.pos.x, g.z - P.pos.z), 5, dt); look(W(up ? .02 : .1, 1.62, up ? 1.95 : .9), W(up ? -.24 : -.3, 1.16, -1.5), sm(t, 0, .7)); if (Q.plain > DRY.offer + .5 || (t > .5 && Math.hypot(wx, wz) > .35)) end(); }
   // ---- in and out
   const walk = (dt, s) => { P.vel.set(-out.x, 0, -out.z).multiplyScalar(s); P.grounded = true; };
   function into(dt) { opened = Math.max(opened, AJAR.open + (1.35 - AJAR.open) * sm(t, 0, .4)); const k = sm(t, .1, .8); stand(c.lerpVectors(from.at, a.copy(e.stand).addScaledVector(out, -.75), k)); turnTo(yaw + Math.PI, 14, dt); walk(dt, 1.5); a.copy(from.at).addScaledVector(out, tall() ? 2.6 : 2.3); a.y += 1.7; b.copy(e.door); b.y += 1.15; look(a, b, sm(t, 0, .4)); if (at(.05)) say(e.leaf, 'kt_creak', .9, 1); if (t < .85 || !X.ready) return; end(0); F.enter(); }
@@ -83,7 +83,7 @@ export function kitchen({ S, r, cam, H, L, K, e, give, wake }) {
       A.step(dt, T0); pose(A.parts, tm, Q); light(dt, T0); block();
       // boots: one after the other over the wool
       if (!play && tm < 0) { const u = Math.max(0, 1 - Math.abs(dz) / .42) * (soft || l < .05 ? 1 : 0); if (u > 0) { foot = Math.sin(Math.min(1, Math.abs(dz) / .42) * Math.PI) * (1 - Math.abs(dz) / .42 * .4); leg(dz > 0 === wz * out.z + wx * out.x < 0 ? 'Left' : 'Right', Math.min(1, foot * 1.25)); } tip += ((soft ? 1 : 0) - tip) * (1 - Math.exp(-7 * dt)); if (tip > .02) L.bend(.16 * tip, P.yaw); } B.root.updateMatrixWorld(true);
-      A.see(cam.position, P.pos); if (e.gift.root.visible) e.gift.step(dt, T0); if (play) { still = 0; was0.copy(me); return; }
+      A.see(cam.position, P.pos); B.ghost(0); if (e.gift.root.visible) e.gift.step(dt, T0); if (play) { still = 0; was0.copy(me); return; }
       if (tm < 0) { if ((was0.z - KR.wool) * (me.z - KR.wool) <= 0 && was0.z !== me.z && !soft && P.pos.y - X.y0 < .24) { run(); if (me.z < was0.z) { begin(caught); was0.copy(me); return; } } if (window.ARM?.swinging && Math.abs(dz) < 1.7) run(); }
       // somebody set it off from a distance and then stands in the way
       if (tm > CUE.loose - .1 && tm < CUE.hits && Math.abs(me.x) < .8 && me.z < .75 && me.z > KR.cage.z - .4) { begin(caught); from.late = true; was0.copy(me); return; }
