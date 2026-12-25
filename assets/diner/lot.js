@@ -6,6 +6,7 @@ import { layout } from '../../pieces/corner/title/letters.js';
 import { PL, stand, turned, soft, wrap, icicles, plane } from './geo.js';
 import { meet } from './near.js';
 import { seats } from './sit.js';
+import { bites } from './eat.js';
 import { wet, GOLD } from '../wet.js';
 import { dying } from './sign.js';
 const TIN = { c: 0x8b8c79, t: 'metal' }, IRON = { c: 0x4a4c42, t: 'metal' }, CREAM = { c: 0xb9ad86, t: 'paint' }, RED = { c: 0x963829, t: 'metal' }, no = { ink: 0 }, ease = k => k * k * (3 - 2 * k), out = k => 1 - (1 - k) ** 3, card = (B, x0, x1, y0, y1, z, pl, o) => B.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], { pl, c: 0xffffff, ink: .01, ...o });
@@ -18,7 +19,7 @@ const paint = (B, word, x, y, z, h, w, c, gap = .24) => { const { letters, w: W 
 export function tray(K, o = {}) {
   const B = o.B || K.B, W = .23, D = .16; B.box(-W, W, 0, .012, -D, D, { ...TIN, c: 0xa9a996, ink: .008 }); for (const z of [-D, D]) B.box(-W, W, .012, .032, z - .006, z + .006, { ...TIN, ink: .006 }); for (const x of [-W, W]) B.box(x - .006, x + .006, .012, .032, -D, D, { ...TIN, ink: .006 });
   for (const z of [-.1, .1]) B.pipe([[W, .0, z], [W + .05, .075, z], [W + .085, .07, z], [W + .09, .02, z]], .009, { ...RED, ...no }, 4); B.pipe([[-.02, 0, 0], [W + .02, -.19, 0]], .009, { ...IRON, ...no }, 4);
-  if (o.empty) { B.cap([-.15, .012, 0], [.12, .012, .02], .22, .05); return; }
+  if (o.bare) return; if (o.empty) { B.cap([-.15, .012, 0], [.12, .012, .02], .22, .05); return; }
   // burger with a bite, fries stiff as twigs, a shake that froze and pushed its lid up
   B.push(-.1, .014, .03); turned(B, [[0, 0], [.058, .002], [.064, .018], [.058, .026]], { c: 0xa86a32, ...no }, 9); turned(B, [[.068, .026], [.07, .036], [.062, .042]], { c: 0x55301c, ...no }, 9); turned(B, [[.075, .042], [.07, .05], [.05, .052]], { c: 0x6f8a3c, ...no }, 7); turned(B, [[.064, .05], [.062, .07], [.04, .09], [0, .097]], { c: 0xb87838, ...no, gloss: .4 }, 9); B.pop();
   B.push(.07, .014, -.07, .3); B.prism([[-.035, 0], [.035, 0], [.05, .075], [-.05, .075]], -.018, .018, { ...RED, t: 'paint', ink: .006 }); const R = rnd(3); for (let i = 0; i < 8; i++) { const x = -.04 + i * .011; B.quad([x, .06, 0], [x + .01, .06, 0], [x + .01 + (R() - .5) * .03, .10 + R() * .035, .01], [x + (R() - .5) * .03, .10 + R() * .035, .01], { c: 0xd2a044, ...no }); } B.pop();
@@ -38,6 +39,21 @@ export function speaker(K, o = {}) {
   // sounds wanted: a crackle, two words nobody understands, a click
   K.step((dt, t, p) => { talk = Math.max(0, talk - dt); if (here && talk <= 0) { idle += dt; if (idle > wait) { talk = 1 + Math.random() * 1.4; idle = 0; wait = 2.5 + Math.random() * 4; } } const g = Math.sin(t * 23) + Math.sin(t * 37 + 1) + Math.sin(t * 7), on = talk > 0 && g > -.6, want = here || talk > 0 ? 1 : 0; k += (want - k) * (1 - Math.exp(-9 * dt)); K.of(p, 'lit' + n).visible = k > .5 && (k > .95 || Math.sin(t * 60) > -.2) && !(on && Math.sin(t * 71) > .9); K.of(p, 'zap' + n).visible = on; const b = K.of(p, 'box' + n); b.rotation.z = .04 * (o.lean ?? 1) + (on ? Math.sin(t * 90) * .018 : 0); const z = K.of(p, 'zap' + n); z.scale.setScalar(.9 + .16 * Math.abs(Math.sin(t * 29))); z.rotation.z = Math.sin(t * 41 | 0) * .12; });
   return { at: [0, 0, 0], r: 1.9, go(v) { here = v; if (v) { talk = 1.7; idle = 0; } } };
+}
+// ---- served in the car: a tray that hangs in the window of a parked car. K stands on the ground right under the sill, the car is behind it (-z). The burger has been waiting since the carhop left; the fries he may have, one tap each
+export const SILL = .99;
+export function carTray(K) {
+  const B = K.B, y = SILL - .02; B.push(0, y, .30, Math.PI / 2, 0, -.03); tray(K, { B, bare: 1 }); B.box(-.2, .19, .0125, .015, -.14, .14, { c: 0xcfc6a4, t: 'cloth', ink: .004 }); B.pop();
+  // burger, as big as his fist, one bite gone and a flag on it
+  B.push(-.055, y + .016, .235, .5); turned(B, [[0, 0], [.078, .002], [.086, .022], [.078, .032]], { c: 0xa86a32, ink: .005 }, 11); turned(B, [[.09, .032], [.094, .046], [.084, .054]], { c: 0x55301c, ...no }, 11); { const q = [[-.10, .055, -.02], [.02, .055, -.10], [.10, .055, .01], [-.0, .055, .10]]; B.quad(q[0], q[3], q[2], q[1], { c: 0xe0a030, ink: .003 }); } turned(B, [[.1, .056], [.094, .066], [.07, .068]], { c: 0x6f8a3c, ...no }, 7); turned(B, [[.087, .066], [.085, .092], [.056, .122], [0, .130]], { c: 0xb87838, ink: .006, gloss: .4 }, 11); const S = rnd(7); for (let i = 0; i < 9; i++) { const a = S() * 6.28, r = .015 + S() * .05; B.box(Math.cos(a) * r - .004, Math.cos(a) * r + .004, .118 - r * .35, .124 - r * .3, Math.sin(a) * r - .003, Math.sin(a) * r + .003, { c: 0xe6d9b0, ...no }); } B.seg([0, .12, 0], [.004, .215, 0], .005, 0xd8cfae, 0); B.quad([.004, .172, 0], [.062, .19, .004], [.004, .212, 0], [.004, .21, 0], { free: 1, c: 0xa93d2c, ink: .003 }); B.pop();
+  // the glass: milk, of course, with a paper straw
+  B.push(-.075, y + .016, .435); turned(B, [[.036, 0], [.045, .004], [.049, .125]], { c: 0xefe7cc, e: .22, ink: .005 }, 11); turned(B, [[.050, .125], [.053, .168], [.049, .168], [.046, .126], [0, .126]], { c: 0xb9cfc2, ...no }, 11); B.seg([.0, .12, .0], [-.03, .235, .012], .011, 0xd8cfae, 0); B.seg([-.013, .168, .005], [-.019, .19, .0075], .0125, 0xa93d2c, 0); B.pop();
+  // the bag of fries, stiff with frost; six of them can go
+  const at = [.075, y + .016, .36]; B.push(...at, -.25); B.prism([[-.042, 0], [.042, 0], [.06, .098], [-.06, .098]], -.024, .024, { ...RED, t: 'paint', ink: .007 }); B.quad([-.036, .02, .0245], [.036, .02, .0245], [.044, .07, .0245], [-.044, .07, .0245], { c: 0xcfc6a4, ...no }); const R = rnd(3); for (let i = 0; i < 7; i++) { const x = -.045 + i * .015, h = .125 + R() * .03; B.push(x, .08, -.009, R(), -.05, (R() - .5) * .3); B.box(-.0065, .0065, 0, h - .08, -.0065, .0065, { c: i % 2 ? 0xc08f38 : 0xd2a044, ink: .003 }); B.pop(); } B.pop();
+  const names = []; for (let i = 0; i < 6; i++) { const x = (-.04 + i * .016), F = K.part('fry' + i, { at: [at[0] + x * .97, at[1] + .125, at[2] + .010 + x * .25], mat: 'food', hp: 1 }); F.push(0, -.05, 0, R(), .06, (R() - .5) * .34); F.box(-.0065, .0065, 0, .07 + R() * .03, -.0065, .0065, { c: i % 2 ? 0xe0b04c : 0xd49a3a, e: .3, ink: .003 }); F.pop(); names.push(K.pre + 'fry' + i); }
+  B.cap([-.10, y + .017, .16], [.09, y + .017, .165], .05, .02, { drip: 0 }); K.spot('steal', [.05, 0, .98], Math.PI);
+  const fries = bites(names, { crumbs: [[.80, .62, .26], [.46, .30, .12]], stand: A => { A.root.updateWorldMatrix(true, false); return [A.root.localToWorld(new T.Vector3(.16, 0, .90)), A.root.rotation.y + Math.PI]; } });
+  const near = [{ at: [0, 0, .5], r: 5, go(v, A) { if (!v) fries.full(A); } }]; near.touch = [{ at: [at[0], at[1] + .09, at[2]], r: .34, reach: 1.7, go: (A, H) => fries.go(A, H) }]; return near;
 }
 export const speakerAlone = K => { const s = speaker(K); trayOn(K, ''); K.round(0, 0, .13, 0, 1.75); K.spot('talk', [.5, 0, .5]); return [s]; };
 // the tray waits on an arm behind the post and swings over to the car window
