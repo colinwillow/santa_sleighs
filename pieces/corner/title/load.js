@@ -5,7 +5,7 @@ import { STARTS } from './starts.js';
 // what is fetched, in KB unpacked, only to know how far it is (node pieces/corner/title/files.mjs prints this list). A file missing here is loaded all the same, it just does not count.
 export const FILES = {
   vendor: { 'three.core.min.js': 372, 'three.module.min.js': 331, 'GLTFLoader.js': 113, 'BufferGeometryUtils.js': 35 },
-  'pieces/corner': { 'look.js': 12, 'street.js': 3, 'zones.js': 6, 'furrow.js': 8, 'land.js': 7, 'build.js': 13, 'snow.js': 4, 'solids.js': 3, 'porch.js': 15, 'walls.js': 8, 'life.js': 3, 'things.js': 35, 'art/tiles.webp': 149, 'art/plates.webp': 425, 'strips.js': 4, 'art/noise.webp': 361 },
+  'pieces/corner': { 'look.js': 12, 'street.js': 3, 'zones.js': 6, 'furrow.js': 8, 'land.js': 7, 'menu.js': 7, 'build.js': 13, 'snow.js': 4, 'solids.js': 3, 'porch.js': 15, 'walls.js': 8, 'life.js': 3, 'things.js': 35, 'art/tiles.webp': 149, 'art/plates.webp': 425, 'strips.js': 4, 'art/noise.webp': 361 },
   'pieces/corner/santa': { 'index.js': 1, 'moves.js': 14, 'thumbs.js': 5, 'body.js': 8, 'hat.js': 4, 'camera.js': 9, 'tracks.js': 7, 'legs.js': 6, 'drunk.js': 7, 'sound.js': 6, 'life.js': 5, 'santa3.webp': 441, 'santa3_lit.webp': 106, 'santa3.glb': 1122 },
   assets: { 'sound.js': 6, 'street/bed.js': 4 },
   'pieces/corner/title': { 'index.js': 6, 'sign.js': 15, 'neon.js': 8, 'gag.js': 2, 'company.js': 5, 'blocks.js': 3, 'start.js': 5, 'art/sign.webp': 137 },
