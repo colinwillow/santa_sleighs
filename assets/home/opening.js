@@ -91,6 +91,8 @@ export async function opening(S, r, cam, H) {
   H.step = (dt, fr, blind) => { t += dt; T0 += dt; EAR.at ||= cam.position; if (!begun) { begun = true; rest(); }
     hush(); if (crew?.his.size && !ARM) B.root.traverse(o => { if (o.visible && !crew.his.has(o) && crew.his.has(o.parent) && o !== bottle) { crew.held.add(o); o.visible = false; } }); if (SL && HU) { SL.step(dt); elf?.step(dt); AW?.step(dt); } if (ML && !packed) ML.step(dt); if (PP && !packed) PP.step(dt); if (HU) { dt = HU.step(dt); look(turned); }
     // the lamp that listens: only on the quiet walk; before the lights go on at the end it gives its place back
+    // behind the shut gate of the garage nobody sees it go up; it takes no light from anybody there
+    if (LA && packed && !LA.out && !crew) { const no = U.uP.value.filter(p => p.x < -90), x = no.map(p => p.x); for (const p of no) p.x = 0; LA.step(0, true, false); no.forEach((p, i) => { p.x = x[i]; }); }
     if (LA && !packed && (LA.out || !crew && stage !== 'shift')) LA.step(dt, stage === 'title', stage === 'street' && IN.state === 'out' && !IN.play); if (stage === 'back' && LA?.A.lit) LA.dark();
     if (stage === 'title' && !TT.on) { to(CI ? 'shift' : 'street'); }
     // the two of them only where he can meet them, and the far house without its thin lines: a phone has to draw all this
