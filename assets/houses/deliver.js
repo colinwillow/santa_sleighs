@@ -33,7 +33,7 @@ export const ROUND = [
 ];
 // seconds without a new light until the child blinks: at the last dark house, at any
 // first: at the very start, so that he knows where to go (it is the narrow one's: high up, and the house is turned to him a little)
-const WAIT = { first: 2, last: 12, any: 60 }, FIRST = 'narrow', CHEEKY = 'trailer';
+const WAIT = { first: 2, last: 12, any: 60 }, FIRST = 'narrow', CHEEKY = 'lights';
 // where he begins, and the sleigh: x, z, which way (the sleigh's nose points away from the houses); the sack behind it: x, z, which way its neck lies
 export const START = { him: [-1.05, -7.1, Math.PI], sleigh: [2.0, .5, .12], sack: [.0, -6.7, -1.9] };
 // what stands here and not in the other street: what, x, z, turned, how big
@@ -225,7 +225,7 @@ export async function deliver(S, r, cam, H, q, o = {}) {
   lamp.add(Object.assign(new T.Mesh(new T.RingGeometry(.1, .135, 20), new T.MeshBasicMaterial({ color: 0x15180f })), { userData: { noShadow: 1 } }));
   const SWEEP = 1.9, run = V(), away = e => { b.copy(e.win).applyMatrix4(cam.matrixWorldInverse); if (b.z > -.5) return true; b.applyMatrix4(cam.projectionMatrix); return Math.abs(b.x) > .86 || Math.abs(b.y) > .95; };
   // the trailer: its door gives way under the present that sticks in it. Behind it a machine guards the tree (kitchen.js)
-  { const e = list.find(e => e.id === CHEEKY); KF = kitchen({ S, r, cam, H, L, K, e, give: { carry, hold }, wake }); KF.e = e; }
+  { const e = list.find(e => e.id === 'trailer'); KF = kitchen({ S, r, cam, H, L, K, e, give: { carry, hold }, wake }); KF.e = e; }
   const torch = dt => { chimneySign(dt, who === eL && list.every(e => e === eL || e.state !== 'asleep')); if (waits) { idle = 0; return; }
     const dark = list.filter(e => e.state === 'asleep'); idle = act ? 0 : idle + dt; if (who && (who.state !== 'asleep' || act)) { fog.set(who.tor, 0); if (who.state === 'asleep' && who.small) who.small.scale.setScalar(1e-4); who = null; lamp.visible = false; }
     if (!who && dark.length && idle > (dark.length === list.length ? WAIT.first : dark.length === 1 ? WAIT.last : WAIT.any)) { who = dark.length === list.length && dark.find(e => e.id === FIRST) || dark.reduce((x, y) => P.pos.distanceTo(x.foot) < P.pos.distanceTo(y.foot) ? x : y); tw = away(who) ? -SWEEP : 0; run.copy(P.pos); } if (!who) return;
@@ -256,8 +256,8 @@ export async function deliver(S, r, cam, H, q, o = {}) {
   // out of the picture: not drawn. The parked sleigh alone was 22,000 triangles behind his back
   const out = unseen(S); for (const e of list) { const s = e.A.item.size, R = Math.hypot(...s) * .62, at = e.A.root.position.clone(); at.y += s[1] * .3; out.add(e.A.root, at, R); out.add(e.F.root, at, R); out.add(e.mat.root, e.matAt, 1); }
   out.add(sign5.A.root, V(STAR.x, 2, STAR.z), 5.6); for (const A of here) { out.add(A.root, A.root.position, 3.4); if (A.far) out.add(A.far.root, A.root.position, 2.6); } if (stood) for (const o of [stood.A.root, stood.far]) out.add(o, stood.A.root.position, 3.6);
-  // ?elf=1: the elf comes along (pieces/corner/people/helper.js)
-  let elf = null; if (q.get('elf') === '1' && q.get('santa') !== 'elf') import('../../pieces/corner/people/helper.js').then(m => m.helper(S, H, cam, { wait: () => waits, sack: K })).then(e => { elf = window.HELPER = e; });
+  // the elf comes along (pieces/corner/people/helper.js): ?elf=0 without him. Out of the opening he hops off the sleigh: from its edge (x, height, z) to the ground (x, z)
+  let elf = null; if (q.get('elf') !== '0' && q.get('santa') !== 'elf') elf = window.HELPER = await import('../../pieces/corner/people/helper.js').then(m => m.helper(S, H, cam, { wait: () => waits, sack: K, from: q.has('arrive') && [1.0, 1.2, -1.15, .45, -2.5] })).catch(e => (console.error(e), null));
   return window.DELIVER = { star: sign5, unseen: out,  wait: WAIT, night, list, lit, on: f => told.push(f), start, street, sack: K, get laden() { return laden() && !high(); }, down() { letgo(); }, get torch() { return lamp.visible ? who : null; }, get left() { return left; }, get act() { return act?.s; }, home: f => homes.push(f), begin, flue: FL.F, kitchen: KF, start0: START, climb: up, get busy() { return !free() || KF.on || up.on || end === 1 || end === 2; }, get glow() { return glow; },
     // after his pose, and after what he has in his hands
     step(dt) { T0 += dt; if (FL.F.in) { K.free(FL.F.on); if (!FL.F.on) K.fill += (THIN + (1 - THIN) * left / ROUND.length - K.fill) * (1 - Math.exp(-4 * dt)); if (eL.gift.root.visible) eL.gift.step(dt, T0); FL.F.step(dt, T0); ash.step(dt); return; } if (KF.in) { CLEAR.value.w = 0; K.free(KF.on); if (!KF.on) K.fill += (THIN + (1 - THIN) * left / ROUND.length - K.fill) * (1 - Math.exp(-4 * dt)); KF.step(dt, T0); return; } if (KF.e.state === 'there' || KF.e.state === 'knocked' || act?.e === KF.e || q.has('kitchen')) KF.load(); if (up.on || high() || list.every(e => e === eL || e.state !== 'asleep')) FL.F.load(); sleighs(); up.step(dt, T0); up.A.root.visible = Math.hypot(cam.position.x - up.foot.x, cam.position.z - up.foot.z) < 20; { const y = P.y + 1.1; CLEAR.value.set(P.pos.x, y, P.pos.z, 1).applyMatrix4(cam.matrixWorldInverse); CLEAR.value.w = 1; } chimneys(); if (night) night.step(dt); auto(dt); hands(dt); houses(dt); load(dt); view(dt); aside(dt); swing(dt); torch(dt); finale(dt); FL.F.step(dt, T0); KF.step(dt, T0); ash.step(dt); elf?.step(dt); } };

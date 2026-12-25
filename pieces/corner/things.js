@@ -174,7 +174,9 @@ export function things(B) {
   longHouse(B); house(B, 1, 5.0, 25, 33.5, { ye: 3.7, yp: 6.1, win: [[26.2, 31, 1.5, 3.2]], ant: [2.4, 0], gut: 1 });
   pole(B, 2.86, .1, -10.6, .2, 9.8, { big: 1, r: .33, lamp: [5.75, 1.42, -.06, -.42] }); pole(B, 2.95, .1, -20.5, -.17, 8.9, { r: .24, can: 1, lamp: [5.3, 1.1, .1] }); 
   wires(B, { a: [2.7, 7.45, -10.4], b: [6, 8.6, -10.6], p2: [1.55, 8.3, -20.4], p3: [2.1, 8.0, -42], p4: [3.6, 7.8, -66], ch: [-6.3, 6.4, -9.8] });
-  // ropes from the snowman to rail and cinder block, factory far away
+}
+// ropes from the snowman to rail and cinder block, on their own: gone when he walks off
+export function ropes(B) {
   for (const o of [0, .05]) { B.cable([-4.83 + o, 1.98, -8.62], [-3.85 + o * .5, .72, -8.5], .05, .028, 0, 6, 0x4a2f20); } B.cable([-4.5, .95, -10.06], [-3.75, .74, -8.6], .04, .026, 0, 5, 0x4a2f20);
 }
 // the far end: everything beyond 34 m that you can never walk past, in a part of its own so it can be left out when you look back
