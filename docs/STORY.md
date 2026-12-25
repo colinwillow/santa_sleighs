@@ -1,83 +1,72 @@
-# THE STORY, second version (Dec 25), plus picks from ChatGPT at the end. Colin likes most of it and is still brainstorming: build nothing before he says so
-(p) = producer's proposal, not Colin's. The first version (a machine that wants the bag, people wound up with keys) is in git, c97de616; Colin was not sold on it.
-
-## What Colin said
-- Likes: the garage; Santa as a washed-up slob, milk and cookies everywhere, mumbling, home-inventor machines doing half the work; delivering angrily, not looking; the kid's "this isn't what I wrote"; harmless scares; small talk with mailman, old man, diner.
-- Not sold: anybody wanting the bag; "the machine does exactly what he told it to". Why there are evil toys needs no big explanation, unless there is a clever one.
-- His line of events: garage, angry delivery, wrong gifts, home, passes out drunk on milk, wakes up hung over, neighbors rude, a second job plowing snow, double takes, the first present comes alive, he beats it up, puts it in the bag and acts as if that was normal; it happens again; the toy factory runs wild, he breaks in quietly, shuts it down, thinks it is solved; but they are loose all over town and nobody knows how long the machine had been running. From then on damage control: destroy the evil ones, deliver good presents, rescue kids and elves, get the neighbors to stop hating him, and act as if he had not messed up.
+# SILENT NIGHT SHIFT: THE STORY, third version (Dec 25)
+One clean version out of Colin's outline, the producer's second version and two answers from ChatGPT that Colin pasted for picking through. **Still brainstorming: build nothing before Colin says so.** Older versions are in git (c97de616, 05d4108b, cf9b350f).
 
 ## In two sentences
-Santa falls asleep drunk on milk with the toy machine running. Now the town is full of evil toys, everybody got the wrong present, and he has to fix it all without anybody finding out it was him.
+Santa ruins Christmas twice in one night, first out of laziness, then with a glass of milk. Now he has to fix it before anybody finds out it was him, and everybody has known since breakfast.
 
-## Why they are evil: one gag, five seconds (p)
-He passes out over the controls. His elbow pushes the lever from NICE to NAUGHTY, and the milk bottle tips over into the works. Gulp. The machine burps, the light turns a sour yellow, and it starts again, faster. He snores. WE know from the first minute; he works it out much later and never quite admits it ("Must be a wiring thing"). Nobody ever explains more. No use crying over spilled milk.
+## Santa
+Everybody calls him Nick; only the kids say Santa. He lives four houses down and his garbage cans are still out. Very good at it when he tries, hardly ever tries. Lies all the time, badly. Calm when a monster tears a roof off ("Ah, hell."), furious when somebody moves his mug. Tired, not mean. Milk is good for you, no matter how much.
 
-## What the bag is for (p, instead of thieves)
-**You can smash an evil toy, but it puts itself back together unless it is in the bag.** So he needs the bag with him: knock it out, stuff it in, before it gets up. That makes the bag his cover-up:
-- It fills with evidence. It kicks, giggles and rattles while he stands at a door saying "Evening, ma'am."
-- Good presents, bad toys, rescued elves and kids all ride in the same bag. What comes out first is not always what he wanted.
-- Full = heavy and slow: empty it into the furnace at home or in the sleigh.
-- He must set it down to fight and to climb, go back for it, get it through windows and down chimneys. Nobody steals it; it is simply always in the way and always needed.
+## The two accidents
+1. **Laziness.** Letters come through a tube and should be read one by one. The first is three pages of crayon. He sighs, switches the sorter from BY HAND to AUTOMATIC, and turns the speed all the way up. Labels fly onto the wrong boxes. A chainsaw gets pink paper. He thinks about stopping it, looks at the clock, leaves it. → Everybody gets the wrong present.
+2. **Milk.** After the round he sits down at the controls. The elf's note "SHUT DOWN THE WORKS. BOTH SWITCHES." is his coaster. He reaches for the switch and falls asleep halfway. His elbow pushes NICE to NAUGHTY, the milk tips in. A cough, the light turns sour yellow. Far off, one factory chimney after another starts to smoke. He snores. → Evil toys.
 
-## How you see that you are getting somewhere (p)
-The neighbors. At first dirty looks and slammed doors. House by house: evil toys out, the right present in. A light goes on, somebody nods, somebody waves, at last somebody puts out cookies. No points on the screen.
+The factory can be run from his garage. In hindsight a bad idea. Christmas things waking up now and then is normal in this world, like mice; this many is not. Nobody explains more than that.
+
+## The people
+- **Walter**, the old man next door. Everything of his is tidy. Whenever Santa breaks something, Walter happens to be watching. After the biggest fight he looks at his fence: "That's cedar." Takes the whole game to win over. Retired mechanic: improves the plow.
+- **Eddie**, the mailman. Sincere, admires Santa, which makes lying to him worse. Brings the complaints ("I brought the truck"). Knows every house, has copies of the letters.
+- **Mabel**, the waitress. Cannot be fooled. "Your factory's still running." "No it isn't." It smokes in the window behind him. "That's condensation." The diner is the safe, warm place.
+- **Rosie**, the odd kid. Always sees what she shouldn't. He keeps guessing what she asked for and bringing the wrong thing. "Did you even read my letter?"
+- **The elf** who wrote the note. Later sidekick and playable. "WHERE HAVE YOU BEEN?" "Traffic."
+
+## The bag
+Smashed toys pull themselves together again; in the bag they can't. Small ones fly in by themselves when he is near, so collecting never becomes work; big ones he has to stuff in. It kicks, sneezes, fights with itself, and an elf looks out and complains. Full = heavy, and a full bag hits hardest. It carries presents, weapons, elves and kids as well.
+**What it means:** he puts every mistake in a bag and carries it on his back, until it bursts.
+
+## The cover-up grows
+Returns → "product recall" → "scheduled maintenance" → a magnetic sign on the plow, NORTH POLE PEST CONTROL → elves with fake mustaches as inspectors → a neighborhood meeting where a tree walks past the window behind him.
 
 ## The parts
-1. **The Night Shift.** Garage, delivery, the kid, passing out.
-2. **The Morning After.** Hung over. Everybody is angry and he does not know why. The snow plow, the diner, things that are gone when you look twice.
-3. **Nothing to See Here.** The first one comes alive. Into the bag. And another one.
-4. **The Factory.** He breaks into his own toy factory, quietly at first. Elves locked in, he frees them. Shuts it down, blows it up, walks away very pleased with himself.
-5. **They're Loose.** The counter on the wall: 11,482 made. In the factory were 300. The main part of the game: place after place, each with its own trouble, its own people, its own big toy. Plow by day, clean up by night.
-6. **Own Up.** (p) The cover-up gets bigger than the mess. The whole town stands in the street, the biggest toy behind him, the bag bursts open and everything he hid falls out. He has to say it: "It was me." Only then do the neighbors help him. Last scene: the kid's letter, which he finally reads: "Dear Santa. Everybody always asks you for something. What do YOU want?"
+1. **Night Shift.** Garage, sorter, delivery, Rosie, milk, asleep.
+2. **The Morning After.** Walter, the plow, complaints, the diner. Something moves; mostly it is a cat.
+3. **Nothing to See Here.** The first present, into the bag, Walter at the door. The snowman. On the tag: today's date.
+4. **The Works.** First a short, scary piece as the elf, the night before, small and weak. Then Santa through the same hallway. The Nutcracker is factory security: "Unauthorized personnel." "I own the place." One switch; quiet; he walks off, comes back, pulls the other. Outside, very pleased. "Eleven thousand four hundred and eighty-two made. We found three hundred and twelve." Far away a car flies over a roof. **TITLE**, the F goes out.
+5. **They're Loose.** Plow by day (talk, look, find, repair), clean up by night (fight, rescue, deliver). Place after place, each alley-sized. In the morning Walter complains about the noise.
+6. **The Bag Bursts.** The celebration he organized himself. A speech, a stitch pops, another, BOOM. Everything in it crawls together into one creature made of every enemy so far: **the Ghost of Christmas Present**. Alone he can't do it. "I left the machine running. And I spilled some milk in it." Mabel: "I know." Eddie: "Yeah." Walter: "We all know, you idiot. Where do you keep the good stuff?" Everybody he helped now helps him.
+7. **Dinner.** He finds Rosie's letter under the sorter: "Everybody writes to tell you what they want. What do YOU want?" Last thing to do: go to dinner. Through the quiet street, no weapons. An empty chair. A glass of milk. "Maybe just the one."
+   After the credits something knocks inside his refrigerator.
 
-## Parts 1 to 3 in beats (each no bigger than Cyanide's alley, one at a time)
-| # | Beat | Place | You do | There already? |
-|---|---|---|---|---|
-| 1 | Slob in the garage: cookies, bottles, machines dress him and pack the bag; he looks at nothing | garage | poke at machines, load up | yes, needs much more life |
-| 2 | "Merry whatever." Angrily throwing presents down chimneys | sky over town | fly, throw | flying yes, throwing new |
-| 3 | One gets stuck: down the chimney himself. The kid opens the box. "This isn't what I asked for." "Close enough." Takes the cookies | living room | sneak, put down, talk | mostly |
-| 4 | Home, one more milk, passes out on the controls. Elbow, bottle, burp. The machine runs and runs, light and dark go past the window | garage | nothing, a scene | new, small |
-| 5 | Wakes up, milk hangover. Walks out. Dirty looks, the old man: "Oh, YOU." | street, by day | walk, talk | street yes, daylight and people new |
-| 6 | The second job: plowing snow. Rude remarks, burying somebody's car. In a window something looks at you; look again, gone | street | drive | plow yes |
-| 7 | Coffee, no, milk at the diner. Waitress, mailman with a sack of complaints. Everybody got the wrong thing, and some presents have "gone for a walk" | diner | sit, talk, read | diner and people yes |
-| 8 | Evening, the old man's yard. A noise: a cat. A noise: a branch. A noise: the present stands up | front yard | first fight | present and yard yes |
-| 9 | It pulls itself together again. Into the bag! The old man opens the door. Stand there and look normal while the bag kicks | front yard | stuff, hold still, comedy | new, the heart |
-| 10 | The kid's house, and this time it is a big one: the snowman. The kid has seen everything. "You did this, right?" "...Did what." On its foot: MADE IN his own factory | street | big fight | yes |
+## Parts 1 to 3 in beats (one at a time, one place each, no bigger than Cyanide's alley)
+| # | Beat | Place | You do |
+|---|---|---|---|
+| 1 | The garage wakes him: milk railway, cookie arm feeding him in his sleep, boxing glove out of the clock. Then: find pants, boot, coat, bag | garage | walk, jump, hit, pick up, poke at everything |
+| 2 | The sorter, by hand to automatic to full speed; load the sleigh | garage | pull, turn, carry, throw |
+| 3 | "Merry whatever": presents down the chimneys, hardly looking | sky | fly, throw |
+| 4 | Down a chimney. Rosie: "This isn't what I wrote." He takes the cookies | living room | sneak, put down, talk |
+| 5 | Back home, one more milk. The accident | garage | sit down |
+| 6 | Morning. Walter holds up a pink bicycle. "Those seats adjust." | driveway | talk |
+| 7 | Second job: the plow. Complaints, Eddie, things that are gone at the second look | street | drive |
+| 8 | Breakfast at Mabel's; the factory smokes behind him | diner | sit, talk |
+| 9 | Walter's yard. Cat. Branch. A present that only moves when you look away. It bites. First weapon: a candy cane from Walter's decorations | front yard | first fight |
+| 10 | It puts itself together. Into the bag. Walter: "What are you doing?" "Returns." The bag kicks him in the head | front yard | stuff, hold still |
+| 11 | The snowman at Rosie's house. She saw everything. The tag: today's date. He looks up at the chimneys | street | big fight |
+
+## Decisions by the producer, open to Colin
+- **No objective texts on the screen** (Colin, Dec 24: no helper messages). Instead a greasy to-do list in Santa's own handwriting that he pulls out and reads: "1. Pants." The last line in the game: "Dinner."
+- **Pip is out.** The cover-up does not need a second secret.
+- Later or never: twelve bosses, open world, full list of bag powers, reindeer, unlocking by reputation numbers. Reputation is only seen in how the neighbors behave.
+- Day and night only from part 5 on, first with ONE place, to find out whether it is fun.
 
 ## Rules for building
 1. One beat at a time, one place, one worker; finished and played by Colin before the next begins.
 2. First a card per beat: one thing to do, one joke, one surprise, what is different afterwards.
 3. Never the same kind twice in a row.
 4. Scenes under 30 seconds, in the real place, skippable.
-5. Later parts get their beats when the ones before are fun.
 
----
-# PICKS FROM CHATGPT'S VERSION (Dec 25; chosen by the producer, still brainstorming, nothing approved for building)
-Colin liked "pretty much everything" in the second version above and pasted ChatGPT's answer (written before it had seen that version) for picking through. More is coming.
-
-## Take
-1. **The coaster.** An elf's note: "SHUT DOWN THE WORKS. BY HAND. BOTH SWITCHES." He puts his milk on it. He passes out, the glass tips off the note into the machine. Replaces the NICE/NAUGHTY lever: one gag instead of two.
-2. **Both switches.** In the factory he pulls one, it goes quiet, he walks off, stops, comes back, pulls the other.
-3. **The coat over the red warning light** before he sits down.
-4. **Christmas things waking up is normal here**, like mice. He has dealt with a few before. This many is new. Mailman: "Is that snowman supposed to be moving?" Santa: "How fast?" No further explanation needed.
-5. **The present shakes back.** He shakes it, it shakes him. A clumsy, pathetic first fight outside the diner; everybody watches through the window; thumbs up, sweep it into the bag, drive off.
-6. **The tag with today's date.** That is how he finds out the factory is still running.
-7. **"The counter rolled over." "...Once?"** Replaces the number 11,482. Then the lights go out over town, eyes in the dark, TITLE. The title belongs here, at the end of the factory, when the game opens up.
-8. **The mailman kept copies of all the letters.** This is how one finds out who should have got what.
-9. **Wrong presents as running gags** (a bowling ball for a three-year-old, a belt sander, ballet slippers for the old man).
-10. **An elf's head out of the bag**, complaining about what else is in there.
-11. **The old man is a retired mechanic** and ends up improving the plow, still hating him.
-12. **The last mission is the first one again:** same roofs, same chimneys, this time awake and with the right presents. "Christmas was yesterday." "Yeah. Sorry I'm late."
-13. **He is tired, not mean**, and slowly starts to care again.
-14. Names to try: Mabel (waitress), Eddie (mailman), Walter (old man).
-
-## Leave out for now
-- Twelve chapters with twelve bosses and a semi-open world: far too big. Six parts, alley-sized places.
-- Reindeer, mall, school, canal, cinema, living factory: later, if ever.
-- Point bonuses, loadout and upgrade systems: decide when the first beats are fun.
-
-## Pip, the first toy (ChatGPT's idea, changed by the producer; OPEN, Colin decides)
-Pip: the first toy Santa ever carved, forgotten in the storeroom, a key in his back, NO. 1 on his foot.
-- **ChatGPT:** he is the villain who wants a perfect Christmas that never ends.
-- **Producer:** he is on our side and nobody knows it. Somebody small is seen running from houses at night, and there the RIGHT present lies under the tree. Santa thinks this is the one behind it all and hunts him through the game. He is the present in Santa's room, too, that stands a little nearer every time. When he finally catches him: Pip has been cleaning up behind him, reading the letters Santa did not read. Reason: a forgotten toy as villain has been done often; a helper taken for the villain fits a story about blaming somebody else.
-- Either way the last picture stays: Santa at the workbench with reading glasses, mending Pip, the first letter open.
+## Card for beat 1, the garage (proposal, the first thing to build)
+- **Place:** the garage we have, one room.
+- **To do:** get up and get dressed: pants, boot, coat from the rafters, bag.
+- **Joke:** machines have been feeding him in his sleep, and they go on doing it while you try to walk past. Refrigerator: only milk. Second refrigerator: only milk.
+- **Surprise:** you can sit down again, and he falls asleep again.
+- **Afterwards:** he is dressed, the bag is in his hand, the door is open. You know him without a word being said.
