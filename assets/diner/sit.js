@@ -1,10 +1,11 @@
-// Santa sits down where he is tapped to, and gets up as soon as a thumb moves. seats(A, [...]) in ready(A) gives the asset A.touch(H, ray): true = the tap was for us. H is what santa() returns.
+// Santa sits down with the hand button (assets/use.js), and gets up as soon as a thumb moves. seats(A, [...]) in ready(A). H is what santa() returns.
 //   seat: { at: [x, y, z] the floor under the seat, ry: which way he faces, out: [x, z] where he stands up, clip: 'sit_stool' | 'sit_booth', h: seat height, on(A, H) }
 //   seat.drink: name of the swig clip; then sitter(H).swig() plays it once, seat.held(A, hand, d) is called every frame while his hand holds the glass (hand = where its foot is, world matrix), seat.drunk(A) when it stands again
 //   thing.any: it answers from outside too, not only on his floor
-//   thing: { at, r, reach, only(S)?, go(A, H) } anything else that answers a tap (the jukebox)
+//   thing: { at, reach, only(S)?, icon?, edge(A)?, go(A, H) } anything else he can use (the jukebox)
 import * as T from 'three';
 import { say } from '../sound.js';
+import { use, pieceAt } from '../use.js';
 import { sitting } from '../../pieces/corner/santa/sit/sit.js';
 const men = new WeakMap(), HOP = .42, UP = .25, HIP = { sit_stool: .82, sit_counter: .82, sit_booth: .57 };
 // one sitter per Santa: it stands in front of his own moves while he sits, and is out of the way otherwise
@@ -23,10 +24,10 @@ export function sitter(H) {
 }
 export function seats(A, list, things = []) {
   const v = new T.Vector3(), w = p => A.root.localToWorld(new T.Vector3(...p));
-  // he sits down there: A.touch does it, and A.sitAt(H, n) puts him on seat n of the list
+  // he sits down there; A.sitAt(H, n) puts him on seat n of the list
   const take = (q, H) => { const ry = A.root.rotation.y; return sitter(H).sit({ clip: q.clip, drink: q.drink, held: (m, d) => q.held?.(A, m, d), drunk: () => q.drunk?.(A), yaw: q.ry + ry, pos: w(q.at), out: w([q.out[0], q.at[1], q.out[1]]), on: () => q.on?.(A, H), gone: () => q.off?.(A, H) }); }; A.sitAt = (H, n) => take(list[n], H);
-  A.touch = (H, ray) => { A.root.updateWorldMatrix(true, false); const S = sitter(H), me = H.P.pos; let best = null, bd = 9; const off = list.length && Math.abs(A.root.worldToLocal(v.copy(me)).y - list[0].at[1]) > .35;
-    const look = (q, h, r, reach) => { const p = w([q.at[0], q.at[1] + h, q.at[2]]), d = ray.distanceToPoint(p); if (d < r && d / r < bd && Math.hypot(p.x - me.x, p.z - me.z) < reach) { bd = d / r; best = q; } };
-    for (const q of things) if ((q.any || !off) && (!q.only || q.only(S))) look(q, 0, q.r, q.reach); if (!S.on && !off) for (const q of list) if (!q.only || q.only(S)) look(q, q.h * .8, .42, 2.4); if (!best) return false; if (best.go) { best.go(A, H); return true; }
-    take(best, H); return true; };
+  // the hand button (assets/use.js) offers the seat before him, and whatever else he can reach. Sitting he reaches further than on his feet, and everything stays offered; a short tap on the button goes to the next one
+  const lying = me => list.length && Math.abs(A.root.worldToLocal(v.copy(me)).y - list[0].at[1]) > .35;
+  list.forEach((q, i) => use({ of: A, icon: 'sit', at: () => w(q.at), r: Math.hypot(q.at[0] - q.out[0], q.at[2] - q.out[1]) + .55, up: 1.2, edge: () => q.edge?.(A) || (q.clip !== 'sit_booth' && A.parts[`stool${i + 1}_seat`]) || null, when: H => { const S = sitter(H); return !S.on && !lying(H.P.pos) && (!q.only || !!q.only(S)); }, go: H => { take(q, H); } }));
+  for (const q of things) use({ of: A, seated: true, icon: q.icon || 'hand', at: () => w(q.at), up: 2.6, r: H => sitter(H).on ? q.reach : Math.min(q.reach, 1.7), edge: () => q.edge?.(A) || pieceAt(A, w(q.at)), when: H => { const S = sitter(H); return (S.on || H.P.grounded !== false && !H.P.still) && (q.any || !lying(H.P.pos)) && (!q.only || !!q.only(S)); }, go: H => { q.go(A, H); } });
 }

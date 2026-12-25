@@ -1,5 +1,5 @@
 // What the child holds out to Santa in the scene at the tree (cookies.js): a plate with cookies in two small hands, sleeves of the same nightshirt as small.js. The rest of the child is where the camera is. +z = away from the child; the plate's middle is the origin.
-import { K, INK, rod, ball, sheet, patch, cookie, torus, lathe, rnd } from './lib.js';
+import { K, INK, rod, ball, sheet, patch, cookie, bitten, torus, lathe, rnd } from './lib.js';
 const SKIN = 0xd2a27c, DARK = 0xa06c50;
 export function offer(P) {
   const B = P.part('plate', { mat: 'glass', hp: 2 }), o = { c: SKIN, t: 'none', ink: 0, hull: 1 }, R = rnd(4);
@@ -20,8 +20,6 @@ export function offer(P) {
   }
   // the one he takes, and what is left of it after the bite
   const W = P.part('take', { at: [.045, .013, .03], mat: 'wood', hp: 1 }); cookie(W, 0, 0, 0, .049, 1, 0);
-  const H = P.part('half', { mat: 'wood', hp: 1 }), rim = []; for (let i = 0; i <= 9; i++) { const a = Math.PI + i / 9 * Math.PI; rim.push([Math.cos(a) * .049, Math.sin(a) * .049]); } rim.push([.03, -.003], [.022, .007], [.008, -.004], [-.006, .008], [-.02, -.003], [-.034, .006]);
-  H.poly(rim.map(([x, z]) => [x, .012, z]).reverse(), { c: 0xc08a4a, t: 'none', ink: .005 }); H.poly(rim.map(([x, z]) => [x, 0, z]), { c: 0x8a5628, t: 'none' }); rim.forEach((a, i) => { const b = rim[(i + 1) % rim.length]; H.quad([a[0], 0, a[1]], [b[0], 0, b[1]], [b[0], .012, b[1]], [a[0], .012, a[1]], { c: i > 8 ? 0xe0b878 : 0x9a6430, ink: 0 }); });
-  for (const [x, z] of [[-.022, -.02], [.012, -.028], [.024, -.012], [-.004, -.012]]) H.box(x - .005, x + .005, .011, .0165, z - .004, z + .004, { c: 0x3a2416, ink: 0 });
+  bitten(P.part('half', { mat: 'wood', hp: 1 }), .049);
   P.spot('cookie', [.045, .02, .03]); return {};
 }

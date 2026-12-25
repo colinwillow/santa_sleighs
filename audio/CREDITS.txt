@@ -250,3 +250,10 @@ FOUND WITHOUT A LINE (Dec 25, sound by numbers; the notes were in Cyanide's audi
 THE RECORD OF THE THREE SINGERS (audio/cl_*.mp3; cut by tools/sfx_carol.py) -- recorded, each one CC0 (looked up on its own page)
 - cl_carol, cl_last: "Good King Wenceslas.m4a" by guyburns, https://freesound.org/s/483810/ (18 people singing round a piano; the tune is of 1582, the words of 1853),
   under it the crackle of "gramophone_crackle.wav" by 3bagbrew, https://freesound.org/s/57746/
+
+HANDS (audio/ha_*.mp3, played by assets/home/hands.js), recorded CC0:
+- ha_groan_1, ha_groan_2: Santa pushing himself up on his knee. "Voice clip pack: male adventurer (RPG)", CC0: https://opengameart.org/content/voice-clip-pack-male-adventurer-rpg , two of its takes (here xv_hurtl_4 and xv_light_3), played slower
+
+SANTA'S FISTS (audio/sa_fist_*, sa_fistbig, sa_swing_*, sa_thump) -- recorded, all CC0, taken over from Cyanide's mk_body_1..4, mk_fin_1, swing_1..5, slm_thump_1
+- the blows and the thump: "37 hits/punches" (independent.nu, CC0): https://opengameart.org/content/37-hitspunches ; "Punch" by qubodup (CC0): https://opengameart.org/content/punch
+- the swing: "Swishes sound pack" (CC0), pitched down: https://opengameart.org/content/swishes-sound-pack ; "Air whoosh" (CC0): https://opengameart.org/content/air-whoosh
