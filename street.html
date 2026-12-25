@@ -31,10 +31,12 @@ let PP = null; const who = q.get('who'); if (!who && TRY && TRY.A.spots?.waitres
 let BED = null; if (q.get('bed') !== '0' && (q.has('bed') || !['shot', 'fly', 'who'].some(k => q.has(k)))) import('./assets/street/bed.js').then(m => BED = m.bed(S, cam));
 // papers on the ground, to pick up and read: ?read=0 without them
 let RD = null; if (q.get('read') !== '0' && !['shot', 'place', 'inside', 'hunt', 'try', 'fly', 'drive', 'sack', 'title', 'opening', 'who', 'night', 'deliver'].some(k => q.has(k))) window.READS = import('./assets/read/street.js').then(m => m.papers(S)).then(m => RD = m);
+// home-made contraptions that answer him: ?machines=0 without them
+let MA = null; if (q.get('machines') !== '0' && (q.has('machines') || !['shot', 'place', 'inside', 'hunt', 'try', 'fly', 'drive', 'sack', 'title', 'opening', 'who', 'night', 'deliver', 'clockin'].some(k => q.has(k)))) window.MACHINES = import('./assets/street/machines.js').then(m => m.machines(S, H, cam)).then(m => MA = m);
 // his milk: always in his hand, to throw (assets/weapons/milk.js), wherever he walks about himself
 let BO = null; const bottle = !['title', 'drive', 'who', 'inside', 'fly', 'milk', 'sleigh'].some(k => q.has(k)) && q.get('spot') !== 'sleigh' && (!q.has('shot') || q.has('santa')); window.BOTTLE = null;
 function step(dt, blind) {
-  T0 += dt; S.update(T0); if (ML) ML.step(dt); if (PP) PP.step(dt); if (RD) RD.step(dt); if (TRY) TRY.step(dt); if (FLY) FLY.step(dt); if (EB) EB.step(dt); if (DR) DR.step(dt); if (HU) dt = HU.step(dt); if (PL) dt = PL.before(dt); H.step(dt, window.LOCK, blind); if (CI) CI.step(dt); if (window.LOCK) { cam.position.copy(eye); cam.rotation.set(pit, yaw, 0); } if (TT) TT.step(dt); if (PL) PL.step(dt); if (ARM) ARM.step(dt); if (DV) DV.step(dt); if (BO) BO.step(dt); if (blind) return; if (BED) BED.step(dt);
+  T0 += dt; S.update(T0); if (ML) ML.step(dt); if (PP) PP.step(dt); if (RD) RD.step(dt); if (MA) MA.step(dt); if (TRY) TRY.step(dt); if (FLY) FLY.step(dt); if (EB) EB.step(dt); if (DR) DR.step(dt); if (HU) dt = HU.step(dt); if (PL) dt = PL.before(dt); H.step(dt, window.LOCK, blind); if (CI) CI.step(dt); if (window.LOCK) { cam.position.copy(eye); cam.rotation.set(pit, yaw, 0); } if (TT) TT.step(dt); if (PL) PL.step(dt); if (ARM) ARM.step(dt); if (DV) DV.step(dt); if (BO) BO.step(dt); if (blind) return; if (BED) BED.step(dt);
   // the houses behind the start and the far end of the street are only drawn when some of the view looks that way
   cam.updateMatrixWorld(); PV.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); S.rear.visible = (seen(-14, -5, -1, 12, -.6, 52) || seen(5, 14, -1, 12, -2.2, 52) || seen(-5, 5, -1, 12, 0, 52)); S.far.visible = seen(-62, 42, -1, 60, -173, -34); SH.draw(S.scene, cam);
 }
@@ -45,5 +47,8 @@ step(0);
 if (!q.has('shot')) (function loop(n) { requestAnimationFrame(loop); const ms = n - last, dt = Math.min(.1, Math.max(0, ms / 1000)); last = n; if (!MENU.open) { SH.tick(ms); step(dt); } })(last);
 // ?fps=1: everything about the speed in one screenshot (sharp.js)
 if (q.has('fps')) SH.panel(() => MENU.open);
-if (q.has('shot') && !q.has('santa')) H.B.root.visible = false; if (q.has('shot')) step(0); LOOK.play = true; setTimeout(sharpen, 1200); if (bottle) window.BOTTLE = import('./assets/weapons/milk.js').then(m => m.milk(S, r, cam, H)).then(m => BO = m); window.READY = 1; if (LD) LD.done(); if (AR) AR.part();
+if (q.has('shot') && !q.has('santa')) H.B.root.visible = false; if (q.has('shot')) step(0); LOOK.play = true; setTimeout(sharpen, 1200);
+// is it a bad moment to hand over a big picture? 2 = a monster is about, 1 = the camera turns, 0 = calm
+{ const was = cam.quaternion.clone(); LOOK.calm = () => { const turns = was.angleTo(cam.quaternion) > .004; was.copy(cam.quaternion); const P = H.P.pos; return (S.foes || []).some(f => f.alive !== false && f.pos && Math.hypot(f.pos.x - P.x, f.pos.z - P.z) < 25) ? 2 : turns ? 1 : 0; }; }
+if (bottle) window.BOTTLE = import('./assets/weapons/milk.js').then(m => m.milk(S, r, cam, H)).then(m => BO = m); window.READY = 1; if (LD) LD.done(); if (AR) AR.part();
 </script></body></html>

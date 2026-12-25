@@ -117,7 +117,7 @@ async function fresh(set, id, opt) {
 export function lamps(A) {
   A.root.updateMatrixWorld(true); const got = [], s = A.root.getWorldScale(new T.Vector3()).x;
   for (const l of A.lights) { const i = U.uP.value.findIndex(p => p.x < -90); if (i < 0) break; const v = new T.Vector3(...l.at).applyMatrix4(A.root.matrixWorld); U.uP.value[i].set(v.x, v.y, v.z, l.reach * s); got.push([i, l]); }
-  A.lit = () => { for (const [i, l] of got) U.uP.value[i].w = Math.max(.001, l.reach * s), U.uC.value[i].set(l.color[0] * l.k, l.color[1] * l.k, l.color[2] * l.k); }; A.lit(); return () => { for (const [i] of got) U.uP.value[i].set(-99, 0, 0, 1); A.lit = null; };
+  A.lit = () => { for (const [i, l] of got) { if (l.follow) { const v = A.root.localToWorld(new T.Vector3(...l.at)); U.uP.value[i].x = v.x; U.uP.value[i].y = v.y; U.uP.value[i].z = v.z; } U.uP.value[i].w = Math.max(.001, l.reach * s), U.uC.value[i].set(l.color[0] * l.k, l.color[1] * l.k, l.color[2] * l.k); } }; A.lit(); return () => { for (const [i] of got) U.uP.value[i].set(-99, 0, 0, 1); A.lit = null; };
 }
 
 // stands it in the real street: on the ground at x, z, turned by yaw; what stops you goes into `S.solids` (S = what street() gives). Returns a function that takes it away again.
