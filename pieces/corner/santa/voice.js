@@ -1,0 +1,24 @@
+// SANTA TALKS (Colin, Dec 25: "sound effects and little catchphrases ... so he can say stuff to people"). Colin's own ElevenLabs voices: 1 = santa_washed_up_01, 2 = santa_washed_up_02 (?voice=2; ?voice=0 = silent). Files audio/sv<voice>_<kind>_<n>.mp3.
+//   const talk = voice(S, H);  talk(dt) every frame. It only watches him. VOICE.say('kill') from anywhere; new line = a file and a higher number in LINES.
+// One mouth: a grunt never cuts off a line, being hurt cuts off everything. Never the same take twice in a row. Lines are rare on purpose, or they wear out.
+import { studio, EAR } from '../../../assets/sound.js';
+export const LINES = { hit: 5, big: 2, hurt: 3, kill: 5, jump: 1, land: 1, throw: 2, drink: 2, idle: 4, hello: 3, start: 1 };
+// rank: who may cut off whom; odds: how often he opens his mouth at all; rest: seconds until this kind again; vol
+export const HOW = { hit: { rank: 0, odds: .45, rest: .5, vol: .75 }, jump: { rank: 0, odds: .3, rest: 4, vol: .6 }, big: { rank: 1, odds: .8, rest: 2.5, vol: 1 }, throw: { rank: 1, odds: .35, rest: 12, vol: .95 }, kill: { rank: 1, odds: .4, rest: 9, vol: 1 }, land: { rank: 1, odds: .5, rest: 25, vol: .9 }, drink: { rank: 1, odds: .7, rest: 20, vol: .9 }, hello: { rank: 1, odds: 1, rest: 20, vol: 1 }, idle: { rank: 1, odds: 1, rest: 40, vol: .8 }, start: { rank: 1, odds: 1, rest: 1e9, vol: 1 }, hurt: { rank: 2, odds: .85, rest: .8, vol: 1 } };
+export function voice(S, H) {
+  const which = new URLSearchParams(location.search).get('voice') ?? '1', none = () => {}; if (which === '0' || H.B.W.elf) return none; const set = which === '2' ? 2 : 1, buf = {}, last = {}, free = {}, P = H.P; let t = 0, asked = false, on = null, wait = null;
+  async function load(st) { asked = true; await Promise.all(Object.entries(LINES).flatMap(([k, c]) => Array.from({ length: c }, async (_, i) => { const f = `sv${set}_${k}_${i + 1}`; try { const r = await fetch(st.url(f)); if (r.ok) (buf[k] ||= [])[i] = await st.ac.decodeAudioData(await r.arrayBuffer()); } catch (e) { /* stays silent */ } }))); }
+  function say(k, sure = false) { const h = HOW[k], st = studio(), l = (buf[k] || []).map((b, i) => i).filter(i => buf[k][i]); if (!st || EAR.only || !l.length || t < (free[k] ?? 0) || (!sure && Math.random() > h.odds)) return false; if (on && t < on.end) { if (h.rank < 2 && h.rank <= on.rank) return false; on.g.gain.setTargetAtTime(0, st.ac.currentTime, .02); on.s.stop(st.ac.currentTime + .12); }
+    const pick = l.length > 1 ? l.filter(i => i !== last[k]) : l, i = pick[Math.random() * pick.length | 0], s = st.ac.createBufferSource(), g = st.ac.createGain(); last[k] = i; s.buffer = buf[k][i]; g.gain.value = h.vol; s.connect(g).connect(st.out); s.start(); on = { s, g, rank: h.rank, end: t + s.buffer.duration, k }; free[k] = t + h.rest; heard.push(k); if (heard.length > 200) heard.shift(); return true; }
+  const heard = [], alive = new Set(); let blow = '', bt = 0, sore = false, fall = 0, air = false, thrown = false, sip = false, still = 0, fought = -99, begun = false, slam = false;
+  window.VOICE = { say, heard, get loaded() { return Object.values(buf).flat().length; } };
+  return dt => { if (!(dt > 0)) return; t += dt; const st = studio(); if (st && !asked) load(st); const F = H.F, M = window.MILK;
+    if (wait && t >= wait.at) { /* he lets the grunt out first */ if (t > wait.at + 2.5) wait = null; else if (!on || t > on.end + .1) { say(wait.k, wait.sure); wait = null; } }
+    if (F) { const i = F.info(), n = i.now || ''; if (n && (n !== blow || (i.t ?? 0) < bt - .05)) { fought = t; say(/smash|haymaker|belly|spin|gunS|hammer/.test(n) ? 'big' : 'hit'); } blow = n; bt = i.t ?? 0; const s = !!(i.slam || i.rise || i.go); if (s && !slam) { fought = t; say('big'); } slam = s; const h = F.sore !== null; if (h && !sore) { fought = t; say('hurt'); } sore = h; }
+    // one of them is gone, near him and in a fight: a word a moment later
+    for (const f of S.foes || []) { if (f.thing) continue; if (f.alive !== false) alive.add(f); else if (alive.delete(f) && Math.hypot(f.pos.x - P.pos.x, f.pos.z - P.pos.z) < 14) { fought = t; if (Math.random() < HOW.kill.odds) wait = { k: 'kill', at: t + .45, sure: true }; } } if (alive.size > 60) alive.clear();
+    if (!P.grounded) { if (!air && P.vel.y > 3 && !slam) say('jump'); air = true; fall = Math.max(fall, -P.vel.y); } else { if (air && fall > 11 && !slam) say('land'); air = false; fall = 0; }
+    const w = !!M?.throwing; if (thrown && !w) say('throw'); thrown = w; const d = !!H.life?.drinks; if (sip && !d) say('drink'); sip = d;
+    if (!begun && st && asked && buf.start && t > 1.5) { begun = true; say('start'); }
+    still = Math.hypot(P.vel.x, P.vel.z) < .2 && P.grounded && !blow ? still + dt : 0; if (still > 9 && t - fought > 15) { if (say('idle')) free.idle = t + HOW.idle.rest + Math.random() * 30; }
+  }; }
