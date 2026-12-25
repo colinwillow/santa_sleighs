@@ -139,7 +139,7 @@ export async function fight(S, H) {
   function shut() { const c = chute; chute = null; c.a.whole = false; c.a.stop(); S.sack?.chute?.(false); }
   function hangs(dt) { const c = chute, p = push(); if (P.grounded || !S.sack?.up || !B.root.visible) return shut(); c.vy = damp(c.vy, -CHUTE.sink, CHUTE.brake, dt); P.vel.y = c.vy; P.vel.x = damp(P.vel.x, p.x * CHUTE.steer, CHUTE.turn, dt); P.vel.z = damp(P.vel.z, p.z * CHUTE.steer, CHUTE.turn, dt); P.jumpT = 9; P.flip = null; }
   // --- before M.ask: what the thumbs want
-  function ask(dt) { dt0 = dt; P.face = null; P.lock = !!(slam || go || (sore && !P.grounded)); const up = I.up || 0, upEnd = I.upEnd || 0; let down = I.down || 0, downEnd = I.downEnd || 0; if (I.upEnd) I.upEnd = 0; if (I.downEnd) I.downEnd = 0; since += dt; clock += dt; if (!now || !more) asked -= dt; if (asked <= 0) { more = 0; dirs.length = 0; } const fl = I.flick; I.flick = null; if (S.bite !== bitten) { bitten = S.bite; if (B.root.visible) hurt(bitten); } if (sore && sore.t < sore.K.hold) { I.x = I.y = 0; I.jump = I.slide = false; I.roll = null; P.slow = 1; return; } const ok = may(), h = ok && hands(); I.chain = !!h && (now ? !now.big && !now.b.hat : since < MEL.window) && !slam && !go && !low;
+  function ask(dt) { const held0 = I.held; dt0 = dt; P.face = null; P.lock = !!(slam || go || (sore && !P.grounded)); const up = I.up || 0, upEnd = I.upEnd || 0; let down = I.down || 0, downEnd = I.downEnd || 0; if (I.upEnd) I.upEnd = 0; if (I.downEnd) I.downEnd = 0; since += dt; clock += dt; if (!now || !more) asked -= dt; if (asked <= 0) { more = 0; dirs.length = 0; } const fl = I.flick; I.flick = null; if (S.bite !== bitten) { bitten = S.bite; if (B.root.visible) hurt(bitten); } if (sore && sore.t < sore.K.hold) { I.x = I.y = 0; I.jump = I.slide = false; I.roll = null; P.slow = 1; return; } const ok = may(), h = ok && hands(); I.chain = !!h && (now ? !now.big && !now.b.hat : since < MEL.window) && !slam && !go && !low;
     if (!ok) { if (now) over(); drop(); if (slam) fell(); if (go) landed(); if (chute) shut(); return; }
     if (P.grounded) airN = 0;
     // inside a string: whichever way the right thumb goes is the next blow, and he turns there. Over by now: down is what it always is
@@ -154,7 +154,7 @@ export async function fight(S, H) {
     if (chute) { I.jump = I.slide = false; I.roll = null; P.slow = 1; return; }
     if (kept) { if (!down) kept = false; down = downEnd = 0; }
     if (!P.grounded && I.slide && P.pos.y - M.floor(P.pos.x, P.pos.z, P.pos.y) > SLAM.least) { I.slide = false; dive(); I.x = I.y = 0; I.jump = false; return; }
-    if (P.rollT > 0 || P.slideT > 0 || I.roll) { if (now) over(); if (wind) drop(); }
+    if (P.rollT > 0 || P.slideT > 0 || (I.roll && !held0)) { if (now) over(); if (wind) drop(); }
     // --- with the sack
     if (round && round.K.state !== 'blow') { cut(round); round = null; P.blow = null; since = 0; link = -1; }
     if (round) { if (upEnd) asked = 1; if (I.slide || I.roll || I.jump) shed(); else { P.slow = 1; I.held = false; return; } }
@@ -171,7 +171,7 @@ export async function fight(S, H) {
     else if (asked > 0 && can && P.rollT <= 0 && P.slideT <= 0) next();
     // down: he crouches, and goes up
     if (down > CHARGE.wait && P.grounded && !now) { if (!low) { low = { a: A.crouch, t: down }; low.a.go(); } low.a.whole = push().length() < .1; low.t = down; } else if (!down && low && !downEnd) { low.a.stop(); low = null; }
-    if (downEnd) { if (low) { low.a.stop(); low = null; } if (downEnd > RISE.min && P.slideT <= 0) { const k = clamp((downEnd - RISE.min) / (CHARGE.full - RISE.min), 0, 1), w = LAUNCH[Math.hypot(I.x, I.y) < LOW.stick ? 'none' : Math.abs(I.x) > Math.abs(I.y) ? (I.x < 0 ? 'left' : 'right') : I.y < 0 ? 'forward' : 'back']; if (w === 'up' || !P.grounded) lift(k); else launch(w, k); } }
+    if (downEnd) { if (low) { low.a.stop(); low = null; } if (downEnd > RISE.min && P.slideT <= 0) { const k = clamp((downEnd - RISE.min) / (CHARGE.full - RISE.min), 0, 1), w = LAUNCH[Math.hypot(I.x, I.y) < LOW.stick ? 'none' : Math.abs(I.x) > Math.abs(I.y) ? (I.x < 0 ? 'left' : 'right') : I.y < 0 ? 'forward' : 'back']; if (w === 'up' || (!P.grounded && !P.evade)) lift(k); else launch(w, k); } }
     P.slow = wind ? 1 - (1 - CHARGE.walk) * windK : low ? LOW.walk : 1; if (wind || low) P.face = ahead2(); I.held = !!(wind || low); }
   // the snow he kicks up, all round
   // the drawn strokes (assets/fx/strike.js). A blow's own begins a little before it meets and ends a little after; the star at the contact comes from whoever is hit (S.pow)
