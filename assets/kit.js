@@ -5,7 +5,7 @@ import { Build } from '../pieces/corner/build.js';
 import { U, materials } from '../pieces/corner/look.js';
 import { say, hum, addSounds, EAR } from './sound.js';
 import { voice } from './voices.js';
-import { picture, LOOK } from '../pieces/corner/strips.js';
+import { sheet, LOOK } from '../pieces/corner/strips.js';
 import { pack } from './pack.js';
 
 export const SETS = ['street', 'yard', 'houses', 'home', 'diner', 'cars', 'monsters', 'weapons', 'finds', 'junk', 'read'];
@@ -23,8 +23,8 @@ export async function materialsFor(set, self = 1) {
   if (!mats.has(key)) mats.set(key, (async () => {
     const M = materials(); patch?.(M); own(M, self); if (!set.plates) return M;
     // one picture per set, however many kinds of material look at it
-    const src = new URL(set.plates, set.base).href; if (!plates.has(src)) plates.set(src, picture(src)); const x = await plates.get(src);
-    for (const k of ['solid', 'cut']) M[k].uniforms = { ...M[k].uniforms, uPl: { value: x } }; return M;
+    const src = new URL(set.plates, set.base).href; if (!plates.has(src)) { const u = { value: null }; plates.set(src, sheet(src, u).then(() => u)); } const x = await plates.get(src);
+    for (const k of ['solid', 'cut']) M[k].uniforms = { ...M[k].uniforms, uPl: x }; return M;
   })());
   return mats.get(key);
 }
