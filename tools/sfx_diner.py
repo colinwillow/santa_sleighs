@@ -17,5 +17,6 @@ def out(n, x, db, end=.08, br='64k', whole=0):
 out('dn_squeak', low(read(125139), 150), -20)
 out('dn_sofa', low(read(472373), 100), -22)
 out('dn_zap', read(881756, 0, .34), -24, .06)
+for i, (a, b) in enumerate([(.42, 2.37), (2.85, 4.7)]): out(f'dn_honk_{i + 1}', low(read(480002, a, b), 90), -13, .35)
 # the record is a loop as it comes (29.0 s, quiet at the seam); its own first .2 s follow its end
 j = read(613388, 0, 99, 0); n = int(29.0 * SR); out('dn_juke_loop', low(np.concatenate([j[:n], j[:int(.2 * SR)]]), 70), -21, 0, '56k', 1)

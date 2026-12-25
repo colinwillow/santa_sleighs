@@ -220,6 +220,7 @@ FINDS, DINER, CARS (audio/fi_*.mp3, di_*.mp3, ca_*.mp3; cut by tools/sfx_assets.
 
 THE DINER (audio/dn_*.mp3, cut by tools/sfx_diner.py) -- recorded, all CC0 on Freesound, no synthesis; its other sounds are the di_ files and files credited above
 - dn_squeak: "Chair Squeak 2.wav" by connersaw8, https://freesound.org/s/125139/        dn_sofa: "04_Sillón_rechinando.wav" by JoseAgudelo, https://freesound.org/s/472373/
+- dn_honk_1, dn_honk_2: "R18-31-Old Car Ahooga Horn.wav" by craigsmith, https://freesound.org/s/480002/ (the two honks, cut, mono, louder)
 - dn_zap: "TV Static Burst" by Qvantor, https://freesound.org/s/881756/        dn_juke_loop: "double bass happy hillbilly blues" by elzozo, https://freesound.org/s/613388/
 THE QUIET BED OF THE STREET (audio/bd_*.mp3; cut by tools/sfx_assets.py) -- recorded, each one CC0 (looked up on its own page)
   bd_wind_loop: from loop_wind ("Storm Arwen 2022" by Tsorthan Grove, see above)

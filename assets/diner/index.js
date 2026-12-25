@@ -19,7 +19,7 @@ const it = (id, name, tags, size, build) => ({ id, name, tags, size, build });
 export default {
   title: 'Diner', plates: 'plates.webp',
   // recorded files only (audio/CREDITS.txt); cut by tools/sfx_diner.py
-  sounds: { one: { dn_squeak: 'dn_squeak', dn_sofa: 'dn_sofa', dn_bite: ['ck_crunch_1', 'ck_crunch_2', 'ck_crunch_3', 'ck_crunch_4'], dn_zap: 'dn_zap' }, loop: { dn_juke: ['dn_juke_loop', 29] } },
+  sounds: { one: { dn_squeak: 'dn_squeak', dn_sofa: 'dn_sofa', dn_bite: ['ck_crunch_1', 'ck_crunch_2', 'ck_crunch_3', 'ck_crunch_4'], dn_zap: 'dn_zap', dn_flop: ['ms_sock_1', 'ms_sock_2'], dn_honk: ['dn_honk_1', 'dn_honk_2'] }, loop: { dn_juke: ['dn_juke_loop', 29] } },
   items: [
     { id: 'diner', name: 'Diner, outside', tags: ['building', 'opens', 'light'], size: [13, 6.5, 9], build: (P, o) => o.far ? far(P, o) : rest(shell(P, o)) },
     { id: 'diner_shut', name: 'Diner, shut for good', tags: ['building'], size: [13, 6.5, 9], build: (P, o) => o.far ? far(P, { dark: 1, ...o }) : rest(shell(P, { dark: 1, snow: 1.4, ...o })) },
