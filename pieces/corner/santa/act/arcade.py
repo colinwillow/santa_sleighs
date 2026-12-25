@@ -10,10 +10,10 @@ A = lambda *x: np.array(x, float) * Z; ARM = lambda s: (s + 'Arm', s + 'ForeArm'
 _w = json.load(open(os.path.join(OUT, 'wound.json')))['tr']; FIST = {I[k]: np.array(v[:4]) for k, v in _w.items() if k in I}
 FR = [(I[k], I[k.replace('Right', 'Left')]) for k in I if 'RightHand' in k and k != 'RightHand' and I[k] in FIST and k.replace('Right', 'Left') in I]
 Y = lambda a: rotvec(np.radians(np.array([[0, a, 0]], float)))[0]
-def put(hips=(0, 0, 0), tilt=0, roll=0, yaw=0, twist=0, spine=0, neck=0, L=(.24, -.40, .04), R=(.24, -.40, .04), l=(0, 0, 0), r=(0, 0, 0), toe=(0, 0), out=(0, 0), whirl=0, face=0, low=0, C=None, both=0):
+def put(hips=(0, 0, 0), tilt=0, roll=0, yaw=0, twist=0, spine=0, neck=0, L=(.24, -.40, .04), R=(.24, -.40, .04), l=(0, 0, 0), r=(0, 0, 0), toe=(0, 0), out=(0, 0), whirl=0, face=0, low=0, C=None, both=0, D=None):
     """x = to his left, y up, z the way he strikes. hips: moved by; tilt, spine (each of three), neck: degrees forward; roll: to his left; yaw: of the hips, twist: of the chest on top of that (all to his left).
     L, R = the fists, from their shoulders (x outwards); l, r = the feet, from where they stand (x outwards); toe: degrees on tiptoe; out: feet turned outwards; whirl: the whole pose turned; face: the head turned back; low: elbows down.
-    C = which way the thing in his right fist points (cane, bell, gun): forearm and wrist turn as far as they go; both: the left hand on it as well, so far up the handle"""
+    C = which way the thing in his right fist points (cane, bell, gun): forearm and wrist turn as far as they go; both: the left hand on it as well, so far up the handle. D = C for a second thing, in his left fist"""
     q, T = R0.copy(), T0.copy(); T[h] = T0[h] + qrot(qinv(pq), A(*hips)); turn(q, T, 'Hips', tilt, yaw, roll)
     for n in SPINE: turn(q, T, n, spine, twist / 3, roll / 4)
     turn(q, T, 'Neck', neck, face / 2); turn(q, T, 'Head', neck, face / 2)
@@ -21,15 +21,16 @@ def put(hips=(0, 0, 0), tilt=0, roll=0, yaw=0, twist=0, spine=0, neck=0, L=(.24,
         end = qmul(Y(out[k] * x), qmul(rotvec(np.radians(np.array([[toe[k], 0, 0]], float)))[0], W0[I[s + 'Foot']])); limb(q, T, LEG(s), P0[I[s + 'Foot']] + A(f[0] * x, f[1], f[2]), A(.3 * x, 0, 1), end)
         W, X = fk(q, T); limb(q, T, ARM(s), X[I[s + 'Arm']] + A(H[0] * x, H[1], H[2]), A((.8 - .45 * low) * x, -.15 - .7 * low, -.6), None)
     if C is not None: aim(q, T, C)
+    if D is not None: aim(q, T, D, 'Left')
     if both: W, X = fk(q, T); limb(q, T, ARM('Left'), X[I['RightHand']] + un(qrot(W[I['RightHand']], U)) * both * Z, A(.9, -.2, -.3), None)
     for j, i in FR: q[j] = FIST[j]; q[i] = FIST[j] * np.array([1, -1, -1, 1])
     if whirl: W, _ = fk(q, T); q[h] = qmul(qinv(pq), qmul(Y(whirl), W[h])); T[h] = qrot(qinv(pq), qrot(Y(whirl), qrot(pq, T[h])))
     return q, T[h]
 # the thing's own way in his hand, and how far a wrist bends
 W1, P1 = W0, P0; U = un(qrot(qinv(W1[I['RightHand']]), P1[I['weapon_tip_2']] - P1[I['weapon_root_right']])); BEND = 58
-def aim(q, T, C):
-    e, w = I['RightForeArm'], I['RightHand']; W, X = fk(q, T); f = un(X[w] - X[e]); c, C = un(qrot(W[w], U)), un(C); flat = lambda v: un(v - f * (v @ f)); a, b = flat(c), flat(C); t = np.clip(np.arctan2(np.cross(a, b) @ f, a @ b), -1.9, 1.9)
-    q[e] = qmul(qinv(W[g.par[e]]), qmul(rotvec((f * t * .55)[None])[0], W[e])); W1 = qmul(rotvec((f * t)[None])[0], W[w]); c = un(qrot(W1, U)); n = np.cross(c, C); a = np.arctan2(np.linalg.norm(n), c @ C); W1 = qmul(rotvec((un(n + 1e-9) * min(a, np.radians(BEND)))[None])[0], W1); W, _ = fk(q, T); q[w] = qmul(qinv(W[e]), W1)
+def aim(q, T, C, s='Right'):
+    V = U if s == 'Right' else U * np.array([-1, 1, 1]); e, w = I[s + 'ForeArm'], I[s + 'Hand']; W, X = fk(q, T); f = un(X[w] - X[e]); c, C = un(qrot(W[w], V)), un(C); flat = lambda v: un(v - f * (v @ f)); a, b = flat(c), flat(C); t = np.clip(np.arctan2(np.cross(a, b) @ f, a @ b), -1.9, 1.9)
+    q[e] = qmul(qinv(W[g.par[e]]), qmul(rotvec((f * t * .55)[None])[0], W[e])); W1 = qmul(rotvec((f * t)[None])[0], W[w]); c = un(qrot(W1, V)); n = np.cross(c, C); a = np.arctan2(np.linalg.norm(n), c @ C); W1 = qmul(rotvec((un(n + 1e-9) * min(a, np.radians(BEND)))[None])[0], W1); W, _ = fk(q, T); q[w] = qmul(qinv(W[e]), W1)
 def save(name, K):
     RR, TT = [np.array(v) for v in zip(*[put(**k) for k in K])]
     for i in range(1, len(RR)): RR[i] *= np.where((RR[i] * RR[i - 1]).sum(-1, keepdims=True) < 0, -1, 1)
@@ -107,6 +108,32 @@ def whirl_set(name, C):
       dict(hips=(-.10, -.10, -.02), tilt=-6, roll=-13, yaw=-8, twist=-8, spine=-2, neck=-4, L=(.42, .08, .12), R=(.40, -.06, .22), low=.5, l=(.10, .03, -.06), r=(.18, 0, .10), toe=(20, 0), out=(10, 14))]
     save(name, cane(K, [(.8, .3, -.5), (.7, .25, -.7), (-1, .05, .1), (-1, .2, 0), (-1, -.1, .15), (-.9, .4, .3), (-.6, -.3, .7), (-.7, -.35, .5)]) if C else K)
 whirl_set('w_fist', 0); whirl_set('w_cane', 1)
+# --- TWO OF THEM, a cane or a bell in each fist (docs/HANDS.md): scissors from both sides, flung open again, the wheel, both of them down
+def two(k, C): return d(k, C=C, D=(-C[0], C[1], C[2]))
+T7 = two(d(READY, L=(.24, .0, .34), R=(.26, -.08, .30)), (-.1, .8, .5))
+a = dict(hips=(0, -.15, -.16), tilt=-6, spine=-7, neck=4, L=(.50, .24, -.22), R=(.52, .18, -.26), l=(.08, 0, .22), r=(.12, 0, -.18), toe=(-6, 8))
+c = dict(hips=(0, -.18, .28), tilt=20, spine=8, neck=-14, L=(-.08, -.04, .58), R=(-.08, .10, .58), l=(.08, 0, .50), r=(.14, 0, -.40), toe=(0, 46), out=(8, 0), low=.2)
+CROSSED = [two(a, (-.6, .7, -.6)), two(d(a, hips=(0, -.17, -.20), tilt=-10), (-.6, .6, -.8)), two(dict(hips=(0, -.10, .10), tilt=12, spine=2, neck=-8, L=(.60, .10, .10), R=(.60, .10, .10), l=(.05, .10, .40), r=(.10, .02, -.42), toe=(0, 60)), (-1, .15, .1)), two(d(c, hips=(0, -.14, .20), L=(.26, .0, .56), R=(.26, .08, .56)), (-.5, .1, .9)),
+  two(c, (.62, .05, .8)), two(d(c, hips=(0, -.19, .30), tilt=24, L=(-.22, -.04, .54), R=(-.22, .10, .54)), (.95, .05, .4)), two(d(c, hips=(0, -.15, .14), tilt=12, spine=5, neck=-9, L=(.02, -.06, .46), R=(.02, .04, .46), low=.6, l=(.08, 0, .34), r=(.12, 0, -.26), toe=(0, 26)), (.6, .5, .6)), T7]
+a = dict(hips=(0, -.24, -.10), tilt=26, spine=9, neck=-18, L=(-.30, -.04, .32), R=(-.30, .12, .34), l=(.12, 0, .10), r=(.12, 0, -.08), toe=(4, 10), out=(6, 6))
+c = dict(hips=(0, -.06, .24), tilt=-8, spine=-8, neck=8, L=(.52, .16, .26), R=(.52, .16, .26), l=(.10, 0, .44), r=(.14, 0, -.36), toe=(0, 50), out=(8, 8))
+OPENED = [two(a, (.8, .5, -.2)), two(d(a, hips=(0, -.27, -.13), tilt=31), (.85, .4, -.4)), two(d(a, hips=(0, -.14, .08), tilt=10, spine=2, neck=-6, L=(-.02, .08, .54), R=(-.02, .16, .54)), (.6, .1, .8)), two(d(c, hips=(0, -.08, .18), tilt=0, spine=-3, L=(.28, .14, .52), R=(.28, .14, .52)), (-.3, .1, 1)),
+  two(c, (-.85, .1, .5)), two(d(c, hips=(0, -.04, .27), tilt=-13, L=(.62, .22, -.02), R=(.62, .22, -.02)), (-1, .2, -.15)), two(d(c, hips=(0, -.11, .12), tilt=0, spine=-1, neck=-1, L=(.40, .02, .30), R=(.40, -.02, .30), low=.6, l=(.10, 0, .30), r=(.12, 0, -.24), toe=(0, 24)), (-.7, .5, .5)), T7]
+a = dict(hips=(.04, -.29, -.04), tilt=20, roll=4, yaw=30, twist=52, spine=9, neck=-10, face=-60, L=(.34, -.02, -.32), R=(-.36, .0, .26), l=(.14, 0, .04), r=(.12, 0, -.02), toe=(0, 20))
+c = dict(hips=(0, -.05, .20), tilt=6, roll=-9, yaw=-18, twist=-10, spine=-3, neck=0, face=24, L=(.62, .12, -.02), R=(.52, .08, .40), l=(.42, .36, -.26), r=(.02, 0, .14), toe=(40, 0), out=(20, 10))
+w = d(c, roll=-5, yaw=-8, twist=-6, L=(.64, .08, .04), R=(.64, .06, .04), l=(.24, .24, -.24))
+WHEEL = [d(a, C=(.8, .2, -.5), D=(.5, .3, -.8)), d(a, hips=(.05, -.32, -.05), twist=60, C=(.7, .2, -.7), D=(.2, .3, -.9)), d(w, C=(-1, .1, .1), D=(1, .1, -.1), whirl=-110), d(w, C=(-1, -.05, .1), D=(1, .2, -.1), whirl=-235), d(c, C=(-.6, .05, .85), D=(.9, .2, -.4), whirl=-360), d(c, whirl=-378, roll=-13, C=(-.7, .05, .75), D=(.8, .2, -.6)), d(c, whirl=-360, hips=(0, -.12, .10), roll=-3, twist=-10, yaw=-16, L=(.44, .0, .16), R=(.38, -.04, .34), l=(.18, .04, -.10), toe=(20, 0), C=(-.6, .5, .6), D=(.6, .6, .4)), d(T7, whirl=-360)]
+a = dict(hips=(0, -.12, -.16), tilt=-14, spine=-8, neck=8, L=(.12, .60, -.02), R=(.12, .60, -.02), l=(.06, .10, .26), r=(.12, 0, -.14), toe=(-20, 10))
+c = dict(hips=(0, -.31, .22), tilt=44, spine=10, neck=-26, L=(.10, -.20, .54), R=(.10, -.20, .54), l=(.18, 0, .34), r=(.18, 0, -.22), toe=(0, 34), out=(14, 14))
+DOWN = [two(a, (-.2, .4, -1)), two(d(a, hips=(0, -.15, -.21), tilt=-20), (-.25, .0, -1)), two(d(a, hips=(0, .16, .08), tilt=-2, spine=-2, neck=0, L=(.14, .62, .22), R=(.14, .62, .22), l=(.10, .30, .12), r=(.10, .24, -.22), toe=(30, 50)), (-.15, 1, .0)), two(d(c, hips=(0, .02, .18), tilt=20, spine=5, neck=-14, L=(.12, .30, .56), R=(.12, .30, .56), l=(.14, .12, .28), r=(.14, .06, -.26), toe=(10, 50)), (-.1, .6, .85)),
+  two(c, (-.05, -.3, 1)), two(d(c, hips=(0, -.34, .23), tilt=49), (-.05, -.45, .95)), two(d(c, hips=(0, -.20, .12), tilt=20, spine=6, neck=-12, L=(.20, -.14, .46), R=(.20, -.14, .46)), (-.15, .4, .9)), T7]
+save('t_cross', CROSSED); save('t_open', OPENED); save('t_wheel', WHEEL); save('t_smash', DOWN); save('t_crossA', fly(CROSSED, UP)); save('t_openA', fly(OPENED, UP)); save('t_smashA', fly(DOWN, [((.14, .30, -.24), (.14, .30, -.34))] * 3 + [((.16, .40, .20), (.16, .36, .10))] * 3 + [((.10, .16, .10), (.12, .16, -.10))]))
+a = dict(hips=(.02, -.26, -.04), tilt=18, roll=4, yaw=32, twist=50, spine=8, neck=-10, face=-46, L=(.36, .02, -.32), R=(-.34, .04, .30), l=(.16, 0, .04), r=(.16, 0, -.06), toe=(0, 14), C=(.8, .3, -.5), D=(.3, .5, -.8))
+w = dict(hips=(.03, -.24, .02), tilt=6, roll=13, twist=-8, L=(.64, .12, .0), R=(.64, .04, .02), l=(.34, .16, -.20), r=(.06, 0, .06), toe=(34, 0), out=(20, 14), face=22, C=(-1, .0, .1), D=(1, .15, -.1))
+save('w_twin', [a, d(a, hips=(.03, -.30, -.05), twist=58), w, d(w, hips=(0, -.21, .05), tilt=15, roll=5, L=(.64, .04, .04), R=(.64, .14, -.02), l=(.30, .26, -.14), C=(-1, .2, 0)), d(w, hips=(-.04, -.25, -.02), tilt=-3, roll=17, l=(.40, .10, -.10), C=(-1, -.1, .15), D=(1, .25, 0)),
+  dict(hips=(0, -.27, -.12), tilt=-8, roll=-6, yaw=12, twist=20, spine=-4, neck=6, face=-24, L=(.56, .16, .20), R=(.50, .10, .28), l=(.26, 0, .34), r=(.24, 0, -.10), toe=(-14, 6), out=(24, 20), C=(-.9, .4, .3), D=(.9, .4, .3)),
+  dict(hips=(.10, -.12, .02), tilt=8, roll=13, yaw=8, twist=8, spine=4, neck=6, L=(.42, -.04, .22), R=(.40, .06, .14), low=.5, l=(.18, 0, .10), r=(.10, .03, -.08), toe=(0, 20), out=(14, 10), C=(-.6, -.3, .7), D=(.6, -.4, .7)), dict(hips=(-.10, -.10, -.02), tilt=-6, roll=-13, yaw=-8, twist=-8, spine=-2, neck=-4, L=(.42, .08, .12), R=(.40, -.06, .22), low=.5, l=(.10, .03, -.06), r=(.18, 0, .10), toe=(20, 0), out=(10, 14), C=(-.7, -.35, .5), D=(.7, -.2, .5))])
+save('t_wound', [d(a, hips=(.02 + .006 * (i % 2), -.26 - .008 * (i % 3), -.04), twist=50 + 1.5 * (i % 2)) for i in range(8)] + [a])
 # --- with a gun in his right fist: held by its middle, muzzle ahead, stock behind. How its barrel lies in RightHand is measured in the game (the big ones, assets/weapons/hold.js, G.swung)
 U = un(A(*((-.94, .34, 0) if OUT.rstrip('/').endswith('elf') else (-.945, .31, .11)))); BEND = 66
 save('g_sweep', cane(SWEEP, CS)); save('g_back', cane(BACK, CB)); GS = [d(k, both=.15 if k.get('both') else 0) for k in SMASH]
