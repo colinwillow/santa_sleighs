@@ -1,5 +1,6 @@
 // Placing things with a thumb: street.html?place=1 (in the street) or ?place=1&empty=1 (on free ground, empty.js). Only loaded then.
 // `now` is the truth, a plain list of things (layout.js); sync() makes the scene follow it, one thing after the other.
+import { pokes } from '../../../assets/use.js';
 import * as T from 'three';
 import { U, bakeShadow, TOWN } from '../look.js';
 import { loadSet, make, LATE, lamps, among, place as stand } from '../../../assets/kit.js';
@@ -141,12 +142,10 @@ export async function placing(S, r, cam, H, q) {
   function asleep(on) { if (pieces()) { const l = TN.asleep(on); TN.on.up?.(); for (const o of now) if (/^monsters\//.test(o.k)) hold(o, on); return l; } const l = []; for (const o of now) if (/^monsters\//.test(o.k) && hold(o, on) && on) l.push([o.k.slice(9), o.x, o.z, o.a * rad]); return l; }
   function hold(o, on) { const w = V.get(o.u); if (!w?.A || !!w.live === on) return false; w.live = on; if (on) { w.off?.(); w.off = null; w.A.root.visible = false; } else { down(o); w.A.root.visible = true; } dirty = true; return true; }
   function walk(k) { walking = k; wires(k); ui.walk(k); if (!k) GO.walk(false); if (k) { pick(null); save(shoot()); U.uAir.value = 0; U.uDusk.value = pieces() ? 1 : 0; if (S.rim) S.rim.visible = true; const P = H.P; if (pieces()) { const s = TN.squares.map(s => [...TN.mid(s.x, s.z)]).sort((a, b) => Math.hypot(a[0] - F.x, a[1] - F.z) - Math.hypot(b[0] - F.x, b[1] - F.z))[0]; F.x = clamp(F.x, s[0] - 12, s[0] + 12); F.z = clamp(F.z, s[1] - 12, s[1] + 12); } let x = F.x, z = F.z; for (let i = 0; i < 700 && !(i < 500 ? clear(x, z) : free(x, z)); i++) { const a = i * 2.4, d = .12 * i ** .75 * 1.6; x = clamp(F.x + Math.cos(a) * d, ROOM.x0, ROOM.x1); z = clamp(F.z + Math.sin(a) * d, ROOM.z0, ROOM.z1); } P.pos.set(x, S.ground(x, z), z); if (pieces()) TN.step(1, P.pos, BASE, F); P.y = P.pos.y; P.vel.set(0, 0, 0); const a = way(x, z); P.yaw = a + Math.PI; H.C.face(a); H.C.snap(P); H.C.lens(innerWidth, innerHeight); if (!window.FIGHT) GO.walk(true); } else { among(S, [], H.P, cam.position, 0);  if (TN) TN.on.up?.(); F.set(clamp(H.P.pos.x, ROOM.x0, ROOM.x1), 0, clamp(H.P.pos.z, ROOM.z0, ROOM.z1)); eye(); } dirty = true; shine(); }
-  // his thumbs rest while things are being placed; a tap on something close moves it (a door, a lid) instead of making him jump
-  const I = H.I, read = I.read; let skip = false, dn = null; I.read = dt => { read(dt); if (!walking) { I.x = I.y = I.yaw = I.pitch = 0; I.jump = I.slide = false; I.roll = null; } else if (skip) I.jump = skip = false; };
-  // an asset with its own idea of a tap goes first (assets/diner/sit.js: he sits down where he is tapped to)
-  const tapRay = new T.Raycaster();
-  r.domElement.addEventListener('pointerdown', e => { dn = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp }; }, true);
-  addEventListener('pointerup', e => { if (!walking || !dn || dn.id !== e.pointerId || e.timeStamp - dn.t > 260 || Math.hypot(e.clientX - dn.x, e.clientY - dn.y) > 14) return; tapRay.setFromCamera({ x: e.clientX / innerWidth * 2 - 1, y: 1 - e.clientY / innerHeight * 2 }, cam); for (const w of V.values()) if (w.A?.touch?.(H, tapRay.ray)) { skip = true; return; } if (pieces() && TN.tap(H, tapRay.ray)) { skip = true; return; } const u = under(e.clientX, e.clientY, 10), w = V.get(u); if (!w?.A) return; p.copy(H.P.pos).applyMatrix4(inv.copy(w.A.root.matrixWorld).invert()); if (Math.hypot(Math.max(w.box.min.x - p.x, p.x - w.box.max.x, 0), Math.max(w.box.min.z - p.z, p.z - w.box.max.z, 0)) > 1.6) return; if (w.A.tap()) skip = true; }, true);
+  // his thumbs rest while things are being placed
+  const I = H.I, read = I.read; I.read = dt => { read(dt); if (!walking) { I.x = I.y = I.yaw = I.pitch = 0; I.jump = I.slide = false; I.roll = null; } };
+  // the hand button (assets/use.js) for the nearest thing here that a hand can move; what has uses of its own is left alone
+  pokes(() => walking ? [...V.values()].map(w => w.A).concat(pieces() ? TN.live() : []) : []);
   // things that notice him (assets/street/machines.js: A.hear). busy = a monster is about, then they keep still
   function hears(l, dt) { const P = H.P.pos; let busy = null; for (const q of l) { if (!q?.hear || !q.root.visible || Math.hypot(P.x - q.root.position.x, P.z - q.root.position.z) > 16) continue; busy ??= (S.foes || []).some(f => f.alive !== false && f.pos && Math.hypot(f.pos.x - P.x, f.pos.z - P.z) < 20); q.hear(H, dt, busy); q.stops?.(); } }
   // the toy shop has more behind its bolted door (assets/monsters/toyshop.js): it comes while he looks round the front room
