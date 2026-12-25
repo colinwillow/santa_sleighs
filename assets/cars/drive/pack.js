@@ -2,7 +2,7 @@
 // const H = await pack(S, r, cam, H, q, id); dt = H.step(dt), like hunt()
 import { hunt } from '../../monsters/hunt.js';
 import { make } from '../../kit.js';
-const FAR = 21, NEAR = 11, SPOTS = { gnome: [[.55, -19.5, .2], [-.8, -36, -.2], [.7, -9, .3]], stocking: [[-.8, -25.5, .6], [.9, -39, -.5], [-.6, -12, .4]], wreath: [[.7, -31.5, .3], [-.7, -42, .2], [.4, -15.5, -.3]] }, PLOUGH = { gnome: [[.55, -16.8, .2]], stocking: [[-.7, -22.2, .6]], wreath: [[.6, -28, .3]] };
+const FAR = 21, NEAR = 7, SPOTS = { gnome: [[.55, -19.5, .2], [-.8, -36, -.2], [.7, -9, .3]], stocking: [[-.8, -25.5, .6], [.9, -39, -.5], [-.6, -12, .4]], wreath: [[.7, -31.5, .3], [-.7, -42, .2], [.4, -15.5, -.3]] }, PLOUGH = { gnome: [[.55, -16.8, .2]], stocking: [[-.7, -22.2, .6]], wreath: [[.6, -28, .3]] };
 export async function pack(S, r, cam, H, q, id) {
   const P = H.P, first = id === 'plough' ? await hunt(S, r, cam, H, new URLSearchParams('hunt=snowman')) : null, all = [];
   for (const n of ['gnome', 'stocking', 'wreath']) { const h = await hunt(S, r, cam, H, q, { id: n, spots: (id === 'plough' ? PLOUGH : SPOTS)[n] }), F = await make('monsters/' + n + '_far'); F.beast.setState('asleep'); F.step(0, 0); F.root.traverse(m => { m.userData.noShadow = true; }); F.root.visible = false; S.scene.add(F.root); all.push({ n, h, F: F.root, vis: true }); }
