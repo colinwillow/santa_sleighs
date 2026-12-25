@@ -44,7 +44,7 @@ export async function title(S, r, cam, H) {
   function tidy() { if (home || Z.on) return; fr.setFromProjectionMatrix(M);
  const m = S.man.position, d = Math.hypot(H.P.pos.x + 5.02, H.P.pos.z + 11.1); if (d < 2.2 || sees(m.x, 1.3, m.z, 1.9) || sees(-5.02, 2.2, -11.1, 3)) return; home = true; C.man(null); shadows(); }
   let since = 9, slump = 1;
-  const A = { on: true, G, C, Z, joke, v, hold, home: () => home, set still(x) { still = x; }, letter(word, k, x) { const i = G.ids[word][k]; if (x === undefined) delete hold[i]; else hold[i] = x; }, step(dt) {
+  const A = { on: true, G, C, Z, joke, v, hold, home: () => home, settle() { if (!home) { home = true; C.man(null); shadows(); } }, set still(x) { still = x; }, letter(word, k, x) { const i = G.ids[word][k]; if (x === undefined) delete hold[i]; else hold[i] = x; }, step(dt) {
     since += dt; lights(dt); const d = clunk(since); if (d !== 1) for (let i = 0; i < v.length; i++) v[i] *= d; G.group.position.y = up - (since < 1 ? .07 * Math.exp(-7 * since) * Math.sin(since * 34) : 0);
     if (A.on) { C.step(dt); H.B.hide(false); H.B.ghost(0); if (!window.FREE) look(); show(); return; }
     if (slump > 0) { slump = Math.max(0, slump - dt / .85); C.ease(slump * slump * (3 - 2 * slump)); } C.step(dt); Z.step(dt); show(); tidy(); } };

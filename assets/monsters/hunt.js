@@ -22,7 +22,7 @@ export const KINDS = {
   wreath: { at: [[-1.6, -13, .6], [1.5, -24, -.6], [-1.4, -33, .5]], bits: [0x4a6b4c, 0x3d5d44, 0xb23a2b, 0xa4713f], wake: 8, v: 3, turn: 2.6, from: 1.75, front: .95, reach: .9, knock: 9, hp: 4, r: .5, h: 1.5, dark: [.45, .7] },
 };
 export async function hunt(S, r, cam, H, q) {
-  const id = /^[a-z]/.test(q.get('hunt')) ? q.get('hunt') : 'present', K = KINDS[id.split('_')[0]] || KINDS.present, A = await make('monsters/' + id), b = A.beast, P = H.P, z = A.root.scale.x, armed = q.has('arm'), R = Math.random, spots = K.at.slice(); let spot = 0;
+  const id = /^[a-z]/.test(q.get('hunt')) ? q.get('hunt') : 'present', K = KINDS[id.split('_')[0]] || KINDS.present, A = S.sleeper || await make('monsters/' + id), b = A.beast, P = H.P, z = A.root.scale.x, armed = q.has('arm'), R = Math.random, spots = K.at.slice(); let spot = 0;
   // the snowman takes the place of the one everybody knows
   if (K.man && S.man) { const m = S.man, i = S.solids.findIndex(s => s.n === 'snowman'); if (i >= 0) S.solids.splice(i, 1); m.visible = false; spots[0] = [m.position.x, m.position.z, m.rotation.y]; }
   place(S, A, ...spots[0]); const body = S.solids.at(-1); b.setState('asleep');
