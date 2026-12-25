@@ -12,6 +12,7 @@ import { garage } from './garage.js';
 import { hall } from './hall.js';
 import { toyshop } from './toyshop.js';
 import * as I from './works.js';
+import { flat } from './flat.js';
 import { repairs } from './repairs.js';
 import { cinema } from './cinema.js';
 import { halfbuilt } from './halfbuilt.js';
@@ -70,6 +71,7 @@ export default {
     { id: 'ws_lamp', name: 'Counter lamp', tags: ['toyshop', 'light'], size: [.35, .5, .25], build: I.lamp },
     { id: 'ws_door', name: 'Door, bolted from this side', tags: ['toyshop', 'opens', 'somebody behind it'], size: [1.2, 2.2, .15], build: I.bolted },
     { id: 'toyshop_room', name: 'Toy repair shop, the room', tags: ['toyshop', 'room', 'opens', 'light'], size: [6, 2.7, 4.4], build: repairs },
+    { id: 'stairs_whole', name: 'Two storeys, the downstairs hallway', tags: ['house', 'building', 'room', 'opens', 'door opens by itself', 'light'], size: [7, 8.3, 7], build: flat },
     { id: 'toyshop_whole', name: 'Toy repair shop, outside and inside', tags: ['toyshop', 'building', 'room', 'opens', 'light'], size: [7.2, 9.6, 6.4], build: (P, o) => repairs(P, { ...o, whole: 1 }) },
   ],
 };
