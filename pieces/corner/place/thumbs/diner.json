@@ -54,6 +54,7 @@
  ["bench_news","Bench, snowed-in newspaper",3282,8],
  ["phone","Phone booth that knows you",3530,4],
  ["ground","Ground of the lot",6817,3],
+ ["ground_town","Ground of the lot, open to its neighbours",3815,2],
  ["arrow","Neon arrow, fallen off",288,2],
  ["skates","Roller skates of the carhop",1383,3],
  ["trash","Trash corner, lived in",5398,7],

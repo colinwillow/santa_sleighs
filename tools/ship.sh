@@ -11,11 +11,11 @@ pics() { local base ids; base=$(git merge-base origin/main HEAD); ids=$(git diff
   for i in $ids; do git add -A -- "pieces/_kit/thumbs/$i@*" 2>/dev/null || true; done; }
 # the placing tool's shelf: pictures of every set of assets/ and every layout this push touches (about 10 s per set). Runs with NOPICS too; never stops a push
 shelf() { local base w f; base=$(git merge-base origin/main HEAD); w=$(git diff --cached --name-only "$base" -- assets layouts | awk -F/ '$1=="layouts"{print "layouts"} $1=="assets"&&NF>2{print $2}' | sort -u | while read -r f; do if [ "$f" = layouts ] || [ -f "assets/$f/index.js" ]; then echo "$f"; fi; done)
-  [ -n "$w" ] || return 0; timeout 100 node pieces/corner/place/thumbs.mjs $w || echo "no shelf pictures this time, pushing anyway"; git add -A -- pieces/corner/place/thumbs; }
+  [ -n "$w" ] || return 0; timeout 160 node pieces/corner/place/thumbs.mjs $w || echo "no shelf pictures this time, pushing anyway"; git add -A -- pieces/corner/place/thumbs pieces/corner/place/light; }
 # two pushes drew the same shelf pictures: only those clash, so take theirs and draw them again from the merged files
-redraw() { local u f w T=pieces/corner/place/thumbs/; u=$(git diff --name-only --diff-filter=U); [ -n "$u" ] || return 1; if grep -qv "^$T" <<< "$u"; then return 1; fi
-  w=$(for f in $u; do git checkout -q --theirs -- "$f" 2>/dev/null || true; f=${f#"$T"}; case $f in layouts*) echo layouts;; *) f=${f%%.*}; if [ -f "assets/$f/index.js" ]; then echo "$f"; fi;; esac; done | sort -u)
-  [ -z "$w" ] || timeout 200 node pieces/corner/place/thumbs.mjs $w || echo "shelf pictures not redrawn, theirs stay"; git add -A -- "$T"; git commit -qm "Merge origin/main (shelf pictures redrawn)"; }
+redraw() { local u f w T=pieces/corner/place/thumbs/; u=$(git diff --name-only --diff-filter=U); [ -n "$u" ] || return 1; if grep -qvE "^pieces/corner/place/(thumbs|light)/" <<< "$u"; then return 1; fi
+  w=$(for f in $u; do git checkout -q --theirs -- "$f" 2>/dev/null || true; f=${f#"$T"}; case $f in layouts*|*/light/*) echo layouts;; *) f=${f%%.*}; if [ -f "assets/$f/index.js" ]; then echo "$f"; fi;; esac; done | sort -u)
+  [ -z "$w" ] || timeout 200 node pieces/corner/place/thumbs.mjs $w || echo "shelf pictures not redrawn, theirs stay"; git add -A -- "$T" pieces/corner/place/light; git commit -qm "Merge origin/main (shelf pictures redrawn)"; }
 [ -n "${NOPICS:-}" ] || pics || true
 shelf || true
 # the people of the corner: their clips as small as they can be (nothing to see of it; a file done once is left alone)
