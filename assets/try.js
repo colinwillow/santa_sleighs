@@ -11,7 +11,7 @@ export async function tryout(S, r, cam, H, q) {
   const d = Math.max(box.max.z, box.max.x, .3), at = q.has('at') ? q.get('at').split(',').map(Number) : own ? own.at : [-1.9 - Math.min(.5, d * .3), -12.2, .85];
   // Santa starts a few steps in front of it, whatever its size
   { const y = at[2] || 0, f = d + 1.5, g = Math.min(2.5, Math.max(box.max.x, 0) + .7); P.pos.set(Math.min(1.8, at[0] + Math.sin(y) * f + Math.cos(y) * g), 0, Math.min(-1, at[1] + Math.cos(y) * f - Math.sin(y) * g)); P.y = P.pos.y = S.ground(P.pos.x, P.pos.z); P.yaw = Math.atan2(at[0] - P.pos.x, at[1] - P.pos.z); H.C.face(y - .45); H.C.snap(P); }
-  if (A.item.tags?.some(t => ['building', 'house', 'room'].includes(t)) || A.see) clear(S, box, at);
+  if (!A.item.onSnow && (A.item.tags?.some(t => ['building', 'house', 'room'].includes(t)) || A.see)) clear(S, box, at);
   place(S, A, at[0], at[1], at[2] || 0);
   if (own?.stand) { const y = at[2] || 0, c = Math.cos(y), n = Math.sin(y), w = ([a, e]) => [at[0] + c * a + n * e, at[1] - n * a + c * e], [x, z] = w(own.stand), [u, v] = w(own.see || [0, 0]); P.pos.set(x, 0, z); P.y = P.pos.y = S.ground(x, z); P.yaw = Math.atan2(u - x, v - z); H.C.face(P.yaw - Math.PI); H.C.snap(P); if (own.act) A.act(own.act, 1); }
   A.him = H;

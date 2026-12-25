@@ -1,0 +1,16 @@
+// The end of the carolers (carolfight.js): a door opens a little, warm light falls out, and a very long knitted arm holds out a plate with three cookies. It hangs on the front of a door that is already there.
+//   A.beast.open = 0..1 how far the door is open, .reach = 0..1 how far the arm is out, .left = how many cookies are still on the plate
+import * as T from 'three';
+import { INK } from '../../pieces/corner/build.js';
+import { arm } from '../houses/takers.js';
+import { ball, cyl } from './shapes.js';
+const LONG = 1.95, W = .46, HIGH = 2.2;
+export function door(P) {
+  const B = P.part('hole', { mat: 'wood' }), trim = { c: 0x8f845c, t: 'paint', ink: .009 }; B.quad([-W, 0, .165], [W, 0, .165], [W, HIGH, .165], [-W, HIGH, .165], { c: 0xe39f2c, e: 1, ink: 0 }); B.quad([-W * .55, 0, .168], [W * .75, 0, .168], [W * .6, HIGH * .86, .168], [-W * .4, HIGH * .86, .168], { c: 0xf9cf62, e: 1, ink: 0 }); for (const x of [-W - .03, W + .03]) B.box(x - .03, x + .03, 0, HIGH + .05, .0, .18, trim); B.box(-W - .06, W + .06, HIGH, HIGH + .06, 0, .18, trim);
+  const L = P.part('leaf', { at: [W, 0, .18], parent: 'hole', mat: 'wood' }), red = { c: 0xa3472f, t: 'wood', e: .18 }; L.box(-W * 2, 0, .01, HIGH, 0, .045, { ...red, ink: .013 }); for (const [y0, y1] of [[.16, .92], [1.08, 1.5]]) for (const x of [-.82, -.42]) L.box(x, x + .32, y0, y1, .045, .058, { ...red, c: 0x8c3a27, ink: .008 }); L.box(-.82, -.1, 1.62, 2.04, .045, .055, { c: 0x5a6a5e, t: 'paint', e: .3, ink: .01 }); ball(L, -.84, 1.0, .085, .036, .036, .036, { c: 0xc9962f, t: 'metal', gloss: 1, e: .15 });
+  { const g = new T.TorusGeometry(.26, .08, 7, 20); g.translate(-W, 1.58, .1); L.add(g, { c: 0x2f5236, t: 'cloth', e: .14, ink: 0, hull: 1 }); for (const s of [-1, 1]) L.poly([[-W, 1.32, .2], [-W + s * .15, 1.4, .2], [-W + s * .15, 1.24, .2]].slice()[s > 0 ? 'reverse' : 'slice'](), { c: 0xb8402f, t: 'cloth', e: .15, ink: .01 }); ball(L, -W, 1.32, .205, .04, .04, .03, { c: 0xb8402f, t: 'cloth', e: .15 }); }
+  arm(P, { knit: 0x5f7f78, cuff: 0xcdbf9d, long: LONG }); const D = P.part('dish', { parent: 'arm', at: [0, .045, LONG + .12], mat: 'metal' }), chalk = { c: 0xe4dcc0, t: 'paint', e: .3 }; cyl(D, 0, .012, 0, .23, .15, .03, chalk, 18); D.path(Array.from({ length: 25 }, (_, i) => [Math.sin(i / 24 * 6.2832) * .19, .031, Math.cos(i / 24 * 6.2832) * .19]), .012, 0x9a3a2a, .001);
+  for (let i = 0; i < 3; i++) { const C = P.part('k' + i, { parent: 'dish', at: [Math.sin(i * 2.09) * .085, .045, Math.cos(i * 2.09) * .085], mat: 'cloth' }); cyl(C, 0, 0, 0, .078, .078, .028, { c: 0xb9813f, t: 'cloth', e: .2 }, 11); for (let j = 0; j < 4; j++) ball(C, Math.sin(j * 1.7 + i) * .04, .017, Math.cos(j * 1.7 + i) * .04, .012, .009, .012, { c: 0x4a2c18, t: 'paint' }, 5, 4); }
+  const M = { open: 0, reach: 0, left: 3 };
+  return { ready(A) { A.beast = M; }, step(dt, t, p) { p.leaf.rotation.y = .72 * M.open; p.arm.position.set(-.12, 1.02 + Math.sin(t * 1.7) * .015, -LONG * (1 - M.reach) + .05); p.arm.visible = M.reach > .01; p.arm.rotation.set(-.1 * M.reach, -.04, 0); for (let i = 0; i < 4; i++) p['finger' + i].rotation.x = -.05; p.thumb.rotation.x = -.5; for (let i = 0; i < 3; i++) p['k' + i].visible = i < M.left; } };
+}
