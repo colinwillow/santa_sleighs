@@ -2,7 +2,7 @@
 // Carried at the right hip: his belly is on the +x side, so motor, belt and lamp all hang on -x.
 // Sounds needed: sewing machine running (loop, speed follows the spin), lid and head locking, tin box in / out, heavy clack per shot. Effects needed: flash of sugar dust at `muzzle`, wrappers falling from `eject`, smoke from the canes after a long burst.
 import * as T from 'three';
-import { C, PL, pl, rod, post, disc, ring, ball, strap, bolts, gauge, bulb, at, over, out3, hump, once, c01 } from './bits.js';
+import { foregrip, C, PL, pl, rod, post, disc, ring, ball, strap, bolts, gauge, bulb, at, over, out3, hump, once, c01 } from './bits.js';
 const Y = .37, R = .128, N = 6, iron = { c: 0x8d8c78, t: 'metal' }, red = { c: C.red, t: 'metal' }, cream = { c: 0xecd2a0, t: 'paint' }, ink = .006;
 function canes(B, z0, z1, r, v, muzzle) {
   for (let i = 0; i < N; i++) { const a = i / N * 6.2832, x = Math.cos(a) * R, y = Math.sin(a) * R;
@@ -20,7 +20,7 @@ export function gatling(P) {
   // his hands: a thick spade handle behind, a rolling-pin handle across the front on the belly side
   B.box(0.035, 0.135, .43, .47, -.56, -.4, { ...iron, ink }); B.box(0.035, 0.135, .2, .24, -.56, -.4, { ...iron, ink }); post(B, 0.085, -.53, .235, .435, .043, { c: C.wood, t: 'wood' }, 8); for (const y of [.285, .385]) { const g = new T.CylinderGeometry(.047, .047, .012, 8, 1, true); g.translate(0.085, y, -.53); B.add(g, { c: C.dark, ink: 0 }); }
   B.box(0.073, 0.097, .3, .36, -.49, -.4, { c: C.brass, ink: .004 });
-  B.pipe([[.12, .46, .0], [.2, .56, .0], [.37, .56, .0]], .022, iron, 6); { const g = new T.CylinderGeometry(.043, .043, .19, 10); g.rotateZ(Math.PI / 2); g.translate(.47, .56, 0); B.add(g, { c: C.wood, t: 'wood', hull: 1, ink: 0 }); ball(B, .57, .56, 0, .038, { c: C.red }, 7, 4); }
+  foregrip(P, 'body', [[.17, .44, -.02], [.26, .44, -.03], [.46, .4, -.04]], [.57, .24, -.04]);
   // the motor on the outside, its drive belt up to the hand wheel
   rod(B, -.215, .33, -.3, .0, .088, { c: 0xa3a08c, t: 'metal' }, 12); disc(B, -.215, .33, .001, .086, pl('motor'), 12); for (let i = 0; i < 3; i++) rod(B, -.215, .33, -.245 + i * .06, -.225 + i * .06, .094, { c: 0x6f7265, hull: 0 }, 12, .094, true); B.box(-.16, -.12, .27, .39, -.26, -.04, { ...iron, ink });
   rod(B, -.215, .33, -.345, -.3, .045, { c: C.brass }, 7);
@@ -62,7 +62,7 @@ export function gatling(P) {
   B.box(-.12, .12, .02, .2, -.4, -.15, { ...red, c: 0x9a3c2e, ink }); for (let i = 0; i < 5; i++) B.quad([-.122, .06 + i * .024, -.35], [-.122, .06 + i * .024, -.2], [-.122, .072 + i * .024, -.2], [-.122, .072 + i * .024, -.35], { c: 0x1d1a14, ink: 0 }); for (const x of [-.1, .1]) B.box(x - .02, x + .02, 0, .02, -.39, -.16, { c: C.dark, ink: 0 });
 
   P.box(-.3, .3, 0, .85, -.55, .95);
-  P.spot('grip', [0.085, .335, -.53]); P.spot('second', [.47, .56, 0], [0, 0, -Math.PI / 2]); P.spot('muzzle', [0, Y + R, .92]); P.spot('eject', [-.2, .52, .06]); P.spot('strapA', [-.14, .46, .07]); P.spot('strapB', [-.15, .4, -.38]);
+  P.spot('grip', [0.085, .335, -.53]); P.spot('second', [.57, .24, -.04]); P.spot('carry', [0, .815, .01]); P.spot('muzzle', [0, Y + R, .92]); P.spot('eject', [-.2, .52, .06]); P.spot('strapA', [-.14, .46, .07]); P.spot('strapB', [-.15, .4, -.38]);
   let v = 0, turn = 0, stitch = 0, heat = 0;
   return {
     acts: {
