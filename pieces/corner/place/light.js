@@ -19,6 +19,9 @@ function melt(b, cell) {
 // The light versions of everything in a layout, worked out beforehand: light/<layout>.bin, written by thumbs.mjs. Without the file (his own places), or for a thing it does not know, the phone works it out itself.
 // The file, packed (pack.js) and gzipped: length of the head (4 bytes), the head as JSON, then the numbers. A bundle: n corners as x y z (millimetres / 2), normal, colour, uv, kind; ink: n strokes as two ends with width, colour, sway.
 const files = new Map(), PER = 6 + 3 + 3 + 8 + 4, INK = 12 + 4 + 3 + 2;
+// one/<set>_<thing>.bin: a single thing, for what the roads wear. boxes.json: how big everything is that has a light version, so that a town can be laid out before any of it is there
+export const single = k => baked('one/' + k.replace('/', '_')).then(() => harvest(k));
+let sizes = null; export const boxes = () => sizes ||= fetch(new URL('./light/boxes.json', import.meta.url)).then(r => r.json()).then(j => new Map(Object.entries(j).map(([k, b]) => [k, new T.Box3(new T.Vector3(...b.slice(0, 3)), new T.Vector3(...b.slice(3)))]))).catch(() => new Map());
 export function baked(id) { if (!files.has(id)) files.set(id, read(id).catch(() => null)); return files.get(id); }
 async function read(id) {
   if (id.startsWith('my-')) return; const r = await fetch(new URL(`./light/${id}.bin`, import.meta.url)); if (!r.ok) return; const buf = unpack(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), D = new DataView(buf), n = D.getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))); let o = 4 + n;

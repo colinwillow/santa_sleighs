@@ -9,8 +9,11 @@
 | night | 6.43 | 3.26 | 10.6 | 7.2 | pieces/corner/santa/santa3.glz 577, pieces/corner/santa/santa3.webp 436, pieces/corner/art/noise.webp 361 |
 | delivery | 7.91 | 3.84 | 14.4 | 9.0 | pieces/corner/santa/santa3.glz 577, pieces/corner/santa/santa3.webp 436, pieces/corner/art/noise.webp 361 |
 | diner | 6.96 | 2.85 | 11.3 | 6.0 | pieces/corner/santa/santa3.glz 577, pieces/corner/santa/santa3.webp 436, pieces/corner/art/noise.webp 361 |
-| town | 11.48 | 5.19 | 15.3 | 8.1 | pieces/corner/santa/santa3.glz 577, pieces/corner/santa/santa3.webp 436, pieces/corner/place/light/dress.bin 435 |
+| town | 11.48 | 3.97 | 15.3 | 6.5 | pieces/corner/santa/santa3.glz 577, pieces/corner/santa/santa3.webp 436, pieces/corner/art/noise.webp 361 |
 | toyshop | 5.96 | 2.99 | 9.3 | 6.0 | pieces/corner/santa/santa3.glz 577, pieces/corner/santa/santa3.webp 436, pieces/corner/art/noise.webp 361 |
+
+The town: part of it is the town worker's (far things follow by distance, docs/areas/place.md).
+The start "Down the chimney" is newer than the table: 3.60 MB, 7.8 s, no value from before.
 
 What makes it light:
 - **Painted sheets come small first** (`plates_s.webp`, 768 x 768), the sharp ones follow one after the other from 1.2 s after he can move (`sheet()`, `sharpen()` in `pieces/corner/strips.js`). They are the same megabytes in the end, only later. Kept on the phone from last time: sharp at once. The shooting tools always get the sharp ones; `?small=1` / `?small=0` forces it.
