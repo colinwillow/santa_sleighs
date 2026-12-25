@@ -5,10 +5,10 @@ import { Build } from '../pieces/corner/build.js';
 import { U, materials } from '../pieces/corner/look.js';
 import { say, hum, addSounds, EAR } from './sound.js';
 import { voice } from './voices.js';
-import { picture, LOOK } from '../pieces/corner/strips.js';
+import { sheet, LOOK } from '../pieces/corner/strips.js';
 import { pack } from './pack.js';
 
-export const SETS = ['street', 'yard', 'houses', 'home', 'diner', 'cars', 'monsters', 'weapons', 'finds', 'junk', 'read'];
+export const SETS = ['street', 'yard', 'houses', 'home', 'diner', 'cars', 'monsters', 'weapons', 'finds', 'junk', 'read', 'wear'];
 export const LOOSE = { on: false };
 const sets = {}, mats = new Map(), plates = new Map(); let patch = null;
 export async function loadSet(name) { return sets[name] ||= import(`./${name}/index.js`).then(m => ({ name, items: [], ...m.default, base: new URL(`./${name}/`, import.meta.url).href })); }
@@ -18,13 +18,17 @@ export function onMaterials(f) { patch = f; }
 // a set can bring one own picture atlas, 2048 x 2048 (same rules as pieces/corner/art/plates.webp); without one it uses the street's
 // Everything shows a little of its own paint without any light (Colin's rule): that is in pieces/corner/look.js, U.uSelf = how much, for the street and all sets. One asset otherwise: self: 1.5 in its item (0 = none).
 const own = (M, k) => { if (k !== 1) for (const n of ['solid', 'cut']) M[n].uniforms = { ...M[n].uniforms, uSelf: { get value() { return U.uSelf.value * k; } } }; };
+// sets whose picture may come later than the first look (small things: papers, finds): plain cream until he can walk, then their own. Filled by the placing tool for a start in a town
+export const LATE = new Set(); let cream = null;
 export async function materialsFor(set, self = 1) {
   const key = (set.plates ? set.name : '') + '|' + self;
   if (!mats.has(key)) mats.set(key, (async () => {
     const M = materials(); patch?.(M); own(M, self); if (!set.plates) return M;
     // one picture per set, however many kinds of material look at it
-    const src = new URL(set.plates, set.base).href; if (!plates.has(src)) plates.set(src, picture(src)); const x = await plates.get(src);
-    for (const k of ['solid', 'cut']) M[k].uniforms = { ...M[k].uniforms, uPl: { value: x } }; return M;
+    const src = new URL(set.plates, set.base).href; 
+    if (LATE.has(set.name) && !LOOK.soft && !plates.has(src) && !window.READY) { cream ||= Object.assign(new T.DataTexture(new Uint8Array([214, 200, 164, 255]), 1, 1), { needsUpdate: true }); const u = { value: cream }; (async () => { while (!window.READY) await new Promise(k => setTimeout(k, 250)); if (!plates.has(src)) plates.set(src, sheet(src, u).then(() => u)); else u.value = (await plates.get(src)).value; })().catch(e => console.warn(e)); for (const k of ['solid', 'cut']) M[k].uniforms = { ...M[k].uniforms, uPl: u }; return M; }
+    if (!plates.has(src)) { const u = { value: null }; plates.set(src, sheet(src, u).then(() => u)); } const x = await plates.get(src);
+    for (const k of ['solid', 'cut']) M[k].uniforms = { ...M[k].uniforms, uPl: x }; return M;
   })());
   return mats.get(key);
 }
@@ -113,7 +117,7 @@ async function fresh(set, id, opt) {
 export function lamps(A) {
   A.root.updateMatrixWorld(true); const got = [], s = A.root.getWorldScale(new T.Vector3()).x;
   for (const l of A.lights) { const i = U.uP.value.findIndex(p => p.x < -90); if (i < 0) break; const v = new T.Vector3(...l.at).applyMatrix4(A.root.matrixWorld); U.uP.value[i].set(v.x, v.y, v.z, l.reach * s); got.push([i, l]); }
-  A.lit = () => { for (const [i, l] of got) U.uP.value[i].w = Math.max(.001, l.reach * s), U.uC.value[i].set(l.color[0] * l.k, l.color[1] * l.k, l.color[2] * l.k); }; A.lit(); return () => { for (const [i] of got) U.uP.value[i].set(-99, 0, 0, 1); A.lit = null; };
+  A.lit = () => { for (const [i, l] of got) { if (l.follow) { const v = A.root.localToWorld(new T.Vector3(...l.at)); U.uP.value[i].x = v.x; U.uP.value[i].y = v.y; U.uP.value[i].z = v.z; } U.uP.value[i].w = Math.max(.001, l.reach * s), U.uC.value[i].set(l.color[0] * l.k, l.color[1] * l.k, l.color[2] * l.k); } }; A.lit(); return () => { for (const [i] of got) U.uP.value[i].set(-99, 0, 0, 1); A.lit = null; };
 }
 
 // stands it in the real street: on the ground at x, z, turned by yaw; what stops you goes into `S.solids` (S = what street() gives). Returns a function that takes it away again.

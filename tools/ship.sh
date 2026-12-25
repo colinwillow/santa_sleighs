@@ -20,6 +20,8 @@ redraw() { local u f w T=pieces/corner/place/thumbs/; u=$(git diff --name-only -
 shelf || true
 # the people of the corner: their clips as small as they can be (nothing to see of it; a file done once is left alone)
 for f in $(git diff --cached --name-only --diff-filter=AM -- 'pieces/corner/*.glb'); do python3 tools/rig/slimglb.py "$f" && git add -- "$f" || echo "not made smaller: $f"; done
+# the light copies of painted sheets and people that a start loads first
+for f in $(git diff --cached --name-only --diff-filter=AM "$(git merge-base origin/main HEAD)" -- 'assets/*/plates.webp' pieces/corner/art/plates.webp 'pieces/corner/santa/santa*.glb' 'pieces/corner/people/*.glb' 'pieces/corner/mailman/*.glb'); do python3 tools/small.py "$f" || echo "no light copy: $f"; case $f in *.webp) o=${f%.webp}_s.webp;; *) o=${f%.glb}.glz;; esac; [ ! -f "$o" ] || git add -- "$o"; done
 git diff --cached --quiet || commit "$1"
 for try in 1 2 3 4 5; do
   git fetch -q origin main

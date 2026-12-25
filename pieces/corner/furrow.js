@@ -21,13 +21,15 @@ export function furrow(S, height, o = {}) {
   const g = new T.BufferGeometry(), A = (Kind, s, norm) => { const a = new T.BufferAttribute(new Kind(N * C * s), s, norm); a.setUsage(T.DynamicDrawUsage); return a; }, P = A(Float32Array, 3), Q = A(Int8Array, 4, true), K = A(Uint8Array, 4, true), W = A(Float32Array, 2), X = A(Uint8Array, 4), I = new T.BufferAttribute(new Uint16Array(N * (C - 1) * 6), 1); I.setUsage(T.DynamicDrawUsage);
   g.setAttribute('position', P); g.setAttribute('normal', Q); g.setAttribute('color', K); g.setAttribute('uv', W); g.setAttribute('aK', X); g.setIndex(I); for (let i = 0; i < N * C; i++) raw(X, i, 60, 0, 0, 0);
   const mesh = new T.Mesh(g, mat); mesh.name = 'furrow'; mesh.frustumCulled = false; mesh.visible = false; mesh.userData.noShadow = true; S.scene.add(mesh);
+  // drawn is only the stretch that is in front of the lens and shows: not what lies behind it, not where the bare road carries nothing any more
+  const seen = new Uint8Array(N), q4 = new T.Vector4(), m4 = new T.Matrix4(), W6 = (C - 1) * 6; mesh.onBeforeRender = (r, sc, cam) => { m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); let a = N, b = -1; for (let i = 0; i < N; i++) { if (!seen[i]) continue; const k = i * C + (C >> 1); q4.set(P.getX(k), P.getY(k), P.getZ(k), 1).applyMatrix4(m4); if (q4.w < -1.2 || Math.abs(q4.x) > q4.w + 1.5 && q4.w > 0 || q4.w > 45) continue; if (i < a) a = i; b = i; } a = Math.max(0, a - 1); b = Math.min(N - 1, b + 1); g.setDrawRange(a * W6, Math.max(0, b - a + 1) * W6); };
   const rows = new Float32Array(N), R = rnd(o.seed || 5), bump = [[.5, .5, 0], [.5, .5, 0]]; let width = o.width || .8, depth = o.depth || .1, row = -1, long = 0, count = 0, load = 0, icy = false, last = null, dir = null, open = false;
   // the quads between cross-section i and the one before it: there, or not
   const join = (i, on) => { const b = (i + N - 1) % N; for (let c = 0; c < C - 1; c++) { const k = (i * (C - 1) + c) * 6, p = b * C + c, q = i * C + c; if (on) { I.array.set([p, p + 1, q, p + 1, q + 1, q], k); } else I.array.fill(0, k, k + 6); } };
   const cut = (i, x, z, dx, dz) => {
     const half = width / 2 * Math.min(1, .45 + count * .14), high = depth * Math.min(1, count * .25), h = [], sx = -dz, sz = dx;
     let max = -9, white = 0; for (let c = 7; c < C - 7; c++) { const u = ROW[c][0] * half, y = top(x + sx * u, z + sz * u); h[c] = y; max = Math.max(max, y); } for (const u of [-1.1, -.4, .4, 1.1]) white += S.ground(x + sx * u * half, z + sz * u * half) > .035 ? .25 : 0;
-    icy = white > .3;
+    icy = white > .3; seen[i] = icy || load > .06 ? 1 : 0;
     for (let c = 0; c < C; c++) {
       const [u, r, dark] = ROW[c], side = u < 0 ? 0 : 1, b = bump[side], out = Math.abs(u) > .9 ? u + Math.sign(u) * (b[1] - .5) * .16 : u, px = x + sx * out * half, pz = z + sz * out * half, t = h[c] ?? top(px, pz);
       // on snow the floor is levelled, on the road it is not there and only what the edges still carry
@@ -57,7 +59,7 @@ export function furrow(S, height, o = {}) {
         // the last cross-section goes along with the thing; every STEP it stays behind and a new one begins
         if (full) { load = S.ground(a, b) > .035 ? Math.min(1, load + d / parts * 1.5) : load * Math.exp(-d / parts / 2.5); count++; last = [a, b]; if (icy) o.over?.(a, b, width * .42, P.getY(row * C + (C >> 1))); next(); cut(row, a, b, ...way); bend(row); join(row, true); } else dir = was; }
       send(); },
-    up() { open = false; dir = null; }, clear() { F.up(); I.array.fill(0); I.needsUpdate = true; rows.fill(0); row = -1; load = 0; mesh.visible = false; },
+    up() { open = false; dir = null; }, clear() { F.up(); I.array.fill(0); I.needsUpdate = true; rows.fill(0); seen.fill(0); row = -1; load = 0; mesh.visible = false; },
     line(l) { F.up(); for (let i = 0; i < l.length; i++) { const [x, z, w, d] = l[i], b = l[i - 1] || l[i], n = Math.max(1, Math.ceil(Math.hypot(x - b[0], z - b[1]) / STEP)); for (let k = 1; k <= n; k++) F.to(lerp(b[0], x, k / n), lerp(b[1], z, k / n), { width: w, depth: d }); } F.up(); } };
   return F;
 }

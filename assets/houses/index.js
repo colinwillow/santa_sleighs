@@ -1,5 +1,6 @@
 // Houses, built from one box of parts (parts.js). Each house has its own file; opt: wall, door, snow, lights, far, number, inside, split.
 import { WALLS } from './parts.js';
+import { frame } from './star.js';
 import { narrow } from './narrow.js';
 import { black } from './black.js';
 import { bungalow } from './bungalow.js';
@@ -61,6 +62,7 @@ export default {
     { id: 'halfbuilt', name: 'House nobody finished', tags: ['house', 'walk in', 'climb', 'tarpaulin comes off'], size: [8, 8.2, 8], build: halfbuilt },
     { id: 'halfbuilt_night', name: 'House nobody finished, dark', tags: ['house'], size: [8, 8.2, 8], build: (P, o) => halfbuilt(P, { lights: false, seed: 37, snow: 1.3, ...o }) },
     { id: 'halfbuilt_far', name: 'House nobody finished, far away', tags: ['house', 'far'], size: [8, 8.2, 8], build: (P, o) => halfbuilt(P, { far: true, ...o }) },
+    { id: 'street_star', name: 'Star over the road, a point for every house', tags: ['street', 'light'], size: [8.6, 7, .6], build: frame },
     { id: 'take_mat', name: 'Doormat, worn through', tags: ['door', 'small'], size: [1, .04, .55], build: K.mat },
     { id: 'take_arm', name: 'Somebody\'s arm, too long', tags: ['door', 'grabs'], size: [.2, .2, 1.9], build: K.arm },
     { id: 'take_flap', name: 'Dog\'s flap, and whose it is', tags: ['door', 'opens', 'dog'], size: [.55, .6, .7], build: K.flap },
