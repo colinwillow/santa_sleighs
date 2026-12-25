@@ -36,3 +36,8 @@ As soon as a layout has more than one square, its roads dress themselves: lit ho
 
 ### The sign that calls (Dec 25, `place/beacon.js`)
 While Santa walks in a town, what is far off lies darker (`U.uDusk` in `look.js`, 0 everywhere else). The diner's tall sign stays the real one up to 130 m, its neon is not swallowed by the fog, and its red light hangs in the air round it, the wider the further off. More signs of that kind: `CALLS` in `town.js`.
+
+### Doors (Dec 25)
+Houses in the town are entered where they stand, nothing is loaded in between. A thing with its room in it (`see()`: `diner/diner_whole`, `houses/toyshop_whole`) opens when he stands at the door and taps it. Taps reach things that belong to a place, too (`TN.tap`). While he is indoors the town changes nothing. The toy shop's back room with its fight (`assets/monsters/toyshop.js`) is fetched when he steps into the front room (`behind()` in `index.js`).
+A house on rising ground may be set lower: the height in a layout goes down to -1 m now. Its steps must start at the ground in front of the door, or he cannot climb them.
+What far things may cost shrinks with what monsters and weapons need (`less` in `choose`), and the width of one look follows the phone (upright = narrower).
