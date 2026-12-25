@@ -22,6 +22,6 @@ export function say(root, k, vol = 1, rate = 1) {
 }
 export function hum(root, k, vol = 1, rate = 1) {
   if (EAR.test) heard.push('~' + k); if (!ac || ac.state !== 'running' || !EAR.on || !loops[k]) return; const id = root.uuid + k, [f, len] = loops[k], g0 = vol * far(root); let l = runs.get(id);
-  if (!l) { if (!buf[f] || g0 < .02) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[f]; s.loop = true; s.loopStart = .1; s.loopEnd = len + .1; g.gain.value = 0; s.connect(g); g.connect(out); s.start(); runs.set(id, l = { s, g }); if (runs.size > 6) { const [a, b] = runs.entries().next().value; b.s.stop(); runs.delete(a); } }
+  if (!l) { if (!buf[f] || g0 < .02) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[f]; s.loop = true; s.loopStart = .1; s.loopEnd = len + .1; g.gain.value = 0; s.connect(g); g.connect(out); s.start(); runs.set(id, l = { s, g }); if (runs.size > 12) { const [a, b] = runs.entries().next().value; b.s.stop(); runs.delete(a); } }
   const t = ac.currentTime; l.g.gain.cancelScheduledValues(t); l.g.gain.setTargetAtTime(g0, t, .06); l.g.gain.setTargetAtTime(0, t + .25, .12); l.s.playbackRate.setTargetAtTime(rate, t, .06);
 }

@@ -13,6 +13,7 @@ import { hall } from './hall.js';
 import { toyshop } from './toyshop.js';
 import * as I from './works.js';
 import { flat } from './flat.js';
+import { loot } from './loot.js';
 import { repairs } from './repairs.js';
 import { cinema } from './cinema.js';
 import { halfbuilt } from './halfbuilt.js';
@@ -72,6 +73,7 @@ export default {
     { id: 'ws_door', name: 'Door, bolted from this side', tags: ['toyshop', 'opens', 'somebody behind it'], size: [1.2, 2.2, .15], build: I.bolted },
     { id: 'toyshop_room', name: 'Toy repair shop, the room', tags: ['toyshop', 'room', 'opens', 'light'], size: [6, 2.7, 4.4], build: repairs },
     { id: 'stairs_whole', name: 'Two storeys, the downstairs hallway', tags: ['house', 'building', 'room', 'opens', 'door opens by itself', 'light'], size: [7, 8.3, 7], build: flat, start: { at: [-4.4, -25, .15], stand: [1.75, 7.4], see: [1.9, 1.6], act: 'open' } },
+    { id: 'garage_whole', name: 'Garage, under the cover is everything the street is missing', tags: ['house', 'building', 'room', 'opens', 'door rolls up', 'cover comes off', 'light'], size: [6, 5, 7], build: loot, start: { at: [-2.6, -25.5, .1], stand: [.3, 7.6], see: [0, 1], act: 'roll' } },
     { id: 'toyshop_whole', name: 'Toy repair shop, outside and inside', tags: ['toyshop', 'building', 'room', 'opens', 'light'], size: [7.2, 9.6, 6.4], build: (P, o) => repairs(P, { ...o, whole: 1 }) },
   ],
 };
