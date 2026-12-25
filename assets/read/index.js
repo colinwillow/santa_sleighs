@@ -4,7 +4,7 @@ import { sheet } from './sheet.js';
 import { reader, near, gone } from './reader.js';
 import { lerp, during, smooth } from '../yard/util.js';
 import { lit } from '../weapons/lit.js';
-const paper = (id, X) => (P, o = {}) => {
+export const paper = (id, X) => (P, o = {}) => {
   const Q = sheet(P, id, X, o), u = { k: 1, up: 0 }; let A = null, first = true;
   return { acts: { read: { time: .9, move() { } } }, ready(a) { A = a; a.root.userData.small = true; a.paper = { id, X, ...Q, at: 'rest', k: 1 }; },
     step(dt, t, p, s) {

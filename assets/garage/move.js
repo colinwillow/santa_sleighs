@@ -13,7 +13,7 @@ export function crane(p, trolley, at, open = 0, tilt = 0) {
   set(p, 'tongs', g => { g.position.copy(at); g.rotation.set(tilt, 0, 0); }); for (const s of [-1, 1]) set(p, 'tong' + s, g => { g.rotation.x = -s * .34 * open; });
 }
 // S: him { mouth, belly }, feed = null | { at, trolley, open, cookie } while he walks about, clock { d1, d2, d3, p1, p2, p3 }, lie = how far his chair is down, gate
-const where = V(), tr = V(), cut = V();
+const where = V(), tr = V(); export const last = where;
 export function pose(p, Tm, S) {
   const t = S.scene ? Tm : 99, W = MUG;
   // ---- the bottle: claw down, clamp, up, along, into the cradle, cap off, over it goes
