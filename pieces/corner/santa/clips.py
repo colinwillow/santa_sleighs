@@ -4,7 +4,7 @@ Plain = after `gltf-transform copy`. Every bone turns in the world as it does on
 import sys, os, json, re, numpy as np
 os.environ.setdefault('OPENBLAS_NUM_THREADS', '1'); R0 = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..'); sys.path.insert(0, os.path.join(R0, 'tools/stocky'))
 from solve import *; from multiprocessing import Pool
-SRC, DIR, OUT = sys.argv[1:4]; ARMS = os.environ.get('ARMS') == '1'; SOFT = float(os.environ.get('SOFT', 1.5)); STAY = float(os.environ.get('STAY', 5)); JOBS = [(a.split('=')[0], *(a.split('=')[1].split(':') + [''])[:2]) for a in sys.argv[4:]]
+SRC, DIR, OUT = sys.argv[1:4]; ARMS = os.environ.get('ARMS') == '1'; HANDS = os.environ.get('HANDS') == '1'; SOFT = float(os.environ.get('SOFT', 1.5)); STAY = float(os.environ.get('STAY', 5)); JOBS = [(a.split('=')[0], *(a.split('=')[1].split(':') + [''])[:2]) for a in sys.argv[4:]]
 LIMB = {'Arm': 'ForeArm', 'ForeArm': 'Hand', 'UpLeg': 'Leg', 'Leg': 'Foot'}
 def start():
     global g, A; g = Glb(SRC); g.skin(); A = Arms(g, Body(g))
@@ -18,6 +18,23 @@ def calm(L, loop):
             if loop == 'loop' and (q[0] * q[-1]).sum() > .999: q = np.concatenate([smooth_t(q[:-1], True, SOFT), q[:1]]); q[-1] = q[0]
             else: q = smooth_t(q, False, SOFT)
             L[:, i] = qnorm(q)
+# HANDS=1: fingers as hinges. A finger only closes (about its own -X, measured on santa3 and the elf), never backwards, no twist; how far comes from the clip. The thumb's axis is another one than Mixamo's, so it follows the four fingers instead.
+# Empty hands half closed: EASY = clips where he holds nothing and nothing happens to him, how far: index to little finger, first to third joint. In all others (falls, throws, blows) the clip decides.
+EASY = re.compile('calm|walk|jog|legs_|di\\d|dwalk|drun|djog|breath|dwarf|sad|sigh|dis$|owalk|swalk'); EASE = {'Index': (.44, .58, .36), 'Middle': (.46, .60, .38), 'Ring': (.52, .62, .40), 'Pinky': (.60, .65, .42)}; THUMB = (.05, .22, .25); SHUT = (.05, .32, .34)
+# clips in which the right hand holds something all the time: fingers and thumb round it
+HELD = {'swig': ((.62, .80, .50), (.25, .42, .40))}
+def hands(L, name):
+    r = .85 if EASY.match(name) else 0.; k = 1.25 if re.match('jog|legs_|drun|djog', name) else 1.
+    for S in ('Left', 'Right'):
+        shut = np.zeros(len(L))
+        for f, e in EASE.items():
+            for q in range(3):
+                i = g.id.get(f'{S}Hand{f}{q + 1}')
+                if i is None: continue
+                d = qmul(qinv(g.R[i])[None], L[:, i]); d = d * np.where(d[:, 3:] < 0, -1, 1); c = np.clip(-2 * np.arctan2(d[:, 0], d[:, 3]), .06, 1.6); c = c * (1 - r) + e[q] * k * r; c = c * 0 + HELD[name][0][q] if S == 'Right' and name in HELD else c; shut += c / 12; L[:, i] = qmul(np.repeat(g.R[None, i], len(L), 0), rotvec(np.stack([-c, c * 0, c * 0], 1)))
+        for q in range(3):
+            i = g.id.get(f'{S}HandThumb{q + 1}')
+            if i is not None: c = THUMB[q] + (SHUT[q] - THUMB[q]) * np.clip((shut - .5) / .6, 0, 1); c = c * 0 + HELD[name][1][q] if S == 'Right' and name in HELD else c; L[:, i] = qmul(np.repeat(g.R[None, i], len(L), 0), rotvec(np.stack([-c, c * 0, c * 0], 1)))
 def wide(L, TT):
     """The clips were made on a slim man. His arms hang further out by ONE angle for the whole clip (upper arm and forearm, each side), the smallest that keeps them out of his belly as well as one angle can. The same in every frame, so it cannot make them jerk."""
     from scipy.optimize import least_squares
@@ -99,6 +116,7 @@ def one(job):
                 c = n.replace(base, LIMB[base]); a = q0[0, g.id[c]] - q0[0, i]; b = p0[0, s.id[c]] - p0[0, j]; al = qbetween(a[None], b[None])[0]; rep[n] = round(float(np.degrees(2 * np.arccos(np.clip(abs(al[3]), 0, 1)))))
             W[i] = qnorm(qmul(qmul(WR[:, j], qinv(w0[0, j])[None]), qmul(al, t0[0, i])[None])); L[:, i] = qmul(qinv(pw), W[i])
         else: W[i] = qmul(pw, L[:, i])
+    if HANDS: hands(L, name)
     if loop == 'hold': breathe(L, ts)
     h, hs = g.id['Hips'], s.id['Hips']; leg = lambda P, I: np.linalg.norm(P[0, I['LeftUpLeg']] - P[0, I['LeftLeg']]) + np.linalg.norm(P[0, I['LeftLeg']] - P[0, I['LeftFoot']]); sc = leg(q0, g.id) / leg(p0, s.id); d = WT[:, hs] - p0[0, hs]; trav = d[-1] - d[0]
     for a in (0, 2): d[:, a] -= np.linspace(0, trav[a], F); d[:, a] -= d[:, a].mean()
