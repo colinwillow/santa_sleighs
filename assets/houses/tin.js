@@ -56,3 +56,11 @@ export function toys(H, on, paint, round) {
     heads(B, xs, y, z, r0 = .11) { const r = ry(); xs.forEach((x, i) => { part('hd' + i, [x, y, z], D => { rod(D, 0, 0, .05, .06, .04, P(0x7a5230), 0, 7); face(D, .05 + r0 * 1.1, r0, P, { one: i === 1, crack: i !== 0, brow: i === 2, c: [0xe9c7a0, 0xdab58c, 0xf0d6b4][i % 3] }); if (i !== 1) ball(D, 0, .05 + r0 * 1.4, -r0 * .35, r0 * 1.02, P([0x5a2e18, 0, 0x2a2018][i % 3]), 1.06, 1, .9); }); set('hd' + i, (m, t, k, f) => { const c = t * .23 * f + i * .37, a = Math.sin(Math.floor(c) * 5.1 + i * 2.2), b = Math.sin(Math.floor(c + 1) * 5.1 + i * 2.2), u = Math.min(1, (c % 1) * 9); m.rotation.y = r + (1 - k) * (a + (b - a) * u) * .95; }); }); },
   };
 }
+// a reindeer of flat tin on a brass plate, 19 cm high, looks towards +x: it goes round in a music box
+export function deer(R) {
+  const p = (c, o) => ({ c, t: 'paint', ink: .005, ...o }), m = (c, o) => ({ c, t: 'metal', ink: .004, ...o }), C = { teal: 0x3f7a70, brass: 0xc79a45, tin: 0xb98a55, tinD: 0x7c5432, cream: 0xe6d6a6 };
+  rod(R, 0, 0, .012, .068, .062, m(C.brass), 0, 14); rod(R, 0, .012, .05, .004, .004, m(0x8f9080, { ink: 0 }), 0, 5);
+  const tin = (x0, x1, y0, y1, a, c, w = .012) => { R.push((x0 + x1) / 2, (y0 + y1) / 2, 0, 0, 0, a); R.box(-(x1 - x0) / 2, (x1 - x0) / 2, -(y1 - y0) / 2, (y1 - y0) / 2, -w / 2, w / 2, p(c, { ink: .004 })); R.pop(); };
+  tin(-.045, .042, .062, .092, .08, C.tin, .022); tin(.03, .052, .08, .125, -.35, C.tin, .016); tin(.045, .085, .115, .135, -.12, C.tin, .016); tin(-.04, -.03, .022, .066, .12, C.tinD); tin(-.028, -.018, .022, .066, -.1, C.tinD); tin(.022, .032, .022, .066, .05, C.tinD); tin(.034, .066, .058, .068, .3, C.tinD); tin(-.058, -.044, .084, .1, .5, C.cream);
+  ball(R, .088, .124, 0, .008, { c: 0xe0482f, e: 1, ink: 0 }, 1, 1, 1, 0); for (const s of [-1, 1]) { disc(R, .06, .128, s * .0095, .004, p(0x1c150e, { ink: 0 })); R.pipe([[.044, .132, s * .006], [.034, .16, s * .016], [.05, .182, s * .02]], .0035, m(C.tinD, { hull: 0, ink: 0 }), 3); R.pipe([[.036, .152, s * .013], [.016, .17, s * .018]], .003, m(C.tinD, { hull: 0, ink: 0 }), 3); } R.box(-.018, .018, .058, .097, -.0125, .0125, p(C.teal, { ink: .003 }));
+}

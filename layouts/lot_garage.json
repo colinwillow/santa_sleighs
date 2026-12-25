@@ -1,0 +1,14 @@
+{ "name": "Half piece: the garage that stays shut", "ground": "empty", "things": [
+  ["yard/garage",-9.2,-8.3,93,100],
+  ["yard/car_shy",-6.3,-6.25,99,100],
+  ["yard/ladder",-10.2,-11.2,180,100],
+  ["yard/burn_barrel",-7.4,-11.9,90,100],
+  ["yard/sled_broken",-9.3,-13.6,150,100],
+  ["read/ticket",-8.1,-13.1,100,100],
+  ["yard/cut_tree_c",-6.8,-13.9,290,100],
+  ["yard/fence_broken",-4.2,-13,90,100],
+  ["yard/pine_far",-12,-13.9,90,110],
+  ["yard/hedge_far",-7,-3.4,180,100],
+  ["yard/slush",-5.6,-9.9,90,100],
+  ["yard/treeline",-13.5,-9,90,100]
+] }

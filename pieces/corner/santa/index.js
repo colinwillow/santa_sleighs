@@ -2,12 +2,12 @@
 import { body } from './body.js';
 import { mover } from './moves.js';
 import { thumbs } from './thumbs.js';
-import { follow } from './camera.js';
+import { follow, CAM } from './camera.js';
 import { hat, beard } from './hat.js';
 import { tracks } from './tracks.js';
 import { steps } from './sound.js';
 import { life } from './life.js';
 export async function santa(S, r, cam) {
-  const B = await body(S.scene), M = mover(B, S), I = thumbs(r.domElement), C = follow(cam, S), hang = hat(B), chin = beard(B), trail = tracks(S, r, B, M), hear = steps(S, M, B, cam), P = M.P, drink = new URLSearchParams(location.search).get('milk') === '1' ? await (await import('./milk/index.js')).milk(B) : null, small = life(B, M, S.scene, drink); P.pos.set(-.55, 0, -3.4); P.y = P.pos.y = S.ground(P.pos.x, P.pos.z); P.yaw = Math.PI + .12;
-  return { B, P, I, C, M, cam, drink, life: small, furrow: trail.furrow, step(dt, free, blind) { I.read(dt); C.turn(I); M.ask(I, C.yaw); const n = dt > 1e-4 ? Math.max(1, Math.ceil(dt * 90 - .01)) : 0; for (let i = 0; i < n; i++) { M.move(dt / n); C.step(P, dt / n); } M.pose(dt); if (drink) drink.step(dt, P); hang(dt); chin(dt); if (small) small.step(dt); hear(dt); trail(dt); if (!free) { C.place(P, dt); const g = C.inside(P); B.hide(g); const v = C.veil(P, dt); B.ghost(g ? 0 : v); } else { B.hide(false); B.ghost(0); } if (!blind) B.shadow(r); } };
+  const B = await body(S.scene); if (B.W.look) CAM.look = B.W.look; const M = mover(B, S), I = thumbs(r.domElement), C = follow(cam, S), hang = hat(B), chin = beard(B), wild = B.W.elf ? (await import('./elfish.js')).elfish(S, B, M) : null, trail = tracks(S, r, B, M), hear = steps(S, M, B, cam), P = M.P, drink = new URLSearchParams(location.search).get('milk') === '1' ? await (await import('./milk/index.js')).milk(B) : null, small = life(B, M, S.scene, drink); if (wild && drink) wild.full = true; if (drink && !wild && M.D.tipsy && !M.D.fixed) { drink.calm = true; M.D.swig = () => drink.drink(); } P.pos.set(-.55, 0, -3.4); P.y = P.pos.y = S.ground(P.pos.x, P.pos.z); P.yaw = Math.PI + .12;
+  const go = (...a) => trail.furrow(...a); return { B, P, I, C, M, cam, drink, life: small, furrow: trail.furrow, step(dt, free, blind) { I.read(dt); C.turn(I); M.ask(I, C.yaw); const n = dt > 1e-4 ? Math.max(1, Math.ceil(dt * 90 - .01)) : 0; for (let i = 0; i < n; i++) { M.move(dt / n); C.step(P, dt / n); } M.pose(dt); if (drink) drink.step(dt, P); hang(dt); chin(dt); if (small) small.step(dt); if (wild) wild.step(dt, go); hear(dt); trail(dt); if (!free) { C.place(P, dt); const g = C.inside(P); B.hide(g); const v = C.veil(P, dt); B.ghost(g ? 0 : v); } else { B.hide(false); B.ghost(0); } if (!blind) B.shadow(r); } };
 }

@@ -10,6 +10,8 @@ import { shovel, sled, hose, woodpile, barrow } from './tools.js';
 import { pot, birdhouse, doghouse, cane, dish } from './garden.js';
 import { snowfolk } from './snowfolk.js';
 import { pond, bandstand, founder } from './park.js';
+import { graves, yours, arch, garage, car } from './lots.js';
+import { swallow, shifty, band, wants } from './park3.js';
 import { sitter, bare, slide, seesaw, cart } from './park2.js';
 import { railing, treeline, rise } from './edge.js';
 import { cut, rail, lights, trailer, netter, netted, board, barrel, gone } from './lot.js';
@@ -94,6 +96,15 @@ const items = [
     it('slush', 'Trodden path', ['ground'], slush),
     it('pond', 'Pond, somebody lives there', ['park', 'ground', 'reacts'], pond),
     it('pond_long', 'Pond, lies along a road and covers it', ['park', 'ground', 'reacts'], pond, { rx: 4.7, rz: 2.7, face: 1.35 }),
+    it('graves', 'Graves of broken decorations, the stones turn', ['lot', 'reacts'], graves),
+    it('grave_yours', 'The last grave, a spade digs it', ['lot', 'reacts'], yours),
+    it('grave_arch', 'Arch of the cemetery', ['lot', 'edge', 'reacts'], arch),
+    it('garage', 'Garage, does not open', ['lot', 'house', 'light', 'reacts'], garage),
+    it('car_shy', 'Car that plays a heap of snow', ['lot', 'light', 'reacts'], car),
+    it('pond_hungry', 'Pond that swallows him and spits him out', ['park', 'ground', 'reacts'], swallow, { rx: 4.7, rz: 2.7, face: 1.35 }),
+    it('snowmen_shifty', 'Two snowmen, never where they were', ['park', 'figure', 'reacts'], shifty),
+    it('bandstand_shy', 'Bandstand, the band plays until somebody listens', ['park', 'enter', 'lights', 'reacts'], band),
+    it('founder_wants', 'The founder, holds out his hand', ['park', 'figure', 'reacts'], wants),
     it('bandstand', 'Bandstand', ['park', 'enter', 'lights', 'reacts'], bandstand),
     it('founder', 'The founder of the town', ['park', 'figure', 'reacts'], founder),
     it('lawn', 'Snowed lawn to stand on, covers a piece of road', ['ground'], field, { rx: 3.3, rz: 5.2, h: .17, square: .9, floor: 1, seg: 34, lumps: 12, seed: 12 }),
