@@ -6,7 +6,7 @@
 // Two kinds (Colin, Dec 25: "Christmas tree ornament bombs might be cooler. I mean we can have both"): the Christmas ball with a pin (ornament.js, bang.js) is what he has, the small glass button beside it shows the other kind, a tap swaps them.
 // The ball: as soon as the thumb pulls it out of the button it goes to his beard, he pulls the pin with his teeth and spits it out. Thumb back into the middle = the pin goes back in.
 // golden(n): the next n bottles are the good ones, they burst wider and hurt.
-import { glass } from '../glass.js';
+import { glass, thumb } from '../glass.js';
 import * as T from 'three';
 import { act } from '../../pieces/corner/santa/act/act.js';
 import { milk as bottleOf, flask, GRIP } from '../../pieces/corner/santa/milk/index.js';
@@ -30,7 +30,7 @@ const BITE = { Right: [{ lean: 0, twist: -.05, right: [{ m: [-.13, 1.36, .50] },
 const BELT = { Right: [{ lean: .04, twist: -.12, right: [{ m: [-.34, 1.08, .3] }, [0, 1, 0], [.75, -.35, .5]], elbowR: [-1, -.35, -.75] }, { lean: -.03, twist: .1, right: [{ m: [-.6, 1.3, .42] }, [0, 1, 0], [.5, .1, .85]], elbowR: [-1, -.7, -.35] }], Left: [{ lean: .04, twist: .2, left: [{ m: [-.2, 1.08, .4] }, [0, 1, 0], [-.9, -.2, .25]], elbowL: [1, -.5, .45] }, { lean: 0, twist: 0, left: [{ m: [.38, 1.32, .52] }, [0, 1, 0], [-.5, .1, .85]], elbowL: [1, -.6, -.1] }] };
 // Cyanide's numbers. tap: held longer it is no tap; drag: px until it counts as a pull; keep: px round the middle where letting go throws nothing. range: the full pull, in parts of the shorter side of the screen; ease: how it grows;
 // near, far: metres of the sling; apex: how flat its bow is. push: px, near2, far2: metres when pushed forward instead; rate, dead: the view then. damp: seconds
-export const PULL = { tap: .2, drag: 14, keep: 12, range: .55, least: 90, ease: 1.35, near: 4, far: 40, apex: .4, push: 65, near2: 4, far2: 16, rate: 2.8, dead: .15, damp: .08 };
+export const PULL = { floor: 34, tap: .2, drag: 14, keep: 12, range: .55, least: 90, ease: 1.35, near: 4, far: 40, apex: .4, push: 65, near2: 4, far2: 16, rate: 2.8, dead: .15, damp: .08 };
 // GTURN: inside `band` of the way the thumb really has to the edge he only aims, beyond it the view turns, up to max degrees a second right at the edge
 export const EDGE = { band: .55, max: 180, curve: 1.6, margin: 14 };
 // up: how much higher the camera goes while he aims, from: metres in front of him it looks at, to: at the longest pull
@@ -124,14 +124,14 @@ function arc(scene) { const N = 14, L = 2.1, strip = () => { const g = new T.Buf
       let hit = null; at(.02, last); if (F) for (let t = .06; t < 2.2 && !hit; t += .05) { at(t, p); d.copy(p).sub(last); const l = d.length(); d.divideScalar(l); const f = F.foeHit(last, d, l, .14), h = F.W.ray(last, d, l + .001); if (f && (!h || f.t < h.t)) hit = { p: f.p, n: V(0, 1, 0), f: f.f }; else if (h) hit = h; last.copy(p); }
       ring.visible = !!hit; this.hit = hit; if (hit) { if (hit.f) { ring.position.set(hit.f.pos.x, hit.f.pos.y + .06, hit.f.pos.z); n.set(0, 1, 0); ring.scale.setScalar(Math.max(1, hit.f.r * 1.7)); } else { n.copy(hit.n); ring.position.copy(hit.p).addScaledVector(n, .05); ring.scale.setScalar(1); } ring.quaternion.setFromUnitVectors(Z, n); ring.rotateZ(spin += .02); } } }; }
 const guideCam = { m: new T.Matrix4() }, lens = m => { guideCam.m = m; };
-// the button under the weapon's: a bottle of glass. The thin arc fills until there is one in his hand again; a golden one has a star cut out
+// the button where the right thumb lies (thumb() in assets/glass.js): a bottle of glass. The thin arc fills until there is one in his hand again; a golden one has a star cut out
 // the other kind, small, at its lower left
-function other1(but) { const o = glass({ slot: 1, size: 28, icon: 'bottle', label: 'other' }), s = o.el.style; s.width = s.height = '44px'; s.top = `calc(${s.top} + 23px)`; s.right = 'calc(env(safe-area-inset-right) + 40px)'; but.el.before(o.el); o.show(false); return o; }
-function knob() { const B = glass({ slot: 1, icon: 'ornament', label: 'throw' }), el = B.el; B.show(false);
+function other1(but) { const o = glass({ size: 28, icon: 'bottle', label: 'other' }), s = o.el.style; s.width = s.height = '44px'; thumb(o.el, 36, 23); but.el.before(o.el); o.show(false); return o; }
+function knob() { const B = glass({ icon: 'ornament', label: 'throw' }), el = B.el; thumb(el); B.show(false);
   // the bottle leaves the disc under the thumb, two bands hold it
   const b = el.querySelector('b'), N = 'http://www.w3.org/2000/svg', bands = document.createElementNS(N, 'svg'), size = B.size, mid = size / 2; bands.setAttribute('width', size); bands.setAttribute('height', size); bands.style.cssText = 'position:absolute;inset:0;overflow:visible;pointer-events:none;opacity:0;filter:drop-shadow(0 0 1px rgba(6,10,8,.9))'; b.style.position ||= 'relative';
   const line = [-1, 1].map(k => { const l = document.createElementNS(N, 'line'); l.setAttribute('x1', mid + k * (mid - 2)); l.setAttribute('y1', mid - 3); l.setAttribute('stroke', '#fff'); l.setAttribute('stroke-linecap', 'round'); bands.append(l); return l; }); el.firstChild.prepend(bands);
-  let held = null, dx = 0, dy = 0, cx = 0, cy = 0, open = false, mode = null, t = 0, d = 0, full = false; const range = () => Math.max(PULL.least, PULL.range * Math.min(innerWidth, innerHeight)), way = () => clamp(Math.hypot(dx, dy) / range(), 0, 1);
+  let held = null, dx = 0, dy = 0, cx = 0, cy = 0, open = false, mode = null, t = 0, d = 0, full = false; const range = () => Math.max(PULL.least, Math.min(PULL.range * Math.min(innerWidth, innerHeight), innerHeight - cy - PULL.floor)), way = () => clamp(Math.hypot(dx, dy) / range(), 0, 1);
   const draw = () => { const on = held !== null && mode === 'sling', k = way(); bands.style.opacity = on ? 1 : 0; b.style.transform = held !== null && open ? `translate(${dx}px,${dy}px)` : ''; if (on) for (const l of line) { l.setAttribute('x2', mid + dx); l.setAttribute('y2', mid + dy); l.setAttribute('stroke-width', 4.5 - 2.5 * k); } };
   const drop = () => { held = null; open = false; mode = null; dx = dy = 0; full = false; B.on(false); draw(); };
   // what letting go now would do: a = how far to the left of the view, d = metres, k = 0..1 of the way out
