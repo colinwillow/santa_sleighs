@@ -8,7 +8,7 @@ import { shots, world } from './shots.js';
 import { ears } from './ears.js';
 import { loot } from './loot.js';
 import { lines } from './line.js';
-import { bag } from './bag.js';
+import { toast } from './toast.js'; import { bag } from './bag.js';
 import { cork } from './cork.js';
 import { hurt } from './hurt.js';
 import { search, SPOTS } from './search.js';
@@ -23,6 +23,7 @@ const GUNS = {
   bauble: { mag: 1, every: .3, shot: 'ball', power: 2, spread: 0, loft: 1, flash: .8, load: 1.05, rest: .28 },
   wreath: { mag: 1, every: .3, shot: 'wreath', power: 2, spread: 0, loft: 1, flash: .95, load: .85, rest: .3 },
   crossbow: { mag: 1, every: .3, shot: 'ice', power: 2, spread: 0, loft: 1, load: 1.1, rest: .25 },
+  toaster: { mag: 1e9, every: .1, tool: 3 },
   grapple: { mag: 1e9, every: .45, tool: 1 },
   sack: { mag: 1e9, every: .1, tool: 2 },
   tape: { mag: 8, every: .3, shot: 'tape', power: .5, spread: .015, loft: 1, load: 1.2, rest: .3 },
@@ -126,19 +127,19 @@ export async function arm(S, r, cam, H, q) {
   function load() { if (G.busy || GU.mag > 1e6 || left[id] === GU.mag) return; if (spinning) { G.fire(0); spinning = false; } if (GU.load) G.pace('reload', GU.load); G.reload(); reloaded = false; }
   // a weapon he finds: it is his from now on, and in his hands as soon as they are free. False = he has it already
   // ready = its body, for the present to lift out; wear() asks for it, true once it is on its way into his fists
-  const ready = async k => { if (!GUNS[k]) return null; own.add(k); left[k] = GUNS[k].mag; await shotOf(k); return got[k]; }, wear = k => { if (k === 'milk') { window.MILK?.golden(3); return true; } if (id === k) return true; if (doing || star || G.busy || LN.busy || BG.busy || !free()) return false; const had = id; next(k); if (id !== k) return false; face.pop(); if (CA && own.size > CARRY.two) { old = null; CA.lay(had); } return true; };
+  const ready = async k => { if (!GUNS[k]) return null; own.add(k); left[k] = GUNS[k].mag; await shotOf(k); return got[k]; }, wear = k => { if (k === 'milk') { window.MILK?.golden(3); return true; } if (id === k) return true; if (doing || star || G.busy || LN.busy || BG.busy || TO.hot || !free()) return false; const had = id; next(k); if (id !== k) return false; face.pop(); if (CA && own.size > CARRY.two) { old = null; CA.lay(had); } return true; };
   // --- the round picture
   const face = button(() => next(), () => has().map(k => ({ k, pic: pics[k], now: k === id })), k => next(k)), pics = {}; const ring = () => { const k = GU.mag > 1e6 ? 1 : clamp(left[id] / GU.mag, 0, 1); face.fill(k); };
   const shotOf = async k => { const g = await take(k); if (g !== G && g !== old) { g.on(false); g.step(9, t); } if (!pics[k]) { g.fold(0); pics[k] = await portrait(r, S.scene, g); if (g !== G) g.fold(1); } return pics[k]; };
   let opened = 1;
-  async function next(to) { if (slept || star || doing || LN.busy || BG.busy) return; const k = to || has()[(has().indexOf(id) + 1) % has().length]; if (k === id || !pics[k] || !own.has(k)) return; S.sack?.draw(); if (spinning) G.fire(0); spinning = false; if (old) { old.on(false); old.step(9, t); } old = G; old.on(false); id = k; GU = GUNS[k]; G = got[k]; G.on(true); wait = .25; spun = 0; reloaded = true; face.show(pics[k]); snd.go('snap', .4); hands(); }
+  async function next(to) { if (slept || star || doing || LN.busy || BG.busy || TO.hot) return; const k = to || has()[(has().indexOf(id) + 1) % has().length]; if (k === id || !pics[k] || !own.has(k)) return; S.sack?.draw(); if (spinning) G.fire(0); spinning = false; if (old) { old.on(false); old.step(9, t); } old = G; old.on(false); id = k; GU = GUNS[k]; G = got[k]; G.on(true); wait = .25; spun = 0; reloaded = true; face.show(pics[k]); snd.go('snap', .4); hands(); }
   B.shadow(r); G.A.step(.02, 0); face.show(await shotOf(id)); if (id === 'star') await starTwin(); hands();
   function hands() { if (id === 'star') G.thrown = throwStar; if (id === 'milk') G.thrown = m => { H.life?.bottle(); hand.setFromMatrixPosition(m); look(0); shoot(hand); }; }
   // the others come in quietly, one after the other
   const later = (async () => { for (const k of ids) { if (got[k] && pics[k]) continue; if (!window.LOCK) await new Promise(f => setTimeout(f, 500)); await shotOf(k); } await starTwin(); })();
-  const LN = await lines(S, H, F, snd), BG = bag(S, H, F, snd), aimer = sight(S.scene), CK = cork(S, H, F, snd, LN), HU = await hurt(S, H, F, snd, () => LN.busy || BG.busy || BG.state === 'float' || CK.on || home() || !!star), LT = found || town || q.has('loot') ? await loot(S, H, { ready, wear, own }, F, snd) : null; if (q.has('loot')) { S.drop('gift', { x: P.pos.x + .9, z: P.pos.z - 2.6 }); S.drop('cookie', { x: P.pos.x - .7, z: P.pos.z - 2 }); }
+  const LN = await lines(S, H, F, snd), BG = bag(S, H, F, snd), TO = await toast(S, H, F, snd), aimer = sight(S.scene), CK = cork(S, H, F, snd, LN), HU = await hurt(S, H, F, snd, () => LN.busy || BG.busy || BG.state === 'float' || CK.on || home() || !!star), LT = found || town || q.has('loot') ? await loot(S, H, { ready, wear, own }, F, snd) : null; if (q.has('loot')) { S.drop('gift', { x: P.pos.x + .9, z: P.pos.z - 2.6 }); S.drop('cookie', { x: P.pos.x - .7, z: P.pos.z - 2 }); }
   // right after a find he tries it out once by himself, into the air; the stick, a trigger or anything coming close, and he leaves it
-  S.onGift = k => { if (k === id && GU.tool === undefined && !near().some(f => Math.hypot(f.pos.x - P.pos.x, f.pos.z - P.pos.z) < TRY.quiet)) self = GU.spin === undefined ? TRY.once : GU.spin + TRY.go; };
+  S.onGift = k => { if (k === id && (GU.tool === undefined || GU.tool === 3) && !near().some(f => Math.hypot(f.pos.x - P.pos.x, f.pos.z - P.pos.z) < TRY.quiet)) self = GU.tool === 3 ? 1.1 : GU.spin === undefined ? TRY.once : GU.spin + TRY.go; };
   function step(dt) { if (self > 0) { if (!home() && (self -= dt) <= 0 || Math.hypot(I.x, I.y) > .3 || want || key || mouse || doing && GU.act || GU.spin === undefined && left[id] < GU.mag) self = 0; else if (!GU.act) tip = TRY.up; if (!self) tip = 0; } t += dt; const h0 = !!home(); if (h0 !== athome) { athome = h0; face.visible(!h0); } const e0 = h0 || CK.on || HU.on || !!S.sack?.held; if (e0 !== empty) { empty = e0; G.on(!e0); } CK.step(dt); HU.step(dt); const on = fire(), f = free(); idle = on ? 0 : idle + dt; aim = damp(aim, (on || idle < AIM.stay) && f ? 1 : 0, on ? 26 : 9, dt); if (on && aim < .5) aim = .5; const far = look(dt); if (GU.tool === 1 && on) { const c = LN.mean(eye, C.yaw + Math.PI, tip); if (c) { at.copy(c); dir.copy(c).sub(eye).normalize(); } }
     const w = aim > .02 && f && !GU.act ? clamp(turn(yaw - P.yaw), -1.25, 1.25) * aim : 0; G.turn = damp(G.turn, w, 24, dt); G.up = damp(G.up, pitch * aim * .8, 14, dt); if (G.turn !== 0 && Math.abs(G.turn) < 1e-4) G.turn = 0;
     // empty, or left alone half empty: he fills it up by himself
@@ -150,19 +151,19 @@ export async function arm(S, r, cam, H, q) {
     if (old) { old.turn = G.turn; old.up = G.up; old.step(dt, t); if (old.gone) old = null; } G.step(dt, t); if (old?.g.visible && old.open > 0) G.later(); if (id === 'snowblower') for (let i = 0; i < 6; i++) G.A.parts['snow' + i].visible = false; if (star) G.g.visible = false; if (met) { met = false; if (GU.hand) { G.g.updateWorldMatrix(true, false); G.thrown?.(G.g.matrixWorld); if (id === 'milk') G.away(true); } else { mid.set(P.pos.x, P.y + 1.05, P.pos.z); const n = F.blow(id, mid, yaw, blow); if (n) stopT = .07; if (blow.deep) snd.go('slam', .6, .8); if (id === 'bell') snd.go('bell', n || blow.deep ? .7 : .25, blow.deep ? .55 : .7); else { snd.go(n ? 'thud' : 'snap', .5, n ? 1.2 : .8); } } }
     // the string: held = he aims, let go = it flies
     if (GU.tool === 1) { if (on) { held = Math.min(held, 0) - dt; if (aim > .3) { last.at.copy(at); last.dir.copy(dir); } } else { if (held < 0 && f && !home() && !LN.busy && !G.busy && !BG.busy) { G.fire(); LN.go(G, last.at, last.dir); } held = 1; } } else held = 1;
-    if (GU.tool === 2) BG.trig(G, on, f && wait <= 0, at, dir); BG.step(dt, yaw);
+    if (GU.tool === 2) BG.trig(G, on, f && wait <= 0, at, dir); BG.step(dt, yaw); TO.step(dt, t, GU.tool === 3 ? G : null, on && f && wide === 1, at, dir);
     // what the shelf shows flying out of them flies for real here
     if (id === 'crossbow' && G.A.state.fire.k > 0 && !G.A.state.reload.k) G.A.parts.bolt.visible = false; if (id === 'tape') G.A.parts.strip.visible = false;
     if (!GU.tool && (can || (asked && f && !G.busy && !star)) && (!doing || (GU.combo && doing.t > doing.hit + (blow.late || 0) + GU.next)) && wait <= 0 && left[id] > 0 && Math.abs(turn(yaw - P.yaw) - G.turn) < (GU.act ? .3 : .5)) { if (auto) { if (spun > GU.spin) { shoot(); wait = Math.max(wait + GU.every, 0); } } else if (GU.act) { strike(); wait = doing ? 0 : GU.every; } else { G.fire(); wait = GU.every; if (!GU.hand) { shoot(); wait = GU.every; } } } if (wait < -1) wait = -1;
     if (star) flyStar(dt); F.step(dt); LT?.step(dt, t); SE?.step(dt); CA?.step(dt); LN.step(dt, t); ring(); seen = damp(seen, aim > .5 && !GU.combo ? 1 : 0, 14, dt); aimer(at, cam, seen); }
   // on(false): he has no weapon, no button, and takes no taps, until on(true); step() need not be called meanwhile. For the table where places are put together
-  function on(v) { if (slept === !v) return; slept = !v; want = key = mouse = false; if (slept) { if (spinning) { G.fire(0); spinning = false; } snd.hum('spin', 0); if (doing) { doing.stop(); doing = null; } if (star) { star = null; twin.root.visible = false; } if (old) { old.on(false); old.step(9, t); old = null; } athome = empty = true; aim = 0; face.visible(false); G.on(false); G.step(9, t); seen = 0; aimer(at, cam, 0); } }
+  function on(v) { if (slept === !v) return; slept = !v; want = key = mouse = false; if (slept) { if (spinning) { G.fire(0); spinning = false; } TO.drop(); snd.hum('spin', 0); if (doing) { doing.stop(); doing = null; } if (star) { star = null; twin.root.visible = false; } if (old) { old.on(false); old.step(9, t); old = null; } athome = empty = true; aim = 0; face.visible(false); G.on(false); G.step(9, t); seen = 0; aimer(at, cam, 0); } }
   // the ground has changed: the triangles are read again, a slice a frame. area = { x0, x1, z0, z1 }, without it the street. Until it is done the old ones count
   const again = area => reading = (reading || Promise.resolve()).then(async () => { Object.assign(F.W, await world(S, [...assets().map(a => a.root), B.root, ...(S.hunts || []).map(m => m.A.root), ...S.scene.children.filter(o => !o.visible && o !== S.near && o !== S.rear)], area)); LN.again(); });
   // with ?night or ?search he starts with the cane and finds the rest
   const CA = found ? carry(S, H, F, snd, { got, own, wear }) : null;
   if (found || town) SE = await search(S, r, H, F, snd, { give: (...x) => S.give(...x), free: () => free() && !doing && !star && !G.busy && !LN.busy && !BG.busy && !CK.on && !HU.on && !home(), list: town || q.has('place') ? [] : SPOTS.street, live: town ? () => window.PLACE ? [...window.PLACE.V.values()].map(w => w.A) : [] : null });
-  return window.ARM = { SE, CA, get clock() { return t; }, get swinging() { return !!doing; }, get bothHands() { return !!doing && blow?.act === 'sweepL'; }, get firing() { return fire() || !!doing; }, on, again, step, next, load, later, F, own, ready, wear, LT, LN, BG, CK, HU, get id() { return id; }, get G() { return G; }, left, want: v => { key = v; }, tip: v => { tip = v; }, info: () => ({ yaw, pitch, turn: G.turn, back, aim, live: F.live.length, star: star && [...star.p.toArray(), star.back, star.n], twin: twin?.root.visible, hand: G.g.visible, busy: G.busy, tris: F.W.tris }) };
+  return window.ARM = { SE, CA, get clock() { return t; }, get swinging() { return !!doing; }, get bothHands() { return !!doing && blow?.act === 'sweepL'; }, TO, get firing() { return fire() || !!doing || TO.hot; }, on, again, step, next, load, later, F, own, ready, wear, LT, LN, BG, CK, HU, get id() { return id; }, get G() { return G; }, left, want: v => { key = v; }, tip: v => { tip = v; }, info: () => ({ yaw, pitch, turn: G.turn, back, aim, live: F.live.length, star: star && [...star.p.toArray(), star.back, star.n], twin: twin?.root.visible, hand: G.g.visible, busy: G.busy, tris: F.W.tris }) };
 }
 const hullOf = root => { let h = null; root.traverse(m => { if (m.isMesh && !m.userData.packed && m.material.side === T.BackSide) h ||= m.material; }); return h; };
 // a small ring of paper where the shot will land

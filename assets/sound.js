@@ -3,7 +3,7 @@
 // An item says when:        says: { open: [[0, 'lid_up'], [.6, 'lid', 1, 1], [.2, 'lid', .8, .9, -1]] }   = action: [at which point 0..1, sound, volume, speed, -1 = on the way back]
 // From code:                A.say('lid', volume, speed)      A.hum('cart', volume, speed) every frame as long as it goes on; left alone it fades out by itself
 // Further away is quieter; EAR is the camera, among() in kit.js moves it. Nothing is fetched before the first touch of the screen.
-import * as T from 'three';
+import * as T from 'three'; import { gain, from } from './levels.js';
 // EAR.only = new Set([...names]): everything else is silent for a moment (a scene)
 export const EAR = { at: null, on: true };
 const one = {}, loops = {}, buf = {}, last = {}, runs = new Map(), v = new T.Vector3(); let ac = null, out = null, asked = new Set();
@@ -21,11 +21,11 @@ export const heard = [];
 export function say(root, k, vol = 1, rate = 1, o = null) {
   if (EAR.only && !EAR.only.has(k)) return;
   if (EAR.test) heard.push(k); if (!ac || ac.state !== 'running' || !EAR.on || !one[k]) return; const f = one[k][Math.random() * one[k].length | 0], t = ac.currentTime, g0 = vol * far(root, o?.reach); if (!buf[f] || g0 < .015 || t - (last[k] ?? -1) < .05) return; last[k] = t;
-  const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[f]; s.playbackRate.value = rate * (.95 + Math.random() * .1); g.gain.value = g0; s.connect(g); if (o?.pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = o.pan; g.connect(p); p.connect(out); } else g.connect(out); s.start();
+  const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[f]; s.playbackRate.value = rate * (.95 + Math.random() * .1); g.gain.value = g0 * gain(f); s.connect(g); if (o?.pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = o.pan; g.connect(p); p.connect(out); } else g.connect(out); s.start(0, from(f));
 }
 export function hum(root, k, vol = 1, rate = 1) {
   if (EAR.only && !EAR.only.has(k)) return;
-  if (EAR.test) heard.push('~' + k); if (!ac || ac.state !== 'running' || !EAR.on || !loops[k]) return; const id = root.uuid + k, [f, len] = loops[k], g0 = vol * far(root); let l = runs.get(id);
+  if (EAR.test) heard.push('~' + k); if (!ac || ac.state !== 'running' || !EAR.on || !loops[k]) return; const id = root.uuid + k, [f, len] = loops[k], g0 = vol * far(root) * gain(f); let l = runs.get(id);
   if (!l) { if (!buf[f] || g0 < .02) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[f]; s.loop = true; s.loopStart = .1; s.loopEnd = len + .1; g.gain.value = 0; s.connect(g); g.connect(out); s.start(); runs.set(id, l = { s, g }); if (runs.size > 12) { const [a, b] = runs.entries().next().value; b.s.stop(); runs.delete(a); } }
   const t = ac.currentTime; l.g.gain.cancelScheduledValues(t); l.g.gain.setTargetAtTime(g0, t, .06); l.g.gain.setTargetAtTime(0, t + .25, .12); l.s.playbackRate.setTargetAtTime(rate, t, .06);
 }
