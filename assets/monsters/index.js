@@ -2,6 +2,7 @@
 import { present } from './present.js';
 import { toy } from './toy.js';
 import { snowman } from './snowman.js';
+import { hollow } from './hollow.js';
 import { tree } from './tree.js';
 import { snake } from './snake.js';
 import { nutcracker } from './nutcracker.js';
@@ -27,6 +28,8 @@ export default {
     { id: 'present_small', name: 'Present spider, small', tags, size: [.8, .55, .8], build: present({ paper: 'red', seed: 4, w: .62, d: .62, size: .5, legs: 6, bow: 1.25, snow: 0 }) },
     { id: 'present_far', name: 'Present spider for crowds', tags: [...tags, 'far'], size: [2.6, 1.2, 2.6], build: toy({ seed: 1, far: 1 }) },
     { id: 'snowman', name: 'Snowman', tags, size: [4, 6.2, 3], build: snowman({ seed: 1 }) },
+    { id: 'hollow', name: 'The snowman that isn\'t one', tags, size: [4, 5.1, 3.4], build: hollow({ seed: 1 }) },
+    { id: 'hollow_far', name: 'The snowman that isn\'t one, from far away', tags: [...tags, 'far'], size: [4, 5.1, 3.4], build: hollow({ seed: 1, far: 1 }) },
     { id: 'snowman_green', name: 'Snowman, smaller, green', tags, size: [3, 4.6, 2.2], build: snowman({ seed: 6, scarf: 0x5d7a4e, size: .74, lite: 1 }) },
     { id: 'snowman_far', name: 'Snowman, from far away', tags: [...tags, 'far'], size: [4, 6.2, 3], build: snowman({ seed: 1, far: 1 }) },
     { id: 'tree', name: 'Christmas tree', tags, size: [2.8, 4, 2.8], build: tree({ lights: 1, seed: 1 }) },
