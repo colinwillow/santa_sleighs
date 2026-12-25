@@ -21,7 +21,7 @@ for name, C in SETS.items():
         P = P0[h] + np.array([0, 0, 0.]) if False else np.zeros(3); d = np.array([-.03 * k, C['hips'][1] * k - .015 * bob - .05 * pull - .05 * rock, C['hips'][0] * k + .015 * busy * s(w) - .07 * pull - .02 * rock]); T[h] = T0[h] + qrot(qinv(pq), d)
         turn(R, T, 'Hips', C['pitch'] * k - 5 * rock)
         for q, a in zip(('Spine', 'Spine1', 'Spine2'), C['lean']): turn(R, T, q, a * k + bob * 1.2 - 5 * pull - 6 * rock, (C['twist'] + 3 * busy * s(w)) * k, (C['drop'] + 1.6 * busy * s(w + 1)) * k)
-        turn(R, T, 'RightShoulder', 0, 16 * k, 8 * k); a, b, c = C['head']; look = into * (1 - sm(after, -.12, .25)); turn(R, T, 'Neck', a * .4 * look + 3 * bob, b * .4 * look, c * .4 * look); turn(R, T, 'Head', a * .6 * look - 6 * pull + 8 * rock, b * .6 * look + 4 * busy * s(w * 2 + .5), c * .6 * look)
+        a, b, c = C['head']; look = into * (1 - sm(after, -.12, .25)); turn(R, T, 'Neck', a * .4 * look + 3 * bob, b * .4 * look, c * .4 * look); turn(R, T, 'Head', a * .6 * look - 6 * pull + 8 * rock, b * .6 * look + 4 * busy * s(w * 2 + .5), c * .6 * look)
         W, X = fk(R, T); dig = np.array(C['dig']) + busy * np.array(C['room']) * np.array([s(w), s(2 * w + .7), s(3 * w)]) + pull * np.array([.02, .05, -.09]); mouth = np.array([-.20, C['edge'][0] + .16, C['edge'][1] + .06]); show = np.array([-.30, 1.13, .46]); rest = X[I['RightHand']].copy()
         if t < loop: u = sm(t, .04, .34); v = sm(t, .30, IN); goal = (rest * (1 - u) + mouth * u) * (1 - v) + dig * v
         elif s2 < TUG: goal = dig
