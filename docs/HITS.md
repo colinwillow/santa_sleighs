@@ -2,7 +2,7 @@
 
 Colin, Dec 25: "In the future when we model characters (enemies) maybe we should decide if they are to take 1,2,3,4,5 hits or whatever and we model them with that in mind. So that each hit can remove a piece but in such a way that it looks realistic that they could keep going so basically they have like pieces of their shell or whatever and even after two hits they're still going if it's a 3 hitter and the third hit they pop apart ... some guys are one hit and they just blow into pieces."
 
-This holds for every NEW enemy. The ones we have are not rebuilt because of it.
+This holds for every NEW enemy. The big ones we had come apart now as well (Colin, Dec 25: "it was just taking hits but nothing was really happening to it, and then at the very end it just randomly crumbled"): `assets/monsters/wear.js`, table `SHED`. Every blow knocks the nearest piece loose, then it hangs by a corner, then it flies off, lies there and sinks into the snow; what is under it is a skeleton, and at the end only that fights. Done so far: nutcracker.
 
 ## The rule
 1. **The number comes before the model**: 1, 2, 3, 4 or 5. It stands in the first line of the enemy's plan.
