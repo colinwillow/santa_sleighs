@@ -6,7 +6,7 @@ const clamp = T.MathUtils.clamp, FREE = { x0: -15, x1: 15, z0: -84, z1: 15, soft
 // the thick bundles of wire, pole to pole and across the road, as straight pieces: from, to, how thick
 const WIRES = [[2.7, 7.3, -10.4, -1.8, 6.2, -10.1, .3], [-1.8, 6.2, -10.1, -6.3, 6.3, -9.8, .3], [2.9, 7.2, -10.5, -6.8, 6, -14.6, .25], [3.2, 7.2, -10.4, 1.9, 6.9, -15.5, .7], [1.9, 6.9, -15.5, 1.5, 7.9, -20.4, .7], [1.4, 7.8, -20.6, -5, 5, -21, .3], [1.5, 7.9, -20.6, 1.9, 7, -31, .5], [1.9, 7, -31, 2.1, 7.8, -42, .5], [2.1, 7.8, -42, 3.6, 7.6, -66, .5], [2.8, 7.9, 5.5, 5.4, 7.6, -10.6, .5]].map(([a, b, c, d, e, f, r]) => ({ a: new T.Vector3(a, b, c), b: new T.Vector3(d, e, f), r }));
 export function space(S) {
-  const p = new T.Vector3(), n = new T.Vector3(), seg = new T.Line3(), W = {};
+  const p = new T.Vector3(), n = new T.Vector3(), seg = new T.Line3(), W = { range: { ...FREE } };
   // houses are boxes up to the eaves; the roof on top counts as a flat lid halfway up
   const top = s => s.y1 + (s.n === 'house' ? 1.1 : 0);
   W.floor = (x, z) => S.ground(clamp(x, -7, 7), clamp(z, -45.5, 4.5));
@@ -21,7 +21,7 @@ export function space(S) {
     return hard; };
   // the ends of the place: the closer, the less it goes on that way, then it is carried back
   const E = { x: 0, y: 0, z: 0 }, one = (v, x, lo, hi, s) => { const a = clamp((x - lo) / s, -1, 1), b = clamp((hi - x) / s, -1, 1); if (v < 0) v *= Math.max(0, a); if (v > 0) v *= Math.max(0, b); return v + (a < 0 ? -a * 6 : 0) - (b < 0 ? -b * 6 : 0); };
-  W.edge = (q, x, z, y, F) => { E.x = one(x, q.x, FREE.x0, FREE.x1, FREE.soft); E.z = one(z, q.z, FREE.z0, FREE.z1, FREE.soft); E.y = one(y, q.y, -99, F.high, 3); return E; };
+  W.edge = (q, x, z, y, F) => { E.x = one(x, q.x, W.range.x0, W.range.x1, FREE.soft); E.z = one(z, q.z, W.range.z0, W.range.z1, FREE.soft); E.y = one(y, q.y, -99, F.high, 3); return E; };
   // the nearest stretch of road with room for it and no wire above
   W.free = (q, yaw) => { let best = null, bc = 1e9; const y = Math.cos(yaw) < 0 ? Math.PI : 0, turned = Math.round((yaw - y) / (Math.PI * 2)) * Math.PI * 2; for (let z = -39; z <= -1; z += .5) for (const x of [-1.1, -.6, -.1]) { let c = Math.hypot(q.x - x, q.z - z); if (c > bc) continue; for (const s of S.solids) if (!/^edge|^sleigh/.test(s.n) && s.y1 > .5 && s.y0 < 2.5) { const R = Math.max(s.r ?? 0, s.hx ?? 0, s.hz ?? 0), dx = Math.abs(x - s.x), dz = Math.abs(z - s.z), a = Math.abs(Math.cos(s.yaw || 0)), b = Math.abs(Math.sin(s.yaw || 0)), hx = s.r ?? a * s.hx + b * s.hz, hz = s.r ?? b * s.hx + a * s.hz; if (dx < hx + 1.05 && dz < hz + 2.3 && R) c += 60; } for (const w of WIRES) { p.set(x, 0, z); seg.set(n.copy(w.a).setY(0).clone(), n.copy(w.b).setY(0).clone()); seg.closestPointToPoint(p, true, n); if (q.y > 5 && n.distanceTo(p) < 1.7 + w.r) c += 25; } if (c < bc) { bc = c; best = { x, z, yaw: y + turned }; } } return best; };
   // how far a line runs before it meets something solid
