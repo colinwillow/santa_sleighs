@@ -1,7 +1,7 @@
 // The tinkerer's car: an ordinary dented family car with one switch too many. What unfolds out of it was all something at home once:
 // ironing boards (skis), half a bathtub in three hinged pieces (plough), the hose of a vacuum cleaner, a propeller on a lazy tongs, the horn of a record player out of a hatch like a letter box, a hotel bell.
 // He only fits through the sunroof, which was cut with a tin opener. The order in which it all happens, and the driving: drive/tinker.js. Drawn plan: images/feedback/push/assets/built/tinker_plan.jpg
-import { INK, rnd } from '../../pieces/corner/build.js';
+import { INK, rnd, Build } from '../../pieces/corner/build.js';
 import { V, clamp, mix, part, soft, knock, skin, cylX, cylZ, cylY, ball, discZ, tube, turn } from './rig.js';
 import { K, S2, chrome, dark } from './car.js';
 // all in real car measurements (car.js makes them K times as big)
@@ -32,7 +32,7 @@ export function tinker(SEDAN, { boxFront, boxLamps, tailLamp, bumpers, plate }) 
       const n = 22, ring = (r, d = 0) => Array.from({ length: n }, (_, i) => { const a = -i / n * 6.2832; return [Math.sign(Math.cos(a)) * Math.abs(Math.cos(a)) ** .7 * .37 * r, y + d, -.17 + Math.sign(Math.sin(a)) * Math.abs(Math.sin(a)) ** .7 * .36 * r]; }); B.poly(ring(1), { c: 0x1a1d17, ink: 0 }); const a = ring(1), b = ring(1.0, .07), c = ring(1.10, .03), R = rnd(5);
       for (let i = 0; i < n; i++) { const j = (i + 1) % n, k = R() * .05, t = b[i].map((v, q) => (v + b[j][q]) / 2); t[1] += k; B.poly([a[i], a[j], t], { c: 0xb9b4a0, t: 'metal', gloss: 1, ink: .007 }); B.poly([a[j], a[i], t], { c: 0x8a5a34, ink: 0 }); } B.path([...c, c[0]], .012, 0x6b4028, .004);
       skin(B, 6, 4, (i, j) => { const u = i / 6, h = u * 2.3, z = -(j / 4 - .5) * .60 * (1 - .25 * Math.abs(u * 2 - 1) ** 3); return [-.42 - Math.sin(h) * .17, y + .03 + .17 * (1 - Math.cos(h)) * .8, -.17 + z]; }, { c: 0xc79a45, t: 'cloth', gloss: 1, hull: 1 }); skin(B, 6, 4, (i, j) => { const u = i / 6, h = u * 2.3, z = -(j / 4 - .5) * .59 * (1 - .25 * Math.abs(u * 2 - 1) ** 3); return [-.42 - Math.sin(h) * .17 + .008, y + .034 + .17 * (1 - Math.cos(h)) * .8, -.17 + z]; }, { c: 0xa9a48c, t: 'metal', flip: 1 }); },
-    extra(P, G, o, got) { if (o.far) return got; const { acts } = got;
+    extra(P0, G, o, got) { if (o.far) return got; const { acts } = got, HID = /^(skiL|skiR|tongs|tub|tubL|tubR|tap|tapOut|duck|hose|nozzle|arm|chain|prop|stem|bud|leaf\d|ding|knob|bladeA|bladeB)$/, P = o.shut ? { part: (n, q) => HID.test(n) ? new Build() : P0.part(n, q) } : P0;
       // ---- the board with the switch from the hall and two levers, at the front of the hole
       { const B = P.part('board', { at: BOARD, rot: [0, -.42, 0], mat: 'wood', hp: 20 }); B.rbox(-.34, .34, 0, .05, -.10, .13, .012, { ...WOOD, ink: .008 }); B.box(-.055, .055, .05, .064, -.075, .085, { c: 0xeae2c8, ink: .008 }); for (const z of [-.06, .07]) B.seg([-.006, .067, z], [.006, .067, z], .012, 0x6d6656, 0); for (const s of S2) B.box(s * .22 - .03, s * .22 + .03, .049, .056, -.07, .09, { c: 0x1c1f1a, ink: .006 }); for (const [x, c] of [[-.12, 0x5a4a3a], [.12, 0x5a4a3a]]) cylY(B, x, .05, .075, .02, .026, { c, ink: .005 }, 8);
         const s = P.part('switch', { at: [BOARD[0], BOARD[1] + .072, BOARD[2] - .004], rot: [0, -.42, 0], mat: 'plastic', hp: 2 }); s.box(-.022, .022, -.012, .012, -.036, .036, { c: 0xd8cca8, ink: .006 });
@@ -74,5 +74,7 @@ export function tinker(SEDAN, { boxFront, boxLamps, tailLamp, bumpers, plate }) 
       // ---- two wipers: rods one metre long and their blades; drive/tinker.js lays them where they wipe
       acts.wipers = { time: .5, quiet: 1, move(k, p) { ['A', 'B'].forEach((n, i) => { p['rod' + n].rotation.set(-1.0, 0, i ? 1.32 : -1.32); p['rod' + n].scale.set(1, .5 * K, 1); p['blade' + n].visible = false; }); } };
       for (const n of ['A', 'B']) { const B = P.part('rod' + n, { at: WIPE[n === 'A' ? 0 : 1], mat: 'metal', hp: 5 }); tube(B, [[0, 0, 0], [0, 1, 0]], .013, { c: 0x5b5a4c, r2: .009 }, 4); const Q = P.part('blade' + n, { at: [0, 1, 1], mat: 'rubber', hp: 5 }); Q.box(-.20, .20, -.012, .012, -.010, .010, { c: 0x23271f, ink: 0 }); Q.box(-.05, .05, .010, .026, -.012, .012, { c: 0x5b5a4c, ink: 0 }); }
+      // folded for good (tinker_shut, the yard): what lies inside is not there at all, only the wipers may twitch
+      if (o.shut) for (const n of ['skiL', 'skiR', 'tapOut', 'tub', 'horn', 'ding', 'prop', 'wipers']) delete acts[n];
       return got; } };
 }
