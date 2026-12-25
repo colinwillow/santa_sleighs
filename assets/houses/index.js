@@ -22,6 +22,10 @@ import { repairs } from './repairs.js';
 import { cinema } from './cinema.js';
 import { halfbuilt } from './halfbuilt.js';
 import * as K from './takers.js';
+import { outside } from './walter/outside.js';
+import { inside } from './walter/inside.js';
+import { tidy } from './walter/tidy.js';
+import { WALTER } from './walter/plan.js';
 import { gingerbread, SOUNDS as SB } from './gingerbread.js';
 export default {
   title: 'Houses', plates: 'plates.webp',
@@ -93,5 +97,8 @@ export default {
     { id: 'stairs_whole', name: 'Two storeys, the downstairs hallway', tags: ['house', 'building', 'room', 'opens', 'door opens by itself', 'light'], size: [7, 8.3, 7], build: flat, start: { at: [-4.4, -25, .15], stand: [1.75, 7.4], see: [1.9, 1.6], act: 'open' } },
     { id: 'garage_whole', name: 'Garage, under the cover is everything the street is missing', tags: ['house', 'building', 'room', 'opens', 'door rolls up', 'cover comes off', 'light'], size: [6, 5, 7], build: loot, start: { at: [-2.6, -25.5, .1], stand: [.3, 7.6], see: [0, 1], act: 'roll' } },
     { id: 'toyshop_whole', name: 'Toy repair shop, outside and inside', tags: ['toyshop', 'building', 'room', 'opens', 'light'], size: [7.2, 9.6, 6.4], build: (P, o) => repairs(P, { ...o, whole: 1 }) },
+    { id: 'walter', name: 'Walter\'s house', tags: ['house', 'opens', 'enter', 'light'], size: [9.6, 7, 9.8], build: outside },
+    { id: 'walter_far', name: 'Walter\'s house, far away', tags: ['house', 'far'], size: [9.6, 7, 9.8], build: (P, o) => outside(P, { ...o, far: true }) },
+    { id: 'walter_room', name: 'Walter\'s house, the inside', tags: ['house', 'room', 'christmas'], size: [12.4, 3.6, 17.2], build: (P, o) => inside(P, WALTER, tidy, o) },
   ],
 };

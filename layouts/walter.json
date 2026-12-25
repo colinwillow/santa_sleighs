@@ -1,0 +1,4 @@
+{ "name": "Walter's", "ground": "empty", "things": [
+  ["yard/pine_lights",-7.6,-2.5,20,100],
+  ["yard/pine",7.4,-4.2,70,100]
+] }
