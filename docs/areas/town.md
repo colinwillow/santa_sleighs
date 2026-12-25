@@ -23,7 +23,7 @@ What stands on the street by itself (houses, cars, poles from `place/town.js`) a
 |---|---|---|---|
 | garage | `z_garage.js`, outside `front.js` | HOME's room (`assets/garage`) as it is | its machines stand still; through the gate one sees a still picture of the room made of real triangles (`peek.js`: only what can be seen from out there, one for near, one for far), made anew each time he walks out |
 | street | `index.js`, `plough.js` | the street, the plough at the kerb (hand button: get in), the wires at the west end | what can be seen through his gate, nothing else |
-| walter | `z_walter.js`, house `assets/houses/walter/` | the whole house; its rooms are the houses worker's | `walter_far` |
+| walter | `z_walter.js`, house `assets/houses/walter/` (the houses worker's) | the whole house, its rooms, Walter; while he is inside nothing of the street runs (`TOWN2.in`) | `walter_far`, also from inside the garage |
 | west, east | `plan.js` | never | the street goes on behind the ends |
 
 All measurements are in `plan.js`.

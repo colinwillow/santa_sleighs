@@ -18,7 +18,7 @@ export function begin(S) {
     // straight into the street: everything he does in there has been done
     if (q.get('at') === 'street') { TW.out = true; dressed(S, H, G); P.pos.set(GX, S.ground(GX, 1), 1); P.y = P.pos.y; P.yaw = Math.PI; H.C.face(0); H.C.snap(P); }
     else { G.T = 0; } let armed = false;
-    Z.begin(P.pos); PL.shade(); Object.assign(TW, { Z, E, step(dt) { Z.step(dt, P.pos); if (!armed && G.Q.gate > .9) { armed = true; PL.GO.take(true).catch(e => console.warn(e)); } } }); window.TOWN2 = TW; return TW; } };
+    Z.begin(P.pos); PL.shade(); Object.defineProperties(TW, Object.getOwnPropertyDescriptors({ Z, E, get in() { return WA.inside; }, step(dt) { if (WA.inside) { WA.M.step(dt); return; } Z.step(dt, P.pos); if (!armed && G.Q.gate > .9) { armed = true; PL.GO.take(true).catch(e => console.warn(e)); } } })); window.TOWN2 = TW; return TW; } };
   return TW;
 }
 // what the first minutes in the garage come to (docs/STORY.md, beat 1), without playing them
