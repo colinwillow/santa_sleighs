@@ -37,11 +37,12 @@ function listen(A, b, V, m) {
   if (fresh && s === 'hit') A.say('ms_punch', .8, 1); if (fresh && s === 'dead') { A.say('ms_punch', 1, .85); A.say('ms_thump', .8, 1); }
   if (s === 'attack' && !m.bit) { if (b.hot) m.h ??= b.t; if (m.h !== undefined && b.t >= m.h + V.bite[0]) { m.bit = true; m.h = undefined; play(V.bite); } } else m.h = undefined;
   if (V.still && b.seen !== m.seen) { m.seen = b.seen; if (b.seen && s !== 'asleep' && s !== 'dead') A.say(...V.still); }
-  if (b.bits) { if (m.bits !== b.bits) { m.bits = b.bits; m.v = b.bits.map(() => 0); A.say(...V.apart); A.say('ms_break', 1, .9); A.say('ms_thump', .7, .8); } let c = 0; b.bits.forEach((x, i) => { const v = m.v[i]; m.v[i] = x.v.y; if (v < -1.4 && x.v.y > v + 1.2 && c++ < 2) { const q = V.bits.find(q => q[0].test(x.n)); if (q) A.say(q[1], q[2] * Math.min(1, -v / 4), q[3] ?? 1); } }); return; } m.bits = null;
+  if (b.bits) { if (m.bits !== b.bits) { m.bits = b.bits; m.v = b.bits.map(() => 0); A.say(...(V.apart || ['ms_woodbreak', 1, .9])); A.say('ms_break', 1, .9); A.say('ms_thump', .7, .8); } let c = 0; b.bits.forEach((x, i) => { const v = m.v[i]; m.v[i] = x.v.y; if (v < -1.4 && x.v.y > v + 1.2 && c++ < 2) { const q = (V.bits || PLAIN).find(q => q[0].test(x.n)); if (q) A.say(q[1], q[2] * Math.min(1, -v / 4), q[3] ?? 1); } }); return; } m.bits = null;
   if (s === 'asleep' || s === 'dead') return;
   m.gap -= m.dt; if (V.foot && b.feet) b.feet.forEach((f, i) => { const y = f.p.y, up = m.up[i]; m.up[i] = y > .03 || (up && y > .006); if (up && !m.up[i] && s !== 'wake' && m.gap <= 0) { m.gap = V.foot[3] || 0; A.say(...V.foot); } });
   const v = Math.hypot(b.v.x, b.v.z); if (V.way && s !== 'wake') { m.way += v * m.dt; if (m.way > V.way[0]) { m.way = 0; A.say(...V.way.slice(1)); } }
   if (V.phase && (s === 'go' || s === 'walk')) { for (const x of V.phase) if (m.ph < x[0] && b.ph >= x[0]) play(x); m.ph = b.ph; }
   if (V.roll && (s === 'go' || s === 'walk') && b.sp > .15) A.hum(V.roll, Math.min(1, b.sp / 2.5), .7 + b.sp * .16); if (V.run) A.hum(V.run, s === 'attack' ? 1 : .6, s === 'attack' ? 1.35 : 1);
 }
+const PLAIN = [[/./, 'ms_clack', .5, 1]];
 export const voiced = it => { const V = VOICE[it.id.split('_')[0]]; if (!V || /_far$/.test(it.id)) return it; return { ...it, build(P, o) { const got = it.build(P, o); if (!got) return got; let A = null; const m = { s: 'asleep', k: 0, up: [], v: [], way: 0, ph: 0, dt: 0, gap: 0 }; return { ...got, ready(a) { got.ready?.(a); A = a; }, step(dt, t, p) { const r = got.step(dt, t, p); m.dt = dt; if (A?.beast && A.say && dt > 0) listen(A, A.beast, V, m); return r; } }; } }; };
