@@ -3,7 +3,7 @@
 // beard = [where it starts, its tip] in the mesh's own units, tip = the tip seen from the head bone (metres). gait = metres a cycle of his sober steps. go = his drunk steps: metres a second on his legs, the fastest they may play, where the left foot passes under him (clips.py and bake print these).
 import * as T from 'three';
 import { GLTFLoader } from '../../../vendor/GLTFLoader.js';
-import { picture, LOOK } from '../strips.js';
+import { picture, glb, LOOK } from '../strips.js';
 import { U, COMMON, LAMP } from '../look.js';
 import { FIX } from './drunk.js';
 // gait: metres a step cycle, under: when the left foot passes under him, go: the same for the drunk clips (v = metres a second at normal pace), run: from which speeds he runs, both printed by clips.py
@@ -47,7 +47,7 @@ const HF = COMMON + `in float vD; out vec4 o; void main(){ o=vec4(fog(vec3(.082,
 const at = u => new URL(u, import.meta.url).href;
 export async function body(scene, who = ASK) {
   // the solved arms are only fetched to compare (?fix=arms, ?fix=1)
-  const W = WHO[who], old = FIX.arms && W.arms ? (await new GLTFLoader().loadAsync(at(W.arms))).animations : [], pic = f => picture(at(f), { type: T.UnsignedShort5551Type }), [g, map, glow] = await Promise.all([new GLTFLoader().loadAsync(at(W.file)), pic(W.map), pic(W.map.replace('.webp', '_lit.webp'))]);
+  const W = WHO[who], old = FIX.arms && W.arms ? (await new GLTFLoader().loadAsync(at(W.arms))).animations : [], pic = f => picture(at(f), { type: T.UnsignedShort5551Type }), [g, map, glow] = await Promise.all([glb(new GLTFLoader(), at(W.file)), pic(W.map), pic(W.map.replace('.webp', '_lit.webp'))]);
   // two textures for everybody: his paint, and the self-illuminated one (lit.py), which is what shows where no light falls on him
   const uni = { ...U, uMap: { value: map }, uLit: { value: glow }, uKey: { value: new T.Vector4(0, 1, 0, 0) }, uInk: { value: W.ink }, projMatY: { value: 2 }, uBeard: { value: new T.Vector3() }, uGhost: { value: 0 }, uHead: { value: 0 }, uHang: { value: new T.Vector2(...(W.beard || [.4, .17])) } }, mk = (v, f, x) => new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: uni, vertexShader: v, fragmentShader: f, ...x });
   const root = new T.Group(), model = g.scene; root.add(model); root.userData.sharp = who === ASK ? 2 : 1; scene.add(root); let skin, ink; model.traverse(o => { if (o.isSkinnedMesh) { if (o.name === 'ink') ink = o; else skin = o; } }); uni.uHead.value = skin.skeleton.bones.findIndex(b => b.name === 'mixamorig_Head'); skin.material = mk(VS, FS); skin.frustumCulled = false; skin.renderOrder = 8; skin.onBeforeRender = (r, s, c) => { uni.projMatY.value = c.projectionMatrix.elements[5]; skin.material.uniformsNeedUpdate = true; };

@@ -160,3 +160,9 @@ Both through `santa/act/act.js`, made by `santa/act/moves.py` for Santa 3. `act(
 ## The old man in the armchair (Dec 25, `people/doze.py`, `people/doze/*.json`; sheet `oldman_doze.jpg`)
 Baked clips for the armchair of `assets/home`: `doze` (loop, one breath 4.4 s, head on his shoulder, one hand on his belly, the other limp on the armrest), `stir` (once, 3 s: he jerks, wipes something from his face, sinks back), `glare` (loop: head up a little, for the one open eye), `sit` (loop: awake, both hands on the armrests).
 Playing them: `const p = await person(...), M = { mix: p.mix, act: p.A, D: {}, sit: '../../people/doze/' }, d = await sitting(M, 'doze')`, then `d.sit(dt)` every frame instead of `p.step(dt)`; `stir.go()` first, `stir.done` = back to `doze`. His root stands on the floor at the armchair's own place, same turn. Lids, bubble, snoring and what wakes him: `assets/houses/nap.js`.
+
+## Yawn, slap, tug (Dec 25, `santa/act/tired.py`; sheet `santa3_tired_moves.jpg`)
+For the clocking-in machine, played like every other move (`act(H.M, 'yawn' | 'slap' | 'tug')`, go, run). `yawn` 5.2 s, the big stretch, arms widest at 2.8 s. `slap` 1.2 s, lands at .46 s: the wrist is then .86 m to his right, 1.18 m high, .10 m in front of his middle, palm outwards, and stays there till .66 s. `tug` 2.6 s: grabs at .45 s, short tugs at .80 and 1.13 s, the big one from 1.42 s, comes free at 1.62 s. All start and end in `rest`, for Santa 3 only. The milk bottle in his hand (`assets/weapons/milk.js`) bends his right arm: put it away first.
+
+## The old man ducks (Dec 25, `people/oldman.js`; sheet `oldman_flinch.jpg`)
+A shot within 13 m (`S.loud(at, far)`) makes him duck with his hands at his face for a good half second; then he comes up and shakes his fist. At most once in 6 s. `S.loud` is a chain now: whoever wants to hear shots keeps the old one and calls it first (old man, neighbour, `assets/yard/men.js`).

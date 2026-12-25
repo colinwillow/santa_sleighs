@@ -9,7 +9,7 @@ import { puffer } from './puffer.js';
 import { gnome } from './gnome.js';
 import { stocking } from './stocking.js';
 import { wreath } from './wreath.js';
-import { stand, trail } from './treelot.js';
+import { stand, trail, bauble } from './treelot.js';
 import { shop } from './shop.js';
 import { windbox } from './windbox.js';
 import { sounds, voiced } from './sound.js';
@@ -33,8 +33,9 @@ export default {
     { id: 'tree_far', name: 'Christmas tree, from far away', tags: [...tags, 'far'], size: [2.9, 3.9, 2.9], build: tree({ lights: 1, seed: 1, far: 1 }) },
     { id: 'tree_dry', name: 'Christmas tree (thrown out)', tags, size: [2.6, 3.7, 2.6], build: tree({ seed: 4, needles: 'dry', snow: .25, baubles: 4, size: .92, lean: .5, wide: .88 }) },
     { id: 'tree_small', name: 'Christmas tree (small)', tags, size: [1.9, 2.5, 1.9], build: tree({ seed: 7, needles: 'blue', size: .62, legs: 6, wide: 1.1, baubles: 6 }) },
-    { id: 'tree_lot', name: 'Christmas tree among trees for sale', tags, size: [2, 2.6, 2], build: tree({ seed: 6, lot: '$5', size: .64, snow: .6, baubles: 1 }) },
+    { id: 'tree_lot', name: 'Christmas tree among trees for sale', tags, size: [2, 2.6, 2], build: tree({ seed: 6, lot: '$5', size: .7, snow: .6, baubles: 1 }) },
     { id: 'sale', name: 'Tree for sale on its cross', tags: ['lot', 'tree'], size: [1.7, 2.1, 1.7], build: stand },
+    { id: 'ball', name: 'Bauble it throws', tags: ['lot', 'glass'], size: [.4, .5, .4], build: bauble },
     { id: 'trail', name: 'Trail of needles', tags: ['lot', 'ground'], size: [1.3, .1, 4], build: trail },
     { id: 'snake', name: 'String of bulbs', tags, size: [2, 1.4, 2.8], build: snake({ seed: 1 }) },
     { id: 'snake_far', name: 'String of bulbs, from far away', tags: [...tags, 'far'], size: [2, 1.4, 2.8], build: snake({ seed: 1, far: 1 }) },
