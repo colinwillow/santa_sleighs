@@ -43,5 +43,5 @@ step(0);
 if (!q.has('shot')) (function loop(n) { requestAnimationFrame(loop); const ms = n - last, dt = Math.min(.1, Math.max(0, ms / 1000)); last = n; if (!MENU.open) { SH.tick(ms); step(dt); } })(last);
 // ?fps=1: everything about the speed in one screenshot (sharp.js)
 if (q.has('fps')) SH.panel(() => MENU.open);
-if (q.has('shot') && !q.has('santa')) H.B.root.visible = false; if (q.has('shot')) step(0); LOOK.play = true; if (bottle) window.BOTTLE = import('./assets/weapons/milk.js').then(m => m.milk(S, r, cam, H)).then(m => BO = m); window.READY = 1; if (LD) LD.done(); if (AR) AR.part();
+if (q.has('shot') && !q.has('santa')) H.B.root.visible = false; if (q.has('shot')) step(0); LOOK.play = true; const arm = () => window.BOTTLE = import('./assets/weapons/milk.js').then(m => m.milk(S, r, cam, H)).then(m => BO = m); if (bottle) CI ? CI.after(arm) : arm(); window.READY = 1; if (LD) LD.done(); if (AR) AR.part();
 </script></body></html>
