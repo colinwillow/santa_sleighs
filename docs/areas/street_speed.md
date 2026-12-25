@@ -65,6 +65,8 @@ Street with Santa, no monsters, `pieces/corner/zones.js`. Before -> after, phone
 - Drawing calls: 26 -> 45 at the start, at most 49. Costs about 60 ms once while loading.
 - Not reached: the goal of 120,000 when he looks back from 20 to 30 m on (125,000 to 131,000). Next would be a coarser second version of the near snow and the snow caps.
 
+- **Around the street** (`pieces/corner/land.js`): the next streets, firs, hills and the factory's hill, for whoever stands on a roof. About 3,700 triangles in the view, so the start is at 119,000 and looking back from 20 m on at 135,000.
+
 ## A tap before everything is made
 Played with `TAPAT=0 RUSH=1 node tools/street_opening.mjs` (he taps at once and does not wait anywhere): goes through to the fight, longest frame 61 ms. On a computer slowed down to a quarter (`SLOW=4`) he waits 2.5 s outside the house until the round stands, and single big builds take up to .35 s (the sleigh).
 

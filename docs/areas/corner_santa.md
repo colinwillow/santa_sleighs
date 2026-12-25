@@ -121,3 +121,11 @@ Sheets: `santa2_milk` (close), `santa2_milk_moves` (rows from the side and the f
 - Making: `wisps.py` -> `santa/clips.py` (`breath=Unarmed_Idle_01:cut/1/6.8/.5 walk=Female_Walk:step/.95/1/.62`) -> `gestures.py` -> `make.mjs`, `bake.py` (own colours and flat redraw mixed 40/60), `lit.py`.
 - Not done: coffee pot, booth with the pad, leaning on her elbows, smoking outside; no sound of her own; in the layouts (`?place=`) she is not there yet.
 - **Gaps he does not fit into** (`tight()`, `fit()` in `moves.js`): two solids closer together than he is wide (64 cm; the red car at z -31 stands 13 cm from its house) pushed him to and fro and he walked through the car. Now such a gap is a wall. If he is put into one he can walk out. Random runs through street, `?inside=1`, diner and `?deliver=1`: it never held him anywhere else.
+
+## The elf (Dec 25, `people/elf.js`; sheet `elf`)
+- 1.15 m, one tooth, pencil behind his ear, bell on his hat (it swings: `hat()` with `skull` = how big his head is). `?who=elf`: he and his present close up, a tap makes him fall; `?who=elf&move=kick` (dwarf, carry, trip, up, dis, sigh, angry, heave, hold, walk): one move. Off with the others: `?people=0`.
+- His own business: he carries a present as big as himself down the road (`WAY`) and sees nothing behind it. After 7 to 13 s of carrying (`TRIPS`), or when Santa stands in his way, he falls: the present flies ahead and rolls on its side, he gets up, kicks it, the kick stands it up again, he heaves it up and goes on. At the ends of the road he stops a moment (the wrong house) and turns back.
+- `box()` in elf.js = something that flies, turns over by whole sides, bounces twice and lies still; the present is `home/present`, 1.95 times as big. While he holds it, it hangs on the middle between his two wrists.
+- `carry`, `hold`, `heave` are made in `gestures.py` (`MOVES['elf']`, `BOX` = where his hands are at the present); `keep` = the clip underneath already goes round. `person.js` gives `shade()`, the dark spot, to things too.
+- Making: `wisps.py` (also `CUT=triangles`) -> `HANDS=1 santa/clips.py` -> `gestures.py ... elf` -> `make.mjs`, `bake.py` (60 % redrawn), `lit.py`.
+- Next: Santa's basic moves for him too (run, jump, roll, throw), for elves as helpers and to play.
