@@ -9,12 +9,14 @@ import { puffer } from './puffer.js';
 import { gnome } from './gnome.js';
 import { stocking } from './stocking.js';
 import { wreath } from './wreath.js';
+import { shop } from './shop.js';
 import { sounds, voiced } from './sound.js';
 const tags = ['monster'];
 export default {
   title: 'Monsters',
   sounds,
   items: [
+    { id: 'shop', name: 'Behind the bolted door of the toy repair shop', tags: ['room', 'toyshop', 'light'], size: [12, 4.4, 7.6], build: shop, start: { at: [-.5, -9, 0], stand: [-3.9, 2.4], see: [-1.2, -2] } },
     { id: 'present', name: 'Present spider', tags, size: [2.6, 1.2, 2.6], build: toy({ seed: 1 }) },
     { id: 'present_cream', name: 'Present spider, ribbon legs', tags, size: [1.6, 1.1, 1.6], build: present({ paper: 'cream', seed: 1 }) },
     { id: 'present_flat', name: 'Present spider, three eyes', tags, size: [1.8, 1, 1.7], build: present({ paper: 'mustard', seed: 5, w: .86, d: .66, h: .15, eyes: 3, span: .78, bow: 1.12, snow: 0 }) },
