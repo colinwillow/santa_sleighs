@@ -3,7 +3,7 @@
 //   const u = use({ at, r: 1.3, icon: 'door', hold: .35, edge: A.parts.door, when: () => shut, go: H => A.act('open') });     u.off() = gone for good
 //     at     where it is in the world: a Vector3, [x, y, z], an Object3D, or a function that gives one of these (null = not now)
 //     r      how near he has to be, on the ground (1.3 m); up: how far above or below him it may be (1.6 m)
-//     icon   a shape from ICON (assets/glass.js and below): hand door chimney enter leave turn cookie talk read wear gift milk kick; a function may choose
+//     icon   a shape from ICON (assets/glass.js and below): hand door chimney enter leave sleigh turn cookie talk read wear gift milk kick; a function may choose
 //     hold   seconds until it happens (.35, as in Cyanide)
 //     when   may it be used now? Say no while it is busy; the button goes away
 //     edge   what gets the fine light edge: an Object3D, a part, or a list of them (a function may choose). Only small things and the piece one really takes hold of, not a whole house
@@ -27,6 +27,8 @@ const NEW = {
   // a car from the side, arrow in, arrow out
   enter: f('M2 26 V21.500 Q2 19.500 5 19 L8 14.500 Q9 13 11 13 H20 Q22 13 23.300 14.500 L26 18.500 Q30 19 30 22 V26 H27 a3.600 3.600 0 0 0 -7.200 0 H12.200 a3.600 3.600 0 0 0 -7.200 0 Z M10.500 18.500 H15 V15.300 H12 Z M17 18.500 H23 L21 15.300 H17 Z M6.200 26.500 a2.400 2.400 0 1 0 4.800 0 a2.400 2.400 0 1 0 -4.800 0 Z M21 26.500 a2.400 2.400 0 1 0 4.800 0 a2.400 2.400 0 1 0 -4.800 0 Z M14.300 1 H17.700 V5 H21 L16 11 L11 5 H14.300 Z'),
   leave: f('M2 26 V21.500 Q2 19.500 5 19 L8 14.500 Q9 13 11 13 H20 Q22 13 23.300 14.500 L26 18.500 Q30 19 30 22 V26 H27 a3.600 3.600 0 0 0 -7.200 0 H12.200 a3.600 3.600 0 0 0 -7.200 0 Z M10.500 18.500 H15 V15.300 H12 Z M17 18.500 H23 L21 15.300 H17 Z M6.200 26.500 a2.400 2.400 0 1 0 4.800 0 a2.400 2.400 0 1 0 -4.800 0 Z M21 26.500 a2.400 2.400 0 1 0 4.800 0 a2.400 2.400 0 1 0 -4.800 0 Z M14.300 11 H17.700 V7 H21 L16 1 L11 7 H14.300 Z'),
+  // a sleigh from the side, arrow in
+  sleigh: f('M3 12.500 Q3 10.500 5 10.500 H8 V16.500 H21 Q25 16.500 26 12.500 L27 10 H29.500 L28.300 17 Q27 23 21 23 H9 Q3 23 3 17 Z M12.300 1 H15.700 V6.500 H19 L14 13.500 L9 6.500 H12.300 Z')+s('M3 28 H25 Q29.500 28 29.500 24 M10 23.500 V28 M21 23.500 V28', 2.2),
   // a crank: hub, arm, handle, and the way round
   turn: s('M12 19 L21.500 9.500', 4) + f('M7 19 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M10.200 19 a1.800 1.800 0 1 0 3.600 0 a1.800 1.800 0 1 0 -3.600 0 Z M18 6.500 L21 3.500 L28 10.500 L25 13.500 Z') + s('M25.500 18.500 Q24.500 29.500 13.500 29.800') + f('M15 25.800 V32 L9 29.500 Z'),
   // one bite is missing
