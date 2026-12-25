@@ -1,11 +1,12 @@
-// The picture while the street loads, with ?title=1 and without: the same sign drawn flat from the same numbers (data.js), seen by the same eye. One letter comes on for every step of real progress. No three.js in here, everything together about 20 KB.
+// The picture while the street loads. Without the title: one of the stills of wait.js. With ?title=1 or ?opening=1: the same sign drawn flat from the same numbers (data.js), seen by the same eye. One letter comes on for every step of real progress. No three.js in here, everything together about 20 KB.
 import { WORDS, AT, YAW, FRONT, DEPTH, ARROW, MOON, DRIFTS, VIEW, outline, letters, tubes, faces, ridge } from './data.js';
 import { loops } from './letters.js';
 import { STARTS } from './starts.js';
+import { wait } from './wait.js';
 // what is fetched, in KB unpacked, only to know how far it is (node pieces/corner/title/files.mjs prints this list). A file missing here is loaded all the same, it just does not count.
 export const FILES = {
   vendor: { 'three.core.min.js': 372, 'three.module.min.js': 331, 'GLTFLoader.js': 113, 'BufferGeometryUtils.js': 35 },
-  'pieces/corner': { 'look.js': 12, 'street.js': 3, 'zones.js': 6, 'furrow.js': 8, 'land.js': 7, 'menu.js': 7, 'build.js': 13, 'snow.js': 4, 'solids.js': 3, 'porch.js': 15, 'walls.js': 8, 'life.js': 3, 'things.js': 35, 'art/tiles.webp': 149, 'art/plates.webp': 425, 'strips.js': 4, 'art/noise.webp': 361 },
+  'pieces/corner': { 'look.js': 12, 'street.js': 3, 'zones.js': 6, 'furrow.js': 8, 'land.js': 7, 'menu.js': 7, 'sharp.js': 12, 'build.js': 13, 'snow.js': 4, 'solids.js': 3, 'porch.js': 15, 'walls.js': 8, 'life.js': 3, 'things.js': 35, 'art/tiles.webp': 149, 'art/plates.webp': 425, 'strips.js': 4, 'art/noise.webp': 361 },
   'pieces/corner/santa': { 'index.js': 1, 'moves.js': 14, 'thumbs.js': 5, 'body.js': 8, 'hat.js': 4, 'camera.js': 9, 'tracks.js': 7, 'legs.js': 6, 'drunk.js': 7, 'sound.js': 6, 'life.js': 5, 'santa3.webp': 441, 'santa3_lit.webp': 106, 'santa3.glb': 1122 },
   assets: { 'sound.js': 6, 'street/bed.js': 4 },
   'pieces/corner/title': { 'index.js': 6, 'sign.js': 15, 'neon.js': 8, 'gag.js': 2, 'company.js': 5, 'blocks.js': 3, 'start.js': 5, 'art/sign.webp': 137 },
@@ -53,15 +54,15 @@ export function loader(o = {}) {
       poly(h2, [[-.62, .02], [-.5, .16], [0, .2], [.5, .13], [.64, -.02], [.56, -.2], [0, -.13], [-.54, -.2]].map(p => PH(p[0], p[1] - .02, .3)), C.snow, INK, ink * 1.3); const [x, y] = PH(H.pom[0], H.pom[1], H.pom[2]); h2.beginPath(); h2.arc(x, y, .21 * k, 0, 7); h2.fillStyle = C.snow; h2.fill(); h2.lineWidth = ink * 1.3; h2.strokeStyle = INK; h2.stroke(); }
     const e2 = [PA(-1.2, -1, 0), PA(1.3, 1, 0)], G2 = sheet(Math.floor(e2[0][0] - 6), Math.floor(e2[1][1] - 6), e2[1][0] + 6, e2[0][1] + 6, 'tube'); for (const [x, y] of ARROW.bulbs) { const p = PA(x, y, FRONT + .06), r = .062 * k; g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.fillStyle = C.off; g.fill(); G2.beginPath(); G2.arc(p[0], p[1], r, 0, 7); G2.shadowColor = '#ffb83a'; G2.shadowBlur = .16 * k * d; G2.fillStyle = '#fff0c0'; G2.fill(); G2.fill(); } last.push(G2.canvas); els.last = last; show(true);
   }
-  function show(all) { els.forEach((c, i) => { if (i < lit && !c.classList.contains('on')) { c.classList.add('on'); if (all) c.style.animation = 'none', c.style.opacity = 1; } }); if (lit > N) els.last.forEach(c => c.classList.add('on')); }
+  function show(all) { if (o.title === false) return; els.forEach((c, i) => { if (i < lit && !c.classList.contains('on')) { c.classList.add('on'); if (all) c.style.animation = 'none', c.style.opacity = 1; } }); if (lit > N) els.last.forEach(c => c.classList.add('on')); }
   // one at a time, never two at once, however fast it goes
   function run() { timer = 0; if (gone || lit >= want) return; const t = performance.now(); if (t - last > 34) { last = t; lit++; show(); } timer = setTimeout(run, 36); }
   const at = p => { want = Math.max(want, p >= 1 ? N + 1 : Math.floor(p * N)); if (!timer) run(); };
   const own = (o.starts || []).filter(k => STARTS[k]).flatMap(k => Object.entries(STARTS[k])), all = [...Object.entries(FILES).filter(([d]) => o.title !== false || !d.endsWith('/title')), ...own].flatMap(([d, l]) => Object.entries(l).map(([f, n]) => [o.santa ? f.replace(/^santa2(?=[._])/, o.santa) : f, n]).map(([f, n]) => ({ u: new URL(`../../../${d}/${f}`, import.meta.url).href, n: n * 1024, k: 0 }))).filter((f, i, l) => l.findIndex(g => g.u === f.u) === i), sum = all.reduce((s, f) => s + f.n, 0), count = () => at(BYTES * all.reduce((s, f) => s + f.k * f.n, 0) / sum);
   async function get(f) { try { const r = await fetch(f.u), b = r.body && r.body.getReader(); if (b) for (let n = 0; ;) { const { done, value } = await b.read(); if (done) break; n += value.length; f.k = Math.min(.99, n / f.n); count(); } else await r.arrayBuffer(); } catch (e) { } f.k = 1; count(); }
   const paint = () => new Promise(k => { const t = setTimeout(k, 120); requestAnimationFrame(() => setTimeout(() => { clearTimeout(t); k(); }, 0)); });
-  draw(); addEventListener('resize', draw);
+  const fresh = o.title === false ? wait(box, new URLSearchParams(location.search).get('wait')) : (draw(), draw); addEventListener('resize', fresh);
   return { at, get lit() { return lit; }, files: () => paint().then(() => Promise.all(all.map(get))), step: p => { at(p); return paint(); },
     // the real sign stands behind it, drawn at least twice: let go
-    async done() { at(1); if (o.title === false) { await paint(); await paint(); } else { while (lit <= N) await new Promise(k => setTimeout(k, 30)); await paint(); await paint(); await new Promise(k => setTimeout(k, 260)); } gone = true; removeEventListener('resize', draw); box.style.opacity = 0; setTimeout(() => { box.remove(); css.remove(); }, 700); } };
+    async done() { at(1); if (o.title === false) { await paint(); await paint(); } else { while (lit <= N) await new Promise(k => setTimeout(k, 30)); await paint(); await paint(); await new Promise(k => setTimeout(k, 260)); } gone = true; removeEventListener('resize', fresh); box.style.opacity = 0; setTimeout(() => { box.remove(); css.remove(); }, 700); } };
 }

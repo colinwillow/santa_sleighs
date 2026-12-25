@@ -1,7 +1,7 @@
 // How he moves. The numbers are the game's live ones (src/07_player.js, 07b_wallrun.js, 07f_stepglide.js, 08_select.js, 09_combat.js, 10_update.js). Guns, enemies and jets stayed there.
 import * as T from 'three';
 import { legs, GAIT } from './legs.js';
-import { drunk, plain, split, FIX } from './drunk.js';
+import { drunk, plain, split, FIX, STICK } from './drunk.js';
 export const RUN = 5.8;
 const GRAV = 28, JUMP = 11.6 * .9938, DJ = 1.15, HANG = { k: .45, v: 2.6 }, ROLLT = .5, DODGE = { v: 18, floor: .45 }, SLIDE = { from: .48, speed: 1.15, dur: 1.05, v: 14 }, FROLL = { speed: 1.3, dur: 1.04, at: -13, hurry: .7 };
 const MV = { acc: 46, drag: 52, push0: .45, pushT: .18, grip: 18, airAcc: 16, airDrag: 1.2, fallK: 1.35, buffer: .13, coyote: .12, faceRun: 13 }, LEAN = { acc: .006, run: .06, bank: .07, max: .2, rate: 8, dip: .012, dipMax: .16 }, HEAVY = 1.36;
@@ -18,7 +18,7 @@ export function mover(B, S) {
   const mix = new T.AnimationMixer(B.model), act = {}, W = {}; const start = c => { const a = mix.clipAction(c); a.play(); a.setEffectiveWeight(0); a.paused = true; return a; };
   // walk, jog and run are cut at the hips: legs always sober, `up` says how much of the upper body is
   const half = c => { const l = start(split(c, true)), u = start(split(c, false)); return { up: 1, setEffectiveWeight(w) { l.setEffectiveWeight(w); u.setEffectiveWeight(w * this.up); }, set time(t) { l.time = u.time = t; }, getClip: () => c }; };
-  for (const c of B.clips) { if (/^(d(i\d|walk|run|jog)|i_\w+)$/.test(c.name)) continue; act[c.name] = GAIT[c.name] && (FIX.legs || FIX.arms) ? half(c) : start(c); W[c.name] = 0; } W.calm = 1; const OLD = FIX.legs || FIX.arms, D = OLD ? drunk(mix, B.clips) : plain(mix, B.clips, B.W.go), step = FIX.legs ? legs(B, act, mix) : free(B);
+  for (const c of B.clips) { if (/^(d(i\d|walk|run|jog)|i_\w+|rest|trudge|tjog)$/.test(c.name)) continue; act[c.name] = GAIT[c.name] && (FIX.legs || FIX.arms) ? half(c) : start(c); W[c.name] = 0; } W.calm = 1; const OLD = FIX.legs || FIX.arms, D = OLD ? drunk(mix, B.clips) : plain(mix, B.clips, B.W.go), step = FIX.legs ? legs(B, act, mix) : free(B);
   const P = { pos: new T.Vector3(), vel: new T.Vector3(), y: 0, yv: 0, yaw: Math.PI, grounded: true, air: 0, jumps: 0, jumpBuf: 0, jumpT: 9, landT: 9, rollT: 0, slideT: 0, frollT: 0, pushT: 0, lastVy: 0, dip: 0, dipS: 0, lean: 0, bank: 0, flip: null, phase: 0, over: null, on: null };
   const wish = new T.Vector3(), rd = new T.Vector3(), sd = new T.Vector3(), pv = new T.Vector3(), q = new T.Vector3(), pivot = new T.Vector3(0, .8, 0); let px = 0, pz = 0, pyaw = P.yaw, wasOver = null, overT = 0;
   // the floor under a point: snow or road, or the top of whatever low thing he stands on
@@ -34,12 +34,14 @@ export function mover(B, S) {
   // his head stops under a roof
   function bonk(y0) { const p = P.pos, a = y0 + SIZE.h, b = p.y + SIZE.h; for (const s of S.solids) { if (s.y0 < a - .02 || s.y0 > b) continue; const c = Math.cos(s.yaw || 0), n = Math.sin(s.yaw || 0), dx = p.x - s.x, dz = p.z - s.z; if (s.r != null ? Math.hypot(dx, dz) < s.r + .2 : Math.abs(c * dx - n * dz) < s.hx + .2 && Math.abs(n * dx + c * dz) < s.hz + .2) { p.y = s.y0 - SIZE.h; P.vel.y = Math.min(P.vel.y, 0); return; } } }
   function flipGo(d) { const fx = Math.sin(P.yaw), fz = Math.cos(P.yaw); let ax = 'x', sg = 1; if (d) { const fw = d.x * fx + d.z * fz, lf = d.x * fz - d.z * fx; if (Math.abs(fw) >= Math.abs(lf)) sg = fw >= 0 ? 1 : -1; else { ax = 'z'; sg = lf > 0 ? -1 : 1; } } P.flip = { ax, th: 0, w: sg * FLIP.rate, tgt: null }; }
+  // tired, the first part of the stick's way is for walking (STICK.at of it = STICK.speed m/s); a full stick is as fast as ever. Whoever has already held the thumb back (a sack, a scene) is not slowed twice
+  function slow(I) { const l = Math.hypot(I.x, I.y), r = I.raw ?? 0, a = STICK.at, v = STICK.speed / RUN; if (l < .01 || l > r + .001) return 1; return Math.min(l, r < a ? r / a * v : v + (r - a) / (1 - a) * (1 - v)) / l; }
   // once a frame: what the thumbs ask, turned into the camera's directions
-  function ask(I, yaw) { const c = Math.cos(yaw), s = Math.sin(yaw); wish.set(I.x * c + I.y * s, 0, -I.x * s + I.y * c); const mv = wish.lengthSq() > .01;
+  function ask(I, yaw) { const c = Math.cos(yaw), s = Math.sin(yaw); wish.set(I.x * c + I.y * s, 0, -I.x * s + I.y * c); if (!D.drunk && D.on) wish.multiplyScalar(slow(I)); const mv = wish.lengthSq() > .001;
     if (I.jump) { I.jump = false; P.jumpBuf = MV.buffer; if (!P.grounded && P.jumps === 1 && P.air >= MV.coyote) { P.jumpBuf = 0; P.vel.y = JUMP * DJ; P.jumps = 2; flipGo(mv ? wish : null); } }
     if (I.roll) { if (performance.now() - I.roll.t > 150 && !window.LOCKT) I.roll = null; else if (P.rollT <= 0 && P.grounded && P.slideT <= 0) { const r = I.roll; I.roll = null; if (r.x || r.y) rd.set(r.x * c + r.y * s, 0, -r.x * s + r.y * c); else if (mv) rd.copy(wish); else rd.set(Math.sin(P.yaw), 0, Math.cos(P.yaw)); rd.normalize(); P.rollT = ROLLT; P.frollT = 0; } }
     if (I.slide) { I.slide = false; if (P.grounded && P.slideT <= 0 && P.rollT <= 0) { if (wish.lengthSq() > .04) sd.copy(wish).normalize(); else sd.set(-s, 0, -c); P.vel.x = sd.x * SLIDE.v; P.vel.z = sd.z * SLIDE.v; P.yaw = Math.atan2(sd.x, sd.z); P.slideT = SLIDE.dur; P.frollT = 0; } } }
-  function move(dt) { const v = P.vel, mv = wish.lengthSq() > .01; let face = P.yaw; if (mv && P.grounded) face = Math.atan2(wish.x, wish.z); if (P.rollT > 0) face = Math.atan2(rd.x, rd.z); if (P.slideT > 0) face = Math.atan2(sd.x, sd.z); P.yaw += turn(face - P.yaw) * (1 - Math.exp(-(P.rollT > 0 ? 30 : MV.faceRun) * dt));
+  function move(dt) { const v = P.vel, mv = wish.lengthSq() > .001; let face = P.yaw; if (mv && P.grounded) face = Math.atan2(wish.x, wish.z); if (P.rollT > 0) face = Math.atan2(rd.x, rd.z); if (P.slideT > 0) face = Math.atan2(sd.x, sd.z); P.yaw += turn(face - P.yaw) * (1 - Math.exp(-(P.rollT > 0 ? 30 : MV.faceRun) * dt));
     if (P.jumpBuf > 0) { P.jumpBuf -= dt; if (P.grounded || (P.air < MV.coyote && !P.jumps)) { P.fast = P.slideT > 0; P.slideT = P.frollT = 0; P.jumpBuf = 0; v.y = JUMP; P.grounded = false; P.jumps = 1; P.jumpT = 0; P.air = .1; P.took = 1; } }
     if (P.slideT > 0) P.slideT -= dt; P.frollT = Math.max(0, P.frollT - dt * (1 + Math.min(1, wish.length()) * FROLL.hurry)); let tx = wish.x * RUN, tz = wish.z * RUN;
     if (P.slideT > 0 && P.grounded && wish.lengthSq() > .16 && SLIDE.v * Math.max(.15, P.slideT / SLIDE.dur) <= RUN * 1.02) { const sp = Math.max(RUN * Math.min(1, wish.length()), Math.hypot(v.x, v.z)); P.slideT = 0; q.copy(wish).normalize().lerp(sd, .5).normalize(); v.x = q.x * sp; v.z = q.z * sp; P.pushT = MV.pushT; }
