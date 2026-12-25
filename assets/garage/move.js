@@ -1,6 +1,6 @@
 // Where every moving part of the garage is at second T of the scene (plan.js, CUT). Everything in the axes of the room, except what hangs on the right wall (parent: station).
 import * as T from 'three';
-import { ROOM as R, CUT as C, CRATE, RAIL, CRADLE, MUG, RAMP, CRANE, sm, lin, wob, back, e01 } from './plan.js';
+import { ROOM as R, CUT as C, CRATE, RAIL, CRADLE, MUG, RAMP, CRANE, sm, lin, wob, back, e01, FACE } from './plan.js';
 import { lay } from '../clockin/move.js';
 import { tilt as lean } from './pour.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), a = V(), b = V(), c = V(), u = V(), w = V(), HP = Math.PI / 2, FRONT = V(0, 0, 1), ACROSS = V(1, 0, 0);
@@ -43,7 +43,8 @@ export function pose(p, Tm, S) {
     set(p, 'ck_whole', g => { g.visible = !bit; }); set(p, 'ck_bit', g => { g.visible = bit; }); set(p, 'wet', g => { g.visible = !bit && (F ? true : t > C.wet - .1); }); }
   // crumbs fall from his beard
   for (let i = 0; i < 7; i++) set(p, 'crumb' + i, g => { const k = Tm - (S.scene ? C.chew + .15 + i * .22 : S.crumb + i * .06), r = i * 2.4; g.visible = k > 0 && k < .5; if (!g.visible) return; const m = S.him.mouth, f = S.him.face; const e = Math.cos(r) * .05, o = .045 + .95 * k; g.position.set(m.x + f.x * o + f.z * e, m.y - .02 + .5 * k - 4.9 * k * k, m.z + f.z * o - f.x * e); g.rotation.set(k * 12, r, k * 7); });
-  // ---- his chair
+  // ---- his chair. S.chair: how it takes his weight when he gets out of it (rise.js)
+  const w8 = S.chair; set(p, 'chair', g => { g.rotation.set(0, FACE, 0); if (w8) g.rotateX(w8.tip); g.position.y = w8 ? .40 * Math.abs(Math.sin(w8.tip)) : 0; }); set(p, 'armrest1', g => { g.position.y = w8 ? -w8.left : 0; }); set(p, 'armrest-1', g => { g.position.y = w8 ? -w8.right : 0; }); set(p, 'cushion', g => { g.scale.y = 1 - .10 * (w8 ? w8.seat : S.sits ? 1 : 0); });
   const l = S.lie; set(p, 'backrest', g => { g.rotation.x = -.16 - .52 * l; }); set(p, 'footrest', g => { g.rotation.x = HP * .98 - (HP * .98 + .10) * l; }); set(p, 'chair_lever', g => { g.rotation.x = .9 * l; });
   // ---- the clock
   const k = S.clock; for (const n of ['door1', 'door2', 'door3']) set(p, n, g => { g.rotation.y = -1.95 * k[n]; });
