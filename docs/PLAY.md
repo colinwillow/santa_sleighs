@@ -57,3 +57,6 @@ Parked, not cancelled: carolers' fight, order machine, smashing the gingerbread 
 ## Done means
 Compared side by side with Cyanide, in its numbers (speed, times, damage steps, kickback). Upright 390 x 844, with thumb events, in ?lot=1 once it is there.
 Nothing disappears, nothing swaps by itself, no text on the screen. Small pushes to main, one owner per file; ask the owner before touching his.
+
+## Different from Cyanide on purpose: the van in the parking lot (owner: CARS)
+Steering, gas, brake and reverse are Cyanide's (12z_drive.js). Different: top speed 9.5 m/s instead of 33, because the lot is 78 m wide; the camera is ours (high and far behind), because it is a tall van and Santa sits on its roof. No boost, no drift, no jump yet.
