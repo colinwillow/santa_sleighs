@@ -10,7 +10,7 @@ import { GUNS } from './list.js'; import { GOD } from '../god.js';
 import { shots, world } from './shots.js';
 import { ears } from './ears.js';
 import { loot } from './loot.js';
-import { lines } from './line.js';
+import { lines, tall } from './line.js';
 import { toast } from './toast.js'; import { bag } from './bag.js';
 import { cork } from './cork.js';
 import { hurt } from './hurt.js';
@@ -75,11 +75,11 @@ export async function arm(S, r, cam, H, q, lazy = GOD.on) {
   // Cyanide's ladder: enemies first, then things, always the nearest that he can see; a thing never takes the aim from an enemy
   const sees = (x, y, z, r) => { go.set(x, y, z).sub(eye); const l = go.length(); if (l < r + .3) return true; const h = F.ray(eye, go.divideScalar(l), l - r); return !h; };
   function mark(L, far, y, best, tall) { let m = null; const sy = Math.sin(y), cy = Math.cos(y); for (const f of L) { if (f.alive === false || f.pos.y < -50) continue; const x = f.pos.x - eye.x, z = f.pos.z - eye.z, l = Math.hypot(x, z); if (l > far || l < .05) continue; const fwd = x * sy + z * cy, lat = x * cy - z * sy, own = ((P.pos.x - eye.x) * cy - (P.pos.z - eye.z) * sy) * clamp((AIM.own - l) / AIM.own * 2, 0, 1), wide = Math.max(0, lat - Math.max(0, own), Math.min(0, own) - lat), off = Math.atan2(wide, Math.max(l, 1)); if (!(fwd > 0 && wide < Math.max(AIM.cone * l, f.r * .8, l < AIM.close ? AIM.side : 0))) continue; const h = f.pos.y + tall(f), k = Math.hypot(l, h - eye.y) + off * AIM.off; if (k >= best || (h - eye.y) / Math.max(1, l) < -AIM.below || !sees(f.pos.x, h, f.pos.z, f.r + .1)) continue; best = k; m = f; } return m; }
-  function look(dt) { let y = C.yaw + Math.PI, p = tip, m = null; side0(eye); const all = S.foes || [], mid1 = f => f.h * .55;
+  function look(dt) { let y = C.yaw + Math.PI, p = tip, m = null; side0(eye); const all = S.foes || [], mid1 = f => tall(f) * .55;
     if (GU.combo) { let best = .24; for (const f of all) { if (f.alive === false) continue; const x = f.pos.x - eye.x, z = f.pos.z - eye.z, l = Math.hypot(x, z), a = Math.max(0, Math.abs(turn(Math.atan2(x, z) - y)) - Math.min(.5, f.r / l)) + l * .004; if (l < 5 && l > .3 && a < best) { best = a; m = f; } } }
     else if (aim > .02 || fire()) m = mark(all.filter(f => !f.thing), AIM.far, y, 1e9, mid1) || mark(all.filter(f => f.thing), AIM.things, y, 1e9, mid1) || fire() && mark(F.loose(), AIM.things, y, 1e9, mid1) || null;
     if (m && !GU.combo) { const x = m.pos.x - eye.x, z = m.pos.z - eye.z; if (Math.abs(x * Math.cos(y) - z * Math.sin(y)) > Math.max(m.r * .7, AIM.cone * Math.hypot(x, z))) y = Math.atan2(x, z); }
-    if (m) p = Math.atan2(m.pos.y + m.h * .55 - eye.y, Math.max(1, Math.hypot(m.pos.x - eye.x, m.pos.z - eye.z)));
+    if (m) p = Math.atan2(m.pos.y + tall(m) * .55 - eye.y, Math.max(1, Math.hypot(m.pos.x - eye.x, m.pos.z - eye.z)));
     const jump = aim < .05 ? 1 : 1 - Math.exp(-22 * dt); yaw += turn(y - yaw) * (Math.abs(turn(y - yaw)) < .02 ? 1 : jump); pitch += (p - pitch) * jump; dir.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)); const h = F.ray(eye, dir, 48), f = F.foeHit(eye, dir, h ? h.t : 48, .05); at.copy(eye).addScaledVector(dir, f ? f.t + .15 : h ? h.t : 48); return Math.max(.1, at.distanceTo(eye)); }
   // one shot leaves the weapon
   const hand = V(); function shoot(by, G1 = G, k = GU, much = 1) { const A = G1.A, spot = n => V(...A.spots[n].at).applyMatrix4(A.root.matrixWorld); A.root.updateWorldMatrix(true, false); mz.copy(by || spot('muzzle')); S.loud?.(mz); d.copy(at).sub(mz); let l = d.length(); if (l < .9 || d.dot(dir) < 0) d.copy(dir); d.normalize(); const K = F.kinds[k.shot];
@@ -90,7 +90,7 @@ export async function arm(S, r, cam, H, q, lazy = GOD.on) {
     mid.set(P.pos.x, P.y + 1.15, P.pos.z); go.copy(mz).sub(mid); const m = go.length(); go.divideScalar(m); const h = F.ray(mid, go, m); from.copy(mz); if (h) from.copy(h.p).addScaledVector(go, -.06);
     // somebody stands closer than the muzzle reaches: then it is he who gets it
     let near = null, nd = 1.7; for (const f of S.foes || []) { if (f.alive === false) continue; const x = f.pos.x - P.pos.x, z = f.pos.z - P.pos.z, l = Math.hypot(x, z); if (l - f.r < nd && Math.abs(turn(Math.atan2(x, z) - yaw)) < .9) { nd = l - f.r; near = f; } }
-    if (near) { mid.y = clamp(P.y + 1.05, near.pos.y + .1, near.pos.y + near.h * .9); go.set(near.pos.x - mid.x, 0, near.pos.z - mid.z).normalize(); from.copy(mid); if (nd > .2) from.addScaledVector(go, nd - .15); } F.fly(k.shot, from, h || near ? go : d, k.power * much);
+    if (near) { mid.y = clamp(P.y + 1.05, near.pos.y + .1, near.pos.y + tall(near) * .9); go.set(near.pos.x - mid.x, 0, near.pos.z - mid.z).normalize(); from.copy(mid); if (nd > .2) from.addScaledVector(go, nd - .15); } F.fly(k.shot, from, h || near ? go : d, k.power * much);
     if (k.flash) F.flash(go.copy(mz).addScaledVector(d, .1), k.flash * (.8 + Math.random() * .4)); left[id]--;
     if (k.fist) { for (const [n, v, x] of k.bang) snd.go(n, v, x); F.spray(mz, k.puff, [F.cols.WHITE, F.cols.CREAM], .04, 1.8, d, .9); } else if (k.shot === 'candy') { snd.go('shot', .6); rt.setFromMatrixColumn(A.root.matrixWorld, 0).normalize(); if (Math.random() < .3) F.bow(spot('eject'), V(P.vel.x, 0, P.vel.z).addScaledVector(rt, -1.3 - Math.random()).add(V(0, 1.9 + Math.random() * .8, 0)).addScaledVector(d, -.4)); if (Math.random() < .3) snd.go('case', .12); } else if (k.shot === 'lump') { if (Math.random() < .4) snd.go('wet', .2); } else if (k.hand || k.shot === 'ice' || k.shot === 'tape') { snd.go('snap', .5, k.shot === 'ice' ? .75 : 1.1); if (k.shot === 'ice') snd.go('thump', .5, 1.5); } else { F.spray(mz, 7, k.shot === 'ball' ? [F.cols.CREAM, F.cols.GOLD] : [F.cols.GREEN, F.cols.GREEN, F.cols.CREAM], .028, 1.6, d, .6); snd.go('launch', .8, k.shot === 'ball' ? 1.15 : .95); snd.go('thump', .6, k.shot === 'ball' ? 1.3 : 1); } }
   // the star: out, a bite, and back into his hand
