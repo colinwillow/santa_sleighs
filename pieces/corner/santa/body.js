@@ -9,6 +9,7 @@ import { FIX } from './drunk.js';
 // long: his jog clip takes the longest steps, so he keeps it up to full speed
 export const WHO = { santa: { file: './santa2.glb', map: './santa2.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .016, beard: [.40, .17], tip: [0, -.30, .26], gait: { walk: 1.05, jog: 2.7, legs_f: 2.07 }, under: { walk: .69, jog: .447 }, long: 1, go: { dwalk: { v: .67, max: 2.1, left: .456 }, drun: { v: 2.84, max: 2.1, left: .264 }, run: [1.05, 1.4] }, sit: '' },
   mailman: { file: '../mailman/mailman.glb', map: '../mailman/mailman.webp', hat: [], ink: .015 },
+  oldman: { file: '../people/oldman.glb', map: '../people/oldman.webp', hat: [], ink: .015 },
   old: { file: './santa.glb', arms: './santa_arms.glb', map: './santa.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .016, beard: [.54, .22], sit: 'old/' } };
 const ASK = typeof location !== 'undefined' && new URLSearchParams(location.search).getAll('santa').includes('old') ? 'old' : 'santa';
 const SK = `uniform vec3 uBeard;

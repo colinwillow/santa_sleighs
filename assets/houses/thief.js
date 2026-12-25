@@ -1,0 +1,66 @@
+// What lives behind the cellar door: a sock on a very long knitted arm. Whose arm it is nobody ever sees.
+// Once Santa has eaten its cookies and opened its present, the door opens a third time. It looks at him, bites into his HAT and pulls it down into the dark; the door slams on the bobble. He bangs on the door (a tap on it), three times, and gets it back some sizes too small, with bells on.
+//   const S = sock(P);  in build, two parts and the head   S.ready(A, { hole, door(open), sound })   S.step(dt, H, him, on)   S.bang(H)
+import * as T from 'three';
+import { ball, cyl, tube } from '../monsters/shapes.js';
+import { hatter } from './hat.js';
+import { act } from '../../pieces/corner/santa/act/act.js';
+const TAU = Math.PI * 2, RINGS = 34, SIDES = 10, GREEN = 0x4c6350, CREAM = 0xd8cdaa, HEEL = 0x8a5a2c, RED = 0x7a2219, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+export function sock(P) {
+  // the arm: rings along z from 0 to 1, bent every frame
+  const L = P.part('sleeve', { mat: 'cloth', hp: 20 });
+  for (let i = 0; i < RINGS; i++) { const p = [], q = [], id = [], rib = i % 6 < 2; for (let j = 0; j < 2; j++) for (let k = 0; k <= SIDES; k++) { const a = k / SIDES * TAU; p.push(Math.sin(a) * .088, Math.cos(a) * .088, (i + j) / RINGS); q.push(k / SIDES * .44, (i + j) * .085); } for (let k = 0; k < SIDES; k++) { const a = k, b = k + SIDES + 1; id.push(a, b, a + 1, a + 1, b, b + 1); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(p), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(q), 2)); g.setIndex(id); g.computeVertexNormals(); L.add(g, { c: rib ? CREAM : GREEN, t: 'cloth', ink: 0, hull: 1, keepUV: [1, 1], off: 0 }); }
+  // the head: the foot of the sock over a hand. Its mouth points along +z
+  const G = P.part('sock', { mat: 'cloth', hp: 6 }), W = { t: 'cloth', c: GREEN, hull: 1, ink: 0 }, half = (B, up, c, l, h) => { const g = new T.SphereGeometry(1, 14, 5, 0, TAU, 0, Math.PI / 2); g.scale(.105, h * up, l); if (up < 0) g.index.array.reverse(); g.translate(0, 0, l * .72); g.computeVertexNormals(); B.add(g, { ...W, c }); const d = new T.CircleGeometry(1, 14); d.rotateX(up > 0 ? Math.PI / 2 : -Math.PI / 2); d.scale(.103, 1, l * .985); d.translate(0, up * .002, l * .72); B.add(d, { c: RED, t: 'cloth', ink: 0 }); };
+  ball(G, 0, 0, -.01, .088, .092, .1, W, 12, 8);
+  const U = P.part('sockU', { parent: 'sock', at: [0, .012, 0], mat: 'cloth', hp: 4 }), D = P.part('sockL', { parent: 'sock', at: [0, -.012, 0], mat: 'cloth', hp: 4 }); half(U, 1, GREEN, .16, .095); half(D, -1, GREEN, .145, .06); ball(U, 0, .05, .235, .07, .05, .05, { ...W, c: HEEL }, 10, 6); ball(D, 0, -.02, .1, .045, .014, .1, { c: 0xa94331, t: 'cloth', ink: 0, hull: 0 }, 8, 5);
+  // two buttons that do not belong together, and a tuft of wool
+  for (const [x, r, c, rim] of [[-.052, .038, 0xd8b04a, 0x8a5520], [.055, .029, 0xcdbf9d, 0x44564c]]) { U.push(x, .1, .1, x * 3, -.55); cyl(U, 0, 0, 0, r, r * .97, .014, { c, t: 'paint', gloss: 1, ink: 0, hull: 1 }, 12, 'z'); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const h = new T.CircleGeometry(r * .17, 6); h.translate(a * r * .3, b * r * .3, .0085); U.add(h, { c: 0x0c0a08, ink: 0 }); } for (const s of [-1, 1]) U.seg([-r * .3, -s * r * .3, .011], [r * .3, s * r * .3, .011], .008, rim, 0); U.pop(); }
+  for (let i = 0; i < 5; i++) { const a = -.9 + i * .45; tube(U, [[Math.sin(a) * .02, .085, .03], [Math.sin(a) * .05, .125 + Math.cos(a) * .015, .02], [Math.sin(a) * .095, .13 + Math.cos(a) * .035, -.005]], .008, { c: 0xb0432c, t: 'cloth', hull: 0 }, 4); }
+  let A, o, rest = [], hats = null, H = null, blow = null, s = 'none', t = 0, hat = null, bangs = 0, asked = false, hitAt = 0, jing = 0, side = 1, out = false; const hand = V(), dir = V(0, 0, 1), to = V(), head = V(), v = V(), w = V(), a1 = V(), b1 = V(), up = V(0, 1, 0), M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), pts = [V(), V(), V(), V()], C = [];
+  const go = x => { s = x; t = 0; }, show = (on = out) => { out = on; for (const n of ['sleeve', 'sock']) A.parts[n].visible = on; };
+  // the curve: out of the hole, up, and from above or behind to the hand
+  const bend = (time, wild) => { const [p0, p1, p2, p3] = pts, l = o.hole.distanceTo(hand), k = Math.max(.25, l * .42); p0.copy(o.hole); p3.copy(hand).addScaledVector(dir, -.05); p1.copy(p0); p1.z += k; p1.y += .1 * l; p2.copy(p3).addScaledVector(dir, -k); p2.y += .06 * l; p2.z = Math.max(p2.z, p0.z + .1);
+    a1.set(1, 0, 0); for (let i = 0; i <= RINGS; i++) { const u = i / RINGS, q = 1 - u, c = C[i] ||= { p: V(), x: V(), y: V(), z: V() }; c.p.set(0, 0, 0).addScaledVector(p0, q * q * q).addScaledVector(p1, 3 * q * q * u).addScaledVector(p2, 3 * q * u * u).addScaledVector(p3, u * u * u); const z = Math.sin(u * Math.PI) * wild; c.p.x += Math.sin(u * 11 - time * 9) * .045 * z; c.p.y += Math.sin(u * 8 - time * 7) * .035 * z; }
+    for (let i = 0; i <= RINGS; i++) { const c = C[i]; c.z.copy(C[Math.min(RINGS, i + 1)].p).sub(C[Math.max(0, i - 1)].p).normalize(); a1.addScaledVector(c.z, -a1.dot(c.z)).normalize(); c.x.copy(a1); c.y.crossVectors(c.z, a1); }
+    for (const { p, n, m, P: P0, N: N0 } of rest) { for (let i = 0; i < p.count; i++) { const f = clamp(P0[i * 3 + 2], 0, 1) * RINGS, r = Math.min(RINGS, Math.round(f)), c = C[r], x = P0[i * 3], y = P0[i * 3 + 1], fat = 1 + .07 * Math.sin(r * 1.05); p.setXYZ(i, c.p.x + (c.x.x * x + c.y.x * y) * fat, c.p.y + (c.x.y * x + c.y.y * y) * fat, c.p.z + (c.x.z * x + c.y.z * y) * fat); const g = N0[i * 2], h = N0[i * 2 + 1]; n.setXYZ(i, c.x.x * g + c.y.x * h, c.x.y * g + c.y.y * h, c.x.z * g + c.y.z * h); } p.needsUpdate = n.needsUpdate = true; } };
+  const put = (time, open, roll, wild) => { const g = A.parts.sock; g.position.copy(hand); M.lookAt(V(), v.copy(dir).negate(), up); g.quaternion.setFromRotationMatrix(M).multiply(Q.setFromEuler(E.set(0, 0, roll))); A.parts.sockU.rotation.x = -open * .75; A.parts.sockL.rotation.x = open * .5; bend(time, wild); };
+  const S = { get state() { return s; }, get busy() { return s !== 'none' && s !== 'gone' && s !== 'done'; }, reach: 2.7,
+    // painted by the room's lamps where it will be seen, not where it waits; and it keeps that paint
+    pose(a, at) { for (const n of ['sleeve', 'sock']) { a.parts[n].position.copy(at); a.root.updateMatrixWorld(true); } return () => { for (const n of ['sleeve', 'sock']) { a.parts[n].position.set(0, 0, 0); a.parts[n].traverse(m => { const c = m.geometry?.attributes.color; if (c) m.geometry.setAttribute('color', new T.BufferAttribute(c.array.slice(), c.itemSize, c.normalized)); }); } }; },
+    ready(a, opt) { A = a; A.parts.sock.scale.setScalar(1.45); o = opt; A.parts.sleeve.traverse(m => { if (!m.isMesh) return; m.frustumCulled = false; m.userData.noShadow = 1; m.onBeforeRender = () => { }; const p = m.geometry.attributes.position, n = m.geometry.attributes.normal, N0 = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { const l = Math.hypot(p.getX(i), p.getY(i)) || 1; N0[i * 2] = p.getX(i) / l; N0[i * 2 + 1] = p.getY(i) / l; } rest.push({ p, n, P: p.array.slice(), N: N0 }); }); hand.copy(o.hole); show(false); },
+    // it is let loose: all conditions are met
+    start(h) { if (s !== 'none' || asked) return; H = h; asked = true; hatter(H).then(x => { hats = x; if (x) { x.ring = k => { const n = performance.now(); if (n - jing > 260) { jing = n; o.sound('jingle', .08 + .3 * k, .9 + k * .25); } }; go('wait'); } }).catch(() => { }); act(H.M, 'smash').then(x => { blow = x; }).catch(() => { }); },
+    // he bangs on the door with his fist
+    bang() { if (s !== 'gone' || !blow || blow.on) return false; blow.go(); return true; },
+    // he left the room in the middle of it: it is over, nobody sees how
+    leave() { if (['wait', 'peek', 'look', 'strike'].includes(s)) { go('wait'); show(false); o.door(0); } else if (['bite', 'pull'].includes(s)) { if (hat) { hat.visible = false; } go('gone'); show(false); o.door(0); } else if (['back', 'fit', 'pat', 'off'].includes(s)) { wear(); go('done'); show(false); o.door(0); } },
+    step(dt, time, here) {
+      show();
+      if (blow && blow.run(dt)) { o.sound('thud', .9, .75); o.sound('bang', .5, .8); o.rattle(); bangs++; if (hat && s === 'gone') { hat.position.x -= .05; hat.position.z -= .1; if (bangs > 1) hat.visible = false; } if (bangs >= 3) { hitAt = 1.1; } }
+      if (hitAt > 0 && (hitAt -= dt) <= 0 && here) { o.door(1); go('back'); }
+      if (!here || !S.busy) return; t += dt; const B = H.B.bones.mixamorig_Head; B.updateWorldMatrix(true, false); head.set(0, .3, -.02).applyMatrix4(B.matrixWorld); A.root.worldToLocal(head); const far = Math.hypot(head.x - o.hole.x, head.z - o.hole.z), k = r => 1 - Math.exp(-r * dt); let open = 0, roll = 0, wild = .5;
+      if (s === 'wait') { if (t > .9 && far < S.reach) { o.door(1); go('peek'); } return; }
+      if (s === 'peek' && t < .1) side = Math.sign(head.x - o.mid) || 1;
+      if (s === 'peek') { if (t < 1.1) { hand.copy(o.hole); return; } show(true); const u = sm(1.1, 1.9, t); beside(-.52, .3); to.lerpVectors(o.hole, w.copy(to), u); to.y += .25 * Math.sin(u * Math.PI); hand.lerp(to, k(14)); dir.lerp(gaze(), k(8)).normalize(); open = .1 + .12 * Math.max(0, Math.sin(t * 13)) * (t > 2 ? 1 : 0); if (t > 2.5) go('look'); }
+      // it looks him over, head to one side; it waits here while he is too far away
+      else if (s === 'look') { beside(t < .85 ? -.52 : .1, t < .85 ? .3 : .55); to.y += Math.sin(t * 5) * .03; hand.lerp(to, k(8)); dir.lerp(gaze(), k(9)).normalize(); roll = .5 * Math.sin(t * 3.4) * sm(0, .3, t); open = .12; if (t > 1.5 && far < S.reach) { go('strike'); o.sound('swish', .5, .8); } }
+      else if (s === 'strike') { to.copy(head); to.y += .02; v.copy(head).sub(o.hole); v.y = 0; v.normalize(); to.addScaledVector(v, -.13); const u = sm(0, .26, t); hand.lerp(to, u); dir.lerp(v.setY(-.35).normalize(), u).normalize(); open = 1 - sm(.24, .3, t); wild = 1.2; if (t > .3) { hat = hats.off(); B.add(hat); A.parts.sock.updateWorldMatrix(true, false); put(time, 0, 0, 1); A.parts.sock.updateWorldMatrix(true, false); A.parts.sock.attach(hat); go('bite'); o.sound('thud', .15, 2); } }
+      // got it: up with it, a shake, and down into the dark
+      else if (s === 'bite') { hand.y += dt * 1.5 * (1 - t / .6); hand.x += Math.sin(t * 40) * .012 - side * dt * .5; roll = Math.sin(t * 34) * .3; wild = 1; if (t > .6) { go('pull'); o.sound('swish', .7, .6); } }
+      else if (s === 'pull') { const u = sm(.05, .7, t); to.copy(o.hole); to.y += .1; w.copy(o.hole).setX(head.x - side * .5).setY(head.y - .1).setZ(head.z - .2); if (u < .4) hand.lerp(w, k(12)); else hand.lerp(to, k(14 + 20 * u)); roll = Math.sin(t * 20) * .2; wild = 1.6; if (t > .45) o.door(0); if (t > .95) { show(false); A.root.attach(hat); hat.position.copy(o.stuck); hat.rotation.set(.2, 2.2, -.5); go('gone'); o.sound('thud', .5, .7); } }
+      // and back: with the hat, or what is left of it
+      else if (s === 'back') { if (t < 1.2) { hand.copy(o.hole); return; } if (!hats.little) { if (hat) { hat.removeFromParent(); hat.visible = true; } const h = hats.small(); A.parts.sock.add(h); h.scale.setScalar(1 / 1.45); h.position.set(0, -.26, .17); show(true); } beside(-.45, .2); hand.lerp(to, k(5)); dir.lerp(v.copy(head).sub(hand).setY(-.1).normalize(), k(6)).normalize(); wild = .7; if (t > 2.4 && far < S.reach) go('fit'); }
+      else if (s === 'fit') { v.copy(head).sub(o.hole).setY(0).normalize(); to.copy(head).addScaledVector(v, -.16); to.y += .42 - .33 * sm(.5, .85, t); hand.lerp(to, k(12)); dir.lerp(v.setY(-.35).normalize(), k(10)).normalize(); if (t > .95) { wear(); go('pat'); o.sound('jingle', .5, 1); } }
+      // pat, pat. It is pleased with its work
+      else if (s === 'pat') { v.copy(head).sub(o.hole).setY(0).normalize(); to.copy(head).addScaledVector(v, -.18); to.y += .1 + .12 * Math.abs(Math.sin(t * 7.5)); hand.lerp(to, k(22)); dir.lerp(v.setY(-.5).normalize(), k(12)).normalize(); if (t > 1.25) go('off'); }
+      else if (s === 'off') { const u = sm(.7, 1.3, t); beside(-.45, .1); to.lerp(o.hole, u); hand.lerp(to, k(9)); dir.lerp(v.copy(head).sub(hand).normalize(), k(9)).normalize(); open = t < .9 ? .35 + .35 * Math.sin(t * 24) : 0; roll = Math.sin(t * 12) * .15; if (t > 1.2) o.door(0); if (t > 1.7) { show(false); go('done'); } }
+      put(time, open, roll, wild); } };
+  // round him, so that its face shows
+  function gaze() { return v.copy(head).sub(hand).setY(-.12).add(w.set(0, 0, .75)).normalize(); }
+  // a place next to his head, on the side where the hall is wider: x across, y above
+  function beside(x, y) { to.copy(head); to.x = clamp(to.x + x * side * 1.1, o.mid - .72, o.mid + .5); to.y += y - .12; to.z = Math.min(o.hole.z + 2.3, Math.max(o.hole.z + .3, head.z - .12)); }
+  // on his head with it
+  function wear() { if (!hats) return; if (!hats.little) { if (hat) hat.removeFromParent(); hats.small(); } const h = hats.little; hats.head.add(h); h.position.set(0, 0, 0); h.quaternion.identity(); h.scale.setScalar(1); }
+  return S;
+}

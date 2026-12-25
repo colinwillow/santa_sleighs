@@ -203,7 +203,9 @@ THINGS IN THE STREET AND THE HOUSE (audio/st_*.mp3, audio/hm_*.mp3; cut and laye
 - "Walking on snow sound" and "Ice breaking/shattering" (crystalgames.space): the roof's snow, ice: https://opengameart.org/content/walking-on-snow-sound , https://opengameart.org/content/ice-breakingshattering
 - the record player and the television (cut by tools/sfx_home.py, all CC0 on Freesound):
   hm_needle: "Record Player Needle is dropped & Vinyl crackling" by Breviceps, https://freesound.org/s/556722/
-  hm_music_loop: "78 rpm.aif" by Walter_Odington: "In the Gloaming" (Annie Fortescue Harrison, 1877) on a late 19th century 78 player, by the uploader's word out of copyright, https://freesound.org/s/18627/
+  hm_music_loop: "Music Box - Joy To The World" by mhtaylor67, https://freesound.org/s/260557/ (recorded and given free by the owner: a wind-up snow globe, so nobody performs; the tune is Lowell Mason's of 1839),
+    under it the crackle of "Record vinyl needle drop start scratches crackle" by TRP, https://freesound.org/s/572533/
+    (before: "78 rpm.aif", https://freesound.org/s/18627/, "In the Gloaming". Taken out: marked CC0, but the uploader's "recorded in 1886" is before discs were sold, and neither singer, label nor year of the disc is named, so nothing shows that the recording is free)
   hm_static_loop: "Estatica Televisor" by SmirnoffLulo, a real television recorded with a phone, https://freesound.org/s/585861/
 - plus br_snow_1, br_snowwet_* (snow sliding: 18 of these steps laid over each other, slowed) and rs_pop (the hydrant's cork), credited above
 
