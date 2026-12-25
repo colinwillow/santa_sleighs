@@ -4,6 +4,7 @@ import * as T from 'three';
 import { limbs } from '../home/limbs.js';
 import { say } from '../sound.js';
 import { sitter } from '../diner/sit.js';
+import { roomOf } from '../see.js';
 import { grip as gripper } from './grip.js';
 import { FOOT } from './sheet.js';
 export const near = new Set(); const pocket = new Set(), men = new WeakMap(), sm = (x, a, b) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, V = () => new T.Vector3(), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -46,7 +47,7 @@ export function reader(H) {
   C.inside = p => view > .25 ? false : inside(p); C.veil = (p, dt) => { const k = veil(p, dt); return view > .05 ? 0 : k; };
   // ---- the finger: before everybody else's
   let dn = null, skip = false; const read = I.read; I.read = dt => { read(dt); if (skip) { I.jump = false; skip = false; } }; const ray = new T.Raycaster(), low = new T.Box3();
-  const pick = (x, y) => { ray.setFromCamera({ x: x / innerWidth * 2 - 1, y: 1 - y / innerHeight * 2 }, cam); let best = null, bd = 9; for (const A of near) { if (!A.root.parent) { near.delete(A); continue; } if ( !A.parts.page.visible || !A.root.visible || !['rest', 'dead'].includes(A.paper.at) || gone(A)) continue; A.parts.page.getWorldPosition(a); if (A.paper.wall && A.paper.at === 'rest') a.y += A.paper.H / 2; const d = Math.hypot(a.x - P.pos.x, a.z - P.pos.z), h = Math.abs(a.y - P.y); if (d > 2.1 || h > 2.2) continue; const hit = ray.ray.distanceToPoint(a), slow = Math.hypot(P.vel.x, P.vel.z) < .7; if (hit < .42 || (d < .95 && slow)) { const w = hit < .42 ? hit : 1 + d; if (w < bd) { bd = w; best = A; } } } return best; };
+  const pick = (x, y) => { ray.setFromCamera({ x: x / innerWidth * 2 - 1, y: 1 - y / innerHeight * 2 }, cam); let best = null, bd = 9; for (const A of near) { if (!A.root.parent) { near.delete(A); continue; } if ( !A.parts.page.visible || !A.root.visible || !['rest', 'dead'].includes(A.paper.at) || gone(A)) continue; A.parts.page.getWorldPosition(a); if (A.paper.wall && A.paper.at === 'rest') a.y += A.paper.H / 2; const d = Math.hypot(a.x - P.pos.x, a.z - P.pos.z), h = Math.abs(a.y - P.y); if (d > 2.1 || h > 2.2 || roomOf(a) !== roomOf(P.pos)) continue; const hit = ray.ray.distanceToPoint(a), slow = Math.hypot(P.vel.x, P.vel.z) < .7; if (hit < .42 || (d < .95 && slow)) { const w = hit < .42 ? hit : 1 + d; if (w < bd) { bd = w; best = A; } } } return best; };
   R.pick = pick; if (typeof addEventListener === 'function') { addEventListener('pointerdown', e => { dn = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp }; }, true);
     addEventListener('pointerup', e => { if (globalThis.LOCK || !dn || dn.id !== e.pointerId || e.timeStamp - dn.t > 260 || Math.hypot(e.clientX - dn.x, e.clientY - dn.y) > 14 || e.target?.tagName !== 'CANVAS') return; if (o) { skip = true; R.tap(); return; } if (globalThis.PLACE?.GO?.armed) return; const A = pick(e.clientX, e.clientY); if (A && R.take(A)) skip = true; }, true); }
   men.set(H, R); globalThis.READER = R; return R;
