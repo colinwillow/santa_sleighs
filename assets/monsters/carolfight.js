@@ -87,7 +87,7 @@ class Choir {
   calm(dt, L) {
     const { S, P } = this.o, t = this.t; for (const n of L) { const q = this.m[n], b = q.b; b.S.puff.to = 0; b.S.nod.to = t < 1.3 ? 0 : -.15; b.S.tilt.to = t < 3.8 ? (n === 'wireless' ? .3 : -.3) * smooth(.2, .8, t) : 0; q.toward = t > .35 && t < 1.7 ? (n === 'tall' ? this.m[L.at(-1)] : this.m[L[0]]).foe.pos : null; }
     const give = [[2.5, 'little'], [2.95, 'wireless'], [3.4, 'tall']]; while (this.k < 3 && t > give[this.k][0]) { const q = this.m[give[this.k++][1]]; if (!q.foe.alive) continue; q.b.S.sq.v -= 2; q.b.S.nod.v += 4; const p = q.foe.pos; S.drop?.('cookie', { x: p.x, z: p.z }, { x: P.pos.x - p.x, z: P.pos.z - p.z }); q.A.say('ms_plop', .7, 1.3); }
-    if (t > 4.6) { for (const n of L) { const q = this.m[n]; q.foe.alive = false; q.b.setState('dead'); q.fell(); } this.go('soft'); }
+    if (t > 4.6) { for (const n of L) { const q = this.m[n]; q.foe.alive = false; q.b.gaveUp = true; q.b.setState('dead'); q.fell(); } this.go('soft'); }
   }
   // runs down, stops before the last word; the door
   end(dt) {

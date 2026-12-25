@@ -69,6 +69,8 @@ export function extra({ S, P, A, b, foe, K, shift, world, bite, tear, die, setHp
     mind(dt, D, turn, way, aim) {
       const s = b.state, t = b.t, to = Math.atan2(P.pos.x - foe.pos.x, P.pos.z - foe.pos.z), off = wrap(to - yaw()), near = Math.hypot(P.pos.x - foe.pos.x, P.pos.z - foe.pos.z); if (foe.dazed || foe.goal) return false;
       if (thrown) { thrown = false; if (calm) { go('change'); return true; } free(.5); }
+      // whatever broke into the change between two rounds: he does it again, or nothing could hurt him any more
+      if (calm && !thrown && (s === 'stand' || s === 'go' || s === 'walk')) { go('change'); return true; }
       if (s === 'change') { A.drive(); b.yaw += clamp(off, -1, 1) * 4 * dt; if (t > .8) { calm = false; free(.25); } return true; }
       if (s === 'brace') { A.drive(); b.yaw += clamp(off * 3, -1, 1) * 9 * dt; if (t > SHOVE.brace) go('shove'); return true; }
       if (s === 'shove') { if (A.hot && !done && near < SHOVE.reach && Math.abs(off) < 1.1 && !safe() && high() < 1.5) { done = true; shove(); } if (t > .85) { free(); rest = SHOVE.rest; set = true; } return true; }

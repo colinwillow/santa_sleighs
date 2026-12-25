@@ -15,9 +15,27 @@ export const SHED = {
     { to: .3, pick: ['C0+bt0:snow', 'C1+bt1:snow', 'C2+hC:snow', 'U0+hU:snow', 'U1+bt2:snow', 'L0:snow', 'L1:snow', 'A0:snow', 'A1+bt3:snow', 'A2+hA:snow', 'scarf:cloth'] },
     { to: 0, pick: ['skb:snow', '!mask:snow'] },
   ],
+  // twelve boards of snow, then the head of snow as well: coal, wire, a mangle on a clothes-horse
+  hollow: [
+    { to: .3, pick: [0, 1, 2, 3, 4, 5].flatMap(i => [`us${i}:snow`, `d${i}:snow`]).concat('scarf:cloth') },
+    { to: 0, pick: ['tongue:cloth', 'sockA+sockB:cloth', '!mask:snow'] },
+  ],
+  // coat, scarf, hat, sleeves; then the horn loses its petals. A coat stand with a record in it goes on singing
+  caroltall: [
+    { to: .3, pick: ['fr:cloth', 'fl:cloth', 'back+belt:cloth', 'scarf:cloth', 'hat:cloth', 'sar+sbr:cloth', 'sal+sbl:cloth', 'skull:cloth', 'lamp:tin', 'book:wood'] },
+    { to: 0, pick: ['q1+q2:tin', 'q5:tin', 'q7:tin'] },
+  ],
+  carolwireless: [
+    { to: .25, pick: ['fr:cloth', 'fl:cloth', 'back+belt:cloth', 'scarf:cloth', 'hat:cloth', 'sar+sbr:cloth', 'sal+sbl:cloth'] },
+    { to: 0, pick: ['w0:wood', 'aerial+skull:tin'] },
+  ],
+  carollittle: [
+    { to: .3, pick: ['fr:cloth', 'fl:cloth', 'back+belt:cloth', 'scarf:cloth', 'hat:cloth', 'sar+sbr+sal+sbl:cloth'] },
+    { to: 0, pick: ['skull+book:cloth'] },
+  ],
 };
 // loose: blows until it flies even though his life says not yet, early: at most so many pieces too soon. shot: a shot loosens so much. tilt, lean: how it hangs after each blow. k, c: the spring it rattles on. walk: how much walking shakes it. hurry: so much faster is the bare skeleton. bomb: pieces at once. stop: pause when one flies. bones: in the last stage everything is gone after this share of it, then only the skeleton fights. lie, sink: seconds
-export const WEAR = { loose: 3, early: 1, shot: .22, tilt: [0, .14, .42, .62], lean: [0, .08, .2, .3], k: 130, c: 3.2, walk: 1.1, hurry: .25, bomb: 3, stop: .05, bones: .72, lie: 9, sink: 2.2, fly: 1.15 };
+export const WEAR = { loose: 3, early: 1, shot: .22, tilt: [0, .14, .42, .62], lean: [0, .08, .2, .3], k: 130, c: 3.2, walk: 1.1, hurry: .25, bomb: 3, stop: .05, bones: .85, lie: 9, sink: 2.2, fly: 1.15 };
 const SOUND = { tin: ['ms_tin', .9, 1], wood: ['ms_woodbreak', .7, 1.35], snow: ['ms_plop', 1, .8], cloth: ['ms_box', .8, 1.1] }, CHIPS = { tin: ['chip'], wood: ['splinter', 'chip'], snow: ['snow', 'stone'], cloth: ['cloth', 'stuffing'] };
 const R = Math.random, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), V = () => new T.Vector3(), v1 = V(), v2 = V(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), Y = new T.Vector3(0, 1, 0);
 const read = s => { const last = s[0] === '!', [n, m] = s.replace('!', '').split(':'); return { all: n.split('+'), n: n.split('+')[0], m: m || 'wood', last }; };
