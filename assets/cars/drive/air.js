@@ -5,7 +5,7 @@ import * as T from 'three';
 import { U } from '../../../pieces/corner/look.js';
 // the poles, whole: foot x, z and how much each leans (things.js)
 const POLES = [[2.86, -10.6, .2], [2.95, -20.5, -.17], [3.1, -42, -.12], [3.2, -66, .05], [3, 5.5, .06], [-3.6, -78, .04], [-3.7, 22, .1]];
-const OVER = (x, y, z) => (y > 3.9 && x > -4.3 && x < 4.7) || (y > -.8 && POLES.some(p => Math.abs(z - p[1]) < (y > 2.9 ? .9 : .5) && Math.abs(x - p[0] - y * Math.tan(p[2])) < (y > 2.9 ? 1 : .5))), CUTS = [-5, -9, -14, -20, -27, -34], BACK = [8, 16, 28];
+const OVER = (x, y, z) => (y > 3.9 && x > -4.3 && x < 4.7) || (y > -.8 && POLES.some(p => Math.abs(z - p[1]) < (y > 2.9 ? .9 : .5) && Math.abs(x - p[0] - y * Math.tan(p[2])) < (y > 5.6 ? 3.8 : y > 2.9 ? 1 : .5))), CUTS = [-5, -9, -14, -20, -27, -34], BACK = [8, 16, 28];
 // some corners of a mesh (or some lines of an instanced one) as a new one
 function take(m, keep, n) {
   const g = m.geometry, lines = g.isInstancedBufferGeometry, G = lines ? new T.InstancedBufferGeometry() : new T.BufferGeometry(); if (lines) { G.setIndex(g.index); G.setAttribute('position', g.attributes.position); }
@@ -21,7 +21,7 @@ export function air(S) {
     for (let i = 0; i < n; i++) { let z = 0, x = 0, top = -9; if (line) { const a = g.attributes.aA.array, b = g.attributes.aB.array; up[i] = OVER(a[i * 4], a[i * 4 + 1], a[i * 4 + 2]) && OVER(b[i * 4], b[i * 4 + 1], b[i * 4 + 2]) ? 1 : 0; z = (a[i * 4 + 2] + b[i * 4 + 2]) * 1.5; } else { const p = g.attributes.position.array; up[i] = 1; for (let k = 0; k < 3; k++) { const q = i * 9 + k * 3; x += p[q]; z += p[q + 2]; if (!OVER(p[q], p[q + 1], p[q + 2])) up[i] = 0; top = Math.max(top, p[q + 1]); } if (top < 1.1) up[i] = 0; } if (big) cell[i] = 1 + cuts.filter(c => z / 3 < c).length * 2 + (two && x > 0 ? 1 : 0); if (up[i]) over++; else count[cell[i]] = (count[cell[i]] || 0) + 1; }
     if (!over && !big) continue; const G = new T.Group(); for (const c in count) G.add(take(m, up.map((u, i) => !u && cell[i] == c ? 1 : 0), count[c])); if (over) { const M = take(m, up, over); M.material = thin(m.material); G.add(M); }
     const P = m.parent, i = P.children.indexOf(m); P.remove(m); P.add(G); P.children.splice(P.children.indexOf(G), 1); P.children.splice(i, 0, G); g.dispose(); }
-  // outlines further off than 36 m are thinner than a dot
+  // outlines further off than 28 m are thinner than a dot
   const rims = []; for (const o of S.scene.children.slice(0, S.scene.children.indexOf(S.man))) o.traverse(m => { if (m.isMesh && m.material.side === T.BackSide && m.geometry.attributes.normal && !m.geometry.attributes.uv) { m.geometry.computeBoundingBox(); rims.push([m, m.geometry.boundingBox.min.z, m.geometry.boundingBox.max.z]); } });
-  return { gone, fade(k, d) { gone.value.set(k, d); }, step(z) { for (const [m, a, b] of rims) m.visible = Math.max(a - z, z - b) < 36; } };
+  return { gone, fade(k, d) { gone.value.set(k, d); }, step(z) { for (const [m, a, b] of rims) m.visible = Math.max(a - z, z - b) < 28; } };
 }
