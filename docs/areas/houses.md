@@ -1,4 +1,19 @@
-# HOUSES (pieces/houses/)
+# HOUSES
+
+## Where it stands (Dec 25, end of the big push). The houses one plays in: `assets/houses/`
+- **Done: the old man's house** (`street.html?chimney=1`): `gulp.js` chimney, `flue.js` down and up, `towerroom.js` room, `nap.js` the sleeper, `climb.js` ladder. Free circle 6.1 m.
+- **Done: the inventor's trailer** (`?kitchen=1`): `kitchen.js` the play, `kitchenroom.js` + `workshop.js` the rooms, `contraption.js` the machine. Free circle 5.0 m.
+- Both: everything by the hand button; present and cookies with `assets/home/hands.js`; `aside.js` takes the camera to his side.
+- **Done: the deliver round** (`deliver.js`) and the gingerbread house (`gingerbread.js`, `breaks.js`).
+- **Not begun: a bigger toy shop** (`repairs.js`). Only 2.0 m free. Making it bigger in place does not work as it is: its stops, and those of the neighbours, would stand in the street or in the room, and `assets/monsters/toyshop.js` measures from `R`. It needs a cut at the door with `swap.js`, as in the trailer.
+- **Still small:** hallway `hall.js` / `flat.js` (1.9 m), garage `garage.js` (1.2 m).
+- **Not tried:** a phone; the sounds by ear; tiptoeing over the wool with the sack on his back; landing on the old man's new chimney with the grapple; the walk through all rooms with the new camera (called off).
+- **Known flaw:** in the old man's room the tree can stand between the camera and Santa when he is right beside it.
+- **Question for Colin:** does the hint that Santa himself is a wind-up toy stay in the toy shop? It is still in.
+- Pictures: `images/feedback/push/assets/built/houses_41.jpg` to `houses_43.jpg`.
+
+The rest of this page is the older set in `pieces/houses/`.
+
 
 | id | size | triangles whole | broken (blast / mid-collapse / heap) | draws | moves |
 |---|---|---|---|---|---|
