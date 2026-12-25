@@ -16,7 +16,7 @@ const PIC = {
   home: house };
 const svg = (k, rim) => `<svg viewBox="0 0 100 100" width="100%" height="100%">${rim ? ring(12) : `<circle cx="50" cy="50" r="47" fill="${TEAL}" stroke="${INK}" stroke-width="4.500"/>`}${PIC[k]}</svg>`;
 const CSS = `#mn,#mn *{box-sizing:border-box;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#mn button{display:block;padding:0;border:0;background:none;cursor:pointer;outline:0}#mn svg{display:block;pointer-events:none}
-#mn-b{position:fixed;z-index:7;left:max(6px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 8px);width:52px;height:52px;padding:5px!important}#mn button:active{transform:scale(.92)}
+#mn-b{position:fixed;z-index:7;left:max(6px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 8px);width:52px;height:52px;padding:5px!important}body.ld #mn-b{display:none}#mn button:active{transform:scale(.92)}
 #mn-s{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;gap:clamp(12px,4vw,34px);background:#0d1a16b8}#mn-s.on{display:flex}#mn-s button{width:min(24vw,104px);height:min(24vw,104px)}#mn-s button.go{width:min(36vw,156px);height:min(36vw,156px)}#mn-s.on button{animation:mn .24s cubic-bezier(.3,1.7,.5,1) backwards}#mn-s.on button:not(.go){animation-delay:.05s}@keyframes mn{from{transform:scale(.6);opacity:0}}
 #mn button:focus-visible{outline:3px solid ${WARM};border-radius:50%}
 /* while he builds, the top left belongs to the building buttons: underneath them */
