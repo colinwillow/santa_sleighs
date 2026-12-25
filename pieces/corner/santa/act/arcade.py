@@ -97,8 +97,19 @@ def fly(K, L):
 UP = [((.10, .34, .20), (.12, .22, -.20)), ((.10, .36, .20), (.12, .24, -.22)), ((.10, .20, -.10), (.10, .30, -.30)), ((.12, .22, .10), (.14, .20, -.44)), ((.12, .28, .22), (.16, .16, -.50)), ((.12, .28, .22), (.16, .16, -.52)), ((.10, .18, .12), (.12, .14, -.24)), ((.08, .12, .12), (.10, .10, -.16))]
 save('a_sweep', fly(cane(SWEEP, CS), UP)); save('a_back', fly(cane(BACK, CB), UP))
 save('a_smash', fly(SMASH, [((.14, .30, -.24), (.14, .30, -.34)), ((.14, .34, -.28), (.14, .34, -.38)), ((.14, .30, -.10), (.14, .30, -.20)), ((.14, .34, .20), (.14, .34, .10)), ((.16, .44, .26), (.16, .40, .16)), ((.16, .46, .26), (.16, .42, .16)), ((.12, .22, .10), (.12, .20, -.04)), ((.08, .12, .12), (.10, .10, -.16))]))
+# --- THE WHIRLWIND (fight.js, SWIRL): he turns round himself in the game, here only how he looks doing it: 0, 1 wound up low; 2, 3, 4 low, leaning out against it, arms flung wide; 5 braces himself; 6, 7 dizzy, to one side and to the other
+def whirl_set(name, C):
+    a = dict(hips=(.02, -.26, -.04), tilt=18, roll=4, yaw=32, twist=50, spine=8, neck=-10, face=-46, L=(.30, -.06, -.28), R=(-.36, .02, .28), l=(.16, 0, .04), r=(.16, 0, -.06), toe=(0, 14))
+    w = dict(hips=(.03, -.24, .02), tilt=6, roll=13, yaw=0, twist=-16, spine=0, neck=0, face=22, L=(.60, .12, -.10), R=(.62, .02, .02), l=(.34, .16, -.20), r=(.06, 0, .06), toe=(34, 0), out=(20, 14))
+    K = [a, d(a, hips=(.03, -.30, -.05), twist=58), w, d(w, hips=(.0, -.21, .05), tilt=15, roll=5, L=(.60, .02, -.04), R=(.60, .14, -.04), l=(.30, .26, -.14)), d(w, hips=(-.04, -.25, -.02), tilt=-3, roll=17, L=(.58, .24, -.06), R=(.62, -.08, .06), l=(.40, .10, -.10)),
+      dict(hips=(0, -.27, -.12), tilt=-8, roll=-6, yaw=12, twist=20, spine=-4, neck=6, face=-24, L=(.56, .16, .20), R=(.50, .10, .28), l=(.26, 0, .34), r=(.24, 0, -.10), toe=(-14, 6), out=(24, 20)),
+      dict(hips=(.10, -.12, .02), tilt=8, roll=13, yaw=8, twist=8, spine=4, neck=6, L=(.42, -.04, .22), R=(.40, .06, .14), low=.5, l=(.18, 0, .10), r=(.10, .03, -.08), toe=(0, 20), out=(14, 10)),
+      dict(hips=(-.10, -.10, -.02), tilt=-6, roll=-13, yaw=-8, twist=-8, spine=-2, neck=-4, L=(.42, .08, .12), R=(.40, -.06, .22), low=.5, l=(.10, .03, -.06), r=(.18, 0, .10), toe=(20, 0), out=(10, 14))]
+    save(name, cane(K, [(.8, .3, -.5), (.7, .25, -.7), (-1, .05, .1), (-1, .2, 0), (-1, -.1, .15), (-.9, .4, .3), (-.6, -.3, .7), (-.7, -.35, .5)]) if C else K)
+whirl_set('w_fist', 0); whirl_set('w_cane', 1)
 # --- with a gun in his right fist: held by its middle, muzzle ahead, stock behind. How its barrel lies in RightHand is measured in the game (the big ones, assets/weapons/hold.js, G.swung)
 U = un(A(*((-.94, .34, 0) if OUT.rstrip('/').endswith('elf') else (-.945, .31, .11)))); BEND = 66
 save('g_sweep', cane(SWEEP, CS)); save('g_back', cane(BACK, CB)); GS = [d(k, both=.15 if k.get('both') else 0) for k in SMASH]
 save('g_smash', GS); save('g_sweepA', fly(cane(SWEEP, CS), UP)); save('g_backA', fly(cane(BACK, CB), UP))
 save('g_smashA', fly(GS, [((.14, .30, -.24), (.14, .30, -.34)), ((.14, .34, -.28), (.14, .34, -.38)), ((.14, .30, -.10), (.14, .30, -.20)), ((.14, .34, .20), (.14, .34, .10)), ((.16, .44, .26), (.16, .40, .16)), ((.16, .46, .26), (.16, .42, .16)), ((.12, .22, .10), (.12, .20, -.04)), ((.08, .12, .12), (.10, .10, -.16))]))
+whirl_set('w_gun', 1)
