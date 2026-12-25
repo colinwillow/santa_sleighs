@@ -45,7 +45,7 @@ export async function joined(S, H, A, r, cam, q) {
   A.step = function (dt, t) { step.call(A, dt, t); play(dt); M.step(dt, t); if (free || inB) { const k = A.state['bolted.open'].k, on = k > .85; if (on !== set) { set = on; if (on) { drop([wall, ...door]); add(halves); add(stops.filter(e => !plug.includes(e))); } } } B.step(inB ? dt : 0, t); if (inB) { const D = B.parts.door; D.rotation.y += (Math.PI + (free && !closed ? 1.45 : 0) - D.rotation.y) * (1 - Math.exp(-6 * dt)); } };
   A.roam = (...q) => { roam?.(...q); if (inB) B.roam?.(...q); }; A.strike = (...q) => inB ? B.strike(...q) : strike ? strike(...q) : false; A.tap = () => inB ? false : near() ? wind() : tap();
   // the hand button (assets/use.js): as long as he holds it he goes on winding, half a turn at a time
-  let beat = 0; use({ at: () => M.root.position, r: BOX.reach, up: 2.4, icon: 'turn', edge: () => M.parts?.crank || M.parts?.handle || M.root, when: () => near() && !free, run: dt => { beat -= dt; if (beat <= 0) { beat = .34; wind(); } }, end: () => { beat = 0; } });
+  let beat = 0; use({ at: () => M.root.position, r: BOX.reach, up: 2.4, lead: .9, icon: 'turn', edge: () => M.parts?.crank || M.parts?.handle || M.root, when: () => near() && !free, run: dt => { beat -= dt; if (beat <= 0) { beat = .34; wind(); } }, end: () => { beat = 0; } });
   API.fight = await fight(S, r, cam, H, q, B, API.shut); API.crossed = on => { if (!on) window.TRY?.bake(); };
   return window.SHOP = API;
 }
