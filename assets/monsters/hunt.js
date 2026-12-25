@@ -21,6 +21,10 @@ export const TOUGH = {
   tree: { gun: 5, hp: 14, belly: 6, push: .35, weak: ['star', .3, .4] },
   puffer: { gun: 8, hp: 18, belly: 5, push: .35, weak: ['box', .45, 1], own: 1 },
   nutcracker: { gun: 12, hp: 18, belly: 5, push: .3, weak: ['jaw', .13, .12, 2] },
+  // the three singers (carolfight.js): the crank of the tall one is only weak while the record skips
+  caroltall: { gun: 12, hp: 30, belly: 6, push: .1, weak: ['crank', .5, .22] },
+  carolwireless: { gun: 8, hp: 20, belly: 5, push: .2 },
+  carollittle: { gun: 5, hp: 14, belly: 4, push: .35 },
   hollow: { gun: 16, hp: 46, belly: 6, push: .06, weak: ['crank', .42, .16] },
   snowman: { gun: 13, hp: 34, belly: 6, push: .13, weak: ['key', .5, .2] },
 };
@@ -37,6 +41,9 @@ export const KINDS = {
   snowman: { man: 1, at: [[-2.1, -12.5, .6]], bits: [0xe4e0d0, 0xc9d6d0, 0xa8b9b5], wake: 9, past: 1.2, skip: 1.2, v: 1.5, turn: 1.5, from: 3.3, front: 2.5, reach: 1.25, knock: 13, hp: 6, r: 1.15, h: 5, dark: [1.7, 1.5], tough: 1, cam: 3.3, look: .35, tip: -.19 },
   // extra: a file with what only he can do (hollowfight.js)
   hollow: { man: 1, extra: './hollowfight.js', at: [[-2.1, -12.5, .6]], bits: [0xe4e0d0, 0xd8cdaa, 0xc9a068], wake: 8, past: .6, v: 1.45, turn: 1.5, from: 3, front: 2.05, reach: 1.15, knock: 12, hp: 6, r: 1.1, h: 5, dark: [1.5, 1.4], tough: 1, cam: 1.5, look: .5, tip: .085 },
+  caroltall: { extra: './carolfight.js', at: [[-2.85, -6.5, -Math.PI / 2]], bits: [0x63754c, 0xc9962f, 0x9a4a35], wake: 5.6, v: 1, turn: 1, from: 0, front: 0, reach: 0, knock: 12, hp: 6, r: .5, h: 4.3, dark: [.7, .65], tough: 1, cam: 1.7, look: .45, tip: .02 },
+  carolwireless: { extra: './carolfight.js', at: [[-2.6, -7.55, -Math.PI / 2]], bits: [0xa3402c, 0x9a7446, 0xd3b778], wake: 5.6, v: 1, turn: 1, from: 0, front: 0, reach: 0, knock: 10, hp: 5, r: .5, h: 2.8, dark: [.7, .6] },
+  carollittle: { extra: './carolfight.js', at: [[-2.65, -8.47, -Math.PI / 2]], bits: [0xc8923a, 0xa9b3a6, 0xb8472f], wake: 5.6, v: 1, turn: 1, from: 0, front: 0, reach: 0, knock: 9, hp: 4, r: .4, h: 1.9, dark: [.55, .5] },
   nutcracker: { at: [[-1.9, -13, .6], [1.6, -25, -.6]], bits: [0xa03c2e, 0xc79a3a, 0x7a5a38], wake: 7, v: 1.9, turn: 2.6, from: 2.05, front: .95, reach: .95, knock: 10, hp: 5, r: .65, h: 3, dark: [.85, .75] },
   tree: { at: [[-1.8, -13.5, .5], [1.5, -25, -.5]], bits: [0x3f6b4a, 0x2f5038, 0xe4e0d0], wake: 7, v: 1.75, turn: 2.2, from: 2.3, front: 1.55, reach: 1.05, knock: 10, hp: 6, r: .8, h: 3.4, dark: [1.35, 1.25] },
   snake: { at: [[-1.7, -13, .5], [1.4, -24, -.5]], bits: [0xffc447, 0xf0563a, 0x3a3c30], wake: 7, v: 1.5, turn: 2.6, from: 1.7, front: 1.1, reach: .8, knock: 7, hp: 3, r: .4, h: .9, dark: [.8, .7] },
@@ -47,7 +54,7 @@ export const KINDS = {
 };
 // o (night.js): id, spots, opt for the model, hold: it stays a thing until foe.thing is false; foe.call: it wakes however far he is; once: no new one afterwards; leap: [x, z] where it jumps to from where it hangs, fell: told when it is dead, kind: other numbers than its own (shy: 0 = it comes while he looks), unlit: the street's shadow is not drawn again yet (more are coming)
 // where its face is
-const FACE = { present: 'lid', snowman: 'head', hollow: 'head', nutcracker: 'head', tree: 'mouth', snake: 'head', puffer: 'head', gnome: 'face', stocking: 'cuff', wreath: 'hub' };
+const FACE = { present: 'lid', snowman: 'head', hollow: 'head', nutcracker: 'head', tree: 'mouth', snake: 'head', puffer: 'head', gnome: 'face', stocking: 'cuff', wreath: 'hub', caroltall: 'skull', carolwireless: 'set', carollittle: 'f0' };
 export async function hunt(S, r, cam, H, q, o = {}) {
   let z = 1; const id = o.id || (/^[a-z]/.test(q.get('hunt')) ? q.get('hunt') : 'present'), kind = KINDS[id.split('_')[0]] ? id.split('_')[0] : 'present', K = { ...KINDS[kind], ...TOUGH[kind], ...o.kind }, A = await make('monsters/' + id, null, o.opt), b = A.beast, P = H.P, z0 = A.root.scale.x, armed = q.has('arm'), R = Math.random, spots = (o.spots || K.at).slice(); let spot = 0;
   z = z0;
@@ -127,7 +134,7 @@ export async function hunt(S, r, cam, H, q, o = {}) {
     if (hp <= .01) { hp = Math.min(hp, 0); foe.alive = false; b.setState('dead'); const i = extra ? -1 : S.solids.indexOf(body); if (i >= 0) S.solids.splice(i, 1); seen = 0; if (fan) fan.alive = false; o.fell?.(foe); } else if (deep && (sore || !(b.state === 'attack' && (K.tough || A.hot || b.t > .35)))) { b.setState('hit'); flinch = 0; stops++; } if (power >= .8 || hurtT > .3 || R() < .3) { at.copy(point || d2.copy(pos).addScaledVector(d, -foe.r).setY(pos.y + foe.h * .5)); tear(at, d, sore ? 20 : power >= .8 ? 9 : 2); } if (power < .8) sv -= .9; else { halt = hp <= 0 ? .13 : .075; sv -= 5; sq -= .14; } hurtT = 0; extra?.sore?.(power, point); return true; }
   // its blow meets Santa: he is thrown back, tumbling
   function bite() { if (S.down) return; d.subVectors(P.pos, pos).setY(0); if (d.lengthSq() < .01) d.set(n(b.yaw), 0, c(b.yaw)); d.normalize(); P.vel.set(d.x * K.knock, 4.6, d.z * K.knock); P.grounded = false; P.air = .13; P.jumps = 1; P.slideT = P.rollT = 0; P.frollT = .9; P.yaw = Math.atan2(-d.x, -d.z); halt = .09; S.hurt?.(1, pos, d); }
-  const extra = K.extra && (await import(K.extra)).extra({ S, H, P, A, b, foe, K, shift, world, bite, tear, cam, hp: () => hp, z: () => z });
+  const extra = K.extra && (await import(K.extra)).extra({ S, H, P, A, b, foe, K, shift, world, bite, tear, cam, hp: () => hp, z: () => z, ease: () => { stops = 0; }, fell: () => o.fell?.(foe) });
   const near = () => foe.alive && Math.hypot(P.pos.x - pos.x, P.pos.z - pos.z) < foe.r + 1.9;
   const belly = () => { d.subVectors(pos, P.pos).setY(0).normalize(); P.yaw = Math.atan2(d.x, d.z); P.vel.set(d.x * 7.5, 3.4, d.z * 7.5); P.grounded = false; P.air = .13; P.jumps = 1; P.jumpT = 0; bump = .45; };
   const off = new AbortController(), on = { signal: off.signal }; if (!armed) { const ray = new T.Raycaster(); addEventListener('pointerdown', e => { down = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp }; }, { capture: true, ...on });

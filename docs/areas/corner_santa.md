@@ -194,3 +194,12 @@ In every round, `?elf=0` without him; one line in `assets/houses/deliver.js` bri
 - He does not climb. While Santa is on the ladder or the roof he waits below (`below`): at the tower at its foot, looking up (`gaze`); when the lump comes down inside he has his flat hand on the wall (`feel`) and the wall pushes him back through the snow, by exactly as much as `gulp.js` bends it. Anywhere else he stays where he is and looks up. Clips: `gestures.py helper` -> `there.py`.
 - With the real monsters he used to stay in his hiding place for the rest of the night: now, when Santa is more than 10.5 m on and nothing is near the elf, he comes after him; and when he runs against a wall he hides right there.
 - Test: a whole round played by a stand-in who walks, beats the monsters, climbs and goes down the chimney: five doors to the star without an error, most triangles 146,000, at the arrival 163,000; he himself about 5,000. He hides for about a third of the night.
+
+## The grapple with his whole body (`act/grapple.py`, sheet `images/feedback/push/corner/grapple_moves.jpg`)
+Three moves for `act.js`, for Santa and the elf (`act/three`, `act/elf`); not yet used by the game, `assets/weapons/line.js` can take them:
+- `fling` (.57 s, upper body only, the hook leaves his hand at .27 s).
+- `hang_pull` (goes round every 1.2 s until `stop()`): hauled by his right fist, the left hand keeps his hat on, his legs trail.
+- `climb_over` (.87 s): belly over the edge, one leg, up. `P.pos` = where he will stand, the edge .55 m behind him (elf .22).
+- From hanging to climbing without a jump: haul him until `P.pos` = that place, `ACTS.climb_over.under` = [.76 m out from the edge, .87 m down] away from it (elf: `.elf`); then in one frame `P.pos` = where he will stand, `hang.stop(true)`, `climb.go(true)`. Measured over that frame: his hips move 6 cm, his right hand 12 cm.
+- The elf also has `belt` now (a bottle from his side; before, `?santa=elf` asked for a file that wasn't there).
+Rebuild: `python3 -B act/grapple.py <glb with rest or calm, swig> <folder>`.

@@ -14,7 +14,7 @@ const WAY = [[-1.55, -5.2], [-1.75, -12], [-1.45, -21]], TRIPS = [7, 13], FALL =
 export const BIG = 1.95, HELD = [0, .395, .375], LOW = [0, .19, .355], G = 9.8;
 // while he looks past it the present slides over to the other side on his hands: [seconds of the clip, metres to his right]
 const OVER = { peek: [[0, 0], [.5, .11], [1.2, .11], [1.55, .05], [1.95, .19], [2.8, .19], [3.35, 0]], hold: [[0, 0], [.7, .18], [1.7, .18], [2.3, -.18], [3.1, -.18], [3.8, 0]] };
-addSounds('elf', { one: { elf_thud: ['impact_thud_a_1', 'impact_thud_a_2'], elf_bell: ['pu_bell_1', 'pu_bell_2', 'pu_bell_3'] }, loop: { elf_bells: ['sl_bells_loop', 6.05] } });
+addSounds('elf', { one: { elf_thud: ['ms_box_1', 'ms_box_2'], elf_bell: 'fi_bells' }, loop: { elf_bells: ['sl_bells_loop', 6.05] } });
 // something that flies, turns over about its near edge and comes to rest on the ground again. half: half its height and half its depth; it always ends on a whole side
 // free: it is in nobody's way
 export function box(S, A, free) {

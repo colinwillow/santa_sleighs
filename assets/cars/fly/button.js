@@ -5,5 +5,5 @@ export const SLEIGH = { slot: 4, icon: { 1: 'up', 2: 'land' } }, GIFT = { slot: 
 export function button(press, { slot, icon, lit } = SLEIGH) {
   const b = glass({ slot }); let was = 0; b.show(false);
   b.el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (!was) return; b.pop(.86); press(); });
-  return n => { if (n === was) return; was = n; b.show(!!n); if (!n) return; b.icon(icon[n]); b.on(n === lit); b.arc(n === lit ? 1 : null); b.big(n === lit ? 1.12 : 1); };
+  return n => { if (n === was) return; was = n; b.show(!!n); if (!n) return; b.icon(icon[n]); b.on(n === lit); b.arc(n === lit ? 1 : null, true); b.big(n === lit ? 1.12 : 1); };
 }
