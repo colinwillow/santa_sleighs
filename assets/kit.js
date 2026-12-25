@@ -5,7 +5,7 @@ import { Build } from '../pieces/corner/build.js';
 import { U, materials } from '../pieces/corner/look.js';
 import { say, hum, addSounds, EAR } from './sound.js';
 import { voice } from './voices.js';
-import { picture } from '../pieces/corner/strips.js';
+import { picture, LOOK } from '../pieces/corner/strips.js';
 import { pack } from './pack.js';
 
 export const SETS = ['street', 'yard', 'houses', 'home', 'diner', 'cars', 'monsters', 'weapons', 'finds'];
@@ -31,6 +31,8 @@ async function materialsFor(set, self = 1) {
 
 // making something big while he plays: PAUSE.on = async () => { wait for the next frame when this one has had enough }. null = all at once
 export const PAUSE = { on: null };
+// without PAUSE.on: nothing waits before the first picture, and once he plays every frame gives at most 6 ms to building
+let begun = 0; const rest = () => PAUSE.on ? PAUSE.on() : !LOOK.play || performance.now() - begun < 6 ? null : new Promise(k => requestAnimationFrame(() => { begun = performance.now(); k(); }));
 class Parts {
   constructor() { this.list = new Map(); this.solids = []; this.lights = []; this.spots = {}; this.puts = []; }
   // a part that can move: its own origin (the hinge) at `at`, in the axes of `parent`
@@ -61,11 +63,12 @@ function pour(D, S, m) {
 async function plan(set, id, opt) {
   if (typeof set === 'string') { if (set.includes('/')) [set, id] = set.split('/'); set = await loadSet(set); }
   const item = set.items.find(i => i.id === id); if (!item) throw new Error(`no asset ${set.name}/${id}`);
-  const P = new Parts(), got = item.build(P, { ...item.opt, ...opt }) || {}, root = new T.Group(), parts = {}, acts = { ...got.acts }, kids = {}; root.name = id; addSounds(set.name, set.sounds); for (const k in acts) { const w = item.says?.[k] || (/_far$|_light$/.test(id) ? null : voice(set.name, id, k)); if (w) acts[k] = { ...acts[k], says: w }; }
+  await rest(); const P = new Parts(), got = item.build(P, { ...item.opt, ...opt }) || {}, root = new T.Group(), parts = {}, acts = { ...got.acts }, kids = {}; root.name = id; addSounds(set.name, set.sounds); for (const k in acts) { const w = item.says?.[k] || (/_far$|_light$/.test(id) ? null : voice(set.name, id, k)); if (w) acts[k] = { ...acts[k], says: w }; }
+  await rest();
   for (const p of P.list.values()) { const g = parts[p.name] = new T.Group(); g.name = p.name; g.position.set(...p.at); g.rotation.set(...p.rot, 'YXZ'); g.userData = { mat: p.mat, hp: p.hp }; }
   for (const p of P.list.values()) (p.parent ? parts[p.parent] : root).add(parts[p.name]); for (const k in acts) acts[k].move?.(0, parts, 0); root.updateMatrixWorld(true);
   for (const q of P.puts) {
-    if (PAUSE.on) await PAUSE.on(); const K = await plan(q.what, null, q.opt), h = q.parent ? parts[q.parent] : root; K.root.position.set(...q.at); K.root.rotation.set(...q.rot, 'YXZ'); K.root.scale.setScalar(q.s); h.add(K.root); K.root.updateMatrixWorld(true); const m = K.root.matrixWorld, v = new T.Vector3(), yaw = Math.atan2(m.elements[8], m.elements[0]), at = a => v.set(...a).applyMatrix4(m).toArray();
+    await rest(); const K = await plan(q.what, null, q.opt), h = q.parent ? parts[q.parent] : root; K.root.position.set(...q.at); K.root.rotation.set(...q.rot, 'YXZ'); K.root.scale.setScalar(q.s); h.add(K.root); K.root.updateMatrixWorld(true); const m = K.root.matrixWorld, v = new T.Vector3(), yaw = Math.atan2(m.elements[8], m.elements[0]), at = a => v.set(...a).applyMatrix4(m).toArray();
     for (const n in K.P.spots) { const s = K.P.spots[n]; P.spots[q.name + '.' + n] = { at: at(s.at), rot: [s.rot[0], s.rot[1] + yaw, s.rot[2]] }; } for (const l of K.P.lights) { l.at = at(l.at); l.reach *= q.s; P.lights.push(l); }
     for (const s of K.P.solids) { const round = s.r != null, c = at([round ? s.x : (s.x0 + s.x1) / 2, 0, round ? s.z : (s.z0 + s.z1) / 2]), o = { y0: c[1] + s.y0 * q.s, y1: c[1] + s.y1 * q.s, n: s.n || K.item.id, bump: s.bump && q.name + '.' + s.bump, then: s.then && q.name + '.' + s.then, g: s.g || (s.part && K.parts[s.part]) }; P.solids.push(round ? { ...o, x: c[0], z: c[2], r: s.r * q.s } : { ...o, x: c[0], z: c[2], hx: (s.hx ?? Math.abs(s.x1 - s.x0) / 2) * q.s, hz: (s.hz ?? Math.abs(s.z1 - s.z0) / 2) * q.s, yaw: yaw + (s.yaw || 0) }); }
     if (q.still && !Object.keys(K.kids).length && (!K.set.plates || K.set === set)) { const to = q.parent || P.list.keys().next().value, inv = parts[to].matrixWorld.clone().invert(); for (const p of K.P.list.values()) pour(P.list.get(to).B, p.B, inv.clone().multiply(K.parts[p.name].matrixWorld)); h.remove(K.root); continue; }
@@ -75,12 +78,18 @@ async function plan(set, id, opt) {
 }
 async function mesh(D, all) {
   const M = await materialsFor(D.set, D.item.self); let tris = 0, draws = 0;
-  for (const p of D.P.list.values()) { if (PAUSE.on) await PAUSE.on(); const c = p.B.count(); tris += c.solid + c.free + c.cut + c.hull + c.lines * .5; const ms = p.B.meshes(M).filter(m => m.geometry.attributes.position.count); draws += ms.length; all.push(...ms); if (ms.length) D.parts[p.name].add(...ms); }
+  for (const p of D.P.list.values()) { await rest(); const c = p.B.count(); tris += c.solid + c.free + c.cut + c.hull + c.lines * .5; const ms = p.B.meshes(M).filter(m => m.geometry.attributes.position.count); draws += ms.length; all.push(...ms); if (ms.length) D.parts[p.name].add(...ms); }
   for (const k in D.kids) { const c = await mesh(D.kids[k], all); tris += c.tris; draws += c.draws; } return { tris, draws };
 }
 
 // makes one: { root, parts, acts, act(name, on), step(dt, t), solids, spots, lights, kids, tris, draws, item }.  make('street', 'bench', opt) or make('street/bench', null, opt)
 export async function make(set, id, opt = {}) {
+  const l = ready.get(keyOf(set, id, opt)); return l?.length ? l.shift() : fresh(set, id, opt);
+}
+// ahead('monsters/gnome', null, opt): makes one now, while nobody minds; the next make() of the same thing with the same options gets that one at once
+const ready = new Map(), keyOf = (set, id, o) => typeof set !== 'string' || Object.values(o || {}).some(v => typeof v === 'function') ? null : (id ? set + '/' + id : set) + JSON.stringify(o || {});
+export async function ahead(set, id, opt = {}) { const k = keyOf(set, id, opt), A = await fresh(set, id, opt); ready.has(k) ? ready.get(k).push(A) : ready.set(k, [A]); }
+async function fresh(set, id, opt) {
   const D = await plan(set, id, opt), { item, P, root, parts, acts, kids } = D, all = [], { tris, draws } = await mesh(D, all), st = {}; for (const k in acts) st[k] = { k: 0, to: 0 };
   let one = null;
   // a child sees its own actions under its own names
@@ -97,7 +106,7 @@ export async function make(set, id, opt = {}) {
     hit(n) { const s = st[n]; if (!s || s.k || s.to) return false; A.act(n, 1); s.once = true; return true; },
     step(dt, t) { A.moving = false; for (const k in st) { const s = st[k]; if (s.k !== s.to) { A.moving = true; const d = dt / (acts[k].time || .6); const was = s.k; s.k = s.to > s.k ? Math.min(s.to, s.k + d) : Math.max(s.to, s.k - d); for (const [at, name, vol, rate, back] of acts[k].says || []) if (name[0] === '~') continue; else if (back < 0 ? was > s.k && (at >= 1 ? was >= 1 : at < was && at >= s.k) : s.k > was && (at <= 0 ? was <= 0 : at > was && at <= s.k)) say(root, name, vol, rate); acts[k].move?.(s.k, parts, t); if (s.once && s.k === 1) { s.once = false; s.k = s.to = 0; acts[k].move?.(0, parts, t); } } } for (const k in st) if (st[k].k > 0) for (const [at, name, vol, rate, end = 1] of acts[k].says || []) if (name[0] === '~' && st[k].k >= at && st[k].k <= end) hum(root, name.slice(1), vol, rate); for (const f of steps) f(dt, t); one?.check(); A.lit?.(); A.stops?.(); } };
   // all parts in 1 to 4 draws, moving or not (pack.js). LOOSE.on = every part by itself, to compare
-  D.got.ready?.(A); const mine = all.filter(m => m.parent), other = A.draws - all.length; one = LOOSE.on || opt.loose ? null : pack(root, mine); if (one) { const more = all.filter(m => m.parent && m.layers.mask).length + Math.max(0, other); A.pack = one; Object.defineProperty(A, 'draws', { get: () => one.draws + more }); } return A;
+  await rest(); D.got.ready?.(A); await rest(); const mine = all.filter(m => m.parent), other = A.draws - all.length; one = LOOSE.on || opt.loose ? null : pack(root, mine); if (one) { const more = all.filter(m => m.parent && m.layers.mask).length + Math.max(0, other); A.pack = one; Object.defineProperty(A, 'draws', { get: () => one.draws + more }); } return A;
 }
 
 // its lights take the free places among the six the street can paint; lets go again with the function it returns
@@ -126,9 +135,9 @@ export function place(S, A, x, z, yaw = 0, o = {}) {
 }
 
 // Once a frame, after Santa and the camera have moved, for everything that stands in the street: list = the assets, who = Santa: what santa() gives back (with it he can hold on to things, ride.js), or only his P (pos, vel; still: true = nobody walks there, only the walls are put back); eye = the camera's position.
-// Walls of a room the camera stands behind go away (see.js), the street's own things and the falling snow are gone while he is in a room, and what he runs against answers (bump), what notices him is told where he is (A.meet(pos, eye), assets/diner/near.js). Gives back true while he is in a room.
+// Walls of a room the camera stands behind go away (see.js), the street's own things and the falling snow are gone while he is in a room, and what he runs against answers (bump), what notices him is told where he is (A.meet(pos, eye), assets/diner/near.js), what minds monsters gets the street with S.foes (A.danger(S, P, dt), assets/diner/fight.js). Gives back true while he is in a room.
 export function among(S, list, who, eye, dt) {
-  const P = who.P || who, H = who.P ? who : null; EAR.at = eye; let room = false; for (const A of list) { if (A.see?.(eye, P.pos, list.filter(q => q !== A).map(q => q.root))) room = true; if (P.still) continue; A.wade?.(P, dt); A.meet?.(P.pos, eye); A.bumps?.(P, dt); A.roam?.(P, dt, H); }
+  const P = who.P || who, H = who.P ? who : null; EAR.at = eye; let room = false; for (const A of list) { if (A.see?.(eye, P.pos, list.filter(q => q !== A).map(q => q.root))) room = true; if (P.still) continue; A.wade?.(P, dt); A.meet?.(P.pos, eye); A.bumps?.(P, dt); A.roam?.(P, dt, H); A.danger?.(S, P, dt); }
   const f = S.falling ||= S.scene.children.find(m => m.isPoints && m.renderOrder === 4) || {}; f.visible = !room;
   // the street's own things (all that street() built, up to its snowman; not the road, not the sky) are off the stage meanwhile. Off the stage, not `visible`: the street switches that itself every frame
   const own = S.own ||= S.man ? S.scene.children.slice(0, S.scene.children.indexOf(S.man) + 1).filter(m => m !== S.road && m.material?.side !== T.BackSide && m.renderOrder !== 3 && !m.isPoints) : [];
