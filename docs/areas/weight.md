@@ -16,7 +16,7 @@ The town: part of it is the town worker's (far things follow by distance, docs/a
 The start "Down the chimney" is newer than the table: 3.60 MB, 7.8 s, no value from before.
 
 What makes it light:
-- **Painted sheets come small first** (`plates_s.webp`, 768 x 768), the sharp ones follow one after the other from 1.2 s after he can move (`sheet()`, `sharpen()` in `pieces/corner/strips.js`). They are the same megabytes in the end, only later. Kept on the phone from last time: sharp at once. The shooting tools always get the sharp ones; `?small=1` / `?small=0` forces it.
+- **Painted sheets come small first** (`plates_s.webp`, 768 x 768), the sharp ones follow one after the other from 1.2 s after he can move (`sheet()`, `sharpen()` in `pieces/corner/strips.js`). Each goes over in 16 strips with three quiet frames before every strip, never while a monster is within 25 m, not while the camera turns (it waits at most 3 s for that), and after any picture the game itself needs. They are the same megabytes in the end, only later. Kept on the phone from last time: sharp at once. The shooting tools always get the sharp ones; `?small=1` / `?small=0` forces it.
 - **People come packed** (`.glz` next to the `.glb`); no such file or an old browser: the plain one.
 - **The light files** (`pieces/corner/place/pack.js`) send every corner once. Old files still work.
 - The shelf pictures of the placing tool are only fetched when the shelf is open.

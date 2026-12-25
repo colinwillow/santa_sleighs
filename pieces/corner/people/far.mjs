@@ -1,0 +1,6 @@
+// node far.mjs <somebody.glb> <out.bin> <triangles> [node_modules] [mesh, body or ink]: the light version of somebody, for when he is far away: only a shorter list of triangles over the same points, so skin, paint and moves stay the same. helper.js hangs it on
+import { createRequire } from 'module'; import { writeFileSync } from 'fs'; import { pathToFileURL } from 'url'; import { join } from 'path';
+const [, , inF, outF, want, nm, mesh = 'body'] = process.argv, rq = createRequire(join(nm || process.cwd(), 'x.js')), im = n => import(pathToFileURL(rq.resolve(n)).href);
+const { NodeIO } = await im('@gltf-transform/core'), { ALL_EXTENSIONS } = await im('@gltf-transform/extensions'), { MeshoptSimplifier: MS } = await im('meshoptimizer'); await MS.ready;
+const doc = await new NodeIO().registerExtensions(ALL_EXTENSIONS).read(inF), p = doc.getRoot().listMeshes().find(m => m.getName() === mesh).listPrimitives()[0], a = p.getAttribute('POSITION'), P = new Float32Array(a.getCount() * 3), e = []; for (let i = 0; i < a.getCount(); i++) { a.getElement(i, e); P.set(e, i * 3); }
+const I = Uint32Array.from(p.getIndices().getArray()), [out, err] = MS.simplify(I, P, 3, want * 3, .05, []); writeFileSync(outF, Buffer.from(Uint16Array.from(out).buffer)); console.log('triangles', I.length / 3, '->', out.length / 3, 'error', err.toFixed(4), 'points', a.getCount());
