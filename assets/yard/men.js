@@ -1,24 +1,30 @@
 // THE TWO MEN IN THEIR YARDS. Body, clips, turning and walking come from pieces/corner/people (person.js); this file only knows what each of them does in the feud: where he may walk, what makes him furious or frightened.
 // Each is an item of a layout: `yard/grump_man` on the spot of `yard/grump_house`, `yard/meek_man` on the spot of `yard/meek_house`, same turn. All places below are in the axes of that house. In the inventory, where nobody lives, only what belongs to him stands there.
 import * as T from 'three';
-import { limb, lathe, egg, soft, santa, INK } from './util.js';
+import { yawOf, limb, lathe, egg, soft, santa, INK } from './util.js';
 import { BALLS, THUD } from './balls.js';
+import { U } from '../../pieces/corner/look.js';
 import { RAGE, FEAR, RING, WORD, OUT, root, hears, shoutAt } from './feud.js';
 const FL = .36, W = new T.Vector3(), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), some = (a, last) => { const b = a.filter(n => n !== last); return b[Math.floor(Math.random() * b.length)]; };
 // the porch is a deck with one step; everything else is snow
 const floor = (x, z, w) => Math.abs(x) > w || z > 2.2 ? 0 : z > 1.78 ? FL / 2 : FL;
+const HOMES = {};
 // one person living at the place of an item: comes when the item first stands in a street, goes when it is taken away
 function lives(who, o) {
-  const M = { p: null, g: null, S: null, rate: { ...o.rate }, here: false, y: 0 }; let asked = false;
+  const M = { p: null, g: null, S: null, at: 0, rate: { ...o.rate }, here: false, y: 0 }; let asked = false;
   const show = v => { if (!M.p || M.here === v) return; M.here = v; M.p.B.root.visible = v; const L = M.S.solids, i = L.indexOf(M.p.solid); if (v && i < 0) L.push(M.p.solid); if (!v && i >= 0) L.splice(i, 1); };
   Object.assign(M, { show, x: o.at[0], z: o.at[1],
     ready(parts) {
-      const S = globalThis.CORNER?.S, g = M.g = root(parts); if (!S || !g.parent) return false;
-      if (!asked) { asked = true; M.S = S; g.addEventListener('removed', () => show(false)); W.set(o.at[0], FL, o.at[1]); g.localToWorld(W);
-        import('../../pieces/corner/people/person.js').then(m => m.person(S, who, { at: W.toArray(), yaw: g.rotation.y, loops: o.loops, pace: o.pace, rate: M.rate, fast: o.fast })).then(p => { p.B.root.traverse(q => { if (q.isMesh) q.userData.noShadow = 1; }); M.p = p; M.here = true; M.y = FL; if (!M.g.parent) show(false); }).catch(e => console.warn(who, e)); }
+      const S = globalThis.CORNER?.S, g = M.g = root(parts); if (!S || !g.parent) return false; M.at = U.uT.value;
+      if (!asked) { asked = true; M.S = S; g.addEventListener('removed', () => show(false)); }
+      if (M.p) return true;
+      // there is one of him in the whole town. His yard may be cleared away and built anew as often as Santa comes and goes: the same man moves in again. Where he is at home elsewhere, this house stays quiet
+      const h = HOMES[who] ||= { p: null, own: null, rate: M.rate }; if (h.own && h.own !== M && h.own.g?.parent && Math.abs(U.uT.value - h.own.at) < .5) return false; h.own = M; W.set(M.x, FL, M.z); g.localToWorld(W); const at = W.toArray();
+      if (h.p) { Object.assign(h.rate, o.rate); M.rate = h.rate; M.p = h.p; M.p.pos.fromArray(at); M.p.yaw = yawOf(g); M.p.go(o.loops[0]); M.y = FL; M.here = M.p.B.root.visible; show(true); return true; }
+      if (!h.asked) { h.asked = true; import('../../pieces/corner/people/person.js').then(m => m.person(S, who, { at, yaw: yawOf(g), loops: o.loops, pace: o.pace, rate: h.rate, fast: o.fast })).then(q => { q.B.root.traverse(k => { if (k.isMesh) k.userData.noShadow = 1; }); /* nobody sees him before his house asks for him: it may be gone again by now */ q.B.root.visible = false; const i = S.solids.indexOf(q.solid); if (i >= 0) S.solids.splice(i, 1); h.p = q; /* his yard is asleep or away: the street's clock runs on and nobody has moved him */ setInterval(() => { const n = h.own; if (n?.p && (!n.g.parent || Math.abs(U.uT.value - n.at) > .5)) n.show(false); }, 400); }).catch(e => console.warn(who, e)); }
       return !!M.p; },
     // from the house's axes to the street's
-    yaw: a => a + M.g.rotation.y, to(x, z) { return M.yaw(Math.atan2(x - M.x, z - M.z)); },
+    yaw: a => a + yawOf(M.g), to(x, z) { return M.yaw(Math.atan2(x - M.x, z - M.z)); },
     // Santa in the way: d = how far, ahead = he stands where the way goes
     santa(m, x, z) { if (!m || Math.abs(m.y - M.y) > .28) return null; const dx = m.x - M.x, dz = m.z - M.z, d = Math.hypot(dx, dz) || 1e-4, l = Math.hypot(x - M.x, z - M.z) || 1e-4; return { d, dx: dx / d, dz: dz / d, ahead: d < .86 && (dx * (x - M.x) + dz * (z - M.z)) / d / l > .35 && l > .1 }; },
     // backwards, as far as there is room: the walking clip runs the other way round
@@ -45,7 +51,7 @@ export function hisMan(P, o = {}) {
     const go = mode === 'watch' ? (q.now === 'walk' ? POST[here] : null) : path[0], near = M.santa(m, ...(go || [M.x, M.z])), H = globalThis.CORNER?.H?.P;
     if (!poke && near && tired <= 0 && (near.d < .8 || (q.now === 'walk' && near.ahead))) poke = { t: 0, was: q.now, room: true, out: false };
     if (poke) { poke.t += dt; const turned = q.face(at, dt, 8) < .4; if (!poke.out) { if (near && near.d < .92 && poke.t < .75 && poke.room) poke.room = M.back(near, dt); else { if (q.now === 'walk') q.go(last = 'hips'); if (turned && poke.t > .3) { poke.out = true; poke.t = 0; if (q.now === 'point') q.go('hips'); q.go(last = 'point'); once('cough'); } } }
-      else { if (near && H && poke.t > .3 && poke.t < .85 && near.d < 1.65) { const c = Math.sin(M.g.rotation.y), e = Math.cos(M.g.rotation.y), x = near.dx * e + near.dz * c, z = -near.dx * c + near.dz * e, v = near.d < .84 ? 1.7 : 3.1, is = H.vel.x * x + H.vel.z * z; if (is < v) { H.vel.x += x * (v - is); H.vel.z += z * (v - is); } } if (poke.t > 1.5) { tired = .4; if (poke.was === 'walk' && path.length || go) q.go('walk'); else if (mode === 'watch') { wait = 1.5; } poke = null; } } }
+      else { if (near && H && poke.t > .3 && poke.t < .85 && near.d < 1.65) { const c = Math.sin(yawOf(M.g)), e = Math.cos(yawOf(M.g)), x = near.dx * e + near.dz * c, z = -near.dx * c + near.dz * e, v = near.d < .84 ? 1.7 : 3.1, is = H.vel.x * x + H.vel.z * z; if (is < v) { H.vel.x += x * (v - is); H.vel.z += z * (v - is); } } if (poke.t > 1.5) { tired = .4; if (poke.was === 'walk' && path.length || go) q.go('walk'); else if (mode === 'watch') { wait = 1.5; } poke = null; } } }
     else if (mode === 'yell') { if (left < 0 && q.done) { mode = 'watch'; calm(); wait = 1.5; } else angry(['fist', 'point', 'wave']); }
     else if (mode === 'down') { if (M.path(path, dt)) { mode = 'there'; left = Math.max(left, 7); say(['point', 'fist']); once('cough'); } }
     else if (mode === 'there') { if (q.done && (d > 6 || left < 0)) { mode = 'back'; path = UP.map(x => x); q.go('walk'); } else angry(['point', 'fist', 'point', 'wave']); }
