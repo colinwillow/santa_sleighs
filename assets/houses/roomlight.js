@@ -17,10 +17,10 @@ function inside(m) {
 // things that are seen and hidden together are poured together (pack.js, userData.cell): of(name of the top group) => which lot
 export const apart = (A, of) => { for (const g of A.root.children) { const c = of(g.name); if (c != null) g.userData.cell = c; } };
 // cuts triangles in two until no edge is longer than `max`
-function fine(g, max, inside) {
+export function fine(g, max, inside, thin = .16) {
   const names = Object.keys(g.attributes), at = names.map(n => g.attributes[n]), out = at.map(() => []), P = g.attributes.position, V = [];
   const vert = i => at.map(a => Array.from(a.array.subarray(i * a.itemSize, (i + 1) * a.itemSize))), mid = (a, b) => a.map((x, k) => x.map((v, i) => names[k] === 'aK' ? v : (v + b[k][i]) / 2)), pi = names.indexOf('position');
-  const cut = (a, b, c, n) => { const d = (p, q) => Math.hypot(p[pi][0] - q[pi][0], p[pi][1] - q[pi][1], p[pi][2] - q[pi][2]), e = [d(a, b), d(b, c), d(c, a)], m = Math.max(...e); if (m <= max || n > 9 || Math.min(...e) < .16) { for (const v of [a, b, c]) v.forEach((x, k) => out[k].push(...x)); return; } const k = e.indexOf(m), [p, q, r] = [[a, b, c], [b, c, a], [c, a, b]][k], h = mid(p, q); cut(p, h, r, n + 1); cut(h, q, r, n + 1); };
+  const cut = (a, b, c, n) => { const d = (p, q) => Math.hypot(p[pi][0] - q[pi][0], p[pi][1] - q[pi][1], p[pi][2] - q[pi][2]), e = [d(a, b), d(b, c), d(c, a)], m = Math.max(...e); if (m <= max || n > 9 || Math.min(...e) < thin) { for (const v of [a, b, c]) v.forEach((x, k) => out[k].push(...x)); return; } const k = e.indexOf(m), [p, q, r] = [[a, b, c], [b, c, a], [c, a, b]][k], h = mid(p, q); cut(p, h, r, n + 1); cut(h, q, r, n + 1); };
   for (let i = 0; i < P.count; i += 3) { const v = [vert(i), vert(i + 1), vert(i + 2)]; if (inside(v.map(x => x[pi]))) cut(...v, 0); else for (const x of v) x.forEach((y, k) => out[k].push(...y)); }
   names.forEach((n, k) => { const a = at[k]; g.setAttribute(n, new T.BufferAttribute(new a.array.constructor(out[k]), a.itemSize, a.normalized)); }); return (out[pi].length - P.array.length) / 9;
 }

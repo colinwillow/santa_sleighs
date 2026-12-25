@@ -21,3 +21,10 @@ Sheet: `images/feedback/push/place/sheet_4.jpg`. `street.html?town=1` = the firs
 The ground (`empty.js`), kerbs, snow and wheel tracks run through from square to square; the horizon (`horizon.js`) goes round the whole town.
 
 Example: `street.html?place=1&empty=1&layout=corner_house` (two houses, a yard, two cars, street things). Sheet: `images/feedback/push/place/sheet_1.jpg`. Not tried on a phone.
+
+## What roads get by themselves (Dec 25, `place/dress.js`)
+As soon as a layout has more than one square, its roads dress themselves: lit houses where nothing big stands yet, up to two parked cars a square, telephone poles with six wires from square to square, and lumpy snow banks at both kerbs (open in front of gates and the diner's drive). An open end of a road is closed by a house that looks down it. The same town always gets the same things; something put down by hand takes the place of what stood there by itself after the next change.
+- Their light versions are baked into `light/dress.bin`; after changing one of the houses, cars or the pole: `node pieces/corner/place/thumbs.mjs light houses` (or `cars`, `street`).
+- The budget counts what one look can hold (twelve directions), not the whole town. Small things are left out from about 13 times their size on, houses from 88 m.
+- Shots stop at houses that are only pictures: one box each (`S.afar`, used in `assets/weapons/shots.js`).
+- Measured in the test browser at 22 spots in 8 directions: at most 166,633 triangles and 140 draws.
