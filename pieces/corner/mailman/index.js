@@ -1,5 +1,6 @@
 // The mailman: a sad, lanky man on his round. He walks a stretch of the road, stands, looks about him, and walks back. When Santa comes to him he holds out a letter; when Santa charges at him he flinches.
 // ?mail=0 without him, ?mail=idle, idle2, walk, look, startle, give or sit holds one of his clips. Same drawn look as Santa (santa/body.js), clips made with santa/clips.py.
+import { use } from '../../../assets/use.js';
 import * as T from 'three';
 import { U, COMMON, LAMP } from '../look.js';
 import { body } from '../santa/body.js';
@@ -11,8 +12,8 @@ const WAY = [[1.35, -6.2], [1.15, -13.6]], PACE = .716, NEAR = 1.9, TURN = 2.2, 
 const GIVE = { reach: 1.75, wait: 1.8, letter: [.9, 3.3] }, STARTLE = { from: .75, to: 3.4, speed: 4.5, near: 2.6, rest: 7 };
 // his head hangs so low in these clips that his cap hides his face: lifted by so many radians, neck and head together, once when he is made
 const LIFT = { idle: .36, idle2: .44, walk: .68, sit: .12 };
-// Santa takes the letter when it is tapped (or key E). spot: where he steps to, from the mailman (x = his left, z = in front). grip: the letter in Santa's right hand. gone: second of `take` in which it is in his pocket
-const TAKE = { spot: [-.26, .90], reach: 2.7, tap: .42, walk: .42, grip: [.0, .235, -.045], ease: .22, gone: 3.5, nod: [.9, 1.3], leave: 6 };
+// Santa takes the letter with the hand button. spot: where he steps to, from the mailman (x = his left, z = in front). grip: the letter in Santa's right hand. gone: second of `take` in which it is in his pocket
+const TAKE = { spot: [-.26, .90], reach: 2.7, walk: .42, grip: [.0, .235, -.045], ease: .22, gone: 3.5, nod: [.9, 1.3], leave: 6 };
 // the concrete block by the snowman is just high enough to sit on
 const SEAT = { x: -3.62, z: -8.6, y: .27, yaw: Math.PI / 2 };
 const damp = (a, b, k, dt) => b + (a - b) * Math.exp(-k * dt), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -32,14 +33,13 @@ export async function mailman(S, H, only) {
   const hand = B.bones.mixamorig_RightHand, letter = new T.Mesh(new T.BoxGeometry(.15, .22, .008), new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: U, vertexShader: 'out vec2 q; out float s; void main(){ q=uv; s=normal.z; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
     fragmentShader: COMMON + 'in vec2 q; in float s; out vec4 o; void main(){ vec2 a=abs(q-.5); vec3 c=vec3(.83,.765,.625); if(s<-.5){ vec2 e=vec2(q.y,q.x); float l=1.; for(int i=0;i<3;i++){ float v=.50-float(i)*.13, w=.030*sin(e.x*58.+float(i)*2.)*sin(e.x*23.+float(i)); if(e.x>.26+float(i)*.05&&e.x<.74-float(i)*.03) l=min(l,abs(e.y-v-w)); } c=mix(c,vec3(.10,.11,.16),step(l,.020)); vec2 p=abs(e-vec2(.86,.76)); c=mix(c,vec3(.60,.178,.135),step(p.x,.075)*step(p.y,.145)); c=mix(c,vec3(.86,.80,.66),step(p.x,.045)*step(p.y,.095)); c=mix(c,vec3(.24,.36,.33),step(length((e-vec2(.86,.75))*vec2(1.45,1.)),.06)); c=mix(c,vec3(.25,.28,.26),step(abs(length((e-vec2(.72,.78))*vec2(1.45,1.))-.12),.008)); } else c=mix(c,vec3(.62,.60,.50),step(abs(a.x*.9-(q.y-.45)),.03)*step(.45,q.y)); if(s>-.5) c=mix(c,vec3(.60,.178,.135),step(length((q-vec2(.5,.47))*vec2(.7,1.)),.09)); c=mix(c,vec3(.082,.094,.06),step(.455,max(a.x,a.y*1.02))); o=vec4(paper(c),1.); }' }));
   letter.position.set(-.02, .13, .05); letter.visible = false; hand.add(letter);
-  // the letter changes hands: tapped -> Santa steps to the spot -> takes it, reads the front, turns it, pockets it. A push of the stick stops it as long as it is not his yet
-  const P = H.P, L0 = letter.position.clone(), LQ = new T.Quaternion(), G0 = new T.Vector3(...(H.B.W.letter || TAKE.grip)), tv = new T.Vector3(), tr = new T.Raycaster(), take = await taking, paper = crackle(H.B, take), ask = H.M.ask, sHand = H.B.bones.mixamorig_RightHand; let tk = null, skip = false, press = null, nod = 9, leave = 0, got = false;
+  // the letter changes hands: button -> Santa steps to the spot -> takes it, reads the front, turns it, pockets it. A push of the stick stops it as long as it is not his yet
+  const P = H.P, L0 = letter.position.clone(), LQ = new T.Quaternion(), G0 = new T.Vector3(...(H.B.W.letter || TAKE.grip)), tv = new T.Vector3(), take = await taking, paper = crackle(H.B, take), ask = H.M.ask, sHand = H.B.bones.mixamorig_RightHand; let tk = null, nod = 9, leave = 0, got = false;
   const spot = () => { const c = Math.cos(yaw), s = Math.sin(yaw), [x, z] = TAKE.spot; return tv.set(p.x + c * x + s * z, 0, p.z - s * x + c * z); }, held_out = () => now === 'give' && !tk && !got && letter.visible && A.give.time >= GIVE.letter[0] + .3 && Math.hypot(P.pos.x - p.x, P.pos.z - p.z) < TAKE.reach && P.grounded;
   const back = () => { hand.add(letter); letter.position.copy(L0); letter.quaternion.copy(LQ); letter.visible = false; }, start = () => { if (!held_out()) return false; tk = { s: 'step', t: 0 }; return true; };
-  addEventListener('pointerdown', e => { press = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp }; }, true);
-  addEventListener('pointerup', e => { if (!press || press.id !== e.pointerId || e.timeStamp - press.t > 260 || Math.hypot(e.clientX - press.x, e.clientY - press.y) > 14 || !held_out()) return; tr.setFromCamera(new T.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), H.cam); if (tr.ray.distanceToPoint(letter.getWorldPosition(tv)) < TAKE.tap && start()) skip = true; }, true);
-  addEventListener('keydown', e => { if (e.code === 'KeyE' && !e.repeat) start(); });
-  H.M.ask = (I, y) => { if (skip) { I.jump = skip = false; } if (!tk || tk.s === 'his') return ask(I, y); if (Math.hypot(I.x, I.y) > .35 || I.jump || I.roll || I.slide) { take.stop(); tk = null; return ask(I, y); } const w = { x: 0, y: 0, jump: false, roll: null, slide: false }; if (tk.s === 'step') { const q = spot(), dx = q.x - P.pos.x, dz = q.z - P.pos.z, d = Math.hypot(dx, dz), v = Math.min(TAKE.walk, Math.max(.12, d * 1.1)); if (d > .05) { w.x = dx / d * v; w.y = dz / d * v; } } ask(w, 0); };
+  // the hand button (assets/use.js)
+  use({ at: () => tv.set(p.x, P.pos.y, p.z), r: 1.9, back: true, icon: 'read', edge: () => letter, when: held_out, go: start });
+  H.M.ask = (I, y) => { if (!tk || tk.s === 'his') return ask(I, y); if (Math.hypot(I.x, I.y) > .35 || I.jump || I.roll || I.slide) { take.stop(); tk = null; return ask(I, y); } const w = { x: 0, y: 0, jump: false, roll: null, slide: false }; if (tk.s === 'step') { const q = spot(), dx = q.x - P.pos.x, dz = q.z - P.pos.z, d = Math.hypot(dx, dz), v = Math.min(TAKE.walk, Math.max(.12, d * 1.1)); if (d > .05) { w.x = dx / d * v; w.y = dz / d * v; } } ask(w, 0); };
   function hand_over(dt) { const hit = take.run(dt); paper(); if (!tk) return; tk.t += dt; if (tk.s === 'step') { const q = spot(), d = Math.hypot(q.x - P.pos.x, q.z - P.pos.z); held = 0; if (d < .07 || (tk.t > 1.6 && d < .2)) { tk = { s: 'reach', t: 0 }; take.go(); } else if (tk.t > 3) tk = null; }
     else if (tk.s === 'reach') { held = Math.min(held, GIVE.wait - .1); P.yaw += wrap(yaw + Math.PI - P.yaw) * (1 - Math.exp(-9 * dt)); if (hit) { tk = { s: 'his', t: 0 }; got = true; sHand.attach(letter); letter.visible = true; tk.p = letter.position.clone(); tk.q = letter.quaternion.clone(); held = GIVE.wait; nod = -TAKE.nod[0]; leave = TAKE.leave; } }
     else { const e = Math.min(1, tk.t / TAKE.ease), u = e * e * (3 - 2 * e); letter.position.lerpVectors(tk.p, G0, u); letter.quaternion.slerpQuaternions(tk.q, LQ, u); if (P.over && P.over !== 'land') take.stop(); if (!take.on || take.t > TAKE.gone) { back(); tk = null; } } }
