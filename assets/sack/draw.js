@@ -54,7 +54,7 @@ export function drawn(C, scene, things) {
     if (name === 'ribbon') strip([...all, [e.at + e.n - 2, 1.35]], .024, 0xb5362b);
     if (name === 'cane') { const p = []; for (let i = 0; i < 4; i++) p.push([e.at, i / 3 * 1.0]); for (let i = 1; i < 8; i++) { const t = i / 7 * 3.5; p.push([e.at, 1.0 + Math.sin(t) * .055 / e.d, .055 - Math.cos(t) * .055]); } tube(p, .019, i => i % 2 ? 0xc23a2c : 0xefe6cf, 5, 1); } }
   const n = ta.length, P0 = new Float32Array(tp), N0 = new Float32Array(tn), g2 = new T.BufferGeometry(), a2 = new Float32Array(n * 3), b2 = new Float32Array(n * 3); g2.setAttribute('position', new T.BufferAttribute(a2, 3).setUsage(T.DynamicDrawUsage)); g2.setAttribute('normal', new T.BufferAttribute(b2, 3).setUsage(T.DynamicDrawUsage)); g2.setAttribute('color', new T.BufferAttribute(new Float32Array(tc), 4)); g2.setIndex(ti); put(g2, mat(TV, TF, { side: T.DoubleSide })); put(g2, mat(HV, HF, { side: T.BackSide }, .008));
-  const frames = new Float64Array(C.points * 9), used = [...new Set(ta)]; scene.add(root);
+  const frames = new Float64Array(C.points * 9), used = [...new Set(ta)]; root.userData.sharp = 1; scene.add(root);
   const p = C.p, near = [];
   return { root, geometry: g, things: g2, uni, triangles: () => (idx.length + ti.length) / 3 * 2,
     step(caps) { uni.uFull.value += (Math.min(1, C.fill * 1.15) - uni.uFull.value) * .2; const full = uni.uFull.value;
