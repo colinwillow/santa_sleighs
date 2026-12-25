@@ -105,7 +105,7 @@ export async function arm(S, r, cam, H, q) {
   const shotOf = async k => { const g = await take(k); if (g !== G && g !== old) { g.on(false); g.step(9, t); } return pics[k] ||= portrait(r, S.scene, g); };
   async function next(to) { if (star || doing || LN.busy || BG.busy) return; const k = to || has()[(has().indexOf(id) + 1) % has().length]; if (k === id || !pics[k] || !own.has(k)) return; if (spinning) G.fire(0); spinning = false; if (old) { old.on(false); old.step(9, t); } old = G; old.on(false); id = k; GU = GUNS[k]; G = got[k]; G.on(true); wait = .25; spun = 0; reloaded = true; face.show(pics[k]); snd.go('snap', .4); hands(); }
   B.shadow(r); G.A.step(.02, 0); face.show(await shotOf(id)); if (id === 'star') await starTwin(); hands();
-  function hands() { if (id === 'star') G.thrown = throwStar; if (id === 'milk') G.thrown = m => { hand.setFromMatrixPosition(m); look(0); shoot(hand); }; }
+  function hands() { if (id === 'star') G.thrown = throwStar; if (id === 'milk') G.thrown = m => { H.life?.bottle(); hand.setFromMatrixPosition(m); look(0); shoot(hand); }; }
   // the others come in quietly, one after the other
   const later = (async () => { for (const k of ids) { if (got[k] && pics[k]) continue; if (!window.LOCK) await new Promise(f => setTimeout(f, 500)); await shotOf(k); } await starTwin(); })();
   const LN = await lines(S, H, F, snd), BG = bag(S, H, F, snd), aimer = sight(S.scene), CK = cork(S, H, F, snd, LN), LT = q.has('night') || q.has('loot') ? await loot(S, H, { ready, wear, own }, F, snd) : null; if (q.has('loot')) { S.drop('gift', { x: P.pos.x + .9, z: P.pos.z - 2.6 }); S.drop('cookie', { x: P.pos.x - .7, z: P.pos.z - 2 }); }

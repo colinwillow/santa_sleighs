@@ -15,7 +15,7 @@ export const WHO = { santa: { file: './santa2.glb', map: './santa2.webp', hat: [
   oldman: { file: '../people/oldman.glb', map: '../people/oldman.webp', hat: [], ink: .015 },
   old: { file: './santa.glb', arms: './santa_arms.glb', map: './santa.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .016, beard: [.54, .22], sit: 'old/' } };
 // ?santa=2, 3 or old
-const ASK = { 2: 'santa', 3: 'three', old: 'old' }[typeof location !== 'undefined' && new URLSearchParams(location.search).getAll('santa').find(k => /^(2|3|old)$/.test(k))] || 'santa';
+const ASK = { 2: 'santa', 3: 'three', old: 'old' }[typeof location !== 'undefined' && new URLSearchParams(location.search).getAll('santa').find(k => /^(2|3|old)$/.test(k))] || 'three';
 const SK = `uniform vec3 uBeard;
 #include <skinning_pars_vertex>\n`, POS = `vec3 transformed=position, objectNormal=normal;
 #include <skinbase_vertex>

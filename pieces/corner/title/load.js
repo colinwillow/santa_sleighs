@@ -5,7 +5,7 @@ import { loops } from './letters.js';
 export const FILES = {
   vendor: { 'three.core.min.js': 372, 'three.module.min.js': 331, 'GLTFLoader.js': 113, 'BufferGeometryUtils.js': 35 },
   'pieces/corner': { 'look.js': 12, 'street.js': 3, 'build.js': 13, 'snow.js': 4, 'solids.js': 3, 'porch.js': 15, 'walls.js': 8, 'life.js': 3, 'things.js': 35, 'art/tiles.webp': 149, 'art/plates.webp': 425, 'art/noise.png': 732 },
-  'pieces/corner/santa': { 'index.js': 1, 'moves.js': 14, 'thumbs.js': 5, 'body.js': 8, 'hat.js': 4, 'camera.js': 9, 'tracks.js': 7, 'legs.js': 6, 'drunk.js': 7, 'santa2.webp': 361, 'santa2.glb': 1390 },
+  'pieces/corner/santa': { 'index.js': 1, 'moves.js': 14, 'thumbs.js': 5, 'body.js': 8, 'hat.js': 4, 'camera.js': 9, 'tracks.js': 7, 'legs.js': 6, 'drunk.js': 7, 'life.js': 5, 'santa3.webp': 441, 'santa3_lit.webp': 106, 'santa3.glb': 1558 },
   'pieces/corner/title': { 'index.js': 6, 'sign.js': 15, 'neon.js': 8, 'gag.js': 2, 'company.js': 5, 'blocks.js': 3, 'start.js': 5, 'art/sign.webp': 137 },
 };
 const BYTES = .80, INK = '#14120d', SKY = ['#23443d', '#2c5249'], C = { red: '#3b1412', yel: '#4c4715', side: '#2f2516', rim: '#5a4a26', snow: '#cfc6aa', shade: '#78a9a2', off: '#6c736f', offHi: '#a5a9a4', iron: '#5c3a28' }, LIT = [{ glow: '#ff2d18', tube: '#ff4c30', core: '#ffc2a6' }, { glow: '#ffb01c', tube: '#ffcb3c', core: '#fff3bd' }];
