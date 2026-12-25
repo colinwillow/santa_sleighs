@@ -43,7 +43,7 @@ export function pose(p, Tm, S) {
   // ---- the clock
   const k = S.clock; for (const n of ['door1', 'door2']) set(p, n, g => { g.rotation.y = -1.95 * k[n]; }); set(p, 'door1_pop', g => { g.position.z = .02 + .22 * k.pop1; g.visible = k.pop1 > .02; }); set(p, 'door2_pop', g => { g.position.z = .02 + .16 * k.pop2; g.visible = k.pop2 > .02; g.scale.setScalar(1 + .12 * k.blow); });
   set(p, 'door3', g => { g.rotation.y = 1.9 * k.door3; }); const x = .10 + k.punch; set(p, 'punch', g => { g.visible = k.door3 > .05; g.position.set(x, 1.02 + (k.rise || 0) * e01(k.punch / .4), (k.side || 0) * e01(k.punch / .4)); }); set(p, 'spring', g => { g.visible = k.door3 > .05; g.scale.x = Math.max(.02, x - .15); g.rotation.set(0, -Math.atan2((k.side || 0) * e01(k.punch / .4), x), Math.atan2((k.rise || 0) * e01(k.punch / .4), x)); });
-  const h = S.time; set(p, 'hand_m', g => { g.rotation.z = -h * Math.PI * 2; }); set(p, 'hand_h', g => { g.rotation.z = -h * Math.PI / 6 - 4.9; }); set(p, 'pendulum', g => { g.rotation.z = .11 * Math.sin(S.t * Math.PI); });
+  const h = S.time; set(p, 'hand_m', g => { g.rotation.z = -h * Math.PI * 2; }); set(p, 'hand_h', g => { g.rotation.z = -h * Math.PI / 6; }); set(p, 'pendulum', g => { g.rotation.z = .11 * Math.sin(S.t * Math.PI); });
   // ---- the gate: every board goes up and then in under the roof
   const [, , H] = R.gate, sh = H / 7; for (let i = 0; i < 7; i++) set(p, 'board' + i, g => { const s = i * sh + H * S.gate, r = .22, v = H - .1; if (s < v) { g.position.set(0, s, 0); g.rotation.x = 0; } else { const q = Math.min(HP, (s - v) / r); g.position.set(0, v + Math.sin(q) * r, (1 - Math.cos(q)) * r + Math.max(0, s - v - HP * r)); g.rotation.x = q; } });
 }
