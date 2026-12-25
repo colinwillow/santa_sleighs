@@ -4,7 +4,7 @@ import * as T from 'three';
 import { fx, floor } from './fx.js';
 import { strike } from '../hit.js';
 // near, wide: metres in which it throws everybody with full power, and in which it still knocks them about. push: what it does to loose things (assets/react.js). rockets: how many go up, high: how far, metres. confetti, streamers: pieces of paper
-export const BANG = { near: 3.6, power: 4, wide: 6, rest: 1.5, push: 8, rockets: 5, high: [4.6, 8.4], confetti: 170, streamers: 20, scorch: 2.3, stays: 60 };
+export const BANG = { near: 3.6, power: 4, wide: 6, rest: 1.5, push: 8, rockets: 5, high: [4, 7.4], confetti: 170, streamers: 20, scorch: 2.3, stays: 60 };
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rnd = (a = 0, b = 1) => a + Math.random() * (b - a), pick = l => l[Math.random() * l.length | 0], TAU = Math.PI * 2;
 const RED = [.80, .17, .11], GOLD = [1.02, .68, .20], GREEN = [.30, .60, .26], CREAM = [1, .93, .74], TEAL = [.30, .72, .66], PINK = [.95, .42, .36], SNOW = [.93, .92, .82], SOOT = [.50, .44, .35], ALL = [RED, GOLD, GREEN, CREAM, TEAL, RED, GOLD];
 export function bang(S, F, snd, X = fx(S)) {
