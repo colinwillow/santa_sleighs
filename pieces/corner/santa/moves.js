@@ -47,8 +47,8 @@ export function mover(B, S) {
     if (P.slideT > 0 && P.grounded && wish.lengthSq() > .16 && SLIDE.v * Math.max(.15, P.slideT / SLIDE.dur) <= RUN * 1.02) { const sp = Math.max(RUN * Math.min(1, wish.length()), Math.hypot(v.x, v.z)); P.slideT = 0; q.copy(wish).normalize().lerp(sd, .5).normalize(); v.x = q.x * sp; v.z = q.z * sp; P.pushT = MV.pushT; }
     if (P.rollT > 0) { P.rollT -= dt; const k = DODGE.v * Math.max(DODGE.floor, P.rollT / ROLLT); v.x = damp(v.x, rd.x * k, 30, dt); v.z = damp(v.z, rd.z * k, 30, dt); }
     else if (P.slideT > 0) { const k = SLIDE.v * Math.max(.15, P.slideT / SLIDE.dur); v.x = damp(v.x, sd.x * k, 20, dt); v.z = damp(v.z, sd.z * k, 20, dt); }
-    // a blow of his own (fight.js) takes him along: P.blow = { yaw, v }
-    else if (P.blow) { const k = P.blow.v; v.x = damp(v.x, Math.sin(P.blow.yaw) * k, 26, dt); v.z = damp(v.z, Math.cos(P.blow.yaw) * k, 26, dt); }
+    // a blow of his own (fight.js) takes him along: P.blow = { yaw, v }, or { yaw, v, x, z } = pushed that way while he looks along yaw
+    else if (P.blow) { const k = P.blow.v; v.x = damp(v.x, (P.blow.x ?? Math.sin(P.blow.yaw)) * k, 26, dt); v.z = damp(v.z, (P.blow.z ?? Math.cos(P.blow.yaw)) * k, 26, dt); }
     else { P.pushT = mv ? P.pushT + dt : 0; const air = !P.grounded; if (air && !mv) { const f = Math.exp(-MV.airDrag * dt); v.x *= f; v.z *= f; } else { const a = air ? MV.airAcc : mv ? MV.acc * (MV.push0 + (1 - MV.push0) * clamp(P.pushT / MV.pushT, 0, 1)) : MV.drag, dx = tx - v.x, dz = tz - v.z, l = Math.hypot(dx, dz), st = a * dt; if (l <= st) { v.x = tx; v.z = tz; } else { v.x += dx / l * st; v.z += dz / l * st; } }
       if (!air && mv) { const l = Math.hypot(tx, tz), ux = tx / l, uz = tz / l, al = v.x * ux + v.z * uz, f = Math.exp(-MV.grip * dt), sx = v.x - ux * al, sz = v.z - uz * al; v.x = ux * al + sx * f; v.z = uz * al + sz * f; } }
     const was = P.grounded, vy0 = v.y; if (!was) { const h = clamp(Math.abs(v.y) / HANG.v, 0, 1); v.y -= GRAV * dt * (v.y < 0 ? MV.fallK : 1) * (1 - (1 - HANG.k) * (1 - h * h * (3 - 2 * h))); P.air += dt; } else v.y = 0;
