@@ -64,6 +64,7 @@ export default {
     { id: 'take_flap', name: 'Dog\'s flap, and whose it is', tags: ['door', 'opens', 'dog'], size: [.55, .6, .7], build: K.flap },
     { id: 'take_slot', name: 'Letterbox for thin ones', tags: ['door', 'opens'], size: [.4, .16, .05], build: K.slot },
     { id: 'take_wires', name: 'Wires up to the chimney', tags: ['light', 'roof'], size: [4, 3, 2], build: K.wires },
+    { id: 'take_loose', name: 'Wires up to the chimney', tags: ['light', 'roof'], size: [4, 3, 2], build: K.loose },
     { id: 'ws_bench', name: 'Repair bench', tags: ['toyshop', 'furniture', 'somebody on it'], size: [2.2, 1.4, .8], build: I.bench },
     { id: 'ws_drawers', name: 'Forty-two drawers', tags: ['toyshop', 'furniture', 'search', 'opens by itself'], size: [1.7, 2.2, .5], build: I.drawers },
     { id: 'ws_parts', name: 'Shelf of eyes, arms and springs', tags: ['toyshop', 'wall', 'looks'], size: [1.9, 1.2, .3], build: I.parts },
