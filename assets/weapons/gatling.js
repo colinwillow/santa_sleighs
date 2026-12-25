@@ -2,7 +2,7 @@
 // Carried at the right hip: his belly is on the +x side, so motor, belt and lamp all hang on -x.
 // Sounds needed: sewing machine running (loop, speed follows the spin), lid and head locking, tin box in / out, heavy clack per shot. Effects needed: flash of sugar dust at `muzzle`, wrappers falling from `eject`, smoke from the canes after a long burst.
 import * as T from 'three';
-import { C, PL, pl, rod, post, disc, ring, ball, strap, bolts, at, over, out3, hump, once, c01 } from './bits.js';
+import { C, PL, pl, rod, post, disc, ring, ball, strap, bolts, gauge, bulb, at, over, out3, hump, once, c01 } from './bits.js';
 const Y = .37, R = .128, N = 6, iron = { c: 0x8d8c78, t: 'metal' }, red = { c: C.red, t: 'metal' }, cream = { c: 0xecd2a0, t: 'paint' }, ink = .006;
 function canes(B, z0, z1, r, v, muzzle) {
   for (let i = 0; i < N; i++) { const a = i / N * 6.2832, x = Math.cos(a) * R, y = Math.sin(a) * R;
@@ -53,6 +53,8 @@ export function gatling(P) {
   const f = P.part('belt', { at: [-.165, 0, .06], parent: 'body', mat: 'food', hp: 5 }); f.box(-.004, .004, .12, .5, -.02, .02, { c: C.cream, t: 'cloth', ink: 0 });
   for (let i = 0; i < 7; i++) { const y = .125 + i * .055, c = [0xc0402f, 0xe0d0aa, 0x5c8a5a][i % 3]; const g = new T.CylinderGeometry(.021, .021, .075, 5, 1, true); g.rotateX(Math.PI / 2); g.translate(-.012, y, 0); f.add(g, { c, hull: 0, ink: .003, ang: 80, gloss: 1 }); for (const k of [-1, 1]) { const h = new T.ConeGeometry(.026, .034, 3, 1, true); h.rotateX(-k * Math.PI / 2); h.translate(-.012, y, k * .05); f.add(h, { c, ink: 0 }); } }
 
+  // from the garage: a gauge for how hot the sweets are, and the hall light that flickers with every stitch
+  B.box(.05, .11, .515, .56, -.4, -.34, { ...iron, ink: .004 }); gauge(P, 'dial', { at: [.08, .615, -.39], rot: [.35, Math.PI, 0], r: .066, parent: 'body' }); bulb(P, 'bulb', { at: [-.02, .515, -.385], r: .028, parent: 'body' });
   // two old tins with the ammunition; the front one is what he swaps
   const t = P.part('tin', { at: [0, 0, 0], parent: 'body', mat: 'metal', hp: 20 });
   t.box(-.15, .15, .02, .2, -.13, .15, { c: 0xb88440, t: 'metal', ink }); t.box(-.156, .156, .15, .18, -.136, .156, { c: 0x8a7a4a, t: 'metal', ink: .004 }); t.quad([-.1525, .035, -.1], [-.1525, .035, .12], [-.1525, .145, .12], [-.1525, .145, -.1], pl('wrap', { uv: [.02, .35, .98, .85] })); for (const x of [-.12, .12]) t.box(x - .02, x + .02, 0, .02, -.12, .14, { c: C.dark, ink: 0 });
@@ -61,16 +63,17 @@ export function gatling(P) {
 
   P.box(-.3, .3, 0, .85, -.55, .95);
   P.spot('grip', [0.085, .335, -.53]); P.spot('second', [.47, .56, 0], [0, 0, -Math.PI / 2]); P.spot('muzzle', [0, Y + R, .92]); P.spot('eject', [-.2, .52, .06]); P.spot('strapA', [-.14, .46, .07]); P.spot('strapB', [-.15, .4, -.38]);
-  let v = 0, turn = 0, stitch = 0;
+  let v = 0, turn = 0, stitch = 0, heat = 0;
   return {
     acts: {
       // 1 = folded: the head sinks into the cabinet and the canes slide back; run it backwards to take the gun out
-      stow: { time: .55, move(k, p) { const o = 1 - k, q = .62 + .38 * at(o, .0, .3); p.spin.scale.set(q, q, 1); p.head.position.y = .515 - .375 * (1 - over(at(o, .3, .85))); p.spin.position.z = -.4 * (1 - over(at(o, .0, .55), 1.2)); p.tips.position.z = -.38 * (1 - over(at(o, .25, .9), 1.4)); } },
+      stow: { time: .75, beats: [.2, .5, .88], move(k, p) { const o = 1 - k, q = .62 + .38 * at(o, .28, .4); p.spin.scale.set(q, q, 1); p.head.position.y = .515 - .375 * (1 - over(at(o, .03, .28), 2.6)); p.spin.position.z = -.4 * (1 - over(at(o, .3, .58), 1.9)); p.tips.position.z = -.38 * (1 - over(at(o, .64, .95), 2.2)); } },
       fire: { time: .5, move() {} },
       // tin drops, a new one is slapped in from below, one turn of the hand wheel by hand
       reload: { time: 1.5, move(k, p) { const d = hump(k, .06, .3, .42, .62); p.tin.position.y = -.34 * d; p.tin.position.x = -.16 * d; p.tin.rotation.z = .35 * hump(k, .06, .34, .4, .6); p.body.rotation.z = -.12 * hump(k, 0, .12, .66, .85) + .05 * hump(k, .6, .64, .66, .8); p.wheel.rotation.z = turn * 1.7 - 6.2832 * out3(at(k, .72, .98)); } },
     },
     step(dt, t, p, st) { once(st, 'reload'); const on = st.fire.to && st.stow.k === 0 ? 1 : 0; v += (on - v) * (1 - Math.exp(-(on ? 5 : 1.6) * dt)); if (v < .002) v = 0; turn += v * 17 * dt; stitch += v * 17 * 6 / 6.2832 * dt; const f = stitch % 1, hot = on && v > .7 ? 1 : 0, kick = hot * (1 - f) ** 2;
+      heat += ((on ? 1 : 0) - heat) * (1 - Math.exp(-(on ? .7 : .4) * dt)); p.dialhand.rotation.z = 2.2 - 4 * Math.min(1, .15 * v + .85 * heat) + (Math.sin(t * 51) * .14 + Math.sin(t * 29) * .1) * v; p.bulblit.visible = v > .1 && (f < .62 || heat > .8);
       p.spin.rotation.z = turn; if (!st.reload.k) p.wheel.rotation.z = turn * 1.7; p.needle.position.y = .045 * Math.cos(f * 6.2832) * (v > .05 ? 1 : 0); p.belt.position.y = .055 * (hot ? out3(c01(f * 1.6)) : 0) * 1; p.body.position.z = -.05 * kick; if (!st.reload.k) { p.body.rotation.z = Math.sin(t * 61) * .016 * v; p.tin.rotation.z = Math.sin(t * 47) * .012 * v; } p.head.rotation.x = Math.sin(t * 73) * .01 * v; },
   };
 }
