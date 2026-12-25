@@ -2,6 +2,9 @@
 // A tap on a door: he walks up, puts a present on the mat, knocks and goes; then the house takes it in, each in its own way, and wakes up.
 // Up on the roof (?arm=grapple): a tap beside the chimney drops one in. The chimney gives more: the bulbs on the wires come on too, and the child is at the window.
 // The sack gets thinner with every present. When all five are awake the whole street glows, then it is quiet. No words anywhere.
+// He comes with the sleigh: it stands at the beginning of the street, its back to the houses, the sack lies behind it and he takes it up. When the street glows he may walk back to it.
+//   deliver(S, r, cam, H, q, { sleigh, wait }): sleigh = one that is already there (its root; nothing of ours is built then), wait() = as long as it says true nothing begins (he is still landing), and then DELIVER.begin() puts him beside it.
+//   DELIVER.home(f): f is called once when he is back at the sleigh after the end.   DELIVER.start0 = START
 //   DELIVER.lit = [{ A, at, how: 'door' | 'chimney', n }]     DELIVER.on(e => ...) is told at the moment a house wakes: whoever is drawn to light hooks in here
 import * as T from 'three';
 import { bakeShadow, U } from '../../pieces/corner/look.js';
@@ -12,18 +15,24 @@ import { addSounds, say } from '../sound.js';
 import { asleep, given, dim } from './given.js';
 import { lured } from './lured.js';
 import { sack } from '../sack/index.js';
+import { CLEAR } from './bulbs.js';
+import { climb } from './climb.js';
 import { milk } from '../../pieces/corner/santa/milk/index.js';
 // side -1 = left, z = along the road, x = how far its middle stands from the middle of the road, lot = what of the old street goes: [z0, z1], roof = the front corners the wires run to, take = how it takes the present in
 export const ROUND = [
-  { id: 'narrow', side: -1, x: 6.5, z: -19.6, lot: [-24, -14.35], take: 'hand', gift: 'present_long', roof: [[-1.5, 5.75, 1.6], [1.55, 5.7, 1.6]] },
+  { id: 'narrow', side: -1, x: 6.2, z: -19.3, turn: .3, lot: [-24, -14.35], take: 'hand', gift: 'present_long', roof: [[-1.5, 5.75, 1.6], [1.55, 5.7, 1.6]] },
   { id: 'trailer', side: 1, x: 6.5, z: -18, lot: [-24.2, -13.4], take: 'slot', gift: 'present_sock', roof: [[-3.1, 3.2, 1.25], [3.1, 3.2, 1.25]] },
   { id: 'bungalow', side: -1, x: 8.1, z: -28.9, lot: [-33.75, -24], kerb: 3.3, take: 'dog', gift: 'present', roof: [[-4, 3.7, 1.9], [3.7, 3.6, 1.9]] },
   { id: 'lights', stay: 5.2, side: 1, x: 7.0, z: -29.8, lot: [-34.6, -24.2], take: 'crowd', gift: 'present_round', roof: [[-3.8, 3.0, 1.5], [1.2, 3.0, 1.5]] },
   { id: 'tower', side: -1, x: 6.9, z: -38.8, lot: [-44, -33.75], take: 'mat', gift: 'present_flat', roof: [[-3.6, 4.7, 1.3], [1.1, 4.7, 1.3]] },
 ];
 // seconds without a new light until the child blinks: at the last dark house, at any
-// first: at the very start, so that he knows where to go (it is the trailer's: its window looks at him)
-const WAIT = { first: 2, last: 12, any: 60 }, FIRST = 'trailer', CHEEKY = 'trailer';
+// first: at the very start, so that he knows where to go (it is the narrow one's: high up, and the house is turned to him a little)
+const WAIT = { first: 2, last: 12, any: 60 }, FIRST = 'narrow', CHEEKY = 'trailer';
+// where he begins, and the sleigh: x, z, which way (the sleigh's nose points away from the houses); the sack behind it: x, z, which way its neck lies
+export const START = { him: [-1.05, -7.1, Math.PI], sleigh: [1.75, -2.7, .12], sack: [.0, -6.7, -1.9] };
+// the last house: its ladder in its own axes (foot, eave, where he steps off), LAST: whose chimney the child shows when only that house is dark
+const LAST = 'tower', LADDER = { foot: [-4.72, 0, .25], top: [-3.78, 5.0, .25], land: [-2.62, 5.3, .25] };
 // he stands still at a dark door (or chimney) with his sack: after so many seconds he does it by himself
 const STILL = .35;
 // the sack: seconds without a fight before he takes it up again; THIN: how thick an empty one stays on his back
@@ -72,11 +81,11 @@ function haze(spots) {
   return { m, move(i, x, y, z) { p[i * 3] = x; p[i * 3 + 1] = y; p[i * 3 + 2] = z; g.attributes.position.needsUpdate = true; }, set(i, v) { if (k[i] !== v) { k[i] = v; g.attributes.aK.needsUpdate = true; } } };
 }
 
-export async function deliver(S, r, cam, H, q) {
+export async function deliver(S, r, cam, H, q, o = {}) {
   const { P, M, I, B } = H, L = limbs(B), lit = [], told = [], list = [], a = V(), b = V(), c = V(), m4 = new T.Matrix4(); addSounds('deliver', SOUNDS);
   const lots = ROUND.map(h => ({ side: h.side, z0: h.lot[0], z1: h.lot[1], kerb: h.kerb || 4.25 })); join(S); room(S, lots, [[-3.9, -29], [3.8, -19.6], [3.9, -31], [-3.9, -37]]); const street = others(S, -30); street.dark();
   for (const h of ROUND) {
-    const A = await make('houses/' + h.id), F = await make('houses/' + h.id + '_far'), yaw = -h.side * Math.PI / 2, x = h.side * h.x, y = Math.min(S.ground(x, h.z), S.ground(h.side * 4.6, h.z)); asleep(A); asleep(F); place(S, A, x, h.z, yaw, { y }); F.root.position.copy(A.root.position); F.root.rotation.copy(A.root.rotation); F.root.visible = false; F.root.traverse(m => { m.userData.noShadow = 1; }); S.scene.add(F.root); A.root.updateMatrixWorld(true);
+    const A = await make('houses/' + h.id), F = await make('houses/' + h.id + '_far'), yaw = -h.side * (Math.PI / 2 - (h.turn || 0)), x = h.side * h.x, y = Math.min(S.ground(x, h.z), S.ground(h.side * 4.6, h.z)); asleep(A); asleep(F); place(S, A, x, h.z, yaw, { y }); F.root.position.copy(A.root.position); F.root.rotation.copy(A.root.rotation); F.root.visible = false; F.root.traverse(m => { m.userData.noShadow = 1; }); S.scene.add(F.root); A.root.updateMatrixWorld(true);
     const e = { ...h, A, F, yaw, state: 'asleep', t: 0, power: 1, out: V(Math.sin(yaw), 0, Math.cos(yaw)) }, w = (o, s = 1) => V(...o).applyMatrix4(A.root.matrixWorld), door = A.spots.door, top = A.spots.chimney; e.door = w(door.at); e.size = door.size; e.leaf = A.parts.door; e.shut = e.leaf.rotation.y; e.top = w(top.at); e.wide = top.size[0]; e.small = A.parts.small; e.kidY = e.small ? e.small.position.y : 0;
     // where he stands, and where the steps begin
     const z1 = Math.max(...A.solids.filter(s => s.x0 != null && s.x0 < door.at[0] && s.x1 > door.at[0] && s.y1 < door.at[1] + .1).map(s => s.z1)); e.foot = w([door.at[0], 0, z1 + .55]); e.stand = w([door.at[0] + .05, door.at[1], door.at[2] + (h.take === 'dog' ? 1.3 : 1.02)]);
@@ -91,7 +100,7 @@ export async function deliver(S, r, cam, H, q) {
   const air = street.groups.map(g => g.at); const bagAt = air.length; air.push([0, 0, 0, 5]); for (const e of list) { e.air = [air.length, 0]; for (const p of e.A.house.panes.filter(p => Math.abs(p.ry) < 1.7)) { const o = p.at.slice(); o[0] += Math.sin(p.ry) * .5; o[2] += Math.cos(p.ry) * .5; air.push([...V(...o).applyMatrix4(e.A.root.matrixWorld).toArray(), 2.6]); e.air[1]++; } { const w = e.small ? e.small.getWorldPosition(V()) : e.door.clone(); e.win = w.addScaledVector(e.out, .08); e.tor = air.length; air.push([...w.clone().addScaledVector(e.out, .7).toArray(), 5]); } if (q.has('night')) { e.cry = air.length; for (const c of e.roof) air.push([...V(...c).applyMatrix4(e.A.root.matrixWorld).add(V(0, 1.4, 0)).toArray(), 15]); } } const fog = haze(air), size = new T.Vector2(); S.scene.add(fog.m);
   // ---- his sack
   // the one sack of the whole game (assets/sack): real cloth over his shoulder, it takes his right arm by itself
-  const K = await sack(S, H, { fill: 1 }), bag = K.D; let left = ROUND.length;
+  const K = await sack(S, H, { fill: 1, state: 'down', at: START.sack }), bag = K.D; let left = ROUND.length;
   const ash = soot([.36, .34, .29], [.12, .115, .1]); S.scene.add(ash.mesh);
   const rt = new T.WebGLRenderTarget(2048, 2048, { format: T.RedFormat, depthTexture: Object.assign(new T.DepthTexture(2048, 2048, T.UnsignedIntType), { compareFunction: T.LessEqualCompare, minFilter: T.LinearFilter, magFilter: T.LinearFilter }), minFilter: T.NearestFilter, magFilter: T.NearestFilter });
   { const v = B.root.visible, old = U.uSs.value; B.root.visible = bag.root.visible = false; for (const e of list) e.gift.root.visible = false; U.rt = rt; U.uSh.value = null; S.scene.updateMatrixWorld(true); bakeShadow(r, S.scene); B.root.visible = v; bag.root.visible = true; U.uSs.value = old; }
@@ -110,7 +119,7 @@ export async function deliver(S, r, cam, H, q) {
   addEventListener('pointerup', e => { if (!down || down.id !== e.pointerId || e.timeStamp - down.t > 260 || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 14) return; if (tap(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2)) skip = true; }, true);
   const nearest = (d = GO.tap) => { let k = null; for (const e of list) { const n = Math.min(P.pos.distanceTo(e.foot), P.pos.distanceTo(e.stand)); if (!busy(e) && n < d) { d = n; k = e; } } return k; };
   addEventListener('keydown', ev => { if (ev.code !== 'KeyE' || ev.repeat || (act && !free())) return; const u = chimney(), e = u || nearest(); if (e) start(e, u ? 'drop' : 'go'); });
-  let still = 0, again = 0; const auto = dt => { again -= dt; still = Math.hypot(P.vel.x, P.vel.z) < .5 && !pushed ? still + dt : 0; if (act || again > 0 || still < STILL || !left || K.state !== 'back' || quiet < .6 || glow >= 0) return; const u = chimney(), e = u || nearest(2.4); if (e) start(e, u ? 'drop' : 'go'); };
+  let still = 0, again = 0; const auto = dt => { if (up.on) return; again -= dt; still = Math.hypot(P.vel.x, P.vel.z) < .5 && !pushed ? still + dt : 0; if (act || again > 0 || still < STILL || !left || K.state !== 'back' || quiet < .6 || glow >= 0) return; const u = chimney(), e = u || nearest(2.4); if (e) start(e, u ? 'drop' : 'go'); };
   let pushed = false; const ask = M.ask; M.ask = (i, yaw) => { pushed = Math.hypot(i.x, i.y) > .3 || i.jump || i.roll || i.slide; if (K.state === 'swing' && pushed && K.t < .5) { K.drop(); quiet = 0; } if (skip) { skip = false; i.jump = false; } if (fly && fly.t > .1 && (Math.hypot(i.x, i.y) > .35 || i.jump || i.roll || i.slide)) fly = null; { const push = Math.hypot(i.x, i.y) > .35 || i.jump || i.roll || i.slide; if (end === 1 && push && !held) end = 2; held = push; }
     if (act) { const push = Math.hypot(i.x, i.y) > .35 || i.jump || i.roll || i.slide; if (push && (act.s === 'go' || act.s === 'away' || act.s === 'look' || (act.s === 'put' && act.t < .5) || (act.s === 'drop' && act.t < .5))) cancel(); else if (push && act.s === 'knock' && act.t > .8) act = null; }
     if (!act) return ask(i, yaw); i.jump = i.slide = false; i.roll = null; steer.set(0, 0, 0); const e = act.e;
@@ -179,23 +188,31 @@ export async function deliver(S, r, cam, H, q) {
   // as thick as what is left in it; it lies on his back until there is a fight: then it goes down where he stands, and up again when it is quiet and he is there. Up on a roof it stays on his back and his arm is free, or it would slide down between the houses. Without it there is nothing to give: whoever walks on without it sees it shine and hears it rattle
   // letgo: he lets go in the middle of a blow, and for a moment his body does not touch it, or his turn would fling it over his head
   let quiet = 9, call = 0, loose = 0; const caps = K.C.caps, letgo = () => { if (K.state === 'down') return; K.drop(); loose = .45; K.C.caps = []; }; const laden = () => K.state !== 'down', high = () => P.y > S.ground(0, P.pos.z) + 1.6, lost = () => { call = 1; say(K.D.root.children[0], 'sk_rattle', 1, 1.1, { reach: 40, pan: 1 }); };
-  const load = dt => { K.fill += ((laden() ? THIN + (1 - THIN) * left / ROUND.length : left / ROUND.length) - K.fill) * (1 - Math.exp(-4 * dt)); K.free(act ? act.s === 'put' || act.s === 'drop' : high()); call = Math.max(0, call - dt * .5);
+  const load = dt => { K.fill += ((laden() ? THIN + (1 - THIN) * left / ROUND.length : left / ROUND.length) - K.fill) * (1 - Math.exp(-4 * dt)); K.free(act ? act.s === 'put' || act.s === 'drop' : up.on || high()); call = Math.max(0, call - dt * .5);
     const foe = night && night.all.some(m => !m.dead && !m.h.foe.thing && Math.hypot(m.h.foe.pos.x - P.pos.x, m.h.foe.pos.z - P.pos.z) < SACK.far); quiet = foe || window.ARM?.firing || S.down ? 0 : quiet + dt; if ((S.down || P.over) && !high()) letgo(); if (loose > 0 && (loose -= dt) <= 0) K.C.caps = caps;
-    if (K.state === 'down') { const p = K.at, d = Math.hypot(p.x - P.pos.x, p.z - P.pos.z); if (left && quiet > SACK.wait && glow < 0 && !act && !pushed && K.near) K.swing(); fog.move(bagAt, p.x, p.y + .25, p.z); fog.set(bagAt, left && glow < 0 && quiet > SACK.wait ? sm(d, 2.5, 6) * (.7 + .5 * Math.sin(T0 * 3)) + 2 * call : 0); } else fog.set(bagAt, 0); };
+    if (K.state === 'down') { const p = K.at, d = Math.hypot(p.x - P.pos.x, p.z - P.pos.z); if (left && quiet > SACK.wait && glow < 0 && !act && !pushed && !waits && !up.on && K.near) K.swing(); fog.move(bagAt, p.x, p.y + .25, p.z); fog.set(bagAt, left && glow < 0 && quiet > SACK.wait ? sm(d, 2.5, 6) * (.7 + .5 * Math.sin(T0 * 3)) + 2 * call : 0); } else fog.set(bagAt, 0); };
   // for ?arm: the chimneys of the sleeping ones do not take Santa himself, only presents
   let sorted = false; const chimneys = () => { if (!window.ARM) return; const l = ARM.LN.stacks, mine = s => list.find(e => Math.hypot(s.x - e.top.x, s.z - e.top.z) < 1 && Math.abs(s.y1 - e.top.y) < 1.4); if (!sorted) { sorted = true; for (let i = l.length; i--;) if (!mine(l[i]) && ROUND.some(h => l[i].x * h.side > 4.3 && l[i].z > h.lot[0] && l[i].z < h.lot[1])) l.splice(i, 1); } for (const s of l) { const e = mine(s); if (e) s.home = e.state === 'awake' ? 0 : 1; } };
-  if (!q.has('shot')) { P.pos.set(-.6, 0, -9.5); P.y = P.pos.y = S.ground(-.6, -9.5); P.yaw = Math.PI; H.C.face(0); H.C.snap(P); }
+  let waits = !!o.wait; const begin = () => { const [x, z, w] = START.him; waits = false; idle = 0; P.pos.set(x, 0, z); P.y = P.pos.y = S.ground(x, z); P.vel.set(0, 0, 0); P.yaw = w; H.C.face(0); H.C.snap(P); };
+  // the sleigh: ours only when nobody brings one. Behind the lens and from far away it is not drawn
+  let ride = o.sleigh || null; if (!ride) { const A = await make('cars', 'sleigh', { low: 1 }), [x, z, w] = START.sleigh; place(S, A, x, z, w); ride = A.root; A.step(1 / 60, 0); }
+  const backAt = V(START.sleigh[0], 0, START.sleigh[1]), homes = []; let gone = false; const parked = () => { if (o.wait?.()) { waits = true; return; } if (waits) begin(); if (!o.sleigh) { cam.getWorldDirection(b); a.copy(backAt).sub(cam.position); ride.visible = a.dot(b) > -2.6 && a.length() < 22; }
+    if (end === 3 && !gone && P.grounded && Math.hypot(P.pos.x - backAt.x, P.pos.z - backAt.z) < 2.9) { gone = true; for (const f of homes) f(); } };
+  // the ladder at the last house, and what the child there shows when only that one is dark: its torch goes up the ladder to the chimney, and a thin wave of smoke stands over it
+  const eL = list.find(e => e.id === LAST), up = await (() => { const w = p => V(...p).applyMatrix4(eL.A.root.matrixWorld), foot = w(LADDER.foot); foot.y = S.ground(foot.x, foot.z); return climb(S, H, L, { foot, top: w(LADDER.top), land: w(LADDER.land) }); })();
+  const PUFF = 14, wave = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshBasicMaterial({ color: 0xdfe6d2 }), PUFF); wave.userData.noShadow = 1; wave.frustumCulled = false; wave.visible = false; S.scene.add(wave); let sign = 0; const path = [eL.win, up.foot.clone().add(V(0, .5, 0)), up.top, eL.top.clone().add(V(0, .3, 0))];
+  const chimneySign = (dt, on) => { sign += ((on ? 1 : 0) - sign) * (1 - Math.exp(-1.6 * dt)); wave.visible = sign > .02; if (!wave.visible) return; for (let i = 0; i < PUFF; i++) { const u = (T0 * .16 + i / PUFF) % 1, s = (.09 + .26 * u) * Math.sin(Math.min(1, u * 5) * 1.57) * (1 - sm(u, .75, 1)) * sign; a.copy(eL.top); a.y += .05 + u * 3.6; a.z += Math.sin(u * 7.5 - T0 * .9) * .62 * u; a.x += Math.cos(u * 5 - T0 * .7) * .12 * u; wave.setMatrixAt(i, m4.makeScale(Math.max(1e-4, s), Math.max(1e-4, s * 1.1), Math.max(1e-4, s)).setPosition(a)); } wave.instanceMatrix.needsUpdate = true; };
   // while a house wakes and he stands before it and watches, the view tips up a little to its roof, and back when he goes on
   let tip = 0, seen = 0; const view = dt => { const e = list.find(e => e.state === 'awake' && e.t < e.total + 1.5), still = Math.hypot(P.vel.x, P.vel.z) < .5, want = e && still && P.grounded && P.pos.distanceTo(e.foot) < 4 ? Math.min(.42, .05 + e.top.y * .035) : 0; seen = e ? 0 : seen + dt; if (!want && still && seen < 1) return; const n = tip + (want - tip) * (1 - Math.exp(-2.2 * dt)); I.pitch -= n - tip; tip = n; };
   // the child who still waits: when only one house is dark, or nothing has come on for a minute, somebody small stands behind a dark window there and blinks a torch: three times, a pause (never faster than twice a second)
   const lamp = new T.Mesh(new T.CircleGeometry(.1, 20), new T.MeshBasicMaterial({ color: 0xfff0c0 })); lamp.visible = false; lamp.userData.noShadow = 1; S.scene.add(lamp); let idle = 0, who = null, tw = 0; told.push(() => { idle = 0; });
   lamp.add(Object.assign(new T.Mesh(new T.RingGeometry(.1, .135, 20), new T.MeshBasicMaterial({ color: 0x15180f })), { userData: { noShadow: 1 } }));
-  const torch = dt => {
+  const torch = dt => { chimneySign(dt, who === eL && list.every(e => e === eL || e.state !== 'asleep')); if (waits) { idle = 0; return; }
     const dark = list.filter(e => e.state === 'asleep'); idle = act ? 0 : idle + dt; if (who && (who.state !== 'asleep' || act)) { fog.set(who.tor, 0); if (who.state === 'asleep' && who.small) who.small.scale.setScalar(1e-4); who = null; lamp.visible = false; }
     if (!who && dark.length && idle > (dark.length === list.length ? WAIT.first : dark.length === 1 ? WAIT.last : WAIT.any)) { who = dark.length === list.length && dark.find(e => e.id === FIRST) || dark.reduce((x, y) => P.pos.distanceTo(x.foot) < P.pos.distanceTo(y.foot) ? x : y); tw = 0; } if (!who) return;
     // somebody else is much nearer by now: they take over in the pause
     if (tw > 4.2) { tw -= 4.2; const n = dark.reduce((x, y) => P.pos.distanceTo(x.foot) < P.pos.distanceTo(y.foot) ? x : y); if (n !== who && P.pos.distanceTo(n.foot) + 4 < P.pos.distanceTo(who.foot)) { if (who.small) who.small.scale.setScalar(1e-4); fog.set(who.tor, 0); who = n; } }
-    tw += dt; const c = tw, on = c < 2.4 && c % .8 < .45, d = cam.position.distanceTo(who.win); lamp.visible = on; lamp.position.copy(who.win); lamp.position.addScaledVector(who.out, .14); lamp.position.x -= who.out.z * .32; lamp.position.z += who.out.x * .32; lamp.position.y += .14; lamp.lookAt(cam.position); lamp.scale.setScalar(1 + sm(d, 6, 25) * 1.6); fog.set(who.tor, on ? .9 + 3.4 * sm(d, 5, 18) : 0); if (who.small) { who.small.visible = true; who.small.scale.setScalar(on ? 1 : 1e-4); } };
+    tw += dt; const roofs = who === eL && dark.length === 1, c = tw, on = roofs ? c < .45 : c < 2.4 && c % .8 < .45, d = cam.position.distanceTo(who.win); lamp.visible = on; lamp.position.copy(who.win); lamp.position.addScaledVector(who.out, .14); lamp.position.x -= who.out.z * .32; lamp.position.z += who.out.x * .32; lamp.position.y += .14; lamp.lookAt(cam.position); lamp.scale.setScalar(1 + sm(d, 6, 25) * 1.6); if (roofs) { const s = sm(c, .3, 3.1) * 3, i = Math.min(2, Math.floor(s)); a.lerpVectors(path[i], path[i + 1], s - i); if (c < .3) a.copy(who.win).addScaledVector(who.out, .7); fog.move(who.tor, a.x, a.y, a.z); fog.set(who.tor, c < 3.9 ? (.9 + 2.6 * sm(cam.position.distanceTo(a), 5, 18)) * (1 - sm(c, 3.5, 3.9)) * (s > 2.95 ? 1.5 : 1) : 0); } else fog.set(who.tor, on ? .9 + 3.4 * sm(d, 5, 18) : 0); if (who.small) { who.small.visible = true; who.small.scale.setScalar(on ? 1 : 1e-4); } };
   // a present down the chimney: the view flies out over the road, he is small up there beside it, the house comes on under him, and back. A push of the stick ends it at once
   let fly = null; const ey = V(), eyeQ = new T.Quaternion(), look4 = new T.Matrix4(), UP = V(0, 1, 0);
   const swing = dt => { const e = list.find(e => e.how === 'chimney' && !e.shown && (e.state === 'awake' || (e.state === 'falls' && e.t > .95))); if (e && Math.hypot(P.pos.x - e.top.x, P.pos.z - e.top.z) < 4) { e.shown = 1; fly = { e, t: 0 }; } else if (e) e.shown = 1; if (!fly) return; fly.t += dt; const u = fly.t, stay = fly.e.stay || VIEW.stay, k = sm(u, 0, .85) * (1 - sm(u, stay, stay + .8)); if (u > stay + .8 || window.LOCK) { fly = null; return; }
@@ -209,7 +226,8 @@ export async function deliver(S, r, cam, H, q) {
     const tall = cam.projectionMatrix.elements[0] > cam.projectionMatrix.elements[5], k = sm(endK, 0, 1); ey.set(P.pos.x * .35 - .9, S.ground(0, P.pos.z) + (tall ? 5.4 : 4.6), P.pos.z - dir * (tall ? 9.5 : 8)); a.set(P.pos.x * .5, 1.7, P.pos.z + dir * 7); look4.lookAt(ey, a, UP); eyeQ.setFromRotationMatrix(look4); cam.position.lerp(ey, k); cam.quaternion.slerp(eyeQ, k); if (k > .05) { B.hide(false); B.ghost(0); } };
   // ?night=1: the light attracts them
   const night = q.has('night') ? await lured({ list, flash: (e, i, k) => fog.set(e.cry + i, k), on: f => told.push(f), hide: [bag.root, ...list.map(e => e.gift.root)], get glow() { return glow; } }, S, r, cam, H, q) : null;
-  return window.DELIVER = { wait: WAIT, night, list, lit, on: f => told.push(f), start, street, sack: K, get laden() { return laden() && !high(); }, down() { letgo(); }, get torch() { return lamp.visible ? who : null; }, get left() { return left; }, get act() { return act?.s; }, get busy() { return !free() || end === 1 || end === 2; }, get glow() { return glow; },
+  if (!waits && (!q.has('shot') || q.has('begin'))) begin();
+  return window.DELIVER = { wait: WAIT, night, list, lit, on: f => told.push(f), start, street, sack: K, get laden() { return laden() && !high(); }, down() { letgo(); }, get torch() { return lamp.visible ? who : null; }, get left() { return left; }, get act() { return act?.s; }, home: f => homes.push(f), begin, start0: START, climb: up, get busy() { return !free() || up.on || end === 1 || end === 2; }, get glow() { return glow; },
     // after his pose, and after what he has in his hands
-    step(dt) { T0 += dt; chimneys(); if (night) night.step(dt); auto(dt); hands(dt); houses(dt); load(dt); view(dt); swing(dt); torch(dt); finale(dt); ash.step(dt); } };
+    step(dt) { T0 += dt; parked(); up.step(dt, T0); { const y = P.y + 1.1; CLEAR.value.set(P.pos.x, y, P.pos.z, 1).applyMatrix4(cam.matrixWorldInverse); CLEAR.value.w = 1; } chimneys(); if (night) night.step(dt); auto(dt); hands(dt); houses(dt); load(dt); view(dt); swing(dt); torch(dt); finale(dt); ash.step(dt); } };
 }
