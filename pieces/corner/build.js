@@ -9,11 +9,12 @@ const rgb = h => [h >> 16 & 255, h >> 8 & 255, h & 255], v = new T.Vector3(), n 
 export const rnd = s => { let a = s * 7919 + 13 | 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 const hash = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); };
 
+const near = x => Math.round(x * 127);
 class Tris {
   constructor() { this.p = []; this.n = []; this.c = []; this.u = []; this.k = []; }
   mesh(mat) {
     const g = new T.BufferGeometry(), A = (a, C, s, nm) => new T.BufferAttribute(new C(a), s, nm);
-    g.setAttribute('position', A(this.p, Float32Array, 3)); g.setAttribute('normal', A(this.n.map(x => Math.round(x * 127)), Int8Array, 4, true));
+    g.setAttribute('position', A(this.p, Float32Array, 3)); g.setAttribute('normal', A(this.n.map(near), Int8Array, 4, true));
     g.setAttribute('color', A(this.c, Uint8Array, 4, true)); g.setAttribute('uv', A(this.u, Float32Array, 2)); g.setAttribute('aK', A(this.k, Uint8Array, 4));
     const m = new T.Mesh(g, mat); g.computeBoundingSphere(); return m;
   }
@@ -26,13 +27,17 @@ export class Build {
   add(geo, o = {}) {
     const g = geo.index ? geo.toNonIndexed() : geo, P = g.attributes.position, Q = g.attributes.normal, UV = g.attributes.uv, D = o.cut ? this.cut : o.free ? this.free : this.solid, c = rgb(o.c ?? 0xa09a80), [ly, sc] = TX[o.t || 'none'], pl = Array.isArray(o.pl) ? o.pl : o.pl && PL[o.pl];
     const K = [pl ? 100 : o.snow ? 60 : ly < 0 ? 50 : ly, Math.round((o.e || 0) * 100), Math.round((o.rim || 0) * 100), Math.round((o.gloss || 0) * 100)], off = o.off ?? hash(this.st.length + D.p.length * .01, 1, 2); m3.getNormalMatrix(this.m);
-    for (let i = 0; i < P.count; i++) {
-      v.fromBufferAttribute(P, i); n.fromBufferAttribute(Q, i); let a = 0, b = 0;
-      if (pl) { const r = o.uv || [0, 0, 1, 1]; a = (pl[0] + 1 + (pl[2] - 2) * (r[0] + (r[2] - r[0]) * UV.getX(i))) / 2048; b = (pl[1] + 1 + (pl[3] - 2) * (1 - r[1] - (r[3] - r[1]) * UV.getY(i))) / 2048; }
-      else if (o.snow) { if (o.keepUV) { a = UV.getX(i); b = UV.getY(i); } else { a = v.x * .6 + v.z * .22; b = v.y * 1.2 + v.x * .1; } } else if (ly >= 0) { if (o.keepUV) { a = UV.getX(i) * o.keepUV[0] / sc + off; b = -UV.getY(i) * o.keepUV[1] / sc; } else { const f = i - i % 3; n.fromBufferAttribute(Q, f); const x = Math.abs(n.x), y = Math.abs(n.y), z = Math.abs(n.z); n.fromBufferAttribute(Q, i);
-        if (y > x && y > z) { a = v.z; b = v.x; } else if (x > z) { a = v.z; b = -v.y; } else { a = v.x; b = -v.y; } if (o.turn) [a, b] = [b, a]; a = a / sc + off; b = b / sc + (o.t === 'siding' ? 0 : off * 3.7); } }
-      v.applyMatrix4(this.m); n.applyMatrix3(m3).normalize(); D.p.push(v.x, v.y, v.z); D.n.push(n.x, n.y, n.z, 0); D.c.push(c[0], c[1], c[2], 255); D.u.push(a, b); D.k.push(...K);
-      if (o.hull) { this.hull.p.push(v.x, v.y, v.z); this.hull.n.push(Math.round(n.x * 127), Math.round(n.y * 127), Math.round(n.z * 127), 0); }
+    // plain numbers, not vectors: this runs for every corner of everything there is
+    const X = P.array, N = Q.array, W = UV?.array, E = this.m.elements, F = m3.elements, flat = !(E[3] || E[7] || E[11]) && E[15] === 1, dp = D.p, dn = D.n, dc = D.c, du = D.u, dk = D.k, [k0, k1, k2, k3] = K, [c0, c1, c2] = c, r = o.uv || [0, 0, 1, 1], down = o.t === 'siding' ? 0 : off * 3.7, hp = o.hull ? this.hull.p : null, hn = this.hull.n;
+    for (let i = 0, count = P.count; i < count; i++) {
+      const j = i * 3, x = X[j], y = X[j + 1], z = X[j + 2], nx = N[j], ny = N[j + 1], nz = N[j + 2]; let a = 0, b = 0;
+      if (pl) { a = (pl[0] + 1 + (pl[2] - 2) * (r[0] + (r[2] - r[0]) * W[i * 2])) / 2048; b = (pl[1] + 1 + (pl[3] - 2) * (1 - r[1] - (r[3] - r[1]) * W[i * 2 + 1])) / 2048; }
+      else if (o.snow) { if (o.keepUV) { a = W[i * 2]; b = W[i * 2 + 1]; } else { a = x * .6 + z * .22; b = y * 1.2 + x * .1; } } else if (ly >= 0) { if (o.keepUV) { a = W[i * 2] * o.keepUV[0] / sc + off; b = -W[i * 2 + 1] * o.keepUV[1] / sc; } else { const f = (i - i % 3) * 3, u = Math.abs(N[f]), h = Math.abs(N[f + 1]), w = Math.abs(N[f + 2]);
+        if (h > u && h > w) { a = z; b = x; } else if (u > w) { a = z; b = -y; } else { a = x; b = -y; } if (o.turn) { const q = a; a = b; b = q; } a = a / sc + off; b = b / sc + down; } }
+      let px = E[0] * x + E[4] * y + E[8] * z + E[12], py = E[1] * x + E[5] * y + E[9] * z + E[13], pz = E[2] * x + E[6] * y + E[10] * z + E[14]; if (!flat) { const w = 1 / (E[3] * x + E[7] * y + E[11] * z + E[15]); px *= w; py *= w; pz *= w; }
+      let qx = F[0] * nx + F[3] * ny + F[6] * nz, qy = F[1] * nx + F[4] * ny + F[7] * nz, qz = F[2] * nx + F[5] * ny + F[8] * nz; const l = 1 / (Math.sqrt(qx * qx + qy * qy + qz * qz) || 1); qx *= l; qy *= l; qz *= l;
+      dp.push(px, py, pz); dn.push(qx, qy, qz, 0); dc.push(c0, c1, c2, 255); du.push(a, b); dk.push(k0, k1, k2, k3);
+      if (hp) { hp.push(px, py, pz); hn.push(Math.round(qx * 127), Math.round(qy * 127), Math.round(qz * 127), 0); }
     }
     const w = o.ink ?? .014;
     if (w) { const E = new T.EdgesGeometry(geo, o.ang ?? 35).attributes.position; for (let i = 0; i < E.count; i += 2) this.seg([E.getX(i), E.getY(i), E.getZ(i)], [E.getX(i + 1), E.getY(i + 1), E.getZ(i + 1)], w, o.lc); }
