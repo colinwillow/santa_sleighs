@@ -14,6 +14,9 @@ export const GUNS = {
   grapple: { mag: 1e9, every: .45, tool: 1 },
   sack: { mag: 1e9, every: .1, tool: 2 },
   tape: { mag: 12, every: .15, shot: 'tape', power: .5, spread: .006, loft: 1, load: 1.1, rest: .1 },
+  // HAND GUNS (fist): one in his fist, a second one goes into the left hand (arm.js, pair). They never run empty. bang = what is heard, after = [seconds later, what], puff = how much smoke, stream = counted like the Gatling, in seconds of steady fire. How the arm kicks: hold.js, throw
+  // the alarm clock cannon: one walnut a second, and whoever gets it flies (hit: metres a second away and up)
+  cannon: { extra: 1, fist: 1, mag: 1e9, every: 1, shot: 'nut', power: 1.8, spread: 0, loft: 0, flash: .85, back: 1.2, puff: 9, bang: [['boom', .85, 1.05], ['thump', .7, 1.1], ['ding', .35, 1.5]], after: [[.14, 'clack', .4, .8], [.5, 'clack', .5, 1.1]] },
   // act = his whole-body move for it (run = the one while he walks), from = where in it he starts, pace = how much quicker than it was recorded
   milk: { mag: 1e9, every: .1, shot: 'jug', power: 1, spread: 0, loft: 1, hand: 1, act: 'throw', run: 'throw_run', from: .12, pace: 1.3 },
   star: { hand: 1, mag: 1e9, every: .1, power: 2, spread: 0, loft: 0, act: 'throw', run: 'throw_run', from: .16, pace: 1.45 },

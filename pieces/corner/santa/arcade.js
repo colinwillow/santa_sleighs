@@ -10,13 +10,28 @@ import { damp, clamp, turn, RUN } from './moves.js';
 import { trial } from '../menu.js';
 const KEY = 'santa.melee', ask = typeof location !== 'undefined' && new URLSearchParams(location.search).get('melee'); let kept = null; try { kept = localStorage.getItem(KEY); } catch (e) {}
 export const STYLE = { now: /^(smooth|arcade)$/.test(ask) ? ask : kept === 'smooth' ? 'smooth' : 'arcade', set(s) { STYLE.now = s; try { localStorage.setItem(KEY, s); } catch (e) {} } };
-// act: its poses. of: the blow in fight.js whose power, force and reach it has. near: metres between the two middles, less the other's, at the contact. side: which way the other one is bent, 1 = to his left. line: the stroke, from, bulge, to (x to his left, y up, z forward, metres from where he will stand)
+// act: its poses. near: metres between the two middles, less the other's, at the contact. side: which way the other one is bent, 1 = to his left. line: the stroke, from, bulge, to (x to his left, y up, z forward, metres from where he will stand)
 export const ARC = {
-  hook:  { act: 'k_hook', of: 'hook', near: .72, side: 1, line: [[-.95, 1.35, -.1], [-.35, .15, .95], [.6, 1.1, 1.0]] },
-  left:  { act: 'k_back', of: 'hook', near: .68, side: -1, line: [[.55, 1.35, .75], [.2, .1, .8], [-1.15, 1.3, .35]] },
-  spin:  { act: 'k_spin', of: 'spin', near: .74, side: -1 },
-  belly: { act: 'k_belly', of: 'belly', near: .52, side: 0, last: true },
-  haymaker: { act: 'k_haymaker', of: 'haymaker', near: .92, side: 1, last: true, line: [[-.8, 1.7, -.2], [-.3, .5, .6], [.1, 1.05, 1.5]] } };
+  hook:  { act: 'k_hook', near: .72, side: 1, line: [[-.95, 1.35, -.1], [-.35, .15, .95], [.6, 1.1, 1.0]] },
+  left:  { act: 'k_back', near: .68, side: -1, line: [[.55, 1.35, .75], [.2, .1, .8], [-1.15, 1.3, .35]] },
+  spin:  { act: 'k_spin', near: .74, side: -1 },
+  belly: { act: 'k_belly', near: .52, side: 0, last: true },
+  haymaker: { act: 'k_haymaker', near: .92, side: 1, last: true, line: [[-.8, 1.7, -.2], [-.3, .5, .6], [.1, 1.05, 1.5]] },
+  // cane and bell. fx: the kind of stroke (assets/fx/strike.js)
+  sweep:  { act: 'c_sweep', near: 1.2, side: 1, fx: 'sweep', line: [[-1.7, 1.5, -.3], [-.3, 0, 1.2], [1.2, .85, 1.3]] },
+  sweepL: { act: 'c_back', near: 1.15, side: -1, fx: 'sweepL', line: [[1.3, 1.45, .3], [.3, 0, 1.1], [-1.7, 1.0, .6]] },
+  spinC:  { act: 'c_spin', near: 1.15, side: -1, spin: 1.9 },
+  smash:  { act: 'c_smash', near: 1.2, side: 'above', last: true, fx: 'smash', line: [[0, 2.7, -.7], [0, 1.1, 1.3], [0, .4, 1.9]] },
+  // in the air
+  swat:    { act: 'a_sweep', near: .72, side: 1, line: [[-.95, 1.35, -.1], [-.35, .15, .95], [.6, 1.1, 1.0]] },
+  swatL:   { act: 'a_back', near: .68, side: -1, line: [[.55, 1.35, .75], [.2, .1, .8], [-1.15, 1.3, .35]] },
+  hammer:  { act: 'a_smash', near: .8, side: 'above', last: true, fx: 'hammer', line: [[0, 2.2, 0], [0, .7, 1.1], [0, .5, 1.1]] },
+  sweepA:  { act: 'a_sweep', near: 1.15, side: 1, fx: 'sweep', line: [[-1.7, 1.5, -.3], [-.3, 0, 1.2], [1.2, .85, 1.3]] },
+  sweepLA: { act: 'a_back', near: 1.1, side: -1, fx: 'sweepL', line: [[1.3, 1.45, .3], [.3, 0, 1.1], [-1.7, 1.0, .6]] },
+  smashA:  { act: 'a_smash', near: 1.15, side: 'above', last: true, fx: 'smash', line: [[0, 2.7, -.7], [0, 1.1, 1.3], [0, .4, 1.9]] } };
+ARC.spin.spin = 1.35;
+// in the air: hang = he sinks no faster while the start pose stands, v = up or down to the other one at most
+const SKY = { hang: 1.2, v: 17 };
 // cock: so long the start pose stands at least. v: metres a second of the lurch, T: between so many seconds. free: metres when nobody is there, free0: seconds for them
 const LURCH = { cock: .032, v: 26, T: [.064, .15], free: 1.25, free0: .075, big: .6, smear: .85, stretch: .2 };
 // seconds everything stands still: a blow, the last of a string, a big one at full charge
@@ -33,19 +48,21 @@ export function arcade(H, A, X) {
   const show = (q, f) => { q.a.t = Math.min(q.a.len - 1e-3, F(f)); q.a.run(0); };
   const K = {
     // the start pose: at once
-    begin(name, b, k, big, to) { const R = ARC[name], a = A[R.act]; a.whole = true; a.go(true); const yaw = to ?? X.heading(), q = { arc: R, b, a, k, big, to, yaw, f: X.seek(yaw), v0: Math.hypot(P.vel.x, P.vel.z), rush: P.sprint || 0, t: 0, part: 'cock', go: false, hit: false, met: new Set(), free: false }; q.f && (q.yaw = Math.atan2(q.f.pos.x - P.pos.x, q.f.pos.z - P.pos.z)); show(q, 0); shape(.96, .93); return q; },
+    begin(name, b, k, big, to) { const R = ARC[name], a = A[R.act]; a.whole = true; a.go(true); const yaw = to ?? X.heading(), q = { arc: R, b, a, k, big, to, yaw, f: X.seek(yaw), v0: Math.hypot(P.vel.x, P.vel.z), rush: P.sprint || 0, t: 0, part: 'cock', go: false, hit: false, met: new Set(), free: false }; q.f && (q.yaw = Math.atan2(q.f.pos.x - P.pos.x, q.f.pos.z - P.pos.z)); if (b.air) { P.flip = null; P.jumpT = 9; } show(q, 0); shape(.96, .93); return q; },
     end(q) { shape(1, 1); B.root.scale.set(1, 1, 1); sm?.set(0, 0, 0); q.fx?.stop?.(); q.fx = null; },
     step(q, dt) { const R = q.arc, b = q.b; q.t += dt; q.free = false;
-      if (q.part === 'cock') { if (q.f && !q.f.alive) q.f = null; if (q.to == null) { const y = X.heading(); if (Math.abs(turn(y - (q.ask ?? y))) > .3 || !q.f) q.f = X.seek(y); q.ask = y; q.yaw = q.f ? Math.atan2(q.f.pos.x - P.pos.x, q.f.pos.z - P.pos.z) : y; }
+      if (b.air && !P.grounded) { P.jumpT = 9; this.sky(q); } if (q.part === 'cock') { if (q.f && !q.f.alive) q.f = null; if (q.to == null) { const y = X.heading(); if (Math.abs(turn(y - (q.ask ?? y))) > .3 || !q.f) q.f = X.seek(y); q.ask = y; q.yaw = q.f ? Math.atan2(q.f.pos.x - P.pos.x, q.f.pos.z - P.pos.z) : y; }
         show(q, q.t < .05 ? 0 : Math.floor(q.t * 14) % 2 ? 0 : 1); P.blow = { yaw: q.yaw, v: Math.min(q.v0, RUN) * .55 * Math.exp(-7 * q.t) }; if (q.go && q.t >= LURCH.cock) this.leave(q); return; }
       if (q.part === 'lurch') { const f = q.f; let left; if (f) { const x = f.pos.x - P.pos.x, z = f.pos.z - P.pos.z, l = Math.hypot(x, z); if (l > .05) q.yaw = Math.atan2(x, z); left = l - f.r - R.near * small; } else left = q.D - q.gone;
         const T1 = q.T - q.t + dt; if (T1 <= dt * .6) { this.meet(q); return; } const v = clamp(left / Math.max(dt, T1), f ? -6 : 0, LURCH.v * 1.5); q.gone += v * dt; P.vel.x = Math.sin(q.yaw) * v; P.vel.z = Math.cos(q.yaw) * v; P.yaw = q.yaw; P.blow = { yaw: q.yaw, v }; const u = q.t / q.T; show(q, u < .55 ? 2 : 3); const s = Math.min(1, v / 14); shape(1 + LURCH.stretch * s * (1 + .4 * q.k), 1 - .07 * s); sm?.set(Math.sin(q.yaw), .0, Math.cos(q.yaw)).multiplyScalar(LURCH.smear * s * (u < .55 ? .6 : 1) * (q.big ? 1.3 : 1) * small); return; }
       // from here on it has met, or not
       const c = q.met.size || q.thing, hold = AFTER.hold * (R.last ? 2 : 1), back = c ? AFTER.back : AFTER.back0; q.free = q.t >= (c ? AFTER.hit : AFTER.miss) && (!R.last || q.t > hold);
       if (q.t < hold) { show(q, q.t < .016 ? 4 : 5); shape(q.t < .016 ? 1.1 : 1.04, .98); sm?.multiplyScalar(0); P.blow = { yaw: q.yaw, v: c ? 0 : q.out }; }
-      else { const u = clamp((q.t - hold) / back, 0, 1), e = 1 - (1 - u) ** 2, s = Math.sin(Math.min(1, u * 1.6) * Math.PI) * .05; q.fx?.stop?.(); q.fx = null; show(q, 5 + 2 * Math.floor(e * 4.99) / 4); shape(1 - s, 1 + s); q.out = damp(q.out, c ? 0 : Math.min(q.v0, RUN) * .6, 14, dt); P.blow = { yaw: q.yaw, v: c ? -AFTER.push * (1 - e) : q.out }; if (u >= 1) q.done = q.t > hold + back + AFTER.end || X.moves(); else if (u > .5 && X.moves()) q.done = true; } },
+      else { const u = clamp((q.t - hold) / back, 0, 1), e = 1 - (1 - u) ** 2, s = Math.sin(Math.min(1, u * 1.6) * Math.PI) * .05; q.fx?.stop?.(); q.fx = null; show(q, 5 + 2 * Math.floor(e * 4.99) / 4); shape(1 - s, 1 + s); q.out = damp(q.out, c ? 0 : Math.min(q.v0, RUN) * .6, 14, dt); P.blow = { yaw: q.yaw, v: c ? -AFTER.push * (1 - e) : q.out }; if (u >= 1) q.done = q.t > hold + back + AFTER.end || X.moves(); else if (u > .5 && X.moves()) q.done = true; if (b.air && P.grounded) q.done = true; } },
+    // the way up or down to whoever he goes for: there with the contact, then held for a moment
+    sky(q) { const b = q.b, f = q.f && !q.f.prop ? q.f : null; if (q.part === 'cock') P.vel.y = Math.max(P.vel.y, -SKY.hang); else if (q.part === 'lurch') P.vel.y = f ? clamp((Math.max(f.pos.y + f.h * .45 - .95, X.least(b)) - P.pos.y) / Math.max(.016, q.T - q.t), -SKY.v, SKY.v) : Math.max(P.vel.y, .6); else if (!q.hopped) { q.hopped = true; P.vel.y = q.met.size ? b.hop : Math.max(P.vel.y, b.hop * .5); } },
     leave(q) { const R = q.arc; q.t = 0; q.part = 'lurch'; q.gone = 0; const f = q.f = q.f && q.f.alive ? q.f : q.to == null ? X.seek(q.yaw) : q.f; let D; if (f) { D = Math.max(0, Math.hypot(f.pos.x - P.pos.x, f.pos.z - P.pos.z) - f.r - R.near * small); q.T = clamp(D / LURCH.v, ...LURCH.T); } else { D = LURCH.free + LURCH.big * q.k + Math.min(q.v0, 9) * .08; q.T = LURCH.free0 + .03 * q.k; } q.D = D; q.out = f ? 0 : Math.min(q.v0, RUN) * .6 + 1;
-      X.say(q.big || R.last ? .9 : .7, q.big || R.last ? .8 : 1.12); const FX = X.FX(); if (!FX) return; const y = q.yaw, go = Math.max(.2, D); if (R.line) { const end = o => { o.x += Math.sin(y) * go; o.z += Math.cos(y) * go; return o; }; const s = p => [p[0] * small, p[1] * small, p[2] * small]; end(W(y, s(R.line[0]), at)); end(W(y, s(R.line[2]), a1)); W(y, s(R.line[1]), a2).sub(P.pos); q.fx = FX.slash(q.big ? 'haymaker' : 'hook', at, a1, a2, 1.35 + .4 * q.k); } else if (R.act === 'k_spin') FX.spin(() => P.pos.clone().setY(P.pos.y + 1.05 * small), 1.35 * small, -1, .35); if (D > .8 || R.last) FX.dash(P.pos, at.set(Math.sin(y), 0, Math.cos(y))); },
+      X.say(q.big || R.last ? .9 : .7, q.big || R.last ? .8 : 1.12); const FX = X.FX(); if (!FX) return; const y = q.yaw, go = Math.max(.2, D); if (R.line) { const dy = q.b.air && f && !f.prop ? clamp(Math.max(f.pos.y + f.h * .45 - .95, X.least(q.b)) - P.pos.y, -SKY.v * q.T, SKY.v * q.T) : 0, end = o => { o.y += dy; o.x += Math.sin(y) * go; o.z += Math.cos(y) * go; return o; }; const s = p => [p[0] * small, p[1] * small, p[2] * small]; end(W(y, s(R.line[0]), at)); end(W(y, s(R.line[2]), a1)); W(y, s(R.line[1]), a2).sub(P.pos); q.fx = FX.slash(R.fx || (q.big ? 'haymaker' : 'hook'), at, a1, a2, 1.35 + .4 * q.k); } else if (R.spin) FX.spin(() => P.pos.clone().setY(P.pos.y + 1.05 * small), R.spin * small, -1, .35); if (D > .8 || R.last) FX.dash(P.pos, at.set(Math.sin(y), 0, Math.cos(y))); },
     meet(q) { q.part = 'met'; q.t = 0; q.hit = true; P.vel.x = P.vel.z = 0; P.yaw = q.yaw; show(q, 4); shape(1.1, .98); sm?.multiplyScalar(.45); const c = X.meet(q); q.thing = !q.met.size && c > 0; P.blow = { yaw: q.yaw, v: c ? 0 : q.out }; if (c && (q.big || q.arc.last)) H.C.punch = AFTER.lens; },
   };
   trial('blows: arcade or smooth', g => fist(g, STYLE.now === 'arcade'), () => STYLE.set(STYLE.now === 'arcade' ? 'smooth' : 'arcade'));

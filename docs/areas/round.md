@@ -7,7 +7,7 @@ Written by `node tools/round.mjs` (top of that file: how). Every entry of the st
 | | entry | address | there | moves | KB | triangles | draws | buttons | when |
 |---|---|---|---|---|---|---|---|---|---|
 | ok | opening | street.html?opening=1 | 6.6 s | 0.6 s | 0 | 167565 | 78 | 1 | 12-25 04:37 f987a2b |
-| ok | lot | street.html?lot=1 | 14.5 s | 0.1 s | 0 | 460644 | 294 | 19 | 12-25 08:58 efd1e42b |
+| ok | lot | street.html?lot=1 | 5.2 s | 0.4 s | 0 | 488161 | 299 | 19 | 12-25 09:04 d1856f6d |
 | ok | delivery | street.html?deliver=1&night=1 | 30.1 s | 0.1 s | 0 | 155758 | 95 | 3 | 12-25 05:17 dc61ac7 |
 | ok | kitchen | street.html?kitchen=1 | 22 s | 0.1 s | 0 | 143786 | 81 | 1 | 12-25 04:58 b1e9325 |
 | ok | chimney | street.html?chimney=1 | 18.2 s | 0.1 s | 0 | 114671 | 59 | 1 | 12-25 05:03 b1e9325 |
