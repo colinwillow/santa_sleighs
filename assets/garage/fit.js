@@ -72,5 +72,6 @@ export function fit(P) {
     heap(B, -3.05, .62, .34, [0x9a4a34, 0xb9c4bc, 0xb8332a]); sock(B, -.95, .075, 3.65, .6, RED, CREAM); sock(B, .75, .075, 4.75, 2.4, 0x9aa197, RED); sock(B, -2.2, .075, 2.2, 1.3, MUST, 0x9a4a34); tin(B, -3.15, y, 3.60 + .75, .15, .14, TEAL); tin(B, -3.14, y + .175, 4.36, .14, .12, RED); tin(B, .52, y, 5.35, .14, .12, 0xc9bb95, { open: 1, ry: 2.6 });
     // cookies and crumbs, everywhere he has been
     for (let i = 0; i < 30; i++) { const x = x0 + .4 + D() * (x1 - x0 - 1.3), z = .5 + D() * (d - .9); if (D() < .45) cookie(B, x, .040, z, .06 + D() * .02, D() * 6); for (let j = 0; j < 4; j++) { B.push(x + (D() - .5) * .35, .043, z + (D() - .5) * .35, D() * 6); B.poly([[-.020, 0, .013], [.020, 0, .015], [.024, 0, -.009], [-.007, 0, -.020]], { c: 0xb0763a, ink: 0 }); B.pop(); } } }
+  P.put('lamp', 'home/lamp', { at: [-2.15, .036, 5.86], rot: [0, .4, .05] });
   mess(P);
 }
