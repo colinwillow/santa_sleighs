@@ -17,4 +17,4 @@ for i, e in enumerate(E):
     if i == 52: W, X = [x[0] for x in g.fk(RR[i:i + 1], TT[i:i + 1])]; print('opening to lips cm', round(100 * float(np.linalg.norm(X[h] + qrot(W[h], GRIP + NECK * TOP) - X[hd] - qrot(W[hd], MOUTH))), 1), 'wrist turned', round(float(np.degrees(2 * np.arccos(min(1, abs(d[3])))))))
 q = RR[:, [g.id[n.replace('mixamorig_', '').replace('mixamorig:', '')] for n in names]].copy()
 for i in range(1, len(q)): q[i] *= np.where((q[i] * q[i - 1]).sum(-1, keepdims=True) < 0, -1, 1)
-json.dump({'fps': FPS, 'bones': names, 'q': [[[round(float(v), 4) for v in b] for b in f] for f in q]}, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'swig.json'), 'w'), separators=(',', ':')); print(len(q), 'frames', names)
+json.dump({'fps': FPS, 'bones': names, 'q': [[[round(float(v), 4) for v in b] for b in f] for f in q]}, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), os.environ.get('OWN', ''), 'swig.json'), 'w'), separators=(',', ':')); print(len(q), 'frames', names)

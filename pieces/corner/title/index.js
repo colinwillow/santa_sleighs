@@ -40,11 +40,11 @@ export async function title(S, r, cam, H) {
   const fr = new T.Frustum(), ball = new T.Sphere(), sees = (x, y, z, q) => fr.intersectsSphere(ball.set(ball.center.set(x, y, z), q)); let home = false;
   // every frame: only the blocks in view, and the neon only from the side it shines to
   const M = new T.Matrix4(), box = new T.Box3(), neon = G.group.children.filter(o => o.userData.neon), sx = Math.sin(YAW), cz = Math.cos(YAW);
-  function show() { cam.updateMatrixWorld(); M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); BL.show(M); if (A.on) for (const o of S.rear.children) if (o.userData.box) o.visible = false; box.min.set(AT[0] - 4.3, -.3, AT[2] - 1.9); box.max.set(AT[0] + 4.3, 8.9 + up, AT[2] + 2.1); G.group.visible = seen(box, M); const front = (cam.position.x - AT[0]) * sx + (cam.position.z - AT[2]) * cz > .1; for (const o of neon) o.visible = front; }
+  function show() { cam.updateMatrixWorld(); M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); BL.show(M, cam.position); if (A.on) for (const o of S.rear.children) if (o.userData.box) o.visible = false; box.min.set(AT[0] - 4.3, -.3, AT[2] - 1.9); box.max.set(AT[0] + 4.3, 8.9 + up, AT[2] + 2.1); G.group.visible = seen(box, M); const front = (cam.position.x - AT[0]) * sx + (cam.position.z - AT[2]) * cz > .1; for (const o of neon) o.visible = front; }
   function tidy() { if (home || Z.on) return; fr.setFromProjectionMatrix(M);
  const m = S.man.position, d = Math.hypot(H.P.pos.x + 5.02, H.P.pos.z + 11.1); if (d < 2.2 || sees(m.x, 1.3, m.z, 1.9) || sees(-5.02, 2.2, -11.1, 3)) return; home = true; C.man(null); shadows(); }
   let since = 9, slump = 1;
-  const A = { on: true, G, C, Z, joke, v, hold, home: () => home, set still(x) { still = x; }, letter(word, k, x) { const i = G.ids[word][k]; if (x === undefined) delete hold[i]; else hold[i] = x; }, step(dt) {
+  const A = { on: true, G, C, Z, joke, v, hold, home: () => home, settle() { if (!home) { home = true; C.man(null); shadows(); } }, set still(x) { still = x; }, letter(word, k, x) { const i = G.ids[word][k]; if (x === undefined) delete hold[i]; else hold[i] = x; }, step(dt) {
     since += dt; lights(dt); const d = clunk(since); if (d !== 1) for (let i = 0; i < v.length; i++) v[i] *= d; G.group.position.y = up - (since < 1 ? .07 * Math.exp(-7 * since) * Math.sin(since * 34) : 0);
     if (A.on) { C.step(dt); H.B.hide(false); H.B.ghost(0); if (!window.FREE) look(); show(); return; }
     if (slump > 0) { slump = Math.max(0, slump - dt / .85); C.ease(slump * slump * (3 - 2 * slump)); } C.step(dt); Z.step(dt); show(); tidy(); } };

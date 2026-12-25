@@ -62,5 +62,5 @@ export function mover(B, S) {
     // the stumble throws only his body: his feet stay where they would be without it
     const st = FIX.legs && D.info().e > .01; if (st) { D.sway(0); put(s); step.keep(); D.sway(1); } put(s); if (st) step.hold(1); }
   function put(s) { mix.update(0); B.root.position.set(P.pos.x, P.y, P.pos.z); B.root.rotation.y = P.yaw; const M = B.model; if (P.flip) { M.rotation.set(P.flip.ax === 'x' ? P.flip.th : 0, 0, P.flip.ax === 'z' ? P.flip.th : 0); pv.copy(pivot).applyEuler(M.rotation); M.position.copy(pivot).sub(pv); } else { M.rotation.set(P.lean, 0, P.bank); M.position.set(0, -P.dipS, 0); } B.root.updateMatrixWorld(true); step(P.phase, 1 / s, W, P.len, P.y); }
-  return { P, D, sit: B.W.sit, act, mix, W, step, ask, move, pose, floor };
+  return { P, D, sit: B.W.sit, own: B.W.own || '', act, mix, W, step, ask, move, pose, floor };
 }

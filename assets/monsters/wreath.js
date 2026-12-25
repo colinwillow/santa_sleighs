@@ -38,7 +38,7 @@ export class Wreath extends Beast {
     return { acts: this.acts(), step: (dt, t, p) => this.tick(dt, t, p), ready: A => { this.ready(A); A.root.scale.setScalar(S); A.frame(new T.Box3(V(-1.6 * S, 0, -2.2 * S), V(1.6 * S, 2.4 * S, 2.2 * S))); A.ball.radius = 2.4 * S; } };
   }
   tooth(P, n, par, a, l, q, at) { const B = P.part(n, { parent: par, at: at(a, RM - .11, .03), rot: [0, 0, a + PI / 2], mat: 'glass', hp: 2 }); this.teeth.push(n); const r = .045; for (const [y0, y1, r0, r1] of [[-.03, l * .45, r, r * .62], [l * .45, l, r * .62, .003]]) cyl(B, 0, (y0 + y1) / 2, 0, r0, r1, y1 - y0, { ...q, ink: 0, hull: 1 }, 6); B.seg([-r * .4, .01, r * .95], [-r * .1, l * .6, r * .5], .012, 0xf4f6e8, 0); }
-  reset() { this.pos.set(0, 0, 0); this.yaw = 0; this.v.set(0, 0, 0); const S = this.S; for (const k in S) S[k].set(0); S.th.set(1.5); this.phi = 0; this.roll = false; this.wob = 0; this.wa = 0; this.fallen = 0; this.wait = 1; this.blink = 2; this.hoop = null; this.snowed = this.o.greens === 'dry' ? 9 : 0; this.sv = 0; this.hang = 1; }
+  reset() { this.pos.set(0, 0, 0); this.yaw = 0; this.v.set(0, 0, 0); const S = this.S; for (const k in S) S[k].set(0); S.th.set(this.hung ? 0 : 1.5); this.phi = 0; this.roll = false; this.wob = 0; this.wa = 0; this.fallen = 0; this.wait = 1; this.blink = 2; this.hoop = null; this.snowed = this.o.greens === 'dry' ? 9 : 0; this.sv = 0; this.hang = 1; }
   up() { const S = this.S; S.th.set(0); S.lid0.to = S.lid1.to = 1; this.snowed = 9; this.wob = 0; this.hang = 0; }
   level() { const S = this.S; if (this.roll) { this.roll = false; S.phi.x = Math.atan2(Math.sin(this.phi), Math.cos(this.phi)); if (S.phi.x < -PI * .3) S.phi.x += TAU; this.phi = 0; S.phi.v = 0; S.phi.to = S.phi.x > PI ? TAU : 0; } }
   enter(s) { const S = this.S; for (const [k, a, b] of [['z', 150, 17], ['fold', 300, 15], ['th', 80, 9], ['psi', 90, 9]]) { S[k].k = a; S[k].c = b; } S.z.to = 0; S.y.to = 0; S.fold.to = 0; S.bank.to = 0; this.wait = .4; if (s !== 'wake' && s !== 'asleep' && s !== 'dead') { S.lid0.to = S.lid1.to = 1; S.th.to = 0; this.wob = 0; this.hang = 0; }
@@ -47,7 +47,7 @@ export class Wreath extends Beast {
   step(dt, t) {
     const S = this.S, s = this.state, T0 = this.t; this.t += dt; const k = this.t, at = x => this.after(T0, dt, x), L = this; let shake = 0; this.hot = false;
     if (this.bits) { this.fall(dt); this.away(dt); this.pose(dt, t, 0); return; }
-    if (s === 'asleep') S.th.to = 1.5;
+    if (s === 'asleep' || (s === 'wake' && k < 1.95)) S.th.to = this.hung ? 0 : 1.5;
     if (s === 'wake') {
       // one cone opens, looks round, then the other; then it shakes, stands up on its rim, and the snow comes down
       if (at(.35)) S.lid1.to = .45; if (at(.7)) { L.gaze.tx = -.9; L.gaze.n = 1; } if (at(1.0)) L.gaze.tx = .9; if (at(1.3)) { S.lid0.to = 1; S.lid1.to = 1; L.gaze.tx = 0; L.gaze.n = 1; } if (k > 1.5 && k < 1.95) { shake = .012; S.fold.to = .05 * Math.sin(k * 60); } if (at(1.95)) { S.th.to = -.12; S.th.v = -6; S.y.v += 2.6; S.f0.v += 9; S.f1.v += 7; S.sq.v += 4; } if (at(2.05)) { L.sv = 0; L.snowed = .001; } if (at(2.35)) { S.th.to = 0; S.sq.v -= 6; } if (at(2.55)) { S.fold.to = -.35; } if (k > 2.6 && k < 3) shake = .006; if (at(3.05)) { S.fold.k = 1100; S.fold.c = 40; S.fold.to = .62; } if (at(3.22)) { S.fold.k = 300; S.fold.c = 15; S.fold.to = 0; S.sq.v += 3; } if (k > 3.7) { this.setState('stand'); return this.step(0, t); } L.hang = 1 - smooth(1.95, 2.5, k); }

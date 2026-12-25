@@ -217,3 +217,13 @@ MONSTERS, SANTA'S STEPS, LETTER, PLOUGH (audio/ms_*.mp3, sa_*.mp3, pl_*.mp3; cut
 - "Car sound effects pack" (recorded with a phone): the plough's engine: https://opengameart.org/content/car-sound-effects-pack-low-quality
 FINDS, DINER, CARS (audio/fi_*.mp3, di_*.mp3, ca_*.mp3; cut by tools/sfx_assets.py) -- recorded CC0 only, from the packs named above (small bells: sl_bells_loop, already credited) and
 - "Steam release sounds": the cigar in the camper's mug: https://opengameart.org/content/steam-release-sounds
+
+THE DINER (audio/dn_*.mp3, cut by tools/sfx_diner.py) -- recorded, all CC0 on Freesound, no synthesis; its other sounds are the di_ files and files credited above
+- dn_squeak: "Chair Squeak 2.wav" by connersaw8, https://freesound.org/s/125139/        dn_sofa: "04_Sillón_rechinando.wav" by JoseAgudelo, https://freesound.org/s/472373/
+- dn_zap: "TV Static Burst" by Qvantor, https://freesound.org/s/881756/        dn_juke_loop: "double bass happy hillbilly blues" by elzozo, https://freesound.org/s/613388/
+THE QUIET BED OF THE STREET (audio/bd_*.mp3; cut by tools/sfx_assets.py) -- recorded, each one CC0 (looked up on its own page)
+  bd_wind_loop: from loop_wind ("Storm Arwen 2022" by Tsorthan Grove, see above)
+  bd_factory_loop: "UnderBridgeFactory.wav" by peqdavid5, a factory heard from outside, https://freesound.org/s/478650/
+  bd_hum_loop: "transformer at night.wav" by ideaph, https://freesound.org/s/641208/
+  bd_tube_loop: "Fluorescent lightbulb hum buzz (Extended)" by Developer_Jake, https://freesound.org/s/638895/
+  bd_dog_*: "Dog Barking at Night" by spirit.zip, https://freesound.org/s/849570/
