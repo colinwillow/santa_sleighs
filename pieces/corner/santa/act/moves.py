@@ -1,10 +1,10 @@
-"""python3 -B moves.py <glb with the clips rest, throw, swig> <folder> -> belt.json, kick.json for act.js (same form as bake.py's)
+"""python3 -B moves.py <glb with the clips rest (the elf: calm), throw, swig> <folder> -> belt.json, kick.json for act.js (same form as bake.py's)
 belt: his right hand goes to the bottles on his belt, takes one with a jerk and ends where `throw` begins. Only spine, head and right arm, so his legs and his left arm walk on. hit = his hand closes round the bottle.
 kick: the flat right boot against something as high as his hip (a vending machine), and then it hurts: he holds the foot and hops on the other one. hit = the boot is on it, FRONT = how far in front of him that is."""
 import sys, os, json
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from pose import *
-Q = Pose(sys.argv[1]); g, I, first, fk, turn, limb = Q.g, Q.I, Q.first, Q.fk, Q.turn, Q.limb; OUT = sys.argv[2]; FPS = 30; h = I['Hips']; R0, T0 = first('rest'); FIST = first('swig', 9)[0]; TH = first('throw', .3)[0]; W0, P0 = fk(R0, T0); pq = W0[g.par[h]]
+Q = Pose(sys.argv[1]); g, I, first, fk, turn, limb = Q.g, Q.I, Q.first, Q.fk, Q.turn, Q.limb; OUT = sys.argv[2]; FPS = 30; h = I['Hips']; R0, T0 = first('rest' if 'rest' in g.clips() else 'calm'); FIST = first('swig', 9)[0]; TH = first('throw', .3)[0]; W0, P0 = fk(R0, T0); pq = W0[g.par[h]]
 A = lambda *x: np.array(x, float); F = [I[k] for k in I if k.startswith('RightHand') and k != 'RightHand']; FL = [I[k] for k in I if k.startswith('LeftHand') and k != 'LeftHand']; ARM = lambda s: (s + 'Arm', s + 'ForeArm', s + 'Hand'); LEG = lambda s: (s + 'UpLeg', s + 'Leg', s + 'Foot')
 def save(name, RR, TT, keep):
     RR, TT = np.array(RR), np.array(TT)
@@ -12,7 +12,7 @@ def save(name, RR, TT, keep):
     ang = np.degrees(2 * np.arccos(np.clip(np.abs((RR[1:] * RR[:-1]).sum(-1)), 0, 1))); w = np.unravel_index(ang.argmax(), ang.shape); print(name, len(RR), 'frames', round((len(RR) - 1) / FPS, 2), 's, biggest turn', round(float(ang.max())), g.names[w[1]], 'at', round(w[0] / FPS, 2))
     json.dump({'fps': FPS, 'frames': len(RR), 'hips': [round(float(v), 4) for v in TT.ravel()], 'tr': {n: [round(float(v), 4) for v in RR[:, i].ravel()] for i, n in enumerate(g.names) if n.startswith('mixamorig') and keep(n)}}, open(os.path.join(OUT, name + '.json'), 'w'), separators=(',', ':'))
 # ---- the bottle off the belt
-GRAB, UP, END = .27, .46, .87; bottle = P0[I['bottle_1']]; RR, TT, miss = [], [], 0
+GRAB, UP, END = .27, .46, .87; SIZE = 1 if 'bottle_1' in I else P0[I['RightArm']][1] / 1.383; one = A; A = lambda *x: one(*x) * SIZE; bottle = P0[I['bottle_1']] if 'bottle_1' in I else P0[I['RightUpLeg']] + A(-.17, .27, .24); RR, TT, miss = [], [], 0
 for i in range(int(round(END * FPS)) + 1):
     t = i / FPS; R, T = R0.copy(), T0.copy(); down = sm(t, 0, GRAB - .03) * (1 - sm(t, GRAB + .05, UP)); yank = sm(t, GRAB + .02, UP - .04) * (1 - sm(t, UP, END)); ready = sm(t, GRAB + .08, UP + .16)
     for n in ('Spine', 'Spine1', 'Spine2'): turn(R, T, n, 5 * down - 3 * yank, -4 * down + 5 * yank, 3 * down - 1.5 * yank)
@@ -29,7 +29,9 @@ for i in range(int(round(END * FPS)) + 1):
     for j in F: R[j] = mix(mix(R0[j], g.R[j], wide * .8), FIST[j], snap)
     RR.append(R); TT.append(T[h])
 print('belt: arm short by cm', round(miss * 100, 1)); save('belt', RR, TT, lambda n: any(s in n for s in ('Spine', 'Neck', 'Head', 'Right')) and not any(s in n for s in ('UpLeg', 'Leg', 'Foot', 'Toe')))
-# ---- the kick, and what it does to his foot
+A = one
+if 'bottle_1' not in I: raise SystemExit()
+# ---- the kick, and what it does to his foot (Santa only)
 COCK, HIT, OFF, HOP, N, END = .30, .42, .56, .86, 3, 2.75; ONE = .40; DONE = HOP + N * ONE; RR, TT, front, miss = [], [], 0, 0; f0 = P0[I['RightFoot']]; toes = lambda d: qmul(rotvec(np.radians(A(d, 0, 0))[None])[0], W0[I['RightFoot']])
 for i in range(int(round(END * FPS)) + 1):
     t = i / FPS; R, T = R0.copy(), T0.copy(); cock = sm(t, .02, COCK) * (1 - sm(t, COCK, HIT)); hit = sm(t, COCK + .02, HIT) * (1 - sm(t, HIT + .07, OFF + .08)); hurt = sm(t, HIT + .10, HOP) * (1 - sm(t, DONE - .05, DONE + .40)); one = cock + hit + hurt; one = min(1, one)
