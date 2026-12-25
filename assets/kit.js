@@ -90,7 +90,8 @@ async function mesh(D, all) {
 }
 
 // what answers to things that happen in the street, in every street by itself: all that has windows, and the snowmen. near(scene, x, z, r) = those that stand in the scene within r metres
-const known = [], know = A => { if (A.panes.length || /^snow(_|m)/.test(A.item.id) && !/_far$/.test(A.item.id)) known.push(new WeakRef(A)); };
+// the simple version of a house (id_far) has the windows of the real one
+const known = [], panesOf = new Map(), know = A => { const id = A.item.id, far = id.endsWith('_far'); if (A.panes.length) panesOf.set(id, A.panes); else if (far) { const none = A.panes; Object.defineProperty(A, 'panes', { get: () => panesOf.get(id.slice(0, -4)) || none }); known.push(new WeakRef(A)); return; } if (A.panes.length || /^snow(_|m)/.test(A.item.id) && !/_far$/.test(A.item.id)) known.push(new WeakRef(A)); };
 export function near(scene, x, z, r) { const out = []; for (let i = known.length - 1; i >= 0; i--) { const A = known[i].deref(); if (!A) { known.splice(i, 1); continue; } let o = A.root, on = o.visible; while (on && o.parent) { o = o.parent; on = o.visible; } if (!on || o !== scene) continue; const e = A.root.matrixWorld.elements; if (Math.hypot(e[12] - x, e[14] - z) < r) out.push(A); } return out; }
 
 // makes one: { root, parts, acts, act(name, on), step(dt, t), solids, spots, lights, kids, tris, draws, item }.  make('street', 'bench', opt) or make('street/bench', null, opt)
