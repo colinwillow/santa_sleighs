@@ -18,22 +18,38 @@ export const SPOTS = {
     { id: 'street/booth', far: 1, at: [-3.75, -20.2, Math.PI / 2], mouth: [0, 1.15, .5], wide: .8, gap: 0, call: 'ring', own: ['open', 'phone'], late: .75, gives: 'cookie' },
   ],
 };
+// the same for things that somebody has put into a town, by their name. gives: a list; which of them is in it follows from the place where it stands. back: it opens at the back. any: nothing at all is an answer too
+export const KINDS = {
+  dumpster: { mouth: [0, 1.15, .5], wide: 1.9, lid: 'open', gap: .34, gives: ['cookie', 'snowblower', 'gatling', 'cookie', 'bauble'] },
+  mailbox: { mouth: [0, 1.0, .3], wide: .5, lid: 'cough', gap: 0, gives: ['cookie'] },
+  bin: { mouth: [0, .84, .1], wide: .5, lid: 'open', gap: .3, gives: ['cookie', 'bite', 'cookie'] },
+  clothes_box: { mouth: [0, 1.25, .45], wide: .85, gap: 0, call: 'burp', own: ['feed'], shy: 3.6, again: 5 },
+  booth: { mouth: [0, 1.15, .5], wide: .8, gap: 0, call: 'ring', own: ['open', 'phone'], late: .75, gives: ['cookie'] },
+  car: { mouth: [0, 1.0, -2.35], back: 1, wide: 1.3, lid: 'trunk', gap: .16, gives: ['crossbow', 'cookie', 'sack', 'milk'] },
+  fridge: { mouth: [0, .9, .3], wide: .6, lid: 'open', gap: .12, gives: ['milk'] },
+};
+const ALIAS = { dumpster_shut: 'dumpster', dumpster_green: 'dumpster', bin_open: 'bin', bin_light: 'bin', fridge_teal: 'fridge' }, kindOf = A => { const n = A.item?.id?.split('/').pop(); return KINDS[n] ? n : ALIAS[n] || (A.state?.trunk && A.state.doorFL ? 'car' : null); };
 // near, reach: metres to its edge. push: seconds he has to walk against it. in, tug, out: the scene, in seconds. down, up: seconds in the big blow, whose way down is his way in, and backwards his way out. again: seconds until what bites bites again
 export const LOOK_IN = { far: 5.2, fight: 1.9, gone: 34, near: 4.2, reach: .75, push: .22, in: .24, tug: .3, out: .16, top: .42, down: .82, up: .3, again: 2.5, bell: [1.6, 2.8], back: 7 };
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rnd = (a, b) => a + Math.random() * (b - a), turn = a => Math.atan2(Math.sin(a), Math.cos(a)), K = LOOK_IN;
-export async function search(S, r, H, F, snd, { smash, free, give, list }) {
+export async function search(S, r, H, F, snd, { smash, free, give, list, live }) {
   const { P, I, C } = H, all = [], a = V(), b = V(), ray = new T.Raycaster(), disc = new T.CircleGeometry(1, 24), eye = new T.CircleGeometry(.03, 10).scale(1, .8, 1); let now = null, t = 0, push = 0, sum = 0;
   const glow = () => { const o = new T.Mesh(disc, shine('float f=max(0.,1.-d); f=f*f*(3.-2.*f); gl_FragColor=vec4(vec3(1.,.66,.26)*f*k,1.);')); o.userData.noShadow = 1; o.renderOrder = 3; o.visible = false; return o; };
-  for (const s of list) { const A = s.id ? await make(s.id, null, s.opt || {}) : { root: new T.Group(), item: { size: s.size }, state: {}, step() {} }; if (s.id) place(S, A, ...s.at); else { A.root.position.set(s.at[0], S.ground(s.at[0], s.at[1]), s.at[1]); A.root.rotation.y = s.at[2]; } A.root.updateMatrixWorld(true); const [w, , d] = A.item.size, e = { s, A, hx: w / 2, hz: d / 2, m: V(...s.mouth).applyMatrix4(A.root.matrixWorld), front: V(Math.sin(s.at[2]), 0, Math.cos(s.at[2])), inv: A.root.matrixWorld.clone().invert(), light: glow(), k: 0, ring: rnd(.2, .8), done: false, wait: 0, eyes: null, D: 99 };
-    e.light.scale.set(s.wide * .62, .3, 1); e.light.position.copy(e.m).addScaledVector(e.front, .16); e.light.rotation.y = s.at[2]; S.scene.add(e.light);
+  function enter(s, A) { A.root.updateMatrixWorld(true); const [w, , d] = s.size || A.item.size, y = s.at[2] + (s.back ? Math.PI : 0), e = { s, A, hx: w / 2, hz: d / 2, m: V(...s.mouth).applyMatrix4(A.root.matrixWorld), front: V(Math.sin(y), 0, Math.cos(y)), inv: A.root.matrixWorld.clone().invert(), light: glow(), k: 0, ring: rnd(.2, .8), done: false, wait: 0, eyes: null, D: 99 };
+    e.light.scale.set(s.wide * .62, .3, 1); e.light.position.copy(e.m).addScaledVector(e.front, .16); e.light.rotation.y = y; S.scene.add(e.light);
     if (s.gives === 'bite') { const g = new T.Group(), m = new T.MeshBasicMaterial({ color: 0xf2c33c }), n = new T.MeshBasicMaterial({ color: 0x14130d }); for (const x of [-1, 1]) { const o = new T.Mesh(eye, m), q = new T.Mesh(eye, n); o.position.set(x * .075, 0, 0); q.position.set(x * .07, 0, .004); q.scale.set(.3, .8, 1); g.add(o, q); } g.scale.setScalar(1.5); g.position.set(0, .8, .2); g.traverse(o => { o.userData.noShadow = 1; }); A.root.add(g); g.visible = false; e.eyes = g; }
+    all.push(e); return e; }
+  for (const s of list) { const A = s.id ? await make(s.id, null, s.opt || {}) : { root: new T.Group(), item: { size: s.size }, state: {}, step() {} }; if (s.id) place(S, A, ...s.at); else { A.root.position.set(s.at[0], S.ground(s.at[0], s.at[1]), s.at[1]); A.root.rotation.y = s.at[2]; } const e = enter(s, A);
     // from far away its simple version, and none at all where nobody could tell
-    if (s.far) { e.F = await make(s.id, null, { ...s.opt, far: 1 }); e.F.root.position.copy(A.root.position); e.F.root.quaternion.copy(A.root.quaternion); e.F.root.visible = false; e.F.root.traverse(o => { o.userData.noShadow = 1; }); S.scene.add(e.F.root); }
-    all.push(e); }
-  bakeShadow(r, S.scene);
+    if (s.far) { e.F = await make(s.id, null, { ...s.opt, far: 1 }); e.F.root.position.copy(A.root.position); e.F.root.quaternion.copy(A.root.quaternion); e.F.root.visible = false; e.F.root.traverse(o => { o.userData.noShadow = 1; }); S.scene.add(e.F.root); } }
+  if (list.length) bakeShadow(r, S.scene);
+  // what stands in a town comes and goes as he walks; what he has emptied stays empty
+  const empty = new Set(); let look0 = 0;
+  function around() { const now2 = new Set(live().filter(A => A?.root.visible)); for (let i = all.length; i--;) { const e = all[i]; if (e.key && !now2.has(e.A) && now?.e !== e) { if (e.done) empty.add(e.key); S.scene.remove(e.light); if (e.eyes) e.A.root.remove(e.eyes); all.splice(i, 1); } }
+    for (const A of now2) { const p = A.root.position; if (Math.hypot(p.x - P.pos.x, p.z - P.pos.z) > 9 || all.some(e => e.A === A)) continue; const k = kindOf(A); if (!k) continue; const key = k + Math.round(p.x) + ',' + Math.round(p.z), K0 = KINDS[k], n = Math.abs(Math.round(p.x) * 7 + Math.round(p.z) * 13); A.root.updateMatrixWorld(true); a.set(0, 0, 1).transformDirection(A.root.matrixWorld); const e = enter({ ...K0, gives: K0.gives?.[n % K0.gives.length], at: [p.x, p.z, Math.atan2(a.x, a.z)] }, A); e.key = key; e.done = empty.has(key); } }
   // how far he is from its edge
   const far = e => { a.copy(P.pos).applyMatrix4(e.inv); return Math.hypot(Math.max(0, Math.abs(a.x) - e.hx), Math.max(0, Math.abs(a.z) - e.hz)); };
-  const ready = e => !now && !e.done && e.wait <= 0 && e.D < K.reach && P.grounded && free();
+  const ready = e => (!e.s.back || Math.hypot(e.m.x - P.pos.x, e.m.z - P.pos.z) < 1.25) && !now && !e.done && e.wait <= 0 && e.D < K.reach && P.grounded && free();
   const start = e => { if (!ready(e)) return false; if (e.s.own) { for (const n of e.s.own) e.A.act(n, 1); snd.go('tok', .6, .6); if (e.s.shy) { a.copy(P.pos).sub(e.m).setY(0).normalize(); P.vel.set(a.x * e.s.shy, 3.2, a.z * e.s.shy); P.grounded = false; P.air = .13; P.jumps = 1; } if (e.s.gives) { e.done = true; e.owes = e.s.late; } else e.wait = e.s.again; return true; } bit = false; now = { e, t: 0, out: false }; P.vel.set(0, 0, 0); smash.go(); smash.t = K.top; return true; };
   let down = null, skip = false;
   addEventListener('pointerdown', e => { down = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp }; }, true);
@@ -53,11 +69,11 @@ export async function search(S, r, H, F, snd, { smash, free, give, list }) {
     if (u > K.in + K.tug && !now.out) { now.out = true; out(e); }
     if (u > K.in + K.tug + K.out) { smash.stop(); e.done = true; now = null; after = .35; } }
   function out(e) { snd.go('pop', .7, .75); F.spray(e.m, 16, [F.cols.WHITE, F.cols.CREAM, F.cols.GOLD], .06, 3, V(0, 1, 0), 2.4); if (e.s.gives === 'cookie') S.drop?.('cookie', { x: e.m.x, y: e.m.y, z: e.m.z }, e.front); else give(e.s.gives, a.copy(e.m), e.s.at[2]); }
-  function step(dt) { t += dt; const F0 = (S.foes || []).some(f => f.alive && !f.asleep && !f.thing && f.pos.y > -50) ? K.fight : K.far; for (const e of all) { e.D = far(e); if (e.F) { const f = e.D > (now?.e === e ? 99 : e.low ? F0 - .4 : F0 + .4); e.low = f; e.A.root.visible = !f; e.F.root.visible = f && e.D < K.gone; } e.wait -= dt; const bites = e.s.gives === 'bite', close = e.D < K.near && !e.done && e.wait <= 0; e.k += ((close ? 1 : 0) - e.k) * (1 - Math.exp(-5 * dt)); if (now?.e !== e && !e.done && e.s.gap) lid(e, close ? e.s.gap * (.75 + .25 * Math.sin(t * (bites ? 9 : 3.1))) : 0);
+  function step(dt) { t += dt; if (live && !now && (look0 -= dt) < 0) { look0 = .4; around(); } const F0 = (S.foes || []).some(f => f.alive && !f.asleep && !f.thing && f.pos.y > -50) ? K.fight : K.far; for (const e of all) { e.D = far(e); if (e.F) { const f = e.D > (now?.e === e ? 99 : e.low ? F0 - .4 : F0 + .4); e.low = f; e.A.root.visible = !f; e.F.root.visible = f && e.D < K.gone; } e.wait -= dt; const bites = e.s.gives === 'bite', close = e.D < K.near && !e.done && e.wait <= 0; e.k += ((close ? 1 : 0) - e.k) * (1 - Math.exp(-5 * dt)); if (now?.e !== e && !e.done && e.s.gap) lid(e, close ? e.s.gap * (.75 + .25 * Math.sin(t * (bites ? 9 : 3.1))) : 0);
       const L = e.light; L.visible = !bites && e.k > .02; if (L.visible) L.material.uniforms.k.value = e.k * (1.05 + .3 * Math.sin(t * 5.3) * Math.sin(t * 3.7)); if (e.eyes) { e.eyes.visible = e.k > .3 && Math.sin(t * 1.9) > -.96; e.eyes.position.y = .76 + .06 * e.k; }
       if (close && now?.e !== e && (e.ring -= dt) < 0) { e.ring = rnd(...K.bell); if (bites) { e.A.hit?.('knock'); e.A.act?.('knock', 1); } else { snd.go('bell', .13 * (1 - e.D / (K.near + 1)) + .03, 2.1); e.A.act?.(e.s.call || 'knock', 1); } }
       if (e.owes > 0 && (e.owes -= dt) <= 0) out(e);
-      if (!e.low) e.A.step(dt, t); }
+      if (!e.low && !e.key) e.A.step(dt, t); }
     if (now) return scene(dt);
     // walking against it is asking
     sum = Math.hypot(I.x, I.y);
