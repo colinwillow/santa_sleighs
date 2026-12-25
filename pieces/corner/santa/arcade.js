@@ -29,6 +29,14 @@ export const ARC = {
   sweepA:  { act: 'a_sweep', near: 1.15, side: 1, fx: 'sweep', line: [[-1.7, 1.5, -.3], [-.3, 0, 1.2], [1.2, .85, 1.3]] },
   sweepLA: { act: 'a_back', near: 1.1, side: -1, fx: 'sweepL', line: [[1.3, 1.45, .3], [.3, 0, 1.1], [-1.7, 1.0, .6]] },
   smashA:  { act: 'a_smash', near: 1.15, side: 'above', last: true, fx: 'smash', line: [[0, 2.7, -.7], [0, 1.1, 1.3], [0, .4, 1.9]] } };
+// with a gun: held by its middle, it hits with its muzzle end
+Object.assign(ARC, {
+  gun:     { act: 'g_sweep', near: 1.2, side: 1, fx: 'sweep', line: [[-1.7, 1.5, -.3], [-.3, 0, 1.2], [1.2, .85, 1.3]] },
+  gunL:    { act: 'g_back', near: 1.0, side: -1, fx: 'sweepL', line: [[1.3, 1.45, .3], [.3, 0, 1.1], [-1.6, 1.0, .6]] },
+  gunS:    { act: 'g_smash', near: 1.2, side: 'above', last: true, fx: 'smash', line: [[0, 2.6, -.6], [0, 1.0, 1.3], [0, .4, 1.8]] },
+  gunA:    { act: 'g_sweepA', near: 1.1, side: 1, fx: 'sweep', line: [[-1.7, 1.5, -.3], [-.3, 0, 1.2], [1.2, .85, 1.3]] },
+  gunLA:   { act: 'g_backA', near: .95, side: -1, fx: 'sweepL', line: [[1.3, 1.45, .3], [.3, 0, 1.1], [-1.6, 1.0, .6]] },
+  gunSA:   { act: 'g_smashA', near: 1.1, side: 'above', last: true, fx: 'smash', line: [[0, 2.6, -.6], [0, 1.0, 1.3], [0, .4, 1.8]] } });
 ARC.spin.spin = 1.35;
 // in the air: hang = he sinks no faster while the start pose stands, v = up or down to the other one at most
 const SKY = { hang: 1.2, v: 17 };
@@ -38,30 +46,35 @@ const LURCH = { cock: .032, v: 26, T: [.064, .15], free: 1.25, free0: .075, big:
 export const STILL = { hit: .09, last: .15, full: .18 };
 // after it: hold = the contact pose, hit / miss = until the next may begin, back = springing back, back0 = when it met nobody, end = the ready stance before he goes on as he was; push: metres a second he bounces off
 const AFTER = { hold: .035, hit: .01, miss: .07, back: .12, back0: .2, end: .06, push: 1.5, lens: .045 };
+// a heavy gun: the start pose stands that much longer, the next blow may begin later, he springs back slower
+const HEAVY = { cock: .034, hit: .055, back: 1.35 };
 const F = i => i / 30;
 // the pause menu's small picture: his fist, with the star = arcade, without = as before
 const fist = ({ area }, on) => (on ? area('M50 6 L58 27 L78 14 L73 36 L95 40 L76 52 L90 71 L67 67 L64 90 L49 73 L33 89 L31 66 L9 70 L24 51 L5 38 L28 36 L23 14 L42 27 Z', '#e9ae3c', 3.5) : '') + area('M30 62 L30 45 C30 37 39 36 41 41 C42 34 51 33 53 39 C55 33 63 34 64 40 C67 36 74 39 73 46 L72 60 C71 70 62 74 52 74 C40 75 31 72 30 62 Z', '#b84634', 4) + area('M34 73 h33 v11 h-33 Z', '#f1ead2', 3.5);
 export function arcade(H, A, X) {
   const { P, B } = H, at = new T.Vector3(), a1 = new T.Vector3(), a2 = new T.Vector3(), sm = B.skin.material.uniforms.uSmear?.value, W = (yaw, p, o) => o.set(P.pos.x + Math.cos(yaw) * p[0] + Math.sin(yaw) * p[2], P.pos.y + p[1], P.pos.z - Math.sin(yaw) * p[0] + Math.cos(yaw) * p[2]), small = B.W.elf ? .6 : 1;
-  // his body for a picture: longer along the way, or squashed
-  const shape = (z, y) => { const x = 1 / Math.sqrt(z * y); B.root.scale.set(x, y, z); };
+  // his body for a picture: longer along the way, or squashed. Only for the drawing (K.draw, last thing in street.html's step): whoever reads his bones back meanwhile, the weapons above all, gets crooked angles out of a stretched body
+  const form = new T.Vector3(1, 1, 1), shape = (z, y) => form.set(1 / Math.sqrt(z * y), y, z);
   const show = (q, f) => { q.a.t = Math.min(q.a.len - 1e-3, F(f)); q.a.run(0); };
   const K = {
+    draw(on) { if (on) B.root.scale.copy(form); else B.root.scale.set(1, 1, 1); },
     // the start pose: at once
-    begin(name, b, k, big, to) { const R = ARC[name], a = A[R.act]; a.whole = true; a.go(true); const yaw = to ?? X.heading(), q = { arc: R, b, a, k, big, to, yaw, f: X.seek(yaw), v0: Math.hypot(P.vel.x, P.vel.z), rush: P.sprint || 0, t: 0, part: 'cock', go: false, hit: false, met: new Set(), free: false }; q.f && (q.yaw = Math.atan2(q.f.pos.x - P.pos.x, q.f.pos.z - P.pos.z)); if (b.air) { P.flip = null; P.jumpT = 9; } show(q, 0); shape(.96, .93); return q; },
-    end(q) { shape(1, 1); B.root.scale.set(1, 1, 1); sm?.set(0, 0, 0); q.fx?.stop?.(); q.fx = null; },
+    begin(name, b, k, big, to, flick) { const R = ARC[name], a = A[R.act]; a.whole = true; a.go(true); const yaw = to ?? X.heading(), q = { arc: R, b, a, k, big, to, flick, yaw, f: X.seek(yaw, undefined, flick), v0: Math.hypot(P.vel.x, P.vel.z), rush: P.sprint || 0, t: 0, part: 'cock', heavy: b.gun && X.heavy() ? 1 : 0, go: false, hit: false, met: new Set(), free: false }; q.f && (q.yaw = Math.atan2(q.f.pos.x - P.pos.x, q.f.pos.z - P.pos.z)); if (b.air) { P.flip = null; P.jumpT = 9; } show(q, 0); shape(.96, .93); return q; },
+    // the thumb went another way than up: he turns there, start pose and all
+    aim(q, yaw) { q.to = yaw; q.flick = true; q.f = X.seek(yaw, undefined, true); q.yaw = q.f ? Math.atan2(q.f.pos.x - P.pos.x, q.f.pos.z - P.pos.z) : yaw; },
+    end(q) { shape(1, 1); sm?.set(0, 0, 0); q.fx?.stop?.(); q.fx = null; },
     step(q, dt) { const R = q.arc, b = q.b; q.t += dt; q.free = false;
       if (b.air && !P.grounded) { P.jumpT = 9; this.sky(q); } if (q.part === 'cock') { if (q.f && !q.f.alive) q.f = null; if (q.to == null) { const y = X.heading(); if (Math.abs(turn(y - (q.ask ?? y))) > .3 || !q.f) q.f = X.seek(y); q.ask = y; q.yaw = q.f ? Math.atan2(q.f.pos.x - P.pos.x, q.f.pos.z - P.pos.z) : y; }
-        show(q, q.t < .05 ? 0 : Math.floor(q.t * 14) % 2 ? 0 : 1); P.blow = { yaw: q.yaw, v: Math.min(q.v0, RUN) * .55 * Math.exp(-7 * q.t) }; if (q.go && q.t >= LURCH.cock) this.leave(q); return; }
+        show(q, q.t < .05 ? 0 : Math.floor(q.t * 14) % 2 ? 0 : 1); P.blow = { yaw: q.yaw, v: Math.min(q.v0, RUN) * .55 * Math.exp(-7 * q.t) }; if (q.go && q.t >= LURCH.cock + HEAVY.cock * q.heavy) this.leave(q); return; }
       if (q.part === 'lurch') { const f = q.f; let left; if (f) { const x = f.pos.x - P.pos.x, z = f.pos.z - P.pos.z, l = Math.hypot(x, z); if (l > .05) q.yaw = Math.atan2(x, z); left = l - f.r - R.near * small; } else left = q.D - q.gone;
         const T1 = q.T - q.t + dt; if (T1 <= dt * .6) { this.meet(q); return; } const v = clamp(left / Math.max(dt, T1), f ? -6 : 0, LURCH.v * 1.5); q.gone += v * dt; P.vel.x = Math.sin(q.yaw) * v; P.vel.z = Math.cos(q.yaw) * v; P.yaw = q.yaw; P.blow = { yaw: q.yaw, v }; const u = q.t / q.T; show(q, u < .55 ? 2 : 3); const s = Math.min(1, v / 14); shape(1 + LURCH.stretch * s * (1 + .4 * q.k), 1 - .07 * s); sm?.set(Math.sin(q.yaw), .0, Math.cos(q.yaw)).multiplyScalar(LURCH.smear * s * (u < .55 ? .6 : 1) * (q.big ? 1.3 : 1) * small); return; }
       // from here on it has met, or not
-      const c = q.met.size || q.thing, hold = AFTER.hold * (R.last ? 2 : 1), back = c ? AFTER.back : AFTER.back0; q.free = q.t >= (c ? AFTER.hit : AFTER.miss) && (!R.last || q.t > hold);
+      const c = q.met.size || q.thing, hold = AFTER.hold * (R.last ? 2 : 1), back = (c ? AFTER.back : AFTER.back0) * (q.heavy ? HEAVY.back : 1); q.free = q.t >= (c ? AFTER.hit : AFTER.miss) + HEAVY.hit * q.heavy && (!R.last || q.t > hold);
       if (q.t < hold) { show(q, q.t < .016 ? 4 : 5); shape(q.t < .016 ? 1.1 : 1.04, .98); sm?.multiplyScalar(0); P.blow = { yaw: q.yaw, v: c ? 0 : q.out }; }
       else { const u = clamp((q.t - hold) / back, 0, 1), e = 1 - (1 - u) ** 2, s = Math.sin(Math.min(1, u * 1.6) * Math.PI) * .05; q.fx?.stop?.(); q.fx = null; show(q, 5 + 2 * Math.floor(e * 4.99) / 4); shape(1 - s, 1 + s); q.out = damp(q.out, c ? 0 : Math.min(q.v0, RUN) * .6, 14, dt); P.blow = { yaw: q.yaw, v: c ? -AFTER.push * (1 - e) : q.out }; if (u >= 1) q.done = q.t > hold + back + AFTER.end || X.moves(); else if (u > .5 && X.moves()) q.done = true; if (b.air && P.grounded) q.done = true; } },
     // the way up or down to whoever he goes for: there with the contact, then held for a moment
     sky(q) { const b = q.b, f = q.f && !q.f.prop ? q.f : null; if (q.part === 'cock') P.vel.y = Math.max(P.vel.y, -SKY.hang); else if (q.part === 'lurch') P.vel.y = f ? clamp((Math.max(f.pos.y + f.h * .45 - .95, X.least(b)) - P.pos.y) / Math.max(.016, q.T - q.t), -SKY.v, SKY.v) : Math.max(P.vel.y, .6); else if (!q.hopped) { q.hopped = true; P.vel.y = q.met.size ? b.hop : Math.max(P.vel.y, b.hop * .5); } },
-    leave(q) { const R = q.arc; q.t = 0; q.part = 'lurch'; q.gone = 0; const f = q.f = q.f && q.f.alive ? q.f : q.to == null ? X.seek(q.yaw) : q.f; let D; if (f) { D = Math.max(0, Math.hypot(f.pos.x - P.pos.x, f.pos.z - P.pos.z) - f.r - R.near * small); q.T = clamp(D / LURCH.v, ...LURCH.T); } else { D = LURCH.free + LURCH.big * q.k + Math.min(q.v0, 9) * .08; q.T = LURCH.free0 + .03 * q.k; } q.D = D; q.out = f ? 0 : Math.min(q.v0, RUN) * .6 + 1;
+    leave(q) { const R = q.arc; q.t = 0; q.part = 'lurch'; q.gone = 0; const f = q.f = q.f && q.f.alive ? q.f : q.to == null || q.flick ? X.seek(q.yaw, undefined, q.flick) : q.f; let D; if (f) { D = Math.max(0, Math.hypot(f.pos.x - P.pos.x, f.pos.z - P.pos.z) - f.r - R.near * small); q.T = clamp(D / LURCH.v, ...LURCH.T); } else { D = LURCH.free + LURCH.big * q.k + Math.min(q.v0, 9) * .08; q.T = LURCH.free0 + .03 * q.k; } q.D = D; q.out = f ? 0 : Math.min(q.v0, RUN) * .6 + 1;
       X.say(q.big || R.last ? .9 : .7, q.big || R.last ? .8 : 1.12); const FX = X.FX(); if (!FX) return; const y = q.yaw, go = Math.max(.2, D); if (R.line) { const dy = q.b.air && f && !f.prop ? clamp(Math.max(f.pos.y + f.h * .45 - .95, X.least(q.b)) - P.pos.y, -SKY.v * q.T, SKY.v * q.T) : 0, end = o => { o.y += dy; o.x += Math.sin(y) * go; o.z += Math.cos(y) * go; return o; }; const s = p => [p[0] * small, p[1] * small, p[2] * small]; end(W(y, s(R.line[0]), at)); end(W(y, s(R.line[2]), a1)); W(y, s(R.line[1]), a2).sub(P.pos); q.fx = FX.slash(R.fx || (q.big ? 'haymaker' : 'hook'), at, a1, a2, 1.35 + .4 * q.k); } else if (R.spin) FX.spin(() => P.pos.clone().setY(P.pos.y + 1.05 * small), R.spin * small, -1, .35); if (D > .8 || R.last) FX.dash(P.pos, at.set(Math.sin(y), 0, Math.cos(y))); },
     meet(q) { q.part = 'met'; q.t = 0; q.hit = true; P.vel.x = P.vel.z = 0; P.yaw = q.yaw; show(q, 4); shape(1.1, .98); sm?.multiplyScalar(.45); const c = X.meet(q); q.thing = !q.met.size && c > 0; P.blow = { yaw: q.yaw, v: c ? 0 : q.out }; if (c && (q.big || q.arc.last)) H.C.punch = AFTER.lens; },
   };

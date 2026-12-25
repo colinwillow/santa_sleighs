@@ -17,7 +17,7 @@ export function elfish(S, B, M) {
   const len = n => A[n].getClip().duration, calm = () => P.grounded && !P.over && Math.hypot(P.vel.x, P.vel.z) < .15;
   const listen = X => { arm = X; const fly = X.F.fly, blow = X.F.blow;
     X.F.fly = (kind, from, d, ...r) => { const k = SHOT[kind], l = Math.hypot(d.x, d.z); if (k && l > .01) { slip.x -= d.x / l * k; slip.z -= d.z / l * k; slip.clampLength(0, MOST); if (k > 1.5) jolt = Math.min(1, k / 5); } return fly.call(X.F, kind, from, d, ...r); };
-    X.F.blow = (kind, from, yaw, o) => { const n = blow.call(X.F, kind, from, yaw, o); if (!n && ROUND[kind] && WAY[o.act] && !spin && P.grounded) spin = { t: 0, len: ROUND[kind], way: WAY[o.act] }; return n; }; };
+    X.F.blow = (kind, from, yaw, o) => { const n = blow.call(X.F, kind, from, yaw, o); if (!n && !o.still && ROUND[kind] && WAY[o.act] && !spin && P.grounded) spin = { t: 0, len: ROUND[kind], way: WAY[o.act] }; return n; }; };
   const held = () => arm && arm.G?.g.visible ? arm.id : null;
   const move = M.move; M.move = dt => { if (slip.lengthSq() > 1e-4) { P.pos.x += slip.x * dt; P.pos.z += slip.z * dt; slip.multiplyScalar(Math.exp(-(P.grounded ? DRAG : 1.5) * dt)); } move(dt); };
   // something else moves his body: a blow, a letter, a seat, the milk
