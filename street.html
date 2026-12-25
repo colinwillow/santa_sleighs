@@ -58,7 +58,8 @@ if (LD || AR) { cam.updateMatrixWorld(); await Promise.race([r.compileAsync(S.sc
 step(0);
 if (!q.has('shot')) (function loop(n) { requestAnimationFrame(loop); const ms = n - last, dt = Math.min(.1, Math.max(0, ms / 1000)); last = n; if (!MENU.open) { SH.tick(ms); step(dt); } })(last);
 // ?fps=1: everything about the speed in one screenshot (sharp.js)
-if (q.has('fps')) SH.panel(() => MENU.open);
+if (q.get('fps') !== '0' && !q.has('shot')) import('./assets/fps.js').then(m => m.counter(() => MENU?.open || document.body.classList.contains('ld')));
+if (q.has('fps') && q.get('fps') !== '0') SH.panel(() => MENU.open);
 if (q.has('shot') && !q.has('santa')) H.B.root.visible = false; if (q.has('shot')) step(0); LOOK.play = true; setTimeout(sharpen, 1200);
 // is it a bad moment to hand over a big picture? 2 = a monster is about, 1 = the camera turns, 0 = calm
 { const was = cam.quaternion.clone(); LOOK.calm = () => { const turns = was.angleTo(cam.quaternion) > .004; was.copy(cam.quaternion); const P = H.P.pos; return (S.foes || []).some(f => f.alive !== false && f.pos && Math.hypot(f.pos.x - P.x, f.pos.z - P.z) < 25) ? 2 : turns ? 1 : 0; }; }
