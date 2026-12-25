@@ -125,7 +125,7 @@ export async function hunt(S, r, cam, H, q, o = {}) {
     const turn = wrap(Math.atan2(d.x, d.z) - y), s = b.state;
     // eyes on him
     { const g = A.root.rotation.y, x = aim.x - A.root.position.x, w = aim.z - A.root.position.z; if (blind > 0 || s === 'asleep' || (s === 'wake' && b.t < 4)) A.aimAt(); else A.aimAt((x * c(g) - w * n(g)) / z, ((aim.y ?? pos.y) + 1.1 - A.root.position.y) / z, (x * n(g) + w * c(g)) / z); }
-    if (s === 'asleep') { if (!foe.thing && !watched && (foe.call || (D < K.wake && (!K.past || own || P.pos.z < pos.z - K.past)))) { b.setState('wake'); if (K.skip) b.t = K.skip; laid = true; bake(false); } return; }
+    if (s === 'asleep') { if (!foe.thing && !watched && (foe.call || (D < K.wake && (!K.past || own || S.open || P.pos.z < pos.z - K.past)))) { b.setState('wake'); if (K.skip) b.t = K.skip; laid = true; bake(false); } return; }
     if (held > 0 && s !== 'wake' && s !== 'dead') { held -= dt; if (s !== 'hit') b.setState('hit'); return; }
     if (lies > 0 && s !== 'wake' && s !== 'dead') { if (s !== 'hit') b.setState('hit'); return; }
     if (s === 'wake' || s === 'hit' || s === 'dead') return;
@@ -134,7 +134,7 @@ export async function hunt(S, r, cam, H, q, o = {}) {
     if (s === 'attack') { if (!A.hot && !bit && b.t < .9) b.yaw += clamp(turn, -1, 1) * 1.1 * dt; if (A.hot && !bit) { at.set(pos.x + n(y) * K.front * z, 0, pos.z + c(y) * K.front * z); if (Math.hypot(aim.x - at.x, aim.z - at.z) < K.reach * z + .3 && high < foe.h && (goal || P.rollT <= 0)) { bit = true; if (goal) goal.bite?.(foe); else if (S.cover?.some(f => f(pos, P.pos, foe))) round = 5; else if (!walled(S, pos, P.pos)) bite(); } } return; }
     // too big for that room: it waits outside
     if (foe.h > 4 && headroom(S, pos.x + n(y) * (foe.r + .4), pos.z + c(y) * (foe.r + .4), pos.y) < foe.h * .7 && Math.abs(turn) < .6) { if (s !== 'stand') { A.drive(); b.setState('stand'); } if (!(free && D < K.from * z)) return; }
-    rest -= dt; if (free && D < K.from * z && Math.abs(turn) < .4 && rest <= 0 && (goal || !S.down) && high < foe.h + .4) { bit = false; A.drive(); b.setState('attack'); rest = .7 + R() * .8; return; }
+    rest -= dt; if (free && D < K.from * z && Math.abs(turn) < .4 && rest <= 0 && (goal || S.down !== P.pos) && high < foe.h + .4) { bit = false; A.drive(); b.setState('attack'); rest = .7 + R() * .8; return; }
     const close = free && D < K.from * z * .8; if (close && Math.abs(turn) < .3) { if (s !== 'stand') { A.drive(); b.setState('stand'); } return; }
     // stuck on something: a few steps to the side
     still += dt; if (still > .8) { if (s === 'go' && !close && Math.hypot(pos.x - lx, pos.z - lz) < .22 && b.t > .8) { side = side ? -side : R() < .5 ? 1 : -1; sideT = squeeze > 0 || foe.r < .4 ? .9 : 0; squeeze = 3; } still = 0; lx = pos.x; lz = pos.z; } sideT -= dt;

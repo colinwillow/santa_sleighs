@@ -7,7 +7,7 @@ import { sitting } from '../../../pieces/corner/santa/sit/sit.js';
 import * as T from 'three';
 import { bakeShadow, U } from '../../../pieces/corner/look.js';
 import { damp, sm, turn } from '../../../pieces/corner/santa/moves.js';
-import { make } from '../../kit.js';
+import { make, PAUSE } from '../../kit.js';
 import { V, clamp } from '../rig.js';
 import { LIFT } from '../sleigh.js';
 import { space } from './space.js';
@@ -22,12 +22,12 @@ import { air } from '../drive/air.js';
 export const FLY = { fwd: 13, back: 7, side: 9, up: 5.5, down: 6.5, acc: 2.4, glide: .8, vAcc: 3, turn: 2.3, turnIn: 5, bank: .42, slip: .03, tip: .35, start: 2.7, low: .45, high: 24, aim: 1.05 };
 const TWO = new URLSearchParams(location.search).get('sleigh') === '2';
 const CAM = { wide: 8.0, tall: 10.6, up: 1.55, pitch: .30, near: 3.4, side: 1.9, sideTall: 1.3, keep: .45 }, HOP = .8, PLACE = [.15, -8.6, Math.PI + .06];
-// o.at: x, z, yaw where it is parked instead of PLACE. o.from: x, z where Santa starts, looking at it. o.nap: it sleeps under snow, wakes when he comes near, has reins and coughs before it flies (nap.js). o.hidden: loaded, but not there until show(). o.left(): told once, when he has flown up and away
+// o.gifts: false = no presents to throw and no sleeping houses. o.at: x, z, yaw where it is parked instead of PLACE. o.from: x, z where Santa starts, looking at it. o.nap: it sleeps under snow, wakes when he comes near, has reins and coughs before it flies (nap.js). o.hidden: loaded, but not there until show(). o.wait(): as long as it says true the sleigh sleeps on and he cannot get in. o.street: the street's own things in S.scene, when there is more in it (rooms, monsters): only those are cut up and sorted. o.left(): told once, when he has flown up and away
 export async function fly(S, r, cam, H, o = {}) {
   const START = o.at || PLACE; if (o.from) { const [x, z] = o.from, { P, C } = H; P.pos.set(x, 0, z); P.y = P.pos.y = S.ground(x, z); P.yaw = Math.atan2(START[0] - x, START[1] - z); C.face(P.yaw + Math.PI); C.snap(P); }
   // low: a smaller sack, so that from behind one sees him and not only his hat
   const A = await make('cars', TWO ? 'sleigh2' : 'sleigh', { low: 1, ...(o.nap ? { nap: 1, reins: 1 } : {}) }), { P, C, M, B, I } = H, W = space(S), body = A.parts.body, snd = sounds(cam), gun = shots(S, W, snd);
-  const J = { state: 'park', t: 0, pos: V(START[0], 0, START[1]), vel: V(0, 0, 0), yaw: START[2], yr: 0, pitch: 0, bank: 0, vp: 0, vb: 0, aim: 0, fire: false, lift: false, down: false, latch: false, k: 0, dt: .016, bump: 0, spot: null }; J.pos.y = S.ground(J.pos.x, J.pos.z); A.root.rotation.order = 'YXZ'; S.scene.add(A.root); W.field(S.scene);
+  const J = { state: 'park', t: 0, pos: V(START[0], 0, START[1]), vel: V(0, 0, 0), yaw: START[2], yr: 0, pitch: 0, bank: 0, vp: 0, vb: 0, aim: 0, fire: false, lift: false, down: false, latch: false, wait: o.wait, k: 0, dt: .016, bump: 0, spot: null }; J.pos.y = S.ground(J.pos.x, J.pos.z); A.root.rotation.order = 'YXZ'; S.scene.add(A.root); W.field(S.scene);
   // his sitting clip: he only breathes and looks round
   const sit = await sitting(M, 'sit_sleigh');
   // two of the street's six lamp places for the headlamp and the tail lights, carried along
@@ -39,7 +39,7 @@ export async function fly(S, r, cam, H, o = {}) {
   const both = twin(B, A, J.pos, 4.6);
   // where he stands beside it: next to it and free to stand
   const from = { p: V(0, 0, 0), yaw: 0 }, local = p => v.copy(p).sub(J.pos).applyAxisAngle(w.set(0, 1, 0), -J.yaw);
-  const near = () => { if (!A.root.visible || J.state !== 'park' || !P.grounded || P.slideT > 0 || P.rollT > 0) return false; const l = local(P.pos); return Math.max(Math.abs(l.x) - 1, 0) < 1.5 && l.z > -2.7 && l.z < 3.2; };
+  const near = () => { if (!A.root.visible || J.wait?.() || J.state !== 'park' || !P.grounded || P.slideT > 0 || P.rollT > 0) return false; const l = local(P.pos); return Math.max(Math.abs(l.x) - 1, 0) < 1.5 && l.z > -2.7 && l.z < 3.2; };
   const beside = () => { for (const [x, z] of [[1.75, .5], [-1.75, .5], [1.75, -.8], [-1.75, -.8], [2.3, .3], [-2.3, .3], [0, 3.1]]) { v.set(x, 0, z).applyAxisAngle(w.set(0, 1, 0), J.yaw).add(J.pos); if (!S.solids.some(s => { if (s.n === 'sleigh' || s.y1 < J.pos.y + .45 || s.y0 > J.pos.y + 1.7) return false; const c = Math.cos(s.yaw || 0), n = Math.sin(s.yaw || 0), dx = v.x - s.x, dz = v.z - s.z; return Math.abs(c * dx - n * dz) < (s.r ?? s.hx) + .4 && Math.abs(n * dx + c * dz) < (s.r ?? s.hz) + .4; })) break; } v.y = S.ground(v.x, v.z); return v.clone(); };
   const to = s => { J.state = s; J.t = 0; };
   const press = () => { if (near()) { from.p.copy(P.pos); from.p.y = P.y; from.yaw = P.yaw; J.k0 = J.k; to('in'); snd.go('lever', .5); solid(false); still(false); } else if (J.state === 'up' || J.state === 'air') { J.spot = W.free(J.pos, J.yaw); to('land'); } };
@@ -86,11 +86,14 @@ export async function fly(S, r, cam, H, o = {}) {
     const sd = (tall ? CAM.sideTall : CAM.side) * room; v.set(Math.cos(C.yaw), 0, -Math.sin(C.yaw)); eye.copy(look).addScaledVector(dir, full * room).addScaledVector(v, sd); look.addScaledVector(v, sd * CAM.keep); eye.y = Math.max(eye.y + (1 - room) * 1.6, S.ground(eye.x, eye.z) + .4); cam.position.copy(eye); cam.up.set(0, 1, 0); cam.lookAt(look); if (J.k < 1) { const k = J.k * J.k * (3 - 2 * J.k); cam.position.lerpVectors(po, eye, k); q2.copy(cam.quaternion); cam.quaternion.copy(qo).slerp(q2, k); } };
   C.inside = p => J.k > 0 ? false : foot.inside(p); C.veil = (p, dt) => J.k > 0 ? 0 : foot.veil(p, dt); B.shadow = r => riding() ? both(r) : own(r);
   // beside the road he takes off between wires and a pole: what stands before the lens dissolves
-  const over = o.nap ? air(S) : null, seen = C.place; if (over) W.snow.visible = false; if (over) C.place = (p, dt) => { W.snow.visible = J.k > 0; const low = J.k > 0 && cam.position.y < 9; over.step(cam.position.z, low ? cam.position : null); over.fade(low ? sm(J.k, .3, 1) : 0, cam.position.distanceTo(J.pos) + 1.5); seen(p, dt); };
-  const high = lighter(S, [A.root, B.root, W.snow, S.man]); let up = false;
+  const over = o.nap ? air(S, o.street) : null, seen = C.place; if (over) W.snow.visible = false; if (over) C.place = (p, dt) => { W.snow.visible = J.k > 0; const low = J.k > 0 && cam.position.y < 9; over.step(cam.position.z, low ? cam.position : null); over.fade(low ? sm(J.k, .3, 1) : 0, cam.position.distanceTo(J.pos) + 1.5); seen(p, dt); };
+  let high; if (o.street) { // beside a running picture: one mesh after the other, a few in every frame
+    await PAUSE.on?.(); const l = [], f = []; for (const c of o.street) if (c !== S.man) c.traverse(m => l.push(m)); for (const m of l) { f.push(lighter(S, [], [{ traverse: g => g(m) }])); await PAUSE.on?.(); } high = on => { for (const g of f) g(on); }; } else high = lighter(S, [A.root, B.root, W.snow, S.man]); let up = false;
   // presents: windows are painted after the lists are sorted
-  const G = gifts(S, W, snd, cam), drop = () => { if (J.state === 'air') G.drop(J, A); }, gift = button(drop, GIFT, 96, 86); addEventListener('keydown', e => { if (e.code === 'KeyG' && !e.repeat) drop(); });
-  const Z = o.nap ? nap(S, A, J, H, snd) : null, show = () => { if (A.root.visible) return; A.root.visible = true; light(); solid(true); orient(); still(true); };
-  A.step(0, 0); if (o.hidden) A.root.visible = false; else solid(true); orient(); if (!o.hidden) still(true);
-  return window.FLY = { J, A, W, hold, press, near, G, drop, FLY, CAM, gun, nap: Z, show, step(dt) { up = riding() && cam.position.y > (up ? 7.2 : 8) - (Z ? 2.6 : 0); high(up); if (!riding()) { A.air.flap = A.air.push = A.air.fire = 0; if (Z) Z.step(dt); if (!Z?.asleep) T0 += dt; A.step(Z?.asleep && A.state.lamp.k === A.state.lamp.to ? 0 : dt, T0); if (Z?.asleep) for (let k = 0; k < 3; k++) A.parts['puff' + k].visible = false; orient(); snd.air(dt, J, A.air); gun.step(dt, J, A, A.air); } icon(near() ? 1 : J.state === 'air' ? 2 : 0, dt); G.step(dt); gift(J.state !== 'air' ? 0 : G.ready(J, A) ? 2 : 1); } };
+  const G = o.gifts === false ? { ready: () => null, drop() {}, step() {} } : gifts(S, W, snd, cam, o.street), drop = () => { if (J.state === 'air') G.drop(J, A); }, gift = button(drop, GIFT, 96, 86); addEventListener('keydown', e => { if (e.code === 'KeyG' && !e.repeat) drop(); });
+  // hidden, he is not touched until show(): then these moves lie over whatever has been added to his since
+  const mine = [M.ask, M.move, M.pose, C.place, C.inside, C.veil], give = l => { [M.ask, M.move, M.pose, C.place, C.inside, C.veil] = l; }; if (o.hidden) give([foot.ask, foot.move, foot.pose, foot.place, foot.inside, foot.veil]);
+  const Z = o.nap ? nap(S, A, J, H, snd) : null, show = () => { if (J.shown) return; J.shown = true; Object.assign(foot, { ask: M.ask, move: M.move, pose: M.pose, place: C.place, inside: C.inside, veil: C.veil }); give(mine); A.root.visible = true; light(); solid(true); orient(); still(true); };
+  J.shown = !o.hidden; A.step(0, 0); if (o.hidden) A.root.visible = false; else solid(true); orient(); if (!o.hidden) still(true);
+  return window.FLY = { J, A, W, hold, press, near, G, drop, FLY, CAM, gun, nap: Z, show, step(dt) { up = riding() && cam.position.y > (up ? 7.2 : 8) - (Z ? 2.6 : 0); high(up); if (!riding()) { A.air.flap = A.air.push = A.air.fire = 0; if (Z) Z.step(dt); if (!Z?.asleep) T0 += dt; A.step(Z?.asleep && A.state.lamp.k === A.state.lamp.to ? 0 : dt, T0); if (Z?.asleep) for (let k = 0; k < 3; k++) A.parts['puff' + k].visible = false; orient(); snd.air(dt, J, A.air); gun.step(dt, J, A, A.air); } icon(near() ? 1 : J.state === 'air' ? 2 : 0, dt); G.step(dt); gift(o.gifts === false || J.state !== 'air' ? 0 : G.ready(J, A) ? 2 : 1); } };
 }

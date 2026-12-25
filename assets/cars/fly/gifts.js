@@ -15,10 +15,10 @@ function present() { const L = [], w = .25, h = .42; box(L, -w, w, 0, h, -w, w, 
 function canopy() { const L = [], G = 8, R = .82, H = .52, at = (i, j) => { const a = i / G * 6.2832, f = j / 3 * 1.45, dip = j === 3 && i % 1 ? .07 : 0; return [Math.cos(a) * Math.sin(f) * R, .72 + Math.cos(f) * H + dip, Math.sin(a) * Math.sin(f) * R]; };
   for (let i = 0; i < G; i++) for (const [a, b] of [[i, i + .5], [i + .5, i + 1]]) for (let j = 0; j < 3; j++) { const c = i === 3 && j === 1 ? [.35, .45, .38] : i % 2 ? [.83, .77, .62] : [.66, .20, .15], q = [at(b, j), at(a, j), at(a, j + 1), at(b, j + 1)]; if (j) L.push([[q[0], q[2], q[1]], c]); L.push([[q[0], q[3], q[2]], c]); }
   for (let i = 0; i < G; i += 2) { const p = at(i, 3), t = .011; for (const [x, z] of [[t, 0], [0, t]]) L.push([[[p[0] - x, p[1], p[2] - z], [p[0] + x, p[1], p[2] + z], [0, 0, 0]], STRING]); } return geo(L); }
-export function gifts(S, W, snd, cam) {
+export function gifts(S, W, snd, cam, street) {
   const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
   // ---- what the street has: chimneys (upright bricks above the eaves) and the windows of the house under each
-  const solid = []; S.scene.traverse(m => { if (m.isMesh && m.geometry.attributes.aK && !m.geometry.attributes.skinIndex) solid.push(m); });
+  const solid = []; for (const o of street || [S.scene]) o.traverse(m => { if (m.isMesh && m.geometry.attributes.aK && !m.geometry.attributes.skinIndex) solid.push(m); });
   const near = (q, x, z, g) => Math.abs(x - q.x) < q.hx + g && Math.abs(z - q.z) < q.hz + g, houses = S.solids.filter(s => s.n === 'house').map(q => ({ q, win: [], ch: null, awake: 1, t: 0, n: 0, puff: 0 }));
   for (const m of solid) { if (m.parent === W.snow) continue; const { position: P, aK, color: C } = m.geometry.attributes, br = new Map(); for (let i = 0; i < P.count; i += 3) { const k = aK.getX(i); if (k === 100 && aK.getY(i) >= 80) { const x = (P.getX(i) + P.getX(i + 1) + P.getX(i + 2)) / 3, z = (P.getZ(i) + P.getZ(i + 1) + P.getZ(i + 2)) / 3, h = houses.find(h => near(h.q, x, z, .7)); if (h) h.win.push({ m, i, d: x * 3 + z, e: aK.getY(i), c: [C.getX(i), C.getY(i), C.getZ(i)] }); }
       else if (k === 5) { const x = (P.getX(i) + P.getX(i + 1) + P.getX(i + 2)) / 3, z = (P.getZ(i) + P.getZ(i + 1) + P.getZ(i + 2)) / 3, h = houses.find(h => near(h.q, x, z, .1)); if (h) { const r = h.roof ||= [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let j = i; j < i + 3; j++) [P.getX(j), P.getY(j), P.getZ(j)].forEach((v, a) => { r[a] = Math.min(r[a], v); r[a + 3] = Math.max(r[a + 3], v); }); } }

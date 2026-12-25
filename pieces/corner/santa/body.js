@@ -14,6 +14,7 @@ export const WHO = { santa: { file: './santa2.glb', map: './santa2.webp', hat: [
   mailman: { file: '../mailman/mailman.glb', map: '../mailman/mailman.webp', hat: [], ink: .015 },
   neighbour: { file: '../people/neighbour.glb', map: '../people/neighbour.webp', hat: [], ink: .015 },
   waitress: { file: '../people/waitress.glb', map: '../people/waitress.webp', hat: [], ink: .013 },
+  elf: { file: '../people/elf.glb', map: '../people/elf.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .012, skull: .14 },
   oldman: { file: '../people/oldman.glb', map: '../people/oldman.webp', hat: [], ink: .015 },
   old: { file: './santa.glb', arms: './santa_arms.glb', map: './santa.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .016, beard: [.54, .22], sit: 'old/' } };
 // ?santa=2, 3 or old

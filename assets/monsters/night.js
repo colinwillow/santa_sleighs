@@ -7,7 +7,6 @@ import { hunt } from './hunt.js';
 import { clamp } from './rig.js';
 import { make } from '../kit.js';
 import { dark } from './windows.js';
-import { split } from '../split.js';
 // at: x, z, turn (and height where it hangs). wait: quiet seconds before it may wake. call: after so many more it comes by itself, wherever he is. drop: what falls out of it
 export const ROUND = [
   { wait: 1.5, call: 7, who: [{ id: 'gnome', at: [2.35, -13.2, -.9] }] },
@@ -20,7 +19,6 @@ export const ROUND = [
 // the lamps at the end: x, height, z, reach
 const LAMPS = [[-1.2, 4.6, -12.5, 9], [1.4, 4.6, -20, 9], [-1.4, 4.6, -28, 9], [1.4, 4.6, -36, 10]];
 export async function night(S, r, cam, H, q, gate) {
-  split(S.scene);
   // from far away every one is its light version, in the same pose, awake, asleep or in pieces; the sleeping snowman is the one everybody knows
   const man = S.man, houses = dark(S, q.has('opening')), twin = async e => { const F = await make('monsters/' + e.id + '_far', null, e.id === 'snowman' ? undefined : e.opt), A = e.h.A.root; F.beast.hung = !!e.leap; F.beast.setState('asleep'); F.step(0, 0); F.root.position.copy(A.position); F.root.rotation.copy(A.rotation); F.root.visible = false; F.root.traverse(m => { m.userData.noShadow = true; }); S.scene.add(F.root); const pairs = Object.keys(F.parts).filter(n => e.h.A.parts[n]).map(n => [F.parts[n], e.h.A.parts[n]]); F.pose = () => { A.updateMatrixWorld(true); for (const [f, a] of pairs) { f.matrixAutoUpdate = f.matrixWorldAutoUpdate = false; f.matrixWorld.copy(a.matrixWorld); } }; return F; };
   const waves = []; for (const w of ROUND) { const L = []; for (const m of w.who) { const e = { ...m, dead: false }; if (gate) await gate(m.id); e.h = await hunt(S, r, cam, H, q, { id: m.id, spots: m.at && [m.at], opt: m.opt, leap: m.leap, hold: true, once: true, unlit: w !== ROUND.at(-1) || m !== w.who.at(-1), fell: f => { e.dead = true; e.t = 0; if (e.id === 'snowman') S.fall = { p: f.pos, t: 0 }; } }); e.light = await twin(e); e.far = e.id === 'snowman' ? man : e.light.root; L.push(e); } waves.push({ ...w, who: L, t: 0, on: false }); }

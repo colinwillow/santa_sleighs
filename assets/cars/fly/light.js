@@ -21,7 +21,7 @@ export function sorted(m, least) {
 function order(n, big) { const a = [], b = []; for (let i = 0; i < n; i++) (big(i) ? a : b).push(i); return b.length ? { list: a.concat(b), big: a.length } : null; }
 function shuffle(a, list, per) { const w = a.itemSize * per, s = a.array.slice(); list.forEach((from, to) => { for (let j = 0; j < w; j++) a.array[to * w + j] = s[from * w + j]; }); a.needsUpdate = true; }
 // all of the street but the sky, him and the sleigh; returns high(on)
-export function lighter(S, skip) {
-  const f = []; for (const c of S.scene.children) if (!skip.includes(c)) c.traverse(m => { const g = m.geometry; if (!g || m.isSkinnedMesh || m.isPoints || !(g.isInstancedBufferGeometry ? g.attributes.aA && g.attributes.aB : g.attributes.position.count > 1500)) return; const q = sorted(m, g.isInstancedBufferGeometry ? .3 : .55); if (q) f.push(q); });
+export function lighter(S, skip, street = S.scene.children) {
+  const f = []; for (const c of street) if (!skip.includes(c)) c.traverse(m => { const g = m.geometry; if (!g || m.isSkinnedMesh || m.isPoints || !(g.isInstancedBufferGeometry ? g.attributes.aA && g.attributes.aB : g.attributes.position.count > 1500)) return; const q = sorted(m, g.isInstancedBufferGeometry ? .3 : .55); if (q) f.push(q); });
   let was = false; return on => { if (on === was) return; was = on; for (const q of f) q(on); };
 }
