@@ -7,21 +7,23 @@ import { hunt } from './hunt.js';
 import { clamp } from './rig.js';
 import { make } from '../kit.js';
 import { dark } from './windows.js';
+import { split } from '../split.js';
 // at: x, z, turn (and height where it hangs). wait: quiet seconds before it may wake. call: after so many more it comes by itself, wherever he is. drop: what falls out of it
 export const ROUND = [
   { wait: 1.5, call: 7, who: [{ id: 'gnome', at: [2.35, -13.2, -.9] }] },
   { wait: 2.5, call: 8, who: [{ id: 'stocking', at: [-2.2, -11.2, .9], drop: 'cookie' }, { id: 'gnome', at: [2.2, -7.6, -1.2] }] },
   { wait: 3, call: 9, who: [{ id: 'wreath', at: [-4.02, -21.2, Math.PI / 2, 1.35], leap: [-1.3, -21.4], drop: 'cookie' }, { id: 'present', at: [1.5, -25.5, -.5], opt: { size: 1.25 }, drop: 'gatling' }] },
   { wait: 5, call: 6, who: [{ id: 'snake', at: [1.6, -36.5, -.4], drop: 'cookie' }, { id: 'gnome', at: [-1.9, -30.6, .5] }] },
-  { wait: 4, call: 8, who: [{ id: 'nutcracker', at: [-1.9, -34.5, .5], drop: 'bauble' }, { id: 'stocking', at: [2.1, -29.4, -.8], drop: 'cookie' }] },
+  { wait: 4, call: 8, who: [{ id: 'nutcracker', at: [-1.9, -34.5, .5], drop: 'bauble' }] },
   { wait: 6, call: 1, who: [{ id: 'snowman', opt: { lite: 1 }, drop: 'grapple' }, { id: 'gnome', at: [2.2, -20.4, -.7] }] },
 ];
 // the lamps at the end: x, height, z, reach
 const LAMPS = [[-1.2, 4.6, -12.5, 9], [1.4, 4.6, -20, 9], [-1.4, 4.6, -28, 9], [1.4, 4.6, -36, 10]];
 export async function night(S, r, cam, H, q, gate) {
+  split(S.scene);
   // from far away every one is its light version, in the same pose, awake, asleep or in pieces; the sleeping snowman is the one everybody knows
   const man = S.man, houses = dark(S, q.has('opening')), twin = async e => { const F = await make('monsters/' + e.id + '_far', null, e.id === 'snowman' ? undefined : e.opt), A = e.h.A.root; F.beast.hung = !!e.leap; F.beast.setState('asleep'); F.step(0, 0); F.root.position.copy(A.position); F.root.rotation.copy(A.rotation); F.root.visible = false; F.root.traverse(m => { m.userData.noShadow = true; }); S.scene.add(F.root); const pairs = Object.keys(F.parts).filter(n => e.h.A.parts[n]).map(n => [F.parts[n], e.h.A.parts[n]]); F.pose = () => { A.updateMatrixWorld(true); for (const [f, a] of pairs) { f.matrixAutoUpdate = f.matrixWorldAutoUpdate = false; f.matrixWorld.copy(a.matrixWorld); } }; return F; };
-  const waves = []; for (const w of ROUND) { const L = []; for (const m of w.who) { const e = { ...m, dead: false }; if (gate) await gate(m.id); e.h = await hunt(S, r, cam, H, q, { id: m.id, spots: m.at && [m.at], opt: m.opt, leap: m.leap, hold: true, once: true, unlit: w !== ROUND.at(-1) || m !== w.who.at(-1), fell: f => { e.dead = true; e.t = 0; } }); e.light = await twin(e); e.far = e.id === 'snowman' ? man : e.light.root; L.push(e); } waves.push({ ...w, who: L, t: 0, on: false }); }
+  const waves = []; for (const w of ROUND) { const L = []; for (const m of w.who) { const e = { ...m, dead: false }; if (gate) await gate(m.id); e.h = await hunt(S, r, cam, H, q, { id: m.id, spots: m.at && [m.at], opt: m.opt, leap: m.leap, hold: true, once: true, unlit: w !== ROUND.at(-1) || m !== w.who.at(-1), fell: f => { e.dead = true; e.t = 0; if (e.id === 'snowman') S.fall = { p: f.pos, t: 0 }; } }); e.light = await twin(e); e.far = e.id === 'snowman' ? man : e.light.root; L.push(e); } waves.push({ ...w, who: L, t: 0, on: false }); }
   const all = waves.flatMap(w => w.who), P = H.P; let i = 0, quiet = 0, end = -1, held = q.has('opening'); const boss = all.find(e => e.id === 'snowman'), c0 = U.uC.value.map(c => c.clone()), w0 = U.uP.value.map(p => p.w), rc = U.uRC.value.map(c => c.clone()), slot = [], v = new Vector3();
   // on like an old tube: twice for a moment, then for good
   const tube = t => t < 0 ? 0 : t < .07 ? .8 : t < .19 ? .08 : t < .25 ? .9 : t < .42 ? .15 : clamp(.6 + (t - .42) * 1.2);
@@ -38,8 +40,8 @@ export async function night(S, r, cam, H, q, gate) {
         if (e.h.foe.pos.y < -50) { e.light.root.visible = false; e.vis = undefined; continue; }
         // the light version from 8.5 m on, asleep from 4.6 m, in pieces after two seconds; long dead: not drawn
         const D = Math.hypot(e.h.foe.pos.x - P.pos.x, e.h.foe.pos.z - P.pos.z); const st = e.h.info().state, sleeps = !e.dead && st === 'asleep', plain = e === boss && sleeps && !held && D < 13, reach = held ? (e === boss ? 99 : 0) : (sleeps ? (busy ? 2.8 : 4.6) : e.dead && e.old > 2 ? 1.2 : 8.5) + (e.low ? -.4 : .4), far = plain || D > reach; e.low = far; const show = far && !plain && !e.gone && !(sleeps && D > 24 && e.h.foe.h < 1.6); if (show && (!sleeps || !e.light.root.visible)) e.light.pose(); e.light.root.visible = show; if (e === boss) man.visible = plain;
-        // pieces stay as long as he can see them
-        if (e.dead && !e.gone && (e.old = (e.old || 0) + dt) > 5) { v.set(e.h.foe.pos.x, 1, e.h.foe.pos.z).project(cam); e.gone = D > 14 || (D > 3 && (v.z > 1 || Math.abs(v.x) > 1.4)); } const vis = !far && !e.gone; if (vis !== e.vis) e.h.A.root.visible = e.vis = vis; }
+        // the street swallows the pieces: out of the picture at once, before his eyes they sink into the snow; the snowman stays, he is the end
+        if (e.dead && !e.gone && (e.old = (e.old || 0) + dt) > 2) { v.set(e.h.foe.pos.x, 1, e.h.foe.pos.z).project(cam); const k = e === boss ? 0 : clamp((e.old - (e.id === 'nutcracker' ? 3.6 : 2.2)) / 1.1); e.y0 ??= e.h.A.root.position.y; e.h.A.root.position.y = e.y0 - k * k * 1.3; e.gone = k >= 1 || D > 14 || (D > 3 && (v.z > 1 || Math.abs(v.x) > 1.4)); } const vis = !far && !e.gone; if (vis !== e.vis) e.h.A.root.visible = e.vis = vis; }
       if (held) return dt; if (off < 9) { off += dt; houses.sleep(off); shine(1 - .7 * clamp(off / 4)); } const w = waves[i]; if (!w) { quiet += dt; if (quiet > 2.6) lights(dt); return dt; }
       if (!w.on) { quiet += dt; if (quiet < w.wait) return dt; w.on = true; w.t = 0; for (const e of w.who) if (e.h.foe.thing) { e.h.foe.thing = false; S.foes.push(e.h.foe); } }
       w.t += dt; const woke = w.who.some(e => e.dead || e.h.info().state !== 'asleep'); if (w.t > w.call || (w.who.length > 1 && woke && w.t > 1)) for (const e of w.who) e.h.foe.call = true;
