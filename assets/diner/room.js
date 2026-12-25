@@ -1,4 +1,5 @@
 // The inside, in the same axes as the shell: it fits into the body without a gap, so you walk in through the door and nothing loads.
+import { HER, props } from './waitress.js';
 import * as T from 'three';
 import { INK, rnd } from '../../pieces/corner/build.js';
 import { PL, CH, stand, pt, turned } from './geo.js';
@@ -37,8 +38,8 @@ export function room(P, o = {}) {
   const part = P.part.bind(P), b3 = new T.Box3(), sz = new T.Vector3(); P.part = (n, q) => { const B = part(n, q); if (!B.add.few) { const add = B.add; B.add = function (g, o = {}) { if (o.hull) { g.computeBoundingBox(); g.boundingBox.getSize(sz); const m = [sz.x, sz.y, sz.z].sort((a, b) => a - b)[1]; if (m < .15 || /^(ceiling|fan|backbar|gum|hang_|l[ab]\d)/.test(n)) o = { ...o, hull: 0 }; } return add.call(this, g, o); }; B.add.few = 1; } return B; };
   const S = shell(P, { ...o, room: 1 }), all = [S], y = FY, zb = -HZ + IN; floor(P); backbar(P);
   const go = (f, part, at, ry = 0, opt = {}, pre = '', mat = 'metal') => { const K = stand(P, { into: P.part(part, { mat, hp: 40 }), at, ry, pre }); f(K, opt); all.push(K.done()); }, on = y + 1.021, CZ = -1.0;
-  go(I.counter, 'counter', [-1.1, y, CZ], 0, { len: 6.4, mugs: 3 }); for (let i = 0; i < 6; i++) go(I.stool, 'counter', [-3.75 + i * 1.03, y, -.34], 0, { seed: i, lite: 1, tape: i === 4 }, 'stool' + (i + 1) + '_');
-  go(I.piecase, 'counter', [1.4, on, CZ - .03], 0, {}, 'pies_'); go(I.till, 'counter', [.25, on, CZ - .04], Math.PI, {}, 'till_'); go(I.sauces, 'counter', [-1.0, on, CZ + .08], .1, {}, 's1_'); go(I.sauces, 'counter', [-3.2, on, CZ + .05], -.2, {}, 's2_'); go((K, o) => { I.ashtray(K, o); I.smoke(K, [.035, .04, .02]); }, 'counter', [-.42, on, CZ + .10], 0, { lite: 1 }, 'ash_'); { const B = P.part('counter'); B.push(-.13, on, CZ - .06, .35); I.pad(B, 1); B.pop(); }
+  go(I.counter, 'counter', [-1.1, y, CZ], 0, { len: 6.4, mugs: 0 }); for (let i = 0; i < 6; i++) go(I.stool, 'counter', [-3.75 + i * 1.03, y, -.34], 0, { seed: i, lite: 1, tape: i === 4 }, 'stool' + (i + 1) + '_');
+  go(I.piecase, 'counter', [1.4, on, CZ - .03], 0, {}, 'pies_'); go(I.till, 'counter', [.25, on, CZ - .04], Math.PI, {}, 'till_'); go(I.sauces, 'counter', [-1.0, on, CZ + .08], .1, {}, 's1_'); go(I.sauces, 'counter', [-3.2, on, CZ + .05], -.2, {}, 's2_'); go((K, o) => { I.ashtray(K, o); I.smoke(K, [.035, .04, .02]); }, 'counter', [-.40, on, CZ - .09], 0, { lite: 1 }, 'ash_'); { const B = P.part('counter'); B.push(-.13, on, CZ - .06, .35); I.pad(B, 1); B.pop(); }
   go((K, o) => I.doorbell(K, o), 'front_in', [DX - .12, 2.86, HZ - IN - .01], Math.PI, { door: 'open' }, 'bell_');
   { const B = P.part('counter'); for (const [x, z, r] of [[-2.52, -.16, .6], [-2.6, .16, 2.5]]) { B.push(x, on, CZ + z, r); I.mug(B); B.pop(); } B.push(-2.15, on, CZ + .02); I.pie(B, { cut: 1 }); B.pop(); }
   [[-3.62, 1], [.62, 0], [2.62, 2], [4.55, 4]].forEach(([x, s], i) => go(I.booth, 'booth' + (i + 1), [x, y, HZ - IN - .65], Math.PI, { seed: s, ...(i === 3 ? { right: 0 } : {}) }, 'b' + (i + 1) + '_', 'wood'));
@@ -64,22 +65,25 @@ export function room(P, o = {}) {
   P.part('milk', { at: [2.0, on, CZ + .29], mat: 'glass', hp: 1 }); turned(P.part('milk_in', { parent: 'milk', mat: 'glass', hp: 1 }), [[.042, 0], [.048, .006], [.050, 1]], { c: 0xefe7cc, e: .22, ink: .005 }, 10);
   turned(P.part('milk_air', { parent: 'milk', mat: 'glass', hp: 1 }), [[.051, 0], [.057, 1], [.053, 1], [.049, .05], [0, .05]], { c: 0xb9cfc2, ink: 0 }, 10);
   // home (right end) -> in -> there (before him) -> back. He takes a first swig by himself, every tap on the glass is another; three empty it, the next tap sends it back and a full one comes. sounds: assets/voices.js
-  const milk = { ph: 'home', x: 2.0, from: 2.0, to: -1.7, k: 0, lv: 1, lv0: 1, want: null, wait: 0, held: false, who: null }, BIG = .19, send = (ph) => { milk.A?.say('di_slide', .9); milk.ph = ph; milk.from = milk.x; milk.k = 0; };
+  const milk = { ph: 'home', x: 2.0, from: 2.0, to: -1.7, k: 0, lv: 1, lv0: 1, want: null, wait: 0, held: false, who: null, z: CZ + .29, z0: CZ + .29, flow: 0 }, BIG = .19, LANE = CZ + .29, send = (ph) => { milk.A?.say('di_slide', .9); milk.ph = ph; milk.from = milk.x; milk.z0 = milk.z; milk.k = 0; };
+  // the waitress's hands on it (waitress.js); without her it starts full at the right end
+  const home = () => milk.A?.serves ? HER.glass.at : [2.0, LANE], glass = { fill(k) { milk.flow = k > milk.lv ? .12 : 0; milk.lv = Math.max(0, Math.min(1, k)); }, jug(m) { const g = milk.A.parts.jug; if (!m) { g.position.set(HER.jug.at[0], on, HER.jug.at[1]); g.rotation.set(0, 0, 0); return; } g.parent.updateWorldMatrix(true, false); inv.copy(g.parent.matrixWorld).invert().multiply(m).decompose(g.position, g.quaternion, one); }, slide() { if (milk.ph === 'home' && milk.want !== null) { milk.to = milk.want; send('in'); } } };
+  const ask = () => { [milk.x, milk.z] = home(); if (!milk.A.serves) { milk.lv = 1; glass.slide(); return; } milk.lv = 0; milk.A.serves(glass, milk.want - .13); };
+  props(P, y, on);
   const swig = () => { if (milk.ph !== 'there') return; if (milk.lv < .05) { send('back'); return; } milk.lv0 = milk.lv; milk.who?.swig(); }, inv = new T.Matrix4(), one = new T.Vector3();
-  const stools = [0, 1, 2, 3, 4, 5].map(i => ({ at: [-3.75 + i * 1.03, y, -.34], ry: Math.PI, out: [-3.75 + i * 1.03, .42], clip: 'sit_counter', drink: 'sit_counter_drink', h: .8, on(A, H) { milk.A = A; milk.who = sitter(H); milk.want = -3.75 + i * 1.03 + .13; if (milk.ph === 'home') { milk.to = milk.want; send('in'); } }, off() { milk.want = null; milk.held = false; if (milk.ph !== 'home') send('back'); },
+  const stools = [0, 1, 2, 3, 4, 5].map(i => ({ at: [-3.75 + i * 1.03, y, -.34], ry: Math.PI, out: [-3.75 + i * 1.03, .42], clip: 'sit_counter', drink: 'sit_counter_drink', h: .8, on(A, H) { milk.A = A; milk.who = sitter(H); milk.want = -3.75 + i * 1.03 + .13; if (milk.ph === 'home') ask(); }, off() { milk.want = null; milk.held = false; if (milk.ph !== 'home') send('back'); },
     held(A, m, d) { const g = A.parts.milk, s = d.at * 3.8, u = Math.max(0, Math.min(1, (s - 1.4) / .8)); milk.held = true; if (u > 0 && !milk.sip) { milk.sip = 1; A.say('hm_gulp', .9); } else if (u > .55 && milk.sip === 1) { milk.sip = 2; A.say('hm_gulp', .7, .92); } milk.lv = Math.max(0, milk.lv0 - u * .34); g.parent.updateWorldMatrix(true, false); inv.copy(g.parent.matrixWorld).invert().multiply(m).decompose(g.position, g.quaternion, one); }, drunk() { milk.held = false; milk.sip = 0; milk.A?.say('ms_clink', .6, .7); } }));
   const sofas = [[-3.62, 1], [.62, 1], [2.62, 1], [4.55, 0]].flatMap(([x, both]) => [[1, -Math.PI / 2], ...(both ? [[-1, Math.PI / 2]] : [])].map(([s, ry]) => ({ at: [x + s * .66, y, HZ - IN - .75], ry, out: [x + s * .5, .75], clip: 'sit_booth', h: .5, ...(x === .62 ? { on() { dish.to = x + s * .17; }, off() { dish.to = CAKE[0]; } } : {}) })));
-  // THE WAITRESS (Colin's own model, comes later). Her places are kept free, and what she does there:
+  // THE WAITRESS (Colin's own model; numbers, timing and how she takes the glass over: waitress.js). Her places:
   //   waitress_counter  leans on her hands behind the counter, looks up when the door opens
-  //   waitress_milk     at the right end of the counter: sends the glass down to him (now it comes by itself: `milk`)
+  //   waitress_serve    between till and pie case: jug and glass stand before her, she pours and pushes the glass to him (until she is there it comes by itself)
   //   waitress_coffee   back to the room, hand on the coffee machine, waits for it
   //   waitress_lean     elbows on the counter, chin in her hand, when nobody wants anything
   //   waitress_booth    beside the second table, pad and pencil, does not write anything down
   //   waitress_smoke    outside the back door, next to the roller skates
-  P.spot('waitress_milk', [2.15, y, -1.7]);
   // and what she needs: her way along behind the counter and round its right end to the tables (waitress_way0..6, one after the other), the pot she pours from (part coffee_pot, act coffee_pour; it stands at waitress_pot), her pad on the counter (waitress_pad), the cigarette that is still burning (waitress_ash)
   [[-3.9, -1.85], [-2.2, -1.85], [-.35, -1.85], [1.3, -1.85], [2.75, -1.75], [2.8, -.7], [1.7, .45]].forEach(([x, z], i, L) => { const n = L[i + 1] || [1.7, 1.2]; P.spot('waitress_way' + i, [x, y, z], [0, Math.atan2(n[0] - x, n[1] - z), 0]); });
-  P.spot('waitress_pot', [-3.14, y + .945, zb + .48]); P.spot('waitress_pad', [-.13, on, CZ - .06], [0, .35, 0]); P.spot('waitress_ash', [-.38, on + .04, CZ + .12]);
+  P.spot('waitress_pot', [-3.12, y + 1.045, -2.28]); P.spot('waitress_pad', [-.13, on, CZ - .06], [0, .35, 0]); P.spot('waitress_ash', [-.36, on + .04, CZ - .07]);
   // where people stand and look (rot = which way they face)
   P.spot('waitress_counter', [-.35, y, -1.85]); P.spot('waitress_coffee', [-3.3, y, -1.9], [0, Math.PI, 0]); P.spot('waitress_lean', [-.75, y, -1.6]); P.spot('waitress_booth', [2.64, y, 1.2]); P.spot('waitress_smoke', [BX + .35, .5, -HZ - .6], [0, Math.PI, 0]); P.spot('inside_door', [DX, y, 1.5], [0, Math.PI, 0]); P.spot('camera', [4.3, y + 1.55, .55], [0, Math.PI / 2, 0]);
   // the street can paint only a few lights, so the room's own light is painted onto its surfaces (light.js); these four are the ones that also fall on people
@@ -88,10 +92,10 @@ export function room(P, o = {}) {
   const acts = Object.assign({}, ...all.map(a => a.acts)); acts.front = { time: 1, move(k, p) { for (const n of ['front', 'door', 'drifts']) if (p[n]) p[n].visible = k < .5; } };
   // From the street the windows show the painted warm room (parts 'guests'); the real one appears the moment a door moves, or with act inside. The game sets inside when he is through the door
   const OUTER = new Set(['base', 'front', 'back', 'endR', 'endL', 'door', 'backdoor', 'roof', 'drifts', 'sign', 'guests', 'night', 'night_front', 'night_back', 'night_endR', 'night_endL', 'sill_front', 'sill_endR', 'sill_endL']), whole = o.out !== 0; if (whole) acts.inside = { time: .1, move() {} };
-  const pour = (dt, p) => { const m = milk, g = p.milk, ph = m.ph; if (m.ph === 'in' || m.ph === 'back') { m.k = Math.min(1, m.k + dt / (m.ph === 'in' ? 1.9 : 1.1)); const end = m.ph === 'in' ? m.to : 2.0; m.x = m.from + (end - m.from) * (m.ph === 'in' ? 1 - (1 - m.k) ** 2.6 : m.k * m.k); }
-    const rock = m.ph === 'in' && m.k > .55 ? Math.sin((m.k - .55) * 40) * .09 * (1 - m.k) : 0; if (m.k === 1 && m.ph === 'in') { m.ph = 'there'; m.wait = .6; } else if (m.k === 1 && m.ph === 'back') { m.ph = 'home'; m.lv = 1; if (m.want !== null) { m.to = m.want; send('in'); } }
-    if (m.wait > 0 && m.ph === 'there') { m.wait -= dt; if (m.wait <= 0) swig(); } if (!m.held) { g.position.set(m.x, on, CZ + .29); g.rotation.set(0, 0, rock); }
-    p.milk_in.visible = m.lv > .01; p.milk_in.scale.y = Math.max(.01, m.lv * BIG * .9); p.milk_air.position.y = m.lv * BIG * .9; p.milk_air.scale.y = .21 - m.lv * BIG * .9;
+  const pour = (dt, p) => { const m = milk, g = p.milk, ph = m.ph; if (m.ph === 'in' || m.ph === 'back') { m.k = Math.min(1, m.k + dt / (m.ph === 'in' ? 1.9 : 1.1)); const end = m.ph === 'in' ? m.to : home()[0], ez = m.ph === 'in' ? LANE : home()[1], q = ez === m.z0 ? 0 : .2, a = m.ph === 'in' ? m.k / (q || 1) : (m.k - 1 + q) / (q || 1), u = m.ph === 'in' ? Math.max(0, m.k - q) / (1 - q) : Math.min(1, m.k / (1 - q)); m.z = q ? m.z0 + (ez - m.z0) * Math.max(0, Math.min(1, a)) : ez; m.x = m.from + (end - m.from) * (m.ph === 'in' ? 1 - (1 - u) ** 2.6 : u * u); }
+    const rock = m.ph === 'in' && m.k > .55 ? Math.sin((m.k - .55) * 40) * .09 * (1 - m.k) : 0; if (m.k === 1 && m.ph === 'in') { m.ph = 'there'; m.wait = .6; } else if (m.k === 1 && m.ph === 'back') { m.ph = 'home'; m.lv = m.A?.serves ? 0 : 1; if (m.want !== null) ask(); }
+    if (m.wait > 0 && m.ph === 'there') { m.wait -= dt; if (m.wait <= 0) swig(); } if (!m.held) { g.position.set(m.x, on, m.z); g.rotation.set(0, 0, rock); }
+    m.flow = Math.max(0, m.flow - dt); p.jug_stream.scale.setScalar(m.flow > 0 ? 1 : .0001); p.milk_in.visible = m.lv > .01; p.milk_in.scale.y = Math.max(.01, m.lv * BIG * .9); p.milk_air.position.y = m.lv * BIG * .9; p.milk_air.scale.y = .21 - m.lv * BIG * .9;
     dish.x += (dish.to - dish.x) * (1 - Math.exp(-4 * dt)); p.cakes.position.x = dish.x; };
   let was = null; const show = (p, on) => { p.guests.visible = !on; for (const n in p) if (!OUTER.has(n) && !/^puff/.test(n)) p[n].visible = on; };
   // everything in here that can move answers a tap: [part of the name, where, how near his finger, how far he may stand]
