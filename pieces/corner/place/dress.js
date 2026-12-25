@@ -5,7 +5,7 @@ import { Build } from '../build.js';
 import { TILE, MID } from '../look.js';
 import { H2, ends, roadOff } from './empty.js';
 const HOUSES = ['bungalow', 'lights', 'narrow', 'stairs', 'garage', 'shop', 'tower', 'halfbuilt', 'hall'].map(k => 'houses/' + k), HEADS = ['houses/lights', 'houses/bungalow', 'houses/stairs'], CARS = ['sedan', 'wagon', 'round_mint', 'pickup', 'sedan_teal', 'buried', 'round', 'van'].map(k => 'cars/' + k), POLE = 'street/pole_town', FILL = ['yard/pine_lights', 'yard/pine_big', 'yard/snow_merry', 'yard/pine'];
-export const KEYS = [...HOUSES, ...CARS, POLE, ...FILL];
+export const KEYS = [...HOUSES, ...CARS, POLE, ...FILL, 'houses/toyshop', 'cars/plough'];
 const rad = Math.PI / 180, turn = (a, x, z) => { const c = Math.cos(a * rad), s = Math.sin(a * rad); return [c * x + s * z, c * z - s * x]; }, hash = (x, z, n = 0) => { const s = Math.sin(x * 127.1 + z * 311.7 + n * 74.7) * 43758.5453; return s - Math.floor(s); };
 const mid = s => [MID[0] + s.x * TILE, MID[1] + s.z * TILE], same = (a, b) => Math.round(a[0]) === Math.round(b[0]) && Math.round(a[1]) === Math.round(b[1]);
 // where houses may stand, in the square's own axes: x, z of the middle of the front, and the way it looks
