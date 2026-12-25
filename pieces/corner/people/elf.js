@@ -2,7 +2,7 @@
 // So he trips, or walks into Santa: the present flies ahead and rolls over, he lands flat behind it. He gets up, kicks it, the kick puts it back on its feet, he heaves it up and goes on. At the end of the road it was the wrong address: he comes back.
 import * as T from 'three';
 import { person, shade, wrap } from './person.js';
-import { U, COMMON } from '../look.js';
+import { pencil } from './pencil.js';
 import { hat } from '../santa/hat.js';
 import { make } from '../../../assets/kit.js';
 import { addSounds, say, hum } from '../../../assets/sound.js';
@@ -30,14 +30,8 @@ function box(S, A) {
       B.put(); } };
   S.scene.add(o); S.solids.push(B.solid); return B;
 }
-// a second pencil, for his hand (the one behind his ear is part of him): between thumb and first finger, its end over his knuckles
-function pencil(S, B) {
-  const g = new T.Group(), bit = (r0, r1, l, z, c) => { const m = new T.Mesh(new T.CylinderGeometry(r0, r1, l, 6).rotateX(Math.PI / 2), new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: { ...U, uCol: { value: new T.Vector3(...c) } }, vertexShader: 'out float vD; void main(){ vec4 q=modelViewMatrix*vec4(position,1.); vD=-q.z; gl_Position=projectionMatrix*q; }', fragmentShader: COMMON + 'uniform vec3 uCol; in float vD; out vec4 o; void main(){ o=vec4(paper(fog(uCol,vD,0.)),1.); }' })); m.position.z = z; m.userData.noShadow = 1; g.add(m); }; bit(.0095, .0095, .13, -.045, [.80, .52, .14]); bit(.002, .0095, .03, .035, [.88, .72, .48]); bit(.0095, .0095, .02, -.12, [.72, .24, .18]);
-  const h = n => B['mixamorig_RightHand' + n], a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3(); g.visible = false; S.scene.add(g);
-  return on => { g.visible = on; if (!on) return; h('Thumb3').getWorldPosition(a); h('Index3').getWorldPosition(b); h('Index1').getWorldPosition(c); a.add(b).multiplyScalar(.5); g.position.copy(a); g.lookAt(a.multiplyScalar(2).sub(c)); };
-}
 export async function elf(S, H, o = {}) {
-  const way = o.way || WAY, A = await make('home/present', null, { wrap: 2 }); A.root.scale.setScalar(BIG); const p = await person(S, 'elf', { at: [way[0][0], S.ground(...way[0]), way[0][1]], yaw: Math.PI, loops: LOOPS, pace: STEP, rate: RATE, fast: FAST, alone: o.alone }), tail = hat(p.B), pen = pencil(S, p.B.bones), b = box(S, A), L = p.B.bones.mixamorig_LeftHand, R = p.B.bones.mixamorig_RightHand, u = new T.Vector3(), v = new T.Vector3(), f = new T.Vector3();
+  const way = o.way || WAY, A = await make('home/present', null, { wrap: 2 }); A.root.scale.setScalar(BIG); const p = await person(S, 'elf', { at: [way[0][0], S.ground(...way[0]), way[0][1]], yaw: Math.PI, loops: LOOPS, pace: STEP, rate: RATE, fast: FAST, alone: o.alone }), tail = hat(p.B), pen = pencil(S.scene, p.B.bones), b = box(S, A), L = p.B.bones.mixamorig_LeftHand, R = p.B.bones.mixamorig_RightHand, u = new T.Vector3(), v = new T.Vector3(), f = new T.Vector3();
   let state = 'carry', to = 1, dir = 1, left = 5, done = false, calm = 0, tries = 0, next = 2.5; p.solid.y1 = p.pos.y + 1.15; p.go('carry');
   const sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }, rnd = (x, y) => x + Math.random() * (y - x), ring = (k = .5) => say(p.B.root, 'elf_bell', k, 1.5); b.onland = k => say(b.o, 'elf_thud', Math.min(.9, .25 + k * .16), 1.15);
   // the present goes where his two hands are

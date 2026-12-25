@@ -57,6 +57,8 @@ MOVES['elf'] = {
   'belly': {'base': 'sigh', 'len': 3.0, 'keys': [(0,), (.5, [-.17, .46, .235], [.85, .25, .10], [.1, 0, -1], 3), (2.5, [-.17, .46, .235], [.85, .25, .10], [.1, 0, -1], 3), (3.0,)], 'rub': (12, 0, [.012, .040, 0], [0, .25, 0], [0, 0, 0]), 'body': [(0, 0), (.5, -.16), (2.5, -.16), (3, 0)], 'head': [(0, 0), (.6, -.12), (2.4, -.12), (3, 0)]},
   'note': {'base': 'sigh', 'len': 4.6, 'keys': [(0,), (.6, *LICK), (1.25, *LICK), (1.7, *NOTE), (3.9, *NOTE), (4.6,)], 'left': [(0,), (.8, *PAD), (3.9, *PAD), (4.6,)], 'shake': (1.8, 3.6, 3.4, [.030, .004, -.012], [0, .05, 0]), 'body': [(0, 0), (.6, .02), (1.7, .02), (3.9, .02), (4.6, 0)], 'head': [(0, 0), (.6, .0), (1.25, .0), (1.7, .16), (3.7, .16), (4.6, 0)]},
   'point': {'base': 'sigh', 'len': 2.6, 'keys': [(0,), (.4, [-.30, .82, .26], [-.12, .10, 1], [.5, -1, 0], 2), (1.9, [-.30, .82, .26], [-.12, .10, 1], [.5, -1, 0], 2), (2.6,)], 'left': [(0,), (.4, *POL), (1.9, *POL), (2.6,)], 'shake': (.45, 1.7, 2.4, [0, .02, .06], [0, .12, 0]), 'body': [(0, 0), (.4, .10), (1.9, .10), (2.6, 0)], 'head': [(0, 0), (.4, 0), (1.9, 0), (2.6, 0)]}}
+# the elf when he is played and nobody asks anything of him (santa/elfish.js): the same, and arms crossed, one foot tapping
+MOVES['play'] = {'i_cross': {'base': 'dwarf', 'len': 0, 'loop': 1, 'keep': 1, 'keys': [(0, [.025, .635, .235], [.95, .12, -.28], [0, -.25, -1], 3)], 'left': [(0, [-.025, .595, .270], [-.95, .18, -.24], [0, -.2, -1], 3)], 'tap': 2.0, 'body': [(0, -.10), (9, -.10)], 'head': [(0, .08), (9, .08)], 'sway': (1, .22)}, **{'i_' + k: MOVES['elf'][k] for k in ('belly', 'note', 'pockets')}}
 g = Glb(sys.argv[1]); ID = g.id; TH = 'Thumb'
 def track(ks, t): return np.interp(t, [k[0] for k in ks], [k[1] for k in ks]) if ks else 0
 for name, M in MOVES[sys.argv[3]].items():
@@ -67,6 +69,7 @@ for name, M in MOVES[sys.argv[3]].items():
     b, hd = track(M.get('body'), t), track(M.get('head'), t); b, hd = (np.broadcast_to(np.asarray(v, float), t.shape) for v in (b, hd))
     for n_ in ('Spine', 'Spine1', 'Spine2'): turn(n_, 0, b / 3)
     turn('Neck', 0, hd * .4); turn('Head', 0, hd * .6)
+    if 'tap' in M: h = round(M['tap'] * t[-1]) / t[-1]; w = np.maximum(0, np.sin(2 * np.pi * h * t)) * (np.sin(2 * np.pi * 2 * t / t[-1]) > -.35); turn('RightFoot', 0, -.42 * w)
     if 'step' in M: TT[:, ID['Hips'], 0] += track(M['step'], t)
     if 'turn' in M: a, e, hz, big = M['turn']; w = np.sin(2 * np.pi * hz * (t - a)) * ((t > a) & (t < e)) * np.clip((t - a) / .2, 0, 1) * np.clip((e - t) / .3, 0, 1) * big; turn('Neck', 1, w * .35); turn('Head', 1, w * .65)
     if 'sway' in M: c, big = M['sway']; w = np.sin(2 * np.pi * c * t / t[-1]) * big; turn('Neck', 1, w * .4); turn('Head', 1, w * .6)
