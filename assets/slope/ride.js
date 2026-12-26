@@ -1,6 +1,6 @@
 // How the hood goes down the hill. No pictures and no thumbs in here: step(dt, I) with I = { x, y (left thumb, y back), rx, ry (right thumb), up, upEnd (seconds held up, let go), down (seconds), tap }.
 // s = metres down the run, a = where the hood points (0 = straight down the run's axis, + = to the right). The skateboard's steering in Cyanide (05zwa_carve.js) is the model: he rolls onto an edge, the edge turns him, nothing is scrubbed off.
-import { ground, mid, wide, ice, deep, trees, ROCKS, CABIN, cabinY, END } from './course.js';
+import { GULLY, RIDGE, ground, mid, wide, ice, deep, trees, ROCKS, CABIN, cabinY, END } from './course.js';
 import { RIDE as K } from './numbers.js';
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), TAU = Math.PI * 2, H = 1 / 120;
 export function rider() {
@@ -31,7 +31,9 @@ export function rider() {
     R.wob = Math.max(0, R.wob - dt * (R.wob > .6 ? .9 : 1.3)); const ix = free ? I.x : 0;
     R.crouch += ((I.y < -.3 || I.up > .1 ? 1 : 0) - R.crouch) * (1 - Math.exp(-9 * dt)); const back = free && R.on && I.y > .45 && Math.abs(I.y) > Math.abs(I.x) * .8 && dp < .5; R.brake += ((back ? 1 : 0) - R.brake) * (1 - Math.exp(-(back ? 11 : 7) * dt));
     // the edge
-    const rel = wrap(R.a - c), over = clamp((Math.sign(ix) * rel - K.wide * .55) / (K.wide * .45)), dem = ix * (1 - over) * (R.on ? 1 : .35) + (R.on ? 0 : 0); R.ev += ((dem - R.e) * K.edge[0] - R.ev * K.edge[1]) * dt; R.e += R.ev * dt;
+    // beyond the edge of the run the ground itself brings him back, whatever the thumb says: gone = 0 on the run .. 1 well outside
+    const gone = clamp((Math.abs(d) - wide(s) + K.lead.in - K.lead.wall * GULLY(s) - K.lead.ridge * RIDGE(s)) / K.lead.over), away = Math.sign(d) === Math.sign(ix) ? gone : 0;
+    const rel = wrap(R.a - c), over = clamp((Math.sign(ix) * rel - K.wide * (1 - away) * .55) / (K.wide * .45)), dem = ix * (1 - over) * (R.on ? 1 : .35) + (R.on ? 0 : 0); R.ev += ((dem - R.e) * K.edge[0] - R.ev * K.edge[1]) * dt; R.e += R.ev * dt;
     const hand = free && R.on && I.down > 0 && Math.abs(R.e) > .15; R.hand += ((hand ? 1 : 0) - R.hand) * (1 - Math.exp(-12 * dt));
     if (R.on) {
       const [gx, gz] = grad(p.x, p.z), G = 1 + gx * gx + gz * gz, k = 1 / Math.sqrt(G); R.n.x = -gx * k; R.n.y = k; R.n.z = -gz * k; const v = Math.sqrt(h * h + V.y * V.y); R.v = v;
@@ -40,7 +42,7 @@ export function rider() {
       if (h < K.least && dp < .15 && R.brake < .5) { V.x += Math.sin(c) * K.push * dt; V.z -= Math.cos(c) * K.push * dt; } if (R.brake > .1 && h < K.brake.least) { V.x += Math.sin(c) * 9 * dt; V.z -= Math.cos(c) * 9 * dt; }
       // the edge turns the hood, the hood takes his way with it
       const rad = (K.r0 + K.r2 * v * v) * (1 - (1 - K.hand.r) * R.hand); R.w = R.e * Math.max(v, 4) / rad; R.a += R.w * dt; if (Math.abs(ix) < .12) { const w = wide(s), aim = c - clamp((Math.abs(d) - w * .55) / (w * .6)) * Math.sign(d) * .45; R.a += wrap(aim - R.a) * K.home * dt; }
-      const o = Math.abs(d) - wide(s) - 13; if (o > 0) R.a += wrap(c - Math.sign(d) * .5 - R.a) * Math.min(1, o * .3) * 3 * dt;
+      if (gone > 0) R.a += wrap(c - Math.sign(d) * K.lead.back * gone - R.a) * gone * K.lead.pull * dt;
       const sl = wrap(R.a - va), g = (K.grip + (K.hand.grip - K.grip) * R.hand) * (1 + (K.gripIce / K.grip - 1) * R.ice), na = va + sl * (1 - Math.exp(-g * dt)), hh = Math.hypot(V.x, V.z); if (hh > 1) { V.x = Math.sin(na) * hh; V.z = -Math.cos(na) * hh; } R.slip = sl; R.a += wrap(na - R.a) * (1 - Math.exp(-1.2 * dt));
       if (hand) R.pool = Math.min(K.hand.most, R.pool + K.hand.out * dt); else if (R.pool > 0) { if (R.pool > .8) { faster(R.pool); say('out', R.pool); } R.pool = 0; }
       // a jump
