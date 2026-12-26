@@ -35,5 +35,11 @@ The bow round the tower's foot is full after step 4. The tower swallows the hors
 - **10, the voice:** a bellows and a car horn look for a neigh: quack, ship's horn, sneeze. The sneeze stays; from then on the finished horse sneezes when he picks it up.
 - **11, the good look:** a magnifying glass on a bicycle fork goes round the horse, very slowly; a big rubber stamp marked with a tick rises, trembles, and misses. It stamps the belt.
 - **12, the present:** two gloves on scissor arms wrap paper, ribbon and themselves; the bow is perfect, one glove stays tied in. That is what comes down the slide.
-Room for it (Dec 26, after the middle forms, `assets/workshop/mid.js`): 27,000 triangles free at the worst spot upright, 15,000 sideways; a step may cost about 2,500 triangles near, 900 far.
+Room for it (Dec 26, after the middle forms, `assets/workshop/mid.js`): from the lift platform in the joined town, phone sideways, 14,000 triangles free (156,000), upright 24,000; a step may cost about 2,500 triangles near, 900 far.
 
+## The car bay, round 1 (Dec 26, `assets/workshop/bay.js`, sheet `images/feedback/push/workshop/bay_1.jpg`)
+- The round plate is a RECORD with his station wagon on it. Beside it a gramophone: he cranks it (four turns, two beats each, half a round of the plate; button again or walking off = stop), the horn plays as fast as the plate turns.
+- In front of the car a rotary clothes dryer in a tyre of concrete. Its two noses: the bathtub and half a folding guest bed. He pulls the chain of the lavatory cistern: the car comes round by itself if it is turned away, one arm lifts the old nose off, the dryer swings half round, the other drops on. About 7.6 beats.
+- The choice is kept in `localStorage santa.nose` (`tub` or `bed`, `assets/cars/bed.js`, event `santa.nose`) and is what the car outside folds out. The tub shoves as before. The bed is sprung: what it hits flies off further, and the car bounces back (`spring` and `boing` in `pieces/town/plough.js`, used in `shoves.js` and `drive/index.js`).
+- Triangles: the bay costs about 20,000 near and 2,900 from afar (10.5 m on, its own far form, `plain`).
+- Not yet: the car arriving through the shutter, arms and lifts from the walls, the view underneath.
