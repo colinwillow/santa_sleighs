@@ -1,6 +1,6 @@
 // 4. LEVERS LIKE PIANO KEYS. Eight levers with red knobs, each over its own key. A lever pulled down and something on the machine joins in: a pot, a horn, a toaster, a cuckoo, five bottles ... every one of them strikes on the beat, so with all eight it is a band. Up again and it stops.
 // The beat is the hall's: keys().beat = function that gives beats since the start (corner.js hands in W.beat). A.keys.on[i] = 0 | 1; whoever builds a machine for the hall listens: A.keys.heard.add((i, on) => ...)
-import { T, C, V, HP, TAU, sm, c01, wob, damp, cyl, lathe, ball, torus, rod, soft, patch, hose, bolt, metal, wood, paint, clothy, meet, rnd, INK } from './lib.js';
+import { T, C, V, HP, TAU, sm, c01, wob, damp, cyl, lathe, ball, torus, rod, soft, patch, hose, bolt, metal, wood, paint, clothy, meet, peek, rnd, INK } from './lib.js';
 import { use } from '../../use.js';
 export const KEYS = { n: 8, w: .255, y: 1.02, z: -.20, len: .30, up: -.42, down: .50, stand: .60 };
 const S = KEYS, xOf = i => (i - (S.n - 1) / 2) * S.w, LEVER = { weight: .25, size: [.04, .04, .04], grips: [{ kind: 'ball', at: [0, S.len, 0], n: [0, 0, -1], r: .040 }], sound: [] };
@@ -36,7 +36,7 @@ export function keys(P) {
   // ---- 7 a boot on a crank that stamps: the whole machine feels it
   { const x = xOf(7) + .02; B.box(x - .16, x + .16, top, top + .03, z0 - .14, z0 + .2, metal(C.IRON, { ink: .008 })); B.box(x + .15, x + .19, top, top + .62, z0 - .06, z0 + .02, paint(C.MUST, { ink: .009 })); const R = P.part('wheel', { at: [x + .14, top + .55, z0 - .02] }); cyl(R, -.02, 0, 0, .13, .03, { ...metal(C.BRASS), rz: HP, seg: 16, ink: .008 }); for (let i = 0; i < 10; i++) { R.push(0, 0, 0, 0, i / 10 * TAU); R.box(-.02, .01, .12, .152, -.016, .016, metal(C.BRASS, { ink: .004 })); R.pop(); } const G = P.part('boot', { at: [x, top + .035, z0] }); soft(G, -.075, .075, .02, .13, -.10, .20, .05, { c: 0x5f4430, t: 'cloth', ink: .007 }); G.box(-.08, .08, 0, .028, -.105, .205, { c: 0x2a2018, ink: .006 }); cyl(G, 0, .10, -.02, .072, .20, { c: 0x6b4d36, t: 'cloth', seg: 11, ink: .007 }); torus(G, 0, .29, -.02, .074, .024, { c: 0xe8e2ce, t: 'cloth', rx: HP }, 12); rod(G, [[0, .28, -.02], [0, .42, -.02]], .016, metal(C.STEEL)); }
   for (const [n, s] of [['A', -1], ['B', 1]]) { const x = s * (W + .06); hose(B, [[x - s * .06, 1.30, -.7, .045], [x + s * .06, 1.34, -.7, .045], [x + s * .12, 1.20, -.7, .045], [x + s * .12, .30, -.7, .045], [x + s * .02, .14, -.7, .045], [x - s * .1, .14, -.7, .045]], { ...metal(C.STEEL), seg: 9 }); for (let i = 0; i < 9; i++) torus(B, x + s * .12, .32 + i * .10, -.7, .046, .007, { ...metal(C.STEELD), rx: HP }, 10); }
-  P.box(-W, W, 0, 1.6, -1.0, .02, null, 'console'); P.light([0, 1.9, .3], 2.6, [.70, .52, .26]); P.light([0, 1.3, .1], 1.2, [.5, .3, .12]);
+  P.box(-W, W, 0, 1.6, -1.0, .02, null, 'console'); P.light([0, 1.9, .3], 2.6, [.70, .52, .26]); 
   const X = { step() { } }; return { step: (dt, t, parts, own, lights) => X.step(dt, t, lights), ready(A) { for (let i = 0; i < S.n; i++) A.parts['lamp' + i].scale.setScalar(1e-4); for (const n of ['ring0', 'ring1', 'puff0', 'puff1', 'puff2']) A.parts[n].scale.setScalar(1e-4); meet(A, E => live(A, E, X)); } };
 }
 function live(A, E, X) {
@@ -44,10 +44,11 @@ function live(A, E, X) {
   const K = A.keys = { on, heard, a, beat: null, get count() { return on.reduce((x, y) => x + y, 0); } }; let mine = -1, last = -1, all = 0;
   const lev = on.map((_, i) => ({ g: p['lever' + i], T: LEVER, face, depth: 0, near: .74, quick: false, pace: 1.7, say: () => E.say('wh_peg', .3, 1.2), gone: () => { mine = -1; }, then: null }));
   // he takes hold, it sticks, it gives, it bangs home, and the thing up there wakes with the next beat
-  lev.forEach((h, i) => { let st = {}; h.drive = (x, dt, s) => { if (x <= dt * 1.01) { st = { from: a[i], to: on[i] ? S.up : S.down }; mine = i; } s.body = .5; s.eye ||= V(); const u = x - .13, w = st.to - st.from; if (u < 0) { a[i] = st.from + w * .05 * sm(x, .02, .1) + .006 * Math.sin(x * 80); } else { if (!st.gave) { st.gave = 1; E.say('wh_ratch', .5, 1 + i * .04); } a[i] = st.from + w * (.05 + .95 * Math.min(1, (u / .16) ** 2)) + (u > .16 ? -.07 * Math.sign(w) * Math.abs(wob(u, .16, 26, 14)) : 0); if (u > .16 && !st.done) { st.done = 1; on[i] = st.to === S.down ? 1 : 0; E.say(on[i] ? 'wh_clunk' : 'wh_clack', .8, .9 + i * .03); for (const f of heard) f(i, on[i], NAMES[i]); } }
+  /* from his right, the side of the hand that pulls, the thing he sets off in the picture too */ const side = (i, hold) => { const x = xOf(i); peek(E, [x + 1.60, 2.0, 1.55], [x + .12, 1.44, .05], hold); };
+  lev.forEach((h, i) => { let st = {}; h.drive = (x, dt, s) => { side(i, .55); if (x <= dt * 1.01) { st = { from: a[i], to: on[i] ? S.up : S.down }; mine = i; } s.body = .5; s.eye ||= V(); const u = x - .13, w = st.to - st.from; if (u < 0) { a[i] = st.from + w * .05 * sm(x, .02, .1) + .006 * Math.sin(x * 80); } else { if (!st.gave) { st.gave = 1; E.say('wh_ratch', .5, 1 + i * .04); } a[i] = st.from + w * (.05 + .95 * Math.min(1, (u / .16) ** 2)) + (u > .16 ? -.07 * Math.sign(w) * Math.abs(wob(u, .16, 26, 14)) : 0); if (u > .16 && !st.done) { st.done = 1; on[i] = st.to === S.down ? 1 : 0; E.say(on[i] ? 'wh_clunk' : 'wh_clack', .8, .9 + i * .03); for (const f of heard) f(i, on[i], NAMES[i]); } }
     p['lever' + i].rotation.x = a[i]; p['lever' + i].updateMatrixWorld(true); E.w(xOf(i), st.done && u > .26 ? 1.9 : 1.2, -.7, s.eye); s.hand = 1 - sm(u, .30, .46); if (u > .46) { mine = -1; return false; } return .10 * sm(u, 0, .16) * Math.sign(w) * (1 - sm(u, .2, .45)); }; });
   const near = () => { const w = E.him(v), sd = w.x; let b = 0, bd = 9; for (let i = 0; i < S.n; i++) { const d = Math.abs(xOf(i) - sd - .10); if (d < bd) { bd = d; b = i; } } return b; };
-  use({ of: A, r: 1.0, up: 2, icon: 'hand', at: () => { const w = E.him(V()), x = Math.max(xOf(0), Math.min(xOf(S.n - 1), w.x)); return E.w(x, 0, .05, V()); }, when: () => E.free(), edge: () => p['lever' + near()], go: () => TH.work(lev[near()]) });
+  use({ of: A, r: 1.0, up: 2, icon: 'hand', at: () => { const w = E.him(V()), x = Math.max(xOf(0), Math.min(xOf(S.n - 1), w.x)); return E.w(x, 0, .05, V()); }, when: () => E.free(), edge: () => p['lever' + near()], go: () => { const i = near(); if (TH.work(lev[i])) side(i, .9); } });
   const strike = (i, t) => { hits[i] = 0; };
   X.step = (dt, t, lights) => { const b = K.beat ? K.beat() : t * 1.9, half = Math.floor(b * 2), n = K.count, w = E.him(v), here = Math.hypot(w.x, w.z) < 9; all = damp(all, n === S.n ? 1 : 0, 2, dt); for (let i = 0; i < S.n; i++) hits[i] += dt;
     // ---- every half beat: who is on?
@@ -70,5 +71,5 @@ function live(A, E, X) {
     for (let i = 0; i < 3; i++) { const q = p['dance' + i], f = on[6] ? 1 : 0; q.scale.x = f ? (Math.floor(b + i) % 2 ? 1 : -1) : 1; q.position.y = rest['dance' + i].p.y + f * .022 * Math.abs(Math.sin((b + i * .5) * Math.PI)); q.rotation.z = f * .22 * Math.sin((b + i) * Math.PI); }
     // 7 the boot
     { const e = ((b % 2) + 2) % 2, up = on[7] ? .17 * Math.sin(Math.PI * c01((e - .25) / 1.75)) ** .7 * (e > .25 ? 1 : 0) : 0; p.boot.position.y = rest.boot.p.y + up; p.boot.rotation.x = -.5 * up; p.wheel.rotation.x = on[7] ? b * Math.PI : p.wheel.rotation.x; }
-    if (lights?.[0]) lights[0].k = .55 + .07 * n + .12 * h(7); if (lights?.[1]) lights[1].k = .3 + .7 * sw(6) + .3 * h(6); };
+    if (lights?.[0]) lights[0].k = .55 + .07 * n + .12 * h(7);  };
 }
