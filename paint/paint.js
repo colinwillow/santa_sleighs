@@ -185,8 +185,8 @@ const selAll = f => { if (!G.n || G.run) return; const was = G.sel; G.sel = was.
 
 /* ---- fingers, pen, mouse ---- */
 const fingers = new Map(); let drag = null, tap = null, penOn = false, penSeen = false;
-// hold a key and drag: space or 1 moves, Alt or Z or 2 zooms, R or 3 turns
-const HOLD = { ' ': 'slide', alt: 'zoom', 1: 'slide', 2: 'zoom', z: 'zoom', 3: 'turn', r: 'turn' }, held = []; const nav = () => held.length ? HOLD[held[held.length - 1]] : null, hand = () => { view.style.cursor = { slide: 'grab', zoom: 'ns-resize', turn: 'move' }[nav()] || ''; };
+// hold a key and drag: space or 1 moves, Alt or Z or 2 zooms, Shift or R or 3 turns
+const HOLD = { ' ': 'slide', alt: 'zoom', shift: 'turn', 1: 'slide', 2: 'zoom', z: 'zoom', 3: 'turn', r: 'turn' }, held = []; const nav = () => held.length ? HOLD[held[held.length - 1]] : null, hand = () => { view.style.cursor = { slide: 'grab', zoom: 'ns-resize', turn: 'move' }[nav()] || ''; };
 const steer = (how, dx, dy, o) => how === 'slide' ? slide(dx, dy) : how === 'zoom' ? zoom(Math.exp((dy - dx) * .006), o) : turn(dx, dy);
 const at = e => { const b = view.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
 // turning goes round the spot last worked on (or what is in the middle) once one is close, so it stays in sight
@@ -205,7 +205,7 @@ view.addEventListener('pointerdown', e => {
     if (fingers.size > 1) { cancel(); drag = null; return; } if (!S.finger) { drag = { how: S.move && cur() ? 'pic' : 'turn', q, id: e.pointerId }; return; }
   } else if (e.pointerType === 'pen') { penOn = true; cancel(); fingers.clear(); }
   if (isPen(e) && !penSeen) { penSeen = true; say('Pen found, pressure works'); }
-  grab(); const n = nav() || (e.altKey ? 'zoom' : null); if (n) { drag = { how: n, q, o: q, id: e.pointerId }; return; }
+  grab(); const n = nav() || (e.altKey ? 'zoom' : e.shiftKey ? 'turn' : null); if (n) { drag = { how: n, q, o: q, id: e.pointerId }; return; }
   if (keyed) keyed.used = true;
   if (S.move && cur() && e.button === 0) { drag = { how: 'pic', q, id: e.pointerId }; return; }
   if (e.button === 1 || e.button === 2) { drag = { how: 'slide', q, id: e.pointerId }; return; }
@@ -226,7 +226,7 @@ view.addEventListener('pointermove', e => {
       fingers.set(e.pointerId, q); return; }
     fingers.set(e.pointerId, q);
   }
-  if (drag && drag.id === e.pointerId) { const dx = q.x - drag.q.x, dy = q.y - drag.q.y; drag.q = q; if (drag.how === 'pic') movePic(dx, dy); else steer(drag.how === 'turn' && e.shiftKey ? 'slide' : drag.how, dx, dy, drag.o); return; }
+  if (drag && drag.id === e.pointerId) { const dx = q.x - drag.q.x, dy = q.y - drag.q.y; drag.q = q; if (drag.how === 'pic') movePic(dx, dy); else steer(drag.how, dx, dy, drag.o); return; }
   if (G.run && G.run.id === e.pointerId) return selGo(q);
   if (K && K.id === e.pointerId) { const all = e.getCoalescedEvents?.() || []; for (const k of all.length ? all : [e]) go(at(k), pen(k)); }
 });
