@@ -35,6 +35,13 @@ Places for Roger (`docs/ELF.md`), at the dark right end of the bar, nobody there
 ## The act, and Gloria
 `A.club.show()` starts it: curtain, light, cough, one strand falls. When her model is there: `A.club.star = { come(A, mark, curtain), step(dt, t), gone(), time }`: come = the curtain is open, with her two places, step = every frame, gone = the end, time = how long she stays; then no strand falls. `A.club.pile(n)` = how many sweaters lie there, 1 to 5. She stands on spot `gloria_mark`, waits on `gloria_curtain`.
 
+### Her body (step 1 of 4, Dec 26): `pieces/corner/people/gloria.js`, `?who=gloria`
+- Made by `gloria.py` out of `models/raw/gloria_open.glb` (Colin's, never changed), clips in `gloria_clips.txt`, commands at the top of the file. In his own pose she looks exactly as he made her; only what moves is ours: bone axes like our other people, the trunk bends evenly, bangles, bows, buckle stay whole.
+- `const p = await gloria(S, { at, yaw })`, then `p.go('walk')`, `p.walk(x, z, dt)`, `p.face`, `p.step(dt)` as with everybody (person.js). Clips: stand, walk, shuffle, twist, swing, yawn, bored, sit. No clip meant to be sexy goes in, and none in which she shows her back for long.
+- `HANG`: belly, seat, hat, earrings, a spring each. Her chest and hair are firm on purpose.
+- She can be hit like everybody (struck.js) and has the two lighter lists of triangles (`far.bin`).
+- Next: the act (`A.club.star`), then knitting at the bar. She is not in the club yet.
+
 ## In the town
 `pieces/town/z_club.js`, not joined. It says at the top what has to be added where. Tried on free ground behind the street: asleep, dozing, awake and back, eight times, nothing grows.
 

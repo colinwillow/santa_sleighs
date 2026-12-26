@@ -1,3 +1,6 @@
+# RULE FOR EVERY NEW CHARACTER: MOUTH OPEN (Colin, Dec 26)
+"We should generate all of our characters in the future with mouths open, that way we can make them talk better." The front picture shows a relaxed face with the mouth open about a finger's width: dark inside, upper teeth just to be seen, lips clear of each other, nothing (beard, cigar, scarf) in front of it. Closing an open mouth is easy, cutting a closed one open is not. Already so: Pat. Still closed: Karen, Gloria, the waitress and the rest; their mouths are cut open when they get lines.
+
 # New Santa and the mailman (Dec 24)
 Colin's own Tripo models, rigged with Auto-Rig Pro. `santa2_rig.glb` (1.75 m with hat) and `mailman_rig.glb` (1.92 m with cap).
 - Mixamo names (`mixamorig_*`), all fingers, T-pose rest, faces +Z, feet on 0, bone `root` at the origin over the hips. No clips inside.
@@ -39,3 +42,9 @@ The old man's ring finger and little finger were tied to the wrong bones, so the
 - The big coat: sleeves no longer drag the body of the coat along, coat and robe share both legs. Curlers and earrings fixed to the head. Tried: arms down, up, pointing, walking, sitting (sitting is only so-so: the coat stands out like a bell).
 - To clean in the cel version: a few teal specks on the sleeves at the elbow and on top of the front curler.
 - Tools: tools/rig/karen.py (called by finish.py), T-pose by to_tpose.py in blender-addons.
+
+## Dec 26: Pat, Karen's friend
+`pat_rig.glb` (1.52 m, 5,339 triangles). Colin's own Tripo model (`models/raw/pat.glb`, untouched), rigged with Auto-Rig Pro. Mixamo names, all fingers, T-pose, faces +Z, bone `root`, self-lit, no clips. Face, hair and earmuffs are fixed to the head, the zip pull to her chest. Tried: arms down and up, walking, pointing, sitting: clean.
+- Her mouth is open. The face is a mesh island of its own.
+- Mittens on their strings and the cookies are ours, not in the model.
+- To clean in the cel version: a few teal specks on her left sleeve and thigh; orange paint of the headband runs onto the strand of hair behind each earmuff.

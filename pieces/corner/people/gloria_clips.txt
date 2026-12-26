@@ -1,0 +1,8 @@
+stand=Weight_Shift:loop
+walk=Walking_With_Shopping_Bag:step/.86/1/.52
+shuffle=Shuffling:loop
+twist=Twist_Dance:loop
+swing=Swing_Dancing_1:loop
+yawn=Yawn
+bored=Bored
+sit=Typing:cut/1/9/.8

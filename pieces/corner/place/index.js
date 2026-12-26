@@ -43,7 +43,7 @@ export async function placing(S, r, cam, H, q) {
   // ---- whole places as pieces (town.js), on free ground only
   const pieces = () => TN && now.some(isPlace), plainOwn = () => now.filter(o => !isPlace(o)), land = () => Object.assign(ROOM, S.box), mine = id => { const L = fromText(store.all[id]?.t || ''); return L && L.empty && L.things.length && !L.things.some(isPlace) ? L : null; };
   if (WALK && !window.READY) for (const k of ['read', 'finds', 'home']) LATE.add(k);
-  const BEGIN = [-.5, !EMPTY ? -2 : q.get('layout') === 'town' ? 24 : q.get('layout') === 'lot' ? 14 : 1];
+  const BEGIN = [-.5, !EMPTY ? -2 : q.get('layout') === 'town' ? (q.get('at') === 'diner' ? -34 : 24) : q.get('layout') === 'lot' ? 14 : 1];
   const TN = EMPTY ? town(S, { own: mine, stand: put, cost: k => { const [set, id] = k.split('/'), i = list[set]?.find(i => i[0] === id); return i ? [i[2], i[3]] : [6000, 4]; }, busy: [() => plainOwn().map(o => { const f = foot(o, V.get(o.u)); return [f[0], f[1], f[2]]; })] }) : null; if (TN) TN.on.live = u => V.get(u)?.A; if (TN) S.afar = TN.ray;
   // puts a piece where it fits best near x, z; keep = it stays turned the way it is
   async function dock(o, x, z, keep) { const d = await TN.def(o.k), f = TN.fit(o, x, z, d, keep); if (!f) return false; o.x = f.x; o.z = f.z; o.a = f.a; Object.assign(o, thing(o)); o.at = d.yard ? null : TN.cell(o.x, o.z); return true; }
