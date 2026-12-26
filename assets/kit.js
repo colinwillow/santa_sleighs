@@ -70,7 +70,7 @@ function pour(D, S, m) {
 async function plan(set, id, opt) {
   if (typeof set === 'string') { if (set.includes('/')) [set, id] = set.split('/'); set = await loadSet(set); }
   const item = set.items.find(i => i.id === id); if (!item) throw new Error(`no asset ${set.name}/${id}`);
-  await rest(); const P = new Parts(), got = item.build(P, { ...item.opt, ...opt }) || {}, root = new T.Group(), parts = {}, acts = { ...got.acts }, kids = {}; root.name = id; addSounds(set.name, set.sounds); for (const k in acts) { const w = item.says?.[k] || (/_far$|_light$/.test(id) ? null : voice(set.name, id, k)); if (w) acts[k] = { ...acts[k], says: w }; }
+  await rest(); const P = new Parts(), got = item.build(P, { ...item.opt, ...opt }) || {}, root = new T.Group(), parts = {}, acts = { ...got.acts }, kids = {}; root.name = id; root.userData.kit = 1; addSounds(set.name, set.sounds); for (const k in acts) { const w = item.says?.[k] || (/_far$|_light$/.test(id) ? null : voice(set.name, id, k)); if (w) acts[k] = { ...acts[k], says: w }; }
   await rest();
   for (const p of P.list.values()) { const g = parts[p.name] = new T.Group(); g.name = p.name; g.position.set(...p.at); g.rotation.set(...p.rot, 'YXZ'); g.userData = { mat: p.mat, hp: p.hp }; }
   for (const p of P.list.values()) (p.parent ? parts[p.parent] : root).add(parts[p.name]); for (const k in acts) acts[k].move?.(0, parts, 0); root.updateMatrixWorld(true);
