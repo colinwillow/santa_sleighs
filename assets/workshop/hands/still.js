@@ -16,12 +16,12 @@ const outline = (B, pts) => { for (const a of [HP, -HP]) B.path(pts.map(([r, y])
 export function still(P) {
   const B = P.part('stove', { mat: 'wood' }), R = rnd(8), [dx, dy, dz] = S.drum;
   // ---- the stove: forty bricks, some of them from somewhere else
-  for (let y = 0; y < 5; y++) for (let k = 0; k < 4; k++) { const w = .185, x0 = dx - .37 + k * w - (y % 2) * .045, z = .10 + R() * .012; if (y > 0 && y < 4 && k > 0 && k < 3) continue; B.box(Math.max(dx - .37, x0) + .004, Math.min(dx + .37, x0 + w) - .004, y * .078, y * .078 + .072, z, .68 + R() * .02, { c: [C.BRICK, 0x7f4132, 0xa65e46, 0x86705a][R() * 4 | 0], t: 'brick', ink: .007 }); }
-  B.box(dx - .365, dx + .365, .006, .385, .11, .66, { c: 0x3a322a, t: 'brick', ink: 0 }); B.box(dx - .39, dx + .39, .388, .412, .08, .71, metal(C.IRON, { ink: .009 }));
+  for (let y = 0; y < 5; y++) for (let k = 0; k < 4; k++) { const w = .185, x0 = dx - .37 + k * w - (y % 2) * .045, z = .10 + R() * .012; if (y > 0 && y < 4 && k > 0 && k < 3) continue; B.box(Math.max(dx - .37, x0) + .004, Math.min(dx + .37, x0 + w) - .004, y * .078, y * .078 + .072, z, .68 + R() * .02, { c: [0xb8552f, 0xa3482c, 0xcc6a3c, 0xa8744a][R() * 4 | 0], t: 'brick', e: y > 0 && y < 4 ? .26 : .14, ink: .007 }); }
+  B.box(dx - .365, dx + .365, .006, .385, .11, .66, { c: 0x7a3a1c, t: 'brick', e: .35, ink: 0 }); B.box(dx - .39, dx + .39, .388, .412, .08, .71, metal(C.IRON, { ink: .009 }));
   // the fire door stands open, it does not shut any more
   B.box(dx - .165, dx + .165, .078, .315, .655, .672, { c: 0x120d08, ink: .008 }); for (const x of [-.10, -.033, .033, .10]) rod(B, [[dx + x, .085, .69], [dx + x, .15, .69]], .009, metal(C.IRON, { seg: 5 })); rod(B, [[dx - .14, .15, .69], [dx + .14, .15, .69]], .010, metal(C.IRON, { seg: 5 })); B.push(dx + .185, .195, .70, .95); B.box(0, .19, -.115, .115, -.010, .010, metal(C.IRON, { ink: .009 })); for (const y of [-.06, 0, .06]) B.box(.04, .15, y - .009, y + .009, .008, .013, { c: 0x120d08, ink: 0 }); B.pop();
   const F = P.part('fire', { at: [dx, .10, .676] }); for (const [x, h, w] of [[-.10, .10, .05], [-.04, .16, .055], [.03, .13, .05], [.09, .09, .045]]) F.prism([[x - w, 0], [x - w * .6, h * .5], [x - w * .1, h * .62], [x + w * .1, h], [x + w * .5, h * .55], [x + w, 0]], 0, .006, { c: 0xe07a24, e: .9, ink: 0 }); for (const [x, h] of [[-.08, .055], [-.02, .085], [.04, .07]]) F.prism([[x - .028, 0], [x, h], [x + .028, 0]], .007, .012, { c: 0xf7cf5a, e: 1, ink: 0 });
-  P.light([dx, .25, .95], 1.5, [.62, .36, .16]);
+  P.light([dx + .05, .30, 1.02], 2.1, [.88, .50, .20]);
   // ---- the drum: out of a washing machine, holes all round, a dent, one patch riveted on
   const D = P.part('drum', { at: [dx, .412, dz], mat: 'metal' }), r = .275, h = .46; lathe(D, [[r * .96, 0], [r, .02], [r, h - .03], [r * 1.03, h - .015], [r * 1.03, h], [r * .9, h + .008], [0, h + .008]], metal(C.STEEL, { ink: .007, gloss: .5 }), 22); for (const y of [.035, h - .06]) torus(D, 0, y, 0, r + .002, .010, metal(C.STEELD, { rx: HP }), 22);
   for (let j = 0; j < 6; j++) for (let i = 0; i < 26; i++) { const a = (i + (j % 2) * .5) / 26 * TAU; if (Math.cos(a) < -.35 || a > .55 && a < 1.05 && j > 1 && j < 5) continue; cyl(D, Math.sin(a) * (r + .001), .085 + j * .056, Math.cos(a) * (r + .001), .0135, .003, { c: 0x23251f, rx: HP, ry: a, seg: 6, ink: 0, hull: 0 }); }
@@ -81,7 +81,7 @@ function live(A, E, X) {
   const give = () => { T1.then = null; T1.see = null; TH.put(); }, near = () => { const w = E.him(v); return Math.hypot(w.x - S.glass[0], w.z - S.stand) < 1.1; };
   // far away with an empty glass: over his shoulder. The still has another one
   const toss = () => { p.glass.updateWorldMatrix(true, false); TH.letgo(); T1.held = false; const f = V(Math.sin(P.yaw), 0, Math.cos(P.yaw)); fly.on = true; fly.u = 0; fly.v.copy(f).multiplyScalar(-2.4).add(V(0, 2.4, 0)).add(P.vel); E.grunt(.5); };
-  const go = () => { if (mine()) return M.level > .05 ? sip() : near() ? give() : toss(); if (M.a < .1 && M.level >= .98 && M.home) return take(); h.drive = turn; TH.work(h); };
+  const go = () => { if (mine()) return M.level > .05 ? sip() : near() ? give() : toss(); if (M.a < .1 && M.level >= .98 && M.home) return take(); h.drive = turn; if (TH.work(h)) peek(E, [1.62, 1.62, 1.05], [.42, 1.12, .34], .9); };
   use({ of: A, r: 1.3, up: 2, icon: () => M.level >= .98 && M.a < .1 ? 'milk' : 'hand', at: () => E.w(.46, 0, .55, V()), when: () => E.free() && M.home && !fly.on, edge: () => M.level >= .98 && M.a < .1 ? p.glass : p.tap, go }); use({ at: () => P.pos, r: 2, up: 9, back: true, lead: 1, icon: () => M.level > .05 ? 'milk' : 'hand', when: () => mine() && !TH.busy, go });
   A.still = { M, h, T1, go, get open() { return M.a > .1; } };
   X.step = (dt, t, lights) => { const d = Math.min(dt, .04), on = M.a > .3; if (on) M.run += dt; else M.run = Math.max(0, Math.min(M.run, S.way + .1) - dt * 2.2);

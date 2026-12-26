@@ -44,7 +44,7 @@ let FXS = null; window.STRIKES = import('./assets/fx/strike.js').then(m => m.str
 // snow that gives way under his boots, so far only in the parking lot: ?mush=0 without it, ?mush=flat = only painted
 let MU = null; if ((q.has('lot') || TRY?.A.got.lay) && q.get('mush') !== '0' && !q.has('shot')) { MU = (await import('./pieces/corner/mush.js')).mush(S, r, H); if (MU && q.get('mush') === 'flat') MU.flat = 1; }
 // his milk: always in his hand, to throw (assets/weapons/milk.js), wherever he walks about himself
-const UP = FR.FREE.on && !['shot', 'opening', 'garage', 'deliver', 'fly', 'inside'].some(k => q.has(k)) ? FR.pickup(S, H) : null; if (FR.wants.arm) window.GEAR = new Promise(k => setTimeout(k, 300)).then(() => FR.weapons(S, r, cam, H)).then(a => { ARM = a; });
+const UP = FR.FREE.on && !['shot', 'opening', 'garage', 'deliver', 'fly', 'inside'].some(k => q.has(k)) ? FR.pickup(S, H) : null; if (FR.wants.arm && !ARM) window.GEAR = new Promise(k => setTimeout(k, 300)).then(() => FR.weapons(S, r, cam, H)).then(a => { ARM = a; });
 // ?walter=1: Walter's house by itself, to walk into (assets/houses/walter). In the town it is joined by the street
 const WL = q.has('walter') && PL ? await (await import('./assets/houses/walter/index.js')).walter(S, H, { x: -7.2, z: -7, a: Math.PI / 2, r, cam }) : null; if (WL) { window.WALTER = WL; WL.awake(); PL.shade(); }
 // the elf who comes along with his vacuum, and the parts that fly into the sack (pieces/corner/people/roger.js): ?roger=0 without him. In the opening he comes when the first fight is over

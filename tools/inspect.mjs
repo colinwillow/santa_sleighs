@@ -22,6 +22,7 @@ await p.evaluate(() => { window.HALT = 1; }); await p.addScriptTag({ type: 'modu
 const at = arg('at'), G = at ? { out: [at.split(',').map(Number)], area: 0 } : await p.evaluate(([n, box, from]) => INSPECT.spots(n, box, from), [N, L.box, L.from]), S = G.out.filter((_, i) => i % pc === pn - 1), all = []; let views = 0, moved = 0;
 const a0 = arg('face'); for (const [x, z] of S) { await p.evaluate(([x, z]) => INSPECT.stand(x, z, 0, true), [x, z]); for (let k = 0; k < dirs; k++) { const q = await p.evaluate(([x, z, a]) => INSPECT.view(x, z, a), [x, z, a0 !== undefined ? +a0 : k / dirs * Math.PI * 2]); views++; if (q.off > .6) { moved++; } all.push(...q.l); } }
 const air = pn === 1 ? await p.evaluate(() => INSPECT.floating()) : []; for (const [up, n, w] of air) console.log(`in the air  ${up} m  ${n}  at ${w}`);
+for (const [d, n, w, at2] of pn === 1 ? await p.evaluate(() => INSPECT.through()) : []) console.log(`through a wall  ${d} m  ${n}  <>  ${w}  at ${at2}`);
 await b.close(); s.close();
 // the same thing at many spots is one line: its worst picture, and how often it was seen
 const file = join(out, `${id}${wide ? '_wide' : ''}.${pn}of${pc}.part.json`); await writeFile(file, JSON.stringify(all)); const raw = []; for (const f of await readdir(out)) if (f.startsWith(`${id}${wide ? '_wide' : ''}.`) && f.endsWith(`of${pc}.part.json`)) raw.push(...JSON.parse(await readFile(join(out, f), 'utf8')));

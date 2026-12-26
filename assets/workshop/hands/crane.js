@@ -1,7 +1,7 @@
 // 3. THE CRANE WITH THE CLAW. An overhead crane made of a bed frame and a bicycle, and in front of it a post with a stick in it. He takes hold of the stick: from then on the thumb steers the crane, not him, and his hand on the stick goes where the thumb goes. The button lets the claw down; it takes what is under it and comes up again; the button once more and it opens.
 // What it lets go falls, rolls, piles up. Three in the crate and the crate is full enough: it rings and tips itself out. It can also be dropped on his own head: the crane reaches to where he stands.
 // Letting go: jump, or pull the stick towards him once more when the crane is already there.
-import { T, C, V, UP, ONE, HP, TAU, sm, c01, wob, damp, cyl, lathe, ball, torus, rod, soft, patch, hose, curve, bolt, metal, wood, paint, clothy, meet, put, rnd, INK } from './lib.js';
+import { T, C, V, UP, ONE, HP, TAU, sm, c01, wob, damp, cyl, lathe, ball, torus, rod, soft, patch, hose, curve, bolt, metal, wood, paint, clothy, meet, peek, PEEK, put, rnd, INK } from './lib.js';
 import { TOYS } from './toys.js';
 import { use } from '../../use.js';
 // x0..x1, z0..z1: how far the claw goes. top: how high it hangs, beam: how high the crane is. v: metres a second. post: the stick. crate: its middle, half sizes, how high its walls are
@@ -45,16 +45,17 @@ function live(A, E, X) {
   const M = { on: false, x: .1, z: -1.2, vx: 0, vz: 0, sx: 0, sz: 0, ux: 0, uz: 0, y: S.top, f: 0, does: 'idle', u: 0, has: null, tx: 0, tz: 0, jx: 0, jz: 0, out: 0, back: 0, want: false, bonk: 9 };
   const toys = KIND.map((k, i) => ({ k, i, g: p['toy' + i], r: TOYS[k].r, h: TOYS[k].h, p: V(REST[i][0], TOYS[k].h, REST[i][1]), v: V(), q: p['toy' + i].quaternion.clone(), w: V(), at: 'free', still: 1 }));
   // ---- the thumb: his while he walks, the crane's while his hand is on the stick
-  const ask = H.M.ask; H.M.ask = (i, yaw) => { if (M.on) { const c = Math.cos(yaw), s = Math.sin(yaw), x = i.x * c + i.y * s, z = -i.x * s + i.y * c, e = A.root.matrixWorld.elements; M.tx = x * e[0] + z * e[2]; M.tz = x * e[8] + z * e[10]; const l = Math.hypot(M.tx, M.tz); if (l > 1) { M.tx /= l; M.tz /= l; } else if (l < .12) M.tx = M.tz = 0; if (i.jump) M.want = true; i.x = i.y = 0; i.raw = 0; i.jump = i.slide = false; i.roll = null; } return ask(i, yaw); };
-  const off = () => { M.on = false; M.tx = M.tz = 0; }, h = { g: p.stick, T: STICK, face, depth: 0, near: .66, side: 'Right', pace: 1.2, say: () => E.say('wh_peg', .4, .8), gone: off, then: null };
-  h.drive = (x, dt, s) => { if (x <= dt * 1.01) { M.on = true; M.want = false; M.out = 0; M.back = 0; } if (H.F?.busy) M.want = true; s.body = .45; s.eye ||= V(); { const hz = S.post[2] + S.stand, ex = M.x + M.sx, ez = Math.min(M.z + M.sz, hz - 1.0), far = Math.hypot(ex - S.post[0], ez - hz), k = Math.min(1, 1.1 * Math.abs(ez - hz) / Math.max(.01, Math.abs(ex - S.post[0]))); E.w(S.post[0] + (ex - S.post[0]) * k, Math.min(M.y, 1.62 + .24 * far), ez, s.eye); }
+  const ask = H.M.ask; H.M.ask = (i, yaw) => { if (M.on) { /* the stick means what one sees, also while the camera stands at his side */ const y = yaw + PEEK.turn, c = Math.cos(y), s = Math.sin(y), x = i.x * c + i.y * s, z = -i.x * s + i.y * c, e = A.root.matrixWorld.elements; M.tx = x * e[0] + z * e[2]; M.tz = x * e[8] + z * e[10]; const l = Math.hypot(M.tx, M.tz); if (l > 1) { M.tx /= l; M.tz /= l; } else if (l < .12) M.tx = M.tz = 0; if (i.jump) M.want = true; i.x = i.y = 0; i.raw = 0; i.jump = i.slide = false; i.roll = null; } return ask(i, yaw); };
+  const beside = hold => peek(E, [S.post[0] + 2.05, 2.95, S.post[2] + 3.35], [S.post[0] + .80, 1.45, S.post[2] - .55], hold);
+  const off = () => { M.on = PEEK.steer = false; M.tx = M.tz = 0; }, h = { g: p.stick, T: STICK, face, depth: 0, near: .66, side: 'Right', pace: 1.2, say: () => E.say('wh_peg', .4, .8), gone: off, then: null };
+  h.drive = (x, dt, s) => { beside(); if (x <= dt * 1.01) { M.on = PEEK.steer = true; M.want = false; M.out = 0; M.back = 0; } if (H.F?.busy) M.want = true; s.body = .45; s.eye ||= V(); { const hz = S.post[2] + S.stand, ex = M.x + M.sx, ez = Math.min(M.z + M.sz, hz - 1.0), far = Math.hypot(ex - S.post[0], ez - hz), k = Math.min(1, 1.1 * Math.abs(ez - hz) / Math.max(.01, Math.abs(ex - S.post[0]))); E.w(S.post[0] + (ex - S.post[0]) * k, Math.min(M.y, 1.62 + .24 * far), ez, s.eye); }
     // hit on the head: his head goes down between his shoulders
     s.nod = M.bonk < .8 ? -.55 * Math.exp(-M.bonk * 5) * (1 - Math.exp(-M.bonk * 60)) : 0;
     // the crane is where he stands and he pulls it towards him once more: he has had enough
     if (M.z >= S.z1 - .01 && M.tz > .6) { if (M.back === 2) M.back = 3; if (M.back === 3) M.out += dt; } else { if (M.z >= S.z1 - .01 && Math.abs(M.tz) < .3) M.back = 2; else if (M.z < S.z1 - .05) M.back = 0; M.out = 0; } if (M.out > .12) M.want = true;
     if (M.want) { off(); s.hand = Math.max(0, (s.hand ?? 1) - dt / .18); return s.hand > 0 ? 0 : false; } return .06 * M.jz; };
   const sees = () => { const w = E.him(v); return Math.hypot(w.x - S.post[0], w.z - S.post[2] - S.stand); };
-  use({ of: A, r: 1.35, up: 2, icon: 'hand', at: () => E.w(S.post[0], 0, S.post[2] + .10, V()), when: () => E.free() && !M.on, edge: () => p.stick, go: () => TH.work(h) });
+  use({ of: A, r: 1.35, up: 2, icon: 'hand', at: () => E.w(S.post[0], 0, S.post[2] + .10, V()), when: () => E.free() && !M.on, edge: () => p.stick, go: () => { if (TH.work(h)) beside(1.2); } });
   const act = () => { if (M.has) return let_go(); if (M.does === 'idle') { M.does = 'down'; M.u = 0; E.say('wh_relay', .5, 1.1); } else if (M.does === 'down') { M.does = 'shut'; M.u = 0; } };
   use({ at: () => P.pos, r: 3, up: 9, back: true, seated: true, lead: 2, icon: 'hand', when: () => M.on, go: act });
   const let_go = () => { const y = M.has; M.has = null; M.does = 'open'; M.u = 0; y.at = 'free'; y.still = 0; y.v.set(M.vx + M.ux, 0, M.vz + M.uz); y.w.set((Math.random() - .5) * 5, 0, (Math.random() - .5) * 5); E.say('wh_relay', .5, 1.3); };
