@@ -61,6 +61,18 @@ Where the built part stops there is a reason one can see (`ends.js`): west a fal
 - What crosses behind her has no sound and nobody looks at it.
 - Cost: further off than 6 m she loses her ink lines, glasses and mug: 8,800 triangles, 6 draws. Seen from the road at (-.65, -6) towards the open garage that is 177,000 / 208 upright (168,300 / 202 without her) and 192,000 / 224 sideways (183,400 / 218 without her): over the limit, the garage itself is most of it. **Measured again Dec 26, real camera, once the light picture of the room stands: 119,000 / 91 upright, 141,000 / 109 sideways with her. Within the limit.**
 
+## The first stretch of plowing (Dec 26): `pieces/town/plowjob.js`
+- `TW.plowJob()` starts it (once). `street.html?town=2&at=street&plow=1` = she has just told him; `&karen=0` too: without her (then nobody knocks).
+- **Before it** the plow is a toy: no lamp, no "work" line. **Start:** lamp, three coughs of the engine, he writes "plow (karen)" on his list (`list/`, printed by `list/make.mjs`; the name is only the working name). A corner of the list stays at the top of the screen, a tap brings it out.
+- **The snow** is twice as deep as before (`PLOUGH.deep`). The blade holds `PLOUGH.full`, a full one takes half the speed (`weight`), what no longer fits runs off at both ends as a high row that has to be fetched on the next pass. In reverse the heap stays where it is, for good, also off the road.
+- **Where to:** the open bank between the two orange poles (`GAP` in `plan.js`), the end by the barrier, or somebody's drive: Walter gets up and shakes his fist behind the curtain (`peek()` in his house), she knocks: "Well. That was my driveway." Once each.
+- **She** goes home while nobody looks and stands in her bay window (`HERS`). From about half the road on she looks for what he has forgotten: her torch lies on the spot, she knocks with the mug. It goes out when the spot is bare. Also when nothing has happened for 45 s.
+- **The present** comes out of a well filled blade from two thirds of the road on, lies open and scratched from the inside; the hand button turns it round. **What crosses the road** far ahead comes once, without a sound.
+- **Done** = 85 percent of the road without what lies under cars, and the present found: "There. Street. Milk.", the line crossed out, "You missed a spot!"
+- Measured (no graphics card, no phone): driving a whole round at most 142,000 triangles / 131 draws upright, 161,000 / 157 sideways; on foot with nine heaps 169,500 / 120 upright. **Sideways over the limit while she still stands in his drive:** in his open gate up to 179,000 (before this 185,000 without her, 168,500 now), for a moment after a sudden turn 197,000, driving past her 175,000. Walter's house is no longer drawn behind the camera (`z_walter.js`).
+- All numbers: `JOB`. To test: `TOWN2.JOB.done / .dirty / .finish()`.
+- In `drive()` (shared) behind its options, so no other car changes: `lamp, weight, full, deep, drop`. One mistake gone for everybody: a heap left behind vanished when a second one was left soon after.
+
 ## Numbers (Dec 26, a computer without a graphics card, no phone)
 - 27 spots, 8 directions = 216 views. Landscape 844 x 390: at most 169,619 triangles (104 draws, close to the open gate), at most 198 draws (deep in the garage). Portrait 390 x 844: at most 153,140 and 145. None over the limit, but near the gate there is no room left: whatever is added there has to replace something.
 - The plough from his drive to the east end: at most 153,718. Walter's whole chase with the plough at the kerb: at most 169,669.

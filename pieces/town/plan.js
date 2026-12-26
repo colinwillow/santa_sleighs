@@ -22,11 +22,14 @@ export const CUTS = [
   { x0: GATE.x0 - .15, x1: GATE.x1 + .15, z0: -6.5, z1: GZ, h: .03, e: .55 },
   { x0: WALTER.x - 1.25, x1: WALTER.x + 1.25, z0: -6.5, z1: WALTER.z - WALTER.front + .3, h: .03, e: .35 },
 ];
+// the woman across the road (karen.js, plowjob.js): the middle of her drive, her front window [x, z of the wall]. GAP: here the bank is open on purpose, this is where the snow goes
+export const HERS = { x: 13, window: [4.2, -15.2] }, GAP = [26, -12.2, 2.3];
 // ground the street may not fill by itself with houses, poles and cars [x0, x1, z0, z1]; mouths in the snowbank at the kerb [x, z, r]
 export const KEEP = [
   [ROOMW.x0 - 3.2, ROOMW.x1 + .5, GZ - 4.2, 13], [GATE.x0 - .6, GATE.x1 + .6, -9.4, GZ], [WALTER.x - 7, WALTER.x + 7, -4.2, 13], [WALTER.x - 1.6, WALTER.x + 1.6, -9.4, 0],
+  [HERS.x - 2.2, HERS.x + 2.2, -22, -9.4], [GAP[0] - 3, GAP[0] + 3, -22, -9.4],
   [ENDS.west - 3.6, ENDS.west + 3.6, -31, 13], [ENDS.east - 3.6, ENDS.east + 3.6, -31, 13],
 ];
-export const GAPS = [[GX, -6, 2.7], [WALTER.x, -6, 1.8]];
+export const GAPS = [[GX, -6, 2.7], [WALTER.x, -6, 1.8], [HERS.x, -12, 2.1], GAP];
 // where they meet the road [x, half width]
 export const MOUTHS = [[GX, 2.15], [WALTER.x, 1.25]];
