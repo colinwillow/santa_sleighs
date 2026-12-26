@@ -7,7 +7,7 @@ import { BAR, FY, STOOLS, TOP, TABLES, rnd } from './plan.js';
 import { seatOf, milk } from './bar.js';
 const y = FY, on = FY + TOP + .008, V = (a = 0, b = 0, c = 0) => new T.Vector3(a, b, c), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (t, a, b) => { const x = clamp((t - a) / (b - a)); return x * x * (3 - 2 * x); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 // which stools are taken
-export const SNOWY = 0, EDDIE = 1, TAKEN = [SNOWY, EDDIE], WALTER = [TABLES[0][0] + .10, TABLES[0][1] + .72];
+export const SNOWY = 0, EDDIE = 1, GLORIA = 5, TAKEN = [SNOWY, EDDIE, GLORIA], WALTER = [TABLES[0][0] + .10, TABLES[0][1] + .72];
 const PAPER = { x: WALTER[0], y: FY + 1.02, z: WALTER[1] - .40 };
 export function guests(P) {
   // ---- the snowman: two balls on a stool, and a bucket under it
@@ -33,14 +33,16 @@ export function company() {
     const one = async (who, loops, few, line) => { const p = await person(S, who, { at: [0, -50, 0], yaw: 0, loops, pace: 1, alone: 1 }); let ink = null; p.B.model.traverse(k => { if (k.isMesh) k.userData.noShadow = 1; if (k.name === 'ink') ink = k; }); for (const [k, i] of [[p.B.skin, few], [ink, line]]) { const g = k.geometry.clone(); g.setIndex(new T.BufferAttribute(new Uint16Array(i), 1)); k.geometry = g; } A.root.add(p.B.root); p.B.root.children.forEach(c => { if (c !== p.B.model) c.visible = false; }); p.seat = true; p.B.root.visible = false; const bone = n => p.B.bones['mixamorig_' + n]; return { p, L: null, bone, laid: ['Spine2', 'Neck', 'Head', 'RightArm', 'RightForeArm', 'LeftArm', 'LeftForeArm'].map(n => [bone(n), bone(n).quaternion.clone()]) }; };
     const seat = (M, x, z, ry, hip) => { const r = M.p.B.root; r.position.set(x, 0, z); r.rotation.set(0, ry, 0); A.root.updateWorldMatrix(true, false); r.updateMatrixWorld(true); const h = A.root.worldToLocal(v.setFromMatrixPosition(M.bone('Hips').matrixWorld)); r.position.set(x - (h.x - x), hip - h.y, z - (h.z - z)); M.ry = ry; M.hip = hip; M.L = limbs(M.p.B); };
     E = await one('mailman', ['sit'], bin[0], bin[1]); { const k = seatOf(EDDIE); E.p.step(0); seat(E, k.x, k.z, k.ry, y + .80); }
-    const o = await one('oldman', ['cross'], bin[2], bin[3]); { const M = { mix: o.p.mix, act: o.p.A, D: {}, sit: '../../people/doze/' }; o.p.step(0); o.clip = await sitting(M, 'sit'); for (let i = 0; i < 40; i++) o.clip.sit(1 / 30); seat(o, WALTER[0], WALTER[1], Math.PI, y + .56); O = o; } };
+    const o = await one('oldman', ['cross'], bin[2], bin[3]); { const M = { mix: o.p.mix, act: o.p.A, D: {}, sit: '../../people/doze/' }; o.p.step(0); o.clip = await sitting(M, 'sit'); for (let i = 0; i < 40; i++) o.clip.sit(1 / 30); seat(o, WALTER[0], WALTER[1], Math.PI, y + .56); O = o; }
+    // the star of the house (pieces/corner/people/gloria_act.js)
+    const G = await import('../../pieces/corner/people/gloria_act.js'); A.club.star = await G.act(A, globalThis.CORNER.H); };
   // his own pose first, what is laid on top is taken off again before the next one
   const begin = M => { for (const [o, k] of M.laid) o.quaternion.copy(k); }, keep = M => { for (const [o, k] of M.laid) k.copy(o.quaternion); }, qa = new T.Quaternion(), qb = new T.Quaternion(), qc = new T.Quaternion();
   const rot = (M, n, axis, r) => { if (Math.abs(r) < .001) return; const o = M.bone(n); o.parent.getWorldQuaternion(qa); qb.setFromAxisAngle(axis, r); o.quaternion.premultiply(qc.copy(qa).invert().multiply(qb).multiply(qa)); o.updateMatrixWorld(true); }, UP = V(0, 1, 0), side = (M, out) => { const a = M.ry + A.root.rotation.y; return out.set(Math.cos(a), 0, -Math.sin(a)); };
   const key = M => { ax.set(0, .75, .2); const a = M.ry + A.root.rotation.y; ax.x = Math.sin(a) * .5 + Math.cos(a) * .4; ax.z = Math.cos(a) * .5 - Math.sin(a) * .4; ax.normalize(); M.p.B.key.set(ax.x, ax.y, ax.z, 0); }, to = (M, pos) => { v.copy(pos); A.root.worldToLocal(v); const r = M.p.B.root.position; return wrap(Math.atan2(v.x - r.x, v.z - r.z) - M.ry); };
   return { get people() { return { E, O }; },
     ready(B) { A = B; }, clap() { clap = 0; }, fright() { fright = 2.2; }, see(P) { me = P; if (!asked && A && near([0, 5]) < 12) come().catch(e => console.warn('guests', e)); },
-    step(dt, p, show) { clock += dt; const here = !!A?.inside, seen = p.snowy.visible, S = [E, O]; for (const M of S) if (M) M.p.B.root.visible = M === E ? seen : here; if (!A) return;
+    step(dt, p, show) { clock += dt; const here = !!A?.inside, seen = p.snowy.visible, S = [E, O]; for (const M of S) if (M) M.p.B.root.visible = M === E ? seen : here; if (!A) return; A.club.star?.idle?.(dt, here, show.cue > 0 || show.on);
       // somebody comes in: the talking stops, everybody looks. Then it goes on
       if (here && !was) { look = 3.4; hush = 1; nod = -1; sleep = 16; peek = .6; } was = here; look = Math.max(0, look - dt); fright = Math.max(0, fright - dt); hush += ((look > 1 || show.on || fright > 0 ? 1 : 0) - hush) * (1 - Math.exp(-(hush > .5 ? .9 : 5) * dt));
       if (here) { A.hum('cl_murmur_loop', .20 * (1 - .92 * hush), 1); A.hum('bd_hum', .05, 1.2); clinks -= dt; if (clinks < 0) { clinks = 5 + Math.random() * 9; if (hush < .3) A.say('ms_clink', .16, .85 + Math.random() * .3); } } if (!seen) return;

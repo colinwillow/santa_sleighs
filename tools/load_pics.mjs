@@ -18,7 +18,7 @@ for (const [name, e] of Object.entries(SCENES)) { if (want.length && !want.inclu
   const p = await b.newPage({ viewport: { width: 480, height: e.first ? 274 : 480 }, deviceScaleFactor: 1.6 }); p.on('pageerror', x => console.log(name, 'PAGE', x.message));  if (process.env.LOG) p.on('console', m => m.type() === 'log' && console.log(name, m.text()));
   await p.addInitScript(() => { let s = 7; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; });
   if (e.first) await p.addInitScript(() => { window.HOLD = 1; });
-  await p.goto(`http://127.0.0.1:${s.address().port}/${e.url}`); await p.waitForFunction(() => window.READY, null, { timeout: 90000 });
+  await p.goto(`http://127.0.0.1:${s.address().port}/${e.url}`); await p.waitForFunction(first => first ? window.SET : window.READY, !!e.first, { timeout: 180000 });
   await p.evaluate(async e => { const C = CORNER, { MENU } = await import('./pieces/corner/menu.js'); MENU.open = true; const run = window.RUN = async (n, cam) => { for (let i = 0; i < n * 30; i++) { C.step(1 / 30, true); if (i % 6 === 0) await new Promise(k => setTimeout(k, 4)); } }; window.LOOKAT = (a, b) => { const x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2]; return [...a, Math.atan2(-x, -z), Math.atan2(y, Math.hypot(x, z))]; };
     if (e.first) { const { LOOK, sharpen } = await import('./pieces/corner/strips.js'); LOOK.soft = false; await sharpen?.(); await new Promise(k => setTimeout(k, 4000)); } else await run(e.wait ?? 1); if (e.js) await new Function('run', `return (async () => { ${e.js} })()`)(run); for (const x of document.body.children) if (!x.contains(C.r.domElement)) x.style.visibility = 'hidden'; }, e);
   { await p.setViewportSize({ width: SIZE[0], height: SIZE[1] }); await p.waitForTimeout(300);

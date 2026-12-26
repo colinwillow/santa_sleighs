@@ -13,9 +13,9 @@ const lows = [0, 1, 2, 3, 4, 5, 6].map(() => new WeakMap()), queue = [], waiting
 const HULL = new Set(['position', 'normal', 'skinIndex', 'skinWeight']), shapeOf = g => g.attributes.aA ? 'ink' : (g.attributes.aK || g.attributes.aL) && !g.index ? 'fill' : g.attributes.normal && g.attributes.position && !g.index && !g.isInstancedBufferGeometry && Object.keys(g.attributes).every(k => HULL.has(k)) ? 'hull' : null;
 const stamp = g => { const a = g.attributes, p = a.aA || a.position; return p.version; };
 // some of a mesh's corners, with everything they carry
-function pick(g, ids, ink, pos) {
+function pick(g, ids, ink, pos, uv) {
   const o = ink ? new T.InstancedBufferGeometry() : new T.BufferGeometry(), At = ink ? T.InstancedBufferAttribute : T.BufferAttribute;
-  for (const k in g.attributes) { const a = g.attributes[k]; if (ink && !a.isInstancedBufferAttribute) { o.setAttribute(k, a); continue; } const z = a.itemSize, src = a.array, b = new src.constructor(ids.length * z); if (k === 'position' && pos) b.set(pos); else for (let i = 0; i < ids.length; i++) for (let e = 0; e < z; e++) b[i * z + e] = src[ids[i] * z + e]; o.setAttribute(k, new At(b, z, a.normalized)); }
+  for (const k in g.attributes) { const a = g.attributes[k]; if (ink && !a.isInstancedBufferAttribute) { o.setAttribute(k, a); continue; } const z = a.itemSize, src = a.array, b = new src.constructor(ids.length * z); if (k === 'position' && pos) b.set(pos); else if (k === 'uv' && uv) b.set(uv); else for (let i = 0; i < ids.length; i++) for (let e = 0; e < z; e++) b[i * z + e] = src[ids[i] * z + e]; o.setAttribute(k, new At(b, z, a.normalized)); }
   if (ink) { o.setIndex(g.index); o.instanceCount = ids.length; } o.boundingSphere = g.boundingSphere; o.boundingBox = g.boundingBox; return o;
 }
 export function* simpler(g, cell, stroke, part = AFAR.part[0]) {
@@ -49,7 +49,17 @@ export function* simpler(g, cell, stroke, part = AFAR.part[0]) {
     for (const [v, o] of [[a, b], [b, a]]) { for (const t of T3[v]) { if (!live[t] || has(t, o)) continue; const m = N(V[t * 3], V[t * 3 + 1], V[t * 3 + 2]), ox = X[v * 3], oy = X[v * 3 + 1], oz = X[v * 3 + 2]; X[v * 3] = x; X[v * 3 + 1] = y; X[v * 3 + 2] = z; const r = N(V[t * 3], V[t * 3 + 1], V[t * 3 + 2]); X[v * 3] = ox; X[v * 3 + 1] = oy; X[v * 3 + 2] = oz; if (m[0] * r[0] + m[1] * r[1] + m[2] * r[2] < .3 * Math.hypot(...m) * Math.hypot(...r)) { ok = false; break; } } if (!ok) break; } if (!ok) continue;
     X[a * 3] = x; X[a * 3 + 1] = y; X[a * 3 + 2] = z; for (let e = 0; e < 11; e++) Q[a * 11 + e] += Q[b * 11 + e]; age[a]++; age[b] = -1; for (const t of T3[b]) { if (!live[t]) continue; if (has(t, a)) { live[t] = 0; continue; } for (let e = 0; e < 3; e++) if (V[t * 3 + e] === b) V[t * 3 + e] = a; T3[a].push(t); } T3[b] = []; T3[a] = T3[a].filter(t => live[t]); const near = new Set(); for (const t of T3[a]) for (let e = 0; e < 3; e++) if (V[t * 3 + e] !== a) near.add(V[t * 3 + e]); for (const v of near) offer(a, v); }
   yield; const ids = [], pos = []; for (let t = 0; t < n; t++) if (live[t]) for (let e = 0; e < 3; e++) { const v = V[t * 3 + e] * 3; ids.push(t * 3 + e); pos.push(X[v], X[v + 1], X[v + 2]); }
-  yield; return ids.length > n * 3 * .85 ? null : pick(g, ids, false, pos);
+  yield; if (ids.length > n * 3 * .85) return null;
+  // a corner that has moved has another place in its paint too: carried on straight from the triangle as it was (else boards turn into slanting cracks). A painted plate is never left: its own bit of the sheet is the limit
+  const Z = g.attributes.uv, U = Z?.array instanceof Float32Array ? Z.array : null; if (!U) return pick(g, ids, false, pos);
+  const sheet = t => kz && K[t * 3 * kz] > 90, area = new Map(); for (let t = 0; t < n; t++) if (sheet(t)) { const v = root(V[t * 3]); let b = area.get(v); if (!b) area.set(v, b = [1e9, 1e9, -1e9, -1e9]); for (let e = 0; e < 3; e++) { const i = (t * 3 + e) * 2; b[0] = Math.min(b[0], U[i]); b[1] = Math.min(b[1], U[i + 1]); b[2] = Math.max(b[2], U[i]); b[3] = Math.max(b[3], U[i + 1]); } }
+  const uv = new Float32Array(ids.length * 2); for (let i = 0; i < ids.length; i++) {
+    const t = Math.floor(ids[i] / 3), o = t * 9, w = t * 6; let u0 = U[ids[i] * 2], u1 = U[ids[i] * 2 + 1];
+    const ax = P[o + 3] - P[o], ay = P[o + 4] - P[o + 1], az = P[o + 5] - P[o + 2], bx = P[o + 6] - P[o], by = P[o + 7] - P[o + 1], bz = P[o + 8] - P[o + 2], dx = pos[i * 3] - P[o], dy = pos[i * 3 + 1] - P[o + 1], dz = pos[i * 3 + 2] - P[o + 2];
+    const aa = ax * ax + ay * ay + az * az, bb = bx * bx + by * by + bz * bz, ab = ax * bx + ay * by + az * bz, D = aa * bb - ab * ab;
+    if (D > .002 * aa * bb) { const da = dx * ax + dy * ay + dz * az, db = dx * bx + dy * by + dz * bz, p = (bb * da - ab * db) / D, q = (aa * db - ab * da) / D; u0 = U[w] + p * (U[w + 2] - U[w]) + q * (U[w + 4] - U[w]); u1 = U[w + 1] + p * (U[w + 3] - U[w + 1]) + q * (U[w + 5] - U[w + 1]); if (sheet(t)) { const b = area.get(root(V[t * 3])); if (b) { u0 = Math.min(b[2], Math.max(b[0], u0)); u1 = Math.min(b[3], Math.max(b[1], u1)); } } }
+    uv[i * 2] = u0; uv[i * 2 + 1] = u1; if (i % 3000 === 2999) yield; }
+  return pick(g, ids, false, pos, uv);
 }
 // the simple shape of g, or null while it is not there yet. Somebody writes into g (a dent, a cable): the simple shape is made anew once it lies still, and not at all for what never does
 function lowOf(g, cell, stroke, lv = 0) {
@@ -78,12 +88,12 @@ export async function afar(S, cam) {
   function person(B) {
     const R = B.root; if (!R.visible || !R.parent) return; const ink = B.kit.ink, all = state.get(R) || state.set(R, (() => { const l = []; R.traverse(m => { if (m.isMesh) l.push(m); }); return l; })()).get(R); ball.center.copy(R.position); ball.center.y += .9; ball.radius = 2.4;
     if (!F.intersectsSphere(ball)) { for (const m of all) if (m.layers.mask) lend(m, null); return; }
-    const d = eye.distanceTo(ball.center), old = far.get(R) || 0, lv = d > AFAR.person * near - (old === 2 ? AFAR.back : 0) ? 2 : d > AFAR.half * near - (old ? AFAR.back : 0) ? 1 : 0, L = short[B.who], q = L?.[lv - 1]; far.set(R, lv); if (!L) return;
+    const d = eye.distanceTo(ball.center), old = far.get(R) || 0, lv = d > AFAR.person * near - (old === 2 ? AFAR.back : 0) ? 2 : d > AFAR.half * near - (old ? AFAR.back : 0) ? 1 : 0, L = short[B.who], q = L?.[lv - 1]; far.set(R, lv); if (!L || B.kit.trim /* part of the body lies under clothes and is not drawn (people/gloria_sweater.js) */) return;
     // his shadow on the ground is flat: the shortest list always does
     if (ink) for (const m of all) if (m !== ink && m.geometry === ink.geometry && m.isSkinnedMesh && m.layers.mask && m.visible) lend(m, shorter(m.geometry, L[1].ink, L[1].inked)); if (!q) return;
     for (const m of all) { if (!m.isSkinnedMesh || !m.layers.mask || !m.visible) continue; if (m === B.skin) lend(m, shorter(m.geometry, q.body, q.points)); else if (m === ink) lend(m, d > AFAR.bare * near ? null : shorter(m.geometry, q.ink, q.inked)); }
   }
-  const before = S.scene.onBeforeRender, after = S.scene.onAfterRender; let frame = 0;
+  const before = S.scene.onBeforeRender, after = S.scene.onAfterRender; let frame = 0, still = null;
   S.scene.onBeforeRender = function (r, s, c, t) {
     before.call(this, r, s, c, t); if (c !== cam) return; M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); F.setFromProjectionMatrix(M); eye.setFromMatrixPosition(cam.matrixWorld);
     // his mouth is one short stroke
@@ -91,6 +101,8 @@ export async function afar(S, cam) {
     for (const h of S.hunts || []) thing(h.A?.root); for (const A of S.here || []) if (A.moving) done.add(A.root); else thing(A.root, A.wear ? .3 : A.item?.size ? Math.hypot(...A.item.size) / 2 * A.root.scale.x : 99); for (const g of S.distant || []) thing(g, 2); for (const o of S.scene.children) if (o.userData.kit) thing(o, AFAR.behind.test(o.name) ? 1.5 : 99); done.clear();  for (const B of S.scene.userData.folk || []) person(B);
     for (const l of S.pieces || []) { if (!l.all.visible) continue; const i = AFAR.piece.findIndex((q, n) => l.d > q.from * near - (l.lv === n ? AFAR.back : 0)); l.lv = i; if (i >= 0) for (const m of l.all.children) thin(m, AFAR.piece[i].cell, AFAR.piece[i].stroke, i + 2); }
   };
-  S.scene.onAfterRender = function (r, s, c, t) { while (was.length) { const [m, g, k] = was.pop(); m.geometry = g; m.layers.mask = k; } if (c === cam) { const [a, b, low] = AFAR.tight, k = Math.min(1, Math.max(low, 1 - (r.info.render.triangles - a) / b)); if (Math.abs(k - near) > .03) near += (k - near) * (k < near ? .22 : .06); } after.call(this, r, s, c, t); };
+  S.scene.onAfterRender = function (r, s, c, t) { while (was.length) { const [m, g, k] = was.pop(); m.geometry = g; m.layers.mask = k; } if (c === cam) { const [a, b, low] = AFAR.tight, k = Math.min(1, Math.max(low, 1 - (r.info.render.triangles - a) / b)); const e = cam.matrixWorld.elements;
+    // finer again only once the camera has gone somewhere: else fewer triangles bring the fine shapes back, those make it too many again, and a wall jumps to and fro while he stands still
+    if (k < near - .03) { near += (k - near) * .22; still = e.slice(8, 15); } else if (k > near + .03 && (!still || Math.hypot(e[12] - still[4], e[13] - still[5], e[14] - still[6]) > .5 || e[8] * still[0] + e[9] * still[1] + e[10] * still[2] < .99)) near += (k - near) * .06; } after.call(this, r, s, c, t); };
   return { step() { work(AFAR.slice); }, get near() { return near; }, get left() { return queue.length + (job ? 1 : 0); }, all() { while (queue.length || job) work(50); } };
 }

@@ -141,9 +141,11 @@ const sheet = (w, h) => new T.WebGLRenderTarget(w, h, { format: T.RedFormat, dep
 export function bakeShadow(r, scene) {
   const many = TOWN.cells.length > 1, near = TOWN.at, cam = new T.PerspectiveCamera(128, 1, 3, 40), look = ([x, z]) => { cam.position.set(L0.x + x * TILE, L0.y, L0.z + z * TILE); cam.up.set(0, 0, -1); cam.lookAt(cam.position.x, 0, cam.position.z); cam.updateMatrixWorld(); };
   const rt = many ? TOWN.rt ||= sheet(4096, 2048) : U.rt || sheet(2048, 2048), off = []; delete U.rt;
+  // what can move is left out, it has its own (flat.js)
+  const F = scene.userData.flat; F?.hide(); TOWN.bakes = (TOWN.bakes || 0) + 1;
   scene.traverse(o => { if (o.isMesh && (o.userData.noShadow) && o.visible) { o.visible = false; off.push(o); } }); scene.overrideMaterial = new T.MeshBasicMaterial({ side: T.DoubleSide, colorWrite: false });
   const l = [near, ...TOWN.cells.filter(c => c[0] !== near[0] || c[1] !== near[1]).sort((a, b) => Math.hypot(a[0] - near[0], a[1] - near[1]) - Math.hypot(b[0] - near[0], b[1] - near[1])).slice(0, 4)];
   for (let i = 0; i < 5; i++) { const c = l[i]; U.uTs.value[i].set(...(c || [99, 99]), i ? .5 + .25 * ((i - 1) % 2) : 0, i > 2 ? .5 : 0); if (!c || (i && TOWN.quick)) continue; look(c); if (many) { const v = i ? [2048 + 1024 * ((i - 1) % 2), i > 2 ? 1024 : 0, 1024, 1024] : [0, 0, 2048, 2048]; rt.viewport.set(...v); rt.scissor.set(...v); rt.scissorTest = true; } r.setRenderTarget(rt); r.clear(); r.render(scene, cam); }
-  r.setRenderTarget(null); scene.overrideMaterial = null; off.forEach(o => o.visible = true); U.uTn.value.set(many ? .5 : 0, 0);
+  r.setRenderTarget(null); scene.overrideMaterial = null; off.forEach(o => o.visible = true); F?.show(); U.uTn.value.set(many ? .5 : 0, 0);
   U.uSh.value = rt.depthTexture; look([0, 0]); U.uShM.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
 }
