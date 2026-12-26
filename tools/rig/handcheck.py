@@ -1,4 +1,4 @@
-"""Only the hands, every finger its own colour, out of a baked file: python3 -B handcheck.py in.glb out.jpg clip:seconds ... (rest = without a clip). Each row: right hand from the back, the palm, the thumb's side, the fingertips; then the left.
+"""Only the hands, every finger its own colour, out of a baked file: python3 -B handcheck.py in.glb out.jpg clip:seconds ... (rest = without a clip, fist:85,95,60,26,28,28 = from rest every finger bent by so many degrees at its three joints, then the thumb). Each row: right hand from the back, the palm, the thumb's side, the fingertips; then the left.
 thumb yellow, index red, middle green, ring blue, little finger violet. in.glb = plain (before make.mjs packs it)."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../stocky'))
 from glb import *; from PIL import Image, ImageDraw
@@ -8,6 +8,11 @@ def mat(q): x, y, z, w = q; return np.array([[1-2*(y*y+z*z), 2*(x*y-z*w), 2*(x*z
 for a in sys.argv[3:]:
     n, _, t = a.partition(':')
     if n == 'rest': R, T = g.R, g.T
+    elif n == 'fist':
+        R, T = g.R.copy(), g.T; v = [float(x) for x in t.split(',')]; v += [0, 0, 0][len(v) - 3:] if len(v) < 6 else []
+        for S in ('Right', 'Left'):
+            for f in COL:
+                for q in (1, 2, 3): i = g.id[f'{S}Hand{f}{q}']; b = np.radians(-v[q - 1 + 3 * (f == 'Thumb')]) / 2; R[i] = qmul(g.R[i], np.array([np.sin(b), 0, 0, np.cos(b)]))
     else: ts, Rs, Ts = g.sample(n); k = int(np.abs(ts - float(t or 0)).argmin()); R, T = Rs[k], Ts[k]
     WR, WT = g.fk(R[None], T[None]); M = np.zeros((len(jn), 4, 4)); M[:, 3, 3] = 1
     for q, i in enumerate(jn): M[q, :3, :3] = mat(WR[0, i]); M[q, :3, 3] = WT[0, i]
