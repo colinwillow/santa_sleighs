@@ -1,7 +1,8 @@
 # THE MAP: Lower Holly, the first ring
 **Colin, Dec 26:** "Can you spend some time developing a thorough layout of the things we already have, and then connect them, figure out what's missing, and then refine it, refine it, refine it, and from there slowly expand." "So it feels tight and personal."
-Plan to scale: images/feedback/push/map/plan.jpg (docs/vision/draw_map.py). To walk through, very rough, out of finished pieces only: `street.html?place=1&empty=1&layout=ring&walk=1`; by car `street.html?drive=tinker&layout=ring` (`layouts/ring.json`).
-Three squares by two of 26 m, a street round it, a lane through the middle: about 1,000 feet round. Always something round the next corner. THE WORKS stands at the end of every street that goes north.
+**The box of streets is OUT (Colin, Dec 26):** "It's just not that interesting, we gotta make it quirky and cool and fun to drive, up and down crazy terrain." So shapes first, as in Cyanide (its docs/ROAD_PIECES.md, FUN_TRACK.md, NEW_TRACKS.md): `tools/roads/` draws crooked, hilly roads out of corners with a height each and checks them (steepness, tight corners, clear height under bridges, streets too close). Three plans: images/feedback/push/map/roads.jpg. **Colin picks one; nothing is built before that.** Producer's favorite: THE CORKSCREW, with the frozen creek of plan 3 round the foot of the hill.
+Then: first ONE grey stretch to drive with his car (hill, hairpin, bridge, jump) to find out whether it is fun, then houses.
+The old plan (map/plan.jpg) only still counts as a list of the places. `street.html?place=1&empty=1&layout=ring&walk=1` is a rough test of walking from place to place with things loading on the way, not the town.
 
 | # | Place | State | What one does there |
 |---|---|---|---|
