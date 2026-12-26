@@ -6,6 +6,7 @@
 //     icon   a shape from ICON (assets/glass.js and below): hand door chimney enter leave sleigh turn cookie talk read wear sit gift milk kick; a function may choose
 //     hold   seconds until it happens (.35) when it is held instead of tapped
 //     when   may it be used now? Say no while it is busy; the button goes away
+//     whole  true for a big thing (a machine, a table): its light edge does not shine through Santa
 //     edge   what gets the fine light edge: an Object3D, a part, or a list of them (a function may choose). Only small things and the piece one really takes hold of, not a whole house
 //     go     what happens, once per press
 //     run    instead of go, for cranks: run(dt, H) every frame for as long as the thumb stays down (after the ring is full), end(H) when it lets go
@@ -100,7 +101,7 @@ function shell(root) { const old = shells.get(root), now = age(root); if (old &&
     const G = new T.BufferGeometry(), nn = []; for (const L of nor) { n.set(0, 0, 0); for (const q of L) n.add(q); if (n.lengthSq() < 1e-6) n.copy(L[0]); n.normalize(); nn.push(n.x, n.y, n.z); } G.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new T.Float32BufferAttribute(nn, 3)); G.setIndex(idx);
     /* in a group of their own: some parts write into every mesh they hold (folding paper) */ const G0 = new T.Group(); G0.userData.edge = 1; p.add(G0); for (const [mat, order] of [[flat ? FM : EM, 0], [MASK, 50], [GHOST, 51]]) { const M = new T.Mesh(G, mat); M.renderOrder = order; M.userData.edge = M.userData.noShadow = 1; M.visible = false; M.frustumCulled = false; G0.add(M); out.push(M); } }
   shells.set(root, out); return out; }
-function edge(E) { let q = E?.edge; if (typeof q === 'function') q = q(H); want = q ? 1 : 0; if (!q) return; for (const m of lit) m.visible = false; lit = (Array.isArray(q) ? q : [q]).filter(Boolean).flatMap(shell); wide = look = 0; for (const m of lit) m.visible = true; }
+function edge(E) { let q = E?.edge; if (typeof q === 'function') q = q(H); want = q ? 1 : 0; if (!q) return; for (const m of lit) m.visible = false; lit = (Array.isArray(q) ? q : [q]).filter(Boolean).flatMap(shell); if (E.whole) lit = lit.filter(m => m.material !== MASK && m.material !== GHOST); wide = look = 0; for (const m of lit) m.visible = true; }
 function edgeStep(dt, k) { if (want && cur && (look += dt) > .3) { look = 0; const w = wide; edge(cur); wide = w; } if (!lit.length) return; wide += ((want ? 1 + k * .7 : 0) - wide) * (1 - Math.exp(-14 * dt)); if (!want && wide < .06) { for (const m of lit) m.visible = false; lit = []; return; } const x = USE.edge * wide * 2; EM.uniforms.w.value.set(x / innerWidth, x / innerHeight); }
 
 // the small piece of an asset that lies at this place in the world (for the light edge, where nobody has said which piece is meant); null = nothing small enough

@@ -68,6 +68,11 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
    <div class="b"><button id="cut" aria-pressed="true">Cut out background</button><button id="swap">Swap left and right</button><button id="front">This view is the front</button><button id="change">Change picture</button></div>
   </div>
  </section>
+ <section id="selbox" hidden style="display:none"><h2>Selection</h2>
+  <button id="only" aria-pressed="true">Only paint selection</button>
+  <div class="b"><button id="less" aria-pressed="false">Take away</button><button id="invert">Invert</button><button id="none">Select none</button></div>
+  <p id="count"></p>
+ </section>
  <section><h2>Brush</h2>
   <div class="tips" id="tips"></div>
   <div class="r"><label for="size">Size</label><input type="range" id="size" min="2" max="400" value="60"><output></output></div>
@@ -83,7 +88,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
   <p>Drag beside the model to turn it. Right button pans, wheel zooms.</p>
   <p>Hold a key and drag, mouse or pen: 1 or Space pans, 2 or Z zooms, 3 or R turns. With a pen alone, drag on the Pan, Zoom and Turn buttons.</p>
   <p>Fingers: two move and zoom, a two-finger tap is undo.</p>
-  <p>Tools: P picture, B color, S clone, U blend, E original, I pick. Brush size: [ and ]. F fits the view.</p>
+  <p>Tools: P picture, B color, S clone, U blend, E original, A select, I pick. With Select, hold Alt to take polygons away; Paint hidden sides selects through the model. Brush size: [ and ]. F fits the view.</p>
  </section>
 </aside></div>
 <input type="file" id="fModel" multiple><input type="file" id="fPics" accept="image/*" multiple><input type="file" id="fOne" accept="image/*"><input type="file" id="fTex" accept="image/*"><input type="file" id="fTip" accept="image/*">
