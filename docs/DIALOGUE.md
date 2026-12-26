@@ -72,3 +72,10 @@ Roger is trying to get a cherry out of an empty glass with a straw.
 > SANTA: Yeah.
 > ROGER: It's on? Right now it's on?
 > SANTA: There. Hey. You got your cherry.
+
+## HOW SANTA TALKS (Colin, Dec 26, after hearing the neighbor scene)
+"Maybe a sentence, maybe two, but definitely not four or five. He's just kind of like: yeah, I'm doing it. Kind of annoyed. I feel like he's a very annoyed guy. That's great."
+- One short sentence, two at most, about 2 seconds. Then he is done talking. Never repeats himself for effect, never comments on himself ("Look at me. Plowing." is out).
+- Annoyed is his normal state: at the job, the cold, the question. Not angry, not whiny, not wise-cracking.
+- The others may talk a lot; that is why his short answer is funny. Only alone, when his mind wanders, may he mumble a little longer.
+- Recorded again for this: `sv2_ka_5` "Yeah, yeah. I'm doing it.", `sv2_gar_11..15` (pants, pants, boot, hat, bag), `sv2_gar_16` "Fine."
