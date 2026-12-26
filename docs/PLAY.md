@@ -130,3 +130,10 @@ Whatever flies or trots after somebody gets a speed of its own, a top speed and 
 - Each starts tiny, swells fast, drifts, shrinks away at the edge. Never eaten up from the inside, never faded.
 - They lie over each other as one body: no black line round every single ball. A line, if any, only round the whole cloud, as thin as Santa's.
 - Three flat tones with a hard edge, light on top, dark underneath; they roll while they move. Fire the same way: bright inside, the outer ones turn to soot as they age.
+
+## CARS AND THE CAMERA (Colin, Dec 26, after driving the small car)
+
+- **HE SITS INSIDE, in every vehicle** ("all cars should be like that ... he should get in the car"): plow, vans, everything with a cab. Never through the roof. Too big for it is the joke: he squeezes in, the car sinks on its springs, his belly is at the wheel. Open things (sleigh, sled) stay open.
+- **DRIVING HAS ITS OWN CAMERA**: behind the car, looking ahead, still when he drives straight, following at once when he turns. No slow circling, no drifting, never while the player steers.
+- **THE CAMERA NEVER LOOKS THROUGH SOMETHING.** Nothing stands between it and Santa: buildings, walls, door posts, trees. It comes nearer, goes up and over, or the thing dissolves in dots, in this order of what looks calmest. Indoors it knows it is indoors (nearer, higher, inside the room), and it changes once at the door.
+
