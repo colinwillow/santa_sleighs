@@ -31,5 +31,6 @@ export function garage(S, r, cam, H, G, rest, shade) {
       if (away !== gone) { gone = away; for (const o of street) { if (away) { o.userData.was = o.visible; o.visible = false; } else o.visible = o.userData.was; } if (!away) shade(); }
       if (deep) { if (!away) cull(); } else if (masked.size) bare(); if (!taken && Q.gate > .95) photo();
       if (z.state >= 1) show(in1 || !pics.length ? 'full' : far > .3 && side < far * 7 ? Math.hypot(far, Math.max(0, side)) > AWAY + (mode === 1 ? -.6 : 0) ? 1 : 0 : 'none');
-      F.visible = !S.shut && !in1 && !(him && c.z > GZ - .3); A.parts.shell.visible &&= him || in1; const p = pics[mode]; S.heavy.garage = [GX, GZ + 4, 5, mode === 'full' ? 117000 : p ? p.userData.tris + 5500 : 5500, mode === 'full' ? 110 : 10]; } };
+      F.visible = !S.shut && !in1 && !(him && c.z > GZ - .3); A.parts.shell.visible &&= him || in1; // the camera swings round faster than the street can put things away: the picture is reckoned with wherever the camera could see it from where he stands
+      const f1 = GZ + 1 - P.pos.z + (S.trail || 0), p = pics[mode] || (pics.length && f1 > 0 && Math.abs(P.pos.x - GX) < f1 * 7 ? pics[1] : null); S.heavy.garage = [GX, GZ + 4, 5, mode === 'full' ? 117000 : p ? p.userData.tris + 5500 : 5500, mode === 'full' ? 110 : 10]; } };
 }

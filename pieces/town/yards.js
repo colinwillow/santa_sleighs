@@ -1,0 +1,37 @@
+// The front yards of the home street. Left lives somebody who has given up on his, right somebody who sweeps before breakfast; across the road two gardens nobody looks at twice.
+// THINGS stand there like everything on the street (place/town.js): simple from afar, real close by, they fall over, break and can be driven down. [what, x, z, turn in degrees, size in per cent]
+// marks(S) = what only lies on the ground or hangs: tyre tracks, trodden and swept snow, the oil, his chain of lights (half of it dead), the number on Walter's letter box.
+import * as T from 'three';
+import { Build, rnd } from '../corner/build.js';
+import { ROOMW as R, GATE as G, GX, GZ, WALTER as W } from './plan.js';
+const F = -4.25;
+export const THINGS = [
+  // his
+  ['street/bin_tipped', 3.15, -4.35, 64], ['street/bin_light', 4.25, -4.7, 171], ['yard/postbox_full', -3.5, -4.75, 172], ['yard/inflatable_flat', -6.1, -2.1, 205], ['cars/cover_wheel', -7.4, 2.7, 98], ['yard/barrow', 3.7, -.9, 222], ['yard/sled_broken', -3.9, .4, 35], ['yard/fence_broken', -7.2, F, 180], ['yard/fence_post', -8.9, F, 176], ['yard/pot_cracked', 4.55, -2.75, 20], ['yard/snow_kid', -8.3, -.6, 160],
+  // Walter's: a double gate, standing open to the right angle
+  ['yard/fence_post', W.x + 1.5, F, 0], ['yard/fence', W.x - 1.52, -3.35, 90, 60], ['yard/fence', W.x + 1.52, -3.35, 270, 60], ['yard/fence', 9.22, F, 180], ['yard/fence', 6.5, F, 180], ['yard/fence', 14.98, F, 180], ['yard/fence', 17.7, F, 180], ['yard/fence', 5.12, F + 1.4, 90], ['yard/fence', 19.08, F + 1.4, 270],
+  ['yard/hedge_full', 8.75, -1.15, 180], ['yard/hedge_full', 15.45, -1.15, 180], ['yard/gnome', 7.4, -2.7, 180], ['yard/gnome_blue', 8.3, -2.7, 180], ['yard/gnome', 9.2, -2.7, 180], ['yard/gnome_blue', 15.0, -2.7, 180], ['yard/gnome', 15.9, -2.7, 180], ['yard/gnome_blue', 16.8, -2.7, 180], ['yard/soldier', 10.35, -1.0, 180], ['yard/soldier', 13.85, -1.0, 180], ['yard/pot_ball', 9.95, -3.45, 0], ['yard/pot_ball', 14.25, -3.45, 0], ['yard/postbox', 10.2, -4.95, 180],
+  // across the road
+  ['yard/fence', -10.2, -13.75, 0], ['yard/fence_broken', -3.9, -13.75, 0], ['yard/birdhouse', -3.3, -15.1, 20], ['yard/pine_small', -11.9, -15.4, 0], ['yard/reindeer', 9.9, -14.9, 25], ['yard/cane', 4.0, -13.9, 0], ['yard/cane_bent', 8.2, -13.9, 0], ['yard/gnome', 2.7, -14.6, 10],
+];
+export const things = () => THINGS.map(([k, x, z, a, s = 100]) => ({ k, x, z, a, s }));
+export function marks(S) {
+  const B = new Build(), D = rnd(77), flat = { snow: 1, ink: 0 }, y = (x, z) => S.ground(x, z) + .012;
+  // a band along points with a ragged edge: [x, z, half width]
+  const band = (P, c, lift = 0, rough = .25) => { let a = null; for (let i = 0; i < P.length - 1; i++) { const [x0, z0, w0] = P[i], [x1, z1, w1] = P[i + 1], l = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(l / .34)), nx = (z1 - z0) / l, nz = -(x1 - x0) / l; for (let j = i ? 1 : 0; j <= n; j++) { const t = j / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t, w = w0 + (w1 - w0) * t, u = w * (1 - rough * D()), v = w * (1 - rough * D()), L = [x + nx * u, 0, z + nz * u], Q = [x - nx * v, 0, z - nz * v]; L[1] = y(L[0], L[2]) + lift; Q[1] = y(Q[0], Q[2]) + lift; if (a) B.quad(a[1], Q, L, a[0], { ...flat, c }); a = [L, Q]; } } };
+  const curve = (dx, w) => { const l = []; for (let i = 0; i <= 9; i++) { const t = i / 9; l.push([GX + dx + .55 * t * t * (dx < 0 ? 1.1 : .9), GZ - .3 - 9.2 * t, w]); } return l; };
+  // tyres: in and out, never in the same place; a sleigh was dragged out once
+  for (const o of [-.78, .78]) { band(curve(o, .17), 0x77918b, .004); band(curve(o * .86 - .2, .13).slice(0, 7), 0x9fae9f, .002); }
+  // his feet: to the bins, to the letter box and not quite there, and over to Walter's side
+  band([[.4, 1.6, .3], [1.9, -.6, .32], [2.9, -2.6, .34], [3.3, -3.6, .4]], 0x93a59b); band([[-1.6, .4, .26], [-2.7, -2.2, .28], [-3.2, -3.8, .3]], 0x9cab9d); band([[1.0, 2.3, .3], [3.0, 1.3, .3], [5.2, 1.7, .32], [6.2, 3.4, .32], [6.25, 9.5, .3]], 0x9cab9d);
+  // oil, where the sleigh drips
+  for (const [x, z, r] of [[-.2, 1.7, .34], [.25, 1.25, .13], [-.55, .9, .09]]) { const p = []; for (let i = 0; i < 9; i++) { const a = -i / 9 * 6.2832, q = r * (.75 + .35 * D()); p.push([x + Math.cos(a) * q, y(x, z) + .008, z + Math.sin(a) * q]); } B.poly(p, { c: 0x3b4440, ink: 0 }); }
+  // Walter's path: swept in lanes, straight, with an edge he has cut along a string
+  for (let i = 0; i < 5; i++) { const x = W.x - 1 + i * .5; for (let z = -6; z < -.75; z += 1.05) { const e = Math.min(-.5, z + 1.05); B.quad([x - .2, y(x, z), z], [x - .2, y(x, z), e], [x + .2, y(x, z), e], [x + .2, y(x, z), z], { ...flat, c: i % 2 ? 0x9fae9f : 0xb4b9a4 }); } } for (const s of [-1, 1]) B.box(W.x + s * 1.33 - .06, W.x + s * 1.33 + .06, .0, .21, -5.7, -.45, { c: 0xcdc3a6, snow: 1, ink: .006 });
+  // his lights: hung up some year, along the gable's left half and then no further; every second one is dead, the rest hangs down
+  const wall = GZ - .33, x0 = R.x0 - .3, m = (R.x0 + R.x1) / 2, h = R.h + .1, top = R.top + .28, eave = x => h + (top - h) * (1 - Math.abs(x - m) / (m - x0)) - .16, P = []; for (let i = 0; i <= 15; i++) { const t = i / 15, x = x0 + .2 + (R.x1 - 1.0 - x0) * t; P.push([x, eave(x) - .1 * Math.abs(Math.sin(t * 15.7)) - .02, wall - .03]); } const e = P[P.length - 1]; for (let i = 1; i <= 5; i++) P.push([e[0] + .16 * i, e[1] - .36 * i, wall - .05]);
+  for (let i = 1; i < P.length; i++) B.seg(P[i - 1], P[i], .012, 0x1f2a26, 0); P.forEach((p, i) => { const on = i < 9 && i !== 4 && i % 3 !== 2, g = new T.SphereGeometry(.062, 6, 5); g.scale(1, 1.45, 1); g.translate(p[0], p[1] - .1, p[2]); B.add(g, { c: i % 2 ? 0xd2452f : 0xe9ae3c, ...(on ? { e: 1.35 } : {}), ink: .007, ...(on ? {} : { c: i % 2 ? 0x6d3a30 : 0x7d6a40 }) }); });
+  // number 11, straight as a ruler; his own letter box has lost its number
+  for (const s of [-1, 1]) { B.box(10.2 + s * .055 - .017, 10.2 + s * .055 + .017, .70, .90, -5.205, -5.19, { c: 0xf1ead2, ink: .003 }); }
+  const g = new T.Group(); g.name = 'marks'; g.add(...B.meshes(S.mats).filter(o => o.geometry.attributes.position?.count)); g.traverse(o => { o.userData.town = true; }); return g;
+}
