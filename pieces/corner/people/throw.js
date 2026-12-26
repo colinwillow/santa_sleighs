@@ -39,6 +39,8 @@ export function grab(S, H, p, o) {
   function take() { if (state && state !== 'dizzy' && state !== 'angry') return false; if (window.MILK && !MILK.load(null)) return false; go('reach'); S.sack?.held && S.sack.draw?.(); k = 0; if (X.worn) X.drop(rnd(-.5, .5), 1.4, rnd(-.5, .5)); X.stuck = 0; o.took?.(); bell(.6, 1.7); say(root, 'va_cloth', .6, 1.2); return true; }
   const loaded = { icon: 'roger', hand: o1 => { hips.getWorldPosition(o1); return o1; }, go: (from, v1, m1) => { toss(from, v1); if (!m1) lead(); } };
   function inHand() { go('hand'); fist(F); F0.copy(F); hips.getWorldPosition(m); mv.set(0, 0, 0); window.MILK?.load(loaded); sat = 1; }
+  // something rolls over him (the big snowball, assets/weapons/bigball.js): off he goes, head over heels, and gets up again
+  function knock(v1) { if (state && state !== 'dizzy' && state !== 'angry' || !o.may()) return false; if (X.worn) X.drop(rnd(-.5, .5), 1.4, rnd(-.5, .5)); X.stuck = 0; o.took?.(); root.updateMatrixWorld(true); const from = hips.getWorldPosition(new T.Vector3()); return toss(from, v1); }
   function toss(from, v1) { spot = null; vel.copy(v1); at.copy(from); go('fly'); spin = rnd(-1, 1); soft = home = false; not = null; dizzy += .3; bell(.9, 1.8); say(root, 'sa_swing', .7, 1.2); return true; }
   // a place he can get hold of (attic.js): the throw is led there
   function lead() { const A = o.place?.(), e = A?.aims(at, vel); if (!e) return; const s = .42 + .045 * Math.hypot(e.x - at.x, e.z - at.z); spot = { A, e, s }; vel.set((e.x - at.x) / s, (e.y - .3 - at.y) / s + .5 * FLY.g * s, (e.z - at.z) / s); }
@@ -84,5 +86,5 @@ export function grab(S, H, p, o) {
     if (state === 'angry') { p.go('angry'); p.face(Math.atan2(P.pos.x - p.pos.x, P.pos.z - p.pos.z), dt, 9); p.step(dt * 1.35); if (n) bell(.6, 1.9); if (t > K.angry || p.done) end(); return !!state; }
     if (state === 'gone') { p.step(dt); if (t > FLY.gone) { o.away(); end(); } return !!state; }
     end(); return false; }
-  return { step, take, down, throw: toss, end, get on() { return !!state; }, get held() { return state === 'hand' || state === 'reach'; }, get state() { return state; }, get at() { return state === 'fly' || state === 'roll' || state === 'cling' ? at : state === 'visit' ? root.position : p.pos; }, get inside() { return state === 'visit' && !root.visible; }, get home() { return home; }, catch() { caught = true; }, get foe() { return foe; }, off() { U1.off(); U2.off(); } };
+  return { step, take, down, knock, throw: toss, end, get on() { return !!state; }, get held() { return state === 'hand' || state === 'reach'; }, get state() { return state; }, get at() { return state === 'fly' || state === 'roll' || state === 'cling' ? at : state === 'visit' ? root.position : p.pos; }, get inside() { return state === 'visit' && !root.visible; }, get home() { return home; }, catch() { caught = true; }, get foe() { return foe; }, off() { U1.off(); U2.off(); } };
 }
