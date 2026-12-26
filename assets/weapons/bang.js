@@ -40,7 +40,7 @@ export function bang(S, F, snd, X = fx(S)) {
     X.light(V(O.x, O.y + 1.4, O.z), 15, [1.5, .95, .45], [[0, 1.3], [.07, 1], [.16, .75], [.55, 0]]);
     if (low) burnt.put(V(at.x, y, at.z), BANG.scorch, BANG.stays);
     // --- what it does
-    const got = new Set(strike(S, { at: O, power: BANG.power, how: 'blast', reach: BANG.near, high: 2.4 }).map(o => o.foe)); for (const f of [...(S.foes || [])]) { if (got.has(f) || f.alive === false || f.thing || /\.weak$/.test(f.id || '')) continue; const x = f.pos.x - O.x, z = f.pos.z - O.z, l = Math.hypot(x, z) || .01; if (l - f.r < BANG.wide && Math.abs(f.pos.y - O.y) < 3.5) f.hit(BANG.rest, V(f.pos.x - x / l * f.r * .9, f.pos.y + f.h * .5, f.pos.z - z / l * f.r * .9), V(x / l, 0, z / l), 'blast'); }
+    const got = new Set(strike(S, { at: O, power: BANG.power, how: 'blast', reach: BANG.near, high: 2.4 }).map(o => o.foe)); for (const f of [...(S.foes || []), ...(globalThis.HITTABLE?.(S) || [])]) { if (got.has(f) || f.alive === false || f.thing || /\.weak$/.test(f.id || '')) continue; const x = f.pos.x - O.x, z = f.pos.z - O.z, l = Math.hypot(x, z) || .01; if (l - f.r < BANG.wide && Math.abs(f.pos.y - O.y) < 3.5) f.hit(BANG.rest, V(f.pos.x - x / l * f.r * .9, f.pos.y + f.h * .5, f.pos.z - z / l * f.r * .9), V(x / l, 0, z / l), 'blast'); }
     S.shove?.(O, BANG.wide * .85, null, BANG.push, 'blast'); F.blast(O, BANG.near, 4, 'burst'); for (let i = 0; i < 14; i++) { const h = F.W.ray(O, V(Math.cos(i * .8976), i > 6 ? .45 : .12, Math.sin(i * .8976)).normalize(), BANG.wide); if (h?.pane) F.glass(h, 3, .5); }
     S.loud?.(O); snd.go('bang', 1, rnd(.95, 1.04)); snd.go('glass', .5, .9); after(1.15, () => snd.go('crackle', .5, 1)); after(.5, () => snd.go('fall', .2, 1.2));
   }
