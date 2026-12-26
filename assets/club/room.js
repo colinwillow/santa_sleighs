@@ -15,7 +15,9 @@ import { loose, play } from './play.js';
 import { outside } from './front.js';
 import * as M from './fill.js';
 const y = FY, V = (a, b, c) => new T.Vector3(a, b, c), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = k => k * k * (3 - 2 * k);
-const OUTP = ['face', 'yard', 'cane', 'man', 'eye0', 'eye1', 'lid'];
+const OUTP = ['face', 'yard', 'man', 'lid', 'sign', 'barber', 'board', 'awning', 'vent', 'ventdrop', 'rope', 'cat', 'sil0', 'sil1', 'sil2', 'sil3', 'sil4', 'street', 'next'], INNER = /^(eye\d|lt\d+|blades|cathead|cateyes|cattail)$/;
+// what one cannot see from the street through an open door
+const DEEP = /^(shelf|hung|litter|coats|crates|chair\d|plant|piano|tv|mop|candy|stool_roger|right)$/;
 export const on = (B, s, off, r, f) => { B.push(...pt(BAR, s, off, y + TOP + .008), r); f(); B.pop(); };
 export function room(P, o = {}) {
   // very small things have no outline of their own in here: nobody sees it
@@ -28,9 +30,9 @@ export function room(P, o = {}) {
   const lamps = inside => { if (OUTS) LI.forEach((l, i) => { Object.assign(l, inside ? KEEP[i] : LO[i] || { k: 0 }); l.follow = 1; l.k = inside || LO[i] ? 1 : 0; }); };
   // from the street nobody sees the room as long as the door is shut; from inside nobody sees the brick
   let seen = ''; const RM = P.list, still = ['front', 'door', ...OUTP]; let club = null;
-  const show = p => { if (!OUTS || !club) return; const now = club.inside ? 'in' : Math.abs(p.door.rotation.y) > .02 || club.burst ? 'both' : 'out'; if (now === seen) return; seen = now; for (const n of RM.keys()) { if (OUTP.includes(n)) { if (!p[n].parent?.name || p[n].parent === club.root) p[n].visible = now !== 'in'; } else if (!still.includes(n)) { if (now === 'out') { if (p[n].visible) { p[n].visible = false; gone.add(n); } } else if (gone.delete(n)) p[n].visible = true; } } pool.visible = now !== 'out'; }, gone = new Set();
+  const show = p => { if (!OUTS || !club) return; const now = club.inside ? 'in' : Math.abs(p.door.rotation.y) > .02 || club.burst ? 'both' : 'out'; if (now === seen) return; seen = now; for (const n of RM.keys()) { if (OUTP.includes(n)) p[n].visible = now !== 'in'; else if (INNER.test(n)) continue; else if (!still.includes(n)) { if (now === 'out' || (now === 'both' && DEEP.test(n))) { if (p[n].visible) { p[n].visible = false; gone.add(n); } } else if (gone.delete(n)) p[n].visible = true; } } pool.visible = now !== 'out'; }, gone = new Set();
   const OUT = (n, X, Y, Z, nx, ny, nz) => X < -HX - .02 || X > HX + .02 || Z > HZ + .02 || Z < -HZ - .02 || Y > CEIL + .01;
-  bake(P, (n, X, Y, Z) => !OUTP.includes(n) && (n === 'apron' || !OUT(n, X, Y, Z)), { amb: AMB, lights: LIGHTS, floor: FY, low: .05 });
+  bake(P, (n, X, Y, Z) => !OUTP.includes(n) && !INNER.test(n) && (n === 'apron' || !OUT(n, X, Y, Z)), { amb: AMB, lights: LIGHTS, floor: FY, low: .05 });
   const aim = { yaw: 0, tilt: 0, to: V(SX, y + 1.0, SZ - .05), floor: y + SH }; let beam = null, pool = null, hide = null;
   const flakes = { t: -1, n: 3, wait: 6 }, game = play({ aim, flakes });
   const step = (dt, t, p, st) => {
@@ -51,7 +53,7 @@ export function room(P, o = {}) {
     // under everything while he is in here, so that nobody looks past the edge of the floor into the snow
     const under = new T.Mesh(new T.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: new T.Color().setHex(0x141d1a, T.LinearSRGBColorSpace) })); under.position.y = FY - .12; const over = new T.Mesh(new T.PlaneGeometry(40, 40).rotateX(Math.PI / 2), new T.MeshBasicMaterial({ color: new T.Color().setHex(0x14170f, T.LinearSRGBColorSpace) })); over.position.y = CEIL + .012; over.visible = false; over.userData.noShadow = over.userData.packed = 1; A.root.add(over); under.visible = A.parts.apron.visible = false; under.userData.noShadow = under.userData.packed = 1; A.root.add(under);
     club = A; OUTS?.ready(A); lamps(false);
-    A.club = { aim, flakes, beam, pool }; game.ready(A, A.club); A.club.pile(1);
+    A.club = { aim, flakes, beam, pool }; game.ready(A, A.club); if (OUTS) { const hit = A.strike; A.strike = (force, side, h) => OUTS.strike(h) || (hit ? hit(force, side, h) : false); A.club.letters = OUTS.letters; } A.club.pile(1);
     see(A, { high: CEIL - .05, in: [-HX, HX, -HZ, HZ + .1, FY - .1, CEIL], ceil: ['roof', 'hung', 'plant', 'yoke', 'lamps', 'fan'], look() { }, walls: [{ parts: ['front', 'door', 'candy'], n: [0, 1], d: HZ }, { parts: ['back', 'taps', 'cow*', 'chute', 'snowbox', 'shelf2'], n: [0, -1], d: HZ }, { parts: ['right', 'coats', 'mop'], n: [1, 0], d: HX }, { parts: ['left', 'shelf', 'tv', 'piano', 'plant', 'crates'], n: [-1, 0], d: HX }],
       enter(here) { lamps(here); A.lit?.(); A.inside = over.visible = under.visible = A.parts.apron.visible = here; const p = A.root.getWorldPosition(V()), e = new T.Euler().setFromQuaternion(A.root.getWorldQuaternion(new T.Quaternion()), 'YXZ'); if (here) CAM.small = { of: A, dist: 3.7, wide: 1, box: { x: p.x, z: p.z, yaw: e.y, through: true, hx: HX, hz: HZ, ceil: p.y + CEIL + .1 } }; else if (CAM.small?.of === A) CAM.small = null; (hide ||= dark(A, [34, 16, 34], [0, 7.94, 0]))(here); show(A.parts); } });
   };

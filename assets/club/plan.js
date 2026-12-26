@@ -2,7 +2,7 @@
 import { rnd } from '../../pieces/corner/build.js';
 export const HX = 5.5, HZ = 5, FY = .3, H = 3.2, CEIL = FY + H, WALL = .22;
 // the pictures in plates.webp (plates.py)
-export const PL = { wall: [0, 0, 1024, 512], front: [1024, 0, 1024, 384], floor: [1024, 384, 512, 512], stage: [1536, 384, 512, 512], bartop: [0, 512, 512, 512], ceiling: [512, 512, 512, 512], velvet: [0, 1024, 1024, 384], poster_glo: [1024, 1024, 256, 384], poster_snow: [1280, 1024, 256, 384], poster_milk: [1536, 1024, 256, 384], poster_hat: [1792, 1024, 256, 384], window: [0, 1408, 384, 576], tv: [384, 1408, 384, 256], slips: [768, 1408, 384, 256], cow: [1152, 1408, 256, 256], keys: [384, 1664, 576, 384], sweaters: [1024, 1664, 384, 384] };
+export const PL = { wall: [0, 0, 1024, 512], front: [1024, 0, 1024, 384], floor: [1024, 384, 512, 512], stage: [1536, 384, 512, 512], bartop: [0, 512, 512, 512], ceiling: [512, 512, 512, 512], velvet: [0, 1024, 1024, 384], poster_glo: [1024, 1024, 256, 384], poster_snow: [1280, 1024, 256, 384], poster_milk: [1536, 1024, 256, 384], poster_hat: [1792, 1024, 256, 384], window: [0, 1408, 384, 576], tv: [384, 1408, 384, 256], slips: [768, 1408, 384, 256], cow: [1152, 1408, 256, 256], keys: [384, 1664, 576, 384], sweaters: [1024, 1664, 384, 384], photos: [1408, 1408, 640, 384], pad: [1408, 1792, 256, 256], pinball: [1664, 1792, 256, 256] };
 // the stage, and the bar round it: a horseshoe, open at the back right, where one gets in
 export const SX = 0, SZ = -1.95, SR = 1.3, SH = .5, BZ = -1.15, RB = 2.5, BW = .3, TOP = 1.02;
 export const L1 = 2.95, ARC = Math.PI * RB, L2 = 1.75;
