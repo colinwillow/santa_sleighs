@@ -28,5 +28,5 @@ export function powder(S) {
       run(A, dt); run(C, dt);
       // the furrow, as broad as the hood lies across
       const p = R.pos; if (Math.hypot(p.x - fl.x, p.z - fl.z) > .55 || !fn) { fl.copy(p); const h = Math.hypot(v.x, v.z) || 1, k = (1 - R.brake) * Math.min(1, Math.abs(R.e) * 1.5), o = Math.sign(R.e) * k * .5, dx = -v.z / h, dz = v.x / h; tmp.set(p.x + dx * o, p.y, p.z + dz * o); mark(tmp, dx, dz, R.tum > 0 ? .5 : (.36 + R.brake * .5) * (1 - k) + (.13 + .09 * R.bite + Math.min(.2, Math.abs(R.slip) * .3)) * k, R.on && R.light < .75 ? 1 + k * (.4 + .6 * R.bite) : 0); fn++; orderF(); }
-      uS.uVel.value.set(v.x, v.y, v.z); uS.uC0.value.copy(cam.position); uS.uK.value = Math.min(1, R.v / 34); } };
+      uS.uVel.value.set(v.x, v.y, v.z); uS.uC0.value.copy(cam.position); uS.uK.value = Math.min(1, R.v / 34) + R.rush * 1.6; } };
 }
