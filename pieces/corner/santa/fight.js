@@ -163,7 +163,7 @@ export async function fight(S, H) {
   const poses = () => { const h = hands(); return h === 'gun' || h === 'gloves' || h === 'twin' || stick(h) && lefty() || STYLE.now === 'arcade' && !!h; };
   function cock(name, k = 0, big = false, to = null, flick = false) { if (now) over(true); if (wind) { wind.a.stop(true); wind = null; } P.rollT = 0; P.flip = null; now = K.begin(name, BLOWS[name], k, big, to, flick); shoves(now, big); if (now.b.cane) grip(true, false, true); }
   // bare hands against the big ball: no jab, he puts his belly and shoulder into it
-  function shoves(q, big) { if (!q.f?.ball || hands() !== 'fist' || q.b.air || big || q.b.big) return; const go = K.begin('belly', { ...BLOWS.belly, big: false, power: 2 }, q.k, false, q.to, q.flick); if (go.f?.ball) now = go; }
+  function shoves(q, big) { if (!q.f?.ball || hands() !== 'fist' || q.b.air || big || q.b.big) return; const go = K.begin('belly', { ...BLOWS.belly, big: false, power: 2 }, q.k, false, q.to, q.flick); const w = go.f?.ball ? q : go; if (go.f?.ball) now = go; /* whichever of the two is not struck must let go of his body, or he stands in its pose for good */ if (w.a !== now.a) { w.a.whole = false; w.a.stop(true); } }
   const ready = () => now && now.arc && now.part === 'cock' && !now.go;
   function draws() { const h = hands(), up = aloft(); now0 = link; air0 = airN; if (up) { const n = aerial(h); if (!n) return; link = airN; cock(n); return; } const s = string(h); link = since < MEL.window || now ? (link + 1) % s.length : 0; cock(s[link]); }
   let now0 = 0, air0 = 0; const undo = in1 => { over(in1); link = now0; airN = air0; };
