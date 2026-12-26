@@ -1,5 +1,5 @@
-"""python3 -B snow.py <glb with the clip rest (the elf: calm)> <folder with wound.json> -> sb_storm.json, sb_grow.json, sb_over.json, sb_heave.json, sb_fan.json, sb_pat.json for act.js: the snowballs (assets/weapons/snowballs.js).
-sb_storm: two throws, first the right hand, then the left, one goes round: while one throws, the other scoops from the ground. HIT = where in each half the ball leaves. sb_grow: he shovels and packs, the ball grows in his hands, at UP he heaves it over his head. sb_over: held up there, everything trembles (a loop). sb_heave: over and away, HEAVE = it leaves. sb_fan: a wide backhand. sb_pat: he pats his pockets, nothing, shrugs.
+"""python3 -B snow.py <glb with the clip rest (the elf: calm)> <folder with wound.json> -> sb_storm.json, sb_push.json, sb_lift.json, sb_pat.json for act.js: the snowballs (assets/weapons/snowballs.js).
+sb_storm: two throws, first the right hand, then the left, one goes round: while one throws, the other scoops from the ground. HIT = where in each half the ball leaves. sb_push: he rolls the big one before him. sb_lift: the heave. sb_pat: he pats his pockets, nothing, shrugs.
 `ball` in a file: where the middle of the ball is, in the axes of Spine2, one place a frame; `size`: how big it is there. The shoulder joints are never turned, arms begin at the upper arm. Sizes in heights of the hips, so the elf's come out as his own."""
 import sys, os, json
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -19,8 +19,9 @@ def put(p):
     for k, (s, x) in enumerate((('Left', 1), ('Right', -1))):
         f = p['foot'][k]; end = qmul(rotvec(np.radians(U(p['toe'][k], 0, 0))[None])[0], W0[I[s + 'Foot']]); limb(R, T, LEG(s), P0[I[s + 'Foot']] + A(f[0] * x, f[1], f[2]), A(p.get('knee', .3) * x, 0, 1), end)
         e = p['hand'][k] if 'hand' in p and p['hand'][k] is not None else None
-        if e is None: a = np.radians(p['ball'][3]); q = p['ball'][2]; goal = c + RB(A(q * np.cos(a) * x, -q * np.sin(a), -.06))
-        else: goal = X[I[s + 'Arm']] + RB(A(e[0] * x, e[1], e[2]))
+        if e is None and 'at' not in p: a = np.radians(p['ball'][3]); q = p['ball'][2]; goal = c + RB(A(q * np.cos(a) * x, -q * np.sin(a), -.06))
+        elif e is not None: goal = X[I[s + 'Arm']] + RB(A(e[0] * x, e[1], e[2]))
+        if 'at' in p: goal = p['at'][k]
         o = p.get('pole', ((.8, -.15, -.6), (.8, -.15, -.6)))[k]; short[0] = max(short[0], limb(R, T, ARM(s), goal, RB(A(o[0] * x, *o[1:])), None))
     for j, l in FR:
         F = FIST[j]; R[j] = mix(R0[j], F, p.get('fist', .55)); R[l] = mix(R0[l], np.array([F[0], -F[1], -F[2], F[3]]), p.get('fist', .55))
@@ -52,27 +53,20 @@ LET = RUNB(hips=(.03, -.25, .08), tilt=28, spine=12, neck=-20, yaw=36, hand=((.2
 OVER = RUNB(hips=(.03, -.25, .02), tilt=26, spine=11, neck=-18, yaw=42, hand=((.36, -.06, -.30), (-.06, -.40, .38)), pole=((.9, .1, -.5), LOWP), fist=.5)
 E = 1.2 / 2
 K = [(0, COCK), (.12, MIDL), (.2, LET), (.4, OVER), (E, flip(COCK))]; K += [(E + t, flip(p)) for t, p in K[1:]]; play('sb_storm', K, lambda u: u * (.5 + u * (1.5 - u)))
-# ---- the ball grows
+# ---- he rolls it: one frame for each size, `size` = its radius there. The ball lies on the ground before him, his hands high on its near side. Small: he is bent right down to it, big: he leans into it. The legs are not used, snowballs.js lets his own walk and only sinks the hips by `sink` (down, back)
 R1 = dict(foot=((.12, 0, .06), (.12, 0, -.06)), toe=(2, 8))
-def hold(r, up, fw, a, hips=(0, -.05, -.03), tilt=2, spine=2, neck=8, yaw=0, hand=None, knee=.35, **k): return {**R1, 'hips': hips, 'tilt': tilt, 'spine': spine, 'neck': neck, 'yaw': yaw, 'ball': (up, fw, r, a), 'knee': knee, 'fist': .3, 'pole': ((1, -.35, -.3), (1, -.35, -.3)), **({'hand': hand} if hand else {}), **k}
-DIG = dict(hips=(0, -.34, -.10), tilt=34, spine=12, neck=-12)
-dig = lambda r, up, fw, a, right: hold(r, up, fw, a, hips=(0, -.30, -.08), tilt=26, spine=10, neck=-4, yaw=20 if right else -20, hand=((None, (.10, -.56, .30)) if right else ((.10, -.56, .30), None)), pole=((1, -.35, -.3), (.8, 0, -.6)) if right else ((.8, 0, -.6), (1, -.35, -.3)))
-slap = lambda r, up, fw, right: hold(r, up, fw, 30, yaw=-9 if right else 9, hips=(0, -.07, -.03), hand=((None, (-.10, up + r + .05, fw)) if right else ((-.10, up + r + .05, fw), None)))
-OVERH = lambda r, dx=0, dy=0, hy=0, yaw=0: hold(r, .47 + r * .86 + dy, .06, 62, hips=(dx, -.10 + hy, .02), tilt=-3, spine=-2.5, neck=-10, yaw=yaw, knee=.12, pole=((1, .1, .1), (1, .1, .1)), foot=((.17, 0, .05), (.17, 0, -.05)), fist=.05)
-BIGR = .36
-G = [(0, hold(.05, -.42, .30, 10, **{**DIG})), (.12, hold(.06, -.44, .30, 10, **DIG)), (.3, hold(.08, -.16, .40, 0)), (.38, hold(.075, -.18, .40, 0, yaw=5)), (.46, hold(.1, -.16, .40, 0, yaw=-5)),
-     (.6, dig(.1, -.24, .38, 60, True)), (.74, slap(.14, -.18, .40, True)), (.88, dig(.15, -.24, .40, 50, False)), (1.02, slap(.19, -.18, .43, False)), (1.16, dig(.2, -.24, .44, 45, True)), (1.3, slap(.26, -.2, .46, True)),
-     (1.42, hold(.3, -.24, .48, 25, hips=(0, -.16, -.10), tilt=8, spine=4)), (1.56, hold(.32, -.30, .48, 40, hips=(0, -.25, -.10), tilt=12, spine=5)), (1.72, hold(BIGR, .28, .42, 62, hips=(0, -.02, 0), tilt=-5, spine=-3, neck=-8, pole=((1, 0, 0), (1, 0, 0)))), (1.84, OVERH(BIGR, dy=.02)), (2.0, OVERH(BIGR, hy=-.05)), (2.5, OVERH(BIGR, hy=-.09))]
-# while he packs he is turned to his right, so that one sees from behind what is growing there
-for t, p in G:
-    p['base'] = -68 * float(np.clip(t / .3, 0, 1) - np.clip((t - 1.5) / .34, 0, 1)); p['yaw'] = p.get('yaw', 0) + p['base']
-    if .2 < t < 1.5: u, f, r, a = p['ball']; p['ball'] = (u + .08, f + .10, r, a)
-play('sb_grow', G)
-S = [OVERH(BIGR, dx * .016, hy=-.09 + dy * .008, yaw=dx * 1.8) for dx, dy in ((0, 0), (1, 1), (-1, -1), (1, -1), (-1, 1), (.6, 1), (-.6, -1), (0, 0))]
-for i, p in enumerate(S[1:-1]): p['knee'] = .12 + (.22 if i % 2 else -.16); p['foot'] = ((.17, 0, .05), (.17, 0, -.05))
-play('sb_over', [(i / 15, p) for i, p in enumerate(S)])
-play('sb_heave', [(0, OVERH(BIGR, hy=-.07)), (.07, {**OVERH(BIGR, hy=-.12), 'tilt': -13, 'spine': -6}), (.2, hold(BIGR, .34, .50, 50, hips=(0, -.04, .14), tilt=14, spine=7, neck=-12, pole=((1, .2, .1), (1, .2, .1)))), (.3, hold(BIGR, -.12, .56, 20, hips=(0, -.16, .18), tilt=28, spine=12, neck=-18, fist=.1)), (.44, hold(BIGR, -.30, .50, 10, hips=(0, -.20, .14), tilt=30, spine=12, neck=-18)), (.72, hold(.2, -.40, .30, 0))])
-play('sb_fan', [(0, RUNB(hips=(0, -.14, 0), tilt=10, spine=5, neck=-6, yaw=52, hand=((.30, -.30, -.10), (-.22, -.12, .30)), fist=.5)), (.06, RUNB(hips=(0, -.15, 0), tilt=11, spine=5, neck=-7, yaw=56, hand=((.32, -.28, -.14), (-.24, -.12, .28)), fist=.5)), (.17, RUNB(hips=(0, -.14, .05), tilt=9, spine=4, neck=-7, yaw=0, hand=((.38, -.20, -.10), (.08, .0, .56)), fist=.3)), (.26, RUNB(hips=(0, -.13, .05), tilt=7, spine=3, neck=-6, yaw=-48, hand=((.30, -.24, .16), (.54, .04, .10)), fist=.1)), (.4, RUNB(hips=(0, -.12, .03), tilt=6, spine=3, neck=-5, yaw=-56, hand=((.28, -.26, .18), (.52, .0, -.06)), fist=.2)), (.6, COCK)])
+def onball(r, gap, high, side):
+    y = high - r; z = -np.sqrt(max(0, r * r - y * y - side * side)); return [A(x * side, high, gap + r + z) for x in (1, -1)]
+PUSH = [(.10, .40, .17, .07, 30, .38, .10, -24), (.22, .42, .37, .13, 27, .30, .11, -21), (.38, .46, .62, .19, 21, .16, .12, -16), (.58, .54, .82, .23, 20, .15, .19, -15), (.92, .62, .98, .25, 19, .15, .25, -13)]
+K = [(i / 10, {**R1, 'hips': (0, -dn, -bk), 'tilt': 0, 'spine': sp, 'neck': nk, 'at': onball(r, gap, hi, sd), 'pole': ((1, -.1, -.5), (1, -.1, -.5)), 'fist': .12}) for i, (r, gap, hi, sd, sp, dn, bk, nk) in enumerate(PUSH)]
+play('sb_push', K, lambda u: u)
+_f = os.path.join(OUT, 'sb_push.json'); _j = json.load(open(_f)); _n = _j['frames']; _j['size'] = [round(float(np.interp(i / FPS, [k[0] for k in K], [x[0] * Z for x in PUSH])), 4) for i in range(_n)]; _j['gap'] = [round(float(np.interp(i / FPS, [k[0] for k in K], [x[1] * Z for x in PUSH])), 4) for i in range(_n)]; _j['sink'] = [round(float(np.interp(i / FPS, [k[0] for k in K], [x[c] * Z for x in PUSH])), 4) for i in range(_n) for c in (5, 6)]; json.dump(_j, open(_f, 'w'), separators=(',', ':'))
+# ---- the heave, all of it one movement: hands under it, deep in the knees, up past his chest, over his head and out. LIFTED = it is over him, GONE = it leaves
+def hold(r, up, fw, a, hips=(0, -.05, -.03), tilt=2, spine=2, neck=8, yaw=0, knee=.35, **k): return {**R1, 'hips': hips, 'tilt': tilt, 'spine': spine, 'neck': neck, 'yaw': yaw, 'ball': (up, fw, r, a), 'knee': knee, 'fist': .2, 'pole': ((1, -.35, -.3), (1, -.35, -.3)), **k}
+BIGR = .36; WIDER = dict(foot=((.19, 0, .10), (.19, 0, -.10)), knee=.6)
+play('sb_lift', [(0, hold(BIGR, -.42, .52, 25, hips=(0, -.24, -.13), tilt=30, spine=11, neck=-14, **WIDER)), (.17, hold(BIGR, -.40, .47, 55, hips=(0, -.34, -.15), tilt=30, spine=10, neck=-10, **WIDER)),
+     (.36, hold(BIGR, -.08, .46, 62, hips=(0, -.12, -.06), tilt=2, spine=-1, neck=0, pole=((1, 0, 0), (1, 0, 0)), foot=WIDER['foot'])), (.5, hold(BIGR, .47 + BIGR * .86, .02, 62, hips=(0, -.01, .02), tilt=-9, spine=-5, neck=-8, pole=((1, .1, .1), (1, .1, .1)), foot=WIDER['foot'])),
+     (.64, hold(BIGR, .36, .50, 50, hips=(0, -.05, .14), tilt=14, spine=7, neck=-12, pole=((1, .2, .1), (1, .2, .1)), foot=WIDER['foot'], fist=.1)), (.75, hold(BIGR, -.12, .56, 20, hips=(0, -.17, .18), tilt=28, spine=12, neck=-18, foot=WIDER['foot'], fist=.1)), (.92, hold(BIGR, -.30, .50, 10, hips=(0, -.20, .14), tilt=30, spine=12, neck=-18, foot=WIDER['foot'])), (1.15, hold(.2, -.40, .30, 0))])
 P1 = lambda y, l, r, **k: {**R1, **dict(hips=(0, -.03, 0), tilt=4, spine=4, neck=13, yaw=y, hand=(l, r), fist=.15, pole=((1, -.1, -.6), (1, -.1, -.6))), **k}
 ON, OFF_ = (.20, -.47, .10), (.34, -.40, .16)
 play('sb_pat', [(0, P1(0, OFF_, OFF_)), (.1, P1(9, ON, OFF_)), (.2, P1(-9, OFF_, ON)), (.3, P1(9, ON, OFF_)), (.4, P1(-9, OFF_, ON)), (.62, P1(0, (.42, -.18, .26), (.42, -.18, .26), tilt=-3, spine=-2, neck=-5)), (.95, P1(0, (.44, -.16, .26), (.44, -.16, .26), tilt=-3, spine=-2, neck=-6)), (1.15, P1(0, (.24, -.42, .06), (.24, -.42, .06), tilt=0, spine=0, neck=0))])
