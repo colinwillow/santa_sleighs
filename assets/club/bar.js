@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { INK } from '../../pieces/corner/build.js';
 import { sweep, turned, disc, soft, pt } from '../diner/geo.js';
+import { TAKEN } from './guests.js';
 import { BAR, BW, TOP, FY, PL, STOOLS, ARC, OUT, LANE, BX, BZ, L1, L2, RB, rnd } from './plan.js';
 const W = 0xffffff, ST = { c: 0x8f8a74, t: 'metal' }, BR = { c: 0xb08a3a, t: 'metal' }, RED = 0x8c2720;
 export function bar(P) {
@@ -37,7 +38,7 @@ const KIND = {
 export const SET = [['wood', .1], ['tractor', -.2], ['wood', -.5, { low: 1 }], ['red', 0, { tape: 1 }], ['back', .35], ['yellow', 0]];
 export const seatOf = i => { const p = BAR.at(STOOLS[i]); return { x: p.x + p.nx * OUT, z: p.z + p.nz * OUT, ry: Math.atan2(-p.nx, -p.nz), nx: p.nx, nz: p.nz }; };
 export function stools(P) {
-  const B = P.part('stools', { mat: 'metal', hp: 60 }); SET.forEach(([k, r, o], i) => { const q = seatOf(i); q.ry += Math.PI; /* a back is behind him */ const S = P.part('seat' + i, { at: [q.x, FY + .68, q.z], rot: [0, q.ry + r, 0], mat: k === 'wood' ? 'wood' : 'metal', hp: 20 }); B.push(q.x, FY, q.z, q.ry + r); KIND[k]({ B, seat: S }, o || {}); B.pop(); P.round(q.x, q.z, .23, FY, FY + .8); });
+  const B = P.part('stools', { mat: 'metal', hp: 60 }); SET.forEach(([k, r, o], i) => { const q = seatOf(i); q.ry += TAKEN.includes(i) ? 0 : Math.PI; /* a back is behind whoever sits there: he looks at the bar, the three look into the room */ const S = P.part('seat' + i, { at: [q.x, FY + .68, q.z], rot: [0, q.ry + r, 0], mat: k === 'wood' ? 'wood' : 'metal', hp: 20 }); B.push(q.x, FY, q.z, q.ry + r); KIND[k]({ B, seat: S }, o || {}); B.pop(); P.round(q.x, q.z, .23, FY, FY + .8); });
 }
 export const stoolAlone = k => (P, o) => { const B = P.part('legs', { mat: 'metal' }), S = P.part('seat', { at: [0, .68, 0], mat: 'metal' }); KIND[k]({ B, seat: S }, { tape: 1, ...o }); P.round(0, 0, .23, 0, .8); return {}; };
 // ---- glass and litter

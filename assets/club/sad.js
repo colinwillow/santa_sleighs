@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { FY, CEIL } from './plan.js';
 // at: under the ceiling; every: seconds between two fits; fit: how long one lasts; low: how slow the tune gets; sink, rise: how quickly it gets there and back
-export const TUBE = { at: [1.15, CEIL - .42, .55], turn: .62, long: 1.5, every: [5, 11], fit: [.7, 1.9], low: .80, sink: 5, rise: 1.1, light: 3 };
+export const TUBE = { at: [1.45, CEIL - .42, 1.35], turn: .45, long: 1.5, every: [5, 11], fit: [.7, 1.9], low: .80, sink: 5, rise: 1.1, light: 3 };
 export function tube(P) {
   const L = TUBE.long / 2, B = P.part('sadlamp', { at: TUBE.at, rot: [0, TUBE.turn, .05], mat: 'metal', hp: 8 }); B.prism([[-.13, 0], [.13, 0], [.08, .08], [-.08, .08]], -L, L, { c: 0x6f7a72, t: 'metal', ink: .010 }); for (const s of [-1, 1]) { B.box(-.07, .07, -.06, .01, s * L - .03, s * L + .03, { c: 0x4a5048, t: 'metal', ink: .006 }); B.seg([0, .07, s * L * .7], [0, .42, s * L * .7 + s * .04], .010, 0x1d1a14, 0); }
   // the second tube has been dead for years

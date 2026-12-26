@@ -55,13 +55,21 @@ Places for Roger (`docs/ELF.md`), at the dark right end of the bar, nobody there
 - Cost: 10,000 to 14,000 triangles and 5 to 7 draws while she is on (about 183,000 in the seat view, over the 169,000 of this page); nothing when she is off.
 
 ### Sad, not glamorous (round 2, Dec 26)
-- Three dancers from one model: Gloria, Ivy, Joy. They share net and clips; `gloria_girls.py` makes hair, skin and costume colours and the three things thrown over (bathrobe with slippers, moth-eaten fur, cardigan). Robe, fur and cardigan are always closed.
+- Three dancers from one model: Gloria, Ivy, Joy. They share net and clips; `gloria_girls.py` makes hair, skin and costume colours and the three things thrown over (bathrobe with slippers, moth-eaten fur, cardigan). What they wear since round 3: next chapter.
 - `gloria_girls.js` = who does what when (`SIT`, `DAY`, `WHO`); never two at work at once. They sit in a row at the bar: cigarette, crossword, sore foot.
 - `gloria_beat.js` = the shoulder dance, all numbers in `SHOULDERS`; the beat comes from the running tune itself, so when the tune limps, they limp.
 - `gloria_floor.js` = being up: `BACK` = the spring (he pushes: a step forward; he stays: she settles back; he leaves: two beats alone, then home), `CHAIR` = dance in front of the armchair, then sideways on his knee, then the cookie. `gloria_body.js` = tools, `gloria_robe.js` = the cloth on her bones.
 - The line: upper backs, shoulders, faces. No hand on a body, no hips.
 - Coming in, the picture turns towards the bar once (`ENTRY` in `play.js`), only if he walked straight in.
 - The sweater and `gloria_act.js` are only for Gloria's number. Not used any more: `gloria_bar.js`, `gloria_work.*`.
+
+### Round 3 (Dec 26): it has to say "show place" from the door
+- **Clothes** (`gloria_girls.py` -> `gloria_robe.json/webp`, worn in `gloria_robe.js`): a sequin costume, whole and closed from the neck to a short skirt, white fur at both ends, belt, tights with fishnet; Gloria red, Ivy green, Joy faded gold. Over it the coat, open down the front, slipped a little at the shoulders, slack sleeves. No bare bellies, no camera on bodies. On his knee she holds the coat shut: `wear.shut(0..1)`, a second set of positions for the same net; the costume draws in under it. Sequins glitter in the shader (`cloth5`), folds and patches are drawn strokes. The cloth over the shoulders hangs on the shoulder bones (`lift`), or one does not see the dance.
+- **Faces**: painted from the front in the same script and laid back onto the net: Ivy one brow up, Joy mouth corners down and eyes elsewhere, Gloria as she was. Blinks (`lids`, in the skin's shader) and a sigh now and then: `BLINK`, `SIGH` in `gloria_girls.js`.
+- **The bar stands 1.6 m nearer to the door** (`plan.js`: BZ, L1; everything on it is measured along it). The stools of the three have their backs to the bar.
+- **The first look**: `FIRST` in `play.js` with `CAM.first` in `santa/camera.js` (longer lens, lower, he at the edge; his cigar does not smoke). Goes when he walks on, the thumb turns the picture, or he sits down; once a visit.
+- **Outlines through things** (`assets/use.js`): only when Santa himself hides the thing and nobody else stands in the line of sight.
+- **Dance**: shoulders `up` .50 (was .34), drift `wide` .34 m (was .17), the head cancels chest and neck and stays level.
 
 ### Before that (round 1, replaced by the chapter above; smack, bump, cigar and cookie still hold): `pieces/corner/people/gloria_floor.js`
 - No act by itself any more. She is at work from the moment he comes in: end of the catwalk, back, pole, front, down the steps, between the chairs, 24 s of knitting at the bar (`BAR.rest`), the other chairs, up again. `WAYS` = the places she knows (a tree, so she never walks through a chair), `ROUND` = where, how long, which way, `WORK` = all other numbers. The dance: planted feet, weight from one to the other, shoulders for a second, watch.
