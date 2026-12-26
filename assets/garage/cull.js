@@ -2,7 +2,7 @@
 //   const C = cull();  C.add(packed, meshes, still)  the meshes as they were given to pack(): still = they never move, one tight box; else a box per part;  C.see(camera)  just before a picture is taken, whichever camera takes it
 import * as T from 'three';
 // from further off, what would be a speck of a point or two stays away: SPECK = radius of a triangle by distance, for the paint and for the outline behind it
-const SPECK = { fill: .0050, hull: .0064 }, STEP = .5, c = new T.Vector3(), u = new T.Vector3(), eye = new T.Vector3();
+const SPECK = { fill: .0022, hull: .0030 }, STEP = .5, c = new T.Vector3(), u = new T.Vector3(), eye = new T.Vector3();
 // the triangles of one mesh, the big ones first, and how big each is
 function order(M) { const g = M.geometry, p = g.attributes.position, n = p.count / 3, r = new Float32Array(n); for (let i = 0; i < n; i++) { v.fromBufferAttribute(p, i * 3); e.fromBufferAttribute(p, i * 3 + 1); c.fromBufferAttribute(p, i * 3 + 2); u.copy(v).add(e).add(c).divideScalar(3); r[i] = Math.max(u.distanceTo(v), u.distanceTo(e), u.distanceTo(c)); } const o = [...r.keys()].sort((x, y) => r[y] - r[x]), I = new Uint32Array(n * 3); o.forEach((t, i) => { I[i * 3] = t * 3; I[i * 3 + 1] = t * 3 + 1; I[i * 3 + 2] = t * 3 + 2; }); g.setIndex(new T.BufferAttribute(I, 1)); return g.userData.big = Float32Array.from(o, t => r[t]); }
 const v = new T.Vector3(), e = new T.Vector3();
