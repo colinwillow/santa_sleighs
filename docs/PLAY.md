@@ -11,6 +11,7 @@ Left stick: walk. Tap = jump, flick = dodge, as now.
 Right stick:
 - left / right: turns the camera. Up / down NEVER tilts it. The camera finds its own height (that is what frees up and down).
 - **THE RULE FOR EVERY WEAPON** (Colin, Dec 26): **UP held = shoot or throw. SWIPE = hit, always**: with what is in the other hand, with the gun itself, else with the fists; never a shot, never nothing. **DOWN held = the weapon's SECOND thing.** Fists and melee weapons keep their charged launches there; a gun may have an extra there (the snowballs: the big one he rolls); whatever has no extra keeps the launches. In the air down held stays the sack.
+- **A control never changes its meaning with the distance to an enemy** (Colin, Dec 26: he turned down "swipe hits close up, throws from far" for the snowballs; he wants to see or feel what state he is in). For all weapons.
 - UP with a gun in hand: shoots for as long as it is held. He faces away from the camera, a reticle shows in the middle of the screen,
   and the shot goes where the reticle is. Height is found automatically (Cyanide's vertical assist).
 - UP, a quick SWIPE with a gun in hand (Colin, Dec 25: "he should just use the weapon to swing and hit shit"): he hits with the gun. Swipe swipe swipe = wide swing, backhand the other way, both hands overhead and down (that one throws them). Same direction and aim assist as with the fists, in the air a string of its own, the slam too. Never a shot during a swipe; the shot starts when the thumb has been up for .17 s, as before. Held right after a swipe = straight on into shooting; swiping while he fires = he breaks off and hits. The start pose comes when the thumb lifts (with fists and cane already when it goes up), because until then it could still be a shot. Heavy guns (gatling, blower, bauble, wreath, crossbow, toaster) are a little slower than the cane and throw farther.
@@ -111,3 +112,10 @@ Puffs, stars, splashes, splinters, crumbs: their ink line is as thin as Santa's 
 
 ## THINGS THAT FOLLOW HIM STEER, THEY ARE NOT GLUED (Colin, Dec 26: "steering behaviors by Craig Reynolds")
 Whatever flies or trots after somebody gets a speed of its own, a top speed and a limited force: seek, arrive (slows down near the goal), wander, and with several of them separation, alignment, cohesion. It may lose him and catch up again. First the hat in the snowball storm; later, only when ordered: Roger, small toys in a pack, birds, papers in the wind, presents drifting to the sack.
+
+## ALL SMOKE AND PUFFS ARE MADE LIKE THE CIGAR'S (Colin, Dec 26)
+"His cigar smoke looks better ... the individual pieces start off small, they grow, then they shrink again, they're offset and there's variation, whereas the smoke from the grenade is just single pieces." So for blasts, snow bursts, dust, exhaust, steam (model: `smoke()` in pieces/corner/santa/life.js):
+- MANY small balls that make one cloud together, none a finished little cloud by itself. Born one after another along a way, not all at once; each with its own size, start, spin and life.
+- Each starts tiny, swells fast, drifts, shrinks away at the edge. Never eaten up from the inside, never faded.
+- They lie over each other as one body: no black line round every single ball. A line, if any, only round the whole cloud, as thin as Santa's.
+- Three flat tones with a hard edge, light on top, dark underneath; they roll while they move. Fire the same way: bright inside, the outer ones turn to soot as they age.
