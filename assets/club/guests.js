@@ -7,7 +7,7 @@ import { BAR, FY, STOOLS, TOP, TABLES, rnd } from './plan.js';
 import { seatOf, milk } from './bar.js';
 const y = FY, on = FY + TOP + .008, V = (a = 0, b = 0, c = 0) => new T.Vector3(a, b, c), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (t, a, b) => { const x = clamp((t - a) / (b - a)); return x * x * (3 - 2 * x); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 // which stools are taken
-export const SNOWY = 0, EDDIE = 1, TAKEN = [SNOWY, EDDIE], WALTER = [TABLES[0][0] + .10, TABLES[0][1] + .72];
+export const SNOWY = 0, EDDIE = 1, GLORIA = 5, TAKEN = [SNOWY, EDDIE, GLORIA], WALTER = [TABLES[0][0] + .10, TABLES[0][1] + .72];
 const PAPER = { x: WALTER[0], y: FY + 1.02, z: WALTER[1] - .40 };
 export function guests(P) {
   // ---- the snowman: two balls on a stool, and a bucket under it
@@ -42,7 +42,7 @@ export function company() {
   const key = M => { ax.set(0, .75, .2); const a = M.ry + A.root.rotation.y; ax.x = Math.sin(a) * .5 + Math.cos(a) * .4; ax.z = Math.cos(a) * .5 - Math.sin(a) * .4; ax.normalize(); M.p.B.key.set(ax.x, ax.y, ax.z, 0); }, to = (M, pos) => { v.copy(pos); A.root.worldToLocal(v); const r = M.p.B.root.position; return wrap(Math.atan2(v.x - r.x, v.z - r.z) - M.ry); };
   return { get people() { return { E, O }; },
     ready(B) { A = B; }, clap() { clap = 0; }, fright() { fright = 2.2; }, see(P) { me = P; if (!asked && A && near([0, 5]) < 12) come().catch(e => console.warn('guests', e)); },
-    step(dt, p, show) { clock += dt; const here = !!A?.inside, seen = p.snowy.visible, S = [E, O]; for (const M of S) if (M) M.p.B.root.visible = M === E ? seen : here; if (!A) return;
+    step(dt, p, show) { clock += dt; const here = !!A?.inside, seen = p.snowy.visible, S = [E, O]; for (const M of S) if (M) M.p.B.root.visible = M === E ? seen : here; if (!A) return; A.club.star?.idle?.(dt, here, show.cue > 0 || show.on);
       // somebody comes in: the talking stops, everybody looks. Then it goes on
       if (here && !was) { look = 3.4; hush = 1; nod = -1; sleep = 16; peek = .6; } was = here; look = Math.max(0, look - dt); fright = Math.max(0, fright - dt); hush += ((look > 1 || show.on || fright > 0 ? 1 : 0) - hush) * (1 - Math.exp(-(hush > .5 ? .9 : 5) * dt));
       if (here) { A.hum('cl_murmur_loop', .20 * (1 - .92 * hush), 1); A.hum('bd_hum', .05, 1.2); clinks -= dt; if (clinks < 0) { clinks = 5 + Math.random() * 9; if (hush < .3) A.say('ms_clink', .16, .85 + Math.random() * .3); } } if (!seen) return;

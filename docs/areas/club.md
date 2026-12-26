@@ -50,6 +50,11 @@ Places for Roger (`docs/ELF.md`), at the dark right end of the bar, nobody there
 - She goes home dressed: the first sweater goes on again before she turns her back to the room.
 - Cost: 10,000 to 14,000 triangles and 5 to 7 draws while she is on (about 183,000 in the seat view, over the 169,000 of this page); nothing when she is off.
 
+### Between two numbers (step 4 of 4, Dec 26): `idle()` in `gloria_act.js`, wool in `gloria_bar.js`
+- She sits on stool 5 (`GLORIA` in `guests.js`; it has no back any more), feet on the rail, and knits the next sweater. The piece grows, every eighth stitch she draws wool from the ball on the counter. Santa can take the stool on either side; then she looks up at him now and then, and goes on.
+- When the pianola is started she sighs, climbs down and walks round the end of the bar behind the curtain (`WALK`), about 16 seconds; `show.cue` waits for her (`star.ready()`). Afterwards she walks back and sits down again.
+- What she carries and wears is `userData.alive`: the holes for Santa (`clear.js`) leave it alone, below the wool there is nothing to see.
+
 ## In the town
 `pieces/town/z_club.js`, not joined. It says at the top what has to be added where. Tried on free ground behind the street: asleep, dozing, awake and back, eight times, nothing grows.
 

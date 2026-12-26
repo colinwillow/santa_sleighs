@@ -4,6 +4,7 @@
 // FIGHT: it knocks over what stands in its way, strikes with both arms, and from farther off it throws baubles. They burst where they land; a blow in time sends one back.
 // HIDE: twice, when it has had enough, it shakes the snow off itself and off all the others. For a moment everything is white, and then it is a tree in the row again.
 // END: when it lies in pieces the two smallest trees near it get up and run.
+import { flats, TIP } from '../../pieces/corner/flat.js';
 import { ouch } from './ouch.js';
 import * as T from 'three';
 import { hunt } from './hunt.js';
@@ -17,10 +18,10 @@ export async function lot(S, r, cam, H, q) {
   if (!q.has('arm')) q.set('arm', 'cane'); await PLACE.ready(); const P = H.P, R = Math.random, v = V(), u = V(), qa = new T.Quaternion(), qb = new T.Quaternion();
   // the leaning trees of the layout make room for the rows
   for (const w of PLACE.V.values()) if (/^(cut_tree|lot_rail|tree_gone)/.test(w.A?.item?.id || '')) w.A.root.visible = false; for (let i = S.solids.length; i--;) if (/^(cut_tree|lot_rail)/.test(S.solids[i].n || '')) S.solids.splice(i, 1);
-  S.foes ||= []; const spots = new Map(), trees = []; for (let j = 0; j < LOT.rows; j++) for (let i = 0; i < LOT.cols; i++) if (!LOT.none.includes(j + ',' + i)) spots.set(j + ',' + i, { key: j + ',' + i, j, x: LOT.x - i * LOT.dx - (j % 2) * .35, z: LOT.z - j * LOT.dz, tree: null });
+  S.foes ||= []; const FL = flats(S), spots = new Map(), trees = []; for (let j = 0; j < LOT.rows; j++) for (let i = 0; i < LOT.cols; i++) if (!LOT.none.includes(j + ',' + i)) spots.set(j + ',' + i, { key: j + ',' + i, j, x: LOT.x - i * LOT.dx - (j % 2) * .35, z: LOT.z - j * LOT.dz, tree: null });
   for (const s of spots.values()) { if (LOT.gaps.includes(s.key)) continue; const k = trees.length, h = LOT.tall[(k * 5 + s.j) % 6], A = await make('monsters/sale', null, { seed: k % 7 + 1, h, price: LOT.price[(k * 7 + s.j) % 3], bauble: k % 3 === 1, legs: h < 1.8 }), yaw = Math.sin(k * 3.7) * .3; if (A.parts.tag) A.parts.tag.visible = false; const n = S.solids.length; place(S, A, s.x, s.z, yaw); const e = { A, h, yaw, x: s.x, z: s.z, y: A.root.position.y, body: S.solids.slice(n), a: 0, w: 0, dir: null, max: 1.42, up: true, rest: true, spot: s };
-    for (const l of ['legL', 'legR']) if (A.parts[l]) A.parts[l].visible = false; e.foe = { id: 'sale', pos: V(s.x, e.y, s.z), r: .5, h, alive: true, hit: (p, at, d) => knock(e, d || u.subVectors(e.foe.pos, P.pos), 1.6) }; s.tree = e; trees.push(e); S.foes.push(e.foe); }
-  let here = spots.get(LOT.from), state = 'look', t = 0, gone = 0, last = 0, peek = 2, dirty = 0, next = 2.5, thrown = 0, moves = 0, started = 0, over = 0; const me = await hunt(S, r, cam, H, q, { id: 'tree_lot', spots: [[here.x, here.z, 0]], hold: true, once: true, kind: LOT.kind, fell: () => { state = 'end'; over = 0; } }), foe = me.foe, b = me.A.beast, root = me.A.root;
+    for (const l of ['legL', 'legR']) if (A.parts[l]) A.parts[l].visible = false; e.foe = { id: 'sale', pos: V(s.x, e.y, s.z), r: .5, h, alive: true, hit: (p, at, d) => knock(e, d || u.subVectors(e.foe.pos, P.pos), 1.6) }; s.tree = e; trees.push(e); S.foes.push(e.foe); FL.add({ root: A.root, r: [h * .24, h * .24], h, round: 1, tip: TIP('tree') }); }
+  let here = spots.get(LOT.from), state = 'look', t = 0, gone = 0, last = 0, peek = 2, next = 2.5, thrown = 0, moves = 0, started = 0, over = 0; const me = await hunt(S, r, cam, H, q, { id: 'tree_lot', spots: [[here.x, here.z, 0]], hold: true, once: true, kind: LOT.kind, fell: () => { state = 'end'; over = 0; } }), foe = me.foe, b = me.A.beast, root = me.A.root;
   // as long as it is a tree it is one for the weapons too: whoever aims cannot tell
   const mask = { id: 'sale', pos: V(here.x, S.ground(here.x, here.z), here.z), r: .5, h: 2, alive: true, hit: () => { wake(); return true; } }; S.foes.push(mask); const out = f => { const i = S.foes.indexOf(f); if (i >= 0) S.foes.splice(i, 1); }, near = (x, z) => Math.hypot(x - P.pos.x, z - P.pos.z);
   const paths = []; const trail = async L => { const A = await make('monsters/trail', null, { path: L, seed: 3 + paths.length }); paths.push(A); place(S, A, 0, 0, 0, { y: S.ground(L[0][0], L[0][1]) + .004 }); }; await trail([[here.x - .4, here.z - 2.2], [here.x, here.z]]);
@@ -31,12 +32,12 @@ export async function lot(S, r, cam, H, q) {
   function falling(dt) { for (const e of trees) { if (e.rest || e.up || e.run) continue; const a0 = e.a; e.w += 7.5 * Math.sin(e.a + .1) * dt; e.a += e.w * dt; if (a0 < .72 && e.a >= .72) { for (const o of trees) if (o.up && Math.hypot(o.x - e.x, o.z - e.z) < e.h * .6 + 1.25 && ((o.x - e.x) * e.dir.x + (o.z - e.z) * e.dir.z) / Math.hypot(o.x - e.x, o.z - e.z) > .8) { knock(o, e.dir, .9); if (Math.abs(e.dir.x) > .8) o.dir.copy(e.dir); }
         // this one does not fall
         if (state === 'look') { const dx = here.x - e.x, dz = here.z - e.z, D = Math.hypot(dx, dz); if (D < e.h * .6 + 1.25 && (dx * e.dir.x + dz * e.dir.z) / D > .8) { e.max = .86; b.kick(.9, Math.PI / 2); peek = .5; say(root, 'ms_rustle', .9, .8); } } }
-      if (e.a >= e.max) { e.a = e.max; if (e.w > 1.2) { if (e.max > 1) { say(e.A.root, 'ms_woodbreak', .55, 1.1 + R() * .3); foe.tear(v.set(e.x + e.dir.x * e.h * .6, e.y + .15, e.z + e.dir.z * e.h * .6), u.set(0, .4, 0), 9, GREEN); } e.w *= -.22; } else { e.w = 0; e.rest = true; dirty = .15; } } lay(e); } }
+      if (e.a >= e.max) { e.a = e.max; if (e.w > 1.2) { if (e.max > 1) { say(e.A.root, 'ms_woodbreak', .55, 1.1 + R() * .3); foe.tear(v.set(e.x + e.dir.x * e.h * .6, e.y + .15, e.z + e.dir.z * e.h * .6), u.set(0, .4, 0), 9, GREEN); } e.w *= -.22; } else { e.w = 0; e.rest = true; } } lay(e); } }
   // ---- it moves where nobody looks
   function creep(dt) { const hid = !seen(here.x, here.z); gone = hid ? gone + dt : 0; last += dt; if (t > LOT.bored && near(here.x, here.z) < 8) { wake(true); return; } if (gone < LOT.still || last < LOT.every || t < 4) return; const D = near(here.x, here.z);
     if (t > LOT.soon && D < LOT.jump) { wake(true); return; }
     let to = null, k = D - .8; for (const s of spots.values()) { if (s === here || s.tree || Math.abs(s.j - here.j) !== 1) continue; const d = near(s.x, s.z); if (d < 1.7 || d > k || seen(s.x, s.z)) continue; k = d; to = s; } if (!to) return;
-    trail([[here.x, here.z], [(here.x + to.x) / 2 + (R() - .5) * .5, (here.z + to.z) / 2], [to.x, to.z]]); here = to; moves++; last = 0; root.position.set(to.x, S.ground(to.x, to.z), to.z); root.rotation.y = (R() - .5) * .5; mask.pos.copy(root.position); foe.pos.copy(root.position); say(root, 'ms_drag', .55, 1.1); dirty = .1; }
+    trail([[here.x, here.z], [(here.x + to.x) / 2 + (R() - .5) * .5, (here.z + to.z) / 2], [to.x, to.z]]); here = to; moves++; last = 0; root.position.set(to.x, S.ground(to.x, to.z), to.z); root.rotation.y = (R() - .5) * .5; mask.pos.copy(root.position); foe.pos.copy(root.position); say(root, 'ms_drag', .55, 1.1); }
   // ---- it opens up, and what stands close to it is thrown over
   function wake(own) { if (state !== 'look') return; state = 'open'; t = 0; mask.alive = false; out(mask); for (const e of trees) if (e.up) out(e.foe); b.peek = 0; foe.thing = false; foe.call = true; S.foes.push(foe); say(root, 'ms_root', 1, .9); if (own) say(root, 'ms_growl', 1, 1.1); }
   const sweep = (x, z, rad) => { for (const e of trees) if (e.up && Math.hypot(e.x - x, e.z - z) < rad) knock(e, u.set(e.x - x, 0, e.z - z).clone(), 2); };
@@ -65,7 +66,7 @@ export async function lot(S, r, cam, H, q) {
       if (k < 1.9) { e.a = e.a0 * (1 - g); lay(e); if (k < .7) ro.rotateZ(Math.sin(k * 60) * .03); }
       if (at(.75)) { L.legL.visible = L.legR.visible = true; if (L.ground) L.ground.visible = false; }
       // the cross stays where it was
-      if (at(1.25) && L.cross) { ro.updateMatrixWorld(true); S.scene.attach(L.cross); L.cross.position.y = e.y; L.cross.rotation.x = L.cross.rotation.z = 0; say(ro, 'ms_pop', .7, 1.3); dirty = .1; }
+      if (at(1.25) && L.cross) { ro.updateMatrixWorld(true); S.scene.attach(L.cross); L.cross.position.y = e.y; L.cross.rotation.x = L.cross.rotation.z = 0; say(ro, 'ms_pop', .7, 1.3); }
       const lift = clamp((k - 1.1) / .2) * .2; for (const s of ['legL', 'legR']) L[s].scale.setScalar(Math.max(.001, clamp((k - .75) / .5)));
       if (k < 1.9) { ro.position.y = e.y + lift; const turn = clamp((k - 1.35) / .15) - clamp((k - 1.65) / .15) * 2; if (k > 1.3) ro.quaternion.setFromAxisAngle(Y, e.yaw + turn * .8); e.yv = e.yaw; continue; }
       if (at(1.9)) { say(ro, 'ms_gasp', .7, 1.6); u.set(e.x - P.pos.x, 0, e.z - P.pos.z).normalize(); e.go = Math.atan2(u.x * .6 - .35, u.z * .6 - .8); } const f = k * 17; e.yv += Math.atan2(Math.sin(e.go - e.yv), Math.cos(e.go - e.yv)) * (1 - Math.exp(-7 * dt)); const sp = 3.6 * clamp((k - 1.9) / .4); { const D = near(e.x, e.z); if (D < 2.2) { const n = (2.2 - D) * 5 * dt / (D || 1); e.x += (e.x - P.pos.x) * n; e.z += (e.z - P.pos.z) * n; } } e.x += Math.sin(e.yv) * sp * dt; e.z += Math.cos(e.yv) * sp * dt; ro.position.set(e.x, S.ground(e.x, e.z) + lift + Math.abs(Math.sin(f)) * .13, e.z); ro.quaternion.setFromAxisAngle(Y, e.yv).multiply(qa.setFromAxisAngle(u.set(0, 0, 1), Math.sin(f) * .17)).multiply(qa.setFromAxisAngle(u.set(1, 0, 0), .16)); L.legL.rotation.x = Math.sin(f) * .9; L.legR.rotation.x = -Math.sin(f) * .9; if (Math.floor(f / Math.PI) !== Math.floor((f - dt * 17) / Math.PI)) say(ro, 'ms_patter', .35, 1.4); if (e.z < -23.5 || k > 9) { e.done = true; ro.visible = false; } } }
@@ -86,6 +87,6 @@ export async function lot(S, r, cam, H, q) {
     if (state === 'fight') { sweep(foe.pos.x, foe.pos.z, foe.r + .75); next -= d; const D = near(foe.pos.x, foe.pos.z); if (next < 0 && D > (leap > -1 ? 2.4 : LOT.far) && leap <= 0 && D < 14 && (b.state === 'go' || b.state === 'stand')) { b.setState('throw'); next = LOT.throws[0] + R() * LOT.throws[1]; } } if ((b.out_ || 0) > thrown) { thrown = b.out_; toss(); }
     if (state === 'end') { const o0 = over; over += dt; white.visible = false; if (o0 < 1.5 && over >= 1.5) choose(); }
     if (b.state === 'drink') burp = 1; else if (burp) { burp = 0; if (foe.alive) say(root, 'ms_raspberry', .8, .7); }
-    stepOut(dt); lens(); flying(d); running(dt); if (dirty > 0 && (dirty -= dt) <= 0) me.bake(); return d; } };
+    stepOut(dt); lens(); flying(d); running(dt); return d; } };
   return window.LOTF = API;
 }

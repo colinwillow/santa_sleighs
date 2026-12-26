@@ -86,7 +86,7 @@ export function play({ aim, flakes }) {
   const show = { on: false, t: 0, to: [SX, y + SH, SZ], up: 1.0, open: 0, cue: -1, next: 0, fell: -1, seen: false }, HOME = [SX, y + SH, SZ - .05], LOOK = [SX, y + SH, CURT.z + .25]; let C = null;
   const begin = () => { if (show.on) return false; show.on = true; show.t = 0; show.seen = true; show.fell = -1; beam.u = 0; show.to = HOME; show.up = 1; A.say('pl_relay', .9); if (seatK && m.seat !== null) { const q = at(m.seat); face(q.ry + Math.PI + watch(q)); } return true; };
   function stage(dt, p) {
-    if (show.cue > 0 && (show.cue -= dt) <= 0) begin(); const w2 = 2 * CURT.x / PANELS, S = p.strand; let open = 0;
+    if (show.cue > 0) { /* the star is still on her way to the curtain */ if (show.cue < .6 && C.star?.ready && !C.star.ready()) show.cue = .6; if ((show.cue -= dt) <= 0) begin(); } const w2 = 2 * CURT.x / PANELS, S = p.strand; let open = 0;
     if (show.on) { const t0 = show.t, t = show.t += dt, ran = x => t0 < x && t >= x, star = C.star, end = star ? 3.2 + (star.time || 20) : 10.4;
       if (ran(1.0)) { A.say('ms_rope', .8, 1.1); A.say('ms_rustle', .9, .8); } open = sm(t, 1.0, 2.7) * (1 - sm(t, end, end + 1.6)); if (ran(1.5)) { show.to = LOOK; show.up = 1.05; } if (ran(end)) { A.say('ms_rustle', .8, .9); show.to = HOME; show.up = 1; }
       if (star) { if (ran(2.4)) star.come?.(A, A.spots.gloria_mark, A.spots.gloria_curtain); if (t > 2.4 && t < end) star.step?.(dt, t - 2.4); if (ran(end + 1.6)) star.gone?.(); }

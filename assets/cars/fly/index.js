@@ -6,7 +6,8 @@
 import { use } from '../../use.js';
 import { sitting } from '../../../pieces/corner/santa/sit/sit.js';
 import * as T from 'three';
-import { bakeShadow, U } from '../../../pieces/corner/look.js';
+import { flats } from '../../../pieces/corner/flat.js';
+import { U } from '../../../pieces/corner/look.js';
 import { damp, sm, turn } from '../../../pieces/corner/santa/moves.js';
 import { make, PAUSE } from '../../kit.js';
 import { V, clamp } from '../rig.js';
@@ -42,7 +43,7 @@ export async function fly(S, r, cam, H, o = {}) {
   const orient = () => { A.root.position.copy(J.pos); A.root.rotation.set(J.pitch, J.yaw, -J.bank); A.root.updateMatrixWorld(true); for (const [i, l] of lit) { v.set(...l.at).applyMatrix4(A.root.matrixWorld); U.uP.value[i].set(v.x, v.y, v.z, Math.max(.001, l.reach * l.k)); U.uC.value[i].set(...l.color); } };
   // parked it stops him like everything else; its shadow is in the street's one drawing. In the air it has a shadow of its own, together with him
   let stops = [], rt = null; const own = B.shadow, solid = on => { for (const s of stops) S.solids.splice(S.solids.indexOf(s), 1); stops = on ? A.solids.map(s => { const x = (s.x0 + s.x1) / 2, z = (s.z0 + s.z1) / 2, c = Math.cos(J.yaw), n = Math.sin(J.yaw); return { x: J.pos.x + c * x + n * z, z: J.pos.z - n * x + c * z, y0: J.pos.y + s.y0 - .3, y1: J.pos.y + s.y1, hx: (s.x1 - s.x0) / 2, hz: (s.z1 - s.z0) / 2, yaw: J.yaw, n: 'sleigh' }; }) : []; S.solids.push(...stops); };
-  const still = on => { if (o.still) return o.still(on); const a = B.root.visible, b = A.root.visible, o2 = U.uSs.value; B.root.visible = false; A.root.visible = on; U.rt = rt ||= new T.WebGLRenderTarget(2048, 2048, { format: T.RedFormat, depthTexture: Object.assign(new T.DepthTexture(2048, 2048, T.UnsignedIntType), { compareFunction: T.LessEqualCompare, minFilter: T.LinearFilter, magFilter: T.LinearFilter }), minFilter: T.NearestFilter, magFilter: T.NearestFilter }); U.uSh.value = null; S.scene.updateMatrixWorld(true); bakeShadow(r, S.scene); B.root.visible = a; A.root.visible = b; U.uSs.value = o2; };
+  let parked = true; const still = on => { parked = on; }; flats(S).add({ root: A.root, r: [A.item.size[0] * .4, A.item.size[2] * .45], h: A.item.size[1] * .6, on: () => parked && A.root.visible });
   const both = twin(B, A, J.pos, TWO ? 7.4 : 4.6), TH = A.got?.pods ? thrust(S, A, J, W) : null, rise = A.got?.rise || (k => sm(k, .30, .95));
   // where he stands beside it: next to it and free to stand
   const from = { p: V(0, 0, 0), yaw: 0 }, local = p => v.copy(p).sub(J.pos).applyAxisAngle(w.set(0, 1, 0), -J.yaw);

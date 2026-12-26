@@ -22,4 +22,6 @@ export const TEXTS = {
 const G = (c, r, w = 512, h = 682) => [c * 512, r * 683, w, h];
 export const PAGES = { news_lamp: G(0, 0), news_bench: G(1, 0), news_shop: G(2, 0), lost_snowman: G(3, 0), complaint: G(0, 1), agreement: G(1, 1), ticket: G(2, 1), manual: G(3, 1), repair_slip: G(0, 2), concert: G(1, 2), fridge_note: [1024, 1366, 480, 480], bill: [1504, 1366, 272, 680], bill_back: [1776, 1366, 272, 680], unknown: [1028, 1850, 472, 192] };
 PAGES.returned = PAGES.complaint;
+// the smallest print of each kind, in points of its page (pages.mjs)
+export const FINE = { news: 26, lost: 35, letter: 41, rules: 27, ticket: 25, manual: 37, slip: 26, concert: 32, note: 43, bill: 25, bill_back: 26 };
 export const SIZE = { news: [.44, .586], lost: [.36, .48], letter: [.34, .453], rules: [.36, .48], ticket: [.33, .44], manual: [.33, .44], slip: [.33, .44], concert: [.36, .48], note: [.34, .34], bill: [.2, .5] };
