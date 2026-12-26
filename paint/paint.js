@@ -107,7 +107,9 @@ function setup(tool) {
   P.mode.value = MODE[tool]; P.full.value = 0; P.thr.value = +S.through; P.mir.value = +S.mirror; P.op.value = S.opac; P.col.value.set(...rgb(S.color));
   const p = cur(); if (tool === 'picture' && p) { const x = picAxes(p); P.rd.value.copy(x.d); P.rr.value.copy(x.r); P.ru.value.copy(x.u); P.pt.value = p.tex; P.pc.value.set(p.x, p.y); P.ps.value.set(p.h * p.asp * p.wide, p.h); P.pr.value = p.rot; aim(refCam, x, new V3(), RH, RH); drawDepth(refCam, refDepth); }
 }
-const pen = e => e.pointerType === 'pen' ? Math.max(.02, e.pressure) : 1;
+// some browsers call a tablet pen a mouse: a real mouse only ever says 0, .5 or 1
+const isPen = e => e.pointerType === 'pen' || e.pointerType === 'mouse' && e.pressure > 0 && e.pressure !== .5 && e.pressure !== 1;
+const pen = e => isPen(e) ? Math.max(.02, e.pressure) : 1;
 function overModel(q) { see(); drawDepth(cam, depth); const b = new Uint8Array(4); R.readRenderTargetPixels(depth, Math.floor(q.x * DPR), Math.floor((H - q.y) * DPR), 1, 1, b); return !(b[0] === 255 && b[1] === 255 && b[2] === 255 && b[3] === 255); }
 function start(q, e) {
   setup(S.tool);
@@ -146,7 +148,10 @@ function pick(q) { const h = spot(q); if (!h?.uv) return; const b = new Uint8Arr
 function setSource(q) { const h = spot(q); if (!h) return say('Tap a spot on the model'); source = h.point.clone(); say('Now paint: it copies from there'); }
 
 /* ---- fingers, pen, mouse ---- */
-const fingers = new Map(); let drag = null, tap = null, space = false, penOn = false;
+const fingers = new Map(); let drag = null, tap = null, penOn = false, penSeen = false;
+// hold a key and drag: 1 or space moves, 2 or Z zooms, 3 or R turns
+const HOLD = { ' ': 'slide', 1: 'slide', 2: 'zoom', z: 'zoom', 3: 'turn', r: 'turn' }, held = []; const nav = () => held.length ? HOLD[held[held.length - 1]] : null, hand = () => { view.style.cursor = { slide: 'grab', zoom: 'ns-resize', turn: 'move' }[nav()] || ''; };
+const steer = (how, dx, dy, o) => how === 'slide' ? slide(dx, dy) : how === 'zoom' ? zoom(Math.exp((dy - dx) * .006), o) : turn(dx, dy);
 const at = e => { const b = view.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
 const turn = (dx, dy) => { C.yaw -= dx * .008; C.pit = Math.max(-1.55, Math.min(1.55, C.pit + dy * .008)); };
 const slide = (dx, dy) => { const a = axes(C.yaw, C.pit), k = 2 * C.half / H; C.t.addScaledVector(a.r, -dx * k).addScaledVector(a.u, dy * k); };
@@ -160,10 +165,12 @@ view.addEventListener('pointerdown', e => {
     if (penOn) return; if (!fingers.size) tap = { t: performance.now(), n: 0, far: 0 }; fingers.set(e.pointerId, q); if (tap) tap.n = Math.max(tap.n, fingers.size);
     if (fingers.size > 1) { cancel(); drag = null; return; } if (!S.finger) { drag = { how: S.move && cur() ? 'pic' : 'turn', q, id: e.pointerId }; return; }
   } else if (e.pointerType === 'pen') { penOn = true; cancel(); fingers.clear(); }
+  if (isPen(e) && !penSeen) { penSeen = true; say('Pen found, pressure works'); }
+  if (nav()) { drag = { how: nav(), q, o: q, id: e.pointerId }; return; }
   if (S.move && cur() && e.button === 0) { drag = { how: 'pic', q, id: e.pointerId }; return; }
-  if (e.button === 1) { drag = { how: 'slide', q, id: e.pointerId }; return; } if (e.button === 2 || space) { drag = { how: 'turn', q, id: e.pointerId }; return; }
+  if (e.button === 1 || e.button === 2) { drag = { how: 'slide', q, id: e.pointerId }; return; }
   if (e.button !== 0 && e.pointerType !== 'pen') return;
-  if (!overModel(q)) { drag = { how: 'turn', q, id: e.pointerId }; return; }
+  if (!overModel(q)) { drag = { how: e.altKey ? 'slide' : e.metaKey || e.ctrlKey ? 'zoom' : 'turn', q, o: q, id: e.pointerId }; return; }
   if (S.tool === 'pick' || e.altKey && S.tool === 'color') { pick(q); if (S.tool === 'pick') tool('color'); return; }
   if (S.tool === 'clone' && (!source || e.altKey)) return setSource(q);
   if (canPaint()) start(q, e);
@@ -177,7 +184,7 @@ view.addEventListener('pointermove', e => {
       fingers.set(e.pointerId, q); return; }
     fingers.set(e.pointerId, q);
   }
-  if (drag && drag.id === e.pointerId) { const dx = q.x - drag.q.x, dy = q.y - drag.q.y; drag.q = q; if (drag.how === 'pic') movePic(dx, dy); else if (drag.how === 'slide' || e.shiftKey) slide(dx, dy); else turn(dx, dy); return; }
+  if (drag && drag.id === e.pointerId) { const dx = q.x - drag.q.x, dy = q.y - drag.q.y; drag.q = q; if (drag.how === 'pic') movePic(dx, dy); else steer(drag.how === 'turn' && e.shiftKey ? 'slide' : drag.how, dx, dy, drag.o); return; }
   if (K && K.id === e.pointerId) { const all = e.getCoalescedEvents?.() || []; for (const k of all.length ? all : [e]) go(at(k), pen(k)); }
 });
 function up(e) {
@@ -186,7 +193,7 @@ function up(e) {
 }
 view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up); view.addEventListener('pointerleave', () => { $('cur').hidden = true; });
 view.addEventListener('wheel', e => { e.preventDefault(); const f = Math.exp(e.deltaY * (e.ctrlKey ? .01 : .0012)); if (S.move && cur()) { cur().h /= f; picSliders(); } else zoom(f, at(e)); }, { passive: false });
-function ring(q, e) { const c = $('cur'); c.hidden = e.pointerType === 'touch' && !S.finger || S.move; const d = S.tool === 'pick' ? 10 : S.size * (S.pS && K && e.pointerType === 'pen' ? .12 + .88 * pen(e) : 1); c.style.width = c.style.height = d + 'px'; c.style.left = q.x + 'px'; c.style.top = q.y + 'px'; }
+function ring(q, e) { const c = $('cur'); c.hidden = e.pointerType === 'touch' && !S.finger || S.move; const d = S.tool === 'pick' ? 10 : S.size * (S.pS && K && isPen(e) ? .12 + .88 * pen(e) : 1); c.style.width = c.style.height = d + 'px'; c.style.left = q.x + 'px'; c.style.top = q.y + 'px'; }
 
 /* ---- opening a model ---- */
 const world = m => { // the mesh as it stands in the file, bones included, as plain points
@@ -296,7 +303,9 @@ const spray = (g, n, r0, r1, spread) => { for (let i = 0; i < n; i++) { const a 
 tips.push({ t: null, pic: drawTip(g => { const k = g.createRadialGradient(64, 64, 10, 64, 64, 58); k.addColorStop(0, '#fff'); k.addColorStop(1, '#000'); g.fillStyle = k; g.fillRect(0, 0, 128, 128); }).pic }, drawTip(g => spray(g, 900, .8, 2.6, .5)), drawTip(g => spray(g, 70, 1, 7, .7)), drawTip(g => { for (let i = 0; i < 46; i++) { const y = 14 + Math.random() * 100, w = Math.sqrt(Math.max(0, 3364 - (y - 64) ** 2)), v = 80 + Math.random() * 175 | 0; g.strokeStyle = `rgb(${v},${v},${v})`; g.lineWidth = 1 + Math.random() * 2; g.beginPath(); g.moveTo(64 - w * Math.random(), y); g.lineTo(64 + w * Math.random(), y); g.stroke(); } }), drawTip(g => { g.filter = 'blur(5px)'; spray(g, 60, 5, 12, .6); }));
 function showTips() { $('tips').replaceChildren(...tips.map((k, i) => { const b = document.createElement('button'); b.style.backgroundImage = `url(${k.pic})`; b.setAttribute('aria-pressed', S.tip === k.t); b.setAttribute('aria-label', 'Brush tip ' + (i + 1)); b.onclick = () => { S.tip = k.t; showTips(); }; return b; }), Object.assign(document.createElement('button'), { textContent: '+', ariaLabel: 'Load your own alpha', onclick: () => ask('fTip', async f => { const i = await picture(f[0]), c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d', { willReadFrequently: true }), z = 256 / Math.max(i.width, i.height); g.drawImage(i, 128 - i.width * z / 2, 128 - i.height * z / 2, i.width * z, i.height * z); const d = g.getImageData(0, 0, 256, 256), p = d.data; let holes = 0; for (let j = 3; j < p.length; j += 4) if (p[j] < 20) holes++; const cutout = holes > 65536 * (1 - i.width * i.height * z * z / 65536) + 1300; for (let j = 0; j < p.length; j += 4) { const v = cutout ? p[j + 3] : (p[j] * .3 + p[j + 1] * .59 + p[j + 2] * .11) * p[j + 3] / 255; p[j] = p[j + 1] = p[j + 2] = v; p[j + 3] = 255; } g.putImageData(d, 0, 0); const k = tipFrom(c); tips.push(k); S.tip = k.t; showTips(); }) })); }
 
-addEventListener('keydown', e => { const k = e.key.toLowerCase(); if ((e.metaKey || e.ctrlKey) && k === 'z') { e.preventDefault(); return e.shiftKey ? redo() : undo(); } if (e.metaKey || e.ctrlKey || e.target.matches('input')) return; if (k === ' ') { space = true; e.preventDefault(); } const t = { p: 'picture', b: 'color', s: 'clone', r: 'blend', e: 'erase', i: 'pick' }[k]; if (t) tool(t); if (k === 'f') home(); if (k === '[' || k === ']') { const n = $('size'); n.value = Math.round(+n.value * (k === ']' ? 1.15 : .87) + (k === ']' ? 1 : 0)); n.dispatchEvent(new Event('input')); } }); addEventListener('keyup', e => { if (e.key === ' ') space = false; });
+addEventListener('keydown', e => { const k = e.key.toLowerCase(); if ((e.metaKey || e.ctrlKey) && k === 'z') { e.preventDefault(); return e.shiftKey ? redo() : undo(); } if (e.metaKey || e.ctrlKey || e.target.matches('input:not([type=range]):not([type=color]):not([type=checkbox]),textarea')) return; if (HOLD[k]) { e.preventDefault(); document.activeElement?.blur?.(); if (!held.includes(k)) held.push(k); return hand(); } const t = { p: 'picture', b: 'color', s: 'clone', u: 'blend', e: 'erase', i: 'pick' }[k]; if (t) tool(t); if (k === 'f') home(); if (k === '[' || k === ']') { const n = $('size'); n.value = Math.round(+n.value * (k === ']' ? 1.15 : .87) + (k === ']' ? 1 : 0)); n.dispatchEvent(new Event('input')); } }); addEventListener('keyup', e => { const i = held.indexOf(e.key.toLowerCase()); if (i >= 0) { held.splice(i, 1); e.preventDefault(); hand(); } }); addEventListener('blur', () => { held.length = 0; hand(); });
+// the three buttons in the corner: put the pen (or finger) on one and drag
+for (const b of $('nav').children) { let l = null; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); b.setPointerCapture(e.pointerId); l = { x: e.clientX, y: e.clientY }; }); b.addEventListener('pointermove', e => { e.stopPropagation(); if (!l) return; steer(b.dataset.n, e.clientX - l.x, e.clientY - l.y, { x: W / 2, y: H / 2 }); l = { x: e.clientX, y: e.clientY }; }); for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => { l = null; }); }
 addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); open(e.dataTransfer.files); });
 addEventListener('beforeunload', e => { if (back.length) e.preventDefault(); });
 
