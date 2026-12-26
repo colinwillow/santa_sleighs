@@ -44,9 +44,18 @@ Where the built part stops there is a reason one can see (`ends.js`): west a fal
 4. **The toy shop** (west end): the heaviest inside, so after the others. The fallen pole is cleared for it.
 5. **The sleigh over the town** last: from up there many zones are in sight at once, and all need a good dozing form first.
 
-## Numbers (Dec 25, a computer without a graphics card, no phone)
-- 27 spots, 8 directions each = 216 views, landscape 844 x 390: at most 161,947 triangles, 195 draws (195 only from deep in the garage with the gate open; outside at most 124). None over the limit. Portrait 390 x 844, before Walter's rooms were joined: at most 154,194 and 162.
-- Ten times garage, street, Walter's, the east end and back: draws, triangles, geometries (372, 373), textures (83) stay the same. Five times in and out of Walter's front door: the same.
-- On foot with jumping: 12 places at the ends and behind the houses, he stops at the bank or the snow fence. The plough: stops at the west bank; the east one not driven at.
-- Not tested: a phone, the sounds by ear, the dressing in the garage played through by hand up to the gate (it was skipped to the open gate), Walter waking up and chasing him out onto this street.
-- Sheet: `images/feedback/push/town/home_1.jpg`. Tuning: `S.trail`, `S.spare` in `index.js` (how far behind him the budget is reckoned from, what is kept free of it).
+## The yards (Dec 26)
+- `yards.js`: one list `THINGS` (what, where, turn, size), laid into the squares like everything else there, so it can be knocked over and broken. His drive: neglected. Walter's plot: swept, fenced, in rows. Between them the side yard, opposite two simple front gardens. `marks()`: tyre tracks, trodden paths, the swept path, the half dead chain of lights. Ways stay 2.5 m wide; that is why Walter's gate is a double one that stands open.
+- `shoves.js`: what the plough takes along. Light things topple, the white car is pushed to the nearer kerb and stays there. The shadows are drawn anew only once everything lies still.
+- `plough.js`: at the banks he bounces back a little with a double thud and a shake.
+- What saves the budget: `S.yards`, `S.holds`, `S.plain` (from how far on things are in their simplest form), `S.ride` (nothing turns real while he drives). The room behind the gate and the plough are left out when the camera does not see them.
+- `santa/body.js` (shared): where the camera cuts a wall away, an elbow that reached behind the cut was drawn as a black hole. He is never cut any more. What he holds still is (`look.js`, everybody's material): with his back to the door the end of the cane can be missing.
+
+## Numbers (Dec 26, a computer without a graphics card, no phone)
+- 27 spots, 8 directions = 216 views. Landscape 844 x 390: at most 169,619 triangles (104 draws, close to the open gate), at most 198 draws (deep in the garage). Portrait 390 x 844: at most 153,140 and 145. None over the limit, but near the gate there is no room left: whatever is added there has to replace something.
+- The plough from his drive to the east end: at most 153,718. Walter's whole chase with the plough at the kerb: at most 169,669.
+- Ten times there and back: draws, triangles, geometries (414, 415), textures (93) stay the same.
+- What a frame costs the processor (drawing not counted), ten crossings, 2,900 frames: ordinary 1.7 ms, with a zone change 1.9 ms, the worst change 4.7 ms. Swapping the room for its picture at the gate: 1.6 ms, worst 14.5. The slowest frame of all, 33 ms, was the first one measured and changed no zone.
+- Played by hand: chair, dressing, ice, lever, gate, street, all in one go; Walter asleep, woken, chase, thrown out, door, light, curtain, back door, with and without the plough at the kerb.
+- Not tested: a phone, the sounds by ear.
+- Sheets: `images/feedback/push/town/home_1.jpg` (before the yards), `home_2.jpg`. Tuning: `S.trail`, `S.spare` in `index.js` (how far behind him the budget is reckoned from, what is kept free of it).

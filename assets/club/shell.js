@@ -15,7 +15,7 @@ export function shell(P, o = {}) {
   sheet(G, [-HX, y, HZ], X, Z_, 2 * HX, 2 * HZ, { pl: 'floor', w: 2.6, h: 2.6 }, [], .37); G.box(-HX, HX, y - .1, y - .01, -HZ, HZ, { c: 0x2a211a, ink: 0 });
   // the same boards go on under the walls: the camera often stands out there, where a wall has made way
   { const A = P.part('apron', { mat: 'wood' }), q = 4, t = { pl: 'floor', w: 2.6, h: 2.6 }, f = (x0, x1, z0, z1) => sheet(A, [x0, y - .004, z1], X, Z_, x1 - x0, z1 - z0, t, [], 1.3); f(-HX - q, HX + q, HZ, HZ + q); f(-HX - q, HX + q, -HZ - q, -HZ); f(-HX - q, -HX, -HZ, HZ); f(HX, HX + q, -HZ, HZ); }
-  sheet(C, [-HX, CEIL, -HZ], X, Z, 2 * HX, 2 * HZ, { pl: 'ceiling', w: 3.0, h: 3.0 }, [], .6);
+  sheet(C, [-HX, CEIL, -HZ], X, Z, 2 * HX, 2 * HZ, { pl: 'ceiling', w: 3.0, h: 3.0 }, [], .6, { c: 0xb9a3ae });
   const f = (x, z, d) => [HX - x, HX - z, d[0], d[1]]; // the front wall runs the other way round
   sheet(F, [HX, y, HZ], X_, Y, 2 * HX, H, WT, [f(DOOR.x + DOOR.w / 2, DOOR.x - DOOR.w / 2, [0, DOOR.h]), f(WINF.x1, WINF.x0, [WINF.y0, WINF.y1])]);
   sheet(R, [HX, y, -HZ], Z, Y, 2 * HZ, H, WT, WINR.map(w => [w.z - w.w / 2 + HZ, w.z + w.w / 2 + HZ, w.y0, w.y1])); sheet(K, [-HX, y, -HZ], X, Y, 2 * HX, H, WT); sheet(L, [-HX, y, HZ], Z_, Y, 2 * HZ, H, WT);
@@ -30,9 +30,8 @@ export function shell(P, o = {}) {
   D.box(.01, w - .01, .02, pw[2], -.03, .03, RD); D.box(.01, w - .01, pw[3], h - .01, -.03, .03, RD); D.box(.01, pw[0], pw[2], pw[3], -.03, .03, RD); D.box(pw[1], w - .01, pw[2], pw[3], -.03, .03, RD); D.box(pw[0], pw[1], pw[2], pw[3], -.006, .006, { c: 0xd08f3a, e: .7, ink: .01 });
   for (let i = 1; i < 6; i++) for (const s of [-1, 1]) { D.seg([pw[0] + (pw[1] - pw[0]) * i / 6, pw[2], s * .009], [pw[0] + (pw[1] - pw[0]) * i / 6, pw[3], s * .009], .006, 0x5b3418, 0); D.seg([pw[0], pw[2] + (pw[3] - pw[2]) * i / 6, s * .009], [pw[1], pw[2] + (pw[3] - pw[2]) * i / 6, s * .009], .006, 0x5b3418, 0); }
   D.box(.04, w - .04, .06, .34, .031, .036, { c: 0x8d8a76, t: 'metal', ink: .008 }); D.box(.04, w - .04, .06, .34, -.036, -.031, { c: 0x8d8a76, t: 'metal', ink: .008 }); for (const s of [-1, 1]) { D.pipe([[w - .1, .92, s * .035], [w - .1, .92, s * .08], [w - .1, 1.12, s * .08], [w - .1, 1.12, s * .035]], .014, { c: 0xb08a3a, t: 'metal' }, 6); }
-  // the outside: brick, and a flat lid of snow
-  if (o.out !== 0) o.front?.(P, F); else for (const [B, a] of [[F, [-HX - WALL, HX + WALL, HZ, HZ + WALL]]]) { const br = { c: 0x7a3a2c, t: 'brick', ink: .014 }, y1 = CEIL + .1, x0 = DOOR.x - DOOR.w / 2 - .09, x1 = DOOR.x + DOOR.w / 2 + .09; B.box(a[0], x0, 0, y1, HZ + .01, a[3], br); B.box(x0, x1, y + DOOR.h + .09, y1, HZ + .01, a[3], br); B.box(x1, WINF.x0 - .1, 0, y1, HZ + .17, a[3], br); B.box(WINF.x0 - .1, WINF.x1 + .1, 0, y + WINF.y0, HZ + .17, a[3], br); B.box(WINF.x0 - .1, WINF.x1 + .1, y + WINF.y1 + .1, y1, HZ + .17, a[3], br); B.box(WINF.x1 + .1, a[1], 0, y1, HZ + .01, a[3], br); }
-  const side = { c: 0x6d3529, t: 'brick', ink: .014 }; R.box(HX + .17, HX + WALL, 0, CEIL + .1, -HZ - WALL, HZ, side); L.box(-HX - WALL, -HX - .01, 0, CEIL + .1, -HZ - WALL, HZ, side); K.box(-HX, HX, 0, CEIL + .1, -HZ - WALL, -HZ - .01, side); C.box(-HX - WALL, HX + WALL, CEIL + .02, CEIL + .2, -HZ - WALL, HZ + WALL, { c: 0x2c2a24, ink: .014 });
+  // brick, roof, sign and the man at the door: front.js. The lid keeps the light out
+  P.part('lid', { mat: 'wood' }).box(-HX, HX, CEIL + .02, CEIL + .1, -HZ, HZ, { c: 0x2c2a24, ink: 0 });
   // what stops you
   const T1 = CEIL + .2; P.box(-HX - WALL, DOOR.x - DOOR.w / 2, 0, T1, HZ - .02, HZ + WALL); P.box(DOOR.x + DOOR.w / 2, HX + WALL, 0, T1, HZ - .02, HZ + WALL); P.box(DOOR.x - DOOR.w / 2, DOOR.x + DOOR.w / 2, y + DOOR.h, T1, HZ - .02, HZ + WALL); P.box(DOOR.x - DOOR.w / 2, DOOR.x + DOOR.w / 2, y, y + DOOR.h, HZ + .07, HZ + .15, 'door');
   P.box(-HX - WALL, HX + WALL, 0, T1, -HZ - WALL, -HZ + .02); P.box(HX - .02, HX + WALL, 0, T1, -HZ, HZ); P.box(-HX - WALL, -HX + .02, 0, T1, -HZ, HZ); P.box(-HX - WALL, HX + WALL, 0, FY, -HZ - WALL, HZ + WALL); P.box(-HX - WALL, HX + WALL, CEIL, T1, -HZ - WALL, HZ + WALL, null, 'roof');
