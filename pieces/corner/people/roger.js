@@ -101,7 +101,7 @@ export async function roger(S, H, cam, o = {}) {
     if (!X.worn && state !== 'without' && state !== 'flee' && state !== 'hide') go('without');
     // Santa swings: down with his head
     const air = state === 'float' || state === 'tug' || state === 'light'; if (H.F?.busy && dist() < 1.9 && !air && state !== 'flee' && state !== 'hide' && state !== 'without') duck = .3; lift = air ? lift : 0;
-    if (duck > 0) { duck -= dt; X.pull = false; p.go('duck'); } else if (state === 'snow' && t > 2.6 && t < 4.2) { Z.snow(dt); } else Z[state](dt);
+    if (duck > 0) { duck -= dt; X.pull = false; p.go('duck'); } else if (state === 'snow' && t > 2.6 && t < 4.2) { Z.snow(dt); } else if (E.drive) E.drive(dt, F0); else Z[state](dt);
     // never in his way, never between him and the lens
     if (!air) { const d = dist(), x = p.pos.x - P.pos.x, z = p.pos.z - P.pos.z; if (d < .6 && d > .01 && P.grounded) { p.pos.x += x / d * Math.min(.6 - d, 2.4 * dt); p.pos.z += z / d * Math.min(.6 - d, 2.4 * dt); } const s = state === 'with' || state === 'suck' ? inlens(p.pos.x, p.pos.z) : 0; if (s && state === 'with') sideOf = -Math.sign((P.pos.x - cam.position.x) * dirS.x + (P.pos.z - cam.position.z) * dirS.z) * s || sideOf; }
     if ((state === 'with' || state === 'float' || state === 'hide') && dist() > K.lost && !away()) { const [x, z] = place(); if (!inview(p.pos.x, p.pos.y + .6, p.pos.z) && !inview(x, P.pos.y + .6, z) && !blocked(x, z)) { p.pos.set(x, P.pos.y, z); p.yaw = P.yaw; if (state === 'hide') go('with'); } }
