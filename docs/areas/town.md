@@ -59,7 +59,10 @@ Where the built part stops there is a reason one can see (`ends.js`): west a fal
 - **Her arm:** `HER.wrist`, `HER.elbow` lay it across the coat, the dog sits on the forearm (`HER.dog`); the hand with the mug keeps out of its way (`HER.mug`).
 - **Two numbers for her figure:** `HER.tall` (1 = 2.05 m with the curlers; now 1.18) and `HER.lean` (how far she bends over him, radians). The camera takes both heads and fits them into any format by itself. To try: `&tall=.8&lean=.1`.
 - **Her lines are five files,** `audio/kn_1..5.mp3`, in the table `HERS`: file, from, to. Gestures, camera and his lines follow from their lengths; the whole talk takes about 40 s. It ends with "Yeah, yeah. I'm doing it." and nothing after it. `kn_6..8` belong to the plowing.
-- **Colin's own model:** `people/karen.py` puts the clips on a body and says at the top how; then a row in `WHO` (`santa/body.js`), its name in `HER.who`, `HER.stand` false (no loose curlers, glasses and mouth).
+- **She is Colin's own model** (`models/characters/karen_rig.glb`, never changed), at her real height (1.86 m with the curlers; `HER.tall`, `HER.lean`). `people/karen.py` says at the top how the game version is made:
+  - **Mouth:** cut open along the painted lips, a bone `jaw` carries lower lip and chin (`HER.jaw`), teeth and tongue behind it.
+  - **Glasses:** frames on a bone `specs`, lenses a pure tint (`lens` in `WHO`: it only takes colour away, no fog), a painted glint on each. They slide down her nose while she talks (`HER.slip`), once she pushes them up with the hand that holds the mug (`t.specs`, `HER.push`). Struck lightly they hang crooked, struck hard they fly off and she puts them back on (`LOOSE`, `on: 'specs'` in `struck.js`).
+  - Teal specks on sleeves and curlers painted over; cloth across the inside of the skirt, for when she lands on her backside.
 - **Hand-over:** when she points at the plow, `TW.plowJob()` is called once (also when the scene is skipped). Until it exists only the plow's lamp starts turning.
 - Dull: only HER voice goes through the low-pass, the rest of the street gets quieter; it sinks within two seconds and is back at once.
 - What crosses behind her has no sound and nobody looks at it.
