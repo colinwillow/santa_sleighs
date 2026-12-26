@@ -5,8 +5,9 @@
 //          forward          crouch, faster
 //          back             across the slope, brakes, a wall of snow (he never stops)
 //   right  up, short        jump                   up, held     crouch, the longer the higher, let go = jump      (a tap jumps too)
-//          left / right     on the snow: a blow to that side      in the air: he spins that way for as long as it is held, a short push = once round
-//          down, held       on the snow: his hand in the snow, tight curve      in the air: backflip (up = front flip)
+//   IN THE AIR   left thumb held: he turns that way, front flip, back flip, spin      right thumb, a flick: up / down a whole flip, to a side a barrel roll; more flicks = more turns, faster
+//          left / right     on the snow: a blow to that side
+//          down, held       on the snow: his hand in the snow, tight curve
 //   keys   WASD, Space = jump, F held = big jump, V = hand in the snow, J / L = blow or spin
 export const RIDE = {
   // how fast: pull = how hard the slope pulls, drag = what holds him back (bigger = slower), least = he is pushed on below this
@@ -25,10 +26,11 @@ export const RIDE = {
   hold: 15,
   // jump: least, most (metres a second up), seconds until the biggest; wall = never thrown up faster than this by a bank or a ramp; fall = how hard he comes down, steer = sideways in the air
   jump: { least: 7.4, most: 13.5, wall: 10.5, full: .55, fall: 18, steer: 10, again: .12 },
-  // turns in the air: spin and flip in radians a second, near = from here on he turns on to upright by himself, help = how fast
-  air: { spin: 8.6, flip: 7.6, quick: 13, help: 5.5 },
+  // turns in the air, radians a second. spin, flip: the left thumb held. flick: one turn thrown by the right thumb, more: so much faster with every further one, top: never faster
+  // near: so many seconds before the ground the turn is brought to an end for him, last = as fast as that may go, help = how fast he is put upright. risk: a flick later than this before the ground comes down crooked. from: a flight must last this long before the left thumb turns him
+  air: { spin: 7.5, flip: 6.5, flick: 8.2, more: 1.4, top: 19, last: 17, near: .5, help: 9, from: .6, risk: .34 },
   // coming down: straight within `clean`, crooked past `bad`, falls past `fall`. gain = speed for it, turn = for every whole turn more
-  land: { clean: .42, bad: .85, fall: 1.75, gain: 2.6, turn: 3.6, long: .55, hard: 21 },
+  land: { clean: .42, bad: .75, fall: 2.6, gain: 2.6, turn: 3.6, long: .55, hard: 21 },
   // hitting things. off = glancing blow (share of the width), keep = speed left (glancing, wobble, tumble), big = faster than this straight on = he tumbles, time = until he stands on the hood again, safe = nothing touches him that long afterwards, gap = seconds between two rams of the gnomes
   hit: { off: .78, keep: [.86, .68, .52], big: 13, time: 1.3, safe: .9, gap: .8, wobble: 1 },
   // his blow
@@ -48,8 +50,8 @@ export const BODY = {
   sack: 1,
   // feet on the hood: half the distance between them, how far to the toes side, turned out; knees = how far they look outwards
   feet: { x: .37, z: .02, out: .30 }, knees: .55,
-  // height of his hips above the hood: riding, crouched, in the air; deepest; sink = lower on an edge; back = how far they stay behind the middle, over the rear foot; bow = how far he bends forward when he just rides
-  hips: [.525, .315, .47], deepest: .27, sink: .13, back: -.10, bow: .16,
+  // height of his hips above the hood: riding, crouched, in the air; deepest; sink = lower on an edge; tuck = lower while he turns in the air; back = how far they stay behind the middle, over the rear foot; bow = how far he bends forward when he just rides
+  hips: [.525, .315, .47], deepest: .27, sink: .13, tuck: .13, back: -.10, bow: .16,
   // a heavy man on soft knees: spring, damping, how hard a bump presses him down
   spring: [120, 13], bump: 11,
   // lean = how much further than the hood he leans into a curve: on a fresh edge, and when it has bitten in; up = how far he comes up between two edges; open = hips and chest turned down the hill out of "sideways" (radians)
