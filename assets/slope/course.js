@@ -69,7 +69,7 @@ export function trees() {
   const R = rnd(41), out = [], put = (s, d, h, solid) => { const x = mid(s) + d; out.push({ x, z: -s, y: ground(x, -s) - .15, h, a: R() * 6.28, solid, kind: R() < .5 ? 0 : 1, s }); };
   for (const [s, d] of GROVE) put(s, d, 6.2 + R() * 3, true);
   for (const [s, d] of [[60, -17], [96, -12], [128, 18], [150, -19], [190, 8], [205, 14], [1262, 11], [1280, -11], [1230, -13], [940, -13], [936, 13], [960, 12], [964, -12], [1012, 11], [1024, -12]]) put(s, d, 5 + R() * 3, true);
-  for (let s = -20; s < 1690; s += 2.1) for (const q of [-1, 1]) { const g = GULLY(s), r = RIDGE(s); if (R() > (s > 1440 ? .3 : g > .3 ? .5 : .72)) continue; const from = r > .3 ? 27 : g > .5 ? 20 : wide(s) + 2.5, d = q * (from + Math.pow(R(), 1.7) * 34); if (free(s, d) < 2.5) continue; put(s, d, 5.5 + R() * 5.5, true); }
+  for (let s = -20; s < 1690; s += 2.1) for (const q of [-1, 1]) { const g = GULLY(s), r = RIDGE(s); if (R() > (s > 1440 ? .3 : g > .3 ? .5 : .72)) continue; const from = r > .3 ? 27 : g > .5 ? 20 : wide(s) + 7, d = q * (from + Math.pow(R(), 1.7) * 34); if (free(s, d) < 2.5) continue; put(s, d, 5.5 + R() * 5.5, true); }
   return out;
 }
 export const ROCKS = [[806, 0, 2.6], [818, -1, 2.2], [830, .8, 3], [845, -.6, 2.5], [858, .6, 2.8], [872, -.4, 2.4], [884, .4, 2], [118, -16, 1.6], [222, 17, 1.8], [735, -13, 1.8], [738, 13, 1.7], [1100, 19, 2], [1160, -20, 2.2]].map(([s, d, r], i) => { const x = mid(s) + d; return { x, z: -s, y: ground(x, -s), r, a: i * 1.7, s }; });

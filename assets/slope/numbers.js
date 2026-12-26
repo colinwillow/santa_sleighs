@@ -12,7 +12,8 @@ export const RIDE = {
   // how fast: pull = how hard the slope pulls, drag = what holds him back (bigger = slower), least = he is pushed on below this
   pull: 24, drag: .0074, crouch: .62, stand: 1, least: 8, push: 11, deep: 4, ice: .72, most: 39,
   // turning. edge = how quickly he goes from one edge to the other (spring, damping); r0 + r2 * v * v = radius of the curve; grip = how soon the hood goes where it points; scrub = speed lost in a hard curve; wide = furthest he turns away from the way down; home = how fast he comes back to it when the thumb rests
-  edge: [105, 18], r0: 3.2, r2: .034, grip: 5.2, gripIce: 2, scrub: .055, wide: 1.12, home: 1.5,
+  // lead: near the edge of the run the ground brings him back even while the thumb is held outward: from `in` metres before the edge, fully after `over` metres, wall / ridge = that much later there; back = how far he then points inward, pull = how firmly
+  edge: [105, 18], r0: 3.2, r2: .034, grip: 5.2, gripIce: 2, scrub: .055, wide: 1.12, home: 1.5, lead: { in: 10, over: 10, wall: 7, ridge: 10, back: .35, pull: 5 },
   // hand in the snow: the curve so much tighter, and the push out of it (metres a second for every second held, at most)
   hand: { r: .5, grip: 9, out: 3.2, most: 4.5 },
   // brake: how hard, never slower than this
@@ -42,4 +43,4 @@ export const BODY = {
   feet: { x: .33, z: .02, out: .28 }, lean: .62, hood: .34, bow: .5,
   // height of his hips above the hood: standing, crouched, in the air; the spring that takes the bumps
   hips: [.60, .43, .56], spring: [150, 15], give: .013, deepest: .36 };
-export const GNOME = { ahead: 34, v: 1.03, swerve: 5.5, ram: 1.25, knock: 6.5, from: [3.2, 5], lost: 7, seat: .30 };
+export const GNOME = { ahead: 34, v: 1.03, swerve: 5.5, ram: 1.25, knock: .4, from: [3.2, 5], lost: 7, seat: .30 };

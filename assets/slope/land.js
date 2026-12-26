@@ -8,9 +8,11 @@ const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
 export const MOON = new T.Vector3(.62, .50, -.34).normalize(), W = { uHd: { value: new T.Vector4(0, -999, 0, 0) }, uHv: { value: new T.Vector3(0, 0, -1) }, uV: { value: 0 } };
 const M3 = `vec3(${MOON.x.toFixed(3)},${MOON.y.toFixed(3)},${MOON.z.toFixed(3)})`;
 // the street's paint, but lit by the moon instead of the lamp; many = drawn many times
+U.uSee = { value: new T.Vector4(0, 0, 1, 0) };
+export const moon = m => { m.fragmentShader = m.fragmentShader.replace(/vec3 L=vec3\(LAMP[\s\S]*?L=normalize\(L\);/, `vec3 L=${M3};`).replace(/sh=tru>[^;]*?:1\.,/, 'sh=1.,'); return m; };
 export function paints() {
-  const M = materials(), moon = m => { m.fragmentShader = m.fragmentShader.replace(/vec3 L=vec3\(LAMP[\s\S]*?L=normalize\(L\);/, `vec3 L=${M3};`).replace(/sh=tru>[^;]*?:1\.,/, 'sh=1.,'); return m; };
-  const many = m => { const c = m.clone(); c.uniforms = U; c.vertexShader = m.vertexShader.replace('void main(){', 'void main(){ mat4 mm=modelMatrix*instanceMatrix; ').replace(/mat3\(modelMatrix\)/g, 'mat3(mm)').replace(/modelMatrix\*vec4\(position/g, 'mm*vec4(position'); /* right before the lens it tears open, so that a tree never hides him */ c.fragmentShader = c.fragmentShader.replace('void main(){', 'void main(){ if(vD<4.1&&vD<2.6+2.2*texture(uNo,gl_FragCoord.xy/uPx.z/170.).g) discard; '); return c; };
+  const M = materials();
+  const many = m => { const c = m.clone(); c.uniforms = U; c.vertexShader = m.vertexShader.replace('void main(){', 'void main(){ mat4 mm=modelMatrix*instanceMatrix; ').replace(/mat3\(modelMatrix\)/g, 'mat3(mm)').replace(/modelMatrix\*vec4\(position/g, 'mm*vec4(position'); /* right before the lens it tears open, and so does whatever stands between the lens and him (uSee: where he is on the screen, how big, how far), so that a tree never hides him */ c.fragmentShader = c.fragmentShader.replace('void main(){', 'uniform vec4 uSee; void main(){ { float t=texture(uNo,gl_FragCoord.xy/uPx.z/170.).g; if(vD<2.6+2.2*t||(vD<uSee.w&&length((gl_FragCoord.xy-uSee.xy)*vec2(1.,.8))<uSee.z*(.72+.6*t))) discard; } '); return c; };
   moon(M.solid); moon(M.cut); return { ...M, solidN: many(M.solid), hullN: many(M.hull) };
 }
 // n copies of one thing: its paint and its ink, each one draw. set(i, matrix) or hide(i)

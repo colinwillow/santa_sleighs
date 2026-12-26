@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Underpaint 2</title>
+<style>
+:root{color-scheme:dark;--bg:#17191c;--panel:#1e2125;--up:#2a2e34;--line:#363b42;--ink:#e6e9ed;--dim:#9aa2ac;--hot:#e8a33a}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.35 -apple-system,system-ui,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+#app{height:100%;display:grid;grid-template:auto minmax(0,1fr)/76px minmax(0,1fr) 288px;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{grid-column:1/-1;display:flex;gap:6px;align-items:center;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+#name{flex:1;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px}
+button{font:inherit;color:inherit;background:var(--up);border:1px solid var(--line);border-radius:7px;min-height:40px;padding:0 12px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.35}button:focus-visible,input:focus-visible{outline:2px solid var(--hot);outline-offset:1px}
+button[aria-pressed=true]{border-color:var(--hot);color:var(--hot)}
+button.go{background:var(--hot);border-color:var(--hot);color:#1b1204;font-weight:600}
+nav{display:flex;flex-direction:column;gap:5px;padding:8px 6px;background:var(--panel);border-right:1px solid var(--line);overflow-y:auto}
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;padding:4px 2px;font-size:13px;flex:none}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+#view{position:relative;overflow:hidden;touch-action:none;background:radial-gradient(ellipse at 50% 40%,#30353c,#17191c 80%)}
+#view canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#cur,#src{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
+#cur{border:1px solid #fff;box-shadow:0 0 0 1px #000a}#src{width:18px;height:18px;border:2px solid var(--hot);box-shadow:0 0 0 1px #000a,inset 0 0 0 1px #000a}
+#msg{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:var(--up);border:1px solid var(--line);border-radius:8px;padding:9px 14px;pointer-events:none;opacity:0;transition:opacity .2s;max-width:calc(100% - 24px);width:max-content}
+#msg.on{opacity:1}
+aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;overscroll-behavior:contain}
+section{padding:12px;border-bottom:1px solid var(--line);display:grid;gap:9px}
+h2{margin:0;font-size:15px;font-weight:600}
+.r{display:grid;grid-template-columns:76px minmax(0,1fr) 38px;gap:8px;align-items:center;color:var(--dim)}.r output{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--hot)}
+.b{display:flex;flex-wrap:wrap;gap:6px}.b button{flex:1 1 auto}
+.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.slots button{padding:0;min-height:74px;font-size:13px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;background-size:contain;background-position:50% 30%;background-repeat:no-repeat;overflow:hidden}
+.slots span{width:100%;text-align:center;background:#17191cd0;padding:2px 0}
+.tips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.tips button{padding:0;min-height:42px;background-color:#111;background-size:80%;background-position:center;background-repeat:no-repeat}
+input[type=color]{width:64px;height:42px;padding:2px;border:1px solid var(--line);border-radius:7px;background:var(--up)}
+.sw{display:flex;flex-wrap:wrap;gap:5px;flex:1}.sw button{width:30px;min-height:30px;padding:0;flex:none}
+p{margin:0;color:var(--dim);font-size:14px}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+@media(max-width:760px){
+ #app{grid-template:auto minmax(0,1fr) auto minmax(0,34vh)/minmax(0,1fr)}
+ header{overflow-x:auto}header button{padding:0 10px;flex:none}#name{display:none}
+ nav{flex-direction:row;border-right:0;border-top:1px solid var(--line);overflow-x:auto;padding:6px}nav button{flex:1 0 58px;min-height:50px}
+ aside{border-left:0;border-top:1px solid var(--line)}
+}
+</style>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script></head><body>
+<div id="app">
+<header>
+ <button id="open" class="go">Open</button><div id="name"></div>
+ <button id="undo" disabled>Undo</button><button id="redo" disabled>Redo</button>
+ <button id="lit" aria-pressed="false">Light</button><button id="home">Fit</button>
+ <button id="png">Save texture</button><button id="glb" class="go">Save GLB</button>
+</header>
+<nav id="tools"></nav>
+<div id="view"><canvas id="c"></canvas><div id="src" hidden></div><div id="cur" hidden></div><div id="msg" role="status"></div></div>
+<aside>
+ <section><h2>Pictures to paint through</h2>
+  <div class="slots" id="slots"></div>
+  <button id="four">Load pictures</button>
+  <div id="pic" hidden style="display:grid;gap:9px">
+   <div class="b"><button id="move" aria-pressed="false">Move picture</button><button id="fit">Auto fit</button><button id="whole">Project it all</button></div>
+   <div class="r"><label for="over">See-through</label><input type="range" id="over" min="0" max="100" value="45"><output></output></div>
+   <div class="r"><label for="psize">Size</label><input type="range" id="psize" min="20" max="300" value="100"><output></output></div>
+   <div class="r"><label for="pwide">Width</label><input type="range" id="pwide" min="50" max="150" value="100"><output></output></div>
+   <div class="r"><label for="prot">Turn</label><input type="range" id="prot" min="-180" max="180" value="0"><output></output></div>
+   <div class="b"><button id="cut" aria-pressed="true">Cut out background</button><button id="swap">Swap left and right</button><button id="front">This view is the front</button><button id="change">Change picture</button></div>
+  </div>
+ </section>
+ <section><h2>Brush</h2>
+  <div class="tips" id="tips"></div>
+  <div class="r"><label for="size">Size</label><input type="range" id="size" min="2" max="400" value="60"><output></output></div>
+  <div class="r"><label for="hard">Hardness</label><input type="range" id="hard" min="0" max="100" value="50"><output></output></div>
+  <div class="r"><label for="opac">Opacity</label><input type="range" id="opac" min="1" max="100" value="100"><output></output></div>
+  <div class="b"><button id="pS" aria-pressed="true">Pen: size</button><button id="pO" aria-pressed="false">Pen: opacity</button></div>
+  <button id="newsrc" hidden>Pick a new spot to copy</button>
+ </section>
+ <section><h2>Color</h2><div class="b"><input type="color" id="color" value="#c23b2e" aria-label="Paint color"><div class="sw" id="sw"></div></div></section>
+ <section><h2>Options</h2>
+  <div class="b"><button id="finger" aria-pressed="false">Paint with finger</button><button id="mirror" aria-pressed="false">Mirror</button><button id="through" aria-pressed="false">Paint hidden sides</button></div>
+  <div class="b"><button id="tex">Use another texture</button></div>
+  <p>Drag beside the model to turn it. Two fingers move and zoom, a two-finger tap is undo. Mouse: right button turns, wheel zooms, middle button moves.</p>
+ </section>
+</aside></div>
+<input type="file" id="fModel" multiple><input type="file" id="fPics" accept="image/*" multiple><input type="file" id="fOne" accept="image/*"><input type="file" id="fTex" accept="image/*"><input type="file" id="fTip" accept="image/*">
+<script type="module" src="paint.js"></script></body></html>
