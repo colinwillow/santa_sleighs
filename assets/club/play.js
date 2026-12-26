@@ -112,7 +112,7 @@ export function play({ aim, flakes }) {
       seats(A, stools, [...war.throws,
         // seated: the bar in front of him is the order, the glass is a swig
         { get at() { return m.want === null ? [0, -9, 0] : [...lane(m.want)]; }, reach: 1.6, lead: .9, icon: 'milk', only: S => S.settled && !(tumble > -.9) && !C.star?.film.on, edge: B => m.ph === 'there' ? B.parts.milk : B.parts.cow2, go() { if (m.ph === 'home') order(); else swig(); } },
-        { at: [PIANO.x + .25, y + .9, PIANO.z], reach: 1.5, only: S => !S.on, icon: 'hand', edge: B => B.parts.piano, go() { roll.on = !roll.on; A.say('ms_clack_1', .8, .8); A.say('st_creak', .5, 1.2); if (roll.on && !show.on) show.cue = show.seen ? 9 : 5; else show.cue = -1; } },
+        { at: [PIANO.x + .25, y + .9, PIANO.z], reach: 1.5, only: S => !S.on, icon: 'hand', edge: B => B.parts.piano, go() { roll.on = !roll.on; A.say('ms_clack_1', .8, .8); A.say('st_creak', .5, 1.2); if (roll.on && !show.on) show.cue = show.seen ? 6 : 4; else show.cue = -1; } },
         { at: [DOOR.x, y + 1.1, HZ + .11], reach: 1.9, any: true, only: S => !S.on, icon: 'door', edge: B => B.parts.door, go(B) { if (!B.burst) { B.act('open'); B.say('hm_creak', .7); } } }]);
       const wp = (x, z) => { const v = A.root.localToWorld(V(x, y, z)); return v; }, ry = () => A.root.rotation.y;
       use({ of: A, icon: 'hand', r: 1.15, up: 1.2, at: () => { const q = rod(w); return wp(q.x, q.z); }, edge: () => A.parts.spot, when: H => { me = H.P; return !show.on && !sitter(H).busy; }, run: swing });
