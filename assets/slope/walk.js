@@ -1,0 +1,38 @@
+// Off the board: when the hood has stopped he hops down and is the Santa of the street again (his moves, clips and thumbs: pieces/corner/santa/moves.js). The hood stays lying where it is; stepping onto it = the next ride.
+// Left thumb walks, right thumb turns the view, tap = jump. on = he is on foot
+import * as T from 'three';
+import { mover } from '../../pieces/corner/santa/moves.js';
+import { dangle } from '../../pieces/corner/santa/dangle.js';
+import { straight } from '../weapons/hold.js';
+import { U, COMMON } from '../../pieces/corner/look.js';
+import { ground, LAST } from './course.js';
+import { HALF, TOP } from './hood.js';
+import { WALK as K } from './numbers.js';
+const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), damp = (a, b, k, dt) => b + (a - b) * Math.exp(-k * dt), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), LOOSE = [.62, .8, .5];
+export function walks(S, B, I, R, HD, PW, snd, belt) {
+  const S2 = { ground, solids: [] }, M = mover(B, S2), P = M.P, legs = dangle(B, P), bones = Object.values(B.bones), hips = B.bones.mixamorig_Hips, was = bones.map(b => b.quaternion.clone()), q = new T.Quaternion(), rq = new T.Quaternion(), rp = V(), hp = V(), a = V(), b = V(), eye = V(), look = V(), ax = V(1, 0, 0), inv = new T.Matrix4();
+  const fingers = []; for (const s of ['Left', 'Right']) for (const f of ['Index', 'Middle', 'Ring', 'Pinky']) for (let i = 1; i < 4; i++) { const o = B.bones['mixamorig_' + s + 'Hand' + f + i]; if (o) fingers.push([o, new T.Quaternion().setFromAxisAngle(ax, -LOOSE[i - 1])]); }
+  // boot prints
+  const N = 90, g = new T.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), prints = new T.InstancedMesh(g, new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: U, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, vertexShader: 'out vec2 q; out vec3 p; out float vD; void main(){ q=position.xz; vec4 w=modelMatrix*instanceMatrix*vec4(position,1.); p=w.xyz; vec4 v=viewMatrix*w; v.xyz*=1.-.05/max(length(v.xyz),.3); vD=-v.z; gl_Position=projectionMatrix*v; }',
+    fragmentShader: COMMON + 'in vec2 q; in vec3 p; in float vD; out vec4 o; void main(){ vec2 a=vec2(q.x/.80,(q.y-.34)/.60), b=vec2(q.x/.66,(q.y+.62)/.33); float n=texture(uNo,p.xz*.9).g, d=min(length(a)-1.,length(b)-1.)*.6+(n-.5)*.3; if(d>0.) discard; vec3 c=vec3(.34,.505,.455)*mix(.66,.9,st(.45,n+q.y*.12)); c=mix(c,vec3(.12,.15,.10),clamp(d/fwidth(d)+1.4,0.,1.)*st(.1,q.y+n)); o=vec4(paper(fog(c,vD,0.)),1.); }' }), N); prints.instanceMatrix.array.fill(0); prints.frustumCulled = false; prints.userData.noShadow = 1; prints.visible = false; S.scene.add(prints);
+  let ip = 0; const m = new T.Matrix4(), n = V(), Y = V(0, 1, 0), s1 = V(); function print(x, z, yaw) { const y = ground(x, z); n.set(ground(x - .2, z) - ground(x + .2, z), .4, ground(x, z - .2) - ground(x, z + .2)).normalize(); q.setFromUnitVectors(Y, n).multiply(rq.setFromAxisAngle(Y, yaw)); m.compose(a.set(x, y + .012, z), q, s1.set(.12, 1, .22)); prints.setMatrixAt(ip, m); ip = (ip + 1) % N; prints.instanceMatrix.needsUpdate = true; prints.visible = true; }
+  // the hood lies there: a thing one steps onto. Trees and rocks nearby are in the way
+  const lies = p => { b.copy(p).applyMatrix4(inv); return Math.abs(b.x) < HALF.w + .12 && Math.abs(b.z) < HALF.l + .1 && Math.abs(b.y) < .5; };
+  function round() { S2.solids.length = 0; const k = Math.floor(-P.pos.z / 20); for (const i of [k - 1, k, k + 1]) for (const o of R.box.get(i) || []) if (Math.hypot(o.x - P.pos.x, o.z - P.pos.z) < 6) S2.solids.push({ x: o.x, z: o.z, r: o.r, y0: ground(o.x, o.z) - 1, y1: o.y1 }); const e = HD.root.matrixWorld.elements; S2.solids.push({ x: e[12], z: e[14], yaw: Math.atan2(e[8], e[10]), hx: HALF.w - .1, hz: HALF.l - .1, y0: e[13] - .3, y1: e[13] + TOP, n: 'hood' }); }
+  const F = { on: false, P, M, t: 0, yaw: 0, away: false, k: 0,
+    // he hops: from how he stands on the hood, over its long edge, into the snow
+    off(O, view, fov) { F.on = true; F.t = F.k = 0; F.away = false; F.yaw = view; F.fov = fov; bones.forEach((o, i) => was[i].copy(o.quaternion)); hp.copy(hips.position); rp.copy(B.root.position); rq.copy(B.root.quaternion); F.from = { p: rp.clone(), q: rq.clone(), h: hp.clone() }; inv.copy(HD.root.matrixWorld).invert(); a.set(0, 0, 1).applyQuaternion(rq); const yaw = Math.atan2(a.x, a.z); P.pos.copy(rp); P.y = rp.y; P.yv = 0; P.yaw = yaw; P.vel.set(Math.sin(yaw) * K.hop[0], K.hop[1], Math.cos(yaw) * K.hop[0]); Object.assign(P, { grounded: false, air: .1, jumps: 1, jumpT: 0, jumpBuf: 0, flip: null, slideT: 0, rollT: 0, frollT: 0, landT: 9, evade: null, face: yaw }); eye.set(0, 0, 0); F.near = 0; I.jump = false; I.roll = null; I.slide = false; snd.go('jump', .5); },
+    // back on the hood: his body belongs to the ride again
+    leave() { F.on = false; B.model.position.set(0, 0, 0); B.model.rotation.set(0, 0, 0); },
+    step(dt) { F.t += dt; I.chain = false; I.read(dt); F.yaw -= I.yaw; I.yaw = 0; I.flick = null; round(); if (P.grounded && F.t > .3) P.face = null; if (F.t < .4) { I.x = I.y = 0; I.jump = false; } const air = !P.grounded, v0 = P.vel.y; M.ask(I, -F.yaw); const k = Math.max(1, Math.ceil(dt * 90 - .01)); for (let i = 0; i < k; i++) M.move(dt / k);
+      if (P.pos.z < -(LAST - K.edge)) P.pos.z = -(LAST - K.edge); if (P.pos.z > 0) P.pos.z = 0; M.pose(dt); legs(dt, false); for (const [o, c] of fingers) o.quaternion.slerp(c, .8); for (const s of ['Left', 'Right']) straight(B, s, .26);
+      // the first moment is still the stance of the ride
+      if (F.t < K.blend) { const w = 1 - F.t / K.blend, u = w * w * (3 - 2 * w); bones.forEach((o, i) => o.quaternion.slerp(was[i], u)); hips.position.lerp(F.from.h, u); B.root.quaternion.slerp(F.from.q, u); } B.root.updateMatrixWorld(true); belt(dt, R);
+      if (air && P.grounded) { const h = Math.min(1, Math.abs(v0) / 14); snd.go('snow', .35 + .5 * h, 1); snd.go('down', .3 + .4 * h, 1.1); PW.burst(a.copy(P.pos), b.set(P.vel.x * .3, .5, P.vel.z * .3), 8 + Math.round(10 * h), .07); PW.cloud(a, b, 3, .12, .6); }
+      // boots: prints, a little snow, the sound of it
+      const sp = Math.hypot(P.vel.x, P.vel.z), d = M.step.down(P.phase, M.W); if (P.grounded) d.forEach((on, i) => { if (!on || F['f' + i]) return; const f = M.step.foot(i); a.copy(f); if (sp > .5 || F.t < 1.5) print(a.x - Math.sin(P.yaw) * .08, a.z - Math.cos(P.yaw) * .08, P.yaw); if (sp > .5) { snd.go('step', .22 + .05 * sp, 1); if (sp > 2.5) PW.burst(a.setY(ground(a.x, a.z) + .05), b.set(-P.vel.x * .15, .2, -P.vel.z * .15), 3, .035); } }); F.f0 = d[0]; F.f1 = d[1];
+      a.set(HD.root.matrixWorld.elements[12], 0, HD.root.matrixWorld.elements[14]); if (Math.hypot(a.x - P.pos.x, a.z - P.pos.z) > K.gone) F.away = true; F.k = Math.min(1, F.k + dt / K.glide); return F.away && P.grounded && lies(P.pos); },
+    // behind him, from where the ride's lens was
+    lens(dt, cam) { const tall = innerWidth < innerHeight, u = F.k * F.k * (3 - 2 * F.k), fx = Math.sin(F.yaw), fz = -Math.cos(F.yaw), C = K.cam; if (F.t <= dt * 1.5) { eye.copy(cam.position); q.copy(cam.quaternion); F.e0 = eye.clone(); F.q0 = q.clone(); F.y = P.pos.y; } F.y = damp(F.y, P.pos.y, 9, dt); cam.position.set(P.pos.x - fx * C.back, F.y + C.look + C.up, P.pos.z - fz * C.back); const g0 = ground(cam.position.x, cam.position.z) + .5; if (cam.position.y < g0) cam.position.y = g0; look.set(P.pos.x + fx * 3, F.y + C.look + (g0 - F.y > 2 ? .3 : 0), P.pos.z + fz * 3); cam.up.set(0, 1, 0); if (u < 1) { cam.position.lerp(F.e0, 1 - u); } cam.lookAt(look); if (u < 1) cam.quaternion.slerp(F.q0, (1 - u) ** 2); cam.fov = damp(cam.fov, tall ? C.tall : C.wide, 3, dt); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); } };
+  return F;
+}
