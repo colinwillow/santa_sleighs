@@ -7,6 +7,7 @@ import { U, COMMON, LAMP } from '../look.js';
 import { body } from '../santa/body.js';
 import { letter as crackle } from '../santa/sound.js';
 import { act } from '../santa/act/act.js';
+import { view } from './view.js';
 // his round (x, z), and how fast his feet carry him (metres a second, measured by clips.py: at this speed they do not slide)
 const WAY = [[1.35, -6.2], [1.15, -13.6]], PACE = .716, NEAR = 1.9, TURN = 2.2, FADE = .45;
 // give: he reaches out, waits with the letter, and takes it back. letter = from when to when it is in his hand
@@ -37,13 +38,15 @@ export async function mailman(S, H, only) {
   // the letter changes hands: button -> Santa steps to the spot -> takes it, reads the front, turns it, pockets it. A push of the stick stops it as long as it is not his yet
   const P = H.P, L0 = letter.position.clone(), LQ = new T.Quaternion(), G0 = new T.Vector3(...(H.B.W.letter || TAKE.grip)), tv = new T.Vector3(), take = await taking, paper = crackle(H.B, take), ask = H.M.ask, sHand = H.B.bones.mixamorig_RightHand; let tk = null, nod = 9, leave = 0, got = false;
   const spot = () => { const c = Math.cos(yaw), s = Math.sin(yaw), [x, z] = TAKE.spot; return tv.set(p.x + c * x + s * z, 0, p.z - s * x + c * z); }, held_out = () => now === 'give' && !tk && !got && letter.visible && A.give.time >= GIVE.letter[0] + .3 && Math.hypot(P.pos.x - p.x, P.pos.z - p.z) < TAKE.reach && P.grounded;
-  const back = () => { hand.add(letter); letter.position.copy(L0); letter.quaternion.copy(LQ); letter.visible = false; }, start = () => { if (!held_out()) return false; tk = { s: 'step', t: 0 }; return true; };
+  const back = () => { hand.add(letter); letter.position.copy(L0); letter.quaternion.copy(LQ); letter.visible = false; }, start = () => { if (!held_out()) return false; tk = { s: 'step', t: 0 }; eyes.go(p, spot()); return true; };
+  // the camera watches from the side meanwhile
+  const eyes = view(S, H);
   // what he carries in his right hand is away while he takes the letter, otherwise his fingers stay bent round it
   const hand0 = H.hand; H.hand = () => !!tk && tk.s !== 'step' || !!hand0?.();
   // the hand button (assets/use.js)
   use({ at: () => tv.set(p.x, P.pos.y, p.z), r: 1.9, back: true, icon: 'read', edge: () => letter, when: held_out, go: start });
   H.M.ask = (I, y) => { if (!tk || tk.s === 'his') return ask(I, y); if (Math.hypot(I.x, I.y) > .35 || I.jump || I.roll || I.slide) { take.stop(); tk = null; return ask(I, y); } const w = { x: 0, y: 0, jump: false, roll: null, slide: false }; if (tk.s === 'step') { const q = spot(), dx = q.x - P.pos.x, dz = q.z - P.pos.z, d = Math.hypot(dx, dz), v = Math.min(TAKE.walk, Math.max(.12, d * 1.1)); if (d > .05) { w.x = dx / d * v; w.y = dz / d * v; } } ask(w, 0); };
-  function hand_over(dt) { const hit = take.run(dt); paper(); H.B.led = take.on; if (!tk) return; tk.t += dt; if (tk.s === 'step') { const q = spot(), d = Math.hypot(q.x - P.pos.x, q.z - P.pos.z); held = 0; if (d < .07 || (tk.t > 1.6 && d < .2)) { tk = { s: 'reach', t: 0 }; take.go(); } else if (tk.t > 3) tk = null; }
+  function hand_over(dt) { const hit = take.run(dt); paper(); H.B.led = take.on; if (!tk) { eyes.stop(); return; } tk.t += dt; if (tk.s === 'step') { const q = spot(), d = Math.hypot(q.x - P.pos.x, q.z - P.pos.z); held = 0; if (d < .07 || (tk.t > 1.6 && d < .2)) { tk = { s: 'reach', t: 0 }; take.go(); } else if (tk.t > 3) tk = null; }
     else if (tk.s === 'reach') { held = Math.min(held, GIVE.wait - .1); P.yaw += wrap(yaw + Math.PI - P.yaw) * (1 - Math.exp(-9 * dt)); if (hit) { tk = { s: 'his', t: 0 }; got = true; sHand.attach(letter); letter.visible = true; tk.p = letter.position.clone(); tk.q = letter.quaternion.clone(); held = GIVE.wait; nod = -TAKE.nod[0]; leave = TAKE.leave; } }
     else { const e = Math.min(1, tk.t / TAKE.ease), u = e * e * (3 - 2 * e); letter.position.lerpVectors(tk.p, G0, u); letter.quaternion.slerpQuaternions(tk.q, LQ, u); if (P.over && P.over !== 'land') take.stop(); if (!take.on || take.t > TAKE.gone) { back(); tk = null; } } }
   // the bag swings on its strap; when he sits it lies at his side
@@ -67,7 +70,7 @@ export async function mailman(S, H, only) {
   const HM = { who: 'mailman', B, A, w, mix, solid, pos: p, get now() { return now; }, get t() { return A[now].time; }, get done() { return false; }, get yaw() { return yaw; }, set yaw(v) { yaw = v; }, go: n => { if (n === now) return; now = n; if (w[n] < .02) A[n].time = 0; held = 0; }, walk: () => true, face(to, dt, rate = 2.4) { const t = wrap(to - yaw), m = rate * dt; yaw += Math.max(-m, Math.min(m, t * (1 - Math.exp(-7 * dt)))); return Math.abs(t); },
     step(dt) { let s = 0; for (const n in w) { w[n] = Math.max(0, Math.min(1, w[n] + (n === now ? dt : -dt) / (n[1] === '_' || now[1] === '_' ? .08 : FADE))); s += w[n]; } for (const n in A) { const a = A[n]; if (w[n] > 0) a.time = n[1] === '_' ? Math.min(len(n) - 1e-3, a.time + dt) : (a.time + dt) % len(n); a.setEffectiveWeight(w[n] * w[n] * (3 - 2 * w[n])); } if (s > 0) mix.update(0); B.root.rotation.y = yaw; B.root.updateMatrixWorld(true); } };
   HM.deaf = () => !!tk || !!only; struck(S, HM, { loops: ['idle', 'walk'], bind: bind0 }); (globalThis.FOLK ||= []).push(HM);
-  const M = { B, get now() { return now; }, go(n) { go(n); }, solid, set(x, z, y) { p.x = x; p.z = z; yaw = y; live = false; },
+  const M = { B, eyes, letter, get tk() { return tk; }, get now() { return now; }, go(n) { go(n); }, start, solid, set(x, z, y) { p.x = x; p.z = z; yaw = y; live = false; },
     step(dt) { const hurt = !!HM.hit; if (hurt) { letter.visible = false; hand_over(dt); HM.step(dt); swing(dt); solid.x = p.x; solid.z = p.z; uni.uG.value = p.y + .015; calm = Math.max(calm, 1.5); return; } hand_over(dt); if (nod < TAKE.nod[1]) nod += dt; if (!only) mind(dt); let s = 0; for (const n in w) { w[n] = Math.max(0, Math.min(1, w[n] + (n === now ? dt : -dt) / FADE)); s += w[n]; }
       for (const n in A) { const a = A[n]; if (w[n] > 0) { if (n === 'give' && n === now && a.time >= GIVE.reach && held < GIVE.wait) held += dt; else a.time = (a.time + dt) % len(n); if (only === 'give' && a.time < .1) held = 0; } a.setEffectiveWeight(w[n] * w[n] * (3 - 2 * w[n])); } if (s <= 0) return;
       mix.update(0); if (nod > 0 && nod < TAKE.nod[1]) { const k = nod / TAKE.nod[1]; B.bones.mixamorig_Head.rotateX(.30 * Math.sin(k * Math.PI * 4) ** 2 * (1 - .4 * k)); } const sit = now === 'sit', g = sit ? SEAT.y : S.ground(p.x, p.z); hy = Math.abs(hy - g) > .8 ? g : damp(hy, g, 12, dt); p.y = hy; B.root.rotation.y = yaw; B.root.updateMatrixWorld(true); swing(dt); if (tk?.s !== 'his') letter.visible = !got && w.give > .6 && A.give.time > GIVE.letter[0] && A.give.time < GIVE.letter[1]; solid.x = p.x; solid.z = p.z; solid.y0 = p.y; solid.y1 = p.y + (sit ? 1.4 : 1.85);
