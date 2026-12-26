@@ -16,6 +16,8 @@
 | two of them | a string of its own with both, wider and faster | double spin |
 | gun + cane / bell, either way round | the cane / bell strikes | the gun shoots |
 | two guns | blow with a gun | both shoot |
+| a snowball in each | fists | right, left, right ... |
+| snowball + cane / bell | the cane / bell strikes | the ball hand throws, half as fast |
 
 ## Throwing with full hands
 The left hand throws. What it holds is tucked away in one quick move when the button is pulled, and is back out right after the throw. The right hand keeps its thing.
