@@ -68,4 +68,14 @@ What the picture does well, in words:
 - The car stands .12 m higher on the snow (`lift` in `CARS.coupe`); fire light and headlights on the snow: `LIGHT` in `drive/coupefire.js`; smoke: `SMOKE` in `couperun.js`.
 - **Flying is ready but NOTHING STARTS IT: Colin decides whether this car flies.** `drive/coupefly.js` (`FLY`, `CAM`). To try it with him at the wheel, in the console: `DRIVE.big.take()`, down again `DRIVE.big.land()`.
 - Measured upright at 390 x 844 from the game's camera: 117,000 to 123,000 triangles, 110 draws, whole picture.
-- Next, when asked: the car cover and the driveway.
+- **Smoke (coupe_3):** the balls of the shared smoke with a paint of their own (`FRAG` in `drive/coupefire.js`): no line, the rim crumbles, old ones go to pieces, the side towards the flames is warm.
+- **Upright driving view, all cars:** `VIEW.sky` in `drive/index.js` = how high the horizon lies (.34: a third from the top). Sideways unchanged.
+
+## The cover in his drive (Dec 26)
+`street.html?town=2` (`&at=street&karen=0`: right there; `&cover=0`: without the cover). Sheet `images/feedback/push/big/coupe_3.jpg`.
+- It stands beside the gate, nose to the road (`CLASSIC` in `pieces/town/plan.js`). Hand button at the nose: he takes the hem, walks backwards, the snow slides, the canvas lies in the drive. At the door: he gets in. Parked within 3.6 m of its place, hand button at the nose: the canvas goes back on, however crooked the car stands.
+- Cloth: `assets/cars/carcover.js` (one grid laid along the car's outline, no simulation). Times and who does what: `PULL` in `pieces/town/classic.js`. The car itself is only made when he comes within 9 m.
+- Two cars there: whichever he sits in is `window.DRIVE`; the plow keeps its own place, and only the plow drives into the painted tunnel.
+- Moved in `yards.js` to make room: the flat inflatable, the broken sled, the broken fence with its post.
+- Measured in the drive, eight ways round: upright 49,000 to 99,000 triangles covered, up to 107,000 uncovered; sideways up to 111,000 and 118,000; at most 135 draws.
+- Nothing else reacts to it yet (Roger leaning on it, wiping off the snow, the polishing).
