@@ -6,6 +6,8 @@
 //   const L = lens(H, cam, () => foes that are awake, { in(), on(): a fight in here, box: () => the room for CAM.small, she: () => the waitress }); L.step(dt) every frame, L.end(); L.big: do not draw her now
 import * as T from 'three';
 import { CAM } from '../../pieces/corner/santa/camera.js';
+// she is left out of the picture only when the camera is this near to her (m): her head coming up over the counter is what one is to see
+const LENS = 1.25;
 export const BACK = { half: .5, edge: .92, most: 2, out: 4.5, home: 1.3, near: 3.6, swing: 3.4, fastest: 2.5, hands: 1.8 }, TALL = { near: 8, over: .40, big: .10, from: .30, to: .08, dist: 5.8, down: .27, least: .7, /* nobody about: nearer and flatter, in so many times per second */ calm: 4.0, flat: .10, ease: 1.6 };
 export function lens(H, cam, foes, o) {
   const { C, P } = H, was = C.place, f = new T.Vector3(), r = new T.Vector3(), u = new T.Vector3(), v = new T.Vector3(), flat = new T.Vector3(); let back = 0, want = 0, side = 1, hand = 0, fed = 0, one = null, going = false, small = null, big = false; const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), tall = () => innerHeight > innerWidth;
@@ -22,7 +24,7 @@ export function lens(H, cam, foes, o) {
       want = Math.min(BACK.most, Math.max(tall() && foes().length ? TALL.least : 0, want)); }
     back += (want - back) * (1 - Math.exp(-(want > back ? BACK.out : BACK.home) * dt)); if (back >= .004) { cam.getWorldDirection(flat).setY(0).normalize(); cam.position.addScaledVector(flat, -back); }
     // she crouches behind the counter: right before the lens she is not drawn
-    const W = o.she?.(); big = !!(W && W.stage === 'down' && o.on() && v.copy(W.pos).setY(P.pos.y + .5).sub(cam.position).length() < 1 / (2 * H1 * .17)); };
+    const W = o.she?.(); big = !!(W && W.stage === 'down' && o.on() && v.copy(W.pos).setY(P.pos.y + .5).sub(cam.position).length() < LENS); };
   const free = () => { if (small && CAM.small === small) CAM.small = null; small = null; };
   return { get big() { return big; }, get back() { return back; }, get want() { return want; }, step(dt) { const I = H.I, y = I.yaw || 0; if (Math.abs(y) > 1e-4 && Math.abs(y - fed) > 1e-4) hand = BACK.hands; else hand -= dt; fed = 0;
     if (tall() && o.in()) { if (!small && !CAM.small) CAM.small = small = { dist: TALL.calm, wide: 1, down: TALL.flat, plain: true, box: { ...o.box(), through: true } }; if (small) { const k = 1 - Math.exp(-TALL.ease * dt), f = o.on(); { const b = small.box, c = Math.cos(b.yaw), n = Math.sin(b.yaw), dx = P.pos.x - b.x, dz = P.pos.z - b.z, out = Math.max(Math.abs(c * dx - n * dz) - b.hx, Math.abs(n * dx + c * dz) - b.hz), u = Math.min(1, Math.max(0, (out + 1) / 1)); b.free = 3 * u * u * (3 - 2 * u); } small.dist += ((f ? TALL.dist : TALL.calm) - small.dist) * k; small.down += ((f ? TALL.down : TALL.flat) - small.down) * k; } } else free(); if (!o.on()) return;

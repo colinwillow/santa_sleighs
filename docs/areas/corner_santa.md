@@ -264,3 +264,11 @@ All numbers in tables at the top: `BLOWS`, `STRING`, `MEL`, `STOP`, `CHARGE`, `R
 - Giant punch: `BLOWS.giant` (`charged`: from an empty to a full charge; `giants`: big monsters slide that much faster), `ARC.giant`, clip `k_giant`. Barge and hat: `SIDE.barge`, `SIDE.hat` in sideways.js, clips `v_barge`, `v_hat`; the hat's numbers in hatthrow.js.
 - A sleeping snowman only wakes from the first blow, however hard: that is the monster, not the punch. Measure slides on one that is awake.
 - Sheet: `images/feedback/push/corner/charge_stances.jpg`.
+
+## The people of the town can be hit (Dec 26, Colin: "you should be able to hit NPCs")
+Comedy, nobody is hurt. All of it is in `pieces/corner/people/struck.js` (the head of the file explains the hooks, `HIT` has the numbers); `person.js` calls it for everybody, the mailman calls it himself, so a new model needs nothing but its row in `WHO`.
+- Light: he staggers the way the blow goes, his glasses sit askew (or a curler, the mail comes off), he puts it right crossly. Hard (power 2.6 and up, the end of a string, blasts, a big ball, or three light ones in a row): onto his backside, glasses back on, up after 2.75 s, brushes himself off, fist, back to his place, goes on with what he was doing.
+- Met by: fists, kicks, slides, slams, everything held, shots, thrown things, snowballs, blasts, the bag, the hat, a thrown Roger. They are never in `S.foes`: `globalThis.HITTABLE(S)` is their own list. Guns never aim at them; fists and snowballs only a little, and not at all with an enemy within 9 m.
+- Not met: Karen while she talks or works, the carhop while she hangs the tray, Mabel (she ducks), children and animals (`CHILD`, they hop aside), Roger (he has his own way), Walter in his house (his own fight there). In the club they sit: only the upper body takes it.
+- What comes off: `LOOSE` in struck.js. `part` = a box round loose bits of the model itself, `prop` = something small of ours.
+- Voices: `audio/fo_<who>_light_1.mp3`, `_hard_1`, `_cross_1` (up to 3 each; who = oldman, neighbour, waitress, karen, mailman), names into `SAYS`. Missing = silent.

@@ -36,6 +36,8 @@
  ["bench_red","Bench, short and red",2384,3],
  ["shelter","Bus shelter",4342,4],
  ["shelter_broken","Bus shelter, dark and broken",4336,4],
+ ["bus_stop","Bus stop, small and rusty",2362,4],
+ ["bus_stop_dark","Bus stop, dark",2362,4],
  ["drum","Cable drum",3553,3],
  ["drum_table","Cable drum as a table",1138,3],
  ["manhole","Manhole",1082,3],

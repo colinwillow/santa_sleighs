@@ -2,6 +2,7 @@
 import { dumpster, bin } from './trash.js';
 import { booth } from './phone.js';
 import { bench, shelter, drum, manhole } from './seats.js';
+import { busstop } from './busstop.js';
 import { lamp, pole, sign } from './poles.js';
 import { hydrant, mailbox, newsbox, meter } from './post.js';
 import { pump, horse, bike, trees, ticket } from './more.js';
@@ -26,6 +27,7 @@ export default {
     sign, like(sign, 'sign_chance', 'Street sign, Last Chance', { plates: ['s2', 's3'], lean: -.08 }), like(sign, 'sign_sleigh', 'No sleighs', { plates: ['nosleigh'], lean: -.05 }), like(sign, 'sign_slow', 'Slow: slippery old man', { plates: ['slow'], lean: .09 }), like(sign, 'sign_tow', 'No parking', { plates: ['tow'], h: 2.2, lean: .04 }), like(sign, 'sign_bus', 'Bus stop sign', { plates: ['bus'], lean: -.03 }),
     bench, like(bench, 'bench_broken', 'Bench, broken', { broken: 1 }), like(bench, 'bench_red', 'Bench, short and red', { w: 1.3, c: 0x9a4a38 }), like(bench, 'bench_far', 'Bench, for far away', { far: 1 }),
     shelter, like(shelter, 'shelter_broken', 'Bus shelter, dark and broken', { dead: 1, broken: 1 }), like(shelter, 'shelter_far', 'Bus shelter, for far away', { far: 1 }),
+    busstop, like(busstop, 'bus_stop_dark', 'Bus stop, dark', { dead: 1 }), like(busstop, 'bus_stop_far', 'Bus stop, for far away', { far: 1 }),
     drum, like(drum, 'drum_table', 'Cable drum as a table', { lying: 1, empty: 1 }), manhole, like(manhole, 'manhole_calm', 'Manhole, frozen', { calm: 1, frozen: 1 }), like(manhole, 'manhole_far', 'Manhole, for far away', { far: 1 }), like(drum, 'drum_far', 'Cable drum, for far away', { far: 1 }),
     pump, like(pump, 'pump_dead', 'Gas pump, dry', { dead: 1, c: 0x7fa392 }), like(pump, 'pump_far', 'Gas pump, for far away', { far: 1 }),
     horse, like(horse, 'horse_brown', 'Coin horse, brown', { c: 0xa87850 }), like(horse, 'horse_far', 'Coin horse, for far away', { far: 1 }),

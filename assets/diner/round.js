@@ -5,6 +5,8 @@ import * as T from 'three';
 import { say } from '../sound.js';
 import { sitter } from './sit.js';
 import { dark } from './dark.js';
+// the light after the fight: seconds from lamp to lamp, and how long the last one flickers
+const BACK = { each: .55, flick: 1.5 };
 export const FIGHT = typeof window !== 'undefined' && !!window.STAGED;
 // seen against the snow: shoulders with fringes, a wide jaw, a tall hat that the frame cuts off
 export function caller(P, o) {
@@ -20,25 +22,30 @@ export function caller(P, o) {
 }
 export function round(o) {
   const cold = dark(o.cold);
-  let t = -1, A = null, H = null, sat = false, dim = 1, base = null, glow = null, was = 1, there = 0, shake = 0, next = 0, wait = 0, done = false; const R = { then: null, hide: false, k: undefined, get t() { return t; } };
+  let t = -1, A = null, H = null, sat = false, dim = 1, base = null, glow = null, was = 1, there = 0, shake = 0, next = 0, wait = 0, done = false; const R = { back: -1, then: null, hide: false, k: undefined, get t() { return t; } };
   // [when, for how long, how dark] the lamps are weak
   const DARK = [[5.2, .09, .25], [5.42, .05, .5], [7.6, .08, .2], [7.8, .22, .08], [8.2, .06, .4], [10.3, .07, .2], [10.5, 1.75, 0], [16.6, .1, .3], [16.85, 1.1, 0]];
   const STEPS = [[5.2, 'dn_zap', .5, 1], [6.3, 'juke'], [7.6, 'dn_zap', .7, .9], [8.6, 'juke'], [9.2, 'st_wood', .35, .5], [9.9, 'st_wood', .5, .5], [10.5, 'pl_relay', 1, .8], [10.7, 'juke'], [11.0, 'st_wood', .8, .48], [12.25, 'pl_relay', .8, 1.1], [13.6, 'shake'], [14.5, 'shake'], [16.85, 'pl_relay', 1, .8], [17.95, 'pl_relay', .8, 1.1], [18.8, 'open']];
+  // the clock stands still at these moments until what is said has been said (scene.js), at most so many seconds: [when, what for, how long]
+  const CUES = [[5.9, 'tap'], [7.9, 'hat'], [10.6, 'dark'], [11.3, 'eyes']], GATES = [[7.85, 9], [10.2, 14, 'home'], [11.1, 9], [12.2, 7]]; let cue = 0, gate = 0, held = 0;
+  const still = dt => { const G = GATES[gate]; if (!G || t < G[0]) return false; held += dt; if (held < G[1] && (o.talk?.()?.busy || G[2] && o.ready?.() === false)) return true; gate++; held = 0; return false; };
   R.roam = ({ A: a, P, dt, H: h }) => { if (!h || done) return; A = a; H = h; if (!sat) { if (!a.sitAt) return; sat = true; a.act('open', true); a.root.updateWorldMatrix(true, false); a.root.localToWorld(P.pos.set(-.66, o.y, .4)); P.y = P.pos.y; P.vel.set(0, 0, 0); R.seat = () => { a.root.localToWorld(P.pos.set(-.66, o.y, .4)); P.y = P.pos.y; const l = a.sitAt(h, 3, true); h.C.face(o.look + a.root.rotation.y - (innerWidth < innerHeight ? .36 : 0)); h.C.snap(P); return l; }; a.sitAt(h, 3, true).then(() => { t = 0; h.C.face(o.look + a.root.rotation.y - (innerWidth < innerHeight ? .36 : 0)); h.C.snap(P); a.act('open', false); a.act('inside', true); }); return; }
     // it goes on when he has had his first gulp, however long the waitress takes, or has got up: that he may do at any moment
-    if (t < 0) return; wait += dt; if (t < 5 || o.drunk() || wait > 26 || !sitter(h).on) t += dt;
-    // in the dark the waitress goes down behind the counter, once she can: W.duck(true) is asked in room.js
-    R.hide = t > 10.6;
-    while (next < STEPS.length && t >= STEPS[next][0]) { const [, k, v, r] = STEPS[next++]; if (k === 'juke') a.hit('juke_skip'); else if (k === 'shake') { shake = .55; say(a.parts.door, 'st_wood', 1, .7); say(a.parts.door, 'di_doorbell', .35, 1.1); } else if (k === 'open') { a.act('open', true); done = true; R.then?.(); } else say(a.parts.door, k, v, r); }
+    if (t < 0) return; wait += dt; if (t < 5 || o.drunk() || wait > 36 || !sitter(h).on) { if (!still(dt)) t += dt; } while (cue < CUES.length && t >= CUES[cue][0]) o.talk?.()?.cue(CUES[cue++][1]);
+    // when it breaks in the waitress goes down behind the counter: W.duck(true) is asked in room.js
+    R.hide = done;
+    while (next < STEPS.length && t >= STEPS[next][0]) { const [, k, v, r] = STEPS[next++]; if (k === 'juke') a.hit('juke_skip'); else if (k === 'shake') { shake = .55; say(a.parts.door, 'st_wood', 1, .7); say(a.parts.door, 'di_doorbell', .35, 1.1); } else if (k === 'open') { a.act('open', true); done = true; R.hide = true; o.talk?.()?.cue('breaks'); R.then?.(); } else say(a.parts.door, k, v, r); }
     there = t > 11.15 && t < 17.2 ? 1 : 0; };
   // the lamps: their light, and the bulbs themselves (the number in aK that says how much a surface shines)
-  const lamps = k => { if (!base) { base = A.lights.map(l => l.k); glow = []; for (const n in A.parts) if (/^(hang_|ceiling$)/.test(n)) A.parts[n].traverse(m => { const a = m.geometry?.attributes.aK; if (a && !m.userData.packed) glow.push([a, a.array.slice()]); }); } A.lights.forEach((l, i) => { l.k = base[i] * k; }); if (Math.abs(k - was) > .02) { was = k; for (const [a, b] of glow) { for (let i = 1; i < b.length; i += 4) a.array[i] = b[i] * k; a.needsUpdate = true; } } };
+  const lamps = (k, each) => { if (!base) { base = A.lights.map(l => l.k); glow = []; for (const n in A.parts) if (/^(hang_|ceiling$)/.test(n)) A.parts[n].traverse(m => { const a = m.geometry?.attributes.aK; if (a && !m.userData.packed) glow.push([a, a.array.slice()]); }); } A.lights.forEach((l, i) => { l.k = base[i] * (each ? each(i, base.length) : k); }); if (each || Math.abs(k - was) > .02) { was = k; glow.forEach(([a, b], j) => { const k1 = each ? each(j, glow.length) : k; for (let i = 1; i < b.length; i += 4) a.array[i] = b[i] * k1; a.needsUpdate = true; }); } };
   // and a dark sheet over the whole picture: that is what the eyes shine through
   const night = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ uniforms: { k: { value: 0 } }, vertexShader: 'void main(){ gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: 'uniform float k; void main(){ gl_FragColor=vec4(.012,.035,.045,k); }', transparent: true, depthTest: false, depthWrite: false })); night.frustumCulled = false; night.renderOrder = 1000; night.userData.noShadow = true; night.visible = false;
   // the eyes a second time, over the sheet
   const over = new T.Group(); for (const s of [-1, 1]) for (const [r, c, n] of [[.062, 0xffe9a8, 1001], [.026, 0x1d1510, 1002]]) { const m = new T.Mesh(new T.CircleGeometry(r, 12), new T.ShaderMaterial({ uniforms: { c: { value: new T.Vector3(...[16, 8, 0].map(b => (c >> b & 255) / 255)) } }, vertexShader: 'void main(){ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform vec3 c; void main(){ gl_FragColor=vec4(c,1.); }', transparent: true, depthWrite: false })); m.position.set(s * .10, 0, r < .05 ? -.01 : -.004); m.rotation.y = Math.PI; m.renderOrder = n; m.userData.noShadow = true; over.add(m); }
   R.step = (dt, p) => { if (A && !night.parent) { A.root.add(night); A.root.add(over); } const g = p.caller, e = p.caller_eyes; if (!g) return; g.scale.setScalar(there ? 1 : .0001); const wink = there && t % 2.9 < .11 ? .08 : 1; e.scale.set(there ? 1 : .0001, there ? wink : .0001, there ? 1 : .0001); if (!A || t < 0) return;
     if (there) { const u = Math.sin(t * 1.3); g.rotation.z = .02 * u; e.position.x = o.door[0] - .02 * u; g.position.y = o.y + .012 * Math.sin(t * 2.2); }
+    // it is over: the lamps come back one after the other, and the last one cannot make up its mind
+    if (R.back >= 0) { const T1 = R.back += dt, each = (i, n) => { const u = T1 - .15 - i * (BACK.each * 4 / Math.max(4, n)); return u < 0 ? 0 : i < n - 1 ? (u < .07 ? .5 : 1) : u > BACK.flick ? 1 : Math.sin(u * 47) + Math.sin(u * 19) > .1 ? 1 : .12; }, d = Math.min(1, T1 / (BACK.each * 3.4)); for (const x of [0, 1, 2]) if (T1 >= .15 + x * BACK.each && T1 - dt < .15 + x * BACK.each) say(A.root, 'pl_relay', .7, 1 + x * .1); if (T1 > .15 + 3 * BACK.each && T1 < .15 + 3 * BACK.each + BACK.flick && Math.random() < dt * 5) say(A.root, 'dn_zap', .35, 1.2); lamps(d, each); dim = d; night.material.uniforms.k.value = (1 - d) * .8; night.visible = d < 1; cold.show(A, Math.min(1, Math.max(0, (.5 - d) / .4)), []); over.visible = false; if (T1 > .15 + 3 * BACK.each + BACK.flick + .1) { R.back = -1; dim = 1; lamps(1, () => 1); night.visible = false; } return; }
     let k = 1; for (const [a, l, v] of DARK) if (t >= a && t < a + l) k = v; if (R.k !== undefined) k = R.k; if (k !== 1 || dim !== 1) { dim = k; lamps(k); night.material.uniforms.k.value = (1 - k) * .8; night.visible = k < 1; cold.show(A, Math.min(1, Math.max(0, (.5 - k) / .4)), R.eyes || []); } over.visible = !!there; over.position.copy(e.position); over.scale.set(1, wink, 1);
     if (shake > 0) { shake = Math.max(0, shake - dt); p.door.rotation.y = shake ? .03 * Math.abs(Math.sin(shake * 38)) * Math.min(1, shake * 4) : 0; } };
   return R;

@@ -4,6 +4,7 @@
 //   when she is there: A.serves = (glass, seat) => {...} is called when he has sat down at the counter, INSTEAD of the glass coming by itself (seat = x of his stool). She then uses
 //   glass.fill(0..1)    the milk rises, the thin stream shows while it does
 //   glass.jug(m | null) the jug follows her hand (world matrix of the jug's foot), null puts it back
+//   glass.carry(m | null) the glass follows her hand (world matrix of its foot); null = it stands at HER.end.glass now, at the end of the counter
 //   glass.slide()       off it goes, to him; when he gets up it comes back empty to its place before her
 //   A.serves = null     and the glass comes by itself again
 import { CH, turned } from './geo.js';
@@ -11,6 +12,8 @@ export const HER = {
   counter: { top: 1.021, front: -.65, back: -1.35, stand: -1.55 },        // she stands with her apron 5 cm off the counter's edge
   hand: { reach: .59, shoulder: 1.24 },                                  // shoulder to the middle of her palm, measured on waitress_rig.glb
   glass: { at: [.755, -1.12], tall: .21, r: .057, grip: .09 },             // where she fills it; her LEFT hand closes round it at `grip` over the counter
+  // from here she pushes it down the whole counter: at its right end, looking along it. The glass before her left hand, on the lane along the front edge
+  end: { glass: [1.99, -1 + .29], stand: [2.42, -.795], way: [[1.3, -1.85], [2.75, -1.72], [2.66, -.98]] },
   jug: { at: [.585, -1.16], tall: .24, handle: [0, .14, -.105], lip: [0, .235, .085] },     // from the jug's foot, handle towards her: her RIGHT hand
   pot: { handle: [-3.12, 1.045, -2.28], stand: [-3.3, -1.9] },         // the coffee pot in the machine (part coffee_pot), she has her back to the room; act coffee_pour lets the coffee run
   cloth: { at: [-.66, -1.20] },                                          // wipes a circle of 12 cm round here
