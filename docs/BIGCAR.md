@@ -38,3 +38,14 @@ What the picture does well, in words:
 0. Closed: a completely normal, shabby station wagon. Nothing gives it away.
 1. HE GETS IN, about 1.5 s: hood lifts a hand's width and breathes, rear fenders turn out into two round engines, hatch splits into two upright flaps, the shelf slides out, pipes click into their clamps. It still drives as a car, faster, and hovers over snow.
 2. ROCKET BUTTON: the outrageous part as built (rocket out of the trunk, horn, wings, tub onto the roof). Only for the big moments.
+
+**Boost (Colin, Dec 26, second picture: a car that vanishes behind a bundle of jets):** "This might be a little over the top, but maybe there's a mode where you hit boost and extra boosters fold out or something, I don't know." So: only WHILE boost is held a bundle of extra boosters folds out of the open back, one after the other, clack clack clack, in under a second; let go and they fold in again in the opposite order, the last one gets stuck and he hits the roof with his fist. Each is a different household thing: boiler, milk churn, chimney pipe. Works from step 1 on, on the road too. Pictures of our own car: images/feedback/push/big/9_step0_closed, 10_step1_open, 11_boost.
+
+## THE CAR IS AN OLD CLASSIC UNDER A COVER (Colin, Dec 26, later; replaces the wagon as the car that transforms)
+**Colin:** "You go down some average neighborhood and there's an old timer, he's got a really nice old car in the driveway with one of those car covers over it. It used to be a nice car, he's taking really good care of it, you never see him drive it. He's got this old classic car, maybe it's not in perfect shape, but then it can do this."
+- **Why it is right (producer):** it is who he is. What he once was stands under a cover in his own driveway. The player walks past it from the first minute and nobody says a word about it.
+- **The rusty wagon stays** the everyday car and the plow.
+- **Until then:** the cover stirs in the wind. Go near: he straightens it, wipes snow off, walks on. Hands off for everybody: Roger leans on it once.
+- **The moment:** when it gets really bad, he goes home, stands before it, pulls the cover off. No music, no line. Then step 1, then the rest.
+- **Afterwards** he parks it and puts the cover back on. Every scratch is still there next morning, he polishes it.
+- The steps and boost above hold for this body. Our own design, no real make. Which body: Colin picks (images/feedback/push/big/13_three). Pictures 9 to 11 show the steps on the wagon. "Producer" lines wait for his word.
