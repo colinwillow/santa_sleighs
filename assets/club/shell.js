@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { padded } from './front.js';
 import { HX, HZ, FY, H, CEIL, WALL, PL, DOOR, WINF, WINR, sheet } from './plan.js';
-const W = 0xffffff, WD = { c: 0x4d3a28, t: 'wood', ink: .012 }, FR = { c: 0x6d2620, t: 'paint', ink: .012 }, WT = { pl: 'wall', w: 4.4, h: 3.6 };
+const W = 0xffffff, WD = { c: 0x4d3a28, t: 'wood', ink: .012 }, FR = { c: 0x6d2620, t: 'paint', ink: .012 }, WT = { pl: 'wall', w: 4.4, h: 3.6, c: 0xffcda6 };
 // one window from the inside: frame, cross, sill, and the poor little town behind it
 function pane(B, [cx, cz], ry, w, y0, y1, uv = [0, 0, 1, 1], n = 1) {
   B.push(cx, 0, cz, ry); const a = -w / 2, b = w / 2, g = .10;

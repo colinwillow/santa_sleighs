@@ -283,8 +283,10 @@ COLLECTING AND BUTTONS (audio/go_*, built by tools/sfx_got.py, played by assets/
 - Santa's sideways bell stroke (pieces/corner/santa/sideways.js): pu_bell_1 played slow, as credited above
 
 The elf's vacuum (pieces/corner/people/roger.js) uses recordings credited above under other names: va_on, va_run = ci_vac_on, ci_vac_loop (jpkweli, CC0); va_cough, va_rattle, va_plop = ms_cough, ms_rattle, ms_pop; va_cloth = fi_cloth; va_bell = fi_bells; va_thud = ms_box; va_bells = sl_bells_loop
-THE NORTH POLE (audio/cl_roll_loop, cl_hic_*, built by tools/sfx_club.py, played by assets/club) -- recorded, all CC0, no synthesis:
+THE NORTH POLE (audio/cl_roll_loop, cl_hic_*, cl_murmur_loop, cl_pin_*, built by tools/sfx_club.py, played by assets/club) -- recorded, all CC0, no synthesis:
 - cl_roll_loop (the pianola): "Welte Mignon Piano" by Ohrwurm, CC0: https://freesound.org/s/64563/ -- a Welte-Mignon playing its paper roll of the pianist Eugen d'Albert (1864-1932), recorded in the Deutsches Musikautomaten-Museum Bruchsal; the first 53 seconds, up to its first rest, cut from the free preview
+- cl_murmur_loop (the guests): "Crowd Murmuring" by DigestContent, CC0: https://freesound.org/s/444900/ ; ten seconds of it, made dull
+- cl_pin_1..3 (the pinball table): "slickchick_reels.wav" by relwin, CC0: https://freesound.org/s/172274/ ; an old table with bells and score reels
 - cl_hic_1..3 (Santa's hiccup): "male hiccup" by lipalearning, CC0: https://freesound.org/s/428635/ ; three of them, the rumble taken out
 - no new files: hm_gulp, hm_creak, ms_cough, ms_clink, ms_rustle, ms_boot, ms_clack, ms_block, ms_gasp, ms_rope, ms_glassfall, ms_fan_loop, ms_sock, di_slide, di_bearing, dn_squeak, fi_slosh, pl_relay, st_creak, st_tin, st_wood, st_china (all listed above)
 - Test slope (assets/slope/sound.js): sa_slide_loop (the hood on snow), sk_scrape (metal on ice), loop_wind, impact_thud_a, br_snowwet, st_snow_down (landings, snow off a tree), imp_metal_hit (the sheet), k_swoosh (jump, blow), bh_wood / br_wood (trees, crates), pu_bell_1 played higher and higher (the milk), ms_pot, ms_potcrack, ms_potbreak, ms_shard (the garden gnomes), his voice sv1: nothing new, all as credited above
