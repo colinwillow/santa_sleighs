@@ -83,6 +83,7 @@ def rot(axis, deg): a = np.radians(deg) / 2; return np.r_[np.array(axis, float) 
 PUT = qmul(rot((0, 1, 0), -YAW), rot((1, 0, 0), ROLL)); AX = np.array([[0, 1, 0], [0, 0, 1], [1, 0, 0]], float)
 put = lambda p: qrot(PUT, (np.asarray(p, float) - MID) @ AX.T * S) + TO; turn = lambda v: qrot(PUT, np.asarray(v, float) @ AX.T)
 WEB = (.180, .475, .035), .075     # the skin between thumb and first finger: a deep fold in his model, which opened like a mouth in a fist
+FOLD = (.165, .445, .045), .085
 def ease(V, P, F):
     k = np.clip(1.4 - np.linalg.norm(P - WEB[0], axis=1) / WEB[1], 0, .6)[:, None]; e = np.unique(np.sort(np.r_[F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]], 1), axis=0); e = np.r_[e, e[:, ::-1]]
     for _ in range(3): s = np.zeros_like(V); n = np.zeros(len(V)); np.add.at(s, e[:, 0], V[e[:, 1]]); np.add.at(n, e[:, 0], 1); V = V + (s / n[:, None] - V) * k
@@ -274,6 +275,10 @@ def main(src, sheet, out):
         parts = [(X, D['NORMAL'], J, w, D.get('TEXCOORD_0'), I)]
         for sd, x in (('Right', 1), ('Left', -1)):
             ix = np.array([short.index(sd + n) for n in names]); o = np.argsort(-W, 1)[:, :4]; w4 = np.take_along_axis(W, o, 1); j4 = np.where(w4 > 0, ix[o], 0); parts.append((B[s_] * [x, 1, 1], nn * [x, 1, 1], j4[s_], w4[s_], uv if body else None, f_ if x > 0 else f_[:, ::-1]))
+        # the fold between thumb and first finger turns over when the thumb goes across: there his skin is painted on both sides
+        if body:
+            fold = np.linalg.norm(P[vi][GF].mean(1) - FOLD[0], axis=1) < FOLD[1]; print('faces with two sides', fold.sum())
+            for i in (1, 2): a = parts[i]; parts[i] = (*a[:5], np.r_[a[5], a[5][fold][:, ::-1]])
         off = np.cumsum([0] + [len(a[0]) for a in parts]); tri = np.concatenate([a[5] + o for a, o in zip(parts, off)]); cat = lambda k: np.concatenate([a[k] for a in parts]); used = np.unique(tri); back = np.zeros(off[-1], int); back[used] = np.arange(len(used))
         for key, k in (('POSITION', 0), ('NORMAL', 1), ('JOINTS_0', 2), ('WEIGHTS_0', 3), ('TEXCOORD_0', 4)):
             if key in at_: g.put(at_[key], cat(k)[used].astype(float if k != 2 else np.uint8))
@@ -289,17 +294,15 @@ def relist(lists):
             if o and x == o[-2] + o[-1]: o[-1] += 1
             else: o += [x, 1]
         return o
-    f = os.path.join(H_, 'act/three/hat.json'); j = json.load(open(f))
-    if j['body'][0] == n0: j['body'] = [n1, runs(j['body'][1], b)]; j['ink'] = [k1, runs(j['ink'][1], k)]; json.dump(j, open(f, 'w')); print('act/three/hat.json')
-    f = os.path.join(ROOT, 'assets/garage/bare.json'); j = json.load(open(f))
-    if j['n'] == n0 * 3: j = {q: (n1 * 3 if q == 'n' else runs(v, b) if isinstance(v, list) and len(v) % 2 == 0 else v) for q, v in j.items()}; json.dump(j, open(f, 'w'), separators=(',', ':')); print('garage/bare.json')
-    f = os.path.join(ROOT, 'assets/houses/hat.json'); j = json.load(open(f))
-    for r in j:
-        if r['skin'] == n0 * 3 and r['ink'] == k0 * 3:
-            for q, m in (('hat', b), ('also', b), ('line', k)):
-                if q in r: r[q] = flat(r[q], m)
-            r['skin'], r['ink'] = n1 * 3, k1 * 3; print('houses/hat.json')
-    json.dump(j, open(f, 'w'), separators=(',', ':'))
+    # both begin from the lists of the body without gloves (glove_lists.json), so this can be run as often as you like
+    base = json.load(open(os.path.join(H_, 'glove_lists.json'))); bare, hat = base['bare'], base['hat']; assert bare['n'] == n0 * 3 == hat['skin'] and hat['ink'] == k0 * 3, 'glove_lists.json is not made for this body'
+    f = os.path.join(ROOT, 'assets/garage/bare.json'); j = {q: (n1 * 3 if q == 'n' else runs(v, b) if isinstance(v, list) and len(v) % 2 == 0 else v) for q, v in bare.items()}; json.dump(j, open(f, 'w'), separators=(',', ':')); print('garage/bare.json')
+    f = os.path.join(ROOT, 'assets/houses/hat.json'); j = json.load(open(f)); r = j[-1]
+    for q, m in (('hat', b), ('also', b), ('line', k)):
+        if q in hat: r[q] = flat(hat[q], m)
+    r['skin'], r['ink'] = n1 * 3, k1 * 3; json.dump(j, open(f, 'w'), separators=(',', ':')); print('houses/hat.json')
 if __name__ == '__main__' and len(sys.argv) > 3:
     r, moved = main(*sys.argv[1:4]); print({k: (np.linalg.norm(a - b).round(3)) for k, (a, b) in moved.items() if k[0] == 'R'})
-    if 'lists' in sys.argv: relist(r)
+    # `lists`: the new body goes into the game, and with it every list of its faces: long johns, hat, and the hat that flies (act/hatcut.py)
+    if 'lists' in sys.argv:
+        import shutil, subprocess; relist(r); shutil.copy(os.path.join(sys.argv[3], 'santa3.glb'), os.path.join(H_, 'santa3.glb')); subprocess.run([sys.executable, '-B', os.path.join(H_, 'act/hatcut.py')], check=True)

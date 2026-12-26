@@ -3,23 +3,17 @@ import * as T from 'three';
 import { ROOM as R, CUT as C, CRATE, RAIL, CRADLE, MUG, RAMP, CRANE, sm, lin, wob, back, e01, FACE } from './plan.js';
 import { lay } from '../clockin/move.js';
 import { tilt as lean } from './pour.js';
+import { arm, ARM } from './arm.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), a = V(), b = V(), c = V(), u = V(), w = V(), HP = Math.PI / 2, FRONT = V(0, 0, 1), ACROSS = V(1, 0, 0);
 // from the axes of the right wall into those of the room
 export const off = (x, y, z, o = V()) => o.set(R.x1 - z, y, x);
 const set = (p, n, f) => { if (p[n]) f(p[n]); }, along = (P, k) => { const n = P.length - 1, L = [], s = []; let t = 0; for (let i = 0; i < n; i++) { L[i] = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]); s[i] = t; t += L[i]; } k *= t; let i = 0; while (i < n - 1 && k > s[i + 1]) i++; const q = (k - s[i]) / L[i]; return P[i].map((v, j) => v + (P[i + 1][j] - v) * q); };
-// the crane: trolley above, tongs at p. Ten slats cross between them, the pins sit in the crossings; way = which way across they open
-// dir: which way the tongs point (down when they only carry), yaw: which way the cookie looks, twist: the scissors turned against it, so that they stand edge on before his face
-const DOWN = V(0, -1, 0), qd = new T.Quaternion(), qy = new T.Quaternion(), UP = V(0, 1, 0);
-export function crane(p, trolley, at, open = 0, dir = DOWN, yaw = Math.PI / 2, twist = 0) {
-  qd.setFromUnitVectors(DOWN, dir).multiply(qy.setFromAxisAngle(UP, yaw));
-  const { n, l, y } = CRANE; set(p, 'bridge', g => { g.position.z = trolley.z; }); set(p, 'trolley', g => { g.position.copy(trolley); }); a.set(trolley.x, y - .12, trolley.z); b.copy(at).addScaledVector(dir, -.07); u.subVectors(b, a); const len = Math.min(n * l * .985, u.length()); u.normalize(); const h = len / n, s = Math.sqrt(Math.max(.0004, l * l - h * h)) / 2; w.set(Math.cos(yaw + twist), 0, -Math.sin(yaw + twist)); w.addScaledVector(u, -w.dot(u)).normalize();
-  for (let i = 0; i < n; i++) for (const k of [0, 1]) set(p, 'slat' + (i * 2 + k), g => { const e = k ? 1 : -1, q = V().copy(a).addScaledVector(u, h * i).addScaledVector(w, e * s), r = V().copy(a).addScaledVector(u, h * (i + 1)).addScaledVector(w, -e * s); lay(g, q, r); }); for (let i = 0; i <= n; i++) set(p, 'pin' + i, g => { const m = i < n; g.position.copy(a).addScaledVector(u, h * (m ? i + .5 : i)); });
-  set(p, 'tongs', g => { g.position.copy(at); g.quaternion.copy(qd); }); for (const s of [-1, 1]) set(p, 'tong' + s, g => { g.rotation.x = -s * .34 * open; });
-}
+// the crane that feeds him: arm.js. K.arm tells where the tongs really are
+const DOWN = V(0, -1, 0), UP = V(0, 1, 0); export const crane = arm();
 // S: him { mouth, belly }, feed = null | { at, trolley, open, cookie } while he walks about, clock { door1.., pop1.., punch: how far each is out, 0 to 1; t1, t2, t3: where to, in the clock's own axes }, lie = how far his chair is down, gate
 // A cookie is brought to a place on his face: it leans in from outside, its edge comes first, the tongs stay behind it. tip = the edge, n = away from his face, k = how far it leans (0 hanging, 1 as far as it goes)
-export const REACH = .323, lean3 = (n, k, dir) => dir.set(0, -Math.cos(1.08 * k), 0).addScaledVector(n, -Math.sin(1.08 * k)).normalize(), hold = (tip, dir, at) => at.copy(tip).addScaledVector(dir, -REACH);
-const where = V(), tr = V(), dir = V(0, -1, 0), tipp = V(), spot = V(), dirIn = V(); export const last = where;
+export const REACH = ARM.reach, lean3 = (n, k, dir) => dir.set(0, -Math.cos(1.08 * k), 0).addScaledVector(n, -Math.sin(1.08 * k)).normalize(), hold = (tip, dir, at) => at.copy(tip).addScaledVector(dir, -REACH);
+const side = V(), where = V(), tr = V(), dir = V(0, -1, 0), tipp = V(), spot = V(), dirIn = V(); export const last = where;
 export function pose(p, Tm, S) {
   const t = S.scene ? Tm : 99, W = MUG;
   // ---- the bottle: claw down, clamp, up, along, into the cradle, cap off, over it goes
@@ -30,16 +24,16 @@ export function pose(p, Tm, S) {
   // ---- the milk itself: pour.js
   // ---- the cookie: pin up, down the ramp, into the tongs, a dip, off across the room
   set(p, 'gatepin', g => { g.position.y = 2.46 + .10 * back(t, C.roll - .15, C.roll) * (1 - sm(t, C.roll + .5, C.roll + .8)); });
-  const F = S.feed, ck = p.cookie; let open = 0, has = true, bit = false, yaw = 0, twist = 0; dir.set(0, -1, 0);
-  if (F) { where.copy(F.at); tr.copy(F.trolley); open = F.open; dir.copy(F.dir); has = F.cookie; bit = F.bit; yaw = F.turn; twist = F.twist; }
+  const F = S.feed, ck = p.cookie; let open = 0, has = true, bit = false, firm = 0; dir.set(0, -1, 0);
+  if (F) { where.copy(F.at); tr.copy(F.trolley); open = F.open; dir.copy(F.dir); has = F.cookie; bit = F.bit; firm = F.firm; }
   else {
     off(RAMP[2][0] + .10, RAMP[2][1] + .30, RAMP[2][2], a); off(W[0] + .058, W[1] + .50, W[2] + .02, b); off(W[0] + .058, W[1] + .40, W[2] + .02, c); const m = S.him.mouth, f = S.him.face;
     where.copy(a); where.y += .16 * (1 - sm(t, C.caught - .5, C.caught - .1)) - .16 * sm(t, C.caught - .1, C.caught); open = 1 - sm(t, C.caught, C.caught + .12); where.lerp(b, sm(t, C.caught + .15, C.dip)); where.lerp(c, sm(t, C.dip, C.wet - .1) * (1 - sm(t, C.up - .05, C.up + .3))); if (t > C.dip && t < C.up) where.y += .02 * Math.sin((t - C.dip) * 16); const over = u.copy(m).addScaledVector(f, .60).setY(m.y + .50).clone(), lift = V().copy(b); lift.y = 1.95; where.lerp(lift, sm(t, C.up + .2, C.cross)); where.lerp(over, sm(t, C.cross - .1, C.over)); where.y += .12 * Math.sin(Math.PI * lin(t, C.cross, C.over)) + .05 * wob(t, C.over, 8, 2.5);
     // to his lips from the front, leaning in; it stops there, he bites, it goes back the way it came
-    const n = S.him.front, lean = sm(t, C.reach - .5, C.reach + .35) * (1 - sm(t, C.chew + .7, C.chew + 1.5)), off3 = .003 + .27 * (1 - sm(t, C.reach + .15, C.mouth)) + .30 * sm(t, C.chew + .18, C.chew + .95) - .010 * wob(t, C.chew, 30, 12); lean3(n, lean, dir); hold(tipp.copy(S.him.lips).addScaledVector(n, off3), dir, spot); where.lerp(spot, sm(t, C.reach - .5, C.reach + .2) * (1 - sm(t, C.chew + .8, C.chew + 1.7))); if (t > C.chew + 1.0) where.y += .42 * sm(t, C.chew + 1.0, C.chew + 2.6); twist = 1.35 * sm(t, C.cross + .6, C.over); bit = t > C.chew; yaw = S.him.yaw * sm(t, C.cross, C.over) + HP * (1 - sm(t, C.cross, C.over)); tr.copy(where); const lag = V().copy(where); if (t > C.cross - .3 && t < C.over + 1) { const q = Math.sin(Math.PI * lin(t, C.cross - .2, C.over)); lag.x += -.16 * q; lag.z += .02 * q; } tr.set(lag.x, CRANE.y, Math.min(R.d - .35, lag.z)); }
-  crane(p, tr, where, open, dir, yaw, twist);
+    const n = side.copy(S.him.front).applyAxisAngle(UP, CRANE.aside) /* a little from the side, so that one sees his face */, lean = sm(t, C.reach - .5, C.reach + .35) * (1 - sm(t, C.chew + .7, C.chew + 1.5)), off3 = .003 + .27 * (1 - sm(t, C.reach + .15, C.mouth)) + .30 * sm(t, C.chew + .18, C.chew + .95) - .010 * wob(t, C.chew, 30, 12); lean3(n, lean, dir); hold(tipp.copy(S.him.lips).addScaledVector(n, off3), dir, spot); where.lerp(spot, sm(t, C.reach - .5, C.reach + .2) * (1 - sm(t, C.chew + .8, C.chew + 1.7))); if (t > C.chew + 1.0) where.y += .42 * sm(t, C.chew + 1.0, C.chew + 2.6); bit = t > C.chew; firm = lean; tr.copy(where); const lag = V().copy(where); if (t > C.cross - .3 && t < C.over + 1) { const q = Math.sin(Math.PI * lin(t, C.cross - .2, C.over)); lag.x += -.16 * q; lag.z += .02 * q; } const ah = sm(t, C.cross + .2, C.over); tr.set(lag.x - (CRANE.side + .36 * (1 - sm(t, C.caught + .1, C.dip + .3))) * (1 - ah) + n.x * CRANE.ahead * ah, CRANE.y, Math.min(R.d - .35, lag.z + n.z * CRANE.ahead * ah)); }
+  crane.step(p, { at: where, dir, trolley: tr, open, firm, t: S.t });
   if (ck) { const r = lin(t, C.roll, C.caught - .1); if (!F && S.scene && t < C.caught - .1) { const q = along(RAMP, r * r * .55 + r * .45); off(q[0], q[1] + .088, q[2], ck.position); ck.rotation.set(-(r * 1.95 / .088) , 0, HP, 'YXZ'); ck.rotation.set(0, HP, 0); ck.rotateX(HP); ck.rotateY(r * 1.95 / .088); ck.visible = t > .01; }
-    else { ck.visible = has; ck.position.copy(where).addScaledVector(dir, .235); ck.quaternion.copy(qd); ck.rotateX(HP); ck.rotateY(-HP); }
+    else { ck.visible = has; ck.position.copy(crane.at).addScaledVector(crane.dir, ARM.grip); ck.quaternion.copy(crane.q); ck.rotateX(HP); ck.rotateY(-HP); }
     set(p, 'ck_whole', g => { g.visible = !bit; }); set(p, 'ck_bit', g => { g.visible = bit; }); }
   // crumbs fall from his beard
   for (let i = 0; i < 7; i++) set(p, 'crumb' + i, g => { const k = Tm - (S.scene ? C.chew + .15 + i * .22 : S.crumb + i * .06), r = i * 2.4; g.visible = k > 0 && k < .5; if (!g.visible) return; const m = S.him.mouth, f = S.him.face; const e = Math.cos(r) * .05, o = .045 + .95 * k; g.position.set(m.x + f.x * o + f.z * e, m.y - .02 + .5 * k - 4.9 * k * k, m.z + f.z * o - f.x * e); g.rotation.set(k * 12, r, k * 7); });

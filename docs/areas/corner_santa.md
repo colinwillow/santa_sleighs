@@ -87,6 +87,14 @@ Sheets: `santa2_look`, `santa2_sober`, `santa2_drunk`, `santa2_acts` (.jpg). Wha
 - **Blows and throws** (`act/`, sheet `santa2_blows`): `act.js` lays them over whatever he does; `smash` (Heavy_Weapon_Swing, hits at .80 s), `sweep` (Great_Sword_Slash_2, .60 s), `throw` (Throw, lets go at .53 s), `throw_run` (Run_And_Throw_Grenade, .53 s, only his upper body). The other Grenade_Throw clips kneel or walk.
 - Sitting clips baked again (`sit/`, the old ones in `sit/old/`); hip heights corrected by the cars lane: `skeleton.pose()` leaves the bone above his hips in the packed file's units.
 
+## How his gloves hold things (`pieces/corner/santa/fist.js`)
+- One solver for both hands: `fist(B, 'Right')` -> `round({ p, d, r })` a handle, `round({ p, r })` a ball, `round()` a closed fist, `lay(pose, k)` puts it on. Worked out once for each thing (3 to 20 ms), then kept. Every finger closes joint by joint until it touches; the thumb looks for its place on the other side.
+- `bar(r)` / `palm(r)` say where the middle of a handle or ball belongs in his hand: one half thickness off the palm. The thing goes there, the fingers never go into it.
+- Weapons (`assets/weapons/hold.js`): the half thickness is measured on the model where he holds it (`girth`). The old weapon bones lay 22 degrees the wrong way across his palm, so his ring finger began inside the handle: hand guns, the milk bomb and everything with two handles lie straight now. Cane, bell and star keep the old angle, their blows are tuned to it.
+- The ornament is palmed (`palmed` in `assets/weapons/milk.js`), the bottle hangs between thumb and first two fingers (`HANG` in `milk/grip.js`), the bag's neck: `ROPE` in `assets/sack/hold.js`. In a blow an empty hand that closes gets the closed fist (`SHUT` in `index.js`).
+- **A new `santa3.glb` needs new face lists**, or hat and long johns silently stay on: `glove.py ... lists` puts the body in the game and makes all three (`act/three/hat.json`, `assets/garage/bare.json`, `assets/houses/hat.json`). `tools/facelists.mjs` checks them, in `tools/check.sh` and before every `tools/ship.sh`.
+- Only for Santa's gloves (`B.W.palm`); the elf and `?santa=old` keep theirs.
+
 ## The mailman (Dec 24, live; `pieces/corner/mailman/`)
 Sheets: `mailman_letter`, `mailman_moves1` (stands, walks, looks about), `mailman_moves2` (startled, letter, sits), rows from the side and the front; `mailman_hands` (open, relaxed, with the letter, a fist; coat walking and sitting).
 - He walks up and down between two points on the road (`WAY`), stands, shifts his weight, looks about. Santa close and slow: he turns to him and holds out a letter for about four seconds, once per visit. Santa charging at him: he flinches. Solid, 24 cm round.

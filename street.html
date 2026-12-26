@@ -51,9 +51,11 @@ let BO = null; const bottle = !['title', 'touch', 'drive', 'who', 'inside', 'fly
 function step(dt, blind) {
   const real = dt; if (H.F) dt = H.F.time(dt); T0 += dt; S.update(T0); if (ML) ML.step(dt); if (PP) PP.step(dt); if (RD) RD.step(dt); if (MA) MA.step(dt); if (TRY) TRY.step(dt); if (FLY) FLY.step(dt); if (EB) EB.step(dt); if (DR) DR.step(dt); if (GOES) GOES.step(dt); if (LV) LV.step(dt); if (HU) dt = HU.step(dt); if (PL) dt = PL.before(dt); if (TW) TW.before(dt); H.step(dt, window.LOCK, blind); if (MU) MU.step(dt); if (CI) CI.step(dt); if (window.LOCK) { cam.position.copy(eye); cam.rotation.set(pit, yaw, 0); } if (TT) TT.step(dt); if (PL && !WL?.in && !TW?.in) PL.step(dt); else if (PL && window.ARM?.id === 'snowball') window.ARM.step(dt); if (TW) TW.step(dt); if (WL) WL.step(dt); if (ARM) ARM.step(dt); if (DV) DV.step(dt); if (BO) BO.step(dt); if (UP) UP.step(dt); if (RO) RO.step(dt); if (RX) RX.step(dt); if (H.F) H.F.draw(); if (blind) return; if (FXS) FXS.step(dt, real); if (BED) BED.step(dt);
   // the houses behind the start and the far end of the street are only drawn when some of the view looks that way
-  cam.updateMatrixWorld(); PV.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); S.rear.visible = (seen(-14, -5, -1, 12, -.6, 52) || seen(5, 14, -1, 12, -2.2, 52) || seen(-5, 5, -1, 12, 0, 52)); S.far.visible = seen(-62, 42, -1, 60, -173, -34); SH.draw(S.scene, cam);
+  if (AF) AF.step(); cam.updateMatrixWorld(); PV.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); S.rear.visible = (seen(-14, -5, -1, 12, -.6, 52) || seen(5, 14, -1, 12, -2.2, 52) || seen(-5, 5, -1, 12, 0, 52)); S.far.visible = seen(-62, 42, -1, 60, -173, -34); SH.draw(S.scene, cam);
 }
-window.CORNER = { H, cam, step, eye, S, r, play: () => { window.LOCK = 0; H.B.root.visible = true; fit(); }, set: (x, y, z, a = 0, p = 0) => { window.LOCK = 1; fit(); eye.set(x, y, z); yaw = a; pit = p; }, info: () => ({ ...r.info.render }) };
+// what stands far away is drawn in a simpler form (pieces/corner/afar.js): ?afar=0 without
+const AF = S.pieces ? await (await import('./pieces/corner/afar.js')).afar(S, cam) : null;
+window.CORNER = { AF, H, cam, step, eye, S, r, play: () => { window.LOCK = 0; H.B.root.visible = true; fit(); }, set: (x, y, z, a = 0, p = 0) => { window.LOCK = 1; fit(); eye.set(x, y, z); yaw = a; pit = p; }, info: () => ({ ...r.info.render }) };
 // the small button that shows and hides the two sticks (assets/sticks.js)
 if (!q.has('shot')) import('./assets/sticks.js').then(m => m.sticks(H));
 // god mode (switch on the pause menu, or ?god=1): the backpack with every weapon

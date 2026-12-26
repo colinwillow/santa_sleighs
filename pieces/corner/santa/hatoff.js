@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { crown } from '../../../assets/houses/hair.js';
 export async function hatOff(B) {
-  const own = B.W.own; if (!own || !B.kit) return null; const R = await fetch(new URL(`./act/${own}hat.json`, import.meta.url)).then(r => r.ok ? r.json() : null).catch(() => null), { skin, ink, more, mk, VR, HR, FS, HF } = B.kit; if (!R || !ink || skin.geometry.index?.count !== R.body[0] * 3 || ink.geometry.index?.count !== R.ink[0] * 3) return null;
+  const own = B.W.own; if (!own || !B.kit) return null; const R = await fetch(new URL(`./act/${own}hat.json`, import.meta.url)).then(r => r.ok ? r.json() : null).catch(() => null), { skin, ink, more, mk, VR, HR, FS, HF } = B.kit; if (!R || !ink || skin.geometry.index?.count !== R.body[0] * 3 || ink.geometry.index?.count !== R.ink[0] * 3) { console.warn('hatoff: ' + own + 'hat.json is not of this body, his hat stays on. Run python3 -B pieces/corner/santa/act/hatcut.py'); return null; }
   const head = B.bones.mixamorig_Head, hi = skin.skeleton.bones.indexOf(head), toHead = new T.Matrix4().multiplyMatrices(skin.skeleton.boneInverses[hi], skin.bindMatrix), toHeadI = new T.Matrix4().multiplyMatrices(ink.skeleton.boneInverses[ink.skeleton.bones.indexOf(head)], ink.bindMatrix), v = new T.Vector3(), nm = new T.Matrix3().getNormalMatrix(toHead);
   const cutOf = (n, k) => { const is = new Uint8Array(n); for (let i = 0; i < k.length; i += 2) is.fill(1, k[i], k[i] + k[i + 1]); return is; };
   // the bald head: half an egg, painted with one spot of his own skin

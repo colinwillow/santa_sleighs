@@ -67,6 +67,26 @@ Street with Santa, no monsters, `pieces/corner/zones.js`. Before -> after, phone
 
 - **Around the street** (`pieces/corner/land.js`): the next streets, firs, hills and the factory's hill, for whoever stands on a roof. About 3,700 triangles in the view, so the start is at 119,000 and looking back from 20 m on at 135,000.
 
+## The whole length under 170,000 (Dec 26)
+The plain street and the opening walk, swept from the start to 62 m on, eight directions at each spot (phone held across).
+
+| | views above 170,000, before | highest, before -> after |
+|---|---|---|
+| plain street, 272 views | 142 | 244,000 -> 167,000 |
+| the opening, 120 views | not swept to the end (175,000 at the start) | -> 169,000 |
+| the night (`?night=1`), 48 views | 0 | 161,000 -> 143,000 |
+
+Phone upright: at most 154,000 (first 24 m) and 158,000 (opening). Drawing calls at most 161. The highest view swings by a few thousand, it depends on who happens to stand there.
+
+- **`pieces/corner/afar.js`:** what stands far off is drawn in a simpler form of itself: things of the kit, monsters, the giant snowman, the title sign, the stretches of the street. Same pose, same paint, same moves. Only the picture gets it; the scene keeps the real shapes, so blows, shadows and hands notice nothing. `?afar=0` turns it off for a comparison.
+- **The steps:** the real thing; from about 3 to 4 m a form with fewer corners and still its outline; from 11.5 m without the outline shell and the short strokes; far off without any lines. Street pieces: a form at most 6 mm off right beside him, coarser from 11 m and from 25 m. All numbers in the table `AFAR`.
+- **In a crowded picture the distances come closer by themselves** (`tight`, slowly), and go out again in an empty one; a house or the title sign then takes the middle step even close by (`big`). So the steps are at 11 m in most places and nearer only where it is needed.
+- **How the simple form is made:** edges are folded together one by one, always the one that changes the shape least. Eyes, spots and mouths keep their place. Made in the first seconds of play, 3 ms a frame. Until then the real shapes are drawn, so the first pictures may lie above the limit.
+- **People** (`pieces/corner/people/far.bin`) bring two shorter lists of triangles, from 3 m and from 12 m. After a new `.glb`: `node pieces/corner/people/far_all.mjs <folder with node_modules>`.
+- **Awake monsters behind the camera** were drawn all the time (they bend their own mesh, so nothing left them out). Now they are left out.
+- The street is cut into nine stretches instead of four.
+- Turning at once, a few frames lie above (up to about 175,000) until the distances have followed, a quarter of a second or so.
+
 ## A tap before everything is made
 Played with `TAPAT=0 RUSH=1 node tools/street_opening.mjs` (he taps at once and does not wait anywhere): goes through to the fight, longest frame 61 ms. On a computer slowed down to a quarter (`SLOW=4`) he waits 2.5 s outside the house until the round stands, and single big builds take up to .35 s (the sleigh).
 
