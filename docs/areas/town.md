@@ -53,7 +53,7 @@ Where the built part stops there is a reason one can see (`ends.js`): west a fal
 
 ## The conversation (Dec 26): `pieces/town/karen.js`
 - She stands in his drive the first time he comes out through the open gate. `street.html?town=2&karen=1` begins right there; `?karen=0`: never; `?at=street`: without her. Once per visit, a tap ends it at any time.
-- **Two numbers for her figure:** `HER.tall` (1 = 2.05 m with the curlers; now 1.1) and `HER.lean` (how far she bends over him, radians). The camera takes both heads and fits them into any format by itself. To try: `&tall=.8&lean=.1`.
+- **Two numbers for her figure:** `HER.tall` (1 = 2.05 m with the curlers; now 1.18) and `HER.lean` (how far she bends over him, radians). The camera takes both heads and fits them into any format by itself. To try: `&tall=.8&lean=.1`.
 - **Her lines are five files,** `audio/kn_1..5.mp3`, in the table `HERS`: file, from, to. Gestures, camera and his lines follow from their lengths; the whole talk takes about 47 s. It ends with "Yeah, yeah. I'm doing it." and nothing after it. `kn_6..8` belong to the plowing.
 - **Colin's own model:** `people/karen.py` puts the clips on a body and says at the top how; then a row in `WHO` (`santa/body.js`), its name in `HER.who`, `HER.stand` false (no loose curlers, glasses and mouth).
 - **Hand-over:** when she points at the plow, `TW.plowJob()` is called once (also when the scene is skipped). Until it exists only the plow's lamp starts turning.
