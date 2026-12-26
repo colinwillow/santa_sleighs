@@ -1,0 +1,22 @@
+# THE RUSTY CAR BECOMES THE BIG ONE
+
+**Colin, Dec 26: "his little shitty old retro car that looks rusty and doesn't work turns into like a super machine type thing ... or like a flying"; "the rocket boosters that fold out are so big"; "larger than life"; and to building this first: "Sure!"** Why it matters: docs/STORY.md, "Small, huge, small again". Picture: `images/feedback/push/big/6_car_unfolds.jpg` (stages of an unfolding: `3_sleigh_unfolds.jpg`). The picture is the target for mood, size and silhouette, not a blueprint.
+
+## What it must do to the player
+Nobody expects it. The car coughs, he hits the dashboard, once more, and then far more comes out of it than could ever have fitted. For a moment it looks as if it stops. Then the ROCKET unfolds out of the trunk, too big, the car's nose goes up from its weight, he takes a sip, and they are off. It is funny because he finds it normal.
+
+## The method (from Cyanide's transforming cars, docs/HERO_CARS.md and src/12zzm_herocar.js there; we take the method, not the look)
+- Every part is modelled OPEN and in its place, and has `at` (its steps, in seconds) and `pose(q)` (where it is while a step runs from 0 to 1), `par` = the part it hangs on, `thud` = how hard it lands. One clock for the whole car, forwards = open, backwards = closed.
+- All parts are ONE mesh; folding moves the points, at rest nothing is written. One draw for the body plus very few (glow, wheels, flames).
+- Parts come from inside in a clear order with overlaps: never all at once, never one after the other like a list. Each lands with weight: car sinks on its springs, dust, snow falls off the roof, sound. Big parts go a bit past their place and come back.
+- Small parts swell while they come out. Nobody notices, that is how too much fits in.
+- Far away: a simple form without ink and small bits.
+
+## What comes out (household things, never polished steampunk)
+Hood splits, engine rises, far too big, with trumpets as intakes · tub over the nose as armor (we have it) · two ironing boards out of the doors as wings, covers on · wheels fold flat and become fans · gramophone horn as a cannon on the roof · floor lamp, still on · last: THE ROCKET on a scissor arm out of the trunk, longer than the car, red and white checks.
+
+## Color
+Shut: rust, mustard, dirt, as now. What comes OUT is rich and saturated and glows a little from inside (candy red, violet, emerald, orange, gold): the old toy magic. The border must be sharp. This is the first place where the rule is tried.
+
+## Limits
+170,000 triangles / 200 draws in the picture, on the street, upright and sideways, open car included. Recorded sounds only. Shake only when the rocket lights, short.
