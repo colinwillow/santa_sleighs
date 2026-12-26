@@ -282,3 +282,6 @@ Comedy, nobody is hurt. All of it is in `pieces/corner/people/struck.js` (the he
 - Measure: `node tools/belly.mjs "query" steps...` (depth and jump per frame, without and with it in the same pose, and pictures). `CORNER.H.belly.on = false` switches it off.
 - The stool clips were wrong themselves, an elbow could not save them: `sit_counter`, `sit_counter_drink` (WHO=3) sit 7 cm further back, hands wider; the glass stands 24 cm to his left, not right before him (`LEFT` in `assets/diner/room.js`).
 - Sheet: `images/feedback/push/corner/belly.jpg`.
+
+## The cigar's smoke on the lift (Dec 26): `santa/life.js`, table `RUSH`
+Only while the floor under the lamp moves (`TOWN2.LI.phase`): closer, wider puffs that keep most of his fall, so they make one thick streak up the shaft. When he brakes it comes down on him, is stopped by his shoulder and spreads to the side. On the way up the same, downwards. Walking, running and jumping use the old numbers (`SMOKE`).
