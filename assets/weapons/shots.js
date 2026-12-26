@@ -50,7 +50,7 @@ export async function world(S, skip = [], area = AREA) {
 }
 
 // many copies of one small model, two draws. put(matrix) each frame, then done()
-function flock(scene, M, most, make) {
+export function flock(scene, M, most, make) {
   const B = new Build(); make(B); const sets = B.meshes(M).filter(m => !m.geometry.isInstancedBufferGeometry && m.geometry.attributes.position.count).map(m => { const v = m.material.vertexShader.replace('modelMatrix*vec4(position,1.)', 'modelMatrix*instanceMatrix*vec4(position,1.)').replace('mat3(modelMatrix)*normal', 'mat3(modelMatrix)*mat3(instanceMatrix)*normal').replace('vCol=color.rgb;', 'vCol=color.rgb;\n#ifdef USE_INSTANCING_COLOR\nvCol*=instanceColor;\n#endif\n'), k = new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: m.material.uniforms, vertexShader: v, fragmentShader: m.material.fragmentShader, side: m.material.side }), I = new T.InstancedMesh(m.geometry, k, most); I.frustumCulled = false; I.userData.noShadow = 1; I.count = 0; I.visible = false; I.instanceMatrix.setUsage(T.DynamicDrawUsage); scene.add(I); return I; }); let n = 0;
   return { most, sets, put(m, c) { if (n >= most) return; for (const I of sets) { I.setMatrixAt(n, m); if (c) I.setColorAt(n, c); } n++; }, done() { for (const I of sets) { I.count = n; I.visible = n > 0; if (n) { I.instanceMatrix.needsUpdate = true; if (I.instanceColor) I.instanceColor.needsUpdate = true; } } n = 0; } };
 }

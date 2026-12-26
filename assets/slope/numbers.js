@@ -4,11 +4,10 @@
 //   left   left / right     he leans over and carves
 //          forward          crouch, faster
 //          back             across the slope, brakes, a wall of snow (he never stops)
-//   right  up, short        jump                   up, held     crouch, the longer the higher, let go = jump      (a tap jumps too)
+//   right  a tap            jump                   rested       crouch, the longer the higher, let go = jump
+//          a swipe          a snowball that way    held out     he keeps throwing that way      (a gnome or a crate right beside him: a blow)
 //   IN THE AIR   left thumb held: he turns that way, front flip, back flip, spin      right thumb, a flick: up / down a whole flip, to a side a barrel roll; more flicks = more turns, faster
-//          left / right     on the snow: a blow to that side
-//          down, held       on the snow: his hand in the snow, tight curve
-//   keys   WASD, Space = jump, F held = big jump, V = hand in the snow, J / L = blow or spin
+//   keys   WASD, Space = jump, F held = big jump, V = hand in the snow, J / L / I / K = snowballs, in the air tricks
 export const RIDE = {
   // how fast: pull = how hard the slope pulls, drag = what holds him back (bigger = slower), least = he is pushed on below this
   pull: 24, drag: .0074, crouch: .62, stand: 1, least: 8, push: 11, deep: 4, ice: .72, most: 39,
@@ -63,4 +62,6 @@ export const BODY = {
     brake: [[.55, -.42, .38], [-.55, -.40, .38]], air: [[.55, -.42, .30], [-.60, -.34, .18]], snow: [[.10, -.92, -.20], [-.10, -.95, .20]], tuck: [[.22, -.58, .52], [-.22, -.58, .52]], land: [[.72, -.22, .30], [-.74, -.14, .10]], hitL: [[.30, -.05, -.80], [0, 0, 0]], hitR: [[0, 0, 0], [.10, -.10, .90]] },
   // how loosely they hang: spring, damping, thrown by a bump, thrown by the change of edge
   loose: [70, 11, 3.2, 1.1] };
+// snowballs. v: how fast they leave him (as in snowballs.js), cone: so far beside the thumb's line somebody still gets it (radians), far: metres, fat: gnomes are that much easier to hit, big: so much bigger than in the street, he is seen from further away, hits: balls until a gnome flies off his sled
+export const THROW = { v: 26, cone: .62, far: 34, fat: .28, big: 1.7, hits: 2 };
 export const GNOME = { ahead: 34, v: 1.03, swerve: 5.5, ram: 1.25, knock: .4, from: [3.2, 5], lost: 7, seat: .30 };
