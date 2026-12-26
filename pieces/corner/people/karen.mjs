@@ -1,0 +1,4 @@
+// node karen.mjs in.glb out.glb node_modules : keeps what karen.py and clips.py made, small: keys that say nothing go, whole numbers instead of long ones
+import { createRequire } from 'module'; import { pathToFileURL } from 'url'; import { join } from 'path';
+const [, , a, b, nm] = process.argv, rq = createRequire(join(nm, 'x.js')), im = n => import(pathToFileURL(rq.resolve(n)).href), { NodeIO } = await im('@gltf-transform/core'), { ALL_EXTENSIONS } = await im('@gltf-transform/extensions'), F = await im('@gltf-transform/functions');
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS), d = await io.read(a); await d.transform(F.resample({ tolerance: 4e-4 }), F.dedup(), F.prune({ keepLeaves: true, keepAttributes: true }), F.quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 14, quantizeWeight: 8 })); await io.write(b, d); console.log(d.getRoot().listAnimations().map(x => x.getName()).join(' '));

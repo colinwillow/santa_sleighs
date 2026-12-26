@@ -51,6 +51,16 @@ Where the built part stops there is a reason one can see (`ends.js`): west a fal
 - What saves the budget: `S.yards`, `S.holds`, `S.plain` (from how far on things are in their simplest form), `S.ride` (nothing turns real while he drives). The room behind the gate and the plough are left out when the camera does not see them.
 - `santa/body.js` (shared): where the camera cuts a wall away, an elbow that reached behind the cut was drawn as a black hole. He is never cut any more. What he holds still is (`look.js`, everybody's material): with his back to the door the end of the cane can be missing.
 
+## The conversation (Dec 26): `pieces/town/karen.js`
+- She stands in his drive the first time he comes out through the open gate. `street.html?town=2&karen=1` begins right there; `?karen=0`: never; `?at=street`: without her. Once per visit, a tap ends it at any time.
+- **Two numbers for her figure:** `HER.tall` (1 = 2.05 m with the curlers) and `HER.lean` (how far she bends over him, radians). The camera takes both heads and fits them into any format by itself. To try: `&tall=.8&lean=.1`.
+- **Her voice is one file:** `?ka=1`, `2` (now), `4`, `5`, `6` = `audio/ka_test_<n>.mp3`. A new take needs a row in `CUTS`: the seconds of its parts. Everything else (gestures, camera, his lines, when it goes dull) follows from that row.
+- **Colin's own model:** `people/karen.py` puts the clips on a body and says at the top how; then a row in `WHO` (`santa/body.js`), its name in `HER.who`, `HER.stand` false (no loose curlers, glasses and mouth).
+- **Hand-over:** when she points at the plow, `TW.plowJob()` is called once (also when the scene is skipped). Until it exists only the plow's lamp starts turning.
+- Dull: only HER voice goes through the low-pass, the rest of the street gets quieter; it sinks within two seconds and is back at once.
+- What crosses behind her has no sound and nobody looks at it.
+- Cost: further off than 6 m she loses her ink lines, glasses and mug: 8,800 triangles, 6 draws. Seen from the road at (-.65, -6) towards the open garage that is 177,000 / 208 upright (168,300 / 202 without her) and 192,000 / 224 sideways (183,400 / 218 without her): over the limit, the garage itself is most of it.
+
 ## Numbers (Dec 26, a computer without a graphics card, no phone)
 - 27 spots, 8 directions = 216 views. Landscape 844 x 390: at most 169,619 triangles (104 draws, close to the open gate), at most 198 draws (deep in the garage). Portrait 390 x 844: at most 153,140 and 145. None over the limit, but near the gate there is no room left: whatever is added there has to replace something.
 - The plough from his drive to the east end: at most 153,718. Walter's whole chase with the plough at the kerb: at most 169,669.
