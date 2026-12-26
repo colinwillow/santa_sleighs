@@ -281,3 +281,5 @@ COLLECTING AND BUTTONS (audio/go_*, built by tools/sfx_got.py, played by assets/
 - go_ammo (gat_casing, ms_rattle, ms_clack, st_lid), go_gift (rs_snap, ms_rustle, ms_tear, ms_box, ms_clack), go_rare (st_ratchet, sa_fistbig, pad_latch, ms_clack, st_bell, mech_lever, st_bikebell, st_coin), go_sack (st_bag, sa_thump, ms_box)
 - go_tap, go_tick, go_out, go_in, go_dry (ms_clack, hm_switch, fi_cassette)
 - Santa's sideways bell stroke (pieces/corner/santa/sideways.js): pu_bell_1 played slow, as credited above
+
+The elf's vacuum (pieces/corner/people/roger.js) uses recordings credited above under other names: va_on, va_run = ci_vac_on, ci_vac_loop (jpkweli, CC0); va_cough, va_rattle, va_plop = ms_cough, ms_rattle, ms_pop; va_cloth = fi_cloth; va_bell = fi_bells; va_thud = ms_box; va_bells = sl_bells_loop
