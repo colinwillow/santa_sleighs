@@ -25,3 +25,16 @@ Shut: rust, mustard, dirt, as now. What comes OUT is rich and saturated and glow
 - Try it: `street.html?drive=tinker&big=1`. He sits in it, motor on; the round rocket button (or R) unfolds it, in the air the same button (or R) lands and folds. Not in the real town yet, no start page entry yet.
 - Parts, order and times: `assets/cars/big.js` (SEQ, THUDS, `pose(t)`, one mesh). Clock, camera, flight, horn gun: `assets/cars/drive/bigrun.js` (RUN, FLY, CAM, DISC). `drive/index.js` hands the car over while `G.on`.
 - Sheet: `images/feedback/push/big/car_1.jpg`.
+
+## TWO STEPS: FIRST IT IS STILL A CAR (Colin, Dec 26)
+**Colin**, with a picture of a red sports car full of home-made gear: "this car could look like a completely normal car and then when you get into it like the back thing kind of opened up, the rockets kind of stick out, front hood transforms a little bit." "Let's see where it goes", "I don't know if this is the best reference." The picture is someone else's and shows a real make of car: it stays out of the repo, and neither that car nor its badge is rebuilt. Ours stays the rusty mustard station wagon.
+What the picture does well, in words:
+- **The car's own shape stays.** One still sees roof, doors, windows, hood. The machine grows OUT of the body along its real seams: hatch, hood, rear fenders. Nothing is simply put on top.
+- **Two fat round engines at the rear corners**, half fender, half jet: same paint as the body, pale worn metal ring, dark fan inside.
+- **The back is open like a workshop shelf:** two upright flaps, between them presents, cans, tins, hoses, a tall white flask. Dense, but tidy: everything has its place.
+- **Pipes and cables run over the body** from the front wheel to the engine, held by clamps.
+- **Few colours, big calm surfaces**, small stickers, chips and rivets on top. That is why it reads at once.
+**The steps** (the split is the producer's proposal, waits for Colin's eye):
+0. Closed: a completely normal, shabby station wagon. Nothing gives it away.
+1. HE GETS IN, about 1.5 s: hood lifts a hand's width and breathes, rear fenders turn out into two round engines, hatch splits into two upright flaps, the shelf slides out, pipes click into their clamps. It still drives as a car, faster, and hovers over snow.
+2. ROCKET BUTTON: the outrageous part as built (rocket out of the trunk, horn, wings, tub onto the roof). Only for the big moments.
