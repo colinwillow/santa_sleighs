@@ -27,12 +27,14 @@ export const HERS = { x: 13, window: [4.2, -15.2] }, GAP = [26, -12.2, 2.3];
 // ground the street may not fill by itself with houses, poles and cars [x0, x1, z0, z1]; mouths in the snowbank at the kerb [x, z, r]
 export const KEEP = [
   [ROOMW.x0 - 3.2, ROOMW.x1 + .5, GZ - 4.2, 13], [GATE.x0 - .6, GATE.x1 + .6, -9.4, GZ], [WALTER.x - 7, WALTER.x + 7, -4.2, 13], [WALTER.x - 1.6, WALTER.x + 1.6, -9.4, 0],
-  [-16.8, -8.2, -9.4, 13],
+  [-16.8, -8.2, -9.4, 13], [-7.6, -3.2, -9.4, 3.4],
   [HERS.x - 2.2, HERS.x + 2.2, -22, -9.4], [GAP[0] - 3, GAP[0] + 3, -22, -9.4],
   [ENDS.west - 3.6, ENDS.west + 3.6, -31, 13], [ENDS.east - 3.6, ENDS.east + 3.6, -31, 13],
 ];
 // the bedsheet with the tunnel on it, in the field beside his garage: the way home by car (homeward.js)
 export const TUNNEL = { x: -12.6, z: 2.2 };
-export const GAPS = [[TUNNEL.x, -6, 3.3], [GX, -6, 2.7], [WALTER.x, -6, 1.8], [HERS.x, -12, 2.1], GAP];
+// his old coupe under its canvas, beside the gate, nose to the road: x, z, yaw (classic.js)
+export const CLASSIC = [-5.05, .05, Math.PI];
+export const GAPS = [[CLASSIC[0], -6, 2.4], [TUNNEL.x, -6, 3.3], [GX, -6, 2.7], [WALTER.x, -6, 1.8], [HERS.x, -12, 2.1], GAP];
 // where they meet the road [x, half width]
 export const MOUTHS = [[GX, 2.15], [WALTER.x, 1.25]];

@@ -50,7 +50,7 @@
 
 ## At the wheel (`assets/cars/drive/view.js`, Dec 26)
 One camera for every vehicle on wheels, its distance from the vehicle's length and its height from how tall it is. Behind the car and a bit above; does not move at all on a straight; turns with the car at once and looks up to 1 m into the bend.
-Backwards for longer than .7 s it swings round and looks where he goes, forwards again it swings back. The right thumb turns it; after 1 s of driving it comes back. The left thumb steers the car, not the picture: straight up is straight on. While it looks backwards, left and right are swapped only after the thumb has come back to the middle once.
+**As in Cyanide (Colin, Dec 26: "I don't think the camera should be auto ... right stick left and right rotates the camera"):** it stands behind the car's NOSE, forward and backward alike, with a little lag; it never turns round by itself. The right thumb sideways turns it round the car; it goes back behind the nose only while he drives FORWARD and has let the thumb be for a second. Only a wall between lens and car lifts it. **The stick (all cars, Cyanide's CLASSIC):** sideways = the wheels, up = gas, down = brake, then reverse; wheels left and backwards = the tail goes left. Numbers: `EYE` in `assets/cars/drive/view.js`, `WH` in `drive/index.js`. In a car all his moves on foot rest (`rests` there: S.calm); his hat flies back to his head before he is through the door.
 Getting in and out: it takes the angle of the walking camera over and gives its own back (`C.face`); the change of place is one ease (`J.k`). The sleighs keep their own camera (`assets/cars/fly`). Numbers: `EYE`.
 
 ## Four spots from the inspector's list (Dec 26)
