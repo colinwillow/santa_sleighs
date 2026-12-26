@@ -62,3 +62,13 @@ Sheet: `images/feedback/push/assets/built/camera_spots.jpg` (above before, below
 - A wall it runs along pushes the lens out first, then the wall behind it is looked for from there (before, only the first one counted).
 `tools/inspect.mjs garage` now opens with `tap=0`: with the first picture on, the camera stood still and the tool saw nothing else.
 - He himself (the `him` root given to `clear()`) is never cut by these rules: his body is its own model beside `S.man`, and the first try opened his head.
+
+## How much of him does one see? (Dec 26)
+`tools/seen.mjs <place>` stands him on a grid through a whole room (every .5 m, 8 directions) and counts his pixels in the finished picture against his pixels with nothing else drawn; in the garage also how much of the picture shows the outside. `node tools/seen.mjs sum <folder>` adds the parts up. **The numbers for all rooms, before and after, are still being counted.** A first count was wrong: the tool itself emptied the list of clear.js. Always compare its pictures with its numbers.
+
+- **A wall that is switched on just now was missing in the list** of things that may dissolve (`clear.js` looked round every 12th picture only) and stood whole before the lens until the next look. Now everything that is switched off is watched, and the list is made anew the moment one of them comes on.
+- **The light edge round a thing he can use stayed** when the thing dissolved: a pale sheet at the fireplace. Now it dissolves with it (`rim()`).
+- **In a hall (the garage) the rule of the small rooms** (`back()` in `camera.js`): back through the wall behind it only as far as the picture shows nothing but the room. Where there is no room the lens comes nearer and higher and he stands nearer to the middle (`NEAR6`). It may still stand a little behind a wall, the picture then begins at the wall's inner face.
+- Jumps on the same garage routes: 18 larger than 8 cm per picture (before 23), the biggest 16 cm (before 14).
+
+For whoever takes pictures with a tool: `clear.js` does nothing for a copy of the camera and nothing for a picture into a buffer. `tools/seen.mjs` shows the way round.
