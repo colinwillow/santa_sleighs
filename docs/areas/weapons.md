@@ -111,3 +111,9 @@ Always in the weapon ring, both hands, not counted among what he carries. `?arm=
 - **In Walter's house** the snowballs are the only weapon that runs (street.html steps ARM there for them); `userData.keep` on a mesh = houses/swap.js leaves it in the picture. Six balls, a refrigerator (a solid with fridge in its name) refills them.
 - Triangles / draws at the peak: street upright 209,000 / 116 without snowballs, 223,000 / 128 in the frenzy, 233,000 / 144 with the biggest ball; lot sideways 113,000 / 107, 127,000 / 119, 152,000 / 126. Sheet: `snowballs_2.jpg`.
 - After the redo: street sideways 142,000 / 67 standing, 160,000 / 87 rapid fire, 166,000 / 87 rolling; lot upright 54,000 / 49, 76,000 / 59 rolling, 106,000 / 83 heaving. Sheets: `snowballs_3.jpg`, `snowball_throw.jpg`.
+
+## Health and milk (Dec 26, `hurt.js`, `swig.js`)
+- No bar: hat off, shirt torn (now also bent, heavy breath, the rim of the picture darkens), third hit = he sits down hard, stars for 2.4 s, gets up with the LAST third (shirt still torn). As in Cyanide only the shield (his hat) comes back by itself, the rest has to be drunk or eaten.
+- A swig gives one step back: `ARM.HU.heal()`. `MILK.GL` = the swig: `want()`, `on`, `level`, `drunk`, `wild()` (asked by fight.js `land`). Numbers: SIP, DRUNK, BLUR.
+- The double picture: the finished frame is copied once and drawn over itself with five samples, 1 draw, 2 triangles, only while it shows; hung round `SHARP.draw`.
+- `bottleGrip.step(e, k, f, lips)`: with `lips { at, up }` the bottle's opening goes to that place, whatever the clip says. Sheet: `images/feedback/push/corner/milk_heal.jpg`.

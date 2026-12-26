@@ -17,10 +17,10 @@ export const STOOLS = [.55, 1.5, 2.45, 3.32, 3.98, 4.65], ROGER = 5.35, HAT = 4.
 export const DOOR = { x: -2.6, w: 1.1, h: 2.2 }, WINF = { x0: .7, x1: 3.9, y0: .95, y1: 2.5 }, WINR = [{ z: -1.5, w: 1.35 }, { z: 1.55, w: 1.35 }].map(w => ({ ...w, y0: .95, y1: 2.5 }));
 export const SPOT = [1.35, FY + 2.42, 2.35], TAP = { x0: 1.97, x1: 4.02, z0: -4.98, z1: -4.1 }, CURT = { z: -4.15, x: 1.72, top: FY + 2.52 };
 // two candy canes hold up the ceiling (POLES[0] turns), the four lamps on their beam: [across, colour]
-export const POLES = [[-2.62, -2.80], [.82, -2.80]], CANS = [[-2.35, 0], [-1.62, 1], [-.38, 1], [.35, 0]], CANZ = -1.75;
+export const POLES = [[-2.62, -2.80], [.82, -2.80]], CANS = [[-2.35, 0], [-1.62, 1, 1], [-.38, 1, 1], [.35, 0]], CANZ = -1.75;
 // armchairs at the catwalk: [x, z, which way it looks]. Free places: HOLLY (the pole on the left), CAROL (the back stage, right), the bead curtain to the lap room (left wall)
 export const CHAIRS5 = [[-3.05, -.55, 1.30], [-3.05, .85, 1.75], [1.02, .75, -1.75]], HOLLY = [-2.25, -2.75], CAROL = [.35, -3.0], BEADS = { z: -2.75, w: .9 }, BOOTH = { x0: -5.45, x1: -4.10, z0: -4.75, z1: -3.45 };
-export const TABLES = [[4.72, 3.85], [2.95, 4.35], [1.15, 4.10]], LEAK = [5.05, .45], FAN = [.55, 3.15];
+export const TABLES = [[4.28, 3.80], [2.95, 4.35], [1.15, 4.10]], LEAK = [5.05, .45], FAN = [.55, 3.15];
 // a flat surface out of many small ones, so that painted light can lie on it. O corner, D along, E up (unit vectors; the face looks along D x E), tile = { pl, w, h }: metres one picture covers; every other one is mirrored. holes [u0, u1, v0, v1]
 export function sheet(B, O, D, E, w, h, tile, holes = [], cell = .5, o = {}) {
   const cuts = (len, t, k) => { const n = Math.max(1, Math.round(t / cell)), L = [0, len]; for (let i = 1; i * t / n < len; i++) L.push(i * t / n); for (const q of holes) L.push(q[k], q[k + 1]); return [...new Set(L.filter(x => x >= 0 && x <= len).map(x => +x.toFixed(4)))].sort((a, b) => a - b); }, U = cuts(w, tile.w, 0), V = cuts(h, tile.h, 2), at = (u, v) => [0, 1, 2].map(i => O[i] + D[i] * u + E[i] * v);
