@@ -285,3 +285,8 @@ Comedy, nobody is hurt. All of it is in `pieces/corner/people/struck.js` (the he
 
 ## The cigar's smoke on the lift (Dec 26): `santa/life.js`, table `RUSH`
 Only while the floor under the lamp moves (`TOWN2.LI.phase`): closer, wider puffs that keep most of his fall, so they make one thick streak up the shaft. When he brakes it comes down on him, is stopped by his shoulder and spreads to the side. On the way up the same, downwards. Walking, running and jumping use the old numbers (`SMOKE`).
+
+## No joint jumps (Dec 26): `santa/cuts.js`
+Many things pose him one after the other (clips, cars, stools, the sack). Where one hands over to the next, a knee or arm used to turn up to 90 degrees between two pictures. `cuts.js` runs after the pose and before `belly.js`: a joint that is suddenly somewhere else than it was heading is led over from where it was, in about a tenth of a second. Smooth movement, however fast, is left alone; blows, being hit and aiming too. Table `CUTS`; `CORNER.H.cuts.on = false` is without it, `.count` how often it stepped in.
+Measure: `node tools/belly.mjs "drive=mail&hunt=0" fast use:enter 7 pops:in now 7 pops:out` lists every joint that turns more than 40 degrees in one frame. With a monster near (`hunt=1`) he gets in four times as fast.
+Picking up the sack (`assets/sack/index.js`): first he turns to it (up to .34 s longer when it lies right behind him, `FACE`), then he reaches, his hand goes round his belly.
