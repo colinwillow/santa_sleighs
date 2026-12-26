@@ -257,3 +257,10 @@ All numbers in tables at the top: `BLOWS`, `STRING`, `MEL`, `STOP`, `CHARGE`, `R
 - Roger in the fist: `people/scruff.js` draws the back of his own jacket out into the hand; whoever switches his shape near / far asks `TH.worn(shape)`.
 - Lids he looks under (dumpster, bin, car boot): left hand on the edge, then the lid flies, then the right arm goes in (`reach.js` `R.hold`, numbers `GRAB`; `weapons/search.js` `grab`, `lid`).
 - Sheet, old and new: `images/feedback/push/corner/hands_hold2.jpg`.
+
+## Charging, and the big moves with bare fists (Dec 26)
+- Poses: `act/charge.py` (uses the head of `arcade.py`): `python3 -B charge.py <glb> <folder> [names]`, once for Santa (`act/three`) and once for the elf (`act/elf`). `d_*` = down held, `u_*` = up held: pictures 0 to 12 follow the charge, 12 to 24 tremble. `u_fist` is the windmill.
+- `STANCE` in fight.js: which clip, how the glove swells, how fast the arm goes round, snow. While he steps about coiled, the old `low_*` clips move only his legs.
+- Giant punch: `BLOWS.giant` (`charged`: from an empty to a full charge; `giants`: big monsters slide that much faster), `ARC.giant`, clip `k_giant`. Barge and hat: `SIDE.barge`, `SIDE.hat` in sideways.js, clips `v_barge`, `v_hat`; the hat's numbers in hatthrow.js.
+- A sleeping snowman only wakes from the first blow, however hard: that is the monster, not the punch. Measure slides on one that is awake.
+- Sheet: `images/feedback/push/corner/charge_stances.jpg`.
