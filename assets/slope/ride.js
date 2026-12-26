@@ -9,7 +9,7 @@ export function rider() {
   for (const t of trees()) put({ x: t.x, z: t.z, r: .2 + t.h * .022, y1: t.y + t.h * .8, n: 'tree', o: t }); for (const r of ROCKS) put({ x: r.x, z: r.z, r: r.r * .72, y1: r.y + r.r * .8, n: 'rock', o: r });
   const R = { pos: { x: 0, y: 0, z: 0 }, vel: { x: 0, y: 0, z: 0 }, n: { x: 0, y: 1, z: 0 }, events: [], box };
   const say = (...a) => R.events.push(a);
-  R.reset = () => { Object.assign(R, { s: 2, d: 0, v: 3, a: 0, e: 0, ev: 0, w: 0, on: true, air: 0, crouch: 0, dip: 0, brake: 0, side: 0, slip: 0, hand: 0, pool: 0, charge: 0, spin: 0, flip: 0, sg: 0, fg: 0, turned: 0, wob: 0, tum: 0, safe: 0, blow: null, blowT: 9, coy: 0, done: false, end: 0, ice: 0, bump: 0, load: 0, t: 0, landed: 9 }); R.pos.x = mid(2); R.pos.z = -2; R.pos.y = ground(R.pos.x, -2); R.vel.x = R.vel.y = 0; R.vel.z = -3; R.prx = 0; R.pry = 0; }; R.reset();
+  R.reset = () => { Object.assign(R, { s: 2, d: 0, v: 3, a: 0, e: 0, ev: 0, w: 0, on: true, air: 0, crouch: 0, dip: 0, brake: 0, side: 0, slip: 0, hand: 0, pool: 0, charge: 0, spin: 0, flip: 0, sg: 0, fg: 0, turned: 0, wob: 0, tum: 0, safe: 0, blow: null, blowT: 9, coy: 0, done: false, end: 0, ice: 0, bump: 0, load: 0, t: 0, landed: 9, bite: 0, side0: 0, held: 0, chain: 0, light: 0, give: 0 }); R.pos.x = mid(2); R.pos.z = -2; R.pos.y = ground(R.pos.x, -2); R.vel.x = R.vel.y = 0; R.vel.z = -3; R.prx = 0; R.pry = 0; }; R.reset();
   const grad = (x, z) => { const e = .3; return [(ground(x + e, z) - ground(x - e, z)) / (2 * e), (ground(x, z + e) - ground(x, z - e)) / (2 * e)]; };
   // speed over the ground up or down by so much, never below what keeps him going
   const faster = g => { const h = Math.hypot(R.vel.x, R.vel.z) || 1, k = Math.max(.2, (h + g) / h); R.vel.x *= k; R.vel.z *= k; };
@@ -33,24 +33,28 @@ export function rider() {
     // the edge
     // beyond the edge of the run the ground itself brings him back, whatever the thumb says: gone = 0 on the run .. 1 well outside
     const gone = clamp((Math.abs(d) - wide(s) + K.lead.in - K.lead.wall * GULLY(s) - K.lead.ridge * RIDGE(s)) / K.lead.over), away = Math.sign(d) === Math.sign(ix) ? gone : 0;
-    const rel = wrap(R.a - c), over = clamp((Math.sign(ix) * rel - K.wide * (1 - away) * .55) / (K.wide * .45)), dem = ix * (1 - over) * (R.on ? 1 : .35) + (R.on ? 0 : 0); R.ev += ((dem - R.e) * K.edge[0] - R.ev * K.edge[1]) * dt; R.e += R.ev * dt;
+    const rel = wrap(R.a - c), over = clamp((Math.sign(ix) * rel - K.wide * (1 - away) * .55) / (K.wide * .45)), dem = ix * (1 - over) * (1 - away * .75) * (R.on ? 1 : .35) + (R.on ? 0 : 0); R.ev += ((dem - R.e) * K.edge[0] - R.ev * K.edge[1]) * dt; R.e += R.ev * dt;
+    // the edge digs in for as long as he stays on it. Over to the other one: light for a moment, and a push if it had bitten and he did not wait too long
+    const C = K.carve, on1 = R.on && Math.abs(R.e) > .3 ? Math.sign(R.e) : 0; R.light *= Math.exp(-C.light * dt); if (on1 && on1 !== R.side0) { const good = clamp((R.bite - .12) / (C.good[0] - .12)) * (1 - clamp((R.held - C.late) / .9) * .85); if (R.side0 && good > .15) { const g = C.link[Math.min(R.chain, C.link.length - 1)] * good * clamp((C.most - R.v) / 22); R.give += g; R.chain++; R.light = 1; say('link', good, R.chain); } else R.chain = 0; R.side0 = on1; R.held = 0; R.bite = 0; }
+    if (on1) { R.held += dt; R.bite = Math.min(1, R.bite + dt / C.dig * clamp((Math.abs(R.e) - .3) / .5) * clamp(R.v / 9, .3)); R.flat = 0; } else { R.bite *= Math.exp(-(R.on ? 3 : .6) * dt); R.flat = (R.flat || 0) + (R.on ? dt : 0); if (R.flat > .7) { R.side0 = 0; R.chain = 0; } }
+    if (R.give > .01 && R.on) { const g = Math.min(R.give, 9 * dt); R.give -= g; faster(g); }
     const hand = free && R.on && I.down > 0 && Math.abs(R.e) > .15; R.hand += ((hand ? 1 : 0) - R.hand) * (1 - Math.exp(-12 * dt));
     if (R.on) {
       const [gx, gz] = grad(p.x, p.z), G = 1 + gx * gx + gz * gz, k = 1 / Math.sqrt(G); R.n.x = -gx * k; R.n.y = k; R.n.z = -gz * k; const v = Math.sqrt(h * h + V.y * V.y); R.v = v;
       V.x -= K.pull * gx / G * dt; V.z -= K.pull * gz / G * dt;
-      const dr = K.drag * (K.stand + (K.crouch - K.stand) * R.crouch) * (1 + (K.ice - 1) * R.ice); let slow = dr * v * v + dp * (K.deep + v * .55) + Math.abs(R.e) * K.scrub * v + (R.brake > .1 && v > K.brake.least ? K.brake.by * R.brake : 0); if (v > K.most) slow += (v - K.most) * 6; const f = Math.max(0, 1 - slow * dt / Math.max(.5, v)); V.x *= f; V.z *= f;
+      const dr = K.drag * (K.stand + (K.crouch - K.stand) * R.crouch) * (1 + (K.ice - 1) * R.ice) * (1 + (C.glide - 1) * Math.min(1, Math.abs(R.e) * 1.2)); let slow = dr * v * v + dp * (K.deep + v * .55) + Math.abs(R.e) * K.scrub * v + (R.brake > .1 && v > K.brake.least ? K.brake.by * R.brake : 0); if (v > K.most) slow += (v - K.most) * 6; const f = Math.max(0, 1 - slow * dt / Math.max(.5, v)); V.x *= f; V.z *= f;
       if (h < K.least && dp < .15 && R.brake < .5) { V.x += Math.sin(c) * K.push * dt; V.z -= Math.cos(c) * K.push * dt; } if (R.brake > .1 && h < K.brake.least) { V.x += Math.sin(c) * 9 * dt; V.z -= Math.cos(c) * 9 * dt; }
       // the edge turns the hood, the hood takes his way with it
-      const rad = (K.r0 + K.r2 * v * v) * (1 - (1 - K.hand.r) * R.hand); R.w = R.e * Math.max(v, 4) / rad; R.a += R.w * dt; if (Math.abs(ix) < .12) { const w = wide(s), aim = c - clamp((Math.abs(d) - w * .55) / (w * .6)) * Math.sign(d) * .45; R.a += wrap(aim - R.a) * K.home * dt; }
+      const rad = (K.r0 + K.r2 * v * v) * (1 - (1 - K.hand.r) * R.hand) * (1 - C.tight * R.bite * (1 - away)); R.w = R.e * Math.max(v, 4) / rad; R.a += R.w * dt; if (Math.abs(ix) < .12) { const w = wide(s), aim = c - clamp((Math.abs(d) - w * .55) / (w * .6)) * Math.sign(d) * .45; R.a += wrap(aim - R.a) * K.home * dt; }
       if (gone > 0) R.a += wrap(c - Math.sign(d) * K.lead.back * gone - R.a) * gone * K.lead.pull * dt;
-      const sl = wrap(R.a - va), g = (K.grip + (K.hand.grip - K.grip) * R.hand) * (1 + (K.gripIce / K.grip - 1) * R.ice), na = va + sl * (1 - Math.exp(-g * dt)), hh = Math.hypot(V.x, V.z); if (hh > 1) { V.x = Math.sin(na) * hh; V.z = -Math.cos(na) * hh; } R.slip = sl; R.a += wrap(na - R.a) * (1 - Math.exp(-1.2 * dt));
+      const sl = wrap(R.a - va), g = (K.grip + (K.hand.grip - K.grip) * R.hand + C.hold * R.bite) * (1 + (K.gripIce / K.grip - 1) * R.ice), na = va + sl * (1 - Math.exp(-g * dt)), hh = Math.hypot(V.x, V.z); if (hh > 1) { V.x = Math.sin(na) * hh; V.z = -Math.cos(na) * hh; } R.slip = sl; R.a += wrap(na - R.a) * (1 - Math.exp(-1.2 * dt));
       if (hand) R.pool = Math.min(K.hand.most, R.pool + K.hand.out * dt); else if (R.pool > 0) { if (R.pool > .8) { faster(R.pool); say('out', R.pool); } R.pool = 0; }
       // a jump
       const pw = I.upEnd > 0 ? clamp((I.upEnd - .12) / K.jump.full) : I.tap ? 0 : -1; I.upEnd = 0; I.tap = false; let jump = pw >= 0 && free && R.landed > K.jump.again;
       const y0 = p.y; p.x += V.x * dt; p.z += V.z * dt; const y1 = ground(p.x, p.z), vg = (y1 - y0) / dt;
       if (y1 - y0 > .5 + h * dt * 1.6) { p.x -= V.x * dt; p.z -= V.z * dt; const q = Math.sign(p.x - mid(CABIN.s0)) || 1; strike(q * .5, .87, { n: 'cabin' }); p.x += q * .3; return; }
       if (jump) { const J = K.jump.least + (K.jump.most - K.jump.least) * pw; V.y = Math.max(V.y, vg, -4) * .85 + J * (.45 + .55 * R.n.y); V.x += R.n.x * J * .55; V.z += R.n.z * J * .55; R.on = false; R.air = 0; R.e *= .4; p.y = y0 + V.y * dt; say('jump', pw); }
-      else if (vg < V.y - (K.hold + K.jump.fall) * dt && s > 20) { R.on = false; R.air = 0; R.coy = .12; if (V.y > K.jump.wall) V.y = K.jump.wall; p.y = y0 + V.y * dt; say('off'); }
+      else if (vg < V.y - (K.hold * (1 + C.press * R.bite) + K.jump.fall) * dt && s > 20) { R.on = false; R.air = 0; R.coy = .12; if (V.y > K.jump.wall) V.y = K.jump.wall; p.y = y0 + V.y * dt; say('off'); }
       else { R.load += (clamp((vg - V.y) / dt / 60, -1.5, 3) - R.load) * (1 - Math.exp(-14 * dt)); p.y = y1; V.y = vg; }
       R.spin -= wrap(R.spin) * (1 - Math.exp(-9 * dt)); R.flip -= wrap(R.flip) * (1 - Math.exp(-9 * dt));
       // a blow to one side

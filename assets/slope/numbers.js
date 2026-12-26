@@ -13,7 +13,10 @@ export const RIDE = {
   pull: 24, drag: .0074, crouch: .62, stand: 1, least: 8, push: 11, deep: 4, ice: .72, most: 39,
   // turning. edge = how quickly he goes from one edge to the other (spring, damping); r0 + r2 * v * v = radius of the curve; grip = how soon the hood goes where it points; scrub = speed lost in a hard curve; wide = furthest he turns away from the way down; home = how fast he comes back to it when the thumb rests
   // lead: near the edge of the run the ground brings him back even while the thumb is held outward: from `in` metres before the edge, fully after `over` metres, wall / ridge = that much later there; back = how far he then points inward, pull = how firmly
-  edge: [105, 18], r0: 3.2, r2: .034, grip: 5.2, gripIce: 2, scrub: .055, wide: 1.12, home: 1.5, lead: { in: 10, over: 10, wall: 7, ridge: 10, back: .35, pull: 5 },
+  edge: [105, 18], r0: 3.2, r2: .034, grip: 5.2, gripIce: 2, scrub: .055, wide: 1.12, home: 1.5, lead: { in: 15, over: 10, wall: 7, ridge: 10, back: .35, pull: 8 },
+  // the carve. dig = seconds until the edge has bitten in fully; press = how much more the edge holds him down on the snow over small bumps; tight = the curve so much tighter by then; hold = grip more; glide = the drag that is left on a clean edge
+  // link = metres a second for a change of edge at the right moment (first, second, third .. of the chain); good = how far the edge must have bitten in for the full push, from .. to; past `late` seconds on one edge the push fades; most = no push above this speed; light = how long he is light in between (bigger = shorter)
+  carve: { dig: .85, press: 1.2, tight: .38, hold: 5, glide: .82, link: [2.4, 3.2, 4], good: [.35, .75], late: 1.7, most: 58, light: 5.5 },
   // hand in the snow: the curve so much tighter, and the push out of it (metres a second for every second held, at most)
   hand: { r: .5, grip: 9, out: 3.2, most: 4.5 },
   // brake: how hard, never slower than this
@@ -27,7 +30,7 @@ export const RIDE = {
   // coming down: straight within `clean`, crooked past `bad`, falls past `fall`. gain = speed for it, turn = for every whole turn more
   land: { clean: .42, bad: .85, fall: 1.75, gain: 2.6, turn: 3.6, long: .55, hard: 21 },
   // hitting things. off = glancing blow (share of the width), keep = speed left (glancing, wobble, tumble), big = faster than this straight on = he tumbles, time = until he stands on the hood again, safe = nothing touches him that long afterwards, gap = seconds between two rams of the gnomes
-  hit: { off: .62, keep: [.86, .68, .52], big: 13, time: 1.3, safe: .9, gap: .8, wobble: 1 },
+  hit: { off: .78, keep: [.86, .68, .52], big: 13, time: 1.3, safe: .9, gap: .8, wobble: 1 },
   // his blow
   blow: { reach: 3.1, along: 3.4, time: .42, again: .3, gain: 1.6 },
   milk: { near: 1.35, gain: .22, tone: .055, top: 1.9 } };
@@ -36,23 +39,24 @@ export const CAM = {
   tall: { back: 4.7, up: 2.95, ahead: 9, look: .85, fov: 64 }, wide: { back: 4.0, up: 2.05, ahead: 9, look: .75, fov: 52 },
   // with speed: further back (metres per m/s), lower, lens wider by so many degrees between `from` and `to`
   far: .05, low: .012, more: 15, from: 13, to: 32,
-  // how quickly it swings behind him, sideways lag, tilt in a curve, how much of a jump it follows, sideways look into the curve
-  turn: 4.2, air: 1.6, rise: 5, fall: 9, tilt: .075, into: 1.6, shake: .16 };
+  // how quickly it swings behind him, sideways lag, tilt in a curve and how late it follows (smaller = later), how much of a jump it follows, sideways look into the curve
+  turn: 4.2, air: 1.6, rise: 5, fall: 9, tilt: .17, roll: 3, into: 1.6, shake: .16 };
 export const BODY = {
   // his sack: 1 = small, rolled up on the back of his belt, 0 = none
   sack: 1,
   // feet on the hood: half the distance between them, how far to the toes side, turned out; knees = how far they look outwards
   feet: { x: .37, z: .02, out: .30 }, knees: .55,
   // height of his hips above the hood: riding, crouched, in the air; deepest; sink = lower on an edge; back = how far they stay behind the middle, over the rear foot; bow = how far he bends forward when he just rides
-  hips: [.44, .345, .45], deepest: .28, sink: .05, back: -.10, bow: .34,
+  hips: [.44, .345, .45], deepest: .28, sink: .02, back: -.10, bow: .34,
   // a heavy man on soft knees: spring, damping, how hard a bump presses him down
   spring: [120, 13], bump: 11,
-  // lean = how much further than the hood he leans into a curve; open = hips and chest turned down the hill out of "sideways" (radians)
-  lean: .62, open: [.16, .30],
+  // lean = how much further than the hood he leans into a curve: on a fresh edge, and when it has bitten in; up = how far he comes up between two edges; open = hips and chest turned down the hill out of "sideways" (radians)
+  lean: [.36, .88], up: .10, open: [.16, .30],
   // chin up: he looks down the hill, not at the snow
   chin: .30,
   // where his hands hang, front (left) and rear (right): in arm lengths from the shoulder, x down the hill, y up, z to the toes
-  arms: { ride: [[.34, -.74, .22], [-.36, -.72, .20]], crouch: [[.40, -.62, .42], [-.40, -.60, .30]], toe: [[.36, -.78, .34], [-.52, -.52, .22]], heel: [[.42, -.48, .50], [-.44, -.62, .10]], brake: [[.55, -.42, .38], [-.55, -.40, .38]], air: [[.55, -.42, .30], [-.60, -.34, .18]], snow: [[.10, -.92, -.20], [-.10, -.95, .20]], tuck: [[.22, -.58, .52], [-.22, -.58, .52]], land: [[.50, -.80, .24], [-.52, -.78, .20]], hitL: [[.30, -.05, -.80], [0, 0, 0]], hitR: [[0, 0, 0], [.10, -.10, .90]] },
+  arms: { ride: [[.34, -.74, .22], [-.36, -.72, .20]], crouch: [[.40, -.62, .42], [-.40, -.60, .30]], toe: [[.36, -.78, .34], [-.52, -.52, .22]], heel: [[.42, -.48, .50], [-.44, -.62, .10]], toeIn: [[.30, -.62, .66], [-.62, -.22, -.18]], heelIn: [[.50, -.20, .62], [-.44, -.72, -.42]], light: [[.62, -.40, .30], [-.62, -.36, .20]],
+    brake: [[.55, -.42, .38], [-.55, -.40, .38]], air: [[.55, -.42, .30], [-.60, -.34, .18]], snow: [[.10, -.92, -.20], [-.10, -.95, .20]], tuck: [[.22, -.58, .52], [-.22, -.58, .52]], land: [[.50, -.80, .24], [-.52, -.78, .20]], hitL: [[.30, -.05, -.80], [0, 0, 0]], hitR: [[0, 0, 0], [.10, -.10, .90]] },
   // how loosely they hang: spring, damping, thrown by a bump, thrown by the change of edge
   loose: [70, 11, 3.2, 1.1] };
 export const GNOME = { ahead: 34, v: 1.03, swerve: 5.5, ram: 1.25, knock: .4, from: [3.2, 5], lost: 7, seat: .30 };
