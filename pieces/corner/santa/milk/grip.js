@@ -4,6 +4,7 @@
 //   const H = bottleGrip(B, bottle, { profile, neck, belly, top, base });  H.step(e, k, f)   after the pose of the frame, every frame: e 0 = hanging by the neck, 1 = round the belly at his lips. k: how much his arm gives way so that it hangs, f: how much his fingers close (0 while a clip leads the arm)
 import * as T from 'three';
 import { holder } from '../../../../assets/sack/hold.js';
+import { rig } from '../rig.js';
 const V = (x, y, z) => new T.Vector3(x, y, z), c01 = x => Math.max(0, Math.min(1, x));
 // how thick finger and thumb are on the side of the bone that touches, and how far the skin of the palm lies in front of the knuckles, BULGE: the ball of the thumb gives thick things a bit more room; all as a part of the length of his palm (wrist to middle knuckle)
 const FLESH = [.205, .19, .17], THUMB = [.23, .21, .20], PALM = .40, AHEAD = .06, CLOSE = .13, BULGE = .16;
@@ -29,7 +30,7 @@ export function gripper(B, side = 'Right', A = holder(B)) {
 }
 // profile: [[half thickness, height], ...] in metres; neck, belly: how high up the bottle the middle of the fist is; base: { p, q } = where the clips think the bottle is in the hand (its foot, y runs to the opening). bottle: its foot is its origin, scale 1; it is hung on the hand here
 export function bottleGrip(B, bottle, o) {
-  const G = gripper(B, o.side || 'Right'), F = G.F, s = F.side, rad0 = radius(o.profile.filter(p => p[0] > .02)), rad = h => Math.max(rad0(h - .012), rad0(h), rad0(h + .012)), top = o.top ?? o.profile[o.profile.length - 1][1], J = [F.up, F.low, F.hand], thick = h => { let m = 0; for (let i = -2; i <= 2; i++) m = Math.max(m, rad(Math.max(0, h + i * .25 * G.size))); return m * (1 + BULGE); }, q0 = J.map(() => new T.Quaternion()), qc = J.map(() => new T.Quaternion()), d = V(), to = V(), a = V(), b = V(), c = V(), foot = V(), tip = V(), r = new T.Quaternion(), qh = new T.Quaternion(), inv = new T.Matrix4(), y = V(0, 1, 0); F.hand.add(bottle);
+  const RI = rig(B), G = gripper(B, o.side || 'Right'), F = G.F, s = F.side, rad0 = radius(o.profile.filter(p => p[0] > .02)), rad = h => Math.max(rad0(h - .012), rad0(h), rad0(h + .012)), top = o.top ?? o.profile[o.profile.length - 1][1], J = [F.up, F.low, F.hand], thick = h => { let m = 0; for (let i = -2; i <= 2; i++) m = Math.max(m, rad(Math.max(0, h + i * .25 * G.size))); return m * (1 + BULGE); }, q0 = J.map(() => new T.Quaternion()), qc = J.map(() => new T.Quaternion()), d = V(), to = V(), a = V(), b = V(), c = V(), foot = V(), tip = V(), r = new T.Quaternion(), qh = new T.Quaternion(), inv = new T.Matrix4(), y = V(0, 1, 0); F.hand.add(bottle);
   // where a bottle runs that lies in the hand as it is now
   const lie = (slant, h) => { G.read(); d.copy(G.u).multiplyScalar(Math.cos(slant)).addScaledVector(G.w, -Math.sin(slant)).normalize(); foot.copy(G.m).addScaledVector(G.n, PALM * G.size + thick(h)).addScaledVector(G.w, AHEAD * G.size).addScaledVector(d, -h); };
   const straight = k => { G.read(); r.setFromUnitVectors(G.w, at0(F.hand, a).sub(at0(F.low, b)).normalize()); G.turn(F.hand, r, k); };
@@ -43,7 +44,7 @@ export function bottleGrip(B, bottle, o) {
         straight(k); }
       if (e > 0 && o.base) { J.forEach((x, i) => { qc[i].copy(x.quaternion); x.quaternion.copy(q0[i]); }); F.up.updateMatrixWorld(true);
         // at his lips the bottle stays where the clip wants it, the hand goes down to its belly
-        G.read(); const h = o.belly, fist = V(), wd = G.w.clone(); at0(F.low, a); at0(F.up, b); const pole = a.sub(b).clone(); G.A.fist(o.side || 'Right', c); const off = c.clone().sub(G.m); fist.copy(drink).addScaledVector(up, h); wd.addScaledVector(up, -wd.dot(up)).normalize(); const nn = V().crossVectors(up, wd).multiplyScalar(s); fist.addScaledVector(nn, -(PALM * G.size + thick(h)) + off.dot(G.n)).addScaledVector(wd, -AHEAD * G.size + off.dot(G.w)); G.A.reach(o.side || 'Right', fist, up, wd, pole, 1);
+        G.read(); const h = o.belly, fist = V(), wd = G.w.clone(); at0(F.low, a); at0(F.up, b); const pole = a.sub(b).clone(); G.A.fist(o.side || 'Right', c); const off = c.clone().sub(G.m); fist.copy(drink).addScaledVector(up, h); wd.addScaledVector(up, -wd.dot(up)).normalize(); const nn = V().crossVectors(up, wd).multiplyScalar(s); fist.addScaledVector(nn, -(PALM * G.size + thick(h)) + off.dot(G.n)).addScaledVector(wd, -AHEAD * G.size + off.dot(G.w)); RI.hand(o.side || 'Right', fist, { along: up, fingers: wd, pole });
         J.forEach((x, i) => x.quaternion.slerpQuaternions(qc[i], x.quaternion.clone(), e)); F.up.updateMatrixWorld(true); }
       lie(SLANT * (1 - e), o.neck + (o.belly - o.neck) * e); inv.copy(F.hand.matrixWorld).invert(); bottle.position.copy(foot).applyMatrix4(inv); F.hand.getWorldQuaternion(qh); bottle.quaternion.setFromUnitVectors(y, a.copy(d).applyQuaternion(qh.invert())); bottle.updateMatrixWorld(true); tip.copy(foot).addScaledVector(d, top); G.wrap(tip, foot, rad, f); } };
   function at0(x, v) { return v.setFromMatrixPosition(x.matrixWorld); }
