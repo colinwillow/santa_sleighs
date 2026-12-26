@@ -2,11 +2,11 @@
 // Each is a group around the point it hangs on, in metres, looking at +z. No sheet of paint of their own: flat colours of the street's builder, outline by hull.
 import * as T from 'three';
 import { Build, rnd } from '../corner/build.js';
-const group = (B, M) => { const g = new T.Group(); for (const m of B.meshes(M)) if (m.geometry.attributes.position?.count) { m.frustumCulled = false; g.add(m); } return g; };
-const ball = (B, x, y, z, rx, ry, rz, o, n = 1) => { const g = new T.IcosahedronGeometry(1, n); g.scale(rx, ry, rz); g.translate(x, y, z); return B.add(g, { hull: 1, ink: 0, ...o }); };
+export const group = (B, M) => { const g = new T.Group(); for (const m of B.meshes(M)) if (m.geometry.attributes.position?.count) { m.frustumCulled = false; g.add(m); } return g; };
+export const ball = (B, x, y, z, rx, ry, rz, o, n = 1) => { const g = new T.IcosahedronGeometry(1, n); g.scale(rx, ry, rz); g.translate(x, y, z); return B.add(g, { hull: 1, ink: 0, ...o }); };
 const cone = (B, a, b, r, o, n = 5) => { const p = new T.Vector3(...a), d = new T.Vector3(...b).sub(p), l = d.length(), g = new T.ConeGeometry(r, l, n); g.translate(0, l / 2, 0); g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize())); g.translate(p.x, p.y, p.z); return B.add(g, { hull: 1, ink: 0, ...o }); };
 // round, standing, open or closed: from y0 to y1
-const can = (B, y0, y1, r0, r1, o, n = 10) => { const g = new T.CylinderGeometry(r1, r0, y1 - y0, n); g.translate(0, (y0 + y1) / 2, 0); return B.add(g, { hull: 1, ink: 0, ...o }); };
+export const can = (B, y0, y1, r0, r1, o, n = 10) => { const g = new T.CylinderGeometry(r1, r0, y1 - y0, n); g.translate(0, (y0 + y1) / 2, 0); return B.add(g, { hull: 1, ink: 0, ...o }); };
 export function mug(M) { const B = new Build(), s = 0xb9b7a6; can(B, -.075, -.050, .031, .034, { c: 0x4a2f20 }); can(B, -.050, .052, .034, .041, { c: s, gloss: .5 }); can(B, -.012, .022, .0385, .0400, { c: 0x8f8f83 }); can(B, .052, .070, .044, .044, { c: 0x4a2f20 }); can(B, .070, .084, .038, .034, { c: 0x33211a }); B.box(-.007, .007, .083, .090, .012, .027, { c: 0x1c1410, ink: 0 }); return group(B, M); }
 // curlers in rows over her head, from the forehead to the neck: a pink net at both ends, her hair wound round the middle. C = middle of the hair, R = half its size
 export function curlers(M, C = [0, .262, -.030], R = [.212, .190, .205]) {
