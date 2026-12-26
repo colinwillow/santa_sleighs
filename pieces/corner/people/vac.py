@@ -4,9 +4,11 @@ import sys, os, json; sys.dont_write_bytecode = True
 AC = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../santa/act'); OUTF = sys.argv[2]; sys.argv[2] = os.path.join(AC, 'elf'); __file__ = os.path.join(AC, 'arcade.py')
 exec(open(__file__).read().split('# HOOK:')[0])
 C = {}; s = lambda u, p=0.: float(np.sin((u + p) * 2 * np.pi)); up = lambda u, p=0.: max(0., s(u, p))
-def loop(name, n, f, once=False):
+def loop(name, n, f, once=False, spread=False):
     K = [put(**f(i / (n - 1 if once else n))) for i in range(n)] + ([] if once else [put(**f(0.))]); R, H = [np.array(v) for v in zip(*K)]
     for i in range(1, len(R)): R[i] *= np.where((R[i] * R[i - 1]).sum(-1, keepdims=True) < 0, -1, 1)
+    if spread:
+        for j in {k for x in FR for k in x}: R[:, j] = R0[j]
     R, H = R[::2], H[::2]; C[name] = {'fps': 15, 'frames': len(R), 'hips': [round(float(v), 4) for v in H.ravel()], 'tr': {x: [round(float(v), 4) for v in R[:, j].ravel()] for j, x in enumerate(g.names) if x.startswith('mixamorig') and not x.endswith(('_End', '4'))}}
     W, X = fk(K[0][0], np.where(np.arange(len(T0))[:, None] == h, K[0][1], T0)); print(name, len(R), 'right fist', X[I['RightHand']].round(2), 'left', X[I['LeftHand']].round(2))
 G = dict(L=(-.02, -.44, .40), R=(.22, -.42, .02), low=.6)
@@ -42,4 +44,12 @@ def ck(u): a = sm(u, .03, .18) * (1 - sm(u, .40, .50)); b = sm(u, .52, .66) * (1
 loop('check', 75, ck, True)
 # on his bottom in the snow or on a kerb: legs out, one foot rocks, the pipe across his lap
 loop('sit', 72, lambda u: d(G, hips=(0, -.60, -.10), tilt=-4 + 1.5 * s(u), spine=7 + 1.5 * s(u, .2), neck=-2 + 4 * s(u, .6), yaw=0, twist=-10, face=14 * s(u, .1), L=(-.10, -.40, .32), R=(.16, -.42, .10), l=(.10, .05, .62), r=(.13, .05, .56), toe=(-58 + 14 * s(u * 2), -52), out=(16 + 6 * s(u * 2, .2), 26)))
+# --- in Santa's fist, in the air, on somebody's head (throw.js). spread: his fingers open
+loop('dangle', 18, lambda u: d(G, tilt=-4 + 4 * s(u), spine=5, neck=12 + 5 * s(u * 2), roll=5 * s(u), face=16 * s(u, .2), L=(.42 + .06 * s(u, .2), .06 + .26 * s(u), .16 + .14 * s(u, .3)), R=(.42 + .06 * s(u, .7), .06 - .26 * s(u), .16 - .14 * s(u, .3)), l=(.06, .20 + .12 * s(u), .32 * s(u, .25)), r=(.06, .20 - .12 * s(u), -.32 * s(u, .25)), toe=(34, 34), low=0), spread=True)
+loop('flyr', 20, lambda u: d(G, tilt=2, spine=-5, neck=-16, roll=0, face=0, yaw=0, twist=8 * s(u), L=(.56, .22 + .10 * s(u * 2), .02), R=(.56, .22 - .10 * s(u * 2), .02), l=(.30, .16, .12 * s(u)), r=(.30, .16, -.12 * s(u)), toe=(50, 50), low=0), spread=True)
+loop('ball', 10, lambda u: d(G, hips=(0, -.1, 0), tilt=30, spine=20, neck=26, yaw=0, twist=0, face=0, L=(-.02, -.36, .34), R=(-.02, -.36, .34), l=(.05, .40 + .02 * s(u), .26), r=(.05, .40 - .02 * s(u), .26), toe=(20, 20)))
+loop('dizzy', 36, lambda u: d(G, hips=(0, -.60, -.10), tilt=-2 + 5 * s(u, .25), roll=9 * s(u), spine=5, neck=4 + 8 * s(u, .3), yaw=0, twist=0, face=16 * s(u, .1), L=(.02 + .04 * s(u), .16, .26), R=(.30, -.52, -.06), l=(.14, .05, .62), r=(.16, .05, .56), toe=(-50, -58), out=(22, 28)), spread=True)
+def cl(u): a, b = up(u) ** 2, up(u, .5) ** 2; return d(G, tilt=8, spine=5 + 4 * (a + b), neck=-6 + 10 * (a + b), roll=5 * s(u), yaw=0, twist=10 * s(u), face=0, L=(.10, .34 - .36 * a, .06 + .34 * a), R=(.10, .34 - .36 * b, .06 + .34 * b), l=(.20, .34, .34), r=(.20, .34, .34), toe=(30, 30), low=0)
+loop('cling', 14, cl)
+loop('ledge', 20, lambda u: d(G, tilt=-4 + 5 * s(u), spine=0, neck=-14, roll=4 * s(u), yaw=0, twist=0, face=0, L=(-.02, .50, .12), R=(-.02, .50, .12), l=(.05, .14 + .10 * s(u), .26 * s(u, .25)), r=(.05, .14 - .10 * s(u), -.26 * s(u, .25)), toe=(30, 30)))
 json.dump(C, open(OUTF, 'w'), separators=(',', ':'))
