@@ -54,3 +54,15 @@ Pictures: `images/feedback/push/inspect/garage_hands_before.jpg`, camera: `garag
 | letters, 2 of 5 | .1 m | both arms 7 cm in belly | right hand 70 cm at .1 s |
 
 **Freezes:** `?town=2&at=street`, walk home, sit in the chair: `rise.js` `again()` returns false when he has never got up (`S` is empty), `run.js` goes on to `body()` all the same, which throws in every frame, for good.
+
+## After the shared arm fix (`santa/belly.js`, Dec 26): deepest arm in his belly, before and after
+Ice kick 22 to 5 cm (one moment) | trousers 13 to 5 | fridge, drinking 11 to 5 | letters 7 to under 3 | diner stool 13 to 4 | diner milk 9 to under 3 | trailer door 16 to 4 | ice cream van, getting out 5 to under 3.
+Not touched by it, still there: right arm 22 cm in the trailer's outer wall on the way out, legs 27 cm in the letter heap (trousers), the hands that touch nothing, the jumps.
+
+## Correction: the camera pictures were wrong (Dec 26)
+`clear.js` lets what stands before him dissolve only in the picture for the screen, and only over a few drawn frames. This tool drew into a hidden picture, so walls and clocks stood in the way that nobody sees in the game. Now fixed in `inspect_page.js`; after steps without drawing (`step(dt, true)`) draw some 40 frames before looking.
+**Taken back:** garage front wall, clock, gas bottle, boards at the lens; living room door; trailer wall; the child's room "inside the sloping roof" (he is always free there).
+**Right:** child's room: black instead of the ceiling in the upper fifth of the picture. Garage by the fridges (he 3.4, 9.44, picture turned to 0): the light edge round the fridge becomes a solid cream slab when the fridge dissolves (`images/feedback/push/inspect/garage_camera.jpg`). Toy shop, inside: a strip of roof and sky at the upper edge.
+Also: `diner`, `toyshop`, `gingerbread` stand him outside, before the house. Inside was looked at by hand: diner 6 views, toy shop 4; gingerbread has not been looked at inside.
+
+**Jumps with `santa/cuts.js` off and on** (garage, biggest change of speed in one frame at 30 per second): letter, right hand 71 to 29 cm | trousers, right hand 59 to 32 | ice kick, head 33 to 30 (now at .9 s instead of 1.3 s) | fridge, head 21 and right hand 27: the same.

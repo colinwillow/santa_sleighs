@@ -33,5 +33,5 @@ export function begin(S) {
 // what the first minutes in the garage come to (docs/STORY.md, beat 1), without playing them
 function dressed(S, H, G) {
   const { UN, wears, W, K, D, SK, Q } = G; D.melt(); UN?.pants(true); UN?.boot(true); UN?.lids(false); wears.pants = wears.boot = wears.hat = true; W?.taken?.removeFromParent(); W?.on(); for (const n of ['pants', 'boot', 'ice', 'crack0', 'crack1']) if (K.parts[n]) K.parts[n].visible = false;
-  for (const n of ['bottle_1', 'bottle_2']) H.B.bones[n]?.scale.setScalar(1); G.T = 99; for (let i = 0; i < 160 && G.mode !== 'play'; i++) G.step(1 / 20); Q.gate = 1; for (let i = 0; i < 3; i++) G.step(1 / 30);
+  for (const n of ['bottle_1', 'bottle_2']) H.B.bones[n]?.scale.setScalar(1); /* his body goes along: he sits, he gets up. Sitting down later needs the pose he sat in (rise.js again) */ G.T = 99; H.M.pose(1 / 20); for (let i = 0; i < 160 && G.mode !== 'play'; i++) { G.step(1 / 20); H.M.pose(1 / 20); } Q.gate = 1; for (let i = 0; i < 3; i++) G.step(1 / 30);
 }

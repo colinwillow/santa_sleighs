@@ -12,7 +12,7 @@ const THREE = {
   sit_sleigh: { seat: [0, 1.12, -.06], hand: [.33, 1.262, .36], foot: [.19, .80, .36], palm: 0, lean: 0 },
   sit_booth: { seat: [0, .57, -.10], hand: [.33, .875, .42], foot: [.24, .21, .34], palm: 1, curl: .06, lean: .02, toe: -.20 },
   sit_stool: { seat: [0, .82, 0], hand: [.36, 1.0, .30], foot: [.26, .50, .38], palm: 1, curl: .3, lean: .0, toe: -.12 },
-  sit_counter: { seat: [0, .82, -.10], hand: [.34, 1.085, .36], foot: [.20, .33, .20], palm: 1, curl: .16, lean: .02, toe: -.10 } };
+  sit_counter: { seat: [0, .82, -.17], hand: [.41, 1.085, .45], pole: [1, -.35, -.05], foot: [.20, .33, .20], palm: 1, curl: .16, lean: -.02, toe: -.10 } };
 // WHO=elf: half as tall, so he sits on the very edge, leans to reach what is before him, and his feet hang in the air. sit_beside: a passenger, fists on his belly. mouth: his head bone stands on its head
 const ELF = {
   sit_sleigh: { seat: [0, 1.13, .27], hand: [.24, 1.29, .52], foot: [.12, .92, .52], palm: 0, lean: .26, toe: .06 },
@@ -61,12 +61,12 @@ const out = await p.evaluate(async ([name, SIT]) => {
     const lean = { Hips: -.04, Spine: .02 + SIT.lean, Spine1: .06, Spine2: .10, Neck: .05 + .10 * look - .16 * tip, Head: .02 + .14 * look - .26 * tip }; if (DK) { lean.Spine2 -= .05 * tip; }
     for (const n in lean) { const o = bone(n), w = Q().setFromAxisAngle(V(1, 0, 0), lean[n]).multiply(wq(o)), k = BODY[n.replace(/\d/, '')] || 0; set(o, w); if (k && src['mixamorig_' + n]) { const d = mean['mixamorig_' + n].clone().invert().multiply(R['mixamorig_' + n]); q.identity().slerp(d, k); o.quaternion.multiply(q); o.updateMatrixWorld(true); } }
     for (const [n, s] of [['Left', 1], ['Right', -1]]) { ik(bone(n + 'UpLeg'), bone(n + 'Leg'), bone(n + 'Foot'), FOOT(s), V(s * .35, 1, .2)); aim(bone(n + 'Foot'), bone(n + 'ToeBase'), FOOT(s).add(V(s * .05, .03 + (SIT.toe || 0), .3)));
-      ik(bone(n + 'Arm'), bone(n + 'ForeArm'), bone(n + 'Hand'), HAND(s), V(s, -.75, -.15)); aim(bone(n + 'Hand'), bone(n + 'HandMiddle1'), HAND(s).add(SIT.hat ? V(-s * .05, .1, .02) : V(-s * (SIT.palm ? .035 : .02), SIT.palm ? -.02 : -.035, .1)));
+      ik(bone(n + 'Arm'), bone(n + 'ForeArm'), bone(n + 'Hand'), HAND(s), SIT.pole ? V(s * SIT.pole[0], SIT.pole[1], SIT.pole[2]) : V(s, -.75, -.15)); aim(bone(n + 'Hand'), bone(n + 'HandMiddle1'), HAND(s).add(SIT.hat ? V(-s * .05, .1, .02) : V(-s * (SIT.palm ? .035 : .02), SIT.palm ? -.02 : -.035, .1)));
       // the back of the hand up, fingers round the bar
       const h = bone(n + 'Hand'), f = wp(bone(n + 'HandMiddle1')).sub(wp(h)).normalize(), across = wp(bone(n + 'HandIndex1')).sub(wp(bone(n + 'HandPinky1') || bone(n + 'HandRing1'))), want = SIT.hat ? V(0, 0, 1) : V(-s, 0, 0); across.addScaledVector(f, -across.dot(f)).normalize(); want.addScaledVector(f, -want.dot(f)).normalize(); set(h, Q().setFromUnitVectors(across, want).multiply(wq(h)));
       const ax = V(1, 0, 0); for (const F of ['Index', 'Middle', 'Ring', 'Pinky']) for (const [j, t] of [[1, .95], [2, 1.15], [3, .7]]) { const o = bone(n + 'Hand' + F + j); if (o) set(o, Q().setFromAxisAngle(ax, t * (SIT.curl ?? 1)).multiply(wq(o))); }
       if (DK && n === 'Right') { const rel = {}; for (const F of ['Index', 'Middle', 'Ring', 'Pinky']) for (const j of [1, 2, 3]) { const o = bone(n + 'Hand' + F + j); if (o) rel[F + j] = o; }
-        const w = swig(t, wp(h), wq(h), bone('Head')); ik(bone(n + 'Arm'), bone(n + 'ForeArm'), h, w.wr, V(-1, -.75 + .1 * w.up0, -.15)); set(h, w.q);
+        const w = swig(t, wp(h), wq(h), bone('Head')); ik(bone(n + 'Arm'), bone(n + 'ForeArm'), h, w.wr, SIT.pole ? V(-SIT.pole[0], SIT.pole[1], SIT.pole[2]) : V(-1, -.75 + .1 * w.up0, -.15)); set(h, w.q);
         // round the glass, in the hand's own turns: closed about its thumb side
         for (const [j, a] of [[1, .56], [2, .78], [3, .55]]) for (const F of ['Index', 'Middle', 'Ring', 'Pinky']) { const o = rel[F + j]; if (o) { const flat = Q().setFromAxisAngle(V(1, 0, 0), -(w.k * .14 + w.grip * (a - .14))); o.quaternion.slerp(flat.premultiply(FR[n + F + j]), Math.min(1, w.k * 1.6)); o.updateMatrixWorld(true); } }
         h.updateMatrixWorld(true); const inv = h.matrixWorld.clone().invert(); if (w.grip > .99) { const m = new T.Matrix4().makeRotationFromQuaternion(Q().setFromUnitVectors(V(0, 1, 0), held.up)).setPosition(held.base); m.premultiply(inv); const p = V(), q = Q(), k = V(); m.decompose(p, q, k); if (!info.glass) info.glass = { at: p.toArray().map(v => +v.toFixed(4)), turn: q.toArray().map(v => +v.toFixed(4)), from: +(DK.close[1] / DK.len).toFixed(4), to: +(DK.open[0] / DK.len).toFixed(4), stand: DK.glass }; info.miss = Math.max(info.miss || 0, wp(h).distanceTo(w.wr)); } }

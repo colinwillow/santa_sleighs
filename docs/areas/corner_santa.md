@@ -274,3 +274,19 @@ Comedy, nobody is hurt. All of it is in `pieces/corner/people/struck.js` (the he
 - Not met: Karen while she talks or works, the carhop while she hangs the tray, Mabel (she ducks), children and animals (`CHILD`, they hop aside), Roger (he has his own way), Walter in his house (his own fight there). In the club they sit: only the upper body takes it.
 - What comes off: `LOOSE` in struck.js. `part` = a box round loose bits of the model itself, `prop` = something small of ours.
 - Voices: `audio/fo_<who>_light_1.mp3`, `_hard_1`, `_cross_1` (up to 3 each; who = oldman, neighbour, waitress, karen, mailman), names into `SAYS`. Missing = silent.
+
+## His arms stay out of his belly (Dec 26): `santa/belly.js`
+- One guard, the last thing of all in `santa/index.js` (after every `M.pose`, whoever wrapped it, and after the milk): nobody has to look after it in his own scene. Clips, `rig.js`, cars, stools, the sack: all the same.
+- It turns only the upper arm: the elbow swings out while the hand stays where it is; only what that leaves lifts the whole arm off him. A hand that `R.hand` put somewhere keeps its place, unless that place is in his belly or the way there leads through him. Elbow bend and lengths never change. In a blow (`H.F.busy`, `sore`) it does nothing.
+- His shape is measured once on his own skin (26 heights x 36 directions) and bends with his back. About .17 ms a frame on the test computer. Numbers: `BELLY` at the top of the file.
+- Measure: `node tools/belly.mjs "query" steps...` (depth and jump per frame, without and with it in the same pose, and pictures). `CORNER.H.belly.on = false` switches it off.
+- The stool clips were wrong themselves, an elbow could not save them: `sit_counter`, `sit_counter_drink` (WHO=3) sit 7 cm further back, hands wider; the glass stands 24 cm to his left, not right before him (`LEFT` in `assets/diner/room.js`).
+- Sheet: `images/feedback/push/corner/belly.jpg`.
+
+## The cigar's smoke on the lift (Dec 26): `santa/life.js`, table `RUSH`
+Only while the floor under the lamp moves (`TOWN2.LI.phase`): closer, wider puffs that keep most of his fall, so they make one thick streak up the shaft. When he brakes it comes down on him, is stopped by his shoulder and spreads to the side. On the way up the same, downwards. Walking, running and jumping use the old numbers (`SMOKE`).
+
+## No joint jumps (Dec 26): `santa/cuts.js`
+Many things pose him one after the other (clips, cars, stools, the sack). Where one hands over to the next, a knee or arm used to turn up to 90 degrees between two pictures. `cuts.js` runs after the pose and before `belly.js`: a joint that is suddenly somewhere else than it was heading is led over from where it was, in about a tenth of a second. Smooth movement, however fast, is left alone; blows, being hit and aiming too. Table `CUTS`; `CORNER.H.cuts.on = false` is without it, `.count` how often it stepped in.
+Measure: `node tools/belly.mjs "drive=mail&hunt=0" fast use:enter 7 pops:in now 7 pops:out` lists every joint that turns more than 40 degrees in one frame. With a monster near (`hunt=1`) he gets in four times as fast.
+Picking up the sack (`assets/sack/index.js`): first he turns to it (up to .34 s longer when it lies right behind him, `FACE`), then he reaches, his hand goes round his belly.
