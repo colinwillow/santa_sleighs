@@ -31,7 +31,7 @@ void main(){ vec2 B=vB.xy; float L=length(B), d;
   let made = 0; function put(f, k, dt) {
     const c = Math.cos(f.yaw), s = Math.sin(f.yaw), [a, b] = f.r, m = (f.long || 1) * FLAT.len; f.len = f.len === undefined ? m : m > f.len ? m : f.len + (m - f.len) * (1 - Math.exp(-FLAT.slow * dt));
     let { x, z } = away(f.x, f.z, f.h); const l = Math.hypot(x, z), most = f.h * f.len; if (l > most) { x *= most / l; z *= most / l; } if (S.indoors) { x *= .3; z *= .3; } x += f.lx || 0; z += f.lz || 0;
-    const g = S.ground(f.x, f.z), up = f.y - g > .3 && !f.lift ? 0 : clamp(S.ground(f.x + x, f.z + z) - f.y, -.4, .4), i = made++ * 4;
+    const g = S.ground(f.x, f.z), up = f.y - g > .3 ? 0 : clamp(S.ground(f.x + x, f.z + z) - f.y, -.4, .4), i = made++ * 4;
     iP.array[i] = f.x; iP.array[i + 1] = f.y; iP.array[i + 2] = f.z; iP.array[i + 3] = k; iA.array[i] = a * c; iA.array[i + 1] = -a * s; iA.array[i + 2] = b * s; iA.array[i + 3] = b * c;
     iB.array[i] = (x * c - z * s) / a; iB.array[i + 1] = (x * s + z * c) / b; iB.array[i + 2] = f.round ? f.tip || FLAT.head : 0; iB.array[i + 3] = up; }
   // where a thing stands and how it lies, from its root: tipped over, its shadow lies along it
@@ -41,7 +41,7 @@ void main(){ vec2 B=vB.xy; float L=length(B), d;
   function sift() { if (!S.here) return; for (const A of things.keys()) if (!S.here.has(A)) things.delete(A); for (const A of S.here) { if (things.has(A)) continue; const it = A.item, set = A.set?.id || A.set || ''; if (!it || typeof set !== 'string' || !set || A.fixed || A.sort0 === '' || !it.size || !kind(it.id.split('/').pop(), set, it.tags, it.size)) { things.set(A, null); continue; } const [w, h, d] = it.size, one = A.solids?.length === 1 && A.solids[0].r != null; things.set(A, { A, tall: h * (one || set === 'monsters' ? 1 : FLAT.box), round: one || set === 'monsters', tip: TIP(it.id.split('/').pop()), r: [Math.max(.06, w * .46), Math.max(.06, d * .46)], k: 1 }); } }
   // ---- what the street's shadow is drawn without: hide() before, show() after
   const hid = [], nil = []; let baking = false;
-  const F = { mesh, own, things, kind, tick: 0, pics: null,
+  const F = { S, mesh, own, things, kind, tick: 0, pics: null,
     add(o) { const f = { r: [.4, .4], h: 1, tall: o.h || 1, x: 0, y: 0, z: 0, yaw: 0, k: 1, ...o, end() { const i = own.indexOf(f); if (i >= 0) own.splice(i, 1); } }; own.push(f); return f; },
     hide() { baking = true; sift(); const off = o => { if (o?.visible) { o.visible = false; hid.push(o); } }; off(mesh); for (const f of own) if (!f.cast) { off(f.root); f.also?.forEach(off); } if (S.indoors) return;
       for (const f of things.values()) if (f) { const s = f.A.root.scale.x; f.r0 ||= f.r; f.r = [f.r0[0] * s, f.r0[1] * s]; off(f.A.root); }
