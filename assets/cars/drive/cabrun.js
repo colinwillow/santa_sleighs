@@ -66,5 +66,5 @@ export const cab = X => async (S, H, A, J, snow, snd, o) => {
     if (J.state === 'out' && !E.wait && t >= (OUT.frames - 1) / OUT.fps) { const [x, z, a] = FIT.leave; from.p.set(x, 0, z).applyMatrix4(A.root.matrixWorld); from.yaw = J.yaw + a * Math.PI / 180; J.door = 0; J.drop = 0; E.fast = E.busy = false; for (const [b, o, c] of was) { b.quaternion.copy(o); b.position.copy(c); } loose(); return true; } return false; };
   // the car's own people go on with what they do
   if (more) { if (more.inks) E.inks = more.inks; const own = E.own, step = E.step; for (const k in more) if (!(k in E)) { if (typeof more[k] === 'function') E[k] = (...a) => more[k](...a); else Object.defineProperty(E, k, { get: () => more[k], set: x => { more[k] = x; }, enumerable: true }); } E.own = dt => { const r = own(dt); more.step?.(dt); return r; }; E.step = dt => { step(dt); more.step?.(dt); }; }
-  E.moves = { IN, OUT, get t() { return t; }, set t(x) { t = x; }, blocked }; return E;
+  E.moves = { IN, OUT, HANDS, get t() { return t; }, set t(x) { t = x; }, blocked }; return E;
 };
