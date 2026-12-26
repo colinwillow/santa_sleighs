@@ -6,6 +6,7 @@ import { V, clamp, mix } from '../rig.js';
 import { K } from '../car.js';
 import { body } from '../../../pieces/corner/santa/body.js';
 import { sm } from '../../../pieces/corner/santa/moves.js';
+import { clasp } from '../../../pieces/corner/santa/clasp.js';
 const MAN = { ground: [-1.75, 1.0], sill: [-.90, .40, .50], turn: -.35, frame: [-.90, 1.62, .90], hop: .55 }, REAR = -1.95;
 export async function crew(S, H, A, J, snow, snd) {
   const M = await body(S.scene, 'mailman'), b = M.bones, mixer = new T.AnimationMixer(M.model), act = n => { const a = mixer.clipAction(M.clips.find(c => c.name === n)); a.play(); a.paused = true; return a; }, idle = act('idle'), look = act('look'); look.setEffectiveWeight(0);
@@ -38,9 +39,9 @@ export async function crew(S, H, A, J, snow, snd) {
     while (owed > 1) { owed--; const i = next++ % L.length; if (L[i]?.h) continue; if (++leaf % 7 === 0) snd.go('leaf', .3, 1.1); at(v, (R() * 2 - 1) * .55, 1.0 + R() * .55, REAR - .08); L[i] = { p: v.clone(), v: V(fx * (J.v * .35 - 1.1) + (R() * 2 - 1) * .9, 1.2 + R() * 2, fz * (J.v * .35 - 1.1) + (R() * 2 - 1) * .9), r: R() * 6, s: 4 + R() * 9, f: R() * 6, on: true }; }
     L.forEach((o, i) => { const g = p[names[i]]; if (!o) return; if (o.h) lie(o, dt); else if (o.on) { o.v.y -= 7 * dt; const dr = Math.exp(-1.6 * dt); o.v.x *= dr; o.v.z *= dr; if (o.v.y < 0) o.v.y *= Math.exp(-3 * dt); o.p.addScaledVector(o.v, dt); o.p.x += Math.sin(t * 6 + o.f) * .5 * dt; o.r += o.s * dt; const y = Math.max(snow.at(o.p.x, o.p.z), S.ground(o.p.x, o.p.z)) + .03; if (o.p.y < y && o.v.y < 0) { o.p.y = y; o.on = false; } }
       if (!o.h) q.setFromEuler(o.on ? eu.set(o.r, o.r * .7, Math.sin(o.r) * .5) : eu.set(.10, o.r, .08)); g.visible = true; m4.copy(A.root.matrixWorld).invert().multiply(m4b.compose(o.p, q, big.setScalar(o.big || 1))).decompose(g.position, g.quaternion, g.scale); }); };
-  const m4b = new T.Matrix4(), big = V(1, 1, 1), hands = ['Left', 'Right'].map(s => H.B.bones[`mixamorig_${s}Hand`]);
-  // the reins: from his fists to the mirrors
-  const reins = () => { const on = J.state === 'drive' || (J.state === 'in' && J.t / J.hop > .8); hands.forEach((h, i) => { const g = p[i ? 'reinR' : 'reinL']; if (!g) return; g.visible = on; if (!on) return; v.setFromMatrixPosition(h.matrixWorld); A.root.worldToLocal(v); e.set((i ? -1 : 1) * 1.10 * K, 1.72 * K, 1.12 * K); g.position.copy(v); c.copy(e).sub(v); const l = c.length(); g.quaternion.setFromUnitVectors(w.set(0, 0, 1), c.normalize()); g.scale.set(1, 1, l); }); };
+  const m4b = new T.Matrix4(), big = V(1, 1, 1), high = V(0, 0, 0), CL = clasp(H.B);
+  // the reins: from his fists to the mirrors. He holds them clear of the snow on the bonnet
+  const reins = () => { const on = J.state === 'drive' || (J.state === 'in' && J.t / J.hop > .8); ['Left', 'Right'].forEach((s, i) => { const g = p[i ? 'reinR' : 'reinL']; if (!g) return; g.visible = on; if (!on) return; CL.rein(s, v, high.set(0, .15, .04).transformDirection(A.root.matrixWorld).multiplyScalar(.155)); A.root.worldToLocal(v); e.set((i ? -1 : 1) * 1.10 * K, 1.72 * K, 1.12 * K); g.position.copy(v); c.copy(e).sub(v); const l = c.length(); g.quaternion.setFromUnitVectors(w.set(0, 0, 1), c.normalize()); g.scale.set(1, 1, l); }); };
   for (const n of names) p[n].visible = false;
   A.act('doorR', 1); const inks = []; M.model.traverse(o => { if (o.isSkinnedMesh && o.name === 'ink') inks.push(o); }); return { man: M, inks, letters: L, meet: bury, step(dt) { t += dt; noise(dt); man(dt); mail(dt); reins(); } };
 }

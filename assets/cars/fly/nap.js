@@ -1,13 +1,14 @@
 // Santa's sleigh asleep beside the road: snowed in, its lamp out, its clockwork still. When he comes near it wakes like an old dog: the lamp flickers on, it shakes itself and the snow flies off.
 // Once he sits, he jerks the reins: it coughs, black smoke, the lamp dies; again; at the third jerk it goes.
 // const N = nap(S, A, J, H, snd); N.asleep; N.step(dt) once a frame; N.cough(dt) while he sits and it will not start: true when it does; N.reins(on) after he is posed; N.jerk() his arms
+import { clasp } from '../../../pieces/corner/santa/clasp.js';
 import * as T from 'three';
 import { V, clamp } from '../rig.js';
 import { sm } from '../../../pieces/corner/santa/moves.js';
 import { pool } from './shots.js';
 const NEAR = 6.5, SHAKE = 1.15, JERK = [.45, 1.65, 3.05], END = 3.3, DRIFTS = 5, N = 60;
 export function nap(S, A, J, H, snd) {
-  const p = A.parts, R = Math.random, lump = pool(S, new T.IcosahedronGeometry(1, 0), N, 0), L = Array.from({ length: N }, () => ({ t: 0, p: V(0, 0, 0), v: V(0, 0, 0), s: 0, up: 0 })), m4 = new T.Matrix4(), q = new T.Quaternion(), sc = V(0, 0, 0), ax = V(.6, .8, 0), v = V(0, 0, 0), w = V(0, 0, 0), c = new T.Color(), hands = ['Left', 'Right'].map(s => H.B.bones[`mixamorig_${s}Hand`]);
+  const p = A.parts, R = Math.random, lump = pool(S, new T.IcosahedronGeometry(1, 0), N, 0), L = Array.from({ length: N }, () => ({ t: 0, p: V(0, 0, 0), v: V(0, 0, 0), s: 0, up: 0 })), m4 = new T.Matrix4(), q = new T.Quaternion(), sc = V(0, 0, 0), ax = V(.6, .8, 0), v = V(0, 0, 0), w = V(0, 0, 0), c = new T.Color(), CL = clasp(H.B);
   const bent = [['LeftForeArm', -.55], ['RightForeArm', -.55], ['Spine1', -.14]].filter(([n]) => H.B.bones['mixamorig_' + n]).map(([n, a]) => ({ b: H.B.bones['mixamorig_' + n], a, was: new T.Quaternion(), now: new T.Quaternion(9, 9, 9, 9) }));
   let i = 0, t = -1, pull = 9, dead = 0; const M = { asleep: true };
   const puff = (x, y, z, n, kind) => { v.set(x, y, z).applyMatrix4(A.root.matrixWorld); const f = Math.sin(J.yaw), g = Math.cos(J.yaw); for (let k = 0; k < n; k++) { const o = L[i], dark = kind === 'smoke'; o.t = o.len = dark ? .9 + R() * .7 : .6 + R() * .6; o.up = dark ? 1 : 0; o.p.copy(v).add(w.set(R() - .5, R() * .3, R() - .5).multiplyScalar(dark ? .15 : .7)); o.v.set((R() - .5) * (dark ? .8 : 3.4), dark ? .5 + R() * .8 : 1.4 + R() * 2.2, (R() - .5) * (dark ? .8 : 3.4)); if (dark) { o.v.x -= f * .8; o.v.z -= g * .8; } o.s = dark ? .07 + R() * .07 : .05 + R() * .09; lump.setColorAt(i, dark ? c.setRGB(.24, .26, .22) : c.setRGB(.80, .77, .65)); i = (i + 1) % N; } lump.instanceColor.needsUpdate = true; };
@@ -23,5 +24,5 @@ export function nap(S, A, J, H, snd) {
       return J.t >= END; },
     // his fists come up and back with every jerk. A bone that his clip does not turn is put back first, or it would add up
     jerk() { for (const o of bent) if (o.b.quaternion.equals(o.now)) o.b.quaternion.copy(o.was); const k = Math.exp(-pull * 5) * Math.min(1, pull * 14); for (const o of bent) { o.was.copy(o.b.quaternion); if (k > .01) o.b.quaternion.multiply(q.setFromAxisAngle(w.set(1, 0, 0), o.a * k)); o.now.copy(o.b.quaternion); } },
-    reins(on) { const wave = Math.exp(-pull * 4) * .5; hands.forEach((h, n) => { const g = p[n ? 'reinR' : 'reinL']; if (!g) return; g.visible = on; if (!on) return; v.setFromMatrixPosition(h.matrixWorld); p.body.worldToLocal(v); w.set((n ? -1 : 1) * .40, 1.13, 1.62); g.position.copy(v); w.sub(v); const l = w.length(); g.quaternion.setFromUnitVectors(sc.set(0, 0, 1), w.normalize()); g.scale.set(1, 1 + wave * 30, l); }); } });
+    reins(on) { const wave = Math.exp(-pull * 4) * .5; ['Left', 'Right'].forEach((s, n) => { const g = p[n ? 'reinR' : 'reinL']; if (!g) return; g.visible = on; if (!on) return; CL.rein(s, v); p.body.worldToLocal(v); w.set((n ? -1 : 1) * .40, 1.13, 1.62); g.position.copy(v); w.sub(v); const l = w.length(); g.quaternion.setFromUnitVectors(sc.set(0, 0, 1), w.normalize()); g.scale.set(1, 1 + wave * 30, l); }); } });
 }
