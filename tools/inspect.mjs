@@ -6,7 +6,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), arg = (k, d) =
 const INTO = 'for (let i = 0; i < 3000 && !IN.ready; i++) await new Promise(k => setTimeout(k, 20)); IN.go(0, .1, .6, 0); for (let i = 0; i < 40; i++) CORNER.step(1 / 30, true);';
 // scene = the garage's first minutes are over; box: x0, x1, z0, z1 he stays in; from = where he starts
 export const PLACES = {
-  garage: { q: 'garage=1', scene: 1, from: [-.5, 6], box: [-6, 6, 3.6, 12] }, garage_out: { q: 'garage=1', scene: 1, from: [-.65, 1], box: [-20, 20, -30, 3] },
+  garage: { q: 'garage=1&tap=0', scene: 1, from: [-.5, 6], box: [-6, 6, 3.6, 12] }, garage_out: { q: 'garage=1&tap=0', scene: 1, from: [-.65, 1], box: [-20, 20, -30, 3] },
   town: { q: 'town=2&at=street&karen=0' }, town_garage: { q: 'town=2&at=street&karen=0', from: [-.5, 6], box: [-6, 6, 3.6, 12] }, title: { q: '' }, home: { q: 'inside=1' }, walter: { q: 'walter=1' }, diner: { q: 'try=diner/diner_whole&empty=1&people=0' }, diner_lot: { q: 'layout=diner_lot&place=1&empty=1&walk=1' },
   club: { q: 'club=1' }, yard: { q: 'layout=tinker_yard&place=1&empty=1&walk=1' }, plow: { q: 'town=2&at=street&plow=1' }, lot: { q: 'lot=1&horde=0' }, oldtown: { q: 'town=1' }, trees: { q: 'layout=tree_lot&place=1&empty=1&walk=1' }, kitchen: { q: 'kitchen=1' }, toyshop: { q: 'toyshop=1' }, gingerbread: { q: 'gingerbread=1' }, deliver: { q: 'deliver=1' },
   // inside the two homes: js = how he gets in
