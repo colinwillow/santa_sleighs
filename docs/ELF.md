@@ -57,3 +57,9 @@ STEP 1 stands (Dec 26, shipped unverified): pieces/corner/people/roger.js. He tr
 
 ## Order, each its own small step, only on Colin's word
 1. He follows everywhere and vacuums. 2. Grab and throw. 3. Being him, with one small place made for it: Walter's attic. 4. The snow gun.
+
+## Grabbing and throwing him (built Dec 26, `pieces/corner/people/throw.js`; tables GRAB, FLY, CLING)
+- Hand button within 2.5 m: Santa has him by the collar, the vacuum drops where he was. A swipe hits with him (arcade blows of the cane, `window.ROGER.held` in `santa/fight.js`), the button again puts him down.
+- The throw button takes him like a grenade: `MILK.load({ icon, hand, go })` in `assets/weapons/milk.js` is open to anything else that should be thrown from that button; `load(null)` takes it off.
+- Big ones (from 1.6 m, with a head): he hangs on the face, they stagger blind (`foe.blind`) and bump into others. Small ones he bowls over. A nutcracker throws him back after 1.25 s: the hand button catches him while he is within 4.5 m.
+- On the ground: rolls, sits dizzy (longer the more he was used as a club), gets up, angry, back to the vacuum. On a roof or behind a fence: after 3 s he comes walking round a corner.
