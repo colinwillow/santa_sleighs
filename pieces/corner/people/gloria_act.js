@@ -2,7 +2,11 @@
 // Everything is a table: WAY = where she stands and looks, SAY = sounds, PULLS = the sweaters, SHOTS = what the seat sees. Her feet are planted and step (feet below), only the long walk is a clip.
 // The seat view: when the curtain opens and no thumb is on the glass, he sits at the front of the bar and the picture stays there. Any push of a stick, or a button, gives the camera back at once.
 import * as T from 'three';
-import { gloria } from './gloria.js';
+import { gloria, RATE } from './gloria.js';
+import { knitting } from './gloria_bar.js';
+import { seatOf } from '../../../assets/club/bar.js';
+import { GLORIA } from '../../../assets/club/guests.js';
+import { FY, TOP, OUT } from '../../../assets/club/plan.js';
 import { sweaters } from './gloria_sweater.js';
 import { rig } from '../santa/rig.js';
 import { hatOff } from '../santa/hatoff.js';
@@ -19,10 +23,12 @@ const SAY = [[.5, 'ms_cough', .5, .85], [1.5, 'ms_cough', .35, 1.1], [16.2, 'st_
 // what the seat sees: [from, place, point it looks at, height of the picture as an angle in degrees upright / sideways, metres it creeps closer]
 const SHOTS = [[-9, [-.02, 2.06, 4.20], [.14, 1.55, -1.95], 50, 40, .35], [18.0, [.34, 2.32, -.42], [.0, 2.23, -1.9], 34, 30, .05], [21.9, [-.02, 2.06, 4.20], [.14, 1.55, -1.95], 49, 39, .55], [35.6, [-.02, 2.06, 4.20], [.22, 1.5, -2.1], 50, 40, 0]];
 const SEAT = 4;
+// between two numbers. seat: her hip bones above the seat; turn: she sits a bit towards the room; foot: [out to the side, above the rail's floor, before the middle of the stool]; WALK = from behind the curtain, round the end of the bar, to her stool: [x, z, height of the floor]; hurry = her walk when the pianola calls
+const BAR = { hip: .93, turn: .22, foot: [.10, .275, .13], stool: .55, up: 1.7, hurry: 1.0, sigh: 1.1, stitch: 1.55, rows: 150 }, WALK = [[1.15, -4.55, .8], [1.30, -3.95, .8], [1.62, -3.45, .3], [3.0, -3.45, .3], [3.85, -2.7, .3], [3.85, .25, .3]];
 export async function act(A, H) {
   const S = H.S, root = A.root, ry = root.rotation.y, w = (x, y, z, o = V()) => root.localToWorld(o.set(x, y, z)), mark = A.spots.gloria_mark.at, back = A.spots.gloria_curtain.at;
   const p = await gloria(S, { at: [0, -50, 0], yaw: 0, alone: 1 }), W = await sweaters(S, p), B = p.B, R = rig(B), O = hatOff(H.B).catch(() => null), RS = rig(H.B); let hat = null; O.then(o => { if (o) { hat = o; S.scene.add(o.hat); } }); p.seat = true; p.deaf = () => true; B.root.visible = false;
-  const all = Object.values(B.bones), was = all.map(b => b.quaternion.clone()), qa = new T.Quaternion(), qb = new T.Quaternion(), qc = new T.Quaternion(), X = V(1, 0, 0), Y = V(0, 1, 0), a = V(), b = V(), c = V(), bone = n => B.bones['mixamorig_' + n]; let held = false, pose0 = null;
+  const all = Object.values(B.bones), was = all.map(b => b.quaternion.clone()), qa = new T.Quaternion(), qb = new T.Quaternion(), qc = new T.Quaternion(), X = V(1, 0, 0), Y = V(0, 1, 0), a = V(), b = V(), c = V(), bone = n => B.bones['mixamorig_' + n]; let held = false, pose0 = null; const KN = knitting(S, B, W); S.solids.push(p.solid);
   const say = (n, v, r) => A.say(n, v, r), turn = (n, axis, r) => { if (Math.abs(r) < 1e-4) return; const o = bone(n); o.parent.getWorldQuaternion(qa); qb.setFromAxisAngle(axis, r); o.quaternion.premultiply(qc.copy(qa).invert().multiply(qb).multiply(qa)); o.updateMatrixWorld(true); };
   // ---- her feet: they stand where they stand; when she has moved on from one of them it takes a step
   const F = { k: 0, set: null, L: null, R: null, sway: 0, low: 0 }, SIDE = [['Left', 1], ['Right', -1]]; const STEP = { time: .40, high: .055, far: .05, turn: .30, ahead: .5 };
@@ -49,15 +55,45 @@ export async function act(A, H) {
   const step0 = H.step; H.step = (dt, ...r) => { step0(dt, ...r); if (dt > 0) doff(dt); if (film.want > 0 && (film.want -= dt, H.seat?.settled || film.want <= 0)) { film.want = 0; film.on = H.B.nosmoke = true; A.club.order?.(); } if (film.on) { if (!A.inside) free(); else look(); } };
   let t0 = 0, on = false, clip = '', pull = -1, done = 0; const at = V(), old = { x: 0, z: 0, r: 0 };
   const M = mark, way = (t, o) => { let i = 0; while (i < WAY.length - 2 && WAY[i + 1][0] < t) i++; const q = WAY[i], r = WAY[i + 1], f = sm(t, q[0], r[0]); w(M[0] + q[1] + (r[1] - q[1]) * f, M[1], M[2] + q[2] + (r[2] - q[2]) * f, o); o.r = ry + q[3] + (r[3] - q[3]) * f; return o; };
-  const star = { time: TIME, p, W, film, get t() { return t0; },
-    come() { on = true; t0 = 0; done = 0; pull = -1; F.k = 0; clip = 'stand'; w(...back, p.pos); p.yaw = ry; p.go('stand'); B.root.visible = true; W.wear(0); W.away(); held = false; A.club.pile(1); if (idle > .8 && A.inside && H.P.grounded !== false && !window.DRIVE?.on) { const s = H.seat; if (!s?.busy) A.sitAt(H, SEAT, true); film.want = 1.5; } },
-    gone() { on = false; free(); manners.on = false; B.root.visible = false; W.wear(null); W.away(); W.step(false); A.club.pile(1); },
+  // ---- at the bar: sit (she knits), off (down from the stool), go (to the curtain), wait (behind it), home (back), on (up again)
+  const SLOW = RATE.walk, Q = seatOf(GLORIA), sitYaw = ry + Q.ry + BAR.turn, OUTSIDE = [Q.x + Q.nx * BAR.stool, Q.z + Q.nz * BAR.stool, FY], ROAD = [...WALK, OUTSIDE]; let life = 'sit', leg = 0, lt = 0, kind = 1, grown = .35, beat = 0, gaze = 0, up = 0, rest = 7, seatPos = null, inv = new T.Matrix4(), pulling = 0, roll = 0; const lv = V(), rv = V(), dl = V(), dr = V(), ball = V(), sd = V(), fw = V(), hp = V(), q0 = new T.Quaternion();
+  const before = () => { if (held) all.forEach((o, i) => o.quaternion.copy(was[i])); if (pose0) B.model.position.copy(pose0); }, after = () => { all.forEach((o, i) => was[i].copy(o.quaternion)); held = true; pose0 = (pose0 || V()).copy(B.model.position); };
+  const sitDown = () => { /* where her feet would stand so that she sits in the middle of the stool */ p.pos.set(0, 0, 0); const y = p.yaw; p.yaw = sitYaw; for (const n in p.w) p.w[n] = n === 'sit' ? 1 : 0; p.go('sit'); before(); p.step(0); after(); hp.setFromMatrixPosition(bone('Hips').matrixWorld); w(Q.x, FY + BAR.hip, Q.z, a); seatPos = V(a.x - hp.x, a.y - hp.y, a.z - hp.z); p.yaw = y; };
+  const walkTo = (i, dt) => { const g = ROAD[i]; w(g[0], g[2], g[1], at); const y = p.pos.y; const there = p.walk(at.x, at.z, dt); p.pos.y = y + Math.max(-1.6 * dt, Math.min(1.6 * dt, at.y - y)); return there; };
+  const knit = (dt, k) => { // k = 1 she works, 0 = her hands are down
+    const me = H.P.pos, d = Math.hypot(me.x - p.pos.x, me.z - p.pos.z), guest = d < 1.7 ? 1 : 0; rest -= dt; if (rest < 0) { rest = guest ? 6 + Math.random() * 4 : 10 + Math.random() * 9; up = guest ? 2.2 : 1.6; } up = Math.max(0, up - dt); const lookUp = sm(up, 0, .5); gaze += ((up > 0 && guest ? clamp(wrap(Math.atan2(me.x - p.pos.x, me.z - p.pos.z) - p.yaw), -1.25, 1.25) : 0) - gaze) * (1 - Math.exp(-4 * dt));
+    fw.set(Math.sin(p.yaw), 0, Math.cos(p.yaw)); sd.set(fw.z, 0, -fw.x); turn('Neck', Y, gaze * .45); turn('Head', Y, gaze * .55); turn('Spine1', sd, .05); turn('Neck', sd, .16 * (1 - lookUp)); turn('Head', sd, .20 * (1 - lookUp) - .02);
+    // stitch by stitch: the right needle dips in, goes round, comes back; every eighth she draws wool from the ball
+    const slow = 1 - .75 * lookUp; const b0 = Math.floor(beat / 8); beat += dt * BAR.stitch * slow * k; if (Math.floor(beat / 8) > b0) { pulling = 1; grown = Math.min(1, grown + 8 / BAR.rows); if (d < 4) say('ms_rustle', .10, 1.8); } pulling = Math.max(0, pulling - dt / .7); const u = beat % 1 * PI * 2, draw = Math.sin(pulling * PI); roll += pulling > 0 ? dt * 2.2 * draw : 0;
+    hp.setFromMatrixPosition(bone('Hips').matrixWorld); const place = (o, x, y, z) => o.copy(hp).addScaledVector(sd, x).addScaledVector(Y, y).addScaledVector(fw, z); place(lv, .105, .245 + .006 * Math.sin(u + 1), .335); place(rv, -.105 - .012 * Math.cos(u) - .10 * draw, .245 + .016 * Math.sin(u) + .07 * draw, .335 + .012 * Math.cos(u) + .04 * draw);
+    dl.copy(sd).multiplyScalar(-.80).addScaledVector(Y, .42).addScaledVector(fw, .34).normalize(); dr.copy(sd).multiplyScalar(.80 - .14 * Math.sin(u)).addScaledVector(Y, .42 + .16 * Math.cos(u)).addScaledVector(fw, .42).normalize();
+    R.hand('Left', lv, { k, along: dl, lean: 0 }); R.hand('Right', rv, { k, along: dr, lean: 0 }); R.at('Left', 'fist', lv); R.at('Right', 'fist', rv); w(Q.x - Q.nx * (OUT - .16) + Q.nz * .30, FY + TOP + .055, Q.z - Q.nz * (OUT - .16) - Q.nx * .30, ball); if (k > .5) KN.step({ left: lv, right: rv, dl, dr, ball, turn: roll, side: sd, fwd: fw, grown, kind }); else KN.show(false); };
+  const rail = k => { if (k <= 0) return; fw.set(Math.sin(sitYaw), 0, Math.cos(sitYaw)); sd.set(fw.z, 0, -fw.x); q0.setFromAxisAngle(Y, sitYaw); SIDE.forEach(([s, m]) => { w(Q.x, FY + BAR.foot[1], Q.z, c).addScaledVector(sd, m * BAR.foot[0]).addScaledVector(fw, BAR.foot[2]); R.foot(s, c, { k, turn: F.set ? qb.copy(q0).multiply(F.set[0].k === m ? F.set[0].q : F.set[1].q) : undefined }); }); };
+  const star = { ready: () => on || life === 'wait' || life === 'stage', get life() { return life; }, sitAt: () => { life = 'sit'; seatPos = null; },
+    // every frame while no number is on; seen = somebody can see into the club
+    idle(dt, seen, call) { if (on || dt <= 0) return; if (!seen) { if (B.root.visible) { B.root.visible = false; W.step(false); KN.show(false); } if (life !== 'wait') { life = 'sit'; seatPos = null; } return; }
+      if (!F.set) { p.pos.set(0, 0, 0); p.yaw = 0; p.go('stand'); for (const n in p.w) p.w[n] = n === 'stand' ? 1 : 0; p.step(0); learn(); after(); }
+      if (life === 'stage') life = 'home'; if (!seatPos) sitDown(); B.root.visible = life !== 'wait'; if (W.on !== 2 && life !== 'home') { W.wear(2); W.away(); } lt += dt; const set = n => { life = n; lt = 0; }, F0 = (x, o) => w(...[ROAD.at(-1)[0], FY, ROAD.at(-1)[1]], o);
+      if (life === 'wait') { if (!call) { set('home'); leg = 0; } else { W.step(false); return; } }
+      if (life === 'home' && leg === 0) { const g = ROAD[0]; w(g[0], g[2], g[1], p.pos); p.yaw = ry; leg = 1; W.wear(2); W.away(); RATE.walk = SLOW * 1.15; p.go('walk'); }
+      before(); let hands = 0, feetK = 0, y0 = null;
+      if (life === 'sit') { p.pos.copy(seatPos); p.yaw = sitYaw; p.go('sit'); hands = feetK = 1; if (call) set('sigh'); }
+      if (life === 'sigh') { p.pos.copy(seatPos); p.yaw = sitYaw; hands = 1 - sm(lt, .5, BAR.sigh); feetK = 1; if (lt > BAR.sigh) { set('off'); p.go('stand'); say('dn_squeak', .5, .9); } }
+      if (life === 'off' || life === 'on') { const u = life === 'off' ? lt / BAR.up : 1 - lt / BAR.up, e = sm(u, .05, .85); F0(0, b); p.pos.lerpVectors(seatPos, b, e); p.pos.y = seatPos.y + (b.y - seatPos.y) * sm(u, .1, .7); p.yaw = sitYaw; feetK = 1 - sm(u, .05, .35); if (life === 'on' && u < .6) p.go('sit'); if (lt >= BAR.up) { if (life === 'off') { set('go'); leg = ROAD.length - 2; RATE.walk = BAR.hurry; p.go('walk'); } else { set('sit'); p.pos.copy(seatPos); } } }
+      else if (life === 'go') { p.go('walk'); if (walkTo(leg, dt)) { if (leg-- === 0) { set('wait'); B.root.visible = false; W.step(false); p.solid.x = 1e4; return; } } }
+      else if (life === 'home') { p.go('walk'); if (leg < ROAD.length) { if (walkTo(leg, dt)) leg++; } else { p.go('stand'); if (p.face(sitYaw, dt) < .06) { set('on'); say('dn_squeak', .4, .8); } } }
+      p.step(dt); after(); if (life === 'sigh') { fw.set(Math.sin(p.yaw), 0, Math.cos(p.yaw)); sd.set(fw.z, 0, -fw.x); const g = Math.sin(clamp(lt / BAR.sigh) * PI); turn('Spine2', sd, -.10 * g); turn('Head', sd, -.22 * g); }
+      for (const o of B.root.children) if (o !== B.model) o.visible = life === 'go' || life === 'home'; if (feetK > 0) rail(feetK); if (hands > 0) knit(dt, hands); else KN.show(false); W.step(true); if (life === 'wait') p.solid.x = 1e4; },
+    time: TIME, p, W, film, get t() { return t0; },
+    come() { on = true; t0 = 0; done = 0; pull = -1; F.k = 0; clip = 'stand'; life = 'stage'; KN.show(false); RATE.walk = SLOW; w(...back, p.pos); p.yaw = ry; p.go('stand'); B.root.visible = true; W.wear(0); W.away(); held = false; A.club.pile(1); if (idle > .8 && A.inside && H.P.grounded !== false && !window.DRIVE?.on) { const s = H.seat; if (!s?.busy) A.sitAt(H, SEAT, true); film.want = 1.5; } },
+    gone() { on = false; life = 'home'; leg = 0; kind = (kind + 1) % 4; if (kind === 2) kind = 3; grown = 0; p.pos.y = -50; p.solid.y0 = p.solid.y1 = -50; p.solid.x = 1e4; free(); manners.on = false; B.root.visible = false; W.wear(null); W.away(); W.step(false); A.club.pile(1); },
     step(dt, t) { if (!on) return; const was0 = t0; t0 = t; film.t = t; const ran = x => was0 < x && t >= x, show = A.club.stage; if (dt <= 0) return;
       for (const [x, n, v, r] of SAY) if (ran(x)) say(n, v, r); for (const [x, n] of CLIP) if (t >= x && x >= done) { done = x + .001; if (n !== clip) { clip = n; p.go(n); if (n === 'yawn') p.A.yawn.time = 2.3; } }
       // the clips begin where they left off, whatever was laid on top is taken away first
       if (held) all.forEach((o, i) => o.quaternion.copy(was[i])); if (pose0) B.model.position.copy(pose0);
       const walks = t >= TT.walk && t < TT.there || t > 44.6;
       if (walks) { if (t < 20) p.walk(w(M[0], M[1], M[2], at).x, at.z, dt); else p.walk(w(back[0], back[1], back[2] - .3, at).x, at.z, dt); if (t < 20 && Math.hypot(at.x - p.pos.x, at.z - p.pos.z) < .08 && clip === 'walk') { clip = 'stand'; p.go('stand'); } } else if (t >= TT.there) { way(t, at); const k = 1 - Math.exp(-9 * dt); p.pos.x += (at.x - p.pos.x) * k; p.pos.z += (at.z - p.pos.z) * k; p.yaw += t < TT.there + .8 ? wrap(at.r - p.yaw) * k : (at.r - p.yaw) * k; }
+      for (const o of B.root.children) o.visible = true;
       p.step(dt); all.forEach((o, i) => was[i].copy(o.quaternion)); held = true; pose0 = (pose0 || V()).copy(B.model.position); if (!F.set) { p.step(0); learn(); }
       // feet
       const plant = !walks && t >= TT.there - .2; if (plant && !F.k) land(); if (!plant && t > 20 && F.k) F.k = 0; if (t < TT.walk) F.k = 0; if (plant) { F.k = Math.min(1, F.k + dt / .25); feet(dt, (p.pos.x - old.x) / dt, (p.pos.z - old.z) / dt, (p.yaw - old.r) / dt); } else F.sway *= Math.exp(-6 * dt); old.x = p.pos.x; old.z = p.pos.z; old.r = p.yaw;
