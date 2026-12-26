@@ -1,5 +1,5 @@
 // Everything in the garage that moves: what feeds him in his sleep, his chair, his clock, the gate. pose() in move.js moves it. Built at home over forty years out of what was lying around.
-import { ROOM as R, CHAIR, FACE, CLOCK, CRADLE, MUG, RAMP, RAIL, CRANE } from './plan.js';
+import { LIFTER, ROOM as R, CHAIR, FACE, CLOCK, CRADLE, MUG, RAMP, RAIL, CRANE } from './plan.js';
 import { build } from './arm.js';
 import { T, INK, rnd, cyl, lathe, ball, torus, rod, rrect, slab, soft, patch, arc, cookie, milk } from '../home/lib.js';
 const HP = Math.PI / 2, TAU = Math.PI * 2, TIN = 0x9aa197, TIND = 0x5f665d, WOOD = 0x7d5533, WOODD = 0x543920, TEAL = 0x4f7f74, RED = 0xa03a2c, BRASS = 0xb98d3c, CREAM = 0xd9cba0, metal = (c, o) => ({ c, t: 'metal', ...o }), wood = (c = WOOD, o) => ({ c, t: 'wood', ink: .008, ...o });
@@ -17,8 +17,9 @@ export function machine(P) {
   // a bucket stands where the pipe ends, a pump lifts it back into the tank
   lathe(B.push(5.52, 0, .37), [[0, .30], [.11, .30], [.15, .52], [.158, .52], [.14, .50], [.10, .33], [0, .33]], metal(TIN), 14); B.pop(); B.box(5.40, 5.64, .26, .30, .22, .52, wood(WOODD)); rod(B, [[5.52, .26, .37], [5.52, .04, .37]], .03, { ...wood(WOODD), seg: 6 });
   // the cradle that tips the bottle, a cap lifter beside it
-  rod(B, [[CRADLE[0] - .02, CRADLE[1], .0], [CRADLE[0] - .02, CRADLE[1], CRADLE[2] - .10]], .018, { ...metal(TIND), seg: 6 }); rod(B, [[CRADLE[0] + .16, CRADLE[1] + .55, .0], [CRADLE[0] + .14, CRADLE[1] + .52, .36], [CRADLE[0] + .04, CRADLE[1] + .44, CRADLE[2]]], .013, { ...metal(BRASS), seg: 5 });
-  part('cradle', [CRADLE[0], CRADLE[1], CRADLE[2]], B => { torus(B, 0, .10, 0, .068, .009, metal(BRASS, { rx: HP }), 14); torus(B, 0, -.02, 0, .064, .009, metal(BRASS, { rx: HP }), 14); for (const a of [0, 2.1, 4.2]) rod(B, [[Math.cos(a) * .066, .11, Math.sin(a) * .066], [Math.cos(a) * .064, -.10, Math.sin(a) * .064], [0, -.12, 0]], .007, { ...metal(BRASS), seg: 4 }); cyl(B, 0, 0, -.12, .05, .04, { ...metal(TIND), rx: HP, seg: 10, ink: .005 }); }, { parent: 'station' });
+  rod(B, [[CRADLE[0] - .02, CRADLE[1], .0], [CRADLE[0] - .02, CRADLE[1], CRADLE[2] - .10]], .018, { ...metal(TIND), seg: 6 }); { const [x, y, z] = LIFTER.at; rod(B, [[x, y + .06, .0], [x, y, .10], [x, y, z - .012]], .013, { ...metal(BRASS), seg: 5 }); }
+  part('lifter', LIFTER.at, B => { cyl(B, 0, 0, -.012, .022, .024, { ...metal(TIND), rx: HP, seg: 9, ink: .004 }); rod(B, [[0, 0, 0], [0, -LIFTER.long + .02, 0], [0, -LIFTER.long, -.018], [0, -LIFTER.long - .004, -.056]], .010, { ...metal(BRASS), seg: 5 }); }, { parent: 'station' });
+  part('cradle', [CRADLE[0], CRADLE[1], CRADLE[2]], B => { torus(B, 0, .10, 0, .082, .009, metal(BRASS, { rx: HP }), 14); torus(B, 0, -.02, 0, .080, .009, metal(BRASS, { rx: HP }), 14); for (const a of [0, 2.1, 4.2]) rod(B, [[Math.cos(a) * .082, .11, Math.sin(a) * .082], [Math.cos(a) * .078, -.095, Math.sin(a) * .078], [Math.cos(a) * .05, -.114, Math.sin(a) * .05], [0, -.116, 0]], .007, { ...metal(BRASS), seg: 4 }); cyl(B, 0, 0, -.12, .05, .04, { ...metal(TIND), rx: HP, seg: 10, ink: .005 }); }, { parent: 'station' });
   part('bottle', [3.28, .92, .4], () => {}, { parent: 'station' }); part('cap', [0, 0, 0], B => { cyl(B, 0, 0, 0, .038, .018, { c: 0xb8332a, seg: 10, ink: .004 }); }, { parent: 'station' });
   // the claw: a pair of sugar tongs under a roller skate
   part('claw_cart', [3.28, RAIL, .40], B => { B.rbox(-.10, .10, -.045, .0, -.05, .05, .01, metal(RED, { ink: .006 })); for (const x of [-.07, .07]) { cyl(B, x, .045, -.012, .032, .024, { ...metal(BRASS), rx: HP, seg: 10, ink: .004 }); } cyl(B, 0, -.075, -.03, .035, .06, { ...metal(TIND), rx: HP, seg: 10, ink: .005 }); }, { parent: 'station' });

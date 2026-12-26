@@ -25,3 +25,5 @@ His words: "I think we should spend a ton of time making the hat a life of its o
 **Without the hat** he is a bald man with a white crown of hair and goggles. That is worth seeing: off for three to eight seconds at a time, in a fight perhaps a third of the time.
 
 **Rules.** It never changes what a button does. It costs nothing the player notices: one body, one line hull, no more than now. No sound but cloth, a small flap, a soft landing (recorded). Cutscenes, shop, garage: it sits where the scene needs it.
+
+**Built so far** (Dec 26, unverified): sprinting, barrage, big punch, jump / flip, being hit, the crooked landing, the slap. All numbers: `LIFE` at the top of `pieces/corner/santa/hatlife.js`. Still to come: the rest of the table.

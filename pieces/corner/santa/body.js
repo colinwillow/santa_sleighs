@@ -6,6 +6,9 @@ import { GLTFLoader } from '../../../vendor/GLTFLoader.js';
 import { picture, glb, LOOK } from '../strips.js';
 import { U, COMMON, LAMP } from '../look.js';
 import { FIX } from './drunk.js';
+import { floorAt } from '../../../assets/monsters/path.js';
+// how wide, how deep and how high his short shadow counts, as parts of how tall he is; LEAST: never narrower than this, somebody small is broad; HIGH: so many metres up it is at its smallest, which is LESS smaller
+const WIDE = [.2, .15, .8], HIGH = 2, LESS = .45, LEAST = [.36, .3];
 // gait: metres a step cycle, under: when the left foot passes under him, go: the same for the drunk clips (v = metres a second at normal pace), run: from which speeds he runs, both printed by clips.py
 // long: his jog clip takes the longest steps, so he keeps it up to full speed
 export const WHO = { santa: { file: './santa2.glb', map: './santa2.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .016, beard: [.40, .17], tip: [0, -.30, .26], gait: { walk: 1.05, jog: 2.7, legs_f: 2.07 }, under: { walk: .69, jog: .447 }, long: 1, go: { dwalk: { v: .67, max: 2.1, left: .456 }, drun: { v: 2.84, max: 2.1, left: .264 }, run: [1.05, 1.4], tired: { trudge: { v: 1.107, max: 2, left: .333 }, tjog: { v: 4.32, max: 1.6, left: .447 }, run: [1.5, 1.9] } }, sit: '' },
@@ -19,6 +22,8 @@ export const WHO = { santa: { file: './santa2.glb', map: './santa2.webp', hat: [
   gloria: { file: '../people/gloria.glb', map: '../people/gloria.webp', hat: [], ink: .013 },
   // Karen, Colin's own model (people/karen.py): bones `jaw` and `specs` of her own, lens = the glass of her spectacles, a pure tint
   karen: { file: '../people/karen.glb', map: '../people/karen.webp', hat: [], ink: .013, lens: [1, .92, .68] },
+  // her friend Pat, Colin's own model (people/pat.py): a bone `jaw` that closes the mouth she always has open; her mittens are pieces/town/pal.js
+  pat: { file: '../people/pat.glb', map: '../people/pat.webp', hat: [], ink: .013 },
   elf: { file: '../people/elf.glb', map: '../people/elf.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .012, skull: .14 },
   // the elf with Santa's own moves, to play him: ?santa=elf. Short legs, short fast steps; sober; look: how high the camera looks at him
   play: { file: '../people/elf_moves.glb', map: '../people/elf.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .012, skull: .14, gait: { walk: .52, jog: 1.45, legs_f: 1.4 }, under: { walk: .672, jog: .447 }, long: 1, sit: 'elf/', own: 'elf/', grip: [0, .075, -.045], letter: [-.06, .19, -.05], look: .85, elf: 1 },
@@ -86,9 +91,12 @@ export async function body(scene, who = ASK) {
   if (LOOK.play) { scene.remove(root); await Promise.race([LOOK.r.compileAsync(root, new T.PerspectiveCamera(), scene).catch(() => {}), new Promise(k => setTimeout(k, 3000))]); scene.add(root); }
   // a picture may be asked for before he has taken his first step (place/index.js, the small picture of a layout): without a painted map in this slot nothing that has a shadow is drawn at all
   if (!U.uSs.value && LOOK.r) { const was = LOOK.r.getRenderTarget(); LOOK.r.setRenderTarget(rt); LOOK.r.clear(); LOOK.r.setRenderTarget(was); U.uSs.value = rt.depthTexture; }
-  const me = { who, kit: { skin, ink, glass, more: [...ghosts, cast], mk, VR, HR, FS, HF }, root, model, skin, bones, cast: sc, clips: g.animations.map(c => old.find(o => o.name === c.name) || c), W, key: uni.uKey.value, beard: uni.uBeard.value, hide(h) { skin.visible = !h; if (ink) ink.visible = !h; if (glass) glass.visible = !h; }, ghost(g) { uni.uGhost.value = g; const v = g > .02 || warm-- > 0; for (const m of ghosts) m.visible = v; },
+  // the short shadow of whoever lives here, the same as everybody's (../flat.js), smaller and fainter the higher he jumps. Whoever is played has the painted one instead (shadow() below), it has his own shape and lies on every bump
+  root.updateMatrixWorld(true); const head = new T.Vector3().setFromMatrixPosition(bones.mixamorig_Head?.matrixWorld || root.matrixWorld).y - root.position.y, tall = Math.max(.8, head * 1.16), wide = [0, 1].map(i => Math.max(LEAST[i], tall * WIDE[i])), S0 = scene.userData.flat?.S, flat = scene.userData.flat?.add({ root, round: 1, r: [...wide], h: tall * WIDE[2],
+    at: f => { const p = root.position, y = root.rotation.y; f.x = p.x; f.z = p.z; f.yaw = y; f.y = floorAt(S0, p.x, p.z, p.y + .05); f.lift = Math.max(0, p.y - f.y); if (f.lift < .3) { f.y = p.y; f.lift = 0; } const k = 1 - LESS * Math.min(1, f.lift / HIGH); f.r[0] = wide[0] * k; f.r[1] = wide[1] * k; f.h = tall * WIDE[2] * k; }, on: () => root.parent && root.visible && skin.visible && !mine }); let mine = false;
+  const me = { flat, who, kit: { skin, ink, glass, more: [...ghosts, cast], mk, VR, HR, FS, HF }, root, model, skin, bones, cast: sc, clips: g.animations.map(c => old.find(o => o.name === c.name) || c), W, key: uni.uKey.value, beard: uni.uBeard.value, hide(h) { skin.visible = !h; if (ink) ink.visible = !h; if (glass) glass.visible = !h; }, ghost(g) { uni.uGhost.value = g; const v = g > .02 || warm-- > 0; for (const m of ghosts) m.visible = v; },
     shadow(r) { mid.setFromMatrixPosition(root.matrixWorld); mid.y += .8; dir.set(LAMP.x - mid.x, 8.5, Math.max(-5, Math.min(5, LAMP.z - mid.z))).normalize(); sun.position.copy(mid).addScaledVector(dir, 6); sun.up.set(0, 0, 1); sun.lookAt(mid); sun.updateMatrixWorld();
-      uni.uKey.value.set(dir.x, dir.y * .62, dir.z, 0).normalize(); cast.matrixWorld.copy(ink.matrixWorld); cast.bindMatrixInverse.copy(ink.bindMatrixInverse); if (!root.visible) { U.uSsM.value.multiplyScalar(0); return; }
+      uni.uKey.value.set(dir.x, dir.y * .62, dir.z, 0).normalize(); cast.matrixWorld.copy(ink.matrixWorld); cast.bindMatrixInverse.copy(ink.bindMatrixInverse); mine = true; if (!root.visible) { U.uSsM.value.multiplyScalar(0); return; }
       r.setRenderTarget(rt); r.clear(); r.render(sc, sun); r.setRenderTarget(null); U.uSs.value = rt.depthTexture; U.uSsM.value.multiplyMatrices(sun.projectionMatrix, sun.matrixWorldInverse); } };
   // the people of the street, for afar.js
   if (who !== ASK) (scene.userData.folk ||= new Set()).add(me); return me;
