@@ -23,5 +23,7 @@ export function hood(M) {
   for (const [x, z0, s] of [[-.50, -.62, .13], [.46, .52, .12], [-.05, .66, .10], [.55, -.45, .09]]) B.lump(x, y(x, z0) - .012, z0, s * 1.3, .035, s, Math.round(x * 90 + 70), 8);
   // underneath: a dark sheet a little smaller
   B.box(-w + .06, w - .06, -.03, .02, -z + .34, z - .1, { c: 0x2c241f, ink: 0 });
+  // one sees it in every flip: the pressed frame a hood has inside, a rim and two crossing braces, with rust at the ends
+  { const o = { c: 0x7e2822, t: 'car', ink: .012 }, u = -.055, x = w - .10, a = -z + .38, b = z - .14; for (const s of [-1, 1]) { B.box(s < 0 ? -x : x - .09, s < 0 ? -x + .09 : x, u, -.02, a, b, o); B.box(-x, x, u, -.02, s < 0 ? a : b - .09, s < 0 ? a + .09 : b, o); B.pipe([[-s * (x - .05), u, a + .05], [s * (x - .05), u, b - .05]], .036, { c: 0x6a231e, ink: .010 }, 4); } for (const [q, r] of [[-x + .05, a + .05], [x - .05, b - .05]]) B.box(q - .08, q + .08, u - .012, u + .01, r - .08, r + .08, { c: 0x6a3d28, ink: 0 }); }
   const root = new T.Group(), ms = [...B.meshes(M)], pair = L.meshes(M); root.add(...ms, ...pair); return { root, meshes: ms.filter(m => m !== B.made.L), pair, lamps, y };
 }
