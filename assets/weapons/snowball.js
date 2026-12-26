@@ -30,3 +30,7 @@ export function snowball(P) {
   P.round(0, 0, .1, 0, .2); P.spot('grip', [0, .1, 0]); P.spot('second', [0, .1, 0]); P.spot('muzzle', [0, .1, .1]); P.spot('strapA', [0, .1, -.1]); P.spot('strapB', [0, .1, -.1]);
   return { acts: { stow: { time: .12, move(k, p) { p.ball.scale.setScalar(1 - .97 * k); } }, fire: { time: .1, move() {} }, reload: { time: .1, move() {} } } };
 }
+// a clod that flies out of it: round, a little uneven, white with a stroke of the blue-green shade. Put both into one flock: B.add(c.lit, CLOD[0]); B.add(c.shade, CLOD[1])
+export const CLOD = [{ ...SNOW, c: 0xfdf6e6, e: .86 }, { ...SNOW, c: 0x9ccabf, e: .74 }];
+export function clod(seed = 21, r = 1) { const g = lump(seed, 1, .2), P = g.attributes.position, N = g.attributes.normal, two = [[[], []], [[], []]]; for (let i = 0; i < P.count; i += 3) { let x = 0, y = 0, z = 0; for (let k = 0; k < 3; k++) { x += P.getX(i + k) / 3; y += P.getY(i + k) / 3; z += P.getZ(i + k) / 3; } const [p, n] = two[Math.sin(x * 2.4 + y * 1.3) + .8 * Math.sin(z * 2.9 - y * 2.1) - y * .8 > .75 ? 1 : 0]; for (let k = 0; k < 3; k++) { p.push(P.getX(i + k) * r, P.getY(i + k) * r, P.getZ(i + k) * r); n.push(N.getX(i + k), N.getY(i + k), N.getZ(i + k)); } }
+  const [lit, shade] = two.map(([p, n]) => { const o = new T.BufferGeometry(); o.setAttribute('position', new T.BufferAttribute(new Float32Array(p), 3)); o.setAttribute('normal', new T.BufferAttribute(new Float32Array(n), 3)); o.setAttribute('uv', new T.BufferAttribute(new Float32Array(p.length / 3 * 2), 2)); return o; }); return { lit, shade }; }
