@@ -4,7 +4,7 @@ import { INK } from '../../pieces/corner/build.js';
 import { layout, dist, loops } from '../../pieces/corner/title/letters.js';
 import { HZ, WALL, rnd } from './plan.js';
 const Z = HZ + WALL, RU = { c: 0x5b3524, t: 'metal', ink: .012 }, RD = { c: 0x47291c, t: 'metal', ink: .012 }, IR = { c: 0x4b3a2c, t: 'metal', ink: .008 };
-export const NAME = { x: .75, y: 4.98, w: 5.0, z: Z - .12 }, PX = -3.05, PZ = Z - .22, PY = 4.42, BOARD = { at: [.35, 4.24, Z + .06], w: 4.5, h: .98, rot: -.028 };
+export const NAME = { x: .75, y: 4.98, w: 5.0, z: Z - .12 }, PX = -3.05, PZ = Z - .22, PY = 4.42, BOARD = { at: [.35, 4.24, Z + .17], w: 4.5, h: .98, rot: -.028 };
 // lamps of the glass: 0 burns, 1 dying, 2 dead, 3 4 5 the three stockings, 6 THE, 7 a bad contact
 const WHICH = [0, 0, 7, 0, 2, 0, 0, 1, 0];
 export const STAGE = [[PX - .62, 6.42, -.16], [PX - .60, 5.52, .05], [PX - .68, 4.70, .42]];
@@ -46,9 +46,9 @@ export function roofsign(P, N) {
 export const ROWS = ['LIVE TONIGHT', 'GLORIA AND HER SWEATERS'];
 export function letterboard(P) {
   const b = BOARD, w = b.w / 2, h = b.h / 2, B = P.part('board', { at: b.at, rot: [0, 0, b.rot], mat: 'metal', hp: 120 }), names = [];
-  B.box(-w, w, -h, h, 0, .20, { c: 0x6a4a30, t: 'metal', ink: .014 }); B.quad([-w + .07, -h + .07, .203], [w - .07, -h + .07, .203], [w - .07, h - .07, .203], [-w + .07, h - .07, .203], { c: 0xd9cda2, t: 'paint', e: .5, ink: .008 });
-  for (const y of [-h + .12, -.03, h - .12]) B.box(-w + .07, w - .07, y - .008, y + .008, .20, .212, { c: 0x8f8465, ink: 0 }); for (const x of [-w + .035, w - .035]) for (const y of [-h + .035, 0, h - .035]) B.box(x - .014, x + .014, y - .014, y + .014, .2, .212, { c: 0x2f2118, ink: 0 });
-  { const R = rnd(17); for (let i = 0; i < 13; i++) { const x = (R() - .5) * (b.w - .4), l = .06 + R() * .22, y = R() < .7 ? h - .08 : -h + .09 + l; B.poly([[x - .02 - R() * .04, y, .206], [x, y - l, .206], [x + .02 + R() * .04, y, .206]], { c: [0xa98a58, 0x8a5c34, 0xb9a470][i % 3], ink: 0 }); } }
+  B.box(-w, w, -h, h, 0, .20, { c: 0x6a4a30, t: 'metal', ink: .014 }); B.quad([-w + .07, -h + .07, .203], [w - .07, -h + .07, .203], [w - .07, h - .07, .203], [-w + .07, h - .07, .203], { c: 0xd6c89c, t: 'paint', e: .96, ink: .008 });
+  for (const y of [-h + .12, -.03, h - .12]) B.box(-w + .07, w - .07, y - .008, y + .008, .20, .212, { c: 0x8f8465, e: .96, ink: 0 }); for (const x of [-w + .035, w - .035]) for (const y of [-h + .035, 0, h - .035]) B.box(x - .014, x + .014, y - .014, y + .014, .2, .212, { c: 0x2f2118, ink: 0 });
+  { const R = rnd(17); for (let i = 0; i < 13; i++) { const x = (R() - .5) * (b.w - .4), l = .06 + R() * .22, y = R() < .7 ? h - .08 : -h + .09 + l; B.poly([[x - .02 - R() * .04, y, .206], [x, y - l, .206], [x + .02 + R() * .04, y, .206]], { c: [0xa98a58, 0x8a5c34, 0xb9a470][i % 3], e: .96, ink: 0 }); } }
   B.cap([-w + .05, h, .1], [w - .3, h, .1], .26, .11, { drip: 1.1, step: .2, hull: 1 }); for (const [x, l] of [[-1.9, .2], [-1.2, .12], [1.0, .26], [1.75, .14], [2.1, .22]]) { const g = new T.ConeGeometry(.024, l, 5); g.rotateX(Math.PI); g.translate(x, -h - l / 2, .1); B.add(g, { c: 0xa9c4b8, e: .25, gloss: .6, ink: 0, hull: 1 }); }
   // black strokes, thick as a thumb
   ROWS.forEach((t, k) => { const { letters, w: W } = layout(t, k ? .23 : .24, 0), s = k ? .222 : .265, x0 = k ? 0 : .12, y0 = k ? -.31 : .08, R = rnd(3 + k); letters.forEach((l, i) => { const n = 'lt' + names.length, cx = x0 + (l.x + l.w / 2 - W / 2) * s, L = P.part(n, { at: [cx, y0 + s / 2, .216], rot: [0, 0, (R() - .5) * (R() < .25 ? .22 : .05)], parent: 'board', mat: 'cloth', hp: 1 }); names.push(n); const d = .026;

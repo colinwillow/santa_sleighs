@@ -47,6 +47,9 @@ STEP 1 stands (Dec 26, shipped unverified): pieces/corner/people/roger.js. He tr
 - What toys leave behind: chips (assets/monsters/debris.js, they now lie 40 s) and cogs, wheels, springs, doll hands and heads (toyparts.js). He fetches the nearest, wheels and heads get stuck in the nozzle and are kicked through. Full: he floats, Santa pulls him down by the boot, he empties it into the sack.
 - What lies within 2.5 m of Santa flies into the sack by itself. The only count: `S.parts.n`. What parts are for is open.
 - The vacuum is its own thing (vac.js): `ROGER.vac.drop()` (window.ROGER) lets it fall, he picks it up again. Poses: vac.py writes elf_vac.json. Footwork shared with the delivery elf: feet.js.
+- The vacuum's look (vac.js, second pass, sheet corner/elf_vacuum2.jpg): dirty cloth with folds, seams and patches from its own canvas, at most three real things pushing out of it, chrome drum with straps, hose in one big curve. Elf and vacuum together 8,800 triangles near.
+- Parts lie there also while he is still away (the opening's first fight) and wait for him.
+- Far things in the parking lot are drawn simply (pieces/corner/thin.js: weapons on the ground beyond CARRY.far, cars beyond PLAIN in place/index.js). Never thin a mesh with layers 0, that takes it out of its pack (assets/pack.js).
 - Idle: vacuums the snow and freezes, gets stuck on Santa's trouser leg, sneezes dust. Walter's garden figure is not built.
 
 ## Order, each its own small step, only on Colin's word
