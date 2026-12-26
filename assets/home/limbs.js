@@ -1,5 +1,6 @@
 // Santa's body moved by hand on top of whatever clip plays: an arm that reaches for a point, a back that bends. Call after the pose of the frame. Everything is measured on the Santa who is there.
 import * as T from 'three';
+import { rig } from '../../pieces/corner/santa/rig.js';
 const V = () => new T.Vector3();
 export function limbs(B) {
   const bone = n => B.bones['mixamorig_' + n], h = V(), j = V(), w = V(), ax = V(), qw = new T.Quaternion(), qp = new T.Quaternion(), qr = new T.Quaternion(), sides = {};
@@ -8,8 +9,8 @@ export function limbs(B) {
   // his nose: what sticks out furthest in the middle of the face, over the moustache and under the goggles (axes of the head)
   const nose = V().set(0, .015, .235).multiplyScalar(TALL / 1.73); { const k = B.skin, g = k.geometry, hi = k.skeleton.bones.indexOf(bone('Head')), m = new T.Matrix4().multiplyMatrices(k.skeleton.boneInverses[hi], k.bindMatrix), z = TALL / 1.73; let best = -1; for (let i = 0; i < g.attributes.position.count; i++) { h.fromBufferAttribute(g.attributes.position, i).applyMatrix4(m); if (Math.abs(h.x) > .025 * z || h.y < -.01 * z || h.y > .06 * z || h.z < best) continue; best = h.z; nose.copy(h); } }
   const face = (p, dy = 0, dz = 0) => p.set(nose.x, nose.y + dy, nose.z + dz).applyQuaternion(bone('Head').getWorldQuaternion(qw)).add(h.setFromMatrixPosition(bone('Head').matrixWorld));
-  // the arm bends by itself until hand (or fingertip) is at the point; k = how much of it
-  function arm(side, to, k, tip) { if (k <= 0) return; const { arm: A, hand, tip: f } = sides[side], e = tip ? f : hand, was = A.map(b => b.quaternion.clone()); for (let n = 0; n < (tip ? 24 : 8); n++) for (const b of A) { h.setFromMatrixPosition(e.matrixWorld); j.setFromMatrixPosition(b.matrixWorld); h.sub(j).normalize(); w.copy(to).sub(j).normalize(); qr.setFromUnitVectors(h, w); b.parent.getWorldQuaternion(qp); b.quaternion.premultiply(qw.copy(qp).invert().multiply(qr).multiply(qp)); b.updateMatrixWorld(true); } A.forEach((b, i) => { const q = b.quaternion.clone(); b.quaternion.copy(was[i]).slerp(q, k); }); A[1].updateMatrixWorld(true); }
+  // the hand (or its fingertip) comes to the point, the elbow bends like a real one: santa/rig.js. k = how much of it. more: { palm, fingers, along, pole, lean } as there. Gives back the metres it stays short
+  const IK = rig(B); function arm(side, to, k, tip, more) { return k > 0 ? IK.hand(side, to, { ...more, k, at: tip ? 'tip' : 'mid' }) : 0; }
   // forward over his belly, radians in all; the head looks up a little against it
   function bend(a, yaw) { if (Math.abs(a) < .002) return; ax.set(Math.cos(yaw), 0, -Math.sin(yaw)); for (const [n, k] of [['Spine', .36], ['Spine1', .34], ['Spine2', .3], ['Neck', -.22]]) { const b = bone(n); if (!b) continue; b.parent.getWorldQuaternion(qp); qr.setFromAxisAngle(ax, a * k); b.quaternion.premultiply(qw.copy(qp).invert().multiply(qr).multiply(qp)); b.updateMatrixWorld(true); } }
   // all fingers but the first close to a fist, k = how far
