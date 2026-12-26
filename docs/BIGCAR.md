@@ -38,3 +38,11 @@ What the picture does well, in words:
 0. Closed: a completely normal, shabby station wagon. Nothing gives it away.
 1. HE GETS IN, about 1.5 s: hood lifts a hand's width and breathes, rear fenders turn out into two round engines, hatch splits into two upright flaps, the shelf slides out, pipes click into their clamps. It still drives as a car, faster, and hovers over snow.
 2. ROCKET BUTTON: the outrageous part as built (rocket out of the trunk, horn, wings, tub onto the roof). Only for the big moments.
+
+## What carries over to the new body (round 2, parked on the wagon until the body is picked)
+Try it: `street.html?drive=tinker&big=1`. The plain wagon and its paint are unchanged.
+- **The set `assets/bigcar/`** has its own painted sheet (`plates.webp`, 16 squares); the squares are named at the top of `assets/cars/big.js` (`REDP`, `CLOTH`, `GUTS` ...). `wrap()` lays a square round a turned thing, `crate()` on a chest, `face()` on a disc.
+- **Does not depend on the body:** rocket (nose up 25 degrees, to his right), horn, ironing-board wings, scissor arm, blowing wheels, engine and trumpets, bathtub and furniture, the clock (`SEQ`), fire (`drive/bigfire.js`: burning smoke, two borrowed street lamps).
+- **Depends on the body, to be fitted again:** both halves of the bonnet, bumper, roof rack, places of everything, Santa in the window (`LOLL` in `drive/cabs.js`).
+- **Cameras** (`CAM` in `drive/bigrun.js`): it looks for a free place at the front corner on his side and backs away; if there is no room behind it, it sees wider. In flight it stands higher and further back.
+- He lands inside the town only.
