@@ -20,4 +20,4 @@ export const LAMP = { x: -1.18, z: -1.12, h: 1.72, face: [.55, 0, .84] };
 export const DOWN = { jolt: .10, stuck: .62, pull: 21, most: 9.6, hold: -7.4, brake: 36, slow: 1.35, over: .15, crawl: 1.75, land: .55 };
 export const UP = { jolt: .06, stuck: .55, crawl: 1.9, pull: 17, most: 9.0, brake: 30, slow: .95, under: 1.15, land: .35 };
 // the camera while it rides: [back, up, how high over his boots it looks]. over = above him, while he drops out of the picture; ride = behind him; open = as the hall comes. roof: over that hang the garage's beams
-export const EYES = { over: [.95, 3.05, .55], ride: [2.35, 2.05, 1.05], open: [2.35, 2.30, .75], roof: 3.05, lag: 7, give: 1.0 };
+export const EYES = { over: [.95, 3.05, .55], ride: [2.35, 2.05, 1.05], open: [2.35, 2.30, .75], roof: 3.05, lag: 7, give: 1.0, turn: 1.5 };
