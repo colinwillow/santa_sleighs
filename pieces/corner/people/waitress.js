@@ -30,7 +30,7 @@ export async function waitress(S, H, A) {
     g5.set(p.pos.x + .10 * c + .34 * n, p.pos.y + 1.13, p.pos.z - .10 * n + .34 * c).lerp(on5(a, HER.glass.at), 1 - ease((took - .22) / .5)).lerp(on5(a, HER.end.glass), ease(down5 / .42));
     job?.glass.carry(G.compose(g5, q0, one5)); R5.hand('Left', b.set(g5.x + r * c, g5.y + HER.glass.grip, g5.z - r * n), { k: ease(took / .22), at: 'palm', palm: palm5.set(-c, 0, n), fingers: v.set(n, 0, c) }); };
   // nobody hits her: down she goes, and up again when it is over (struck.js)
-  let own = false; p.dodge = on => { if (on) { own = stage === 'home' && !job; if (own) duck(true); } else if (own) { own = false; duck(false); } };
+  let own = false; p.dodge = on => { if (on) { own = !/down|up|pour|push|carry/.test(stage); if (own) duck(true); } else if (own) { own = false; duck(false); } };
   const W = { p, duck, get now() { return p.now; }, get pos() { return p.pos; }, B: p.B, get stage() { return stage; }, get job() { return job; }, step(dt) {
     t += dt; wait -= dt; const seen = R.jug.visible, me = inside(v.copy(H.P.pos)), near = Math.hypot(me.x - inside(a.copy(p.pos)).x, me.z - a.z);
     /* he waits for his milk: she does not hurry, but she does not dawdle either */ PACE.walk = job || stage === 'carry' ? 1.3 : RATE.walk;
