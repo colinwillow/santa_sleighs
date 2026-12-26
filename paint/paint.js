@@ -21,7 +21,7 @@ const axes = (yaw, pit) => { const d = new V3(Math.sin(yaw) * Math.cos(pit), Mat
 let W = 1, H = 1;
 function aim(c, a, t, hw, hh) { c.left = -hw; c.right = hw; c.top = hh; c.bottom = -hh; c.position.copy(t).addScaledVector(a.d, FAR / 2); c.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(a.r, a.u, a.d)); c.updateProjectionMatrix(); c.updateMatrixWorld(); }
 const see = () => aim(cam, axes(C.yaw, C.pit), C.t, C.half * W / H, C.half);
-function home() { carry(() => { C.t.set(0, 0, 0); C.half = 1.35 * Math.max(1, H / W); }); }
+function home() { C.t.set(0, 0, 0); C.half = 1.35 * Math.max(1, H / W); }
 
 /* ---- passes ---- */
 const flat = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new T.Mesh(new T.PlaneGeometry(2, 2)), quadS = new T.Scene(); quad.frustumCulled = false; quadS.add(quad);
@@ -93,11 +93,10 @@ const ovU = { t: u(null), o: u(.45) }, ov = new T.Mesh(new T.PlaneGeometry(1, 1)
 const cur = () => pics[slot] || null;
 const picAxes = p => p.key === 'free' ? axes(p.yaw, p.pit) : axes(frontYaw + SIDES.find(s => s[0] === p.key)[2], 0);
 
-// pinned: flat on the screen while the model turns behind it. scr = middle and height in shares of the screen's height; panning and zooming carry it along, so what is lined up stays lined up
+// pinned: flat on the screen while the model turns behind it. scr = middle and height in shares of the screen's height. It is locked there: turning, panning and zooming move only the model
 const pinned = p => S.pin && !!p, onAxes = (v, a) => [v.dot(a.r), v.dot(a.u)];
 function putOn(p) { const a = axes(C.yaw, C.pit), [x, y] = onAxes(C.t, a), k = 2 * C.half; p.scr = { x: (p.x - x) / k, y: (p.y - y) / k, h: p.h / k, fit: p.h / k }; }
 function pose(p) { if (!pinned(p)) return { a: picAxes(p), x: p.x, y: p.y, h: p.h }; if (!p.scr) putOn(p); const a = axes(C.yaw, C.pit), [x, y] = onAxes(C.t, a), k = 2 * C.half; return { a, x: x + p.scr.x * k, y: y + p.scr.y * k, h: p.scr.h * k }; }
-function carry(f) { const p = cur(), o = pinned(p) && pose(p), fit = o && p.scr.fit / p.scr.h; f(); if (o) { const [x, y] = onAxes(C.t, o.a), k = 2 * C.half; Object.assign(p.scr, { x: (o.x - x) / k, y: (o.y - y) / k, h: o.h / k, fit: o.h / k * fit }); } }
 const growPic = (p, k) => { if (pinned(p)) p.scr.h *= k; else p.h *= k; };
 
 /* ---- undo ---- */
@@ -185,16 +184,16 @@ const selAll = f => { if (!G.n || G.run) return; const was = G.sel; G.sel = was.
 
 /* ---- fingers, pen, mouse ---- */
 const fingers = new Map(); let drag = null, tap = null, penOn = false, penSeen = false;
-// hold a key and drag: space or 1 moves, Alt or Z or 2 zooms, R or 3 turns
-const HOLD = { ' ': 'slide', alt: 'zoom', 1: 'slide', 2: 'zoom', z: 'zoom', 3: 'turn', r: 'turn' }, held = []; const nav = () => held.length ? HOLD[held[held.length - 1]] : null, hand = () => { view.style.cursor = { slide: 'grab', zoom: 'ns-resize', turn: 'move' }[nav()] || ''; };
+// hold a key and drag: space or 1 moves, Alt or Z or 2 zooms, Shift or R or 3 turns
+const HOLD = { ' ': 'slide', alt: 'zoom', shift: 'turn', 1: 'slide', 2: 'zoom', z: 'zoom', 3: 'turn', r: 'turn' }, held = []; const nav = () => held.length ? HOLD[held[held.length - 1]] : null, hand = () => { view.style.cursor = { slide: 'grab', zoom: 'ns-resize', turn: 'move' }[nav()] || ''; };
 const steer = (how, dx, dy, o) => how === 'slide' ? slide(dx, dy) : how === 'zoom' ? zoom(Math.exp((dy - dx) * .006), o) : turn(dx, dy);
 const at = e => { const b = view.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
 // turning goes round the spot last worked on (or what is in the middle) once one is close, so it stays in sight
 let touched = null, pivot = null; const inView = w => { const q = onScreen(w); return q.x > 0 && q.y > 0 && q.x < W && q.y < H; };
 const grab = () => { see(); pivot = C.half > 1.1 ? null : touched && inView(touched) ? touched : spot({ x: W / 2, y: H / 2 })?.point || null; };
 const turn = (dx, dy) => { const o = axes(C.yaw, C.pit), v = pivot && C.t.clone().sub(pivot), k = v && [v.dot(o.r), v.dot(o.u), v.dot(o.d)]; C.yaw -= dx * .008; C.pit = Math.max(-1.55, Math.min(1.55, C.pit + dy * .008)); if (k) { const n = axes(C.yaw, C.pit); C.t.copy(pivot).addScaledVector(n.r, k[0]).addScaledVector(n.u, k[1]).addScaledVector(n.d, k[2]); } };
-const shift = (dx, dy) => { const a = axes(C.yaw, C.pit), k = 2 * C.half / H; C.t.addScaledVector(a.r, -dx * k).addScaledVector(a.u, dy * k); }, slide = (dx, dy) => carry(() => shift(dx, dy));
-const zoom = (f, q) => carry(() => { const h = Math.max(.03, Math.min(6, C.half * f)); f = h / C.half; shift((W / 2 - q.x) * (1 - f), (H / 2 - q.y) * (1 - f)); C.half = h; }); // the point under q stays under q
+const slide = (dx, dy) => { const a = axes(C.yaw, C.pit), k = 2 * C.half / H; C.t.addScaledVector(a.r, -dx * k).addScaledVector(a.u, dy * k); };
+const zoom = (f, q) => { const h = Math.max(.03, Math.min(6, C.half * f)); f = h / C.half; slide((W / 2 - q.x) * (1 - f), (H / 2 - q.y) * (1 - f)); C.half = h; }; // the point under q stays under q
 const movePic = (dx, dy) => { const p = cur(), k = 2 * C.half / H; if (pinned(p)) { pose(p); p.scr.x += dx / H; p.scr.y -= dy / H; return; } p.x += dx * k; p.y -= dy * k; };
 const canPaint = () => { if (!ink.length) return false; if (S.tool === 'picture' && !cur()) { say('Load a picture first, then paint it through'); return false; } return true; };
 view.addEventListener('contextmenu', e => e.preventDefault());
@@ -205,7 +204,7 @@ view.addEventListener('pointerdown', e => {
     if (fingers.size > 1) { cancel(); drag = null; return; } if (!S.finger) { drag = { how: S.move && cur() ? 'pic' : 'turn', q, id: e.pointerId }; return; }
   } else if (e.pointerType === 'pen') { penOn = true; cancel(); fingers.clear(); }
   if (isPen(e) && !penSeen) { penSeen = true; say('Pen found, pressure works'); }
-  grab(); const n = nav() || (e.altKey ? 'zoom' : null); if (n) { drag = { how: n, q, o: q, id: e.pointerId }; return; }
+  grab(); const n = nav() || (e.altKey ? 'zoom' : e.shiftKey ? 'turn' : null); if (n) { drag = { how: n, q, o: q, id: e.pointerId }; return; }
   if (keyed) keyed.used = true;
   if (S.move && cur() && e.button === 0) { drag = { how: 'pic', q, id: e.pointerId }; return; }
   if (e.button === 1 || e.button === 2) { drag = { how: 'slide', q, id: e.pointerId }; return; }
@@ -226,7 +225,7 @@ view.addEventListener('pointermove', e => {
       fingers.set(e.pointerId, q); return; }
     fingers.set(e.pointerId, q);
   }
-  if (drag && drag.id === e.pointerId) { const dx = q.x - drag.q.x, dy = q.y - drag.q.y; drag.q = q; if (drag.how === 'pic') movePic(dx, dy); else steer(drag.how === 'turn' && e.shiftKey ? 'slide' : drag.how, dx, dy, drag.o); return; }
+  if (drag && drag.id === e.pointerId) { const dx = q.x - drag.q.x, dy = q.y - drag.q.y; drag.q = q; if (drag.how === 'pic') movePic(dx, dy); else steer(drag.how, dx, dy, drag.o); return; }
   if (G.run && G.run.id === e.pointerId) return selGo(q);
   if (K && K.id === e.pointerId) { const all = e.getCoalescedEvents?.() || []; for (const k of all.length ? all : [e]) go(at(k), pen(k)); }
 });
@@ -331,7 +330,7 @@ const range = (i, f) => { const r = $(i), o = r.nextElementSibling, g = () => { 
 range('size', v => { S.size = v; }); range('hard', v => { S.hard = v / 100; }); range('opac', v => { S.opac = v / 100; }); range('over', v => { S.over = v / 100; }); range('psize', v => { const p = cur(); if (!p) return; if (pinned(p)) { pose(p); p.scr.h = p.scr.fit * v / 100; } else p.h = p.fit * v / 100; }); range('pwide', v => { const p = cur(); if (p) p.wide = v / 100; }); range('prot', v => { const p = cur(); if (p) p.rot = v * Math.PI / 180; });
 for (const i of ['pS', 'pO', 'mirror', 'through', 'finger']) { press(i, S[i]); $(i).onclick = () => { S[i] = !S[i]; press(i, S[i]); }; }
 for (const [i, k] of [['only', 'only'], ['less', 'less']]) { press(i, S[k]); $(i).onclick = () => { S[k] = !S[k]; press(i, S[k]); tint(); }; } $('none').onclick = () => selAll(() => 0); $('invert').onclick = () => selAll(v => 1 - v);
-const pinIt = on => { if (!cur()) return say('Load a picture first'); S.pin = on; for (const p of Object.values(pics)) p.scr = null; press('pin', on); if (on) { putOn(cur()); if (S.tool !== 'picture') tool('picture'); say('The picture stays flat on the screen. Turn the model behind it, line it up, paint through.', 5000); } picSliders(); };
+const pinIt = on => { if (!cur()) return say('Load a picture first'); S.pin = on; press('pin', on); if (on) { if (!cur().scr) putOn(cur()); if (S.tool !== 'picture') tool('picture'); say('The picture is locked to the screen. Move the model behind it, then paint through.', 5000); } picSliders(); };
 $('pin').onclick = () => pinIt(!S.pin);
 const moving = on => { if (on && !cur()) return; S.move = on; press('move', on); };
 $('move').onclick = () => { moving(!S.move); if (S.move) { if (!S.pin) look(cur()); say('Drag the picture. Two fingers or the wheel change its size.'); } };
@@ -355,6 +354,10 @@ function showTips() { $('tips').replaceChildren(...tips.map((k, i) => { const b 
 
 addEventListener('keydown', e => { const k = e.key.toLowerCase(); if ((e.metaKey || e.ctrlKey) && k === 'z') { e.preventDefault(); return e.shiftKey ? redo() : undo(); } if (e.metaKey || e.ctrlKey || e.target.matches('input:not([type=range]):not([type=color]):not([type=checkbox]),textarea')) return; if (HOLD[k]) { e.preventDefault(); document.activeElement?.blur?.(); if (!held.includes(k)) held.push(k); return hand(); } if (k === 't' && !e.repeat) pinIt(!S.pin); if (k === 'v' && !e.repeat && cur()) { moving(!S.move); keyed = { k, move: true, used: false }; return; }
  if (e.repeat && !k.startsWith('[') && k !== ']') return; const t = { p: 'picture', b: 'color', c: 'clone', u: 'blend', e: 'erase', i: 'pick', s: 'select' }[k]; if (t) { const was = S.tool, old = last; tap2(t); keyed = t !== was ? { k, was, old, used: false } : null; } if (k === 'f') home(); if (k === '[' || k === ']') { const n = $('size'); n.value = Math.round(+n.value * (k === ']' ? 1.15 : .87) + (k === ']' ? 1 : 0)); n.dispatchEvent(new Event('input')); } }); addEventListener('keyup', e => { if (keyed && keyed.k === e.key.toLowerCase()) { const h = keyed; keyed = null; if (h.move) { if (h.used) moving(false); } else if (h.used) { tool(h.was); last = h.old; } } const i = held.indexOf(e.key.toLowerCase()); if (i >= 0) { held.splice(i, 1); e.preventDefault(); hand(); } }); addEventListener('blur', () => { keyed = null; held.length = 0; hand(); });
+// the handles on the picture: move, size, rotate round its own middle
+const mid = p => ({ x: W / 2 + p.scr.x * H, y: H / 2 - p.scr.y * H });
+function handles() { const p = cur(), on = pinned(p) && p.scr && !K && S.tool === 'picture', g = $('giz'); g.hidden = !on; if (!on) return; const m = mid(p), w = g.offsetWidth / 2 + 8; g.style.left = Math.max(w, Math.min(W - w, m.x)) + 'px'; g.style.top = Math.max(8, Math.min(H - g.offsetHeight - 66, m.y + p.scr.h * H / 2 + 8)) + 'px'; }
+for (const b of $('giz').children) { let l = null; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); b.setPointerCapture(e.pointerId); l = at(e); }); b.addEventListener('pointermove', e => { e.stopPropagation(); const p = cur(); if (!l || !pinned(p)) return; const q = at(e), dx = q.x - l.x, dy = q.y - l.y; if (b.dataset.g === 'move') movePic(dx, dy); else if (b.dataset.g === 'size') p.scr.h = Math.max(.03, Math.min(12, p.scr.h * Math.exp((dx - dy) * .005))); else { const m = mid(p), d = Math.atan2(q.y - m.y, q.x - m.x) - Math.atan2(l.y - m.y, l.x - m.x); p.rot -= d; p.rot = Math.atan2(Math.sin(p.rot), Math.cos(p.rot)); } l = q; picSliders(); }); for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => { l = null; }); }
 // the three buttons in the corner: put the pen (or finger) on one and drag
 for (const b of $('nav').children) { let l = null; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); b.setPointerCapture(e.pointerId); l = { x: e.clientX, y: e.clientY }; grab(); l.o = touched && inView(touched) ? onScreen(touched) : { x: W / 2, y: H / 2 }; }); b.addEventListener('pointermove', e => { e.stopPropagation(); if (!l) return; steer(b.dataset.n, e.clientX - l.x, e.clientY - l.y, l.o); l.x = e.clientX; l.y = e.clientY; }); for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => { l = null; }); }
 addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); open(e.dataTransfer.files); });
@@ -366,6 +369,6 @@ layers(1024); new ResizeObserver(size).observe(view); size(); showSlots(); showT
 { const g = new T.Group(), m = new T.Mesh(new T.TorusKnotGeometry(.7, .26, 220, 32)); g.add(m); setModel(g, { name: 'Practice shape', kind: 'obj', flipY: true }); say('Open your model: GLB, FBX or OBJ. You can pick its texture and pictures at the same time.', 9000); }
 R.setAnimationLoop(() => {
   flush(); see(); R.setRenderTarget(null); R.setClearColor(0, 0); R.clear(); R.render(scene, cam);
-  const p = cur(); if (p && !K && (S.tool === 'picture' || S.move)) { const o = pose(p), a = o.a; if (a.d.dot(axes(C.yaw, C.pit).d) > .995) { ovU.t.value = p.tex; ovU.o.value = S.over; ov.position.set(0, 0, 0).addScaledVector(a.r, o.x).addScaledVector(a.u, o.y); ov.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(a.r, a.u, a.d)).multiply(new T.Quaternion().setFromAxisAngle(new V3(0, 0, 1), p.rot)); ov.scale.set(o.h * p.asp * p.wide, o.h, 1); R.render(ovS, cam); } }
+  handles(); const p = cur(); if (p && !K && (S.tool === 'picture' || S.move)) { const o = pose(p), a = o.a; if (a.d.dot(axes(C.yaw, C.pit).d) > .995) { ovU.t.value = p.tex; ovU.o.value = S.over; ov.position.set(0, 0, 0).addScaledVector(a.r, o.x).addScaledVector(a.u, o.y); ov.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(a.r, a.u, a.d)).multiply(new T.Quaternion().setFromAxisAngle(new V3(0, 0, 1), p.rot)); ov.scale.set(o.h * p.asp * p.wide, o.h, 1); R.render(ovS, cam); } }
   const s = $('src'); s.hidden = S.tool !== 'clone' || !source; if (!s.hidden) { const q = onScreen(source); s.style.left = q.x + 'px'; s.style.top = q.y + 'px'; }
 });

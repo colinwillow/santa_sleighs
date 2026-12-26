@@ -10,9 +10,9 @@ export function shade() { const m = new T.Mesh(new T.CircleGeometry(.34, 20).rot
 export async function person(S, who, o) {
   const FADE = o.fade || .4, B = await body(S.scene, who), mix = new T.AnimationMixer(B.model), A = {}, w = {}, p = B.root.position, loops = new Set(o.loops); for (const c of B.clips) { const a = A[c.name] = mix.clipAction(c); a.play(); a.paused = true; w[c.name] = 0; a.setEffectiveWeight(0); }
   const len = n => A[n].getClip().duration, L = new T.Vector3(); const rate = n => o.rate?.[n] || 1, pace = n => (o.pace[n] ?? o.pace) * rate(n); let now = o.loops[0], yaw = o.yaw || 0, moved = 0; w[now] = 1; p.set(...o.at);
-  const solid = { n: who, x: p.x, z: p.z, r: .24, y0: p.y, y1: p.y + 1.8 }; if (!o.alone) S.solids.push(solid);
+  const solid = { n: who, x: p.x, z: p.z, r: .24, y0: p.y, y1: p.y + 1.8 }; if (!o.alone) S.solids.push(solid); /* FOLK = everybody who is no enemy, for what flies about (weapons/snowballs.js) */ const FOLK = globalThis.FOLK ||= [];
   const spot = shade(); spot.scale.set(.95, 1, 1.1); B.root.add(spot);
-  const M = { B, A, w, mix, solid, pos: p, get now() { return now; }, get t() { return A[now].time; }, get done() { return !loops.has(now) && A[now].time >= len(now) - FADE; }, get yaw() { return yaw; }, set yaw(v) { yaw = v; }, len,
+  const M = { who, B, A, w, mix, solid, pos: p, get now() { return now; }, get t() { return A[now].time; }, get done() { return !loops.has(now) && A[now].time >= len(now) - FADE; }, get yaw() { return yaw; }, set yaw(v) { yaw = v; }, len,
     go(n) { if (n === now || !A[n]) return; now = n; if (w[n] < .02 || !loops.has(n)) A[n].time = 0; },
     face(to, dt, rate = 2.4) { const t = wrap(to - yaw), m = rate * dt; yaw += Math.max(-m, Math.min(m, t * (1 - Math.exp(-7 * dt)))); return Math.abs(t); },
     // (too = a second clip with the same steps) his feet carry him: only as fast as the walking clip is really showing, and only once he looks where he goes
@@ -20,5 +20,5 @@ export async function person(S, who, o) {
     step(dt) { let s = 0; const F = o.fast?.[now] || FADE; for (const n in w) { w[n] = Math.max(0, Math.min(1, w[n] + (n === now ? dt : -dt) / F)); s += w[n]; }
       for (const n in A) { const a = A[n]; if (w[n] > 0) a.time = loops.has(n) ? (a.time + dt * rate(n)) % len(n) : Math.min(len(n) - 1e-3, a.time + dt * rate(n)); a.setEffectiveWeight(w[n] * w[n] * (3 - 2 * w[n])); } if (s <= 0) return;
       mix.update(0); B.root.rotation.y = yaw; B.root.updateMatrixWorld(true); solid.x = p.x; solid.z = p.z; solid.y0 = p.y; solid.y1 = p.y + 1.8; L.set(LAMP.x - p.x, 8.5, Math.max(-5, Math.min(5, LAMP.z - p.z))).normalize(); B.key.set(L.x, L.y * .62, L.z, 0).normalize(); } };
-  M.step(0); return M;
+  M.step(0); FOLK.push(M); return M;
 }

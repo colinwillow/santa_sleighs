@@ -9,4 +9,4 @@ Selection: the Select tool (S) marks polygons with a brush, Ctrl/Command or "Tak
 
 Keys: a tool key again = back to the tool before (`tap2`, `toolBack`); held while working = back on letting go; Pick returns after one click. M is kept free for a painted mask.
 
-On-screen picture (T, `S.pin`, `pose()`, `carry()`): the picture lies flat on the screen, turning the model leaves it alone, panning and zooming carry it along. `zoom(f, q)` keeps the point under q in place; turning goes round the last touched spot once one is close (`grab()`).
+On-screen picture (T, `S.pin`, `pose()`, `handles()`): the picture is locked to the screen; turning, panning and zooming move only the model. Move / Size / Rotate handles hang under it; its place survives switching T off and on, Auto fit resets it. `zoom(f, q)` keeps the point under q in place; turning goes round the last touched spot once one is close (`grab()`).
