@@ -65,7 +65,7 @@ if (!q.has('shot')) import('./assets/god.js').then(m => m.god(S, H, sheet, { get
 // all shaders at once, beside the page where the phone can do that; the sign goes on flickering meanwhile
 if (LD || AR) { cam.updateMatrixWorld(); await Promise.race([r.compileAsync(S.scene, cam).catch(() => {}), new Promise(k => setTimeout(k, 6000))]); }
 step(0);
-if (!q.has('shot')) (function loop(n) { requestAnimationFrame(loop); const ms = n - last, dt = Math.min(.1, Math.max(0, ms / 1000)); last = n; if (!MENU.open) { SH.tick(ms); step(FS?.still ? 0 : dt); } })(last);
+let unseen = 0; if (!q.has('shot')) (function loop(n) { requestAnimationFrame(loop); const ms = n - last, dt = Math.min(.1, Math.max(0, ms / 1000)); last = n; /* behind the loading picture nobody sees it: one frame in fifteen, the time belongs to what is still being fetched */ if (!MENU.open && !(FS?.still && ++unseen % 15)) { SH.tick(ms); step(FS?.still ? 0 : dt); } })(last);
 // ?fps=1: everything about the speed in one screenshot (sharp.js)
 if (q.get('fps') !== '0' && !q.has('shot')) import('./assets/fps.js').then(m => m.counter(() => MENU?.open || document.body.classList.contains('ld')));
 if (q.has('fps') && q.get('fps') !== '0') SH.panel(() => MENU.open);
