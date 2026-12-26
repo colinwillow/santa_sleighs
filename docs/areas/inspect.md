@@ -1,0 +1,22 @@
+# INSPECT: finding picture faults by numbers
+
+`node tools/inspect.mjs list` shows the places. `node tools/inspect.mjs town --spots 14 --part 1/7 --dirs 8 --out <folder>` walks spots he can reach, 8 directions each, and writes `<folder>/town.json` and `town.html` (cut-out pictures, worst first). Two spots a part is about a minute alone, three minutes with three runs at once. `--wide` = sideways, `--at " -1.4,-1.5" --face 3.14` = one spot (mind the space before a minus).
+
+| Name | What it means |
+|---|---|
+| flicker | a hair's difference in the camera changes a patch: two faces in one plane |
+| too close | faces so near each other that a coarse depth picture mixes them up. Often harmless |
+| ink through | lines from behind a wall come through it |
+| simple shape | the simpler shape of a far thing (`pieces/corner/afar.js`) looks different from the real one |
+| swaps while still | triangles go down and up again though nothing moves |
+| lens inside, back side | the camera is in something, or sees a wall from its wrong side |
+| hole | nothing under the horizon |
+| vanished | drawn in one direction, gone a little further round |
+| in the air | a kit thing with nothing under it. Things on a wall are listed too |
+
+Read with care: the tool PUTS him at a spot, so a camera fault there needs a second look in the running game. Not covered: clipping of two things, anything that moves, the slope (a page of its own), the second home, and what only a phone does (its own depth precision, heat, memory).
+
+## Found and fixed (Dec 26)
+- Walls with black cracks that come and go: `afar.js` kept the old paint place of a corner it had moved, and swapped simple and real shape to and fro in a crowded picture. Both fixed.
+- `?garage=1` had no outside: `pieces/town/front_alone.js`.
+- No ground at all round a building on its own page (diner), at the end of the delivery street, and slits at road ends: `pieces/corner/under.js`, snow 14 cm below everything.
