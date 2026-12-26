@@ -35,5 +35,6 @@ const tinker = cab({ ...rims(TINKER), press: .55, clips: { in: './cab/tinker_in.
   HANDS: { in: { Left: [[0, 0, null], [.28, .80, { in: 'doorFL', at: [1.12, 1.025, -.075], way: [0, 0, -1], r: .02 }], [1.12, 1.16, null], [1.56, 2.20, SILL(.30)], [3.50, 4.20, { ...SILL(.30), pole: [1, .55, -.3] }, [0, .05, 0]], [4.78, 99, restT(1.8)]], Right: [[0, 1.0, null], [1.62, 2.30, { in: '', at: [.80, 1.79, .13], way: [0, 0, 1], r: .03 }, [.12, -.02, .10]], [2.68, 99, rimT(-1.85, -1)]] },
     out: { Left: [[0, .02, restT(1.8), [.02, .08, 0]], [.20, 1.98, SILL(.33)], [2.45, 2.95, SILL(-.16), [0, .05, 0]], [3.25, 99, null]], Right: [[0, 1.35, rimT(-1.85, -1), [0, .05, 0]], [1.72, 2.12, PILLAR, [.05, -.05, -.30]], [2.85, 99, null]] } },
   ROOM: [[1.72, .68, .30], [2.14, .48, .20], [1.57, -.12, .35], [1.77, -.77, .42]] });
+// Karen's street (CARS.plow in index.js): the same car, his tub is the blade
 const as = crew => ({ crew }), P = as(plough), L = as(mail), I = as(icecream), N = as(tinker);
 export { P as plough, L as mail, I as icecream, N as tinker };

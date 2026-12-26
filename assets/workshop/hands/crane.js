@@ -37,7 +37,7 @@ export function crane(P) {
   // ---- the toys
   KIND.forEach((k, i) => TOYS[k].make(P.part('toy' + i, { at: [REST[i][0], TOYS[k].h, REST[i][1]], rot: [0, i * 1.7, 0] })));
   for (const x of [X0, X1]) for (const z of [Z0, Z1]) P.box(x - .08, x + .08, 0, Y, z - .08, z + .08, null, 'leg'); P.box(px - .20, px + .20, 0, 1.0, pz - .18, pz + .16, null, 'post'); P.box(Q.x - Q.hx, Q.x + Q.hx, 0, .55, Q.z - Q.hz, Q.z + Q.hz, null, 'crate'); P.light([.2, 2.3, -1.2], 3.4, [.55, .48, .32]);
-  const X = { step() { } }; return { step: (dt, t, parts, own, lights) => X.step(dt, t, lights), ready(A) { for (let i = 0; i < 3; i++) A.parts['lamp' + i].scale.setScalar(1e-4); meet(A, E => live(A, E, X)); } };
+  const X = { step() { } }; return { step: (dt, t, parts, own, lights) => X.step(dt, t, lights), ready(A) { for (const n in A.parts) if (A.parts[n].parent === A.root) A.parts[n].userData.cell = n === 'frame' ? 'f' : /^(stick|crate|lamp|bell)/.test(n) ? 'c' : 'in'; for (let i = 0; i < 3; i++) A.parts['lamp' + i].scale.setScalar(1e-4); meet(A, E => live(A, E, X)); } };
 }
 function live(A, E, X) {
   const p = A.parts, { TH, P, H } = E, Q = S.crate, inv = new T.Matrix4(), v = V(), u = V(), q = new T.Quaternion(), q2 = new T.Quaternion(), face = E.d(0, 0, 1);

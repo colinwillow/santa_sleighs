@@ -78,6 +78,7 @@ Where the built part stops there is a reason one can see (`ends.js`): west a fal
 
 ## The first stretch of plowing (Dec 26): `pieces/town/plowjob.js`
 - `TW.plowJob()` starts it (once). `street.html?town=2&at=street&plow=1` = she has just told him; `&karen=0` too: without her (then nobody knocks).
+- **The plow is his own car** (`docs/areas/vehicles.md`, ONE PLOW); it stands where the truck stood. The truck stands snowed in west of it.
 - **Before it** the plow is a toy: no lamp, no "work" line. **Start:** lamp, three coughs of the engine, he writes "plow (karen)" on his list (`list/`, printed by `list/make.mjs`; the name is only the working name). A corner of the list stays at the top of the screen, a tap brings it out.
 - **The snow** is twice as deep as before (`PLOUGH.deep`). The blade holds `PLOUGH.full`, a full one takes half the speed (`weight`), what no longer fits runs off at both ends as a high row that has to be fetched on the next pass. In reverse the heap stays where it is, for good, also off the road.
 - **Where to:** the open bank between the two orange poles (`GAP` in `plan.js`), the end by the barrier, or somebody's drive: Walter gets up and shakes his fist behind the curtain (`peek()` in his house), she knocks. Once each.
