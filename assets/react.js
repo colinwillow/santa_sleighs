@@ -5,7 +5,7 @@
 //   A new asset needs nothing: its size decides. Something special gets a line in WHAT. Only what moves is calculated, at rest it costs nothing.
 import * as T from 'three';
 import { addSounds, say } from './sound.js';
-import { loose, stroke } from '../pieces/corner/zones.js';
+import { loose, whole, stroke } from '../pieces/corner/zones.js';
 import { bakeShadow, U } from '../pieces/corner/look.js';
 // m = how hard to move. grip = how fast it stops, metres a second every second. bend = from which force on a pole stays bent
 const SORT = { car: { m: 1.9, grip: 4 }, big: { m: 5.5, grip: 6 }, heavy: { m: 1.6, grip: 4.4 }, roll: { m: .9, grip: 1.1 }, light: { m: .75, grip: 5 }, post: { m: 1, bend: 1.4 }, pole: { m: 3.2, bend: 2.6 } };
@@ -40,7 +40,7 @@ export function react(S, H, r) {
   // ---- the push
   function shove(pos, radius, dir, force, kind = 'hit') {
     if (S.indoors && kind !== 'blast') { /* in a room the same rules hold for what stands there */ } let n = 0; const l = dir ? Math.hypot(dir.x, dir.z) || 1 : 1, spot = {};
-    for (const p of poured) { if (p.gone || (p.sort === 'pole' ? force < 2.6 : force < .25)) continue; const s = p.solids[0], d = s.r != null ? Math.hypot(pos.x - s.x, pos.z - s.z) - s.r : gap(pos.x, pos.z, s.x, s.z, s.hx, s.hz, s.yaw || 0), top = p.sort === 'pole' ? 9 : 1.7; if (d > radius || pos.y - radius > top) continue; if (window.LOCK) continue; release(p); }
+    for (const p of poured) { if (p.gone || (p.sort === 'pole' ? force < 2.6 : force < .25)) continue; const s = p.solids[0], d = s.r != null ? Math.hypot(pos.x - s.x, pos.z - s.z) - s.r : gap(pos.x, pos.z, s.x, s.z, s.hx, s.hz, s.yaw || 0), top = p.sort === 'pole' ? 9 : 1.7; if (d > radius || pos.y - radius > top) continue; if (window.LOCK || !whole(p.tag)) continue; release(p); }
     for (const A of near(S, pos.x, pos.z, radius + 5)) { let o = bodies.get(A); if (!o) { if (A.sort0 === undefined) A.sort0 = sortOf(A); if (!A.sort0 || !A.go && A.sort0 !== 'pole' && A.sort0 !== 'post') continue; o = bodyOf(A, A.sort0); } if (o.A.driven || A.root.userData.held) continue;
       const M = mid(o), d = gap(pos.x, pos.z, M.x, M.z, o.hx, o.hz, o.yaw + o.ax, spot), top = o.p.y + o.box.h * o.s; if (d > radius || pos.y - radius > top || pos.y + radius < o.p.y - .3) continue; if ((o.wait[kind] ?? -1) > clock && kind !== 'blast' && kind !== 'shot') continue; o.wait[kind] = clock + .25;
       let x = dir ? dir.x / l : M.x - pos.x, z = dir ? dir.z / l : M.z - pos.z; const e = Math.hypot(x, z); if (e < 1e-3) { x = 1; z = 0; } else { x /= e; z /= e; }
