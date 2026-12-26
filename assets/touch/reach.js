@@ -7,13 +7,12 @@
 // Pushing the stick lets him leave at any moment: what he has not got yet stays, what he has got he keeps.
 import * as T from 'three';
 import { hands } from './hand.js';
-import { legs } from '../../pieces/corner/santa/legs.js';
 import { HEIGHT, HIP, SIDE, TIME, KEEP } from './data.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), c01 = x => Math.max(0, Math.min(1, x)), sm = (x, a = 0, b = 1) => { x = c01((x - a) / (b - a)); return x * x * (3 - 2 * x); }, turn = a => Math.atan2(Math.sin(a), Math.cos(a)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), UP = V(0, 1, 0), NONE = { x: 0, y: 0, raw: 0, jump: false, roll: null, slide: false };
 const swap = n => n.replace(/Left|Right/, s => s === 'Left' ? 'Right' : 'Left'); let clips = null;
 const load = () => clips ||= Promise.all(Object.keys(HEIGHT).map(async k => [k, await (await fetch(new URL(`./clips/${k}.json`, import.meta.url))).json()])).then(Object.fromEntries);
 export async function toucher(H) {
-  if (H.TH) return H.TH; const C = await load(), { M, P, B } = H, HD = hands(B), LG = legs(B, M.act, M.mix), b = n => B.bones['mixamorig_' + n], hips = b('Hips'), spine = ['Spine', 'Spine1', 'Spine2'].map(b), feet = ['Left', 'Right'].map(s => [b(s + 'Foot'), b(s + 'ToeBase')]);
+  if (H.TH) return H.TH; const C = await load(), { M, P, B } = H, HD = hands(B), b = n => B.bones['mixamorig_' + n], hips = b('Hips'), spine = ['Spine', 'Spine1', 'Spine2'].map(b), feet = ['Left', 'Right'].map(s => [b(s + 'Foot'), b(s + 'ToeBase')]);
   const q = new T.Quaternion(), qw = new T.Quaternion(), qp = new T.Quaternion(), a = V(), c = V(), d = V(), e = V(), fw = V(), rt = V(), m = new T.Matrix4(), inv = new T.Matrix4();
   // turn a bone in the world, move the hips in the world
   const rot = (o, ax, w) => { if (!o || Math.abs(w) < 1e-5) return; o.parent.getWorldQuaternion(qp); o.getWorldQuaternion(qw); q.setFromAxisAngle(ax, w).multiply(qw); o.quaternion.copy(qp.invert().multiply(q)); o.updateMatrixWorld(true); }, shift = (x, y, z) => { a.setFromMatrixPosition(hips.matrixWorld); a.x += x; a.y += y; a.z += z; hips.position.copy(hips.parent.worldToLocal(a)); hips.updateMatrixWorld(true); };
@@ -52,8 +51,11 @@ export async function toucher(H) {
   let heave = 0, hip = 0, ik = 0, fk = 0, op = 0, shy = 0, base = 0, ct = 0, cs = 0;
   // what this file has bent is put back before the next picture is worked out: the mixer only writes a bone again when its clip has moved it
   const mine0 = Object.values(B.bones).filter(o => /^mixamorig_/.test(o.name)).map(o => [o, new T.Quaternion()]), hip0 = V(); let bent = false;
+  // another side or another recording from one moment to the next: the body runs over from where it was, the arms from where they were seen last
+  const ran = mine0.filter(([o]) => !/(UpLeg|Leg|Foot|ToeBase|Hips|Hand.+)$/.test(o.name)).map(([o]) => ({ o, arm: /(Shoulder|Arm|Hand)$/.test(o.name), last: new T.Quaternion(), old: new T.Quaternion() })), hipL = V(), hipO = V(); let over = 0, whose = '';
+  const runOver = dt => { const k = S0.side + S0.band + S0.both; if (k !== whose) { if (whose) { over = 1; for (const x of ran) x.old.copy(x.last); hipO.copy(hipL); } whose = k; } over = Math.max(0, over - dt / .3); if (over > 0) { const u = sm(over); for (const x of ran) x.o.quaternion.slerp(x.old, u); hips.position.lerp(hipO, u); B.root.updateMatrixWorld(true); } for (const x of ran) if (!x.arm) x.last.copy(x.o.quaternion); hipL.copy(hips.position); };
   const pose0 = M.pose; M.pose = dt => {
-    if (bent) { for (const [o, x] of mine0) o.quaternion.copy(x); hips.position.copy(hip0); } pose0(dt); if (bent = !!(S || held || ex.Left || ex.Right || w > .002 || ik > .002 || look > .01)) { for (const [o, x] of mine0) x.copy(o.quaternion); hip0.copy(hips.position); } fw.set(Math.sin(P.yaw), 0, Math.cos(P.yaw)); rt.set(-fw.z, 0, fw.x); let wB = 0, kI = held ? 1 : 0, kF = held ? 1 : 0, kL = 0, kO = 0;
+    if (!bent) whose = ''; if (bent) { HD.R.undo(); for (const [o, x] of mine0) o.quaternion.copy(x); hips.position.copy(hip0); } pose0(dt); if (bent = !!(S || held || ex.Left || ex.Right || w > .002 || ik > .002 || look > .01)) { for (const [o, x] of mine0) x.copy(o.quaternion); hip0.copy(hips.position); } fw.set(Math.sin(P.yaw), 0, Math.cos(P.yaw)); rt.set(-fw.z, 0, fw.x); let wB = 0, kI = held ? 1 : 0, kF = held ? 1 : 0, kL = 0, kO = 0;
     if (S) { S.T += dt * (/reach|close|pull|look/.test(S.ph) ? S.t.pace || 1 : 1); const t = S.t, r = C[S.band].marks, h = t.T.weight; let x = S.T;
       if (S.ph === 'look') { kL = 1; if (x > TIME.look) ph('step'); }
       else if (S.ph === 'step') { kL = 1; const l = Math.hypot(S.stand.x - P.pos.x, S.stand.z - P.pos.z), y = Math.abs(turn(S.yaw - P.yaw)); if (l < .09 && y < .12 || x > 3) { S.slip = V(S.stand.x - P.pos.x, 0, S.stand.z - P.pos.z); if (l > .3) { S = null; return; } ph(S.then); x = 0; ct = S.then === 'put' ? r.end : 0; now.copy(held ? held.g.matrixWorld : t.home); } }
@@ -71,12 +73,13 @@ export async function toucher(H) {
     // a step on the stick in the middle of it: nothing jumps back, everything runs out
     const free = !S; base = free ? Math.max(0, base - dt / .25) : base + Math.max(-6 * dt, Math.min(8 * dt, wB - base)); w = base; cs = w < .01 ? ct : cs + Math.max(-5 * dt, Math.min(5 * dt, ct - cs)); ik = free && !held ? Math.max(0, ik - dt / .22) : free ? Math.min(1, ik + dt / .3) : kI; fk = free ? (held ? 1 : Math.max(0, fk - dt / .2)) : kF; op = free ? Math.max(0, op - dt / .2) : kO; look = damp(look, kL, 9, dt); if (!S0) return;
     const off = P.rollT > 0 || P.slideT > 0 || P.flip || P.over && P.over !== 'land' || H.F?.busy, T0 = S0.t; if (held && free && !off) keep(now); if (held && off) { ik = Math.max(0, ik - dt / .06); }
-    if (w > .002) { LG.keep(); if (tip > .003) heels(tip); const other = S0.side === 'Left' && !S0.both; body(S0.band, cs, w, other); }
+    if (w > .002) { HD.R.plant(); if (tip > .003) heels(tip); const other = S0.side === 'Left' && !S0.both; body(S0.band, cs, w, other); }
+    runOver(dt);
     const list = S0.both ? ['Right', 'Left'] : [S0.side];
     // ---- what the recording does not reach: down with the hips, forward with the back, up on his toes
     if (w > .002) { let need = 0, low = 0, hi = 0; for (const s of list) { const g = grip(s); HD.shoulder(s, a); c.set(...g.at).applyMatrix4(now); const l = HD.len(s) * .93 + .05, dl = a.distanceTo(c) - l; need = Math.max(need, dl); low = Math.max(low, a.y - c.y); hi = Math.max(hi, c.y - a.y); }
       const go = w * sm(ik, .2, 1), n = Math.max(0, need); crouch = damp(crouch, low > .35 ? Math.min(.16, n * .8) * go : 0, 16, dt); tip = damp(tip, hi > .22 ? Math.min(.09, n + .02) * go : 0, 14, dt); lean = damp(lean, hi < .5 ? Math.min(.62, lean * .92 + n * 1.5) * go : 0, 16, dt); if (n > .001) twist = damp(twist, S0.both ? 0 : Math.min(.45, twist + n * 2) * go, 14, dt); else twist = damp(twist, twist * go, 14, dt);
-      if (S?.ph !== 'work') heave = damp(heave, 0, 9, dt); hip = damp(hip, S?.hip || 0, 26, dt); shift(fw.x * (hip * .20 - heave * .28), tip - crouch - Math.abs(heave) * .10, fw.z * (hip * .20 - heave * .28)); for (const [s, k] of [[spine[0], .34], [spine[1], .33], [spine[2], .33]]) { rot(s, rt, (heave + hip * .22 - lean) * k); rot(s, UP, (S0.side === 'Right' ? 1 : -1) * twist * k); } LG.hold(1); stat.lean = Math.max(stat.lean, lean); stat.crouch = Math.max(stat.crouch, crouch); stat.tip = Math.max(stat.tip, tip); } else { hip = heave = lean = twist = tip = crouch = 0; }
+      if (S?.ph !== 'work') heave = damp(heave, 0, 9, dt); hip = damp(hip, S?.hip || 0, 26, dt); shift(fw.x * (hip * .20 - heave * .28), tip - crouch - Math.abs(heave) * .10, fw.z * (hip * .20 - heave * .28)); for (const [s, k] of [[spine[0], .34], [spine[1], .33], [spine[2], .33]]) { rot(s, rt, (heave + hip * .22 - lean) * k); rot(s, UP, (S0.side === 'Right' ? 1 : -1) * twist * k); } HD.R.stand(1); stat.lean = Math.max(stat.lean, lean); stat.crouch = Math.max(stat.crouch, crouch); stat.tip = Math.max(stat.tip, tip); } else { hip = heave = lean = twist = tip = crouch = 0; }
     // ---- the head: his eyes are on it before anything else moves
     if (look > .01) { if (S?.eye) eye.copy(S.eye); else if (S && S.ph !== 'see') eye.setFromMatrixPosition(now).y += T0.T.size[1] * .5; const hd = b('Head'); a.setFromMatrixPosition(hd.matrixWorld); a.y += .10; d.copy(eye).sub(a).normalize(); c.set(0, 0, 1).applyQuaternion(hd.getWorldQuaternion(qw)); const g = Math.min(.95, c.angleTo(d)); if (g > .01) { e.crossVectors(c, d).normalize(); rot(b('Neck'), e, g * .4 * look); rot(hd, e, g * .6 * look); } }
     // ---- arms and fingers
@@ -88,12 +91,13 @@ export async function toucher(H) {
     if (ex.Left || ex.Right) { if (off) { for (const s in ex) { if (!ex[s].t) ex[s].out = true; } } for (const s of ['Left', 'Right']) if (ex[s]) other(s, dt); }
     if (op > .002) for (const s of list) HD.lay(s, 'open', op); if (fk > .002) for (const s of list) HD.close(s, grip(s), now, fk, dt);
     // ---- the thing: where it was worked out to be; when his arm has other things to do it stays in the hand
-    if (held) { const F = HD.arms[S0.side].hand; if (ik > .98) { rel.copy(F.matrixWorld).invert().multiply(now); place(held, now); } else place(held, now.multiplyMatrices(F.matrixWorld, rel)); } };
+    if (held) { const F = HD.arms[S0.side].hand; if (ik > .98) { rel.copy(F.matrixWorld).invert().multiply(now); place(held, now); } else place(held, now.multiplyMatrices(F.matrixWorld, rel)); }
+    for (const x of ran) if (x.arm) x.last.copy(x.o.quaternion); };
   // from its place, up a little, straight out over the edge, then to his chest
   // the elbow: out to his side, down and back, moving with his chest
   function pole(s) { return elbow.copy(rt).multiplyScalar(s === 'Right' ? .80 : -.80).addScaledVector(UP, -.42).addScaledVector(fw, -.42).normalize(); }
   const p0 = V(), p1 = V(); function path(t, up, out, in_) { t.home.decompose(p0, quat, c); p0.y += .035 * up; p0.addScaledVector(t.face, (t.depth + t.T.size[2] + .06) * out); keep(hold).decompose(p1, hq, c); now.compose(p0.lerp(p1, in_), quat.clone().slerp(hq, in_), one); }
   // his heels come up, the balls of his feet stay
-  function heels(h) { for (const [f, toe] of feet) { const g = Math.asin(Math.min(.8, h / .16)); a.setFromMatrixPosition(toe.matrixWorld); d.setFromMatrixPosition(f.matrixWorld).sub(a).applyAxisAngle(rt, -g).add(a); rot(f, rt, -g); f.matrixWorld.setPosition(d); } LG.keep(); }
+  function heels(h) { for (const [f, toe] of feet) { const g = Math.asin(Math.min(.8, h / .16)); a.setFromMatrixPosition(toe.matrixWorld); d.setFromMatrixPosition(f.matrixWorld).sub(a).applyAxisAngle(rt, -g).add(a); rot(f, rt, -g); f.matrixWorld.setPosition(d); } HD.R.plant(); }
   return TH;
 }
