@@ -34,7 +34,7 @@ export async function empty(r) {
   await textures(r); const M = materials(), scene = new T.Scene(), solids = [], cnt = [];
   U.uP.value = [...Array(6)].map(() => new T.Vector4(-99, 0, 0, 1)); U.uC.value = [...Array(6)].map(() => new T.Vector3(1, 1, 1)); U.uR.value = [...Array(12)].map(() => new T.Vector4(0, 50, 0, 0)); U.uRC.value = [...Array(12)].map(() => new T.Vector4());
   M.road = M.road.clone(); M.road.uniforms = U; M.road.defines = { TOWN: 1 }; const road = new T.Mesh(new T.BufferGeometry(), M.road); road.frustumCulled = false; road.renderOrder = 1; scene.add(road);
-  const land = new T.Group(), kerbs = new T.Group(), bank = new T.Group(), HZ = horizon(M); scene.add(land, kerbs, bank, HZ.root); const sky = new T.Mesh(new T.SphereGeometry(10, 24, 12), M.sky); sky.frustumCulled = false; sky.userData.noShadow = 1; sky.renderOrder = 3; scene.add(sky);
+  const land = new T.Group(), kerbs = new T.Group(), bank = new T.Group(), HZ = horizon(M); scene.add(land, kerbs, bank, HZ.root); for (const g of [land, kerbs, bank]) g.userData.ground = 1; const sky = new T.Mesh(new T.SphereGeometry(10, 24, 12), M.sky); sky.frustumCulled = false; sky.userData.noShadow = 1; sky.renderOrder = 3; scene.add(sky);
   const wipe = g => { for (const m of [...g.children]) { m.geometry.dispose(); g.remove(m); } }, S = { road, kerbs, solids, ground, scene, cnt, mats: M, squares: () => sq, rim: HZ.root, rimAt: b => HZ.at(b), rear: new T.Group(), far: new T.Group(), near: new T.Group(), update(t) { U.uT.value = t; U.uSky.value = 1; } };
   // lays the ground anew; returns false when nothing has changed
   let was = ''; S.lay = l => {

@@ -29,3 +29,8 @@
 | houses/flat, repairs, towerroom, kitchenroom, loot | furniture and walls the lens would stand in | as it was |
 | houses/deliver.js, parked.js, place/index.js `swap`, zones.js | near and far copies (not the camera, but it pops) | placing |
 | home/inside.js, opening.js, clockin/run.js, read/reader.js | their own scenes | as it was |
+
+### Who has the picture, and nothing huge in front of it (Dec 26, after Colin's round in the diner)
+- **One owner.** `C.owner` is `'room'` or `'out'`, never both. It changes when he crosses the door line, and changes back only `band` metres further (`see(A, { band: 1 })` in `assets/see.js`, `A.holds`). The change is ONE move of `CAM.glide` seconds from the last picture on the screen. `C.changes` counts them for tests. Inside, the room's camera is on a soft spring (`calm5`).
+- **Things dissolve, `santa/clear.js`:** what is nearer to the lens than about half of the way to him, and what covers him, gets holes in dots. Every paint of the game that knows its depth (`in float vD`) can do it by itself; nobody has to mark anything. `cells()` reads the real shapes of what is placed, because many trees have no stop. Never dissolved: people, monsters (`S.foes`, `S.hunts`), the ground (`userData.ground`), a room's ceiling. It costs only while something is in the way.
+- **Monsters never dissolve:** `passBy()` in camera.js. The lens stays before a monster that comes from behind; when there is no room left, one quick arc over its head (`PAST.hop` seconds). Measured with a nutcracker: over a third of the picture for .15 s at the longest (before: .90 s).
