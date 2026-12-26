@@ -5,6 +5,8 @@ Colin, Dec 25: "Can we make the snow under his feet actually like mush and move?
 **First stage, for comparing: only the parking lot (`street.html?lot=1`), only Santa's boots, slide, roll, landing and slam.** Off: `?mush=0`, or the boot at the bottom right of the pause menu (`trial()` in `menu.js`) (kept in `santa.mush`). `?mush=flat`: the same paint, but the ground's points don't move.
 Before (above) and after (below), Colin's camera: `images/feedback/push/assets/built/mush.jpg`.
 
+Dec 26: also in front of the club (`assets/club/ground.js`). An exploding ball now tears a hole too (`assets/weapons/bang.js`), the burnt ground lies in it; `slam` also works when the middle of the blow is a bare wheel track with snow beside it.
+
 ## How it works
 - A picture of 16 x 16 metres (512 x 512) travels with Santa: how high the snow lies, how churned it is. Boots and body press soft shapes into it and heap the snow up round them; each frame, snow that stands too steep slides back a little; then it closes slowly (half after some 40 seconds, all after two minutes).
 - The street's flat snow (and the low mounds in the yard, up to 32 cm) is not drawn inside the window. One finer piece of ground lies there instead, points 10 cm apart near him, and takes its paint from a small picture of the same ground from above.

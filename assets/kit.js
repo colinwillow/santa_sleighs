@@ -133,6 +133,7 @@ export function lamps(A) {
 // The street's shadow is drawn only once: after placing, call bakeShadow (try.js shows how).
 export function place(S, A, x, z, yaw = 0, o = {}) {
   const y = o.y ?? S.ground(x, z), c = Math.cos(yaw), n = Math.sin(yaw), list = [], q = new T.Quaternion(); A.root.position.set(x, y, z); A.root.rotation.y = yaw; S.scene.add(A.root); (S.here ||= new Set()).add(A); A.drift?.at(spot(A.item.id, x, z)); const dark = lamps(A);
+  const lift = A.got.lay?.(S, A, x, z, yaw);
   for (const s of A.solids) { const r = s.r != null, b = s.hx != null, a = r || b ? s.x : (s.x0 + s.x1) / 2, d = r || b ? s.z : (s.z0 + s.z1) / 2, e = { x: x + c * a + n * d, z: z - n * a + c * d, y0: y + s.y0 - (s.y0 < .05 ? .5 : 0), y1: y + s.y1, n: s.n || A.item.id }; if (r) e.r = s.r; else { e.hx = b ? s.hx : Math.abs(s.x1 - s.x0) / 2; e.hz = b ? s.hz : Math.abs(s.z1 - s.z0) / 2; e.yaw = yaw + (s.yaw || 0); }
     const g = s.g || (s.part && A.parts[s.part]);
     // monsters open this one instead of walking round it (monsters/path.js)
@@ -147,7 +148,7 @@ export function place(S, A, x, z, yaw = 0, o = {}) {
   // something that goes places by itself (a cart): roam({ A, P, S, dt, own, go, H }) from build() is called every frame; go(x, z, yaw, y, solid) stands it somewhere else, stops and all; own = its stops in S.solids
   const own = new Set(list.map(l => l.e)), go = A.go = (X, Zz, w, Y = S.ground(X, Zz), solid = true) => { const k = A.root.scale.x, C = Math.cos(w) * k, N = Math.sin(w) * k; A.root.position.set(X, Y, Zz); A.root.rotation.y = w; for (const l of list) { const s = l.s, a = s.r != null || s.hx != null ? s.x : (s.x0 + s.x1) / 2, d = s.r != null || s.hx != null ? s.z : (s.z0 + s.z1) / 2; l.e.x = X + C * a + N * d; l.e.z = Zz - N * a + C * d; l.e.y0 = Y + s.y0 * k - .5; l.e.y1 = Y + s.y1 * k; if (s.r == null) l.e.yaw = w + (s.yaw || 0); if (solid !== S.solids.includes(l.e)) solid ? S.solids.push(l.e) : out(l.e); } };
   A.roam = A.got.roam ? (P, dt, H) => A.got.roam({ A, P, S, dt, own, go, H }) : null;
-  return () => { dark(); A.drift?.off(); S.here.delete(A); S.scene.remove(A.root); for (const l of list) out(l.e); A.stops = A.bumps = A.roam = A.go = null; };
+  return () => { lift?.(); dark(); A.drift?.off(); S.here.delete(A); S.scene.remove(A.root); for (const l of list) out(l.e); A.stops = A.bumps = A.roam = A.go = null; };
 }
 
 // Once a frame, after Santa and the camera have moved, for everything that stands in the street: list = the assets, who = Santa: what santa() gives back (with it he can hold on to things, ride.js), or only his P (pos, vel; still: true = nobody walks there, only the walls are put back); eye = the camera's position.
