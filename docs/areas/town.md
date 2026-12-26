@@ -59,7 +59,7 @@ Where the built part stops there is a reason one can see (`ends.js`): west a fal
 - **Hand-over:** when she points at the plow, `TW.plowJob()` is called once (also when the scene is skipped). Until it exists only the plow's lamp starts turning.
 - Dull: only HER voice goes through the low-pass, the rest of the street gets quieter; it sinks within two seconds and is back at once.
 - What crosses behind her has no sound and nobody looks at it.
-- Cost: further off than 6 m she loses her ink lines, glasses and mug: 8,800 triangles, 6 draws. Seen from the road at (-.65, -6) towards the open garage that is 177,000 / 208 upright (168,300 / 202 without her) and 192,000 / 224 sideways (183,400 / 218 without her): over the limit, the garage itself is most of it.
+- Cost: further off than 6 m she loses her ink lines, glasses and mug: 8,800 triangles, 6 draws. Seen from the road at (-.65, -6) towards the open garage that is 177,000 / 208 upright (168,300 / 202 without her) and 192,000 / 224 sideways (183,400 / 218 without her): over the limit, the garage itself is most of it. **Measured again Dec 26, real camera, once the light picture of the room stands: 119,000 / 91 upright, 141,000 / 109 sideways with her. Within the limit.**
 
 ## Numbers (Dec 26, a computer without a graphics card, no phone)
 - 27 spots, 8 directions = 216 views. Landscape 844 x 390: at most 169,619 triangles (104 draws, close to the open gate), at most 198 draws (deep in the garage). Portrait 390 x 844: at most 153,140 and 145. None over the limit, but near the gate there is no room left: whatever is added there has to replace something.

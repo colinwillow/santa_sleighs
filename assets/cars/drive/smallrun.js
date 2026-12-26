@@ -4,6 +4,7 @@ import * as T from 'three';
 import { V, clamp } from '../rig.js';
 import { K } from '../car.js';
 import { WHEEL } from '../small.js';
+import { clasp } from '../../../pieces/corner/santa/clasp.js';
 import { damp, sm } from '../../../pieces/corner/santa/moves.js';
 // lean: the car hangs on his side, for good; drop: and lies that much lower. fast: how much quicker the short version runs; near: a monster this close makes him hurry; turn: how far the wheel goes round; door: where the button is, how near he has to be
 export const FIT = { lean: -.066, drop: .022, fast: { in: 4.1, out: 3.3 }, near: 7, turn: .85, door: [.95, -.42, 1.75], stand: [1.33, -.83], leave: [1.55, -1.0, -62] };
@@ -48,7 +49,8 @@ export async function crew(S, H, A, J, snow, snd, { fling, D, mine, hard, to, st
   const ride = dt => { const calm = E.wait > 0; frame(IN, 9); root(); B.root.updateMatrixWorld(true); if (!seat) learn(); th = damp(th, calm ? 0 : clamp(J.steer / D.steer, -1, 1) * FIT.turn, 9, dt); breath += dt;
     // his weight goes on when it brakes, and out in the curve; a bump of the car goes through him
     nv += ((calm ? 0 : clamp(-(J.acc || 0) * .05 + J.vp * .10, -.05, .20)) - nod) * 90 * dt - nv * 9 * dt; nod = clamp(nod + nv * dt, -.06, .24); sv += ((calm ? 0 : clamp((J.lean - gl - FIT.lean) * .9, -.09, .09)) - sway) * 60 * dt - sv * 7 * dt; sway = clamp(sway + sv * dt, -.10, .10);
-    A.root.matrixWorld.extractBasis(side, over, ahead); const b = Math.sin(breath * 1.9) * .012; tip('Spine', sway * .45, nod * .22); tip('Spine2', sway * .25, nod * .15 + b); tip('Neck', 0, nod * .35 - b); J.head = damp(J.head || 0, calm ? 0 : J.rev && J.v < -.2 ? -.85 : clamp(J.steer * .9, -.45, .45), 4, dt); tip('Head', -sway * .5, nod * .5, J.head); arm('Left'); arm('Right'); };
+    A.root.matrixWorld.extractBasis(side, over, ahead); const b = Math.sin(breath * 1.9) * .012; tip('Spine', sway * .45, nod * .22); tip('Spine2', sway * .25, nod * .15 + b); tip('Neck', 0, nod * .35 - b); J.head = damp(J.head || 0, calm ? 0 : J.rev && J.v < -.2 ? -.85 : clamp(J.steer * .9, -.45, .45), 4, dt); tip('Head', -sway * .5, nod * .5, J.head); arm('Left'); arm('Right'); /* and his fists close on the rim, which has turned with them (stand comes after, so it is counted from the car) */ for (const s of ['Left', 'Right']) CL.rim(s, A.root, ring.toArray(), axis.toArray(), WHEEL.r * K, .014 * K); };
+  const CL = clasp(B);
   E.own = dt => { if (J.state === 'out' && E.wait) { ride(dt); E.wait += dt; if (E.wait > 1.6 || Math.abs(th) + Math.abs(nod) + Math.abs(sway) + Math.abs(J.head) < .03) { E.wait = 0; t = 0; fade(.10); } } else if (J.state === 'drive') ride(dt); else { th = 0; frame(J.state === 'in' ? IN : OUT, t); root(); }
     stand(); B.root.updateMatrixWorld(true);
     if (mixed < 1) { mixed = Math.min(1, mixed + dt / mix0 * (E.fast ? 1.6 : 1)); const k = 1 - sm(mixed, 0, 1); if (k > 0) { m.copy(hips.parent.matrixWorld).invert().multiply(old.h); m.decompose(v, q, w); hips.position.lerp(v, k); hips.quaternion.slerp(q, k); for (const [b, o] of old.q) if (o && B.bones[b] !== hips) B.bones[b].quaternion.slerp(o, k); B.root.updateMatrixWorld(true); } }

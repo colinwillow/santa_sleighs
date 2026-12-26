@@ -13,8 +13,8 @@ function hatch(B, P, rn, { paint, pale, inn }) {
   const at = (i, j) => { j %= n; const a = dir[j], c = Math.cos(a), s = Math.sin(a), R = Math.min(Math.abs((c > 0 ? w - HX : -w - HX) / (c || 1e-6)), Math.abs((s > 0 ? zs[1] - HZ : zs[0] - HZ) / (s || 1e-6))), k = i === 3 ? 1 : i / 2, r = mix(RH * rag[j], i === 3 ? R * 1.015 : R * .97, Math.min(1, k)), x = HX + c * r, z = HZ + s * r; return [x, i === 3 ? top(x, z) - .10 : top(x, z), z]; };
   skin(B, 3, n, (i, j) => at(i, j), { ...pale, hull: 1, flip: 1 }); B.path(Array.from({ length: n + 1 }, (_, j) => { const p = at(0, j); return [p[0], p[1] + .004, p[2]]; }), .016, INK, .001);
   for (let j = 0; j < n; j += 2) { const a = at(0, j), b = at(0, j + 2), mx = (a[0] + b[0]) / 2 - HX, mz = (a[2] + b[2]) / 2 - HZ, l = Math.hypot(mx, mz), h = .09 + rn() * .10, o = .05 + rn() * .09, t = [HX + mx / l * (l + o), a[1] + h, HZ + mz / l * (l + o)]; B.poly([a, t, b], { ...paint, c: 0x8a4f22 }); B.poly([b, t, a], { ...inn, c: 0x8b8468 }); B.path([a, t, b], .012, INK, 0); }
-  // the levers stand where his fists are (santa/sit, sit_sleigh)
-  for (const s of S2) { const Q = P.part(s > 0 ? 'leverL' : 'leverR', { at: [s * .239, 1.5, .52], mat: 'metal', hp: 20 }); tube(Q, [[0, 0, 0], [0, 1.0, -.10], [0, 1.24, -.13]], .024, { c: 0x4a4d40, t: 'metal' }, 6); cylX(Q, -.07, .07, 1.235, -.13, .036, { c: 0xa43d2d, ink: .008 }, 8); }
+  // the levers come up through the hole and stand where his fists are (santa/sit, sit_sleigh; measured)
+  for (const s of S2) { const Q = P.part(s > 0 ? 'leverL' : 'leverR', { at: [s * .284, 1.5, .47], mat: 'metal', hp: 20 }); tube(Q, [[0, 0, 0], [0, .95, 0], [0, 1.105, -.03]], .024, { c: 0x4a4d40, t: 'metal' }, 6); cylX(Q, -.095, .095, 1.103, -.033, .036, { c: 0xa43d2d, ink: .008 }, 8); }
 }
 export default function plough(P0, opt = {}) {
   const P = bigger(P0), o = { snow: .7, rust: .7, seed: 23, c: ORANGE, load: 1, ...opt }, far = !!o.far, rn = rnd(o.seed * 19 + 5), acts = {}, B = P.part('body', { mat: 'metal', hp: 500 });
