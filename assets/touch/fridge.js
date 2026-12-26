@@ -24,7 +24,7 @@ export async function fridge(H, S, { g, door, bottles, top, h, face, light, mout
   // ---- open
   const open = (x, dt, s) => { on = true; const k = D.stick, a0 = a, u = (x - k) / D.weight; if (x <= dt * 1.01) { say('ga_creak', .3, 1.5); st = {}; }
     if (x < k) { a = .010 * sm(x, .05, k) + .004 * Math.sin(x * 62) * sm(x, .06, k); g.rotation.z = .006 * Math.sin(x * 62) * sm(x, .1, k); }
-    else { if (!st.give) { st.give = true; say('ga_fridge', 1); say('ga_pop', .35, .7); amp = .5; shake = 0; } if (u > .3 && !st.clink) { st.clink = true; say('ga_clink', .55, 1.1); knock(1.1); } a = .010 + (FULL - .010) * (u < 1 ? 1 - (1 - u) ** 2.2 : 1); s.stand = spot(s.stand, .50, .76); s.go = true; }
+    else { if (!st.give) { st.give = true; say('ga_fridge', 1); say('ga_pop', .35, .7); amp = .5; shake = 0; } if (u > .3 && !st.clink) { st.clink = true; say('ga_clink', .55, 1.1); knock(1.1); } a = .010 + (FULL - .010) * (u < 1 ? 1 - (1 - u) ** 2.2 : 1); s.stand = spot(s.stand, .42, .70); s.go = true; }
     if (a > .35) s.eye = front().setY(P.y + h * .74); w = (a - a0) / Math.max(dt, 1e-4);
     if (u >= .62) return 'hold'; return D.lean * (x < k ? sm(x, .03, k) : 1 - sm(u, .1, .8)); };
   // ---- one milk
