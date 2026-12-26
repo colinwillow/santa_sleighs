@@ -21,6 +21,7 @@ The old plan (map/plan.jpg) only still counts as a list of the places. `street.h
 | 13 | Play street | built | things to push over |
 | 14 | THE WORKS | only on the horizon | the big climb: belts, presses, crane, break in |
 | 15 | Mountain | test slope built | downhill ride |
+| 16 | The new roads | test road built, plain grey (`docs/areas/road.md`) | driving: hills, ice, a jump |
 
 ## What is missing
 1. The rough ring is empty between the places: back yards, alleys, fences to climb, roofs as a second way through the town.
