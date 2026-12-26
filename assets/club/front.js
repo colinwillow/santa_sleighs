@@ -9,7 +9,7 @@ import { yard, rope, cat, steam, street, GRATE, VENT } from './yard.js';
 import { dusk } from './dusk.js';
 import { ground } from './ground.js';
 import { U } from '../../pieces/corner/look.js';
-import { HX, HZ, FY, H, CEIL, WALL, PL, DOOR, WINF, rnd } from './plan.js';
+import { HX, HZ, FY, TALL0 as H, CEIL0 as CEIL, WALL, PL, DOOR, WINF, rnd } from './plan.js';
 const W = 0xffffff, X0 = HX + WALL, Z = HZ + WALL, D0 = DOOR.x - DOOR.w / 2 - .09, D1 = DOOR.x + DOOR.w / 2 + .09, BR = { c: 0x808973, t: 'siding', ink: .014 }, SD = { c: 0x6d7563, t: 'siding', ink: .014 }, ST = { c: 0x5f655a, t: 'metal', ink: .010 }, WD = { c: 0x4a3627, t: 'wood', ink: .012 };
 export const MAN = [-1.0, Z + .72], CRATE = { x0: DOOR.x - .46, x1: DOOR.x + .46, z0: Z + .03, z1: Z + .62, h: .19 };
 const EAVE = 4.12, OV = .16, RISE = .05, roofY = z => EAVE + (Z + OV - z) * RISE;

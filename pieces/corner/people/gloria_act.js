@@ -6,9 +6,11 @@ import { gloria, RATE } from './gloria.js';
 import { knitting } from './gloria_bar.js';
 import { seatOf } from '../../../assets/club/bar.js';
 import { GLORIA } from '../../../assets/club/guests.js';
-import { FY, TOP, OUT } from '../../../assets/club/plan.js';
+import { FY, TOP, OUT, SX } from '../../../assets/club/plan.js';
 import { sweaters } from './gloria_sweater.js';
 import { rig } from '../santa/rig.js';
+import { work } from './gloria_floor.js';
+import { picture } from '../strips.js';
 import { hatOff } from '../santa/hatoff.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (x, a, b) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), PI = Math.PI;
 // seconds. walk: from the curtain; tada; pick: she bends for the wool; leave: she goes
@@ -23,10 +25,10 @@ const SAY = [[.5, 'ms_cough', .5, .85], [1.5, 'ms_cough', .35, 1.1], [16.2, 'st_
 // what the seat sees: [from, place, point it looks at, height of the picture as an angle in degrees upright / sideways, metres it creeps closer]
 // from Santa's stool (not in the close shot): metres to the left, so that he covers less of the room, and how much of the angle, upright and sideways
 const FRAME = { tall: [-.20, .70], wide: [-.46, 1] };
-const SHOTS = [[-9, [-.02, 2.06, 4.20], [.14, 1.55, -1.95], 50, 40, .35], [18.0, [.34, 2.32, -.42], [.0, 2.23, -1.9], 34, 30, .05], [21.9, [-.02, 2.06, 4.20], [.14, 1.55, -1.95], 49, 39, .55], [35.6, [-.02, 2.06, 4.20], [.22, 1.5, -2.1], 50, 40, 0]];
+const SHOTS = [[-9, [-.02, 2.06, 4.20], [.14, 1.55, -1.95], 50, 40, .35], [18.0, [.34, 2.32, -.42], [.0, 2.23, -1.9], 34, 30, .05], [21.9, [-.02, 2.06, 4.20], [.14, 1.55, -1.95], 49, 39, .55], [35.6, [-.02, 2.06, 4.20], [.22, 1.5, -2.1], 50, 40, 0]].map(([t, a, b, ...q]) => [t, [a[0] + SX, a[1], a[2]], [b[0] + SX, b[1], b[2]], ...q]);
 const SEAT = 4;
-// between two numbers. seat: her hip bones above the seat; turn: she sits a bit towards the room; foot: [out to the side, above the rail's floor, before the middle of the stool]; WALK = from behind the curtain, round the end of the bar, to her stool: [x, z, height of the floor]; hurry = her walk when the pianola calls; light: seconds after she left the stool until the light may go on; far: from so many metres between her and Santa she is made of fewer triangles (back, there)
-const BAR = { hip: .93, turn: .22, foot: [.10, .275, .13], stool: .55, up: 1.1, hurry: 2.1, sigh: .6, light: 3.1, far: [2.4, 2.8], stitch: 1.55, rows: 150 }, WALK = [[1.15, -4.55, .8], [1.30, -3.95, .8], [1.62, -3.45, .3], [3.0, -3.45, .3], [3.85, -2.7, .3], [3.85, .25, .3]];
+// between two numbers. seat: her hip bones above the seat; turn: she sits a bit towards the room; foot: [out to the side, above the rail's floor, before the middle of the stool]; rest: how long a break is; far: from so many metres between her and Santa she is made of fewer triangles (back, there)
+const BAR = { hip: .93, turn: .22, foot: [.10, .275, .13], stool: .55, up: 1.1, hurry: 2.1, sigh: .6, light: 3.1, far: [2.4, 2.8], stitch: 1.55, rows: 150, rest: 24 };
 export async function act(A, H) {
   const S = H.S, root = A.root, ry = root.rotation.y, w = (x, y, z, o = V()) => root.localToWorld(o.set(x, y, z)), mark = A.spots.gloria_mark.at, back = A.spots.gloria_curtain.at;
   const p = await gloria(S, { at: [0, -50, 0], yaw: 0, alone: 1 }), W = await sweaters(S, p), B = p.B, R = rig(B), O = hatOff(H.B).catch(() => null), RS = rig(H.B); let hat = null; O.then(o => { if (o) { hat = o; S.scene.add(o.hat); } }); p.seat = true; p.deaf = () => true; B.root.visible = false;
@@ -58,10 +60,9 @@ export async function act(A, H) {
   let t0 = 0, on = false, clip = '', pull = -1, done = 0; const at = V(), old = { x: 0, z: 0, r: 0 };
   const M = mark, way = (t, o) => { let i = 0; while (i < WAY.length - 2 && WAY[i + 1][0] < t) i++; const q = WAY[i], r = WAY[i + 1], f = sm(t, q[0], r[0]); w(M[0] + q[1] + (r[1] - q[1]) * f, M[1], M[2] + q[2] + (r[2] - q[2]) * f, o); o.r = ry + q[3] + (r[3] - q[3]) * f; return o; };
   // ---- at the bar: sit (she knits), off (down from the stool), go (to the curtain), wait (behind it), home (back), on (up again)
-  const SLOW = RATE.walk, Q = seatOf(GLORIA), sitYaw = ry + Q.ry + BAR.turn, OUTSIDE = [Q.x + Q.nx * BAR.stool, Q.z + Q.nz * BAR.stool, FY], ROAD = [...WALK, OUTSIDE]; let life = 'sit', leg = 0, lt = 0, kind = 1, grown = .35, beat = 0, gaze = 0, up = 0, rest = 7, seatPos = null, inv = new T.Matrix4(), pulling = 0, roll = 0; const lv = V(), rv = V(), dl = V(), dr = V(), ball = V(), sd = V(), fw = V(), hp = V(), q0 = new T.Quaternion();
+  const SLOW = RATE.walk, Q = seatOf(GLORIA), sitYaw = ry + Q.ry + BAR.turn, OUTSIDE = [Q.x + Q.nx * BAR.stool, Q.z + Q.nz * BAR.stool, FY], G = work({ A, H, S, p, w, R, turn, feet, land, stand, F, put, OUTSIDE, SLOW }); let life = 'floor', leg = 0, first = true, lt = 0, kind = 1, grown = .35, beat = 0, gaze = 0, up = 0, rest = 7, seatPos = null, inv = new T.Matrix4(), pulling = 0, roll = 0; const lv = V(), rv = V(), dl = V(), dr = V(), ball = V(), sd = V(), fw = V(), hp = V(), q0 = new T.Quaternion();
   const before = () => { if (held) all.forEach((o, i) => o.quaternion.copy(was[i])); if (pose0) B.model.position.copy(pose0); }, after = () => { all.forEach((o, i) => was[i].copy(o.quaternion)); held = true; pose0 = (pose0 || V()).copy(B.model.position); };
   const sitDown = () => { /* where her feet would stand so that she sits in the middle of the stool */ p.pos.set(0, 0, 0); const y = p.yaw; p.yaw = sitYaw; for (const n in p.w) p.w[n] = n === 'sit' ? 1 : 0; p.go('sit'); before(); p.step(0); after(); hp.setFromMatrixPosition(bone('Hips').matrixWorld); w(Q.x, FY + BAR.hip, Q.z, a); seatPos = V(a.x - hp.x, a.y - hp.y, a.z - hp.z); p.yaw = y; };
-  const walkTo = (i, dt) => { const g = ROAD[i]; w(g[0], g[2], g[1], at); const y = p.pos.y; const there = p.walk(at.x, at.z, dt); p.pos.y = y + Math.max(-1.6 * dt, Math.min(1.6 * dt, at.y - y)); return there; };
   const knit = (dt, k) => { // k = 1 she works, 0 = her hands are down
     const me = H.P.pos, d = Math.hypot(me.x - p.pos.x, me.z - p.pos.z), guest = d < 1.7 ? 1 : 0; rest -= dt; if (rest < 0) { rest = guest ? 6 + Math.random() * 4 : 10 + Math.random() * 9; up = guest ? 2.2 : 1.6; } up = Math.max(0, up - dt); const lookUp = sm(up, 0, .5); gaze += ((up > 0 && guest ? clamp(wrap(Math.atan2(me.x - p.pos.x, me.z - p.pos.z) - p.yaw), -1.25, 1.25) : 0) - gaze) * (1 - Math.exp(-4 * dt));
     fw.set(Math.sin(p.yaw), 0, Math.cos(p.yaw)); sd.set(fw.z, 0, -fw.x); turn('Neck', Y, gaze * .45); turn('Head', Y, gaze * .55); turn('Spine1', sd, .05); turn('Neck', sd, .16 * (1 - lookUp)); turn('Head', sd, .20 * (1 - lookUp) - .02);
@@ -71,24 +72,28 @@ export async function act(A, H) {
     dl.copy(sd).multiplyScalar(-.80).addScaledVector(Y, .42).addScaledVector(fw, .34).normalize(); dr.copy(sd).multiplyScalar(.80 - .14 * Math.sin(u)).addScaledVector(Y, .42 + .16 * Math.cos(u)).addScaledVector(fw, .42).normalize();
     R.hand('Left', lv, { k, along: dl, lean: 0 }); R.hand('Right', rv, { k, along: dr, lean: 0 }); R.at('Left', 'fist', lv); R.at('Right', 'fist', rv); w(Q.x - Q.nx * (OUT - .16) + Q.nz * .30, FY + TOP + .055, Q.z - Q.nz * (OUT - .16) - Q.nx * .30, ball); if (k > .5) KN.step({ left: lv, right: rv, dl, dr, ball, turn: roll, side: sd, fwd: fw, grown, kind }); else KN.show(false); };
   const rail = k => { if (k <= 0) return; fw.set(Math.sin(sitYaw), 0, Math.cos(sitYaw)); sd.set(fw.z, 0, -fw.x); q0.setFromAxisAngle(Y, sitYaw); SIDE.forEach(([s, m]) => { w(Q.x, FY + BAR.foot[1], Q.z, c).addScaledVector(sd, m * BAR.foot[0]).addScaledVector(fw, BAR.foot[2]); R.foot(s, c, { k, turn: F.set ? qb.copy(q0).multiply(F.set[0].k === m ? F.set[0].q : F.set[1].q) : undefined }); }); };
-  const star = { /* the light and the curtain begin while she is still on her way there */ ready: () => on || life === 'wait' || life === 'stage' || life === 'go' && (leg < 3 || leg === 3 && lt > BAR.light), get life() { return life; }, sitAt: () => { life = 'sit'; seatPos = null; },
+  // ---- her clothes: at work trousers and boots under the wool, in her number the old costume
+  const U0 = B.skin.material.uniforms, paint = [[U0.uMap.value, U0.uLit.value], null]; let dressed = 0; await Promise.all(['gloria_work.webp', 'gloria_work_lit.webp'].map(f => picture(new URL('./' + f, import.meta.url).href))).then(v => { paint[1] = v; }, () => {}); const clothes = n => { if (dressed === n || !paint[n]) return; dressed = n; [U0.uMap.value, U0.uLit.value] = paint[n]; };
+  const star = { ready: () => on || life === 'wait' || life === 'stage', get life() { return life; }, G, sitAt: () => { life = 'sit'; seatPos = null; first = false; }, visit(i) { G.visit(i); }, leave() { G.leave(); },
     // every frame while no number is on; seen = somebody can see into the club
-    idle(dt, seen, call) { if (on || dt <= 0) return; if (!seen) { if (B.root.visible) { B.root.visible = false; W.step(false); KN.show(false); } if (life !== 'wait') { life = 'sit'; seatPos = null; } return; }
+    idle(dt, seen, call) { if (on || dt <= 0) return; if (!seen) { if (B.root.visible) { B.root.visible = false; W.step(false); KN.show(false); } if (!first) { first = true; G.out = false; G.leave(); G.cig.back(); p.solid.x = 1e4; } return; }
       if (!F.set) { p.pos.set(0, 0, 0); p.yaw = 0; p.go('stand'); for (const n in p.w) p.w[n] = n === 'stand' ? 1 : 0; p.step(0); learn(); after(); }
-      if (life === 'stage') life = 'home'; if (!seatPos) sitDown(); B.root.visible = life !== 'wait'; if (W.on !== 2 && life !== 'home') { W.wear(2); W.away(); } lt += dt; const set = n => { life = n; lt = 0; }, F0 = (x, o) => w(...[ROAD.at(-1)[0], FY, ROAD.at(-1)[1]], o);
-      if (life === 'wait') { if (!call) { set('home'); leg = 0; } else { W.step(false); return; } }
-      if (life === 'home' && leg === 0) { const g = ROAD[0]; w(g[0], g[2], g[1], p.pos); p.yaw = ry; leg = 1; W.wear(2); W.away(); RATE.walk = SLOW * 1.15; p.go('walk'); }
-      before(); let hands = 0, feetK = 0, y0 = null; { const d = Math.hypot(H.P.pos.x - p.pos.x, H.P.pos.z - p.pos.z); W.far1(d > BAR.far[W.far ? 0 : 1]); }
-      if (life === 'sit') { p.pos.copy(seatPos); p.yaw = sitYaw; p.go('sit'); hands = feetK = 1; if (call) set('sigh'); }
+      // he has just come in: there she is, at the end of the catwalk
+      if (first) { first = false; life = 'floor'; G.start(); p.go('stand'); } if (life === 'stage') { life = 'floor'; G.from('hide'); p.yaw = ry; }
+      if (!seatPos) { const v = p.pos.clone(), n = p.now; sitDown(); p.pos.copy(v); p.go(n); for (const k in p.w) p.w[k] = k === n ? 1 : 0; } B.root.visible = life !== 'wait'; clothes(1); if (W.on !== 0) { W.wear(0); W.away(); } lt += dt; const set = n => { life = n; lt = 0; };
+      if (life === 'wait') { if (!call) { set('floor'); G.from('hide'); p.yaw = ry; } else { W.step(false); return; } }
+      before(); let hands = 0, feetK = 0; { const d = Math.hypot(H.P.pos.x - p.pos.x, H.P.pos.z - p.pos.z); W.far1(d > BAR.far[W.far ? 0 : 1]); } G.out = life === 'floor';
+      if (life === 'sit') { p.pos.copy(seatPos); p.yaw = sitYaw; p.go('sit'); hands = feetK = 1; if (call || lt > BAR.rest || (G.visiting >= 0 && lt > .8)) set('sigh'); }
       if (life === 'sigh') { p.pos.copy(seatPos); p.yaw = sitYaw; hands = 1 - sm(lt, BAR.sigh * .4, BAR.sigh); feetK = 1; if (lt > BAR.sigh) { set('off'); p.go('stand'); say('dn_squeak', .5, .9); } }
-      if (life === 'off' || life === 'on') { const u = life === 'off' ? lt / BAR.up : 1 - lt / BAR.up, e = sm(u, .05, .85); F0(0, b); p.pos.lerpVectors(seatPos, b, e); p.pos.y = seatPos.y + (b.y - seatPos.y) * sm(u, .1, .7); p.yaw = sitYaw; feetK = 1 - sm(u, .05, .35); if (life === 'on' && u < .6) p.go('sit'); if (lt >= BAR.up) { if (life === 'off') { set('go'); leg = ROAD.length - 2; RATE.walk = BAR.hurry; p.go('walk'); } else { set('sit'); p.pos.copy(seatPos); } } }
-      else if (life === 'go') { p.go('walk'); if (walkTo(leg, dt)) { if (leg-- === 0) { set('wait'); B.root.visible = false; W.step(false); p.solid.x = 1e4; return; } } }
-      else if (life === 'home') { p.go('walk'); if (leg < ROAD.length) { if (walkTo(leg, dt)) leg++; } else { p.go('stand'); if (p.face(sitYaw, dt) < .06) { set('on'); say('dn_squeak', .4, .8); } } }
+      if (life === 'off' || life === 'on') { const u = life === 'off' ? lt / BAR.up : 1 - lt / BAR.up, e = sm(u, .05, .85); w(OUTSIDE[0], FY, OUTSIDE[1], b); p.pos.lerpVectors(seatPos, b, e); p.pos.y = seatPos.y + (b.y - seatPos.y) * sm(u, .1, .7); p.yaw = sitYaw; feetK = 1 - sm(u, .05, .35); if (life === 'on' && u < .6) p.go('sit'); if (lt >= BAR.up) { if (life === 'off') { set('floor'); G.from('bar'); } else { set('sit'); p.pos.copy(seatPos); kind = kind === 0 ? 1 : kind === 1 ? 3 : 0; grown = Math.min(grown, .8); } } }
+      else if (life === 'turn') { p.go('stand'); if (p.face(sitYaw, dt) < .06) { set('on'); say('dn_squeak', .4, .8); } }
+      else if (life === 'floor') { const q = G.step(dt, call); if (q === 'hide') { set('wait'); B.root.visible = false; W.step(false); p.solid.x = 1e4; return; } if (q === 'bar') set('turn'); }
       p.step(dt); after(); if (life === 'sigh') { fw.set(Math.sin(p.yaw), 0, Math.cos(p.yaw)); sd.set(fw.z, 0, -fw.x); const g = Math.sin(clamp(lt / BAR.sigh) * PI); turn('Spine2', sd, -.10 * g); turn('Head', sd, -.22 * g); }
-      for (const o of B.root.children) if (o !== B.model) o.visible = life === 'go' || life === 'home'; if (feetK > 0) rail(feetK); if (hands > 0) knit(dt, hands); else KN.show(false); W.step(true); if (life === 'wait') p.solid.x = 1e4; },
+      if (life === 'floor') G.pose(dt); else { F.k = 0; G.cig.step(dt); }
+      for (const o of B.root.children) if (o !== B.model) o.visible = life === 'floor' || life === 'turn'; if (feetK > 0) rail(feetK); if (hands > 0) knit(dt, hands); else KN.show(false); W.step(true); },
     time: TIME, p, W, film, get t() { return t0; },
-    come() { W.far1(false); on = true; t0 = 0; done = 0; pull = -1; F.k = 0; clip = 'stand'; life = 'stage'; KN.show(false); RATE.walk = SLOW; w(...back, p.pos); p.yaw = ry; p.go('stand'); B.root.visible = true; W.wear(0); W.away(); held = false; A.club.pile(1); if (idle > .8 && A.inside && H.P.grounded !== false && !window.DRIVE?.on) { const s = H.seat; if (!s?.busy) A.sitAt(H, SEAT, true); film.want = 1.5; } },
-    gone() { on = false; life = 'home'; leg = 0; kind = (kind + 1) % 4; if (kind === 2) kind = 3; grown = 0; p.pos.y = -50; p.solid.y0 = p.solid.y1 = -50; p.solid.x = 1e4; free(); manners.on = false; B.root.visible = false; W.wear(null); W.away(); W.step(false); A.club.pile(1); },
+    come() { W.far1(false); clothes(0); G.out = false; on = true; t0 = 0; done = 0; pull = -1; F.k = 0; clip = 'stand'; life = 'stage'; KN.show(false); RATE.walk = SLOW; w(...back, p.pos); p.yaw = ry; p.go('stand'); B.root.visible = true; W.wear(0); W.away(); held = false; A.club.pile(1); if (idle > .8 && A.inside && H.P.grounded !== false && !window.DRIVE?.on) { const s = H.seat; if (!s?.busy) A.sitAt(H, SEAT, true); film.want = 1.5; } },
+    gone() { on = false; life = 'stage'; clothes(1); kind = (kind + 1) % 4; if (kind === 2) kind = 3; grown = 0; p.pos.y = -50; p.solid.y0 = p.solid.y1 = -50; p.solid.x = 1e4; free(); manners.on = false; B.root.visible = false; W.wear(null); W.away(); W.step(false); A.club.pile(1); },
     step(dt, t) { if (!on) return; const was0 = t0; t0 = t; film.t = t; const ran = x => was0 < x && t >= x, show = A.club.stage; if (dt <= 0) return;
       for (const [x, n, v, r] of SAY) if (ran(x)) say(n, v, r); for (const [x, n] of CLIP) if (t >= x && x >= done) { done = x + .001; if (n !== clip) { clip = n; p.go(n); if (n === 'yawn') p.A.yawn.time = 2.3; } }
       // the clips begin where they left off, whatever was laid on top is taken away first
@@ -106,7 +111,7 @@ export async function act(A, H) {
       if (plant) stand(F.k);
       // the sweaters
       let i = -1; for (let j = 0; j < 4; j++) if (t >= PULLS[j][0] - .3) i = j; let kL = 0, u = 0; if (i >= 0) { const [x0, x1, h] = PULLS[i], z = x1 + h; if (t < x0) { if (t < (PULLS[i - 1]?.[1] ?? 0) + (PULLS[i - 1]?.[2] ?? 0) + FLY) i -= 1; } const [y0, y1, h2] = PULLS[i]; u = clamp((t - y0) / (y1 - y0)); const H3 = lift(u, i), rel = y1 + h2; kL = sm(t, y0 - .3, y0) * (1 - sm(t, rel, rel + .3));
-        if (t >= y0 && pull < i) { pull = i; W.wear(i < 3 ? i + 1 : null); say('ms_rustle', .7, 1 + i * .1); } if (t >= y0 && t < rel) W.pull(i, H3 / 3); else if (t >= rel && t < rel + FLY) { const g = A.parts['pile' + (i + 1)] || A.parts.pile0; W.fly(i, w(1.0, g.position.y + .22 + i * .12, M[2] - .7, at), (t - rel) / FLY); } else if (t >= rel + FLY && t < TT.pick) W.away(); if (ran(rel + FLY)) { A.club.pile(i + 2); say('dn_flop', .6, .9 + i * .08); }
+        if (t >= y0 && pull < i) { pull = i; W.wear(i < 3 ? i + 1 : null); say('ms_rustle', .7, 1 + i * .1); } if (t >= y0 && t < rel) W.pull(i, H3 / 3); else if (t >= rel && t < rel + FLY) { const g = A.parts['pile' + (i + 1)] || A.parts.pile0; W.fly(i, w(g.position.x, g.position.y + .22 + i * .12, g.position.z, at), (t - rel) / FLY); } else if (t >= rel + FLY && t < TT.pick) W.away(); if (ran(rel + FLY)) { A.club.pile(i + 2); say('dn_flop', .6, .9 + i * .08); }
         if (kL > 0 && t < rel + .35) { const q = hold(t < y0 ? 0 : H3), th = sm(t, rel - .12, rel + .12); turn('Head', side, .22 * sm(H3, 1.1, 1.6) * (1 - sm(H3, 2.1, 2.6))); for (const [sd, k] of SIDE) R.hand(sd, put(c, k * q[0] + th * .32, q[1] + th * .06, q[2] - th * .10), { k: kL, lean: k > 0 ? .25 : 0 }); } }
       // the other things her hands do
       if (sore > 0) R.hand('Right', put(c, -.10, .92, -.22), { k: sore, at: 'palm' }); if (clock > 0) { R.hand('Left', put(c, .06, 1.10, .36), { k: clock, at: 'wrist' }); }

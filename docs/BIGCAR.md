@@ -79,3 +79,8 @@ What the picture does well, in words:
 - Moved in `yards.js` to make room: the flat inflatable, the broken sled, the broken fence with its post.
 - Measured in the drive, eight ways round: upright 49,000 to 99,000 triangles covered, up to 107,000 uncovered; sideways up to 111,000 and 118,000; at most 135 draws.
 - Nothing else reacts to it yet (Roger leaning on it, wiping off the snow, the polishing).
+
+## Colin has driven it (Dec 26, night)
+"Car looks good." To fix: camera must not flip in reverse (all cars: behind the nose, right thumb turns it, Cyanide's way), steering straightforward like Cyanide, no attacks while he sits in a car, hat through the roof, and "the jets just want to come out of nowhere, instead of there being a port that they fold out of: do a detail pass".
+**It hovers:** "why does it have jets if it can't boost or fly ... basically you'd have a button that would go up into hover state and then you could go up in the air a little bit. Then you might say, why would you ever have a sleigh? I don't know, we'll figure it out." So: tap = hover, hold = boost, up to about 25 feet. Producer's proposal for the difference: the car is for the streets and low roofs, the sleigh for the sky, the chimneys and the big load.
+**Later, not now:** swipe up on the right stick = jet push; shooting out of the window with right stick up (both as in Cyanide).

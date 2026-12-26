@@ -3,12 +3,14 @@ Idea and pictures: `docs/CLUB.md`. Play: `street.html?club=1`, tile "The North P
 
 | file | what |
 |---|---|
-| `plan.js` | all measures: room 11 x 10 m, ceiling 3.2, floor lies .3 high, the horseshoe (`BAR.at(s)` = metres along it), stools, lamps, tables, door, windows, spotlight |
+| `plan.js` | all measures: room 11 x 10 m, ceiling 2.95 (`TALL0` 3.2 = the house from outside), floor lies .3 high, catwalk `CAT`, back stage `BACK`, armchairs `CHAIRS5`, the bar on the right (`BAR.at(s)` = metres along it), stools, lamps, tables, door, windows, spotlight |
 | `shell.js` | walls (each a part of its own, the camera takes away the one it stands behind), floor, ceiling, windows, door |
-| `bar.js` | counter, foot rail, eight stools (six kinds), glasses and bottles |
-| `stage.js` | stage, candy cane pole, tinsel curtain (8 panels), spotlight, snow machine, sweater pile |
-| `things.js` | milk taps with cows, shelves, television, pianola, light strings, posters, betting board, coats |
-| `fill.js` | what fills the room: low lamps and their picture in the counter, ceiling (stains, missing tile, garlands, fan), two tables, chairs, candy machine, crates, mop and leak, floor litter, things on the counter, Roger's place |
+| `bar.js` | counter, foot rail, six stools, glasses and bottles |
+| `floor.js` | catwalk and stage, steps, armchairs, four spot lamps, booth, the two doors, the signs |
+| `glow.js` | bulbs that chase (`GLOW.dead` = how many are dead), light in smoke, the picture in the wet boards; three shaders, no lamp |
+| `stage.js` | two candy cane poles, microphone, tinsel curtain (8 panels), spotlight, snow machine, sweater pile |
+| `things.js` | milk taps with cows, shelves, pianola, light strings, posters, betting board, coats |
+| `fill.js` | what fills the room: low lamps and their picture in the counter, ceiling (stains, missing tile, garlands, fan), two tables, chairs, machine with single mittens, mop and leak, floor litter, things on the counter, Roger's place |
 | `dive.js` | what makes it a dive: jukebox, claw machine, pinball table, photographs, reindeer, fish, pay phone, heater, pennants, fringed lamps (`lamp0..7`, one that comes between camera and Santa goes away), mirror ball with its moving spots |
 | `dusk.js` | the light before the house, painted on when it is built: everything outside goes dark teal, then each triangle near a lamp is lit or not (hard edge); on the big walls and the pavement the pools are shapes of their own. `LAMPS` = the sources. The five real lights in `front.js` only add what falls on people and what flickers with the sign. The sky goes down to 66 % while Santa is near (`U.uSky`, back to 1 every frame) |
 | `guests.js` | the guests: snowman (stool 0), Eddie (stool 1), Walter behind his newspaper in the corner. Eddie and Walter are the street's people with fewer triangles (`*_far.bin`, made with `pieces/corner/people/far.mjs`); they come when Santa is 12 m away. `TAKEN` = the stools he cannot have |
@@ -50,24 +52,24 @@ Places for Roger (`docs/ELF.md`), at the dark right end of the bar, nobody there
 - She goes home dressed: the first sweater goes on again before she turns her back to the room.
 - Cost: 10,000 to 14,000 triangles and 5 to 7 draws while she is on (about 183,000 in the seat view, over the 169,000 of this page); nothing when she is off.
 
-### She comes by herself (Colin, Dec 26: "I still have never seen Gloria ... I haven't seen her dance")
-- `SELF` / `itself()` in `play.js`: 3 s after he is in the room the pianola coughs, shakes, clacks and plays; she sighs and goes, the lamp goes along with her; the curtain opens about 13 s after he came in. No hand on anything.
-- Once a visit, whether he sits, stands or walks; again (after 1.6 s) when he sits down and she is at her stool. Not during a brawl. When she is done the pianola stops by itself, unless he started it with the button.
-- He walks out in the middle: everything stops, she is on her stool, the next visit starts from the beginning.
-- The seat view with its shots only when he sits or stands still, as before.
+### Always on (Colin, Dec 26, "a real dive"): `pieces/corner/people/gloria_floor.js`
+- No act by itself any more. She is at work from the moment he comes in: end of the catwalk, back, pole, front, down the steps, between the chairs, 24 s of knitting at the bar (`BAR.rest`), the other chairs, up again. `WAYS` = the places she knows (a tree, so she never walks through a chair), `ROUND` = where, how long, which way, `WORK` = all other numbers. The dance: planted feet, weight from one to the other, shoulders for a second, watch.
+- He comes near: she looks, chews, two shakes, keeps looking (9 s, then she goes on). He runs into her: his speed is turned round, she stays. Hand button: he reaches for her earrings, smack; again within 14 s: harder, the cigar flies, 5.5 s later he has another one. Armchair (`CHAIRS5` in `plan.js`): `visit(i)` brings her, five seconds, hand, cookie, she eats it and goes. The picture turns behind his back (`LAP` in `play.js`), so that her face stands over his hat; no smoke meanwhile.
+- The line of `docs/CLUB.md` holds: whole clothes, she is never touched, the camera has her face.
+- At work she has trousers and boots: `gloria_work.webp`, painted over her legs by `gloria_work.py`, her model is untouched. The old costume is only in her number.
+- Her number (above) is rare now: only when somebody starts the pianola, once a visit.
+- Free places in `plan.js` for later: `HOLLY`, `CAROL`, `BEADS` (curtain to the lap room). Booth: `booth`, `toupee` in `floor.js`, no voice yet.
+- Music: `cl_floor_loop`, slow blues with guitar, bass, drums (CC0, recorded). No saxophone.
 
-### Between two numbers (step 4 of 4, Dec 26): `idle()` in `gloria_act.js`, wool in `gloria_bar.js`
-- She sits on stool 5 (`GLORIA` in `guests.js`; it has no back any more), feet on the rail, and knits the next sweater. The piece grows, every eighth stitch she draws wool from the ball on the counter. Santa can take the stool on either side; then she looks up at him now and then, and goes on.
-- When the pianola is started she sighs, climbs down and walks round the end of the bar behind the curtain (`WALK`), about 16 seconds; `show.cue` waits for her (`star.ready()`). Afterwards she walks back and sits down again.
-- What she carries and wears is `userData.alive`: the holes for Santa (`clear.js`) leave it alone, below the wool there is nothing to see.
+### At the bar: `idle()` in `gloria_act.js`, wool in `gloria_bar.js`
+- Stool `GLORIA` (`guests.js`), feet on the rail, the next sweater grows. Santa can take the stool beside her. What she carries and wears is `userData.alive`: the holes for Santa (`clear.js`) leave it alone.
+- From 2.8 m away from him (back at 2.4) she has fewer triangles: `gloria_far.bin`, `gloria_far_ink.bin`.
 
 ## In the town
 `pieces/town/z_club.js`, not joined. It says at the top what has to be added where. Tried on free ground behind the street: asleep, dozing, awake and back, eight times, nothing grows.
 
 ## Numbers (a computer without a graphics card, no phone)
-84 views upright and 84 sideways, inside, outside, door open: at most 169,000 triangles and 59 draws. That is the limit: something new in here needs something else to go. Ways: 2.2 m between the stools and the side walls (1.5 m at the mop), 2.5 m and more elsewhere.
-
-**Her way to the curtain and her weight (Dec 26).** From the pianola to the opening curtain 7 s (was 19): she is off the stool in 1.7 s and hurries (BAR.hurry); curtain and light begin while she is still walking (BAR.light, `star.ready`), she slips through behind it and stands there a second later. From 2.8 m away from Santa (back at 2.4) she is made of fewer triangles over the same points: `gloria_far.bin`, `gloria_far_ink.bin` (made with `far.mjs`), every second row of the wool. Worst view inside with her at the bar 166,000 triangles. On the stage she is always the full one: there it is about 178,000.
+Dec 26, the dive: from eight places with his own camera, the chairs and the door, upright: 134,000 to 168,000 triangles, at most 70 draws. The limit is 170,000: something new in here needs something else to go.
 
 ## The ground in front (Dec 26)
 Colin: "it needs much better ground like image two has" (the lot). `assets/club/ground.js` lays the street's own living snow (`pieces/corner/mush.js`) from the wall over pavement and kerb onto the road: deep at the wall, a trodden path to the door, a plough ridge, four wheel tracks, bare places where cars stood and people walk. Numbers: table `SNOW`. The asphalt in the bare places is the street's own wet road, turned to run along the front, and only there do the lights stand on their heads (`uR` in look.js); red and amber lie painted and torn on the snow. The old black sheet, its diamonds and teal stripes are gone.
