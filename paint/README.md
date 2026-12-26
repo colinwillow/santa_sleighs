@@ -8,3 +8,5 @@ A small texture painting tool: `/paint/`. Open a GLB, FBX or OBJ, load the front
 Selection: the Select tool (S) marks polygons with a brush, Ctrl/Command or "Take away" removes them. With "Only paint selection" every brush, "Project it all" included, stays inside; nothing selected = no limit. Meshes are opened out into single polygons for this in memory only (`polygons()`), the saved file keeps its own mesh.
 
 Keys: a tool key again = back to the tool before (`tap2`, `toolBack`); held while working = back on letting go; Pick returns after one click. M is kept free for a painted mask.
+
+On-screen picture (T, `S.pin`, `pose()`, `carry()`): the picture lies flat on the screen, turning the model leaves it alone, panning and zooming carry it along. `zoom(f, q)` keeps the point under q in place; turning goes round the last touched spot once one is close (`grab()`).
