@@ -1,3 +1,6 @@
+# RULE FOR EVERY NEW CHARACTER: MOUTH OPEN (Colin, Dec 26)
+"We should generate all of our characters in the future with mouths open, that way we can make them talk better." The front picture shows a relaxed face with the mouth open about a finger's width: dark inside, upper teeth just to be seen, lips clear of each other, nothing (beard, cigar, scarf) in front of it. Closing an open mouth is easy, cutting a closed one open is not. Already so: Pat. Still closed: Karen, Gloria, the waitress and the rest; their mouths are cut open when they get lines.
+
 # New Santa and the mailman (Dec 24)
 Colin's own Tripo models, rigged with Auto-Rig Pro. `santa2_rig.glb` (1.75 m with hat) and `mailman_rig.glb` (1.92 m with cap).
 - Mixamo names (`mixamorig_*`), all fingers, T-pose rest, faces +Z, feet on 0, bone `root` at the origin over the hips. No clips inside.
@@ -31,3 +34,17 @@ Both: finger bones close about local -X; `<map>_lit.webp` is made with pieces/co
 Colin saw that his hands were wrong. The Tripo model itself had two extra fingers on the back of each hand (a thumb and six fingers). `tools/rig/extra_fingers.py` cut them off, closed and smoothed the back of the hand, and gave that area to the Hand bone (`IN=santa3_rig.glb python3 tools/rig/extra_fingers.py .14 1 40 .15 out.glb`, made for this model only). Bones, rest pose, map and everything else are unchanged: 5,699 -> 5,535 triangles. Vertex and face numbers are new, so everything that lists faces by number (assets/houses/hat.json) must be made again. Before and after: images/feedback/push/characters/santa3_hands.jpg
 Check every new Tripo model for this: count the fingers from above before rigging.
 The old man's ring finger and little finger were tied to the wrong bones, so they stood out of his fist. `python3 tools/rig/finger_weights.py in.glb out.glb` ties each finger to its own three bones (finds the fingertips by distance along the surface). Only weights changed, same vertices, same bones. Waitress, neighbor and elf were looked at: right number of fingers, closing properly.
+
+## Dec 26: Karen
+`karen_rig.glb` (1.86 m with curlers, 5,020 triangles + glasses). Colin's own Tripo model (`models/raw/karen.glb`, untouched), rigged with Auto-Rig Pro. Mixamo names, all fingers, T-pose, faces +Z, bone `root`. No clips, no weapon bones. Self-lit.
+- Her model had the eyes painted ON the lenses and brown smudges on the face behind them. Old glasses and one loose scrap taken off, real eyes painted on the face (`karen_face_tex.png` = the texture with them).
+- New glasses: meshes `glasses` (frames, plain brown) and `lenses` (see-through amber), both hang on the head bone. They can come off.
+- The big coat: sleeves no longer drag the body of the coat along, coat and robe share both legs. Curlers and earrings fixed to the head. Tried: arms down, up, pointing, walking, sitting (sitting is only so-so: the coat stands out like a bell).
+- To clean in the cel version: a few teal specks on the sleeves at the elbow and on top of the front curler.
+- Tools: tools/rig/karen.py (called by finish.py), T-pose by to_tpose.py in blender-addons.
+
+## Dec 26: Pat, Karen's friend
+`pat_rig.glb` (1.52 m, 5,339 triangles). Colin's own Tripo model (`models/raw/pat.glb`, untouched), rigged with Auto-Rig Pro. Mixamo names, all fingers, T-pose, faces +Z, bone `root`, self-lit, no clips. Face, hair and earmuffs are fixed to the head, the zip pull to her chest. Tried: arms down and up, walking, pointing, sitting: clean.
+- Her mouth is open. The face is a mesh island of its own.
+- Mittens on their strings and the cookies are ours, not in the model.
+- To clean in the cel version: a few teal specks on her left sleeve and thigh; orange paint of the headband runs onto the strand of hair behind each earmuff.

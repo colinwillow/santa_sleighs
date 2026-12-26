@@ -104,6 +104,8 @@ if ELF:
 if WT:
     rigid(lambda a,b:a[1]>.055 and a[2]>.42 and b[2]<.59,'mixamorig_Hips');rigid(lambda a,b:a[2]>.763,'mixamorig_Head')
 if WT: exec(open(__file__.replace('finish.py','skirt.py')).read())
+if 'pat' in sys.argv: exec(open(__file__.replace('finish.py','pat.py')).read())
+if 'karen' in sys.argv: exec(open(__file__.replace('finish.py','karen.py')).read())
 if BAG: exec(open(__file__.replace('finish.py','bag.py')).read())
 bpy.ops.object.select_all(action='SELECT');bpy.ops.export_scene.gltf(filepath=out,export_image_format='JPEG',export_jpeg_quality=95,export_animations=False,use_selection=True)
 print('DONE',out,len(arm.data.bones))
