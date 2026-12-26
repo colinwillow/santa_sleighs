@@ -8,8 +8,10 @@
 // Blending by hand: s is an ordinary three.js action, silent until you turn its weight up.
 import * as T from 'three';
 const FADE = .2;
-export async function sitting(M, name) {
-  const r = await (await fetch(new URL(`./${M.sit || ''}${name}.json`, import.meta.url))).json(), t = Array.from({ length: r.frames }, (_, i) => i / r.fps);
+// sitting(M, name, true) = the same the other way round: what his right hand does his left does (glass.hand says which)
+const swap = n => n.replace(/Left|Right/, x => x === 'Left' ? 'Right' : 'Left'), flip = v => v.map((x, i) => i % 4 === 1 || i % 4 === 2 ? -x : x);
+export async function sitting(M, name, other) {
+  const r = await (await fetch(new URL(`./${M.sit || ''}${name}.json`, import.meta.url))).json(); if (other) { r.hips = r.hips.map((x, i) => i % 3 ? x : -x); r.tr = Object.fromEntries(Object.entries(r.tr).map(([n, v]) => [swap(n), flip(v)])); if (r.glass) { const g = r.glass; r.glass = { ...g, at: [-g.at[0], g.at[1], g.at[2]], turn: flip(g.turn), stand: [-g.stand[0], g.stand[1], g.stand[2]] }; } name += '_other'; } if (r.glass) r.glass.hand = other ? 'Left' : 'Right'; const t = Array.from({ length: r.frames }, (_, i) => i / r.fps);
   const a = M.mix.clipAction(new T.AnimationClip(name, -1, [new T.VectorKeyframeTrack('mixamorig_Hips.position', t, r.hips), ...Object.entries(r.tr).map(([n, v]) => new T.QuaternionKeyframeTrack(n + '.quaternion', t, v))]));
   a.play(); a.paused = true; a.setEffectiveWeight(0);
   // what else moves him (the elf's fidgeting, santa/elfish.js) stops as soon as he sits
