@@ -72,8 +72,10 @@ export async function body(scene, who = ASK) {
   if (LOOK.play) { scene.remove(root); await Promise.race([LOOK.r.compileAsync(root, new T.PerspectiveCamera(), scene).catch(() => {}), new Promise(k => setTimeout(k, 3000))]); scene.add(root); }
   // a picture may be asked for before he has taken his first step (place/index.js, the small picture of a layout): without a painted map in this slot nothing that has a shadow is drawn at all
   if (!U.uSs.value && LOOK.r) { const was = LOOK.r.getRenderTarget(); LOOK.r.setRenderTarget(rt); LOOK.r.clear(); LOOK.r.setRenderTarget(was); U.uSs.value = rt.depthTexture; }
-  return { kit: { skin, ink, more: [...ghosts, cast], mk, VR, HR, FS, HF }, root, model, skin, bones, cast: sc, clips: g.animations.map(c => old.find(o => o.name === c.name) || c), W, key: uni.uKey.value, beard: uni.uBeard.value, hide(h) { skin.visible = !h; if (ink) ink.visible = !h; }, ghost(g) { uni.uGhost.value = g; const v = g > .02 || warm-- > 0; for (const m of ghosts) m.visible = v; },
+  const me = { who, kit: { skin, ink, more: [...ghosts, cast], mk, VR, HR, FS, HF }, root, model, skin, bones, cast: sc, clips: g.animations.map(c => old.find(o => o.name === c.name) || c), W, key: uni.uKey.value, beard: uni.uBeard.value, hide(h) { skin.visible = !h; if (ink) ink.visible = !h; }, ghost(g) { uni.uGhost.value = g; const v = g > .02 || warm-- > 0; for (const m of ghosts) m.visible = v; },
     shadow(r) { mid.setFromMatrixPosition(root.matrixWorld); mid.y += .8; dir.set(LAMP.x - mid.x, 8.5, Math.max(-5, Math.min(5, LAMP.z - mid.z))).normalize(); sun.position.copy(mid).addScaledVector(dir, 6); sun.up.set(0, 0, 1); sun.lookAt(mid); sun.updateMatrixWorld();
       uni.uKey.value.set(dir.x, dir.y * .62, dir.z, 0).normalize(); cast.matrixWorld.copy(ink.matrixWorld); cast.bindMatrixInverse.copy(ink.bindMatrixInverse); if (!root.visible) { U.uSsM.value.multiplyScalar(0); return; }
       r.setRenderTarget(rt); r.clear(); r.render(sc, sun); r.setRenderTarget(null); U.uSs.value = rt.depthTexture; U.uSsM.value.multiplyMatrices(sun.projectionMatrix, sun.matrixWorldInverse); } };
+  // the people of the street, for afar.js
+  if (who !== ASK) (scene.userData.folk ||= new Set()).add(me); return me;
 }

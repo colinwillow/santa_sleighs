@@ -33,6 +33,8 @@ export async function title(S, r, cam, H) {
     if (!C.place(...w.him)) return; C.man(w.man); G.group.position.y = up = w.up; U.uTB.value.y = w.up; POOL.forEach((p, k) => { U.uP.value[2 + k].y = p.p[1] + (p.w < 0 ? 0 : w.up); });
     face.set(w.him[0] + FACE.p[0], FACE.p[1], w.him[1] + FACE.p[2]); shadows(); }
     // the shadows once more, for the milk and the snowman's new place
+  // seen from down the street it is drawn in its simpler form (afar.js)
+  (S.distant ||= new Set()).add(G.group);
   function shadows() { const g = G.group.visible, h = H.B.root.visible; G.group.visible = H.B.root.visible = false; BL.show(null);  U.uSh.value.dispose(); S.scene.updateMatrixWorld(true); bakeShadow(r, S.scene); G.group.visible = g; H.B.root.visible = h; }
   // the tap: everything dips for a moment, the sign jolts, the houses behind come back
   const Z = starter(H, cam, r.domElement, () => { A.on = false; since = 0; snd.open(); });

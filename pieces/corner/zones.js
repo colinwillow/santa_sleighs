@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { Build } from './build.js';
 // camera further than this from a piece: without the fine parts. thin: lines up to this wide (metres) are fine parts
-export const FAR = { from: 21, shell: 16, thin: .0125 };
+export const FAR = { from: 21, shell: 13, thin: .0125 };
 const KIND = { solid: [['p', 3], ['n', 4], ['c', 4], ['u', 2], ['k', 4]] }; KIND.free = KIND.cut = KIND.solid;
 // cuts builder B at these z (falling), and down the middle of the road if sides; gives { B, fine } for each piece
 export function cut(B, at, sides) {
@@ -32,15 +32,17 @@ const M4 = new T.Matrix4(), q = new T.Vector4(), at = new T.Vector3();
 function seen(b, M) { let l = 0, r = 0, d = 0, u = 0, n = 0; for (let i = 0; i < 8; i++) { const { x, y, w } = q.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z, 1).applyMatrix4(M); if (x < -w) l++; if (x > w) r++; if (y < -w) d++; if (y > w) u++; if (w < .05) n++; } return l < 8 && r < 8 && d < 8 && u < 8 && n < 8; }
 // the pieces as groups in G; look(PV, eye): right before the picture is drawn, for whatever camera draws it
 const put = (g, l) => { for (const m of l) g.add(m); };
+// every piece there is, for afar.js: { all, box, d = how far the camera was from it when the last picture was drawn }
+export const PIECES = [];
 export function pieces(B, at0, sides, M, G) {
   const some = l => l.filter(m => m.geometry.attributes.aA ? m.geometry.instanceCount : m.geometry.attributes.position.count), L = [];
   for (const l of cut(B, at0, sides)) {
     const all = new T.Group(), fine = new T.Group(), box = new T.Box3();
     for (const b of [l.B, l.fine]) for (const [p, w] of [[b.solid.p, 3], [b.free.p, 3], [b.cut.p, 3], [b.hull.p, 3], [b.L.a, 4], [b.L.b, 4]]) for (let i = 0; i < p.length; i += w) box.expandByPoint(at.set(p[i], p[i + 1], p[i + 2]));
     put(all, some(l.B.meshes(M))); const F = some(l.fine.meshes(M)), shell = new T.Group(), ink = new T.Group(); for (const m of F) (m.geometry.attributes.aA ? ink : shell).add(m); put(fine, [shell, ink].filter(g => g.children.length)); if (!all.children.length && !fine.children.length) continue;
-    for (const m of [...all.children, ...F]) m.frustumCulled = false; box.expandByScalar(.15); all.add(fine); G.add(all); L.push({ all, fine, shell, box });
+    for (const m of [...all.children, ...F]) m.frustumCulled = false; box.expandByScalar(.15); all.add(fine); G.add(all); const one = { all, fine, shell, box, d: 0 }; L.push(one); PIECES.push(one);
   }
-  return (PV, eye) => { for (const l of L) { const e = l.all.matrixWorld; if (!(l.all.visible = seen(l.box, M4.multiplyMatrices(PV, e)))) continue; l.fine.visible = l.fine.children.length > 0; if (!l.fine.visible) continue; const d = l.box.distanceToPoint(at.set(eye.x - e.elements[12], eye.y - e.elements[13], eye.z - e.elements[14])); for (const g of l.fine.children) g.visible = d < (g === l.shell ? FAR.shell : FAR.from); } };
+  return (PV, eye) => { for (const l of L) { const e = l.all.matrixWorld; if (!(l.all.visible = seen(l.box, M4.multiplyMatrices(PV, e)))) continue; const d = l.d = l.box.distanceToPoint(at.set(eye.x - e.elements[12], eye.y - e.elements[13], eye.z - e.elements[14])); l.fine.visible = l.fine.children.length > 0; if (!l.fine.visible) continue; for (const g of l.fine.children) g.visible = d < (g === l.shell ? FAR.shell : FAR.from); } };
 }
 // snow under snow: triangles of heaps (from corner number `from` of builder B on; ends = where each heap ends) that lie wholly inside other heaps or under the bank are taken out. Nobody can see them from anywhere
 export function buried(B, from, ends, bank) {
