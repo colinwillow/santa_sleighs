@@ -113,5 +113,8 @@ export async function toucher(H) {
   function carryTo(t) { if (!settle) return 1; if (S?.ph !== 'pull' || S.T > pullT(t)) now.multiplyMatrices(root(), front); if (style(t) === 'side') return 1 - sm(settle); now.decompose(p0, quat, c); keep(hold).decompose(p1, hq, c); const z = sm(settle); now.compose(p0.lerp(p1, z), quat.slerp(hq, z), one); return ik < .9995 ? Math.min(1, ik + .12) : 1; }
   // his heels come up, the balls of his feet stay
   function heels(h) { for (const [f, toe] of feet) { const g = Math.asin(Math.min(.8, h / .16)); a.setFromMatrixPosition(toe.matrixWorld); d.setFromMatrixPosition(f.matrixWorld).sub(a).applyAxisAngle(rt, -g).add(a); rot(f, rt, -g); f.matrixWorld.setPosition(d); } HD.R.plant(); }
+  // what lies in the fist that reaches (the Christmas ball, a gun) is put away from the moment the arm goes out until the hand is free again. The other hand keeps what it has
+  let full = false; const hand0 = H.hand, fist = () => { const h = window.ARM?.hands, m = window.MILK, own = s => !!(s === 'Right' ? h?.r : h?.l) || !!m?.have && m.side === s; return S0.both ? own('Right') || own('Left') : own(S0.side); };
+  H.hand = () => { if (S && !/look|step|see/.test(S.ph)) full ||= fist(); else if (!S && !held && !ex.Left && !ex.Right) full = false; return full || !!hand0?.(); };
   return TH;
 }

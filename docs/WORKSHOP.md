@@ -35,7 +35,7 @@ The bow round the tower's foot is full after step 4. The tower swallows the hors
 - **10, the voice:** a bellows and a car horn look for a neigh: quack, ship's horn, sneeze. The sneeze stays; from then on the finished horse sneezes when he picks it up.
 - **11, the good look:** a magnifying glass on a bicycle fork goes round the horse, very slowly; a big rubber stamp marked with a tick rises, trembles, and misses. It stamps the belt.
 - **12, the present:** two gloves on scissor arms wrap paper, ribbon and themselves; the bow is perfect, one glove stays tied in. That is what comes down the slide.
-Room for it (Dec 26, after the middle forms, `assets/workshop/mid.js`): from the lift platform in the joined town, phone sideways, 14,000 triangles free (156,000), upright 24,000; a step may cost about 2,500 triangles near, 900 far.
+Room for it (Dec 26): every measured view is under 155,000 triangles (worst 153,300 sideways beside the crane, 150,300 upright on the east gallery; the limit is 170,000). Measure with `node tools/hall_spots.mjs`: it rides down in the joined town and looks round on the platform and at twelve spots. A step may cost about 2,500 triangles near, 900 far. Name its larger parts in `mid(...)` (`hands/index.js`), then they get their simpler forms by themselves.
 
 ## The car bay, round 1 (Dec 26, `assets/workshop/bay.js`, sheet `images/feedback/push/workshop/bay_1.jpg`)
 - The round plate is a RECORD with his station wagon on it. Beside it a gramophone: he cranks it (four turns, two beats each, half a round of the plate; button again or walking off = stop), the horn plays as fast as the plate turns.
