@@ -11,8 +11,8 @@
 export const THINGS = {
   bottle: { weight: .25, size: [.05, .27, .05], grips: [{ kind: 'bottle', at: [0, .102, 0], axis: [0, 1, 0], r: .05 }], sound: ['th_glass', 'th_glass_down'] },
   tin: { weight: .3, size: [.056, .20, .056], grips: [{ kind: 'bottle', at: [0, .102, 0], axis: [0, 1, 0], r: .057 }], sound: ['th_tin', 'th_tin_down'] },
-  present: { weight: .2, size: [.080, .18, .080], grips: [{ kind: 'block', at: [0, .098, 0], axis: [0, 1, 0], r: .080 }], sound: ['th_paper', 'th_box_down'] },
-  cookie: { weight: 0, size: [.07, .016, .07], grips: [{ kind: 'pinch', at: [0, .008, .052], n: [0, -1, 0], r: .008 }], sound: ['th_cookie', 'th_cookie'] },
+  present: { weight: .2, size: [.080, .18, .080], grips: [{ kind: 'block', at: [0, .092, 0], axis: [0, 1, 0], r: .094 }], sound: ['th_paper', 'th_box_down'] },
+  cookie: { weight: 0, size: [.07, .016, .07], grips: [{ kind: 'pinch', at: [0, .018, .016], n: [0, -1, 0], r: .008 }], sound: ['th_cookie', 'th_cookie'] },
   box: { weight: .7, size: [.17, .19, .12], grips: [{ kind: 'box', at: [.17, .102, .015], n: [-1, 0, 0], r: 0, hand: 'Right' }, { kind: 'box', at: [-.17, .102, .015], n: [1, 0, 0], r: 0, hand: 'Left' }], sound: ['th_box', 'th_box_down'] },
 };
 // how far each joint of a finger is bent (index .. little finger alike), how much more the outer ones; the thumb's two joints: how much towards the thumb side, along the fingers, out of the palm
@@ -22,7 +22,7 @@ export const FINGERS = {
   flat: { bend: [.06, .10, .06], fan: .03, thumb: [[.80, .60, .05], [.70, .70, .02]] },
   edge: { bend: [.75, 1.00, .55], fan: .03, thumb: [[.45, .60, .65], [.20, .85, .45]] },
   knob: { bend: [.62, .72, .55], fan: .05, thumb: [[.55, .45, .70], [.10, .60, .80]] },
-  pinch: { bend: [.50, .38, .30], fan: .16, thumb: [[.10, .62, .78], [-.28, .92, .22]] },
+  pinch: { bend: [.24, .50, .44], fan: .06, thumb: [[-.10, .84, .54], [-.15, .96, .24]] },
   // only the thumb of these; the fingers are laid on the thing itself (bottle, bar, block)
   block: { bend: [0, 0, 0], fan: 0, thumb: [[.02, .42, .90], [-.45, .45, .77]] },
   round: { bend: [0, 0, 0], fan: 0, thumb: [[.42, .30, .86], [.02, .74, .68]] },
