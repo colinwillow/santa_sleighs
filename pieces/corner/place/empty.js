@@ -5,6 +5,7 @@ import { Build } from '../build.js';
 import { U, materials, textures, bakeShadow, TILE, MID, TOWN } from '../look.js';
 import { horizon } from './horizon.js';
 import { rim } from './rim.js';
+import { under } from '../under.js';
 export const H2 = TILE / 2, AREA = { x0: MID[0] - H2, x1: MID[0] + H2, z0: MID[1] - H2, z1: MID[1] + H2 };
 const sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 // squares: { x, z: place in the grid, a: 0..3 quarter turns, road: 'one' | 'cross' | 'bend' (from +z round to +x) | 'end' (comes in from +z), bare: without kerbs and drifts }
@@ -75,5 +76,5 @@ export async function empty(r) {
     if (s.road === 'bend' || s.road === 'end') { const st = (x, z, ry, l) => { K.push(x, 0, z, ry); K.box(-.13, .13, -.1, .115 + R() * .02, -l / 2 + .012, l / 2 - .012, { c: 0x8f9389, t: 'paint', ink: .012 }); K.pop(); }; if (s.road === 'bend') for (const r of [H2 - 2.58, H2 + 2.58]) { const n = Math.round(r * Math.PI / 2 / 1.25); for (let i = 0; i < n; i++) { const w = (i + .5) / n * Math.PI / 2; st(H2 - Math.cos(w) * r, H2 - Math.sin(w) * r, -w, r * Math.PI / 2 / n + .02); } } else { for (const x of [-2.58, 2.58]) wall(x, 0, H2); for (let i = 0; i < 8; i++) { const w = (i + .5) / 8 * Math.PI; st(Math.cos(w) * 2.58, -Math.sin(w) * 2.58, w, 2.58 * Math.PI / 8 + .02); } drift(.2, -1.7, 2.9, 1.9, .85, .2); drift(-1.3, -1.2, 1.5, 1.3, .5, .6); } K.pop(); return; }
     for (const x of [-2.58, 2.58]) { if (cross) { wall(x, -H2, -2.71); wall(x, 2.71, H2); } else wall(x, -H2, H2); } if (cross) { K.push(0, 0, 0, Math.PI / 2); for (const x of [-2.58, 2.58]) { wall(x, -H2, -2.45); wall(x, 2.45, H2); } K.pop(); }
     if (!cross && sq.length < 2) for (const x of [-1, 1]) for (let i = 0; i < 3; i++) drift(x * (4.2 + R() * .7), 9.6 - i * 7.4 - R() * 3, .85 + R() * .4, 1.7 + R() * 1.1, .15 + R() * .08, (R() - .5) * .5); K.pop(); }
-  S.lay(sq); flats(S); bakeShadow(r, scene); return S;
+  under(M, scene); S.lay(sq); flats(S); bakeShadow(r, scene); return S;
 }

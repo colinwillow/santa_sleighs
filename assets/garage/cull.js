@@ -8,8 +8,8 @@ function order(M) { const g = M.geometry, p = g.attributes.position, n = p.count
 const v = new T.Vector3(), e = new T.Vector3();
 // from the road only what stands in the slice behind the open gate can be seen. gate: { x0, x1, y1, z } in the world, the room lies behind z. OUT: over how many metres before the gate small things get twice as coarse
 const OUT = [2.5, 9, 1.1], door = Array.from({ length: 4 }, () => new T.Plane()), co = Array.from({ length: 4 }, () => new T.Vector3()), mid = new T.Vector3();
-const through = (eye, G) => { const m = .06; co[0].set(G.x0 - m, -.5, G.z); co[1].set(G.x1 + m, -.5, G.z); co[2].set(G.x1 + m, G.y1 + m, G.z); co[3].set(G.x0 - m, G.y1 + m, G.z); mid.set((G.x0 + G.x1) / 2, G.y1 / 2, G.z); for (let i = 0; i < 4; i++) { door[i].setFromCoplanarPoints(eye, co[i], co[(i + 1) % 4]); if (door[i].distanceToPoint(mid) < 0) door[i].negate(); } };
-const behind = (b, G) => b.min.z > G.z + .12 && door.some(q => { u.set(q.normal.x > 0 ? b.max.x : b.min.x, q.normal.y > 0 ? b.max.y : b.min.y, q.normal.z > 0 ? b.max.z : b.min.z); return q.distanceToPoint(u) < 0; });
+export const through = (eye, G) => { const m = .06; co[0].set(G.x0 - m, -.5, G.z); co[1].set(G.x1 + m, -.5, G.z); co[2].set(G.x1 + m, G.y1 + m, G.z); co[3].set(G.x0 - m, G.y1 + m, G.z); mid.set((G.x0 + G.x1) / 2, G.y1 / 2, G.z); for (let i = 0; i < 4; i++) { door[i].setFromCoplanarPoints(eye, co[i], co[(i + 1) % 4]); if (door[i].distanceToPoint(mid) < 0) door[i].negate(); } };
+export const behind = (b, G) => b.min.z > G.z + .12 && door.some(q => { u.set(q.normal.x > 0 ? b.max.x : b.min.x, q.normal.y > 0 ? b.max.y : b.min.y, q.normal.z > 0 ? b.max.z : b.min.z); return q.distanceToPoint(u) < 0; });
 export function cull(gate) {
   const lots = [], fr = new T.Frustum(), m4 = new T.Matrix4(), box = new T.Box3(), wide = .06;
   return { lots,
