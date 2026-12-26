@@ -3,11 +3,11 @@
 import * as T from 'three';
 import { limbs } from '../home/limbs.js';
 import { turned, pt } from '../diner/geo.js';
-import { BAR, FY, STOOLS, TOP, TABLES, rnd } from './plan.js';
+import { BAR, FY, STOOLS, TOP, TABLES, SX, SZ, rnd } from './plan.js';
 import { seatOf, milk } from './bar.js';
 const y = FY, on = FY + TOP + .008, V = (a = 0, b = 0, c = 0) => new T.Vector3(a, b, c), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (t, a, b) => { const x = clamp((t - a) / (b - a)); return x * x * (3 - 2 * x); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 // which stools are taken
-export const SNOWY = 0, EDDIE = 1, GLORIA = 5, TAKEN = [SNOWY, EDDIE, GLORIA], WALTER = [TABLES[0][0] + .10, TABLES[0][1] + .72];
+export const SNOWY = 0, EDDIE = 1, GLORIA = 2, TAKEN = [SNOWY, EDDIE, GLORIA], WALTER = [TABLES[0][0] + .10, TABLES[0][1] + .72];
 const PAPER = { x: WALTER[0], y: FY + 1.02, z: WALTER[1] - .40 };
 export function guests(P) {
   // ---- the snowman: two balls on a stool, and a bucket under it
@@ -48,12 +48,12 @@ export function company() {
       if (here) { A.hum('cl_murmur_loop', .20 * (1 - .92 * hush), 1); A.hum('bd_hum', .05, 1.2); clinks -= dt; if (clinks < 0) { clinks = 5 + Math.random() * 9; if (hush < .3) A.say('ms_clink', .16, .85 + Math.random() * .3); } } if (!seen) return;
       const c0 = clap; clap += dt; const eyes = look > 0 && me ? sm(3.4 - look, .15, .6) * sm(look, 0, .6) : 0, stage = show.on ? 1 : 0;
       // ---- the snowman turns his head slowly, and that is that
-      { const h = p.snowyhead, k = seatOf(SNOWY); let a = Math.sin(clock * .31) * .22, tip = .05 * Math.sin(clock * .7); if (me && (eyes > 0 || near([k.x, k.z]) < 1.7)) { v.copy(me.pos); A.root.worldToLocal(v); a = clamp(wrap(Math.atan2(v.x - k.x, v.z - k.z) - k.ry), -1.5, 1.5); } else if (stage) a = clamp(wrap(Math.atan2(-k.x, -3.6 - k.z) - k.ry), -1.2, 1.2); if (clap < 4) tip = .10 * Math.max(0, Math.sin(clap * 5)); h.rotation.y += (a - h.rotation.y) * (1 - Math.exp(-2.4 * dt)); h.rotation.x += (tip - h.rotation.x) * (1 - Math.exp(-6 * dt)); }
+      { const h = p.snowyhead, k = seatOf(SNOWY); let a = Math.sin(clock * .31) * .22, tip = .05 * Math.sin(clock * .7); if (me && (eyes > 0 || near([k.x, k.z]) < 1.7)) { v.copy(me.pos); A.root.worldToLocal(v); a = clamp(wrap(Math.atan2(v.x - k.x, v.z - k.z) - k.ry), -1.5, 1.5); } else if (stage) a = clamp(wrap(Math.atan2(SX - k.x, SZ - k.z) - k.ry), -1.2, 1.2); if (clap < 4) tip = .10 * Math.max(0, Math.sin(clap * 5)); h.rotation.y += (a - h.rotation.y) * (1 - Math.exp(-2.4 * dt)); h.rotation.x += (tip - h.rotation.x) * (1 - Math.exp(-6 * dt)); }
       // ---- Eddie
       if (E) { const M = E; begin(M); M.p.step(dt); M.p.B.root.rotation.y = M.ry; M.p.B.root.updateMatrixWorld(true); keep(M); M.p.lay?.(dt); key(M); side(M, w); const g = p.e_milk, home = pt(BAR, STOOLS[EDDIE] - .14, .06, on); let head = -.10, turn = Math.sin(clock * .23) * .15, lean = 0, tilt = 0;
         wait -= dt; sleep -= dt; if (drink < 0 && nod < 0 && clap > 6 && look <= 0 && !fright) { if (sleep < 0) { nod = 0; sleep = 26 + Math.random() * 14; } else if (wait < 0) { drink = 0; wait = 11 + Math.random() * 8; } }
         if (nod >= 0) { nod += dt; const n = nod; head += .62 * sm(n, .5, 4.2) * (1 - sm(n, 9.0, 9.25)) - .22 * sm(n, 9.0, 9.25) * (1 - sm(n, 9.7, 11)); lean = .16 * sm(n, 1, 5) * (1 - sm(n, 9.0, 9.4)); tilt = .16 * sm(n, 2, 6) * (1 - sm(n, 9, 9.3)); if (n > 11.2 || clap < 6 || fright) nod = -1; }
-        if (stage) turn = clamp(to(M, A.root.localToWorld(q.set(0, y, -3.6))), -1.1, 1.1); if (eyes > 0) { turn += (clamp(to(M, me.pos), -1.35, 1.35) - turn) * eyes; head -= .06 * eyes; } if (fright) { head += .5; lean += .3; } M.t = (M.t ?? 0) + (turn - (M.t ?? 0)) * (1 - Math.exp(-4 * dt)); M.h = (M.h ?? 0) + (head - (M.h ?? 0)) * (1 - Math.exp(-(nod > 8.9 ? 22 : 6) * dt));
+        if (stage) turn = clamp(to(M, A.root.localToWorld(q.set(SX, y, SZ))), -1.1, 1.1); if (eyes > 0) { turn += (clamp(to(M, me.pos), -1.35, 1.35) - turn) * eyes; head -= .06 * eyes; } if (fright) { head += .5; lean += .3; } M.t = (M.t ?? 0) + (turn - (M.t ?? 0)) * (1 - Math.exp(-4 * dt)); M.h = (M.h ?? 0) + (head - (M.h ?? 0)) * (1 - Math.exp(-(nod > 8.9 ? 22 : 6) * dt));
         rot(M, 'Spine2', w, lean); rot(M, 'Neck', UP, M.t * .45); rot(M, 'Head', UP, M.t * .5); rot(M, 'Neck', w, M.h * .5); rot(M, 'Head', w, M.h * .5); { ax.set(-w.z, 0, w.x); rot(M, 'Head', ax, tilt); }
         g.rotation.set(0, 0, 0); g.position.set(...home); let k = 0;
         if (drink >= 0) { const d0 = drink, d = drink += dt; k = sm(d, 0, .7) * (1 - sm(d, 4.2, 4.9)); const lift = sm(d, .8, 1.6) * (1 - sm(d, 3.1, 4.0)); M.L.mouth(q); A.root.worldToLocal(q); const f = [Math.sin(M.ry), Math.cos(M.ry)]; q.x += f[0] * .23; q.z += f[1] * .23; q.y -= .085; g.position.lerp(q, lift); g.rotation.set(0, M.ry, 0); g.rotateX(-1.15 * sm(d, 1.5, 2.0) * (1 - sm(d, 2.9, 3.3)) * lift); if (d0 < 1.9 && d >= 1.9) A.say('hm_gulp', .22, 1); if (d0 < 4.1 && d >= 4.1) A.say('ms_clink', .2, .9); if (d > 5) drink = -1; v.set(0, .09, 0).applyQuaternion(g.quaternion).add(g.position); A.root.localToWorld(v); M.L.arm('Right', v.addScaledVector(w, -.03), k); }

@@ -1,23 +1,24 @@
-// The horseshoe: counter, foot rail, eight stools no two of which match, and what people left standing about.
+// The bar: counter, foot rail, six stools no two of which match, and what people left standing about.
 import * as T from 'three';
 import { INK } from '../../pieces/corner/build.js';
 import { sweep, turned, disc, soft, pt } from '../diner/geo.js';
-import { BAR, BW, TOP, FY, PL, STOOLS, OUT, LANE, SX, BZ, L1, L2, RB, rnd } from './plan.js';
+import { BAR, BW, TOP, FY, PL, STOOLS, ARC, OUT, LANE, BX, BZ, L1, L2, RB, rnd } from './plan.js';
 const W = 0xffffff, ST = { c: 0x8f8a74, t: 'metal' }, BR = { c: 0xb08a3a, t: 'metal' }, RED = 0x8c2720;
 export function bar(P) {
-  const B = P.part('bar', { mat: 'wood', hp: 200 }), y = FY, n = 4, l = BAR.all / n;
+  const B = P.part('bar', { mat: 'wood', hp: 200 }), y = FY, n = 3, l = BAR.all / n;
   for (let i = 0; i < n; i++) { const a = i * l, b = a + l; sweep(B, BAR, a, b, [[.22, y + .06], [.22, y + .5], [.22, y + TOP - .06]], { pl: PL.front, c: W, ink: 0, step: .32 }); }
   sweep(B, BAR, 0, BAR.all, [[.17, y], [.17, y + .07]], { c: 0x1c1712, ink: 0, step: .5 });
   // the side the barman would be on, if there was one
   sweep(B, BAR, 0, BAR.all, [[-.24, y + TOP - .06], [-.24, y + .5], [-.24, y]], { c: 0x54402c, t: 'planks', ink: 0, step: .35 }); sweep(B, BAR, 0, BAR.all, [[-.235, y + .56], [-.10, y + .56]].reverse(), { c: 0x3a2c1e, ink: 0, step: .6 });
-  const m = 9, q = BAR.all / m; for (let i = 0; i < m; i++) { const v = (i * .37) % .62; sweep(B, BAR, i * q, (i + 1) * q, [[BW, y + TOP], [0, y + TOP], [-BW, y + TOP]], { pl: PL.bartop, c: W, ink: 0, step: .24, uv: i % 2 ? [1, v, 0, v + .38] : [0, v, 1, v + .38] }); }
+  const m = 5, q = BAR.all / m; for (let i = 0; i < m; i++) { const v = (i * .37) % .62; sweep(B, BAR, i * q, (i + 1) * q, [[BW, y + TOP], [0, y + TOP], [-BW, y + TOP]], { pl: PL.bartop, c: W, ink: 0, step: .24, uv: i % 2 ? [1, v, 0, v + .38] : [0, v, 1, v + .38] }); }
   for (const s of [1, -1]) { sweep(B, BAR, 0, BAR.all, s > 0 ? [[BW + .012, y + TOP - .065], [BW + .012, y + TOP + .006]] : [[-BW - .012, y + TOP + .006], [-BW - .012, y + TOP - .065]], { ...ST, ink: 0, step: .4 }); sweep(B, BAR, 0, BAR.all, [[BW * s + .012, y + TOP + .006], [BW * s - .012, y + TOP + .006]], { c: 0xc9c2a2, ink: 0, step: .4 }); sweep(B, BAR, 0, BAR.all, s > 0 ? [[.22, y + TOP - .065], [BW + .012, y + TOP - .065]] : [[-BW - .012, y + TOP - .065], [-.24, y + TOP - .065]], { c: 0x2a1c14, ink: 0, step: .5 }); }
   const line = (off, h, w, c, a = 0, b = BAR.all) => { const L = [a, ...BAR.cuts.filter(c => c > a && c < b), b]; for (let i = 1; i < L.length; i++) B.seg(pt(BAR, L[i - 1], off, h), pt(BAR, L[i], off, h), w, c, 0); }; line(BW + .014, y + TOP - .066, .014); line(BW + .016, y + TOP + .007, .010); line(-BW - .014, y + TOP + .007, .010); line(.225, y + .07, .012);
-  for (const s of [0, BAR.all]) { const a = pt(BAR, s, 0, y), e = s ? -1 : 1, d = s ? .02 : -.02; B.box(a[0] - .25, a[0] + .25, y, y + TOP - .06, a[2] + (s ? -.03 : -.01), a[2] + (s ? .01 : .03), { c: 0x6d2620, t: 'planks', ink: .012 }); B.box(a[0] - BW - .012, a[0] + BW + .012, y + TOP - .065, y + TOP + .006, a[2] - .012 - (s ? .02 : 0), a[2] + .012 + (s ? 0 : .02), { ...ST, ink: .01 }); }
+  // its two ends
+  B.box(BX - .25, BX + .25, y, y + TOP - .06, BZ - L1 - .01, BZ - L1 + .03, { c: 0x6d2620, t: 'planks', ink: .012 }); { const x = BX + RB + L2, z = BZ + RB; B.box(x - .03, x + .01, y, y + TOP - .06, z - .25, z + .25, { c: 0x6d2620, t: 'planks', ink: .012 }); B.box(x - .012, x + .014, y + TOP - .065, y + TOP + .006, z - BW - .012, z + BW + .012, { ...ST, ink: .01 }); }
   // foot rail on its brackets
-  const rail = []; for (const s of [.12, 1.0, ...BAR.cuts.filter((_, i) => i % 2 === 0), BAR.all - .12]) rail.push(pt(BAR, s, .37, y + .19)); B.pipe(rail, .021, { ...BR, ink: 0 }, 6); for (let i = 0; i < 9; i++) { const s = .3 + i * (BAR.all - .6) / 8; B.pipe([pt(BAR, s, .21, y + .27), pt(BAR, s, .37, y + .19)], .012, { ...BR, ink: .006 }, 5); }
+  const rail = []; for (const s of [.12, 1.0, ...BAR.cuts.filter((_, i) => i % 2 === 0), BAR.all - .12]) rail.push(pt(BAR, s, .37, y + .19)); B.pipe(rail, .021, { ...BR, ink: 0 }, 6); for (let i = 0; i < 5; i++) { const s = .3 + i * (BAR.all - .6) / 4; B.pipe([pt(BAR, s, .21, y + .27), pt(BAR, s, .37, y + .19)], .012, { ...BR, ink: .006 }, 5); }
   // it stops you: short straight pieces for the legs, posts for the bow
-  P.box(SX - RB - .3, SX - RB + .3, y, y + TOP, BZ - L1, BZ); P.box(SX + RB - .3, SX + RB + .3, y, y + TOP, BZ - L2, BZ); for (let i = 0; i <= 22; i++) { const a = Math.PI * i / 22; P.round(SX + Math.cos(a) * RB, BZ + Math.sin(a) * RB, .30, y, y + TOP); }
+  P.box(BX - .3, BX + .3, y, y + TOP, BZ - L1, BZ); P.box(BX + RB, BX + RB + L2, y, y + TOP, BZ + RB - .3, BZ + RB + .3); for (let i = 0; i <= 8; i++) { const q = BAR.at(L1 + ARC * i / 8); P.round(q.x, q.z, .30, y, y + TOP); }
 }
 // ---- stools: legs at K.B, everything he sits on in part `seat`, whose middle is the axle. Seats are .8 high
 const legs4 = (B, r0, r1, h, o, rung) => { const p = (i, r, y) => { const a = i * Math.PI / 2 + Math.PI / 4; return [Math.cos(a) * r, y, Math.sin(a) * r]; }, at = (i, y) => p(i, r0 + (r1 - r0) * y / h, y); for (let i = 0; i < 4; i++) B.pipe([p(i, r0, 0), p(i, r1, h)], o.r, o, o.n || 6); for (const y of rung) for (let i = 0; i < 4; i++) B.pipe([at(i, y), at(i + 1, y)], o.r * .75, o, o.n || 5); };
@@ -33,22 +34,22 @@ const KIND = {
   tractor(K) { legs4(K.B, .24, .10, .62, { c: 0x5c2a22, t: 'metal', r: .019, ink: .007 }, [.22]); const S = K.seat, pos = [], ix = []; turned(S, [[.03, -.08], [.03, .06]], { ...ST, ink: .005 }, 7); for (let j = 0; j <= 4; j++) for (let i = 0; i <= 14; i++) { const a = i / 14 * 6.283, r = j / 4, z = Math.sin(a) * r * .22 + .02, x = Math.cos(a) * r * (.26 - .05 * Math.max(0, -Math.sin(a))); pos.push(x, .085 + r * r * .035 + (z > .1 ? (z - .1) * .75 : 0), z); } for (let j = 0; j < 4; j++) for (let i = 0; i < 14; i++) { const p = j * 15 + i; ix.push(p, p + 15, p + 1, p + 1, p + 15, p + 16); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); const flip = []; for (let i = 0; i < ix.length; i += 3) flip.push(ix[i], ix[i + 2], ix[i + 1]); g.setIndex(flip); g.computeVertexNormals(); S.add(g, { c: 0xa8422a, t: 'metal', ink: .01, ang: 80, hull: 1 }); for (const [x, z] of [[-.08, -.03], [.08, -.03], [-.1, .06], [.1, .06], [0, .1], [0, -.08]]) { const h = new T.CircleGeometry(.018, 7); h.rotateX(-Math.PI / 2); h.translate(x, .094 + (x * x + z * z) / .0484 * .035 + (z > .1 ? 0 : 0), z); S.add(h, { c: 0x2a1512, ink: 0 }); } },
 };
 // which stands where, turned as the last guest left it
-export const SET = [['wood', .1], ['tractor', -.2], ['back', .35], ['red', 0, { tape: 1 }], ['tin', .3], ['wood', -.5, { low: 1 }], ['yellow', 0], ['red', 0, { c: 0x3f6a5a }]];
+export const SET = [['wood', .1], ['tractor', -.2], ['wood', -.5, { low: 1 }], ['red', 0, { tape: 1 }], ['back', .35], ['yellow', 0]];
 export const seatOf = i => { const p = BAR.at(STOOLS[i]); return { x: p.x + p.nx * OUT, z: p.z + p.nz * OUT, ry: Math.atan2(-p.nx, -p.nz), nx: p.nx, nz: p.nz }; };
 export function stools(P) {
   const B = P.part('stools', { mat: 'metal', hp: 60 }); SET.forEach(([k, r, o], i) => { const q = seatOf(i); q.ry += Math.PI; /* a back is behind him */ const S = P.part('seat' + i, { at: [q.x, FY + .68, q.z], rot: [0, q.ry + r, 0], mat: k === 'wood' ? 'wood' : 'metal', hp: 20 }); B.push(q.x, FY, q.z, q.ry + r); KIND[k]({ B, seat: S }, o || {}); B.pop(); P.round(q.x, q.z, .23, FY, FY + .8); });
 }
 export const stoolAlone = k => (P, o) => { const B = P.part('legs', { mat: 'metal' }), S = P.part('seat', { at: [0, .68, 0], mat: 'metal' }); KIND[k]({ B, seat: S }, { tape: 1, ...o }); P.round(0, 0, .23, 0, .8); return {}; };
 // ---- glass and litter
-export const glass = (B, k = 0, h = .15, c = 0xb9cfc2) => { if (k > 0) turned(B, [[.034, .008], [.036 + .006 * k, h * k], [0, h * k + .001]], { c: 0xefe7cc, e: .2, ink: .004 }, 9); if (k < .95) turned(B, [[.034 + .006 * k + .002, Math.max(.0, h * k)], [.043, h]], { c, ink: .003, hull: 0 }, 9); turned(B, [[.036, 0], [.036, .012]], { c: 0x8fa79c, hull: 0, ink: .004 }, 9); };
+export const glass = (B, k = 0, h = .15, c = 0xb9cfc2) => { if (k > 0) turned(B, [[.034, .008], [.036 + .006 * k, h * k], [0, h * k + .001]], { c: 0xefe7cc, e: .2, ink: .004 }, 9); if (k < .95) turned(B, [[.034 + .006 * k + .002, Math.max(.0, h * k)], [.043, h]], { c, ink: .003, hull: 0 }, 7); turned(B, [[.036, 0], [.036, .012]], { c: 0x8fa79c, hull: 0, ink: 0 }, 7); };
 export function litter(P) {
   const B = P.part('litter', { mat: 'glass', hp: 2 }), y = FY + TOP + .008, on = (s, off, r, f) => { const q = pt(BAR, s, off, y); B.push(...q, r); f(); B.pop(); }, R = rnd(5);
   // empties, one milk moustache on the rim each
-  for (const [s, off] of [[.6, -.02], [.8, -.1], [5.2, -.02], [9.35, -.1], [10.6, -.09], [3.6, -.12]]) on(s, off, R() * 6, () => glass(B, R() < .3 ? .12 : 0));
+  for (const [s, off] of [[.32, -.1], [2.0, -.04], [4.6, -.1]]) on(s, off, R() * 6, () => glass(B, R() < .3 ? .12 : 0));
   // milk bottles in twos and threes, a tin jug
-  for (const [s, off] of [[1.95, -.05], [8.15, -.1]]) on(s, off, R() * 6, () => milk(B, R() < .3 ? 0 : .7));
+  for (const [s, off] of [[1.1, -.08], [3.9, -.12]]) on(s, off, R() * 6, () => milk(B, R() < .3 ? 0 : .7));
   // candles in glasses, an ash tray full of candy cane ends
-  for (const s of [3.1, 6.5, 10.15]) on(s, -.17, 0, () => { turned(B, [[.034, 0], [.045, .08]], { c: 0xb4452e, e: .75, ink: .005 }, 9); turned(B, [[.044, .078], [0, .05]], { c: 0xffd98a, e: 1, hull: 0, ink: 0 }, 9); });
-  on(6.0, -.06, .4, () => { turned(B, [[0, .004], [.07, 0], [.085, .03], [.07, .034], [.06, .012], [0, .01]], { c: 0x4c6a63, gloss: .5, ink: .006 }, 12); for (let i = 0; i < 4; i++) { B.push((R() - .5) * .06, .016 + i * .004, (R() - .5) * .06, R() * 6, 0, .15); for (let j = 0; j < 4; j++) B.pipe([[j * .012, 0, 0], [j * .012 + .012, 0, 0]], .006, { c: j % 2 ? 0xd8cfb4 : 0xa82f26, ink: 0, hull: 0 }, 5); B.pop(); } });
+  for (const s of [1.3, 3.5, 4.95]) on(s, -.17, 0, () => { turned(B, [[.034, 0], [.045, .08]], { c: 0xb4452e, e: .75, ink: .005 }, 9); turned(B, [[.044, .078], [0, .05]], { c: 0xffd98a, e: 1, hull: 0, ink: 0 }, 9); });
+  on(3.05, -.10, .4, () => { turned(B, [[0, .004], [.07, 0], [.085, .03], [.07, .034], [.06, .012], [0, .01]], { c: 0x4c6a63, gloss: .5, ink: .006 }, 12); for (let i = 0; i < 4; i++) { B.push((R() - .5) * .06, .016 + i * .004, (R() - .5) * .06, R() * 6, 0, .15); for (let j = 0; j < 4; j++) B.pipe([[j * .012, 0, 0], [j * .012 + .012, 0, 0]], .006, { c: j % 2 ? 0xd8cfb4 : 0xa82f26, ink: 0, hull: 0 }, 5); B.pop(); } });
 }
-export const milk = (B, k = 1, cap = 0xb3392b) => { turned(B, [[.036, 0], [.04, .01], [.04, .13], [.018, .19], [.018, .235]], { c: k ? 0xe6dec4 : 0x93b3a6, gloss: .5, ink: .004, ang: 60 }, 8); if (k) turned(B, [[.022, .225], [.022, .245], [0, .247]], { c: cap, hull: 0, ink: .004 }, 7); };
+export const milk = (B, k = 1, cap = 0xb3392b) => { turned(B, [[.036, 0], [.04, .01], [.04, .13], [.018, .19], [.018, .235]], { c: k ? 0xe6dec4 : 0x93b3a6, gloss: .5, ink: .004, ang: 60 }, 6); if (k) turned(B, [[.022, .225], [.022, .245], [0, .247]], { c: cap, hull: 0, ink: 0 }, 5); };

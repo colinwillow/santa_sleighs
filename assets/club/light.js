@@ -1,17 +1,22 @@
-// The light of the club, painted onto its surfaces when it is built (assets/diner/light.js does it): a brown room with warm islands and corners one had better not look into. Place, reach, colour, gold = keeps its colour on everything.
+// The light of the club, painted onto its surfaces when it is built (assets/diner/light.js does it): a low dark room, red and violet round the stage (the one place in the game that may look like this), small warm islands at the bar and on the tables. Place, reach, colour, gold = keeps its colour on everything.
 import { pt } from '../diner/geo.js';
 import { JUKE, CLAW, PIN } from './dive.js';
-import { FY, SZ, WINR, HX, HZ, BAR, TOP, LAMPS, TABLES } from './plan.js';
-const y = h => FY + h;
-export const AMB = [.40, .345, .27], LIGHTS = [
-  // the stage: the one place anybody is meant to look at
-  [[0, y(2.6), SZ], 2.6, [1.15, .86, .44]], [[0, y(1.0), SZ + .2], 1.7, [.50, .34, .14], 1], [[0, y(2.0), -3.6], 1.5, [.40, .28, .12], 1],
-  // bulbs over the bar, and what they do to the lacquer
-  ...LAMPS.flatMap((s, i) => { const k = i === 4 ? .7 : 1; return [[pt(BAR, s, -.05, y(2.1)), 1.9, [.95 * k, .62 * k, .27 * k]], [pt(BAR, s, 0, y(TOP + .42)), 1.15, [1.05 * k, .62 * k, .20 * k], 1], [pt(BAR, s, .95, y(1.0)), 1.55, [.60 * k, .40 * k, .19 * k]]]; }),
-  ...[3.1, 6.5, 10.15].map(s => [pt(BAR, s, -.1, y(TOP + .14)), .6, [.85, .48, .16], 1]),
-  // the shelves shine from behind, a candle on a table, the candy machine
-  ...[-2.2, -1.2].map(z => [[-4.75, y(1.9), z], 1.7, [.80, .47, .17], 1]), [[-4.8, y(1.0), JUKE], 1.5, [1.0, .50, .16], 1], [[-4.7, y(1.5), CLAW], 1.4, [.85, .55, .20], 1], [[-4.9, y(1.5), PIN], 1.5, [.90, .55, .22], 1], [[4.7, y(.55), WINR[1].z], 1.7, [1.15, .46, .12], 1], [[1.15, y(1.7), 4.1], 1.7, [.60, .40, .18]], [[4.72, y(1.8), 3.85], 1.9, [.70, .46, .20]], [[4.6, y(2.2), .1], 1.8, [.40, .29, .15]], [[4.0, y(2.2), -4.2], 1.8, [.40, .29, .15]], [[-4.6, y(2.2), .6], 2.2, [.45, .30, .14]], [[-3.7, y(2.4), -4.5], 1.5, [.75, .46, .18], 1], ...TABLES.map(([x, z], i) => [[x, y(1.15), z], 1.7, i ? [.80, .47, .17] : [.95, .56, .2], 1]), [[-.62, y(1.2), HZ - .9], 1.7, [.85, .52, .18], 1],
-  // the sickly tube over the milk, the shelf, the lamp on the pianola, the door
-  [[-3.4, y(2.4), -3.7], 2.3, [.66, .76, .62]], [[0, y(1.6), 3.4], 2.6, [.30, .22, .13]], [[4.2, y(1.9), -1.0], 2.4, [.34, .27, .17]], [[-3.7, y(1.7), 1.0], 2.3, [.34, .23, .12]], [[-4.8, y(1.9), 2.8], 2.1, [1.25, .70, .22], 1], [[-2.6, y(2.3), 4.0], 2.3, [.62, .46, .26]], [[1.2, y(2.2), 3.4], 2.2, [.46, .34, .18]], [[4.5, y(2.3), -4.0], 1.8, [.46, .34, .20]],
+import { FY, SX, SH, WINR, HX, HZ, BAR, TOP, LAMPS, TABLES, BACK, CAT, BOOTH, POLES } from './plan.js';
+const y = h => FY + h, R = k => [1.25 * k, .13 * k, .10 * k], U = k => [.62 * k, .16 * k, 1.10 * k];
+export const AMB = [.33, .265, .24], LIGHTS = [
+  // the stage: red from the left, violet from the right, both on the curtain
+  [[-2.3, y(1.7), -3.5], 2.2, R(.66), 1], [[.4, y(1.8), -3.5], 2.2, U(.78), 1], [[-1.0, y(2.1), -3.3], 1.7, U(.55), 1], [[-1.5, y(1.5), -2.2], 1.7, R(.48), 1], [[SX, y(1.7), -1.1], 1.9, R(.95), 1], [[SX - .1, y(1.6), .5], 1.8, U(.75), 1], [[SX, y(2.4), -.4], 2.2, R(.45), 1],
+  // what runs over the edge onto chairs, floor, ceiling and walls
+  [[-2.9, y(1.1), .2], 1.7, R(.62), 1], [[.7, y(1.1), .6], 1.6, U(.62), 1], [[-4.0, y(1.9), -1.6], 2.4, U(.42), 1], [[1.5, y(1.8), -2.4], 1.7, R(.50), 1], [[SX, y(2.75), .9], 2.3, U(.45), 1], [[-1.0, y(2.8), -2.4], 2.4, R(.55), 1], [[SX, y(.7), 2.5], 1.6, R(.45), 1],
+  // the bulbs along the edge
+  ...[-2.0, -.6, .9].flatMap(z => [CAT.x0 - .18, CAT.x1 + .18].map(x => [[x, y(SH + .05), z], .85, [.75, .42, .12], 1])), ...[BACK.x0 + .6, BACK.x1 - .6].map(x => [[x, y(SH + .05), BACK.z1 + .2], .85, [.75, .42, .12], 1]),
+  // lamps over the bar, and what they do to the lacquer
+  ...LAMPS.flatMap((s, i) => { const k = i === 3 ? .7 : 1; return [[pt(BAR, s, -.05, y(1.98)), 1.7, [.85 * k, .53 * k, .22 * k]], [pt(BAR, s, 0, y(TOP + .42)), 1.10, [1.05 * k, .62 * k, .20 * k], 1], [pt(BAR, s, .85, y(1.0)), 1.3, [.50 * k, .32 * k, .15 * k]]]; }),
+  // the shelves shine from behind, the machines, candles
+  ...[-3.7, -2.8].map(z => [[4.75, y(1.8), z], 1.7, [.90, .54, .19], 1]), [[3.0, y(2.2), -4.5], 1.5, [.75, .46, .18], 1], [[-4.8, y(1.0), JUKE], 1.5, [1.0, .50, .16], 1], [[-4.7, y(1.5), CLAW], 1.4, [.85, .55, .20], 1], [[-4.9, y(1.5), PIN], 1.5, [.90, .55, .22], 1], [[4.7, y(.55), WINR[1].z], 1.7, [1.15, .46, .12], 1], [[1.15, y(1.6), 4.1], 1.6, [.60, .40, .18]], [[4.72, y(1.7), 3.85], 1.8, [.70, .46, .20]], ...TABLES.map(([x, z], i) => [[x, y(1.15), z], 1.6, i ? [.80, .47, .17] : [.95, .56, .2], 1]), [[-.62, y(1.2), HZ - .9], 1.7, [.95, .58, .20], 1],
+  // the booth: a warm bulb inside, his sign above
+  [[(BOOTH.x0 + BOOTH.x1) / 2, y(1.75), (BOOTH.z0 + BOOTH.z1) / 2], 1.1, [1.1, .58, .20], 1], [[-4.5, y(1.5), BOOTH.z1 + .7], 1.5, [.72, .40, .18]], [[-4.7, y(2.4), BOOTH.z1 + .6], 1.2, [.62, .42, .22]],
+  // the sickly tube over the milk, the lamp on the pianola, the door, the two doors
+  [[3.1, y(2.3), -3.3], 2.2, [.60, .76, .60]], [[4.3, y(1.9), -.9], 2.0, [.30, .25, .17]], [[-4.8, y(1.8), 2.8], 2.0, [1.25, .70, .22], 1], [[-2.6, y(2.2), 4.0], 2.1, [.56, .42, .24]], [[-4.9, y(2.0), 4.4], 1.4, [.60, .44, .26]], [[1.2, y(2.1), 3.2], 1.9, [.36, .27, .15]], [[4.6, y(1.9), .2], 1.7, [.44, .31, .17]],
   // the night, a little of it, under the windows
-  ...WINR.map(w => [[HX - .5, y(1.3), w.z], 1.7, [.10, .32, .34], 1])];
+  ...WINR.map(w => [[HX - .5, y(1.3), w.z], 1.5, [.08, .26, .30], 1])]; void POLES;
