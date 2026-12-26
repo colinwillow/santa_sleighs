@@ -46,13 +46,13 @@ export const BLOWS = {
   gCrossA:  { act: 'hook', air: true, power: 2.5, force: 3, up: 6.5, hop: 3.4, stun: .9, reach: 1.9, wide: 1.1, weight: -.6 },
   gHammer:  { act: 'hammer', air: true, power: 6, force: 7, up: -20, hop: 1, stun: 1.2, reach: 1.9, wide: 1.2, big: true, weight: .3 },
   // one in each hand, each with its own job (docs/HANDS.md, "What the second hand is FOR"). duo: the other hand's blow a moment later. a, b: which hand meets: a = the right one (cane and bell: the cane, wherever it is), b = the other one, ab = both. rest: seconds everything stands still. high: metres over the ground where it meets. pull: metres a second it is dragged towards him. A string's power together is 13: three swipes (two slow ones with bells) do as much a second as the four mirrored ones did, 16
-  pHook:    { act: 'sweep', hand: 'a', power: 2, force: 2, up: 0, stun: .8, reach: 2.4, wide: .7, cane: true, weight: -.6, rest: .04, high: 1.3, pull: 5, duo: { act: 'smash', hand: 'b', power: 3, force: 6, up: -4, stun: .9, reach: 2, wide: .9, rest: .06, deep: 1.2, pull: 0, high: 1.6 } },
+  pHook:    { act: 'sweep', hand: 'a', power: 2, force: 2, up: 0, stun: .8, reach: 2.4, wide: .7, cane: true, weight: -.6, rest: .04, high: 1.3, pull: 5, duo: { act: 'smash', hand: 'b', power: 3, force: 6, up: -4, stun: .9, reach: 2, wide: .9, rest: .06, deep: 1.2, pull: 0, high: 1 } },
   pLegs:    { act: 'sweep', hand: 'a', power: 3, force: 10, up: 8, stun: .8, reach: 2.2, wide: 1.6, cane: true, weight: -.6, high: .3 },
   pBell:    { act: 'smash', hand: 'b', power: 5, force: 21, up: 10, stun: .9, reach: 2.2, wide: 1.1, big: true, deep: 1.5, cane: true },
   cTwo:     { act: 'sweep', hand: 'a', power: 1.6, force: 5, up: 3, stun: .7, reach: 2.1, wide: 1.3, cane: true, weight: -.6, rest: .04, high: .3, duo: { hand: 'b', power: 2, force: 7, up: 4.5, high: 1.6, rest: .05, wide: 1.6 } },
   cTwoL:    { act: 'sweep', hand: 'b', power: 1.6, force: 5, up: 3, stun: .7, reach: 2.1, wide: 1.3, cane: true, weight: -.6, rest: .04, high: .3, duo: { hand: 'a', power: 2, force: 7, up: 4.5, high: 1.6, rest: .05, wide: 1.6 } },
   cYank:    { act: 'sweep', hand: 'ab', power: 5.8, force: 9, up: 9, stun: 1, reach: 2.2, wide: 1.2, big: true, cane: true, high: .3 },
-  bDing:    { act: 'sweep', hand: 'a', power: 2.5, force: 5, up: 3, stun: .8, reach: 2.1, wide: 1.4, cane: true, weight: 1.2, rest: .06, duo: { act: 'smash', hand: 'b', power: 3.5, force: 6, up: -4, stun: 1, reach: 2.1, wide: 1, rest: .09, deep: 1.2, high: 1.6 } },
+  bDing:    { act: 'sweep', hand: 'a', power: 2.5, force: 5, up: 3, stun: .8, reach: 2.1, wide: 1.4, cane: true, weight: 1.2, rest: .06, duo: { act: 'smash', hand: 'b', power: 3.5, force: 6, up: -4, stun: 1, reach: 2.1, wide: 1, rest: .09, deep: 1.2, high: 1 } },
   bClap:    { act: 'smash', hand: 'ab', power: 7, force: 9, up: 5, stun: 2, reach: 2, wide: 1.1, big: true, cane: true, weight: .8, high: 1.7 },
   tAir:     { act: 'sweep', hand: 'a', air: true, power: 2.5, force: 2.5, up: 6.5, hop: 3.4, stun: .9, reach: 2.1, wide: 1.5, cane: true, weight: -.6 },
   tAirL:    { act: 'sweep', hand: 'b', air: true, power: 2.5, force: 2.5, up: 6.5, hop: 3.4, stun: .9, reach: 2.1, wide: 1.5, cane: true, weight: -.6 },
@@ -131,11 +131,11 @@ export async function fight(S, H) {
   // --- where to: the way he runs, else the way he faces; and who stands there
   const push = () => { const c = Math.cos(C.yaw), s = Math.sin(C.yaw); return pushed.set(I.x * c + I.y * s, 0, -I.x * s + I.y * c); };
   function heading() { const p = push(); if (p.length() > .2) return Math.atan2(p.x, p.z); return P.yaw; }
-  const foes = () => (S.foes || []).filter(f => f.alive !== false && !f.thing && f.pos.y > -50);
+  const foes = () => { const l = (S.foes || []).filter(f => f.alive !== false && !f.thing && f.pos.y > -50); /* the big snowball that lies there (assets/weapons/bigball.js) is hit like a monster */ if (S.balls?.length) for (const f of S.balls) if (f.alive) l.push(f); return l; };
   let last = null, lastT = -9, clock = 0; const mine = f => { last = f; lastT = clock; };
   // flick: the right thumb says which way, inside a string. It picks, and the one hit last stays his only as far as AIM.swing beside it
   function seek(yaw, r = AIM.r, flick = false) { const steer = flick || push().length() > .2 ? 1 : 0; let m = null, best = 1e9; for (const f of foes()) { const x = f.pos.x - P.pos.x, z = f.pos.z - P.pos.z, l = Math.hypot(x, z), g = l - f.r, combo = f === last && clock - lastT < AIM.combo && (!flick || Math.abs(turn(Math.atan2(x, z) - yaw)) < AIM.swing); if (g > r * (combo ? AIM.far : 1) || f.pos.y > P.pos.y + AIM.up[+!P.grounded] || f.pos.y + f.h < P.pos.y - (P.grounded ? .5 : AIM.up[1])) continue;
-      const a = g < .3 ? 0 : Math.abs(turn(Math.atan2(x, z) - yaw)); if (a > (steer ? (flick && combo ? AIM.swing : AIM.cone) : g < AIM.close[0] ? AIM.close[1] : combo ? AIM.wide : AIM.cone) + Math.min(.4, f.r / l)) continue; const k = Math.max(0, g) + a * AIM.off[steer] - (combo ? AIM.bonus[steer] : 0); if (k < best) { best = k; m = f; } } return m || (r > AIM.r ? null : thingAt(yaw)); }
+      const a = g < .3 ? 0 : Math.abs(turn(Math.atan2(x, z) - yaw)); if (a > (steer ? (flick && combo ? AIM.swing : AIM.cone) : g < AIM.close[0] ? AIM.close[1] : combo ? AIM.wide : AIM.cone) + Math.min(.4, f.r / l)) continue; const k = Math.max(0, g) + a * AIM.off[steer] - (combo ? AIM.bonus[steer] : 0) + (f.ball ? 20 : 0); /* whoever wants to eat him comes before a snowball */ if (k < best) { best = k; m = f; } } return m || (r > AIM.r ? null : thingAt(yaw)); }
   // nobody there: something that stands about and can be knocked over
   function thingAt(yaw) { const R = window.REACT; if (!R || !P.grounded) return null; let m = null, best = 1e9; for (const A of S.here || []) { const p = A.root.position, x = p.x - P.pos.x, z = p.z - P.pos.z, l = Math.hypot(x, z); if (l > 4 || Math.abs(p.y - P.pos.y) > .9 || A.root.parent !== S.scene || !A.root.visible || A.driven || A.root.userData.held) continue; const [w, h, d0] = A.item?.size || [.5, .5, .5], q = Math.min(w, d0) * .5 * A.root.scale.x, g = l - q; if (h < .35 || g > AIM.thing.r || g < .05) continue; const a = Math.abs(turn(Math.atan2(x, z) - yaw)); if (a > AIM.thing.cone || g + a * 2 > best || !AIM.thing.sort.test(R.sortOf(A) || '')) continue; best = g + a * 2; m = { pos: p, r: q, h, alive: true, prop: true }; } return m; }
   // --- a blow begins
@@ -155,7 +155,9 @@ export async function fight(S, H) {
   // --- the arcade style (arcade.js): he stands in the start pose as soon as the thumb is up, and strikes when it lifts
   // with a gun always: there is no other way he does it
   const poses = () => { const h = hands(); return h === 'gun' || h === 'gloves' || h === 'twin' || stick(h) && lefty() || STYLE.now === 'arcade' && !!h; };
-  function cock(name, k = 0, big = false, to = null, flick = false) { if (now) over(true); if (wind) { wind.a.stop(true); wind = null; } P.rollT = 0; P.flip = null; now = K.begin(name, BLOWS[name], k, big, to, flick); if (now.b.cane) grip(true, false, true); }
+  function cock(name, k = 0, big = false, to = null, flick = false) { if (now) over(true); if (wind) { wind.a.stop(true); wind = null; } P.rollT = 0; P.flip = null; now = K.begin(name, BLOWS[name], k, big, to, flick); shoves(now, big); if (now.b.cane) grip(true, false, true); }
+  // bare hands against the big ball: no jab, he puts his belly and shoulder into it
+  function shoves(q, big) { if (!q.f?.ball || hands() !== 'fist' || q.b.air || big || q.b.big) return; const go = K.begin('belly', { ...BLOWS.belly, big: false, power: 2 }, q.k, false, q.to, q.flick); if (go.f?.ball) now = go; }
   const ready = () => now && now.arc && now.part === 'cock' && !now.go;
   function draws() { const h = hands(), up = aloft(); now0 = link; air0 = airN; if (up) { const n = aerial(h); if (!n) return; link = airN; cock(n); return; } const s = string(h); link = since < MEL.window || now ? (link + 1) % s.length : 0; cock(s[link]); }
   let now0 = 0, air0 = 0; const undo = in1 => { over(in1); link = now0; airN = air0; };

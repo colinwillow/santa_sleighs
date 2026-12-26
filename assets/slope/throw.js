@@ -26,5 +26,5 @@ export async function throws(S, M, B, R, P, snd, things) {
     read(dt, w, yaw) { me.pos.copy(R.pos); me.y = R.pos.y; me.vel.set(0, 0, 0); me.grounded = R.on; me.yaw = A.yaw; S2.down = R.tum > 0; S2.calm = R.done; again -= dt; J.flick = null; if (w && !S2.down) { sight(w.x, w.y, yaw); if (w.swipe || again <= 0 && SB.left < 1) { J.flick = { x: 0, y: -1 }; again = .06; } } SB.read(dt); if (S2.down && SB.busy) SB.stop(); P.aim.on = SB.aims; P.aim.yaw = A.yaw; P.aim.phase = SB.phase; },
     // after it: the balls
     step(dt) { me.vel.set(0, 0, 0); SB.step(dt); for (const q of SB.live) if (!q.rides) { q.rides = true; q.r *= K.big; q.v.add(R.vel); q.p.addScaledVector(R.vel, dt * .5); } if (SB.row !== row) { if (SB.row > row) snd.go('swing', .38, 1.1 + .4 * SB.heat); row = SB.row; } if (S2.bite) { S2.bite = null; if (R.tum <= 0) { R.wob = Math.max(R.wob, .55); snd.voice('hurt', .5); } } },
-    clear() { SB.stop(); SB.live.length = SB.blots.length = SB.rolls.length = 0; } };
+    clear() { SB.stop(); SB.live.length = SB.blots.length = 0; SB.BB.clear(); } };
 }
