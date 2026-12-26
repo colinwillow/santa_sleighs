@@ -1,0 +1,8 @@
+// node gloria.mjs clips.glb gloria.glb node_modules : her outline (mesh "ink", fewer triangles, no paint), then small as karen.mjs does it
+import { createRequire } from 'module'; import { pathToFileURL } from 'url'; import { join } from 'path';
+const [, , a, b, nm] = process.argv, rq = createRequire(join(nm, 'x.js')), im = n => import(pathToFileURL(rq.resolve(n)).href), { NodeIO } = await im('@gltf-transform/core'), { ALL_EXTENSIONS } = await im('@gltf-transform/extensions'), F = await im('@gltf-transform/functions'), { MeshoptSimplifier: MS } = await im('meshoptimizer'); await MS.ready;
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS), d = await io.read(a), R = d.getRoot(), body = R.listMeshes().find(m => m.getName() === 'body'), node = R.listNodes().find(n => n.getMesh() === body), p = body.listPrimitives()[0], q = p.clone();
+for (const k of q.listSemantics()) if (/TEXCOORD/.test(k)) q.setAttribute(k, null); else q.setAttribute(k, q.getAttribute(k).clone()); q.setIndices(q.getIndices().clone());
+F.weldPrimitive(q); const n = p.getIndices().getCount() / 3; F.simplifyPrimitive(q, { simplifier: MS, ratio: Math.min(1, 3200 / n), error: .006 }); console.log('triangles', n, q.getIndices().getCount() / 3);
+const ink = d.createNode('ink').setMesh(d.createMesh('ink').addPrimitive(q)).setSkin(node.getSkin()); R.listNodes().find(x => x.getName() === 'gloria').addChild(node).addChild(ink);
+await d.transform(F.resample({ tolerance: 4e-4 }), F.dedup(), F.prune({ keepLeaves: true, keepAttributes: true }), F.quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 14, quantizeWeight: 8 })); await io.write(b, d); console.log(R.listAnimations().map(x => x.getName()).join(' '));
