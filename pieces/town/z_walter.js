@@ -3,7 +3,7 @@
 import { walter as house } from '../../assets/houses/walter/index.js';
 import { BOX, WALTER as W } from './plan.js';
 // he himself, while he stands in his door or behind the curtain
-const HIM = [W.x, W.z, 3.5, 15200, 6], SEEN = 13;
+const HIM = [W.x, W.z, 3.5, 15200, 6], SEEN = 11;
 export async function walter(S, H, r, cam) {
   const M = await house(S, H, { x: W.x, z: W.z, a: W.a, r, cam }); let want = 'asleep', now = '';
   const go = k => { if (k === now || M.in) return; now = k; M[k](); S.heavy.walter = [W.x, W.z + 3, 5.5, ...{ awake: [16600, 6], doze: [1300, 2], asleep: [0, 0] }[k]]; };

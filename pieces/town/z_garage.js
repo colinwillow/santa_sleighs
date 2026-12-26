@@ -5,8 +5,8 @@ import { peek, drop } from './peek.js';
 import { front } from './front.js';
 import { BOX, ROOMW as R, GATE, GX, GZ } from './plan.js';
 const TAN = [[-.5, .4], [-1.5, 1.8], [-4, 2.4], [-9, 2.8], [-18, 3.4]], eyes = l => l.flatMap(([z, k]) => [-3, -1.4, 0, 1.4, 3].flatMap(x => [.9, 2.7].map(y => [GX + x * k, y, GZ + z])));
-const RINGS = [{ eyes: eyes(TAN), near: GZ - 1.5, px: .009 }, { eyes: eyes([[-5, 3.4], [-8, 2.6], [-13, 3.2], [-20, 3.6]]), near: GZ - 8, px: .008 }], AWAY = 9;
-const view = new T.Matrix4(), hull = new T.Frustum(), hole = new T.Box3(new T.Vector3(GATE.x0, 0, GZ - .2), new T.Vector3(GATE.x1, GATE.y1, GZ + .1));
+const RINGS = [{ eyes: eyes(TAN), near: GZ - 1.5, px: .009 }, { eyes: eyes([[-5, 3.4], [-8, 2.6], [-13, 3.2], [-20, 3.6]]), near: GZ - 8, px: .008 }], AWAY = 9, SLANT = 3;
+const view = new T.Matrix4(), hull = new T.Frustum(), hole = new T.Box3(new T.Vector3(GATE.x0, 0, GZ - .2), new T.Vector3(GATE.x1, GATE.y1, GZ + .1)), near = hole.clone().expandByScalar(.35);
 export function garage(S, r, cam, H, G, rest, shade) {
   const { A, K, Q } = G, P = H.P, SL = S.scene.children.find(o => o.name === 'sleigh'), roots = [A.root, K.root, SL].filter(Boolean), F = front(S), size = new Map(), pics = []; S.scene.add(F); for (const o of roots) o.traverse(m => size.set(m, m.scale.clone()));
   const prep = () => { const back = []; for (const n in A.parts) { const p = A.parts[n]; back.push([p, p.visible]); p.visible = n !== 'shell'; } for (const [m, s] of size) if (m.scale.x < 1e-3 && s.x > 1e-3) { const was = m.scale.clone(); back.push([m, null, was]); m.scale.copy(s); } return () => { for (const [m, v, s] of back) s ? m.scale.copy(s) : m.visible = v; }; };
@@ -30,7 +30,8 @@ export function garage(S, r, cam, H, G, rest, shade) {
       cam.updateMatrixWorld(); away = deep && !hull.setFromProjectionMatrix(view.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)).intersectsBox(hole); S.shut = him && Q.gate < .02 || away;
       if (away !== gone) { gone = away; for (const o of street) { if (away) { o.userData.was = o.visible; o.visible = false; } else o.visible = o.userData.was; } if (!away) shade(); }
       if (deep) { if (!away) cull(); } else if (masked.size) bare(); if (!taken && Q.gate > .95) photo();
-      if (z.state >= 1) show(in1 || !pics.length ? 'full' : far > .3 && side < far * 7 ? Math.hypot(far, Math.max(0, side)) > AWAY + (mode === 1 ? -.6 : 0) ? 1 : 0 : 'none');
-      F.visible = !S.shut && !in1 && !(him && c.z > GZ - .3); A.parts.shell.visible &&= him || in1; // the camera swings round faster than the street can put things away: the picture is reckoned with wherever the camera could see it from where he stands
-      const f1 = GZ + 1 - P.pos.z + (S.trail || 0), p = pics[mode] || (pics.length && f1 > 0 && Math.abs(P.pos.x - GX) < f1 * 7 ? pics[1] : null); S.heavy.garage = [GX, GZ + 4, 5, mode === 'full' ? 117000 : p ? p.userData.tris + 5500 : 5500, mode === 'full' ? 110 : 10]; } };
+      if (z.state >= 1) show(in1 || !pics.length ? 'full' : far > .3 && side < far * 7 && hull.setFromProjectionMatrix(view.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)).intersectsBox(near) ? Math.hypot(far, Math.max(0, side) * SLANT) > AWAY + (mode === 1 ? -.6 : 0) ? 1 : 0 : 'none');
+      // close to the open gate the room is most of the picture: the yards are the simple ones a little sooner
+      S.plain = mode === 0 ? 4 : 10; F.visible = !S.shut && !in1 && !(him && c.z > GZ - .3); A.parts.shell.visible &&= him || in1; // the camera swings round faster than the street can put things away: the picture is reckoned with wherever the camera could see it from where he stands
+      const f1 = GZ + 1 - P.pos.z + (S.trail || 0), p = pics[mode] || (pics.length && f1 > 0 && Math.abs(P.pos.x - GX) < f1 * 7 ? pics[1] : null); S.heavy.garage = [GX, mode === 'full' ? GZ + 4 : GZ + 1, mode === 'full' ? 5 : 3, mode === 'full' ? 117000 : p ? p.userData.tris + 5500 : 5500, mode === 'full' ? 110 : 10]; } };
 }

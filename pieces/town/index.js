@@ -11,7 +11,7 @@ import { ends } from './ends.js';
 // what takes longer than a few milliseconds goes on in the next frame
 let since = 0; const rest = () => { const n = performance.now(); if (n - since < 4 || !window.READY) return null; return new Promise(k => requestAnimationFrame(() => { since = performance.now(); k(); })); };
 export function begin(S) {
-  carve(CUTS); S.keep = KEEP; S.gaps = GAPS; S.heavy = {}; S.yards = things(); S.trail = 5; S.holds = 3.4; S.spare = 29000;
+  carve(CUTS); S.keep = KEEP; S.gaps = GAPS; S.heavy = {}; S.yards = things(); S.trail = 5; S.holds = 3.4; S.plain = 10; S.spare = 29000;
   const TW = { out: false, step() { }, before(dt) { TW.car?.step(dt); }, async join(r, cam, H, q, G, PL) {
     const P = H.P, E = ends(S, ['west', 'east']); S.scene.add(E.root); const MK = marks(S); S.scene.add(MK); S.heavy.marks = [2, -2, 9, 2600, 3]; for (const l of E.L) S.heavy[l.id] = [ENDS[l.id], -9, 12, 4100, 4]; for (const z of [-31, 13]) S.heavy['fence' + z] = [2, z, 26, 900, 2];
     const WA = await walter(S, H, r, cam), Z = zones([garage(S, r, cam, H, G, rest, () => PL.shade()), WA, { id: 'street', box: BOX.street, step: dt => E.step(dt, P.pos), always() { MK.visible = E.root.visible = !S.shut; for (const l of E.L) l.g.visible = !S.thin; E.fences.visible = !S.thin; } }, { id: 'west', box: BOX.west, most: 1 }, { id: 'east', box: BOX.east, most: 1 }]);

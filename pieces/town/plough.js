@@ -1,5 +1,6 @@
 // The plough at his kerb: the real one (assets/cars/drive), to get in with the hand button. West of it the street is cleared, that is where it came from; east of it the snow still lies on the road, keeps every track and is pushed into heaps.
 //   const L = await plough(S, r, cam, H, q); L.step(dt) once a frame before H.step
+import * as T from 'three';
 import { drive } from '../../assets/cars/drive/index.js';
 import { cover } from '../../assets/cars/drive/snow.js';
 import { ENDS, ROAD } from './plan.js';
@@ -15,7 +16,8 @@ export async function plough(S, r, cam, H, q) {
   let list = S.solids, n = -1, t = 0, far = [], D = null; const all = () => { const p = D?.J.pos || P.pos; if (--t < 0) { t = 12; far = A.TN.boxes(p.x, p.z, 26); n = -1; } if (n !== S.solids.length) { n = S.solids.length; list = (far.length ? S.solids.concat(far) : S.solids).filter(s => !SH.free(s)); } return list; };
   const SH = shoves(S, A, () => { n = -1; });
   D = await drive(S, r, cam, H, q, { id: 'plough', start: PLOUGH.at, snow, road: null, all, knock: SH.knock, still(on) { stage.still = on; A.shade(); } }); stage.A = D.A; (S.hunts ||= []).push(stage); snow.mesh.userData.town = true; A.shade();
-  let struck = 0, last = 0; return { D, snow, SH, step(dt) { const J = D.J, v0 = last, there = !S.indoors && !S.shut && (!S.seen || S.seen(J.pos.x, J.pos.z, 4)); const on = D.riding(); S.ride = on; S.trail = on ? VIEW.trail : 5; S.spare = on ? VIEW.spare : 29000; A.extra.car = D.riding() || Math.hypot(P.pos.x - J.pos.x, P.pos.z - J.pos.z) < PLOUGH.far ? [D.A.tris, D.A.draws] : null; D.A.root.visible = there; snow.mesh.visible = !S.indoors && !S.shut; SH.step(dt, J, on); D.step(dt); struck -= dt;
+  const view = new T.Matrix4(), hull = new T.Frustum(), ball = new T.Sphere(new T.Vector3(), 7), sight = J => { ball.center.copy(J.pos); ball.center.y += 1; cam.updateMatrixWorld(); return hull.setFromProjectionMatrix(view.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)).intersectsSphere(ball); };
+  let struck = 0, last = 0; return { D, snow, SH, step(dt) { const J = D.J, v0 = last, there = !S.indoors && !S.shut && (!S.seen || S.seen(J.pos.x, J.pos.z, 4)); const on = D.riding(); S.ride = on; S.trail = on ? VIEW.trail : 5; S.spare = on ? VIEW.spare : 29000; A.extra.car = D.riding() || Math.hypot(P.pos.x - J.pos.x, P.pos.z - J.pos.z) < PLOUGH.far ? [D.A.tris, D.A.draws] : null; D.A.root.visible = there && (on || sight(J)); snow.mesh.visible = !S.indoors && !S.shut; SH.step(dt, J, on); D.step(dt); struck -= dt;
     // the bank at the end is frozen hard: it stops at once, dips on its nose, rolls back a little, and snow comes down over the blade
     if (J.met === 'edge' && struck <= 0 && Math.abs(v0) > END.from && on) { struck = 1; J.v = -v0 * END.back; J.vp += .5 * Math.sign(v0); D.thud(); D.thud(); window.FX?.shake?.(.5); } last = J.v; } };
 }
