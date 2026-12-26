@@ -21,10 +21,8 @@ Shut: rust, mustard, dirt, as now. What comes OUT is rich and saturated and glow
 ## Limits
 170,000 triangles / 200 draws in the picture, on the street, upright and sideways, open car included. Recorded sounds only. Shake only when the rocket lights, short.
 
-## What is built (Dec 26, round 1, first look; not polished)
-- Try it: `street.html?drive=tinker&big=1`. He sits in it, motor on; the round rocket button (or R) unfolds it, in the air the same button (or R) lands and folds. Not in the real town yet, no start page entry yet.
-- Parts, order and times: `assets/cars/big.js` (SEQ, THUDS, `pose(t)`, one mesh). Clock, camera, flight, horn gun: `assets/cars/drive/bigrun.js` (RUN, FLY, CAM, DISC). `drive/index.js` hands the car over while `G.on`.
-- Sheet: `images/feedback/push/big/car_1.jpg`.
+## The first big car (rounds 1 and 2) is gone
+It hung on the wagon and Colin did not like its look. Its files were removed on Dec 26 (last in git at 71451c4d: `assets/cars/big.js`, `assets/bigcar/`, `drive/bigrun.js`, `drive/bigfire.js`); flying and its camera live on in the coupe.
 
 ## TWO STEPS: FIRST IT IS STILL A CAR (Colin, Dec 26)
 **Colin**, with a picture of a red sports car full of home-made gear: "this car could look like a completely normal car and then when you get into it like the back thing kind of opened up, the rockets kind of stick out, front hood transforms a little bit." "Let's see where it goes", "I don't know if this is the best reference." (Correction: he made the picture himself in Midjourney; it is now in the repo as colin_1.) It shows a real make of car: neither that car nor its badge is rebuilt. Ours stays the rusty mustard station wagon.
@@ -39,13 +37,6 @@ What the picture does well, in words:
 1. HE GETS IN, about 1.5 s: hood lifts a hand's width and breathes, rear fenders turn out into two round engines, hatch splits into two upright flaps, the shelf slides out, pipes click into their clamps. It still drives as a car, faster, and hovers over snow.
 2. ROCKET BUTTON: the outrageous part as built (rocket out of the trunk, horn, wings, tub onto the roof). Only for the big moments.
 
-## What carries over to the new body (round 2, parked on the wagon until the body is picked)
-Try it: `street.html?drive=tinker&big=1`. The plain wagon and its paint are unchanged.
-- **The set `assets/bigcar/`** has its own painted sheet (`plates.webp`, 16 squares); the squares are named at the top of `assets/cars/big.js` (`REDP`, `CLOTH`, `GUTS` ...). `wrap()` lays a square round a turned thing, `crate()` on a chest, `face()` on a disc.
-- **Does not depend on the body:** rocket (nose up 25 degrees, to his right), horn, ironing-board wings, scissor arm, blowing wheels, engine and trumpets, bathtub and furniture, the clock (`SEQ`), fire (`drive/bigfire.js`: burning smoke, two borrowed street lamps).
-- **Depends on the body, to be fitted again:** both halves of the bonnet, bumper, roof rack, places of everything, Santa in the window (`LOLL` in `drive/cabs.js`).
-- **Cameras** (`CAM` in `drive/bigrun.js`): it looks for a free place at the front corner on his side and backs away; if there is no room behind it, it sees wider. In flight it stands higher and further back.
-- He lands inside the town only.
 **Boost (Colin, Dec 26, second picture: a car that vanishes behind a bundle of jets):** "This might be a little over the top, but maybe there's a mode where you hit boost and extra boosters fold out or something, I don't know." So: only WHILE boost is held a bundle of extra boosters folds out of the open back, one after the other, clack clack clack, in under a second; let go and they fold in again in the opposite order, the last one gets stuck and he hits the roof with his fist. Each is a different household thing: boiler, milk churn, chimney pipe. Works from step 1 on, on the road too. Pictures of our own car: images/feedback/push/big/9_step0_closed, 10_step1_open, 11_boost.
 
 ## THE CAR IS AN OLD CLASSIC UNDER A COVER (Colin, Dec 26, later; replaces the wagon as the car that transforms)
@@ -65,3 +56,16 @@ Try it: `street.html?drive=tinker&big=1`. The plain wagon and its paint are unch
 - **Machinery sits tight on the body.** No scissor arms, no household junk on the roof, no horn, no ironing boards, no bathtub. Big plain surfaces first, detail in few places.
 - **Boost:** four to six round boosters fold out of the trunk and sit close together, about as wide as the car (colin_2 middle, 17).
 - **Still true:** the old classic under the cover, the wagon as everyday car, closed = completely normal, opens when he gets in, the giant rocket only if Colin asks for it again.
+
+## The coupe (Dec 26): it drives
+`street.html?drive=coupe` (car: `assets/cars/coupe.js`, also `assets.html#cars/coupe`; driving: `assets/cars/drive/couperun.js`; getting in and sitting: `coupe` in `cabs.js`; speed and size: `CARS.coupe` in `index.js`). Sheets: `images/feedback/push/big/coupe_0.jpg` (first shape), `coupe_1.jpg` (street), `coupe_2.jpg` (Santa sits, higher, smoke, light).
+- He shuts the door, it opens by itself in 1.5 s, he may drive at once. He gets out: it shuts and is an old car.
+- Round rocket button HELD (keys Q, Shift): the four boosters come out in 0.9 s, then it shoves (`PUSH`: 7.2 to 16.9 m/s), sits down on its back wheels; let go = folded in. It also goes without the left thumb.
+- `pose(t, b)`: t = open, b = boost (engines in, tail slides under the car, lamps lift, four boosters out).
+- Fire: four painted flames on the car (`heart`), smoke = the cigar's balls, grey-beige.
+- The car itself: 19,600 triangles.
+- **Santa in it (coupe_2):** leans back, left elbow on the door, milk in that hand, right hand on the wheel, now and then a swig. Numbers: `coupe` in `cabs.js` (`LOW`, `aft`, `back`, `chin`), `HOLD` and `ELBOW` in `couperun.js`. His hips' own axes: z is up, y is back.
+- The car stands .12 m higher on the snow (`lift` in `CARS.coupe`); fire light and headlights on the snow: `LIGHT` in `drive/coupefire.js`; smoke: `SMOKE` in `couperun.js`.
+- **Flying is ready but NOTHING STARTS IT: Colin decides whether this car flies.** `drive/coupefly.js` (`FLY`, `CAM`). To try it with him at the wheel, in the console: `DRIVE.big.take()`, down again `DRIVE.big.land()`.
+- Measured upright at 390 x 844 from the game's camera: 117,000 to 123,000 triangles, 110 draws, whole picture.
+- Next, when asked: the car cover and the driveway.
