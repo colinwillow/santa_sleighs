@@ -25,7 +25,7 @@ const SOUNDS = { one: { pj_spot: ['kn_6'], pj_there: ['kn_7'], pj_mine: ['kn_8']
 const town = g => { g.traverse(o => { o.userData.town = true; }); return g; }, made = (B, S) => { const g = new T.Group(); g.add(...B.meshes(S.mats).filter(m => m.geometry.attributes.position?.count)); return town(g); };
 
 // ---- her window: a bay built on in front of the big one of the house across the road, lit, with curtains and a sill for her elbows. [x, z of the wall]
-const W = HERS.window, BAY = { floor: .30, w: 1.12, d: 1.02, y0: 1.02, y1: 2.86 };
+const W = HERS.window, BAY = { floor: .50, w: 1.12, d: 1.02, y0: 1.02, y1: 2.86 };
 function bay(S) {
   const B = new Build(), wall = { c: 0x56655c, t: 'wood', ink: .012 }, trim = { c: 0xcfc6a6, t: 'paint', ink: .012 }, warm = { c: 0xe8a63a, e: .85, ink: 0 }, { w, d, y0, y1 } = BAY, c = .30; B.push(W[0], 0, W[1]);
   // three sides: front from -a to a, a slanted one on either side
