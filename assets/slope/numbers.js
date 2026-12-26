@@ -25,8 +25,8 @@ export const RIDE = {
   air: { spin: 8.6, flip: 7.6, quick: 13, help: 5.5 },
   // coming down: straight within `clean`, crooked past `bad`, falls past `fall`. gain = speed for it, turn = for every whole turn more
   land: { clean: .42, bad: .85, fall: 1.75, gain: 2.6, turn: 3.6, long: .55, hard: 21 },
-  // hitting things. off = glancing blow (share of the width), keep = speed left (glancing, wobble, tumble), big = faster than this straight on = he tumbles, time = until he stands on the hood again, safe = nothing touches him that long afterwards
-  hit: { off: .62, keep: [.86, .68, .52], big: 13, time: 1.3, safe: .9, wobble: 1 },
+  // hitting things. off = glancing blow (share of the width), keep = speed left (glancing, wobble, tumble), big = faster than this straight on = he tumbles, time = until he stands on the hood again, safe = nothing touches him that long afterwards, gap = seconds between two rams of the gnomes
+  hit: { off: .62, keep: [.86, .68, .52], big: 13, time: 1.3, safe: .9, gap: .8, wobble: 1 },
   // his blow
   blow: { reach: 3.1, along: 3.4, time: .42, again: .3, gain: 1.6 },
   milk: { near: 1.35, gain: .22, tone: .055, top: 1.9 } };

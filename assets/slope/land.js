@@ -10,7 +10,7 @@ const M3 = `vec3(${MOON.x.toFixed(3)},${MOON.y.toFixed(3)},${MOON.z.toFixed(3)})
 // the street's paint, but lit by the moon instead of the lamp; many = drawn many times
 export function paints() {
   const M = materials(), moon = m => { m.fragmentShader = m.fragmentShader.replace(/vec3 L=vec3\(LAMP[\s\S]*?L=normalize\(L\);/, `vec3 L=${M3};`).replace(/sh=tru>[^;]*?:1\.,/, 'sh=1.,'); return m; };
-  const many = m => { const c = m.clone(); c.uniforms = U; c.vertexShader = m.vertexShader.replace('void main(){', 'void main(){ mat4 mm=modelMatrix*instanceMatrix; ').replace(/mat3\(modelMatrix\)/g, 'mat3(mm)').replace(/modelMatrix\*vec4\(position/g, 'mm*vec4(position'); return c; };
+  const many = m => { const c = m.clone(); c.uniforms = U; c.vertexShader = m.vertexShader.replace('void main(){', 'void main(){ mat4 mm=modelMatrix*instanceMatrix; ').replace(/mat3\(modelMatrix\)/g, 'mat3(mm)').replace(/modelMatrix\*vec4\(position/g, 'mm*vec4(position'); /* right before the lens it tears open, so that a tree never hides him */ c.fragmentShader = c.fragmentShader.replace('void main(){', 'void main(){ if(vD<4.1&&vD<2.6+2.2*texture(uNo,gl_FragCoord.xy/uPx.z/170.).g) discard; '); return c; };
   moon(M.solid); moon(M.cut); return { ...M, solidN: many(M.solid), hullN: many(M.hull) };
 }
 // n copies of one thing: its paint and its ink, each one draw. set(i, matrix) or hide(i)

@@ -15,7 +15,7 @@ export function rider() {
   const faster = g => { const h = Math.hypot(R.vel.x, R.vel.z) || 1, k = Math.max(.2, (h + g) / h); R.vel.x *= k; R.vel.z *= k; };
   R.faster = faster;
   // struck: from where (unit x, z), how hard 0..1; tumbles at 1
-  R.knock = (nx, nz, k, push = 3) => { if (R.safe > 0 || R.tum > 0) return false; R.vel.x += nx * push; R.vel.z += nz * push; R.wob = Math.max(R.wob, k); if (k >= 1.3) fall(); return true; };
+  R.knock = (nx, nz, k, push = 3) => { if (R.safe > 0 || R.tum > 0) return false; R.vel.x += nx * push; R.vel.z += nz * push; R.wob = Math.max(R.wob, k); if (k >= 1.3) fall(); else R.safe = K.hit.gap; return true; };
   function fall() { if (R.tum > 0) return; R.tum = 1e-3; R.e = R.ev = 0; R.brake = 0; R.spin = wrap(R.spin); R.flip = wrap(R.flip); R.sg = R.fg = 0; if (R.on) { R.on = false; R.air = 0; R.vel.y = Math.max(R.vel.y, 0) + 5.5; } say('fall', R.v); }
   function solid() { const p = R.pos, l = box.get(Math.floor(-p.z / 20)); if (!l) return; for (const o of l) { const dx = p.x - o.x, dz = p.z - o.z, r = o.r + .5, q = dx * dx + dz * dz; if (q > r * r || p.y > o.y1) continue; const m = Math.sqrt(q) || 1e-4; strike(dx / m, dz / m, o); p.x = o.x + dx / m * r; p.z = o.z + dz / m * r; } }
   function strike(nx, nz, o) { const V = R.vel, h = Math.hypot(V.x, V.z) || 1, into = -(V.x * nx + V.z * nz); if (into <= 0) return; const hard = into / h, big = hard > K.hit.off && h > K.hit.big, k = hard < K.hit.off * .75 ? K.hit.keep[0] : big ? K.hit.keep[2] : K.hit.keep[1];
