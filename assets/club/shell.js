@@ -1,7 +1,8 @@
 // Walls, floor, ceiling, windows, door. Each wall is a part of its own: the camera takes away the one it stands behind (see.js).
 import * as T from 'three';
+import { padded } from './front.js';
 import { HX, HZ, FY, H, CEIL, WALL, PL, DOOR, WINF, WINR, sheet } from './plan.js';
-const W = 0xffffff, WD = { c: 0x4d3a28, t: 'wood', ink: .012 }, FR = { c: 0x6d2620, t: 'paint', ink: .012 }, WT = { pl: 'wall', w: 4.4, h: 3.6 };
+const W = 0xffffff, WD = { c: 0x4d3a28, t: 'wood', ink: .012 }, FR = { c: 0x6d2620, t: 'paint', ink: .012 }, WT = { pl: 'wall', w: 4.4, h: 3.6, c: 0xffcda6 };
 // one window from the inside: frame, cross, sill, and the poor little town behind it
 function pane(B, [cx, cz], ry, w, y0, y1, uv = [0, 0, 1, 1], n = 1) {
   B.push(cx, 0, cz, ry); const a = -w / 2, b = w / 2, g = .10;
@@ -27,8 +28,7 @@ export function shell(P, o = {}) {
   // the door and its frame; it opens outwards
   for (const s of [-1, 1]) F.box(DOOR.x + s * (DOOR.w / 2 + .045) - .045, DOOR.x + s * (DOOR.w / 2 + .045) + .045, y, y + DOOR.h + .09, HZ - .05, HZ + WALL + .03, FR); F.box(DOOR.x - DOOR.w / 2, DOOR.x + DOOR.w / 2, y + DOOR.h, y + DOOR.h + .09, HZ - .05, HZ + WALL + .03, FR);
   const D = P.part('door', { at: [DOOR.x - DOOR.w / 2, y, HZ + .11], mat: 'wood', hp: 60 }), w = DOOR.w, h = DOOR.h, RD = { c: 0x8a2c24, t: 'planks', ink: .012 }, pw = [.24, w - .24, 1.18, 1.86];
-  D.box(.01, w - .01, .02, pw[2], -.03, .03, RD); D.box(.01, w - .01, pw[3], h - .01, -.03, .03, RD); D.box(.01, pw[0], pw[2], pw[3], -.03, .03, RD); D.box(pw[1], w - .01, pw[2], pw[3], -.03, .03, RD); D.box(pw[0], pw[1], pw[2], pw[3], -.006, .006, { c: 0xd08f3a, e: .7, ink: .01 });
-  for (let i = 1; i < 6; i++) for (const s of [-1, 1]) { D.seg([pw[0] + (pw[1] - pw[0]) * i / 6, pw[2], s * .009], [pw[0] + (pw[1] - pw[0]) * i / 6, pw[3], s * .009], .006, 0x5b3418, 0); D.seg([pw[0], pw[2] + (pw[3] - pw[2]) * i / 6, s * .009], [pw[1], pw[2] + (pw[3] - pw[2]) * i / 6, s * .009], .006, 0x5b3418, 0); }
+  D.box(.01, w - .01, .02, h - .01, -.03, .03, { c: 0x5a1a18, ink: .012 }); void pw; void RD; D.push(w / 2, 0, 0); padded(D, 0, 0, .031, 1); padded(D, 0, 0, -.031, -1); D.pop();
   D.box(.04, w - .04, .06, .34, .031, .036, { c: 0x8d8a76, t: 'metal', ink: .008 }); D.box(.04, w - .04, .06, .34, -.036, -.031, { c: 0x8d8a76, t: 'metal', ink: .008 }); for (const s of [-1, 1]) { D.pipe([[w - .1, .92, s * .035], [w - .1, .92, s * .08], [w - .1, 1.12, s * .08], [w - .1, 1.12, s * .035]], .014, { c: 0xb08a3a, t: 'metal' }, 6); }
   // brick, roof, sign and the man at the door: front.js. The lid keeps the light out
   P.part('lid', { mat: 'wood' }).box(-HX, HX, CEIL + .02, CEIL + .1, -HZ, HZ, { c: 0x2c2a24, ink: 0 });

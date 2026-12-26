@@ -10,10 +10,10 @@ export const box = (C = CLUB, to = ['street']) => ({ ...rect(C, -11, 11, -HZ - 3
 // where no snow lies, what the street may not fill by itself, the mouth in the bank at the kerb (road = z of the kerb)
 export const ground = (C = CLUB, road = null) => { const f = rect(C, -HX, HX, -HZ, HZ), w = rect(C, -4.4, 1.2, HZ, HZ + 3.4), m = turn(C, -2.6, HZ + 1), k = rect(C, -HX - .6, HX + .6, -HZ - .6, HZ + 2.2); return { cuts: [{ ...f, h: .03, hole: true, e: .01 }, { ...w, h: .03, e: .5 }], keep: [k.x0, k.x1, k.z0, k.z1], gap: road === null ? null : [m[0], road, 2.4] }; };
 export async function club(S, H, r, cam, C = CLUB, to) {
-  const far = await make('club/club_far'); let near = null, off = null, on = null, t = 0;
+  const far = await make('club/club_far', null, { street: 0 }); let near = null, off = null, on = null, t = 0;
   const stand = A => { if (on === A) return; if (off) { off(); off = null; } on?.root.removeFromParent(); on = A; if (A) { A.him = H; off = place(S, A, C.x, C.z, C.a); } S.heavy && (S.heavy.club = [C.x, C.z, 7, ...(A === near && A ? [41000, 24] : A ? [19000, 8] : [0, 0])]); };
   return { id: 'club', box: box(C, to), get A() { return near; }, get now() { return !on ? 'asleep' : on === far ? 'dozing' : 'awake'; }, get inside() { return !!near?.inside; },
-    async awake() { near ||= await make('club/club'); stand(near); }, doze() { stand(far); }, sleep() { stand(null); },
+    async awake() { near ||= await make('club/club', null, { street: 0 }); stand(near); }, doze() { stand(far); }, sleep() { stand(null); },
     // the sign and the eyes of the man at the door go on while it dozes; the rest thinks only when he is there
     step(dt) { if (on === near && near) among(S, [near], H, cam.position, dt); }, always(dt) { if (on) { t += dt; on.step(dt, t); } } };
 }

@@ -12,6 +12,8 @@ export const U = {
   uSelf: { value: 1 },
   // metres of clear air before the fog begins, for looking at a town from high above
   uAir: { value: 0 },
+  // how bright the sky is: back to 1 every frame (street.js); what wants it darker while he stands before it turns it down in its own step (assets/club/front.js)
+  uSky: { value: 1 },
   // 1 = a town while he walks: what is far off lies darker, so that one sign can call
   uDusk: { value: 0 },
   // squares: first and last one; which square has which part of the shadow sheet; how much of the sheet the near one leaves free
@@ -115,8 +117,8 @@ ${SG}  // slush: long torn tongues between the wheel tracks, thicker at the kerb
   float dk=st(.44,sl+(c3-.5)*.1)*(1.-st(.50,sl)); c=mix(c,vec3(.085,.115,.10),dk*st(.5,c3)); c=mix(c,vec3(.40,.515,.465),st(.50,sl)); c=mix(c,vec3(.50,.60,.53),st(.86,sl+(c3-.5)*.2)); c=mix(c,vec3(.80,.77,.65),st(.95,sl*(.55+.6*t3)+kb*.35+(b-.5)*.3));
   c*=mix(vec3(.50,.58,.60),vec3(1.),him(vP)); o=vec4(paper(fog(c,vD,0.)),1.); }`;
 const SV = `precision highp float; out vec3 vP; void main(){ vP=position; vec4 q=projectionMatrix*vec4(mat3(viewMatrix)*position,1.); gl_Position=vec4(q.xy,q.w*.99999,q.w); }`;
-const SF = COMMON + `in vec3 vP; out vec4 o; void main(){ vec3 d=normalize(vP); float az=atan(d.x,-d.z), el=asin(clamp(d.y,-1.,1.)); vec2 u=vec2((az+.86)/1.5707963,1.-el/.80); u=1.-abs(fract(u*.5)*2.-1.); u=vec2(.03,.045)+u*vec2(.94,.91); vec2 m=vec2(u.x*1024.,u.y*684.)/2048.;
-  vec3 t=textureLod(uPl,m,0.).rgb; float k=smoothstep(.27,.345,t.g+(texture(uNo,vec2(az,el)*.7).g-.5)*.03); vec3 c=mix(vec3(.158,.292,.258),vec3(.24,.40,.345),k*.85); c=mix(c,vec3(.18,.315,.272),smoothstep(.16,.0,el)*.6); o=vec4(paper(c),1.); }`;
+const SF = COMMON + `uniform float uSky; in vec3 vP; out vec4 o; void main(){ vec3 d=normalize(vP); float az=atan(d.x,-d.z), el=asin(clamp(d.y,-1.,1.)); vec2 u=vec2((az+.86)/1.5707963,1.-el/.80); u=1.-abs(fract(u*.5)*2.-1.); u=vec2(.03,.045)+u*vec2(.94,.91); vec2 m=vec2(u.x*1024.,u.y*684.)/2048.;
+  vec3 t=textureLod(uPl,m,0.).rgb; float k=smoothstep(.27,.345,t.g+(texture(uNo,vec2(az,el)*.7).g-.5)*.03); vec3 c=mix(vec3(.158,.292,.258),vec3(.24,.40,.345),k*.85); c=mix(c,vec3(.18,.315,.272),smoothstep(.16,.0,el)*.6)*uSky; o=vec4(paper(c),1.); }`;
 export function materials() {
   const mk = (v, f, x = {}) => new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: U, vertexShader: v.replace('precision highp float;', ''), fragmentShader: f, ...x });
   return { solid: mk(VS, FS(false), { side: T.DoubleSide }), cut: mk(VS, FS(true), { side: T.DoubleSide }), hull: mk(HV, HF, { side: T.BackSide }), line: mk(LV, LF, { side: T.DoubleSide }), road: mk(RV, RF), sky: mk(SV, SF, { side: T.BackSide, depthWrite: false }) };

@@ -18,6 +18,8 @@ export function cut(B, at, sides) {
 // takes a tagged thing out of the big meshes: a group of its own with its middle at `at`, nothing of it is left behind. Nothing is copied before somebody asks
 const SETS = { solid: [['position', 9], ['normal', 12], ['color', 12], ['uv', 6], ['aK', 12]], hull: [['position', 9], ['normal', 12]], L: [['aA', 4], ['aB', 4], ['aC', 4], ['aS', 2]] }; SETS.free = SETS.cut = SETS.solid;
 const sent = (a, from, n) => { a.addUpdateRange(from, n); a.needsUpdate = true; };
+// false once cars/drive/air.js has cut the big meshes up for the sleigh or a car: then the thing cannot be taken out any more and stays where it is
+export const whole = tag => tag.runs.every(r => r.D.made[r.key]?.geometry.attributes[SETS[r.key][0][0]]?.count && r.D.made[r.key].geometry.attributes[SETS[r.key].at(-1)[0]]);
 export function loose(tag, at) {
   const G = new T.Group(); for (const key of ['solid', 'free', 'cut', 'hull', 'L']) { const R = tag.runs.filter(r => r.key === key), n = R.reduce((s, r) => s + r.n, 0); if (!n) continue; const src = R[0].D.made[key], g = key === 'L' ? new T.InstancedBufferGeometry() : new T.BufferGeometry(); if (key === 'L') { g.setAttribute('position', src.geometry.attributes.position); g.setIndex(src.geometry.index); g.instanceCount = n; }
     for (const [name, k] of SETS[key]) { const a0 = src.geometry.attributes[name], arr = new a0.array.constructor(n * k), A = key === 'L' ? T.InstancedBufferAttribute : T.BufferAttribute; let o = 0; for (const r of R) { const a = r.D.made[key].geometry.attributes[name], f = r.from * k, l = r.n * k; arr.set(a.array.subarray(f, f + l), o); o += l; if (/^(position|aA|aB)$/.test(name)) { a.array.fill(0, f, f + l); sent(a, f, l); } }
@@ -26,7 +28,7 @@ export function loose(tag, at) {
   G.position.copy(at); return G;
 }
 // moves one stroke of a cable (i = which of its pieces) where it lies in the big mesh; w = 0 hides it
-export function stroke(c, i, a, b, w) { for (const r of c.runs) { if (i >= r.n) { i -= r.n; continue; } const g = r.D.made.L.geometry.attributes, k = (r.from + i) * 4; g.aA.array.set([a.x, a.y, a.z, w], k); g.aB.array.set([b.x, b.y, b.z, w], k); sent(g.aA, k, 4); sent(g.aB, k, 4); return; } }
+export function stroke(c, i, a, b, w) { for (const r of c.runs) { if (i >= r.n) { i -= r.n; continue; } const g = r.D.made.L.geometry.attributes, k = (r.from + i) * 4; if (!g.aA) return; g.aA.array.set([a.x, a.y, a.z, w], k); g.aB.array.set([b.x, b.y, b.z, w], k); sent(g.aA, k, 4); sent(g.aB, k, 4); return; } }
 const M4 = new T.Matrix4(), q = new T.Vector4(), at = new T.Vector3();
 // is some of box b in the view of matrix M? (no: all eight corners beyond one edge)
 function seen(b, M) { let l = 0, r = 0, d = 0, u = 0, n = 0; for (let i = 0; i < 8; i++) { const { x, y, w } = q.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z, 1).applyMatrix4(M); if (x < -w) l++; if (x > w) r++; if (y < -w) d++; if (y > w) u++; if (w < .05) n++; } return l < 8 && r < 8 && d < 8 && u < 8 && n < 8; }
