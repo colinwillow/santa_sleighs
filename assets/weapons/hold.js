@@ -84,6 +84,8 @@ HOLD.cannon = { fist: 1, s: 1.1, at: [-.52, 1.22, .6], rot: [0, 0, 0], twist: 0,
 HOLD.stitch = { ...HOLD.cannon, s: 1.06, jolt: .35, throw: { up: .2, fore: .12, stay: .015, back: 13 }, elf: { s: .56, at: [-.36, 1.15, .38] } };
 // the boxing gloves: like hand guns that are never raised: they sit on his fists and go wherever those go
 JOINT.gloves = { a: [0, .225, 0], b: [0, .425, 0], face: [0, 0, 1] }; HOLD.gloves = { /* what his arm is stuck in: the middle of the cuff there where his wrist is, for the right one, and which way the arm runs on is +z */ sleeve: [-.025, .225, -.1], fist: 1, both: 1, s: 1.12, at: [-.66, .84, .14], rot: [0, 0, 0], twist: 0, elbowR: [-.5, 0, -1], jolt: .5, throw: { up: 0, fore: 0, stay: 0, back: 9 }, elf: { s: .6, at: [-.46, .9, .1] } };
+// a snowball lies in each palm
+JOINT.snowball = { a: [0, .06, -.045], b: [0, .14, -.045], face: [0, 0, 1] }; HOLD.snowball = { fist: 1, s: .9, at: [-.66, .84, .14], rot: [0, 0, 0], twist: 0, elbowR: [-.5, 0, -1], jolt: 0, throw: { up: 0, fore: 0, stay: 0, back: 9 }, elf: { s: .6, at: [-.46, .9, .1] } };
 HOLD.hook_green = HOLD.hook;
 for (const n of ['tape', 'grapple']) HOLD[n].low = { ...LOW, first: 'grip', hang1: 1, at: [-.64, .74, .12], rot: [n === 'tape' ? .95 : .8, .05, 0], right: HOLD[n].right };
 // a wall closer than the weapon is long: he holds it up before his chest (G.near 0..1, arm.js says how much)

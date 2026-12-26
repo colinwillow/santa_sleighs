@@ -5,7 +5,8 @@
 import * as T from 'three';
 import { person, wrap } from './person.js';
 import { box, BIG, HELD, LOW } from './elf.js';
-import { cover, round } from './hide.js';
+import { cover } from './hide.js';
+import { feet } from './feet.js';
 import { hat } from '../santa/hat.js';
 import { make } from '../../../assets/kit.js';
 import { say, hum } from '../../../assets/sound.js';
@@ -24,16 +25,9 @@ export async function helper(S, H, cam, o = {}) {
   let ink = null; B.model.traverse(k => { if (k.name === 'ink') ink = k; }); const less = (g, i) => { const n = g.clone(); n.setIndex(new T.BufferAttribute(new Uint16Array(i), 1)); return [g, n]; }, full = less(B.skin.geometry, few), thin = less(ink.geometry, line);
 
   let state = 'off', t = 0, left = rnd(...K.blind) * .6, has = true, big = 1, done = false, spot = null, door = null, way = null, look = 0, quiet = 9, foe = null, hits = new Set(), rung = false, post = null, idle = 0; const ran = V(), trail = [], used = new Set(), rang = new Set();
-  const go = s => { state = s; t = 0; done = false; detour = []; stuck = 0; }, ring = (k = .5) => say(B.root, 'elf_bell', k, 1.5); b.onland = k => say(b.o, 'elf_thud', Math.min(.8, .2 + k * .15), 1.15);
+  const go = s => { state = s; t = 0; done = false; F0.fresh(); }, ring = (k = .5) => say(B.root, 'elf_bell', k, 1.5); b.onland = k => say(b.o, 'elf_thud', Math.min(.8, .2 + k * .15), 1.15);
   const inview = (x, y, z) => { v.set(x, y, z).project(cam); return v.z < 1 && Math.abs(v.x) < 1.15 && Math.abs(v.y) < 1.2; };
-  // what he stands on: the ground, or a step not higher than he can climb; and what he cannot walk through (up to low things he goes close, or the second step of a stair would stop him before the first)
-  const local = (s, x, z) => { const c = Math.cos(s.yaw || 0), n = Math.sin(s.yaw || 0), a = x - s.x, d = z - s.z; return [c * a - n * d, n * a + c * d]; }, inside = (s, x, z, r) => { if (s.r) return Math.hypot(x - s.x, z - s.z) < s.r + r; const [a, d] = local(s, x, z); return Math.abs(a) < s.hx + r && Math.abs(d) < s.hz + r; };
-  const floor = (x, z, y) => { let g = S.ground(x, z); for (const s of S.solids) if (s.y1 > g && s.y1 < y + .45 && inside(s, x, z, .02)) g = s.y1; return g; };
-  const walls = () => { let W = .2; for (let i = 0; i < 2; i++) for (const s of S.solids) { if (s.n === 'elf' || s.n === 'present' || s === P.solid || s.y1 < p.pos.y + .45 || s.y0 > p.pos.y + 1 || !inside(s, p.pos.x, p.pos.z, W = s.y1 < p.pos.y + 1 ? .04 : .2)) continue; if (s.r) { const x = p.pos.x - s.x, z = p.pos.z - s.z, d = Math.hypot(x, z) || .01; p.pos.x = s.x + x / d * (s.r + W); p.pos.z = s.z + z / d * (s.r + W); continue; } const [a, d] = local(s, p.pos.x, p.pos.z), ea = s.hx + W - Math.abs(a), ed = s.hz + W - Math.abs(d), c = Math.cos(s.yaw || 0), n = Math.sin(s.yaw || 0), da = ea < ed ? Math.sign(a) * ea : 0, dd = ea < ed ? 0 : Math.sign(d) * ed; p.pos.x += c * da + n * dd; p.pos.z += -n * da + c * dd; } };
-  // his feet carry him: no faster than the clip shows, and where he looks. Gives back how far it still is
-  // no headway for a moment (a car in between): round it, corner after corner
-  let stuck = 0, detour = []; const was = V(); const move = (x, z, dt, n, speed) => { const go = Math.hypot(p.pos.x - was.x, p.pos.z - was.z); stuck = go < speed * dt * .35 && p.w[n] > .9 ? stuck + dt : Math.max(0, stuck - dt * 2); was.copy(p.pos); if (stuck > .25 && !detour.length) { detour = (round(S, p.pos.x, p.pos.z, x, z, true) || []).slice(0, -1); detour.t = 0; stuck = 0; } if (detour.length) { detour.t += dt; const [a, c] = detour[0], far = Math.hypot(x - p.pos.x, z - p.pos.z); if (stuck > .5 || detour.t > 4) { detour = []; stuck = 0; } else { if (Math.hypot(a - p.pos.x, c - p.pos.z) < .3) detour.shift(); step1(a, c, dt, n, Math.max(speed, 1.6)); return far; } } return step1(x, z, dt, n, speed); };
-  const step1 = (x, z, dt, n, speed) => { const ex = x - p.pos.x, ez = z - p.pos.z, d = Math.hypot(ex, ez); if (d < .05) return d; const to = Math.atan2(ex, ez); rate[n] = speed / PACE[n]; p.go(n); p.face(to, dt, 8); const s = Math.min(d, speed * p.w[n] * Math.max(0, Math.cos(wrap(to - p.yaw))) * dt); p.pos.x += Math.sin(p.yaw) * s; p.pos.z += Math.cos(p.yaw) * s; return d; };
+  const F0 = feet(S, p, { P, rate, PACE }), { floor, walls, move, inside } = F0;
   const inhands = k => { L.getWorldPosition(u); R.getWorldPosition(v); u.add(v).multiplyScalar(.5); f.set(Math.sin(p.yaw), 0, Math.cos(p.yaw)); at.fromArray(LOW).lerp(v.fromArray(HELD), k); b.hold(u.x + f.x * at.z, u.y + at.y, u.z + f.z * at.z, p.yaw, (Math.sin(p.t * 5.2) * .012 - .05) * k); };
   const drop = () => { if (!has) return; has = false; b.fly(p.yaw, .9, .5, 0); }, afraid = (r, from = P.pos) => { let best = null, bd = r; for (const e of S.foes || []) { if (!e.alive || e.thing || e.asleep || e.pos.y < -50) continue; const d = Math.min(Math.hypot(e.pos.x - from.x, e.pos.z - from.z), Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z)); if (d < bd) { bd = d; best = e; } } return best; };
   const G = () => innerWidth > innerHeight ? K.wide : K.tall;
@@ -86,7 +80,7 @@ export async function helper(S, H, cam, o = {}) {
     if (!done) { const d = Math.hypot(x - p.pos.x, z - p.pos.z); if (d > .15 && t < 9) { move(x, z, dt, d > 1.2 ? 'dash' : 'walk', d > 1.2 ? 3.4 : .85); return; } done = true; } p.pos.x += (x - p.pos.x) * (1 - Math.exp(-22 * dt)); p.pos.z += (z - p.pos.z) * (1 - Math.exp(-22 * dt)); p.face(Math.atan2(-dx, -dz), dt, 8); p.go(T0.quiet < 1.6 ? 'feel' : 'gaze'); };
   // off the sleigh: up on its edge, arms in the air, down, and off to the sack
   Z.hop = dt => { const [x, y, z, tx, tz] = o.from, [w, f] = K.hop, k = Math.max(0, Math.min(1, (t - w) / f)); p.go('flee'); p.yaw = Math.atan2(tx - x, tz - z); p.pos.set(x + (tx - x) * k, (y + (S.ground(tx, tz) - y) * k) + .45 * 4 * k * (1 - k), z + (tz - z) * k); if (k >= 1) { say(B.root, 'elf_thud', .5, 1.4); ring(.8); go('empty'); } };
-  const E = { p, box: b, get state() { return state; }, get now() { return p.now; }, get has() { return has; }, get way() { return way; }, get detour() { return detour; }, soon() { left = 0; }, step(dt) {
+  const E = { p, box: b, get state() { return state; }, get now() { return p.now; }, get has() { return has; }, get way() { return way; }, get detour() { return F0.detour; }, soon() { left = 0; }, step(dt) {
     if (state === 'off') { B.root.visible = b.o.visible = false; if (o.wait?.()) return; const a = P.yaw; p.pos.set(P.pos.x - Math.sin(a) * G().back + Math.cos(a) * G().side, P.pos.y, P.pos.z - Math.cos(a) * G().back - Math.sin(a) * G().side); p.yaw = a; if (high()) { const e = tower(); if (e) p.pos.set(e.foot.x + e.out.x, 0, e.foot.z + e.out.z); p.pos.y = S.ground(p.pos.x, p.pos.z); has = false; b.o.scale.setScalar(.01); p.go('gaze'); go('below'); } else if (o.from) { has = false; b.o.scale.setScalar(.01); b.o.position.y = -50; go('hop'); } else { p.go('hold'); go('with'); } }
     if (dt <= 0) return; t += dt; quiet = afraid(K.far) ? 0 : quiet + dt;
     const l = trail.at(-1); if (low() && P.grounded && (!l || Math.hypot(l.x - P.pos.x, l.z - P.pos.z) > K.step)) { trail.push({ x: P.pos.x, z: P.pos.z }); if (trail.length > 40) trail.shift(); }

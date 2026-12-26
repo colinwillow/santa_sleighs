@@ -10,6 +10,8 @@ Not the old copy in this repo's src/, and not from memory. Port the rules and th
 Left stick: walk. Tap = jump, flick = dodge, as now.
 Right stick:
 - left / right: turns the camera. Up / down NEVER tilts it. The camera finds its own height (that is what frees up and down).
+- **THE RULE FOR EVERY WEAPON** (Colin, Dec 26): **UP held = shoot or throw. SWIPE = hit, always**: with what is in the other hand, with the gun itself, else with the fists; never a shot, never nothing. **DOWN held = the weapon's SECOND thing.** Fists and melee weapons keep their charged launches there; a gun may have an extra there (the snowballs: the big one he rolls); whatever has no extra keeps the launches. In the air down held stays the sack.
+- **A control never changes its meaning with the distance to an enemy** (Colin, Dec 26: he turned down "swipe hits close up, throws from far" for the snowballs; he wants to see or feel what state he is in). For all weapons.
 - UP with a gun in hand: shoots for as long as it is held. He faces away from the camera, a reticle shows in the middle of the screen,
   and the shot goes where the reticle is. Height is found automatically (Cyanide's vertical assist).
 - UP, a quick SWIPE with a gun in hand (Colin, Dec 25: "he should just use the weapon to swing and hit shit"): he hits with the gun. Swipe swipe swipe = wide swing, backhand the other way, both hands overhead and down (that one throws them). Same direction and aim assist as with the fists, in the air a string of its own, the slam too. Never a shot during a swipe; the shot starts when the thumb has been up for .17 s, as before. Held right after a swipe = straight on into shooting; swiping while he fires = he breaks off and hits. The start pose comes when the thumb lifts (with fists and cane already when it goes up), because until then it could still be a shot. Heavy guns (gatling, blower, bauble, wreath, crossbow, toaster) are a little slower than the cane and throw farther.
@@ -96,3 +98,17 @@ Steering, gas, brake and reverse are Cyanide's (12z_drive.js). Different: top sp
 - **Effects:** outline of star and splinters as thin as Santa's own (tools/strike/sheet.py). See-through: not tried yet.
 - **Whoever is hit goes flying** (Colin, Dec 25; `FEEL` in assets/monsters/hitfeel.js): small ones farthest (every second ordinary blow, every heavy one), medium ones on heavy blows, big ones are only shoved back, by heavy blows and every fourth ordinary one. Then they get up and come back. In the air he stays up while he goes on swiping (fight.js, SANTA).
 - **Santa talks** (pieces/corner/santa/voice.js, Colin's ElevenLabs voices): grunts when he strikes, jumps, is hit; now and then a line after a kill, a throw, a drink, a hard landing, or when he stands about. takes picked by Colin on voices.html, new lines in santa_washed_up_02; `?voice=0` = off. Talking to people: next.
+
+## ONE RIG FOR ARMS AND LEGS (Colin, Dec 26)
+Whenever code puts a hand or a foot somewhere (sack, weapons, milk, cookie, chair, vacuum, throwing, grabbing, board, doors), it goes through ONE shared solver with poles, as one rigs it in Blender or Cinema 4D: "the knees always point forward and the elbows always point kind of to the side and backwards". No file solves its own arm any more.
+- Elbow pole: out to his side and back, moving with the chest. Knee pole: forward, moving with the foot and hip.
+- Limits that nothing can break: the elbow is a hinge (0 to about 145 degrees, one way only), the knee too; upper arm inside what a shoulder can do; the forearm shares the twist with the hand; wrists straight; "Shoulder" is never turned.
+- Out of reach = the body leans or the hand stays short. Never an arm that overstretches or flips.
+- Going from one pose to another, the elbow travels round, it never jumps through the arm.
+
+
+## ONE LINE WIDTH FOR EFFECTS (Colin, Dec 26, the second time he says it)
+Puffs, stars, splashes, splinters, crumbs: their ink line is as thin as Santa's own, in screen pixels. It does not grow with the size of the puff or when it is near the camera. His picture of what is wrong: images/feedback/push/corner/snow_puffs_thick.jpg. Whoever builds an effect holds it next to Santa's outline first.
+
+## THINGS THAT FOLLOW HIM STEER, THEY ARE NOT GLUED (Colin, Dec 26: "steering behaviors by Craig Reynolds")
+Whatever flies or trots after somebody gets a speed of its own, a top speed and a limited force: seek, arrive (slows down near the goal), wander, and with several of them separation, alignment, cohesion. It may lose him and catch up again. First the hat in the snowball storm; later, only when ordered: Roger, small toys in a pack, birds, papers in the wind, presents drifting to the sack.

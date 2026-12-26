@@ -9,6 +9,7 @@ Santa never has to go back for anything. What lies near him flies into his sack 
 ## The elf
 1. **On a leash:** stays within about 10 m, never in the way, never needs orders. Afraid of big monsters, hides, comes back.
 2. **The vacuum:** limp cloth bag on his back; motor on: it blows up like a balloon, bigger than he is, parts poke at it from inside. Too full: his feet leave the ground and Santa pulls him down by the boot.
+   **The machine on its own** (Colin, Dec 26): not on his back but on two wheels, dragged by the hose like the sack (5_cart.jpg), or floating like a small hot-air balloon (6_floating.jpg). If he is grabbed or knocked over he simply lets go. Santa could use it too. Every piece makes a fat bulge in the hose. The cart is built first, as a switch next to the backpack; Colin chooses.
 3. **Grab and throw:** tap when beside him. The vacuum drops off by itself, like the sack; afterwards he gets it and puts it on again. Aimed like a grenade, same arc. At an enemy: he clings to its head and blinds it. At a ledge or window: he climbs in.
 4. **Being him:** thrown into somewhere, the player is the elf until he comes out: crawl spaces, ducts, narrow chimneys, attics. Opens the door for Santa, lets down a ladder, throws a switch. Small, weak, quick, sees things from below.
 
@@ -42,5 +43,28 @@ Proposals by the producer, open to Colin:
 ## What exists
 pieces/corner/people/helper.js: an elf who trots behind Santa on the delivery round (?deliver=1&elf=1), carries a present, hides from monsters. The elf as the playable figure: ?santa=elf.
 
+STEP 1 stands (Dec 26, shipped unverified): pieces/corner/people/roger.js. He trots along in the opening walk (from the end of the first fight until Santa climbs into the sleigh), the plain street, the parking lot and town=2. The switch: `ROGER.on`; `?roger=0` for one visit without him.
+- What toys leave behind: chips (assets/monsters/debris.js, they now lie 40 s) and cogs, wheels, springs, doll hands and heads (toyparts.js). He fetches the nearest, wheels and heads get stuck in the nozzle and are kicked through. Full: he floats, Santa pulls him down by the boot, he empties it into the sack.
+- What lies within 2.5 m of Santa flies into the sack by itself. The only count: `S.parts.n`. What parts are for is open.
+- The vacuum is its own thing (vac.js): `ROGER.vac.drop()` (window.ROGER) lets it fall, he picks it up again. Poses: vac.py writes elf_vac.json. Footwork shared with the delivery elf: feet.js.
+- The vacuum's look (vac.js, second pass, sheet corner/elf_vacuum2.jpg): dirty cloth with folds, seams and patches from its own canvas, at most three real things pushing out of it, chrome drum with straps, hose in one big curve. Elf and vacuum together 8,800 triangles near.
+- Parts lie there also while he is still away (the opening's first fight) and wait for him.
+- THE LONG LEASH (Colin, Dec 26: "he's on too tight of a leash ... more autonomous ... not immediately, like a person doing something, subtle delays"): all numbers in two tables at the top of roger.js, `LEASH` (how far, how soon he notices, how round his way is) and `WORK` (looking, pauses between pieces, wiping, daring). He has his own spot 3.4 to 6 m from Santa; big monster near: behind a car, now and then a dash for one piece.
+- His way round cars: ways.js on the monsters' map (assets/monsters/path.js). 30 spots in the lot with something in between: 30 reached, the old way of going 12.
+- The cloth bag can be taken off: `ROGER.vac.bag = false`; `ROGER.vac.outlet` = where the air comes out ({ at, up, r }).
+- Far things in the parking lot are drawn simply (pieces/corner/thin.js: weapons on the ground beyond CARRY.far, cars beyond PLAIN in place/index.js). Never thin a mesh with layers 0, that takes it out of its pack (assets/pack.js).
+- Idle: vacuums the snow and freezes, gets stuck on Santa's trouser leg, sneezes dust. Walter's garden figure is not built.
+
 ## Order, each its own small step, only on Colin's word
 1. He follows everywhere and vacuums. 2. Grab and throw. 3. Being him, with one small place made for it: Walter's attic. 4. The snow gun.
+
+## Grabbing and throwing him (built Dec 26, `pieces/corner/people/throw.js`; tables GRAB, FLY, CLING)
+- Hand button within 2.5 m: Santa has him by the collar, the vacuum drops where he was. A swipe hits with him (arcade blows of the cane, `window.ROGER.held` in `santa/fight.js`), the button again puts him down.
+- The throw button takes him like a grenade: `MILK.load({ icon, hand, go })` in `assets/weapons/milk.js` is open to anything else that should be thrown from that button; `load(null)` takes it off.
+- Big ones (from 1.6 m, with a head): he hangs on the face, they stagger blind (`foe.blind`) and bump into others. Small ones he bowls over. A nutcracker throws him back after 1.25 s: the hand button catches him while he is within 4.5 m.
+- On the ground: rolls, sits dizzy (longer the more he was used as a club), gets up, angry, back to the vacuum. On a roof or behind a fence: after 3 s he comes walking round a corner.
+- **Walter's attic** (`people/attic.js`, table ATTIC, plain street): the window in the gable over the front door stands open. A throw towards it (within 0.3 rad) is led to the gutter: he hangs and kicks, pulls himself up, sticks in the window with his belly, rummages, a crate with three bottles of the good milk flies out (later visits: one bottle), he jumps back and can be caught. For "being him": set `S.spots.attic.inside = (spot, done) => ...`, it is called instead of the rummaging.
+
+## The vacuum on a cart (`?vac=cart`, built Dec 26 so that Colin can compare; `people/cart.js`, table CART)
+- Two big wheels, a caster, planks, the motor with the balloon on top, a red pump with two gauges. Roger holds only the nozzle on a 1.75 m hose: slack it lies in the snow, tight the cart comes with a jerk. Own weight and speed: rolls on, leans, hops over curbs, catches on corners (free after 1.1 s with a hop), runs downhill by itself. He lets go of the nozzle when grabbed or knocked over, and picks it up again there. A full bag does not lift him: he runs to Santa and empties it.
+- In both versions each swallowed part makes a fat bulge that runs up the hose, crumbs a small one (table LUMP in `vac.js`).

@@ -4,7 +4,7 @@ const q = new URLSearchParams(location.search), has = (...k) => k.some(x => q.ha
 export const FREE = { on: true };
 if (q.has('free')) FREE.on = q.get('free') !== '0';
 // a street to walk about in, with nothing of its own that hands him weapons or takes them away (a place, a drive, a flight, a fight of its own)
-const walks = !has('shot', 'title', 'opening', 'who', 'place', 'town', 'lot', 'layout', 'garage', 'inside', 'fly', 'drive', 'toyshop', 'deliver') && q.get('spot') !== 'sleigh';
+const walks = !has('shot', 'title', 'opening', 'who', 'place', 'town', 'lot', 'layout', 'garage', 'inside', 'fly', 'drive', 'toyshop', 'deliver', 'touch') && q.get('spot') !== 'sleigh';
 // plain: nobody there to fight and no story either: he gets his bag on his back and some gnomes further along
 const plain = walks && !has('arm', 'hunt', 'horde', 'night', 'try', 'chimney', 'kitchen', 'clockin', 'machines', 'float', 'gingerbread');
 export const wants = { get arm() { return FREE.on && walks && !has('arm', 'horde', 'night'); }, get bag() { return FREE.on && plain && !has('sack'); }, get foes() { return FREE.on && plain; } };

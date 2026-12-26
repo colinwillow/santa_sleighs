@@ -16,6 +16,8 @@
 | two of them | a string of its own with both, wider and faster | double spin |
 | gun + cane / bell, either way round | the cane / bell strikes | the gun shoots |
 | two guns | blow with a gun | both shoot |
+| a snowball in each | fists | right, left, right ... |
+| snowball + cane / bell | the cane / bell strikes | the ball hand throws, half as fast |
 
 ## Throwing with full hands
 The left hand throws. What it holds is tucked away in one quick move when the button is pulled, and is back out right after the throw. The right hand keeps its thing.
@@ -30,3 +32,15 @@ The game he remembers: one arm shoots where he looks, the other where he runs. H
 
 ## Ideas, not ordered: the magic bag
 The ring IS his bag. He could have it on him always and reach into it for a weapon; hit with it; bag people up; rescue children in it; drop it and fetch it; collect presents and hand them out; endless inside, floats, maybe teleports. Empty hands with acrobatics of their own (handsprings, flip kicks), as in his other game.
+
+## What the second hand is FOR (Colin, Dec 26, after playing with cane and bell)
+"Currently the attacks are basically just mirror images ... doing the same thing opposite of itself at the exact same time ... what if it was like a 1-2, slightly offset, so there was a purpose to having two ... I don't love it unless there's a literal reason to, and it looks kind of extra. Not everything should work as two-handed: a giant hammer that takes two hands, some weapons so powerful you can't have a projectile in the other hand ... maybe there's a point to having something in the other hand like it's a TOOL rather than a weapon."
+1. **Nobody runs about with two things by default.** One weapon in the right hand, the left one free (it throws, grabs, opens). A second thing is a choice with a reason.
+2. **One melee weapon + one gun** stays the main pair: swipe hits, up shoots.
+3. **Two melee weapons never do the same thing at the same time.** One-two, offset, each hand its own job:
+   - cane + bell: the cane HOOKS and pulls him in, the bell comes down on him while he is still off balance.
+   - two canes: quick, one-two-one-two, low and high in turn; the last one hooks both legs away.
+   - two bells: slow, one-two, the last one claps his head between them: dizzy.
+   Only a final blow may use both at once.
+4. **Big ones take both hands** (a giant hammer, the gatling): stronger than any pair, the left button is gray.
+5. **A tool in the left hand**, ideas, not ordered: vacuum nozzle (pulls small ones and pieces close, the right hand hits), wreath shield, lantern (toys freeze in its light, dark cellars), string-light grapple (pull him to you or you to the roof), the sack (stuff in whoever was just hit). Rule: a tool does nothing alone, together with the right hand it does something neither can do.

@@ -22,7 +22,43 @@
 - Several versions of small lines, so that nobody says the same thing the same way twice.
 - Lines in STORY.md and elsewhere are placeholders for what happens, not final words.
 
-## Try-out: Santa asks Roger (not final)
+## Colin on the first try-out (Dec 26): "I wasn't really feeling it."
+His reference points for the feeling (never their lines, characters or voices): Rick and Morty, Common Side Effects.
+What was wrong: it copied the broken sentences of the sample, but nobody WANTED anything. Fragments alone are only noise.
+- Each person wants something small and won't say so. The scene is the dodging.
+- From the first: somebody argues a tiny, stupid point with full seriousness while something terrible is going on. Fast, runs on, trips over itself.
+- From the second: quiet, polite, awkward. People really listen, leave gaps, and get stuck on an ordinary detail at the worst moment.
+- Whole sentences are fine. Broken ones only where somebody is hiding something.
+
+## Try-out 2: Santa asks Roger (not final)
+Santa wants help without admitting what happened. Roger wants to hear that he was needed.
+> SANTA: You working?
+> ROGER: I'm at a strip club at two in the afternoon. So, no.
+> SANTA: Okay, good.
+> ROGER: Good?
+> SANTA: Not good. Good for, uh. I might have a thing.
+> ROGER: What kind of thing.
+> SANTA: Like a cleanup thing. It's a day. Day and a half.
+> ROGER: You got a machine for that. You had a whole meeting about it. There was a slideshow.
+> SANTA: Yeah, it's kind of about the machine.
+> ROGER: What'd it do?
+> SANTA: It didn't do anything. It made some toys.
+> ROGER: That's what it's for.
+> SANTA: Yeah. No, these ones left.
+> ROGER: What do you mean, left?
+> SANTA: They walked out. There's a door, and they, you know. Used it.
+> ROGER: How many?
+> SANTA: I don't want to say a number and then that's the number.
+> ROGER: Nick.
+> SANTA: Nine thousand.
+> GLORIA: (still dancing) Nine thousand what?
+> ROGER: (long pause) Do you still have my mug?
+> SANTA: What mug?
+> ROGER: I had a mug there.
+> SANTA: We can find the mug.
+> ROGER: I'd want the mug.
+
+## Try-out 1 (Colin: not feeling it; kept for comparison)
 Roger is trying to get a cherry out of an empty glass with a straw.
 > ROGER: Nope.
 > SANTA: I didn't say anything.
