@@ -21,3 +21,10 @@ The guns are our own absurd Christmas contraptions, never real makes.
 They quit years ago and hide in town as people: trench coat, fake mustache, a job at the car wash. He hunts them to get them BACK TO WORK: net gun, tranquilizer darts full of milk, a carrot on a rope. They hunt back: they have antlers, a grudge and a pickup truck. Each one caught pulls the sleigh, badly. Fits his "reindeer that don't want to pull the sleigh".
 ## Milk heals and makes drunk (Colin, ordered)
 "You can drink milk and it increases your health, but at the same time it kind of gets you drunk ... if you do like 3 of them the controls start to get a little wonky and your vision starts to blur a little bit. Probably not for a long time." This replaces, for this one case, the older rule that he is never drunk while the player steers.
+
+## Guns (Colin, Dec 26, night, after playing the gun shop)
+- "Shooting guns in Cyanide feels so good ... there's no impact. I'm like Santa fucking shit up with these crazy fucking weapons." Weight, kick, sound and what it does to things come first: block/7_impact.jpg.
+- The gun shop sells NORMAL guns (shotgun, rifle, pistol; invented, no real make). Santa takes them to his workshop and rebuilds them into something insane; the plain gun stays recognisable inside the machine. This fits the loop: parts home in the bag, next contraption.
+- A gun taken off the wall is one gun all the way into his hand, it never vanishes.
+- Rooms aren't boxes: block/5_shop.jpg (tree through the middle, levels, curved wall of guns, canoe, bay window). Not ordered yet.
+- Indoors the camera stays in the room and moves in closer; walls stay solid.

@@ -1,12 +1,14 @@
 # SILENT NIGHT GUNS & TACKLE
 
-`street.html?guns=1` (`&spot=inside`, `&spot=door`, `&spot=street`). Set `assets/guns/`, zone `pieces/town/z_guns.js` (not joined to the town yet). Pictures it is built after: `images/feedback/push/block/1_block.jpg` (the leftmost shop), `2_guns.jpg` (inside). Sheets: `block/guns_1.jpg`, `block/guns_2.jpg` (things that answer, the range).
+`street.html?guns=1` (`&spot=inside`, `&spot=door`, `&spot=street`). Set `assets/guns/`, zone `pieces/town/z_guns.js` (not joined to the town yet). Pictures it is built after: `images/feedback/push/block/1_block.jpg` (the leftmost shop), `2_guns.jpg` (inside). Sheets: `block/guns_1.jpg`, `block/guns_2.jpg` (the stuffed room, the lady, things that answer, the range). It stays a small shop you squeeze through: 7 x 6.2 m, counter at a third, one way about 1.5 m wide round everything in the middle.
 
 | file | what |
 |---|---|
 | `plan.js` | every measure: doors, window, counter, board, trophies, roof, places for the lady and the reindeer |
 | `shell.js` | walls (one part each: the camera takes away the one it stands behind), floor, ceiling, two doors, what stops you |
 | `things.js` | everything that stands and hangs in there; what a hand can move is a part of its own |
+| `stuff.js` | what stands in the way and hangs over his head: double shelf, carousel of lures, bin of snowballs, snowman half out of air, crates, sledge, runner, wet prints; canoe with lights, net, snowshoes |
+| `lady.js` | the lady: sits, knits, looks |
 | `front.js` | the house from the street, roof, sign, deer, a bit of street (`o.street === 0` leaves that out), `front()` = the simple form for far away |
 | `light.js` | the painted light: `LIGHTS` inside, `LAMPS` outside |
 | `yard.js` | THE NUGGET, the shooting range out the back: yard, targets, chalk, crank |
@@ -17,7 +19,8 @@
 - **Walk in without loading:** front and room are one asset. The room is hidden while the door is shut and he is outside.
 - **Side walls are blind**: neighbours of Main Street may stand right against them.
 - **The guns on the board are his own** (`GUNS5`: bauble launcher, icicle crossbow, toaster, snow blower), from `assets/weapons`. There is no cork gun in there (`cork.js` is the chimney).
-- **Who comes later:** spots `lady` (the stool behind the counter) and `deer` (before the counter, looking at the board). Her stool, knitting, coffee and card are there. No stand-ins. `A.come('lady' | 'deer', body, { step })` stands a body in its place, gives back what sends it away.
+- **Light:** the counter is the brightest place in the room, read from the door. Many lamps near each other: `bake` (`assets/diner/light.js`) stops at 1.6, above that its curve went dark again.
+- **Who comes later:** spot `deer` (before the counter, looking at the board). No stand-in. `A.come('lady' | 'deer', body, { step })` stands a body in its place, gives back what sends it away.
 - The snow and the wet road come from `assets/club/ground.js`: `grounds({ wall, snow, glow, mirror })` makes them for any house.
 
 ## What answers (`touch.js`)
@@ -28,6 +31,21 @@ Tap, his hand is on it first (`assets/touch/reach.js`), recorded sounds. Numbers
 - **Seat**: shut and open.
 - **One gnome** turns his head after him while out of the picture; back in it he hangs there as ever. Another one every time.
 - **Guns on the board**: his hand lifts one off its hook, it is in his fist and stays his (`A.taken`). The hook stays empty.
+
+## The lady (`lady.js`, body `pieces/corner/people/gunlady.py`)
+Colin's own model. No clips: seat, back, head, arms and ten fingers are set every frame, numbers in `KNIT`. Arms begin at `Arm`, the shoulder joints are never turned. She never gets up. The option `lady: 0` leaves her out.
+
+| he | she |
+|---|---|
+| comes in | head up, needles go on |
+| touches something | needles stop, she looks, they go on |
+| rings the bell | a long look (3.6 s) |
+| takes a gun off the board | a needle points at the back door, her eyes stay on the knitting |
+| has hit all gnomes and comes back in | one nod |
+| swings, throws, shoots at her | she ducks, the little rack beside her takes it; she looks at the rack, then at him |
+
+- The scarf hangs over the counter and grows .6 of its length in four minutes. It starts anew with every load of the page.
+- She is in `FOLK` with `dodge`: nobody aims at her, nothing meets her. No voice yet; it would hang on the same moments.
 
 ## The Nugget (`yard.js`, item `guns/yard`)
 - An asset of its own, laid with the shop (`o.yard === 0` leaves it out), drawn only while its door is open or he is in it. In the yard the shop is not drawn as long as the lens still stands in it.
