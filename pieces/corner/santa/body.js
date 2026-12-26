@@ -15,6 +15,8 @@ export const WHO = { santa: { file: './santa2.glb', map: './santa2.webp', hat: [
   mailman: { file: '../mailman/mailman.glb', map: '../mailman/mailman.webp', hat: [], ink: .015 },
   neighbour: { file: '../people/neighbour.glb', map: '../people/neighbour.webp', hat: [], ink: .015 },
   waitress: { file: '../people/waitress.glb', map: '../people/waitress.webp', hat: [], ink: .013 },
+  // Colin's own model (people/gloria.py); hat, earrings, belly and seat have bones of their own (people/gloria.js)
+  gloria: { file: '../people/gloria.glb', map: '../people/gloria.webp', hat: [], ink: .013 },
   // Karen's stand-in (people/karen.py); Colin's own model: another row, and its name in HER in pieces/town/karen.js
   karen: { file: '../people/karen.glb', map: '../people/karen.webp', hat: [], ink: .013 },
   elf: { file: '../people/elf.glb', map: '../people/elf.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .012, skull: .14 },
