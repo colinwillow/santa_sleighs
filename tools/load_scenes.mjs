@@ -5,4 +5,7 @@ export const SCENES = {
   // the diner = the first shot of that place, as the game itself sets it up (pieces/corner/title/first.js): the page is held in the moment before the picture melts into it; the dying E once dark, once bright
   diner: { url: 'street.html?layout=diner_lot&fight=1', first: 1, on: "const u=[];FIRST.house.parts.sign.traverse(o=>{const v=o.material?.uniforms?.uL?.value;if(v&&!u.includes(v))u.push(v)});const set=k=>{for(const v of u)v[3]=k};set(0);return ()=>set(1)", q: 64 },
 };
+// the street: the sack in his fist
+SCENES.street = { url: 'street.html?town=2&at=street', first: 1, q: 60 };
+SCENES.street_plow = { ...SCENES.street, url: 'street.html?town=2&at=street&plow=1' };
 SCENES.diner_town = { ...SCENES.diner, url: 'street.html?town=1&at=diner' };

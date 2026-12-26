@@ -2,7 +2,7 @@
 // index.js leaves all of it to this file: near, enter, exit instead of the jump onto the roof; own(dt) = the pose of the frame. A second press, or a monster close by, and it all goes in about a second.
 //   crew = cab({ FIT, HANDS, ROOM, WHEEL, clips: { in, out }, door(parts, angle), left(a), right(a, u), also })
 //     clips: files of small/moves.py or cab/moves.py, in the car's own axes, so hands and feet stay where they hold on while the car sinks under him. No `out`: he gets out as he got in, backwards
-//     left, right: where his fists are on the rim at the angle a (holds.js); whole: the wheels lean with the car; track: half the distance between the wheels; side: how far to the side he has to be to find the door; also: the car's own people (mailrun.js ...), who do their own things
+//     left, right: where his fists are on the rim at the angle a (holds.js); whole: the wheels lean with the car; tips: only when it goes up on two of them; track: half the distance between the wheels; side: how far to the side he has to be to find the door; also: the car's own people (mailrun.js ...), who do their own things
 import * as T from 'three';
 import { V, clamp } from '../rig.js';
 import { K } from '../car.js';
@@ -43,7 +43,7 @@ export const cab = X => async (S, H, A, J, snow, snd, o) => {
       J.lean = gl + val(c, c.lean); J.drop = val(c, c.drop); J.pitch = gp; J.vl = J.vp = 0; J.door = val(c, c.door); } else J.door = 0;
     if (jig > 0) { jig = Math.max(0, jig - dt * 2.6); J.door = Math.sin(Math.PI * sm(jig, 0, 1)) * .07; } };
   // the body of the car hangs and sways, the wheels stay on the ground
-  const stand = () => { inv.copy(A.root.matrixWorld).invert(); m.compose(J.pos, q.setFromEuler(eu.set(gp, J.yaw, gl)), one).premultiply(inv); q.setFromRotationMatrix(m); if (!X.whole) for (const o of wheels) { o.g.position.copy(o.at).applyMatrix4(m); o.g.quaternion.premultiply(q); } X.door(p, J.door || 0); p.steer.quaternion.copy(steer0).multiply(q.setFromAxisAngle(UP, th)); A.root.updateMatrixWorld(true); };
+  const stand = () => { inv.copy(A.root.matrixWorld).invert(); m.compose(J.pos, q.setFromEuler(eu.set(gp, J.yaw, gl)), one).premultiply(inv); q.setFromRotationMatrix(m); if (!X.whole) { /* on two wheels (tips): they come along */ const k = X.tips ? 1 - clamp((Math.abs(J.lean - gl) - .08) / .06) : 1; qr.identity().slerp(q, k); for (const o of wheels) { o.g.position.copy(o.at).lerp(w.copy(o.at).applyMatrix4(m), k); o.g.quaternion.premultiply(qr); } } X.door(p, J.door || 0); p.steer.quaternion.copy(steer0).multiply(q.setFromAxisAngle(UP, th)); A.root.updateMatrixWorld(true); };
   // parked and nobody in it
   E.step = dt => { if (J.state !== 'park') return; lie(); J.drop = 0; J.pitch = gp; J.lean = gl; if (jig > 0) { jig = Math.max(0, jig - dt * 2.6); J.door = Math.sin(Math.PI * sm(jig, 0, 1)) * .07; } else J.door = 0; th = damp(th, 0, 6, dt); stand(); };
   // ---- sitting: hands stay on the rim, the elbow on the edge of the door
@@ -59,6 +59,6 @@ export const cab = X => async (S, H, A, J, snow, snd, o) => {
     if (J.state !== 'drive') { at(v, hips); P.pos.set(v.x, 0, v.z); P.y = P.pos.y = Math.max(S.ground(v.x, v.z), J.pos.y - .1); } if (J.state === 'in' && t >= (IN.frames - 1) / IN.fps) { J.lean = gl + FIT.lean; J.vl = 0; nod = nv = sway = sv = J.head = 0; to('drive'); snd.go('start', .7, .85); J.vp += .1; }
     if (J.state === 'out' && !E.wait && t >= (OUT.frames - 1) / OUT.fps) { const [x, z, a] = FIT.leave; from.p.set(x, 0, z).applyMatrix4(A.root.matrixWorld); from.yaw = J.yaw + a * Math.PI / 180; J.door = 0; J.drop = 0; E.fast = E.busy = false; for (const [b, o, c] of was) { b.quaternion.copy(o); b.position.copy(c); } return true; } return false; };
   // the car's own people go on with what they do
-  if (more) { const own = E.own, step = E.step; for (const k in more) if (!(k in E)) E[k] = typeof more[k] === 'function' ? (...a) => more[k](...a) : more[k]; E.own = dt => { const r = own(dt); more.step?.(dt); return r; }; E.step = dt => { step(dt); more.step?.(dt); }; }
+  if (more) { if (more.inks) E.inks = more.inks; const own = E.own, step = E.step; for (const k in more) if (!(k in E)) E[k] = typeof more[k] === 'function' ? (...a) => more[k](...a) : more[k]; E.own = dt => { const r = own(dt); more.step?.(dt); return r; }; E.step = dt => { step(dt); more.step?.(dt); }; }
   E.moves = { IN, OUT, get t() { return t; }, set t(x) { t = x; }, blocked }; return E;
 };
