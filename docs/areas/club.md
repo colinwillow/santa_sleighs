@@ -60,3 +60,5 @@ Places for Roger (`docs/ELF.md`), at the dark right end of the bar, nobody there
 
 ## Numbers (a computer without a graphics card, no phone)
 84 views upright and 84 sideways, inside, outside, door open: at most 169,000 triangles and 59 draws. That is the limit: something new in here needs something else to go. Ways: 2.2 m between the stools and the side walls (1.5 m at the mop), 2.5 m and more elsewhere.
+
+**Her way to the curtain and her weight (Dec 26).** From the pianola to the opening curtain 7 s (was 19): she is off the stool in 1.7 s and hurries (BAR.hurry); curtain and light begin while she is still walking (BAR.light, `star.ready`), she slips through behind it and stands there a second later. From 2.8 m away from Santa (back at 2.4) she is made of fewer triangles over the same points: `gloria_far.bin`, `gloria_far_ink.bin` (made with `far.mjs`), every second row of the wool. Worst view inside with her at the bar 166,000 triangles. On the stage she is always the full one: there it is about 178,000.
