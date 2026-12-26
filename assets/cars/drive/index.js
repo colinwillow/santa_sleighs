@@ -190,5 +190,7 @@ export async function drive(S, r, cam, H, q, o = null) {
   orient(); carry(); A.step(0, 0); if (b) { J.load = 0; heaps(0); } A.root.updateMatrixWorld(true); snow.step(); still(true);
   // at the wheel his hands are taken: no weapon and no bottle in them (the cane stuck out through the roof)
   { const hand0 = H.hand; H.hand = () => riding() || !!hand0?.(); }
-  return window.DRIVE = { blade: b, view: EYE, riding, fling, snd, thud: () => snd.go('thud', .6, .9), CAM, J, A, D, W, hold, press, near, snow, way, free, step(dt) { if (riding()) return; if (!D) stuck(dt); else { J.steer = damp(J.steer, 0, 2, dt); J.pitch = damp(J.pitch, 0, 6, dt); } show(dt); crew?.step(dt); prints(); }, crew };
+  // parked here and he on his feet beside it, without the way out (pieces/town/homeward.js)
+  const park = (x, z, yaw) => { if (!riding()) return; J.pos.set(x, J.pos.y, z); J.yaw = J.face = yaw; J.v = J.steer = J.gas = J.lean = J.pitch = J.vp = J.vl = 0; J.out = J.rev = false; J.k = 0; J.pos.y = snow.ground(x, z); orient(); carry(); from.p.copy(beside()); from.yaw = yaw; crew?.cut?.(); landed(); zoom(1); over.fade(0, 0); snd.loop('motor', 0, .5); };
+  return window.DRIVE = { park, blade: b, view: EYE, riding, fling, snd, thud: () => snd.go('thud', .6, .9), CAM, J, A, D, W, hold, press, near, snow, way, free, step(dt) { if (riding()) return; if (!D) stuck(dt); else { J.steer = damp(J.steer, 0, 2, dt); J.pitch = damp(J.pitch, 0, 6, dt); } show(dt); crew?.step(dt); prints(); }, crew };
 }

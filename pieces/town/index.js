@@ -11,6 +11,7 @@ import { ends } from './ends.js';
 import { wide } from './wide.js';
 import { plowjob } from './plowjob.js';
 import { ride } from '../../assets/lift/ride.js';
+import { homeward } from './homeward.js';
 // what takes longer than a few milliseconds goes on in the next frame
 let since = 0; const rest = () => { const n = performance.now(); if (n - since < 4 || !window.READY) return null; return new Promise(k => requestAnimationFrame(() => { since = performance.now(); k(); })); };
 export function begin(S) {
@@ -20,14 +21,15 @@ export function begin(S) {
     const WA = await walter(S, H, r, cam), Z = zones([garage(S, r, cam, H, G, rest, () => PL.shade()), WA, { id: 'street', box: BOX.street, step: dt => E.step(dt, P.pos), always() { MK.visible = E.root.visible = !S.shut; for (const l of E.L) l.g.visible = !S.thin; E.fences.visible = !S.thin; } }, { id: 'west', box: BOX.west, most: 1 }, { id: 'east', box: BOX.east, most: 1 }]);
     TW.WA = WA; TW.car = await plough(S, r, cam, H, q); wide(S, cam, { fences: E.fences, plow: () => TW.car?.D.A?.root }); TW.JOB = plowjob(S, H, r, cam, { TW, CAR: TW.car }); /* his list and the lamp only when he is the player's (corner/title/first.js) */ TW.plowJob = () => { if (window.FIRST && !window.FIRST.done) TW.late = true; else TW.JOB.start(); }; S.dull = (x, z) => Z.over(x, z) < AWAKE;
     // straight into the street: everything he does in there has been done
-    if (q.get('at') === 'street' || q.get('at') === 'lamp' || q.get('karen') === '1') { TW.out = true; dressed(S, H, G); P.pos.set(GX, S.ground(GX, 1), 1); P.y = P.pos.y; P.yaw = Math.PI; H.C.face(0); H.C.snap(P); }
+    if (q.get('at') === 'street' || q.get('at') === 'lamp' || q.get('at') === 'tunnel' || q.get('karen') === '1') { TW.out = true; dressed(S, H, G); P.pos.set(GX, S.ground(GX, 1), 1); P.y = P.pos.y; P.yaw = Math.PI; H.C.face(0); H.C.snap(P); }
     else { G.T = 0; }
     // the way down to the workshop: his lamp in the garage (assets/lift). While he is under the ground nothing up here goes on
     const LI = TW.LI = await ride(S, H, r, cam, { G, idle: () => !TW.KA?.busy }), up = G.step; G.step = dt => { if (!LI.in) up(dt); }; if (q.get('at') === 'lamp') { P.pos.set(GX - .95, .035, 5.45); P.y = .035; P.yaw = Math.PI; H.C.face(0); H.C.snap(P); }
+    const HW = TW.HW = await homeward(S, H, cam, { LI, car: TW.car, idle: () => !TW.KA?.busy && !TW.KA?.home, begin: q.get('at') === 'tunnel' });
     let armed = false;
     // the conversation in his drive (karen.js): there at once with ?karen=1, else fetched while he dresses; not with ?at=street, not with ?karen=0
     const KA = now => import('./karen.js').then(m => m.karen(S, r, cam, H, { TW, G, now })).then(k => { TW.KA = k; /* while she talks or does her part of the job no blow meets her (../corner/people/struck.js) */ k.p.deaf = () => k.mode !== 'watch' || !!k.job || !!k.home; }).catch(e => console.warn(e)); let asked = q.get('karen') === '0' || TW.out; if (q.get('karen') === '1') await KA(true); if (q.get('plow') === '1') { if (q.get('karen') !== '0') await KA(false); TW.KA ||= null; TW.now = true; }
-    Z.begin(P.pos); PL.shade(); Object.defineProperties(TW, Object.getOwnPropertyDescriptors({ Z, E, get in() { return WA.inside || LI.in; }, step(dt) { LI.step(dt); if (LI.in) return; if (WA.inside) { WA.M.step(dt); return; } Z.step(dt, P.pos); TW.KA?.step(dt); TW.JOB.step(dt); if (!asked && G.mode === 'play') { asked = true; KA(false); } if (!armed && G.Q.gate > .9) { armed = true; PL.GO.take(true).catch(e => console.warn(e)); } } })); window.TOWN2 = TW; return TW; } };
+    Z.begin(P.pos); PL.shade(); Object.defineProperties(TW, Object.getOwnPropertyDescriptors({ Z, E, get in() { return WA.inside || LI.in; }, step(dt) { LI.step(dt); if (LI.in) return; if (WA.inside) { WA.M.step(dt); return; } Z.step(dt, P.pos); HW.step(dt); TW.KA?.step(dt); TW.JOB.step(dt); if (!asked && G.mode === 'play') { asked = true; KA(false); } if (!armed && G.Q.gate > .9) { armed = true; PL.GO.take(true).catch(e => console.warn(e)); } } })); window.TOWN2 = TW; return TW; } };
   return TW;
 }
 // what the first minutes in the garage come to (docs/STORY.md, beat 1), without playing them
