@@ -2,6 +2,7 @@
 import { cab, rimOf, backwards } from './cabrun.js';
 import { WHEEL as PLOW } from '../plough.js';
 import { WHEEL as MAIL } from '../mail.js';
+import { WHEEL as ICE } from '../icecream.js';
 import { K } from '../car.js';
 const END = 4.7, out = L => ({ in: L, out: { Left: backwards(L.Left, END), Right: backwards(L.Right, END) } });
 // his left elbow lies on the edge of the window
@@ -21,5 +22,8 @@ const shutBy = { in: 'doorL', at: [.975, 1.45, .90], way: [0, 1, 0], r: .035 };
 const mail = cab({ ...rims(MAIL), clips: { in: './cab/mail.json' }, door: slides, tips: 1, track: .85, side: .8, top: [.45, 2.6, .5], also: () => import('./mailrun.js'),
   FIT: { lean: -.030, drop: .022, fast: { in: 4.1, out: 4.1 }, near: 7, turn: .85, door: [1.05, .45, 2.2], stand: [1.60, .45], leave: [1.62, .45, -78] },
   HANDS: out({ Left: [[0, 0, null], [.28, .62, grip('doorL', 1.05, 1.25, .83)], [.86, 1.15, null], [1.62, 3.30, post(.99, 1.62, .985)], [3.74, 4.06, shutBy], [4.50, 99, elbow(MAIL)(1.8)]], Right: [[0, 1.30, null], [1.66, 2.26, post(1.0, 1.60, -.19), [-.30, .06, 0]], [2.80, 2.95, { ...rimOf(MAIL)(-1.85, -1), pole: [-1, .1, .3] }], [3.3, 99, rimOf(MAIL)(-1.85, -1)]] }), ROOM: [[1.55, .40, .35], [1.25, -.55, .12]] });
-const as = crew => ({ crew }), P = as(plough), L = as(mail);
-export { P as plough, L as mail };
+const icecream = cab({ ...rims(ICE), clips: { in: './cab/icecream.json' }, door: swing('doorL'), tips: 1, track: .92, side: .8, top: [.5, 2.7, .7], also: () => import('./icerun.js'),
+  FIT: { lean: -.055, drop: .03, fast: { in: 4.1, out: 4.1 }, near: 7, turn: .85, door: [1.1, .60, 2.2], stand: [1.66, .37], leave: [1.66, .37, -78] },
+  HANDS: climb(ICE, grip('doorL', 1.13, 1.175, .52), { in: 'doorL', at: [1.05, 1.52, .37], way: [0, 1, 0], r: .04 }, edge('doorL', 1.06, 1.46, 1.02), post(1.09, 1.60, .30)), ROOM: [[1.75, 1.20, .30], [2.1, .85, .20], [1.7, .35, .40]] });
+const as = crew => ({ crew }), P = as(plough), L = as(mail), I = as(icecream);
+export { P as plough, L as mail, I as icecream };
