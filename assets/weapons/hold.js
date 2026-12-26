@@ -138,7 +138,7 @@ export async function hold(H, what, o = {}) {
     { const f = world(F), ax = V(0, 1, 0).applyQuaternion(f), x0 = V(1, 0, 0).applyQuaternion(world(N)), x1 = X.clone(); for (const x of [x0, x1]) x.addScaledVector(ax, -x.dot(ax)).normalize(); let r = Math.atan2(V().crossVectors(x0, x1).dot(ax), x0.dot(x1)); f.premultiply(q.setFromAxisAngle(ax, r * .8)); F.quaternion.copy(world(F.parent).invert().multiply(f)); F.updateWorldMatrix(false, true); gap[side + 'Roll'] = +r.toFixed(2); }
     N.quaternion.copy(world(F).invert().multiply(hq)); N.updateWorldMatrix(false, true); gap[side] = +(full - d).toFixed(3); if (!name.m && full - d > .002) miss[side] = D.clone().multiplyScalar(d - full).applyQuaternion(mq.clone().invert()); gap[side + 'Bend'] = +V(0, 1, 0).applyQuaternion(world(F)).angleTo(V(0, 1, 0).applyQuaternion(hq)).toFixed(2);
     // fist
-    for (const f of ['Index', 'Middle', 'Ring', 'Pinky']) for (let i = 1; i < 4; i++) { const B = b(side + 'Hand' + f + i); if (B) B.quaternion.setFromAxisAngle(V(1, 0, 0), -(K.curl || REST.curl)[i - 1]); }
+    for (const f of ['Index', 'Middle', 'Ring', 'Pinky']) for (let i = 1; i < 4; i++) { const B = b(side + 'Hand' + f + i); if (B) B.quaternion.setFromAxisAngle(V(1, 0, 0), -(K.curl || REST.curl)[i - 1]).premultiply(B.userData.open || q.identity()); }
     // his thumb round the handle, where his row in body.js says how far
     if (H.B.W.thumb) for (let i = 1; i < 4; i++) { const B = b(side + 'HandThumb' + i); if (B) B.quaternion.copy(B.userData.rest).multiply(q.setFromAxisAngle(V(1, 0, 0), -H.B.W.thumb[i - 1])); }
     for (const n in H.B.bones) if (n.startsWith('mixamorig_' + side)  && /Shoulder|Arm|Hand/.test(n)) set.set(H.B.bones[n], H.B.bones[n].quaternion.clone()); };

@@ -112,3 +112,10 @@ Puffs, stars, splashes, splinters, crumbs: their ink line is as thin as Santa's 
 
 ## THINGS THAT FOLLOW HIM STEER, THEY ARE NOT GLUED (Colin, Dec 26: "steering behaviors by Craig Reynolds")
 Whatever flies or trots after somebody gets a speed of its own, a top speed and a limited force: seek, arrive (slows down near the goal), wander, and with several of them separation, alignment, cohesion. It may lose him and catch up again. First the hat in the snowball storm; later, only when ordered: Roger, small toys in a pack, birds, papers in the wind, presents drifting to the sack.
+
+## ALL SMOKE AND PUFFS ARE MADE LIKE THE CIGAR'S (Colin, Dec 26)
+"His cigar smoke looks better ... the individual pieces start off small, they grow, then they shrink again, they're offset and there's variation, whereas the smoke from the grenade is just single pieces." So for blasts, snow bursts, dust, exhaust, steam (model: `smoke()` in pieces/corner/santa/life.js):
+- MANY small balls that make one cloud together, none a finished little cloud by itself. Born one after another along a way, not all at once; each with its own size, start, spin and life.
+- Each starts tiny, swells fast, drifts, shrinks away at the edge. Never eaten up from the inside, never faded.
+- They lie over each other as one body: no black line round every single ball. A line, if any, only round the whole cloud, as thin as Santa's.
+- Three flat tones with a hard edge, light on top, dark underneath; they roll while they move. Fire the same way: bright inside, the outer ones turn to soot as they age.
