@@ -15,12 +15,12 @@ import { addSounds, say } from '../../../assets/sound.js';
 // hard: from this power on, or three light ones within `many` seconds. push: metres he goes, [light, hard]. home: farther than this from his place he walks back. rest: seconds after which the next light one counts. calm: metres, while an enemy is nearer nobody's aim goes to people
 export const HIT = { hard: 2.6, count: 3, many: 1.7, small: .4, push: [.55, 1.15], stop: 6.5, home: .16, slide: .75, rest: .42, down: 2.75, land: .44, sit: [.44, 1.5], pat: [2.2, 2.85], fist: 1.25, r: .27, h: 1.75, calm: 9, aim: .5, hop: { far: .95, t: .42, up: .24 } };
 export const CHILD = /rosie|child|kid|girl|boy|cat|dog/, NEVER = /^elf$/;
-// what comes off: part = loose bits of his own model (all corners inside a box, metres in his bind pose), prop = something of ours. at: where a prop leaves him and is put back, seen from his head
+// what comes off: part = loose bits of his own model (all corners inside a box, metres in his bind pose), prop = something of ours. on: the bone of his own that carries the part already, if not his head. at: where a prop leaves him and is put back, seen from his head
 const LOOSE = {
   oldman: { part: [[-.14, .14], [1.52, 1.64], [-.02, .19]], tone: 'glass' },
   waitress: { part: [[-.145, .145], [1.46, 1.555], [-.05, .15]], tone: 'glass' },
   neighbour: { part: [[-.11, .11], [1.60, 1.705], [-.08, .12]], tone: 'glass' },
-  karen: { prop: 'curler', at: [.10, .40, .06], tone: 'light' },
+  karen: { part: [[-.12, .15], [1.59, 1.71], [-.03, .19]], on: 'specs', tone: 'glass' },
   mailman: { prop: 'mail', at: [.18, -.42, .16], tone: 'paper' } };
 const CROSS = { oldman: ['fist', 'point'], karen: ['k_ang', 'k_point'] };
 // whoever wears a skirt sits with the knees together: radians each thigh turns in
@@ -64,15 +64,14 @@ function bake(M, J) {
 // ---- something that comes off. It hangs on his head as if nothing were; put(k) says how far askew, fly() and hand() take it away from him and back
 // a part of his model: its corners get a bone of their own, a child of his head, so it keeps its paint, its outline and its shadow
 const props = {
-  curler(B) { const g = (a, b, y) => { const c = new T.CylinderGeometry(a, a, b, 9); c.translate(0, y, 0); return c; }; B.add(g(.040, .085, 0), { c: 0x9c7357, ink: 0, hull: 1 }); for (const e of [-1, 1]) B.add(g(.044, .026, e * .053), { c: 0xcf6470, ink: 0, hull: 1 }); },
   mail(B) { for (const [x, y, z, a] of [[0, 0, 0, .1], [.03, .03, .018, -.25], [-.03, -.02, -.018, .3]]) { B.push(x, y, z, 0, 0, a); B.box(-.085, .085, -.055, .055, -.004, .004, { c: 0xf2e6c4, t: 'cloth', e: .3, ink: .006 }); B.box(.045, .072, .018, .042, .004, .0055, { c: 0xb8402f, e: .5, ink: 0, hull: 0 }); B.pop(); } } };
 function loosen(S, M, K) {
-  const B = M.B, head = B.bones[NAME + 'Head'], at = V(), ob = { K, head, at, body: null, bone: null, off: false, p: V(), v: V(), q: Q(), w: V(), down: false, k: 0 };
+  const B = M.B, head = B.bones[K.on] || B.bones[NAME + 'Head'], at = V(), ob = { K, head, at, body: null, bone: null, off: false, p: V(), v: V(), q: Q(), w: V(), down: false, k: 0 };
   if (K.part) { const L = new T.Bone(); L.name = 'struck_loose'; let any = 0; const box = K.part, rest = new T.Matrix4(), v = V();
-    for (const mesh of [B.skin, B.kit?.ink]) { if (!mesh) continue; const g = mesh.geometry, sk = mesh.skeleton, P = g.attributes.position, I = g.index, par = Array.from({ length: P.count }, (_, i) => i), f = i => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; }, first = new Map(), h = sk.bones.indexOf(head); if (h < 0) continue;
+    for (const mesh of [B.skin, B.kit?.ink, B.kit?.glass]) { if (!mesh) continue; const g = mesh.geometry, sk = mesh.skeleton, P = g.attributes.position, I = g.index, par = Array.from({ length: P.count }, (_, i) => i), f = i => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; }, first = new Map(), h = sk.bones.indexOf(head); if (h < 0) continue;
       for (let i = 0; i < P.count; i++) { const k = [P.getX(i), P.getY(i), P.getZ(i)].map(x => Math.round(x * 2e4)).join(); if (first.has(k)) par[f(i)] = f(first.get(k)); else first.set(k, i); } for (let i = 0; i < (I?.count || 0); i += 3) { par[f(I.getX(i))] = f(I.getX(i + 1)); par[f(I.getX(i + 1))] = f(I.getX(i + 2)); }
       // where the corners stand in the bind pose, in metres from his soles: the head's rest from its inverse, his height from his own file
-      const out = new Set(), hb = rest.copy(sk.boneInverses[h]).multiply(mesh.bindMatrix), at0 = M.headRest; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(hb).applyMatrix4(at0); if (v.x < box[0][0] || v.x > box[0][1] || v.y < box[1][0] || v.y > box[1][1] || v.z < box[2][0] || v.z > box[2][1]) out.add(f(i)); }
+      const out = new Set(), hb = rest.copy(sk.boneInverses[h]).multiply(mesh.bindMatrix), at0 = K.on ? M.headRest.clone().multiply(new T.Matrix4().compose(head.position, head.userData.rest, new T.Vector3(1, 1, 1))) : M.headRest; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(hb).applyMatrix4(at0); if (v.x < box[0][0] || v.x > box[0][1] || v.y < box[1][0] || v.y > box[1][1] || v.z < box[2][0] || v.z > box[2][1]) out.add(f(i)); }
       const j = sk.bones.length, ids = []; for (let i = 0; i < P.count; i++) if (!out.has(f(i))) ids.push(i); if (!ids.length) continue; const SI = g.attributes.skinIndex, SW = g.attributes.skinWeight; for (const i of ids) { SI.setXYZW(i, j, 0, 0, 0); SW.setXYZW(i, 1, 0, 0, 0); if (mesh === B.skin) { at.add(v.fromBufferAttribute(P, i).applyMatrix4(hb)); any++; } } SI.needsUpdate = SW.needsUpdate = true;
       sk.bones.push(L); sk.boneInverses.push(sk.boneInverses[h].clone()); sk.boneTexture?.dispose(); sk.boneTexture = null; sk.boneMatrices = new Float32Array(sk.bones.length * 16); }
     if (!any) return null; at.divideScalar(any); head.add(L); L.matrixAutoUpdate = false; ob.bone = L; }
