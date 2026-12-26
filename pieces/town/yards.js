@@ -24,8 +24,6 @@ export function marks(S) {
   for (const o of [-.78, .78]) { band(curve(o, .17), 0x77918b, .004); band(curve(o * .86 - .2, .13).slice(0, 7), 0x9fae9f, .002); }
   // his feet: to the bins, to the letter box and not quite there, and over to Walter's side
   band([[.4, 1.6, .3], [1.9, -.6, .32], [2.9, -2.6, .34], [3.3, -3.6, .4]], 0x93a59b); band([[-1.6, .4, .26], [-2.7, -2.2, .28], [-3.2, -3.8, .3]], 0x9cab9d); band([[1.0, 2.3, .3], [3.0, 1.3, .3], [5.2, 1.7, .32], [6.2, 3.4, .32], [6.25, 9.5, .3]], 0x9cab9d);
-  // oil, where the sleigh drips
-  for (const [x, z, r] of [[-.2, 1.7, .34], [.25, 1.25, .13], [-.55, .9, .09]]) { const p = []; for (let i = 0; i < 9; i++) { const a = -i / 9 * 6.2832, q = r * (.75 + .35 * D()); p.push([x + Math.cos(a) * q, y(x, z) + .008, z + Math.sin(a) * q]); } B.poly(p, { c: 0x3b4440, ink: 0 }); }
   // Walter's path: swept in lanes, straight, with an edge he has cut along a string
   for (let i = 0; i < 5; i++) { const x = W.x - 1 + i * .5; for (let z = -6; z < -.75; z += 1.05) { const e = Math.min(-.5, z + 1.05); B.quad([x - .2, y(x, z), z], [x - .2, y(x, z), e], [x + .2, y(x, z), e], [x + .2, y(x, z), z], { ...flat, c: i % 2 ? 0x9fae9f : 0xb4b9a4 }); } } for (const s of [-1, 1]) B.box(W.x + s * 1.33 - .06, W.x + s * 1.33 + .06, .0, .21, -5.7, -.45, { c: 0xcdc3a6, snow: 1, ink: .006 });
   // her drive: swept down to the stone, not a flake on it, white kerbstones and little red poles as straight as a ruler. Her car stands in it, ready to go (what happens to it: plowjob.js)

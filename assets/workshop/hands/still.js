@@ -1,6 +1,6 @@
 // 2. THE MILK STILL. A brick stove, the drum of a washing machine, laboratory glass, a length of copper pipe, a tap. He turns the tap: the drum begins to shake, the milk comes round the pipe in lumps one can follow (he does), and one glass fills, exactly to the brim. He shuts it off and drinks.
 // He may leave at any moment. The tap stays as he left it: then the glass runs over, and there is milk on the floor until somebody turns it off.
-import { T, C, V, UP, ONE, HP, TAU, sm, c01, wob, damp, cyl, lathe, ball, torus, rod, soft, patch, hose, curve, bolt, metal, wood, paint, clothy, meet, put, rnd, INK } from './lib.js';
+import { T, C, V, UP, ONE, HP, TAU, sm, c01, wob, damp, cyl, lathe, ball, torus, rod, soft, patch, hose, curve, bolt, metal, wood, paint, clothy, meet, peek, put, rnd, INK } from './lib.js';
 import { drink } from './drink.js';
 import { use } from '../../use.js';
 // tap: axis of the handle, to the left of the spout, so that he does not stand in front of the glass. glass: where it stands, spout: where the milk comes out. fill: seconds until it is full, way: seconds the milk needs to get there
@@ -21,7 +21,7 @@ export function still(P) {
   // the fire door stands open, it does not shut any more
   B.box(dx - .165, dx + .165, .078, .315, .655, .672, { c: 0x120d08, ink: .008 }); for (const x of [-.10, -.033, .033, .10]) rod(B, [[dx + x, .085, .69], [dx + x, .15, .69]], .009, metal(C.IRON, { seg: 5 })); rod(B, [[dx - .14, .15, .69], [dx + .14, .15, .69]], .010, metal(C.IRON, { seg: 5 })); B.push(dx + .185, .195, .70, .95); B.box(0, .19, -.115, .115, -.010, .010, metal(C.IRON, { ink: .009 })); for (const y of [-.06, 0, .06]) B.box(.04, .15, y - .009, y + .009, .008, .013, { c: 0x120d08, ink: 0 }); B.pop();
   const F = P.part('fire', { at: [dx, .10, .676] }); for (const [x, h, w] of [[-.10, .10, .05], [-.04, .16, .055], [.03, .13, .05], [.09, .09, .045]]) F.prism([[x - w, 0], [x - w * .6, h * .5], [x - w * .1, h * .62], [x + w * .1, h], [x + w * .5, h * .55], [x + w, 0]], 0, .006, { c: 0xe07a24, e: .9, ink: 0 }); for (const [x, h] of [[-.08, .055], [-.02, .085], [.04, .07]]) F.prism([[x - .028, 0], [x, h], [x + .028, 0]], .007, .012, { c: 0xf7cf5a, e: 1, ink: 0 });
-  P.light([dx, .25, .95], 1.5, [.62, .36, .16]);
+  P.light([dx + .05, .30, 1.02], 2.1, [.88, .50, .20]);
   // ---- the drum: out of a washing machine, holes all round, a dent, one patch riveted on
   const D = P.part('drum', { at: [dx, .412, dz], mat: 'metal' }), r = .275, h = .46; lathe(D, [[r * .96, 0], [r, .02], [r, h - .03], [r * 1.03, h - .015], [r * 1.03, h], [r * .9, h + .008], [0, h + .008]], metal(C.STEEL, { ink: .007, gloss: .5 }), 22); for (const y of [.035, h - .06]) torus(D, 0, y, 0, r + .002, .010, metal(C.STEELD, { rx: HP }), 22);
   for (let j = 0; j < 6; j++) for (let i = 0; i < 26; i++) { const a = (i + (j % 2) * .5) / 26 * TAU; if (Math.cos(a) < -.35 || a > .55 && a < 1.05 && j > 1 && j < 5) continue; cyl(D, Math.sin(a) * (r + .001), .085 + j * .056, Math.cos(a) * (r + .001), .0135, .003, { c: 0x23251f, rx: HP, ry: a, seg: 6, ink: 0, hull: 0 }); }
@@ -69,7 +69,7 @@ function live(A, E, X) {
   // ---- the tap in his hand
   const h = { g: p.tap, T: TAP, face, depth: 0, near: .74, pace: 1.25, say: () => E.say('wh_peg', .3, 1.5), gone: () => { hold = null; }, then: () => { if (M.level >= .98 && M.home && M.a === 0) take(); } };
   const eyes = s => { s.eye ||= V(); if (M.run < S.way) E.w(...way(M.run / S.way).toArray(), s.eye); else E.w(S.glass[0], S.glass[1] + .05 + .17 * M.level, S.glass[2], s.eye); };
-  const turn = (x, dt, s) => { if (x <= dt * 1.01) { st = { from: M.a, shut: 0 }; E.say('wh_squeal', .3, 1.2); } hold = true; const set = a => { M.a = a; p.tap.rotation.z = a; p.tap.updateMatrixWorld(true); }; s.body = .55;
+  const turn = (x, dt, s) => { if (x <= dt * 1.01) { st = { from: M.a, shut: 0 }; E.say('wh_squeal', .3, 1.2); } hold = true; const set = a => { M.a = a; p.tap.rotation.z = a; p.tap.updateMatrixWorld(true); }; s.body = .55; peek(E, [1.62, 1.62, 1.05], [.42, 1.12, .34]);
     // somebody left it open: he only turns it off
     if (st.from > .5 && !st.shut) st.shut = Math.max(x, .12); if (st.shut) { const u = x - st.shut, k = sm(u, .02, .34); set((st.from > .5 ? st.from : S.open) * (1 - k) - .06 * wob(u, .34, 30, 12)); eyes(s); if (!st.off && u > .30) { st.off = 1; E.say('wh_tap', .6, .9); } s.hand = 1 - sm(u, .36, .54); if (u > .56) { set(0); hold = null; return false; } return .05 * k; }
     const u = x - .24; if (u < 0) { set(.05 * sm(x, .02, .16) + .008 * Math.sin(x * 70)); return .10 * sm(x, 0, .2); } if (!st.gave) { st.gave = 1; E.say('wh_tap', .7, 1.1); } set(.05 + (S.open - .05) * sm(u, 0, .30) + .05 * wob(u, .30, 30, 12)); eyes(s);
@@ -81,7 +81,7 @@ function live(A, E, X) {
   const give = () => { T1.then = null; T1.see = null; TH.put(); }, near = () => { const w = E.him(v); return Math.hypot(w.x - S.glass[0], w.z - S.stand) < 1.1; };
   // far away with an empty glass: over his shoulder. The still has another one
   const toss = () => { p.glass.updateWorldMatrix(true, false); TH.letgo(); T1.held = false; const f = V(Math.sin(P.yaw), 0, Math.cos(P.yaw)); fly.on = true; fly.u = 0; fly.v.copy(f).multiplyScalar(-2.4).add(V(0, 2.4, 0)).add(P.vel); E.grunt(.5); };
-  const go = () => { if (mine()) return M.level > .05 ? sip() : near() ? give() : toss(); if (M.a < .1 && M.level >= .98 && M.home) return take(); h.drive = turn; TH.work(h); };
+  const go = () => { if (mine()) return M.level > .05 ? sip() : near() ? give() : toss(); if (M.a < .1 && M.level >= .98 && M.home) return take(); h.drive = turn; if (TH.work(h)) peek(E, [1.62, 1.62, 1.05], [.42, 1.12, .34], .9); };
   use({ of: A, r: 1.3, up: 2, icon: () => M.level >= .98 && M.a < .1 ? 'milk' : 'hand', at: () => E.w(.46, 0, .55, V()), when: () => E.free() && M.home && !fly.on, edge: () => M.level >= .98 && M.a < .1 ? p.glass : p.tap, go }); use({ at: () => P.pos, r: 2, up: 9, back: true, lead: 1, icon: () => M.level > .05 ? 'milk' : 'hand', when: () => mine() && !TH.busy, go });
   A.still = { M, h, T1, go, get open() { return M.a > .1; } };
   X.step = (dt, t, lights) => { const d = Math.min(dt, .04), on = M.a > .3; if (on) M.run += dt; else M.run = Math.max(0, Math.min(M.run, S.way + .1) - dt * 2.2);
