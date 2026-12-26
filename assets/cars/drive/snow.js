@@ -21,9 +21,12 @@ const tools = (each, c0) => ({
     mark(x, z, yaw, w, l, left) { const c = Math.cos(yaw), s = Math.sin(yaw); each(x, z, l + .1, (h, dx, dz) => { const u = (c * dx - s * dz) / w, v = (s * dx + c * dz) / l, q = u * u + v * v; return q < 1 ? Math.min(h, left) : q < 1.9 && h > .05 ? h + .012 : h; }); },
     pile(x, z, r, a) { each(x, z, r * 1.2, (h, dx, dz) => { const n = Math.atan2(dz, dx), q = Math.hypot(dx, dz) / (r * (1 + .12 * Math.sin(n * 5) + .08 * Math.sin(n * 11 + 1))); return q < 1 ? Math.max(h, a * (1 - q * q) ** .8 * (1 + .1 * Math.sin(dx * 9) * Math.sin(dz * 8))) : h; }); },
     // the blade: c, s = its heading, half = half its width, from `back` behind its edge to `front` before it. Gives back how much snow it took (square metres x depth); `spill` 0..1 = how high the walls beside it get; `wall` 0..1 = are there any
-    blade(x, z, c, s, half, back, front, spill, wall = 1) { let took = 0; each(x, z, half + 1.1, (h, dx, dz) => { const u = c * dx - s * dz, v = s * dx + c * dz; if (v < -back || v > front) return h; const a = Math.abs(u); if (a < half) { const rest = Math.max(0, Math.sin(u * 23) * Math.sin(u * 9 + 1) - .55) * .12; if (h > rest) { took += (h - rest) * c0 * c0; return rest; } return h; } const q = (a - half - .30) / .34; return q < 1 && v < .1 ? Math.max(h, wall * (.22 + .34 * spill) * (1 - q * q) * (1 + .18 * Math.sin((x + dx) * 5 + (z + dz) * 6.5) + .1 * Math.sin((z + dz) * 17))) : h; }); return took; }
+    blade(x, z, c, s, half, back, front, spill, wall = 1) { let took = 0; each(x, z, half + 1.1, (h, dx, dz) => { const u = c * dx - s * dz, v = s * dx + c * dz; if (v < -back || v > front) return h; const a = Math.abs(u); if (a < half) { const rest = 0; if (h > rest) { took += (h - rest) * c0 * c0; return rest; } return h; } const q = (a - half - .30) / .34; return q < 1 && v < .1 ? Math.max(h, wall * (.22 + .34 * spill) * (1 - q * q) * (1 + .18 * Math.sin((x + dx) * 5 + (z + dz) * 6.5) + .1 * Math.sin((z + dz) * 17))) : h; }); return took; }
 });
+// a town's road under loose snow has no old slush on it: where the blade has been it is clean and black
+const black = S => { const m = S.road?.material; if (!m?.defines?.TOWN || m.defines.BARE) return; m.defines = { ...m.defines, BARE: 1 }; m.needsUpdate = true; };
 export function cover(S, depth = .2, on = null) {
+  black(S);
   const Z0 = on ? -on.len / 2 : -46, NZ = on ? Math.round(on.len / C) : 800, LZ = NZ * C, ox = on ? on.x : -.5, oz = on ? on.z : 0, a0 = on ? on.yaw : 0, co = Math.cos(a0), si = Math.sin(a0), inX = (x, z) => co * (x - ox) - si * (z - oz) - .5, inZ = (x, z) => si * (x - ox) + co * (z - oz);
   const H = new Float32Array(NX * NZ), half = new Uint16Array(NX * NZ), wave = (x, z) => Math.sin(x * 1.7 + z * .31) * .5 + Math.sin(z * .53 + x * .4 + 1) * .5 + Math.sin(x * 3.1 - z * .9) * .25, ground = S.ground; let dirty = true;
   // deeper towards the kerbs, a drift across it here and there
@@ -52,6 +55,7 @@ const VT = `uniform sampler2D uH; uniform vec2 uMid; out vec3 vP; out vec2 vL; o
 const FT = far => FS(0, 1).replace(/float H\(vec2 p\)\{[^}]*\}/, far ? `uniform sampler2D uC2; uniform vec4 uCo; uniform vec2 uMid; float H(vec2 p){ return texture(uC2,(p-uCo.xy)/uCo.zw).r*.25; }` : `uniform vec2 uMid; float D(vec2 p){ return texture(uH,p/${TL.toFixed(4)}).r; } float H(vec2 p){ vec2 h=texture(uH,p/${TL.toFixed(4)}).rg; return h.x+h.y; }`)
   .replace('h=H(p);', far ? `h=H(p); vec2 qm=abs(p-uMid); if(max(qm.x,qm.y)<${WIN.toFixed(2)}) discard;` : `h=D(p); vec2 qm=abs(p-uMid); if(max(qm.x,qm.y)>${WIN.toFixed(2)}) discard;`).replace('float e=.07;', far ? 'float e=.6;' : 'float e=.08;').replace(/N=vec3\(uRo[^;]*;/, '').replace('LAMP.x-vP.x,LAMP.y-vP.y,uRo.w==0.?-3.2:LAMP.z-vP.z', 'LAMP.x-vP.x+tile(vP).x*26.,LAMP.y-vP.y,-3.2');
 export function town(S, depth = .2, off, bare = () => []) {
+  black(S);
   const ground = S.ground, H = new Float32Array(TN * TN), half = new Uint16Array(TN * TN * 2), have = new Array(PN * PN).fill(null), kept = new Map(), todo = [], hot = new Set(), mod = (a, n) => ((a % n) + n) % n, X = S.box, P2 = PC * TC;
   const wave = (x, z) => Math.sin(x * 1.7 + z * .31) * .5 + Math.sin(z * .53 + x * .4 + 1) * .5 + Math.sin(x * 3.1 - z * .9) * .25;
   // what lies there before anybody has been: deep on the road, a wall from the plough along the kerb, less in the yards

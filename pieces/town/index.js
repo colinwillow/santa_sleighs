@@ -21,7 +21,7 @@ export function begin(S) {
     if (q.get('at') === 'street' || q.get('karen') === '1') { TW.out = true; dressed(S, H, G); P.pos.set(GX, S.ground(GX, 1), 1); P.y = P.pos.y; P.yaw = Math.PI; H.C.face(0); H.C.snap(P); }
     else { G.T = 0; } let armed = false;
     // the conversation in his drive (karen.js): there at once with ?karen=1, else fetched while he dresses; not with ?at=street, not with ?karen=0
-    const KA = now => import('./karen.js').then(m => m.karen(S, r, cam, H, { TW, G, now })).then(k => TW.KA = k).catch(e => console.warn(e)); let asked = q.get('karen') === '0' || TW.out; if (q.get('karen') === '1') await KA(true); if (q.get('plow') === '1') { if (q.get('karen') !== '0') await KA(false); TW.KA ||= null; TW.now = true; }
+    const KA = now => import('./karen.js').then(m => m.karen(S, r, cam, H, { TW, G, now })).then(k => { TW.KA = k; /* while she talks or does her part of the job no blow meets her (../corner/people/struck.js) */ k.p.deaf = () => k.mode !== 'watch' || !!k.job || !!k.home; }).catch(e => console.warn(e)); let asked = q.get('karen') === '0' || TW.out; if (q.get('karen') === '1') await KA(true); if (q.get('plow') === '1') { if (q.get('karen') !== '0') await KA(false); TW.KA ||= null; TW.now = true; }
     Z.begin(P.pos); PL.shade(); Object.defineProperties(TW, Object.getOwnPropertyDescriptors({ Z, E, get in() { return WA.inside; }, step(dt) { if (WA.inside) { WA.M.step(dt); return; } Z.step(dt, P.pos); TW.KA?.step(dt); TW.JOB.step(dt); if (!asked && G.mode === 'play') { asked = true; KA(false); } if (!armed && G.Q.gate > .9) { armed = true; PL.GO.take(true).catch(e => console.warn(e)); } } })); window.TOWN2 = TW; return TW; } };
   return TW;
 }

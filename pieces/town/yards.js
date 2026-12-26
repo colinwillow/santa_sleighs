@@ -3,7 +3,7 @@
 // marks(S) = what only lies on the ground or hangs: tyre tracks, trodden and swept snow, the oil, his chain of lights (half of it dead), the number on Walter's letter box.
 import * as T from 'three';
 import { Build, rnd } from '../corner/build.js';
-import { ROOMW as R, GATE as G, GX, GZ, WALTER as W } from './plan.js';
+import { ROOMW as R, GATE as G, GX, GZ, WALTER as W, HERS } from './plan.js';
 const F = -4.25;
 export const THINGS = [
   // his
@@ -12,7 +12,7 @@ export const THINGS = [
   ['yard/fence_post', W.x + 1.5, F, 0], ['yard/fence', W.x - 1.52, -3.35, 90, 60], ['yard/fence', W.x + 1.52, -3.35, 270, 60], ['yard/fence', 9.22, F, 180], ['yard/fence', 6.5, F, 180], ['yard/fence', 14.98, F, 180], ['yard/fence', 17.7, F, 180], ['yard/fence', 5.12, F + 1.4, 90], ['yard/fence', 19.08, F + 1.4, 270],
   ['yard/hedge_full', 8.35, -1.15, 180], ['yard/hedge_full', 15.85, -1.15, 180], ['yard/gnome', 7.4, -2.7, 180], ['yard/gnome_blue', 8.3, -2.7, 180], ['yard/gnome', 9.2, -2.7, 180], ['yard/gnome_blue', 15.0, -2.7, 180], ['yard/gnome', 15.9, -2.7, 180], ['yard/gnome_blue', 16.8, -2.7, 180], ['yard/soldier', 10.35, -1.0, 180], ['yard/soldier', 13.85, -1.0, 180], ['yard/pot_ball', 9.95, -3.45, 0], ['yard/pot_ball', 14.25, -3.45, 0], ['yard/postbox', 10.2, -4.95, 180],
   // across the road
-  ['yard/fence', -10.2, -13.75, 0], ['yard/fence_broken', -3.9, -13.75, 0], ['yard/birdhouse', -3.3, -15.1, 20], ['yard/pine_small', -11.9, -15.4, 0], ['yard/reindeer', 9.9, -14.9, 25], ['yard/cane', 4.0, -13.9, 0], ['yard/cane_bent', 8.2, -13.9, 0], ['yard/gnome', 2.7, -14.6, 10],
+  ['yard/fence', -10.2, -13.75, 0], ['yard/fence_broken', -3.9, -13.75, 0], ['yard/birdhouse', -3.3, -15.1, 20], ['yard/pine_small', -11.9, -15.4, 0], ['yard/reindeer', 9.9, -14.9, 25], ['yard/cane', 4.0, -13.9, 0], ['yard/cane_bent', 8.2, -13.9, 0], ['yard/gnome', 2.7, -14.6, 10], ['cars/round_mint', HERS.x, -17.5, 0],
 ];
 export const things = () => THINGS.map(([k, x, z, a, s = 100]) => ({ k, x, z, a, s }));
 export function marks(S) {
@@ -28,6 +28,9 @@ export function marks(S) {
   for (const [x, z, r] of [[-.2, 1.7, .34], [.25, 1.25, .13], [-.55, .9, .09]]) { const p = []; for (let i = 0; i < 9; i++) { const a = -i / 9 * 6.2832, q = r * (.75 + .35 * D()); p.push([x + Math.cos(a) * q, y(x, z) + .008, z + Math.sin(a) * q]); } B.poly(p, { c: 0x3b4440, ink: 0 }); }
   // Walter's path: swept in lanes, straight, with an edge he has cut along a string
   for (let i = 0; i < 5; i++) { const x = W.x - 1 + i * .5; for (let z = -6; z < -.75; z += 1.05) { const e = Math.min(-.5, z + 1.05); B.quad([x - .2, y(x, z), z], [x - .2, y(x, z), e], [x + .2, y(x, z), e], [x + .2, y(x, z), z], { ...flat, c: i % 2 ? 0x9fae9f : 0xb4b9a4 }); } } for (const s of [-1, 1]) B.box(W.x + s * 1.33 - .06, W.x + s * 1.33 + .06, .0, .21, -5.7, -.45, { c: 0xcdc3a6, snow: 1, ink: .006 });
+  // her drive: swept down to the stone, not a flake on it, white kerbstones and little red poles as straight as a ruler. Her car stands in it, ready to go (what happens to it: plowjob.js)
+  for (let z = -20.4; z < -11.95; z += .94) { const e = z + .94; for (let i = 0; i < 4; i++) { const x = HERS.x - 1.44 + i * .96, f = u => Math.max(.02, y(x, u)); B.quad([x - .47, f(z), z + .02], [x - .47, f(e), e - .02], [x + .47, f(e), e - .02], [x + .47, f(z), z + .02], { c: (i + Math.round(z)) % 2 ? 0x46554f : 0x3f4d48, ink: 0 }); } }
+  for (const s of [-1, 1]) { for (let z = -20.4; z < -12.4; z += 1.62) B.box(HERS.x + s * 2.05 - .08, HERS.x + s * 2.05 + .08, -.05, .17, z, z + 1.5, { c: 0xd8d0b4, ink: .008 }); for (const z of [-13.4, -15.6, -17.8]) { const x = HERS.x + s * 2.32; B.box(x - .025, x + .025, 0, .92, z - .025, z + .025, { c: 0xc8402f, ink: .008 }); B.box(x - .03, x + .03, .68, .80, z - .03, z + .03, { c: 0xf0e8cf, ink: 0 }); } }
   // his lights: hung up some year, along the gable's left half and then no further; every second one is dead, the rest hangs down
   const wall = GZ - .33, x0 = R.x0 - .3, m = (R.x0 + R.x1) / 2, h = R.h + .1, top = R.top + .28, eave = x => h + (top - h) * (1 - Math.abs(x - m) / (m - x0)) - .16, P = []; for (let i = 0; i <= 15; i++) { const t = i / 15, x = x0 + .2 + (R.x1 - 1.0 - x0) * t; P.push([x, eave(x) - .1 * Math.abs(Math.sin(t * 15.7)) - .02, wall - .03]); } const e = P[P.length - 1]; for (let i = 1; i <= 5; i++) P.push([e[0] + .16 * i, e[1] - .36 * i, wall - .05]);
   for (let i = 1; i < P.length; i++) B.seg(P[i - 1], P[i], .012, 0x1f2a26, 0); P.forEach((p, i) => { const on = i < 9 && i !== 4 && i % 3 !== 2, g = new T.SphereGeometry(.062, 5, 3); g.scale(1, 1.45, 1); g.translate(p[0], p[1] - .1, p[2]); B.add(g, { c: i % 2 ? 0xd2452f : 0xe9ae3c, ...(on ? { e: 1.35 } : {}), ink: .007, ...(on ? {} : { c: i % 2 ? 0x6d3a30 : 0x7d6a40 }) }); });
