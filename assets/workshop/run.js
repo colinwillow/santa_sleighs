@@ -8,7 +8,7 @@ import { corner } from './hands/corner.js';
 import { HX, HZ, TOP, CORNER, HANDS, ROOM, LIFT, TOWER } from './plan.js';
 export const RATE = 1.5;
 // what is drawn together, and left out together when none of it is in the picture
-const CELL = { tower: /^(tower|clock|hour|minute|pendulum|gear\d|climb\d+)$/, load: /^(beam|load|jaw)$/, back: /^back$/, south: /^(side_s|lift|drumwheel)$/, west: /^(side_w|turnL)$/, east: /^(side_e|turnR)$/ }, HOOKS = 6;
+const CELL = { tower: /^(tower|clock|hour|minute|pendulum|gear\d|climb\d+)$/, load: /^(beam|load|jaw)$/, back: /^back$/, south: /^(side_s|lift|drumwheel)$/, west: /^(side_w|turnL)$/, east: /^(side_e|turnR|gate)$/ }, HOOKS = 6;
 export function cells(A) { for (const n in A.parts) { let c = Object.keys(CELL).find(k => CELL[k].test(n)); if (/^hook/.test(n)) c = 'chain' + (n.slice(4) / HOOKS | 0); if (/^(side_|store_)/.test(n)) c ||= n; if (c) A.parts[n].userData.cell = c; } }
 // the same for what his hands use: a thing out of the picture is not drawn. Its box is measured once, with room for what moves on it; while his hands are at work everything stays
 const ROOMY = { keys: [.12, .3, .12], crane: [.5, .5, .5], post: [.6, .5, 1.2], still: [.5, .5, .5], tube: [.6, .4, .8], nook: [.1, .1, .1], machine: [.5, .4, .5], bay: [1.3, 2, 1.3] }, SPLIT = ['nook', 'machine', 'crane'];

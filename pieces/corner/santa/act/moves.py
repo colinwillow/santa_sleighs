@@ -34,7 +34,7 @@ LEN = lambda s: sum(np.linalg.norm(P0[I[s + a]] - P0[I[s + b]]) for a, b in (('U
 COCK, HIT, OFF, HOP, N, END = .30, .42, .56, .86, 3, 2.75; ONE = .40; DONE = HOP + N * ONE; RR, TT, front, miss = [], [], 0, 0; f0 = P0[I['RightFoot']]; toes = lambda d: qmul(rotvec(np.radians(one_(d, 0, 0))[None])[0], W0[I['RightFoot']])
 for i in range(int(round(END * FPS)) + 1):
     t = i / FPS; R, T = R0.copy(), T0.copy(); cock = sm(t, .02, COCK) * (1 - sm(t, COCK, HIT)); hit = sm(t, COCK + .02, HIT) * (1 - sm(t, HIT + .07, OFF + .08)); hurt = sm(t, HIT + .10, HOP) * (1 - sm(t, DONE - .05, DONE + .40)); one = cock + hit + hurt; one = min(1, one)
-    u = (t - HOP) / ONE; hop = np.sin(np.pi * (u % 1)) * (0 <= u < N); land = np.exp(-(u % 1) * 9) * (0 < u < N + .5); jar = np.exp(-max(0, t - HIT) * 9) * (t >= HIT)
+    u = (t - HOP) / ONE; hop = np.sin(np.pi * (u % 1)) * (0 <= u < N); land = 1.5 * (1 - np.exp(-(u % 1) * 22)) * np.exp(-(u % 1) * 9) * (0 < u < N + .5); jar = np.exp(-max(0, t - HIT) * 9) * (t >= HIT)
     T[h] = T0[h] + qrot(qinv(pq), A(.13 * one, -.03 * cock - .05 * hurt * (1 - hop) + .17 * hop - .02 * land * hurt, -.05 * cock + .10 * hit - .03 * hurt)); turn(R, T, 'Hips', -8 * cock - 20 * hit + 7 * hurt, 0, -5 * one)
     for n in ('Spine', 'Spine1', 'Spine2'): turn(R, T, n, -2 * cock - 3 * hit + 6 * hurt + 7 * land * hurt, 0, 2 * one)
     turn(R, T, 'Neck', 9 * hit - 17 * hurt * (1 - .5 * land) + 5 * jar); turn(R, T, 'Head', 14 * hit - 24 * hurt * (1 - .6 * land) - 6 * hop + 8 * jar, 0, 8 * hurt * np.sin(u * 2 * np.pi))
