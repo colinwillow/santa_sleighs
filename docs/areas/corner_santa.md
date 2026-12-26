@@ -274,3 +274,11 @@ Comedy, nobody is hurt. All of it is in `pieces/corner/people/struck.js` (the he
 - Not met: Karen while she talks or works, the carhop while she hangs the tray, Mabel (she ducks), children and animals (`CHILD`, they hop aside), Roger (he has his own way), Walter in his house (his own fight there). In the club they sit: only the upper body takes it.
 - What comes off: `LOOSE` in struck.js. `part` = a box round loose bits of the model itself, `prop` = something small of ours.
 - Voices: `audio/fo_<who>_light_1.mp3`, `_hard_1`, `_cross_1` (up to 3 each; who = oldman, neighbour, waitress, karen, mailman), names into `SAYS`. Missing = silent.
+
+## His arms stay out of his belly (Dec 26): `santa/belly.js`
+- One guard, the last thing of all in `santa/index.js` (after every `M.pose`, whoever wrapped it, and after the milk): nobody has to look after it in his own scene. Clips, `rig.js`, cars, stools, the sack: all the same.
+- It turns only the upper arm: the elbow swings out while the hand stays where it is; only what that leaves lifts the whole arm off him. A hand that `R.hand` put somewhere keeps its place, unless that place is in his belly or the way there leads through him. Elbow bend and lengths never change. In a blow (`H.F.busy`, `sore`) it does nothing.
+- His shape is measured once on his own skin (26 heights x 36 directions) and bends with his back. About .17 ms a frame on the test computer. Numbers: `BELLY` at the top of the file.
+- Measure: `node tools/belly.mjs "query" steps...` (depth and jump per frame, without and with it in the same pose, and pictures). `CORNER.H.belly.on = false` switches it off.
+- The stool clips were wrong themselves, an elbow could not save them: `sit_counter`, `sit_counter_drink` (WHO=3) sit 7 cm further back, hands wider; the glass stands 24 cm to his left, not right before him (`LEFT` in `assets/diner/room.js`).
+- Sheet: `images/feedback/push/corner/belly.jpg`.
