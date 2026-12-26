@@ -83,3 +83,13 @@ Returns → "product recall" → "scheduled maintenance" → a magnetic sign on 
 - **Afterwards:** he is dressed, the bag is in his hand, the door is open. You know him without a word being said.
 
 **Colour rule, corrected (Colin, Dec 26, evening):** "I probably shouldn't have told you to go wild with the colors ... those colors are just getting out there." So the old toy magic is NOT purple, pink and gold everywhere. Stay in our quiet palette; what is special gets ONE strong colour on a big calm surface. Bigger means scale and contrast, not more colours and more parts.
+
+## The rival next door (Colin's idea, Dec 26; which kind of man is OPEN)
+**Colin:** "Santa has sort of like, I don't want to say an arch nemesis ... just some guy in the neighborhood that him and Santa just really butt heads. They're always competing, trying to outdo each other ... Santa's like throwing stuff in his yard or plowing snow [there] ... they secretly kind of hate each other. Maybe there's a story arc where later they end up teaming up." Either "so into Christmas that Santa's almost annoyed by it", or "anti-Christmas, and Santa literally is Christmas". "Both would work great."
+**Producer's proposal, not decided: the one who is too much into Christmas.** Working name GLENN. Neighborhood decorating champion, plays Santa at the mall, spotless suit, perfect teeth, clipboard. Everyone thinks he is the better Santa. He has no idea that Nick is the real one, and gives him tips. Nick can't say it. Christmas haters are common, and Karen and Walter already complain.
+- Walter lives on the one side (tidy, quiet, "That's cedar."), Glenn on the other.
+- Small war, always there, never a must: plow the snow into his drive (next morning it is back in Nick's), knock over his nutcrackers, steal bulbs, turn his inflatable Santa round. He answers each time, one size bigger.
+- It feeds the story: the evil toys LOVE his house, the most Christmas on the street. His nutcrackers join them. His yard could be a fight.
+- Turn: his house is gone, he sits on the curb in his suit, first time without the smile. Nick gives him a milk. They team up; he is terrible at it and hits things with the trophy.
+- Payoff near the end: he sees the sleigh. Long pause. "You let me give you TIPS."
+Picture: images/feedback/push/rival/1_fence (this is him; 2_sheet doesn't match him, redraw it before a model is made).
