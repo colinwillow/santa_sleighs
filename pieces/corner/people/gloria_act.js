@@ -3,14 +3,11 @@
 // The seat view: when the curtain opens and no thumb is on the glass, he sits at the front of the bar and the picture stays there. Any push of a stick, or a button, gives the camera back at once.
 import * as T from 'three';
 import { gloria, RATE } from './gloria.js';
-import { knitting } from './gloria_bar.js';
-import { seatOf } from '../../../assets/club/bar.js';
-import { GLORIA } from '../../../assets/club/guests.js';
-import { FY, TOP, OUT, SX } from '../../../assets/club/plan.js';
+import { girls } from './gloria_girls.js';
+import { tools, SIDE } from './gloria_body.js';
+import { FY, SX, CHAIRS5 } from '../../../assets/club/plan.js';
 import { sweaters } from './gloria_sweater.js';
 import { rig } from '../santa/rig.js';
-import { work } from './gloria_floor.js';
-import { picture } from '../strips.js';
 import { hatOff } from '../santa/hatoff.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (x, a, b) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), PI = Math.PI;
 // seconds. walk: from the curtain; tada; pick: she bends for the wool; leave: she goes
@@ -26,26 +23,14 @@ const SAY = [[.5, 'ms_cough', .5, .85], [1.5, 'ms_cough', .35, 1.1], [16.2, 'st_
 // from Santa's stool (not in the close shot): metres to the left, so that he covers less of the room, and how much of the angle, upright and sideways
 const FRAME = { tall: [-.20, .70], wide: [-.46, 1] };
 const SHOTS = [[-9, [-.02, 2.06, 4.20], [.14, 1.55, -1.95], 50, 40, .35], [18.0, [.34, 2.32, -.42], [.0, 2.23, -1.9], 34, 30, .05], [21.9, [-.02, 2.06, 4.20], [.14, 1.55, -1.95], 49, 39, .55], [35.6, [-.02, 2.06, 4.20], [.22, 1.5, -2.1], 50, 40, 0]].map(([t, a, b, ...q]) => [t, [a[0] + SX, a[1], a[2]], [b[0] + SX, b[1], b[2]], ...q]);
-const SEAT = 4;
-// between two numbers. seat: her hip bones above the seat; turn: she sits a bit towards the room; foot: [out to the side, above the rail's floor, before the middle of the stool]; rest: how long a break is; far: from so many metres between her and Santa she is made of fewer triangles (back, there)
-const BAR = { hip: .93, turn: .22, foot: [.10, .275, .13], stool: .55, up: 1.1, hurry: 2.1, sigh: .6, light: 3.1, far: [2.4, 2.8], stitch: 1.55, rows: 150, rest: 24 };
+const SEAT = 5, PACE = RATE.walk;
 export async function act(A, H) {
   const S = H.S, root = A.root, ry = root.rotation.y, w = (x, y, z, o = V()) => root.localToWorld(o.set(x, y, z)), mark = A.spots.gloria_mark.at, back = A.spots.gloria_curtain.at;
-  const p = await gloria(S, { at: [0, -50, 0], yaw: 0, alone: 1 }), W = await sweaters(S, p), B = p.B, R = rig(B), O = hatOff(H.B).catch(() => null), RS = rig(H.B); let hat = null; O.then(o => { if (o) { hat = o; S.scene.add(o.hat); } }); p.seat = true; p.deaf = () => true; B.root.visible = false;
-  const all = Object.values(B.bones), was = all.map(b => b.quaternion.clone()), qa = new T.Quaternion(), qb = new T.Quaternion(), qc = new T.Quaternion(), X = V(1, 0, 0), Y = V(0, 1, 0), a = V(), b = V(), c = V(), bone = n => B.bones['mixamorig_' + n]; let held = false, pose0 = null; const KN = knitting(S, B, W); S.solids.push(p.solid);
-  const say = (n, v, r) => A.say(n, v, r), turn = (n, axis, r) => { if (Math.abs(r) < 1e-4) return; const o = bone(n); o.parent.getWorldQuaternion(qa); qb.setFromAxisAngle(axis, r); o.quaternion.premultiply(qc.copy(qa).invert().multiply(qb).multiply(qa)); o.updateMatrixWorld(true); };
-  // ---- her feet: they stand where they stand; when she has moved on from one of them it takes a step
-  const F = { k: 0, set: null, L: null, R: null, sway: 0, low: 0 }, SIDE = [['Left', 1], ['Right', -1]]; const STEP = { time: .40, high: .055, far: .05, turn: .30, ahead: .5 };
-  const learn = () => { /* how her feet stand under her when she just stands */ B.root.getWorldQuaternion(qa); const e = SIDE.map(([s, k]) => { const f = bone(s + 'Foot'), o = B.root.worldToLocal(a.setFromMatrixPosition(f.matrixWorld)).clone(), q = qa.clone().invert().multiply(f.getWorldQuaternion(new T.Quaternion())); return { o, q, k }; }); const z = (e[0].o.z + e[1].o.z) / 2, y = Math.min(e[0].o.y, e[1].o.y); for (const q of e) q.o.set(q.k * .115, y, z + (q.k > 0 ? .03 : -.02)); F.set = e; };
-  const foot = (s, x, z, yaw, o) => { const q = F.set[s].o, n = Math.sin(yaw), m = Math.cos(yaw); o.x = x + m * q.x + n * q.z; o.z = z - n * q.x + m * q.z; o.yaw = yaw; return o; };
-  const land = () => { SIDE.forEach((_, i) => { const f = bone(SIDE[i][0] + 'Foot'); a.setFromMatrixPosition(f.matrixWorld); F[i] = { x: a.x, z: a.z, yaw: p.yaw, t: -1, y: 0 }; }); };
-  const want = {}, feet = (dt, vx, vz, vr) => { const k = STEP.ahead * STEP.time * 1.6, tx = p.pos.x + vx * k, tz = p.pos.z + vz * k, tr = p.yaw + vr * k; let up = -1; for (const i of [0, 1]) if (F[i].t >= 0) up = i;
-    if (up < 0) { let best = 1, pick = -1; for (const i of [0, 1]) { foot(i, tx, tz, tr, want); const m = Math.max(Math.hypot(want.x - F[i].x, want.z - F[i].z) / STEP.far, Math.abs(want.yaw - F[i].yaw) / STEP.turn) * (F.last === i ? .75 : 1); if (m > best) { best = m; pick = i; } } if (pick >= 0) { const f = F[pick]; f.t = 0; f.x0 = f.x; f.z0 = f.z; f.r0 = f.yaw; up = F.last = pick; } }
-    if (up >= 0) { const f = F[up]; f.t += dt / STEP.time; foot(up, tx, tz, tr, want); const u = clamp(f.t), e = u * u * (3 - 2 * u); f.x = f.x0 + (want.x - f.x0) * e; f.z = f.z0 + (want.z - f.z0) * e; f.yaw = f.r0 + (want.yaw - f.r0) * e; f.y = Math.sin(u * PI) * STEP.high; if (f.t >= 1) { f.t = -1; f.y = 0; say('st_wood', .16, 1.7); } }
-    F.sway += ((up < 0 ? 0 : up ? 1 : -1) * .028 - F.sway) * (1 - Math.exp(-7 * dt)); };
-  const stand = k => { if (k <= 0) return; SIDE.forEach(([s], i) => { const f = F[i]; a.set(f.x, p.pos.y + F.set[i].o.y + f.y, f.z); qb.setFromAxisAngle(Y, f.yaw).multiply(F.set[i].q); R.foot(s, a, { k, turn: qb }); }); };
+  const p = await gloria(S, { at: [0, -50, 0], yaw: 0, alone: 1 }), W = await sweaters(S, p), B = p.B, R = rig(B), O = hatOff(H.B).catch(() => null), RS = rig(H.B); let hat = null; O.then(o => { if (o) { hat = o; S.scene.add(o.hat); } }); p.seat = true; p.deaf = () => true; B.root.visible = false; const D = await girls(A, H, p);
+  const K = tools(p, (n, v, r) => A.say(n, v, r)), { turn, F, learn, land, feet, stand, put, before, after, fresh, bone } = K, qa = new T.Quaternion(), qb = new T.Quaternion(), qc = new T.Quaternion(), X = V(1, 0, 0), Y = V(0, 1, 0), a = V(), b = V(), c = V(); S.solids.push(p.solid);
+  const say = (n, v, r) => A.say(n, v, r);
   // ---- her hands, in her own axes: [height of the hem, x, y, z] as in gloria_sweater.js
-  const HANDS = [[0, .31, .60, .10], [1, .24, 1.18, .17], [1.5, .27, 1.48, .17], [2, .20, 1.62, .20], [3, .19, 1.26, .42]], put = (o, x, y, z) => B.root.localToWorld(o.set(x, y, z)), hold = H3 => { let q = 0; while (q < HANDS.length - 2 && HANDS[q + 1][0] < H3) q++; const f = clamp((H3 - HANDS[q][0]) / (HANDS[q + 1][0] - HANDS[q][0])); return [1, 2, 3].map(i => HANDS[q][i] + (HANDS[q + 1][i] - HANDS[q][i]) * f); };
+  const HANDS = [[0, .31, .60, .10], [1, .24, 1.18, .17], [1.5, .27, 1.48, .17], [2, .20, 1.62, .20], [3, .19, 1.26, .42]], hold = H3 => { let q = 0; while (q < HANDS.length - 2 && HANDS[q + 1][0] < H3) q++; const f = clamp((H3 - HANDS[q][0]) / (HANDS[q + 1][0] - HANDS[q][0])); return [1, 2, 3].map(i => HANDS[q][i] + (HANDS[q + 1][i] - HANDS[q][i]) * f); };
   const lift = (u, n) => { /* the first one sticks at the hairdo, she tugs twice */ if (n) return sm(u, 0, 1) * 3; return u < .42 ? sm(u, 0, .42) * 1.62 : u < .72 ? 1.62 + .10 * Math.max(0, Math.sin((u - .42) / .30 * PI * 4)) : 1.62 + sm(u, .72, 1) * 1.38; };
   // ---- Santa takes his hat off to her
   const manners = { k: 0, on: false, bare: false }, doff = dt => { if (!hat) return; const M = manners; M.k = clamp(M.k + (M.on ? dt : -dt) / 1.5); if (M.k <= 0) { if (M.bare) { hat.bare(false); hat.hat.visible = false; M.bare = false; } return; } if (!H.B.root.visible) return; const HB = H.B, head = HB.bones.mixamorig_Head, yaw = H.P.yaw, n = Math.sin(yaw), m = Math.cos(yaw), k = M.k, off = k > .34; c.copy(hat.tip).applyMatrix4(head.matrixWorld);
@@ -56,52 +41,25 @@ export async function act(A, H) {
   const film = { on: false, t: 0, want: 0 }, free = () => { film.want = 0; H.B.nosmoke = false; if (!film.on) return; film.on = false; H.C.lens(innerWidth, innerHeight); }, busy = I => Math.hypot(I.x || 0, I.y || 0) > .3 || Math.abs(I.yaw || 0) + Math.abs(I.pitch || 0) > .004 || I.jump || I.slide;
   let idle = 9; const read = H.I.read; H.I.read = dt => { read(dt); if (busy(H.I)) { idle = 0; free(); } else idle += dt; };
   const look = () => { let q = SHOTS[0], end = TIME; for (let i = 0; i < SHOTS.length; i++) if (film.t >= SHOTS[i][0]) { q = SHOTS[i]; end = SHOTS[i + 1]?.[0] ?? TIME; } const cam = H.cam, r = innerWidth / innerHeight, tall = r < 1, u = sm(film.t, Math.max(0, q[0]), end); const [left, part] = q[1][2] > 3 ? tall ? FRAME.tall : FRAME.wide : [0, 1]; w(q[1][0] + left, q[1][1], q[1][2], a); w(...q[2], b); a.addScaledVector(c.subVectors(b, a).normalize(), q[5] * u); cam.position.copy(a); cam.up.copy(Y); cam.lookAt(b); const n = .08, h = n * Math.tan((tall ? q[3] : q[4]) * part * PI / 360), e = h * r; cam.projectionMatrix.makePerspective(-e, e, h, -h, n, 400); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); cam.updateMatrixWorld(true); H.B.hide(false); };
-  const step0 = H.step; H.step = (dt, ...r) => { step0(dt, ...r); if (dt > 0) doff(dt); if (film.want > 0 && (film.want -= dt, H.seat?.settled || film.want <= 0)) { film.want = 0; film.on = H.B.nosmoke = true; A.club.order?.(); } if (film.on) { if (!A.inside) free(); else look(); } };
+  const step0 = H.step; H.step = (dt, ...r) => { step0(dt, ...r); if (dt > 0) { doff(dt); rest5(); } if (film.want > 0 && (film.want -= dt, H.seat?.settled || film.want <= 0)) { film.want = 0; film.on = H.B.nosmoke = true; A.club.order?.(); } if (film.on) { if (!A.inside) free(); else look(); } };
   let t0 = 0, on = false, clip = '', pull = -1, done = 0; const at = V(), old = { x: 0, z: 0, r: 0 };
   const M = mark, way = (t, o) => { let i = 0; while (i < WAY.length - 2 && WAY[i + 1][0] < t) i++; const q = WAY[i], r = WAY[i + 1], f = sm(t, q[0], r[0]); w(M[0] + q[1] + (r[1] - q[1]) * f, M[1], M[2] + q[2] + (r[2] - q[2]) * f, o); o.r = ry + q[3] + (r[3] - q[3]) * f; return o; };
-  // ---- at the bar: sit (she knits), off (down from the stool), go (to the curtain), wait (behind it), home (back), on (up again)
-  const SLOW = RATE.walk, Q = seatOf(GLORIA), sitYaw = ry + Q.ry + BAR.turn, OUTSIDE = [Q.x + Q.nx * BAR.stool, Q.z + Q.nz * BAR.stool, FY], G = work({ A, H, S, p, w, R, turn, feet, land, stand, F, put, OUTSIDE, SLOW }); let life = 'floor', leg = 0, first = true, lt = 0, kind = 1, grown = .35, beat = 0, gaze = 0, up = 0, rest = 7, seatPos = null, inv = new T.Matrix4(), pulling = 0, roll = 0; const lv = V(), rv = V(), dl = V(), dr = V(), ball = V(), sd = V(), fw = V(), hp = V(), q0 = new T.Quaternion();
-  const before = () => { if (held) all.forEach((o, i) => o.quaternion.copy(was[i])); if (pose0) B.model.position.copy(pose0); }, after = () => { all.forEach((o, i) => was[i].copy(o.quaternion)); held = true; pose0 = (pose0 || V()).copy(B.model.position); };
-  const sitDown = () => { /* where her feet would stand so that she sits in the middle of the stool */ p.pos.set(0, 0, 0); const y = p.yaw; p.yaw = sitYaw; for (const n in p.w) p.w[n] = n === 'sit' ? 1 : 0; p.go('sit'); before(); p.step(0); after(); hp.setFromMatrixPosition(bone('Hips').matrixWorld); w(Q.x, FY + BAR.hip, Q.z, a); seatPos = V(a.x - hp.x, a.y - hp.y, a.z - hp.z); p.yaw = y; };
-  const knit = (dt, k) => { // k = 1 she works, 0 = her hands are down
-    const me = H.P.pos, d = Math.hypot(me.x - p.pos.x, me.z - p.pos.z), guest = d < 1.7 ? 1 : 0; rest -= dt; if (rest < 0) { rest = guest ? 6 + Math.random() * 4 : 10 + Math.random() * 9; up = guest ? 2.2 : 1.6; } up = Math.max(0, up - dt); const lookUp = sm(up, 0, .5); gaze += ((up > 0 && guest ? clamp(wrap(Math.atan2(me.x - p.pos.x, me.z - p.pos.z) - p.yaw), -1.25, 1.25) : 0) - gaze) * (1 - Math.exp(-4 * dt));
-    fw.set(Math.sin(p.yaw), 0, Math.cos(p.yaw)); sd.set(fw.z, 0, -fw.x); turn('Neck', Y, gaze * .45); turn('Head', Y, gaze * .55); turn('Spine1', sd, .05); turn('Neck', sd, .16 * (1 - lookUp)); turn('Head', sd, .20 * (1 - lookUp) - .02);
-    // stitch by stitch: the right needle dips in, goes round, comes back; every eighth she draws wool from the ball
-    const slow = 1 - .75 * lookUp; const b0 = Math.floor(beat / 8); beat += dt * BAR.stitch * slow * k; if (Math.floor(beat / 8) > b0) { pulling = 1; grown = Math.min(1, grown + 8 / BAR.rows); if (d < 4) say('ms_rustle', .10, 1.8); } pulling = Math.max(0, pulling - dt / .7); const u = beat % 1 * PI * 2, draw = Math.sin(pulling * PI); roll += pulling > 0 ? dt * 2.2 * draw : 0;
-    hp.setFromMatrixPosition(bone('Hips').matrixWorld); const place = (o, x, y, z) => o.copy(hp).addScaledVector(sd, x).addScaledVector(Y, y).addScaledVector(fw, z); place(lv, .105, .245 + .006 * Math.sin(u + 1), .335); place(rv, -.105 - .012 * Math.cos(u) - .10 * draw, .245 + .016 * Math.sin(u) + .07 * draw, .335 + .012 * Math.cos(u) + .04 * draw);
-    dl.copy(sd).multiplyScalar(-.80).addScaledVector(Y, .42).addScaledVector(fw, .34).normalize(); dr.copy(sd).multiplyScalar(.80 - .14 * Math.sin(u)).addScaledVector(Y, .42 + .16 * Math.cos(u)).addScaledVector(fw, .42).normalize();
-    R.hand('Left', lv, { k, along: dl, lean: 0 }); R.hand('Right', rv, { k, along: dr, lean: 0 }); R.at('Left', 'fist', lv); R.at('Right', 'fist', rv); w(Q.x - Q.nx * (OUT - .16) + Q.nz * .30, FY + TOP + .055, Q.z - Q.nz * (OUT - .16) - Q.nx * .30, ball); if (k > .5) KN.step({ left: lv, right: rv, dl, dr, ball, turn: roll, side: sd, fwd: fw, grown, kind }); else KN.show(false); };
-  const rail = k => { if (k <= 0) return; fw.set(Math.sin(sitYaw), 0, Math.cos(sitYaw)); sd.set(fw.z, 0, -fw.x); q0.setFromAxisAngle(Y, sitYaw); SIDE.forEach(([s, m]) => { w(Q.x, FY + BAR.foot[1], Q.z, c).addScaledVector(sd, m * BAR.foot[0]).addScaledVector(fw, BAR.foot[2]); R.foot(s, c, { k, turn: F.set ? qb.copy(q0).multiply(F.set[0].k === m ? F.set[0].q : F.set[1].q) : undefined }); }); };
-  // ---- her clothes: at work trousers and boots under the wool, in her number the old costume
-  const U0 = B.skin.material.uniforms, paint = [[U0.uMap.value, U0.uLit.value], null]; let dressed = 0; await Promise.all(['gloria_work.webp', 'gloria_work_lit.webp'].map(f => picture(new URL('./' + f, import.meta.url).href))).then(v => { paint[1] = v; }, () => {}); const clothes = n => { if (dressed === n || !paint[n]) return; dressed = n; [U0.uMap.value, U0.uLit.value] = paint[n]; };
-  const star = { ready: () => on || life === 'wait' || life === 'stage', get life() { return life; }, G, sitAt: () => { life = 'sit'; seatPos = null; first = false; }, visit(i) { G.visit(i); }, leave() { G.leave(); },
-    // every frame while no number is on; seen = somebody can see into the club
-    idle(dt, seen, call) { if (on || dt <= 0) return; if (!seen) { if (B.root.visible) { B.root.visible = false; W.step(false); KN.show(false); } if (!first) { first = true; G.out = false; G.leave(); G.cig.back(); p.solid.x = 1e4; } return; }
-      if (!F.set) { p.pos.set(0, 0, 0); p.yaw = 0; p.go('stand'); for (const n in p.w) p.w[n] = n === 'stand' ? 1 : 0; p.step(0); learn(); after(); }
-      // he has just come in: there she is, at the end of the catwalk
-      if (first) { first = false; life = 'floor'; G.start(); p.go('stand'); } if (life === 'stage') { life = 'floor'; G.from('hide'); p.yaw = ry; }
-      if (!seatPos) { const v = p.pos.clone(), n = p.now; sitDown(); p.pos.copy(v); p.go(n); for (const k in p.w) p.w[k] = k === n ? 1 : 0; } B.root.visible = life !== 'wait'; clothes(1); if (W.on !== 0) { W.wear(0); W.away(); } lt += dt; const set = n => { life = n; lt = 0; };
-      if (life === 'wait') { if (!call) { set('floor'); G.from('hide'); p.yaw = ry; } else { W.step(false); return; } }
-      before(); let hands = 0, feetK = 0; { const d = Math.hypot(H.P.pos.x - p.pos.x, H.P.pos.z - p.pos.z); W.far1(d > BAR.far[W.far ? 0 : 1]); } G.out = life === 'floor';
-      if (life === 'sit') { p.pos.copy(seatPos); p.yaw = sitYaw; p.go('sit'); hands = feetK = 1; if (call || lt > BAR.rest || (G.visiting >= 0 && lt > .8)) set('sigh'); }
-      if (life === 'sigh') { p.pos.copy(seatPos); p.yaw = sitYaw; hands = 1 - sm(lt, BAR.sigh * .4, BAR.sigh); feetK = 1; if (lt > BAR.sigh) { set('off'); p.go('stand'); say('dn_squeak', .5, .9); } }
-      if (life === 'off' || life === 'on') { const u = life === 'off' ? lt / BAR.up : 1 - lt / BAR.up, e = sm(u, .05, .85); w(OUTSIDE[0], FY, OUTSIDE[1], b); p.pos.lerpVectors(seatPos, b, e); p.pos.y = seatPos.y + (b.y - seatPos.y) * sm(u, .1, .7); p.yaw = sitYaw; feetK = 1 - sm(u, .05, .35); if (life === 'on' && u < .6) p.go('sit'); if (lt >= BAR.up) { if (life === 'off') { set('floor'); G.from('bar'); } else { set('sit'); p.pos.copy(seatPos); kind = kind === 0 ? 1 : kind === 1 ? 3 : 0; grown = Math.min(grown, .8); } } }
-      else if (life === 'turn') { p.go('stand'); if (p.face(sitYaw, dt) < .06) { set('on'); say('dn_squeak', .4, .8); } }
-      else if (life === 'floor') { const q = G.step(dt, call); if (q === 'hide') { set('wait'); B.root.visible = false; W.step(false); p.solid.x = 1e4; return; } if (q === 'bar') set('turn'); }
-      p.step(dt); after(); if (life === 'sigh') { fw.set(Math.sin(p.yaw), 0, Math.cos(p.yaw)); sd.set(fw.z, 0, -fw.x); const g = Math.sin(clamp(lt / BAR.sigh) * PI); turn('Spine2', sd, -.10 * g); turn('Head', sd, -.22 * g); }
-      if (life === 'floor') G.pose(dt); else { F.k = 0; G.cig.step(dt); }
-      for (const o of B.root.children) if (o !== B.model) o.visible = life === 'floor' || life === 'turn'; if (feetK > 0) rail(feetK); if (hands > 0) knit(dt, hands); else KN.show(false); W.step(true); },
+  // his hands lie on the arms of the chair while somebody sits on his knee
+  const rest5 = () => { const i = D.chair, k = D.hold; if (i < 0 || k <= 0 || !A.inside) return; const [x, z, r] = CHAIRS5[i]; for (const [n, m] of SIDE) { const s = m * .40, f = .20; w(x + Math.cos(r) * s + Math.sin(r) * f, FY + .70, z - Math.sin(r) * s + Math.cos(r) * f, c); RS.hand(n, c, { k, at: 'palm', palm: b.set(0, -1, 0), lean: 0 }); } };
+  const star = { ready: () => on || D.gloria.life === 'wait' || D.gloria.life === 'stage', get life() { return D.gloria.life; }, D, get G() { return (D.out || D.gloria).G; }, /* who is up on the boards just now: the light goes with her */ get lit() { const g = D.out; return g?.life === 'floor' && g.p.pos.y > FY + A.root.position.y + .2 ? g.p.pos : null; }, visit(i) { D.visit(i); }, leave() { D.leave(); },
+    // every frame, number or not; seen = somebody can see into the club, rate = how fast the tune limps along
+    idle(dt, seen, call, rate = 1) { if (dt > 0) D.step(dt, seen, call, rate); },
     time: TIME, p, W, film, get t() { return t0; },
-    come() { W.far1(false); clothes(0); G.out = false; on = true; t0 = 0; done = 0; pull = -1; F.k = 0; clip = 'stand'; life = 'stage'; KN.show(false); RATE.walk = SLOW; w(...back, p.pos); p.yaw = ry; p.go('stand'); B.root.visible = true; W.wear(0); W.away(); held = false; A.club.pile(1); if (idle > .8 && A.inside && H.P.grounded !== false && !window.DRIVE?.on) { const s = H.seat; if (!s?.busy) A.sitAt(H, SEAT, true); film.want = 1.5; } },
-    gone() { on = false; life = 'stage'; clothes(1); kind = (kind + 1) % 4; if (kind === 2) kind = 3; grown = 0; p.pos.y = -50; p.solid.y0 = p.solid.y1 = -50; p.solid.x = 1e4; free(); manners.on = false; B.root.visible = false; W.wear(null); W.away(); W.step(false); A.club.pile(1); },
+    come() { D.lend(); W.far1(false); on = true; t0 = 0; done = 0; pull = -1; F.k = 0; clip = 'stand'; RATE.walk = PACE; w(...back, p.pos); p.yaw = ry; p.go('stand'); B.root.visible = true; W.wear(0); W.away(); fresh(); A.club.pile(1); if (idle > .8 && A.inside && H.P.grounded !== false && !window.DRIVE?.on) { const s = H.seat; if (!s?.busy) A.sitAt(H, SEAT, true); film.want = 1.5; } },
+    gone() { if (!on) return; on = false; p.pos.y = -50; p.solid.y0 = p.solid.y1 = -50; p.solid.x = 1e4; free(); manners.on = false; B.root.visible = false; W.wear(null); W.away(); W.step(false); D.back(); A.club.pile(1); },
     step(dt, t) { if (!on) return; const was0 = t0; t0 = t; film.t = t; const ran = x => was0 < x && t >= x, show = A.club.stage; if (dt <= 0) return;
       for (const [x, n, v, r] of SAY) if (ran(x)) say(n, v, r); for (const [x, n] of CLIP) if (t >= x && x >= done) { done = x + .001; if (n !== clip) { clip = n; p.go(n); if (n === 'yawn') p.A.yawn.time = 2.3; } }
       // the clips begin where they left off, whatever was laid on top is taken away first
-      if (held) all.forEach((o, i) => o.quaternion.copy(was[i])); if (pose0) B.model.position.copy(pose0);
+      before();
       const walks = t >= TT.walk && t < TT.there || t > 44.6;
       if (walks) { if (t < 20) p.walk(w(M[0], M[1], M[2], at).x, at.z, dt); else p.walk(w(back[0], back[1], back[2] - .3, at).x, at.z, dt); if (t < 20 && Math.hypot(at.x - p.pos.x, at.z - p.pos.z) < .08 && clip === 'walk') { clip = 'stand'; p.go('stand'); } } else if (t >= TT.there) { way(t, at); const k = 1 - Math.exp(-9 * dt); p.pos.x += (at.x - p.pos.x) * k; p.pos.z += (at.z - p.pos.z) * k; p.yaw += t < TT.there + .8 ? wrap(at.r - p.yaw) * k : (at.r - p.yaw) * k; }
-      for (const o of B.root.children) o.visible = true;
-      p.step(dt); all.forEach((o, i) => was[i].copy(o.quaternion)); held = true; pose0 = (pose0 || V()).copy(B.model.position); if (!F.set) { p.step(0); learn(); }
+      
+      p.step(dt); after(); if (!F.set) { p.step(0); learn(); }
       // feet
       const plant = !walks && t >= TT.there - .2; if (plant && !F.k) land(); if (!plant && t > 20 && F.k) F.k = 0; if (t < TT.walk) F.k = 0; if (plant) { F.k = Math.min(1, F.k + dt / .25); feet(dt, (p.pos.x - old.x) / dt, (p.pos.z - old.z) / dt, (p.yaw - old.r) / dt); } else F.sway *= Math.exp(-6 * dt); old.x = p.pos.x; old.z = p.pos.z; old.r = p.yaw;
       const s = Math.sin(p.yaw), n = Math.cos(p.yaw), side = a.set(n, 0, -s).clone(), fwd = b.set(s, 0, n).clone();

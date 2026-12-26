@@ -30,5 +30,7 @@ export function hum(root, k, vol = 1, rate = 1) {
   if (EAR.only && !EAR.only.has(k)) return;
   if (EAR.test) heard.push('~' + k); if (!ac || ac.state !== 'running' || !EAR.on || !loops[k]) return; const id = root.uuid + k, [f, len] = loops[k], g0 = vol * far(root) * gain(f); let l = runs.get(id);
   if (!l) { if (!buf[f] || g0 < .02) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[f]; s.loop = true; s.loopStart = .1; s.loopEnd = len + .1; g.gain.value = 0; s.connect(g); g.connect(out); s.start(); runs.set(id, l = { s, g }); if (runs.size > 12) { const [a, b] = runs.entries().next().value; b.s.stop(); runs.delete(a); } }
-  const t = ac.currentTime; l.g.gain.cancelScheduledValues(t); l.g.gain.setTargetAtTime(g0, t, .06); l.g.gain.setTargetAtTime(0, t + .25, .12); l.s.playbackRate.setTargetAtTime(rate, t, .06);
+  const t = ac.currentTime; l.p = (l.p || 0) + (t - (l.t ?? t)) * (l.r ?? 1); l.t = t; l.r = rate; l.len = len; l.g.gain.cancelScheduledValues(t); l.g.gain.setTargetAtTime(g0, t, .06); l.g.gain.setTargetAtTime(0, t + .25, .12); l.s.playbackRate.setTargetAtTime(rate, t, .06);
 }
+// where a loop is just now, in seconds of its file, or null while nobody can hear it: for somebody who dances to it (pieces/corner/people/gloria_beat.js)
+export function playing(root, k) { const l = runs.get(root.uuid + k); if (!l || !ac || ac.state !== 'running') return null; const p = l.p + (ac.currentTime - l.t) * l.r; return p < l.len + .1 ? p : (p - .1) % l.len + .1; }
