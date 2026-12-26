@@ -30,7 +30,8 @@ export function tables(P) {
   const B = P.part('tables', { mat: 'wood', hp: 60 }); for (const [x, z] of TABLES) { B.push(x, y, z); disc(B, [[.40, .74], [.415, .755], [.41, .785], [.39, .79], [0, .79]], .42, { pl: PL.bartop, c: W, ink: .010, ang: 60 }, 20); turned(B, [[.25, 0], [.25, .025], [.05, .07], [.035, .12], [.035, .74]], { c: 0x3a3f38, t: 'metal', ink: .008 }, 12); B.pop(); P.round(x, z, .40, y, y + .79); }
   CHAIRS.forEach(([x, h, z, r, tip], i) => { const C = P.part('chair' + i, { at: [x, y + h, z], rot: [0, r, tip], mat: 'wood', hp: 10 }); chair(C); if (!h) P.round(x, z, .21, y, y + .5, 'chair' + i); });
   // a candle in a jar, a game of cards nobody finished
-  { const [x, z] = TABLES[0]; B.push(x + .10, y + .793, z - .06); turned(B, [[.036, 0], [.048, .09]], { c: 0xb4452e, e: .8, ink: .005 }, 9); turned(B, [[.046, .085], [0, .055]], { c: 0xffd98a, e: 1, hull: 0, ink: 0 }, 9); B.pop(); for (let i = 0; i < 7; i++) { B.push(x - .14 + (i % 4) * .05, y + .794 + i * .001, z + .05 + (i * 5 % 3) * .07, i * .9); B.quad([-.03, 0, .042], [.03, 0, .042], [.03, 0, -.042], [-.03, 0, -.042], { c: i % 3 ? 0xd8cfb4 : 0x9c2f26, ink: .005 }); B.pop(); } }
+  for (const [[x, z], k] of [[TABLES[0], .10], [TABLES[1], .26]]) { B.push(x + k, y + .793, z - .06); turned(B, [[.036, 0], [.048, .09]], { c: 0xb4452e, e: .8, ink: .005 }, 9); turned(B, [[.046, .085], [0, .055]], { c: 0xffd98a, e: 1, hull: 0, ink: 0 }, 9); B.pop(); }
+  { const [x, z] = TABLES[0]; for (let i = 0; i < 7; i++) { B.push(x - .14 + (i % 4) * .05, y + .794 + i * .001, z + .05 + (i * 5 % 3) * .07, i * .9); B.quad([-.03, 0, .042], [.03, 0, .042], [.03, 0, -.042], [-.03, 0, -.042], { c: i % 3 ? 0xd8cfb4 : 0x9c2f26, ink: .005 }); B.pop(); } }
 }
 // ---- against the walls
 export function round(P) {

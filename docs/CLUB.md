@@ -11,3 +11,9 @@ Colin, Dec 25: Santa drinking milk in a run-down club with a stylized, heavy, ol
 - **Feeling for the people** (Colin named the animated show "Common Side Effects"): large heads, tiny features close together, soft heavy bodies, small awkward movements, sad and strange and likeable. Only the feeling; faces, drawing and characters are our own, in our look.
 - **Pictures:** images/feedback/push/club: 1_room, 2_show, 3_gloria (sheet for the 3D model), 4_outside. Drawn by docs/vision/gen_club.py.
 - **The finale (Colin: "a big lady and a little Christmas thing"):** at the very end the last sweater does come off, and she stands there in her old showgirl costume: red sequins, white fur trim, white tights, long green gloves, a feather fan like a Christmas tree with half the bulbs dead (5_finale, 6_gloria_showgirl). Glorious and proud, never suggestive. Santa takes his hat off. The model is made in this costume; sweaters, fan and star are our own separate parts on top. Guests are always clearly old regulars.
+
+## Fuller, dingier, funnier (Colin, Dec 26)
+**Colin:** "It looks kind of bare both on the outside and the inside compared to the images. Kind of dingy but charming. Maybe the sign a little more on the nose, suggestive, an insinuation without being weird. Maybe some NPC characters. I love the snowman outside. An air vent fan, a trash can, a pile of snow, some stuff around the door."
+- **Targets now:** images/feedback/push/club/7_front.jpg (outside) and 8_inside.jpg (inside). 9_regulars.jpg: four regulars as a sheet for models.
+- **The sign's joke:** a striped pole and a neon stocking that slips down in three stages. Letter board: LIVE TONIGHT, GLORIA AND HER SWEATERS. That is as far as the insinuation goes; posters show sweaters.
+- **The regulars, off duty:** snowplow driver (then who has Santa's second job?), the tooth fairy, a man in a rabbit costume whose season is spring, a tiny old lady in fur who owns the place.

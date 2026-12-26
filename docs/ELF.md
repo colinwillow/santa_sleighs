@@ -9,6 +9,7 @@ Santa never has to go back for anything. What lies near him flies into his sack 
 ## The elf
 1. **On a leash:** stays within about 10 m, never in the way, never needs orders. Afraid of big monsters, hides, comes back.
 2. **The vacuum:** limp cloth bag on his back; motor on: it blows up like a balloon, bigger than he is, parts poke at it from inside. Too full: his feet leave the ground and Santa pulls him down by the boot.
+   **The machine on its own** (Colin, Dec 26): not on his back but on two wheels, dragged by the hose like the sack (5_cart.jpg), or floating like a small hot-air balloon (6_floating.jpg). If he is grabbed or knocked over he simply lets go. Santa could use it too. Every piece makes a fat bulge in the hose. The cart is built first, as a switch next to the backpack; Colin chooses.
 3. **Grab and throw:** tap when beside him. The vacuum drops off by itself, like the sack; afterwards he gets it and puts it on again. Aimed like a grenade, same arc. At an enemy: he clings to its head and blinds it. At a ledge or window: he climbs in.
 4. **Being him:** thrown into somewhere, the player is the elf until he comes out: crawl spaces, ducts, narrow chimneys, attics. Opens the door for Santa, lets down a ladder, throws a switch. Small, weak, quick, sees things from below.
 
