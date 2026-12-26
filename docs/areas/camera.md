@@ -35,6 +35,16 @@
 - **Things dissolve, `santa/clear.js`:** what is nearer to the lens than about half of the way to him, and what covers him, gets holes in dots. Every paint of the game that knows its depth (`in float vD`) can do it by itself; nobody has to mark anything. `cells()` reads the real shapes of what is placed, because many trees have no stop. Never dissolved: people, monsters (`S.foes`, `S.hunts`), the ground (`userData.ground`), a room's ceiling. It costs only while something is in the way.
 - **Monsters never dissolve:** `passBy()` in camera.js. The lens stays before a monster that comes from behind; when there is no room left, one quick arc over its head (`PAST.hop` seconds). Measured with a nutcracker: over a third of the picture for .15 s at the longest (before: .90 s).
 
+## The way round things (Dec 26, `WAY` in `santa/camera.js`; Colin: "a better smart cam that doesn't show buildings between him and the camera, or goes up and over them")
+- Outdoors, ten times a second: where will he be now, in .25 s and in .5 s, and from which of 15 places (turned, steeper, nearer) is all of him to be seen then? The calmest free place wins; a new one only if clearly better and after .6 s (.25 s when half of him is covered). While he runs never turned more than 17 degrees, while he aims not at all. What is left dissolves (clear.js) or is cut at the wall's face.
+- People (`FOLK`, mailman, elf, old man) cost something when they stand near the lens or before him, and the lens is pushed out of them. With the full sack on his back he counts as thicker.
+- The boom moves on a spring: no jerk when a wall shortens it.
+- Rooms: every `see(A, ...)` holds its room until he is .4 m out of it (`band`), so the camera changes once at a door. Indoors the outdoor plan is off.
+- `C.face(yaw)` starts clean, for whoever hands the picture back (cars, scenes).
+- Measured in the first town, upright, computer only. 100 fixed views close to three houses: 2.2 % of him hidden before, .5 % now. The same 40 s walk round them: more than half hidden 7.4 % of the time before, 5.6 % now, sharpest jerk .17 m before, .13 now. Six interiors: one change at the door, none while swaying 30 cm on the threshold.
+- Diner, on the stool (`TALL.sit`, `BOTH` in `assets/diner/lens.js`): nearer, tipped down; when Mabel talks near him both are whole in the picture.
+- Not tested: phone, getting out of a car, the shop behind the toy shop, the garage gate. The plan costs about .3 ms ten times a second on the computer.
+
 ## At the wheel (`assets/cars/drive/view.js`, Dec 26)
 One camera for every vehicle on wheels, its distance from the vehicle's length and its height from how tall it is. Behind the car and a bit above; does not move at all on a straight; turns with the car at once and looks up to 1 m into the bend.
 Backwards for longer than .7 s it swings round and looks where he goes, forwards again it swings back. The right thumb turns it; after 1 s of driving it comes back. The left thumb steers the car, not the picture: straight up is straight on. While it looks backwards, left and right are swapped only after the thumb has come back to the middle once.
