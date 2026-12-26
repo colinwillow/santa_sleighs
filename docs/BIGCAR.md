@@ -79,9 +79,10 @@ What the picture does well, in words:
 `street.html?town=2` (`&at=street&karen=0`: right there; `&cover=0`: without the cover). Sheet `images/feedback/push/big/coupe_3.jpg`.
 - It stands beside the gate, nose to the road (`CLASSIC` in `pieces/town/plan.js`). Hand button at the nose: he takes the hem, walks backwards, the snow slides, the canvas lies in the drive. At the door: he gets in. Parked within 3.6 m of its place, hand button at the nose: the canvas goes back on, however crooked the car stands.
 - Cloth: `assets/cars/carcover.js` (one grid laid along the car's outline, no simulation). Times and who does what: `PULL` in `pieces/town/classic.js`. The car itself is only made when he comes within 9 m.
+- **The canvas is a bit too short (his: "you wouldn't really know it's there, but maybe that's part of the game"; sheet `cover_2.jpg`):** bumper, the lower half of the front wheels and one headlight peek out (`SHORT` in `carcover.js`); every 7.5 s the wind gets under one side, left and right in turn, runs along the car and the red shows (`GUST`). No arrow, no text. So the real car now stands under it from 16 m on (`PULL.near`).
 - Two cars there: whichever he sits in is `window.DRIVE`; the plow keeps its own place, and only the plow drives into the painted tunnel.
 - Moved in `yards.js` to make room: the flat inflatable, the broken sled, the broken fence with its post.
-- Measured in the drive, eight ways round: upright 49,000 to 99,000 triangles covered, up to 107,000 uncovered; sideways up to 111,000 and 118,000; at most 135 draws.
+- Measured in the drive, eight ways round: upright 83,000 to 123,000 triangles covered (the car now stands under it), at most 125 draws; sideways not measured again.
 - Nothing else reacts to it yet (Roger leaning on it, wiping off the snow, the polishing).
 
 ## Colin has driven it (Dec 26, night)
