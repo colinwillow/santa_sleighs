@@ -7,6 +7,7 @@ import { turned } from '../diner/geo.js';
 import { roofsign, letterboard, current, letters, BOARD } from './sign.js';
 import { yard, rope, cat, steam, street, GRATE, VENT } from './yard.js';
 import { dusk } from './dusk.js';
+import { ground } from './ground.js';
 import { U } from '../../pieces/corner/look.js';
 import { HX, HZ, FY, H, CEIL, WALL, PL, DOOR, WINF, rnd } from './plan.js';
 const W = 0xffffff, X0 = HX + WALL, Z = HZ + WALL, D0 = DOOR.x - DOOR.w / 2 - .09, D1 = DOOR.x + DOOR.w / 2 + .09, BR = { c: 0x808973, t: 'siding', ink: .014 }, SD = { c: 0x6d7563, t: 'siding', ink: .014 }, ST = { c: 0x5f655a, t: 'metal', ink: .010 }, WD = { c: 0x4a3627, t: 'wood', ink: .012 };
@@ -55,21 +56,11 @@ export function outside(P, o = {}) {
   { const R = rnd(52), bank = (x0, x1, h0, h1, d) => { const n = Math.max(3, Math.round((x1 - x0) / .28)), S = []; for (let i = 0; i <= n; i++) { const t = i / n, x = x0 + (x1 - x0) * t, end = Math.min(1, Math.min(t + (x0 < -X0 + .1 ? 1 : 0), 1 - t + (x1 > X0 - .1 ? 1 : 0)) * n / 2.2), h = (h0 + (h1 - h0) * t) * (.8 + R() * .4) * (.12 + .88 * end), D = d * (.8 + R() * .4) * (.35 + .65 * end); S.push([[x, h, Z + .01], [x, h * .96, Z + D * .28], [x, h * .62, Z + D * .62], [x, h * .30, Z + D * .84], [x, -.02, Z + D]]); } for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) G.quad(S[i][k + 1], S[i + 1][k + 1], S[i + 1][k], S[i][k], { c: [0xcfc5a8, 0xcdc3a6, 0xc4ba9d, 0xb3a98c][k], snow: 1, ink: 0 }); for (let i = 0; i < n; i++) G.seg([S[i][4][0], .012, S[i][4][2]], [S[i + 1][4][0], .012, S[i + 1][4][2]], .012, INK, .004); };
     bank(-X0, D0 - .6, .55, .14, .8); bank(MAN[0] + .5, 1.3, .20, .16, .45); bank(3.2, X0, .22, .50, .7); }
   for (const [x, z, a, h, c, s] of [[-3.7, Z + 1.15, .4, .13, .24, 5], [.55, Z + .95, .5, .15, .28, 7], [1.5, Z + 1.35, .45, .11, .2, 9], [3.6, Z + 1.0, .5, .18, .30, 11], [5.2, Z + 1.0, .6, .24, .40, 13], [-1.75, Z + .16, .22, .12, .16, 15]]) G.lump(x, 0, z, a, h, c, s, 9);
-  wet(G);
   yard(P, G, F); rope(P, MAN); cat(P); man(P); company(P); const N = new Neon(), names = letterboard(P); roofsign(P, N); if (o.street !== 0) street(P); dusk(P, [...P.list.keys()].filter(k => !before.has(k) && !/^(board|sign|eye|lt\d)/.test(k)));
   P.round(MAN[0], MAN[1], .55, 0, 1.75); P.box(CRATE.x0, CRATE.x1, 0, CRATE.h, CRATE.z0 - .05, CRATE.z1);
-  P.light([DOOR.x + .1, 2.5, Z + .8], 2.7, [1.22, .90, .48]); P.light([2.3, 1.7, Z + .5], 2.5, [1.05, .74, .32]); P.light([4.98, 2.3, Z + .5], 2.0, [.86, .92, .70]); P.light([-3.4, 4.6, Z + 1.3], 2.6, [.95, .24, .16]); P.light([1.0, 4.5, Z + 1.5], 3.0, [.95, .24, .16]);
+  P.light([DOOR.x + .1, 2.5, Z + .8], 2.7, [1.22, .90, .48]); P.light([2.3, 1.7, Z + .5], 2.5, [1.05, .74, .32]); P.light([4.98, 2.3, Z + .5], 2.0, [.86, .92, .70]); P.light([-3.4, 4.6, Z + 1.3], 2.6, [.95, .24, .16]); P.light([1.0, 4.5, Z + 1.5], 3.0, [.95, .24, .16]); P.light([-.5, 1.5, Z + 4.3], 2.35, [.90, .42, .33]);
   P.spot('street', [DOOR.x + .4, 0, Z + 4.2], [0, Math.PI, 0]);
-  return life(N, names, o);
-}
-// melted by the sign, frozen, melted again: a dark wet place before the wall, and the name standing in it on its head, torn into strips
-function wet(G) {
-  const R = rnd(66), pool = (cx, cz, a, b, y, c) => { const p = []; for (let i = 0; i < 20; i++) { const t = i / 20 * 6.2832, k = .80 + R() * .3; p.push([cx + Math.cos(t) * a * k, y, cz - Math.sin(t) * b * k]); } G.poly(p, { c, ink: 0, gloss: .8 }); };
-  if (0) pool(0, 0, 0, 0, 0, 0); for (const [x, z, a, b] of [[-2.5, Z + 1.55, .8, .38], [2.3, Z + 1.75, 1.1, .34], [4.9, Z + .62, .5, .3]]) pool(x, z, a, b, .021, 0x22332e);
-  // one light = one long column from the kerb to him: ragged at the sides, whole near the kerb, torn into bars further out, a hot core swimming in it. The slush lies over it (yard.js)
-  const col = (x, w, z0, z1, L, e) => { const to = z => x * (Z + 13 - z) / (Z + 13 - z0); for (let z = z0, u = w; z < z1;) { const t = (z - z0) / (z1 - z0), h = (.05 + R() * .07) * (1 + t * .5), wide = R() < .24 ? 1.45 : .62 + R() * .42, o = to(z) + (R() - .5) * w * (.25 + t * .5), a = (u + w * wide) / 2 * (1 - .35 * t), b = w * wide * (1 - .35 * t), k = R() < .5 ? -1 : 1; if (R() > t * .75 - .10) { G.poly([[o - a, .018, z + h * .42], [o - a * .62, .018, z + h * 1.05], [o + b * .55, .018, z + h * 1.02], [o + b, .018, z + h * .55], [o + b * .6, .018, z], [o - a * .5, .018, z]], { c: L[1], e, ink: 0 }); if (R() < .85 - t * .45) { const v = a * (.32 + R() * .34), q = o + k * a * R() * .22; G.poly([[q - v, .021, z + h * .5], [q - v * .2, .021, z + h * .92], [q + v, .021, z + h * .45], [q + v * .3, .021, z + h * .08]], { c: L[t < .5 && R() < .4 ? 2 : 0], e: 1, ink: 0 }); } } u = w * wide; z += h * (.86 + t * R() * .7); } };
-  const RED = [0xe8402e, 0xa3231c, 0xff8a66], AMB = [0xf6b240, 0xb87420, 0xffe08a], PALE = [0xe9d79c, 0x8f8553, 0xfff4cc], z = Z + 2.82;
-  for (const [x, w, k, l] of [[-.95, .20, 0, 3.6], [.1, .15, 0, 2.6], [1.0, .24, 0, 4.0], [2.55, .20, 0, 3.2], [-3.85, .20, 0, 3.0], [DOOR.x, .30, 1, 3.9], [-1.95, .10, 2, 1.7], [1.62, .17, 1, 2.9], [2.2, .11, 1, 2.0], [3.15, .26, 1, 3.7], [4.98, .26, 2, 3.8], [-9.6, .26, 1, 2.6], [-8.4, .12, 0, 1.8], [8.2, .22, 1, 2.6]]) col(x, w, z, z + l, [RED, AMB, PALE][k], .95);
+  return life(N, names, o, ground(o));
 }
 // the man at the door. Three balls of old snow, a bow tie, no opinion he would share
 function man(P) {
@@ -101,9 +92,9 @@ function company(P) {
     if (i === 1 || i === 4) { put([[s * .10, .22], [s * .24, .24], [s * .25, .29], [s * .10, .30]][s > 0 ? 'slice' : 'reverse'](), .001); put([[s * .22, .27], [s * .28, .27], [s * .285, .37], [s * .215, .37]][s > 0 ? 'slice' : 'reverse'](), .001, 0x6b4a2a); } });
 }
 // what goes on by itself: the glass, the fan, the drip, the cat, his eyes
-function life(N, names, o) {
+function life(N, names, o, GR) {
   const L = new Float32Array(32).fill(1), glow = current(L, dying()), lt = letters(names), eye = { x: 0, y: 0, t: 0, away: 0 }, v = new T.Vector3(), fan = { a: 0, v: 7, jam: 0, next: 9 }; let root = null, him = null, ms = [], A = null, door = 0, look = 0, squeak = 4;
-  return { get meshes() { return ms; },
+  return { get meshes() { return ms; }, lay: GR.lay, snow: GR.show,
     step(dt, t, p) {
       dt = Math.min(dt, .1); const say = (n, vol, rate) => A?.say(n, vol, rate); glow(dt, t, i => say(i < 0 ? 'pl_relay' : 'dn_zap', i < 0 ? .25 : .16, i < 0 ? 1.4 : 1.3)); p.barber.rotation.y = -t * .85; squeak -= dt; if (squeak < 0) { squeak = 6.2832 / .85; say('st_creak', .14, 1.5); }
       // the fan: turns, stumbles over something, shakes itself, turns again
@@ -125,7 +116,7 @@ function life(N, names, o) {
     letters: lt,
     // a shot at the board takes the nearest letter with it; the vent box and the pole only ring
     strike(h) { if (!h?.p || !root) return false; v.copy(h.p); root.worldToLocal(v); if (v.z < HZ + .05 || v.y < 2.9) return false; const x = v.x - BOARD.at[0], y = v.y - BOARD.at[1]; if (Math.abs(x) < BOARD.w / 2 && Math.abs(y) < BOARD.h / 2 + .06) { lt.hit(x, y); A.say('st_tin', .5, 1.2); return true; } if (Math.abs(v.x - VENT.x) < .95 && v.y < 4.4) { fan.jam = 1; A.say('imp_metal', .7, 1); return true; } return false; },
-    ready(B) { A = B; root = A.root; lt.ready(A.parts); A.parts.yard.add(steam(GRATE)); o.yaw0 = () => { v.set(0, 0, 0); let y = 0, g = A.parts.man; while (g) { y += g.rotation.y; g = g.parent; } return y; }; const tex = new T.DataTexture(new Uint8Array([200, 60, 40, 255]), 1, 1); tex.needsUpdate = true; ms = N.meshes(tex); for (const m of ms) { m.material.uniforms.uL = { value: L }; m.userData.packed = 1; A.parts.sign.add(m); } } };
+    ready(B) { A = B; root = A.root; GR.ready(A); lt.ready(A.parts); A.parts.yard.add(steam(GRATE)); o.yaw0 = () => { v.set(0, 0, 0); let y = 0, g = A.parts.man; while (g) { y += g.rotation.y; g = g.parent; } return y; }; const tex = new T.DataTexture(new Uint8Array([200, 60, 40, 255]), 1, 1); tex.needsUpdate = true; ms = N.meshes(tex); for (const m of ms) { m.material.uniforms.uL = { value: L }; m.userData.packed = 1; A.parts.sign.add(m); } } };
 }
 // the simple form, for when he is somewhere else: the outside with a door that stays shut
 export function front(P, o = {}) {
