@@ -26,7 +26,7 @@ Places for Roger (`docs/ELF.md`), at the dark right end of the bar, nobody there
 ## To do in there
 - **Bar stools and booths** (diner too): he climbs, `assets/diner/climb.js`; each hand and foot that carries him stays where it is. While he sits the camera goes round to his right (`VIEW` in `play.js`), during the act so that the stage stands free.
 - **Milk:** hand button on the stool = he slaps the bar, the machine pours, the glass slides, he catches it. The second of every three goes past him and breaks, a new one comes by itself. Every glass: more swaying, a hiccup, `CAM.swim`; after every third he nearly falls off. It wears off, and on his feet he is always sober.
-- **Spotlight:** hold the hand button under it. **Snow machine:** kick it, then four flakes. **Pianola:** on and off; it starts the act.
+- **Spotlight:** hold the hand button under it. **Snow machine:** kick it, then four flakes. **Pianola:** on and off; it starts the act, too.
 - Glasses, bottles, jug, hat and the four chairs fly, glass breaks; they are back when he has gone out.
 
 - **Pinball:** hit it, or the hand button: it rings, flashes, a ball runs. **Claw machine:** hand button, one try: it grabs, lifts, drops.
@@ -49,6 +49,12 @@ Places for Roger (`docs/ELF.md`), at the dark right end of the bar, nobody there
 - Seat view: when the curtain opens and no thumb has moved for .8 s, he sits at the front, a glass comes, his cigar stops smoking. Any push of a stick or a button gives the camera back at once. One close shot, her face.
 - She goes home dressed: the first sweater goes on again before she turns her back to the room.
 - Cost: 10,000 to 14,000 triangles and 5 to 7 draws while she is on (about 183,000 in the seat view, over the 169,000 of this page); nothing when she is off.
+
+### She comes by herself (Colin, Dec 26: "I still have never seen Gloria ... I haven't seen her dance")
+- `SELF` / `itself()` in `play.js`: 3 s after he is in the room the pianola coughs, shakes, clacks and plays; she sighs and goes, the lamp goes along with her; the curtain opens about 13 s after he came in. No hand on anything.
+- Once a visit, whether he sits, stands or walks; again (after 1.6 s) when he sits down and she is at her stool. Not during a brawl. When she is done the pianola stops by itself, unless he started it with the button.
+- He walks out in the middle: everything stops, she is on her stool, the next visit starts from the beginning.
+- The seat view with its shots only when he sits or stands still, as before.
 
 ### Between two numbers (step 4 of 4, Dec 26): `idle()` in `gloria_act.js`, wool in `gloria_bar.js`
 - She sits on stool 5 (`GLORIA` in `guests.js`; it has no back any more), feet on the rail, and knits the next sweater. The piece grows, every eighth stitch she draws wool from the ball on the counter. Santa can take the stool on either side; then she looks up at him now and then, and goes on.
