@@ -88,7 +88,7 @@ export async function afar(S, cam) {
   function person(B) {
     const R = B.root; if (!R.visible || !R.parent) return; const ink = B.kit.ink, all = state.get(R) || state.set(R, (() => { const l = []; R.traverse(m => { if (m.isMesh) l.push(m); }); return l; })()).get(R); ball.center.copy(R.position); ball.center.y += .9; ball.radius = 2.4;
     if (!F.intersectsSphere(ball)) { for (const m of all) if (m.layers.mask) lend(m, null); return; }
-    const d = eye.distanceTo(ball.center), old = far.get(R) || 0, lv = d > AFAR.person * near - (old === 2 ? AFAR.back : 0) ? 2 : d > AFAR.half * near - (old ? AFAR.back : 0) ? 1 : 0, L = short[B.who], q = L?.[lv - 1]; far.set(R, lv); if (!L) return;
+    const d = eye.distanceTo(ball.center), old = far.get(R) || 0, lv = d > AFAR.person * near - (old === 2 ? AFAR.back : 0) ? 2 : d > AFAR.half * near - (old ? AFAR.back : 0) ? 1 : 0, L = short[B.who], q = L?.[lv - 1]; far.set(R, lv); if (!L || B.kit.trim /* part of the body lies under clothes and is not drawn (people/gloria_sweater.js) */) return;
     // his shadow on the ground is flat: the shortest list always does
     if (ink) for (const m of all) if (m !== ink && m.geometry === ink.geometry && m.isSkinnedMesh && m.layers.mask && m.visible) lend(m, shorter(m.geometry, L[1].ink, L[1].inked)); if (!q) return;
     for (const m of all) { if (!m.isSkinnedMesh || !m.layers.mask || !m.visible) continue; if (m === B.skin) lend(m, shorter(m.geometry, q.body, q.points)); else if (m === ink) lend(m, d > AFAR.bare * near ? null : shorter(m.geometry, q.ink, q.inked)); }
