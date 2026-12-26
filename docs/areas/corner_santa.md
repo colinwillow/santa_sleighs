@@ -124,6 +124,7 @@ Sheets: `santa2_milk` (close), `santa2_milk_moves` (rows from the side and the f
 - Check hands with `python3 -B tools/rig/handcheck.py plain.glb out.jpg rest clip:seconds ...`: every finger its own colour, four sides. Do it for every new figure.
 - **Gloves** (Colin's own model, `models/raw/santa_glove.glb`, Dec 26): `python3 -B glove.py <santa3.glb with the old hands> <its paint> <folder> lists` cuts hands and old straps off, puts his glove on (left = mirrored), 763 triangles a hand, paint in holes of the same sheet. The old file: `git show 860d48fd:pieces/corner/santa/santa3.glb`. Numbers at its top (size, turn, joints, how soft). Then `lit.py`, `tools/small.py`; `lists` renumbers the faces in `act/three/hat.json`, `garage/bare.json`, `houses/hat.json`.
   - Each finger hangs on a new node (`RightHandIndex0` ...) that turns it straight. Bone names, clips and pose files stay. Whoever bends fingers without a clip begins from `bone.userData.open` (first joint), see `hold.js`.
+  - `B.led = true` while a clip with fingers of its own leads his hands (the mailman's letter): loose hands, the bottle grip and sips stay out. The letter clip: `WHO=3 node act/take.mjs`.
   - `palm: 1.35` in his row: his gloves are thicker than the distance wrist to knuckles says (`milk/grip.js`). Gloves never shine (body.js).
 - Making him: `HANDS=1 clips.py` -> `three.py bones` -> `make.mjs`; `three.py paint` -> `WARM=1 DRAW=1 PLAIN=1 bake.py` -> `glove.py` -> `lit.py`; then `act/bake.py`, `milk/bake.py`, `WHO=3 act/take.mjs`, `WHO=3 sit/bake.mjs`.
 
