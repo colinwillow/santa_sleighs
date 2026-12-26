@@ -9,11 +9,16 @@
 
 **Backwards** (`BACK` in `drive/index.js`): only the left stick decides, pulled back past about 100 degrees from straight up, whatever the view or a resting right thumb does. It brakes, then reverses; beeper (`audio/pl_back.mp3`, a real truck), the plough's blade goes up. Before, the direction was read in the picture and the camera stands to one side, so a slanted pull meant forwards.
 
-**The small car he really sits in** (`?drive=small`, and beside the ice cream van in `?lot=1`: `SMALL` in `lotvan.js`). A test for "the big guy in a small car": the roof cars stay as they are.
+**The small car he really sits in** (`?drive=small`, and beside the ice cream van in `?lot=1`: `SMALL` in `lotvan.js`). Colin has decided: every vehicle with a cab gets this, never through the roof (`docs/PLAY.md`, CARS AND THE CAMERA).
 - `assets/cars/small.js`: our own shabby late seventies hatchback, no real make, built round him: roof as low as his bent head allows, one seat pushed right back. Door, bonnet, hatch and bumpers are parts of their own.
 - `assets/cars/drive/small/moves.py` writes `in.json` and `out.json`: getting in and out in the car's own axes, with the sinking of the car (`lean`, `drop`) and the door in the same file. `check` as last word lists every place where he stands in the metal. The sitting pose is the last picture of `in`. After a change to the car's sizes, `WHEEL` or `SEAT`: run it again.
 - `assets/cars/drive/smallrun.js` plays them: button only at the driver's door, he walks the last steps himself, two tries at the door. Pressed again, or a monster within 7 m (`FIT.near`): about a second, one try. No room for the door: it knocks and he stays where he is. Driving: hands stay on the rim, elbow on the window edge, he nods when it brakes, the body hangs on his side while the wheels stay on the ground.
 - A car with its own way in and out only needs a `crew` with `near, at, enter, exit, pre, own` (see there); `index.js` then leaves the jump onto the roof out.
+
+**The high cabs** (Dec 26: the plow first): he pulls the door open, holds on to its edge and to the cab, climbs the two steps, squeezes in behind the wheel, the car sinks, the door shuts. Out is the same backwards.
+- `assets/cars/drive/cabrun.js`: one runner for every car he sits in, the small one included. `assets/cars/drive/cabs.js` and `smallrun.js` are only tables: where he stands (`FIT`), what his hands hold (`HANDS`), how much room the door needs (`ROOM`).
+- `assets/cars/drive/cab/moves.py` writes the moves (`cab/<car>.json`) from the car's sizes in `CABS`: steps, floor, seat, wheel, door. `small/play.py` is what both bakers share.
+- The plow's job (`pieces/town/plowjob.js`) is unchanged and ran from start to end afterwards.
 
 **Open.** All seen in a headless browser only, never on a phone, frame rate not measured; the plough reached 187,000 triangles in the busiest view. The full letter box and the big mailbox still stopped the car in the last test although they are on the `LIGHT` list; snowmen and bins are on it too, but were not seen falling. Trees stop a car. Fallen things are back after a reload.
 
