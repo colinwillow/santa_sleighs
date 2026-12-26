@@ -11,33 +11,29 @@ import { mug, curlers, glasses, mouth, dog, cookie, scuttler } from './karen_thi
 import { GX } from './plan.js';
 const q = new URLSearchParams(location.search), num = (k, d) => q.has(k) ? +q.get(k) : d;
 // tall: 1 = 2.05 m with the curlers. lean: how far she bends over to him at most (radians). far: metres between the two. Try: ?tall=.8&lean=.1
-export const HER = { who: 'karen', stand: true, tall: num('tall', 1), lean: num('lean', .42), far: 1.42, voice: num('ka', 2), /* the dog in the opening of her coat, seen from Spine2; her left hand under it, seen from the dog */ dog: [.095, -.085, .165], palm: [.005, -.135, .045] };
+export const HER = { who: 'karen', stand: true, tall: num('tall', 1.18), lean: num('lean', .55), far: 1.42, /* the dog in the opening of her coat, seen from Spine2; her left hand under it, seen from the dog */ dog: [.095, -.085, .165], palm: [.005, -.135, .045] };
 export const HIM = [GX, .85];
-// HER VOICE, one file a take (audio/ka_test_<n>.mp3, ?ka=1..6), cut at its pauses. a: up to the garbage cans; b: since Tuesday ... , walter: seconds into b where she gets to Walter, dull: where he stops listening; c: which you said you'd do last week ... the street; can: "so can you" in c; d: the plow, Nick. [from, to] in the file
-export const CUTS = {
-  1: { a: [0, 5.40], b: [5.74, 16.20], walter: 2.6, dull: 5.2, c: [16.45, 21.26], can: 1.9, d: [22.12, 23.17], b2: 9.0 },
-  2: { a: [0, 4.68], b: [4.80, 17.72], walter: 3.7, dull: 5.9, c: [18.00, 23.02], can: 2.2, d: [23.38, 24.53], b2: 12.0 },
-  4: { a: [0, 4.78], b: [5.02, 20.80], walter: 4.5, dull: 6.6, c: [21.15, 26.90], can: 2.4, d: [27.56, 28.76], b2: 14.3 },
-  5: { a: [0, 4.66], b: [4.80, 19.24], walter: 4.2, dull: 6.4, c: [19.34, 25.22], can: 2.5, d: [25.72, 27.01], b2: 12.6 },
-  6: { a: [0, 6.00], b: [6.76, 22.94], walter: 3.6, dull: 5.7, c: [23.06, 28.40], can: 2.1, d: [28.88, 30.16], b2: 12.4 } };
+// HER LINES (audio/kn_*.mp3): [file, from, to in seconds]. a: the garbage cans; b: since Tuesday; e: the endless one; c: which you said you'd do last week ... the street; d: the plow, Nick. A new take: change its row, everything else follows.
+// walter: seconds into b where she gets to Walter; dull: seconds into e where he stops listening; can: "so can you" in c
+export const HERS = { a: ['kn_1', 0, 4.80], b: ['kn_2', 0, 9.28], e: ['kn_3', 0, 24.05], c: ['kn_4', 0, 4.95], d: ['kn_5', .10, 2.16], walter: 3.95, dull: 3.6, can: 2.5 };
 // Santa's lines (audio/sv2_*.mp3) and how long they are
-const HIS = { morning: ['sv2_ka_1', .91], machine: ['sv2_ka_2', 6.69], cookie: ['sv2_ka_3', 1.96], hm: ['sv2_ka_4', .68], yeah: ['sv2_ka_5', 4.28], fine: ['sv2_gar_16', 6.53] };
+const HIS = { morning: ['sv2_ka_1', .96], machine: ['sv2_ka_2', 5.36], cookie: ['sv2_ka_3', 1.92], hm: ['sv2_ka_4', .56], yeah: ['sv2_ka_5', 1.92] };
 // where she points: the garbage cans, Walter's house, the road, the plow (kept up to date)
 const AT = { cans: [3.4, .5, -4.4], walter: [12, 2.4, 2], road: [-3.5, 0, -9], plow: [-8, 1.6, -7.7] };
 const sm = (x, a, b) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-// when everything happens, out of the lengths of this take
+// when everything happens, out of the lengths of the lines
 export function plan(C) {
-  const L = k => C[k][1] - C[k][0], t = {}; t.a = 1.0; t.morning = t.a + L('a') + .30; t.b = t.morning + HIS.morning[1] + .12; t.walter = t.b + C.walter; t.dull = t.b + C.dull; t.machine = t.dull + .8; t.cookie = t.machine + HIS.machine[1] + .25; t.eat = t.cookie + 1.35; t.bite = t.eat + 1.25; t.runs = t.bite + 1.0; t.snap = t.runs + 1.9; t.c = t.snap; t.can = t.c + C.can; t.hm = t.c + L('c') + .35; t.d = t.hm + HIS.hm[1] + .25; t.plow = t.d + .15; t.yeah = t.d + L('d') + .45; t.hand = t.yeah + 1.5; t.end = t.yeah + HIS.yeah[1];
-  // what of her file is heard when: [second, from, to]. In the middle of b she goes on for as long as he does not listen
-  const seg = [[t.a, ...C.a], [t.b, ...C.b]]; { let x = t.b + L('b') + .1; while (x < t.snap - .1) { const l = Math.min(t.snap - x, C.b[1] - C.b2); seg.push([x, C.b2, C.b2 + l]); x += l + .05; } } seg.push([t.c, ...C.c], [t.d, ...C.d]);
+  const L = k => C[k][2] - C[k][1], t = {}; t.a = 1.0; t.morning = t.a + L('a') + .25; t.b = t.morning + HIS.morning[1] + .10; t.walter = t.b + C.walter; t.e = t.b + L('b') + .10; t.dull = t.e + C.dull; t.machine = t.dull + 4.0; t.cookie = t.machine + HIS.machine[1] + 1.9; t.eat = t.cookie + 1.1; t.bite = t.eat + 1.25; t.runs = t.bite + .8; t.snap = t.runs + 1.75; t.c = t.snap; t.can = t.c + C.can; t.hm = t.c + L('c') + .30; t.d = t.hm + HIS.hm[1] + .20; t.plow = t.d + .5; t.yeah = t.d + L('d') + .25; t.hand = t.yeah + 1.1; t.end = t.yeah + HIS.yeah[1];
+  // what is heard of her when: [second, line, from, to]. The endless one is cut off in the middle by her own next sentence
+  const seg = ['a', 'b', 'e', 'c', 'd'].map(k => [t[k], k, C[k][1], k === 'e' ? Math.min(C.e[2], C.e[1] + t.snap - t.e) : C[k][2]]);
   // what her body does: [second, clip, how far she leans over, what the mug points at]. Never the same twice running
-  const does = [[0, 'k_shift', .15], [t.a - .1, 'k_t0', .35], [t.a + L('a') - 1.75, 'k_point', .15, 'cans'], [t.morning - .1, 'k_shift', .3], [t.b, 'k_shake', .5], [t.b + 1.6, 'k_ang', 1], [t.walter, 'k_dis', .3, 'walter'], [t.walter + 2.0, 'k_secret', .8], [t.dull + 3.0, 'k_t2', .4], [t.dull + 6.2, 'k_arg', .55], [t.eat - .2, 'k_what', .2], [t.bite - .1, 'k_t1', .5], [t.c + .1, 'k_t0', .7], [t.can, 'k_t3', 1], [t.hm - 1.1, 'k_dis', .5, 'road'], [t.hm, 'k_shift', .85], [t.d - .1, 'k_point', .25, 'plow'], [t.yeah + .5, 'k_shift', .3]];
+  const does = [[0, 'k_shift', .15], [t.a - .1, 'k_t0', .35], [t.a + L('a') - 1.75, 'k_point', .15, 'cans'], [t.morning - .1, 'k_shift', .3], [t.b, 'k_shake', .5], [t.b + 1.7, 'k_ang', 1], [t.walter, 'k_dis', .3, 'walter'], [t.walter + 2.2, 'k_secret', .8], [t.e, 'k_t3', 1], [t.dull - .2, 'k_t2', .45], [t.dull + 3.6, 'k_arg', .55], [t.machine + 4.6, 'k_secret', .9], [t.eat - .2, 'k_what', .2], [t.bite - .1, 'k_t1', .5], [t.c + .1, 'k_t0', .7], [t.can, 'k_t3', 1], [t.hm - 1.0, 'k_dis', .5, 'road'], [t.hm, 'k_shift', .85], [t.d - .1, 'k_point', .25, 'plow'], [t.yeah + .3, 'k_shift', .3]];
   // the camera: [second, what it looks for, how long it takes to get there]
-  const film = [[0, 'two', 1.7], [t.b + 1.2, 'near', 1.6], [t.dull + .2, 'dog', 2.8], [t.machine + 4.1, 'beard', 2.6], [t.bite + .15, 'two', 1.5], [t.hm + .4, 'plow', 1.3]];
+  const film = [[0, 'wide', 1.7], [t.a + 1.6, 'two', 2.4], [t.b + 1.0, 'near', 1.6], [t.dull + .3, 'dog', 3.0], [t.cookie - 3.4, 'beard', 2.8], [t.bite + .15, 'two', 1.5], [t.hm + .2, 'plow', 1.1]];
   return { t, seg, does, film };
 }
 export async function karen(S, r, cam, H, { TW, G, now }) {
-  const { P, M, C, I } = H, B = H.B, CUT = CUTS[HER.voice] || CUTS[2], { t: W, seg, does, film } = plan(CUT), her = [HIM[0], HIM[1] - HER.far], k1 = HER.tall, gy = S.ground(...her);
+  const { P, M, C, I } = H, B = H.B, { t: W, seg, does, film } = plan(HERS), her = [HIM[0], HIM[1] - HER.far], k1 = HER.tall, gy = S.ground(...her);
   const p = await person(S, HER.who, { at: [her[0], gy, her[1]], yaw: 0, loops: ['k_shift'], pace: 1, fade: .45, fast: { k_point: .3, k_what: .3 } }), R = rig(p.B), RS = rig(B), bone = (X, n) => X.bones['mixamorig_' + n]; if (k1 !== 1) p.B.root.scale.setScalar(k1);
   // how a bone stood when the body was made: what hangs on it is told in those axes
   const restQ = (X, b) => { const s = X.skin.skeleton, i = s.bones.indexOf(b), o = new T.Quaternion(); new T.Matrix4().copy(s.boneInverses[i]).invert().decompose(V(), o, V()); return o; }, local = (X, b) => restQ(X, b.parent).invert().multiply(restQ(X, b));
@@ -56,17 +52,17 @@ export async function karen(S, r, cam, H, { TW, G, now }) {
   const small = kids.filter(g => ![RU.body, ...RU.legs, CK, MO].includes(g)).flatMap(g => { const l = []; g.traverse(m => { if (m.isMesh) l.push(m); }); return g === hair[1] ? l : l.slice(1); }); let off = false; const thin = v => { if (v === off) return; off = v; for (const m of small) m.visible = !v; if (p.B.kit?.ink) p.B.kit.ink.visible = !v; };
 
   // ---- sound. Her voice has a way of its own to the loudspeaker, so that it alone goes under water; the street only gets quieter
-  const buf = {}; let bus = null, low = null, env = null, live = [], asked = false, soft = 0;
+  const buf = {}; let bus = null, low = null, env = {}, live = [], asked = false, soft = 0;
   async function load() { const s = studio(); if (!s || asked) return; asked = true; const ac = s.ac, c = ac.createDynamicsCompressor(); c.connect(ac.destination); bus = ac.createGain(); bus.gain.value = .8; bus.connect(c); low = ac.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = 20000; low.Q.value = .4; const g = low.out = ac.createGain(); low.connect(g); g.connect(bus);
-    await Promise.all([['her', `ka_test_${CUTS[HER.voice] ? HER.voice : 2}`], ...Object.entries(HIS).map(([k, l]) => [k, l[0]])].map(async ([k, f]) => { try { const a = await fetch(s.url(f)); if (a.ok) buf[k] = await ac.decodeAudioData(await a.arrayBuffer()); } catch (e) { /* stays silent */ } }));
-    if (buf.her) { const d = buf.her.getChannelData(0), n = Math.floor(buf.her.sampleRate / 30), l = Math.floor(d.length / n); env = new Float32Array(l); let top = 1e-4; for (let i = 0; i < l; i++) { let e = 0; for (let k = 0; k < n; k += 4) e += d[i * n + k] ** 2; env[i] = Math.sqrt(e / n * 4); top = Math.max(top, env[i]); } for (let i = 0; i < l; i++) env[i] = Math.min(1, env[i] / top * 1.7); } loaded = true; }
+    await Promise.all([...['a', 'b', 'e', 'c', 'd'].map(k => [k, HERS[k][0]]), ...Object.entries(HIS).map(([k, l]) => [k, l[0]])].map(async ([k, f]) => { try { const a = await fetch(s.url(f)); if (a.ok) buf[k] = await ac.decodeAudioData(await a.arrayBuffer()); } catch (e) { /* stays silent */ } }));
+    for (const k of 'abecd') if (buf[k]) { const d = buf[k].getChannelData(0), n = Math.floor(buf[k].sampleRate / 30), l = Math.floor(d.length / n), e = env[k] = new Float32Array(l); let top = 1e-4; for (let i = 0; i < l; i++) { let x = 0; for (let h = 0; h < n; h += 4) x += d[i * n + h] ** 2; e[i] = Math.sqrt(x / n * 4); top = Math.max(top, e[i]); } for (let i = 0; i < l; i++) e[i] = Math.min(1, e[i] / top * 1.7); } loaded = true; }
   let loaded = false; const play = (k, to, from = 0, len, vol = 1) => { const s = studio(); if (!s || !buf[k] || !bus) return; const n = s.ac.createBufferSource(), g = s.ac.createGain(); n.buffer = buf[k]; g.gain.value = vol; n.connect(g); g.connect(to === 'her' ? low : bus); if (len) n.start(0, from, len); else n.start(0, from); live.push({ n, g, k }); n.onended = () => { live = live.filter(x => x.n !== n); }; };
-  const cut = (all = true) => { const s = studio(); if (!s) return; for (const x of live) { if (!all && x.k !== 'her') continue; x.g.gain.setTargetAtTime(0, s.ac.currentTime, .03); try { x.n.stop(s.ac.currentTime + .15); } catch (e) { /* over already */ } } };
+  const cut = (all = true) => { const s = studio(); if (!s) return; for (const x of live) { if (!all && !HERS[x.k]) continue; x.g.gain.setTargetAtTime(0, s.ac.currentTime, .03); try { x.n.stop(s.ac.currentTime + .15); } catch (e) { /* over already */ } } };
   // dull: 0 clear, 1 under water. It sinks in two seconds and comes back at once
-  const water = (k, quick) => { if (k === soft) return; const was = soft; soft = k; const s = studio(); if (!s || !low) return; const now = s.ac.currentTime, c = quick || k < was ? .012 : .06; low.frequency.setTargetAtTime(20000 * Math.pow(230 / 20000, Math.pow(k, .55)), now, c); low.out.gain.setTargetAtTime(1 - .30 * k, now, c); s.out.gain.setTargetAtTime(.8 * (1 - .72 * k), now, c); };
+  const water = (k, quick) => { if (k === soft) return; const was = soft; soft = k; const s = studio(); if (!s || !low) return; const now = s.ac.currentTime, c = quick || k < was ? .012 : .06; low.frequency.setTargetAtTime(20000 * Math.pow(320 / 20000, Math.pow(k, .55)), now, c); low.out.gain.setTargetAtTime(1 - .25 * k, now, c); s.out.gain.setTargetAtTime(.8 * (1 - .72 * k), now, c); };
 
   // ---- where it stands
-  let calm0 = false, mode = 'wait', t = 0, seen = 0, said = 0, doing = 0, mum = false, called = false, out = 9, bite = 0, held = false, first = 0, clock = 0, lean = .1, talk = 0, pt = 0, twist = 0, idle = 6, freed = 0, muttered = false, look = 'her', near = 0; const aimAt = V(), hold = V(), J = { long: 0 }, seenCam = { p: V(), q: new T.Quaternion() };
+  let calm0 = false, mode = 'wait', t = 0, seen = 0, said = 0, doing = 0, mum = false, called = false, out = 9, bite = 0, held = false, first = 0, clock = 0, lean = .1, talk = 0, pt = 0, twist = 0, idle = 6, freed = 0, look = 'her', near = 0; const aimAt = V(), hold = V(), J = { long: 0 }, seenCam = { p: V(), q: new T.Quaternion() };
   const css = document.createElement('style'); css.textContent = 'body[data-karen] :is(.gl,.wring,#mn-b,#fps){opacity:0!important;visibility:hidden!important;pointer-events:none!important}'; document.head.append(css);
   // a tap ends it. The very first touch only opens the sound, and she begins again
   addEventListener('pointerup', () => { if (mode !== 'scene' || clock < .7) return; if (!heardBy() && EAR.on && !first) { first = 1; return; } skip(); }, true); const heardBy = () => !!studio() && asked;
@@ -96,20 +92,23 @@ export async function karen(S, r, cam, H, { TW, G, now }) {
     if (mode === 'scene' && k > .002) { tip.copy(spot).lerp(lips, sm(x, .7, 1.2)); tip.addScaledVector(face, .012 + .05 * Math.sin(Math.PI * sm(x, .62, 1.2))); RS.hand('Right', tip, { k, at: 'tip', palm: v2.copy(face).negate(), lean: 0 }); }
     MJ.set(mode === 'scene' ? sm(x, .95, 1.2) * (1 - sm(x, 1.25, 1.36)) : 0, mode === 'scene' && x > 1.36 && x < 4.4 ? .5 + .5 * Math.sin((x - 1.36) * 11.5) : 0);
     // the cookie: stuck in his beard, then between his fingers, then gone
-    CK.visible = mode === 'scene' && x < 1.27; if (CK.visible) { sh.getWorldQuaternion(q1).multiply(Sq); const g = sm(x, .55, .62); v.copy(spot); if (g) { RS.at('Right', 'tip', v3); v.lerp(v3.addScaledVector(face, .012), g); } CK.matrix.compose(v, q1.multiply(q3.setFromAxisAngle(v2.set(0, 0, 1), .5)), one); CK.matrixWorldNeedsUpdate = true; } };
+    CK.visible = mode === 'scene' && x < 1.27; if (CK.visible) { sh.getWorldQuaternion(q1).multiply(Sq); const g = sm(x, .55, .62); v.copy(spot); if (g) { RS.at('Right', 'tip', v3); v.lerp(v3.addScaledVector(face, .012), g); } CK.matrix.compose(v, q1.multiply(q3.setFromAxisAngle(v2.set(1, 0, 0), -.6 * (1 - g))).multiply(q3.setFromAxisAngle(v2.set(0, 0, 1), .5)), one); CK.matrixWorldNeedsUpdate = true; } };
 
   // ---- the camera. Every shot is found anew in every frame out of where the two heads are
   const hs = V(), hk = V(), wish = { e: V(), l: V() }, last = { e: V(), l: V() }, m4 = new T.Matrix4(); let set = false;
   const heads = dt => { bone(B, 'Head').getWorldPosition(v).y += .12; Hd.getWorldPosition(v2).y += .14 * k1; if (!set) { hs.copy(v); hk.copy(v2); set = true; } const k = 1 - Math.exp(-2.2 * dt); hs.lerp(v, k); hk.lerp(v2, k); };
-  const SIDE = V(.89, 0, .456), RIGHT = V(.456, 0, -.89), shots = {
-    // both, from the side, the street with the plow behind them. room = air beside the heads
-    two(o, room = .62, to = .5) { const e = cam.projectionMatrix.elements, wide = Math.abs(v.subVectors(hs, hk).dot(RIGHT)) / 2, tall = cam.aspect > 1; v.copy(hs).lerp(hk, to); const hi = Math.max(hs.y, hk.y), d = Math.max((wide + room) * e[0], (tall ? 1.02 : .7) * (room / .62) * e[5]); o.l.copy(v); o.l.y = hi - (tall ? .42 : .30) * d / e[5]; o.e.copy(v).addScaledVector(SIDE, d); o.e.y = 1.48 + gy; return o; },
+  const SIDE = V(.89, 0, .456), RIGHT = V(.456, 0, -.89), NEAR = V(.80, 0, .60), NEAR2 = V(.60, 0, -.80), shots = {
+    // both, the street with the plow behind them. Upright: his head at -m and hers at m of the half width (so the closer the heads, the closer the camera), her curlers just under the top edge, from the knees up. room = air beside the heads when the phone lies on its side
+    two(o, room = .62, to = .5, m = .64, off = .11) { const e = cam.projectionMatrix.elements, top = Math.max(hs.y + .14, hk.y + .27 * k1);
+      if (innerWidth > innerHeight) { const wide = Math.abs(v.subVectors(hs, hk).dot(RIGHT)) / 2, d = Math.max((wide + room) * e[0], 1.02 * (room / .62) * e[5], (top - hs.y + 1.35) / 1.8 * e[5]); o.l.lerpVectors(hs, hk, to); o.l.y = top - .86 * d / e[5]; o.e.copy(o.l).addScaledVector(SIDE, d); o.e.y = o.l.y; return o; }
+      v.subVectors(hk, hs).multiplyScalar(.5); const X = Math.max(.34, Math.abs(v.dot(NEAR2))), Z = -v.dot(NEAR), d = X * e[0] / m; o.l.addVectors(hs, hk).multiplyScalar(.5).addScaledVector(NEAR2, (off - m * Z) / e[0] + off * d / e[0]); o.l.y = top - .84 * d / e[5]; o.e.copy(o.l).addScaledVector(NEAR, d); o.e.y = Math.max(o.l.y, 1.3 + gy); return o; },
+    wide: o => shots.two(o, .62, .5, .47, .04),
     // she and what she points at
-    plow: o => shots.two(o, .80, .68),
-    near: o => shots.two(o, .50, .52),
+    plow: o => shots.two(o, .80, .68, .44, .10),
+    near: o => shots.two(o, .50, .52, .62, .10),
     // the dog between him and her
-    dog(o) { o.l.setFromMatrixPosition(DG.head.matrix); o.l.y += .0; o.e.copy(o.l).add(v.set(.62, .10, .70).multiplyScalar(cam.aspect > 1 ? .62 : .72)); return o; },
-    beard(o) { sh.getWorldPosition(o.l); o.l.y -= .10; o.l.z -= .16; o.l.x += .03; o.e.copy(o.l).add(v.set(.55, .06, -.78).multiplyScalar(cam.aspect > 1 ? .72 : .95)); return o; } };
+    dog(o) { o.l.setFromMatrixPosition(DG.head.matrix); o.l.y += .0; o.e.copy(o.l).add(v.set(.62, .10, .70).multiplyScalar(innerWidth > innerHeight ? .62 : .72)); return o; },
+    beard(o) { sh.getWorldPosition(o.l); o.l.y -= .10; o.l.z -= .16; o.l.x += .03; o.e.copy(o.l).add(v.set(.55, .06, -.78).multiplyScalar(innerWidth > innerHeight ? .72 : .95)); return o; } };
   const see = (o, n) => shots[n](o), a1 = { e: V(), l: V() };
   const place0 = C.place, inside0 = C.inside, veil0 = C.veil; C.inside = P1 => mode === 'scene' ? false : inside0(P1); C.veil = (P1, dt) => mode === 'scene' || out < 1.2 ? 0 : veil0(P1, dt);
   C.place = (P1, dt) => {
@@ -139,7 +138,7 @@ export async function karen(S, r, cam, H, { TW, G, now }) {
     R.hand('Right', fist, { k: 1, at: 'fist', along: tilt }); R.at('Right', 'fist', v); q1.setFromUnitVectors(UP, tilt); q3.setFromAxisAngle(UP, yaw); MU.matrix.compose(v, q1.multiply(q3), MU.scale); MU.matrixWorldNeedsUpdate = true;
     frame(Hd, Hq, F3); for (const g of hair) on(g, F3, [0, 0, 0]); if (MO) { const o = clamp(talk * 1.3 - .12, 0, 1); talkJaw(o); MO.visible = o > .08; MO.scale.set(k1 * (.72 + .28 * o), k1 * Math.max(.02, o * .72), k1); on(MO, F3, [0, .001, .1585]); } };
   // how loud she is at this moment, also when nothing is heard
-  const loud = () => { for (const [a, f0, f1] of seg) if (t >= a && t < a + f1 - f0) { const x = f0 + t - a; return env ? env[Math.min(env.length - 1, x * 30 | 0)] : .55 + .45 * Math.sin(x * 15) * Math.sin(x * 4.1 + 1); } return 0; };
+  const loud = () => { for (const [a, k, f0, f1] of seg) if (t >= a && t < a + f1 - f0) { const x = f0 + t - a; return env[k] ? env[k][Math.min(env[k].length - 1, x * 30 | 0)] : .55 + .45 * Math.sin(x * 15) * Math.sin(x * 4.1 + 1); } return 0; };
   // ---- it crosses the road behind her, once
   const runs = dt => { const x = (t - W.runs) / 1.6, on1 = x > 0 && x < 1 && mode === 'scene'; for (const g of [RU.body, ...RU.legs]) g.visible = on1; if (!on1) return; /* out of the dark on her side of the picture, behind her, past the two of them and gone behind him */ const z = -6.2 + 5.6 * x, X = -3.7 - 2.3 * x + .2 * Math.sin(x * 9), a = Math.atan2(-2.3 + 1.8 * Math.cos(x * 9), 5.6), y = S.ground(X, z) + .02 * Math.abs(Math.sin(t * 38)); q1.setFromAxisAngle(UP, a); RU.body.matrix.compose(v.set(X, y, z), q1, one); RU.body.matrixWorldNeedsUpdate = true; RU.legs.forEach((g, i) => { const s = Math.sin(t * 38 + i * Math.PI); g.matrix.compose(v.set(X, y + Math.max(0, s) * .03, z), q1.setFromAxisAngle(UP, a + .26 * Math.cos(t * 38 + i * Math.PI)), one); g.matrixWorldNeedsUpdate = true; }); };
   const once = (n, f) => { if (t >= W[n] && !(J[n] >= t)) { if (!J[n]) { J[n] = 1e9; f(); } } }, clear = () => { for (const n in W) delete J[n]; };
@@ -147,14 +146,12 @@ export async function karen(S, r, cam, H, { TW, G, now }) {
     before(dt) { freed = Math.max(0, freed - dt); if (!asked && studio()) load(); if (mode === 'wait') { if (now || (P.pos.z < 1.7 && P.pos.z > -7 && !S.indoors && Math.abs(P.pos.x - HIM[0]) < 6 && P.grounded && G.Q.gate > .9)) K.begin(); return; } out += dt; if (mode !== 'scene') return; S.calm = true; if (TW.car) { const a = TW.car.D.J.pos; /* its blade, not its middle: there the camera sees her arm beside her coat */ AT.plow = [a.x + 6, a.y + 4.4, a.z - .6]; }
       // the first touch has opened the sound: from the beginning, now that one can hear her
       clock += dt; if (first === 1 && loaded) { first = 2; cut(); water(0, true); K.begin(); return; } if (first === 2 || loaded || !studio() || clock > 2.5) t += dt; const want = Math.PI; if (t > .6) P.yaw += clamp(wrap(want - P.yaw), -3 * dt, 3 * dt);
-      while (said < seg.length && t >= seg[said][0]) { const [, a, b] = seg[said++]; play('her', 'her', a, b - a); } while (doing + 1 < does.length && t >= does[doing + 1][0]) { doing++; const c = does[doing][1]; if (p.now === c) p.A[c].time = 0; p.go(c); }
+      while (said < seg.length && t >= seg[said][0]) { const [, k, a, b] = seg[said++]; play(k, 'her', a, b - a); } while (doing + 1 < does.length && t >= does[doing + 1][0]) { doing++; const c = does[doing][1]; if (p.now === c) p.A[c].time = 0; p.go(c); }
       water(t < W.dull || t >= W.snap ? 0 : sm(t, W.dull, W.dull + 2), t >= W.snap); look = t < W.dull + .6 || t >= W.snap + .25 ? 'her' : t < W.cookie - .4 ? 'far' : 'down'; if (t > W.bite + .9 && t < W.snap + .25) look = 'far';
       once('morning', () => play('morning', 'him')); once('machine', () => { MJ ||= jaw(B); play('machine', 'him', 0, 0, 1.15); }); once('cookie', () => play('cookie', 'him', 0, 0, 1.15)); once('bite', () => { bite = 1; mum = true; say(B.root, 'ga_crunch', .9); }); once('runs', () => say(B.root, 'ga_chew', .7)); once('snap', () => { mum = false; cut(false); }); once('hm', () => play('hm', 'him')); once('plow', plowJob); once('yeah', () => play('yeah', 'him')); if (t >= W.hand) over(false); },
     step(dt) { const near1 = !S.shut && !S.indoors && (!S.seen || S.seen(p.pos.x, p.pos.z, 1.5)) && Math.hypot(P.pos.x - p.pos.x, P.pos.z - p.pos.z) < 30; st.visible = p.B.root.visible = near1 && G.Q.gate > .02; if (mode === 'wait' && !now) t = 0; if (mode !== 'scene') { clock += dt; idle += dt * .6; t = mode === 'watch' ? t + dt : t;
         // she stays, looks after him, goes from one foot to the other and has something to add now and then, in her hands only
-        if (mode === 'watch') { const d = Math.atan2(P.pos.x - p.pos.x, P.pos.z - p.pos.z); if (Math.abs(wrap(d - p.yaw)) > .7 || near) { near = p.face(d, dt, 1.6) > .15; } if (p.now !== 'k_shift' && p.done) p.go('k_shift'); if (p.now === 'k_shift' && t > W.end + 3 && (J.next ??= t + 5) < t) { const l = ['k_shake', 'k_what', 'k_t3', 'k_dis'].filter(n => n !== J.did); p.go(J.did = l[Math.random() * l.length | 0]); J.next = t + 9 + Math.random() * 9; }
-          // on his way to the plow, to himself
-          if (!muttered && t > W.end + .4 && Math.hypot(P.pos.x - p.pos.x, P.pos.z - p.pos.z) > 2.6 && !window.VOICE?.busy) { muttered = true; if (!TW.car?.D?.riding()) play('fine', 'him'); } } }
+        if (mode === 'watch') { const d = Math.atan2(P.pos.x - p.pos.x, P.pos.z - p.pos.z); if (Math.abs(wrap(d - p.yaw)) > .7 || near) { near = p.face(d, dt, 1.6) > .15; } if (p.now !== 'k_shift' && p.done) p.go('k_shift'); if (p.now === 'k_shift' && t > W.end + 3 && (J.next ??= t + 5) < t) { const l = ['k_shake', 'k_what', 'k_t3', 'k_dis'].filter(n => n !== J.did); p.go(J.did = l[Math.random() * l.length | 0]); J.next = t + 9 + Math.random() * 9; } } }
       if (!st.visible) return; thin(mode !== 'scene' && cam.position.distanceTo(p.pos) > 6); talk = damp(talk, mode === 'scene' || t < W.hand + 1 ? loud() : 0, 22, dt); body(dt); runs(dt); } };
   CK.visible = false; if (now) begin(); K.step(0); return K;
 }

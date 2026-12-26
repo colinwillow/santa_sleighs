@@ -8,6 +8,7 @@ import { bow, C, pl, post } from './bits.js';
 import { cane } from './blades.js';
 import { bauble } from './bauble.js';
 import { wreath } from './wreath.js';
+import { clod, CLOD } from './snowball.js';
 import { icicle } from './icicle.js';
 import { SHAPE } from '../../pieces/corner/santa/milk/index.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rnd = (a = 0, b = 1) => a + Math.random() * (b - a), pick = l => l[Math.random() * l.length | 0], clamp = T.MathUtils.clamp;
@@ -83,13 +84,13 @@ function marks(scene, most = 150) {
 // the flash: a torn paper star, never the same twice. Two of them, one behind the other
 function flashes(scene) {
   const shape = seed => { let k = seed; const R = () => (k = (k * 16807) % 2147483647) / 2147483647, n = 9, L = Array.from({ length: n }, () => .55 + R() * .5), p = [], c = [], ring = (s, z, col, dull) => { for (let i = 0; i < n * 2; i++) { const pt = j => { const a = j / (n * 2) * 6.2832, l = (j % 2 ? .36 : L[(j % (n * 2)) >> 1]) * s; return [Math.cos(a) * l * (1 + dull), Math.sin(a) * l * (1 + dull), z]; }; p.push(0, 0, z, ...pt(i), ...pt(i + 1)); for (let q = 0; q < 3; q++) c.push(...col); } }; ring(1.0, -.004, [.082, .094, .06], .09); ring(1, 0, [.80, .42, .13], 0); ring(.72, .004, [.93, .74, .34], 0); ring(.42, .008, [.98, .95, .80], 0); const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(p), 3)); g.setAttribute('color', new T.BufferAttribute(new Float32Array(c), 3)); return g; };
-  const gs = [7, 31, 113, 421].map(shape), mat = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }), m = new T.Mesh(gs[0], mat); m.visible = false; m.userData.noShadow = 1; m.renderOrder = 10; m.frustumCulled = false; scene.add(m); return { m, gs, t: 0, size: 1, lamp: -1 };
+  const gs = [7, 31, 113, 421].map(shape), mat = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }), m = new T.Mesh(gs[0], mat); m.visible = false; m.userData.noShadow = 1; m.renderOrder = 10; m.frustumCulled = false; scene.add(m); return { m, gs, t: 0, size: 1, lamp: -1, fresh: false };
 }
 
 export async function shots(S, cam, M, assets, sound) {
   const W = await world(S, assets().map(a => a.root)), scene = S.scene, kinds = {
     candy: { v: 100, g: 0, r: .05, n: 46, spin: 26, build: B => cane(B, [[0, -.13, 0], [0, .05, 0], [.018, .092, 0], [.055, .10, 0], [.082, .072, 0]], .021, { fine: 3.6 }, 6) },
-    lump: { v: 22, g: 15, r: .12, n: 46, spin: 7, build: B => B.add(new T.IcosahedronGeometry(.105, 0), { c: 0xfff6e2, e: .3, t: 'cloth', ink: 0, hull: 1 }) },
+    lump: { v: 22, g: 15, r: .12, n: 46, spin: 7, build: B => { const c = clod(9, .105); B.add(c.lit, CLOD[0]); B.add(c.shade, CLOD[1]); } },
     ball: { v: 28, g: 15, r: .13, n: 4, spin: 5, build: B => bauble(B, .125, {}) },
     wreath: { v: 26, g: 14.2, r: .24, n: 14, spin: 8, build: B => { wreath(B, .20, .078, 4, true, 14, 6); B.push(0, -.19, .1, 0, -.35); bow(B, .16, { c: 0xe0604a, fine: 4 }); B.pop(); } } };
   kinds.ice = { v: 100, g: 4, r: .07, n: 14, spin: 0, build: B => { B.push(0, 0, -.45, 0, Math.PI / 2); icicle(B, 0, 0, 0, .9, .045, 11, 6, 5); B.pop(); for (let i = 0; i < 3; i++) { B.push(0, 0, -.45, 0, 0, i * 2.094 + 1.57); for (const s of [1, -1]) B.quad(...[[.02, 0, 0], [.1, 0, -.05], [.09, 0, .06], [.02, 0, .12]][s > 0 ? 'slice' : 'reverse']().map(p => [p[0], s * .001, p[2]]), { c: 0x57844c, ink: s > 0 ? .003 : 0 }); B.pop(); } } };
