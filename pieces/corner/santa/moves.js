@@ -1,6 +1,7 @@
 // How he moves. The numbers are the game's live ones (src/07_player.js, 07b_wallrun.js, 07f_stepglide.js, 08_select.js, 09_combat.js, 10_update.js). Guns, enemies and jets stayed there.
 import * as T from 'three';
 import { legs, GAIT } from './legs.js';
+import { rig } from './rig.js';
 import { drunk, plain, split, FIX, STICK } from './drunk.js';
 export const RUN = 5.8;
 const GRAV = 28, JUMP = 11.6 * .9938, DJ = 1.15, HANG = { k: .45, v: 2.6 }, ROLLT = .5, DODGE = { v: 18, floor: .45 }, SLIDE = { from: .48, speed: 1.15, dur: 1.05, v: 14, sprint: .3 }, FROLL = { speed: 1.3, dur: 1.04, high: 23, go: 2.4, hurry: .7 };
@@ -94,6 +95,7 @@ export function mover(B, S) {
     for (const n in act) { const A = act[n], d = A.getClip().duration; if (GAIT[n]) A.up = 1 - k; A.setEffectiveWeight(n === 'calm' ? W[n] / s - dr : W[n] / s); if (n === 'walk' || n === 'jog' || n === 'legs_f') A.time = P.phase * d; else if (n === over && ot >= 0) A.time = Math.min(d - 1e-3, ot); else if (n === 'calm' || n === 'float') A.time = (A.time + dt) % d; }
     // the stumble throws only his body: his feet stay where they would be without it
     const st = FIX.legs && D.info().e > .01; if (st) { D.sway(0); put(s); step.keep(); D.sway(1); } put(s); if (st) step.hold(1); }
-  function put(s) { P.tipS = damp(P.tipS, P.tip, P.tip ? 16 : 11, dt0); mix.update(0); B.root.position.set(P.pos.x, P.y, P.pos.z); B.root.rotation.y = P.yaw; const M = B.model; if (P.flip || Math.abs(P.tipS) > .01) { M.rotation.set((P.flip?.ax === 'x' ? P.flip.th : 0) + P.tipS, 0, P.flip?.ax === 'z' ? P.flip.th : 0); pv.copy(pivot).applyEuler(M.rotation); M.position.copy(pivot).sub(pv); } else { M.rotation.set(P.lean, P.whirl || 0, P.bank); M.position.set(0, -P.dipS, 0); } B.root.updateMatrixWorld(true); step(P.phase, 1 / s, W, P.len, P.y); }
+  const RI = rig(B);
+  function put(s) { P.tipS = damp(P.tipS, P.tip, P.tip ? 16 : 11, dt0); RI.undo(); mix.update(0); B.root.position.set(P.pos.x, P.y, P.pos.z); B.root.rotation.y = P.yaw; const M = B.model; if (P.flip || Math.abs(P.tipS) > .01) { M.rotation.set((P.flip?.ax === 'x' ? P.flip.th : 0) + P.tipS, 0, P.flip?.ax === 'z' ? P.flip.th : 0); pv.copy(pivot).applyEuler(M.rotation); M.position.copy(pivot).sub(pv); } else { M.rotation.set(P.lean, P.whirl || 0, P.bank); M.position.set(0, -P.dipS, 0); } B.root.updateMatrixWorld(true); step(P.phase, 1 / s, W, P.len, P.y); }
   P.evadeGo = evade; return { P, D, down, sit: B.W.sit, own: B.W.own || '', act, mix, W, step, ask, move, pose, floor };
 }
