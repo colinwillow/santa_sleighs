@@ -52,4 +52,19 @@ loop('dizzy', 36, lambda u: d(G, hips=(0, -.60, -.10), tilt=-2 + 5 * s(u, .25), 
 def cl(u): a, b = up(u) ** 2, up(u, .5) ** 2; return d(G, tilt=8, spine=5 + 4 * (a + b), neck=-6 + 10 * (a + b), roll=5 * s(u), yaw=0, twist=10 * s(u), face=0, L=(.10, .34 - .36 * a, .06 + .34 * a), R=(.10, .34 - .36 * b, .06 + .34 * b), l=(.20, .34, .34), r=(.20, .34, .34), toe=(30, 30), low=0)
 loop('cling', 14, cl)
 loop('ledge', 20, lambda u: d(G, tilt=-4 + 5 * s(u), spine=0, neck=-14, roll=4 * s(u), yaw=0, twist=0, face=0, L=(-.02, .50, .12), R=(-.02, .50, .12), l=(.05, .14 + .10 * s(u), .26 * s(u, .25)), r=(.05, .14 - .10 * s(u), -.26 * s(u, .25)), toe=(30, 30)))
+# --- held by Santa (throw.js, held.js): every one of them hangs, the legs and arms trail by themselves on top of it
+# just picked up: he kicks with all he has and looks up at whoever dares
+loop('kicks', 16, lambda u: d(G, tilt=-6 + 5 * s(u), spine=2 + 4 * s(u * 2), neck=-20, roll=8 * s(u), twist=10 * s(u, .25), face=-24, L=(.46, .02 + .30 * s(u), .22 * s(u, .3)), R=(.46, .02 - .30 * s(u), -.22 * s(u, .3)), l=(.06, .24 + .16 * s(u), .42 * s(u, .25)), r=(.06, .24 - .16 * s(u), -.42 * s(u, .25)), toe=(20, 20), low=0), spread=True)
+# after a while: arms crossed, chin on his chest, only one foot jiggles
+loop('sulk', 60, lambda u: d(G, tilt=2 + 1.5 * s(u), spine=6 + 1.5 * s(u, .2), neck=9 + 3 * s(u, .4), roll=2 * s(u), yaw=0, twist=0, face=10 * s(u, .1), L=(-.21, -.20 + .012 * s(u, .2), .25), R=(-.17, -.27 + .012 * s(u, .2), .31), l=(.03, .10, .05 + .03 * s(u)), r=(.03, .12 + .02 * s(u * 4), .02 + .06 * s(u * 4)), toe=(38, 30 + 14 * s(u * 4)), low=1))
+# carried along: over there, that way! The other hand hangs, he pushes the finger forward again and again
+loop('there', 30, lambda u: d(G, tilt=8, spine=2, neck=-12, roll=3 * s(u), yaw=0, twist=16, face=-6, L=(.30, -.30 + .06 * s(u), .02 - .08 * s(u)), R=(.06, .10 + .03 * s(u * 2), .50 + .07 * s(u * 2)), l=(.05, .14 + .06 * s(u), .14 * s(u, .25)), r=(.05, .14 - .06 * s(u), -.14 * s(u, .25)), toe=(34, 34), low=0))
+# he is the club: rolled up, both arms round his head, he does not want to see it
+loop('guard', 12, lambda u: d(G, tilt=16, spine=14 + 2 * s(u), neck=20, roll=3 * s(u), yaw=0, twist=0, face=0, L=(-.10, .20 + .01 * s(u), .20), R=(-.10, .24 - .01 * s(u), .22), l=(.05, .26 + .03 * s(u), .22), r=(.05, .26 - .03 * s(u), .22), toe=(24, 24), low=0))
+# Santa hits him where he stands: up, everything flung out, down on one leg and the other, crooked
+def hp(u): a = sm(u, 0, .12) * (1 - sm(u, .40, .55)); b = sm(u, .45, .62) * (1 - sm(u, .80, 1)); return d(G, hips=(.05 * b * s(u * 2), -.04 + .02 * a - .10 * b, -.05 * a), tilt=-14 * a + 14 * b, spine=4 - 8 * a + 6 * b, neck=-4 - 16 * a + 8 * b, roll=16 * a + 14 * b * s(u * 2.5), yaw=0, twist=20 * a, face=0, L=(.30 + .22 * a + .16 * b, -.30 + .52 * a + .16 * b * s(u * 3), .08), R=(.30 + .22 * a + .16 * b, -.30 + .60 * a - .16 * b * s(u * 3), .08), l=(.10 + .10 * a, .22 * a + .10 * b * up(u, .1), .10 * b), r=(.10 + .14 * a, .30 * a + .10 * b * up(u, .6), -.14 * a), toe=(30 * a, 30 * a), out=(16, 16), low=.2)
+loop('hop', 27, hp, True, spread=True)
+# more names on the command line: only those are written, into the file that is there
+ONLY = sys.argv[3:]
+if ONLY: C = {**json.load(open(OUTF)), **{k: C[k] for k in ONLY}}
 json.dump(C, open(OUTF, 'w'), separators=(',', ':'))
