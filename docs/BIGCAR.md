@@ -69,3 +69,8 @@ What the picture does well, in words:
 - **Flying is ready but NOTHING STARTS IT: Colin decides whether this car flies.** `drive/coupefly.js` (`FLY`, `CAM`). To try it with him at the wheel, in the console: `DRIVE.big.take()`, down again `DRIVE.big.land()`.
 - Measured upright at 390 x 844 from the game's camera: 117,000 to 123,000 triangles, 110 draws, whole picture.
 - Next, when asked: the car cover and the driveway.
+
+## Colin has driven it (Dec 26, night)
+"Car looks good." To fix: camera must not flip in reverse (all cars: behind the nose, right thumb turns it, Cyanide's way), steering straightforward like Cyanide, no attacks while he sits in a car, hat through the roof, and "the jets just want to come out of nowhere, instead of there being a port that they fold out of: do a detail pass".
+**It hovers:** "why does it have jets if it can't boost or fly ... basically you'd have a button that would go up into hover state and then you could go up in the air a little bit. Then you might say, why would you ever have a sleigh? I don't know, we'll figure it out." So: tap = hover, hold = boost, up to about 25 feet. Producer's proposal for the difference: the car is for the streets and low roofs, the sleigh for the sky, the chimneys and the big load.
+**Later, not now:** swipe up on the right stick = jet push; shooting out of the window with right stick up (both as in Cyanide).
