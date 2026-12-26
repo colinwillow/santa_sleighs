@@ -16,7 +16,7 @@
 import * as T from 'three';
 import { cloth, TIE, U, R, RIM as MOUTH } from './cloth.js';
 import { bulk, THREE, HAIR } from './body.js';
-import { holder } from './hold.js';
+import { rigged } from './hold.js';
 import { drawn } from './draw.js';
 import { limbs } from '../home/limbs.js';
 import { addSounds, say, hum } from '../sound.js';
@@ -48,7 +48,7 @@ const along0 = (tab, t) => { for (let i = 1; i < tab.length; i++) if (t < tab[i]
 // under it like under a parachute. open, shut: seconds. over: how far over his shoulders the hands are, share of the arm. lag: how much it hangs back when he steers. air: how hard it is blown up
 const CHUTE = { open: .24, over: .93, lag: .05, air: -2.6 };
 export async function sack(S, H, o = {}) {
-  const { B, M, P } = H, K = bulk(B, [...THREE, ...['Left', 'Right'].map(s => [s + ' toes', s + 'ToeBase', [0, -.04, 0], [0, .12, 0], .115, .10]), ...HAIR].sort((a, b) => HEAD.test(a[0]) - HEAD.test(b[0])) /* his head has the last word */.map(c => /arm|shoulder|hat/i.test(c[0]) ? [...c.slice(0, 4), c[4] + .014, c[5] + .014] : c)), A = holder(B), L = limbs(B), id = (i, j) => j * U + i, clip = await (await fetch(new URL('./swing.json', import.meta.url))).json();
+  const { B, M, P } = H, K = bulk(B, [...THREE, ...['Left', 'Right'].map(s => [s + ' toes', s + 'ToeBase', [0, -.04, 0], [0, .12, 0], .115, .10]), ...HAIR].sort((a, b) => HEAD.test(a[0]) - HEAD.test(b[0])) /* his head has the last word */.map(c => /arm|shoulder|hat/i.test(c[0]) ? [...c.slice(0, 4), c[4] + .014, c[5] + .014] : c)), A = rigged(B), L = limbs(B), id = (i, j) => j * U + i, clip = await (await fetch(new URL('./swing.json', import.meta.url))).json();
   // what hangs out: the arm of a teddy and a string of bulbs from the tear, a candy cane through the seams further up
   const from = (i, j) => [id(i, j), id(i + 1, j), id(i, j + 1)], things = { head: { from: from(1, 7), n: 2, d: .09, r: .03, stick: 16, calm: .7, sink: .1, jerk: .12 }, teddy: { from: from(0, 7), n: 4, d: .068, r: .05, stick: 7.5, calm: .5, sink: 1.7, jerk: .5 }, bulbs: { from: from(1, 8), n: 12, d: .085, r: .03 }, cane: { from: from(9, 9), n: 2, d: .17, r: .03, stick: 15, calm: .6, sink: .25, jerk: .25 } };
   const C = cloth(Object.values(things)), D = drawn(C, S.scene, things), back = A.bone('Spine2'), hips = A.bone('Hips'), to = V(), al = V(), fi = V(), po = V(), f = V(), x = V(), y = V(), z = V(0, 1, 0), a = V(), b = V(), c = V(), neck = V(), was = V(), fist0 = V(), fist1 = V(), q = new T.Quaternion(), up = V(0, 1, 0), s1L = V(), grip = { x: 0, y: 0, z: 0, m: new Float64Array(9) };
