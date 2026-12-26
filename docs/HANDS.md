@@ -42,5 +42,6 @@ The ring IS his bag. He could have it on him always and reach into it for a weap
    - two canes: quick, one-two-one-two, low and high in turn; the last one hooks both legs away.
    - two bells: slow, one-two, the last one claps his head between them: dizzy.
    Only a final blow may use both at once.
+   Built Dec 26, unverified (numbers and names: PLAY.md, TWO HANDS). The first swipe is both hands, one after the other, so the strings are shorter: three swipes with a cane in them, two with two bells.
 4. **Big ones take both hands** (a giant hammer, the gatling): stronger than any pair, the left button is gray.
 5. **A tool in the left hand**, ideas, not ordered: vacuum nozzle (pulls small ones and pieces close, the right hand hits), wreath shield, lantern (toys freeze in its light, dark cellars), string-light grapple (pull him to you or you to the roof), the sack (stuff in whoever was just hit). Rule: a tool does nothing alone, together with the right hand it does something neither can do.

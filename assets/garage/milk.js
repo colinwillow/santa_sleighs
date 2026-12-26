@@ -4,7 +4,7 @@
 import * as T from 'three';
 import { U, COMMON } from '../../pieces/corner/look.js';
 export const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), hash = i => { const x = Math.sin(i * 127.1 + 3.7) * 43758.5; return x - Math.floor(x); };
-const VERT = ink => `in vec2 aF; out vec3 vP,vN; out vec2 vF; out float vD; void main(){ vec4 w=modelMatrix*vec4(position,1.); vN=normalize(mat3(modelMatrix)*normal); vF=aF; ${ink ? 'w.xyz+=vN*.0036;' : ''} vP=w.xyz; vec4 q=viewMatrix*w; vD=-q.z; gl_Position=projectionMatrix*q; }`;
+const VERT = ink => `in vec2 aF; out vec3 vP,vN; out vec2 vF; out float vD; void main(){ vec4 w=modelMatrix*vec4(position,1.); vec3 n0=mat3(modelMatrix)*normal; float l0=length(n0); vN=l0>1e-9?n0/l0:vec3(0.); vF=aF; ${ink ? 'w.xyz+=vN*.0036;' : ''} vP=w.xyz; vec4 q=viewMatrix*w; vD=-q.z; gl_Position=projectionMatrix*q; }`;
 // white, and nothing in it is grey: a cream shade, white, a wet highlight with a hard edge
 const FRAG = COMMON + `in vec3 vP,vN; in vec2 vF; in float vD; out vec4 o; void main(){ vec3 N=normalize(vN), V=normalize(cameraPosition-vP); float j=texture(uNo,vP.xy*.9+vP.z*.7).g-.5, l=dot(N,normalize(vec3(-.62,.70,-.38)))+j*.16+vF.x*.36; vec3 c=mix(vec3(.735,.775,.735),vec3(.915,.905,.825),st(-.16,l)); c=mix(c,vec3(1.,.985,.90),st(.36,l)); c=mix(c,vec3(1.,1.,.97),st(.90,dot(N,normalize(V+normalize(vec3(-.62,.9,-.38)))))); if(vF.y>1.5) c=mix(vec3(.50,.29,.13),vec3(.80,.55,.28),st(.1,l)); if(vF.y>2.5) c=vec3(.082,.094,.06); o=vec4(paper(fog(c,vD,.6)),1.); }`;
 export const INKF = `precision highp float; in float vD; out vec4 o; void main(){ o=vec4(.082,.094,.06,1.); }`;
@@ -25,6 +25,8 @@ export function milk(parent, { NV = 5200, NI = 27000 } = {}) {
       for (const o of meshes) o.visible = m > 0; if (!m) return;
       // directions, as smooth as the points are shared
       nor.fill(0, 0, n * 3); for (let i = 0; i < m; i += 3) { const a = ix[i] * 3, b = ix[i + 1] * 3, c = ix[i + 2] * 3, x1 = pos[b] - pos[a], y1 = pos[b + 1] - pos[a + 1], z1 = pos[b + 2] - pos[a + 2], x2 = pos[c] - pos[a], y2 = pos[c + 1] - pos[a + 1], z2 = pos[c + 2] - pos[a + 2], nx = y1 * z2 - z1 * y2, ny = z1 * x2 - x1 * z2, nz = x1 * y2 - y1 * x2; for (const k of [a, b, c]) { nor[k] += nx; nor[k + 1] += ny; nor[k + 2] += nz; } }
+      // to length 1 here and not on the phone: a point whose triangles have all shrunk to nothing has no direction, and dividing by nothing throws it across the whole picture there, with its ink
+      for (let i = 0; i < n * 3; i += 3) { const l = Math.hypot(nor[i], nor[i + 1], nor[i + 2]), k = l > 1e-12 ? 1 / l : 0; nor[i] *= k; nor[i + 1] = l > 1e-12 ? nor[i + 1] * k : 1; nor[i + 2] *= k; }
       { const lo = [9, 9, 9], hi = [-9, -9, -9]; for (let i = 0; i < n * 3; i++) { const k = i % 3, v = pos[i]; if (v < lo[k]) lo[k] = v; if (v > hi[k]) hi[k] = v; } ball.center.set((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2); ball.radius = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2 + .02; }
       g.setDrawRange(0, m); for (const [k, s] of [['position', 3], ['normal', 3], ['aF', 2]]) { const a = g.attributes[k]; a.clearUpdateRanges(); a.addUpdateRange(0, n * s); a.needsUpdate = true; } g.index.clearUpdateRanges(); g.index.addUpdateRange(0, m); g.index.needsUpdate = true;
     } };

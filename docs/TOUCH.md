@@ -34,3 +34,15 @@ Arms only through the shared rig (docs/PLAY.md, ONE RIG FOR ARMS AND LEGS).
 ## Every touch must DO something (Colin, Dec 26)
 "You click the interaction button and something happens, but it's not really that monumental. I don't really know what it did." If a thing can be touched, one sees and hears at once what it did, and it is funny, useful or a clue. Otherwise it gets no button.
 Where this goes: one finds out what to do by looking and trying, room by room: garage, other people's houses, later the factory as one big puzzle of several: search drawers, open them, start machines, drive claw arms and conveyor belts. "It's gonna be very tactile, and so building those interactions early [is] really, really important, making them tuned."
+
+## BIG ROUND THINGS ARE PALMED (Colin, Dec 26)
+"Something really wide ... look up a picture of an NBA player palming a basketball." Drawings: `images/feedback/push/characters/palm_1_hang, _2_side, _3_throw.jpg`. Fingers spread wide like a fan, only slightly bent, lying along the curve; the tips press past the widest line; the thumb stretches out to the opposite side; a little air under the hollow of the palm; nothing goes into the ball. So three kinds of grip by width of the thing: round a handle (fingers meet the thumb), round a neck or can (they don't meet), palming (spread). Too big for one hand: both hands from the sides.
+
+## AFTER THE GRAB: DOWN TO HIS SIDE (Colin, Dec 26, played ?touch=1)
+"It is really good. He reaches up well, he reaches out well." But the arm twitches on the way there, on the way back, standing and walking, and he holds the thing straight out in front. "If I grabbed a cookie off a shelf I would just be holding it down by my side, like a neutral hand, unless it was like a glass of water, then you would hold it up."
+- **Default: taken, a short look at it at most, then the arm hangs as if the hand were empty.** From then on the recorded walk / stand / run moves the arm, only the fingers stay closed. No reaching code runs any more: nothing to twitch.
+- **Open drinks** (milk, cup): elbow half bent, forearm in front of the belly, thing upright, moving a little with his steps.
+- **Big things** (box, big present): both hands, against the belly.
+- **Long things** (book, paper): at his side, flat against the leg.
+- **Never** an arm stretched out in front while nothing is being reached for.
+- **No twitching:** the elbow's side is chosen once per reach and only blends; the hand goes one smooth way there and one back.
