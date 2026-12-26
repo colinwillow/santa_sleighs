@@ -69,7 +69,11 @@ Try it: `street.html?drive=tinker&big=1`. The plain wagon and its paint are unch
 - **Boost:** four to six round boosters fold out of the trunk and sit close together, about as wide as the car (colin_2 middle, 17).
 - **Still true:** the old classic under the cover, the wagon as everyday car, closed = completely normal, opens when he gets in, the giant rocket only if Colin asks for it again.
 
-## The coupe, first shape (Dec 26, waits for a look at its proportions)
-`assets/cars/coupe.js`, in the inventory `assets.html#cars/coupe` with the buttons `open` and `boost`. Not drivable yet; paint, dents, fire and smoke, Santa's seat come after the shape is agreed. Sheet: `images/feedback/push/big/coupe_0.jpg`.
-- `pose(t, b)`: t = he sits in it (bonnet, engines out of the rear fenders, boot lid in three strips: two flaps up, the middle one drops behind the presents, pipes), b = boost (engines in, tail slides under the car, lamps lift, four boosters out).
-- Still on the wagon until the coupe drives: the old big car (`?drive=tinker&big=1`) and its files `bigcar/`, `cars/big.js`. They go when flying and camera have moved over.
+## The coupe (Dec 26): it drives
+`street.html?drive=coupe` (car: `assets/cars/coupe.js`, also `assets.html#cars/coupe`; driving: `assets/cars/drive/couperun.js`; getting in and sitting: `coupe` in `cabs.js`; speed and size: `CARS.coupe` in `index.js`). Sheets: `images/feedback/push/big/coupe_0.jpg` (first shape), `coupe_1.jpg` (street).
+- He shuts the door, it opens by itself in 1.5 s, he may drive at once. He gets out: it shuts and is an old car.
+- Round rocket button HELD (keys Q, Shift): the four boosters come out in 0.9 s, then it shoves (`PUSH`: 7.2 to 16.9 m/s), sits down on its back wheels; let go = folded in. It also goes without the left thumb.
+- `pose(t, b)`: t = open, b = boost (engines in, tail slides under the car, lamps lift, four boosters out).
+- Fire: four painted flames on the car (`heart`), smoke = the cigar's balls, grey-beige, colours in `LOOK`.
+- Measured on the street, open and boosting: 48,000 to 50,000 triangles upright, 70,000 to 72,000 sideways; the car itself 18,700.
+- Not over yet: flying and its cameras. They still live on the wagon (`?drive=tinker&big=1`, `cars/big.js`, `bigcar/`, `drive/bigrun.js`); those files go when both have moved to the coupe. Then the car cover and the driveway.
