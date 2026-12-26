@@ -5,6 +5,7 @@
 // MIDDLE  the blade fills and gets heavy, runs over at its ends, and the heap has to go somewhere: through the gap in the bank (GAP), against the end, or into somebody's drive (DRIVES), and that somebody minds.
 //         What he forgets she finds with a torch from her window, and knocks. In one of the last heaps something hits the blade (wrong present). Far off something crosses the road, once.
 // END     "There. Street. Milk.", the line crossed out, and she has seen another spot. He may get out at any time, the job waits.
+import { film as finger } from '../../assets/scene.js';
 import * as T from 'three';
 import { Build, rnd } from '../corner/build.js';
 import { addSounds, say, studio } from '../../assets/sound.js';
@@ -18,14 +19,14 @@ export const JOB = { road: [-6.5, 28.6, 2.7], step: .3, bare: .10, enough: .85, 
 export const DRIVES = { walter: [WALTER.x - 5, WALTER.x + 5, -6.9, 1], hers: [HERS.x - 2.4, HERS.x + 2.4, -20, -11.4] };
 // his bank across her drive: where, how wide, high and deep (shares of the mound), and how full the blade has to be when he goes past
 export const BANK = { z: -12.7, wide: 1, high: 1.1, deep: 1, load: .12 };
-// the last two pictures. her: at the glass, until `cut` ("Well."); drive: along the kerb over his heap at her car ("That was my driveway."). eye, looks at, fov upright and on its side; voice: when she says it; len: seconds in all; hold: before that nothing skips it; back: seconds back to him
-export const SHOT = { her: [[3.5, 2.0, -10.9], [4.15, 1.84, -14.6], [38, 33]], drive: [[18.4, 2.75, -12.4], [11.4, .95, -14.1], [60, 43]], voice: 1.1, cut: 1.95, len: 5.6, hold: .7, back: 1.1 };
+// the last two pictures. her: at the glass, until `cut` ("Well."); drive: along the kerb over his heap at her car ("That was my driveway."). eye, looks at, fov upright and on its side; voice: when she says it; len: seconds in all; back: seconds back to him
+export const SHOT = { her: [[3.5, 2.0, -10.9], [4.15, 1.84, -14.6], [38, 33]], drive: [[18.4, 2.75, -12.4], [11.4, .95, -14.1], [60, 43]], voice: 1.1, cut: 1.95, len: 5.6, back: 1.1 };
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (x, a, b) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const SOUNDS = { one: { pj_spot: ['kn_6'], pj_there: ['kn_7'], pj_mine: ['kn_8'], pj_glass: ['ms_clink_1', 'ms_clink_2'], pj_knock: ['impact_knock_a.jxa'], pj_starter: ['mech_conv_start.jxa'], pj_sputter: ['mech_conv_stop.jxa'], pj_paper: ['st_paper'], pj_pencil: ['ms_rustle_1', 'ms_rustle_2'], pj_box: ['br_wood_1.jxa', 'br_wood_2.jxa'], pj_thud: ['impact_thud_a_1.jxa', 'impact_thud_a_2.jxa'] } };
 const town = g => { g.traverse(o => { o.userData.town = true; }); return g; }, made = (B, S) => { const g = new T.Group(); g.add(...B.meshes(S.mats).filter(m => m.geometry.attributes.position?.count)); return town(g); };
 
 // ---- her window: a bay built on in front of the big one of the house across the road, lit, with curtains and a sill for her elbows. [x, z of the wall]
-const W = HERS.window, BAY = { floor: .30, w: 1.12, d: 1.02, y0: 1.02, y1: 2.86 };
+const W = HERS.window, BAY = { floor: .50, w: 1.12, d: 1.02, y0: 1.02, y1: 2.86 };
 function bay(S) {
   const B = new Build(), wall = { c: 0x56655c, t: 'wood', ink: .012 }, trim = { c: 0xcfc6a6, t: 'paint', ink: .012 }, warm = { c: 0xe8a63a, e: .85, ink: 0 }, { w, d, y0, y1 } = BAY, c = .30; B.push(W[0], 0, W[1]);
   // three sides: front from -a to a, a slanted one on either side
@@ -129,12 +130,12 @@ export function plowjob(S, H, r, cam, { TW, CAR }) {
   function start() { if (state !== 'toy') return; state = 'on'; t = 0; since = 0; coughs = 2.7; count(); best = frac; LI = list(); LI.el.classList.add('peek'); later(3.4, () => LI.show(5.2)); later(4.2, () => LI.write()); }
   function finish() { state = 'done'; endAt = t; spot = null; beam.on = false; talk('7', .5); later(1.6, () => LI.show(6.5)); later(3.2, () => LI.strike()); later(6.6, () => { if (bank && !S.indoors && !S.shut && KA()) { ends(); return; } count(); const far = dirty[0] || { x: GX, z: ROAD - 2.4 }; beam.to.set(far.x, 0, far.z); beam.at.copy(beam.to); beam.on = !!KA()?.home; knock(); gesture(beam.to, 2.8, 1); later(.5, () => voice('pj_spot', 1.2)); later(9, () => { beam.on = false; }); }); }
 
-  // THE END: her drive with his bank right across it, she behind it in her window. A few seconds; a tap, or the stick pushed anew, gives the camera back
-  const C = H.C, place1 = C.place, veil1 = C.veil, inside1 = C.inside, read1 = H.I.read, FV = { e: V(), l: V(), p: V(), q: new T.Quaternion() }; let film = -1, back = 9, tap = false, loose = false; addEventListener('pointerdown', () => { if (film > SHOT.hold) tap = true; }, true);
-  const ends = () => { const K = KA(); if (!K.home) goes(K); film = 0; tap = loose = false; FV.p.copy(cam.position); FV.q.copy(cam.quaternion); LI.away(); document.body.dataset.karen = '1'; angry.hers = t;
+  // THE END: her drive with his bank right across it, she behind it in her window. A few seconds; a finger held for a second gives the camera back
+  const C = H.C, place1 = C.place, veil1 = C.veil, inside1 = C.inside, read1 = H.I.read, FV = { e: V(), l: V(), p: V(), q: new T.Quaternion() }; let film = -1, back = 9; /* the finger, as in every scene (assets/scene.js): a tap or the stick does nothing, a finger held for a second skips */ const FI = finger({ play: true, on: () => film >= 0, skip: () => cut() });
+  const ends = () => { const K = KA(); if (!K.home) goes(K); film = 0; FV.p.copy(cam.position); FV.q.copy(cam.quaternion); LI.away(); document.body.dataset.karen = '1'; angry.hers = t;
     beam.to.set(HERS.x - .3, 0, BANK.z - 2.0); beam.at.copy(beam.to); beam.on = true; later(.35, () => { knock(); gesture(beam.to, 4.4, .7); }); later(SHOT.voice, () => voice('pj_mine', 1.3)); };
   const cut = () => { film = -1; back = 0; delete document.body.dataset.karen; later(1.5, () => { beam.on = false; }); };
-  H.I.read = dt => { read1(dt); if (film < 0) return; const I = H.I, push = Math.hypot(I.x, I.y) > .3; /* he is still driving when it begins: only a stick let go and pushed again counts */ if (!push) loose = true; if (film > SHOT.hold && (push && loose || tap) || film > SHOT.len) { cut(); return; } I.x = I.y = I.yaw = 0; I.jump = I.slide = I.sprint = false; I.roll = I.flick = null; I.up = I.upEnd = I.down = I.downEnd = 0; };
+  H.I.read = dt => { read1(dt); if (film < 0) return; const I = H.I; FI.step(); if (film < 0) return; if (film > SHOT.len) { cut(); return; } I.x = I.y = I.yaw = 0; I.jump = I.slide = I.sprint = false; I.roll = I.flick = null; I.up = I.upEnd = I.down = I.downEnd = 0; };
   C.inside = p => film >= 0 ? false : inside1(p); C.veil = (p, dt) => film >= 0 || back < SHOT.back ? 0 : veil1(p, dt);
   C.place = (p, dt) => { place1(p, dt); if (film >= 0) { film += dt; const one = film < SHOT.cut, [e, l, fov] = one ? SHOT.her : SHOT.drive; FV.e.set(...e); FV.l.set(...l); C.lens(innerWidth, innerHeight); cam.fov = fov[innerWidth > innerHeight ? 1 : 0]; cam.updateProjectionMatrix(); cam.position.copy(FV.e).lerp(FV.l, one ? .06 * film / SHOT.cut : .10 * (film - SHOT.cut) / SHOT.len); cam.up.copy(UP); cam.lookAt(FV.l); cam.updateMatrixWorld(); return; } if (back < SHOT.back) { if (!back) { FV.p.copy(FV.e); FV.q.setFromRotationMatrix(pv.lookAt(FV.e, FV.l, UP)); } back += dt; const k = sm(back, 0, SHOT.back); cam.position.lerp(FV.p, 1 - k); cam.quaternion.slerp(FV.q, 1 - k); cam.updateMatrixWorld(); } };
 

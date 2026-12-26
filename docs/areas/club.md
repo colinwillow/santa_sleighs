@@ -40,7 +40,15 @@ Places for Roger (`docs/ELF.md`), at the dark right end of the bar, nobody there
 - `const p = await gloria(S, { at, yaw })`, then `p.go('walk')`, `p.walk(x, z, dt)`, `p.face`, `p.step(dt)` as with everybody (person.js). Clips: stand, walk, shuffle, twist, swing, yawn, bored, sit. No clip meant to be sexy goes in, and none in which she shows her back for long.
 - `HANG`: belly, seat, hat, earrings, a spring each. Her chest and hair are firm on purpose.
 - She can be hit like everybody (struck.js) and has the two lighter lists of triangles (`far.bin`).
-- Next: the act (`A.club.star`), then knitting at the bar. She is not in the club yet.
+- Next: the act (`A.club.star`), then knitting at the bar. She is in the club since step 3.
+
+### Her number (step 3 of 4, Dec 26): `pieces/corner/people/gloria_act.js`
+- `assets/club/guests.js` loads it when somebody comes near and hangs it in as `A.club.star`. Everything is a table at the top: `WAY` (where she stands), `CLIP`, `PULLS` (the four sweaters, faster and faster), `SAY`, `SHOTS` (what the seat sees), `TT`. 50 seconds.
+- Feet: only the long walk is a clip. Everything else is planted feet that step when she has moved on from them (`STEP`), so nothing slides.
+- The sweaters: `gloria_sweater.py` makes the shape (`gloria_sweater.json`) and knits the four patterns (`gloria_knit.webp`), `gloria_sweater.js` puts them on, pulls them over her head (`pull(i, k)`) and lets them fly to the pile. What lies under wool is not drawn at all, so nothing can poke through; meanwhile `B.kit.trim` tells `afar.js` to leave her alone.
+- Seat view: when the curtain opens and no thumb has moved for .8 s, he sits at the front, a glass comes, his cigar stops smoking. Any push of a stick or a button gives the camera back at once. One close shot, her face.
+- She goes home dressed: the first sweater goes on again before she turns her back to the room.
+- Cost: 10,000 to 14,000 triangles and 5 to 7 draws while she is on (about 183,000 in the seat view, over the 169,000 of this page); nothing when she is off.
 
 ## In the town
 `pieces/town/z_club.js`, not joined. It says at the top what has to be added where. Tried on free ground behind the street: asleep, dozing, awake and back, eight times, nothing grows.
