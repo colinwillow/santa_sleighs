@@ -24,6 +24,8 @@ export const WHO = { santa: { file: './santa2.glb', map: './santa2.webp', hat: [
   karen: { file: '../people/karen.glb', map: '../people/karen.webp', hat: [], ink: .013, lens: [1, .92, .68] },
   // her friend Pat, Colin's own model (people/pat.py): a bone `jaw` that closes the mouth she always has open; her mittens are pieces/town/pal.js
   pat: { file: '../people/pat.glb', map: '../people/pat.webp', hat: [], ink: .013 },
+  // the lady of the gun shop, Colin's own model (people/gunlady.py); she sits and knits: assets/guns/lady.js
+  gunlady: { file: '../people/gunlady.glb', map: '../people/gunlady.webp', hat: [], ink: .012 },
   elf: { file: '../people/elf.glb', map: '../people/elf.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .012, skull: .14 },
   // the elf with Santa's own moves, to play him: ?santa=elf. Short legs, short fast steps; sober; look: how high the camera looks at him
   play: { file: '../people/elf_moves.glb', map: '../people/elf.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .012, skull: .14, gait: { walk: .52, jog: 1.45, legs_f: 1.4 }, under: { walk: .672, jog: .447 }, long: 1, sit: 'elf/', own: 'elf/', grip: [0, .075, -.045], letter: [-.06, .19, -.05], look: .85, elf: 1 },

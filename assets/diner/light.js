@@ -17,5 +17,5 @@ export function bake(P, want, { amb = AMB, lights = L, floor = FY, low: dip = .2
     // steel, table tops and floor tiles take the light cool
     const q0 = [D.c[i * 4], D.c[i * 4 + 1], D.c[i * 4 + 2]], sat = Math.max(...q0) - Math.min(...q0), grey = D.k[i * 4] > 90 ? n.y > .9 : sat < 48, y0 = c[0] * .3 + c[1] * .6 + c[2] * .1; for (let j = 0; j < 3; j++) { if (grey) c[j] = y0 * COOL[j] * 1.04; c[j] += g[j]; }
     // pushed apart: what is dark goes darker, what is lit reaches its full colour
-    for (let j = 0; j < 3; j++) { const q = Math.max(0, c[j] - low), s = Math.min(1.12, q * q * (1.9 - .75 * q) + .10 + q * .12); D.c[i * 4 + j] = Math.max(0, Math.min(255, Math.round(D.c[i * 4 + j] * s))); } D.k[i * 4 + 1] = Math.max(e, 72); } }
+    for (let j = 0; j < 3; j++) { const q = Math.min(1.6, Math.max(0, c[j] - low)) /* beyond this the curve falls again and ends up black */, s = Math.min(1.12, q * q * (1.9 - .75 * q) + .10 + q * .12); D.c[i * 4 + j] = Math.max(0, Math.min(255, Math.round(D.c[i * 4 + j] * s))); } D.k[i * 4 + 1] = Math.max(e, 72); } }
 }
