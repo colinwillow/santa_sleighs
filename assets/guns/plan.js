@@ -16,3 +16,9 @@ export const LADY = [-2.45, -2.45, 0], DEER = [-1.75, -.62, .9];
 // roof: the ridge runs away from the street, a hand's breadth off the middle; the left eave is higher than the right one. The house has been leaning since before the factory
 export const ROOF = { x: .10, y: 5.0, l: 3.52, r: 3.36, over: .34 }, roofY = x => x < ROOF.x ? ROOF.y + (ROOF.l - ROOF.y) * (ROOF.x - x) / (ROOF.x + X0) : ROOF.y + (ROOF.r - ROOF.y) * (x - ROOF.x) / (X0 - ROOF.x);
 export const SIGN = { x: -.42, y: 3.13, w: 4.7, h: 1.0, tilt: .014 };
+
+// THE NUGGET, out the back: half as wide as this, from the wall to z1. The plank he shoots over, the crank at its right end, the slate on the fence
+export const YARD = { hx: 5, z0: -Z, z1: -15, fence: 2.15 }, PLANK = { x0: -2.3, x1: 1.75, z: -7.0, h: .96 }, CRANK5 = { x: 2.02, y: 1.02, z: -7.0, r: .13 }, SLATE = { x: .1, y: 2.02, w: 2.3, h: 1.62 };
+// what stands there to be shot at. gnomes: x, y (of the feet), z, turned; cans: x, y, z; baubles: x, how far they hang; the deer runs from -x to x
+export const SHELVES = [[-2.75, -.15, .72, -10.6], [.35, 3.1, 1.16, -11.9], [-3.6, -2.3, 1.0, -12.7]];
+export const AIMS = { gnomes: [[-2.3, .72, -10.6, .15], [-.75, .72, -10.6, -.1], [.80, 1.16, -11.9, -.05], [2.6, 1.16, -11.9, -.2], [-3.0, 1.0, -12.7, .2]], cans: [[-1.72, .72, -10.6], [-1.51, .72, -10.6], [-1.61, .95, -10.6], [1.62, 1.16, -11.9], [1.83, 1.16, -11.9], [1.72, 1.39, -11.9]], baubles: [-2.0, -1.1, -.1, .9, 3.5], wire: [2.16, -13.0], rail: { z: -13.9, y: .62, x: 3.1 } };
