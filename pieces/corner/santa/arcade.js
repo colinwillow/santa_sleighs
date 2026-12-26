@@ -16,6 +16,9 @@ export const ARC = {
   left:  { act: 'k_back', near: .68, side: -1, line: [[.55, 1.35, .75], [.2, .1, .8], [-1.15, 1.3, .35]] },
   spin:  { act: 'k_spin', near: .74, side: -1 },
   belly: { act: 'k_belly', near: .52, side: 0, last: true },
+  // the hat off his head and across somebody's face (hatlife.js), in place of the third or the fourth
+  slap:  { act: 'k_hook', near: .98, side: 1, line: [[-.95, 1.35, -.1], [-.35, .15, .95], [.6, 1.1, 1.0]] },
+  slapB: { act: 'k_hook', near: .98, side: 1, last: true, line: [[-.95, 1.35, -.1], [-.35, .15, .95], [.6, 1.1, 1.0]] },
   giant: { act: 'k_giant', near: 1.02, side: 1, last: true, line: [[-.95, 1.6, -.6], [-.4, .7, .6], [.05, 1.15, 1.9]] },
   haymaker: { act: 'k_haymaker', near: .92, side: 1, last: true, line: [[-.8, 1.7, -.2], [-.3, .5, .6], [.1, 1.05, 1.5]] },
   // cane and bell. fx: the kind of stroke (assets/fx/strike.js)
