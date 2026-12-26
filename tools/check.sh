@@ -14,6 +14,7 @@ const a = [...m[1].matchAll(/["\x27]([^"\x27]+)["\x27]/g)].map(x => x[1]), b = f
 if (a.join() !== b.join()) { const miss = b.filter(x => !a.includes(x)), extra = a.filter(x => !b.includes(x)), i = a.findIndex((x, k) => x !== b[k]);
   console.error("check FAIL: index.html PARTS != src/PARTS.txt" + (miss.length ? " | missing in index.html: " + miss : "") + (extra.length ? " | extra in index.html: " + extra : "") + (!miss.length && !extra.length ? " | order differs at #" + i + ": index.html " + a[i] + " vs PARTS.txt " + b[i] : "")); process.exit(1); }
 console.log("parts match (" + a.length + ")");'
+node tools/facelists.mjs
 # (1577) `bash tools/check.sh --full`: + every sandbox booted headless to play, no page errors (tools/sbcheck.mjs, ~10 min) -- his BUILD 1417 manholes TDZ flood
 # (1964) `bash tools/check.sh --boot`: the MAIN GAME booted headless to play, failing at the first page error (a top-level throw: 1960's TDZ typeof killed his boot
 # while the syntax gate passed). ~1-3 min. Run it before pushing anything that runs code at module scope.

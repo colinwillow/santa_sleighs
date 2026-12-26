@@ -92,6 +92,7 @@ Sheets: `santa2_look`, `santa2_sober`, `santa2_drunk`, `santa2_acts` (.jpg). Wha
 - `bar(r)` / `palm(r)` say where the middle of a handle or ball belongs in his hand: one half thickness off the palm. The thing goes there, the fingers never go into it.
 - Weapons (`assets/weapons/hold.js`): the half thickness is measured on the model where he holds it (`girth`). The old weapon bones lay 22 degrees the wrong way across his palm, so his ring finger began inside the handle: hand guns, the milk bomb and everything with two handles lie straight now. Cane, bell and star keep the old angle, their blows are tuned to it.
 - The ornament is palmed (`palmed` in `assets/weapons/milk.js`), the bottle hangs between thumb and first two fingers (`HANG` in `milk/grip.js`), the bag's neck: `ROPE` in `assets/sack/hold.js`. In a blow an empty hand that closes gets the closed fist (`SHUT` in `index.js`).
+- **A new `santa3.glb` needs new face lists**, or hat and long johns silently stay on: `glove.py ... lists` puts the body in the game and makes all three (`act/three/hat.json`, `assets/garage/bare.json`, `assets/houses/hat.json`). `tools/facelists.mjs` checks them, in `tools/check.sh` and before every `tools/ship.sh`.
 - Only for Santa's gloves (`B.W.palm`); the elf and `?santa=old` keep theirs.
 
 ## The mailman (Dec 24, live; `pieces/corner/mailman/`)
