@@ -12,7 +12,7 @@ JOINT = {'Index': ((.112, .425, .105), (.110, .245, .134), (.106, .140, .108), (
          'Ring': ((-.146, .425, .045), (-.148, .238, .022), (-.146, .130, -.014), (-.140, .030, -.040)), 'Pinky': ((-.250, .415, -.010), (-.253, .270, -.052), (-.249, .185, -.090), (-.244, .110, -.112)), 'Thumb': ((.115, .66, .005), (.236, .530, .015), (.264, .418, .025), (.292, .312, .038))}
 FAN = {'Index': 3., 'Middle': 1., 'Ring': -1., 'Pinky': -3.}     # degrees to the thumb, seen from the middle of the glove, with straight fingers; closed they lean the other way, so the tips come together
 # his finger bones stood crooked in the hand (15 to 25 degrees, each its own way), so a fist closed askew. Every finger gets a node of its own before the first bone (RightHandIndex0 ...) that turns it straight about its knuckle: names, clips and places stay as they are. Who sets a finger to a bend without a clip must begin from the bone's rest (userData.rest), not from nothing: hold.js, index.js, slope/walk.js do
-EDGE = (.040, -.088, -.200); LINE = {'Index': .112, 'Middle': -.030, 'Ring': -.146, 'Pinky': -.250}
+LINE = {'Index': .112, 'Middle': -.030, 'Ring': -.146, 'Pinky': -.250}
 SOFT = .042                  # half the width over which a joint bends
 RINGS = {'Index': ((1, -.034), (1, .034), (2, .0)), 'Middle': ((1, -.034), (1, .034), (2, .0)), 'Ring': ((1, -.034), (1, .034), (2, .0)), 'Pinky': ((1, -.030), (1, .030), (2, .0)), 'Thumb': ((2, -.028), (2, .028))}
 CUT = .672                   # his old hand and strap begin here (his arm is cut straight across)
@@ -46,17 +46,30 @@ bis = lambda f, i: nrm(nrm(J3[f][i] - J3[f][i - 1]) + nrm(J3[f][i + 1] - J3[f][i
 def thumbness(p):
     """0 palm .. 1 thumb: beside the web sharp, soft over the ball of the thumb"""
     x, y = p[..., 0], p[..., 1]; line = .193 - np.maximum(y - .45, 0) * .22; hw = .006 + .075 * sm(.42, .58, y); return sm(-1, 1, (x - line) / hw) * sm(.74, .60, y) * (y > .29)
+def between(p):
+    """signed distances to the three planes between neighbouring fingers, + = to the thumb: first|middle, middle|ring, ring|little. The fingers lie in an arc, so the planes are not upright on x"""
+    p = np.asarray(p, float); at = []
+    for f in LINE: j = np.array(J3[f])[::-1]; at.append(np.stack([np.interp(p[..., 1], j[:, 1], j[:, k]) for k in (0, 2)], -1))
+    q = p[..., [0, 2]]; return [((q - (a + b) / 2) * nrm(a - b)).sum(-1) for a, b in zip(at, at[1:])]
+which = lambda p: sum((e < 0).astype(int) for e in between(p))
 def fingers(P, F):
-    """0 to 3 for what hangs free below the webs, first finger to little finger, by how it holds together; -1 = the rest"""
-    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components; m = (P[:, 1] < .352) & (thumbness(P) < .5); f = F[m[F].all(1)]; l = connected_components(coo_matrix((np.ones(len(f) * 2), (np.r_[f[:, 0], f[:, 1]], np.r_[f[:, 1], f[:, 2]])), (len(P),) * 2))[1]; out = np.full(len(P), -1)
-    for q in np.unique(l[m]): k = m & (l == q); out[k] = min(range(4), key=lambda i: np.linalg.norm(P[k].mean(0) - np.mean(J3[['Index', 'Middle', 'Ring', 'Pinky'][i]][1:], 0)))
-    return out
+    """0 to 3 for what hangs free below the webs, first finger to little finger, by how it holds together; -1 = the rest. His fingers are four closed tubes below y = .33; the highest line at which exactly four big parts hang free is taken"""
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    for top in np.arange(.352, .25, -.004):
+        m = (P[:, 1] < top) & (thumbness(P) < .5); f = F[m[F].all(1)]; l = connected_components(coo_matrix((np.ones(len(f) * 2), (np.r_[f[:, 0], f[:, 1]], np.r_[f[:, 1], f[:, 2]])), (len(P),) * 2))[1]; big = [q for q in np.unique(l[m]) if (m & (l == q)).sum() > 15]
+        if len(big) == 4: break
+    else: sys.exit('the four fingers do not come apart')
+    out = np.full(len(P), -1); big.sort(key=lambda q: -P[l == q].mean(0)[0])
+    for i, q in enumerate(big): out[l == q] = i
+    print('fingers free below', round(float(top), 3), [int((out == i).sum()) for i in range(4)]); return out
 def weights(P, F):
     names = ['ForeArm', 'Hand'] + [f'Hand{f}{i}' for f in JOINT for i in (1, 2, 3)]; W = np.zeros((len(P), len(names))); ix = {n: i for i, n in enumerate(names)}; x, y = P[:, 0], P[:, 1]
-    th = thumbness(P); arm = sm(.60, .715, y); hw = .004 + .030 * sm(.355, .44, y); e = [sm(-1, 1, (x - b) / hw) for b in EDGE]; own = {'Index': e[0], 'Middle': (1 - e[0]) * e[1], 'Ring': (1 - e[1]) * e[2], 'Pinky': 1 - e[2]}; loose = fingers(P, F); own = {f: np.where(loose >= 0, loose == i, v) for i, (f, v) in enumerate(own.items())}; rest = np.ones(len(P))
+    th = thumbness(P); arm = sm(.60, .715, y); hw = .004 + .030 * sm(.355, .44, y); e = [sm(-1, 1, b / hw) for b in between(P)]; own = {'Index': e[0], 'Middle': (1 - e[0]) * e[1], 'Ring': (1 - e[1]) * e[2], 'Pinky': 1 - e[2]}; loose = fingers(P, F); own = {f: np.where(loose >= 0, loose == i, v) for i, (f, v) in enumerate(own.items())}; rest = np.ones(len(P))
     for f in JOINT:
         a = th if f == 'Thumb' else (1 - th) * own[f] * sm(J3[f][0][1] + .055, J3[f][0][1] - .055, y); a2, a3 = (sm(-SOFT, SOFT, (P - J3[f][i]) @ bis(f, i)) for i in (1, 2)); a2 = a2 * sm(.45, .95, th) if f == 'Thumb' else a2; W[:, ix[f'Hand{f}1']] = a * (1 - a2); W[:, ix[f'Hand{f}2']] = a * a2 * (1 - a3); W[:, ix[f'Hand{f}3']] = a * a2 * a3; rest -= a
-    W[:, 0] = rest * arm; W[:, 1] = rest * (1 - arm); W[W < .02] = 0; k = np.argsort(-W, 1)[:, 4:]; np.put_along_axis(W, k, 0, 1); return names, W / W.sum(1, keepdims=True)
+    W[:, 0] = rest * arm; W[:, 1] = rest * (1 - arm); W[W < .02] = 0; k = np.argsort(-W, 1)[:, 4:]; np.put_along_axis(W, k, 0, 1); W = W / W.sum(1, keepdims=True); s = {n: round(float(v), 1) for n, v in zip(names, W.sum(0))}; print('weights', s)
+    if min(s.values()) < 5: sys.exit('a bone that moves nearly nothing: ' + min(s, key=s.get))
+    return names, W
 def glove():
     g = Glb(os.path.join(ROOT, 'models/raw/santa_glove.glb')); p = g.j['meshes'][0]['primitives'][0]; P0 = g.acc(p['attributes']['POSITION']).astype(float); F0 = g.acc(p['indices']).reshape(-1, 3).astype(int); P, F = weld(P0, F0)
     # the lid on top: nobody sees it, his arm goes in there
@@ -64,7 +77,7 @@ def glove():
     for f, rows in RINGS.items():
         for i, d in rows:
             b = bis(f, i); o = J3[f][i] + b * d; ax = LINE.get(f)
-            sel = (lambda c: thumbness(c) > .5 and c[1] < .60) if f == 'Thumb' else (lambda c, k=list(LINE).index(f): c[1] < .37 and thumbness(c) < .5 and (k == 0 or c[0] < EDGE[k - 1]) and (k == 3 or c[0] > EDGE[k])); P, F = slice_(P, F, sel, o, b)
+            sel = (lambda c: thumbness(c) > .5 and c[1] < .60) if f == 'Thumb' else (lambda c, k=list(LINE).index(f): c[1] < .37 and thumbness(c) < .5 and which(c) == k); P, F = slice_(P, F, sel, o, b)
     print('triangles a hand', len(F), 'points', len(P)); return P, F
 def rot(axis, deg): a = np.radians(deg) / 2; return np.r_[np.array(axis, float) * np.sin(a), np.cos(a)]
 PUT = qmul(rot((0, 1, 0), -YAW), rot((1, 0, 0), ROLL)); AX = np.array([[0, 1, 0], [0, 0, 1], [1, 0, 0]], float)
