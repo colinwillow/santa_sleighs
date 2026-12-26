@@ -1,4 +1,5 @@
 # THE DIRECTION (Colin, Dec 24). Read this before anything else.
+**Dec 26: the game starts and grows out of ONE place, the workshop under his garage: docs/WORKSHOP.md. The town around it: docs/MAP.md.**
 Status: **Santa Slays is paused.** This is Colin's spitballing plus concept pictures, not an order to build. Pictures: `images/feedback/push/vision/` (drawn by `docs/vision/gen.py`). He has not picked any yet.
 
 ## In his words
