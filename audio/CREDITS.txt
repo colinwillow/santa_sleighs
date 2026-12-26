@@ -310,3 +310,8 @@ THE NORTH POLE, AT WORK (assets/club/, pieces/corner/people/gloria_floor.js)
 - cl_floor_loop: "Jazzy blues" by Charlie (OpenGameArt, CC0, recorded in 2009), https://opengameart.org/content/jazzy-blues : cut to a loop, made duller
 - cl_smack_1..3: "Slap on wrist.wav" by EugeneEverett (Freesound 596511, CC0), https://freesound.org/s/596511/ : three slaps cut out
 - everything else from the files above
+
+SILENT NIGHT GUNS & TACKLE (assets/guns/)
+- gu_trout (the trout sings): two seconds of cl_carol, "Good King Wenceslas.m4a" by guyburns (CC0, https://freesound.org/s/483810/), run slow through a small speaker: tools/sfx_guns.py
+- everything else from the files above: pu_bell_2 (the bell on the counter), ms_clack, ms_sock, di_slide, ms_nuts, ms_woodstep, st_creak, st_lid, ms_pot, st_wood, di_doorbell
+- everything else in the shop and on the range (gu_*) plays files already credited above: list in assets/guns/index.js

@@ -16,7 +16,7 @@
 | COLD MILK | yes, "after ten only at the window" | his milk supply; his picture hangs at the till: NO CREDIT |
 | toy shop, CLOSED SINCE THE FACTORY | boarded up | something looks out between the boards; opens later in the story |
 The guns are our own absurd Christmas contraptions, never real makes.
-**Gun shop: ordered by Colin, Dec 26 ("Build the gun shop"), in work.** Models needed from Colin: images/feedback/push/block/3_lady (shopkeeper), 4_reindeer (trench coat).
+**Gun shop: ordered by Colin, Dec 26 ("Build the gun shop"), built, shipped unverified: docs/areas/guns.md.** Models needed from Colin: images/feedback/push/block/3_lady (shopkeeper), 4_reindeer (trench coat).
 ## Reindeer hunting (Colin's idea; the twist is the producer's proposal, OPEN)
 They quit years ago and hide in town as people: trench coat, fake mustache, a job at the car wash. He hunts them to get them BACK TO WORK: net gun, tranquilizer darts full of milk, a carrot on a rope. They hunt back: they have antlers, a grudge and a pickup truck. Each one caught pulls the sleigh, badly. Fits his "reindeer that don't want to pull the sleigh".
 ## Milk heals and makes drunk (Colin, ordered)
