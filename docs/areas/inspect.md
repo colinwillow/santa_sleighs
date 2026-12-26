@@ -21,3 +21,5 @@ Read with care: the tool PUTS him at a spot, so a camera fault there needs a sec
 - Walls with black cracks that come and go: `afar.js` kept the old paint place of a corner it had moved, and swapped simple and real shape to and fro in a crowded picture. Both fixed.
 - `?garage=1` had no outside: `pieces/town/front_alone.js`.
 - No ground at all round a building on its own page (diner), at the end of the delivery street, and slits at road ends: `pieces/corner/under.js`, snow 14 cm below everything.
+
+**Dec 26, later:** Santa went black on `?gingerbread=1` a few seconds after the start: `street.html` had given him his weapons and `santa/free.js` gave him a second set, so his shader was patched twice and no longer compiled. Now a second set is only fetched when he has none. Look for `redefinition` in the console when a figure is all black. Roads that lead nowhere end under drifts (`place/empty.js`). Sheets: `images/feedback/push/inspect/`.
