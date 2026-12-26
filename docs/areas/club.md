@@ -13,7 +13,9 @@ Idea and pictures: `docs/CLUB.md`. Play: `street.html?club=1`, tile "The North P
 | `fill.js` | what fills the room: low lamps and their picture in the counter, ceiling (stains, missing tile, garlands, fan), two tables, chairs, machine with single mittens, mop and leak, floor litter, things on the counter, Roger's place |
 | `dive.js` | what makes it a dive: jukebox, claw machine, pinball table, photographs, reindeer, fish, pay phone, heater, pennants, fringed lamps (`lamp0..7`, one that comes between camera and Santa goes away), mirror ball with its moving spots |
 | `dusk.js` | the light before the house, painted on when it is built: everything outside goes dark teal, then each triangle near a lamp is lit or not (hard edge); on the big walls and the pavement the pools are shapes of their own. `LAMPS` = the sources. The five real lights in `front.js` only add what falls on people and what flickers with the sign. The sky goes down to 66 % while Santa is near (`U.uSky`, back to 1 every frame) |
-| `guests.js` | the guests: snowman (stool 0), Eddie (stool 1), Walter behind his newspaper in the corner. Eddie and Walter are the street's people with fewer triangles (`*_far.bin`, made with `pieces/corner/people/far.mjs`); they come when Santa is 12 m away. `TAKEN` = the stools he cannot have |
+| `guests.js` | who is there: `ROW` = the three dancers' stools (taken for Santa), the corner booth and Dale. Loads everybody when Santa is 12 m away. Snowman, Eddie and Walter are gone since "Sad" |
+| `elves.js` | corner booth `NOOK`: red bench, Dale behind the menu (built from parts), four laid-off elves: Colin's elf sat down once, merged into two draws, only the heads turn. Fewer triangles: `elf_sit*.bin`; worn clothes: `pieces/corner/people/elf_work.py` |
+| `sad.js` | the tube over the bar (`TUBE`): a fit every 5 to 11 s, at most three flashes a second, and the tune slows to 80 % and comes back. `A.club.sad.fit(s)` makes one |
 | `light.js` | the light, painted on once (`assets/diner/light.js` does the work, now for any room) |
 | `room.js` | puts it together, what moves by itself, camera |
 | `play.js` | what one can do: milk, spotlight, pianola, snow machine, the act, breaking things |
@@ -52,7 +54,16 @@ Places for Roger (`docs/ELF.md`), at the dark right end of the bar, nobody there
 - She goes home dressed: the first sweater goes on again before she turns her back to the room.
 - Cost: 10,000 to 14,000 triangles and 5 to 7 draws while she is on (about 183,000 in the seat view, over the 169,000 of this page); nothing when she is off.
 
-### Always on (Colin, Dec 26, "a real dive"): `pieces/corner/people/gloria_floor.js`
+### Sad, not glamorous (round 2, Dec 26)
+- Three dancers from one model: Gloria, Ivy, Joy. They share net and clips; `gloria_girls.py` makes hair, skin and costume colours and the three things thrown over (bathrobe with slippers, moth-eaten fur, cardigan). Robe, fur and cardigan are always closed.
+- `gloria_girls.js` = who does what when (`SIT`, `DAY`, `WHO`); never two at work at once. They sit in a row at the bar: cigarette, crossword, sore foot.
+- `gloria_beat.js` = the shoulder dance, all numbers in `SHOULDERS`; the beat comes from the running tune itself, so when the tune limps, they limp.
+- `gloria_floor.js` = being up: `BACK` = the spring (he pushes: a step forward; he stays: she settles back; he leaves: two beats alone, then home), `CHAIR` = dance in front of the armchair, then sideways on his knee, then the cookie. `gloria_body.js` = tools, `gloria_robe.js` = the cloth on her bones.
+- The line: upper backs, shoulders, faces. No hand on a body, no hips.
+- Coming in, the picture turns a little towards the bar once (`ENTRY` in `play.js`), only if he walked straight in.
+- The sweater and `gloria_act.js` are only for Gloria's number. Not used any more: `gloria_bar.js`, `gloria_work.*`.
+
+### Before that (round 1, replaced by the chapter above; smack, bump, cigar and cookie still hold): `pieces/corner/people/gloria_floor.js`
 - No act by itself any more. She is at work from the moment he comes in: end of the catwalk, back, pole, front, down the steps, between the chairs, 24 s of knitting at the bar (`BAR.rest`), the other chairs, up again. `WAYS` = the places she knows (a tree, so she never walks through a chair), `ROUND` = where, how long, which way, `WORK` = all other numbers. The dance: planted feet, weight from one to the other, shoulders for a second, watch.
 - He comes near: she looks, chews, two shakes, keeps looking (9 s, then she goes on). He runs into her: his speed is turned round, she stays. Hand button: he reaches for her earrings, smack; again within 14 s: harder, the cigar flies, 5.5 s later he has another one. Armchair (`CHAIRS5` in `plan.js`): `visit(i)` brings her, five seconds, hand, cookie, she eats it and goes. The picture turns behind his back (`LAP` in `play.js`), so that her face stands over his hat; no smoke meanwhile.
 - The line of `docs/CLUB.md` holds: whole clothes, she is never touched, the camera has her face.
