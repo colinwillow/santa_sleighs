@@ -55,10 +55,10 @@ loop('ledge', 20, lambda u: d(G, tilt=-4 + 5 * s(u), spine=0, neck=-14, roll=4 *
 # --- held by Santa (throw.js, held.js): every one of them hangs, the legs and arms trail by themselves on top of it
 # just picked up: he kicks with all he has and looks up at whoever dares
 loop('kicks', 16, lambda u: d(G, tilt=-6 + 5 * s(u), spine=2 + 4 * s(u * 2), neck=-20, roll=8 * s(u), twist=10 * s(u, .25), face=-24, L=(.46, .02 + .30 * s(u), .22 * s(u, .3)), R=(.46, .02 - .30 * s(u), -.22 * s(u, .3)), l=(.06, .24 + .16 * s(u), .42 * s(u, .25)), r=(.06, .24 - .16 * s(u), -.42 * s(u, .25)), toe=(20, 20), low=0), spread=True)
-# after a while: arms crossed, chin on his chest, only one foot jiggles
-loop('sulk', 60, lambda u: d(G, tilt=2 + 1.5 * s(u), spine=6 + 1.5 * s(u, .2), neck=9 + 3 * s(u, .4), roll=2 * s(u), yaw=0, twist=0, face=10 * s(u, .1), L=(-.21, -.20 + .012 * s(u, .2), .25), R=(-.17, -.27 + .012 * s(u, .2), .31), l=(.03, .10, .05 + .03 * s(u)), r=(.03, .12 + .02 * s(u * 4), .02 + .06 * s(u * 4)), toe=(38, 30 + 14 * s(u * 4)), low=1))
+# after a while: thumbs in his braces (crossed arms end up in his nose), nose in the air and away from Santa, only one foot jiggles
+loop('sulk', 60, lambda u: d(G, tilt=2 + 1.5 * s(u), spine=6 + 1.5 * s(u, .2), neck=-20 + 3 * s(u, .4), roll=2 * s(u), yaw=0, twist=0, face=-38 + 6 * s(u, .1), L=(.12, -.34 + .012 * s(u, .2), .06), R=(.12, -.34 + .012 * s(u, .2), .06), l=(.03, .10, .05 + .03 * s(u)), r=(.03, .12 + .02 * s(u * 4), .02 + .06 * s(u * 4)), toe=(38, 30 + 14 * s(u * 4)), low=1))
 # carried along: over there, that way! The other hand hangs, he pushes the finger forward again and again
-loop('there', 30, lambda u: d(G, tilt=8, spine=2, neck=-12, roll=3 * s(u), yaw=0, twist=16, face=-6, L=(.30, -.30 + .06 * s(u), .02 - .08 * s(u)), R=(.06, .10 + .03 * s(u * 2), .50 + .07 * s(u * 2)), l=(.05, .14 + .06 * s(u), .14 * s(u, .25)), r=(.05, .14 - .06 * s(u), -.14 * s(u, .25)), toe=(34, 34), low=0))
+loop('there', 30, lambda u: d(G, tilt=8, spine=2, neck=-14, roll=3 * s(u), yaw=0, twist=10, face=-16, L=(.26, -.46 + .04 * s(u), .02 - .08 * s(u)), R=(.40 + .03 * s(u * 2), .24 + .03 * s(u * 2), .26 + .06 * s(u * 2)), l=(.05, .14 + .06 * s(u), .14 * s(u, .25)), r=(.05, .14 - .06 * s(u), -.14 * s(u, .25)), toe=(34, 34), low=0))
 # he is the club: rolled up, both arms round his head, he does not want to see it
 loop('guard', 12, lambda u: d(G, tilt=16, spine=14 + 2 * s(u), neck=20, roll=3 * s(u), yaw=0, twist=0, face=0, L=(-.10, .20 + .01 * s(u), .20), R=(-.10, .24 - .01 * s(u), .22), l=(.05, .26 + .03 * s(u), .22), r=(.05, .26 - .03 * s(u), .22), toe=(24, 24), low=0))
 # Santa hits him where he stands: up, everything flung out, down on one leg and the other, crooked

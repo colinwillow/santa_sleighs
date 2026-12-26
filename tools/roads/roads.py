@@ -18,12 +18,13 @@ def line(C,closed):
     for i in range(n):
         if not closed and i in(0,n-1): pts=[(C[i][0],C[i][1])];r=1e9
         else: pts,r,_=cut(i)
-        rmin=min(rmin,r);keys.append((len(P)+len(pts)//2,C[i][3]));P+=pts
+        rmin=min(rmin,r);keys.append((len(P)+len(pts)//2,C[i][3],len(C[i])>4 and C[i][4]));P+=pts
     if closed: P.append(P[0])
     S=[0]
     for a,b in zip(P,P[1:]): S.append(S[-1]+math.hypot(b[0]-a[0],b[1]-a[1]))
-    K=[(S[i],h) for i,h in keys]
+    kick=[k for *_,k in keys];K=[(S[i],h) for i,h,_ in keys]
     if closed: K=[(K[-1][0]-S[-1],K[-1][1])]+K+[(K[0][0]+S[-1],K[0][1])]
+    # a corner's 5th value = a lip there (how sharp, 1.5 to 2)
     # height: a smooth curve through the corners that never overshoots (monotone cubic)
     m=[]
     d=[(K[i+1][1]-K[i][1])/max(.01,K[i+1][0]-K[i][0]) for i in range(len(K)-1)]
@@ -32,7 +33,10 @@ def line(C,closed):
     def H(s):
         for i in range(len(K)-1):
             if K[i][0]<=s<=K[i+1][0]:
-                h=K[i+1][0]-K[i][0] or 1;t=(s-K[i][0])/h;return (2*t**3-3*t*t+1)*K[i][1]+(t**3-2*t*t+t)*h*m[i]+(3*t*t-2*t**3)*K[i+1][1]+(t**3-t*t)*h*m[i+1]
+                h=K[i+1][0]-K[i][0] or 1;t=(s-K[i][0])/h
+                # a lip: the climb gets steeper up to its end and stops there, the next piece starts flat (Cyanide's shape 'q'); one takes off
+                if not closed and kick[i+1]: return K[i][1]+(K[i+1][1]-K[i][1])*t**kick[i+1]
+                return (2*t**3-3*t*t+1)*K[i][1]+(t**3-2*t*t+t)*h*m[i]+(3*t*t-2*t**3)*K[i+1][1]+(t**3-t*t)*h*m[i+1]
         return K[-1][1]
     out=[];j=0;N=max(2,int(S[-1]/STEP))
     for q in range(N+1):
