@@ -3,7 +3,9 @@ Everything in the car's own axes, metres. Hands are not in here, the game lays t
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../small')); from play import *
 # seat: his hips when he sits; stand: where he stands before the door; steps: x, height of the sole, z (right foot on the first, left foot on the second); floor; lean: the car hangs on his side; low: how much he bows under the door's head, degrees; sit: spine, neck when he sits (degrees forward); hat: how flat it lies; feet: where they are when he sits: right x, z, left x, z
 CABS = dict(
-  plough=dict(seat=(.52, 1.47, -.17), stand=(1.66, -.46), steps=((1.12, .41, -.24), (1.06, .78, .14)), floor=1.127, lean=-.022, drop=.012, low=16, sit=(-8, 2, 8), hat=.8, feet=(.36, .34, .70, .36), swing=1.2))
+  plough=dict(seat=(.52, 1.47, -.17), stand=(1.66, -.46), steps=((1.12, .41, -.24), (1.06, .78, .14)), floor=1.127, lean=-.022, drop=.012, low=16, sit=(-8, 2, 8), hat=.8, feet=(.36, .34, .70, .36), swing=1.2),
+  # the mail van: one step, then the floor; the door slides (swing 1 = all the way back)
+  mail=dict(seat=(.47, 1.31, .20), stand=(1.60, .45), steps=((1.10, .305, .22), (.84, .598, .56)), floor=.598, lean=-.030, drop=.022, low=16, sit=(-6, 2, 8), hat=1, feet=(.33, .66, .66, .68), swing=1.0))
 def climb(s):
     (sx, sy, sz), (px, pz), (a, b), fl = s['seat'], s['stand'], s['steps'], s['floor']; lo, sb = s['low'], s['sit']; r = lambda *k: (*k,); G = .70; L, DR, SW = s['lean'], s['drop'], s['swing']; rx, rz, lx, lz = s['feet']; my = (a[2] + b[2]) / 2
     SIT = (0, sb[0], 0, sb[1], 0, sb[2], 0)
