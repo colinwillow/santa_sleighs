@@ -23,9 +23,21 @@ The chore comes ONCE, so that everybody is glad when the elf takes it over. It i
 1. **The lot.** First fight against many. Quiet afterwards, parts everywhere.
 2. **The chore.** He looks at it all, grumbles. An old vacuum (from the trunk of a car or the garage), his sack buckled on as its dust bag: motor on, the SACK blows up like a balloon. You vacuum by hand, hold and sweep. Short: two to three minutes, and funny all the way: the hose clogs, the sack pulls him off his feet, a hand grabs back. Proposal: the parts twitch and creep together, whatever lies too long gets up again as a small patchwork toy. So there is a reason for it, and some pressure.
 3. **"Never again."** Out of breath, hand on his back, milk.
-4. **Hiring.** The elf is found in the factory (part 4 of the story), or sits in the diner, out of work. A short, bad job interview. Santa hangs the vacuum on him; it is bigger than he is. From now on he does it.
+4. **Hiring: Roger at The North Pole** (Colin, Dec 26; the club, docs/CLUB.md). See below.
 
-Place in the story: after the snowman (beat 11), before The Works. Open: which place he is hired in.
+Place in the story: after the snowman (beat 11), before The Works.
+
+## Who Roger is (Colin's idea, Dec 26; the name is a working name)
+**Colin:** "Because of automation the elves don't really work at the factory anymore, so they're washed up too." "He's just drinking at the North Pole, watching the dances, because he's been out of work ever since the factory went full automation." "It's like asking the buddy that you fired to help you clean up your mess after you fucked everything up, and why would he help you."
+
+An old elf, hundreds of years in the factory, as tired and washed up as Santa. Clearly a grown, old man.
+
+Proposals by the producer, open to Colin:
+- **The note was his.** Last day of work, box under his arm, he left it on the controls: SHUT DOWN THE WORKS. BOTH SWITCHES. Santa has been using it as a coaster since. So Roger warned him.
+- **Why he helps:** not for the apology, which Santa cannot get out. Santa mumbles that the machine is broken. Roger laughs until he falls off the stool. Then he hears it is still RUNNING, and stops laughing: he built it, he knows what it does. And: he wants his job back, in writing, on a napkin. Gloria is the witness.
+- **He knows the factory:** in The Works he is the one who fits through the ducts and knows where the second switch is.
+- **The other elves** were let go as well and are all over town with bad jobs (car wash, mall Santa's elf, night watchman). One after the other can be won back.
+- **At the end** the machine stays off and the elves are back.
 
 ## What exists
 pieces/corner/people/helper.js: an elf who trots behind Santa on the delivery round (?deliver=1&elf=1), carries a present, hides from monsters. The elf as the playable figure: ?santa=elf.

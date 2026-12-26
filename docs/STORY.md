@@ -18,7 +18,7 @@ The factory can be run from his garage. In hindsight a bad idea. Christmas thing
 - **Eddie**, the mailman. Sincere, admires Santa, which makes lying to him worse. Brings the complaints ("I brought the truck"). Knows every house, has copies of the letters.
 - **Mabel**, the waitress. Cannot be fooled. "Your factory's still running." "No it isn't." It smokes in the window behind him. "That's condensation." The diner is the safe, warm place.
 - **Rosie**, the odd kid. Always sees what she shouldn't. He keeps guessing what she asked for and bringing the wrong thing. "Did you even read my letter?"
-- **The elf** who wrote the note. Later sidekick and playable. "WHERE HAVE YOU BEEN?" "Traffic."
+- **Roger** (working name), the elf who wrote the note. Out of work since the factory went automatic, like all the elves; drinks at The North Pole (Colin, Dec 26; docs/ELF.md). Later sidekick and playable. The scary piece as an elf in part 4 has to be rethought: nobody works there anymore. Proposal: Roger and Santa go in together.
 
 ## The bag
 Smashed toys pull themselves together again; in the bag they can't. Small ones fly in by themselves when he is near, so collecting never becomes work; big ones he has to stuff in. It kicks, sneezes, fights with itself, and an elf looks out and complains. Full = heavy, and a full bag hits hardest. It carries presents, weapons, elves and kids as well.
@@ -52,7 +52,7 @@ Returns → "product recall" → "scheduled maintenance" → a magnetic sign on 
 | 10 | It puts itself together. Into the bag. Walter: "What are you doing?" "Returns." The bag kicks him in the head | front yard | stuff, hold still |
 | 11 | The snowman at Rosie's house. She saw everything. The tag: today's date. He looks up at the chimneys | street | big fight |
 | 12 | First fight against many toys. Then silence, and parts everywhere. "I gotta pick all this up." His sack buckled to an old vacuum, by hand, once. "Never again." (Colin, docs/ELF.md) | parking lot | fight, then vacuum |
-| 13 | So he hires the elf, who does it from now on | open: factory or diner | talk |
+| 13 | He needs help and has to ask Roger, the elf he let go when the factory went automatic. Roger sits drinking at The North Pole. Why should he help? (Colin, docs/ELF.md) | the club | talk, order milk |
 
 ## Decisions by the producer, open to Colin
 - **No objective texts on the screen** (Colin, Dec 24: no helper messages). Instead a greasy to-do list in Santa's own handwriting that he pulls out and reads: "1. Pants." The last line in the game: "Dinner."
