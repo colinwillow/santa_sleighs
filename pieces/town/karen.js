@@ -75,8 +75,8 @@ export async function karen(S, r, cam, H, { TW, G, now }) {
   const FI = finger({ on: () => mode === 'scene', skip: () => skip() });
   // a weapon that is still being fetched hangs in his hand until arm.js is there to put it away
   const early = () => { if (mode === 'scene' && !window.ARM) { for (const o of ['Spine2', 'RightHand', 'LeftHand'].flatMap(n => bone(B, n).children)) if (!o.isBone && o.visible && !hid.has(o)) { hid.add(o); o.visible = false; } } else if (hid.size) { for (const o of hid) o.visible = true; hid.clear(); } }, hid = new Set();
-  const hand0 = H.hand; H.hand = () => mode === 'scene' || !!hand0?.();
-  const read = I.read; I.read = dt => { read(dt); if (mode !== 'scene' && freed <= 0) return; I.jump = I.slide = I.sprint = false; I.roll = I.flick = null; I.up = I.upEnd = I.down = I.downEnd = 0; I.yaw = 0; if (mode !== 'scene') return; I.x = I.y = 0;
+  const hand0 = H.hand; H.hand = () => mode === 'scene' || out < J.long * .8 && !J.use || !!hand0?.(); /* his hands stay empty until the camera is behind him again: the cane would stick across her coat. As soon as he strikes he has it */
+  const read = I.read; I.read = dt => { read(dt); if (mode === 'scene') J.use = false; else if (freed <= 0 && (I.up || I.flick)) J.use = true; if (mode !== 'scene' && freed <= 0) return; I.jump = I.slide = I.sprint = false; I.roll = I.flick = null; I.up = I.upEnd = I.down = I.downEnd = 0; I.yaw = 0; if (mode !== 'scene') return; I.x = I.y = 0;
     // he goes to his place on his own feet
     const st1 = t > W.step ? 1 : 0, dx = HIM[0] + step1[0] * st1 - P.pos.x, dz = HIM[1] + step1[1] * st1 - P.pos.z, d = Math.hypot(dx, dz); if (d > (st1 ? .05 : .12) && (clock < 4 || st1 && t < W.step + 1.3)) { const c = Math.cos(C.yaw), s = Math.sin(C.yaw), k = Math.min(.55, .2 + d * .5) / d; I.x = (dx * c - dz * s) * k; I.y = (dx * s + dz * c) * k; } };
   const begin = () => { if (mode !== 'scene') calm0 = S.calm; mode = 'scene'; t = clock = late = 0; said = doing = bite = 0; PA.taken = false; PA.gap = null; mum = false; seenCam.at = false; document.body.dataset.karen = '1'; if (window.VOICE) window.VOICE.hush = ['start', 'idle', 'hello']; load(); };
