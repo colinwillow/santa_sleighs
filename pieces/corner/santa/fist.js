@@ -11,7 +11,7 @@ import * as T from 'three';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), D = Math.PI / 180, X = V(1, 0, 0), Z = V(0, 0, 1);
 const NAMES = ['Index', 'Middle', 'Ring', 'Pinky'], MOST = [85 * D, 98 * D, 62 * D], BEND2 = [0, 62 * D], BEND3 = [0, 78 * D], STEP = 1.5 * D, TURN = 1.45;
 // in lengths of the first finger's first bone: half thickness of a finger, of the thumb, how deep the skin of the palm lies under the wrist joint and where on it a handle runs, how far fingers spread on a ball (degrees, + = to the thumb)
-const FLESH = .34, THUMB = .38, PALM = .80, SEAT = .92, FAN = [13, 2, -11, -22], LEAN = [0, 0, 4, 10], TIP = .80;
+const FLESH = .34, THUMB = .38, PALM = .80, SEAT = .92, FAN = [13, 2, -11, -22], LEAN = [0, 0, 4, 10], TIP = .80, WEB = .055;
 // holds by name, for things on shelves (assets/touch). spot = where in the hand the thing is taken, in lengths of the first finger's first bone: to the little finger, along the fingers, out of the palm (+ = on top of the skin of the palm, 'half' = the half thickness comes on top); pitch = the thing's plane leans so far from the plane of the palm (radians)
 // begin = how far the fingers are bent before they close (degrees, first to little finger), most = no further than this, fan = how far they spread, thumb = where its tip wants to be from the point he takes it by: to the thumb side, along the fingers, out of the palm; under = on the far side of the thing
 export const HOLD = {
@@ -55,7 +55,7 @@ export function fist(B, side = 'Right') {
     let best = null, low = 1e9; for (const v0 of [[0, 0, 0, .3, .3], [-.4, 0, 0, .3, .4], [-.4, 0, s * .4, .4, .5], [-.7, -s * .3, s * .3, .2, .5], [0, -s * .6, 0, .3, .3], [-1.2, 0, 0, .3, .5], [-1.0, s * .5, 0, .5, .6], [-1.0, -s * .5, s * .5, .5, .6]]) { const v = v0.slice(); let e = cost(v); for (let h = .24; h > .012; h *= .55) for (let again = 0; again < 5; again++) { let moved = false; for (let i = 0; i < 5; i++) for (const g of [h, -h]) { v[i] += g; const n = cost(v); if (n < e - 1e-7) { e = n; moved = true; } else v[i] -= g; } if (!moved) break; } if (e < low) { low = e; best = v; } }
     res.thumb = quats(best); res.v = best.map(n => +n.toFixed(2)); res.cost = +low.toFixed(3); return res; }
   const F = { hand, L, side, PALM: PALM * L,
-    bar: r => V(0, SEAT * L, -(PALM * L + r)), palm: r => V(s * -.2 * L, 1.25 * L, -(PALM * L * .72 + r)),
+    /* a thick handle meets the root of the thumb before it meets the palm, so it lies a little further out; a very thick one (the cane's) lies on the fingers anyway */ bar: r => V(0, SEAT * L, -(PALM * L + r + WEB * L * Math.max(0, Math.min(1, (r / L - .2) / .11, (.46 - r / L) / .06)))), palm: r => V(s * -.2 * L, 1.25 * L, -(PALM * L * .72 + r)),
     // one of HOLD. Without a thing: only the hand as it begins (open)
     spot(kind, h = 0) { const K = HOLD[kind], [x, y, z] = K.spot; return { p: V(-s * x * L, y * L, -(z * L + (K.half ? h : 0))), pitch: K.pitch || 0 }; },
     hold(name, o, key) { const K = HOLD[name], k = name + (key ?? ''); let r = kept.get(k); if (r) return r;
