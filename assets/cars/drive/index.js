@@ -6,7 +6,8 @@
 import { use } from '../../use.js';
 import * as T from 'three';
 import { sitting } from '../../../pieces/corner/santa/sit/sit.js';
-import { bakeShadow, U } from '../../../pieces/corner/look.js';
+import { flats } from '../../../pieces/corner/flat.js';
+import { U } from '../../../pieces/corner/look.js';
 import { damp, sm, turn } from '../../../pieces/corner/santa/moves.js';
 import { make } from '../../kit.js';
 import { V, clamp, mix } from '../rig.js';
@@ -61,7 +62,8 @@ export async function drive(S, r, cam, H, q, o = null) {
   // what stops others: its own boxes, carried along
   const stops = A.solids.filter(s => !b || s.z0 < b.z + .1).map(s => ({ s, e: { n: 'sleigh', hx: s.r ?? (s.x1 - s.x0) / 2, hz: s.r ?? (s.z1 - s.z0) / 2 } })), heap = b && { e: { n: 'sleigh', hx: 1.75, hz: .9 }, on: false }, mine = new Set(stops.map(s => s.e)); if (heap) mine.add(heap.e); if (b) (S.stage ||= {}).snowman = [-.2, -35 + DZ, .1]; if (A.parts.grains) A.parts.grains.visible = false;
   const carry = () => { const c = Math.cos(J.yaw), n = Math.sin(J.yaw); for (const { s, e } of stops) { const x = s.x ?? (s.x0 + s.x1) / 2, z = s.z ?? (s.z0 + s.z1) / 2; e.x = J.pos.x + c * x + n * z; e.z = J.pos.z - n * x + c * z; e.y0 = J.pos.y + s.y0 - .4; e.y1 = J.pos.y + s.y1; e.yaw = J.yaw; } }; S.solids.push(...stops.map(s => s.e));
-  let rt = null; const still = on => { if (o) return o.still(on); const a = B.root.visible, c = A.root.visible, keep = U.uSs.value; B.root.visible = false; A.root.visible = on; U.rt = rt ||= new T.WebGLRenderTarget(2048, 2048, { format: T.RedFormat, depthTexture: Object.assign(new T.DepthTexture(2048, 2048, T.UnsignedIntType), { compareFunction: T.LessEqualCompare, minFilter: T.LinearFilter, magFilter: T.LinearFilter }), minFilter: T.NearestFilter, magFilter: T.NearestFilter }); U.uSh.value = null; S.scene.updateMatrixWorld(true); bakeShadow(r, S.scene); B.root.visible = a; A.root.visible = c; U.uSs.value = keep; };
+  // parked it has a short shadow like everything that can move (pieces/corner/flat.js), driven the moving one (twin); the street's own is never drawn again for it
+  let parked = true; const still = on => { parked = on; }; flats(S).add({ root: A.root, r: [A.item.size[0] * .46, A.item.size[2] * .47], h: A.item.size[1] * .85, on: () => parked && A.root.visible });
 
   // ---- lumps of snow in the air
   const N = 90, chunk = pool(S, new T.IcosahedronGeometry(1, 0), N, 0), bits = Array.from({ length: N }, () => ({ t: 0, len: 1, p: V(0, 0, 0), v: V(0, 0, 0), s: 0 })), qq = new T.Quaternion(), sc = V(0, 0, 0), ax = V(.6, .8, 0), col = new T.Color(); let ci = 0;
