@@ -105,3 +105,9 @@ Whenever code puts a hand or a foot somewhere (sack, weapons, milk, cookie, chai
 - Out of reach = the body leans or the hand stays short. Never an arm that overstretches or flips.
 - Going from one pose to another, the elbow travels round, it never jumps through the arm.
 
+
+## ONE LINE WIDTH FOR EFFECTS (Colin, Dec 26, the second time he says it)
+Puffs, stars, splashes, splinters, crumbs: their ink line is as thin as Santa's own, in screen pixels. It does not grow with the size of the puff or when it is near the camera. His picture of what is wrong: images/feedback/push/corner/snow_puffs_thick.jpg. Whoever builds an effect holds it next to Santa's outline first.
+
+## THINGS THAT FOLLOW HIM STEER, THEY ARE NOT GLUED (Colin, Dec 26: "steering behaviors by Craig Reynolds")
+Whatever flies or trots after somebody gets a speed of its own, a top speed and a limited force: seek, arrive (slows down near the goal), wander, and with several of them separation, alignment, cohesion. It may lose him and catch up again. First the hat in the snowball storm; later, only when ordered: Roger, small toys in a pack, birds, papers in the wind, presents drifting to the sack.

@@ -2,6 +2,7 @@
 // The hand button near him: Santa has him by the collar, the vacuum drops where he was. A swipe: Santa hits with him. The button again: down he goes. The throw button takes him like a grenade: same place, same pull, same bow (assets/weapons/milk.js, `load`).
 // On a big one's face he hangs on and pummels it blind, small ones he bowls over; a nutcracker plucks him off and throws him back: the hand button at the right moment catches him. On the ground he rolls, sits there dizzy, gets up, tells Santa what he thinks. He is never hurt and never lost.
 //   const G = grab(S, H, p, { X, AH, back }); G.step(dt) -> true as long as he is not on his own feet;  G.on, G.held, G.state, G.take(), G.down(), G.throw(from, v), G.end()
+import { rig } from '../santa/rig.js';
 import * as T from 'three';
 import { use } from '../../../assets/use.js';
 import { ICON } from '../../../assets/glass.js';
@@ -18,7 +19,7 @@ const f = d => `<path fill="#fff" fill-rule="evenodd" d="${d}"/>`, s1 = (d, w = 
 ICON.roger = f('M5 15.5 Q8 6 17 5 Q24 4.500 28 11 L25.500 12 Q23 9.500 21 10 Q23.500 13 23.700 16.500 Z M27.500 11 a2 2 0 1 0 .1 0 Z') + s1('M8 18.500 L2.500 17 L7.500 22.500 Q9.500 28.500 15.500 28.500 Q20 28.500 22 25', 2.2) + f('M20 18.500 Q28.500 18.500 28.500 22.500 Q28 26 23.500 25 Q20.500 24 20 18.500 Z M15.500 18.700 a1.700 1.700 0 1 0 .1 0 Z');
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rnd = (a, b) => a + Math.random() * (b - a), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), sm = x => { x = clamp(x); return x * x * (3 - 2 * x); }, UP = V(0, 1, 0);
 export function grab(S, H, p, o) {
-  const P = H.P, B = p.B, X = o.X, AH = o.AH, K = GRAB, bone = n => B.bones['mixamorig_' + n], neck = bone('Neck'), hips = bone('Hips'), chest = bone('Spine2'), root = B.root;
+  const P = H.P, B = p.B, X = o.X, AH = o.AH, RI = rig(H.B), K = GRAB, bone = n => B.bones['mixamorig_' + n], neck = bone('Neck'), hips = bone('Hips'), chest = bone('Spine2'), root = B.root;
   const u = V(), v = V(), w = V(), a = V(), F = V(), F0 = V(), Fw = V(), at = V(), m = V(), mv = V(), vel = V(), was = V(), q = new T.Quaternion(), q2 = new T.Quaternion(), M4 = new T.Matrix4(), axX = V(), axY = V(), axZ = V();
   let state = null, t = 0, k = 0, dizzy = 0, foe = null, life = 0, spin = 0, soft = false, home = false, not = null, notT = 0, punch = 0, met = new Set(), swings = false, sat = 1, caught = false, first = false, bumpT = 0, lean = 0, spot = null, rate = 1;
   const go = n => { state = n; t = 0; first = true; }, free = () => !S.calm && !S.indoors && !S.shut && !window.LOCK && !H.F?.busy && !(P.rollT > 0 || P.slideT > 0 || P.frollT > 0) && B.root.visible && !(window.DELIVER && (DELIVER.busy || DELIVER.laden)) && !(window.MILK?.throwing) && !S.sack?.up, near = r => Math.hypot(P.pos.x - p.pos.x, P.pos.z - p.pos.z) < r;
@@ -32,7 +33,7 @@ export function grab(S, H, p, o) {
     all.forEach((b, i) => kept[i].copy(b.quaternion)); laid = true; H.B.root.updateMatrixWorld(true); const s = Math.sin(P.yaw), c = Math.cos(P.yaw), z = H.B.W?.elf ? .6 : 1;
     if (lean > .02) { q2.setFromAxisAngle(w.set(c, 0, -s), K.lean * lean / 2); for (const b of back) { b.parent.getWorldQuaternion(pq); b.quaternion.premultiply(q.copy(pq).invert().multiply(q2).multiply(pq)); b.updateMatrixWorld(true); } }
     const g = K.fist; hold.set(P.pos.x - c * g[0] * z + s * g[2] * z, P.y + g[1] * z + .02 * Math.sin(life * 5), P.pos.z + s * g[0] * z + c * g[2] * z); if (state === 'reach') { neck.getWorldPosition(goal); goal.y -= .02; } else goal.lerp(hold, 1 - Math.exp(-dt / K.lift * 3.2)).addScaledVector(P.vel, dt);
-    if (ka > .02) { AH.reach('Right', goal, u.set(c * .25, .3, 1 * -s * .25).add(w.set(s * .5, .6, c * .5)), null, v.set(-c, -.8, s), ka); AH.grab?.('Right', ka); } H.B.root.updateMatrixWorld(true); };
+    if (ka > .02) { RI.hand('Right', goal, { k: ka, along: u.set(c * .25, .3, 1 * -s * .25).add(w.set(s * .5, .6, c * .5)) }); AH.grab?.('Right', ka); } H.B.root.updateMatrixWorld(true); };
   // --- what the button does
   function take() { if (state && state !== 'dizzy' && state !== 'angry') return false; if (window.MILK && !MILK.load(null)) return false; go('reach'); S.sack?.held && S.sack.draw?.(); k = 0; if (X.worn) X.drop(rnd(-.5, .5), 1.4, rnd(-.5, .5)); X.stuck = 0; o.took?.(); bell(.6, 1.7); say(root, 'va_cloth', .6, 1.2); return true; }
   const loaded = { icon: 'roger', hand: o1 => { hips.getWorldPosition(o1); return o1; }, go: (from, v1, m1) => { toss(from, v1); if (!m1) lead(); } };
