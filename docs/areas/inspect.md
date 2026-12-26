@@ -64,3 +64,5 @@ Not touched by it, still there: right arm 22 cm in the trailer's outer wall on t
 **Taken back:** garage front wall, clock, gas bottle, boards at the lens; living room door; trailer wall; the child's room "inside the sloping roof" (he is always free there).
 **Right:** child's room: black instead of the ceiling in the upper fifth of the picture. Garage by the fridges (he 3.4, 9.44, picture turned to 0): the light edge round the fridge becomes a solid cream slab when the fridge dissolves (`images/feedback/push/inspect/garage_camera.jpg`). Toy shop, inside: a strip of roof and sky at the upper edge.
 Also: `diner`, `toyshop`, `gingerbread` stand him outside, before the house. Inside was looked at by hand: diner 6 views, toy shop 4; gingerbread has not been looked at inside.
+
+**Jumps with `santa/cuts.js` off and on** (garage, biggest change of speed in one frame at 30 per second): letter, right hand 71 to 29 cm | trousers, right hand 59 to 32 | ice kick, head 33 to 30 (now at .9 s instead of 1.3 s) | fridge, head 21 and right hand 27: the same.
