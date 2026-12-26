@@ -60,7 +60,7 @@ Places for Roger (`docs/ELF.md`), at the dark right end of the bar, nobody there
 - `gloria_beat.js` = the shoulder dance, all numbers in `SHOULDERS`; the beat comes from the running tune itself, so when the tune limps, they limp.
 - `gloria_floor.js` = being up: `BACK` = the spring (he pushes: a step forward; he stays: she settles back; he leaves: two beats alone, then home), `CHAIR` = dance in front of the armchair, then sideways on his knee, then the cookie. `gloria_body.js` = tools, `gloria_robe.js` = the cloth on her bones.
 - The line: upper backs, shoulders, faces. No hand on a body, no hips.
-- Coming in, the picture turns a little towards the bar once (`ENTRY` in `play.js`), only if he walked straight in.
+- Coming in, the picture turns towards the bar once (`ENTRY` in `play.js`), only if he walked straight in.
 - The sweater and `gloria_act.js` are only for Gloria's number. Not used any more: `gloria_bar.js`, `gloria_work.*`.
 
 ### Before that (round 1, replaced by the chapter above; smack, bump, cigar and cookie still hold): `pieces/corner/people/gloria_floor.js`

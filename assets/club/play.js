@@ -85,7 +85,7 @@ export function play({ aim, flakes }) {
   const show = { on: false, t: 0, to: [SX, y + SH, SZ], up: 1.0, open: 0, cue: -1, next: 0, fell: -1, seen: false }, HOME = [SX, y + SH, SZ - .05], LOOK = [SX, y + SH, CURT.z + .25]; let C = null;
   const begin = () => { if (show.on) return false; show.on = true; show.t = 0; show.seen = true; show.fell = -1; beam.u = 0; show.to = HOME; show.up = 1; A.say('pl_relay', .9); if (seatK && m.seat !== null) { const q = at(m.seat); face(q.ry + Math.PI + watch(q)); } return true; };
   const stopShow = () => { if (show.on) C.star?.gone?.(); show.on = false; show.cue = -1; show.t = 0; show.fell = -1; roll.on = false; beam.u = 0; show.to = HOME; show.up = 1; };
-  const ENTRY = 2.52; let lead = 0, was = false; // he has gone out: everything stops, next time the number can be had again
+  const ENTRY = 2.06; let lead = 0, was = false; // he has gone out: everything stops, next time the number can be had again
   function stage(dt, p) {
     if (round && round.t < 1) { const t0 = round.t; round.t = Math.min(1, t0 + dt / 1.1); round.H.C.turn({ yaw: round.d * (sm(round.t, 0, 1) - sm(t0, 0, 1)), pitch: 0 }); }
     if (!!A.inside !== was) { was = !!A.inside; show.seen = false; if (!was) stopShow(); else lead = .35; }
