@@ -34,7 +34,10 @@ w.xyz+=uBeard*smoothstep(uHang.x,uHang.y,position.y)*smoothstep(.1,.2,position.z
 if(uTwirl.z!=0.){ vec3 tw=vec3(w.z-uTwirl.y,0.,uTwirl.x-w.x)*uTwirl.z; w.xyz-=tw*max(0.,-dot(wn,tw))/(length(tw)+1e-4)*(.25+.75*pow(.5+.5*sin(position.y*38.+position.x*9.),2.)); }
 w.xyz-=uSmear*max(0.,-dot(wn,uSmear))/(length(uSmear)+1e-4)*(.25+.75*pow(.5+.5*sin(position.y*38.+position.x*9.),2.));
 `;
-const VS = SK + `out vec3 vP,vN; out vec2 vU; out float vD; void main(){ ${POS} vP=w.xyz; vN=wn; vU=uv; vec4 q=viewMatrix*w; vD=-q.z; gl_Position=projectionMatrix*q; }`;
+// where the camera cuts a wall away (camera.js, cut) the picture begins right behind his back: an elbow or a cane that reaches further back was cut open and one looked at the inside of its ink, black.
+// Whatever of him lies before that beginning is laid onto it, in its right order. Without a cut nothing is ever there (nearer than .6 m it is left alone)
+const WHOLE = `{ float zn=gl_Position.z/max(gl_Position.w,1e-4); if(gl_Position.w>.6&&zn<-.998) gl_Position.z=gl_Position.w*(-1.+.002/(1.+(-.998-zn)*500.)); }`;
+const VS = SK + `out vec3 vP,vN; out vec2 vU; out float vD; void main(){ ${POS} vP=w.xyz; vN=wn; vU=uv; vec4 q=viewMatrix*w; vD=-q.z; gl_Position=projectionMatrix*q; ${WHOLE} }`;
 const FS = COMMON + `uniform sampler2D uMap,uLit; uniform vec4 uKey; uniform float projMatY; in vec3 vP,vN; in vec2 vU; in float vD; out vec4 o;
 void main(){
   vec3 a=texture(uMap,vU).rgb, N=normalize(vN), V=normalize(cameraPosition-vP), L=normalize(uKey.xyz*.75+vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0])*.55+normalize(V+vec3(0,.001,0))*.95); if(!gl_FrontFacing) N=-N;
@@ -43,12 +46,12 @@ void main(){
   for(int i=0;i<6;i++){ vec3 r=uP[i].xyz-vP; float d=length(r); float f=st(.05,dot(N,r/d))*(st(d,uP[i].w)*.5+st(d,uP[i].w*.8)*.5); c=max(c,mix(c,a*uC[i],f)); }
   vec3 Nv=mat3(viewMatrix)*N, Vv=mat3(viewMatrix)*V; float nv=max(dot(N,V),0.), px=nv/max(fwidth(nv),1e-4), wd=clamp(.020*projMatY*uPx.y*.5/vD,1.6*uPx.z,9.*uPx.z); c=mix(c,vec3(.29,.80,.73),clamp(wd-px+.5,0.,1.)*st(.70,1.-nv)*step(2.2,fwidth(nv)*projMatY*uPx.y*.5/vD)*st(.35,dot(Nv,normalize(vec3(-.86,.42,-.3)))));
   o=vec4(paper(fog(c,vD,0.)),1.); }`;
-const HV = SK + `uniform vec3 uPx; uniform float uInk; out float vD; void main(){ ${POS} vec4 q=viewMatrix*w; vec3 n=mat3(viewMatrix)*wn; vD=-q.z; float k=clamp(uInk*projectionMatrix[1][1]*uPx.y*.5/max(vD,.1),.8*uPx.z,4.4*uPx.z); vec4 p=projectionMatrix*q; p.xy+=normalize(n.xy+1e-5)*k/uPx.xy*2.*p.w; p.z+=.0004*p.w*max(1.,projectionMatrix[3][2]*projectionMatrix[2][3]*6.25); p.z+=(p.x-projectionMatrix[0][0]*q.x-projectionMatrix[2][0]*q.z)/projectionMatrix[0][0]*projectionMatrix[0][2]+(p.y-projectionMatrix[1][1]*q.y-projectionMatrix[2][1]*q.z)/projectionMatrix[1][1]*projectionMatrix[1][2]; gl_Position=p; }`;
+const HV = SK + `uniform vec3 uPx; uniform float uInk; out float vD; void main(){ ${POS} vec4 q=viewMatrix*w; vec3 n=mat3(viewMatrix)*wn; vD=-q.z; float k=clamp(uInk*projectionMatrix[1][1]*uPx.y*.5/max(vD,.1),.8*uPx.z,4.4*uPx.z); vec4 p=projectionMatrix*q; p.xy+=normalize(n.xy+1e-5)*k/uPx.xy*2.*p.w; p.z+=.0004*p.w*max(1.,projectionMatrix[3][2]*projectionMatrix[2][3]*6.25); p.z+=(p.x-projectionMatrix[0][0]*q.x-projectionMatrix[2][0]*q.z)/projectionMatrix[0][0]*projectionMatrix[0][2]+(p.y-projectionMatrix[1][1]*q.y-projectionMatrix[2][1]*q.z)/projectionMatrix[1][1]*projectionMatrix[1][2]; gl_Position=p; ${WHOLE} }`;
 // What stands between him and the camera turns into a screen of dots where he is: first mark the holes, then empty them, then he is drawn as usual. Things closer than NEAR to him (snow round his boots) stay whole.
 const GV = far => SK + `uniform vec3 uPx; uniform float uInk; void main(){ ${POS} vec4 q=viewMatrix*w; vec3 n=mat3(viewMatrix)*wn; float k=clamp(uInk*projectionMatrix[1][1]*uPx.y*.5/max(-q.z,.1),.8*uPx.z,4.4*uPx.z); ${far ? '' : 'q.xyz*=1.-min(.6,.35/length(q.xyz));'} vec4 p=projectionMatrix*q; p.xy+=normalize(n.xy+1e-5)*k/uPx.xy*2.*p.w; ${far ? 'p.z=p.w;' : ''} gl_Position=p; }`;
 const GF = COMMON + `uniform float uGhost; out vec4 o; void main(){ vec2 p=gl_FragCoord.xy/(6.5*uPx.z); p=mat2(.707,-.707,.707,.707)*p; if(length(fract(p)-.5)<mix(.72,.27,uGhost)) discard; o=vec4(0.); }`, NF = `out vec4 o; void main(){ o=vec4(0.); }`;
 // the same without bones: his hat by itself (hatoff.js)
-const RIGID = `vec4 w=modelMatrix*vec4(position,1.); vec3 wn=normalize(mat3(modelMatrix)*normal);`, VR = `out vec3 vP,vN; out vec2 vU; out float vD; void main(){ ${RIGID} vP=w.xyz; vN=wn; vU=uv; vec4 q=viewMatrix*w; vD=-q.z; gl_Position=projectionMatrix*q; }`, HR = HV.replace(SK, '').replace(POS, RIGID);
+const RIGID = `vec4 w=modelMatrix*vec4(position,1.); vec3 wn=normalize(mat3(modelMatrix)*normal);`, VR = `out vec3 vP,vN; out vec2 vU; out float vD; void main(){ ${RIGID} vP=w.xyz; vN=wn; vU=uv; vec4 q=viewMatrix*w; vD=-q.z; gl_Position=projectionMatrix*q; ${WHOLE} }`, HR = HV.replace(SK, '').replace(POS, RIGID);
 const HF = COMMON + `in float vD; out vec4 o; void main(){ o=vec4(fog(vec3(.082,.094,.06),vD*1.3,0.),1.); }`;
 const at = u => new URL(u, import.meta.url).href;
 export async function body(scene, who = ASK) {
