@@ -2,8 +2,8 @@
 //   const v = view(S, H); v.go(a, b) = the two places on the ground (his and Santa's); v.stop()
 import * as T from 'three';
 import { bow, cutter } from '../../../assets/read/lens.js';
-// back: metres from the middle between them (upright phone, sideways), eye and look: heights, in / out: seconds, ways: radians out of square, the first that is free
-const VIEW = { back: [3.6, 2.9], eye: 1.62, look: 1.20, in: .7, out: .8, ways: [0, .3, -.3, .6, -.6, .85, -.85] };
+// back: metres from the middle between them (upright phone, sideways), eye and look: heights, in / out: seconds, ways: radians out of square, + = round behind Santa (only a little: his back would hide the letter), the first that is free
+const VIEW = { back: [3.6, 2.9], eye: 1.62, look: 1.20, in: .7, out: .8, ways: [0, -.25, .2, -.5, -.75, -1] };
 export function view(S, H) {
   const { C, cam, P } = H, V = () => new T.Vector3(), UP = V().set(0, 1, 0), mid = V(), look = V(), eye = V(), a = V(), b = V(), d = V(), q = V(), c1 = V(), from = V(), m = new T.Matrix4(), qa = new T.Quaternion(), face = cutter(cam); let k = 0, on = false;
   // how free the line from the lens to a point is: 0 = something of the street in the way
