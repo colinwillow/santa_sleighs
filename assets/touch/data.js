@@ -28,7 +28,7 @@ export const FINGERS = {
   round: { bend: [0, 0, 0], fan: 0, thumb: [[.42, .30, .86], [.02, .74, .68]] },
 };
 // four heights, by how high the hand goes against his hip. belly = the nearest he may stand to the front edge (metres from the middle of his feet), like = how far in front of his feet he likes the thing best
-export const HEIGHT = { floor: { to: .55, belly: .70, like: .94 }, waist: { to: 1.27, belly: .45, like: .70 }, chest: { to: 1.80, belly: .45, like: .72 }, over: { to: 9, belly: .43, like: .56 } };
+export const HEIGHT = { floor: { to: .55, belly: .70, like: .94 }, waist: { to: 1.27, belly: .45, like: .70 }, chest: { to: 1.80, belly: .45, like: .72 }, over: { to: 9, belly: .43, like: .74 } };
 export const HIP = .70, SIDE = .20;
 // seconds
 export const TIME = { look: .20, turn: .20, reach: .62, close: .13, pull: .62, see: 1.1, put: .70, open: .14, back: .42 };

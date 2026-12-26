@@ -7,6 +7,7 @@ import { cover, round, reach, bump } from './hide.js';
 import { hat } from '../santa/hat.js';
 import { make } from '../../../assets/kit.js';
 import { addSounds, say, hum } from '../../../assets/sound.js';
+import { floor as snow } from './floor.js';
 export const MOVES = ['dwarf', 'carry', 'peek', 'trip', 'up', 'kick', 'dis', 'sigh', 'angry', 'heave', 'hold', 'toss', 'flee', 'cower', 'spy', 'walk', 'pockets', 'belly', 'note', 'point'], LOOPS = ['dwarf', 'carry', 'peek', 'hold', 'walk', 'pockets', 'flee', 'cower'], RATE = { flee: 1.7, peek: 1.35, toss: 1.1, walk: 1.5, carry: 1.35, trip: 1.15, heave: .85 }, FAST = { flee: .18, cower: .2, spy: .25, peek: .25, toss: .2, trip: .14, kick: .2, carry: .25, hold: .25 };
 // the way he goes, left of the middle of the road; TRIPS = seconds of carrying until his feet get mixed up, FALL = when the present leaves his hands (seconds of the clip), how far he slides, KICK = when his boot arrives and when he has had enough, TOSS = when it leaves his hands, PENCIL = from when to when he has the pencil in his hand
 const WAY = [[-1.55, -5.2], [-1.75, -12], [-1.45, -21]], TRIPS = [7, 13], FALL = [.30, .95, .42], KICK = [1.18, 1.8], STEP = .39, TOSS = .62, PENCIL = [.45, 4.0];
@@ -23,11 +24,11 @@ export function box(S, A, free) {
   const high = a => (Math.abs(Math.cos(a)) * h + Math.abs(Math.sin(a)) * d) / 2;
   const B = { o, w, h, d, c, solid: { n: 'present', x: 0, z: 0, r: w * .52, y0: 0, y1: h }, get rests() { return mode === 'rest'; }, onland: null,
     // its middle and how it is turned; the model stands on its own bottom
-    put() { q.setFromAxisAngle(X, turn + Math.sin(t * 17) * wob); o.quaternion.setFromAxisAngle(new T.Vector3(0, 1, 0), yaw).multiply(q); up.set(0, -h / 2, 0).applyQuaternion(o.quaternion); o.position.copy(c).add(up); const g = S.ground(c.x, c.z); spot.position.set(c.x, g + .014, c.z); spot.visible = c.y - h / 2 < g + .35; B.solid.x = c.x; B.solid.z = c.z; B.solid.y0 = c.y - high(turn); B.solid.y1 = c.y + high(turn); },
+    put() { q.setFromAxisAngle(X, turn + Math.sin(t * 17) * wob); o.quaternion.setFromAxisAngle(new T.Vector3(0, 1, 0), yaw).multiply(q); up.set(0, -h / 2, 0).applyQuaternion(o.quaternion); o.position.copy(c).add(up); const g = snow(S, c.x, c.z); spot.position.set(c.x, g + .014, c.z); spot.visible = c.y - h / 2 < g + .35; B.solid.x = c.x; B.solid.z = c.z; B.solid.y0 = c.y - high(turn); B.solid.y1 = c.y + high(turn); },
     hold(x, y, z, a, tilt) { mode = 'held'; c.set(x, y, z); yaw = a; turn = goal = tilt; wob = 0; B.put(); },
-    fly(a, ahead, high_, quarter) { mode = 'air'; yaw = a; v.set(Math.sin(a) * ahead, high_, Math.cos(a) * ahead); const now = Math.round(turn / (Math.PI / 2)); goal = (now + quarter) * Math.PI / 2; const g = S.ground(c.x, c.z), drop = c.y - g - high_ * 0, T_ = (high_ + Math.sqrt(Math.max(.1, high_ * high_ + 2 * G * Math.max(0, drop - (Math.abs(Math.cos(goal)) * h + Math.abs(Math.sin(goal)) * d) / 2)))) / G; rate = (goal - turn) / T_; hits = 0; },
+    fly(a, ahead, high_, quarter) { mode = 'air'; yaw = a; v.set(Math.sin(a) * ahead, high_, Math.cos(a) * ahead); const now = Math.round(turn / (Math.PI / 2)); goal = (now + quarter) * Math.PI / 2; const g = snow(S, c.x, c.z), drop = c.y - g - high_ * 0, T_ = (high_ + Math.sqrt(Math.max(.1, high_ * high_ + 2 * G * Math.max(0, drop - (Math.abs(Math.cos(goal)) * h + Math.abs(Math.sin(goal)) * d) / 2)))) / G; rate = (goal - turn) / T_; hits = 0; },
     step(dt) { t += dt; wob *= Math.exp(-6 * dt); if (mode === 'rest' || mode === 'held') { if (wob > .002) B.put(); return; }
-      c.addScaledVector(v, dt); v.y -= G * dt; turn = rate > 0 ? Math.min(goal, turn + rate * dt) : Math.max(goal, turn + rate * dt); if (bump(S, c, v, w / 2, h / 2)) B.onland?.(1.5); const g = S.ground(c.x, c.z) + high(turn);
+      c.addScaledVector(v, dt); v.y -= G * dt; turn = rate > 0 ? Math.min(goal, turn + rate * dt) : Math.max(goal, turn + rate * dt); if (bump(S, c, v, w / 2, h / 2)) B.onland?.(1.5); const g = snow(S, c.x, c.z) + high(turn);
       if (c.y < g) { c.y = g; if (v.y < -.35 && hits < 3) { const k = -v.y; v.y *= -.28; v.x *= .5; v.z *= .5; hits++; wob = Math.min(.09, k * .03); B.onland?.(k); } else { v.y = 0; const f = Math.exp(-6 * dt); v.x *= f; v.z *= f; if (Math.abs(turn - goal) < .01 && Math.hypot(v.x, v.z) < .03) { turn = goal = goal % (Math.PI * 2); mode = 'rest'; } } }
       B.put(); } };
   S.scene.add(o); if (!free) S.solids.push(B.solid); return B;
@@ -70,7 +71,7 @@ export async function elf(S, H, o = {}) {
     else if (state === 'grab0') { if ((p.now === 'note' ? p.done : p.t > 1.6) && b.rests) state = 'grab'; }
     else if (state === 'heave') { if (p.done) { state = 'carry'; left = rnd(...TRIPS); calm = 2.5; p.go('carry'); detour = (round(S, p.pos.x, p.pos.z, ...way[to]) || []).slice(0, -1); } }
     if (['walk', 'carry', 'peek', 'flee'].includes(p.now)) hum(p.B.root, 'elf_bells', .10, 1.5);
-    p.pos.y += (S.ground(p.pos.x, p.pos.z) - p.pos.y) * (1 - Math.exp(-14 * dt)); p.step(dt); if (dt > 0) tail(dt); pen(p.now === 'note' && p.t > PENCIL[0] && p.t < PENCIL[1]);
+    p.pos.y += (snow(S, p.pos.x, p.pos.z) - p.pos.y) * (1 - Math.exp(-14 * dt)); p.step(dt); if (dt > 0) tail(dt); pen(p.now === 'note' && p.t > PENCIL[0] && p.t < PENCIL[1]);
     if (state === 'carry' || state === 'wait' || ((state === 'trip' || state === 'toss') && !done) || (state === 'heave' && p.t > .72)) inhands(); else b.step(dt); } };
 }
 // ?who=elf: only he and his present, close to the camera. A drag turns the picture, a tap makes him fall.
