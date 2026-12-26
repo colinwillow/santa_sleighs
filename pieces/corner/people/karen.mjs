@@ -2,7 +2,7 @@
 import { createRequire } from 'module'; import { pathToFileURL } from 'url'; import { join } from 'path';
 const [, , a, b, nm, who = 'karen'] = process.argv, rq = createRequire(join(nm, 'x.js')), im = n => import(pathToFileURL(rq.resolve(n)).href), { NodeIO } = await im('@gltf-transform/core'), { ALL_EXTENSIONS } = await im('@gltf-transform/extensions'), F = await im('@gltf-transform/functions'), { MeshoptSimplifier: MS } = await im('meshoptimizer'); await MS.ready;
 // whose outline stays whole where: fingers, face, glasses (x, y, z in the bind pose)
-const FINE = { karen: (x, y, z) => Math.abs(x) > .70 || y > 1.50 && z > .02 && Math.abs(x - .0165) < .10 || y > 1.59 && y < 1.71 && z > -.02 && Math.abs(x - .0165) < .125, pat: (x, y, z) => Math.abs(x) > .585 || y > 1.17 && z > .12 };
+const FINE = { karen: (x, y, z) => Math.abs(x) > .70 || y > 1.50 && z > .02 && Math.abs(x - .0165) < .10 || y > 1.59 && y < 1.71 && z > -.02 && Math.abs(x - .0165) < .125, pat: (x, y, z) => Math.abs(x) > .585 || y > 1.17 && z > .12, gunlady: (x, y, z) => Math.abs(x) > .66 || y > 1.10 && y < 1.42 && z > .10 && Math.abs(x) < .12 };
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS), d = await io.read(a), mesh = n => d.getRoot().listMeshes().find(m => m.getName() === n).listPrimitives()[0];
 for (const [name, rounds] of [['body', 3], ['ink', 3]]) { const p = mesh(name), P = p.getAttribute('POSITION').getArray(), Na = p.getAttribute('NORMAL'), N0 = Float32Array.from(Na.getArray()), I = p.getIndices().getArray(), key = new Map(), id = new Int32Array(P.length / 3); let n = 0;
   for (let i = 0; i < id.length; i++) { const k = [0, 1, 2].map(j => Math.round(P[i * 3 + j] * 5e3)).join(); if (!key.has(k)) key.set(k, n++); id[i] = key.get(k); }
