@@ -1,5 +1,6 @@
 // Somebody who lives in the street: body, clips that melt into each other, turning, walking, a dark spot under the feet. What he does with them is his own file (oldman.js, ...).
 //   const p = await person(S, 'oldman', { at: [x, y, z], yaw, loops: ['cross', ...], pace: metres a second of the clip `walk` (or { walk, run }), rate: { walk: 1.3 } = a clip played faster, fast: { startle: .12 } = seconds to melt into it });
+//   unroll: true = his clips have the elbows off their hinge, the rig puts that right
 //   p.go(name), p.now, p.done (a clip that is not in `loops` has played to its end), p.face(yaw, dt, rate), p.walk(x, z, dt) -> true when there, p.step(dt) last
 import * as T from 'three';
 import { U, COMMON, LAMP } from '../look.js';
@@ -21,6 +22,6 @@ export async function person(S, who, o) {
     walk(x, z, dt, n = 'walk', too = '') { const ex = x - p.x, ez = z - p.z, d = Math.hypot(ex, ez); if (d < .06) return true; const to = Math.atan2(ex, ez), v = pace(n) * (w[n] + (w[too] || 0)) * Math.max(0, Math.cos(wrap(to - yaw))); M.face(to, dt, n === 'run' || n === 'flee' ? 9 : 2.4); if (Math.abs(wrap(to - yaw)) > 1.2) return false; const s = Math.min(d, v * dt); p.x += Math.sin(to) * s; p.z += Math.cos(to) * s; return false; },
     step(dt) { RI.tick(dt); let s = 0; const F = o.fast?.[now] || FADE; for (const n in w) { w[n] = Math.max(0, Math.min(1, w[n] + (n === now ? dt : -dt) / F)); s += w[n]; }
       for (const n in A) { const a = A[n]; if (w[n] > 0) a.time = loops.has(n) ? (a.time + dt * rate(n)) % len(n) : Math.min(len(n) - 1e-3, a.time + dt * rate(n)); a.setEffectiveWeight(w[n] * w[n] * (3 - 2 * w[n])); } if (s <= 0) return;
-      mix.update(0); B.root.rotation.y = yaw; B.root.updateMatrixWorld(true); solid.x = p.x; solid.z = p.z; solid.y0 = p.y; solid.y1 = p.y + 1.8; L.set(LAMP.x - p.x, 8.5, Math.max(-5, Math.min(5, LAMP.z - p.z))).normalize(); B.key.set(L.x, L.y * .62, L.z, 0).normalize(); } };
+      mix.update(0); B.root.rotation.y = yaw; B.root.updateMatrixWorld(true); if (o.unroll) { RI.unroll('Left'); RI.unroll('Right'); } solid.x = p.x; solid.z = p.z; solid.y0 = p.y; solid.y1 = p.y + 1.8; L.set(LAMP.x - p.x, 8.5, Math.max(-5, Math.min(5, LAMP.z - p.z))).normalize(); B.key.set(L.x, L.y * .62, L.z, 0).normalize(); } };
   M.step(0); FOLK.push(M); return M;
 }
