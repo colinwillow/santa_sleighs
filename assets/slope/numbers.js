@@ -39,6 +39,8 @@ export const CAM = {
   // how quickly it swings behind him, sideways lag, tilt in a curve, how much of a jump it follows, sideways look into the curve
   turn: 4.2, air: 1.6, rise: 5, fall: 9, tilt: .075, into: 1.6, shake: .16 };
 export const BODY = {
+  // his sack: 1 = small, rolled up on the back of his belt, 0 = none
+  sack: 1,
   // feet on the hood: half the distance between them, how far to the toes side, turned out; knees = how far they look outwards
   feet: { x: .37, z: .02, out: .30 }, knees: .55,
   // height of his hips above the hood: riding, crouched, in the air; deepest; sink = lower on an edge; back = how far they stay behind the middle, over the rear foot; bow = how far he bends forward when he just rides
