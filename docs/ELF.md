@@ -49,6 +49,9 @@ STEP 1 stands (Dec 26, shipped unverified): pieces/corner/people/roger.js. He tr
 - The vacuum is its own thing (vac.js): `ROGER.vac.drop()` (window.ROGER) lets it fall, he picks it up again. Poses: vac.py writes elf_vac.json. Footwork shared with the delivery elf: feet.js.
 - The vacuum's look (vac.js, second pass, sheet corner/elf_vacuum2.jpg): dirty cloth with folds, seams and patches from its own canvas, at most three real things pushing out of it, chrome drum with straps, hose in one big curve. Elf and vacuum together 8,800 triangles near.
 - Parts lie there also while he is still away (the opening's first fight) and wait for him.
+- THE LONG LEASH (Colin, Dec 26: "he's on too tight of a leash ... more autonomous ... not immediately, like a person doing something, subtle delays"): all numbers in two tables at the top of roger.js, `LEASH` (how far, how soon he notices, how round his way is) and `WORK` (looking, pauses between pieces, wiping, daring). He has his own spot 3.4 to 6 m from Santa; big monster near: behind a car, now and then a dash for one piece.
+- His way round cars: ways.js on the monsters' map (assets/monsters/path.js). 30 spots in the lot with something in between: 30 reached, the old way of going 12.
+- The cloth bag can be taken off: `ROGER.vac.bag = false`; `ROGER.vac.outlet` = where the air comes out ({ at, up, r }).
 - Far things in the parking lot are drawn simply (pieces/corner/thin.js: weapons on the ground beyond CARRY.far, cars beyond PLAIN in place/index.js). Never thin a mesh with layers 0, that takes it out of its pack (assets/pack.js).
 - Idle: vacuums the snow and freezes, gets stuck on Santa's trouser leg, sneezes dust. Walter's garden figure is not built.
 

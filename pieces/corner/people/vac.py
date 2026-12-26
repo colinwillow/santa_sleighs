@@ -27,4 +27,19 @@ loop('duck', 20, lambda u: d(G, hips=(0, -.40 + .01 * s(u), -.10), tilt=34, spin
 # dust: back, back ... and out with it
 def sn(u): a = sm(u, 0, .42) * (1 - sm(u, .46, .54)); b = sm(u, .46, .54) * (1 - sm(u, .62, 1)); return d(G, hips=(0, -.05 - .10 * b, -.05 * a + .06 * b), tilt=6 - 12 * a + 30 * b, spine=4 - 8 * a + 12 * b, neck=-4 - 22 * a + 22 * b, yaw=-20, twist=-20, face=34, L=(-.14, -.46, .34), R=(.18, -.50, -.06), l=(.06, 0, .08), r=(.08, 0, -.06), out=(14, 14))
 loop('sneeze', 51, sn, True)
+# --- a person at work (roger.js, ROGER.work)
+# picking at single pieces: short pushes, a stop, a little poke to the side
+def pk(u): a = .07 * s(u) + .05 * up(u * 2, .3); b = .05 * s(u, .2); return d(G, hips=(.03 * s(u, .1), -.17 - .02 * up(u, .5), -.02 + .3 * a), tilt=22 + 3 * s(u, .1), spine=6 + 2 * s(u, .1), neck=-12 + 3 * s(u * 2), yaw=-24 + 6 * s(u, .2), twist=-24, face=40 - 5 * s(u, .2), L=(-.16 + b, -.44 + .02 * s(u * 2), .40 + a), R=(.20 - b, -.51, -.08 + a), l=(.11, 0, .22), r=(.12, 0, -.16), out=(16, 20))
+loop('pick', 54, pk)
+# done: upright, the back of his left hand over his forehead, a breath out, back to the pipe
+def wp(u): k = sm(u, .05, .26) * (1 - sm(u, .76, .97)); x = sm(u, .28, .70); b = sm(u, .55, .75) * (1 - sm(u, .8, 1)); return d(G, hips=(-.02 * k, -.05 - .03 * b, -.02 * k), tilt=6 - 7 * k + 6 * b, spine=5 - 6 * k + 5 * b, neck=-4 - 8 * k + 16 * b, yaw=-20 + 8 * k, twist=-20 + 10 * k, face=34 - 24 * k, L=(-.14 + k * (-.10 + .30 * x), -.46 + k * .76 - .04 * b, .34 + k * (.06 - .10 * x)), R=(.18, -.50, -.06), l=(.06, 0, .08), r=(.08, 0, -.06), out=(14, 14), low=.6 - .5 * k)
+loop('wipe', 45, wp, True)
+# the hose shaken out: up with the pipe, three hard jerks, listen
+def sh(u): k = sm(u, 0, .18) * (1 - sm(u, .82, 1)); j = s(u * 5) * sm(u, .16, .24) * (1 - sm(u, .62, .70)); q = sm(u, .70, .78) * k; return d(G, hips=(0, -.05 - .03 * k + .02 * j, 0), tilt=6 + 4 * j - 2 * k, spine=5 + 3 * j, neck=-4 + 10 * k - 5 * j, roll=6 * q, yaw=-20, twist=-20, face=34 - 14 * k + 10 * q, L=(-.14 + .02 * k, -.46 + .32 * k + .10 * j, .34 + .02 * k), R=(.18, -.50 + .12 * k + .08 * j, -.06 + .06 * k), l=(.08, 0, .10), r=(.10, 0, -.08), out=(14, 14))
+loop('shake', 45, sh, True)
+# he looks the thing over: turns to the bag on his back, first over the one shoulder, then the pipe before his nose
+def ck(u): a = sm(u, .03, .18) * (1 - sm(u, .40, .50)); b = sm(u, .52, .66) * (1 - sm(u, .88, 1)); return d(G, hips=(.03 * a, -.05 - .02 * b, 0), tilt=6 - 4 * a + 6 * b, spine=5 - 3 * a + 4 * b, neck=-4 + 5 * a + 10 * b, yaw=-20 - 10 * a, twist=-20 - 26 * a, face=34 - 86 * a - 14 * b + 5 * s(u * 5) * a, L=(-.14, -.46 + .24 * b, .34), R=(.18, -.50 + .10 * b, -.06 + .06 * b), l=(.06, 0, .08), r=(.08, 0, -.06), out=(14, 14))
+loop('check', 75, ck, True)
+# on his bottom in the snow or on a kerb: legs out, one foot rocks, the pipe across his lap
+loop('sit', 72, lambda u: d(G, hips=(0, -.60, -.10), tilt=-4 + 1.5 * s(u), spine=7 + 1.5 * s(u, .2), neck=-2 + 4 * s(u, .6), yaw=0, twist=-10, face=14 * s(u, .1), L=(-.10, -.40, .32), R=(.16, -.42, .10), l=(.10, .05, .62), r=(.13, .05, .56), toe=(-58 + 14 * s(u * 2), -52), out=(16 + 6 * s(u * 2, .2), 26)))
 json.dump(C, open(OUTF, 'w'), separators=(',', ':'))
