@@ -8,6 +8,7 @@ import { keys } from './keys.js';
 import { post } from './post.js';
 import { drawers } from './drawers.js';
 import { machine } from '../machine.js';
+import { bay } from '../bay.js';
 import { lit } from '../../weapons/lit.js';
 import { mid } from '../mid.js';
 import { indoors } from '../../houses/roomlight.js';
@@ -23,7 +24,9 @@ export const items = [{ id: 'tube', name: 'The speaking tube that nags', tags: [
   { id: 'post', name: 'The letter tubes and the stamp', tags: ['machine', 'letters'], size: [1.9, 4.2, .8], start: wall([.1, 0], [.1, 1.9]), build: lit(mid(post, ['stand'])) },
   { id: 'drawers', name: 'Twelve drawers', tags: ['furniture', 'search'], size: [1.8, 1.9, .5], start: wall([0, 0], [-.3, 1.8]), build: lit(mid(drawers, ['chest'])) },
   // the machine stands round the tower: its middle is the tower's
-  { id: 'machine', name: 'The machine that makes one toy', tags: ['machine', 'toys'], size: [11.4, 3.2, 7], start: { at: [0, -14, 0], stand: [-6.3, .1], see: [-5.3, 0] }, build: lit(mid(machine, ['bed', 'chair', 'boot', 'bwheel', 'wheel', 'lid', 'rack', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'lbox'])) }];
+  { id: 'machine', name: 'The machine that makes one toy', tags: ['machine', 'toys'], size: [11.4, 3.2, 7], start: { at: [0, -14, 0], stand: [-6.3, .1], see: [-5.3, 0] }, build: lit(mid(machine, ['bed', 'chair', 'boot', 'bwheel', 'wheel', 'lid', 'rack', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'lbox'])) },
+  // his car on the record, the crank, the dryer with the two noses (docs/WORKSHOP.md, the car bay)
+  { id: 'bay', name: 'His car on the record', tags: ['machine', 'car'], size: [8, 4, 10], start: { at: [0, -14, 0], stand: [-3.2, 5.2], see: [-1.6, 1.5] }, build: (P, o) => lit(mid(bay, ['stand', 'tub', 'bed']))(P, o) }];
 // all of it together against a piece of wall: street.html?touch=1&thing=corner. In the hall: corner.js
 items.push({ ...items.find(i => i.id === 'nook'), id: 'corner', build: lit((P, o) => { const g = mid(nook, ['stand', 'east', 'chair'], NOOKS)(P, { ...o, wall: 1 }); let K = null; return { step(...a) { g.step(...a); K?.step(a[0], a[1]); }, ready(A) { g.ready(A); const w = setInterval(async () => { if (!window.CORNER?.H || !A.root.parent) return; clearInterval(w); const { corner, WHERE } = await import('./corner.js'), r = A.root; K = await corner(window.CORNER.S, r.position.x, r.position.z, r.rotation.y, { y: r.position.y, only: Object.keys(WHERE).filter(k => k !== 'nook') }); A.K = K; K.all.nook = A; }, 100); } }; }) });
 // inside a hall: its light is painted onto them when they are made (opt.room, corner.js)

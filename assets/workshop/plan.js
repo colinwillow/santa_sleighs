@@ -13,7 +13,7 @@ export const STAIRS = [[0, 6.0, 0, 1, 2.2, 0, 2.42, 3.2], [3.0, 12.15, 1, 0, 1.4
 export const BRIDGE = { x: -.2, w: 1.2, z0: -11.6, z1: -4.0, y: 8.6 };
 export const BAY = { x: 8.1, z: -1.4, r: 3.1, gate: [-4.6, 1.8], h: 4.0 };
 // the hand things (hands/): [x, z, turned]; the corner is a wall of its own, 10.4 m of it
-export const CORNER = [-HX, 0, Math.PI / 2], HANDS = { crane: [-7.6, -9.25, 0], post: [6.6, -HZ + .56, 0], keys: [HX - 1.08, 8.3, -Math.PI / 2], drawers: [-HX + .56, 8.7, Math.PI / 2], machine: [TOWER.x, TOWER.z, 0] };
+export const CORNER = [-HX, 0, Math.PI / 2], HANDS = { crane: [-7.6, -9.25, 0], post: [6.6, -HZ + .56, 0], keys: [HX - 1.08, 8.3, -Math.PI / 2], drawers: [-HX + .56, 8.7, Math.PI / 2], machine: [TOWER.x, TOWER.z, 0], bay: [BAY.x, BAY.z, 0] };
 // openings high in the brick with fire behind them (furnaces of the old works, nobody has seen who feeds them): wall (w, e, n), place along it, foot, width, height, does somebody walk past
 export const WINDOWS = [['w', -8.2, 5.5, 1.5, 3.1, 0], ['w', 2.6, 5.5, 1.5, 3.1, 1], ['e', -8.2, 5.5, 1.5, 3.1, 1], ['e', 8.2, 5.5, 1.5, 3.1, 0], ['n', -3.4, 5.4, 1.3, 2.4, 0], ['n', 8.6, 5.4, 1.3, 2.4, 1]];
 // THE FLOOR: rails from the car's plate to the lift's side, a drain across the hall, cable trunks from the machine to whatever it feeds, and the horse nobody finished
