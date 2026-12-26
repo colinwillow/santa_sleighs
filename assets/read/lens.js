@@ -3,8 +3,8 @@
 //   N.way(P, yaw, from, eye, sack)  the point between that takes the lens over him; N.near(p) how far a point is from him (metres, less than 0 = in him)
 import * as T from 'three';
 import { bulk, THREE, HAIR } from '../sack/body.js';
-// GAP: metres of air round the lens (face: to the real skin of head, beard and hat), round the lines to the page, round the page. FILL: how much of the picture's width and height the page may take. REACH: how much of his arm he stretches, at most
-const GAP = { eye: .12, face: .16, line: .035, page: .03, over: .32 }, FILL = [.86, .80], REACH = .93, HAND = .10;
+// GAP: metres of air round the lens (face: to the real skin of head, beard and hat), round the lines to the page, round the page. FILL: how much of the picture's width and height the page may take, FILLW: the same sideways. REACH: how much of his arm he stretches, at most
+const GAP = { eye: .12, face: .16, line: .035, page: .03, over: .32 }, FILL = [.86, .80], FILLW = [.86, .94], REACH = .93, HAND = .10;
 const TILT = [.45, .6, .75, .9, 1.05], FAR = [.66, .6, .54, .48, .42], HIGH = [-.26, -.33, -.40, -.47, -.54], LONG = [.62, .56, .5, .45, .4, .35, .3];
 export function lens(B) {
   const K = bulk(B, [...THREE, ...HAIR].filter(c => !/thigh|shin|foot|forearm|bottle| arm$/.test(c[0]))), V = () => new T.Vector3(), bone = n => B.bones['mixamorig_' + n], ab = V(), q = V(), p = V(), eye = V(), e2 = V(), c0 = V(), sh = V(), el = V(), hd = V();
@@ -23,10 +23,10 @@ export function lens(B) {
     for (const [i, m] of [[0, -1], [1, 1]]) if (p.copy(c0).addScaledVector(r, m * W / 2).addScaledVector(up, -H / 2).distanceTo(arm.at[i]) > arm.long) return false;
     for (const x of [-.5, 0, .5]) for (const y of [-.5, 0, .5]) { p.copy(c0).addScaledVector(r, x * W).addScaledVector(up, y * H); if (near(p, GAP.page - slack) < GAP.page - slack) return false; for (const k of [.2, .4, .6, .8]) if (near(e2.lerpVectors(eye, p, k), GAP.line - slack) < GAP.line - slack) return false; } return true; };
   const arms = () => { const at = ['Left', 'Right'].map(s => V().setFromMatrixPosition(bone(s + 'Arm').matrixWorld)); sh.copy(at[0]); el.setFromMatrixPosition(bone('LeftForeArm').matrixWorld); hd.setFromMatrixPosition(bone('LeftHand').matrixWorld); return { at, long: (sh.distanceTo(el) + el.distanceTo(hd)) * REACH + HAND }; };
-  const find = (P, yaw, W, H, tw, th) => { read(); const arm = arms(), head = p.setFromMatrixPosition(bone('Head').matrixWorld).y - P.y, full = Math.max(W / 2 / tw / FILL[0], H / 2 / th / FILL[1]); let best = null, top = -9; const s = {};
+  const find = (P, yaw, W, H, tw, th) => { read(); const arm = arms(), head = p.setFromMatrixPosition(bone('Head').matrixWorld).y - P.y, fill = tw > th ? FILLW : FILL, full = Math.max(W / 2 / tw / fill[0], H / 2 / th / fill[1]); let best = null, top = -9; const s = {};
     // the further the lens is away the calmer the picture; a slant of about 40 degrees; not further out than it has to be
     for (const slack of [0, .03, .06]) { for (const long of [Math.min(full, LONG[0]), ...LONG.slice(1)]) { if (long > full) continue; for (const tilt of TILT) for (const pf of FAR) for (const h of HIGH) { const v = long * 2.2 - Math.abs(tilt - .7) * .35 - Math.abs(h + .36) * .5 - pf * .15; if (v <= top) continue; s.pf = pf; s.py = head + h; s.tilt = tilt; s.D = long; if (good(P, yaw, s, W, H, arm, slack)) { top = v; best = { ...s }; } } } if (best) break; }
-    best ||= { pf: .5, py: head - .4, tilt: .7, D: Math.min(full, .4) }; best.zoom = Math.min(1, best.D / full); return best; };
+    best ||= { pf: .5, py: head - .4, tilt: .7, D: Math.min(full, .4) }; best.zoom = Math.min(1, best.D / full); best.tall = H / 2 / th / full; return best; };
   // over him: the middle point of a bow from the normal camera to his face, as high as it takes to stay clear of hat and sack
   const mid = V(), way = (P, from, to, sack) => { read(); const pts = sack ? pick(sack) : null; for (let h = .25; h < 2.2; h += .12) { mid.lerpVectors(from, to, .62); mid.y = Math.max(from.y, to.y) + h; let ok = true; for (let i = 1; i < 14 && ok; i++) { bow(from, mid, to, i / 14, e2); if (near(e2, GAP.over) < GAP.over * Math.min(1, (1 - i / 14) * 5 + .7)) ok = false; if (ok && pts) for (const s of pts) if (s.distanceToSquared(e2) < .04) { ok = false; break; } } if (ok) break; } return mid; };
   const pick = root => { const l = []; root.traverse(m => { const a = m.isMesh && m.visible && m.geometry.attributes.position; if (a && !l.length) for (let i = 0; i < a.count; i += 7) l.push(V().fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld)); }); return l; };

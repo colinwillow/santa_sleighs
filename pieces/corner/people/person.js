@@ -15,7 +15,7 @@ export async function person(S, who, o) {
   const FADE = o.fade || .4, B = await body(S.scene, who); o = { ...o, fast: o.fast || {}, bind: bind(B) }; const mix = new T.AnimationMixer(B.model), A = {}, w = {}, p = B.root.position, loops = new Set(o.loops); for (const c of B.clips) { const a = A[c.name] = mix.clipAction(c); a.play(); a.paused = true; w[c.name] = 0; a.setEffectiveWeight(0); }
   const len = n => A[n].getClip().duration, L = new T.Vector3(); const rate = n => o.rate?.[n] || 1, pace = n => (o.pace[n] ?? o.pace) * rate(n); let now = o.loops[0], yaw = o.yaw || 0, moved = 0; w[now] = 1; p.set(...o.at);
   const solid = { n: who, x: p.x, z: p.z, r: .24, y0: p.y, y1: p.y + 1.8 }; if (!o.alone) S.solids.push(solid); /* FOLK = everybody who is no enemy, for what flies about (weapons/snowballs.js) */ const FOLK = globalThis.FOLK ||= [];
-  const spot = shade(); spot.scale.set(.95, 1, 1.1); B.root.add(spot);
+  const spot = shade(); spot.scale.set(.95, 1, 1.1); if (B.flat) spot.visible = false; B.root.add(spot);
   const RI = rig(B);
   const M = { who, B, A, w, mix, solid, pos: p, get now() { return now; }, get t() { return A[now].time; }, get done() { return !loops.has(now) && A[now].time >= len(now) - FADE; }, get yaw() { return yaw; }, set yaw(v) { yaw = v; }, len,
     go(n) { if (n === now || !A[n]) return; now = n; if (w[n] < .02 || !loops.has(n)) A[n].time = 0; },

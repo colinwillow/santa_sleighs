@@ -6,7 +6,8 @@
 import { use } from '../../use.js';
 import * as T from 'three';
 import { sitting } from '../../../pieces/corner/santa/sit/sit.js';
-import { bakeShadow, U } from '../../../pieces/corner/look.js';
+import { flats } from '../../../pieces/corner/flat.js';
+import { U } from '../../../pieces/corner/look.js';
 import { damp, sm, turn } from '../../../pieces/corner/santa/moves.js';
 import { make } from '../../kit.js';
 import { V, clamp, mix } from '../rig.js';
@@ -34,8 +35,8 @@ export const CARS = {
   // the ice cream van: top-heavy, it goes up on two wheels (icerun.js). He sits on the cooler behind the wheel, and it always hangs his way (heavy)
   icecream: { opt: { drive: 1 }, start: [-.35, -4.1, Math.PI], fwd: 5.4, back: 2.8, acc: .95, slow: 1.7, steer: .60, base: 2.78 * K, rear: -1.40 * K, seat: [.50, 1.0, .64], heavy: -.055, sit: 'sit_sleigh', acts: ['lights'], half: 4.8, tip: .10, over: .27, depth: .09, tone: 1.15, crew: () => import('./cabs.js').then(m => m.icecream), loop: { tune: 'hm_music_loop.mp3' }, once: { plop: ['st_snow_plop.mp3'] },
     body: [[0, 1.45, 1.02], [0, .4, 1.06], [0, -.7, 1.06], [0, -1.55, 1.02]] },
-  // the tinkerer's car (../tinker.js): he stands in the sunroof; everything it does, from the first lever to the last: tinkerrun.js. shy: nothing starts by itself when he is in
-  tinker: { opt: {}, start: [-.35, -3.4, Math.PI], fwd: 4.4, back: 2.6, acc: .8, slow: 1.7, steer: .60, base: 2.98 * K, rear: -1.46 * K, seat: [0, .60, -.20], sit: 'sit_sleigh', shy: 1, acts: [], half: 6.4, tip: .05, over: .16, depth: .17, tone: 1.1, crew: () => import('./tinkerrun.js'),
+  // the tinkerer's car (../tinker.js): he sits in it, squeezed, the levers beside him; everything it does, from the first lever to the last: tinkerrun.js. shy: nothing starts by itself when he is in
+  tinker: { opt: { drive: 1 }, start: [-.35, -3.4, Math.PI], fwd: 4.4, back: 2.6, acc: .8, slow: 1.7, steer: .60, base: 2.98 * K, rear: -1.46 * K, seat: [.42, .60, -.12], heavy: -.05, sit: 'sit_sleigh', shy: 1, acts: [], half: 6.4, tip: .05, over: .16, depth: .17, tone: 1.1, crew: () => import('./cabs.js').then(m => m.tinker),
     loop: { vac: 'ci_vac_loop.mp3', radio: 'hm_music_loop.mp3', prop: 'loop_wind.jxa' }, once: { slap: ['impact_knock_a.jxa'], click: ['hm_switch.mp3'], drop: ['ca_open.mp3'], flap: ['ca_hood.mp3'], shut: ['ca_trunk.mp3'], rail: ['ca_rail.mp3'], creak: ['hm_creak_1.mp3', 'hm_creak_2.mp3'], vac: ['ci_vac_on.mp3'], toot: ['dn_honk_1.mp3'], ding: ['st_bell.mp3'], duck: ['dn_squeak.mp3'], plop: ['st_snow_plop.mp3'], cough: ['mech_conv_start.jxa'], gulp: ['hm_gulp_1.mp3', 'hm_gulp_2.mp3'], slosh: ['fi_slosh.mp3'], wipe: ['ms_rustle_1.mp3', 'ms_rustle_2.mp3'] },
     body: [[0, 1.75, 1.02], [0, .6, 1.06], [0, -.6, 1.06], [0, -1.75, 1.02]] },
   // the small hatchback (../small.js): the one he really sits in, squeezed. Getting in, sitting, getting out: smallrun.js. It hangs on his side (heavy)
@@ -61,7 +62,8 @@ export async function drive(S, r, cam, H, q, o = null) {
   // what stops others: its own boxes, carried along
   const stops = A.solids.filter(s => !b || s.z0 < b.z + .1).map(s => ({ s, e: { n: 'sleigh', hx: s.r ?? (s.x1 - s.x0) / 2, hz: s.r ?? (s.z1 - s.z0) / 2 } })), heap = b && { e: { n: 'sleigh', hx: 1.75, hz: .9 }, on: false }, mine = new Set(stops.map(s => s.e)); if (heap) mine.add(heap.e); if (b) (S.stage ||= {}).snowman = [-.2, -35 + DZ, .1]; if (A.parts.grains) A.parts.grains.visible = false;
   const carry = () => { const c = Math.cos(J.yaw), n = Math.sin(J.yaw); for (const { s, e } of stops) { const x = s.x ?? (s.x0 + s.x1) / 2, z = s.z ?? (s.z0 + s.z1) / 2; e.x = J.pos.x + c * x + n * z; e.z = J.pos.z - n * x + c * z; e.y0 = J.pos.y + s.y0 - .4; e.y1 = J.pos.y + s.y1; e.yaw = J.yaw; } }; S.solids.push(...stops.map(s => s.e));
-  let rt = null; const still = on => { if (o) return o.still(on); const a = B.root.visible, c = A.root.visible, keep = U.uSs.value; B.root.visible = false; A.root.visible = on; U.rt = rt ||= new T.WebGLRenderTarget(2048, 2048, { format: T.RedFormat, depthTexture: Object.assign(new T.DepthTexture(2048, 2048, T.UnsignedIntType), { compareFunction: T.LessEqualCompare, minFilter: T.LinearFilter, magFilter: T.LinearFilter }), minFilter: T.NearestFilter, magFilter: T.NearestFilter }); U.uSh.value = null; S.scene.updateMatrixWorld(true); bakeShadow(r, S.scene); B.root.visible = a; A.root.visible = c; U.uSs.value = keep; };
+  // parked it has a short shadow like everything that can move (pieces/corner/flat.js), driven the moving one (twin); the street's own is never drawn again for it
+  let parked = true; const still = on => { parked = on; }; flats(S).add({ root: A.root, r: [A.item.size[0] * .46, A.item.size[2] * .47], h: A.item.size[1] * .85, on: () => parked && A.root.visible });
 
   // ---- lumps of snow in the air
   const N = 90, chunk = pool(S, new T.IcosahedronGeometry(1, 0), N, 0), bits = Array.from({ length: N }, () => ({ t: 0, len: 1, p: V(0, 0, 0), v: V(0, 0, 0), s: 0 })), qq = new T.Quaternion(), sc = V(0, 0, 0), ax = V(.6, .8, 0), col = new T.Color(); let ci = 0;

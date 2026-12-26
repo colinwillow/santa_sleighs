@@ -46,7 +46,7 @@ void main(){
   if(snow) q=vU;
   vec4 n1=texture(uNo,q*(snow?.33:.19)), n2=texture(uNo,q*1.9+.3); float j=n1.g*.75+n2.g*.25;
   vec2 ti=tile(vP); vec3 tp=vP-vec3(ti.x,0.,ti.y)*26.; float rt=smoothstep(.3,2.4,tp.x); vec3 L=vec3(LAMP.x-tp.x-(snow?0.:3.6*rt), LAMP.y-vP.y, snow?-3.2:mix(clamp(LAMP.z-tp.z,-6.,2.6),1.8,rt)); if(k==7.) L=vec3(5.2,3.6,4.4); L=normalize(L);
-  float nl=dot(N,L), tru=dot(N,normalize(LAMP-vP+vec3(ti.x,0.,ti.y)*26.)), sh=tru>.02&&(vP.z-ti.y*26.>-14.45||uTw!=vec4(0.))?shade(vP,N,j):1., hm=him(vP+N*.03);
+  float nl=dot(N,L), tru=dot(N,normalize(LAMP-vP+vec3(ti.x,0.,ti.y)*26.)), sh=tru>.02&&(vP.z-ti.y*26.>-14.45||uTw!=vec4(0.))?shade(vP,N,j):1., hm=him(vP+N*.03), deep=(1.-hm)*(1.-sh)*step(.6,N.y);
   vec3 c;
   if(snow){
     float am=clamp(9./vD,.4,1.), wx=vU.x*1.25+(n1.r-.5)*1.6, sc=max(abs(sin(wx*3.14)),.8*abs(sin(wx*5.3+1.))); float t=nl+(j-.5)*.13*am+(n1.r-.5)*.20+(sc-.72)*.30*am+vK.w*.0042; float lit=st(.68,t)*max(sh,vK.w*.01)*hm; vec3 sd=a*vec3(.43,.665,.70); sd=mix(sd,sd*vec3(.84,.9,.9),st(t,.16));
@@ -55,6 +55,8 @@ void main(){
     float t=nl+(j-.5)*.13; float lit=st(.30,t)*sh*hm; vec3 sd=a*vec3(.44,.545,.54); if(N.y<-.5) sd*=vec3(.74,.70,.66);
     c=mix(sd,a,lit); vec3 H=normalize(L+V); float g=vK.w*.01; c=mix(c,min(a*1.35+vec3(.16,.15,.1),1.),lit*st(1.-.055*g,dot(N,H)+(j-.5)*.012)*st(.01,g));
   }
+  // on ground that lies in the street's shadow already his own still shows, a step darker, so his feet always stand on something
+  c*=mix(vec3(1.),vec3(.64,.74,.78),deep);
   for(int i=0;i<6;i++){ vec3 r=uP[i].xyz-vP; float d=length(r)+(j-.5)*.3; float f=st(.05,dot(N,r/d))*(st(d,uP[i].w)*.5+st(d,uP[i].w*.8)*.5); c=max(c,mix(c,warm(a,uC[i]),f)); }
   float fr=1.-max(dot(N,V),0.); c=mix(c,vec3(.29,.80,.73),st((snow?.87:.80)-.10*(j-.5),fr)*st(.02,N.y+.35*N.x*sign(vP.x-ti.x*26.))*vK.z*.01);
   float fl=e>1.5?st(.12,fract(sin(floor(uT*9.+vCol.r*40.+floor(vP.z*2.2)*3.7)*12.9)*43758.5)):1.;
@@ -141,9 +143,11 @@ const sheet = (w, h) => new T.WebGLRenderTarget(w, h, { format: T.RedFormat, dep
 export function bakeShadow(r, scene) {
   const many = TOWN.cells.length > 1, near = TOWN.at, cam = new T.PerspectiveCamera(128, 1, 3, 40), look = ([x, z]) => { cam.position.set(L0.x + x * TILE, L0.y, L0.z + z * TILE); cam.up.set(0, 0, -1); cam.lookAt(cam.position.x, 0, cam.position.z); cam.updateMatrixWorld(); };
   const rt = many ? TOWN.rt ||= sheet(4096, 2048) : U.rt || sheet(2048, 2048), off = []; delete U.rt;
+  // what can move is left out, it has its own (flat.js)
+  const F = scene.userData.flat; F?.hide(); TOWN.bakes = (TOWN.bakes || 0) + 1;
   scene.traverse(o => { if (o.isMesh && (o.userData.noShadow) && o.visible) { o.visible = false; off.push(o); } }); scene.overrideMaterial = new T.MeshBasicMaterial({ side: T.DoubleSide, colorWrite: false });
   const l = [near, ...TOWN.cells.filter(c => c[0] !== near[0] || c[1] !== near[1]).sort((a, b) => Math.hypot(a[0] - near[0], a[1] - near[1]) - Math.hypot(b[0] - near[0], b[1] - near[1])).slice(0, 4)];
   for (let i = 0; i < 5; i++) { const c = l[i]; U.uTs.value[i].set(...(c || [99, 99]), i ? .5 + .25 * ((i - 1) % 2) : 0, i > 2 ? .5 : 0); if (!c || (i && TOWN.quick)) continue; look(c); if (many) { const v = i ? [2048 + 1024 * ((i - 1) % 2), i > 2 ? 1024 : 0, 1024, 1024] : [0, 0, 2048, 2048]; rt.viewport.set(...v); rt.scissor.set(...v); rt.scissorTest = true; } r.setRenderTarget(rt); r.clear(); r.render(scene, cam); }
-  r.setRenderTarget(null); scene.overrideMaterial = null; off.forEach(o => o.visible = true); U.uTn.value.set(many ? .5 : 0, 0);
+  r.setRenderTarget(null); scene.overrideMaterial = null; off.forEach(o => o.visible = true); F?.show(); U.uTn.value.set(many ? .5 : 0, 0);
   U.uSh.value = rt.depthTexture; look([0, 0]); U.uShM.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
 }

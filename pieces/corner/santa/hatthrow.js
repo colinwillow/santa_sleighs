@@ -1,7 +1,7 @@
 // The hat comes flying (Colin, Dec 25: "It's like a hat boomerang throw"). Up held with bare fists: he takes it by the bobble and whirls it over his bald head; let go: out in a curve where the camera looks, and back onto his head, past walls, past everything, also when he has been hit meanwhile.
-// const W = await hatThrow(S, H, { mine(f), felt(c), things() }); W.ready = it sits on his head, W.wind(t, charge) every frame while he winds up, W.go(k, yaw, foe) it leaves his hand, W.back() put on again at once, W.step(dt) the flight. The hat by itself: hatoff.js.
+// const W = await hatThrow(S, H, { mine(f), felt(c), things() }); W.ready = it sits on his head, W.wind(t, charge) every frame while he winds up, W.go(k, yaw, foe) it leaves his hand, W.back() put on again at once, W.step(dt) the flight. The hat by itself: hatoff.js; everything else it does: hatlife.js, W.life, the throw only borrows it.
 import * as T from 'three';
-import { hatOff } from './hatoff.js';
+import { hatLife } from './hatlife.js';
 import { limbs } from '../../../assets/home/limbs.js';
 import { addSounds, say } from '../../../assets/sound.js';
 import { clamp, turn } from './moves.js';
@@ -10,11 +10,11 @@ const HAT = { far: [6, 14], side: .15, time: [.42, .075], hits: [3, 9], power: [
 const V = () => new T.Vector3(), Y = V().set(0, 1, 0), ONE = V().set(1, 1, 1);
 addSounds('santa_hat', { one: { ht_cloth: ['fi_cloth_1', 'fi_cloth_2'] } });
 export async function hatThrow(S, H, o) {
-  const { B, P, M } = H, O = await hatOff(B).catch(() => null); if (!O) return null; const L = limbs(B), head = B.bones.mixamorig_Head, arm = B.bones.mixamorig_RightArm, a = V(), b = V(), c = V(), to = V(), q = new T.Quaternion(), q2 = new T.Quaternion(), m = new T.Matrix4(), axis = V().subVectors(O.mid, O.tip).normalize();
-  let state = 'head', t = 0, ang = 0, charge = 0, f = null, warm = 3, k = 0, turned = 0, live = 0; S.scene.add(O.hat);
+  const { B, P, M } = H, life = await hatLife(S, H, o); if (!life) return null; const O = life.O, L = limbs(B), head = B.bones.mixamorig_Head, arm = B.bones.mixamorig_RightArm, a = V(), b = V(), c = V(), to = V(), q = new T.Quaternion(), q2 = new T.Quaternion(), m = new T.Matrix4(), axis = V().subVectors(O.mid, O.tip).normalize();
+  let state = 'head', t = 0, ang = 0, charge = 0, f = null, warm = 3, k = 0, turned = 0, live = 0;
   const put = (p, r) => { O.hat.matrix.compose(p, r, ONE); O.hat.matrixWorldNeedsUpdate = true; };
-  function back(sound) { if (state === 'head') return; state = 'head'; f = null; O.bare(false); O.hat.visible = false; if (sound) { say(B.root, 'ht_cloth', .8, 1.1); P.dip = Math.max(P.dip || 0, .025); } }
-  function wind(s, ch) { charge = ch; live = 2; if (state === 'head') { state = 'take'; t = 0; } }
+  function back(sound) { if (state === 'head') return; state = 'head'; f = null; life.give(); if (sound) { say(B.root, 'ht_cloth', .8, 1.1); P.dip = Math.max(P.dip || 0, .025); } }
+  function wind(s, ch) { charge = ch; live = 2; if (state === 'head' && life.take()) { state = 'take'; t = 0; } }
   // out and back in one line: s 0..1, depth sin(pi s), to the right on the way out, to the left on the way home
   const path = (s, out) => { const d = Math.sin(Math.PI * s) * f.far, l = Math.sin(2 * Math.PI * s) * f.side, u = s < .5 ? 0 : (s - .5) * 2, e = u * u * (3 - 2 * u); a.set(0, .16, 0).add(b.setFromMatrixPosition(head.matrixWorld)); out.copy(f.from).lerp(a, e); const base = out.y; out.x += Math.sin(f.yaw) * d - Math.cos(f.yaw) * l; out.z += Math.cos(f.yaw) * d + Math.sin(f.yaw) * l; const low = Math.max(S.ground(out.x, out.z) + .55, f.low); out.y = base + (low - base) * Math.sin(Math.PI * s) ** .7; return out; };
   // the way it has to leave so that the curve comes by there
@@ -26,7 +26,7 @@ export async function hatThrow(S, H, o) {
   // whom it goes for: the nearest to the line, as far as it will fly
   function seek(yaw, power) { const far = HAT.far[0] + (HAT.far[1] - HAT.far[0]) * power; let r = null, best = 1e9; for (const x of S.foes || []) { if (x.alive === false || x.thing) continue; const dx = x.pos.x - P.pos.x, dz = x.pos.z - P.pos.z, l = Math.hypot(dx, dz), w = Math.abs(turn(Math.atan2(dx, dz) - yaw)); if (l > far + .5 || l < .4 || w > HAT.aim || Math.abs(x.pos.y - P.pos.y) > 5) continue; const g = l * .5 + w * 9; if (g < best) { best = g; r = x; } } return r; }
   const solid = p => (S.solids || []).some(s => { if (s.foe || s.n === 'edge' || s.y1 < p.y || s.y0 > p.y) return false; const n = Math.cos(s.yaw || 0), e = Math.sin(s.yaw || 0), x = p.x - s.x, z = p.z - s.z; return s.r != null ? Math.hypot(x, z) < s.r + .12 : Math.abs(n * x - e * z) < s.hx + .12 && Math.abs(e * x + n * z) < s.hz + .12; });
-  function step(dt) { if (warm > 0) { warm--; O.hat.visible = true; O.hat.matrix.makeScale(1e-4, 1e-4, 1e-4).setPosition(P.pos); O.hat.matrixWorldNeedsUpdate = true; if (!warm) O.hat.visible = state !== 'head'; if (state === 'head') return; }
+  function step(dt) { life.step(dt); if (warm > 0) { warm--; O.hat.visible = true; O.hat.matrix.makeScale(1e-4, 1e-4, 1e-4).setPosition(P.pos); O.hat.matrixWorldNeedsUpdate = true; if (!warm) O.hat.visible = state !== 'head'; if (state === 'head') return; }
     if (state === 'head') return; if (!B.root.visible || S.calm) return back(); if (state !== 'fly') { if (--live < 0) back(); return; }
     f.s += dt / f.T; if (f.s >= 1) return back(true); f.last.copy(f.pos); if (f.foe && f.foe.alive !== false && !f.wall && f.s < .5 && !f.out.has(f.foe)) f.yaw += turn(lead(f.foe) - f.yaw) * (1 - Math.exp(-9 * dt)); path(f.s, f.pos); d1.subVectors(f.pos, f.last).setY(0); if (d1.lengthSq() > 1e-8) d1.normalize(); turned += dt * HAT.spin; q.setFromAxisAngle(Y, -turned); q2.setFromAxisAngle(b.set(d1.z, 0, -d1.x), .22); q.premultiply(q2).multiply(O.up); put(c.copy(O.mid).applyQuaternion(q).negate().add(f.pos), q);
     // the first wall on the way out sends it home at once; on the way home nothing holds it up
@@ -45,5 +45,5 @@ export async function hatThrow(S, H, o) {
   { let theirs = H.hand; Object.defineProperty(H, 'hand', { configurable: true, get: () => { const t0 = theirs; return () => state === 'take' || state === 'whirl' || !!o.taken?.() || !!S.sack?.up || !!t0?.(); }, set: x => { theirs = x; } }); }
   // H.bare() = he has none on at all (it still hangs in the garage): then it counts as away, and held up is the haymaker
   const none = () => state === 'head' && !!H.bare?.();
-  return { get ready() { return state === 'head' && B.root.visible && !none(); }, get state() { return none() ? 'fly' : state; }, get flight() { return f; }, wind, keep() { live = 2; }, go, seek, back, step, O };
+  return { get ready() { return state === 'head' && B.root.visible && !none() && life.ready; }, get state() { return none() ? 'fly' : state; }, get flight() { return f; }, life, wind, keep() { live = 2; }, go, seek, back, step, O };
 }
