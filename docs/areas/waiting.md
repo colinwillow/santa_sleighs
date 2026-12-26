@@ -1,8 +1,19 @@
 # While something loads
 
-Every start of `street.html` but the title shows one of three stills out of the game, never the same twice in a row: `pieces/corner/title/wait.js`, called by `load.js`. No bar, no words but the sign. `?title=1` and `?opening=1` keep the flat neon sign that turns into the real one.
+## The rule: the loading picture of a place IS its first shot
 
-- **diner**: from the road, shut, she inside, the E dying. Colin's measure for the others (Dec 26): one strong building or subject, neon as the light, lots of calm sky.
+Colin's wish (Dec 26). Same camera, same framing (upright and landscape), same light, same pose. When the place has loaded, the picture melts into the living scene from exactly the same eye: nothing shifts, nothing pops, the small things go on moving. He rests there until the tap. Tap = the camera glides down behind Santa in 2 s; a pushed stick counts at once, a second tap is there already. No words. Nobody attacks before he has control. Once you are in the game there are no loading screens: the next place loads while you walk.
+
+- **How:** `pieces/corner/title/first.js`. `SHOTS` has the eye and where Santa stands, `which(q)` says which address begins with which shot. `ready()` waits for everybody who is in the picture with time standing still, then gives them one fixed second; the picture is taken in the very same moment by `tools/load_pics.mjs` (`first: 1` in `load_scenes.mjs`), so both are the same by construction. `frame()` in `wait.js` is the window for both.
+- **When Santa, the diner or its lot changes visibly:** `node tools/load_pics.mjs diner diner_town`.
+- **So far:** the diner, `?layout=diner_lot&fight=1` and in the town `?town=1&at=diner` (own picture: another road, the cane in his hand). Next: street (dragging the sack), garage (asleep in the chair). Everything else shows the bus stop.
+- **The diner round begins outside now:** he walks in by himself, the door falls shut behind him, Mabel pours when he sits down; if he does not sit, it goes on after 20 s (`assets/diner/round.js`).
+- `?tap=0`: no waiting (the diner then begins on the stool, as before); `?shot=1` never waits.
+- **Measured** (share of the picture that differs visibly, quarter size): diner upright 0.09 %, landscape 0.05 %; in the town 0.15 % and 0.11 %; no shift.
+
+Every other start of `street.html` but the title shows a still out of the game, the bus stop: `pieces/corner/title/wait.js`, called by `load.js`. No bar, no words but the sign. `?title=1` and `?opening=1` keep the flat neon sign that turns into the real one.
+
+- **diner**: from the road, Santa before the door, she inside, the E dying. Colin's measure for the others (Dec 26): one strong building or subject, neon as the light, lots of calm sky.
 - **stop**: Santa on the bench of the bus stop, the bottle in a paper bag, the sack beside him. **drag**: he drags the sack home under the sign. After drawings 1 and 4 in `images/feedback/push/loading/`.
 
 ## One picture, every screen
@@ -11,7 +22,7 @@ Every start of `street.html` but the title shows one of three stills out of the 
 
 ## Only what he has met
 
-A loading picture shows nothing the player has not met yet. `stage()` in `wait.js` is the only place that says how far the story is: 1 Santa alone, 2 the toys are loose (something pushes in the sack, eyes far back), 3 Roger is with him and toys come closer. Nothing is saved yet, so it is 3 unless the address says `?stage=1`. The diner comes from stage 2 on (when does he first get there? change `from`).
+A loading picture shows nothing the player has not met yet. `stage()` in `wait.js` is the only place that says how far the story is: 1 Santa alone, 2 the toys are loose (something pushes in the sack, eyes far back), 3 Roger is with him and toys come closer. Nothing is saved yet, so it is 3 unless the address says `?stage=1`.
 
 - `?wait=stop` (or `drag`, `diner`) shows that one, with `&stage=1` to `3`.
 - What moves is CSS only, so it goes on while the phone is busy: the dead tube with its spark, cigar smoke, the sack, snow.
