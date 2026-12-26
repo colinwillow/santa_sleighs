@@ -13,16 +13,21 @@ export const STAIRS = [[0, 6.0, 0, 1, 2.2, 0, 2.42, 3.2], [3.0, 12.15, 1, 0, 1.4
 export const BRIDGE = { x: -.2, w: 1.2, z0: -11.6, z1: -4.0, y: 8.6 };
 export const BAY = { x: 8.1, z: -1.4, r: 3.1, gate: [-4.6, 1.8], h: 4.0 };
 // the hand things (hands/): [x, z, turned]; the corner is a wall of its own, 10.4 m of it
-export const CORNER = [-HX, 0, Math.PI / 2], HANDS = { crane: [-7.6, -9.25, 0], post: [6.6, -HZ + .56, 0], keys: [HX - 1.08, 8.3, -Math.PI / 2], drawers: [-HX + .56, 8.7, Math.PI / 2] };
-// windows with somebody's light behind them: wall (w, e, n), place along it, foot, width, height
-export const WINDOWS = [['w', -8.2, 5.5, 1.5, 3.1], ['w', -2.6, 5.5, 1.5, 3.1], ['w', 2.6, 5.5, 1.5, 3.1], ['w', 8.2, 5.5, 1.5, 3.1], ['e', -8.2, 5.5, 1.5, 3.1], ['e', -2.6, 5.5, 1.5, 3.1], ['e', 2.6, 5.5, 1.5, 3.1], ['e', 8.2, 5.5, 1.5, 3.1], ['n', -8.6, 5.4, 1.3, 2.4], ['n', -3.4, 5.4, 1.3, 2.4], ['n', 3.6, 9.2, 1.9, 2.9], ['n', 8.6, 5.4, 1.3, 2.4]];
-// the light, painted into everything once (houses/roomlight.js). A big dark hall: cold from the skylight, amber islands where somebody works
-export const AMB = [.30, .40, .39], LIGHTS = [
-  [[0, 13.0, -2], 5.5, [1.0, 1.45, 1.40]], [[0, 9.6, 1.6], 5.2, [.62, .92, .90]], [[-1.5, 4.2, 4.6], 4.4, [.55, .80, .78]], [[2.6, 5, -8.4], 4.0, [.40, .60, .60]],
+export const CORNER = [-HX, 0, Math.PI / 2], HANDS = { crane: [-7.6, -9.25, 0], post: [6.6, -HZ + .56, 0], keys: [HX - 1.08, 8.3, -Math.PI / 2], drawers: [-HX + .56, 8.7, Math.PI / 2], machine: [TOWER.x, TOWER.z, 0] };
+// openings high in the brick with fire behind them (furnaces of the old works, nobody has seen who feeds them): wall (w, e, n), place along it, foot, width, height, does somebody walk past
+export const WINDOWS = [['w', -8.2, 5.5, 1.5, 3.1, 0], ['w', 2.6, 5.5, 1.5, 3.1, 1], ['e', -8.2, 5.5, 1.5, 3.1, 1], ['e', 8.2, 5.5, 1.5, 3.1, 0], ['n', -3.4, 5.4, 1.3, 2.4, 0], ['n', 8.6, 5.4, 1.3, 2.4, 1]];
+// THE FLOOR: rails from the car's plate to the lift's side, a drain across the hall, cable trunks from the machine to whatever it feeds, and the horse nobody finished
+export const RAILS = [[8.1, 1.8], [8.1, 4.6], [7.7, 6.6], [6.4, 8.2], [4.6, 8.95], [2.45, 9.1]], DRAIN = { x: -4.9, z0: -10.8, z1: 4.6, w: .62 }, HORSE = { x: -7.4, z: 8.0, yaw: .55, s: 3.6 };
+export const TRUNKS = [[[-2.6, .3], [-4.6, 1.6], [-7.4, 1.0], [-9.6, -.2], [-12.9, -.4]], [[-1.6, -5.0], [-2.6, -7.4], [-4.6, -9.6], [-5.4, -12.9]], [[2.6, .4], [3.6, 3.4], [4.2, 5.8], [8.4, 7.4], [12.9, 7.0]], [[1.8, -4.8], [3.0, -8.0], [5.0, -10.6], [5.6, -12.9]]];
+// the light, painted into everything once (houses/roomlight.js). NEARLY BLACK, with pools: the shaft on the tower, one pool to every station, his corner the warmest of all
+export const AMB = [.085, .135, .14], LIGHTS = [
+  [[0, 12.9, -2], 4.4, [1.25, 1.75, 1.66]], [[0, 10.6, 1.4], 3.6, [.80, 1.16, 1.10]], [[-1.4, 6.6, 2.6], 3.0, [.42, .64, .62]], [[1.6, 3.4, 2.8], 2.9, [.44, .66, .64]], [[-1.2, .9, 3.2], 2.4, [.52, .78, .74]],
   // his corner
-  [[-11.6, 1.9, 2.9], 3.4, [2.6, 1.55, .62]], [[-11.7, .6, -.3], 1.9, [2.0, .80, .24]], [[-10.6, 2.6, 1.6], 4.0, [1.2, .74, .34]],
-  // the lift, the levers, the drawers, the crane, the letters, the car bay
-  [[-1.9, 4.2, 9.6], 3.0, [1.7, 1.15, .55]], [[1.9, 4.2, 9.6], 3.0, [1.7, 1.15, .55]], [[10.9, 2.9, 8.3], 3.0, [2.1, 1.35, .60]], [[-11.4, 2.7, 8.7], 2.7, [2.0, 1.28, .55]], [[-7.4, 3.6, -9.6], 3.6, [1.35, 1.45, 1.10]], [[6.6, 2.7, -11.4], 2.8, [2.0, 1.32, .60]], [[8.6, 3.8, -1.4], 3.8, [1.6, 1.08, .52]],
-  // what comes through the windows
-  ...WINDOWS.map(([w, a, y]) => [w === 'w' ? [-HX + 1.1, y + 1.4, a] : w === 'e' ? [HX - 1.1, y + 1.4, a] : [a, y + 1.4, -HZ + 1.1], 2.7, [1.55, .92, .32]])];
+  [[-11.6, 1.9, 2.9], 3.5, [3.1, 1.8, .70]], [[-11.7, .6, -.3], 2.1, [2.6, 1.0, .28]], [[-10.4, 2.4, 1.6], 3.6, [1.5, .90, .38]],
+  // the lift, the levers, the drawers, the crane, the letters, the car's place, the horse
+  [[-1.7, 4.4, 9.4], 2.0, [1.7, 1.15, .55]], [[1.7, 4.4, 9.4], 2.0, [1.7, 1.15, .55]], [[10.7, 2.7, 8.3], 2.9, [3.6, 2.35, 1.05]], [[-11.1, 2.6, 8.7], 2.6, [3.1, 2.0, .88]], [[-7.4, 3.1, -9.2], 3.4, [2.7, 2.65, 1.85]], [[6.6, 2.5, -11.2], 2.8, [3.5, 2.3, 1.05]], [[8.4, 3.0, -1.4], 3.2, [2.1, 1.75, 1.05]], [[-6.8, 2.9, 6.4], 2.6, [1.1, 1.3, 1.15]],
+  // THE MACHINE: a row of lamps over its bow
+  [[-6.3, 3.0, -3.0], 2.8, [2.5, 1.9, 1.0]], [[-5.0, 3.1, 1.4], 2.8, [2.3, 1.75, .95]], [[-1.4, 3.1, 4.4], 2.5, [2.1, 1.6, .9]],
+  // the fires behind the wall
+  ...WINDOWS.map(([w, a, y]) => [w === 'w' ? [-HX + .8, y + .9, a] : w === 'e' ? [HX - .8, y + .9, a] : [a, y + .9, -HZ + .8], 1.5, [1.7, .66, .18]])];
 export const ROOM = { cells: [{ x0: -HX, x1: HX, y1: TOP, z0: -HZ, z1: HZ }], ambient: AMB, lights: LIGHTS.map(([at, reach, color]) => ({ at, reach, color })) };

@@ -52,3 +52,13 @@
 One camera for every vehicle on wheels, its distance from the vehicle's length and its height from how tall it is. Behind the car and a bit above; does not move at all on a straight; turns with the car at once and looks up to 1 m into the bend.
 Backwards for longer than .7 s it swings round and looks where he goes, forwards again it swings back. The right thumb turns it; after 1 s of driving it comes back. The left thumb steers the car, not the picture: straight up is straight on. While it looks backwards, left and right are swapped only after the thumb has come back to the middle once.
 Getting in and out: it takes the angle of the walking camera over and gives its own back (`C.face`); the change of place is one ease (`J.k`). The sleighs keep their own camera (`assets/cars/fly`). Numbers: `EYE`.
+
+## Four spots from the inspector's list (Dec 26)
+Sheet: `images/feedback/push/assets/built/camera_spots.jpg` (above before, below after).
+- **Garage, close to the side wall:** the lens was in the room, but the wall beside it dissolved in dots (too near) and one saw snow and the neighbour's house. `F.along()` finds a wall close beside the lens along which it looks; `clear.js` leaves that one whole. In a corner the lens also takes a step away from it and a step in (`CORNER5`).
+- **Garage, his back to the front wall:** the garage switches the slanted beginning of the picture off, so pieces of the red front stood before the lens. Now `clear.js` itself leaves out what lies behind the wall's face (`F.face4()`).
+- **Cinema:** the door frame stands out of the wall by a few cm more than the cut reached; pieces of it hung in the air. What stands out by less than `NEAR.face` goes with the wall.
+- **Diner lot, firs:** gone already with the way round things; looked at upright and sideways in the running game, he is free. The lens under the snow came from how the tool had placed him.
+- A wall it runs along pushes the lens out first, then the wall behind it is looked for from there (before, only the first one counted).
+`tools/inspect.mjs garage` now opens with `tap=0`: with the first picture on, the camera stood still and the tool saw nothing else.
+- He himself (the `him` root given to `clear()`) is never cut by these rules: his body is its own model beside `S.man`, and the first try opened his head.

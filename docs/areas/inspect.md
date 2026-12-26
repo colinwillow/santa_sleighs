@@ -23,3 +23,11 @@ Read with care: the tool PUTS him at a spot, so a camera fault there needs a sec
 - No ground at all round a building on its own page (diner), at the end of the delivery street, and slits at road ends: `pieces/corner/under.js`, snow 14 cm below everything.
 
 **Dec 26, later:** Santa went black on `?gingerbread=1` a few seconds after the start: `street.html` had given him his weapons and `santa/free.js` gave him a second set, so his shader was patched twice and no longer compiled. Now a second set is only fetched when he has none. Look for `redefinition` in the console when a figure is all black. Roads that lead nowhere end under drifts (`place/empty.js`). Sheets: `images/feedback/push/inspect/`.
+
+## Things in each other, and Santa in things (Dec 26)
+- `INSPECT.inside()` in `tools/inspect_page.js`: every corner and edge of one thing that lies more than 3 cm inside another. In rooms use `{ raw: 1 }`: their furniture is drawn as one piece, the single pieces are on a switched-off layer. The street's own merged pieces (no names) are left out.
+- `node tools/stuck.mjs icecream --only enter` stands him at the uses of a page (list: top of `tools/hands.mjs`), does what the button does and measures ten times a second. Not a fault by itself: legs in a car's body while he sits, a seat a few centimetres under him, a chimney he slides through. It sometimes stands him behind a wall (dark boards in the picture): ignore those. Uses that wait for something else first are not reached.
+- `node tools/inspect_ride.mjs slope|road` rides and looks with the ride's own camera.
+- `node tools/inspect.mjs home_living` (`home_kitchen`, `home_bed`, `trailer_in`) = inside the two homes.
+
+**Found:** presents 7 and 8 under the tree cut 11 cm into 2 and 3: moved. Garage, stairs and the rest of both homes: only shelf ends in posts and the like. Slope (14 stops) and test road (14 stops): no hole, no flicker. **Open, with pictures in `images/feedback/push/inspect/stuck_list.jpg`:** ice cream van getting out, diner stool and milk, trailer door on the way out; the camera in the child's room (in the sloping roof, or above the ceiling).
