@@ -4,6 +4,7 @@ import { make, place } from '../kit.js';
 import { use } from '../use.js';
 import { FRIDGES, TV, VILLAGE, SWEEP, CRUMB, PHONO } from './props.js';
 import { kick } from './mess.js';
+import { lever } from '../touch/lever.js';
 import { ROOM as R, DESK, AT, sm, wob, back } from './plan.js';
 export async function poke(S, H, G) {
   const { K, D, out, free, Q } = G, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), p = K.parts, P = H.P, can = () => free() && !D.busy, [ox, oz] = AT, papers = {}, touch = n => D.clips[n].go(), list = [];
@@ -25,9 +26,8 @@ export async function poke(S, H, G) {
   // ---- what he sounds like
   let play = -1; { const at = V(PHONO[0] + .15, .8, PHONO[2] - .1); use({ at: () => out(at, V()), r: 1.3, icon: 'hand', edge: () => p.phono, when: () => can() && play < 0, go: () => { touch('slap'); play = 0; K.say('ga_click', .8); } }); list.push({ step(dt) { if (play < 0) return; const w = play; play += dt; for (const s of [.5, 3.6]) if (w < s && play >= s) K.say('ga_snore', 1, .94); if (w < 6.8 && play >= 6.8) K.say('ga_click', .7); p.wax.rotation.x += dt * 5; const b = (play % 3.1) / 3.1; p.horn.scale.setScalar(1 + .06 * Math.sin(b * Math.PI) + .012 * Math.sin(play * 60)); if (play > 7) { play = -1; p.horn.scale.setScalar(1); G.grunt(); } } }); }
   const jobs = []; const later = (s, f) => jobs.push([s, f]);
-  // the desk of the works: he pulls the big lever, it goes click, the needles jump, nothing else
-  { const at = V(R.x0 + .62, 1.1, DESK[1] - .24); let t = 9; use({ at: () => out(at, V()), r: 1.25, icon: 'hand', edge: () => p.works_lever, when: () => can() && t > 1.6, go: () => { t = 0; touch('slap'); later(.25, () => K.say('ga_lever', 1)); later(1.0, () => { K.say('ga_click', 1, .8); G.grunt(.5); }); } });
-    list.push({ step(dt, T) { t += dt; p.works_lever.rotation.x = 1.0 * sm(t, .2, .42) * (1 - sm(t, .95, 1.1)) + .10 * wob(t, 1.1, 40, 7); const j = t > .4 && t < 1.6 ? 1 : 0; for (let i = 0; i < 3; i++) p['needle' + i].rotation.z = .7 - i * .5 + .05 * Math.sin(T * (5 + i * 2)) - j * (1.1 + .3 * i) * Math.exp(-3 * (t - .4)) + (j ? .25 * Math.sin(T * 37 + i) : 0); p.works_arm.rotation.y = .10 * Math.sin(T * .7) + (j ? .03 * Math.sin(T * 50) : 0); } }); }
+  // the desk of the works: assets/touch/lever.js. His hand is on the knob the whole way; click, the needles jump, nothing else
+  { const L = await lever(H, { g: p.works_lever, needles: [0, 1, 2].map(i => p['needle' + i]), arm: p.works_arm, face: V(1, 0, 0), say: K.say, grunt: G.grunt, when: can }); list.push(L); }
   { let was = false; list.push({ step() { const on = papers.ga_award.paper.at === 'held'; if (on && !was) later(1.6, () => G.line('award')); was = on; } }); }
   { const roll = kick(p, (k, v) => K.say(k === 0 ? 'ga_clink' : k === 1 ? 'ga_rattle' : 'ga_thud', .25 + .5 * v, k === 1 ? 1.5 : 1.1 + Math.random() * .3)), me = { x: 0, z: 0, vx: 0, vz: 0 }; list.push({ step(dt) { me.x = P.pos.x - AT[0]; me.z = P.pos.z - AT[1]; me.vx = P.vel.x; me.vz = P.vel.z; roll(dt, me, free()); } }); }
   return { papers, get reading() { return ['ga_list', 'ga_list_2', 'ga_award', 'ga_bill'].some(k => papers[k].paper.at === 'held'); }, snore() { if (play < 0) { play = 0; K.say('ga_click', .8); } }, step(dt) { for (const j of jobs.slice()) if ((j[0] -= dt) <= 0) { jobs.splice(jobs.indexOf(j), 1); j[1](); } for (const a of list) a.step(dt, Q.t); K.step(dt, Q.t); const a = papers.ga_list, b = papers.ga_list_2; if (a.paper.at !== 'rest' && !b.root.visible) b.root.visible = true; } };

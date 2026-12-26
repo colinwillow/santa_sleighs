@@ -32,6 +32,14 @@ export const THREE = [
   ['bottle_1', 'bottle_1', [0.0359, 0.2433, 0.002881], [-0.003518, -0.2418, -0.001911], 0.044, 0.045],
   ['bottle_2', 'bottle_2', [0.1869, 0.5233, 0.1557], [-0.009902, -0.2168, -0.0139], 0.078, 0.048],
 ];
+// what stands out from his head, for things that hang beside it (the sack): the round top of the shoulder it lies on, the wild white hair he has under his hat, his beard, and the bobble of the hat
+export const HAIR = [
+  ['Right shoulder top', 'RightArm', [0.005, -0.130, 0.005], [0.015, 0.140, 0.000], 0.127, 0.137],
+  ['hair', 'Head', [-0.090, 0.085, -0.115], [0.030, 0.070, -0.075], 0.200, 0.195],
+  ['nape', 'Head', [-0.070, 0.005, -0.150], [0.050, 0.000, -0.130], 0.180, 0.170],
+  ['face', 'Head', [-0.050, -0.070, 0.110], [0.055, -0.070, 0.110], 0.160, 0.160],
+  ['bobble', 'hat_tip', [0, 0, 0], [0, 0.02, 0], 0.070, 0.070],
+];
 export function bulk(B, table = THREE) {
   const caps = table.map(([name, bone, a, b, ra, rb]) => ({ name, bone: B.bones['mixamorig_' + bone] || B.bones[bone], la: new T.Vector3(...a), lb: new T.Vector3(...b), a: new T.Vector3(), b: new T.Vector3(), a1: new T.Vector3(), b1: new T.Vector3(), a0: new T.Vector3(), b0: new T.Vector3(), va: new T.Vector3(), vb: new T.Vector3(), ra, rb })).filter(c => c.bone); let first = true;
   const read = () => { for (const c of caps) { c.a0.copy(c.a1); c.b0.copy(c.b1); c.a1.copy(c.la).applyMatrix4(c.bone.matrixWorld); c.b1.copy(c.lb).applyMatrix4(c.bone.matrixWorld); if (first) { c.a0.copy(c.a1); c.b0.copy(c.b1); c.a.copy(c.a1); c.b.copy(c.b1); } } first = false; };
