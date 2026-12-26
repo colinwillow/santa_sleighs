@@ -80,6 +80,8 @@ export async function crew(S, H, A, J, snow, snd, { fling, D, place }) {
       put(u, vx, y, vz, .07 + rnd() * .12, 1); } }
     soil += dt * E.took * .12; if (soil > 1.6 && dirt <= 0 && down) { soil = 0; dirt = 1; } };
 
+  // a monster beside the car: it all folds up at a run
+  const foe = () => (S.foes || []).some(f => f.alive && !f.thing && Math.hypot(f.pos.x - J.pos.x, f.pos.z - J.pos.z) < 7);
   // ---- his hands and his head. He drives with both hands on the wheel (cabrun.js); these take one off it and put it back
   const reach = (s, x, y, z, al, k) => { at(v, x, y, z); hold.reach(s, v, way(w, ...al).clone(), way(u, 0, -.15, 1).clone(), way(V(0, 0, 0), s === 'Left' ? .8 : -.8, -.75, -.15), k); hold.grab(s, k); }; let kr = 0, kl = 0, sh = 0;
   const lever = (n, o) => { const L = p[n]; o.set(0, .235 * K, 0).applyQuaternion(L.quaternion).add(L.position).multiplyScalar(1 / K); return o; }, lv = V(0, 0, 0);
@@ -114,7 +116,7 @@ export async function crew(S, H, A, J, snow, snd, { fling, D, place }) {
   E.before = dt => { cars(); if (J.state === 'drive') { scoop(); clear(dt); } };
   E.step = dt => { T0 += dt; cars();
     if (J.state === 'drive' && E.mode === 'off' && !J.out) { E.times++; E.left && E.left !== 'tapOut' && E.left !== 'wipe' && E.left !== 'skiL' && (st[E.left].to = st[E.left].k); begin('show', SHOW); } if (J.state === 'park') { E.mode = 'off'; E.round = damp(E.round, 0, 3, dt); }
-    if (list && (E.mode === 'show' || E.mode === 'pack')) { if (!(E.stuck && next >= 7 && E.t > 7.2)) E.t += dt; else if ((E.wait = (E.wait || 0) + dt) > 6) { E.wait = 0; free(); } while (next < list.length && E.t >= list[next][0]) DO[list[next++][1]](); if (next >= list.length && E.mode === 'show' && E.t > 15.2) { E.mode = 'drive'; list = null; } if (E.mode === 'drive' && E.want) { E.want = false; begin('pack', PACK); } }
+    if (list && (E.mode === 'show' || E.mode === 'pack')) { if (!(E.stuck && next >= 7 && E.t > 7.2)) E.t += dt * (E.mode === 'pack' && foe() ? 3 : 1); else if ((E.wait = (E.wait || 0) + dt) > 6) { E.wait = 0; free(); } while (next < list.length && E.t >= list[next][0]) DO[list[next++][1]](); if (next >= list.length && E.mode === 'show' && E.t > 15.2) { E.mode = 'drive'; list = null; } if (E.mode === 'drive' && E.want) { E.want = false; begin('pack', PACK); } }
     for (let i = later.length; i--;) if ((later[i][0] -= dt) <= 0) later.splice(i, 1)[0][1]();
     // the look round it, once, while it unfolds; whoever drives off gets his view back at once
     { const t = E.t, on = E.mode === 'show' && Math.abs(J.v) < .5 && !J.gas, k = on ? sm(t, SWING[0], SWING[1]) * (1 - sm(t, SWING[2], SWING[3])) : 0; E.round = on ? damp(E.round, k * 2.72, 6, dt) : damp(E.round, 0, 2.6, dt); }
