@@ -51,6 +51,8 @@ Returns → "product recall" → "scheduled maintenance" → a magnetic sign on 
 | 9 | Walter's yard. Cat. Branch. A present that only moves when you look away. It bites. First weapon: a candy cane from Walter's decorations | front yard | first fight |
 | 10 | It puts itself together. Into the bag. Walter: "What are you doing?" "Returns." The bag kicks him in the head | front yard | stuff, hold still |
 | 11 | The snowman at Rosie's house. She saw everything. The tag: today's date. He looks up at the chimneys | street | big fight |
+| 12 | First fight against many toys. Then silence, and parts everywhere. "I gotta pick all this up." His sack buckled to an old vacuum, by hand, once. "Never again." (Colin, docs/ELF.md) | parking lot | fight, then vacuum |
+| 13 | So he hires the elf, who does it from now on | open: factory or diner | talk |
 
 ## Decisions by the producer, open to Colin
 - **No objective texts on the screen** (Colin, Dec 24: no helper messages). Instead a greasy to-do list in Santa's own handwriting that he pulls out and reads: "1. Pants." The last line in the game: "Dinner."

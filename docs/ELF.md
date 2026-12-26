@@ -16,6 +16,17 @@ Santa never has to go back for anything. What lies near him flies into his sack 
 - **By hand** (in work): snowballs left, right, left, right like a madman; held up, one grows until it is as big as he is.
 - **The snow gun** (later): milk churn on the back, hose with funnel sucks up snow from the ground, crank launcher fires it. Leaves a bare track. Built on the old snow blower (assets/weapons/snowblower.js).
 
+## How he gets the job (Colin's idea, Dec 26; not started)
+**Colin:** "Your first battle where there's a lot of enemies, a parking lot, and you kill a lot of toys, and afterwards he grumbles to himself, I gotta collect all the pieces, and then you have to go around with a vacuum, connect your bag to it, and vacuum up all the toy pieces. After that he says that was annoying, that was a lot of work. So your next thing is recruiting the elf to work with you and follow you around, so that now you don't have to manually collect all the pieces."
+
+The chore comes ONCE, so that everybody is glad when the elf takes it over. It is the exception to "collecting is never work"; small parts flying into the sack by themselves also starts only with the elf.
+1. **The lot.** First fight against many. Quiet afterwards, parts everywhere.
+2. **The chore.** He looks at it all, grumbles. An old vacuum (from the trunk of a car or the garage), his sack buckled on as its dust bag: motor on, the SACK blows up like a balloon. You vacuum by hand, hold and sweep. Short: two to three minutes, and funny all the way: the hose clogs, the sack pulls him off his feet, a hand grabs back. Proposal: the parts twitch and creep together, whatever lies too long gets up again as a small patchwork toy. So there is a reason for it, and some pressure.
+3. **"Never again."** Out of breath, hand on his back, milk.
+4. **Hiring.** The elf is found in the factory (part 4 of the story), or sits in the diner, out of work. A short, bad job interview. Santa hangs the vacuum on him; it is bigger than he is. From now on he does it.
+
+Place in the story: after the snowman (beat 11), before The Works. Open: which place he is hired in.
+
 ## What exists
 pieces/corner/people/helper.js: an elf who trots behind Santa on the delivery round (?deliver=1&elf=1), carries a present, hides from monsters. The elf as the playable figure: ?santa=elf.
 
