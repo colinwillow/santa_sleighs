@@ -49,3 +49,5 @@ Pictures: images/feedback/push/club/10_floor, 11_lap_room, 12_dancers.
 - **DALE** (the announcer: "Gentlemen. And Dale.") sits behind a menu. Payoff: his wife storms in. Everybody in the room, dancers too, points at him without looking up. He hides behind Santa. She takes them both by the ear.
 - **Sound:** music that skips and slows down when the light flickers.
 Picture: images/feedback/push/club/13_sad.
+
+**Three different bodies (Colin, Dec 26, night):** "I kinda like the fat bodies ... but I do think we should have some tall lanky skinny ones too ... maybe a big thicky one, a very skinny taller one and something else, so we have variety." GLORIA = the big one, her whole weight shows and wobbles. IVY = very tall and thin (14_ivy). JOY = tiny, about 85, barely reaches the bar (15_joy). The two new ones are waiting for models from Colin; until then they are copies of Gloria.
