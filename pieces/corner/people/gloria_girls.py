@@ -114,18 +114,28 @@ def lift(lw, Y5, most):
             q = np.sin(a[j]); k = most * np.clip((y - .98) / .12, 0, 1) * np.clip((abs(q) - .25) / .5, 0, 1) * np.clip((1.30 - y) / .08, 0, 1); lw[i][j] *= 1 - k; lw[i][j, S('LeftShoulder' if q > 0 else 'RightShoulder')] += k
 mid5 = lambda y: z0 * (1 - np.clip((y - 1.15) / .08, 0, 1))
 # ---- the costume: closed high at the neck with a roll of fur, belt, a short skirt with fur; closed below as well, a little way up inside
-D0 = R + .011; D0 = shoulders(D0, .010); i0 = int(np.argmin(np.abs(ys - .47))); ds = ys[i0:]; Dr = D0[i0:].copy()
+D0 = R + .011; D0 = shoulders(D0, .010)
+# her real weight: a big round belly that hangs over the belt, a crease above it, a roll round her sides and back
+ds = np.array([.47, .52, .56, .60, .64, .68, .72, .76, .80, .85, .90, .96, 1.02, 1.08, 1.12, 1.16, 1.19, 1.212, 1.226]); bell = lambda y, m, s: np.exp(-((y - m) / s) ** 2); fro = np.exp(-((a - np.pi) / .95) ** 2)
+def fat(y): return .135 * bell(y, .775, .15 if y > .775 else .075) * np.exp(-((a - np.pi) / 1.15) ** 2) - .045 * np.clip((y - .96) / .08, 0, 1) * np.clip((1.21 - y) / .06, 0, 1) * fro - .012 * bell(y, .635, .025) * (1 - fro) + .024 * bell(y, .92, .035) * (1 - fro) - .010 * bell(y, .985, .02) * (1 - fro)
+rows5 = lambda M5, y: np.array([[np.interp(q, ys, M5[:, j]) for j in range(NA)] for q in y]); Dr = rows5(D0, ds)
 for i in range(len(ds) - 1, 0, -1):
-    if ds[i] < .85: Dr[i - 1] = np.maximum(Dr[i - 1], Dr[i] + .006)
-Dr += np.clip((.74 - ds) / .2, 0, 1)[:, None] * .010 * np.sin(a * 7)[None]; Dr[0] += .012; Dr[1] += .010; Dr -= .030 * np.clip((np.abs(a - np.pi) - .95) / .5, 0, 1)[None] * np.clip((ds - .60) / .15, 0, 1)[:, None] * np.clip((1.21 - ds) / .05, 0, 1)[:, None]  # flatter where the coat always covers it
-yy = np.r_[.60, .545, .465, ds[0] + .004, ds[1:], 1.236, 1.240, 1.225]; rr = np.vstack([Dr[:1] * .10, Dr[:1] * .85, Dr[:1] - .012, Dr, neck + .022, neck + .012, neck - .004]); ww = lap(np.concatenate([w[i0:i0 + 1]] * 3 + [w[i0:]] + [w[-1:]] * 3), yy); lift(ww, yy, .85)
-c5 = np.r_[np.arange(NA), 0]; Q = np.stack([np.sin(a)[c5] * rr[:, c5], np.repeat(yy[:, None], NA + 1, 1), mid5(yy)[:, None] - np.cos(a)[c5] * rr[:, c5]], -1); vv = np.r_[.004, .004, .004, .03, np.interp(ds[1:], [ds[0], TOPY], [.02, .94]), .965, .985, .999]; net('dress', Q, np.stack([np.repeat((np.arange(NA + 1) / NA)[None], len(yy), 0), np.repeat(vv[:, None], NA + 1, 1)], -1), ww[:, c5])
+    if ds[i] < .80: Dr[i - 1] = np.maximum(Dr[i - 1], Dr[i] + .006)
+Dr += np.array([fat(y) for y in ds]); Dr += np.clip((.74 - ds) / .2, 0, 1)[:, None] * .010 * np.sin(a * 7)[None]; Dr[0] += .012; Dr[1] += .010; D0 = np.maximum(D0, np.array([[np.interp(y, ds, Dr[:, j], left=0) for j in range(NA)] for y in ys])); wd5 = np.stack([rows5(w[:, :, c], ds) for c in range(len(N))], -1)
+def bellied(lw, Y5, most):
+    # the belly hangs on its own bone, which is a spring (gloria.js HANG)
+    for i, y in enumerate(Y5):
+        k = most * bell(y, .775, .13 if y > .775 else .08) * fro; lw[i] *= 1 - k[:, None]; lw[i][:, N.index('belly')] += k
+Dr -= .030 * np.clip((np.abs(a - np.pi) - .95) / .5, 0, 1)[None] * np.clip((ds - .60) / .15, 0, 1)[:, None] * np.clip((1.21 - ds) / .05, 0, 1)[:, None]  # flatter where the coat always covers it
+yy = np.r_[.492, .480, .466, ds[0] + .004, ds[1:], 1.236, 1.240, 1.225]; rr = np.vstack([Dr[:1] * .10, Dr[:1] * .85, Dr[:1] - .012, Dr, neck + .022, neck + .012, neck - .004]); ww = lap(np.concatenate([wd5[:1]] * 3 + [wd5] + [wd5[-1:]] * 3), yy); lift(ww, yy, .85); bellied(ww, yy, .85)
+c5 = np.r_[np.arange(NA), 0]; Q = np.stack([np.sin(a)[c5] * rr[:, c5], np.repeat(yy[:, None], NA + 1, 1), mid5(yy)[:, None] - np.cos(a)[c5] * rr[:, c5]], -1); vv = np.r_[.004, .004, .004, .03, np.interp(ds[1:], [ds[0], .605, .665, TOPY], [.02, .41, .49, .94]), .965, .985, .999]; # the belt sits under the belly: in front it is pushed down
+v5 = np.repeat(vv[:, None], NA + 1, 1); v5[3:] += (.035 * bell(yy[3:], .62, .05))[:, None] * fro[c5][None]; v5 = np.minimum(v5, 1); net('dress', Q, np.stack([np.repeat((np.arange(NA + 1) / NA)[None], len(yy), 0), v5], -1), ww[:, c5])
 # ---- the coat: open down the whole front. gap = half the opening, as an angle from her front; at the shoulders it has slipped a little; each edge is a roll, so that it is thick
-cy = np.r_[ys[:-1], 1.222]; gap = np.interp(cy, [.33, .56, .84, 1.0, 1.12, 1.19, 1.226], [.98, .80, .66, .66, .78, 1.02, 1.16]); C0 = np.maximum(R, D0) + .034; C0 = np.maximum(shoulders(C0, .050, 1.09, 1.0), D0 + .026)
+cy = np.r_[ys[:-1], 1.222]; gap = np.interp(cy, [.33, .56, .84, 1.0, 1.12, 1.19, 1.226], [.98, .86, .84, .80, .80, 1.02, 1.16]); C0 = np.maximum(R, D0) + .034; C0 = np.maximum(shoulders(C0, .050, 1.09, 1.0), D0 + .026)
 for i in range(len(cy) - 1, 0, -1):
     if cy[i] < .80: C0[i - 1] = np.maximum(C0[i - 1], C0[i] + (cy[i] - cy[i - 1]) * .16)
 cl = np.linspace(-1, 1, 23); QQ, UU, WW = [], [], []; lw = lap(w.copy(), cy)
-lift(lw, cy, .85)
+lift(lw, cy, .85); bellied(lw, cy, .8)
 for i, y in enumerate(cy):
     span = np.pi - gap[i]; low = np.clip((.86 - y) / .5, 0, 1); an = cl * span; at5 = lambda F5, x: np.interp((x % (2 * np.pi)) / (2 * np.pi) * NA, np.arange(NA + 1), np.r_[F5, F5[:1]]); r = at5(C0[i], an) + low * (.020 * np.sin(an * 4.0 + .6) + .010 * np.sin(an * 9)) + .006 * np.sin(y * 34 + np.abs(an) * 3) * np.clip((y - .84) / .1, 0, 1); e = span + np.array([-.02, .07, .03]) / 1; k = .020 if y < 1.0 else .030
     A5 = np.r_[-e[2], -e[1], -e[0], an[1:-1], e[0], e[1], e[2]]; R5 = np.r_[r[0] - .004, r[0] + k * .5, r[0] + k, r[1:-1], r[-1] + k, r[-1] + k * .5, r[-1] - .004]; yy5 = y - .012 * np.clip((y - 1.15) / .07, 0, 1) * np.abs(A5) / 2 * 1.2; QQ.append(np.stack([np.sin(A5) * R5, yy5 + 0 * A5, mid5(y) - np.cos(A5) * R5], -1)); UU.append(np.stack([np.r_[.0, .03, .062, .5 + cl[1:-1] * .42, .938, .97, 1.], 0 * A5 + np.clip((y - .33) / (TOPY - .33), .004, .97)], -1)); WW.append(np.stack([np.interp((A5 % (2 * np.pi)) / (2 * np.pi) * NA, np.arange(NA + 1), np.r_[lw[i][:, c], lw[i][:1, c]]) for c in range(len(N))], -1))
@@ -195,6 +205,9 @@ def dress(x0, deep, base, shine, belt, buckle):
             if v < .025: continue
             dr.ellipse([x, y - 6, x + 12, y + 7], c, deep, 1)
             if v > .5: dr.line([(x + 3, y - 2), (x + 6, y - 4)], shine, 2)
+    # her belly, drawn: light on top of it, a dark crescent where it hangs over the belt, a crease above and one on each side
+    px = np.asarray(im5).astype('f4').copy(); yg, xg = np.mgrid[0:512, 0:w5]; cx = w5 / 2; e5 = ((xg - cx) / 74) ** 2 + ((yg - 206) / 60) ** 2; low = (yg > 206) & (e5 > .72) & (yg < 270) & (np.abs(xg - cx) < 96); top5 = ((xg - cx + 14) / 44) ** 2 + ((yg - 186) / 24) ** 2 < 1; px[low] = px[low] * .42 + np.array(deep) * .25; px[top5] = px[top5] * .72 + np.array(shine) * .28; im5 = Image.fromarray(px.clip(0, 255).astype('u1')); dr = ImageDraw.Draw(im5)
+    dr.arc([cx - 78, 132, cx + 78, 190], 200, 340, INK, 5); [dr.line([(cx + s * 88, 214), (cx + s * 106, 222), (cx + s * 126, 218)], INK, 4, joint='curve') for s in (-1, 1)]
     dr.rectangle([0, 268, w5, 296], belt, INK, 3); dr.rounded_rectangle([w5 // 2 - 24, 258, w5 // 2 + 24, 306], 5, buckle, INK, 4); dr.rectangle([w5 // 2 - 11, 270, w5 // 2 + 11, 294], belt, INK, 2)
     for y0, y1 in ((0, 34), (474, 512)):
         dr.rectangle([0, y0, w5, y1], fur); [tuft(dr, G.integers(0, w5), G.integers(y0 - 6, y1 - 8), 12, [f1, f2][G.integers(2)], 3, G.normal(0, .5)) for _ in range(150)]
