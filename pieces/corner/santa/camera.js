@@ -134,5 +134,7 @@ export function follow(cam, S) {
   // a scene with a lens of its own (the garage's wake-up) that ends in a room: from its lens to ours in the same glide, no jump
   let late = 0, late0 = 0, from5 = 0, mine = 0;
   F.lens = (w, h) => { size = [w, h]; const a = w / h, now5 = cam.projectionMatrix.elements[5]; if (a < 1 && F.roomy > 0 && mine && Math.abs(now5 - mine) > .02) { late = 1; from5 = now5 / 2; } const f0 = a < 1 ? CAM.tall : CAM.wide, f1 = small ? f0 * (1 + (Math.max(small.box.through ? CAM.least : 0, small.wide) - 1) * drawn) : f0, f2 = a < 1 ? f1 + (Math.min(f1, CAM.room) - f1) * F.roomy : f1, f = a < 1 && F.roomy > 0 && late > 0 ? f2 + (from5 - f2) * sm(late, 0, 1) : f2, n = .08, H = n / f / 2 * (1 + CAM.sprint[0] * wide - (F.punch || 0)), W = H * a; pic[0] = H / n; pic[1] = W / n; half = Math.max(.3, CAM.dist * W / n * CAM.side); cam.projectionMatrix.makePerspective(-W, W, H, -H, n, 400); mine = cam.projectionMatrix.elements[5]; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); cutOn = false; };
+  // CAM.swim, 0 .. 1: the picture swims a little (three glasses of milk at the bar of the club). Whoever sets it takes it away again
+  { const place = F.place; let t = 0; F.place = (P, dt) => { place(P, dt); const s = CAM.swim || 0; if (s < .004) { t = 0; return; } t += dt; cam.rotateZ(Math.sin(t * 1.05) * .035 * s); cam.rotateX(Math.sin(t * .73 + 1) * .014 * s); cam.rotateY(Math.sin(t * .57) * .018 * s); }; }
   return F;
 }

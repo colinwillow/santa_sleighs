@@ -84,7 +84,9 @@ export function signs(P, on) {
   // galoshes below, a puddle
   for (const [x, z, r] of [[-.55, .02, .1], [-.38, .04, -.2], [.4, .0, .3], [.58, .05, .1]]) { B.push(x, 0, z, r); B.add(soft(-.05, .05, 0, .09, -.02, .22, .02), { c: 0x23302d, hull: 1, ink: .006, gloss: .5 }); B.add(soft(-.045, .045, .06, .22, -.03, .08, .02), { c: 0x23302d, hull: 1, ink: .006, gloss: .5 }); B.pop(); } P.box(HX - .55, HX, y, y + 1.8, -4.3, -2.85);
   // a hat on the bar, the glass beside it still full, slips under the glass
-  const K = P.part('litter'); on(K, 6.62, .02, .5, () => { turned(K, [[.19, 0], [.2, .008], [.13, .022], [.125, .10], [.11, .135], [.06, .13], [0, .125]], { c: 0x5a4a35, t: 'cloth', ink: .008, ang: 50 }, 14); turned(K, [[.132, .024], [.130, .05]], { c: 0x7a2f26, hull: 0, ink: 0 }, 14); K.push(.12, .05, .04, .4, 0, -.3); K.poly([[0, 0, 0], [.02, .1, 0], [0, .17, .01], [-.02, .09, 0]].reverse(), { c: 0xb3392b, ink: .005 }); K.pop(); });
+  const K = P.part('litter');
   const slip = (s, off, r, i) => on(K, s, off, r, () => { K.quad([-.055, .003, .04], [.055, .003, .04], [.055, .003, -.04], [-.055, .003, -.04], { pl: PL.slips, c: W, ink: .005, uv: [(i % 3) / 3 + .02, 1 - ((i / 3 | 0) + 1) / 3 + .03, (i % 3 + 1) / 3 - .02, 1 - (i / 3 | 0) / 3 - .03] }); });
   slip(6.92, .1, .3, 0); slip(2.2, .08, .2, 3); slip(2.32, .0, .9, 1); slip(4.9, .06, -.4, 7); slip(5.6, .12, .1, 8); slip(8.3, .06, .5, 4);
 }
+// the hat on the bar
+export const hat = K => { turned(K, [[.19, 0], [.2, .008], [.13, .022], [.125, .10], [.11, .135], [.06, .13], [0, .125]], { c: 0x5a4a35, t: 'cloth', ink: .008, ang: 50 }, 14); turned(K, [[.132, .024], [.130, .05]], { c: 0x7a2f26, hull: 0, ink: 0 }, 14); K.push(.12, .05, .04, .4, 0, -.3); K.poly([[0, 0, 0], [.02, .1, 0], [0, .17, .01], [-.02, .09, 0]].reverse(), { c: 0xb3392b, ink: .005 }); K.pop(); };

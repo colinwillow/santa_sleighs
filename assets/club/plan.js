@@ -9,7 +9,7 @@ const L1 = 1.8, ARC = Math.PI * RB, L2 = .7;
 export const BAR = { all: L1 + ARC + L2, L1, ARC, cuts: Array.from({ length: 23 }, (_, i) => L1 + ARC * i / 22),
   at(s) { if (s <= L1) return { x: SX - RB, z: SZ - L1 + s, nx: -1, nz: 0 }; if (s >= L1 + ARC) return { x: SX + RB, z: SZ - (s - L1 - ARC), nx: 1, nz: 0 }; const a = Math.PI - (s - L1) / RB, c = Math.cos(a), n = Math.sin(a); return { x: SX + c * RB, z: SZ + n * RB, nx: c, nz: n }; } };
 // stools: how far along the bar; a sitter's middle is OUT from the bar's middle line, his glass stands LANE from it
-export const STOOLS = [.75, 1.95, 3.05, 4.15, 5.25, 6.35, 7.45, 8.55], OUT = .66, LANE = .22;
+export const STOOLS = [.75, 1.95, 3.05, 4.15, 5.25, 6.35, 7.45, 8.55], OUT = .62, LANE = .235;
 export const DOOR = { x: -2.6, w: 1.1, h: 2.2 }, WINF = { x0: .7, x1: 3.9, y0: .95, y1: 2.5 }, WINR = [{ z: -1.5, w: 1.35 }, { z: 1.55, w: 1.35 }].map(w => ({ ...w, y0: .95, y1: 2.5 }));
 export const SPOT = [1.75, FY + 2.98, 1.15], TAP = { x0: -3.95, x1: -1.9, z0: -4.98, z1: -4.1 }, CURT = { z: -4.15, x: 1.72, top: FY + 3.0 }, POLE = [-.82, -3.05];
 // a flat surface out of many small ones, so that painted light can lie on it. O corner, D along, E up (unit vectors; the face looks along D x E), tile = { pl, w, h }: metres one picture covers; every other one is mirrored. holes [u0, u1, v0, v1]

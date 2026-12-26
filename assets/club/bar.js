@@ -36,7 +36,7 @@ const KIND = {
 export const SET = [['wood', .1], ['tractor', -.2], ['back', .35], ['red', 0, { tape: 1 }], ['tin', .3], ['wood', -.5], ['yellow', 0], ['red', 0, { c: 0x3f6a5a }]];
 export const seatOf = i => { const p = BAR.at(STOOLS[i]); return { x: p.x + p.nx * OUT, z: p.z + p.nz * OUT, ry: Math.atan2(-p.nx, -p.nz), nx: p.nx, nz: p.nz }; };
 export function stools(P) {
-  const B = P.part('stools', { mat: 'metal', hp: 60 }); SET.forEach(([k, r, o], i) => { const q = seatOf(i), S = P.part('seat' + i, { at: [q.x, FY + .68, q.z], rot: [0, q.ry + r, 0], mat: k === 'wood' ? 'wood' : 'metal', hp: 20 }); B.push(q.x, FY, q.z, q.ry + r); KIND[k]({ B, seat: S }, o || {}); B.pop(); P.round(q.x, q.z, .23, FY, FY + .8); });
+  const B = P.part('stools', { mat: 'metal', hp: 60 }); SET.forEach(([k, r, o], i) => { const q = seatOf(i); q.ry += Math.PI; /* a back is behind him */ const S = P.part('seat' + i, { at: [q.x, FY + .68, q.z], rot: [0, q.ry + r, 0], mat: k === 'wood' ? 'wood' : 'metal', hp: 20 }); B.push(q.x, FY, q.z, q.ry + r); KIND[k]({ B, seat: S }, o || {}); B.pop(); P.round(q.x, q.z, .23, FY, FY + .8); });
 }
 export const stoolAlone = k => (P, o) => { const B = P.part('legs', { mat: 'metal' }), S = P.part('seat', { at: [0, .68, 0], mat: 'metal' }); KIND[k]({ B, seat: S }, { tape: 1, ...o }); P.round(0, 0, .23, 0, .8); return {}; };
 // ---- glass and litter
@@ -44,10 +44,9 @@ export const glass = (B, k = 0, h = .15, c = 0xb9cfc2) => { if (k > 0) turned(B,
 export function litter(P) {
   const B = P.part('litter', { mat: 'glass', hp: 2 }), y = FY + TOP + .008, on = (s, off, r, f) => { const q = pt(BAR, s, off, y); B.push(...q, r); f(); B.pop(); }, R = rnd(5);
   // empties, one milk moustache on the rim each
-  for (const [s, off] of [[.45, .02], [.6, -.1], [2.5, .05], [3.7, -.12], [3.85, -.02], [5.75, .02], [6.95, -.1], [7.1, .04], [8.95, -.05], [9.1, .08]]) on(s, off, R() * 6, () => glass(B, R() < .3 ? .12 : 0));
+  for (const [s, off] of [[.45, -.02], [.6, -.1], [3.88, .0], [6.95, -.1], [8.95, -.05], [9.1, .02]]) on(s, off, R() * 6, () => glass(B, R() < .3 ? .12 : 0));
   // milk bottles in twos and threes, a tin jug
-  for (const [s, off] of [[1.35, -.12], [1.46, -.05], [4.7, -.15], [6.0, -.16], [6.1, -.08], [8.05, -.14]]) on(s, off, R() * 6, () => milk(B, R() < .3 ? 0 : .7));
-  on(3.45, -.1, .6, () => { turned(B, [[.07, 0], [.085, .02], [.085, .13], [.06, .2], [.066, .23]], { c: 0xc4bda2, t: 'paint', ink: .008 }, 12); B.pipe([[.08, .17, 0], [.14, .16, 0], [.13, .06, 0], [.085, .05, 0]], .009, { c: 0x3a4a48, ink: .004 }, 5); turned(B, [[.067, .225], [.07, .235], [.062, .235]], { c: 0x3a4a48, hull: 0, ink: 0 }, 12); });
+  for (const [s, off] of [[1.46, -.05], [6.14, -.08]]) on(s, off, R() * 6, () => milk(B, R() < .3 ? 0 : .7));
   // candles in glasses, an ash tray full of candy cane ends
   for (const s of [2.75, 5.0, 7.8]) on(s, -.17, 0, () => { turned(B, [[.034, 0], [.045, .08]], { c: 0xb4452e, e: .75, ink: .005 }, 9); turned(B, [[.044, .078], [0, .05]], { c: 0xffd98a, e: 1, hull: 0, ink: 0 }, 9); });
   on(4.45, .02, .4, () => { turned(B, [[0, .004], [.07, 0], [.085, .03], [.07, .034], [.06, .012], [0, .01]], { c: 0x4c6a63, gloss: .5, ink: .006 }, 12); for (let i = 0; i < 4; i++) { B.push((R() - .5) * .06, .016 + i * .004, (R() - .5) * .06, R() * 6, 0, .15); for (let j = 0; j < 4; j++) B.pipe([[j * .012, 0, 0], [j * .012 + .012, 0, 0]], .006, { c: j % 2 ? 0xd8cfb4 : 0xa82f26, ink: 0, hull: 0 }, 5); B.pop(); } });
