@@ -39,8 +39,20 @@ export const CAM = {
   // how quickly it swings behind him, sideways lag, tilt in a curve, how much of a jump it follows, sideways look into the curve
   turn: 4.2, air: 1.6, rise: 5, fall: 9, tilt: .075, into: 1.6, shake: .16 };
 export const BODY = {
-  // feet on the hood: half the distance between them, how far to the toes side, turned out
-  feet: { x: .33, z: .02, out: .28 }, lean: .62, hood: .34, bow: .5,
-  // height of his hips above the hood: standing, crouched, in the air; the spring that takes the bumps
-  hips: [.60, .43, .56], spring: [150, 15], give: .013, deepest: .36 };
+  // his sack: 1 = small, rolled up on the back of his belt, 0 = none
+  sack: 1,
+  // feet on the hood: half the distance between them, how far to the toes side, turned out; knees = how far they look outwards
+  feet: { x: .37, z: .02, out: .30 }, knees: .55,
+  // height of his hips above the hood: riding, crouched, in the air; deepest; sink = lower on an edge; back = how far they stay behind the middle, over the rear foot; bow = how far he bends forward when he just rides
+  hips: [.44, .345, .45], deepest: .28, sink: .05, back: -.10, bow: .34,
+  // a heavy man on soft knees: spring, damping, how hard a bump presses him down
+  spring: [120, 13], bump: 11,
+  // lean = how much further than the hood he leans into a curve; open = hips and chest turned down the hill out of "sideways" (radians)
+  lean: .62, open: [.16, .30],
+  // chin up: he looks down the hill, not at the snow
+  chin: .30,
+  // where his hands hang, front (left) and rear (right): in arm lengths from the shoulder, x down the hill, y up, z to the toes
+  arms: { ride: [[.34, -.74, .22], [-.36, -.72, .20]], crouch: [[.40, -.62, .42], [-.40, -.60, .30]], toe: [[.36, -.78, .34], [-.52, -.52, .22]], heel: [[.42, -.48, .50], [-.44, -.62, .10]], brake: [[.55, -.42, .38], [-.55, -.40, .38]], air: [[.55, -.42, .30], [-.60, -.34, .18]], snow: [[.10, -.92, -.20], [-.10, -.95, .20]], tuck: [[.22, -.58, .52], [-.22, -.58, .52]], land: [[.50, -.80, .24], [-.52, -.78, .20]], hitL: [[.30, -.05, -.80], [0, 0, 0]], hitR: [[0, 0, 0], [.10, -.10, .90]] },
+  // how loosely they hang: spring, damping, thrown by a bump, thrown by the change of edge
+  loose: [70, 11, 3.2, 1.1] };
 export const GNOME = { ahead: 34, v: 1.03, swerve: 5.5, ram: 1.25, knock: .4, from: [3.2, 5], lost: 7, seat: .30 };

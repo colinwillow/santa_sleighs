@@ -2,7 +2,7 @@
 // torn snow edges, heaps, ruts, the light under the lamps, the wires from pole to pole, and all the weapons, lying in a row in the first lane. The bank round it, where it ends, is rim.js.
 import * as T from 'three';
 import { Build } from '../build.js';
-import { U } from '../look.js';
+import { U } from '../look.js'; import { squares } from '../thin.js';
 export const ROW = { z: 9.6, x: -.5, gap: 2.3, seen: 26, all: ['gatling', 'snowblower', 'crossbow', 'bauble', 'wreath', 'star', 'bell', 'grapple', 'tape', 'toaster', 'gloves'], hands: ['cannon', 'stitch'] };
 const hash = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 // low heaps between the cars, up to the knee, he runs over them: x, z, half length, half width, height, turned
@@ -37,7 +37,7 @@ export async function lot(S, H, things) {
   light(S, S.scene, things.filter(o => o.k === 'street/lamp_two')); const over = [[-37.2, -22], [-9.8, -35.6], [11.2, -20.4], [36.2, -22]];
   for (let i = 1; i < 4; i++) { const [p, q] = [over[i - 1], over[i]]; for (const [x, y] of [[-.58, 5.9], [-.24, 5.93], [.82, 5.9], [1.16, 5.88]]) B.cable([p[0], S.ground(...p) + y, p[1] + x], [q[0], S.ground(...q) + y, q[1] + x], .7 + hash(i, x) * .5, .026, .03, 12); }
   for (let i = 1; i < poles.length; i++) { const p = poles[i - 1], q = poles[i]; if (Math.abs(p.x - q.x) > 1 || Math.abs(p.x) < 30) continue; for (const [x, y] of [[-.58, 5.9], [-.24, 5.93], [.82, 5.9], [1.16, 5.88], [.2, 4.5]]) B.cable([p.x + x, S.ground(p.x, p.z) + y, p.z + .13], [q.x + x, S.ground(q.x, q.z) + y, q.z + .13], .8 + hash(i, x) * .5, .024, .03, 10); }
-  root.add(...B.meshes(S.mats).filter(m => m.geometry.attributes.position?.count || m.geometry.instanceCount)); S.scene.add(root); PLACE.shade?.();
+  root.add(...B.meshes(S.mats).filter(m => m.geometry.attributes.position?.count || m.geometry.instanceCount).flatMap(m => m.geometry.isInstancedBufferGeometry || m.geometry.attributes.position.count < 9000 ? [m] : squares(m, 20))); S.scene.add(root); PLACE.shade?.();
   // the weapons: their own bodies, one after the other, so that he can walk meanwhile
   while (!window.ARM?.CA) await new Promise(k => setTimeout(k, 200)); S.laid = new Set(ROW.all); ARM.again(S.box);
   for (const [i, k] of ROW.all.entries()) { if (ARM.own.has(k)) continue; try { await ARM.ready(k); const L = ARM.CA.lay(k), o = L.G.A.root, x = ROW.x + (i - (ROW.all.length - 1) / 2) * ROW.gap, z = ROW.z + (i % 2) * .5; o.position.set(x - L.mid.x, S.ground(x, z) - L.low - .05, z - L.mid.z); L.down = L.left = true; L.v.set(0, 0, 0); } catch (e) { console.warn(k, e); } }
