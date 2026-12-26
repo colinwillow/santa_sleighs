@@ -9,8 +9,9 @@ import { FIX } from './drunk.js';
 // gait: metres a step cycle, under: when the left foot passes under him, go: the same for the drunk clips (v = metres a second at normal pace), run: from which speeds he runs, both printed by clips.py
 // long: his jog clip takes the longest steps, so he keeps it up to full speed
 export const WHO = { santa: { file: './santa2.glb', map: './santa2.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .016, beard: [.40, .17], tip: [0, -.30, .26], gait: { walk: 1.05, jog: 2.7, legs_f: 2.07 }, under: { walk: .69, jog: .447 }, long: 1, go: { dwalk: { v: .67, max: 2.1, left: .456 }, drun: { v: 2.84, max: 2.1, left: .264 }, run: [1.05, 1.4], tired: { trudge: { v: 1.107, max: 2, left: .333 }, tjog: { v: 4.32, max: 1.6, left: .447 }, run: [1.5, 1.9] } }, sit: '' },
+  // palm: how much thicker his gloves are than the distance from wrist to knuckles says (rig.js, milk/grip.js)
   // the round one with cigar and two bottles (three.py); own: the folder in sit/, act/ and milk/ with what was made for his body
-  three: { file: './santa3.glb', map: './santa3.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .016, beard: [.40, .21], tip: [0, -.35, .37], gait: { walk: 1.05, jog: 2.7, legs_f: 2.07 }, under: { walk: .69, jog: .447 }, long: 1, go: { dwalk: { v: .67, max: 2.1, left: .456 }, drun: { v: 2.84, max: 2.1, left: .264 }, run: [1.05, 1.4], tired: { trudge: { v: 1.107, max: 2, left: .333 }, tjog: { v: 4.32, max: 1.6, left: .447 }, run: [1.5, 1.9] } }, sit: 'three/', own: 'three/', grip: [0, .082, -.068], thumb: [.30, .45, .40], letter: [-.07, .235, -.056] },
+  three: { file: './santa3.glb', map: './santa3.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .016, beard: [.40, .21], tip: [0, -.35, .37], gait: { walk: 1.05, jog: 2.7, legs_f: 2.07 }, under: { walk: .69, jog: .447 }, long: 1, go: { dwalk: { v: .67, max: 2.1, left: .456 }, drun: { v: 2.84, max: 2.1, left: .264 }, run: [1.05, 1.4], tired: { trudge: { v: 1.107, max: 2, left: .333 }, tjog: { v: 4.32, max: 1.6, left: .447 }, run: [1.5, 1.9] } }, sit: 'three/', own: 'three/', palm: 1.35, grip: [0, .082, -.068], thumb: [.30, .45, .40], letter: [-.085, .235, -.056] },
   mailman: { file: '../mailman/mailman.glb', map: '../mailman/mailman.webp', hat: [], ink: .015 },
   neighbour: { file: '../people/neighbour.glb', map: '../people/neighbour.webp', hat: [], ink: .015 },
   waitress: { file: '../people/waitress.glb', map: '../people/waitress.webp', hat: [], ink: .013 },
@@ -39,11 +40,12 @@ w.xyz-=uSmear*max(0.,-dot(wn,uSmear))/(length(uSmear)+1e-4)*(.25+.75*pow(.5+.5*s
 // where the camera cuts a wall away (camera.js, cut) the picture begins right behind his back: an elbow or a cane that reaches further back was cut open and one looked at the inside of its ink, black.
 // Whatever of him lies before that beginning is laid onto it, in its right order. Without a cut nothing is ever there (nearer than .6 m it is left alone)
 const WHOLE = `{ float zn=gl_Position.z/max(gl_Position.w,1e-4); if(gl_Position.w>.6&&zn<-.998) gl_Position.z=gl_Position.w*(-1.+.002/(1.+(-.998-zn)*500.)); }`;
-const VS = SK + `out vec3 vP,vN; out vec2 vU; out float vD; void main(){ ${POS} vP=w.xyz; vN=wn; vU=uv; vec4 q=viewMatrix*w; vD=-q.z; gl_Position=projectionMatrix*q; ${WHOLE} }`;
+// gloves do not shine: their normals are half as long, that is the sign (hands are what lies far out in the mesh, arms stretched)
+const VS = SK + `out vec3 vP,vN; out vec2 vU; out float vD; void main(){ ${POS} vP=w.xyz; vN=wn*(abs(position.x)>.69?.5:1.); vU=uv; vec4 q=viewMatrix*w; vD=-q.z; gl_Position=projectionMatrix*q; ${WHOLE} }`;
 const FS = COMMON + `uniform sampler2D uMap,uLit; uniform vec4 uKey; uniform float projMatY; in vec3 vP,vN; in vec2 vU; in float vD; out vec4 o;
 void main(){
   vec3 a=texture(uMap,vU).rgb, N=normalize(vN), V=normalize(cameraPosition-vP), L=normalize(uKey.xyz*.75+vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0])*.55+normalize(V+vec3(0,.001,0))*.95); if(!gl_FrontFacing) N=-N;
-  float red=st(.22,a.r-a.g)*st(.3,a.r-a.b), dark=1.-st(.25,a.r), nl=dot(N,L), sh=nl>-.1?shade(vP,N,.5)*him(vP+N*.03):1., lit=st(.13,nl)*sh;
+  float red=st(.22,a.r-a.g)*st(.3,a.r-a.b)*step(.75,length(vN)), dark=1.-st(.25,a.r), nl=dot(N,L), sh=nl>-.1?shade(vP,N,.5)*him(vP+N*.03):1., lit=st(.13,nl)*sh;
   vec3 c=mix(texture(uLit,vU).rgb,a,lit), H=normalize(L+V); c=mix(c,min(a*1.22+vec3(.09,.07,.05),1.),lit*st(.955,dot(N,H))*max(red,dark));
   for(int i=0;i<6;i++){ vec3 r=uP[i].xyz-vP; float d=length(r); float f=st(.05,dot(N,r/d))*(st(d,uP[i].w)*.5+st(d,uP[i].w*.8)*.5); c=max(c,mix(c,a*uC[i],f)); }
   vec3 Nv=mat3(viewMatrix)*N, Vv=mat3(viewMatrix)*V; float nv=max(dot(N,V),0.), px=nv/max(fwidth(nv),1e-4), wd=clamp(.020*projMatY*uPx.y*.5/vD,1.6*uPx.z,9.*uPx.z); c=mix(c,vec3(.29,.80,.73),clamp(wd-px+.5,0.,1.)*st(.70,1.-nv)*step(2.2,fwidth(nv)*projMatY*uPx.y*.5/vD)*st(.35,dot(Nv,normalize(vec3(-.86,.42,-.3)))));
@@ -69,7 +71,8 @@ export async function body(scene, who = ASK) {
   const sc = new T.Scene(), sun = new T.OrthographicCamera(-1.7, 1.7, 1.7, -1.7, .1, 14), cast = new T.SkinnedMesh(ink.geometry, new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide })); cast.bind(ink.skeleton, ink.bindMatrix); cast.frustumCulled = false; cast.matrixAutoUpdate = false; sc.add(cast); sc.matrixWorldAutoUpdate = false;
   // the first two pictures draw his see-through dots too, all holes, so that their shaders are ready when he first walks behind something
   let warm = 2;
-  const bones = {}; model.traverse(o => { if (o.isBone) { bones[o.name] = o; o.userData.rest = o.quaternion.clone(); } }); const mid = new T.Vector3(), dir = new T.Vector3();
+  // open: a first finger bone that begins from its rest when somebody bends it without a clip (the gloves, glove.py)
+  const bones = {}; model.traverse(o => { if (o.isBone) { bones[o.name] = o; o.userData.rest = o.quaternion.clone(); if (/Hand\w+0$/.test(o.parent?.name || '')) o.userData.open = o.userData.rest; } }); const mid = new T.Vector3(), dir = new T.Vector3();
   // somebody who comes while the game runs waits off the stage until his shaders are made
   if (LOOK.play) { scene.remove(root); await Promise.race([LOOK.r.compileAsync(root, new T.PerspectiveCamera(), scene).catch(() => {}), new Promise(k => setTimeout(k, 3000))]); scene.add(root); }
   // a picture may be asked for before he has taken his first step (place/index.js, the small picture of a layout): without a painted map in this slot nothing that has a shadow is drawn at all

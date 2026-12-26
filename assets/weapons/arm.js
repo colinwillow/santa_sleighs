@@ -5,7 +5,7 @@
 import { glass, GLASS } from '../glass.js';
 import * as T from 'three';
 import { act } from '../../pieces/corner/santa/act/act.js';
-import { hold } from './hold.js'; import { stride } from './stride.js';
+import { hold } from './hold.js'; import { rig } from '../../pieces/corner/santa/rig.js'; import { stride } from './stride.js';
 import { GUNS } from './list.js'; import { GOD } from '../god.js';
 import { shots, world } from './shots.js';
 import { ears } from './ears.js'; import { got as gets } from '../got.js';
@@ -183,7 +183,10 @@ export async function arm(S, r, cam, H, q, lazy = GOD.on) {
     // hand guns: every hand has its own rhythm; with two each is a quarter slower, so that both together do 1.6 times as much as one, and they never go off at once
     if (GU.fist) { if (can && wait <= 0 && !(G.hand === 'Left' && G.loose > .1) && G.raised > .8 && Math.abs(turn(yaw - P.yaw) - G.turn) < .5) { const two = off?.GU.fist && !(off.G.loose > .1), one = two && cd.l < cd.r ? 'l' : 'r', X = one === 'l' ? off : { G, GU }, other = one === 'l' ? 'r' : 'l'; if (cd[one] <= 0 && there(X.G)) { const k = X.GU; X.G.fire(); X.G.recoil(); X.G.after = k.after?.map(x => [...x]); shoot(null, X.G, k, k.stream && two ? off.k === id ? 1.6 : .8 : 1); cd[one] = k.every * (two ? 1.25 : 1); if (two) cd[other] = Math.max(cd[other], Math.min(k.every, (one === 'l' ? GU : off.GU).every) * .625); } } }
     else if (!GU.tool && (can || (asked && f && !G.busy && !star)) && (!doing || (GU.combo && doing.t > doing.hit + (blow.late || 0) + GU.next)) && wait <= 0 && left[id] > 0 && Math.abs(turn(yaw - P.yaw) - G.turn) < (GU.act ? .3 : .5)) { if (auto) { if (spun > GU.spin && G.raised > .8) { shoot(); wait = Math.max(wait + GU.every, 0); } } else if (GU.act) { strike(); wait = doing ? 0 : GU.every; } else if (G.raised > .5) { G.fire(); wait = GU.every; if (!GU.hand) { shoot(); wait = GU.every; } } } if (wait < -1) wait = -1;
-    SB?.step(dt); if (GU.both && !GU.snow) box(dt); if (star) flyStar(dt); F.step(dt); LT?.step(dt, t); SE?.step(dt); CA?.step(dt); LN.step(dt, t); ring(); { const s = !GU.combo && f && idle < AIM.seen.stay ? 1 : 0; seen = damp(seen, s, s ? AIM.seen.in : AIM.seen.out, dt); } aimer(at, cam, seen); }
+    SB?.step(dt); if (GU.both && !GU.snow) box(dt); if (star) flyStar(dt); F.step(dt); LT?.step(dt, t); SE?.step(dt); CA?.step(dt); LN.step(dt, t); ring(); { const s = !GU.combo && f && idle < AIM.seen.stay ? 1 : 0; seen = damp(seen, s, s ? AIM.seen.in : AIM.seen.out, dt); } aimer(at, cam, seen);
+    // whatever he carries: elbow and hand stay, only the upper arm is rolled back onto the elbow's hinge (the one rig, santa/rig.js)
+    rolled = damp(rolled, empty ? 0 : 1, 14, dt); if (rolled > .01 && !NOROLL) { RI.unroll('Right', rolled); RI.unroll('Left', rolled); } }
+  const RI = rig(H.B), NOROLL = new URLSearchParams(location.search).get('unroll') === '0'; let rolled = 0;
   // THE BOXING GLOVES' engines. They follow his fists by themselves: wound up as long as a blow is on its way back, and at the hit the glove that is farthest ahead shoots out, both when they are level. gloves = the same by hand, for santa/fight.js: cock(0..1, side), punch(side), reset(side), side = 'Right', 'Left' or none for both; whoever calls it has the engines to himself for `mine` seconds
   const BOX = { level: .16, mine: .7 }; let mineT = 0, part0 = null; const kits = s => [s !== 'Left' && G, s !== 'Right' && off?.G].filter(Boolean).map(g => g.A.got), engine = { cock(k, s) { mineT = BOX.mine; if (GU.both && !GU.snow) for (const g of kits(s)) g.cock(k); }, punch(s) { mineT = BOX.mine; if (GU.both && !GU.snow) blast(s); }, reset(s) { mineT = 0; if (GU.both && !GU.snow) for (const g of kits(s)) g.reset(); } };
   function blast(s) { for (const g of kits(s)) g.punch(); snd.go('blast', .5, 1.5); snd.go('hiss', .5, 1.15); snd.go('clack', .5, .75); }
