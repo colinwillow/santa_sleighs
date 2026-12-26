@@ -46,6 +46,8 @@ export const ICON = {
   load: g('translate(9.500 -.5) scale(.42)', SACK) + g('translate(1 3)', SLEIGH), hit: g('translate(10.500 4) rotate(20) scale(.66)', SACK) + s('M5 20 A12 12 0 0 0 19 28.500', 2.600) + f('M1.500 21.500 L4.500 14.500 L9 20.500 Z'),
   dig: f('M12.300 1 H19.700 V6 H12.300 Z M11.500 7.500 H20.500 V13 Q16 15 11.500 13 Z M8 13 Q16 18.500 24 13 L22.700 16.500 Q28.500 21 27.500 26 Q26 30.500 16 30.500 Q6 30.500 4.500 26 Q3.500 21 9.300 16.500 Z'),
   // the sleigh: up = get in, down = land; the present on its parachute
+  // the car's rocket, all of it comes out
+  rocket: g('rotate(40 16 16)', f('M16 1.500 Q21.500 6.500 21.500 13 V21 H10.500 V13 Q10.500 6.500 16 1.500 Z M16 9 a2.400 2.400 0 1 0 .01 0 Z') + f('M9.300 15 V23.500 L5 26.500 V20.500 Z M22.700 15 V23.500 L27 26.500 V20.500 Z') + f('M12.500 22.800 H19.500 L16 31 Z')),
   up: SLEIGH + arrow(16, 8.500), land: SLEIGH + arrow(16, 8.500, 180),
   gift: f('M4 13.500 Q4 3 16 3 Q28 3 28 13.500 Q25.300 10.800 22.500 13.500 Q19 10.800 16 13.500 Q13 10.800 9.500 13.500 Q6.700 10.800 4 13.500 Z') + s('M4.800 14 L12.500 21 M27.200 14 L19.500 21', 1.300) + f('M10.500 20.500 H15 V24 H10.500 Z M17 20.500 H21.500 V24 H17 Z M10.500 25.800 H15 V30.500 H10.500 Z M17 25.800 H21.500 V30.500 H17 Z'),
   // two candy canes without their hooks = stop

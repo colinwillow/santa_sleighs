@@ -20,3 +20,8 @@ Shut: rust, mustard, dirt, as now. What comes OUT is rich and saturated and glow
 
 ## Limits
 170,000 triangles / 200 draws in the picture, on the street, upright and sideways, open car included. Recorded sounds only. Shake only when the rocket lights, short.
+
+## What is built (Dec 26, round 1, first look; not polished)
+- Try it: `street.html?drive=tinker&big=1`. He sits in it, motor on; the round rocket button (or R) unfolds it, in the air the same button (or R) lands and folds. Not in the real town yet, no start page entry yet.
+- Parts, order and times: `assets/cars/big.js` (SEQ, THUDS, `pose(t)`, one mesh). Clock, camera, flight, horn gun: `assets/cars/drive/bigrun.js` (RUN, FLY, CAM, DISC). `drive/index.js` hands the car over while `G.on`.
+- Sheet: `images/feedback/push/big/car_1.jpg`.

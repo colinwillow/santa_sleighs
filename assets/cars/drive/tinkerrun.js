@@ -130,6 +130,7 @@ export async function crew(S, H, A, J, snow, snd, { fling, D, place, mine }) {
     // the horn swells when it sounds, the hose shivers, the pipe turns
     E.toot = Math.max(0, (E.toot || 0) - dt); const h = 1 + (E.toot > 0 ? .10 + Math.sin(T0 * 60) * .03 : 0); if (st.horn.k >= 1) p.bud.scale.setScalar(h); E.ding = Math.max(0, (E.ding || 0) - dt); p.knob.position.y = (.125 - (E.ding > .1 ? .02 : 0)) * K; if (st.tub.k > .6) { const sh2 = (E.took || 0) > .1 && J.v > .3 ? 1 : 0; p.hose.rotation.z = Math.sin(T0 * 9) * .02 * (1 + sh2); p.nozzle.rotation.set(0, Math.PI * (1 - (clamp((E.aim ?? -1) * .5 + .5))), Math.sin(T0 * 31) * .02 * sh2); }
     A.root.updateMatrixWorld(true); if (J.state !== 'park') { headTo(dt); hands(dt); } else { sip = -1; swig(0); } wipers(dt); lumps(dt); soar(dt); bury(dt); };
+  E.slap = slap;
   E.info = () => ({ mode: E.mode, t: +E.t.toFixed(2), next, times: E.times, stuck: E.stuck, took: +(E.took || 0).toFixed(2), side: E.side, cars: E.cars.map(c => [c.n, +c.k.toFixed(2)]), fly: flying.length, in: stuck.length, left: E.left });
   return E;
 }
