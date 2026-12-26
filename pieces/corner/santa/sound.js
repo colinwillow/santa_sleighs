@@ -2,7 +2,7 @@
 //   const hear = steps(S, M, B, cam);  hear(dt) every frame, after M.pose        const paper = letter(B, take);  paper() every frame, take = act(M, 'take')
 import { addSounds, say, hum, EAR } from '../../../assets/sound.js';
 const n = (k, c) => Array.from({ length: c }, (_, i) => `${k}_${i + 1}`);
-addSounds('santa', { one: { sa_snow: n('sa_snow', 6), sa_road: n('sa_road', 4), sa_wood: n('ms_woodstep', 2), sa_land: 'sa_land', sa_coat: ['fi_cloth_1', 'fi_cloth_2'], sa_take: 'sa_letter_take', sa_turn: 'sa_letter_turn', sa_pocket: 'sa_letter_pocket' }, loop: { sa_slide: ['sa_slide_loop', 2.08] } });
+addSounds('santa', { one: { sa_snow: n('sa_snow', 6), sa_road: n('sb_road', 6), sa_wood: n('sb_wood', 6) /* soft ones, tools/sfx_steps.py (Colin, Dec 26: the old ones were 'tap dancing': two wood takes, one short, one long) */, sa_land: 'sa_land', sa_coat: ['fi_cloth_1', 'fi_cloth_2'], sa_take: 'sa_letter_take', sa_turn: 'sa_letter_turn', sa_pocket: 'sa_letter_pocket' }, loop: { sa_slide: ['sa_slide_loop', 2.08] } });
 export function steps(S, M, B, cam) {
   const P = M.P, was = [true, true]; let up = 0, air = false, fall = 0, gap = 0, roll = false;
   return dt => {
