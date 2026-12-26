@@ -8,6 +8,8 @@ export default {
   items: [
     { id: 'neighbor', name: 'The neighbour in his bathrobe', tags, size, build: bored('neighbor') },
     { id: 'neighbor_far', name: 'The neighbour, from far away', tags: ['yard', 'far'], size, build: bored('neighbor', { far: 1 }) },
+    { id: 'bare', name: 'The neighbour without his clothes', tags, size, build: bored('bare') },
+    { id: 'bare_far', name: 'The neighbour without his clothes, from far away', tags: ['yard', 'far'], size, build: bored('bare', { far: 1 }) },
     { id: 'patched', name: 'Patched for forty years', tags, size: [3.2, 4.7, 2.2], build: bored('patched') },
     { id: 'patched_far', name: 'Patched for forty years, from far away', tags: ['yard', 'far'], size: [3.2, 4.7, 2.2], build: bored('patched', { far: 1 }) },
   ],
