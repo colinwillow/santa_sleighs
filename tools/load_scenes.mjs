@@ -8,4 +8,6 @@ export const SCENES = {
 // the street: the sack in his fist
 SCENES.street = { url: 'street.html?town=2&at=street', first: 1, q: 60 };
 SCENES.street_plow = { ...SCENES.street, url: 'street.html?town=2&at=street&plow=1' };
+// asleep in the chair
+SCENES.garage = { url: 'street.html?garage=1', first: 1, q: 62 };
 SCENES.diner_town = { ...SCENES.diner, url: 'street.html?town=1&at=diner' };

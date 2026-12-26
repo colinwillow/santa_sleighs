@@ -31,7 +31,7 @@ Everything is on main. Checked in a headless browser only, never on a phone, and
 
 ## God mode (Colin, Dec 25)
 - Switch: pause menu, the round backpack under the big "go on". Remembered (`santa.god`), off by default; `?god=1` = on for this visit. State: `GOD` in `assets/god.js`.
-- On: a backpack under the weapon button (column place 1). Hold it = every weapon as pictures, the game stands still; tap one, or slide to it and let go. Beside them = closed.
+- On: a backpack under the weapon button (column place 1). A TAP = every weapon as pictures, the game stands still; tap one (Colin, Dec 26: no press and hold). It remembers no finger: the open sheet can swallow the lifting, and a button waiting for it never opened again. Beside them = closed.
 - **One list: `assets/weapons/list.js`.** `GUNS` = what he can hold (`extra: 1` = only from the backpack so far: the icicle spear), `THROWN` = what the round button throws. A new row plus a picture of the same name in `ICON` (`assets/glass.js`) is all it takes.
 - With god mode on, a weapon is loaded when he chooses it. On the plain street `arm.js` itself comes with the first one.
 - Something to throw chosen: the weapon is put away (`ARM.bare`) until he fires. Golden bottles never run out.
