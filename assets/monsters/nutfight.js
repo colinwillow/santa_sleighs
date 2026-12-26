@@ -3,6 +3,7 @@
 // Blows on his front hardly count, and after a few of them he snaps his coat shut and shoves Santa away. What counts is the time after his own big blows: stuck with his teeth in the snow, a car or a pole, thrown on his back, dizzy.
 // Short cuts: something thrown into the open jaw ends the chapter, the hook turns him round or pulls the key out.
 // hunt.js walks him and finds the way; model and moves: nutcracker.js (this.ch = chapter, this.plan = how long).
+import { ouch } from './ouch.js';
 import { Vector3 } from 'three';
 import { clamp } from './rig.js';
 // need: points a chapter lasts (a quick blow in the open 1, the end of a string 2, a full big one 3). open: most of them in one opening. shut, back: share that counts on his closed front and from behind. key: from behind in the last chapter so many times as much. gun, gunOpen: points a second of steady fire
@@ -21,7 +22,7 @@ export const SHOVE = { brace: .36, v: 14, up: 4.6, reach: 2.3, rest: .5 };
 const REACH = { bite: .85, front: 1, high: .75, arm: 2.45, over: .6, whirl: 1.55 };
 const IN = 'jaw', BUSY = /^(brace|shove|lunge|stuck|sweep|whirl)$/;
 const V = () => new Vector3(), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
-export function extra({ S, P, A, b, foe, K, shift, world, bite, tear, die, setHp, stop }) {
+export function extra({ S, H, P, A, b, foe, K, shift, world, bite, tear, die, setHp, stop }) {
   const need = FIGHT.need.map(n => n * (K.short || 1)), at = V(), d = V(), m = V(), run = V(), say = (...q) => A.say?.(...q), R = Math.random, fl = foe.feel;
   let ch = 0, got = 0, budget = 0, front = 0, idle = 9, calm = false, rest = .6, done = false, second = false, last = '', was = '', thrown = false, turnBy = 0, caught = null, set = false;
   const C = () => CHAPTER[ch], yaw = () => A.root.rotation.y + b.yaw, mouth = o => { A.parts[IN].updateWorldMatrix(true, false); return o.copy(A.info[IN].c).applyMatrix4(A.parts[IN].matrixWorld); };
@@ -50,7 +51,7 @@ export function extra({ S, P, A, b, foe, K, shift, world, bite, tear, die, setHp
     if (!shot && !o && !blast && !(set && (s === 'lunge' || s === 'sweep')) && !(s === 'lunge' && b.t > b.plan.wind * .6) && !(s === 'sweep' && b.t > .4)) { front += (before ? 1 : .6) * (big ? 1.5 : 1); idle = 0; if (front >= FIGHT.front && !fl.busy) { front = 0; go('brace'); } }
     return true; }
   // Santa flies, nothing hurts him
-  function shove() { d.subVectors(P.pos, foe.pos).setY(0); if (d.lengthSq() < .01) d.set(Math.sin(yaw()), 0, Math.cos(yaw())); d.normalize(); if (S.drive && S.drive.state !== 'park') { bite(); return; } P.vel.set(d.x * SHOVE.v, SHOVE.up, d.z * SHOVE.v); P.grounded = false; P.air = .13; P.jumps = 1; P.rollT = P.slideT = 0; P.yaw = Math.atan2(-d.x, -d.z); if (!window.FIGHT) P.frollT = .9; S.bite = { power: 2, at: V().copy(P.pos).addScaledVector(d, -.3).setY(P.pos.y + 1.1), dir: d.clone(), kind: 'shove', force: SHOVE.v, up: SHOVE.up, by: foe }; stop(.09); say('ms_punch', 1, .8); tear(S.bite.at, d, 6, [0xf2eedd, 0xe4e0d0]); }
+  function shove() { d.subVectors(P.pos, foe.pos).setY(0); if (d.lengthSq() < .01) d.set(Math.sin(yaw()), 0, Math.cos(yaw())); d.normalize(); if (S.drive && S.drive.state !== 'park') { bite(); return; } P.vel.set(d.x * SHOVE.v, SHOVE.up, d.z * SHOVE.v); P.grounded = false; P.air = .13; P.jumps = 1; P.rollT = P.slideT = 0; P.yaw = Math.atan2(-d.x, -d.z); if (!window.FIGHT) P.frollT = .9; S.bite = { power: 2, at: V().copy(P.pos).addScaledVector(d, -.3).setY(P.pos.y + 1.1), dir: d.clone(), kind: 'shove', force: SHOVE.v, up: SHOVE.up, by: foe }; stop(.09); ouch(H, 'nutcracker', true); if (H.seat?.on) { S.bite.seat = true; P.frollT = 0; H.seat.jolt?.(d, true); } tear(S.bite.at, d, 6, [0xf2eedd, 0xe4e0d0]); }
   // what stands where his teeth close: a car, a pole, a fence
   function bitten() { const y = yaw(), r = foe.r + .25; let best = null; for (const s of S.solids) { if (s.foe || s.n === 'edge' || s.y1 < foe.pos.y + .55 || s.y0 > foe.pos.y + 1.7) continue; for (const f of [.7, 1.15]) { const x = foe.pos.x + Math.sin(y) * f - s.x, z = foe.pos.z + Math.cos(y) * f - s.z, c = Math.cos(s.yaw || 0), n = Math.sin(s.yaw || 0), l = s.r != null ? Math.hypot(x, z) - s.r : Math.hypot(Math.max(0, Math.abs(c * x - n * z) - s.hx), Math.max(0, Math.abs(n * x + c * z) - s.hz)); if (l < .28 && (!best || l < best.l)) best = { s, l, r }; } } return best; }
   function chomp() { caught = null; go('chomp'); stop(.06); say('ms_jaw', 1, .8); }
