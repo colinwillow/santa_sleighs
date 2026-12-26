@@ -6,7 +6,7 @@
 //   R.on, R.t, R.deep = 0..1 how far his arm is in, R.hand = where his fist is, R.stir = 0..1 how wildly he rummages: for what moves and rattles round it. R.stop(): the first push of the stick calls it.
 import * as T from 'three';
 import { make } from '../kit.js';
-import { holder } from './hold.js';
+import { rigged } from './hold.js';
 import { limbs } from '../home/limbs.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), c01 = x => Math.min(1, Math.max(0, x)), sm = (x, a = 0, b = 1) => { x = c01((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 // seconds: into it, rummaging, throwing one away, the last search, pulling, showing it, letting it go
@@ -16,7 +16,7 @@ export const reacher = (S, H, o) => S.reach ||= build(S, H, o);
 // OVER = how far he bends over it on top of the clip
 const GONE = 8, WHOLE = 14, OVER = .24;
 async function build(S, H, o = {}) {
-  const { B, M, P } = H, A = holder(B), L = limbs(B), say = o.say || (() => {}), clip = await (await fetch(new URL('./bend.json', import.meta.url))).json(), bones = Object.keys(clip.tr).map(n => [B.bones[n], clip.tr[n]]).filter(b => b[0]), hips = B.bones.mixamorig_Hips, head = B.bones.mixamorig_Head, all = Object.values(B.bones), kept = all.map(b => b.quaternion.clone()), hip0 = V();
+  const { B, M, P } = H, A = rigged(B), L = limbs(B), say = o.say || (() => {}), clip = await (await fetch(new URL('./bend.json', import.meta.url))).json(), bones = Object.keys(clip.tr).map(n => [B.bones[n], clip.tr[n]]).filter(b => b[0]), hips = B.bones.mixamorig_Hips, head = B.bones.mixamorig_Head, all = Object.values(B.bones), kept = all.map(b => b.quaternion.clone()), hip0 = V();
   const a = V(), b = V(), to = V(), al = V(), fi = V(), po = V(), fist = V(), from = V(), q = new T.Quaternion(), q2 = new T.Quaternion(), m = new T.Matrix4(), X = V(), Y = V(), Z = V(), still = { x: 0, y: 0 }, dn = V(), sh = V().setFromMatrixPosition(A.arms.Right.up.matrixWorld), el = V(), GA = A.arms.Right, far = (x, y) => V().setFromMatrixPosition(x.matrixWorld).distanceTo(V().setFromMatrixPosition(y.matrixWorld)), UP_ = far(GA.up, GA.low), LOW_ = far(GA.low, GA.hand) + .08; let J = null, deepT = 0, look = 0, t = 0, laid = false, w = 0, k = 0, lk = 0, free = false;
   const own = (x, y, z, v) => { const s = Math.sin(P.yaw), c = Math.cos(P.yaw); return v.set(x * c + z * s, y, -x * s + z * c); }, R = { on: false, t: 0, deep: 0, stir: 0, hand: fist, shoulder: sh, tossed: [], pulled: 0 };
   // a thing stands on y = 0 in its own group, its long side up
