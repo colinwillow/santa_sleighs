@@ -66,3 +66,12 @@ Not touched by it, still there: right arm 22 cm in the trailer's outer wall on t
 Also: `diner`, `toyshop`, `gingerbread` stand him outside, before the house. Inside was looked at by hand: diner 6 views, toy shop 4; gingerbread has not been looked at inside.
 
 **Jumps with `santa/cuts.js` off and on** (garage, biggest change of speed in one frame at 30 per second): letter, right hand 71 to 29 cm | trousers, right hand 59 to 32 | ice kick, head 33 to 30 (now at .9 s instead of 1.3 s) | fridge, head 21 and right hand 27: the same.
+
+## Garage hands, done (HOME, Dec 26): `images/feedback/push/garage/hands_after.jpg`
+- Freeze: fixed (1dda56fa). After riding down and up again: lamp, armchair, both fridges, television, shelf, record player, big lever, four letters: all work, no errors.
+- Boot and trousers (`assets/garage/wear.js`), shelf, record player (a crank with a red knob), crumb: the hand is on the thing before it moves. Running off halfway through trousers or boot puts the thing back.
+- Trousers: another peg, a smaller heap; legs in the heap 27 cm before, 6 now.
+- Head jumps: fridge 21 to 8 cm, ice kick 33 to 11. At the fridge the right hand still jumps 21 cm.
+- Trailer door: he comes out a step clear of the wall, nothing of him in it any more.
+- Found on the way: in the town NO letter could be read, anywhere (`reader.js` said no as long as he has weapons). Now only while he fights. The bill lies beside the floor lamp, so the lamp goes first (`lead` in `lift/ride.js`).
+- Found on the way: dust and snowflakes got their light under the floor and were nearly black.

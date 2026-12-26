@@ -3,7 +3,7 @@
 // What the twin leaves out: short ink strokes, everything smaller than a thumb, the sides of boxes nobody can see (towards the wall, from below), the outline of small things, and round things have fewer corners.
 import * as T from 'three';
 // The FAR FORM 'stand^' is the same once more and coarser, for across the hall: a hand's breadth is two or three points on the screen there.
-const FORMS = { '~': { thumb: .045, outline: .26, small: .7, stroke: .065, least: .016, part: 9 }, '^': { thumb: .10, outline: .60, small: 1.6, stroke: .17, least: .035, part: 6 } }, KEYS = ['solid', 'free', 'cut'];
+const FORMS = { '~': { thumb: .045, outline: .26, small: .7, stroke: .065, least: .016, part: 9 }, '^': { thumb: .13, outline: .66, small: .9, stroke: .20, least: .035, part: 6 } }, KEYS = ['solid', 'free', 'cut'];
 //   mid(build, names, { stand: [-3, -1] }) = this part is cut there (x) into pieces, each with a twin of its own, so that only the piece he stands at is drawn in full
 export const mid = (build, names, cuts = {}) => (P, o) => {
   const seen = new Map(), part = P.part;
