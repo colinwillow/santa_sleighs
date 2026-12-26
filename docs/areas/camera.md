@@ -72,3 +72,5 @@ Sheet: `images/feedback/push/assets/built/camera_spots.jpg` (above before, below
 - Jumps on the same garage routes: 18 larger than 8 cm per picture (before 23), the biggest 16 cm (before 14).
 
 For whoever takes pictures with a tool: `clear.js` does nothing for a copy of the camera and nothing for a picture into a buffer. `tools/seen.mjs` shows the way round.
+- **A low ceiling** (`CAM.low`, world height, null = none; set by `assets/home/inside.js` in the child's room): the lens never goes above it, eased at the door. Above it the picture began at its underside and was black there. `clear.js` leaves a ceiling at that height whole.
+- **`box.corner`** (toy shop, `assets/houses/repairs.js`): the corners of the picture count for the ceiling too, not only its middle, for a room one sees at a slant. A strip of roof and sky was in the picture there. A tiny corner can still show at one spot.

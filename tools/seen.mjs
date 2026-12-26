@@ -11,6 +11,7 @@ const PLACES = {
   garage: { q: 'garage=1&tap=0', hall: [-4.85, 4.25, 3.45, 11.15], gate: [-2.9, 2.2], box: [-4.5, 4.5, 3.5, 11.5], js: 'const G = window.GARAGE; if (G.mode !== "play") { G.T = 99; for (let i = 0; i < 600 && G.mode !== "play"; i++) G.step(1 / 20); G.Q.gate = 1; for (let i = 0; i < 40; i++) G.step(1 / 20); }' },
   home_living: { q: 'inside=1', room: [0, -.6, .4], size: 4.5 }, home_bed: { q: 'inside=1', room: [2, .4, .5], size: 3 },
   trailer: { q: 'kitchen=1', js: `const F = DELIVER.kitchen; for (let i = 0; i < 3000 && !F.ready; i++) ${wait}; F.enter(); F.skip(); for (let i = 0; i < 60; i++) CORNER.step(1 / 30, true);`, size: 4.5, level: 1 },
+  toyshop: { q: 'toyshop=1', box: [-6, 2, -16, -8], y: .78 },
   trailer_out: { q: 'kitchen=1', box: [-1, 7, -21, -14], out: 1 },
   diner: { q: 'try=diner/diner_whole&empty=1&people=0', box: [-9, 5, -18.5, -5.5], y: .62, slow: 8 },
 };
