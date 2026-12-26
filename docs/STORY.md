@@ -1,4 +1,5 @@
 # SILENT NIGHT SHIFT: THE STORY, third version (Dec 25)
+**Dec 26: the game starts and grows out of ONE place, the workshop under his garage: docs/WORKSHOP.md. The town around it: docs/MAP.md.**
 One clean version out of Colin's outline, the producer's second version and two answers from ChatGPT that Colin pasted for picking through. **Colin, Dec 25: "yes, start with the garage scene". Only beat 1 is approved for building; everything after it waits until he has played it and says go.** Older versions are in git (c97de616, 05d4108b, cf9b350f).
 
 ## In two sentences
