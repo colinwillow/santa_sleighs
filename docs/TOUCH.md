@@ -27,5 +27,10 @@ Arms only through the shared rig (docs/PLAY.md, ONE RIG FOR ARMS AND LEGS).
 
 ## Steps
 1. **The test shelf** (`street.html?touch=1`): 3 columns x 4 heights (floor, waist, chest, overhead), shallow and deep, bottle, box, tin, cookie, present. Santa takes each and puts it back. Numbers: hand to grip under 1 cm, elbow in limits, no arm through the belly.
-2. **One refrigerator, perfect** (the garage): handle, pull, seal gives, light on his face, bottles clink, takes one milk with the other hand, drinks or pockets it, slams it with the hip or the elbow, it jiggles, something on top wobbles.
-3. Colin plays it. Only when he likes it: knobs, drawers, levers, shelves, the car door, the dumpster, the sleigh, everything on the hand button's list.
+2. **The joystick on the garage desk.** Colin, Dec 26: "he completely misses the joystick by 90 degrees, reaches out to his right ... as if he's shoving some guy ... his hand joint, the middle of his hand, literally goes on the joystick perfectly, hell, he's literally moving the joystick." Cause: every thing in `assets/garage/poke.js` plays the same clip, `touch('slap')`, made for the alarm clock at his right. No thing may use a clip made for another place. One control point: palm on the knob, fingers round it, the knob carries the hand (or the hand the knob) through the whole pull.
+3. **One refrigerator, perfect** (the garage): handle, pull, seal gives, light on his face, bottles clink, takes one milk with the other hand, drinks or pockets it, slams it with the hip or the elbow, it jiggles, something on top wobbles.
+4. Colin plays it. Only when he likes it: knobs, drawers, levers, shelves, the car door, the dumpster, the sleigh, everything on the hand button's list.
+
+## Every touch must DO something (Colin, Dec 26)
+"You click the interaction button and something happens, but it's not really that monumental. I don't really know what it did." If a thing can be touched, one sees and hears at once what it did, and it is funny, useful or a clue. Otherwise it gets no button.
+Where this goes: one finds out what to do by looking and trying, room by room: garage, other people's houses, later the factory as one big puzzle of several: search drawers, open them, start machines, drive claw arms and conveyor belts. "It's gonna be very tactile, and so building those interactions early [is] really, really important, making them tuned."
