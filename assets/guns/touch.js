@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { use } from '../use.js';
 import { toucher } from '../touch/reach.js';
-import { FY, HX, HZ, BAR, SEAT, TROUT } from './plan.js';
+import { FY, HX, HZ, BAR, SEAT, TROUT, BACK, Z, GUNS5 } from './plan.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), c01 = x => Math.min(1, Math.max(0, x)), sm = (x, a = 0, b = 1) => { const k = c01((x - a) / (b - a)); return k * k * (3 - 2 * k); }, PI = Math.PI;
 // seconds from the moment his hand lies on it. bell: down at `at`, `way` metres; trout: how far he pushes the fish in; floats: how he drags the box over the edge; seat: how long his hand goes with the lid, how far, then it falls by itself
 const BELL = { near: .66, at: .12, way: .012, end: .34, hold: { weight: 0, size: [.05, .03, .05], grips: [{ kind: 'palm', at: [0, .026, 0], n: [0, -1, 0], r: 0, shape: { box: [.06, -.02, .026, .06] } }] } };
@@ -14,7 +14,7 @@ const LID = { near: .62, stick: .16, time: .52, down: 1.30, up: 1.75, g: 15, gri
 const SONG = [[.0, .46], [.60, .42], [1.18, .44], [1.78, .66]];
 export async function touch(A) {
   const H = A.him || globalThis.CORNER?.H; if (!H) return null; const TH = await toucher(H), p = A.parts, P = H.P, say = (k, v = 1, r = 1) => A.say(k, v, r), list = [], w = V(), loc = v => A.root.localToWorld(w.copy(v)), face = (x, z) => V(x, 0, z).transformDirection(A.root.matrixWorld);
-  const free = () => A.inside && !TH.busy && !TH.held && !globalThis.READER?.on, S = A.answers = {};
+  const free = () => A.inside && !TH.busy && !TH.held && !globalThis.READER?.on, S = A.answers = {}; A.taken = new Set();
   const offer = (at, part, h, o = {}) => { const f = [h.face.x, h.face.z]; return use({ of: A, at: () => loc(at), r: 1.35, up: 9, icon: 'hand', edge: () => part, when: () => free() && (!o.when || o.when()), go: () => { h.face = face(...f); TH.work(h); }, ...o.use }); };
   // ---- RING ONCE
   { const y0 = p.knob.position.y, h = { g: p.knob, T: BELL.hold, face: V(0, 0, 1), depth: .2, near: BELL.near, say() {}, gone() {}, drive(x, dt) { if (x - dt < BELL.at && x >= BELL.at) { say('gu_bell', .85); S.rung = (S.rung || 0) + 1; } p.knob.position.y = y0 - BELL.way * sm(x, .04, BELL.at) * (1 - sm(x, BELL.at + .02, .24)); return x < BELL.end ? 0 : false; } }; offer(V(.42, FY + BAR.h, -1.4), p.bell, h, { use: { lead: .12 } }); list.push({ step() { if (TH.now?.ph !== 'work') p.knob.position.y = y0; } }); }
@@ -45,5 +45,11 @@ export async function touch(A) {
     list.push({ step(dt) { if (!cam) return; const g = p['gh' + who]; g.getWorldPosition(n); v.copy(n).project(cam); const ahead = q.copy(n).applyMatrix4(cam.matrixWorldInverse).z < 0, near = ahead && Math.abs(v.x) < 1.06 && Math.abs(v.y) < 1.1; unseen = near ? 0 : unseen + dt; seen = near ? seen + dt : 0;
       if (unseen > .8) { q.copy(P.pos); q.y += 1.6; g.parent.worldToLocal(q); q.sub(g.position); y = Math.atan2(q.x, q.z); pv = Math.atan2(-q.y, Math.hypot(q.x, q.z)); const k0 = k; k = Math.min(1, k + dt * .8); if (k0 === 0) say('gu_stone', .20, .8); g.rotation.set(rest[who].x + pv * .6 * sm(k), Math.max(-1.35, Math.min(1.35, y)) * sm(k), 0); }
       else if (k > 0) { if (k === 1 && near) say('gu_stone', .32, 1.5); k = Math.max(0, k - dt / .16); g.rotation.set(rest[who].x + pv * .6 * k, Math.max(-1.35, Math.min(1.35, y)) * k, 0); if (k === 0) { g.rotation.copy(rest[who]); if (seen > 0) who = (who + 1 + Math.floor(Math.random() * 5)) % 6; } } } }); }
+  // ---- the way to the Nugget, from both sides
+  for (const s of [1, -1]) { const at = V(BACK.x - .1, FY + 1, -(HZ + Z) / 2 + s * .2); use({ get of() { return s > 0 ? A : A.yard; }, at: () => loc(at), r: 1.25, up: 9, icon: 'door', edge: () => p.yarddoor, when: () => !TH.busy && !TH.held && !!A.yard && (s > 0 ? A.inside : !!A.inYard) && (A.state.yard.k === 0 || A.state.yard.k === 1), go: () => A.act('yard') }); }
+  // ---- the guns on the board: he takes one down by its body, and from then on it is his (assets/weapons/arm.js). Its hook stays empty
+  { const UPR = { kind: 'ball', at: [0, -.05, .16], n: [0, -1, 0], r: .045 }, SIDE = { kind: 'ball', at: [-.09, .02, .10], n: [1, 0, 0], r: .045 }; for (const [n, x, y5] of GUNS5) { const k = A.kids['gun_' + n]; if (!k) continue; const g = k.root, p0 = g.position.clone(), d = V(); let got = false, ready = false;
+    const h = { g, T: { weight: .5, size: [.2, .3, .1], grips: [n === 'crossbow' ? UPR : SIDE] }, face: V(0, 0, 1), depth: .10, near: .66, say() {}, then: null, gone() { if (!got) g.position.copy(p0); }, drive(x5, dt) { if (x5 <= dt * 1.01) { say('gu_scrape', .25, 1.6); if (!ready) { ready = true; globalThis.ARM?.ready(n); } } const u = sm(x5, .12, .40), w = sm(x5, .30, .72); g.position.set(p0.x, p0.y + .07 * u - .16 * w, p0.z + .16 * w); if (x5 < .74) return .05 * u; got = true; A.taken.add(n); g.position.copy(p0); g.visible = false; say('gu_click', .7, .8); const M = globalThis.ARM; M?.ready(n).then(() => M.pick(n)); return false; } };
+    offer(V(x, FY + y5, -HZ + .2), g, h, { when: () => !got && !!globalThis.ARM && !globalThis.ARM.swinging, use: { r: 1.15 } }); } }
   return { step(dt) { dt = Math.min(dt, .1); for (const l of list) l.step(dt); }, TH };
 }
