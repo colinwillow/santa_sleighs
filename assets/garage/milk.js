@@ -10,9 +10,9 @@ const FRAG = COMMON + `in vec3 vP,vN; in vec2 vF; in float vD; out vec4 o; void 
 export const INKF = `precision highp float; in float vD; out vec4 o; void main(){ o=vec4(.082,.094,.06,1.); }`;
 export function milk(parent, { NV = 5200, NI = 27000 } = {}) {
   const pos = new Float32Array(NV * 3), nor = new Float32Array(NV * 3), str = new Float32Array(NV * 2), ix = new Uint16Array(NI), g = new T.BufferGeometry(), meshes = []; let n = 0, m = 0;
-  for (const [k, a, s] of [['position', pos, 3], ['normal', nor, 3], ['aF', str, 2]]) g.setAttribute(k, new T.BufferAttribute(a, s).setUsage(T.DynamicDrawUsage)); g.setIndex(new T.BufferAttribute(ix, 1).setUsage(T.DynamicDrawUsage)); g.setDrawRange(0, 0);
+  for (const [k, a, s] of [['position', pos, 3], ['normal', nor, 3], ['aF', str, 2]]) g.setAttribute(k, new T.BufferAttribute(a, s).setUsage(T.DynamicDrawUsage)); g.setIndex(new T.BufferAttribute(ix, 1).setUsage(T.DynamicDrawUsage)); g.setDrawRange(0, 0); const ball = g.boundingSphere = new T.Sphere();
   const mk = (v, f, side) => new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: U, vertexShader: 'precision highp float;\n' + v, fragmentShader: f, side });
-  for (const [i, q] of [mk(VERT(0), FRAG, T.DoubleSide), mk(VERT(1), INKF, T.BackSide)].entries()) { const o = new T.Mesh(g, q); o.userData.noShadow = 1; o.renderOrder = i; o.frustumCulled = false; o.visible = false; parent.add(o); meshes.push(o); }
+  for (const [i, q] of [mk(VERT(0), FRAG, T.DoubleSide), mk(VERT(1), INKF, T.BackSide)].entries()) { const o = new T.Mesh(g, q); o.userData.noShadow = 1; o.renderOrder = i; o.visible = false; parent.add(o); meshes.push(o); }
   const vert = (x, y, z, s = 0, kind = 0) => { if (n >= NV) return 0; pos[n * 3] = x; pos[n * 3 + 1] = y; pos[n * 3 + 2] = z; str[n * 2] = s; str[n * 2 + 1] = kind; return n++; }, tri = (a, b, c) => { if (m > NI - 3) return; ix[m++] = a; ix[m++] = b; ix[m++] = c; };
   // a grid of points, rows x columns; around = the last column meets the first
   const grid = (rows, cols, f, around, flip) => { const at = n, w = around ? cols : cols + 1; if (n + (rows + 1) * w > NV) return; for (let j = 0; j <= rows; j++) for (let i = 0; i < w; i++) f(j, i); for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const a = at + j * w + i, b = at + j * w + (i + 1) % w, c = a + w, d = b + w; if (flip) { tri(a, c, b); tri(b, c, d); } else { tri(a, b, c); tri(b, d, c); } } };
@@ -25,6 +25,7 @@ export function milk(parent, { NV = 5200, NI = 27000 } = {}) {
       for (const o of meshes) o.visible = m > 0; if (!m) return;
       // directions, as smooth as the points are shared
       nor.fill(0, 0, n * 3); for (let i = 0; i < m; i += 3) { const a = ix[i] * 3, b = ix[i + 1] * 3, c = ix[i + 2] * 3, x1 = pos[b] - pos[a], y1 = pos[b + 1] - pos[a + 1], z1 = pos[b + 2] - pos[a + 2], x2 = pos[c] - pos[a], y2 = pos[c + 1] - pos[a + 1], z2 = pos[c + 2] - pos[a + 2], nx = y1 * z2 - z1 * y2, ny = z1 * x2 - x1 * z2, nz = x1 * y2 - y1 * x2; for (const k of [a, b, c]) { nor[k] += nx; nor[k + 1] += ny; nor[k + 2] += nz; } }
+      { const lo = [9, 9, 9], hi = [-9, -9, -9]; for (let i = 0; i < n * 3; i++) { const k = i % 3, v = pos[i]; if (v < lo[k]) lo[k] = v; if (v > hi[k]) hi[k] = v; } ball.center.set((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2); ball.radius = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2 + .02; }
       g.setDrawRange(0, m); for (const [k, s] of [['position', 3], ['normal', 3], ['aF', 2]]) { const a = g.attributes[k]; a.clearUpdateRanges(); a.addUpdateRange(0, n * s); a.needsUpdate = true; } g.index.clearUpdateRanges(); g.index.addUpdateRange(0, m); g.index.needsUpdate = true;
     } };
 }
