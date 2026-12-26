@@ -97,3 +97,11 @@ Steering, gas, brake and reverse are Cyanide's (12z_drive.js). Different: top sp
 - **Effects:** outline of star and splinters as thin as Santa's own (tools/strike/sheet.py). See-through: not tried yet.
 - **Whoever is hit goes flying** (Colin, Dec 25; `FEEL` in assets/monsters/hitfeel.js): small ones farthest (every second ordinary blow, every heavy one), medium ones on heavy blows, big ones are only shoved back, by heavy blows and every fourth ordinary one. Then they get up and come back. In the air he stays up while he goes on swiping (fight.js, SANTA).
 - **Santa talks** (pieces/corner/santa/voice.js, Colin's ElevenLabs voices): grunts when he strikes, jumps, is hit; now and then a line after a kill, a throw, a drink, a hard landing, or when he stands about. takes picked by Colin on voices.html, new lines in santa_washed_up_02; `?voice=0` = off. Talking to people: next.
+
+## ONE RIG FOR ARMS AND LEGS (Colin, Dec 26)
+Whenever code puts a hand or a foot somewhere (sack, weapons, milk, cookie, chair, vacuum, throwing, grabbing, board, doors), it goes through ONE shared solver with poles, as one rigs it in Blender or Cinema 4D: "the knees always point forward and the elbows always point kind of to the side and backwards". No file solves its own arm any more.
+- Elbow pole: out to his side and back, moving with the chest. Knee pole: forward, moving with the foot and hip.
+- Limits that nothing can break: the elbow is a hinge (0 to about 145 degrees, one way only), the knee too; upper arm inside what a shoulder can do; the forearm shares the twist with the hand; wrists straight; "Shoulder" is never turned.
+- Out of reach = the body leans or the hand stays short. Never an arm that overstretches or flips.
+- Going from one pose to another, the elbow travels round, it never jumps through the arm.
+

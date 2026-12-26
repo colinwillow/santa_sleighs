@@ -57,3 +57,14 @@ STEP 1 stands (Dec 26, shipped unverified): pieces/corner/people/roger.js. He tr
 
 ## Order, each its own small step, only on Colin's word
 1. He follows everywhere and vacuums. 2. Grab and throw. 3. Being him, with one small place made for it: Walter's attic. 4. The snow gun.
+
+## Grabbing and throwing him (built Dec 26, `pieces/corner/people/throw.js`; tables GRAB, FLY, CLING)
+- Hand button within 2.5 m: Santa has him by the collar, the vacuum drops where he was. A swipe hits with him (arcade blows of the cane, `window.ROGER.held` in `santa/fight.js`), the button again puts him down.
+- The throw button takes him like a grenade: `MILK.load({ icon, hand, go })` in `assets/weapons/milk.js` is open to anything else that should be thrown from that button; `load(null)` takes it off.
+- Big ones (from 1.6 m, with a head): he hangs on the face, they stagger blind (`foe.blind`) and bump into others. Small ones he bowls over. A nutcracker throws him back after 1.25 s: the hand button catches him while he is within 4.5 m.
+- On the ground: rolls, sits dizzy (longer the more he was used as a club), gets up, angry, back to the vacuum. On a roof or behind a fence: after 3 s he comes walking round a corner.
+- **Walter's attic** (`people/attic.js`, table ATTIC, plain street): the window in the gable over the front door stands open. A throw towards it (within 0.3 rad) is led to the gutter: he hangs and kicks, pulls himself up, sticks in the window with his belly, rummages, a crate with three bottles of the good milk flies out (later visits: one bottle), he jumps back and can be caught. For "being him": set `S.spots.attic.inside = (spot, done) => ...`, it is called instead of the rummaging.
+
+## The vacuum on a cart (`?vac=cart`, built Dec 26 so that Colin can compare; `people/cart.js`, table CART)
+- Two big wheels, a caster, planks, the motor with the balloon on top, a red pump with two gauges. Roger holds only the nozzle on a 1.75 m hose: slack it lies in the snow, tight the cart comes with a jerk. Own weight and speed: rolls on, leans, hops over curbs, catches on corners (free after 1.1 s with a hop), runs downhill by itself. He lets go of the nozzle when grabbed or knocked over, and picks it up again there. A full bag does not lift him: he runs to Santa and empties it.
+- In both versions each swallowed part makes a fat bulge that runs up the hose, crumbs a small one (table LUMP in `vac.js`).

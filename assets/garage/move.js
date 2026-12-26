@@ -40,7 +40,7 @@ export function pose(p, Tm, S) {
   crane(p, tr, where, open, dir, yaw, twist);
   if (ck) { const r = lin(t, C.roll, C.caught - .1); if (!F && S.scene && t < C.caught - .1) { const q = along(RAMP, r * r * .55 + r * .45); off(q[0], q[1] + .088, q[2], ck.position); ck.rotation.set(-(r * 1.95 / .088) , 0, HP, 'YXZ'); ck.rotation.set(0, HP, 0); ck.rotateX(HP); ck.rotateY(r * 1.95 / .088); ck.visible = t > .01; }
     else { ck.visible = has; ck.position.copy(where).addScaledVector(dir, .235); ck.quaternion.copy(qd); ck.rotateX(HP); ck.rotateY(-HP); }
-    set(p, 'ck_whole', g => { g.visible = !bit; }); set(p, 'ck_bit', g => { g.visible = bit; }); set(p, 'wet', g => { g.visible = !bit && (F ? true : t > C.wet - .1); }); }
+    set(p, 'ck_whole', g => { g.visible = !bit; }); set(p, 'ck_bit', g => { g.visible = bit; }); }
   // crumbs fall from his beard
   for (let i = 0; i < 7; i++) set(p, 'crumb' + i, g => { const k = Tm - (S.scene ? C.chew + .15 + i * .22 : S.crumb + i * .06), r = i * 2.4; g.visible = k > 0 && k < .5; if (!g.visible) return; const m = S.him.mouth, f = S.him.face; const e = Math.cos(r) * .05, o = .045 + .95 * k; g.position.set(m.x + f.x * o + f.z * e, m.y - .02 + .5 * k - 4.9 * k * k, m.z + f.z * o - f.x * e); g.rotation.set(k * 12, r, k * 7); });
   // ---- his chair. S.chair: how it takes his weight when he gets out of it (rise.js)
