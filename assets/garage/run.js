@@ -6,6 +6,7 @@ import { EAR, studio } from '../sound.js';
 import { use } from '../use.js';
 import { U } from '../../pieces/corner/look.js';
 import { limbs } from '../home/limbs.js';
+import { rig } from '../../pieces/corner/santa/rig.js';
 import { hatter } from '../houses/hat.js';
 import { peep } from './peep.js';
 import { pack } from '../pack.js';
@@ -62,12 +63,12 @@ export async function garage(S, r, cam, H, q) {
   const slap = { k: 0, at: V() }; let breath = 0;
   // ---- out of the chair. up = his clock while he does it (rise.js), hurry = the stick is pushed
   const RZ = riser(B), risen = V(), over = t => 1 - sm(t, 1.2, 2.4); let hurry = false, upT = 0;
-  const mpose = M.pose; M.pose = dt => {
+  const IK = rig(B), mpose = M.pose; M.pose = dt => { IK.undo();
     if (up > 0) { if (upT <= 0) { RZ.begin(V(ox + CHAIR[0], 0, oz + CHAIR[1]), FACE); if (held) { held = false; moved.forEach((x, i) => x.quaternion.copy(kept[i])); } } else RZ.undo(); upT = up; clip.setEffectiveWeight(0); mpose(dt); B.root.position.copy(P.pos); B.root.rotation.set(0, P.yaw, 0); RZ.quick = hurry; RZ.body(up); const g = RZ.onChair(risen.set(-.47, .70, .30), up, c2), k1 = sm(up, .05, .30) * (1 - sm(up, .62, .95)); if (k1 > .01) lookAt(g, .8 * k1); return strip(); }
     if (upT > 0) { upT = 0; RZ.undo(); }
     if (held) { held = false; moved.forEach((x, i) => x.quaternion.copy(kept[i])); }
     if (nap <= .001) { clip.setEffectiveWeight(0); mpose(dt); return strip(); }
-    const e = nap * nap * (3 - 2 * nap); if (nap >= .999) clip.sit(dt); else { clip.setEffectiveWeight(e * e * 8); mpose(dt); }
+    const e = nap * nap * (3 - 2 * nap); if (nap >= .999) { IK.tick(dt); clip.sit(dt); } else { clip.setEffectiveWeight(e * e * 8); mpose(dt); }
     held = true; moved.forEach((x, i) => kept[i].copy(x.quaternion)); breath += dt; const lie = Q.lie, br = Math.sin(breath * 1.7), sleep = asleep();
     B.root.position.copy(P.pos); B.root.rotation.set(0, P.yaw, 0); B.model.position.set(0, 0, 0); B.model.rotation.set(-TILT * lie * e, 0, 0); B.root.updateMatrixWorld(true); hp.setFromMatrixPosition(bone('Hips').matrixWorld); local(0, SEAT + .20, -.06 + .03 * lie, c); B.model.position.y += (c.y - hp.y) * e; hp.sub(c); const back2 = hp.x * Math.sin(P.yaw) + hp.z * Math.cos(P.yaw); B.model.position.z -= back2 * e; B.root.updateMatrixWorld(true);
     side.set(Math.cos(P.yaw), 0, -Math.sin(P.yaw)); fwd.set(Math.sin(P.yaw), 0, Math.cos(P.yaw));
