@@ -9,17 +9,17 @@ export const SX = -1.0, SZ = -1.95, SH = .5, BACK = { x0: -2.95, x1: 1.15, z0: -
 // every place on the two one can stand on
 export const onStage = (x, z, r = 0) => (x > BACK.x0 - r && x < BACK.x1 + r && z < BACK.z1 + r) || (x > CAT.x0 - r && x < CAT.x1 + r && z < CAT.z1 + r);
 // the bar: from the taps at the back wall forward, a bow, then towards the wall on the right. n = the side the guests are on
-export const BX = 2.5, BZ = -1.1, RB = 1.0, BW = .3, TOP = 1.02, L1 = 3.0, ARC = Math.PI / 2 * RB, L2 = 1.1;
+export const BX = 2.5, BZ = .5, RB = 1.0, BW = .3, TOP = 1.02, L1 = 4.6, ARC = Math.PI / 2 * RB, L2 = 1.1;
 export const BAR = { all: L1 + ARC + L2, L1, ARC, cuts: Array.from({ length: 10 }, (_, i) => L1 + ARC * i / 9),
   at(s) { if (s <= L1) return { x: BX, z: BZ - L1 + s, nx: -1, nz: 0 }; if (s >= L1 + ARC) return { x: BX + RB + s - L1 - ARC, z: BZ + RB, nx: 0, nz: 1 }; const a = (s - L1) / RB, c = Math.cos(a), n = Math.sin(a); return { x: BX + RB - c * RB, z: BZ + n * RB, nx: -c, nz: n }; } };
 // stools: how far along the bar; a sitter's middle is OUT from the bar's middle line, his glass stands LANE from it
-export const STOOLS = [.55, 1.5, 2.45, 3.32, 3.98, 4.65], ROGER = 5.35, HAT = 4.32, LAMPS = [.75, 2.2, 3.75, 5.1], OUT = .62, LANE = .235;
+export const STOOLS = [1.0, 2.6, 3.82, 4.62, 5.42, 6.15], ROGER = 6.95, HAT = 6.5, LAMPS = [.9, 2.6, 4.2, 5.6], OUT = .62, LANE = .235;
 export const DOOR = { x: -2.6, w: 1.1, h: 2.2 }, WINF = { x0: .7, x1: 3.9, y0: .95, y1: 2.5 }, WINR = [{ z: -1.5, w: 1.35 }, { z: 1.55, w: 1.35 }].map(w => ({ ...w, y0: .95, y1: 2.5 }));
 export const SPOT = [1.35, FY + 2.42, 2.35], TAP = { x0: 1.97, x1: 4.02, z0: -4.98, z1: -4.1 }, CURT = { z: -4.15, x: 1.72, top: FY + 2.52 };
 // two candy canes hold up the ceiling (POLES[0] turns), the four lamps on their beam: [across, colour]
 export const POLES = [[-2.62, -2.80], [.82, -2.80]], CANS = [[-2.35, 0], [-1.62, 1, 1], [-.38, 1, 1], [.35, 0]], CANZ = -1.75;
 // armchairs at the catwalk: [x, z, which way it looks]. Free places: HOLLY (the pole on the left), CAROL (the back stage, right), the bead curtain to the lap room (left wall)
-export const CHAIRS5 = [[-3.05, -.55, 1.30], [-3.05, .85, 1.75], [1.02, .75, -1.75]], HOLLY = [-2.25, -2.75], CAROL = [.35, -3.0], BEADS = { z: -2.75, w: .9 }, BOOTH = { x0: -5.45, x1: -4.10, z0: -4.75, z1: -3.45 };
+export const CHAIRS5 = [[-3.05, -.55, 1.30], [-3.05, .85, 1.75], [1.00, -1.15, -1.45]], HOLLY = [-2.25, -2.75], CAROL = [.35, -3.0], BEADS = { z: -2.75, w: .9 }, BOOTH = { x0: -5.45, x1: -4.10, z0: -4.75, z1: -3.45 };
 export const TABLES = [[4.28, 3.80], [2.95, 4.35], [1.15, 4.10]], LEAK = [5.05, .45], FAN = [.55, 3.15];
 // a flat surface out of many small ones, so that painted light can lie on it. O corner, D along, E up (unit vectors; the face looks along D x E), tile = { pl, w, h }: metres one picture covers; every other one is mirrored. holes [u0, u1, v0, v1]
 export function sheet(B, O, D, E, w, h, tile, holes = [], cell = .5, o = {}) {

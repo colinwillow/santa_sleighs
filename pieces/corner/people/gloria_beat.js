@@ -7,7 +7,7 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (x, a, b) =
 // measured in cl_floor_loop: seconds of one half beat, how many the loop has, when the first one falls
 export const TUNE = { loop: 'cl_floor_loop', half: .40125, all: 128, first: .225 };
 // up: radians of the shoulder girdle; arm: how much of it the arms take back, so that they hang; out: arms away from her body; chest, head: against the shoulders; go: from which part of a beat to which they move; wide: metres she drifts; bars: beats there, stay, back, stay
-export const SHOULDERS = { up: .34, arm: .85, out: .10, chest: .045, twist: .05, head: .035, go: [.34, .97], back: .10, wide: .17, tilt: .035, bars: 8 };
+export const SHOULDERS = { up: .50, arm: .86, out: .12, chest: .060, twist: .06, head: .035, go: [.34, .97], back: .10, wide: .34, tilt: .05, bars: 8 };
 export function clock(A) { let n = 0; return { get n() { return n; }, step(dt, rate = 1) { n += dt * rate / TUNE.half; const q = playing(A.root, TUNE.loop); if (q === null) return; let d = ((q - TUNE.first) / TUNE.half - n) % TUNE.all; if (d > TUNE.all / 2) d -= TUNE.all; if (d < -TUNE.all / 2) d += TUNE.all; n += Math.abs(d) > 3 ? Math.round(d / 2) * 2 + (d - Math.round(d / 2) * 2) * .2 : d * (1 - Math.exp(-6 * dt)); } }; }
 // 1 = her left shoulder is up, -1 = her right one; on every whole number one of them has arrived
 export const saw = n => { const i = Math.floor(n), f = n - i, a = i % 2 ? -1 : 1, e = sm(f, ...SHOULDERS.go); return a * (1 - 2 * e) * (1 - SHOULDERS.back * Math.sin(Math.PI * clamp(f / SHOULDERS.go[0]))); };
@@ -17,4 +17,4 @@ export function shimmy(K, p, n, k) { if (k <= .001) return; const S = SHOULDERS,
   K.turn('Spine1', fwd, -d * S.tilt); K.turn('Spine2', fwd, -s * S.chest); K.turn('Spine2', UP, s * S.twist);
   for (const [n1, q] of [['Left', 1], ['Right', -1]]) { K.turn(n1 + 'Shoulder', fwd, s * S.up); K.turn(n1 + 'Arm', fwd, -s * S.up * S.arm + q * S.out * k); }
   // the head stays where it is, straight: only the smallest nod against it
-  K.turn('Neck', fwd, s * S.chest * .6 + d * S.tilt * .6); K.turn('Head', fwd, s * S.head * .4); void m; }
+  K.turn('Neck', fwd, s * S.chest * .5 + d * S.tilt * .5); K.turn('Head', fwd, s * S.chest * .5 + d * S.tilt * .5); K.turn('Head', UP, -s * S.twist); void m; }
