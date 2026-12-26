@@ -85,12 +85,12 @@ export function play({ aim, flakes }) {
   const show = { on: false, t: 0, to: [SX, y + SH, SZ], up: 1.0, open: 0, cue: -1, next: 0, fell: -1, seen: false }, HOME = [SX, y + SH, SZ - .05], LOOK = [SX, y + SH, CURT.z + .25]; let C = null;
   const begin = () => { if (show.on) return false; show.on = true; show.t = 0; show.seen = true; show.fell = -1; beam.u = 0; show.to = HOME; show.up = 1; A.say('pl_relay', .9); if (seatK && m.seat !== null) { const q = at(m.seat); face(q.ry + Math.PI + watch(q)); } return true; };
   const stopShow = () => { if (show.on) C.star?.gone?.(); show.on = false; show.cue = -1; show.t = 0; show.fell = -1; roll.on = false; beam.u = 0; show.to = HOME; show.up = 1; };
-  const ENTRY = 2.06; let lead = 0, was = false; // he has gone out: everything stops, next time the number can be had again
+  const ENTRY = [2.06, 2.52]; /* upright, sideways */ let lead = 0, was = false; // he has gone out: everything stops, next time the number can be had again
   function stage(dt, p) {
     if (round && round.t < 1) { const t0 = round.t; round.t = Math.min(1, t0 + dt / 1.1); round.H.C.turn({ yaw: round.d * (sm(round.t, 0, 1) - sm(t0, 0, 1)), pitch: 0 }); }
     if (!!A.inside !== was) { was = !!A.inside; show.seen = false; if (!was) stopShow(); else lead = .35; }
     // he has come in: the picture comes round a little towards the three at the bar, once, and only if he walked straight in
-    if (lead > 0 && (lead -= dt) <= 0) { const h = globalThis.CORNER?.H; if (h && !sitter(h).busy) { const d = Math.PI * 2 + A.root.rotation.y - h.C.yaw; if (Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) < .6) { H1 = h; face(ENTRY + Math.PI); } } }
+    if (lead > 0 && (lead -= dt) <= 0) { const h = globalThis.CORNER?.H; if (h && !sitter(h).busy) { const d = Math.PI * 2 + A.root.rotation.y - h.C.yaw; if (Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) < .6) { H1 = h; face(ENTRY[innerWidth > innerHeight ? 1 : 0] + Math.PI); } } }
     if (show.cue > 0) { /* the star is still on her way to the curtain */ if (show.cue < .6 && C.star?.ready && !C.star.ready()) show.cue = .6; if ((show.cue -= dt) <= 0) begin(); } const w2 = 2 * CURT.x / PANELS, S = p.strand; let open = 0;
     if (show.on) { const t0 = show.t, t = show.t += dt, ran = x => t0 < x && t >= x, star = C.star, end = star ? 3.2 + (star.time || 20) : 10.4;
       if (ran(1.0)) { A.say('ms_rope', .8, 1.1); A.say('ms_rustle', .9, .8); } open = sm(t, 1.0, 2.7) * (1 - sm(t, end, end + 1.6)); if (ran(1.5)) { show.to = LOOK; show.up = 1.05; } if (ran(end)) { A.say('ms_rustle', .8, .9); show.to = HOME; show.up = 1; }
