@@ -1,6 +1,6 @@
 // What stands and hangs in his garage, after Colin's picture (images/feedback/push/story/garage_target.jpg): open rafters, big bulbs on black cables, the desk with the cookie hopper, the bench with its board, the red chest, the sleigh's blocks.
 // On top of it the mess: bottles, crumbs, laundry, tins. One part per wall, so that a wall and what hangs on it are hidden together (run.js) and the draws stay few. What moves on the desk is in props.js.
-import { ROOM as R, DESK, SLEIGH, WEST, LAMP } from './plan.js';
+import { ROOM as R, DESK, SLEIGH, WEST } from './plan.js';
 import { board, cram, mess } from './mess.js';
 import { T, INK, rnd, cyl, lathe, ball, torus, rod, soft, patch, cookie } from '../home/lib.js';
 const HP = Math.PI / 2, TAU = Math.PI * 2, TIN = 0x9aa197, TIND = 0x5f665d, BRASS = 0xb98d3c, RED = 0xb03a2c, CREAM = 0xd9cba0, TEAL = 0x5f8a80, TEALD = 0x3f6259, MUST = 0xd09a35, WOOD = 0x8f6440, WOODD = 0x5f4128, RUST = 0x8a5a38, metal = (c, o) => ({ c, t: 'metal', ...o }), wood = (c = WOOD, o) => ({ c, t: 'wood', ink: .012, ...o }), paint = (c, o) => ({ c, t: 'paint', ink: .013, ...o });
@@ -71,6 +71,5 @@ export function fit(P) {
     tin(B, -3.95, y, 4.35, .15, .14, TEAL); tin(B, -3.94, y + .175, 4.36, .14, .12, RED); tin(B, -.62, y, d - .28, .14, .12, 0xc9bb95, { open: 1, ry: 2.6 });
     // cookies and crumbs, everywhere he has been
     for (let i = 0; i < 9; i++) { const x = -1.0 + D() * 2.0, z = 1.2 + D() * 3.6; if (D() < .6) cookie(B, x, .040, z, .06 + D() * .02, D() * 6); for (let j = 0; j < 4; j++) { B.push(x + (D() - .5) * .35, .043, z + (D() - .5) * .35, D() * 6); B.poly([[-.020, 0, .013], [.020, 0, .015], [.024, 0, -.009], [-.007, 0, -.020]], { c: 0xb0763a, ink: 0 }); B.pop(); } } }
-  P.put('lamp', 'home/lamp', { at: [LAMP[0], .036, LAMP[1]], rot: [0, .4, .05] });
   mess(P);
 }

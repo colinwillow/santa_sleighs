@@ -2,7 +2,7 @@
 export const ROOM = { x0: -4.2, x1: 4.9, d: 7.7, h: 3.5, top: .95, gate: [-2.0, 2.0, 2.9] }, AT = [-.65, 3.45];
 // the recliner: where its seat is, which way it looks. SEAT = the bottom of the hollow he has sat into it: his hips are 39 cm lower there than standing. The clock stands at the back wall and reaches for him
 // WEST, SOUTH: how far the left and the back wall have moved out since everything was first put down; what stands there goes with them
-export const WEST = ROOM.x0 + 3.5, SOUTH = ROOM.d - 6.2, LAMP = [ROOM.x0 + .42, 5.02];
+export const WEST = ROOM.x0 + 3.5, SOUTH = ROOM.d - 6.2;
 export const CHAIR = [-1.50, 5.50], FACE = Math.PI - .30, SEAT = .125, CLOCK = [-.05, 7.12, Math.PI + .34], TILT = .52;
 // along the right wall (its own axes: x = z of the room, z = out of the wall): crate of bottles, rail above it, cradle, mug, gutter, ramp
 export const CRATE = [3.28, .92, .40], RAIL = 2.62, CRADLE = [4.52, 1.78, .42], MUG = [4.98, 1.10, .46], RAMP = [[3.02, 2.40, .30], [4.20, 2.12, .30], [4.98, 1.86, .30]];
