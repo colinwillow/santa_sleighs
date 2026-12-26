@@ -22,7 +22,7 @@ Shut: rust, mustard, dirt, as now. What comes OUT is rich and saturated and glow
 170,000 triangles / 200 draws in the picture, on the street, upright and sideways, open car included. Recorded sounds only. Shake only when the rocket lights, short.
 
 ## The first big car (rounds 1 and 2) is gone
-It hung on the wagon and Colin did not like its look. Its files were removed on Dec 26 (last in git at 71451c4d: `assets/cars/big.js`, `assets/bigcar/`, `drive/bigrun.js`, `drive/bigfire.js`); flying and its camera live on in the coupe.
+It hung on the wagon and Colin did not like its look. Its files were removed on Dec 26 (last in git at 71451c4d: `assets/cars/big.js`, `assets/bigcar/`, `drive/bigrun.js`, `drive/bigfire.js`); what was learned about flying went into the coupe's hover.
 
 ## TWO STEPS: FIRST IT IS STILL A CAR (Colin, Dec 26)
 **Colin**, with a picture of a red sports car full of home-made gear: "this car could look like a completely normal car and then when you get into it like the back thing kind of opened up, the rockets kind of stick out, front hood transforms a little bit." "Let's see where it goes", "I don't know if this is the best reference." (Correction: he made the picture himself in Midjourney; it is now in the repo as colin_1.) It shows a real make of car: neither that car nor its badge is rebuilt. Ours stays the rusty mustard station wagon.
@@ -66,7 +66,7 @@ What the picture does well, in words:
 - The car itself: 19,600 triangles.
 - **Santa in it (coupe_2):** leans back, left elbow on the door, milk in that hand, right hand on the wheel, now and then a swig. Numbers: `coupe` in `cabs.js` (`LOW`, `aft`, `back`, `chin`), `HOLD` and `ELBOW` in `couperun.js`. His hips' own axes: z is up, y is back.
 - The car stands .12 m higher on the snow (`lift` in `CARS.coupe`); fire light and headlights on the snow: `LIGHT` in `drive/coupefire.js`; smoke: `SMOKE` in `couperun.js`.
-- **Flying is ready but NOTHING STARTS IT: Colin decides whether this car flies.** `drive/coupefly.js` (`FLY`, `CAM`). To try it with him at the wheel, in the console: `DRIVE.big.take()`, down again `DRIVE.big.land()`.
+- **It hovers** (`drive/coupefly.js`, table `HOVER`). The rocket button (or Q): **a tap** = the round engines swing down, the wheels fold flat, it rises .76 m, floats, dips and sways; the next tap = down onto its wheels (something under it: it knocks and stays up). **Held** = boost, on wheels and hovering: the round engines flare within .15 s and push, the four boosters light when they are out; on the road the round ones then go in. The left thumb drives as on the road; the right one up = climb (7.6 m at most), down = sink, sideways = camera. It lifts itself over what lies under it. The leave button: it lands first. It climbs over cars, fences and low roofs; the sky is the sleigh's.
 - Measured upright at 390 x 844 from the game's camera: 117,000 to 123,000 triangles, 110 draws, whole picture.
 - **Smoke (coupe_3):** the balls of the shared smoke with a paint of their own (`FRAG` in `drive/coupefire.js`): no line, the rim crumbles, old ones go to pieces, the side towards the flames is warm.
 - **Upright driving view, all cars:** `VIEW.sky` in `drive/index.js` = how high the horizon lies (.34: a third from the top). Sideways unchanged.
