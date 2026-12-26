@@ -26,12 +26,14 @@ export function sharp(r, q) {
   const flat = m => m.transparent && (m.polygonOffset || m.blending === T.CustomBlending && m.blendSrc === T.ZeroFactor);
   // where a see-through thing really is. Points written straight into the world leave the mesh itself at 0,0,0: such a mesh says it (userData.at = a point), else its first point or first copy is taken
   const where = (o, v) => { if (o.userData.at) return v.copy(o.userData.at); v.setFromMatrixPosition(o.matrixWorld); if (!o.frustumCulled && v.lengthSq() < 1e-6) { const p = o.geometry.attributes.position; if (o.isInstancedMesh) { const a = o.instanceMatrix.array; v.set(a[12], a[13], a[14]); } else if (p) v.fromBufferAttribute(p, 0); } return v; };
+  // the same for a whole thing (his sack): root.userData.at
+  const rp = new T.Vector3(), root = o => o.userData.at || rp.setFromMatrixPosition(o.matrixWorld);
   function mark(scene, cam) { list.length = keep.length = hero.length = some.length = 0; const loose = []; cam.getWorldDirection(look);
     // s: 0 the world, 1 sharp, -1 asked for it but was not among the nearest
-    const walk = (o, s) => { if (!o.visible) return; const k = s ? 0 : o.userData.sharp; if (k > 1) { hero.push(o); s = 1; } else if (k) { v.setFromMatrixPosition(o.matrixWorld).sub(cam.position); const n = v.length(); if (n < SHARP.near && v.dot(look) > -1.5) { some.push([n, o]); return; } }
+    const walk = (o, s) => { if (!o.visible) return; const k = s ? 0 : o.userData.sharp; if (k > 1) { hero.push(o); s = 1; } else if (k) { v.copy(root(o)).sub(cam.position); const n = v.length(); if (n < SHARP.near && v.dot(look) > -1.5) { some.push([n, o]); return; } }
       const m = o.material; if (m && o.layers.mask) { if (o.isPoints || s > 0 && !flat(m)) list.push(o); else if (m.transparent && !flat(m) && !m.stencilWrite) loose.push(o); } for (const c of o.children) walk(c, s); }; walk(scene, 0);
       some.sort((a, b) => a[0] - b[0]).forEach(([, o], n) => { if (n < SHARP.many) hero.push(o); walk(o, n < SHARP.many ? 1 : -1); });
-      for (const o of loose) { where(o, v); const n = v.distanceTo(cam.position); for (const h of hero) { const e = h.matrixWorld.elements; if (Math.hypot(e[12] - v.x, e[13] - v.y, e[14] - v.z) < 3 || n < 1.5) { list.push(o); break; } } } for (const o of list) { keep.push(o.layers.mask); o.layers.mask = TOP; } }
+      for (const o of loose) { where(o, v); const n = v.distanceTo(cam.position); for (const h of hero) { if (root(h).distanceTo(v) < 3 || n < 1.5) { list.push(o); break; } } } for (const o of list) { keep.push(o.layers.mask); o.layers.mask = TOP; } }
   function draw(scene, cam) { const k = L[i]; r.info.reset(); if (k >= d || !able()) { r.render(scene, cam); return; }
     const w = Math.max(1, Math.round(size.x * k)), h = Math.max(1, Math.round(size.y * k)); if (!rt || rt.width !== w || rt.height !== h) { if (rt) drop(rt); rt = target(w, h); lay.uniforms.tC.value = rt.texture; lay.uniforms.tZ.value = rt.depthTexture; lay.uniforms.uE.value.set(1 / w, 1 / h, SHARP.crisp); }
     const lm = cam.layers.mask, ac = r.autoClear, au = scene.matrixWorldAutoUpdate; full.copy(PX); scene.updateMatrixWorld(); scene.matrixWorldAutoUpdate = false; mark(scene, cam);
