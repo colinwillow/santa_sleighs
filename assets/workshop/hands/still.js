@@ -1,6 +1,6 @@
 // 2. THE MILK STILL. A brick stove, the drum of a washing machine, laboratory glass, a length of copper pipe, a tap. He turns the tap: the drum begins to shake, the milk comes round the pipe in lumps one can follow (he does), and one glass fills, exactly to the brim. He shuts it off and drinks.
 // He may leave at any moment. The tap stays as he left it: then the glass runs over, and there is milk on the floor until somebody turns it off.
-import { T, C, V, UP, ONE, HP, TAU, sm, c01, wob, damp, cyl, lathe, ball, torus, rod, soft, patch, hose, curve, bolt, metal, wood, paint, clothy, meet, put, rnd, INK } from './lib.js';
+import { T, C, V, UP, ONE, HP, TAU, sm, c01, wob, damp, cyl, lathe, ball, torus, rod, soft, patch, hose, curve, bolt, metal, wood, paint, clothy, meet, peek, put, rnd, INK } from './lib.js';
 import { drink } from './drink.js';
 import { use } from '../../use.js';
 // tap: axis of the handle, to the left of the spout, so that he does not stand in front of the glass. glass: where it stands, spout: where the milk comes out. fill: seconds until it is full, way: seconds the milk needs to get there
@@ -69,7 +69,7 @@ function live(A, E, X) {
   // ---- the tap in his hand
   const h = { g: p.tap, T: TAP, face, depth: 0, near: .74, pace: 1.25, say: () => E.say('wh_peg', .3, 1.5), gone: () => { hold = null; }, then: () => { if (M.level >= .98 && M.home && M.a === 0) take(); } };
   const eyes = s => { s.eye ||= V(); if (M.run < S.way) E.w(...way(M.run / S.way).toArray(), s.eye); else E.w(S.glass[0], S.glass[1] + .05 + .17 * M.level, S.glass[2], s.eye); };
-  const turn = (x, dt, s) => { if (x <= dt * 1.01) { st = { from: M.a, shut: 0 }; E.say('wh_squeal', .3, 1.2); } hold = true; const set = a => { M.a = a; p.tap.rotation.z = a; p.tap.updateMatrixWorld(true); }; s.body = .55;
+  const turn = (x, dt, s) => { if (x <= dt * 1.01) { st = { from: M.a, shut: 0 }; E.say('wh_squeal', .3, 1.2); } hold = true; const set = a => { M.a = a; p.tap.rotation.z = a; p.tap.updateMatrixWorld(true); }; s.body = .55; peek(E, [1.62, 1.62, 1.05], [.42, 1.12, .34]);
     // somebody left it open: he only turns it off
     if (st.from > .5 && !st.shut) st.shut = Math.max(x, .12); if (st.shut) { const u = x - st.shut, k = sm(u, .02, .34); set((st.from > .5 ? st.from : S.open) * (1 - k) - .06 * wob(u, .34, 30, 12)); eyes(s); if (!st.off && u > .30) { st.off = 1; E.say('wh_tap', .6, .9); } s.hand = 1 - sm(u, .36, .54); if (u > .56) { set(0); hold = null; return false; } return .05 * k; }
     const u = x - .24; if (u < 0) { set(.05 * sm(x, .02, .16) + .008 * Math.sin(x * 70)); return .10 * sm(x, 0, .2); } if (!st.gave) { st.gave = 1; E.say('wh_tap', .7, 1.1); } set(.05 + (S.open - .05) * sm(u, 0, .30) + .05 * wob(u, .30, 30, 12)); eyes(s);
