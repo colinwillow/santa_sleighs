@@ -23,6 +23,8 @@ export async function waitress(S, H, A) {
   const to = (at, dt) => p.walk(...w3(...at), dt);
   // danger: down behind the counter in half a second (from wherever she is standing), up again slowly, her hair first. While she is down nobody is served; what she had begun she takes up again at her place
   const duck = on => { if (on === (stage === 'down')) return; if (on) { delete FADES.stand; FADES.duck = .5; stage = 'down'; p.go('duck'); } else { FADES.stand = 1.7; stage = 'up'; p.go('stand'); t = 0; } };
+  // nobody hits her: down she goes, and up again when it is over (struck.js)
+  let own = false; p.dodge = on => { if (on) { own = stage === 'home' && !job; if (own) duck(true); } else if (own) { own = false; duck(false); } };
   const W = { p, duck, get now() { return p.now; }, get pos() { return p.pos; }, B: p.B, get stage() { return stage; }, get job() { return job; }, step(dt) {
     t += dt; wait -= dt; const seen = R.jug.visible, me = inside(v.copy(H.P.pos)), near = Math.hypot(me.x - inside(a.copy(p.pos)).x, me.z - a.z);
     if (stage === 'down' || stage === 'up') { p.face(ry, dt, 6); const z = w3(inside(a.copy(p.pos)).x, stage === 'down' ? LOW : Z), k = 1 - Math.exp(-(stage === 'down' ? 7 : 2.2) * dt); p.pos.x += (z[0] - p.pos.x) * k; p.pos.z += (z[1] - p.pos.z) * k; if (stage === 'up' && t > 2.4) { delete FADES.stand; stage = 'back'; W.path = [HOME]; p.go('walk'); } }
