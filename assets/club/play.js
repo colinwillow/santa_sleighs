@@ -15,15 +15,15 @@ import { meet } from '../diner/near.js';
 import { burst } from '../burst.js';
 import { limbs } from '../home/limbs.js';
 import { turned, pt } from '../diner/geo.js';
-import { HX, HZ, FY, H, CEIL, BAR, BW, TOP, STOOLS, LANE, SX, SZ, SR, SH, RB, SPOT, CURT, POLE, DOOR } from './plan.js';
+import { HX, HZ, FY, H, CEIL, BAR, BW, TOP, STOOLS, LANE, SX, SZ, SR, SH, RB, BZ, L1, L2, HAT, TABLES, SPOT, CURT, POLE, DOOR } from './plan.js';
 import { seatOf, glass, milk as bottle } from './bar.js';
 import { PANELS, SNOW } from './stage.js';
 import { CHURN, PIANO } from './things.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (t, a, b) => { const x = clamp((t - a) / (b - a)); return x * x * (3 - 2 * x); }, y = FY, on = FY + TOP + .008, CX = CHURN[2], OUT = [CX, -4.118], TALL = .21, BIG = .19;
 // what stands loose on the bar: [name, how far along, off the middle, what, turned]
-const LOOSE = [['l_milk0', 1.35, -.12, 1], ['l_milk1', 4.7, -.15, 1], ['l_milk2', 6.05, -.12, 0], ['l_milk3', 8.05, -.14, 1], ['l_glass0', 2.5, -.02, 2], ['l_glass1', 3.75, -.10, 2], ['l_glass2', 5.75, -.05, 2], ['l_glass3', 7.05, -.02, 2], ['l_jug', 3.40, -.1, 3], ['l_hat', 6.62, .0, 4]];
+const LOOSE = [['l_milk0', 1.55, -.12, 1], ['l_milk1', 5.8, -.15, 1], ['l_milk2', 8.3, -.13, 0], ['l_milk3', 10.5, -.02, 1], ['l_glass0', 2.55, -.06, 2], ['l_glass1', 4.75, -.10, 2], ['l_glass2', 7.55, -.08, 2], ['l_glass3', 9.45, -.02, 2], ['l_jug', 7.0, -.12, 3], ['l_hat', HAT, -.04, 4], ['l_glass4', [TABLES[0][0] - .2, y + .80, TABLES[0][1] - .16], 0, 2], ['l_milk4', [TABLES[0][0] + .2, y + .80, TABLES[0][1] + .14], 0, 0]];
 export function loose(P, hat) {
-  LOOSE.forEach(([n, s, off, k], i) => { const q = pt(BAR, s, off, on), B = P.part(n, { at: q, rot: [0, i * 1.7, 0], mat: k === 4 ? 'cloth' : 'glass', hp: 1 }); if (k < 2) bottle(B, k * .7); else if (k === 2) glass(B, i % 3 ? 0 : .12); else if (k === 3) { turned(B, [[.07, 0], [.085, .02], [.085, .13], [.06, .2], [.066, .23]], { c: 0xc4bda2, t: 'paint', ink: .008 }, 12); B.pipe([[.08, .17, 0], [.14, .16, 0], [.13, .06, 0], [.085, .05, 0]], .009, { c: 0x3a4a48, ink: .004 }, 5); turned(B, [[.067, .225], [.07, .235], [.062, .235]], { c: 0x3a4a48, hull: 0, ink: 0 }, 12); } else hat(B); });
+  LOOSE.forEach(([n, s, off, k], i) => { const q = s.length ? s : pt(BAR, s, off, on), B = P.part(n, { at: q, rot: [0, i * 1.7, 0], mat: k === 4 ? 'cloth' : 'glass', hp: 1 }); if (k < 2) bottle(B, k * .7); else if (k === 2) glass(B, i % 3 ? 0 : .12); else if (k === 3) { turned(B, [[.07, 0], [.085, .02], [.085, .13], [.06, .2], [.066, .23]], { c: 0xc4bda2, t: 'paint', ink: .008 }, 12); B.pipe([[.08, .17, 0], [.14, .16, 0], [.13, .06, 0], [.085, .05, 0]], .009, { c: 0x3a4a48, ink: .004 }, 5); turned(B, [[.067, .225], [.07, .235], [.062, .235]], { c: 0x3a4a48, hull: 0, ink: 0 }, 12); } else hat(B); });
   // Santa's glass: its foot is the origin; the milk in it and the glass above the milk are parts, so that it can go down
   P.part('milk', { at: [OUT[0], on, OUT[1]], mat: 'glass', hp: 1 }); turned(P.part('milk_in', { parent: 'milk', mat: 'glass', hp: 1 }), [[.042, 0], [.048, .006], [.050, 1]], { c: 0xf4ecd2, e: .85, ink: .005 }, 10); turned(P.part('milk_air', { parent: 'milk', mat: 'glass', hp: 1 }), [[.051, 0], [.057, 1], [.053, 1], [.049, .05], [0, .05]], { c: 0xb9cfc2, e: .25, ink: 0 }, 10);
   turned(P.part('stream', { at: [OUT[0], on, OUT[1]], mat: 'glass', hp: 1 }), [[.009, 0], [.012, .17]], { c: 0xf4ecd2, e: .85, ink: 0 }, 6);
@@ -74,10 +74,10 @@ export function play({ aim, flakes }) {
       else if (m.ph === 'there' && (m.let = (m.let || 0) + dt) < .35 && sip < 0) { const q = lane(m.want - .07); o.reach = { side: 'Left', k: 1 - sm(m.let, .1, .35), at: B.root.localToWorld(w.set(q[0], on + .075, q[2])).clone() }; busy = true; }
       if (busy) { if (sip >= 0) o.free = 'Right'; C.sway(o); } CAM.swim = k * k * .9 + (tumble > 0 ? .5 * Math.sin(clamp(tumble / 2.6) * Math.PI) : 0); } }; });
   // ---- the light: its way round, and where it falls
-  const hat = pt(BAR, 6.62, 0, on), WAY = [[SX, y + SH, SZ - .05, 0], [POLE[0] + .25, y + SH, POLE[1] + .35, 0], [CURT.x - .7, y + SH, CURT.z + .55, 0], [...hat, 0], null, [DOOR.x, y, HZ - .8, 0], [PIANO.x + .8, y, PIANO.z, 0]], beam = { u: 0, turn: 0 };
+  const hat = pt(BAR, HAT, -.04, on), WAY = [[SX, y + SH, SZ - .05, 0], [POLE[0] + .25, y + SH, POLE[1] + .35, 0], [CURT.x - .7, y + SH, CURT.z + .55, 0], [...hat, 0], null, [DOOR.x, y, HZ - .8, 0], [PIANO.x + .8, y, PIANO.z, 0]], beam = { u: 0, turn: 0 };
   const swing = (dt, H) => { me = H.P; beam.turn = .3; beam.u = (beam.u + dt * .62) % WAY.length; lift ||= lifter(H); lift.at.copy(A.root.localToWorld(rod(w))); lift.want = 1; };
   // the end of the broom stick on its back
-  const rod = v => { A.parts.spot.updateWorldMatrix(true, false); return A.root.worldToLocal(A.parts.spot.localToWorld(v.set(0, -1.33, -.34))); };
+  const rod = v => { A.parts.spot.updateWorldMatrix(true, false); return A.root.worldToLocal(A.parts.spot.localToWorld(v.set(0, -1.01, -.32))); };
   const light = (dt, foe) => { beam.turn -= dt; if (beam.turn > 0) { if (Math.random() < dt * 5) A.say('st_creak', .35, 1.5); } const i = Math.round(beam.u) % WAY.length, snap = beam.turn <= 0 && !show.on; if (snap) { const d = i - beam.u; beam.u += (Math.abs(d) > 2 ? 0 : d) * (1 - Math.exp(-4 * dt)); if (Math.abs(d) > 2) beam.u = 0; } const q = k => WAY[k % WAY.length] || (me ? (A.root.worldToLocal(w.copy(me.pos)), [w.x, y, w.z]) : WAY[0]), a = q(Math.floor(beam.u)), b = q(Math.floor(beam.u) + 1), f = sm(beam.u % 1, 0, 1), to = show.on ? show.to : [0, 1, 2].map(k => a[k] + (b[k] - a[k]) * f), k = 1 - Math.exp(-(show.on ? 2.6 : 9) * dt); aim.to.x += (to[0] - aim.to.x) * k; aim.to.z += (to[2] - aim.to.z) * k; aim.floor += (to[1] - aim.floor) * k; aim.to.y += (to[1] + (show.on ? show.up : .5) - aim.to.y) * k; };
   // ---- the pianola
   const roll = { on: false, t: 0, vol: 0 }; const music = (dt, p) => { roll.vol = clamp(roll.vol + dt * (roll.on ? 2 : -3)); if (roll.vol > 0) A.hum('cl_roll_loop', .75 * roll.vol, .965 + .035 * roll.vol); if (roll.on) roll.t += dt; for (let i = 0; i < 4; i++) { const k = roll.on ? Math.max(0, Math.sin(roll.t * (7.1 + i * 1.3) + i * 2)) ** 4 * (Math.sin(roll.t * 1.7 + i) > -.4 ? 1 : 0) : 0, g = p['keys' + i]; g.rotation.x += (.075 * k - g.rotation.x) * (1 - Math.exp(-28 * dt)); } };
@@ -99,9 +99,9 @@ export function play({ aim, flakes }) {
   const boot = H => { if (kick === false) return; const hit = K => { K.go(); kicks = { K, H, t: 0 }; }; if (kick) hit(kick); else { kick = false; act(H.M, 'kick').then(K => { kick = K; hit(K); }); } }; let kicks = null;
   const thump = () => { jolt = 1; A.say('imp_metal', 1, .7); A.say('st_tin', .8, .7); snow(4); };
   // ---- blows
-  const war = fight({ y, on, HX: HX - .1, HZ: HZ - .1, CEIL, bar: [-RB - .3, RB + .3, -4.1, SZ + RB + .3], tables: [], door: [DOOR.x, HZ], shown: () => true, puddle: null, wet: '', sticky: /^$/, brittle: /^l_(milk|glass|jug)/, open() { }, lamps: [],
-    solid: (x, z) => { const r = Math.hypot(x - SX, z - SZ), bow = z > SZ ? Math.abs(r - RB) < BW : Math.abs(Math.abs(x) - RB) < BW && z > (x < 0 ? SZ - 1.8 : SZ - .7); return bow ? on : r < SR ? y + SH : y; },
-    stools: STOOLS.map((_, i) => ['seat' + i, seatOf(i).x, seatOf(i).z]), loose: [...LOOSE.map(([n, , , k]) => [n, k === 4 ? .06 : .04, k === 4 ? 'dn_flop' : k === 3 ? 'st_china' : 'ms_clink', null, k === 3 ? .8 : 1]), ...STOOLS.map((_, i) => ['seat' + i, .1, 'st_tin', null, .6, 2])],
+  const war = fight({ y, on, HX: HX - .1, HZ: HZ - .1, CEIL, bar: [-RB - .3, RB + .3, -4.1, BZ + RB + .3], tables: [], door: [DOOR.x, HZ], shown: () => true, puddle: null, wet: '', sticky: /^$/, brittle: /^l_(milk|glass|jug)/, open() { }, lamps: [],
+    solid: (x, z) => { const r = Math.hypot(x - SX, z - SZ), bow = z > BZ ? Math.abs(Math.hypot(x - SX, z - BZ) - RB) < BW : Math.abs(Math.abs(x) - RB) < BW && z > (x < 0 ? BZ - L1 : BZ - L2); return bow ? on : TABLES.some(q => Math.hypot(x - q[0], z - q[1]) < .4) ? y + .79 : r < SR ? y + SH : y; },
+    stools: STOOLS.map((_, i) => ['seat' + i, seatOf(i).x, seatOf(i).z]), loose: [...LOOSE.map(([n, , , k]) => [n, k === 4 ? .06 : .04, k === 4 ? 'dn_flop' : k === 3 ? 'st_china' : 'ms_clink', null, k === 3 ? .8 : 1]), ...STOOLS.map((_, i) => ['seat' + i, .1, 'st_tin', null, .6, 2]), ...[0, 1, 2, 3].map(i => ['chair' + i, .92, 'st_wood', null, .9])],
     answers: [['kicked', [SNOW.at[0], y + .5, SNOW.at[1]], .75], ['pound', [PIANO.x + .2, y + .7, PIANO.z], .95]] });
   const acts = { kicked: { time: .2, quiet: true, once: true, move() { }, start(v) { if (v) thump(); } }, pound: { time: .3, quiet: true, once: true, move() { }, start(v) { if (v) { A.say('st_wood', 1, .7); roll.on = !roll.on; } } } };
   return { acts, get roll() { return roll; },
@@ -112,7 +112,7 @@ export function play({ aim, flakes }) {
         // seated: the bar in front of him is the order, the glass is a swig
         { get at() { return m.want === null ? [0, -9, 0] : [...lane(m.want)]; }, reach: 1.6, lead: .9, icon: 'milk', only: S => S.settled && !(tumble > -.9), edge: B => m.ph === 'there' ? B.parts.milk : B.parts.cow2, go() { if (m.ph === 'home') order(); else swig(); } },
         { at: [PIANO.x + .25, y + .9, PIANO.z], reach: 1.5, only: S => !S.on, icon: 'hand', edge: B => B.parts.piano, go() { roll.on = !roll.on; A.say('ms_clack_1', .8, .8); A.say('st_creak', .5, 1.2); if (roll.on && !show.on) show.cue = show.seen ? 9 : 5; else show.cue = -1; } },
-        { at: [DOOR.x, y + 1.1, HZ - .1], reach: 1.7, any: true, only: S => !S.on, icon: 'door', edge: B => B.parts.door, go(B) { if (!B.burst) { B.act('open'); B.say('hm_creak', .7); } } }]);
+        { at: [DOOR.x, y + 1.1, HZ + .11], reach: 1.9, any: true, only: S => !S.on, icon: 'door', edge: B => B.parts.door, go(B) { if (!B.burst) { B.act('open'); B.say('hm_creak', .7); } } }]);
       const wp = (x, z) => { const v = A.root.localToWorld(V(x, y, z)); return v; }, ry = () => A.root.rotation.y;
       use({ of: A, icon: 'hand', r: 1.15, up: 1.2, at: () => { const q = rod(w); return wp(q.x, q.z); }, edge: () => A.parts.spot, when: H => { me = H.P; return !show.on && !sitter(H).busy; }, run: swing });
       use({ of: A, icon: 'kick', r: 1.25, at: () => wp(SNOW.at[0], SNOW.at[1] + .3), edge: () => A.parts.snowbox, when: H => !kicks && !sitter(H).busy, stand: () => { const q = wp(SNOW.at[0] - .05, SNOW.at[1] + 1.02); return [q.x, q.z, ry() + Math.PI]; }, go: boot });

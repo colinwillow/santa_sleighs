@@ -84,3 +84,11 @@ Left button (`weapon left`, d-pad left): a thumb that slides off it within .26 s
 
 ## Two guns, two directions (docs/HANDS.md step 3, `arm.js` WAYS)
 Off at first; switch in the pause menu (`santa.twoways`), or `?ways=1`. Held up with a hand gun in each hand: running to a side, the arm of that side goes out there (.4 to 1.9 radians from the sight, never across his body) and shoots that way, helped to the nearest enemy within .6 radians of the stick; the other one keeps the sight. Standing, ahead, or towards the camera: both at the sight. `G.out / G.rise` in hold.js turn the raised arm round its shoulder as a whole; it only fires when the arm is there. Sheet: `two_ways.jpg`.
+
+## Snowballs (`snowballs.js`, the ball itself `snowball.js`, the moves `pieces/corner/santa/act/snow.py`)
+Always in the weapon ring, both hands, not counted among what he carries. `?arm=snowball`. Colin, Dec 26: "throw snowballs like a fucking maniac ... charge up a snowball and it gets bigger and you throw it." The snowball GUN comes later.
+- Flick up: right, left, right ... one hand throws while the other scoops. STORM: .2 s between two at first, .1 s in the frenzy; from the 4th in a row a flick is two balls, from the 12th three; from the 9th his cap dances over his head. A flick lands on whoever stands within BALL.help beside the line, small ones in the face.
+- Up held: GROW, 2.7 s from a fist to as big as himself; slower the bigger it is. Let go = it flies; the biggest rolls (ROLL), takes snow and up to five small enemies along, bursts at the first big thing. In the air: straight down. A flick to the side, or letting go with the thumb at the side: five in a fan.
+- Under a roof on a bare floor he has six; a refrigerator nearby fills them up; nothing left = he pats his pockets.
+- Hits: `how.kind = 'snow'`, power .55: four are one blow. In monsters/hunt.js and hitfeel.js such a small one breaks nothing off and leaves no scar. Face: blot + `foe.blind`. Lumps, powder and blots only, never the milk's splash. Windows: small ones crack, big ones smash. The old man's yard and Walter hear it (`S.loud`, RAGE).
+- BACK: gnomes and the snowman throw one now and then, slow; a swipe in time sends it home. `ARM.SB.throwBack(foe)` for tests. Sheet: `snowballs.jpg`.
