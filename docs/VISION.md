@@ -2,6 +2,9 @@
 **Dec 26: the game starts and grows out of ONE place, the workshop under his garage: docs/WORKSHOP.md. The town around it: docs/MAP.md.**
 Status: **Santa Slays is paused.** This is Colin's spitballing plus concept pictures, not an order to build. Pictures: `images/feedback/push/vision/` (drawn by `docs/vision/gen.py`). He has not picked any yet.
 
+## In one sentence (Colin, Dec 26)
+Santa hates Christmas, and nobody is better at it. Calm and cozy, then completely insane, then calm again. More: top of docs/STORY.md.
+
 ## In his words
 > "I wanted to be a completely different game. Right now it's just cyanide with a shitty twist."
 > "as close to realistic ... not photo realistic ... a nice cozy neighborhood"; "modelled after real houses, real homes with Christmas lights ... very cozy and good and warm"

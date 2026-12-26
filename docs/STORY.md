@@ -2,6 +2,17 @@
 **Dec 26: the game starts and grows out of ONE place, the workshop under his garage: docs/WORKSHOP.md. The town around it: docs/MAP.md.**
 One clean version out of Colin's outline, the producer's second version and two answers from ChatGPT that Colin pasted for picking through. **Colin, Dec 25: "yes, start with the garage scene". Only beat 1 is approved for building; everything after it waits until he has played it and says go.** Older versions are in git (c97de616, 05d4108b, cf9b350f).
 
+## THE CORE: SANTA HATES CHRISTMAS (Colin, Dec 26, night)
+**Colin:** "Everybody does the Grinch, right? Or Scrooge. The guy who hates Christmas that comes to love it. But what if we have Santa who absolutely fucking hates Christmas? ... Santa is begrudgingly always doing everything. He's really good at it, but he's a drunk, a fuck up, but he still does it. He handles his shit, he stands on business, but he low-key hates Christmas ... But he's a badass and a drunk. It's like the dude who gets blackout drunk and is still an absolute master at kung fu ... a gun-toting, strip club, boozing, hunting Santa with these crazy inventions, rocket sleighs. Everything is high octane. He's also very calm, and there's a melodic, sweet, cozy nature to the game, contrasted with these larger-than-life, sometimes explosive, maybe even gory, morbid, very sarcastic, dry, yet comical dynamic."
+**What follows from it (producer; to be talked over with Colin):**
+- He never says it. One sees it: he works fast, perfectly and without looking, like someone at the same job for 400 years. Everybody in town says "Merry Christmas" to him. He never says it back. The game counts on us noticing.
+- He hates it because he has only ever worked it. Never had one (fits the ending: go to dinner).
+- Glenn next door is the mirror: loves Christmas, is bad at it. Nick hates it, is the best there is.
+- The evil toys are Christmas itself coming to get him.
+- He does NOT become jolly at the end. He is late, sits down, somebody puts a plate in front of him. He finally says it, quietly, once, annoyed. That is the whole change.
+- Two gears, never in between: calm, cozy, slow <-> insane. Music, light and camera change gear with him, he himself doesn't: same face in both.
+- Gore: open. Proposal: toys burst into stuffing, springs, gears, sawdust and milk, as rough as we like; people never bleed.
+
 ## In two sentences
 Santa ruins Christmas twice in one night, first out of laziness, then with a glass of milk. Now he has to fix it before anybody finds out it was him, and everybody has known since breakfast.
 
