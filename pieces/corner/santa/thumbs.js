@@ -5,6 +5,7 @@
 //   I.down  seconds it has been held down, 0 = not (a hold in the same way)       I.downEnd  for one frame, only after a hold; a swipe down sets I.slide
 // Read them after I.read(dt) in the same frame. A touch the phone takes away: I.up falls to 0 without I.upEnd.
 // Mouse: drag turns. Keys: WASD, Space, Shift, C = slide, F = up, V = down, J / L = turn. Controller: pad.js. Everything ends in `I`, read once a frame.
+//   I.offY where the right thumb was when it lifted, up is less than 0 (snowballs: rolled down, flicked up and off = the heave)
 //   I.rest seconds since this thumb went down, while it rests in the middle, else 0 (in the air: the sack, fight.js)
 //   I.sprint true while the right thumb has rested in the middle from the start (REST.dead, REST.wait); once it is, a push to the side only turns the camera. Up or down past HOLD.at ends it
 // Shift: short = dodge, held = sprint.
@@ -25,7 +26,7 @@ export function thumbs(el) {
       // by the touch's own clock, so that a frame that hangs never makes a hold out of a swipe
       const swipe = f && t - p.out < HOLD.wait * 1000 && Math.max(p.up, p.down) < .4;
       if (p === R && !swipe && p.up > HOLD.wait) upQ = p.up; else if (p === R && !swipe && p.down > HOLD.wait) downQ = p.down;
-      else if (f && p === L) { const l = Math.hypot(f.x, f.y); I.roll = { x: f.x / l, y: f.y / l, t }; } else if (f && p === R && I.chain && Math.abs(Math.atan2(f.x, -f.y)) > CHAIN.straight) { I.yaw -= p.turned; const l = Math.hypot(f.x, f.y); I.flick = { x: f.x / l, y: f.y / l }; } else if (f && p === R) { if (Math.abs(f.y) > Math.abs(f.x)) { I.yaw -= p.turned; if (f.y > 0) I.slide = true; else upQ = Math.max(.01, Math.min(p.up, HOLD.wait)); } } else if (p === R && p.up > 0 && !p.gone && Math.abs(p.y) > Math.abs(p.x)) upQ = p.up; else if (t - p.t0 < 220 && p.far < .35) I.jump = true; free(p); } };
+      else if (f && p === L) { const l = Math.hypot(f.x, f.y); I.roll = { x: f.x / l, y: f.y / l, t }; } else if (f && p === R && I.chain && Math.abs(Math.atan2(f.x, -f.y)) > CHAIN.straight) { I.yaw -= p.turned; const l = Math.hypot(f.x, f.y); I.flick = { x: f.x / l, y: f.y / l }; } else if (f && p === R) { if (Math.abs(f.y) > Math.abs(f.x)) { I.yaw -= p.turned; if (f.y > 0) I.slide = true; else upQ = Math.max(.01, Math.min(p.up, HOLD.wait)); } } else if (p === R && p.up > 0 && !p.gone && Math.abs(p.y) > Math.abs(p.x)) upQ = p.up; else if (t - p.t0 < 220 && p.far < .35) I.jump = true; if (p === R) I.offY = p.y; free(p); } };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
   let shift = 0; const dodge = () => I.roll = { x: 0, y: 0, t: performance.now() };
   const drop = () => { for (const k in key) key[k] = 0; kh.up = kh.down = 0; free(L); free(R); M.id = null; }; addEventListener('blur', drop); document.addEventListener('visibilitychange', () => { if (document.hidden) drop(); });
