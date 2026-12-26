@@ -81,3 +81,5 @@ Returns → "product recall" → "scheduled maintenance" → a magnetic sign on 
 - **Joke:** machines have been feeding him in his sleep, and they go on doing it while you try to walk past. Refrigerator: only milk. Second refrigerator: only milk.
 - **Surprise:** you can sit down again, and he falls asleep again.
 - **Afterwards:** he is dressed, the bag is in his hand, the door is open. You know him without a word being said.
+
+**Colour rule, corrected (Colin, Dec 26, evening):** "I probably shouldn't have told you to go wild with the colors ... those colors are just getting out there." So the old toy magic is NOT purple, pink and gold everywhere. Stay in our quiet palette; what is special gets ONE strong colour on a big calm surface. Bigger means scale and contrast, not more colours and more parts.
