@@ -64,7 +64,21 @@ Sheet: `images/feedback/push/assets/built/camera_spots.jpg` (above before, below
 - He himself (the `him` root given to `clear()`) is never cut by these rules: his body is its own model beside `S.man`, and the first try opened his head.
 
 ## How much of him does one see? (Dec 26)
-`tools/seen.mjs <place>` stands him on a grid through a whole room (every .5 m, 8 directions) and counts his pixels in the finished picture against his pixels with nothing else drawn; in the garage also how much of the picture shows the outside. `node tools/seen.mjs sum <folder>` adds the parts up. **The numbers for all rooms, before and after, are still being counted.** A first count was wrong: the tool itself emptied the list of clear.js. Always compare its pictures with its numbers.
+`tools/seen.mjs <place>` stands him on a grid through a whole room (every .5 m, 8 directions) and counts his pixels in the finished picture against his pixels with nothing else drawn; in the garage also how much of the picture shows the outside. `node tools/seen.mjs sum <folder>` adds the parts up. Views in which less than half of him is seen, old camera and new:
+
+| | views | before | now |
+|---|---|---|---|
+| garage | 948 | 80 | 0 |
+| child's room | 112 | 8 | 0 |
+| living room | 648 | 5 | 2 |
+| trailer, inside | 592 | 34 | 0 |
+| street beside the trailer | 1368 | 0 | 0 |
+| diner | 744 | 1 | 0 |
+| together | 4412 | 128 | 2 |
+
+Read it right: the tool puts him down at each spot and counts the very first picture. There the old fault (a wall not yet in the list) is at its worst; in play it lasted 12 pictures at most. Garage pictures of which a tenth or more shows the outside: 50 before, 0 now. Child's room and garage were counted again with the final code, the other rooms before the last small changes (`CAM.low`, the garage's margin), which do not concern them.
+
+Left: living room -13,-17 and -13,-17.5 looking 4.71 (no room behind him, the lens is in his body, he is not drawn). Garage, the first moment: the swing of his sack shoves him into the corner by the front wall, he is half in the picture for that moment and some of the outside shows. A first count was wrong: the tool itself emptied the list of clear.js. Always compare its pictures with its numbers.
 
 - **A wall that is switched on just now was missing in the list** of things that may dissolve (`clear.js` looked round every 12th picture only) and stood whole before the lens until the next look. Now everything that is switched off is watched, and the list is made anew the moment one of them comes on.
 - **The light edge round a thing he can use stayed** when the thing dissolved: a pale sheet at the fireplace. Now it dissolves with it (`rim()`).
