@@ -68,3 +68,8 @@ Try it: `street.html?drive=tinker&big=1`. The plain wagon and its paint are unch
 - **Machinery sits tight on the body.** No scissor arms, no household junk on the roof, no horn, no ironing boards, no bathtub. Big plain surfaces first, detail in few places.
 - **Boost:** four to six round boosters fold out of the trunk and sit close together, about as wide as the car (colin_2 middle, 17).
 - **Still true:** the old classic under the cover, the wagon as everyday car, closed = completely normal, opens when he gets in, the giant rocket only if Colin asks for it again.
+
+## The coupe, first shape (Dec 26, waits for a look at its proportions)
+`assets/cars/coupe.js`, in the inventory `assets.html#cars/coupe` with the buttons `open` and `boost`. Not drivable yet; paint, dents, fire and smoke, Santa's seat come after the shape is agreed. Sheet: `images/feedback/push/big/coupe_0.jpg`.
+- `pose(t, b)`: t = he sits in it (bonnet, engines out of the rear fenders, boot lid in three strips: two flaps up, the middle one drops behind the presents, pipes), b = boost (engines in, tail slides under the car, lamps lift, four boosters out).
+- Still on the wagon until the coupe drives: the old big car (`?drive=tinker&big=1`) and its files `bigcar/`, `cars/big.js`. They go when flying and camera have moved over.
