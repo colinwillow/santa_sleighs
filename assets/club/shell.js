@@ -15,7 +15,7 @@ export function shell(P, o = {}) {
   sheet(G, [-HX, y, HZ], X, Z_, 2 * HX, 2 * HZ, { pl: 'floor', w: 2.6, h: 2.6 }, [], .37); G.box(-HX, HX, y - .1, y - .01, -HZ, HZ, { c: 0x2a211a, ink: 0 });
   // the same boards go on under the walls: the camera often stands out there, where a wall has made way
   { const A = P.part('apron', { mat: 'wood' }), q = 4, t = { pl: 'floor', w: 2.6, h: 2.6 }, f = (x0, x1, z0, z1) => sheet(A, [x0, y - .004, z1], X, Z_, x1 - x0, z1 - z0, t, [], 1.3); f(-HX - q, HX + q, HZ, HZ + q); f(-HX - q, HX + q, -HZ - q, -HZ); f(-HX - q, -HX, -HZ, HZ); f(HX, HX + q, -HZ, HZ); }
-  sheet(C, [-HX, CEIL, -HZ], X, Z, 2 * HX, 2 * HZ, { pl: 'ceiling', w: 3.0, h: 3.0 }, [], .6);
+  sheet(C, [-HX, CEIL, -HZ], X, Z, 2 * HX, 2 * HZ, { pl: 'ceiling', w: 3.0, h: 3.0 }, [], .6, { c: 0xe6c2ae });
   const f = (x, z, d) => [HX - x, HX - z, d[0], d[1]]; // the front wall runs the other way round
   sheet(F, [HX, y, HZ], X_, Y, 2 * HX, H, WT, [f(DOOR.x + DOOR.w / 2, DOOR.x - DOOR.w / 2, [0, DOOR.h]), f(WINF.x1, WINF.x0, [WINF.y0, WINF.y1])]);
   sheet(R, [HX, y, -HZ], Z, Y, 2 * HZ, H, WT, WINR.map(w => [w.z - w.w / 2 + HZ, w.z + w.w / 2 + HZ, w.y0, w.y1])); sheet(K, [-HX, y, -HZ], X, Y, 2 * HX, H, WT); sheet(L, [-HX, y, HZ], Z_, Y, 2 * HZ, H, WT);
