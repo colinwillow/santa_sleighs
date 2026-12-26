@@ -304,3 +304,4 @@ THE WORKSHOP'S HALL (assets/workshop/) -- no new files: bd_factory_loop, mech_co
 
 THE WAY DOWN FROM THE GARAGE (assets/lift/) -- no new files: hm_switch, hm_creak_1..2, st_chain, st_ratchet, ca_rail, st_bag_1..2, imp_metal_hit_01..04, mech_lift_down, mech_lift_up, sw_metal_1..2, bd_wind_loop, di_bearing (all listed above)
 THE MACHINE IN THE WORKSHOP (assets/workshop/machine.js) -- no new files: ca_hiss, sa_swing_1..2, fi_cloth_1..2, ms_cough_1..2, di_slide and the wh_ names of assets/workshop/hands/index.js (all listed above)
+- sb_road_1..6, sb_wood_1..6 (Santa's soft steps, tools/sfx_steps.py): mixed from sa_road and ms_boot, credited above under their own names.
