@@ -11,6 +11,7 @@ import { jaw } from '../../assets/garage/mouth.js';
 import { film as finger } from '../../assets/scene.js';
 import { friend } from './pal.js';
 import { mug, dog, cookie, scuttler } from './karen_things.js';
+import { fewer } from '../corner/people/fewer.js';
 import { GX } from './plan.js';
 const q = new URLSearchParams(location.search), num = (k, d) => q.has(k) ? +q.get(k) : d;
 // tall: 1 = as he made her, 1.86 m with the curlers. lean: how far she bends over to him at most (radians). far: metres between the two. Try: ?tall=.8&lean=.1
@@ -53,6 +54,8 @@ export async function karen(S, r, cam, H, { TW, G, now }) {
   S.heavy && (S.heavy.karen = [her[0], her[1], 1.6, 21000, 24]);
 
   // further off: no ink lines, no tint in her glasses, no mug to speak of (half her triangles, a third of her draws)
+  // once the scene is over both are drawn in fewer triangles, before the first step of his (people/fewer.js)
+  const HF = fewer(p.B), PF = fewer(PA.p.B);
   const small = kids.filter(g => ![RU.body, ...RU.legs, CK].includes(g)).flatMap(g => { const l = []; g.traverse(m => { if (m.isMesh) l.push(m); }); return l.slice(1); }); let off = false; const thin = v => { if (v === off) return; off = v; PA.thin(v); for (const m of small) m.visible = !v; if (p.B.kit?.ink) p.B.kit.ink.visible = !v; if (p.B.kit?.glass) p.B.kit.glass.visible = !v; };
 
   // ---- sound. Her voice has a way of its own to the loudspeaker, so that it alone goes under water; the street only gets quieter
@@ -159,7 +162,7 @@ export async function karen(S, r, cam, H, { TW, G, now }) {
   // ---- it crosses the road behind her, once
   const runs = dt => { const x = (t - W.runs) / 1.6, on1 = x > 0 && x < 1 && mode === 'scene'; for (const g of [RU.body, ...RU.legs]) g.visible = on1; if (!on1) return; /* out of the dark on her side of the picture, behind her, past the two of them and gone behind him */ const z = -6.2 + 5.6 * x, X = -3.7 - 2.3 * x + .2 * Math.sin(x * 9), a = Math.atan2(-2.3 + 1.8 * Math.cos(x * 9), 5.6), y = S.ground(X, z) + .02 * Math.abs(Math.sin(t * 38)); q1.setFromAxisAngle(UP, a); RU.body.matrix.compose(v.set(X, y, z), q1, one); RU.body.matrixWorldNeedsUpdate = true; RU.legs.forEach((g, i) => { const s = Math.sin(t * 38 + i * Math.PI); g.matrix.compose(v.set(X, y + Math.max(0, s) * .03, z), q1.setFromAxisAngle(UP, a + .26 * Math.cos(t * 38 + i * Math.PI)), one); g.matrixWorldNeedsUpdate = true; }); };
   // her friend looks up at her and nods once she has said something, late every time. The mitten is empty: she looks at it, at him, and nods to that too
-  const pals = dt => { if (talk > .25) spoke += dt; else if (spoke > .7 && talk < .12) { spoke = 0; J.nod = clock + .45; } if (clock > (J.nod ?? 1e9)) { J.nod = 1e9; PA.nod(); } const x = mode === 'scene' ? t - W.grab : -1, to = PV; if (x > .25 && x < .95) PA.cookie(to); else if (x >= .95 && x < 2.8) sh.getWorldPosition(to); else Hd.getWorldPosition(to); if (x > 1.40 && x < 1.55) PA.nod(); PA.look = to; PA.step(dt); }, PV = V();
+  const pals = dt => { if (talk > .25) spoke += dt; else if (spoke > .7 && talk < .12) { spoke = 0; J.nod = clock + .45; } if (clock > (J.nod ?? 1e9)) { J.nod = 1e9; PA.nod(); } const x = mode === 'scene' ? t - W.grab : -1, to = PV; if (x > .25 && x < .95) PA.cookie(to); else if (x >= .95 && x < 2.8) sh.getWorldPosition(to); else Hd.getWorldPosition(to); if (x > 1.40 && x < 1.55) PA.nod(); if (x > .92 && x < 1.0) PA.gulp(); PA.look = to; PA.step(dt); }, PV = V();
   const once = (n, f) => { if (t >= W[n] && !(J[n] >= t)) { if (!J[n]) { J[n] = 1e9; f(); } } }, clear = () => { for (const n in W) delete J[n]; };
   const K = { p, PA, FI, HER, W, things: st, get t() { return t; }, set t(x) { t = x; }, get mode() { return mode; }, begin() { clear(); begin(); }, skip, wants: true, AT, /* the plowing (plowjob.js) borrows her: home = she stands somewhere else and is turned by others; job = [since when, clip, how far she leans, what in AT the mug points at, how loud she talks 0..1] */ home: false, job: null,
     before(dt) { freed = Math.max(0, freed - dt); if (!asked && studio()) load(); if (mode === 'wait') { if (now || (P.pos.z < 1.7 && P.pos.z > -7 && !S.indoors && Math.abs(P.pos.x - HIM[0]) < 6 && P.grounded && G.Q.gate > .9)) K.begin(); return; } out += dt; if (mode !== 'scene') return; S.calm = true; if (TW.car) { const a = TW.car.D.J.pos; /* its blade, not its middle: there the camera sees her arm beside her coat */ AT.plow = [a.x + 6, a.y + 4.4, a.z - .6]; }
@@ -171,6 +174,7 @@ export async function karen(S, r, cam, H, { TW, G, now }) {
     step(dt) { const near1 = !S.shut && !S.indoors && (!S.seen || S.seen(p.pos.x, p.pos.z, 1.5)) && Math.hypot(P.pos.x - p.pos.x, P.pos.z - p.pos.z) < 30; st.visible = p.B.root.visible = near1 && G.Q.gate > .02; if (mode === 'wait' && !now) t = 0; if (mode !== 'scene') { clock += dt; idle += dt * .6; t = mode === 'watch' ? t + dt : t;
         // she stays, looks after him, goes from one foot to the other and has something to add now and then, in her hands only
         if (mode === 'watch' && !K.home) { const d = Math.atan2(P.pos.x - p.pos.x, P.pos.z - p.pos.z); if (Math.abs(wrap(d - p.yaw)) > .7 || near) { near = p.face(d, dt, 1.6) > .15; } if (p.now !== 'k_shift' && p.done) p.go('k_shift'); if (p.now === 'k_shift' && t > W.end + 3 && (J.next ??= t + 5) < t) { const l = ['k_shake', 'k_what', 'k_t3', 'k_dis'].filter(n => n !== J.did); p.go(J.did = l[Math.random() * l.length | 0]); J.next = t + 9 + Math.random() * 9; } } }
-      PA.show(near1 && G.Q.gate > .02 && !K.home); early(); if (!st.visible) return; thin(mode !== 'scene' && cam.position.distanceTo(p.pos) > 6); talk = damp(talk, mode === 'scene' || t < W.hand + 1 ? loud() : 0, 22, dt); body(dt); runs(dt); pals(dt); } };
+      PA.show(near1 && G.Q.gate > .02 && !K.home); early(); const far1 = mode === 'watch' && out > J.long; HF.at(far1 ? cam.position.distanceTo(p.pos) : 0); PF.at(far1 ? cam.position.distanceTo(PA.p.pos) : 0); if (!st.visible) return; thin(mode !== 'scene' && cam.position.distanceTo(p.pos) > 6); talk = damp(talk, mode === 'scene' || t < W.hand + 1 ? loud() : 0, 22, dt); body(dt); runs(dt); pals(dt); } };
+  PA.p.deaf = () => mode !== 'watch' || K.home;
   CK.visible = false; if (now) begin(); K.step(0); return K;
 }

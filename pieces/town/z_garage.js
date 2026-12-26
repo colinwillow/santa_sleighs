@@ -1,7 +1,7 @@
 // ZONE: his garage. Who lives there: he does, with his machines (assets/garage, HOME's). Its door to the street is the gate, and the gate stays up once he is dressed.
 // awake: the room as it is. Dozing: its machines stand still, and what one sees through the gate is a light picture of the room (peek.js), made anew each time he has walked out.
 import * as T from 'three';
-import { peek, drop } from './peek.js';
+import { peek, drop, see } from './peek.js';
 import { front } from './front.js';
 import { BOX, ROOMW as R, GATE, GX, GZ } from './plan.js';
 const TAN = [[-.5, .4], [-1.5, 1.8], [-4, 2.4], [-9, 2.8], [-18, 3.4]], eyes = l => l.flatMap(([z, k]) => [-3, -1.4, 0, 1.4, 3].flatMap(x => [.9, 2.7].map(y => [GX + x * k, y, GZ + z])));
@@ -33,6 +33,6 @@ export function garage(S, r, cam, H, G, rest, shade) {
       /* he is in the room (or on its sill) and the camera has swung out through a wall, beside it or behind it: the room stays */ const held = inn(P.pos, 1) && c.z > GZ - .4;
       if (z.state >= 1) show(in1 || held || !pics.length ? 'full' : far > .3 && side < far * 7 && hull.setFromProjectionMatrix(view.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)).intersectsBox(near) ? Math.hypot(far, Math.max(0, side) * SLANT) > AWAY + (mode === 1 ? -.6 : 0) ? 1 : 0 : 'none');
       // close to the open gate the room is most of the picture: the yards are the simple ones a little sooner
-      S.plain = mode === 0 ? 4 : 10; F.visible = !S.shut && !in1 && !(him && c.z > GZ - .3); A.parts.shell.visible &&= him || in1 || held; // the camera swings round faster than the street can put things away: the picture is reckoned with wherever the camera could see it from where he stands
+      if (pics[mode]?.visible) see(pics[mode], cam, GATE); S.plain = mode === 0 ? 4 : 10; F.visible = !S.shut && !in1 && !(him && c.z > GZ - .3); A.parts.shell.visible &&= him || in1 || held; // the camera swings round faster than the street can put things away: the picture is reckoned with wherever the camera could see it from where he stands
       const f1 = GZ + 1 - P.pos.z + (S.trail || 0), p = pics[mode] || (pics.length && f1 > 0 && Math.abs(P.pos.x - GX) < f1 * 7 ? pics[1] : null); S.heavy.garage = [GX, mode === 'full' ? GZ + 4 : GZ + 1, mode === 'full' ? 5 : 3, mode === 'full' ? 117000 : p ? p.userData.tris + 5500 : 5500, mode === 'full' ? 110 : 10]; } };
 }

@@ -2,7 +2,7 @@
 // Everything is a function of the scene's second, nothing is simulated: any second can be looked at by itself. One mesh, written anew every frame while it runs, and its outline.
 //   const M = pour(K, S.scene, ox, oz);   M.step(t)   axes in here: those of the right wall (x along it, z out of it), like the station
 import * as T from 'three';
-import { ROOM as R, CUT as C, CRADLE, MUG, sm, lin, wob } from './plan.js';
+import { DUNK, ROOM as R, CUT as C, CRADLE, MUG, sm, lin, wob } from './plan.js';
 import { U, COMMON } from '../../pieces/corner/look.js';
 import { milk, INKF, TAU, clamp, hash } from './milk.js';
 const G = 9.8;
@@ -32,7 +32,7 @@ void main(){ vec3 N=normalize(vN), V=normalize(cameraPosition-vP); float l=dot(N
   const run = ([a0, s, v, w], t, k) => { const u = t - C.spill - s; return u <= 0 ? 0 : Math.min(.212, .016 * sm(u, 0, .2) + v * u + .014 * Math.sin(u * 5 + k)); };
   // when it goes wild: the first gush shoots past the mug, now and then the jet swings over the rim, the cookie goes in, the cookie comes out. [second, where along the wall, out from it, how high, how many, how hard]
   const TOP = my - .06, EDGE = { x0: mx - .24, x1: mx + .20, z0: .03, z1: .70 }, SWING = [[9.05, .30, .20], [10.0, .26, -.16], [11.3, .30, .21]], PLOP = C.dip + .16, OUT = C.up + .02;
-  const BURST = [[MILK.begin + .30, mx + .17, mz, my + .02, 16, 1.0], [MILK.begin + .52, mx, mz, my + .07, 12, .8], [8.0, mx, mz, my + .20, 12, .9], ...SWING.map(([s, l, x]) => [s + .42, mx + x * .8, mz + .02, my + .16, 18, 1.1]), [PLOP, mx + .058, mz + .02, my + .21, 34, 1.35], [OUT, mx + .058, mz + .02, my + .21, 16, .9]];
+  const BURST = [[MILK.begin + .30, mx + .17, mz, my + .02, 16, 1.0], [MILK.begin + .52, mx, mz, my + .07, 12, .8], [8.0, mx, mz, my + .20, 12, .9], ...SWING.map(([s, l, x]) => [s + .42, mx + x * .8, mz + .02, my + .16, 18, 1.1]), [PLOP, mx + DUNK[0], mz + DUNK[1], my + .21, 34, 1.35], [OUT, mx + DUNK[0], mz + DUNK[1], my + .21, 16, .9]];
   // what hits the wall stays there and runs down it: [from, x, y, size]
   const WALL = [[MILK.begin + .5, mx + .20, my + .16, .036], [MILK.begin + .56, mx + .31, my + .07, .022], [9.6, mx + .27, my + .30, .045], [10.55, mx - .22, my + .27, .032], [11.85, mx + .16, my + .37, .034], [PLOP + .2, mx + .03, my + .42, .042], [PLOP + .24, mx - .12, my + .36, .026], [PLOP + .22, mx + .36, my + .24, .028]];
   const aim = te => { let x = .185 * (1 - sm(te, MILK.begin + .10, MILK.begin + .40)); for (const [s, l, d] of SWING) x += d * Math.sin(Math.PI * lin(te, s, s + l)) ** 2; return x; }, pulse = (t, s, d) => t < s ? 0 : Math.exp(-(t - s) * d);
