@@ -40,7 +40,7 @@ const lit = (cell, lights, ambient, self = .42) => A => indoors(A, { cells: [cel
 const LAMPS = [[[-1.35, 3.9, S.front + .5]], [[.2, 4.35, S.front + .5], [-S.a + .5, 1.4, MID + .5]], [[1.2, 1.2, S.front + .5]]];
 export default {
   title: 'The way down from the garage',
-  sounds: { one: { li_click: ['hm_switch'], li_jolt: ['metal_clang_01.jxa', 'metal_clang_02.jxa'], li_creak: ['hm_creak_1', 'hm_creak_2'], li_chain: ['st_chain'], li_ratchet: ['st_ratchet'], li_brake: ['ca_rail'], li_land: ['imp_metal_hit_01.jxa', 'imp_metal_hit_02.jxa'], li_thud: ['st_bag_1', 'st_bag_2'], li_go: ['mech_lift_down.jxa'], li_up: ['mech_lift_up.jxa'], li_rail: ['sw_metal_1.jxa', 'sw_metal_2.jxa'] }, loop: { li_wind: ['bd_wind_loop', 2], li_roll: ['di_bearing', 1.7] } },
+  sounds: { one: { li_click: ['hm_switch'], li_jolt: ['imp_metal_hit_03.jxa', 'imp_metal_hit_04.jxa'], li_creak: ['hm_creak_1', 'hm_creak_2'], li_chain: ['st_chain'], li_ratchet: ['st_ratchet'], li_brake: ['ca_rail'], li_land: ['imp_metal_hit_01.jxa', 'imp_metal_hit_02.jxa'], li_thud: ['st_bag_1', 'st_bag_2'], li_go: ['mech_lift_down.jxa'], li_up: ['mech_lift_up.jxa'], li_rail: ['sw_metal_1.jxa', 'sw_metal_2.jxa'] }, loop: { li_wind: ['bd_wind_loop', 2], li_roll: ['di_bearing', 1.7] } },
   items: [
     { id: 'tile', name: 'A piece of the shaft', tags: ['part'], size: [S.a * 2, TILE, D], build: (P, o) => { tile(P, o); return { ready: lit({ x0: -S.a, x1: S.a, y1: TILE + 1, z0: S.front, z1: S.back }, LAMPS[o.kind || 0].map(at => ({ at, reach: 1.7, color: [2.5, 1.55, .62] })), [.30, .33, .31]) }; } },
     { id: 'mouth', name: 'The edge of the hole', tags: ['part'], size: [S.a * 2, .3, D], build: P => { mouth(P); return { ready: lit({ x0: -4, x1: 4, y1: 3, z0: -4, z1: 4 }, [], [.55, .55, .50]) }; } },

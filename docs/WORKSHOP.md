@@ -17,3 +17,10 @@ Size: one hall about 26 x 26 m, 14 m high, several levels. Under 170,000 triangl
 ## Pass 1
 - **A, the hall** (`assets/workshop/`): shell, lift with the first look, catwalks and ladders he can climb and jump between, skylight, clock whose pendulum drives everything (one shared beat, `W.beat`, that all machines follow); THE MACHINE (picture 3): twelve steps make ONE toy, slowly enough to follow, the lever really pulled; the car bay (picture 4) with his car on the turntable, unfolding.
 - **B, his corner and hand things** (`assets/workshop/hands/`): armchair, milk still that fills a glass, speaking tube and sock, letter tubes, the crane with claw one steers oneself, a row of levers like piano keys, drawers with something in them.
+
+## The way down (`assets/lift/`, `street.html?town=2&at=lamp`)
+- **The lamp is the switch.** An old floor lamp stands by the gate; he pulls its cord, the bulb comes on, something lets go below, and the piece of floor he stands on drops. In the hall the same cord takes him up again. No sign, no words.
+- `plan.js` numbers (the hole, the shaft, `DOWN` / `UP` speeds, `EYES` = the camera), `index.js` the shaft's tiles, rails and sounds, `cut.js` cuts the piece out of the floor with everything flat that lies on it, `ride.js` the ride and the change of stage.
+- **No loading screen:** the hall is put together in slices while he falls; if it is not ready, the shaft's walls simply go on passing. 1.5 s after he has arrived the garage's memory is let go, and it is put back on the way up. After he is back up the hall's is let go.
+- **The hall hangs at its true depth** (root y -29.9). `run(L, o)` in `assets/workshop/run.js` takes `o.stage`. The hall's own part 'lift' is only made tiny, ours stands in its place. `SHOP.hold` = 1 on the way down: the hall's own first look does not run after a ride, the camera of the ride hands over in one second.
+- The bag comes along on his shoulder or if it lies on the piece, and falls over at the brake. Left anywhere else it stays there until he is back.

@@ -7,7 +7,7 @@ if (q.has('free')) FREE.on = q.get('free') !== '0';
 const walks = !has('shot', 'title', 'opening', 'who', 'place', 'town', 'lot', 'layout', 'garage', 'inside', 'fly', 'drive', 'toyshop', 'deliver', 'touch') && q.get('spot') !== 'sleigh';
 // plain: nobody there to fight and no story either: he gets his bag on his back and some gnomes further along
 const plain = walks && !has('arm', 'hunt', 'horde', 'night', 'try', 'chimney', 'kitchen', 'clockin', 'machines', 'float', 'gingerbread');
-export const wants = { get arm() { return FREE.on && walks && !has('arm', 'horde', 'night'); }, get bag() { return FREE.on && plain && !has('sack'); }, get foes() { return FREE.on && plain; } };
+export const wants = { get arm() { return FREE.on && walks && !has('arm', 'horde', 'night'); }, get bag() { return FREE.on && plain && !has('sack'); }, get foes() { return FREE.on && plain && !has('workshop'); } };
 export const BAG = { fill: .5, wait: 1.2, back: .1, far: 2.6, foe: 5 };
 // further away than `real` metres and asleep, the simple gnome stands there (monsters/gnome_far, some 10,000 triangles less each)
 const real = 13, GNOMES = { street: [[-1.5, -23, .5], [1.6, -27, -.5], [-1.3, -32, .3]], opening: [[1.5, -25.5, -.5], [-1.5, -28.5, .5], [1.3, -32, -.4]] };
