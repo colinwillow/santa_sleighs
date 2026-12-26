@@ -23,11 +23,11 @@ def put(hips=(0, 0, 0), tilt=0, roll=0, yaw=0, twist=0, spine=0, neck=0, L=(.24,
     for k, (s, x, H, f) in enumerate((('Left', 1, L, l), ('Right', -1, R, r))):
         end = qmul(Y(out[k] * x), qmul(rotvec(np.radians(np.array([[toe[k], 0, 0]], float)))[0], W0[I[s + 'Foot']])); limb(q, T, LEG(s), P0[I[s + 'Foot']] + A(f[0] * x, f[1], f[2]), A(.3 * x, 0, 1), end)
         W, X = fk(q, T); reach(q, T, s, X[I[s + 'Arm']] + A(H[0] * x, H[1], H[2]), A((.8 - .45 * low) * x, -.15 - .7 * low, -.6), C if x < 0 else D, bend)
-    if both > 0: W, X = fk(q, T); limb(q, T, ARM('Left'), X[I['RightHand']] + un(qrot(W[I['RightHand']], U)) * both * Z, A(.9, -.2, -.3), None)
+    if both > 0: W, X = fk(q, T); limb(q, T, ARM('Left'), X[I['RightHand']] + un(qrot(W[I['RightHand']], U)) * both * Z, A(.9, -.2, -.3), None); neutral(q, T, 'Left'); aim(q, T, un(qrot(W[I['RightHand']], U)), 'Left', bend)
     # down at its end: his palm is on it, thumb the way the thing points
     if both < 0:
         W, X = fk(q, T); r, w = I['weapon_root_right'], I['LeftHand']; way = un(qrot(W[I['RightHand']], U)); at = X[r] + way * both * Z; hold = qrot(qinv(W0[w]), P0[I['weapon_root_left']] - P0[w])
-        for _ in range(4): W, X = fk(q, T); limb(q, T, ARM('Left'), at - qrot(W[w], hold), A(.6, -.4, .8), None); aim(q, T, way, 'Left', bend)
+        for _ in range(4): W, X = fk(q, T); limb(q, T, ARM('Left'), at - qrot(W[w], hold), A(.6, -.4, .8), None); neutral(q, T, 'Left'); aim(q, T, way, 'Left', bend)
     for j, i in FR: q[j] = FIST[j]; q[i] = FIST[j] * np.array([1, -1, -1, 1])
     if whirl: W, _ = fk(q, T); q[h] = qmul(qinv(pq), qmul(Y(whirl), W[h])); T[h] = qrot(qinv(pq), qrot(Y(whirl), qrot(pq, T[h])))
     return q, T[h]
@@ -35,9 +35,14 @@ def put(hips=(0, 0, 0), tilt=0, roll=0, yaw=0, twist=0, spine=0, neck=0, L=(.24,
 W1, P1 = W0, P0; U = un(qrot(qinv(W1[I['RightHand']]), P1[I['weapon_tip_2']] - P1[I['weapon_root_right']])); BEND = 40; ROLL = 1.4
 # in Santa's fist it lies leaning back at his elbow: for the blows it is tipped towards the knuckles until his wrist can stay straight (hold.js, TIP, does the same with the thing itself)
 _k = un(qrot(qinv(W1[I['RightHand']]), P1[I['RightHandMiddle1']] - P1[I['RightHand']])); _n = np.cross(U, _k); _a = max(0, np.arctan2(np.linalg.norm(_n), U @ _k) - np.radians(78)); U = un(qrot(rotvec((un(_n) * _a)[None])[0], U))
+# the hand straight on the forearm and not turned round it at all, thumb side where the hinge of the elbow has it: rig.js R.check() counts the twist from here. So a limit on ROLL is a limit on a real forearm
+def neutral(q, T, s):
+    a, e, w = I[s + 'Arm'], I[s + 'ForeArm'], I[s + 'Hand']; W, X = fk(q, T); mat = lambda r: np.stack([qrot(r, v) for v in np.eye(3)], 1); D = lambda j: mat(W[j]) @ Q.rest(j)[0].T; sq = lambda v, d: un(v - d * (v @ d))
+    p = lambda n: Q.rest(I[s + n])[1]; d0 = un(p('ForeArm') - p('Arm')); w0 = un(p('HandMiddle1') - p('Hand')); u0 = sq(p('HandIndex1') - p('HandPinky1'), w0); u, d = un(X[e] - X[a]), un(X[w] - X[e])
+    y = sq(np.cross(np.cross(u, D(a) @ sq(np.array([0, 0, 1.]), d0)), d), d); base = lambda x, v: np.stack([x, v, np.cross(x, v)], 1); m = base(d, y) @ base(w0, u0).T @ Q.rest(w)[0]; q[w] = qmul(qinv(W[e]), quat(m))
 def aim(q, T, C, s='Right', bend=None, ROLL=ROLL):
     V = U if s == 'Right' else U * np.array([-1, 1, 1]); e, w = I[s + 'ForeArm'], I[s + 'Hand']; W, X = fk(q, T); f = un(X[w] - X[e]); c, C = un(qrot(W[w], V)), un(C); flat = lambda v: un(v - f * (v @ f)); a, b = flat(c), flat(C); t = np.clip(np.arctan2(np.cross(a, b) @ f, a @ b), -ROLL, ROLL)
-    q[e] = qmul(qinv(W[g.par[e]]), qmul(rotvec((f * t * .55)[None])[0], W[e])); W1 = qmul(rotvec((f * t)[None])[0], W[w]); c = un(qrot(W1, V)); n = np.cross(c, C); a = np.arctan2(np.linalg.norm(n), c @ C); W1 = qmul(rotvec((un(n + 1e-9) * min(a, np.radians(bend or BEND)))[None])[0], W1); W, _ = fk(q, T); q[w] = qmul(qinv(W[e]), W1)
+    q[e] = qmul(qinv(W[g.par[e]]), qmul(rotvec((f * t * .55)[None])[0], W[e])); W1 = qmul(rotvec((f * t)[None])[0], W[w]); c = un(qrot(W1, V)); n = np.cross(c, C); a = np.arctan2(np.linalg.norm(n), c @ C); n = un(n + 1e-9); n = n - f * (n @ f); W1 = qmul(rotvec((n * min(a, np.radians(bend or BEND)))[None])[0], W1); W, _ = fk(q, T); q[w] = qmul(qinv(W[e]), W1)
 # a hand to its place. With a thing in it the elbow swings round (never to the wrong side of him) until the forearm need not turn further than a forearm turns: like a real arm it does the rest from the shoulder
 def reach(q, T, s, goal, pole, C=None, bend=None):
     global fk
@@ -54,10 +59,11 @@ def swivel(q, T, s, goal, pole, C, bend, k, a, e, S2):
     def side(X): W, _ = fk(q, T); M = qmul(W[S2], qinv(W0[S2])); v = un(goal - X[a]); p = qrot(M, np.array([.62 * k, -.58, -.52])); el = X[e] - X[a]; f = lambda u: un(u - v * (u @ v)); return np.degrees(np.arccos(np.clip(f(p) @ f(el), -1, 1)))
     if C is None:
         limb(q, T, ARM(s), goal, pole, None); return
+    # 130 at the most (R.check() says up to 131): with a hard 90 the weapons point 37 degrees off on average instead of 15, and the ready poses are gone
     q0 = q.copy(); _, X = fk(q, T); v = un(goal - X[a]); best = None
     for deg in range(-90, 91, 15):
-      for roll in (75, 95, 118):
-        q[:] = q0; limb(q, T, ARM(s), goal, qrot(rotvec((v * np.radians(deg))[None])[0], pole), None); _, X = fk(q, T); sd = side(X); aim(q, T, C, s, bend, np.radians(roll)); W, _ = fk(q, T); off = np.degrees(np.arccos(np.clip(un(qrot(W[I[s + 'Hand']], U if k < 0 else U * np.array([-1, 1, 1]))) @ un(C), -1, 1))); cost = off + .4 * (roll - 75) + .12 * abs(deg) + 3 * max(0, sd - 70)
+      for roll in (70, 90, 110, 130):
+        q[:] = q0; limb(q, T, ARM(s), goal, qrot(rotvec((v * np.radians(deg))[None])[0], pole), None); _, X = fk(q, T); sd = side(X); neutral(q, T, s); aim(q, T, C, s, bend, np.radians(roll)); W, _ = fk(q, T); off = np.degrees(np.arccos(np.clip(un(qrot(W[I[s + 'Hand']], U if k < 0 else U * np.array([-1, 1, 1]))) @ un(C), -1, 1))); cost = off + .2 * (roll - 70) + .12 * abs(deg) + 3 * max(0, sd - 70)
         if best is None or cost < best[0]: best = cost, q.copy()
     q[:] = best[1]
 def save(name, K, fps=30):
@@ -126,10 +132,10 @@ SW = [0, 0, dict(hips=(-.02, -.10, .10), tilt=24, roll=-4, yaw=-10, twist=-14, s
 CS = [0, 0, (-.95, .2, -.35), (-.6, .1, .8), (.3, .05, 1), (.95, .05, .4), (.98, -.10, .15)]
 SWEEP = lambda p: start(p) + cane(SW[2:], CS[2:]) + ends(LOWL, 'r')
 save('c_sweep', SWEEP(RC))
-c = dict(hips=(-.05, -.12, .22), tilt=4, roll=-9, yaw=-22, twist=-20, spine=-5, neck=2, face=30, L=(.46, -.16, -.26), R=(.44, .08, .44), l=(.10, 0, -.34), r=(.12, 0, .46), toe=(44, 0), out=(0, 10))
+c = dict(hips=(-.05, -.12, .22), tilt=4, roll=-9, yaw=-22, twist=-20, spine=-5, neck=2, face=30, L=(.46, -.16, -.26), R=(.44, -.10, .44), l=(.10, 0, -.34), r=(.12, 0, .46), toe=(44, 0), out=(0, 10))
 BK = [0, 0, dict(hips=(.03, -.10, .08), tilt=14, roll=4, yaw=10, twist=14, spine=2, neck=-6, face=-14, L=(.44, -.14, -.08), R=(-.08, .12, .55), l=(.10, .02, -.34), r=(.08, .10, .34), toe=(56, 0)), d(c, hips=(-.02, -.11, .18), yaw=-10, twist=-8, face=10, R=(.24, .10, .56)),
-  c, d(c, hips=(-.06, -.12, .23), twist=-36, roll=-12, R=(.62, .12, .04)), d(c, hips=(-.02, -.13, .12), yaw=-18, twist=-14, spine=-1, neck=-1, face=24, L=(.30, -.24, .10), R=(.52, -.16, .10), l=(.10, 0, -.18), r=(.10, 0, .28), toe=(24, 0))]
-CB = [0, 0, (.8, .2, .6), (.3, .1, 1), (-.45, .05, .9), (-1, .1, -.1), (-1, -.10, -.25)]
+  c, d(c, hips=(-.06, -.12, .23), twist=-36, roll=-12, R=(.62, .02, .04)), d(c, hips=(-.02, -.13, .12), yaw=-18, twist=-14, spine=-1, neck=-1, face=24, L=(.30, -.24, .10), R=(.52, -.16, .10), l=(.10, 0, -.18), r=(.10, 0, .28), toe=(24, 0))]
+CB = [0, 0, (.8, .2, .6), (.3, .1, 1), (-.45, -.22, .9), (-1, -.05, -.1), (-1, -.10, -.25)]
 # out of the end of the sweep: the same low place at his left, wound up a little more
 WL = d(LOWL, hips=(.08, -.21, .0), twist=44, face=-54, R=(-.36, -.42, .32), l=(.12, 0, .14), r=(.10, 0, -.08), toe=(4, 14), C=(.95, -.20, -.10))
 BACK = [WL, d(WL, hips=(.09, -.23, -.03), twist=50, face=-60)] + cane(BK[2:], CB[2:]) + ends(LOWR, 'l')

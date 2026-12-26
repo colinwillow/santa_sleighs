@@ -19,7 +19,7 @@ export const ARC = {
   haymaker: { act: 'k_haymaker', near: .92, side: 1, last: true, line: [[-.8, 1.7, -.2], [-.3, .5, .6], [.1, 1.05, 1.5]] },
   // cane and bell. fx: the kind of stroke (assets/fx/strike.js)
   sweep:  { act: 'c_sweep', near: 1.2, side: 1, fx: 'sweep', line: [[-1.7, 1.5, -.3], [-.3, 0, 1.2], [1.2, .85, 1.3]] },
-  sweepL: { act: 'c_back', near: 1.15, side: -1, fx: 'sweepL', line: [[1.3, 1.45, .3], [.3, 0, 1.1], [-1.7, 1.0, .6]] },
+  sweepL: { act: 'c_back', near: .9, side: -1, fx: 'sweepL', line: [[1.3, 1.45, .3], [.3, 0, 1.1], [-1.7, 1.0, .6]] },
   spinC:  { act: 'c_spin', near: 1.15, side: 1, spin: 1.9, ccw: true },
   smash:  { act: 'c_smash', near: 1.2, side: 'above', last: true, fx: 'smash', line: [[0, 2.7, -.7], [0, 1.1, 1.3], [0, .4, 1.9]] },
   smashB: { act: 'e_smash', near: 1.2, side: 'above', last: true, fx: 'smash', line: [[0, 2.7, -.7], [0, 1.1, 1.3], [0, .4, 1.9]] },
