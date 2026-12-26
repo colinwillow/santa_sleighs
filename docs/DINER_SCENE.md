@@ -29,3 +29,5 @@ Everything is played while he sits or fights; the player keeps control. A line i
 | | Mabel | Your tab has a tab. | mb_14 |
 
 The first hit with the milk still in his hand: he keeps the milk upright. The lights come back one after the other when it is over, the last one flickers.
+
+Built (Dec 26, `assets/diner/scene.js`): every exchange has its slot, the round's clock waits while somebody speaks (`GATES` in round.js). `audio/mb_1..14.mp3` only have to be put there. Until then an exchange with a line of hers missing is left out, his answers too, except "I noticed.".

@@ -52,13 +52,18 @@ Where the built part stops there is a reason one can see (`ends.js`): west a fal
 - `santa/body.js` (shared): where the camera cuts a wall away, an elbow that reached behind the cut was drawn as a black hole. He is never cut any more. What he holds still is (`look.js`, everybody's material): with his back to the door the end of the cane can be missing.
 
 ## The conversation (Dec 26): `pieces/town/karen.js`
-- She stands in his drive the first time he comes out through the open gate. `street.html?town=2&karen=1` begins right there; `?karen=0`: never; `?at=street`: without her. Once per visit, a tap ends it at any time.
+- She stands in his drive the first time he comes out through the open gate. `street.html?town=2&karen=1` begins right there; `?karen=0`: never; `?at=street`: without her. Once per visit.
+- **Taps** (`assets/scene.js`, the same for every scene with speech, the garage opening uses it too): without sound the scene waits, alive, until the first tap; that one only switches the sound on. After that a tap does nothing. Skipping = a finger (Space, Enter) held for a second, a ring fills round it.
+- **Her friend** (`pal.js`): a stand-in out of simple shapes, 1.45 m, looks up and nods too late at everything. Colin's model: a row in `WHO`, its name in `PAL.who`. Mittens, strings and cookies are ours and hang on whatever hands are there. Her place and his step to the cookie: `PALS` in `karen.js`.
+- **Order:** his "Morning" falls right into her first sentence (`CUT.up`); her voice goes dull, dog 1.4 s, his face, the mitten on its string, "Is that a cookie?", he takes it, the friend looks at the mitten, at him, nods; bite, "Hm.", voice back, the plow.
+- **Her arm:** `HER.wrist`, `HER.elbow` lay it across the coat, the dog sits on the forearm (`HER.dog`); the hand with the mug keeps out of its way (`HER.mug`).
 - **Two numbers for her figure:** `HER.tall` (1 = 2.05 m with the curlers; now 1.18) and `HER.lean` (how far she bends over him, radians). The camera takes both heads and fits them into any format by itself. To try: `&tall=.8&lean=.1`.
-- **Her lines are five files,** `audio/kn_1..5.mp3`, in the table `HERS`: file, from, to. Gestures, camera and his lines follow from their lengths; the whole talk takes about 47 s. It ends with "Yeah, yeah. I'm doing it." and nothing after it. `kn_6..8` belong to the plowing.
+- **Her lines are five files,** `audio/kn_1..5.mp3`, in the table `HERS`: file, from, to. Gestures, camera and his lines follow from their lengths; the whole talk takes about 40 s. It ends with "Yeah, yeah. I'm doing it." and nothing after it. `kn_6..8` belong to the plowing.
 - **Colin's own model:** `people/karen.py` puts the clips on a body and says at the top how; then a row in `WHO` (`santa/body.js`), its name in `HER.who`, `HER.stand` false (no loose curlers, glasses and mouth).
 - **Hand-over:** when she points at the plow, `TW.plowJob()` is called once (also when the scene is skipped). Until it exists only the plow's lamp starts turning.
 - Dull: only HER voice goes through the low-pass, the rest of the street gets quieter; it sinks within two seconds and is back at once.
 - What crosses behind her has no sound and nobody looks at it.
+- With the friend (Dec 26, no phone): the film at most about 136,000 triangles / 133 draws upright. The first moment of the job (`&plow=1`, both still in his drive) 185,000 / 149, before her 166,000 / 114: over the limit until they go home.
 - Cost: further off than 6 m she loses her ink lines, glasses and mug: 8,800 triangles, 6 draws. Seen from the road at (-.65, -6) towards the open garage that is 177,000 / 208 upright (168,300 / 202 without her) and 192,000 / 224 sideways (183,400 / 218 without her): over the limit, the garage itself is most of it. **Measured again Dec 26, real camera, once the light picture of the room stands: 119,000 / 91 upright, 141,000 / 109 sideways with her. Within the limit.**
 
 ## The first stretch of plowing (Dec 26): `pieces/town/plowjob.js`

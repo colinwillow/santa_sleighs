@@ -97,7 +97,7 @@ export function plowjob(S, H, r, cam, { TW, CAR }) {
 
   // ---- she herself. She walks home while nobody looks
   const seen = new T.Frustum(), pv = new T.Matrix4(), ball = new T.Sphere(V(), 1.7), visible = (x, y, z, R = 1.7) => { ball.center.set(x, y, z); ball.radius = R; return seen.setFromProjectionMatrix(pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)).intersectsSphere(ball); }; let act = null;
-  const home = () => { const K = KA(); if (!K || K.home || K.mode === 'scene' || state === 'toy') return; const p = K.p.pos; if (t < 3.5 || Math.hypot(P.pos.x - p.x, P.pos.z - p.z) < 7 || visible(p.x, 1.4, p.z) || visible(W[0], 1.9, W[1], 1.2)) return; goes(K); }; const goes = K => { const p = K.p.pos; K.home = true; p.set(W[0] - .10, BAY.floor, W[1] + .42); K.p.yaw = 0; K.p.solid.y1 = -9; S.heavy.karen = [p.x, p.z, 1.6, 9500, 7]; };
+  const home = () => { const K = KA(); if (!K || K.home || K.mode === 'scene' || state === 'toy') return; const p = K.p.pos; if (t < 3.5 || Math.hypot(P.pos.x - p.x, P.pos.z - p.z) < 7 || visible(p.x, 1.4, p.z) || K.PA && visible(K.PA.at.x, 1, K.PA.at.z) || visible(W[0], 1.9, W[1], 1.2)) return; goes(K); }; const goes = K => { const p = K.p.pos; K.home = true; p.set(W[0] - .10, BAY.floor, W[1] + .42); K.p.yaw = 0; K.p.solid.y1 = -9; S.heavy.karen = [p.x, p.z, 1.6, 9500, 7]; };
   // she knocks with the mug and points: at a spot, or at him
   const gesture = (at, s, loud = .8) => { const K = KA(); if (!K?.home) return; K.AT.spot = [at.x, .4, at.z]; act = { t: 0, len: s, loud }; K.job = [K.t, 'k_point', .55, 'spot', loud]; K.p.go('k_point'); };
   const knock = () => { for (const d of [0, .17, .34]) later(d, () => { voice('pj_glass', .9); voice('pj_knock', .7); }); };
