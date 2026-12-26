@@ -2,31 +2,29 @@
 //   S.shove?.(pos, radius, dir, force, kind)   gives back how many things it moved
 //     pos {x, y, z} and radius in metres; dir {x, z}, or null = away from pos. force: .3 a shot, 1 a punch, 2 a kick or slide tackle, 4 a car or a big monster, 6 to 8 a blast. kind: 'body' 'hit' 'shot' 'blast'
 //   Light things fly and turn over, heavy ones slide (a lid bangs), parked cars shift, rock and set off their alarm, poles bend at the foot and stay bent, their wires stretch, snap and spark. What stops you goes along (S.solids).
-//   A new asset needs nothing: its size decides. Something special gets a line in WHAT. Only what moves is calculated, at rest it costs nothing.
+//   A new asset needs nothing: its size decides. Something special gets a line in WHAT (sorts.js). Only what moves is calculated, at rest it costs nothing.
 import * as T from 'three';
 import { addSounds, say } from './sound.js';
 import { loose, whole, stroke } from '../pieces/corner/zones.js';
 import { bakeShadow, U } from '../pieces/corner/look.js';
+import { sorts } from './sorts.js';
 // m = how hard to move. grip = how fast it stops, metres a second every second. bend = from which force on a pole stays bent
 const SORT = { car: { m: 1.9, grip: 4 }, big: { m: 5.5, grip: 6 }, heavy: { m: 1.6, grip: 4.4 }, roll: { m: .9, grip: 1.1 }, light: { m: .75, grip: 5 }, post: { m: 1, bend: 1.4 }, pole: { m: 3.2, bend: 2.6 } };
-const WHAT = [[/^(pole|yellow_light|roadsign)/, 'pole'], [/^(lamp|sign|meter|speaker|birdhouse|price_board|postbox|cane|grave_yours$|cat_flap$|fence_post|finish_ribbon)/, 'post'], [/^(cart|barrow|cocoa_cart|skates)/, 'roll'], [/^(plough|mail$|mail_far|icecream|camper|van|buried)/, 'big'],
-  [/^(dumpster|booth|mailbox|newsbox|bench|trees|horse|pump|organ|clothes_box|telescope|ticket|vending|icebox|cigarettes|phone|jukebox|trash|bike|kettle|hydrant|burn_barrel|doghouse|netter|tree_stack|drum|tires|bench_news|fridge|stove)/, 'heavy']];
-const STAYS = /house|building|room|scene|person|ground|edge|fence|hedge|hangs|machine|hat|wear|joins|part of a yard|climb|park$|enter|takes a hand|animal/, FIXED = /^(shelter|manhole|grate|snow_roof|pool|pond|lawn|swings|trampoline|slide|seesaw|kite|bare_tree|tree$|tree_swing|pine|railing|lot_|parade|treeline|rise|woodpile|graves|grave_arch|grump_|meek_house|crossing|shoveler|letterbox|founder|bandstand|snowman_machine|counter|bulbs|garage|car_shy|stool|cups|tree_gone|pumps?_)/, SETS = /^(street|yard|cars|diner|home|junk|finds)$/;
 const G = 15, clamp = T.MathUtils.clamp, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), turn = a => Math.atan2(Math.sin(a), Math.cos(a)), rnd = (a, b) => a + Math.random() * (b - a);
 const SOUNDS = { one: { rx_sheet: ['st_sheet_1', 'st_sheet_2', 'st_sheet_3'], rx_lid: ['st_lid_1', 'st_lid_2'], rx_metal: ['bh_metal_1.jxa', 'bh_metal_2.jxa', 'bh_metal_3.jxa'], rx_hit: ['mk_metal_1.jxa', 'mk_metal_2.jxa', 'mk_metal_3.jxa', 'mk_metal_4.jxa'], rx_thump: 'sa_thump', rx_big: ['slm_crack_1.jxa', 'slm_crack_2.jxa', 'slm_crack_3.jxa', 'slm_crack_4.jxa'], rx_wood: ['br_wood_1', 'br_wood_2'], rx_crack: ['br_wood_3', 'br_wood_4'], rx_spark: ['el_spark_1', 'el_spark_2'], rx_zap: ['dn_zap'], rx_snow: ['br_snow_1', 'br_snow_2'], rx_slide: ['ca_rail'] } };
 // everything place() has put into the street, near x, z
 const near = (S, x, z, r) => { const l = []; for (const A of S.here || []) { const p = A.root.position; if (Math.abs(p.x - x) < r && Math.abs(p.z - z) < r && A.root.parent === S.scene && A.root.visible) l.push(A); } return l; };
 export function react(S, H, r) {
-  addSounds('react', SOUNDS); const { P, B: SB } = H, bodies = new Map(), awake = new Set(), mv = new T.Matrix4(), q = new T.Quaternion(), q2 = new T.Quaternion(), a = V(), b = V(), c = V(), UP = V(0, 1, 0); let clock = 0, shade = 0, rt = null;
+  addSounds('react', SOUNDS); const { P, B: SB } = H, bodies = new Map(), awake = new Set(), mv = new T.Matrix4(), q = new T.Quaternion(), q2 = new T.Quaternion(), a = V(), b = V(), c = V(), UP = V(0, 1, 0); let clock = 0, rt = null;
   // ---- what it is
-  const sortOf = A => { const id = A.item.id.split('/').pop(), tags = A.item.tags || [], set = A.set?.id || A.set || ''; if (A.fixed || A.driven || typeof set === 'string' && set && !SETS.test(set)) return null; for (const [re, s] of WHAT) if (re.test(id)) return s; if (FIXED.test(id) || tags.some(t => STAYS.test(t)) || /_far$/.test(id) && tags.includes('far')) return null; if (tags.includes('car')) return 'car'; const [w, h, d] = span(A); return w * h * d > 2.6 || w > 2.6 || d > 2.6 ? null : w * h * d > 1.3 ? 'heavy' : 'light'; };
+  const sortOf = A => A.fixed || A.driven ? null : sorts(A.item.id.split('/').pop(), A.set?.id || A.set || '', A.item.tags, () => span(A));
   // its size in its own axes: middle and halves
   const boxOf = A => { let x0 = 9e9, x1 = -9e9, z0 = 9e9, z1 = -9e9, y1 = 0; for (const s of A.solids) { const R = s.r, C = Math.abs(Math.cos(s.yaw || 0)), N = Math.abs(Math.sin(s.yaw || 0)), cx = R != null || s.hx != null ? s.x : (s.x0 + s.x1) / 2, cz = R != null || s.hx != null ? s.z : (s.z0 + s.z1) / 2, hx = R ?? s.hx ?? Math.abs(s.x1 - s.x0) / 2, hz = R ?? s.hz ?? Math.abs(s.z1 - s.z0) / 2, ex = R ?? C * hx + N * hz, ez = R ?? N * hx + C * hz; x0 = Math.min(x0, cx - ex); x1 = Math.max(x1, cx + ex); z0 = Math.min(z0, cz - ez); z1 = Math.max(z1, cz + ez); y1 = Math.max(y1, s.y1); }
     if (x1 < x0) { const [w, h, d] = A.item.size || [.4, .4, .4]; x0 = -w / 2; x1 = w / 2; z0 = -d / 2; z1 = d / 2; y1 = h; } return { x: (x0 + x1) / 2, z: (z0 + z1) / 2, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2, h: Math.max(.08, y1) }; };
   const span = A => { const o = A.size0 ||= boxOf(A); return [o.hx * 2, o.h, o.hz * 2]; };
   // the street's own cars and poles lie in the big meshes; from afar they are only a name, a place and their stops
   const poured = (S.loose || []).map(t => { const s = t.solids[0]; return { tag: t, at: V(...t.at), solids: t.solids, sort: t.name === 'pole' ? 'pole' : 'car' }; });
-  function release(p) { p.gone = true; const root = loose(p.tag, p.at), y0 = p.at.y, list = p.solids; root.userData.unread = true; S.scene.add(root); root.updateMatrixWorld(true); const long = list[0];
+  function release(p) { p.gone = true; const root = p.tag.root = loose(p.tag, p.at), y0 = p.at.y, list = p.solids; root.userData.unread = true; S.scene.add(root); root.updateMatrixWorld(true); const long = list[0];
     for (const W of S.worlds || []) for (const s of list) W.forget(s, p.sort === 'pole' ? .5 : .12);
     const own = list.map(e => ({ e, x: e.x - p.at.x, z: e.z - p.at.z, y0: e.y0 - y0, y1: e.y1 - y0, yaw: e.yaw || 0 }));
     const A = { root, item: { id: p.sort === 'pole' ? 'pole_street' : 'car_street', tags: ['street'] }, parts: {}, acts: {}, state: {}, panes: [], solids: own.map(o => o.e.r != null ? { x: o.x, z: o.z, r: o.e.r, y0: o.y0, y1: o.y1 } : { x: o.x, z: o.z, hx: o.e.hx, hz: o.e.hz, yaw: o.yaw, y0: o.y0, y1: o.y1 }), say: (k, v, w) => say(root, k, v, w), hit() {}, act() {}, strike: () => false,
@@ -109,9 +107,10 @@ export function react(S, H, r) {
     else { slide(o, dt); const calm = rock(o, dt, o.sort === 'car' || o.sort === 'big' ? 95 : 200, o.sort === 'car' ? 3.6 : 7); A.go?.(o.p.x, o.p.z, o.yaw, o.p.y, true); q2.setFromAxisAngle(UP, o.yaw); A.root.quaternion.copy(q).multiply(q2); done = calm && !o.v.y && Math.hypot(o.v.x, o.v.z) < .02 && !o.w;
       if (o.bang > 0) { o.beat -= dt; if (o.beat <= 0 && A.acts.open) { o.bang--; o.beat = .34; A.act('open', o.bang % 2); say(A.root, 'rx_lid', .5 + o.bang * .2, 1); } done = false; } }
     if (o.alarm > 0) { const was = o.alarm; o.alarm -= dt; o.lamps.visible = o.alarm % .8 > .4 && o.alarm > 0; if (Math.floor(was / .8) !== Math.floor(o.alarm / .8)) say(A.root, 'rx_alarm', .55, 1, { reach: 7 }); done = false; if (o.alarm <= 0) o.lamps.visible = false; }
-    if (done) { awake.delete(o); shade = .15; } A.root.updateMatrixWorld(); }
-  // the one shadow of the street is drawn again when everything lies still
+    // what lies still again does not need the street's shadow drawn anew: it has its own (pieces/corner/flat.js)
+    if (done) awake.delete(o); A.root.updateMatrixWorld(); }
+  // the one shadow of the street drawn again, for whoever asks
   function shadows() { const many = !U.uTn || U.uTn.value.x > 0, hid = [], hide = o => { if (o?.visible) { o.visible = false; hid.push(o); } }; hide(SB.root); for (const m of S.hunts || []) if (!m.still) hide(m.A?.root); S.scene.traverseVisible(o => { if (o.isSkinnedMesh) hid.push(o); }); for (const o of hid) o.visible = false; const old = U.uSs?.value; if (!many) { rt ||= new T.WebGLRenderTarget(2048, 2048, { format: T.RedFormat, depthTexture: Object.assign(new T.DepthTexture(2048, 2048, T.UnsignedIntType), { compareFunction: T.LessEqualCompare, minFilter: T.LinearFilter, magFilter: T.LinearFilter }), minFilter: T.NearestFilter, magFilter: T.NearestFilter }); U.rt = rt; } U.uSh.value = null; S.scene.updateMatrixWorld(true); bakeShadow(r, S.scene); for (const o of hid) o.visible = true; if (U.uSs) U.uSs.value = old; }
   S.shove = shove;
-  return window.REACT = { S, bodies, awake, wires, poured, shove, sortOf, release, shadows, step(dt) { if (dt <= 0) return; clock += dt; for (const w of wires) if (w.pull > 0) w.pull = Math.max(0, w.pull - dt * .5); if (awake.size) for (const o of [...awake]) move(o, Math.min(dt, .05)); if (live.size) for (const w of [...live]) swing(w, Math.min(dt, .05)); spray(dt); if (shade > 0 && !awake.size && (shade -= dt) <= 0 && !S.indoors) shadows(); } };
+  return window.REACT = { S, bodies, awake, wires, poured, shove, sortOf, release, shadows, step(dt) { if (dt <= 0) return; clock += dt; for (const w of wires) if (w.pull > 0) w.pull = Math.max(0, w.pull - dt * .5); if (awake.size) for (const o of [...awake]) move(o, Math.min(dt, .05)); if (live.size) for (const w of [...live]) swing(w, Math.min(dt, .05)); spray(dt); } };
 }
