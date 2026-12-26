@@ -34,3 +34,8 @@ export const HIP = .70, SIDE = .20;
 export const TIME = { look: .20, turn: .20, reach: .62, close: .13, pull: .62, see: 1.1, put: .70, open: .14, back: .42 };
 // a thing in one hand and in both: in front of his chest bone, metres to the side of the hand, up, forward
 export const KEEP = { one: [.15, -.03, .55], both: [0, -.10, .60] };
+
+// ---- things that stay where they are and move in his hand: grips in the moving part's own axes. swing: which way and how far it turns, weight: seconds it takes to come, stick: seconds it does not come at all
+export const HANDLES = {
+  lever: { weight: .26, size: [.05, .30, .05], grips: [{ kind: 'knob', at: [0, .27, 0], n: [0, -1, 0], r: .050 }], swing: { axis: 'x', to: 1.0 }, stick: .30, lean: .20, home: .46 },
+};
