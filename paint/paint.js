@@ -9,7 +9,7 @@ const V3 = T.Vector3, u = value => ({ value });
 addEventListener('error', e => say('Something went wrong: ' + e.message, 8000)); addEventListener('unhandledrejection', e => say('Something went wrong: ' + (e.reason?.message || e.reason), 8000));
 
 /* ---- state ---- */
-const S = { tool: 'picture', size: 60, hard: .5, opac: 1, pS: true, pO: false, color: '#c23b2e', mirror: false, through: false, finger: Math.min(screen.width, screen.height) < 600, move: false, tip: null, over: .45 };
+const S = { tool: 'picture', size: 60, hard: .5, opac: 1, pS: true, pO: false, color: '#c23b2e', mirror: false, through: false, finger: Math.min(screen.width, screen.height) < 600, move: false, tip: null, over: .45, only: true, less: false };
 const SIDES = [['front', 'Front', 0], ['left', 'Left', Math.PI / 2], ['right', 'Right', -Math.PI / 2], ['back', 'Back', Math.PI], ['free', 'Any', 0]];
 const pics = {}; let slot = null, frontYaw = 0;
 const model = { name: 'model', kind: '', root: null, buf: null, mat: null, flipY: false, texName: '', group: [], clips: [], alpha: false };
@@ -44,10 +44,10 @@ const copy = (t, to) => { mCopy.uniforms.a.value = t; run(mCopy, to); };
 const rgb = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 
 /* ---- how the model is drawn: the raw texture colors, with a soft light on request ---- */
-const uShow = u(null), uLit = u(0);
-const skin = (map, col) => new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { m: map, l: uLit, c: u(new V3(...col)) },
-  vertexShader: 'varying vec2 v; varying vec3 n; void main(){ v = uv; n = normalMatrix * normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-  fragmentShader: `uniform sampler2D m; uniform float l; uniform vec3 c; varying vec2 v; varying vec3 n; void main(){ vec3 k = ${map.value || map === uShow ? 'texture2D(m, v).rgb' : 'c'}; vec3 q = normalize(n); if(!gl_FrontFacing) q = -q; float d = .42 + .75 * max(dot(q, normalize(vec3(-.45, .6, .65))), 0.); gl_FragColor = vec4(k * mix(1., d, l), 1.); }` });
+const uShow = u(null), uLit = u(0), uSel = u(0); // uSel 1 = selected is orange, 2 = not selected is darker
+const skin = (map, col) => new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { m: map, l: uLit, z: uSel, c: u(new V3(...col)) },
+  vertexShader: 'attribute float sel; varying float e; varying vec2 v; varying vec3 n; void main(){ e = sel; v = uv; n = normalMatrix * normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+  fragmentShader: `uniform sampler2D m; uniform float l, z; uniform vec3 c; varying float e; varying vec2 v; varying vec3 n; void main(){ vec3 k = ${map.value || map === uShow ? 'texture2D(m, v).rgb' : 'c'}; vec3 q = normalize(n); if(!gl_FrontFacing) q = -q; float d = .42 + .75 * max(dot(q, normalize(vec3(-.45, .6, .65))), 0.); k *= mix(1., d, l); if(z > 1.5) k *= e > .5 ? 1. : .38; else if(z > .5 && e > .5) k = mix(k, vec3(1., .56, .1), .55); gl_FragColor = vec4(k, 1.); }` });
 const inkMat = skin(uShow, [1, 1, 1]);
 const depthMat = new T.ShaderMaterial({ side: T.DoubleSide, blending: T.NoBlending, vertexShader: `varying float d; void main(){ vec4 p = modelViewMatrix * vec4(position, 1.); d = -p.z / ${FAR}.; gl_Position = projectionMatrix * p; }`, fragmentShader: '#include <packing>\nvarying float d; void main(){ gl_FragColor = packDepthToRGBA(clamp(d, 0., .999)); }' });
 const isleMat = new T.ShaderMaterial({ side: T.DoubleSide, depthTest: false, depthWrite: false, blending: T.NoBlending, vertexShader: 'void main(){ gl_Position = vec4(uv * 2. - 1., 0., 1.); }', fragmentShader: 'void main(){ gl_FragColor = vec4(1.); }' });
@@ -64,11 +64,11 @@ const dabM = new T.ShaderMaterial({ transparent: true, depthTest: false, depthWr
   fragmentShader: `uniform sampler2D t; uniform float k; varying vec2 w; varying vec3 b; void main(){ float m; if(k > .5){ if(max(abs(w.x), abs(w.y)) > 1.) discard; m = texture2D(t, w * .5 + .5).r; } else { float d = length(w) * b.x; m = 1. - smoothstep(b.x * min(b.y, .97), b.x + .7, d); } gl_FragColor = vec4(m * b.z); }` });
 const dabS = new T.Scene(); { const m = new T.Mesh(dabG, dabM); m.frustumCulled = false; dabS.add(m); }
 const P = { cp: u(new V3()), cd: u(new V3()), cr: u(new V3()), cu: u(new V3()), hf: u(new T.Vector2()), zd: u(depth.texture), mk: u(mask.texture), sc: u(shot.texture), mode: u(0), full: u(0), thr: u(0), mir: u(0), op: u(1), col: u(new V3()), off: u(new T.Vector2()), bl: u(new T.Vector2()),
-  rd: u(new V3()), rr: u(new V3()), ru: u(new V3()), rz: u(refDepth.texture), pt: u(null), pc: u(new T.Vector2()), ps: u(new T.Vector2(1, 1)), pr: u(0) };
+  rd: u(new V3()), rr: u(new V3()), ru: u(new V3()), rz: u(refDepth.texture), pt: u(null), pc: u(new T.Vector2()), ps: u(new T.Vector2(1, 1)), pr: u(0), only: u(0) };
 const throwM = new T.ShaderMaterial({ side: T.DoubleSide, depthTest: false, depthWrite: false, blending: T.NoBlending, uniforms: P,
-  vertexShader: 'varying vec3 p; varying vec3 n; void main(){ p = position; n = normal; gl_Position = vec4(uv * 2. - 1., 0., 1.); }',
+  vertexShader: 'attribute float sel; varying float e; varying vec3 p; varying vec3 n; void main(){ e = sel; p = position; n = normal; gl_Position = vec4(uv * 2. - 1., 0., 1.); }',
   fragmentShader: `#include <packing>
-uniform vec3 cp, cd, cr, cu, col, rd, rr, ru; uniform vec2 hf, off, bl, pc, ps; uniform sampler2D zd, mk, sc, rz, pt; uniform float full, thr, mir, op, pr; uniform int mode; varying vec3 p; varying vec3 n;
+uniform vec3 cp, cd, cr, cu, col, rd, rr, ru; uniform vec2 hf, off, bl, pc, ps; uniform sampler2D zd, mk, sc, rz, pt; uniform float full, thr, mir, op, pr, only; uniform int mode; varying float e; varying vec3 p; varying vec3 n;
 vec4 hit(vec3 w, vec3 m){
   vec2 s = vec2(dot(w - cp, cr), dot(w - cp, cu)) / hf * .5 + .5; float k = 1.; vec3 c = col;
   if(full < .5){
@@ -86,7 +86,7 @@ vec4 hit(vec3 w, vec3 m){
   else if(mode == 3){ vec4 t = vec4(0.); for(int x = -3; x <= 3; x++) for(int y = -3; y <= 3; y++){ vec2 o = vec2(float(x), float(y)) / 3.; vec4 q = texture2D(sc, s + o * bl); t += vec4(q.rgb * q.a, q.a) * exp(-1.6 * dot(o, o)); } if(t.a < .01) return vec4(0.); c = t.rgb / t.a; }
   return vec4(c, k);
 }
-void main(){ vec3 m = normalize(n); vec4 r = hit(p, m); if(mir > .5){ vec4 q = hit(vec3(-p.x, p.yz), vec3(-m.x, m.yz)); if(q.a > r.a) r = q; } r.a *= op; gl_FragColor = r; }` });
+void main(){ if(only > .5 && e < .5){ gl_FragColor = vec4(0.); return; } vec3 m = normalize(n); vec4 r = hit(p, m); if(mir > .5){ vec4 q = hit(vec3(-p.x, p.yz), vec3(-m.x, m.yz)); if(q.a > r.a) r = q; } r.a *= op; gl_FragColor = r; }` });
 
 /* ---- the picture hanging in front of the model ---- */
 const ovU = { t: u(null), o: u(.45) }, ov = new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShaderMaterial({ uniforms: ovU, transparent: true, depthTest: false, depthWrite: false, side: T.DoubleSide, vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'uniform sampler2D t; uniform float o; varying vec2 v; void main(){ vec4 c = texture2D(t, vec2(v.x, 1. - v.y)); gl_FragColor = vec4(c.rgb, c.a * o); }' })), ovS = new T.Scene(); ov.frustumCulled = false; ovS.add(ov);
@@ -96,15 +96,17 @@ const picAxes = p => p.key === 'free' ? axes(p.yaw, p.pit) : axes(frontYaw + SID
 /* ---- undo ---- */
 const back = [], fwd = []; const buttons = () => { $('undo').disabled = !back.length; $('redo').disabled = !fwd.length; };
 const forget = () => { for (const a of [back, fwd]) { a.forEach(t => t.dispose()); a.length = 0; } buttons(); };
-function keep() { const t = rt(N); copy(L.base.texture, t); back.push(t); while (back.length > Math.max(4, Math.min(24, 2.4e8 / (N * N * 4)))) back.shift().dispose(); fwd.forEach(t => t.dispose()); fwd.length = 0; buttons(); }
-const step = (a, b) => { if (!a.length || K) return; b.push(L.base); L.base = a.pop(); copy(L.base.texture, L.show); buttons(); };
+function keep() { const t = rt(N); copy(L.base.texture, t); add(t); }
+function add(t) { back.push(t); const max = Math.max(4, Math.min(24, 2.4e8 / (N * N * 4))); while (back.filter(k => !k.was).length > max || back.length > 200) back.shift().dispose(); fwd.forEach(t => t.dispose()); fwd.length = 0; buttons(); }
+const oldSel = was => ({ was, dispose() {} });
+const step = (a, b) => { if (!a.length || K || G.run) return; if (a[a.length - 1].was) { b.push(oldSel(G.sel)); G.sel = a.pop().was; showSel(); return buttons(); } b.push(L.base); L.base = a.pop(); copy(L.base.texture, L.show); buttons(); };
 const undo = () => step(back, fwd), redo = () => step(fwd, back);
 
 /* ---- a stroke ---- */
 let K = null; const MODE = { color: 0, picture: 1, clone: 2, blend: 3, erase: 4 };
 function setup(tool) {
   see(); const a = axes(C.yaw, C.pit); P.cp.value.copy(cam.position); P.cd.value.copy(a.d); P.cr.value.copy(a.r); P.cu.value.copy(a.u); P.hf.value.set(C.half * W / H, C.half);
-  P.mode.value = MODE[tool]; P.full.value = 0; P.thr.value = +S.through; P.mir.value = +S.mirror; P.op.value = S.opac; P.col.value.set(...rgb(S.color));
+  P.mode.value = MODE[tool]; P.full.value = 0; P.thr.value = +S.through; P.mir.value = +S.mirror; P.op.value = S.opac; P.only.value = +(S.only && G.sum > 0); P.col.value.set(...rgb(S.color));
   const p = cur(); if (tool === 'picture' && p) { const x = picAxes(p); P.rd.value.copy(x.d); P.rr.value.copy(x.r); P.ru.value.copy(x.u); P.pt.value = p.tex; P.pc.value.set(p.x, p.y); P.ps.value.set(p.h * p.asp * p.wide, p.h); P.pr.value = p.rot; aim(refCam, x, new V3(), RH, RH); drawDepth(refCam, refDepth); }
 }
 // some browsers call a tablet pen a mouse: a real mouse only ever says 0, .5 or 1
@@ -113,7 +115,7 @@ const pen = e => isPen(e) ? Math.max(.02, e.pressure) : 1;
 function overModel(q) { see(); drawDepth(cam, depth); const b = new Uint8Array(4); R.readRenderTargetPixels(depth, Math.floor(q.x * DPR), Math.floor((H - q.y) * DPR), 1, 1, b); return !(b[0] === 255 && b[1] === 255 && b[2] === 255 && b[3] === 255); }
 function start(q, e) {
   setup(S.tool);
-  if (S.tool === 'clone' || S.tool === 'blend') { const l = uLit.value; uLit.value = 0; wipe(shot, 0, 0); R.render(scene, cam); uLit.value = l; }
+  if (S.tool === 'clone' || S.tool === 'blend') { const l = uLit.value, z = uSel.value; uLit.value = uSel.value = 0; wipe(shot, 0, 0); R.render(scene, cam); uLit.value = l; uSel.value = z; }
   if (S.tool === 'clone') { const s = onScreen(source); P.off.value.set((s.x - q.x) / W, -(s.y - q.y) / H); }
   if (S.tool === 'blend') { const r = Math.max(2, S.size * .16); P.bl.value.set(r / W, r / H); }
   wipe(mask, 0, 0); K = { tool: S.tool, at: { ...q }, s: { ...q }, p: pen(e), left: 0, dabs: [], id: e.pointerId }; dab(q.x, q.y, K.p);
@@ -137,7 +139,7 @@ function settle() { // colors grow a little past the edges of the uv pieces, so 
   keep(); mIn.uniforms.a.value = L.show.texture; mIn.uniforms.i.value = L.isle.texture; run(mIn, L.a); let a = L.a, b = L.b; mGrow.uniforms.t.value = 1 / N;
   for (let i = 0; i < 8; i++) { mGrow.uniforms.a.value = a.texture; run(mGrow, b); [a, b] = [b, a]; } mOut.uniforms.a.value = a.texture; mOut.uniforms.o.value = L.show.texture; run(mOut, L.base); copy(L.base.texture, L.show);
 }
-const end = () => { if (!K) return; flush(); K = null; settle(); }, cancel = () => { if (K) { K = null; copy(L.base.texture, L.show); } };
+const end = () => { if (!K) return; flush(); K = null; settle(); }, cancel = () => { if (K) { K = null; copy(L.base.texture, L.show); } if (G.run) selEnd(false); };
 function whole() { const p = cur(); if (!p || !ink.length) return; setup('picture'); P.full.value = 1; splash('picture'); settle(); P.full.value = 0; say('The whole picture is on the model. Undo takes it off again.'); }
 
 /* ---- reading a spot on the model ---- */
@@ -146,6 +148,33 @@ const spot = q => { see(); ray.setFromCamera(new T.Vector2(q.x / W * 2 - 1, 1 - 
 const onScreen = w => { const v = w.clone().project(cam); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H }; };
 function pick(q) { const h = spot(q); if (!h?.uv) return; const b = new Uint8Array(4), f = v => Math.min(N - 1, Math.max(0, Math.floor(v * N))); R.readRenderTargetPixels(L.base, f(h.uv.x), f(h.uv.y), 1, 1, b); color('#' + [b[0], b[1], b[2]].map(v => v.toString(16).padStart(2, '0')).join('')); }
 function setSource(q) { const h = spot(q); if (!h) return say('Tap a spot on the model'); source = h.point.clone(); say('Now paint: it copies from there'); }
+
+/* ---- selecting polygons: a brush over the model; painting can stay inside them ---- */
+const G = { n: 0, sel: new Uint8Array(0), sum: 0, geo: [], pos: null, mid: null, nor: null, run: null }, idT = new T.WebGLRenderTarget(4, 4, near);
+const idMat = new T.ShaderMaterial({ side: T.DoubleSide, blending: T.NoBlending, vertexShader: 'attribute float nr; flat varying float k; void main(){ k = nr; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'flat varying float k; void main(){ gl_FragColor = vec4(mod(k, 256.), mod(floor(k / 256.), 256.), floor(k / 65536.), 255.) / 255.; }' });
+function polygons() { // every polygon has its number and its own three corners
+  let n = 0; G.geo = ink.map(m => { const g = m.geometry, c = g.attributes.position.count, s = n; n += c / 3 | 0; const nr = new Float32Array(c); for (let i = 0; i < c; i++) nr[i] = s + (i / 3 | 0) + 1; g.setAttribute('nr', new T.BufferAttribute(nr, 1)); g.setAttribute('sel', new T.BufferAttribute(new Float32Array(c), 1)); return { g, s, c: c / 3 | 0 }; });
+  Object.assign(G, { n, sum: 0, run: null, sel: new Uint8Array(n), pos: new Float32Array(n * 9), mid: new Float32Array(n * 3), nor: new Float32Array(n * 3) }); const a = new V3(), b = new V3(), c = new V3();
+  for (const o of G.geo) G.pos.set(o.g.attributes.position.array.subarray(0, o.c * 9), o.s * 9);
+  for (let i = 0; i < n; i++) { a.fromArray(G.pos, i * 9); b.fromArray(G.pos, i * 9 + 3); c.fromArray(G.pos, i * 9 + 6); for (let k = 0; k < 3; k++) G.mid[i * 3 + k] = (G.pos[i * 9 + k] + G.pos[i * 9 + 3 + k] + G.pos[i * 9 + 6 + k]) / 3; b.sub(a).cross(c.sub(a)).normalize().toArray(G.nor, i * 3); }
+  showSel();
+}
+function showSel() { let sum = 0; for (const o of G.geo) { const s = o.g.attributes.sel; for (let i = 0; i < o.c; i++) { const v = G.sel[o.s + i]; sum += v; s.array[i * 3] = s.array[i * 3 + 1] = s.array[i * 3 + 2] = v; } s.needsUpdate = true; } G.sum = sum; tint(); $('count').textContent = sum ? sum.toLocaleString('en-US') + ' polygons selected' : 'Nothing selected, so you paint everywhere'; }
+const tint = () => { uSel.value = !G.sum ? 0 : S.tool === 'select' ? 1 : S.only ? 2 : 0; };
+function selStart(q, e) {
+  see(); const w = Math.ceil(W), h = Math.ceil(H), px = new Uint8Array(w * h * 4); idT.setSize(w, h); wipe(idT, 0, 0); scene.overrideMaterial = idMat; R.render(scene, cam); scene.overrideMaterial = null; R.readRenderTargetPixels(idT, 0, 0, w, h, px);
+  const at = (x, y) => { x |= 0; y = h - 1 - (y | 0); if (x < 0 || y < 0 || x >= w || y >= h) return -1; const i = (y * w + x) * 4; return px[i] + px[i + 1] * 256 + px[i + 2] * 65536 - 1; };
+  // small polygons can slip between the pixels, so their middles count too: where they are on the screen, and whether something stands in front
+  const { r, u: up, d } = axes(C.yaw, C.pit), M = G.mid, Z = G.nor, k = H / (2 * C.half), sides = S.mirror ? [1, -1] : [1], xy = sides.map(m => { const o = new Float32Array(G.n * 2).fill(-1e6);
+    for (let i = 0; i < G.n; i++) { const x = M[i * 3] * m, y = M[i * 3 + 1], z = M[i * 3 + 2], sx = W / 2 + ((x - C.t.x) * r.x + (y - C.t.y) * r.y + (z - C.t.z) * r.z) * k, sy = H / 2 - ((x - C.t.x) * up.x + (y - C.t.y) * up.y + (z - C.t.z) * up.z) * k;
+      if (!S.through) { if (Z[i * 3] * m * d.x + Z[i * 3 + 1] * d.y + Z[i * 3 + 2] * d.z <= 0) continue; const f = at(sx, sy); if (f < 0) continue; if (f !== i) { const nd = Z[f * 3] * d.x + Z[f * 3 + 1] * d.y + Z[f * 3 + 2] * d.z, ax = M[f * 3] - x, ay = M[f * 3 + 1] - y, az = M[f * 3 + 2] - z, front = Math.abs(nd) > .08 ? (Z[f * 3] * ax + Z[f * 3 + 1] * ay + Z[f * 3 + 2] * az) / nd : ax * d.x + ay * d.y + az * d.z; if (front > .012) continue; } }
+      o[i * 2] = sx; o[i * 2 + 1] = sy; } return o; });
+  G.run = { id: e.pointerId, v: S.less || e.altKey || e.ctrlKey || e.metaKey ? 0 : 1, was: G.sel.slice(), q, at, xy }; selDab(q);
+}
+function selDab(q) { const { at, xy, v } = G.run, R0 = Math.max(1, S.size / 2), R2 = R0 * R0; if (!S.through) for (let y = Math.floor(-R0); y <= R0; y++) for (let x = Math.floor(-R0); x <= R0; x++) if (x * x + y * y <= R2) { const i = at(q.x + x, q.y + y); if (i >= 0 && i < G.n) G.sel[i] = v; } for (const o of xy) for (let i = 0; i < G.n; i++) { const x = o[i * 2] - q.x, y = o[i * 2 + 1] - q.y; if (x * x + y * y <= R2) G.sel[i] = v; } }
+function selGo(q) { const g = G.run, dx = q.x - g.q.x, dy = q.y - g.q.y, n = Math.min(12, Math.ceil(Math.hypot(dx, dy) / Math.max(3, S.size * .3))), o = g.q; for (let i = 1; i <= n; i++) selDab({ x: o.x + dx * i / n, y: o.y + dy * i / n }); g.q = q; showSel(); }
+function selEnd(keepIt) { const g = G.run; if (!g) return; G.run = null; if (keepIt) add(oldSel(g.was)); else G.sel = g.was; showSel(); }
+const selAll = f => { if (!G.n || G.run) return; const was = G.sel; G.sel = was.map(f); add(oldSel(was)); showSel(); };
 
 /* ---- fingers, pen, mouse ---- */
 const fingers = new Map(); let drag = null, tap = null, penOn = false, penSeen = false;
@@ -171,6 +200,7 @@ view.addEventListener('pointerdown', e => {
   if (e.button === 1 || e.button === 2) { drag = { how: 'slide', q, id: e.pointerId }; return; }
   if (e.button !== 0 && e.pointerType !== 'pen') return;
   if (!overModel(q)) { drag = { how: e.altKey ? 'slide' : e.metaKey || e.ctrlKey ? 'zoom' : 'turn', q, o: q, id: e.pointerId }; return; }
+  if (S.tool === 'select') { selStart(q, e); return showSel(); }
   if (S.tool === 'pick' || e.altKey && S.tool === 'color') { pick(q); if (S.tool === 'pick') tool('color'); return; }
   if (S.tool === 'clone' && (!source || e.altKey)) return setSource(q);
   if (canPaint()) start(q, e);
@@ -185,10 +215,11 @@ view.addEventListener('pointermove', e => {
     fingers.set(e.pointerId, q);
   }
   if (drag && drag.id === e.pointerId) { const dx = q.x - drag.q.x, dy = q.y - drag.q.y; drag.q = q; if (drag.how === 'pic') movePic(dx, dy); else steer(drag.how === 'turn' && e.shiftKey ? 'slide' : drag.how, dx, dy, drag.o); return; }
+  if (G.run && G.run.id === e.pointerId) return selGo(q);
   if (K && K.id === e.pointerId) { const all = e.getCoalescedEvents?.() || []; for (const k of all.length ? all : [e]) go(at(k), pen(k)); }
 });
 function up(e) {
-  if (e.pointerType === 'pen') penOn = false; if (K && K.id === e.pointerId) { if (e.type === 'pointercancel') cancel(); else { const q = at(e); K.s = { ...q }; go(q, K.p); end(); } } if (drag && drag.id === e.pointerId) drag = null;
+  if (e.pointerType === 'pen') penOn = false; if (G.run && G.run.id === e.pointerId) selEnd(e.type !== 'pointercancel'); if (K && K.id === e.pointerId) { if (e.type === 'pointercancel') cancel(); else { const q = at(e); K.s = { ...q }; go(q, K.p); end(); } } if (drag && drag.id === e.pointerId) drag = null;
   if (fingers.delete(e.pointerId)) { if (fingers.size === 1) { const [id, q] = [...fingers][0]; drag = S.finger ? null : { how: S.move && cur() ? 'pic' : 'turn', q, id }; } if (!fingers.size && tap) { if (e.type === 'pointerup' && tap.far < 14 && performance.now() - tap.t < 320) { if (tap.n === 2) undo(); else if (tap.n === 3) redo(); } tap = null; } }
 }
 view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up); view.addEventListener('pointerleave', () => { $('cur').hidden = true; });
@@ -210,11 +241,11 @@ function setModel(root, info) {
   const first = m => Array.isArray(m.material) ? m.material[0] : m.material, img = m => first(m)?.map?.image || null, sum = new Map(); // the picture that covers most of the model is the one to paint
   for (const m of found) if (m.geometry.attributes.uv) sum.set(img(m), (sum.get(img(m)) || 0) + m.geometry.attributes.position.count + (img(m) ? 1e9 : 0));
   if (!sum.size) return say('This model has no UVs, so it cannot carry a texture. Unwrap it first.', 7000);
-  const pic = [...sum].sort((a, b) => b[1] - a[1])[0][0], box = new T.Box3(), made = found.map(m => { const g = world(m); g.computeBoundingBox(); box.union(g.boundingBox); return [m, g]; });
+  const pic = [...sum].sort((a, b) => b[1] - a[1])[0][0], box = new T.Box3(), made = found.map(m => { let g = world(m); if (g.index) g = g.toNonIndexed(); g.computeBoundingBox(); box.union(g.boundingBox); return [m, g]; });
   const sz = box.getSize(new V3()), ct = box.getCenter(new V3()), k = 2.2 / Math.max(sz.x, sz.y, sz.z, 1e-6); if (Math.abs(ct.x) < sz.x * .15) ct.x = 0; model.high = Math.max(sz.x, sz.y, sz.z); model.group = [];
   for (const [m, g] of made) { g.translate(-ct.x, -ct.y, -ct.z); g.scale(k, k, k); g.computeBoundingSphere(); const mine = g.attributes.uv && img(m) === pic; let mat = inkMat; if (!mine) { let t = img(m) && new T.Texture(img(m)); if (t) { t.flipY = info.flipY; t.needsUpdate = true; } mat = skin(u(t || null), [.45, .47, .5]); } const o = new T.Mesh(g, mat); o.frustumCulled = false; scene.add(o); (mine ? ink : rest).push(o); if (mine) { model.group.push(m); const c = new T.Mesh(g, isleMat); c.frustumCulled = false; uvS.add(c); } }
   const mt = first(model.group[0]); model.mat = info.where?.(mt); model.alpha = !!mt && (mt.transparent || mt.alphaTest > 0);
-  forget(); if (pic) paper(pic); else { layers(2048); mFill.uniforms.c.value.set(.62, .63, .65); run(mFill, L.orig); isles(); again(); }
+  forget(); polygons(); if (pic) paper(pic); else { layers(2048); mFill.uniforms.c.value.set(.62, .63, .65); run(mFill, L.orig); isles(); again(); }
   frontYaw = 0; C.yaw = .5; C.pit = .15; home(); for (const p of Object.values(pics)) fitPic(p); $('name').textContent = model.name + (rest.length && sum.size > 1 ? ' (biggest texture)' : ''); $('glb').textContent = 'Save GLB';
   say(pic ? `${N} px texture. ${sum.size > 1 ? 'This model has several textures; you are painting the biggest one.' : 'Ready.'}` : 'No texture found in the file. Add it with "Use another texture", or paint on gray.', 5000);
 }
@@ -278,12 +309,13 @@ async function saveGLB() {
 
 /* ---- buttons ---- */
 const press = (i, v) => $(i).setAttribute('aria-pressed', !!v), ask = (i, f) => { const n = $(i); n.value = ''; n.onchange = () => n.files.length && f(n.files); n.click(); };
-const TOOLS = [['picture', 'Picture', 'M4 5h16v11H4zM4 13l4-4 4 4 3-3 5 5M12 16v4'], ['color', 'Color', 'M14 4l6 6-8 8-6-6zM6 12c-3 1-2 5-4 7 4 1 7 0 8-3'], ['clone', 'Clone', 'M9 3h6l-1 6h3v4H7V9h3zM5 17h14v3H5z'], ['blend', 'Blend', 'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11zM9 14a3 3 0 0 0 3 3'], ['erase', 'Original', 'M4 12a8 8 0 1 0 3-6M4 4v4h4'], ['pick', 'Pick', 'M14 6l4 4M16 4l4 4-3 3-4-4zM14 9l-9 9-1 3 3-1 9-9']];
-function tool(t) { S.tool = t; for (const b of $('tools').children) b.setAttribute('aria-pressed', b.dataset.t === t); $('newsrc').hidden = t !== 'clone'; if (S.move) { S.move = false; press('move', false); } if (t === 'clone' && !source) say('Tap the clean spot you want to copy from'); }
+const TOOLS = [['picture', 'Picture', 'M4 5h16v11H4zM4 13l4-4 4 4 3-3 5 5M12 16v4'], ['color', 'Color', 'M14 4l6 6-8 8-6-6zM6 12c-3 1-2 5-4 7 4 1 7 0 8-3'], ['clone', 'Clone', 'M9 3h6l-1 6h3v4H7V9h3zM5 17h14v3H5z'], ['blend', 'Blend', 'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11zM9 14a3 3 0 0 0 3 3'], ['erase', 'Original', 'M4 12a8 8 0 1 0 3-6M4 4v4h4'], ['select', 'Select', 'M12 3l8 5v8l-8 5-8-5V8zM12 3v9M4 8l8 4 8-4'], ['pick', 'Pick', 'M14 6l4 4M16 4l4 4-3 3-4-4zM14 9l-9 9-1 3 3-1 9-9']];
+function tool(t) { S.tool = t; $('selbox').hidden = t !== 'select' && !G.sum; $('selbox').style.display = $('selbox').hidden ? 'none' : 'grid'; tint(); for (const b of $('tools').children) b.setAttribute('aria-pressed', b.dataset.t === t); $('newsrc').hidden = t !== 'clone'; if (S.move) { S.move = false; press('move', false); } if (t === 'clone' && !source) say('Tap the clean spot you want to copy from'); }
 $('tools').innerHTML = TOOLS.map(([k, n, d]) => `<button data-t="${k}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg>${n}</button>`).join(''); for (const b of $('tools').children) b.onclick = () => tool(b.dataset.t);
 const range = (i, f) => { const r = $(i), o = r.nextElementSibling, g = () => { o.textContent = r.value; f(+r.value); }; r.addEventListener('input', g); g(); };
 range('size', v => { S.size = v; }); range('hard', v => { S.hard = v / 100; }); range('opac', v => { S.opac = v / 100; }); range('over', v => { S.over = v / 100; }); range('psize', v => { const p = cur(); if (p) p.h = p.fit * v / 100; }); range('pwide', v => { const p = cur(); if (p) p.wide = v / 100; }); range('prot', v => { const p = cur(); if (p) p.rot = v * Math.PI / 180; });
 for (const i of ['pS', 'pO', 'mirror', 'through', 'finger']) { press(i, S[i]); $(i).onclick = () => { S[i] = !S[i]; press(i, S[i]); }; }
+for (const [i, k] of [['only', 'only'], ['less', 'less']]) { press(i, S[k]); $(i).onclick = () => { S[k] = !S[k]; press(i, S[k]); tint(); }; } $('none').onclick = () => selAll(() => 0); $('invert').onclick = () => selAll(v => 1 - v);
 $('move').onclick = () => { S.move = !S.move; press('move', S.move); if (S.move) { look(cur()); say('Drag the picture. Two fingers or the wheel change its size.'); } };
 $('fit').onclick = () => { if (cur()) { fitPic(cur()); look(cur()); } }; $('whole').onclick = whole;
 $('cut').onclick = () => { const p = cur(); p.cut = !p.cut; const a = p.cut ? p.clean : p.own; for (let i = 0; i < a.length; i++) p.px[i * 4 + 3] = a[i]; p.tex.needsUpdate = true; press('cut', p.cut); };
@@ -303,7 +335,7 @@ const spray = (g, n, r0, r1, spread) => { for (let i = 0; i < n; i++) { const a 
 tips.push({ t: null, pic: drawTip(g => { const k = g.createRadialGradient(64, 64, 10, 64, 64, 58); k.addColorStop(0, '#fff'); k.addColorStop(1, '#000'); g.fillStyle = k; g.fillRect(0, 0, 128, 128); }).pic }, drawTip(g => spray(g, 900, .8, 2.6, .5)), drawTip(g => spray(g, 70, 1, 7, .7)), drawTip(g => { for (let i = 0; i < 46; i++) { const y = 14 + Math.random() * 100, w = Math.sqrt(Math.max(0, 3364 - (y - 64) ** 2)), v = 80 + Math.random() * 175 | 0; g.strokeStyle = `rgb(${v},${v},${v})`; g.lineWidth = 1 + Math.random() * 2; g.beginPath(); g.moveTo(64 - w * Math.random(), y); g.lineTo(64 + w * Math.random(), y); g.stroke(); } }), drawTip(g => { g.filter = 'blur(5px)'; spray(g, 60, 5, 12, .6); }));
 function showTips() { $('tips').replaceChildren(...tips.map((k, i) => { const b = document.createElement('button'); b.style.backgroundImage = `url(${k.pic})`; b.setAttribute('aria-pressed', S.tip === k.t); b.setAttribute('aria-label', 'Brush tip ' + (i + 1)); b.onclick = () => { S.tip = k.t; showTips(); }; return b; }), Object.assign(document.createElement('button'), { textContent: '+', ariaLabel: 'Load your own alpha', onclick: () => ask('fTip', async f => { const i = await picture(f[0]), c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d', { willReadFrequently: true }), z = 256 / Math.max(i.width, i.height); g.drawImage(i, 128 - i.width * z / 2, 128 - i.height * z / 2, i.width * z, i.height * z); const d = g.getImageData(0, 0, 256, 256), p = d.data; let holes = 0; for (let j = 3; j < p.length; j += 4) if (p[j] < 20) holes++; const cutout = holes > 65536 * (1 - i.width * i.height * z * z / 65536) + 1300; for (let j = 0; j < p.length; j += 4) { const v = cutout ? p[j + 3] : (p[j] * .3 + p[j + 1] * .59 + p[j + 2] * .11) * p[j + 3] / 255; p[j] = p[j + 1] = p[j + 2] = v; p[j + 3] = 255; } g.putImageData(d, 0, 0); const k = tipFrom(c); tips.push(k); S.tip = k.t; showTips(); }) })); }
 
-addEventListener('keydown', e => { const k = e.key.toLowerCase(); if ((e.metaKey || e.ctrlKey) && k === 'z') { e.preventDefault(); return e.shiftKey ? redo() : undo(); } if (e.metaKey || e.ctrlKey || e.target.matches('input:not([type=range]):not([type=color]):not([type=checkbox]),textarea')) return; if (HOLD[k]) { e.preventDefault(); document.activeElement?.blur?.(); if (!held.includes(k)) held.push(k); return hand(); } const t = { p: 'picture', b: 'color', s: 'clone', u: 'blend', e: 'erase', i: 'pick' }[k]; if (t) tool(t); if (k === 'f') home(); if (k === '[' || k === ']') { const n = $('size'); n.value = Math.round(+n.value * (k === ']' ? 1.15 : .87) + (k === ']' ? 1 : 0)); n.dispatchEvent(new Event('input')); } }); addEventListener('keyup', e => { const i = held.indexOf(e.key.toLowerCase()); if (i >= 0) { held.splice(i, 1); e.preventDefault(); hand(); } }); addEventListener('blur', () => { held.length = 0; hand(); });
+addEventListener('keydown', e => { const k = e.key.toLowerCase(); if ((e.metaKey || e.ctrlKey) && k === 'z') { e.preventDefault(); return e.shiftKey ? redo() : undo(); } if (e.metaKey || e.ctrlKey || e.target.matches('input:not([type=range]):not([type=color]):not([type=checkbox]),textarea')) return; if (HOLD[k]) { e.preventDefault(); document.activeElement?.blur?.(); if (!held.includes(k)) held.push(k); return hand(); } const t = { p: 'picture', b: 'color', s: 'clone', u: 'blend', e: 'erase', i: 'pick', a: 'select' }[k]; if (t) tool(t); if (k === 'f') home(); if (k === '[' || k === ']') { const n = $('size'); n.value = Math.round(+n.value * (k === ']' ? 1.15 : .87) + (k === ']' ? 1 : 0)); n.dispatchEvent(new Event('input')); } }); addEventListener('keyup', e => { const i = held.indexOf(e.key.toLowerCase()); if (i >= 0) { held.splice(i, 1); e.preventDefault(); hand(); } }); addEventListener('blur', () => { held.length = 0; hand(); });
 // the three buttons in the corner: put the pen (or finger) on one and drag
 for (const b of $('nav').children) { let l = null; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); b.setPointerCapture(e.pointerId); l = { x: e.clientX, y: e.clientY }; }); b.addEventListener('pointermove', e => { e.stopPropagation(); if (!l) return; steer(b.dataset.n, e.clientX - l.x, e.clientY - l.y, { x: W / 2, y: H / 2 }); l = { x: e.clientX, y: e.clientY }; }); for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => { l = null; }); }
 addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); open(e.dataTransfer.files); });
