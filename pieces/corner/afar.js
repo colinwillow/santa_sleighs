@@ -93,7 +93,7 @@ export async function afar(S, cam) {
     if (ink) for (const m of all) if (m !== ink && m.geometry === ink.geometry && m.isSkinnedMesh && m.layers.mask && m.visible) lend(m, shorter(m.geometry, L[1].ink, L[1].inked)); if (!q) return;
     for (const m of all) { if (!m.isSkinnedMesh || !m.layers.mask || !m.visible) continue; if (m === B.skin) lend(m, shorter(m.geometry, q.body, q.points)); else if (m === ink) lend(m, d > AFAR.bare * near ? null : shorter(m.geometry, q.ink, q.inked)); }
   }
-  const before = S.scene.onBeforeRender, after = S.scene.onAfterRender; let frame = 0, still = null;
+  const before = S.scene.onBeforeRender, after = S.scene.onAfterRender; let frame = 0, still = null, falling = 0, full = 0, cost = 0, calm = 0; const CALM = 50;
   S.scene.onBeforeRender = function (r, s, c, t) {
     before.call(this, r, s, c, t); if (c !== cam) return; M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); F.setFromProjectionMatrix(M); eye.setFromMatrixPosition(cam.matrixWorld);
     // his mouth is one short stroke
@@ -102,7 +102,9 @@ export async function afar(S, cam) {
     for (const l of S.pieces || []) { if (!l.all.visible) continue; const i = AFAR.piece.findIndex((q, n) => l.d > q.from * near - (l.lv === n ? AFAR.back : 0)); l.lv = i; if (i >= 0) for (const m of l.all.children) thin(m, AFAR.piece[i].cell, AFAR.piece[i].stroke, i + 2); }
   };
   S.scene.onAfterRender = function (r, s, c, t) { while (was.length) { const [m, g, k] = was.pop(); m.geometry = g; m.layers.mask = k; } if (c === cam) { const [a, b, low] = AFAR.tight, k = Math.min(1, Math.max(low, 1 - (r.info.render.triangles - a) / b)); const e = cam.matrixWorld.elements;
-    // finer again only once the camera has gone somewhere: else fewer triangles bring the fine shapes back, those make it too many again, and a wall jumps to and fro while he stands still
-    if (k < near - .03) { near += (k - near) * .22; still = e.slice(8, 15); } else if (k > near + .03 && (!still || Math.hypot(e[12] - still[4], e[13] - still[5], e[14] - still[6]) > .5 || e[8] * still[0] + e[9] * still[1] + e[10] * still[2] < .99)) near += (k - near) * .06; } after.call(this, r, s, c, t); };
+    // finer again at once when the camera has gone somewhere. While he stands still only after CALM frames in which there would be room for the real shapes too (cost = what they came to before they went): else they would come back, be too many again, and a wall would jump to and fro
+    const n = r.info.render.triangles, moved = !still || Math.hypot(e[12] - still[4], e[13] - still[5], e[14] - still[6]) > .5 || e[8] * still[0] + e[9] * still[1] + e[10] * still[2] < .99;
+    if (k < near - .03) { if (!falling) full = n; falling = 8; calm = 0; near += (k - near) * .22; still = e.slice(8, 15); } else { if (falling && !--falling) cost = Math.max(0, full - n);
+      calm = !falling && n + cost < a ? calm + 1 : 0; if (k > near + .03 && (moved || calm > CALM)) near += (k - near) * .06; } } after.call(this, r, s, c, t); };
   return { step() { work(AFAR.slice); }, get near() { return near; }, get left() { return queue.length + (job ? 1 : 0); }, all() { while (queue.length || job) work(50); } };
 }
