@@ -51,3 +51,5 @@ Pictures: images/feedback/push/club/10_floor, 11_lap_room, 12_dancers.
 Picture: images/feedback/push/club/13_sad.
 
 **Three different bodies (Colin, Dec 26, night):** "I kinda like the fat bodies ... but I do think we should have some tall lanky skinny ones too ... maybe a big thicky one, a very skinny taller one and something else, so we have variety." GLORIA = the big one, her whole weight shows and wobbles. IVY = very tall and thin (14_ivy). JOY = tiny, about 85, barely reaches the bar (15_joy). The two new ones are waiting for models from Colin; until then they are copies of Gloria.
+
+**THE COSTUME IS A CHRISTMAS BIKINI (Colin, Dec 26, night):** "None of the dancers have their bikinis on, that's the whole point." Two-piece with white fur trim, high-waisted, bellies out, fishnets, open robes over it: red Gloria, green Ivy, gold Joy. No dress, no skirt. Models for Ivy and Joy from 16_ivy and 17_joy (14 and 15 are out of date). Sad and funny, covering like at a public pool, never a close-up of a body.
