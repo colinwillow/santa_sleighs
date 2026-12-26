@@ -11,7 +11,7 @@ import { mug, curlers, glasses, mouth, dog, cookie, scuttler } from './karen_thi
 import { GX } from './plan.js';
 const q = new URLSearchParams(location.search), num = (k, d) => q.has(k) ? +q.get(k) : d;
 // tall: 1 = 2.05 m with the curlers. lean: how far she bends over to him at most (radians). far: metres between the two. Try: ?tall=.8&lean=.1
-export const HER = { who: 'karen', stand: true, tall: num('tall', 1.1), lean: num('lean', .55), far: 1.42, /* the dog in the opening of her coat, seen from Spine2; her left hand under it, seen from the dog */ dog: [.095, -.085, .165], palm: [.005, -.135, .045] };
+export const HER = { who: 'karen', stand: true, tall: num('tall', 1.18), lean: num('lean', .55), far: 1.42, /* the dog in the opening of her coat, seen from Spine2; her left hand under it, seen from the dog */ dog: [.095, -.085, .165], palm: [.005, -.135, .045] };
 export const HIM = [GX, .85];
 // HER LINES (audio/kn_*.mp3): [file, from, to in seconds]. a: the garbage cans; b: since Tuesday; e: the endless one; c: which you said you'd do last week ... the street; d: the plow, Nick. A new take: change its row, everything else follows.
 // walter: seconds into b where she gets to Walter; dull: seconds into e where he stops listening; can: "so can you" in c
@@ -29,7 +29,7 @@ export function plan(C) {
   // what her body does: [second, clip, how far she leans over, what the mug points at]. Never the same twice running
   const does = [[0, 'k_shift', .15], [t.a - .1, 'k_t0', .35], [t.a + L('a') - 1.75, 'k_point', .15, 'cans'], [t.morning - .1, 'k_shift', .3], [t.b, 'k_shake', .5], [t.b + 1.7, 'k_ang', 1], [t.walter, 'k_dis', .3, 'walter'], [t.walter + 2.2, 'k_secret', .8], [t.e, 'k_t3', 1], [t.dull - .2, 'k_t2', .45], [t.dull + 3.6, 'k_arg', .55], [t.machine + 4.6, 'k_secret', .9], [t.eat - .2, 'k_what', .2], [t.bite - .1, 'k_t1', .5], [t.c + .1, 'k_t0', .7], [t.can, 'k_t3', 1], [t.hm - 1.0, 'k_dis', .5, 'road'], [t.hm, 'k_shift', .85], [t.d - .1, 'k_point', .25, 'plow'], [t.yeah + .3, 'k_shift', .3]];
   // the camera: [second, what it looks for, how long it takes to get there]
-  const film = [[0, 'two', 1.7], [t.b + 1.2, 'near', 1.6], [t.dull + .3, 'dog', 3.0], [t.cookie - 3.4, 'beard', 2.8], [t.bite + .15, 'two', 1.5], [t.hm + .2, 'plow', 1.1]];
+  const film = [[0, 'wide', 1.7], [t.a + 1.6, 'two', 2.4], [t.b + 1.0, 'near', 1.6], [t.dull + .3, 'dog', 3.0], [t.cookie - 3.4, 'beard', 2.8], [t.bite + .15, 'two', 1.5], [t.hm + .2, 'plow', 1.1]];
   return { t, seg, does, film };
 }
 export async function karen(S, r, cam, H, { TW, G, now }) {
@@ -92,20 +92,23 @@ export async function karen(S, r, cam, H, { TW, G, now }) {
     if (mode === 'scene' && k > .002) { tip.copy(spot).lerp(lips, sm(x, .7, 1.2)); tip.addScaledVector(face, .012 + .05 * Math.sin(Math.PI * sm(x, .62, 1.2))); RS.hand('Right', tip, { k, at: 'tip', palm: v2.copy(face).negate(), lean: 0 }); }
     MJ.set(mode === 'scene' ? sm(x, .95, 1.2) * (1 - sm(x, 1.25, 1.36)) : 0, mode === 'scene' && x > 1.36 && x < 4.4 ? .5 + .5 * Math.sin((x - 1.36) * 11.5) : 0);
     // the cookie: stuck in his beard, then between his fingers, then gone
-    CK.visible = mode === 'scene' && x < 1.27; if (CK.visible) { sh.getWorldQuaternion(q1).multiply(Sq); const g = sm(x, .55, .62); v.copy(spot); if (g) { RS.at('Right', 'tip', v3); v.lerp(v3.addScaledVector(face, .012), g); } CK.matrix.compose(v, q1.multiply(q3.setFromAxisAngle(v2.set(0, 0, 1), .5)), one); CK.matrixWorldNeedsUpdate = true; } };
+    CK.visible = mode === 'scene' && x < 1.27; if (CK.visible) { sh.getWorldQuaternion(q1).multiply(Sq); const g = sm(x, .55, .62); v.copy(spot); if (g) { RS.at('Right', 'tip', v3); v.lerp(v3.addScaledVector(face, .012), g); } CK.matrix.compose(v, q1.multiply(q3.setFromAxisAngle(v2.set(1, 0, 0), -.6 * (1 - g))).multiply(q3.setFromAxisAngle(v2.set(0, 0, 1), .5)), one); CK.matrixWorldNeedsUpdate = true; } };
 
   // ---- the camera. Every shot is found anew in every frame out of where the two heads are
   const hs = V(), hk = V(), wish = { e: V(), l: V() }, last = { e: V(), l: V() }, m4 = new T.Matrix4(); let set = false;
   const heads = dt => { bone(B, 'Head').getWorldPosition(v).y += .12; Hd.getWorldPosition(v2).y += .14 * k1; if (!set) { hs.copy(v); hk.copy(v2); set = true; } const k = 1 - Math.exp(-2.2 * dt); hs.lerp(v, k); hk.lerp(v2, k); };
-  const SIDE = V(.89, 0, .456), RIGHT = V(.456, 0, -.89), shots = {
-    // both, from the side, the street with the plow behind them. room = air beside the heads
-    two(o, room = .62, to = .5) { const e = cam.projectionMatrix.elements, wide = Math.abs(v.subVectors(hs, hk).dot(RIGHT)) / 2, tall = cam.aspect > 1; v.copy(hs).lerp(hk, to); const hi = Math.max(hs.y, hk.y), d = Math.max((wide + room) * e[0], (tall ? 1.02 : .7) * (room / .62) * e[5]); o.l.copy(v); o.l.y = hi - (tall ? .42 : .30) * d / e[5]; o.e.copy(v).addScaledVector(SIDE, d); o.e.y = 1.48 + gy; return o; },
+  const SIDE = V(.89, 0, .456), RIGHT = V(.456, 0, -.89), NEAR = V(.80, 0, .60), NEAR2 = V(.60, 0, -.80), shots = {
+    // both, the street with the plow behind them. Upright: his head at -m and hers at m of the half width (so the closer the heads, the closer the camera), her curlers just under the top edge, from the knees up. room = air beside the heads when the phone lies on its side
+    two(o, room = .62, to = .5, m = .64, off = .11) { const e = cam.projectionMatrix.elements, top = Math.max(hs.y + .14, hk.y + .27 * k1);
+      if (innerWidth > innerHeight) { const wide = Math.abs(v.subVectors(hs, hk).dot(RIGHT)) / 2, d = Math.max((wide + room) * e[0], 1.02 * (room / .62) * e[5], (top - hs.y + 1.35) / 1.8 * e[5]); o.l.lerpVectors(hs, hk, to); o.l.y = top - .86 * d / e[5]; o.e.copy(o.l).addScaledVector(SIDE, d); o.e.y = o.l.y; return o; }
+      v.subVectors(hk, hs).multiplyScalar(.5); const X = Math.max(.34, Math.abs(v.dot(NEAR2))), Z = -v.dot(NEAR), d = X * e[0] / m; o.l.addVectors(hs, hk).multiplyScalar(.5).addScaledVector(NEAR2, (off - m * Z) / e[0] + off * d / e[0]); o.l.y = top - .84 * d / e[5]; o.e.copy(o.l).addScaledVector(NEAR, d); o.e.y = Math.max(o.l.y, 1.3 + gy); return o; },
+    wide: o => shots.two(o, .62, .5, .47, .04),
     // she and what she points at
-    plow: o => shots.two(o, .80, .68),
-    near: o => shots.two(o, .50, .52),
+    plow: o => shots.two(o, .80, .68, .44, .10),
+    near: o => shots.two(o, .50, .52, .62, .10),
     // the dog between him and her
-    dog(o) { o.l.setFromMatrixPosition(DG.head.matrix); o.l.y += .0; o.e.copy(o.l).add(v.set(.62, .10, .70).multiplyScalar(cam.aspect > 1 ? .62 : .72)); return o; },
-    beard(o) { sh.getWorldPosition(o.l); o.l.y -= .10; o.l.z -= .16; o.l.x += .03; o.e.copy(o.l).add(v.set(.55, .06, -.78).multiplyScalar(cam.aspect > 1 ? .72 : .95)); return o; } };
+    dog(o) { o.l.setFromMatrixPosition(DG.head.matrix); o.l.y += .0; o.e.copy(o.l).add(v.set(.62, .10, .70).multiplyScalar(innerWidth > innerHeight ? .62 : .72)); return o; },
+    beard(o) { sh.getWorldPosition(o.l); o.l.y -= .10; o.l.z -= .16; o.l.x += .03; o.e.copy(o.l).add(v.set(.55, .06, -.78).multiplyScalar(innerWidth > innerHeight ? .72 : .95)); return o; } };
   const see = (o, n) => shots[n](o), a1 = { e: V(), l: V() };
   const place0 = C.place, inside0 = C.inside, veil0 = C.veil; C.inside = P1 => mode === 'scene' ? false : inside0(P1); C.veil = (P1, dt) => mode === 'scene' || out < 1.2 ? 0 : veil0(P1, dt);
   C.place = (P1, dt) => {
