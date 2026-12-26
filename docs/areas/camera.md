@@ -39,6 +39,7 @@
 - Outdoors, ten times a second: where will he be now, in .25 s and in .5 s, and from which of 16 places (turned, steeper, nearer) is all of him to be seen then? The calmest free place wins; a new one only if clearly better and after .6 s (.25 s when half of him is covered). While he runs never turned more than 17 degrees, while he aims not at all. What is left dissolves (clear.js) or is cut at the wall's face.
 - A tree has only its trunk as a stop; the plan counts its branches (`fir`), so it steps aside instead of climbing over it: a picture from straight above shows a free Santa and no world.
 - People (`FOLK`, mailman, elf, old man) cost something when they stand near the lens or before him, and the lens is pushed out of them. With the full sack on his back he counts as thicker.
+- A post behind him shortens the boom only if `BOOM.clear` (2 m, 2.6 with the full sack on his back) stays between him and the lens; else the lens stays behind the post, which dissolves. Before, it ended 1 m behind him, against his back or sack (Colin's `read_mail.jpg`, found by YARD). 576 views on the street with the full sack: 24 under 1.5 m before (measured without it on his back), none under 2 m now.
 - The boom moves on a spring: no jerk when a wall shortens it.
 - Rooms: every `see(A, ...)` holds its room until he is .4 m out of it (`band`), so the camera changes once at a door. Indoors the outdoor plan is off.
 - `C.face(yaw)` starts clean, for whoever hands the picture back (cars, scenes).
