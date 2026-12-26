@@ -32,7 +32,7 @@ export function pack(root, list) {
     for (const k of KEYS[kind]) { const a = L[0].g.attributes[k]; g.setAttribute(k, new At(new a.array.constructor(N * a.itemSize), a.itemSize, a.normalized)); }
     const J = new (last > 255 ? Uint16Array : Uint8Array)(N * 4), W = new Uint8Array(N * 4); g.setAttribute('skinIndex', new At(J, 4)); g.setAttribute('skinWeight', new At(W, 4, true));
     if (ink) { g.setAttribute('position', m0.geometry.attributes.position.clone()); g.setIndex(m0.geometry.index.clone()); g.instanceCount = N; }
-    const M = new T.SkinnedMesh(g, boned(L[0].mat)); M.userData.noShadow = m0.userData.noShadow; M.userData.packed = true; Object.defineProperty(M.userData, 'pack', { get: () => root.userData.bones5, enumerable: false }); M.renderOrder = m0.renderOrder; M.bindMode = 'detached'; M.bind(bones, ONE); M.frustumCulled = !wide; let at = 0;
+    const M = new T.SkinnedMesh(g, boned(L[0].mat)); M.userData.noShadow = m0.userData.noShadow; M.userData.packed = true; M.renderOrder = m0.renderOrder; M.bindMode = 'detached'; M.bind(bones, ONE); M.frustumCulled = !wide; let at = 0;
     for (const s of L) { s.M = M; s.at = at; s.copy = !!again; s.vs = KEYS[kind].map(k => { const a = s.g.attributes[k], A = g.attributes[k], z = a.itemSize; A.array.set(a.array, at * z); if (!again) a.array = A.array.subarray(at * z, (at + s.n) * z); return [a, A, a.version, at * z, s.n * z, k]; }); for (let i = at; i < at + s.n; i++) { J[i * 4] = s.free || !s.vis ? last : s.b; W[i * 4] = 255; } at += s.n; }
     M.boundingSphere = sph; M.boundingBox = box; g.boundingSphere = sph; g.boundingBox = box; g.computeBoundingBox = g.computeBoundingSphere = () => {}; root.add(M); return { M, L, kind, key: L[0].key };
   }
@@ -59,8 +59,6 @@ export function pack(root, list) {
       if (own) { s.free = true; m.layers.mask = 1; const J = s.M.geometry.attributes.skinIndex; for (let i = s.at; i < s.at + s.n; i++) J.array[i * 4] = last; J.needsUpdate = true; } }
   }
   root.updateMatrixWorld(true);
-  // a door (fade.js): for one picture each part carries a number in a corner of its bone, only the paint with dots reads it; whole() takes it away again. codeOf(part) = its number, 0 = none
-  const dots = codeOf => { sync(); let any = false; for (let i = 0; i < last; i++) if (shown[i]) { const c = codeOf(parts[i]); if (c) { F[i * 16 + 3] = c; any = true; } } if (any) bones.boneTexture.needsUpdate = true; return any; }, whole = () => { let any = false; for (let i = 0; i < last; i++) if (F[i * 16 + 3]) { F[i * 16 + 3] = 0; any = true; } if (any) bones.boneTexture.needsUpdate = true; sync(); };
-  const api = { dots, whole, check, get meshes() { return segs.map(S => S.M); }, get draws() { return segs.filter(S => S.M.layers.mask).length + src.filter(s => s.free).length; }, get tris() { return segs.reduce((n, S) => n + (S.M.layers.mask ? S.L.reduce((k, s) => k + s.n / (S.kind === 'ink' ? .5 : 3), 0) : 0), 0); }, free: () => src.filter(s => s.free).map(s => s.m.parent?.name || '?') };
-  Object.defineProperty(root.userData, 'bones5', { value: api, enumerable: false, configurable: true, writable: true }); return api;
+  // what is really drawn now
+  return { check, get meshes() { return segs.map(S => S.M); }, get draws() { return segs.filter(S => S.M.layers.mask).length + src.filter(s => s.free).length; }, get tris() { return segs.reduce((n, S) => n + (S.M.layers.mask ? S.L.reduce((k, s) => k + s.n / (S.kind === 'ink' ? .5 : 3), 0) : 0), 0); }, free: () => src.filter(s => s.free).map(s => s.m.parent?.name || '?') };
 }

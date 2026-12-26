@@ -89,9 +89,9 @@ For whoever takes pictures with a tool: `clear.js` does nothing for a copy of th
 - **A low ceiling** (`CAM.low`, world height, null = none; set by `assets/home/inside.js` in the child's room): the lens never goes above it, eased at the door. Above it the picture began at its underside and was black there. `clear.js` leaves a ceiling at that height whole.
 - **`box.corner`** (toy shop, `assets/houses/repairs.js`): the corners of the picture count for the ceiling too, not only its middle, for a room one sees at a slant. A strip of roof and sky was in the picture there. A tiny corner can still show at one spot.
 
-## The door is no cut (Dec 26, `assets/fade.js`)
-- Colin: "at one point the outside of the door frame is visible and then the next frame it's invisible ... a jolt transition". Walls, ceilings and the street were switched in one frame. Now they run over in our dots in `FADE.time` = .35 s, both ways; lamps, sky light and air over the same time, the lens with the camera's own glide. Turned round halfway: it runs back from where it is.
-- `see.js` calls `blend()` before it changes anything, so every room that uses it has it; Santa's house (`assets/home/inside.js`) and the rooms with a stage of their own (`assets/houses/swap.js`) call it themselves. The garage is an open hall and is not touched.
-- Nobody's `visible` is changed for longer than one picture. Parts of a packed asset go one by one (`pack.js`, `bones5`).
-- `userData.late = 1` on a part: it comes when the others have gone, so that two worlds are not paid at once. Use it for what nobody misses for a third of a second.
-- Put more than 2 m away in one step (a scene, a start): no blend.
+## The wall with the door does not pop (Dec 26, `assets/fade.js`)
+- Colin: "I was just talking about a small little fade instead of a pop" (the first try dissolved everything and stuttered: taken out again).
+- Only the wall with the door, the leaf and what hangs on them goes and comes in our dots, `FADE.time` = .25 s, both ways, back again when he turns round halfway. Room, street, snow and lamps switch in one picture as they always did, behind that wall.
+- `see(A, { door: [...] })` = more parts that belong to that wall outside (sign, awning, a whole house front). Rooms with `see()` and a part `door` have it by themselves. Not in Santa's house, the old man's house, trailer, kitchen (they swap when the camera is already through the wall) and not in the garage (open hall).
+- How: a thin copy over the same numbers with holes in its paint; the real part answers "not visible" while the copy is on. The rest of the room keeps its paint. The paint is mixed when he is within about 14 m.
+- Club: `EDGE` in `room.js` (garlands, claw machine, shelf) comes when the wall has gone, so that it stays at what the room costs anyway.

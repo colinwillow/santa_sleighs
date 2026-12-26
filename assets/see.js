@@ -5,26 +5,25 @@
 //   band = he counts as in the room until he is so many metres out of it (.4 if not said; A.holds). enter(false) comes only then, so the camera changes once at a door and not to and fro while he stands in it
 //   look = every frame while he is in there; enter = once each time he comes in or leaves
 // Then every frame, in world positions: A.see(cam.position, santa.pos, rest). It gives back true while he is in the room. rest = what belongs to the street (objects): hidden while he is inside, except a small thing (root.userData.small, a paper on a table) that lies in the room itself.
-// Nothing snaps at the door: before it changes anything it tells assets/fade.js, and what goes and what comes runs over in our dots, .35 s, back again when he turns round halfway (Colin, Dec 26).
+//   the wall with the door (parts has 'door') goes and comes in dots, .25 s (assets/fade.js); door: [...] = more that hangs on it outside (sign, awning)
 import * as T from 'three';
-import { blend, ready, FADE } from './fade.js';
+import { fade } from './fade.js';
 const SLACK = .3, R = new Set(), rv = new T.Vector3();
 // which room a point of the world lies in (null = outdoors): a paper on a table is not taken through the wall
 export const roomOf = p => { for (const r of R) { if (!r.A.root.parent) { R.delete(r); continue; } rv.copy(p); r.A.root.worldToLocal(rv); const b = r.b; if (rv.x > b[0] && rv.x < b[1] && rv.z > b[2] && rv.z < b[3] && rv.y > b[4] - .3 && rv.y < b[5]) return r; } return null; };
 export function see(A, o) {
   const inv = new T.Matrix4(), c = new T.Vector3(), p = new T.Vector3(), s = new T.Vector3(), all = Object.keys(A.parts), pick = L => (L || []).flatMap(n => typeof n !== 'string' ? [n] : n.endsWith('*') ? all.filter(q => q.startsWith(n.slice(0, -1))).map(q => A.parts[q]) : A.parts[n] ? [A.parts[n]] : []);
-  const W = [...o.walls.map(w => { const at = v => w.n[0] * v.x + w.n[1] * v.z - w.d; return { off: false, L: pick(w.parts), test: on => { const a = at(c), b = at(p), k = (on ? -SLACK : .08) - (!w.both && b > -.6 ? .5 : 0); /* he stands right in it (a doorway): it makes way before the lens touches it */ return (a > k && (b < 0 || !w.both)) || (!!w.both && a < -k && b > 0); } }; }), { off: false, L: pick(o.ceil), test: on => c.y > o.high + (on ? -SLACK : -.1) }], kept = new Map(), street = new Map(); let was = false, held = false, here5 = false;
+  const W = [...o.walls.map(w => { const at = v => w.n[0] * v.x + w.n[1] * v.z - w.d; return { off: false, L: pick(w.parts), test: on => { const a = at(c), b = at(p), k = (on ? -SLACK : .08) - (!w.both && b > -.6 ? .5 : 0); /* he stands right in it (a doorway): it makes way before the lens touches it */ return (a > k && (b < 0 || !w.both)) || (!!w.both && a < -k && b > 0); } }; }), { off: false, L: pick(o.ceil), test: on => c.y > o.high + (on ? -SLACK : -.1) }], kept = new Map(), street = new Map(); let was = false, held = false;
   // a part stays away while any of its walls is; what it was before (a thing may hide itself) comes back
   const hide = (gone, kept) => { for (const x of gone) { if (!kept.has(x)) kept.set(x, x.visible); x.visible = false; } for (const [x, v] of [...kept]) if (!gone.has(x)) { x.visible = v; kept.delete(x); } }, none = new Set();
   const lies = x => { if (!x.userData.small) return false; s.copy(x.position).applyMatrix4(inv); const b = o.in; return s.x > b[0] && s.x < b[1] && s.z > b[2] && s.z < b[3] && s.y > b[4] && s.y < b[5]; };
-  A.walls = o.walls; A.room5 = o.in; R.add({ A, b: o.in }); A.see = (cam, who, rest) => {
+  const leaf = o.walls.findIndex(w => (w.parts || []).some(x => x === 'door' || x === A.parts.door)), F = leaf < 0 || !A.parts.door ? null : fade(A.root, [...new Set([...W[leaf].L, ...pick(o.door)])]); A.fade5 = F;
+  A.walls = o.walls; A.room5 = o.in; R.add({ A, b: o.in }); A.see = (cam, who, rest) => { F?.before();
     A.root.updateWorldMatrix(true, false); inv.copy(A.root.matrixWorld).invert(); c.copy(cam).applyMatrix4(inv); p.copy(who || cam).applyMatrix4(inv); const b = o.in, m = was ? .12 : 0, here = p.x > b[0] - m && p.x < b[1] + m && p.z > b[2] - m && p.z < b[3] + m && p.y > b[4] - .3 && p.y < b[5]; let ch = false;
     // he went out: for o.band metres more it still counts as his room for the walls and for whoever holds the camera (A.holds), so that nothing goes to and fro while he stands in the door
     { const e = held ? o.band ?? .4 : 0; held = here || (held && p.x > b[0] - e && p.x < b[1] + e && p.z > b[2] - e && p.z < b[3] + e && p.y > b[4] - 1 && p.y < b[5]); A.holds = held; if (held && !here) { p.x = Math.min(b[1] - .05, Math.max(b[0] + .05, p.x)); p.z = Math.min(b[3] - .05, Math.max(b[2] + .05, p.z)); } }
-    // a wall, a room or the street comes or goes: not from one picture to the next but in dots (fade.js).
-    const off5 = W.map(w => held && w.test(w.off)); if ((here !== here5 || held !== was || W.some((w, i) => w.off !== off5[i])) && A.root.parent) blend(A.root); else if (!here && Math.hypot(p.x, p.z) < FADE.near + Math.max(b[1], b[3])) ready(A.root); here5 = here;
     // coming in: first the room is told, so it can show itself; only then is it remembered what goes away. Going out: the other way round
     if (here && !was) { was = true; o.enter?.(true); }
-    for (const [i, w] of W.entries()) { const off = off5[i]; if (off !== w.off) { w.off = off; ch = true; } } if (ch || kept.size) hide(new Set(W.flatMap(w => w.off ? w.L : [])), kept);
-    if (here ? rest : street.size) hide(here ? new Set(rest.filter(x => !lies(x))) : none, street); if (!held && was) { was = false; o.enter?.(false); } if (here) o.look?.(c, p); return here; };
+    for (const w of W) { const off = held && w.test(w.off); if (off !== w.off) { w.off = off; ch = true; } } if (ch || kept.size) hide(new Set(W.flatMap(w => w.off ? w.L : [])), kept);
+    if (here ? rest : street.size) hide(here ? new Set(rest.filter(x => !lies(x))) : none, street); if (!held && was) { was = false; o.enter?.(false); } if (here) o.look?.(c, p); F?.after(Math.hypot(p.x, p.z) < 14 + Math.max(b[1], b[3])); return here; };
 }
