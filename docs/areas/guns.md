@@ -17,3 +17,11 @@
 - **The guns on the board are his own** (`GUNS5`: bauble launcher, icicle crossbow, toaster, snow blower), from `assets/weapons`. There is no cork gun in there (`cork.js` is the chimney).
 - **Who comes later:** spots `lady` (the stool behind the counter) and `deer` (before the counter, looking at the board). Her stool, knitting, coffee and card are there. No stand-ins.
 - The snow and the wet road come from `assets/club/ground.js`: `grounds({ wall, snow, glow, mirror })` makes them for any house.
+
+## What answers (`touch.js`)
+Tap, his hand is on it first (`assets/touch/reach.js`), recorded sounds. Numbers at the top of the file.
+- **Bell**: palm on the knob. `A.answers.rung` counts; the lady may listen to it later.
+- **Trout**: pushed in, half a second of nothing, then he sings one line and beats time (`SONG` = when the mouth opens; `audio/gu_trout`, `tools/sfx_guns.py`).
+- **Box of floats**: dragged over the edge, nine floats roll away, his boots kick them. Back on the counter after 40 s, when he is not in the room.
+- **Seat**: shut and open.
+- **One gnome** turns his head after him while out of the picture; back in it he hangs there as ever. Another one every time.
