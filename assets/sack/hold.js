@@ -1,5 +1,6 @@
 // One arm that goes where it should: the shoulder and elbow are solved, the elbow keeps to the side it is told, the hand turns so that what it holds runs through the fist. Call after the pose of the frame.
 import * as T from 'three';
+import { rig } from '../../pieces/corner/santa/rig.js';
 const V = (x, y, z) => new T.Vector3(x, y, z);
 export function holder(B) {
   const bone = n => B.bones['mixamorig_' + n], a = V(), b = V(), c = V(), d = V(), e = V(), u = V(), w = V(), n = V(), q = new T.Quaternion(), qp = new T.Quaternion(), qr = new T.Quaternion(), m1 = new T.Matrix4(), m2 = new T.Matrix4(), at = (o, p) => o.setFromMatrixPosition(p.matrixWorld), arms = {};
@@ -25,4 +26,10 @@ export function holder(B) {
     // fingers round a rope: how far each joint is bent is measured, so it is the same fist whatever the clip did with them
     grab(s, k = 1) { if (k <= 0) return; const A = arms[s]; axes(A); const N = n.clone(), U0 = u.clone(), W0 = w.clone(); for (const key of ['Index', 'Middle', 'Ring', 'Pinky']) { let bend = 0; A.f[key].forEach((o, i) => { if (!o) return; bend += [1.15, 1.35, .9][i]; const next = A.f[key][i + 1]; at(a, o); if (next) at(b, next); else { at(c, A.f[key][i - 1]); b.copy(a).add(d.copy(a).sub(c).applyAxisAngle(U0, .9 * -A.side)); } b.sub(a).normalize(); c.copy(W0).multiplyScalar(Math.cos(bend)).addScaledVector(N, Math.sin(bend)); qr.setFromUnitVectors(b, c); if (k < 1) qr.slerp(q.identity(), 1 - k); if (next) turn(o, qr); }); }
       const t = A.f.Thumb; if (t[1] && t[2]) [[.35, .55, .75], [-.35, .75, .55]].forEach((v, i) => { const o = t[i]; at(a, o); at(b, t[i + 1]).sub(a).normalize(); c.copy(U0).multiplyScalar(v[0]).addScaledVector(W0, v[1]).addScaledVector(N, v[2]).normalize(); qr.setFromUnitVectors(b, c); if (k < 1) qr.slerp(q.identity(), 1 - k); turn(o, qr); }); } };
+}
+// the same fist and the same calls, but the arm is solved by the one rig for everybody (pieces/corner/santa/rig.js: elbow out and back, limits, straight wrist). A.arms[side].most = how far the arm may stretch (1 = quite straight)
+export function rigged(B) {
+  const A = { ...holder(B) }, R = rig(B), a = V(), b = V(), c = V(), d = V(), o = {}, at = (v, p) => v.setFromMatrixPosition(p.matrixWorld);
+  A.reach = (s, to, along, fingers, pole, k = 1) => { if (k <= 0) return 0; const m = A.arms[s]; d.copy(to); if (m.most) { at(a, m.up); at(b, m.low); at(c, m.hand); const l = (a.distanceTo(b) + b.distanceTo(c)) * m.most + A.fist(s, d).distanceTo(c); d.copy(to).sub(a); if (d.length() > l) d.setLength(l); d.add(a); } o.k = k; o.along = along; o.fingers = fingers || undefined; o.pole = pole || undefined; return R.hand(s, d, o); };
+  A.rig = R; return A;
 }

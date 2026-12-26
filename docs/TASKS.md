@@ -35,3 +35,14 @@ One round of the neighborhood, five to seven minutes, every stop is a person and
 5. A snow heap that moves. Mostly a cat. This time not.
 6. Karen's driveway, last. How well, or how badly, is up to the player; she has an opinion either way.
 Size rule: one place at a time, each as big as Cyanide's alley. Build stop 1 with Karen first, Colin plays it, then the next.
+
+## GO (Colin, Dec 26: "Build the Karen scene and the first stretch of plowing")
+**Pictures:** `images/feedback/push/karen/` d_scene.jpg (the scene as we want it), three.jpg (1 curlers and puffer coat, 2 tall in rose, 3 ski jacket and whistle; Colin picks, he makes the model himself). Until then the waitress's body stands in for her, in a mustard coat, plainly a stand-in.
+**Sound:** her whole text in three test voices `audio/ka_test_1..3.mp3` (Colin picks; use 1 until then, cut at the pauses). Santa: `audio/sv2_ka_1..7` = Morning / Did I turn the machine off / Is that a cookie / Hm? / Yeah. No, yeah / That was there before / There. Street. Milk. And `sv2_gar_16` = Fine! I'm plowing.
+**Her husband** (idea): the frightened neighbor in the reindeer sweater stands in their door behind her and goes back in.
+
+### The conversation (z_garage / street, file of its own)
+Starts when he comes out through the gate the first time. 35 to 40 seconds, skippable with a tap, never plays twice by itself. Camera: both in the picture as in d_scene, upright first. He may shift from foot to foot, not walk away. When she goes dull: low-pass on her voice, street sound down, the camera creeps up to the cookie in his beard; his thoughts dry and close. He eats it. BEHIND her something small on thin legs crosses the road, once, small, no sound cue: whoever sees it, sees it. Then the sound snaps back in the middle of her sentence. She points with the mug at the plow, its lamp starts turning. Hand over to the player without a cut.
+
+### The first stretch (stop 1: the street)
+One place, as big as an alley: the road from his drive to the barrier, both lanes, and the mouths of three driveways. Not one straight line: parked cars to go round, the heap has to be pushed SOMEWHERE (a gap in the bank; in front of Walter's drive is possible and Walter sees it), backing up, a second pass. No bar, no percent: cleared asphalt is the display, Karen's face at the window the judge. Forgotten corners: she knocks on the glass and points. In the last heap something thuds against the blade: a wrong present, half open, empty, scratched from the INSIDE ("That was there before"). Done: "There. Street. Milk.", the line on the list crossed out, she calls across: "You missed a spot." Three to four minutes for somebody who hurries.
