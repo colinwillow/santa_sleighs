@@ -28,6 +28,7 @@ for try in 1 2 3 4 5; do
   git merge -q origin/main -m "Merge origin/main" || redraw || { echo "MERGE CONFLICT: fix each file by hand, git add it, git commit, then run this again"; exit 1; }
   if git grep -nE '^(<<<<<<< |>>>>>>> )' -- src index.html pieces docs tools '*.md'; then echo "MERGE MARKERS: stop"; exit 1; fi
   node tools/pieces_index.mjs
+  node tools/facelists.mjs || exit 1
   for f in $(git diff --name-only --diff-filter=AM origin/main HEAD -- 'pieces/*.js'); do node --input-type=module --check < "$f" || { echo "SYNTAX: $f"; exit 1; }; done
   if ! git diff --quiet origin/main HEAD -- src index.html; then
     bash tools/bump.sh; n=$(grep -o 'const BUILD = [0-9]*' src/00_core.js | grep -o '[0-9]*$')

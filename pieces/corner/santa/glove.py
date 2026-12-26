@@ -294,17 +294,15 @@ def relist(lists):
             if o and x == o[-2] + o[-1]: o[-1] += 1
             else: o += [x, 1]
         return o
-    f = os.path.join(H_, 'act/three/hat.json'); j = json.load(open(f))
-    if j['body'][0] == n0: j['body'] = [n1, runs(j['body'][1], b)]; j['ink'] = [k1, runs(j['ink'][1], k)]; json.dump(j, open(f, 'w')); print('act/three/hat.json')
-    f = os.path.join(ROOT, 'assets/garage/bare.json'); j = json.load(open(f))
-    if j['n'] == n0 * 3: j = {q: (n1 * 3 if q == 'n' else runs(v, b) if isinstance(v, list) and len(v) % 2 == 0 else v) for q, v in j.items()}; json.dump(j, open(f, 'w'), separators=(',', ':')); print('garage/bare.json')
-    f = os.path.join(ROOT, 'assets/houses/hat.json'); j = json.load(open(f))
-    for r in j:
-        if r['skin'] == n0 * 3 and r['ink'] == k0 * 3:
-            for q, m in (('hat', b), ('also', b), ('line', k)):
-                if q in r: r[q] = flat(r[q], m)
-            r['skin'], r['ink'] = n1 * 3, k1 * 3; print('houses/hat.json')
-    json.dump(j, open(f, 'w'), separators=(',', ':'))
+    # both begin from the lists of the body without gloves (glove_lists.json), so this can be run as often as you like
+    base = json.load(open(os.path.join(H_, 'glove_lists.json'))); bare, hat = base['bare'], base['hat']; assert bare['n'] == n0 * 3 == hat['skin'] and hat['ink'] == k0 * 3, 'glove_lists.json is not made for this body'
+    f = os.path.join(ROOT, 'assets/garage/bare.json'); j = {q: (n1 * 3 if q == 'n' else runs(v, b) if isinstance(v, list) and len(v) % 2 == 0 else v) for q, v in bare.items()}; json.dump(j, open(f, 'w'), separators=(',', ':')); print('garage/bare.json')
+    f = os.path.join(ROOT, 'assets/houses/hat.json'); j = json.load(open(f)); r = j[-1]
+    for q, m in (('hat', b), ('also', b), ('line', k)):
+        if q in hat: r[q] = flat(hat[q], m)
+    r['skin'], r['ink'] = n1 * 3, k1 * 3; json.dump(j, open(f, 'w'), separators=(',', ':')); print('houses/hat.json')
 if __name__ == '__main__' and len(sys.argv) > 3:
     r, moved = main(*sys.argv[1:4]); print({k: (np.linalg.norm(a - b).round(3)) for k, (a, b) in moved.items() if k[0] == 'R'})
-    if 'lists' in sys.argv: relist(r)
+    # `lists`: the new body goes into the game, and with it every list of its faces: long johns, hat, and the hat that flies (act/hatcut.py)
+    if 'lists' in sys.argv:
+        import shutil, subprocess; relist(r); shutil.copy(os.path.join(sys.argv[3], 'santa3.glb'), os.path.join(H_, 'santa3.glb')); subprocess.run([sys.executable, '-B', os.path.join(H_, 'act/hatcut.py')], check=True)
