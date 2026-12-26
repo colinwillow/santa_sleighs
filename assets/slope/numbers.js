@@ -64,4 +64,6 @@ export const BODY = {
   loose: [70, 11, 3.2, 1.1] };
 // snowballs. v: how fast they leave him (as in snowballs.js), cone: so far beside the thumb's line somebody still gets it (radians), far: metres, fat: gnomes are that much easier to hit, big: so much bigger than in the street, he is seen from further away, hits: balls until a gnome flies off his sled
 export const THROW = { v: 26, cone: .62, far: 34, fat: .28, big: 1.7, hits: 2 };
+// on foot at the end. wait: seconds on the hood after it has stopped, hop: sideways and up (m/s), blend: seconds from the stance of the ride into his own, gone: so far away he must have been before the hood takes him again, glide: seconds for the camera, edge: metres before the end of the world
+export const WALK = { wait: .55, hop: [2.7, 7], blend: .2, gone: 1.5, glide: 1.1, edge: 70, cam: { back: 4.9, up: .95, look: 1.25, tall: 62, wide: 50 } };
 export const GNOME = { ahead: 34, v: 1.03, swerve: 5.5, ram: 1.25, knock: .4, from: [3.2, 5], lost: 7, seat: .30 };

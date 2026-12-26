@@ -15,7 +15,7 @@ export function rider() {
   const faster = g => { const h = Math.hypot(R.vel.x, R.vel.z) || 1, k = Math.max(.2, (h + g) / h); R.vel.x *= k; R.vel.z *= k; };
   R.faster = faster;
   // struck: from where (unit x, z), how hard 0..1; tumbles at 1
-  R.knock = (nx, nz, k, push = 3) => { if (R.safe > 0 || R.tum > 0) return false; R.vel.x += nx * push; R.vel.z += nz * push; R.wob = Math.max(R.wob, k); if (k >= 1.3) fall(); else R.safe = K.hit.gap; return true; };
+  R.knock = (nx, nz, k, push = 3) => { if (R.done || R.safe > 0 || R.tum > 0) return false; R.vel.x += nx * push; R.vel.z += nz * push; R.wob = Math.max(R.wob, k); if (k >= 1.3) fall(); else R.safe = K.hit.gap; return true; };
   function fall() { if (R.tum > 0) return; R.tum = 1e-3; R.e = R.ev = 0; R.brake = 0; still(); if (R.on) { R.on = false; R.air = 0; R.vel.y = Math.max(R.vel.y, 0) + 5.5; } say('fall', R.v); }
   // ---- in the air: he turns about his own axes, as in Cyanide (05z_blades). q = how he lies against the ground's upright: x = to his left (+ = over the front), y = up (+ = to the left), z = down the hill (+ = over to the right)
   const still = () => { R.q = [0, 0, 0, 1]; R.av = [0, 0, 0]; R.left = [0, 0, 0]; R.speed = [0, 0, 0]; R.whirl = 0; }, off = () => 2 * Math.acos(Math.min(1, Math.abs(R.q[3]))), spinQ = (i, a) => { const s = Math.sin(a / 2), c = Math.cos(a / 2), [x, y, z, w] = R.q, b = [0, 0, 0]; b[i] = s; const q = [x * c + y * b[2] - z * b[1] + w * b[0], y * c + z * b[0] - x * b[2] + w * b[1], z * c + x * b[1] - y * b[0] + w * b[2], w * c - x * b[0] - y * b[1] - z * b[2]], l = Math.hypot(...q); R.q = q.map(v => v / l); };
