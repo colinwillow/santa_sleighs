@@ -3,11 +3,12 @@
 import { wrap } from './person.js';
 import { round } from './hide.js';
 import * as T from 'three';
+import { floor as snow } from './floor.js';
 export function feet(S, p, { P, rate, PACE }) {
   const V = () => new T.Vector3();
   // what he stands on: the ground, or a step not higher than he can climb; and what he cannot walk through (up to low things he goes close, or the second step of a stair would stop him before the first)
   const local = (s, x, z) => { const c = Math.cos(s.yaw || 0), n = Math.sin(s.yaw || 0), a = x - s.x, d = z - s.z; return [c * a - n * d, n * a + c * d]; }, inside = (s, x, z, r) => { if (s.r) return Math.hypot(x - s.x, z - s.z) < s.r + r; const [a, d] = local(s, x, z); return Math.abs(a) < s.hx + r && Math.abs(d) < s.hz + r; };
-  const floor = (x, z, y) => { let g = S.ground(x, z); for (const s of S.solids) if (s.y1 > g && s.y1 < y + .45 && inside(s, x, z, .02)) g = s.y1; return g; };
+  const floor = (x, z, y) => { let g = snow(S, x, z); for (const s of S.solids) if (s.y1 > g && s.y1 < y + .45 && inside(s, x, z, .02)) g = s.y1; return g; };
   const walls = () => { let W = .2; for (let i = 0; i < 2; i++) for (const s of S.solids) { if (s.n === 'elf' || s.n === 'present' || s === P?.solid || s.y1 < p.pos.y + .45 || s.y0 > p.pos.y + 1 || !inside(s, p.pos.x, p.pos.z, W = s.y1 < p.pos.y + 1 ? .04 : .2)) continue; if (s.r) { const x = p.pos.x - s.x, z = p.pos.z - s.z, d = Math.hypot(x, z) || .01; p.pos.x = s.x + x / d * (s.r + W); p.pos.z = s.z + z / d * (s.r + W); continue; } const [a, d] = local(s, p.pos.x, p.pos.z), ea = s.hx + W - Math.abs(a), ed = s.hz + W - Math.abs(d), c = Math.cos(s.yaw || 0), n = Math.sin(s.yaw || 0), da = ea < ed ? Math.sign(a) * ea : 0, dd = ea < ed ? 0 : Math.sign(d) * ed; p.pos.x += c * da + n * dd; p.pos.z += -n * da + c * dd; } };
   // his feet carry him: no faster than the clip shows, and where he looks. Gives back how far it still is
   // no headway for a moment (a car in between): round it, corner after corner
