@@ -43,3 +43,12 @@ Room for it (Dec 26, after the middle forms, `assets/workshop/mid.js`): from the
 - The choice is kept in `localStorage santa.nose` (`tub` or `bed`, `assets/cars/bed.js`, event `santa.nose`) and is what the car outside folds out. The tub shoves as before. The bed is sprung: what it hits flies off further, and the car bounces back (`spring` and `boing` in `pieces/town/plough.js`, used in `shoves.js` and `drive/index.js`).
 - Triangles: the bay costs about 20,000 near and 2,900 from afar (10.5 m on, its own far form, `plain`).
 - Not yet: the car arriving through the shutter, arms and lifts from the walls, the view underneath.
+
+## The car bay, round 2 (Dec 26, sheet `images/feedback/push/workshop/bay_2.jpg`)
+- **Light**: a washing-up bowl upside down on a chain over the record (part `lamp`, swings a little), its pool in `plan.js` LIGHTS, its beam in `beams.js`. The car takes two thirds of that light (`dress()` in `bay.js`), or its paint burns out.
+- **Home by car** (`street.html?town=2&at=tunnel&karen=0`): in the field west of the garage hangs a bedsheet with a tunnel painted on it (`TUNNEL` in `pieces/town/plan.js`, item `tunnel` in `assets/cars/homeward.js`, the painting itself in `assets/workshop/sheet.js`). He drives into it (`pieces/town/homeward.js`): the cloth whips over the lens and he drives IN the painting until the hall is ready, at least 1.9 s. This is the loading time. The hall starts to load only when he turns in towards the sheet.
+- **The arrival** (`A.bay.arrive(done)`, table `IN`): shutter up (part `gate` in `shell.js`, behind it only the dark), the car rolls in with the sheet over its windscreen, brakes, the record has not braked and carries it round to the dryer, playing; the shutter falls; he stands beside the car, the sheet slides off. 4.7 seconds, a thumb cuts the turning short. Up again by the lamp as always; his car then stands in front of the sheet, nose to the road.
+- `L.roll({ keep, step, ok, done, hall })` in `assets/lift/ride.js` is the way in for anything that arrives without the lift.
+- **Tried by script**: swap to the bed and back to the tub; the bed throws a (stand-in) small monster; bounces off the bank at the road's end (3.0 to -1.9 m/s); Karen's whole job with the bed on is won after about a minute of driving, the bed shoves like the tub. Second trip home after coming up works.
+- Triangles: from afar 3,300, close up 17,800 (was 19,000; less would show).
+- Open: a phone; sounds by ear; a real monster in front of the bed; arms from the walls, the view from underneath.

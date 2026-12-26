@@ -17,8 +17,8 @@ const TEAL = 0x5a9a89, ENAMEL = 0xf2ead2, BRASS = { c: 0xcf9a35, t: 'metal', glo
 function tongs(B, x, h, n) { for (const s of S2) for (let i = 0; i < n; i++) for (const e of S2) { const a = i / n, b = (i + 1) / n; tube(B, [[s * x + e * .015, -e * h, a], [s * x + e * .015, e * h, b]], .022, { ...STEEL, hull: 1 }, 4); } for (let i = 0; i <= n; i++) for (const e of S2) B.seg([-x, e * h, i / n], [x, e * h, i / n], .016, 0x5e635a, 0); }
 // the side of the tub, from its upper lip round the back to the lower lip: [height, forward]
 const SHAPE = [[1.02, .42], [1.01, .24], [.95, .08], [.80, -.03], [.56, -.07], [.32, -.03], [.15, .08], [.07, .24], [.05, .42]];
-export function tubPiece(B, x0, x1, seed) {
-  const end = Math.abs(x0) > TUB.half - .05 ? -1 : Math.abs(x1) > TUB.half - .05 ? 1 : 0, n = end ? 12 : 5, R0 = .56, N = SHAPE.length - 1, xs = Array.from({ length: n + 1 }, (_, i) => { if (!end) return mix(x0, x1, i / n); const u = (end > 0 ? i : n - i) / n, a = TUB.half - R0; return end * (u < .25 ? mix(TUB.mid, a, u / .25) : a + R0 * Math.sin((u - .25) / .75 * Math.PI / 2)); });
+export function tubPiece(B, x0, x1, seed, fine = 12) {
+  const end = Math.abs(x0) > TUB.half - .05 ? -1 : Math.abs(x1) > TUB.half - .05 ? 1 : 0, n = end ? fine : fine > 8 ? 5 : 3, R0 = .56, N = SHAPE.length - 1, xs = Array.from({ length: n + 1 }, (_, i) => { if (!end) return mix(x0, x1, i / n); const u = (end > 0 ? i : n - i) / n, a = TUB.half - R0; return end * (u < .25 ? mix(TUB.mid, a, u / .25) : a + R0 * Math.sin((u - .25) / .75 * Math.PI / 2)); });
   // both ends are round, like a tub's
   const at = (i, j, d) => { const x = xs[i], u = clamp((Math.abs(x) - TUB.half + R0) / R0), f = Math.max(0, 1 - u ** 2.5) ** .4, [y, z] = SHAPE[j], m = .54; return [x + (d ? end * d * .05 * u : 0), m + (y - m) * (f + d * .08), .42 + (z - .42) * f ** .7 - d * .06]; };
   skin(B, n, N, (i, j) => at(i, j, 0), { c: ENAMEL, gloss: 1, e: .5, flip: 0, hull: 0 }); skin(B, n, N, (i, j) => at(i, j, 1), { c: 0xb9b49c, t: 'metal', gloss: .6, flip: 1, hull: 1 });
@@ -27,7 +27,7 @@ export function tubPiece(B, x0, x1, seed) {
   for (const [x, i] of [[x0, 0], [x1, n]]) if (Math.abs(x) < TUB.half - .05) { B.path(SHAPE.map((_, j) => at(i, j, 0)), .02, 0x5b4a3a, .002); for (const j of [2, 6]) { const p = at(i, j, 1); cylY(B, p[0], p[1] - .06, p[1] + .06, p[2] - .02, .026, STEEL, 7); } }
   // chips in the enamel
   const R = rnd(seed); for (let i = 0; i < 5; i++) { const a = R() * .7 + .1, j = 2 + Math.floor(R() * 5), p = at(Math.round(a * n), j, 1), r = .02 + R() * .035; B.poly(Array.from({ length: 6 }, (_, q) => [p[0] - Math.cos(q * 1.047) * r * 1.4, p[1] + Math.sin(q * 1.047) * r, p[2] - .006]), { c: 0x3f4a48, ink: 0 }); } }
-export function foot(B, x, y) { tube(B, [[x, y, -.10], [x, y - .05, -.20], [x, y - .16, -.22], [x, y - .20, -.17]], .045, { ...BRASS, r2: .03, end: 1 }, 6); for (const a of [-1, 0, 1]) ball(B, x + a * .035, y - .21, -.19 + Math.abs(a) * .012, .022, .026, .028, BRASS, 6, 4); }
+function foot(B, x, y) { tube(B, [[x, y, -.10], [x, y - .05, -.20], [x, y - .16, -.22], [x, y - .20, -.17]], .045, { ...BRASS, r2: .03, end: 1 }, 6); for (const a of [-1, 0, 1]) ball(B, x + a * .035, y - .21, -.19 + Math.abs(a) * .012, .022, .026, .028, BRASS, 6, 4); }
 
 export function tinker(SEDAN, { boxFront, boxLamps, tailLamp, bumpers, plate }) {
   return { ...SEDAN, c: 0xc79a45, trim: 0, wood: [.56, .74], snow: .34, rust: .95, seed: 31, bare: 1, own: { wheel: WHEEL, seat: SEAT }, wipers: 0, inTrunk: null,

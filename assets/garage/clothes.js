@@ -2,7 +2,7 @@
 import { ROOM as R, WEST } from './plan.js';
 import { T, INK, rnd, cyl, lathe, ball, torus, rod, soft, milk } from '../home/lib.js';
 const HP = Math.PI / 2, RED = 0xa8301f, WHITE = 0xe4dcc4, BELT = 0x6b4326, BRASS = 0xc9973a, TIND = 0x5f665d;
-export const PANTS = [WEST - 2.95, 1.62, .06], HOOK = 1.78;
+export const PANTS = [WEST - 2.63, 1.62, .06], HOOK = 1.78;
 export function clothes(P) {
   // a row of pegs beside the gate, his trousers on one of them: belt, braces, both bottles
   const N = P.part('pegs', { at: [WEST, 0, 0], mat: 'wood' }); N.box(-3.36, -2.52, HOOK - .05, HOOK + .07, .0, .03, { c: 0x7d5533, t: 'wood', ink: .008 }); for (const x of [-3.25, -2.95, -2.63]) { rod(N, [[x, HOOK, .02], [x, HOOK, .10], [x, HOOK + .04, .12]], .013, { c: BRASS, t: 'metal', seg: 5 }); }
