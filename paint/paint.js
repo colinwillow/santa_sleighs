@@ -9,7 +9,7 @@ const V3 = T.Vector3, u = value => ({ value });
 addEventListener('error', e => say('Something went wrong: ' + e.message, 8000)); addEventListener('unhandledrejection', e => say('Something went wrong: ' + (e.reason?.message || e.reason), 8000));
 
 /* ---- state ---- */
-const S = { tool: 'picture', size: 60, hard: .5, opac: 1, pS: true, pO: false, color: '#c23b2e', mirror: false, through: false, finger: Math.min(screen.width, screen.height) < 600, move: false, tip: null, over: .45, only: true, less: false };
+const S = { tool: 'picture', size: 60, hard: .5, opac: 1, pS: true, pO: false, color: '#c23b2e', mirror: false, through: false, finger: Math.min(screen.width, screen.height) < 600, move: false, tip: null, over: .45, only: true, less: false, pin: false };
 const SIDES = [['front', 'Front', 0], ['left', 'Left', Math.PI / 2], ['right', 'Right', -Math.PI / 2], ['back', 'Back', Math.PI], ['free', 'Any', 0]];
 const pics = {}; let slot = null, frontYaw = 0;
 const model = { name: 'model', kind: '', root: null, buf: null, mat: null, flipY: false, texName: '', group: [], clips: [], alpha: false };
@@ -21,7 +21,7 @@ const axes = (yaw, pit) => { const d = new V3(Math.sin(yaw) * Math.cos(pit), Mat
 let W = 1, H = 1;
 function aim(c, a, t, hw, hh) { c.left = -hw; c.right = hw; c.top = hh; c.bottom = -hh; c.position.copy(t).addScaledVector(a.d, FAR / 2); c.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(a.r, a.u, a.d)); c.updateProjectionMatrix(); c.updateMatrixWorld(); }
 const see = () => aim(cam, axes(C.yaw, C.pit), C.t, C.half * W / H, C.half);
-function home() { C.t.set(0, 0, 0); C.half = 1.35 * Math.max(1, H / W); }
+function home() { carry(() => { C.t.set(0, 0, 0); C.half = 1.35 * Math.max(1, H / W); }); }
 
 /* ---- passes ---- */
 const flat = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new T.Mesh(new T.PlaneGeometry(2, 2)), quadS = new T.Scene(); quad.frustumCulled = false; quadS.add(quad);
@@ -64,11 +64,11 @@ const dabM = new T.ShaderMaterial({ transparent: true, depthTest: false, depthWr
   fragmentShader: `uniform sampler2D t; uniform float k; varying vec2 w; varying vec3 b; void main(){ float m; if(k > .5){ if(max(abs(w.x), abs(w.y)) > 1.) discard; m = texture2D(t, w * .5 + .5).r; } else { float d = length(w) * b.x; m = 1. - smoothstep(b.x * min(b.y, .97), b.x + .7, d); } gl_FragColor = vec4(m * b.z); }` });
 const dabS = new T.Scene(); { const m = new T.Mesh(dabG, dabM); m.frustumCulled = false; dabS.add(m); }
 const P = { cp: u(new V3()), cd: u(new V3()), cr: u(new V3()), cu: u(new V3()), hf: u(new T.Vector2()), zd: u(depth.texture), mk: u(mask.texture), sc: u(shot.texture), mode: u(0), full: u(0), thr: u(0), mir: u(0), op: u(1), col: u(new V3()), off: u(new T.Vector2()), bl: u(new T.Vector2()),
-  rd: u(new V3()), rr: u(new V3()), ru: u(new V3()), rz: u(refDepth.texture), pt: u(null), pc: u(new T.Vector2()), ps: u(new T.Vector2(1, 1)), pr: u(0), only: u(0) };
+  rd: u(new V3()), rr: u(new V3()), ru: u(new V3()), rz: u(refDepth.texture), pt: u(null), pc: u(new T.Vector2()), ps: u(new T.Vector2(1, 1)), pr: u(0), only: u(0), pin: u(0) };
 const throwM = new T.ShaderMaterial({ side: T.DoubleSide, depthTest: false, depthWrite: false, blending: T.NoBlending, uniforms: P,
   vertexShader: 'attribute float sel; varying float e; varying vec3 p; varying vec3 n; void main(){ e = sel; p = position; n = normal; gl_Position = vec4(uv * 2. - 1., 0., 1.); }',
   fragmentShader: `#include <packing>
-uniform vec3 cp, cd, cr, cu, col, rd, rr, ru; uniform vec2 hf, off, bl, pc, ps; uniform sampler2D zd, mk, sc, rz, pt; uniform float full, thr, mir, op, pr, only; uniform int mode; varying float e; varying vec3 p; varying vec3 n;
+uniform vec3 cp, cd, cr, cu, col, rd, rr, ru; uniform vec2 hf, off, bl, pc, ps; uniform sampler2D zd, mk, sc, rz, pt; uniform float full, thr, mir, op, pr, only, pin; uniform int mode; varying float e; varying vec3 p; varying vec3 n;
 vec4 hit(vec3 w, vec3 m){
   vec2 s = vec2(dot(w - cp, cr), dot(w - cp, cu)) / hf * .5 + .5; float k = 1.; vec3 c = col;
   if(full < .5){
@@ -78,7 +78,7 @@ vec4 hit(vec3 w, vec3 m){
   }
   if(mode == 1){
     vec2 g = vec2(dot(w, rr), dot(w, ru));
-    if(thr < .5){ float f = dot(m, rd); k *= full > .5 ? smoothstep(.25, .6, f) : smoothstep(.04, .25, f); if((${FAR / 2}. - dot(w, rd)) / ${FAR}. > unpackRGBAToDepth(texture2D(rz, g / ${2 * RH} + .5)) + (.008 + .025 * (1. - f)) / ${FAR}.) return vec4(0.); }
+    if(thr < .5 && (pin < .5 || full > .5)){ float f = dot(m, rd); k *= full > .5 ? smoothstep(.25, .6, f) : smoothstep(.04, .25, f); if((${FAR / 2}. - dot(w, rd)) / ${FAR}. > unpackRGBAToDepth(texture2D(rz, g / ${2 * RH} + .5)) + (.008 + .025 * (1. - f)) / ${FAR}.) return vec4(0.); }
     vec2 d = g - pc; float a = cos(pr), b = sin(pr); d = vec2(a * d.x + b * d.y, -b * d.x + a * d.y) / ps + .5;
     if(d.x < 0. || d.y < 0. || d.x > 1. || d.y > 1.) return vec4(0.);
     vec4 t = texture2D(pt, vec2(d.x, 1. - d.y)); c = t.rgb; k *= t.a;
@@ -92,6 +92,13 @@ void main(){ if(only > .5 && e < .5){ gl_FragColor = vec4(0.); return; } vec3 m 
 const ovU = { t: u(null), o: u(.45) }, ov = new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShaderMaterial({ uniforms: ovU, transparent: true, depthTest: false, depthWrite: false, side: T.DoubleSide, vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'uniform sampler2D t; uniform float o; varying vec2 v; void main(){ vec4 c = texture2D(t, vec2(v.x, 1. - v.y)); gl_FragColor = vec4(c.rgb, c.a * o); }' })), ovS = new T.Scene(); ov.frustumCulled = false; ovS.add(ov);
 const cur = () => pics[slot] || null;
 const picAxes = p => p.key === 'free' ? axes(p.yaw, p.pit) : axes(frontYaw + SIDES.find(s => s[0] === p.key)[2], 0);
+
+// pinned: flat on the screen while the model turns behind it. scr = middle and height in shares of the screen's height; panning and zooming carry it along, so what is lined up stays lined up
+const pinned = p => S.pin && !!p, onAxes = (v, a) => [v.dot(a.r), v.dot(a.u)];
+function putOn(p) { const a = axes(C.yaw, C.pit), [x, y] = onAxes(C.t, a), k = 2 * C.half; p.scr = { x: (p.x - x) / k, y: (p.y - y) / k, h: p.h / k, fit: p.h / k }; }
+function pose(p) { if (!pinned(p)) return { a: picAxes(p), x: p.x, y: p.y, h: p.h }; if (!p.scr) putOn(p); const a = axes(C.yaw, C.pit), [x, y] = onAxes(C.t, a), k = 2 * C.half; return { a, x: x + p.scr.x * k, y: y + p.scr.y * k, h: p.scr.h * k }; }
+function carry(f) { const p = cur(), o = pinned(p) && pose(p), fit = o && p.scr.fit / p.scr.h; f(); if (o) { const [x, y] = onAxes(C.t, o.a), k = 2 * C.half; Object.assign(p.scr, { x: (o.x - x) / k, y: (o.y - y) / k, h: o.h / k, fit: o.h / k * fit }); } }
+const growPic = (p, k) => { if (pinned(p)) p.scr.h *= k; else p.h *= k; };
 
 /* ---- undo ---- */
 const back = [], fwd = []; const buttons = () => { $('undo').disabled = !back.length; $('redo').disabled = !fwd.length; };
@@ -107,7 +114,7 @@ let K = null; const MODE = { color: 0, picture: 1, clone: 2, blend: 3, erase: 4 
 function setup(tool) {
   see(); const a = axes(C.yaw, C.pit); P.cp.value.copy(cam.position); P.cd.value.copy(a.d); P.cr.value.copy(a.r); P.cu.value.copy(a.u); P.hf.value.set(C.half * W / H, C.half);
   P.mode.value = MODE[tool]; P.full.value = 0; P.thr.value = +S.through; P.mir.value = +S.mirror; P.op.value = S.opac; P.only.value = +(S.only && G.sum > 0); P.col.value.set(...rgb(S.color));
-  const p = cur(); if (tool === 'picture' && p) { const x = picAxes(p); P.rd.value.copy(x.d); P.rr.value.copy(x.r); P.ru.value.copy(x.u); P.pt.value = p.tex; P.pc.value.set(p.x, p.y); P.ps.value.set(p.h * p.asp * p.wide, p.h); P.pr.value = p.rot; aim(refCam, x, new V3(), RH, RH); drawDepth(refCam, refDepth); }
+  const p = cur(); if (tool === 'picture' && p) { const o = pose(p), x = o.a; P.pin.value = +pinned(p); P.rd.value.copy(x.d); P.rr.value.copy(x.r); P.ru.value.copy(x.u); P.pt.value = p.tex; P.pc.value.set(o.x, o.y); P.ps.value.set(o.h * p.asp * p.wide, o.h); P.pr.value = p.rot; aim(refCam, x, new V3(), RH, RH); drawDepth(refCam, refDepth); }
 }
 // some browsers call a tablet pen a mouse: a real mouse only ever says 0, .5 or 1
 const isPen = e => e.pointerType === 'pen' || e.pointerType === 'mouse' && e.pressure > 0 && e.pressure !== .5 && e.pressure !== 1;
@@ -169,7 +176,7 @@ function selStart(q, e) {
     for (let i = 0; i < G.n; i++) { const x = M[i * 3] * m, y = M[i * 3 + 1], z = M[i * 3 + 2], sx = W / 2 + ((x - C.t.x) * r.x + (y - C.t.y) * r.y + (z - C.t.z) * r.z) * k, sy = H / 2 - ((x - C.t.x) * up.x + (y - C.t.y) * up.y + (z - C.t.z) * up.z) * k;
       if (!S.through) { if (Z[i * 3] * m * d.x + Z[i * 3 + 1] * d.y + Z[i * 3 + 2] * d.z <= 0) continue; const f = at(sx, sy); if (f < 0) continue; if (f !== i) { const nd = Z[f * 3] * d.x + Z[f * 3 + 1] * d.y + Z[f * 3 + 2] * d.z, ax = M[f * 3] - x, ay = M[f * 3 + 1] - y, az = M[f * 3 + 2] - z, front = Math.abs(nd) > .08 ? (Z[f * 3] * ax + Z[f * 3 + 1] * ay + Z[f * 3 + 2] * az) / nd : ax * d.x + ay * d.y + az * d.z; if (front > .012) continue; } }
       o[i * 2] = sx; o[i * 2 + 1] = sy; } return o; });
-  G.run = { id: e.pointerId, v: S.less || e.altKey || e.ctrlKey || e.metaKey ? 0 : 1, was: G.sel.slice(), q, at, xy }; selDab(q);
+  G.run = { id: e.pointerId, v: S.less || e.ctrlKey || e.metaKey ? 0 : 1, was: G.sel.slice(), q, at, xy }; selDab(q);
 }
 function selDab(q) { const { at, xy, v } = G.run, R0 = Math.max(1, S.size / 2), R2 = R0 * R0; if (!S.through) for (let y = Math.floor(-R0); y <= R0; y++) for (let x = Math.floor(-R0); x <= R0; x++) if (x * x + y * y <= R2) { const i = at(q.x + x, q.y + y); if (i >= 0 && i < G.n) G.sel[i] = v; } for (const o of xy) for (let i = 0; i < G.n; i++) { const x = o[i * 2] - q.x, y = o[i * 2 + 1] - q.y; if (x * x + y * y <= R2) G.sel[i] = v; } }
 function selGo(q) { const g = G.run, dx = q.x - g.q.x, dy = q.y - g.q.y, n = Math.min(12, Math.ceil(Math.hypot(dx, dy) / Math.max(3, S.size * .3))), o = g.q; for (let i = 1; i <= n; i++) selDab({ x: o.x + dx * i / n, y: o.y + dy * i / n }); g.q = q; showSel(); }
@@ -178,14 +185,17 @@ const selAll = f => { if (!G.n || G.run) return; const was = G.sel; G.sel = was.
 
 /* ---- fingers, pen, mouse ---- */
 const fingers = new Map(); let drag = null, tap = null, penOn = false, penSeen = false;
-// hold a key and drag: 1 or space moves, 2 or Z zooms, 3 or R turns
-const HOLD = { ' ': 'slide', 1: 'slide', 2: 'zoom', z: 'zoom', 3: 'turn', r: 'turn' }, held = []; const nav = () => held.length ? HOLD[held[held.length - 1]] : null, hand = () => { view.style.cursor = { slide: 'grab', zoom: 'ns-resize', turn: 'move' }[nav()] || ''; };
+// hold a key and drag: space or 1 moves, Alt or Z or 2 zooms, R or 3 turns
+const HOLD = { ' ': 'slide', alt: 'zoom', 1: 'slide', 2: 'zoom', z: 'zoom', 3: 'turn', r: 'turn' }, held = []; const nav = () => held.length ? HOLD[held[held.length - 1]] : null, hand = () => { view.style.cursor = { slide: 'grab', zoom: 'ns-resize', turn: 'move' }[nav()] || ''; };
 const steer = (how, dx, dy, o) => how === 'slide' ? slide(dx, dy) : how === 'zoom' ? zoom(Math.exp((dy - dx) * .006), o) : turn(dx, dy);
 const at = e => { const b = view.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
-const turn = (dx, dy) => { C.yaw -= dx * .008; C.pit = Math.max(-1.55, Math.min(1.55, C.pit + dy * .008)); };
-const slide = (dx, dy) => { const a = axes(C.yaw, C.pit), k = 2 * C.half / H; C.t.addScaledVector(a.r, -dx * k).addScaledVector(a.u, dy * k); };
-const zoom = (f, q) => { const h = Math.max(.03, Math.min(6, C.half * f)); f = h / C.half; slide((W / 2 - q.x) * (1 - 1 / f), (H / 2 - q.y) * (1 - 1 / f)); C.half = h; };
-const movePic = (dx, dy) => { const p = cur(), k = 2 * C.half / H; p.x += dx * k; p.y -= dy * k; };
+// turning goes round the spot last worked on (or what is in the middle) once one is close, so it stays in sight
+let touched = null, pivot = null; const inView = w => { const q = onScreen(w); return q.x > 0 && q.y > 0 && q.x < W && q.y < H; };
+const grab = () => { see(); pivot = C.half > 1.1 ? null : touched && inView(touched) ? touched : spot({ x: W / 2, y: H / 2 })?.point || null; };
+const turn = (dx, dy) => { const o = axes(C.yaw, C.pit), v = pivot && C.t.clone().sub(pivot), k = v && [v.dot(o.r), v.dot(o.u), v.dot(o.d)]; C.yaw -= dx * .008; C.pit = Math.max(-1.55, Math.min(1.55, C.pit + dy * .008)); if (k) { const n = axes(C.yaw, C.pit); C.t.copy(pivot).addScaledVector(n.r, k[0]).addScaledVector(n.u, k[1]).addScaledVector(n.d, k[2]); } };
+const shift = (dx, dy) => { const a = axes(C.yaw, C.pit), k = 2 * C.half / H; C.t.addScaledVector(a.r, -dx * k).addScaledVector(a.u, dy * k); }, slide = (dx, dy) => carry(() => shift(dx, dy));
+const zoom = (f, q) => carry(() => { const h = Math.max(.03, Math.min(6, C.half * f)); f = h / C.half; shift((W / 2 - q.x) * (1 - f), (H / 2 - q.y) * (1 - f)); C.half = h; }); // the point under q stays under q
+const movePic = (dx, dy) => { const p = cur(), k = 2 * C.half / H; if (pinned(p)) { pose(p); p.scr.x += dx / H; p.scr.y -= dy / H; return; } p.x += dx * k; p.y -= dy * k; };
 const canPaint = () => { if (!ink.length) return false; if (S.tool === 'picture' && !cur()) { say('Load a picture first, then paint it through'); return false; } return true; };
 view.addEventListener('contextmenu', e => e.preventDefault());
 view.addEventListener('pointerdown', e => {
@@ -195,14 +205,16 @@ view.addEventListener('pointerdown', e => {
     if (fingers.size > 1) { cancel(); drag = null; return; } if (!S.finger) { drag = { how: S.move && cur() ? 'pic' : 'turn', q, id: e.pointerId }; return; }
   } else if (e.pointerType === 'pen') { penOn = true; cancel(); fingers.clear(); }
   if (isPen(e) && !penSeen) { penSeen = true; say('Pen found, pressure works'); }
-  if (nav()) { drag = { how: nav(), q, o: q, id: e.pointerId }; return; }
+  grab(); const n = nav() || (e.altKey ? 'zoom' : null); if (n) { drag = { how: n, q, o: q, id: e.pointerId }; return; }
+  if (keyed) keyed.used = true;
   if (S.move && cur() && e.button === 0) { drag = { how: 'pic', q, id: e.pointerId }; return; }
   if (e.button === 1 || e.button === 2) { drag = { how: 'slide', q, id: e.pointerId }; return; }
   if (e.button !== 0 && e.pointerType !== 'pen') return;
-  if (!overModel(q)) { drag = { how: e.altKey ? 'slide' : e.metaKey || e.ctrlKey ? 'zoom' : 'turn', q, o: q, id: e.pointerId }; return; }
+  if (!overModel(q)) { drag = { how: e.metaKey || e.ctrlKey ? 'zoom' : 'turn', q, o: q, id: e.pointerId }; return; }
+  touched = spot(q)?.point || touched;
   if (S.tool === 'select') { selStart(q, e); return showSel(); }
-  if (S.tool === 'pick' || e.altKey && S.tool === 'color') { pick(q); if (S.tool === 'pick') tool('color'); return; }
-  if (S.tool === 'clone' && (!source || e.altKey)) return setSource(q);
+  if (S.tool === 'pick') { pick(q); if (!keyed) toolBack(); return; }
+  if (S.tool === 'clone' && (!source || e.ctrlKey || e.metaKey)) return setSource(q);
   if (canPaint()) start(q, e);
 });
 view.addEventListener('pointermove', e => {
@@ -210,7 +222,7 @@ view.addEventListener('pointermove', e => {
   if (e.pointerType === 'touch' && fingers.has(e.pointerId)) {
     const old = fingers.get(e.pointerId); if (tap) tap.far += Math.hypot(q.x - old.x, q.y - old.y);
     if (fingers.size > 1) { const o = [...fingers].find(([i]) => i !== e.pointerId)[1], m0 = { x: (old.x + o.x) / 2, y: (old.y + o.y) / 2 }, m1 = { x: (q.x + o.x) / 2, y: (q.y + o.y) / 2 }, d0 = Math.hypot(old.x - o.x, old.y - o.y) || 1, d1 = Math.hypot(q.x - o.x, q.y - o.y) || 1;
-      if (S.move && cur()) { const p = cur(); movePic(m1.x - m0.x, m1.y - m0.y); p.h *= d1 / d0; p.rot -= Math.atan2(q.y - o.y, q.x - o.x) - Math.atan2(old.y - o.y, old.x - o.x); p.rot = Math.atan2(Math.sin(p.rot), Math.cos(p.rot)); picSliders(); } else { slide(m1.x - m0.x, m1.y - m0.y); zoom(d0 / d1, m1); }
+      if (S.move && cur()) { const p = cur(); movePic(m1.x - m0.x, m1.y - m0.y); growPic(p, d1 / d0); p.rot -= Math.atan2(q.y - o.y, q.x - o.x) - Math.atan2(old.y - o.y, old.x - o.x); p.rot = Math.atan2(Math.sin(p.rot), Math.cos(p.rot)); picSliders(); } else { slide(m1.x - m0.x, m1.y - m0.y); zoom(d0 / d1, m1); }
       fingers.set(e.pointerId, q); return; }
     fingers.set(e.pointerId, q);
   }
@@ -223,7 +235,7 @@ function up(e) {
   if (fingers.delete(e.pointerId)) { if (fingers.size === 1) { const [id, q] = [...fingers][0]; drag = S.finger ? null : { how: S.move && cur() ? 'pic' : 'turn', q, id }; } if (!fingers.size && tap) { if (e.type === 'pointerup' && tap.far < 14 && performance.now() - tap.t < 320) { if (tap.n === 2) undo(); else if (tap.n === 3) redo(); } tap = null; } }
 }
 view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up); view.addEventListener('pointerleave', () => { $('cur').hidden = true; });
-view.addEventListener('wheel', e => { e.preventDefault(); const f = Math.exp(e.deltaY * (e.ctrlKey ? .01 : .0012)); if (S.move && cur()) { cur().h /= f; picSliders(); } else zoom(f, at(e)); }, { passive: false });
+view.addEventListener('wheel', e => { e.preventDefault(); const f = Math.exp(e.deltaY * (e.ctrlKey ? .01 : .0012)); if (S.move && cur()) { growPic(cur(), 1 / f); picSliders(); } else zoom(f, at(e)); }, { passive: false });
 function ring(q, e) { const c = $('cur'); c.hidden = e.pointerType === 'touch' && !S.finger || S.move; const d = S.tool === 'pick' ? 10 : S.size * (S.pS && K && isPen(e) ? .12 + .88 * pen(e) : 1); c.style.width = c.style.height = d + 'px'; c.style.left = q.x + 'px'; c.style.top = q.y + 'px'; }
 
 /* ---- opening a model ---- */
@@ -236,7 +248,7 @@ const world = m => { // the mesh as it stands in the file, bones included, as pl
 };
 function setModel(root, info) {
   root.updateMatrixWorld(true); const found = []; root.traverse(o => { if (o.isMesh) found.push(o); }); if (!found.length) return say('There is no model in this file', 5000);
-  scene.clear(); uvS.clear(); for (const m of [...ink, ...rest]) m.geometry.dispose(); ink = []; rest = []; source = null;
+  scene.clear(); uvS.clear(); for (const m of [...ink, ...rest]) m.geometry.dispose(); ink = []; rest = []; source = null; touched = pivot = null;
   Object.assign(model, { kind: '', buf: null, texName: '', clips: [], mat: undefined }, info, { root });
   const first = m => Array.isArray(m.material) ? m.material[0] : m.material, img = m => first(m)?.map?.image || null, sum = new Map(); // the picture that covers most of the model is the one to paint
   for (const m of found) if (m.geometry.attributes.uv) sum.set(img(m), (sum.get(img(m)) || 0) + m.geometry.attributes.position.count + (img(m) ? 1e9 : 0));
@@ -285,12 +297,12 @@ function cutOut(px, own, w, h) { // the plain background goes from the edge inwa
 }
 function fitPic(p) { // head to feet of the picture onto head to feet of the model
   if (!ink.length) return; const a = picAxes(p), v = new V3(); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const m of [...ink, ...rest]) { const q = m.geometry.attributes.position; for (let i = 0; i < q.count; i++) { v.fromBufferAttribute(q, i); const x = v.dot(a.r), y = v.dot(a.u); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
-  const [l, t, r, b] = p.box; p.h = p.fit = (y1 - y0) / Math.max(.02, b - t); p.wide = 1; p.rot = 0; p.x = (x0 + x1) / 2 - ((l + r) / 2 - .5) * p.h * p.asp; p.y = (y0 + y1) / 2 + ((t + b) / 2 - .5) * p.h; if (p.key === slot) picSliders();
+  const [l, t, r, b] = p.box; p.h = p.fit = (y1 - y0) / Math.max(.02, b - t); p.wide = 1; p.rot = 0; p.scr = null; p.x = (x0 + x1) / 2 - ((l + r) / 2 - .5) * p.h * p.asp; p.y = (y0 + y1) / 2 + ((t + b) / 2 - .5) * p.h; if (p.key === slot) picSliders();
 }
 function look(p) { if (p.key === 'free') { C.yaw = p.yaw; C.pit = p.pit; } else { C.yaw = frontYaw + SIDES.find(s => s[0] === p.key)[2]; C.pit = 0; } home(); }
-function choose(k) { slot = k; look(pics[k]); showSlots(); picSliders(); }
+function choose(k) { slot = k; if (S.pin) { if (!pics[k].scr) putOn(pics[k]); } else look(pics[k]); showSlots(); picSliders(); }
 function showSlots() { $('slots').replaceChildren(...SIDES.map(([k, n]) => { const b = document.createElement('button'), s = document.createElement('span'); s.textContent = n; b.append(s); if (pics[k]) b.style.backgroundImage = `url(${pics[k].thumb})`; b.setAttribute('aria-pressed', k === slot); b.onclick = () => pics[k] ? choose(k) : ask('fOne', f => addPics([f[0]], k)); return b; })); $('pic').hidden = !cur(); $('pic').style.display = cur() ? 'grid' : 'none'; if (cur()) press('cut', cur().cut); }
-function picSliders() { const p = cur(); if (!p) return; for (const [i, v] of [['psize', p.h / p.fit * 100], ['pwide', p.wide * 100], ['prot', p.rot * 180 / Math.PI]]) { $(i).value = v; $(i).nextElementSibling.textContent = Math.round(v); } }
+function picSliders() { const p = cur(); if (!p) return; if (pinned(p)) pose(p); for (const [i, v] of [['psize', (pinned(p) ? p.scr.h / p.scr.fit : p.h / p.fit) * 100], ['pwide', p.wide * 100], ['prot', p.rot * 180 / Math.PI]]) { $(i).value = v; $(i).nextElementSibling.textContent = Math.round(v); } }
 
 /* ---- saving ---- */
 function canvas() {
@@ -310,14 +322,20 @@ async function saveGLB() {
 /* ---- buttons ---- */
 const press = (i, v) => $(i).setAttribute('aria-pressed', !!v), ask = (i, f) => { const n = $(i); n.value = ''; n.onchange = () => n.files.length && f(n.files); n.click(); };
 const TOOLS = [['picture', 'Picture', 'M4 5h16v11H4zM4 13l4-4 4 4 3-3 5 5M12 16v4'], ['color', 'Color', 'M14 4l6 6-8 8-6-6zM6 12c-3 1-2 5-4 7 4 1 7 0 8-3'], ['clone', 'Clone', 'M9 3h6l-1 6h3v4H7V9h3zM5 17h14v3H5z'], ['blend', 'Blend', 'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11zM9 14a3 3 0 0 0 3 3'], ['erase', 'Original', 'M4 12a8 8 0 1 0 3-6M4 4v4h4'], ['select', 'Select', 'M12 3l8 5v8l-8 5-8-5V8zM12 3v9M4 8l8 4 8-4'], ['pick', 'Pick', 'M14 6l4 4M16 4l4 4-3 3-4-4zM14 9l-9 9-1 3 3-1 9-9']];
-function tool(t) { S.tool = t; $('selbox').hidden = t !== 'select' && !G.sum; $('selbox').style.display = $('selbox').hidden ? 'none' : 'grid'; tint(); for (const b of $('tools').children) b.setAttribute('aria-pressed', b.dataset.t === t); $('newsrc').hidden = t !== 'clone'; if (S.move) { S.move = false; press('move', false); } if (t === 'clone' && !source) say('Tap the clean spot you want to copy from'); }
-$('tools').innerHTML = TOOLS.map(([k, n, d]) => `<button data-t="${k}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg>${n}</button>`).join(''); for (const b of $('tools').children) b.onclick = () => tool(b.dataset.t);
+// the same key or button again goes back to the tool before; the picker only visits and never becomes "the tool before"
+let last = null, from = null, keyed = null;
+const toolBack = () => { const t = S.tool === 'pick' ? from : last; if (t) tool(t); }, tap2 = t => t === S.tool ? toolBack() : tool(t);
+function tool(t) { if (t !== S.tool) { if (t === 'pick') from = S.tool; else if (S.tool !== 'pick') last = S.tool; else if (t !== from) last = from; } S.tool = t; $('selbox').hidden = t !== 'select' && !G.sum; $('selbox').style.display = $('selbox').hidden ? 'none' : 'grid'; tint(); for (const b of $('tools').children) b.setAttribute('aria-pressed', b.dataset.t === t); $('newsrc').hidden = t !== 'clone'; if (S.move) { S.move = false; press('move', false); } if (t === 'clone' && !source) say('Tap the clean spot you want to copy from'); }
+$('tools').innerHTML = TOOLS.map(([k, n, d]) => `<button data-t="${k}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg>${n}</button>`).join(''); for (const b of $('tools').children) b.onclick = () => tap2(b.dataset.t);
 const range = (i, f) => { const r = $(i), o = r.nextElementSibling, g = () => { o.textContent = r.value; f(+r.value); }; r.addEventListener('input', g); g(); };
-range('size', v => { S.size = v; }); range('hard', v => { S.hard = v / 100; }); range('opac', v => { S.opac = v / 100; }); range('over', v => { S.over = v / 100; }); range('psize', v => { const p = cur(); if (p) p.h = p.fit * v / 100; }); range('pwide', v => { const p = cur(); if (p) p.wide = v / 100; }); range('prot', v => { const p = cur(); if (p) p.rot = v * Math.PI / 180; });
+range('size', v => { S.size = v; }); range('hard', v => { S.hard = v / 100; }); range('opac', v => { S.opac = v / 100; }); range('over', v => { S.over = v / 100; }); range('psize', v => { const p = cur(); if (!p) return; if (pinned(p)) { pose(p); p.scr.h = p.scr.fit * v / 100; } else p.h = p.fit * v / 100; }); range('pwide', v => { const p = cur(); if (p) p.wide = v / 100; }); range('prot', v => { const p = cur(); if (p) p.rot = v * Math.PI / 180; });
 for (const i of ['pS', 'pO', 'mirror', 'through', 'finger']) { press(i, S[i]); $(i).onclick = () => { S[i] = !S[i]; press(i, S[i]); }; }
 for (const [i, k] of [['only', 'only'], ['less', 'less']]) { press(i, S[k]); $(i).onclick = () => { S[k] = !S[k]; press(i, S[k]); tint(); }; } $('none').onclick = () => selAll(() => 0); $('invert').onclick = () => selAll(v => 1 - v);
-$('move').onclick = () => { S.move = !S.move; press('move', S.move); if (S.move) { look(cur()); say('Drag the picture. Two fingers or the wheel change its size.'); } };
-$('fit').onclick = () => { if (cur()) { fitPic(cur()); look(cur()); } }; $('whole').onclick = whole;
+const pinIt = on => { if (!cur()) return say('Load a picture first'); S.pin = on; for (const p of Object.values(pics)) p.scr = null; press('pin', on); if (on) { putOn(cur()); if (S.tool !== 'picture') tool('picture'); say('The picture stays flat on the screen. Turn the model behind it, line it up, paint through.', 5000); } picSliders(); };
+$('pin').onclick = () => pinIt(!S.pin);
+const moving = on => { if (on && !cur()) return; S.move = on; press('move', on); };
+$('move').onclick = () => { moving(!S.move); if (S.move) { if (!S.pin) look(cur()); say('Drag the picture. Two fingers or the wheel change its size.'); } };
+$('fit').onclick = () => { if (cur()) { fitPic(cur()); if (S.pin) { putOn(cur()); picSliders(); } else look(cur()); } }; $('whole').onclick = whole;
 $('cut').onclick = () => { const p = cur(); p.cut = !p.cut; const a = p.cut ? p.clean : p.own; for (let i = 0; i < a.length; i++) p.px[i * 4 + 3] = a[i]; p.tex.needsUpdate = true; press('cut', p.cut); };
 $('swap').onclick = () => { const a = pics.left, b = pics.right; delete pics.left; delete pics.right; if (b) { pics.left = b; b.key = 'left'; fitPic(b); } if (a) { pics.right = a; a.key = 'right'; fitPic(a); } if ((slot === 'left' || slot === 'right') && !pics[slot]) slot = slot === 'left' ? 'right' : 'left'; if (cur()) choose(slot); };
 $('front').onclick = () => { frontYaw = Math.round(C.yaw / (Math.PI / 2)) * Math.PI / 2; for (const p of Object.values(pics)) if (p.key !== 'free') fitPic(p); C.yaw = frontYaw; C.pit = 0; home(); say('This is the front now. The other sides follow.'); };
@@ -335,9 +353,10 @@ const spray = (g, n, r0, r1, spread) => { for (let i = 0; i < n; i++) { const a 
 tips.push({ t: null, pic: drawTip(g => { const k = g.createRadialGradient(64, 64, 10, 64, 64, 58); k.addColorStop(0, '#fff'); k.addColorStop(1, '#000'); g.fillStyle = k; g.fillRect(0, 0, 128, 128); }).pic }, drawTip(g => spray(g, 900, .8, 2.6, .5)), drawTip(g => spray(g, 70, 1, 7, .7)), drawTip(g => { for (let i = 0; i < 46; i++) { const y = 14 + Math.random() * 100, w = Math.sqrt(Math.max(0, 3364 - (y - 64) ** 2)), v = 80 + Math.random() * 175 | 0; g.strokeStyle = `rgb(${v},${v},${v})`; g.lineWidth = 1 + Math.random() * 2; g.beginPath(); g.moveTo(64 - w * Math.random(), y); g.lineTo(64 + w * Math.random(), y); g.stroke(); } }), drawTip(g => { g.filter = 'blur(5px)'; spray(g, 60, 5, 12, .6); }));
 function showTips() { $('tips').replaceChildren(...tips.map((k, i) => { const b = document.createElement('button'); b.style.backgroundImage = `url(${k.pic})`; b.setAttribute('aria-pressed', S.tip === k.t); b.setAttribute('aria-label', 'Brush tip ' + (i + 1)); b.onclick = () => { S.tip = k.t; showTips(); }; return b; }), Object.assign(document.createElement('button'), { textContent: '+', ariaLabel: 'Load your own alpha', onclick: () => ask('fTip', async f => { const i = await picture(f[0]), c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d', { willReadFrequently: true }), z = 256 / Math.max(i.width, i.height); g.drawImage(i, 128 - i.width * z / 2, 128 - i.height * z / 2, i.width * z, i.height * z); const d = g.getImageData(0, 0, 256, 256), p = d.data; let holes = 0; for (let j = 3; j < p.length; j += 4) if (p[j] < 20) holes++; const cutout = holes > 65536 * (1 - i.width * i.height * z * z / 65536) + 1300; for (let j = 0; j < p.length; j += 4) { const v = cutout ? p[j + 3] : (p[j] * .3 + p[j + 1] * .59 + p[j + 2] * .11) * p[j + 3] / 255; p[j] = p[j + 1] = p[j + 2] = v; p[j + 3] = 255; } g.putImageData(d, 0, 0); const k = tipFrom(c); tips.push(k); S.tip = k.t; showTips(); }) })); }
 
-addEventListener('keydown', e => { const k = e.key.toLowerCase(); if ((e.metaKey || e.ctrlKey) && k === 'z') { e.preventDefault(); return e.shiftKey ? redo() : undo(); } if (e.metaKey || e.ctrlKey || e.target.matches('input:not([type=range]):not([type=color]):not([type=checkbox]),textarea')) return; if (HOLD[k]) { e.preventDefault(); document.activeElement?.blur?.(); if (!held.includes(k)) held.push(k); return hand(); } const t = { p: 'picture', b: 'color', s: 'clone', u: 'blend', e: 'erase', i: 'pick', a: 'select' }[k]; if (t) tool(t); if (k === 'f') home(); if (k === '[' || k === ']') { const n = $('size'); n.value = Math.round(+n.value * (k === ']' ? 1.15 : .87) + (k === ']' ? 1 : 0)); n.dispatchEvent(new Event('input')); } }); addEventListener('keyup', e => { const i = held.indexOf(e.key.toLowerCase()); if (i >= 0) { held.splice(i, 1); e.preventDefault(); hand(); } }); addEventListener('blur', () => { held.length = 0; hand(); });
+addEventListener('keydown', e => { const k = e.key.toLowerCase(); if ((e.metaKey || e.ctrlKey) && k === 'z') { e.preventDefault(); return e.shiftKey ? redo() : undo(); } if (e.metaKey || e.ctrlKey || e.target.matches('input:not([type=range]):not([type=color]):not([type=checkbox]),textarea')) return; if (HOLD[k]) { e.preventDefault(); document.activeElement?.blur?.(); if (!held.includes(k)) held.push(k); return hand(); } if (k === 't' && !e.repeat) pinIt(!S.pin); if (k === 'v' && !e.repeat && cur()) { moving(!S.move); keyed = { k, move: true, used: false }; return; }
+ if (e.repeat && !k.startsWith('[') && k !== ']') return; const t = { p: 'picture', b: 'color', c: 'clone', u: 'blend', e: 'erase', i: 'pick', s: 'select' }[k]; if (t) { const was = S.tool, old = last; tap2(t); keyed = t !== was ? { k, was, old, used: false } : null; } if (k === 'f') home(); if (k === '[' || k === ']') { const n = $('size'); n.value = Math.round(+n.value * (k === ']' ? 1.15 : .87) + (k === ']' ? 1 : 0)); n.dispatchEvent(new Event('input')); } }); addEventListener('keyup', e => { if (keyed && keyed.k === e.key.toLowerCase()) { const h = keyed; keyed = null; if (h.move) { if (h.used) moving(false); } else if (h.used) { tool(h.was); last = h.old; } } const i = held.indexOf(e.key.toLowerCase()); if (i >= 0) { held.splice(i, 1); e.preventDefault(); hand(); } }); addEventListener('blur', () => { keyed = null; held.length = 0; hand(); });
 // the three buttons in the corner: put the pen (or finger) on one and drag
-for (const b of $('nav').children) { let l = null; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); b.setPointerCapture(e.pointerId); l = { x: e.clientX, y: e.clientY }; }); b.addEventListener('pointermove', e => { e.stopPropagation(); if (!l) return; steer(b.dataset.n, e.clientX - l.x, e.clientY - l.y, { x: W / 2, y: H / 2 }); l = { x: e.clientX, y: e.clientY }; }); for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => { l = null; }); }
+for (const b of $('nav').children) { let l = null; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); b.setPointerCapture(e.pointerId); l = { x: e.clientX, y: e.clientY }; grab(); l.o = touched && inView(touched) ? onScreen(touched) : { x: W / 2, y: H / 2 }; }); b.addEventListener('pointermove', e => { e.stopPropagation(); if (!l) return; steer(b.dataset.n, e.clientX - l.x, e.clientY - l.y, l.o); l.x = e.clientX; l.y = e.clientY; }); for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => { l = null; }); }
 addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); open(e.dataTransfer.files); });
 addEventListener('beforeunload', e => { if (back.length) e.preventDefault(); });
 
@@ -347,6 +366,6 @@ layers(1024); new ResizeObserver(size).observe(view); size(); showSlots(); showT
 { const g = new T.Group(), m = new T.Mesh(new T.TorusKnotGeometry(.7, .26, 220, 32)); g.add(m); setModel(g, { name: 'Practice shape', kind: 'obj', flipY: true }); say('Open your model: GLB, FBX or OBJ. You can pick its texture and pictures at the same time.', 9000); }
 R.setAnimationLoop(() => {
   flush(); see(); R.setRenderTarget(null); R.setClearColor(0, 0); R.clear(); R.render(scene, cam);
-  const p = cur(); if (p && !K && (S.tool === 'picture' || S.move)) { const a = picAxes(p); if (a.d.dot(axes(C.yaw, C.pit).d) > .995) { ovU.t.value = p.tex; ovU.o.value = S.over; ov.position.set(0, 0, 0).addScaledVector(a.r, p.x).addScaledVector(a.u, p.y); ov.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(a.r, a.u, a.d)).multiply(new T.Quaternion().setFromAxisAngle(new V3(0, 0, 1), p.rot)); ov.scale.set(p.h * p.asp * p.wide, p.h, 1); R.render(ovS, cam); } }
+  const p = cur(); if (p && !K && (S.tool === 'picture' || S.move)) { const o = pose(p), a = o.a; if (a.d.dot(axes(C.yaw, C.pit).d) > .995) { ovU.t.value = p.tex; ovU.o.value = S.over; ov.position.set(0, 0, 0).addScaledVector(a.r, o.x).addScaledVector(a.u, o.y); ov.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(a.r, a.u, a.d)).multiply(new T.Quaternion().setFromAxisAngle(new V3(0, 0, 1), p.rot)); ov.scale.set(o.h * p.asp * p.wide, o.h, 1); R.render(ovS, cam); } }
   const s = $('src'); s.hidden = S.tool !== 'clone' || !source; if (!s.hidden) { const q = onScreen(source); s.style.left = q.x + 'px'; s.style.top = q.y + 'px'; }
 });

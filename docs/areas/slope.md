@@ -14,4 +14,5 @@ Colin's snowboard idea (`docs/MOUNTAIN.md`, picture `images/feedback/push/mounta
 - **The carve (`RIDE.carve`):** the longer an edge is held, the deeper it bites (`R.bite`): the curve tightens, he leans further, the fan grows, the track is a narrow deep cut. Over to the other edge at the right moment = light for a moment and a push, more with each one of the chain. No crash counted, linking turns is a little faster than going straight.
 - `ride.js` knows nothing of the hood or of Santa: something else under his feet (skis) could use it.
 - Ideas for later, not built: skis; a jet board on flat ground with the same feel.
-- Still to come from the same order: free turns in the air, snowballs while riding, stepping off at the end.
+- **In the air (`RIDE.air`, Cyanide's rules from `05z_blades`):** the left thumb held turns him about his own axes (forward / back over, to a side round); one that was already held at take-off does nothing until it moves. A flick of the right thumb throws a whole flip or barrel roll, each further one adds a turn and makes it faster. Near the ground the turn is finished for him; a flick in the last third of a second comes down crooked (wobble), almost upside down he falls. Clean with a turn = speed, streaks, spray.
+- Still to come from the same order: snowballs while riding, stepping off at the end.
