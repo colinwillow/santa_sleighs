@@ -14,7 +14,7 @@
 | vanished | drawn in one direction, gone a little further round |
 | in the air | a kit thing with nothing under it. Things on a wall are listed too |
 
-Read with care: the tool PUTS him at a spot, so a camera fault there needs a second look in the running game. Not covered: clipping of two things, anything that moves, the slope (a page of its own), the second home, and what only a phone does (its own depth precision, heat, memory).
+Read with care: the tool PUTS him at a spot, so a camera fault there needs a second look in the running game. False alarms known so far: `simple shape` inside the garage (it hides walls for the game's own camera only), and `in the air` for things that are switched off at that moment. Not covered: clipping of two things, anything that moves, the slope (a page of its own), the second home, and what only a phone does (its own depth precision, heat, memory).
 
 ## Found and fixed (Dec 26)
 - Walls with black cracks that come and go: `afar.js` kept the old paint place of a corner it had moved, and swapped simple and real shape to and fro in a crowded picture. Both fixed.
