@@ -16,8 +16,8 @@ export const PICS = {
   street: { place: 1, see: [47.4, 3, 73.8, 85] },
   street_plow: { place: 1, see: [47.4, 3, 73.8, 85] },
   garage: { place: 1, see: [29.6, 6, 56, 90] },
-  stop: { stages: 1, snow: 1, see: [36.7, 9, 63, 88], on: [47.28, 38.67, 3.93, 7.89], spark: [48.7, 45.6], tip: [49.0, 58.9], bag: { 2: [35.94, 70.31, 10.4, 16.56], 3: [35.94, 57.89, 25.22, 28.98] } },
-  drag: { place: 1, stages: 1, snow: 1, see: [36.4, 7, 62.8, 88], on: [46.56, 33.91, 4.06, 8.05], spark: [48.0, 41.0], tip: [45.7, 59.6], bag: { 2: [50.0, 69.45, 10.49, 14.61], 3: [37.01, 63.36, 25.76, 22.97] } },
+  stop: { stages: 1, snow: 1, see: [36.7, 9, 63, 88], on: [47.28, 38.67, 3.93, 7.89], spark: [48.7, 45.6], tip: [49.0, 58.9], bag: { 2: [19.78, 70.31, 26.56, 16.56], 3: [19.78, 57.89, 41.38, 28.98] } },
+  drag: { place: 1, stages: 1, snow: 1, see: [36.4, 7, 62.8, 88], on: [46.56, 33.91, 4.06, 8.05], spark: [48.0, 41.0], tip: [45.7, 59.6], bag: { 2: [13.88, 69.45, 46.61, 14.61], 3: [14.02, 63.36, 48.75, 22.97] } },
 };
 const CSS = `.wt{position:absolute;opacity:0;transition:opacity .25s linear}.wt img{position:absolute;display:block}.wt i{position:absolute;display:block}
 @keyframes wt-tube{0%,31%{opacity:0}31.5%,33%{opacity:.9}33.5%,35%{opacity:.1}35.5%,36.5%{opacity:.7}37%,58%{opacity:0}58.5%,60%{opacity:1}60.5%,61.5%{opacity:.3}62%,83%{opacity:1}83.5%,84.5%{opacity:.35}85%,86%{opacity:.9}86.5%,100%{opacity:0}}
