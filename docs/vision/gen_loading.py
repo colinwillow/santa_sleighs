@@ -1,4 +1,6 @@
 """The upright loading screen (Colin, Dec 26). Draws only what is missing. python3 docs/vision/gen_loading.py"""
+# COLIN'S CHOICE (Dec 26): 1 (bus stop) and 4 (dragging the sack) are the two to build first: "easy, normal, good bases, and we could add weird little character to them."
+# 2 (chimney) and 5 (rocket) later: loading pictures may change with the stage of the game, but must not show anything the player hasn't met yet. 3 (roof) is out.
 import os,json,subprocess,base64,time,concurrent.futures as cf
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),"../../");OUT=R+"images/feedback/push/loading/"
 from PIL import Image
