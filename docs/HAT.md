@@ -1,0 +1,27 @@
+# THE HAT HAS A LIFE OF ITS OWN (Colin, Dec 26)
+His words: "I think we should spend a ton of time making the hat a life of its own, where it's almost a character. If you run too fast or you punch, it'll fly off or flap in the air, and it's always trying to get back to his head, but it's done really gracefully, like a seeking behavior. We spend a bunch of time adding a bunch of different behaviors, it acts different in a bunch of situations." And: "The hat should come off more often. He looks great without the hat because he doesn't look so Santa."
+
+**Who it is.** A loyal, slightly offended little animal that happens to be a hat. It never gives up on him and never quite forgives him. No face, no eyes, no voice: all of it told by the bobble (its head), the brim (its skirt) and how it flies. It is never lost, never picked up by a button, never a job for the player.
+
+**How it moves.** Seeking, not sliding along a drawn path: speed of its own, top speed, limited force; arrives softly, overshoots, turns round, comes from behind and above. Tail and bobble trail. The last half metre is the joke: it lines up, drops, sits crooked, he or it straightens it. It avoids walls and people, never flies between the lens and his face, never through anything. It must stay readable at arm's length on a phone.
+
+**When it comes off** (each with its own way of leaving and coming back; often, not always; not twice within a few seconds)
+| what happens | the hat |
+|---|---|
+| sprinting for a while | flaps, lifts at the front, holds on by the back, is gone; flies after him like a kite, catches up when he slows down |
+| snowball barrage | rises off his head with the speed of the throws, hangs over him, can be outrun, settles when he stops |
+| a big punch, last of a string | stays where his head was, looks about, hurries after |
+| jump, double jump, flip | lags above him, he lands under it, it lands on him; in a flip he turns under it |
+| belly bump, slam, butt slam | pops straight up, turns once, comes down late |
+| parachute under the sack | hangs beside him like a second little parachute |
+| he is hit | knocked off, lies in the snow for a moment, shakes itself, comes hopping |
+| explosion near him | blown away tumbling, comes back sooty |
+| standing about | slides over his eyes, he pushes it up; asleep: rises and falls with his snoring |
+| door, car, chimney too low | brushed off outside, squeezes in after him |
+| near a fire, a dog, a child, Gloria | small acts of its own, later |
+
+**In a fight.** Sometimes, as the third or fourth blow of a bare-handed string, he grabs the hat (off his head, or out of the air when it is just coming by) and slaps it off somebody's face, short and close, and it comes straight back into his hand or onto his head. Only when it is within reach: too far away = the usual blow, no waiting, no other timing. Not a shot across the map. The long throw stays for the time being, but nothing new is built on it (Colin: "I almost feel like I don't know about that anymore... don't take it out").
+
+**Without the hat** he is a bald man with a white crown of hair and goggles. That is worth seeing: off for three to eight seconds at a time, in a fight perhaps a third of the time.
+
+**Rules.** It never changes what a button does. It costs nothing the player notices: one body, one line hull, no more than now. No sound but cloth, a small flap, a soft landing (recorded). Cutscenes, shop, garage: it sits where the scene needs it.
