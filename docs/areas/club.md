@@ -33,4 +33,4 @@ Places for Roger (`docs/ELF.md`), at the dark right end of the bar, nobody there
 `pieces/town/z_club.js`, not joined. It says at the top what has to be added where. Tried on free ground behind the street: asleep, dozing, awake and back, eight times, nothing grows.
 
 ## Numbers (a computer without a graphics card, no phone)
-84 views upright and 84 sideways, inside, outside, door open: at most 147,000 triangles and 57 draws. Ways: 2.2 m between the stools and the side walls (1.5 m at the mop), 2.5 m and more elsewhere.
+84 views upright and 84 sideways, inside, outside, door open: at most 161,000 triangles and 57 draws. Ways: 2.2 m between the stools and the side walls (1.5 m at the mop), 2.5 m and more elsewhere.
