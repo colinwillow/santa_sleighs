@@ -42,5 +42,11 @@ Proposals by the producer, open to Colin:
 ## What exists
 pieces/corner/people/helper.js: an elf who trots behind Santa on the delivery round (?deliver=1&elf=1), carries a present, hides from monsters. The elf as the playable figure: ?santa=elf.
 
+STEP 1 stands (Dec 26, shipped unverified): pieces/corner/people/roger.js. He trots along in the opening walk (from the end of the first fight until Santa climbs into the sleigh), the plain street, the parking lot and town=2. The switch: `ROGER.on`; `?roger=0` for one visit without him.
+- What toys leave behind: chips (assets/monsters/debris.js, they now lie 40 s) and cogs, wheels, springs, doll hands and heads (toyparts.js). He fetches the nearest, wheels and heads get stuck in the nozzle and are kicked through. Full: he floats, Santa pulls him down by the boot, he empties it into the sack.
+- What lies within 2.5 m of Santa flies into the sack by itself. The only count: `S.parts.n`. What parts are for is open.
+- The vacuum is its own thing (vac.js): `ROGER.vac.drop()` (window.ROGER) lets it fall, he picks it up again. Poses: vac.py writes elf_vac.json. Footwork shared with the delivery elf: feet.js.
+- Idle: vacuums the snow and freezes, gets stuck on Santa's trouser leg, sneezes dust. Walter's garden figure is not built.
+
 ## Order, each its own small step, only on Colin's word
 1. He follows everywhere and vacuums. 2. Grab and throw. 3. Being him, with one small place made for it: Walter's attic. 4. The snow gun.

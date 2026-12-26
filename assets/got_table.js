@@ -4,6 +4,8 @@ export const sounds = { one: { go_up: n('go_up', 2), go_cookie: n('go_cookie', 3
 // [sound, volume, 1 = it counts in the row and climbs]
 export const KINDS = {
   up: ['go_up', .34], cookie: ['go_cookie', .63, 1], milk: ['go_milk', .56, 1], gold: ['go_gold', .5, 1], gun: ['go_gun', .55, 1], rare: ['go_rare', .64], ammo: ['go_ammo', .36], gift: ['go_gift', .6, 1], sack: ['go_sack', .65, 1],
+  // a piece of a broken toy that flies into his sack
+  part: ['go_ammo', .26, 1],
   // full again, nothing in it, a bottle that hops and lands, one of them comes out of the snow
   full: ['go_in', .35], dry: ['go_dry', .6], glass: ['go_glass', .5], snow: ['go_snow', .9],
   // buttons: pressed, the next one in a row, open / taken out, shut / put away
