@@ -38,4 +38,8 @@ export const KEEP = { one: [.15, -.03, .55], both: [0, -.10, .60] };
 // ---- things that stay where they are and move in his hand: grips in the moving part's own axes. swing: which way and how far it turns, weight: seconds it takes to come, stick: seconds it does not come at all
 export const HANDLES = {
   lever: { weight: .26, size: [.05, .30, .05], grips: [{ kind: 'knob', at: [0, .27, 0], n: [0, -1, 0], r: .050 }], swing: { axis: 'x', to: 1.0 }, stick: .30, lean: .20, home: .46 },
+  // a refrigerator's door: a bow one can put a fist round. h = how high the refrigerator is
+  fridge: h => ({ weight: .50, size: [.04, .02, .04], grips: [{ kind: 'bar', at: [.695, h * .64, .135], axis: [0, 1, 0], r: .020 }], swing: { axis: 'y', to: 1.52 }, stick: .30, lean: .26, home: .40 }),
 };
+// a bottle out of the refrigerator (garage/fit.js, flask 1.25 as large)
+THINGS.milk = { weight: .12, size: [.0625, .31, .0625], grips: [{ kind: 'bottle', at: [0, .115, 0], axis: [0, 1, 0], r: .0625 }] };
