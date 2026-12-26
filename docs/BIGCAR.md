@@ -27,7 +27,7 @@ Shut: rust, mustard, dirt, as now. What comes OUT is rich and saturated and glow
 - Sheet: `images/feedback/push/big/car_1.jpg`.
 
 ## TWO STEPS: FIRST IT IS STILL A CAR (Colin, Dec 26)
-**Colin**, with a picture of a red sports car full of home-made gear: "this car could look like a completely normal car and then when you get into it like the back thing kind of opened up, the rockets kind of stick out, front hood transforms a little bit." "Let's see where it goes", "I don't know if this is the best reference." The picture is someone else's and shows a real make of car: it stays out of the repo, and neither that car nor its badge is rebuilt. Ours stays the rusty mustard station wagon.
+**Colin**, with a picture of a red sports car full of home-made gear: "this car could look like a completely normal car and then when you get into it like the back thing kind of opened up, the rockets kind of stick out, front hood transforms a little bit." "Let's see where it goes", "I don't know if this is the best reference." (Correction: he made the picture himself in Midjourney; it is now in the repo as colin_1.) It shows a real make of car: neither that car nor its badge is rebuilt. Ours stays the rusty mustard station wagon.
 What the picture does well, in words:
 - **The car's own shape stays.** One still sees roof, doors, windows, hood. The machine grows OUT of the body along its real seams: hatch, hood, rear fenders. Nothing is simply put on top.
 - **Two fat round engines at the rear corners**, half fender, half jet: same paint as the body, pale worn metal ring, dark fan inside.
@@ -59,3 +59,12 @@ Try it: `street.html?drive=tinker&big=1`. The plain wagon and its paint are unch
 - **The moment:** when it gets really bad, he goes home, stands before it, pulls the cover off. No music, no line. Then step 1, then the rest.
 - **Afterwards** he parks it and puts the cover back on. Every scratch is still there next morning, he polishes it.
 - The steps and boost above hold for this body. Our own design, no real make. Which body: Colin picks (images/feedback/push/big/13_three). Pictures 9 to 11 show the steps on the wagon. "Producer" lines wait for his word.
+
+## THE LOOK: CALM, BOXY, RED (Colin, Dec 26, evening. THIS WINS over everything above about looks)
+**Colin** on our pictures 9 to 14: "I kinda like my reference images a little better, yours get fucking insane ... the years of the cars when they were kind of boxy, an old Chevy, old Ford, the DeLorean, kind of an older muscle car, see Santa rocking those ... the color scheme, I probably shouldn't have told you to go wild with the colors ... those colors are just getting out there. The arms are getting crazy. It just looks ridiculous."
+- **Targets now:** his own two pictures, images/feedback/push/big/colin_1 and colin_2 (made by him in Midjourney; correction: they are NOT somebody else's), and 15_boxy_closed, 16_boxy_open, 17_boxy_boost, drawn after them. 6_car_unfolds, 9 to 14 and plates_big are OUT as targets for looks.
+- **Body:** our own boxy two-door muscle coupe, late 1970s: straight edges, long flat hood, square headlights, steel wheels, faded red, one grey primer fender. The shape in his pictures is a real make: take the taste, not the car, no badge.
+- **Colours:** worn red, off-white, dark grey metal, a little teal. No purple, no pink, no gold, no brass, no glow out of every seam. Fire: white and pale orange, thin teal edge. Smoke: plain grey-beige.
+- **Machinery sits tight on the body.** No scissor arms, no household junk on the roof, no horn, no ironing boards, no bathtub. Big plain surfaces first, detail in few places.
+- **Boost:** four to six round boosters fold out of the trunk and sit close together, about as wide as the car (colin_2 middle, 17).
+- **Still true:** the old classic under the cover, the wagon as everyday car, closed = completely normal, opens when he gets in, the giant rocket only if Colin asks for it again.
