@@ -2,7 +2,7 @@
 import { INK } from '../../pieces/corner/build.js';
 import { C, HP, TAU, metal, wood, paint, clothy, cyl, lathe, ball, torus, rod, sheet, curve } from './hands/lib.js';
 import { HX, HZ, G1, HORSE, WINDOWS } from './plan.js';
-import { ramp, RAMP } from './tower.js';
+import { ramp, RAMP, turning } from './tower.js';
 const RED = 0xa3402f, CREAM = 0xcfc09a, TEAL = 0x4d6f66, OCHRE = 0xb98f2e, HOLE = 0x14191a;
 // ---- toys as big as he is in his dreams: about three quarters of a metre, standing on y = 0, looking along +z. Few faces: they are seen from ten metres away
 const TOYS = {
@@ -71,7 +71,7 @@ export function hanging(p, L, b, t) {
   const c = b * .30; for (let i = 0; i < L.M; i++) { const g = p[L.hooks[i]], [x, z, w] = on(c + i * ALL / L.M); g.position.x = x; g.position.z = z; g.rotation.y = w; g.rotation.x = .035 * Math.sin(b * Math.PI + i); g.rotation.z = .05 * Math.sin(b * Math.PI * .5 + i * 1.7); }
   p.drumwheel.rotation.z = -c * .5; p.turnL.rotation.y = p.turnR.rotation.y = -c / TURN;
   const f = b - Math.floor(b), e = f < .42 ? (f / .42) ** 2 * (3 - 2 * f / .42) : 1, s = (Math.floor(b) + e) * .42 / RAMP; for (let i = 0; i < L.K; i++) { const u = ((i + .5) / L.K + s) % 1, g = p[L.toys[i]], [x, y, z, w] = ramp(u), hop = f < .42 ? Math.sin(f / .42 * Math.PI) : 0; g.position.set(x, y + .05 * hop, z); g.rotation.y = w; g.rotation.z = .07 * hop * (i % 2 ? 1 : -1); g.scale.setScalar(u > .012 && u < .988 ? 1 : .001); }
-  const g = Math.floor(b) + e; p.gear1.rotation.z = -g * TAU / 30; p.gear2.rotation.z = g * TAU / 30 * .86 / .52; p.gear3.rotation.z = g * TAU / 36;
+  const g = Math.floor(b) + e; turning(p, g, g * .42);
   L.some.forEach(([n, w, a, r], i) => { const T1 = 13 + i * 5.3, u = ((t + i * 6.1) % T1) / 3.6, c = -r - .36 + u * (2 * r + .72), lo = Math.max(-r, c - .36), hi = Math.min(r, c + .36), g = p[n], on = u < 1 && hi > lo; g.scale.set(on ? (hi - lo) / .72 : .001, on ? 1 + .02 * Math.sin(t * 9) : .001, 1); const m = (lo + hi) / 2; if (w === 'n') g.position.x = a + m; else g.position.z = a + (w === 'w' ? -m : m); });
   p.load.rotation.y = .16 * Math.sin(t * .21) - .12; p.load.rotation.z = .018 * Math.sin(t * .9); p.jaw.rotation.y = .5 * Math.sin(t * .17); p.jaw.rotation.x = .02 * Math.sin(t * 1.1); L.lamps.forEach((n, i) => { p[n].rotation.x = .012 * Math.sin(t * .8 + i * 2); });
 }

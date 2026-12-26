@@ -3,6 +3,7 @@
 // The house is there from the start; its rooms are made in small slices while he plays, until then the door stays shut. Outside only what door and window show is drawn.
 // Over the sill nothing moves him or the camera: the street stays until the camera has come through the wall as well, then street and house go and the rooms come, in one frame.
 // Down the chimney: the hand button on the roof beside it (or jump right into it). Up again: the hand button at the fire. The front door too.
+import { blend, ready as dots } from '../fade.js';
 import { EAR, heard } from '../sound.js';
 import { strips } from './strips.js';
 import * as T from 'three';
@@ -73,7 +74,7 @@ export async function inside(S, r, cam, H, q) {
   const holds = A => { e2.copy(cam.position).applyMatrix4(inv).sub(O); const { x, y, z } = e2, a = A === live ? 0 : RISE; return y > a && y < a + (A === live && x < 2.56 ? ROOM.h - .1 : 2.45) && (A === live ? x > ROOM.x0 && z < 2.4 && (x < 2.56 ? z > ROOM.z0 : x < 5.42 && z > -1.5) : x > BED[0] - 1.72 && x < BED[0] + 1.85 && Math.abs(z - BED[1]) < 1.9); };
   function peek(on) { for (const n in live.kids) if (!n.includes('.')) live.kids[n].root.visible = !on || PEEK.has(n); for (const n in live.parts) if (/^kitchen/.test(n)) live.parts[n].visible = !on && n !== 'kitchen_stub'; live.parts.wall_front.visible = live.parts.door.visible = live.parts.door_view.visible = !on; for (const n of KITCHEN) if (on) live.kids[n].root.visible = false; if (live.kids.small) live.kids.small.root.visible = live.kids.offer.root.visible = false; D.hide(); }
   const enter = () => { if (state === 'in') return; state = 'in'; since = 0; keep = S.solids.slice(); S.solids.length = 0; S.solids.push(...solid); CAM.dist = 1.9; };
-  const draw = on => { if (shown === on) return; shown = on; if (on) { trim(false); gone = S.scene.children.filter(o => !mine.has(o)); S.scene.remove(...gone); keep.p = U.uP.value.map(v => v.clone()); keep.c = U.uC.value.map(v => v.clone()); keep.sh = U.uSh.value; for (const v of U.uP.value) v.set(-99, 0, 0, 1); U.uSh.value = lit.depthTexture; r.setClearColor(dark, 1); sock.root.visible = false; peek(false); lampsOf(live); }
+  const draw = on => { if (shown === on) return; shown = on; /* no cut at the door: assets/fade.js */ blend(S.scene); if (on) { trim(false); gone = S.scene.children.filter(o => !mine.has(o)); S.scene.remove(...gone); keep.p = U.uP.value.map(v => v.clone()); keep.c = U.uC.value.map(v => v.clone()); keep.sh = U.uSh.value; for (const v of U.uP.value) v.set(-99, 0, 0, 1); U.uSh.value = lit.depthTexture; r.setClearColor(dark, 1); sock.root.visible = false; peek(false); lampsOf(live); }
     else { lampsOf(null); S.scene.add(...gone); gone = []; U.uP.value.forEach((v, i) => v.copy(keep.p[i])); U.uC.value.forEach((v, i) => v.copy(keep.c[i])); U.uSh.value = keep.sh; r.setClearColor(clearC, 1); rooms.forEach(whole); peek(true); } };
   const leave = () => { if (state === 'out') return; state = 'out'; S.solids.length = 0; S.solids.push(...keep); draw(false); CAM.low = null; CAM.dist = DIST; CAM.look = LOOK; };
   const l = V(), e2 = V(), slip = V(); let away = 0, cut = false, wz = 0, out = false;
@@ -141,7 +142,7 @@ export async function inside(S, r, cam, H, q) {
         near(dt); } } }
     if (shown) { l.copy(P.pos).applyMatrix4(inv); const want = l.x > O.x + STAIR[0] + 2.7 ? bed : l.x > O.x + STAIR[0] ? hall : live; if (want !== now && !(want === hall && now === bed && l.x > O.x + STAIR[0] + 2.4)) lampsOf(want); }
     if (D) { if (!shown || play) D.stop(); D.step(dt, shown && !play); TREE?.roll(dt); EAR.at ||= cam.position; if (state === 'in') D.hums(); if (TREE && shown && !play && !treed && D.HA.part === 'set') { fresh = -1; TREE.start(); begin(under); } }
-    show(); if (ready) swingDoor(dt); if (shown) { home.updateMatrixWorld(true); for (const A of rooms) { if (A === hall && now === bed) whole(hall); else if (A !== hall && holds(A)) whole(A); else A.see(cam.position, P.pos); const s = A.root.children.find(o => o.name === 'shell'); if (s) s.visible = false; } } };
+    show(); if (ready && !shown && Math.hypot(l.x - sill[0], l.z - sill[2]) < 14) dots(S.scene); if (ready) swingDoor(dt); if (shown) { home.updateMatrixWorld(true); for (const A of rooms) { if (A === hall && now === bed) whole(hall); else if (A !== hall && holds(A)) whole(A); else A.see(cam.position, P.pos); const s = A.root.children.find(o => o.name === 'shell'); if (s) s.visible = false; } } };
   if (EMPTY) { P.pos.set(-2.2, 0, AT.z + .6); P.y = P.pos.y = S.ground(P.pos.x, P.pos.z); P.yaw = -Math.PI / 2; C.face(Math.PI / 2); C.snap(P); }
   return window.IN = { heard, EAR, get state() { return state; }, get shown() { return shown; }, get ready() { return ready; }, get play() { return play?.name; }, get room() { return now?.item.id; }, get rooms() { return rooms; }, get do() { return D; }, house, home, O, top, sill, size: { HIP, HEAD, TALL, WIDE, FIT }, local: () => P.pos.clone().applyMatrix4(inv).toArray().map(v => +v.toFixed(2)), go: (x, y, z, f = 0) => { pos(x, y, z); P.vel.set(0, 0, 0); P.yaw = AT.yaw + f; C.face(AT.yaw + f - Math.PI); C.snap(P); } };
 }

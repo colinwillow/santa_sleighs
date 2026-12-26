@@ -88,3 +88,10 @@ Left: living room -13,-17 and -13,-17.5 looking 4.71 (no room behind him, the le
 For whoever takes pictures with a tool: `clear.js` does nothing for a copy of the camera and nothing for a picture into a buffer. `tools/seen.mjs` shows the way round.
 - **A low ceiling** (`CAM.low`, world height, null = none; set by `assets/home/inside.js` in the child's room): the lens never goes above it, eased at the door. Above it the picture began at its underside and was black there. `clear.js` leaves a ceiling at that height whole.
 - **`box.corner`** (toy shop, `assets/houses/repairs.js`): the corners of the picture count for the ceiling too, not only its middle, for a room one sees at a slant. A strip of roof and sky was in the picture there. A tiny corner can still show at one spot.
+
+## The door is no cut (Dec 26, `assets/fade.js`)
+- Colin: "at one point the outside of the door frame is visible and then the next frame it's invisible ... a jolt transition". Walls, ceilings and the street were switched in one frame. Now they run over in our dots in `FADE.time` = .35 s, both ways; lamps, sky light and air over the same time, the lens with the camera's own glide. Turned round halfway: it runs back from where it is.
+- `see.js` calls `blend()` before it changes anything, so every room that uses it has it; Santa's house (`assets/home/inside.js`) and the rooms with a stage of their own (`assets/houses/swap.js`) call it themselves. The garage is an open hall and is not touched.
+- Nobody's `visible` is changed for longer than one picture. Parts of a packed asset go one by one (`pack.js`, `bones5`).
+- `userData.late = 1` on a part: it comes when the others have gone, so that two worlds are not paid at once. Use it for what nobody misses for a third of a second.
+- Put more than 2 m away in one step (a scene, a start): no blend.
