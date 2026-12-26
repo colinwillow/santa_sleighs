@@ -1201,3 +1201,6 @@ yv_light_2.jxa -18.3 -3.7 0 42 0.27
 yv_light_3.jxa -16.8 -3.2 0 36 0.31
 
 </details>
+
+## Roger's voice (Dec 26, `pieces/corner/people/voices.js`)
+ro_up (picked up, lifted), ro_hang (hangs there, every 4 to 9 s, not while Santa speaks), ro_swing (hit with, whirled), ro_throw (any throw, cut off by the landing), ro_land, ro_hit (Santa hits him), ro_grumble (goes back to his vacuum). How many takes of each: table RO there; a missing file is silent. `voices(root, name, table)` is open to other small people.
