@@ -59,11 +59,15 @@ What the picture does well, in words:
 
 ## The coupe (Dec 26): it drives
 `street.html?drive=coupe` (car: `assets/cars/coupe.js`, also `assets.html#cars/coupe`; driving: `assets/cars/drive/couperun.js`; getting in and sitting: `coupe` in `cabs.js`; speed and size: `CARS.coupe` in `index.js`). Sheets: `images/feedback/push/big/coupe_0.jpg` (first shape), `coupe_1.jpg` (street), `coupe_2.jpg` (Santa sits, higher, smoke, light).
-- He shuts the door, it opens by itself in 1.5 s, he may drive at once. He gets out: it shuts and is an old car.
+- He shuts the door, it opens by itself in 2.0 s, he may drive at once. He gets out: engines and shutters go in first (1.0 s), then he opens the door; it is an old car.
 - Round rocket button HELD (keys Q, Shift): the four boosters come out in 0.9 s, then it shoves (`PUSH`: 7.2 to 16.9 m/s), sits down on its back wheels; let go = folded in. It also goes without the left thumb.
-- `pose(t, b)`: t = open, b = boost (engines in, tail slides under the car, lamps lift, four boosters out).
+- **Where every part comes from (coupe_4; `pose`, `hang` in `coupe.js`): nothing grows, fades or goes through sheet metal.** Acts: `open`, `jets`, `boost`, `hover`.
+  - `jets` (1.45 s): in each rear wing, behind the wheel, a roller shutter of six laths winds itself up (`PORT`, `LATHS`); behind it a dark bay with two rails; the engine lies in it pushed together to a third (three sleeves, `CUT`, `STOW`), rides out on its arm, comes up, draws out to its length and locks.
+  - `open` (2.0 s): bonnet, boot flaps, a floor with presents and milk comes up out of the boot; clamps, then pipes out of their slots, the clamps snap; the rail over the roof comes out from under its edge.
+  - `boost` (.9 s): the tail comes down like a tailgate, a rack with four round holders rolls up under the floor with the presents, four boosters push out one after the other (two sleeves each). The boot stays open now; on the road the round engines go back in once the boosters burn.
+  - `hover` (.55 s): the engines turn down on their arms, the wheels lie flat (`fold`).
 - Fire: four painted flames on the car (`heart`), smoke = the cigar's balls, grey-beige.
-- The car itself: 19,600 triangles.
+- The car itself: 22,100 triangles. In the town with the hover at most about 111,000 for the whole picture, upright.
 - **Santa in it (coupe_2):** leans back, left elbow on the door, milk in that hand, right hand on the wheel, now and then a swig. Numbers: `coupe` in `cabs.js` (`LOW`, `aft`, `back`, `chin`), `HOLD` and `ELBOW` in `couperun.js`. His hips' own axes: z is up, y is back.
 - The car stands .12 m higher on the snow (`lift` in `CARS.coupe`); fire light and headlights on the snow: `LIGHT` in `drive/coupefire.js`; smoke: `SMOKE` in `couperun.js`.
 - **It hovers** (`drive/coupefly.js`, table `HOVER`). The rocket button (or Q): **a tap** = the round engines swing down, the wheels fold flat, it rises .76 m, floats, dips and sways; the next tap = down onto its wheels (something under it: it knocks and stays up). **Held** = boost, on wheels and hovering: the round engines flare within .15 s and push, the four boosters light when they are out; on the road the round ones then go in. The left thumb drives as on the road; the right one up = climb (7.6 m at most), down = sink, sideways = camera. It lifts itself over what lies under it. The leave button: it lands first. It climbs over cars, fences and low roofs; the sky is the sleigh's.
@@ -85,3 +89,4 @@ What the picture does well, in words:
 **It hovers:** "why does it have jets if it can't boost or fly ... basically you'd have a button that would go up into hover state and then you could go up in the air a little bit. Then you might say, why would you ever have a sleigh? I don't know, we'll figure it out." So: tap = hover, hold = boost, up to about 25 feet. Producer's proposal for the difference: the car is for the streets and low roofs, the sleigh for the sky, the chimneys and the big load.
 **Later, not now:** swipe up on the right stick = jet push; shooting out of the window with right stick up (both as in Cyanide).
 **Done (build with drive_fix.jpg):** camera, steering, no blows at the wheel, hat (all cars; `docs/areas/camera.md`). Sheet `images/feedback/push/big/drive_fix.jpg`.
+**Done:** hover, boost at once, detail pass on the unfolding. Sheet `coupe_4.jpg`.
