@@ -5,4 +5,6 @@ A small texture painting tool: `/paint/`. Open a GLB, FBX or OBJ, load the front
 - `glb.js`: saves a GLB by exchanging only the picture inside the file. FBX and OBJ go through `lib/GLTFExporter.js`.
 - `lib/`: three.js r180 add-ons (MIT, `../vendor/three-LICENSE`), import paths shortened. Files never leave the device.
 
-Selection: the Select tool (A) marks polygons with a brush, Alt or "Take away" removes them. With "Only paint selection" every brush, "Project it all" included, stays inside; nothing selected = no limit. Meshes are opened out into single polygons for this in memory only (`polygons()`), the saved file keeps its own mesh.
+Selection: the Select tool (S) marks polygons with a brush, Ctrl/Command or "Take away" removes them. With "Only paint selection" every brush, "Project it all" included, stays inside; nothing selected = no limit. Meshes are opened out into single polygons for this in memory only (`polygons()`), the saved file keeps its own mesh.
+
+Keys: a tool key again = back to the tool before (`tap2`, `toolBack`); held while working = back on letting go; Pick returns after one click. M is kept free for a painted mask.
