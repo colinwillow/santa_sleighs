@@ -1,0 +1,24 @@
+// What the things in his corner share: shapes that home/lib.js has not got, a small clock for things that happen in order, and the moment Santa is there.
+import * as T from 'three';
+import { K, cyl, lathe, ball, torus, rod, soft, patch, sheet, pic, disc, cookie, milk } from '../../home/lib.js';
+import { rnd, INK } from '../../../pieces/corner/build.js';
+import { toucher } from '../../touch/reach.js';
+export { T, K, INK, rnd, cyl, lathe, ball, torus, rod, soft, patch, sheet, pic, disc, cookie, milk };
+export const HP = Math.PI / 2, TAU = Math.PI * 2, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), UP = V(0, 1, 0), ONE = V(1, 1, 1);
+export const c01 = x => Math.max(0, Math.min(1, x)), sm = (x, a = 0, b = 1) => { x = c01((x - a) / (b - a)); return x * x * (3 - 2 * x); }, damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), wob = (t, at, f, d) => t < at ? 0 : Math.exp(-(t - at) * d) * Math.sin((t - at) * f);
+export const C = { BRASS: 0xb98d3c, BRASSD: 0x7f5f27, COPPER: 0xa8633a, COPPERD: 0x74412a, STEEL: 0x9aa197, STEELD: 0x5f665d, IRON: 0x3b3f38, WOOD: 0x7a5534, WOODD: 0x54391f, WOODL: 0x98704a, TEAL: 0x4d6f66, TEALD: 0x35504a, RED: 0xa8382c, REDD: 0x74291f, CREAM: 0xd9cba0, PAPER: 0xd8caa0, MUST: 0xc4932f, BRICK: 0x96503b, RUST: 0x8a5a38, DARK: 0x1d2019, MILK: 0xf2ecd6, GLASS: 0xa9cbbb, LEATHER: 0x7d4e2c };
+export const metal = (c, o) => ({ c, t: 'metal', ...o }), wood = (c = C.WOOD, o) => ({ c, t: 'wood', ink: .010, ...o }), paint = (c, o) => ({ c, t: 'paint', ink: .010, ...o }), clothy = (c, o) => ({ c, t: 'cloth', ...o });
+// a hose with its own thickness at every point: pts [[x, y, z, r], ...], flat = how much thinner it is across `to`
+export function hose(B, pts, o = {}) { const seg = o.seg || 8, P = pts.map(p => V(p[0], p[1], p[2])), n = P.length, pos = [], I = [], u = V(), w = V(), d = V(), f = o.flat || 1; if (o.to) u.set(...o.to); for (let i = 0; i < n; i++) { d.copy(P[Math.min(n - 1, i + 1)]).sub(P[Math.max(0, i - 1)]).normalize(); if (!i && !o.to) u.crossVectors(d, Math.abs(d.y) > .9 ? V(1, 0, 0) : UP).normalize(); u.addScaledVector(d, -u.dot(d)).normalize(); w.crossVectors(d, u); for (let k = 0; k < seg; k++) { const a = k / seg * TAU, c = Math.cos(a) * pts[i][3] * f, s = Math.sin(a) * pts[i][3]; pos.push(P[i].x + u.x * c + w.x * s, P[i].y + u.y * c + w.y * s, P[i].z + u.z * c + w.z * s); } }
+  for (let i = 0; i < n - 1; i++) for (let k = 0; k < seg; k++) { const a = i * seg + k, b = i * seg + (k + 1) % seg; I.push(a, b, a + seg, b, b + seg, a + seg); } if (!o.open) for (const [i, s] of [[0, 1], [n - 1, 0]]) { const m = pos.length / 3; pos.push(P[i].x, P[i].y, P[i].z); for (let k = 0; k < seg; k++) { const a = i * seg + k, b = i * seg + (k + 1) % seg; s ? I.push(m, b, a) : I.push(m, a, b); } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); g.setIndex(I); g.computeVertexNormals(); return B.add(g, { hull: 1, ink: 0, ...o }); }
+// a round line through points, n pieces between two of them
+export const curve = (pts, n = 24) => new T.CatmullRomCurve3(pts.map(p => V(...p)), false, 'centripetal').getPoints(n).map(p => [p.x, p.y, p.z]);
+export const bolt = (B, x, y, z, r = .012, c = C.STEELD) => cyl(B, x, y, z, r, .008, { ...metal(c), rx: HP, seg: 6, ink: .003, hull: 0 });
+// f(E) once Santa is there. E = { H, P, TH, A, S, w(x, y, z) = a place of the thing in the world, d(x, y, z) = a direction of it, say, hum, him() = where he stands in the thing's own axes }
+export function meet(A, f) { const wait = setInterval(async () => { const H = globalThis.window?.CORNER?.H; if (!H || !A.root.parent) return; clearInterval(wait); A.root.updateWorldMatrix(true, true); for (const m of A.pack?.meshes || []) m.frustumCulled = false; const TH = await toucher(H), inv = new T.Matrix4(), E = { H, P: H.P, TH, A, S: window.CORNER.S, w: (x, y, z, o = V()) => o.set(x, y, z).applyMatrix4(A.root.matrixWorld), d: (x, y, z, o = V()) => o.set(x, y, z).transformDirection(A.root.matrixWorld), say: (...a) => A.say(...a), hum: (...a) => A.hum(...a), him: (o = V()) => o.copy(H.P.pos).applyMatrix4(inv.copy(A.root.matrixWorld).invert()), free: () => !TH.busy && !TH.has };
+  // where his lips are (his jaw if he has one, garage/mouth.js), and a grunt
+  E.mouth = (o = V()) => { if (H.M.D?.jaw?.lips) return H.M.D.jaw.lips(o); const h = H.B.bones.mixamorig_Head; h.updateWorldMatrix(true, false); return o.set(0, -.075, .175).applyMatrix4(h.matrixWorld); }; E.grunt = (v = .5) => A.say(Math.random() < .5 ? 'wh_grunt' : 'wh_grunt2', v, .9);
+  A.E = E; f(E); }, 100); }
+// puts a part where a world matrix says
+const inv = new T.Matrix4(), m = new T.Matrix4(); export const put = (g, x) => { g.parent.updateWorldMatrix(true, false); inv.copy(g.parent.matrixWorld).invert(); m.multiplyMatrices(inv, x).decompose(g.position, g.quaternion, g.scale); g.updateMatrixWorld(true); };
