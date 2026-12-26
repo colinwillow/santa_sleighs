@@ -13,7 +13,7 @@ export const STAIRS = [[0, 6.0, 0, 1, 2.2, 0, 2.42, 3.2], [3.0, 12.15, 1, 0, 1.4
 export const BRIDGE = { x: -.2, w: 1.2, z0: -11.6, z1: -4.0, y: 8.6 };
 export const BAY = { x: 8.1, z: -1.4, r: 3.1, gate: [-4.6, 1.8], h: 4.0 };
 // the hand things (hands/): [x, z, turned]; the corner is a wall of its own, 10.4 m of it
-export const CORNER = [-HX, 0, Math.PI / 2], HANDS = { crane: [-7.6, -9.25, 0], post: [6.6, -HZ + .56, 0], keys: [HX - 1.08, 8.3, -Math.PI / 2], drawers: [-HX + .56, 8.7, Math.PI / 2] };
+export const CORNER = [-HX, 0, Math.PI / 2], HANDS = { crane: [-7.6, -9.25, 0], post: [6.6, -HZ + .56, 0], keys: [HX - 1.08, 8.3, -Math.PI / 2], drawers: [-HX + .56, 8.7, Math.PI / 2], machine: [TOWER.x, TOWER.z, 0] };
 // openings high in the brick with fire behind them (furnaces of the old works, nobody has seen who feeds them): wall (w, e, n), place along it, foot, width, height, does somebody walk past
 export const WINDOWS = [['w', -8.2, 5.5, 1.5, 3.1, 0], ['w', 2.6, 5.5, 1.5, 3.1, 1], ['e', -8.2, 5.5, 1.5, 3.1, 1], ['e', 8.2, 5.5, 1.5, 3.1, 0], ['n', -3.4, 5.4, 1.3, 2.4, 0], ['n', 8.6, 5.4, 1.3, 2.4, 1]];
 // THE FLOOR: rails from the car's plate to the lift's side, a drain across the hall, cable trunks from the machine to whatever it feeds, and the horse nobody finished
@@ -26,6 +26,8 @@ export const AMB = [.085, .135, .14], LIGHTS = [
   [[-11.6, 1.9, 2.9], 3.5, [3.1, 1.8, .70]], [[-11.7, .6, -.3], 2.1, [2.6, 1.0, .28]], [[-10.4, 2.4, 1.6], 3.6, [1.5, .90, .38]],
   // the lift, the levers, the drawers, the crane, the letters, the car's place, the horse
   [[-1.7, 4.4, 9.4], 2.0, [1.7, 1.15, .55]], [[1.7, 4.4, 9.4], 2.0, [1.7, 1.15, .55]], [[10.7, 2.7, 8.3], 2.9, [3.6, 2.35, 1.05]], [[-11.1, 2.6, 8.7], 2.6, [3.1, 2.0, .88]], [[-7.4, 3.1, -9.2], 3.4, [2.7, 2.65, 1.85]], [[6.6, 2.5, -11.2], 2.8, [3.5, 2.3, 1.05]], [[8.4, 3.0, -1.4], 3.2, [2.1, 1.75, 1.05]], [[-6.8, 2.9, 6.4], 2.6, [1.1, 1.3, 1.15]],
+  // THE MACHINE: a row of lamps over its bow
+  [[-6.3, 3.0, -3.0], 2.8, [2.5, 1.9, 1.0]], [[-5.0, 3.1, 1.4], 2.8, [2.3, 1.75, .95]], [[-1.4, 3.1, 4.4], 2.5, [2.1, 1.6, .9]],
   // the fires behind the wall
   ...WINDOWS.map(([w, a, y]) => [w === 'w' ? [-HX + .8, y + .9, a] : w === 'e' ? [HX - .8, y + .9, a] : [a, y + .9, -HZ + .8], 1.5, [1.7, .66, .18]])];
 export const ROOM = { cells: [{ x0: -HX, x1: HX, y1: TOP, z0: -HZ, z1: HZ }], ambient: AMB, lights: LIGHTS.map(([at, reach, color]) => ({ at, reach, color })) };
