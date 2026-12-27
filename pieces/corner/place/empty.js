@@ -78,7 +78,10 @@ export async function empty(r) {
     wipe(kerbs); for (const s of l) if (!s.bare && s.road !== 'field') { const K = new Build(); edge(K, s); kerbs.add(...K.meshes(M).filter(m => m.geometry.attributes.position.count)); }
     // nobody walks off, and one can see why: GAP metres beyond the last square lies the snow the ploughs have pushed out of the place, higher than he is, all the way round (rim.js). It is what stops him, at its foot
     for (let i = solids.length; i--;) if (solids[i].land) solids.splice(i, 1); wipe(bank); for (const m of rim(l, ground, M, solids)) bank.add(m);
-    HZ.at(box, S.works); scene.updateMatrixWorld(true); return true;
+    HZ.at(box, S.works);
+    // the lids painted into the road (look.js: every 26 m, in a wide road left of the middle): these steam
+    if (S.worn && S.steam) { const out = []; for (const s of l) { if (s.road !== 'one' && s.road !== 'cross' && s.road !== 'tee') continue; const cx = MID[0] + s.x * TILE, cz = MID[1] + s.z * TILE; for (const [a, b] of ends(s.road, s.a)) for (let k = -12; k < 12; k++) { const along = Math.abs(b) > .5, e = s.e?.[along ? s.a % 2 : (1 + s.a) % 2] || 0, o = e > .1 ? -1.75 : .1, x = along ? cx + o : 14.5 - 26 * k, z = along ? 2 + 26 * k : cz + o, u = along ? (z - cz) * Math.sign(b) : (x - cx) * Math.sign(a); if (u < 0 || u > H2 || S.worn(x, z) < .5 || meet(x, z) > .06) continue; out.push([x, z]); } } S.steam.at(out); }
+    scene.updateMatrixWorld(true); return true;
   };
   // points along the middle of a road: x, z, and which way is right (own axes)
   const way = road => { const p = []; if (road === 'bend') for (let i = 0; i <= 18; i++) { const w = i / 18 * Math.PI / 2; p.push([H2 - Math.cos(w) * H2, H2 - Math.sin(w) * H2, Math.cos(w), Math.sin(w)]); } else { for (const z of [H2, 9, 4.5, 0]) p.push([0, z, 1, 0]); for (let i = 1; i <= 12; i++) { const w = i / 12 * Math.PI / 2; p.push([0, 0, Math.cos(w), -Math.sin(w), 1]); } } return p; };

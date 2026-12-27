@@ -139,8 +139,12 @@ Where the built part stops there is a reason one can see (`ends.js`): west a fal
 - **Surface:** ruts in slush, snow patches, bitten edges, tarred cracks, a manhole every 26 m, wet light of the near lamps. All in the road shader (`look.js`), no triangles. `worn()` says where; Home Street keeps its clean road. Where two roads meet there are no ruts.
 - **Houses:** `assets/houses/row.js`, 8 and their mirror images, shoulder to shoulder, doors barred, chained or boarded, light behind curtains. Where something stands at the kerb the house stands behind it (`ROW.x` in `dress.js`). None is repeated within 24 m.
 - **Hill:** 5.6 m instead of 2.8 (`ALONG` in `hills.js`), still only in the picture, the reckoning stays level. Houses stand upright on the slope. THE WORKS stands behind the crest (`WORKS`, `horizon.js`).
-- Looked at standing still on the slope: feet, shadow, sack, coupe. Not driven up it.
+- **Run up and down the hill, stepped, 24 pictures a second:** Santa sprinting (8.7 m/s) with a jump at the crest, dragging the sack, the jet coupe with the button (14.8 m/s): nothing floats or sinks, shadows go along. Film: `images/feedback/push/town/over_the_crest.mp4`, stills `hill_run.jpg`. No phone.
 - **Measured with mail truck and monsters in it**, 8 directions per spot, no phone. Upright: back street 133,824, west side 163,163, Home Street 126,658, all inside the limit (Main Street and the lots not measured again upright). Sideways: **three views are over the limit of 170,000 / 200 while monsters are awake**: crossing at the hill 173,198 triangles, Main Street 171,272, east lot 201 draws. At the crossing it is snowman and two gnomes together (49,000).
 - Monsters and mail truck now tell the town what they weigh (`S.heavy`, `life.js`). Snowman moved off the widened road, one gnome from x -46 to the gap between two houses at x -15.
-- Open: no steam at the manholes yet.
-- Before (top) / after: `images/feedback/push/town/back_street.jpg`; the houses: `row_houses.jpg`.
+- **Colours (second round):** off-white, grey, faded teal, worn red; one single mustard house (`row3`, put up once); dirt climbs up from the ground. Table at the top of `row.js`.
+- **Near his feet** the small flecks on the road calm down, the ruts stay (`calm` in `look.js`).
+- **Steam:** `pieces/corner/place/steam.js` (table `STEAM`), the three nearest lids, one draw, from the sheet of his cigar's smoke.
+- **Behind the wheel** wires nearer than 10 m to the eye are not drawn (`uWn`).
+- **THE WORKS** stands on a snowy rise with firs (`horizon.js`); before, one saw a black slab from the crest.
+- Before (top) / after: `images/feedback/push/town/back_street.jpg`; the houses: `row_houses.jpg`; second round, before (top) / after: `back_street_2.jpg`.
