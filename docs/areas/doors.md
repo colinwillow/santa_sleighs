@@ -13,5 +13,7 @@ Colin, Dec 27: doors swing both ways, no button. He runs, it resists a little, h
 | diner, front | done, shipped unverified |
 | gun shop, front | done, shipped unverified. It stays open while the camera looks through it from the street |
 | the North Pole (club), front | done, shipped unverified. A real blow still knocks it off its hinge (`assets/burst.js`) |
-| house doors that open (Walter's, Santa's), garage side door, gun shop yard door | to do |
+| garage of the houses (`houses/garage_whole`), side door | done, shipped unverified; that garage stands in no zone yet |
+| Walter's front and back, Santa's own front door | to do: two leaves each, and the world is swapped at the threshold |
+| gun shop, yard door | still on the hand button (its bolt) |
 | locked doors | written (`locked`, `gag`), not used anywhere yet |

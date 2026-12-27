@@ -11,7 +11,8 @@ export function music(list = STREET) {
   const only = q.get('music'), vol = +(q.get('musicvol') ?? VOL); if (only === '0' || window.MUSIC) return; if (only && only !== '1') list = [only];
   const files = new Map(), file = n => { if (!files.has(n)) files.set(n, fetch(new URL(`../audio/${n}.mp3`, import.meta.url)).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)); return files.get(n); };
   const M = window.MUSIC = { now: null, fight: false, hush: false, played: [], quiet(on) { M.hush = !!on; mix(); } }; let S = null, street = null, brawl = null, late = 0, at = 0, run = null, rest = 0;
-  file(list[0]);
+  // behind the loading picture it waits: what is seen comes first
+  if (window.COVER) addEventListener('santa-rest', () => file(list[0]), { once: true }); else file(list[0]);
   const ramp = (g, v, s) => { const t = S.ac.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(v, t, s / 3); }, node = () => { const g = S.ac.createGain(); g.gain.value = 0; g.connect(S.out); return g; };
   const load = async n => { const raw = await file(n); files.delete(n); if (!raw) return null; return new Promise(k => S.ac.decodeAudioData(raw, k, () => k(null))); };
   function mix() { if (!S) return; ramp(street, M.hush || M.fight ? 0 : vol, M.fight ? HOW.in * 2 : HOW.back); ramp(brawl, M.fight && !M.hush ? vol * 1.15 : 0, M.fight ? HOW.in : HOW.out); }

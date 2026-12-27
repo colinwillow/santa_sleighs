@@ -10,6 +10,7 @@ import { touch } from './touch.js';
 import { noises } from './sound.js';
 import { sock } from './thief.js';
 import { hatter, HATS } from './hat.js';
+import { swings } from '../swingdoor.js';
 const R = { x0: -2.2, x1: 2.2, z0: -2.88, z1: 2.22, y: .09, h: 2.72 }, Q = Math.PI / 2, sm = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
 // name, what, x, z, turned, height it stands on, half its width, half its depth, its height
 const HEAP = [['horse', 'street/horse_brown', -.2, -.95, -1.2, 0, .5, .7, 1.72], ['post', 'street/mailbox', .72, -.55, .45, 0, .3, .3, 1.3], ['cart', 'street/cart', .42, .45, -.35, 0, .36, .5, 1.05], ['tv', 'home/tv_flat', -.5, .5, .3, 0, .42, .27, .95], ['meter', 'street/meter_windup', -.92, -.25, .5, 0, .16, .16, 1.5], ['news', 'street/newsbox', -.8, -1.75, .3, 0, .32, .26, 1.32], ['seat', 'home/chair_red', .65, -1.5, .7, 0, .4, .45, .93], ['chest', 'home/toy_chest', .0, -2.05, .1, 0, .45, .26, .5], ['gift', 'home/present_round', .42, .42, .4, .62, .17, .17, 1.0], ['radio', 'home/radio', .66, -1.42, .5, .46, .2, .1, .72], ['engine', 'home/train_engine', .05, -2.0, .8, .5, .1, .15, .72]];
@@ -57,6 +58,8 @@ export function loot(P, o = {}) {
     A.room = on => { for (const g of mine) g.visible = on; }; TH.ready(A, { hole: new T.Vector3(0, FY + .1, -2.62), mid: 0 });
     A.see = (cam, who) => { him.copy(who).applyMatrix4(inv.copy(A.root.matrixWorld).invert()); const m = inside ? .1 : 0, here = him.x > x0 - m && him.x < x1 + m && him.z > z0 - m && him.z < z1 - .12 + m && him.y > -.4 && him.y < FY + h; if (here !== inside) { inside = here; const y = A.root.rotation.y, c = Math.cos(y), n = Math.sin(y), r = A.root.position; CAM.small = here ? { dist: 3.1, wide: .74, box: { x: r.x + n * zm, z: r.z + c * zm, yaw: y, hx: W / 2 - .12, hz: D / 2 - .1, top: r.y + FY + 1.98, gap: A.state.roll.to ? { x: dw - .2, z: D / 2 + .15, top: r.y + dh - .15 } : null } } : null; if (!snow) { let s = A.root; while (s.parent) s = s.parent; snow = s.children.find(m => m.isPoints && m.renderOrder === 4); } }
       return false; };
+    // the small door at the side: he runs through it
+    swings(A, { part: 'sidedoor', act: 'open sidedoor' });
     N = noises(); const it = (act, n, q = {}) => ({ act, g: A.parts[n] || A.kids[n].root, ...q });
     touch(A, { here: () => inside, tapped: () => N.open(), sound(act) { if (act === 'pull') N.go('swish', .8, .45); else if (/shake|press/.test(act)) N.go('swish', .2, 1); else if (act !== 'hat') N.go('thud', .2, 1.3); },
       out(ray) { if (!ray || A.state.roll.k < 1) { if (!ray || him.z > z1) { A.act('roll', A.state.roll.to ? undefined : 1); N.go('start', .5, .8); return true; } } return false; },
