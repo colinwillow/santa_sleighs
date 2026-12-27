@@ -112,7 +112,7 @@ async function fresh(set, id, opt) {
   // acts: { open: { time: .6, move(k, parts, t) } }  k runs 0..1 and back; ease and overshoot belong in move
   const A = { item, got: D.got, set: D.set, root, parts, acts, state: st, solids: P.solids, spots: P.spots, panes: P.panes, lights: P.lights, kids, tris: Math.round(tris), draws, moving: false,
     // sounds (assets/sound.js): once; or every frame as long as something goes on
-    say: (k, vol, rate) => say(root, k, vol, rate), hum: (k, vol, rate) => hum(root, k, vol, rate),
+    say: (k, vol, rate) => say(root, k, vol, rate), hum: (k, vol, rate, tone) => hum(root, k, vol, rate, tone),
     act(n = Object.keys(acts)[0], on) { const s = st[n]; if (!s) return; if (acts[n].lasts && s.to && !on) { DF?.back(); return; } if (on === undefined && acts[n].once) return A.hit(n); s.once = false; s.to = on === undefined ? +!s.to : +on; acts[n].start?.(s.to, parts); },
     // plays an action once and is at rest again, without playing it backwards
     // a finger on it: the next action in turn. Left out: what starts by itself (near) and what only answers a knock (quiet); an act with `then` stays done and plays that one from then on
