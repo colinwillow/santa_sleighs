@@ -1,7 +1,7 @@
 // Santa armed: street.html?arm=gatling (snowblower, bauble, wreath, crossbow, tape, milk, star, hook, bell), &left=bell for his left hand, &ways=1 = two guns, two directions. Together with other addresses: ?hunt=present&arm=gatling, ?try=street/bench&arm=bauble.
 // Right thumb as in Cyanide (docs/PLAY.md): sideways turns the view, held up = he turns his back to the camera and fires at the sight in the middle of the picture for as long as it is held. Which way is his, the height is found for him.
 // Nothing changes the weapon by itself: the button, or he takes one that lies there (hand button, or sliding through it).
-// Keys: F (or the right mouse button) fires, X next weapon, X held = the wheel (wheel.js), R reload.
+// Keys: F (or the right mouse button) fires, X next weapon, X held = the wheel (wheel.js), X once more takes, R reload.
 import { glass, GLASS } from '../glass.js';
 import * as T from 'three';
 import { act } from '../../pieces/corner/santa/act/act.js';
@@ -59,7 +59,7 @@ export async function arm(S, r, cam, H, q, lazy = GOD.on) {
       wasT = GAITS.map(a => a.time); }; }
   let jerk = 0, athome = false, empty = kept, bare = false, put = false, held = 1; const last = { at: V(), dir: V() };
   let wasT = []; const GAITS = B.clips.filter(c => /^(dwalk|drun|trudge|tjog)$/.test(c.name)).map(c => M.mix.clipAction(c)), play = M.D.play; M.D.play = (...a) => { play?.(...a); if (Z.back && aim > .5) GAITS.forEach((A, i) => { const d = A.getClip().duration, go = A.time - wasT[i]; A.time = (((wasT[i] - (go < 0 ? go + d : go)) % d) + d) % d; }); };
-  let keyX = 0; addEventListener('keydown', e => { if (e.repeat) return; if (e.code === 'KeyX') { clearTimeout(keyX); keyX = setTimeout(() => { keyX = 0; face.open('key'); }, HOLD1); } if (e.code === 'KeyR') load(); }); addEventListener('keyup', e => { if (e.code !== 'KeyX') return; if (keyX) { clearTimeout(keyX); keyX = 0; next(); } else WHEEL.release(); }); addEventListener('blur', () => { key = mouse = false; });
+  let keyX = 0; addEventListener('keydown', e => { if (e.repeat) return; if (e.code === 'KeyX') { clearTimeout(keyX); keyX = setTimeout(() => { keyX = 0; face.open('key'); }, HOLD1); } if (e.code === 'KeyR') load(); }); addEventListener('keyup', e => { if (e.code !== 'KeyX') return; if (keyX) { clearTimeout(keyX); keyX = 0; next(); } }); addEventListener('blur', () => { key = mouse = false; });
   r.domElement.addEventListener('pointerdown', e => { if (e.button === 2) mouse = true; }); addEventListener('pointerup', e => { if (e.button === 2) mouse = false; });
   // --- he turns to the aim; his legs go on where he walks, sideways or backwards (stride.js)
   // (window.FIGHT.busy: he crouches or flies up, santa/fight.js has his arms)
