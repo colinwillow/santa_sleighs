@@ -2,7 +2,8 @@
 //   const p = await gloria(S, { at: [x, y, z], yaw })     then like everybody (person.js): p.go(name), p.walk(x, z, dt), p.face(yaw, dt), p.step(dt).   ?who=gloria shows her alone
 import * as T from 'three';
 import { person } from './person.js';
-export const MOVES = ['stand', 'walk', 'shuffle', 'twist', 'swing', 'yawn', 'bored', 'sit'], LOOPS = ['stand', 'walk', 'shuffle', 'twist', 'swing', 'sit'];
+import { DANCES } from './gloria_dance.js';
+export const MOVES = ['stand', 'walk', 'shuffle', 'twist', 'swing', 'yawn', 'bored', 'sit'], LOOPS = ['stand', 'walk', 'shuffle', 'twist', 'swing', 'sit', ...DANCES];
 // played slower than they were danced; pace = metres a second of `walk` at its own speed (clips.py prints it)
 export const RATE = { walk: .72, shuffle: .62, twist: .6, swing: .62, yawn: .9, stand: .8 }, FAST = {}, PACE = .68;
 // what hangs on her, a spring each. pull: how hard it is drawn back, calm: how soon it is still, most: metres (lag) or radians (tilt) at the very most, give: how much of a jolt it takes
