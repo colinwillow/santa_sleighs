@@ -7,7 +7,7 @@ export function studio(M) {
   for (const k of ['solid', 'cut']) { let f = M[k].fragmentShader; f = cut(f, 'float rt=', 'L=normalize(L);', `vec3 L=snow?${g(W)}:${g(D)};`); f = cut(f, 'tru=dot(', ':1.,', `tru=dot(N,${g(D)}), sh=tru>.02?shade(vP,N,j):1.,`); M[k].fragmentShader = f; }
   // small things get a finer shadow edge
   for (const k of ['solid', 'cut']) M[k].fragmentShader = cut(M[k].fragmentShader, 'p+N*.06+w', ',', 'p+(N*.06+w)*uSoft,').replace('uniform float uT;', 'uniform float uT; uniform float uSoft;');
-  for (const k of ['solid', 'cut', 'hull', 'line']) M[k].fragmentShader = cut(M[k].fragmentShader, 'return mix(c,FOG', ';', 'return c;');
+  for (const k of ['solid', 'cut', 'hull', 'line']) M[k].fragmentShader = cut(M[k].fragmentShader, 'return mix(c,fg', ';', 'return c;');
 }
 U.uSoft = { value: 1 };
 const rt = new T.WebGLRenderTarget(2048, 2048, { format: T.RedFormat, depthTexture: Object.assign(new T.DepthTexture(2048, 2048, T.UnsignedIntType), { compareFunction: T.LessEqualCompare, minFilter: T.LinearFilter, magFilter: T.LinearFilter }), minFilter: T.NearestFilter, magFilter: T.NearestFilter });
