@@ -6,6 +6,8 @@ import { fx } from './fx.js';
 import { REL, shell } from './shotgun.js'; import { debris } from '../monsters/debris.js';
 // near: metres; lens: metres the picture jumps back; stop: seconds the world stands when it lands [some, most, most of them on a big one]; back: metres a second he slides
 export const BUCK = { big: .55, some: .25, stop: [.045, .075, .1], lens: .13, gust: 210, force: [8, 17], up: [2, 4.8], stun: [.5, .95], lie: 26, hold: 30 };
+// one shot: metres he slides with both hands and with one, how soon it is over; air: metres a second it gives him in the air; brake: what is left of his speed when he runs towards it
+export const SLIDE = { two: .32, one: .5, t: .075, air: 2.5, brake: .5 };
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rnd = (a = 0, b = 1) => a + Math.random() * (b - a), clamp = T.MathUtils.clamp, Y = V(0, 1, 0), Z = V(0, 0, 1);
 const SNOW = [.93, .92, .82], SMOKE = [.74, .76, .68], SOOT = [.40, .38, .32], GOLD = [1, .72, .28], CREAM = [1, .93, .72], WOODS = [0xc99a5c, 0xa9713b, 0xe0c08a, 0x7c8a78];
 const METAL = /car|sedan|van|truck|plough|dumpster|bin|lamp|mailbox|booth|machine|sled|tin|heater|pump|can|kettle|bucket|sign|meter|fridge|stove|bell|plate|pan/;
@@ -31,12 +33,17 @@ export function buck(S, H, F, snd) {
   const owner = p => { for (const A of S.here || []) { if (!A.root?.parent || !A.solids?.length) continue; const e = A.root.worldToLocal(a.copy(p)); if (A.solids.some(k => { const c = Math.cos(k.yaw || 0), n = Math.sin(k.yaw || 0), x = e.x - k.x, z = e.z - k.z, hx = (k.r ?? k.hx) + .3, hz = (k.r ?? k.hz) + .3; return Math.abs(c * x - n * z) < hx && Math.abs(n * x + c * z) < hz && e.y < k.y1 + .4; })) return A; } return null; };
   // --- the kick, for any gun: d = where it shot, x = 1 this one. The hold's own `fire` moves gun, shoulders and belly; here are his boots, his beard, his hat and the picture
   function kick(d, x = 1) { B.gust.set(-d.x, .55, -d.z).multiplyScalar(BUCK.gust * x); lens = Math.max(lens, BUCK.lens * x); if (!P.grounded) return; const c = Math.cos(P.yaw), n = Math.sin(P.yaw), white = under(P.pos).k === 'snow'; for (const e of [-1, 1]) for (let i = 0; i < (white ? 4 : 2); i++) { b.set(P.pos.x + c * e * .17 - n * .12, P.y + .05, P.pos.z - n * e * .17 - c * .12); X.ball({ p: b, v: V(-d.x * rnd(1.4, 2.6) + rnd(-.5, .5), rnd(.3, 1), -d.z * rnd(1.4, 2.6) + rnd(-.5, .5)), wait: i * .02, life: rnd(.35, .6), r: rnd(.07, .15) * (white ? 1.2 : .8), c: SNOW, drag: 4, g: 1.5, floor: P.y }); } }
+  // --- he slides: d = where it shot. On the ground his boots go back over the snow and leave two short tracks, never through a wall (the street pushes him out as ever) nor over an edge; running towards it, it only brakes him; in the air it throws him away from it
+  const boots = [0, 1].map(() => H.furrow?.({})), slides = [];
+  function slide(d, one) { const l = Math.hypot(d.x, d.z); if (l < .2) return; const x = -d.x / l, z = -d.z / l, v = P.vel.x * x + P.vel.z * z; if (!P.grounded) { P.vel.x += x * SLIDE.air * l; P.vel.z += z * SLIDE.air * l; return; } if (v < -1) { P.vel.x *= SLIDE.brake; P.vel.z *= SLIDE.brake; return; } slides.push({ x, z, far: (one ? SLIDE.one : SLIDE.two) * l, t: 0 }); }
+  function sliding(dt) { if (!slides.length) return; let x = 0, z = 0; for (const s1 of slides) { const at = t => s1.far * (1 - Math.exp(-t / SLIDE.t)), w = at(s1.t + dt) - at(s1.t); s1.t += dt; x += s1.x * w; z += s1.z * w; } while (slides.length && slides[0].t > .32) slides.shift(); const l = Math.hypot(x, z);
+    if (!P.grounded || l < 1e-5 || S.calm) { if (!P.grounded) slides.length = 0; for (const f of boots) f?.up(); return; } o.set(P.pos.x + x / l * .3, P.pos.y, P.pos.z + z / l * .3); if (under(o).y < P.pos.y - .4) { slides.length = 0; for (const f of boots) f?.up(); return; } P.pos.x += x; P.pos.z += z; const c = Math.cos(P.yaw), n = Math.sin(P.yaw); boots.forEach((f, i) => { const e = i ? .19 : -.19; f?.to(P.pos.x + c * e, P.pos.z - n * e, { width: .19, depth: .05 }); }); if (!slides.length) for (const f of boots) f?.up(); }
   { const place = C.place; C.place = (p, dt) => { place(p, dt); if (lens > .002) { const e = window.CORNER?.cam || F.cam; e.getWorldDirection(b); e.position.addScaledVector(b, -lens); lens *= Math.exp(-15 * (dt || 0)); } }; }
   // the world stands for a moment (santa/fight.js, the same stop his fists have)
   const thump = t => window.FIGHT?.halt?.(t);
   const inside = p => !!S.indoors || !!F.W.ray(a.set(p.x, p.y + .4, p.z), b.set(0, 1, 0), 7);
   // --- one barrel
-  function shoot({ from, d, mz, G, k }) {
+  function shoot({ from, d, mz, G, k, one }) {
     const right = V(d.z, 0, -d.x).normalize(), up = V().crossVectors(d, right).negate(); if (up.y < 0) up.negate(); const cone = k.cone[0], met = new Map(), hits = [], turn0 = rnd(0, 6.28), full = t => 1 - (1 - k.least) * clamp((t - k.near[0]) / (k.near[1] - k.near[0]), 0, 1);
     // ---- seen: a torn star as wide as he is, a tongue of fire, two rolls of smoke, light on him, the floor and the walls
     F.flash(a.copy(mz).addScaledVector(d, .12), k.flash, .055); X.add('flash', { p: a.copy(mz).addScaledVector(d, .62), life: .05, size: k.flash * .42 }); X.light(a.copy(mz).addScaledVector(d, .5).setY(mz.y + .35), 9, [1.2, .82, .42], [[0, 1.15], [.045, 1], [.075, .45], [.17, 0]]);
@@ -47,7 +54,7 @@ export function buck(S, H, F, snd) {
     { const u = under(b.copy(mz).addScaledVector(d, .5).clone()); if (mz.y - u.y < 1.9 && u.y > -5) for (let i = 0; i < 12; i++) { const g = rnd(-1.1, 1.1), c = Math.cos(g), n = Math.sin(g); X.ball({ p: a.set(mz.x + d.x * .5, u.y + .05, mz.z + d.z * .5), v: V((d.x * c + d.z * n) * rnd(3, 8), rnd(.2, .9), (d.z * c - d.x * n) * rnd(3, 8)), wait: rnd(.01, .04), life: rnd(.3, .6), r: rnd(.07, .17) * (u.k === 'snow' ? 1.25 : .7), c: SNOW, drag: 5, g: 1, floor: u.y }); } }
     // ---- heard: crack, blast and belly of it at once, then where he stands
     const room = inside(mz); snd.go('sg_shot', 1.1); snd.go('sg_low', 1.2); snd.go('blast', .7, .8); snd.go(room ? 'sg_room' : 'sg_tail', room ? 1 : .95); try { navigator.vibrate?.(28); } catch (e) {}
-    kick(d);
+    kick(d); slide(d, one); window.FIGHT?.hat?.life?.shot?.(one ? 1.25 : 1, Math.atan2(d.x, d.z));
     // ---- what the eight meet: one in the middle, seven round it
     for (let i = 0; i < k.pellets; i++) { const r = i ? cone * (.35 + .6 * Math.sqrt(Math.random())) : cone * .1, g = turn0 + i * .898, dir = V().copy(d).addScaledVector(right, Math.cos(g) * r).addScaledVector(up, Math.sin(g) * r).normalize(), h = F.ray(from, dir, 46), f = F.foeHit(from, dir, h ? h.t : 46, .04), t = f ? f.t : h ? h.t : 40, w = full(t);
       X.add('spark', { p: a.copy(mz).addScaledVector(dir, .2), v: V().copy(dir).multiplyScalar(95), life: clamp(t / 95, .02, .16), size: .03, c: CREAM, drag: 0, g: 0, long: .03 });
@@ -72,8 +79,8 @@ export function buck(S, H, F, snd) {
     if (stop) thump(stop); }
   // --- the break: what is heard and what flies, by where the act stands
   function filling(G) { const r = G?.A.state.reload.k || 0; if (G !== G0) { G0 = G; r0 = 0; } if (r > 0) { const at1 = x => r0 < x && r >= x; if (at1(REL.lever)) snd.go('sg_open', .55); if (at1(REL.out)) { const n = Math.max(1, 2 - G.A.got.left); snd.go('sg_out', .5); eject(G, n); G.A.got.left0 = G.A.got.left; } if (at1(REL.in - .045)) snd.go('sg_in', .55); if (at1(REL.shut[0] + .035)) { snd.go('sg_shut', .65); G.kick(1.2); try { navigator.vibrate?.(12); } catch (e) {} } if (at1(REL.cock[0])) snd.go('sg_cock', .45); } r0 = r; }
-  return window.BUCKS = { X, shoot, kick, thump, mark, lies, after, cut(G) { const r = G.A.state.reload.k, done = r >= REL.in; if (r > REL.lever && r < REL.shut[0]) snd.go('sg_shut', .55, 1.08); if (r > 0 && r < REL.out && r > .1) eject(G, 1); r0 = 0; return done; },
-    step(dt, G) { for (let i = late.length - 1; i >= 0; i--) if ((late[i].t -= dt) <= 0) late.splice(i, 1)[0].f(); if (B.gust.lengthSq() > .01) B.gust.multiplyScalar(Math.exp(-13 * dt)); else B.gust.set(0, 0, 0); filling(G);
+  return window.BUCKS = { X, shoot, kick, slide, thump, mark, lies, after, cut(G) { const r = G.A.state.reload.k, done = r >= REL.in; if (r > REL.lever && r < REL.shut[0]) snd.go('sg_shut', .55, 1.08); if (r > 0 && r < REL.out && r > .1) eject(G, 1); r0 = 0; return done; },
+    step(dt, G) { sliding(dt); for (let i = late.length - 1; i >= 0; i--) if ((late[i].t -= dt) <= 0) late.splice(i, 1)[0].f(); if (B.gust.lengthSq() > .01) B.gust.multiplyScalar(Math.exp(-13 * dt)); else B.gust.set(0, 0, 0); filling(G);
       // it smokes on out of both mouths for a moment
       if (wisp > 0 && G) { const w0 = wisp; wisp -= dt; if (Math.floor(w0 / .055) !== Math.floor(wisp / .055)) { G.A.root.updateWorldMatrix(true, true); const u = wisp / .9; b.set(Math.random() < .5 ? -.046 : .046, .095, .635).applyMatrix4(G.A.parts.barrels.matrixWorld); X.ball({ p: b, v: V(rnd(-.12, .12), .5, rnd(-.12, .12)), life: rnd(.6, 1), r: .035 + .05 * u, c: SMOKE, drag: 1.4, g: -.5 }); } }
       if (lies.length) falling(dt); laid(holes, HOLE); laid(dents, DENT); X.step(dt); X.m.visible = X.count > 0; } };

@@ -43,7 +43,7 @@ async function bring(name, p, L, tell) {
     if (p.f.includes(d)) { const c = await caches.open(PACKED); await c.delete(at(name + '.json')); await c.put(at(name), new Response(P.bytes)); await c.put(at(name + '.json'), new Response(JSON.stringify(files))); let o = 0; for (const [h, n] of files) { here.set(h, { P, at: o, n }); o += n; } }
   } catch (e) { if (P.got !== p.raw) { P.bad = 1; tell(name, p.zip); for (const w of P.wait) w.no(); P.wait = []; } } finally { clearTimeout(dog); }
 }
-// { packs: 1 } from the start page: answers { ready, js: the modules in it } as soon as files can be asked for, then { got, all } in bytes
+// { packs: 1 } from the start page: answers { ready, js: the modules in it } as soon as files can be asked for, then { got, all } in bytes and { code } once the code is there
 let bringing = null;
 self.addEventListener('message', e => {
   if (!e.data?.packs) return; const port = e.ports[0];
@@ -54,9 +54,9 @@ self.addEventListener('message', e => {
         for (const k in L.packs) { const p = L.packs[k], gone = p.files.filter(([f]) => { const h = L.files[f]; return !here.has(h) && !(own[k] && single.has(h)); }); if (gone.length > FEW || gone.reduce((a, f) => a + f[1], 0) > p.raw / 3) need.push(k); }
         const got = {}, all = need.reduce((a, k) => a + L.packs[k].zip, 0), S = { need, all, says: [] }; let last = 0; const tell = (k, n) => { got[k] = n; const s = Object.values(got).reduce((a, b) => a + b, 0); if (s < all && s - last < 60000) return; last = s; for (const q of S.says) q({ got: s, all }); };
         // the code first by itself, then the rest side by side
-        const go = k => bring(k, L.packs[k], L, tell); S.done = need[0] === 'code' ? (async () => { const a = go('code'), others = need.slice(1).map(k => { const p = L.packs[k], files = p.files.map(([f, n]) => [L.files[f], n]); return [k, files]; }); S.later = new Set(others.flatMap(o => o[1].map(f => f[0]))); await a; const z = Promise.all(need.slice(1).map(go)); S.later = null; S.open?.(); await z; })() : Promise.all(need.map(go));
+        const go = k => bring(k, L.packs[k], L, tell); S.done = need[0] === 'code' ? (async () => { const a = go('code'), others = need.slice(1).map(k => { const p = L.packs[k], files = p.files.map(([f, n]) => [L.files[f], n]); return [k, files]; }); S.later = new Set(others.flatMap(o => o[1].map(f => f[0]))); await a; S.coded = 1; for (const q of S.says) q({ code: 1 }); const z = Promise.all(need.slice(1).map(go)); S.later = null; S.open?.(); await z; })() : Promise.all(need.map(go));
         S.opened = new Promise(k => S.open = k); return S; })();
-      const S = await bringing; S.says.push(m => port?.postMessage(m)); port?.postMessage({ ready: 1, all: S.all, js: L.packs.code?.files.map(f => f[0]).filter(f => f.endsWith('.js')) }); await S.done; bringing = null;
+      const S = await bringing; S.says.push(m => port?.postMessage(m)); port?.postMessage({ ready: 1, all: S.all, code: S.need[0] !== 'code' || S.coded, js: L.packs.code?.files.map(f => f[0]).filter(f => f.endsWith('.js')) }); await S.done; bringing = null;
     } catch (x) { bringing = null; port?.postMessage({ ready: 1 }); }
   })());
 });

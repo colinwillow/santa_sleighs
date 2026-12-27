@@ -11,14 +11,16 @@ import { clamp, RUN } from './moves.js';
 import { FEEL } from './hattune.js';
 export const LIFE = {
   // FEEL (hattune.js) is multiplied onto the first three
-  // top: its highest speed, 1 = his normal full run (RUN in moves.js, 5.8 m/s; he sprints at 8.7). sink: how fast it comes down like a leaf, metres a second, + more: per metre it is above him. sway: degrees and metres to each side, one swing in so many seconds
-  top: 1, sink: 1.4, more: .42, sway: { deg: 11, wide: .13, every: 2.1 },
-  // seconds until its speed has changed by TOP, and how hard it brakes when it arrives (metres a second, each second)
-  soft: .35, brake: 11,
+  // top: faster than this and it comes off, 1 = his normal full run (RUN in moves.js, 5.8 m/s; he sprints at 8.7). fly: its highest speed in the air (7.4 m/s: sprinting he gains 1.3 metres a second on it). sink: how fast it comes down like a leaf, metres a second, + more: per metre it is above him. sway: degrees and metres to each side, one swing in so many seconds
+  top: 1, fly: 1.276, sink: 1.4, more: .42, sway: { deg: 11, wide: .13, every: 2.1 },
+  // seconds until its speed has changed by TOP, and how hard it brakes when it arrives (metres a second, each second); ease: the last half metre, metres a second for each metre that is left
+  soft: .35, brake: 4.4, ease: 4.4,
   // when it comes off. late: seconds he has to be faster than TOP. dash: that many times TOP lets go at once. drop: metres he may fall off a kerb with it on. edge: degrees its back edge lifts before it lets go, up: metres a second it comes up with
   off: { late: .25, over: 1.06, dash: 1.75, drop: .3, edge: 15, up: 1.7 },
   // how it comes home: so many metres above his head until it is over it; the last bit, from `near` metres on, takes `land` seconds
   way: { over: .30, near: .20, land: .34 },
+  // from so many metres off his head on it has its round shape of the air, nearer it takes the shape of his head; hair: how high above its seat the brim touches his hair and lays it down
+  shape: { air: .25, hair: .13 },
   // SPRINTING it falls back towards the lens. far: this part of the way to the lens is as far as it gets, soft from `ease` of that on. side, up: where it is in the picture then (1 = the edge), so that it covers neither him nor what he aims at
   far: { part: .6, ease: .55, side: .62, up: .20 },
   // the barrage: from this heat on it lifts, from this on it is off (assets/weapons/snowballs.js: heat 1 = 3.8 s of throwing). over: metres above his head, at the least and at the most heat; kick: what one throw gives it, up and aside
@@ -31,7 +33,7 @@ export async function hatLife(S, H, X) {
   // the elf's hat leaves him only in the barrage and in the throw, for now
   const full = !B.W.elf, small = full ? 1 : .6, head = B.bones.mixamorig_Head, hat = O.hat, A = { p: V(), v: V() };
   const a = V(), b = V(), c = V(), n = V(), e1 = V(), goal = V(), want = V(), h0 = V(), h1 = V(), hv = V(), p0 = V(), hs = V(), bs = V(), at = V(), was = V(), qa = Q(), qb = Q(), qc = Q(), qh = Q(), q = Q();
-  let flare = 0, fluff = 0;
+  let flare = 0, fluff = 0, air = 0; const bob = V(), s0 = V(), s1 = V(), sv = V(); let bobbed = false;
   let mode = 'head', why = '', t = 0, pend = 0, late = 0, lift = 0, rose = 0, fell = 0, free0 = false, stormOn = false, heat = 0, cool = 9, fire = 0, loose = 9, land = -1, yaw = 0, side = 1, near = [], nearT = 0, stuck = 0, climb = 0, ghost = 0, swing = 0, hurry = false, far = 0; const from = V(), vel0 = V(), qf = Q();
   const seat = o => o.copy(O.mid).applyMatrix4(head.matrixWorld);
   // his own hat, not one from the wardrobe, and it is on (assets/wear/on.js, assets/houses/hat.js)
@@ -41,7 +43,7 @@ export async function hatLife(S, H, X) {
   // while it floats it is drawn as if it hung up to two metres nearer to the lens: a pole or an eave just before it does not hide it
   let fore = 0; const nearer = k => { if (k === fore) return; fore = k; for (const m of O.paint) { m.polygonOffset = k > 0; m.polygonOffsetFactor = 0; m.polygonOffsetUnits = -k * 16777216; } }, forward = () => { const l = A.p.distanceTo(h1), d = Math.max(1, inPic(A.p, c).z), by = 2.2 * sm((l - .3) / .25); nearer(by > 0 && c.z > 1.6 ? cam.near * (1 / (d - Math.min(by, d - 1)) - 1 / d) : 0); };
   // free: from here on this file says where it is; not free: it is on its seat, exactly (hatoff.js)
-  const shows = on => { if (on !== free0) O.bare(on); nearer(0); free0 = on; if (!on) flare = fluff = 0; };
+  const shows = on => { if (on !== free0) O.bare(on); nearer(0); free0 = on; if (!on) flare = fluff = air = 0; };
   O.worn = own; O.other = () => { const W = window.ARM?.HU?.W; return !!W && W.state !== 'off' && W.bald.visible; };
   // ---- what may not be in its way or before it: walls, cars, people. Looked up a few times a second
   const R0 = .17; function look() { near = (S.solids || []).filter(o => { if (o.foe || o.n === 'edge') return false; const r = o.r ?? Math.hypot(o.hx, o.hz); return Math.hypot(o.x - A.p.x, o.z - A.p.z) < r + 5 && o.y1 > A.p.y - 3 && o.y0 < A.p.y + 3; }); for (const f of S.foes || []) if (f.alive !== false && !f.thing && Math.hypot(f.pos.x - A.p.x, f.pos.z - A.p.z) < 4) near.push({ foe: f, r: f.r }); }
@@ -53,25 +55,25 @@ export async function hatLife(S, H, X) {
   // ---- the picture: right, up and into it, and where a spot lies in it (x, y: 1 = the edge; z = metres before the lens)
   const cr = V(), cu = V(), cf = V(); let tx = .3, ty = .5; const lens = () => { cam.updateMatrixWorld(); const e = cam.matrixWorld.elements; cr.set(e[0], e[1], e[2]); cu.set(e[4], e[5], e[6]); cf.set(-e[8], -e[9], -e[10]); ty = Math.tan(cam.fov * Math.PI / 360) / (cam.zoom || 1); tx = ty * cam.aspect; };
   const inPic = (p, o) => { o.subVectors(p, cam.position); const x = o.dot(cr), y = o.dot(cu), d = o.dot(cf); return o.set(x / (Math.max(d, .05) * tx), y / (Math.max(d, .05) * ty), d); };
-  const top = () => LIFE.top * FEEL.top * RUN * (full ? 1 : .6);
-  function sit() { mode = 'head'; why = ''; late = lift = stuck = climb = ghost = fell = 0; land = -1; hurry = false; seat(A.p); q.setFromRotationMatrix(head.matrixWorld); A.v.copy(hs); shows(false); }
+  const top = () => LIFE.top * FEEL.top * RUN * (full ? 1 : .6), fly = () => top() * LIFE.fly;
+  function sit() { mode = 'head'; why = ''; late = lift = stuck = climb = ghost = fell = 0; land = -1; hurry = false; air = 0; seat(A.p); q.setFromRotationMatrix(head.matrixWorld); A.v.copy(hs); shows(false); }
   // the one that can be drawn anywhere takes over, exactly as his own hangs just now
   function begins() { if (free0) return; seat(A.p); q.setFromRotationMatrix(head.matrixWorld); shows(true); }
   // it lets go with the speed he has and loses what is more than its own softly; up first, clear of his forehead, then back
-  function goes(k) { if (mode === 'head') { begins(); lift = 0; A.v.copy(hs); } else if (mode !== 'off') return; const T0 = top() * 1.55, l = Math.hypot(A.v.x, A.v.z); if (l > T0) { A.v.x *= T0 / l; A.v.z *= T0 / l; } if (k === 'sprint' || k === 'dash') A.v.y = Math.max(A.v.y, 0) + LIFE.off.up; if (why !== 'throw') why = k; if (mode === 'off') { land = -1; return; } mode = 'off'; t = 0; land = -1; late = fell = stuck = climb = ghost = 0; swing = 0; yaw = P.yaw; hurry = false; /* the side with more room beside him */ inPic(h1, c); side = c.x > .02 ? -1 : 1; A.v.y = Math.max(A.v.y, -LIFE.sink * FEEL.sink); say(B.root, 'ht_cloth', .45, 1.2); }
+  function goes(k) { if (mode === 'head') { begins(); lift = 0; A.v.copy(hs); } else if (mode !== 'off') return; const T0 = top() * 1.55, l = Math.hypot(A.v.x, A.v.z); if (l > T0) { A.v.x *= T0 / l; A.v.z *= T0 / l; } if (k === 'sprint' || k === 'dash') A.v.y = Math.max(A.v.y, 0) + LIFE.off.up; if (why !== 'throw') why = k; if (mode === 'off') { land = -1; return; } mode = 'off'; t = 0; land = -1; late = fell = stuck = climb = ghost = 0; swing = 0; yaw = P.yaw; hurry = false; /* the side with more room beside him */ inPic(h1, c); side = c.x > .02 ? -1 : 1; A.v.y = Math.max(A.v.y, k === 'fall' ? 0 : -LIFE.sink * FEEL.sink); say(B.root, 'ht_cloth', .45, 1.2); }
   const stands = (y, dx, dz) => { qa.setFromAxisAngle(Y, y).multiply(O.up); const l = Math.hypot(dx, dz); if (l > 1e-4) qa.premultiply(qb.setFromAxisAngle(b.set(dz / l, 0, -dx / l), Math.min(l, 19 * rad))); return qa; };
   // its brim: a little open in the air, more the faster it sinks; coming down on him it opens once more and closes round his head. His hair comes up as it goes, and lies down under it
-  const brim = (h, m) => { const w = m > 0 ? (.12 + .2 * Math.sin(Math.PI * Math.min(1, m * 1.15))) * (1 - sm((m - .5) / .5)) : .12 + clamp(-A.v.y * .09, -.06, .2); flare += (w - flare) * (1 - Math.exp(-9 * h)); if (m >= 1) flare = 0; fluff += ((m > 0 ? 0 : 1) - fluff) * (1 - Math.exp(-(m > 0 ? 9 : 14) * h)); };
+  const brim = (h, m) => { const w = m > 0 ? (.12 + .2 * Math.sin(Math.PI * Math.min(1, m * 1.15))) * (1 - sm((m - .5) / .5)) : .12 + clamp(-A.v.y * .09, -.06, .2); flare += (w - flare) * (1 - Math.exp(-9 * h)); if (m >= 1) flare = 0; const up = Math.max(0, A.p.y - hv.y), off = A.p.distanceTo(hv); fluff += ((off < .3 ? sm(up / LIFE.shape.hair) : 1) - fluff) * (1 - Math.exp(-(m > 0 ? 40 : 14) * h)); air += (sm(off / LIFE.shape.air) - air) * (1 - Math.exp(-(m > 0 ? 40 : 12) * h)); if (m >= 1) air = fluff = 0; };
   // ---- one small step in the air: h seconds, u = how far through this frame
   function moves(h, u) {
-    hv.lerpVectors(h0, h1, u); const K = LIFE, T0 = top(), sink = K.sink * FEEL.sink; t += h; loose += h; swing += h; stuck = Math.max(0, stuck - h); if (stuck > 1.6) ghost = 1; climb = climb && stuck > 0 ? climb : 0;
+    hv.lerpVectors(h0, h1, u); /* far from him it follows the way he goes, not his nodding head */ { const k = land >= 0 ? 0 : sm((A.p.distanceTo(hv) - .3) / .6); if (k > 0) hv.lerp(sv.lerpVectors(s0, s1, u), k); } const K = LIFE, T0 = fly(), sink = K.sink * FEEL.sink; t += h; loose += h; swing += h; stuck = Math.max(0, stuck - h); if (stuck > 1.6) ghost = 1; climb = climb && stuck > 0 ? climb : 0;
     // ---- the last bit: from where it is, with the speed it has, level onto his head; exact, and never past it
     if (land >= 0) { land = Math.min(1, land + h / K.way.land); const x = land, r = 1 - x, h1k = r * r * (1 + 2 * x), h2k = x * r * r * K.way.land; A.p.copy(hv).addScaledVector(from, h1k).addScaledVector(vel0, h2k); A.v.copy(hs); const m = sm(land); q.copy(qf).slerp(qh, m); brim(h, land); if (land >= 1) arrives(); return; }
     b.subVectors(hv, A.p); const D = Math.hypot(b.x, b.z), full3 = b.length(); far = full3;
     // ---- where to: his head, a little above it until it is over it; sprinting he is faster, it falls back, and there it keeps to one side of the picture
     const back = sm((D - .5) / 1.6); goal.copy(hv); goal.y += (K.way.over * sm((D - .06) / .5) + .1 * back) * small; const st = stormOn && heat >= K.storm.at; if (st) goal.y += (K.storm.over[0] + (K.storm.over[1] - K.storm.over[0]) * heat) * small; if (climb) goal.y = Math.max(goal.y, climb);
     // ---- how fast it would like to go there: along with him as far as it is able to, and as much faster as it can still brake for
-    const close = Math.min(T0, Math.sqrt(2 * K.brake * D), D * 6.5), vs = Math.hypot(hs.x, hs.z); want.set(hs.x, 0, hs.z); if (D > 1e-4) want.addScaledVector(b.setY(0).divideScalar(D), close);
+    const close = Math.min(T0, Math.sqrt(2 * K.brake * D), D * K.ease), vs = Math.hypot(hs.x, hs.z); want.set(hs.x, 0, hs.z); if (D > 1e-4) want.addScaledVector(b.setY(0).divideScalar(D), close);
     // how far it may fall back: a part of the way to the lens, and it comes to that softly
     const lim = Math.max(1.2, K.far.part * Math.hypot(cam.position.x - hv.x, cam.position.z - hv.z)), over = sm((D / lim - K.far.ease) / (1 - K.far.ease)), able = Math.max(T0, hurry || S.calm ? vs + 3 : 0) + Math.max(0, vs - T0) * over + (D > lim ? (D - lim) * 2 : 0), l = Math.hypot(want.x, want.z); if (l > able) want.multiplyScalar(able / l);
     // up and down: a leaf; upwards it is as quick as it is forwards
@@ -86,7 +88,7 @@ export async function hatLife(S, H, X) {
     brim(h, 0);
     // ---- over his head and close: it lies down
     if (!st && loose > K.loose * .8 && vs < T0 * 1.04 && Math.hypot(A.v.x - hs.x, A.v.z - hs.z) < 1.6 && D < .28 * small && A.p.y - hv.y < K.way.near * small && A.p.y > hv.y - .06 && (P.grounded || S.sack?.up || S.calm) && !balled()) { land = 0; from.subVectors(A.p, hv).add(at); vel0.subVectors(A.v, hs).clampLength(0, 2); qf.copy(q); at.set(0, 0, 0); } }
-  function arrives() { mode = 'head'; why = ''; land = -1; late = lift = fell = 0; hurry = false; at.set(0, 0, 0); say(B.root, 'ht_cloth', .5, .95); }
+  function arrives() { mode = 'head'; why = ''; land = -1; late = lift = fell = 0; hurry = false; air = 0; at.set(0, 0, 0); O.thump(); say(B.root, 'ht_cloth', .5, .95); }
   const balled = () => !!P.flip || P.rollT > 0 || P.frollT > 0;
   // ---- does it stay on? Asked once a frame
   function holds(dt) {
@@ -97,10 +99,11 @@ export async function hatLife(S, H, X) {
     late = v > T0 * K.over && !busy ? late + dt : Math.max(0, late - dt * 3); if (late > K.late) { goes('sprint'); return; }
     if (P.grounded) { rose = fell = 0; return; } if (hs.y > 2) rose = 1; if (hs.y < 0) fell -= hs.y * dt; if (hs.y < -LIFE.sink * FEEL.sink * .6 && (rose || fell > K.drop)) goes('fall'); }
   // ---- last before the picture
-  function run() { const dt = go(); if (O.free) { if (mode === 'hand') { fluff += (1 - fluff) * (1 - Math.exp(-14 * dt)); flare += (.12 - flare) * (1 - Math.exp(-9 * dt)); } O.flare = flare; O.fluff = fluff; } O.swing(dt); }
+  function run() { const dt = go(); if (O.free) { if (mode === 'hand') { fluff += (1 - fluff) * (1 - Math.exp(-14 * dt)); flare += (.12 - flare) * (1 - Math.exp(-9 * dt)); } if (mode === 'hand') air += (1 - air) * (1 - Math.exp(-12 * dt)); O.flare = flare; O.fluff = fluff; O.air = air; } O.swing(dt); }
   function go() { const dt = Math.min(.1, pend); pend = 0; h0.copy(h1); seat(h1); qh.setFromRotationMatrix(head.matrixWorld); cool += dt; if (cool > .3) stormOn = false; fire *= Math.exp(-dt / .5);
     // how fast he goes: from where he is, not from what he wants. A jump of the whole world (a door, a new place) is no speed: it comes along
     if (dt > 1e-4) { b.subVectors(P.pos, p0).setY(0).divideScalar(dt); if (b.length() > 45 || h0.distanceTo(h1) > 3) { A.p.add(c.subVectors(h1, h0)); h0.copy(h1); b.set(P.vel.x, 0, P.vel.z); } bs.copy(b).clampLength(0, 20); hs.subVectors(h1, h0).divideScalar(dt).clampLength(0, 30); /* his head nods: along the ground he counts, not it */ hs.x = bs.x; hs.z = bs.z; } p0.copy(P.pos);
+    { n.subVectors(h1, P.pos); if (!bobbed || n.distanceTo(bob) > .8) { bobbed = true; bob.copy(n); s1.copy(h1); } bob.lerp(n, 1 - Math.exp(-2.5 * dt)); s0.copy(s1); s1.copy(P.pos).add(bob); if (s0.distanceTo(s1) > 2) s0.copy(s1); }
     if (mode === 'hand') return dt;
     // only when he himself is not to be seen, or wears another one, does it go back without flying
     if (!B.root.visible || !own()) { if (free0 || mode !== 'head') sit(); A.p.copy(h1); return dt; } lens();
@@ -108,7 +111,7 @@ export async function hatLife(S, H, X) {
     if (mode === 'head') holds(dt);
     if (mode === 'head') { A.p.copy(h1); A.v.copy(hs); /* before it lets go its back edge comes up, round its front edge */
       const heatUp = stormOn ? sm((heat - LIFE.storm.lift) / (LIFE.storm.at - LIFE.storm.lift)) * .7 : 0, w1 = Math.max(heatUp, sm(late / LIFE.off.late)); lift += (w1 - lift) * (1 - Math.exp(-30 * dt)); if (lift < .01) { lift = 0; if (free0) shows(false); return dt; }
-      begins(); fluff = .25 * lift; flare = .1 * lift; const an = LIFE.off.edge * rad * lift, r = O.brim ?? .15 * small, x = Math.sin(P.yaw), z2 = Math.cos(P.yaw); q.copy(qh).premultiply(qb.setFromAxisAngle(b.set(z2, 0, -x), an)); A.p.x += x * r * (1 - Math.cos(an)); A.p.z += z2 * r * (1 - Math.cos(an)); A.p.y += r * Math.sin(an); was.copy(A.p); nearer(0); draw(was, q); return dt; }
+      begins(); fluff = .25 * lift; flare = .1 * lift; air = .12 * lift; const an = LIFE.off.edge * rad * lift, r = O.brim ?? .15 * small, x = Math.sin(P.yaw), z2 = Math.cos(P.yaw); q.copy(qh).premultiply(qb.setFromAxisAngle(b.set(z2, 0, -x), an)); A.p.x += x * r * (1 - Math.cos(an)); A.p.z += z2 * r * (1 - Math.cos(an)); A.p.y += r * Math.sin(an); was.copy(A.p); nearer(0); draw(was, q); return dt; }
     if ((nearT -= dt) < 0) { nearT = .12; look(); } const m = Math.max(1, Math.round(dt * 120)); for (let i = 1; i <= m && mode === 'off'; i++) moves(dt / m, i / m);
     if (mode === 'head') { seat(A.p); q.copy(qh); shows(false); return dt; }
     was.copy(A.p).add(at); forward(); draw(was, q); return dt; }
@@ -116,7 +119,7 @@ export async function hatLife(S, H, X) {
   // a push from outside; after it, it steers again by itself
   const push = (k, x, y, z2) => { goes(k); if (mode !== 'off') return; land = -1; loose = 0; A.v.x += x; A.v.y += y; A.v.z += z2; };
   return { O, get mode() { return mode; }, get why() { return why; }, pat: null, get body() { return { p: mode === 'off' ? was : A.p, v: A.v }; }, get away() { return mode === 'head' || mode === 'hand' ? 0 : t; }, get ready() { return own() && mode === 'head'; }, own, full, head: h1, /* the throw asks: does something stand before it there? */ hidden(p) { A.p.copy(p); if ((nearT -= 1 / 60) < 0) { nearT = .1; look(); } return veiled(p); }, step(dt) { pend += dt; }, run, home() { hurry = true; }, sit,
-    take() { if (mode !== 'head' || !own()) return false; sit(); mode = 'hand'; free0 = true; return true; }, /* p, v, r: where it is as it comes flying back, how fast, how it stands: the last metre it flies by itself */ give(p, v, r) { if (mode !== 'hand') return; if (!p) { O.free = true; sit(); return; } shows(true); fluff = 1; A.p.copy(p); was.copy(p); at.set(0, 0, 0); q.copy(r); A.v.copy(v).clampLength(0, top()); mode = 'off'; why = 'throw'; t = .5; O.free = true; land = -1; loose = 9; stuck = climb = ghost = 0; swing = 0; yaw = P.yaw; hurry = false; },
+    take() { if (mode !== 'head' || !own()) return false; sit(); mode = 'hand'; free0 = true; return true; }, /* p, v, r: where it is as it comes flying back, how fast, how it stands: the last metre it flies by itself */ give(p, v, r) { if (mode !== 'hand') return; if (!p) { O.free = true; sit(); return; } shows(true); fluff = air = 1; A.p.copy(p); was.copy(p); at.set(0, 0, 0); q.copy(r); A.v.copy(v).clampLength(0, fly()); mode = 'off'; why = 'throw'; t = .5; O.free = true; land = -1; loose = 9; stuck = climb = ghost = 0; swing = 0; yaw = P.yaw; hurry = false; },
     storm(on, k) { cool = 0; stormOn = on; heat = k; }, kick() { if (mode !== 'off' || !stormOn) return; const [u, x] = LIFE.storm.kick; loose = Math.min(loose, .2); A.v.x += rnd(-x, x); A.v.z += rnd(-x, x); A.v.y += rnd(.4, 1) * u; },
     // HE SHOOTS (weapons call it once for each shot): strength 1 = the shotgun, a pistol about .4, one round of a fast gun about .1; yaw = where he shoots, if not where he stands
     shot(strength = 1, y = P.yaw) { if (!full || !own() || stormOn || S.calm || mode === 'hand') return; const K = LIFE.shot, g = strength * (S.indoors ? .6 : 1); fire += g; if (fire < K.stir && mode === 'head') return; const k = g * (1 - .93 * clamp((A.p.y - h1.y) / K.near, 0, 1)); push('shot', -Math.sin(y) * K.back * k, K.up * k, -Math.cos(y) * K.back * k); },
