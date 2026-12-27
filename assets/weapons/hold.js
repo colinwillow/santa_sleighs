@@ -17,7 +17,7 @@ const GRIP = { near: .05 }, gripFor = (L, p, d, half, skin) => { const w = new T
 // elbow = where the elbows are pushed. no left = that arm keeps swinging with his walk
 export const HOLD = {
   gatling: { s: 1.04, at: [-.63, 1.08, .12], rot: [-.17, -.3, 0], twist: .55 },
-  snowblower: { s: 1.04, at: [-.62, 1.06, .12], rot: [-.15, -.26, 0], twist: .62 },
+  snowblower: { s: 1.04, at: [-.62, .93, .12], rot: [-.15, -.26, 0], twist: .62 },
   wreath: { s: 1.04, at: [-.62, 1.07, .1], rot: [-.15, -.26, 0], twist: .6 },
   bauble: { s: 1.04, at: [-.62, 1.08, .1], rot: [-.15, -.26, 0], twist: .6 },
   grapple: { s: .85, at: [-.61, .9, .19], rot: [0, 0, 0], twist: .15, right: ['grip', [1, 0, 0], [0, 0, 1]], elbowR: [-.48, -1.4, -.73] },
