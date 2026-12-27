@@ -193,9 +193,11 @@ drape()
 # the collar turns over: one more row outside
 q = QQ[-1].copy(); m = np.array([0, 0, mid5(1.2)]); q = m + (q - m) * np.array([1.13, 1, 1.13]); q[:, 1] = QQ[-1][:, 1] - .034; QQ.append(QQ[-1] * 1.0 + np.array([0, .010, 0])); UU.append(UU[-1] * [1, 0] + [0, .985]); WW.append(WW[-1]); QQ.append(q); UU.append(UU[-1] * [1, 0] + [0, .999]); WW.append(WW[-1]); net('coat', np.array(QQ), np.array(UU), np.array(WW))
 # the same coat held shut, for sitting on his knee
-shut = []
+shut, SW5 = [], []
 for i, y in enumerate(cy):
-    n5 = QQ[i].shape[0]; A5 = np.linspace(-1, 1, n5) * (np.pi + .06); r = np.interp((A5 % (2 * np.pi)) / (2 * np.pi) * NA, np.arange(NA + 1), np.r_[C0[i], C0[i][:1]]) + .045 + np.r_[np.zeros(n5 - 4), .012 * np.ones(4)]; shut.append(np.stack([np.sin(A5) * r, y + 0 * A5, mid5(y) - np.cos(A5) * r], -1))
+    n5 = QQ[i].shape[0]; A5 = np.linspace(-1, 1, n5) * (np.pi + .06); r = np.interp((A5 % (2 * np.pi)) / (2 * np.pi) * NA, np.arange(NA + 1), np.r_[C0[i], C0[i][:1]]) + .045 + .035 * np.interp(y, [.45, .62, 1.10, 1.20], [0, 1, 1, 0]) + np.r_[np.zeros(n5 - 4), .012 * np.ones(4)]; shut.append(np.stack([np.sin(A5) * r, y + 0 * A5, mid5(y) - np.cos(A5) * r], -1)); SW5.append(np.stack([np.interp((A5 % (2 * np.pi)) / (2 * np.pi) * NA, np.arange(NA + 1), np.r_[lw[i][:, c], lw[i][:1, c]]) for c in range(len(N))], -1))
+SW5 += [SW5[-1], SW5[-1]]; shutw, shuti = [], []   # held shut it lies elsewhere on her, so it goes with other bones
+for v in np.array(SW5).reshape(-1, len(N)): o = np.argsort(-v)[:4]; shutw += [round(float(k), 3) for k in v[o] / v[o].sum()]; shuti += [int(k) for k in o]
 shut += [shut[-1] + np.array([0, .010, 0]), m + (shut[-1] - m) * np.array([1.13, 1, 1.13]) - np.array([0, .034, 0])]
 # closes the coat from below while it is shut, a dark lid; else it is nowhere (inside her)
 lr = C0[1] - .012; lc = np.r_[np.arange(NA), 0]; lid5 = lambda k, y: np.stack([np.stack([np.sin(a)[lc] * lr[lc] * q * k, 0 * a[lc] + y, z0 - np.cos(a)[lc] * lr[lc] * q * k], -1) for q in (.08, 1.)]); lw5 = lap(np.stack([w[1], w[1]]), [.40, .40]); net('lid', lid5(.03, .80), np.zeros((2, NA + 1, 2)), lw5[:, lc]); lidshut = lid5(1., .40)
@@ -206,7 +208,7 @@ for sd, s in (('Left', 1), ('Right', -1)):
     # the seam at the shoulder goes with the coat
     k9 = np.clip((.21 - xs) / .06, 0, 1)[:, None, None]; w0 = np.zeros(len(N)); w0[S('Spine2')] = .12; w0[S(sd + 'Shoulder')] = .88; w1 = w1 * (1 - k9 * .7) + w0 * k9 * .7; c9 = np.r_[np.arange(12), 0]; Q = np.stack([np.repeat((s * xs)[:, None], 13, 1), ax[0] - np.cos(b12)[c9] * r[:, c9], ax[1] + np.sin(b12)[c9] * r[:, c9]], -1); net(sd, Q, np.stack([np.repeat((np.arange(13) / 12)[None], len(xs), 0), np.repeat(((xs - xs[0]) / (xs[-1] - xs[0]))[:, None], 13, 1)], -1), w1[:, c9])
 M = acc(J['skins'][0]['inverseBindMatrices']).reshape(-1, 4, 4); spot = lambda k: [round(float(x), 5) for x in np.linalg.inv(M[S(k)].T)[:3, 3]]; soles = [round(float(x), 4) for s in (1, -1) for v in [P[(P[:, 1] < .11) & (P[:, 0] * s > 0)]] for x in (*v.min(0), *v.max(0))]
-json.dump(dict(bones=N, hips=spot('Hips'), head=spot('Head'), cover=dict(y=[.60, 1.195], x=.60, arm=[.25, 1.02], z=-.06), soles=soles, eyes=eyes, shut=np.array(shut).reshape(-1).round(4).tolist(), lid=lidshut.reshape(-1).round(4).tolist(), parts=parts), open('gloria_robe.json', 'w'), separators=(',', ':')); print('triangles', sum((p['rows'] - 1) * (p['cols'] - 1) * 2 for p in parts), 'soles', soles)
+json.dump(dict(bones=N, hips=spot('Hips'), head=spot('Head'), cover=dict(y=[.60, 1.195], x=.60, arm=[.25, 1.02], z=-.06), soles=soles, eyes=eyes, shut=np.array(shut).reshape(-1).round(4).tolist(), shutw=shutw, shuti=shuti, lid=lidshut.reshape(-1).round(4).tolist(), parts=parts), open('gloria_robe.json', 'w'), separators=(',', ':')); print('triangles', sum((p['rows'] - 1) * (p['cols'] - 1) * 2 for p in parts), 'soles', soles)
 # ---- the paint, 1024 x 1024. Three coats of 512 (above, 352 high, the cloth laid flat: left and right edge = her front, the middle = her back; below it the sleeve), slippers and crossword
 if NET: sys.exit()
 G = np.random.default_rng(7); O = Image.new('RGB', (1024, 1024)); INK = (52, 30, 30)

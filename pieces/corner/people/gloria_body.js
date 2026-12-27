@@ -20,7 +20,7 @@ export function tools(p, say) {
     if (up < 0) { let best = 1, pick = -1; for (const i of [0, 1]) { foot(i, tx, tz, tr, want); const m = Math.max(Math.hypot(want.x - F[i].x, want.z - F[i].z) / STEP.far, Math.abs(wrap(want.yaw - F[i].yaw)) / STEP.turn) * (F.last === i ? .75 : 1); if (m > best) { best = m; pick = i; } } if (pick >= 0) { const f = F[pick]; f.t = 0; f.x0 = f.x; f.z0 = f.z; f.r0 = f.yaw; up = F.last = pick; } }
     if (up >= 0) { const f = F[up]; f.t += dt / STEP.time; foot(up, tx, tz, tr, want); const u = clamp(f.t), e = u * u * (3 - 2 * u); f.x = f.x0 + (want.x - f.x0) * e; f.z = f.z0 + (want.z - f.z0) * e; f.yaw = f.r0 + wrap(want.yaw - f.r0) * e; f.y = Math.sin(u * PI) * STEP.high; if (f.t >= 1) { f.t = -1; f.y = 0; say('st_wood', .16, 1.7); } }
     F.sway += ((up < 0 ? 0 : up ? 1 : -1) * .028 - F.sway) * (1 - Math.exp(-7 * dt)); };
-  const stand = k => { if (k <= 0) return; SIDE.forEach(([s], i) => { const f = F[i]; a.set(f.x, p.pos.y + F.set[i].o.y + f.y, f.z); qb.setFromAxisAngle(Y, f.yaw).multiply(F.set[i].q); R.foot(s, a, { k, turn: qb }); }); };
+  /* shut: 0..1 her knees go together (she crouches) */ const pole = V(), stand = (k, shut = 0) => { if (k <= 0) return; SIDE.forEach(([s, m5], i) => { const f = F[i]; a.set(f.x, p.pos.y + F.set[i].o.y + f.y, f.z); qb.setFromAxisAngle(Y, f.yaw).multiply(F.set[i].q); R.foot(s, a, { k, turn: qb, pole: shut > .01 ? pole.set(Math.sin(p.yaw) - m5 * Math.cos(p.yaw) * .7 * shut, 0, Math.cos(p.yaw) + m5 * Math.sin(p.yaw) * .7 * shut) : undefined }); }); };
   const put = (o, x, y, z) => B.root.localToWorld(o.set(x, y, z));
   return { B, R, bone, turn, F, size, learn, land, feet, stand, put, before, after, fresh };
 }

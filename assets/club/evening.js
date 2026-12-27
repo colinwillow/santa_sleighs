@@ -12,10 +12,10 @@ export const SHOWS = [
 // gap: seconds between two numbers; house: the tune in between, and how loud; soon: so many seconds ahead the next song is fetched
 export const BREAK = { gap: 10, house: 'mu_club', vol: .45, soon: 25 };
 export function evening() {
-  let i = 0, on = false, t = 0; const E = { get i() { return i; }, get on() { return on; }, get show() { return SHOWS[i]; }, get next() { return SHOWS[(i + 1) % SHOWS.length]; }, get song() { return on ? SHOWS[i].song : BREAK.house; }, get t() { return t; }, get left() { return on ? SHOWS[i].to - t : start() + BREAK.gap - t; }, get vol() { return on ? 1 : BREAK.vol; },
+  let i = 0, on = false, t = 0; const E = { hold: false, get i() { return i; }, get on() { return on; }, get show() { return SHOWS[i]; }, get next() { return SHOWS[(i + 1) % SHOWS.length]; }, get song() { return on ? SHOWS[i].song : BREAK.house; }, get t() { return t; }, get left() { return on ? SHOWS[i].to - t : start() + BREAK.gap - t; }, get vol() { return on ? 1 : BREAK.vol; },
     get soon() { return E.left < BREAK.soon ? on ? BREAK.house : SHOWS[i].song : on ? null : SHOWS[i].song; },
     jump(n, s = null) { i = n; on = s !== null; t = on ? Math.max(SHOWS[i].from, s) : start(); },
-    step(dt, rate, playing) { t += dt * rate; const q = playing(E.song); if (q !== null && Math.abs(q - t) < 1.2) t = q; if (E.left > 0) return; if (on) { i = (i + 1) % SHOWS.length; on = false; t = start(); } else { on = true; t = SHOWS[i].from; } } };
+    step(dt, rate, playing) { /* somebody has fired in here: it stands still, and goes on from the same second (bang.js) */ if (E.hold) return; t += dt * rate; const q = playing(E.song); if (q !== null && Math.abs(q - t) < 1.2) t = q; if (E.left > 0) return; if (on) { i = (i + 1) % SHOWS.length; on = false; t = start(); } else { on = true; t = SHOWS[i].from; } } };
   // the break before a number to the house's own tune runs straight into it
   const start = () => SHOWS[i].song === BREAK.house ? SHOWS[i].from - BREAK.gap : .15;
   t = start(); return E;
