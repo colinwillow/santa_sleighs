@@ -14,7 +14,8 @@ export const GUNS = {
   // THE BELT GUN (belt.js): Cyanide's mg, slower and heavier: he hardly walks while it runs, it opens wide, and the barrel gets hot: heat = [with every round, away per second], from hot on it opens `loose` times as wide. shake = how much more of everything than the rifle, down = its cases fall out below
   belt: { extra: 1, mag: 100, every: .08, auto: 1, power: 1.25, lead: 1, heard: 'mb_shot', tail: 'mb_tail', cone: [.016, .0022, .046, .11], slow: .5, load: 2.4, rest: .2, loft: 0, flash: 1.15, full: .42, shake: 1.8, shove: .045, down: 1, heat: [.028, .16], loose: 1.4, fills: [[.05, 'mb_lid', .7], [.2, 'mb_chain', .6], [.42, 'mb_chain', .8], [.54, 'mb_chain', .5], [.72, 'mb_shut', .9, 1.4], [.8, 'mb_back', .8], [.9, 'mb_go', .95, 1.6]] },
   gatling: { mag: 50, every: .055, spin: .2, shot: 'candy', power: 1, spread: 0, cone: [.0077, .0014, .021, .07], slow: .8, load: 2.2, loft: 0, flash: .62 },
-  snowblower: { mag: 110, every: .06, spin: .2, shot: 'lump', power: 1, spread: .085, slow: .8, load: 2.2, loft: 1 },
+  // THE SNOW CANNON (snowblower.js, blizzard.js: all its numbers are there). tool 4 = that file shoots it, up and down
+  snowblower: { mag: 110, every: .1, tool: 4, storm: 1, slow: .5 },
   bauble: { mag: 1, every: .3, shot: 'ball', power: 2, spread: 0, loft: 1, flash: .8, load: 1.05, rest: .12, back: 1.5 },
   wreath: { mag: 1, every: .3, shot: 'wreath', power: 2, spread: 0, loft: 1, flash: .95, load: .85, rest: .12, back: 1.5 },
   crossbow: { bag: 1, mag: 1, every: .3, shot: 'ice', power: 4, spread: 0, loft: 1, load: .5, rest: .1 },
