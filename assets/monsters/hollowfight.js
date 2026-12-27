@@ -19,8 +19,9 @@ export function extra({ S, H, P, A, b, foe, K, shift, world, bite, tear, hp, z }
   const jam = () => { b.setState('jam'); squirt = 0; say('ms_plop', 1, .8); say('ms_ratchet', .8, .5); };
   const caught = () => {
     const U = window.ARM?.HU, had = U && U.harm === 0 && !flat && U.W?.state === 'on' && !S.down; b.setState('chew'); bite(); say('ms_stretch', .8, .9); say('ms_squeak', .9, .6);
-    { let n0 = had && U.hat ? 1 : 0; for (const k of REST) if (globalThis.CLOSET?.on[k] && !queue.some(q => q.k === k)) queue.push({ k, t: -NEXT * n0++ - .02 }); }
-    if (had && U.hat) { hat = { U, h: U.hat, t: 0, from: U.hat.g.position.clone(), s: U.hat.g.scale.clone() }; hat.h.down = true; hat.h.yaw = yaw(); }
+    { let n0 = had && U.hat?.g ? 1 : 0; for (const k of REST) if (globalThis.CLOSET?.on[k] && !queue.some(q => q.k === k)) queue.push({ k, t: -NEXT * n0++ - .02 }); }
+    // the hat with a life of its own (santa hat, HU.hat.life) flies off by itself and does not go through the rollers
+    if (had && U.hat?.g) { hat = { U, h: U.hat, t: 0, from: U.hat.g.position.clone(), s: U.hat.g.scale.clone() }; hat.h.down = true; hat.h.yaw = yaw(); }
   };
   // his hat: in between the rollers, out again as thin as paper, and back on his head like that
   function through(dt) {
