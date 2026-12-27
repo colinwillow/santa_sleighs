@@ -31,3 +31,10 @@ Everything older about the hat (springs, flips, plucking it, hovering over him) 
 ## A SHOT
 `FIGHT.hat.life.shot(strength, yaw)`, once for each shot: 1 = the shotgun (about 35 cm up, a bit back), a pistol about .4, one round of a fast gun about .1.
 - HE STANDS STILL (`LIFE.calm`): after .7 s nothing is in its way any more, after 1.35 s it lies down on him from wherever it is, so it is on within 2 s, anywhere. Colin's picture from the club: it had climbed over a wall and lay on top of it for ever, 1.8 m above him. It no longer climbs what is more than 1.4 m higher than his head, and nothing at all in a room.
+
+## Manners (Dec 27, `pieces/corner/santa/hatbelt.js`)
+His: "he takes off his hat when he goes inside, maybe he just tucks it in the side of his belt, or maybe he takes it off when he walks up to a lady."
+- In other people's rooms (North Pole, diner, gun shop, Walter's), a step or two in: right hand, off, into the belt at the right hip towards the back; it swings there, the tail hangs limp. Outside: back on, a small tug. At home and in his workshop it stays on.
+- He keeps walking all the while. Is the right hand busy (something in it, hitting, drinking, both hands at the sack), it waits; is it never free, the hat stays on.
+- The first woman he comes close to on each visit gets one nod, hand on his chest; has he the hat still on, he takes it off there and holds it to his chest.
+- In the belt nothing blows it away. A new room: its asset name into `MANNERS.rooms`. A new woman: her name into `MANNERS.lady.who`.
