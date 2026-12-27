@@ -1,8 +1,18 @@
 # THE MAP: Lower Holly, the first ring
 **Colin, Dec 26:** "Can you spend some time developing a thorough layout of the things we already have, and then connect them, figure out what's missing, and then refine it, refine it, refine it, and from there slowly expand." "So it feels tight and personal."
-**The box of streets is OUT (Colin, Dec 26):** "It's just not that interesting, we gotta make it quirky and cool and fun to drive, up and down crazy terrain." So shapes first, as in Cyanide (its docs/ROAD_PIECES.md, FUN_TRACK.md, NEW_TRACKS.md): `tools/roads/` draws crooked, hilly roads out of corners with a height each and checks them (steepness, tight corners, clear height under bridges, streets too close). Three plans: images/feedback/push/map/roads.jpg. Colin then: "Is it bad to have the roads more boxy and grid like? That's what made Cyanide's layout feel designed." So **THE CORKSCREW ON A GRID** is the plan now: images/feedback/push/map/grid.jpg (`tools/roads/grid.py`). Rules: straight streets on the 26 m grid, same rounded corners; all the craziness in the height (steep, then a flat bit one takes off from); one single diagonal, the sled run from THE WORKS to the garage; the creek is the only wiggly thing, five crossings over it. The joke: somebody drew the town with a ruler and never looked at the hill. Not built yet, waits for Colin's word.
-Then: first ONE grey stretch to drive with his car (hill, hairpin, bridge, jump) to find out whether it is fun, then houses.
-The old plan (map/plan.jpg) only still counts as a list of the places. `street.html?place=1&empty=1&layout=ring&walk=1` is a rough test of walking from place to place with things loading on the way, not the town.
+**The grid is back, with height (Colin, Dec 27):** "Join it all into one town I can explore." Streets at right angles, the ground rises and falls. `street.html?town=3`; picture: `images/feedback/push/town/map.jpg`. The crooked ring is out; the crazy roads are a place of their own behind a barrier.
+
+```
+        (test slope)                                         NORTH POLE
+ (drift)---+----- PLAY STREET ---- FEUD ------ houses --- TREE LOT ---+--- PARKING LOT
+   +2.8 m  |                                                  TOY SHOP |   |
+     hill  |  gardens    |  gardens   | PARK, POND |  gardens  GUN SHOP | DINER
+           |         way through   way through                         | MAIN STREET
+ (scrap)---+--- ROSIE ------ HOME STREET: garage, Walter, Karen, Pat --'
+```
+- Squares of 26 m, `layouts/town3.json`. Positions of rooms, closed roads, zones: `pieces/town/plan3.js`. Heights: `pieces/town/hills.js` (only the picture is lifted, everything is still built and reckoned level; Main Street, home street and every room one enters lie at 0).
+- The ring at a run: 36 seconds without a stop.
+- Closed by a barrier until they are joined: test slope, drift road, scrapyard.
 
 | # | Place | State | What one does there |
 |---|---|---|---|
@@ -24,8 +34,8 @@ The old plan (map/plan.jpg) only still counts as a list of the places. `street.h
 | 16 | The new roads | test road built, plain grey (`docs/areas/road.md`) | driving: hills, ice, a jump |
 
 ## What is missing
-1. The rough ring is empty between the places: back yards, alleys, fences to climb, roofs as a second way through the town.
-2. Garage, Walter, Karen live in `?town=2`, the rest in the ring: they have to become one file.
+1. The gardens between the streets are rough: fences to climb, more alleys, roofs as a second way through the town.
+2. In `?town=3`: doors, driving, people, monsters, load (one step each).
 3. A reason to go anywhere: docs/WORKSHOP.md, "Why one comes back".
 4. Climbing and jumping as a thing of its own: first in the workshop, then roofs, then THE WORKS.
 **Order:** workshop until it is really good, then Home Street, then one place after the other round the ring. Nothing new outside before that.
