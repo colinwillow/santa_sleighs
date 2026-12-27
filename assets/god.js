@@ -1,26 +1,17 @@
-// GOD MODE (Colin, Dec 25): a switch on the pause menu, remembered on this phone, off by default; ?god=1 = on for this visit. When it is on, a backpack hangs under the weapon button.
-// A tap opens it: every weapon there is, as pictures; the game stands still. A tap on one = it is in his hands. Beside them = closed again.
-// The pictures come from ONE list, assets/weapons/list.js: a new weapon there is in the backpack by itself. A weapon is loaded when it is chosen, not before.
-// In a town the arms belong to pieces/corner/place/play.js, in the opening they come with its fight: before that there is no backpack.
+// GOD MODE (Colin, Dec 25): a switch on the pause menu, remembered on this phone, off by default; ?god=1 = on for this visit. When it is on, the wheel of the weapon button (weapons/wheel.js, weapons/arm.js) holds every weapon there is, and that of the throw button the golden bottle too (weapons/milk.js).
+// No button and no page of its own any more (Colin, Dec 27: "The weapon slot IS the backpack ... we need to combine them into one"). This file loads a weapon he has not had yet and puts it into his hands: PACKED.take(k).
+// What there is comes from ONE list, weapons/list.js: a new weapon there is in the wheel by itself. A weapon is loaded when it is chosen, not before; meanwhile the thin arc runs round the weapon button.
+// In a town the arms belong to pieces/corner/place/play.js, in the opening they come with its fight. Before he has any arms at all a weapon button of our own stands in the same place, in god mode only.
 // GOD.on, GOD.set(on), GOD.watch(f): f(on) now and at every change
-import { glass, inner } from './glass.js'; import { press } from './got.js';
+import { glass } from './glass.js'; import { WHEEL } from './weapons/wheel.js';
 import { GUNS, PACK, THROWN } from './weapons/list.js';
 const KEY = 'santa.god', all = []; let on = false; try { on = localStorage.getItem(KEY) === '1'; } catch (e) {} { const v = new URLSearchParams(location.search).get('god'); if (v !== null) on = v !== '0'; }
 export const GOD = { get on() { return on; }, set(v) { on = !!v; try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {} for (const f of all) f(on); }, watch(f) { all.push(f); f(on); } };
-const CSS = `.pack{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:rgba(8,14,11,.72);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}.pack.on{display:flex}.pack>div{display:grid;grid-template-columns:repeat(4,82px);gap:4px 6px;justify-items:center}.pack hr{grid-column:1/-1;width:60%;height:0;margin:8px 0;border:0;border-top:2px dashed rgba(241,234,210,.4)}
-.pack button{position:relative!important;width:82px;height:82px}.pack button i{position:absolute;inset:0;margin:auto;display:flex;align-items:center;justify-content:center;border-radius:50%;box-sizing:border-box;background:rgba(10,14,10,.42);border:1px solid rgba(255,255,255,.24)}.pack button b{opacity:.92}.pack button.now i{background:rgba(255,255,255,.2);border:2.5px solid #fff}.pack button:active i{background:rgba(255,255,255,.3)}
-@media (orientation:landscape){.pack>div{grid-template-columns:repeat(8,78px);gap:4px 8px}.pack button{width:78px;height:78px}.pack hr{margin:4px 0}}`;
-export function god(S, H, sheet, arm) {
-  const st = document.createElement('style'); st.textContent = CSS; document.head.append(st); const box = sheet.add('pack'), grid = document.createElement('div'), B = new Map(); box.append(grid);
-  const add = (k, icon) => { const b = document.createElement('button'); b.setAttribute('aria-label', k); b.innerHTML = inner(icon, 70); b.pick = () => { press('tap', true); sheet.shut(); take(k); }; grid.append(b); B.set(k, b); };
-  for (const k of PACK) add(k, k); grid.append(document.createElement('hr')); for (const k in THROWN) add(k, THROWN[k]);
-  // a tap beside the pictures closes it (menu.js)
-  box.dataset.beside = 1;
-  const but = glass({ slot: 1, icon: 'pack', label: 'backpack' }), el = but.el; let want = null, busy = false, shown = null, turn = 0;
-  const held = () => THROWN[want] ? want : arm.get() && !arm.get().bare ? arm.get().id : !window.MILK ? null : MILK.kind === 'ball' ? 'ball' : MILK.gold ? 'gold' : 'milk';
-  // one touch opens it, at once and without remembering anything: the open sheet can swallow the lifting of the finger, and a button that waits for it never opens again (Colin, Dec 26)
-  const show = () => { const h = held(); for (const [k, b] of B) b.classList.toggle('now', k === h); but.pop(); sheet.open(box); press('out', true); };
-  el.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); show(); });
+export function god(S, H, arm) {
+  const but = glass({ slot: 0, icon: 'fist', label: 'weapon' }), el = but.el; let want = null, busy = false, shown = null, turn = 0, hold = 0;
+  const open = (id, x, y) => { hold = 0; WHEEL.open({ el, id, x, y, items: [{ k: 'fist', icon: 'fist' }, ...PACK.map(k => ({ k, icon: k }))], at: 0, pick: k => { if (k !== 'fist') take(k); } }); };
+  el.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); clearTimeout(hold); hold = setTimeout(() => open(e.pointerId, e.clientX, e.clientY), 250); });
+  for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, () => { clearTimeout(hold); hold = 0; });
   // chosen: loaded if it has to be, and in his hands as soon as they are free
   async function take(k) { want = k; if (THROWN[k] || busy) return; busy = true; try { while (want && !THROWN[want]) { const w = want; if (arm.get()?.CA?.lies.some(l => l.k === w)) break; if (window.PLACE?.GO && !PLACE.GO.armed) await arm.make(w); else if (arm.get()) await arm.get().ready(w); else await arm.make(w); if (w === want) break; } } catch (e) { want = null; console.warn(e); } busy = false; }
   const step = H.step; H.step = function (...a) { const r = step.apply(this, a), A = arm.get(), M = window.MILK;
@@ -28,8 +19,9 @@ export function god(S, H, sheet, arm) {
     // a hand gun: once = one of it, again = one in each hand
     else if (want && !busy && A && GUNS[want].fist) { const L = A.CA?.lies.find(l => l.k === want); if (L ? A.CA.take(L) : A.wear(want)) want = null; }
     else if (want && !busy && A) { if (A.id === want && !A.bare) want = null; else { const L = A.CA?.lies.find(l => l.k === want); L ? A.CA.take(L) : A.next(want); if (A.id === want && !A.bare) want = null; } }
-    if (busy) { turn += .02; but.arc(.12 + turn % .86, true); } else if (turn) { turn = 0; but.arc(null); }
-    const v = on && (M ? !M.info().away : !!A) && (!!A || arm.may()); if (v !== shown) { shown = v; but.show(v); } return r; };
+    const mine = A?.face || but; if (busy) { turn += .02; mine.arc(.12 + turn % .86, true); } else if (turn) { turn = 0; mine.arc(null); }
+    // our own button is taken away for good as soon as he has arms: the controller finds the other one by the same name
+    if (A) el.remove(); else { const v = on && (M ? !M.info().away : false) && arm.may(); if (v !== shown) { shown = v; but.show(v); } } return r; };
   GOD.watch(v => { if (!v && window.MILK?.gold > 1000) MILK.choose('milk'); }); but.show(false);
-  return window.PACKED = { take, box, but, get want() { return want; }, get busy() { return busy; } };
+  return window.PACKED = { take, get want() { return want; }, get busy() { return busy; } };
 }

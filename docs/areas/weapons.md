@@ -35,12 +35,21 @@ Everything is on main. Checked in a headless browser only, never on a phone, and
 - Aiming: he stands at 27 % of an upright picture, the lens 40 cm higher (`BOOM.aim`, `BOOM.over` in santa/camera.js), the two-handed guns at the outer edge of his body, the rifle at his shoulder. The barrel points away from the lens, so from grip to muzzle there are only about 40 px of the rifle, 50 of the belt gun, 45 of the gatling, 40 to 80 of the shotgun; all of them are seen.
 - Sheets: `images/feedback/push/guns4/`.
 
+## The wheel (Colin, Dec 27: "The weapon slot IS the backpack")
+- One button. Tap = weapon away / out. Held .25 s, or pulled more than 16 px at once = the wheel (`wheel.js`). Throw button held still = the same wheel with ornament, eggnog and (god mode) the golden bottle; pulled = aiming. Left hand's button = the same, mirrored (a second hand gun: there). The small button that swapped the two throwables is gone.
+- Big ring: pictures, inner teeth. A small gear between turns the inner wheel the other way (`TEETH`: 60 / 8 / 44, real ratios). The window is the notch: what lies in it is chosen. No end, about five visible, 30 degrees each.
+- Thumb turns the ring 1:1 (a little sticky in every groove, `FEEL.groove`). Let go = nearest groove, his, shut. Flick = spins on. Lifted without turning = stays open: tap a picture, or beside it to shut.
+- `WHEEL.time(dt)` in the loop of street.html: the game at 1.5 %, back in .15 s; every other sound turned down meanwhile.
+- Clicks: `audio/wh_clack / quick / lock`, a real IBM Model F key (long travel), `tools/sfx_wheel.py`. clack = one groove, quick = spinning fast, lock = the last one.
+- Controller: B held, right stick or d-pad left / right; d-pad down held = the throw wheel. Keys: X held, A / D or arrows.
+- Order = `PACK` in list.js, always the same, so that the thumb can learn it.
+
 ## God mode (Colin, Dec 25)
 - Switch: pause menu, the round backpack under the big "go on". Remembered (`santa.god`), off by default; `?god=1` = on for this visit. State: `GOD` in `assets/god.js`.
-- On: a backpack under the weapon button (column place 1). A TAP = every weapon as pictures, the game stands still; tap one (Colin, Dec 26: no press and hold). It remembers no finger: the open sheet can swallow the lifting, and a button waiting for it never opened again. Beside them = closed.
-- **One list: `assets/weapons/list.js`.** `GUNS` = what he can hold (`extra: 1` = only from the backpack so far: the icicle spear), `THROWN` = what the round button throws. A new row plus a picture of the same name in `ICON` (`assets/glass.js`) is all it takes.
+- On: the wheel (below) holds every weapon there is, not only what he has. No button and no page of its own any more (Colin, Dec 27).
+- **One list: `assets/weapons/list.js`.** `GUNS` = what he can hold (`extra: 1` = nobody finds it yet, only god mode has it), `THROWN` = what the round button throws. A new row plus a picture of the same name in `ICON` (`assets/glass.js`) is all it takes.
 - With god mode on, a weapon is loaded when he chooses it. On the plain street `arm.js` itself comes with the first one.
-- Something to throw chosen: the weapon is put away (`ARM.bare`) until he fires. Golden bottles never run out.
+- Golden bottles: in the wheel of the throw button, in god mode only, and they never run out.
 - Not in it, because nothing uses them in a fight yet: present bomb, jack-in-the-box, cookie tin shield.
 
 ## The throw button
@@ -63,7 +72,7 @@ Everything is on main. Checked in a headless browser only, never on a phone, and
 - `cannon`, the alarm clock cannon: one walnut a second, power 1.8, throws whoever it hits. Sheet: `images/feedback/push/assets/built/cannon.jpg`.
 - `stitch`, the sewing machine: nine coat buttons a second while held, power .6 (counted like the Gatling, in seconds of steady fire: `stream`). Wheel, needle and reel move with every shot. Sheet: `stitch.jpg`.
 - Measured on one gnome 3 m away, seconds: Gatling .8, cannon 2.1, two cannons 1.4, sewing machine 1.7, two .9, mixed 1.35.
-- Found so far: in the row of `?lot=1` (two of each) and in the backpack of god mode. Not in presents yet.
+- Found so far: in the row of `?lot=1` (two of each) and in god mode. Not in presents yet.
 
 ## Looking one way, walking another (`stride.js`)
 One piece for the guns and for the throw: whoever aims says which way he looks (`stride(H).faces`), his legs step backwards and sideways (`legs_f _b _l _r`). While the thumb holds a bomb or a bottle out of its button he faces the bow (also with the thumb back in the middle), until it has left his hand or the thumb lets go in the middle. With empty hands, cane, guns, and for the elf. `MILK.face` = that way, or null. Sheet: `pull_strafe.jpg`.
@@ -80,7 +89,7 @@ Colin, Dec 25: "big Santa gloves where he basically just does big punches and me
 - By themselves: a blow winds up = front drawn back, spring squeezed, ratchet turns, needle climbs; the hit = the glove farthest ahead shoots out .34 m (both when level), steam, then back in five clicks.
 - For the moves: `ARM.id === 'gloves'`; `ARM.gloves.cock(0..1, side)`, `ARM.gloves.punch(side)`, `ARM.gloves.reset(side)`, side = 'Right', 'Left' or nothing for both. Whoever calls them has the engines to himself for .7 s.
 - The slingshot: the ball lies between thumb and palm of the left glove (spot 'ball').
-- Row in ?lot=1, god mode's backpack, ?arm=gloves. Sounds: Cyanide's blast higher, ca_hiss, ms_clack, hm_tick. Sheet: `gloves.jpg`.
+- Row in ?lot=1, god mode, ?arm=gloves. Sounds: Cyanide's blast higher, ca_hiss, ms_clack, hm_tick. Sheet: `gloves.jpg`.
 
 ## The bow of a throw (`milk.js` BOW, MILK.air)
 Colin, Dec 25: "it needs to come out of basically his chest ... and a little bit in front of that so it's not intersecting, and then go up from there. It's drawn behind him so that it's not drawn over him." Built like Cyanide's guide (05_props `tarcSet`, 05s `thgDraw`): soft dashes 5 cm wide that flow along the true flight and fade out half way; the start is led out from in front of his chest, height from where he stands, never from his clips. The world and he cover it (depth test, also with the sharp layer of `sharp.js`), nothing of it nearer than half a metre to the camera. Every throw stays in the air at least `MILK.air` (.62 s and .02 s a metre), so a short one goes up as well. The ring shows where it lands. Sheet: `throw_arc.jpg`.
@@ -147,7 +156,7 @@ Colin: "I want them to feel really really tactile and effective and crazy"; "nor
 - 12 rounds a second, 100 in the lunch box, everything 1.8 times the rifle (`shake`); he walks at half speed while it runs; cases fall below and pile up. `heat`: glows after about 60 rounds in one go and then opens wider (`loose`), cold again in 6 s. Filling 2.4 s: cover, chain, cover, bolt.
 ## THE FAT PISTOLS (Dec 27, `pistol.js`, row `pistol`)
 - `pairs`: whoever has one has both. They fire in turn, each has its own ten rounds and is filled by itself (`fills` on the hold, arm.js), the other one goes on meanwhile. With the bag only the right one; the left hangs at his belt.
-- Rifle, belt gun and pistols are `extra`: only by address and from the backpack of god mode so far, nobody finds them yet.
+- Rifle, belt gun and pistols are `extra`: only by address and from god mode so far, nobody finds them yet.
 
 ## THE BURNING EGGNOG (Dec 27, `nog.js`: NOG, LIGHT; the hand and the button are in `milk.js`)
 - Replaces the thrown milk everywhere (same button, same swap with the ornament; the kind is still called `milk` inside). Drinking is untouched. Two bottles hang at his belt while it is chosen: yellow, checkered rag, cinnamon. `?throw=nog` starts with it.

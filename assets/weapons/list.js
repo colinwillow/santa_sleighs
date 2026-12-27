@@ -1,4 +1,4 @@
-// EVERY WEAPON HE CAN HOLD, one list: arm.js plays with it, the backpack of god mode (assets/god.js) shows it. How each is held: hold.js.
+// EVERY WEAPON HE CAN HOLD, one list: arm.js plays with it, the wheel (wheel.js) shows it. How each is held: hold.js.
 // mag = how much is in it, every = seconds between two shots, load = how fast he reloads, rest = pause before that
 // Rhythm, magazines and cones are Cyanide's (09_combat.js GUNS and GACC, 09h_reload.js AR): the Gatling is its heavy machine gun, bauble and wreath its rocket launcher, the crossbow its rifle, the tape its pistol.
 // Our single-shot ones have no magazine to empty, so their reload is Cyanide's time per shot, taken over a whole magazine
@@ -41,10 +41,10 @@ export const GUNS = {
   gloves: { extra: 1, both: 1, mag: 1e9, every: 1, act: 'fists' },
   // SNOWBALLS (snowballs.js): one in each hand, or one beside the cane or the bell, always his (they weigh nothing and are no weapon he carries), thrown and packed by that file
   snowball: { one: 1, snow: 1, mag: 1e9, every: 1, act: 'snow' },
-  // extra: only from the backpack of god mode so far, nobody finds it or starts with it
+  // extra: only in god mode so far, nobody finds it or starts with it
   icicle: { bag: 1, extra: 1, mag: 1e9, every: .05, act: 'sweep', next: .18, combo: [{ act: 'sweep', from: .12, pace: 1.35, power: 2, reach: 2.2, wide: .9 }, { act: 'sweepL', from: .2, pace: 1.35, power: 2, reach: 2.2, wide: .9 }, { act: 'smash', from: .3, pace: 1.35, late: .06, power: 4, reach: 2.3, wide: .7, deep: 1.35 }] },
 };
 // what he throws with the round button (milk.js), and its picture
 export const THROWN = { ball: 'ornament', milk: 'bottle', gold: 'bottle_gold' };
-// what the backpack shows, in this order. A new weapon with a row in GUNS and a picture in ICON (assets/glass.js) is in it by itself
+// what the wheel shows, in this order. A new weapon with a row in GUNS and a picture in ICON (assets/glass.js) is in it by itself
 export const PACK = Object.keys(GUNS).filter(k => k !== 'milk');
