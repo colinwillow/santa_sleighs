@@ -43,3 +43,7 @@ About ten minutes. Most of it exists as single pieces (bag, chimney, delivery, o
 
 ## Where the bag is emptied (Colin, 2026-12-27)
 The hatch in the garage wall "looks like he's putting it into a mailbox from the inside going to the outside". His idea: "a big contraption ... a vent tube hose and you can see it going into this machine ... with a barometer on it, like you're trying to fill it up ... a big obvious visual showing you where your progress is". Three drawings: images/feedback/push/collector/ (1_boiler, 2_jars, 3_scale), made by docs/vision/gen_collector.py. His pick: "I like the plan, the best from each" = 4_best.jpg: horn, glass tube, copper boiler with a window, five lamps, gauge on top, spitting hatch, glass hose down into the workshop. The brass hatch in the wall goes.
+
+## Building one thing to be able to do another (Colin, 2026-12-27, thinking aloud, nothing decided or built)
+He watched a walkthrough of Mewgenics (turn-based tactics roguelike with a breeding side). Not his kind of game, too complex, but "there are concepts that we could pull from it and do in a simpler fashion, like building this to be able to do this, building that to be able to do that". He also likes that it looks hand done AND polished, and how much character it has.
+Producer's proposals, open: (1) the machine in the garage joins two things into one contraption; (2) at a lamp he picks one of three things; (3) contraptions open places in town. Own ideas and own look only, nothing taken over from that game.
