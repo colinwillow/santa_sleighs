@@ -14,8 +14,8 @@ export async function dress(S, H, G) {
   let cold = 0, done = false; const can = () => free() && !WR.busy && !H.TH?.busy;
   // ---- the trousers, the boot
   const WR = await wear(S, H, G);
-  const near = V(PANTS[0], 1.0, .2), boot = V(ICE[0], .3, ICE[1]);
-  use({ at: () => out(near), r: 1.25, icon: 'wear', lead: .1, edge: () => p.pants, when: () => can() && !wears.pants && !H.TH?.held, go: () => WR.pants() });
+  const near = V(PANTS[0], 1.0, PANTS[2] + .15), boot = V(ICE[0], .3, ICE[1]);
+  use({ at: () => out(near), r: 1.3, icon: 'wear', lead: 1.5, edge: () => p.pants, when: () => can() && !wears.pants && !H.TH?.held, go: () => WR.pants() });
   // ---- the ice: three blows, whatever he hits it with; the hand button is a kick
   let ice = 3, shake = 9; const bits = Array.from({ length: 9 }, (_, i) => ({ g: p['shard' + i], v: V(), w: 0, y: 0 })), sx = out(V(ICE[0], 0, ICE[1])), foe = { id: 'ice', pos: V(sx.x, .035, sx.z), r: .30, h: .5, alive: true, calm: true, hit: () => { blow(); return true; } }; S.foes ||= []; const wall = { x: sx.x, z: sx.z, r: .27, y0: 0, y1: .34, n: 'ice' }; S.solids.push(wall); let armed = false;
   const blow = () => { if (ice <= 0 || shake < .16) return; ice--; shake = 0; K.say(ice ? 'ga_crack' : 'ga_ice', 1, ice ? 1 : 1.1); if (ice) return; p.ice.visible = false; foe.alive = false; for (const l of [S.foes, S.solids]) { const i = l.indexOf(l === S.foes ? foe : wall); if (i >= 0) l.splice(i, 1); } bits.forEach((b, i) => { const a = i * .7; b.g.position.set(ICE[0] + Math.cos(a) * .15, .15, ICE[1] + Math.sin(a) * .15); b.v.set(Math.cos(a) * 1.7, 2 + (i % 3) * .7, Math.sin(a) * 1.7 + .5); b.w = 5 + i; }); };
