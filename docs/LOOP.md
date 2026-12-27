@@ -61,3 +61,11 @@ The bar, before a weapon counts as finished:
 5. It gets bigger the longer or better he uses it, and it has a DOWN that is worth it.
 6. Big from the game camera on an upright phone, at the size it really has there.
 ONE weapon at a time to this bar, no new ones until it is reached. Order: snow cannon first (the one he named), then rocket fist, then the bell shotgun, then a pass over what we have; what can't be made good goes into another one through the machine.
+
+## THE TOY ARMY (Colin, 2026-12-27)
+"Little toy soldiers that shoot at you and parachute down, and little ground troops, and there's 50 or 100 of them and you're mowing through them, like a literal battlefield." "Larger than life, a war battlefield feeling with Santa and toys." "A few variations of toy soldiers would give us something closer to human combat while sticking with the toy theme." "Different zones having different styles of toys"; they may come back in other zones too. Drawings: images/feedback/push/soldiers/ (1_street, 2_lineup, 3_garage), made by docs/vision/gen_soldiers.py. Not built.
+Producer's proposal, open:
+- Start with three: rifleman (many, one hit, shoots corks), paratrooper (hangs on wires and lamps, can be shot down), tin tank (several hits, loses pieces).
+- Later ones each change what he does: drummer (the others march faster while he drums: him first), glue stretcher (puts broken ones together again), officer with a whistle (they shoot in volleys), guard (shield for those behind him).
+- They act as a troop: rows, cover behind blocks and cans, they run when the officer falls. Aim: 60 to 80 on an iPhone, all as one instanced mesh with baked poses, far ones simpler; one of our big ones costs more than twenty of them.
+- Zones: soldiers = Home Street and garage; clockwork animals and dolls = toy shop; diner, North Pole, park, THE WORKS each their own kind later.
