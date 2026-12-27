@@ -44,6 +44,18 @@ The factory can be run from his garage. In hindsight a bad idea. Christmas thing
 Smashed toys pull themselves together again; in the bag they can't. Small ones fly in by themselves when he is near, so collecting never becomes work; big ones he has to stuff in. It kicks, sneezes, fights with itself, and an elf looks out and complains. Full = heavy, and a full bag hits hardest. It carries presents, weapons, elves and kids as well.
 **What it means:** he puts every mistake in a bag and carries it on his back, until it bursts.
 
+## NOBODY LISTENS TO HIM (Colin's idea, Dec 27, thinking out loud: "might be something fun to play with"; NOT decided, nothing built)
+**Colin:** he is "sort of like an unsung hero". People "just kind of like come up and start spilling everything, saying their piece to him"; he grumbles that he was up all night saving the town from the toys, "but it just goes right past her". "It's not that he's necessarily hiding ... he kind of has to handle business and no one is even aware or appreciative." The feel is the mumbling office clerk nobody hears: they answer with "a package quick response" and go on with what they wanted to say. "Almost every interaction in the town", except those who genuinely love him, like the mailman.
+**Producer's proposal, open to Colin:**
+- He may still have caused it. He simply doesn't hide it: he says it plainly, low, once, and nobody takes it in. This would replace most of the cover-up below.
+- Everybody has their own way of not listening (Karen: the list; Walter: his own story; Glenn: thinks it is about the contest). Otherwise the joke wears out.
+- Two or three people do listen, so it hurts and pays off: Eddie the mailman believes every word; Rosie has seen it herself.
+- The evidence stands behind them while they talk (a gnome on the roof, a claw mark in the door), and they never turn round.
+- Late in the game somebody finally asks "Long night?" and waits for the answer. He has nothing to say.
+- THE RHYTHM (Colin, Dec 27, on the first sample: "he says way too much and she doesn't say enough"): at the start he only grunts. Then the other one talks and talks. "Can you do that?" gets NO reaction and needs none, they are already on to the next thing; it comes again, still nothing. Only at the very end a real wait of about two seconds, and then "grumble grumble grumble". Never a quick reply, never line against line. "It's a rhythm thing. There's a lot of space and not an immediate reaction."
+- So what happened in the night comes out of THEIR mouths, without them noticing ("there was something on my roof all night. Stomping. Squirrels, probably."), not out of his.
+Samples: images/feedback/push/karen/talk_1.mp3 and talk_4.mp3 (nobody_listens.mp3 is the first one, too much of him).
+
 ## The cover-up grows
 Returns → "product recall" → "scheduled maintenance" → a magnetic sign on the plow, NORTH POLE PEST CONTROL → elves with fake mustaches as inspectors → a neighborhood meeting where a tree walks past the window behind him.
 
