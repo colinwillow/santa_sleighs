@@ -25,6 +25,8 @@ function build(B) {
   return { on, S, loose, tick(dt) { loose(); R.tick(dt); },
     bar(side, node, at, way, r, k = 1, mat, keep) { return on ? put(side, r * place(node, at, way, mat), k, keep) : 0; },
     rim(side, node, mid, axis, Rad, r, k = 1) { if (!on) return 0; const z = place(node, mid, axis), h = S[side]; h.F.hand.updateWorldMatrix(true, false); b.copy(h.F.bar(r)); h.hand.localToWorld(b).sub(p); b.addScaledVector(d, -b.dot(d)).normalize(); p.addScaledVector(b, Rad * z); n.crossVectors(d, b).normalize(); d.copy(n); return put(side, r * z, k); },
+    // only the fingers, k = how far they are closed round something of that thickness (hatbelt.js: the trim of his hat)
+    grip(side, r, k = 1) { const h = S[side]; if (!h.F || !(k > 0)) return; keep(); h.F.lay(h.F.round({ p: h.F.bar(r), d: h.thumb, r }), k); h.hand.updateMatrixWorld(true); },
     rein(side, v, lift) { const h = S[side]; if (!h.F) return v.setFromMatrixPosition(h.hand.matrixWorld); if (lift) R.hand(side, R.at(side, 'fist', to).add(lift)); close(h, STRAP); return h.hand.localToWorld(v.copy(h.F.bar(STRAP))); } };
 }
 
