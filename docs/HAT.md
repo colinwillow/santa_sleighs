@@ -24,6 +24,11 @@ Everything older about the hat (springs, flips, plucking it, hovering over him) 
 - WORN: the hat, goggles and neck of his model, untouched. IN THE AIR, on his belt, in his hand: the whole hat below. `O.look` = true while it is his model's.
 - They change places once each way: when it lets go, and coming home at the moment his goggles snap down (`looksBy` in hatoff.js). `HAT.fit` lays the whole hat onto the cloth of the old one, so both have the same outline then; the white trim is folded in under the strap and comes out as it rises.
 - His body has both kinds of forehead and neck in one list of triangles; each look draws its stretch of it, so it costs nothing extra.
+- Same paint: `act/hatsame.py` lays the paint of his model's hat onto the whole one, point for point (run `hatpaint.py` first: trim, lining, bobble). No patch any more. Same highlight in the shader. Colin, Dec 27, through the producer: match them, so the change is not seen even in slow motion.
+- Triangles with outline: worn 717, in the air 2,140.
+- The lens: in a fall it stays at most `CAM.behind` (.85 m) above where it belongs, so his boots stay in the picture.
+- THE TAIL IS A WINDSOCK in the air (`santa/hatsock.js`, table `SOCK`; Colin, Dec 27: "when it falls, the peak ... would go straight up ... like those things that go in the wind and show you which way the wind is going"). A third shape, straight (`HAT.sock` in hatmesh.js), and seven links that the air moves: falling = straight up, rising = it whips over, chasing him = streams out behind, slow = goes soft and tips over. Straight from .30 m off his head on, falls over to its side over the last .40 m (`LIFE.shape.tail`). Thrown too (`O.flies`); in his hand and on his belt it is as before.
+- `?hat=dec27b` = the crooked tail of before, to compare.
 - `?hat=old` = the old one everywhere, `?hat=dec27` = the whole one on his head too.
 
 ## THE WHOLE HAT, for everybody since Dec 27, `?hat=old` = the piece cut out of his model, to compare (`hatmesh.js`, `goggles.js`)
