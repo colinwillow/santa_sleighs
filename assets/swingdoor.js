@@ -27,7 +27,7 @@ export function swings(A, { part = 'door', act = 'open', bell = null, ring = nul
   inv.copy(D.matrixWorld).invert(); D.traverse(o => { if (o.isMesh && !o.userData.packed && !o.geometry.isInstancedBufferGeometry && o.geometry.attributes.position?.count) { o.geometry.computeBoundingBox(); b.union(k.copy(o.geometry.boundingBox).applyMatrix4(m.multiplyMatrices(inv, o.matrixWorld))); } });
   const e = b.max.x > -b.min.x ? 1 : -1, W = e > 0 ? b.max.x : -b.min.x, H = b.max.y; let R = DOOR.body;
   // a: how far the free edge stands towards +z of the closed door; w: how fast. s: the side he came from
-  let a = 0, w = 0, wrote = D.rotation.y, wrotek = 0, s = 0, lean = null, t0 = 0, seen = -1, clock = 0, still = true, jolt = 0, S = null, P = null, thud = -9, z1 = 0, wag = 0, wait = 0, back = 0, slam = false; const B1 = ring && A.parts[ring];
+  let a = 0, w = 0, wrote = D.rotation.y, wrotek = 0, s = 0, lean = null, t0 = 0, seen = -1, clock = 0, still = true, jolt = 0, S = null, P = null, thud = -9, squeak = -9, z1 = 0, wag = 0, wait = 0, back = 0, slam = false; const B1 = ring && A.parts[ring];
   const shook = shakes.map(n => A.parts[n]).filter(Boolean).map(g => ({ g, p: g.position.clone() })), foes = new Map();
   const frame = () => { if (seen === clock) return; seen = clock; D.parent.updateWorldMatrix(true, false); out.compose(home, q0, one).premultiply(D.parent.matrixWorld); inv.copy(out).invert(); };
   const here = p => { frame(); v.copy(p).applyMatrix4(inv); v.x *= e; return v.y > -.7 && v.y < H; };
@@ -57,7 +57,7 @@ export function swings(A, { part = 'door', act = 'open', bell = null, ring = nul
           if (locked?.()) { if (lean.t > .06 && !lean.done) { lean.done = true; if (lean.sp > 1.6 && clock - thud > 1.8) { thud = clock; back = .2; lean = null; say(D, 'sd_thud', .9, .7); say(D, 'sd_hip', .6, .8); say(D, 'sd_rattle', .6, .8); window.VOICE?.say?.('hit', true); gag?.(); } else if (clock - thud > 1.8) { thud = clock; say(D, 'sd_rattle', .3, .9); } } return; }
           if (lean.t >= lean.hold) { const L1 = lean; lean = null; z1 = 0; if (L1.sp > DOOR.slow) flies(s, L1.sp, x); else { w = -s * 1.4; opens?.(0); say(D, 'sd_creak', .35, 1); if (bell) say(D, bell, .35, .95); } } return; } }
       if (to === null) return;
-      if (shut && inside && into > .3 && s * z > -.05) { const f = clamp((into - DOOR.slow) / (9 - DOOR.slow), 0, 1); lean = { t: 0, sp: Math.max(into, .5), hold: DOOR.hold * FEEL.resistance * (into < DOOR.slow ? .6 : 1 - DOOR.quick * f) }; z1 = z; say(D, 'sd_hip', .25 + .5 * f, .9); if (lean.hold > .02 || locked?.()) return; lean = null; flies(s, into, x); }
+      if (shut && inside && into > .3 && s * z > -.05) { const f = clamp((into - DOOR.slow) / (9 - DOOR.slow), 0, 1); lean = { t: 0, sp: Math.max(into, .5), hold: DOOR.hold * FEEL.resistance * (into < DOOR.slow ? .6 : 1 - DOOR.quick * f) }; z1 = z; if (!locked?.() || clock - thud > 1.8) say(D, 'sd_hip', .25 + .5 * f, .9); if (lean.hold > .02 || locked?.()) return; lean = null; flies(s, into, x); }
       if (firm()) { const o = s * Math.max(0, DOOR.body - s * z); if (s * z > -.2 && inside) { v.set(0, 0, 1).transformDirection(out).multiplyScalar(o); P.pos.x += v.x; P.pos.z += v.z; } return; }
       give(to, s, dt); if (Math.abs(a) > .3 && into > .5) tell(.35); },
     // something else throws it open; q = the side it comes from
@@ -89,9 +89,9 @@ export function swings(A, { part = 'door', act = 'open', bell = null, ring = nul
     const n = Math.max(1, Math.ceil(dt / .008)), h = dt / n, k1 = DOOR.spring / (FEEL.swing * FEEL.swing), c1 = DOOR.drag * FEEL.damping / FEEL.swing, r1 = DOOR.rub * FEEL.damping / FEEL.swing;
     if (!lean) for (let i = 0; i < n; i++) { const w0 = w, a0 = a; if (bag || L.hold) { if (w * a < 0) w = 0; } else w -= a * k1 * h; w *= Math.exp(-c1 * h); w -= Math.sign(w) * Math.min(Math.abs(w), r1 * h);
       const over = Math.abs(a) - (DOOR.most - .12); if (over > 0) { w -= Math.sign(a) * over * DOOR.stop * h; w *= Math.exp(-9 * h); } a = clamp(a + w * h, -DOOR.most - .06, DOOR.most + .06);
-      if (w0 * w < 0 && Math.abs(a) > .12) { say(D, 'sd_creak', clamp(Math.abs(a) * .3, .05, .4), .85 + .25 * (1 - Math.abs(a) / DOOR.most)); wag = Math.max(wag, .35); } if (a0 * a < 0 && Math.abs(w) > .5) { /* through its frame: a flap, each time softer */ const f = clamp(Math.abs(w) / 7, 0, 1); say(D, 'sd_swing', .06 + .5 * f, .75 + .3 * f); say(D, 'sd_rattle', .05 + .4 * f, .8 + .1 * f); }
+      if (w0 * w < 0 && Math.abs(a) > .12 && clock - squeak > .25) { squeak = clock; say(D, 'sd_creak', clamp(Math.abs(a) * .45, .06, .5), .85 + .25 * (1 - Math.abs(a) / DOOR.most)); wag = Math.max(wag, .35); } if (a0 * a < 0 && Math.abs(w) > .5) { /* through its frame: a flap, each time softer */ const f = clamp(Math.abs(w) / 7, 0, 1); say(D, 'sd_swing', .06 + .5 * f, .75 + .3 * f); say(D, 'sd_rattle', .05 + .4 * f, .8 + .1 * f); }
       if (P && !L.off) his(h); others(h); }
-    if (!lean && Math.abs(a) < .022 && Math.abs(w) < .26) { a = w = 0; still = true; say(D, 'sd_latch', .4, 1.1); say(D, 'sd_rattle', .16, 1.3); } }
+    if (!lean && Math.abs(a) < .022 && Math.abs(w) < .26) { a = w = 0; still = true; if (!firm()) { say(D, 'sd_latch', .18, 1.1); say(D, 'sd_rattle', .16, 1.3); } } }
   // the leaf that comes back meets him: it leans on him and waits, it never moves him
   const his = h => { if (!s || !here(P.pos) || firm()) return; const to = room(v.x, v.z, R - .02, s); if (to !== null) { const w0 = w; give(to, s, h); if (Math.abs(w0) > 1.5 && w0 * w <= 0 && clock - thud > .4) { thud = clock; say(D, 'sd_rattle', .3, .9); } } };
   const z1side = p => { here(p); const bz = v.z, bx = v.x; here(P.pos); return bz * v.z < 0 && Math.abs(bx - W / 2) < 1.2; };
