@@ -51,3 +51,11 @@
 - The plow stands on the verge in the whole town (`PLOUGH.aside`), or nothing gets past it. Mail truck: Home Street west of the plow's bank. Ice cream truck: Back Street, before the park.
 - The fallen snow in Home Street frays out at both ends (`soft` in `cover()`, assets/cars/drive/snow.js).
 
+
+## Shop doors: what is open (Dec 27)
+- Limit 170,000 triangles. In the doorway two shops go over it for about half a second: gun shop on the way IN 209,000, diner on the way OUT 196,000. The gun shop on the way out touches 175,000 for a moment; club and toy shop stay under. Standing inside, all four are under.
+- Upright, test browser only. Sideways not measured again since the last door changes (before them about 227,000).
+- Left as it is until Colin has walked through both on his phone. If it stutters there: the street's side of the door is the place to save (`S.peep`, assets/see.js).
+
+## His car on the wider streets (Dec 27)
+- The coupe once round the ring along the middle, flat out (15 m/s, 25 s): touches nothing. 1.5 m off the middle to either side at three quarters of the gas: nothing on Main Street, Back Street, the hill and Home Street west of the plow. Only the old, narrow Home Street brushes there: the snow bank on one side, parked cars and the sleigh on the other. Test browser only.

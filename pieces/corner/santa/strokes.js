@@ -11,7 +11,7 @@ export function strokes(H) {
       if (flicks !== (P.flicks || 0)) { F.jump2(P.pos); if (Math.hypot(P.vel.x, P.vel.z) > 2) F.dash(P.pos, way()); }
       if (g && !ground && !own && -P.lastVy > LAND.from) F.land(P.pos, Math.min(1, (-P.lastVy - LAND.from) / (LAND.full - LAND.from)));
       if ((P.rollT > 0 && roll <= 0) || (P.frollT > 0 && froll <= 0 && !own)) F.roll(P.pos, way());
-      const on = H.M.step.down(P.phase, H.M.W); if (P.sprint > .5 && g) for (const s of [0, 1]) if (on[s] && !foot[s] && !(s && H.M.own === 'elf/')) F.land(at.copy(H.M.step.foot(s)).setY(P.pos.y), .02); foot = [on[0], on[1]];
+      const on = H.M.step.down(P.phase, H.M.W); if (P.sprint > .5 && g) for (const s of [0, 1]) if (on[s] && !foot[s] && !(s && H.M.own === 'elf/')) F.stride(at.copy(H.M.step.foot(s)).setY(P.pos.y), .02, P.vel); foot = [on[0], on[1]];
       if (P.slideT > 0 && g) F.slide(P.pos, way()); }
     ground = g; jumps = P.jumps; flicks = P.flicks || 0; roll = P.rollT; froll = P.frollT; };
 }

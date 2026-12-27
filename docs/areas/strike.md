@@ -18,3 +18,6 @@ Flat brush strokes and thrown snow with an ink edge, few frames, no glow. One sh
 | `const t = FX.throwTrail(object)` | something that flies; ends when it lies still, or `t.stop()` |
 
 Sizes and tails of the strokes: `SLASH` at the top of the file. The strokes run a little farther out than the hand (1.5 x, cane 1.18 x), so they are seen past his back; a hit he hides himself is lifted to over his shoulder.
+
+## Snow off his heels when he sprints (Dec 27)
+`FX.stride(pos, k, vel)`: two or three crumbs a step (`STEP`), no two alike, they tumble, flatten where they fall and are gone within .85 s. Before, every step threw five upright puffs of one drawing: they stood on the road like mushrooms. The puffs of jump and landing (`puffs`) are now flatter, tilted and of mixed size too.
