@@ -1,5 +1,6 @@
 // MANNERS (Colin, Dec 27: "I like the idea that he takes off his hat when he goes inside, maybe he just tucks it in the side of his belt, or maybe he takes it off when he walks up to a lady"). In other people's rooms he takes the hat off with his right hand and tucks it into his belt, at the right hip towards the back; on his way out it goes back on. The first woman he comes close to on each visit gets a nod.
 // const BE = hatBelt(S, H, HT)   HT = hatthrow.js; BE.draw() last before the picture, before HT.life.run()      BE.state: on | off (on its way down) | chest | belt | back (on its way up)
+// THE CANE IS IN HIS RIGHT HAND nearly always (in the town from the start): then the left hand does all of it, mirrored, and the hat hangs at his left hip. h = 1 right, -1 left, chosen when he reaches for it.
 // Nothing waits for it: his legs, his jumps and his left hand go on. A hand that is busy is left alone, then the hat stays where it is until the hand is free. While it is in the belt nothing blows it away (its brain, hatlife.js, has mode `hand`)
 import * as T from 'three';
 import { limbs } from '../../../assets/home/limbs.js';
@@ -12,16 +13,18 @@ export const MANNERS = { rooms: /^(club|guns|shop|toyshop)/, in: 1.1, wait: 2.5,
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), Q = () => new T.Quaternion(), rad = Math.PI / 180, sm = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 export function hatBelt(S, H, HT) {
   const { B, P, M } = H, life = HT.life, O = life.O, K = MANNERS, L = limbs(B), bone = n => B.bones['mixamorig_' + n], head = bone('Head'), hips = bone('Hips'), chest = bone('Spine2'), neck = bone('Neck');
-  let pend = 0, state = 'on', t = 0, room = null, inAt = V(), away = 0, inT = 0, greeted = false, nod = 9, hand = 0, look = 0, lady = false, tug = 9; const a = V(), b = V(), c = V(), to = V(), from = V(), was = V(), hv = V(), v0 = V(), q = Q(), q2 = Q(), qa = Q(), q0 = Q(), m = new T.Matrix4(), m2 = new T.Matrix4(), one = V(1, 1, 1), sw = { x: 0, z: 0, vx: 0, vz: 0 }, side = V(), fwd = V(), Y = V(0, 1, 0), X = V(1, 0, 0), Z = V(0, 0, 1);
-  const axes = () => { side.set(-Math.cos(P.yaw), 0, Math.sin(P.yaw)); fwd.set(Math.sin(P.yaw), 0, Math.cos(P.yaw)); };
+  let h = 1, pend = 0, state = 'on', t = 0, room = null, inAt = V(), away = 0, inT = 0, greeted = false, nod = 9, hand = 0, look = 0, lady = false, tug = 9; const a = V(), b = V(), c = V(), to = V(), from = V(), was = V(), hv = V(), v0 = V(), q = Q(), q2 = Q(), qa = Q(), q0 = Q(), m = new T.Matrix4(), m2 = new T.Matrix4(), one = V(1, 1, 1), sw = { x: 0, z: 0, vx: 0, vz: 0 }, side = V(), fwd = V(), Y = V(0, 1, 0), X = V(1, 0, 0), Z = V(0, 0, 1);
+  const axes = () => { side.set(-Math.cos(P.yaw), 0, Math.sin(P.yaw)).multiplyScalar(h); fwd.set(Math.sin(P.yaw), 0, Math.cos(P.yaw)); };
   const point = (bn, [r, u, f], o) => o.setFromMatrixPosition(bn.matrixWorld).addScaledVector(side, r).addScaledVector(Y, u).addScaledVector(fwd, f);
   // whose room is it
   const where = () => { if (window.WALTER?.in) return 'walter'; const r = roomOf(P.pos), id = r && (r.A.item?.id || r.A.root.name || ''); return id && K.rooms.test(id) ? id : null; };
   const idle = () => !S.calm && !S.down && P.grounded && !(P.rollT > 0) && !(P.frollT > 0) && !(P.slideT > 0) && !P.flip && B.root.visible;
-  const handFree = () => idle() && !window.ARM?.hands?.r && !(H.F?.busy || H.F?.sore) && !(S.sack?.hands > 1) && !H.hand?.() && !M.over?.();
+  const free1 = q => q > 0 ? !window.ARM?.hands?.r : !window.ARM?.hands?.l && !(S.sack?.hands > 0);
+  // which hand: while the hat is on his head whichever is free, the right one first; after that the one that began
+  const handFree = () => { if (state === 'on' && tug > K.tug) h = free1(1) || !free1(-1) ? 1 : -1; return free1(h) && still(); }, still = () => idle() && !(H.F?.busy || H.F?.sore) && !(S.sack?.hands > 1) && !H.hand?.() && !M.over?.();
   // its place in his belt: upside down, the brim behind the leather, the tail hangs by itself
-  const beltAt = (o, r) => { point(hips, K.at, o); r.setFromAxisAngle(Y, P.yaw + (180 - K.turn) * rad); r.multiply(q2.setFromAxisAngle(X, Math.PI + (K.lean * rad + sw.x))).multiply(q2.setFromAxisAngle(Z, sw.z)).multiply(O.up); return o; };
-  const put = (p, r, k) => { m.makeRotationFromQuaternion(r); m2.makeTranslation(-O.mid.x, -O.mid.y, -O.mid.z); m.multiply(m2); /* flat against him */ const f = 1 - (1 - K.flat) * k, s = 1 - (1 - K.small) * k; const w = P.yaw - K.turn * rad; a.set(Math.sin(w), 0, Math.cos(w)); const e = m.elements; for (let i = 0; i < 4; i++) { const x = e[i * 4], y = e[i * 4 + 1], z = e[i * 4 + 2], d = x * a.x + z * a.z; e[i * 4] = (x - a.x * d) * s + a.x * d * f; e[i * 4 + 1] = y * s; e[i * 4 + 2] = (z - a.z * d) * s + a.z * d * f; } m.setPosition(e[12] + p.x, e[13] + p.y, e[14] + p.z); O.slack = k; O.hat.matrix.copy(m); O.hat.matrixWorldNeedsUpdate = true; };
+  const beltAt = (o, r) => { point(hips, K.at, o); r.setFromAxisAngle(Y, P.yaw + (180 - K.turn * h) * rad); r.multiply(q2.setFromAxisAngle(X, Math.PI + (K.lean * rad + sw.x))).multiply(q2.setFromAxisAngle(Z, sw.z)).multiply(O.up); return o; };
+  const put = (p, r, k) => { m.makeRotationFromQuaternion(r); m2.makeTranslation(-O.mid.x, -O.mid.y, -O.mid.z); m.multiply(m2); /* flat against him */ const f = 1 - (1 - K.flat) * k, s = 1 - (1 - K.small) * k; const w = P.yaw - K.turn * h * rad; a.set(Math.sin(w), 0, Math.cos(w)); const e = m.elements; for (let i = 0; i < 4; i++) { const x = e[i * 4], y = e[i * 4 + 1], z = e[i * 4 + 2], d = x * a.x + z * a.z; e[i * 4] = (x - a.x * d) * s + a.x * d * f; e[i * 4 + 1] = y * s; e[i * 4 + 2] = (z - a.z * d) * s + a.z * d * f; } m.setPosition(e[12] + p.x, e[13] + p.y, e[14] + p.z); O.slack = k; O.hat.matrix.copy(m); O.hat.matrixWorldNeedsUpdate = true; };
   const go = s => { state = s; t = 0; };
   // it leaves his head; from now on it is mine
   function takes() { if (!life.take()) return false; O.bare(true); say(B.root, 'ht_cloth', .6, 1.1); from.copy(O.mid).applyMatrix4(head.matrixWorld); q0.setFromRotationMatrix(head.matrixWorld); return true; }
@@ -33,11 +36,11 @@ export function hatBelt(S, H, HT) {
     if (state === 'on' && deep && !O.free && life.ready && HT.state === 'head' && handFree()) go('off'); else if (state === 'belt' && !room && handFree()) go('back'); }
   // the clip has posed him: his arm and his bow come on top of it
   const pose = M.pose; M.pose = dt => { pose(dt); if (!life.full || !O.whole) return; if (!(dt > 0)) return; pend += dt; axes(); thinks(dt); t += dt; nod += dt; tug += dt; let want = 0; const free = handFree();
-    if (nod < K.lady.nod) { const u = nod / K.lady.nod, k = sm(u / .3) * (1 - sm((u - .55) / .45)) * K.lady.deep * rad; for (const [n, w] of [[neck, .45], [head, .55]]) { n.parent.getWorldQuaternion(q); qa.setFromAxisAngle(b.copy(side).negate(), k * w); n.quaternion.premultiply(q2.copy(q).invert().multiply(qa).multiply(q)); n.updateMatrixWorld(true); } if (state === 'belt' && free && u < .85) { point(chest, K.lady.hand, to); want = 1; } }
+    if (nod < K.lady.nod) { const u = nod / K.lady.nod, k = sm(u / .3) * (1 - sm((u - .55) / .45)) * K.lady.deep * rad; for (const [n, w] of [[neck, .45], [head, .55]]) { n.parent.getWorldQuaternion(q); qa.setFromAxisAngle(b.copy(side).multiplyScalar(-h), k * w); n.quaternion.premultiply(q2.copy(q).invert().multiply(qa).multiply(q)); n.updateMatrixWorld(true); } if (state === 'belt' && free && u < .85) { point(chest, K.lady.hand, to); want = 1; } }
     if (state === 'off' || state === 'chest') { if (life.mode === 'head') { if (!free) go('on'); else { to.copy(O.mid).applyMatrix4(head.matrixWorld).addScaledVector(side, .13).addScaledVector(Y, .05); want = 1; if (t > K.reach) { if (takes()) t = 0; else go('on'); } } } else { want = free && holds() ? 1 : 0; } }
     else if (state === 'back') { if (t < K.reach) { if (!free) { t = 0; } else { beltAt(to, qa).addScaledVector(side, .05).addScaledVector(Y, .08); want = 1; } } else want = free && holds() ? 1 : 0; }
     if (tug < K.tug && free) { to.copy(O.mid).applyMatrix4(head.matrixWorld).addScaledVector(side, .12).addScaledVector(Y, -.03 - .03 * Math.sin(tug / K.tug * Math.PI)); want = 1; }
-    hand += (want - hand) * (1 - Math.exp(-(want ? 17 : 11) * dt)); if (hand > .01) L.arm('Right', to, sm(hand)); };
+    hand += (want - hand) * (1 - Math.exp(-(want ? 17 : 11) * dt)); if (hand > .01) L.arm(h > 0 ? 'Right' : 'Left', to, sm(hand)); };
   // where it is on its way; true = his hand is at it
   function holds() { const g = path(c, qa); if (g < 0) return false; to.copy(c).addScaledVector(side, .07).addScaledVector(Y, .06 * (1 - g)); return true; }
   // out: the middle of the hat and how it stands; gives back how far it is towards the belt, -1 = it is let go

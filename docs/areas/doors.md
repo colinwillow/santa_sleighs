@@ -30,3 +30,8 @@ Colin, Dec 27: doors swing both ways, no button. He runs, it resists a little, h
 - **Sack**: dragged through the diner, yard, Walter's and Santa's own door it comes along. Out of Walter's back door he used to stop and swing it onto his back; now it slides out behind him.
 - **Bang and stay outside**: Walter gets up, pulls the door open INWARDS, shakes his fist, slams, lock 150 s.
 - A door resists once per passage (`eased`), not again while he is still in the frame.
+
+## Dec 27, evening: hat, camera
+- **Hat** (`pieces/corner/santa/hatbelt.js`): off in the North Pole, the gun shop and the toy shop, ON in the diner. In the town he always has the cane in his right hand, so before today it never came off there at all: now the left hand does it, mirrored, and the hat hangs at his left hip. Both hands full (cane and bag): it stays on.
+- **Camera out of a door**: measured at 60 pictures a second at club, gun shop (front, yard), toy shop, Walter, diner, also with a quick turn on the spot: at most 0.26 m per picture, always behind him.
+- **Bag** dragged slowly in and out of toy shop, diner, gun shop and North Pole: comes along, never more than 1.2 m behind him.
