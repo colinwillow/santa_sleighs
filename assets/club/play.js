@@ -22,6 +22,7 @@ import { PANELS, SNOW } from './stage.js';
 import { CHURN, PIANO } from './things.js';
 import { TAKEN } from './guests.js';
 import { evening } from './evening.js';
+import { fright } from './bang.js';
 import { count } from '../../pieces/corner/people/gloria_beat.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (t, a, b) => { const x = clamp((t - a) / (b - a)); return x * x * (3 - 2 * x); }, y = FY, on = FY + TOP + .008, CX = CHURN[2], OUT = [CX, -4.118], TALL = .21, BIG = .19;
 // what stands loose on the bar: [name, how far along, off the middle, what, turned]
@@ -83,7 +84,7 @@ export function play({ aim, flakes }) {
   // ---- the pianola
   // the songs of the evening, out of the ceiling speaker, in there the only music. tone: lowest Hz, highest Hz, how much the middle sticks out; shut and open: from outside through the door
   const SONG = { vol: .52, out: .46, tone: [170, 4300, 5], shut: [45, 260, 0], open: [70, 1100, 1] }, LOOK = [SX, y + SH, CURT.z + .25]; let C = null, level = 1, part = 0;
-  const roll = { on: false, t: 0, vol: 0 }, music = (dt, p) => { const o = clamp(Math.abs(p.door.rotation.y) / 1.4), own = roll.on && !E.on; level += clamp((own ? 0 : E.vol) - level, -dt, dt); if (level > .02) A.hum(E.song, level * (A.inside ? SONG.vol : SONG.out), C?.sad?.rate ?? 1, A.inside ? SONG.tone : SONG.shut.map((v, i) => v + (SONG.open[i] - v) * o), E.t); if (A.inside && E.soon) A.soon(E.soon);
+  const BG = fright(E), roll = { on: false, t: 0, vol: 0 }, music = (dt, p) => { const o = clamp(Math.abs(p.door.rotation.y) / 1.4), own = roll.on && !E.on; level += clamp((own ? 0 : E.vol) - level, -dt, dt); if (E.hold) level = Math.min(level, .35); else if (level > .02) A.hum(E.song, level * (A.inside ? SONG.vol : SONG.out), C?.sad?.rate ?? 1, A.inside ? SONG.tone : SONG.shut.map((v, i) => v + (SONG.open[i] - v) * o), E.t); if (A.inside && E.soon) A.soon(E.soon);
     roll.vol = clamp(roll.vol + dt * (own ? 2 : -3)); if (roll.vol > 0) A.hum('cl_roll_loop', .75 * roll.vol, .965 + .035 * roll.vol); if (own) roll.t += dt; const n = count(E.song, E.t); for (let i = 0; i < 4; i++) { const k = own ? Math.max(0, Math.sin(roll.t * (7.1 + i * 1.3) + i * 2)) ** 4 * (Math.sin(roll.t * 1.7 + i) > -.4 ? 1 : 0) : roll.on && (Math.floor(n) * 7 + (n / 8 | 0)) % 4 === i ? 1 - sm(n % 1, .3, .7) : 0, g = p['keys' + i]; g.rotation.x += (.075 * k - g.rotation.x) * (1 - Math.exp(-28 * dt)); } };
   // to: the middle of the row; walk: from so many metres on the picture goes back to normal, and by then it has; in, out: seconds. The rest: camera.js, CAM.first
   // STAGE: somebody is up there when he comes in: then the ordinary picture only turns a little towards her
@@ -107,8 +108,8 @@ export function play({ aim, flakes }) {
     stools: STOOLS.map((_, i) => ['seat' + i, seatOf(i).x, seatOf(i).z]).filter((_, i) => !TAKEN.includes(i)), loose: [...LOOSE.map(([n, , , k]) => [n, k === 4 ? .06 : .04, k === 4 ? 'dn_flop' : k === 3 ? 'st_china' : 'ms_clink', null, k === 3 ? .8 : 1]), ...STOOLS.map((_, i) => ['seat' + i, .1, 'st_tin', null, .6, 2]).filter((_, i) => !TAKEN.includes(i)), ...[0, 1, 2].map(i => ['chair' + i, .92, 'st_wood', null, .9])],
     answers: [['kicked', [SNOW.at[0], y + .5, SNOW.at[1]], .75], ['pound', [PIANO.x + .2, y + .7, PIANO.z], .95]] });
   const acts = { kicked: { time: .2, quiet: true, once: true, move() { }, start(v) { if (v) thump(); } }, pound: { time: .3, quiet: true, once: true, move() { }, start(v) { if (v) { A.say('st_wood', 1, .7); roll.on = !roll.on; } } } };
-  return { acts, evening: E, get roll() { return roll; },
-    ready(B, club) { A = B; C = club; Object.assign(C, { star: null, evening: E, pile(n) { for (let i = 1; i < 5; i++) A.parts['pile' + i].visible = i < n; }, milk: m, order, roll, war, light: beam, get sway() { return sway; } });
+  return { acts, evening: E, bang: BG, get roll() { return roll; },
+    ready(B, club) { A = B; C = club; Object.assign(C, { star: null, evening: E, bang: BG, pile(n) { for (let i = 1; i < 5; i++) A.parts['pile' + i].visible = i < n; }, milk: m, order, roll, war, light: beam, get sway() { return sway; } });
       const g = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute([0, 0, 0, .05, 0, .01, .015, .004, .045, .05, 0, .01, 0, 0, 0, .015, .004, .045], 3)), M = new T.MeshBasicMaterial({ color: new T.Color(.42, .56, .50), side: T.DoubleSide }); for (let i = 0; i < 9; i++) { const q = new T.Mesh(g, M); q.visible = false; q.scale.setScalar(.7 + (i % 3) * .4); q.userData = { packed: 1, noShadow: 1, v: V() }; A.root.add(q); bits.list.push(q); }
       war.ready(A); meet(A, [{ at: [0, y, 0], r: 11, go(v) { if (!v) { war.tidy(); m.n = 0; } } }]);
       // the armchairs at the catwalk: he sinks in, she comes (gloria_floor.js)
@@ -122,7 +123,7 @@ export function play({ aim, flakes }) {
       use({ of: A, icon: 'kick', r: 1.25, at: () => wp(SNOW.at[0], SNOW.at[1] + .3), edge: () => A.parts.snowbox, when: H => !kicks && !sitter(H).busy, stand: () => { const q = wp(SNOW.at[0] - .05, SNOW.at[1] + 1.02); return [q.x, q.z, ry() + Math.PI]; }, go: boot });
       swings(A); burst(A, { part: 'door', act: 'open' }); },
     roam(x) { me = x.P; if (kicks) { kicks.t += x.dt; if (kicks.K.run(x.dt)) thump(); if (kicks.t > 1.6) kicks = null; } },
-    step(dt, p) { if (!A) return; E.step(dt, C?.sad?.rate ?? 1, A.playing); dt = Math.min(dt, .05); seatD += (seatK - seatD) * (1 - Math.exp(-2.6 * dt)); if (CAM.small?.of === A) CAM.small.dist = VIEW.far + (VIEW.near - VIEW.far) * seatD; milk(dt, p); bits.step(dt); light(dt); music(dt, p); stage(dt, p); machine(dt, p); war.step(dt, p);
+    step(dt, p) { if (!A) return; E.step(dt, C?.sad?.rate ?? 1, A.playing); BG.step(dt, A); dt = Math.min(dt, .05); seatD += (seatK - seatD) * (1 - Math.exp(-2.6 * dt)); if (CAM.small?.of === A) CAM.small.dist = VIEW.far + (VIEW.near - VIEW.far) * seatD; milk(dt, p); bits.step(dt); light(dt); music(dt, p); stage(dt, p); machine(dt, p); war.step(dt, p);
       // the pole has not been oiled since it was put up
       squeak -= dt; if (squeak < 0) { squeak = 5.2; say(p.pole, 'st_creak', .3, 1.7); } } }; }
 let squeak = 3;
