@@ -70,3 +70,13 @@ Producer's proposal, open:
 - They act as a troop: rows, cover behind blocks and cans, they run when the officer falls. Aim: 60 to 80 on an iPhone, all as one instanced mesh with baked poses, far ones simpler; one of our big ones costs more than twenty of them.
 - Zones: soldiers = Home Street and garage; clockwork animals and dolls = toy shop; diner, North Pole, park, THE WORKS each their own kind later.
 - YES from Colin to the first three, "piece by piece": rifleman and crowd, then his fight, then paratrooper, then tank (assets/army/, ?army=1). His favorite picture is 3_garage: "I just love the image of him with all the little toys on the ground and he's got the broom, that depicts it so well." So THE BROOM becomes a weapon as soon as the crowd fights: wide sweeps that push a whole row ahead of him into a heap, and the ambush in the garage is its first scene.
+
+## DAY SHIFT AND NIGHT SHIFT (Colin, 2026-12-27; idea, waits for his yes as the frame of the game)
+"At night is when the evil toys terrorize the town, things come to life ... and even our name is Silent Night Shift." "By day you do activities: creating the custom weapons, reindeer hunting, chopping wood, plowing the streets, street racing, drinking milk, going to the club. But then at night there's massive, massive titan battles and you get to use the weapons you fashioned and try them out." He asked about roguelike and roguelite. Drawings of the same street: images/feedback/push/shift/1_day.jpg, 2_night.jpg (docs/vision/gen_shift.py). It fits STORY.md part 5 ("Plow by day, clean up by night").
+Producer's proposal, open:
+- Day: calm and cozy, no clock running. Three or four things to do of your own choice, each gives something for the night (wood = fire, plowing = open roads and favors, talking = hints about what comes, parts = machine). It ends when HE clocks in at the time clock.
+- Night: one big fight, bigger every time; small ones, medium ones, then a titan. Neighborhood takes real damage.
+- Morning: what broke is broken, the neighbors complain, he denies everything; the parts in his bag fill the machine.
+- Losing: he wakes up in the snow or his chair, the night is lost, everything built stays (roguelite, not roguelike; keeps our rule: no game over). What comes and where changes from night to night.
+- A count of nights with an end (dinner at Mabel's) so the story keeps its arc.
+- Smallest test: ONE day and ONE night on Home Street, with what exists (plow, Karen's drive, machine, toy army) and one titan.
