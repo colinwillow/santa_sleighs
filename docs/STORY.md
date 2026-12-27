@@ -7,7 +7,7 @@ One clean version out of Colin's outline, the producer's second version and two 
 **What follows from it (producer; to be talked over with Colin):**
 - He never says it. One sees it: he works fast, perfectly and without looking, like someone at the same job for 400 years. Everybody in town says "Merry Christmas" to him. He never says it back. The game counts on us noticing.
 - He hates it because he has only ever worked it. Never had one (fits the ending: go to dinner).
-- Glenn next door is the mirror: loves Christmas, is bad at it. Nick hates it, is the best there is.
+- Skip next door is the mirror: loves Christmas, is bad at it. Nick hates it, is the best there is.
 - The evil toys are Christmas itself coming to get him.
 - He does NOT become jolly at the end. He is late, sits down, somebody puts a plate in front of him. He finally says it, quietly, once, annoyed. That is the whole change.
 - Two gears, never in between: calm, cozy, slow <-> insane. Music, light and camera change gear with him, he himself doesn't: same face in both.
@@ -51,7 +51,7 @@ Smashed toys pull themselves together again; in the bag they can't. Small ones f
 **Colin:** he is "sort of like an unsung hero". People "just kind of like come up and start spilling everything, saying their piece to him"; he grumbles that he was up all night saving the town from the toys, "but it just goes right past her". "It's not that he's necessarily hiding ... he kind of has to handle business and no one is even aware or appreciative." The feel is the mumbling office clerk nobody hears: they answer with "a package quick response" and go on with what they wanted to say. "Almost every interaction in the town", except those who genuinely love him, like the mailman.
 **Producer's proposal, open to Colin:**
 - He may still have caused it. He simply doesn't hide it: he says it plainly, low, once, and nobody takes it in. This would replace most of the cover-up below.
-- Everybody has their own way of not listening (Karen: the list; Walter: his own story; Glenn: thinks it is about the contest). Otherwise the joke wears out.
+- Everybody has their own way of not listening (Karen: the list; Walter: his own story; Skip: thinks it is about the contest). Otherwise the joke wears out.
 - Two or three people do listen, so it hurts and pays off: Eddie the mailman believes every word; Rosie has seen it herself.
 - The evidence stands behind them while they talk (a gnome on the roof, a claw mark in the door), and they never turn round.
 - Late in the game somebody finally asks "Long night?" and waits for the answer. He has nothing to say.
@@ -110,10 +110,10 @@ Returns → "product recall" → "scheduled maintenance" → a magnetic sign on 
 
 **Colour rule, corrected (Colin, Dec 26, evening):** "I probably shouldn't have told you to go wild with the colors ... those colors are just getting out there." So the old toy magic is NOT purple, pink and gold everywhere. Stay in our quiet palette; what is special gets ONE strong colour on a big calm surface. Bigger means scale and contrast, not more colours and more parts.
 
-## The rival next door (DECIDED by Colin, Dec 26: "Too into Christmas"; the name Glenn is still a working name)
+## The rival next door (DECIDED by Colin, Dec 26: "Too into Christmas"; his name is SKIP MERRIWEATHER, Colin, Dec 27: "Skip Merriweather is good")
 **Colin:** "Santa has sort of like, I don't want to say an arch nemesis ... just some guy in the neighborhood that him and Santa just really butt heads. They're always competing, trying to outdo each other ... Santa's like throwing stuff in his yard or plowing snow [there] ... they secretly kind of hate each other. Maybe there's a story arc where later they end up teaming up." Either "so into Christmas that Santa's almost annoyed by it", or "anti-Christmas, and Santa literally is Christmas". "Both would work great."
-**The one who is too much into Christmas (Colin's pick). The details below are the producer's proposal.** Working name GLENN. Neighborhood decorating champion, plays Santa at the mall, spotless suit, perfect teeth, clipboard. Everyone thinks he is the better Santa. He has no idea that Nick is the real one, and gives him tips. Nick can't say it. Christmas haters are common, and Karen and Walter already complain.
-- Walter lives on the one side (tidy, quiet, "That's cedar."), Glenn on the other.
+**The one who is too much into Christmas (Colin's pick). The details below are the producer's proposal.** Name: SKIP MERRIWEATHER (was GLENN). Neighborhood decorating champion, plays Santa at the mall, spotless suit, perfect teeth, clipboard. Everyone thinks he is the better Santa. He has no idea that Nick is the real one, and gives him tips. Nick can't say it. Christmas haters are common, and Karen and Walter already complain.
+- Walter lives on the one side (tidy, quiet, "That's cedar."), Skip on the other.
 - Small war, always there, never a must: plow the snow into his drive (next morning it is back in Nick's), knock over his nutcrackers, steal bulbs, turn his inflatable Santa round. He answers each time, one size bigger.
 - It feeds the story: the evil toys LOVE his house, the most Christmas on the street. His nutcrackers join them. His yard could be a fight.
 - Turn: his house is gone, he sits on the curb in his suit, first time without the smile. Nick gives him a milk. They team up; he is terrible at it and hits things with the trophy.
@@ -124,7 +124,7 @@ Picture: images/feedback/push/rival/1_fence (this is him), 3_turn (front, side, 
 "Sometimes we could throw the player for a little, do funny things." The game teaches: eat the cookies, drink the milk. Then once in a while it goes wrong. First one: the milk on Walter's table is sour. Santa drinks, gags, one short word, and pours the rest out without looking: onto Walter, who wakes up. Never the same joke twice in one house.
 
 ## The smiling neighbor: pranks and the empty suit (Colin, 2026-12-27)
-Colin is modeling him now and wants a real name (GLENN was a working name). His idea: you prank him, mess up his house, throw stuff on his lawn, put signs in his yard, plow stuff into it, even make the other neighbors mad at him. And in person, while he shows off his newest Christmas thing: one punch and he is knocked out of his clothes, stands there embarrassed and goes back inside humiliated. "Just weird funny little things like that."
+Colin is modeling him now ; his name is SKIP MERRIWEATHER (was GLENN). His idea: you prank him, mess up his house, throw stuff on his lawn, put signs in his yard, plow stuff into it, even make the other neighbors mad at him. And in person, while he shows off his newest Christmas thing: one punch and he is knocked out of his clothes, stands there embarrassed and goes back inside humiliated. "Just weird funny little things like that."
 Drawings: images/feedback/push/rival/ 11_gag.jpg (the empty suit stays standing in the air), 12_longjohns_thin.jpg (sheet for modeling). Producer's addition: the broad shoulders are padding, underneath he is scrawny. Rule: long johns from neck to ankles, slapstick, nothing more.
 For the game: TWO models with the same height and joints, he in the suit and he in the long johns; for the gag the first loses its head and hands and stands on as an empty suit for a second, then falls over.
 
