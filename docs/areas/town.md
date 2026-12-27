@@ -104,13 +104,20 @@ Where the built part stops there is a reason one can see (`ends.js`): west a fal
 - Sheets: `images/feedback/push/town/home_1.jpg` (before the yards), `home_2.jpg`. Tuning: `S.trail`, `S.spare` in `index.js` (how far behind him the budget is reckoned from, what is kept free of it).
 
 ## ?town=3 made lighter (Dec 27, STREET)
-- **Upright 390 x 844, 8 directions per spot, town fully loaded, no graphics card, no phone:** at most 153,478 triangles (Main Street, before the club) and 159 draws (the lot in the east). Tree lot 152,891, park 146,810, west 143,758, lot 138,339, back street 137,360, home corner 133,071. Before, the same way but partly not yet loaded: Main Street 242,449, tree lot 222,563, home corner 183,528, park 163,540. Sideways not measured.
+- **Upright 390 x 844, 8 directions per spot, town fully loaded, no graphics card, no phone:** at most 153,478 triangles (Main Street, before the club) and 159 draws (the lot in the east). Tree lot 152,891, park 146,810, west 143,758, lot 138,339, back street 137,360, home corner 133,071. Before, the same way but partly not yet loaded: Main Street 242,449, tree lot 222,563, home corner 183,528, park 163,540.
 - **Club, gun shop, coupe, tinker and the people** get the simpler form of `afar.js` when they are far off (`S.only` in `street.html`: name and from how many metres on; `AFAR.town`, `AFAR.sign`). Lines from 7 cm on stay: the dark cores of the neon letters are lines. Only for `?town=3`.
 - **What lies in the layout itself** is poured per square and only counted where it can be seen (`town.js`, from 5 squares on).
 - **Snow net** (`empty.js`, `level()`): level fields and even slopes along a road become one field; on the hill none longer than 2.7 m (`LONG`) unless the ground under it is flat. **Kerb stones** without underside and ends. Both also in `?town=2`.
 - **Gun shop:** guns that arrived after its door was shut stayed switched on behind it (`assets/guns/room.js`, `show()`).
 - While the town still loads, rows of firs between two places stand there until `backdrop()` has run.
 - Before / after: `images/feedback/push/town/town3_lighter.jpg`.
+- **Sideways 844 x 390** (loaded, 7 zones, 8 directions): before at most 203,823 triangles and 206 draws, 20 views over the limit; now, with TOWN's steps 2 and 3 in it, at most 167,396 (Main Street before the gun shop) and 182 draws, none over. Home corner 159,088, park 157,222, tree lot 147,006, back street 144,935, west 142,265, lot 125,065. Upright at most 162,674 (Main Street between diner and toy shop, both real) and about 139 draws there. **Main Street has hardly any room left sideways**, the other zones have 11,000 and more.
+- Toy shop and diner (`*_whole`) are in `S.only` as well: left out when none of their parts is in the picture. Sideways they become real from 5.4 m on instead of 9 (`LOW.rooms`).
+- One thing can be seen sideways: the lumps on the banks end about 20 m off instead of 28, beyond that the edge of the road is smooth.
+- `cam.aspect` stays 1 in the street, the true shape is in the projection matrix: `?town=3` reads it there, so what the picture can hold is reckoned for the wide one too. `?town=2` still reckons as before.
+- The numbers for wide pictures: `LOW` in `town.js`; `wide, kerb, stone, gone, sideways` in `AFAR` (`afar.js`). `LOW.plain` stays 1: at .5 the blown-up Santa lost his belt. `LOW.gone` not below .9: else the fences across the snow go.
+- Club and gun shop count with at most 6 m (`AFAR.reach`; planes of 40 m hang in the club, so it never became simple) and are left out when none of their parts is in the picture.
+- Before / after sideways (left before): `images/feedback/push/town/town3_sideways.jpg`. No phone.
 
 ## Life in ?town=3 (Dec 27)
 - **Mail truck** (`pieces/town/mailround.js`, numbers `MAIL` and `RING` in `plan3.js`): drives the ring for ever, 3.4 m/s, five stops of 26 s. The mailman climbs out, walks behind it, hands Santa his letter as before (`mailman(S, H, only, WAY)`, `M.ride`, `M.home`), climbs in again. It brakes for whoever is in the road, toots, pulls over when he comes in a car; the man jumps out of a car's way. One round about 4 min.
