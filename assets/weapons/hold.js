@@ -95,13 +95,13 @@ JOINT.shotgun = { a: [0, .115, -.196], b: [0, .235, -.128], face: [0, -.32, .95]
 { const fore = ['second', [0, 0, 1], [-1, .25, .1]], left = (g, fing = [-1, .25, .1], bar = [0, 0, 1]) => ({ left: [{ g }, bar, fing], elbowL: [.8, -1, 0] }), two = { left: fore, elbowL: [.8, -1, 0], elbowR: [-1, -1, -.4] };
   // broken open he holds it out to his right, so that one sees it from behind him
   const op = { at: [-.5, 1.06, .16], rot: [.02, -.62, .22], twist: .62 };
-  HOLD.shotgun = { s: .9, at: [-.58, 1.04, .32], rot: [-.06, .06, 0], elbowR: [-1, -1, -.4], twist: .5, lean: .02, ...two,
+  HOLD.shotgun = { s: .9, at: [-.76, 1.02, .34], rot: [-.06, .06, 0], elbowR: [-1, -1, -.4], twist: .42, lean: .02, ...two,
     low: RESTS.shotgun,
     // the kick: one frame and everything has gone back, the muzzle climbs, chest and belly after it; then heavily down again
-    fire: { time: .5, hit: 0, keys: [[.07, { at: [-.61, 1.12, .17], rot: [-.52, .02, .05], twist: .72, lean: -.2 }], [.2, { at: [-.61, 1.14, .18], rot: [-.6, .04, .04], twist: .68, lean: -.17 }], [.62, { at: [-.58, 1.02, .34], rot: [.02, .06, 0], twist: .47, lean: .05 }]] },
+    fire: { time: .5, hit: 0, keys: [[.07, { at: [-.8, 1.12, .18], rot: [-.52, .02, .05], twist: .6, lean: -.2 }], [.2, { at: [-.8, 1.14, .19], rot: [-.6, .04, .04], twist: .56, lean: -.17 }], [.62, { at: [-.76, 1.0, .36], rot: [.02, .06, 0], twist: .4, lean: .05 }]] },
     reload: { time: 1.15, hit: 0, carry: { hand: 'Left', part: 'fresh', from: .3, to: .56, c: [0, 0, -.02], out: .05 }, keys: [
       [.05, { ...op, rot: [-.1, -.5, .1], ...left([0, .275, .47]) }], [.17, { ...op, rot: [.12, -.62, .22], ...left([0, .1, .43]) }], [.31, { ...op, ...bag }], [.35, { ...op, ...bag }],
-      [.5, { ...op, ...left([0, .52, .02], [-.8, -.3, .6], [1, 0, 0]) }], [.56, { ...op, ...left([0, .47, .1], [-.8, -.3, .6], [1, 0, 0]) }], [.65, { ...op, rot: [.06, -.6, .2], ...left([0, .08, .42]) }], [.72, { ...op, at: [-.48, 1.1, .14], rot: [-.22, -.5, .1], ...left([0, .275, .47]) }], [.82, { at: [-.56, 1.05, .3], rot: [-.02, -.12, .04], twist: .55 }]] } }; }
+      [.5, { ...op, ...left([0, .52, .02], [-.8, -.3, .6], [1, 0, 0]) }], [.56, { ...op, ...left([0, .47, .1], [-.8, -.3, .6], [1, 0, 0]) }], [.65, { ...op, rot: [.06, -.6, .2], ...left([0, .08, .42]) }], [.72, { ...op, at: [-.48, 1.1, .14], rot: [-.22, -.5, .1], ...left([0, .275, .47]) }], [.82, { at: [-.72, 1.03, .32], rot: [-.02, -.06, .04], twist: .48 }]] } }; }
 HOLD.hook_green = HOLD.hook;
 // WITH ONE HAND, the bag in the other (G.one, arm.js; Colin, Dec 27): from the hip, his chest and his left arm stay the bag's, so the whole aim is in the right arm. The shot throws it up and him round, he opens it with a jerk of the wrist, and shuts it with another
 HOLD.shotgun.one = { at: [-.62, 1.0, .34], rot: [-.04, 0, 0], elbowR: [-.5, -.5, -1],
