@@ -16,7 +16,7 @@ export function tipper(H, A, C) {
   // fist, the way the mouth looks, the middle of the belly; both hands
   R.pose = dt => { const X = TIP, e = sm(R.t, .05, X.set), l = sm(R.t, .16, X.up), beat = pouring() ? Math.max(0, Math.sin(R.t * X.beat * 6.283)) ** 2 : 0; R.fist.lerpVectors(J.fist, J.at, e); own(.22 * Math.sin(e * Math.PI), 0, .10 * Math.sin(e * Math.PI), a); R.fist.add(a); R.fist.y += .018 * beat; R.down.copy(J.dir).lerp(J.down, e); if (R.down.lengthSq() < .01) own(.5, -.5, .5, R.down); R.down.normalize();
     // the belly goes round his left side, never through him
-    R.was.copy(R.goal); a.copy(R.fist).addScaledVector(J.down, -(X.long[0] + (X.long[1] - X.long[0]) * R.u)); own(-.05, 0, -.06, b); a.add(b); a.y += X.hop * beat; R.goal.lerpVectors(J.belly, a, l); own(.55 * Math.sin(l * Math.PI), .05 * Math.sin(l * Math.PI), 0, b); R.goal.add(b);
+    R.was.copy(R.goal); a.copy(R.fist).addScaledVector(J.down, -((J.long || X.long)[0] + ((J.long || X.long)[1] - (J.long || X.long)[0]) * R.u)); own(-.05, 0, -.06, b); a.add(b); a.y += X.hop * beat; R.goal.lerpVectors(J.belly, a, l); own(.55 * Math.sin(l * Math.PI), .05 * Math.sin(l * Math.PI), 0, b); R.goal.add(b);
     const back = 1 - sm(R.t, X.out + .15, X.end); own(.12, 1, .10, a); own(.55, -.1, .8, fi); own(1, -.5, -.2, c); A.reach('Left', R.fist, a, fi, c, 1); A.grab('Left', 1);
     // the right one under the belly, on his side of it
     const k = sm(R.t, .30, X.up) * back; if (k > .004) { C.ring(9, a); own(-.17, -.16, -.13, b); a.add(b); a.y = Math.min(a.y, P.y + 1.58); own(.45, .75, .55, pm).normalize(); own(.35, .75, .35, fi); A.rig.hand('Right', a, { at: 'palm', palm: pm, fingers: fi, k, lean: .12 }); } B.root.updateMatrixWorld(true); };
