@@ -65,7 +65,9 @@ if (!q.has('shot')) import('./assets/god.js').then(m => m.god(S, H, sheet, { get
 // all shaders at once, beside the page where the phone can do that; the sign goes on flickering meanwhile
 if (LD || AR) { cam.updateMatrixWorld(); await Promise.race([r.compileAsync(S.scene, cam).catch(() => {}), new Promise(k => setTimeout(k, 6000))]); }
 step(0);
-let unseen = 0; if (!q.has('shot')) (function loop(n) { requestAnimationFrame(loop); const ms = n - last, dt = Math.min(.1, Math.max(0, ms / 1000)); last = n; /* behind the loading picture nobody sees it: one frame in fifteen, the time belongs to what is still being fetched */ const hid = FS?.still || window.COVER; if ((!MENU.open || window.COVER) && !(hid && ++unseen % 15)) { if (!window.COVER) SH.tick(ms); step(hid ? 0 : dt); } })(last);
+// a frame that breaks is never the end: whoever holds his controls lets go (assets/use.js, ends), and the next frame begins fresh
+const { rescue } = await import('./assets/use.js'), broke = e => { rescue(); (window.reportError || console.error)(e); };
+let unseen = 0; if (!q.has('shot')) (function loop(n) { requestAnimationFrame(loop); const ms = n - last, dt = Math.min(.1, Math.max(0, ms / 1000)); last = n; /* behind the loading picture nobody sees it: one frame in fifteen, the time belongs to what is still being fetched */ const hid = FS?.still || window.COVER; if ((!MENU.open || window.COVER) && !(hid && ++unseen % 15)) { if (!window.COVER) SH.tick(ms); try { step(hid ? 0 : dt); } catch (e) { broke(e); } } })(last);
 // ?fps=1: everything about the speed in one screenshot (sharp.js)
 if (q.get('fps') !== '0' && !q.has('shot')) import('./assets/fps.js').then(m => m.counter(() => MENU?.open || document.body.classList.contains('ld')));
 if (q.has('fps') && q.get('fps') !== '0') SH.panel(() => MENU.open);

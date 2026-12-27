@@ -47,6 +47,8 @@ const NEW = {
 };
 for (const k in NEW) ICON[k] ||= NEW[k];
 
+// who takes his controls away for a while adds here how he gets them back AT ONCE. When a frame breaks, street.html calls them all: a scene may end badly, the game goes on
+export const ends = new Set();
 const all = new Set(), w = new T.Vector3(); let B = null, cur = null, lost = 0, since = 0, finger = null, key = false, held = 0, spent = false, running = false, tapped = null, H = null, last = '';
 export const uses = { all, get now() { return cur; }, get held() { return held; } };
 export function use(o) { const E = { hold: USE.hold, r: USE.r, up: USE.up, icon: 'hand', ...o, off() { all.delete(E); if (cur === E) drop(); } }; all.add(E); start(); return E; }
@@ -59,16 +61,17 @@ const where = E => { let q = E.at; if (typeof q === 'function') q = q(H); if (!q
 const there = A => { let o = A.root; for (; o; o = o.parent) { if (!o.visible) return false; if (o.isScene) return true; } return false; };
 function far(E) { const P = H.P; if (globalThis.READER?.on || /^(swing|lower|blow)$/.test(H.S?.sack?.state)) return null; /* he reads, or both arms are at his bag */ if (E.of) { if (!there(E.of)) return null; if (!E.tied) { E.tied = true; let g = null; E.of.root.traverse(m => { if (!g && m.isMesh && !m.userData.edge) g = m.geometry; }); g?.addEventListener('dispose', E.off); } } const reach = typeof E.r === 'function' ? E.r(H) : E.r; if (!E.seated && (P.still || P.grounded === false)) return null; if (E.when && !E.when(H)) return null; const q = where(E); if (!q || Math.abs(q.y - P.pos.y) > E.up && Math.abs(q.y - P.pos.y - 1) > E.up) return null;
   const dx = q.x - P.pos.x, dz = q.z - P.pos.z, d = Math.hypot(dx, dz), front = d > .3 && !E.back && !E.seated ? (dx * Math.sin(P.yaw) + dz * Math.cos(P.yaw)) / d : 1; if (d > reach + (E === cur ? .15 : 0)) return null; if (front < (E === cur ? -.5 : -.2) && d > .45) return null; return d + .5 * (1 - front) - (E.lead || 0); }
-function pick() { let b = null, bd = 1e9, cd = null; for (const E of all) { const d = far(E); if (d === null) continue; if (E === cur) cd = d; if (d < bd) { bd = d; b = E; } } return cd !== null && (held > 0 || cd - USE.keep <= bd || tapped?.E === cur) ? cur : b; }
+function pick() { let b = null, bd = 1e9, cd = null; for (const E of all) { let d; try { d = far(E); } catch (e) { console.error(e); all.delete(E); d = null; } if (d === null) continue; if (E === cur) cd = d; if (d < bd) { bd = d; b = E; } } return cd !== null && (held > 0 || cd - USE.keep <= bd || tapped?.E === cur) ? cur : b; }
 
 function tick(dt, locked) { if (!B) button(); if (locked) { if (cur) drop(); return; }
   const n = pick(); if (n !== cur) { if (!n && lost < USE.lose && !spent) lost += dt; else { let_go(); cur = n; since = 0; lost = 0; spent = !!(finger || key); show(); } } else { lost = 0; since += dt; }
   if (tapped && tapped.E !== cur) tapped = null; /* tapped: he takes the step to it, then it happens */ const down = !!cur && n === cur && (finger !== null || key || tapped) && !spent && since > USE.arm; need = !cur ? 1 : tapped ? Math.min(cur.hold, cur.stand ? USE.step : 0) : cur.hold; if (down) held += dt; else if (held) let_go();
   const k = down || held ? Math.min(1, held / Math.max(.01, need)) : 0; B.arc(down && k && !tapped ? k : null, true); B.big(down ? 1.34 : 1); edgeStep(dt, k);
   if (down && cur.stand) step(dt);
-  if (down && k >= 1) { const E = cur; if (E.run) { if (!running) { running = true; B.pop(1.12); got('tap'); } E.run(dt, H); if (tapped && (tapped.t -= dt) <= 0) { tapped = null; let_go(); } } else { spent = !!(finger || key); tapped = null; held = 0; B.pop(1.3); got('tap'); E.go?.(H, E); } }
+  if (down && k >= 1) { const E = cur; if (E.run) { if (!running) { running = true; B.pop(1.12); got('tap'); } E.run(dt, H); if (tapped && (tapped.t -= dt) <= 0) { tapped = null; let_go(); } } else { spent = !!(finger || key); tapped = null; held = 0; B.pop(1.3); got('tap'); try { E.go?.(H, E); } catch (e) { console.error(e); rescue(); } } }
   if (cur) { const i = typeof cur.icon === 'function' ? cur.icon(H) : cur.icon; if (i !== last) B.icon(last = i); } }
 function step(dt) { let q = cur.stand; if (typeof q === 'function') q = q(H); if (!q) return; const P = H.P, u = Math.min(1, dt / Math.max(dt, need - held + dt)), turn = Math.atan2(Math.sin(q[2] - P.yaw), Math.cos(q[2] - P.yaw)); P.pos.x += (q[0] - P.pos.x) * u; P.pos.z += (q[1] - P.pos.z) * u; if (q[2] !== undefined) P.yaw += turn * u; }
+export function rescue() { for (const f of ends) try { f(); } catch (e) { console.error(e); } }
 let need = 1; const tap = () => { tapped = { E: cur, t: USE.crank }; since = Math.max(since, USE.arm + .01); held = 0; };
 function let_go() { if (running && cur) cur.end?.(H); running = false; held = 0; }
 function drop() { let_go(); tapped = null; cur = null; since = lost = 0; show(); }

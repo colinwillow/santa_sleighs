@@ -1,7 +1,7 @@
 // The mailman: a sad, lanky man on his round. He walks a stretch of the road, stands, looks about him, and walks back. When Santa comes to him he holds out a letter; when Santa charges at him he flinches.
 // ?mail=0 without him, ?mail=idle, idle2, walk, look, startle, give or sit holds one of his clips. Same drawn look as Santa (santa/body.js), clips made with santa/clips.py.
 import { struck, bind } from '../people/struck.js';
-import { use } from '../../../assets/use.js';
+import { use, ends } from '../../../assets/use.js';
 import * as T from 'three';
 import { U, COMMON, LAMP } from '../look.js';
 import { body } from '../santa/body.js';
@@ -41,6 +41,7 @@ export async function mailman(S, H, only) {
   const back = () => { hand.add(letter); letter.position.copy(L0); letter.quaternion.copy(LQ); letter.visible = false; }, start = () => { if (!held_out()) return false; tk = { s: 'step', t: 0 }; eyes.go(p, spot()); return true; };
   // the camera watches from the side meanwhile
   const eyes = view(S, H);
+  ends.add(() => { take.stop(); if (tk?.s === 'his') back(); tk = null; eyes.stop(); });
   // what he carries in his right hand is away while he takes the letter, otherwise his fingers stay bent round it
   const hand0 = H.hand; H.hand = () => !!tk && tk.s !== 'step' || !!hand0?.();
   // the hand button (assets/use.js)

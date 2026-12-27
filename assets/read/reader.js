@@ -5,7 +5,7 @@ import { limbs } from '../home/limbs.js';
 import { say } from '../sound.js';
 import { sitter } from '../diner/sit.js';
 import { roomOf } from '../see.js';
-import { use } from '../use.js';
+import { use, ends } from '../use.js';
 import { grip as gripper } from './grip.js';
 import { FOOT } from './sheet.js';
 import { FINE, PAGES } from './texts.js';
@@ -29,8 +29,10 @@ export function reader(H) {
     take(A) { if (o || flying.has(A) || !['rest', 'dead'].includes(A.paper.at) || gone(A) || !P.grounded) return false; A.parts.page.updateWorldMatrix(true, false); lie.copy(A.parts.page.matrixWorld); const w = a.setFromMatrixPosition(lie), to = Math.atan2(w.x - P.pos.x, w.z - P.pos.z), far = Math.hypot(w.x - P.pos.x, w.z - P.pos.z), yaw = far > .25 ? to : P.yaw; o = { A, at: 'take', t: 0, from: lie.clone(), k0: A.paper.at === 'dead' ? .28 : 1.6, yaw0: P.yaw, reach: yaw, yaw: seat.on ? P.yaw : free(yaw, A), turn: 0, side: 0, flips: 0, sat: seat.on }; A.paper.at = 'held'; /* its bounds are those of the paper at rest: held and thrown it is always drawn */ for (const m of A.pack?.meshes || []) m.frustumCulled = false; A.parts.page.traverse(m => { m.frustumCulled = false; }); if (A.parts.pins) A.parts.pins.visible = true; P.vel.set(0, 0, 0); say(B.root, 'rd_grab', .8); return true; },
     away() { if (!o || o.at === 'away' || (o.at === 'take' && o.t < .7)) return; o.at = 'away'; o.t = 0; o.keep = !!o.A.paper.X.keep; say(B.root, 'rd_grab', .9, 1.1); },
     tap() { if (!o || o.at !== 'read') return; if (o.A.paper.X.back && o.flips < 1) { o.side = 1; o.flips++; o.roll = 0; o.wait = ROLL.rest + .4; large(); say(B.root, 'rd_open', .6, 1.2); } else R.away(); } };
+  // THE WAY OUT, whatever goes wrong: the paper lies at his feet, eye, buttons and stick are his again (ends: use.js, called by street.html when a frame breaks)
+  R.stop = () => { const A = o?.A; o = null; view = 0; over = null; drag = null; if (!A) return; A.paper.at = 'dead'; A.parts.page.visible = true; const S = globalThis.CORNER?.S, x = P.pos.x + Math.sin(P.yaw) * .5, z = P.pos.z + Math.cos(P.yaw) * .5; put(A, mat.compose(a.set(x, (S ? S.ground(x, z) : 0) + .02, z), q0.identity(), one)); A.paper.blend(A.parts, .28); }; ends.add(R.stop);
   // ---- his moves wait; the stick and the jump put the paper away
-  const ask = M.ask, move = M.move, pose = M.pose; M.ask = (i, y) => { if (o) { const push = Math.hypot(i.x, i.y) > .35; if (push && o.at !== 'away') R.away(); if (o.at !== 'away' || o.t < .16) { i.x = i.y = 0; } i.jump = i.slide = false; i.roll = null; if (o.at !== 'away') i.yaw = i.pitch = 0; } ask(i, y); };
+  const ask = M.ask, move = M.move, first = M.pose; let pose = first, ran = true, within = false, lost = 0; M.ask = (i, y) => { if (o) { const push = Math.hypot(i.x, i.y) > .35; if (push && o.at !== 'away') R.away(); if (o.at !== 'away' || o.t < .16) { i.x = i.y = 0; } i.jump = i.slide = false; i.roll = null; if (o.at !== 'away') i.yaw = i.pitch = 0; } ask(i, y); };
   M.move = dt => { if (!o || (o.at === 'away' && o.t > .16)) return move(dt); P.vel.set(0, 0, 0); move(dt); };
   // where he holds it and from where one looks at it: lens.js finds it on his own body when he takes the paper, and again as soon as something of him would be in the way
   const N = lens(B), want = {}, KEYS = ['pf', 'py', 'tilt', 'D', 'zoom']; const seek = () => { const I = o.A.paper, e = cam.projectionMatrix.elements, k = o.size = Math.min(1, WIDE / I.W); Object.assign(want, N.find(P, o.sat ? P.yaw : o.t > .7 ? o.yaw : P.yaw, k * I.W, k * I.H, 1 / (e[0] / wider), 1 / (e[5] / wider))); if (!o.s) o.s = { ...want }; large(); };
@@ -41,7 +43,9 @@ export function reader(H) {
   const frame = (dt = 0) => { if (!o.s) seek(); glide(dt); for (const k of KEYS) o.s[k] += (want[k] - o.s[k]) * (1 - Math.exp(-7 * dt)); R.set = o.s; const I = o.A.paper, k = o.size; N.put(P, o.yaw, o.s, page, eye); look.lookAt(eye, page, Y); q1.setFromRotationMatrix(look); grip.compose(c.set(0, -FOOT - I.H / 2, 0).multiplyScalar(k).applyQuaternion(q1).add(page), q1, b.setScalar(k)); q1.multiply(q0.setFromAxisAngle(Y, o.spin || 0)); hold.compose(c.set(0, -FOOT - I.H / 2, 0).multiplyScalar(k).applyQuaternion(q1).add(page), q1, b.setScalar(k)); };
   // sideways the page ends at the edge of the picture: his hands slide down along it as the lens arrives, only the ends of his fingers stay in sight
   const hands = (k, kl = k) => { const I = o.A.paper, low = innerWidth > innerHeight ? .10 * sm(view, .6, 1) : 0, M4 = o.at === 'read' ? grip : o.now; for (const [s, x, w] of [['Left', -1, kl], ['Right', 1, k]]) hold2(s, M4, x * I.W / 2, FOOT + HOLD - low, w, o.side ? .045 : 0); };
-  M.pose = dt => {
+  // somebody who tidies up after himself may put back the M.pose he once found, and this one is thrown out with it (the start's sign did: he took the paper, nothing held it, every frame broke). So it looks each frame whether it still runs, and hangs itself on again
+  const posed = dt => { if (within) return first(dt); ran = true; within = true; try { hold1(dt); } finally { within = false; } }; M.pose = posed; const alive = () => { if (o && !ran) { if (++lost > 10) R.stop(); else { pose = M.pose; M.pose = posed; } } else lost = 0; ran = false; };
+  const hold1 = dt => {
     if (back) { back = null; moved.forEach((x, i) => x.quaternion.copy(was[i])); } pose(dt); for (const g of flying) g(dt); if (!o) { view = Math.max(0, view - dt / GO.out); return; }
     back = 1; moved.forEach((x, i) => was[i].copy(x.quaternion)); o.t += dt;
     // he reads: his back and his head keep still, he does not look about
@@ -58,7 +62,7 @@ export function reader(H) {
   let wider = 1, mine = 0, shift = 0, over = null; const from = V(), off = V(), at0 = V(), pj = cam.projectionMatrix, face = cutter(cam);
   // the picture's own width again, before anybody else reckons with it
   const narrow = () => { const e = pj.elements; if (wider !== 1 && Math.abs(e[5] - mine) < 1e-6) { e[0] /= wider; e[5] /= wider; e[9] -= shift; cam.projectionMatrixInverse.copy(pj).invert(); } wider = 1; shift = 0; };
-  const place = C.place, inside = C.inside, veil = C.veil; C.place = (p, dt) => { narrow(); place(p, dt); if (o) { R.eye = [eye.clone().sub(P.pos), page.clone().sub(P.pos), o.s.zoom, o.large || 1, o.at1 || 0, want.tall || 0]; } if (view <= 0 || !R.eye) { over = null; return; } cam.updateMatrixWorld(); const had = face.at(); from.copy(cam.position); const to = off.copy(R.eye[0]).add(P.pos), sk = S.sack; if (!over || o?.at !== 'read') over = (over || V()).copy(N.way(P, from, to, sk?.held && sk.root.visible ? sk.root : null)); bow(from, over, to, view, cam.position); look.lookAt(cam.position, at0.copy(R.eye[1]).add(P.pos), Y); camQ.setFromRotationMatrix(look); cam.quaternion.slerp(camQ, sm(view, 0, .55));
+  const place = C.place, inside = C.inside, veil = C.veil; C.place = (p, dt) => { narrow(); place(p, dt); if (o?.s) { R.eye = [eye.clone().sub(P.pos), page.clone().sub(P.pos), o.s.zoom, o.large || 1, o.at1 || 0, want.tall || 0]; } if (view <= 0 || !R.eye) { over = null; return; } cam.updateMatrixWorld(); const had = face.at(); from.copy(cam.position); const to = off.copy(R.eye[0]).add(P.pos), sk = S.sack; if (!over || o?.at !== 'read') over = (over || V()).copy(N.way(P, from, to, sk?.held && sk.root.visible ? sk.root : null)); bow(from, over, to, view, cam.position); look.lookAt(cam.position, at0.copy(R.eye[1]).add(P.pos), Y); camQ.setFromRotationMatrix(look); cam.quaternion.slerp(camQ, sm(view, 0, .55));
     { const e = pj.elements; let z = 1 / (1 + (1 / R.eye[2] - 1) * sm(view, .35, 1)); const k = sm(view, .35, 1), g = 1 + (R.eye[3] - 1) * k; z *= g; e[0] *= z; e[5] *= z; wider = z; mine = e[5]; e[9] += shift = -R.eye[5] * (g - 1) * (2 * R.eye[4] - 1); } cam.updateMatrixWorld(); if (had) face.set(); cam.projectionMatrixInverse.copy(pj).invert(); };
   C.inside = p => view > .02 ? false : inside(p); C.veil = (p, dt) => { const k = veil(p, dt); return view > .05 ? 0 : k; };
   // what hangs on his head (the cigar, whatever he wears there) is behind or beside the lens by then: out of the picture for as long as it stands before his eyes
@@ -66,7 +70,7 @@ export function reader(H) {
   // no button lies over the page: the round ones in the column and beside the sticks wait
   let clear = false; const buttons = () => { const on = !!o && o.at !== 'away'; if (on === clear || typeof document === 'undefined') return; clear = on; if (on && !document.getElementById('readcss')) { const st = document.createElement('style'); st.id = 'readcss'; st.textContent = 'body.reading .gl.c{opacity:0!important;pointer-events:none!important}'; document.head.append(st); } document.body.classList.toggle('reading', on); };
   // ---- the finger: while he reads, a tap turns the paper over or puts it away
-  let dn = null, skip = false; const read = I.read; I.read = dt => { narrow(); read(dt); buttons(); bare(view > .9); offers(); if (skip) { I.jump = false; skip = false; } }; 
+  let dn = null, skip = false; const read = I.read; I.read = dt => { narrow(); alive(); read(dt); buttons(); bare(view > .9); offers(); if (skip) { I.jump = false; skip = false; } }; 
   // the hand button (assets/use.js) offers the nearest one
   const spotOf = A => { A.parts.page.getWorldPosition(a); if (A.paper.wall && A.paper.at === 'rest') a.y += A.paper.H / 2; return a; }, known = new WeakSet();
   // in the town he always has his weapons with him: not while he fights, and what he holds goes away before he takes a page
