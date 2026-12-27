@@ -3,6 +3,8 @@
 import { life } from './life.js';
 import { closed } from './closed.js';
 import { carve } from '../corner/place/empty.js';
+import { U } from '../corner/look.js';
+import { steam } from '../corner/place/steam.js';
 import { CUTS, KEEP, GAPS, BOX, GX, ENDS } from './plan.js';
 import { zones, AWAKE } from './zones.js';
 import { hills } from './hills.js';
@@ -23,7 +25,7 @@ import { homeward } from './homeward.js';
 let since = 0; const rest = () => { const n = performance.now(); if (n - since < 4 || !window.READY) return null; return new Promise(k => requestAnimationFrame(() => { since = performance.now(); k(); })); };
 export function begin(S) {
   // ?town=3: all of it, one ring (plan3.js); ?town=2: only his own street, a bank at each end
-  const W3 = new URLSearchParams(location.search).get('town') === '3' ? P3 : null; if (W3) hills(S); carve(W3 ? W3.CUTS : CUTS); S.keep = W3 ? W3.KEEP : KEEP; S.gaps = W3 ? W3.GAPS : GAPS; if (W3) { S.wider = W3.wider; S.works = W3.WORKS; S.worn = W3.worn; } S.heavy = {}; if (W3) S.rooms = 9; S.yards = things(); S.trail = 5; S.holds = 3.4; S.plain = 10; S.spare = 29000;
+  const W3 = new URLSearchParams(location.search).get('town') === '3' ? P3 : null; if (W3) hills(S); carve(W3 ? W3.CUTS : CUTS); S.keep = W3 ? W3.KEEP : KEEP; S.gaps = W3 ? W3.GAPS : GAPS; if (W3) { S.wider = W3.wider; S.works = W3.WORKS; S.worn = W3.worn; if (S.scene) S.steam = steam(S.scene); } S.heavy = {}; if (W3) S.rooms = 9; S.yards = things(); S.trail = 5; S.holds = 3.4; S.plain = 10; S.spare = 29000;
   const TW = { out: false, step() { }, before(dt) { TW.LI?.before(dt); if (TW.LI?.in) return; TW.WA?.before(); if (TW.late && window.FIRST.done) { TW.late = false; TW.JOB.start(); } if (TW.now && TW.KA !== undefined) { TW.now = false; if (TW.KA) TW.KA.skip(); else TW.plowJob(); } TW.car?.step(dt); TW.CL?.step(dt); TW.KA?.before(dt); }, async join(r, cam, H, q, G, PL) {
     const P = H.P, E = ends(S, W3 ? [] : ['west', 'east'], !W3); S.scene.add(E.root); const MK = marks(S); S.scene.add(MK); S.heavy.marks = [2, -2, 9, 2600, 3]; for (const l of E.L) S.heavy[l.id] = [ENDS[l.id], -9, 12, 4100, 4]; if (!W3) for (const z of [-31, 13]) S.heavy['fence' + z] = [2, z, 26, 900, 2];
     const ROOMS = W3 ? [await club(S, H, r, cam, W3.CLUB, ['main']), await guns(S, H, r, cam, W3.GUNSHOP, ['main'])] : []; if (W3) S.guests = () => ROOMS.filter(z => z.now === 'awake').map(z => z.A);
@@ -40,7 +42,7 @@ export function begin(S) {
     const KA = now => import('./karen.js').then(m => m.karen(S, r, cam, H, { TW, G, now })).then(k => { TW.KA = k; /* while she talks or does her part of the job no blow meets her (../corner/people/struck.js) */ k.p.deaf = () => k.mode !== 'watch' || !!k.job || !!k.home; }).catch(e => console.warn(e)); let asked = q.get('karen') === '0' || TW.out; if (q.get('karen') === '1') await KA(true); if (q.get('plow') === '1') { if (q.get('karen') !== '0') await KA(false); TW.KA ||= null; TW.now = true; }
     const BARS = TW.BARS = W3 ? closed(S, PL.TN) : null;
     const LF = TW.LF = W3 && q.get('life') !== '0' ? life(S, H, r, { PL, cars: () => [TW.car?.D.J, TW.CL?.D?.J].filter(Boolean) }) : null;
-    Z.begin(P.pos); PL.shade(); Object.defineProperties(TW, Object.getOwnPropertyDescriptors({ Z, E, get in() { return WA.inside || LI.in; }, step(dt) { LI.step(dt); if (LI.in) return; if (WA.inside) { WA.M.step(dt); return; } Z.step(dt, P.pos); HW.step(dt); LF?.step(dt); BARS?.step(); TW.KA?.step(dt); TW.JOB.step(dt); if (!asked && G.mode === 'play') { asked = true; KA(false); } if (!armed && G.Q.gate > .9) { armed = true; PL.GO.take(true).catch(e => console.warn(e)); } } })); window.TOWN2 = TW; return TW; } };
+    Z.begin(P.pos); PL.shade(); Object.defineProperties(TW, Object.getOwnPropertyDescriptors({ Z, E, get in() { return WA.inside || LI.in; }, step(dt) { LI.step(dt); if (LI.in) return; if (WA.inside) { WA.M.step(dt); return; } Z.step(dt, P.pos); HW.step(dt); /* behind the wheel the eye is as high as the wires over the road: none of them right before it */ if (W3) U.uWn.value = S.ride ? 10 : 0; if (S.steam) { if (S.indoors || S.shut) S.steam.root.visible = false; else S.steam.step(dt, P.pos); } LF?.step(dt); BARS?.step(); TW.KA?.step(dt); TW.JOB.step(dt); if (!asked && G.mode === 'play') { asked = true; KA(false); } if (!armed && G.Q.gate > .9) { armed = true; PL.GO.take(true).catch(e => console.warn(e)); } } })); window.TOWN2 = TW; return TW; } };
   return TW;
 }
 // what the first minutes in the garage come to (docs/STORY.md, beat 1), without playing them
