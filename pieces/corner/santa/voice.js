@@ -6,8 +6,9 @@ import { studio, EAR } from '../../../assets/sound.js';
 // Colin, Dec 26: voice B everywhere, 'voice A is a little too deep and too intense', so no mixed takes any more
 export const PICK = {};
 // Colin, Dec 26: no catchphrases that come by themselves ('my knees', 'whole world in one night' ... 'so on the nose'), above all not into a dialogue. By himself he only makes noises: grunts, a yell, an oof. Words belong to scenes (place / line, pieces/town/karen.js). New ones: docs/STORY.md, how he talks
-export const OFF = new Set(['big_2', 'hurt_2', 'land_1', 'kill_1', 'kill_2', 'kill_3', 'kill_4', 'kill_5', 'throw_1', 'throw_2', 'drink_1', 'drink_2', 'start_1', 'idle_1', 'idle_2', 'idle_3', 'idle_4', 'hello_1', 'hello_2', 'hello_3']);
-export const LINES = { hit: 5, big: 2, hurt: 3, kill: 5, jump: 1, land: 1, throw: 2, drink: 2, idle: 4, hello: 3, start: 1 };
+// Colin, Dec 27: 'almost re-record his noises when he does attacks ... a malaise, melancholy, melodramatic. Like he's blowing up 100 foot toy robots and he's bothered and mellow.' So the shouted ones (up to 300 Hz) are off, new ones low and weary (60 to 90 Hz, no words): hit 6-13, big 3-5, hurt 4-7, jump 2-3, land 2-3, and a sigh when one is finished, kill 6-9
+export const OFF = new Set(['hit_1', 'hit_2', 'hit_3', 'hit_4', 'hit_5', 'big_1', 'hurt_1', 'hurt_3', 'jump_1', 'big_2', 'hurt_2', 'land_1', 'kill_1', 'kill_2', 'kill_3', 'kill_4', 'kill_5', 'throw_1', 'throw_2', 'drink_1', 'drink_2', 'start_1', 'idle_1', 'idle_2', 'idle_3', 'idle_4', 'hello_1', 'hello_2', 'hello_3']);
+export const LINES = { hit: 13, big: 5, hurt: 7, kill: 9, jump: 3, land: 3, throw: 2, drink: 2, idle: 4, hello: 3, start: 1 };
 // rank: who may cut off whom; odds: how often he opens his mouth at all; rest: seconds until this kind again; vol
 export const HOW = { hit: { rank: 0, odds: .45, rest: .5, vol: .75 }, jump: { rank: 0, odds: .3, rest: 4, vol: .6 }, big: { rank: 1, odds: .8, rest: 2.5, vol: 1 }, throw: { rank: 1, odds: .35, rest: 12, vol: .95 }, kill: { rank: 1, odds: .4, rest: 9, vol: 1 }, land: { rank: 1, odds: .5, rest: 25, vol: .9 }, drink: { rank: 1, odds: .7, rest: 20, vol: .9 }, hello: { rank: 1, odds: 1, rest: 20, vol: 1 }, idle: { rank: 1, odds: 1, rest: 40, vol: .8 }, start: { rank: 1, odds: 1, rest: 1e9, vol: 1 }, hurt: { rank: 2, odds: .85, rest: .8, vol: 1 } };
 export function voice(S, H) {
@@ -24,7 +25,7 @@ export function voice(S, H) {
     if (wait && t >= wait.at) { /* he lets the grunt out first */ if (t > wait.at + 2.5) wait = null; else if (!on || t > on.end + .1) { say(wait.k, wait.sure); wait = null; } }
     if (F) { const i = F.info(), n = i.now || ''; if (n && (n !== blow || (i.t ?? 0) < bt - .05)) { fought = t; say(/smash|haymaker|belly|spin|gunS|hammer/.test(n) ? 'big' : 'hit'); } blow = n; bt = i.t ?? 0; const s = !!(i.slam || i.rise || i.go); if (s && !slam) { fought = t; say('big'); } slam = s; const h = F.sore !== null; if (h && !sore) { fought = t; say('hurt'); } sore = h; }
     // one of them is gone, near him and in a fight: a word a moment later
-    for (const f of S.foes || []) { if (f.thing) continue; if (f.alive !== false) alive.add(f); else if (alive.delete(f) && Math.hypot(f.pos.x - P.pos.x, f.pos.z - P.pos.z) < 14) { fought = t; if (Math.random() < HOW.kill.odds) wait = { k: 'kill', at: t + .45, sure: true }; } } if (alive.size > 60) alive.clear();
+    for (const f of S.foes || []) { if (f.thing) continue; if (f.alive !== false) alive.add(f); else if (alive.delete(f) && Math.hypot(f.pos.x - P.pos.x, f.pos.z - P.pos.z) < 14) { fought = t; if (Math.random() < HOW.kill.odds) wait = { k: 'kill', at: t + .8, sure: true }; } } if (alive.size > 60) alive.clear();
     if (!P.grounded) { if (!air && P.vel.y > 3 && !slam) say('jump'); air = true; fall = Math.max(fall, -P.vel.y); } else { if (air && fall > 11 && !slam) say('land'); air = false; fall = 0; }
     const w = !!M?.throwing; if (thrown && !w) say('throw'); thrown = w; const d = !!H.life?.drinks; if (sip && !d) say('drink'); sip = d;
     if (!begun && st && asked && buf.start && t > 1.5) { begun = true; say('start'); }
