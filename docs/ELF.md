@@ -1,5 +1,12 @@
 # THE ELF, HIS VACUUM, AND SNOW (Colin's ideas, Dec 26)
-Pictures: images/feedback/push/elfvac (1_vacuum, 2_throw, 3_snowgun, 4_snowball); made by docs/vision/gen_elfvac.py. The gnomes in 3 and 4 came out looking like our elf: ours keep their own design. His name is open ("Roger or whatever").
+Pictures: images/feedback/push/elfvac (1_vacuum, 2_throw, 3_snowgun, 4_snowball); made by docs/vision/gen_elfvac.py. The gnomes in 3 and 4 came out looking like our elf: ours keep their own design. **His name is MURRAY** (working name, Colin, Dec 27); older notes and the code say Roger / `roger`, files are not renamed.
+
+## Three elves (Colin, Dec 27)
+"We could literally have all the elves, we could have Murray, Bernie and Lenny. As a trio they could be really fucking shit up together." Pictures: images/feedback/push/elves. Nothing built; Colin makes the models. Characters are proposals:
+- **MURRAY:** done with everything, comes along anyway. Our elf.
+- **BERNIE:** the oldest, heavy, bad back, kind, tells stories nobody asked for.
+- **LENNY:** tall, thin, shifty, always has an angle, owes everybody money.
+
 
 **Colin:** "Your little elf guy could be semi-autonomous, he follows you around, but he's on his own little leash and he's got a little backpack on and he's vacuuming up spare toy parts." "Those old vacuums where the bag was flimsy, but when you turned it on, the bag would inflate." "You can grab him and throw him, at enemies but like dynamically, there will be parts of the game where you got to get up to something and you can't." "Maybe there are times where you can switch to be him, you crawl in a crawl space that you can't fit in."
 

@@ -10,6 +10,7 @@ import { cutout } from './cut.js';
 import { toucher } from '../touch/reach.js';
 import { indoors } from '../houses/roomlight.js';
 import { act } from '../../pieces/corner/santa/act/act.js';
+import { pickup } from '../../pieces/corner/santa/free.js';
 import { U } from '../../pieces/corner/look.js';
 import { CAM } from '../../pieces/corner/santa/camera.js';
 import { HOLE, FLOOR, LIFTTOP, THICK, SHAFT, TILE, TILES, HALL, DEEP, MOUTH, LAMP, DOWN, UP, EYES } from './plan.js';
@@ -76,6 +77,7 @@ export async function ride(S, H, r, cam, { G, idle = () => true }) {
     else if (phase === 'crawl') { v = damp(v, D.slow * (.35 + .65 * sm(-y, 0, .5)), 6, dt); y += v * dt; if (y >= -.003) stop(0, D.land); }
     return y - y0; }
   function stop(at, vol) { y = at; v = 0; phase = 'rest'; t = 0; shake = .7; snd('land', vol + .3, .7); snd('thud', .8, .8); P.dip = .045; }
+  const UPP = pickup(S, H, { all: () => true });
   const knees = () => { land.go(); land.t = .11; swingV += 5; shake = 1.4; };
   // everything that is not nailed down goes on for a moment when the floor stops
   const topple = () => { const K = sack(); if (!K || !along) return; if (/back|drag|sling|slip/.test(K.state)) K.drop(); if (K.state !== 'down') return; const c = K.at; K.C.still = 0; for (let i = 0; i < K.C.p.length; i += 3) { const h = clamp((K.C.p[i + 1] - P.pos.y) * 1.6, 0, 1); K.C.v[i] += (c.x < P.pos.x ? 1.9 : -1.9) * h; K.C.v[i + 1] += dir < 0 ? -3.2 : 2.6; K.C.v[i + 2] += 1.1 * h; } snd('thud', 1, .9); };
@@ -111,6 +113,6 @@ export async function ride(S, H, r, cam, { G, idle = () => true }) {
       shake = Math.max(0, shake - dt * 3); swingV += (-46 * swing - 2.2 * swingV) * dt + (phase && v > 3 ? Math.sin(performance.now() / 90) * dt * 2 : 0); swing += swingV * dt; swing = clamp(swing, -.5, .5); LA.root.rotation.z = .03 + swing * .10; LA.root.rotation.x = swing * .06; LA.parts.on.rotation.z = LA.parts.off.rotation.z = .05 + swing * .22; cord.rotation.z = -swing * .5; if (TH.busy && phase === '') cord.rotation.z = 0; else if (cord.position.y < cord0.y) cord.position.y = Math.min(cord0.y, damp(cord.position.y, cord0.y + .004, 14, dt));
       if (flick > 0) { flick -= dt; const on = flick < .3 || Math.sin(flick * 70) > 0; LA.parts.on.visible = on; LA.parts.off.visible = !on; }
       LA.root.updateMatrixWorld(true); fresh(LA); if (!keep) return; fresh(IR); EAR.at = cam.position; LA.root.updateMatrixWorld(true); const l = wp.set(0, LAMP.h - .3, .12).applyMatrix4(LA.root.matrixWorld), g = flick > 0 && !LA.parts.on.visible ? .2 : 1; U.uP.value[0].set(l.x, l.y, l.z, 2.7); U.uC.value[0].set(1.15 * g, .86 * g, .46 * g);
-      if (HA.on || HA.A && mode === 'hall') { const A = HA.A; A.see?.(cam.position, P.pos, []); A.wade?.(P, dt); A.meet?.(P.pos, cam.position); A.bumps?.(P, dt); A.roam?.(P, dt, H); A.step(dt, HA.t = (HA.t || 0) + dt); } } };
+      /* down here the garage does not look after his bag: what toppled at the bottom he takes up again */ if (mode === 'hall' && !phase) UPP.step(dt); if (HA.on || HA.A && mode === 'hall') { const A = HA.A; A.see?.(cam.position, P.pos, []); A.wade?.(P, dt); A.meet?.(P.pos, cam.position); A.bumps?.(P, dt); A.roam?.(P, dt, H); A.step(dt, HA.t = (HA.t || 0) + dt); } } };
   return L;
 }
