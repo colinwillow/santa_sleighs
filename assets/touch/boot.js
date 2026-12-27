@@ -22,7 +22,7 @@ export const KICKS = {
   sole: { act: 'kick', own: 'Right', high: [.28, 1.1], near: .65, mark: 'sole', away: 0 },
   side: { act: 'kick_side', own: 'Right', high: [.2, .85], near: .62, mark: 'tip', away: .75 } };
 // seconds: on, off = the rig takes the foot and gives it back; pause: the boot rests on the thing [at strength 0, 1]; pace: speed of the recording. slip: metres he shifts by himself; far: further away than that he cannot
-export const BOOT = { on: .15, off: .17, pause: [.035, .085], pace: [1.0, 1.35], slip: .50, room: .03, /* running: the recording begins that much later */ skip: .11, turn: 14, jump: [.012, .05], after: .30 };
+export const BOOT = { on: .15, off: .17, pause: [.035, .085], pace: [1.0, 1.35], slip: .50, room: .03, /* running: the recording begins that much later */ skip: .11, turn: 14, jump: [.012, .05], after: .30, /* is the thing out of reach, his hips go along, at most that far */ lunge: .22 };
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), c01 = x => Math.max(0, Math.min(1, x)), sm = (x, a, b) => { x = c01((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (p, k) => p[0] + (p[1] - p[0]) * k, turn = a => Math.atan2(Math.sin(a), Math.cos(a)), UP = V(0, 1, 0), SNOW = [0xffffff, 0xe6f0f2, 0xcfe0e4].map(c => new T.Color(c));
 export async function boot(H) {
   if (H.BT) return H.BT; const { M, P, B, I } = H, R = rig(B), bone = n => B.bones['mixamorig_' + n], C = {};
@@ -42,13 +42,13 @@ export async function boot(H) {
   const BT = H.BT = { get busy() { return !!K; }, get now() { return K && { style: K.style, side: K.side, t: K.c.t, hit: K.done, short: K.short }; }, last: () => last,
     lead: (s = .5, style = 'sole') => (C[style + 'Right'].hit - BOOT.skip) / mix(BOOT.pace, s), fits: o => { read(o); const d = gap(); return d > .3 && d < .62 + BOOT.slip && Math.abs(at.y - P.y) < 1.2; },
     kick(o) { if (K || !P.grounded) return false; read(o); const d = gap(); if (!o.run && (d < .3 || d > .62 + BOOT.slip)) return false; const s = c01(o.strength ?? .4), style = pick(o), X = KICKS[style], yaw = o.run ? P.yaw : Math.atan2(-n.x, -n.z), l = beside(yaw), side = o.side || (Math.abs(l) > .07 ? l > 0 ? 'Right' : 'Left' : Math.random() < .5 ? 'Right' : 'Left'); last = style;
-      K = { o, s, style, X, side, yaw, c: C[style + side], done: false, off: 0, short: 0, stand: null }; K.c.whole = !!o.run; K.c.go(); if (o.run) K.c.t = BOOT.skip; shoved.set(0, 0, 0); hold = 0; if (!o.run) { P.vel.x = P.vel.z = 0; const sd = side === 'Right' ? .12 : -.12, want = Math.max(X.near - BOOT.room, Math.min(X.near + BOOT.room, d)); shoved.copy(n).multiplyScalar(want - d); a.set(-Math.cos(yaw), 0, Math.sin(yaw)); shoved.addScaledVector(a, Math.max(-.25, Math.min(.25, l - sd))); if (shoved.length() > BOOT.slip) shoved.setLength(BOOT.slip); home.copy(P.pos); }
+      K = { o, s, style, X, side, yaw, c: C[style + side], done: false, off: 0, short: 0, need: 0, stand: null }; K.c.whole = !!o.run; K.c.go(); if (o.run) K.c.t = BOOT.skip; shoved.set(0, 0, 0); hold = 0; if (!o.run) { P.vel.x = P.vel.z = 0; const sd = side === 'Right' ? .12 : -.12, want = Math.max(X.near - BOOT.room, Math.min(X.near + BOOT.room, d)); shoved.copy(n).multiplyScalar(want - d); a.set(-Math.cos(yaw), 0, Math.sin(yaw)); shoved.addScaledVector(a, Math.max(-.25, Math.min(.25, l - sd))); if (shoved.length() > BOOT.slip) shoved.setLength(BOOT.slip); home.copy(P.pos); }
       say(o.g || B.root, 'bt_swing', .25 + .3 * s, .8 + .3 * s); return true; },
     stop() { if (K) { K.c.stop(); K = null; } } };
   // until the boot is on it the thumb waits; afterwards he is free to go
   const read0 = I.read; I.read = dt => { read0(dt); if (K && !K.o.run && !K.done) { I.x = I.y = 0; I.jump = I.slide = false; I.roll = null; } };
-  const pose = M.pose; M.pose = dt => {
-    if (looked) { bone('Head').quaternion.copy(headQ); looked = false; }
+  let lunged = false; const hipsP = V(); const pose = M.pose; M.pose = dt => {
+    if (looked) { bone('Head').quaternion.copy(headQ); looked = false; } if (lunged) { bone('Hips').position.copy(hipsP); lunged = false; }
     let step = dt; if (K) { if (hold > 0) { hold -= dt; step = 0; } else step = dt * mix(BOOT.pace, K.s); if (!K.o.run && !K.done) { P.yaw += turn(K.yaw - P.yaw) * (1 - Math.exp(-BOOT.turn * dt)); const k = 1 - Math.exp(-12 * dt); P.pos.addScaledVector(shoved, k); shoved.multiplyScalar(1 - k); } if (K.o.back && K.done && !hold) { const k = 1 - Math.exp(-7 * dt); P.pos.x += (home.x - P.pos.x) * k; P.pos.z += (home.z - P.pos.z) * k; } }
     for (const k in C) if (!K || C[k] !== K.c || step || !K.done) C[k].run(K && C[k] === K.c ? step : dt); pose(dt);
     for (let i = jumps.length; i--;) { const j = jumps[i]; j.g.position.sub(j.was); j.t += dt; if (j.t > .45) { jumps.splice(i, 1); j.g.updateMatrixWorld(true); continue; } j.g.parent.getWorldQuaternion(qp).invert(); j.was.copy(j.n).negate().applyQuaternion(qp).multiplyScalar(mix(BOOT.jump, j.s) * Math.exp(-9 * j.t) * Math.cos(j.t * 48)); j.g.position.add(j.was); j.g.updateMatrixWorld(true); }
@@ -56,7 +56,9 @@ export async function boot(H) {
     const on = sm(t, c0.hit - BOOT.on, c0.hit - .01), offK = K.done ? 1 - sm(t, c0.hit + .01, c0.hit + BOOT.off) : 1; w = on * offK;
     if (X.away) { const h = bone('Head'); headQ.copy(h.quaternion); looked = true; const e = sm(t, 0, .15) * (1 - sm(t, c0.hit + .1, c0.hit + .4)); h.parent.getWorldQuaternion(qp); q1.copy(qp).invert(); q.setFromAxisAngle(UP, (K.side === 'Right' ? 1 : -1) * X.away * e); h.quaternion.premultiply(qp).premultiply(q).premultiply(q1); h.updateMatrixWorld(true); }
     if (w > .002 && !(K.o.run && K.done)) { const f = F[K.side], s = f.bone.matrixWorld.getMaxScaleOnAxis(); f.bone.getWorldQuaternion(q); if (X.mark === 'sole' || X.level) { if (X.level) { b.copy(n).negate().addScaledVector(UP, X.level).normalize(); c.crossVectors(UP, b).normalize(); m.makeBasis(c, a.crossVectors(b, c), b); } else { c.crossVectors(n, UP); m.makeBasis(c, n, UP); } q1.setFromRotationMatrix(m).multiply(f.local); q.slerp(q1, w); }
-      goal.copy(f[X.mark]).multiplyScalar(s).applyQuaternion(q); goal.subVectors(at, goal); K.short = R.foot(K.side, goal, { k: w, turn: q }); B.root.updateMatrixWorld(true); }
+      goal.copy(f[X.mark]).multiplyScalar(s).applyQuaternion(q); goal.subVectors(at, goal);
+      if (K.need > .004) { const h = bone('Hips'), k = Math.min(BOOT.lunge, K.need) * w; hipsP.copy(h.position); lunged = true; h.getWorldPosition(a); b.copy(goal).sub(a).setY(0).normalize(); a.addScaledVector(b, k); h.position.copy(h.parent.worldToLocal(a)); h.updateMatrixWorld(true); }
+      K.short = R.foot(K.side, goal, { k: w, turn: q }); if (!K.done && !K.o.run) K.need = Math.min(BOOT.lunge, K.need + K.short); B.root.updateMatrixWorld(true); }
     if (!K.done && t >= c0.hit) { K.done = true; if (!K.o.ok || K.o.ok()) { hold = K.o.run ? 0 : mix(BOOT.pause, K.s); crash(); } }
     if (!c0.on || K.done && t > c0.hit + (K.o.run ? .14 : BOOT.after)) { const o = K.o; if (!c0.on || K.o.run || Math.hypot(I.x, I.y) > .3) { c0.stop(); K = null; o.done?.(); } } };
   return BT;
