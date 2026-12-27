@@ -171,6 +171,10 @@ Colin: "I want them to feel really really tactile and effective and crazy"; "nor
 - Under the crack lies a deep blow (`sg_low`), with the first round and every third.
 - Belt gun: `shove` pushes him back while he stands, 28 cm in two seconds, his heels leave tracks. No shot moves the camera.
 
+- **Never dark between two rounds** (Dec 27): `EMBER` in buck.js keeps small tongues and a weak lamp at the muzzle while an automatic fires. They sit where the last round left (`mouth`), carried along with him: at that moment of the frame the gun itself is not in its final place yet.
+- **The kick in his body**: every shot calls `H.B.jolt?.(k, yaw)` (his belly, braces and belt bottles, pieces/corner/santa/kick.js). Shotgun .8 / 1, belt gun .75, pistols .4, rifle .35, each automatic round times .6 to 1.3 so that it shivers and does not hum. Measured: shotgun 5 cm, belt gun 1 to 5 cm, rifle 1 to 2 cm.
+- **Eggnog flames** (nog.js): the whole part of a flame's number is its shape: 0 slim, 1 low and wide (rim), 2 tall and forked (three in the middle). Tips tear off, the foot is round and stands 3 cm over the ground, or the road cuts it straight.
+
 ## How his fingers lie: worked out beforehand
 `assets/weapons/grips.js` (made by `node tools/grips.mjs`) holds the finger joints for every pose of every gun. After changing a hold or a handle: run the tool again. Forgotten: nothing breaks, that grip is worked out when the page starts, as before.
 

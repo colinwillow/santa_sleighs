@@ -3,7 +3,7 @@
 import { studio, EAR } from '../../../assets/sound.js'; import { gain, from } from '../../../assets/levels.js';
 export const TAKE = { pitch: .04, vol: 1, cut: .04 };
 // how many takes there are of each: Colin's pick of Dec 26
-export const RO = { up: 4, hang: 5, swing: 5, throw: 3, land: 4, hit: 5, grumble: 3 };
+export const RO = { up: 4, hang: 5, swing: 5, throw: 3, land: 4, hit: 5, grumble: 5 };
 export function voices(root, name, table) {
   const buf = {}, last = {}, heard = []; let asked = false, on = null;
   const load = st => { asked = true; for (const k in table) { buf[k] = []; for (let i = 1; i <= table[k]; i++) { const f = `${name}_${k}_${i}`; fetch(st.url(f)).then(r => r.ok ? r.arrayBuffer() : null).then(b => b && st.ac.decodeAudioData(b)).then(b => { if (b) buf[k].push({ f, b }); }).catch(() => {}); } } };
