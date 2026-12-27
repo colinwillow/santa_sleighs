@@ -19,8 +19,12 @@
 | a snowball in each | fists | right, left, right ... |
 | snowball + cane / bell | the cane / bell strikes | the ball hand throws, half as fast |
 
-## Throwing with full hands
-The left hand throws. What it holds is tucked away in one quick move when the button is pulled, and is back out right after the throw. The right hand keeps its thing.
+## The bag left, everything else right (Colin, Dec 27)
+"We should probably keep it so that he drags the bag with his left arm, that way his right arm is always available for a gun or at least one weapon, and also throw the milk, drink the milk, everything."
+- **The bag is always in the LEFT hand**: dragging, picking up, swinging it up, holding it on his back, in every start. `HAND` / `FREE` at the top of `assets/sack/index.js`; `S.sack.hand` says 'Left' or null.
+- **The RIGHT hand does the rest**: weapon, drinking, throwing, taking things, digging in the bag, knocking.
+- **It is empty until he needs it.** The next ornament hangs at his belt before his right hip. Button pulled: off the belt, pin with the teeth, aim, throw. Pull taken back: pin in, back on the belt.
+- **A weapon in the right hand** goes behind his right hip while he drinks or throws (`G.tuck` in `assets/weapons/hold.js`, driven by `milk.js`) and comes back by itself. Nothing shoots meanwhile. What the left hand holds stays there.
 
 ## Two guns, two directions (behind a switch in the pause menu, off at first)
 The game he remembers: one arm shoots where he looks, the other where he runs. Here: while held up, one gun always shoots at the sight. The other one takes the left stick's direction, helped to the nearest enemy there. The arm on that side does it (running left = the left arm goes out, running right = the right arm, and the other one takes the sight), so no arm ever crosses his body. Standing, running ahead or towards the camera: both at the sight.
@@ -35,7 +39,7 @@ The ring IS his bag. He could have it on him always and reach into it for a weap
 
 ## What the second hand is FOR (Colin, Dec 26, after playing with cane and bell)
 "Currently the attacks are basically just mirror images ... doing the same thing opposite of itself at the exact same time ... what if it was like a 1-2, slightly offset, so there was a purpose to having two ... I don't love it unless there's a literal reason to, and it looks kind of extra. Not everything should work as two-handed: a giant hammer that takes two hands, some weapons so powerful you can't have a projectile in the other hand ... maybe there's a point to having something in the other hand like it's a TOOL rather than a weapon."
-1. **Nobody runs about with two things by default.** One weapon in the right hand, the left one free (it throws, grabs, opens). A second thing is a choice with a reason.
+1. **Nobody runs about with two things by default.** One weapon in the right hand, the left one free (it has the bag). A second thing is a choice with a reason.
 2. **One melee weapon + one gun** stays the main pair: swipe hits, up shoots.
 3. **Two melee weapons never do the same thing at the same time.** One-two, offset, each hand its own job:
    - cane + bell: the cane HOOKS and pulls him in, the bell comes down on him while he is still off balance.
