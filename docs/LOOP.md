@@ -49,7 +49,7 @@ He watched a walkthrough of Mewgenics (turn-based tactics roguelike with a breed
 Producer's proposals, open: (1) the machine in the garage joins two things into one contraption; (2) at a lamp he picks one of three things; (3) contraptions open places in town. Own ideas and own look only, nothing taken over from that game.
 
 ### DECIDED (Colin, 2026-12-27): combine two things, and contraptions open the town
-"Both one and three are phenomenal ... being able to combine things is phenomenal." So (1) the machine joins two things into one contraption and (3) contraptions get him where he couldn't go before. (2, pick one of three) is ordinary and stays out for now. First drawings: images/feedback/push/combine/ (rocket fist, snow cannon, bell shotgun).
+"Both one and three are phenomenal ... being able to combine things is phenomenal." So (1) the machine joins two things into one contraption and (3) contraptions get him where he couldn't go before. (2, pick one of three) is ordinary and stays out for now. First drawings: images/feedback/push/combine/ (rocket fist, snow cannon, bell shotgun). The eggnog flamethrower (3_nog_vacuum.jpg) is Colin's own picture from his ChatGPT: vacuum tank with wheels on his back, ribbed hose, glass bulb of eggnog on top of the barrel, brass bell muzzle, bottles as ammunition on tank and belt.
 
 ### EVERY WEAPON STANDS ON ITS OWN (Colin, same day) - the bar for anything that comes out of the machine
 "We have a lot of creative weapons ... my criticism is that none of them are very satisfying to use." The story is dry, low and melancholy; the gameplay is "absolutely wild and fun and tactile and big and dramatic and explosive". "You could play the game and only have the combat and you'd like it, or only have the story and you'd still enjoy it." The contrast is the point. About the snow gun: "this is just shooting little snowballs. I would never use this. I want to use the shotgun or the double pistols."
@@ -60,7 +60,7 @@ The bar, before a weapon counts as finished:
 4. The world answers: enemies fly, stick, freeze, fall apart; cars, snow, windows and lamps react; it leaves traces.
 5. It gets bigger the longer or better he uses it, and it has a DOWN that is worth it.
 6. Big from the game camera on an upright phone, at the size it really has there.
-ONE weapon at a time to this bar, no new ones until it is reached. Order: snow cannon first (the one he named), then rocket fist, then the bell shotgun, then a pass over what we have; what can't be made good goes into another one through the machine.
+ONE weapon at a time to this bar, no new ones until it is reached. Order: snow cannon first (the one he named), then the eggnog flamethrower, then rocket fist, then the bell shotgun, then a pass over what we have; what can't be made good goes into another one through the machine.
 
 ## THE TOY ARMY (Colin, 2026-12-27)
 "Little toy soldiers that shoot at you and parachute down, and little ground troops, and there's 50 or 100 of them and you're mowing through them, like a literal battlefield." "Larger than life, a war battlefield feeling with Santa and toys." "A few variations of toy soldiers would give us something closer to human combat while sticking with the toy theme." "Different zones having different styles of toys"; they may come back in other zones too. Drawings: images/feedback/push/soldiers/ (1_street, 2_lineup, 3_garage), made by docs/vision/gen_soldiers.py. Not built.
