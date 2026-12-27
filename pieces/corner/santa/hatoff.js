@@ -55,7 +55,7 @@ async function made(B) {
   // from now on he is bald, always, and this is his only hat
   for (const [m, g, w] of [[skin, bald[0], was[0]], [ink, bald[1], was[1]], ...more.map(m => [m, bald[1], was[1]])]) { for (const n in w.attributes) if (!g.attributes[n]) { const x = w.attributes[n], f = new x.array.constructor(g.attributes.position.count * x.itemSize); f.set(x.array.subarray(0, Math.min(x.array.length, f.length))); g.setAttribute(n, new T.BufferAttribute(f, x.itemSize, x.normalized)); } g.userData.was = w; m.geometry = g; }
   // his tail: the string of points it always hung on (hat.js), on the hat's own bones; on his head or off it, the same one, so nothing changes hands
-  const swing = string({ W: B.W, bones: Object.fromEntries([['mixamorig_Head', hat], ...B.W.hat.map((n, i) => [n, chain[i]])]), get gust() { return B.gust; } });
+  const swing = string({ W: B.W, bones: Object.fromEntries([['mixamorig_Head', hat], ...B.W.hat.map((n, i) => [n, chain[i]])]), get gust() { return B.gust; }, get slack() { return O.slack || 0; } });
   // the landing: a spring of k and damp, kicked
   const PRESS = { k: 640, damp: 17, kick: 30 }; let press = 0, pv = 0;
   // where his goggles are: on = over the trim (1) or on his forehead (0), hop = metres up
@@ -74,7 +74,7 @@ async function made(B) {
     thump(k = 1) { if (whole) { press = 0; pv = PRESS.kick * k; } },
     swing(dt) { O.ran = true; eyes(dt); if (pv || press) { for (let i = 0, n = Math.max(1, Math.ceil(dt * 240)), h = dt / n; i < n; i++) { pv += (-PRESS.k * press - PRESS.damp * pv) * h; press += pv * h; } if (Math.abs(press) < .004 && Math.abs(pv) < .1) press = pv = 0; } if (!O.free) O.seat(); true_(hat); if (dt > 0) swing(dt); },
     // a frame in which nobody has asked for it (he sits in a car, a film runs): it hangs from his head all the same
-    idle(dt) { if (!O.ran) O.swing(dt); O.ran = false; } };
+    idle(dt) { if (!O.ran) { O.tuck?.(); O.swing(dt); } O.ran = false; } };
   const true_ = o => T.Object3D.prototype.updateMatrixWorld.call(o, true); let mine = true;
   hat.updateMatrixWorld = f => { if (!O.free) O.seat(); const on = O.worn(), seen = B.root.visible && skin.visible && !!B.root.parent; flare.value = O.flare; if (whole) { shaped(whole, O.air, O.free && !O.ride ? 0 : press); goggles(gw, gh, O.free && O.ride); } if (on !== mine) mine = on; for (const m of [a, b]) m.visible = on && (seen || O.free && B.root.visible); holes.forEach((m, i) => { m.visible = on && seen && more[i].visible; }); cast.visible = on && seen; const h = on ? O.fluff : 1; tuft.visible = seen && h > .02; if (tuft.visible) { const k = .55 + .45 * h; tuft.scale.setScalar(k); tuft.position.set(sk[3] * (1 - k), sk[4] * (1 - k), sk[5] * (1 - k)); tuft.updateMatrixWorld(true); } if (wisps) wisps.visible = h > .3 && !O.other(); true_(hat); };
   B.root.parent?.add(hat); O.seat(); return B.kit.one = O;
