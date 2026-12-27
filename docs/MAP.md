@@ -39,3 +39,9 @@
 3. A reason to go anywhere: docs/WORKSHOP.md, "Why one comes back".
 4. Climbing and jumping as a thing of its own: first in the workshop, then roofs, then THE WORKS.
 **Order:** workshop until it is really good, then Home Street, then one place after the other round the ring. Nothing new outside before that.
+
+## Doors in the whole town (Dec 27)
+- Walked in and out of in one go: garage, Walter, club, gun shop (street and yard), toy shop, diner. Test browser only, no phone.
+- `S.guests()` (pieces/town/index.js) gives the rooms that are zones of their own to the one list that decides whether he is inside.
+- `S.rooms = 9`: a house he can go into (`*_whole`) is drawn whole from 9 m on, whatever the load; else its door would be paint.
+- A big flat sheet under a room must be cut into pieces (`PlaneGeometry(40, 40, 16, 16)`): on two triangles the hill lifts its corners and it comes up through the floor.

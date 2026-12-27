@@ -7,6 +7,7 @@ import { ball, rod, disc, face } from './tin.js';
 import { Q } from './works.js';
 import { toyshop } from './toyshop.js';
 import { indoors } from './roomlight.js';
+import { swings } from '../swingdoor.js';
 import { see } from '../see.js';
 import { CAM } from '../../pieces/corner/santa/camera.js';
 import { touch, bounds } from './touch.js';
@@ -92,7 +93,7 @@ export function repairs(P, o = {}) {
   return { acts, step(dt, t, q, st, l) { shop?.step?.(dt, t, q, st, l); for (const f of steps) f(dt, t, q); for (const n in sink) { const s = sink[n]; s.k += Math.sign(s.to - s.k) * Math.min(Math.abs(s.to - s.k), dt / .16); } N?.hum(self?.inside ? .16 * ck.run : 0);
     // when the works stand still everything in the window turns round to him, too
     if (whole && self?.inside && ck.look) for (const n of ['s1', 's2', 'bear', 'pup', 'pup2']) q['t_' + n].rotation.y += Math.PI * ck.look;
-    if (whole) { const on = !!self?.inside || st.open.k > .01; if (on !== seen) { seen = on; self?.room(on); } } else { const off = st.front.k > .5; if (off !== was) { was = off; for (const n in q) if (FRONT.test(n)) q[n].visible = !off; } } relight?.(); }, ready(A) { self = A; shop?.ready?.(A);
+    if (whole) { const on = !!self?.inside || st.open.k > .01; if (on !== seen) { seen = on; self?.room(on); } } else { const off = st.front.k > .5; if (off !== was) { was = off; for (const n in q) if (FRONT.test(n)) q[n].visible = !off; } } relight?.(); }, ready(A) { self = A; shop?.ready?.(A); /* he runs through it, no button (../swingdoor.js) */ if (whole) swings(A, { shakes: ['wall_front'], opens: f => N?.go('bell', .2 + .35 * f) });
     const G = kids(A), out = [...outer].map(n => A.parts[n]).filter(g => g.parent === A.root), cuts = Object.keys(A.parts).filter(n => /^cut_/.test(n)).map(n => A.parts[n]); out.push(...cuts); for (const g of cuts) g.visible = false; for (const g of out) A.root.remove(g); relight = indoors(A, { cell: whole && LOT, cells: [{ x0, x1, y1: FY + h, z0, z1 }], ambient: [.35, .42, .38], split: ['floor', 'wall_back', 'wall_left', 'wall_right', 'wall_front', 'ceiling', 'stage'],
       lights: [{ at: [-2.05, 1.95 + FY, -.55], color: [1.05, 1.5, 1.4], reach: 1.35 }, { at: [.3, 1.55 + FY, -1.35], color: [1.9, 1.4, .68], reach: 1.35 }, { at: [2.2, .65 + FY, -1.75], color: [1.7, .88, .34], reach: 1.05 }, { at: [1.7, 2.3 + FY, .2], color: [.95, .78, .42], reach: 1.5 }, { at: [-1.5, 2.2 + FY, -1.9], color: [.55, .5, .3], reach: 1.1 }, { at: [-1.2, 1.7 + FY, .75], color: [.42, .62, .6], reach: 1.2 }] });
     A.root.add(...out); A.root.updateMatrixWorld(true); const mine = A.root.children.filter(g => !out.includes(g)); A.room = (on, all) => { for (const g of mine) g.visible = WIN.test(g.name) || (on && (all || !UNSEEN.test(g.name))); }; if (whole) A.room(false);
@@ -117,7 +118,7 @@ export function repairs(P, o = {}) {
     touch(A, { here: () => !whole || !!A.inside, tapped: () => N.open(), sound(act, on) { if (act === 'works.stop') { N.go('lever', .8); N.go(on ? 'stop' : 'start', .5, .8); } else if (act === 'bell.ring') N.go('bell', .5); else if (/^(stove|drawers|bolted)/.test(act) || act === 'open') N.go('thud', .16, 1.5); },
       // outside: the door is the door; anywhere else on the house the old round of tricks
       out(ray, me) { if (ray) { if (Math.hypot(Math.max(box.min.x - me.x, me.x - box.max.x, 0), Math.max(box.min.z - me.z, me.z - box.max.z, 0)) > 1.6 || !ray.intersectBox(box, at)) return false; A.act('open'); } else A.act(OUT[nth++ % OUT.length]); return true; },
-      list: [{ act: 'works.stop', g: K('works', 'lever'), grow: .16, wag: [K('works', 'lever'), 'x', .16] }, item('book.page', 'book', [K('book', 'leaf'), 'z', .2]), item('bell.ring', 'bell', [K('bell', 'dome'), 'z', .16], .1), item('bench.wake', 'bench'), item('shelf.look', 'shelf'), item('drawers.open', 'drawers'), item('case.turn', 'case'), item('stove.open', 'stove', [K('stove', 'door'), 'y', -.2]), item('stool.spin', 'stool', [K('stool', 'seat'), 'y', .3]), item('bolted.open', 'bolted'), { ...item('open', 'door'), icon: 'door', can: () => !A.burst }].filter(l => A.acts[l.act]) }); if (A.acts.open) burst(A);
+      list: [{ act: 'works.stop', g: K('works', 'lever'), grow: .16, wag: [K('works', 'lever'), 'x', .16] }, item('book.page', 'book', [K('book', 'leaf'), 'z', .2]), item('bell.ring', 'bell', [K('bell', 'dome'), 'z', .16], .1), item('bench.wake', 'bench'), item('shelf.look', 'shelf'), item('drawers.open', 'drawers'), item('case.turn', 'case'), item('stove.open', 'stove', [K('stove', 'door'), 'y', -.2]), item('stool.spin', 'stool', [K('stool', 'seat'), 'y', .3]), item('bolted.open', 'bolted'), ...(whole ? [] : [{ ...item('open', 'door'), icon: 'door', can: () => !A.burst }])].filter(l => A.acts[l.act]) }); if (A.acts.open) burst(A);
   } };
 }
 

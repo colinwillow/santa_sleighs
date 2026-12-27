@@ -18,6 +18,7 @@ Colin, Dec 27: doors swing both ways, no button. He runs, it resists a little, h
 | diner, front | done, shipped unverified |
 | gun shop, front | done, shipped unverified. It stays open while the camera looks through it from the street |
 | gun shop, yard | done, shipped unverified. No bolt, no button |
+| toy shop (`houses/toyshop_whole`), front | done, shipped unverified. The button is gone, a bang still knocks it off its hinge |
 | the North Pole (club), front | done, shipped unverified. A real blow still knocks it off its hinge (`assets/burst.js`) |
 | Santa's own house, front | done, shipped unverified. Locked until the rooms are loaded |
 | Walter's front and back | done, shipped unverified. A bang wakes him, a slow push doesn't. Locked for 150 s after he has thrown Santa out; the button is there only then (it knocks) |

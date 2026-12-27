@@ -15,5 +15,5 @@ export async function club(S, H, r, cam, C = CLUB, to) {
   return { id: 'club', box: box(C, to), get A() { return near; }, get now() { return !on ? 'asleep' : on === far ? 'dozing' : 'awake'; }, get inside() { return !!near?.inside; },
     async awake() { near ||= await make('club/club', null, { street: 0 }); stand(near); }, doze() { stand(far); }, sleep() { stand(null); },
     // the sign and the eyes of the man at the door go on while it dozes; the rest thinks only when he is there
-    step(dt) { if (on === near && near) among(S, [near], H, cam.position, dt); }, always(dt) { if (on) { t += dt; on.step(dt, t); } } };
+    step(dt) { if (on === near && near && !S.guests) among(S, [near], H, cam.position, dt); }, always(dt) { if (on) { t += dt; on.step(dt, t); } } };
 }
