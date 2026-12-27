@@ -8,23 +8,24 @@ import { holed, rim } from '../santa/clear.js';
 import { waiting } from '../../../assets/kit.js';
 // what is fetched only in the first minute after the tap (tools/start_weight.mjs ... or the network list of a visit): fetched here already
 import { LATER } from './later.js';
-// longest: if something never comes (no net), he gets to play all the same
-const LONGEST = 60000, sleep = ms => new Promise(k => setTimeout(k, ms));
+// counted from the opening of the page. Once the scene stands, nothing keeps it closed for good: LONGEST: what is only wanted, not needed, is waited for no longer, nor when nothing has moved for 8 s; GRAPHICS: the most that drawing everything once may take, always at least LEAST of it. If the scene itself never comes, guard.js opens the page once more
+const LONGEST = 45000, GRAPHICS = 20000, LEAST = 4000, sleep = ms => new Promise(k => setTimeout(k, ms));
 export async function cover(r, S) {
-  const t0 = performance.now(), T0 = window.COVERED = { log: {} }, mark = k => { T0.log[k] = Math.round(performance.now()); }, until = async f => { while (!f() && performance.now() - t0 < LONGEST) await sleep(50); };
+  const T0 = window.COVERED = { log: {} }, mark = k => { T0.log[k] = Math.round(performance.now()); }, until = async (f, end = LONGEST) => { while (!f() && performance.now() < end) await sleep(50); }, say = p => window.GUARD?.stage(p), stuck = () => (window.GUARD?.idle?.() || 0) > 8;
   document.body.classList.add('ld');
   // on the start scene there is nothing but the scene and the glass box: the round buttons come with the tap
   const css = document.createElement('style'); css.textContent = 'body.rest .gl,body.rest .pl,body.rest #fps,body.rest #pad,body.rest #mn-b{visibility:hidden!important}'; document.head.append(css); document.body.classList.add('rest'); addEventListener('santa-go', () => { document.body.classList.remove('rest'); css.remove(); }, { once: true });
   const files = Promise.all(LATER.map(f => f.endsWith('.js') ? import('../../../' + f).catch(() => {}) : fetch(new URL('../../../' + f, import.meta.url)).then(r => r.arrayBuffer()).catch(() => {})));
-  await until(() => window.OPEN?.stocked); mark('stocked'); await until(() => window.ROGER); mark('roger');
-  await Promise.race([Promise.all([window.OPEN?.ARM?.later, window.BOTTLE, window.REACTS, window.STRIKES, files, beforehand()].map(p => Promise.resolve(p).catch(() => {}))), sleep(Math.max(0, LONGEST - (performance.now() - t0)))]); mark('files');
-  await warm(r, S.scene); mark('warm');
+  await until(() => window.OPEN?.stocked, Infinity); mark('stocked'); window.GUARD?.sure?.(); say(.35); await until(() => window.ROGER || stuck()); mark('roger');
+  await Promise.race([Promise.all([window.OPEN?.ARM?.later, window.BOTTLE, window.REACTS, window.STRIKES, files, beforehand()].map(p => Promise.resolve(p).catch(() => {}))), until(stuck)]); mark('files'); say(.5);
+  const end = Math.max(performance.now() + LEAST, Math.min(performance.now() + GRAPHICS, LONGEST + GRAPHICS)); await warm(r, S.scene, end, p => say(.5 + p / 2)).catch(e => console.warn('warm', e)); mark('warm');
   // two real frames before anybody looks
   window.COVER = false; LOOK.play = true; await sleep(120); await new Promise(k => requestAnimationFrame(() => requestAnimationFrame(k)));
   document.body.classList.remove('ld'); mark('open'); dispatchEvent(new Event('santa-rest'));
 }
 // every single thing once, hidden ones too, one after the other so that no phone chokes on it
-async function warm(r, scene) {
+async function warm(r, scene, end, say) {
+  let done = 0; const over = () => performance.now() > end;
   const put = new T.Group(), made = waiting().map(A => A.root).filter(o => o && !o.parent); for (const o of made) put.add(o); scene.add(put);
   const all = [], cam = new T.PerspectiveCamera(60, 1, .05, 900), was = r.getRenderTarget(), vp = r.getViewport(new T.Vector4()); cam.position.set(0, 6, 14); cam.updateMatrixWorld();
   scene.traverse(o => { all.push([o, o.visible, o.frustumCulled]); }); const tops = [...scene.children.filter(o => o !== put), ...made], show = o => { for (let p = o; p; p = p.parent) p.visible = true; };
@@ -33,10 +34,11 @@ async function warm(r, scene) {
   let last = performance.now();
   // first all shaders together: a phone builds several at a time, beside the page. The paints with holes too (santa/clear.js: something stands before the lens), one thing for each paint
   const twins = new Map(); for (const [o] of all) if (o.isMesh && !Array.isArray(o.material) && !(o.isSkinnedMesh && !o.userData.packed)) { const k = o.material?.uuid + !!o.isSkinnedMesh + !!o.isInstancedMesh; if (!twins.has(k)) twins.set(k, o); }
-  const holes = [...twins.values()].map(o => [o, o.material, o.userData.edge ? rim(o.material) : holed(o.material)]).filter(l => l[2]), wait = p => Promise.race([p.catch(() => {}), sleep(12000)]);
+  const holes = [...twins.values()].map(o => [o, o.material, o.userData.edge ? rim(o.material) : holed(o.material)]).filter(l => l[2]), wait = p => Promise.race([p.catch(() => {}), sleep(Math.min(12000, end - performance.now()))]);
   { r.setRenderTarget(null); const a = r.compileAsync(scene, cam); for (const [o, , h] of holes) o.material = h; const b = r.compileAsync(scene, cam); for (const [o, m] of holes) o.material = m; r.setRenderTarget(was); await wait(Promise.all([a, b])); for (const a of all) { a[1] = a[0].visible; a[2] = a[0].frustumCulled; } }
-  for (const o of tops) { for (const [q] of all) q.visible = false; o.traverse(q => { q.visible = true; q.frustumCulled = false; }); show(o); draw(o.name); for (const [q, v, f] of all) { q.visible = v; q.frustumCulled = f; }
+  say(.4);
+  for (const o of tops) { if (over()) break; say(.4 + .5 * ++done / tops.length); for (const [q] of all) q.visible = false; o.traverse(q => { q.visible = true; q.frustumCulled = false; }); show(o); draw(o.name); for (const [q, v, f] of all) { q.visible = v; q.frustumCulled = f; }
     if (performance.now() - last > 30) { await sleep(0); last = performance.now(); for (const a of all) { a[1] = a[0].visible; a[2] = a[0].frustumCulled; } } }
-  for (const [o, m, h] of holes) { for (const [q] of all) q.visible = false; show(o); o.frustumCulled = false; o.material = h; draw(o.name); o.material = m; for (const [q, v, f] of all) { q.visible = v; q.frustumCulled = f; } if (performance.now() - last > 30) { await sleep(0); last = performance.now(); for (const a of all) { a[1] = a[0].visible; a[2] = a[0].frustumCulled; } } }
-  for (const o of made) put.remove(o); scene.remove(put);
+  for (const [o, m, h] of holes) { if (over()) break; for (const [q] of all) q.visible = false; show(o); o.frustumCulled = false; o.material = h; draw(o.name); o.material = m; for (const [q, v, f] of all) { q.visible = v; q.frustumCulled = f; } if (performance.now() - last > 30) { await sleep(0); last = performance.now(); for (const a of all) { a[1] = a[0].visible; a[2] = a[0].frustumCulled; } } }
+  say(1); for (const o of made) put.remove(o); scene.remove(put);
 }
