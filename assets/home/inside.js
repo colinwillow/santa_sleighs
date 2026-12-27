@@ -3,6 +3,7 @@
 // The house is there from the start; its rooms are made in small slices while he plays, until then the door stays shut. Outside only what door and window show is drawn.
 // Over the sill nothing moves him or the camera: the street stays until the camera has come through the wall as well, then street and house go and the rooms come, in one frame.
 // Down the chimney: the hand button on the roof beside it (or jump right into it). Up again: the hand button at the fire. The front door too.
+import { swings } from '../swingdoor.js';
 import { EAR, heard } from '../sound.js';
 import { strips } from './strips.js';
 import * as T from 'three';
@@ -31,7 +32,7 @@ export async function inside(S, r, cam, H, q) {
   if (!EMPTY) { clear(S, LOT, [AT.x, AT.z, AT.yaw]); squeeze(S.scene);
     // the invisible edge of the street opens round this lot, so that he can go up on the roof
     const e = S.solids.findIndex(s => s.n === 'edge' && s.x < -5 && s.hz > 10); if (e >= 0) { const o = S.solids[e], face = o.x + o.hx, a = AT.z - 4.7, b = AT.z + 4.7, w = (x0, x1, z0, z1) => S.solids.push({ ...o, x: (x0 + x1) / 2, hx: (x1 - x0) / 2, z: (z0 + z1) / 2, hz: (z1 - z0) / 2 }); S.solids.splice(e, 1); w(-20, face, o.z - o.hz, a); w(-20, face, b, o.z + o.hz); w(-20, AT.x - 5.2, a, b); } }
-  const house = await make('houses/bungalow', null, { inside: true }); place(S, house, AT.x, AT.z, AT.yaw); { const f = house.acts.open.move; house.acts.open.move = (k, p) => { f(k, p); p.door.rotation.y *= 1.25; }; }
+  const house = await make('houses/bungalow', null, { inside: true }); let ready = false; const LEAF = swings(house, { stay: true, locked: () => !ready || !!play }); house.danger(S, P, 0); place(S, house, AT.x, AT.z, AT.yaw);
   const y0 = house.root.position.y, sill = house.spots.door.at, top = V(...house.spots.chimney.at), wide = house.spots.chimney.size, foot = house.parts.ring0?.position || V(top.x, top.y - 3.05, top.z), LONG = top.y - .23 - foot.y;
   const home = new T.Group(); home.position.set(AT.x, y0, AT.z); home.rotation.y = AT.yaw; home.updateMatrixWorld(true); const toW = v => v.applyMatrix4(home.matrixWorld), inv = home.matrixWorld.clone().invert(), dirW = v => v.applyAxisAngle(V(0, 1, 0), AT.yaw), O = V(sill[0] - DOOR[0], FLOOR, sill[2] - DOOR[1] - .06);
   // the street's shadow again, with this house in it. Inside there is none: `lit` is an empty one
@@ -41,7 +42,7 @@ export async function inside(S, r, cam, H, q) {
   // --- his size, from his bones: another Santa needs nothing changed here
   const L = limbs(B), { HIP, HEAD, TALL, WIDE } = L, FIT = Math.min(1, (wide[0] - .12) / WIDE), nosed = V();
   // --- the rooms
-  let live, hall, bed, sock, rooms = [], breast, hung = [], hx = [], ready = false, warm = null, warmed = null; const solid = [], later = [];
+  let live, hall, bed, sock, rooms = [], breast, hung = [], hx = [], warm = null, warmed = null; const solid = [], later = [];
   const slice = () => { let t0 = performance.now(); return async () => { if (!window.COVER && performance.now() - t0 > 4) { await new Promise(requestAnimationFrame); t0 = performance.now(); } }; }, frames = n => new Promise(k => { warm = { n, k }; });
   async function load() {
     const note = window.INLOG = [], say = k => note.push([k, Math.round(performance.now())]); say('start'); PAUSE.on = slice(); live = await make('home/living_room_closed', null, { house: 1, scene: q?.get('scene') === 'tree' ? 1 : 0 }); say('live'); await PAUSE.on(); bed = await make('home/bedroom_closed', null, { house: 1 }); say('bed'); await PAUSE.on(); hall = await make('home/stairs', null, { house: 1 }); sock = await make('home/chimney_bulge', null, { size: [1.23, 1.09, LONG] }); PAUSE.on = null; rooms = [live, hall, bed];
@@ -90,9 +91,9 @@ export async function inside(S, r, cam, H, q) {
   // flat against a wall the camera would sit in his back: it goes round him, the shortest way to where there is room, unless a thumb is turning it
   function aside(dt) { if (now === hall || Math.abs(H.I.yaw) > 1e-4) return; const f = free4(C.yaw); if (f > 1.15) { turnTo = 0; return; } if (!turnTo) { for (let u = .25; u < 2.9 && !turnTo; u += .25) for (const s of [1, -1]) if (free4(C.yaw + u * s) > 1.7) { turnTo = s; break; } } H.I.yaw += turnTo * 2.6 * dt * Math.min(1, (1.25 - f) * 3); }
   function near(dt) { const d = now === hall ? 2.7 : out && free4(C.yaw) < .4 ? 1.9 : Math.min(3.1, Math.max(.8, free4(C.yaw))); CAM.dist = damp(CAM.dist, d, d < CAM.dist ? 16 : 5, dt); CAM.look = damp(CAM.look, now === hall ? 1.62 : LOOK, 5, dt); }
-  // the front door falls shut behind him and opens again when he comes near; the leaf is not drawn while it is in the way of the camera
+  // the front door is one hinge (assets/swingdoor.js, on the house); the room's own leaf shows the same angle. The leaf is not drawn while it is in the way of the camera
   let ajar = 1.87; const leaf = (w, a) => { e2.copy(cam.position).applyMatrix4(inv); const hx = O.x + .25, hz = O.z + 2.5, tx = hx + Math.cos(a) * .95, tz = hz - Math.sin(a) * .95, ux = tx - hx, uz = tz - hz, k = Math.min(1, Math.max(0, ((e2.x - hx) * ux + (e2.z - hz) * uz) / .9)), c = (x, z) => ux * (z - hz) - uz * (x - hx), dx = l.x - e2.x, dz = l.z - e2.z, s = (x, z) => dx * (z - e2.z) - dz * (x - e2.x); return !(e2.y < FLOOR + 2.2 && (Math.hypot(e2.x - hx - ux * k, e2.z - hz - uz * k) < .5 || c(l.x, l.z) * c(e2.x, e2.z) < 0 && s(hx, hz) * s(tx, tz) < 0)); };
-  function swingDoor(dt) { l.copy(P.pos).applyMatrix4(inv); e2.copy(cam.position).applyMatrix4(inv); const d = Math.hypot(l.x - sill[0], l.z - sill[2]), open = !shown || d < 1.7 || e2.z > sill[2] - 1.15 && Math.abs(e2.x - sill[0]) < 1.4; if (state === 'in' && d < 1.7 && !house.state.open.to) house.act('open', true); ajar = damp(ajar, open ? 1.87 : 0, open ? 14 : 5, dt); live.parts.door.rotation.y = ajar; if (shown) live.parts.door.visible = leaf(0, ajar); else { if (live.parts.door.visible) live.parts.door.visible = leaf(0, ajar); const h = house.parts.door; h.visible = h.rotation.y === 0 || leaf(0, Math.abs(h.rotation.y)); } }
+  function swingDoor(dt) { l.copy(P.pos).applyMatrix4(inv); e2.copy(cam.position).applyMatrix4(inv); ajar = -LEAF.angle; live.parts.door.rotation.y = ajar; if (shown) live.parts.door.visible = leaf(0, ajar); else { if (live.parts.door.visible) live.parts.door.visible = leaf(0, ajar); const h = house.parts.door; h.visible = LEAF.still || leaf(0, ajar); } }
   // --- the bump in the bricks: at height y (house axes), a = how much; what hangs on them is pushed out with them
   const bumpOut = (y, a) => { sock.root.visible = a > 0; home.visible = true; sock.swell(y - foot.y, a); }, bumpIn = (y, a) => { swell(breast, 1.64, .5, y - FLOOR - 1.25, a); hung.forEach((g, i) => { const d = Math.max(0, Math.abs(y - FLOOR - (i ? 1.95 : 2.1)) - (i ? .15 : .32)) / .34; g.position.x = hx[i] + a * .42 * Math.exp(-d * d); }); };
   // --- played by itself: he is moved by hand here, thumbs wait
@@ -117,14 +118,12 @@ export async function inside(S, r, cam, H, q) {
   }
   function under(dt) { P.slideT = 0; { const l = Math.hypot(H.I.x, H.I.y); if (l < .3) fresh = 0; else if (fresh >= 0) fresh += dt; } if (TREE.step(t, dt) || (H.I.jump || fresh > .3) && t > .4) { TREE.end(); D.HA.stop(); P.vel.set(0, 0, 0); CAM.dist = 2.2; C.face(P.yaw - Math.PI); C.snap(P); end(); } }
   // --- the hand button: the front door, the chimney from the roof, the fire from inside
-  function buttons() { const free = () => ready && !play && !S.locked && !D.HA.on, w = (x, y, z) => toW(V(x, y, z)); use({ at: w(sill[0], y1(sill[1] ?? FLOOR), sill[2]), r: 1.7, up: 2, icon: 'door', edge: house.parts.door, when: () => free() && state === 'out' && !house.state.open.to, go: () => house.act('open', true) });
-    use({ at: w(top.x, top.y - .4, top.z), r: 1.7, up: 2.6, back: true, icon: 'chimney', when: () => free() && state === 'out' && l.y > top.y - 3 && !away, go: () => { l.copy(P.pos).applyMatrix4(inv); slip.set(l.x - top.x, l.y, l.z - top.z); begin(down); } });
+  function buttons() { const free = () => ready && !play && !S.locked && !D.HA.on, w = (x, y, z) => toW(V(x, y, z)); use({ at: w(top.x, top.y - .4, top.z), r: 1.7, up: 2.6, back: true, icon: 'chimney', when: () => free() && state === 'out' && l.y > top.y - 3 && !away, go: () => { l.copy(P.pos).applyMatrix4(inv); slip.set(l.x - top.x, l.y, l.z - top.z); begin(down); } });
     use({ at: toW(V(...room(FIRE.x + .5, .8, FIRE.z))), r: 1.35, icon: 'chimney', edge: live.kids.fire.root, when: () => free() && state === 'in' && shown && now !== bed, go: () => { draw(true); begin(rise); } }); }
-  const y1 = y => y + 1;
   // --- every frame, round Santa's own step
   const real = H.step; let D = null, TREE = null, treed = false, fresh = 0, tipped = 0, T0 = 0, count = 0, loading = null;
   H.step = (dt, fr, blind) => { T0 += dt; if ((++count > 20 || window.COVER) && !loading) loading = load(); if (!blind || warm) warmUp(); away = Math.max(0, away - dt); l.copy(P.pos).applyMatrix4(inv); soot.step(dt);
-    if (!shown) { if (state === 'out' && house.state.open.to && Math.hypot(l.x - sill[0], l.z - sill[2]) > 6) house.act('open', false); house.step(dt, T0); }
+    if (!shown) { house.step(dt, T0); } else if (ready) house.step(dt, T0);
     if (ready && live.root.visible) live.step(dt, T0); if (shown) { hall.step(dt, T0); if (bed.root.visible) bed.step(dt, T0); }
     // upright the lens looks further down in here, or a third of the picture is ceiling
     { const w = shown && !play && innerHeight > innerWidth ? .2 : 0, s = (w - tipped) * (1 - Math.exp(-3 * dt)); if (Math.abs(s) > 1e-5) { H.I.pitch += s; tipped += s; } }
