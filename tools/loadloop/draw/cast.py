@@ -1,5 +1,5 @@
-# The two of the game in the film: Colin's own Roger (layers/roger_colin.webp) on the roof, the concrete garden gnome. Only placed, scaled and lit for the night, never repainted.
-#   python3 tools/loadloop/draw/cast.py   (after cut.py; gags.py takes its poses from here). Writes parts/roger.webp and parts/gnome.webp, tidies the roof in parts/car.webp
+# The two of the game in the film: Colin's own drawing of the elf (layers/murray_colin.webp; his name is Murray, the code says roger) on the roof, the concrete garden gnome. Only placed, scaled and lit for the night, never repainted.
+#   python3 tools/loadloop/draw/cast.py   (after cut.py; gags.py takes its poses from here). Writes parts/roger.webp, parts/scream.webp (the same grip, mouth torn open) and parts/gnome.webp, tidies the roof in parts/car.webp
 import cv2, numpy as np
 from cut import L, OUT, K, FIT, W, HH
 def load(n): q = cv2.imread(L + n + '.webp', -1).astype(np.float32); c, a = q[:, :, :3], q[:, :, 3] / 255; return despill(c, a), a
@@ -18,7 +18,10 @@ def lay(c, a, M):
     # area-true shrinking: blur first, then warp
     k = np.hypot(M[0][0], M[1][0]); sg = max(0, .42 / k - .3); p = cv2.GaussianBlur(np.dstack([c * a[:, :, None], a]), (0, 0), sg) if sg > .2 else np.dstack([c * a[:, :, None], a]); q = cv2.warpAffine(p, np.float32(M), (W, HH), flags=cv2.INTER_LINEAR); al = np.clip(q[:, :, 3], 0, 1); return np.clip(np.dstack([q[:, :, :3] / np.maximum(q[:, :, 3:], .02), al * 255]), 0, 255).astype(np.uint8)
 if __name__ == '__main__':
-    c, a = load('roger_colin'); c = night(c, a, (-1, .15)); cv2.imwrite(OUT + 'roger.webp', lay(c, a, [[KR, 0, X0], [0, KR, ROOF - 812 * KR]]), [cv2.IMWRITE_WEBP_QUALITY, 96])
+    # edge = the line his hands hold in the drawing; SC, SX: the scream laid so that its hands lie on those of his drawing (measured along the edge)
+    EDGE, SC, SX = 822, .94, 184
+    c, a = load('murray_colin'); c = night(c, a, (-1, .15)); cv2.imwrite(OUT + 'roger.webp', lay(c, a, [[KR, 0, X0], [0, KR, ROOF - EDGE * KR]]), [cv2.IMWRITE_WEBP_QUALITY, 96])
+    c, a = load('murray_scream'); c = night(c, a, (-1, .15)); cv2.imwrite(OUT + 'scream.webp', lay(c, a, [[KR * SC, 0, X0 + SX * KR], [0, KR * SC, ROOF - 949 * KR * SC]]), [cv2.IMWRITE_WEBP_QUALITY, 96])
     c, a = load('gnome2'); c = night(c, a, (-1, .1), .96, .2, .2); cv2.imwrite(OUT + 'gnome.webp', lay(c, a, FIT['gnome']), [cv2.IMWRITE_WEBP_QUALITY, 94])
     # the roof where the old one lay: no knob, one clean edge
     q = cv2.imread(OUT + 'car.webp', -1); x = np.arange(560, 734); top = np.interp(x, [560, 600, 650, 734], [452, 450.5, 447.5, 446.5])

@@ -22,7 +22,7 @@ export const POOL = { gnome: 7, stocking: 4, wreath: 3, present: 4 };
 // most: so many run about at once. turn: so many go for him at the same time, back: of them from behind. circle: how far away the others wait. gap: seconds between two arrivals in each wave, the last number for all later ones. rest: quiet between two waves. near: the full model up to here, for so many at once. cookie, milk: every so many-th beaten one leaves it (a big one always a cookie). light: so many seconds after its end one is drawn as its simple version (also in night.js); not the stocking, its pattern would be missed
 export const HORDE = { most: 16, turn: 5, /* while the nutcracker does one of his big things only so many of the others dare */ awed: 1, back: 2, circle: 4.6, gap: [.5, .4, .25, .2], rest: 5, near: 7, full: 3, cookie: 8, milk: 6, light: .15,
   // when it gets crowded. crowd: from so many at once (dead ones count) only `few` ones nearer than `close` are the full model; lying: so many dead small ones stay the usual time, the others sink after `soon` seconds; far, shell: beyond so many metres the houses go without thin lines and outlines (zones.js)
-  crowd: 6, few: 2, close: 4.5, lying: 1, soon: .9, far: 12, shell: 5 };
+  crowd: 6, few: 2, close: 4.5, lying: 1, soon: .9, far: 12, shell: 8 };
 // who comes, one after the other; after the last one it goes on from `again`, two more each time
 const many = (g, s2, w, p) => { const L = [], n = { gnome: g, stocking: s2, present: p, wreath: w }; while (Object.values(n).some(x => x > 0)) for (const k in n) if (n[k]-- > 0) L.push(k); return L; };
 export const WAVES = [
