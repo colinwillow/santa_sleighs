@@ -1,5 +1,6 @@
 // What stands in the toy repair shop. Everything looks to +z with its middle on the floor (wall things: their back at z 0).
 // One clock for all of it: opt.clock = { t, run } is shared in the room. The clockwork drives it; when its lever is down everything stands still.
+import { cardOn } from '../weapons/puffs.js';
 import * as T from 'three';
 import { PLATE, C, dark, swing, mark, drop } from './parts.js';
 import { gear, key, ball, rod, disc, face } from './tin.js';
@@ -10,7 +11,7 @@ export const clock = o => o.clock || { t: 0, run: 1, own: 1 };
 const tick = (c, dt) => { if (c.own) c.t += Math.min(dt, .1); return c.t; };
 const nz = (B, f, o = -.9) => { const k = mark(B); f(); drop(B, k, n => n < o, () => false); };
 // steam: two puffs that rise, grow and thin out by shrinking again
-function steam(P, n, at, s, steps) { for (const i of [0, 1, 2]) { const B = P.part(n + i, { at, mat: 'cloth' }), g = new T.IcosahedronGeometry(.05 * s, 0); B.add(g, { free: 1, c: 0x8fa79a, e: .8, ink: 0 }); } steps.push((dt, t, q) => { for (const i of [0, 1, 2]) { const k = (t * .33 + i / 3) % 1, o = q[n + i]; o.position.set(at[0] + Math.sin(t * .9 + i * 2) * .03 * k * s, at[1] + k * .34 * s, at[2]); o.scale.setScalar(Math.max(.01, Math.sin(k * Math.PI) * (.5 + k))); o.rotation.y = t * .3 + i; } }); }
+function steam(P, n, at, s, steps) { for (const i of [0, 1, 2]) P.part(n + i, { at, mat: 'none' }); steps.push((dt, t, q) => { for (const i of [0, 1, 2]) { const k = (t * .33 + i / 3) % 1, o = q[n + i]; cardOn(o, k, [.62, .72, .66], .075 * s, i); o.position.set(at[0] + Math.sin(t * .9 + i * 2) * .03 * k * s, at[1] + k * .34 * s, at[2]); o.scale.setScalar(Math.max(.01, Math.sin(k * Math.PI) * (.5 + k))); o.rotation.y = t * .3 + i; } }); }
 const run = (acts, steps) => ({ acts, step: (dt, t, q, st, l) => { for (const f of steps) f(dt, t, q, st, l); } });
 export const cone = (B, x, y, z, r0, r1, h, o, n = 10, open = true) => { const g = new T.CylinderGeometry(r1, r0, h, n, 1, open); g.translate(x, y + h / 2, z); B.add(g, { hull: 1, ink: 0, ...o }); };
 
