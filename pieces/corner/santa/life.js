@@ -5,13 +5,13 @@ import { smoke } from './smoke.js';
 import { pipe } from './pipe.js';
 export { smoke };
 const TIP = [.117, -.046, .185], GRUMBLE = { every: [3.5, 8], long: 1.1, hz: 5.5, up: .16, side: .10 }, CORNER = { yaw: .75, down: .12, x: .035, z: -.012 }, BACK = 9;
-// HOW HE SMOKES (Colin, Dec 27: "actually puffs of various size and length"): he draws, the tip glows, he lets go, then there is a real gap with only a thin thread from the tip.
-// draw: seconds he draws; pause: seconds between two; what: how often which (fat = one ball, stream = a long breath, a chain of lumps, few = two or three small ones, ring); long: seconds a stream lasts, k: how big. aside: metres a second it goes off to the side the cigar hangs on while he stands still, so that it does not cover his face and hat (Colin, Dec 26); over: the same while he walks and runs, so that it comes back over his left shoulder and is seen from behind; shooting twice that, out of the aim
-const HABIT = { thread: .17, aside: .62, over: .55,
-  still: { draw: .55, pause: [.6, 1.5], what: { fat: .36, stream: .38, few: .20, ring: .06 }, long: [1, 2], k: [.8, 1.15] },
-  walk: { draw: .35, pause: [.35, .9], what: { fat: .45, stream: .20, few: .35 }, long: [.6, 1.1], k: [.8, 1.1] },
-  sprint: { draw: .18, pause: [.15, .45], what: { fat: .45, stream: .45, few: .10 }, long: [.5, .9], k: [.8, 1.05] },
-  work: { draw: .12, pause: [.35, .8], what: { fat: .3, few: .7 }, long: [.3, .5], k: [.6, .85] } };
+// HOW HE SMOKES (Colin, Dec 27: puffs of different size, with pauses; no thin thread, no long trail): he draws, the tip glows, he lets go, then there is a real gap with nothing at all.
+// draw: seconds he draws; pause: seconds between two; what: how often which (fat, big, few = two or three small ones); fat, big, small: seconds each one lasts; k: how thick. aside: metres a second it goes off to the side the cigar hangs on while he stands still, so that it does not cover his face and hat (Colin, Dec 26); over: the same while he walks and runs, so that it comes back over his left shoulder and is seen from behind; shooting twice that, out of the aim
+const HABIT = { aside: .62, over: .55, fat: [.45, .7], big: [.9, 1.3], small: [.14, .22],
+  still: { draw: .35, pause: [.25, .65], what: { fat: .42, big: .36, few: .22 }, k: [1.1, 1.6] },
+  walk: { draw: .3, pause: [.2, .5], what: { fat: .45, big: .25, few: .30 }, k: [1.05, 1.5] },
+  sprint: { draw: .18, pause: [.12, .35], what: { fat: .45, big: .45, few: .10 }, k: [1.1, 1.5] },
+  work: { draw: .2, pause: [.7, 1.6], what: { fat: .4, few: .6 }, k: [.7, 1] } };
 // what the smoke goes round: balls taken once from his own skin, bone by bone (so any body fits), that then follow the bones. part: so many of the points lie inside
 const ROUND = { bones: [['Head'], ['hat_01'], ['hat_02'], ['Spine2', 'LeftShoulder', 'RightShoulder'], ['Spine1', 'Spine'], ['Hips'], ['LeftArm'], ['RightArm']], part: .72, gap: .55 };
 function balls(B) {
@@ -28,7 +28,7 @@ export function life(B, M, scene, drink) {
   // a pipe instead of the cigar: the smoke comes out of its bowl (pipe.js)
   const PI = pipe(B); let glowing = .3;
   const fume = smoke(scene), line = fume.line, tip = new T.Vector3(); let round = null;
-  let t = 0, thick = .17, phase = 'gap', left = 1.2, plan = null, few = 0, before = '', stood = 0, next = 2.5, mood = 0, corner = 0, eye = null; const seen = () => { if (!eye) return false; const x = eye.position.x - M.P.pos.x, z = eye.position.z - M.P.pos.z; return Math.sin(M.P.yaw) * x + Math.cos(M.P.yaw) * z > 0; }; const size0 = cig.scale.x, off = new T.Vector3(); const L = { drinks: false, aside: false, line, grumble() { mood = GRUMBLE.long; }, get full() { return gone.filter(x => x <= 0).length; }, get soon() { return gone.length ? 1 - Math.min(...gone) / BACK : 0; }, bottle() { const i = gone.findIndex(x => x <= 0); if (i < 0) return false; gone[i] = BACK; return true; },
+  let t = 0, thick = 0, phase = 'gap', left = 1.2, plan = null, few = 0, before = '', next = 2.5, mood = 0, corner = 0, eye = null; const seen = () => { if (!eye) return false; const x = eye.position.x - M.P.pos.x, z = eye.position.z - M.P.pos.z; return Math.sin(M.P.yaw) * x + Math.cos(M.P.yaw) * z > 0; }; const size0 = cig.scale.x, off = new T.Vector3(); const L = { drinks: false, aside: false, line, grumble() { mood = GRUMBLE.long; }, get full() { return gone.filter(x => x <= 0).length; }, get soon() { return gone.length ? 1 - Math.min(...gone) / BACK : 0; }, bottle() { const i = gone.findIndex(x => x <= 0); if (i < 0) return false; gone[i] = BACK; return true; },
     // take(cam): the next one off his belt, always. Both gone: the one that has been gone longest is there again, under his hand. It comes back only when the camera does not see his front
     take(cam) { eye = cam; let i = gone.findIndex(x => x <= 0); if (i < 0) i = gone.indexOf(Math.min(...gone)); gone[i] = BACK; return bot[i]; },
     step(dt) { t += dt; if ((next -= dt) < 0) { mood = GRUMBLE.long; next = GRUMBLE.every[0] + Math.random() * (GRUMBLE.every[1] - GRUMBLE.every[0]); } mood = Math.max(0, mood - dt);
@@ -39,15 +39,15 @@ export function life(B, M, scene, drink) {
       const seenAll = B.root.visible && B.skin.visible && !B.nosmoke /* somebody on a stage is to be seen past him */ && cig.scale.x > size0 * .05 /* no cigar in his mouth (the garage), no smoke */, v2 = Math.hypot(M.P.vel.x, M.P.vel.z), ride = lift(dt); PI?.step(dt, glowing); (PI?.on ? tip.copy(PI.tip) : tip.fromArray(TIP)).applyMatrix4(cig.matrixWorld);
       habit(dt, v2, sip); fume.step(dt, tip, seenAll, ride && Math.abs(ride.v) > .3 ? 1 : thick, round, off.setFromMatrixColumn(head.matrixWorld, 0).setY(0).normalize().multiplyScalar(window.FIGHT?.aim > .3 ? HABIT.over * 2 : HABIT.over + (HABIT.aside - HABIT.over) * Math.max(0, 1 - v2 / 2.5)), ride); } };
   // gap, he draws, he lets go; never the same twice running. How he does it depends on what he is doing
-  const rnd = ([a, b]) => a + Math.random() * (b - a), out = new T.Vector3(), a0 = new T.Vector3(), lips = () => new T.Vector3().setFromMatrixPosition(head.matrixWorld).addScaledVector(out, .23).add(a0.set(0, -.05, 0)); let stream = 0, k = 1;
-  function habit(dt, v2, sip) { if (!(dt > 0)) return; stood = v2 < .4 && M.P.grounded !== false ? stood + dt : 0; const F = window.FIGHT, H = HABIT[F?.busy || F?.sore ? 'work' : v2 > 4 ? 'sprint' : v2 > .5 ? 'walk' : 'still']; left -= dt; const glow = phase === 'draw' ? 1 : phase === 'out' ? .55 : .3; glowing += (glow - glowing) * (1 - Math.exp(-(phase === 'draw' ? 11 : 4) * dt)); fume.ember = PI?.on ? null : glowing;
+  const rnd = ([a, b]) => a + Math.random() * (b - a), out = new T.Vector3(), a0 = new T.Vector3(), lips = () => new T.Vector3().setFromMatrixPosition(head.matrixWorld).addScaledVector(out, .23).add(a0.set(0, -.05, 0)); let gives = 0, k = 1;
+  function habit(dt, v2, sip) { if (!(dt > 0)) return; const F = window.FIGHT, H = HABIT[F?.busy || F?.sore ? 'work' : v2 > 4 ? 'sprint' : v2 > .5 ? 'walk' : 'still']; left -= dt; const glow = phase === 'draw' ? 1 : phase === 'out' ? .55 : .3; glowing += (glow - glowing) * (1 - Math.exp(-(phase === 'draw' ? 11 : 4) * dt)); fume.ember = PI?.on ? null : glowing;
     out.setFromMatrixColumn(head.matrixWorld, 2).setY(0).normalize(); if (sip && phase !== 'out') { phase = 'gap'; left = Math.max(left, .5); }
     if (phase === 'gap' && (left > H.pause[1] || left <= 0)) { if (left > 0) left = rnd(H.pause); else { phase = 'draw'; left = H.draw; } }
-    else if (phase === 'draw' && left <= 0) { phase = 'out'; let r = Math.random(), what = ''; const list = Object.entries(H.what).filter(([n]) => n !== before && (n !== 'ring' || stood > 3)), sum = list.reduce((q, [, w]) => q + w, 0); r *= sum; for (const [n, w] of list) { what = n; if ((r -= w) < 0) break; } before = plan = what; k = rnd(H.k); /* a pipe: some of it comes out through his beard */ if (PI?.on) fume.puff('small', { at: lips(), v: a0.copy(out).multiplyScalar(.45), k: .8 }); left = .1; if (what === 'stream') left = stream = rnd(H.long); else if (what === 'few') { few = 2 + (Math.random() < .5 ? 1 : 0); left = 0; } else fume.puff(what, { k, v: out.multiplyScalar(what === 'ring' ? .5 : .28) }); }
-    else if (phase === 'out' && left <= 0) { if (plan === 'few' && few-- > 0) { fume.puff('small', { k: k * (.75 + .5 * Math.random()), v: out.multiplyScalar(.35) }); left = .2 + .16 * Math.random(); } else { phase = 'gap'; left = rnd(H.pause); } }
+    else if (phase === 'draw' && left <= 0) { phase = 'out'; let r = Math.random(), what = ''; const list = Object.entries(H.what).filter(([n]) => n !== before), sum = list.reduce((q, [, w]) => q + w, 0); r *= sum; for (const [n, w] of list) { what = n; if ((r -= w) < 0) break; } before = plan = what; k = rnd(H.k); /* a pipe: some of it comes out through his beard */ if (PI?.on) fume.puff('small', { at: lips(), v: a0.copy(out).multiplyScalar(.45), k: .8 }); if (what === 'few') { few = 2 + (Math.random() < .5 ? 1 : 0); left = 0; gives = 0; } else left = gives = rnd(HABIT[what]); }
+    else if (phase === 'out' && left <= 0) { if (plan === 'few' && few-- > 0) { gives = rnd(HABIT.small); k *= .85 + .3 * Math.random(); left = gives + .22 + .16 * Math.random(); } else { phase = 'gap'; left = rnd(H.pause); } }
     // grumbling: one through the beard
     if (mood > 0 && !grumbled) { grumbled = true; if (phase === 'gap') fume.puff('small', { at: out.multiplyScalar(.21).add(v.setFromMatrixPosition(head.matrixWorld)).setY(v.y - .02).clone(), k: .7 }); } if (mood <= 0) grumbled = false;
-    const want = phase === 'out' && plan === 'stream' ? Math.max(.5, k) : phase === 'draw' ? .05 : HABIT.thread; thick += (want - thick) * (1 - Math.exp(-14 * dt)); }
+    gives -= dt; thick = phase === 'out' && gives > 0 ? k : 0; }
   let grumbled = false; fume.ember = .3;
   return L;
 }
