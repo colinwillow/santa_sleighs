@@ -28,7 +28,7 @@ export function garage(S, r, cam, H, G, rest, shade) {
   return z = { id: 'garage', box: BOX.garage, get mode() { return mode; }, pics,
     async doze() { if (Q.gate < .5) return; await photo(); },
     sleep() { if (pics.length) { mode = ''; show('none'); } },
-    always() { const c = cam.position, him = inn(P.pos), in1 = inn(c), far = GZ - c.z, side = Math.abs(c.x - GX) - (GATE.x1 - GATE.x0) / 2; deep = in1 && c.z > GZ + .3; S.thin = him || in1;
+    always() { const c = cam.position, him = inn(P.pos), in1 = inn(c), far = GZ - c.z, side = Math.abs(c.x - GX) - (GATE.x1 - GATE.x0) / 2; deep = in1 && c.z > GZ + .3; S.thin = him || in1; S.deep = (in1 || him) && c.z > GZ + (S.deep ? 1.6 : 2.2);
       cam.updateMatrixWorld(); away = deep && !hull.setFromProjectionMatrix(view.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)).intersectsBox(hole); S.shut = him && Q.gate < .02 || away;
       if (away !== gone) { gone = away; for (const o of street) { if (away) { o.userData.was = o.visible; o.visible = false; } else o.visible = o.userData.was; } if (!away) shade(); }
       if (deep) { if (!away) cull(); } else if (masked.size) bare(); if (!taken && Q.gate > .95) photo();
