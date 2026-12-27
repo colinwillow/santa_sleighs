@@ -15,5 +15,5 @@ export async function guns(S, H, r, cam, C = GUNSHOP, to) {
   const stand = A => { if (on === A) return; if (off) { off(); off = null; } on?.root.removeFromParent(); on = A; if (A) { A.him = H; off = place(S, A, C.x, C.z, C.a); } S.heavy && (S.heavy.guns = [C.x, C.z, 5, ...(A === near && A ? [60000, 14] : A ? [22000, 5] : [0, 0])]); };
   return { id: 'guns', box: box(C, to), get A() { return near; }, get now() { return !on ? 'asleep' : on === far ? 'dozing' : 'awake'; }, get inside() { return !!near?.inside; },
     async awake() { near ||= await make('guns/shop', null, { street: 0 }); stand(near); }, doze() { stand(far); }, sleep() { stand(null); },
-    step(dt) { if (on === near && near) among(S, [near], H, cam.position, dt); }, always(dt) { if (on) { t += dt; on.step(dt, t); } } };
+    step(dt) { if (on === near && near && !S.guests) among(S, [near], H, cam.position, dt); }, always(dt) { if (on) { t += dt; on.step(dt, t); } } };
 }

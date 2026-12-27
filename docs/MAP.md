@@ -11,7 +11,7 @@
  (scrap)---+--- ROSIE ------ HOME STREET: garage, Walter, Karen, Pat --'
 ```
 - Squares of 26 m, `layouts/town3.json`. Positions of rooms, closed roads, zones: `pieces/town/plan3.js`. Heights: `pieces/town/hills.js` (only the picture is lifted, everything is still built and reckoned level; Main Street, home street and every room one enters lie at 0).
-- The ring at a run: 36 seconds without a stop.
+- The ring is about 365 m, a good minute at a run (reckoned at 5.8 m/s), and nothing stands in the way.
 - Closed by a barrier until they are joined: test slope, drift road, scrapyard.
 
 | # | Place | State | What one does there |
@@ -39,3 +39,15 @@
 3. A reason to go anywhere: docs/WORKSHOP.md, "Why one comes back".
 4. Climbing and jumping as a thing of its own: first in the workshop, then roofs, then THE WORKS.
 **Order:** workshop until it is really good, then Home Street, then one place after the other round the ring. Nothing new outside before that.
+
+## Doors in the whole town (Dec 27)
+- Walked in and out of in one go: garage, Walter, club, gun shop (street and yard), toy shop, diner. Test browser only, no phone.
+- `S.guests()` (pieces/town/index.js) gives the rooms that are zones of their own to the one list that decides whether he is inside.
+- `S.rooms = 9`: a house he can go into (`*_whole`) is drawn whole from 9 m on, whatever the load; else its door would be paint.
+- A big flat sheet under a room must be cut into pieces (`PlaneGeometry(40, 40, 16, 16)`): on two triangles the hill lifts its corners and it comes up through the floor.
+
+## Driving round the ring (Dec 27)
+- An autopilot drove his jet car from under its canvas once round and home: 70 s at three quarters of the gas, 51 s flat out, never stuck. Test browser only.
+- The plow stands on the verge in the whole town (`PLOUGH.aside`), or nothing gets past it. Mail truck: Home Street west of the plow's bank. Ice cream truck: Back Street, before the park.
+- The fallen snow in Home Street frays out at both ends (`soft` in `cover()`, assets/cars/drive/snow.js).
+

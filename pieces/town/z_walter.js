@@ -11,5 +11,7 @@ export async function walter(S, H, r, cam) {
   // behind the camera nothing of the house is drawn (it is so wide that the ordinary test lets it through). Only for the picture: before the next step, and so before the shadows, it is back
   const box = new T.Box3(new T.Vector3(W.x - 6, -.5, W.z - 4.6), new T.Vector3(W.x + 6, 8, W.z + 8.5)), hull = new T.Frustum(), pv = new T.Matrix4(); let hid = false;
   const spare = () => { if (M.in || !M.O.root.visible) return; cam.updateMatrixWorld(); if (hull.setFromProjectionMatrix(pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)).intersectsBox(box)) return; hid = true; M.O.root.visible = false; };
+  // his manners ask for it (../corner/santa/hatbelt.js)
+  window.WALTER = M;
   return { before() { if (hid) { hid = false; M.O.root.visible = true; } }, id: 'walter', box: BOX.walter, M, get inside() { return !!M.in; }, awake() { want = 'awake'; }, doze() { want = 'doze'; }, sleep() { want = 'asleep'; }, always(dt) { go(S.shut || !S.seen(W.x, W.z + 1, 5) ? 'asleep' : S.thin && want === 'awake' ? 'doze' : want); if (want === 'awake') M.step(dt); const him = M.Z?.p.B.root, far = Math.hypot(cam.position.x - W.x, cam.position.z - W.z) > (M.peeking ? CROSS : SEEN); if (him && !M.in && M.after && far) him.visible = false; S.heavy.him = !M.in && M.after && !far ? HIM : [0, 0, 0, 0, 0]; spare(); } };
 }
