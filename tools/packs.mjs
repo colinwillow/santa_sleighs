@@ -7,7 +7,10 @@ export function packs(dir) {
   const list = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'start_files.json'), 'utf8')).files, want = new Set(), out = {}, text = new Map();
   const add = f => { if (want.has(f) || !existsSync(join(dir, f))) return; want.add(f); if (!f.endsWith('.js')) return; const s = readFileSync(join(dir, f), 'utf8'); for (const m of s.matchAll(/^\s*(?:import|export)\b[^'"`;]*?(?:from\s*)?['"](\.[^'"]+)['"]/gm)) add(posix.join(posix.dirname(f), m[1])); };
   list.forEach(add); const by = {}; for (const f of want) (by[KIND(f)] ||= []).push(f); mkdirSync(join(dir, 'packs'), { recursive: true });
-  for (const k of ['code', 'hero', 'town', 'sound']) { if (!by[k]) continue; const parts = by[k].map(f => readFileSync(join(dir, f))), raw = Buffer.concat(parts), zip = zlib.gzipSync(raw, { level: 9 }), f = `packs/${k}-${createHash('sha1').update(raw).digest('hex').slice(0, 12)}.bin`;
-    writeFileSync(join(dir, f), zip); out[k] = { f, zip: zip.length, raw: raw.length, files: by[k].map((p, i) => [p, parts[i].length]) }; console.log(`pack ${k}: ${parts.length} files, ${(raw.length / 1e6).toFixed(2)} MB, zipped ${(zip.length / 1e6).toFixed(2)} MB`); }
-  return out;
+  const pack = (k, l) => { const parts = l.map(f => readFileSync(join(dir, f))), raw = Buffer.concat(parts), zip = zlib.gzipSync(raw, { level: 9 }), f = `packs/${k}-${createHash('sha1').update(raw).digest('hex').slice(0, 12)}.bin`;
+    writeFileSync(join(dir, f), zip); console.log(`pack ${k}: ${parts.length} files, ${(raw.length / 1e6).toFixed(2)} MB, zipped ${(zip.length / 1e6).toFixed(2)} MB`); return { f, zip: zip.length, raw: raw.length, files: l.map((p, i) => [p, parts[i].length]) }; };
+  for (const k of ['code', 'hero', 'town', 'sound']) if (by[k]) out[k] = pack(k, by[k]);
+  // THE TOWN (street.html?town=3): two more, only for whoever asks for them, so they are kept apart from the four of the start (files.json: more). ring = until the town stands, its code first; round = what comes on the first lap (tools/town_files.mjs)
+  const more = {}, T = join(dirname(fileURLToPath(import.meta.url)), 'town_files.json'); if (existsSync(T)) { const L = JSON.parse(readFileSync(T, 'utf8')); for (const k of ['ring', 'round']) { const had = new Set(want); L[k].forEach(add); const l = [...want].filter(f => !had.has(f)), of = [...l.filter(f => KIND(f) === 'code'), ...l.filter(f => KIND(f) !== 'code')]; if (l.length) more[k] = pack(k, of); } }
+  return { packs: out, more };
 }

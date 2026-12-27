@@ -26,7 +26,7 @@ const here = new Map(), own = {}; let shelf = null, rest = 0;
 const at = name => new URL(HOME + 'packs/' + name, self.location.origin).href;
 function enter(P, files) { let o = 0; for (const [h, n] of files) { if (!here.has(h) || here.get(h).P.bad) here.set(h, { P, at: o, n }); o += n; } }
 // what is on the phone already, only its list of contents; the bytes come with the first file asked for
-const stock = () => shelf ||= (async () => { try { const c = await caches.open(PACKED); for (const k of ['code', 'hero', 'town', 'sound']) { const r = await c.match(at(k + '.json')); if (!r) continue; const files = await r.json(), P = own[k] = { name: k, files, bytes: null, got: 0, wait: [], cold: 1 }; enter(P, files); } } catch (e) {} })();
+const stock = () => shelf ||= (async () => { try { const c = await caches.open(PACKED); for (const k of ['code', 'hero', 'town', 'sound', 'ring', 'round']) { const r = await c.match(at(k + '.json')); if (!r) continue; const files = await r.json(), P = own[k] = { name: k, files, bytes: null, got: 0, wait: [], cold: 1 }; enter(P, files); } } catch (e) {} })();
 function wake(P) { return P.waking ||= (async () => { try { const b = await (await (await caches.open(PACKED)).match(at(P.name))).arrayBuffer(); P.bytes = new Uint8Array(b); P.got = b.byteLength; P.cold = 0; if (P.got !== P.files.reduce((a, f) => a + f[1], 0)) throw 0; } catch (e) { P.bad = 1; } })(); }
 function until(P, n) { return P.bad ? Promise.reject() : P.got >= n ? Promise.resolve() : new Promise((ok, no) => P.wait.push({ n, ok, no })); }
 function came(P) { P.wait = P.wait.filter(w => P.got < w.n || (w.ok(), false)); }
@@ -44,19 +44,20 @@ async function bring(name, p, L, tell) {
   } catch (e) { if (P.got !== p.raw) { P.bad = 1; tell(name, p.zip); for (const w of P.wait) w.no(); P.wait = []; } } finally { clearTimeout(dog); }
 }
 // { packs: 1 } from the start page: answers { ready, js: the modules in it } as soon as files can be asked for, then { got, all } in bytes and { code } once the code is there
+// { packs: 'town' } from street.html?town=3 (pieces/town/packs.js): the same and `ring` with them; { packs: 'lap' }: `round`, once the town stands. Both are in files.json under `more`, so nobody else ever gets them
 let bringing = null;
 self.addEventListener('message', e => {
   if (!e.data?.packs) return; const port = e.ports[0];
   e.waitUntil((async () => {
-    try { if (asking) await asking; const L = await kept(); await stock(); if (!L?.packs || typeof DecompressionStream === 'undefined') return port?.postMessage({ ready: 1 });
+    try { if (asking) await asking; const L = await kept(); await stock(); const ask5 = e.data.packs, pool = ask5 === 'lap' ? { round: L?.more?.round } : ask5 === 'town' && L?.more?.ring ? { ...L.packs, ring: L.more.ring } : L?.packs; if (ask5 === 'lap' && !pool.round) return port?.postMessage({ ready: 1 }); /* the start's own are still coming: those first */ while (bringing && ask5 !== 1) { const B = await bringing; if (B.pool === ask5) break; await B.done; } if (!L?.packs || typeof DecompressionStream === 'undefined') return port?.postMessage({ ready: 1 });
       bringing ||= (async () => {
         const c = await caches.open(STORE), single = new Set((await c.keys()).map(q => new URL(q.url).searchParams.get('h'))), need = [];
-        for (const k in L.packs) { const p = L.packs[k], gone = p.files.filter(([f]) => { const h = L.files[f]; return !here.has(h) && !(own[k] && single.has(h)); }); if (gone.length > FEW || gone.reduce((a, f) => a + f[1], 0) > p.raw / 3) need.push(k); }
-        const got = {}, all = need.reduce((a, k) => a + L.packs[k].zip, 0), S = { need, all, says: [] }; let last = 0; const tell = (k, n) => { got[k] = n; const s = Object.values(got).reduce((a, b) => a + b, 0); if (s < all && s - last < 60000) return; last = s; for (const q of S.says) q({ got: s, all }); };
+        for (const k in pool) { const p = pool[k], gone = p.files.filter(([f]) => { const h = L.files[f]; return !here.has(h) && !(own[k] && single.has(h)); }); if (gone.length > FEW || gone.reduce((a, f) => a + f[1], 0) > p.raw / 3) need.push(k); }
+        const got = {}, all = need.reduce((a, k) => a + pool[k].zip, 0), S = { pool: ask5, need, all, says: [] }; let last = 0; const tell = (k, n) => { got[k] = n; const s = Object.values(got).reduce((a, b) => a + b, 0); if (s < all && s - last < 60000) return; last = s; for (const q of S.says) q({ got: s, all }); };
         // the code first by itself, then the rest side by side
-        const go = k => bring(k, L.packs[k], L, tell); S.done = need[0] === 'code' ? (async () => { const a = go('code'), others = need.slice(1).map(k => { const p = L.packs[k], files = p.files.map(([f, n]) => [L.files[f], n]); return [k, files]; }); S.later = new Set(others.flatMap(o => o[1].map(f => f[0]))); await a; S.coded = 1; for (const q of S.says) q({ code: 1 }); const z = Promise.all(need.slice(1).map(go)); S.later = null; S.open?.(); await z; })() : Promise.all(need.map(go));
+        const go = k => bring(k, pool[k], L, tell); S.done = need[0] === 'code' ? (async () => { const a = go('code'), others = need.slice(1).map(k => { const p = pool[k], files = p.files.map(([f, n]) => [L.files[f], n]); return [k, files]; }); S.later = new Set(others.flatMap(o => o[1].map(f => f[0]))); await a; S.coded = 1; for (const q of S.says) q({ code: 1 }); const z = Promise.all(need.slice(1).map(go)); S.later = null; S.open?.(); await z; })() : Promise.all(need.map(go));
         S.opened = new Promise(k => S.open = k); return S; })();
-      const S = await bringing; S.says.push(m => port?.postMessage(m)); port?.postMessage({ ready: 1, all: S.all, code: S.need[0] !== 'code' || S.coded, js: L.packs.code?.files.map(f => f[0]).filter(f => f.endsWith('.js')) }); await S.done; bringing = null;
+      const S = await bringing; S.says.push(m => port?.postMessage(m)); port?.postMessage({ ready: 1, all: S.all, code: S.need[0] !== 'code' || S.coded, js: [...(L.packs.code?.files || []), ...(ask5 === 'town' && L.more?.ring?.files || [])].map(f => f[0]).filter(f => f.endsWith('.js')) }); await S.done; bringing = null;
     } catch (x) { bringing = null; port?.postMessage({ ready: 1 }); }
   })());
 });
