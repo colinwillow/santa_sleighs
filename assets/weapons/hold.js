@@ -32,7 +32,7 @@ export const JOINT = {
   hook: { a: [0, .28, 0], b: [0, .58, 0], face: [1, 0, 0] },
   bell: { a: [0, .2, 0], b: [0, .6, 0], face: [0, 0, 1] },
   icicle: { a: [0, .33, 0], b: [0, .6, 0], face: [0, 0, 1] },
-  star: { a: [0, .185, 0], b: [.1, .185, 0], face: [0, 1, 0] },
+  star: { a: [0, .15, 0], b: [.1, .15, 0], face: [0, -1, -.5] },
   milk: { a: [0, .27, 0], b: [0, .4, 0], face: [0, 0, 1] },
 };
 // HAND GUNS (fist: 1): one in his right fist, and a second one in the left when he has two (hold(H, id, { hand: 'Left' }): the same row seen in a mirror). While he does not shoot there is no pose at all: his arms belong to his walk and the gun goes with the fist. Shooting = the arm straight out at the sight, elbow down.
@@ -137,6 +137,7 @@ for (const n of ['rifle', 'belt']) { HOLD[n].wall = { ...HOLD.shotgun.wall }; HO
 HOLD.toaster.long = .85; HOLD.snowblower.long = 1.25; HOLD.tape.wall = { at: [-.54, .98, .16], rot: [-1.1, 0, 0] }; HOLD.grapple.wall = { at: [-.58, .98, .1], rot: [-1.25, 0, 0] };
 // the elf is half as tall: all of them smaller, so that they hang clear of the snow, and closer before him
 for (const n of ['gatling', 'snowblower', 'wreath', 'bauble', 'crossbow', 'toaster']) HOLD[n].elf = { s: HOLD[n].s * .57, at: [-.4, 1, .15], twist: .8, low: { ...HOLD[n].low, at: [-.52, 1.01, .08] }, wall: { ...HOLD[n].wall, at: [-.4, 1.02, .12], twist: .8 } };
+HOLD.grapple.elf ||= { s: .5, low: { ...HOLD.grapple.low, at: [-.5, .86, .12] } };
 const V = (...a) => new T.Vector3(...a), rot = new T.Matrix4(), clamp = T.MathUtils.clamp, WRIST = { rest: 15 * Math.PI / 180, busy: 25 * Math.PI / 180 }, REST = { arm: [.16, 0], curl: [.95, 1.15, .7] };
 // how the arm that carries something follows his clip: t = seconds into it and out of it, heavy = so much of it with a big gun, lag = and so quickly behind it
 export const CLIP = { t: .12, out: .6 };
