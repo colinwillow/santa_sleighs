@@ -86,7 +86,7 @@ export function play({ aim, flakes }) {
   const begin = () => { if (show.on) return false; show.on = true; show.t = 0; show.seen = true; show.fell = -1; beam.u = 0; show.to = HOME; show.up = 1; A.say('pl_relay', .9); if (seatK && m.seat !== null) { const q = at(m.seat); face(q.ry + Math.PI + watch(q)); } return true; };
   const stopShow = () => { if (show.on) C.star?.gone?.(); show.on = false; show.cue = -1; show.t = 0; show.fell = -1; roll.on = false; beam.u = 0; show.to = HOME; show.up = 1; };
   // to: the middle of the row; walk: from so many metres on the picture goes back to normal, and by then it has; in, out: seconds. The rest: camera.js, CAM.first
-  const ENTRY = 2.10, FIRST = { to: [2.05, y + .92, .72], walk: [.7, 3.2], in: .9, out: 1.0, tall: { back: 2.4, side: .98, up: -.05, lens: 1.0, high: .30, right: -.17 }, flat: { back: 2.2, side: 1.15, up: -.05, lens: 1.25, high: .12, right: .10 } }; let first = null, lead = 0, was = false; // he has gone out: everything stops, next time the number can be had again
+  const ENTRY = 2.10, FIRST = { to: [2.05, y + .92, .72], walk: [.7, 3.2], in: .9, out: 1.0, tall: { back: 2.4, side: 1.05, up: -.05, lens: 1.0, high: .30, right: -.20 }, flat: { back: 2.2, side: 1.15, up: -.05, lens: 1.25, high: .12, right: .10 } }; let first = null, lead = 0, was = false; // he has gone out: everything stops, next time the number can be had again
   function stage(dt, p) {
     if (round && round.t < 1) { const t0 = round.t; round.t = Math.min(1, t0 + dt / 1.1); round.H.C.turn({ yaw: round.d * (sm(round.t, 0, 1) - sm(t0, 0, 1)), pitch: 0 }); }
     if (!!A.inside !== was) { was = !!A.inside; show.seen = false; if (!was) stopShow(); else lead = .35; }
