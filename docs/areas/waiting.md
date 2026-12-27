@@ -30,4 +30,11 @@ A loading picture shows nothing the player has not met yet. `stage()` in `wait.j
 - **Shot in the game:** `node tools/load_pics.mjs [names]` with the scenes in `tools/load_scenes.mjs`; bus stop and sack are set up in `tools/load_stage.js`. It prints where the small things are: into `PICS`. When Santa, Roger, the sign, the diner or the street changes visibly: run it again.
 - Another one: a scene, a row in `PICS`, done.
 
-Picture: `images/feedback/push/loading/built_1.jpg`.
+Pictures: `images/feedback/push/loading/built_1.jpg`; since Dec 27 `images/feedback/push/start/3_built.jpg`.
+
+## The camera is never straight (Colin, Dec 26)
+
+"I don't like how orthogonal it is. I wish there was a little tilt, more perspective ... that thick stuff ... I don't like how they're both facing perfectly, I want more variety."
+- Low eye, wide lens (68 to 90 degrees), tilted (`roll` in load_scenes.mjs, `tilt` in first.js), three-quarter view, nobody looks into the lens. One thin line: `U.uLine = .4` (look.js; santa/body.js and assets/sack/draw.js listen to it), which also switches off the turquoise edge.
+- Bus stop: all of it is `SET.stop` in `load_stage.js`, measured from the shelter (along, up, out). `R.foot` wants the turn of the foot BONE in the world, not the turn from its rest: `sole()` there does it.
+- Redone: bus stop, sack, both diners. The street before the garage was three-quarter already: only the thin line and a slight tilt. The garage is unchanged.

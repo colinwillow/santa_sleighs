@@ -7,10 +7,10 @@ import { PICS, SIZE, frame } from './wait.js';
 import { NEAR } from '../santa/clear.js';
 export const GO = { hold: .06, glide: 2.0 };
 // p, l, fov: the eye of the picture, over its whole width. him: where he stands (x, z), to: what he looks at. off: where the same place lies in the town, arm: he has something in his fist there
-const DINER = { p: [3.9, 1.9, -12.7], l: [-7, 3.35, -9.3], fov: 54, him: [-3.58, -9.18], to: [-5.68, -9.73], off: [0, 0, 0] };
+const DINER = { p: [.9, .5, -5.8], l: [-5.6, 3.1, -9.0], fov: 68, tilt: -.17, him: [-3.0, -7.7], to: [-4.62, -8.88], off: [0, 0, 0], line: .4 };
 // in the town he has the cane in his hand and the road is another one: a picture of its own
 // on the road before his garage, the sack in his fist, behind him the house across the road and the plow. sack: how full it is, walk: metres he pulls it before the picture, so that it lies and creases behind him. orbit: the eye is before him, so it goes round him and not through him
-const STREET = { p: [.9, .8, -6.2], l: [-5.7, 2.65, -12.6], fov: 57.5, him: [-1.75, -10.3], to: [6, -11.1], off: [0, 0, 0], arm: 1, sack: .6, walk: 2.2, orbit: 1 };
+const STREET = { p: [.9, .8, -6.2], l: [-5.7, 2.65, -12.6], fov: 57.5, tilt: .08, line: .4, him: [-1.75, -10.3], to: [6, -11.1], off: [0, 0, 0], arm: 1, sack: .6, walk: 2.2, orbit: 1 };
 // asleep in his chair, the clock already looking over at him. late: this place has a camera and thumbs of its own (assets/garage/run.js), the eye goes over all of that; the tap begins HOME's scene, which wakes him, and the camera glides to its first picture. warm: seconds given at the start, so that the smoke stands
 const GARAGE = { p: [-2.2, 1.0, 2.2], l: [-1.80, 1.28, 6], fov: 57, off: [0, 0, 0], late: 1, warm: 2.4 };
 // the start: he walks towards us, the eye rides along before him (walk.js). p and l are measured from him here, not in the street. stride: which moment of his step the picture is. tilt: the camera held crooked, radians. line: how thin the outlines are in the shot. glide: seconds from the tap until the eye is behind him; near: how much closer it passes him on the way (the kerb is narrow)
