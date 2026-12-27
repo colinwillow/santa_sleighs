@@ -23,7 +23,7 @@ export const LIFE = {
   // the air: how hard it swirls, how large the swirls are (per metre) and how quickly they change, how it rocks, slow turns (radians a second)
   air: { push: 5.2, size: 1.15, time: .62, lean: .30, twirl: 1.5 },
   // the wind of his own running: from this speed on it lifts the back edge, from that on it carries it: metres back and up at full sprint
-  run: { sway: [.6, 4], edge: .11, fly: [4.2, 8], back: .13, up: .17 },
+  run: { sway: [.6, 4], edge: .11, fly: [3.8, 8], back: .13, up: .31 },
   // off = further than this from his head; clear = so far away that the landing is worth a flip; flip: its seconds, how near it begins, how high above his head it turns
   off: .17, clear: .42, flip: { time: .44, near: .95, over: .32 }, land: { flat: .10, sink: .62, dip: .024, spread: .85 },
   // the room it lives in: metres from his head at most, from where on it is drawn back; edge: how near the edge of the picture (1 = the edge) it is led back, and never gets past
