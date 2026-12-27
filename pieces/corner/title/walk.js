@@ -26,7 +26,7 @@ export async function walk(S, H, cam) {
     LAMPS.forEach(([x, y, z, r, c], i) => { U.uP.value[2 + i].set(W.at.x + x, y, W.at.z + z, r); U.uC.value[2 + i].set(...c).multiplyScalar(glow); });
     for (const [i, side] of [PANES.left, PANES.right].entries()) { const eye = W.at.z + .5; let z = side[0], k = 0; for (const q of side) { const f = Math.min(1, Math.max(0, 1.2 - Math.abs(q - eye + 3.2) / 3.4)); if (f > k) { k = f; z = q; } } U.uP.value[i].set((i ? 1 : -1) * PANES.x - .5, PANES.y, z, PANES.reach); U.uC.value[i].set(...PANES.c).multiplyScalar(k * glow); } }
   function lights(dt) { t += dt; for (const i of [...all, G.moon]) { if (dt > 0) { nap[i] -= dt; if (nap[i] < 0) { dip[i] = .35 + Math.random() * .5; nap[i] = Math.random() < .35 ? .05 + Math.random() * .12 : 4 + Math.random() * 16; } dip[i] *= Math.exp(-14 * dt); } v[i] = 1 - dip[i]; } G.bulbs.forEach((i, q) => { v[i] = (Math.floor(t * 2.6) + q) % 3 ? 1 : .28; }); }
-  const before = S.scene.onBeforeRender; S.scene.onBeforeRender = (r, s, c) => { before(r, s, c); clearWires(g.visible ? G : null, g.matrixWorld, c); };
+  const before = S.scene.onBeforeRender; S.scene.onBeforeRender = (r, s, c, a) => { before.call(S.scene, r, s, c, a); if (!gone) clearWires(g.visible ? G : null, g.matrixWorld, c); };
   // where the carriage is right behind his step, as when he has walked for a while
   W.settle = () => { W.at.set(P.pos.x, 0, P.pos.z); };
   W.ride = dt => { const f = 1 - Math.exp(-WALK.lag * dt); W.at.x += (P.pos.x - W.at.x) * f; W.at.z += (P.pos.z - W.at.z) * f; if (!gone && !on) glow = Math.max(0, glow - dt / FADE); if (!gone) { if (on) place(); else light(); g.visible = on || drawn(); } };
@@ -42,7 +42,7 @@ export async function walk(S, H, cam) {
   { const m = G.words[0]; for (let i = 0; i < 4; i++) dots.push(new T.Vector3(m.w * (.4 + i * .12), m.h * (.6 + (i % 2) * .9), .1).applyMatrix4(m.M)); }
   const drawn = () => { M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).multiply(g.matrix); return dots.some(d => { pt.set(d.x, d.y, d.z, 1).applyMatrix4(M4); return pt.w > .02 && Math.abs(pt.x) < pt.w * 1.06 + .1 && Math.abs(pt.y) < pt.w * 1.06 + .1; }); };
   W.leave = () => { on = false; stand = -1; };
-  // out of sight: the sign, its light and its letters in the road
-  W.end = () => { if (gone) return; gone = W.done = true; M.pose = pose; S.scene.remove(g); g.traverse(o => o.geometry?.dispose()); v.fill(0); lamps.forEach(([p, c], i) => { U.uP.value[i].copy(p); U.uC.value[i].copy(c); }); S.scene.onBeforeRender = before; clearWires(null); S.road.material = m0; };
+  // out of sight: the sign, its light and its letters in the road. Never put back a saved function here (M.pose, onBeforeRender): others have hooked on since (reading, weapons, being hurt), they would be thrown out. gone switches our own part off
+  W.end = () => { if (gone) return; gone = W.done = true; S.scene.remove(g); g.traverse(o => o.geometry?.dispose()); v.fill(0); lamps.forEach(([p, c], i) => { U.uP.value[i].copy(p); U.uC.value[i].copy(c); }); clearWires(null); S.road.material = m0; };
   v.fill(1); W.settle(); place(); lights(0); return W;
 }

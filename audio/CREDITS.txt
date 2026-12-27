@@ -322,3 +322,6 @@ THE SHOTGUN (Santa Slays v2, audio/sg_*.mp3; assets/weapons/buck.js; cut and mix
 - sg_in_1: "Shotgun reload sound effects" (CC0), https://opengameart.org/content/shotgun-reload-sound-effects , run slower, with sa_thump
 - sg_case_1..3, sg_casew_1..2: gat_casing (Kenney, CC0, listed above), run slower; on boards with sa_thump
 - sg_hit_1..2, sg_sheet_1..2: sa_fistbig, br_wood, st_sheet (all listed above) with the near shot under them
+
+MUSIC (assets/music.js)
+- mu_dream "Bad Dream Christmas", mu_lounge "Night Shift Lounge", mu_brawl "Naughty List Brawl", mu_club "The North Pole, Tuesday Night": made for this game with Suno (Pro plan of the owner, Dec 27, 2026), no voices, no existing tune asked for; turned to one channel and evened out. Songs on suno.com: 3053cbb9-6016-4af0-80ae-db7694a703d0, e47ac47b-fa8c-49fe-b72d-caa28fc488ea, eb5c31e0-45fa-4e3b-a278-9c92c3ffef53, 443ed85f-e4a0-45c9-bfe1-adf06c824357
