@@ -3,7 +3,7 @@
 //   lift(r) before anything is drawn (it goes into every vertex shader there is)      hills(S) before the town is laid      hill(x, z) = metres
 import * as T from 'three';
 // ALONG: how high the back street lies along x; UP: how much of it is left across z (0 = home street and Main Street, 1 = the back street); far away it all sinks to nothing again
-export const TABLE = { ALONG: [[-240, 0], [-125, 2.8], [-66, 2.8], [-40, 1.7], [12, 1.7], [38, 0]], UP: [[-250, 0], [-120, 1], [-47, 1], [-23, 0]] };
+export const TABLE = { ALONG: [[-240, 0], [-125, 5.6], [-66, 5.6], [-40, 3.4], [12, 3.4], [38, 0]], UP: [[-250, 0], [-120, 1], [-47, 1], [-23, 0]] };
 const run = (L, v) => { if (v <= L[0][0]) return L[0][1]; for (let i = 1; i < L.length; i++) if (v < L[i][0]) { const t = (v - L[i - 1][0]) / (L[i][0] - L[i - 1][0]); return L[i - 1][1] + (L[i][1] - L[i - 1][1]) * t * t * (3 - 2 * t); } return L[L.length - 1][1]; };
 export const hill = (x, z) => run(TABLE.ALONG, x) * run(TABLE.UP, z);
 const f = n => Number(n).toFixed(4), glsl = (L, v) => f(L[0][1]) + L.slice(1).map((b, i) => `+${f(b[1] - L[i][1])}*smoothstep(${f(L[i][0])},${f(b[0])},${v})`).join('');

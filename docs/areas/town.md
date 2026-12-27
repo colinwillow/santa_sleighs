@@ -118,3 +118,13 @@ Where the built part stops there is a reason one can see (`ends.js`): west a fal
 - The numbers for wide pictures: `LOW` in `town.js`; `wide, kerb, stone, gone, sideways` in `AFAR` (`afar.js`). `LOW.plain` stays 1: at .5 the blown-up Santa lost his belt. `LOW.gone` not below .9: else the fences across the snow go.
 - Club and gun shop count with at most 6 m (`AFAR.reach`; planes of 40 m hang in the club, so it never became simple) and are left out when none of their parts is in the picture.
 - Before / after sideways (left before): `images/feedback/push/town/town3_sideways.jpg`. No phone.
+
+## Back street, hill and road surface (Dec 27, STREET)
+- **Width:** back street and hill road 7.6 m between the kerbs (`wider()` in `pieces/town/plan3.js`), before 5.1. Main Street is still 5.1 m: it only looks open because nothing is parked there, and its doors belong to HOME.
+- **Surface:** ruts in slush, snow patches, bitten edges, tarred cracks, a manhole every 26 m, wet light of the near lamps. All in the road shader (`look.js`), no triangles. `worn()` says where; Home Street keeps its clean road. Where two roads meet there are no ruts.
+- **Houses:** `assets/houses/row.js`, 8 and their mirror images, shoulder to shoulder, doors barred, chained or boarded, light behind curtains. Where something stands at the kerb the house stands behind it (`ROW.x` in `dress.js`). None is repeated within 24 m.
+- **Hill:** 5.6 m instead of 2.8 (`ALONG` in `hills.js`), still only in the picture, the reckoning stays level. Houses stand upright on the slope. THE WORKS stands behind the crest (`WORKS`, `horizon.js`).
+- Looked at standing still on the slope: feet, shadow, sack, coupe. Not driven up it.
+- Tree lot, back street, park and west side, 8 directions: at most 141,534 triangles / 144 draws upright, 149,610 / 166 sideways, measured before the merge with the mail truck and the monsters. No phone.
+- Open: no steam at the manholes yet.
+- Before (top) / after: `images/feedback/push/town/back_street.jpg`; the houses: `row_houses.jpg`.
