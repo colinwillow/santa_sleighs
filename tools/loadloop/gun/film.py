@@ -4,7 +4,7 @@
 import sys, math, os
 from parts import *
 T, FPS = 8.0, 30
-FORM = {'tall': dict(w=720, h=1560, s=.585, x=360, y=752, loop=(1.06, 1.06)), 'side': dict(w=1560, h=720, s=.45, x=780, y=300, loop=(1.5, .86))}
+FORM = {'tall': dict(w=720, h=1560, s=.51, x=360, y=806, loop=(1.06, 1.06)), 'side': dict(w=1560, h=720, s=.45, x=780, y=300, loop=(1.5, .86))}
 rel = lambda t, a: (t - a) % T
 ramp = lambda x, a, b: min(1., max(0., (x - a) / (b - a))); ease = lambda x: x * x * (3 - 2 * x)
 ease1 = lambda x: (lambda c: c * c * (3 - 2 * c))(np.clip(x, 0, 1)); h01 = lambda *k: (math.sin(sum(v * w for v, w in zip(k, (127.1, 311.7, 74.7, 19.3))) + 1.3) * 43758.5453) % 1
@@ -79,7 +79,7 @@ burst = lambda t: ease(max(0., 1 - max((BIG - t) / .15, (t - BIG) / .24)))
 # THE GLOW out of the white core of the fire (Colin: "a little bit of bloom"): 0 = none, 1 = a little, 2 = more. [narrow, nearly white; wide, orange]
 BLOOM = float(os.environ.get('BLOOM', 1)); GLOW = [1.15 * BLOOM, 1.7 * BLOOM]
 # upright he is as wide as the picture and the fire would be outside: the picture goes along with where he aims, by so much In the pause it comes back, so that what sits on his boot is in the picture
-PAN = {'tall': 122, 'side': 0}
+PAN = {'tall': 138, 'side': 0}
 class Film:
     def __init__(s, kind):
         s.F = F = FORM[kind]; s.kind = kind; s.tall = kind == 'tall'; w, h = F['w'], F['h']; s.w, s.h = w, h; s.k = F['s']; M = s.M = 40; W, H = w + 2 * M, h + 2 * M
@@ -259,9 +259,9 @@ class Film:
         # one fire of two drawings: the big round star behind, the long tongue out of its middle. Where they lie on each other the hotter colour wins, so the white cores are one and no outline runs across them
         keep, s.o = s.o, np.zeros((s.h, s.w, 4), np.float32)
         if p != 'm':
-            d = 1 if p == 'r' else -1; s.spin(STAR[(v + 1) % 3], mz[0], mz[1], (2.02 if s.tall else 2.30) * K * z, h01(no, 52) * 360, lit=0); a, s.o = s.o, np.zeros((s.h, s.w, 4), np.float32)
-            # upright the tongue comes slanting towards us, so it is shorter and points further down
-            lo, wi, dg = (2.75, 1.12, 56) if s.tall else (3.1, .92, 6); s.spin(SIDE[v], mz[0], mz[1], lo * K * z, d * dg + j * 9, sy=wi * 2.9 / lo if not s.tall else wi, flip=d < 0, lit=0); s.o = np.maximum(a, s.o)
+            d = 1 if p == 'r' else -1; s.spin(STAR[(v + 1) % 3], mz[0], mz[1], 2.30 * K * z, h01(no, 52) * 360, lit=0); a, s.o = s.o, np.zeros((s.h, s.w, 4), np.float32)
+            # always straight on along the barrels, upright too: there the edge of the picture cuts it (Colin: slanted it looked bent)
+            s.spin(SIDE[v], mz[0], mz[1], 3.1 * K * z, d * 6 + j * 9, sy=.86, flip=d < 0, lit=0); s.o = np.maximum(a, s.o)
         else: s.spin(STAR[v], mz[0], mz[1] + 20 * K, (1.75 * z + 3.7 * big) * K * (1 if s.tall else 1 + .5 * big), h01(no, 53) * 360, lit=0)
         fl, s.o = s.o, keep; s.lay(fl, 0, 0, 0)
         if BLOOM:
