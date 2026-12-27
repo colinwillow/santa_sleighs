@@ -10,7 +10,7 @@ export async function sprint(H) {
   // how far his left foot is before the right one, along the way he looks
   const apart = () => { const l = LF.matrixWorld.elements, r = RF.matrixWorld.elements; return (l[12] - r[12]) * Math.sin(P.yaw) + (l[14] - r[14]) * Math.cos(P.yaw); };
   const may = () => !S.calm && !S.down && !window.LOCK && !(H.F?.busy || H.F?.sore) && !(window.ARM?.raised > .5) && !window.ARM?.LN?.busy && !I.up && !I.down && S.sack?.state !== 'drag' && !M.over?.();
-  function ask(dt) { const run = Math.hypot(I.x, I.y) > SPRINT.move, held = I.sprint && run && P.rollT <= 0 && P.slideT <= 0 && P.grounded && may(), sack = !!S.sack && /^(back|swing)$/.test(S.sack.state);
+  function ask(dt) { const run = Math.hypot(I.x, I.y) > SPRINT.move, held = I.sprint && run && P.rollT <= 0 && P.slideT <= 0 && P.grounded && may(), sack = !!S.sack && /^(back|swing|sling|slip)$/.test(S.sack.state);
     if (held) { carry = SPRINT.carry; mul = sack ? SPRINT.sack : SPRINT.k; } else carry -= dt; const free = !(window.ARM?.raised > .5) && !S.calm && !(H.F?.busy && P.grounded);
     // off the ground he keeps what he had
     if (!P.grounded) { if (was && k > .5 && carry > 0) leap = true; } else if (!was) leap = false; was = P.grounded;
