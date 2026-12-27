@@ -23,6 +23,8 @@ const SAY = [[.5, 'ms_cough', .5, .85], [1.5, 'ms_cough', .35, 1.1], [16.2, 'st_
 // from Santa's stool (not in the close shot): metres to the left, so that he covers less of the room, and how much of the angle, upright and sideways
 const FRAME = { tall: [-.20, .70], wide: [-.46, 1] };
 const SHOTS = [[-9, [-.02, 2.06, 4.20], [.14, 1.55, -1.95], 50, 40, .35], [18.0, [.34, 2.32, -.42], [.0, 2.23, -1.9], 34, 30, .05], [21.9, [-.02, 2.06, 4.20], [.14, 1.55, -1.95], 49, 39, .55], [35.6, [-.02, 2.06, 4.20], [.22, 1.5, -2.1], 50, 40, 0]].map(([t, a, b, ...q]) => [t, [a[0] + SX, a[1], a[2]], [b[0] + SX, b[1], b[2]], ...q]);
+// her cigarette stays between her fingers in the whole number; from .. to = it is at her lips
+const PUFFS = [[8.1, 9.7], [12.2, 13.6], [36.2, 37.3]];
 const SEAT = 5, PACE = RATE.walk;
 export async function act(A, H) {
   const S = H.S, root = A.root, ry = root.rotation.y, w = (x, y, z, o = V()) => root.localToWorld(o.set(x, y, z)), mark = A.spots.gloria_mark.at, back = A.spots.gloria_curtain.at;
@@ -77,6 +79,7 @@ export async function act(A, H) {
       // the first one goes on again, the others under her arm
       if (t > TT.pick) { const g = t < TT.again ? sm(t, TT.pick, TT.pick + .6) * (1 - sm(t, TT.dressed, TT.dressed + .3)) : sm(t, TT.again, TT.again + .6), up = t < TT.again ? sm(t, 38.7, 39.5) : sm(t, 42.4, 43.4), v = 1 - sm(t, TT.on, TT.dressed), q = hold(v * 3), f = t < TT.again ? sm(t, 38.9, TT.on) : 0; for (const [sd, m] of SIDE) R.hand(sd, put(c, m * (.17 + (q[0] - .17) * f), (.42 + .44 * up) * (1 - f) + q[1] * f, (.46 - .06 * up) * (1 - f) + q[2] * f), { k: g, at: f > .5 ? 'fist' : 'palm', lean: m > 0 ? .3 : 0 });
         if (ran(38.6)) { A.club.pile(4); } if (ran(42.3)) { A.club.pile(1); } if (t > 38.6 && t < TT.dressed) W.pull(0, v); else if (t >= TT.dressed && t < 42.3) { if (W.on !== 0) { W.wear(0); W.away(); } } else if (t >= 42.3) W.pull(1, 1); }
+      { let d = 0, o = 0, arm = 1 - Math.max(kL, sore, ta, sm(t, 17.8, 18.3) * (1 - sm(t, 20.4, 21.0)), t > TT.pick ? (t < TT.again ? sm(t, TT.pick, TT.pick + .6) * (1 - sm(t, TT.dressed, TT.dressed + .3)) : sm(t, TT.again, TT.again + .6)) : 0); for (const [x, y] of PUFFS) { d = Math.max(d, sm(t, x - 1.1, x) * (1 - sm(t, y, y + 1.2))); if (t > y + .5 && t < y + 2.4) o = 1 - (t - y - .5) / 1.9; } const g = D.gloria; g.fag.loose('Left', arm); g.fag.step(dt, { n: D.Q.n, k: arm, busy: 'hold', drag: d * arm, blow: o, rest: [-.40, 1.20, .20], tap: false }); }
       W.step(true);
       // the light goes with her
       root.worldToLocal(c.copy(p.pos)); show.to = [c.x, M[1], c.z]; show.up = 1.05; show.bright = 1 + .6 * ta; if (ran(TT.tada + .7)) manners.on = true; if (ran(46.5)) manners.on = false; if (ran(TT.clap)) A.club.clap(); } };
