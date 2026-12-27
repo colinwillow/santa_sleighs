@@ -81,3 +81,10 @@ export async function sign(scene) {
   const M = materials(); for (const k of ['solid', 'cut']) M[k].uniforms = { ...U, uPl: { value: tex } }; const g = new T.Group(); g.add(...B.meshes(M), ...N.meshes(tex)); scene.add(g);
   return { group: g, road, words, ids: idx, moon: 20, bulbs: [24, 25, 26] };
 }
+// NO WIRES ACROSS THE LETTERS: the street's cables end at the edge of the boards, as if they ran behind the sign. Call it before every picture (scene.onBeforeRender): G = sign(), m = where its group stands, cam. clearWires(null) = all wires back
+export function clearWires(G, m, cam) {
+  const c = U.uWm.value, b = U.uWb.value; if (!G) { b.set(1e6, 1e6, 1e6, 1e6); return; }
+  const p = (w, x, y) => { const v = new T.Vector3(x * w.w / 2, y * w.h / 2, .2).applyMatrix4(w.M).applyMatrix4(m).project(cam); return [(v.x + 1) / 2 * U.uPx.value.x, (v.y + 1) / 2 * U.uPx.value.y]; };
+  const wide = G.words.reduce((a, w) => w.w > a.w ? w : a), top = G.words[0], low = G.words[2], l = p(wide, -1, 0), r = p(wide, 1, 0), t = p(top, 0, 1.1), d = p(low, 0, -1.1);
+  const ax = (r[0] - l[0]) / 2, ay = (r[1] - l[1]) / 2, bx = (t[0] - d[0]) / 2, by = (t[1] - d[1]) / 2, k = 1 / (ax * by - ay * bx); c.set((t[0] + d[0]) / 2, (t[1] + d[1]) / 2); b.set(by * k, -bx * k, -ay * k, ax * k);
+}

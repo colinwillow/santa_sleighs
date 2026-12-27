@@ -5,6 +5,7 @@ import * as T from 'three';
 import { U, bakeShadow, materials } from '../pieces/corner/look.js';
 import { Build } from '../pieces/corner/build.js';
 import { AT, YAW } from '../pieces/corner/title/data.js';
+import { clearWires } from '../pieces/corner/title/sign.js';
 import { sitting } from '../pieces/corner/santa/sit/sit.js';
 import { rig } from '../pieces/corner/santa/rig.js';
 import { clasp } from '../pieces/corner/santa/clasp.js';
@@ -18,8 +19,8 @@ const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), wait = () => new Prom
 const RED = [1.10, .52, .42], YEL = [1.12, .92, .52];
 export const SET = {
   // the shelter stands along the left kerb, open to the road (Colin, Dec 26: "I wish there was a little tilt, more perspective ... I don't like how they're both facing perfectly"). Everything in it is said from the shelter: along = towards the far end, out = towards the road, up. car: where it comes from, beam: how its light rakes over the road
-  stop: { wet: -1.4, at: [-2.35, -3.6, 1.0], sign: [-3.55, 3.62, -6.5, .22, .74, -.10], him: [-.72, .30], turn: .42, lean: -.55, nod: .5, elf: [.92, .33, -.35], fold: [.30, .55, -.42], sack: [.05, 1.75], bulge: [.12, .06, .30, .20, .17], shift: [0, 0, 0], fill: 1, long: 1.3, low: .90, car: [.75, -17, .04], rake: [-2.4, .9, 12],
-    boot: [-1.2, .20, .78], sole: .72, splay: [-.30, .5], other: [-.55, .13, .66], rest: [-1.17, .50, .14], milk: [-.74, .57, .72], see: 1.1,
+  stop: { night: 1, wet: -1.4, at: [-2.35, -3.6, 1.0], sign: [-3.36, 2.60, -6.5, .22, .65, -.10], him: [-.72, .30], turn: .42, lean: -.30, nod: .22, elf: [.92, .33, -.35], fold: [.30, .55, -.42], sack: [.05, 1.75], bulge: [.12, .06, .30, .20, .17], shift: [0, 0, 0], fill: 1, long: 1.3, low: .90, car: [.75, -17, .04], rake: [-2.4, .9, 12],
+    boot: [-1.2, .20, .78], sole: .72, splay: [-.30, .5], other: [-.55, .13, .66], rest: [-1.17, .50, .14], milk: [-.46, .36, .72], see: .30,
     lamps: [[-1.35, 1.75, -2.6, 1.7, [1.12, 1.02, .80]], [-1.0, .35, -1.6, 1.5, RED], [-1.35, .75, -4.7, 1.25, YEL], [.6, .25, -7.5, 3.4, YEL]] },
   drag: { wet: -.7, sign: [-1.62, 2.15, -7.6, .2, .66, -.05], him: [-.62, -3.0], yaw: -.34, elf: [.52, -3.05, -.12], bulge: [.1, .1, .3, .22, .2], step: .25, bottle: [-.50, .74, .34], fill: 1,
     lamps: [[-.8, 1.9, -1.9, 1.5, [1.14, 1.0, .80]], [-.9, .3, -1.9, 1.9, RED], [.6, .3, -3.6, 2.2, YEL], [-.4, 2.8, -7.4, 3.2, RED]] },
@@ -68,7 +69,7 @@ export async function stage(kind, n) {
       for (const m of L.meshes(materials())) { m.userData.keep = 1; S.scene.add(m); }
       const glow = (pts, o, z) => { const h = new T.BufferGeometry(), v = []; for (let i = 1; i < pts.length - 1; i++) v.push(...pts[0], ...pts[i], ...pts[i + 1]); h.setAttribute('position', new T.BufferAttribute(new Float32Array(v), 3)); const m = new T.Mesh(h, new T.MeshBasicMaterial({ color: 0xffb648, transparent: true, opacity: o, blending: T.AdditiveBlending, side: T.DoubleSide, depthWrite: false, fog: false })); m.renderOrder = 6; m.userData.keep = 1; m.frustumCulled = false; S.scene.add(m); };
       const ring = (x, r) => Array.from({ length: 19 }, (_, i) => { const a = i / 18 * 6.2832, q = r * (1 + .06 * Math.sin(i * 5.1)); return [x + Math.cos(a) * q, g1 + H1 + Math.sin(a) * q, cz + 1]; });
-      for (const s of [-1, 1]) { const x = cx + s * X; glow(ring(x, .42), .45); glow(ring(x, .85), .20); for (const [w, o] of [[1, .10], [.5, .14]]) glow([[x, g1 + H1 + .12, cz + 1], [x + D.rake[0] - w * 1.2, D.rake[1] + w * .5, cz + D.rake[2]], [x + D.rake[0] + w * .3, .05, cz + D.rake[2]], [x, g1 + H1 - .12, cz + 1]], o); }
+      for (const s of [-1, 1]) { const x = cx + s * X; glow(ring(x, .42), .45); glow(ring(x, .85), .20); for (const [w, o] of [[1, .04], [.5, .05]]) glow([[x, g1 + H1 + .12, cz + 1], [x + D.rake[0] - w * 1.2, D.rake[1] + w * .5, cz + D.rake[2]], [x + D.rake[0] + w * .3, .05, cz + D.rake[2]], [x, g1 + H1 - .12, cz + 1]], o); }
       const r = U.uR.value, q = U.uRC.value; [[cx - X, .35], [cx + X, .35]].forEach(([x, w], i) => { r[9 + i].set(x, cz + .9, .3, w); q[9 + i].set(1.0, .74, .30, 2.6); }); }
   } else {
     await bag();
@@ -88,7 +89,7 @@ export async function stage(kind, n) {
   window.STAGE = { D, T, P, M, bag: D.sack, K, milk, elf, C, B, R, CL };
   // where the small moving things belong: the foot of the dead F, the end of his cigar
   const spots = () => { const w = G.G.words[2], [, x0] = w.box[3], v = V(x0 + .78, -.50, .3).applyMatrix4(w.M).applyMatrix4(g.matrix), c = B.bones.cigar; c.updateWorldMatrix(true, false); return [v.toArray(), V().setFromMatrixPosition(c.matrixWorld).toArray()]; };
-  return { bulge, spots, tube: on => G.letter('SHIFT', 3, on ? 1 : 0) || (G.v[G.G.ids.SHIFT[3]] = on ? 1 : 0), before() { U.uLine.value = .4; sign(); lamps(); for (const m of S.scene.children) if (m.geometry?.attributes.aK && !m.userData.keep || m.geometry?.attributes.ball) m.visible = false; /* puffs of snow, and the smoke of his cigar: that one moves, in wait.js */ for (const f of todo) f(); }, marks };
+  return { bulge, spots, tube: on => G.letter('SHIFT', 3, on ? 1 : 0) || (G.v[G.G.ids.SHIFT[3]] = on ? 1 : 0), before() { U.uLine.value = .4; U.uNight.value = D.night || 0; sign(); lamps(); clearWires(G.G, g.matrixWorld, C.cam); for (const m of S.scene.children) if (m.geometry?.attributes.aK && !m.userData.keep || m.geometry?.attributes.ball) m.visible = false; /* puffs of snow, and the smoke of his cigar: that one moves, in wait.js */ for (const f of todo) f(); }, marks };
 }
 
 // who else is about: 2 = only eyes, far back in the dark; 3 = some come closer (the present and the gnome are left out: standing still they are black in large parts)
