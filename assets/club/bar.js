@@ -43,6 +43,8 @@ export function stools(P) {
 export const stoolAlone = k => (P, o) => { const B = P.part('legs', { mat: 'metal' }), S = P.part('seat', { at: [0, .68, 0], mat: 'metal' }); KIND[k]({ B, seat: S }, { tape: 1, ...o }); P.round(0, 0, .23, 0, .8); return {}; };
 // ---- glass and litter
 export const glass = (B, k = 0, h = .15, c = 0xb9cfc2) => { if (k > 0) turned(B, [[.034, .008], [.036 + .006 * k, h * k], [0, h * k + .001]], { c: 0xefe7cc, e: .2, ink: .004 }, 9); if (k < .95) turned(B, [[.034 + .006 * k + .002, Math.max(.0, h * k)], [.043, h]], { c, ink: .003, hull: 0 }, 7); turned(B, [[.036, 0], [.036, .012]], { c: 0x8fa79c, hull: 0, ink: 0 }, 7); };
+// the ash tray at Ivy's left hand (gloria_girls.js): on the bar, a hand's length beside her stool
+export const TRAY = (() => { const [x, , z] = pt(BAR, STOOLS[3] + .40, BW * .5, 0); return { x, z, s: STOOLS[3] + .40 }; })();
 export function litter(P) {
   const B = P.part('litter', { mat: 'glass', hp: 2 }), y = FY + TOP + .008, on = (s, off, r, f) => { const q = pt(BAR, s, off, y); B.push(...q, r); f(); B.pop(); }, R = rnd(5);
   // empties, one milk moustache on the rim each
@@ -51,6 +53,7 @@ export function litter(P) {
   for (const [s, off] of [[1.1, -.08], [3.9, -.12]]) on(s, off, R() * 6, () => milk(B, R() < .3 ? 0 : .7));
   // candles in glasses, an ash tray full of candy cane ends
   for (const s of [1.3, 3.5, 4.95]) on(s, -.17, 0, () => { turned(B, [[.034, 0], [.045, .08]], { c: 0xb4452e, e: .75, ink: .005 }, 9); turned(B, [[.044, .078], [0, .05]], { c: 0xffd98a, e: 1, hull: 0, ink: 0 }, 9); });
+  on(TRAY.s, BW * .5, .3, () => { turned(B, [[0, .004], [.062, 0], [.076, .028], [.062, .031], [.053, .012], [0, .01]], { c: 0x8a5a2c, gloss: .5, ink: .006 }, 10); for (let i = 0; i < 5; i++) { B.push((R() - .5) * .05, .018 + i * .003, (R() - .5) * .05, R() * 6, 0, .25); B.pipe([[0, 0, 0], [.022, 0, 0]], .006, { c: i % 2 ? 0xc98a44 : 0xd8cfb4, ink: 0, hull: 0 }, 5); B.pop(); } });
   on(3.05, -.10, .4, () => { turned(B, [[0, .004], [.07, 0], [.085, .03], [.07, .034], [.06, .012], [0, .01]], { c: 0x4c6a63, gloss: .5, ink: .006 }, 12); for (let i = 0; i < 4; i++) { B.push((R() - .5) * .06, .016 + i * .004, (R() - .5) * .06, R() * 6, 0, .15); for (let j = 0; j < 4; j++) B.pipe([[j * .012, 0, 0], [j * .012 + .012, 0, 0]], .006, { c: j % 2 ? 0xd8cfb4 : 0xa82f26, ink: 0, hull: 0 }, 5); B.pop(); } });
 }
 export const milk = (B, k = 1, cap = 0xb3392b) => { turned(B, [[.036, 0], [.04, .01], [.04, .13], [.018, .19], [.018, .235]], { c: k ? 0xe6dec4 : 0x93b3a6, gloss: .5, ink: .004, ang: 60 }, 6); if (k) turned(B, [[.022, .225], [.022, .245], [0, .247]], { c: cap, hull: 0, ink: 0 }, 5); };
