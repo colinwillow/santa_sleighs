@@ -30,7 +30,8 @@ Tap, his hand is on it first (`assets/touch/reach.js`), recorded sounds. Numbers
 - **Box of floats**: dragged over the edge, nine floats roll away, his boots kick them. Back on the counter after 40 s, when he is not in the room.
 - **Seat**: shut and open.
 - **One gnome** turns his head after him while out of the picture; back in it he hangs there as ever. Another one every time.
-- **Guns on the board**: his hand lifts one off its hook, it is in his fist and stays his (`A.taken`). The hook stays empty.
+- **Guns on the board**: ONE gun all the way (`TAKE`): his right hand closes round its carrying handle, lifts it off, turns it on the way to him, the left hand comes to the foregrip, he weighs it, lets it down to his side. There the weapons take it over at exactly that place: `ARM.adopt(name, matrix, 'Body')`, asked between two pictures, when his bones are as they were last seen. Measured with all four, one after the other: hand-over under .1 cm and .1 degrees, never more than 2.2 cm and 1.8 degrees from one 60th to the next. The hook stays empty (`A.taken`).
+- **The honest ones** (`irons.js`, places `IRONS` in `plan.js`): a lever-action rifle and a revolver hang below them. Only to look at: no weapon of the game stands behind them yet. The shotgun (from WEAPONS, `shotgun.js`) hangs lower left and is taken like the four; he stands a little to its right (`ASIDE`), the bauble gun hangs over it at the height of his head. Hand-over .4 cm, 1.5 degrees.
 
 ## The lady (`lady.js`, body `pieces/corner/people/gunlady.py`)
 Colin's own model. No clips: seat, back, head, arms and ten fingers are set every frame, numbers in `KNIT`. Arms begin at `Arm`, the shoulder joints are never turned. She never gets up. The option `lady: 0` leaves her out.
@@ -47,8 +48,14 @@ Colin's own model. No clips: seat, back, head, arms and ten fingers are set ever
 - The scarf hangs over the counter and grows .6 of its length in four minutes. It starts anew with every load of the page.
 - She is in `FOLK` with `dodge`: nobody aims at her, nothing meets her. No voice yet; it would hang on the same moments.
 
+- **Never still** (`KNIT`, `CURL`, `THUMB`): every joint of every finger has its own angle in every frame. Between two rows one of these: she drums on the counter, little finger first; holds the piece up; pulls more wool. Breath, weight from one side of the stool to the other, the head with its hair a little late. Her eyes are painted, there are no bones in them: she looks with her head.
+- She sits at the end of the counter by the door (`LADY`), so that he does not cover her when he comes in.
+
+## The camera in here
+`CAM.small.box.tight = true` (numbers `TIGHT` in `pieces/corner/santa/camera.js`): the lens never leaves the room, it comes closer and up over his shoulder. `solid: true` in `see()` keeps the walls. Both are switches, another room gets it with these two words. The yard has the first one too. `box.gate` = the door between two such rooms: the lens goes after him through it (`TIGHT.gate` seconds), and a wall with `kept: () => true` in `see()` never vanishes.
+
 ## The Nugget (`yard.js`, item `guns/yard`)
-- An asset of its own, laid with the shop (`o.yard === 0` leaves it out), drawn only while its door is open or he is in it. In the yard the shop is not drawn as long as the lens still stands in it.
+- An asset of its own, laid with the shop (`o.yard === 0` leaves it out), drawn only while its door is open or he is in it. The camera comes out with him, so nothing of the shop has to vanish. The street's own snow is pushed under the yard's (`sink` in `room.js`, `ground()` in `z_guns.js`).
 - Five gnomes, six cans, five baubles on a wire, a tin deer on a rail: `AIMS` in `plan.js`; how they fall: `RULE` in `yard.js`.
 - It answers shots itself: `A.ray` (where one goes in), `A.strike` (what it does). `A.aims()` tells the guns what is worth aiming at (one line in `assets/weapons/shots.js`, any asset may have it).
 - Every hit is a chalk stroke on the slate, 45 fit, then it is wiped. Nothing on the screen. One gnome left standing for a second: he lifts his hands.

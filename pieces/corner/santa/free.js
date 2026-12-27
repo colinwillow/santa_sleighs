@@ -10,7 +10,7 @@ const plain = walks && !has('arm', 'hunt', 'horde', 'night', 'try', 'chimney', '
 export const wants = { get arm() { return FREE.on && walks && !has('arm', 'horde', 'night'); }, get bag() { return FREE.on && plain && !has('sack'); }, get foes() { return FREE.on && plain && !has('workshop', 'guns'); } };
 export const BAG = { fill: .5, wait: 1.2, back: .1, far: 2.6, foe: 5 };
 // further away than `real` metres and asleep, the simple gnome stands there (monsters/gnome_far, some 10,000 triangles less each)
-const real = 13, GNOMES = { street: [[-1.5, -23, .5], [1.6, -27, -.5], [-1.3, -32, .3]], /* the walk of the start comes up the street: they stand along the kerb he does not look at */ start: [[2.1, -21, -.9], [2.2, -4, -1], [-2.7, 1.5, .8]], opening: [[1.5, -25.5, -.5], [-1.5, -28.5, .5], [1.3, -32, -.4]] };
+const real = 13, GNOMES = { street: [[-1.5, -23, .5], [1.6, -27, -.5], [-1.3, -32, .3]], /* the walk of the start comes up the street: they stand along the kerb he does not look at */ start: [[2.1, -5.2, -.9], [2.2, -1, -1], [-2.7, 1.5, .8]], opening: [[1.5, -25.5, -.5], [-1.5, -28.5, .5], [1.3, -32, -.4]] };
 // his weapons, every one of them his, his hands empty until he takes one
 export async function weapons(S, r, cam, H, x = 'arm=hook') { const { arm } = await import('../../../assets/weapons/arm.js'), { GUNS } = await import('../../../assets/weapons/list.js'), A = await arm(S, r, cam, H, new URLSearchParams(x)); for (const k in GUNS) if (!GUNS[k].extra) A.own.add(k); await A.pick('fist'); return A; }
 // gnomes to hit. from: they stay garden gnomes until he has come this far down the street

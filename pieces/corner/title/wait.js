@@ -17,8 +17,8 @@ export const PICS = {
   street_plow: { place: 1, see: [48, 5, 74.4, 86] },
   start: { place: 1, see: [36, 0, 63.5, 88] },
   garage: { place: 1, see: [29.6, 6, 56, 90] },
-  stop: { stages: 1, snow: 1, see: [27.6, 10, 54, 93], on: [42.28, 28.75, 2.68, 6.02], spark: [43.2, 33.5], tip: [39.4, 61.5], bag: { 2: [0.0, 80.08, 33.88, 19.92], 3: [0.0, 80.08, 33.88, 19.92] } },
-  drag: { place: 1, stages: 1, snow: 1, see: [39.4, 13, 65.8, 86], on: { 1: [48.97, 34.38, 2.59, 5.78], 3: [44.33, 33.83, 11.29, 9.38] }, spark: [50.0, 39.1], tip: [44.3, 48.0], bag: { 2: [52.63, 47.66, 13.53, 27.58], 3: [52.63, 47.66, 12.14, 27.58] } },
+  stop: { stages: 1, snow: 1, see: [28.4, 3, 54.8, 85], on: [43.62, 23.12, 2.77, 7.73], spark: [44.7, 29.4], tip: [41.8, 58.1], bag: { 2: [7.32, 87.58, 23.35, 12.42], 3: [7.32, 87.58, 23.35, 12.42] } },
+  drag: { place: 1, stages: 1, snow: 1, see: [39.4, 13, 65.8, 86], on: { 1: [48.97, 34.38, 2.59, 5.78], 3: [44.33, 33.83, 11.29, 9.22] }, spark: [50.0, 39.1], tip: [44.3, 48.0], bag: { 2: [52.63, 47.73, 13.53, 27.5], 3: [52.63, 47.73, 12.14, 27.5] } },
 };
 const CSS = `.wt{position:absolute;opacity:0;transition:opacity .25s linear}.wt img{position:absolute;display:block}.wt i{position:absolute;display:block}
 @keyframes wt-tube{0%,31%{opacity:0}31.5%,33%{opacity:.9}33.5%,35%{opacity:.1}35.5%,36.5%{opacity:.7}37%,58%{opacity:0}58.5%,60%{opacity:1}60.5%,61.5%{opacity:.3}62%,83%{opacity:1}83.5%,84.5%{opacity:.35}85%,86%{opacity:.9}86.5%,100%{opacity:0}}
