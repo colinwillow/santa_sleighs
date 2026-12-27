@@ -40,3 +40,6 @@ Open: the parking lot has the folded one, so that one can fight with both hands.
 6. Outside the nutcracker has the street. Put the bag down somewhere safe, fight, and keep an eye on it: gnomes try to run off with it, the kid in it shouts.
 7. Back to the sleigh with the wriggling bag, bag up the string of lights, the street lights up behind him.
 About ten minutes. Most of it exists as single pieces (bag, chimney, delivery, old man, gnomes, nutcracker, sleigh). New: thieves, the kid in the bag (Colin's model is still to come, until then only hat and hands peeking out), the string of lights, how it all hangs together.
+
+## Where the bag is emptied (Colin, 2026-12-27)
+The hatch in the garage wall "looks like he's putting it into a mailbox from the inside going to the outside". His idea: "a big contraption ... a vent tube hose and you can see it going into this machine ... with a barometer on it, like you're trying to fill it up ... a big obvious visual showing you where your progress is". Three drawings: images/feedback/push/collector/ (1_boiler, 2_jars, 3_scale), made by docs/vision/gen_collector.py. Waiting for his pick; nothing built.
