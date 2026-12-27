@@ -3,14 +3,14 @@
 import * as T from 'three';
 import { FY } from './plan.js';
 import { nook, elves } from './elves.js';
-// their three stools (plan.js STOOLS), Gloria, Ivy, Joy; taken for Santa
+// their three stools (plan.js STOOLS), Gloria, Noel, Holly; taken for Santa
 export const ROW = [2, 3, 4], TAKEN = ROW;
 export function guests(P) { nook(P); }
 export function company() {
   let A = null, me = null, E = null, asked = false, was = false, clap = 9, clinks = 5, clock = 0, fright = 0; const v = new T.Vector3(), near = k => { if (!me) return 99; v.copy(me.pos); A.root.worldToLocal(v); return Math.hypot(v.x - k[0], v.z - k[1]); };
-  const come = async () => { asked = true; const S = globalThis.CORNER?.S; if (!S) return; const G = await import('../../pieces/corner/people/gloria_act.js'); A.club.star = await G.act(A, globalThis.CORNER.H); E = await elves(A, S); };
-  return { get elves() { return E; }, ready(B) { A = B; }, clap() { clap = 0; }, fright() { fright = 2.2; }, see(P) { me = P; if (!asked && A && near([0, 5]) < 12) come().catch(e => console.warn('guests', e)); },
-    step(dt, p, show) { clock += dt; if (!A) return; const here = !!A.inside; A.club.star?.idle?.(dt, here, show.cue > 0 || show.on, A.club.sad?.rate ?? 1); if (E && me) E.step(dt, me, here || p.nook.visible); if (here && !was) E?.came(); was = here; if (!here) return;
+  const come = async () => { asked = true; const S = globalThis.CORNER?.S; if (!S) return; const G = await import('../../pieces/corner/people/gloria_act.js'); A.club.star = await G.act(A, globalThis.CORNER.H, A.club.evening); E = await elves(A, S); };
+  return { get elves() { return E; }, ready(B) { A = B; }, clap() { clap = 0; A.club.star?.D.applaud(); }, fright() { fright = 2.2; }, see(P) { me = P; if (!asked && A && near([0, 5]) < 12) come().catch(e => console.warn('guests', e)); },
+    step(dt, p) { clock += dt; if (!A) return; const here = !!A.inside; A.club.star?.idle(dt, here, A.club.sad?.rate ?? 1); if (E && me) E.step(dt, me, here || p.nook.visible); if (here && !was) E?.came(); was = here; if (!here) return;
       A.hum('bd_hum', .07, 1.2); clinks -= dt; if (clinks < 0) { clinks = 9 + Math.random() * 14; A.say('ms_clink', .14, .8 + Math.random() * .3); }
       const c0 = clap; clap += dt; if (clap < 6) for (const t of [.8, 1.35, 1.95, 2.6, 3.3, 4.6]) if (c0 < t && clap >= t) A.say('dn_flop', .28, 1.5);
       // Dale: he lowers the menu a little to see who it is, and puts it up again at once; when something breaks he shakes

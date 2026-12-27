@@ -2,6 +2,7 @@
 // Every bit is a flat piece the graphics chip moves by itself from the moment it is thrown (where from, how fast, how much the air holds it), so a hundred cost what one costs. One draw for all of them.
 //   const X = fx(S, W);  X.add(kind, { p, v, wait, life, size, c, drag, g, long, spin, floor });  X.sent() once after a lot of them;  X.light(at, reach, color, time);  X.step(dt)
 //   const o = floor(S, W, look)  something flat that lies on whatever ground there is:  o.put(at, size, life)
+import { TONES } from '../../pieces/corner/santa/smoke.js';
 import * as T from 'three';
 import { U, COMMON } from '../../pieces/corner/look.js';
 export const KIND = { spark: 0, paper: 1, ribbon: 2, shard: 5, flash: 6, ring: 7, star: 8, blob: 9, string: 10 };
@@ -29,7 +30,7 @@ void main(){ float k=vK.x, l=vK.y, sd=vK.z, t=vK.w; const vec3 I=vec3(.082,.094,
  else { float y=q.y*vF, h=vF-1., d; if(k<9.5){ float r=1.-.62*smoothstep(-.1,-1.,q.y)*min(1.,h); d=length(vec2(q.x,max(0.,abs(y)-max(0.,h))))-r; } else { float a=abs(q.y); d=abs(q.x)-(.42+.55*smoothstep(.45,.85,a))*sqrt(max(0.,1.-pow(a,8.))); }
   if(d>0.) discard; float s=dot(vP-vec3(0.),vec3(0.)); float lit=-q.x*.55+(k<9.5?q.y*.6:0.)+.25; c=lit>.05?vec3(.97,.94,.84):vec3(.74,.77,.70); if(lit>.62&&d<-.3) c=vec3(1.08,1.06,.98); c*=vC; if(d>-.15-w*.3&&w<.4) c=I*1.6; }
  o=vec4(paper(fog(c,vD,1.-f)),1.); }`;
-// SMOKE, FIRE, SNOW DUST AND STEAM (Colin, Dec 26: made like the cigar's): many small balls that make one body. Each starts tiny, swells fast, drifts, rolls and shrinks away; none has a line of its own and none fades or is eaten up. Three flat tones, light on top; fire is bright inside and turns to soot.
+// SMOKE, FIRE, SNOW DUST AND STEAM (Colin, Dec 26: made like the cigar's): many small balls that make one body. Each starts tiny, swells fast, drifts, rolls and shrinks away; none has a line of its own and none fades or is eaten up. Three flat tones, light on top, the same as the cigar's (santa/smoke.js); fire is bright inside and turns to soot.
 // One draw, the nearest first and written into the depth, so every pixel is painted once. A second, a little wider and dark, lies behind all of them: the line round the whole cloud, as thin as Santa's own.
 //   C.ball({ p, v, wait, life, r: its biggest radius, c, heat: 0 = none, seconds until it is soot, fast: 1 = how quickly it swells, drag, g, wind, roll: { v, t0, t1 } a second push from t0 to t1, seconds })
 export const CLOUD = { most: 460, grow: 7.5, shrink: .42, behind: 1.7, ink: .013, thin: .8, thick: 2.2 };
@@ -38,7 +39,7 @@ export function cloud(S) {
   g.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('ball', A); g.setAttribute('data', D); g.setAttribute('tint', E); g.instanceCount = 0;
   const VC = line => `uniform vec3 uPx; in vec4 ball; in vec4 data; in vec3 tint; out vec2 vQ; flat out vec4 vA; flat out vec3 vC; flat out float vL; out float vD; void main(){ vec4 q=viewMatrix*vec4(ball.xyz,1.); float d=-q.z, r=ball.w*sqrt(smoothstep(.5,1.5,d)), px=projectionMatrix[1][1]*uPx.y*.5/max(d,.1), l=clamp(${K.ink}*px,${K.thin}*uPx.z,${K.thick}*uPx.z)/px, w=r+${line ? 'l' : '0.'}; vL=l/max(r,1e-4); vQ=position.xy*w/max(r,1e-4); q.xy+=position.xy*w; vA=data; vC=tint; vD=d; gl_Position=projectionMatrix*q; if(d<.3||r<.002) gl_Position=vec4(2.,2.,2.,1.);${line ? ` vec4 b=projectionMatrix*vec4(q.xy,q.z-r*${K.behind.toFixed(2)}-.05,1.); gl_Position.z=b.z/b.w*gl_Position.w;` : ''} }`,
     EDGE = `float l=length(vQ), a=atan(vQ.y,vQ.x)+vA.y, e=.76+.18*abs(sin(a*2.5+vA.z))+.06*abs(sin(a*4.+vA.z*3.));`, IN = `in vec2 vQ; flat in vec4 vA; flat in vec3 vC; flat in float vL; in float vD; out vec4 o; `;
-  const FC = COMMON + IN + `void main(){ ${EDGE} if(l>e) discard; float n=texture(uNo,vQ*.05+vA.z*.37).g-.5, up=(vQ.y-vQ.x*.35)/e+n*.5+.10*sin(a*5.); float t=step(-.30,up), h=step(.24,up), z=vA.w; vec3 c=mix(vC*vec3(.45,.56,.53),vC*vec3(.70,.80,.76),t); c=mix(c,vC,h);
+  const FC = COMMON + TONES + IN + `void main(){ ${EDGE} if(l>e) discard; float n=wave(vQ*2.6+vA.zy)*.5, up=(vQ.y-vQ.x*.35)/e+n*.5, z=vA.w; vec3 c=smokeTone(vC,up);
  // fire: the light sits below and inside, soot comes over it from the top
  if(z>.001){ float k=z*1.75-.35-up*.42+n*.5; c=k>.98?vec3(1.18,1.08,.76):k>.66?vec3(1.10,.72,.22):k>.36?vec3(.88,.33,.11):k>.16?vec3(.42,.15,.08):c; }
  o=vec4(paper(fog(c,vD,1.-min(1.,z))),1.); }`, FL = COMMON + IN + `void main(){ ${EDGE} if(l>e+vL) discard; o=vec4(paper(fog(vec3(.082,.094,.06),vD,0.)),1.); }`;

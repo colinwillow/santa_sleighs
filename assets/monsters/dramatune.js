@@ -1,0 +1,15 @@
+// How dramatic a hit is, on two sliders to feel it on the phone: a tool for Colin, not a part of the game. The star on the pause menu switches them on and off, ?drama=1 too. What he sets stays on this phone (santa.drama.*); a tap on a picture puts that one back to 1. What he likes becomes TUNE in drama.js.
+//   k: 0 = nothing of it, 1 = as made, 2 = twice as much    shake: how much the camera moves when something big blows up, 0 = never
+import { TUNE } from './drama.js';
+const RANGE = { k: [0, 2], shake: [0, 2] }, first = { ...TUNE }, get = k => { try { return localStorage.getItem('santa.drama.' + k); } catch { return null; } }, set = (k, v) => { try { v === null ? localStorage.removeItem('santa.drama.' + k) : localStorage.setItem('santa.drama.' + k, v); } catch {} };
+for (const k in RANGE) { const v = parseFloat(get(k)); if (v >= RANGE[k][0] && v <= RANGE[k][1]) TUNE[k] = v; }
+const s = (d, w = 2.4) => `<path fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" d="${d}"/>`;
+// a torn star; a picture that trembles
+const PIC = { k: s('M16 3 L19 11 L27 7 L22 14 L30 18 L21 19 L24 28 L16 22 L8 28 L11 19 L2 18 L10 14 L5 7 L13 11 Z'), shake: s('M9 9 H23 V23 H9 Z') + s('M5 12 Q3 16 5 20 M27 12 Q29 16 27 20', 1.6) };
+let box = null;
+export const tuning = { get on() { return !!box; }, show(on = !box) { set('sliders', on ? '1' : null); if (!on) { box?.remove(); box = null; return; } if (box) return;
+  box = document.createElement('div'); box.id = 'dramatune'; box.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 62px);transform:translateX(-50%);z-index:7;display:grid;gap:4px;padding:8px 12px;border-radius:16px;background:rgba(18,34,32,.55);touch-action:none';
+  for (const n of ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove']) box.addEventListener(n, e => e.stopPropagation());
+  for (const k in RANGE) { const row = document.createElement('div'); row.style.cssText = 'display:flex;align-items:center;gap:10px'; row.innerHTML = `<svg viewBox="0 0 32 32" width="30" height="30">${PIC[k]}</svg><input type="range" aria-label="${k === 'k' ? 'drama' : k}" min="${RANGE[k][0]}" max="${RANGE[k][1]}" step=".05" value="${TUNE[k]}" style="width:180px;height:32px;accent-color:#c8432f">`; const [pic, bar] = row.children; bar.addEventListener('input', () => { TUNE[k] = +bar.value; set(k, bar.value); }); pic.addEventListener('pointerup', () => { TUNE[k] = first[k]; bar.value = first[k]; set(k, null); }); box.append(row); } document.body.append(box); } };
+if (new URLSearchParams(location.search).get('drama') === '1' || get('sliders') === '1') tuning.show(true);
+import('../../pieces/corner/menu.js').then(({ trial }) => trial?.('drama of a hit', g => g.area('M50 10 L58 34 L84 22 L70 46 L94 56 L68 62 L76 88 L50 72 L24 88 L32 62 L6 56 L30 46 L16 22 L42 34 Z', tuning.on ? g.RED : '#6d7f78') + g.area('M50 32 L56 46 L70 50 L57 57 L50 70 L43 57 L30 50 L44 46 Z', g.CREAM), () => tuning.show())).catch(() => {});
