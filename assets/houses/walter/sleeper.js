@@ -21,6 +21,7 @@ export async function sleeper({ S, home, plan, who = 'oldman' }) {
     add(v, x, z) { if (state !== 'sleep' || v <= 0) return; const d = x == null ? 0 : Math.hypot(x - cx, z - cz); noise = Math.min(4.4, noise + v * clamp(1 - (d - NOISE.near) / (NOISE.far - NOISE.near), NOISE.least, 1)); calm = 0; },
     wake() { if (state !== 'sleep') return; state = 'rise'; shown = 4; noise = 4; p.go('rise'); say(p.B.root, 'wl_shout', 1.2, 1.25, { near: true }); say(p.B.root, 'wl_couch', 1, .8); },
     reset() { state = 'sleep'; noise = shown = hold = 0; calm = 9; side = false; p.pos.set(cx, 0, cz); p.yaw = 0; p.cut('lie'); open = [0, 0]; for (const c of spot) c.visible = false; if (p.B.root.parent !== home) home.add(p.B.root); p.B.root.visible = true; },
+    up() { if (state !== 'rise') return; state = 'up'; for (const c of spot) c.visible = true; },
     lid, step(dt, me, v = 0) {
       if (state === 'rise') { lid(1, 1, dt); p.step(dt); if (p.A.rise.time >= p.len('rise') - .03) { const s = info.rise.stand; p.pos.x += s[0]; p.pos.z += s[2]; p.cut('hips'); p.step(0); for (const c of spot) c.visible = true; state = 'up'; } return; }
       if (state === 'up') return;

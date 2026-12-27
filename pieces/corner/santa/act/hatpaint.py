@@ -35,19 +35,16 @@ for x, v in ((.30, .43), (.84, .37)):
         u = (k + .5 + R.uniform(-.15, .15)) / 4 * 2 - 1; j2 = R.uniform(-.2, .2) * s
         for a, b in (((X + u * s, Q - s * 1.3), (X + u * s + j2, Q - s * .6)), ((X + u * s, Q + s * .55), (X + u * s + j2, Q + s * 1.25)), ((X - s * 1.3, Q + u * s), (X - s * .6, Q + u * s + j2)), ((X + s * .6, Q + u * s), (X + s * 1.3, Q + u * s + j2))): d.line([a, b], fill=(206, 176, 128), width=int(.005 * w))
 # --- trim and bobble: off-white wool like his cuffs, locks in rows
-WOOL, SH, DK, HI = (228, 211, 174), (199, 179, 142), (140, 119, 88), (242, 229, 196)
-def wool(a, b, rows, n, l, t):
+WOOL, SH, DK, HI = (228, 211, 174), (199, 179, 142), (166, 145, 110), (242, 229, 196)
+def wool(a, b, blobs, strokes, l, t):
+    'two flat tones: wide calm shapes and a few short strokes, no rows'
     band(a, b, WOOL)
-    for r in range(rows):
-        y = a + (b - a) * (r + .2) / rows
-        for i in range(n):
-            x = (i + (r % 2) * .5 + R.uniform(-.25, .25)) / n * w; g = math.pi / 2 + R.uniform(-.45, .45); L = l * R.uniform(.7, 1.3) * w; T = t * w
-            stroke(x, Y(y), L, g, T * R.uniform(.8, 1.4), R.choice([SH, SH, HI]), R.uniform(-.7, .7))
-            if R.random() < .55: stroke(x + T * .7, Y(y), L * .9, g, T * .28, DK, R.uniform(-.5, .5))
-wool(.605, .805, 5, 40, .042, .011)
+    for i in range(blobs): stroke(R.random() * w, Y(a + (b - a) * R.uniform(.12, .9)), R.uniform(.05, .13) * w, R.uniform(-.22, .22), (b - a) * R.uniform(.10, .20) * w, SH, R.uniform(-.5, .5))
+    for i in range(strokes): stroke(R.random() * w, Y(a + (b - a) * R.uniform(.1, .85)), l * R.uniform(.6, 1.2) * w, R.uniform(.35, 1.0), t * w, R.choice([SH, SH, DK]), R.uniform(-.6, .6))
+wool(.605, .805, 11, 34, .024, .007)
 band(.806, .906, (92, 22, 22))
 for i in range(30): stroke(R.random() * w, Y(R.uniform(.815, .895)), R.uniform(.04, .12) * w, R.uniform(-.2, .2), .008 * w, R.choice([(76, 17, 18), (108, 28, 26)]), 0)
-wool(.908, 1.0, 4, 18, .026, .016)
+wool(.908, 1.0, 5, 12, .020, .010)
 im = im.resize((W // 2, W // 2), Image.LANCZOS)
 # the shade: darker and cooler, dark paint less so
 def shade(p):

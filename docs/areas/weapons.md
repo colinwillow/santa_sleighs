@@ -146,4 +146,5 @@ Colin: "I want them to feel really really tactile and effective and crazy"; "nor
 
 ## Ideas from Colin, not built yet
 - **Burning milk** (Dec 27: "since he has a cigar lit, what if for one of his attacks he lights the milk and it's like a Molotov cocktail … it burns, that could be kind of fun … I don't know that we need to build it"): rag in the bottle neck, he holds it to his cigar, throws, a burning puddle that melts the snow. Producer's note: a hold on the milk throw instead of a tap would be the natural place.
+  Dec 27, later, Colin: "if instead of milk he was drinking whiskey then we could throw Molotov cocktails, like a high octane Santa. I love the milk, but it almost doesn't make sense, why would milk hurt anything? But if it's whiskey and you light it on fire with your cigar, it freaking explodes." OPEN: what is in the bottle. Producer's proposal: milk stays what he drinks; what he throws is EGGNOG, home-made, far too strong, lit on the cigar. The move and the fire are the same either way.
 - **Gun spin** (Dec 27, "maybe later"): he twirls the gun round his finger.
