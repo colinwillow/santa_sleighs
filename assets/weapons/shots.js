@@ -10,7 +10,7 @@ import { bauble } from './bauble.js';
 import { wreath } from './wreath.js';
 import { clod, CLOD } from './snowball.js';
 import { icicle } from './icicle.js';
-import { SHAPE } from '../../pieces/corner/santa/milk/index.js';
+import { bottle, HAND } from '../milkbottle.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rnd = (a = 0, b = 1) => a + Math.random() * (b - a), pick = l => l[Math.random() * l.length | 0], clamp = T.MathUtils.clamp;
 
 // The street as it is drawn, every triangle of it, sorted into squares of half a metre: so a shot stops exactly at the wall you see. ray(o, d, max) gives { t, p, n, snow } or null.
@@ -99,7 +99,7 @@ export async function shots(S, cam, M, assets, sound) {
   // a yard of striped tape, and the same tape round whoever got it
   kinds.tape = { v: 60, g: 3, r: .12, n: 34, spin: 0, build: B => { const m = 9, w = .075, p = (i, s) => [s * w, .045 * Math.sin(i / m * 8.5), (i / m - .5) * .95]; for (let i = 0; i < m; i++) { const Q = [p(i + 1, -1), p(i + 1, 1), p(i, 1), p(i, -1)], v = i % 4 * .25; B.quad(...Q, pl('candy', { uv: [0, v, 1, v + .25], e: .12 })); B.quad(...Q.reverse(), pl('candy', { uv: [0, v, 1, v + .25], e: .12 })); B.seg(p(i, 1), p(i + 1, 1), .004); B.seg(p(i, -1), p(i + 1, -1), .004); } for (const i of [0, m]) B.seg(p(i, -1), p(i, 1), .005); } };
   kinds.band = { n: 8, build: B => { const m = 18, p = (i, y) => { const a = i / m * 6.2832; return [Math.sin(a), y + .02 * Math.sin(a * 2), Math.cos(a)]; }; for (let i = 0; i < m; i++) { const v = i % 4 * .25; B.quad(p(i, -.085), p(i + 1, -.085), p(i + 1, .085), p(i, .085), pl('candy', { uv: [0, v, 1, v + .25], e: .12 })); B.seg(p(i, .085), p(i + 1, .085), .005); B.seg(p(i, -.085), p(i + 1, -.085), .005); } } };
-  kinds.jug = { v: 13, g: 14, r: .14, n: 3, spin: 9, build: B => { const z = 1.55, part = (a, b, c) => { const g = new T.LatheGeometry(SHAPE.slice(a, b).map(p => new T.Vector2(p[0] * z, p[1] * z)), 12); g.translate(0, -.19, 0); B.add(g, { c, hull: 1, ink: 0 }); }; part(0, 6, 0xe9dfc4); part(5, 9, 0x5f8a7f); part(8, 13, 0xa83a28); } };
+  kinds.jug = { v: 13, g: 14, r: .14, n: 3, spin: 9, build: B => { B.push(0, -.15, 0); bottle(B, { full: .85, s: HAND }); B.pop(); } };
   // a walnut out of the alarm clock cannon: two halves and the rim between them. blow = what it does to whoever gets it, as in assets/hit.js
   kinds.nut = { v: 55, g: 0, r: .12, n: 6, spin: 16, blow: { kind: 'blast', force: 13, up: 5, stun: .7 }, build: B => { B.add(new T.IcosahedronGeometry(.1, 1).scale(1, .92, 1.12), { c: 0xb9824a, t: 'wood', hull: 1, ink: 0, e: .15 }); const g = new T.TorusGeometry(.102, .014, 4, 14); g.scale(1, 1.1, 1); g.rotateY(Math.PI / 2); B.add(g, { c: 0x8a5a30, t: 'wood', hull: 1, ink: 0 }); } };
   // coat buttons, four holes in each, spinning on their edge
