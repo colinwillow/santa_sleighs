@@ -138,3 +138,7 @@ Colin: "I want them to feel really really tactile and effective and crazy"; "nor
 - The shotgun with one shell left: the trigger cuts the swap short and that barrel goes off at once.
 - The crossbow rests beside his right leg like all the others (`RESTS.crossbow`).
 
+
+## Ideas from Colin, not built yet
+- **Burning milk** (Dec 27: "since he has a cigar lit, what if for one of his attacks he lights the milk and it's like a Molotov cocktail … it burns, that could be kind of fun … I don't know that we need to build it"): rag in the bottle neck, he holds it to his cigar, throws, a burning puddle that melts the snow. Producer's note: a hold on the milk throw instead of a tap would be the natural place.
+- **Gun spin** (Dec 27, "maybe later"): he twirls the gun round his finger.
