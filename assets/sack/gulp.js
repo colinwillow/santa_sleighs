@@ -1,0 +1,11 @@
+// THE BAG SWALLOWS (Colin, Dec 27: "Small pieces would fly into the bag when he walks by"): its mouth opens for a moment, a lump runs down the neck past his fist, the belly gets a dent and a jolt.
+//   const G = gulper(C);  G.go(size 0..1);  G.step(dt) before the cloth's own step, once a frame
+import { U, R, TIE } from './cloth.js';
+// open: how long the mouth gapes, lip: how fast its edge goes out. run: seconds the lump takes, fat: how hard it pushes the cloth out. jolt: the shove when it lands, dent: how hard one side is pushed out from inside
+export const GULP = { open: .22, lip: 1.5, run: .20, fat: 1.7, jolt: 1.1, dent: 2.6, most: 6 };
+export function gulper(C) {
+  const L = [], m = [0, 0, 0], ring = j => { m[0] = m[1] = m[2] = 0; for (let i = 0; i < U; i++) for (let d = 0; d < 3; d++) m[d] += C.p[(j * U + i) * 3 + d] / U; }, out = (j, f) => { ring(j); for (let i = 0; i < U; i++) { const k = (j * U + i) * 3; if (!C.w[j * U + i]) continue; const x = C.p[k] - m[0], y = C.p[k + 1] - m[1], z = C.p[k + 2] - m[2], l = Math.hypot(x, y, z) + .02; C.v[k] += x / l * f; C.v[k + 1] += y / l * f; C.v[k + 2] += z / l * f; } };
+  return { gape: 0, go(size = .5) { if (L.length < GULP.most) L.push({ t: 0, size, hit: false }); this.gape = 1; C.still = 0; }, step(dt) { this.gape = Math.max(0, this.gape - dt / GULP.open); if (this.gape > .4) out(0, GULP.lip * this.gape * Math.min(1, dt * 60)); C.gulp = this.gape;
+    for (let n = L.length; n--;) { const g = L[n], h = Math.min(1, dt * 60); g.t += dt; C.still = 0; const u = g.t / GULP.run, j = Math.round(TIE + 2 + u * 5); if (u < 1) { out(j, GULP.fat * (.5 + g.size) * h * .6); continue; } L.splice(n, 1); const side = Math.floor(Math.random() * U), f = GULP.jolt * (.45 + g.size); ring(8); const x0 = m[0], y0 = m[1], z0 = m[2], k0 = (8 * U + side) * 3, x = C.p[k0] - x0, y = C.p[k0 + 1] - y0, z = C.p[k0 + 2] - z0, l = Math.hypot(x, y, z) + .02;
+      for (let r = 5; r < R; r++) for (let i = 0; i < U; i++) { const a = r * U + i; if (!C.w[a]) continue; let d = Math.abs(i - side); d = Math.min(d, U - d); const near = Math.max(0, 1 - Math.hypot(d, r - 8) / 3), p = near * GULP.dent * (.4 + g.size); C.v[a * 3] += x / l * p; C.v[a * 3 + 1] += y / l * p - f; C.v[a * 3 + 2] += z / l * p; } } } };
+}
