@@ -130,3 +130,10 @@ Colin: "I want them to feel really really tactile and effective and crazy"; "nor
 
 ## A gun he has in his hand already (`ARM.adopt`)
 `await ARM.ready(k)`, then `ARM.adopt(k, matrixWorld, side = 'Right')`: it glides from that place into the hold in .3 s and the one that was shown can be hidden in the same frame. False = not now, ask again next frame.
+
+## Lead always answers (Dec 27)
+- A full barrel up close (`kind: 'lead', big`) is never swallowed. The nutcracker with his mouth shut (`LEAD` in `assets/monsters/nutfight.js`): the first shoves him 1 to 2 m, rocks him, a piece flies off (`worn.shed`); a second within 5 s breaks his mouth open for 2.5 s, long enough to load and shoot into it. It costs him little life. Bracing, whirling or changing he is shoved half as far.
+- Tough ones that are still getting up, and the three carolers while nothing can hurt them: jolt and splinters (`hunt.js`).
+- The shotgun with one shell left: the trigger cuts the swap short and that barrel goes off at once.
+- The crossbow rests over his right shoulder (`HOLD.crossbow.low`, `still: 1`). The others hang from their handles or lie in his fist as before.
+

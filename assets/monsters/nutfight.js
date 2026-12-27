@@ -18,13 +18,15 @@ export const CHAPTER = [
 // brace: seconds from the first sign to the push. v, up: how Santa flies (4 to 5 m). reach
 // after a shove his next big one comes for sure: blows on his front do not make him brace again
 export const SHOVE = { brace: .36, v: 14, up: 4.6, reach: 2.3, rest: .5 };
+// LEAD: a full barrel up close always answers, mouth shut or not. back: metres a second he is shoved (he slides a seventh of it in metres), firm: share of it while he braces, whirls or changes. again: the second one within so many seconds breaks his mouth open for `gape` seconds. rock: seconds he sways after the first
+export const LEAD = { back: 12.5, firm: .5, again: 5, rock: .75, gape: 2.5 };
 // bite: how near his mouth, high: jumps over it from here. arm: how long, low: slides under it, over: jumps over it. whirl: how near
 const REACH = { bite: .85, front: 1, high: .75, arm: 2.45, over: .6, whirl: 1.55 };
 const IN = 'jaw', BUSY = /^(brace|shove|lunge|stuck|sweep|whirl)$/;
 const V = () => new Vector3(), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 export function extra({ S, H, P, A, b, foe, K, shift, world, bite, tear, die, setHp, stop }) {
   const need = FIGHT.need.map(n => n * (K.short || 1)), at = V(), d = V(), m = V(), run = V(), say = (...q) => A.say?.(...q), R = Math.random, fl = foe.feel;
-  let ch = 0, got = 0, budget = 0, front = 0, idle = 9, calm = false, rest = .6, done = false, second = false, last = '', was = '', thrown = false, turnBy = 0, caught = null, set = false;
+  let ch = 0, got = 0, budget = 0, front = 0, idle = 9, calm = false, rest = .6, done = false, second = false, last = '', was = '', thrown = false, turnBy = 0, caught = null, set = false, leadT = 9;
   const C = () => CHAPTER[ch], yaw = () => A.root.rotation.y + b.yaw, mouth = o => { A.parts[IN].updateWorldMatrix(true, false); return o.copy(A.info[IN].c).applyMatrix4(A.parts[IN].matrixWorld); };
   const safe = () => P.rollT > 0 || P.safe > 0 || !!P.flip || !!P.evade || S.down === P.pos, high = () => P.pos.y - foe.pos.y;
   const open = () => !calm && budget > 0 && (b.state === 'stuck' || b.state === 'dizzy' || b.state === 'reel' || fl.busy || (b.state === 'sweep' && b.t > 1.02));
@@ -40,9 +42,12 @@ export function extra({ S, H, P, A, b, foe, K, shift, world, bite, tear, die, se
   function own(power, point, dir, how, shot, since) {
     const place = V().copy(point || at.copy(foe.pos).addScaledVector(dir, -foe.r).setY(foe.pos.y + 1.4)), y = yaw(), before = -(dir.x * Math.sin(y) + dir.z * Math.cos(y)) > -.15, big = !!how.big || (!shot && power >= 3), blast = how.kind === 'blast', s = b.state;
     if (s === 'chomp') return true;
+    const lead = how.kind === 'lead' && big;
+    if (lead && (calm || s === 'brace' || s === 'shove' || s === 'whirl')) { barrel(place, dir, LEAD.firm); return true; }
     if (calm || s === 'brace' || s === 'shove' || s === 'whirl') { if (!shot || since > .12) { say(calm ? 'ms_clack' : 'ms_box', shot ? .3 : .8, 1.3); tear(place, m.copy(dir).negate(), shot ? 1 : 3); } if (!shot) S.pow?.(place, dir, 0, foe.id, 1); return true; }
     const o = open(); let n = blast ? (power >= 3 ? FIGHT.bomb : 1) : shot ? Math.min(power, o ? 2 : .7, (o ? FIGHT.gunOpen : FIGHT.gun) * Math.min(1.5, Math.max(since, power > 1.5 ? 1 : 0))) : clamp(power / 2, .2, 3) * (o ? 1 : before ? FIGHT.shut : FIGHT.back);
     if (ch === 2 && !before) { n *= FIGHT.key; b.keyV += shot ? 4 : 30; if (!shot || since > .2) say('ms_spring', shot ? .3 : .9, 1.4); }
+    if (lead && !o && got + n < need[ch]) { got += n; show(); const two = leadT < LEAD.again; barrel(place, dir, 1); if (fl.busy) return true; if (two) { leadT = 9; b.plan.dizzy = LEAD.gape; go('dizzy', true); say('ms_jaw', 1, .8); } else { leadT = 0; budget = 0; b.plan.reel = LEAD.rock; go('reel'); } idle = 0; return true; }
     if (o && !blast) { n = Math.min(n, budget); budget -= n; } got += n; if (got >= need[ch]) { next(place, dir); return true; } show();
     // shut: he only jolts. Open: every blow sends him back, a big one on his back
     const stay = s === 'stuck' && b.plan.on !== 'ground', throws = (o && big && !fl.busy) || (blast && power >= 3); if (throws) { b.S.jaw.to = .6; thrown = true; }
@@ -50,6 +55,8 @@ export function extra({ S, H, P, A, b, foe, K, shift, world, bite, tear, die, se
     if (!shot || since > .3) { tear(place, dir, shot ? 2 : throws ? 14 : o ? 9 : 3); S.pow?.(place, dir, shot || !o ? 0 : big ? 2 : 1, foe.id, power); }
     if (!shot && !o && !blast && !(set && (s === 'lunge' || s === 'sweep')) && !(s === 'lunge' && b.t > b.plan.wind * .6) && !(s === 'sweep' && b.t > .4)) { front += (before ? 1 : .6) * (big ? 1.5 : 1); idle = 0; if (front >= FIGHT.front && !fl.busy) { front = 0; go('brace'); } }
     return true; }
+  // on his feet, back along the shot, bent over it; a piece of him flies off
+  function barrel(place, dir, k) { stop(fl.hit(2, place, dir, { kind: 'lead', force: 4, up: 0, own: true }, share(), false) || 0); stop(fl.worn.shed(place, dir) || 0); bare(); if (!fl.busy) { fl.slide.x = dir.x * LEAD.back * k; fl.slide.z = dir.z * LEAD.back * k; } say('ms_box', 1, .75); tear(place, dir, 12); S.pow?.(place, dir, 1, foe.id, 3); }
   // Santa flies, nothing hurts him
   function shove() { d.subVectors(P.pos, foe.pos).setY(0); if (d.lengthSq() < .01) d.set(Math.sin(yaw()), 0, Math.cos(yaw())); d.normalize(); if (S.drive && S.drive.state !== 'park') { bite(); return; } P.vel.set(d.x * SHOVE.v, SHOVE.up, d.z * SHOVE.v); P.grounded = false; P.air = .13; P.jumps = 1; P.rollT = P.slideT = 0; P.yaw = Math.atan2(-d.x, -d.z); if (!window.FIGHT) P.frollT = .9; S.bite = { power: 2, at: V().copy(P.pos).addScaledVector(d, -.3).setY(P.pos.y + 1.1), dir: d.clone(), kind: 'shove', force: SHOVE.v, up: SHOVE.up, by: foe }; stop(.09); ouch(H, 'nutcracker', true); if (H.seat?.on) { S.bite.seat = true; P.frollT = 0; H.seat.jolt?.(d, true); } tear(S.bite.at, d, 6, [0xf2eedd, 0xe4e0d0]); }
   // what stands where his teeth close: a car, a pole, a fence
@@ -89,7 +96,7 @@ export function extra({ S, H, P, A, b, foe, K, shift, world, bite, tear, die, se
       if (foe.ring) return false; rest -= dt; if (way && high() < foe.h && attack(near, off)) return true;
       if (way && near < 2.1) { if (Math.abs(off) < .3) { if (s !== 'stand') { A.drive(); b.setState('stand'); } } else { if (s !== 'go') b.setState('go'); A.drive(0, K.v * .15, clamp(off * 3, -K.turn, K.turn)); } return true; }
       return false; },
-    step(dt) { idle += dt; if (idle > FIGHT.forget) front = 0; foe.show = foe.alive && BUSY.test(b.state) && !foe.ring;
+    step(dt) { idle += dt; leadT += dt; if (idle > FIGHT.forget) front = 0; foe.show = foe.alive && BUSY.test(b.state) && !foe.ring;
       if (gapes()) { const L = window.MILK?.OR?.live; if (L?.length) { mouth(at); for (const o of L) if (o.p.distanceTo(at) < .8) { L.splice(L.indexOf(o), 1); chomp(); break; } } }
       if (b.click) { say('ms_ratchet', .9, .7 + b.click * .1); b.click = 0; } if (b.clack) { b.clack = false; say(b.state === 'brace' ? 'ms_boxsnap' : 'ms_jaw', 1, b.state === 'brace' ? 1.2 : .95); }
       if (b.bang) { b.bang = false; mouth(at); say(b.plan.on === 'ground' ? 'ms_plop' : 'ms_woodbreak', 1, .7); tear(at, d.set(0, .6, 0), b.plan.on === 'ground' ? 14 : 8, b.plan.on === 'ground' ? [0xf2eedd, 0xe4e0d0, 0xc9d6d0] : K.bits); } if (b.tug) { b.tug = false; say('ms_ratchet', .5, .6); mouth(at); tear(at, d.set(0, .5, 0), 3, [0xf2eedd, 0xe4e0d0]); } if (b.pop) { b.pop = false; say('ms_plop', 1, 1.3); }

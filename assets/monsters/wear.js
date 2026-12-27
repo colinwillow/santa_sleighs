@@ -50,6 +50,8 @@ export function wear({ kind, A, foe, S, lose, keep }) {
   const strip = (i, dir) => { for (const p of on[i]) drop(p, dir, 1.3); for (const p of plan[i].end) drop({ ...p }, dir, 1.3); if (stage <= i && i < plan.length - 1) { stage = i + 1; gone = 0; } };
   return {
     fresh, strip,
+    // a full barrel of lead: the piece nearest to it is gone at once, whatever his life says
+    shed(place, dir) { const p = next(place); if (p) { gone++; drop(p, dir, 1.3); } return pause; },
     // share: how much of his life is left. own: he has chapters and ends them himself
     blow(place, dir, { shot, heavy, blast, share, own }) {
       pause = 0; if (!own) while (stage < plan.length - 1 && share <= plan[stage].to) strip(stage, dir);
