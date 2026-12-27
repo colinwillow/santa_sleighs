@@ -13,7 +13,7 @@
 ## Colin, Dec 26, night: the start is a scene, the test scenes hide
 - "The start screen should be very graphical, visual, an actual screen ... just standing there and then you can literally just hit start. Just walking down the street, maybe that's where you start every time ... eventually it pulls from wherever you are in the game. Tuck all the little game modes under a little box somewhere that you expand, those are just sandboxes for me as a dev."
 - Done: start.html is one full-screen picture (upright `title`, sideways `title_wide`) and one button; every entry sits in the glass box at the bottom right (`<details class="box">`, remembers whether it was open).
-- Loading picture at the bus stop with a tilted camera: images/feedback/push/start/1_busstop.jpg. Rules for every loading picture from now on: tilted camera, wide low lens, three-quarter view, nobody faces the camera squarely, no thick sticker outlines, one line width.
+- Loading picture at the bus stop with a tilted camera (done, `docs/areas/waiting.md`): images/feedback/push/start/1_busstop.jpg. Rules for every loading picture from now on: tilted camera, wide low lens, three-quarter view, nobody faces the camera squarely, no thick sticker outlines, one line width.
 
 ## THE START IS A SCENE (built Dec 26; target images/feedback/push/start/2_start.jpg)
 - `start.html` shows `images/load/start.webp` and a small button. `title/begin.js` then loads street.html's own script **into the same page** (address `?start=1`): the picture melts into the same living shot, a tap is the game. No second page, no second loading. Pressed too early: the button stays in and he goes as soon as he can. `street.html?start=1` alone does the same without the button.
