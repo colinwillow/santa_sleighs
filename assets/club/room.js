@@ -50,7 +50,7 @@ export function room(P, o = {}) {
     // three flakes, a cough, nothing
     if (flakes.t < 0) { flakes.wait -= dt; if (flakes.wait <= 0) { flakes.t = 0; } } else { flakes.t += dt; if (flakes.t > 6.5) { flakes.t = -1; flakes.wait = 22; flakes.n = 3; } }
     for (let i = 0; i < 4; i++) { const g = p['flake' + i], u = (flakes.t - i * .55) / 4.2, vis = flakes.t >= 0 && i < flakes.n && u > 0 && u < 1.35; g.visible = vis; if (!vis) continue; const k = Math.min(1, u); g.position.set(SNOW.out[0] - .25 * i * .4 + Math.sin(k * 9 + i * 2) * .14, SNOW.out[1] - .08 - (SNOW.out[1] - y - SH - .1) * k, SNOW.out[2] + .1 + Math.cos(k * 7 + i) * .12 + k * .25); g.rotation.set(k < 1 ? k * 5 + i : -1.5, k * 4, k * 3); }
-    game.step(dt, p); den.step(dt, p); shine?.step(dt, !!club?.inside || !!club?.burst, game.show.on ? .55 : 1 - .6 * (club?.club?.star?.close || 0)); if (OUTS && p.face.visible) OUTS.step(dt, t, p); show(p); den.hush = game.show.on; gloom?.step(dt, !!club?.inside); if (club?.inside && gloom) { const c5 = 1 - .62 * (club.club?.star?.close || 0); LI.forEach((l, i) => { l.k = c5 * (i === 3 ? .35 + .65 * gloom.lum : 1); }); club.lit?.(); } folk.step(Math.min(dt, .05), p, game.show);
+    game.step(dt, p); den.step(dt, p); shine?.step(dt, !!club?.inside || !!club?.burst, 1 - .6 * (club?.club?.star?.close || 0)); if (OUTS && p.face.visible) OUTS.step(dt, t, p); show(p); den.hush = game.evening.on; gloom?.step(dt, !!club?.inside); if (club?.inside && gloom) { const c5 = 1 - .62 * (club.club?.star?.close || 0); LI.forEach((l, i) => { l.k = c5 * (i === 3 ? .35 + .65 * gloom.lum : 1); }); club.lit?.(); } folk.step(Math.min(dt, .05), p);
   };
   const ready = A => {
     // the beam: a soft cone of lit dust, and the ring it makes on the boards

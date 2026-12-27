@@ -339,7 +339,7 @@ THE BELT GUN AND THE FAT PISTOLS (Santa Slays v2, audio/mb_*.mp3, audio/fp_*.mp3
 THE BURNING EGGNOG (Santa Slays v2, audio/ng_*.mp3; assets/weapons/nog.js; cut and mixed by tools/sfx_nog.py, recordings only)
 - ng_fire: "Fireplace Sound Loop" by StarNinjas (CC0), https://opengameart.org/content/fireplace-sound-loop
 - ng_lit_1, ng_fly_1, ng_bang_1..2: "Fireball" by Julien Matthey (CC0), https://opengameart.org/content/fireball-1 ; the bangs with xboom_2..3 (Cyanide) and br_glass_1, br_glass_3 (listed above)
-mu_gloria.mp3, mu_gloria_2.mp3: "Leave the Milk and Go", made with Suno in Colin's own account (Dec 27), cut to stage length by us: the first has intro, verse 2, chorus, ending; the second has intro, verse 1, chorus, ending
+mu_gloria.mp3, mu_gloria_2.mp3: (wired in: assets/club/evening.js) "Leave the Milk and Go", made with Suno in Colin's own account (Dec 27), cut to stage length by us: the first has intro, verse 2, chorus, ending; the second has intro, verse 1, chorus, ending
 
 WHAT IS HEARD WHEN A MONSTER IS SHOT (assets/monsters/drama.js; dr_*.mp3 mixed by tools/sfx_drama.py from files already listed above)
 - dr_off_1..3 (a piece comes away): br_wood_1..4, br_woodfall_1, ms_woodbreak, sa_thump. dr_kill_1..2 (the last bullet): sg_low_1, sg_hit_1..2, br_glass_1, br_glass_4, br_wood. dr_end_1..2 (it falls to pieces): sg_low_1, br_wood, ms_woodbreak, br_woodfall, br_glassfall
