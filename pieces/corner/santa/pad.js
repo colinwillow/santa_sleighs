@@ -1,7 +1,7 @@
 // THE CONTROLLER (Colin, Dec 25: the game may go on Steam). Xbox / PlayStation / Switch pads by the browser's standard layout; buttons as in Cyanide (06_audio_input.js GPMAP), but it all ends in the thumbs' own `I`, so every move works the same.
 //   A jump (twice: flip)   X blow, quickly again and again = the string   RT held = shoot / wind up the big move, let go = do it   LT quick = slide, in the air the slam; held = crouch and charge, in the air the sack
 //   LB held = draw a throw back, right stick up / down = nearer / further, let go = throw; quick = a short throw   B quick = weapon away / out, held = the wheel (assets/weapons/wheel.js), it stays open: right stick turns it, bumpers or d-pad left / right one groove, A or B = that one   Y held = use what is there (doors, the van)
-//   RB = a swig of milk
+//   RB = a swig of milk   R3 = the bag's button: it lies somewhere = find it, else put it down / take it
 //   L3 quick = dodge the way the stick points, held = sprint   d-pad left = the same for his left hand, down = the other kind to throw, held = the wheel for it   START = pause, there START, A or B = go on
 //   Driving: RT gas, LT brake and back, left stick steers, Y held = get out
 // Buttons on the screen are pressed as a thumb would press them (`tap`), so nothing has two ways of working. const P = pad(I); P.read(dt) after I.read's own work. window.PAD = { on, id }. Not there or lost: everything it held is let go, nothing is done.
@@ -43,6 +43,7 @@ export function pad(I) {
     if (q) { q.t += dt; if (end(B.LB)) lift(B.LB); else if (q.t > PULL.tap) { const most = Math.max(PULL.least, Math.min(PULL.range * Math.min(innerWidth, innerHeight), innerHeight - q.y - PULL.floor)); if (Math.abs(ry) > .3) pull = clamp(Math.max(pull, .15) + c(ry) * GP.reach * dt, .12, 1); else if (q.t < PULL.tap + GP.pull) pull = Math.max(pull, GP.first * (q.t - PULL.tap) / GP.pull); move(B.LB, 0, Math.max(PULL.drag + 2, pull * most)); } }
     for (const [n, name] of [[B.B, 'weapon'], [B.LEFT, 'weapon left']]) { if (hit(n)) press(n, name); if (end(n)) lift(n); }
     if (hit(B.DOWN)) since = performance.now(); if (on[B.DOWN] && since && performance.now() - since > 250) { since = 0; const [x, y] = el('throw') ? mid(el('throw')) : [0, 0]; if (el('throw')) window.MILK?.wheel('key', x, y); } if (end(B.DOWN)) { if (since) window.MILK?.swap(); since = 0; }
+    if (hit(B.R3)) { press(B.R3, 'sack'); lift(B.R3); }
     if (hit(B.RB)) { press(B.RB, 'milk'); lift(B.RB); }
-    I.yaw -= c(rx) * GP.rate * dt; was = on; } };
+    I.yaw -= c(rx) * GP.rate * dt; I.look = Math.abs(rx) > GP.look; was = on; } };
 }
