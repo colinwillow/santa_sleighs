@@ -35,5 +35,7 @@ export function land(M) {
   for (let i = 0; i < 34; i++) { const s = i & 1 ? 1 : -1, x = -4 + s * (18 + (i >> 1) * 3.4 + R() * 2), h = 2.6 + R() * 2.6; B0(x, near(x) - .6, h); }
   let n = 0; for (const k in parts) for (const m of parts[k].meshes(M)) { const g = m.geometry, c = g.attributes.position?.count; if (!c || g.attributes.aA) continue; n += c / 3;
     // with an index: whoever goes through the street's triangles (shots, lots, lights) leaves these alone
-    g.setIndex([...Array(c).keys()]); m.userData.noShadow = 1; root.add(m); } root.userData.count = n; return root;
+    // and in stretches, so that what lies behind the camera or beside the picture is left out
+    m.userData.noShadow = 1; const P = g.attributes.position, by = new Map(); for (let t = 0; t < c; t += 3) { const z = (P.getZ(t) + P.getZ(t + 1) + P.getZ(t + 2)) / 3, x = (P.getX(t) + P.getX(t + 1) + P.getX(t + 2)) / 3, i = k === 'north' || k === 'south' ? Math.floor(x / 100) : Math.floor((z + 100) / 80); let l = by.get(i); if (!l) by.set(i, l = []); l.push(t, t + 1, t + 2); }
+    for (const l of by.values()) { const h = new T.BufferGeometry(); for (const a in g.attributes) h.setAttribute(a, g.attributes[a]); h.setIndex(l); const b = new T.Box3(), v = new T.Vector3(); for (const i of l) b.expandByPoint(v.fromBufferAttribute(P, i)); h.boundingBox = b; h.boundingSphere = b.getBoundingSphere(new T.Sphere()); const q = new T.Mesh(h, m.material); q.userData.noShadow = 1; root.add(q); } } root.userData.count = n; return root;
 }

@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { pool } from './shots.js';
 import { soot } from '../../home/soot.js';
+import { puffs } from '../../weapons/puffs.js';
 import { finish } from './finish.js';
 const N = 14, K = 36, AHEAD = [3, 25], BEST = 13, WIDE = 2.6, SINK = 3.6, BIG = 1.35, DRAG = 1.6, WINDOW = .16, SLEEP = [.15, .22, .24], KINDS = [[.66, .20, .15], [.25, .42, .30], [.80, .58, .20], [.30, .47, .50]];
 const smooth = t => t * t * (3 - 2 * t);
@@ -30,7 +31,8 @@ export function gifts(S, W, snd, cam, street) {
   // a string of bulbs over each sleeping roof: down the front gable, along the ridge and both eaves; dead until the present is in
   const BULB = [[1, .72, .22], [.95, .25, .16], [.42, .80, .45], [1, .72, .22], [.40, .72, .86]], spots = []; for (const h of homes) { h.b0 = spots.length; if (!h.awake) { const o = h.q, r = h.roof || [o.x - o.hx, o.y1 - 2.2, o.z - o.hz, o.x + o.hx, o.y1, o.z + o.hz], left = o.x < 0, xf = left ? r[3] + .06 : r[0] - .06, xb = left ? r[0] : r[3], top = r[4] + .1, low = r[1] + .1, zm = (r[2] + r[5]) / 2, line = (a, b, n) => { for (let i = 0; i < n; i++) { const t = (i + .5) / n; spots.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - Math.sin(t * n * 1.05) ** 2 * .05, a[2] + (b[2] - a[2]) * t]); } }; line([xf, low, r[2]], [xf, top, zm], 8); line([xf, top, zm], [xf, low, r[5]], 8); line([xf, top, zm], [xb, top, zm], 11); for (const z of [r[2] - .06, r[5] + .06]) line([xf, low, z], [xb, low, z], 11); } h.b1 = spots.length; h.lit = 0; }
   // ---- drawing
-  const gb = present(), gc = canopy(), B = pool(S, gb, N, 1), Bi = pool(S, gb, N, 2), C = pool(S, gc, N, 1, true), Ci = pool(S, gc, N, 2), G = pool(S, new T.IcosahedronGeometry(1, 1), K, 4), black = soot([.20, .235, .205], [.085, .11, .095]), LB = pool(S, new T.OctahedronGeometry(.135, 0), spots.length, 3);
+  const gb = present(), gc = canopy(), B = pool(S, gb, N, 1), Bi = pool(S, gb, N, 2), C = pool(S, gc, N, 1, true), Ci = pool(S, gc, N, 2), G = puffs(K), black = soot([.31, .35, .31], [.13, .16, .14]), LB = pool(S, new T.OctahedronGeometry(.135, 0), spots.length, 3);
+  G.visible = false; S.scene.add(G);
   const list = Array.from({ length: N }, () => ({ s: '', t: 0, p: V(), v: V(), yaw: 0, open: 0, h: null, sw: 0, k: 0 })), smoke = Array.from({ length: K }, () => ({ t: 0, len: 1, p: V(), v: V(), s: 0, c: [0, 0, 0] })), m = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), s = V(), a = V(), col = new T.Color(); let li = 0, gi = 0, dirty = true;
   const puff = (p, n, c, o = 1, up = 2.6) => { for (let i = 0; i < n; i++) { const g = smoke[gi]; gi = (gi + 1) % K; g.t = g.len = (.9 + Math.random() * .9) * (o > .8 ? 1 : 1.6); g.p.copy(p).add(a.set((Math.random() - .5) * .3, Math.random() * .25, (Math.random() - .5) * .3)); g.v.set((Math.random() - .5) * 2 * o + .3, up * (.5 + Math.random() * .7), (Math.random() - .5) * 2 * o); g.s = (.13 + Math.random() * .2) * (o > 1.2 ? 1.6 : 1); const k = .8 + Math.random() * .5; g.c = c.map(x => x * k); } };
   // the top of whatever is below: gable roofs fall away from their ridge
@@ -51,7 +53,7 @@ export function gifts(S, W, snd, cam, street) {
       else if (o.s === 'stuck' && o.t > .95) { o.s = ''; const h = o.h; o.h = null; black.puff(h.ch, up, 2.7); snd.go('thud', .8, .8); if (!h.awake) { h.awake = 1; h.t = -.45; h.n = 0; E.delivered++; } } }
     for (const h of homes) { if (!h.awake) continue; h.t += dt; const k = Math.max(2, Math.ceil(h.win.length / 14) * 2); if (h.n < h.win.length && h.t > h.n / k * WINDOW) { if (!h.n) snd.go('bell', .5); for (let j = 0; j < k && h.n < h.win.length; j++) paint(h.win[h.n++], true); } const L = Math.min(h.b1 - h.b0, Math.floor(Math.max(0, h.t) * 40)); while (h.lit < L) bulb(h.b0 + h.lit++, true); h.puff -= dt; if (h.t > 1.2 && h.puff < 0) { h.puff = .55 + Math.random() * .5; puff(h.ch, 1, [.62, .64, .56], .3, 1.1); } }
     for (const g of smoke) if (g.t > 0) { big = true; g.t -= dt; g.v.multiplyScalar(Math.exp(-1.1 * dt)); g.v.y += .5 * dt; g.p.addScaledVector(g.v, dt); }
-    G.visible = big; if (big) { smoke.forEach((g, i) => { const k = g.t > 0 ? 1 - g.t / g.len : 0, r = g.t > 0 ? g.s * (1 + 2.2 * k) * smooth(Math.min(1, (1 - k) * 3)) : 0; m.compose(g.p, q.setFromEuler(e.set(i, i * 2 + k, 0)), s.set(r, r * .85, r)); G.setMatrixAt(i, m); G.setColorAt(i, col.setRGB(...g.c)); }); G.instanceMatrix.needsUpdate = G.instanceColor.needsUpdate = true; }
+    G.visible = big; if (big) { smoke.forEach((g, i) => { const k = g.t > 0 ? 1 - g.t / g.len : 0, r = g.t > 0 ? g.s * (1 + 2.2 * k) * smooth(Math.min(1, (1 - k) * 3)) : 0; m.compose(g.p, q.setFromEuler(e.set(i, i * 2 + k, 0)), s.set(r, r * .85, r)); G.age[i] = k; G.setMatrixAt(i, m); G.setColorAt(i, col.setRGB(...g.c)); }); G.aged(); G.instanceMatrix.needsUpdate = G.instanceColor.needsUpdate = true; }
     B.visible = Bi.visible = C.visible = Ci.visible = any; if (!any || !dirty) return; dirty = false;
     list.forEach((o, i) => { let bw = 0, bh = 0, cw = 0, ch = 0, y = 0, tilt = 0; if (o.s === 'fall') { bw = bh = BIG; cw = BIG * o.open * (1.12 - .12 * o.open) * (.4 + .6 * o.open); ch = o.open * BIG; tilt = Math.sin(o.t * 2.6 + o.sw) * .16 * o.open + (o.open ? 0 : o.t * 5); }
       // too wide for the chimney: it sits there, wriggles, goes long and thin, and is gone
