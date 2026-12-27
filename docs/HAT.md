@@ -16,9 +16,15 @@ Everything older about the hat (springs, flips, plucking it, hovering over him) 
 - OFF: its own place, its own speed. It wants to go to his head at no more than FLY (7.4 m/s) and changes its speed softly (.35 s). He sprints at 8.7, so it falls back 1.3 m each second. From about 1.5 m on it eases into the furthest it may be, 60 % of the way to the lens, up and to one side.
 - It comes off when he is faster than TOP (5.8 m/s) for .25 s (back edge first), when he falls, on a dash or roll, from a shot, a bite, in the barrage. His own blows leave it on.
 - A jump: up with him; then he drops away under it and it sails down (1.4 m/s, more the higher it is), one slow sway, brim down. No flip.
-- He turns over in the air (double jump, flicked flips, dodging flips off the ground, belly and butt launch; `LIFE.fling`): at a quarter of the turn it is flung off the way his head goes, 1.5 m or so, leans over once and never turns over with him; then it falls after him faster than a leaf and is on again about .8 s after his boots. If it was off already it gets a second, smaller gust. Rolls and slides on the ground: it stays on and rocks. (Colin, Dec 27: "that should fling it off")
+- He turns over in the air (`LIFE.fling`): the hat stays on through the whole turn and is thrown straight up by the swing at its end, 4 to 5 m over him, clearly higher than in a jump; then it sails down and is on again about 1.1 s after his boots. A double jump is one turn that ends .46 s before he lands (`FLIP` in moves.js). Rolls and slides on the ground: it stays on and rocks. (Colin, Dec 27: "flip, launch, then come down and land")
 - The last .34 s it flies exactly into the seat.
 - Numbers: table `LIFE`. Sliders for Colin: the hat on the pause menu or `?hat=1` (top speed, sinking, sway).
+
+## TWO LOOKS (Colin, Dec 27: "it looked the best on him before we altered it, but it didn't look good in the air")
+- WORN: the hat, goggles and neck of his model, untouched. IN THE AIR, on his belt, in his hand: the whole hat below. `O.look` = true while it is his model's.
+- They change places once each way: when it lets go, and coming home at the moment his goggles snap down (`looksBy` in hatoff.js). `HAT.fit` lays the whole hat onto the cloth of the old one, so both have the same outline then; the white trim is folded in under the strap and comes out as it rises.
+- His body has both kinds of forehead and neck in one list of triangles; each look draws its stretch of it, so it costs nothing extra.
+- `?hat=old` = the old one everywhere, `?hat=dec27` = the whole one on his head too.
 
 ## THE WHOLE HAT, for everybody since Dec 27, `?hat=old` = the piece cut out of his model, to compare (`hatmesh.js`, `goggles.js`)
 - One mesh, closed all round, two shapes: ON (pressed to his head) and AIR (round, level). It changes from one to the other in the last 25 cm (`O.air`); landing presses it flat once (`O.thump`). Trim thin and calm: Colin, "thinner and a little less of that ruffled ridges look".
