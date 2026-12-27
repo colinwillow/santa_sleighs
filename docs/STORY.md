@@ -119,3 +119,6 @@ Returns → "product recall" → "scheduled maintenance" → a magnetic sign on 
 - Turn: his house is gone, he sits on the curb in his suit, first time without the smile. Nick gives him a milk. They team up; he is terrible at it and hits things with the trophy.
 - Payoff near the end: he sees the sleigh. Long pause. "You let me give you TIPS."
 Picture: images/feedback/push/rival/1_fence (this is him), 3_turn (front, side, back for the model), 4_face. 2_sheet is not him, don't use it.
+
+## Playing a joke on the player (Colin, 2026-12-27)
+"Sometimes we could throw the player for a little, do funny things." The game teaches: eat the cookies, drink the milk. Then once in a while it goes wrong. First one: the milk on Walter's table is sour. Santa drinks, gags, one short word, and pours the rest out without looking: onto Walter, who wakes up. Never the same joke twice in one house.
