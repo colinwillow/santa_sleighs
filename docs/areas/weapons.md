@@ -117,3 +117,16 @@ Always in the weapon ring, both hands, not counted among what he carries. `?arm=
 - A swig gives one step back: `ARM.HU.heal()`. `MILK.GL` = the swig: `want()`, `on`, `level`, `drunk`, `wild()` (asked by fight.js `land`). Numbers: SIP, DRUNK, BLUR.
 - The double picture: the finished frame is copied once and drawn over itself with five samples, 1 draw, 2 triangles, only while it shows; hung round `SHARP.draw`.
 - `bottleGrip.step(e, k, f, lips)`: with `lips { at, up }` the bottle's opening goes to that place, whatever the clip says. Sheet: `images/feedback/push/corner/milk_heal.jpg`.
+
+## THE SHOTGUN: the gun the others are measured by (Dec 26, `shotgun.js`, `buck.js`, row `shotgun` in `list.js`)
+Colin: "I want them to feel really really tactile and effective and crazy"; "normal guns like a shotgun and rifle, pistol, and then Santa takes them back to his shop and upgrades them". So: a NORMAL gun first, invented, no real make, honest wood and steel; the workshop makes the crazy one later.
+- **In one frame**: paper star, light on him, floor and walls (`X.light`), crack + blast + belly + tail (short inside, long outside), the kick, what the eight pellets met. A pellet does not fly, it is there.
+- **Numbers from Cyanide**: 8 pellets, full to 4 m, a fifth from 15 m on. All pellets on one enemy are counted together: from `BUCK.big` (.55 of a full barrel) he is thrown and loses a lot, from `some` he is knocked back, below it stings. Hit kind `lead`.
+- **For the next guns**: `BUCKS.kick(dir, strength)` (boots, hat, beard, lens), `BUCKS.thump(seconds)` (the short stop, `FIGHT.halt`), `BUCKS.mark` (holes that stay on things that move). `B.gust` is the wind hat.js blows into hat and beard.
+- **Marks**: 11 in `shots.js` = boards shot through, raw torn wood along the boards.
+- **Filling**: `REL` in shotgun.js has the stages, `filling()` in buck.js their sounds. A roll or a swipe cuts it short (`BK.cut`): shells already in = full, else what was left, and he starts again afterwards. Empties lie where they fell, `BUCK.lie` of them.
+- **Hold**: at rest over the right shoulder, one hand (`HOLD.shotgun.low`, `still: 1` = the clip does not swing that arm).
+- The nutcracker with his mouth shut hardly moves when shot: that is his own fight (`nutfight.js`), not the gun.
+
+## A gun he has in his hand already (`ARM.adopt`)
+`await ARM.ready(k)`, then `ARM.adopt(k, matrixWorld, side = 'Right')`: it glides from that place into the hold in .3 s and the one that was shown can be hidden in the same frame. False = not now, ask again next frame.
