@@ -26,6 +26,12 @@ Four things that can be exchanged one by one:
 - Measured: largest empty rectangle in the living room 6.9 x 8.0 m, hall 3.2 m, ways 2.6 and 1.7 m, doors 1.6 m, ceiling 3.4 m. The way to the back room is under the 2.5 m asked for.
 - Cost: inside 75 to 94 thousand triangles, 28 to 58 draws; view from outside in an empty street 37 to 61 thousand, 29 to 45 draws.
 - Into a street: `const W = await walter(S, H, { x, z, a, r, cam })`, each frame `W.step(dt)`, and skip the street's own step while `W.in`.
+- **Colin's wishes of Dec 27 ("OK, that was incredible", and then):**
+  - `bump.js`: Walter is solid from the moment he gets up. Whoever stands in his way is bumped and takes one small step, back or aside, never into furniture. Numbers: `BUMP`.
+  - The paper: recorded slapsticks (`wl_crack_1..3`, `tools/sfx_slapstick.py`) and the drawn hit star where it lands; slippers get a smaller one. Until now no hit star was ever seen inside any house: `houses/swap.js` took that layer off the stage with the street (fixed in `assets/fx/strike.js`, `userData.keep`).
+  - `assets/houses/facing.js`: he eats and drinks with his face straight on, then softly back. Also in the chimney room and in Santa's own living room.
+  - `sour.js`: the sour milk. Numbers: `SOUR`. `W.sour.go()` starts it, `W.sour.reset()` fills the glass (happens by itself when the house is tidied).
+- **Who is solid** (Dec 27): Walter, Karen, Pat, neighbour, old man, the yard men, the elf with the present (`elf.js`), Gloria and her girls, now Mabel and the carhop too. The gun shop lady, the elves in the club and the sleeper in the tower room never leave their place; counter, stool and chair stop him. **Not solid:** Murray (`people/roger.js`) and the delivery elf (`people/helper.js`): built to be walked through because they run about his feet; they need a hop aside, not just a collider.
 - **Not tested:** a phone and its frame rate, the sounds by ear, together with the town, the front door with his own fist (a blow of that strength was handed to it: it bursts, Walter turns over), shooting indoors.
 
 The rest of this page is the older set in `pieces/houses/`.

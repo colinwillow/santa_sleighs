@@ -11,6 +11,7 @@ import { addSounds, say } from '../sound.js';
 import { use } from '../use.js';
 import { hands } from '../home/hands.js';
 import { aside } from './aside.js';
+import { facing } from './facing.js';
 import { TR } from './towerroom.js';
 import { nap, NOISE } from './nap.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), sm = (x, a = 0, b = 1) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
@@ -66,7 +67,7 @@ export async function flue({ S, r, cam, H, L, K, e, ash, roof, give, wake }) {
   const again = () => { if (K.state === 'back') return; K.show(true); sack = true; K.hold(); taking = true; pick = 2; };
   const done = () => { again(); cool = 1.5; if (given) { given = false; wake(e); } };
   // the present: out of the sack, on the floor in front of the tree (assets/home/hands.js). It stays there
-  const AS = aside({ C, P, room: (x, z) => { const p = a.set(x, y0, z).applyMatrix4(inv); return Math.min(TR.r - Math.hypot(p.x, p.z), Math.hypot(p.x - TR.chair[0], p.z - TR.chair[1]) - 1.3); } });
+  const FA = facing(H), AS = aside({ C, P, room: (x, z) => { const p = a.set(x, y0, z).applyMatrix4(inv); return Math.min(TR.r - Math.hypot(p.x, p.z), Math.hypot(p.x - TR.chair[0], p.z - TR.chair[1]) - 1.3); } });
   let gh = null; const lay = () => { const g = e.gift.root; g.userData.size = e.gift.item.size; g.position.copy(W(TR.tree[0] + TR.gift[0], .02, TR.tree[1] + TR.gift[1])); g.rotation.set(0, yaw + .35, 0); g.scale.setScalar(1.25); g.visible = false; g.updateMatrixWorld(true); return g; };
   function give0() { const g = lay(), p = g.position.clone(); if (HA.give({ gift: g, down: () => { give.took(e); given = true; e.state = 'inside'; } })) AS.at(p, 1.1); }
   // the empty place shows the outline of what belongs there while he is near
@@ -83,14 +84,14 @@ export async function flue({ S, r, cam, H, L, K, e, ash, roof, give, wake }) {
     step(dt, T0) { cool = Math.max(0, cool - dt); if (pick && !--pick) K.swing(); clear = play ? 1.8 : Math.max(0, clear - dt); if (fume && clear) fume.visible = false; if (isIn) { R.step(dt, T0); N.step(dt, !play && !HA.on, Math.hypot(wx, wz)); }
       if (play) { was = t; t += dt * (hurry && play !== froze && (play !== down || t > DOWN.hop + DOWN.stuck) ? HURRY : 1); if (play === down && !isIn && !shove && t > HANG) { hang += dt; if (hang > DOWN.hold || (hurry && !held)) shove = 1; else t = HANG; } held = hurry; play(dt); if (play) { B.root.position.copy(P.pos); B.root.rotation.y = P.yaw; B.root.updateMatrixWorld(true); tuck(play === down && !isIn && t > DOWN.hop * .86, t > DOWN.hop + DOWN.stuck + .07); if (fume) fume.visible = false; if (play === down && !isIn) rims(sm(t, DOWN.hop * .55, DOWN.hop)); } }
       else if (tucked) tuck(false); if (!play && back > 0) { back = Math.max(0, back - dt); const k = 1 - sm(back / .7); cam.position.lerpVectors(from.p, cam.position, k); cam.quaternion.slerpQuaternions(from.q, q0.copy(cam.quaternion), k); }
-      if (!isIn) return; R.see(cam.position, P.pos); if (play) { still = 0; return; } if (N.up) { if (HA.on) HA.hold(true); begin(froze); return; } AS.step(dt, !!HA.on); outline(); here(); still += dt;
+      if (!isIn) return; R.see(cam.position, P.pos); if (play) { still = 0; return; } if (N.up) { if (HA.on) HA.hold(true); begin(froze); return; } AS.step(dt, HA.on === 'give'); if (HA.on === 'eat' && HA.t > .3 && HA.t < 2.6) FA(); outline(); here(); still += dt;
       // the sack he let go of: back on his shoulder when he is next to it, as in the street
       rest = K.state === 'down' && !HA.on ? rest + dt : 0; if (rest > 1.2 && K.near) { rest = 0; K.swing(); }
 } };
   // what one can do down here, all with the hand button (use.js): the present under the tree, cookies and milk, up the chimney again, out by the door
   const idle = () => isIn && !play && !cool && !N.up && !HA.on, bag = () => /back|drag/.test(K.state) || K.near, place = (x, y, z) => { const p = W(x, y, z); return () => p; }, dn = [Math.sin(Math.PI / 3) * TR.r, Math.cos(Math.PI / 3) * TR.r];
   use({ at: place(TR.tree[0] + TR.gift[0], .4, TR.tree[1] + TR.gift[1]), r: 1.5, icon: 'gift', when: () => idle() && !given && e.state === 'asleep' && bag(), go: give0 });
-  use({ at: place(TR.stool[0], .5, TR.stool[1]), r: 1.25, icon: 'cookie', edge: () => R?.parts['ck' + (2 - ate)], when: () => idle() && ate < 3, go: () => { const n = 2 - ate; if (HA.eat({ cookie: R.parts['ck' + n], half: R.parts['half' + n], r: .046, bite: () => { ate++; } })) AS.at(W(TR.stool[0], .5, TR.stool[1]), 1.2); } });
+  use({ at: place(TR.stool[0], .5, TR.stool[1]), r: 1.25, icon: 'cookie', edge: () => R?.parts['ck' + (2 - ate)], when: () => idle() && ate < 3, go: () => { const n = 2 - ate; HA.eat({ cookie: R.parts['ck' + n], half: R.parts['half' + n], r: .046, bite: () => { ate++; } }); } });
   use({ at: place(TR.stool[0] + .1, .6, TR.stool[1] + .07), r: 1.25, icon: 'milk', edge: () => R?.parts.milk, when: () => idle() && ate > 0 && !N.eaten, go: () => begin(drink) });
   use({ at: place(0, .8, TR.fire[1]), r: 1.7, icon: 'chimney', when: idle, go: () => begin(rise) });
   use({ at: place(dn[0], 1, dn[1]), r: 1.5, icon: 'door', edge: () => R?.parts.door, when: idle, go: () => begin(door) });
