@@ -9,7 +9,7 @@ export const REL = { out: [.08, .2], gone: .26, back: .4, in: [.46, .58], pull: 
 const X = Math.PI / 2, UP = .09, Y = .37, side = { shape: g => g.rotateY(X) }, zy = q => q.map(([z, y]) => [-z, y]), G = 9.8;
 const steel = { c: 0x4a5555, t: 'metal' }, plain = { c: 0x8f9386, t: 'metal' }, black = { c: 0x343a38, t: 'metal' }, wood = { c: 0x5f321d, t: 'wood' }, dark = { c: 0x3f2315, t: 'wood' }, gold = { c: 0xcf9a44, t: 'metal' }, red = { c: 0xa63a2a, t: 'metal' }, tape = { c: 0xb9ab88, t: 'cloth' };
 // one case, its foot at z = 0, the mouth towards +z; live = with its bullet
-export function brass(B, x = 0, y = 0, z = 0, live = false) { rod(B, x, y, z, z + .012, .021, gold, 8); rod(B, x, y, z + .012, z + .066, .0185, gold, 8, .0185); rod(B, x, y, z + .066, z + .084, .0185, gold, 8, .012); if (live) rod(B, x, y, z + .084, z + .112, .012, { c: 0xa8562f, t: 'metal' }, 8, .003); else disc(B, x, y, z + .0845, .009, { c: 0x171812 }, 8); return B; }
+export function brass(B, x = 0, y = 0, z = 0, live = false, n = 8) { rod(B, x, y, z, z + .012, .021, gold, n); rod(B, x, y, z + .012, z + .066, .0185, gold, n, .0185); rod(B, x, y, z + .066, z + .084, .0185, gold, n, .012); if (live) rod(B, x, y, z + .084, z + .112, .012, { c: 0xa8562f, t: 'metal' }, n, .003); else disc(B, x, y, z + .0845, .009, { c: 0x171812 }, n); return B; }
 export function rifle(P, opt = {}) {
   const far = !!opt.far, n = far ? 7 : 14, ink = far ? 0 : .005;
   const B = P.part('stock', { at: [0, UP, 0], mat: 'wood', hp: 60 });
