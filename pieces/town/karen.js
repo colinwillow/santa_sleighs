@@ -22,9 +22,9 @@ export const HIM = [GX, .85];
 export const PALS = { at: [-1.01, -1.09], yaw: .34, step: [-.15, -.20] };
 // HER LINES (audio/kn2_*.mp3, the talk Colin called phenomenal, Dec 27; heard in one piece: images/feedback/push/karen/talk_1.mp3): [file, from, to in seconds]. a: "Nick! Morning!"; b: the garbage cans and Linda's face; c: the plow, her sister, her roof; d: "So, can you do that?" once more. All the seconds below are words in these files: a new take needs new ones.
 // gap: when b and c start, counted from a, d too: the pauses are Colin's sample, leave them. up: his grunt, from a. wait: how long nobody says anything after d (THE joke: docs/STORY.md, THE RHYTHM). In b: ask "So can you do that?", linda, face (what she did), hers "Linda's face", back (hers back). In c: ask, tue "Because I told everybody Tuesday", dull "my sister's coming", clear "And then there was something on my roof", stomp, squirrels
-export const HERS = { a: ['kn2_1', 0, 1.38], b: ['kn2_2', 0, 19.04], c: ['kn2_3', 0, 21.0], d: ['kn2_4', 0, 1.54], gap: { b: 2.2, c: 21.36, d: 42.66 }, up: 1.28, wait: 2.0, inB: { cans: 1.0, ask: 7.4, linda: 9.2, face: 11.9, hers: 13.95, back: 15.7 }, inC: { ask: 1.9, tue: 3.3, nick: 6.1, dull: 7.7, clear: 15.55, stomp: 18.2, squirrels: 19.1 } };
-// Santa's lines (audio/sv2_*.mp3) and how much of each is heard. morning: no word, only a grunt, she talks on (Colin, Dec 27). machine: only its first sentence, there is no room for more under her sister. yeah: "Yeah, yeah, I'm goin'" and one short grumble; he is already turning away, and the grumble goes on while he walks
-const HIS = { morning: ['sv2_ka_1', 0], machine: ['sv2_ka_2', 2.25], cookie: ['sv2_ka_3', 0], yeah: ['sv2_ka_5', 0] };
+export const HERS = { a: ['kn2_1', 0, 1.38], b: ['kn2_2', 0, 19.04], c: ['kn2_3', 0, 21.0], d: ['kn2_4', 0, 1.54], gap: { b: 2.2, c: 21.36, d: 42.66 }, up: 1.28, wait: 1.2, inB: { cans: 1.0, ask: 7.4, linda: 9.2, face: 11.9, hers: 13.95, back: 15.7 }, inC: { ask: 1.9, tue: 3.3, nick: 6.1, dull: 7.7, clear: 15.55, stomp: 18.2, squirrels: 19.1 } };
+// Santa's lines (audio/sv2_*.mp3) and how much of each is heard. morning: no word, only a grunt, she talks on (Colin, Dec 27). machine: only its first sentence, there is no room for more under her sister. yeah: only "Mhmm", no words any more (Colin, Dec 27), 1.2 s after her question; he is already turning away
+const HIS = { morning: ['sv2_ka_1', 0], machine: ['sv2_ka_2', 2.25], cookie: ['sv2_ka_3', 0], yeah: ['sv2_ka_8', 0] };
 // the gnome on her roof, across the road: the ridge [x, height], where it comes from and where it stops (z), how big. She never turns round
 export const ROOF = { ridge: [5.44, 9.22], from: -18.3, to: -15.95, big: 1.45 };
 // where she points: the garbage cans, Walter's house, the road, the plow (kept up to date)
@@ -37,7 +37,7 @@ export function plan(C) {
   const B = C.inB, D = C.inC, t = { a: .35 }; t.morning = t.a + C.up; t.b = t.a + C.gap.b; t.c = t.a + C.gap.c; t.d = t.a + C.gap.d; t.specs = t.b + 12.3; t.linda = t.b + B.hers;
   // while she is dull: the machine, the mitten, the cookie, the bite. He is still chewing when she comes back
   t.dull = t.c + D.dull; t.machine = t.dull + .15; t.far = t.machine + .4; t.spot = t.machine + 1.95; t.back = t.spot + .85; t.cookie = t.back + .05; t.step = t.cookie + .3; t.eat = t.cookie + 1.25; t.grab = t.eat + .62; t.close = t.eat + 2.62; t.bite = t.eat + 3.0; t.clear = t.c + D.clear; t.stomp = t.c + D.stomp; t.squirrels = t.c + D.squirrels;
-  t.yeah = t.d + C.d[2] + C.wait; t.turn = t.yeah - .1; t.hand = t.yeah + 1.15; t.plow = t.hand - .1; t.end = t.yeah + 2.6;
+  t.yeah = t.d + C.d[2] + C.wait; t.turn = t.yeah - .1; t.hand = t.yeah + 1.35; t.plow = t.hand - .1; t.end = t.yeah + 2.6;
   // what is heard of her when: [second, line, from, to]
   const seg = ['a', 'b', 'c', 'd'].map(k => [t[k], k, C[k][1], C[k][2]]);
   // what her body does: [second, clip, how far she leans over, what the mug points at]. Never the same twice running. After the last question: nothing but looking at him
