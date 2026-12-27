@@ -1,0 +1,21 @@
+// THE WHOLE TOWN (street.html?town=3), one ring of streets on a square grid. Where everything is, in metres; the squares and their things: layouts/town3.json. How high it lies: hills.js. The map with names: docs/MAP.md
+// home street (z -9) east round the corner into MAIN STREET (x 51.5), at its head the club; the back street (z -61) goes home again past tree lot, park, feud and play street, down the hill (x -78.5) and past Rosie's
+import { CUTS as C2, KEEP as K2, GAPS as G2, BOX as B2, ENDS } from './plan.js';
+import { ground as clubGround } from './z_club.js';
+import { ground as gunsGround } from './z_guns.js';
+import { DOOR } from '../../assets/guns/plan.js';
+export const MAIN = 51.5, BACK = -61, WEST = -78.5;
+export const CLUB = { x: MAIN, z: -73.2, a: 0 }, GUNSHOP = { x: 42.5, z: -30.2, a: Math.PI / 2 };
+const c = clubGround(CLUB, -64), g = gunsGround(GUNSHOP);
+export const CUTS = [...C2, ...c.cuts, ...g.cuts];
+// what no house, pole or car may take: all of the home street's but its two ends; the rooms on Main Street; the three roads that go on one day (scrapyard, drift road, test slope), a barrier stands there; the way through between the gardens
+export const KEEP = [...K2.filter(k => !Object.values(ENDS).some(e => k[0] === e - 3.6)), c.keep, g.keep, [-104, -91, -13, -5], [-104, -91, -65, -57], [-82.5, -74.5, -88, -74], [-41, -38, -58, -12], [-15, -12, -58, -12],
+  /* no car on the verge of Main Street and none in the corner */ [54.3, 56.9, -47, -20], [46, 48.7, -58, -20], [50.6, 56.5, -21.5, -11]];
+export const GAPS = [...G2, c.gap, [MAIN - 3, GUNSHOP.z - DOOR.x, 2], [-39.5, -12, 1.9], [-13.5, -12, 1.9], [-39.5, -58, 1.9], [-13.5, -58, 1.9]];
+// where he has to be for things to wake; the boxes overlap where one goes over into the next
+export const BOX = {
+  street: { x0: -42, x1: 42, z0: -31, z1: B2.street.z1, back: B2.street.back, next: ['garage', 'walter'] },
+  rosie: { x0: -104, x1: -38, z0: -26, z1: 13 }, west: { x0: -104, x1: -62, z0: -86, z1: -18 }, play: { x0: -68, x1: -26, z0: -86, z1: -44 }, park: { x0: -30, x1: 42, z0: -86, z1: -44 }, yards: { x0: -68, x1: 40, z0: -48, z1: -20 },
+  main: { x0: 36, x1: 68, z0: -86, z1: 6, next: ['club', 'guns'] }, lot: { x0: 60, x1: 128, z0: -86, z1: -10, next: [] },
+};
+export const OPEN = ['rosie', 'west', 'play', 'park', 'yards', 'main', 'lot'];
