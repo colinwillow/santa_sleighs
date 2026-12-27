@@ -21,12 +21,12 @@ export class Beast {
   constructor(o = {}) { this.o = o; this.R = rnd(o.seed || 1); this.pos = new T.Vector3(); this.yaw = 0; this.v = new T.Vector3(); this.turn = 0; this.state = 'asleep'; this.t = 0; this.aim = null; this.hot = false; this.S = {}; this.bits = null; this.want = null; this.gone = new Set(); this.gaze = { x: 0, y: 0, tx: 0, ty: 0, n: 0 }; this.on = false; }
   spring(n, k, c, x) { return this.S[n] = new Spring(k, c, x); }
   // hung on the object the kit returns
-  ready(A, soft) { if (this.on) return; this.on = true; pack(A, soft); this.A = A; this.p = A.parts; this.rest = {}; for (const n in A.parts) { const g = A.parts[n]; this.rest[n] = { par: g.parent, p: g.position.clone(), q: g.quaternion.clone() }; }
+  ready(A, soft) { if (this.on) return; this.on = true; pack(A, soft, this.constructor.name.toLowerCase()); this.A = A; this.p = A.parts; this.rest = {}; for (const n in A.parts) { const g = A.parts[n]; this.rest[n] = { par: g.parent, p: g.position.clone(), q: g.quaternion.clone() }; }
     Object.assign(A, { beast: this, setState: s => this.setState(s), aimAt: (x, y, z) => { this.aim = x === undefined ? null : new T.Vector3(x, y, z); }, drive: (x, z, t) => { this.want = x === undefined ? null : [x, z, t]; }, pos: this.pos }); Object.defineProperties(A, { yaw: { get: () => this.yaw }, hot: { get: () => this.hot }, state2: { get: () => this.state } }); this.reset(); this.step(0, 0); }
   acts() { const o = {}; for (const s of this.states) o[s] = { time: .01, start: (_, p) => this.go1(s, p) }; return o; }
   go1(s, parts) { if (!this.on) this.late(parts); this.setState(s); }
   late(parts) { const k = Object.keys(parts)[0]; let r = parts[k]; while (r.parent && !r.userData.stage && r.name) r = r.parent; this.ready({ root: r, parts }, this.soft); }
-  tick(dt, t, parts) { if (!this.on) this.late(parts); this.step(Math.min(dt, .05), t); if (this.A) this.A.moving ||= this.state !== 'asleep' && !(this.bits && this.bits.every(b => b.still > .5)); }
+  tick(dt, t, parts) { if (!this.on) this.late(parts); this.step(Math.min(dt, .05), t); if (this.A?.lean) { const e = this.A.root.matrixWorld.elements; this.A.lean(this.bits ? 'still' : this.state === 'wake' ? 'still' : this.gone.size || this.torn || e[5] < .93 * Math.hypot(e[4], e[5], e[6]) ? 'all' : this.state === 'asleep' ? 'asleep' : 'whole', dt); } if (this.A) this.A.moving ||= this.state !== 'asleep' && !(this.bits && this.bits.every(b => b.still > .5)); }
   setState(s) { if (this.bits && s !== 'dead') this.together(); if (s === 'asleep' || (s === 'wake' && this.state !== 'asleep')) this.reset(); else if (this.state === 'asleep' && s !== 'wake') this.up(); this.state = s; this.t = 0; this.hot = false; this.enter?.(s); }
   after(t0, dt, at) { return t0 < at && t0 + dt >= at; }
   // the eyes: jumps, not sweeps; now and then a long stare

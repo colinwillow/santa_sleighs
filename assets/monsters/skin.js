@@ -1,6 +1,7 @@
 // One monster = many parts that move, but only three or four draws: all its parts are poured into one skinned mesh per material, each part a bone.
 // The groups the kit made stay what they are (they are the bones), so everything still moves by turning a part.
 import * as T from 'three';
+import { UNSEEN } from './unseen.js';
 const made = new WeakMap(), swap = (s, a, b) => { if (!s.includes(a)) throw new Error('look.js changed, skin.js does not know its shader any more: ' + a); return s.split(a).join(b); };
 const POS = 'vec3 transformed=position, objectNormal=normal;\n#include <skinbase_vertex>\n#include <skinnormal_vertex>\n#include <skinning_vertex>\n';
 function skinned(m) {
@@ -13,9 +14,25 @@ function skinned(m) {
   if (f.includes('uScar')) v = swap(v, 'void main(){ vec3 transformed', 'out vec3 vRest; void main(){ vRest=position; vec3 transformed');
   const k = new T.ShaderMaterial({ glslVersion: m.glslVersion, uniforms: u, vertexShader: v, fragmentShader: f, side: m.side }); made.set(m, k); return k;
 }
+// WHAT NOBODY CAN SEE IS NOT DRAWN. A part shrunk to nothing or hidden (the shell he slept in, a leg not grown yet) costs nothing; and as long as he is whole, neither do the triangles that no camera of the game has ever seen: unseen.js, written by unseen.mjs (again after a change to a model; if the number of triangles does not fit any more, its list is left alone).
+//   A.lean(mode, dt)   once a step, after he has been posed. mode: asleep | whole | all | still (falling to pieces: only what comes back is put back)
+// from: only models with this many triangles. least: parts smaller than this are not worth it. wait: seconds a part has been gone, batch: so many triangles at once (every cut costs a moment). keep: cuts remembered
+const LEAN = { from: 13000, least: 40, wait: .5, batch: 700, keep: 4 };
+function lean(meshes, bones, kind) {
+  const unpack = t => { const b = atob(t), o = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) o[i] = b.charCodeAt(i); return o; }, size = bones.map(() => 0), full = meshes.map(m => m.geometry);
+  const own = full.map(g => { const a = g.attributes, ink = !!a.aA, J = (ink ? a.aJ : a.skinIndex).array, n = ink ? a.aA.count : a.position.count / 3, o = new Int16Array(n); for (let i = 0; i < n; i++) { let one = true; const s = ink ? i * 4 : i * 12, e = ink ? 4 : 12; for (let k = 1; k < e; k++) if (ink ? J[s + k] !== J[s] : k % 4 < 2 && J[s + k] !== J[s]) one = false; o[i] = one ? J[s] : -1; if (one) size[J[s]] += ink ? 2 : 1; } return o; });
+  const lists = {}; for (const mode of ['asleep', 'whole']) { const L = UNSEEN[kind + ':' + own.map(o => o.length).join('-')]?.[mode]; if (L) lists[mode] = L.map(unpack); }
+  if (full.reduce((n, g) => n + (g.attributes.aA ? g.attributes.aA.count * 2 : g.attributes.position.count / 3), 0) < LEAN.from) return null; const watch = bones.map((b, i) => i).filter(i => size[i] >= LEAN.least), off = new Uint8Array(bones.length), since = new Float32Array(bones.length), made = new Map(); let now = '';
+  const cut = (g, o, seen) => { const ids = []; for (let i = 0; i < o.length; i++) if (!(o[i] >= 0 && off[o[i]]) && !(seen && seen[i >> 3] >> (i & 7) & 1)) ids.push(i); if (ids.length === o.length) return g; const ink = !!g.attributes.aA, q = ink ? new T.InstancedBufferGeometry() : new T.BufferGeometry();
+    for (const k in g.attributes) { const a = g.attributes[k]; if (ink && !a.isInstancedBufferAttribute) { q.setAttribute(k, a); continue; } const z = a.itemSize * (ink ? 1 : 3), x = new a.array.constructor(ids.length * z); let from = 0; for (let i = 1; i <= ids.length; i++) if (i === ids.length || ids[i] !== ids[i - 1] + 1) { x.set(a.array.subarray(ids[from] * z, (ids[i - 1] + 1) * z), from * z); from = i; } q.setAttribute(k, new a.constructor(x, a.itemSize, a.normalized)); }
+    if (ink) { q.setIndex(g.index); q.instanceCount = ids.length; } q.boundingSphere = g.boundingSphere; q.boundingBox = g.boundingBox; return q; };
+  const f = (mode, dt = 0) => { let more = 0; for (const i of watch) { let s = 1; for (let g = bones[i]; g; g = g.parent) { if (g === meshes[0].parent) break; else s *= Math.min(Math.abs(g.scale.x), Math.abs(g.scale.y), Math.abs(g.scale.z)); } if (s > .004) { off[i] = 0; since[i] = 0; } else if (!off[i] && (since[i] += dt) > LEAN.wait) more += size[i]; } if (more >= LEAN.batch && mode !== 'still') for (const i of watch) if (since[i] > LEAN.wait) off[i] = 1;
+    const key = mode + off.join(''); if (key === now) return; now = key; let L = made.get(key); if (!L) { L = full.map((g, i) => cut(g, own[i], lists[mode]?.[i])); made.set(key, L); if (made.size > LEAN.keep) { const [k, old] = made.entries().next().value; made.delete(k); old.forEach((g, i) => { if (g !== full[i]) g.dispose(); }); } } else { made.delete(key); made.set(key, L); } meshes.forEach((m, i) => { m.geometry = L[i]; }); };
+  f.full = full; f.kind = kind + ':' + own.map(o => o.length).join('-'); return f;
+}
 const cat = (list, C) => { const o = new C(list.reduce((n, a) => n + a.length, 0)); let i = 0; for (const a of list) { o.set(a, i); i += a.length; } return o; };
 // soft: { part: (point in the monster's rest axes) => [other part, weight 0..1, first part when it is not this one] }  bends a part between two bones
-export function pack(A, soft = {}) {
+export function pack(A, soft = {}, kind = '') {
   const names = Object.keys(A.parts), bones = names.map(n => A.parts[n]), back = A.root.parent, bag = new Map(), v = new T.Vector3(), box = new T.Box3(), info = {};
   if (back) back.remove(A.root); const keep = [A.root.position.clone(), A.root.quaternion.clone(), A.root.scale.clone()]; A.root.position.set(0, 0, 0); A.root.quaternion.identity(); A.root.scale.set(1, 1, 1); A.root.updateMatrixWorld(true);
   const inv = bones.map(b => b.matrixWorld.clone().invert());
@@ -35,5 +52,5 @@ export function pack(A, soft = {}) {
     if (line) { g.setAttribute('position', new T.BufferAttribute(new Float32Array([0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.instanceCount = g.attributes.aA.count; }
     const s = new T.SkinnedMesh(g, skinned(m.material)); s.userData.noShadow = m.userData.noShadow; s.renderOrder = m.renderOrder; s.bind(sk, new T.Matrix4()); s.boundingBox = box.clone(); s.boundingSphere = ball; g.boundingSphere = ball; g.boundingBox = s.boundingBox; A.root.add(s); out.push(s); }
   A.root.position.copy(keep[0]); A.root.quaternion.copy(keep[1]); A.root.scale.copy(keep[2]); if (back) back.add(A.root);
-  A.draws = out.length; A.meshes = out; A.ball = ball; A.info = info; A.frame = b => { for (const s of out) s.boundingBox.copy(b); }; return A;
+  A.lean = lean(out, bones, kind); A.draws = out.length; A.meshes = out; A.ball = ball; A.info = info; A.frame = b => { for (const s of out) s.boundingBox.copy(b); }; return A;
 }
