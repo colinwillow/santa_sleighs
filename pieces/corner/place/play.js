@@ -16,7 +16,7 @@ export function play(S, r, cam, H, q, { asleep, free, area, extra }) {
     ARM.on(armed && walking); count();
   }
   // one live monster; spot = [x, z, turn]
-  async function wake(id, spot) { const at = turn, { hunt } = await import('../../../assets/monsters/hunt.js'), h = await hunt(S, r, cam, H, query(armed), { id, spots: [spot], once: true }); if (at !== turn || !walking) h.end(); else { L.push({ h }); count(); } }
+  async function wake(id, spot) { const at = turn, { hunt } = await import('../../../assets/monsters/hunt.js'), h = await hunt(S, r, cam, H, query(armed), { id, spots: [spot], once: true }); if (at !== turn || !walking) { h.end(); return null; } L.push({ h }); count(); return h; }
   async function put(id) {
     if (!walking) return; const dead = L.findIndex(m => !m.h.foe.alive), old = L.length < MOST ? -1 : dead < 0 ? 0 : dead; if (old >= 0) { L[old].h.end(); L.splice(old, 1); }
     const P = H.P.pos, y = H.C.yaw + Math.PI, b = area(); let s = null; for (const d of [10, 11.5, 9, 13, 8, 15, 7]) { for (const w of [0, .18, -.18, .4, -.4, .7, -.7, 1.1, -1.1]) { const x = P.x + Math.sin(y + w) * d, z = P.z + Math.cos(y + w) * d; if (!s && x > b.x0 + 1 && x < b.x1 - 1 && z > b.z0 + 1 && z < b.z1 - 1 && free(x, z) && free(x + .6, z) && free(x - .6, z)) s = [x, z, Math.atan2(P.x - x, P.z - z) + .5]; } if (s) break; }
@@ -24,7 +24,7 @@ export function play(S, r, cam, H, q, { asleep, free, area, extra }) {
   }
   const ui = screen2({ arm: () => take(!armed), put, kinds: KIND9 });
   return {
-    get L() { return L; }, get armed() { return armed; }, put, take, ready: null,
+    get L() { return L; }, get armed() { return armed; }, wake, count, get on() { return walking; }, put, take, ready: null,
     walk(on) { if (on === walking) return; walking = on; turn++; ui.walk(on); if (!on) { ARM?.on(false); for (const m of L.splice(0)) m.h.end(); asleep(false); count(); return; }
       const l = asleep(true); if (first && (q.has('arm') || q.has('town')) || l.length) armed = true; this.ready = (async () => { if (armed) await take(true); ARM?.again(area()); for (const [id, x, z, a] of l.slice(0, MOST)) if (walking) await wake(id, [x, z, a]); if (first && q.has('hunt') && q.get('hunt') !== '0') for (const id of q.get('hunt').split(',')) await put(/^[a-z]\w*$/.test(id) && id !== 'true' ? id : 'present'); first = false; })(); },
     // before Santa's own step: a blow that lands stops everything for a moment

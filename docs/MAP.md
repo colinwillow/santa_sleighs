@@ -35,7 +35,7 @@
 
 ## What is missing
 1. The gardens between the streets are rough: fences to climb, more alleys, roofs as a second way through the town.
-2. In `?town=3`: doors, driving, people, monsters, load (one step each).
+2. In `?town=3`: load (doors, driving, people and monsters are in).
 3. A reason to go anywhere: docs/WORKSHOP.md, "Why one comes back".
 4. Climbing and jumping as a thing of its own: first in the workshop, then roofs, then THE WORKS.
 **Order:** workshop until it is really good, then Home Street, then one place after the other round the ring. Nothing new outside before that.

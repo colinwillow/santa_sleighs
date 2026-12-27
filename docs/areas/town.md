@@ -111,3 +111,10 @@ Where the built part stops there is a reason one can see (`ends.js`): west a fal
 - **Gun shop:** guns that arrived after its door was shut stayed switched on behind it (`assets/guns/room.js`, `show()`).
 - While the town still loads, rows of firs between two places stand there until `backdrop()` has run.
 - Before / after: `images/feedback/push/town/town3_lighter.jpg`.
+
+## Life in ?town=3 (Dec 27)
+- **Mail truck** (`pieces/town/mailround.js`, numbers `MAIL` and `RING` in `plan3.js`): drives the ring for ever, 3.4 m/s, five stops of 26 s. The mailman climbs out, walks behind it, hands Santa his letter as before (`mailman(S, H, only, WAY)`, `M.ride`, `M.home`), climbs in again. It brakes for whoever is in the road, toots, pulls over when he comes in a car; the man jumps out of a car's way. One round about 4 min.
+- **Monsters** (`life.js`, places `FOES` in `plan3.js`): made at 30 m, taken away at 48 m, at most 4 at once; a beaten one comes back after 4 min if he is 60 m away. `?life=0` = without all of it. None on Home Street.
+- **People at home:** things of a layout ending in `_man` go before everything else within 15 m (`town.js`, `MAN`); before, the two men of the feud never came because the budget was full.
+- New monster: one line in `FOES`. Stand it at least 1.5 m from anything solid (big ones 2.2).
+- Tested in a browser without graphics card: a whole round, the truck stopping for him on foot, the jet car past the standing truck, every monster waking, one beaten. Not tested: a phone, the sounds by ear, the truck pulling over while driving, monsters and truck meeting.
