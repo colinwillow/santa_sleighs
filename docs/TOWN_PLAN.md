@@ -19,6 +19,12 @@ The guns are our own absurd Christmas contraptions, never real makes.
 **Gun shop: ordered by Colin, Dec 26 ("Build the gun shop"), built, shipped unverified: docs/areas/guns.md.** Models needed from Colin: images/feedback/push/block/3_lady (shopkeeper), 4_reindeer (trench coat).
 ## Reindeer hunting (Colin's idea; the twist is the producer's proposal, OPEN)
 They quit years ago and hide in town as people: trench coat, fake mustache, a job at the car wash. He hunts them to get them BACK TO WORK: net gun, tranquilizer darts full of milk, a carrot on a rope. They hunt back: they have antlers, a grudge and a pickup truck. Each one caught pulls the sleigh, badly. Fits his "reindeer that don't want to pull the sleigh".
+
+### Tree hunting for firewood (Colin's idea, Dec 27, OPEN, nothing built)
+**Colin:** "maybe like he goes tree hunting and then you chop up the wood and then you make a fire ... a section of the game where you need firewood for a fire for something and maybe it's to cook your reindeer ... go reindeer hunting and then you need fire so you go hunt trees."
+- The evil Christmas tree is already an enemy: beaten down to the trunk it becomes logs. Chop them, logs go in the bag, bag gets heavy.
+- Producer's proposals: the fire is a camp on the mountain or behind the garage, where he warms up, drinks and talks. Trees notice when their friends are burning. Whether a reindeer is really cooked is open: it clashes with the version where they only quit and he wants them back.
+
 ## Milk heals and makes drunk (Colin, ordered)
 "You can drink milk and it increases your health, but at the same time it kind of gets you drunk ... if you do like 3 of them the controls start to get a little wonky and your vision starts to blur a little bit. Probably not for a long time." This replaces, for this one case, the older rule that he is never drunk while the player steers.
 

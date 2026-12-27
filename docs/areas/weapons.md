@@ -143,6 +143,15 @@ Colin: "I want them to feel really really tactile and effective and crazy"; "nor
 - `pairs`: whoever has one has both. They fire in turn, each has its own ten rounds and is filled by itself (`fills` on the hold, arm.js), the other one goes on meanwhile. With the bag only the right one; the left hangs at his belt.
 - Rifle, belt gun and pistols are `extra`: only by address and from the backpack of god mode so far, nobody finds them yet.
 
+## THE BURNING EGGNOG (Dec 27, `nog.js`: NOG, LIGHT; the hand and the button are in `milk.js`)
+- Replaces the thrown milk everywhere (same button, same swap with the ornament; the kind is still called `milk` inside). Drinking is untouched. Two bottles hang at his belt while it is chosen: yellow, checkered rag, cinnamon. `?throw=nog` starts with it.
+- Belt, cigar (`SPARK` in milk.js: rag end at the tip of it), arm back, throw: about .4 s after a tap. Held: he looks at it at 4 and 5 s, throws it by himself at 6 s (`LIGHT.hot`). A shot or a blow in between: it falls and breaks, no bang.
+- The bottle lies in his fist by its belly (`bottleGrip.step(1, k, f, 'hand')`), so the rag looks out at his thumb.
+- Bang: `near`, full to `middle`, then down to `edge`; ice and snow `twice`. Puddle: `burn` s, dark wet patch `wet` s, `most` at once. One draw for the ground of each, one for all flames.
+- Burning (`after` s): soot scars, crumbs of coal. Small ones run (`foe.goal`, `foe.panic`: a gnome forgets that it only moves unseen) and fall apart at the end (`last`). People and animals only hop aside. He himself: the hat flies, the boots smoke.
+- Not in: the snowmen's front yard and drifts melt only as far as `MUSH.slam` and the patch go. The bottle of the opening (when the game starts on the porch) is still milk.
+- Sounds `ng_*`: `tools/sfx_nog.py`. Sheet: `images/feedback/push/nog/nog.jpg`, film `nog.mp4`.
+
 ## Lead always answers (Dec 27)
 - A full barrel up close (`kind: 'lead', big`) is never swallowed. The nutcracker with his mouth shut (`LEAD` in `assets/monsters/nutfight.js`): the first shoves him 1 to 2 m, rocks him, a piece flies off (`worn.shed`); a second within 5 s breaks his mouth open for 2.5 s, long enough to load and shoot into it. It costs him little life. Bracing, whirling or changing he is shoved half as far.
 - Tough ones that are still getting up, and the three carolers while nothing can hurt them: jolt and splinters (`hunt.js`).
@@ -152,5 +161,5 @@ Colin: "I want them to feel really really tactile and effective and crazy"; "nor
 
 ## Ideas from Colin, not built yet
 - **Burning milk** (Dec 27: "since he has a cigar lit, what if for one of his attacks he lights the milk and it's like a Molotov cocktail … it burns, that could be kind of fun … I don't know that we need to build it"): rag in the bottle neck, he holds it to his cigar, throws, a burning puddle that melts the snow. Producer's note: a hold on the milk throw instead of a tap would be the natural place.
-  Dec 27, later, Colin: "if instead of milk he was drinking whiskey then we could throw Molotov cocktails, like a high octane Santa. I love the milk, but it almost doesn't make sense, why would milk hurt anything? But if it's whiskey and you light it on fire with your cigar, it freaking explodes." OPEN: what is in the bottle. Producer's proposal: milk stays what he drinks; what he throws is EGGNOG, home-made, far too strong, lit on the cigar. The move and the fire are the same either way.
+  Dec 27, later, Colin: "if instead of milk he was drinking whiskey then we could throw Molotov cocktails, like a high octane Santa. I love the milk, but it almost doesn't make sense, why would milk hurt anything? But if it's whiskey and you light it on fire with your cigar, it freaking explodes." Decided Dec 27 ("do the burning eggnog"): milk is what he drinks, what he throws is EGGNOG, home-made and far too strong. BUILT, see below.
 - **Gun spin** (Dec 27, "maybe later"): he twirls the gun round his finger.
