@@ -1,5 +1,5 @@
-"""IVY and JOY (docs/CLUB.md): Gloria's own model with other paint, and what the three throw over their costume between two dances: a show costume that covers her from the neck to the thighs (sequins, white fur, a short skirt) and over it a coat that hangs open, each painted three times (pink bathrobe, moth-eaten fur, grey cardigan). Their faces: one brow up, mouth corners down. Colin's file is only read.
-python3 -B gloria_girls.py plain.glb gloria.webp     (plain.glb = what gloria.py writes)     ->  gloria_ivy.webp, gloria_joy.webp, gloria_robe.json, gloria_robe.webp and their _lit pictures"""
+"""IVY and JOY (docs/CLUB.md): Gloria's own model with other paint, and what the three throw over their costume between two dances: a coat that hangs open (pink bathrobe, moth-eaten fur, grey cardigan). The costume is the one of Colin's model, a Christmas two-piece, painted over into a sturdy one: high granny bottoms down to the thighs, a top that closes higher, sequins, white fur. Their faces: one brow up, mouth corners down. Colin's file is only read.
+python3 -B gloria_girls.py plain.glb gloria.webp     (plain.glb = what gloria.py writes)     ->  gloria_granny.webp (Gloria), gloria_ivy.webp, gloria_joy.webp, gloria_robe.json, gloria_robe.webp and their _lit pictures"""
 import sys, json, struct, subprocess, numpy as np
 from scipy.ndimage import map_coordinates
 from PIL import Image, ImageDraw, ImageFilter
@@ -60,10 +60,32 @@ def joy(x, y, dr=None):
             dr.ellipse([*px5(cx - .013, 1.3965), *px5(cx + .013, 1.3835)], (222, 208, 184)); dr.pieslice([*px5(cx + .007, 1.4015), *px5(cx + .027, 1.3825)], 0, 180, (40, 28, 26))
         return
     return 0 * x, -.013 * (bump(x, y, .036, 1.300, .013, .012) + bump(x, y, -.036, 1.300, .013, .012)) + .010 * (bump(x, y, .024, 1.434, .016, .014) + bump(x, y, -.014, 1.434, .016, .014)) - .008 * (bump(x, y, .075, 1.444, .022, .014) + bump(x, y, -.056, 1.449, .02, .012))
+# ---- the two-piece, painted by where a spot lies on her body (rest pose): red, green or faded gold sequins, half of them blind, white fur at every edge
+where = np.full((SZ, SZ, 3), 9., 'f4')
+for t in F:
+    p = P[t]; q5 = raster((UV[t][:, 0] % 1) * SZ, (UV[t][:, 1] % 1) * SZ, SZ, SZ)
+    if q5 is None: continue
+    ay, by, ax, bx, l0, l1, l2 = q5; m = (l0 >= -.06) & (l1 >= -.06) & (l2 >= -.06); where[ay:by, ax:bx][m] = (l0[..., None] * p[0] + l1[..., None] * p[1] + l2[..., None] * p[2])[m]
+def granny(o, deep, base, shine, seed):
+    deep, base, shine = [np.array(c) / 255 for c in (deep, base, shine)]; g5 = np.random.default_rng(seed); x, y, z = where[..., 0], where[..., 1], where[..., 2]; on = np.abs(x) < .36; th = np.arctan2(x, z - .03); fr = np.exp(-(th / 1.0) ** 2); wob = .004 * np.sin(th * 23) + .003 * np.sin(th * 41 + 1)
+    # sequins in rows, one over the other
+    c = .0125; row = np.floor(y / c); u = (np.where(y < .56, x * 1.0 + np.sign(z) * 3, th * .27)) / c + row % 2 * .5; col = np.floor(u); fx = u - col - .5; fy = y / c - row; k5 = ((col.astype(int) * 7919 + row.astype(int) * 104729) % 4096); rnd = g5.random(4096)[k5]; rim = (fx * 2) ** 2 + ((fy - .55) * 1.6) ** 2
+    cl = base * (.72 + .45 * rnd[..., None]); cl = np.where((rnd > .90)[..., None], shine, cl); cl = np.where((rnd < .03)[..., None], deep, cl); cl = np.where((rim > .92)[..., None], deep, cl)
+    # soft folds where it sags: under the belly and beside the legs
+    sag = np.clip(1 - np.abs(np.sin(th * 5 + y * 26)) * 6, 0, 1) * np.clip((.70 - y) / .05, 0, 1); cl = cl * (1 - .45 * sag[..., None]); fur = np.array([.93, .90, .82]) * (1 - .28 * (np.sin(th * 90 + y * 300) * np.sin(y * 420 - th * 60) > .25)[..., None])
+    def lay(o, d, w5):
+        """d = metres inside the edge: cloth inside, fur w5 wide on the edge, a drawn line on both sides of it"""
+        o = np.where((on & (d > 0))[..., None], cl, o); f = on & (np.abs(d) < w5 / 2 + wob * .8); o = np.where(f[..., None], fur, o); return np.where((on & (np.abs(np.abs(d) - w5 / 2 - wob * .8) < .0022))[..., None], np.array(INK5), o)
+    INK5 = (.24, .11, .11); waist = .845 - .150 * fr; o = lay(o, np.where(y < .87, np.minimum(waist - y, y - .50), -1.), .030)
+    # the top: a wide band right round, in front closed up to the collar bones, no lace, no bow
+    up = 1.055 + .100 * np.clip(1 - (np.abs(th) / 1.25) ** 4, 0, 1); return lay(o, np.where((y > .89) & (y < 1.2) & (np.abs(x) < np.where(y < 1.075, .34, .24)), np.minimum(up - y, y - (.985 - .058 * fr)), -1.), .024)
+LOOK = {'gloria': ((104, 14, 18), (196, 34, 34), (255, 190, 160), 1), 'ivy': ((16, 66, 36), (40, 142, 72), (206, 255, 180), 2), 'joy': ((128, 84, 20), (214, 160, 62), (255, 244, 190), 3)}
+def save5(o, name): Image.fromarray((o.clip(0, 1) * 255).round().astype('u1')).resize((1024, 1024), Image.LANCZOS).save(name, quality=88, method=6)
+save5(granny(A.copy(), *LOOK['gloria']), 'gloria_granny.webp')
 def girl(name, tone, dark, hue, cloth, sk, mimic=None):
     o = A.copy(); h = np.clip(lum[..., None] * np.array(hue) * 1.25 + dark, 0, 1); o = o * (1 - hair[..., None]) + h * hair[..., None]; t = o * np.array(sk); o = o * (1 - skin[..., None]) + t * skin[..., None]; k = np.clip(r[..., None] * np.array(cloth) + .25 * mn[..., None], 0, 1); o = o * (1 - red[..., None]) + k * red[..., None]
     if mimic: o = remake(o, mimic)
-    Image.fromarray((o.clip(0, 1) * 255).round().astype('u1')).resize((1024, 1024), Image.LANCZOS).save(name, quality=86, method=6)
+    save5(granny(o, *LOOK[name[7:10]]), name)
 girl('gloria_ivy.webp', 0, .015, (.25, .215, .22), (.20, .56, .30), (.60, .45, .39), ivy)
 girl('gloria_joy.webp', 0, .02, (.93, .43, .19), (.88, .68, .32), (1.02, .97, .97), joy)
 # ---- the cloth: trunk from the knees to the neck, sleeves to the wrist, wide
@@ -113,19 +135,17 @@ def lift(lw, Y5, most):
         for j in range(NA):
             q = np.sin(a[j]); k = most * np.clip((y - .98) / .12, 0, 1) * np.clip((abs(q) - .25) / .5, 0, 1) * np.clip((1.30 - y) / .08, 0, 1); lw[i][j] *= 1 - k; lw[i][j, S('LeftShoulder' if q > 0 else 'RightShoulder')] += k
 mid5 = lambda y: z0 * (1 - np.clip((y - 1.15) / .08, 0, 1))
-# ---- the costume: closed high at the neck with a roll of fur, belt, a short skirt with fur; closed below as well, a little way up inside
-D0 = R + .011; D0 = shoulders(D0, .010); i0 = int(np.argmin(np.abs(ys - .47))); ds = ys[i0:]; Dr = D0[i0:].copy()
-for i in range(len(ds) - 1, 0, -1):
-    if ds[i] < .85: Dr[i - 1] = np.maximum(Dr[i - 1], Dr[i] + .006)
-Dr += np.clip((.74 - ds) / .2, 0, 1)[:, None] * .010 * np.sin(a * 7)[None]; Dr[0] += .012; Dr[1] += .010; Dr -= .030 * np.clip((np.abs(a - np.pi) - .95) / .5, 0, 1)[None] * np.clip((ds - .60) / .15, 0, 1)[:, None] * np.clip((1.21 - ds) / .05, 0, 1)[:, None]  # flatter where the coat always covers it
-yy = np.r_[.60, .545, .465, ds[0] + .004, ds[1:], 1.236, 1.240, 1.225]; rr = np.vstack([Dr[:1] * .10, Dr[:1] * .85, Dr[:1] - .012, Dr, neck + .022, neck + .012, neck - .004]); ww = lap(np.concatenate([w[i0:i0 + 1]] * 3 + [w[i0:]] + [w[-1:]] * 3), yy); lift(ww, yy, .85)
-c5 = np.r_[np.arange(NA), 0]; Q = np.stack([np.sin(a)[c5] * rr[:, c5], np.repeat(yy[:, None], NA + 1, 1), mid5(yy)[:, None] - np.cos(a)[c5] * rr[:, c5]], -1); vv = np.r_[.004, .004, .004, .03, np.interp(ds[1:], [ds[0], TOPY], [.02, .94]), .965, .985, .999]; net('dress', Q, np.stack([np.repeat((np.arange(NA + 1) / NA)[None], len(yy), 0), np.repeat(vv[:, None], NA + 1, 1)], -1), ww[:, c5])
+bell = lambda y, m, s: np.exp(-((y - m) / s) ** 2); fro = np.exp(-((a - np.pi) / .95) ** 2)
+def bellied(lw, Y5, most):
+    # the belly hangs on its own bone, which is a spring (gloria.js HANG)
+    for i, y in enumerate(Y5):
+        k = most * bell(y, .775, .13 if y > .775 else .08) * fro; lw[i] *= 1 - k[:, None]; lw[i][:, N.index('belly')] += k
 # ---- the coat: open down the whole front. gap = half the opening, as an angle from her front; at the shoulders it has slipped a little; each edge is a roll, so that it is thick
-cy = np.r_[ys[:-1], 1.222]; gap = np.interp(cy, [.33, .56, .84, 1.0, 1.12, 1.19, 1.226], [.98, .80, .66, .66, .78, 1.02, 1.16]); C0 = np.maximum(R, D0) + .034; C0 = np.maximum(shoulders(C0, .050, 1.09, 1.0), D0 + .026)
+cy = np.r_[ys[:-1], 1.222]; gap = np.interp(cy, [.33, .56, .84, 1.0, 1.12, 1.19, 1.226], [.98, .86, .84, .80, .80, 1.02, 1.16]); C0 = R + .040; C0 = shoulders(C0, .050, 1.09, 1.0)
 for i in range(len(cy) - 1, 0, -1):
     if cy[i] < .80: C0[i - 1] = np.maximum(C0[i - 1], C0[i] + (cy[i] - cy[i - 1]) * .16)
 cl = np.linspace(-1, 1, 23); QQ, UU, WW = [], [], []; lw = lap(w.copy(), cy)
-lift(lw, cy, .85)
+lift(lw, cy, .85); bellied(lw, cy, .8)
 for i, y in enumerate(cy):
     span = np.pi - gap[i]; low = np.clip((.86 - y) / .5, 0, 1); an = cl * span; at5 = lambda F5, x: np.interp((x % (2 * np.pi)) / (2 * np.pi) * NA, np.arange(NA + 1), np.r_[F5, F5[:1]]); r = at5(C0[i], an) + low * (.020 * np.sin(an * 4.0 + .6) + .010 * np.sin(an * 9)) + .006 * np.sin(y * 34 + np.abs(an) * 3) * np.clip((y - .84) / .1, 0, 1); e = span + np.array([-.02, .07, .03]) / 1; k = .020 if y < 1.0 else .030
     A5 = np.r_[-e[2], -e[1], -e[0], an[1:-1], e[0], e[1], e[2]]; R5 = np.r_[r[0] - .004, r[0] + k * .5, r[0] + k, r[1:-1], r[-1] + k, r[-1] + k * .5, r[-1] - .004]; yy5 = y - .012 * np.clip((y - 1.15) / .07, 0, 1) * np.abs(A5) / 2 * 1.2; QQ.append(np.stack([np.sin(A5) * R5, yy5 + 0 * A5, mid5(y) - np.cos(A5) * R5], -1)); UU.append(np.stack([np.r_[.0, .03, .062, .5 + cl[1:-1] * .42, .938, .97, 1.], 0 * A5 + np.clip((y - .33) / (TOPY - .33), .004, .97)], -1)); WW.append(np.stack([np.interp((A5 % (2 * np.pi)) / (2 * np.pi) * NA, np.arange(NA + 1), np.r_[lw[i][:, c], lw[i][:1, c]]) for c in range(len(N))], -1))
@@ -134,8 +154,10 @@ q = QQ[-1].copy(); m = np.array([0, 0, mid5(1.2)]); q = m + (q - m) * np.array([
 # the same coat held shut, for sitting on his knee
 shut = []
 for i, y in enumerate(cy):
-    n5 = QQ[i].shape[0]; A5 = np.linspace(-1, 1, n5) * (np.pi + .06); r = np.interp((A5 % (2 * np.pi)) / (2 * np.pi) * NA, np.arange(NA + 1), np.r_[C0[i], C0[i][:1]]) + .022 + np.r_[np.zeros(n5 - 4), .012 * np.ones(4)]; shut.append(np.stack([np.sin(A5) * r, y + 0 * A5, mid5(y) - np.cos(A5) * r], -1))
+    n5 = QQ[i].shape[0]; A5 = np.linspace(-1, 1, n5) * (np.pi + .06); r = np.interp((A5 % (2 * np.pi)) / (2 * np.pi) * NA, np.arange(NA + 1), np.r_[C0[i], C0[i][:1]]) + .045 + np.r_[np.zeros(n5 - 4), .012 * np.ones(4)]; shut.append(np.stack([np.sin(A5) * r, y + 0 * A5, mid5(y) - np.cos(A5) * r], -1))
 shut += [shut[-1] + np.array([0, .010, 0]), m + (shut[-1] - m) * np.array([1.13, 1, 1.13]) - np.array([0, .034, 0])]
+# closes the coat from below while it is shut, a dark lid; else it is nowhere (inside her)
+lr = C0[1] - .012; lc = np.r_[np.arange(NA), 0]; lid5 = lambda k, y: np.stack([np.stack([np.sin(a)[lc] * lr[lc] * q * k, 0 * a[lc] + y, z0 - np.cos(a)[lc] * lr[lc] * q * k], -1) for q in (.08, 1.)]); lw5 = lap(np.stack([w[1], w[1]]), [.40, .40]); net('lid', lid5(.03, .80), np.zeros((2, NA + 1, 2)), lw5[:, lc]); lidshut = lid5(1., .40)
 # ---- the sleeves: close at the shoulder, slack at the elbow, pushed together above a cuff that sits on the wrist
 for sd, s in (('Left', 1), ('Right', -1)):
     xs = np.array([.150, .185, .225, .275, .33, .385, .425, .465, .505, .545, .582, .598, .632, .640]); ax = 1.136, -.02; ok = (X[:, 0] * s > .14) & (X[:, 1] > 1.0); r, w1 = tube(np.minimum(xs, .625), np.arctan2(X[ok][:, 2] - ax[1], -(X[ok][:, 1] - ax[0])), np.hypot(X[ok][:, 1] - ax[0], X[ok][:, 2] - ax[1]), X[ok][:, 0] * s, .0, 12, .03, Y[ok]); r = blur(r, 2); print(sd, r.max(1).round(3)); r = np.minimum(r, .088)
@@ -143,9 +165,9 @@ for sd, s in (('Left', 1), ('Right', -1)):
     # the seam at the shoulder goes with the coat
     k9 = np.clip((.21 - xs) / .06, 0, 1)[:, None, None]; w0 = np.zeros(len(N)); w0[S('Spine2')] = .12; w0[S(sd + 'Shoulder')] = .88; w1 = w1 * (1 - k9 * .7) + w0 * k9 * .7; c9 = np.r_[np.arange(12), 0]; Q = np.stack([np.repeat((s * xs)[:, None], 13, 1), ax[0] - np.cos(b12)[c9] * r[:, c9], ax[1] + np.sin(b12)[c9] * r[:, c9]], -1); net(sd, Q, np.stack([np.repeat((np.arange(13) / 12)[None], len(xs), 0), np.repeat(((xs - xs[0]) / (xs[-1] - xs[0]))[:, None], 13, 1)], -1), w1[:, c9])
 M = acc(J['skins'][0]['inverseBindMatrices']).reshape(-1, 4, 4); spot = lambda k: [round(float(x), 5) for x in np.linalg.inv(M[S(k)].T)[:3, 3]]; soles = [round(float(x), 4) for s in (1, -1) for v in [P[(P[:, 1] < .11) & (P[:, 0] * s > 0)]] for x in (*v.min(0), *v.max(0))]
-json.dump(dict(bones=N, hips=spot('Hips'), head=spot('Head'), cover=dict(y=[.60, 1.195], x=.60), soles=soles, eyes=eyes, shut=np.array(shut).reshape(-1).round(4).tolist(), parts=parts), open('gloria_robe.json', 'w'), separators=(',', ':')); print('triangles', sum((p['rows'] - 1) * (p['cols'] - 1) * 2 for p in parts), 'soles', soles)
-# ---- the paint, 1024 x 1536. Three coats of 512 (above, 352 high, the cloth laid flat: left and right edge = her front, the middle = her back; below it the sleeve), slippers and crossword; the lowest third the three costumes, 340 wide, middle = her front
-G = np.random.default_rng(7); O = Image.new('RGB', (1024, 1536)); INK = (52, 30, 30)
+json.dump(dict(bones=N, hips=spot('Hips'), head=spot('Head'), cover=dict(y=[.60, 1.195], x=.60, arm=[.25, 1.02], z=-.06), soles=soles, eyes=eyes, shut=np.array(shut).reshape(-1).round(4).tolist(), lid=lidshut.reshape(-1).round(4).tolist(), parts=parts), open('gloria_robe.json', 'w'), separators=(',', ':')); print('triangles', sum((p['rows'] - 1) * (p['cols'] - 1) * 2 for p in parts), 'soles', soles)
+# ---- the paint, 1024 x 1024. Three coats of 512 (above, 352 high, the cloth laid flat: left and right edge = her front, the middle = her back; below it the sleeve), slippers and crossword
+G = np.random.default_rng(7); O = Image.new('RGB', (1024, 1024)); INK = (52, 30, 30)
 def tuft(dr, x, y, l, c, wd=3, lean=0.): dr.line([(x, y), (x + lean * l + G.normal(0, 1.5), y + l * .55), (x + lean * l * 1.7, y + l)], c, wd, joint='curve')
 def patch(dr, x, y, w5, h5, c):
     p = [(x + G.normal(0, 2), y + G.normal(0, 2)), (x + w5, y + G.normal(0, 3)), (x + w5 + G.normal(0, 3), y + h5), (x + G.normal(0, 3), y + h5)]; dr.polygon(p, c, INK); dr.line(p + p[:1], INK, 3)
@@ -186,22 +208,5 @@ for i in range(8):
     for j in range(8): dr.rectangle([256 + 14 + j * q, 14 + i * q, 256 + 14 + (j + 1) * q, 14 + (i + 1) * q], (38, 34, 32) if (i * 5 + j * 3 + i * j) % 4 == 0 else (232, 224, 200), (38, 34, 32), 2)
 for i, j in ((1, 1), (1, 2), (3, 5), (4, 5)): dr.line([(256 + 20 + j * q, 22 + i * q), (256 + 34 + j * q, 34 + i * q)], (60, 70, 120), 3)
 O.paste(im5, (512, 512))
-def dress(x0, deep, base, shine, belt, buckle):
-    w5 = 341; im5 = Image.new('RGB', (w5, 512), deep); dr = ImageDraw.Draw(im5); fur = (238, 230, 210); f1, f2 = (196, 184, 164), (252, 248, 236)
-    # sequins in rows, one over the other: most of them dull by now, some still flash, a few are gone
-    for k, y in enumerate(range(500, 10, -9)):
-        for x in range(-12 + (k % 2) * 6, w5 + 12, 12):
-            v = G.random(); c = shine if v > .90 else tuple(int(b * (.80 + .4 * G.random())) for b in base)
-            if v < .025: continue
-            dr.ellipse([x, y - 6, x + 12, y + 7], c, deep, 1)
-            if v > .5: dr.line([(x + 3, y - 2), (x + 6, y - 4)], shine, 2)
-    dr.rectangle([0, 268, w5, 296], belt, INK, 3); dr.rounded_rectangle([w5 // 2 - 24, 258, w5 // 2 + 24, 306], 5, buckle, INK, 4); dr.rectangle([w5 // 2 - 11, 270, w5 // 2 + 11, 294], belt, INK, 2)
-    for y0, y1 in ((0, 34), (474, 512)):
-        dr.rectangle([0, y0, w5, y1], fur); [tuft(dr, G.integers(0, w5), G.integers(y0 - 6, y1 - 8), 12, [f1, f2][G.integers(2)], 3, G.normal(0, .5)) for _ in range(150)]
-        for x in range(0, w5, 13): yy = y1 if y0 == 0 else y0; dr.arc([x - 2, yy - 9, x + 15, yy + 5], *((0, 180) if y0 == 0 else (180, 360)), INK, 3)
-    # the last lines are the dark under the skirt
-    dr.rectangle([0, 503, w5, 512], (34, 20, 22)); O.paste(im5, (x0, 1024))
-dress(0, (104, 14, 18), (196, 34, 34), (255, 190, 160), (44, 34, 34), (226, 176, 66)); dress(341, (16, 66, 36), (40, 142, 72), (206, 255, 180), (232, 224, 200), (206, 160, 60)); dress(682, (128, 84, 20), (220, 164, 58), (255, 244, 190), (120, 52, 34), (240, 214, 130))
-O.save('gloria_robe.webp', quality=88, method=6); subprocess.run([sys.executable, '-B', '../santa/lit.py', 'gloria_ivy.webp', 'gloria_joy.webp', 'gloria_robe.webp'], check=True)
-# what glitters keeps more of its own colour where no lamp reaches
-L5 = Image.open('gloria_robe_lit.webp').convert('RGB'); w5, h5 = L5.size; o5 = np.asarray(O.resize((w5, h5), Image.BOX)).astype('f4'); l5 = np.asarray(L5).astype('f4').copy(); y5 = h5 * 2 // 3; l5[y5:] = l5[y5:] * .35 + o5[y5:] * .65; Image.fromarray(l5.clip(0, 255).astype('u1')).save('gloria_robe_lit.webp', quality=88, method=6)
+ImageDraw.Draw(O).rectangle([530, 790, 620, 880], (34, 20, 22))
+O.save('gloria_robe.webp', quality=88, method=6); subprocess.run([sys.executable, '-B', '../santa/lit.py', 'gloria_granny.webp', 'gloria_ivy.webp', 'gloria_joy.webp', 'gloria_robe.webp'], check=True)

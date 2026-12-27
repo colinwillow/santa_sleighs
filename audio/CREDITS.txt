@@ -315,3 +315,10 @@ SILENT NIGHT GUNS & TACKLE (assets/guns/)
 - gu_trout (the trout sings): two seconds of cl_carol, "Good King Wenceslas.m4a" by guyburns (CC0, https://freesound.org/s/483810/), run slow through a small speaker: tools/sfx_guns.py
 - everything else from the files above: pu_bell_2 (the bell on the counter), ms_clack, ms_sock, di_slide, ms_nuts, ms_woodstep, st_creak, st_lid, ms_pot, st_wood, di_doorbell
 - everything else in the shop and on the range (gu_*) plays files already credited above: list in assets/guns/index.js
+
+THE SHOTGUN (Santa Slays v2, audio/sg_*.mp3; assets/weapons/buck.js; cut and mixed by tools/sfx_shotgun.py, recordings only)
+- sg_shot_1..3, sg_low_1, sg_tail_1..2, sg_room_1: "The Free Firearm Sound Library" (CC0), https://opengameart.org/content/the-free-firearm-sound-library : pump and self-loading shotguns, near and far microphones (K_17P, K_22P, N_26P, N_30P, O_17P), laid on one another and pressed
+- sg_open_1, sg_shut_1, sg_out_1, sg_cock_1: "Toy Double-Barrel Shotgun Sounds" (CC0), https://opengameart.org/content/toy-double-barrel-shotgun-sounds , with the cock.wav of "Gun reload sounds" (CC0), https://opengameart.org/content/gun-reload-sounds , both run slower
+- sg_in_1: "Shotgun reload sound effects" (CC0), https://opengameart.org/content/shotgun-reload-sound-effects , run slower, with sa_thump
+- sg_case_1..3, sg_casew_1..2: gat_casing (Kenney, CC0, listed above), run slower; on boards with sa_thump
+- sg_hit_1..2, sg_sheet_1..2: sa_fistbig, br_wood, st_sheet (all listed above) with the near shot under them

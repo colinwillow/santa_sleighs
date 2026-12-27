@@ -5,6 +5,8 @@
 // (power 1 = a stream: the monsters count it in seconds of steady fire, assets/monsters/hunt.js, so its rate changes nothing about how much they take)
 // cone = [half angle at rest, more with every shot, at most, back per second] in radians; slow = how fast he still walks while he fires; back = the shot pushes him, metres a second
 export const GUNS = {
+  // THE SHOTGUN (shotgun.js, buck.js), the gun all others are measured by. Cyanide's: 8 pellets of .7 at 1.1 shots a second, all of it to 4 m, a fifth from 15 m on, cone .085, kick 1.3. Here two quick ones and then the break: over a whole magazine the same rhythm. power = one pellet, near = [so far all of it, from here on only `least` of it], buck = that file shoots it
+  shotgun: { mag: 2, every: .42, shot: 'candy', power: 1, buck: 1, pellets: 8, near: [4, 15], least: .2, cone: [.085, 0, .085, 1], slow: .8, load: 1.15, rest: .16, back: 2.6, loft: 0, flash: 2.1 },
   gatling: { mag: 50, every: .055, spin: .2, shot: 'candy', power: 1, spread: 0, cone: [.0077, .0014, .021, .07], slow: .8, load: 2.2, loft: 0, flash: .62 },
   snowblower: { mag: 110, every: .06, spin: .2, shot: 'lump', power: 1, spread: .085, slow: .8, load: 2.2, loft: 1 },
   bauble: { mag: 1, every: .3, shot: 'ball', power: 2, spread: 0, loft: 1, flash: .8, load: 1.05, rest: .12, back: 1.5 },
