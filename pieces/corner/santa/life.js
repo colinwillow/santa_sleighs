@@ -44,7 +44,7 @@ export function life(B, M, scene, drink) {
     else if (phase === 'out' && left <= 0) { if (plan === 'few' && few-- > 0) { fume.puff('small', { k: k * (.75 + .5 * Math.random()), v: out.multiplyScalar(.35) }); left = .2 + .16 * Math.random(); } else { phase = 'gap'; left = rnd(H.pause); } }
     // grumbling: one through the beard
     if (mood > 0 && !grumbled) { grumbled = true; if (phase === 'gap') fume.puff('small', { at: out.multiplyScalar(.21).add(v.setFromMatrixPosition(head.matrixWorld)).setY(v.y - .02).clone(), k: .7 }); } if (mood <= 0) grumbled = false;
-    const want = phase === 'out' && plan === 'stream' ? k * 1.1 * Math.min(1, left * 4 + .2) : phase === 'draw' ? .05 : HABIT.thread; thick += (want - thick) * (1 - Math.exp(-14 * dt)); }
+    const want = phase === 'out' && plan === 'stream' ? k * .58 * Math.min(1, left * 4 + .2) : phase === 'draw' ? .05 : HABIT.thread; thick += (want - thick) * (1 - Math.exp(-14 * dt)); }
   let grumbled = false; fume.ember = .3;
   return L;
 }
