@@ -9,8 +9,8 @@ const walks = !has('shot', 'title', 'opening', 'who', 'place', 'town', 'lot', 'l
 const plain = walks && !has('arm', 'hunt', 'horde', 'night', 'try', 'chimney', 'kitchen', 'clockin', 'machines', 'float', 'gingerbread');
 export const wants = { get arm() { return FREE.on && walks && !has('arm', 'horde', 'night'); }, get bag() { return FREE.on && plain && !has('sack'); }, get foes() { return FREE.on && plain && !has('workshop', 'guns'); } };
 // THE BAG THAT LIES THERE. far: metres away from it, then coming back counts; back: seconds beside it then, wait: seconds he stands beside one he has just lost or let go to shoot; calm: seconds without a shot or a blow before he takes it; foe: metres; touch: this near he has it when he comes back
-export const BAG = { fill: .5, wait: 1.2, back: .05, far: 1.7, foe: 5, calm: .7, touch: 1.4,
-  /* the picture at the edge of the screen when he is far away without it (icon: metres): off until Colin has seen it, ?bagicon=1 */ icon: q.get('bagicon') === '1' ? 14 : 0 };
+export const BAG = { fill: .5, wait: 1.2, back: .05, far: 1.7, foe: 5, calm: .7, touch: 1.4, /* seconds */ ahead: .22,
+  /* the picture at the edge of the screen when he is far away without it (icon: metres; Colin, Dec 27: yes), ?bagicon=0 without */ icon: q.get('bagicon') === '0' ? 0 : 14 };
 // further away than `real` metres and asleep, the simple gnome stands there (monsters/gnome_far, some 10,000 triangles less each)
 const real = 13, GNOMES = { street: [[-1.5, -23, .5], [1.6, -27, -.5], [-1.3, -32, .3]], /* the walk of the start comes up the street: they stand along the kerb he does not look at */ start: [[2.1, -5.2, -.9], [2.2, -1, -1], [-2.7, 1.5, .8]], opening: [[1.5, -25.5, -.5], [-1.5, -28.5, .5], [1.3, -32, -.4]] };
 // his weapons, every one of them his, his hands empty until he takes one
@@ -31,8 +31,9 @@ export function pickup(S, H, o = {}) {
     if (K.state !== was) { if (K.state === 'down' && was !== null) { t = 0; lost = false; away = false; } was = K.state; } if (BAG.icon) { icon ||= edge(H); icon(K); }
     if (K.state !== 'down' || K.shown === false) return; t += dt; if (t < .5 && (quiet < .5 || o.all?.())) lost = true;
     const at = K.at, d = Math.hypot(at.x - P.pos.x, at.z - P.pos.z); if (d > BAG.far) away = true; if (!lost && !away) return;
+    /* the left pistol goes onto his hip first: he starts with that on the way there, so that the hand is empty when he comes by */ const to = d > .1 ? ((at.x - P.pos.x) * P.vel.x + (at.z - P.pos.z) * P.vel.z) / d : 0, soon = window.ARM?.hands?.l === 'pistol' && to > .5 ? Math.min(1.7, to * BAG.ahead) : 0;
     const free = quiet > (away && !window.ARM?.gun ? 0 : BAG.calm) && P.grounded && !I.down && !S.calm && !S.down && !window.MILK?.throwing && !(o.may && !o.may()) && (!near() || away && !left()); rest = free ? rest + dt : 0;
-    if (rest > (away ? BAG.back : o.stay?.() ? 1e9 : BAG.wait) && (away ? d < BAG.touch && Math.abs(at.y - P.pos.y) < 1.6 : K.near) && K.take()) { rest = 0; lost = false; } } };
+    if (rest > (away ? BAG.back : o.stay?.() ? 1e9 : BAG.wait) && (away ? d < BAG.touch + soon && Math.abs(at.y - P.pos.y) < 1.6 : K.near) && K.take()) { rest = 0; lost = false; } } };
 }
 // where it lies when he is far away without it: its picture on a small glass disc at the edge of the screen, on that side. No text, no arrow
 function edge(H) { let e = null, on = false, v = null; import('../../../assets/glass.js').then(({ ICON }) => { e = document.createElement('div'); e.style.cssText = 'position:fixed;left:0;top:0;width:44px;height:44px;margin:-22px;border-radius:50%;z-index:4;pointer-events:none;opacity:0;transition:opacity .35s;background:rgba(18,34,32,.38);display:grid;place-items:center'; e.innerHTML = `<svg viewBox="0 0 32 32" width="28" height="28" fill="#f3e9d2">${ICON.sack}</svg>`; document.body.append(e); });

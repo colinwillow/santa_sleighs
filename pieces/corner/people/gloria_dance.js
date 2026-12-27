@@ -22,7 +22,7 @@ export const NUMBERS = {
   // HOLLY gives everything, half a beat late from the first step to the last (late). She turns too far and waves to the wall; in the quiet before the last bang (102.5 to 107.4) she is out of breath, and the bang finds her with her hands on her knees
   mu_lounge: { late: 1, acts: [[44, 'still'], [47.6, 'd_salsa'], [55.9, 'd_kick'], [70, 'shoulders'], [77.8, 'd_spin', 1.5], [83.2, 'still'], [88.4, 'd_square', 1.5], [91.4, 'still'], [95.4, 'd_kick'], [102.2, 'still']], close: [[103, 0], [106.6, .7], [107.3, .7], [107.45, 0]], drag: [], look: [92.6, 94.6], sigh: [91.6, 92.4],
     turns: [[83.2, 2], [87.0, 2]], bits: [[44, 47.2, 'wave'], [74.4, 77.2, 'wave'], [83.9, 86.6, 'wave'], [91.8, 94.8, 'heart'], [102.6, 107.55, 'pant'], [107.75, 109.0, 'up']] } };
-let clips = null; const load = () => clips ||= glb(new GLTFLoader(), new URL('./gloria_dance.glb', import.meta.url).href).then(g => g.animations).catch(() => { clips = null; return []; });
+let clips = null; const load = () => clips ||= glb(new GLTFLoader(), new URL('./gloria_dance.glb', import.meta.url).href).then(async g => [...g.animations, ...await glb(new GLTFLoader(), new URL('./gloria_steps.glb', import.meta.url).href).then(q => q.animations).catch(() => [])]).catch(() => { clips = null; return []; });
 const ease = x => x * x * (3 - 2 * x), sm = (x, a, b) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return ease(x); };
 // half beats (the off-beat falls late) -> beats that run evenly
 const even = (n, w) => { const i = Math.floor(n / 2), f = n - i * 2; return i + (f < 1 ? f * w : w + (f - 1) * (1 - w)); };
