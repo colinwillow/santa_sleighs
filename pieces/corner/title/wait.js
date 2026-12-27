@@ -6,18 +6,19 @@ const AT = new URL('../../../images/load/', import.meta.url).href;
 // HOW FAR THE STORY IS, asked only here: a loading picture shows nothing the player has not met yet (Colin, Dec 26). 1 = Santa alone, 2 = the toys are loose, 3 = Roger is with him. Nothing is saved yet, so it is 3 unless the address says otherwise; later the saved progress answers here
 export const stage = () => { const n = +new URLSearchParams(location.search).get('stage'); return n >= 1 && n <= 3 ? n : 3; };
 // place: the first shot of one place (first.js), shown only when that one is loading; the others are for every other start.
-// see = what has to be in the window on every screen (left, top, right, bottom, in percent of the picture): as large as it goes, in the middle of it. Then where the small things are, in percent as the tool prints them: on = the lit tube (left, top, width, height), spark = the foot of the dead F, tip = the end of his cigar, bag[stage] = the sack with something pushing inside. stages: a file for each stage (stop1, stop2, stop3); from: not before this stage
+// see = what has to be in the window on every screen (left, top, right, bottom, in percent of the picture): as large as it goes, in the middle of it. Then where the small things are, in percent as the tool prints them: on = the lit tube (left, top, width, height; or one for each stage), spark = the foot of the dead F, tip = the end of his cigar, bag[stage] = the sack with something pushing inside. stages: a file for each stage (stop1, stop2, stop3); from: not before this stage
 export const SIZE = [2240, 1280];
 // the window on a picture: how large it is drawn and where its corner lies. first.js looks through the same window
 export function frame(P, w, h) { const [W, H] = SIZE, [l, t, r, b] = P.see.map((v, i) => v / 100 * (i % 2 ? H : W)), s = Math.max(w / W, h / H, Math.min(w / (r - l), h / (b - t))), at = (a, n, all) => Math.min(0, Math.max(n - all * s, n / 2 - a * s)); return { s, left: at((l + r) / 2, w, W), top: at((t + b) / 2, h, H) }; }
 export const PICS = {
-  diner: { place: 1, see: [36.4, 6, 62.8, 88], on: [50.94, 22.73, 6.47, 14.92] },
-  diner_town: { place: 1, see: [36.4, 6, 62.8, 88], on: [50.94, 22.73, 6.47, 14.92] },
-  street: { place: 1, see: [47.4, 3, 73.8, 85] },
-  street_plow: { place: 1, see: [47.4, 3, 73.8, 85] },
+  diner: { place: 1, see: [33, 18, 59.4, 90], on: [48.12, 30.7, 5.04, 6.48] },
+  diner_town: { place: 1, see: [33, 18, 59.4, 90], on: [48.12, 30.7, 5.04, 6.48] },
+  street: { place: 1, see: [48, 5, 74.4, 86] },
+  street_plow: { place: 1, see: [48, 5, 74.4, 86] },
+  start: { place: 1, see: [36, 0, 63.5, 88] },
   garage: { place: 1, see: [29.6, 6, 56, 90] },
-  stop: { stages: 1, snow: 1, see: [36.7, 9, 63, 88], on: [47.28, 38.67, 3.93, 7.89], spark: [48.7, 45.6], tip: [49.0, 58.9], bag: { 2: [19.78, 70.31, 26.56, 16.56], 3: [19.78, 57.89, 41.38, 28.98] } },
-  drag: { place: 1, stages: 1, snow: 1, see: [36.4, 7, 62.8, 88], on: [46.56, 33.91, 4.06, 8.05], spark: [48.0, 41.0], tip: [45.7, 59.6], bag: { 2: [13.88, 69.45, 46.61, 14.61], 3: [14.02, 63.36, 48.75, 22.97] } },
+  stop: { stages: 1, snow: 1, see: [27.6, 10, 54, 93], on: [42.28, 28.75, 2.68, 6.02], spark: [43.2, 33.5], tip: [39.4, 61.5], bag: { 2: [0.0, 80.08, 33.88, 19.92], 3: [0.0, 80.08, 33.88, 19.92] } },
+  drag: { place: 1, stages: 1, snow: 1, see: [39.4, 13, 65.8, 86], on: { 1: [48.97, 34.38, 2.59, 5.78], 3: [44.33, 33.83, 11.29, 9.38] }, spark: [50.0, 39.1], tip: [44.3, 48.0], bag: { 2: [52.63, 47.66, 13.53, 27.58], 3: [52.63, 47.66, 12.14, 27.58] } },
 };
 const CSS = `.wt{position:absolute;opacity:0;transition:opacity .25s linear}.wt img{position:absolute;display:block}.wt i{position:absolute;display:block}
 @keyframes wt-tube{0%,31%{opacity:0}31.5%,33%{opacity:.9}33.5%,35%{opacity:.1}35.5%,36.5%{opacity:.7}37%,58%{opacity:0}58.5%,60%{opacity:1}60.5%,61.5%{opacity:.3}62%,83%{opacity:1}83.5%,84.5%{opacity:.35}85%,86%{opacity:.9}86.5%,100%{opacity:0}}
@@ -36,7 +37,7 @@ export function wait(box, id) {
   // z = width in percent of the picture, at = its middle, or its foot
   const small = (at, z, foot, css2) => { const q = document.createElement('i'), h = z * W / H; q.style.cssText = `left:${at[0] - z / 2}%;top:${at[1] - (foot ? h : h / 2)}%;width:${z}%;height:${h}%;${css2}`; d.append(q); };
   const im = pic(file + '.webp', [0, 0, 100, 100]); im.fetchPriority = 'high'; im.onload = () => { d.style.opacity = 1; };
-  if (P.on) pic(`${file}_${P.spark ? 'f' : 'on'}.webp`, P.on, `animation:${P.spark ? 'wt-dead 6.1s' : 'wt-tube 3.7s'} linear infinite;opacity:0`);
+  if (P.on) pic(`${file}_${P.spark ? 'f' : 'on'}.webp`, Array.isArray(P.on) ? P.on : P.on[now] || P.on[1], `animation:${P.spark ? 'wt-dead 6.1s' : 'wt-tube 3.7s'} linear infinite;opacity:0`);
   if (P.bag?.[now]) pic(file + '_sack.webp', P.bag[now], 'opacity:0;animation:wt-bag 7.3s linear infinite');
   if (P.spark) small(P.spark, 2.4, 0, `opacity:0;background:url("${STAR}") center/100% 100%;animation:wt-spark 6.1s linear infinite`);
   // smoke cut out of paper, as everywhere in the street: it does not fade, it gets small
