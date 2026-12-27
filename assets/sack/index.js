@@ -185,8 +185,10 @@ export async function sack(S, H, o = {}) {
     else if (state === 'blow') { if (t > blow.wind + blow.round + .3) { state = 'drag'; k = 1; mix = 1; breath = half(BREATH, C.fill); gasp = 0; push += .08 + .1 * C.fill; say(B.root, 'sk_bells', .35 + .3 * C.fill, .9); say(B.root, 'sk_rattle', .5 * C.fill, .9); say(B.root, 'sk_breath', .6); } }
     else if (t > 1.45) { if (after === 'drag') { state = 'drag'; k = 1; mix = 1; } else { state = 'lower'; drop(); } } }
   // what it does to the street and how it sounds
+  let aloft = 0, soft = 0;
   function effects(dt, v) { C.ring(8, mid, slip); let touch = 0, caught = 0; for (let i = 6 * U; i < R * U; i++) { if (C.hit[i] >= 2) touch++; if (C.hit[i] === 3) caught++; } const sp = Math.hypot(slip.x, slip.z);
-    if (state !== 'back' && touch > 6) { if (sink < .5) { say(D.root.children[0], 'sk_down', Math.min(1, .35 + C.fill * .6), .95); say(B.root, 'sk_rattle', .35 * C.fill); } sink = 1; } else sink = Math.max(0, sink - dt * 3);
+    // the heavy thump only when it really comes down: let go, or a good while in the air. Dragged round a corner it lifts and touches again and again: that is cloth in the snow, no crash (Colin, Dec 27: "like a car was crashing into the ground")
+    if (state !== 'back' && touch > 6) { if (sink < .5) { if (state !== 'drag' || aloft > .6) { say(D.root.children[0], 'sk_down', Math.min(1, .35 + C.fill * .6) * (state === 'drag' ? .55 : 1), .95); say(B.root, 'sk_rattle', .35 * C.fill); } else if (soft <= 0) { say(B.root, 'sk_cloth', .3, .85); soft = .9; } } sink = 1; aloft = 0; } else { sink = Math.max(0, sink - dt * 3); aloft += dt; } soft -= dt;
     if (state === 'drag' && touch > 4) { 
       // as wide as it lies there: what it presses down is its own width, the edges pile up beside it. None on steps and floors
       if (trail && C.floor(mid.x, mid.z) < S.ground(mid.x, mid.z) + .02) { if (sp > .1) { let w = 0; for (let i = 7 * U; i < 11 * U; i++) w = Math.max(w, Math.abs((C.p[i * 3] - mid.x) * slip.z - (C.p[i * 3 + 2] - mid.z) * slip.x) / sp); wide += (Math.min(.62, w) * 2 - wide) * .15; } trail.to(mid.x, mid.z, { width: wide, depth: .05 + .06 * C.fill }); } else trail?.up(); if (sp > .25) hum(B.root, 'sk_slide', Math.min(.9, sp * .35), .6 + sp * .06); }
