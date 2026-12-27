@@ -180,19 +180,18 @@ Only in the paused old game (284), by family: am, bh_*, build_*, bv_*, crate_*, 
 | sg_hit_2 | -11.6 | -0.7 | 0 | 267 | 0.7 | 0.8 |  | -13.5 | loud | weapons |
 | metal_clang_03.jxa | -3.8 | 0 | 3 | 15 | 0.82 | 0.32 |  | -13.7 | loud | garage |
 | sg_hit_1 | -12.7 | -0.8 | 0 | 231 | 0.6 | 0.8 |  | -14.6 | loud | weapons |
-| wl_crack_2 | -18.3 | -0.3 | 0 | 48 | 0.42 | 1.25 |  | -16.4 | loud | houses |
 | bl_smash_2.jxa | -16.7 | -1.9 | 0 | 84 | 0.7 | 1 |  | -16.7 | loud | garage |
 | bl_smash_1.jxa | -16.8 | -0.2 | 0 | 84 | 0.7 | 1 |  | -16.8 | loud | garage |
 | br_glass_5 | -17.2 | 0.3 | 0 | 18 | 0.37 | 1 |  | -17.2 | loud | weapons |
-| wl_crack_3 | -19.6 | -0.3 | 0 | 63 | 0.42 | 1.25 |  | -17.7 |  | houses |
 | ms_jaw | -14.4 | -0.2 | 0 | 12 | 0.58 | 0.9 | 0.72 | -18.2 |  | diner, monsters, workshop |
-| wl_crack_1 | -20.4 | 0 | 0 | 54 | 0.42 | 1.25 |  | -18.5 |  | houses |
+| wl_crack_2 | -18.3 | -0.3 | 0 | 48 | 0.42 | 1 |  | -18.3 |  | houses |
 | imp_glass_hit_02.jxa | -14.2 | -0.7 | 0 | 63 | 0.28 | 0.6 |  | -18.6 |  | monsters, weapons |
 | ms_trap | -14.4 | -0.4 | 0 | 15 | 0.26 | 1 | 0.62 | -18.6 |  | diner, monsters |
 | br_woodfall_2 | -17.9 | 1.2 | 0 | 48 | 0.32 | 0.9 |  | -18.8 |  | burst |
 | bh_stone_5.jxa | -15.4 | 0 | 0 | 27 | 0.55 | 1 | 0.65 | -19.1 |  | weapons |
 | ms_potcrack_1 | -19.4 | -1.5 | 0 | 42 | 0.39 | 1 |  | -19.4 |  | drift, guns, houses, monsters, slope |
 | imp_glass_hit_01.jxa | -18.6 | -2.2 | 0 | 66 | 0.22 | 0.9 |  | -19.5 |  | monsters, weapons |
+| wl_crack_3 | -19.6 | -0.3 | 0 | 63 | 0.42 | 1 |  | -19.6 |  | houses |
 | st_cart_hit_2 | -13.7 | -0.8 | 0 | 15 | 0.39 | 0.5 |  | -19.7 |  | street |
 | br_woodfall_1 | -18.9 | 0.9 | 0 | 0 | 0.57 | 0.9 |  | -19.8 |  | burst |
 | sa_land | -17.1 | -1.3 | 0 | 39 | 0.86 | 0.7 |  | -20.2 |  | santa |
@@ -202,6 +201,7 @@ Only in the paused old game (284), by family: am, bh_*, build_*, bv_*, crate_*, 
 | ms_boxsnap | -17.1 | -1.9 | 0 | 12 | 0.33 | 1 | 0.68 | -20.4 |  | monsters |
 | ms_spade | -16.2 | -0.8 | 0 | 18 | 0.37 | 1 | 0.62 | -20.4 |  | monsters, yard |
 | ms_spadehit | -16.9 | -0.4 | 0 | 12 | 0.4 | 1 | 0.67 | -20.4 |  | monsters, yard |
+| wl_crack_1 | -20.4 | 0 | 0 | 54 | 0.42 | 1 |  | -20.4 |  | houses |
 | bh_stone_3.jxa | -20.6 | -0.8 | 0 | 63 | 0.36 | 1 |  | -20.6 |  | weapons |
 | bh_stone_2.jxa | -21 | 0 | 0 | 93 | 0.29 | 1 |  | -21 |  | weapons |
 | bh_dirt_3.jxa | -15.4 | 0 | 0 | 78 | 0.47 | 1 | 0.5 | -21.4 |  | weapons |
@@ -256,8 +256,8 @@ Only in the paused old game (284), by family: am, bh_*, build_*, bv_*, crate_*, 
 | br_wood_2 | -22.2 | 0.3 | 0 | 0 | 0.07 | 0.5 |  | -28.2 |  | burst, react, swingdoor, weapons, yard |
 | ms_shard_2 | -25.2 | -0.4 | 0 | 6 | 0.23 | 0.7 |  | -28.3 |  | monsters, slope |
 | br_wood_1 | -28 | 0.8 | 0 | 0 | 0.12 | 0.5 | 1.91 | -28.4 |  | burst, houses, react, swingdoor, weapons, yard |
-| ms_clack_2 | -23.3 | -2.4 | 0 | 15 | 0.2 | 0.54 |  | -28.7 |  | diner, guns, monsters, weapons, workshop, yard |
-| ms_clack_1 | -25.1 | -8 | 0 | 24 | 0.21 | 0.54 |  | -30.5 | soft | club, diner, guns, monsters, weapons, workshop, yard, people |
+| ms_clack_2 | -23.3 | -2.4 | 0 | 15 | 0.2 | 0.55 |  | -28.5 |  | diner, guns, houses, monsters, weapons, workshop, yard |
+| ms_clack_1 | -25.1 | -8 | 0 | 24 | 0.21 | 0.55 |  | -30.3 | soft | club, diner, guns, houses, monsters, weapons, workshop, yard, people |
 | br_rock_2 | -22.6 | 0.9 | 0 | 0 | 0.8 | 0.03 |  | -53.1 | soft on purpose | houses |
 | br_rock_1 | -25 | 1.2 | 0 | 18 | 0.42 | 0.03 |  | -55.5 | soft on purpose | houses |
 | br_rock_3 | -25.6 | 0.5 | 0 | 0 | 0.4 | 0.03 |  | -56.1 | soft on purpose | houses |
@@ -462,6 +462,7 @@ Only in the paused old game (284), by family: am, bh_*, build_*, bv_*, crate_*, 
 | wh_mum_4 | -24 | -15.4 | 12 | 102 | 1.64 | 1 |  | -24 |  | workshop |
 | st_tin_2 | -21 | -0.5 | 0 | 9 | 0.14 | 0.7 |  | -24.1 |  | clockin, club, garage, guns, home, houses, monsters, snowmen, street, touch, voices, workshop, yard, people |
 | throw_2.jxa | -24.1 | -5 | 0 | 12 | 0.09 | 1 |  | -24.1 |  | santa |
+| cl_smack_3 | -28.4 | -1.6 | 0 | 276 | 0.36 | 1.6 |  | -24.3 |  | club, houses |
 | fi_keys_1 | -22.7 | -6.6 | 0 | 12 | 0.33 | 0.8 |  | -24.6 |  | voices, workshop |
 | ms_wire | -21.5 | -4.6 | 0 | 9 | 0.33 | 0.7 |  | -24.6 |  | monsters |
 | pl_back | -15.3 | -4.8 | 0 | 3 | 0.25 | 0.34 |  | -24.7 |  | cars |
@@ -513,6 +514,7 @@ Only in the paused old game (284), by family: am, bh_*, build_*, bv_*, crate_*, 
 | gat_casing_3 | -21.3 | -1.7 | 0 | 45 | 0.15 | 0.5 |  | -27.3 |  | weapons |
 | mb_back_1 | -25.4 | -2.4 | 0 | 93 | 0.36 | 0.8 |  | -27.3 |  | weapons |
 | wh_gurgle_1 | -27.3 | -9.6 | 303 | 87 | 0.65 | 1 |  | -27.3 |  | workshop |
+| cl_smack_1 | -31.6 | -0.9 | 0 | 276 | 0.36 | 1.6 |  | -27.5 |  | club, houses |
 | ms_pot_2 | -23.2 | -5.3 | 0 | 18 | 0.44 | 0.6 |  | -27.6 |  | drift, guns, monsters, slope |
 | gat_casing_1 | -21.7 | -1.7 | 0 | 54 | 0.21 | 0.5 |  | -27.7 | soft | weapons |
 | ms_box_2 | -23.4 | -7.1 | 0 | 84 | 0.57 | 0.6 |  | -27.8 | soft | home, monsters, sack, voices, workshop, people |
@@ -522,6 +524,7 @@ Only in the paused old game (284), by family: am, bh_*, build_*, bv_*, crate_*, 
 | ms_drag_1 | -26.3 | -9 | 0 | 33 | 0.7 | 0.8 |  | -28.2 | soft | houses, monsters, sack, workshop, yard |
 | ob_sky_1.jxa | -22.2 | -0.6 | 0 | 288 | 1.22 | 0.5 |  | -28.2 | soft | weapons |
 | ms_bauble_2 | -27.4 | -10 | 0 | 12 | 0.2 | 0.9 |  | -28.3 | soft | guns, monsters |
+| cl_smack_2 | -32.7 | -1.7 | 0 | 282 | 0.36 | 1.6 |  | -28.6 | soft | club, houses |
 | fj_pfft_1.jxa | -22.7 | -3 | 0 | 0 | 0.11 | 0.48 |  | -29.1 | soft on purpose | workshop |
 | ms_clink_2 | -24.9 | -10.3 | 0 | 12 | 0.2 | 0.6 |  | -29.3 | soft | clockin, club, garage, got_table, home, houses, monsters, touch, voices, weapons, workshop, people |
 | ms_clink_3 | -27.3 | -8.8 | 0 | 15 | 0.17 | 0.6 | 1.32 | -29.3 | soft | club, got_table, home, monsters, voices, weapons, people |
@@ -535,16 +538,13 @@ Only in the paused old game (284), by family: am, bh_*, build_*, bv_*, crate_*, 
 | st_china | -25.6 | -8.8 | 0 | 18 | 0.3 | 0.6 |  | -30 | soft | club, diner, street, voices |
 | sg_out_1 | -24.3 | -3.6 | 0 | 60 | 0.21 | 0.5 |  | -30.3 | soft | weapons |
 | ms_clink_1 | -26.1 | -7.3 | 0 | 9 | 0.16 | 0.6 |  | -30.5 | soft | clockin, club, garage, got_table, home, houses, monsters, touch, voices, weapons, workshop, people |
-| cl_smack_3 | -28.4 | -1.6 | 0 | 276 | 0.36 | 0.75 |  | -30.9 | soft | club, houses |
 | sg_cock_1 | -24.3 | -3.7 | 0 | 87 | 0.3 | 0.45 |  | -31.2 | soft on purpose | weapons |
 | ob_sky_2.jxa | -26.3 | -4.4 | 0 | 90 | 1.55 | 0.5 |  | -32.3 | soft | weapons |
 | pad_latch_2.jxa | -17.8 | -0.7 | 0 | 126 | 0.69 | 0.18 |  | -32.7 | soft on purpose | swingdoor |
 | hm_tick_4.jxa | -26 | -3 | 0 | 9 | 0.07 | 0.45 |  | -32.9 | soft on purpose | weapons |
 | hm_tick_1.jxa | -27.6 | -5.7 | 0 | 18 | 0.08 | 0.5 |  | -33.6 | soft | guns, weapons, workshop |
-| cl_smack_1 | -31.6 | -0.9 | 0 | 276 | 0.36 | 0.75 |  | -34.1 | soft | club, houses |
 | pad_latch_1.jxa | -19.2 | -0.9 | 0 | 153 | 0.68 | 0.18 |  | -34.1 | soft on purpose | swingdoor |
 | hm_bauble | -22 | -2.7 | 0 | 27 | 0.24 | 0.24 |  | -34.4 | soft on purpose | home |
-| cl_smack_2 | -32.7 | -1.7 | 0 | 282 | 0.36 | 0.75 |  | -35.2 | soft | club, houses |
 | hm_tick_3.jxa | -30.8 | -8.8 | 0 | 3 | 0.06 | 0.5 |  | -36.8 | soft | guns, weapons |
 
 ## snow and water (middle -22.3 dB)
@@ -1193,7 +1193,7 @@ sv2_di_6.mp3 -11.5 -1.2 114 3 1.44
 sv2_di_7.mp3 -11.1 -0.9 0 21 1.84  
 sv2_drink_1.mp3 -15.2 -4.8 0 0 2.25  
 sv2_drink_2.mp3 -16.1 -4.2 0 0 1.44  
-sv2_gar_1.mp3 -16.2 -5.6 0 231 4.69  
+sv2_gar_1.mp3 -11 -1.4 123 375 3.12  
 sv2_gar_10.mp3 -15 -4.3 0 0 2.29  
 sv2_gar_11.mp3 -12.9 -1.7 9 63 1.6  
 sv2_gar_12.mp3 -10.7 -1.5 75 0 1.84  
