@@ -104,7 +104,7 @@ export function feel({ A, b, foe, kind, S, cam, tear, floor }) {
         else { v2.set(foe.pos.x, g.position.y, foe.pos.z); q1.setFromAxisAngle(v1.set(o.jz, 0, -o.jx), Math.min(.6, o.j)); if (o.tw) q1.multiply(q2.setFromAxisAngle(Y, o.tw)); if (sag) q1.premultiply(q2.setFromAxisAngle(v1.set(o.jx * o.side, 0, o.jz * o.side), sag)); g.position.sub(v2).applyQuaternion(q1).add(v2); g.quaternion.premultiply(q1); g.position.y += Math.sin(Math.min(.6, o.j)) * foe.r * (size === 2 ? .25 : .55); }
         g.position.x += o.jx * shiver; g.position.z += o.jz * shiver; if (st) { g.updateMatrixWorld(true); put(STAND, sp, sq); } }
       lying(dt); },
-    reset() { foe.pos.y -= high; high = 0; off.length = scars.length = 0; held.clear(); met.clear(); on = null; mode = ''; white = fresh = links = blows = F2.k = J.k = 0; ended = false; plan = (LOOSE[kind] || []).slice(); b.gone?.clear(); b.bare = 0; worn?.fresh(); for (const k in o) o[k] = 0; o.ez = o.jz = o.side = 1; },
+    reset() { foe.pos.y -= high; high = 0; off.length = scars.length = 0; held.clear(); met.clear(); on = null; mode = ''; white = fresh = links = blows = F2.k = J.k = 0; ended = false; plan = (LOOSE[kind] || []).slice(); b.gone?.clear(); b.torn = false; b.bare = 0; worn?.fresh(); for (const k in o) o[k] = 0; o.ez = o.jz = o.side = 1; },
   };
   const jerk = (at, dir, k) => { if (D.k <= 0) return; J.k = Math.min(1.3, J.k * .45 + k * (.75 + R() * .4) * (.5 + .5 * D.k)); J.at.copy(at); J.x = dir.x; J.z = dir.z; J.r = (R() - .5) * .5; if (!mode) o.tw = Math.max(-.3, Math.min(.3, o.tw + (R() < .5 ? -1 : 1) * JAB.twist[size] * D.k)); };
   // no higher than it may, and nothing holds it up once its time is over
