@@ -29,6 +29,12 @@ Everything is on main. Checked in a headless browser only, never on a phone, and
 - The elf has smaller ones (`HOLD.<id>.elf`), otherwise they drag through the snow.
 - Pictures: `images/feedback/push/assets/built/guns_two_holds.jpg`.
 
+### Nothing goes through him, and the gun is seen from behind (Colin, Dec 27)
+- At rest: "The butt of the gun is actually kind of going through his arm because it's not angled correctly." Belt gun, rifle and crossbow hang with the elbow bent, rolled a little, so that the butt runs beside his forearm; their wrist stays still while the arm swings (`low.wrist: 0`). `WITH=1 node tools/rest_check.mjs santa=3 <ids>` measures each gun against leg, forearm, upper arm, belly and back, standing, turning, walking, sprinting: `fore`, `upper`, `body` have to be below 0. Deepest before / after in cm: rifle 13 in / 0.5 air, belt gun 10 in / 2 air, crossbow 7 in / 6 air, grapple 4 in the arm and 10 in the belly / 12 air both; all others were free and are.
+- The pair of pistols: "he's holding them too wide, his elbows would be bent and his guns would be closer together." Elbows down, both in front of his chest at chin height, 37 cm apart (was 1.10 m), the pair a hand's breadth to his right (`HOLD.pistol.pair`) or his head hides them; the kick comes out of the elbow.
+- Aiming: he stands at 27 % of an upright picture, the lens 40 cm higher (`BOOM.aim`, `BOOM.over` in santa/camera.js), the two-handed guns at the outer edge of his body, the rifle at his shoulder. The barrel points away from the lens, so from grip to muzzle there are only about 40 px of the rifle, 50 of the belt gun, 45 of the gatling, 40 to 80 of the shotgun; all of them are seen.
+- Sheets: `images/feedback/push/guns4/`.
+
 ## God mode (Colin, Dec 25)
 - Switch: pause menu, the round backpack under the big "go on". Remembered (`santa.god`), off by default; `?god=1` = on for this visit. State: `GOD` in `assets/god.js`.
 - On: a backpack under the weapon button (column place 1). A TAP = every weapon as pictures, the game stands still; tap one (Colin, Dec 26: no press and hold). It remembers no finger: the open sheet can swallow the lifting, and a button waiting for it never opened again. Beside them = closed.
@@ -158,6 +164,12 @@ Colin: "I want them to feel really really tactile and effective and crazy"; "nor
 - The shotgun with one shell left: the trigger cuts the swap short and that barrel goes off at once.
 - The crossbow rests beside his right leg like all the others (`RESTS.crossbow`).
 
+
+## Fire, light, tracers (Colin, Dec 27: too tame beside Cyanide, "very, very blaster, dramatic")
+- `BUCKS.blaze(mz, d, size)` in `buck.js`: one tongue of fire ahead, two to the sides, sometimes one up, a star in the middle, all torn anew every shot (kind `jet` in `fx.js`), and a lamp that lights him, the snow and the nearest house. All lead guns, the shotgun, the Gatling and the hand guns use it. The first round and every fifth (`ROUND.big`) burn bigger.
+- Tracers: `ROUND.line`. They were there before but never seen: `drag: 0` divides by nothing in the shader; `X.add` keeps it at .02 now.
+- Under the crack lies a deep blow (`sg_low`), with the first round and every third.
+- Belt gun: `shove` pushes him back while he stands, 28 cm in two seconds, his heels leave tracks. No shot moves the camera.
 
 ## Ideas from Colin, not built yet
 - **Burning milk** (Dec 27: "since he has a cigar lit, what if for one of his attacks he lights the milk and it's like a Molotov cocktail … it burns, that could be kind of fun … I don't know that we need to build it"): rag in the bottle neck, he holds it to his cigar, throws, a burning puddle that melts the snow. Producer's note: a hold on the milk throw instead of a tap would be the natural place.
