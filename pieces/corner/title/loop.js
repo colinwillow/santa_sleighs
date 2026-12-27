@@ -1,9 +1,9 @@
 // THE FILM WHILE IT LOADS: Santa and Roger, going round and round (where.js, loop). Two films, upright and sideways, no sound; the still lies behind it from the first moment and stays where a phone plays no film by itself (power saving). Turning the phone takes the other film.
 //   loop(box, name)   images/load/<name>_t.mp4 / <name>_w.mp4, stills .webp. Returns what has to be called when the screen changes
 const AT = new URL('../../../images/load/', import.meta.url).href;
-// FILMS: which films are there, upright t and sideways w. '' = only the stills. (The first try, draw_test2.mp4, does not lie on the still: the car jumps, fence and gnome vanish)
+// FILMS: which films are there, upright t and sideways w. '' = only the stills. The still must be the film's own first frame, or the car jumps: always swap both together (made by tools/loadloop/draw)
 // PART: which part of the still a longer screen shows (object-position). Upright face, Roger, lamps and the hand with the cigar; sideways Roger's cap below the string of lights
-const FILMS = { car: '' }, PART = { car: { t: '35% 50%', w: '50% 12%' } };
+const FILMS = { car: 'tw' }, PART = { car: { t: '35% 50%', w: '50% 12%' } };
 // falling while the phone is busy: transform only
 function snow(box) { const c = document.createElement('style'), d = document.createElement('div'); c.textContent = '@keyframes lp-snow{0%{transform:translate(0,-4vh)}50%{transform:translate(3vh,50vh)}100%{transform:translate(-2vh,104vh)}}'; d.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none';
   for (let i = 0; i < 20; i++) { const q = document.createElement('i'), z = .4 + (i * 7 % 5) * .15, t = 7.5 - z * 4 + i % 3; q.style.cssText = `position:absolute;left:${(i * 61.8 + 7) % 100}%;top:0;width:${z}vh;height:${z}vh;border-radius:50%;background:#ece5cd;animation:lp-snow ${t}s ${-(i * 2.37) % t}s linear infinite`; d.append(q); } box.append(c, d); }
