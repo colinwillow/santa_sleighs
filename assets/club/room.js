@@ -23,6 +23,8 @@ const y = FY, V = (a, b, c) => new T.Vector3(a, b, c), clamp = (x, a = 0, b = 1)
 const OUTP = ['face', 'yard', 'man', 'lid', 'sign', 'barber', 'board', 'awning', 'vent', 'ventdrop', 'rope', 'cat', 'sil0', 'sil1', 'sil2', 'sil3', 'sil4', 'street', 'next'], INNER = /^(eye\d|lt\d+|blades|cathead|cateyes|cattail|claw|clawline|finger\d|prize|pinlit|pinbob|receiver|snowyhead|peep|pupils)$/;
 // what one cannot see from the street through an open door
 // what comes in only when the wall with the door has gone (.25 s, assets/fade.js): dear, and at the edge of the picture
+// the lens backs off into the street while he walks out: from .. to (his z in the room), how many metres
+const DOORWAY = [2.8, 4.4, 3.1], at5 = new T.Vector3();
 const EDGE = /^(hung|clawbox|shelf)$/;
 const DEEP = /^(shelf|hung|litter|coats|arm\d|booth|toupee|chair\d|plant|piano|mop|candy|stool_roger|right|lamp[4-7]|pics_[lfr]|juke|clawbox|pinball|deer|payphone|nook|dale|dalemenu|nookmilk|sadlamp|tables|disco|elves)$/;
 export const on = (B, s, off, r, f) => { B.push(...pt(BAR, s, off, y + TOP + .008), r); f(); B.pop(); };
@@ -51,6 +53,8 @@ export function room(P, o = {}) {
     if (flakes.t < 0) { flakes.wait -= dt; if (flakes.wait <= 0) { flakes.t = 0; } } else { flakes.t += dt; if (flakes.t > 6.5) { flakes.t = -1; flakes.wait = 22; flakes.n = 3; } }
     for (let i = 0; i < 4; i++) { const g = p['flake' + i], u = (flakes.t - i * .55) / 4.2, vis = flakes.t >= 0 && i < flakes.n && u > 0 && u < 1.35; g.visible = vis; if (!vis) continue; const k = Math.min(1, u); g.position.set(SNOW.out[0] - .25 * i * .4 + Math.sin(k * 9 + i * 2) * .14, SNOW.out[1] - .08 - (SNOW.out[1] - y - SH - .1) * k, SNOW.out[2] + .1 + Math.cos(k * 7 + i) * .12 + k * .25); g.rotation.set(k < 1 ? k * 5 + i : -1.5, k * 4, k * 3); }
     game.step(dt, p); den.step(dt, p); shine?.step(dt, !!club?.inside || !!club?.burst, 1 - .6 * (club?.club?.star?.close || 0)); if (OUTS && p.face.visible) OUTS.step(dt, t, p); show(p); den.hush = game.evening.on; gloom?.step(dt, !!club?.inside); if (club?.inside && gloom) { const c5 = 1 - .62 * (club.club?.star?.close || 0); LI.forEach((l, i) => { l.k = c5 * (i === 3 ? .35 + .65 * gloom.lum : 1); }); club.lit?.(); } folk.step(Math.min(dt, .05), p);
+    // in the doorway the lens may back off into the street, or he walks out right into it: DOORWAY = from .. to (metres before the front wall), how far
+    if (club?.inside && CAM.small?.of === club) { const q = club.root.worldToLocal(at5.copy(globalThis.CORNER?.H?.P.pos || club.root.position)); const u = Math.min(1, Math.max(0, (q.z - DOORWAY[0]) / (DOORWAY[1] - DOORWAY[0]))) * (Math.abs(q.x - DOOR.x) < 1.3 ? 1 : 0); CAM.small.box.near = DOORWAY[2] * u * u * (3 - 2 * u); }
   };
   const ready = A => {
     // the beam: a soft cone of lit dust, and the ring it makes on the boards
