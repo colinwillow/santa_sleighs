@@ -21,7 +21,7 @@ export const U = {
   // DARKER, for the shots of the start and of the loading pictures (Colin's drawings): 1 = street, sky and snow a good step darker; lamps, windows and neon stay as they are, so they glow. 0 in the game
   uNight: { value: 0 },
   // where wires are left out: a slanted box in the picture (middle, then what turns pixels into -1..1), see clearWires in title/sign.js
-  uWm: { value: new T.Vector2() }, uWb: { value: new T.Vector4(1e6, 1e6, 1e6, 1e6) },
+  uWn: { value: 0 }, uWm: { value: new T.Vector2() }, uWb: { value: new T.Vector4(1e6, 1e6, 1e6, 1e6) },
   // squares: first and last one; which square has which part of the shadow sheet; how much of the sheet the near one leaves free
   uTw: { value: new T.Vector4(0, 0, 0, 0) }, uTs: { value: [0, 99, 99, 99, 99].map(i => new T.Vector4(i, i, 0, 0)) }, uTn: { value: new T.Vector2() },
   uP: { value: [] }, uC: { value: [] }, uR: { value: [] }, uRC: { value: [] },
@@ -77,7 +77,7 @@ void main(){ vec3 pa=aA.xyz,pb=aB.xyz; vW=aS.x+aS.y; vec3 w=vec3(sin(uT*1.1+pa.z
  vec4 a=modelViewMatrix*vec4(pa,1.),b=modelViewMatrix*vec4(pb,1.); if(a.z>-.06&&b.z>-.06){ gl_Position=vec4(2.,2.,2.,1.); return; } if(a.z>-.06) a.xyz=mix(a.xyz,b.xyz,(-.06-a.z)/(b.z-a.z)); if(b.z>-.06) b.xyz=mix(b.xyz,a.xyz,(-.06-b.z)/(a.z-b.z));
  vec4 p=projectionMatrix*vec4(a.xyz*.9975,1.),q=projectionMatrix*vec4(b.xyz*.9975,1.); vec2 s=(q.xy/q.w-p.xy/p.w)*uPx.xy; vec2 t=normalize(s+1e-5),r=vec2(-t.y,t.x); vec4 g=position.x<.5?p:q; float ww=position.x<.5?aA.w:aB.w; vD=g.w;
  float px=clamp(ww*projectionMatrix[1][1]*uPx.y*.5/g.w,.62*uPx.z,5.*uPx.z)*.5; vec2 g0=g.xy; g.xy+=(r*position.y+t*(position.x*2.-1.)*.4)*px/uPx.xy*2.*g.w; g.z+=dot((g.xy-g0)/vec2(projectionMatrix[0][0],projectionMatrix[1][1]),vec2(projectionMatrix[0][2],projectionMatrix[1][2])); vC=aC.rgb; gl_Position=g; }`;
-const LF = COMMON + `uniform vec2 uWm; uniform vec4 uWb; in float vD; in vec3 vC; flat in float vW; out vec4 o; void main(){ if(vW>0.){ vec2 q=gl_FragCoord.xy-uWm; if(abs(dot(q,uWb.xy))<1.&&abs(dot(q,uWb.zw))<1.) discard; } o=vec4(fog(vC,vD*1.25,0.),1.); }`;
+const LF = COMMON + `uniform float uWn; uniform vec2 uWm; uniform vec4 uWb; in float vD; in vec3 vC; flat in float vW; out vec4 o; void main(){ if(vW>0.){ if(vD<uWn) discard; vec2 q=gl_FragCoord.xy-uWm; if(abs(dot(q,uWb.xy))<1.&&abs(dot(q,uWb.zw))<1.) discard; } o=vec4(fog(vC,vD*1.25,0.),1.); }`;
 // the pushed-out ink takes its depth along (projectionMatrix[0][2], [1][2]): nothing as a rule, but where the camera cuts a car away (santa/camera.js, cut) the picture begins at a slant and ink would stand before the paint
 // road: asphalt, slush, torn reflections of the lit windows
 // TOWN: the road of a square knows where it runs (uv = across from the lamp's street, along)
@@ -114,11 +114,15 @@ void main(){ vec2 p=PXZ; float a=texture(uNo,p*vec2(.21,.052)+.13).g, b=texture(
   // where two roads meet all of them have driven every way
   if(vR.z>.01){ vec2 m=vP.xz; float a2=texture(uNo,m*.10+.13).g, b2=texture(uNo,m*.33).g, c2=texture(uNo,m*1.05).g; a=mix(a,a2,vR.z); b=mix(b,b2,vR.z); c3=mix(c3,c2,vR.z); w=mix(w,texture(uNo,m*.09).r,vR.z); w2=mix(w2,b2*.8+c2*.2,vR.z); }
 #endif
+#ifdef TOWN
+  // near his feet the small flecks calm down and the ruts stay: whatever lies or walks there has to be seen
+  float calm=vR.y*smoothstep(15.,6.,vD); c3=mix(c3,.5+(c3-.5)*.35,calm); b=mix(b,.5+(b-.5)*.72,calm);
+#endif
   vec3 c=mix(vec3(.165,.225,.2),vec3(.2,.268,.24),st(.56,b*.6+a*.4)); float wet=st(a*.5+b*.5,.6);
   vec3 r=reflect(normalize(vP-cameraPosition),vec3(0,1,0)); float hit=0.;
   // sky and houses standing on their heads in the wet road
   float up=r.y/length(r.xz)+(w-.5)*.25; vec3 rf=mix(vec3(.13,.19,.165),vec3(.24,.385,.34),st(.3,up)); c=mix(c,rf,.5*st(.44,w*.5+b*.5)); c*=night();
-  for(int i=0;i<12;i++){ vec4 s=uR[i]; float t=(s.y-vP.z)/r.z; if(t<=0.) continue; float j=((w-.5)*.9+(w2-.5)*.7)*min(1.,s.w*3.); float x=vP.x+r.x*t, y=r.y*t; float in1=st(abs(x-s.x+j*s.w*1.1),s.w), v=st(s.z,y+j)*st(y+j,s.z+uRC[i].w); c=mix(c,uRC[i].rgb,in1*v*st(.30,w2)); c=mix(c,mix(c,uRC[i].rgb,.4),(1.-in1)*st(abs(x-s.x-j*s.w),s.w*1.5)*v*st(.5,w2)); }
+  for(int i=0;i<12;i++){ vec4 s=uR[i]; float t=(s.y-vP.z)/r.z; if(t<=0.||t>60.) continue; float j=((w-.5)*.9+(w2-.5)*.7)*min(1.,s.w*3.); float x=vP.x+r.x*t, y=r.y*t; float in1=st(abs(x-s.x+j*s.w*1.1),s.w), v=st(s.z,y+j)*st(y+j,s.z+uRC[i].w); c=mix(c,uRC[i].rgb,in1*v*st(.30,w2)); c=mix(c,mix(c,uRC[i].rgb,.4),(1.-in1)*st(abs(x-s.x-j*s.w),s.w*1.5)*v*st(.5,w2)); }
 ${SG}  // slush: long torn tongues between the wheel tracks, thicker at the kerbs
   float x0=p.x+(texture(uNo,vec2(.3,p.y*.035)).r-.5)*.5; vec2 T0=vec2((x0+1.08)/.36,(x0-.72)/.40); 
 #ifdef TOWN
@@ -152,14 +156,18 @@ ${SG}  // slush: long torn tongues between the wheel tracks, thicker at the kerb
     float mz=fract((p.y-15.)/26.)*26.-13.; vec2 mp=vec2(p.x+.5-(vR.x>.1?-1.75:.1),mz); float md=length(mp)+(c3-.5)*.10+vR.z*9., mr=length(mp)+vR.z*9.; sl=mix(sl,min(sl,.12+.5*smoothstep(.75,1.5,md+(b-.5)*.8)*2.),vR.y*smoothstep(1.7,.9,md)); if(vR.y>.5&&mr<.48){ float rg=step(.40,mr), cr=step(.5,fract(mp.x*5.5+.25))*step(.30,fract(mp.y*5.5)); c=mix(vec3(.135,.155,.135),vec3(.225,.245,.205),rg>.5?1.:cr*.8); c*=mr>.455||abs(mr-.385)<.018?.35:1.; sl=0.; wk=0.; } }
   c*=1.-.62*wk*(1.-st(.5,sl));
   // lamps and lit windows hang upside down in the wet, torn into long streaks. The near ones, and the lamp of the square
-  if(vR.y>.01){ vec3 V=vP-cameraPosition; vec2 f=normalize(V.xz), sd=vec2(-f.y,f.x); for(int i=0;i<6;i++){ if(uP[i].x<-90.) continue; vec3 L=uP[i].xyz; float h=max(L.y,.6), dc=distance(cameraPosition.xz,L.xz), at=dc*h/(h+cameraPosition.y); vec2 m=vP.xz-L.xz; float al=dot(m,-f), ac=dot(m,sd)+(w2-.5)*.7+(c3-.5)*.25; float len=max(at,1.5), k=smoothstep(0.,.35,al/len+.25)*smoothstep(2.1,.9,al/len)*smoothstep(.95,.15,abs(ac)/(.35+.07*al)); c=mix(c,uC[i]*vec3(.86,.70,.42),.75*vR.y*st(.47,k*.62+w2*.36)*(1.-st(.46,sl))); } }
+  if(vR.y>.01){ vec3 V=vP-cameraPosition; vec2 f=normalize(V.xz), sd=vec2(-f.y,f.x); for(int i=0;i<6;i++){ if(uP[i].x<-90.) continue; vec3 L=uP[i].xyz; float h=max(L.y,.6), dc=distance(cameraPosition.xz,L.xz), at=dc*h/(h+cameraPosition.y); vec2 m=vP.xz-L.xz; float al=dot(m,-f), ac=dot(m,sd)+(w2-.5)*.7+(c3-.5)*.25; float len=max(at,1.5), k=smoothstep(0.,.35,al/len+.25)*smoothstep(2.1,.9,al/len)*smoothstep(.95,.15,abs(ac)/(.35+.07*max(al,0.))); c=mix(c,uC[i]*vec3(.86,.70,.42),.75*vR.y*st(.47,k*.62+w2*.36)*(1.-st(.46,sl))); } }
 #endif
   vec3 sk=night();
 #ifdef SIGN
   // the neon lies on the slush too, in torn patches, red and yellow
   { vec2 e=vP.xz-uTB.xz; float g=uNight*st(.50,b*.6+c3*.4+.20-.040*length(e-vec2(-2.4,8.5))), h=uNight*st(.55,b*.3+c3*.7+.20-.040*length(e-vec2(-.9,8.8))); sk=mix(sk,vec3(1.10,.52,.42),g*.7); sk=mix(sk,vec3(1.45,.92,.44),h*.7); }
 #endif
-  float dk=st(.44,sl+(c3-.5)*.1)*(1.-st(.50,sl)); c=mix(c,vec3(.085,.115,.10),dk*st(.5,c3)); c=mix(c,vec3(.40,.515,.465)*sk,st(.50,sl)); c=mix(c,vec3(.50,.60,.53)*sk,st(.86,sl+(c3-.5)*.2)); c=mix(c,vec3(.80,.77,.65)*sk,st(.95,sl*(.55+.6*t3)+kb*.35+(b-.5)*.3));
+  float dk=st(.44,sl+(c3-.5)*.1)*(1.-st(.50,sl));
+#ifdef TOWN
+  dk*=1.-calm;
+#endif
+  c=mix(c,vec3(.085,.115,.10),dk*st(.5,c3)); c=mix(c,vec3(.40,.515,.465)*sk,st(.50,sl)); c=mix(c,vec3(.50,.60,.53)*sk,st(.86,sl+(c3-.5)*.2)); c=mix(c,vec3(.80,.77,.65)*sk,st(.95,sl*(.55+.6*t3)+kb*.35+(b-.5)*.3));
   c*=mix(vec3(.50,.58,.60),vec3(1.),him(vP)); o=vec4(paper(fog(c,vD,0.)),1.); }`;
 const SV = `precision highp float; out vec3 vP; void main(){ vP=position; vec4 q=projectionMatrix*vec4(mat3(viewMatrix)*position,1.); gl_Position=vec4(q.xy,q.w*.99999,q.w); }`;
 const SF = COMMON + `uniform float uSky; in vec3 vP; out vec4 o; void main(){ vec3 d=normalize(vP); float az=atan(d.x,-d.z), el=asin(clamp(d.y,-1.,1.)); vec2 u=vec2((az+.86)/1.5707963,1.-el/.80); u=1.-abs(fract(u*.5)*2.-1.); u=vec2(.03,.045)+u*vec2(.94,.91); vec2 m=vec2(u.x*1024.,u.y*684.)/2048.;
