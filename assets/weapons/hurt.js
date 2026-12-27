@@ -2,7 +2,7 @@
 // A gingerbread man (S.onEat) gives one step back: first the shirt, then the hat, which hops onto his head from wherever it lies. While he sits, and a moment longer, nobody bites (S.down, asked by assets/monsters/hunt.js).
 // Nothing here knows which Santa he is: names of bones, his own paint, assets/houses/hat.json. One whose hat does not come off loses only his shirt.
 import * as T from 'three';
-import { flask } from '../../pieces/corner/santa/milk/index.js';
+import { flask, GRIP } from '../../pieces/corner/santa/milk/index.js';
 import { bottleGrip } from '../../pieces/corner/santa/milk/grip.js';
 import { hatter } from '../houses/hat.js';
 import { sitting } from '../../pieces/corner/santa/sit/sit.js';
@@ -35,7 +35,7 @@ export async function hurt(S, H, F, snd, busy) {
   // --- sitting in the snow with a bottle: one clip, down, a swig, and up again. An older Santa has none, his is put together: legs from the sleigh clip, lifted till they lie on the ground; the rest is the swig at the counter
   const LOW = /(Hips|UpLeg|Leg|Foot|ToeBase)$/, snow = await sitting(M, 'sit_snow').catch(() => null), low = !snow && await sitting(M, 'sit_sleigh'), swig = snow || await sitting(M, 'sit_counter_drink'), thigh = [bone('LeftUpLeg'), bone('RightUpLeg')], hips = bone('Hips'), lay = [], was = all.map(x => ({ q: x.quaternion.clone(), p: x.position.clone() })); let from = 9;
   // the bottle he drinks from is the one from the opening, his hand round its belly (santa/milk/grip.js); J says where the clip thinks it is: a bottle of .275 m up to the opening
-  const FL = flask(B), J = swig.glass, bottle = { root: FL.bottle }, turned = new T.Quaternion().fromArray(J.turn), fist = bottleGrip(B, FL.bottle, { ...FL, neck: .283, belly: .085, base: { q: turned, p: V(...J.at).add(V(0, .275 - FL.top, 0).applyQuaternion(turned)) } }); bottle.root.visible = false;
+  const FL = flask(B), J = swig.glass, open = FL.cap(0), bottle = { root: FL.bottle }, turned = new T.Quaternion().fromArray(J.turn), fist = bottleGrip(B, FL.bottle, { ...FL, neck: GRIP.hang, belly: GRIP.belly, base: { q: turned, p: V(...J.at).add(V(0, .275 - FL.top, 0).applyQuaternion(turned)) } }); bottle.root.visible = false;
   // the heap he lands in: it bulges up round him, and stays a while when he is gone
   const heap = F.flock(1, B => { const N = 22, R = [[0, .035], [.24, .03], [.33, .1], [.45, .25], [.58, .17], [.7, .05], [.78, -.04]], c = Math.cos, n = Math.sin;
     // the inner edge is the print of his bottom: two halves, and before them the two grooves of his legs
