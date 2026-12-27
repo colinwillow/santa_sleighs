@@ -125,3 +125,10 @@ Where the built part stops there is a reason one can see (`ends.js`): west a fal
 - **People at home:** things of a layout ending in `_man` go before everything else within 15 m (`town.js`, `MAN`); before, the two men of the feud never came because the budget was full.
 - New monster: one line in `FOES`. Stand it at least 1.5 m from anything solid (big ones 2.2).
 - Tested in a browser without graphics card: a whole round, the truck stopping for him on foot, the jet car past the standing truck, every monster waking, one beaten. Not tested: a phone, the sounds by ear, the truck pulling over while driving, monsters and truck meeting.
+
+## Dec 27, evening: the car at speed, the camera at the doors
+- **His coupe in the town:** `TUNE` in `pieces/town/classic.js` (15 m/s flat out, with the button 22, before 7 and 17). `drive(.., { tune })` = own numbers for a car without touching `CARS`. Once round the ring: 26 s. Cyanide's motorbike has 24 m/s, its truck 31.
+- **Mail truck makes way:** it sees his car from 20 m + 4 s ahead, looks for the next gap between the parked cars, hurries there (6.5 m/s) and stands at the kerb until he is past.
+- **First look into a room** (`CAM.first`, the club's stage) lets go by itself in half a second when he turns away or the room ends it (`camera.js`); before, the picture jumped 4.7 m as he left the North Pole.
+- **A room he is more than 5 m outside of** has no say over the camera any more.
+- **While he drives** the foot of a wall before the lens goes as well (`clear.js`, `S.ride`): the red strip behind his car was the lowest hand's width of the garage.
