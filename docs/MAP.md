@@ -45,3 +45,9 @@
 - `S.guests()` (pieces/town/index.js) gives the rooms that are zones of their own to the one list that decides whether he is inside.
 - `S.rooms = 9`: a house he can go into (`*_whole`) is drawn whole from 9 m on, whatever the load; else its door would be paint.
 - A big flat sheet under a room must be cut into pieces (`PlaneGeometry(40, 40, 16, 16)`): on two triangles the hill lifts its corners and it comes up through the floor.
+
+## Driving round the ring (Dec 27)
+- An autopilot drove his jet car from under its canvas once round and home: 70 s at three quarters of the gas, 51 s flat out, never stuck. Test browser only.
+- The plow stands on the verge in the whole town (`PLOUGH.aside`), or nothing gets past it. Mail truck: Home Street west of the plow's bank. Ice cream truck: Back Street, before the park.
+- The fallen snow in Home Street frays out at both ends (`soft` in `cover()`, assets/cars/drive/snow.js).
+
