@@ -146,5 +146,6 @@ Where the built part stops there is a reason one can see (`ends.js`): west a fal
 - **Near his feet** the small flecks on the road calm down, the ruts stay (`calm` in `look.js`).
 - **Steam:** `pieces/corner/place/steam.js` (table `STEAM`), the three nearest lids, one draw, from the sheet of his cigar's smoke.
 - **Behind the wheel** wires nearer than 10 m to the eye are not drawn (`uWn`).
+- **Shop doors, weight** (`sliver`, `wedge` in `pieces/corner/afar.js`, `?town=3` only): of a building with a room only the parts in the picture go to the chip; from outside only what shows through the open door (`root.userData.holes`, set in the shop's own `room.js`); a front that fills the picture hides what stands behind it; while he is outside the room has no outline. He walks in and out, upright: gun shop 270,000 -> 198,000, diner 234,000 -> 200,000, both for about half a second in the doorway; standing at most 153,000 (before 229,000). Sideways the peak is 227,000, standing at most 167,000. No phone.
 - **THE WORKS** stands on a snowy rise with firs (`horizon.js`); before, one saw a black slab from the crest.
 - Before (top) / after: `images/feedback/push/town/back_street.jpg`; the houses: `row_houses.jpg`; second round, before (top) / after: `back_street_2.jpg`.

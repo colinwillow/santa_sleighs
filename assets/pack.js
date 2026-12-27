@@ -32,7 +32,7 @@ export function pack(root, list) {
     for (const k of KEYS[kind]) { const a = L[0].g.attributes[k]; g.setAttribute(k, new At(new a.array.constructor(N * a.itemSize), a.itemSize, a.normalized)); }
     const J = new (last > 255 ? Uint16Array : Uint8Array)(N * 4), W = new Uint8Array(N * 4); g.setAttribute('skinIndex', new At(J, 4)); g.setAttribute('skinWeight', new At(W, 4, true));
     if (ink) { g.setAttribute('position', m0.geometry.attributes.position.clone()); g.setIndex(m0.geometry.index.clone()); g.instanceCount = N; }
-    const M = new T.SkinnedMesh(g, boned(L[0].mat)); M.userData.noShadow = m0.userData.noShadow; M.userData.packed = true; M.renderOrder = m0.renderOrder; M.bindMode = 'detached'; M.bind(bones, ONE); M.frustumCulled = !wide; let at = 0;
+    const M = new T.SkinnedMesh(g, boned(L[0].mat)); M.userData.noShadow = m0.userData.noShadow; M.userData.packed = true; M.renderOrder = m0.renderOrder; M.bindMode = 'detached'; M.bind(bones, ONE); M.frustumCulled = !wide; /* whose stretch is where: afar.js draws only the parts the lens can see */ M.userData.runs = { kind, L, F, balls, shown }; let at = 0;
     for (const s of L) { s.M = M; s.at = at; s.copy = !!again; s.vs = KEYS[kind].map(k => { const a = s.g.attributes[k], A = g.attributes[k], z = a.itemSize; A.array.set(a.array, at * z); if (!again) a.array = A.array.subarray(at * z, (at + s.n) * z); return [a, A, a.version, at * z, s.n * z, k]; }); for (let i = at; i < at + s.n; i++) { J[i * 4] = s.free || !s.vis ? last : s.b; W[i * 4] = 255; } at += s.n; }
     M.boundingSphere = sph; M.boundingBox = box; g.boundingSphere = sph; g.boundingBox = box; g.computeBoundingBox = g.computeBoundingSphere = () => {}; root.add(M); return { M, L, kind, key: L[0].key };
   }
