@@ -101,6 +101,7 @@ export async function make(set, id, opt = {}) {
 }
 // ahead('monsters/gnome', null, opt): makes one now, while nobody minds; the next make() of the same thing with the same options gets that one at once
 const ready = new Map(), keyOf = (set, id, o) => typeof set !== 'string' || Object.values(o || {}).some(v => typeof v === 'function') ? null : (id ? set + '/' + id : set) + JSON.stringify(o || {});
+export const waiting = () => [...ready.values()].flat();
 export async function ahead(set, id, opt = {}) { const k = keyOf(set, id, opt), A = await fresh(set, id, opt); ready.has(k) ? ready.get(k).push(A) : ready.set(k, [A]); }
 async function fresh(set, id, opt) {
   const D = await plan(set, id, opt), { item, P, root, parts, acts, kids } = D, all = [], { tris, draws } = await mesh(D, all), st = {}; for (const k in acts) st[k] = { k: 0, to: 0 };
