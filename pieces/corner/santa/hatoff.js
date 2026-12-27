@@ -6,10 +6,11 @@ import * as T from 'three';
 import { crown } from '../../../assets/houses/hair.js';
 import { hat as string } from './hat.js';
 import { hatMesh, shaped } from './hatmesh.js';
+import { windsock } from './hatsock.js';
 import { facing } from './goggles.js';
 import { picture } from '../strips.js';
 // TWO LOOKS (Colin, Dec 27: "it looked the best on him before we altered it, but it didn't look good in the air"). WORN it is the hat of his model with its goggles over it, point for point as it was made, on the hat's own bones. The moment it leaves him the whole one takes over (hatmesh.js: closed, with trim and lining), pressed into the same shape, and opens as it goes up; coming home the other way round, as his goggles snap down.
-// ?hat=old = only the piece of his model, in the air too; ?hat=dec27 = the whole one on his head as well, as on Dec 27; ?hat=thick = that with a thicker trim
+// In the air its tail is a windsock (hatsock.js); ?hat=dec27b = the crooked tail of before.   ?hat=old = only the piece of his model, in the air too; ?hat=dec27 = the whole one on his head as well, as on Dec 27; ?hat=thick = that with a thicker trim
 const NEW = typeof location !== 'undefined' && new URLSearchParams(location.search).get('hat');
 const had = new WeakMap();
 export const hatOff = B => had.get(B) || had.set(B, made(B)).get(B);
@@ -62,6 +63,7 @@ async function made(B) {
   for (const [m, g, w] of [[skin, bald[0], was[0]], [ink, bald[1], was[1]], ...more.map(m => [m, bald[1], was[1]])]) { for (const n in w.attributes) if (!g.attributes[n]) { const x = w.attributes[n], f = new x.array.constructor(g.attributes.position.count * x.itemSize); f.set(x.array.subarray(0, Math.min(x.array.length, f.length))); g.setAttribute(n, new T.BufferAttribute(f, x.itemSize, x.normalized)); } g.userData.was = w; m.geometry = g; }
   // his tail: the string of points it always hung on (hat.js), on the hat's own bones; on his head or off it, the same one, so nothing changes hands
   const swing = string({ W: B.W, bones: Object.fromEntries([['mixamorig_Head', hat], ...B.W.hat.map((n, i) => [n, chain[i]])]), get gust() { return B.gust; }, get slack() { return O.slack || 0; } });
+  const sock = model && NEW !== 'dec27b' ? windsock(whole, hat) : null, restQ = chain.map(x => x.quaternion.clone());
   // the landing: a spring of k and damp, kicked
   const PRESS = { k: 640, damp: 17, kick: 30 }; let press = 0, pv = 0;
   // where his goggles are: on = over the trim (1) or on his forehead (0), hop = metres up
@@ -72,18 +74,18 @@ async function made(B) {
   // which look: his model's own as soon as it sits and his goggles are down, the whole one from the moment it lets go
   let look = null; const looksBy = () => { if (!model) return; const m = O.worn() && (!O.free || O.ride) && gt >= GOG.fall; if (m === look) return; look = m; for (const f of looks) f(m); };
   // THE SEAT: his head's own matrix, exactly; looked up again right before every picture, whatever has moved him since
-  const O = { hat, worn3: worn, get look() { return look; }, tip, mid, up, sill, paint, chain, free: false, worn: () => true, other: () => false, fluff: 0, flare: 0, air: 0, whole, ran: false, /* ride: it is free but still on his head, rocking, and his goggles go with it; comes: 0 to 1, how far the last bit of its way home is; snap: called when his goggles are down over the trim */ ride: false, comes: 0, snap: null,
+  const O = { hat, worn3: worn, get look() { return look; }, tip, mid, up, sill, paint, chain, free: false, worn: () => true, other: () => false, fluff: 0, flare: 0, air: 0, /* tail: 0 = it lies as he wears it, 1 = the wind has it */ tail: 0, wind: sock, whole, ran: false, /* ride: it is free but still on his head, rocking, and his goggles go with it; comes: 0 to 1, how far the last bit of its way home is; snap: called when his goggles are down over the trim */ ride: false, comes: 0, snap: null,
     seat() { head.updateWorldMatrix(true, false); hat.matrix.copy(head.matrixWorld); hat.matrixWorldNeedsUpdate = true; },
     // free = it does not follow his head any more, whoever lets it go moves O.hat.matrix; not free = it sits
-    bare(on) { O.free = on; O.ride = false; if (!on) { O.fluff = O.flare = O.air = 0; O.seat(); } },
+    bare(on) { O.free = on; O.ride = false; if (!on) { O.fluff = O.flare = O.air = O.tail = 0; O.seat(); } },
     // a copy of it without bones, in the shape of the air: for a hook, a shelf (assets/houses/hat.js)
     still() { const g = new T.BufferGeometry(), a = whole.userData.air; g.setAttribute('position', new T.BufferAttribute(a.p.slice(), 3)); g.setAttribute('normal', new T.BufferAttribute(a.n.slice(), 3)); g.setAttribute('uv', whole.attributes.uv.clone()); g.setIndex(whole.index.clone()); return g; },
     // it has landed: pressed flat a little, back up, once (k: how hard)
     thump(k = 1) { if (whole) { press = 0; pv = PRESS.kick * k; } },
-    swing(dt) { O.ran = true; eyes(dt); if (pv || press) { for (let i = 0, n = Math.max(1, Math.ceil(dt * 240)), h = dt / n; i < n; i++) { pv += (-PRESS.k * press - PRESS.damp * pv) * h; press += pv * h; } if (Math.abs(press) < .004 && Math.abs(pv) < .1) press = pv = 0; } if (!O.free) O.seat(); true_(hat); if (dt > 0) swing(dt); },
+    swing(dt) { O.ran = true; eyes(dt); if (pv || press) { for (let i = 0, n = Math.max(1, Math.ceil(dt * 240)), h = dt / n; i < n; i++) { pv += (-PRESS.k * press - PRESS.damp * pv) * h; press += pv * h; } if (Math.abs(press) < .004 && Math.abs(pv) < .1) press = pv = 0; } if (!O.free) O.seat(); true_(hat); if (dt > 0) { swing(dt); if (sock) { const k = O.free && !O.ride ? O.tail : 0; sock.step(dt, k); if (k > 0) chain.forEach((x, i) => x.quaternion.slerp(restQ[i], Math.min(1, k * 3))); } } },
     // a frame in which nobody has asked for it (he sits in a car, a film runs): it hangs from his head all the same
     idle(dt) { if (!O.ran) { O.tuck?.(); O.swing(dt); } O.ran = false; } };
   const true_ = o => T.Object3D.prototype.updateMatrixWorld.call(o, true); let mine = true;
-  hat.updateMatrixWorld = f => { if (!O.free) O.seat(); const on = O.worn(), seen = B.root.visible && skin.visible && !!B.root.parent; flare.value = O.flare; if (whole) { shaped(whole, O.air, O.free && !O.ride ? 0 : press); goggles(gw, gh, O.free && O.ride); } if (on !== mine) mine = on; looksBy(); const now = on && (seen || O.free && B.root.visible); for (const m of [a, b]) m.visible = now && !look; holes.forEach((m, i) => { m.visible = on && seen && !look && more[i].visible; }); mine3.forEach((m, i) => { m.visible = !!look && (i < 2 ? now : on && seen && more[i - 2].visible); }); cast.visible = on && seen; const h = on ? O.fluff : 1; tuft.visible = seen && h > .02; if (tuft.visible) { const k = .55 + .45 * h; tuft.scale.setScalar(k); tuft.position.set(sk[3] * (1 - k), sk[4] * (1 - k), sk[5] * (1 - k)); tuft.updateMatrixWorld(true); } if (wisps) wisps.visible = h > .3 && !O.other(); true_(hat); };
+  hat.updateMatrixWorld = f => { if (!O.free) O.seat(); const on = O.worn(), seen = B.root.visible && skin.visible && !!B.root.parent; flare.value = O.flare; if (whole) { if (sock) sock.write(O.air, O.free && !O.ride ? 0 : press); else shaped(whole, O.air, O.free && !O.ride ? 0 : press); goggles(gw, gh, O.free && O.ride); } if (on !== mine) mine = on; looksBy(); const now = on && (seen || O.free && B.root.visible); for (const m of [a, b]) m.visible = now && !look; holes.forEach((m, i) => { m.visible = on && seen && !look && more[i].visible; }); mine3.forEach((m, i) => { m.visible = !!look && (i < 2 ? now : on && seen && more[i - 2].visible); }); cast.visible = on && seen; const h = on ? O.fluff : 1; tuft.visible = seen && h > .02; if (tuft.visible) { const k = .55 + .45 * h; tuft.scale.setScalar(k); tuft.position.set(sk[3] * (1 - k), sk[4] * (1 - k), sk[5] * (1 - k)); tuft.updateMatrixWorld(true); } if (wisps) wisps.visible = h > .3 && !O.other(); true_(hat); };
   B.root.parent?.add(hat); O.seat(); return B.kit.one = O;
 }
