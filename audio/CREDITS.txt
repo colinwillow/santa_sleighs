@@ -339,3 +339,4 @@ THE BELT GUN AND THE FAT PISTOLS (Santa Slays v2, audio/mb_*.mp3, audio/fp_*.mp3
 THE BURNING EGGNOG (Santa Slays v2, audio/ng_*.mp3; assets/weapons/nog.js; cut and mixed by tools/sfx_nog.py, recordings only)
 - ng_fire: "Fireplace Sound Loop" by StarNinjas (CC0), https://opengameart.org/content/fireplace-sound-loop
 - ng_lit_1, ng_fly_1, ng_bang_1..2: "Fireball" by Julien Matthey (CC0), https://opengameart.org/content/fireball-1 ; the bangs with xboom_2..3 (Cyanide) and br_glass_1, br_glass_3 (listed above)
+mu_gloria.mp3, mu_gloria_2.mp3: "Leave the Milk and Go", made with Suno in Colin's own account (Dec 27), cut to stage length by us: the first has intro, verse 2, chorus, ending; the second has intro, verse 1, chorus, ending
