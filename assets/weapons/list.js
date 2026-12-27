@@ -8,6 +8,8 @@
 export const GUNS = {
   // THE SHOTGUN (shotgun.js, buck.js), the gun all others are measured by. Cyanide's: 8 pellets of .7 at 1.1 shots a second, all of it to 4 m, a fifth from 15 m on, cone .085, kick 1.3. Here two quick ones and then the break: over a whole magazine the same rhythm. power = one pellet, near = [so far all of it, from here on only `least` of it], buck = that file shoots it
   shotgun: { bag: 1, mag: 2, every: .42, shot: 'candy', power: 1, buck: 1, pellets: 8, near: [4, 15], least: .2, cone: [.085, 0, .085, 1], slow: .8, load: 1.15, rest: .16, back: 2.6, loft: 0, flash: 2.1 },
+  // THE AUTOMATIC RIFLE (rifle.js, buck.js round). Cyanide's rifle_auto: a shot every .085 s, first one where he aims, then it opens (GACC base .012, bloom .003, at most .04, back .15 a second), magazine 30. lead = buck.js fires it bullet by bullet, heard = its sound
+  rifle: { mag: 30, every: .09, auto: 1, power: 1, lead: 1, heard: 'ar_shot', cone: [.009, .0028, .036, .15], slow: .85, load: 1.7, rest: .14, loft: 0, flash: .8 },
   gatling: { mag: 50, every: .055, spin: .2, shot: 'candy', power: 1, spread: 0, cone: [.0077, .0014, .021, .07], slow: .8, load: 2.2, loft: 0, flash: .62 },
   snowblower: { mag: 110, every: .06, spin: .2, shot: 'lump', power: 1, spread: .085, slow: .8, load: 2.2, loft: 1 },
   bauble: { mag: 1, every: .3, shot: 'ball', power: 2, spread: 0, loft: 1, flash: .8, load: 1.05, rest: .12, back: 1.5 },

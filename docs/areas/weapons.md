@@ -132,6 +132,11 @@ Colin: "I want them to feel really really tactile and effective and crazy"; "nor
 ## A gun he has in his hand already (`ARM.adopt`)
 `await ARM.ready(k)`, then `ARM.adopt(k, matrixWorld, side = 'Right')`: it glides from that place into the hold in .3 s and the one that was shown can be hidden in the same frame. False = not now, ask again next frame.
 
+## THE AUTOMATIC RIFLE (Dec 27, `rifle.js`, `round()` in `buck.js`, row `rifle` in `list.js`)
+- 10 rounds a second, 30 in the tin, first one where he aims, then it opens (`cone`). Shooting drops the bag (both hands). Counted like the Gatling, in seconds of steady fire: the tree monster took 48 rounds.
+- `round()` is for every gun that fires single bullets (`lead: 1`, `heard` = its sound): star, stroke, case that flies out, falls and stays (60), gust in beard and hat, picture jumps a little (`ROUND`). What it does to walls and things is the shotgun's `lands()`, one bullet = 1/11 of a barrel. The echo is heard once, when he lets go.
+- Filling 1.7 s: tin out, new one from his bag, bolt pulled over the top (`HOLD.rifle.reload`, `REL` in rifle.js).
+
 ## Lead always answers (Dec 27)
 - A full barrel up close (`kind: 'lead', big`) is never swallowed. The nutcracker with his mouth shut (`LEAD` in `assets/monsters/nutfight.js`): the first shoves him 1 to 2 m, rocks him, a piece flies off (`worn.shed`); a second within 5 s breaks his mouth open for 2.5 s, long enough to load and shoot into it. It costs him little life. Bracing, whirling or changing he is shoved half as far.
 - Tough ones that are still getting up, and the three carolers while nothing can hurt them: jolt and splinters (`hunt.js`).
