@@ -7,6 +7,8 @@
  ["rifle","Automatic rifle, a tin of rounds",5633,3],
  ["pistol","Fat pistol, a bell for a hammer",2706,3],
  ["pistol_left","Fat pistol, its twin",2706,3],
+ ["holster","Holster for the fat pistol, right hip",1464,3],
+ ["holster_left","Holster for its twin, left hip",1464,3],
  ["belt","Belt gun, fed from a lunch box",6620,3],
  ["bauble","Bauble launcher",4665,3],
  ["toaster","The toaster",6327,3],

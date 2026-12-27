@@ -5,7 +5,7 @@ import { spear } from './icicle.js';
 import { tapeGun } from './tape.js'; import { crossbow } from './crossbow.js';
 import { cannon } from './cannon.js'; import { stitch } from './stitch.js'; import { gloves } from './gloves.js'; import { snowball } from './snowball.js';
 import { shotgun } from './shotgun.js';
-import { rifle } from './rifle.js'; import { pistol } from './pistol.js'; import { belt } from './belt.js';
+import { rifle } from './rifle.js'; import { pistol } from './pistol.js'; import { belt } from './belt.js'; import { holster } from './holster.js';
 import { toaster, slice } from './toaster.js';
 import { worn } from './worn.js';
 import { lit } from './lit.js';
@@ -23,6 +23,8 @@ export default {
     { id: 'pistol', name: 'Fat pistol, a bell for a hammer', tags: ['weapon', 'gun', 'hand gun'], size: [.15, .5, .6], build: worn(pistol, { chips: 0, soot: .4, reach: .16, top: .5 }) },
     { id: 'pistol_left', name: 'Fat pistol, its twin', tags: ['weapon', 'gun', 'hand gun'], size: [.15, .5, .6], opt: { left: 1 }, build: worn(pistol, { chips: 0, soot: .4, reach: .16, top: .5 }) },
     { id: 'pistol_far', name: 'Fat pistol, from far away', tags: ['weapon', 'gun', 'far'], size: [.15, .5, .6], opt: { far: 1 }, build: worn(pistol, { chips: 0, soot: .4, reach: .16, top: .5 }) },
+    { id: 'holster', name: 'Holster for the fat pistol, right hip', tags: ['weapon', 'worn'], size: [.22, .52, .47], build: worn(holster, { soot: 0, chips: 0 }) },
+    { id: 'holster_left', name: 'Holster for its twin, left hip', tags: ['weapon', 'worn'], size: [.22, .52, .47], opt: { left: 1 }, build: worn(holster, { soot: 0, chips: 0 }) },
     { id: 'belt', name: 'Belt gun, fed from a lunch box', tags: ['weapon', 'gun', 'two hands'], size: [.6, .74, 1.64], build: worn(belt, { chips: 0, soot: .4, reach: .16, top: .5 }) },
     { id: 'belt_far', name: 'Belt gun, from far away', tags: ['weapon', 'gun', 'far'], size: [.6, .74, 1.64], opt: { far: 1 }, build: worn(belt, { chips: 0, soot: .4, reach: .16, top: .5 }) },
     { id: 'bauble', name: 'Bauble launcher', tags: ['weapon', 'gun', 'two hands'], size: [.6, 1.06, 1.25], build: worn(P => launcher(P), { top: .5 }) },
