@@ -4,7 +4,7 @@
 // Plain script, before anything else on the start page (start.html): the scene is the address it stands for, pic the picture in images/load/ that is its first frame (wait.js, first.js). Nothing is saved yet: later the saved place answers here with the name of another row.
 (function () {
   var SCENES = {
-    title: { q: 'opening=1', pic: 'start', cover: 1, loop: '' },
+    title: { q: 'opening=1', pic: 'start', cover: 1, loop: 'car' },
     walk: { q: 'start=1', pic: 'start' }
   };
   function where() { return 'title'; }

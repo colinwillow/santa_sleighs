@@ -1,11 +1,12 @@
-// What one looks at while something loads (every start but the title, which has its own sign): still pictures out of the game, another one than last time. No bar, no words but the sign; in each one small things move. Shot by tools/load_pics.mjs into images/load/.
+// What one looks at while something loads (every start but the title, which has its own sign): the jet car (loop.js), or the first shot of the place where it has one. No bar, no words but the sign; in each one small things move. Shot by tools/load_pics.mjs into images/load/.
 // Everything that moves is a CSS animation of opacity and transform only: it goes on while the phone is busy with the shaders.
 // ONE large picture each; the screen is a window on it (Colin, Dec 26: "you should be able to change your phone from portrait to landscape and it should be the same loading screen. It should just frame itself differently"). Turning the phone moves the window, nothing is loaded or started again.
 //   wait(box, id)   puts it into box; ?wait=drag shows that one, ?stage=1 as it looks at that stage of the story
+import { loop } from './loop.js';
 const AT = new URL('../../../images/load/', import.meta.url).href;
 // HOW FAR THE STORY IS, asked only here: a loading picture shows nothing the player has not met yet (Colin, Dec 26). 1 = Santa alone, 2 = the toys are loose, 3 = Roger is with him. Nothing is saved yet, so it is 3 unless the address says otherwise; later the saved progress answers here
 export const stage = () => { const n = +new URLSearchParams(location.search).get('stage'); return n >= 1 && n <= 3 ? n : 3; };
-// place: the first shot of one place (first.js), shown only when that one is loading; the others are for every other start.
+// place: the first shot of one place (first.js), shown only when that one is loading; the others only with ?wait=<name>.
 // see = what has to be in the window on every screen (left, top, right, bottom, in percent of the picture): as large as it goes, in the middle of it. Then where the small things are, in percent as the tool prints them: on = the lit tube (left, top, width, height; or one for each stage), spark = the foot of the dead F, tip = the end of his cigar, bag[stage] = the sack with something pushing inside. stages: a file for each stage (stop1, stop2, stop3); from: not before this stage
 export const SIZE = [2240, 1280];
 // the window on a picture: how large it is drawn and where its corner lies. first.js looks through the same window
@@ -30,8 +31,8 @@ const CSS = `.wt{position:absolute;opacity:0;transition:opacity .25s linear}.wt 
 const puff = (body, dark) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="${body}" fill="#c3cdbd" stroke="#14120d" stroke-width="3.5" stroke-linejoin="round"/><path d="${dark}" fill="#8fada3"/></svg>`), PUFF = [puff('M22 84L9 70L10 53L20 43L19 27L32 15L49 17L58 8L76 14L82 29L92 42L90 60L79 68L74 83L56 91L42 86Z', 'M24 81L12 69L13 57L25 66L40 69L52 80L70 80L56 88L42 83Z'), puff('M30 90L14 82L8 64L18 51L16 36L29 24L43 25L54 11L72 17L77 32L90 41L92 60L82 74L67 77L57 89Z', 'M31 87L17 80L12 66L26 73L41 71L52 79L64 77L55 86Z')];
 const STAR = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 0L56 34L78 12L64 40L100 44L67 54L88 80L58 63L54 100L45 65L18 86L36 56L0 50L35 42L16 16L43 34Z" fill="#f0a02c"/><path d="M50 24L55 42L72 40L58 51L66 68L51 58L38 70L42 53L26 46L44 42Z" fill="#fff6cf"/></svg>');
 export function wait(box, id) {
-  const now = stage(), all = Object.keys(PICS).filter(n => !PICS[n].place && now >= (PICS[n].from || 1)); let last = ''; try { last = localStorage.getItem('santa.wait') || ''; } catch (e) { }
-  if (!PICS[id]) { const l = all.length > 1 ? all.filter(n => n !== last) : all; id = l[Math.random() * l.length | 0]; } try { localStorage.setItem('santa.wait', id); } catch (e) { }
+  // the car for every start that has no first shot of its own (Colin, Dec 27: "it's still just all old loading screens")
+  if (!PICS[id]) return loop(box, 'car'); const now = stage();
   const css = document.createElement('style'), P = PICS[id], file = AT + id + (P.stages ? now : ''), [W, H] = SIZE, d = document.createElement('div'); css.textContent = CSS; d.className = 'wt';
   const pic = (src, [l, t, w, h], css2 = '') => { const o = new Image(); o.alt = ''; o.style.cssText = `left:${l}%;top:${t}%;width:${w}%;height:${h}%;${css2}`; o.src = src; d.append(o); return o; };
   // z = width in percent of the picture, at = its middle, or its foot
