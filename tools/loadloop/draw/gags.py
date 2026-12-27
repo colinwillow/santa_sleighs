@@ -13,7 +13,7 @@ def alpha(n, k):
     c, a = load(n); q, l, st, _ = cv2.connectedComponentsWithStats((a > .5).astype(np.uint8)); big = sorted(sorted(range(1, q), key=lambda i: -st[i, 4])[:k], key=lambda i: st[i, 0]); return [(np.where(cv2.dilate((l == i).astype(np.uint8), K(2)) > 0, a, 0), c, st[i]) for i in big]
 def cut(c, a, st, to, *v): x, y, w, h = st[:4]; s = np.s_[max(0, y - 9):y + h + 9, max(0, x - 9):x + w + 9]; o = c.copy(); o[s] = night(c[s], a[s], to, *v); return o
 for i, (a, c, st) in enumerate(alpha('gnome_hood2', 3)): put('gnome%d' % i, cut(c, a, st, (-1, .1), .96, .2, .2), a, st, 340)
-for i, (a, c, st) in enumerate(alpha('roger_air2', 3)[:2]): put('rog%d' % i, cut(c, a, st, ((-.74, .68), (-1, .15))[i]), a, st, 420 if i == 0 else 290)
+for i, (a, c, st) in enumerate(alpha('murray_air', 2)): put('rog%d' % i, cut(c, a, st, ((-.74, .68), (-1, .15))[i]), a, st, 430 if i == 0 else 300)
 for a, c, st in alpha('gnome2', 1): put('gnomef', cut(c, a, st, (-1, .1), .96, .2, .2), a, st, 380)
 k = cv2.imread(OUT + 'fence.webp', -1).astype(np.float32); rng = np.random.default_rng(3)
 for i, p in enumerate([FENCE[j] for j in (3, 5, 6, 7, 8)]):
