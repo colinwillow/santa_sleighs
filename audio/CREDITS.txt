@@ -326,7 +326,12 @@ THE SHOTGUN (Santa Slays v2, audio/sg_*.mp3; assets/weapons/buck.js; cut and mix
 
 MUSIC (assets/music.js)
 - mu_dream "Bad Dream Christmas", mu_lounge "Night Shift Lounge", mu_brawl "Naughty List Brawl", mu_club "The North Pole, Tuesday Night": made for this game with Suno (Pro plan of the owner, Dec 27, 2026), no voices, no existing tune asked for; turned to one channel and evened out. Songs on suno.com: 3053cbb9-6016-4af0-80ae-db7694a703d0, e47ac47b-fa8c-49fe-b72d-caa28fc488ea, eb5c31e0-45fa-4e3b-a278-9c92c3ffef53, 443ed85f-e4a0-45c9-bfe1-adf06c824357
+- Snow drift test (assets/drift): no new files: sa_slide_loop and st_snow_slide (tyres in slush), pl_engine_loop, mech_conv_loop, loop_jet (engine, jets), k_swoosh, k_boom (turbo, the kick), loop_wind, br_snow, br_wood, impact_thud_a, imp_metal_hit, ms_pot, ms_potcrack (gnomes), and the coupe's own; all as credited above
 
 THE AUTOMATIC RIFLE (Santa Slays v2, audio/ar_*.mp3; assets/weapons/buck.js round; cut and mixed by tools/sfx_rifle.py, recordings only)
 - ar_shot_1..4, ar_tail_1..2: "The Free Firearm Sound Library" (CC0), https://opengameart.org/content/the-free-firearm-sound-library : one automatic rifle, near and middle microphones (C_31P, C_28P, C_27P), run slower, laid on one another and pressed
 - ar_out_1, ar_in_1, ar_back_1, ar_go_1: "Gun reload sounds" (CC0), https://opengameart.org/content/gun-reload-sounds , run slower, with st_tin_2, sa_thump, ms_clack_1 (listed above)
+
+THE BELT GUN AND THE FAT PISTOLS (Santa Slays v2, audio/mb_*.mp3, audio/fp_*.mp3; assets/weapons/buck.js; tools/sfx_rifle.py, recordings only)
+- mb_shot_1..4, mb_tail_1, fp_shot_1..3, fp_tail_1: "The Free Firearm Sound Library" (CC0), https://opengameart.org/content/the-free-firearm-sound-library : two bolt-action rifles (M_21P, B_16P), one pistol (A_42P, A_34P), run slower, laid on one another and pressed
+- mb_lid_1, mb_shut_1, mb_back_1, mb_go_1, mb_chain_1..2, fp_out_1, fp_in_1, fp_go_1: "Gun reload sounds" (CC0), https://opengameart.org/content/gun-reload-sounds , with st_lid_1, st_sheet_1, st_chain, sa_fistbig, sa_thump, gat_casing, ms_clack_1 (listed above)

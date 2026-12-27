@@ -8,7 +8,7 @@ import { clamp, turn } from './moves.js';
 // far: metres out, [short, long hold]. side: how wide the curve, share of far. time: seconds = time[0] + time[1] x far. hits: how many in one flight. aim: it bends to somebody so far to each side. take: seconds until his hand is at the bobble, off: until it is over his head
 const HAT = { far: [6, 14], side: .15, time: [.42, .075], hits: [3, 9], power: [4, 8], force: [12, 18], up: 6, stun: 1.6, r: .5, aim: .5, spin: 21, take: .13, off: .14, whirl: [10, 21], over: [-.02, .5, .06] };
 const V = () => new T.Vector3(), Y = V().set(0, 1, 0), ONE = V().set(1, 1, 1);
-addSounds('santa_hat', { one: { ht_cloth: ['fi_cloth_1', 'fi_cloth_2'] } });
+addSounds('santa_hat', { one: { ht_cloth: ['fi_cloth_1', 'fi_cloth_2'], ht_snap: 'rs_snap' } });
 export async function hatThrow(S, H, o) {
   const { B, P, M } = H, life = await hatLife(S, H, o); if (!life) return null; const O = life.O, L = limbs(B), head = B.bones.mixamorig_Head, arm = B.bones.mixamorig_RightArm, a = V(), b = V(), c = V(), to = V(), q = new T.Quaternion(), q2 = new T.Quaternion(), m = new T.Matrix4(), axis = V().subVectors(O.mid, O.tip).normalize();
   let state = 'head', t = 0, ang = 0, charge = 0, f = null, k = 0, turned = 0, live = 0;
