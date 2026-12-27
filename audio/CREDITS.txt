@@ -347,3 +347,4 @@ WHAT IS HEARD WHEN A MONSTER IS SHOT (assets/monsters/drama.js; dr_*.mp3 mixed b
 - Mail truck hit by the car (pieces/town/mailround.js): imp_metal_hit_01, 02, 06, credited above
 
 THE CHUTE IN THE GARAGE (assets/garage/chute.js) -- no new files: st_tin_1..3, metal_clang_01..03, imp_metal_hit_01, imp_metal_hit_03 (all listed above)
+- wv_* (Walter's noises, 14): made with ElevenLabs, our own designed voice (walter_36), for this game
