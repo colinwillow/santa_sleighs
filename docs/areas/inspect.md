@@ -75,3 +75,12 @@ Also: `diner`, `toyshop`, `gingerbread` stand him outside, before the house. Ins
 - Trailer door: he comes out a step clear of the wall, nothing of him in it any more.
 - Found on the way: in the town NO letter could be read, anywhere (`reader.js` said no as long as he has weapons). Now only while he fights. The bill lies beside the floor lamp, so the lamp goes first (`lead` in `lift/ride.js`).
 - Found on the way: dust and snowflakes got their light under the floor and were nearly black.
+
+## The giant brown sheet (Dec 27, Colin's phone, `images/feedback/colin/brown_thing.jpg`)
+
+Not reproduced on a computer, so the cause on his phone is NOT proven.
+
+- **What the picture shows:** real geometry behind the porch, in front of the sky, far into the fog. Two flat skin tones with one straight border, no ink line. That is how the people's paint looks when a few of its triangles are pulled very long.
+- **Checked and clean** (software renderer, upright, `?sharp=1`, uneven frame times): Walter's door in and out more than 25 times, bag on the back and dragged, his whole scene afterwards (chase, slam, dark, curtain, bed); the diner door in and out 9 times with the bag in his pocket. Looked at: every visible mesh, bone, instance and uniform for broken or huge numbers; on the Walter page also index lists, bone numbers and edges at the draw call itself.
+- **Found on the way, fixed:** the guard of Dec 26 against stray bones (`steady()` in `pieces/corner/santa/body.js`) put a broken bone back at its old place in the WORLD. If the person had been moved since, his skin was pulled into a sheet: 9 m moved, 9.7 m of skin. Now it stays at its place on him: same run 0.7 m. In the clean walks the guard never had to act, so this is a possible cause and no more.
+- **`?sheet=1`** (`assets/blackbox.js`, off otherwise): when the sheet shows up on the phone the game stops for some seconds, finds the mesh that makes it and shows its name and numbers in a panel; a tap closes it. The brown ring at the left edge starts the search by hand. Tried with a planted sheet: named. One that lives for a single picture can't be named, the panel says so.
