@@ -46,12 +46,12 @@ export function drawn(o) {
       else { u = 1 - sm(c, 0, .92); if (!(see && G.wear) && c > .5 && A.state.stow && !A.state.stow.to) { A.state.stow.to = 1; A.acts.stow.time = T1 * .4; } if (c >= 1) { mode = null; fast = false; got = false; u = .001; on0(false); worn = !!(see && G.wear); G.fold(worn ? 0 : 1); G.quit(); jerk = .5; noise(0); } } } else if (u < 1) u = Math.min(1, u + dt / DRAW.back);
     jerk *= Math.exp(-13 * dt); o.twist?.(u < 1 || jerk > .01 ? x * ((W.twist || 0) * (1 - u) - .22 * jerk) : 0);
     step0(dt, now); if (name === 'glove') { gloves(c); return; }
-    const holds = got && (mode || u < 1);
+    const holds = got && (mode || u < 1); G.deep = worn ? 1 : 0;
     if (u < 1) { chest.updateWorldMatrix(true, false); hand.updateWorldMatrix(true, false); hand.matrixWorld.decompose(hp, hq, hs); o.fist(v, q2); place(p1, q); q.multiply(q2.invert()); p1.sub(v.multiplyScalar(hs.x).applyQuaternion(q));
       // from the place over the shoulder (or up along the hip) to where the clip or the hold has this hand
       const e = u, a = (1 - e) * (1 - e), b = 2 * e * (1 - e), k = e * e; p2.copy(at(W.over)).multiplyScalar(s); H.B.model.localToWorld(p2); p1.multiplyScalar(a).addScaledVector(p2, b).addScaledVector(hp, k); q.slerp(hq, sm(e, .15, 1)); const fade = mode ? 1 : 1 - u;
       RI.hand(SD, p1, { k: mode ? sm(1 - e, 0, .12) : fade, at: 'wrist', turn: q, lean: 0, free: true }); }
-    if (holds) { o.grasp(1); o.root.updateMatrixWorld(true); const k = mode === 'out' && G.from ? sm(c, DRAW.grip, DRAW.grip + .2) : mode === 'away' && worn1() ? 1 - sm(c, .82, 1) : 1; o.inHand(v, q); if (k < 1) { place(v2, q2); local(v2, q2); v.lerp(v2, 1 - k); q.slerp(q2, 1 - k); } const w = mode ? sm(1 - u, 0, .15) : 0; g.position.lerp(v, w); g.quaternion.slerp(q, w); g.visible = true; g.updateMatrixWorld(true); }
+    if (holds) { o.grasp(1); o.root.updateMatrixWorld(true); const k = mode === 'out' && G.from ? sm(c, DRAW.grip, DRAW.grip + .2) : mode === 'away' && worn1() ? 1 - sm(c, .82, 1) : 1; o.inHand(v, q); if (k < 1) { G.deep = 1 - k; place(v2, q2); local(v2, q2); v.lerp(v2, 1 - k); q.slerp(q2, 1 - k); } const w = mode ? sm(1 - u, 0, .15) : 0; g.position.lerp(v, w); g.quaternion.slerp(q, w); g.visible = true; g.updateMatrixWorld(true); }
     else if (worn) { chest.updateWorldMatrix(true, false); place(v, q); local(v, q); g.position.copy(v); g.quaternion.copy(q); g.visible = !G.under?.() && H.B.skin.visible; g.updateMatrixWorld(true); }
     else if (!got) g.visible = false; };
   const worn1 = () => see && G.wear;
