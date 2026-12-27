@@ -9,9 +9,9 @@ rel = lambda t, a: (t - a) % T
 ramp = lambda x, a, b: min(1., max(0., (x - a) / (b - a))); ease = lambda x: x * x * (3 - 2 * x)
 ease1 = lambda x: (lambda c: c * c * (3 - 2 * c))(np.clip(x, 0, 1)); h01 = lambda *k: (math.sin(sum(v * w for v, w in zip(k, (127.1, 311.7, 74.7, 19.3))) + 1.3) * 43758.5453) % 1
 # WHERE HE AIMS: 1 = right, 0 = at us, -1 = left. [when he sets off, where to]; a heavy spring behind it: late, a little too far, back
-AIM = [(1.55, 0), (3.2, -1), (5.05, 0), (6.95, 1)]
+AIM = [(1.4, 0), (2.75, -1), (4.5, 0), (4.95, 1)]
 # WHEN HE SHOOTS: the rest from..to; a shot every BEAT pictures; BIG = the one into the lens
-REST, BEAT, BIG = (5.5, 7.0), 3, 2.93
+REST, BEAT, BIG = (5.8, 7.1), 4, 2.53
 n = int(T * 240); th = np.zeros(n); gl = np.zeros(n); a = v = b = bv = 0.; a = 1.; b = 1.
 for k in range(3 * n):
     t = (k % n) / 240; g = 1.
@@ -27,15 +27,22 @@ def shot(i):
     # picture i: which shot, how many pictures ago
     i %= int(T * FPS); near = [k for k in SWAP if -1 <= i - k <= 1]
     return (i // BEAT, i % BEAT) if not near else (near[0] * 7 + i, 0)
+# the pause: how far the gun has sunk with its weight (0..1, with a small bounce), and the belt with it
+def sink(t):
+    if t < REST[0]: return 0.
+    if t < REST[1] - .12: v = t - REST[0] - .1; return 0. if v < 0 else 1 - math.exp(-v * 6) * math.cos(v * 13)
+    return max(0., 1 - (t - REST[1] + .12) / .16)
+sag_ = np.zeros(n); q = 0.
+for k in range(2 * n): q += ((0. if fire(k % n / 240) else 1.) - q) * 3.2 / 240; sag_[k % n] = q
 def heat(t):
-    i = int(round((t % T) * FPS)); k, j = shot(i); return fire(t) * (1., .72, .30)[j]
+    i = int(round((t % T) * FPS)); k, j = shot(i); return fire(t) * (1., .5, .12, 0.)[j]
 # how far the barrels have turned (degrees), running down in the rest and ending on a whole sixth, so that the ring closes
 sp = np.array([1. if fire(k / 240) else max(0, 1 - ramp(k / 240, REST[0], REST[0] + 1.05)) ** 1.6 if k / 240 < REST[1] - .22 else ramp(k / 240, REST[1] - .22, REST[1]) for k in range(n)]); turn = np.cumsum(sp); turn *= 60 * round(turn[-1] / 240 * 11) / turn[-1]
 fed = np.cumsum(np.array([1. if fire(k / 240) else 0. for k in range(n)])); fed *= round(fed[-1] / 240 * 7) / fed[-1]
-# THE BELT behind him, for each way he looks (from behind the hand at the gun, up and over his head, down behind his back)
-LOOP = {1: [(-390, 230), (-520, 60), (-545, -250), (-420, -560), (-80, -760), (290, -720), (440, -480), (300, -200), (120, 0)],
-        0: [(-250, 170), (-500, 90), (-560, -190), (-470, -520), (-150, -770), (240, -780), (470, -560), (430, -260), (160, 0)],
-        -1: [(330, 140), (520, 60), (555, -230), (440, -540), (90, -750), (-280, -700), (-430, -470), (-300, -200), (-120, 0)]}
+# THE BELT behind him: from the gun (first) up and over his head and down beside his boot into the snow (last); to the left it is pulled across to that side and stands there in a high bow. The first and the last point are never stretched
+LOOP = {1: [(-530, 175), (-600, 20), (-560, -300), (-400, -600), (-40, -770), (330, -690), (520, -330), (545, 250), (520, 900)],
+        0: [(-330, 180), (-520, 110), (-565, -210), (-440, -560), (-80, -770), (300, -700), (510, -340), (550, 250), (520, 900)],
+        -1: [(330, 170), (350, -60), (300, -330), (290, -590), (400, -740), (520, -620), (570, -260), (560, 280), (520, 900)]}
 def spline(P, m=16):
     P = np.array(P, float); P = np.vstack([2 * P[0] - P[1], P, 2 * P[-1] - P[-2]]); o = []
     for i in range(1, len(P) - 2):
@@ -44,20 +51,23 @@ def spline(P, m=16):
 # TOYS that come at him: which, when hit, from where, hit where (shares of the picture: tall, side), how big (tall, side), what flies off
 HITS = [
     (4, .42, (1.25, .52), (.80, .33), (1.15, .30), (.84, .30), .62, .62, (7, 1, 3, 12, 0)),
-    (2, 1.18, (1.3, .95), (.80, .80), (1.1, 1.0), (.90, .72), .95, .85, (6, 8, 4, 13, 10)),
-    (3, 2.12, (.5, 1.3), (.27, .86), (.40, 1.35), (.33, .74), 1.05, .82, (14, 3, 1, 13, 0)),
-    (5, 2.70, (1.2, .9), (.76, .88), (.72, 1.4), (.68, .78), .95, .78, (9, 10, 13, 12, 8)),
-    (1, 3.98, (-.3, .90), (.20, .80), (-.10, .95), (.11, .70), 1.0, .88, (5, 3, 1, 11)),
-    (0, 4.62, (-.25, .50), (.20, .32), (-.12, .25), (.17, .30), .66, .64, (10, 3, 11, 12, 1)),
-    (2, 7.52, (1.25, .50), (.82, .34), (1.12, .42), (.80, .34), .60, .60, (6, 0, 13, 1)),
+    (2, 1.12, (1.3, .95), (.80, .80), (1.1, 1.0), (.90, .72), .95, .85, (6, 8, 4, 13, 10)),
+    (3, 1.95, (.5, 1.3), (.27, .86), (.40, 1.35), (.33, .74), 1.05, .82, (14, 3, 1, 13, 0)),
+    (5, 2.36, (1.2, .9), (.76, .88), (.72, 1.4), (.68, .78), .95, .78, (9, 10, 13, 12, 8)),
+    (1, 4.40, (-.3, .90), (.20, .80), (-.10, .95), (.11, .70), 1.0, .88, (5, 3, 1, 11)),
+    (0, 3.60, (-.25, .50), (.20, .32), (-.12, .25), (.17, .30), .66, .64, (10, 3, 11, 12, 1)),
+    (5, 5.60, (1.3, .98), (.84, .84), (1.12, .9), (.90, .70), .80, .72, (9, 10, 13, 12)),
+    (2, 7.62, (1.25, .50), (.82, .34), (1.12, .42), (.80, .34), .60, .60, (6, 0, 13, 1)),
 ]
 # the rabbit's head: off it flies, onto his boot, and there it stays until he shoots again. He does not look
-BOOT = dict(hit=3.98, land=4.62, off=7.05, at=(-305, 716), k=.62)
+BOOT = dict(hit=4.40, land=5.12, off=7.16, at=(-305, 716), k=.62)
 # THE CROWD further back: which, x, size, when hit (side, tall), hops
 r = np.random.default_rng(11); CROWD = []
 for i in range(26):
-    x = (i * .618 + .07) % 1; when = {0: r.uniform(3.7, 5.2), 1: r.uniform(1.75, 3.0), 2: r.uniform(-.7, 1.4)}[int(x * 3)]; CROWD.append((int(r.integers(6)), x, r.uniform(.15, .40), when % T, r.uniform(0, 1), int(r.integers(5, 9))))
+    x = (i * .618 + .07) % 1; when = {0: r.uniform(3.1, 4.6), 1: r.uniform(1.6, 2.7), 2: r.uniform(-.7, 1.4)}[int(x * 3)]; CROWD.append((int(r.integers(6)), x, r.uniform(.15, .40), when % T, r.uniform(0, 1), int(r.integers(5, 9))))
 CROWD.sort(key=lambda c: c[2])
+# how much a place on man_right sinks: the gun and the hand on it, never the head
+def low(x, y): return ease1((np.asarray(x, np.float32) - 330) / 520) * ease1((np.asarray(y, np.float32) - 600) / 160)
 class Film:
     def __init__(s, kind):
         s.F = F = FORM[kind]; s.kind = kind; s.tall = kind == 'tall'; w, h = F['w'], F['h']; s.w, s.h = w, h; s.k = F['s']; M = s.M = 40; W, H = w + 2 * M, h + 2 * M
@@ -100,15 +110,16 @@ class Film:
         # HIM: the turn is a slide, a lean and a squeeze about the belt, the more the lower: hardest where the two drawings change
         breath = math.sin((t - 5.7) * 2.4) * (1 - on); bx = F['x'] + shx * .6; by = F['y'] + shy * .6; k = K * P['k']
         A = np.array([[1 - .16 * abs(res), res * .30], [res * .05, 1 + .012 * breath * (1 - on)]]) * k; off = np.array([(res * 62 - side * (4 + 7 * kick) + side * 6) * K, (3.0 * kick + abs(res) * 14 - 3 * breath) * K]); org = np.array([bx, by]) + off
-        U = lambda x, y: org + A @ (np.array([x, y], float) - P['at'])
+        dn = sink(t) * 62 if p == 'r' else 0.; U = lambda x, y: org + A @ (np.array([x, y + (dn * low(x, y) if dn else 0)], float) - P['at'])
         rx, ry, ra, rb = P['ring']; mz = U(rx + P['tube'][0], ry + P['tube'][1]); s.mz = mz
         # LIGHT of the shots, at every pixel: warm, from the muzzle
-        R = (560 if s.tall else 620) * (1 + big); d2 = ((s.xx - mz[0]) ** 2 + (s.yy - mz[1]) ** 2) / R ** 2; fl = np.exp(-d2 * .9) + .22; amb = .86 if on else .84 - .02 * ramp(t, REST[0], REST[0] + .4); s.L = amb + (f * .46 + big * .8) * fl[:, :, None] * np.float32([.30, .66, 1.0])
+        R = (560 if s.tall else 620) * (1 + big); d2 = ((s.xx - mz[0]) ** 2 + (s.yy - mz[1]) ** 2) / R ** 2; fl = np.exp(-d2 * .9) + .22; amb = .88; s.L = amb * np.float32([1.02, .98, .90]) + (f * .60 + big * .8) * fl[:, :, None] * np.float32([.30, .66, 1.0])
         # street
-        ox, oy = -lag * 16 + shx * .5 + s.M, shy * .5 + s.M; Z = np.float32([[1, 0, -ox], [0, 1, -oy]]); s.o = cv2.warpAffine(s.back, Z, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); s.o *= 1 + (s.L - 1) * .95
+        ox, oy = -lag * 16 + shx * .5 + s.M, shy * .5 + s.M; Z = np.float32([[1, 0, -ox], [0, 1, -oy]]); s.o = cv2.warpAffine(s.back, Z, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); s.o *= amb + (s.L - amb) * .40
         s.flakes(t, 0)
         s.crowd(t, -lag * 16 + shx * .5)
         s.belt(t, lag, bx + off[0] * .5, by + off[1] * .5, K, f)
+        s.mound(fx0 := bx, by, K)
         # shadow, legs, what lies on the ground
         fx, fy = F['x'] + shx * .5, F['y'] + shy * .5; sh = np.exp(-(((s.xx - fx) / (560 * K)) ** 2 * 1.6 + ((s.yy - fy - 965 * K) / (70 * K)) ** 2))[:, :, None]; s.o *= 1 - .72 * sh
         for q in range(12):
@@ -117,10 +128,11 @@ class Film:
         s.boot(t, fx, fy, K, f, no)
         # upper body: beard and belly shake, the face never
         m = P['m']; H0, W0 = m.shape[:2]; jx, jy = (h01(no, 8) - .5), 1 if no % 2 else -1; wob = kick * 1.0 + min(1.2, abs(vel) * .12)
-        if wob > .02:
+        if wob > .02 or dn:
             g = 4; Y, X = np.mgrid[0:H0:g, 0:W0:g].astype(np.float32); D = 0; E = 0
             for (cx, cy, rr), am in ((P['beard'], (15 * jx - vel * 3.0, 9 * jy)), (P['belly'], (3 * jx, 8 * -jy))):
                 e = np.exp(-((X - cx) ** 2 + (Y - cy) ** 2) / rr ** 2); D = D + e * am[0] * min(1, wob); E = E + e * am[1] * min(1, wob)
+            if dn: E = E + dn * low(X, Y)
             m = cv2.remap(m, cv2.resize(X - D, (W0, H0)), cv2.resize(Y - E, (W0, H0)), cv2.INTER_LINEAR)
         m = cv2.resize(m, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA) if k < .75 else m; q = 2 if k < .75 else 1
         B = A * q; e = org - A @ np.array(P['at'], float) + A @ np.array([(q - 1) / 2] * 2); s.up = lay = cv2.warpAffine(m, np.column_stack([B, e]), (w, h), flags=cv2.INTER_LINEAR); s.o, keep = np.zeros((h, w, 4), np.float32), s.o
@@ -128,7 +140,7 @@ class Film:
         n_ = int(abs(vel) * 340 * K / FPS * .55) | 1
         if n_ > 4: full = cv2.blur(full, (n_, 1))
         s.lay(full, 0, 0)
-        s.lids(t, U, A, P) if p == 'm' else None
+        s.lids(t, U, A, P) if p == 'r' else None
         s.cigar(t, U, P, i, side)
         s.smoke(t, mz)
         s.toys(t, K)
@@ -153,19 +165,21 @@ class Film:
             if j: s.o[...] = keep * (1 - al) + s.o * al
             elif n > 1 and False: pass
     def belt(s, t, lag, x, y, K, f):
-        # the loop stays wide in the turn and swings along; to the left its near end is at his other side: that changes with the drawing, under the flash
-        a = max(-1.1, min(1.1, lag)); left = at(th, t) < -.5; lx, ly = s.F['loop']; vel = (at(gl, t + .02) - at(gl, t - .02)) * 25; e = ease(max(0, min(1, a))); P = [np.array(p, float) for p in LOOP[-1]] if left else [np.array(LOOP[0][q]) * (1 - e) + np.array(LOOP[1][q]) * e for q in range(9)]; sh = (a + 1) * 90 if left else min(0, a) * 90
-        P = [p + np.array([sh * math.sin(math.pi * q / 8), 0]) for q, p in enumerate(P)]
+        # in the turn its near end goes along behind him to the other hand
+        a = max(-1.1, min(1.1, lag)); lx, ly = s.F['loop']; vel = (at(gl, t + .02) - at(gl, t - .02)) * 25; e = ease(max(0, min(1, a))); g = ease(max(0, min(1, -a))); P = [np.array(LOOP[0][q]) * (1 - e - g) + np.array(LOOP[1][q]) * e + np.array(LOOP[-1][q]) * g for q in range(9)]; sg = at(sag_, t)
         # the whip: a wave runs along it from the gun, stronger while he shoots and turns
-        am = 16 * fire(t) + 7 + min(40, abs(vel) * 10)
+        am = 13 * fire(t) + 7 + min(40, abs(vel) * 10)
         for q in range(1, 8): z = 2 * math.pi * (2 * t / 1.0 if fire(t) else t) - q * 1.15; P[q] = P[q] + np.array([math.sin(z) * am - vel * 26 * math.sin(math.pi * q / 8), math.cos(z * 1 + .7) * am * .8])
-        C = spline([(p[0] * lx, p[1] * ly) for p in P]); seg = np.hypot(*np.diff(C, axis=0).T); Lc = np.concatenate([[0], np.cumsum(seg)]); tot = Lc[-1]; pos = 0; lst = []; ph = at(fed, t) % 1; N0 = len(LINK); size = lambda u: 1.12 - .70 * ease(u)
+        P = [p + np.array([0, sg * max(0, -p[1]) * .27]) for p in P]; P[0][1] += 20 * sink(t); C = spline([(p[0] * (1 + (lx - 1) * min(1, q / 2)), p[1] * (ly if p[1] < 0 else 1)) for q, p in enumerate(P)]); seg = np.hypot(*np.diff(C, axis=0).T); Lc = np.concatenate([[0], np.cumsum(seg)]); tot = Lc[-1]; pos = 0; lst = []; ph = at(fed, t) % 1; N0 = len(LINK); size = lambda u: 1.22 - .40 * ease(min(1, u / .45)) + .22 * ease(max(0, u - .5) / .5)
         u = -ph * PITCH; idx = int(at(fed, t))
         while u < tot: lst.append((u, idx)); u += PITCH * size(max(0, u) / tot) * .98; idx += 1
         for u, j in reversed(lst):
             if u < 0: continue
-            z = size(u / tot) * .98; px, py = np.interp(u, Lc, C[:, 0]), np.interp(u, Lc, C[:, 1]); qx, qy = np.interp(min(tot, u + 14), Lc, C[:, 0]) - np.interp(max(0, u - 14), Lc, C[:, 0]), np.interp(min(tot, u + 14), Lc, C[:, 1]) - np.interp(max(0, u - 14), Lc, C[:, 1]); deg = math.degrees(math.atan2(qy, qx)); fl = left
-            s.spin(LINK[j % N0], x + px * K, y + py * K, z * K, deg, sy=-1 if fl else 1, tint=(1 - .35 * u / tot,) * 3)
+            z = size(u / tot) * .98; px, py = np.interp(u, Lc, C[:, 0]), np.interp(u, Lc, C[:, 1]); qx, qy = np.interp(min(tot, u + 14), Lc, C[:, 0]) - np.interp(max(0, u - 14), Lc, C[:, 0]), np.interp(min(tot, u + 14), Lc, C[:, 1]) - np.interp(max(0, u - 14), Lc, C[:, 1]); deg = math.degrees(math.atan2(qy, qx)); fl = False
+            s.spin(LINK[j % N0], x + px * K, y + py * K, z * K, deg, sy=-1 if fl else 1, tint=(1 - .22 * u / tot,) * 3)
+    def mound(s, x, y, K):
+        # the snow the belt comes out of
+        lx = s.F['loop'][0]; s.spin(SNOW, x + 535 * lx * K, y + 925 * K, .95 * K, 0, tint=(1.0, .95, .9))
     def crowd(s, t, px):
         for q, (kind, x, z, when, ph, hops) in enumerate(CROWD):
             z *= 1.0 if s.tall else .72; r = rel(t, when); d = (z / (1 if s.tall else .72) - .15) / .25; gx = (x * 1.1 - .05) * s.w + px; gy = s.ground + (20 + 130 * d) * (1 if s.tall else .62); life = T - r
@@ -198,14 +212,14 @@ class Film:
         s.spin(BITS[2], px, py, k, dg)
     def lids(s, t, U, A, P):
         # eyes half shut while he pulls: two lids of his own skin over the upper part of the eyes, with their dark edge. The drawing below is not touched
-        c = .62 * ease(ramp(t, 5.75, 5.95)) * (1 - ease(ramp(t, 6.72, 6.86)))
+        c = .62 * ease(ramp(t, 5.95, 6.15)) * (1 - ease(ramp(t, 6.92, 7.04)))
         if c < .02: return
         for poly, line in LIDS:
             up = np.array(poly[0], float); lo = np.array(poly[1], float); mv = up + (lo - up) * c; pts = np.vstack([up, mv[::-1]]); q = np.array([U(*z) for z in pts]); e = np.array([U(*z) for z in mv]); z = 16
             m = np.zeros((s.h, s.w), np.uint8); cv2.fillPoly(m, [np.int32(q * z)], 255, cv2.LINE_AA, 4); m = m.astype(np.float32)[:, :, None] / 255; s.o = s.o * (1 - m) + np.float32(line) * s.L * m
             m = np.zeros((s.h, s.w), np.uint8); cv2.polylines(m, [np.int32(e * z)], False, 255, max(1, round(3.2 * s.k)), cv2.LINE_AA, 4); m = m.astype(np.float32)[:, :, None] / 255; s.o = s.o * (1 - m) + np.float32([.05, .06, .12]) * m
     def cigar(s, t, U, P, i, side):
-        K = s.k; tip = U(*P['tip']); pull = ease(ramp(t, 5.85, 6.1)) * (1 - ease(ramp(t, 6.45, 6.65))); d = side or 1; g = .35 + .12 * math.sin(t * 2 * math.pi * 3) + 1.5 * pull; rr = np.hypot(s.xx - tip[0], s.yy - tip[1]); s.o += (np.exp(-(rr / (13 * K)) ** 2) * .55 * g + np.exp(-(rr / (60 * K)) ** 2) * .20 * g)[:, :, None] * np.float32([.10, .45, 1.])
+        K = s.k; tip = U(*P['tip']); pull = ease(ramp(t, 6.12, 6.32)) * (1 - ease(ramp(t, 6.6, 6.78))); d = side or 1; g = .35 + .12 * math.sin(t * 2 * math.pi * 3) + 3.2 * pull; rr = np.hypot(s.xx - tip[0], s.yy - tip[1]); s.o += (np.exp(-(rr / (13 * K)) ** 2) * .55 * g + np.exp(-(rr / (60 * K)) ** 2) * .20 * g)[:, :, None] * np.float32([.10, .45, 1.])
         # its smoke stays where it was let go: each puff remembers where the tip was then
         for q in range(20):
             b = q * T / 20; age = rel(t, b) / 1.5
@@ -213,8 +227,8 @@ class Film:
                 z = at(th, b); tx = F_tip(s, z); x = tx[0] + (10 + 70 * age) * K * (1 if z >= -.5 else -1); y = tx[1] - 210 * K * age; s.spin(PUFF[min(15, int(age * 15.9))], x + math.sin(age * 5 + q) * 12 * K, y, .52 * K, h01(q, 21) * 50 - 25, flip=q % 2, lit=.6, tint=SMOKE)
         for q in range(9):
             # and then he blows out
-            b = 6.5 + q * .05; age = rel(t, b) / (1.0 + .3 * h01(q, 31))
-            if age < 1: x, y = U(655, 262); a = -.18 + .5 * (h01(q, 32) - .5); v = 330 * (1 - math.exp(-age * 2.2)); s.spin(PUFF[min(15, int(2 + age * 13.9))], x + math.cos(a) * v * K, y + math.sin(a) * v * K - 90 * age * K, (.75 + .4 * h01(q, 33)) * K, h01(q, 34) * 60 - 30, flip=q % 2, tint=SMOKE)
+            b = 6.72 + q * .04; age = rel(t, b) / (1.0 + .3 * h01(q, 31))
+            if age < 1: x, y = U(606, 506); a = -.18 + .5 * (h01(q, 32) - .5); v = 330 * (1 - math.exp(-age * 2.2)); s.spin(PUFF[min(15, int(2 + age * 13.9))], x + math.cos(a) * v * K, y + math.sin(a) * v * K - 90 * age * K, (.75 + .4 * h01(q, 33)) * K, h01(q, 34) * 60 - 30, flip=q % 2, tint=SMOKE)
     def smoke(s, t, mz):
         # from the hot barrels: while he shoots thin, in the rest thick
         K = s.k
@@ -224,7 +238,7 @@ class Film:
             z = at(th, b); m = F_muz(s, z); x = m[0] + (h01(q, 41) - .5) * (560 if rest else 330) * K + (h01(q, 44) - .3) * 160 * age * K + math.sin(age * 4 + q) * 24 * K; y = m[1] - (150 if rest else 230) * K * h01(q, 42) - (430 if rest else 330) * K * age; s.spin(PUFF[min(15, int(age * 15.9))], x, y, (.70 + .45 * h01(q, 45)) * K, h01(q, 43) * 60 - 30, flip=q % 2, lit=.55, tint=SMOKE)
     def muzzle(s, t, i, p, P, mz, K, f, big, no, ago, swap):
         if not f: return
-        z = (1., .82, .42)[ago] * (1.35 if swap else 1); j = (h01(no, 51) - .5); v = no % 3
+        z = (1., .8, .4, 0.)[ago] * (1.35 if swap else 1); j = (h01(no, 51) - .5); v = no % 3
         glow = np.exp(-(((s.xx - mz[0]) ** 2 + (s.yy - mz[1]) ** 2) / ((430 + 500 * big) * K) ** 2))[:, :, None] * np.float32([.10, .42, .85]) * f * (.30 + big * .5); s.o += glow
         if p != 'm':
             d = 1 if p == 'r' else -1; s.spin(SIDE[(v + ago) % 3], mz[0] - d * 40 * K, mz[1], 2.9 * K * z, d * 5 + j * 14, sy=.80, flip=d < 0, lit=0); s.spin(STAR[(v + 1) % 3], mz[0], mz[1], 1.42 * K * z, h01(no, 52) * 360, lit=0)
@@ -250,10 +264,10 @@ def where(s, z, what):
     return np.array([s.F['x'] + res * 62 * s.k, s.F['y']]) + A @ (np.array(q, float) - P['at'])
 F_tip = lambda s, z: where(s, z, 'tip'); F_muz = lambda s, z: where(s, z, 'muz')
 m = MOUTH.m[0]; u = m.copy(); hh = m.shape[0] // 2; yy, xx = np.mgrid[-hh:hh, -hh:hh]; lit = 1 - .75 * np.clip((yy / hh + .55) / 1.3, 0, 1); band = np.float32([.10, .42, .80])[None, None] * (lit + .45 * np.exp(-((yy / hh + .55) / .12) ** 2))[:, :, None]; u[:, :, :3] = band * m[:, :, 3:]; TUBE = Spr(u.astype(np.float32))
-SMOKE = (.80, .92, .98); PITCH = 44; k0 = 9; LINK = []
+sn = BACK[846:1016, 1290:1530].copy(); y1, x1 = np.mgrid[-1:1:170j, -1:1:240j]; al = np.clip((1 - np.hypot(x1, np.where(y1 < 0, y1 * 1.05, y1 * .9)) + .10 * np.sin(x1 * 9 + 1) + .05 * np.sin(x1 * 21)) * 14, 0, 1)[:, :, None]; SNOW = Spr(np.dstack([sn * al, al]).astype(np.float32)); SMOKE = (.80, .92, .98); PITCH = 44; k0 = 9; LINK = []
 for q in range(k0, k0 + 12): z = STRIP[:, int(q * 43.6) - 34:int(q * 43.6) + 34].copy(); z *= np.clip(np.minimum(np.arange(68), 67 - np.arange(68)) / 5, 0, 1)[None, :, None]; LINK.append(Spr(z.astype(np.float32)))
-# his lids in man_mid: upper edge, how far down they come; skin
-LIDS = [(([(488, 172), (503, 167), (522, 168), (540, 176)], [(488, 176), (503, 185), (522, 188), (540, 187)]), (.42, .52, .82)), (([(582, 180), (598, 175), (614, 176), (622, 180)], [(582, 187), (598, 190), (614, 189), (622, 185)]), (.42, .52, .82))]
+# his lids in man_right: upper edge, how far down they come; skin
+LIDS = [(([(483, 433), (497, 428), (512, 431), (522, 437)], [(483, 437), (497, 446), (512, 448), (522, 446)]), (.42, .52, .82)), (([(564, 444), (576, 441), (589, 442), (597, 445)], [(564, 449), (576, 454), (589, 454), (597, 450)]), (.42, .52, .82))]
 if __name__ == '__main__':
     out, kind = sys.argv[1:3]; a, b, st = (int(v) for v in (sys.argv[3:] + ['0', '240', '1'][len(sys.argv) - 3:])) ; cv2.setNumThreads(1); F = Film(kind); os.makedirs(out, exist_ok=True)
     for i in range(a, b, st): cv2.imwrite(f'{out}/{kind}{i:03d}.png', F.pic(i), [cv2.IMWRITE_PNG_COMPRESSION, 2])
