@@ -46,7 +46,8 @@ Everything older about the hat (springs, flips, plucking it, hovering over him) 
 
 ## Manners (Dec 27, `pieces/corner/santa/hatbelt.js`)
 His: "he takes off his hat when he goes inside, maybe he just tucks it in the side of his belt, or maybe he takes it off when he walks up to a lady."
-- In other people's rooms (North Pole, diner, gun shop, Walter's), a step or two in: right hand, off, into the belt at the right hip towards the back; it swings there, the tail hangs limp. Outside: back on, a small tug. At home and in his workshop it stays on.
+- In other people's rooms (North Pole, diner, gun shop, Walter's), a step or two in: right hand, off, into the belt at the front of the hip (left hand and left hip when the right one is full); it swings there, the tail hangs limp. Outside: back on, a small tug. At home and in his workshop it stays on.
 - He keeps walking all the while. Is the right hand busy (something in it, hitting, drinking, both hands at the sack), it waits; is it never free, the hat stays on.
 - The first woman he comes close to on each visit gets one nod, hand on his chest; has he the hat still on, he takes it off there and holds it to his chest.
+- HIS ARM STAYS IN FRONT (Colin, Dec 27: "his arm goes behind his shoulder instead of in front of his body"): hand on the trim beside the goggles, forwards and up off his head, down past chest and belly; the same way back. Table `ARM` in hatbelt.js: where the elbow points, from his body, mirrored for the left. Any other hand that goes to his own head: `own: true` with a `pole` in rig.js, or the elbow swings behind him.
 - In the belt nothing blows it away. A new room: its asset name into `MANNERS.rooms`. A new woman: her name into `MANNERS.lady.who`.

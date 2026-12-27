@@ -7,6 +7,7 @@
 //     at      which spot of the hand comes to the point: 'fist' (what a closed hand holds; default), 'palm' (its skin), 'mid' (root of the middle finger), 'tip' (tip of the first finger), 'wrist'
 //     turn    of the hand, any one or two of them, directions in the world: palm = out of the palm, along = where the thumb's side looks (for a bar: along the bar), fingers = where the fingers run. Without `fingers` the wrist stays straight and only the forearm turns; without any the hand keeps what the clip gives it
 //     pole    shifts the elbow a bit from its place (out to his side, back and down). More than RIG.shift it does not go, and never to the wrong side
+//     own     true: `pole` is the elbow's place itself and not a shift of the usual one. For a hand up at his own head: there "back and down" runs along the arm and says nothing (hatbelt.js)
 //     lean    radians his back may bend when the point is too far (0 = not at all). Do both hands with the same lean, or the second with 0
 //     free    true: no limit on how quickly the elbow travels (a cut, a new scene)
 //     gives back how far the hand stays short of the point, in metres (0 = it is there)
@@ -83,7 +84,7 @@ function build(B) {
       const P0 = RIG.pole, dflt = z0.copy(co).multiplyScalar(A.side * P0.out).addScaledVector(cf, -P0.back).addScaledVector(cu, -P0.down).normalize();
       // where the hand is in the axes of the forearm, as the clip has it
       const rel = qk.copy(square(A)).invert().multiply(Dh); let short = 0;
-      for (let i = 0; i < 16; i++) { A.round = i; s1.copy(off).applyQuaternion(Dh); w.copy(to).sub(s1); /* near enough: the hand turned with the forearm and is still there */ if (i > 1 && w.distanceToSquared(goal) < 2e-6) break; goal.lerp(w, i < 2 ? 1 : i < 6 ? .62 : .4); short = reachTo(A, lim, o.pole, dflt, true, o.free); bend2(A);
+      for (let i = 0; i < 16; i++) { A.round = i; s1.copy(off).applyQuaternion(Dh); w.copy(to).sub(s1); /* near enough: the hand turned with the forearm and is still there */ if (i > 1 && w.distanceToSquared(goal) < 2e-6) break; goal.lerp(w, i < 2 ? 1 : i < 6 ? .62 : .4); short = reachTo(A, lim, o.own ? null : o.pole, o.own ? o.pole : dflt, true, o.free); bend2(A);
         // the hand: as wanted, then only so far from the forearm as a wrist goes
         if (turned) { const F = o.fingers ? u.copy(o.fingers).normalize() : u.copy(d); if (!o.fingers) { const g = o.along || o.palm; if (o.along) pair(A.w, A.u, F, o.along, Dh); else pair(A.w, A.n, F, g, Dh); } else if (o.palm) pair(A.w, A.n, F, o.palm, Dh); else if (o.along) { /* a bar: the thumb's side exactly, the fingers as well as they can */ pair(A.u, A.w, w.copy(o.along).normalize(), F, Dh); } else { s1.copy(A.n).applyQuaternion(q1.copy(Df).multiply(rel)); pair(A.w, A.n, F, s1, Dh); } q1.copy(Df).invert().multiply(Dh); } else q1.copy(rel);
         // swing and twist round the forearm
