@@ -44,7 +44,7 @@ export function extra({ S, H, P, A, b, foe, K, shift, world, bite, tear, die, se
     if (s === 'chomp') return true;
     const lead = how.kind === 'lead' && big;
     if (lead && (calm || s === 'brace' || s === 'shove' || s === 'whirl')) { barrel(place, dir, LEAD.firm); return true; }
-    if (calm || s === 'brace' || s === 'shove' || s === 'whirl') { if (!shot || since > .12) { say(calm ? 'ms_clack' : 'ms_box', shot ? .3 : .8, 1.3); tear(place, m.copy(dir).negate(), shot ? 1 : 3); } if (!shot) S.pow?.(place, dir, 0, foe.id, 1); return true; }
+    if (calm || s === 'brace' || s === 'shove' || s === 'whirl') { if (!shot || since > .12) { say(calm ? 'ms_clack' : 'ms_box', shot ? .3 : .8, 1.3); tear(place, m.copy(dir).negate(), shot ? 1 : 3); } if (shot && !how.fire) S.drama?.shot('nutcracker', A, place, dir, 1, foe.bits, true); if (!shot) S.pow?.(place, dir, 0, foe.id, 1); return true; }
     const o = open(); let n = blast ? (power >= 3 ? FIGHT.bomb : 1) : shot ? Math.min(power, o ? 2 : .7, (o ? FIGHT.gunOpen : FIGHT.gun) * Math.min(1.5, Math.max(since, power > 1.5 ? 1 : 0))) : clamp(power / 2, .2, 3) * (o ? 1 : before ? FIGHT.shut : FIGHT.back);
     if (ch === 2 && !before) { n *= FIGHT.key; b.keyV += shot ? 4 : 30; if (!shot || since > .2) say('ms_spring', shot ? .3 : .9, 1.4); }
     if (lead && !o && got + n < need[ch]) { got += n; show(); const two = leadT < LEAD.again; barrel(place, dir, 1); if (fl.busy) return true; if (two) { leadT = 9; b.plan.dizzy = LEAD.gape; go('dizzy', true); say('ms_jaw', 1, .8); } else { leadT = 0; budget = 0; b.plan.reel = LEAD.rock; go('reel'); } idle = 0; return true; }
@@ -52,7 +52,7 @@ export function extra({ S, H, P, A, b, foe, K, shift, world, bite, tear, die, se
     // shut: he only jolts. Open: every blow sends him back, a big one on his back
     const stay = s === 'stuck' && b.plan.on !== 'ground', throws = (o && big && !fl.busy) || (blast && power >= 3); if (throws) { b.S.jaw.to = .6; thrown = true; }
     stop(fl.hit(shot ? Math.min(power, 1.5) : throws ? Math.max(3, power) : Math.min(power, 2), place, dir, throws ? { ...how, force: Math.max(11, Math.min(how.force || 0, 15)), up: 5, big: true, own: true } : { ...how, big: false, force: Math.min(how.force ?? 5, o ? 6 : 4), up: 0, own: true }, share(), false) || 0); bare(); if (stay && !throws) fl.slow(0);
-    if (!shot || since > .3) { tear(place, dir, shot ? 2 : throws ? 14 : o ? 9 : 3); S.pow?.(place, dir, shot || !o ? 0 : big ? 2 : 1, foe.id, power); }
+    if (!shot) { tear(place, dir, shot ? 2 : throws ? 14 : o ? 9 : 3); S.pow?.(place, dir, shot || !o ? 0 : big ? 2 : 1, foe.id, power); }
     if (!shot && !o && !blast && !(set && (s === 'lunge' || s === 'sweep')) && !(s === 'lunge' && b.t > b.plan.wind * .6) && !(s === 'sweep' && b.t > .4)) { front += (before ? 1 : .6) * (big ? 1.5 : 1); idle = 0; if (front >= FIGHT.front && !fl.busy) { front = 0; go('brace'); } }
     return true; }
   // on his feet, back along the shot, bent over it; a piece of him flies off
