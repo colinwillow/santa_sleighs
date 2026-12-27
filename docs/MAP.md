@@ -11,7 +11,7 @@
  (scrap)---+--- ROSIE ------ HOME STREET: garage, Walter, Karen, Pat --'
 ```
 - Squares of 26 m, `layouts/town3.json`. Positions of rooms, closed roads, zones: `pieces/town/plan3.js`. Heights: `pieces/town/hills.js` (only the picture is lifted, everything is still built and reckoned level; Main Street, home street and every room one enters lie at 0).
-- The ring at a run: 36 seconds without a stop.
+- The ring is about 365 m, a good minute at a run (reckoned at 5.8 m/s), and nothing stands in the way.
 - Closed by a barrier until they are joined: test slope, drift road, scrapyard.
 
 | # | Place | State | What one does there |
