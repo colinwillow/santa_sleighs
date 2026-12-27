@@ -42,7 +42,7 @@ function tongues(S) {
     done() { for (let k = 0; k < 2; k++) for (let i = 0; i < n; i++) { const o = list[i], j = i + (k ? n : 0); A.setXYZW(j, o[0], o[1], o[2], o[3]); D.setXYZW(j, o[4], o[5], k, o[6]); } g.instanceCount = n * 2; m.visible = n > 0; for (const a of [A, D]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * 8); a.needsUpdate = true; } n = 0; } };
 }
 export function nog(S, H, F, snd, X) {
-  const { P, B } = H, bodies = F.flock(9, body), Z = tongues(S), live = [], pools = [], fires = new Map(), m = new T.Matrix4(), q = new T.Quaternion(), s1 = V(1, 1, 1), a = V(), b = V(), d = V(), n = V(), Y = V(0, 1, 0); let t = 0, trail = 0, smoke = 0, boots = 0, shy = 0, ragS = 0;
+  const { P, B } = H, bodies = F.flock(9, body, P.pos), Z = tongues(S), live = [], pools = [], fires = new Map(), m = new T.Matrix4(), q = new T.Quaternion(), s1 = V(1, 1, 1), a = V(), b = V(), d = V(), n = V(), Y = V(0, 1, 0); let t = 0, trail = 0, smoke = 0, boots = 0, shy = 0, ragS = 0;
   // the ground: while it burns a pool of burning cream with embers in it, then a dark wet place in the snow that stays for a while
   const T1 = NOG.burn.toFixed(1), ground = floor(S, F.W, { most: NOG.most, grow: 'min(1.,.45+t*4.)', lit: .5, frag: `float n=texture(uNo,q*.24+sd*3.1).g-.5, m=texture(uNo,q*.7+sd).r, r=.80+n*.42+.05*sin(a*5.+sd*30.), gone=smoothstep(.88,1.,l)*(m+.35), e=d-r+gone; if(e>0.) discard; float hot=1.-smoothstep(${T1}-1.6,${T1},t), in1=d-(.72+n*.35)*sqrt(max(hot,.0));
  c=mix(vec3(.105,.135,.125),vec3(.165,.215,.20),st(.52,m)); if(n>.10&&m<.5) c=vec3(.30,.39,.37); if(d<.42+n*.5) c*=.78; if(e>-.075-n*.05) c=vec3(.52,.66,.63);
@@ -109,5 +109,5 @@ export function nog(S, H, F, snd, X) {
     pinch(x) { b.copy(TIP).multiplyScalar(HAND).applyMatrix4(x); X.add('puff', { p: b, v: V(0, .6, 0), life: .7, size: .09, c: [.8, .78, .7], g: -.5 }); X.sent(); },
     fly(at, v, gold) { const l = Math.hypot(v.x, v.z) || 1, o = { p: at.clone(), v: v.clone(), g: 24, q: new T.Quaternion().setFromAxisAngle(V(v.z / l, 0, -v.x / l), .5), ax: V(v.z / l, .12, -v.x / l).normalize(), w: 11, t: 0, f: 0, sd: Math.random(), lit: true, gold, lamp: F.lamp() }; live.push(o); if (o.lamp >= 0) lamps.add(o); snd.go('ng_fly', .7, rnd(.95, 1.05)); return o; },
     drop(x, v) { const o = { p: V(), v, g: 14, q: new T.Quaternion(), ax: V(1, .2, .4).normalize(), w: 6, t: 0, f: 0, lit: false, lamp: -1 }; x.decompose(o.p, o.q, a); o.p.y += .1; live.push(o); this.pinch(x); }, bang,
-    step(dt) { t += dt; ragS -= dt; flies(dt); burn(dt); burns(dt); bodies.done(); Z.done(); ground.step(dt); } };
+    step(dt) { t += dt; ragS -= dt; flies(dt); burn(dt); burns(dt); bodies.done(); /* the flame in his hand belongs to him, fires on the road to the street (pieces/corner/sharp.js) */ Z.m.userData.sharp = ragS > 0 ? 2 : 0; Z.m.userData.at = P.pos; Z.done(); ground.step(dt); } };
 }

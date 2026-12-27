@@ -51,8 +51,9 @@ export async function world(S, skip = [], area = AREA) {
 }
 
 // many copies of one small model, two draws. put(matrix) each frame, then done()
-export function flock(scene, M, most, make) {
-  const B = new Build(); make(B); const sets = B.meshes(M).filter(m => !m.geometry.isInstancedBufferGeometry && m.geometry.attributes.position.count).map(m => { const v = m.material.vertexShader.replace('modelMatrix*vec4(position,1.)', 'modelMatrix*instanceMatrix*vec4(position,1.)').replace('mat3(modelMatrix)*normal', 'mat3(modelMatrix)*mat3(instanceMatrix)*normal').replace('vCol=color.rgb;', 'vCol=color.rgb;\n#ifdef USE_INSTANCING_COLOR\nvCol*=instanceColor;\n#endif\n'), k = new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: m.material.uniforms, vertexShader: v, fragmentShader: m.material.fragmentShader, side: m.material.side }), I = new T.InstancedMesh(m.geometry, k, most); I.frustumCulled = false; I.userData.noShadow = 1; I.count = 0; I.visible = false; I.instanceMatrix.setUsage(T.DynamicDrawUsage); scene.add(I); return I; }); let n = 0;
+// his = a point: these hang on him, so a phone that draws the street smaller still draws them as sharp as he is (pieces/corner/sharp.js)
+export function flock(scene, M, most, make, his) {
+  const B = new Build(); make(B); const sets = B.meshes(M).filter(m => !m.geometry.isInstancedBufferGeometry && m.geometry.attributes.position.count).map(m => { const v = m.material.vertexShader.replace('modelMatrix*vec4(position,1.)', 'modelMatrix*instanceMatrix*vec4(position,1.)').replace('mat3(modelMatrix)*normal', 'mat3(modelMatrix)*mat3(instanceMatrix)*normal').replace('vCol=color.rgb;', 'vCol=color.rgb;\n#ifdef USE_INSTANCING_COLOR\nvCol*=instanceColor;\n#endif\n'), k = new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: m.material.uniforms, vertexShader: /* the outline as strong as his own */ his ? v.replace('clamp(.011*', 'clamp(.019*').replace('2.6*uPx.z', '4.4*uPx.z') : v, fragmentShader: m.material.fragmentShader, side: m.material.side }), I = new T.InstancedMesh(m.geometry, k, most); I.frustumCulled = false; I.userData.noShadow = 1; I.count = 0; I.visible = false; if (his) { I.userData.sharp = 2; I.userData.at = his; } I.instanceMatrix.setUsage(T.DynamicDrawUsage); scene.add(I); return I; }); let n = 0;
   return { most, sets, put(m, c) { if (n >= most) return; for (const I of sets) { I.setMatrixAt(n, m); if (c) I.setColorAt(n, c); } n++; }, done() { for (const I of sets) { I.count = n; I.visible = n > 0; if (n) { I.instanceMatrix.needsUpdate = true; if (I.instanceColor) I.instanceColor.needsUpdate = true; } } n = 0; } };
 }
 
@@ -173,7 +174,7 @@ export async function shots(S, cam, M, assets, sound) {
     return met; }
   // a lamp of the street that nobody needs just now: F.lamp() = its number or -1, F.light(number, where, how far, colour), without a place = given back
   const lamp = () => { const k = U.uP.value.findIndex(a => a.x < -90); if (k >= 0) U.uP.value[k].set(0, -50, 0, .001); return k; }, light = (k, at, far, c) => { if (k < 0) return; if (!at) { U.uP.value[k].set(-99, 0, 0, 1); return; } U.uP.value[k].set(at.x, at.y, at.z, far); U.uC.value[k].set(...c); };
-  const F = { cam, W, ray, blow, blast, glass, lamp, light, flock: (n, make) => flock(scene, M, n, make), loose, live, stuck, kinds, marks: K, fit, spray, shake, foeHit, cols: { RED, CREAM, WHITE, GOLD, GREEN }, flash,
+  const F = { cam, W, ray, blow, blast, glass, lamp, light, flock: (n, make, his) => flock(scene, M, n, make, his), loose, live, stuck, kinds, marks: K, fit, spray, shake, foeHit, cols: { RED, CREAM, WHITE, GOLD, GREEN }, flash,
     fly(kind, from, d, power) { const k = kinds[kind], P = { kind, p: V().copy(from), v: V().copy(d).multiplyScalar(k.v), g: k.g, r: k.r, power, age: 0, a: rnd(0, 6.28), w: k.spin * rnd(.7, 1.3), s: kind === 'lump' ? rnd(.55, 1.2) : kind === 'candy' ? 2.1 : kind === 'lump' ? 1 : 1.25, len: 0 }; if (!k.g) { P.end = ray(P.p, d, 48); P.max = P.end ? P.end.t : 48; } live.push(P); return P; },
     // two pale strokes behind something that spins
     trail(p0, d) { strokes.push([p0.x - d.x * .5, p0.y, p0.z - d.z * .5, d.x, d.y, d.z]); },
