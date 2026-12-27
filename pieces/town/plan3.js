@@ -25,3 +25,5 @@ export const RING = [[-4, -9], [10, -9], [30, -9], [41, -9.6], [48.5, -13.5], [5
 export const MAIL = { stops: [[-33.5, -9], [51.5, -29], [14, -61], [-30, -61], [-78.5, -38]], fast: 3.4, lane: .35, over: 2.5, stay: 26, see: 20, ahead: 4, hurry: 2.2, rush: 6.5, far: 70, man: 30, seat: [-.42, .62, .24] };
 // the few monsters: which one, x, z, which way it looks. None on Home Street
 export const FOES = [['gnome', -46, -57.4, 0], ['gnome', -57, -57.6, .6], ['snowman', -75.6, -67.5, .8], ['stocking', -29.5, -36, 1.2], ['tree', 33.5, -70, 0], ['present', 82.5, -39.5, -1.2], ['present', 77, -29, -.6], ['nutcracker', 98.5, -53, -1.4]];
+// where the houses he can't go into are visibly barred (closed.js): x0, x1, z0, z1. Home Street and Main Street; the others can be added here
+export const CLOSED = [[-66, 70, -26, 9], [36, 66.9, -58, -26]];
