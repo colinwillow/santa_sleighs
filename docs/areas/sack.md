@@ -140,7 +140,9 @@ Colin: "if he just grabs it and he's walking slow, he just drags it. The minute 
 
 - Picked up = the drag grip, in passing. Left hand, left shoulder: he never changes hands.
 - Stick beyond 60 % for .35 s (or sprint) = state `sling`, .5 to .6 s, on top of the running. The same cloth all the way.
-- Slow again: stays on his shoulder. Standing 4 s, nobody awake near, outdoors: state `slip`, it slides down beside him, then `drag`.
+- Slow again: stays on his shoulder. Standing 4 s, nobody awake near, outdoors, room on the ground at his left: state `slip`, it slides down beside him, then `drag`.
 - Who asks for `back` or `drag` elsewhere should expect `sling` and `slip` too. A wish in the middle of either ends it where it was going (`settle`).
 - Numbers and sliders: `assets/sack/tune.js` (the bag on the pause menu, or `?bag=1`). `K.auto = false` in the opening: there he only drags.
 - Still the old standing heave (`swing`): inside houses (kitchen, chimney, Walter).
+- The blow: his fist goes at once, the bag rolls off his back after it in .2 s (`QUICK.fall`, `QUICK.out`).
+- After the opening's hand-over and at the bottom of the lift the bag on the ground counts as lost (`pickup(..., { all })`): he takes it up by standing there or walking over it.

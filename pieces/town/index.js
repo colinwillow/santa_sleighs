@@ -3,6 +3,9 @@
 import { carve } from '../corner/place/empty.js';
 import { CUTS, KEEP, GAPS, BOX, GX, ENDS } from './plan.js';
 import { zones, AWAKE } from './zones.js';
+import { hills } from './hills.js';
+import { club } from './z_club.js';
+import { guns } from './z_guns.js';
 import { garage } from './z_garage.js';
 import { walter } from './z_walter.js';
 import { plough } from './plough.js';
@@ -10,16 +13,18 @@ import { things, marks } from './yards.js';
 import { ends } from './ends.js';
 import { wide } from './wide.js';
 import { plowjob } from './plowjob.js';
+import * as P3 from './plan3.js';
 import { ride } from '../../assets/lift/ride.js';
 import { classic } from './classic.js';
 import { homeward } from './homeward.js';
 // what takes longer than a few milliseconds goes on in the next frame
 let since = 0; const rest = () => { const n = performance.now(); if (n - since < 4 || !window.READY) return null; return new Promise(k => requestAnimationFrame(() => { since = performance.now(); k(); })); };
 export function begin(S) {
-  carve(CUTS); S.keep = KEEP; S.gaps = GAPS; S.heavy = {}; S.yards = things(); S.trail = 5; S.holds = 3.4; S.plain = 10; S.spare = 29000;
+  // ?town=3: all of it, one ring (plan3.js); ?town=2: only his own street, a bank at each end
+  const W3 = new URLSearchParams(location.search).get('town') === '3' ? P3 : null; if (W3) hills(S); carve(W3 ? W3.CUTS : CUTS); S.keep = W3 ? W3.KEEP : KEEP; S.gaps = W3 ? W3.GAPS : GAPS; S.heavy = {}; S.yards = things(); S.trail = 5; S.holds = 3.4; S.plain = 10; S.spare = 29000;
   const TW = { out: false, step() { }, before(dt) { TW.LI?.before(dt); if (TW.LI?.in) return; TW.WA?.before(); if (TW.late && window.FIRST.done) { TW.late = false; TW.JOB.start(); } if (TW.now && TW.KA !== undefined) { TW.now = false; if (TW.KA) TW.KA.skip(); else TW.plowJob(); } TW.car?.step(dt); TW.CL?.step(dt); TW.KA?.before(dt); }, async join(r, cam, H, q, G, PL) {
-    const P = H.P, E = ends(S, ['west', 'east']); S.scene.add(E.root); const MK = marks(S); S.scene.add(MK); S.heavy.marks = [2, -2, 9, 2600, 3]; for (const l of E.L) S.heavy[l.id] = [ENDS[l.id], -9, 12, 4100, 4]; for (const z of [-31, 13]) S.heavy['fence' + z] = [2, z, 26, 900, 2];
-    const WA = await walter(S, H, r, cam), Z = zones([garage(S, r, cam, H, G, rest, () => PL.shade()), WA, { id: 'street', box: BOX.street, step: dt => E.step(dt, P.pos), always() { MK.visible = E.root.visible = !S.shut; for (const l of E.L) l.g.visible = !S.thin; E.fences.visible = !S.thin; } }, { id: 'west', box: BOX.west, most: 1 }, { id: 'east', box: BOX.east, most: 1 }]);
+    const P = H.P, E = ends(S, W3 ? [] : ['west', 'east'], !W3); S.scene.add(E.root); const MK = marks(S); S.scene.add(MK); S.heavy.marks = [2, -2, 9, 2600, 3]; for (const l of E.L) S.heavy[l.id] = [ENDS[l.id], -9, 12, 4100, 4]; if (!W3) for (const z of [-31, 13]) S.heavy['fence' + z] = [2, z, 26, 900, 2];
+    const WA = await walter(S, H, r, cam), Z = zones([garage(S, r, cam, H, G, rest, () => PL.shade()), WA, { id: 'street', box: W3 ? W3.BOX.street : BOX.street, step: dt => E.step(dt, P.pos), always() { MK.visible = E.root.visible = !S.shut; for (const l of E.L) l.g.visible = !S.thin; E.fences.visible = !S.thin; } }, ...(W3 ? [await club(S, H, r, cam, W3.CLUB, ['main']), await guns(S, H, r, cam, W3.GUNSHOP, ['main']), ...W3.OPEN.map(id => ({ id, box: W3.BOX[id] }))] : [{ id: 'west', box: BOX.west, most: 1 }, { id: 'east', box: BOX.east, most: 1 }])]);
     TW.WA = WA; TW.car = await plough(S, r, cam, H, q); wide(S, cam, { fences: E.fences, plow: () => TW.car?.D.A?.root }); TW.JOB = plowjob(S, H, r, cam, { TW, CAR: TW.car }); /* his list and the lamp only when he is the player's (corner/title/first.js) */ TW.plowJob = () => { if (window.FIRST && !window.FIRST.done) TW.late = true; else TW.JOB.start(); }; S.dull = (x, z) => Z.over(x, z) < AWAKE;
     // straight into the street: everything he does in there has been done
     if (q.get('at') === 'street' || q.get('at') === 'lamp' || q.get('at') === 'tunnel' || q.get('karen') === '1') { TW.out = true; dressed(S, H, G); P.pos.set(GX, S.ground(GX, 1), 1); P.y = P.pos.y; P.yaw = Math.PI; H.C.face(0); H.C.snap(P); }

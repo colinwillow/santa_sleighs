@@ -23,11 +23,11 @@ const V = { uCb: { value: new T.Vector4(0, 0, 1, 1) }, uCd: { value: new T.Vecto
 // the same paint with holes; null = a paint that is not ours or does not know how far away it is
 export function holed(m) {
   if (twin.has(m)) return twin.get(m); let r = null; const f = m.fragmentShader;
-  if (m.isShaderMaterial && f && /in float vD;/.test(f) && /void main\(\)\s*\{/.test(f) && !m.transparent && m.depthWrite) { const u = m.uniforms; m.uniforms = {}; r = m.clone(); m.uniforms = u; Object.assign(u, V); r.uniforms = u; r.fragmentShader = f.replace(/void main\(\)\s*\{/, HEAD + 'void main(){ gone(vD);'); r.name = m.name; }
+  if (m.isShaderMaterial && f && !f.includes('void gone(') && /in float vD;/.test(f) && /void main\(\)\s*\{/.test(f) && !m.transparent && m.depthWrite) { const u = m.uniforms; m.uniforms = {}; r = m.clone(); m.uniforms = u; Object.assign(u, V); r.uniforms = u; r.fragmentShader = f.replace(/void main\(\)\s*\{/, HEAD + 'void main(){ gone(vD);'); r.name = m.name; }
   twin.set(m, r); return r;
 }
 // the light edge round what he can use (assets/use.js) goes with the thing it hangs on, or a pale sheet stays before the lens. Its paint does not know how far away it is, the picture does
-export const rim = m => { if (twin.has(m)) return twin.get(m); let r = null; if (m.isShaderMaterial && !m.transparent && m.depthWrite) { const u = m.uniforms; m.uniforms = {}; r = m.clone(); m.uniforms = u; Object.assign(u, V); r.uniforms = u; r.fragmentShader = m.fragmentShader.replace(/void main\(\)\s*\{/, HEAD + 'void main(){ gone(1./gl_FragCoord.w);'); } twin.set(m, r); return r; };
+export const rim = m => { if (twin.has(m)) return twin.get(m); let r = null; if (m.isShaderMaterial && m.fragmentShader.includes('void gone(')) r = m; else if (m.isShaderMaterial && !m.transparent && m.depthWrite) { const u = m.uniforms; m.uniforms = {}; r = m.clone(); m.uniforms = u; Object.assign(u, V); r.uniforms = u; r.fragmentShader = m.fragmentShader.replace(/void main\(\)\s*\{/, HEAD + 'void main(){ gone(1./gl_FragCoord.w);'); } twin.set(m, r); return r; };
 // Where anything stands at all, in cells of CELL metres: many trees and signs have no stop in S.solids. Read once from the shapes of every thing that is placed (S.here), SLICE triangles a frame; a wrong yes only costs a little speed
 const CELL = .8, SLICE = 5000, key = (x, y, z) => (x + 2048) * 4096 * 16 + (z + 2048) * 16 + Math.min(15, Math.max(0, y));
 export function cells(S) {

@@ -7,7 +7,7 @@ import * as T from 'three';
 import { make } from '../kit.js';
 import { GRIPS } from './grips.js';
 // how his fingers lie on every handle is worked out once and kept in grips.js (node tools/grips.mjs): under the body, the gun, the hand and the how-manieth pose, with what it was worked out for: where the handle lies in his hand and what shape it has there. Change a hold or a gun and that one is worked out again when the page starts, until the tool has run
-const GRIP = { near: .03 }, gripFor = (L, p, d, half, skin) => { const w = new T.Vector3(); return [p.x / L, p.y / L, p.z / L, d.x, d.y, d.z, half / L, ...[[0, 0, .5], [.5, .3, -.4], [-.5, .3, -.4], [0, 1, 0]].map(([x, y, z]) => skin(w.set(x, y, z).multiplyScalar(L).add(p)) / L)].map(v => +v.toFixed(3)); }, gripKnown = (key, sig) => { const o = GRIPS[key]; return o && o[0].every((v, i) => Math.abs(v - sig[i]) < GRIP.near) ? [o[1], o[2]] : null; };
+const GRIP = { near: .05 }, gripFor = (L, p, d, half, skin) => { const w = new T.Vector3(); return [p.x / L, p.y / L, p.z / L, d.x, d.y, d.z, half / L, ...[[0, 0, .5], [.5, .3, -.4], [-.5, .3, -.4], [0, 1, 0]].map(([x, y, z]) => skin(w.set(x, y, z).multiplyScalar(L).add(p)) / L)].map(v => +v.toFixed(3)); }, gripKnown = (key, sig) => { let best = null, low = GRIP.near; /* several per pose: he does not stand quite the same at every start. near = in finger bones, about 2 mm */ for (const o of GRIPS[key] || []) { const e = Math.max(...o[0].map((v, i) => Math.abs(v - sig[i]))); if (e < low) { low = e; best = [o[1], o[2]]; } } return best; };
 // s = size in his hands. at = where the grip is, in metres from between his feet (x to his left, y up, z ahead). rot = pitch, yaw, roll of the weapon; for what hangs in his fist (JOINT) instead line = where the handle's thumb end points, over = where its face looks. twist = left shoulder forward. right / left = [spot, bar, fingers]: along which way the bar runs (from little finger to thumb) and where the fingers point, in the weapon's axes.
 // gone = the moment it has left his hand (G.thrown(matrix) is called, the game flies its own copy), until the end of the move.
 // fire / reload = { time, hit, back, keys: [[moment 0..1, what differs from the hold], ...] }: more fixed poses, all worked out at take-up too, he goes from one to the next. hit = the moment the weapon's own action starts, back = when it is taken back (the cane's hook).
@@ -32,7 +32,7 @@ export const JOINT = {
   hook: { a: [0, .28, 0], b: [0, .58, 0], face: [1, 0, 0] },
   bell: { a: [0, .2, 0], b: [0, .6, 0], face: [0, 0, 1] },
   icicle: { a: [0, .33, 0], b: [0, .6, 0], face: [0, 0, 1] },
-  star: { a: [0, .185, 0], b: [.1, .185, 0], face: [0, 1, 0] },
+  star: { a: [0, .15, 0], b: [.1, .15, 0], face: [0, -1, -.5] },
   milk: { a: [0, .27, 0], b: [0, .4, 0], face: [0, 0, 1] },
 };
 // HAND GUNS (fist: 1): one in his right fist, and a second one in the left when he has two (hold(H, id, { hand: 'Left' }): the same row seen in a mirror). While he does not shoot there is no pose at all: his arms belong to his walk and the gun goes with the fist. Shooting = the arm straight out at the sight, elbow down.
@@ -137,6 +137,7 @@ for (const n of ['rifle', 'belt']) { HOLD[n].wall = { ...HOLD.shotgun.wall }; HO
 HOLD.toaster.long = .85; HOLD.snowblower.long = 1.25; HOLD.tape.wall = { at: [-.54, .98, .16], rot: [-1.1, 0, 0] }; HOLD.grapple.wall = { at: [-.58, .98, .1], rot: [-1.25, 0, 0] };
 // the elf is half as tall: all of them smaller, so that they hang clear of the snow, and closer before him
 for (const n of ['gatling', 'snowblower', 'wreath', 'bauble', 'crossbow', 'toaster']) HOLD[n].elf = { s: HOLD[n].s * .57, at: [-.4, 1, .15], twist: .8, low: { ...HOLD[n].low, at: [-.52, 1.01, .08] }, wall: { ...HOLD[n].wall, at: [-.4, 1.02, .12], twist: .8 } };
+HOLD.grapple.elf ||= { s: .5, low: { ...HOLD.grapple.low, at: [-.5, .86, .12] } };
 const V = (...a) => new T.Vector3(...a), rot = new T.Matrix4(), clamp = T.MathUtils.clamp, WRIST = { rest: 15 * Math.PI / 180, busy: 25 * Math.PI / 180 }, REST = { arm: [.16, 0], curl: [.95, 1.15, .7] };
 // how the arm that carries something follows his clip: t = seconds into it and out of it, heavy = so much of it with a big gun, lag = and so quickly behind it
 export const CLIP = { t: .12, out: .6 };
