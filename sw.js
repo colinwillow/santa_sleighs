@@ -3,7 +3,7 @@
 // Opening a page asks for files.json first (never from storage). A file whose fingerprint is here already comes from the phone, all others from the net, and are kept only if their content really has that fingerprint.
 // No files.json, no net, anything odd: the phone loads as it always did. To switch it all off: remove files.json from the upload.
 // PACKS (tools/packs.mjs): the start page says { packs: 1 } (pieces/corner/title/guard.js) and its 900 files come in four pieces. A file is handed out as soon as its part of the pack has come. The pack stays on the phone; after a new version the few files that changed come one by one, and only when many changed the pack comes again.
-const STORE = 'files', PACKED = 'packs', LIST = new URL('files.json', self.registration.scope).href, HOME = new URL(self.registration.scope).pathname, SKIP = /\.(mp4|webm|mov)$/i, WAIT = 3000, SLOW = 12000, FEW = 40;
+const STORE = 'files', PACKED = 'packs', LIST = new URL('files.json', self.registration.scope).href, HOME = new URL(self.registration.scope).pathname, SKIP = /\.(webm|mov)$/i, FILM = /^images\/load\/[^/]+\.mp4$/, WAIT = 3000, SLOW = 12000, FEW = 40;
 const TYPE = { js: 'text/javascript', json: 'application/json', html: 'text/html; charset=utf-8', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', mp3: 'audio/mpeg', css: 'text/css', svg: 'image/svg+xml' }, type = p => TYPE[p.split('.').pop()] || 'application/octet-stream';
 let list = null, asking = null;
 self.addEventListener('install', () => self.skipWaiting());
@@ -80,8 +80,10 @@ async function get(e, p) {
   try { const d = [...new Uint8Array(await crypto.subtle.digest('SHA-1', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 12); if (d === h && c) e.waitUntil(c.put(k, out()).catch(() => {})); } catch (x) {}
   return out();
 }
+// the films of the loading screen: fetched whole and stored by the page itself (pieces/corner/title/film.js), handed out from here. Not here yet: straight from the net, as it comes. A film asked for in ranges never passes through here
+async function film(e, p) { const h = list?.files[p]; try { const r = h && await (await caches.open(STORE)).match(key(encodeURI(p), h)); if (r) return r; } catch (x) {} return fetch(e.request); }
 self.addEventListener('fetch', e => {
   const q = e.request, u = new URL(q.url); if (q.method !== 'GET' || u.origin !== self.location.origin || !u.pathname.startsWith(HOME) || q.headers.has('range') || SKIP.test(u.pathname) || q.cache === 'no-store') return;
-  let p; try { p = decodeURIComponent(u.pathname.slice(HOME.length)); } catch (x) { return; } if (p === '' || p.endsWith('/')) p += 'index.html'; if (/^(v1|before|packs)\//.test(p) || p === 'files.json' || p === 'sw.js') return;
-  e.respondWith((async () => { if (q.mode === 'navigate') { await (asking ||= ask().finally(() => asking = null)); } else if (asking) await asking; await kept().catch(() => {}); return get(e, p); })());
+  let p; try { p = decodeURIComponent(u.pathname.slice(HOME.length)); } catch (x) { return; } if (p === '' || p.endsWith('/')) p += 'index.html'; if (/^(v1|before|packs)\//.test(p) || p === 'files.json' || p === 'sw.js' || /\.mp4$/i.test(p) && !FILM.test(p)) return;
+  e.respondWith((async () => { if (q.mode === 'navigate') { await (asking ||= ask().finally(() => asking = null)); } else if (asking) await asking; await kept().catch(() => {}); return FILM.test(p) ? film(e, p) : get(e, p); })());
 });
