@@ -3,14 +3,14 @@
 import * as T from 'three';
 import { cloud } from '../../weapons/fx.js';
 import { U, COMMON } from '../../../pieces/corner/look.js';
+import { TONES } from '../../../pieces/corner/santa/smoke.js';
 export const LIGHT = { tail: [.92, .78, .34], reach: [3.6, 7.4], head: [.84, .78, .46], far: 3.3 };
 const VERT = `uniform vec3 uFire; in vec4 ball; in vec4 data; in vec3 tint; out vec2 vQ; flat out vec4 vA; flat out vec3 vC, vF; out float vD; void main(){ vec4 q=viewMatrix*vec4(ball.xyz,1.); float d=-q.z, r=ball.w*sqrt(smoothstep(.5,1.5,d)); vec3 f=(viewMatrix*vec4(uFire,1.)).xyz-q.xyz; float l=length(f); vF=vec3(f.xy/max(length(f.xy),.01),1.-smoothstep(.5,2.6,l)); q.xy+=position.xy*r*1.1; vQ=position.xy*1.1; vA=data; vC=tint; vD=d; gl_Position=projectionMatrix*q; if(d<.3||r<.002) gl_Position=vec4(2.,2.,2.,1.); }`;
-const FRAG = COMMON + `in vec2 vQ; flat in vec4 vA; flat in vec3 vC, vF; in float vD; out vec4 o; uniform float uOn;
+const FRAG = COMMON + TONES + `in vec2 vQ; flat in vec4 vA; flat in vec3 vC, vF; in float vD; out vec4 o; uniform float uOn;
 void main(){ float l=length(vQ), a=atan(vQ.y,vQ.x)+vA.y, e=.78+.16*abs(sin(a*2.5+vA.z))+.06*abs(sin(a*4.+vA.z*3.)); if(l>e) discard; float g=texture(uNo,vQ*.16+vA.zz*.37).g, u=vA.x;
  // the rim crumbles, more the older it is; an old one goes to pieces from its shadow side
  float rim=smoothstep(.70-.45*u,1.,l/e); if(g<rim*.62+smoothstep(.45,1.,u)*.52) discard;
- float n=texture(uNo,vQ*.05+vA.z*.37).g-.5, up=(vQ.y-vQ.x*.35)/e+n*.4+.08*sin(a*5.), t=smoothstep(-.30,-.20,up), h=smoothstep(.28,.38,up);
- vec3 c=mix(vC*vec3(.62,.66,.68),vC*vec3(.82,.84,.82),t); c=mix(c,vC,h); float w=smoothstep(.02,.16,dot(vQ/e,vF.xy)+n*.5-.15)*vF.z*uOn; c=mix(c,vec3(1.06,.74,.40),w*.72); o=vec4(paper(fog(c,vD,0.)),1.); }`;
+ float n=wave(vQ*2.6+vA.zy)*.5, up=(vQ.y-vQ.x*.35)/e+n*.5; vec3 c=smokeTone(vC,up); float w=smoothstep(.02,.16,dot(vQ/e,vF.xy)+n*.5-.15)*vF.z*uOn; c=mix(c,vec3(1.06,.74,.40),w*.72); o=vec4(paper(fog(c,vD,0.)),1.); }`;
 export function coupefire(S) {
   const C = cloud(S), lamps = [null, null], P4 = U.uP.value, C4 = U.uC.value; let t = 0;
   const own = { uFire: { value: new T.Vector3() }, uOn: { value: 0 } }; C.body.material = new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: { ...U, ...own }, vertexShader: VERT, fragmentShader: FRAG }); C.line.layers.mask = 0;
