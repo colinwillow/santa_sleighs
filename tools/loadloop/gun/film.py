@@ -77,7 +77,7 @@ glow = lambda t: at(lum_, t) * (1 + .05 * math.sin(2 * math.pi * t * .75) + .03 
 swell = lambda i: max([0.] + [1 - abs(min((i - k + 120) % 240 - 120, 9) + .5) / 5 for k in SWAP if abs((i - k + 120) % 240 - 120 + .5) < 5])
 burst = lambda t: ease(max(0., 1 - max((BIG - t) / .15, (t - BIG) / .24)))
 # THE GLOW out of the white core of the fire (Colin: "a little bit of bloom"): 0 = none, 1 = a little, 2 = more. [narrow, nearly white; wide, orange]
-BLOOM = float(os.environ.get('BLOOM', 1)); GLOW = [1.15 * BLOOM, 1.7 * BLOOM]
+BLOOM = float(os.environ.get('BLOOM', 2)); GLOW = [1.15 * BLOOM, 1.7 * BLOOM]
 # upright he is as wide as the picture and the fire would be outside: the picture goes along with where he aims, by so much In the pause it comes back, so that what sits on his boot is in the picture
 PAN = {'tall': 138, 'side': 0}
 class Film:
