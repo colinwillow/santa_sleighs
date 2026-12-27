@@ -68,6 +68,8 @@ void main(){ float k=vK.x, sd=vK.y, a=atan(q.y,q.x), d=length(q), n=texture(uNo,
  else if(k<2.5){ float e=d-.70+n*.9+.12*sin(a*5.+sd*40.)+old; if(e>0.) discard; c=mix(D*1.25,W,st(.38,m*.6+.35*(q.y+.5))); c=mix(c,I*1.4,clamp(1.6+e/w,0.,1.)); }
  else if(k<3.5){ float s=fract(sin(floor((a+3.1416)*2.55+sd*5.)*91.7+sd*31.)*437.5), e=d-(.38+.55*s)*(.85+n*.7)+old; if(e>0.) discard; c=I*1.25; float g=texture(uNo,q*1.7+sd).b; if(g>.62) c=vec3(.80,.57,.20); else if(g<.34) c=vec3(.66,.20,.15); if(d<.2+n*.2) c=vec3(.72,.66,.50); }
 // one pane of a window: 8 cracked, 9 out (the lamp in the room still burns), 10 out in a dark window
+ // boards shot through: dark, raw torn wood along each board
+ else if(k>10.5){ float y=q.y*3.6+sd*5., row=floor(y), h=fract(sin(row*12.9+sd*70.)*437.5), h2=fract(sin(row*7.3+sd*31.)*437.5), t=abs(fract(y*2.5+h)-.5)*.34, r=q.x>0.?.40+.34*h:.40+.34*h2, e=length(q*vec2(.92,1.25))-r-t*step(.2,abs(q.x))+n*.12; if(e>0.||d>1.) discard; float g=texture(uNo,vec2(q.x*.22+sd,q.y*2.2)).r; c=e<-.17-n*.25+.05*h?vec3(.045,.055,.045):mix(vec3(.62,.42,.22),vec3(.93,.76,.50),st(.45,g)); if(fract(y)<.09&&e>-.2) c=I; if(e>-.025-w*.7) c=I; }
  else if(k>7.5){ float id=floor(sd), r0=fract(sd); if(k<8.5){ float s1=(a+3.1416)*1.4324+r0*9.+n*.08, h=fract(sin(floor(s1+.5)*12.9+r0*70.)*437.5), f=abs(fract(s1)-.5)*d*4.4; bool ln=f>d*2.2-.03-w*1.5, rg=abs(d-.40-.12*h)<.010+w*.6&&h>.35; if(!(ln||rg)&&d>.08) discard; c=I*1.5; }
   else { vec2 b=abs(q); float s1=(b.x>b.y?q.y*sign(q.x):-q.x*sign(q.y)+2.)*1.55+(b.x>b.y?(q.x>0.?0.:20.):(q.y>0.?40.:60.))+r0*7., h=fract(sin(floor(s1)*12.9+r0*70.)*437.5), e=1.-max(b.x,b.y)-.05-(.08+.62*h*h*h)*(1.-abs(fract(s1)-.35-.3*h)*1.7); if(e<0.) discard;
    vec2 R=vec2((q.x*.9+2.*(mod(id,3.)-1.))/3.,(q.y*.94+2.*floor(id/3.)-1.)*.5), z=R-vec2(.12,.42); bool lit=k<9.5; float l=length(z*vec2(1.25,.8)+vec2(0.,.12))+n*.12; c=lit?(l<.42?vec3(.80,.47,.15):l<.78?vec3(.58,.31,.12):vec3(.38,.20,.10)):vec3(.11,.17,.155);
@@ -171,7 +173,7 @@ export async function shots(S, cam, M, assets, sound) {
     return met; }
   // a lamp of the street that nobody needs just now: F.lamp() = its number or -1, F.light(number, where, how far, colour), without a place = given back
   const lamp = () => { const k = U.uP.value.findIndex(a => a.x < -90); if (k >= 0) U.uP.value[k].set(0, -50, 0, .001); return k; }, light = (k, at, far, c) => { if (k < 0) return; if (!at) { U.uP.value[k].set(-99, 0, 0, 1); return; } U.uP.value[k].set(at.x, at.y, at.z, far); U.uC.value[k].set(...c); };
-  const F = { cam, W, ray, blow, blast, glass, lamp, light, flock: (n, make) => flock(scene, M, n, make), loose, live, stuck, kinds, marks: K, spray, shake, foeHit, cols: { RED, CREAM, WHITE, GOLD, GREEN }, flash,
+  const F = { cam, W, ray, blow, blast, glass, lamp, light, flock: (n, make) => flock(scene, M, n, make), loose, live, stuck, kinds, marks: K, fit, spray, shake, foeHit, cols: { RED, CREAM, WHITE, GOLD, GREEN }, flash,
     fly(kind, from, d, power) { const k = kinds[kind], P = { kind, p: V().copy(from), v: V().copy(d).multiplyScalar(k.v), g: k.g, r: k.r, power, age: 0, a: rnd(0, 6.28), w: k.spin * rnd(.7, 1.3), s: kind === 'lump' ? rnd(.55, 1.2) : kind === 'candy' ? 2.1 : kind === 'lump' ? 1 : 1.25, len: 0 }; if (!k.g) { P.end = ray(P.p, d, 48); P.max = P.end ? P.end.t : 48; } live.push(P); return P; },
     // two pale strokes behind something that spins
     trail(p0, d) { strokes.push([p0.x - d.x * .5, p0.y, p0.z - d.z * .5, d.x, d.y, d.z]); },

@@ -34,4 +34,8 @@ def peg(w,h,S=3):
     for _ in range(26): x,y,l=r.random()*w*S,r.random()*h*S,20+r.random()*90;d.line((x,y,x+l,y+l*(r.random()-.5)),fill=(120,98,66),width=2)
     return i.resize((w,h),Image.LANCZOS)
 O.paste(peg(384,256),(1632,1728))
+# three pale puddles in the painted floor read as spilt paint (Dec 26): those tiles are copies of the same one two further on
+def dry(O):
+    for c,r,d in ((6,2,-2),(7,2,-2),(3,4,2),(4,4,2),(0,6,2)): O.paste(O.crop(((c+d)*64,512+r*64,(c+d+1)*64,576+r*64)),(c*64,512+r*64))
+dry(O)
 O.save(HERE+'/plates.webp',quality=84,method=6)

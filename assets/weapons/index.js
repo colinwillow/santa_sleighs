@@ -4,6 +4,7 @@ import { gatling } from './gatling.js'; import { sack } from './sack.js'; import
 import { spear } from './icicle.js';
 import { tapeGun } from './tape.js'; import { crossbow } from './crossbow.js';
 import { cannon } from './cannon.js'; import { stitch } from './stitch.js'; import { gloves } from './gloves.js'; import { snowball } from './snowball.js';
+import { shotgun } from './shotgun.js';
 import { toaster, slice } from './toaster.js';
 import { worn } from './worn.js';
 import { lit } from './lit.js';
@@ -15,6 +16,7 @@ export default {
     { id: 'ornament', name: 'Christmas ball with a pin', tags: ['weapon', 'thrown'], size: [.33, .36, .27], build: worn(ornament, { soot: 0, chips: 0, dirt: .05 }) },
     { id: 'milk', name: 'Milk bottle grenade', tags: ['weapon', 'thrown'], size: [.25, .47, .2], build: worn(P => milk(P)) },
     { id: 'milk_sour', name: 'Milk bottle, gone off', tags: ['weapon', 'thrown'], size: [.25, .47, .2], build: worn(P => milk(P, { sour: 1 })) },
+    { id: 'shotgun', name: 'Shotgun, two barrels', tags: ['weapon', 'gun', 'two hands'], size: [.2, .5, 1.15], build: worn(shotgun, { chips: 0, soot: .4, reach: .16, top: .5 }) },
     { id: 'bauble', name: 'Bauble launcher', tags: ['weapon', 'gun', 'two hands'], size: [.6, 1.06, 1.25], build: worn(P => launcher(P), { top: .5 }) },
     { id: 'toaster', name: 'The toaster', tags: ['weapon', 'gun', 'two hands'], size: [.86, .7, .9], build: worn(toaster, { soot: 0, top: .4 }) },
     { id: 'slice', name: 'Gingerbread slice', tags: ['weapon', 'shot'], size: [.62, .58, .12], build: P => slice(P) },

@@ -1,9 +1,10 @@
 // What answers in the shop. His hand is on everything before it moves (assets/touch/reach.js); recorded sounds, no words.
 //   the bell on the counter, the trout, the box of floats, the seat. And one gnome who only looks when nobody looks at him
 import * as T from 'three';
+import { HOLD } from '../weapons/hold.js';
 import { use } from '../use.js';
 import { toucher } from '../touch/reach.js';
-import { FY, HX, HZ, BAR, SEAT, TROUT, BACK, Z, GUNS5 } from './plan.js';
+import { FY, HX, HZ, BAR, SEAT, TROUT, BACK, Z, GUNS5, ASIDE } from './plan.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), c01 = x => Math.min(1, Math.max(0, x)), sm = (x, a = 0, b = 1) => { const k = c01((x - a) / (b - a)); return k * k * (3 - 2 * k); }, PI = Math.PI;
 // seconds from the moment his hand lies on it. bell: down at `at`, `way` metres; trout: how far he pushes the fish in; floats: how he drags the box over the edge; seat: how long his hand goes with the lid, how far, then it falls by itself
 const BELL = { near: .66, at: .12, way: .012, end: .34, hold: { weight: 0, size: [.05, .03, .05], grips: [{ kind: 'palm', at: [0, .026, 0], n: [0, -1, 0], r: 0, shape: { box: [.06, -.02, .026, .06] } }] } };
@@ -12,6 +13,8 @@ const BOX = { near: .62, stick: .22, time: .42, over: 1.15, back: 40, r: .043, h
 const LID = { near: .62, stick: .16, time: .52, down: 1.30, up: 1.75, g: 15, grips: n => ({ weight: .05, size: [.15, .33, .02], grips: [{ kind: 'pinch', at: [0, .336, -.008], n: [0, -1, 0], r: .012, shape: { box: [.09, .0, .336, .012] } }] }) };
 // when his mouth is open, in seconds of the song (audio/gu_trout, cut out of a recording: the syllables)
 const SONG = [[.0, .46], [.60, .42], [1.18, .44], [1.78, .66]];
+// a gun off the wall: seconds until it is off its hook, before him, weighed, at his side. off = metres up and out; see = where he looks at it, turn = how it lies there (pitch, yaw, roll)
+const TAKE = { near: .64, at: [.34, 1.45, 2.15, 3.30], over: .34, off: [.09, .10], see: [-.20, 1.10, .46], turn: [-.12, .95, 0] };
 export async function touch(A) {
   const H = A.him || globalThis.CORNER?.H; if (!H) return null; const TH = A.hands5 = await toucher(H), p = A.parts, P = H.P, say = (k, v = 1, r = 1) => A.say(k, v, r), list = [], w = V(), loc = v => A.root.localToWorld(w.copy(v)), face = (x, z) => V(x, 0, z).transformDirection(A.root.matrixWorld);
   const free = () => A.inside && !TH.busy && !TH.held && !globalThis.READER?.on, S = A.answers = {}; A.taken = new Set();
@@ -47,11 +50,27 @@ export async function touch(A) {
       else if (k > 0) { if (k === 1 && near) say('gu_stone', .32, 1.5); k = Math.max(0, k - dt / .16); g.rotation.set(rest[who].x + pv * .6 * k, Math.max(-1.35, Math.min(1.35, y)) * k, 0); if (k === 0) { g.rotation.copy(rest[who]); if (seen > 0) who = (who + 1 + Math.floor(Math.random() * 5)) % 6; } } } }); }
   // ---- the way to the Nugget, from both sides
   for (const s of [1, -1]) { const at = V(BACK.x - .1, FY + 1, -(HZ + Z) / 2 + s * .2); use({ get of() { return s > 0 ? A : A.yard; }, at: () => loc(at), r: 1.25, up: 9, icon: 'door', edge: () => p.yarddoor, when: () => !TH.busy && !TH.held && !!A.yard && (s > 0 ? A.inside : !!A.inYard) && (A.state.yard.k === 0 || A.state.yard.k === 1), go: () => A.act('yard') }); }
-  // ---- the guns on the board: he takes one down by its body, and from then on it is his (assets/weapons/arm.js). Its hook stays empty
-  { const UPR = { kind: 'ball', at: [0, -.05, .16], n: [0, -1, 0], r: .045 }, SIDE = { kind: 'ball', at: [-.09, .02, .10], n: [1, 0, 0], r: .045 }; for (const [n, x, y5] of GUNS5) { const k = A.kids['gun_' + n]; if (!k) continue; const g = k.root, p0 = g.position.clone(), d = V(); let got = false, ready = false;
-    // on the board it stops nobody: the crossbow held him off with its own nose
-    g.getWorldPosition(d); for (const s of H.S.solids) if (s.n === n && Math.hypot(s.x - d.x, s.z - d.z) < 1) s.y0 = s.y1 = -99;
-    const h = { g, T: { weight: .5, size: [.2, .3, .1], grips: [n === 'crossbow' ? UPR : SIDE] }, face: V(0, 0, 1), depth: .10, near: .66, say() {}, then: null, gone() { if (!got) g.position.copy(p0); }, drive(x5, dt) { if (x5 <= dt * 1.01) { say('gu_scrape', .25, 1.6); if (!ready) { ready = true; globalThis.ARM?.ready(n); } } const u = sm(x5, .12, .40), w = sm(x5, .30, .72); g.position.set(p0.x, p0.y + .07 * u - .16 * w, p0.z + .16 * w); if (x5 < .74) return .05 * u; got = true; A.taken.add(n); g.position.copy(p0); g.visible = false; say('gu_click', .7, .8); const M = globalThis.ARM; M?.ready(n).then(() => M.pick(n)); return false; } };
-    offer(V(x, FY + y5, -HZ + .2), g, h, { when: () => !got && !!globalThis.ARM && !globalThis.ARM.swinging, use: { r: 1.15 } }); } }
+  // ---- the guns on the board. ONE gun from the hook into the hold (Colin, Dec 26: "it disappears and all of a sudden it's in his hand"): his hand closes round the handle he will carry it by, lifts it off, turns it before him on the way, the left hand comes to the foregrip, he weighs it, lets it down to his side, and there the weapons take it over where it is (ARM.adopt)
+  { const Q = () => new T.Quaternion(), CARRY5 = { kind: 'round', axis: [0, 0, 1], r: .030 }, SECOND5 = { kind: 'round', axis: [0, 1, 0], r: .032 }, m4 = new T.Matrix4(), e5 = new T.Euler(), me = Q();
+    // where the handle is, seen from him (x to his left, y up from his soles, z ahead), and how the gun lies: pitch, yaw, roll
+    const pose5 = (o, at, rot) => { me.setFromAxisAngle(new T.Vector3(0, 1, 0), P.yaw); o.p.set(...at).applyQuaternion(me).add(P.pos); o.q.setFromEuler(e5.set(...rot, 'YXZ')).premultiply(me); return o; }, mk = () => ({ p: V(), q: Q() });
+    for (const [n, x, y5] of GUNS5) { const k = A.kids['gun_' + n]; if (!k) continue; const g = k.root, K = HOLD[n], low = K.low || K, C5 = k.P.spots[low.first || 'grip'].at, S5 = k.P.spots.second?.at, home = g.position.clone(), hq = g.quaternion.clone(), hs = g.scale.x, d = V(); let got = false, ready = false, out = 0, due = false, on5 = 0;
+      // on the board it stops nobody: the crossbow held him off with its own nose
+      g.getWorldPosition(d); for (const s of H.S.solids) if (s.n === n && Math.hypot(s.x - d.x, s.z - d.z) < 1) s.y0 = s.y1 = -99;
+      const back = () => { g.position.copy(home); g.quaternion.copy(hq); g.scale.setScalar(hs); }, from = mk(), up = mk(), see = mk(), side = mk(), now = mk(), inv = new T.Matrix4(), pq = Q(), c5 = V();
+      // the gun so that its handle lies at now.p
+      const lay = s => { g.parent.updateWorldMatrix(true, false); g.parent.getWorldQuaternion(pq); c5.set(...C5).multiplyScalar(s).applyQuaternion(now.q); g.position.copy(now.p).sub(c5); g.parent.worldToLocal(g.position); g.quaternion.copy(pq.invert()).multiply(now.q); g.scale.setScalar(s); g.updateMatrixWorld(true); }, mix = (a, b, u) => { now.p.lerpVectors(a.p, b.p, u); now.q.slerpQuaternions(a.q, b.q, u); };
+      const h = { g, side: 'Right', T: { weight: .5, size: [.2, .3, .1], grips: [{ ...CARRY5, at: C5 }] }, face: V(ASIDE[n] || 0, 0, 1).normalize(), depth: .10, near: TAKE.near, say() {}, then: null, gone() { if (!got) { back(); if (TH.ex.Left && !TH.ex.Left.t) TH.ex.Left.out = true; } },
+        drive(t, dt, S1) { const [t0, t1, t2, t3] = TAKE.at; if (t <= dt * 1.01) { out = 0; back(); g.updateWorldMatrix(true, false); g.matrixWorld.decompose(from.p, from.q, c5); from.p.set(...C5).applyMatrix4(g.matrixWorld); say('gu_scrape', .25, 1.6); if (!ready) { ready = true; globalThis.ARM?.ready(n); } }
+          // off the hook: up and towards him
+          up.p.copy(from.p).addScaledVector(h.face, TAKE.off[1]); up.p.y += TAKE.off[0]; up.q.copy(from.q);
+          const w = t > t1 && t < t2 ? Math.sin((t - t1) / (t2 - t1) * PI * 2) * sm(t, t1, t1 + .15) * (1 - sm(t, t2 - .15, t2)) : 0; pose5(see, [TAKE.see[0], TAKE.see[1] - .035 * w, TAKE.see[2]], [TAKE.turn[0] + .10 * w, TAKE.turn[1], TAKE.turn[2] + (low.rot?.[2] || 0) * .55]); pose5(side, low.at, low.rot || [0, 0, 0]);
+          const s = hs + (K.s - hs) * sm(t, t0, t1), u0 = sm(t, 0, t0), u1 = sm(t, t0 * .8, t1), u2 = sm(t, t2, t3); mix(from, up, u0); if (u1 > 0) { up.p.copy(now.p); up.q.copy(now.q); mix(up, see, u1); } if (u2 > 0) { up.p.copy(now.p); up.q.copy(now.q); mix(up, side, u2); } lay(s);
+          if (S5 && t > t1 - .42 && t < t2 - .05 && !TH.ex.Left) TH.ex.Left = { grip: { ...SECOND5, at: S5 }, k: 0, at: m => m.copy(g.matrixWorld) }; if (t > t2 && TH.ex.Left && !TH.ex.Left.t) TH.ex.Left.out = true;
+          S1.body = 1 - sm(t, t0, t1 + .2); if (t > t1 && t - dt <= t1) say('gu_click', .4, .7);
+          if (t < t3) return u0 < 1 ? .04 * Math.sin(u0 * PI) : .001; if (!got && (out += dt) < 6) { due = true; return .001; } if (!got) { due = false; back(); S1.hand = 1; return false; } /* his arm lets go of the place in the air as softly as the hold takes it over */ on5 += dt; S1.hand = 1 - sm(on5, 0, TAKE.over); return on5 < TAKE.over ? .001 : false; } };
+      // the hand-over itself stands between two pictures: there his hand and the gun are both where they were last seen, so nothing moves by it
+      list.push({ step() { if (!due || got) return; due = false; g.updateWorldMatrix(true, false); if (!globalThis.ARM?.adopt(n, g.matrixWorld, 'Body')) return; got = true; A.taken.add(n); g.visible = false; say('gu_click', .7, .8); } });
+      offer(V(x, FY + y5, -HZ + .2), g, h, { when: () => !got && !!globalThis.ARM && !globalThis.ARM.swinging, use: { r: 1.15 } }); } }
   return { step(dt) { dt = Math.min(dt, .1); for (const l of list) l.step(dt); }, TH };
 }

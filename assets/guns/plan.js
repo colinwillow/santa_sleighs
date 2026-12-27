@@ -9,10 +9,14 @@ export const cell = (p, nx, ny, i) => [p[0] + (i % nx) * p[2] / nx, p[1] + Math.
 export const DOOR = { x: 2.05, w: 1.05, h: 2.15 }, BACK = { x: 2.55, w: .95, h: 2.12 }, WINF = { x0: -2.95, x1: .8, y0: .62, y1: 2.2, dz: .52 };
 // the counter from the left wall to its free end; the board with the guns; what hangs on it: name in assets/weapons, x, y from the floor, size
 export const BAR = { x0: -HX, x1: 1.35, z0: -1.0, z1: -.30, h: 1.04 }, PEG = { x0: -2.86, x1: 1.90, y0: 1.06, y1: 2.06 };
-export const GUNS5 = [['bauble', -2.22, 1.56, 1.12], ['crossbow', -1.06, 1.60, 1.12], ['toaster', .10, 1.50, 1.18], ['snowblower', 1.22, 1.56, 1.12]], PRICE = ['12', '9', '3', '40'];
+export const GUNS5 = [['bauble', -2.22, 1.56, 1.12], ['crossbow', -1.06, 1.60, 1.12], ['toaster', .10, 1.37, 1.18], ['snowblower', 1.22, 1.48, 1.12], ['shotgun', -1.86, 1.02, 1.0]], PRICE = ['12', '9', '3', '40', '24'];
+// where the price hangs: beside the gun, up from the lower edge of the board; and the two hooks of a gun that does not lie on the usual ones: [x, y] from its own place
+export const TAG = [[.62, .46], [.40, .44], [.40, .20], [.40, .20], [.42, .12]], HOOKS = { shotgun: [[-.50, .245], [.03, .175]] };
+// the plain ones below them: which, x, y from the floor, tilt
+export const IRONS = [['rifle', -.31, 1.19, .015], ['revolver', 1.09, 1.20, .06]];
 export const GNOMES = [-2.34, -1.54, -.74, .06, .86, 1.66], GY = 2.44, SEAT = [-3.19, 1.66], TROUT = { z: 2.02, y: 1.74, l: 1.36 };
 // who comes later stands here: [x, z, which way she or he looks]
-export const LADY = [.72, -1.34, 0], DEER = [-.62, .18, 2.6];
+export const LADY = [1.04, -1.34, 0], DEER = [-.62, .18, 2.6];
 // what fills the middle: the low double shelf (x0, x1, z0, z1, height), the carousel of lures, the bin of snowballs, the snowman who is out of air
 export const ISLE = { x0: -1.72, x1: -.06, z0: .92, z1: 1.36, h: .92 }, SPIN = [.28, 1.14], BIN = [1.74, .02], FLAT = [3.04, -1.88], LEFT = 1.12;
 // roof: the ridge runs away from the street, a hand's breadth off the middle; the left eave is higher than the right one. The house has been leaning since before the factory
@@ -24,3 +28,5 @@ export const YARD = { hx: 5, z0: -Z, z1: -15, fence: 2.15 }, PLANK = { x0: -2.3,
 // what stands there to be shot at. gnomes: x, y (of the feet), z, turned; cans: x, y, z; baubles: x, how far they hang; the deer runs from -x to x
 export const SHELVES = [[-2.75, -.15, .72, -10.6], [.35, 3.1, 1.16, -11.9], [-3.6, -2.3, 1.0, -12.7]];
 export const AIMS = { gnomes: [[-2.3, .72, -10.6, .15], [-.75, .72, -10.6, -.1], [.80, 1.16, -11.9, -.05], [2.6, 1.16, -11.9, -.2], [-3.0, 1.0, -12.7, .2]], cans: [[-1.72, .72, -10.6], [-1.51, .72, -10.6], [-1.61, .95, -10.6], [1.62, 1.16, -11.9], [1.83, 1.16, -11.9], [1.72, 1.39, -11.9]], baubles: [-2.0, -1.1, -.1, .9, 3.5], wire: [2.16, -13.0], rail: { z: -13.9, y: .62, x: 3.1 } };
+// he does not stand straight before every gun: how far to his right he goes from its handle, as a part of the way to it (another gun hangs over this one, at the height of his head)
+export const ASIDE = { shotgun: .62 };
