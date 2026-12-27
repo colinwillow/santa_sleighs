@@ -28,6 +28,7 @@ Everything older about the hat (springs, flips, plucking it, hovering over him) 
 - Triangles with outline: worn 717, in the air 2,140.
 - The lens: in a fall it stays at most `CAM.behind` (.85 m) above where it belongs, so his boots stay in the picture.
 - THE TAIL IS A WINDSOCK in the air (`santa/hatsock.js`, table `SOCK`; Colin, Dec 27: "when it falls, the peak ... would go straight up ... like those things that go in the wind and show you which way the wind is going"). A third shape, straight (`HAT.sock` in hatmesh.js), and seven links that the air moves: falling = straight up, rising = it whips over, chasing him = streams out behind, slow = goes soft and tips over. Straight from .30 m off his head on, falls over to its side over the last .40 m (`LIFE.shape.tail`). Thrown too (`O.flies`); in his hand and on his belt it is as before.
+- The WHOLE hat turns into the wind, not only its tail (`LIFE.wind`): sprinting the opening leans forward and down, up to 50 degrees, upright again as it arrives; thrown too (`HAT.lean` in hatthrow.js).
 - `?hat=dec27b` = the crooked tail of before, to compare.
 - `?hat=old` = the old one everywhere, `?hat=dec27` = the whole one on his head too.
 
