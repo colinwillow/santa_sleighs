@@ -2,7 +2,7 @@
 // TWO STATES. ON: it sits on its seat, his head's own matrix (hatoff.js), nothing of it moves but its tail. OFF: it has its own place and its own speed in the world and is never faster than TOP. Each step it wants to go to his head as fast as it may (and no faster than it can still brake for), and its speed changes towards that softly. It never jumps from one place to another. No noise, no flips, no dice.
 //   const L = await hatLife(S, H, X)      L.step(dt) with his step, L.run() last before the picture, when head and camera stand still
 //   mode: head (on it) | off (in the air; why: sprint fall dash shot hit storm throw) | hand (hatthrow.js has it)
-//   L.take(), L.give()  the long throw takes it and gives it back      L.storm(on, heat), L.kick()  the snowballs (assets/weapons/snowballs.js)      L.shot(strength, yaw)  he shoots      L.struck(dir, bite, big)  he is hit      L.home()  come now      L.sit()  on his head at once, only where nobody sees it
+//   L.take(), L.give()  the long throw takes it and gives it back; whoever has it may set O.hold(head), called here last before the picture, and null it again (monsters/hollowfight.js: flat on his head)      L.storm(on, heat), L.kick()  the snowballs (assets/weapons/snowballs.js)      L.shot(strength, yaw)  he shoots      L.struck(dir, bite, big)  he is hit      L.home()  come now      L.sit()  on his head at once, only where nobody sees it
 // ?hat=1 or the hat on the pause menu: three sliders (hattune.js)
 import * as T from 'three';
 import { hatOff } from './hatoff.js';
@@ -140,7 +140,7 @@ export async function hatLife(S, H, X) {
     // how fast he goes: from where he is, not from what he wants. A jump of the whole world (a door, a new place) is no speed: it comes along
     if (dt > 1e-4) { b.subVectors(P.pos, p0).setY(0).divideScalar(dt); if (b.length() > 45 || h0.distanceTo(h1) > 3) { A.p.add(c.subVectors(h1, h0)); h0.copy(h1); b.set(P.vel.x, 0, P.vel.z); } bs.copy(b).clampLength(0, 20); hs.subVectors(h1, h0).divideScalar(dt).clampLength(0, 30); /* his head nods: along the ground he counts, not it */ hs.x = bs.x; hs.z = bs.z; } p0.copy(P.pos);
     { n.subVectors(h1, P.pos); if (!bobbed || n.distanceTo(bob) > .8) { bobbed = true; bob.copy(n); s1.copy(h1); } /* turning over his head goes round and round: it follows him, not that */ if (!balled()) bob.lerp(n, 1 - Math.exp(-2.5 * dt)); s0.copy(s1); s1.copy(P.pos).add(bob); if (s0.distanceTo(s1) > 2) s0.copy(s1); }
-    if (mode === 'hand') return dt;
+    if (mode === 'hand') { O.hold?.(head); return dt; }
     // only when he himself is not to be seen, or wears another one, does it go back without flying
     if (!B.root.visible || !own()) { if (free0 || mode !== 'head') sit(); A.p.copy(h1); return dt; } lens();
     if (dt <= 1e-4) { return dt; }
