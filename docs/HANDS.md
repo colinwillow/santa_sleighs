@@ -25,6 +25,8 @@
 - **The RIGHT hand does the rest**: weapon, drinking, throwing, taking things, digging in the bag, knocking.
 - **It is empty until he needs it.** The next ornament hangs at his belt before his right hip. Button pulled: off the belt, pin with the teeth, aim, throw. Pull taken back: pin in, back on the belt.
 - **A weapon in the right hand** goes behind his right hip while he drinks or throws (`G.tuck` in `assets/weapons/hold.js`, driven by `milk.js`) and comes back by itself. Nothing shoots meanwhile. What the left hand holds stays there.
+- **What the button shows is in his right hand, with the bag too** (Dec 27). `bag: 1` in `assets/weapons/list.js` = he uses it with one hand and keeps the bag: shotgun, crossbow, toaster, hand guns, cane, bell, star, icicle. Everything else is in his hand as well, but shooting it drops the bag; it lies there until he picks it up.
+- **It is still out of his hand only** when he chose the mitten; both hands are in the bag or under it (behind his hip); something else is in his hands (reading, eating, a thing he took, driving); in talks, asleep, at a door delivering, inside rooms, in the chimney.
 
 ## Two guns, two directions (behind a switch in the pause menu, off at first)
 The game he remembers: one arm shoots where he looks, the other where he runs. Here: while held up, one gun always shoots at the sight. The other one takes the left stick's direction, helped to the nearest enemy there. The arm on that side does it (running left = the left arm goes out, running right = the right arm, and the other one takes the sight), so no arm ever crosses his body. Standing, running ahead or towards the camera: both at the sight.

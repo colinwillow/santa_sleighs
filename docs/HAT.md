@@ -63,3 +63,6 @@ His words: "if he runs or if he jumps or if he moves ... the hat just lags behin
 
 **Checks.** `node tools/hat.mjs "hunt=gnome" 60 1` plays by itself and counts. "Bald" there means the loose hat is drawn, even a centimetre over his head; "farther than a hand" and "farther than .35 m" are what the eye sees.
 Film `images/feedback/push/corner/hat_seek.mp4` (stand, walk, run, sharp turns, dash, jump, running jump, double jump, roll, fight), paths `hat_seek.jpg`.
+
+## THE KICK OF A SHOT (Colin, Dec 27: with the shot the hat "goes up, shoots back a little bit, and then comes down")
+`FIGHT.hat.life.shot(strength, yaw)`, once for each shot (weapons call it). Strength 1 = the shotgun, a pistol about .4, one round of a fast gun about .1; yaw = where he shoots, if not where he stands. The shotgun: 33 cm up, 13 cm back, hangs .4 s, sits again after .8 s. The next shot throws it up again and higher, `near` keeps it close; quick small rounds add up until it floats. Numbers: `LIFE.shot`.
