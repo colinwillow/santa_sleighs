@@ -28,6 +28,10 @@ const RUSH = { from: .3, full: 3, every: .026, life: .72, keep: .86, slow: .5, c
 // THE LOOK, for whoever draws smoke (weapons/fx.js, cars/drive/coupefire.js, the chimneys in houses/parts.js): three hard tones and one slow wave for their edges. smokeTone(its light colour, up) up: -1..1 = from the underside to the top; the light comes from above and a little from the left, LIT = that direction
 export const LIT = [-.34, .94], DIM = [[1, 1, 1], [.76, .80, .805], [.50, .565, .58]];
 export const TONES = `float wave(vec2 p){ return sin(p.x+1.7*sin(p.y*.8+.6))*.55+sin(p.y*1.3+1.4*sin(p.x*.9+2.1))*.45; }
+// one round ball of smoke: q = the place on it (-1..1), w = a pixel there; its shadow is a crescent with a round edge, like the cigar's (below)
+vec3 smokeBall(vec3 c,vec2 q,float w){ vec2 l=vec2(-.34,.94); float a=length(q-l*.50)-.86, b=length(q-l*.66)-1.26; c=mix(c,c*vec3(.77,.82,.84),smoothstep(-w,w,a)); return mix(c,c*vec3(.75,.80,.815),smoothstep(-w,w,b)); }
+// a puff is four of them in a heap: how far q is outside it (minus = inside), p = the place on the one that is in front. s: turned by, which one
+float smokeHeap(vec2 q,vec2 s,out vec2 p){ float m=9., top=-1.; p=q; for(int i=0;i<4;i++){ float f=float(i), a=s.x+f*2.0944+.5*sin(s.y*(1.7+f)), r=i==3?.68:.45+.07*sin(s.y*(2.3+f)); vec2 d=(q-(i==3?vec2(0.):vec2(cos(a),sin(a))*.47))/r; float l=length(d), z=r*sqrt(max(0.,1.-l*l))+(i==3?.05:.05*f); m=min(m,(l-1.)*r); if(l<1.&&z>top){ top=z; p=d; } } return m; }
 vec3 smokeTone(vec3 c,float up){ return c*(up>.30?vec3(1.):up>-.14?vec3(.76,.80,.805):vec3(.50,.565,.58)); }`;
 export function smoke(scene, size = 1) {
   if (!(size > 0)) size = .35; const K = SMOKE, N = K.n, MOST = N * K.lumps.length + 1, pts = Array.from({ length: N }, () => ({ p: new T.Vector3(), v: new T.Vector3(), age: 9, life: 1, s: 0, k: 1, d: 0, o: 0, q: 0, gap: 0, f: 0 }));
