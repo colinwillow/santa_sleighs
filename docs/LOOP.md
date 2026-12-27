@@ -91,3 +91,16 @@ He asked for a sack button that fills up, and: "do you have a limited amount of 
 - Yes, limited; full = heavier, small pieces bounce off (built). Emptying = the machine in the garage (built). It is the ENGINE of the game, not its point: the point is what you build from it and what you dare to face at night.
 - The tension: a full bag is worth most and slows him down most. Go home now, or one more street?
 - At most three kinds, told apart at a glance: TOY PIECES (many, feed the machine), SPECIAL PARTS (rare, one glowing thing from a big enemy or a secret place: a rocket motor, a bell, a vacuum; two of them make a contraption), PRESENTS that are still whole (not for the machine: they go back to the kid they belong to). Firewood and the like is carried by hand or car, not in the bag.
+
+## THE LOOP IN ONE GO (Colin asked, 2026-12-27; producer's proposal, NOT decided)
+His questions: "maybe they're not just toys, maybe this is like the pieces, upgrade your car, your sleigh, your weapons ... your garage, your shop ... the shop itself can make better stuff ... better presents for kids. Maybe you do drop them off ... are you saving the city? Are you saving Christmas? Are you just fighting back against the toys that you accidentally created?"
+**One sentence:** you broke Christmas, and you have to fix it before anybody finds out it was you.
+1. NIGHT: smash evil toys on one street, get the pieces into the bag, get the bag home.
+2. MACHINE: the pieces become one of two things, and there are never enough for everything: something FOR HIM (weapon, car, sleigh, a better machine) or a GOOD PRESENT for a kid.
+3. DAY: deliver the presents (short, sneaky, funny), talk, get yelled at, plow, drive, drink milk. A new part or a hint comes out of it.
+4. THE STREET IS FIXED when its kids have their presents: lights go on, people come out, a shop opens, the next street can be reached. The toys there stay away.
+Then a bigger street, bigger toys. The titan guards the street's last present.
+- The choice in step 2 IS his character: first he takes everything for himself, later the player catches himself giving the good pieces away.
+- Upgrades in three places only: what he holds, what he drives, the workshop (more lamps, joins better things, faster).
+- Answer to "saving Christmas?": officially he is only cleaning up his mess.
+Smallest test: Home Street, one night, one bag, one choice at the machine, one present for one kid, lights on.
