@@ -1,7 +1,7 @@
 // THE LOADING NEVER HANGS, AND ONE SEES HOW FAR IT IS (Colin, Dec 27: "it seems to just show this indefinitely"). Plain script in the head of start.html, before anything else, so that it works when nothing else does.
-//   GUARD.ready     the packs are on their way (sw.js), or this phone does without them: then the game may be asked for
+//   GUARD.ready     the film runs (film.js comes before this) and the packs are on their way (sw.js), or this phone does without them: then the game may be asked for
 //   GUARD.ahead()   then: all modules of the pack at once
-//   GUARD.code      the code is here (without packs: nearly half of everything): time for the film (loop.js)
+//   GUARD.code      the code is here (without packs: nearly half of everything)
 //   GUARD.stage(p)  cover.js: how much of the work after the files is done, 0 .. 1.   GUARD.p = all of it, 0 .. 1, never back; GUARD.on = f(p)
 //   GUARD.idle()    for so many seconds nothing has moved (strips.js: then flat paint has to do for a picture)
 //   GUARD.sure()    the scene stands: from here cover.js opens it in any case, no second opening of the page
@@ -32,8 +32,8 @@
   // all modules at once instead of one finding out about the next
   var js = []; G.ahead = function () { var at = document.createDocumentFragment(); js.forEach(function (f) { var o = document.createElement('link'); o.rel = 'modulepreload'; o.href = f; at.append(o); }); document.head.append(at); js = []; };
   var nap = function (ms) { return new Promise(function (k) { setTimeout(k, ms); }); };
-  G.ready = !W || !(/\.github\.io$/.test(location.hostname) || window.FRESH) || /[?&]fresh=0(&|$)/.test(location.search) ? Promise.resolve() : Promise.race([nap(5000), new Promise(function (ok) {
+  G.ready = !W || !(/\.github\.io$/.test(location.hostname) || window.FRESH) || /[?&]fresh=0(&|$)/.test(location.search) ? FILM.first : FILM.first.then(function () { return Promise.race([nap(5000), new Promise(function (ok) {
     function ask() { var c = new MessageChannel(); c.port1.onmessage = function (e) { var m = e.data; if (m.ready) { if (!m.all) bytes = 1; js = m.js || []; ok(); } if (m.code || m.ready && !m.all) code(); if (m.got) { bytes = Math.max(bytes, m.got / m.all); moved(); } }; W.controller.postMessage({ packs: 1 }, [c.port2]); }
     if (W.controller) ask(); else W.addEventListener('controllerchange', ask, { once: true });
-  })]);
+  })]); });
 })();
