@@ -5,6 +5,7 @@ import { spear } from './icicle.js';
 import { tapeGun } from './tape.js'; import { crossbow } from './crossbow.js';
 import { cannon } from './cannon.js'; import { stitch } from './stitch.js'; import { gloves } from './gloves.js'; import { snowball } from './snowball.js';
 import { shotgun } from './shotgun.js';
+import { rifle } from './rifle.js'; import { pistol } from './pistol.js'; import { belt } from './belt.js';
 import { toaster, slice } from './toaster.js';
 import { worn } from './worn.js';
 import { lit } from './lit.js';
@@ -17,6 +18,13 @@ export default {
     { id: 'milk', name: 'Milk bottle grenade', tags: ['weapon', 'thrown'], size: [.25, .47, .2], build: worn(P => milk(P)) },
     { id: 'milk_sour', name: 'Milk bottle, gone off', tags: ['weapon', 'thrown'], size: [.25, .47, .2], build: worn(P => milk(P, { sour: 1 })) },
     { id: 'shotgun', name: 'Shotgun, two barrels', tags: ['weapon', 'gun', 'two hands'], size: [.2, .5, 1.15], build: worn(shotgun, { chips: 0, soot: .4, reach: .16, top: .5 }) },
+    { id: 'rifle', name: 'Automatic rifle, a tin of rounds', tags: ['weapon', 'gun', 'two hands'], size: [.36, .62, 1.44], build: worn(rifle, { chips: 0, soot: .4, reach: .16, top: .5 }) },
+    { id: 'rifle_far', name: 'Automatic rifle, from far away', tags: ['weapon', 'gun', 'far'], size: [.36, .62, 1.44], opt: { far: 1 }, build: worn(rifle, { chips: 0, soot: .4, reach: .16, top: .5 }) },
+    { id: 'pistol', name: 'Fat pistol, a bell for a hammer', tags: ['weapon', 'gun', 'hand gun'], size: [.15, .5, .6], build: worn(pistol, { chips: 0, soot: .4, reach: .16, top: .5 }) },
+    { id: 'pistol_left', name: 'Fat pistol, its twin', tags: ['weapon', 'gun', 'hand gun'], size: [.15, .5, .6], opt: { left: 1 }, build: worn(pistol, { chips: 0, soot: .4, reach: .16, top: .5 }) },
+    { id: 'pistol_far', name: 'Fat pistol, from far away', tags: ['weapon', 'gun', 'far'], size: [.15, .5, .6], opt: { far: 1 }, build: worn(pistol, { chips: 0, soot: .4, reach: .16, top: .5 }) },
+    { id: 'belt', name: 'Belt gun, fed from a lunch box', tags: ['weapon', 'gun', 'two hands'], size: [.6, .74, 1.64], build: worn(belt, { chips: 0, soot: .4, reach: .16, top: .5 }) },
+    { id: 'belt_far', name: 'Belt gun, from far away', tags: ['weapon', 'gun', 'far'], size: [.6, .74, 1.64], opt: { far: 1 }, build: worn(belt, { chips: 0, soot: .4, reach: .16, top: .5 }) },
     { id: 'bauble', name: 'Bauble launcher', tags: ['weapon', 'gun', 'two hands'], size: [.6, 1.06, 1.25], build: worn(P => launcher(P), { top: .5 }) },
     { id: 'toaster', name: 'The toaster', tags: ['weapon', 'gun', 'two hands'], size: [.86, .7, .9], build: worn(toaster, { soot: 0, top: .4 }) },
     { id: 'slice', name: 'Gingerbread slice', tags: ['weapon', 'shot'], size: [.62, .58, .12], build: P => slice(P) },
