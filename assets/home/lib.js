@@ -1,4 +1,5 @@
 // Shapes the whole home set shares: round things, soft things, cloth from the atlas, small food.
+import { bottle as milkBottle } from '../milkbottle.js';
 import * as T from 'three';
 import { INK, RIM, rnd } from '../../pieces/corner/build.js';
 import { A } from './atlas.js';
@@ -44,7 +45,7 @@ export function patch(B, x, y, z, w, h, seed, o = {}) { const R = rnd(seed), n =
 export const foot = (B, x, z, h, r0, r1, dx = 0, dz = 0, o = {}) => B.pipe([[x + dx, 0, z + dz], [x, h, z]], r0, { r2: r1, c: K.wood, t: 'wood', ...o }, 7);
 
 // --- food and small things, origin on the shelf ---
-export function milk(B, x, y, z, s = 1, full = .8) { B.push(x, y, z, 0, 0, 0, s); const g = K.milk; lathe(B, [[.046, 0], [.05, .01], [.05, .14], [.043, .167], [.024, .2], [.022, .25]], { c: full ? g : K.glass, gloss: 1 }, 10); if (full < 1 && full) lathe(B, [[.0505, .005 + .16 * full], [.0445, .1655], [.0245, .2005], [.0225, .235]], { c: 0xb9d0c0, gloss: 1, hull: 0 }, 10); cyl(B, 0, .247, 0, .03, .014, { c: K.red, ink: 0, seg: 8 }); { const n = new T.CylinderGeometry(.0515, .0515, .07, 4, 1, true, -.65, 1.3); n.translate(0, .075, 0); B.add(n, { pl: A.cow, cut: 1, c: 0xffffff, ink: 0 }); } B.pop(); }
+export function milk(B, x, y, z, s = 1, full = .8) { B.push(x, y, z, 0, 0, 0, s); milkBottle(B, { full }); B.pop(); }
 export function jar(B, x, y, z, r, h, c, lid = K.creamD) { B.push(x, y, z); lathe(B, [[r * .97, 0], [r, h * .78], [r * .8, h * .92]], { c, gloss: 1 }, 9); cyl(B, 0, h * .9, 0, r * .86, h * .13, { c: lid, t: 'metal', ink: .005, seg: 9, hull: 0 }); B.quad([-r * .6, h * .25, r * .84], [r * .6, h * .25, r * .84], [r * .6, h * .58, r * .84], [-r * .6, h * .58, r * .84], { c: 0xd8caa0, ink: .005 }); B.pop(); }
 export function bottle(B, x, y, z, r, h, c, cap = K.red) { B.push(x, y, z); lathe(B, [[r, 0], [r, h * .55], [r * .4, h * .78], [r * .4, h * .92]], { c, gloss: 1 }, 7); cyl(B, 0, h * .9, 0, r * .5, h * .1, { c: cap, ink: 0, seg: 6, hull: 0 }); B.pop(); }
 // what is left of a cookie after one bite: flat on y = 0, the bite towards +z; for a cookie of radius r. hands.js shows it instead of the whole one

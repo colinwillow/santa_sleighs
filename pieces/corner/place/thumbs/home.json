@@ -1,6 +1,6 @@
 [
- ["fridge","Refrigerator",5775,4],
- ["fridge_teal","Refrigerator, teal",5775,4],
+ ["fridge","Refrigerator",6139,3],
+ ["fridge_teal","Refrigerator, teal",6139,3],
  ["fireplace","Fireplace, brick",5180,5],
  ["fireplace_stone","Fireplace, stone",5900,5],
  ["tree","Christmas tree",5775,3],
@@ -25,7 +25,7 @@
  ["chair","Kitchen chair",904,3],
  ["chair_broken","Kitchen chair, a stick missing",888,3],
  ["chair_tube","Kitchen chair, steel tube",660,3],
- ["counter","Kitchen counter with sink",2830,4],
+ ["counter","Kitchen counter with sink",4740,3],
  ["wall_cupboard","Wall cupboard",2227,3],
  ["pendant","Hanging lamp",373,3],
  ["tube_lamp","Ceiling tube lamp",220,3],
@@ -50,7 +50,7 @@
  ["wallpaper","Papered wall",44,2],
  ["wallpaper_torn","Papered wall, torn",46,3],
  ["wallpaper_kitchen","Papered wall, kitchen",52,2],
- ["bookcase","Bookcase",1280,4],
+ ["bookcase","Bookcase",1984,3],
  ["books","Pile of books",252,2],
  ["plant","Ivy in a pot",224,4],
  ["plant_hang","Ivy, hanging over",224,4],
@@ -73,6 +73,6 @@
  ["chimney_bulge","Chimney bricks that bulge",792,2],
  ["bedroom","Child's bedroom, open",16024,5],
  ["bedroom_closed","Child's bedroom, all walls",16024,5],
- ["living_room","Living room and kitchen, open",46071,5],
- ["living_room_closed","Living room and kitchen, all walls",46071,5]
+ ["living_room","Living room and kitchen, open",47581,5],
+ ["living_room_closed","Living room and kitchen, all walls",47581,5]
 ]

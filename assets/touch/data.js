@@ -10,11 +10,12 @@
 //   hang    he has it by its neck: carried, it hangs between thumb and fingers
 //   weight  0 a cookie .. 1 all he can lift: how late it comes, how far he dips, how slowly it goes
 //   size    half its width, its height, half its depth
-const BOTTLE = [[.066, 0], [.066, .184], [.056, .218], [.032, .261], [.029, .318], [.039, .323], [.039, .339]];
+// the milk bottle of the fridge, 1.25 times as large (garage/fit.js flask)
+const BOTTLE = [[.059, 0], [.065, .110], [.065, .160], [.058, .182], [.034, .245], [.033, .278], [.040, .285], [.055, .295], [.055, .322], [.050, .330]];
 export const THINGS = {
-  bottle: { weight: .25, carry: 'up', size: [.066, .339, .066], grips: [{ kind: 'round', at: [0, .098, 0], axis: [0, 1, 0], r: BOTTLE, top: .339 }], sound: ['th_glass', 'th_glass_down'] },
+  bottle: { weight: .25, carry: 'up', size: [.065, .330, .065], grips: [{ kind: 'round', at: [0, .098, 0], axis: [0, 1, 0], r: BOTTLE, top: .330 }], sound: ['th_glass', 'th_glass_down'] },
   // the same by its neck: on the way down it swings under his hand and hangs there
-  neck: { weight: .25, hang: true, size: [.066, .339, .066], grips: [{ kind: 'round', at: [0, .286, 0], axis: [0, 1, 0], r: BOTTLE, top: .339 }], sound: ['th_glass', 'th_glass_down'] },
+  neck: { weight: .25, hang: true, size: [.065, .330, .065], grips: [{ kind: 'round', at: [0, .262, 0], axis: [0, 1, 0], r: BOTTLE, top: .330 }], sound: ['th_glass', 'th_glass_down'] },
   tin: { weight: .3, size: [.080, .19, .080], grips: [{ kind: 'can', at: [0, .097, 0], axis: [0, 1, 0], r: .081, shape: { can: [.081, 0, .19] } }], sound: ['th_tin', 'th_tin_down'] },
   present: { weight: .2, size: [.094, .17, .094], grips: [{ kind: 'palm', at: [0, .158, .012], n: [0, -1, 0], r: 0, shape: { box: [.093, 0, .147, .093] } }], sound: ['th_paper', 'th_box_down'] },
   book: { weight: .25, size: [.024, .215, .075], grips: [{ kind: 'book', at: [0, .115, 0], n: [-1, 0, 0], mirror: true, r: .025, shape: { box: [.025, 0, .215, .076] } }], sound: ['th_paper', 'th_box_down'] },

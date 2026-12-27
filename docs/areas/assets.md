@@ -2,6 +2,7 @@
 Colin, Dec 24: "start developing assets that we can use later ... think of like building a game engine", "with playability with interaction and mind visual direction for sure our visual style is very strong", "making an inventory so we can view them and then be able to place them and then we'll start strategically designing the landscape". Not "go crazy": small sets, finished one item at a time against a picture.
 
 **Look:** the pictures in `images/feedback/push/assets/`, and the real street (`street.html`). `docs/VISION.md` for the mood: shabby, funky, a bit decrepit "but in a charming way", creepy clockwork toy shop. No Cyanide look, no blocks, no grid.
+**Milk bottles:** one for the whole game, `assets/milkbottle.js` (Colin, Dec 27: "all the milk bottles should be the same style"); the measure are the two on Santa's belt. Never build another one. Still their own: club bar and yard, van, milk sleigh, slope, the wire carrier in finds/kitchen.js.
 **Inventory:** `assets.html` (`#set/id` opens one; drag turns, pinch zooms, red buttons try its actions). Everything finished must be in it.
 
 ## Who makes what
