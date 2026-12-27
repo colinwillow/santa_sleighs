@@ -37,7 +37,7 @@ export async function title(S, r, cam, H) {
   (S.distant ||= new Set()).add(G.group);
   function shadows() { const g = G.group.visible, h = H.B.root.visible; G.group.visible = H.B.root.visible = false; BL.show(null);  U.uSh.value.dispose(); S.scene.updateMatrixWorld(true); bakeShadow(r, S.scene); G.group.visible = g; H.B.root.visible = h; }
   // the tap: everything dips for a moment, the sign jolts, the houses behind come back
-  const Z = starter(H, cam, r.domElement, () => { A.on = false; since = 0; snd.open(); });
+  const Z = starter(H, cam, r.domElement, () => { A.on = false; since = 0; snd.open(); dispatchEvent(new Event('santa-go')); });
   // the snowman goes back to his place by the porch, but only while nobody is looking at either place
   const fr = new T.Frustum(), ball = new T.Sphere(), sees = (x, y, z, q) => fr.intersectsSphere(ball.set(ball.center.set(x, y, z), q)); let home = false;
   // every frame: only the blocks in view, and the neon only from the side it shines to

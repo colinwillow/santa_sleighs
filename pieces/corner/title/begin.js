@@ -1,14 +1,17 @@
 // THE START PAGE COMES ALIVE (start.html; docs/areas/start.md). It is a picture, one button and the box with the test scenes, there at once and without three.js. Behind that the game loads INTO THE SAME PAGE: street.html's own script with the address of the start scene (where.js),
 // so nothing is opened, nothing goes white and nothing loads a second time: the picture (wait.js) melts into the street (first.js), and a tap is the game.
 import { wait } from './wait.js';
+// S.cover: the scene has its own beginning (TITLE: the sign, the snowman, he taps, the sign dies). Then the picture only covers the loading: no button, and nobody can tap through it. cover.js says when it goes
 const S = window.START, page = document.querySelector('main'), box = document.querySelector('.box'), go = document.querySelector('.go'), pic = document.querySelector('#pic'), put = wait(pic, S.pic);
-addEventListener('resize', put); let begun = false, armed = false, left = false;
+addEventListener('resize', put); if (S.cover) { window.COVER = true; go.remove(); pic.style.pointerEvents = 'auto'; } else page.classList.add('pic');
+// a key while it loads starts nothing, and one meant for the box never does
+for (const n of ['keydown', 'keyup', 'pointerdown', 'pointerup']) addEventListener(n, e => { if (S.cover && !left && (window.COVER && n[0] === 'k' || e.target?.closest?.('.box'))) e.stopImmediatePropagation(); }); let begun = false, armed = false, left = false;
 // pressed while it still loads: it stays pressed, and he goes as soon as he can
 go.addEventListener('click', e => { if (!begun) return; e.preventDefault(); armed = true; go.classList.add('in'); if (window.FIRST?.mode === 'rest') window.FIRST.go(); });
-addEventListener('santa-rest', () => { pic.remove(); removeEventListener('resize', put); if (armed) setTimeout(() => window.FIRST.go(), 60); });
+addEventListener('santa-rest', () => { if (S.cover) { pic.style.pointerEvents = 'none'; pic.style.transition = 'opacity .9s ease-in-out'; pic.style.opacity = 0; setTimeout(() => { pic.remove(); removeEventListener('resize', put); }, 950); return; } pic.remove(); removeEventListener('resize', put); if (armed) setTimeout(() => window.FIRST.go(), 60); });
 addEventListener('santa-go', () => { left = true; page.classList.add('off'); setTimeout(() => page.remove(), 400); });
 // while the box is open nothing behind it moves
-async function hold() { if (left || !begun || !window.CORNER) return; const { MENU } = await import('../menu.js'); MENU.open = box.open; }
+async function hold() { if (left || !begun || !window.CORNER || window.COVER) return; const { MENU } = await import('../menu.js'); MENU.open = box.open; }
 box.addEventListener('toggle', () => { if (!box.open && !begun) begin(); hold(); }); addEventListener('santa-rest', hold);
 async function begin() {
   if (begun) return; begun = true;
