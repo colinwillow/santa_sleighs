@@ -1,6 +1,6 @@
 // Makes the pictures of the loading loop in a browser without a window, one after the other with fixed steps of time (never filmed live).
 //   node tools/loadloop/render.mjs still <seconds> <folder>       one picture upright (still_t.png) and one sideways (still_w.png)
-//   node tools/loadloop/render.mjs rough <first>-<last> <folder>   rough film pictures, upright, 270 wide, 15 a second: 0-164 is one round
+//   node tools/loadloop/render.mjs rough <first>-<last> <folder>   rough film pictures, upright, 270 wide, 15 a second: 0-209 is one round, 0w-209 sideways
 import { createRequire } from 'module';
 import http from 'http';
 import { readFile, writeFile, mkdir } from 'fs/promises';
@@ -15,5 +15,5 @@ await p.goto(`http://127.0.0.1:${web.address().port}/street.html?drive=coupe&hun
 await p.evaluate(async () => { const C = CORNER, P = C.H.P, d = DRIVE.J.pos.clone().set(1.75, 0, -.5).applyMatrix4(DRIVE.A.root.matrixWorld); P.pos.set(d.x, d.y, d.z); for (let i = 0; i < 10; i++) C.step(1 / 60, 1); DRIVE.press(); for (let i = 0; i < 420; i++) C.step(1 / 60, 1); if (DRIVE.J.state !== 'drive') throw new Error('he does not sit in the car: ' + DRIVE.J.state); const m = await import('/tools/loadloop/scene.js'); window.F = await m.film(); });
 await mkdir(out, { recursive: true }); const shot = async (k, t, f) => { await writeFile(f, Buffer.from((await p.evaluate(([t, w, h, k]) => F.shot(t, w, h, F.VIEW[k]), [t, ...SIZE[k], k])).split(',')[1], 'base64')); };
 if (what === 'still') for (const k of ['t', 'w']) { await p.setViewportSize({ width: SIZE[k][0], height: SIZE[k][1] }); await p.waitForTimeout(400); await shot(k, +sec, join(out, `still_${k}.png`)); }
-if (what === 'rough') { await p.setViewportSize({ width: 270, height: 586 }); await p.waitForTimeout(400); const [n0, n1] = sec.split('-').map(Number), t0 = Date.now(); for (let n = n0; n <= n1; n++) await writeFile(join(out, `r${String(n).padStart(4, '0')}.png`), Buffer.from((await p.evaluate(t => F.shot(t, 270, 586, F.VIEW.t), n / 15)).split(',')[1], 'base64')); console.log('pictures', n0, 'to', n1, 'in', Math.round((Date.now() - t0) / 1000), 's'); }
+if (what === 'rough') { const k = sec.includes('w') ? 'w' : 't', Z = k === 'w' ? [586, 270] : [270, 586]; await p.setViewportSize({ width: Z[0], height: Z[1] }); await p.waitForTimeout(400); const [n0, n1] = sec.replace('w', '').split('-').map(Number), t0 = Date.now(); for (let n = n0; n <= n1; n++) await writeFile(join(out, `${k}${String(n).padStart(4, '0')}.png`), Buffer.from((await p.evaluate(([t, w, h, k]) => F.shot(t, w, h, F.VIEW[k]), [n / 15, ...Z, k])).split(',')[1], 'base64')); console.log('pictures', n0, 'to', n1, 'in', Math.round((Date.now() - t0) / 1000), 's'); }
 await b.close(); web.close(); process.exit(0);
