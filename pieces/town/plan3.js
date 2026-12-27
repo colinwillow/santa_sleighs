@@ -4,7 +4,9 @@ import { CUTS as C2, KEEP as K2, GAPS as G2, BOX as B2, ENDS } from './plan.js';
 import { ground as clubGround } from './z_club.js';
 import { ground as gunsGround } from './z_guns.js';
 import { DOOR } from '../../assets/guns/plan.js';
-export const MAIN = 51.5, BACK = -61, WEST = -78.5;
+export const MAIN = 51.5, BACK = -61, WEST = -78.5, HOME = -9;
+// home street west of here belongs to the hill: as wide, as worn
+const PLOUGHED = -40;
 export const CLUB = { x: MAIN, z: -73.2, a: 0 }, GUNSHOP = { x: 42.5, z: -30.2, a: Math.PI / 2 };
 const c = clubGround(CLUB, -64), g = gunsGround(GUNSHOP);
 export const CUTS = [...C2, ...c.cuts, ...g.cuts];
@@ -14,10 +16,10 @@ export const KEEP = [...K2.filter(k => !Object.values(ENDS).some(e => k[0] === e
 // the back street and the hill are wider than the rest (metres more on each side of the road's middle): two cars pass, and he can drift. [road along z, road along x] for the square whose middle is x, z
 // THE WORKS stands straight behind the hill: who comes over the top has it before him
 export const WORKS = WEST + 7;
-export const wider = (x, z) => [Math.abs(x - WEST) < 1 && z < 1 ? 1.25 : 0, Math.abs(z - BACK) < 1 && x < MAIN - 1 ? 1.25 : 0];
+export const wider = (x, z) => [Math.abs(x - WEST) < 1 && z < 1 ? 1.25 : 0, Math.abs(z - BACK) < 1 && x < MAIN - 1 || Math.abs(z - HOME) < 1 && x < PLOUGHED ? 1.25 : 0];
 // where the road is an old winter road: slush, tracks, patches, manholes. Not on home street, that one is ploughed
 const run = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
-export const worn = (x, z) => Math.max(run(40, 48, x), run(-14, -20, z));
+export const worn = (x, z) => Math.max(run(40, 48, x), run(-14, -20, z), run(PLOUGHED + 5, PLOUGHED - 3, x));
 export const GAPS = [...G2, c.gap, [MAIN - 3, GUNSHOP.z - DOOR.x, 2], [-39.5, -12, 1.9], [-13.5, -12, 1.9], [-39.5, -56.6, 2.2], [-13.5, -56.6, 2.2]];
 // where he has to be for things to wake; the boxes overlap where one goes over into the next
 export const BOX = {
@@ -32,5 +34,5 @@ export const RING = [[-4, -9], [10, -9], [30, -9], [41, -9.6], [48.5, -13.5], [5
 export const MAIL = { stops: [[-33.5, -9], [51.5, -29], [14, -61], [-30, -61], [-78.5, -38]], fast: 3.4, lane: .35, over: 2.5, stay: 26, see: 20, ahead: 4, hurry: 2.2, rush: 6.5, far: 70, man: 30, seat: [-.42, .62, .24] };
 // the few monsters: which one, x, z, which way it looks. None on Home Street
 export const FOES = [['gnome', -15.2, -66.5, 0], ['gnome', -57, -57.6, .6], ['snowman', -74.4, -74.6, .8], ['stocking', -29.5, -36, 1.2], ['tree', 33.5, -70, 0], ['present', 82.5, -39.5, -1.2], ['present', 77, -29, -.6], ['nutcracker', 98.5, -53, -1.4]];
-// where the houses he can't go into are visibly barred (closed.js): x0, x1, z0, z1. Home Street and Main Street; the others can be added here
-export const CLOSED = [[-66, 70, -26, 9], [36, 66.9, -58, -26]];
+// where the houses he can't go into are visibly barred (closed.js): x0, x1, z0, z1. all of them. LIVED: x, z of those that are only locked, no boards: people live here
+export const CLOSED = [[-110, 130, -90, 12]], LIVED = [[60.4, -69.6]];
