@@ -361,3 +361,5 @@ THE WEAPON WHEEL (audio/wh_clack_1..4, wh_quick_1..4, wh_lock_1..2 .jxa, built b
 - "IBM Model F keyboard typing" by Fractal_ (CC0): https://freesound.org/people/Fractal_/sounds/500430/ (single strikes, played a little lower)
 - "Computer Keyboard - single key - type 7 - space bar" by yottasounds (CC0): https://freesound.org/people/yottasounds/sounds/380143/ (the body under them)
 A BANG IN THE CLUB (audio/cl_scratch.mp3) -- recorded, CC0 on Freesound (looked up on its own page), no synthesis: "record_scratch.wav" by simkiott, https://freesound.org/s/43404/; the needle coming down again (hm_needle) and the crackle (ci_crackle_loop) are credited above
+
+THE SNOW CANNON (audio/sc_*.mp3, built by tools/sfx_snowcannon.py) -- nothing new, only recordings credited above, cut, slowed and laid over each other: xboom_1..3, sa_thump, br_snow_*, br_snowwet_*, ms_ice_*, br_glassfall_*, gat_spinup, gat_spindown, gat_spin_loop, ci_vac_loop, pl_engine_loop
