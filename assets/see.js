@@ -10,7 +10,7 @@
 import * as T from 'three';
 import { fade } from './fade.js';
 import { CAM } from '../pieces/corner/santa/camera.js';
-const SLACK = .3, R = new Set(), rv = new T.Vector3();
+const SLACK = .3, PEEP = 1.7, R = new Set(), rv = new T.Vector3();
 // which room a point of the world lies in (null = outdoors): a paper on a table is not taken through the wall
 export const roomOf = p => { for (const r of R) { if (!r.A.root.parent) { R.delete(r); continue; } rv.copy(p); r.A.root.worldToLocal(rv); const b = r.b; if (rv.x > b[0] && rv.x < b[1] && rv.z > b[2] && rv.z < b[3] && rv.y > b[4] - .3 && rv.y < b[5]) return r; } return null; };
 export function see(A, o) {
@@ -27,5 +27,5 @@ export function see(A, o) {
     // coming in: first the room is told, so it can show itself; only then is it remembered what goes away. Going out: the other way round
     if (here && !was) { was = true; o.enter?.(true); }
     for (const w of W) { const off = held && w.test(w.off); if (off !== w.off) { w.off = off; ch = true; } } if (ch || kept.size) hide(new Set(W.flatMap(w => w.off ? w.L : [])), kept);
-    /* the lens still beyond a kept wall: the street stays in the picture until it is through */ if (here ? rest : street.size) hide(here && !W.some(w => w.kept?.()) ? new Set(rest.filter(x => !lies(x))) : none, street); if (!held && was) { was = false; o.enter?.(false); } if (here) o.look?.(c, p); F?.after(Math.hypot(p.x, p.z) < 14 + Math.max(b[1], b[3])); return here; };
+    /* the lens still beyond a kept wall: the street stays in the picture until it is through */ /* through the open door one sees the street, not the shell round the room (assets/houses/shell.js) */ if (A.shell5) { const w = o.walls[leaf], on = v => w.n[0] * v.x + w.n[1] * v.z - w.d, open = !!A.peeps && held && leaf >= 0 && (A.state.open?.k || 0) > .04 && on(p) > -PEEP && /* on his way in the lens is still outside: nothing to see through the door */ on(c) < 0; if (open !== !!A.peep || open) { A.peep = open; A.shell5(open); /* and the dark sheets under its floor and over its ceiling, wider than the house */ for (const m of A.planes || []) m.visible = !open && !!A.inside; } } if (here ? rest : street.size) hide(here && !A.peep && !W.some(w => w.kept?.()) ? new Set(rest.filter(x => !lies(x))) : none, street); if (!held && was) { was = false; o.enter?.(false); } if (here) o.look?.(c, p); F?.after(Math.hypot(p.x, p.z) < 14 + Math.max(b[1], b[3])); return here; };
 }

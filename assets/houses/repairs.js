@@ -107,7 +107,7 @@ export function repairs(P, o = {}) {
     A.see = (cam, who, rest) => { for (const g of gone) g.visible = true; gone.length = 0;
       // see.js remembers what was visible when a wall goes away: on the way in that has to be everything
       if (whole && !last) for (const g of mine) g.visible = true; const here = base(cam, who, rest); last = here; if (whole && !here) A.room(seen);
-      if (whole && !here && seen) { c.copy(cam).applyMatrix4(inv.copy(A.root.matrixWorld).invert()); const home = c.x > x0 && c.x < x1 && c.z > z0 && c.z < z1 + .2, front = c.z > z1; for (const [g, b] of B) g.visible = !UNSEEN.test(g.name) && (home ? !behind(b) : front && through(b)); }
+      if (whole && !here && seen) { c.copy(cam).applyMatrix4(inv.copy(A.root.matrixWorld).invert()); const home = c.x > x0 && c.x < x1 && c.z > z0 && c.z < z1 + .2, front = c.z > z1; for (const [g, b] of B) /* he is out, the lens is not: it still has the front wall from inside before it */ g.visible = (home || !UNSEEN.test(g.name)) && (home ? !behind(b) : front && through(b)); }
       // a wall in the way sinks into the floor and leaves its cut edge
       for (const n in sink) { const s = sink[n], w = A.parts['wall_' + n]; if (here) { const off = !w.visible; s.to = off ? 1 : 0; if (off && s.k < 1) w.visible = true; w.scale.y = Math.max(.02, 1 - s.k); } else { s.k = s.to = 0; w.scale.y = 1; } }
       const off = n => here && sink[n].to === 1; for (const [n, a, b] of [['front', 'left', 'right'], ['back', 'right', 'left'], ['left', 'back', 'front'], ['right', 'front', 'back']]) { A.parts['cut_' + n].visible = off(n); A.parts['cut_' + n + '_a'].visible = off(n) && !off(a); A.parts['cut_' + n + '_b'].visible = off(n) && !off(b); }
