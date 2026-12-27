@@ -4,9 +4,9 @@ import { Build } from './build.js';
 // camera further than this from a piece: without the fine parts. thin: lines up to this wide (metres) are fine parts
 export const FAR = { from: 21, shell: 13, thin: .0125 };
 const KIND = { solid: [['p', 3], ['n', 4], ['c', 4], ['u', 2], ['k', 4]] }; KIND.free = KIND.cut = KIND.solid;
-// cuts builder B at these z (falling), and down the middle of the road if sides; gives { B, fine } for each piece
+// cuts builder B at these z (falling), and down the middle of the road if sides (2: but not the last one: santa's footprints need its flat snow in one, mush.js find()); gives { B, fine } for each piece
 export function cut(B, at, sides) {
-  const L = Array.from({ length: (at.length + 1) * 2 }, () => ({ B: new Build(), fine: new Build() })), zone = (x, z) => { let i = 0; while (i < at.length && z < at[i]) i++; return L[i * 2 + (sides && x > 0 ? 1 : 0)]; };
+  const L = Array.from({ length: (at.length + 1) * 2 }, () => ({ B: new Build(), fine: new Build() })), zone = (x, z) => { let i = 0; while (i < at.length && z < at[i]) i++; return L[i * 2 + (sides && x > 0 && !(sides === 2 && i === at.length) ? 1 : 0)]; };
   // which thing (Build.tag) or cable a triangle or stroke belongs to, and where it goes: runs of { D, key, from, n }
   const mark = key => { const l = [...B.tags.map(t => [t.from[key], t.to[key], t]), ...(key === 'L' ? B.cables.map(c => [c.from, c.from + c.k, c]) : [])].filter(q => q[1] > q[0]).sort((a, b) => a[0] - b[0]); let i = 0; return (t, D, size) => { while (i < l.length && t >= l[i][1]) i++; if (i === l.length || t < l[i][0]) return; const at = (key === 'L' ? D[key].a.length : D[key].p.length) / size, r = l[i][2].runs, e = r.findLast(q => q.D === D && q.key === key); if (e && e.from + e.n === at) e.n++; else r.push({ D, key, from: at, n: 1 }); }; };
   const add = (to, from, n0, n) => { for (let i = n0; i < n0 + n; i++) to.push(from[i]); }, of = (p, t) => zone(p[t * 9] + p[t * 9 + 3] + p[t * 9 + 6], (p[t * 9 + 2] + p[t * 9 + 5] + p[t * 9 + 8]) / 3);
