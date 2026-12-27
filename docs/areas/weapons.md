@@ -21,10 +21,10 @@ Everything is on main. Checked in a headless browser only, never on a phone, and
 - **Parked by the producer:** presents that unfold.
 
 ### Every gun has two holds (Colin, Dec 25)
-- **Carried** (standing, walking, running, sprinting): from the right hand only, low beside his thigh, by the handle above its middle (spot `carry`), muzzle ahead. The left arm belongs to his walk. The gun follows the hand joint; his wrist lets it hang level. Table: `LOW` and `HOLD.<id>.low` in `assets/weapons/hold.js`; speeds in `RAISE`.
+- **At rest** (standing, walking, sprinting; Colin, Dec 27: "he can just hold it down below his side, like a normal pistol down there, but a long one"): right arm hanging at his side, elbow soft, fist round the pistol grip, palm to the thigh, muzzle DOWN AND AHEAD (30 to 46 degrees standing), never back, never through leg or snow. Never on the shoulder. All guns share `rest()`, their rows are in `RESTS` (`assets/weapons/hold.js`); `HANG` = how it swings with the arm, heavy and a little late; speeds in `RAISE`. Check with `node tools/rest_check.mjs santa=3 shotgun` (angles in his own axes, picture with `PIC=`).
 - **Shooting**: `ARM.G.aimed` lifts it in .15 s, both hands on it, and .7 s after the last shot (`AIM.lower`) it goes down again. The first shot leaves on the way up. Table: `TWO` and `HOLD.<id>`.
 - **Elbows always hang down**, 25 cm or more under the shoulder (the elf: about 15), never up. If a hand cannot reach a handle, move the handle, not the elbow. The left hand holds an upright handle on a hinged iron (`foregrip` in `bits.js`, spot `second`); it folds forward along the gun while he carries it.
-- A new gun: spots `grip`, `second`, `carry`; `foregrip()` and `carrygrip()`; a row in HOLD with `TWO` and `low`. Something may fold away for the carry: `low(k, parts, state)` in what the model returns, k = 1 carried (the bauble cannon lays its tree down).
+- A new gun: spots `grip`, `second`; `foregrip()`; a row in HOLD with `TWO` and one in `RESTS`. Something may fold away at rest: `low(k, parts, state)` in what the model returns, k = 1 at rest (the bauble cannon lays its tree down).
 - `ARM.raised` (0..1) says which hold; `H.P.sprint` (0..1) is read for a wider swing.
 - The elf has smaller ones (`HOLD.<id>.elf`), otherwise they drag through the snow.
 - Pictures: `images/feedback/push/assets/built/guns_two_holds.jpg`.
@@ -43,7 +43,7 @@ Everything is on main. Checked in a headless browser only, never on a phone, and
 ## Straight wrists (Colin, Dec 25: "I don't like how his wrist is always bent")
 - Forearm, wrist and back of the hand are one line: at most 15 degrees at rest and carrying, 25 shooting and loading (`WRIST` in hold.js). The solver `arm()` keeps it for every pose by itself: the fist turns round the handle first, then the handle lies aslant in the fist. A new weapon cannot break it.
 - Cane, bell, icicle, star: the arm hangs beside the hip, the weapon points ahead and slightly up. The raised hold is only the wind-up of a blow.
-- Carried guns hang level by turning in the fist (`RAISE.loose`), not by the wrist.
+- Guns at rest point down and ahead by how they lie in the fist (`RESTS`), not by the wrist.
 - A hand that a clip moves and that holds something: `straight(B, side)` from hold.js (his ball and bottle, milk.js). Empty hands: the clips (santa).
 - Blows with a gun (santa/fight.js): `FIGHT.gun` true = no shot, `G.swung`: his arms belong to the clip, the gun stays in his right fist. `ARM.G.front`, `ARM.G.butt` (Vector3 in the space of `weapon_root_right`), `ARM.G.heavy`.
 - Sheet: `images/feedback/push/assets/built/wrists.jpg`.
@@ -125,7 +125,8 @@ Colin: "I want them to feel really really tactile and effective and crazy"; "nor
 - **For the next guns**: `BUCKS.kick(dir, strength)` (boots, hat, beard, lens), `BUCKS.thump(seconds)` (the short stop, `FIGHT.halt`), `BUCKS.mark` (holes that stay on things that move). `B.gust` is the wind hat.js blows into hat and beard.
 - **Marks**: 11 in `shots.js` = boards shot through, raw torn wood along the boards.
 - **Filling**: `REL` in shotgun.js has the stages, `filling()` in buck.js their sounds. A roll or a swipe cuts it short (`BK.cut`): shells already in = full, else what was left, and he starts again afterwards. Empties lie where they fell, `BUCK.lie` of them.
-- **Hold**: at rest over the right shoulder, one hand (`HOLD.shotgun.low`, `still: 1` = the clip does not swing that arm).
+- **Hold**: at rest beside his right leg (`RESTS.shotgun`). With the bag in his left hand: from the hip with one arm (`HOLD.shotgun.one`, `ONE` in arm.js): it throws the gun up and him round, spreads 1.5 times as wide, pushes 1.6 times as hard; he jerks it open and shut with the wrist.
+- **Idea, not ordered** (Colin, Dec 27: "could be kind of fun, but maybe later"): after the last hit he spins the shotgun round his finger like in a western.
 - The nutcracker with his mouth shut hardly moves when shot: that is his own fight (`nutfight.js`), not the gun.
 
 ## A gun he has in his hand already (`ARM.adopt`)
@@ -135,5 +136,9 @@ Colin: "I want them to feel really really tactile and effective and crazy"; "nor
 - A full barrel up close (`kind: 'lead', big`) is never swallowed. The nutcracker with his mouth shut (`LEAD` in `assets/monsters/nutfight.js`): the first shoves him 1 to 2 m, rocks him, a piece flies off (`worn.shed`); a second within 5 s breaks his mouth open for 2.5 s, long enough to load and shoot into it. It costs him little life. Bracing, whirling or changing he is shoved half as far.
 - Tough ones that are still getting up, and the three carolers while nothing can hurt them: jolt and splinters (`hunt.js`).
 - The shotgun with one shell left: the trigger cuts the swap short and that barrel goes off at once.
-- The crossbow rests over his right shoulder (`HOLD.crossbow.low`, `still: 1`). The others hang from their handles or lie in his fist as before.
+- The crossbow rests beside his right leg like all the others (`RESTS.crossbow`).
 
+
+## Ideas from Colin, not built yet
+- **Burning milk** (Dec 27: "since he has a cigar lit, what if for one of his attacks he lights the milk and it's like a Molotov cocktail … it burns, that could be kind of fun … I don't know that we need to build it"): rag in the bottle neck, he holds it to his cigar, throws, a burning puddle that melts the snow. Producer's note: a hold on the milk throw instead of a tap would be the natural place.
+- **Gun spin** (Dec 27, "maybe later"): he twirls the gun round his finger.

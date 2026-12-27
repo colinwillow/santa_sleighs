@@ -45,9 +45,9 @@ His words: "if he runs or if he jumps or if he moves ... the hat just lags behin
 |---|---|
 | stands | sits still, 0 cm |
 | walks | sways, lifts at the back edge, up to 8 cm |
-| runs | floats 8 to 10 cm over his head, rippling; stops: 17 cm, settles |
-| sprints | loose, 20 cm over him, swirling; stops: 30 cm, settles in half a second |
-| turns hard | swings out 40 cm |
+| runs | floats 12 to 17 cm over his head, rippling; stops: settles in a fifth of a second |
+| sprints | loose, a third of a metre over him, swirling; settles .6 s after he stops |
+| turns hard | swings out 45 cm |
 | dashes, rolls | off, trails in an arc, 1.25 m, home 1.5 s later |
 | jumps | goes up with him, stays at the top, sinks like a leaf, 1.4 m over him as his boots touch, on his head 1.1 s after them |
 | fights | waits beside him, over his shoulder on the free side, not before the enemy; comes home when he is quiet for .32 s, or tries after 2.2 s |
@@ -62,3 +62,7 @@ His words: "if he runs or if he jumps or if he moves ... the hat just lags behin
 **The three numbers that matter**: `FEEL` in `pieces/corner/santa/hattune.js`: lag, wind, landing (1 each). Sliders for them: the hat on the pause menu, or `?hat=1`. They stay on that phone (`santa.hat.*`), a tap on the picture sets one back. What Colin likes becomes the default there.
 
 **Checks.** `node tools/hat.mjs "hunt=gnome" 60 1` plays by itself and counts. "Bald" there means the loose hat is drawn, even a centimetre over his head; "farther than a hand" and "farther than .35 m" are what the eye sees.
+Film `images/feedback/push/corner/hat_seek.mp4` (stand, walk, run, sharp turns, dash, jump, running jump, double jump, roll, fight), paths `hat_seek.jpg`.
+
+## THE KICK OF A SHOT (Colin, Dec 27: with the shot the hat "goes up, shoots back a little bit, and then comes down")
+`FIGHT.hat.life.shot(strength, yaw)`, once for each shot (weapons call it). Strength 1 = the shotgun, a pistol about .4, one round of a fast gun about .1; yaw = where he shoots, if not where he stands. The shotgun: 33 cm up, 13 cm back, hangs .4 s, sits again after .8 s. The next shot throws it up again and higher, `near` keeps it close; quick small rounds add up until it floats. Numbers: `LIFE.shot`.
