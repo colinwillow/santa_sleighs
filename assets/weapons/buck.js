@@ -75,7 +75,7 @@ export function buck(S, H, F, snd) {
       // where it goes in: a star, a breath of dust, and it sounds like a blow with a door
       X.add('flash', { p: a.copy(e.p).addScaledVector(d, -.12), life: .07, size: big ? 1.05 : some ? .7 : .35 }); for (let i = 0; i < (big ? 14 : some ? 7 : 2); i++) X.add('spark', { p: e.p, v: V(rnd(-1, 1), rnd(-.4, 1), rnd(-1, 1)).multiplyScalar(5).addScaledVector(d, rnd(-4, 6)), life: rnd(.15, .35), size: rnd(.035, .06), c: i % 2 ? GOLD : CREAM, drag: 3, g: 9, long: .3 }); for (let i = 0; i < (big ? 6 : some ? 3 : 0); i++) X.ball({ p: e.p, v: V(rnd(-1.4, 1.4), rnd(0, 1.6), rnd(-1.4, 1.4)).addScaledVector(d, 2.4), life: rnd(.4, .7), r: rnd(.1, .22), c: SMOKE, drag: 4 });
       if (big) { snd.go('sg_hit', 1); snd.go('big', 1); } else if (some) { snd.go('sg_hit', .8, 1.12); snd.go('flesh', .8); } else snd.go('flesh', .4, 1.25); }
-    lands(hits, d, k.pellets, 1); if (stop) thump(stop); }
+    lands(hits, d, k.pellets, 1); /* the toy army: a lane through the crowd (assets/army) */ S.crowd?.shot(); if (stop) thump(stop); }
   // ---- things and walls, each counted together: many = how many would be the whole charge, vol = how loud
   function lands(hits, d, many, vol) {
     const things = new Map(); for (const h of hits) { const key = h.A || (h.snow ? 'snow' : h.pane ? 'pane' : 'wall'); if (!things.has(key)) things.set(key, []); things.get(key).push(h); }
