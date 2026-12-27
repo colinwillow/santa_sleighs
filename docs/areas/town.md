@@ -155,4 +155,4 @@ Where the built part stops there is a reason one can see (`ends.js`): west a fal
 - Loading: 1,451 files and 40.7 MB until it can be played, about 51 MB with the town complete, 64 MB after one lap (files as they lie on disk, not packed by the server).
 - Hitches on a lap with boost: the game's own work per step 7 ms in the middle, longest 43 to 53 ms (Main Street and the corner to Back Street), 3 to 5 of 763 steps over 33 ms. Drawing time is not in it.
 - Fight: both gnomes fall to cane or fists in under 2 s. The nutcracker reaches him, lunges, shoves him off. Pieces fly, lie 7 s (`BITS.lie`) and go. Known: steady shotgun fire keeps the nutcracker in its change between two rounds (`nutfight.js`, `calm`), so nothing hurts it until he stops shooting.
-
+- He runs into the mail truck (`MAIL.bump`): recorded metal crash, chips, it lurches away from him to where there is room; between parked cars he pushes it along first. He keeps about 60 % of his speed. From 15, 20, 30 and 45 m behind on Home Street he always gets past.
