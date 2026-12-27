@@ -8,7 +8,7 @@ import { hat as string } from './hat.js';
 import { hatMesh, shaped } from './hatmesh.js';
 import { facing } from './goggles.js';
 import { picture } from '../strips.js';
-// the whole hat (hatmesh.js) instead of the piece cut out of his model: waits for a yes to its shape. ?hat=new, ?hat=thick (a thicker trim)
+// Santa wears the whole hat (hatmesh.js), not the piece cut out of his model. ?hat=old = that piece, to compare, ?hat=thick = a thicker trim
 const NEW = typeof location !== 'undefined' && new URLSearchParams(location.search).get('hat');
 const had = new WeakMap();
 export const hatOff = B => had.get(B) || had.set(B, made(B)).get(B);
@@ -40,7 +40,7 @@ async function made(B) {
   function piece(m, cut, to) { const g = m.geometry, at = new Map(), ix = [], A = g.attributes, bone = m.skeleton.bones.map(b => Math.max(0, names.indexOf(b.name))); for (let t = 0; t < cut.length; t++) if (cut[t]) for (let c = 0; c < 3; c++) { const i = g.index.getX(t * 3 + c); if (!at.has(i)) at.set(i, at.size); ix.push(at.get(i)); }
     const o = new T.BufferGeometry(), N = at.size; for (const k of ['position', 'normal', 'uv', 'skinIndex', 'skinWeight']) { const a = A[k]; if (!a) continue; const n = a.itemSize, f = k === 'skinIndex' ? new Uint16Array(N * n) : new Float32Array(N * n); for (const [i, q] of at) for (let c = 0; c < n; c++) f[q * n + c] = k === 'skinIndex' ? bone[a.getComponent(i, c)] : a.getComponent(i, c); o.setAttribute(k, new T.BufferAttribute(f, n)); }
     o.setIndex(ix); o.setAttribute('aRim', new T.BufferAttribute(new Float32Array(N * 3), 3)); const tail = new Float32Array(N), J = o.attributes.skinIndex, W = o.attributes.skinWeight; for (let i = 0; i < N; i++) for (let c = 0; c < 4; c++) tail[i] += W.getComponent(i, c) * J.getComponent(i, c) / chain.length; o.userData = { tail, to }; return o; }
-  const whole = !B.W.elf && /^(new|thick)$/.test(NEW || '') ? hatMesh(B.W.hat.map(n => new T.Vector3().applyMatrix4(new T.Matrix4().multiplyMatrices(skin.skeleton.boneInverses[hi], inv(n).clone().invert()))), { trim: NEW === 'thick' ? 1.28 : 1 }) : null;
+  const whole = !B.W.elf && NEW !== 'old' ? hatMesh(B.W.hat.map(n => new T.Vector3().applyMatrix4(new T.Matrix4().multiplyMatrices(skin.skeleton.boneInverses[hi], inv(n).clone().invert()))), { trim: NEW === 'thick' ? 1.28 : 1 }) : null;
   const cb = cutOf(...R.body), ci = cutOf(...R.ink), was = [skin.geometry, ink.geometry], G = whole ? [whole, whole] : [piece(skin, cb, toHead), piece(ink, ci, toHeadI)], bald = [bare(skin, cb, toHead), bare(ink, ci, toHeadI)];
   if (whole) toHead.identity();
   // its middle, its bobble and how far its lowest point is under the middle

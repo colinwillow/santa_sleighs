@@ -19,7 +19,7 @@ Everything older about the hat (springs, flips, plucking it, hovering over him) 
 - The last .34 s it flies exactly into the seat.
 - Numbers: table `LIFE`. Sliders for Colin: the hat on the pause menu or `?hat=1` (top speed, sinking, sway).
 
-## THE WHOLE HAT, behind `?hat=new` until Colin says yes (`hatmesh.js`, `goggles.js`)
+## THE WHOLE HAT, for everybody since Dec 27, `?hat=old` = the piece cut out of his model, to compare (`hatmesh.js`, `goggles.js`)
 - One mesh, closed all round, two shapes: ON (pressed to his head) and AIR (round, level). It changes from one to the other in the last 25 cm (`O.air`); landing presses it flat once (`O.thump`). Trim thin and calm: Colin, "thinner and a little less of that ruffled ridges look".
 - HIS GOGGLES are a part of their own in his body, with a strap that goes all the way round, and have two seats (`GOG` in goggles.js): over the trim with the hat on, on his forehead with it off. It comes down: they hop 4 cm, stretch over the trim and snap down in .12 s (`ht_snap`). It leaves: the trim slips out, they are back on his forehead in .09 s.
 - The roll at the back of his neck is pulled in and has hair over it (`NECK`). Colin's model file is not touched.
