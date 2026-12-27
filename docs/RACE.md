@@ -14,10 +14,10 @@ This replaces the one-thumb drift that stood here. Step 1 (the small test) is or
 
 The rest below is the producer's proposal, not decided.
 
-- **Who:** Glenn (docs/STORY.md, the one who is too much into Christmas). He turns up again and again and it is always a contest: parking space, last tree on the lot, light contest, sled hill, the race. He takes it for friendly fun, Nick doesn't. He is polite the whole time, that's the annoying part. His car: spotless, wreath on the grille, bells.
+- **Who:** Skip (docs/STORY.md, the one who is too much into Christmas). He turns up again and again and it is always a contest: parking space, last tree on the lot, light contest, sled hill, the race. He takes it for friendly fun, Nick doesn't. He is polite the whole time, that's the annoying part. His car: spotless, wreath on the grille, bells.
 - **What for:** something stupid each time (the last tree, the good parking space). Winning gets a car part for the workshop, never a cup.
 - **Where:** the winding hill road outside of town, at night, snow banks as soft walls (they slow you, never stop you), hairpins wide enough to hold a drift, a shortcut over the frozen creek, one jump. The town itself stays on its grid.
 - **The feel (from Cyanide, docs/RACING.md, NEW_TRACKS.md, src/12z_drive.js):** no corner needs the brake; hairpins are drifts, not corners; no camera shake. Lesson from there: the rubber band was too strong, driving well hardly mattered.
 - **The drift pays:** the longer it is held the more the jets glow; let go = a kick forward. The longer the drift, the stronger.
 - **Effects:** walls of snow from the outer wheels in the new drawn look, tracks that stay, the hat flutters out of the window and follows, the bag slides over the back seat, cigar sparks.
-- **Order:** 1. one hairpin and one long bend as a grey test (`assets/road` has car, camera and snow edge already), only the drift. 2. The hill road. 3. Glenn, once his model is there; until then any car.
+- **Order:** 1. one hairpin and one long bend as a grey test (`assets/road` has car, camera and snow edge already), only the drift. 2. The hill road. 3. Skip, once his model is there; until then any car.
