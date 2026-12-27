@@ -335,3 +335,8 @@ THE AUTOMATIC RIFLE (Santa Slays v2, audio/ar_*.mp3; assets/weapons/buck.js roun
 THE BELT GUN AND THE FAT PISTOLS (Santa Slays v2, audio/mb_*.mp3, audio/fp_*.mp3; assets/weapons/buck.js; tools/sfx_rifle.py, recordings only)
 - mb_shot_1..4, mb_tail_1, fp_shot_1..3, fp_tail_1: "The Free Firearm Sound Library" (CC0), https://opengameart.org/content/the-free-firearm-sound-library : two bolt-action rifles (M_21P, B_16P), one pistol (A_42P, A_34P), run slower, laid on one another and pressed
 - mb_lid_1, mb_shut_1, mb_back_1, mb_go_1, mb_chain_1..2, fp_out_1, fp_in_1, fp_go_1: "Gun reload sounds" (CC0), https://opengameart.org/content/gun-reload-sounds , with st_lid_1, st_sheet_1, st_chain, sa_fistbig, sa_thump, gat_casing, ms_clack_1 (listed above)
+
+THE BURNING EGGNOG (Santa Slays v2, audio/ng_*.mp3; assets/weapons/nog.js; cut and mixed by tools/sfx_nog.py, recordings only)
+- ng_fire: "Fireplace Sound Loop" by StarNinjas (CC0), https://opengameart.org/content/fireplace-sound-loop
+- ng_lit_1, ng_fly_1, ng_bang_1..2: "Fireball" by Julien Matthey (CC0), https://opengameart.org/content/fireball-1 ; the bangs with xboom_2..3 (Cyanide) and br_glass_1, br_glass_3 (listed above)
+mu_gloria.mp3, mu_gloria_2.mp3: "Leave the Milk and Go", made with Suno in Colin's own account (Dec 27), cut to stage length by us: the first has intro, verse 2, chorus, ending; the second has intro, verse 1, chorus, ending
