@@ -14,13 +14,15 @@ export const U = {
   uAir: { value: 0 },
   // how bright the sky is: back to 1 every frame (street.js); what wants it darker while he stands before it turns it down in its own step (assets/club/front.js)
   uSky: { value: 1 },
+  // how thick the outlines round figures are and how much of their turquoise edge: 1 in the game, thinner in the first shots (title/first.js)
+  uLine: { value: 1 },
   // 1 = a town while he walks: what is far off lies darker, so that one sign can call
   uDusk: { value: 0 },
   // squares: first and last one; which square has which part of the shadow sheet; how much of the sheet the near one leaves free
   uTw: { value: new T.Vector4(0, 0, 0, 0) }, uTs: { value: [0, 99, 99, 99, 99].map(i => new T.Vector4(i, i, 0, 0)) }, uTn: { value: new T.Vector2() },
   uP: { value: [] }, uC: { value: [] }, uR: { value: [] }, uRC: { value: [] },
 };
-export const COMMON = `precision highp float; precision highp sampler2DArray;
+export const COMMON = `precision highp float; precision highp sampler2DArray; uniform float uLine;
 uniform sampler2DArray uTiles; uniform sampler2D uPl,uNo; uniform highp sampler2DShadow uSh,uSs; uniform mat4 uShM,uSsM; uniform float uT; uniform float uSelf; uniform float uAir; uniform float uDusk; uniform vec3 uPx; uniform vec4 uP[6]; uniform vec3 uC[6]; uniform vec4 uTw,uTs[5]; uniform vec2 uTn;
 vec2 tile(vec3 p){ return clamp(floor((p.xz-vec2(-.5,-9.))/26.+.5),uTw.xy,uTw.zw); }
 const vec3 FOG=vec3(.176,.306,.267), LAMP=vec3(${LAMP.x.toFixed(2)},${LAMP.y.toFixed(2)},${LAMP.z.toFixed(2)});
