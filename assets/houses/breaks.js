@@ -8,6 +8,7 @@
 // Who holds whom: hold runs up from the ground along `on`; who gets less than HOLD comes down, the nearest first, slowly.
 import * as T from 'three';
 import { addSounds } from '../sound.js';
+import { cardOn } from '../weapons/puffs.js';
 export const HOLD = .5;
 // g = how fast it falls, hang = how long it hangs by its edge first, wait = how long the next one takes to notice, hard = how fast it must land to come apart, tilt = how crooked it may come to lie
 export const STUFF = {
@@ -61,10 +62,11 @@ export function slabs(P, list, o = {}) {
   }
   for (const s of S) s.on = (s.on || []).map(([id, w]) => [byId.get(id), w]).filter(x => x[0]);
   for (let i = 0; i < (o.crumbN ?? 36); i++) { const n = 'sbc' + i, B = P.part(n, { at: [0, -5, 0], mat: 'food' }), g = new T.TetrahedronGeometry(1); g.scale(1, .7, .85); B.add(g, { c: tint[i % tint.length], ink: 0 }); crumbs.push({ n, life: 0 }); }
-  for (let i = 0; i < (o.puffN ?? 10); i++) { const n = 'sbp' + i, B = P.part(n, { at: [0, -5, 0], mat: 'snow' }); B.add(new T.IcosahedronGeometry(1, 0), { c: o.puff || 0xd8cdb0, ink: 0, hull: 1 }); puffs.push({ n, life: 0 }); }
+  for (let i = 0; i < (o.puffN ?? 10); i++) { const n = 'sbp' + i; P.part(n, { at: [0, -5, 0], mat: 'none' }); puffs.push({ n, life: 0, i }); }
   return engine(S, crumbs, puffs, o);
 }
 function engine(S, crumbs, puffs, o) {
+  const h = o.puff || 0xd8cdb0, DUST = [h >> 16 & 255, h >> 8 & 255, h & 255].map(v => v / 255);
   const K = { S, moving: 0, down: 0, hits: 0 }, bodies = [], queue = [], a = V(), b = V(), c = V(), q0 = new T.Quaternion(), q1 = new T.Quaternion(), R = (x, y) => x + Math.random() * (y - x); let A = null, parts = null, clock = 0, dirty = false, look = 0, quiet = 0, said = 0, still = false, world = null, grow = 0, walked = 0; const last = V(), chest = V(), inv = new T.Matrix4();
   for (const s of S) { s.st = 0; s.hurt = 0; }
   // ---- the rubble: a grid of heights round the house, in its own axes
@@ -130,7 +132,7 @@ function engine(S, crumbs, puffs, o) {
     while (queue.length && queue[0].t <= clock && n < 56) { const s = queue.shift(); if (s.st === 1) { K.free(s); n += s.bits.length; } } for (const s of queue) if (s.t - clock < .5 && Math.random() < dt * 2.5) { crumb(a.copy(s.p).setY(s.p.y - s.h[1] * .5), 1, s.k.crumb, .03, .3); if (Math.random() < .5) say('sb_trickle', .25, 1.2); }
     for (const B of [...bodies]) if (B.st !== 'rest') { move(B, dt); if (B.st !== 'rest' || !B.set) { put(B); B.set = B.st === 'rest'; } } K.moving = n;
     for (const x of crumbs) { const g = parts[x.n]; if (x.life <= 0) { if (g.visible) g.visible = false; continue; } x.life -= dt; g.visible = true; const y = high(x.p.x, x.p.z) + x.s * .4; if (x.p.y > y || x.v.y > 0) { x.v.y -= 8 * dt; x.p.addScaledVector(x.v, dt); x.a += x.w * dt; if (x.p.y < y) { x.p.y = y; x.v.set(x.v.x * .4, x.v.y < -1.5 ? -x.v.y * .25 : 0, x.v.z * .4); x.w *= .4; } } g.position.copy(x.p); g.rotation.set(x.a, x.a * .7, 0); g.scale.setScalar(x.s * Math.min(1, x.life * 3)); }
-    for (const x of puffs) { const g = parts[x.n]; if (x.life <= 0) { if (g.visible) g.visible = false; continue; } x.life -= dt; const u = 1 - x.life / x.all; g.visible = true; x.p.addScaledVector(x.v, dt); g.position.copy(x.p); g.scale.setScalar(Math.max(.01, x.s * Math.sin(Math.min(1, u * 1.15 + .12) * Math.PI) * 1.2)); g.rotation.y = x.s * 9; }
+    for (const x of puffs) { const g = parts[x.n]; if (x.life <= 0) { if (g.visible) g.visible = false; continue; } x.life -= dt; const u = 1 - x.life / x.all; g.visible = true; x.p.addScaledVector(x.v, dt); g.position.copy(x.p); g.scale.setScalar(Math.max(.01, x.s * Math.sin(Math.min(1, u * 1.15 + .12) * Math.PI) * 1.2)); cardOn(g, u * .85, DUST, 1.25, x.i); }
     // the street's shadow is drawn anew now and then, and once more when all lies still
     K.shade = (K.shade || 0) - dt; if (n && K.shade <= 0) { A.moving = true; K.shade = .5; } else if (!n && !queue.length && !still) { still = true; A.moving = true; } };
   return K;
