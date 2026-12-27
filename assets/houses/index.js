@@ -4,6 +4,7 @@ import { WALLS } from './parts.js';
 import { frame } from './star.js';
 import { narrow } from './narrow.js';
 import { black } from './black.js';
+import { row, ROW } from './row.js';
 import { bungalow } from './bungalow.js';
 import { tower } from './tower.js';
 import { towerroom } from './towerroom.js';
@@ -33,6 +34,7 @@ export default {
     { id: 'narrow', name: 'Narrow house', tags: ['house', 'opens', 'chimney'], size: [3.9, 9.4, 5], build: narrow },
     { id: 'narrow_night', name: 'Narrow, nobody home', tags: ['house'], size: [3.9, 9.4, 5], build: (P, o) => narrow(P, { wall: WALLS.sage, lights: false, snow: 1.4, number: 8, seed: 5, boarded: true, ...o }) },
     { id: 'narrow_far', name: 'Narrow, far away', tags: ['house', 'far'], size: [3.9, 9.4, 5], build: (P, o) => narrow(P, { far: true, ...o }) },
+    ...ROW.flatMap((S, i) => { const size = [S.w + 1, Math.max(S.top[3], S.yp), S.d + 1.4]; return [{ id: 'row' + (i + 1), name: ['Thin brick house with a hoist', 'Two floors too far out', 'All bay windows', 'Balcony by one end', 'Shutter down for good', 'Held up by two beams', 'Look-out on the roof', 'Shed nailed on top'][i % 8] + (i > 7 ? ', the other way round' : ''), tags: ['house', 'row', 'shut'], size, build: row(i) }, { id: `row${i + 1}_far`, name: 'The row, far away', tags: ['house', 'far'], size, build: (P, o) => row(i)(P, { far: true, ...o }) }]; }),
     { id: 'bungalow', name: 'Bungalow with porch', tags: ['house', 'opens', 'chimney Santa fits'], size: [8.2, 7, 9.5], build: bungalow },
     { id: 'black', name: 'The one that is new', tags: ['house', 'uneasy', 'light', 'notices him'], size: [4.2, 10.4, 5], build: black },
     { id: 'black_far', name: 'The one that is new, far away', tags: ['house', 'far', 'uneasy'], size: [4.2, 10.4, 5], build: (P, o) => black(P, { far: true, ...o }) },

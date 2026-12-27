@@ -83,11 +83,11 @@ const LF = COMMON + `uniform vec2 uWm; uniform vec4 uWb; in float vD; in vec3 vC
 // TOWN: the road of a square knows where it runs (uv = across from the lamp's street, along)
 const RV = `precision highp float; out vec3 vP; out float vD;
 #ifdef TOWN
-out vec2 vQ;
+out vec2 vQ; in vec3 aR; out vec3 vR;
 #endif
 void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz;
 #ifdef TOWN
-vQ=uv;
+vQ=uv; vR=aR;
 #endif
  vec4 q=viewMatrix*w; vD=-q.z; gl_Position=projectionMatrix*q; }`;
 // only with the title screen's sign (define SIGN): every letter stands on its head in the wet road as a long broken streak, lit by its own number
@@ -101,15 +101,19 @@ const RF = COMMON + `
 uniform sampler2D uTX; uniform vec4 uTB; uniform float uL[32];
 #endif
 #ifdef TOWN
-in vec2 vQ;
+in vec2 vQ; in vec3 vR;
 #define PXZ vQ
-#define KB 2.53-abs(p.x+.5)
+#define KB (2.53+vR.x-abs(p.x+.5)+vR.z*6.)
 #else
 #define KB min(p.x+3.12,1.95-p.x)
 #define PXZ vP.xz
 #endif
 in vec3 vP; in float vD; uniform vec4 uR[12]; uniform vec4 uRC[12]; out vec4 o;
 void main(){ vec2 p=PXZ; float a=texture(uNo,p*vec2(.21,.052)+.13).g, b=texture(uNo,p*vec2(.62,.17)).g, c3=texture(uNo,p*vec2(1.7,.6)).g, w=texture(uNo,vec2(p.x*.05,p.y*.23)).r, w2=texture(uNo,vec2(p.x*.12,p.y*.42)+.4).r*.8+texture(uNo,vec2(p.x*.3,p.y*.9)).g*.2;
+#ifdef TOWN
+  // where two roads meet all of them have driven every way
+  if(vR.z>.01){ vec2 m=vP.xz; float a2=texture(uNo,m*.10+.13).g, b2=texture(uNo,m*.33).g, c2=texture(uNo,m*1.05).g; a=mix(a,a2,vR.z); b=mix(b,b2,vR.z); c3=mix(c3,c2,vR.z); w=mix(w,texture(uNo,m*.09).r,vR.z); w2=mix(w2,b2*.8+c2*.2,vR.z); }
+#endif
   vec3 c=mix(vec3(.165,.225,.2),vec3(.2,.268,.24),st(.56,b*.6+a*.4)); float wet=st(a*.5+b*.5,.6);
   vec3 r=reflect(normalize(vP-cameraPosition),vec3(0,1,0)); float hit=0.;
   // sky and houses standing on their heads in the wet road
@@ -123,10 +127,32 @@ ${SG}  // slush: long torn tongues between the wheel tracks, thicker at the kerb
 #else
   float t3=exp(-T0.y*T0.y), tr=.72*exp(-T0.x*T0.x)+.80*t3+.60*exp(-pow((x0+.32)/.15,2.))*(.4+.6*smoothstep(-9.,-4.,p.y))+.52*exp(-pow((x0+2.35)/.24,2.));
 #endif
+#ifdef TOWN
+  // two lanes where it is wider: every lane gets its own pair of ruts
+  if(vR.x>.1){ float al=abs(ax-1.75); t3=exp(-pow((al-.82)/.30,2.)); tr=.74*t3+.46*exp(-pow(ax/.34,2.))+.42*exp(-pow((ax-1.85-vR.x)/.34,2.)); }
+#endif
+#ifdef TOWN
+  tr=mix(tr,.34,vR.z); t3*=1.-vR.z;
+#endif
   float sl=tr+(b-.5)*.55+(c3-.5)*.3+(a-.5)*.35; float kb=smoothstep(.3,.0,KB); sl+=kb*.35;
 #ifdef BARE
   // under loose snow: where the blade has been it is black, only a trace at the kerb
-  sl=min(sl,.30)*.6+kb*(.10+.35*c3); c*=vec3(.62,.64,.66);
+#ifdef TOWN
+  float wn=vR.y;
+#else
+  float wn=0.;
+#endif
+  sl=mix(min(sl,.30)*.6+kb*(.10+.35*c3),sl,wn); c*=mix(vec3(.62,.64,.66),vec3(1.),wn);
+#endif
+#ifdef TOWN
+  // an old winter road: an edge the plough has bitten into, patches of snow it has missed, tarred cracks, a manhole here and there. It all comes from the noise that is read already
+  float wk=0.; if(vR.y>.01){ float q0=KB+(a-.5)*.9+(b-.5)*.5, pt=a*.62+b*.30+c3*.08; sl=mix(sl,max(sl*.86,max(1.05*smoothstep(.62,.02,q0),smoothstep(.60,.67,pt)*(1.-.75*t3))),vR.y);
+    vec2 g=p*.115; float n1=texture(uNo,g+vec2(b,a)*.03).r, n2=texture(uNo,g*1.9+.37).g; float fw=max(fwidth(n1),1e-4); wk=(1.-smoothstep(0.,1.,abs(n1-.5)/(fw*1.2+.0022)))*step(.47,n2)*vR.y*smoothstep(30.,16.,vD);
+    // manholes: one in every 26 metres, warm underneath, so no snow holds round it
+    float mz=fract((p.y-15.)/26.)*26.-13.; vec2 mp=vec2(p.x+.5-(vR.x>.1?-1.75:.1),mz); float md=length(mp)+(c3-.5)*.10+vR.z*9., mr=length(mp)+vR.z*9.; sl=mix(sl,min(sl,.12+.5*smoothstep(.75,1.5,md+(b-.5)*.8)*2.),vR.y*smoothstep(1.7,.9,md)); if(vR.y>.5&&mr<.48){ float rg=step(.40,mr), cr=step(.5,fract(mp.x*5.5+.25))*step(.30,fract(mp.y*5.5)); c=mix(vec3(.135,.155,.135),vec3(.225,.245,.205),rg>.5?1.:cr*.8); c*=mr>.455||abs(mr-.385)<.018?.35:1.; sl=0.; wk=0.; } }
+  c*=1.-.62*wk*(1.-st(.5,sl));
+  // lamps and lit windows hang upside down in the wet, torn into long streaks. The near ones, and the lamp of the square
+  if(vR.y>.01){ vec3 V=vP-cameraPosition; vec2 f=normalize(V.xz), sd=vec2(-f.y,f.x); for(int i=0;i<6;i++){ if(uP[i].x<-90.) continue; vec3 L=uP[i].xyz; float h=max(L.y,.6), dc=distance(cameraPosition.xz,L.xz), at=dc*h/(h+cameraPosition.y); vec2 m=vP.xz-L.xz; float al=dot(m,-f), ac=dot(m,sd)+(w2-.5)*.7+(c3-.5)*.25; float len=max(at,1.5), k=smoothstep(0.,.35,al/len+.25)*smoothstep(2.1,.9,al/len)*smoothstep(.95,.15,abs(ac)/(.35+.07*al)); c=mix(c,uC[i]*vec3(.86,.70,.42),.75*vR.y*st(.47,k*.62+w2*.36)*(1.-st(.46,sl))); } }
 #endif
   vec3 sk=night();
 #ifdef SIGN

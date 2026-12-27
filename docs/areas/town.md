@@ -133,3 +133,14 @@ Where the built part stops there is a reason one can see (`ends.js`): west a fal
 - **A room he is more than 5 m outside of** has no say over the camera any more.
 - **While he drives** the foot of a wall before the lens goes as well (`clear.js`, `S.ride`): the red strip behind his car was the lowest hand's width of the garage.
 - **Doors he can't go through** (`pieces/town/closed.js`, where: `CLOSED` in `plan3.js`, now Home Street and Main Street): planks, a chain, a beam or crossed boards with a padlock, visible from any distance, one light mesh per square; and the door is really locked (`swings(.., locked)`): he leans, it rattles, he bounces off. Before, the button swung them open onto a painted hall behind an invisible wall. The house without a finished wall (`halfbuilt`) stays open, one walks into it. Another street: one line in `CLOSED`.
+
+## Back street, hill and road surface (Dec 27, STREET)
+- **Width:** back street and hill road 7.6 m between the kerbs (`wider()` in `pieces/town/plan3.js`), before 5.1. Main Street is still 5.1 m: it only looks open because nothing is parked there, and its doors belong to HOME.
+- **Surface:** ruts in slush, snow patches, bitten edges, tarred cracks, a manhole every 26 m, wet light of the near lamps. All in the road shader (`look.js`), no triangles. `worn()` says where; Home Street keeps its clean road. Where two roads meet there are no ruts.
+- **Houses:** `assets/houses/row.js`, 8 and their mirror images, shoulder to shoulder, doors barred, chained or boarded, light behind curtains. Where something stands at the kerb the house stands behind it (`ROW.x` in `dress.js`). None is repeated within 24 m.
+- **Hill:** 5.6 m instead of 2.8 (`ALONG` in `hills.js`), still only in the picture, the reckoning stays level. Houses stand upright on the slope. THE WORKS stands behind the crest (`WORKS`, `horizon.js`).
+- Looked at standing still on the slope: feet, shadow, sack, coupe. Not driven up it.
+- **Measured with mail truck and monsters in it**, 8 directions per spot, no phone. Upright: back street 133,824, west side 163,163, Home Street 126,658, all inside the limit (Main Street and the lots not measured again upright). Sideways: **three views are over the limit of 170,000 / 200 while monsters are awake**: crossing at the hill 173,198 triangles, Main Street 171,272, east lot 201 draws. At the crossing it is snowman and two gnomes together (49,000).
+- Monsters and mail truck now tell the town what they weigh (`S.heavy`, `life.js`). Snowman moved off the widened road, one gnome from x -46 to the gap between two houses at x -15.
+- Open: no steam at the manholes yet.
+- Before (top) / after: `images/feedback/push/town/back_street.jpg`; the houses: `row_houses.jpg`.
