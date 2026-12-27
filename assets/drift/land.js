@@ -15,7 +15,7 @@ void main(){ vec2 p=vP.xz; vec3 N=normalize(vN); float near=clamp(14./vD,.0,1.);
   // the road is driven snow: greyer, drawn along by the wheels, two broad ruts, a dark line where the wall begins
   if(kind==1.){ vec2 q=vec2(vG.x,vG.y*.07); vec4 r1=texture(uNo,q*.23), r2=texture(uNo,q*.71+.2); a=mix(vec3(.56,.585,.545),vec3(.645,.65,.585),st(.5,r1.g*.6+n1.g*.4)); float rut=st(-.55-(r2.g-.5)*.4,-abs(au-1.7)); a=mix(a,a*.86,rut); a=mix(a,vec3(.75,.735,.64),st(.68,r2.g*.6+n3.g*.4+smoothstep(vG.w-2.,vG.w,au)*.2-rut*.2)); a=mix(a,a*.62,st(vG.w-.16-vD*.0016,au+(n2.g-.5)*.14)); }
   vec3 sd=mix(a*vec3(.42,.66,.71),a*vec3(.34,.56,.625),st(t,.30)); vec3 c=mix(sd,mix(a,vec3(.905,.89,.78),st(.76,t)*(1.-step(.5,kind))),lit*(kind==1.?.72:.88));
-  vec3 h=vP-uHd.xyz; float hl=dot(h,uHv), hs=length(h-uHv*hl); float cone=st(hs+(n3.g-.5)*.6,.8+hl*.27)*step(0.,hl)*(st(hl+hs*hs*.10+(n2.g-.5)*7.+(n3.g-.5)*3.,14.)*.45+st(hl+hs*hs*.07+(j-.5)*9.+(n3.g-.5)*4.,26.)*.55)*uHd.w; c=mix(c,mix(a*vec3(1.05,.86,.50),a*vec3(1.36,1.16,.72),st(.40,t)),cone*.85);
+  vec3 h=vP-uHd.xyz; float hl=dot(h,uHv), hs=length(h-uHv*hl); float wd=1.1+hl*.30, cone=(1.-smoothstep(wd*.45,wd*1.25,hs+(n3.g-.5)*.8))*smoothstep(0.,2.,hl)*(1.-smoothstep(7.,33.,hl+(n2.g-.5)*5.+(n3.g-.5)*3.))*uHd.w; c=mix(c,mix(a*vec3(1.05,.86,.50),a*vec3(1.36,1.16,.72),st(.40,t)),cone*.85);
   for(int i=0;i<6;i++){ vec3 r=uP[i].xyz-vP; float d=length(r)+(n2.g-.5)*2.6+(n3.g-.5)*2.; float f=st(.05,dot(N,r/d))*(st(d,uP[i].w)*.5+st(d,uP[i].w*.7)*.5); c=max(c,mix(c,warm(a,uC[i]),f*.7)); }
   o=vec4(paper(fog(c,vD,0.)),1.); }`;
 export const CELL = 5;

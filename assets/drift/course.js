@@ -2,7 +2,7 @@
 // yaw 0 looks along +z, left = more yaw. u = metres to the left of the middle.
 export const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, D = Math.PI / 180;
 // [name, metres, turned in degrees (+ = left), half its width, falls by so much a metre]
-const PIECES = [['top', 62, 0, 6, .05], ['bend', 118, 86, 6.5, .09], ['run', 62, 0, 6.5, .10], ['hairpin 1', 62, -168, 9.5, .055], ['plow', 88, 0, 6.5, .10], ['s left', 46, 58, 6.5, .09], ['s right', 46, -58, 6.5, .09], ['jump', 96, 0, 7, .10], ['land', 58, 0, 7, .10], ['hairpin 2', 58, 172, 9.5, .055], ['tree', 92, 0, 7, .10], ['out', 74, -52, 7, .08], ['mouth', 30, 0, 8, .03]];
+const PIECES = [['top', 62, 0, 6, .05], ['bend', 118, 86, 7.7, .09], ['run', 62, 0, 6.5, .10], ['hairpin 1', 62, -168, 11.2, .055], ['plow', 88, 0, 6.5, .10], ['s left', 46, 58, 6.5, .09], ['s right', 46, -58, 6.5, .09], ['jump', 96, 0, 7, .10], ['land', 58, 0, 7, .10], ['hairpin 2', 58, 172, 11.2, .055], ['tree', 92, 0, 7, .10], ['out', 74, -52, 7, .08], ['mouth', 30, 0, 8, .03]];
 export const PART = {}; const raw = []; { let s = 0; for (const [n, l, a, h, g] of PIECES) { PART[n] = [s, s + l]; for (let i = 0; i < l; i++) raw.push([a * D / l, h, g]); s += l; } }
 // corners begin and end softly
 const soft = (k, w) => raw.map((_, i) => { let a = 0, n = 0; for (let j = -w; j <= w; j++) { const q = raw[Math.min(raw.length - 1, Math.max(0, i + j))][k], f = w + 1 - Math.abs(j); a += q * f; n += f; } return a / n; });
