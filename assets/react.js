@@ -36,7 +36,7 @@ export function react(S, H, r) {
   // how far a place is from its box, and the nearest spot
   const gap = (x, z, X, Z, hx, hz, yaw, to) => { const C = Math.cos(yaw), N = Math.sin(yaw), dx = x - X, dz = z - Z, u = C * dx - N * dz, w = N * dx + C * dz, p = clamp(u, -hx, hx), k = clamp(w, -hz, hz); if (to) { to.x = X + C * p + N * k; to.z = Z - N * p + C * k; } return Math.hypot(u - p, w - k); };
   // ---- the push
-  function shove(pos, radius, dir, force, kind = 'hit') {
+  function shove(pos, radius, dir, force, kind = 'hit') { if (kind === 'blast') S.blown?.(pos, radius, force);
     if (S.indoors && kind !== 'blast') { /* in a room the same rules hold for what stands there */ } let n = 0; const l = dir ? Math.hypot(dir.x, dir.z) || 1 : 1, spot = {};
     for (const p of poured) { if (p.gone || (p.sort === 'pole' ? force < 2.6 : force < .25)) continue; const s = p.solids[0], d = s.r != null ? Math.hypot(pos.x - s.x, pos.z - s.z) - s.r : gap(pos.x, pos.z, s.x, s.z, s.hx, s.hz, s.yaw || 0), top = p.sort === 'pole' ? 9 : 1.7; if (d > radius || pos.y - radius > top) continue; if (window.LOCK || !whole(p.tag)) continue; release(p); }
     for (const A of near(S, pos.x, pos.z, radius + 5)) { let o = bodies.get(A); if (!o) { if (A.sort0 === undefined) A.sort0 = sortOf(A); if (!A.sort0 || !A.go && A.sort0 !== 'pole' && A.sort0 !== 'post') continue; o = bodyOf(A, A.sort0); } if (o.A.driven || A.root.userData.held) continue;
