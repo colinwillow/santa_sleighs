@@ -119,12 +119,27 @@ Where the built part stops there is a reason one can see (`ends.js`): west a fal
 - Club and gun shop count with at most 6 m (`AFAR.reach`; planes of 40 m hang in the club, so it never became simple) and are left out when none of their parts is in the picture.
 - Before / after sideways (left before): `images/feedback/push/town/town3_sideways.jpg`. No phone.
 
+## Life in ?town=3 (Dec 27)
+- **Mail truck** (`pieces/town/mailround.js`, numbers `MAIL` and `RING` in `plan3.js`): drives the ring for ever, 3.4 m/s, five stops of 26 s. The mailman climbs out, walks behind it, hands Santa his letter as before (`mailman(S, H, only, WAY)`, `M.ride`, `M.home`), climbs in again. It brakes for whoever is in the road, toots, pulls over when he comes in a car; the man jumps out of a car's way. One round about 4 min.
+- **Monsters** (`life.js`, places `FOES` in `plan3.js`): made at 30 m, taken away at 48 m, at most 4 at once; a beaten one comes back after 4 min if he is 60 m away. `?life=0` = without all of it. None on Home Street.
+- **People at home:** things of a layout ending in `_man` go before everything else within 15 m (`town.js`, `MAN`); before, the two men of the feud never came because the budget was full.
+- New monster: one line in `FOES`. Stand it at least 1.5 m from anything solid (big ones 2.2).
+- Tested in a browser without graphics card: a whole round, the truck stopping for him on foot, the jet car past the standing truck, every monster waking, one beaten. Not tested: a phone, the sounds by ear, the truck pulling over while driving, monsters and truck meeting.
+
+## Dec 27, evening: the car at speed, the camera at the doors
+- **His coupe in the town:** `TUNE` in `pieces/town/classic.js` (15 m/s flat out, with the button 22, before 7 and 17). `drive(.., { tune })` = own numbers for a car without touching `CARS`. Once round the ring: 26 s. Cyanide's motorbike has 24 m/s, its truck 31.
+- **Mail truck makes way:** it sees his car from 20 m + 4 s ahead, looks for the next gap between the parked cars, hurries there (6.5 m/s) and stands at the kerb until he is past.
+- **First look into a room** (`CAM.first`, the club's stage) lets go by itself in half a second when he turns away or the room ends it (`camera.js`); before, the picture jumped 4.7 m as he left the North Pole.
+- **A room he is more than 5 m outside of** has no say over the camera any more.
+- **While he drives** the foot of a wall before the lens goes as well (`clear.js`, `S.ride`): the red strip behind his car was the lowest hand's width of the garage.
+
 ## Back street, hill and road surface (Dec 27, STREET)
 - **Width:** back street and hill road 7.6 m between the kerbs (`wider()` in `pieces/town/plan3.js`), before 5.1. Main Street is still 5.1 m: it only looks open because nothing is parked there, and its doors belong to HOME.
 - **Surface:** ruts in slush, snow patches, bitten edges, tarred cracks, a manhole every 26 m, wet light of the near lamps. All in the road shader (`look.js`), no triangles. `worn()` says where; Home Street keeps its clean road. Where two roads meet there are no ruts.
 - **Houses:** `assets/houses/row.js`, 8 and their mirror images, shoulder to shoulder, doors barred, chained or boarded, light behind curtains. Where something stands at the kerb the house stands behind it (`ROW.x` in `dress.js`). None is repeated within 24 m.
 - **Hill:** 5.6 m instead of 2.8 (`ALONG` in `hills.js`), still only in the picture, the reckoning stays level. Houses stand upright on the slope. THE WORKS stands behind the crest (`WORKS`, `horizon.js`).
 - Looked at standing still on the slope: feet, shadow, sack, coupe. Not driven up it.
-- Tree lot, back street, park and west side, 8 directions: at most 141,534 triangles / 144 draws upright, 149,610 / 166 sideways, measured before the merge with the mail truck and the monsters. No phone.
+- **Measured with mail truck and monsters in it**, 8 directions per spot, no phone. Upright: back street 133,824, west side 163,163, Home Street 126,658, all inside the limit (Main Street and the lots not measured again upright). Sideways: **three views are over the limit of 170,000 / 200 while monsters are awake**: crossing at the hill 173,198 triangles, Main Street 171,272, east lot 201 draws. At the crossing it is snowman and two gnomes together (49,000).
+- Monsters and mail truck now tell the town what they weigh (`S.heavy`, `life.js`). Snowman moved off the widened road, one gnome from x -46 to the gap between two houses at x -15.
 - Open: no steam at the manholes yet.
 - Before (top) / after: `images/feedback/push/town/back_street.jpg`; the houses: `row_houses.jpg`.
