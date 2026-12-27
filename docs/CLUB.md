@@ -45,7 +45,7 @@ Pictures: images/feedback/push/club/10_floor, 11_lap_room, 12_dancers.
 - **The shoulder dance is the heart of it.** Opposite shoulders, small, exactly on the beat of a song that isn't good enough for it; drift to one side, drift to the other; face dead serious. Rest of the body nearly still.
 - **Back first:** she backs up to him, her BACK against his belly, shoulders going. Soft like two mattresses: he pushes, she goes a step forward; he stays, she settles back. He walks off, she keeps going for two beats alone, then sits down again and lights up.
 - **THE LINE stays:** nobody undresses further, no bottoms on laps, no grinding, no camera on bodies: the comedy is in the shoulders, the backs, the faces. In the chair and in the lap room she sits down sideways on his knee like a kid visiting Santa, with her list, and he asks: "What do you want for Christmas."
-- **Elves:** Roger's old colleagues, laid off when he put the letter sorter on automatic, drinking in the corner booth. They look at him. Nobody says anything. This is where he finds Roger.
+- **Elves:** Murray's old colleagues, among them BERNIE and LENNY (docs/ELF.md), laid off when he put the letter sorter on automatic, drinking in the corner booth. They look at him. Nobody says anything. This is where he finds Roger.
 - **DALE** (the announcer: "Gentlemen. And Dale.") sits behind a menu. Payoff: his wife storms in. Everybody in the room, dancers too, points at him without looking up. He hides behind Santa. She takes them both by the ear.
 - **Sound:** music that skips and slows down when the light flickers.
 Picture: images/feedback/push/club/13_sad.
