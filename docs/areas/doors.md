@@ -35,3 +35,5 @@ Colin, Dec 27: doors swing both ways, no button. He runs, it resists a little, h
 - **Hat** (`pieces/corner/santa/hatbelt.js`): off in the North Pole, the gun shop and the toy shop, ON in the diner. In the town he always has the cane in his right hand, so before today it never came off there at all: now the left hand does it, mirrored, and the hat hangs at his left hip. Both hands full (cane and bag): it stays on.
 - **Camera out of a door**: measured at 60 pictures a second at club, gun shop (front, yard), toy shop, Walter, diner, also with a quick turn on the spot: at most 0.26 m per picture, always behind him.
 - **Bag** dragged slowly in and out of toy shop, diner, gun shop and North Pole: comes along, never more than 1.2 m behind him.
+
+**Out of a door (Dec 27, camera.js `left5`):** the house he has just come out of does not push the lens in while he walks straight away from its door (first 7.5 m). The lens follows at full length and settles once (4.9 m running, 4.5 m standing). Before, it went in to 1.9 m at the diner and stayed at 2.8 m for good at the toy shop.
