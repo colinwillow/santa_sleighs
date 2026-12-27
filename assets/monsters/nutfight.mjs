@@ -1,4 +1,4 @@
-// node assets/monsters/nutfight.mjs [ways mash,dodge,gun] [seeds 3] [address hunt=nutcracker] : plays the nutcracker's fight by itself, once only hitting as fast as it can, once dodging and hitting when he is open, once shooting only.
+// node assets/monsters/nutfight.mjs [ways mash,dodge,gun] [seeds 3] [address hunt=nutcracker] : plays the nutcracker's fight by itself, once only hitting as fast as it can, once dodging and hitting when he is open, once shooting only; lead = the shotgun held on him all the time (he must get through his chapters and strike).
 // Prints seconds and bites for each, and what he did. A good player: 25 to 40 seconds; only hitting has to be clearly slower.
 import { createRequire } from 'module'; import http from 'http'; import { readFile } from 'fs/promises'; import { join, dirname, extname } from 'path'; import { fileURLToPath } from 'url';
 const pw = createRequire(import.meta.url)('playwright'), ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..'), [ways = 'mash,dodge,gun', seeds = '3', more = 'hunt=nutcracker', log = ''] = process.argv.slice(2), M = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' };
@@ -18,6 +18,7 @@ for (const way of ways.split(',')) { const all = []; for (let seed = 1; seed <= 
       const hit = every => { if (k % every === 0) Z.upEnd = .08; }, near = () => { Z.y = D > 1.35 ? -1 : -.2; };
       if (way === 'mash') { near(); if (D < 2.6) hit(11); }
       else if (way === 'gun') { Z.y = D > 7 ? -.5 : D < 4.5 ? 1 : 0; if (k % 5 === 0 && D < 16) { const d = new V(dx, 0, dz).normalize(); f.hit(1, new V(f.pos.x - d.x * f.r, f.pos.y + 1.5, f.pos.z - d.z * f.r), d, 'shot'); } if (st === 'lunge' && t > bs.plan.wind - .1 && !rolled) { rolled = 1; Z.roll = { x: 1, y: 0, t: performance.now() }; } }
+      else if (way === 'lead') { Z.y = D > 6 ? -.6 : D < 4 ? .5 : 0; if (k % 40 === 0 && D < 9) { const d = new V(dx, 0, dz).normalize(); f.hit(3, new V(f.pos.x - d.x * f.r, f.pos.y + 1.5, f.pos.z - d.z * f.r), d, { kind: 'lead', big: true }); } }
       else { // a good player: a fifth of a second to notice something, no blow on the closed front more than twice, rolls away sideways, jumps over the arm
         const roll = (x, y) => { rolled = 1; Z.roll = { x, y, t: performance.now() }; side = -side; }, open = i.open && react > .2;
         if (st === 'lunge') { if (t > bs.plan.wind - .06 && !rolled) roll(side, .1); else if (!rolled) Z.y = D < 1.6 ? .6 : 0; }
