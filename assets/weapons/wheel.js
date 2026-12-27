@@ -1,16 +1,18 @@
 // THE WHEEL (Colin, Dec 27: "The weapon slot IS the backpack ... you press and hold, and then the little wheel pops out and you can rotate through the wheel ... two concentric circles, and when you turn one, the other one turns the opposite direction, almost like a reverse gear ... and then this satisfying click").
 // One wheel for everything he chooses from: his weapons (arm.js, right and left hand) and what he throws (milk.js). Ours, Cyanide has no such thing.
-//   WHEEL.open({ el, id, x, y, left, items: [{ k, icon }], at: which one lies in the notch, pick(k, same) })   id = the finger (or 'key') that holds it, x, y where that finger is; same = it was the one already
+//   WHEEL.open({ el, id, x, y, left, items: [{ k, icon }], at: which one lies in the notch, pick(k, same) })   id = the finger (or 'key') that opened it, x, y where that finger is; same = it was the one already
 // Outside the teeth of the big ring sit the pictures, inside them a small wheel turns the big one's motion round, the gear in the middle runs the other way: TEETH.ring / TEETH.sun times as fast, as real gears would.
-// Thumb: the ring follows it, a little stickier in a groove than between two. Let go: it falls into the nearest groove, what lies in the notch is his, shut. A flick spins on. Lifted without having turned: it stays open, a tap on a picture rolls it there, a tap beside it shuts it. No end: few things come round again and again.
+// Held = open, and it STAYS open when the thumb lifts (Colin, Dec 27: "A press and hold should open it, then you can swipe it around, and then you tap the center or anywhere, a single tap should close it. Otherwise you can't get through the full wheel").
+// Swipe wherever there is room, as often as he likes: the ring follows, a little stickier in a groove than between two, a flick spins on and runs down into a groove; a finger put down stops it at once. No end: few things come round again and again.
+// A TAP (FEEL.moved, FEEL.tap) = what lies in the notch is his, shut; on a picture beside the notch: that one rolls in first. A finger that has moved, stopped a spin or opened the wheel is no tap. pick is called once, on shutting.
 // While it is open the game all but stands still: WHEEL.time(dt) in the page's loop (street.html).
-// Controller (santa/pad.js): WHEEL.stick = -1..1 turns, WHEEL.step(1), WHEEL.release(). Keys while it is open: A / D or left / right, mouse wheel, Escape.
+// Controller (santa/pad.js): WHEEL.stick = -1..1 turns, WHEEL.step(1), WHEEL.release() = take it. Keys while it is open: A / D or left / right, mouse wheel, X or Enter take, Escape shuts.
 import { shape } from '../glass.js'; import { studio, EAR, heard } from '../sound.js'; import { unpack } from '../cars/fly/sound.js';
 // sizes in px: out / teeth / pics = radii of the big ring's rim, of its teeth's middle, of the pictures; edge = the middle lies this far beyond the edge of the screen; up, low = how far above (upright) or below (sideways) the weapon button; notch = degrees the notch stands above the horizontal [upright, sideways]
 export const DIAL = { out: 169, teeth: 109, pics: 139, slot: 30, edge: 49, up: 70, low: 52, notch: [14, -4], icon: 55, small: .69, faint: [1, .62, .3], window: 32 };
 export const TEETH = { ring: 60, sun: 44, idler: 8 };
 // groove = how sticky (0 = the ring exactly as the finger); rub = how fast a flick dies, most = grooves a second; spring, damp = falling into the last groove; jerk = degrees the gear jumps at a click
-export const FEEL = { groove: .1, rub: 3.1, flick: 2.2, most: 24, spring: 27, damp: .42, jerk: 4.5, moved: 5, slow: .015, back: .15, stick: 9, shut: 150 };
+export const FEEL = { groove: .1, rub: 3.1, flick: 2.2, most: 24, spring: 27, damp: .42, jerk: 4.5, moved: 8, tap: .32, still: 3, slow: .015, back: .15, stick: 9, shut: 150 };
 const rad = Math.PI / 180, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mod = (a, n) => ((a % n) + n) % n, TAU = Math.PI * 2;
 // a gear of n teeth round 0, 0: r = the middle of its teeth, h = half their height, inner = they point to the middle
 const gear = (n, r, h, inner) => { let d = ''; const p = TAU / n, q = inner ? -1 : 1; for (let i = 0; i < n; i++) { const a = i * p; for (const [o, s] of [[-.31, -1], [-.15, 1], [.15, 1], [.31, -1]]) { const R = r + q * s * h, t = a + o * p; d += `${d ? 'L' : 'M'}${(Math.cos(t) * R).toFixed(2)} ${(Math.sin(t) * R).toFixed(2)}`; } } return d + 'Z'; };
@@ -53,7 +55,7 @@ function open(o) {
   // one calm pane of frosted glass behind all of it. A sibling, not a child: glass inside something masked or faded sees nothing of the street
   const pane = document.createElement('div'), P = D.out - 1; pane.className = 'pane in'; pane.style.cssText = `left:${cx - P}px;top:${cy - P}px;width:${2 * P}px;height:${2 * P}px;-webkit-mask-image:${im};mask-image:${im}`;
   all.append(mask, win, ph); box.append(pane, all); document.body.append(box); document.body.classList.add('glr'); document.body.classList.toggle('whr', !o.left); o.el.classList.remove('dn'); const was = o.el.style.opacity; o.el.style.opacity = 0;
-  const at = Math.max(0, o.at ?? 0); W = { ...o, was, box, all, cx, cy, notch, M, ring, sun, idle, pics, win, pawl, phi, p: at, v: 0, last: at, from: at, mode: o.id == null ? 'open' : 'held', id: o.id ?? null, moved: 0, a: 0, hist: [], jerk: 0, lift: 0, pop: 0, t: performance.now(), said: 0 };
+  const at = Math.max(0, o.at ?? 0); W = { ...o, was, box, all, cx, cy, notch, M, ring, sun, idle, pics, win, pawl, phi, p: at, v: 0, last: at, from: at, mode: o.id == null || o.id === 'key' ? 'open' : 'held', id: o.id === 'key' ? null : o.id ?? null, moved: 0, a: 0, hist: [], jerk: 0, lift: 0, pop: 0, t: performance.now(), said: 0 };
   if (o.x != null) grip(o.x, o.y); draw(); all.offsetWidth; all.className = 'dial'; pane.className = 'pane'; requestAnimationFrame(frame); return true;
 }
 // shut without choosing
@@ -61,19 +63,21 @@ function shut() { if (!W || W.gone) return; const w = W; w.gone = true; hush(fal
 const angle = (x, y) => Math.atan2(y - W.cy, x - W.cx), grip = (x, y) => { W.a = angle(x, y); W.gx = x; W.gy = y; W.hist = [[performance.now(), W.p]]; };
 // every groove on the way is one click, at the moment what lies in the notch changes
 function go(p) { W.p = p; const n = near(); if (n === W.last) return; const dir = Math.sign(n - W.last), now = performance.now(), gap = (now - W.said) / 1000 / Math.abs(n - W.last), quick = gap < .085; W.last = n; W.said = now; click(quick ? 'quick' : 'clack', quick ? clamp(gap / .085, .35, 1) * .55 : .8); W.jerk = FEEL.jerk * dir * (quick ? .6 : 1); W.lift = 1; }
-function drag(x, y) { let d = angle(x, y) - W.a; d -= TAU * Math.round(d / TAU); W.a += d; W.moved = Math.max(W.moved, Math.hypot(x - W.gx, y - W.gy)); if (W.moved < FEEL.moved) return; if (W.mode === 'open' || W.mode === 'spin' || W.mode === 'fall') W.mode = 'held'; go(W.p - d / (DIAL.slot * rad)); const now = performance.now(); W.hist.push([now, W.p]); while (W.hist.length > 2 && now - W.hist[0][0] > 90) W.hist.shift(); }
+// the same way of the finger turns it as far everywhere on the screen, as if it lay on the pictures
+function drag(x, y) { let d = angle(x, y) - W.a; d -= TAU * Math.round(d / TAU); W.a += d; d *= clamp(Math.hypot(x - W.cx, y - W.cy) / DIAL.pics, .5, 4); W.moved = Math.max(W.moved, Math.hypot(x - W.gx, y - W.gy)); if (W.moved < FEEL.moved) return; if (W.mode === 'open' || W.mode === 'spin' || W.mode === 'fall') W.mode = 'held'; go(W.p - d / (DIAL.slot * rad)); const now = performance.now(); W.hist.push([now, W.p]); while (W.hist.length > 2 && now - W.hist[0][0] > 90) W.hist.shift(); }
 // let go: a flick spins on, else straight into the nearest groove
-function off() { W.id = null; const now = performance.now(), [t, p] = W.hist[0] || [now, W.p], v = now - (W.hist.at(-1)?.[0] ?? now) > 60 ? 0 : clamp((W.p - p) / Math.max(.02, (now - t) / 1000), -FEEL.most, FEEL.most); W.v = v; if (Math.abs(v) > FEEL.flick) { W.mode = 'spin'; W.to = Math.round(W.p + v / FEEL.rub); W.rub = Math.abs(W.to - W.p) > .01 ? v / (W.to - W.p) : FEEL.rub; } else { W.mode = 'fall'; W.to = near(); } W.done = false; }
-const roll = i => { W.mode = 'fall'; W.to = i; W.v = 0; W.done = false; };
-function step(n) { if (!WHEEL.on) return; const was = W.mode === 'nudge' ? W.to : near(); W.mode = 'nudge'; W.to = was + n; W.moved = 99; }
-// for the controller and the keys: what lies in the notch is his now
-function release() { if (!WHEEL.on) return; roll(W.mode === 'nudge' ? W.to : near()); W.id = null; }
+function off() { W.id = null; const now = performance.now(), [t, p] = W.hist[0] || [now, W.p], v = now - (W.hist.at(-1)?.[0] ?? now) > 60 ? 0 : clamp((W.p - p) / Math.max(.02, (now - t) / 1000), -FEEL.most, FEEL.most); W.v = v; if (Math.abs(v) > FEEL.flick) { W.mode = 'spin'; W.to = Math.round(W.p + v / FEEL.rub); W.rub = Math.abs(W.to - W.p) > .01 ? v / (W.to - W.p) : FEEL.rub; } else { W.mode = 'fall'; W.to = near(); } }
+// this one, and shut
+const roll = i => { W.mode = 'fall'; W.to = i; W.v = 0; W.take = true; };
+function step(n) { if (!WHEEL.on || W.take) return; const was = W.mode === 'nudge' ? W.to : near(); W.mode = 'nudge'; W.to = was + n; W.moved = 99; }
+// what lies in the notch is his now
+function release() { if (!WHEEL.on || W.take) return; roll(W.mode === 'nudge' ? W.to : near()); W.id = null; }
 function chosen() { const w = W, k = item(w.to).k, same = mod(w.to, w.items.length) === mod(w.from, w.items.length); w.done = true; click('lock', 1); w.pop = 1; w.jerk = FEEL.jerk * .8; w.pick(k, same); setTimeout(() => { if (W === w) shut(); }, 90); }
 function frame(now) { if (!W || W.gone) return; requestAnimationFrame(frame); if (document.querySelector('#mn-s.on')) { shut(); return; } const dt = Math.min(.05, (now - W.t) / 1000); W.t = now; if (dt <= 0) return; const F = FEEL;
-  if (Math.abs(WHEEL.stick) > .02 && !W.done) { W.mode = 'stick'; W.moved = 99; go(W.p + WHEEL.stick * F.stick * dt); } else if (W.mode === 'stick') { W.mode = 'nudge'; W.to = near(); W.v = 0; }
+  if (Math.abs(WHEEL.stick) > .02 && !W.take) { W.mode = 'stick'; W.moved = 99; go(W.p + WHEEL.stick * F.stick * dt); } else if (W.mode === 'stick') { W.mode = 'nudge'; W.to = near(); W.v = 0; }
   // a spin runs out exactly in a groove; the last half of the way is the spring's
   if (W.mode === 'spin') { W.v *= Math.exp(-W.rub * dt); go(W.to - W.v / W.rub); if (Math.abs(W.to - W.p) < .55) W.mode = 'fall'; }
-  else if (W.mode === 'fall' || W.mode === 'nudge') { for (let i = 0; i < 4; i++) { const h = dt / 4, x = W.p - W.to; W.v += (-F.spring * F.spring * x - 2 * F.damp * F.spring * W.v) * h; const p = W.p + W.v * h; if (W.mode === 'fall' && !W.done && (Math.abs(p - W.to) < .02 || (p - W.to) * (W.p - W.to) <= 0)) { W.p = p; W.last = W.to; chosen(); } else if (W.mode === 'fall' && Math.abs(p - W.to) < .5) W.p = p; else go(p); if (W.gone) return; } }
+  else if (W.mode === 'fall' || W.mode === 'nudge') { for (let i = 0; i < 4; i++) { const h = dt / 4, x = W.p - W.to; W.v += (-F.spring * F.spring * x - 2 * F.damp * F.spring * W.v) * h; const p = W.p + W.v * h; if (W.mode === 'fall' && W.take && !W.done && (Math.abs(p - W.to) < .02 || (p - W.to) * (W.p - W.to) <= 0)) { W.p = p; W.last = W.to; chosen(); } else if (W.mode === 'fall' && Math.abs(p - W.to) < .5) { W.p = p; if (Math.abs(W.v) < .02 && Math.abs(p - W.to) < .002) { W.p = W.to; W.v = 0; W.mode = 'open'; } } else go(p); if (W.gone) return; } }
   W.jerk *= Math.exp(-22 * dt); W.lift *= Math.exp(-20 * dt); W.pop *= Math.exp(-13 * dt); draw(); }
 function draw() { const D = DIAL, q = sticky(W.p), a = -q * D.slot, r = TEETH.ring, S = D.slot * rad, n = near(), e = (deg, x) => { x.style.transform = `rotate(${deg.toFixed(3)}deg)`; }, f = W.phi / rad;
   // at rest a gap of the ring, a tooth of the small wheel and a gap of the gear lie in one line
@@ -81,13 +85,15 @@ function draw() { const D = DIAL, q = sticky(W.p), a = -q * D.slot, r = TEETH.ri
   for (let j = 0; j < 7; j++) { const i = n - 3 + j, x = W.pics[mod(i, 7)], o = i - q, l = Math.abs(o); if (x.i !== i) { x.i = i; x.innerHTML = shape(item(i).icon, D.icon); } const t = W.notch + o * S, k = l < 1 ? 1 - (1 - D.small) * l * l * (3 - 2 * l) : D.small * (1 - .08 * (l - 1)), g = l >= 3 ? 0 : D.faint[Math.floor(l)] + ((D.faint[Math.floor(l) + 1] ?? 0) - D.faint[Math.floor(l)]) * (l % 1); x.style.opacity = g.toFixed(3); x.style.transform = `translate(${(Math.cos(t) * D.pics).toFixed(2)}px,${(Math.sin(t) * D.pics).toFixed(2)}px) scale(${(k * (1 + (l < .5 ? .2 * W.pop : 0))).toFixed(3)})`; }
   W.win.style.transform = `scale(${(1 + .1 * W.pop - .05 * W.lift).toFixed(3)})`; W.pawl.style.transform = `translateX(${(W.lift * 6).toFixed(2)}px)`; }
 
-// --- fingers. The one that opened it, or a new one while it stays open; nobody else on the page hears of them
+// --- fingers. Nobody else on the page hears of them while it is open
 let tap = null; const mine = e => W && !W.gone && (e.pointerId === W.id || e.pointerId === tap?.id), eat = e => { e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); };
-addEventListener('pointerdown', e => { if (!WHEEL.on || W.id !== null || W.done || !W.box.contains(e.target)) return; eat(e); W.id = e.pointerId; try { W.box.setPointerCapture(e.pointerId); } catch { } tap = { id: e.pointerId, x: e.clientX, y: e.clientY, spun: W.mode === 'spin' }; if (W.mode !== 'open') W.mode = 'held'; W.v = 0; W.moved = 0; grip(e.clientX, e.clientY); }, true);
+addEventListener('pointerdown', e => { if (!WHEEL.on || !W.box.contains(e.target)) return; eat(e); if (W.id !== null && W.id !== e.pointerId || W.take) return; W.id = e.pointerId; try { W.box.setPointerCapture(e.pointerId); } catch { } const q = W.el.getBoundingClientRect(); tap = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), spun: Math.abs(W.v) > FEEL.still && (W.mode === 'spin' || W.mode === 'fall'), button: Math.hypot(e.clientX - q.left - q.width / 2, e.clientY - q.top - q.height / 2) }; if (W.mode !== 'open') W.mode = 'held'; W.v = 0; W.moved = 0; grip(e.clientX, e.clientY); }, true);
 addEventListener('pointermove', e => { if (!mine(e)) return; eat(e); if (e.pointerId < 900 && W.id !== null) drag(e.clientX, e.clientY); }, true);
-const up = e => { if (!mine(e)) return; eat(e); const t = tap; tap = null; if (W.done) { W.id = null; return; } if (e.type === 'pointercancel') { shut(); return; } if (e.pointerId >= 900) { release(); return; } if (W.moved >= FEEL.moved) { off(); return; } W.id = null; if (!t) { W.mode = 'open'; return; }
-  // a tap: on a picture = that one, on the ring while it spins = stop there, beside it = shut
-  const d = Math.hypot(t.x - W.cx, t.y - W.cy); if (t.spun) { roll(near()); return; } if (d < DIAL.teeth || d > DIAL.out + 14) { shut(); return; } let o = angle(t.x, t.y) - W.notch; o -= TAU * Math.round(o / TAU); const i = Math.round(o / (DIAL.slot * rad)); if (Math.abs(i) > 2) shut(); else roll(near() + i); };
+const up = e => { if (!mine(e)) return; eat(e); const t = tap; tap = null; if (W.take) { W.id = null; return; } const still = W.moved < FEEL.moved; off(); if (!still) return; W.v = 0; W.mode = 'fall'; W.to = near();
+  // the lifting right after opening, a long rest, a finger that stopped a spin: nothing but still
+  if (!t || t.spun || e.type === 'pointercancel' || (performance.now() - t.t) / 1000 > FEEL.tap) return;
+  // on a picture beside the notch = that one, unless the (hidden) button lies nearer; anywhere else = the one in the notch
+  let best = 0, l = Math.min(t.button, DIAL.icon * .6); for (const i of [-2, -1, 1, 2]) { const a = W.notch + i * DIAL.slot * rad, d = Math.hypot(t.x - W.cx - Math.cos(a) * DIAL.pics, t.y - W.cy - Math.sin(a) * DIAL.pics); if (d < l) { l = d; best = i; } } roll(near() + best); };
 addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true); addEventListener('blur', shut); document.addEventListener('visibilitychange', () => { if (document.hidden) shut(); });
 addEventListener('wheel', e => { if (WHEEL.on) step(Math.sign(e.deltaY)); }, { passive: true });
-addEventListener('keydown', e => { if (!WHEEL.on) return; const n = { KeyA: -1, ArrowLeft: -1, KeyD: 1, ArrowRight: 1 }[e.code]; if (n) { step(n); eat(e); } else if (e.code === 'Escape') { shut(); eat(e); } else if (e.code === 'Enter') { release(); eat(e); } }, true);
+addEventListener('keydown', e => { if (!WHEEL.on) return; const n = { KeyA: -1, ArrowLeft: -1, KeyD: 1, ArrowRight: 1 }[e.code]; if (n) { step(n); eat(e); } else if (e.code === 'Escape') { shut(); eat(e); } else if (e.code === 'Enter' || e.code === 'KeyX') { if (!e.repeat) release(); eat(e); } }, true);
