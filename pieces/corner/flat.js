@@ -6,6 +6,7 @@
 //     root: left out of the street's shadow for good. at(f): sets f.x, f.y, f.z, f.yaw, f.h itself (otherwise from root). on(): 0..1, how much of it is there. long: it may be so many times its height long
 //   Things out of the kit are found by themselves: assets/sorts.js says which of them can move. pics(): the same for things that are only pictures at the moment (place/town.js)
 import * as T from 'three';
+import { SUN, DAY } from './day.js';
 import { COMMON, U, L0, TILE, TOWN } from './look.js';
 import { sorts } from '../../assets/sorts.js';
 // most: so many at once. far: metres from the camera, soft: they come in over so many. len: the longest, in heights; box: things are seldom full up to their top, so much of the height counts; tall: how much longer that of a big one is as long as it sleeps; dim: the paint under it is multiplied by this; in: how much of it is left where the street's shadow lies already. swift: how quickly one comes and goes, long ones melt at slow
@@ -24,13 +25,13 @@ void main(){ vec2 lo=min(vec2(-1.),iB.xy-1.)-.06, hi=max(vec2(1.),iB.xy+1.)+.06;
 void main(){ vec2 B=vB.xy; float L=length(B), d;
   if(vB.z>0.){ float t=clamp(dot(q,B)/max(L*L,1e-4),0.,1.); d=length(q-B*t)-mix(1.,vB.z,t); }
   else { vec2 a=max(min(vec2(-1.),B-1.)-q, q-max(vec2(1.),B+1.)); d=max(a.x,a.y); if(L>1e-3) d=max(d,(abs(q.x*B.y-q.y*B.x)-abs(B.x)-abs(B.y))/L); }
-  float k=1.-clamp(d/max(fwidth(d),1e-5)+.5,0.,1.); if(k<=0.) discard; k*=vK*mix(${FLAT.in.toFixed(2)},1.,shade(vP,vec3(0.,1.,0.),.5)); o=vec4(mix(vec3(1.),vec3(${FLAT.dim}),k),1.); }` }));
+  float k=1.-clamp(d/max(fwidth(d),1e-5)+.5,0.,1.); if(k<=0.) discard; k*=vK*mix(${FLAT.in.toFixed(2)},1.,shade(vP,vec3(0.,1.,0.),.5)); o=vec4(mix(vec3(1.),mix(vec3(${FLAT.dim}),vec3(.62,.75,.92),uDay),k),1.); }` }));
   mesh.frustumCulled = false; mesh.renderOrder = 1; mesh.userData.noShadow = true; mesh.name = 'flat'; S.scene.add(mesh);
   // where the light throws it: away from every lamp near by, the nearest counts most, so it turns slowly from one lamp to the next and never jumps
-  const out = { x: 0, z: 0 }; function away(x, z, h) { out.x = out.z = 0; const many = TOWN.cells.length > 1, i0 = many ? Math.round((x - L0.x) / TILE) : 0, j0 = many ? Math.round((z - L0.z) / TILE) : 0, e = many ? 1 : 0; let sum = 0; for (let i = i0 - e; i <= i0 + e; i++) for (let j = j0 - e; j <= j0 + e; j++) { const dx = x - L0.x - i * TILE, dz = z - L0.z - j * TILE, w = 1 / (1 + (dx * dx + dz * dz) ** 2 / 6561); sum += w; out.x += dx * w; out.z += dz * w; } const k = h / Math.max(4, L0.y - h) / sum; out.x *= k; out.z *= k; return out; }
+  const out = { x: 0, z: 0 }; function away(x, z, h) { out.x = out.z = 0; const many = TOWN.cells.length > 1, i0 = many ? Math.round((x - L0.x) / TILE) : 0, j0 = many ? Math.round((z - L0.z) / TILE) : 0, e = many ? 1 : 0; let sum = 0; for (let i = i0 - e; i <= i0 + e; i++) for (let j = j0 - e; j <= j0 + e; j++) { const dx = x - L0.x - i * TILE, dz = z - L0.z - j * TILE, w = 1 / (1 + (dx * dx + dz * dz) ** 2 / 6561); sum += w; out.x += dx * w; out.z += dz * w; } const k = h / Math.max(4, L0.y - h) / sum; out.x *= k; out.z *= k; const D = SUN.now; if (D > 0) { const f = DAY.most * h / Math.hypot(SUN.dir.x, SUN.dir.z); out.x += (-SUN.dir.x * f - out.x) * D; out.z += (-SUN.dir.z * f - out.z) * D; } return out; }
   let made = 0; function put(f, k, dt) {
     const c = Math.cos(f.yaw), s = Math.sin(f.yaw), [a, b] = f.r, m = (f.long || 1) * FLAT.len; f.len = f.len === undefined ? m : m > f.len ? m : f.len + (m - f.len) * (1 - Math.exp(-FLAT.slow * dt));
-    let { x, z } = away(f.x, f.z, f.h); const l = Math.hypot(x, z), most = f.h * f.len; if (l > most) { x *= most / l; z *= most / l; } if (S.indoors) { x *= .3; z *= .3; } x += f.lx || 0; z += f.lz || 0;
+    let { x, z } = away(f.x, f.z, f.h); const l = Math.hypot(x, z), most = f.h * Math.max(f.len, SUN.now * DAY.most); if (l > most) { x *= most / l; z *= most / l; } if (S.indoors) { x *= .3; z *= .3; } x += f.lx || 0; z += f.lz || 0;
     const g = S.ground(f.x, f.z), up = f.y - g > .3 ? 0 : clamp(S.ground(f.x + x, f.z + z) - f.y, -.4, .4), i = made++ * 4;
     iP.array[i] = f.x; iP.array[i + 1] = f.y; iP.array[i + 2] = f.z; iP.array[i + 3] = k; iA.array[i] = a * c; iA.array[i + 1] = -a * s; iA.array[i + 2] = b * s; iA.array[i + 3] = b * c;
     iB.array[i] = (x * c - z * s) / a; iB.array[i + 1] = (x * s + z * c) / b; iB.array[i + 2] = f.round ? f.tip || FLAT.head : 0; iB.array[i + 3] = up; }
