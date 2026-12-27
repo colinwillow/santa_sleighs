@@ -70,7 +70,7 @@ export function reader(H) {
   // no button lies over the page: the round ones in the column and beside the sticks wait
   let clear = false; const buttons = () => { const on = !!o && o.at !== 'away'; if (on === clear || typeof document === 'undefined') return; clear = on; if (on && !document.getElementById('readcss')) { const st = document.createElement('style'); st.id = 'readcss'; st.textContent = 'body.reading .gl.c{opacity:0!important;pointer-events:none!important}'; document.head.append(st); } document.body.classList.toggle('reading', on); };
   // ---- the finger: while he reads, a tap turns the paper over or puts it away
-  let dn = null, skip = false; const read = I.read; I.read = dt => { narrow(); alive(); read(dt); buttons(); bare(view > .9); offers(); if (skip) { I.jump = false; skip = false; } }; 
+  let dn = null, skip = false; const read = I.read; /* picking up and putting away take about a second. If one hangs, for whatever reason, he has everything back after MOST seconds */ const MOST = 3; let hangs = 0; I.read = dt => { narrow(); alive(); hangs = o && o.at !== 'read' ? hangs + dt : 0; if (hangs > MOST) { hangs = 0; R.stop(); } read(dt); buttons(); bare(view > .9); offers(); if (skip) { I.jump = false; skip = false; } }; 
   // the hand button (assets/use.js) offers the nearest one
   const spotOf = A => { A.parts.page.getWorldPosition(a); if (A.paper.wall && A.paper.at === 'rest') a.y += A.paper.H / 2; return a; }, known = new WeakSet();
   // in the town he always has his weapons with him: not while he fights, and what he holds goes away before he takes a page
