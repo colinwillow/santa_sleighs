@@ -22,3 +22,10 @@ Colin, Dec 27: doors swing both ways, no button. He runs, it resists a little, h
 | Santa's own house, front | done, shipped unverified. Locked until the rooms are loaded |
 | Walter's front and back | done, shipped unverified. A bang wakes him, a slow push doesn't. Locked for 150 s after he has thrown Santa out; the button is there only then (it knocks) |
 | garage of the houses (`houses/garage_whole`), side door | done, shipped unverified; that garage stands in no zone yet |
+
+## Dec 27, later: camera, sack, Walter at his door
+- **Santa's own house** (`assets/home/inside.js`): the camera stays on the porch (`PORCH`) and looks after him through the doorway until he is 2.5 m in (2.2 s at most), then follows. Meanwhile the house's own back wall is sunk below the world (`REAR`, the room is deeper than the house) and the whole room is furnished (`furnish`).
+- `assets/pack.js` draws a house as ONE mesh: `setDrawRange` / `instanceCount` on a part's mesh does nothing there. Write into the numbers and set `needsUpdate`, or hide the part.
+- **Sack**: dragged through the diner, yard, Walter's and Santa's own door it comes along. Out of Walter's back door he used to stop and swing it onto his back; now it slides out behind him.
+- **Bang and stay outside**: Walter gets up, pulls the door open INWARDS, shakes his fist, slams, lock 150 s.
+- A door resists once per passage (`eased`), not again while he is still in the frame.
