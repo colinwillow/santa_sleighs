@@ -6,7 +6,7 @@ import { hero, D } from './car.js';
 import { holder } from '../../assets/sack/hold.js';
 import { body } from '../../pieces/corner/santa/body.js';
 import { yard } from './yard.js';
-import { beats } from './beats.js';
+import { beats, warp } from './beats.js';
 import { roger } from './roger.js';
 export const LEN = 11, SPEED = 22, WAY = LEN * SPEED, HOME = [-4, 0, -14];
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), TAU = Math.PI * 2;
@@ -23,7 +23,7 @@ export async function film() {
   const hold = holder(B), bone = n => B.bones['mixamorig_' + n], q = new T.Quaternion(), qp = new T.Quaternion(), ax = V(), a = V(), b = V();
   const turn = (o, x, y, z, k) => { o.parent.getWorldQuaternion(qp); o.quaternion.premultiply(qp.clone().invert().multiply(q.setFromAxisAngle(ax.set(x, y, z).normalize(), k)).multiply(qp)); o.updateMatrixWorld(true); };
   const at = (o, x, y, z) => o.set(x, y, z).applyMatrix4(A.body.matrixWorld), way = (o, x, y, z) => o.set(x, y, z).transformDirection(A.body.matrixWorld);
-  F.turn = turn; F.place = at; F.way = way;
+  F.hold = hold; F.turn = turn; F.place = at; F.way = way;
   /* the one cigar: in the hand */
   const cig = new T.Group(); { const b = new Build(), g = (r0, r1, l, z, o) => { const c = new T.CylinderGeometry(r1, r0, l, 10); c.rotateX(Math.PI / 2); c.translate(0, 0, z + l / 2); b.add(c, { hull: 1, ink: 0, ...o }); }; g(.019, .026, .17, -.10, { c: 0x6e4426, t: 'paint' }); g(.0275, .0275, .022, -.02, { c: 0xa93e2c, t: 'paint' }); g(.0275, .0265, .022, .07, { c: 0x3a332c }); g(.0268, .0255, .020, .092, { c: 0xff6a24, e: 1 }); g(.0245, .015, .014, .112, { c: 0xffc65a, e: 1, hull: 0 }); cig.add(...b.meshes(M)); } cig.scale.setScalar(1.7); sc.add(cig); F.cig = cig;
   /* one shadow for all that stands or flies on this set, drawn from the lamp: whoever carries layer 1 throws one */
@@ -42,10 +42,11 @@ export async function film() {
     B.beard.copy(way(V(), .16 + .03 * wave(t, 29), .03 + .02 * wave(t, 41), -.20)); for (const [i, n] of ['hat_02', 'hat_03', 'hat_tip'].entries()) if (B.bones[n]) turn(B.bones[n], x.x, x.y, x.z, -.35 + .10 * wave(t, 37, i));
     at(a, .30, 1.12, .52); hold.reach('Right', a, way(V(), 1, .1, 0), way(V(), 0, .3, .9), way(V(), -.6, -1, -.2), 1); hold.grab('Right', 1);
     /* the left one hangs out of the window */
-    const h = F.beats.hand(t); at(a, ...h.p); hold.reach('Left', a, way(V(), ...h.along).normalize(), way(V(), ...h.fingers).normalize(), way(V(), ...h.pole), 1); hold.grab('Left', 1);
-    hold.fist('Left', b); hold.thumb('Left', a); cig.scale.setScalar(1.55 * SEAT.k / 1.14); cig.position.copy(b).addScaledVector(a, .13); cig.quaternion.setFromUnitVectors(V(0, 0, 1), a); cig.updateMatrixWorld(true); F.ember = V(0, 0, .125).applyMatrix4(cig.matrixWorld);
+    const h = F.beats.hand(t), k = F.beats.m(t), L3 = (p, q) => p.map((v, i) => v + (q[i] - v) * k), OUT = F.OUT ?? [.50, -.80, .30], go = p => { hold.reach('Left', p, way(V(), ...L3(h.along, OUT)).normalize(), way(V(), ...L3(h.fingers, F.FI ?? [-.3, .3, .8])).normalize(), way(V(), ...L3(h.pole, F.PO ?? [.6, -1, -.2])), 1); hold.grab('Left', 1); hold.fist('Left', b); hold.thumb('Left', a); };
+    const mouth = F.mouth = V().setFromMatrixPosition(B.bones.cigar.matrixWorld), p0 = at(V(), ...h.p); go(p0.clone()); if (k > 0) { const want = mouth.clone().addScaledVector(way(V(), ...OUT).normalize(), F.FO ?? .36), q = p0.clone().lerp(want, k).add(way(V(), .30, -.05, .16).multiplyScalar(.34 * Math.sin(k * Math.PI))); go(q); }
+    cig.scale.setScalar(1.55 * SEAT.k / 1.14).multiply(V(1, 1, 1.35)); cig.position.copy(b).addScaledVector(a, .17 - .21 * k); cig.quaternion.setFromUnitVectors(V(0, 0, 1), a); cig.updateMatrixWorld(true); F.ember = V(0, 0, .125).applyMatrix4(cig.matrixWorld);
   };
-  F.at = t => { t = ((t % LEN) + LEN) % LEN; U.uT.value = t / LEN * TAU * 2 / 1.1 * 1; U.uSky.value = F.sky ?? .85; U.uLine.value = F.line ?? .8; U.uNight.value = F.night ?? 1; U.uShM.value.makeTranslation(9, 9, 9);
+  F.at = t => { t = warp(((t % LEN) + LEN) % LEN); U.uT.value = t / LEN * TAU * 2 / 1.1 * 1; U.uSky.value = F.sky ?? .85; U.uLine.value = F.line ?? .8; U.uNight.value = F.night ?? 1; U.uShM.value.makeTranslation(9, 9, 9);
     const k = F.beats.shake(t), n = Math.floor(t * 15 + 1e-4); car.position.set(HOME[0] + k.x, HOME[1], HOME[2]); car.rotation.set(0, (F.slide ?? 0) + k.yaw, 0, 'YXZ'); A.body.position.set(0, (F.high ?? .16) + k.y, 0); A.body.rotation.set((F.rear ?? -.17) + k.pitch, 0, (F.tilt ?? -.085) + k.roll, 'YXZ'); car.updateMatrixWorld(true);
     /* wheels: in front they hang in the air and are turned in, each drawing of a wheel stays for two pictures */
     for (const q in A.wheels) { const g = A.wheels[q], { v, s, i } = g.userData; g.position.y = D.R + (i ? 0 : (F.lift ?? .17) + .04 * wave(t, 31, s) + k.y * .5); g.rotation.set(0, (s < 0 ? Math.PI : 0) + (i ? 0 : (F.steer ?? -.36)), i ? 0 : -.06, 'YXZ'); v.forEach((w, j) => { w.visible = j === n % 3; w.rotation.x = n * 2.39; }); }
@@ -53,9 +54,9 @@ export async function film() {
     santa(t); F.R.at(t); F.yard.at(t); F.beats.at(t); lamps(t); sc.updateMatrixWorld(true); };
   /* six lights: the two fires, the ember, three that go by with the houses */
   const lamps = t => { const P = U.uP.value, C = U.uC.value, f = 1 + .05 * wave(t, 88) + .03 * wave(t, 143, 1), set = (i, x, y, z, r, c) => { at(a, x, y, z); P[i].set(a.x, a.y, a.z, r); C[i].set(...c); }; for (const p of P) p.set(-99, 0, 0, 1);
-    set(0, 2.2, 1.7, -2.6, 4.4 * f, [1.45, .78, .26]); set(1, .25, 2.55, .75, 1.15 * f, [1.30, .98, .62]); set(2, 1.75, .25, -.7, 1.7 * f, [1.5, .85, .30]); { const h = a.setFromMatrixPosition(bone('Head').matrixWorld); P[3].set(h.x + .55, h.y + .15, h.z + .95, F.key ?? 1.35); C[3].set(1.24, 1.10, .88); } set(4, .75, .55, 3.1, 1.6, [1.35, 1.08, .66]); P[5].set(F.ember.x + .1, F.ember.y + .1, F.ember.z + .1, .55 * f); C[5].set(1.5, .85, .40); };
+    set(0, 2.2, 1.7, -2.6, 4.4 * f, [1.45, .78, .26]); set(1, .25, 2.55, .75, 1.15 * f, [1.30, .98, .62]); set(2, 1.75, .25, -.7, 1.7 * f, [1.5, .85, .30]); { const h = a.setFromMatrixPosition(bone('Head').matrixWorld); P[3].set(h.x + .55, h.y + .15, h.z + .95, F.key ?? 1.35); C[3].set(1.24, 1.10, .88); } set(4, .75, .55, 3.1, 1.6, [1.35, 1.08, .66]); P[5].set(F.ember.x + .1, F.ember.y + .1, F.ember.z + .1, (.55 + .5 * F.beats.draw(t)) * f); { const g = 1 + .5 * F.beats.draw(t); C[5].set(1.5 * g, .85 * g, .40 * g); } };
   const cam = new T.PerspectiveCamera(80, 1, .05, 400), eye = new T.Group(); F.cam = cam;
-  F.shot = (t, w = innerWidth, h = innerHeight, v = w < h ? VIEW.t : VIEW.w) => { F.at(t); cam.fov = v.fov; cam.aspect = w / h; cam.updateProjectionMatrix(); const k = F.beats.lens(t); cam.position.set(v.p[0] + k.x, v.p[1] + k.y, v.p[2]).applyMatrix4(car.matrixWorld); if (cam.position.y < .16) cam.position.y = .16; cam.up.set(0, 1, 0); cam.lookAt(V(...v.l).applyMatrix4(car.matrixWorld)); cam.rotateZ(v.roll + k.roll); cam.updateMatrixWorld(true);
+  F.shot = (t, w = innerWidth, h = innerHeight, v = w < h ? VIEW.t : VIEW.w) => { F.at(t); t = warp(((t % LEN) + LEN) % LEN); cam.fov = v.fov; cam.aspect = w / h; cam.updateProjectionMatrix(); const k = F.beats.lens(t); cam.position.set(v.p[0] + k.x, v.p[1] + k.y, v.p[2]).applyMatrix4(car.matrixWorld); if (cam.position.y < .16) cam.position.y = .16; cam.up.set(0, 1, 0); cam.lookAt(V(...v.l).applyMatrix4(car.matrixWorld)); cam.rotateZ(v.roll + k.roll); cam.updateMatrixWorld(true);
     shadow(r); r.setRenderTarget(null); r.autoClear = true; r.render(sc, cam); return r.domElement.toDataURL('image/png'); };
   return F;
 }
