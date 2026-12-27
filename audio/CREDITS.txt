@@ -344,3 +344,4 @@ mu_gloria.mp3, mu_gloria_2.mp3: (wired in: assets/club/evening.js) "Leave the Mi
 WHAT IS HEARD WHEN A MONSTER IS SHOT (assets/monsters/drama.js; dr_*.mp3 mixed by tools/sfx_drama.py from files already listed above)
 - dr_off_1..3 (a piece comes away): br_wood_1..4, br_woodfall_1, ms_woodbreak, sa_thump. dr_kill_1..2 (the last bullet): sg_low_1, sg_hit_1..2, br_glass_1, br_glass_4, br_wood. dr_end_1..2 (it falls to pieces): sg_low_1, br_wood, ms_woodbreak, br_woodfall, br_glassfall
 - each bullet: bh_wood_1..4, imp_wood_hit_01..03, imp_glass_hit_01..02 (listed above)
+- Mail truck hit by the car (pieces/town/mailround.js): imp_metal_hit_01, 02, 06, credited above
