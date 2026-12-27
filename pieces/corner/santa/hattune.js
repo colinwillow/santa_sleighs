@@ -1,13 +1,13 @@
-// The three numbers of his hat that matter (hatlife.js), and three sliders to feel them on the phone: a tool for Colin, not a part of the game. The hat on the pause menu switches them on and off, ?hat=1 too. What he sets stays on this phone (santa.hat2.*); a tap on a picture puts that one back to 1. What he likes becomes FEEL here.
-//   top: its highest speed, 1 = his normal run    sink: how fast it comes down    sway: how wide it swings on the way
-export const FEEL = { top: 1, sink: 1, sway: 1 };
-const RANGE = { top: [.7, 1.2], sink: [.6, 2], sway: [0, 1.7] }, first = { ...FEEL }, get = k => { try { return localStorage.getItem('santa.hat2.' + k); } catch { return null; } }, set = (k, v) => { try { v === null ? localStorage.removeItem('santa.hat2.' + k) : localStorage.setItem('santa.hat2.' + k, v); } catch {} };
+// The three numbers of his hat that matter (hatlife.js), and the sliders to feel them on the phone: a tool for Colin, not a part of the game. The hat on the pause menu switches them on and off, ?hat=1 too. What he sets stays on this phone (santa.hat2.*); a tap on a picture puts that one back to 1. What he likes becomes FEEL here.
+//   top: its highest speed, 1 = his normal run    sink: how fast it comes down    sway: how wide it swings on the way    spring: how far it rocks on his head when something happens (0 = not at all)
+export const FEEL = { top: 1, sink: 1, sway: 1, spring: 1 };
+const RANGE = { top: [.7, 1.2], sink: [.6, 2], sway: [0, 1.7], spring: [0, 1.8] }, first = { ...FEEL }, get = k => { try { return localStorage.getItem('santa.hat2.' + k); } catch { return null; } }, set = (k, v) => { try { v === null ? localStorage.removeItem('santa.hat2.' + k) : localStorage.setItem('santa.hat2.' + k, v); } catch {} };
 // what the first three sliders saved belongs to another hat
 try { for (const k of ['lag', 'wind', 'landing', 'sliders']) localStorage.removeItem('santa.hat.' + k); } catch {}
 for (const k in RANGE) { const v = parseFloat(get(k)); if (v >= RANGE[k][0] && v <= RANGE[k][1]) FEEL[k] = v; }
 const s = (d, w = 2.4) => `<path fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" d="${d}"/>`, CAP = 'M0 9 Q2 0 8 -1 Q13 -2 14 3 M-1 10 H12';
 // a hat with speed lines behind it; a swirl of air; a hat coming down
-const PIC = { top: `<g transform="translate(15 10)">${s(CAP)}</g>` + s('M2 11 H9 M4 16 H11 M2 21 H9'), sway: s('M3 12 H19 Q25 12 25 7 Q25 3 21 3 Q18 3 18 6 M3 18 H25 Q30 18 30 23 Q30 28 25 28 Q22 28 22 25 M3 24 H14'), sink: `<g transform="translate(9 5)">${s(CAP)}</g>` + s('M15 18 V27 M11 24 L15 28 L19 24 M5 31 H25') };
+const PIC = { top: `<g transform="translate(15 10)">${s(CAP)}</g>` + s('M2 11 H9 M4 16 H11 M2 21 H9'), sway: s('M3 12 H19 Q25 12 25 7 Q25 3 21 3 Q18 3 18 6 M3 18 H25 Q30 18 30 23 Q30 28 25 28 Q22 28 22 25 M3 24 H14'), sink: `<g transform="translate(9 5)">${s(CAP)}</g>` + s('M15 18 V27 M11 24 L15 28 L19 24 M5 31 H25'), spring: `<g transform="translate(9 3)">${s(CAP)}</g>` + s('M10 17 L22 19 L10 22 L22 25 L10 28 L22 30') };
 let box = null;
 export const tuning = { get on() { return !!box; }, show(on = !box) { set('sliders', on ? '1' : null); if (!on) { box?.remove(); box = null; return; } if (box) return;
   box = document.createElement('div'); box.id = 'hattune'; box.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 62px);transform:translateX(-50%);z-index:7;display:grid;gap:4px;padding:8px 12px;border-radius:16px;background:rgba(18,34,32,.55);touch-action:none';
