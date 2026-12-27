@@ -46,3 +46,12 @@ Where this goes: one finds out what to do by looking and trying, room by room: g
 - **Long things** (book, paper): at his side, flat against the leg.
 - **Never** an arm stretched out in front while nothing is being reached for.
 - **No twitching:** the elbow's side is chosen once per reach and only blends; the hand goes one smooth way there and one back.
+
+## HE KICKS THINGS (Colin, Dec 27)
+"I like that he kicks it. I don't want him to grab his foot like it hurts, that's a little cheesy. But I love the idea that he kicks stuff, kicks things open, kicks things when they don't work, kicks his car when it won't start."
+- **One kick for everything:** `assets/touch/boot.js`: `const BT = await boot(H); BT.kick({ at, out, strength, mat, g, hit })`. Three recorded ones (toe, flat sole, sideways without looking; cut by `boot.py`), never the same twice in a row, left or right foot by where the thing is. The boot ends on the point (under 1 cm), rests there a moment, the thing jumps, sound by material. Nothing ever hurts him; the old clip with the hopping is gone for everybody.
+- **Garage machine:** one bored toe; about three in ten times it chokes again, then the flat sole, hard (`SWALLOW.boot`).
+- **Doors** (`assets/swingdoor.js`, `DOOR.boot`): running from 4.6 m/s or with both hands full he kicks them open and keeps his speed. `kick: false` = never (Walter), `kick: 'run'` = only at a run (the North Pole). Walking: as before. Locked doors: his hip, as before.
+- **Cars** (`assets/cars/drive/cabrun.js`, `DUD`): one time in five it whines twice, he gets out, kicks it, it runs, he gets back in: 4.6 s, as long as getting in calmly. Not the first two drives, not twice in a row, no monster within 15 m, not the tinkerer's car nor the plow. `J.sure = true` = always starts (for a race).
+- **Garage TV:** goes dark by itself after 18 to 40 s; a kick against its crate brings the picture back, on another channel.
+- Also through it: the ice round the boot, the club's snow machine, the vending machine.

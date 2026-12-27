@@ -6,11 +6,12 @@ import * as T from 'three';
 import { VAT, LAMP, turned, seats, glass } from './vat.js';
 import { addSounds } from '../sound.js';
 import { drops } from '../monsters/drops.js';
+import { boot } from '../touch/boot.js';
 import { use } from '../use.js'; import { act } from '../../pieces/corner/santa/act/act.js'; import { rig } from '../../pieces/corner/santa/rig.js';
 // need: pieces from one lamp to the next (one bag has about 8 to 20). more: every new round needs so many times as many. The very first bag always reaches the first lamp
 // prize: what the hatch spits out at each lamp: milk = that many of the good bottles, ball / nog = that many ornament bombs or burning eggnogs (he throws those without a pause, milk.js stock()), gun = a present with a weapon he has not got, full = see full()
 export const SWALLOW = { need: [8, 22, 32, 48, 64, 84], more: 1.5, prize: [{ milk: 1 }, { ball: 3 }, { gun: 1 }, { nog: 3 }, { gun: 1 }, { full: 1 }], /* full: it swells, share of its width; jumps, metres; he steps back, metres and which way in the room */ swell: .055, hop: .05, back: .42, to: [.67, .74],
-  r: 1.35, lead: 1.5, near: 2.4, empty: .04, some: .16, yaw: 1.55, ahead: .62, left: .50, beat: .20, choke: .85, gap: .17, most: 16, way: 1.55, plug: .66, held: .75, fall: .34, lamp: 1.7 };
+  r: 1.35, lead: 1.5, near: 2.4, empty: .04, some: .16, yaw: 1.55, ahead: .62, left: .50, beat: .20, choke: .85, /* he kicks the blower [metres from the horn]; again: how often it needs a second one, harder, so many seconds later */ boot: { at: [-.07, .29, .03], one: .3, two: .95, again: .3, wait: .55 }, gap: .17, most: 16, way: 1.55, plug: .66, held: .75, fall: .34, lamp: 1.7 };
 // the picture meanwhile, from the gate along the wall: he, the horn, the glass and the window side by side. In the axes of the room. lens: how much wider than his own, upright and sideways; in, out, quick (the stick is pushed): seconds; stay: so long afterwards
 export const VIEW = { eye: [-1.20, 1.45, 4.40], look: [-3.22, 1.84, 1.10], lens: [1.00, .98], /* while it swallows: a little closer, he stays in it from hat to boots */ look2: [-3.20, 1.80, 1.08], lens2: [1.03, 1.02], in: .85, out: .9, quick: .32, stay: 1.2 };
 addSounds('swallow', { one: { vat_tok: ['ms_clack_1', 'ms_clack_2', 'deb_tok_1', 'deb_tok_2'], vat_tin: ['st_tin_1', 'st_tin_2', 'st_tin_3'], vat_hit: ['imp_metal_hit_01', 'imp_metal_hit_03'], vat_clang: ['metal_clang_01', 'metal_clang_02', 'metal_clang_03'], vat_on: ['ci_vac_on'], vat_suck: ['wh_suck'], vat_pop: ['ms_pop_1', 'ms_pop_2'], vat_burp: ['sk_burp_1', 'sk_burp_2'], vat_gurgle: ['wh_gurgle_1', 'wh_gurgle_2', 'wh_gurgle_3'], vat_hiss: ['ca_hiss'], vat_toot: ['vat_whistle'], vat_long: ['vat_whistle_long'], vat_lamp: ['hm_switch'], vat_bell: ['st_bell'], vat_rattle: ['ca_rail'] }, loop: { vat_blow: ['ci_vac_loop', 2], vat_boil: ['wh_boil_loop', 2] } });
@@ -18,6 +19,7 @@ const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), TINY = .0001, c01 = x
 const KEY = 'santa.vat';
 export function swallow(S, H, G) {
   const { K, wears, out, free, sack: SK } = G, { P } = H, k = K.parts, W = SWALLOW, [hx, hz] = VAT.horn, at = out(V(hx, VAT.rim, hz)), v = V(), w = V(), heap = seats();
+  let BT = null; boot(H).then(b => { BT = b; });
   let old = null, total = 0; try { old = JSON.parse(localStorage.getItem(KEY) || 'null'); total = +localStorage.getItem('santa.chute') || 0; } catch {} const vat = { fill: old?.fill || 0, round: old?.round || 0, first: !old }; S.parts ||= { n: 0 }; S.parts.gone = total; S.parts.out ||= 0; S.vat = vat;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ fill: Math.round(vat.fill * 100) / 100, round: vat.round })); localStorage.setItem('santa.chute', S.parts.gone); } catch {} };
   // how far: 0 to 6, a whole number = that lamp is just reached
@@ -82,7 +84,10 @@ export function swallow(S, H, G) {
     if (phase === 'pour' && SK.pouring && (beat -= dt) <= 0) { beat = W.beat * rnd(.7, 1.3); if (n < Math.max(had, 5)) drop(); }
     // it chokes: it pulls and trembles, nothing moves
     if (phase === 'choke') { jolt(.007 + .006 * sm(t, 0, W.choke)); K.hum('vat_blow', .28, .55 + .1 * Math.sin(t * 20)); if (Math.random() < dt * 9) K.say('vat_rattle', .3, rnd(.9, 1.3)); nv += dt * rnd(-5, 5); if (t > W.choke) { if (half || d > 1.5 || !free()) { SK.two = false; jolt(.03); K.say('vat_hit', .7, .8); go(); } else { phase = 'kick'; t = 0; } } }
-    if (phase === 'kick') { P.yaw += Math.atan2(Math.sin(W.yaw - P.yaw), Math.cos(W.yaw - P.yaw)) * Math.min(1, dt * 14); const c = G.D.clips.kick; if (!walked && t > .10) { walked = true; c.go(); } if (walked && !kicked && (c.t >= c.hit || !c.on) || t > 2) { kicked = true; idle = .6; jolt(.06); horn.dip = .05; K.say('vat_hit', 1, .8); K.say('vat_clang', .8, .8); window.VOICE?.say?.('hit'); steam(0, 2); steam(1, 1); go(); } }
+    if (phase === 'kick') { const X = W.boot, thump = k => { jolt(.03 + .05 * k); horn.dip = .03 + .04 * k; K.say('vat_hit', .5 + .5 * k, .95 - .2 * k); if (k > .5) { K.say('vat_clang', .8, .8); window.VOICE?.say?.('hit'); } steam(0, 1 + Math.round(k)); if (k > .5) steam(1, 2); };
+      const kick = (k, style, then) => { walked = true; if (!BT?.kick({ at: out(V(hx + X.at[0], X.at[1], hz + X.at[2])), strength: k, style, back: true, mat: 'metal', hit: k => { thump(k); then(); } })) { thump(k); then(); } }, swallows = () => { kicked = true; idle = .35; go(); };
+      if (kicked === 'half') { jolt(.007); K.hum('vat_blow', .28, .55 + .1 * Math.sin(t * 20)); if (t > X.wait && !BT?.busy) { kicked = false; kick(X.two, 'sole', swallows); } }
+      else if (!walked && t > .10) kick(X.one, 'toe', () => { if (Math.random() < X.again) { kicked = 'half'; t = 0; K.say('vat_gurgle', .8, .6); } else swallows(); }); else if (walked && !kicked && t > 2.5) swallows(); }
     const running = phase === 'suck'; if (running) { K.hum('vat_blow', .5, 1.05); jolt(.004); if (t > .25 && sent < count && (beat -= dt) <= 0 && !(plug > 0 && sent - 3 > 5)) { if (send()) beat = W.gap; } }
     if (running || phase === 'lamp' || phase === 'full') K.hum('vat_boil', .5, 1); fan += ((running ? 26 : phase === 'choke' ? 3 * Math.sin(t * 40) : d < W.near && some() ? 2.5 : 0) - fan) * Math.min(1, dt * 6); if (Math.abs(fan) > .05) { k.vat_fan.rotation.z += fan * dt; k.vat_fan.updateMatrixWorld(true); }
     // ---- each one on its way
