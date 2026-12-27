@@ -133,3 +133,14 @@ How a new power is made: a row in `SKPOWER` (see `pwGo` in 12qe) with `piece, na
 - The gingerbread man's `G.root` goes into `S.home` (82 % size, lifted), his own small sack hidden with `G.parts.pose(G.parts.named('sack')[0], null, null, .0001)` after his tick. `S.rim` = `sack_rim`.
 - Numbers: `BSK` (seat, how far it may lean, spring, how far the gingerbread man leans away from the hat's bobble). It stays on his back with a gun up: the drop to the hip is what looked wrong to Colin (STOCKY).
 Where an arm comes near it (STOCKY, by boxes): melee_01, 03, 05, sweep, float, katana_360h, combo3, up_belly, slide, the plain run (left elbow). Not checked: slides, get-ups, the nice guns in his hands, elves.
+
+## Drag or shoulder (Dec 27, the bag itself: `assets/sack/index.js`)
+
+Colin: "if he just grabs it and he's walking slow, he just drags it. The minute that you go to run he's gotta sling it onto his shoulder."
+
+- Picked up = the drag grip, in passing. Left hand, left shoulder: he never changes hands.
+- Stick beyond 60 % for .35 s (or sprint) = state `sling`, .5 to .6 s, on top of the running. The same cloth all the way.
+- Slow again: stays on his shoulder. Standing 4 s, nobody awake near, outdoors: state `slip`, it slides down beside him, then `drag`.
+- Who asks for `back` or `drag` elsewhere should expect `sling` and `slip` too. A wish in the middle of either ends it where it was going (`settle`).
+- Numbers and sliders: `assets/sack/tune.js` (the bag on the pause menu, or `?bag=1`). `K.auto = false` in the opening: there he only drags.
+- Still the old standing heave (`swing`): inside houses (kitchen, chimney, Walter).
