@@ -148,3 +148,10 @@ Where the built part stops there is a reason one can see (`ends.js`): west a fal
 - **Behind the wheel** wires nearer than 10 m to the eye are not drawn (`uWn`).
 - **THE WORKS** stands on a snowy rise with firs (`horizon.js`); before, one saw a black slab from the crest.
 - Before (top) / after: `images/feedback/push/town/back_street.jpg`; the houses: `row_houses.jpg`; second round, before (top) / after: `back_street_2.jpg`.
+
+**Measured Dec 27, evening (headless test browser, local server, nothing on a phone):**
+- Boost (22.5 m/s) against the mail truck: head-on on Home Street and Back Street, overtaking on Back Street: 2.9 to 3.0 m between the middles, no touch. Overtaking on Home Street from only 45 m behind: the corner is brushed. The truck now stands 3.0 m off the middle (`MAIL.over`, was 2.5: it left about 5 cm beside the jets); room for that on 71 % of the ring, never more than 25 m without; round and all five stops still work.
+- Loading: 1,451 files and 40.7 MB until it can be played, about 51 MB with the town complete, 64 MB after one lap (files as they lie on disk, not packed by the server).
+- Hitches on a lap with boost: the game's own work per step 7 ms in the middle, longest 43 to 53 ms (Main Street and the corner to Back Street), 3 to 5 of 763 steps over 33 ms. Drawing time is not in it.
+- Fight: both gnomes fall to cane or fists in under 2 s. The nutcracker reaches him, lunges, shoves him off. Pieces fly, lie 7 s (`BITS.lie`) and go. Known: steady shotgun fire keeps the nutcracker in its change between two rounds (`nutfight.js`, `calm`), so nothing hurts it until he stops shooting.
+
