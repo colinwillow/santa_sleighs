@@ -30,3 +30,4 @@ Everything older about the hat (springs, flips, plucking it, hovering over him) 
 
 ## A SHOT
 `FIGHT.hat.life.shot(strength, yaw)`, once for each shot: 1 = the shotgun (about 35 cm up, a bit back), a pistol about .4, one round of a fast gun about .1.
+- HE STANDS STILL (`LIFE.calm`): after .7 s nothing is in its way any more, after 1.35 s it lies down on him from wherever it is, so it is on within 2 s, anywhere. Colin's picture from the club: it had climbed over a wall and lay on top of it for ever, 1.8 m above him. It no longer climbs what is more than 1.4 m higher than his head, and nothing at all in a room.
