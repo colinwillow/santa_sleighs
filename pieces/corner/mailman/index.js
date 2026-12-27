@@ -3,6 +3,7 @@
 import { struck, bind } from '../people/struck.js';
 import { use, ends } from '../../../assets/use.js';
 import * as T from 'three';
+import { sunlit } from '../day.js';
 import { U, COMMON, LAMP } from '../look.js';
 import { body } from '../santa/body.js';
 import { letter as crackle } from '../santa/sound.js';
@@ -78,6 +79,6 @@ export async function mailman(S, H, only, WAY = WAY0) {
       const hurt = !!HM.hit; if (hurt) { letter.visible = false; hand_over(dt); HM.step(dt); swing(dt); solid.x = p.x; solid.z = p.z; uni.uG.value = p.y + .015; calm = Math.max(calm, 1.5); return; } hand_over(dt); if (nod < TAKE.nod[1]) nod += dt; if (!only) mind(dt); let s = 0; for (const n in w) { w[n] = Math.max(0, Math.min(1, w[n] + (n === now ? dt : -dt) / FADE)); s += w[n]; }
       for (const n in A) { const a = A[n]; if (w[n] > 0) { if (n === 'give' && n === now && a.time >= GIVE.reach && held < GIVE.wait) held += dt; else a.time = (a.time + dt) % len(n); if (only === 'give' && a.time < .1) held = 0; } a.setEffectiveWeight(w[n] * w[n] * (3 - 2 * w[n])); } if (s <= 0) return;
       mix.update(0); if (nod > 0 && nod < TAKE.nod[1]) { const k = nod / TAKE.nod[1]; B.bones.mixamorig_Head.rotateX(.30 * Math.sin(k * Math.PI * 4) ** 2 * (1 - .4 * k)); } const sit = now === 'sit', g = sit ? SEAT.y : S.ground(p.x, p.z); hy = Math.abs(hy - g) > .8 ? g : damp(hy, g, 12, dt); p.y = hy; B.root.rotation.y = yaw; B.root.updateMatrixWorld(true); swing(dt); if (tk?.s !== 'his') letter.visible = !got && w.give > .6 && A.give.time > GIVE.letter[0] && A.give.time < GIVE.letter[1]; solid.x = p.x; solid.z = p.z; solid.y0 = p.y; solid.y1 = p.y + (sit ? 1.4 : 1.85);
-      uni.uD.value.set(LAMP.x - p.x, 8.5, Math.max(-5, Math.min(5, LAMP.z - p.z))).normalize(); B.key.set(uni.uD.value.x, uni.uD.value.y * .62, uni.uD.value.z, 0).normalize(); uni.uG.value = sit ? .40 : S.ground(p.x, p.z) + .015; } };
+      uni.uD.value.set(LAMP.x - p.x, 8.5, Math.max(-5, Math.min(5, LAMP.z - p.z))).normalize(); sunlit(uni.uD.value); B.key.set(uni.uD.value.x, uni.uD.value.y * .62, uni.uD.value.z, 0).normalize(); uni.uG.value = sit ? .40 : S.ground(p.x, p.z) + .015; } };
   M.step(0); return M;
 }

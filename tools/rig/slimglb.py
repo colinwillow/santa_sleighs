@@ -31,7 +31,7 @@ def slim(f):
             if 'inverseBindMatrices' in s: s['inverseBindMatrices'] = to[s['inverseBindMatrices']]
         for a in j.get('animations', []):
             for s in a['samplers']: s['input'] = to[s['input']]; s['output'] = to[s['output']]
-    if any('targets' in p for m in j['meshes'] for p in m['primitives']) or any('sparse' in a for a in A) or j.get('images'): print('left alone', f); return
+    if any('targets' in p for m in j.get('meshes', []) for p in m['primitives']) or any('sparse' in a for a in A) or j.get('images'): print('left alone', f); return
     fix(j); j['accessors'], j['bufferViews'] = acc, views; 
     while len(out) % 4: out.append(0)
     j['buffers'] = [{'byteLength': len(out)}]; j['asset'].setdefault('extras', {})['slim'] = 1; J = json.dumps(j, separators=(',', ':')).encode(); J += b' ' * (-len(J) % 4)
