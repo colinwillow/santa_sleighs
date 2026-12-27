@@ -85,7 +85,7 @@ export async function walter(S, H, { x, z, a: yaw = 0, r, cam, plan = WALTER, id
   use({ at: knob('front', 0), r: 1.7, up: 2, icon: 'door', edge: () => O.parts.door, when: () => near() && !doors.front.open && !O.burst && doors.front.lock > 0 && (!after || after.part === 'watch' || after.part === 'bed'), go: () => { rattle = .5; say(O.parts.door, 'wl_lock', 1, .9); } });
   use({ at: () => W(plan.table[0], .5, plan.table[1]), r: 1.3, icon: 'cookie', edge: () => A?.parts['ck' + (1 - ate)], when: () => idle() && Z.asleep && ate < 2, go: () => { const n = 1 - ate; HA.eat({ cookie: A.parts['ck' + n], half: A.parts['half' + n], r: .048, bite: () => { ate++; ear(.25); } }); } });
   // the milk: like any other milk (sour.js)
-  use({ at: () => SO?.has ? P.pos : W(plan.table[0] + .44, .5, plan.table[1] + .10), r: 1.25, back: true, icon: 'milk', edge: () => A?.parts.milk, when: () => X.in && ready && !HA.on && !reach && !BU.on && SO.can, go: () => SO.go() });
+  use({ at: () => SO?.has ? P.pos : W(plan.table[0] + .44, .5, plan.table[1] + .10), r: 1.25, lead: .14, back: true, icon: 'milk', edge: () => A?.parts.milk, when: () => X.in && ready && !HA.on && !reach && !BU.on && SO.can, go: () => SO.go() });
   use({ at: () => W(plan.picture[0], .8, plan.picture[2] + .5), r: 1.25, icon: 'hand', edge: () => A?.parts.picture, when: () => idle() && Z.asleep, go: () => { reach = { t: 0 }; } });
   use({ at: () => W(plan.stand[0], .4, plan.stand[1]), r: 1.4, back: true, icon: 'gift', when: () => idle() && Z.asleep && !given && !!S.sack && (/back|drag/.test(S.sack.state) || S.sack.near), go: give });
   let rattle = 0, rest = 0, froze = false, open0 = false;
