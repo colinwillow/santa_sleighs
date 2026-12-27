@@ -16,6 +16,8 @@ import { plough } from './plough.js';
 import { things, marks } from './yards.js';
 import { ends } from './ends.js';
 import { wide } from './wide.js';
+import { through } from './through.js';
+import { ROOMW, GATE } from './plan.js';
 import { plowjob } from './plowjob.js';
 import * as P3 from './plan3.js';
 import { ride } from '../../assets/lift/ride.js';
@@ -30,7 +32,7 @@ export function begin(S) {
     const P = H.P, E = ends(S, W3 ? [] : ['west', 'east'], !W3); S.scene.add(E.root); const MK = marks(S); S.scene.add(MK); S.heavy.marks = [2, -2, 9, 2600, 3]; for (const l of E.L) S.heavy[l.id] = [ENDS[l.id], -9, 12, 4100, 4]; if (!W3) for (const z of [-31, 13]) S.heavy['fence' + z] = [2, z, 26, 900, 2];
     const ROOMS = W3 ? [await club(S, H, r, cam, W3.CLUB, ['main']), await guns(S, H, r, cam, W3.GUNSHOP, ['main'])] : []; if (W3) S.guests = () => ROOMS.filter(z => z.now === 'awake').map(z => z.A);
     const WA = await walter(S, H, r, cam), Z = zones([garage(S, r, cam, H, G, rest, () => PL.shade()), WA, { id: 'street', box: W3 ? W3.BOX.street : BOX.street, step: dt => E.step(dt, P.pos), always() { MK.visible = E.root.visible = !S.shut; for (const l of E.L) l.g.visible = !S.thin; E.fences.visible = !S.thin; } }, ...(W3 ? [...ROOMS, ...W3.OPEN.map(id => ({ id, box: W3.BOX[id] }))] : [{ id: 'west', box: BOX.west, most: 1 }, { id: 'east', box: BOX.east, most: 1 }])]);
-    TW.WA = WA; TW.car = await plough(S, r, cam, H, q); wide(S, cam, { fences: E.fences, plow: () => TW.car?.D.A?.root }); TW.JOB = plowjob(S, H, r, cam, { TW, CAR: TW.car }); /* his list and the lamp only when he is the player's (corner/title/first.js) */ TW.plowJob = () => { if (window.FIRST && !window.FIRST.done) TW.late = true; else TW.JOB.start(); }; S.dull = (x, z) => Z.over(x, z) < AWAKE;
+    TW.WA = WA; TW.car = await plough(S, r, cam, H, q); wide(S, cam, { fences: E.fences, plow: () => TW.car?.D.A?.root }); if (W3) through(S, cam, { room: ROOMW, gate: GATE, not: new Set([H.B.root, G.A.root, G.K.root, G.SK?.root]) }); TW.JOB = plowjob(S, H, r, cam, { TW, CAR: TW.car }); /* his list and the lamp only when he is the player's (corner/title/first.js) */ TW.plowJob = () => { if (window.FIRST && !window.FIRST.done) TW.late = true; else TW.JOB.start(); }; S.dull = (x, z) => Z.over(x, z) < AWAKE;
     // straight into the street: everything he does in there has been done
     if (q.get('at') === 'street' || q.get('at') === 'lamp' || q.get('at') === 'tunnel' || q.get('karen') === '1') { TW.out = true; dressed(S, H, G); P.pos.set(GX, S.ground(GX, 1), 1); P.y = P.pos.y; P.yaw = Math.PI; H.C.face(0); H.C.snap(P); }
     else { G.T = 0; }

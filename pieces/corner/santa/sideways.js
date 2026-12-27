@@ -14,8 +14,8 @@ export const SIDE = {
   fist: { act: 'w_back', far: 4.5, cock: .1, lead: .05, one: .1, over: .27, two: .15, stagger: [.16, .17, .1], v: [9, 12], roll: 4.6, first: { reach: 1.5, wide: 1.15, power: [2.5, 5], force: [10, 17], up: [4, 6], stun: .8 }, last: { reach: 1.75, wide: 1.25, power: [4, 9], force: [17, 27], up: [5, 9], stun: 1.1 } },
   // up held with bare fists (Colin, Dec 26), let go FORWARDS: shoulder and belly first through all the small ones in a line, about `run` metres; a big one stops him. step: seconds a stride's picture stands
   barge: { act: 'v_barge', far: 6.5, cock: .06, run: [3.6, 5], v: [9, 12.5], step: .07, crash: .13, skid: .24, reach: 1.15, wide: 1.2, power: [3, 7], force: [15, 24], up: [6, 8], stun: 1 },
-  // let go BACKWARDS: he turns his back on them, takes his hat and throws it over his shoulder. turn: seconds for that, look: until it goes, fling, stand: he stands there
-  hat: { act: 'v_hat', turn: .17, look: .27, fling: .13, stand: .34 },
+  // let go BACKWARDS: the hat. HE NEVER TURNS ROUND FOR IT (Colin, Dec 27: "he turns around to face the camera and then throws the hat, and it throws like behind him"): his back stays to the camera, he whirls it over his head and throws it ahead. act: the clip of the forward throw, from, hit, exit: seconds in it, pace: how fast it runs after the whirl; look: seconds he whirls it
+  hat: { act: 'flick', look: .3, from: [.06, .22], hit: .34, exit: .74, pace: 1.6 },
   // two of them: each arc shorter in time and round
   two: { arc: .3, turn: 2.6, plant: .07 } };
 addSounds('santa_side', { one: { si_bell: 'pu_bell_1.jxa' } });
@@ -41,7 +41,7 @@ export function sideways(H, X) {
     const o = { n: 'spin', side: true, kind: fist ? 'fist' : 'arc', K: W, k, s, A0: A, f, way, face: way, t: 0, dt: 0, part: 'cock', met: new Set(), stick: null, fx: [], arcs: fist ? null : h, i: 0, off: null, A: V(), hook: V() }; if (fist) { o.a = A['w_back' + (s > 0 ? '_' : '')]; o.a.whole = true; o.a.go(true); o.a.t = 0; o.w = s > 0 ? 1 : -1; } else hand(o); P.rollT = 0; P.frollT = 0; P.landT = 9; P.flip = null; P.jumpT = 9; P.jumpBuf = 0; P.whirl = 0; cur = o; return o; }
   const fresh = (kind, k, yaw, a) => { a.whole = true; a.go(true); a.t = 0; P.rollT = 0; P.frollT = 0; P.landT = 9; P.flip = null; P.jumpT = 9; P.jumpBuf = 0; P.whirl = 0; return cur = { n: 'spin', side: true, kind, K: SIDE[kind], k, s: 1, a, f: null, way: yaw, face: yaw, t: 0, dt: 0, part: 'cock', met: new Set(), stick: null, fx: [] }; };
   function barge(k, yaw, A) { const W = SIDE.barge, o = fresh('barge', k, yaw, A.v_barge); o.f = X.seek(yaw, W.far); if (o.f) o.way = o.face = Math.atan2(o.f.pos.x - P.pos.x, o.f.pos.z - P.pos.z); o.gone = 0; o.far = between(W.run, k); return o; }
-  function hat(k, yaw, A, HT) { const o = fresh('hat', k, yaw, A.v_hat); o.HT = HT; o.yaw0 = P.yaw; o.f = HT.seek(yaw, k); return o; }
+  function hat(k, yaw, A, HT) { const o = fresh('hat', k, yaw, A[SIDE.hat.act]); o.HT = HT; o.f = HT.seek(yaw, k); return o; }
   function barges(o) { const W = SIDE.barge, Y = window.FX, dx = Math.sin(o.way), dz = Math.cos(o.way), v = between(W.v, o.k); if (!P.grounded) { P.jumpT = 9; P.vel.y = Math.max(P.vel.y, -6); }
     if (o.part === 'cock') { F1(o, 0); X.shape(.92, .94); go(0, o.way, o.way); if (o.t < W.cock) return; o.part = 'run'; o.t = 0; Y?.dash(P.pos, n.set(dx, 0, dz)); say(B.root, 'sa_swing', 1, .7); }
     if (o.part === 'run') { const i = Math.floor(o.t / W.step); F1(o, 1 + i % 4); if (i !== o.i) { o.i = i; if (i % 2 === 0) { say(B.root, 'sa_land', .8, .85); Y?.land(P.pos, .3); } } X.shape(1.07, .97); X.smear(o.way, .45); go(v, o.way, o.way); o.gone += v * o.dt; if (snowy(P.pos)) Y?.slide(P.pos, n.set(dx, 0, dz));
@@ -51,8 +51,10 @@ export function sideways(H, X) {
     if (o.part === 'crash') { F1(o, 5); X.shape(o.hard ? .9 : 1.08, o.hard ? 1.06 : .98); go(o.hard ? 0 : v * .35 * (1 - o.t / W.crash), o.way, o.way); if (o.t < W.crash) return; o.part = 'skid'; o.t = 0; Y?.land(P.pos, .35); say(B.root, 'sa_land', .8); }
     X.shape(1, 1); const u = o.t / W.skid; F1(o, u < .5 ? 6 : 7); go(o.hard ? 0 : 2.4 * Math.max(0, 1 - u), o.way, o.way); if (P.grounded && !o.hard && u < .6 && snowy(P.pos)) Y?.slide(P.pos, n.set(dx, 0, dz)); if (u >= 1) o.part = 'over'; }
   // the hat flies where the camera looks; he looks at whoever is behind the camera
-  function hats(o) { const W = SIDE.hat, e = u => u * u * (3 - 2 * u); if (o.part === 'cock') { const u = Math.min(1, o.t / W.turn); o.face = turn(o.yaw0 + turn(o.way + Math.PI - .01 - o.yaw0) * e(u)); if (o.t < W.look) { o.HT.wind(o.t, 1); F1(o, o.t < W.turn ? 0 : 1); X.shape(1, u < 1 ? .98 : 1.02); go(0, o.face, o.face); return; } o.part = 'fling'; o.t = 0; if (o.f && o.f.alive === false) o.f = null; F1(o, 2); o.HT.go(o.k, o.way, o.f || o.HT.seek(o.way, o.k)); say(B.root, 'sa_swing', 1, 1.1); }
-    go(0, o.face, o.face); if (o.part === 'fling') { F1(o, o.t < W.fling * .5 ? 2 : 3); X.shape(1.06, 1.02); if (o.t < W.fling) return; o.part = 'skid'; o.t = 0; } X.shape(1, 1); F1(o, 4); if (o.t >= W.stand) o.part = 'over'; }
+  function hats(o) { const W = SIDE.hat, at = t => { o.a.t = t - o.dt; }; go(0, o.face, o.face);
+    if (o.part === 'cock') { o.HT.wind(o.t, 1); at(between(W.from, Math.min(1, o.t / W.look))); X.shape(1, o.t < W.look * .5 ? .98 : 1.02); if (o.t >= W.look) { o.part = 'fling'; o.t = 0; } return; }
+    const t = W.from[1] + o.t * W.pace; at(t); if (o.part === 'fling') { o.HT.keep(); X.shape(1.04, 1.02); if (t < W.hit) return; o.part = 'skid'; if (o.f && o.f.alive === false) o.f = null; o.HT.go(o.k, o.way, o.f || o.HT.seek(o.way, o.k)); say(B.root, 'sa_swing', 1, 1.1); }
+    X.shape(1, 1); if (t >= W.exit) o.part = 'over'; }
   // the next hand has its turn: c = -1 the middle is on his right (right hand), 1 on his left
   function hand(o) { const q = o.arcs[o.i], a = o.a; o.K = SIDE[q.k === 'bell' ? 'bell' : 'cane']; o.two = o.arcs.length > 1; o.c = q.side === 'Left' ? 1 : -1; o.g = G(q.side); o.bell = q.k === 'bell'; o.a = o.A0[o.K.act + (q.side === 'Left' ? '_' : '')]; if (a && a !== o.a) { a.whole = false; a.stop(true); } o.a.whole = true; o.a.go(true); o.a.t = 0; o.face = turn(o.way - o.c * Math.PI / 2); o.part = o.i ? 'plant' : 'cock'; o.t = 0; o.off = null; o.set = false; }
   // the last blow bends to whoever he meant, a little: one who flew past him does not turn him round
