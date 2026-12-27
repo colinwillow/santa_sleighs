@@ -153,10 +153,9 @@ class Film:
             if j: s.o[...] = keep * (1 - al) + s.o * al
             elif n > 1 and False: pass
     def belt(s, t, lag, x, y, K, f):
-        a = max(-1, min(1, lag)); lo = LOOP[1 if a > 0 else -1]; e = ease(abs(a)); lx, ly = s.F['loop']; vel = (at(gl, t + .02) - at(gl, t - .02)) * 25; P = [(np.array(LOOP[0][q]) * (1 - e) + np.array(lo[q]) * e) for q in range(9)] if a > 0 else None
-        if a <= 0:
-            # to the left the whole loop is thrown over: its other end is the one at the gun
-            P = [np.array([(1 - e) * LOOP[0][q][0] + e * lo[q][0], (1 - e) * LOOP[0][q][1] + e * lo[q][1] - (260 if s.tall else 90) * math.sin(math.pi * e) * math.sin(math.pi * q / 8)]) for q in range(9)]
+        # the loop stays wide in the turn and swings along; to the left its near end is at his other side: that changes with the drawing, under the flash
+        a = max(-1.1, min(1.1, lag)); left = at(th, t) < -.5; lx, ly = s.F['loop']; vel = (at(gl, t + .02) - at(gl, t - .02)) * 25; e = ease(max(0, min(1, a))); P = [np.array(p, float) for p in LOOP[-1]] if left else [np.array(LOOP[0][q]) * (1 - e) + np.array(LOOP[1][q]) * e for q in range(9)]; sh = (a + 1) * 90 if left else min(0, a) * 90
+        P = [p + np.array([sh * math.sin(math.pi * q / 8), 0]) for q, p in enumerate(P)]
         # the whip: a wave runs along it from the gun, stronger while he shoots and turns
         am = 16 * fire(t) + 7 + min(40, abs(vel) * 10)
         for q in range(1, 8): z = 2 * math.pi * (2 * t / 1.0 if fire(t) else t) - q * 1.15; P[q] = P[q] + np.array([math.sin(z) * am - vel * 26 * math.sin(math.pi * q / 8), math.cos(z * 1 + .7) * am * .8])
@@ -165,7 +164,7 @@ class Film:
         while u < tot: lst.append((u, idx)); u += PITCH * size(max(0, u) / tot) * .98; idx += 1
         for u, j in reversed(lst):
             if u < 0: continue
-            z = size(u / tot) * .98; px, py = np.interp(u, Lc, C[:, 0]), np.interp(u, Lc, C[:, 1]); qx, qy = np.interp(min(tot, u + 14), Lc, C[:, 0]) - np.interp(max(0, u - 14), Lc, C[:, 0]), np.interp(min(tot, u + 14), Lc, C[:, 1]) - np.interp(max(0, u - 14), Lc, C[:, 1]); deg = math.degrees(math.atan2(qy, qx)); fl = lo[1][0] > 0 and a < 0 and e > .5
+            z = size(u / tot) * .98; px, py = np.interp(u, Lc, C[:, 0]), np.interp(u, Lc, C[:, 1]); qx, qy = np.interp(min(tot, u + 14), Lc, C[:, 0]) - np.interp(max(0, u - 14), Lc, C[:, 0]), np.interp(min(tot, u + 14), Lc, C[:, 1]) - np.interp(max(0, u - 14), Lc, C[:, 1]); deg = math.degrees(math.atan2(qy, qx)); fl = left
             s.spin(LINK[j % N0], x + px * K, y + py * K, z * K, deg, sy=-1 if fl else 1, tint=(1 - .35 * u / tot,) * 3)
     def crowd(s, t, px):
         for q, (kind, x, z, when, ph, hops) in enumerate(CROWD):
@@ -181,7 +180,7 @@ class Film:
             a = h01(seed, q, 2) * 6.28; rr = 150 * z * (1 - math.exp(-r * 6)); age = r / (.75 + .2 * h01(seed, q)); 
             if 0 < age < 1: s.spin(PUFF[min(15, int(2 + age * 14))], x + math.cos(a) * rr, y + math.sin(a) * rr * .7 - 90 * z * r, z * 1.15, h01(seed, q, 5) * 40 - 20, flip=q % 2, lit=.55, tint=SMOKE)
         for q, b in enumerate(bits):
-            a = -1.57 + (h01(seed, q, 3) - .5) * 3.6; v = (700 + 700 * h01(seed, q, 4)) * z; px = x + math.cos(a) * v * r; py = y + math.sin(a) * v * r * up + 1500 * z * r * r; s.spin(BITS[b % 18], px, py, z * (.8 + (0 if small else r * .6)), (h01(seed, q, 6) - .5) * 1500 * r + 360 * h01(seed, q, 7))
+            a = -1.57 + (h01(seed, q, 3) - .5) * (3.6 if small else 2.2) + (0 if small else (.75 if x > s.w / 2 else -.75)); v = (700 + 700 * h01(seed, q, 4)) * z; px = x + math.cos(a) * v * r; py = y + math.sin(a) * v * r * up + 1500 * z * r * r; s.spin(BITS[b % 18], px, py, z * (.8 + (0 if small else r * .6)), (h01(seed, q, 6) - .5) * 1500 * r + 360 * h01(seed, q, 7))
     def toys(s, t, K):
         for q, (kind, hit, a, b, a2, b2, k1, k2, bits) in enumerate(HITS):
             if not s.tall: a, b, k = a2, b2, k2 * .78
