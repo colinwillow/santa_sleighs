@@ -91,3 +91,24 @@ He asked for a sack button that fills up, and: "do you have a limited amount of 
 - Yes, limited; full = heavier, small pieces bounce off (built). Emptying = the machine in the garage (built). It is the ENGINE of the game, not its point: the point is what you build from it and what you dare to face at night.
 - The tension: a full bag is worth most and slows him down most. Go home now, or one more street?
 - At most three kinds, told apart at a glance: TOY PIECES (many, feed the machine), SPECIAL PARTS (rare, one glowing thing from a big enemy or a secret place: a rocket motor, a bell, a vacuum; two of them make a contraption), PRESENTS that are still whole (not for the machine: they go back to the kid they belong to). Firewood and the like is carried by hand or car, not in the bag.
+
+## THE LOOP IN ONE GO (Colin asked, 2026-12-27; producer's proposal; Colin: "Yeah, that sounds good" = the small test on Home Street is being built, `?town=3&loop=1`)
+His questions: "maybe they're not just toys, maybe this is like the pieces, upgrade your car, your sleigh, your weapons ... your garage, your shop ... the shop itself can make better stuff ... better presents for kids. Maybe you do drop them off ... are you saving the city? Are you saving Christmas? Are you just fighting back against the toys that you accidentally created?"
+**One sentence:** you broke Christmas, and you have to fix it before anybody finds out it was you.
+1. NIGHT: smash evil toys on one street, get the pieces into the bag, get the bag home.
+2. MACHINE: the pieces become one of two things, and there are never enough for everything: something FOR HIM (weapon, car, sleigh, a better machine) or a GOOD PRESENT for a kid.
+3. DAY: deliver the presents (short, sneaky, funny), talk, get yelled at, plow, drive, drink milk. A new part or a hint comes out of it.
+4. THE STREET IS FIXED when its kids have their presents: lights go on, people come out, a shop opens, the next street can be reached. The toys there stay away.
+Then a bigger street, bigger toys. The titan guards the street's last present.
+- The choice in step 2 IS his character: first he takes everything for himself, later the player catches himself giving the good pieces away.
+- Upgrades in three places only: what he holds, what he drives, the workshop (more lamps, joins better things, faster).
+- Answer to "saving Christmas?": officially he is only cleaning up his mess.
+Smallest test: Home Street, one night, one bag, one choice at the machine, one present for one kid, lights on.
+
+## NOT JUST STREETS: variety of places (Colin, 2026-12-27, thinking aloud)
+His words: "we might switch it up because it's not just like streets ... a snow monster in the mountains ... a snow cave ... once you get that gun, there's things that you can freeze and then break. They don't break unless you freeze them ... that allows you to go into some place that you couldn't get before." "Driving places to more distant areas." "Evil corporations that are making shitty toys ... other evil Christmas or anti-Christmas stuff. Maybe your neighbor owns a giant toy place." "Could comment on social political issues that people hate." "The drifting and the driving, also flying your sleigh places. We want to make sure there's a lot of variety."
+- **FREEZE, THEN BREAK** = the first door that a contraption opens. Must be readable without text (producer): taffy, chewing gum, jelly: soft, everything bounces off or sticks; frozen it turns pale blue and brittle, one kick and it's gone. The same stuff in several places, seen BEFORE he owns the cannon.
+- **The loop stays, the place changes.** Every place has: its own kind of getting there (on foot, plow, drifting car, sleigh, skis), its own toys, one thing only a certain contraption opens, one person, one thing to put right.
+- **The neighbor's toy company**: cheap toys that break on the first day, made to be bought again. Satire of greed, junk, everlasting sales, no parties and no real companies. He sells smiles, Santa makes real things and hates it.
+- The snow monster in the cave does not have to be an enemy.
+Drawings: images/feedback/push/places/1_cave.jpg, 2_company.jpg. Nothing of this is being built yet.
