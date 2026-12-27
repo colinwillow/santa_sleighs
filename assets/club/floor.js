@@ -1,7 +1,7 @@
 // THE FLOOR of the North Pole (docs/CLUB.md, "A real dive"): the wide low stage, the catwalk with its steps, taped armchairs along it, four lamps on a beam, the announcer's booth, two restroom doors, and the signs. What shines, chases and smokes on it: glow.js
 import * as T from 'three';
 import { turned, pt } from '../diner/geo.js';
-import { HX, HZ, FY, CEIL, PL, SX, SH, BACK, CAT, STEPS, CANS, CANZ, POLES, CHAIRS5, BOOTH, BAR, BW, DOOR, sheet, rnd } from './plan.js';
+import { HX, HZ, FY, CEIL, PL, SX, SH, BACK, CAT, STEPS, RAIL, CANS, CANZ, POLES, CHAIRS5, BOOTH, BAR, BW, DOOR, sheet, rnd } from './plan.js';
 const y = FY, W = 0xffffff, ST = { c: 0x8f8a74, t: 'metal' }, BR = { c: 0xb08a3a, t: 'metal' }, RIM = { c: 0x5a1f1b, t: 'wood', ink: .010 }, TAPE = { c: 0xa3a297, t: 'cloth', ink: .006 }, LEA = { c: 0x7d221e, t: 'cloth' };
 // a picture on a board that hangs in B's own axes: middle at the bottom edge, looks to +z
 const sign = (B, pl, w, h, o = {}) => { B.box(-w / 2 - .012, w / 2 + .012, -.012, h + .012, -.016, 0, { c: o.back || 0x3a2a1c, t: 'wood', ink: .009 }); B.quad([-w / 2, 0, .003], [w / 2, 0, .003], [w / 2, h, .003], [-w / 2, h, .003], { pl: PL[pl], c: W, ink: 0, ...(o.e ? { e: o.e } : 0) }); };
@@ -14,6 +14,8 @@ export function catwalk(P) {
   P.box(BACK.x0, BACK.x1, y, t, BACK.z0, BACK.z1); P.box(CAT.x0, CAT.x1, y, t, BACK.z1, CAT.z1);
   // down to the door: two steps, the first one mended with a crate
   for (let i = 1; i <= STEPS; i++) { const h = SH * (1 - i / (STEPS + 1)), z = CAT.z1 + (i - 1) * .30, w = .44; B.box(SX - w, SX + w, y, y + h, z + .012, z + .30, { c: i === 2 ? 0x8a6a3e : 0x5f2a22, t: 'planks', ink: .012 }); B.box(SX - w - .02, SX + w + .02, y + h - .03, y + h, z + .27, z + .33, { c: 0x98978a, t: 'metal', ink: .008 }); P.box(SX - w, SX + w, y, y + h, z, z + .30); }
+  // a brass rail for the ladies, worn, with a bandage of tape
+  { const x = RAIL.x, [a, b] = RAIL.z, [h, l] = RAIL.y, g = { c: 0xe0ae52, t: 'paint', e: .30, ink: .007 }, on = z => h + (l - h) * (z - a) / (b - a); B.pipe([[x, h - .10, a - .05], [x, h, a], [x, l, b], [x, l - .10, b + .05]], .021, g, 7); B.pipe([[x, y + SH, a + .05], [x, on(a + .05), a + .05]], .017, g, 6); B.pipe([[x, y, b - .07], [x, on(b - .07), b - .07]], .017, g, 6); for (const [z, y0] of [[a + .05, y + SH], [b - .07, y]]) B.box(x - .045, x + .045, y0, y0 + .02, z - .045, z + .045, { ...g, c: 0x8a6a30 }); B.pipe([[x, on(2.02), 2.02], [x, on(2.10), 2.10]], .027, { ...TAPE, ink: 0 }, 7); P.round(x, b - .07, .035, y, l); }
   // what lies about: a cross of tape, tinsel, one slipper
   for (const r of [.78, -.78]) { B.push(SX, t + .003, -1.95, r); B.box(-.13, .13, 0, .003, -.02, .02, { ...TAPE, ink: 0 }); B.pop(); }
 }

@@ -31,11 +31,9 @@ export const PIN = { up: .17, pull: .23, spit: .37, down: .52, quick: 2.4, put: 
 // the wind-up, seconds in the throw's clip (let go is .53): from, held at, and how quickly there. lean, open: radians back and round at a full pull
 export const COCK = { from: .2, at: .33, speed: 1.6, lean: .18, open: .1 };
 const BITE = { Right: [{ lean: 0, twist: -.05, right: [{ m: [-.13, 1.36, .50] }, [.45, .75, -.5], [.9, -.1, .35]], elbowR: [-1, .15, -.1] }], Left: [{ lean: 0, twist: .05, left: [{ m: [.13, 1.36, .50] }, [-.45, .75, -.5], [-.9, -.1, .35]], elbowL: [1, .15, -.1] }] };
-// the empty bottle (swig.js TOSS): over his shoulder without looking, onto the ground before him, over his own head. Wind up, let go, after it
+// the empty bottle (swig.js TOSS): over his shoulder without looking. Wind up, let go, after it
 const HURL = (() => { const h = (x, y, z, bar, elbow, lean = 0, twist = 0) => ({ lean, twist, right: [{ m: [x, y, z] }, bar, [.3, 0, 1]], elbowR: elbow }); return {
-  back: [h(-.44, 1.45, .46, [0, 1, 0], [-1, -.5, 0]), h(-.52, 1.86, .02, [0, .8, -.6], [-.8, .1, .7], .03, -.1), h(-.56, 1.8, -.12, [0, .3, -1], [-.8, .2, .8], .04, -.12)],
-  ground: [h(-.52, 1.84, .22, [0, 1, 0], [-1, .1, .5], .04, -.1), h(-.4, .98, .66, [0, .3, 1], [-1, .1, -.2], -.16, .16), h(-.38, .82, .5, [0, 0, 1], [-1, .1, -.3], -.14, .14)],
-  head: [h(-.6, 1.8, .22, [.2, 1, 0], [-1, .2, .3]), h(-.2, 1.86, .16, [1, .3, 0], [-1, .5, .3], -.06, .06), h(-.34, 1.78, .3, [.8, .6, 0], [-1, .3, .3])] }; })();
+  back: [h(-.44, 1.45, .46, [0, 1, 0], [-1, -.5, 0]), h(-.52, 1.86, .02, [0, .8, -.6], [-.8, .1, .7], .03, -.1), h(-.56, 1.8, -.12, [0, .3, -1], [-.8, .2, .8], .04, -.12)] }; })();
 // the rag of the eggnog held to his cigar
 const SPARK = { Right: [{ lean: 0, twist: -.05, right: [{ m: [-.02, 1.12, .44] }, [.38, .85, -.36], [.5, 0, 1]], elbowR: [-1, -.2, -.1] }], Left: [{ lean: 0, twist: .05, left: [{ m: [.02, 1.12, .44] }, [-.38, .85, -.36], [-.5, 0, 1]], elbowL: [1, -.2, -.1] }] };
 const BELT = { Right: [{ lean: .04, twist: -.12, right: [{ m: [-.34, 1.08, .3] }, [0, 1, 0], [.75, -.35, .5]], elbowR: [-1, -.35, -.75] }, { lean: -.03, twist: .1, right: [{ m: [-.6, 1.3, .42] }, [0, 1, 0], [.5, .1, .85]], elbowR: [-1, -.7, -.35] }], Left: [{ lean: .04, twist: .2, left: [{ m: [-.2, 1.08, .4] }, [0, 1, 0], [-.9, -.2, .25]], elbowL: [1, -.5, .45] }, { lean: 0, twist: 0, left: [{ m: [.38, 1.32, .52] }, [0, 1, 0], [-.5, .1, .85]], elbowL: [1, -.6, -.1] }] };
