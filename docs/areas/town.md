@@ -132,6 +132,7 @@ Where the built part stops there is a reason one can see (`ends.js`): west a fal
 - **First look into a room** (`CAM.first`, the club's stage) lets go by itself in half a second when he turns away or the room ends it (`camera.js`); before, the picture jumped 4.7 m as he left the North Pole.
 - **A room he is more than 5 m outside of** has no say over the camera any more.
 - **While he drives** the foot of a wall before the lens goes as well (`clear.js`, `S.ride`): the red strip behind his car was the lowest hand's width of the garage.
+- **Doors he can't go through** (`pieces/town/closed.js`, where: `CLOSED` in `plan3.js`, now Home Street and Main Street): planks, a chain, a beam or crossed boards with a padlock, visible from any distance, one light mesh per square; and the door is really locked (`swings(.., locked)`): he leans, it rattles, he bounces off. Before, the button swung them open onto a painted hall behind an invisible wall. The house without a finished wall (`halfbuilt`) stays open, one walks into it. Another street: one line in `CLOSED`.
 
 ## Back street, hill and road surface (Dec 27, STREET)
 - **Width:** back street and hill road 7.6 m between the kerbs (`wider()` in `pieces/town/plan3.js`), before 5.1. Main Street is still 5.1 m: it only looks open because nothing is parked there, and its doors belong to HOME.

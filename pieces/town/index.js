@@ -1,6 +1,7 @@
 // street.html?town=2: the joined town. He wakes in his garage, the gate goes up, he walks out into the street; Walter lives next door. ?at=street: he stands in his drive already, dressed, the gate open. &plow=1: she has just told him to plow (plowjob.js).
 // begin(S) before anything stands (the ground must know where no snow lies), join(...) when garage and street are there, step(dt) every frame after the street's own step.
 import { life } from './life.js';
+import { closed } from './closed.js';
 import { carve } from '../corner/place/empty.js';
 import { CUTS, KEEP, GAPS, BOX, GX, ENDS } from './plan.js';
 import { zones, AWAKE } from './zones.js';
@@ -37,8 +38,9 @@ export function begin(S) {
     let armed = false;
     // the conversation in his drive (karen.js): there at once with ?karen=1, else fetched while he dresses; not with ?at=street, not with ?karen=0
     const KA = now => import('./karen.js').then(m => m.karen(S, r, cam, H, { TW, G, now })).then(k => { TW.KA = k; /* while she talks or does her part of the job no blow meets her (../corner/people/struck.js) */ k.p.deaf = () => k.mode !== 'watch' || !!k.job || !!k.home; }).catch(e => console.warn(e)); let asked = q.get('karen') === '0' || TW.out; if (q.get('karen') === '1') await KA(true); if (q.get('plow') === '1') { if (q.get('karen') !== '0') await KA(false); TW.KA ||= null; TW.now = true; }
+    const BARS = TW.BARS = W3 ? closed(S, PL.TN) : null;
     const LF = TW.LF = W3 && q.get('life') !== '0' ? life(S, H, r, { PL, cars: () => [TW.car?.D.J, TW.CL?.D?.J].filter(Boolean) }) : null;
-    Z.begin(P.pos); PL.shade(); Object.defineProperties(TW, Object.getOwnPropertyDescriptors({ Z, E, get in() { return WA.inside || LI.in; }, step(dt) { LI.step(dt); if (LI.in) return; if (WA.inside) { WA.M.step(dt); return; } Z.step(dt, P.pos); HW.step(dt); LF?.step(dt); TW.KA?.step(dt); TW.JOB.step(dt); if (!asked && G.mode === 'play') { asked = true; KA(false); } if (!armed && G.Q.gate > .9) { armed = true; PL.GO.take(true).catch(e => console.warn(e)); } } })); window.TOWN2 = TW; return TW; } };
+    Z.begin(P.pos); PL.shade(); Object.defineProperties(TW, Object.getOwnPropertyDescriptors({ Z, E, get in() { return WA.inside || LI.in; }, step(dt) { LI.step(dt); if (LI.in) return; if (WA.inside) { WA.M.step(dt); return; } Z.step(dt, P.pos); HW.step(dt); LF?.step(dt); BARS?.step(); TW.KA?.step(dt); TW.JOB.step(dt); if (!asked && G.mode === 'play') { asked = true; KA(false); } if (!armed && G.Q.gate > .9) { armed = true; PL.GO.take(true).catch(e => console.warn(e)); } } })); window.TOWN2 = TW; return TW; } };
   return TW;
 }
 // what the first minutes in the garage come to (docs/STORY.md, beat 1), without playing them
