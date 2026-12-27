@@ -5,7 +5,7 @@ const AT = new URL('../../../images/load/', import.meta.url).href;
 // PART: which part a screen of another shape shows (object-position)
 const FILMS = { car: 'tw', gun: 'tw' }, PART = { car: { t: '50% 50%', w: '50% 35%' }, gun: { t: '50% 50%', w: '50% 30%' } };
 // TURNS: whoever asks for the car gets these one after the other, a different one each time something loads (one page stays with its own). By address: ?film=car | gun. car: made by tools/loadloop/draw, gun: by tools/loadloop/gun
-const TURNS = ['car']; let mine = '';
+const TURNS = ['car', 'gun']; let mine = '';
 function turn() { if (mine) return mine; const q = new URLSearchParams(location.search).get('film'); if (FILMS[q]) return mine = q; let n = 0; try { n = (+localStorage.getItem('santa.film') || 0) % TURNS.length; localStorage.setItem('santa.film', (n + 1) % TURNS.length); } catch { n = Math.random() * TURNS.length | 0; } return mine = TURNS[n]; }
 // falling while the phone is busy: transform only
 function snow(box) { const c = document.createElement('style'), d = document.createElement('div'); c.textContent = '@keyframes lp-snow{0%{transform:translate(0,-4vh)}50%{transform:translate(3vh,50vh)}100%{transform:translate(-2vh,104vh)}}'; d.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none';

@@ -1,10 +1,10 @@
 # THE MINIGUN FILM (Colin, Dec 27: "him just like, cigar, him just shooting across the screen back and forth"): 8 seconds that go round, 30 pictures a second.
 #   python3 tools/loadloop/gun/film.py OUT tall|side [from to step]   -> OUT/tall000.png ...
 # x, y of everything of his in units from his buckle (parts.py), y down. Nothing is random from picture to picture: every picture can be made alone, and time is a ring (rel)
-import sys, math
+import sys, math, os
 from parts import *
 T, FPS = 8.0, 30
-FORM = {'tall': dict(w=720, h=1560, s=.585, x=360, y=752, loop=(1.06, 1.06)), 'side': dict(w=1560, h=720, s=.45, x=780, y=300, loop=(1.5, .86))}
+FORM = {'tall': dict(w=720, h=1560, s=.51, x=360, y=806, loop=(1.06, 1.06)), 'side': dict(w=1560, h=720, s=.45, x=780, y=300, loop=(1.5, .86))}
 rel = lambda t, a: (t - a) % T
 ramp = lambda x, a, b: min(1., max(0., (x - a) / (b - a))); ease = lambda x: x * x * (3 - 2 * x)
 ease1 = lambda x: (lambda c: c * c * (3 - 2 * c))(np.clip(x, 0, 1)); h01 = lambda *k: (math.sin(sum(v * w for v, w in zip(k, (127.1, 311.7, 74.7, 19.3))) + 1.3) * 43758.5453) % 1
@@ -68,6 +68,18 @@ for i in range(26):
 CROWD.sort(key=lambda c: c[2])
 # how much a place on man_right sinks: the gun and the hand on it, never the head
 def low(x, y): return ease1((np.asarray(x, np.float32) - 330) / 520) * ease1((np.asarray(y, np.float32) - 600) / 160)
+# CALM (a loading screen, everybody sees it): the light does not follow the single shots. It swells up when he starts, stays with a slow soft waver, sinks in the pause. The fire at the muzzle changes its shape, never its size. Nothing large gets lighter and darker more than 3 times in a second: measure with calm.py
+lum_ = np.zeros(n); fla_ = np.zeros(n); q = z = 0.
+for k in range(2 * n):
+    on_ = fire(k % n / 240); q += (on_ - q) * (9 if on_ else 7) / 240; z += (on_ - z) * (16 if on_ else 13) / 240; lum_[k % n] = q; fla_[k % n] = z
+glow = lambda t: at(lum_, t) * (1 + .05 * math.sin(2 * math.pi * t * .75) + .03 * math.sin(2 * math.pi * t * 1.25 + 1)); flame = lambda t: at(fla_, t)
+# over the change of drawings the fire swells a little; the one burst into the lens comes over four pictures and goes over six
+swell = lambda i: max([0.] + [1 - abs(min((i - k + 120) % 240 - 120, 9) + .5) / 5 for k in SWAP if abs((i - k + 120) % 240 - 120 + .5) < 5])
+burst = lambda t: ease(max(0., 1 - max((BIG - t) / .15, (t - BIG) / .24)))
+# THE GLOW out of the white core of the fire (Colin: "a little bit of bloom"): 0 = none, 1 = a little, 2 = more. [narrow, nearly white; wide, orange]
+BLOOM = float(os.environ.get('BLOOM', 2)); GLOW = [1.15 * BLOOM, 1.7 * BLOOM]
+# upright he is as wide as the picture and the fire would be outside: the picture goes along with where he aims, by so much In the pause it comes back, so that what sits on his boot is in the picture
+PAN = {'tall': 138, 'side': 0}
 class Film:
     def __init__(s, kind):
         s.F = F = FORM[kind]; s.kind = kind; s.tall = kind == 'tall'; w, h = F['w'], F['h']; s.w, s.h = w, h; s.k = F['s']; M = s.M = 40; W, H = w + 2 * M, h + 2 * M
@@ -104,24 +116,24 @@ class Film:
         c, n = math.cos(math.radians(deg)), math.sin(math.radians(deg)); f = -1 if flip else 1; A = np.array([[c, -n], [n, c]]) @ np.diag([k * sx * f, k * sy]); s.put(spr, np.column_stack([A, np.array([x, y]) - A @ np.array(spr.at)]), **q)
     def pic(s, i):
         t = i / FPS; F, K = s.F, s.k; w, h = s.w, s.h; th_, vel = at(th, t), (at(th, t + 1 / 60) - at(th, t - 1 / 60)) * 30; lag = at(gl, t); p = 'r' if th_ > .5 else 'l' if th_ < -.5 else 'm'; P = POSE[p]; side = {'r': 1, 'm': 0, 'l': -1}[p]; res = th_ - side
-        no, ago = shot(i); swap = any(-1 <= i % 240 - k <= 0 for k in SWAP); f = heat(t); on = fire(t); big = max(0, 1 - abs(t - BIG - .03) / .10) if abs(t - BIG) < .2 else 0.; kick = f * (1 if not big else 2.2)
+        no, ago = shot(i); swap = any(-1 <= i % 240 - k <= 0 for k in SWAP); f = heat(t); on = fire(t); big = burst(t); lum = glow(t); kick = f * (1 if not big else 2.2)
         # the shaking of the camera
         shx = (h01(no, 1) - .5) * 9 * f * K / .5 + (h01(i, 3) - .5) * 16 * big; shy = (h01(no, 2) - .5) * 8 * f * K / .5 + (h01(i, 4) - .5) * 16 * big
         # HIM: the turn is a slide, a lean and a squeeze about the belt, the more the lower: hardest where the two drawings change
-        breath = math.sin((t - 5.7) * 2.4) * (1 - on); bx = F['x'] + shx * .6; by = F['y'] + shy * .6; k = K * P['k']
+        breath = math.sin((t - 5.7) * 2.4) * (1 - on); pan = lag * PAN[s.kind] * (1 - .72 * at(sag_, t)); cx = s.cx = F['x'] - pan; gx = -lag * 16 - pan * .16; bx = cx + shx * .6; by = F['y'] + shy * .6; k = K * P['k']
         A = np.array([[1 - .16 * abs(res), res * .30], [res * .05, 1 + .012 * breath * (1 - on)]]) * k; off = np.array([(res * 62 - side * (4 + 7 * kick) + side * 6) * K, (3.0 * kick + abs(res) * 14 - 3 * breath) * K]); org = np.array([bx, by]) + off
         dn = sink(t) * 62 if p == 'r' else 0.; U = lambda x, y: org + A @ (np.array([x, y + (dn * low(x, y) if dn else 0)], float) - P['at'])
         rx, ry, ra, rb = P['ring']; mz = U(rx + P['tube'][0], ry + P['tube'][1]); s.mz = mz
         # LIGHT of the shots, at every pixel: warm, from the muzzle
-        R = (560 if s.tall else 620) * (1 + big); d2 = ((s.xx - mz[0]) ** 2 + (s.yy - mz[1]) ** 2) / R ** 2; fl = np.exp(-d2 * .9) + .22; amb = .88; s.L = amb * np.float32([1.02, .98, .90]) + (f * .60 + big * .8) * fl[:, :, None] * np.float32([.30, .66, 1.0])
+        R = (560 if s.tall else 620) * (1 + big); d2 = ((s.xx - mz[0]) ** 2 + (s.yy - mz[1]) ** 2) / R ** 2; fl = np.exp(-d2 * .9) + .22; amb = .88; s.L = amb * np.float32([1.02, .98, .90]) + (lum * .42 + big * .45) * fl[:, :, None] * np.float32([.30, .66, 1.0])
         # street
-        ox, oy = -lag * 16 + shx * .5 + s.M, shy * .5 + s.M; Z = np.float32([[1, 0, -ox], [0, 1, -oy]]); s.o = cv2.warpAffine(s.back, Z, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); s.o *= amb + (s.L - amb) * .40
+        ox, oy = gx + shx * .5 + s.M, shy * .5 + s.M; Z = np.float32([[1, 0, -ox], [0, 1, -oy]]); s.o = cv2.warpAffine(s.back, Z, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); s.o *= amb + (s.L - amb) * .40
         s.flakes(t, 0)
-        s.crowd(t, -lag * 16 + shx * .5)
+        s.crowd(t, gx + shx * .5)
         s.belt(t, lag, bx + off[0] * .5, by + off[1] * .5, K, f)
         s.mound(fx0 := bx, by, K)
         # shadow, legs, what lies on the ground
-        fx, fy = F['x'] + shx * .5, F['y'] + shy * .5; sh = np.exp(-(((s.xx - fx) / (560 * K)) ** 2 * 1.6 + ((s.yy - fy - 965 * K) / (70 * K)) ** 2))[:, :, None]; s.o *= 1 - .72 * sh
+        fx, fy = cx + shx * .5, F['y'] + shy * .5; sh = np.exp(-(((s.xx - fx) / (560 * K)) ** 2 * 1.6 + ((s.yy - fy - 965 * K) / (70 * K)) ** 2))[:, :, None]; s.o *= 1 - .72 * sh
         for q in range(12):
             x = (h01(q, 5) * 2 - 1) * (.62 if s.tall else 1.5) * 760; y = 900 + h01(q, 6) * 190; hop = f * 7 * h01(q, no); s.spin(BITS[(4, 15)[q % 2]], fx + x * K, fy + (y - hop) * K, .40 * K * (1 + (y - 900) / 300), h01(q, 7) * 360 + hop * 2, lit=1)
         s.put(LEGS, [[K, 0, fx - LEGS.at[0] * K], [0, K, fy - LEGS.at[1] * K + kick * 1.0]])
@@ -144,12 +156,13 @@ class Film:
         s.cigar(t, U, P, i, side)
         s.smoke(t, mz)
         s.toys(t, K)
-        s.muzzle(t, i, p, P, mz, K, f, big, no, ago, swap)
+        s.halo = None; s.muzzle(t, i, p, P, mz, K, f, big, no, ago, swap)
         s.brass(t, K, i)
+        if s.halo is not None: s.o += s.halo * (1 - .5 * np.clip(s.o, 0, 1))
         s.flakes(t, 1)
         o = s.o * s.vig
         # GLOW: what is bright bleeds, wide and narrow
-        sm = cv2.resize(o, (w // 4, h // 4), interpolation=cv2.INTER_AREA); br = np.clip(sm - .72, 0, 2) * np.float32([.55, .85, 1.1]); gl_ = cv2.GaussianBlur(br, (0, 0), 5) * .55 + cv2.GaussianBlur(br, (0, 0), 22) * (.8 + big * .8); o = o + cv2.resize(gl_, (w, h), interpolation=cv2.INTER_LINEAR)
+        sm = cv2.resize(o, (w // 4, h // 4), interpolation=cv2.INTER_AREA); br = np.clip(sm - .72, 0, 2) * np.float32([.55, .85, 1.1]); gl_ = cv2.GaussianBlur(br, (0, 0), 5) * .5 + cv2.GaussianBlur(br, (0, 0), 22) * (.6 + big * .4); o = o + cv2.resize(gl_, (w, h), interpolation=cv2.INTER_LINEAR)
         o = np.where(o > .8, .8 + (1 - np.exp(-(o - .8) / .22)) * .2, o); return (o.clip(0, 1) * 255 + .5).astype(np.uint8)
     # THE BARRELS from the front, round and round: the ring stands, seven barrels on it stick out
     def rotor(s, t, P, U, A):
@@ -237,12 +250,26 @@ class Film:
             if age >= 1 or (not rest and q % 3): continue
             z = at(th, b); m = F_muz(s, z); x = m[0] + (h01(q, 41) - .5) * (560 if rest else 330) * K + (h01(q, 44) - .3) * 160 * age * K + math.sin(age * 4 + q) * 24 * K; y = m[1] - (150 if rest else 230) * K * h01(q, 42) - (430 if rest else 330) * K * age; s.spin(PUFF[min(15, int(age * 15.9))], x, y, (.70 + .45 * h01(q, 45)) * K, h01(q, 43) * 60 - 30, flip=q % 2, lit=.55, tint=SMOKE)
     def muzzle(s, t, i, p, P, mz, K, f, big, no, ago, swap):
-        if not f: return
-        z = (1., .8, .4, 0.)[ago] * (1.35 if swap else 1); j = (h01(no, 51) - .5); v = no % 3
-        glow = np.exp(-(((s.xx - mz[0]) ** 2 + (s.yy - mz[1]) ** 2) / ((430 + 500 * big) * K) ** 2))[:, :, None] * np.float32([.10, .42, .85]) * f * (.30 + big * .5); s.o += glow
+        z = flame(t)
+        if z < .05: return
+        # a new shape every second picture, all of the same size
+        lum = glow(t); no = i // 2; ago = 0; z *= .82 + .30 * swell(i); j = h01(no, 51) - .5; v = no % 3
+        if big: v = 0; no = 7
+        halo = np.exp(-(((s.xx - mz[0]) ** 2 + (s.yy - mz[1]) ** 2) / ((430 + 500 * big) * K) ** 2))[:, :, None] * np.float32([.10, .42, .85]) * lum * (.24 + big * .3); s.o += halo
+        # one fire of two drawings: the big round star behind, the long tongue out of its middle. Where they lie on each other the hotter colour wins, so the white cores are one and no outline runs across them
+        keep, s.o = s.o, np.zeros((s.h, s.w, 4), np.float32)
         if p != 'm':
-            d = 1 if p == 'r' else -1; s.spin(SIDE[(v + ago) % 3], mz[0] - d * 40 * K, mz[1], 2.9 * K * z, d * 5 + j * 14, sy=.80, flip=d < 0, lit=0); s.spin(STAR[(v + 1) % 3], mz[0], mz[1], 1.42 * K * z, h01(no, 52) * 360, lit=0)
-        else: s.spin(STAR[(v + ago) % 3], mz[0], mz[1] + 20 * K, (1.45 * z + 5.2 * big) * K * (1 if s.tall else 1 + .5 * big), h01(no, 53) * 360, lit=0)
+            d = 1 if p == 'r' else -1; s.spin(STAR[(v + 1) % 3], mz[0], mz[1], 2.30 * K * z, h01(no, 52) * 360, lit=0); a, s.o = s.o, np.zeros((s.h, s.w, 4), np.float32)
+            # always straight on along the barrels, upright too: there the edge of the picture cuts it (Colin: slanted it looked bent)
+            s.spin(SIDE[v], mz[0], mz[1], 3.1 * K * z, d * 6 + j * 9, sy=.86, flip=d < 0, lit=0); s.o = np.maximum(a, s.o)
+        else: s.spin(STAR[v], mz[0], mz[1] + 20 * K, (1.75 * z + 3.7 * big) * K * (1 if s.tall else 1 + .5 * big), h01(no, 53) * 360, lit=0)
+        fl, s.o = s.o, keep; s.lay(fl, 0, 0, 0)
+        if BLOOM:
+            # its white core, small; as strong in every shape, so that the glow stays steady
+            c = cv2.resize(np.clip((fl[:, :, 0] - .30) / .35, 0, 1), (s.w // 4, s.h // 4), interpolation=cv2.INTER_AREA); ar = float(c.sum()) / (s.w * s.h / 16); q = min(1.6, .012 / max(ar, 1e-4)) ** .6 * lum; u = s.w / 4 if s.tall else s.h / 4
+            na, wd = cv2.GaussianBlur(c, (0, 0), u * .045), cv2.GaussianBlur(c, (0, 0), u * .20) * 4.2; g = np.dstack([na * .62 * GLOW[0] + wd * .06 * GLOW[1], na * .86 * GLOW[0] + wd * .36 * GLOW[1], na * GLOW[0] + wd * .95 * GLOW[1]]) * q
+            # on the flame itself only a breath, so that its drawn edges stay
+            s.halo = cv2.resize(g, (s.w, s.h), interpolation=cv2.INTER_LINEAR) * (1 - .72 * fl[:, :, 3:])
     def brass(s, t, K, i):
         # cartridges: out of the gun beside him, up in a bow and down; some of them right before the lens
         N = 84
@@ -251,7 +278,7 @@ class Film:
             if not fire(b): continue
             near = q % 9 == 4; r = rel(t, b); life = 1.25
             if r > life: continue
-            z = at(gl, b); sd = -1 if z > -.4 else 1; x0 = s.F['x'] + sd * 120 * K; y0 = s.F['y'] + 150 * K; vx = sd * (120 + 620 * h01(q, 61)) - 260 * (h01(q, 62) - .35) * sd; vy = -(1250 + 700 * h01(q, 63)); k = (.50 + .25 * h01(q, 64)) * K * (1 + r * .5)
+            z = at(gl, b); sd = -1 if z > -.4 else 1; x0 = s.cx + sd * 120 * K; y0 = s.F['y'] + 150 * K; vx = sd * (120 + 620 * h01(q, 61)) - 260 * (h01(q, 62) - .35) * sd; vy = -(1250 + 700 * h01(q, 63)); k = (.50 + .25 * h01(q, 64)) * K * (1 + r * .5)
             if near: k *= 3.4; vx *= 1.5; x0 += sd * 60 * K
             s.spin(BITS[(4, 15)[q % 2]], x0 + vx * r * K * (1 if s.tall else 1.4), y0 + (vy * r + 2300 * r * r) * K, k, h01(q, 65) * 360 + (h01(q, 66) - .5) * 1700 * r, blur=3.2 if near else 0)
     def flakes(s, t, layer):
@@ -261,7 +288,7 @@ class Film:
 def where(s, z, what):
     # where the cigar's tip / the muzzle was at an earlier moment, without the shaking
     p = 'r' if z > .5 else 'l' if z < -.5 else 'm'; P = POSE[p]; side = {'r': 1, 'm': 0, 'l': -1}[p]; res = z - side; q = P['tip'] if what == 'tip' else (P['ring'][0] + P['tube'][0], P['ring'][1]); A = np.array([[1 - .16 * abs(res), res * .30], [res * .05, 1]]) * s.k * P['k']
-    return np.array([s.F['x'] + res * 62 * s.k, s.F['y']]) + A @ (np.array(q, float) - P['at'])
+    return np.array([s.cx + res * 62 * s.k, s.F['y']]) + A @ (np.array(q, float) - P['at'])
 F_tip = lambda s, z: where(s, z, 'tip'); F_muz = lambda s, z: where(s, z, 'muz')
 m = MOUTH.m[0]; u = m.copy(); hh = m.shape[0] // 2; yy, xx = np.mgrid[-hh:hh, -hh:hh]; lit = 1 - .75 * np.clip((yy / hh + .55) / 1.3, 0, 1); band = np.float32([.10, .42, .80])[None, None] * (lit + .45 * np.exp(-((yy / hh + .55) / .12) ** 2))[:, :, None]; u[:, :, :3] = band * m[:, :, 3:]; TUBE = Spr(u.astype(np.float32))
 sn = BACK[846:1016, 1290:1530].copy(); y1, x1 = np.mgrid[-1:1:170j, -1:1:240j]; al = np.clip((1 - np.hypot(x1, np.where(y1 < 0, y1 * 1.05, y1 * .9)) + .10 * np.sin(x1 * 9 + 1) + .05 * np.sin(x1 * 21)) * 14, 0, 1)[:, :, None]; SNOW = Spr(np.dstack([sn * al, al]).astype(np.float32)); SMOKE = (.80, .92, .98); PITCH = 44; k0 = 9; LINK = []
