@@ -9,10 +9,11 @@ const VS = (Z0, LZ) => `uniform sampler2D uH; uniform vec4 uRo; out vec3 vP; out
 const FS = (Z0, LZ) => COMMON + `uniform sampler2D uH; uniform vec4 uRo; in vec3 vP; in vec2 vL; in float vD; out vec4 o; float H(vec2 p){ return texture(uH,(p-vec2(${X0.toFixed(2)},${Z0.toFixed(3)}))/vec2(${LX.toFixed(4)},${LZ.toFixed(4)})).r; }
 void main(){ vec2 p=vL; vec4 n1=texture(uNo,p*.31), n2=texture(uNo,p*vec2(.9,.8)+.3); float j=n1.g*.75+n2.g*.25, h=H(p); if(h<.045+(n2.g-.5)*.05+(n1.r-.5)*.04) discard;
   float e=.07; vec3 N=normalize(vec3(H(p-vec2(e,0.))-H(p+vec2(e,0.)),2.*e,H(p-vec2(0.,e))-H(p+vec2(0.,e)))); N=vec3(uRo.z*N.x+uRo.w*N.z,N.y,uRo.z*N.z-uRo.w*N.x); vec3 V=normalize(cameraPosition-vP); vec3 a=vec3(.804,.765,.651);
-  vec3 L=normalize(vec3(LAMP.x-vP.x,LAMP.y-vP.y,uRo.w==0.?-3.2:LAMP.z-vP.z)); float nl=dot(N,L), sh=vP.z>-14.45||uTw!=vec4(0.)?shade(vP,N,j):1., hm=him(vP+N*.03);
+  vec3 L=normalize(vec3(LAMP.x-vP.x,LAMP.y-vP.y,uRo.w==0.?-3.2:LAMP.z-vP.z)); if(uDay>0.) L=normalize(mix(L,uSun,uDay)); float nl=dot(N,L), sh=vP.z>-14.45||uTw!=vec4(0.)?shade(vP,N,j):1., hm=him(vP+N*.03);
   // wind has combed it: long soft ridges along the road, and hollows
-  float w=texture(uNo,vec2(p.x*.16+p.y*.03,p.y*.05)).g, t=nl+(j-.5)*.13+(w-.5)*.55; float lit=st(.72,t)*sh*hm; vec3 sd=a*vec3(.43,.665,.70); sd=mix(sd,sd*vec3(.84,.9,.9),st(t,.30));
-  vec3 c=mix(sd,a,lit); c=mix(c,vec3(.89,.88,.72),lit*st(1.02,nl+(w-.5)*.3+(j-.5)*.12));
+  if(uDay>0.) nl=mix(nl,.86+(nl-uSun.y)*1.1,uDay);
+  float w=texture(uNo,vec2(p.x*.16+p.y*.03,p.y*.05)).g, t=nl+(j-.5)*.13+(w-.5)*.55; float lit=st(.72,t)*sh*hm; vec3 sd=daySh(a,vec3(.43,.665,.70)); a=dayLit(a); sd=mix(sd,sd*vec3(.84,.9,.9),st(t,.30));
+  vec3 c=mix(sd,a,lit); c=mix(c,mix(vec3(.89,.88,.72),vec3(.985,.945,.845),uDay),lit*st(1.02,nl+(w-.5)*.3+(j-.5)*.12));
   for(int i=0;i<6;i++){ vec3 r=uP[i].xyz-vP; float d=length(r)+(j-.5)*.3; float f=st(.05,dot(N,r/d))*(st(d,uP[i].w)*.5+st(d,uP[i].w*.8)*.5); c=max(c,mix(c,a*uC[i],f)); }
   o=vec4(paper(fog(c,vD,0.)),1.); }`;
 // what makes marks in it, for both kinds of snow; c0 = the size of a cell

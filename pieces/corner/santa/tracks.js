@@ -13,6 +13,7 @@ void main(){ float k=vK.x, n=texture(uNo,q*.07+vK.y*3.1).g-.5, m=texture(uNo,vP.
   if(k<.5){ float d=length(q)+n*.5, w=fwidth(d); if(d>.82) discard; c=mix(W,D,st(.1,dot(q,vec2(.5,-.75))+n*.5)); c=mix(c,I,clamp((d-.82)/w+2.1,0.,1.)); }
   else { float d; if(k>2.5) d=length(vec2(q.x,q.y*.8))-.74; else { vec2 a=vec2(q.x/.80,(q.y-.34)/.60), b=vec2(q.x/.66,(q.y+.62)/.33); d=min(length(a)-1.,length(b)-1.)*.6; } d+=n*.2+smoothstep(.55,1.,vA)*(m+.3)*1.3; if(d>0.) discard;
     float w=fwidth(d); if(k<1.5||k>2.5){ c=D*mix(.66,.9,st(.45,m+q.y*.12)); c=mix(c,I*1.6,clamp(d/w+1.4,0.,1.)*st(.1,q.y+q.x*.3+n)); c*=mix(.8,1.,him(vP+vec3(0.,.04,0.))); } else { c=mix(vec3(.50,.60,.53),W,st(.42,m)); c*=mix(.6,1.,him(vP+vec3(0.,.04,0.))); } }
+  if(uDay>0.){ float l=dot(c,vec3(.3,.6,.1)); c=mix(c,l>.60?c*vec3(1.13,1.13,1.14):l*vec3(.98,1.17,1.40)+.05,uDay); }
   o=vec4(paper(fog(c,vD,0.)),1.); }`;
 export function tracks(S, r, B, M) {
   // the real top of the snow, read once from above
