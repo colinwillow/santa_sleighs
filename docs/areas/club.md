@@ -81,7 +81,7 @@ Places for Roger (`docs/ELF.md`), at the dark right end of the bar, nobody there
 - At work she has trousers and boots: `gloria_work.webp`, painted over her legs by `gloria_work.py`, her model is untouched. The old costume is only in her number.
 - Her number (above) is rare now: only when somebody starts the pianola, once a visit.
 - Free places in `plan.js` for later: `HOLLY`, `CAROL`, `BEADS` (curtain to the lap room). Booth: `booth`, `toupee` in `floor.js`, no voice yet.
-- Music: `cl_floor_loop`, slow blues with guitar, bass, drums (CC0, recorded). No saxophone.
+- Music (Colin's choice, Dec 27): `mu_club`, "The North Pole, Tuesday Night", tired blues with a sax, two minutes, then from the beginning on the next bar. It comes out of a bad ceiling speaker (`SONG` in `play.js`: loudness and tone), from outside only a dull thump through the shut door, more when it opens. Loaded only when he is at the club, forgotten 90 s after he has left. The band is not a clock: `TUNE` in `gloria_beat.js` has every single beat of the recording; a new song needs a new list. `cl_floor_loop` is no longer used.
 
 ### At the bar: `idle()` in `gloria_act.js`, wool in `gloria_bar.js`
 - Stool `GLORIA` (`guests.js`), feet on the rail, the next sweater grows. Santa can take the stool beside her. What she carries and wears is `userData.alive`: the holes for Santa (`clear.js`) leave it alone.
