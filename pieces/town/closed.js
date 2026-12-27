@@ -30,15 +30,16 @@ const SHUT = {
   // a garage: two long boards crosswise over the whole door, and the lock where they meet
   cross(B, w, h) { const l = Math.hypot(w + .1, h * .62), a = Math.atan2(h * .62, w + .1); plank(B, 0, h * .46, l, a, WOOD[1]); plank(B, 0, h * .46, l, -a, WOOD[0], .132); lock(B, 0, h * .46 + .05, .185, 1.7); },
 };
+const FAR = 40;
 export function closed(S, TN) {
   const mine = t => !t.gone && !t.taken && t.o.k.startsWith('houses/') && DOORS[kind(t.o.k)] && CLOSED.some(([x0, x1, z0, z1]) => t.X > x0 && t.X < x1 && t.Z > z0 && t.Z < z1), root = new T.Group(), done = new WeakSet(); root.name = 'closed'; S.scene.add(root); let key = '', L = [], t0 = 0; const w = new T.Matrix4(), world = t => { t.g.root.updateMatrixWorld(); return w.multiplyMatrices(t.g.root.matrixWorld, t.m); };
   function build() {
     const by = new Map(), m = new T.Matrix4(); for (const o of [...root.children]) { o.geometry.dispose(); o.removeFromParent(); }
     for (const t of L) { const c = TN.cell(t.X, t.Z).join(); if (!by.has(c)) by.set(c, new Build()); const B = by.get(c); for (const [, , how, x, y, z, ry, w, h] of DOORS[kind(t.o.k)]) { if (!how) continue; B.push(); B.m.multiply(world(t)); B.push(x, y, z - .1, ry); /* the threshold lies .1 before the wall */ SHUT[how](B, w, h, hash(t.X + x, t.Z)); B.pop(); B.pop(); } }
-    for (const B of by.values()) for (const o of B.meshes(S.mats)) { if (!o.geometry.attributes.position?.count) continue; if (o.geometry.isInstancedBufferGeometry) { const b = new T.Box3(), v = new T.Vector3(); for (const q of [o.geometry.attributes.aA, o.geometry.attributes.aB]) for (let i = 0; i < q.count; i++) b.expandByPoint(v.fromBufferAttribute(q, i)); o.geometry.boundingSphere = b.getBoundingSphere(new T.Sphere()); } o.userData.town = o.userData.noShadow = true; root.add(o); }
+    for (const [c, B] of by) for (const o of B.meshes(S.mats)) { if (!o.geometry.attributes.position?.count) continue; if (o.geometry.isInstancedBufferGeometry) { const b = new T.Box3(), v = new T.Vector3(); for (const q of [o.geometry.attributes.aA, o.geometry.attributes.aB]) for (let i = 0; i < q.count; i++) b.expandByPoint(v.fromBufferAttribute(q, i)); o.geometry.boundingSphere = b.getBoundingSphere(new T.Sphere()); } o.userData.town = o.userData.noShadow = true; o.userData.doors = L.filter(t => TN.cell(t.X, t.Z).join() === c).map(t => [t.X, t.Z]); root.add(o); }
   }
-  return { root, get L() { return L; }, step() {
-    root.visible = !S.shut && !S.thin; if ((t0 = (t0 + 1) % 12) || !TN.ready) return;
+  return { root, get L() { return L; }, step(p) {
+    root.visible = !S.shut && !S.thin; if ((t0 = (t0 + 1) % 12) || !TN.ready) return; /* further off than FAR a nailed plank is a dot, and all of them together 15,000 triangles */ if (p) for (const o of root.children) o.visible = o.userData.doors.some(([x, z]) => Math.hypot(x - p.x, z - p.z) < FAR);
     const l = []; for (const g of TN.list) for (const t of g.items) if (t.m && mine(t)) l.push(t); const k = l.map(t => t.o.k + world(t).elements.map(n => n.toFixed(2))).join(); if (k !== key) { key = k; L = l; build(); }
     // the real house has come: its doors don't open any more
     for (const t of L) { const A = t.A || (t.u && TN.on.live(t.u)); if (!A || done.has(A)) continue; done.add(A); for (const [part, act] of DOORS[kind(t.o.k)]) { if (!A.acts[act]) continue; A.acts[act].quiet = true; if (part && A.parts[part]) swings(A, { part, act, locked: () => true }); } }
