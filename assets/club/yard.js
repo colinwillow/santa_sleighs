@@ -1,7 +1,9 @@
 // What stands about before THE NORTH POLE: awning, vent box, cans, the heap with the shovel, phone, bench, crates of milk, the rope, the cat, the grate; and a few metres of street with what is next door.
 import * as T from 'three';
 import { INK } from '../../pieces/corner/build.js';
-import { U } from '../../pieces/corner/look.js';
+import { U, COMMON } from '../../pieces/corner/look.js';
+import { TONES, SHEET } from '../../pieces/corner/santa/smoke.js';
+import { PUFF, HAS } from '../weapons/fx.js';
 import { turned } from '../diner/geo.js';
 import { HX, HZ, FY, WALL, PL, DOOR, WINF, rnd } from './plan.js';
 const W = 0xffffff, X0 = HX + WALL, Z = HZ + WALL, TIN = { c: 0x7f7c6a, t: 'metal', ink: .010 }, RUST = { c: 0x5b3524, t: 'metal', ink: .010 }, SID = { c: 0x7c8571, t: 'siding', ink: .012 };
@@ -71,10 +73,10 @@ export function cat(P) {
   const E = P.part('cateyes', { at: [0, .010, .0], parent: 'cathead', mat: 'none' }); for (const s of [-1, 1]) { const g = new T.CircleGeometry(.0165, 9); g.scale(1, .8, 1); g.rotateY(s * .3); g.translate(s * .031, 0, .0725); E.add(g, { c: 0xe8d25a, e: 1, ink: 0 }); E.box(s * .032 - .0025, s * .032 + .0025, -.010, .010, .073, .0755, { c: 0x10110d, ink: 0 }); }
   const T1 = P.part('cattail', { at: [.09, .02, -.05], parent: 'cat', mat: 'cloth' }), L = []; for (let i = 0; i <= 6; i++) { const t = i / 6; L.push([.02 + Math.sin(t * 2.4) * .12, .015 + t * t * .16, .02 + t * .10]); } T1.pipe(L, .019, { ...F, ink: 0 }, 6);
 }
-// steam out of the grate: torn flat puffs in one draw, the way the manholes in the street do it
+// steam out of the grate: drawn puffs (the sheet of his cigar's smoke) in one draw
 export function steam(at) {
   const N = 14, a = new Float32Array(N * 4); for (let i = 0; i < N; i++) a.set([i / N, Math.random(), Math.random(), Math.random()], i * 4); const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(N * 3), 3)); g.setAttribute('aD', new T.BufferAttribute(a, 4));
-  const m = new T.Points(g, new T.ShaderMaterial({ glslVersion: T.GLSL3, transparent: true, depthWrite: false, uniforms: { uT: U.uT, uPx: U.uPx }, vertexShader: 'in vec4 aD; uniform float uT; uniform vec3 uPx; out float vF,vS; void main(){ float t=fract(aD.x+uT*.12); vF=t; vS=aD.w; vec3 p=vec3((aD.y-.5)*.5+sin(t*6.5-uT*.7)*.32*t+t*t*.7,.04+t*2.1,(aD.z-.5)*.25); vec4 q=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*q; float s=(.16+.5*sqrt(t)*(.45+.8*aD.w))*(1.-t*t*t*.7); gl_PointSize=min(s*projectionMatrix[1][1]*uPx.y*.5/max(-q.z,.3),420.); }', fragmentShader: 'in float vF,vS; out vec4 o; void main(){ vec2 c=gl_PointCoord-.5; float a=atan(c.y,c.x),d=length(c)+.022*sin(a*5.+vS*40.)+.014*sin(a*9.+vS*17.); if(d>.45) discard; o=vec4(mix(vec3(.66,.72,.60),vec3(.40,.52,.45),vF)*(c.y>.10+.1*c.x?.84:1.),.60*(1.-vF)*smoothstep(0.,.06,vF)+.04); }' })); m.frustumCulled = false; m.userData.noShadow = m.userData.packed = 1; m.renderOrder = 4; m.position.set(at[0], 0, at[1]); return m;
+  const m = new T.Points(g, new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: { ...U, uSheet: SHEET, uHas: HAS }, vertexShader: 'in vec4 aD; uniform float uT; uniform vec3 uPx; out float vF,vS,vD; void main(){ float t=fract(aD.x+uT*.12); vF=t; vS=aD.w; vec3 p=vec3((aD.y-.5)*.5+sin(t*6.5-uT*.7)*.32*t+t*t*.7,.04+t*2.1,(aD.z-.5)*.25); vec4 q=modelViewMatrix*vec4(p,1.); vD=-q.z; gl_Position=projectionMatrix*q; float s=(.16+.5*sqrt(t)*(.45+.8*aD.w))*(1.-t*t*t*.7)*1.1*smoothstep(0.,.08,t); gl_PointSize=min(s*projectionMatrix[1][1]*uPx.y*.5/max(-q.z,.3),420.); }', fragmentShader: COMMON + TONES + PUFF + 'in float vF,vS,vD; out vec4 o; void main(){ float s=puff(vec2(gl_PointCoord.x,1.-gl_PointCoord.y)*2.-1.,vec4(vF,vS*9.,vS*40.,0.)); if(s<0.) discard; o=vec4(paper(fog(mix(vec3(.60,.67,.58),vec3(.42,.53,.47),vF)*mix(SHADE,vec3(1.),s),vD,0.)),1.); }' })); m.onBeforeRender = () => { HAS.value = SHEET.value ? 1 : 0; }; m.frustumCulled = false; m.userData.noShadow = m.userData.packed = 1; m.renderOrder = 4; m.position.set(at[0], 0, at[1]); return m;
 }
 // ---- a few metres of street, and next door. For the page of its own; in the town all this is there already (opt street: 0)
 export function street(P) {
