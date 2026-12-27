@@ -16,7 +16,7 @@ export const KEEP = [...K2.filter(k => !Object.values(ENDS).some(e => k[0] === e
 // the back street and the hill are wider than the rest (metres more on each side of the road's middle): two cars pass, and he can drift. [road along z, road along x] for the square whose middle is x, z
 // THE WORKS stands straight behind the hill: who comes over the top has it before him
 export const WORKS = WEST + 7;
-export const wider = (x, z) => [Math.abs(x - WEST) < 1 && z < 1 ? 1.25 : 0, Math.abs(z - BACK) < 1 && x < MAIN - 1 || Math.abs(z - HOME) < 1 && x < PLOUGHED ? 1.25 : 0];
+export const wider = (x, z) => [Math.abs(x - WEST) < 1 && z < 1 ? 1.25 : /* Main Street: as much as the shops leave */ Math.abs(x - MAIN) < 1 && z < -20 ? .7 : 0, Math.abs(z - BACK) < 1 && x < MAIN - 1 || Math.abs(z - HOME) < 1 && x < PLOUGHED ? 1.25 : 0];
 // where the road is an old winter road: slush, tracks, patches, manholes. Not on home street, that one is ploughed
 const run = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
 export const worn = (x, z) => Math.max(run(40, 48, x), run(-14, -20, z), run(PLOUGHED + 5, PLOUGHED - 3, x));
