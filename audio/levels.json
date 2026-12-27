@@ -1,4 +1,8 @@
 {
+"sv2_sour_1.mp3":[-13,-22.4,1,0,"voices",null],
+"sv2_sour_2.mp3":[-13.8,-22.4,1,0,"voices",null],
+"sv2_sour_3.mp3":[-14.2,-22.4,1,0,"voices",null],
+"sv2_sour_4.mp3":[-10.7,-22.4,1,0,"voices",null],
 "wv_up_1.mp3":[-17.2,-22.4,1,0,"voices",null],
 "wv_up_2.mp3":[-16,-22.4,1,0,"voices",null],
 "wv_off_1.mp3":[-16.7,-22.4,1,0,"voices",null],
@@ -964,7 +968,7 @@
 "sv2_di_7.mp3":[-11.1,-24.5,1,0,"small things",null],
 "sv2_drink_1.mp3":[-15.2,-24.5,1,0,"small things",null],
 "sv2_drink_2.mp3":[-16.1,-24.5,1,0,"small things",null],
-"sv2_gar_1.mp3":[-16.2,-24.5,1,0,"small things",null],
+"sv2_gar_1.mp3":[-12,-24.5,1,0,"small things",null],
 "sv2_gar_10.mp3":[-15,-24.5,1,0,"small things",null],
 "sv2_gar_11.mp3":[-12.9,-24.5,1,0,"small things",null],
 "sv2_gar_12.mp3":[-10.7,-24.5,1,0,"small things",null],
