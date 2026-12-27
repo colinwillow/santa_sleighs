@@ -1,6 +1,7 @@
 // The look: flat cel tones with hard torn edges, teal shadow, thin ink, teal rim light, paper grain. No post effects: everything happens where the surface is drawn.
 import * as T from 'three';
 import { LOOK, sheet as painted } from './strips.js';
+import { DAY, SUN, GLSL, v3 } from './day.js';
 const S = (c) => '#version 300 es\n' + c;
 export const LAMP = new T.Vector3(.8, 10.5, -9);
 // Several places side by side (place/town.js): a grid of squares, TILE metres each, every one lit by its own lamp like the first. at = the square Santa is in, cells = the squares that get shadows, all = first and last square. LAMP is always the lamp of the square he is in. The street is one square and never notices.
@@ -20,6 +21,8 @@ export const U = {
   uDusk: { value: 0 },
   // DARKER, for the shots of the start and of the loading pictures (Colin's drawings): 1 = street, sky and snow a good step darker; lamps, windows and neon stay as they are, so they glow. 0 in the game
   uNight: { value: 0 },
+  // 0 = night, 1 = morning (day.js); where the sun stands
+  uDay: { get value() { return SUN.now; } }, uSun: { value: SUN.dir },
   // where wires are left out: a slanted box in the picture (middle, then what turns pixels into -1..1), see clearWires in title/sign.js
   uWn: { value: 0 }, uWm: { value: new T.Vector2() }, uWb: { value: new T.Vector4(1e6, 1e6, 1e6, 1e6) },
   // squares: first and last one; which square has which part of the shadow sheet; how much of the sheet the near one leaves free
@@ -27,23 +30,28 @@ export const U = {
   uP: { value: [] }, uC: { value: [] }, uR: { value: [] }, uRC: { value: [] },
 };
 export const COMMON = `precision highp float; precision highp sampler2DArray; uniform float uLine;
-uniform sampler2DArray uTiles; uniform sampler2D uPl,uNo; uniform highp sampler2DShadow uSh,uSs; uniform mat4 uShM,uSsM; uniform float uT; uniform float uSelf; uniform float uAir; uniform float uDusk; uniform float uNight; uniform vec3 uPx; uniform vec4 uP[6]; uniform vec3 uC[6]; uniform vec4 uTw,uTs[5]; uniform vec2 uTn;
+uniform sampler2DArray uTiles; uniform sampler2D uPl,uNo; uniform highp sampler2DShadow uSh,uSs; uniform mat4 uShM,uSsM; uniform float uT; uniform float uSelf; uniform float uAir; uniform float uDusk; uniform float uNight; uniform float uDay; uniform vec3 uSun; uniform vec3 uPx; uniform vec4 uP[6]; uniform vec3 uC[6]; uniform vec4 uTw,uTs[5]; uniform vec2 uTn;
 vec2 tile(vec3 p){ return clamp(floor((p.xz-vec2(-.5,-9.))/26.+.5),uTw.xy,uTw.zw); }
+${GLSL}
+// the snow's light and shadow, and grey smoke, by day (for shaders of their own)
+vec3 dayLit(vec3 a){ return a*mix(vec3(1.),${v3('snow')},uDay); }
+vec3 daySh(vec3 a,vec3 n){ return a*mix(n,${v3('snowS')},uDay); }
+vec3 daySmoke(vec3 c){ float l=dot(c,vec3(.3,.6,.1)); return mix(c,mix(vec3(.50,.525,.55),vec3(.905,.885,.845),smoothstep(.30,.86,l)),uDay); }
 const vec3 FOG=vec3(.176,.306,.267), LAMP=vec3(${LAMP.x.toFixed(2)},${LAMP.y.toFixed(2)},${LAMP.z.toFixed(2)});
 // dark paint gets more of its own colour back than light paint, what is lit already gets little; a = the paint, c = as it is lit
 // warm light on teal paint turns olive and ochre, never lime green: the colder the paint, the more only its brightness counts
 vec3 warm(vec3 a, vec3 C){ return mix(a*C, dot(a,vec3(.3,.6,.1))*C*vec3(.88,.92,.95), smoothstep(-.02,.10,min(a.g,a.b)-a.r)*smoothstep(.15,.6,C.r-C.b)); }
-vec3 ownPaint(vec3 c,vec3 a,float k){ const vec3 G=vec3(.3,.6,.1); float w=max(dot(a,G),.004); return c+(a*.80+vec3(.022,.029,.026))*(1.-smoothstep(.10,.80,w))*k*uSelf*(1.-.45*uNight)*(1.-.8*min(dot(c,G)/w,1.)); }
+vec3 ownPaint(vec3 c,vec3 a,float k){ const vec3 G=vec3(.3,.6,.1); float w=max(dot(a,G),.004); return c+(a*.80+vec3(.022,.029,.026))*(1.-smoothstep(.10,.80,w))*k*uSelf*(1.-.45*uNight)*(1.-.6*uDay)*(1.-.8*min(dot(c,G)/w,1.)); }
 vec3 night(){ return mix(vec3(1.),vec3(.52,.58,.64),uNight); }
 float st(float a,float x){ return clamp((x-a)/max(fwidth(x-a),1e-5)+.5,0.,1.); }
 vec3 paper(vec3 c){ vec2 q=gl_FragCoord.xy/uPx.z; float g=texture(uNo,q/380.).b-.5, m=texture(uNo,q/900.).r-.5; return c*(1.+g*.2+m*.09)+g*.018; }
-vec3 fog(vec3 c,float d,float e){ vec3 fg=FOG*night(); c*=1.-uDusk*smoothstep(15.,55.,d)*(.26+.22*min(e,1.)); return mix(c,fg,(1.-exp(-max(d-13.-uAir,0.)/62.))*(1.-.8*min(e,1.))); }
+vec3 fog(vec3 c,float d,float e){ vec3 fg=mix(FOG*night(),${v3('air')},uDay); c*=1.-uDusk*(1.-uDay)*smoothstep(15.,55.,d)*(.26+.22*min(e,1.)); return mix(c,fg,(1.-exp(-max(d-13.-uAir,0.)/mix(62.,85.,uDay)))*(1.-.8*min(e,1.)*(1.-uDay))); }
 // his own moving shadow (santa/body.js); a matrix of zeros = nobody there
 float him(vec3 p){ vec4 q=uSsM*vec4(p,1.); vec3 s=q.xyz*.5+.5; if(q.w<.5||s.x<0.||s.y<0.||s.x>1.||s.y>1.||s.z>1.) return 1.; return st(.5,texture(uSs,vec3(s.xy,s.z-.0022))); }
-float shade(vec3 p,vec3 N,float j){ vec3 w=(j-.5)*vec3(.2,.14,.2); w-=N*dot(N,w); vec2 t=tile(p),k=1.-uTn; vec4 b=uTs[0]; if(t!=b.xy){ k=vec2(.25,.5); for(int i=1;i<5;i++) if(t==uTs[i].xy) b=uTs[i]; } p-=vec3(t.x,0.,t.y)*26.; if(uTn.x>0.&&13.-max(abs(p.x+.5),abs(p.z+9.))<j*3.4-.6) return 1.; vec4 q=uShM*vec4(p+N*.06+w,1.); vec3 s=q.xyz/q.w*.5+.5; if(t!=b.xy||s.x<0.||s.y<0.||s.x>1.||s.y>1.) return 1.; return st(.5,texture(uSh,vec3(b.zw+s.xy*k,s.z-.0006))); }
+float shade(vec3 p,vec3 N,float j){ vec3 w=(j-.5)*vec3(.2,.14,.2); w-=N*dot(N,w); vec2 t=tile(p),k=1.-uTn; vec4 b=uTs[0]; if(t!=b.xy){ k=vec2(.25,.5); for(int i=1;i<5;i++) if(t==uTs[i].xy) b=uTs[i]; } p-=vec3(t.x,0.,t.y)*26.; if(uTn.x>0.&&uDay<.5&&13.-max(abs(p.x+.5),abs(p.z+9.))<j*3.4-.6) return 1.; vec4 q=uShM*vec4(p+N*(.06+.06*uDay)+w,1.); vec3 s=q.xyz/q.w*.5+.5; if(t!=b.xy||s.x<0.||s.y<0.||s.x>1.||s.y>1.) return 1.; return st(.5,texture(uSh,vec3(b.zw+s.xy*k,s.z-.0006))); }
 `;
-const VS = `precision highp float; in vec4 color; in vec4 aK; out vec3 vP,vN,vCol; out vec2 vU; flat out vec4 vK; out float vD; uniform float uT;
-void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vN=mat3(modelMatrix)*normal; vCol=color.rgb; vU=uv; vK=aK; vec4 q=viewMatrix*w; vD=-q.z; gl_Position=projectionMatrix*q; }`;
+const VS = `precision highp float; in vec4 color; in vec4 aK; out vec3 vP,vN,vCol; out vec2 vU; flat out vec4 vK; out float vD; uniform float uT; uniform float uDay;
+void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vN=mat3(modelMatrix)*normal; vCol=color.rgb; vU=uv; vK=aK; vec4 q=viewMatrix*w; vD=-q.z; gl_Position=projectionMatrix*q; /* gloss 2 and light of its own: only there by day (smoke over the far roofs, place/horizon.js) */ if(aK.w>190.&&aK.y>90.&&uDay<.35) gl_Position=vec4(2.,2.,2.,1.); }`;
 const FS = cut => COMMON + `in vec3 vP,vN,vCol; in vec2 vU; flat in vec4 vK; in float vD; out vec4 o;
 void main(){
   float k=vK.x, e=vK.y*.01; vec3 a=vCol; bool snow=k>55.&&k<65.;
@@ -53,21 +61,25 @@ void main(){
   if(snow) q=vU;
   vec4 n1=texture(uNo,q*(snow?.33:.19)), n2=texture(uNo,q*1.9+.3); float j=n1.g*.75+n2.g*.25;
   vec2 ti=tile(vP); vec3 tp=vP-vec3(ti.x,0.,ti.y)*26.; float rt=smoothstep(.3,2.4,tp.x); vec3 L=vec3(LAMP.x-tp.x-(snow?0.:3.6*rt), LAMP.y-vP.y, snow?-3.2:mix(clamp(LAMP.z-tp.z,-6.,2.6),1.8,rt)); if(k==7.) L=vec3(5.2,3.6,4.4); L=normalize(L);
-  float nl=dot(N,L), tru=dot(N,normalize(LAMP-vP+vec3(ti.x,0.,ti.y)*26.)), sh=tru>.02&&(vP.z-ti.y*26.>-14.45||uTw!=vec4(0.))?shade(vP,N,j):1., hm=him(vP+N*.03), deep=(1.-hm)*(1.-sh)*step(.6,N.y);
+  float nl=dot(N,L), sun=dot(N,uSun), tru=dot(N,uDay>.5?uSun:normalize(LAMP-vP+vec3(ti.x,0.,ti.y)*26.)), sh=tru>.02&&(vP.z-ti.y*26.>-14.45||uTw!=vec4(0.))?shade(vP,N,j):1., hm=him(vP+N*.03), deep=(1.-hm)*(1.-sh)*step(.6,N.y);
+  // by day the sun is the lamp: level ground is just lit, what leans away from it is not
+  if(uDay>0.){ nl=mix(nl,snow?.80+(sun-uSun.y)*1.1:.26+sun,uDay); L=normalize(mix(L,uSun,uDay)); }
   vec3 c;
   if(snow){
-    float am=clamp(9./vD,.4,1.), wx=vU.x*1.25+(n1.r-.5)*1.6, sc=max(abs(sin(wx*3.14)),.8*abs(sin(wx*5.3+1.))); float t=nl+(j-.5)*.13*am+(n1.r-.5)*.20+(sc-.72)*.30*am+vK.w*.0042; float lit=st(.68,t)*max(sh,vK.w*.01)*hm; vec3 sd=a*vec3(.43,.665,.70); sd=mix(sd,sd*vec3(.84,.9,.9),st(t,.16));
-    c=mix(sd,a,lit); c=mix(c,vec3(.89,.88,.72),lit*st(.95,1.-max(dot(N,V),0.)+(j-.5)*.12)*st(-5.,-vD));
+    float am=clamp(9./vD,.4,1.), wx=vU.x*1.25+(n1.r-.5)*1.6, sc=max(abs(sin(wx*3.14)),.8*abs(sin(wx*5.3+1.))); float t=nl+(j-.5)*.13*am+(n1.r-.5)*.20+(sc-.72)*.30*am+vK.w*.0042; float lit=st(.68,t)*max(sh,vK.w*.01)*hm; vec3 sd=a*mix(vec3(.43,.665,.70),${v3('snowS')},uDay); a*=mix(vec3(1.),${v3('snow')},uDay); sd=mix(sd,sd*vec3(.84,.9,.9),st(t,.16));
+    c=mix(sd,a,lit); c=mix(c,mix(vec3(.89,.88,.72),vec3(.985,.945,.845),uDay),lit*st(.95,1.-max(dot(N,V),0.)+(j-.5)*.12)*st(-5.,-vD));
   } else {
-    float t=nl+(j-.5)*.13; float lit=st(.30,t)*sh*hm; vec3 sd=a*vec3(.44,.545,.54); if(N.y<-.5) sd*=vec3(.74,.70,.66);
-    c=mix(sd,a,lit); vec3 H=normalize(L+V); float g=vK.w*.01; c=mix(c,min(a*1.35+vec3(.16,.15,.1),1.),lit*st(1.-.055*g,dot(N,H)+(j-.5)*.012)*st(.01,g));
+    float t=nl+(j-.5)*.13; float lit=st(.30,t)*sh*hm; if(uDay>0.) a=mix(a,calm(a),uDay); vec3 sd=a*mix(vec3(.44,.545,.54),${v3('shade')},uDay); if(N.y<-.5) sd*=vec3(.74,.70,.66);
+    a*=mix(vec3(1.),${v3('lit')},uDay); c=mix(sd,a,lit); vec3 H=normalize(L+V); float g=vK.w*.01; c=mix(c,min(a*1.35+vec3(.16,.15,.1),1.),lit*st(1.-.055*g,dot(N,H)+(j-.5)*.012)*st(.01,g));
   }
   // on ground that lies in the street's shadow already his own still shows, a step darker, so his feet always stand on something
   c*=mix(vec3(1.),vec3(.64,.74,.78),deep);
   c*=night();
-  for(int i=0;i<6;i++){ vec3 r=uP[i].xyz-vP; float d=length(r)+(j-.5)*.3; float f=st(.05,dot(N,r/d))*(st(d,uP[i].w)*.5+st(d,uP[i].w*.8)*.5); c=max(c,mix(c,warm(a,uC[i]),f)); }
-  float fr=1.-max(dot(N,V),0.); c=mix(c,vec3(.29,.80,.73)*night(),st((snow?.87:.80)-.10*(j-.5),fr)*st(.02,N.y+.35*N.x*sign(vP.x-ti.x*26.))*vK.z*.01);
+  for(int i=0;i<6;i++){ vec3 r=uP[i].xyz-vP; float d=length(r)+(j-.5)*.3; float f=st(.05,dot(N,r/d))*(st(d,uP[i].w)*.5+st(d,uP[i].w*.8)*.5); c=max(c,mix(c,warm(a,uC[i])*mix(1.,${DAY.lamp.toFixed(2)},uDay),f)); }
+  float fr=1.-max(dot(N,V),0.); c=mix(c,mix(vec3(.29,.80,.73)*night(),c*1.12+.03,uDay),st((snow?.87:.80)-.10*(j-.5),fr)*st(.02,N.y+.35*N.x*sign(vP.x-ti.x*26.))*vK.z*.01);
   float fl=e>1.5?st(.12,fract(sin(floor(uT*9.+vCol.r*40.+floor(vP.z*2.2)*3.7)*12.9)*43758.5)):1.;
+  // by day most windows are grey glass, bulbs and signs are only their own paint
+  if(uDay>0.&&e>.05){ float w=textureLod(uNo,floor(vP.xz/7.+N.xz*.4)*.137+.02,0.).r; bool warmed=a.r>.42&&a.r-a.b>.12&&a.r>=a.g; float on=k>90.||e<1.5&&warmed&&k<1.?step(1.-${DAY.lit3.toFixed(2)},fract(w*7.)):0.; if(vD>100.) on=1.; if(on<.5){ vec3 g=k>90.||warmed&&abs(N.y)<.2&&e<1.2?pane(a):a*.92; g*=mix(.80,1.04,step(.0,sun)); c=mix(c,g,uDay*min(e,1.)); e*=1.-uDay; } }
   if(e>2.2) fl=st(.45,texture(uNo,vec2(uT*.37,uT*.11)).g); c=mix(c,a*(e>1.5?mix(e>2.2?.74:.55,1.,fl):1.),min(e,1.)); c=ownPaint(c,a,(snow?.15:1.)*(1.-min(e,1.))); c=fog(c,vD,min(e,1.)); o=vec4(paper(c),1.);
 }`;
 const HV = `precision highp float; uniform vec3 uPx; out float vD; void main(){ vec4 q=viewMatrix*modelMatrix*vec4(position,1.); vec3 n=mat3(viewMatrix)*mat3(modelMatrix)*normal; vD=-q.z; float w=clamp(.011*projectionMatrix[1][1]*uPx.y*.5/max(vD,.1),.55*uPx.z,2.6*uPx.z); vec4 p=projectionMatrix*q; vec2 m=normalize(n.xy+1e-5); p.xy+=m*w/uPx.xy*2.*p.w; p.z+=.0004*p.w*max(1.,projectionMatrix[3][2]*projectionMatrix[2][3]*6.25); p.z+=(p.x-projectionMatrix[0][0]*q.x-projectionMatrix[2][0]*q.z)/projectionMatrix[0][0]*projectionMatrix[0][2]+(p.y-projectionMatrix[1][1]*q.y-projectionMatrix[2][1]*q.z)/projectionMatrix[1][1]*projectionMatrix[1][2]; gl_Position=p; }`;
@@ -77,7 +89,7 @@ void main(){ vec3 pa=aA.xyz,pb=aB.xyz; vW=aS.x+aS.y; vec3 w=vec3(sin(uT*1.1+pa.z
  vec4 a=modelViewMatrix*vec4(pa,1.),b=modelViewMatrix*vec4(pb,1.); if(a.z>-.06&&b.z>-.06){ gl_Position=vec4(2.,2.,2.,1.); return; } if(a.z>-.06) a.xyz=mix(a.xyz,b.xyz,(-.06-a.z)/(b.z-a.z)); if(b.z>-.06) b.xyz=mix(b.xyz,a.xyz,(-.06-b.z)/(a.z-b.z));
  vec4 p=projectionMatrix*vec4(a.xyz*.9975,1.),q=projectionMatrix*vec4(b.xyz*.9975,1.); vec2 s=(q.xy/q.w-p.xy/p.w)*uPx.xy; vec2 t=normalize(s+1e-5),r=vec2(-t.y,t.x); vec4 g=position.x<.5?p:q; float ww=position.x<.5?aA.w:aB.w; vD=g.w;
  float px=clamp(ww*projectionMatrix[1][1]*uPx.y*.5/g.w,.62*uPx.z,5.*uPx.z)*.5; vec2 g0=g.xy; g.xy+=(r*position.y+t*(position.x*2.-1.)*.4)*px/uPx.xy*2.*g.w; g.z+=dot((g.xy-g0)/vec2(projectionMatrix[0][0],projectionMatrix[1][1]),vec2(projectionMatrix[0][2],projectionMatrix[1][2])); vC=aC.rgb; gl_Position=g; }`;
-const LF = COMMON + `uniform float uWn; uniform vec2 uWm; uniform vec4 uWb; in float vD; in vec3 vC; flat in float vW; out vec4 o; void main(){ if(vW>0.){ if(vD<uWn) discard; vec2 q=gl_FragCoord.xy-uWm; if(abs(dot(q,uWb.xy))<1.&&abs(dot(q,uWb.zw))<1.) discard; } o=vec4(fog(vC,vD*1.25,0.),1.); }`;
+const LF = COMMON + `uniform float uWn; uniform vec2 uWm; uniform vec4 uWb; in float vD; in vec3 vC; flat in float vW; out vec4 o; void main(){ if(vW>0.){ if(vD<uWn) discard; vec2 q=gl_FragCoord.xy-uWm; if(abs(dot(q,uWb.xy))<1.&&abs(dot(q,uWb.zw))<1.) discard; } /* the moon's turquoise edge is pale sun by day */ vec3 c=vC; if(uDay>0.&&c.g-c.r>.3&&c.b-c.r>.25) c=mix(c,vec3(.93,.90,.82),uDay); o=vec4(fog(c,vD*1.25,0.),1.); }`;
 // the pushed-out ink takes its depth along (projectionMatrix[0][2], [1][2]): nothing as a rule, but where the camera cuts a car away (santa/camera.js, cut) the picture begins at a slant and ink would stand before the paint
 // road: asphalt, slush, torn reflections of the lit windows
 // TOWN: the road of a square knows where it runs (uv = across from the lamp's street, along)
@@ -121,8 +133,8 @@ void main(){ vec2 p=PXZ; float a=texture(uNo,p*vec2(.21,.052)+.13).g, b=texture(
   vec3 c=mix(vec3(.165,.225,.2),vec3(.2,.268,.24),st(.56,b*.6+a*.4)); float wet=st(a*.5+b*.5,.6);
   vec3 r=reflect(normalize(vP-cameraPosition),vec3(0,1,0)); float hit=0.;
   // sky and houses standing on their heads in the wet road
-  float up=r.y/length(r.xz)+(w-.5)*.25; vec3 rf=mix(vec3(.13,.19,.165),vec3(.24,.385,.34),st(.3,up)); c=mix(c,rf,.5*st(.44,w*.5+b*.5)); c*=night();
-  for(int i=0;i<12;i++){ vec4 s=uR[i]; float t=(s.y-vP.z)/r.z; if(t<=0.||t>60.) continue; float j=((w-.5)*.9+(w2-.5)*.7)*min(1.,s.w*3.); float x=vP.x+r.x*t, y=r.y*t; float in1=st(abs(x-s.x+j*s.w*1.1),s.w), v=st(s.z,y+j)*st(y+j,s.z+uRC[i].w); c=mix(c,uRC[i].rgb,in1*v*st(.30,w2)); c=mix(c,mix(c,uRC[i].rgb,.4),(1.-in1)*st(abs(x-s.x-j*s.w),s.w*1.5)*v*st(.5,w2)); }
+  float up=r.y/length(r.xz)+(w-.5)*.25; vec3 rf=mix(vec3(.13,.19,.165),vec3(.24,.385,.34),st(.3,up)); if(uDay>0.){ vec3 q=normalize(vec3(r.x,abs(r.y),r.z)); vec3 dy=mix(${v3('tar')},${v3('wet')},st(.56,b*.6+a*.4)); dy=mix(dy,${v3('sheen')},pow(max(dot(normalize(vec3(q.x,q.y*.5,q.z)),uSun),0.),24.)*.75*st(.52,w*.45+w2*.55)); c=mix(c,rf,.5*st(.44,w*.5+b*.5)*(1.-uDay)); c=mix(c,dy,uDay); } else c=mix(c,rf,.5*st(.44,w*.5+b*.5)); c*=night();
+  for(int i=0;i<12;i++){ vec4 s=uR[i]; float t=(s.y-vP.z)/r.z; if(t<=0.||t>60.) continue; float j=((w-.5)*.9+(w2-.5)*.7)*min(1.,s.w*3.); float x=vP.x+r.x*t, y=r.y*t; float in1=st(abs(x-s.x+j*s.w*1.1),s.w), v=st(s.z,y+j)*st(y+j,s.z+uRC[i].w); c=mix(c,uRC[i].rgb,in1*v*st(.30,w2)*(1.-uDay)); c=mix(c,mix(c,uRC[i].rgb,.4*(1.-uDay)),(1.-in1)*st(abs(x-s.x-j*s.w),s.w*1.5)*v*st(.5,w2)); }
 ${SG}  // slush: long torn tongues between the wheel tracks, thicker at the kerbs
   float x0=p.x+(texture(uNo,vec2(.3,p.y*.035)).r-.5)*.5; vec2 T0=vec2((x0+1.08)/.36,(x0-.72)/.40); 
 #ifdef TOWN
@@ -156,7 +168,7 @@ ${SG}  // slush: long torn tongues between the wheel tracks, thicker at the kerb
     float mz=fract((p.y-15.)/26.)*26.-13.; vec2 mp=vec2(p.x+.5-(vR.x>.1?-1.75:.1),mz); float md=length(mp)+(c3-.5)*.10+vR.z*9., mr=length(mp)+vR.z*9.; sl=mix(sl,min(sl,.12+.5*smoothstep(.75,1.5,md+(b-.5)*.8)*2.),vR.y*smoothstep(1.7,.9,md)); if(vR.y>.5&&mr<.48){ float rg=step(.40,mr), cr=step(.5,fract(mp.x*5.5+.25))*step(.30,fract(mp.y*5.5)); c=mix(vec3(.135,.155,.135),vec3(.225,.245,.205),rg>.5?1.:cr*.8); c*=mr>.455||abs(mr-.385)<.018?.35:1.; sl=0.; wk=0.; } }
   c*=1.-.62*wk*(1.-st(.5,sl));
   // lamps and lit windows hang upside down in the wet, torn into long streaks. The near ones, and the lamp of the square
-  if(vR.y>.01){ vec3 V=vP-cameraPosition; vec2 f=normalize(V.xz), sd=vec2(-f.y,f.x); for(int i=0;i<6;i++){ if(uP[i].x<-90.) continue; vec3 L=uP[i].xyz; float h=max(L.y,.6), dc=distance(cameraPosition.xz,L.xz), at=dc*h/(h+cameraPosition.y); vec2 m=vP.xz-L.xz; float al=dot(m,-f), ac=dot(m,sd)+(w2-.5)*.7+(c3-.5)*.25; float len=max(at,1.5), k=smoothstep(0.,.35,al/len+.25)*smoothstep(2.1,.9,al/len)*smoothstep(.95,.15,abs(ac)/(.35+.07*max(al,0.))); /* none from a lamp right beside the lens, and none, not a black one, from a lamp that is only just coming on */ c=mix(c,uC[i]*vec3(.86,.70,.42),.75*vR.y*smoothstep(6.,11.,dc)*smoothstep(.1,.6,max(uC[i].r,uC[i].g))*st(.47,k*.62+w2*.36)*(1.-st(.46,sl))); } }
+  if(vR.y>.01){ vec3 V=vP-cameraPosition; vec2 f=normalize(V.xz), sd=vec2(-f.y,f.x); for(int i=0;i<6;i++){ if(uP[i].x<-90.) continue; vec3 L=uP[i].xyz; float h=max(L.y,.6), dc=distance(cameraPosition.xz,L.xz), at=dc*h/(h+cameraPosition.y); vec2 m=vP.xz-L.xz; float al=dot(m,-f), ac=dot(m,sd)+(w2-.5)*.7+(c3-.5)*.25; float len=max(at,1.5), k=smoothstep(0.,.35,al/len+.25)*smoothstep(2.1,.9,al/len)*smoothstep(.95,.15,abs(ac)/(.35+.07*max(al,0.))); /* none from a lamp right beside the lens, and none, not a black one, from a lamp that is only just coming on */ c=mix(c,uC[i]*vec3(.86,.70,.42),(1.-uDay)*.75*vR.y*smoothstep(6.,11.,dc)*smoothstep(.1,.6,max(uC[i].r,uC[i].g))*st(.47,k*.62+w2*.36)*(1.-st(.46,sl))); } }
 #endif
   vec3 sk=night();
 #ifdef SIGN
@@ -167,11 +179,14 @@ ${SG}  // slush: long torn tongues between the wheel tracks, thicker at the kerb
 #ifdef TOWN
   dk*=1.-calm;
 #endif
-  c=mix(c,vec3(.085,.115,.10),dk*st(.5,c3)); c=mix(c,vec3(.40,.515,.465)*sk,st(.50,sl)); c=mix(c,vec3(.50,.60,.53)*sk,st(.86,sl+(c3-.5)*.2)); c=mix(c,vec3(.80,.77,.65)*sk,st(.95,sl*(.55+.6*t3)+kb*.35+(b-.5)*.3));
-  c*=mix(vec3(.50,.58,.60),vec3(1.),him(vP)); o=vec4(paper(fog(c,vD,0.)),1.); }`;
+  c=mix(c,mix(vec3(.085,.115,.10),vec3(.185,.225,.255),uDay),dk*st(.5,c3)); c=mix(c,mix(vec3(.40,.515,.465)*sk,${v3('slush')},uDay),st(.50,sl)); c=mix(c,mix(vec3(.50,.60,.53)*sk,${v3('slush2')},uDay),st(.86,sl+(c3-.5)*.2)); c=mix(c,mix(vec3(.80,.77,.65)*sk,${v3('ice')},uDay),st(.95,sl*(.55+.6*t3)+kb*.35+(b-.5)*.3));
+  float hr=him(vP); if(uDay>0.) hr*=mix(1.,shade(vP,vec3(0.,1.,0.),.5+(b-.5)*.5),uDay);
+  c*=mix(mix(vec3(.50,.58,.60),vec3(.60,.67,.74),uDay),vec3(1.),hr); o=vec4(paper(fog(c,vD,0.)),1.); }`;
 const SV = `precision highp float; out vec3 vP; void main(){ vP=position; vec4 q=projectionMatrix*vec4(mat3(viewMatrix)*position,1.); gl_Position=vec4(q.xy,q.w*.99999,q.w); }`;
 const SF = COMMON + `uniform float uSky; in vec3 vP; out vec4 o; void main(){ vec3 d=normalize(vP); float az=atan(d.x,-d.z), el=asin(clamp(d.y,-1.,1.)); vec2 u=vec2((az+.86)/1.5707963,1.-el/.80); u=1.-abs(fract(u*.5)*2.-1.); u=vec2(.03,.045)+u*vec2(.94,.91); vec2 m=vec2(u.x*1024.,u.y*684.)/2048.;
-  vec3 t=textureLod(uPl,m,0.).rgb; float k=smoothstep(.27,.345,t.g+(texture(uNo,vec2(az,el)*.7).g-.5)*.03); vec3 c=mix(vec3(.158,.292,.258),vec3(.24,.40,.345),k*.85); c=mix(c,vec3(.18,.315,.272),smoothstep(.16,.0,el)*.6)*uSky*night(); o=vec4(paper(c),1.); }`;
+  vec3 t=textureLod(uPl,m,0.).rgb; float k=smoothstep(.27,.345,t.g+(texture(uNo,vec2(az,el)*.7).g-.5)*.03); vec3 c=mix(vec3(.158,.292,.258),vec3(.24,.40,.345),k*.85); c=mix(c,vec3(.18,.315,.272),smoothstep(.16,.0,el)*.6)*uSky*night();
+  if(uDay>0.){ vec3 y=daySky(d); float s=dot(d,uSun); y=mix(y,mix(${v3('cloud')},y,.42*pow(max(s,0.),4.)+.45*pow(max(s,0.),60.)),k*(.50+.35*smoothstep(.04,.30,el))); y=mix(y,${v3('disc')},st(.99958,s)); y=mix(y,${v3('air')},smoothstep(.07,-.02,el)*.55); c=mix(c,y,uDay); }
+  o=vec4(paper(c),1.); }`;
 export function materials() {
   const mk = (v, f, x = {}) => new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: U, vertexShader: v.replace('precision highp float;', ''), fragmentShader: f, ...x });
   return { solid: mk(VS, FS(false), { side: T.DoubleSide }), cut: mk(VS, FS(true), { side: T.DoubleSide }), hull: mk(HV, HF, { side: T.BackSide }), line: mk(LV, LF, { side: T.DoubleSide }), road: mk(RV, RF), sky: mk(SV, SF, { side: T.BackSide, depthWrite: false }) };
@@ -188,7 +203,7 @@ export async function textures(r) {
 // the one shadow: drawn once from the lamp over the street, then only looked up. With several squares: a sheet twice as wide, half of it for the square Santa is in, an eighth for each of four others (TOWN.quick: only his)
 const sheet = (w, h) => new T.WebGLRenderTarget(w, h, { format: T.RedFormat, depthTexture: Object.assign(new T.DepthTexture(w, h, T.UnsignedIntType), { compareFunction: T.LessEqualCompare, minFilter: T.LinearFilter, magFilter: T.LinearFilter }), minFilter: T.NearestFilter, magFilter: T.NearestFilter });
 export function bakeShadow(r, scene) {
-  const many = TOWN.cells.length > 1, near = TOWN.at, cam = new T.PerspectiveCamera(128, 1, 3, 40), look = ([x, z]) => { cam.position.set(L0.x + x * TILE, L0.y, L0.z + z * TILE); cam.up.set(0, 0, -1); cam.lookAt(cam.position.x, 0, cam.position.z); cam.updateMatrixWorld(); };
+  const many = TOWN.cells.length > 1, near = TOWN.at, sun = many && SUN.on, cam = sun ? new T.OrthographicCamera(-20, 20, 20, -20, 2, 110) : new T.PerspectiveCamera(128, 1, 3, 40), look = ([x, z]) => { if (sun) { const c = [MID[0] + x * TILE, 2, MID[1] + z * TILE]; cam.position.set(...c).addScaledVector(SUN.dir, 60); cam.up.set(0, 1, 0); cam.lookAt(...c); cam.updateMatrixWorld(); return; } cam.position.set(L0.x + x * TILE, L0.y, L0.z + z * TILE); cam.up.set(0, 0, -1); cam.lookAt(cam.position.x, 0, cam.position.z); cam.updateMatrixWorld(); };
   const rt = many ? TOWN.rt ||= sheet(4096, 2048) : U.rt || sheet(2048, 2048), off = []; delete U.rt;
   // what can move is left out, it has its own (flat.js)
   const F = scene.userData.flat; F?.hide(); TOWN.bakes = (TOWN.bakes || 0) + 1;

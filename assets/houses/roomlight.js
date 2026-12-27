@@ -7,7 +7,7 @@ import * as T from 'three';
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const own = new Map(), swap = (s, a, b) => { if (!s.includes(a)) throw new Error('houses/roomlight.js: look.js has changed at ' + a); return s.replace(a, b); }, RIMC = [74, 204, 186];
 function inside(m) {
-  if (own.has(m)) return own.get(m); const k = m.clone(); k.uniforms = m.uniforms; let v = m.vertexShader, f = m.fragmentShader;
+  if (own.has(m)) return own.get(m); const k = m.clone(); /* in a room it is never day, its own lamps burn (corner/day.js) */ k.uniforms = { ...m.uniforms, uDay: { value: 0 } }; let v = m.vertexShader, f = m.fragmentShader;
   v = swap(swap(v, 'out float vD;', 'out float vD; out float vL;'), 'vCol=color.rgb;', 'vCol=color.rgb; vL=color.a;');
   f = swap(f, 'in float vD;', 'in float vD; in float vL;'); f = f.replace(/a\*=mix\(vCol,vec3\(1\.\),[^;]*;/, 'a*=vCol;'); f = swap(f, '*vK.z*.01)', '*0.)');
   // the light in steps with torn edges, softened a little so that nothing jumps

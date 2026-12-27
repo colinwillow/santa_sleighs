@@ -17,6 +17,7 @@ import { things, marks } from './yards.js';
 import { ends } from './ends.js';
 import { wide } from './wide.js';
 import { through } from './through.js';
+import { day, SUN } from '../corner/day.js';
 import { ROOMW, GATE } from './plan.js';
 import { plowjob } from './plowjob.js';
 import * as P3 from './plan3.js';
@@ -26,6 +27,8 @@ import { homeward } from './homeward.js';
 // what takes longer than a few milliseconds goes on in the next frame
 let since = 0; const rest = () => { const n = performance.now(); if (n - since < 4 || !window.READY) return null; return new Promise(k => requestAnimationFrame(() => { since = performance.now(); k(); })); };
 export function begin(S) {
+  // ?day=1: morning (../corner/day.js); in his rooms the lamps burn as at night
+  { const d = new URLSearchParams(location.search).get('day'); if (d !== null) day(+d || 0); SUN.inside = () => !!(S.indoors || S.shut); }
   // ?town=3: all of it, one ring (plan3.js); ?town=2: only his own street, a bank at each end
   const W3 = new URLSearchParams(location.search).get('town') === '3' ? P3 : null; if (W3) hills(S); carve(W3 ? W3.CUTS : CUTS); S.keep = W3 ? W3.KEEP : KEEP; S.gaps = W3 ? W3.GAPS : GAPS; if (W3) { S.wider = W3.wider; S.works = W3.WORKS; S.worn = W3.worn; if (S.scene) S.steam = steam(S.scene); } S.heavy = {}; if (W3) S.rooms = 9; S.yards = things(); S.trail = 5; S.holds = 3.4; S.plain = 10; S.spare = 29000;
   const TW = { out: false, step() { }, before(dt) { TW.LI?.before(dt); if (TW.LI?.in) return; TW.WA?.before(); if (TW.late && window.FIRST.done) { TW.late = false; TW.JOB.start(); } if (TW.now && TW.KA !== undefined) { TW.now = false; if (TW.KA) TW.KA.skip(); else TW.plowJob(); } TW.car?.step(dt); TW.CL?.step(dt); TW.KA?.before(dt); }, async join(r, cam, H, q, G, PL) {

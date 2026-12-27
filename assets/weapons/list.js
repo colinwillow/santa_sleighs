@@ -1,4 +1,4 @@
-// EVERY WEAPON HE CAN HOLD, one list: arm.js plays with it, the backpack of god mode (assets/god.js) shows it. How each is held: hold.js.
+// EVERY WEAPON HE CAN HOLD, one list: arm.js plays with it, the wheel (wheel.js) shows it. How each is held: hold.js.
 // mag = how much is in it, every = seconds between two shots, load = how fast he reloads, rest = pause before that
 // Rhythm, magazines and cones are Cyanide's (09_combat.js GUNS and GACC, 09h_reload.js AR): the Gatling is its heavy machine gun, bauble and wreath its rocket launcher, the crossbow its rifle, the tape its pistol.
 // Our single-shot ones have no magazine to empty, so their reload is Cyanide's time per shot, taken over a whole magazine
@@ -14,7 +14,8 @@ export const GUNS = {
   // THE BELT GUN (belt.js): Cyanide's mg, slower and heavier: he hardly walks while it runs, it opens wide, and the barrel gets hot: heat = [with every round, away per second], from hot on it opens `loose` times as wide. shake = how much more of everything than the rifle, down = its cases fall out below
   belt: { extra: 1, mag: 100, every: .08, auto: 1, power: 1.25, lead: 1, heard: 'mb_shot', tail: 'mb_tail', cone: [.016, .0022, .046, .11], slow: .5, load: 2.4, rest: .2, loft: 0, flash: 1.15, full: .42, shake: 1.8, shove: .045, down: 1, heat: [.028, .16], loose: 1.4, fills: [[.05, 'mb_lid', .7], [.2, 'mb_chain', .6], [.42, 'mb_chain', .8], [.54, 'mb_chain', .5], [.72, 'mb_shut', .9, 1.4], [.8, 'mb_back', .8], [.9, 'mb_go', .95, 1.6]] },
   gatling: { mag: 50, every: .055, spin: .2, shot: 'candy', power: 1, spread: 0, cone: [.0077, .0014, .021, .07], slow: .8, load: 2.2, loft: 0, flash: .62 },
-  snowblower: { mag: 110, every: .06, spin: .2, shot: 'lump', power: 1, spread: .085, slow: .8, load: 2.2, loft: 1 },
+  // THE SNOW CANNON (snowblower.js, blizzard.js: all its numbers are there). tool 4 = that file shoots it, up and down
+  snowblower: { mag: 110, every: .1, tool: 4, storm: 1, slow: .5 },
   bauble: { mag: 1, every: .3, shot: 'ball', power: 2, spread: 0, loft: 1, flash: .8, load: 1.05, rest: .12, back: 1.5 },
   wreath: { mag: 1, every: .3, shot: 'wreath', power: 2, spread: 0, loft: 1, flash: .95, load: .85, rest: .12, back: 1.5 },
   crossbow: { bag: 1, mag: 1, every: .3, shot: 'ice', power: 4, spread: 0, loft: 1, load: .5, rest: .1 },
@@ -41,10 +42,10 @@ export const GUNS = {
   gloves: { extra: 1, both: 1, mag: 1e9, every: 1, act: 'fists' },
   // SNOWBALLS (snowballs.js): one in each hand, or one beside the cane or the bell, always his (they weigh nothing and are no weapon he carries), thrown and packed by that file
   snowball: { one: 1, snow: 1, mag: 1e9, every: 1, act: 'snow' },
-  // extra: only from the backpack of god mode so far, nobody finds it or starts with it
+  // extra: only in god mode so far, nobody finds it or starts with it
   icicle: { bag: 1, extra: 1, mag: 1e9, every: .05, act: 'sweep', next: .18, combo: [{ act: 'sweep', from: .12, pace: 1.35, power: 2, reach: 2.2, wide: .9 }, { act: 'sweepL', from: .2, pace: 1.35, power: 2, reach: 2.2, wide: .9 }, { act: 'smash', from: .3, pace: 1.35, late: .06, power: 4, reach: 2.3, wide: .7, deep: 1.35 }] },
 };
 // what he throws with the round button (milk.js), and its picture
 export const THROWN = { ball: 'ornament', milk: 'bottle', gold: 'bottle_gold' };
-// what the backpack shows, in this order. A new weapon with a row in GUNS and a picture in ICON (assets/glass.js) is in it by itself
+// what the wheel shows, in this order. A new weapon with a row in GUNS and a picture in ICON (assets/glass.js) is in it by itself
 export const PACK = Object.keys(GUNS).filter(k => k !== 'milk');

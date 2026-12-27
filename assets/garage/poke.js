@@ -14,7 +14,7 @@ const SHAKE = { near: .70, jerk: [.36, .74], up: .035, end: 1.0, hold: { weight:
 const PUSH = { near: .74, stick: .10, go: .42, way: .27, slide: 1.35, hold: { weight: 0, size: [.04, .035, .04], grips: [{ kind: 'pinch', at: [0, .034, -.004], n: [0, -1, 0], r: .017, shape: { box: [.034, 0, .034, .03] } }] } };
 const WIND = { near: .72, stick: .16, turns: 2, time: 1.25, hold: { weight: .1, size: [.04, .04, .04], grips: [{ kind: 'ball', at: [.118, -CRANK, 0], n: [-1, 0, 0], r: .036 }] } };
 export async function poke(S, H, G) {
-  const { K, D, out, free, Q } = G, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), p = K.parts, P = H.P, can = () => free() && !D.busy && !H.TH?.busy, [ox, oz] = AT, papers = {}, touch = n => D.clips[n].go(), list = [];
+  const { K, D, out, free, Q } = G, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), p = K.parts, P = H.P, can = () => free() && !D.busy && !H.TH?.busy && !(G.chute?.seen > 0), [ox, oz] = AT, papers = {}, touch = n => D.clips[n].go(), list = [];
   const paper = async (id, x, z, yaw, o = {}) => { const A = await make('garage_papers', id, o); place(S, A, ox + x, oz + z, yaw, { y: o.at ?? 0 }); A.root.traverse(m => { m.userData.noShadow = true; }); if (A.paper?.X) A.paper.X.lift = .17; papers[id] = A; list.push(A); return A; };
   await Promise.all([paper('ga_list', -2.07, .095, 0, { y: 1.42 }), paper('ga_list_2', -2.07, .085, 0, { y: 1.42 }), paper('ga_award', -.98, R.d - .03, Math.PI, { y: 1.42 }), paper('ga_bill', -.42, .60, .3), paper('calendar', R.x0 + .03, 1.12, Math.PI / 2, { at: 1.95 }), paper('photo', -.02 - .28, R.d - .03, Math.PI, { at: 2.55 })]); papers.ga_list_2.root.visible = false;
   // ---- only milk. The second one: only milk. His hands do it: assets/touch/fridge.js
