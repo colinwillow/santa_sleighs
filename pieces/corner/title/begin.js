@@ -1,4 +1,4 @@
-// THE START PAGE COMES ALIVE (start.html; docs/areas/start.md). It is a picture, one button and the box with the test scenes, there at once and without three.js. Behind that the game loads INTO THE SAME PAGE: street.html's own script with the address of the start scene (where.js),
+// THE START PAGE COMES ALIVE (start.html; docs/areas/start.md). It is a picture and the box with the test scenes, there at once and without three.js. Behind that the game loads INTO THE SAME PAGE: street.html's own script with the address of the start scene (where.js),
 // so nothing is opened, nothing goes white and nothing loads a second time: the picture (wait.js) melts into the street (first.js), and a tap is the game.
 import { wait } from './wait.js';
 // S.cover: the scene has its own beginning (TITLE: the sign, the snowman, he taps, the sign dies). Then the picture only covers the loading: no button, and nobody can tap through it. cover.js says when it goes
