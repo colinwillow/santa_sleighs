@@ -70,4 +70,4 @@ if __name__ == '__main__':
     sw = cv2.GaussianBlur(poly([[5,690],[70,680],[80,740],[130,800],[130,835],[95,825],[45,770],[5,740]]).astype(np.float32) / 255, (0, 0), 5)[:, :, None]; cv2.imwrite(OUT + 'back_run.webp', np.clip(bg * (1 - sw) + back * sw, 0, 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 92])
     # which part of the picture is road and snow that runs past (sky, houses, ramp stand still)
     rd2 = poly([[0,1536],[0,1010],[70,960],[60,850],[70,760],[95,690],[190,640],[470,700],[1024,560],[1024,1536]]); cv2.imwrite(OUT + 'road.webp', cv2.GaussianBlur(rd2, (0, 0), 16), [cv2.IMWRITE_WEBP_QUALITY, 80])
-    cv2.imwrite(OUT + 'spray.webp', cv2.GaussianBlur(poly([[30,640],[100,590],[175,680],[235,900],[285,1130],[300,1240],[270,1250],[205,1160],[130,1000],[70,850],[25,740]]), (0, 0), 14), [cv2.IMWRITE_WEBP_QUALITY, 80])
+    cv2.imwrite(OUT + 'spray.webp', cv2.GaussianBlur(poly([[30,640],[100,590],[175,680],[235,900],[285,1130],[300,1240],[270,1250],[205,1160],[130,1000],[70,850],[25,740]]), (0, 0), 20), [cv2.IMWRITE_WEBP_QUALITY, 80])
