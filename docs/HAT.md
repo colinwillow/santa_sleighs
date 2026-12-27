@@ -13,11 +13,19 @@ Everything older about the hat (springs, flips, plucking it, hovering over him) 
 ## IT RUNS AFTER HIM (`pieces/corner/santa/hatlife.js`)
 "let's say the hat has a max velocity of 3 ... he can run at a 4 ... it's always trying to catch up, but it just can't until Santa stops."
 - ON: on its seat. Walking (2.3 m/s) and running (5.8): nothing of it moves but its tail.
-- OFF: its own place, its own speed. It wants to go to his head at no more than TOP (5.8 m/s, his full run) and changes its speed softly (.35 s). He sprints at 8.7, so it falls back 2.9 m each second. From about 1.5 m on it eases into the furthest it may be, 60 % of the way to the lens, up and to one side.
-- It comes off when he is faster than TOP for .25 s (back edge first), when he falls, on a dash or roll, from a shot, a bite, in the barrage. His own blows leave it on.
+- OFF: its own place, its own speed. It wants to go to his head at no more than FLY (7.4 m/s) and changes its speed softly (.35 s). He sprints at 8.7, so it falls back 1.3 m each second. From about 1.5 m on it eases into the furthest it may be, 60 % of the way to the lens, up and to one side.
+- It comes off when he is faster than TOP (5.8 m/s) for .25 s (back edge first), when he falls, on a dash or roll, from a shot, a bite, in the barrage. His own blows leave it on.
 - A jump: up with him; then he drops away under it and it sails down (1.4 m/s, more the higher it is), one slow sway, brim down. No flip.
 - The last .34 s it flies exactly into the seat.
 - Numbers: table `LIFE`. Sliders for Colin: the hat on the pause menu or `?hat=1` (top speed, sinking, sway).
+
+## THE WHOLE HAT, behind `?hat=new` until Colin says yes (`hatmesh.js`, `goggles.js`)
+- One mesh, closed all round, two shapes: ON (pressed to his head) and AIR (round, level). It changes from one to the other in the last 25 cm (`O.air`); landing presses it flat once (`O.thump`). Trim thin and calm: Colin, "thinner and a little less of that ruffled ridges look".
+- HIS GOGGLES are a part of their own in his body, with a strap that goes all the way round, and have two seats (`GOG` in goggles.js): over the trim with the hat on, on his forehead with it off. It comes down: they hop 4 cm, stretch over the trim and snap down in .12 s (`ht_snap`). It leaves: the trim slips out, they are back on his forehead in .09 s.
+- The roll at the back of his neck is pulled in and has hair over it (`NECK`). Colin's model file is not touched.
+- THE SPRING (`LIFE.spring`): only when something happens (slide, jump, landing, flip, roll, hard turn, his big blows, a small hit, a far explosion) the hat rocks round the edge of its brim, 2.5 swings a second, gone after 2 to 3. Walking and running: nothing. His goggles go with it. In a flip, a roll and a slide it stays on; it used to come off.
+- EXPLOSION (`LIFE.blast`, `S.blown` from assets/react.js): nearer than 6.5 m it is blown off, away from it, one calm turn, and comes back; up to 15 m it only rocks.
+- Slider `spring` in the hat menu, 0 to 1.8.
 
 ## A SHOT
 `FIGHT.hat.life.shot(strength, yaw)`, once for each shot: 1 = the shotgun (about 35 cm up, a bit back), a pistol about .4, one round of a fast gun about .1.
