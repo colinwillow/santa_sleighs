@@ -4,7 +4,7 @@ import * as T from 'three';
 import { HOLD } from '../weapons/hold.js';
 import { use } from '../use.js';
 import { toucher } from '../touch/reach.js';
-import { FY, HX, HZ, BAR, SEAT, TROUT, BACK, Z, GUNS5 } from './plan.js';
+import { FY, HX, HZ, BAR, SEAT, TROUT, BACK, Z, GUNS5, ASIDE } from './plan.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), c01 = x => Math.min(1, Math.max(0, x)), sm = (x, a = 0, b = 1) => { const k = c01((x - a) / (b - a)); return k * k * (3 - 2 * k); }, PI = Math.PI;
 // seconds from the moment his hand lies on it. bell: down at `at`, `way` metres; trout: how far he pushes the fish in; floats: how he drags the box over the edge; seat: how long his hand goes with the lid, how far, then it falls by itself
 const BELL = { near: .66, at: .12, way: .012, end: .34, hold: { weight: 0, size: [.05, .03, .05], grips: [{ kind: 'palm', at: [0, .026, 0], n: [0, -1, 0], r: 0, shape: { box: [.06, -.02, .026, .06] } }] } };
@@ -60,7 +60,7 @@ export async function touch(A) {
       const back = () => { g.position.copy(home); g.quaternion.copy(hq); g.scale.setScalar(hs); }, from = mk(), up = mk(), see = mk(), side = mk(), now = mk(), inv = new T.Matrix4(), pq = Q(), c5 = V();
       // the gun so that its handle lies at now.p
       const lay = s => { g.parent.updateWorldMatrix(true, false); g.parent.getWorldQuaternion(pq); c5.set(...C5).multiplyScalar(s).applyQuaternion(now.q); g.position.copy(now.p).sub(c5); g.parent.worldToLocal(g.position); g.quaternion.copy(pq.invert()).multiply(now.q); g.scale.setScalar(s); g.updateMatrixWorld(true); }, mix = (a, b, u) => { now.p.lerpVectors(a.p, b.p, u); now.q.slerpQuaternions(a.q, b.q, u); };
-      const h = { g, side: 'Right', T: { weight: .5, size: [.2, .3, .1], grips: [{ ...CARRY5, at: C5 }] }, face: V(0, 0, 1), depth: .10, near: TAKE.near, say() {}, then: null, gone() { if (!got) { back(); if (TH.ex.Left && !TH.ex.Left.t) TH.ex.Left.out = true; } },
+      const h = { g, side: 'Right', T: { weight: .5, size: [.2, .3, .1], grips: [{ ...CARRY5, at: C5 }] }, face: V(ASIDE[n] || 0, 0, 1).normalize(), depth: .10, near: TAKE.near, say() {}, then: null, gone() { if (!got) { back(); if (TH.ex.Left && !TH.ex.Left.t) TH.ex.Left.out = true; } },
         drive(t, dt, S1) { const [t0, t1, t2, t3] = TAKE.at; if (t <= dt * 1.01) { out = 0; back(); g.updateWorldMatrix(true, false); g.matrixWorld.decompose(from.p, from.q, c5); from.p.set(...C5).applyMatrix4(g.matrixWorld); say('gu_scrape', .25, 1.6); if (!ready) { ready = true; globalThis.ARM?.ready(n); } }
           // off the hook: up and towards him
           up.p.copy(from.p).addScaledVector(h.face, TAKE.off[1]); up.p.y += TAKE.off[0]; up.q.copy(from.q);

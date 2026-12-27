@@ -31,7 +31,7 @@ Tap, his hand is on it first (`assets/touch/reach.js`), recorded sounds. Numbers
 - **Seat**: shut and open.
 - **One gnome** turns his head after him while out of the picture; back in it he hangs there as ever. Another one every time.
 - **Guns on the board**: ONE gun all the way (`TAKE`): his right hand closes round its carrying handle, lifts it off, turns it on the way to him, the left hand comes to the foregrip, he weighs it, lets it down to his side. There the weapons take it over at exactly that place: `ARM.adopt(name, matrix, 'Body')`, asked between two pictures, when his bones are as they were last seen. Measured with all four, one after the other: hand-over under .1 cm and .1 degrees, never more than 2.2 cm and 1.8 degrees from one 60th to the next. The hook stays empty (`A.taken`).
-- **The honest ones** (`irons.js`, places `IRONS` in `plan.js`): a lever-action rifle and a revolver hang below them. Only to look at: no weapon of the game stands behind them yet. The shotgun comes from WEAPONS.
+- **The honest ones** (`irons.js`, places `IRONS` in `plan.js`): a lever-action rifle and a revolver hang below them. Only to look at: no weapon of the game stands behind them yet. The shotgun (from WEAPONS, `shotgun.js`) hangs lower left and is taken like the four; he stands a little to its right (`ASIDE`), the bauble gun hangs over it at the height of his head. Hand-over .4 cm, 1.5 degrees.
 
 ## The lady (`lady.js`, body `pieces/corner/people/gunlady.py`)
 Colin's own model. No clips: seat, back, head, arms and ten fingers are set every frame, numbers in `KNIT`. Arms begin at `Arm`, the shoulder joints are never turned. She never gets up. The option `lady: 0` leaves her out.
@@ -52,7 +52,7 @@ Colin's own model. No clips: seat, back, head, arms and ten fingers are set ever
 - She sits at the end of the counter by the door (`LADY`), so that he does not cover her when he comes in.
 
 ## The camera in here
-`CAM.small.box.tight = true` (numbers `TIGHT` in `pieces/corner/santa/camera.js`): the lens never leaves the room, it comes closer and up over his shoulder. `solid: true` in `see()` keeps the walls. Both are switches, another room gets it with these two words. The yard has the first one too.
+`CAM.small.box.tight = true` (numbers `TIGHT` in `pieces/corner/santa/camera.js`): the lens never leaves the room, it comes closer and up over his shoulder. `solid: true` in `see()` keeps the walls. Both are switches, another room gets it with these two words. The yard has the first one too. `box.gate` = the door between two such rooms: the lens goes after him through it (`TIGHT.gate` seconds), and a wall with `kept: () => true` in `see()` never vanishes.
 
 ## The Nugget (`yard.js`, item `guns/yard`)
 - An asset of its own, laid with the shop (`o.yard === 0` leaves it out), drawn only while its door is open or he is in it. The camera comes out with him, so nothing of the shop has to vanish. The street's own snow is pushed under the yard's (`sink` in `room.js`, `ground()` in `z_guns.js`).
