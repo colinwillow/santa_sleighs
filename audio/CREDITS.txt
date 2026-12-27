@@ -356,11 +356,8 @@ WALTER'S NEWSPAPER (audio/wl_crack_1..3.mp3, built by tools/sfx_slapstick.py) --
 - "Slapstick (slapstick_quiet2.wav)" by sgossner (CC0): https://freesound.org/people/sgossner/sounds/375714/
 - "SlapStk.wav" by FrazerMatt (CC0): https://freesound.org/people/FrazerMatt/sounds/278974/
 - "Newspaper_9.wav" by waterboy920 (CC0): https://freesound.org/people/waterboy920/sounds/67040/
-<<<<<<< Updated upstream
 
 THE WEAPON WHEEL (audio/wh_clack_1..4, wh_quick_1..4, wh_lock_1..2 .jxa, built by tools/sfx_wheel.py) -- recorded keys, both CC0, laid over each other
 - "IBM Model F keyboard typing" by Fractal_ (CC0): https://freesound.org/people/Fractal_/sounds/500430/ (single strikes, played a little lower)
 - "Computer Keyboard - single key - type 7 - space bar" by yottasounds (CC0): https://freesound.org/people/yottasounds/sounds/380143/ (the body under them)
-=======
 A BANG IN THE CLUB (audio/cl_scratch.mp3) -- recorded, CC0 on Freesound (looked up on its own page), no synthesis: "record_scratch.wav" by simkiott, https://freesound.org/s/43404/; the needle coming down again (hm_needle) and the crackle (ci_crackle_loop) are credited above
->>>>>>> Stashed changes
