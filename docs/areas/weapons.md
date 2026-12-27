@@ -173,6 +173,7 @@ Colin: "I want them to feel really really tactile and effective and crazy"; "nor
 
 - **Never dark between two rounds** (Dec 27): `EMBER` in buck.js keeps small tongues and a weak lamp at the muzzle while an automatic fires. They sit where the last round left (`mouth`), carried along with him: at that moment of the frame the gun itself is not in its final place yet.
 - **The kick in his body**: every shot calls `H.B.jolt?.(k, yaw)` (his belly, braces and belt bottles, pieces/corner/santa/kick.js). Shotgun .8 / 1, belt gun .75, pistols .4, rifle .35, each automatic round times .6 to 1.3 so that it shivers and does not hum. Measured: shotgun 5 cm, belt gun 1 to 5 cm, rifle 1 to 2 cm.
+- **All smoke is the drawn sheet of his cigar** (assets/smoke/1_globes.webp), tinted by each puff's own colour, no line round it: `PUFF` in fx.js, also used by cars/drive/coupefire.js. Tongues at a muzzle stay within some 35 degrees of the barrel, wider ones seem to shoot backward when seen from the front.
 - **Eggnog flames** (nog.js): the whole part of a flame's number is its shape: 0 slim, 1 low and wide (rim), 2 tall and forked (three in the middle). Tips tear off, the foot is round and stands 3 cm over the ground, or the road cuts it straight.
 
 ## How his fingers lie: worked out beforehand
