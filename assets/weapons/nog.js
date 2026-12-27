@@ -1,11 +1,12 @@
 // THE BURNING EGGNOG (Colin, Dec 27: "do the burning eggnog"): he drinks milk, he THROWS eggnog, home-made and far too strong. A checkered rag in the neck, lit on his cigar; glass, a bang, and a puddle that burns, melts the snow and sets fire to whatever runs through it.
 // Belongs to milk.js, which has his hand, the button and the throw.  const G = nog(S, H, F, snd, X);  X = fx.js
 //   the whole part of a flame's own number is its shape (0 slim, 1 low and wide, 2 tall and forked)
-//   G.draw(matrix)  one more bottle this frame (belt, hand)   G.rag(matrix, k, dt)  the flame on its rag, k 0..1   G.fly(at, v, gold)   G.drop(matrix, v)  falls, no bang   G.lit(matrix)  the rag catches   G.step(dt) last
+//   G.draw(matrix)  one more bottle this frame (hand)   G.hang(matrix)  one in its holder at his belt, back = -z   G.rag(matrix, k, dt)  the flame on its rag, k 0..1   G.fly(at, v, gold)   G.drop(matrix, v)  falls, no bang   G.lit(matrix)  the rag catches   G.step(dt) last
 import * as T from 'three';
 import { U, COMMON } from '../../pieces/corner/look.js';
 import { bottle, HAND } from '../milkbottle.js';
 import { floor } from './fx.js';
+import { lathe, strap, ball } from './bits.js';
 // near: metres in which the bang throws everybody, power; puddle: half its width, burn: seconds it burns, wet: how long the melted patch stays; middle: this near it is the full blast, further out it falls to `edge` of it; tick, hurt: what burning costs (small, medium, big) and how often, last: what the end of it costs a small one, so that it runs about burning first and then drops; after: seconds something burns on once it is out of the fire; twice: ice and snow take double; flee: how far ahead a small one runs; most: puddles at once
 export const NOG = { near: 2.5, power: 3, puddle: 1.15, burn: 5.6, wet: 45, tick: .5, hurt: [.12, .3, .3], last: 2, middle: 1.1, edge: .5, after: 3, twice: 2, flee: 7, most: 3, gold: 1.35, push: 5, shy: 2.7, boots: .8 };
 // the arming, seconds (milk.js, the ball has PIN): up = the rag is at his cigar, pull = it burns, spit = from here on he may throw, down = the bottle is out beside him; quick: so much faster after a tap; put: he pinches it out again
@@ -14,12 +15,16 @@ const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rnd = (a = 0, b = 1) 
 const NOGC = 0xf2c45c, RED = 0xb5382a, CLOTH = 0xf1e3c0, BARK = 0x8f5530, STRING = 0xd9c79a, SOOT = [.40, .37, .31], SNOW = [.93, .92, .82], YOLK = [1.0, .80, .40], CHAR = [0x1c1813, 0x2c2219, 0x4a3524];
 // where the rag ends, on a bottle whose foot is at 0
 const TIP = V(.012, .335, .006);
-export function body(B) {
+// belt: the one that hangs on him. No cinnamon, but the leather holder of his milk bottles: a wide band round it, a strap behind that goes up and over the belt, a stud. Its back is -z
+export function body(B, belt) {
   bottle(B, { full: 1, cap: 0, s: HAND, milk: NOGC }); B.push(0, 0, 0, 0, 0, 0, HAND);
   // the rag: stuffed into the neck, a twisted end that stands up, a corner that hangs down over the shoulder. Red and cream squares, both sides
   const cloth = (P, n, m, k = 0) => { for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = P(i, j), b = P(i + 1, j), c = P(i + 1, j + 1), d = P(i, j + 1), o = { c: (i + j + k) % 2 ? RED : CLOTH, t: 'cloth', e: .22, ink: 0, hull: 0 }; B.quad(a, b, c, d, o); B.quad(d, c, b, a, { ...o, e: .12 }); } for (let i = 0; i < n; i++) for (const j of [0, m]) B.seg(P(i, j), P(i + 1, j), .005, 0x15180f, 0); };
   cloth((i, j) => { const u = j / 4, a = i / 6 * TAU + u * 1.1, r = [.028, .036, .031, .024, .013][j] * (i % 2 ? 1 : .8); return [Math.sin(a) * r + u * .012, .205 + u * .087, Math.cos(a) * r + u * .006]; }, 6, 4);
   for (const [ang, w, l] of [[.5, .034, .10], [3.3, .028, .07]]) { const s = Math.sin(ang), c = Math.cos(ang); cloth((i, j) => { const u = j / 4, x = (i / 3 - .5) * 2 * w * (1 - .35 * u), r = .034 + .030 * Math.min(1, u * 2.2), y = .243 - l * u * u - .012 * u + (i % 2 ? .003 : -.003); return [s * r + c * x, y, c * r - s * x]; }, 3, 4, 1); }
+  if (belt) { const L = { c: 0x7a4527, t: 'none', e: .22, gloss: .3 }, D = { ...L, c: 0x5a3220 };
+    lathe(B, [[.053, .052], [.060, .052], [.060, .106], [.053, .106]], L, 12); lathe(B, [[.0605, .058], [.0612, .060], [.0605, .062]], { ...D, hull: 0 }, 12); lathe(B, [[.0605, .096], [.0612, .098], [.0605, .100]], { ...D, hull: 0 }, 12);
+    strap(B, [[0, .070, -.062], [0, .150, -.062], [0, .235, -.050], [0, .300, -.030], [0, .345, -.012]], .046, .009, { ...L, ink: 0 }, [-1, 0, 0]); ball(B, 0, .322, -.013, .010, { c: 0xb5843c, t: 'metal', e: .3 }, 8, 6); lathe(B, [[.027, .196], [.034, .197], [.034, .210], [.027, .211]], L, 10); ball(B, 0, .079, .061, .009, { c: 0xb5843c, t: 'metal', e: .3 }, 8, 6); B.pop(); return; }
   // two sticks of cinnamon tied on with string
   for (const [x, t] of [[-.013, .10], [.014, -.16]]) { B.push(x, .118, .060, 0, 0, t); B.add(new T.CylinderGeometry(.011, .011, .115, 7), { c: BARK, t: 'wood', e: .16, hull: 1, ink: 0 }); for (const y of [.0578, -.0578]) B.add(new T.CylinderGeometry(.006, .006, .001, 6).translate(0, y, 0), { c: 0x3c2417, ink: 0, hull: 0 }); B.pop(); }
   for (const y of [.106, .114]) { const n = 14, r = .058; for (let i = 0; i < n; i++) { const a = i / n * TAU, b = (i + 1) / n * TAU, p = q => { const f = Math.max(0, Math.cos(q)) ** 6 * .019; return [Math.sin(q) * (r + f), y, Math.cos(q) * (r + f)]; }; B.seg(p(a), p(b), .006, STRING, 0); } }
@@ -42,7 +47,7 @@ function tongues(S) {
     done() { for (let k = 0; k < 2; k++) for (let i = 0; i < n; i++) { const o = list[i], j = i + (k ? n : 0); A.setXYZW(j, o[0], o[1], o[2], o[3]); D.setXYZW(j, o[4], o[5], k, o[6]); } g.instanceCount = n * 2; m.visible = n > 0; for (const a of [A, D]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * 8); a.needsUpdate = true; } n = 0; } };
 }
 export function nog(S, H, F, snd, X) {
-  const { P, B } = H, bodies = F.flock(9, body, P.pos), Z = tongues(S), live = [], pools = [], fires = new Map(), m = new T.Matrix4(), q = new T.Quaternion(), s1 = V(1, 1, 1), a = V(), b = V(), d = V(), n = V(), Y = V(0, 1, 0); let t = 0, trail = 0, smoke = 0, boots = 0, shy = 0, ragS = 0;
+  const { P, B } = H, bodies = F.flock(9, B => body(B), 2), hung = F.flock(2, B => body(B, 1), 2), Z = tongues(S), live = [], pools = [], fires = new Map(), m = new T.Matrix4(), q = new T.Quaternion(), s1 = V(1, 1, 1), a = V(), b = V(), d = V(), n = V(), Y = V(0, 1, 0); let t = 0, trail = 0, smoke = 0, boots = 0, shy = 0, ragS = 0;
   // the ground: while it burns a pool of burning cream with embers in it, then a dark wet place in the snow that stays for a while
   const T1 = NOG.burn.toFixed(1), ground = floor(S, F.W, { most: NOG.most, grow: 'min(1.,.45+t*4.)', lit: .5, frag: `float n=texture(uNo,q*.24+sd*3.1).g-.5, m=texture(uNo,q*.7+sd).r, r=.80+n*.42+.05*sin(a*5.+sd*30.), gone=smoothstep(.88,1.,l)*(m+.35), e=d-r+gone; if(e>0.) discard; float hot=1.-smoothstep(${T1}-1.6,${T1},t), in1=d-(.72+n*.35)*sqrt(max(hot,.0));
  c=mix(vec3(.105,.135,.125),vec3(.165,.215,.20),st(.52,m)); if(n>.10&&m<.5) c=vec3(.30,.39,.37); if(d<.42+n*.5) c*=.78; if(e>-.075-n*.05) c=vec3(.52,.66,.63);
@@ -103,11 +108,11 @@ export function nog(S, H, F, snd, X) {
     // through his own fire: only his boots smoke
     if (boots > 0) { boots -= dt; if ((trail -= dt) <= 0) { trail = .07; const f = B.bones['mixamorig_' + (Math.random() < .5 ? 'Left' : 'Right') + 'Foot']; if (f) X.ball({ p: a.setFromMatrixPosition(f.matrixWorld), v: V(rnd(-.2, .2), rnd(.5, 1), rnd(-.2, .2)), life: rnd(.5, .8), r: rnd(.07, .12), c: [.72, .70, .62], drag: 1, g: -.5, heat: Math.random() < .2 ? .2 : 0 }); } }
     snd.hum('ng_fire', Math.max(loud, fires.size ? .3 : 0, ragS > 0 ? .10 : 0)); }
-  return { bodies, Z, live, pools, fires, ground, get busy() { return live.length > 0; }, draw(x) { bodies.put(x); }, tip: (x, o) => o.copy(TIP).multiplyScalar(HAND).applyMatrix4(x),
+  return { bodies, Z, live, pools, fires, ground, get busy() { return live.length > 0; }, draw(x) { bodies.put(x); }, hang(x) { hung.put(x); }, tip: (x, o) => o.copy(TIP).multiplyScalar(HAND).applyMatrix4(x),
     rag(x, k, dt) { if (k <= 0) return; ragS = .1; b.copy(TIP).multiplyScalar(HAND).applyMatrix4(x); for (let j = 0; j < 3; j++) Z.put(a.copy(b).addScaledVector(Y, -.03 + .012 * j), (.055 + .02 * k) * (1 - .15 * j), (.12 + .16 * k) * (j ? .75 : 1), .13 + j * .29, (j - 1) * .3); if (Math.random() < dt * 16) X.ball({ p: b, v: V(rnd(-.1, .1), rnd(.5, .9), rnd(-.1, .1)), life: rnd(.35, .6), r: rnd(.03, .055), c: SOOT, heat: .1, drag: 1, g: -.6 }); },
     lit(x) { b.copy(TIP).multiplyScalar(HAND).applyMatrix4(x); X.add('flash', { p: b, life: .06, size: .26 }); for (let i = 0; i < 9; i++) X.add('spark', { p: b, v: dir(-.2).multiplyScalar(rnd(1, 2.6)), life: rnd(.15, .35), size: .022, c: [1.08, .7, .2], drag: 2, g: 5, long: .3 }); X.sent(); X.light(b.clone(), 1.9, [1.2, .92, .46], [[0, 1.2], [.12, .8], [.5, 0]]); snd.go('ng_lit', .8, rnd(.95, 1.08)); },
     pinch(x) { b.copy(TIP).multiplyScalar(HAND).applyMatrix4(x); X.add('puff', { p: b, v: V(0, .6, 0), life: .7, size: .09, c: [.8, .78, .7], g: -.5 }); X.sent(); },
     fly(at, v, gold) { const l = Math.hypot(v.x, v.z) || 1, o = { p: at.clone(), v: v.clone(), g: 24, q: new T.Quaternion().setFromAxisAngle(V(v.z / l, 0, -v.x / l), .5), ax: V(v.z / l, .12, -v.x / l).normalize(), w: 11, t: 0, f: 0, sd: Math.random(), lit: true, gold, lamp: F.lamp() }; live.push(o); if (o.lamp >= 0) lamps.add(o); snd.go('ng_fly', .7, rnd(.95, 1.05)); return o; },
     drop(x, v) { const o = { p: V(), v, g: 14, q: new T.Quaternion(), ax: V(1, .2, .4).normalize(), w: 6, t: 0, f: 0, lit: false, lamp: -1 }; x.decompose(o.p, o.q, a); o.p.y += .1; live.push(o); this.pinch(x); }, bang,
-    step(dt) { t += dt; ragS -= dt; flies(dt); burn(dt); burns(dt); bodies.done(); /* the flame in his hand belongs to him, fires on the road to the street (pieces/corner/sharp.js) */ Z.m.userData.sharp = ragS > 0 ? 2 : 0; Z.m.userData.at = P.pos; Z.done(); ground.step(dt); } };
+    step(dt) { t += dt; ragS -= dt; flies(dt); burn(dt); burns(dt); bodies.done(); hung.done(); /* the flame in his hand belongs to him, fires on the road to the street (pieces/corner/sharp.js) */ Z.m.userData.sharp = ragS > 0 ? 2 : 0; Z.m.userData.at = P.pos; Z.done(); ground.step(dt); } };
 }

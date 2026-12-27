@@ -20,7 +20,7 @@ export function ornament(P) { const B = P.part('ball', { mat: 'glass', hp: 2 });
   return { acts: { stow: { time: .3, move() {} }, fire: { time: .4, move(k, p) { p.pin.position.z = .024 + .3 * k; p.pin.visible = k < .98; } }, reload: { time: .3, move() {} } } }; }
 
 export function ornaments(S, F, snd, blast) {
-  const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), body = F.flock(8, B => { shell(B); works(B, B); }), glow = F.flock(8, B => { shell(B, 1); }), pins = F.flock(6, pinOf), live = [], lost = [], m = new T.Matrix4(), q = new T.Quaternion(), d = V(), n = V(), o = V(), s = V(), Y = V(0, 1, 0);
+  const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), body = F.flock(8, B => { shell(B); works(B, B); }, 1), glow = F.flock(8, B => { shell(B, 1); }, 1), pins = F.flock(6, pinOf, 1), live = [], lost = [], m = new T.Matrix4(), q = new T.Quaternion(), d = V(), n = V(), o = V(), s = V(), Y = V(0, 1, 0);
   const lamp = { k: -1 }; let snowed = 0;
   // one step of its way: whatever it meets it leaves again, slower
   function move(P, dt) { if (P.rest) return; P.v.y -= BOMB.g * dt; const y0 = S.ground(P.p.x, P.p.z) + R; if (P.roll) { const k = Math.exp(-BOMB.roll * dt); P.v.x *= k; P.v.z *= k; }
