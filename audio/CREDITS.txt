@@ -346,7 +346,9 @@ WHAT IS HEARD WHEN A MONSTER IS SHOT (assets/monsters/drama.js; dr_*.mp3 mixed b
 - each bullet: bh_wood_1..4, imp_wood_hit_01..03, imp_glass_hit_01..02 (listed above)
 - Mail truck hit by the car (pieces/town/mailround.js): imp_metal_hit_01, 02, 06, credited above
 
-THE CHUTE IN THE GARAGE (assets/garage/chute.js) -- no new files: st_tin_1..3, metal_clang_01..03, imp_metal_hit_01, imp_metal_hit_03 (all listed above)
+THE TOY SWALLOWER (assets/garage/swallow.js)
+- vat_whistle, vat_whistle_long: "Steam Whistle.mp3" by Bidone (CC0): https://freesound.org/s/71778/ -- cut and faded
+- no new files for the rest: ms_clack, deb_tok, st_tin, imp_metal_hit, metal_clang, ci_vac_on, ci_vac_loop, wh_suck, wh_gurgle, wh_boil_loop, ms_pop, sk_burp, ca_hiss, hm_switch, st_bell, ca_rail (all listed above)
 - wv_* (Walter's noises, 14): made with ElevenLabs, our own designed voice (walter_36), for this game
 - sv2_sour_1..4 (Santa, sour milk): made with ElevenLabs, our own voice B, for this game
 
