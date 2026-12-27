@@ -4,7 +4,7 @@ import * as T from 'three';
 import { picture } from '../../pieces/corner/strips.js';
 const at = f => new URL('./' + f, import.meta.url).href;
 export async function undress(H) {
-  const { B } = H, K = B.kit, J = await (await fetch(at('bare.json'))).json(), all = B.skin.geometry.index; if (all.count !== J.n) return null;
+  const { B } = H, K = B.kit, J = await (await fetch(at('bare.json'))).json(), all = (B.skin.geometry.userData.was || B.skin.geometry).index; if (all.count !== J.n) return null;
   const [map, lit] = await Promise.all(['bare.webp', 'bare_lit.webp'].map(f => picture(at(f), { type: T.UnsignedShort5551Type }))), base = B.skin.material, M = base.clone(); M.uniforms = { ...base.uniforms, uMap: { value: map }, uLit: { value: lit } }; M.depthFunc = T.LessEqualDepth;
   const G = new T.BufferGeometry(); for (const n in B.skin.geometry.attributes) G.setAttribute(n, B.skin.geometry.attributes[n]);
   const m = new T.SkinnedMesh(G, M); m.bind(B.skin.skeleton, B.skin.bindMatrix); m.frustumCulled = false; m.renderOrder = 8.5; m.userData.noShadow = 1; m.onBeforeRender = () => { M.uniformsNeedUpdate = true; }; B.skin.parent.add(m); m.position.copy(B.skin.position); m.quaternion.copy(B.skin.quaternion); m.scale.copy(B.skin.scale);

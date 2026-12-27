@@ -12,6 +12,7 @@ import { mover } from './moves.js';
 import { thumbs } from './thumbs.js';
 import { follow, CAM } from './camera.js';
 import { hat, beard } from './hat.js';
+import { hatOff } from './hatoff.js';
 import { tracks } from './tracks.js';
 import { steps } from './sound.js';
 import { life } from './life.js';
@@ -22,7 +23,7 @@ import { strokes } from './strokes.js';
 import { sprint } from './sprint.js';
 import { shoulder } from './shoulder.js';
 export async function santa(S, r, cam) {
-  const B = await body(S.scene); if (B.W.look) CAM.look = B.W.look; const SHO = shoulder(B), M = mover(B, S), I = thumbs(r.domElement), C = follow(cam, S), hang = hat(B), chin = beard(B), wild = B.W.elf ? (await import('./elfish.js')).elfish(S, B, M) : null, trail = tracks(S, r, B, M), hear = steps(S, M, B, cam), P = M.P, drink = new URLSearchParams(location.search).get('milk') === '1' ? await (await import('./milk/index.js')).milk(B) : null, small = life(B, M, S.scene, drink); if (wild && drink) wild.full = true; if (drink && !wild && M.D.tipsy && !M.D.fixed) { drink.calm = true; M.D.swig = () => drink.drink(); } P.pos.set(-.55, 0, -3.4); P.y = P.pos.y = S.ground(P.pos.x, P.pos.z); P.yaw = Math.PI + .12;
+  const B = await body(S.scene), one = await hatOff(B).catch(() => null); if (B.W.look) CAM.look = B.W.look; const SHO = shoulder(B), M = mover(B, S), I = thumbs(r.domElement), C = follow(cam, S), string = hat(B), hang = dt => { string(dt); one?.idle(dt); }, chin = beard(B), wild = B.W.elf ? (await import('./elfish.js')).elfish(S, B, M) : null, trail = tracks(S, r, B, M), hear = steps(S, M, B, cam), P = M.P, drink = new URLSearchParams(location.search).get('milk') === '1' ? await (await import('./milk/index.js')).milk(B) : null, small = life(B, M, S.scene, drink); if (wild && drink) wild.full = true; if (drink && !wild && M.D.tipsy && !M.D.fixed) { drink.calm = true; M.D.swig = () => drink.drink(); } P.pos.set(-.55, 0, -3.4); P.y = P.pos.y = S.ground(P.pos.x, P.pos.z); P.yaw = Math.PI + .12;
   // empty hands: the back of the hand in one line with the forearm (Colin, Dec 25: "I don't like how his wrist is always bent"). The fingers loosely closed. What he holds has its own grip, laid over this afterwards (milk.js, hold.js). Not where a hand does something: blows, hands on the ground, arms crossed as he stands
   // held: a blow wound up, a crouch (fight.js); a gun or a throw being aimed (assets/weapons/stride.js)
   P.strafe = () => { if (P.face != null) return P.face; for (const f of H.stride?.faces || []) { const w = f(); if (w) return w.yaw; } return null; };

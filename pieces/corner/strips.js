@@ -14,7 +14,13 @@ function ask(src, step) {
 let asked = 0; const quiet = async () => { const t = performance.now(); for (let ok = 0; ;) { await frame(); const c = LOOK.calm?.() || 0; ok = c || asked ? 0 : ok + 1; if (ok > 2 || !asked && c === 1 && performance.now() - t > 3000) return; } };
 // one picture after the other, or two would share a frame
 let line = Promise.resolve();
-const whole = async (src, o) => { const i = await new Promise((k, x) => { const i = new Image(); i.onload = () => k(i); i.onerror = x; i.src = src; }); await i.decode?.().catch(() => {}); const t = new T.Texture(i); t.flipY = false; t.premultiplyAlpha = false; t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = o.anisotropy || 4; if (o.type) t.type = o.type; t.needsUpdate = true; return t; };
+// A picture that fails or never answers does not stop the game: flat paint in its place, and the picture itself as soon as it does come. Late = nothing at all has moved for 10 s behind the loading picture (title/guard.js), elsewhere 30 s
+const paint = () => { const c = document.createElement('canvas'); c.width = c.height = 4; const x = c.getContext('2d'); x.fillStyle = '#8d8069'; x.fillRect(0, 0, 4, 4); return c; }, late = t0 => window.GUARD?.idle ? window.GUARD.idle() > 10 : performance.now() - t0 > 30000;
+const load = (src, again) => new Promise((k, x) => { const i = new Image(); i.onload = () => i.decode ? i.decode().catch(() => {}).then(() => k(i)) : k(i); i.onerror = () => again ? setTimeout(() => load(src, 0).then(k, x), 4000) : x(src); i.src = src; });
+const whole = async (src, o) => {
+  let t = null, dead = false; const t0 = performance.now(), p = load(src, 1), i = await Promise.race([p.catch(() => 0), new Promise(k => { const w = setInterval(() => { if (t) clearInterval(w); else if (late(t0)) { clearInterval(w); k(0); } }, 500); })]);
+  t = new T.Texture(i || paint()); if (!i) { console.warn('no picture yet', src); t.addEventListener('dispose', () => { if (!swap) dead = true; }); } let swap = false; if (!i) p.then(n => { if (dead) return; swap = true; t.dispose(); swap = false; t.image = n; t.needsUpdate = true; }).catch(() => {});
+  t.flipY = false; t.premultiplyAlpha = false; t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = o.anisotropy || 4; if (o.type) t.type = o.type; t.needsUpdate = true; return t; };
 async function strips(src, o) {
   const r = LOOK.r, gl = r.getContext(), G = gl.TEXTURE_2D, next = o.gently ? quiet : frame; if (o.gently) await quiet(); const m = await ask(src, 128); if (m.bad) throw m.bad;
   const small = o.type === T.UnsignedShort5551Type, kind = small ? gl.UNSIGNED_SHORT_5_5_5_1 : gl.UNSIGNED_BYTE; let t = gl.createTexture();
