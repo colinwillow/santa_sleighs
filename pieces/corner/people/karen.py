@@ -1,4 +1,4 @@
-"""(last step after everything below: neck.py, her neck) KAREN (pieces/town/karen.js) out of Colin's own model, models/characters/karen_rig.glb (never changed).
+"""(last steps after everything below: neck.py, her neck; sleeves.py, her forearms) KAREN (pieces/town/karen.js) out of Colin's own model, models/characters/karen_rig.glb (never changed).
 python3 -B karen.py karen_rig.glb plain.glb karen.png : her mouth cut open along the painted lips, a bone `jaw` that carries lower lip and chin, teeth and tongue behind it; the frames of her glasses become part of her (paint, ink, shadow) on a bone `specs`, the lenses stay a mesh of their own (`lenses`, body.js); teal specks on sleeves and curlers painted over.
 Then the clips from the Mixamo library: HANDS=1 SOFT=1.2 python3 -B ../santa/clips.py plain.glb <retarget-anims/library/clips> clips.glb (list: CLIPS below), node karen.mjs clips.glb karen.glb <node_modules>, karen.png as karen.webp (1792), python3 ../santa/lit.py karen.webp, python3 tools/small.py karen.glb, node far_all.mjs"""
 import sys, os, json, struct, io; import numpy as np; sys.dont_write_bytecode = True

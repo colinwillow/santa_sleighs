@@ -384,6 +384,8 @@
 "assets/fx/ripple.js",
 "assets/fx/marker.js",
 "assets/fx/boom.js",
+"assets/fx/muzzle.js",
+"assets/fx/roar.js",
 "assets/monsters/dramatune.js",
 "assets/guns/lady.js",
 "pieces/corner/people/gunlady.glz",
