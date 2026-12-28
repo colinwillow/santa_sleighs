@@ -43,6 +43,9 @@ export const GUNS = {
   // SNOWBALLS (snowballs.js): one in each hand, or one beside the cane or the bell, always his (they weigh nothing and are no weapon he carries), thrown and packed by that file
   snowball: { one: 1, snow: 1, mag: 1e9, every: 1, act: 'snow' },
   // extra: only in god mode so far, nobody finds it or starts with it
+  // TIMBER (timber.js; the blows: santa/fight.js, 'timber'): the baseball bat and the four-by-four. In the wheel of god mode so far, like the spear
+  bat: { bag: 1, one: 1, extra: 1, mag: 1e9, every: .1, act: 'sweep', next: .2, combo: [{ act: 'sweep', from: .12, pace: 1.25, power: 2, reach: 2, wide: 1.1 }, { act: 'sweepL', from: .2, pace: 1.25, power: 2, reach: 2, wide: 1.1 }, { act: 'smash', from: .26, pace: 1.25, late: .06, power: 4, reach: 2.1, wide: .85, deep: 1.35 }] },
+  lumber: { bag: 1, one: 1, extra: 1, mag: 1e9, every: .1, act: 'sweep', next: .24, combo: [{ act: 'sweep', from: .1, pace: 1.1, power: 2.5, reach: 2.1, wide: 1.1 }, { act: 'sweepL', from: .18, pace: 1.1, power: 2.5, reach: 2.1, wide: 1.1 }, { act: 'smash', from: .22, pace: 1.2, late: .06, power: 5, reach: 2.2, wide: .85, deep: 1.35 }] },
   icicle: { bag: 1, extra: 1, mag: 1e9, every: .05, act: 'sweep', next: .18, combo: [{ act: 'sweep', from: .12, pace: 1.35, power: 2, reach: 2.2, wide: .9 }, { act: 'sweepL', from: .2, pace: 1.35, power: 2, reach: 2.2, wide: .9 }, { act: 'smash', from: .3, pace: 1.35, late: .06, power: 4, reach: 2.3, wide: .7, deep: 1.35 }] },
 };
 // what he throws with the round button (milk.js), and its picture

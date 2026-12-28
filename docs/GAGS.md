@@ -5,7 +5,7 @@ Where: between missions, while something loads, on the TV in the garage, as cold
 
 ## CHOSEN (Colin: do all)
 Film of the drawings: images/feedback/push/gags/gags_1.mp4 (tools/trailer/cuts/gags.py; pictures docs/vision/gen_gags.py)
-0. THE HATS. Roger finds 46 old hats, his is 47. "Nick... what's this?" "Laundry."
+0. THE HATS. No words: drawer, hats to 46, place 47 empty, his own says 47, eyebrows. "Niiiiick?" Cut. (docs/BEATS.md, version 4, Colin's own)
 1. ROCKET. Roger strapped to a rocket. "Is this safe?" "No." Lever. Two smoking boots.
 2. CAR. Karen, giant toy foot. "Nick... is that my car?" "Was."
 3. ONCE. Man in smoking pajamas. "I was naughty ONE time!" Clipboard. "Two."

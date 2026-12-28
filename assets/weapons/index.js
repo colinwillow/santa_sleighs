@@ -2,6 +2,7 @@
 // Every weapon has `stow` (1 = small and folded, run it backwards to take it out), `fire`, `reload`, and the spots grip (right hand), second (left hand), muzzle, strapA, strapB. It looks to +z.
 import { gatling } from './gatling.js'; import { sack } from './sack.js'; import { milk } from './throwables.js'; import { launcher } from './bauble.js'; import { bomb } from './bomb.js'; import { snowblower } from './snowblower.js'; import { grapple } from './grapple.js'; import { wreathLauncher } from './wreath.js'; import { hook, star } from './blades.js'; import { jack } from './jack.js'; import { bellHammer } from './bell.js'; import { shield } from './shield.js';
 import { spear } from './icicle.js';
+import { bat, lumber } from './timber.js';
 import { tapeGun } from './tape.js'; import { crossbow } from './crossbow.js';
 import { cannon } from './cannon.js'; import { stitch } from './stitch.js'; import { gloves } from './gloves.js'; import { snowball } from './snowball.js';
 import { shotgun } from './shotgun.js';
@@ -41,6 +42,8 @@ export default {
     { id: 'hook', name: 'Candy cane hook', tags: ['weapon', 'melee', 'two hands'], size: [.45, 1.23, .12], build: worn(P => hook(P)) },
     { id: 'hook_green', name: 'Candy cane hook, mint', tags: ['weapon', 'melee', 'two hands'], size: [.45, 1.23, .12], build: worn(P => hook(P, { green: 1 })) },
     { id: 'icicle', name: 'Icicle spear', tags: ['weapon', 'melee', 'thrown', 'two hands'], size: [.2, 1.6, .2], build: worn(spear, { soot: 0 }) },
+    { id: 'bat', name: 'Baseball bat', tags: ['weapon', 'melee', 'two hands'], size: [.2, 1.14, .2], build: worn(bat, { soot: 0, chips: 0, top: .3 }) },
+    { id: 'lumber', name: 'Four-by-four', tags: ['weapon', 'melee', 'two hands'], size: [.26, 1.3, .2], build: worn(lumber, { soot: 0, chips: 0, top: .3 }) },
     { id: 'star', name: 'Star blade', tags: ['weapon', 'thrown', 'melee'], size: [.55, .56, .05], build: worn(star) },
     { id: 'jack', name: 'Jack-in-the-box mine', tags: ['weapon', 'put down'], size: [.8, 1.2, .8], build: worn(jack, { chips: 0 }) },
     { id: 'bell', name: 'Bell hammer', tags: ['weapon', 'melee', 'two hands'], size: [.55, 1.35, .7], build: worn(bellHammer) },
