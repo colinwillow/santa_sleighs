@@ -8,6 +8,8 @@ import { picture, glb, LOOK } from '../strips.js';
 import { sunlit, sunhigh } from '../day.js';
 import { U, COMMON, LAMP } from '../look.js';
 import { FIX } from './drunk.js';
+import { head as newHead, NEWHEAD } from './head.js';
+import { mug } from './mug.js';
 import { floorAt } from '../../../assets/monsters/path.js';
 // how wide, how deep and how high his short shadow counts, as parts of how tall he is; LEAST: never narrower than this, somebody small is broad; HIGH: so many metres up it is at its smallest, which is LESS smaller
 const WIDE = [.2, .15, .8], HIGH = 2, LESS = .45, LEAST = [.36, .3];
@@ -23,11 +25,11 @@ export const WHO = { santa: { file: './santa2.glb', map: './santa2.webp', hat: [
   // Colin's own model (people/gloria.py); hat, earrings, belly and seat have bones of their own (people/gloria.js)
   gloria: { file: '../people/gloria.glb', map: '../people/gloria.webp', hat: [], ink: .013 },
   // Karen, Colin's own model (people/karen.py): bones `jaw` and `specs` of her own, lens = the glass of her spectacles, a pure tint
-  karen: { file: '../people/karen.glb', map: '../people/karen.webp', hat: [], ink: .013, lens: [1, .92, .68] },
+  karen: { file: '../people/karen.glb', map: '../people/karen.webp', hat: [], ink: .013, lens: [1, .92, .68], mouths: { map: '../people/karen_mouths.webp', at: [1008 / 1792, 165 / 1792, 132 / 1792, 96 / 1792], grid: [4, 2] } },
   // her friend Pat, Colin's own model (people/pat.py): a bone `jaw` that closes the mouth she always has open; her mittens are pieces/town/pal.js
   pat: { file: '../people/pat.glb', map: '../people/pat.webp', hat: [], ink: .013 },
-  // Skip Merriweather, the rival, Colin's own model (people/skip.py); his face: people/face.js with skip_face.json
-  skip: { file: '../people/skip.glb', map: '../people/skip.webp', hat: [], ink: .013 },
+  // Skip Merriweather, the rival, Colin's own model (people/skip.py); brows: people/face.js with skip_face.json; mouths drawn, B.mouth(0 grin .. 8), people/mouths.js
+  skip: { file: '../people/skip.glb', map: '../people/skip.webp', hat: [], ink: .013, mouths: { map: '../people/skip_mouths.webp', at: [672 / 1792, 14 / 1792, 420 / 1792, 798 / 1792], grid: [4, 2] } },
   // the lady of the gun shop, Colin's own model (people/gunlady.py); she sits and knits: assets/guns/lady.js
   gunlady: { file: '../people/gunlady.glb', map: '../people/gunlady.webp', hat: [], ink: .012 },
   elf: { file: '../people/elf.glb', map: '../people/elf.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .012, skull: .14 },
@@ -41,13 +43,14 @@ const ASK = { 2: 'santa', 3: 'three', old: 'old', elf: 'play' }[typeof location 
 // uTwirl: x, z of the middle he turns round, and how far (radians) he is drawn out along the turn (fight.js, the whirlwind)
 // uBelly: metres his belly is thrown by a gun (kick.js); aBelly = how much of it a point does
 // uSmear: that way he shoots, so many metres: whatever of him looks back is drawn out behind him in strands (arcade.js); 0 = nothing
-const SK = `in float aBelly; uniform vec3 uBelly; uniform vec3 uBeard; uniform vec3 uSmear; uniform vec3 uTwirl; uniform int uHead; uniform vec2 uHang;
+// aBeard: how much more of the beard's swing a point of the new head's beard does (head.js); nobody else has it
+const SK = `in float aBelly; in float aBeard; uniform vec3 uBelly; uniform vec3 uBeard; uniform vec3 uSmear; uniform vec3 uTwirl; uniform int uHead; uniform vec2 uHang;
 #include <skinning_pars_vertex>\n`, POS = `vec3 transformed=position, objectNormal=normal;
 #include <skinbase_vertex>
 #include <skinnormal_vertex>
 #include <skinning_vertex>
 vec4 w=modelMatrix*vec4(transformed,1.); vec3 wn=normalize(mat3(modelMatrix)*objectNormal);
-w.xyz+=uBelly*aBelly; w.xyz+=uBeard*smoothstep(uHang.x,uHang.y,position.y)*smoothstep(.1,.2,position.z)*dot(vec4(equal(ivec4(skinIndex+.5),ivec4(uHead))),skinWeight);
+w.xyz+=uBelly*aBelly; w.xyz+=uBeard*(aBeard+smoothstep(uHang.x,uHang.y,position.y)*smoothstep(.1,.2,position.z)*dot(vec4(equal(ivec4(skinIndex+.5),ivec4(uHead))),skinWeight));
 if(uTwirl.z!=0.){ vec3 tw=vec3(w.z-uTwirl.y,0.,uTwirl.x-w.x)*uTwirl.z; w.xyz-=tw*max(0.,-dot(wn,tw))/(length(tw)+1e-4)*(.25+.75*pow(.5+.5*sin(position.y*38.+position.x*9.),2.)); }
 w.xyz-=uSmear*max(0.,-dot(wn,uSmear))/(length(uSmear)+1e-4)*(.25+.75*pow(.5+.5*sin(position.y*38.+position.x*9.),2.));
 `;
@@ -57,7 +60,7 @@ const WHOLE = `{ float zn=gl_Position.z/max(gl_Position.w,1e-4); if(gl_Position.
 // gloves do not shine: their normals are half as long, that is the sign (hands are what lies far out in the mesh, arms stretched)
 const VS = SK + `out vec3 vP,vN; out vec2 vU; out float vD; void main(){ ${POS} vP=w.xyz; vN=wn*(abs(position.x)>.69?.5:1.); vU=uv; vec4 q=viewMatrix*w; vD=-q.z; gl_Position=projectionMatrix*q; ${WHOLE} }`;
 // uWarm: embers near his face (pipe.js): where, and how strong; 0 = none
-const FS = COMMON + `uniform sampler2D uMap,uLit; uniform vec4 uKey,uWarm; uniform float projMatY; in vec3 vP,vN; in vec2 vU; in float vD; out vec4 o;
+const FS0 = COMMON + `uniform sampler2D uMap,uLit; uniform vec4 uKey,uWarm; uniform float projMatY; in vec3 vP,vN; in vec2 vU; in float vD; out vec4 o;
 void main(){
   vec3 a=texture(uMap,vU).rgb, N=normalize(vN), V=normalize(cameraPosition-vP), L=normalize(uKey.xyz*.75+vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0])*.55+normalize(V+vec3(0,.001,0))*.95); if(!gl_FrontFacing) N=-N;
   float red=st(.22,a.r-a.g)*st(.3,a.r-a.b)*step(.75,length(vN)), dark=1.-st(.25,a.r), nl=dot(N,L), sh=nl>-.1?shade(vP,N,.5)*him(vP+N*.03):1., lit=st(.13,nl)*sh;
@@ -86,8 +89,12 @@ export function steady(k) { if (!k || k.steady) return k; const u = k.update, hi
 export async function body(scene, who = ASK) {
   // the solved arms are only fetched to compare (?fix=arms, ?fix=1)
   const W = WHO[who], old = FIX.arms && W.arms ? (await new GLTFLoader().loadAsync(at(W.arms))).animations : [], pic = f => picture(at(f), { type: T.UnsignedShort5551Type }), [g, map, glow] = await Promise.all([glb(new GLTFLoader(), at(W.file)), pic(W.map), pic(W.map.replace('.webp', '_lit.webp'))]);
+  // his new head (?head=old: the one before) brings a paint of its own: points of it have their place in it from 2 on
+  const NH = who === 'three' && NEWHEAD ? await newHead() : null, FS = NH ? FS0.replace('void main(){', 'uniform sampler2D uFm,uFl; void main(){ float hd=step(1.5,vU.x);').replace('texture(uMap,vU).rgb', 'mix(texture(uMap,vU).rgb,texture(uFm,vU-vec2(2.,0.)).rgb,hd)').replace('texture(uLit,vU).rgb', 'mix(texture(uLit,vU).rgb,texture(uFl,vU-vec2(2.,0.)).rgb,hd)') : W.mouths ? FS0.replace('void main(){', 'uniform sampler2D uMm,uMl; uniform vec4 uMr; uniform vec3 uMc; void main(){ vec2 mq=(vU-uMr.xy)/uMr.zw, md=1./uMc.xy; float mk=uMc.z>.5&&mq.x>0.&&mq.y>0.&&mq.x<1.&&mq.y<1.?1.:0.; float mi=uMc.z-1.; vec2 mu=(clamp(mq,vec2(.004),vec2(.996))+vec2(mod(mi,uMc.x),floor(mi/uMc.x+.001)))*md, mx=dFdx(vU)/uMr.zw*md, my=dFdy(vU)/uMr.zw*md;').replace('texture(uMap,vU).rgb', 'mix(texture(uMap,vU).rgb,textureGrad(uMm,mu,mx,my).rgb,mk)').replace('texture(uLit,vU).rgb', 'mix(texture(uLit,vU).rgb,textureGrad(uMl,mu,mx,my).rgb,mk)') : FS0;
+  // drawn mouths (people/mouths.js): one sheet with every mouth, laid over the piece of the paint where his mouth is; 0 = the paint itself
+  const MO = W.mouths && await Promise.all([pic(W.mouths.map), pic(W.mouths.map.replace('.webp', '_lit.webp'))]);
   // two textures for everybody: his paint, and the self-illuminated one (lit.py), which is what shows where no light falls on him
-  const uni = { ...U, uMap: { value: map }, uLit: { value: glow }, uKey: { value: new T.Vector4(0, 1, 0, 0) }, uWarm: { value: new T.Vector4() }, uInk: { value: W.ink }, projMatY: { value: 2 }, uBelly: { value: new T.Vector3() }, uBeard: { value: new T.Vector3() }, uSmear: { value: new T.Vector3() }, uTwirl: { value: new T.Vector3() }, uGhost: { value: 0 }, uHead: { value: 0 }, uHang: { value: new T.Vector2(...(W.beard || [.4, .17])) } }, mk = (v, f, x) => new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: uni, vertexShader: v, fragmentShader: f, ...x });
+  const uni = { ...U, uMap: { value: map }, uLit: { value: glow }, ...(NH ? { uFm: { value: NH.map }, uFl: { value: NH.lit } } : {}), ...(MO ? { uMm: { value: MO[0] }, uMl: { value: MO[1] }, uMr: { value: new T.Vector4(...W.mouths.at) }, uMc: { value: new T.Vector3(...W.mouths.grid, 0) } } : {}), uKey: { value: new T.Vector4(0, 1, 0, 0) }, uWarm: { value: new T.Vector4() }, uInk: { value: W.ink }, projMatY: { value: 2 }, uBelly: { value: new T.Vector3() }, uBeard: { value: new T.Vector3() }, uSmear: { value: new T.Vector3() }, uTwirl: { value: new T.Vector3() }, uGhost: { value: 0 }, uHead: { value: 0 }, uHang: { value: new T.Vector2(...(W.beard || [.4, .17])) } }, mk = (v, f, x) => new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: uni, vertexShader: v, fragmentShader: f, ...x });
   const root = new T.Group(), model = g.scene; root.add(model); root.userData.sharp = who === ASK ? 2 : 1; scene.add(root); let skin, ink, glass; model.traverse(o => { if (o.isSkinnedMesh) { if (o.name === 'ink') ink = o; else if (o.name === 'lenses') glass = o; else skin = o; steady(o.skeleton); } }); uni.uHead.value = skin.skeleton.bones.findIndex(b => b.name === 'mixamorig_Head'); skin.material = mk(VS, FS); skin.frustumCulled = false; skin.renderOrder = 8; skin.onBeforeRender = (r, s, c) => { uni.projMatY.value = c.projectionMatrix.elements[5]; skin.material.uniformsNeedUpdate = true; };
     const thrown = { skin, ink }, KI = who === 'three' && ink ? kick(thrown, uni.uBelly) : null;
     // glass only takes colour away from what is behind it, so eyes stay as sharp as they are painted; far off it is not there
@@ -108,10 +115,11 @@ export async function body(scene, who = ASK) {
   // the short shadow of whoever lives here, the same as everybody's (../flat.js), smaller and fainter the higher he jumps. Whoever is played has the painted one instead (shadow() below), it has his own shape and lies on every bump
   root.updateMatrixWorld(true); const head = new T.Vector3().setFromMatrixPosition(bones.mixamorig_Head?.matrixWorld || root.matrixWorld).y - root.position.y, tall = Math.max(.8, head * 1.16), wide = [0, 1].map(i => Math.max(LEAST[i], tall * WIDE[i])), S0 = scene.userData.flat?.S, flat = scene.userData.flat?.add({ root, round: 1, r: [...wide], h: tall * WIDE[2],
     at: f => { const p = root.position, y = root.rotation.y; f.x = p.x; f.z = p.z; f.yaw = y; f.y = floorAt(S0, p.x, p.z, p.y + .05); f.lift = Math.max(0, p.y - f.y); if (f.lift < .3) { f.y = p.y; f.lift = 0; } const k = 1 - LESS * Math.min(1, f.lift / HIGH); f.r[0] = wide[0] * k; f.r[1] = wide[1] * k; f.h = tall * WIDE[2] * k; }, on: () => root.parent && root.visible && skin.visible && !mine }); let mine = false;
-  const me = { flat, who, kick: KI, jolt: thrown.jolt, kit: { skin, ink, glass, more: [...ghosts, cast], mk, VR, HR, FS, HF }, root, model, skin, bones, cast: sc, clips: g.animations.map(c => old.find(o => o.name === c.name) || c), W, key: uni.uKey.value, beard: uni.uBeard.value, hide(h) { skin.visible = !h; if (ink) ink.visible = !h; if (glass) glass.visible = !h; }, ghost(g) { uni.uGhost.value = g; const v = g > .02 || warm-- > 0; for (const m of ghosts) m.visible = v; },
+  const me = { flat, who, newhead: NH, kick: KI, jolt: thrown.jolt, kit: { skin, ink, glass, more: [...ghosts, cast], mk, VR, HR, FS, HF }, root, model, skin, bones, cast: sc, clips: g.animations.map(c => old.find(o => o.name === c.name) || c), W, key: uni.uKey.value, beard: uni.uBeard.value, hide(h) { skin.visible = !h; if (ink) ink.visible = !h; if (glass) glass.visible = !h; }, ghost(g) { uni.uGhost.value = g; const v = g > .02 || warm-- > 0; for (const m of ghosts) m.visible = v; },
     shadow(r) { mid.setFromMatrixPosition(root.matrixWorld); mid.y += .8; dir.set(LAMP.x - mid.x, 8.5, Math.max(-5, Math.min(5, LAMP.z - mid.z))).normalize(); sunhigh(dir); sun.position.copy(mid).addScaledVector(dir, 6); sun.up.set(0, 0, 1); sun.lookAt(mid); sun.updateMatrixWorld();
       sunlit(dir); uni.uKey.value.set(dir.x, dir.y * .62, dir.z, 0).normalize(); cast.matrixWorld.copy(ink.matrixWorld); cast.bindMatrixInverse.copy(ink.bindMatrixInverse); mine = true; if (!root.visible) { U.uSsM.value.multiplyScalar(0); return; }
       r.setRenderTarget(rt); r.clear(); r.render(sc, sun); r.setRenderTarget(null); U.uSs.value = rt.depthTexture; U.uSsM.value.multiplyMatrices(sun.projectionMatrix, sun.matrixWorldInverse); } };
+  if (NH) me.mug = mug(me);
   // the people of the street, for afar.js
   if (who !== ASK) (scene.userData.folk ||= new Set()).add(me); return me;
 }

@@ -21,6 +21,8 @@
 - **The bed carries his real bag:** he throws it in before he gets in and pulls it out after he got out (`first`, `after` in `cabrun.js`, any car may have them).
 - **It pushes parked cars** (`shoves()` in `pieces/town/shoves.js`, the plow's, with a fourth argument for other cars).
 - Numbers: `CARS.truck` in `drive/index.js`: `lug` = slow to start, `soft` = how it nods and leans, `climb` = how little snow holds it back.
+- **In the town (`?town=3`)** it stands on Home Street, far side, east end (`TRUCK` in `pieces/town/plan3.js`), as a parked car; `pieces/town/greentruck.js` makes the one that drives when he comes near and takes the parked one away. Speeds there: `TOWNTRUCK`.
+- Film: `images/feedback/push/truck/drive_1.mp4`.
 - Engine: `tools/sfx_truck.py` (two real recordings, `audio/CREDITS.txt`).
 
 **The high cabs** (Dec 26: the plow first): he pulls the door open, holds on to its edge and to the cab, climbs the two steps, squeezes in behind the wheel, the car sinks, the door shuts. Out is the same backwards.

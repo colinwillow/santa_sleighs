@@ -4,7 +4,7 @@ import sys, numpy as np
 from PIL import Image
 st = lambda a, b, x: np.clip((x - a) / (b - a), 0, 1)
 # somebody whose face has to read like the model at a glance, on the shadow side too: how much of skin and of red (Karen's curlers) stays. (Producer, Dec 26)
-PALE = {'karen': ((.99, .93, .90), (.97, .91, .91)), 'pat': ((.98, .91, .88), (.92, .85, .85))}
+PALE = {'skip': ((.98, .91, .88), (.92, .85, .85)), 'karen': ((.99, .93, .90), (.97, .91, .91)), 'pat': ((.98, .91, .88), (.92, .85, .85))}
 for f in sys.argv[1:]:
     SKIN, RED = PALE.get(f.rsplit('/', 1)[-1].rsplit('.', 1)[0], ((.83, .69, .66), (.80, .66, .70)))
     a = np.asarray(Image.open(f).convert('RGB').resize((896, 896), Image.BOX)).astype('f4') / 255; r, g, b = a[..., 0], a[..., 1], a[..., 2]; mx = a.max(2); sat = (mx - a.min(2)) / np.maximum(mx, 1e-3)

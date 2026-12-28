@@ -12,18 +12,21 @@ export const START = { x: -1.78, z: 2.15, wait: 1.5, gate: 2.6 };
 // the toys: three places along the street, one after the other. wake: metres; call: seconds after the last ones, then they come to him by themselves
 export const NIGHT = [
   { call: 14, who: [['gnome', -3.6, -12.4, .4], ['gnome', 1.2, -12.7, -.4]] },
-  { call: 16, who: [['present', -14.2, -12.6, .5], ['stocking', -17.6, -5.8, 2.4], ['gnome', -18.6, -12.3, .7]] },
+  { call: 16, who: [['present', -14.2, -12.6, .5], ['stocking', -17.6, -5.8, 2.4], ['gnome', -21.3, -11.9, .7]] },
   { call: 18, who: [['tree', -28.6, -11.7, .9], ['gnome', -25.2, -5.9, 2.2], ['stocking', -31.6, -6.3, 1.9]] },
 ];
-// the night after: he has the cannon, so there are more of them, and the nutcracker, who is slow work with the cane
+// the night after: he has the cannon, so there are more of them, and only small ones: those freeze and burst, a tree hardly notices it
 export const SECOND = [
   { call: 10, who: [['gnome', -4.2, -12.4, .4], ['gnome', 1.6, -12.7, -.4], ['present', 5.2, -11.9, -.8]] },
-  { call: 12, who: [['nutcracker', -14.8, -12.3, .5], ['gnome', -17.6, -5.8, 2.4], ['gnome', -11.8, -5.6, 2.8], ['stocking', -19.4, -12.4, .7]] },
-  { call: 14, who: [['nutcracker', -28.6, -11.7, .9], ['present', -24.8, -5.9, 2.2], ['gnome', -31.6, -6.3, 1.9], ['gnome', -26.2, -12.3, .8]] },
+  { call: 8, who: [['present', -14.6, -12.3, .5], ['gnome', -17.6, -5.8, 2.4], ['gnome', -11.2, -12.5, .3]] },
+  { call: 8, who: [['stocking', -21.3, -11.9, .7], ['present', -24.8, -5.9, 2.2], ['gnome', -26.2, -12.3, .8]] },
+  { call: 8, who: [['stocking', -28.6, -11.7, .9], ['gnome', -31.6, -6.3, 1.9]] },
 ];
 export const EXTRA = [{ call: 3, who: [['present', -9.6, -12.4, .3], ['gnome', -13.4, -5.8, 2.6]] }];
-// wake: metres. hp: the nutcracker takes 18 of his blows everywhere else, that alone would be longer than the rest of the night
-export const WAKE = 7.5, HP = { nutcracker: 7 };
+// wake: metres. No nutcracker here: with the cane he alone takes longer than the rest of the night, and the snow cannon hardly bothers him
+export const WAKE = 7.5;
+// so many toys at most in the street at once, whole or fallen (170,000 triangles)
+export const MOST = 3;
 // at the door: where he stands before it (from the middle of the door, metres), seconds of the way there; how far he has to be before the light goes on, and the picture of it: so far before him, so high, so far to the side; seconds: it comes, stays, goes
 export const DOOR = { r: 2.7, stand: 1.0, walk: 1.1, far: 7 }, SHOT = { before: 3.1, up: 1.25, side: .75, look: 1.7, in: 1.0, stay: 8.2, out: 1.1, light: 1.1, cheer: 2.2, lamp: 4.6, grumble: 5.6 };
 // what the hatch gives: he picks one, the other goes back. rack: where the tray comes out, in the room [x, z, turn]; seats: along it, height

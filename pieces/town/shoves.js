@@ -4,7 +4,7 @@
 import * as T from 'three';
 import { ROAD } from './plan.js';
 import { addSounds, say } from '../../assets/sound.js';
-const LIGHT = /yard\/(fence|postbox|snow_|gnome|soldier|reindeer|cane|pot_|birdhouse|barrow|sled|hedge|pine_small|inflatable)|street\/(bin|mailbox|letterbox|cart)|cars\/cover_/, CAR = /cars\/(round|small)/;
+const LIGHT = /yard\/(fence|shovel|postbox|snow_|gnome|soldier|reindeer|cane|pot_|birdhouse|barrow|sled|hedge|pine_small|inflatable)|street\/(bin|mailbox|letterbox|cart)|cars\/cover_/, CAR = /cars\/(round|small)/;
 // half: half a car; slow: how hard it brakes on the snow; side: how much of the push goes to the kerb; drag: speed the plough keeps while it pushes; len, wide: from the plough's middle to its blade, half the blade
 const K = { half: [.93, 1.85], slow: 2.6, side: .55, drag: 2.3, len: 4.2, wide: 1.75 };
 // o: for another car than the plough (assets/cars/intown.js): car = which ones it pushes; len, wide, drag as in K; side(x, z, fx, fz) = to which side it lets them go, +1 = the left of the way it drives
