@@ -13,6 +13,10 @@ Colin, Dec 28: "We're gonna need a way for me to debug things and also a God mod
 - **Go to**: `PLACES` in `assets/debug/places.js`. In town: no reload, he stands there with weapon and bag behind a loading picture until the houses round him are there. Everything with a `url` loads its own page.
 - **Give me a car**: `VEHICLES` in the same file. It stands beside him with room round it. A sleigh he already has is exchanged.
 - **Testing**: god mode, nothing hurts, frames, light (night, dawn, day), enemies on / off, send some, again here.
+- **Performance** (the pulse, `assets/debug/perf.js`): the numbers, an overlay to leave on (a tap = more / less), switches, density, last crash.
+  - fps = the last second, avg and worst = the last 60 seconds. ms = one picture; script = our own code, draw = handing it to the graphics chip. If both are small and ms is large, the chip itself is the slow one (then density helps). Megabytes: `VITALS` (`assets/vitals.js`). Heap: not on iPhones. Last crash: `assets/alive.js`, `assets/crashview.js` (MONSTERS). "While playing" = shaders made during the game, last = how long that picture's drawing took.
+  - A switch leaves its thing out until Reset, also after loading; a `*` in the overlay says that something is off. Shadows: the sheet of the houses' shadows and his own; the long blue ones on the ground stay. People: not the monsters (Testing, Enemies). Far houses: from 28 m on. The one for effects also takes lamp light and some glass.
+  - Off = nothing of it hangs in the game.
 - By address: `street.html?town=3&at=street&karen=0&go=<id or x,z,yaw>&car=<id>`.
 
 ## A new place = one line
