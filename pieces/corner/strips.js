@@ -48,7 +48,7 @@ function later(src, o) {
 // The painted sheet of a set (plates.webp, 2048 x 2048) into u.value. ON A COMPUTER with LOOK.soft (street.html, never for the shooting tools; ?small=1 / ?small=0) the start takes the small copy (tools/small.py), a tenth of the size, and sharpen() puts the real ones in its place as soon as he plays, one after the other. Every material has to share the one u.
 // ON A PHONE (LOOK.lean, set in street.html from assets/vitals.js) they never all become sharp, that was 200 MB and the iPhone closed the page: the small one always stays there (1.5 MB), and the sharp one (10.7 MB, 16 bits a point) comes only for the sheets whose things stand nearest to the camera, as many as fit under SHEETS.most.
 //   most: MB of pictures altogether up to which another one may become sharp;   near: metres, further away the small one is as good;   stay: so much nearer (m) somebody else has to be before one that is sharp gives way
-export const SHEETS = window.SHEETS = { most: 138, one: 10.7, near: 16, stay: 1.5, every: 700, list: [] };
+export const SHEETS = window.SHEETS = { most: window.LEANER ? 100 : 138, one: 10.7, near: 16, stay: 1.5, every: 700, list: [] };
 const due = [], lean = () => LOOK.lean, PHONE = { type: T.UnsignedShort5551Type };
 export async function sheet(src, u) {
   if (lean()) try { const small = u.value = await picture(src.replace('.webp', '_s.webp'), PHONE); SHEETS.list.push({ src, u, small, sharp: null, d: 1e3, bad: 0 }); if (LOOK.play) sharpen(); return; } catch { }
@@ -67,13 +67,13 @@ function measure() {
 // before a loading picture opens: the nearest sheets sharp, at most ms
 export async function settle(ms = 5000) { if (!lean()) return; const end = performance.now() + ms; while (performance.now() < end && await Promise.race([turn(true), new Promise(k => setTimeout(k, ms, 0))])); }
 let row = Promise.resolve(); const turn = hurry => { const p = row.then(() => tend(hurry)); row = p.catch(() => { }); return p; };
-const drop = s => { const t = s.sharp; s.sharp = null; s.u.value = s.small; t.dispose(); };
+const drop = s => { window.ALIVE?.note('small ' + s.src.split('/').at(-2)); const t = s.sharp; s.sharp = null; s.u.value = s.small; t.dispose(); };
 async function tend(hurry) {
-  measure(); const L = SHEETS.list.filter(s => s.bad < 3), have = L.filter(s => s.sharp), rest = (window.VITALS?.tex ?? 80) - have.length * SHEETS.one, room = Math.max(0, Math.floor((SHEETS.most - rest) / SHEETS.one));
+  measure(); const L = SHEETS.list.filter(s => s.bad < 3), have = L.filter(s => s.sharp), rest = (window.VITALS?.tex ?? 80) - have.length * SHEETS.one, fits = m => Math.max(0, Math.floor((m - rest) / SHEETS.one)), room = Math.max(fits(SHEETS.most), Math.min(have.length, fits(SHEETS.most + 5))); /* 5 MB of slack, or one would come and go for ever */
   const rank = s => s.d - (s.sharp ? SHEETS.stay : 0), want = L.filter(s => rank(s) < SHEETS.near).sort((a, b) => rank(a) - rank(b)).slice(0, room), next = want.find(s => !s.sharp), idle = have.filter(s => !want.includes(s)).sort((a, b) => b.d - a.d);
   // one that nobody needs may stay as long as there is room
   if (idle.length && (have.length > room || next && have.length >= room)) { drop(idle[0]); return 1; }
-  if (next) try { const t = await strips(next.src, { ...PHONE, gently: !hurry }); next.sharp = t; next.u.value = t; return 1; } catch { next.bad++; }
+  if (next) try { const t = await strips(next.src, { ...PHONE, gently: !hurry }); next.sharp = t; next.u.value = t; window.ALIVE?.note('sharp ' + next.src.split('/').at(-2)); return 1; } catch { next.bad++; }
 }
 let busy = false;
 export async function sharpen() {
