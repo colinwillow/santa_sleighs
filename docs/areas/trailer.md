@@ -60,3 +60,5 @@ His words: "What makes cuts feel like cuts instead of seamless is when the audio
 Before a cut goes out: write down what is heard in the finished sound (speech to text) and look whether every sentence is whole.
 
 **The end, two shots** (Dec 28): `sign_far` (words come on at .6, 1.03, 1.46, 1.89) and `sign_close` (the F pops at 2.0, the board hits at 2.87). Shared: `tools/trailer/signs.js`; `street.html?title=1&loose=1` makes the lowest board a thing of its own.
+
+**The upright film** (Dec 28): `film.mjs <shot> tall=1` takes the shot's `tall: { k, fov, aim, ... }`, or its method `up(t, F)`, a camera of its own taken exactly as it says. Its own folder of takes; `chase_up` stands in it as `chase_side.mp4`. Cut with the same list, then put the WIDE film's sound on it: two sound runs are never the same. Upper 12 % and lower 18 % free of what matters. After new takes of loud shots record their sound again too (`sound=2.5`): every run falls apart differently.
