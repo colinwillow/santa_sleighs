@@ -12,7 +12,10 @@ Earlier: "so nonchalant and it's charming." The show he names (Rick and Morty) i
 5. **Explosive and huge beside small and petty**, cut hard against each other.
 6. Under it, very rarely, one honest second. Then it's gone again.
 
-**Three samples (producer, not approved yet)**
-- **THE HATS.** Roger looks for a screwdriver and finds a drawer full of little green hats, sewn with numbers, 1 to 46. He takes off his own. 47. "Nick? What's this?" - "Laundry." Drawer shut.
-- **THE SKI RESORT.** A giant toy on the horizon. Nick, on the porch, presses a button on something homemade without getting up. White light. The mountain is gone. Karen: "Was that the ski resort?" - "Off-season." - "It's December, Nick." He drinks his milk.
-- **THE LIST.** Nick goes through the list at the kitchen table, crosses out a name. Far off a church bell begins. Roger: "Does that... when you do that..." - "No." Looks at the pencil. Goes on, with the eraser end.
+**BLUE COLLAR SANTA (Colin, Dec 28), the rule under all of it:** "Why would he be fighting anything if he was that magical, that powerful? Ground this stuff in a version of Santa that is the blue collar Santa. He does what Santa does, but with a mechanic vibe, the guy that works on his old rusty sleigh all day, that works 50% of the time and he's gotta tinker to make it work, rather than the Santa that can snap his fingers and make an entire ski resort go away."
+So: NO magic, no powers, no wishes, no deleting. Everything he can do, he does with a truck, a wrench, dynamite, a work order and a machine he built himself, which may fail. The dark part comes from him doing the job literally and the job having consequences.
+
+**Three samples, audio in images/feedback/push/dark**
+- **1 THE HATS (Colin: "really good").** Roger looks for a screwdriver, finds a drawer of little green hats, numbers sewn in, 1 to 46. Takes off his own: 47. "Nick?... What's this?" - "Laundry." Drawer shut.
+- **2 THE PASS (rebuilt after Colin's idea).** Karen: "Could you do something about the pass? Nobody can get through." - "Yeah." The truck is already full of dynamite. BOOM, half the mountain comes down, the road is clear. "...Wasn't there a lodge up there?" He looks at the clipboard. "Work order says road." One ski falls out of the sky and sticks in the snow beside them.
+- **3 THE MORNING PAPER (instead of the list).** Kitchen table, coffee, the obituaries. He reads and crosses names off his delivery list. Roger: "You do this every morning?" - "Saves gas." He crosses off another. "Nick... Walter's alive. He's right there." Walter at the window, shaking his fist. "That's why it's pencil."
