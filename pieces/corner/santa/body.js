@@ -11,7 +11,8 @@ import { FIX } from './drunk.js';
 import { head as newHead, NEWHEAD } from './head.js';
 import { mug } from './mug.js';
 import { rogerhead, RHEAD } from '../people/rogerhead.js';
-import { walterhead, WHEAD } from '../people/walterhead.js';
+// Walter is the first one (Colin, Dec 28: "I kinda liked our first Walter better ... I think we just go back to it"). ?whead=new: the head made from the other model, loaded only then
+const WHEAD = typeof location !== 'undefined' && new URLSearchParams(location.search).get('whead') === 'new';
 import { floorAt } from '../../../assets/monsters/path.js';
 // how wide, how deep and how high his short shadow counts, as parts of how tall he is; LEAST: never narrower than this, somebody small is broad; HIGH: so many metres up it is at its smallest, which is LESS smaller
 const WIDE = [.2, .15, .8], HIGH = 2, LESS = .45, LEAST = [.36, .3];
@@ -129,8 +130,7 @@ const KEPT = new Map(); export async function body(scene, who = ASK, plain = fal
   if (NH) me.mug = mug(me);
   // Roger has a head of his own (?rhead=old: the one before); plain: an elf who is somebody else
   if (who === 'elf' && RHEAD && !plain) me.rhead = await rogerhead(me);
-  // Walter too (?whead=old: the one before)
-  if (W.whead && WHEAD) me.whead = await walterhead(me);
+  if (W.whead && WHEAD) me.whead = await (await import('../people/walterhead.js')).walterhead(me);
   // the people of the street, for afar.js
   if (who !== ASK) (scene.userData.folk ||= new Set()).add(me); return me;
 }
