@@ -1,5 +1,5 @@
 // THE SET OF "THE HATS" (docs/BEATS.md, version 4): a cabinet with a flat drawer full of screwdrivers and under it a deep one with little pointed hats in rows, a small lamp on it and one that hangs over it. What happens: hats.js.
-// Parts: hs_cab (the cabinet, in its own axes: x = out of its front, y up, z = to the left of whoever stands before it), hs_tools and hs_draw (its two drawers, they move along x), hs_hats (in it), hs_lamp (hangs from its own hook, swings).
+// Parts: hs_cab (the cabinet, in its own axes: x = out of its front, y up, z = to the left of whoever stands before it), hs_tools and hs_draw (its two drawers, they move along x), hs_hats (in it), hs_one (the screwdriver he looks at), hs_own and hs_brim (his own hat in his hands; the brim folds up), hs_lamp (hangs from its own hook, swings).
 import { INK, rnd, cyl, ball, lathe, sheet, torus } from '../home/lib.js';
 // at: middle of its front in the room [x, z], yaw; w, d, h: how wide, deep, high it is; pull: how far the hats come out; draw: middle and half height of that front; tools: the same of the flat one, and how far it comes out; bar: how far a handle stands off, half its length, how high it sits
 export const CAB = { at: [1.25, 3.62], yaw: Math.PI / 2, w: .98, d: .60, h: .82, pull: .50, draw: [.475, .165], tools: [.705, .058, .38], bar: [.052, .15, -.050] };
@@ -7,7 +7,7 @@ export const CAB = { at: [1.25, 3.62], yaw: Math.PI / 2, w: .98, d: .60, h: .82,
 export const LAID = { row: [.330, .110, -.110, -.330], back: [-.105, -.245, -.385], floor: .012, r: .094, long: .345, lean: .50 }, FRONT = [44, 45, 46, 47];
 // the lamp over it: where it hangs in the room, how high its rim is, how wide it is; the small lamp: foot and bulb in the axes of the cabinet
 export const LAMP = { at: [1.15, 3.42], y: 1.74, r: .20 }, DESK = { foot: [-.36, .36], bulb: [-.02, 1.06, .30] };
-const HP = Math.PI / 2, wood = (c, o) => ({ c, t: 'wood', ink: .010, ...o }), metal = (c, o) => ({ c, t: 'metal', ...o }), OLIVE = 0x485c28, CUFF = 0x5a6e30, BRASS = 0xe0ac40, GREEN = 0x3f6a55;
+const HP = Math.PI / 2, wood = (c, o) => ({ c, t: 'wood', ink: .010, ...o }), metal = (c, o) => ({ c, t: 'metal', ...o }), OLIVE = 0x4a5526, CUFF = 0x5c682e, BRASS = 0xe0ac40, GREEN = 0x3f6a55;
 const off = i => (i * .618) % 1 - .5, shade = (c, k) => [16, 8, 0].reduce((s, b) => s | Math.min(255, Math.max(0, Math.round((c >> b & 255) * k))) << b, 0);
 // one hat, standing on its brim: u round it, v from the brim to the tip. Half way up it bends over to his right and hangs down with its bell
 const bend = (i, v) => { const n = 14, L = LAID.long, most = 2.35 + off(i) * .5; let y = 0, z = 0, a = 0; for (let k = 0; k < n; k++) { const q = (k + .5) / n * v, x = Math.max(0, (q - .46) / .54); a = .05 * off(i + 5) + most * Math.min(1, x * 1.5) ** 1.3; y += Math.cos(a) * L * v / n; z -= Math.sin(a) * L * v / n; } return [y, z, a]; };
@@ -16,15 +16,27 @@ function hat(B, r, k) {
   const skin = (u, v) => { const [y, z, a] = bend(i, v), q = u * 6.2832, w = (R * (1 - v) ** .82 + .012) * (1 + .035 * Math.sin(q * 3 + v * 9 + i)), s = Math.sin(q) * w; return [Math.cos(q) * w, y - s * Math.sin(a) * -1, z + s * Math.cos(a)]; };
   sheet(B, skin, N, 12, { c: shade(OLIVE, t), t: 'cloth', hull: 1, ink: .0055, flip: true });
   // the brim, rolled up, a shade lighter
-  lathe(B, [[R + .004, -.004], [R + .020, .002], [R + .024, .030], [R + .017, .054], [R + .002, .057]], { c: shade(CUFF, t * 1.12), t: 'cloth', hull: 1, ink: .0055 }, 18);
+  lathe(B, [[R + .004, -.004], [R + .018, .002], [R + .024, .034], [R + .020, .068], [R + .004, .074]], { c: shade(CUFF, t * 1.12), t: 'cloth', hull: 1, ink: .0055 }, 18);
   // three folds where it bends
   for (const [v, a, b] of [[.40, .05, .30], [.52, -.12, .20], [.63, .02, .28]]) B.path(Array.from({ length: 5 }, (_, n) => { const p = skin((a + (b - a) * n / 4 + 1) % 1, v + .015 * Math.sin(n + i)); return [p[0] * 1.03 + .001, p[1], p[2]]; }), .0030, shade(OLIVE, .42), .001);
-  { const [y, z, a] = bend(i, 1), c = [0, y + Math.cos(a) * .018, z - Math.sin(a) * .018]; ball(B, ...c, .0265, { c: INK, t: 'none' }, 9); ball(B, c[0] + .003, c[1] + .003, c[2], .0235, { c: BRASS, t: 'metal', gloss: 1, rim: .5 }, 10); B.seg([c[0] + .020, c[1] - .006, c[2] - .011], [c[0] + .020, c[1] - .006, c[2] + .011], .0045, INK, 0); }
+  { const [y, z, a] = bend(i, 1), c = [0, y + Math.cos(a) * .018, z - Math.sin(a) * .018]; ball(B, ...c, .0245, { c: shade(BRASS, 1.15), t: 'none', gloss: 1, ink: 0 }, 10); B.seg([c[0] + .0275, c[1] - .012, c[2]], [c[0] + .0275, c[1] - .003, c[2]], .009, INK, 0); }
   B.pop();
 }
-// four corners of a label, lower left first, in the axes of the drawer: on the brim of the front hat of row r, in the empty place on a slip that leans against its back wall of wood
-export const LABEL = [.056, .031];
-export function label(r) { const [a, b] = LABEL, z = LAID.row[r], X = LAID.back[0], Y = LAID.floor, i = r * 5 + 1, e = r === 3, l = e ? .60 : LAID.lean + off(i + 4) * .05, ry = e ? .10 : off(i + 2) * .16, R = e ? .082 : LAID.r + .0262, at = (q, y) => { const x = R * Math.cos(l) - y * Math.sin(l), Y1 = R * Math.sin(l) + y * Math.cos(l); return [X + x * Math.cos(ry) + q * Math.sin(ry), Y + Y1, z - x * Math.sin(ry) + q * Math.cos(ry)]; }, m = e ? .034 : .029; return [at(a, m - b), at(-a, m - b), at(-a, m + b), at(a, m + b)]; }
+// the label of row r as a surface: q -1 .. 1 from his left to his right, k -1 .. 1 from its lower to its upper edge, in the axes of the drawer. Sewn round the turned-up brim of the front hat; in the empty place on a slip that leans there
+export function label(r) { const X = LAID.back[0], Y = LAID.floor, z = LAID.row[r], i = r * 5 + 1, e = r === 3, l = e ? .60 : LAID.lean + off(i + 4) * .05, ry = e ? .10 : off(i + 2) * .16, R = LAID.r + .0262; return (q, k) => { const t = -q * .052 / R, d = e ? .082 : R * Math.cos(t), w = e ? -q * .056 : R * Math.sin(t), y = .036 + k * (e ? .031 : .029), x = d * Math.cos(l) - y * Math.sin(l); return [X + x * Math.cos(ry) + w * Math.sin(ry), Y + d * Math.sin(l) + y * Math.cos(l), z - x * Math.sin(ry) + w * Math.cos(ry)]; }; }
+// HIS OWN, as his hands hold it: the same hat, bigger, pulled flat between two hands, a patch on it. x = towards us, y up, z = to his right. r: half as wide as its brim, deep: half as thick, long, brim: how high the brim stands turned up, at: where it is built (its light is baked there)
+export const OWN = { at: [1.02, .525, 2.48], r: .205, deep: .115, long: .45, brim: .100 };
+const lens = (u, R, D, p) => { const a = u * 6.2832, c = Math.cos(a); return [D * Math.sign(c) * Math.abs(c) ** p, R * Math.sin(a)]; };
+export const ownLabel = (q, k) => { const w = -q * .088, a = Math.asin(w / (OWN.r + .026)); return [(OWN.deep + .029) * Math.cos(a) ** 2.3, .050 + k * .041, w]; };
+function own(P) { const { r: R, deep: D, long: L, brim: H } = OWN, B = P.part('hs_own', { at: OWN.at, mat: 'cloth' }), mid = v => { const n = 18; let y = 0, z = 0, a = 0; for (let k = 0; k < n; k++) { const x = Math.max(0, ((k + .5) / n * v - .47) / .53); a = 2.45 * Math.min(1, x * 2.6); y += Math.cos(a) * L * v / n; z -= Math.sin(a) * L * v / n; } return [y, z, a]; };
+  const skin = (u, v, o = 0) => { const [y, z, a] = mid(v), w = R * (1 - v) ** 1.45 + .022 + o, k = Math.min(1, v * 1.5), [x, s] = lens(u, w * (1 + .025 * Math.sin(u * 19 + v * 8)), D * (1 - k) + w * k + o, 2.3 - 1.3 * k); return [x + .05 * v * v, y + s * Math.sin(a), z + s * Math.cos(a)]; };
+  sheet(B, (u, v) => skin(u, v), 26, 24, { c: shade(OLIVE, 1.32), t: 'cloth', hull: 1, ink: .007, flip: true });
+  for (const [v, a, b] of [[.42, .08, .28], [.50, -.10, .18], [.58, .02, .28], [.68, -.08, .20]]) B.path(Array.from({ length: 7 }, (_, n) => skin((a + (b - a) * n / 6 + 1) % 1, v + .012 * Math.sin(n * 1.3 + v * 20), .002)), .0036, shade(OLIVE, .42), .001);
+  // a patch, sewn on
+  { const f = (u, v) => skin((.02 + .085 * u + 1) % 1, .245 + .10 * v, .003); sheet(B, f, 4, 4, { c: 0x8a6a34, t: 'cloth', hull: 1, ink: .004, flip: true }); for (let i = 0; i < 5; i++) for (const e of [0, 1]) { const t = (i + .5) / 5; B.seg(f(t, e - .10), f(t, e + .10), .0040, INK, 0); B.seg(f(e - .10, t), f(e + .10, t), .0040, INK, 0); } }
+  { const [y, z, a] = mid(1), c = [.05, y + Math.cos(a) * .026, z - Math.sin(a) * .026]; ball(B, ...c, .0345, { c: shade(BRASS, 1.2), t: 'none', gloss: 1, ink: 0 }, 14); B.seg([c[0] + .037, c[1] - .018, c[2]], [c[0] + .037, c[1] - .003, c[2]], .012, INK, 0); }
+  // the brim: a part of its own that turns up (its height goes from -1 to 1)
+  const C = P.part('hs_brim', { parent: 'hs_own', mat: 'cloth' }), pr = [[.002, 0], [.017, .004], [.025, .034], [.025, .070], [.016, .094], [.001, H]]; sheet(C, (u, v) => { const i = Math.min(4, Math.floor(v * 5)), t = v * 5 - i, e = pr[i][0] + (pr[i + 1][0] - pr[i][0]) * t, [x, z] = lens(u, R + e, D + e, 2.3); return [x, pr[i][1] + (pr[i + 1][1] - pr[i][1]) * t, z]; }, 30, 5, { c: shade(CUFF, 1.30), t: 'cloth', hull: 1, ink: .007, flip: true }); }
 export function hatset(P) {
   const C = CAB, z0 = -C.w / 2, z1 = C.w / 2, x0 = -C.d, W = 0x8a5832, D = 0x6b4326;
   // ---- the cabinet: a thick worn top, two cheeks, the big drawer, two flat ones below that stay shut
@@ -45,6 +57,9 @@ export function hatset(P) {
   box('hs_draw', C.draw, .070, LAID.floor, 0xa06a3a);
   // screwdrivers of every kind and size, thrown in, handles towards him
   { const f = -C.tools[1] + .020, B = box('hs_tools', C.tools, C.tools[1] - .008, f, 0x9c6638), R = rnd(11), HC = [0xd84a2e, 0xf0b83c, 0x5a94ae, 0xe8dcc0, 0xd84a2e, 0x7ba04c, 0xf0b83c]; for (let k = 0; k < 11; k++) { const z = -.36 + .72 * ((k * .618) % 1), x = -.05 - R() * .12, a = (R() - .5) * 1.1 + (k % 6 === 5 ? 3.1 : 0), l = .11 + R() * .10, r = .019 + R() * .005, y = f + r + .002 + (k > 7 ? .028 : 0), d = [-Math.cos(a), 0, Math.sin(a)], q = (s, h = 0) => [Math.max(-.52, Math.min(-.022, x + d[0] * s)), y + h, Math.max(-.40, Math.min(.40, z + d[2] * s))]; B.pipe([q(0), q(.014), q(.050), q(.100), q(.118)], r, { r2: r * .72, c: HC[k % 7], t: 'none', gloss: 1, ink: .006, hull: 1 }, 8); B.pipe([q(.116), q(.128)], r * .5, { c: BRASS, t: 'metal', ink: .003, hull: 1 }, 6); B.pipe([q(.126), q(.122 + l)], .0068, { c: 0xd4d8ca, t: 'metal', ink: .004, hull: 1 }, 5); B.pipe([q(.120 + l), q(.146 + l)], .0105, { c: 0xd4d8ca, t: 'metal', ink: .004, hull: 1 }, 4); } }
+  // the one he takes out and looks at: y = from its butt to its tip
+  { const B = P.part('hs_one', { at: [1.0, .75, 3.35], mat: 'metal' }), r = .024; B.pipe([[0, 0, 0], [0, .014, 0], [0, .050, 0], [0, .100, 0], [0, .118, 0]], r, { r2: r * .72, c: 0xf0b83c, t: 'none', gloss: 1, ink: .006, hull: 1 }, 8); B.pipe([[0, .116, 0], [0, .128, 0]], r * .5, { c: BRASS, t: 'metal', ink: .003, hull: 1 }, 6); B.pipe([[0, .126, 0], [0, .270, 0]], .0072, { c: 0xd4d8ca, t: 'metal', ink: .004, hull: 1 }, 5); B.pipe([[0, .268, 0], [0, .296, 0]], .0115, { c: 0xd4d8ca, t: 'metal', ink: .004, hull: 1 }, 4); }
+  own(P);
   // ---- the hats. The last place stays empty: bare pale wood
   { const B = P.part('hs_hats', { parent: 'hs_draw', mat: 'cloth' }), f = LAID.floor; for (let k = LAID.back.length - 1; k >= 0; k--) for (let r = 0; r < 4; r++) if (r !== 3) hat(B, r, k);
     const z = LAID.row[3], x = LAID.back[2], w = .105; B.poly([[x - .085, f + .001, z + w], [-.014, f + .001, z + w], [-.014, f + .001, z - w], [x - .085, f + .001, z - w]], { c: 0xc99a5e, t: 'wood', ink: 0 }); }
