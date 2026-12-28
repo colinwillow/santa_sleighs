@@ -1,5 +1,6 @@
 // The hat comes flying (Colin, Dec 25: "It's like a hat boomerang throw"). Up held with bare fists: he takes it by the bobble and whirls it over his bald head; let go: out in a curve where the camera looks, and back onto his head, past walls, past everything, also when he has been hit meanwhile.
 // const W = await hatThrow(S, H, { mine(f), felt(c), things() }); W.ready = it sits on his head, W.wind(t, charge) every frame while he winds up, W.go(k, yaw, foe) it leaves his hand, W.back() put on again at once, W.step(dt) the flight. The hat by itself: hatoff.js; everything else it does: hatlife.js, W.life, the throw only borrows it.
+import { floor as snowTop } from '../people/floor.js';
 import * as T from 'three';
 import { hatLife } from './hatlife.js';
 import { limbs } from '../../../assets/home/limbs.js';
@@ -16,7 +17,7 @@ export async function hatThrow(S, H, o) {
   function back(sound) { O.flies = false; if (state === 'head') return; const g = state === 'fly' ? f : null; state = 'head'; f = null; if (g) { life.give(g.pos, a.subVectors(g.pos, g.last).multiplyScalar(30), q); return; } life.give(); if (sound) { say(B.root, 'ht_cloth', .8, 1.1); P.dip = Math.max(P.dip || 0, .025); } }
   function wind(s, ch) { charge = ch; live = 2; if (state === 'head' && life.take()) { state = 'take'; t = 0; } }
   // out and back in one line: s 0..1, depth sin(pi s), to the right on the way out, to the left on the way home
-  const path = (s, out) => { const d = Math.sin(Math.PI * s) * f.far, l = Math.sin(2 * Math.PI * s) * f.side, u = s < .5 ? 0 : (s - .5) * 2, e = u * u * (3 - 2 * u); a.set(0, .16, 0).add(b.setFromMatrixPosition(head.matrixWorld)); out.copy(f.from).lerp(a, e); const base = out.y; out.x += Math.sin(f.yaw) * d - Math.cos(f.yaw) * l; out.z += Math.cos(f.yaw) * d + Math.sin(f.yaw) * l; const low = Math.max(S.ground(out.x, out.z) + .55, f.low); out.y = base + (low - base) * Math.sin(Math.PI * s) ** .7; return out; };
+  const path = (s, out) => { const d = Math.sin(Math.PI * s) * f.far, l = Math.sin(2 * Math.PI * s) * f.side, u = s < .5 ? 0 : (s - .5) * 2, e = u * u * (3 - 2 * u); a.set(0, .16, 0).add(b.setFromMatrixPosition(head.matrixWorld)); out.copy(f.from).lerp(a, e); const base = out.y; out.x += Math.sin(f.yaw) * d - Math.cos(f.yaw) * l; out.z += Math.cos(f.yaw) * d + Math.sin(f.yaw) * l; const low = Math.max(snowTop(S, out.x, out.z) + .55, f.low); out.y = base + (low - base) * Math.sin(Math.PI * s) ** .7; return out; };
   // the way it has to leave so that the curve comes by there
   function lead(e) { const x = e.pos.x - f.from.x, z = e.pos.z - f.from.z, d = Math.hypot(x, z), y = Math.atan2(x, z); if (d > f.far * .98) return y; const s0 = Math.asin(d / f.far) / Math.PI; return y + Math.atan2(Math.sin(2 * Math.PI * s0) * f.side, d); }
   function go(power, yaw, foe) { if (state !== 'whirl' && state !== 'take') return; k = power; const far = HAT.far[0] + (HAT.far[1] - HAT.far[0]) * k, side = far * HAT.side; O.bare(true); c.setFromMatrixPosition(O.hat.matrix); if (state === 'take') c.setFromMatrixPosition(head.matrixWorld);
