@@ -33,7 +33,8 @@ export function snow(s, d) {
   if (r > 0) { const fall = -14 * sm(3.4, 19, a) + 23 * sm(29, 46, a); side += (fall - side) * r; }
   // the fork: rock in the middle, a high shelf on the left, a cold trench on the right
   if (f > 0) { side += f * (3.6 * sm(3, 8, -d) - 3.4 * sm(4, 9, d) * (1 - sm(15, 22, d)) + 6.5 * Math.exp(-Math.pow(d / 3.6, 4))); }
-  y += side;
+  // right at the top the sides are low: the road from the town comes in there (pieces/town/downhill.js)
+  side *= sm(-14, 34, s); y += side;
   // so that he is never just sliding on a plane: long swells, humps one feels in the knees, none where he takes off or lands
   let calm = sm(14, 40, s) * (1 - .75 * deep(s)); for (const j of JUMPS) calm *= 1 - (1 - sm(j.w, j.w + 6, a) * .6) * sm(j.s - j.l - 14, j.s - j.l, s) * (1 - sm(j.s + 6, j.s + 24, s));
   y += calm * (.42 * Math.sin(s * .235 + d * .07) * (.6 + .4 * Math.sin(s * .041 + 1)) + .26 * Math.sin(s * .41 + Math.sin(d * .31) * 2.2) * Math.sin(d * .29 + s * .05) + .35 * Math.sin(d * .19 - s * .063 + 2) * (1 - g));

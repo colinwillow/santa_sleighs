@@ -44,6 +44,12 @@ Where the built part stops there is a reason one can see (`ends.js`): west a fal
 4. **The toy shop** (west end): the heaviest inside, so after the others. The fallen pole is cleared for it.
 5. **The sleigh over the town** last: from up there many zones are in sight at once, and all need a good dozing form first.
 
+## The hill behind the town (Dec 28): `pieces/town/downhill.js`
+- The west road ends in a gap in the bank (`S.through`), behind it the run of `assets/slope` falls away, at its real place: metre 0 lies at `DOWN.at`. Nothing is loaded when he goes there: it is made in small pieces while he is in the town (after the back country, or when he comes within `load` metres).
+- `S.ground` goes over from the town's snow to the run's. On foot he keeps everything he has. Stepping onto the hood = the ride (`ride()` in `assets/slope/page.js`), `H.step` belongs to it for that long; at the bottom he hops off and is the town's Santa again. Stepping onto the hood down there brings him back up beside it.
+- From `town` metres down nothing of the town is drawn, from `still` metres on nothing in it goes on. The factory sinks behind the edge of the hill while he comes near, the far mountains rise.
+- The town's own flat snow, its firs and houses far off are cut out there (`CUT`, `SEAM` in plan3's CUTS, `drop()`).
+
 ## The yards (Dec 26)
 - `yards.js`: one list `THINGS` (what, where, turn, size), laid into the squares like everything else there, so it can be knocked over and broken. His drive: neglected. Walter's plot: swept, fenced, in rows. Between them the side yard, opposite two simple front gardens. `marks()`: tyre tracks, trodden paths, the swept path, the half dead chain of lights. Ways stay 2.5 m wide; that is why Walter's gate is a double one that stands open.
 - `shoves.js`: what the plough takes along. Light things topple, the white car is pushed to the nearer kerb and stays there. The shadows are drawn anew only once everything lies still.

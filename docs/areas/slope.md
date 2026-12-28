@@ -2,6 +2,7 @@
 
 Colin's snowboard idea (`docs/MOUNTAIN.md`, picture `images/feedback/push/mountain/3_snowboard.jpg`), as a TEST: is riding down fun? No gondola, yeti, story or avalanche in here. Files: `assets/slope/`. In `street.html` one line hands over to `page.js`; the rest of the street is not loaded.
 
+- **It hangs on the town as well** (`?town=3&at=slope`, `pieces/town/downhill.js`): same run, same files, no other page. `page.js` has two halves: `page()` = the address of its own, `ride()` = the ride itself, which the town calls with its own Santa. Everything in here is reckoned from the top of the run, the town moves it to its place for the picture. The sides are low at the very top (`course.js`), the road comes in there.
 - **`numbers.js`: the controls and every number of the ride, camera, body and gnomes.** Colin's remarks are turned here first.
 - `course.js`: the run by hand (one table: where, how steep, how wide; then jumps, milk, trees, crates, snowmen, gnomes). `ride.js`: how it rides, without any picture. **`node assets/slope/check.mjs`** rides it eight ways in a second (time, top speed, jumps, falls): run it after every change to these three.
 - `land.js` snow, wood, cabin, town. `hood.js`, `pose.js` (feet, knees, arms, sack), `powder.js` (fan, puffs, furrow, streaks), `things.js` (what one meets), `sound.js`, `page.js` (camera, falling, start again).

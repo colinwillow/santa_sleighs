@@ -25,6 +25,7 @@ export const PLACES = [
   { id: 'trees', name: 'Tree lot', at: [25.5, -57.5, PI] },
   { id: 'second', name: 'Second prize', pic: 'gingerbread', at: [23, -42.4, PI / 2] },
   { id: 'scrap', name: 'Scrapyard', pic: 'scrap', at: [-88, -9, -PI / 2] },
+  { id: 'top', name: 'Top of the slope', pic: 'slopetop', at: [-78.5, -80, PI] },
   { id: 'park', name: 'Park', at: [-.5, -20, PI] },
   { id: 'feud', name: 'The feud', at: [-26.5, -61, PI] },
   { id: 'play', name: 'Play street', at: [-52.5, -61, PI] },
@@ -75,5 +76,5 @@ export const VEHICLES = [
   { id: 'swan', name: 'Swan sleigh', sleigh: 'sleigh_swan', len: 6, wide: 3 },
 ];
 // the barriers across the three roads out of town: where, and which place lies behind. No place yet = it stays shut, there is only a snowbank behind it
-export const EXITS = [{ at: [-100.5, -61], /* the covered bridge: nothing bars it any more (pieces/town/bridge.js) */ to: null }, { at: [-78.5, -83], to: 'slope' }];
+export const EXITS = [{ at: [-100.5, -61], /* the covered bridge: nothing bars it any more (pieces/town/bridge.js) */ to: null }];
 export const picOf = p => `images/start/${p.pic || 'go_' + p.id}.webp`;

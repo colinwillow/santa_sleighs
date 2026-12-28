@@ -12,7 +12,7 @@
 ```
 - Squares of 26 m, `layouts/town3.json`. Positions of rooms, closed roads, zones: `pieces/town/plan3.js`. Heights: `pieces/town/hills.js` (only the picture is lifted, everything is still built and reckoned level; Main Street, home street and every room one enters lie at 0).
 - The ring is about 365 m, a good minute at a run (reckoned at 5.8 m/s), and nothing stands in the way.
-- The drift road is joined: a covered bridge at the west end of Play Street leads into the back country (`docs/areas/town.md`). The scrapyard lies at the west end of Home Street. Still closed until it is joined: the test slope.
+- The drift road is joined: a covered bridge at the west end of Play Street leads into the back country (`docs/areas/town.md`). The scrapyard lies at the west end of Home Street. The test slope begins behind the gap at the north end of the west road (`pieces/town/downhill.js`). No barrier is left at the end of any road.
 
 | # | Place | State | What one does there |
 |---|---|---|---|
@@ -37,7 +37,8 @@
 ## START = THE WHOLE WORLD (Colin, Dec 28, the most important job)
 "I wanna be able to just press start, put me on that street like it already does, but now I can just run down the street and keep going and go everywhere and explore." Like an open world map, nothing barred, god mode on; the progression comes much later. The opening street becomes a street of town 3; every barrier goes; the back country is joined through a tunnel or covered bridge. Ordered from STREET.
 **Step 1 is in (Dec 28, shipped unverified):** the street with the sign joins the corner of Home Street and Main Street from the south, START begins there (`?town=3&begin=1`, `docs/areas/town.md`). 
-**Step 2, first half is in (Dec 28, shipped unverified):** the covered bridge into the back country, both ways, without loading. Also in: the gingerbread house stands in the garden behind the tree lot, seen from the park, one walks in and it breaks (`layouts/town3.json`); the fence between the gardens and the tree lot has a gap. Next: test slope, scrapyard.
+**Step 2, first half is in (Dec 28, shipped unverified):** the covered bridge into the back country, both ways, without loading. Also in: the gingerbread house stands in the garden behind the tree lot, seen from the park, one walks in and it breaks (`layouts/town3.json`); the fence between the gardens and the tree lot has a gap.
+**Step 2, second half is in (Dec 28, shipped unverified):** the scrapyard at the west end of Home Street (`layouts/scrapyard.json`, on foot or by car), and the test slope behind the gap at the north end of the west road (`pieces/town/downhill.js`, on foot: logs keep cars out). Every barrier at the end of a road is gone.
 
 ## What is missing
 1. The gardens between the streets are rough: fences to climb, more alleys, roofs as a second way through the town.

@@ -44,7 +44,7 @@ export function cover(S, depth = .2, on = null) {
   // every point in a square round x, z
   const each = (wx, wz, r, f) => { const x = inX(wx, wz), z = inZ(wx, wz), i0 = Math.max(0, Math.floor((x - r - X0) / C)), i1 = Math.min(NX - 1, Math.ceil((x + r - X0) / C)), J0 = Math.max(0, Math.floor((z - r - Z0) / C)), J1 = Math.min(NZ - 1, Math.ceil((z + r - Z0) / C)); if (i0 > i1 || J0 > J1) return; j0 = Math.min(j0, J0); j1 = Math.max(j1, J1); for (let j = J0; j <= J1; j++) for (let i = i0; i <= i1; i++) { const k = j * NX + i, lx = X0 + (i + .5) * C - x, lz = Z0 + (j + .5) * C - z; H[k] = f(H[k], co * lx + si * lz, co * lz - si * lx); } dirty = true; };
   // he sinks in to the ankles
-  S.ground = (x, z) => { const h = at(x, z); return Math.max(ground(x, z), h > .05 ? h * .55 : 0); };
+  S.ground = (x, z) => { const h = at(x, z); const g = ground(x, z); /* behind the town it goes down the hill, far under the road */ return g < -.02 && h <= .05 ? g : Math.max(g, h > .05 ? h * .55 : 0); };
   return { at, each, ground, mesh: m, step(z, x = -.5) { if (z !== undefined) rows(inZ(x, z)); if (dirty) up(); },
     ...tools(each, C) };
 }
