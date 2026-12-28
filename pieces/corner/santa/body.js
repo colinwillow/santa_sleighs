@@ -4,7 +4,7 @@
 import { kick } from './kick.js';
 import * as T from 'three';
 import { GLTFLoader } from '../../../vendor/GLTFLoader.js';
-import { picture, glb, LOOK } from '../strips.js';
+import { shared, glb, LOOK } from '../strips.js';
 import { sunlit, sunhigh } from '../day.js';
 import { U, COMMON, LAMP } from '../look.js';
 import { tubed } from '../tubelook.js';
@@ -95,9 +95,9 @@ export function steady(k) { if (!k || k.steady) return k; const u = k.update, hi
   k.update = function () { u.call(k); if (n !== k.bones.length) { n = k.bones.length; good = new Float32Array(n * 16); live = false; } const a = k.boneMatrices, H = k.bones[hips].matrixWorld.elements, ok = H[12] - H[12] === 0 && H[0] - H[0] === 0; let bad = 0; for (let i = 0; i < n; i++) { const e = k.bones[i].matrixWorld.elements, j = i * 16; let sum = 0; for (let q = 0; q < 16; q++) sum += a[j + q]; const x = e[12] - H[12], y = e[13] - H[13], z = e[14] - H[14]; if (ok && sum - sum === 0 && x * x + y * y + z * z < STRAY * STRAY) continue;
       if (!bad++) { if (live && ok) go.fromArray(a, hips * 16).multiply(m.copy(was).invert()); else go.identity(); } k.steady.hits++; k.steady.last = k.bones[i].name; if (live) m.fromArray(good, j).premultiply(go).toArray(a, j); else if (ok) for (let q = 0; q < 16; q++) a[j + q] = a[hips * 16 + q]; }
     if (!bad) { good.set(a.length > n * 16 ? a.subarray(0, n * 16) : a); was.fromArray(a, hips * 16); live = true; } }; return k; }
-const KEPT = new Map(); export async function body(scene, who = ASK, plain = false) {
+export async function body(scene, who = ASK, plain = false) {
   // the solved arms are only fetched to compare (?fix=arms, ?fix=1)
-  const W = WHO[who], old = FIX.arms && W.arms ? (await new GLTFLoader().loadAsync(at(W.arms))).animations : [], pic0 = f => picture(at(f), { type: T.UnsignedShort5551Type }), pic = f => W.many ? KEPT.get(f) || (KEPT.set(f, pic0(f)), KEPT.get(f)) : pic0(f), [g, map, glow] = await Promise.all([glb(new GLTFLoader(), at(W.file)), pic(W.map), pic(W.map.replace('.webp', '_lit.webp'))]);
+  const W = WHO[who], old = FIX.arms && W.arms ? (await new GLTFLoader().loadAsync(at(W.arms))).animations : [], /* one picture for all who wear it */ pic = f => shared(at(f), { type: T.UnsignedShort5551Type }), [g, map, glow] = await Promise.all([glb(new GLTFLoader(), at(W.file)), pic(W.map), pic(W.map.replace('.webp', '_lit.webp'))]);
   // his new head (?head=old: the one before) brings a paint of its own: points of it have their place in it from 2 on
   const NH = who === 'three' && NEWHEAD ? await newHead() : null, FS = NH ? FS0.replace('void main(){', 'uniform sampler2D uFm,uFl; void main(){ float hd=step(1.5,vU.x);').replace('texture(uMap,vU).rgb', 'mix(texture(uMap,vU).rgb,texture(uFm,vU-vec2(2.,0.)).rgb,hd)').replace('texture(uLit,vU).rgb', 'mix(texture(uLit,vU).rgb,texture(uFl,vU-vec2(2.,0.)).rgb,hd)') : W.mouths ? FS0.replace('void main(){', 'uniform sampler2D uMm,uMl; uniform vec4 uMr; uniform vec3 uMc; void main(){ vec2 mq=(vU-uMr.xy)/uMr.zw, md=1./uMc.xy; float mk=uMc.z>.5&&mq.x>0.&&mq.y>0.&&mq.x<1.&&mq.y<1.?1.:0.; float mi=uMc.z-1.; vec2 mu=(clamp(mq,vec2(.004),vec2(.996))+vec2(mod(mi,uMc.x),floor(mi/uMc.x+.001)))*md, mx=dFdx(vU)/uMr.zw*md, my=dFdy(vU)/uMr.zw*md;').replace('texture(uMap,vU).rgb', 'mix(texture(uMap,vU).rgb,textureGrad(uMm,mu,mx,my).rgb,mk)').replace('texture(uLit,vU).rgb', 'mix(texture(uLit,vU).rgb,textureGrad(uMl,mu,mx,my).rgb,mk)') : W.tint ? FS0.replace('void main(){', 'uniform vec3 uTint; void main(){').replace('texture(uMap,vU).rgb', 'texture(uMap,vU).rgb*uTint').replace('texture(uLit,vU).rgb', 'texture(uLit,vU).rgb*uTint') : FS0;
   // drawn mouths (people/mouths.js): one sheet with every mouth, laid over the piece of the paint where his mouth is; 0 = the paint itself

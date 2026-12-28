@@ -25,22 +25,34 @@ const whole = async (src, o) => {
   t.flipY = false; t.premultiplyAlpha = false; t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = o.anisotropy || 4; if (o.type) t.type = o.type; t.needsUpdate = true;
   // in the graphics card: the unpacked picture itself (as big again) can go
   if (window.LEAN && i) t.onUpdate = () => { t.onUpdate = null; const im = t.image; t.source.data = null; if (im?.src) { im.onload = im.onerror = null; im.src = 'data:,'; } }; return t; };
+let coming = null;
 async function strips(src, o) {
   const r = LOOK.r, gl = r.getContext(), G = gl.TEXTURE_2D, next = o.gently ? quiet : frame; if (o.gently) await quiet(); const m = await ask(src, 128); if (m.bad) throw m.bad;
+  // reading it took a while: a sheet looks once more whether there is still room for it, anything else makes room
+  if (!o.sheet) room(weigh(m.W, m.H, o)); else if ((window.VITALS?.tex || 0) + weigh(m.W, m.H, o) > SHEETS.top) { m.l.forEach(c => c.close()); throw 'room'; }
   const small = o.type === T.UnsignedShort5551Type, kind = small ? gl.UNSIGNED_SHORT_5_5_5_1 : gl.UNSIGNED_BYTE; let t = gl.createTexture(); t.src = src;
+  // a sheet on its way over can be told to stop: room for somebody else (room() below)
+  let off = false; const go = () => { if (off) throw 'room'; }; if (o.sheet) coming = () => { off = true; gl.deleteTexture(t); };
   const bind = () => { r.state.activeTexture(gl.TEXTURE0); r.state.bindTexture(G, t); for (const [k, v] of [[gl.UNPACK_FLIP_Y_WEBGL, false], [gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false], [gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE], [gl.UNPACK_ALIGNMENT, 4]]) gl.pixelStorei(k, v); };
   try {
     bind(); gl.texStorage2D(G, Math.floor(Math.log2(Math.max(m.W, m.H))) + 1, small ? gl.RGB5_A1 : gl.RGBA8, m.W, m.H);
     gl.texParameteri(G, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(G, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(G, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(G, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     const e = gl.getExtension('EXT_texture_filter_anisotropic'); if (e) gl.texParameterf(G, e.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(o.anisotropy || 4, r.capabilities.getMaxAnisotropy())); r.state.unbindTexture();
-    let y = 0; for (const c of m.l) { await next(); bind(); gl.texSubImage2D(G, 0, 0, y, c.width, c.height, gl.RGBA, kind, c); r.state.unbindTexture(); y += c.height; c.close(); }
-    await next(); bind(); gl.generateMipmap(G); r.state.unbindTexture(); const x = new T.ExternalTexture(t), mine = t; t = null; /* three.js never frees a picture it was handed: dispose() has to do it here */ x.addEventListener('dispose', () => gl.deleteTexture(mine)); return x;
-  } finally { if (t) gl.deleteTexture(t); }
+    let y = 0; for (const c of m.l) { await next(); go(); bind(); gl.texSubImage2D(G, 0, 0, y, c.width, c.height, gl.RGBA, kind, c); r.state.unbindTexture(); y += c.height; c.close(); }
+    await next(); go(); bind(); gl.generateMipmap(G); r.state.unbindTexture(); const x = new T.ExternalTexture(t), mine = t; t = null; /* three.js never frees a picture it was handed: dispose() has to do it here */ x.addEventListener('dispose', () => gl.deleteTexture(mine)); return x;
+  } finally { if (o.sheet) coming = null; if (t) gl.deleteTexture(t); }
 }
+// on a phone: mb megabytes are about to come. As many sharp sheets as it takes go first, the furthest before the others; their small copies are there at once. tend() brings them back when there is room
+export function room(mb) { if (!LOOK.lean) return; for (;;) { const s = SHEETS.list.filter(s => s.sharp).sort((a, b) => b.d - a.d)[0]; if ((window.VITALS?.tex || 0) + mb <= SHEETS.top) return; if (coming) { coming(); coming = null; } else if (s) drop(s); else return; } }
+const weigh = (w, h, o) => w * h * (o.type ? 2 : 4) * 4 / 3 / 1048576;
+// the same picture for everybody who wears it (people: santa/body.js). Whoever takes another one instead gives the old one back with release(); the last one frees it
+const WORN = new Map();
+export function shared(src, o) { let e = WORN.get(src); if (!e) { WORN.set(src, e = { n: 0, p: picture(src, o) }); e.p.then(t => { t.userData.worn = src; }, () => WORN.delete(src)); } e.n++; return e.p; }
+export function release(t) { const src = t?.userData?.worn, e = src && WORN.get(src); if (!e || --e.n > 0) return; WORN.delete(src); t.dispose(); }
 export function picture(src, o = {}) {
   const can = LOOK.r && T.ExternalTexture && self.createImageBitmap && self.Worker;
   // asked for while loading: over to the graphics card at once, not when it is first seen. If the game has begun meanwhile, in strips after all
-  if (!LOOK.play || !can) return whole(src, o).then(t => { if (!LOOK.play) { LOOK.r?.initTexture(t); return t; } if (!can) return t; t.dispose(); return later(src, o); });
+  if (!LOOK.play || !can) return whole(src, o).then(t => { if (!LOOK.play) { room(weigh(t.image?.width || 0, t.image?.height || 0, o)); LOOK.r?.initTexture(t); return t; } if (!can) return t; t.dispose(); return later(src, o); });
   return later(src, o);
 }
 function later(src, o) {
@@ -49,8 +61,9 @@ function later(src, o) {
 
 // The painted sheet of a set (plates.webp, 2048 x 2048) into u.value. ON A COMPUTER with LOOK.soft (street.html, never for the shooting tools; ?small=1 / ?small=0) the start takes the small copy (tools/small.py), a tenth of the size, and sharpen() puts the real ones in its place as soon as he plays, one after the other. Every material has to share the one u.
 // ON A PHONE (LOOK.lean, top of this file) they never all become sharp, that was 200 MB and the iPhone closed the page: the small one always stays there (1.5 MB), and the sharp one (10.7 MB, 16 bits a point) comes only for the sheets whose things stand nearest to the camera, as many as fit under SHEETS.most.
+//   top: MB; before anything big goes over to the graphics card, sharp sheets give way (room() below) until it fits under this
 //   most: MB of pictures altogether up to which another one may become sharp;   near: metres, further away the small one is as good;   stay: so much nearer (m) somebody else has to be before one that is sharp gives way
-export const SHEETS = window.SHEETS = { most: window.LEANER ? 100 : 138, one: 10.7, near: 16, stay: 1.5, every: 700, list: [] };
+export const SHEETS = window.SHEETS = { most: window.LEANER ? 100 : 134, top: 140, one: 10.7, near: 16, stay: 1.5, every: 700, list: [] };
 const due = [], lean = () => LOOK.lean, PHONE = { type: T.UnsignedShort5551Type };
 export async function sheet(src, u) {
   if (lean()) try { const small = u.value = await picture(src.replace('.webp', '_s.webp'), PHONE); SHEETS.list.push({ src, u, small, sharp: null, d: 1e3, bad: 0 }); if (LOOK.play) sharpen(); return; } catch { }
@@ -75,7 +88,7 @@ async function tend(hurry) {
   const rank = s => s.d - (s.sharp ? SHEETS.stay : 0), want = L.filter(s => rank(s) < SHEETS.near).sort((a, b) => rank(a) - rank(b)).slice(0, room), next = want.find(s => !s.sharp), idle = have.filter(s => !want.includes(s)).sort((a, b) => b.d - a.d);
   // one that nobody needs may stay as long as there is room
   if (idle.length && (have.length > room || next && have.length >= room)) { drop(idle[0]); return 1; }
-  if (next) try { const t = await strips(next.src, { ...PHONE, gently: !hurry }); next.sharp = t; next.u.value = t; window.ALIVE?.note('sharp ' + next.src.split('/').at(-2)); return 1; } catch { next.bad++; }
+  if (next) try { const t = await strips(next.src, { ...PHONE, gently: !hurry, sheet: 1 }); next.sharp = t; next.u.value = t; window.ALIVE?.note('sharp ' + next.src.split('/').at(-2)); return 1; } catch (e) { if (e !== 'room') next.bad++; }
 }
 let busy = false;
 export async function sharpen() {
