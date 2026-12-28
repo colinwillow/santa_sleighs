@@ -2,7 +2,7 @@
 import { GIANT as G, KIND } from './numbers.js';
 import { lerp, sm, rnd, damp } from './chaser.js';
 const LIMBS = ['armL', 'armR', 'legL', 'legR'], DUTY = .46, REACH = 1.15, FULL = 8;
-export const snowman = () => ({ id: 'snowman', opt: { lite: 1, seed: 1 }, limbs: LIMBS, skip: /^(sh\d|rope|tie|fl\d|p[ABCH]$|gl\d|g3)/, ...KIND.snowman, aim: { armL: 'fL', armR: 'fR', legL: 'lL', legR: 'lR', head: 'head' }, right: n => /R$/.test(n),
+export const snowman = () => ({ id: 'snowman', opt: { lite: 1, seed: 1 }, limbs: LIMBS, ways: ['snow'], skip: /^(sh\d|rope|tie|fl\d|p[ABCH]$|gl\d|g3)/, ...KIND.snowman, aim: { armL: 'fL', armR: 'fR', legL: 'lL', legR: 'lR', head: 'head' }, right: n => /R$/.test(n),
   zones: { armL: { shell: ['hL'], end: ['fL', 'uL'] }, armR: { shell: ['block', 'hR'], end: ['fR', 'uR'] }, legL: { shell: [], end: ['bl', 'lL'] }, legR: { shell: [], end: ['br', 'lR'] }, head: { shell: ['hat', 'mask', 'skb', 'hA'], end: [] }, body: { shell: ['C0', 'U0', 'A1', 'C1', 'L1', 'U1', 'A0', 'key', 'C2', 'L0', 'A2'], end: [] } },
   whose: n => /^([ufh]L$|cL\d)/.test(n) ? 'armL' : /^([ufh]R$|cR\d|block)/.test(n) ? 'armR' : n === 'lL' || n === 'bl' ? 'legL' : n === 'lR' || n === 'br' ? 'legR' : /^(head|mask|skb|hat|pu\d|scarf|s\d|w\d|v\d)/.test(n) ? 'head' : 'body',
   setup(M) { M.b.ch = FULL; M.b.rub = 1; M.b.up(); M.lean = 0; }, foot: (M, n, o) => o.copy(M.b.feet.find(f => (f.s < 0) === (n === 'legL')).p), mouth(M, open, kick) { const j = M.b.S.jaw; j.to = open ? .85 : .02; j.v += open ? 4 : kick ? -20 : -10; M.b.ks.fill(open ? .6 : 1); }, jolt(M, w) { const S = M.b.S; S.p2.v -= .35; S.r2.v += rnd(-1, 1) * .7; S.jaw.v += 1; if (w === 'head') S.p3.v -= .9; },
