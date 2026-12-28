@@ -3,6 +3,7 @@
 // Who stays sharp: root.userData.sharp = 1 (people, monsters, the sack, the parked sleigh): the nearest SHARP.many of those that are in view and nearer than SHARP.near metres. 2 = always (Santa, the sleigh while he sits in it). Nothing else to do for new things, but smoke, trails and the like whose points are written straight into the world: mesh.userData.at = a point in the middle of it, kept up to date.
 import * as T from 'three';
 import { U } from './look.js';
+import { LOOK } from './strips.js';
 export const SHARP = {
   steps: [2, 1.75, 1.5, 1.25, 1], near: 9, many: 3,
   // slow = longer than this per frame on average (ms), fine = shorter than this; look = seconds measured each time; wait = seconds it must run fine before a step up is tried, doubled each time that was too early, halved when it held
@@ -34,7 +35,8 @@ export function sharp(r, q) {
       const m = o.material; if (m && o.layers.mask) { if (o.isPoints || s > 0 && !flat(m)) list.push(o); else if (m.transparent && !flat(m) && !m.stencilWrite) loose.push(o); } for (const c of o.children) walk(c, s); }; walk(scene, 0);
       some.sort((a, b) => a[0] - b[0]).forEach(([, o], n) => { if (n < SHARP.many) hero.push(o); walk(o, n < SHARP.many ? 1 : -1); });
       for (const o of loose) { where(o, v); const n = v.distanceTo(cam.position); for (const h of hero) { if (root(h).distanceTo(v) < 3 || n < 1.5) { list.push(o); break; } } } for (const o of list) { keep.push(o.layers.mask); o.layers.mask = TOP; } }
-  function draw(scene, cam) { const k = L[i]; r.info.reset(); if (k >= d || !able()) { r.render(scene, cam); return; }
+  // the first scene a page draws is its world: from it a phone knows which painted sheets are near (strips.js)
+  function draw(scene, cam) { if (!LOOK.scene) { LOOK.scene = scene; LOOK.cam = cam; } const k = L[i]; r.info.reset(); if (k >= d || !able()) { r.render(scene, cam); return; }
     const w = Math.max(1, Math.round(size.x * k)), h = Math.max(1, Math.round(size.y * k)); if (!rt || rt.width !== w || rt.height !== h) { if (rt) drop(rt); rt = target(w, h); lay.uniforms.tC.value = rt.texture; lay.uniforms.tZ.value = rt.depthTexture; lay.uniforms.uE.value.set(1 / w, 1 / h, SHARP.crisp); }
     const lm = cam.layers.mask, ac = r.autoClear, au = scene.matrixWorldAutoUpdate; full.copy(PX); scene.updateMatrixWorld(); scene.matrixWorldAutoUpdate = false; mark(scene, cam);
     try { low.set(w, h, full.z * (k / d) ** SHARP.ink); PX.copy(low); r.setRenderTarget(rt); r.render(scene, cam); PX.copy(full); r.setRenderTarget(null); r.autoClear = false; r.clear(); r.render(quad, eye); cam.layers.mask = TOP; r.render(scene, cam); }

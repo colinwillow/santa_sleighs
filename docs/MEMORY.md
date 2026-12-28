@@ -4,7 +4,9 @@
 
 **Budget on a phone: under 150 MB of pictures (textures) at every moment, loading included.** Too much, and Safari closes the page without a word.
 
-**Before anything with a new texture is pushed:** `node tools/mem/gpu.mjs 'town=3&karen=1' --phone` (about a minute). It plays as his phone does (small sheets first, a tap, then the sharp ones) and prints pictures, buffers and sound every 5 s, the biggest by name, and the highest moment. Without `--phone` it measures a computer, where everything is sharp at once.
+**Before anything with a new texture is pushed:** `node tools/mem/gpu.mjs 'town=3&karen=1' --phone` (about a minute). It behaves like his phone (finger, 3 points a pixel, small sheets), walks, waits until the number stands still, and prints now / highest / the biggest pictures by name. `small copies NO` in its line = the page loads the big pictures on a phone: wrong. `--all` = every address in `tools/mem/pages.txt` (about 25 min; add new addresses there), `--at=<commit>` = as it was then, `--pics=<folder>` = a still of each. Table of all: `docs/areas/speedtest.md`.
+
+**Lean or not is decided in one place, `LOOK.lean` at the top of `pieces/corner/strips.js`.** A page of its own has nothing to set.
 
 - 2048 x 2048 = 21 MB, with `{ type: T.UnsignedShort5551Type }` 10.7 MB; 1024 = 5.3 / 2.7 MB. Use the second for every picture without half-transparent parts.
 - A set's `plates.webp` goes through `sheet()` (`pieces/corner/strips.js`). On a phone the small copy always stays, and the sharp one is only there for the sets that stand nearest, as many as fit under `SHEETS.most`. Nothing to do for new sets, but they need their `plates_s.webp` (`tools/small.py`, `ship.sh` does it).
