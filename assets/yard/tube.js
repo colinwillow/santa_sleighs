@@ -3,7 +3,7 @@
 //   acts.out: 1 = burnt out. It hums from the spot 'hum' with the sound 'bd_tube' (a real tube, credited since the street has it): quiet, 7 m, see street/bed.js
 // Two tubes in a cheap dented tray, one end burnt dark; now and then it stutters. Its light is ONE of the painted patches like every porch lamp (kit.js, P.light), greenish white: no light of its own, nothing new per pixel
 import * as T from 'three';
-export const TUBE = { color: [.77, .99, .91], reach: 3.3, below: .75, glow: 0xe6fff0, dull: 0x8d9a8c, burnt: 0x3a3b30,
+export const TUBE = { color: [.80, .92, .93], reach: 3.3, below: .75, glow: 0xe6fff0, dull: 0x8d9a8c, burnt: 0x3a3b30,
   // a stutter every so many seconds, how long, how often in it, how dark it gets; in between it trembles by so much
   every: 6.7, lasts: .55, beats: 31, low: .12, shiver: .05 };
 const h1 = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
