@@ -37,9 +37,10 @@ console.log(id, 'ready', since());
 const f = k => shot[k] ? String(shot[k]) : null;
 await p.evaluate(async ({ fs, real, seed }) => {
   const T = await import('three'), C = window.CORNER || {}, U = window.UU = (await import('/assets/use.js')).uses, code = s => s ? (0, eval)('(' + s.replace(/^(async\s+)?(each|cam|warm|speed)\s*\(/, (m, a) => (a || '') + 'function (') + ')') : null;
+  /* mouths go by the film's own time, not by how long the machine draws */ const SAYS = await import('/assets/says.js').then(m => m.SAYS, () => null); if (SAYS) SAYS.clock = 100;
   const F = window.F = { ...C, H: C.H, P: C.H?.P, S: C.S, cam: C.cam, T, seed, uses: U, V: (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), each: code(fs.each), look: code(fs.cam), speed: code(fs.speed), warm: code(fs.warm), t: 0, stick: null, now: {}, do(k, v = true) { F.now[k] = v; },
     rest: ms => new Promise(k => setTimeout(k, ms)), mix: (a, b, k) => a + (b - a) * k, ease: x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); },
-    run(s, fn) { for (let i = 0, n = Math.round(s * 30); i < n; i++) { fn?.(i / 30); F.one(1 / 60, true); F.one(1 / 60, true); } }, one(dt, blind) { F.tick?.(F); (window.FILMPAGE?.step || C.step)(dt, blind); },
+    run(s, fn) { for (let i = 0, n = Math.round(s * 30); i < n; i++) { fn?.(i / 30); F.one(1 / 60, true); F.one(1 / 60, true); } }, one(dt, blind) { if (SAYS) SAYS.clock += dt; F.tick?.(F); (window.FILMPAGE?.step || C.step)(dt, blind); },
     put(x, z, yaw, cy) { const { H, P, S } = F; P.pos.set(x, S.ground(x, z), z); P.y = P.pos.y; P.vel.set(0, 0, 0); P.yaw = yaw; H.C.face((cy ?? yaw) + Math.PI); H.C.snap(P); },
     go(yaw, k = 1, sprint = false) { F.stick = k ? [Math.sin(yaw) * k, Math.cos(yaw) * k, sprint] : null; }, key(code, down = true) { dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code })); }, tap() { const u = U.now; u?.go?.(F.H); return u?.icon; },
     hand: (t, k = 1) => [Math.sin(t * 1.7 + 1) * .5 + Math.sin(t * 2.9) * .3, Math.sin(t * 1.3 + 4) * .5 + Math.sin(t * 3.7 + 2) * .25, Math.sin(t * 2.1 + 2) * .4].map(x => x * .02 * k),

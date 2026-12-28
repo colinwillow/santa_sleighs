@@ -8,3 +8,4 @@ Idea, shot list and rules: `docs/TRAILER.md`.
 - **The cut:** `python3 tools/trailer/cut.py list.json out.mp4 <folder of the takes>`; music and its beats: `tools/trailer/beats.py`. `mu_brawl`: 118.48 beats a minute, the big entries at 56.35 and 100.95 s.
 - **Handing over:** the recipe (the shot file) goes to main, the film does not. Whoever cuts films it again from the recipe.
 - Finished takes stay out of the repository (`tools/trailer/out/` is ignored).
+- **Santa's shots** (`santa_*.mjs`, what they share: `tools/trailer/santa.js`): line 1 of each says calm or insane, which way it goes and the best part. `&santa=1` in the address brings his throwing hand (milk, eggnog, Christmas ball), which `shot=1` leaves out; `&afar=0` when a monster blinks in and out before the film's lens. Mouths go by the film's own time (`SAYS.clock` in film.mjs).
