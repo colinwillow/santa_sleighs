@@ -32,6 +32,9 @@ export const JOINT = {
   hook: { a: [0, .28, 0], b: [0, .58, 0], face: [1, 0, 0] },
   bell: { a: [0, .2, 0], b: [0, .6, 0], face: [0, 0, 1] },
   icicle: { a: [0, .33, 0], b: [0, .6, 0], face: [0, 0, 1] },
+  // under the fist is room for the left one (the big swing)
+  bat: { a: [0, .245, 0], b: [0, .6, 0], face: [0, 0, 1] },
+  lumber: { a: [0, .245, 0], b: [0, .6, 0], face: [0, 0, 1] },
   star: { a: [0, .15, 0], b: [.1, .15, 0], face: [0, -1, -.5] },
   milk: { a: [0, .27, 0], b: [0, .4, 0], face: [0, 0, 1] },
 };
@@ -76,6 +79,7 @@ const spear = (z, y, x) => ({ first: 'second', at: [x, y, z], rot: [1.5, 0, 0], 
 HOLD.star.fire = { time: .6, hit: .42, keys: [[.25, { at: [-.6, 1.32, -.02], rot: [-.4, 0, 0], twist: -.3 }], [.45, { at: [-.4, 1.2, .5], rot: [.1, 0, 0], twist: -.45 }], [.62, { at: [-.3, 1.0, .48], rot: [.3, 0, 0], twist: -.45 }]] };
 HOLD.icicle = { ...HOLD.hook, s: .95, fire: { time: .9, hit: .36, keys: [[.3, { ...spear(-.12, 1.42, -.56), twist: -.0 }], [.46, { ...spear(.34, 1.34, -.46), twist: -.5 }], [.62, { ...spear(.36, 1.2, -.44), rot: [1.7, 0, 0], twist: -.55 }]] } };
 HOLD.bell = { ...HOLD.hook, s: .85, fire: { time: .95, hit: .3, keys: smash  } };
+HOLD.bat = { ...HOLD.hook, s: 1, fire: { time: .95, hit: .3, keys: smash } }; HOLD.lumber = { ...HOLD.bat };
 HOLD.milk = HOLD.milk_sour = { s: 1, at: [-.7, 1.1, .22], rot: [-.1, 0, -.16], twist: .1, right: ['grip', [0, 1, 0], [.4, 0, 1]], elbowR: [-.5, -1, -.1], fire: { ...HOLD.star.fire, gone: .46, keys: HOLD.star.fire.keys.map(([u, k]) => [u, { ...k, at: [k.at[0] + .05, k.at[1] - .05, k.at[2]] }]) } };
 // hang = in a blow or a throw (santa/act) it hangs in his right fist: how far it is turned round its handle
 HOLD.hook.hang = 0; HOLD.bell.hang = 0; HOLD.star.hang = 0; HOLD.milk.hang = 0;

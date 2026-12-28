@@ -384,3 +384,7 @@ MURRAY IN THE SLEIGH (mu_*.mp3): the takes from images/feedback/push/murray (yel
 THE HATS (assets/garage/hats.js): ro_hats_2 (Roger, the question with a shorter pause) and sv2_hats_1 (Santa) are the two lines from images/feedback/push/dark/1_hats.mp3, only cut apart, generated with ElevenLabs on Colin's account like the other voices. No new noises: di_slide, fi_cloth, ms_clink, st_ratchet, bd_hum_loop (all listed above).
 
 THE LIST (audio/li_*.mp3, assets/list/): Roger li_ro_* (elf_roger_02), Walter li_wa_* (walter_try_36), Karen li_ka_* (neighbor_karen_01), one long take each, generated with ElevenLabs (eleven_v3) on Colin's account and cut; no new noises: everything else is listed above.
+
+THE BASEBALL BAT AND THE FOUR-BY-FOUR (audio/tb_crack_1..3, tb_big_1..2, built by tools/sfx_timber.py): real bats, all CC0, Freesound:
+- "Softball/Baseball Hit" (bowlingballout) https://freesound.org/s/860786/ , "Bat_hit2" (hashtagsmcgee) https://freesound.org/s/851452/ , "Bat Hit 9 FF095.aif" (martinimeniscus) https://freesound.org/s/162886/
+- under them br_wood_1..4, ms_snap, sa_thump (all listed above)
