@@ -33,9 +33,9 @@ const icecream = cab({ ...rims(ICE), clips: { in: './cab/icecream.json' }, door:
   FIT: { lean: -.055, drop: .03, fast: { in: 4.1, out: 4.1 }, near: 7, turn: .85, door: [1.1, .60, 2.2], stand: [1.66, .37], leave: [1.66, .37, -78] },
   HANDS: loose(climb(ICE, grip('doorL', 1.13, 1.175, .52), { in: 'doorL', at: [1.05, 1.52, .37], way: [0, 1, 0], r: .04 }, edge('doorL', 1.06, 1.46, 1.02), post(1.09, 1.60, .30))), ROOM: [[1.75, 1.20, .30], [2.1, .85, .20], [1.7, .35, .40]] });
 // the green truck: up on the bar, then the floor. A long door: he holds it by its rear end
-const truck = cab({ ...rims(TRUCK), press: .7, duck: 1, low: .02, aft: .10, back: .24, chin: .32, clips: { in: './cab/truck.json' }, door: swing('doorL'), whole: 0, track: 1.0, side: .8, top: [.5, 2.2, 0],
+const truck = cab({ ...rims(TRUCK), press: .7, duck: 1, low: .02, aft: .10, back: .24, chin: .32, clips: { in: './cab/truck.json' }, door: swing('doorL'), whole: 0, track: 1.0, side: .8, top: [.5, 2.2, 0], also: () => import('./truckrun.js'),
   FIT: { lean: -.045, drop: .03, fast: { in: 4.1, out: 4.1 }, near: 7, turn: .85, door: [1.15, -.20, 2.3], stand: [1.72, -.50], leave: [1.74, -.55, -78] },
-  HANDS: climb(TRUCK, grip('doorL', 1.135, 1.40, -.35), { in: 'doorL', at: [1.08, 1.45, -.45], way: [0, 1, 0], r: .04 }, edge('doorL', 1.06, 1.495, .30), { ...post(1.0, 1.85, -.58), pole: [-.6, .2, -1] }, [-.2, .1, -.1]), ROOM: [[1.85, .70, .30], [2.3, .30, .20], [1.75, -.50, .40]] });
+  HANDS: climb(TRUCK, grip('doorL', 1.135, 1.629, -.35), { in: 'doorL', at: [1.08, 1.686, -.45], way: [0, 1, 0], r: .04 }, edge('doorL', 1.06, 1.736, .30), { ...post(1.0, 2.138, -.58), pole: [-.6, .2, -1] }, [-.2, .1, -.1]), ROOM: [[1.85, .70, .30], [2.3, .30, .20], [1.75, -.50, .40]] });
 // the tinkerer's car: low like the small one, so he gets in like into that (cab/low.py). Beside him the levers, which he only reaches for when he needs them (tinkerrun.js)
 const SILL = z => ({ in: 'doorFL', at: [1.05, 1.195, z], way: [0, 0, 1], r: .032, flat: 1 }), PILLAR = { in: '', at: [.93, 1.40, .91], way: [0, .67, -.74], r: .03 }, rimT = rimOf(TINKER), restT = elbow(TINKER);
 const tinker = cab({ ...rims(TINKER), press: .55, clips: { in: './cab/tinker_in.json', out: './cab/tinker_out.json' }, door: swing('doorFL'), track: .92, side: .8, top: [.4, 1.7, .4], also: () => import('./tinkerrun.js'),
