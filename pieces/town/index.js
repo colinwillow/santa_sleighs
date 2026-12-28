@@ -12,6 +12,8 @@ import { CUTS, KEEP, GAPS, BOX, GX, ENDS } from './plan.js';
 // ?at=...: start at one of the ways out of the town: x, z, yaw
 const WAYS = { bridge: [-84, -62.6, -Math.PI / 2], scrap: [-91, -6.4, -2.42], /* on the crest, the whole run before him */ slope: [-79.3, -96.5, Math.PI] };
 import { zones, AWAKE } from './zones.js';
+import { shelf } from './shelf.js';
+import { share, SHARE } from '../corner/share.js';
 import { hills } from './hills.js';
 import { club } from './z_club.js';
 import { guns } from './z_guns.js';
@@ -35,7 +37,7 @@ import { ducks, icy } from './ducks.js';
 import { homeward } from './homeward.js';
 import * as LOOP from '../../assets/loop/plan.js';
 // what takes longer than a few milliseconds goes on in the next frame
-let since = 0; const rest = () => { const n = performance.now(); if (n - since < 4 || !window.READY) return null; return new Promise(k => requestAnimationFrame(() => { since = performance.now(); k(); })); };
+const rest = () => share();
 export function begin(S) {
   // ?day=1: morning (../corner/day.js); in his rooms the lamps burn as at night
   { const d = new URLSearchParams(location.search).get('day'); if (d !== null) day(+d || 0); SUN.inside = () => !!(S.indoors || S.shut); }
@@ -62,7 +64,8 @@ export function begin(S) {
     const SM = TW.SM = snowmen(S, cam);
     const LF = TW.LF = W3 && !LOOP.on() && q.get('life') !== '0' ? life(S, H, r, { PL, cars: () => [TW.car?.D.J, TW.CL?.D?.J, TW.GT?.D?.J].filter(Boolean) }) : null;
     if (W3 && LOOP.on()) TW.LP = await (await import('../../assets/loop/run.js')).loop(S, H, cam, { G, PL });
-    Z.begin(P.pos); PL.shade(); Object.defineProperties(TW, Object.getOwnPropertyDescriptors({ Z, E, get in() { return WA.inside || LI.in || !!TW.OUT?.out || !!TW.DOWN?.out; }, step(dt) { LI.step(dt); if (LI.in) return; if (TW.OUT) { TW.OUT.step(dt); if (TW.OUT.out) { if (window.ARM && window.ARM.id !== 'snowball') window.ARM.step(dt); return; } } if (TW.DOWN) { TW.DOWN.step(dt); if (TW.DOWN.out) { if (window.ARM && window.ARM.id !== 'snowball') window.ARM.step(dt); return; } } TW.LP?.step(dt); if (WA.inside) { WA.M.step(dt); return; } Z.step(dt, P.pos); HW.step(dt); /* behind the wheel the eye is as high as the wires over the road: none of them right before it */ if (W3) U.uWn.value = S.ride ? 10 : 0; if (S.steam) { if (S.indoors || S.shut) S.steam.root.visible = false; else S.steam.step(dt, P.pos); } LF?.step(dt); SM.step(P.pos); DU?.step(dt); BARS?.step(P.pos); TW.KA?.step(dt); TW.HA?.step(dt); TW.JOB.step(dt); if (!asked && G.mode === 'play') { asked = true; KA(false); } if (!armed && G.Q.gate > .9) { armed = true; PL.GO.take(true).catch(e => console.warn(e)); } } })); window.TOWN2 = TW; return TW; } };
+    const SF = TW.SF = W3 && !LOOP.on() && q.get('shelf') !== '0' ? shelf(S, P) : null; if (W3) SHARE.fight = () => (S.foes || []).some(f => f.alive !== false && !f.thing && !f.folk && f.pos && Math.hypot(f.pos.x - P.pos.x, f.pos.z - P.pos.z) < 9);
+    Z.begin(P.pos); PL.shade(); Object.defineProperties(TW, Object.getOwnPropertyDescriptors({ Z, E, get in() { return WA.inside || LI.in || !!TW.OUT?.out || !!TW.DOWN?.out; }, step(dt) { LI.step(dt); if (LI.in) return; if (TW.OUT) { TW.OUT.step(dt); if (TW.OUT.out) { if (window.ARM && window.ARM.id !== 'snowball') window.ARM.step(dt); return; } } if (TW.DOWN) { TW.DOWN.step(dt); if (TW.DOWN.out) { if (window.ARM && window.ARM.id !== 'snowball') window.ARM.step(dt); return; } } TW.LP?.step(dt); if (WA.inside) { WA.M.step(dt); return; } Z.step(dt, P.pos); SF?.step(dt); HW.step(dt); /* behind the wheel the eye is as high as the wires over the road: none of them right before it */ if (W3) U.uWn.value = S.ride ? 10 : 0; if (S.steam) { if (S.indoors || S.shut) S.steam.root.visible = false; else S.steam.step(dt, P.pos); } LF?.step(dt); SM.step(P.pos); DU?.step(dt); BARS?.step(P.pos); TW.KA?.step(dt); TW.HA?.step(dt); TW.JOB.step(dt); if (!asked && G.mode === 'play') { asked = true; KA(false); } if (!armed && G.Q.gate > .9) { armed = true; PL.GO.take(true).catch(e => console.warn(e)); } } })); window.TOWN2 = TW; return TW; } };
   return TW;
 }
 // what the first minutes in the garage come to (docs/STORY.md, beat 1), without playing them

@@ -20,6 +20,8 @@ const CLUB = { wall: HZ + WALL, name: 'club',
 const hash = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); };
 const noise = (x, z) => { const i = Math.floor(x), j = Math.floor(z), a = x - i, b = z - j, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b); return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v - .5; };
 const torn = (x, z) => noise(x * 1.1, z * 1.6) * .6 + noise(x * 2.7 + 9, z * 3.3) * .34 + noise(x * 6.1, z * 6.7 + 4) * .16;
+// every ground of this kind goes through one place. Before, each visit wrapped S.ground once more, and what lay under another one could never be taken off again: the sack's cloth asks thousands of times a picture
+const snows = S => S.snows ||= (() => { const l = [], was = S.ground; S.ground = (x, z) => { let y = was(x, z); for (const f of l) y = f(x, z, y); return y; }; return l; })();
 export function grounds(K) {
 const Z = K.wall, KERB = Z + 2.62, ROAD = KERB + .17, SNOW = K.snow(Z, KERB, ROAD), GLOW = K.glow(Z), MIRROR = K.mirror(Z);
 // height of the snow in the club's own axes; under SNOW.low there is none
@@ -47,17 +49,20 @@ function sheet(to) {
 // what stands on its head in the wet asphalt: middle, half width, foot, height, colour
 function ground(o = {}) {
   const wide = o.street !== 0, to = wide ? SNOW.z1 : KERB; let mesh = null, road = null;
+  // the same for whoever asks where he stands: worked out once for a corner of the mesh, straight in between
+  const half = SNOW.cell / 2, NU = Math.ceil(SNOW.x * 2 / half) + 2, NV = Math.ceil((to - Z) / half) + 2; let grid = null; const at = (i, j) => { const n = j * NU + i, y = grid[n]; return y === y ? y : grid[n] = deep(i * half - SNOW.x, Z + j * half); };
+  const lies = (u, v) => { grid ||= new Float32Array(NU * NV).fill(NaN); const p = (u + SNOW.x) / half, q = (v - Z) / half, i = p | 0, j = q | 0, a = p - i, b = q - j; return (at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b; };
   return { get mesh() { return mesh; },
     ready(A) { let mat = null; A.root.traverse(m => { if (!mat && m.material?.fragmentShader?.includes('bool snow') && !m.material.fragmentShader.includes('discard')) mat = m.material; }); mesh = new T.Mesh(sheet(to), mat); mesh.name = K.name + '_snow'; mesh.userData.noShadow = mesh.userData.packed = 1; A.root.add(mesh); },
     show(v) { if (mesh) mesh.visible = v; if (road) road.visible = v; if (window.MUSH?.on) MUSH.mesh.visible = v; },
     // stands in a street now: its snow and its asphalt are that street's own
     lay(S, A, x, z, yaw) {
-      if (S.mats?.solid) mesh.material = S.mats.solid; const before = S.ground, c = Math.cos(yaw), n = Math.sin(yaw), y0 = A.root.position.y; let mirror = [];
-      const over = (X, Zz) => { const b = before(X, Zz), dx = X - x, dz = Zz - z, u = dx * c - dz * n, v = dx * n + dz * c; if (v < Z || v > to || Math.abs(u) > SNOW.x) return b; return Math.max(b, y0 + Math.max(0, deep(u, v))); }; S.ground = over;
+      if (S.mats?.solid) mesh.material = S.mats.solid; const c = Math.cos(yaw), n = Math.sin(yaw), y0 = A.root.position.y; let mirror = [];
+      const over = (X, Zz, b) => { const dx = X - x, dz = Zz - z, u = dx * c - dz * n, v = dx * n + dz * c; if (v < Z || v > to || Math.abs(u) > SNOW.x) return b; return Math.max(b, y0 + Math.max(0, lies(u, v))); }, all = snows(S); all.push(over);
       if (wide && S.road) { const g = new T.PlaneGeometry(26.8, 6.6), P = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < 4; i++) { const u = P.getX(i), v = ROAD + 3.3 - P.getY(i); P.setXYZ(i, x + u * c + v * n, y0 + .012, z - u * n + v * c); uv.setXY(i, v - ROAD - 3.4, u + 9); } road = new T.Mesh(g, S.road.material); road.frustumCulled = false; road.renderOrder = 1; road.userData.noShadow = 1; road.name = K.name + '_road'; S.scene.add(road); }
       // the road's mirror knows only walls that look down the street or up it
       if (Math.abs(n) < .02) { const free = U.uR.value.map((v, i) => i).filter(i => U.uR.value[i].w < 1e-4); for (const [i, [mx, w, y, h, L]] of MIRROR.entries()) { const k = free[i]; if (k == null) break; U.uR.value[k].set(x + mx * c, z + Z * c, y0 + y, w); U.uRC.value[k].set(...L, h); mirror.push(k); } }
-      return () => { if (S.ground === over) S.ground = before; if (road) { S.scene.remove(road); road.geometry.dispose(); road = null; } for (const k of mirror) { U.uR.value[k].set(0, 50, 0, 0); U.uRC.value[k].set(0, 0, 0, 0); } mirror = []; };
+      return () => { const i = all.indexOf(over); if (i >= 0) all.splice(i, 1); if (road) { S.scene.remove(road); road.geometry.dispose(); road = null; } for (const k of mirror) { U.uR.value[k].set(0, 50, 0, 0); U.uRC.value[k].set(0, 0, 0, 0); } mirror = []; };
     } };
 }
 return { SNOW, deep, ground };

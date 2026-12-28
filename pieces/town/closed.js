@@ -43,7 +43,7 @@ export function closed(S, TN) {
   return { root, get L() { return L; }, step(p) {
     // the real house has come: its doors don't open any more, from its first frame on
     for (const t of L) { const A = t.A || (t.u && TN.on.live(t.u)); if (!A || done.has(A)) continue; done.add(A); for (const [part, act] of DOORS[kind(t.o.k)]) { if (!A.acts[act]) continue; A.acts[act].quiet = true; if (part && A.parts[part]) swings(A, { part, act, locked: () => true, /* whoever lives there has a look who it was */ gag: () => A.acts.who?.look() }); } }
-    root.visible = !S.shut && !S.thin; if ((t0 = (t0 + 1) % 12) || !TN.ready) return; /* further off than FAR a nailed plank is a dot, and all of them together 15,000 triangles */ if (p) for (const o of root.children) o.visible = o.userData.doors.some(([x, z]) => Math.hypot(x - p.x, z - p.z) < FAR);
+    root.visible = !S.shut && !S.thin; if ((t0 = (t0 + 1) % 12) || !TN.near) return; /* further off than FAR a nailed plank is a dot, and all of them together 15,000 triangles */ if (p) for (const o of root.children) o.visible = o.userData.doors.some(([x, z]) => Math.hypot(x - p.x, z - p.z) < FAR);
     const l = []; for (const g of TN.list) for (const t of g.items) if (t.m && mine(t)) l.push(t); const k = l.map(t => t.o.k + world(t).elements.map(n => n.toFixed(2))).join(); if (k !== key) { key = k; L = l; build(); }
   } };
 }

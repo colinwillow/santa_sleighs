@@ -16,7 +16,8 @@ export function company() {
     const was = S.loud, q = new T.Vector3(); S.loud = (at, far) => { was?.(at, far); if (!A.inside || !at || (far !== undefined && far < FRIGHT.far)) return; A.root.worldToLocal(q.set(at.x, at.y, at.z)); if (Math.abs(q.x) < HX + .3 && Math.abs(q.z) < HZ + .3 && q.y < CEIL + .5) A.club.bang?.bang(); };
     const G = await import('../../pieces/corner/people/gloria_act.js'); A.club.star = await G.act(A, globalThis.CORNER.H, A.club.evening); E = await elves(A, S);
     struckable(S, A, 'clubdale', [NOOK.at[0] + Math.cos(NOOK.dale) * .82, FY, NOOK.at[1] + Math.sin(NOOK.dale) * .82], (d, hard) => { dale.jolt = 0; dale.big = hard ? 1.7 : 1; dale.dir.copy(d); if (hard) dale.under = 0; fright = 2.2; A.say('ms_coat', .8, .85); }); };
-  return { get elves() { return E; }, ready(B) { A = B; }, clap() { clap = 0; A.club.star?.D.applaud(); }, fright() { fright = 2.2; }, see(P) { me = P; if (!asked && A && near([0, 5]) < 12) come().catch(e => console.warn('guests', e)); },
+  /* fill(): everybody there, before he can open the door (pieces/town/z_club.js); in the try-out they come when he is near */ let come1 = null;
+  return { get elves() { return E; }, ready(B) { A = B; A.fill = () => come1 ||= come().catch(e => console.warn('guests', e)); }, clap() { clap = 0; A.club.star?.D.applaud(); }, fright() { fright = 2.2; }, see(P) { me = P; if (!asked && A && near([0, 5]) < 12) A.fill(); },
     step(dt, p) { clock += dt; if (!A) return; const here = !!A.inside; A.club.star?.idle(dt, here, A.club.sad?.rate ?? 1); if (E && me) E.step(dt, me, here || p.nook.visible, A.club.bang); if (here && !was) E?.came(); was = here; if (!here) return;
       A.hum('bd_hum', .07, 1.2); clinks -= dt; if (clinks < 0) { clinks = 9 + Math.random() * 14; A.say('ms_clink', .14, .8 + Math.random() * .3); }
       const c0 = clap; clap += dt; if (clap < 6) for (const t of [.8, 1.35, 1.95, 2.6, 3.3, 4.6]) if (c0 < t && clap >= t) A.say('dn_flop', .28, 1.5);
