@@ -24,4 +24,4 @@ Plan and his words: `docs/CHASE.md`. Code: `assets/chase/`. Everything one may w
 - **Heat:** after about six seconds it stops by itself, smokes and cools for two.
 - **Pictures and tests:** `CHASE.hands = { x, y, fire, lean, from }` are the thumbs; `from` = metres behind at which a giant begins.
 - **Not in it yet:** milk button, ornament over the tailgate, Nick blowing on the barrels, losing the truck piece by piece, waves, score, the T. rex (waits for Colin's model), a second player.
-- **Limits, one whole loop by script:** upright 165,000 triangles, 137 draws; sideways 174,000, 182. Not tested on a phone.
+- **Limits, one whole loop by script:** upright 161,600 triangles, 136 draws; sideways 178,500, 176. Not tested on a phone.

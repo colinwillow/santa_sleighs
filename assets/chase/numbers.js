@@ -17,4 +17,4 @@ export const KIND = { nutcracker: { size: 2.35, limb: 26, head: 200, trunk: 200,
 // how many at once: at the first moment, after so many seconds, after so many have fallen; gap: metres between two who run; again: seconds until the next one comes; lanes: metres beside the middle of the road
 export const HORDE = { first: 2, most: 3, third: 14, gap: 6, again: 1.3, lanes: [0, -2.9, 2.9], order: ['red', 'spider', 'snowman', 'green'] };
 // the wood beside the road, for this page alone: he looks back at sixty an hour, so trees turn simple sooner than for somebody on foot (metres, see DRESS in assets/road/dress.js)
-export const WOODS = { near: 22, mid: 56, gone: 150, /* the land in larger pieces: fewer draws (assets/road/view.js) */ land: { square: 32, lot: 80 } };
+export const WOODS = { near: 18, mid: 46, gone: 130, /* the land in larger pieces: fewer draws (assets/road/view.js) */ land: { square: 26, lot: 60 } };
