@@ -37,3 +37,8 @@ Controls: left stick flies; right thumb down = boost, resting still too; flick o
 ## Step 4: the towers (`towers.js`)
 - The same jump button finds a water tower's deck (within 46 m) when no arm is down. Up there: rockets at once (8 in the rack instead of 4), and whoever stands still drinks milk: 16 s every shot 1.7 times as strong, thicker strokes. Again after 40 s.
 - After 3.2 s he notices, comes twice as fast and knocks it over with his fist or throws a house at it; walking into it does it too. It tips slowly first (about 3 s), the deck becomes a slope, at the end one is thrown off and Murray catches him. They stand again for the next giant.
+
+## Bigger, and fun at the wheel (`tricks.js`, numbers `TRICK`)
+- Bigger: houses and trees a fifth smaller, longer and slower steps that come down hard, roofs hop and lose their snow within 46 m of a foot, cloud rags round his crown, near him the eye sinks and looks up along him.
+- Close past a shining wheel (9.5 m): tears tin off and hurts it (15, at speed 24). Between his feet: a push, he bends down and looks for the sleigh there for 2.6 s and does not hit. The roll (flick of the left stick) at the last moment: fist or house goes past, he loses his balance.
+- Turret, upright: the eye is higher and to the side so that the sleigh does not hide him.
