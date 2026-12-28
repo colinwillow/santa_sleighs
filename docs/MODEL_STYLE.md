@@ -18,3 +18,9 @@
 **Roger's head:** Colin's model (`models/raw/roger_head.glb`) is taken as it is, hair scraps cut off, wider and shorter (`roger_head_clean.glb`). The simpler drawing was not made.
 **Hair:** painted on the head beats modeled strands; scraps of hair get cut off (Colin's own idea).
 **His motion:** "The reindeer is great. His little trot, his everything is hilarious. It's great for stylized games." Movements for funny animals: by hand, short legs, hoofs planted (`tools/deer`).
+
+## Mouths: who gets which (Colin, Dec 28)
+"One of the downsides of having a physical mouth: it's much harder to do the visemes than with the images. The image style like Karen has actually goes well."
+- WHO TALKS IN WORDS: model with CLOSED, SMOOTH mouth, 8 drawn mouths on it (Karen, Skip, Roger, bartender, Gloria, Pat, Eddie, shop lady).
+- WHO ONLY YELLS OR GRUMBLES: real open mouth (Walter, Nick under his beard).
+- Eyes, lids and brows are always real.
