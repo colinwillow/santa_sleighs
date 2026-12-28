@@ -3,6 +3,8 @@
 
 Pictures: images/feedback/push/naughty/1_from_the_sleigh, 2_the_owner, 3_kids_down (docs/vision/gen_naughty.py). In 3 Nick laughs: wrong, in the game he keeps his face.
 
+**STILL BEING THOUGHT THROUGH, BUILD NOTHING YET (Dec 28).** Colin: Santa brings presents to KIDS, so blowing up houses can be read the wrong way: "I'm not trying to toe that line." He had meant the rescue of children and the naughty list as TWO SEPARATE modes. So picture 1 (rockets and parcels in one flight over homes) is out. My proposal, not decided: list = grown-ups only, he knocks first, on foot, never from the air; presents = quiet mode without weapons; rescue = from toys only; rockets from the sleigh only at toys. Where the text below says otherwise, this paragraph wins.
+
 **Rules**
 1. NOBODY DIES. Everybody always gets out, furious, smoking, in pajamas. It is the HOUSE that gets it. Never a child in a naughty house.
 2. Blue collar, no magic (docs/MORBID.md): the list is a work order on a clipboard. Rockets are stove pipe and gift wrap. The aiming device is an old submarine radar with tape.
