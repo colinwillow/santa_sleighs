@@ -1,4 +1,5 @@
 # FIVE REGIONS, BUILT AROUND THE FIGHT (producer's proposal, Dec 28; drawings images/feedback/push/regions/)
+**Every region is built for two (docs/TWO.md): Santa and Murray, alone with a swap button or with a friend.**
 **Colin:** "brainstorm four or five larger themes for regions ... a big factory, maybe Skip's ... a mountain with some abominable snowman ... fantastical places where you're flying in the sleigh, shooting a giant toy titan, where you gotta multitask, flying the sleigh, shooting it and then putting it on autopilot and launching rockets and then moving in ... little towers that you get to rest on and then he topples them and you gotta get off just in time ... building some of the combat mechanics levels would give me more inspiration ... now it's all story and we haven't really developed many levels." On the look: "I love the aesthetic. It's very indie, illustrated."
 **So from now on: levels and fights first, story second.** Rough and playable before pretty. Each region = ONE thing one does nowhere else.
 
