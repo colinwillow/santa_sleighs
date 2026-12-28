@@ -8,7 +8,7 @@ import { say, hum, soon, playing, addSounds, EAR } from './sound.js';
 import { voice } from './voices.js';
 import { sheet, LOOK } from '../pieces/corner/strips.js';
 import { share } from '../pieces/corner/share.js';
-import { pack } from './pack.js';
+import { pack, sections } from './pack.js';
 
 export const SETS = ['street', 'yard', 'houses', 'homestreet', 'home', 'diner', 'club', 'guns', 'cars', 'monsters', 'snowmen', 'weapons', 'finds', 'junk', 'read', 'wear', 'summer', 'deer'];
 export const LOOSE = { on: false };
@@ -121,7 +121,7 @@ async function fresh(set, id, opt) {
     hit(n) { const s = st[n]; if (!s || s.k || s.to) return false; A.act(n, 1); s.once = true; return true; },
     step(dt, t) { A.moving = false; let was0 = null, back0 = false; for (const k in st) { const s = st[k]; if (s.k !== s.to) { A.moving = true; if (DF) { was0 ||= DF.before(); if (s.to < s.k || (s.once && !acts[k].lasts && s.k + dt / (acts[k].time || .6) >= 1)) back0 = true; } const d = dt / (acts[k].time || .6); const was = s.k; s.k = s.to > s.k ? Math.min(s.to, s.k + d) : Math.max(s.to, s.k - d); for (const [at, name, vol, rate, back] of acts[k].says || []) if (name[0] === '~') continue; else if (back < 0 ? was > s.k && (at >= 1 ? was >= 1 : at < was && at >= s.k) : s.k > was && (at <= 0 ? was <= 0 : at > was && at <= s.k)) say(root, name, vol, rate); acts[k].move?.(s.k, parts, t); if (s.k === 1 && acts[k].lasts) { s.once = false; DF?.done(); } else if (s.once && s.k === 1) { s.once = false; if (DF) was0 = DF.before(); s.k = s.to = 0; acts[k].move?.(0, parts, t); } } } if (was0) DF.after(was0, back0); for (const k in st) if (st[k].k > 0) for (const [at, name, vol, rate, end = 1] of acts[k].says || []) if (name[0] === '~' && st[k].k >= at && st[k].k <= end) hum(root, name.slice(1), vol, rate); for (const f of steps) f(dt, t); one?.check(); A.lit?.(); A.stops?.(); } };
   // all parts in 1 to 4 draws, moving or not (pack.js). LOOSE.on = every part by itself, to compare
-  await rest(); D.got.ready?.(A); await rest(); const mine = all.filter(m => m.parent), other = A.draws - all.length; one = LOOSE.on || opt.loose ? null : pack(root, mine); if (one) { const more = all.filter(m => m.parent && m.layers.mask).length + Math.max(0, other); A.pack = one; Object.defineProperty(A, 'draws', { get: () => one.draws + more }); } DF = A.drift = drift(A, D, () => one?.check()); know(A); return A;
+  await rest(); D.got.ready?.(A); await rest(); const whole = all.filter(m => m.parent), mine = opt.sections ? sections(whole, opt.sections) : whole, other = A.draws - all.length; one = LOOSE.on || opt.loose ? null : pack(root, mine); if (one) { const more = mine.filter(m => m.parent && m.layers.mask).length + Math.max(0, other); A.pack = one; Object.defineProperty(A, 'draws', { get: () => one.draws + more }); } DF = A.drift = drift(A, D, () => one?.check()); know(A); return A;
 }
 
 // its lights take the free places among the six the street can paint; lets go again with the function it returns

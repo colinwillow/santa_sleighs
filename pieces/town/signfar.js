@@ -10,6 +10,8 @@ const LONG = new Set(['position', 'aA', 'aB']);
 export function bake(S) {
   const { root, man } = S.sign, bags = new Map(), v = new T.Vector3(), n3 = new T.Matrix3(), home = new T.Matrix4().compose(new T.Vector3(-5.02 + S.at[0], .32, -11.1 + S.at[1]), new T.Quaternion().setFromEuler(new T.Euler(0, .46, -.02)), new T.Vector3(1.04, .88, 1.04)); root.updateMatrixWorld(true);
   const inv = man.matrixWorld.clone().invert(), all = []; root.traverse(m => { if (!m.isMesh) return; const his = (() => { for (let q = m; q; q = q.parent) if (q === man) return true; return false; })(); if (his) for (let q = m; q !== man; q = q.parent) if (!q.visible) return; const paint = Object.keys(S.mats).find(k => S.mats[k] === m.material); if (paint !== 'solid' && paint !== 'cut' && paint !== 'line') return; all.push({ m, his, paint, land: m.parent.name === 'signland' }); });
+  // the big sign, seen from behind: with its own paint, so it is known by its number among the sign's meshes; the neon only shines to the front
+  { let i = 0; S.sign.board.updateMatrixWorld(true); S.sign.board.traverse(m => { if (!m.isMesh) return; const n = i++, g = m.geometry; if (g.attributes.aL || !g.attributes.aK && !g.attributes.aA) return; all.push({ m, his: false, paint: '@' + n, land: false }); }); }
   all.sort((a, b) => a.his - b.his);
   for (const { m, his, paint, land } of all) {
     let g = m.geometry; const ink = !!g.attributes.aA; if (g.index && !ink) g = g.toNonIndexed(); const M = his ? new T.Matrix4().multiplyMatrices(home, inv).multiply(m.matrixWorld) : m.matrixWorld; g.computeBoundingSphere(); const z = ink ? 0 : v.copy(g.boundingSphere.center).applyMatrix4(M).z;
@@ -24,11 +26,12 @@ export function bake(S) {
 }
 export async function signfar(S) {
   const r = await fetch(new URL('./signfar.bin', import.meta.url)); if (!r.ok) throw new Error('no signfar.bin'); const buf = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), n = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))); let o = 4 + n;
+  const board = []; S.sign.board.traverse(m => { if (m.isMesh) board.push(m); });
   const root = new T.Group(), L = []; root.name = 'signfar'; root.userData.unshelved = true; const inner = new T.Group(); root.add(inner);
   for (const h of head) {
     const g = h.ink ? new T.InstancedBufferGeometry() : new T.BufferGeometry(), At = h.ink ? T.InstancedBufferAttribute : T.BufferAttribute, box = new T.Box3(), v = new T.Vector3(); if (h.ink) { g.setAttribute('position', new T.BufferAttribute(new Float32Array([0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); }
     for (const k in h.at) { const [type, w, norm] = h.at[k], C = TYPES[type], z = h.n * w * C.BYTES_PER_ELEMENT; let a = new C(buf.slice(o, o + z)); o += z; if (LONG.has(k)) { const f = new Float32Array(a.length); for (let i = 0; i < f.length; i++) f[i] = a[i] / (w > 3 && i % 4 === 3 ? 10000 : FORM.unit); a = f; for (let i = 0; i < a.length; i += w) box.expandByPoint(v.fromArray(a, i)); } g.setAttribute(k, new At(a, w, norm)); }
-    g.boundingSphere = box.getBoundingSphere(new T.Sphere()); g.boundingSphere.radius += 1; g.boundingBox = box; if (h.ink) g.instanceCount = h.n; const m = new T.Mesh(g, S.mats[h.paint]); if (h.ink) m.renderOrder = 2; m.userData.noShadow = 1; /* one level down, as in the street itself: lines right under a root are left out from afar (wide.js), and the wires would go */ inner.add(m); L.push([g, h]);
+    g.boundingSphere = box.getBoundingSphere(new T.Sphere()); g.boundingSphere.radius += 1; g.boundingBox = box; if (h.ink) g.instanceCount = h.n; const m = new T.Mesh(g, S.mats[h.paint] || board[+h.paint.slice(1)].material); if (h.ink) m.renderOrder = 2; m.userData.noShadow = 1; /* one level down, as in the street itself: lines right under a root are left out from afar (wide.js), and the wires would go */ inner.add(m); L.push([g, h]);
   }
   return { root, man(on) { for (const [g, h] of L) { const n = h.n - (on ? 0 : h.his); if (h.ink) g.instanceCount = n; else g.setDrawRange(0, n); } } };
 }

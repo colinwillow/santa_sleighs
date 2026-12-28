@@ -18,6 +18,19 @@ const CUT = { fill: 250, hull: 300, ink: 150 }, MOST = 10;
 
 // parts[x].userData.cell = 'kitchen' (on a part or a group above it): what is hidden together is drawn together, apart from the rest, so a hidden cell sends nothing. Each cell costs its own 1 to 4 draws
 const cellOf = (m, root) => { for (let p = m.parent; p && p !== root; p = p.parent) if (p.userData.cell !== undefined) return '|' + p.userData.cell; return ''; };
+// A part as long as a yard is either drawn or not, as a whole. Cut into sections of `long` metres, each a group of its own inside its part, the town sends only those the lens can see (corner/afar.js, sliver). Not a draw more. make(.., .., { sections: 2.5 }); not for parts whose numbers somebody writes into
+export function sections(list, long) {
+  const out = [], v = new T.Vector3();
+  for (const m of list) {
+    const g = m.geometry, ink = !!g.attributes.aA, k = ink ? 1 : 3, P = g.attributes[ink ? 'aA' : 'position'], Q = ink ? g.attributes.aB : P, n = P ? (P.count / k) | 0 : 0; g.computeBoundingSphere();
+    if (n < 40 || !ink && g.index || !m.parent || g.boundingSphere.radius < long * .75 || m.position.lengthSq() || m.quaternion.w !== 1 || m.onBeforeRender !== T.Object3D.prototype.onBeforeRender) { out.push(m); continue; }
+    const bag = new Map(); for (let i = 0; i < n; i++) { v.set(0, 0, 0); if (ink) v.set((P.getX(i) + Q.getX(i)) / 2, 0, (P.getZ(i) + Q.getZ(i)) / 2); else for (let j = 0; j < 3; j++) { v.x += P.getX(i * 3 + j) / 3; v.z += P.getZ(i * 3 + j) / 3; } const c = Math.floor(v.x / long) + ',' + Math.floor(v.z / long); (bag.get(c) || bag.set(c, []).get(c)).push(i); }
+    if (bag.size < 2) { out.push(m); continue; } const part = m.parent, S = part.userData.sections ||= new Map(); part.remove(m);
+    for (const [c, ids] of bag) { const h = ink ? new T.InstancedBufferGeometry() : new T.BufferGeometry(); for (const name in g.attributes) { const a = g.attributes[name]; if (ink && !a.isInstancedBufferAttribute) { h.setAttribute(name, a.clone()); continue; } const w = a.itemSize * k, d = new a.array.constructor(ids.length * w); ids.forEach((i, at) => d.set(a.array.subarray(i * w, i * w + w), at * w)); h.setAttribute(name, new a.constructor(d, a.itemSize, a.normalized)); }
+      if (ink) { h.setIndex(g.index.clone()); h.instanceCount = ids.length; } let q = S.get(c); if (!q) { S.set(c, q = new T.Group()); part.add(q); } const o = new T.Mesh(h, m.material); o.userData = { ...m.userData }; o.renderOrder = m.renderOrder; o.frustumCulled = m.frustumCulled; if (ink) { h.boundingSphere = g.boundingSphere.clone(); h.computeBoundingSphere = () => {}; } else h.computeBoundingSphere(); q.add(o); out.push(o); }
+  }
+  return out;
+}
 // list: the meshes the kit made, each inside its part. Returns { draws, check, live } or null when there is nothing to win.
 export function pack(root, list) {
   root.updateMatrixWorld(true); list = list.filter(m => m.parent && m.geometry.attributes.position && m.matrixWorld.determinant() > 0); const bag = new Map();

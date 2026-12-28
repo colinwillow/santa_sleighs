@@ -13,7 +13,7 @@ export async function warm(r, cam, S, root, now) {
   aside.dispose();
 }
 export async function room({ id, what, front, C, box, heavy, reach, S, H, r, cam }) {
-  const far = await make(front, null, { street: 0 }); let near = null, full = false, job = null, off = null, on = null, t = 0, state = 0, d = 1e9, held = true;
+  const far = await make(front, null, { street: 0, /* its yard reaches from the street to the back: only what the lens sees of it */ sections: 2.5 }); let near = null, full = false, job = null, off = null, on = null, t = 0, state = 0, d = 1e9, held = true;
   const stand = A => { if (on === A) return; if (off) { off(); off = null; } on?.root.removeFromParent(); on = A; if (A) { A.him = H; off = place(S, A, C.x, C.z, C.a); } S.heavy && (S.heavy[id] = [C.x, C.z, reach, ...(A === near && A ? heavy[0] : A ? heavy[1] : [0, 0])]); };
   const soon = () => d < ROOMS.soon, fill = () => job ||= (async () => {
     const A = await make(what, null, { street: 0 }); A.him = H; /* where it will stand: its people look for their places there */ A.root.position.set(C.x, S.ground(C.x, C.z), C.z); A.root.rotation.y = C.a; A.root.updateMatrixWorld(true); await A.fill?.(S); await warm(r, cam, S, A.root, soon); near = A; full = true; if (state === 2) stand(near); })().catch(e => { console.warn(id, e); job = null; });
