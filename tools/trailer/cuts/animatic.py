@@ -12,7 +12,7 @@ karen = lambda n, v=.4, take=None: (take or f'santa_ka{n}', dict(says=(v, SAYS[n
 card = lambda w, who='': ('card', w, who); her = lambda w: ('her', w, ''); draw = lambda n, z0=1.0, z1=1.06, x=.5, y=.5: ('draw', n, (z0, z1, x, y))
 GRUMBLE = ('sv2_ka_1.mp3', FIRST + 64.3 * P, 0)
 L = [
- (0, 'walk_open', dict(at=.1)), (4, 'calm_lamp', dict(hit=(1.571, 5))), (8, 'cookie', dict(at=1.3)),
+ (0, 'walk_open', dict(at=.1)), (4, 'calm_lamp', dict(hit=(1.571, 5))), (8, 'bar_slump', dict(at=1.6)),
  (12, *karen('01', .2, 'on_ka01')), (24, 'tired_dog', dict(says=(.4, SAYS['02']))),
  (30, 'fight_slam', dict(hit=(.848, 31))), (32, 'on_row', dict(hit=(.673, 33))), (34, 'santa_beat', dict(hit=(.908, 35))), (36, 'santa_army_gloves', dict(hit=(1.437, 36))), (37, 'santa_army_pistols', dict(hit=(1.312, 37))), (38, 'santa_pin', dict(hit=(.574, 39))), (40, 'santa_blast', dict(hit=(.215, 40))),
  (42, *karen('03', take='karen_03_close')),
