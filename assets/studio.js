@@ -6,7 +6,7 @@ export function studio(M) {
   const cut = (s, a, b, to) => { const i = s.indexOf(a), j = s.indexOf(b, i); if (i < 0 || j < 0) throw new Error('studio: look.js has changed at ' + a); return s.slice(0, i) + to + s.slice(j + b.length); };
   for (const k of ['solid', 'cut']) { let f = M[k].fragmentShader; f = cut(f, 'float rt=', 'L=normalize(L);', `vec3 L=snow?${g(W)}:${g(D)};`); f = cut(f, 'tru=dot(', ':1.,', `tru=dot(N,${g(D)}), sh=tru>.02?shade(vP,N,j):1.,`); M[k].fragmentShader = f; }
   // small things get a finer shadow edge
-  for (const k of ['solid', 'cut']) M[k].fragmentShader = cut(M[k].fragmentShader, 'p+N*.06+w', ',', 'p+(N*.06+w)*uSoft,').replace('uniform float uT;', 'uniform float uT; uniform float uSoft;');
+  for (const k of ['solid', 'cut']) M[k].fragmentShader = cut(M[k].fragmentShader, 'p+N*(.06+.06*uDay)+w', ',', 'p+(N*.06+w)*uSoft,').replace('uniform float uT;', 'uniform float uT; uniform float uSoft;');
   for (const k of ['solid', 'cut', 'hull', 'line']) M[k].fragmentShader = cut(M[k].fragmentShader, 'return mix(c,fg', ';', 'return c;');
 }
 U.uSoft = { value: 1 };
