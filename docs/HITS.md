@@ -24,6 +24,12 @@ This holds for every NEW enemy. The big ones we had come apart now as well (Coli
 ## What counts as a hit
 One real melee blow = 1. A charged blow, slam or launch = 2. A bomb close by = everything ordinary goes at once (as in Cyanide, `04f_threehit.js`). Guns fill up the same stages: so many shots make one hit, set per gun. Several shells may go in one blow; none is skipped without being seen.
 
+**The nutcracker and what is thrown at him** (tried in `street.html?hunt=nutcracker`, one direct throw every six seconds, no blows in between):
+- Both the Molotov and the ornament bomb end a chapter with every second throw: 1 and 2 hat and jaw plate, 3 and 4 coat and arm.
+- In the last chapter nothing thrown hurts him while he whirls; it counts when he is dizzy or on his way.
+- Molotov: he burns on, and the fire counts a little all the time, most while he is dizzy. The 6th one finished him.
+- Ornament bomb: no fire afterwards. Numbers 5 to 8 all met him whirling and did nothing; he still stood after 8. It wants the dizzy moment.
+
 ## For whoever models it
 - Shells are parts of their own: `shell1`, `shell2` ... in the order they go, each closed on its back too, with its own spot where it comes off. What stays is called `core`.
 - The last stage has its own break pieces (6 to 12 small, 3 to 5 large), made of what the thing is made of.
