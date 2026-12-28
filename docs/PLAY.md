@@ -1,5 +1,7 @@
 # HOW IT PLAYS (Colin's first long play test, Dec 24 evening). Goes before every new place or machine.
 
+**Memory: under 150 MB of pictures on a phone, always. Run `node tools/mem/gpu.mjs '<address>' --phone` before pushing anything with a new texture: `docs/MEMORY.md`.**
+
 The point: the look, the puzzles and the contraptions stay. But it has to be a really fun SHOOTER and BRAWLER, and that was already
 solved and tuned in Cyanide. "I don't necessarily want to reinvent the wheel." So: take Cyanide's controller, guns, throw and hit
 **CYANIDE FIRST (Colin, Dec 25: "my answer to everything: take example from Cyanide. I don't know why we are reinventing the wheel").** Before building or changing any control, button, camera, hold, move, hit or feel: open how Cyanide does it (`colinwillow/jax`, its code and its tuned defaults) and start from that, position and numbers included. Only looks, places, contraptions and gags are our own. Anything that differs on purpose is listed here with the reason.

@@ -101,3 +101,6 @@ Clips come from slim people. On a round body the hands end up in the belly and t
 3. `python tools/stocky/bodyfile.py <id> /tmp/stocky_<id>/solved.glb models/characters/<id>_body.json` for the hands-on system.
 4. A line in `STOCKY.rows` in `src/07h_stocky.js`, then look at it in the game, play camera first. `tools/stocky/audit.py` gives the before table.
 The arms' reach decides what is possible: Santa's is 40 cm, so a front grip sits at most 24 cm ahead of the trigger hand, and big guns go on the one-hand hip carry.
+
+## The mouth (Colin, Dec 28)
+Model every new character with a CLOSED, SMOOTH mouth: no hole, no teeth. The mouths are drawn mouths, switched on the paint: see "HER MOUTH IS DRAWN" in docs/areas/town.md. Exception: Santa and anybody else whose beard covers the mouth. This replaces the older rule of modelling with an open mouth.

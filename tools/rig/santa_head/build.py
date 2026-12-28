@@ -49,6 +49,11 @@ def gone(M,HX):
     I0,P0=M['I'],M['P'];q=P0[I0].mean(1);hd=M['head'][I0].mean(1);cig=M['cig'][I0].max(1);x=abs(q[:,0]);base=(hd>.5)&~HX&(cig<.1)&(q[:,1]<edge(q[:,2])+.002)
     return base&(q[:,1]>-.078-1.6*np.minimum(x,.12)**2)&~((x>SIDE[0])&(q[:,1]<SIDE[1]-.35*(x-SIDE[0])*0)&(abs(P0[I0][:,:,0]).max(1)>.2))|(hd>.27)&(hd<=.5)&~HX&(cig<.1)&(q[:,1]>.0065)&(q[:,1]<edge(q[:,2]))&(q[:,2]<.03),base
 KB,_=gone(OB,HB);KK,_=gone(OK,HK)
+# one lock of his collar on each side stood up dark behind his ear, half of it gone with the old hat: away with both (out.py, neck, is behind it)
+lock=lambda M:(np.linalg.norm(abs(M['P'][M['I']]*[1,0,0])+M['P'][M['I']]*[0,1,1]-np.array([.123,.022,-.171]),axis=2).min(1)<.006)
+KB|=lock(OB);KK|=lock(OK)
+# no line along the upper edge of that fur: with his head turned one looked at the inside of it, black
+_c=OK['P'][OK['I']].mean(1);KK|=(_c[:,1]>-.05)&(_c[:,1]<.06)&(_c[:,2]<-.03)&(abs(_c[:,0])<.24)&~HK
 # field: how far forward the old beard is, seen from the front
 G=.002;X0,Y0,GW,GH=-.4,-.5,401,301   # x: -.4...4, y: -.5...1
 def field(P0,I0,sel):
