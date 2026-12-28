@@ -1,6 +1,7 @@
-# Walter's head as its own model (Colin, Dec 28: "so they can get genuine actual talking heads")
-Attach crop_front.jpg and crop_side.jpg, plus images/feedback/push/reindeer_drive/deer_front.png for the drawing manner.
+# Walter's head as its own model: THE ORIGINAL WALTER (Colin, Dec 28: "I love this version of him the most")
+The older crops crop_front.jpg / crop_side.jpg (short nose, short neck) are out. Valid: v1_front, v1_side, v1_yell, v1_scene (all in v1_all.jpg).
+Attach v1_all.jpg and images/feedback/push/reindeer_drive/deer_front.png (drawing manner only).
 
-> Head and neck only of this same old man, as a model sheet for a 3D character: front view, side view and back view at the same height, plain gray background, even light. Same long face, big nose, long chin, bald crown and white hair at the sides. WITHOUT his glasses. Mouth open in a relaxed oval, dark inside, two crooked yellowish teeth hanging from the upper gum, a simple tongue. Eyes open, looking straight ahead, clear heavy eyelids. Simple bold cartoon style with black ink outlines: big simple shapes, one flat color per area, whole sections in one darker tone with a hard edge, only four or five big wrinkles. Hair in a few chunky tufts, no single hairs. No stubble, no pores, no dots, no fine lines, no soft gradients.
+> Model sheet for a 3D artist: only the head and neck of the old man in the first picture, exactly this version of him: extremely long heavy jaw with a huge drooping chin, long thin pointed nose, long neck stretched forward, bald on top, wild white hair at the sides, big ears, angry eyebrows. Three views side by side at the same height: front, side, back. Mouth open in an angry shout, dark inside, big yellowish teeth above and below, tongue low. WITHOUT his glasses, eyes open and angry. Plain gray background, even light. Bold black ink outlines, big simple shapes, one flat color per area, shadows as whole sections in one darker tone with a hard edge, only a few big wrinkles, hair in chunky tufts. No stubble, no dots, no fine lines, no gradients, no text.
 
-Glasses are made separately (HOME), so that the eyes and brows behind them can move.
+Glasses separately (HOME): thick, brown, square, much too big for him.

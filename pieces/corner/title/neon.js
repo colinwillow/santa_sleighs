@@ -1,6 +1,8 @@
 // Glass, lit enamel, bulbs and the painted glow. One draw for everything that can be lit, one for the glow; every letter has its own number uL[i] from 0 (off) to 1.
 import * as T from 'three';
 import { U, COMMON } from '../look.js';
+// ?loose=1, the film's last picture: red letters with a nearly white core on a dark board, dead glass darker still, so that they read as well as the yellow ones
+export const LOOSE = typeof location !== 'undefined' && new URLSearchParams(location.search).has('loose');
 export const MAX = 32, uL = { value: new Float32Array(MAX).fill(1) };
 const VS = `precision highp float; in vec4 aL; out vec3 vP,vN,vQ; out vec2 vU; flat out vec4 vL; out float vD; uniform float uL[${MAX}]; void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vQ=position; vN=mat3(modelMatrix)*normal; vU=uv; vL=vec4(uL[int(aL.x+.5)],aL.yzw); vec4 q=viewMatrix*w; vD=-q.z; gl_Position=projectionMatrix*q; }`;
 // kinds: 0 glass tube, 1 enamel letter face, 2 its side, 3 bulb, 4 moon face
@@ -16,6 +18,7 @@ void main(){ float v=vL.x,k=vL.y,y=vL.z; vec3 N=normalize(vN),V=normalize(camera
 // the glow is painted: three flat steps with torn edges, laid on the board round each tube and a little in the air
 const GF = COMMON + `uniform sampler2D uSdf; in vec3 vP,vN,vQ; in vec2 vU; flat in vec4 vL; in float vD; out vec4 o;
 void main(){ float d=texture(uSdf,vU).r, n=(texture(uNo,vQ.xy*.55).g-.5)*.16+(texture(uNo,vQ.xy*2.1).g-.5)*.07, a=1.-d+n*(d+.15); float g=mix(.20,.28,vL.z)*st(.80,a)+.13*st(.58,a)+.08*st(.32,a); g*=st(.06,1.-d); vec3 c=mix(vec3(.92,.17,.10),vec3(.86,.55,.10),vL.z); o=vec4(c*g*vL.x*vL.w,1.); }`;
+const FL = LOOSE ? FS.replace('hot=mix(vec3(1.,.84,.66)', 'hot=mix(vec3(1.,.93,.89)').replace('mix(.90,.80,y)-b', 'mix(.70,.80,y)-b').replace('c=mix(g,l,on); }', 'c=mix(g*.62,l,on); }') : FS;
 export class Neon {
   constructor() { this.p = []; this.n = []; this.u = []; this.l = []; this.h = { p: [], u: [], l: [] }; this.cells = []; this.m = new T.Matrix4(); }
   v(P, N, u, l) { const a = new T.Vector3(...P).applyMatrix4(this.m), b = new T.Vector3(...N).transformDirection(this.m); this.p.push(a.x, a.y, a.z); this.n.push(b.x, b.y, b.z); this.u.push(...u); this.l.push(...l); }
@@ -38,7 +41,7 @@ export class Neon {
   meshes(tex) {
     const D = new Uint8Array(384 * 384).fill(255); this.cells.forEach((d, c) => { for (let b = 0; b < 64; b++) for (let a = 0; a < 64; a++) D[((c / 6 | 0) * 64 + b) * 384 + (c % 6) * 64 + a] = d[b * 64 + a]; }); const S = new T.DataTexture(D, 384, 384, T.RedFormat); S.minFilter = S.magFilter = T.LinearFilter; S.needsUpdate = true;
     const uni = { ...U, uL, uSign: { value: tex }, uSdf: { value: S } }, mk = (f, x) => new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: uni, vertexShader: VS.replace('precision highp float;', ''), fragmentShader: f, side: T.DoubleSide, ...x }), geo = (p, n, u, l) => { const g = new T.BufferGeometry(), A = (a, s) => new T.BufferAttribute(new Float32Array(a), s); g.setAttribute('position', A(p, 3)); g.setAttribute('normal', A(n, 3)); g.setAttribute('uv', A(u, 2)); g.setAttribute('aL', A(l, 4)); return g; };
-    const a = new T.Mesh(geo(this.p, this.n, this.u, this.l), mk(FS)), b = new T.Mesh(geo(this.h.p, this.h.p.map((_, i) => i % 3 === 2 ? 1 : 0), this.h.u, this.h.l), mk(GF, { transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor }));
+    const a = new T.Mesh(geo(this.p, this.n, this.u, this.l), mk(FL)), b = new T.Mesh(geo(this.h.p, this.h.p.map((_, i) => i % 3 === 2 ? 1 : 0), this.h.u, this.h.l), mk(GF, { transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor }));
     a.userData.noShadow = b.userData.noShadow = a.userData.neon = b.userData.neon = 1; b.renderOrder = 4; this.p = this.n = this.u = this.l = null; return [a, b];
   }
 }

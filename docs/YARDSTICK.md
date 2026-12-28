@@ -11,3 +11,13 @@ Ground: tracks and brush strokes run towards the vanishing point and lead the ey
 **THE FREEZE FRAME TEST, before every film or sheet goes to the producer:** stop three random pictures, put each beside yardstick.jpg at the same height. Is there a surface larger than a hand in the picture that is only one color? Then it isn't finished. The sky may be calm, it has its clouds.
 **Distance:** what comes near the camera needs all three steps; middle distance 1 and 2; far away only 1. Something built as a far object may not be shown close up.
 **Cost:** detail comes from the painted texture (shared sheets), not from triangles. Limits stay.
+
+## The first style frames are the goal (Colin, Dec 28)
+"The more we can push towards the style of some of these original style frames... some of my favorites, this is like the original Santa." Picture: `images/feedback/push/vision2/6_old_man.jpg` (Nick with the milk, Walter shouting from his porch, the snowman gone flat).
+What makes it, and what the game often lacks:
+1. POSES. Nobody stands straight: Nick leans back with his whole weight on one hip, Walter's neck shoots forward a foot past his feet. One clear line through the body.
+2. PROPORTIONS pushed further than feels safe: tiny head on a mountain, chin as long as the face, glasses too big.
+3. ONE lamp that matters (cold tube over the door) and one warm window; everything else dark and calm.
+4. BIG SHADOW SHAPES across the body with a hard edge, thick outline outside, thin lines inside.
+5. Every corner tells something: milk machine, fuse box, flat snowman still on its blower.
+**Tried in the game (Dec 28):** `images/feedback/push/style/porch.jpg`, what still separates the two and what is cheap: `docs/STYLE_TEST.md`.

@@ -7,7 +7,7 @@ import { round as hitR } from '../solids.js';
 import { loops, area } from './letters.js';
 import { WORDS, AT, YAW, FRONT, DEPTH, TUBE, ARROW, MOON, DRIFTS, outline, letters, tubes, faces, ridge } from './data.js';
 export { WORDS, AT, YAW };
-import { Neon } from './neon.js';
+import { Neon, LOOSE } from './neon.js';
 Object.assign(PL, { tRed: [0, 0, 2048, 640], tYel: [0, 640, 2048, 640], tMoon: [0, 1280, 768, 768] });
 const RUST = 0x8a5a3c, load = u => new Promise((k, x) => { const i = new Image(); i.onload = () => k(i); i.onerror = x; i.src = new URL(u, import.meta.url).href; });
 const flat = (pts, z) => { const g = new T.ShapeGeometry(new T.Shape(pts.map(p => new T.Vector2(...p)))).toNonIndexed(), P = g.attributes.position, xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), u = []; for (let i = 0; i < P.count; i++) { u.push((P.getX(i) - x0) / (x1 - x0), (P.getY(i) - y0) / (y1 - y0)); P.setZ(i, z); } g.setAttribute('uv', new T.BufferAttribute(new Float32Array(u), 2)); return g; };
@@ -29,7 +29,7 @@ function drift(B, a, b, y, h, hang, seed, o = {}) {
   const D = B.solid, p0 = D.p.length - ix.length * 3, n0 = D.n.length - ix.length * 4; ix.forEach((v, i) => { const j = v % n, x = D.p[p0 + i * 3], h = D.p[p0 + i * 3 + 1], L = [.8 - x, 10.5 - h, -3.2], l = Math.hypot(...L), f = [1, 1, 1, 1, .97, .78, .1, -.3, -.6][j], g = Math.sqrt(1 - f * f), o = Math.hypot(L[2], L[1]); [L[0] / l * f, L[1] / l * f + g * -L[2] / o * -.2, L[2] / l * f + g * L[1] / o].forEach((q, k) => { D.n[n0 + i * 4 + k] = q; }); });
 }
 // ?loose=1 (the film's last picture): the lowest board with its arrow is a thing of its own, out.loose, that can come off its bracket
-export async function sign(scene, loose = typeof location !== 'undefined' && new URLSearchParams(location.search).has('loose')) {
+export async function sign(scene, loose = LOOSE) {
   const tex = new T.Texture(await load('./art/sign.webp')); tex.flipY = false; tex.minFilter = T.LinearMipmapLinearFilter; tex.anisotropy = 8; tex.needsUpdate = true;
   let B = new Build(), N = new Neon(); const LET = letters(), idx = {}, words = [], all = [B, N], low = loose ? [new Build(), new Neon()] : all, take = k => { [B, N] = k ? low : all; };
   if (loose) low[0].push(...AT, YAW); B.push(...AT, YAW); const BASE = B.m.clone();
@@ -40,7 +40,7 @@ export async function sign(scene, loose = typeof location !== 'undefined' && new
   for (const W of WORDS) {
     take(W === WORDS[2]); B.push(W.x, W.y, 0, 0, 0, W.rot); const M = BASE.clone().multiply(new T.Matrix4().makeTranslation(W.x, W.y, 0)).multiply(new T.Matrix4().makeRotationZ(W.rot)), w = W.w / 2, h = W.h / 2, k = W.nose || 0;
     const pts = outline(W);
-    board(B, pts, W.pl, W.col ? 0xe6dcc8 : 0xe0d2c4, W.col ? 0x7a5636 : 0xa07b3c); if (k) for (const s of [-1, 1]) B.box(s * (w - k * 1.12) - .02, s * (w - k * 1.12) + .02, -h + .06, h - .06, FRONT, FRONT + .025, { c: 0x6b4a30, t: 'metal', ink: .01 });
+    board(B, pts, W.pl, W.col ? 0xe6dcc8 : loose ? 0x84605e : 0xe0d2c4, W.col ? 0x7a5636 : 0xa07b3c); if (k) for (const s of [-1, 1]) B.box(s * (w - k * 1.12) - .02, s * (w - k * 1.12) + .02, -h + .06, h - .06, FRONT, FRONT + .025, { c: 0x6b4a30, t: 'metal', ink: .01 });
     idx[W.text] = []; W.box = [];
     for (const L of LET.filter(l => WORDS[l.word] === W)) {
       const { id: i, f, box: bx, iso, z: tz, jig, dy } = L, tr = TUBE; idx[W.text].push(i); W.box.push([i, W.x + L.x0 - .13, W.x + L.x1 + .13]); B.push(0, dy, 0, 0, 0, jig); N.m.copy(M).multiply(new T.Matrix4().makeTranslation(0, dy, 0)).multiply(new T.Matrix4().makeRotationZ(jig));
@@ -58,7 +58,7 @@ export async function sign(scene, loose = typeof location !== 'undefined' && new
   for (const [W, list] of [[SI, [-2.35, -2.2, 1.4, 1.52, 2.2]], [NI, [-3.1, -2.95, -2.7, -1.9, -1.78, 2.6, 2.75, 2.95, 3.05]], [SH, [-2.0, -1.0, -.9, -.78, .4, 1.6, 1.75]]]) on(W, (w, h) => list.forEach((x, i) => { const e = Math.max(0, Math.abs(x) - (w - .84)); icicle(B, x, -h + (W.nose ? e * .85 : 0), .1 - (i % 2) * .1, .12 + (i * 37 % 10) * .045); }));
   // the arrow: runs out of the lowest board to the right, with bulbs that chase each other
   take(1); B.push(ARROW.x, ARROW.y, ARROW.z, 0, 0, ARROW.rot); N.m.copy(BASE).multiply(new T.Matrix4().makeTranslation(ARROW.x, ARROW.y, ARROW.z)).multiply(new T.Matrix4().makeRotationZ(ARROW.rot));
-  { board(B, ARROW.pts, 'tRed', 0xe0d2c4, 0xc09a3e, .28); ARROW.bulbs.forEach(([x, y], i) => { const g = new T.CircleGeometry(.088, 10); g.translate(x, y, FRONT + .014); B.add(g, { c: 0x4a3220, ink: 0 }); N.bulb(x, y, FRONT + .04, .062, 24 + i % 3); N.glow((a, b) => Math.max(0, Math.hypot(a - x, b - y) - .062), [x - .24, y - .24, x + .24, y + .24], .2, FRONT + .012, 24 + i % 3, 1, .9); }); }
+  { board(B, ARROW.pts, 'tRed', loose ? 0x84605e : 0xe0d2c4, 0xc09a3e, .28); ARROW.bulbs.forEach(([x, y], i) => { const g = new T.CircleGeometry(.088, 10); g.translate(x, y, FRONT + .014); B.add(g, { c: 0x4a3220, ink: 0 }); N.bulb(x, y, FRONT + .04, .062, 24 + i % 3); N.glow((a, b) => Math.max(0, Math.hypot(a - x, b - y) - .062), [x - .24, y - .24, x + .24, y + .24], .2, FRONT + .012, 24 + i % 3, 1, .9); }); }
   snow(3); for (const [x, l] of [[.24, .34], [.33, .2], [-.6, .16], [-.5, .28]]) icicle(B, x, x > 0 ? -.74 : -.3, .06, l); B.pop(); take(0);
   // the moon, half asleep, in a hat
   const { x: mx, y: my, s: ms, hat: MH } = MOON; B.push(mx, my, 0, 0, 0, MOON.rot); N.m.copy(BASE).multiply(new T.Matrix4().makeTranslation(mx, my, 0)).multiply(new T.Matrix4().makeRotationZ(MOON.rot));

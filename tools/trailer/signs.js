@@ -23,6 +23,6 @@ export async function signs(F) {
   X.spark = (at, n, dir, v = 3.4) => { for (let i = 0; i < n; i++) { const m = new T.Mesh(rod, hot[i % 3]); m.position.copy(at); m.frustumCulled = false; F.S.scene.add(m); flying.push({ m, v: new T.Vector3(...dir).multiplyScalar(v * (.4 + Math.random())).add(new T.Vector3(Math.random() - .5, Math.random() - .3, Math.random() - .5).multiplyScalar(v * 1.1)), t: .25 + Math.random() * .6 }); } };
   X.fly = dt => { for (const f of flying) { f.t -= dt; f.m.visible = f.t > 0; f.v.y -= 9 * dt; f.v.multiplyScalar(Math.exp(-1.2 * dt)); f.m.position.addScaledVector(f.v, dt); f.m.lookAt(look.copy(f.m.position).add(f.v)); f.m.scale.z = Math.min(.34, f.v.length() * .055); } };
   // the street a step darker, and the sign's light reaches further: poles, roofs and snow take its colour
-  X.night = v => { U.uNight.value = v; }; X.reach = 1.7; const was = F.S.scene.onBeforeRender; F.S.scene.onBeforeRender = (...a) => { was?.(...a); for (let k = 2; k < 6; k++) { const p = U.uP.value[k]; if (p.w < 5) p.w *= X.reach; } };
+  X.night = v => { U.uNight.value = v; }; X.reach = 1.7; const was = F.S.scene.onBeforeRender; F.S.scene.onBeforeRender = (...a) => { was?.(...a); for (let k = 2; k < 6; k++) { const p = U.uP.value[k]; if (p.w < 5) p.w *= X.reach; const c = U.uC.value[k]; if (X.red) c.set(c.x * X.red[0], c.y * X.red[1], c.z * X.red[2]); } };
   return X;
 }
