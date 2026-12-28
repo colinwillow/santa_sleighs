@@ -13,6 +13,7 @@ import { rig } from '../../pieces/corner/santa/rig.js';
 import { hands } from '../touch/hand.js';
 import { addSounds, say, hum } from '../sound.js';
 import { gag } from '../gags/gag.js';
+import { DIM } from './lamps.js';
 import { ROOM, AT } from './plan.js';
 import { CAB, LAID, FRONT, BOARD, LIFT, LAMP as HANG_AT, DESK, label, decal } from './hatset.js';
 const HANG = .62, INK = 2.6, HP = Math.PI / 2;
@@ -26,15 +27,15 @@ const room = ([x, y, z]) => [CAB.at[0] + x * Math.cos(CAB.yaw) + z * Math.sin(CA
 export const LAMPS = [{ id: 'hats_hang', at: [HANG_AT.at[0], HANG_AT.y - .02, HANG_AT.at[1]], color: [3.4, 2.15, .98], reach: 1.0, down: 1, k: 0 }, { id: 'hats_desk', at: room(DESK.bulb), color: [1.6, 1.15, .66], reach: .55, down: 1, k: 0 }];
 // ONE LINE PER PICTURE (up, wide, to: assets/gags/gag.js).
 // roger: at [x, z] (up: where he stands when the phone is upright), yaw, bend (of his back), turn and down (of his head, against his yaw), eye [x, y], lid (0 open .. 1 shut), wide (his eyes: 0 as painted .. 1 wide open), hat 'on' | 'belly' (held open before him) | 'low' (the same, sunk) | 'hand' (one in each hand, held up), r, l: what his hands do.
-// light: [lamp, small lamp]
+// light: [lamp, small lamp] on the set.   key: the two hard patches of the room (roomlook.js, lend) on what counts, in the room's own axes: [x, y, z, radius, strength]
 export const BEATS = [
-  { from: 0, up: { eye: [1.62, 1.50, 2.42], look: [.95, .64, 3.18], w: .37, h: .52, to: { eye: [1.56, 1.42, 2.50] } }, wide: { eye: [1.72, 1.34, 2.36], look: [1.06, .70, 3.18], w: .56, h: .36, to: { eye: [1.67, 1.29, 2.42] } }, roger: { at: [.66, 3.10], yaw: 1.05, bend: .26, turn: -.1, down: .45, eye: [.4, -1], lid: 0, hat: 'on', r: 'lift', l: 'hang' }, light: [.45, 1.1] },
-  { from: 1.25, up: { eye: [1.45, 1.50, 3.00], look: [1.45, .62, 3.36], w: .315, h: .40, sm: 1, to: { eye: [1.03, 1.42, 3.02], look: [1.03, .62, 3.36] } }, wide: { eye: [1.25, 1.58, 3.05], look: [1.25, .60, 3.29], w: .44, h: .28, sm: 1, to: { eye: [1.10, 1.44, 3.06], look: [1.10, .60, 3.29] } }, roger: { at: [.10, 2.60], yaw: .95, bend: 0, turn: 0, down: .3, eye: [0, -1], lid: 0, hat: 'on', r: 'hang', l: 'hang' }, light: [.3, 1.3] },
-  { from: 3.25, up: { eye: [1.02, .92, 1.80], look: [1.02, .52, 2.60], w: .23, h: .36, to: { look: [1.02, .54, 2.60], eye: [1.02, .91, 1.86] } }, wide: { eye: [1.02, .92, 1.78], look: [1.02, .57, 2.62], w: .40, h: .26, to: { eye: [1.02, .91, 1.84] } }, roger: { at: [1.02, 2.85], yaw: Math.PI, bend: .04, turn: 0, down: .20, eye: [0, -1], lid: .12, hat: 'belly', r: 'brim', l: 'brim' }, light: [.7, .5] },
-  { from: 4.7, up: { eye: [1.02, .92, 1.98], look: [1.02, .88, 2.85], w: .215, h: .30, to: { eye: [1.02, .92, 2.02] } }, wide: { eye: [1.02, .92, 1.98], look: [1.02, .89, 2.85], w: .36, h: .225, to: { eye: [1.02, .92, 2.02] } }, roger: { at: [1.02, 2.85], yaw: Math.PI, bend: 0, turn: 0, down: .02, eye: [-1, 0], lid: 0, wide: 1, hat: 'low', r: 'brim', l: 'brim' }, light: [.6, .4] },
-  { from: 5.65, up: { eye: [.50, 2.05, .22], look: [.98, .60, 2.12], w: .33, h: .46 }, wide: { eye: [.66, .92, .16], look: [.76, .56, 2.0], w: .68, h: .42 }, roger: { at: [.10, 2.12], up: [.78, 2.92], yaw: Math.PI + .05, bend: 0, turn: -.45, down: .02, eye: [-.8, -.2], lid: 0, wide: .8, hat: 'hand', r: 'show', l: 'hold' }, light: [.8, .5] },
-  { from: 7.7, up: { eye: [1.36, .74, .38], look: [1.50, .60, 1.75], w: .27, h: .40 }, wide: { eye: [1.20, .56, .30], look: [1.27, .57, 1.75], w: .53, h: .34 }, roger: { at: [-1.2, 3.10], yaw: Math.PI, bend: 0, turn: 0, down: 0, eye: [0, 0], lid: 0, hat: 'hand', r: 'show', l: 'hold' }, light: [.6, .4] }];
-export const END = 9.85, DIM = .35;
+  { from: 0, up: { eye: [1.62, 1.50, 2.42], look: [.95, .64, 3.18], w: .37, h: .52, to: { eye: [1.56, 1.42, 2.50] } }, wide: { eye: [1.72, 1.34, 2.36], look: [1.06, .70, 3.18], w: .56, h: .36, to: { eye: [1.67, 1.29, 2.42] } }, roger: { at: [.66, 3.10], yaw: 1.05, bend: .26, turn: -.1, down: .45, eye: [.4, -1], lid: 0, hat: 'on', r: 'lift', l: 'hang' }, light: [.45, 1.1], key: [[1.15, 1.45, 2.75, 1.5, 1.3], [1.15, 1.0, 3.2, 1.0, .5]] },
+  { from: 1.25, up: { eye: [1.45, 1.50, 3.00], look: [1.45, .62, 3.36], w: .315, h: .40, sm: 1, to: { eye: [1.03, 1.42, 3.02], look: [1.03, .62, 3.36] } }, wide: { eye: [1.25, 1.58, 3.05], look: [1.25, .60, 3.29], w: .44, h: .28, sm: 1, to: { eye: [1.10, 1.44, 3.06], look: [1.10, .60, 3.29] } }, roger: { at: [.10, 2.60], yaw: .95, bend: 0, turn: 0, down: .3, eye: [0, -1], lid: 0, hat: 'on', r: 'hang', l: 'hang' }, light: [.3, 1.3], key: [[1.15, 1.6, 3.3, 1.4, .8], [1.15, 1.0, 3.3, .9, .5]] },
+  { from: 3.25, up: { eye: [1.02, .92, 1.80], look: [1.02, .52, 2.60], w: .285, h: .36, to: { look: [1.02, .54, 2.60], eye: [1.02, .91, 1.86] } }, wide: { eye: [1.02, .92, 1.78], look: [1.02, .57, 2.62], w: .40, h: .26, to: { eye: [1.02, .91, 1.84] } }, roger: { at: [1.02, 2.85], yaw: Math.PI, bend: .04, turn: 0, down: .20, eye: [0, -1], lid: .12, hat: 'belly', r: 'brim', l: 'brim' }, light: [.7, .5], key: [[.75, 1.35, 2.15, 1.5, 1.35], [1.3, .9, 2.2, 1.0, .7]] },
+  { from: 4.7, up: { eye: [1.02, .92, 1.98], look: [1.02, .88, 2.85], w: .215, h: .30, to: { eye: [1.02, .92, 2.02] } }, wide: { eye: [1.02, .92, 1.98], look: [1.02, .89, 2.85], w: .36, h: .225, to: { eye: [1.02, .92, 2.02] } }, roger: { at: [1.02, 2.85], yaw: Math.PI, bend: 0, turn: 0, down: .02, eye: [-1, 0], lid: 0, wide: 1, hat: 'low', r: 'brim', l: 'brim' }, light: [.6, .4], key: [[.70, 1.45, 2.15, 1.5, 1.35], [1.5, .9, 2.2, 1.0, .5]] },
+  { from: 5.65, up: { eye: [.50, 2.05, .22], look: [.98, .60, 2.12], w: .33, h: .46 }, wide: { eye: [.66, .92, .16], look: [.76, .56, 2.0], w: .68, h: .42 }, roger: { at: [.10, 2.12], up: [.78, 2.92], yaw: Math.PI + .05, bend: 0, turn: -.45, down: .02, eye: [-.8, -.2], lid: 0, wide: .8, hat: 'hand', r: 'show', l: 'hold' }, light: [.8, .5], key: [[.30, 1.35, 1.45, 1.5, 1.5], [1.35, 1.35, 1.25, 1.2, 1.1]] },
+  { from: 7.7, up: { eye: [1.36, .74, .38], look: [1.50, .60, 1.75], w: .27, h: .40 }, wide: { eye: [1.20, .56, .30], look: [1.27, .57, 1.75], w: .53, h: .34 }, roger: { at: [-1.2, 3.10], yaw: Math.PI, bend: 0, turn: 0, down: 0, eye: [0, 0], lid: 0, hat: 'hand', r: 'show', l: 'hold' }, light: [.6, .4], key: [[1.55, 1.35, 1.15, 1.2, 1.4], [1.0, 1.1, .9, 1.0, .9]] }];
+export const END = 9.85, LOW = .3;
 // his question and its mouth (24 a second of audio/ro_hats_2.mp3); Nick's answer
 const ASK = 5.77, SAYS = 8.42, LOUD = '0001234642475420001000000000134011039855410011122000';
 // Nick turns a bolt over his head: where the jaw is [room], how the spanner stands (radians from upright), how far one pull goes, how many a second
@@ -96,8 +97,6 @@ export default async function hats(S, H, cam, o = {}) {
   // ---- light
   const GL = glow(), pool = (r, c, k) => { const m = new T.Mesh(new T.PlaneGeometry(2 * r, 2 * r), new T.MeshBasicMaterial({ map: GL, color: c, transparent: true, opacity: k, blending: T.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); m.material.toneMapped = false; m.rotation.x = -HP; m.userData.unread = m.userData.noShadow = true; m.renderOrder = 6; A.root.add(m); return m; };
   const onFloor = pool(1.25, 0xc87a30, .55), onTop = pool(.42, 0xffb560, .55), halo = pool(.34, 0xffc878, .8), halo2 = pool(.20, 0xffc878, .8); onFloor.position.set(LAMPS[0].at[0], .012, LAMPS[0].at[2] - .42); onTop.position.set(LAMPS[0].at[0], CAB.h + .004, LAMPS[0].at[2] + .42); halo.position.set(...LAMPS[0].at); halo2.position.set(...LAMPS[1].at);
-  // the garage has a few warm patches of light of its own that move (run.js); while this plays two of them are these lamps
-  const patch = (n, at, r, k) => { const v = U.uP.value[n], c = U.uC.value[n]; if (!v) return; v.set(at[0] + ox, at[1], at[2] + oz, r); c.set(1.0 * k, .72 * k, .36 * k); };
   // ---- the pictures
   let t = 0, n = 1, k = 0, on = false; const m1 = new T.Matrix4(), m2 = new T.Matrix4(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), qe = new T.Quaternion(), a = V(), b = V(), c = V(), d = V(), ONE = V(1, 1, 1);
   const SL = S.scene.children.find(x => x.name === 'sleigh'), y0 = SL?.position.y ?? 0, tall = () => innerWidth < innerHeight, turn = () => { const x = t * BOLT.pace, i = Math.floor(x), f = x - i; return f < .62 ? sm(f / .62) : 1 - sm((f - .62) / .38); };
@@ -106,13 +105,18 @@ export default async function hats(S, H, cam, o = {}) {
   // ---- a hat with the middle of its brim at `at` (world), tipped by `tip` over his nose
   const pose = (m, at, tip, yaw, s = ONE) => { q1.setFromAxisAngle(V(0, 0, 1), -tip); q2.setFromAxisAngle(UP, HP); q1.multiply(q2); q2.setFromAxisAngle(UP, yaw); q1.premultiply(q2); m.compose(at, q1, s); return m.multiply(m2.makeTranslation(0, -RIM, 0)); };
   // a hand that goes up: it swings a little past and settles
-  const up2 = x => x <= 0 ? 0 : 1 - Math.exp(-9 * x) * Math.cos(10 * x);
+  const up2 = x => { if (x <= 0) return 0; x = x * x / (x + .14); return 1 - Math.exp(-9 * x) * Math.cos(9 * x); };
   const worn = (m, k = 0) => m.multiplyMatrices(bone('Head').matrixWorld, m2.copy(up1).invert()).multiply(m2.makeRotationX(.16 * k)).multiply(m2.makeTranslation(0, -.135 * k, .020 * k)).multiply(m2.makeScale(1 + .10 * k, 1, 1 + .16 * k));
   const W46 = new T.Matrix4(), W47 = new T.Matrix4();
   const qw = new T.Quaternion(), qp = new T.Quaternion(), rot = (x, ax, g) => { if (Math.abs(g) < 1e-5) return; x.parent.getWorldQuaternion(qp); x.getWorldQuaternion(qw); q1.setFromAxisAngle(ax, g).multiply(qw); x.quaternion.copy(qp.invert().multiply(q1)); x.updateMatrixWorld(true); };
   const mine = ['Spine', 'Spine1', 'Spine2', 'Neck', 'Head'].map(bone), safe = mine.map(() => new T.Quaternion()), m2q = new T.Quaternion(); let bent = false;
+  // the brim of the opened hat: fingers behind it, thumb inside. Its wall leans outwards there, measured on the opened brim
+  const BRIM = (s, x, y, r) => ({ kind: 'pinch', at: [s * (x + .014), y, .020], n: [-.82 * s, -.57, 0], r, shape: { x: s * x, box: [.018, y - .04, y + .16, .18] } }), BRIMS = { 1: BRIM(1, .204, .285, .012), '-1': BRIM(-1, .200, .235, .008) };
   const PINCH = s => ({ kind: 'pinch', at: [s * .150, RIM + .020, .040], n: [-.55 * s, .75, 0], r: .008, shape: { box: [.19, RIM - .004, RIM + .03, .19] } });
+  // each grip is made ONCE: with a new one every picture the fingers are worked out anew every picture, and twitch
+  const SHOW = PINCH(-1), HOLD = PINCH(1);
   const kept = {}, take = (s, grip, m, pole) => { kept[s] = true; HD.dt = 1 / 60; HD.most = .985; const miss = HD.arm(s, grip, m, pole, null, true); HD.close(s, grip, m, 1, 1 / 60); return miss; }, let_ = s => { if (kept[s]) { HD.loose(s); kept[s] = false; } }, stat = { R: 0, L: 0 };
+  const FI = Object.entries(B.bones).filter(([k]) => /Hand(Thumb|Index|Middle|Ring|Pinky)\d/.test(k)).map(([k, b]) => ({ b, s: /Left/.test(k) ? 'Left' : 'Right', q: new T.Quaternion() })); let calmN = 0;
   function roger(dt) {
     if (bent) mine.forEach((x, i) => x.quaternion.copy(safe[i])); bent = false; const X = BEATS[n - 1].roger, [px, pz] = tall() && X.up || X.at; p.pos.set(px + ox, .035, pz + oz); p.yaw = X.yaw; p.go('pockets'); p.step(dt * .2); mine.forEach((x, i) => safe[i].copy(x.quaternion)); bent = true;
     const fw = V(Math.sin(p.yaw), 0, Math.cos(p.yaw)), left = V(Math.cos(p.yaw), 0, -Math.sin(p.yaw)), at = (x, y, z) => V(p.pos.x, p.pos.y + y, p.pos.z).addScaledVector(left, x).addScaledVector(fw, z);
@@ -123,17 +127,19 @@ export default async function hats(S, H, cam, o = {}) {
     // the hats
     const br = Math.sin(t * 1.7) * .003; O.flare = 0; H46.visible = false; hair.visible = X.hat !== 'on'; worn(W47); BALD.show(X.hat !== 'on');
     // turned round, so that he and whoever stands before him look into it at the back of the lining, where the number is
-    const come = n === 3 ? 1 - Math.exp(-9 * (t - BEATS[2].from + .05)) * Math.cos(11 * (t - BEATS[2].from + .05)) : 1;
+    const come = n === 3 ? .45 + .55 * up2(t - BEATS[2].from) : 1;
     if (X.hat === 'belly' || X.hat === 'low') { pose(W47, at(0, (X.hat === 'low' ? .44 : .47 + .07 * come) + br, .37), HELD.tip + .5 * (1 - come), p.yaw + HP, V(...HELD.size)); O.flare = HELD.open; }
     // one hat after the other goes up, with his two words
     if (X.hat === 'hand') { const u1 = up2(t - ASK + .10), u2 = up2(t - ASK - 1.05); pose(W47, at(-.40, .42 + .62 * u1 + br, .16), 2.9, p.yaw - HP, V(.95, 1, .60)); O.flare = 0; pose(W46, at(.33, .42 + .50 * u2 - br, .16), 2.9, p.yaw - HP, V(.95, 1, .60)); H46.visible = on; flare.value = 0; H46.matrix.multiplyMatrices(W46, up1); H46.matrixWorldNeedsUpdate = true; }
     O.swing(dt); O.hat.matrix.multiplyMatrices(W47, up1); O.hat.matrixWorldNeedsUpdate = true; O.chain.forEach((x, i) => { chain[i].quaternion.copy(rest[i]); if (X.hat === 'belly' || X.hat === 'hand') x.quaternion.copy(rest[i]); });
     // his hands
     for (const s of ['Right', 'Left']) { const w = X[s === 'Right' ? 'r' : 'l'], g = s === 'Left' ? 1 : -1, out = V().addScaledVector(left, g * .8).addScaledVector(fw, -.4).addScaledVector(UP, -.42).normalize(); let on = null, m = null, e = out;
-      if (w === 'brim') { on = PINCH(-g); m = W47; } else if (w === 'show') { on = PINCH(-1); m = W47; } else if (w === 'hold') { on = PINCH(1); m = W46; }
+      if (w === 'brim') { on = BRIMS[-g]; m = W47; } else if (w === 'show') { on = SHOW; m = W47; } else if (w === 'hold') { on = HOLD; m = W46; }
       if (on) { stat[s[0]] = take(s, on, m, e); continue; } let_(s);
       if (w === 'lift') { const [x, y, z] = decal(2, .5, .5, .1, .1, 1, 1, .02)[0]; D.hs_draw.localToWorld(a.set(x + .02, y + .012 + .03 * sm(t, .25, .75), z)); stat[s[0]] = R.hand(s, a, { at: 'tip', fingers: V(.45, -.65, .5), palm: V(-.3, -.8, -.3), lean: 0 }); }
       else if (w === 'hang') R.hand(s, at(g * .25, .30, .06), { at: 'fist', lean: 0, k: 1 }); }
+    // what waits is still: his fingers keep what they had in the first moment of a picture, whatever his idle does with them
+    if (calmN !== n) { calmN = n; for (const x of FI) x.q.copy(x.b.quaternion); } else for (const x of FI) if (!kept[x.s]) x.b.quaternion.copy(x.q);
     // eyes: in the picture of his face only they move, once
     const late = n === 4 && t < BEATS[3].from + .28, i = Math.floor((t - ASK) * 24), loud = i >= 0 ? +(LOUD[i] || 0) / 9 : 0, blink = Math.max(0, 1 - Math.abs(t - 6.85) / .07); wide += ((late ? 0 : X.wide || 0) - wide) * (1 - Math.exp(-28 * dt)); mouth = mix(mouth, loud > .08 ? .18 + .75 * loud : 0, 1 - Math.exp(-26 * dt)); FC.set({ x: late ? 0 : X.eye[0], y: late ? -1 : X.eye[1], lid: Math.max(late ? .2 : X.lid, blink), wide, open: mouth }); }
   let mouth = 0, wide = 0;
@@ -148,14 +154,14 @@ export default async function hats(S, H, cam, o = {}) {
     // his left hand on the spanner, wherever it is on its way round the bolt; the other one, before the camera, lies at his side and hides nothing
     const w = D.hs_wrench, l = -w.rotation.z; RN.hand('Left', w.localToWorld(a.set(0, -.06, 0)), { at: 'fist', along: V(Math.sin(l), Math.cos(l), 0), lean: 0, free: true });
     { const L = N.arm.side; RN.hand('Right', w3([hx + L.at[0], L.at[1], N.at[1] - L.at[2]], a), { at: 'fist', lean: 0, free: true }); } };
-  // the room turned down, one number: how much of its own paint shows without any light, and the patches from its other lamps
-  let self0 = null, low = 1; const dim = k => { self0 ??= U.uSelf.value; U.uSelf.value = self0 * (.35 + .65 * k); low = k; if (k === 1) self0 = null; };
+  // the room's own lamps turned down (lamps.js), and his two lent to it while this plays: [x, y, z, reach of the patch, strength, colour]
+  const dim = k => { DIM.k = k; if (k === 1) { window.GARAGE?.LOOK?.lend('hats_hang', null); window.GARAGE?.LOOK?.lend('hats_desk', null); } }, WARM = [.98, .80, .56];
   // ---- the gag
   D.hs_board.position.set(NICK.at[0], 0, NICK.at[1]); D.hs_floor.position.set(NICK.at[0] + .52, 0, NICK.at[1] - .50); show(true); set(); roger(.016); show(false);
-  const GG = gag(S, H, cam, G, { id: 'hats', at: AT, nick: [NICK.at[0], NICK.at[1], -HP], beats: BEATS, end: END, ready: o.ready, dim: DIM, dark: dim,
+  const GG = gag(S, H, cam, G, { id: 'hats', at: AT, nick: [NICK.at[0], NICK.at[1], -HP], beats: BEATS, end: END, ready: o.ready, dim: LOW, dark: dim,
     sounds: [[0, D.hs_draw, 'gh_open', .6, 1], [.5, D.hs_draw, 'gh_cloth', .5, 1.1], [3.25, B.root, 'gh_cloth', .7, .95], [3.45, B.root, 'gh_bell', .18, 1.6], [ASK, B.root, 'gh_ask', 1.35, 1], [ASK + 1.1, B.root, 'gh_cloth', .35, 1.1], [7.75, D.hs_wrench, 'gh_bolt', .30, .8], [9.25, D.hs_wrench, 'gh_bolt', .35, .8]],
     lines: [[SAYS, () => window.VOICE?.line?.('hats', 1, 1)]],
     begin() { show(true); H.B.nosmoke = false; }, pose(t1, n1, k1) { t = t1; n = n1; k = k1; H.B.nosmoke = n1 === 5; set(); }, over() { show(false); H.B.nosmoke = false; },
-    after(t1, n1, dt) { patch(3, [LAMPS[0].at[0], LAMPS[0].at[1] - .6, LAMPS[0].at[2] - .1], 1.15, .8 * LAMPS[0].k); patch(2, [LAMPS[1].at[0] - .1, LAMPS[1].at[1] - .35, LAMPS[1].at[2] - .25], .6, .6 * LAMPS[1].k); hum(D.hs_cab, 'gh_hum', .28); roger(dt); } });
+    after(t1, n1, dt) { const LK = window.GARAGE?.LOOK; BEATS[n1 - 1].key.forEach(([x, y, z, r, k], i) => LK?.lend(i ? 'hats_desk' : 'hats_hang', [x, y, z, r, k * (i ? 1 : 1 + .02 * Math.sin(t1 * 17) * Math.sin(t1 * 5.1)), WARM])); hum(D.hs_cab, 'gh_hum', .28); roger(dt); } });
   return window.HATS = Object.assign(GG, { p, A, O, FC, stat, H46, W46, W47, BEATS, LAMPS, HELD, NICK, D });
 }

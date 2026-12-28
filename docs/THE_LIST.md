@@ -33,3 +33,6 @@ Pictures: images/feedback/push/naughty/1_from_the_sleigh, 2_the_owner, 3_kids_do
 - Last 20 seconds: the kids. Picked up from a roof the toys hold, and down on quilt and stocking parachutes into the yard with the mattresses.
 - End: the clipboard. Ticked names, wrong houses, "again" in one tap.
 - Nick keeps his straight face, also where picture 3 has him laughing.
+
+## WHO SAYS WHAT (Colin, Dec 28): "If they say anything, it's gotta be funny. Family Guy level."
+All old li_ro_* and li_wa_* / li_ka_* lines are OUT. Proposal, only sound so far (images/feedback/push/listen/list_talk.mp3), NOT chosen yet: **Roger asks what they did, Nick answers in one or two words.** "What'd she do?" "Raisins." / "What'd this guy do?" "Leaf blower." / after the bang "What'd he do?" "...Wrong house." "Should we go back?" "No." / green: "Returned my ladder." / "What'd he d-" BANG / "Why am I on here?" "Keep loading." At most every second or third house, never the same twice in a run, otherwise silence. Walter only makes his old man noise (wv_fist_*) and shakes his fist; Colin will probably record him himself later.
