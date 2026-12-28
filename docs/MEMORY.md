@@ -1,5 +1,7 @@
 # MEMORY: how much the phone may hold (Dec 28, after the game crashed twice on Colin's iPhone)
 
+**What could come next, with numbers (a proposal): `docs/MEMORY_NEXT.md`.**
+
 **Budget on a phone: under 150 MB of pictures (textures) at every moment, loading included.** Too much, and Safari closes the page without a word.
 
 **Before anything with a new texture is pushed:** `node tools/mem/gpu.mjs 'town=3&karen=1' --phone` (about a minute). It plays as his phone does (small sheets first, a tap, then the sharp ones) and prints pictures, buffers and sound every 5 s, the biggest by name, and the highest moment. Without `--phone` it measures a computer, where everything is sharp at once.
