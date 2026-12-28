@@ -10,9 +10,10 @@ export async function number(F, beat, song = 1, from = 60) {
 export const count = (F, t) => { const b = F.L.b, k = Math.floor(b); if (F.beats && k !== F.lastB && t >= 0) { F.beats.push([+t.toFixed(2), k]); F.lastB = k; } F.note = F.beats; };
 // HER STAGE NUMBER (docs/CLUB.md, last chapter):  await stage(F, second of the song)   he sits in the armchair on the left of the catwalk with his milk, she does her number at its end in the sequin showgirl suit (gloria_show.webp): no coat. She never comes near him; Noel and Holly stay at the bar
 //   F.g5 = she, F.nick = { sip, nod, look } 0..1 each, set in each()
-export async function stage(F, from, song = 0) {
+//   own = true: her costume as Colin modelled it (gloria.webp), without the painted suit
+export async function stage(F, from, song = 0, own = false) {
   Object.assign(F, (await import('/tools/trailer/santa.js')).santa(F)); await F.rest(5000); F.run(4); const T = await import('three'), { picture } = await import('/pieces/corner/strips.js'), A = F.A = TRY.A, R = A.root, { H } = F; await F.until(() => A.club.star?.D?.LP, 30); const D = A.club.star.D, g = D.L[0];
-  const [m, l] = await Promise.all(['gloria_show', 'gloria_show_lit'].map(n => picture(`/pieces/corner/people/${n}.webp`))), U = g.p.B.kit.skin.material.uniforms; U.uMap.value = m; U.uLit.value = l; g.wear.on(false); g.wear.on = () => {};
+  const [m, l] = await Promise.all(['gloria_show', 'gloria_show_lit'].map(n => picture(`/pieces/corner/people/${n}.webp`))), U = g.p.B.kit.skin.material.uniforms; if (!own) { U.uMap.value = m; U.uLit.value = l; } g.wear.on(false); g.wear.on = () => {};
   F.w = (x, y, z) => R.localToWorld(F.V(x, y, z)).toArray(); A.club.evening.jump(song, from - 9); F.run(.5); const p = F.w(-2.2, .3, .85); F.put(p[0], p[2], 1.75 + R.rotation.y); F.run(.3); D.visit = () => {}; for (const o of D.L) if (o !== g && o.life !== 'sit') { o.life = 'sit'; o.G.stop(); } A.sitAt(H, SEAT, true); F.g5 = g;
   /* the mirror ball hangs right before her hat in this picture */ if (A.parts.disco) A.parts.disco.position.y += .34;
   await milk(F, T); const step = g.p.step.bind(g.p); g.p.step = dt => { if (g.G.mode === 'dance') { g.p.yaw = R.rotation.y + (F.turn5 ?? TURN); const q = F.w(-1, 0, SPOT); g.p.pos.x = q[0]; g.p.pos.z = q[2]; } step(dt); };
