@@ -1,11 +1,11 @@
-// WALTER'S OWN HEAD (Colin's model, Dec 28: models/raw/walter_head.glb, made ready by tools/rig/walter_head/): head, long thin neck, jaw, lids, hair, glasses. body.js puts it on whoever has `whead` in WHO. ?whead=old = the head before.
+// WALTER'S OWN HEAD (Colin's model, Dec 28: models/raw/walter_head.glb, made ready by tools/rig/walter_head/): head, long thin neck, jaw, lids, hair, glasses. body.js puts it on whoever has `whead` in WHO. Without ?whead=new he has his first head.
+// OFF since Dec 28 (Colin likes the first Walter better): only with ?whead=new, body.js decides.
 // The old head's points go into his neck and its triangles are nothing any more, their number stays, so the lists for afar still fit. The new one is a mesh of its own on the same bones.
 //   const H = await walterhead(B)    B.whead afterwards; B.jaw.value = 0 shut .. 1 as wide as Colin modelled it .. 1.6 a yell;  B.mad.value 0..1
 //   H.set({ shutL, shutR, wideL, wideR, lowL, lowR: lids;  upL, upR, downL, downR, angryL, angryR: brows;  sadL, sadR, sneerL, sneerR: mouth;  x, y: where he looks, -1..1 })   L, R = HIS left and right; nothing set = MOOD
 //   H.lid(left, right) 1 open .. 0 shut (asleep)   H.far(0 near, 1 light, 2 without a line)   H.step(dt, weights of his clips) his bent back and his hair   H.loose(bone, at) = his glasses go onto a bone of their own (struck.js)
 import * as T from 'three';
 import { picture } from '../strips.js';
-export const WHEAD = typeof location === 'undefined' || new URLSearchParams(location.search).get('whead') !== 'old';
 // his face when nobody asks for anything: a scowl, the right side worse than the left
 export const MOOD = { sadL: .8, sadR: 1, shutL: .30, shutR: .38, angryL: .5, angryR: .7, downR: .3, lowL: .2, lowR: .35 };
 // bent back, neck far forward, face up again; radians. Not while he lies, falls or sits (whatever is not in `up`)

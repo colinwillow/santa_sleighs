@@ -7,11 +7,13 @@ import { GLTFLoader } from '../../../vendor/GLTFLoader.js';
 import { picture, glb, LOOK } from '../strips.js';
 import { sunlit, sunhigh } from '../day.js';
 import { U, COMMON, LAMP } from '../look.js';
+import { tubed } from '../tubelook.js';
 import { FIX } from './drunk.js';
 import { head as newHead, NEWHEAD } from './head.js';
 import { mug } from './mug.js';
 import { rogerhead, RHEAD } from '../people/rogerhead.js';
-import { walterhead, WHEAD } from '../people/walterhead.js';
+// Walter is the first one (Colin, Dec 28: "I kinda liked our first Walter better ... I think we just go back to it"). ?whead=new: the head made from the other model, loaded only then
+const WHEAD = typeof location !== 'undefined' && new URLSearchParams(location.search).get('whead') === 'new';
 import { floorAt } from '../../../assets/monsters/path.js';
 // how wide, how deep and how high his short shadow counts, as parts of how tall he is; LEAST: never narrower than this, somebody small is broad; HIGH: so many metres up it is at its smallest, which is LESS smaller
 const WIDE = [.2, .15, .8], HIGH = 2, LESS = .45, LEAST = [.36, .3];
@@ -101,7 +103,7 @@ const KEPT = new Map(); export async function body(scene, who = ASK, plain = fal
   // drawn mouths (people/mouths.js): one sheet with every mouth, laid over the piece of the paint where his mouth is; 0 = the paint itself
   const MO = W.mouths && await Promise.all([pic(W.mouths.map), pic(W.mouths.map.replace('.webp', '_lit.webp'))]);
   // two textures for everybody: his paint, and the self-illuminated one (lit.py), which is what shows where no light falls on him
-  const uni = { ...U, uMap: { value: map }, uLit: { value: glow }, ...(NH ? { uFm: { value: NH.map }, uFl: { value: NH.lit } } : {}), ...(MO ? { uMm: { value: MO[0] }, uMl: { value: MO[1] }, uMr: { value: new T.Vector4(...W.mouths.at) }, uMc: { value: new T.Vector3(...W.mouths.grid, 0) } } : {}), ...(W.tint ? { uTint: { value: new T.Vector3(1, 1, 1) } } : {}), uKey: { value: new T.Vector4(0, 1, 0, 0) }, uWarm: { value: new T.Vector4() }, uInk: { value: W.ink }, projMatY: { value: 2 }, uBelly: { value: new T.Vector3() }, uBeard: { value: new T.Vector3() }, uSmear: { value: new T.Vector3() }, uTwirl: { value: new T.Vector3() }, uGhost: { value: 0 }, uHead: { value: 0 }, uHang: { value: new T.Vector2(...(W.beard || [.4, .17])) } }, mk = (v, f, x) => new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: uni, vertexShader: v, fragmentShader: f, ...x });
+  const uni = { ...U, uMap: { value: map }, uLit: { value: glow }, ...(NH ? { uFm: { value: NH.map }, uFl: { value: NH.lit } } : {}), ...(MO ? { uMm: { value: MO[0] }, uMl: { value: MO[1] }, uMr: { value: new T.Vector4(...W.mouths.at) }, uMc: { value: new T.Vector3(...W.mouths.grid, 0) } } : {}), ...(W.tint ? { uTint: { value: new T.Vector3(1, 1, 1) } } : {}), uKey: { value: new T.Vector4(0, 1, 0, 0) }, uWarm: { value: new T.Vector4() }, uInk: { value: W.ink }, projMatY: { value: 2 }, uBelly: { value: new T.Vector3() }, uBeard: { value: new T.Vector3() }, uSmear: { value: new T.Vector3() }, uTwirl: { value: new T.Vector3() }, uGhost: { value: 0 }, uHead: { value: 0 }, uHang: { value: new T.Vector2(...(W.beard || [.4, .17])) } }, mk = (v, f, x) => new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: uni, vertexShader: v, fragmentShader: f.includes('normalize(uKey') ? tubed(f, 'body') : f, ...x });
   const root = new T.Group(), model = g.scene; root.add(model); root.userData.sharp = who === ASK ? 2 : 1; scene.add(root); let skin, ink, glass; model.traverse(o => { if (o.isSkinnedMesh) { if (o.name === 'ink') ink = o; else if (o.name === 'lenses') glass = o; else skin = o; steady(o.skeleton); } }); uni.uHead.value = skin.skeleton.bones.findIndex(b => b.name === 'mixamorig_Head'); /* a mouth that opens (people/walter_mouth.js) */ const JA = W.jaw && await import('../people/walter_mouth.js'), SH = JA ? JA.cut({ VS, FS, HV, HF }) : { VS, FS, HV, HF }; if (JA) { uni.uJaw = { value: 0 }; uni.uMad = { value: 0 }; JA.build(skin, ink, W.whead && WHEAD); } skin.material = mk(SH.VS, SH.FS); skin.frustumCulled = false; skin.renderOrder = 8; skin.onBeforeRender = (r, s, c) => { uni.projMatY.value = c.projectionMatrix.elements[5]; skin.material.uniformsNeedUpdate = true; };
     const thrown = { skin, ink }, KI = who === 'three' && ink ? kick(thrown, uni.uBelly) : null;
     // glass only takes colour away from what is behind it, so eyes stay as sharp as they are painted; far off it is not there
@@ -129,8 +131,7 @@ const KEPT = new Map(); export async function body(scene, who = ASK, plain = fal
   if (NH) me.mug = mug(me);
   // Roger has a head of his own (?rhead=old: the one before); plain: an elf who is somebody else
   if (who === 'elf' && RHEAD && !plain) me.rhead = await rogerhead(me);
-  // Walter too (?whead=old: the one before)
-  if (W.whead && WHEAD) me.whead = await walterhead(me);
+  if (W.whead && WHEAD) me.whead = await (await import('../people/walterhead.js')).walterhead(me);
   // the people of the street, for afar.js
   if (who !== ASK) (scene.userData.folk ||= new Set()).add(me); return me;
 }
