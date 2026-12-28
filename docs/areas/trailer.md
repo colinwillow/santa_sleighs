@@ -37,6 +37,9 @@ Idea, shot list and rules: `docs/TRAILER.md`.
 - Next cut also takes roger_close (21.5 s) and tired_dog (10.3 s). roger_up not used: a strap of his vacuum runs across his open mouth (stills in roger_1.jpg, rows 3 and 4). FAULT IN THE GAME TOO, to be repaired later.
 
 ## FIGHTS IN THE PARKING LOT (Dec 28, wanted by Colin: "a great place to record some combat was the parking lot")
+
+- In the cut (producer, Dec 28): crowd, sweep, gloves, jump, bomb. The pistols stay out (too full, his face is lost), the snowman is a spare.
+- `lot.js` keeps flying pieces from between the lens and his head (`F.free` = metres round it), in film only.
 Sheet: `images/feedback/push/trailer/lot_1.jpg`. Shared: `tools/trailer/lot.js` (the real waves' enemies; only when and where each one comes is decided there). One recipe each in `tools/trailer/shots/`:
 `lot_crowd` they all come | `lot_sweep` gatling across a row | `lot_jump` shotgun, spider present | `lot_bomb` one ball, five gone (bang at 1.97) | `lot_gloves` one on every beat while he runs | `lot_pistols` to both sides | `lot_snowman` loses its snow and still comes.
 - The new bursts (25115f2e) are in: they can be filmed for good.

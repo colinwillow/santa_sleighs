@@ -14,9 +14,9 @@ GRUMBLE = ('sv2_ka_1.mp3', FIRST + 64.3 * P, 0)
 L = [
  (0, 'walk_open', dict(at=.1)), (4, 'calm_lamp', dict(hit=(1.571, 5))), (8, 'bar_pint', dict(at=.6)),
  (12, *karen('01', .2, 'on_ka01')), (24, 'tired_dog', dict(says=(.4, SAYS['02']))),
- (30, 'fight_slam', dict(hit=(.848, 31), db=-11)), (32, 'on_row', dict(hit=(.673, 33), db=-9)), (34, 'santa_beat', dict(hit=(.908, 35))), (36, 'santa_army_gloves', dict(hit=(1.437, 36))), (37, 'santa_army_pistols', dict(hit=(1.312, 37))), (38, 'santa_pin', dict(hit=(.574, 39))), (40, 'santa_blast', dict(hit=(.215, 40))),
+ (30, 'lot_crowd', dict(hit=(1.3, 31), db=-11)), (32, 'lot_sweep', dict(hit=(1.05, 33), db=-9)), (34, 'lot_gloves', dict(hit=(1.0, 35))), (36, 'lot_jump', dict(hit=(.6, 37))), (38, 'santa_pin', dict(hit=(.574, 39))), (40, 'lot_bomb', dict(hit=(1.97, 41))),
  (42, *karen('03', take='karen_03_close')),
- (48, 'titan_foot', dict(hit=(1.656, 49))), (50, 'roger_close', dict(at=1.2)), (52, 'titan_tub', dict(hit=(1.252, 53))), (54, 'titan_arm', dict(hit=(1.527, 55))), (56, 'titan_burst', dict(hit=(.903, 57), db=-7)),
+ (48, 'titan_foot', dict(hit=(1.656, 49))), (50, 'roger_close', dict(at=1.2)), (52, 'titan_tub', dict(hit=(1.252, 53))), (54, 'titan_rocket', dict(hit=(2.0, 55))), (56, 'titan_burst', dict(hit=(.903, 57), db=-7)),
  (58, *karen('04', take='on_ka04')), (64, 'on_grumble', dict(says=(.6, GRUMBLE[1]), db=-60)), (68, *karen('05', .5, 'on_ka05')),
  (72, 'truck_go', dict(at=.5)), (74, 'car_drift', dict(hit=(1.906, 78))), (80, 'drift_wheel', dict(at=1.45)), (83, 'coupe_open', dict(hit=(.8, 84))),
  (86, *karen('06', take='on_ka06')), (91, 'gloria_dance', dict(at=.5)),
