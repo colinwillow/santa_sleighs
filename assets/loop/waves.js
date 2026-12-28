@@ -1,9 +1,9 @@
 // The toys of one night: three places along the street, one after the other, never all at once. They stand there as harmless things until he comes near; who does not come is fetched.
 //   const W = waves(S, H, GO);  W.night(list);  W.step(dt);  W.end();  W.left = how many of tonight's are still whole;  W.i = which place
-import { WAKE, HP } from './plan.js';
+import { WAKE } from './plan.js';
 export function waves(S, H, GO) {
   const P = H.P; let all = [], i = 0, t = 0, turn = 0;
-  const make = w => { if (w.asked) return; w.asked = true; const mine = turn; (async () => { for (const [id, x, z, a] of w.who) { while (!GO.on || S.shut) { await new Promise(k => setTimeout(k, 200)); if (mine !== turn) return; } const h = await GO.wake(id, [x, z, a], { kind: { wake: WAKE, past: undefined, shy: 0, ...(HP[id] && { hp: HP[id] }) } }); if (mine !== turn) { h?.end(); return; } /* until its first frame it would take itself to be in the middle of the world, right before his gate */ if (h) { h.foe.pos.set(x, S.ground(x, z), z); w.h.push(h); } await new Promise(k => setTimeout(k, 60)); } w.ready = true; })().catch(e => console.warn('loop', e)); };
+  const make = w => { if (w.asked) return; w.asked = true; const mine = turn; (async () => { for (const [id, x, z, a] of w.who) { while (!GO.on || S.shut) { await new Promise(k => setTimeout(k, 200)); if (mine !== turn) return; } const h = await GO.wake(id, [x, z, a], { kind: { wake: WAKE, past: undefined, shy: 0 } }); if (mine !== turn) { h?.end(); return; } /* until its first frame it would take itself to be in the middle of the world, right before his gate */ if (h) { h.foe.pos.set(x, S.ground(x, z), z); w.h.push(h); } await new Promise(k => setTimeout(k, 60)); } w.ready = true; })().catch(e => console.warn('loop', e)); };
   const drop = h => { if (h.buried) return; const k = GO.L.findIndex(m => m.h === h); if (k >= 0) GO.L.splice(k, 1); h.foe.rec?.away?.(); h.end(); GO.count(); };
   const W = {
     get i() { return i; }, get all() { return all; }, get done() { return i >= all.length; }, get left() { return all.reduce((n, w) => n + w.who.length - w.h.filter(h => !h.foe.alive).length, 0); },
