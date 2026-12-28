@@ -224,6 +224,6 @@ The most in the picture while he walks and the camera turns, 844 x 390, headless
 - **Back:** out through the arch (`gate` in `assets/road/areas/back_country.json`) he arrives at the same barrier in the same car, already rolling (`from=country&ride=<car>`, `L.arrive()`). Any car works, one of the debug ones too; the sleigh or on foot: he comes back on foot. The barrier is up again.
 - God mode no longer opens it (`EXITS` in `assets/debug/places.js`). The drift scene is reached by its own link.
 - `assets/cars/drive/seat.js`: put him at the wheel while a loading picture lies over it.
-- Cars are made one after the other now (`assets/cars/drive/index.js`, `line`): the truck and the coupe loading at the same moment took each other's place, and he hung in the truck's door for ever.
+- Cars are made one after the other now (`assets/cars/drive/index.js`, by CARS): the truck and the coupe loading at the same moment took each other's place, and he hung in the truck's door for ever.
 - **The green truck from afar:** standing where it was parked and more than 36 m away, it is the town's light one again (`TOWNTRUCK.light`): 16,000 triangles less, back to the real one at 32 m.
 - Not carried over: the plough job, the time of day.
