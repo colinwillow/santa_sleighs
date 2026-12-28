@@ -89,3 +89,5 @@ town=3&karen=1
 boomhouse=row&sack=1
 arrive=1
 title=1
+town=3&begin=1
+town=3&begin=1&tap=0
