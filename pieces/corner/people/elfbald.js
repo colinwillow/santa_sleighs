@@ -3,6 +3,8 @@
 // The surface and its picture are measured and painted on his own head once: elfbald.json (grid of directions and distances from c, in the axes of his head: x to his left, y up, z ahead) and elfbald.webp
 import * as T from 'three';
 export async function elfBald(B, O) {
+  // his new head (rogerhead.js) has a skull of its own
+  if (B.rhead) return B.rhead.crown;
   const at = n => new URL('./' + n, import.meta.url).href, J = await fetch(at('elfbald.json')).then(r => r.json()), img = await new T.TextureLoader().loadAsync(at('elfbald.webp')), { skin, ink } = B.kit, sk = skin.skeleton, hi = sk.bones.indexOf(B.bones.mixamorig_Head), H = O.paint[0].uniforms.uMap.value;
   const dark = document.createElement('canvas'); dark.width = img.image.width; dark.height = img.image.height; { const g = dark.getContext('2d'); g.drawImage(img.image, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgb(${J.dark.map(x => Math.round(x * 255)).join()})`; g.fillRect(0, 0, dark.width, dark.height); }
   const pic = x => { const t = new T.Texture(x); t.flipY = false; t.colorSpace = H.colorSpace; t.anisotropy = 4; t.wrapS = T.RepeatWrapping; t.needsUpdate = true; return t; }, up = new T.Matrix4().makeRotationFromQuaternion(O.up), W = J.nu + 1, C = new T.Vector3(...J.c), P = [], ix = [], uv = [];
