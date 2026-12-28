@@ -33,7 +33,7 @@ function plain(x, z) {
 }
 // Cleared ground: { x0, x1, z0, z1, h: how high it lies there, e: how soft its edge is, hole: no snow at all (a floor lies there) }. Said before lay() (pieces/town/index.js)
 let CUTS = []; export const carve = l => { CUTS = l; };
-const cut = (x, z, y) => { for (const c of CUTS) { const d = Math.hypot(Math.max(c.x0 - x, x - c.x1, 0), Math.max(c.z0 - z, z - c.z1, 0)), k = 1 - sm(0, c.e || .01, d); if (k > 0) y += (Math.min(y, c.h) - y) * k; } return y; }, cleared = (x, z) => CUTS.some(c => x > c.x0 - .7 && x < c.x1 + .7 && z > c.z0 && z < c.z1);
+const cut = (x, z, y) => { for (const c of CUTS) { const e = c.e || .01; if (x <= c.x0 - e || x >= c.x1 + e || z <= c.z0 - e || z >= c.z1 + e) continue; const d = Math.hypot(Math.max(c.x0 - x, x - c.x1, 0), Math.max(c.z0 - z, z - c.z1, 0)), k = 1 - sm(0, c.e || .01, d); if (k > 0) y += (Math.min(y, c.h) - y) * k; } return y; }, cleared = (x, z) => CUTS.some(c => x > c.x0 - .7 && x < c.x1 + .7 && z > c.z0 && z < c.z1);
 const ROWS = [-13, -LANE, 0, LANE, 13].flatMap(c => c % 13 ? [-3, -2.75, -2.55, 0, 2.55, 2.75, 3].map(o => c + o) : [c]).concat(0);
 const FINE = [-13, -11, -8.5, -6, -4.1, -3, -2.75, -2.55, -1.2, 0, 1.2, 2.55, 2.75, 3, 4.1, 6, 8.5, 11, 13], OUT = [1, 2.2, 3.6, 5.5, 8, 10, 14, 24, 45, 75];
 const LONG = 2.7;

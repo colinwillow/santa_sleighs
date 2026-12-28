@@ -30,20 +30,73 @@ In and out of the club twice:
 | 2. in | 29.3 | 5.7 | 5.2 | 36.5 | 152 | 7746 | 7532 | 5200 | 667 | 371 | 145 | 142 | 1275 | 93 | 208 | 131 | 149 | 668 |
 | 2. out | 29.6 | 6.1 | 5.1 | 40.3 | 91 | 7750 | 7536 | 5203 | 666 | 371 | 192 | 178 | 1278 | 94 | 209 | 137 | 149 | 664 |
 
-## After building, loading and zones (STREET, Dec 28)
-The counts are the point here; this run's ms were up to 40 % slower than another one of nearly the same files (load on the machine).
-| place | step ms | of it render | matrices | p95 | longest | nodes | auto | meshes | visible | skinned | draws | k tris | geometries | textures | shaders | MB pic | MB buf | heap |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| start, just tapped | 29.5 | 7.2 | 1.0 | 58.1 | 107 | 1089 | 1069 | 730 | 414 | 45 | 167 | 176 | 420 | 62 | 117 | 98 | 57 | 364 |
-| start, 20 s later | 18.5 | 4.6 | 0.8 | 27.8 | 36 | 1089 | 1069 | 730 | 414 | 45 | 165 | 158 | 429 | 62 | 117 | 98 | 57 | 367 |
-| the sign street | 22.3 | 5.0 | 1.0 | 34.3 | 47 | 1351 | 1327 | 830 | 413 | 60 | 126 | 108 | 465 | 65 | 125 | 98 | 69 | 476 |
-| corner of Home Street | 29.0 | 7.9 | 1.3 | 50.8 | 93 | 1611 | 1587 | 961 | 520 | 72 | 121 | 141 | 491 | 69 | 131 | 93 | 79 | 500 |
-| Main Street | 41.5 | 12.9 | 1.7 | 70.9 | 177 | 1881 | 1731 | 1148 | 556 | 90 | 101 | 133 | 568 | 75 | 143 | 109 | 89 | 608 |
-| before the club | 47.1 | 13.5 | 1.7 | 80.8 | 337 | 1759 | 1609 | 1151 | 556 | 74 | 95 | 138 | 745 | 79 | 157 | 99 | 108 | 538 |
-| in the club | 27.1 | 5.6 | 1.5 | 41.6 | 166 | 2029 | 1881 | 1257 | 676 | 121 | 122 | 115 | 1551 | 84 | 175 | 137 | 162 | 588 |
-| out again | 24.7 | 6.4 | 1.5 | 35.3 | 63 | 2139 | 1987 | 1361 | 756 | 125 | 172 | 174 | 1622 | 86 | 175 | 137 | 164 | 626 |
-| Main Street, back | 30.8 | 6.6 | 1.9 | 51.7 | 131 | 1587 | 1556 | 971 | 606 | 78 | 175 | 156 | 1709 | 88 | 185 | 99 | 177 | 741 |
-| Home Street | 22.7 | 5.7 | 1.4 | 34.7 | 62 | 1862 | 1831 | 1198 | 623 | 87 | 160 | 164 | 1776 | 88 | 195 | 94 | 185 | 627 |
-| his end of it | 28.4 | 5.8 | 1.7 | 48.8 | 84 | 1967 | 1936 | 1231 | 637 | 89 | 105 | 112 | 1851 | 91 | 211 | 104 | 201 | 802 |
-| back at the corner | 27.7 | 8.0 | 1.7 | 42.5 | 103 | 2139 | 2107 | 1465 | 636 | 84 | 98 | 85 | 2185 | 96 | 222 | 94 | 222 | 773 |
-| where he began | 22.3 | 6.2 | 1.4 | 40.2 | 94 | 1756 | 1723 | 1271 | 468 | 69 | 71 | 63 | 1375 | 93 | 224 | 99 | 199 | 767 |
+## Step 1: the ground is not reckoned anew for every question
+The club's snow comes out of a table (`assets/club/ground.js`), snow of houses hangs in one place in the row of S.ground (`S.snows`, `S.laid`), whatever asks all of S.solids looks first whether a thing is near at all (moves.js, camera.js, path.js), and what is hidden behind the garage gate is reckoned in a worker (`hidden.js`).
+Standing before the club 84 -> 36 ms; Santa himself there 30 -> 8 ms. Compared at 16,720 places: the ground is the same but for 30 torn snow edges, 3 cm at most; the dozing garage has the same triangles.
+
+| place | step ms | of it render | matrices | p95 | longest | nodes | auto | meshes | visible | skinned | draws | k tris | geometries | textures | shaders | MB pic | MB buf | heap | solids | ground us |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| start, 20 s later | 22.3 | 6.0 | 2.0 | 43.3 | 136 | 4913 | 4888 | 3377 | 527 | 251 | 179 | 194 | 604 | 77 | 148 | 99 | 68 | 485 | 603 | 0.4 |
+| before the club | 35.9 | 9.5 | 5.0 | 55.5 | 339 | 7807 | 7595 | 5187 | 613 | 357 | 116 | 149 | 956 | 90 | 187 | 129 | 111 | 705 | 962 | 0.8 |
+| 1. in | 29.7 | 6.5 | 5.9 | 43.1 | 203 | 7747 | 7535 | 5192 | 682 | 362 | 121 | 116 | 1099 | 95 | 204 | 131 | 126 | 788 | 961 | 0.5 |
+| 1. out | 29.6 | 6.3 | 5.6 | 44.5 | 93 | 8256 | 8044 | 5448 | 762 | 361 | 177 | 164 | 1236 | 97 | 205 | 120 | 143 | 952 | 943 | 0.9 |
+| 2. in | 28.3 | 7.3 | 5.5 | 47.6 | 104 | 7771 | 7557 | 5212 | 667 | 370 | 120 | 119 | 1267 | 96 | 212 | 131 | 154 | 751 | 960 | 1.2 |
+| 2. out | 27.7 | 5.8 | 5.4 | 39.8 | 71 | 8258 | 8044 | 5450 | 735 | 363 | 179 | 159 | 1276 | 97 | 221 | 111 | 154 | 713 | 943 | 0.4 |
+
+The whole lap after step 1 (same tool, same machine):
+| place | step ms | of it render | matrices | p95 | longest | nodes | auto | meshes | visible | skinned | draws | k tris | geometries | textures | shaders | MB pic | MB buf | heap | solids | ground us |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| start, just tapped | 18.7 | 5.0 | 1.3 | 32.9 | 92 | 2138 | 2117 | 1384 | 383 | 100 | 166 | 187 | 374 | 60 | 118 | 98 | 43 | 320 | 232 | 0.7 |
+| start, 20 s later | 23.7 | 5.7 | 2.6 | 48.7 | 177 | 5047 | 5022 | 3477 | 487 | 274 | 179 | 194 | 617 | 81 | 148 | 99 | 76 | 510 | 619 | 0.4 |
+| the sign street | 29.9 | 6.1 | 5.1 | 51.1 | 101 | 6374 | 6348 | 4274 | 557 | 311 | 144 | 184 | 787 | 93 | 151 | 99 | 99 | 656 | 892 | 0.7 |
+| corner of Home Street | 26.6 | 5.7 | 5.4 | 41.8 | 97 | 6339 | 6312 | 4249 | 559 | 306 | 143 | 168 | 800 | 91 | 156 | 94 | 103 | 695 | 890 | 0.6 |
+| Main Street | 34.9 | 7.7 | 5.2 | 54.5 | 154 | 6988 | 6797 | 4701 | 598 | 322 | 122 | 140 | 934 | 92 | 179 | 113 | 114 | 662 | 892 | 0.6 |
+| before the club | 34.5 | 7.1 | 5.5 | 51.9 | 87 | 7634 | 7423 | 5044 | 589 | 341 | 99 | 140 | 1038 | 97 | 179 | 113 | 124 | 886 | 961 | 1.2 |
+| in the club | 26.0 | 5.4 | 5.6 | 38.2 | 137 | 7746 | 7535 | 5191 | 685 | 361 | 121 | 115 | 1106 | 100 | 199 | 131 | 135 | 701 | 961 | 0.8 |
+| out again | 29.9 | 6.3 | 6.2 | 42.6 | 172 | 7851 | 7640 | 5201 | 679 | 370 | 143 | 148 | 1232 | 101 | 199 | 137 | 146 | 806 | 962 | 0.5 |
+| Main Street, back | 27.7 | 5.5 | 5.3 | 39.2 | 66 | 7350 | 7139 | 4856 | 659 | 346 | 167 | 154 | 1266 | 103 | 201 | 109 | 156 | 702 | 898 | 0.5 |
+| Home Street | 31.7 | 7.9 | 5.8 | 48.3 | 128 | 7544 | 7333 | 5053 | 670 | 351 | 140 | 148 | 1337 | 108 | 213 | 94 | 175 | 776 | 908 | 0.4 |
+| his end of it | 26.1 | 4.9 | 5.7 | 36.7 | 45 | 7561 | 7350 | 5043 | 564 | 362 | 110 | 129 | 1387 | 111 | 220 | 94 | 191 | 809 | 902 | 0.6 |
+| back at the corner | 25.8 | 5.2 | 5.7 | 38.0 | 74 | 7685 | 7474 | 5140 | 600 | 359 | 92 | 84 | 1411 | 111 | 220 | 94 | 197 | 892 | 918 | 0.5 |
+| where he began | 23.1 | 4.5 | 5.4 | 33.6 | 56 | 7370 | 7159 | 4974 | 468 | 341 | 71 | 65 | 1462 | 110 | 220 | 99 | 198 | 923 | 892 | 0.5 |
+
+**Tried and thrown away:** remembering every object's place and only working out what has moved (7,700 of 7,750 a frame saved, not one place different in 5.9 million). It wins 0.3 ms of 5: what costs is WALKING through thousands of objects, not the sums. Only fewer objects in the scene help.
+The overlay behind the pulse now also says how many objects hang in the scene, how long the game has been up, and "rest": what of a picture's time is neither script nor drawing calls (the graphics chip, the screen's beat, loading and building beside the loop).
+
+## Step 2: what is switched off is not walked through
+At the end of the lap 6,036 of 7,350 objects belonged to something hidden (gingerbread house 875, toy shop 675, a group of 484, half the diner ...) and were gone through before every picture. Now only every eighth time (`pieces/corner/unseen.js`, `?unseen=0` = as before). Whatever has bones, moves as a whole, or was hidden only just now is always gone through, and what is shown is right before it is drawn: compared in 671 pictures, nothing visible was off, hidden parts by 3 cm at most.
+The sack asks for the ground under a point again only once that point has gone a centimetre (`assets/sack/cloth.js`).
+
+| place | step ms | of it render | matrices | p95 | longest | nodes | auto | meshes | visible | skinned | draws | k tris | geometries | textures | shaders | MB pic | MB buf | heap | solids | ground us |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| start, just tapped | 16.4 | 4.5 | 0.9 | 25.2 | 72 | 2149 | 2128 | 1395 | 388 | 100 | 160 | 183 | 372 | 60 | 118 | 98 | 42 | 409 | 232 | 0.5 |
+| start, 20 s later | 19.6 | 5.1 | 1.5 | 38.3 | 95 | 6039 | 6017 | 4118 | 455 | 287 | 176 | 186 | 696 | 81 | 144 | 99 | 77 | 564 | 869 | 0.5 |
+| the sign street | 17.6 | 4.2 | 1.5 | 24.4 | 43 | 6194 | 6168 | 4159 | 440 | 304 | 130 | 115 | 772 | 85 | 150 | 99 | 86 | 659 | 876 | 0.6 |
+| corner of Home Street | 18.9 | 5.3 | 1.7 | 31.3 | 106 | 6754 | 6727 | 4535 | 569 | 314 | 139 | 173 | 970 | 90 | 164 | 94 | 106 | 723 | 890 | 0.8 |
+| Main Street | 24.4 | 6.6 | 2.2 | 41.1 | 149 | 6990 | 6797 | 4703 | 579 | 324 | 118 | 170 | 1026 | 90 | 175 | 113 | 112 | 689 | 892 | 0.4 |
+| before the club | 29.2 | 7.5 | 2.4 | 40.6 | 251 | 7804 | 7591 | 5163 | 591 | 354 | 109 | 182 | 1064 | 93 | 180 | 116 | 123 | 948 | 962 | 0.6 |
+| in the club | 18.4 | 4.8 | 2.1 | 25.7 | 196 | 7855 | 7642 | 5205 | 679 | 374 | 128 | 113 | 1140 | 97 | 203 | 147 | 139 | 718 | 962 | 0.7 |
+| out again | 21.4 | 6.0 | 2.6 | 28.9 | 53 | 7857 | 7644 | 5207 | 663 | 376 | 190 | 176 | 1258 | 99 | 203 | 152 | 145 | 873 | 962 | 0.7 |
+| Main Street, back | 23.7 | 5.2 | 2.6 | 39.0 | 125 | 7352 | 7139 | 4858 | 627 | 348 | 170 | 155 | 1279 | 100 | 203 | 109 | 152 | 728 | 898 | 0.6 |
+| Home Street | 24.1 | 5.6 | 2.5 | 39.2 | 85 | 7540 | 7327 | 5049 | 634 | 353 | 140 | 143 | 1347 | 105 | 215 | 94 | 173 | 925 | 908 | 0.5 |
+| his end of it | 19.9 | 4.7 | 2.2 | 30.4 | 43 | 7563 | 7350 | 5045 | 566 | 364 | 108 | 118 | 1407 | 109 | 222 | 94 | 190 | 943 | 903 | 0.8 |
+| back at the corner | 22.1 | 6.2 | 2.4 | 32.6 | 45 | 7687 | 7474 | 5142 | 598 | 361 | 92 | 84 | 1429 | 108 | 222 | 94 | 195 | 1013 | 918 | 0.4 |
+| where he began | 16.0 | 3.8 | 1.8 | 22.7 | 43 | 7442 | 7229 | 4981 | 472 | 347 | 75 | 75 | 1484 | 107 | 222 | 99 | 197 | 1036 | 893 | 0.4 |
+
+## Step 3: building, loading and zones (STREET, Dec 28)
+With steps 1 and 2 in it. Walked round the club's stage rail: straight from (51.5, -72.5) to the door the walker hangs on its corner until the 90 s are over, now and then for the rest of the lap (rows with the same count of nodes: throw that run away). A person walks round it, the way to the door is free.
+| place | step ms | of it render | matrices | p95 | longest | nodes | auto | meshes | visible | skinned | draws | k tris | geometries | textures | shaders | MB pic | MB buf | heap | solids | ground us |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| start, just tapped | 15.5 | 4.6 | 0.6 | 26.5 | 79 | 1086 | 1069 | 727 | 414 | 45 | 165 | 158 | 431 | 63 | 118 | 98 | 55 | 352 | 177 | 0.4 |
+| start, 20 s later | 9.9 | 3.2 | 0.5 | 13.2 | 20 | 1086 | 1069 | 727 | 414 | 45 | 165 | 158 | 431 | 63 | 118 | 98 | 55 | 343 | 177 | 0.7 |
+| the sign street | 14.9 | 4.1 | 0.8 | 23.4 | 36 | 1350 | 1329 | 829 | 414 | 60 | 126 | 109 | 468 | 65 | 126 | 98 | 66 | 426 | 182 | 0.9 |
+| corner of Home Street | 18.1 | 5.0 | 1.1 | 36.9 | 73 | 1608 | 1587 | 958 | 523 | 72 | 126 | 158 | 493 | 69 | 132 | 93 | 76 | 557 | 205 | 0.7 |
+| Main Street | 24.5 | 6.3 | 1.4 | 44.5 | 126 | 1652 | 1628 | 990 | 549 | 79 | 115 | 135 | 572 | 77 | 146 | 104 | 86 | 641 | 412 | 0.4 |
+| before the club | 24.1 | 5.9 | 1.2 | 41.4 | 62 | 1920 | 1895 | 1115 | 556 | 96 | 106 | 138 | 867 | 77 | 147 | 118 | 97 | 806 | 408 | 0.7 |
+| in the club | 20.5 | 6.2 | 1.3 | 29.9 | 199 | 1898 | 1875 | 1127 | 646 | 116 | 128 | 150 | 1540 | 86 | 173 | 137 | 140 | 721 | 470 | 0.8 |
+| out again | 25.1 | 7.4 | 1.7 | 36.2 | 85 | 2124 | 2099 | 1388 | 669 | 107 | 197 | 196 | 1651 | 88 | 173 | 109 | 155 | 645 | 700 | 0.7 |
+| Main Street, back | 21.7 | 6.0 | 1.6 | 35.8 | 77 | 1715 | 1690 | 1040 | 599 | 79 | 168 | 154 | 1676 | 89 | 187 | 99 | 167 | 727 | 266 | 0.4 |
+| Home Street | 21.5 | 6.2 | 1.5 | 38.1 | 74 | 2210 | 2185 | 1447 | 758 | 94 | 137 | 139 | 1777 | 92 | 201 | 94 | 196 | 749 | 293 | 0.6 |
+| his end of it | 17.8 | 4.5 | 1.4 | 27.5 | 53 | 1891 | 1866 | 1219 | 629 | 81 | 106 | 123 | 1859 | 93 | 219 | 94 | 202 | 856 | 226 | 0.7 |
+| back at the corner | 18.1 | 4.8 | 1.5 | 26.5 | 50 | 1999 | 1973 | 1384 | 603 | 77 | 97 | 85 | 1789 | 98 | 228 | 94 | 204 | 732 | 229 | 0.6 |
+| where he began | 16.2 | 4.3 | 1.2 | 24.8 | 47 | 1822 | 1793 | 1272 | 472 | 70 | 75 | 75 | 1369 | 96 | 230 | 99 | 199 | 759 | 202 | 0.6 |

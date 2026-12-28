@@ -10,8 +10,8 @@ export function shelf(S, P) {
   // its `visible` is watched from the first time it goes on the shelf
   const watch = o => { let v = o.visible; Object.defineProperty(o, 'visible', { configurable: true, enumerable: true, get: () => v, set(on) { v = on; if (on && off.has(o)) back(o); } }); };
   const stops = (o, on) => { const e = off.get(o); if (!e || e.solid === on) return; e.solid = on; o.userData.stops?.(on); };
-  const back = o => { stops(o, true); off.delete(o); if (!o.parent) S.scene.add(o); }, away = o => { if (!seen.get(o)?.w) { watch(o); seen.get(o).w = true; } off.set(o, { solid: true }); S.scene.remove(o); };
-  const near = o => { const e = o.matrixWorld.elements; return Math.hypot(e[12] - P.pos.x, e[14] - P.pos.z) < SHELF.solid + (o.userData.reach || 0); };
+  const back = o => { stops(o, true); off.delete(o); if (!o.parent) S.scene.add(o); /* it may have moved meanwhile (the mail truck on its round) */ o.updateMatrixWorld(true); }, away = o => { if (!seen.get(o)?.w) { watch(o); seen.get(o).w = true; } off.set(o, { solid: true }); S.scene.remove(o); };
+  const near = o => { return Math.hypot(o.position.x - P.pos.x, o.position.z - P.pos.z) < SHELF.solid + (o.userData.reach || 0); };
   return { get size() { return off.size; }, when(o, f) { asked.set(o, f); }, back, step(dt) {
     if ((t -= dt) > 0) return; t = SHELF.every; for (const [o, f] of asked) { const on = !!f(); if (o.visible !== on) o.visible = on; }
     for (const o of [...S.scene.children]) { if (o.isLight || o.isCamera || o.userData.unshelved || !o.children.length) continue; let e = seen.get(o); if (!e) seen.set(o, e = { t: 0, w: false }); if (o.visible) { e.t = 0; continue; } if ((e.t += SHELF.every) < SHELF.wait || count(o) < SHELF.small) continue; away(o); }
