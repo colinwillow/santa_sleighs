@@ -20,3 +20,4 @@ What makes it, and what the game often lacks:
 3. ONE lamp that matters (cold tube over the door) and one warm window; everything else dark and calm.
 4. BIG SHADOW SHAPES across the body with a hard edge, thick outline outside, thin lines inside.
 5. Every corner tells something: milk machine, fuse box, flat snowman still on its blower.
+**Tried in the game (Dec 28):** `images/feedback/push/style/porch.jpg`, what still separates the two and what is cheap: `docs/STYLE_TEST.md`.
