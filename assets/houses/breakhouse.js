@@ -11,7 +11,7 @@ import * as T from 'three';
 import { fx, CLOUD } from '../weapons/fx.js';
 import { U } from '../../pieces/corner/look.js';
 import { TX, PL } from '../../pieces/corner/build.js';
-import { paint } from './blast.js';
+import { paint } from '../fx/boom.js';
 // cell: how big a slab is (metres), most: slabs a house at most. wait: hit to bang. bones: how long the burning skeleton stands. stand: how long it burns. whole: seconds until a slab breaks in two
 export const WRECK = { cell: 1.65, most: 54, wait: .55, bones: 1.3, stand: 9, gravity: 8.6, whole: [.28, .75], houses: 6, balls: 430, high: 5, smoke: 3 };
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rnd = (a = 0, b = 1) => a + Math.random() * (b - a), TAU = Math.PI * 2, pick = l => l[Math.random() * l.length | 0], rgb = h => [h >> 16 & 255, h >> 8 & 255, h & 255];
