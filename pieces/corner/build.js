@@ -25,10 +25,11 @@ export class Build {
   tag(name, o, f) { const at = () => ({ solid: this.solid.p.length / 9, free: this.free.p.length / 9, cut: this.cut.p.length / 9, hull: this.hull.p.length / 9, L: this.L.a.length / 4 }), t = { name, ...o, from: at(), runs: [] }; f(); t.to = at(); this.tags.push(t); return t; }
   push(x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0, s = 1) { this.st.push(this.m.clone()); this.m.multiply(new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, 'YXZ')), new T.Vector3(s, s, s))); return this; }
   pop() { this.m = this.st.pop(); return this; }
+  // snow: 2 = ground, with everything that lies in it (field.js), 1 = all other snow
   // o: c colour, t surface, e glow 0..1 (2 = flickers), rim 0..1, gloss 0..1, ink line width in metres (0 = none), hull = outline for round things, snow, cut
   add(geo, o = {}) {
     const g = geo.index ? geo.toNonIndexed() : geo, P = g.attributes.position, Q = g.attributes.normal, UV = g.attributes.uv, D = o.cut ? this.cut : o.free ? this.free : this.solid, c = rgb(o.c ?? 0xa09a80), [ly, sc] = TX[o.t || 'none'], pl = Array.isArray(o.pl) ? o.pl : o.pl && PL[o.pl];
-    const K = [pl ? 100 : o.snow ? 60 : ly < 0 ? 50 : ly, Math.round((o.e || 0) * 100), Math.round((o.rim || 0) * 100), Math.round((o.gloss || 0) * 100)], off = o.off ?? hash(this.st.length + D.p.length * .01, 1, 2); m3.getNormalMatrix(this.m);
+    const K = [pl ? 100 : o.snow ? 59 + +o.snow : ly < 0 ? 50 : ly, Math.round((o.e || 0) * 100), Math.round((o.rim || 0) * 100), Math.round((o.gloss || 0) * 100)], off = o.off ?? hash(this.st.length + D.p.length * .01, 1, 2); m3.getNormalMatrix(this.m);
     // plain numbers, not vectors: this runs for every corner of everything there is
     const X = P.array, N = Q.array, W = UV?.array, E = this.m.elements, F = m3.elements, flat = !(E[3] || E[7] || E[11]) && E[15] === 1, dp = D.p, dn = D.n, dc = D.c, du = D.u, dk = D.k, [k0, k1, k2, k3] = K, [c0, c1, c2] = c, r = o.uv || [0, 0, 1, 1], down = o.t === 'siding' ? 0 : off * 3.7, hp = o.hull ? this.hull.p : null, hn = this.hull.n;
     for (let i = 0, count = P.count; i < count; i++) {
