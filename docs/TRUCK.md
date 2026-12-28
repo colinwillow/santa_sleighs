@@ -1,0 +1,5 @@
+# SANTA'S GREEN TRUCK (Colin, 2026-12-28)
+His words: "Low-key want to build one of these trucks but Santa style, maybe not with the camper, but maybe with the camper ... maybe eventually it's crazy high-tech ... even just a classic kind of Santa one, maybe it's green since he already has a red car ... pretty sexy truck."
+His photo: a big boxy, raised 1980s American pickup in dark olive green with a black front, fat tires, steel bumper with winch and fog lamps, pop-up camper on the bed. We take the feeling, not the make: our own front, no badges.
+Drawings: `images/feedback/push/truck/` 1_classic, 2_camper, 3_unfolded (docs/vision/gen_truck.py). He has not chosen yet; nothing built.
+Producer's idea: ONE truck, three states. Plain at first; the camper is built on later and is his place to sleep and skip time far from home (mountains, the toy company); then it unfolds (rockets, plow, legs). The bed takes the real bag, and more than the red car can carry; the winch pulls things. He sits INSIDE, like in every car.
