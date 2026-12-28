@@ -156,6 +156,6 @@ export async function roger(S, H, cam, o = {}) {
     if (d < K.none) X.step(dt, { who: WHO, back: u, up, yaw: B.root.rotation.y, right: rp, left: lp, flat: clamp(flat) * (high > .15 ? 0 : 1), to: state === 'pour' && p.w.pour > .5 ? sack(top).setY(top.y + .12) : onLeg ? toP : null, light: d > K.thin });
     { off += dt; if (X.on) { if (!coughed && off > .3) { coughed = true; say(B.root, 'va_on', .16, 1.15); } if (off > .8) hum(B.root, 'va_run', X.pull ? .13 : .09, (X.stuck ? .78 : 1) * (.9 + .22 * X.air) + (X.back ? .2 : 0)); } else if (off < .9 && coughed) hum(B.root, 'va_run', .09 * (1 - off / .9), 1 - off * .6); }
     if (['vrun', 'flee'].includes(p.now)) hum(B.root, 'va_bells', .06, 1.5);
-    B.root.visible = X.root.visible = s; { const i = d > K.light ? 1 : 0; B.skin.geometry = full[i]; ink.geometry = thin[i]; ink.visible = d < K.thin; } if (X.root.position.y > -50 && s && Math.hypot(cam.position.x - X.middle.x, cam.position.y - X.middle.y, cam.position.z - X.middle.z) < X.size * .5 * X.air + .25) X.root.visible = false; } };
+    B.root.visible = X.root.visible = s; { const i = d > K.light ? 1 : 0; B.rhead?.far(i); B.skin.geometry = full[i]; ink.geometry = thin[i]; ink.visible = d < K.thin; } if (X.root.position.y > -50 && s && Math.hypot(cam.position.x - X.middle.x, cam.position.y - X.middle.y, cam.position.z - X.middle.z) < X.size * .5 * X.air + .25) X.root.visible = false; } };
   return E;
 }
