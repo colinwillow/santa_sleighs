@@ -11,6 +11,8 @@ export const GAIN = {
   ca_shutter: .58, ci_toast_pop: .79, di_wash: .77, hm_fridge_loop: 2, pl_relay: 1.29, st_squeal_1: 1.66, st_squeal_2: 1.97, fi_bells: 1.58, dn_honk_1: .55, dn_honk_2: .55, pu_bell_1: 1.6, pu_bell_3: .86,
   // mouths
   ck_crunch_4: .65, xv_big_1: 1.14, dv_cheer_1: .5,
+  // Eddie the mailman, his lines brought to one loudness
+  ed_hello_2: .68, ed_hello_3: 1.5, ed_doll_1: .8, ed_letter_1: 1.3, ed_letter_2: 2.1, ed_letter_3: 1.35, ed_fright_2: 2.6, ed_van_2: 1.1, ed_van_3: 1.35,
 };
 export const START = { tw_mumble_3: .1 };
 const bare = f => f.replace(/\.(mp3|jxa)$/, '');

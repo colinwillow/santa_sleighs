@@ -7,7 +7,8 @@
 // Further away is quieter; EAR is the camera, among() in kit.js moves it. Nothing is fetched before the first touch of the screen.
 import * as T from 'three'; import { gain, from } from './levels.js';
 // EAR.only = new Set([...names]): everything else is silent for a moment (a scene)
-export const EAR = { at: null, on: true };
+// EAR.talk = until when (ac.currentTime) one of the others with a voice speaks; EAR.held = the mailman has the word (pieces/corner/mailman/voice.js), the elf waits with his noises
+export const EAR = { at: null, on: true, talk: 0, held: false }; const MOUTH = /^(ro|wv|kn2?)_/;
 const one = {}, loops = {}, buf = {}, last = {}, runs = new Map(), v = new T.Vector3(); let ac = null, out = null, asked = new Set();
 const url = f => new URL(`../audio/${f}${f.endsWith('.jxa') ? '' : '.mp3'}`, import.meta.url);
 const LATE = 90, late = new Map(), early = () => [...Object.values(one).flat(), ...Object.values(loops).filter(l => !l[2]).map(l => l[0])];
@@ -31,7 +32,7 @@ const under = {};
 export function say(root, k, vol = 1, rate = 1, o = null) {
   if (under[k]) { const [w, v, x] = under[k]; say(root, w, vol * v, rate * x, o); }
   if (EAR.only && !EAR.only.has(k)) return;
-  if (EAR.test) heard.push(k); if (!ac || ac.state !== 'running' || !EAR.on || !one[k]) return; const f = one[k][Math.random() * one[k].length | 0], t = ac.currentTime, g0 = vol * (o?.near || !root ? 1 : far(root, o?.reach)); if (!buf[f] || g0 < .015 || (!o?.exact && t - (last[k] ?? -1) < .05)) return; last[k] = t; if (EAR.test) played.push(f);
+  if (EAR.test) heard.push(k); if (!ac || ac.state !== 'running' || !EAR.on || !one[k]) return; const f = one[k][Math.random() * one[k].length | 0], t = ac.currentTime, g0 = vol * (o?.near || !root ? 1 : far(root, o?.reach)); if (!buf[f] || g0 < .015 || (!o?.exact && t - (last[k] ?? -1) < .05)) return; if (MOUTH.test(f)) { if (EAR.held && f.startsWith('ro_')) return; EAR.talk = Math.max(EAR.talk, t + buf[f].duration / rate); } last[k] = t; if (EAR.test) played.push(f);
   const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[f]; s.playbackRate.value = rate * (o?.exact ? 1 : .95 + Math.random() * .1); g.gain.value = g0 * gain(f); s.connect(g); if (o?.pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = o.pan; g.connect(p); p.connect(out); } else g.connect(out); s.start(o?.in ? t + o.in : 0, from(f));
 }
 // a late loop: when it was hummed last; whatever nobody hums any more is stopped and forgotten

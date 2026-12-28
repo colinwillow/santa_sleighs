@@ -365,3 +365,5 @@ A BANG IN THE CLUB (audio/cl_scratch.mp3) -- recorded, CC0 on Freesound (looked 
 THE SNOW CANNON (audio/sc_*.mp3, built by tools/sfx_snowcannon.py) -- nothing new, only recordings credited above, cut, slowed and laid over each other: xboom_1..3, sa_thump, br_snow_*, br_snowwet_*, ms_ice_*, br_glassfall_*, gat_spinup, gat_spindown, gat_spin_loop, ci_vac_loop, pl_engine_loop
 
 THE CAR THAT WON'T START (audio/car_*.mp3) -- recorded, CC0, cut and made louder: "Car engine start 01" by looneybits, https://opengameart.org/content/car-engine-start-01 (car_crank_1, car_crank_2); "Car engine Start Up 02" by looneybits, https://opengameart.org/content/car-engine-start-up-02 (car_catch)
+
+EDDIE THE MAILMAN (audio/ed_*.mp3, 14 lines): generated with ElevenLabs on Colin's account, voice FsVkQ2z79pxeSWYSGTep (mailman_8, Colin picked it Dec 28); only the silence at both ends is cut off (images/feedback/push/eddie/lines has the originals); used by pieces/corner/mailman/voice.js
