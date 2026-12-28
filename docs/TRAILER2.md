@@ -74,12 +74,14 @@ GLORIA = `gloria_dance.mjs`, one shot of 4 s, camera slowly round them, dancing 
 - **BAR SHOT, decided by Colin:** framing of the first santa_bar (trailer/bar_stills.jpg, top). Nick casually takes down a pint of milk, wobbles a little; on the stage in the background a dancer does her number, small, just there. "A perfect way to show that trashy vibe without showing too much." His arm must be right (it was twisted and huge). A quick cut.
 
 ---
-# CUT 6: THE LIST (producer, Dec 28, after looking at cut 5 in stills). Nothing is rebuilt before Colin has spoken about cut 5
+# CUT 6: THE LIST (Colin on cut 5: "That's fucking gold") (producer, Dec 28, after looking at cut 5 in stills). Nothing is rebuilt before Colin has spoken about cut 5
 Cut 5 is `animatic5.mp4` and `animatic5_barlate.mp4` WITHOUT the truck chase (4249c6b6).
 1. **Truck chase** (`chase_side`): goes in once WEAPONS has the new muzzle fire and CLUB the repaired ground (it was broken from .75 to 2.2 s). Its place: beats 93 to 98, at 39.9 s, second 2.0 of the take (the fireball) on beat 96. For it coupe_open 88 to 90, Gloria 90 to 93, snowboard 98, Walter's house 100 (from second 1.1 of the take), Walter 102. Bar late: Gloria from 89.5, bar 91.5 to 93.
-2. **Flat stars out** (Colin: none, anywhere). Red and white on every blow (14.5 and 15 s, all the parking lot shots): `assets/fx/strike.js`, `FX.hit`, the card `C.star`, in the drawing `strike.webp`; the large red and white pieces round it are `add` in `WHAT`. Yellow spiky star at 68 s, one picture long: `assets/houses/blast.js`, `X.add('flash', ...)` of the porch. It is only drawn as a star because `X.stars = true` stands there (the house was allowed to keep its flash frames); without that `weapons/fx.js` makes it a gulp of white fire. The same switch holds for the big one, `size: 9`. Then film the parking lot shots and `walk_boom` again.
+2. **Flat stars out** (Colin: none, anywhere). Red and white on every blow (14.5 and 15 s, all the parking lot shots): `assets/fx/strike.js`, `FX.hit`, the card `C.star`, in the drawing `strike.webp`; the large red and white pieces round it are `add` in `WHAT`. Yellow spiky star at 68 s: DONE (Dec 28), `assets/houses/blast.js`: windows, bulb, porch and chimney now go off in white fire, only `boom` keeps the drawn flash; before and after: `images/feedback/push/trailer/house_star.jpg`. No two takes of this shot fly alike: film the new one into its own folder and keep the main explosion of cut 5 (second 4.06 of the take on) if it is the better one. Then film the parking lot shots and `walk_boom` again.
 3. **Old fireballs** with large flat round blobs: 16 s, 49.5 to 50 s (behind the milk). WEAPONS is remaking the fire; film again after that.
 4. **Walter** (43 s): a new head by Colin, SANTA is putting it on; then `walter_fist` again.
 5. **The level middle**: after Colin's word clearly louder and denser from 38 to 50 s, then a breath before "You never did my lights".
 6. **Snowboard** (41 s): he is a dot in the sky. Closer, from below, board and face filling the picture.
 7. **New muzzle fire** in every shot in which a gun fires.
+8. **Milk**: the bottle does not go into his mouth yet; SANTA fixes it, then `on_milk` again.
+9. **Roger's "Pull up!"** cannot be read off his lips; MONSTERS is making drawn mouths for him, then `roger_close` again.
