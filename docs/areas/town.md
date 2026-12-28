@@ -227,3 +227,4 @@ The most in the picture while he walks and the camera turns, 844 x 390, headless
 - Cars are made one after the other now (`assets/cars/drive/index.js`, by CARS): the truck and the coupe loading at the same moment took each other's place, and he hung in the truck's door for ever.
 - **The green truck from afar:** standing where it was parked and more than 36 m away, it is the town's light one again (`TOWNTRUCK.light`): 16,000 triangles less, back to the real one at 32 m.
 - Not carried over: the plough job, the time of day.
+- **The look into the garage from outside:** 27,560 triangles are 16,000 from the drive, 14,500 from the road. Two things: simple forms already 5 m before the gate (`AFAR.gate` upright, `AFAR.inside` how coarse; coarser than this breaks the clock and the TV), and what stands hidden behind other things in there is not sent (`pieces/town/hidden.js`). The room's picture is taken quickly first and exchanged for the thinned one a few seconds later.
