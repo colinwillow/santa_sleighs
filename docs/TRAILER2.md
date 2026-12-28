@@ -1,3 +1,33 @@
+# TRAILER: KAREN'S LINES, VERSION 2 (Colin, Dec 28, after the animatic; WINS over the table below wherever they differ)
+**Colin:** "Refine what she's saying, because that's the crux of the full thing. She's an annoying bitch that's constantly nagging him ... no one's appreciative of him ... he's just washed up. It was too much, she's spelling everything out. Clever, funny, shorter, more punchy, leave things up to the viewer, little insinuation. Make her say things like she doesn't know. A woman that's waking up. She asks a question, he doesn't respond, she keeps talking. He probably has like two sounds throughout: the first a grumble, the second one word." The end: "him stringing up some lights and then the house exploding and him walking away", not in front of her.
+Guide: images/feedback/push/trailer2/guide_2.mp3 + .json. Clean voices ka2_*.mp3, santa_yep.mp3, his grumble audio/sv2_ka_1.mp3.
+
+| Mark | Voice | Picture |
+|---|---|---|
+| walk | - | the walk |
+| k1 | "(yawn) Nick... Hi. I haven't had my coffee." then "Did you sleep? I didn't sleep." | Karen in the yard, half awake, curlers, mug. Second line over HIS face: he has clearly not slept |
+| action1 | - | what he did last night: slam, shotgun through the toys, melee, grenade |
+| k2_hedge | "Somebody stepped on my hedge." | her, pointing with the mug |
+| titan | - | the giant's foot, bathtub, up the arm |
+| k2_gutters | "You said you'd look at the gutters." | her |
+| grumble | HIS FIRST SOUND | his face |
+| k3_truck | "...Is that a new truck?" | her, sipping; she has already forgotten the gutters |
+| drift | - | truck a second, then THE DRIFT, wheel, car unfolding |
+| k4_linda | "Linda's husband just does things. She doesn't even ask." | her first; from "she doesn't" Gloria's number in the chair |
+| action3 | - | snowboard, chair collapses, Murray, Eddie, Walter, Skip |
+| k5_recycling | "Oh! And the recycling." | toy parts pouring into his bag / the machine |
+| k5_listening | "You're not listening." | he drinks milk, very calmly, everything burning behind him |
+| k6_lights, k6_plug | "And you never did my lights." "It's one plug, Nick." | her, then his annoyed face, long |
+| strings_lights | - | he strings them up, plugs in, half goes out, scratches his head, KICK: all of it glows, beautiful |
+| music_stops | (from off, inside or down the street) "Are you almost done?" | him alone before the glowing house |
+| yep | HIS SECOND SOUND: "Yep." | he is already turning away |
+| stages, boom_big | - | 5_walk_away.jpg WITHOUT her in the picture |
+| last line | (from off, over the burning walk) "Nick?... The gutters!" | he walks on; his eyes, no more |
+| sign | song | the F goes out |
+
+- She never knows and never explains. Nobody is in the house. No soot scene. No subtitles.
+
+---
 # TRAILER, SECOND CUT (Colin, Dec 28, after rough1: "it's trying, but far from decent. The beats are sloppy.") Replaces the shot order in docs/TRAILER.md
 **Idea:** Karen talks and talks. Her complaints are the thread. Every cut away from her shows what he really did. He never explains. At the end he does her one favor, and her house blows up.
 **Guide to cut on:** `images/feedback/push/trailer2/guide_1.mp3` + `guide_1.json` (seconds of every mark, 140 beats a minute, bar 1.714 s). Voices are clean files beside it (karen_1_b ... karen_7_a). ONE song all the way, mu_dream, the broken Christmas record; it is ducked under her, never her under it. In fights the game's own sounds land ON the beats. Drawings of the end: same folder, 1 to 5; **5_walk_away is THE shot of the film**.

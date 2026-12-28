@@ -47,6 +47,8 @@ export const CAM = {
 export const BODY = {
   // his sack: 1 = small, rolled up on the back of his belt, 0 = none
   sack: 1,
+  // ?sack=fly (the trailer): the sack is not rolled up, it flies behind him, half empty: how thick piece by piece, how long a piece, how flat
+  fly: { r: [.05, .09, .15, .22, .27, .29, .27, .19, .05], piece: .125, flat: .62 },
   // feet on the hood: half the distance between them, how far to the toes side, turned out; knees = how far they look outwards
   feet: { x: .37, z: .02, out: .30 }, knees: .55,
   // height of his hips above the hood: riding, crouched, in the air; deepest; sink = lower on an edge; tuck = lower while he turns in the air; back = how far they stay behind the middle, over the rear foot; bow = how far he bends forward when he just rides

@@ -1,0 +1,5 @@
+// CALM, larger than life: the workshop under the garage in one slow look, everything turning, he small in the middle with his milk. The lens rises a little, no direction. STRONGEST: 1.9 s he drinks, 2.3 s the empty bottle goes over his shoulder
+export default { q: 'workshop=1&santa=1', sec: 5, pre: .6,
+  async warm(F) { Object.assign(F, (await import('/tools/trailer/santa.js')).santa(F)); await F.until(() => window.SHOP && window.MILK?.GL, 20); await F.rest(4000); F.run(8); const o = SHOP.root.position; F.hall = (x, y, z) => [x + o.x, y + o.y, z + o.z]; F.S.calm = false; const a = F.hall(-6.3, 0, 1.9); F.put(a[0], a[2], .75); F.run(1.2); },
+  each(t, F) { if (t >= 1.5 && !F.on) { F.on = true; MILK.GL.want(); } (F.log ??= []).push(MILK.GL.on ? 1 : 0); F.note = F.log.join(''); },
+  cam(t, F) { const k = F.ease(Math.max(0, t) / 5.4), h = F.hand(t, .5); return { at: F.hall(-11.2 + h[0], F.mix(.55, 1.7, k) + h[1], F.mix(3.6, 4.7, k)), look: F.hall(-.8, F.mix(3.6, 4.5, k), F.mix(-1.2, -1.6, k)), fov: 72 }; } };
