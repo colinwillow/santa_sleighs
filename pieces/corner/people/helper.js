@@ -92,7 +92,7 @@ export async function helper(S, H, cam, o = {}) {
     // the present meets somebody: a bump, no more
     if (!has && !b.rests && state !== 'heave' && foe) for (const e of S.foes || []) if (e.alive && !e.thing && !hits.has(e) && Math.hypot(e.pos.x - b.c.x, e.pos.z - b.c.z) < e.r + b.w * .6 && b.c.y - b.h / 2 < e.pos.y + e.h && !done0()) { hits.add(e); e.hit(K.hit, b.c.clone(), V(Math.sin(p.yaw), 0, Math.cos(p.yaw))); say(b.o, 'elf_thud', .9, .8); }
     if (['trot', 'dash', 'flee', 'carry'].includes(p.now)) hum(B.root, 'elf_bells', .08, 1.5);
-    const d = Math.hypot(cam.position.x - p.pos.x, cam.position.y - p.pos.y - .6, cam.position.z - p.pos.z); B.root.visible = d < K.none; { const i = d > K.light ? 1 : 0; B.skin.geometry = full[i]; ink.geometry = thin[i]; ink.visible = d < K.thin; } b.o.visible = Math.hypot(cam.position.x - b.c.x, cam.position.z - b.c.z) < 24 && (has || !b.rests || big > 0); if (d < 1.15) B.root.visible = false; if (has && Math.hypot(cam.position.x - b.c.x, cam.position.y - b.c.y, cam.position.z - b.c.z) < 1) b.o.visible = false; } };
+    const d = Math.hypot(cam.position.x - p.pos.x, cam.position.y - p.pos.y - .6, cam.position.z - p.pos.z); B.root.visible = d < K.none; { const i = d > K.light ? 1 : 0; B.rhead?.far(i); B.skin.geometry = full[i]; ink.geometry = thin[i]; ink.visible = d < K.thin; } b.o.visible = Math.hypot(cam.position.x - b.c.x, cam.position.z - b.c.z) < 24 && (has || !b.rests || big > 0); if (d < 1.15) B.root.visible = false; if (has && Math.hypot(cam.position.x - b.c.x, cam.position.y - b.c.y, cam.position.z - b.c.z) < 1) b.o.visible = false; } };
   const done0 = () => state !== 'toss' && state !== 'flee';
   return E;
 }

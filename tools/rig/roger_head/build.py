@@ -69,7 +69,7 @@ f=np.zeros((n0,3));f[:,1]=Un*.018*bow(x);f[:,2]=Un*.004;halves('low',f)
 bw=gs(y,.556,.036)*sm(z,.06,.13)*(1-sm(ax,.20,.27));cr=np.where((L>0)&(L<.3),.55,1)*(L<.3)
 bu=np.where(y>.556,gs(y,.556,.082),gs(y,.556,.036))*sm(z,.06,.13)*(1-sm(ax,.20,.27));f=np.zeros((n0,3));f[:,1]=.050*bu*cr*(1-.45*sm(.03-ax,0,.03));f[:,2]=-.004*bw*cr;halves('up',f)
 f=np.zeros((n0,3));f[:,1]=-.022*bw*cr;f[:,2]=.012*bw*cr;halves('down',f)
-f=np.zeros((n0,3));f[:,1]=(-.034*gs(ax,.045,.05)+.016*gs(ax,.17,.06))*bw*cr;f[:,2]=.012*gs(ax,.05,.05)*bw*cr;halves('angry',f)
+f=np.zeros((n0,3));f[:,1]=(-.056*gs(ax,.040,.055)+.020*gs(ax,.18,.05))*bw*cr;f[:,0]=-sg*.010*gs(ax,.05,.04)*bw*cr;f[:,2]=.016*gs(ax,.05,.05)*bw*cr;halves('angry',f)
 # ---- mouth
 lip=np.interp(ax,UPX,UPY);lipz=np.interp(ax,UPX,UPZ);lo=np.interp(ax,LOX,LOY);loz=np.interp(ax,[0,.058,.11,.148,.18,.199],[.340,.332,.300,.232,.190,.185])
 top=A['top'];ul=np.where(inn|(A['nose']>.5),0,sm(y-lip,-.03,-.002)*(1-sm(y-lip,.004,.05)))*(1-J)*sm(.23-ax,0,.05)*sm(z,.1,.17)
@@ -85,6 +85,9 @@ f=shape('oh');m_=np.maximum(J*sm(y,.09,.15),ul);f[:,0]=-x*.42*m_*sm(.27-ax,0,.06
 c=np.where(inn,.6,1);f=shape('smileL')
 for s,nme,a in((1,'smileL',1.),(-1,'smileR',1.)):
     f=np.zeros((n0,3));w=np.exp(-((s*x-.185)/.085)**2-((y-.205)/.055)**2)*sm(z,.02,.12)*(A['nose']<.5);md=np.maximum(J*sm(y,.09,.15),ul)*gs(s*x,-.02,.09);f[:,0]=s*.034*w;f[:,1]=.078*w-.012*md;f[:,2]=-.014*w;ck=np.exp(-((s*x-.20)/.07)**2-((y-.31)/.06)**2)*sm(z,.02,.12)*(A['nose']<.5);f[:,1]+=.016*ck;f[:,2]+=.014*ck;D[nme]=f
+# the corner of his mouth hangs, a sour old man
+for s,nme in((1,'sadL'),(-1,'sadR')):
+    f=np.zeros((n0,3));w=np.exp(-((s*x-.185)/.075)**2-((y-.205)/.055)**2)*sm(z,.02,.12)*(A['nose']<.5);md=np.maximum(J*sm(y,.09,.15),ul)*gs(s*x,.02,.075);f[:,0]=s*.010*w;f[:,1]=-.058*w+.010*md;f[:,2]=.006*w;D[nme]=f
 # ---- ears
 ew=sm(ax,.30,.44)*sm(y,.24,.30)*(1-sm(y,.52,.58))
 f=shape('ears');q=np.radians(22);dx,dy=ax-.31,y-.40;f[:,0]=sg*ew*(dx*np.cos(q)+dy*np.sin(q)-dx);f[:,1]=ew*(-dx*np.sin(q)+dy*np.cos(q)-dy)
