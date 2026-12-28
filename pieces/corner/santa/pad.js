@@ -2,7 +2,7 @@
 //   A jump (twice: flip)   X blow, quickly again and again = the string   RT held = shoot / wind up the big move, let go = do it   LT quick = slide, in the air the slam; held = crouch and charge, in the air the sack
 //   LB held = draw a throw back, right stick up / down = nearer / further, let go = throw; quick = a short throw   B quick = weapon away / out, held = the wheel (assets/weapons/wheel.js), it stays open: right stick turns it, bumpers or d-pad left / right one groove, A or B = that one   Y held = use what is there (doors, the van)
 //   RB = a swig of milk   R3 = the bag's button: it lies somewhere = find it, else put it down / take it
-//   L3 quick = dodge the way the stick points, held = sprint   d-pad left = the same for his left hand, down = the other kind to throw, held = the wheel for it   START = pause, there START, A or B = go on
+//   L3 quick = dodge the way the stick points, held = sprint   d-pad left = the same for his left hand, down = the other kind to throw, held = the wheel for it   START = pause, there START or B = go on, A = the button that is chosen
 //   Driving: RT gas, LT brake and back, left stick steers, Y held = get out
 // Buttons on the screen are pressed as a thumb would press them (`tap`), so nothing has two ways of working. const P = pad(I); P.read(dt) after I.read's own work. window.PAD = { on, id }. Not there or lost: everything it held is let go, nothing is done.
 let PULL = { floor: 34, tap: .2, drag: 14, range: .55, least: 90 }; // the real one as soon as a pad is there
@@ -19,8 +19,10 @@ export function pad(I) {
   const lift = (n, how = 'pointerup') => { const q = down4[n]; if (!q) return; delete down4[n]; send(q.e, how, q.px ?? q.x, q.py ?? q.y, n); };
   const drop = () => { for (const n of Object.keys(down4)) lift(+n, 'pointercancel'); up = down = l3 = pull = 0; was = []; fresh = true; S.on = false; };
   addEventListener('blur', drop); document.addEventListener('visibilitychange', () => { if (document.hidden) drop(); });
-  // the menu stands the game still, so nobody calls read: until START, A or B closes it again it looks for itself
-  const esc = () => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', cancelable: true })), shutter = (s, x = B.START) => { let free = false; const look = () => { if (!document.querySelector(s)) return; const g = find(), d = g && [x, B.START, B.A, B.B].some(i => g.buttons[i]?.pressed); if (free && d) { esc(); drop(); return; } if (!d) free = true; requestAnimationFrame(look); }; look(); }, pause = () => { esc(); shutter('#mn-s.on'); };
+  // the menu stands the game still, so nobody calls read: until it is closed again it looks for itself
+  const esc = () => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', cancelable: true })),
+    // the pause menu: d-pad or left stick from button to button, A = that one (none chosen: go on), B = back, START = go on
+    pause = async () => { esc(); const { MENU } = await import('../menu.js'); let old = null, next = 0; const look = () => { if (!MENU.open) { drop(); return; } requestAnimationFrame(look); const g = find(); if (!g) return; const now = g.buttons.map(b => b.pressed), hit = i => old && now[i] && !old[i], [x = 0, y = 0] = g.axes, t = performance.now(), dx = now[B.RIGHT] || x > .6 ? 1 : now[B.LEFT] || x < -.6 ? -1 : 0, dy = dx ? 0 : now[B.DOWN] || y > .6 ? 1 : now[B.UP] || y < -.6 ? -1 : 0; if (!dx && !dy) next = 0; else if (t > next) { MENU.move(dx, dy); next = t + (next ? 140 : 340); } if (hit(B.START)) MENU.shut(); else if (hit(B.A)) MENU.press(); else if (hit(B.B)) esc(); old = now; }; look(); };
   return { read(dt) {
     const g = find(); if (!g) { if (S.on) drop(); id = null; return; } if (g.id !== id) { if (S.on) drop(); id = g.id; import('../../../assets/weapons/milk.js').then(m => { PULL = m.PULL || PULL; }).catch(() => {}); } S.on = true; S.id = id;
     const v = g.buttons.map((b, i) => typeof b === 'object' ? (i === B.LT || i === B.RT ? Math.max(b.value, b.pressed && !b.value ? 1 : 0) : +b.pressed) : b), on = v.map((x, i) => x > (was[i] ? GP.off : GP.trig)), hit = i => on[i] && !was[i], end = i => !on[i] && was[i];

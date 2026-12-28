@@ -1,5 +1,6 @@
 // He gets dressed: trousers off their peg, the other boot out of the ice, the hat off the machine under the ceiling, his bag; and the gate, which lets nobody out in long johns.
 //   const D = await dress(S, H, G); D.step(dt)       G = what run.js gives it
+import { GOD } from '../god.js';
 import { boot as kicks } from '../touch/boot.js';
 import * as T from 'three';
 import { use, uses } from '../use.js';
@@ -26,7 +27,7 @@ export async function dress(S, H, G) {
   const hatAt = V(); const grab = () => { if (wears.hat || !G.hat || !free()) return; hatAt.copy(G.hat.position); const up = P.y - .035; if (up < .7 || Math.hypot(hatAt.x - P.pos.x, hatAt.z - P.pos.z) > 1.15 || hatAt.y - P.y > 2.35) return; wears.hat = true; G.hat.removeFromParent(); G.W.on(); K.say('ga_pop', 1); K.say('ga_cloth', 1, 1.2); G.voice('hello'); };
   // ---- the gate
   const ready = () => wears.pants && (wears.boot || !UN) && (wears.hat || !G.hat) && (!G.sack || /back|drag|swing|lower/.test(G.sack.state)); const lacks = () => !wears.pants ? 'pants' : !wears.boot && UN ? 'boot' : !wears.hat && G.hat ? 'hat' : 'sack'; let rest = 0, had = false, gt = -1, open = false; const lv = V(LEVER[0], 1.1, LEVER[2]);
-  use({ at: () => out(lv), r: 1.3, icon: 'hand', edge: () => p.gate_lever, when: () => can() && gt < 0 && !done && !S.vatRule, go: () => { gt = 0; open = ready(); if (!open) forgot(lacks()); K.say('ga_lever', .9); } });
+  use({ at: () => out(lv), r: 1.3, icon: 'hand', edge: () => p.gate_lever, when: () => can() && gt < 0 && !done && !S.vatRule, go: () => { gt = 0; open = GOD.on || ready(); if (!open) forgot(lacks()); K.say('ga_lever', .9); } });
   // ---- shut again: he says what he has forgotten. First he looks down at himself, then he scratches his bald head; the second time he turns to where it is and the light there flickers. Whoever walks on takes him out of it, only the line goes on to its end
   // each step: from, to, seconds into it. try 1: down, scratch. From the second on: a short look down, scratch, there
   const FORGOT = { first: { down: [.55, 2.1], scratch: [2.0, 3.9], there: null, end: 4.2 }, again: { down: [.55, 1.3], scratch: [1.25, 2.5], there: [2.3, 5.4], end: 5.8 }, ease: .35, line: 1.0, late: 6, turn: 5 }, EYE = { yaw: 1.15, down: .75, up: .55 };
