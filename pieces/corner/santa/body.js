@@ -9,6 +9,7 @@ import { sunlit, sunhigh } from '../day.js';
 import { U, COMMON, LAMP } from '../look.js';
 import { FIX } from './drunk.js';
 import { head as newHead, NEWHEAD } from './head.js';
+import { mug } from './mug.js';
 import { floorAt } from '../../../assets/monsters/path.js';
 // how wide, how deep and how high his short shadow counts, as parts of how tall he is; LEAST: never narrower than this, somebody small is broad; HIGH: so many metres up it is at its smallest, which is LESS smaller
 const WIDE = [.2, .15, .8], HIGH = 2, LESS = .45, LEAST = [.36, .3];
@@ -42,13 +43,14 @@ const ASK = { 2: 'santa', 3: 'three', old: 'old', elf: 'play' }[typeof location 
 // uTwirl: x, z of the middle he turns round, and how far (radians) he is drawn out along the turn (fight.js, the whirlwind)
 // uBelly: metres his belly is thrown by a gun (kick.js); aBelly = how much of it a point does
 // uSmear: that way he shoots, so many metres: whatever of him looks back is drawn out behind him in strands (arcade.js); 0 = nothing
-const SK = `in float aBelly; uniform vec3 uBelly; uniform vec3 uBeard; uniform vec3 uSmear; uniform vec3 uTwirl; uniform int uHead; uniform vec2 uHang;
+// aBeard: how much more of the beard's swing a point of the new head's beard does (head.js); nobody else has it
+const SK = `in float aBelly; in float aBeard; uniform vec3 uBelly; uniform vec3 uBeard; uniform vec3 uSmear; uniform vec3 uTwirl; uniform int uHead; uniform vec2 uHang;
 #include <skinning_pars_vertex>\n`, POS = `vec3 transformed=position, objectNormal=normal;
 #include <skinbase_vertex>
 #include <skinnormal_vertex>
 #include <skinning_vertex>
 vec4 w=modelMatrix*vec4(transformed,1.); vec3 wn=normalize(mat3(modelMatrix)*objectNormal);
-w.xyz+=uBelly*aBelly; w.xyz+=uBeard*smoothstep(uHang.x,uHang.y,position.y)*smoothstep(.1,.2,position.z)*dot(vec4(equal(ivec4(skinIndex+.5),ivec4(uHead))),skinWeight);
+w.xyz+=uBelly*aBelly; w.xyz+=uBeard*(aBeard+smoothstep(uHang.x,uHang.y,position.y)*smoothstep(.1,.2,position.z)*dot(vec4(equal(ivec4(skinIndex+.5),ivec4(uHead))),skinWeight));
 if(uTwirl.z!=0.){ vec3 tw=vec3(w.z-uTwirl.y,0.,uTwirl.x-w.x)*uTwirl.z; w.xyz-=tw*max(0.,-dot(wn,tw))/(length(tw)+1e-4)*(.25+.75*pow(.5+.5*sin(position.y*38.+position.x*9.),2.)); }
 w.xyz-=uSmear*max(0.,-dot(wn,uSmear))/(length(uSmear)+1e-4)*(.25+.75*pow(.5+.5*sin(position.y*38.+position.x*9.),2.));
 `;
@@ -87,7 +89,7 @@ export function steady(k) { if (!k || k.steady) return k; const u = k.update, hi
 export async function body(scene, who = ASK) {
   // the solved arms are only fetched to compare (?fix=arms, ?fix=1)
   const W = WHO[who], old = FIX.arms && W.arms ? (await new GLTFLoader().loadAsync(at(W.arms))).animations : [], pic = f => picture(at(f), { type: T.UnsignedShort5551Type }), [g, map, glow] = await Promise.all([glb(new GLTFLoader(), at(W.file)), pic(W.map), pic(W.map.replace('.webp', '_lit.webp'))]);
-  // his new head (?head=new) brings a paint of its own: points of it have their place in it from 2 on
+  // his new head (?head=old: the one before) brings a paint of its own: points of it have their place in it from 2 on
   const NH = who === 'three' && NEWHEAD ? await newHead() : null, FS = NH ? FS0.replace('void main(){', 'uniform sampler2D uFm,uFl; void main(){ float hd=step(1.5,vU.x);').replace('texture(uMap,vU).rgb', 'mix(texture(uMap,vU).rgb,texture(uFm,vU-vec2(2.,0.)).rgb,hd)').replace('texture(uLit,vU).rgb', 'mix(texture(uLit,vU).rgb,texture(uFl,vU-vec2(2.,0.)).rgb,hd)') : FS0;
   // two textures for everybody: his paint, and the self-illuminated one (lit.py), which is what shows where no light falls on him
   const uni = { ...U, uMap: { value: map }, uLit: { value: glow }, ...(NH ? { uFm: { value: NH.map }, uFl: { value: NH.lit } } : {}), uKey: { value: new T.Vector4(0, 1, 0, 0) }, uWarm: { value: new T.Vector4() }, uInk: { value: W.ink }, projMatY: { value: 2 }, uBelly: { value: new T.Vector3() }, uBeard: { value: new T.Vector3() }, uSmear: { value: new T.Vector3() }, uTwirl: { value: new T.Vector3() }, uGhost: { value: 0 }, uHead: { value: 0 }, uHang: { value: new T.Vector2(...(W.beard || [.4, .17])) } }, mk = (v, f, x) => new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: uni, vertexShader: v, fragmentShader: f, ...x });
@@ -115,6 +117,7 @@ export async function body(scene, who = ASK) {
     shadow(r) { mid.setFromMatrixPosition(root.matrixWorld); mid.y += .8; dir.set(LAMP.x - mid.x, 8.5, Math.max(-5, Math.min(5, LAMP.z - mid.z))).normalize(); sunhigh(dir); sun.position.copy(mid).addScaledVector(dir, 6); sun.up.set(0, 0, 1); sun.lookAt(mid); sun.updateMatrixWorld();
       sunlit(dir); uni.uKey.value.set(dir.x, dir.y * .62, dir.z, 0).normalize(); cast.matrixWorld.copy(ink.matrixWorld); cast.bindMatrixInverse.copy(ink.bindMatrixInverse); mine = true; if (!root.visible) { U.uSsM.value.multiplyScalar(0); return; }
       r.setRenderTarget(rt); r.clear(); r.render(sc, sun); r.setRenderTarget(null); U.uSs.value = rt.depthTexture; U.uSsM.value.multiplyMatrices(sun.projectionMatrix, sun.matrixWorldInverse); } };
+  if (NH) me.mug = mug(me);
   // the people of the street, for afar.js
   if (who !== ASK) (scene.userData.folk ||= new Set()).add(me); return me;
 }

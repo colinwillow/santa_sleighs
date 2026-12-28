@@ -11,5 +11,5 @@ export async function undress(H) {
   const on = { pants: false, boot: false, lids: false }, a = all.array; let last = '';
   const draw = () => { const k = Object.keys(on).filter(n => on[n]).join(); if (k === last) return; last = k; const o = []; for (const n in on) if (on[n]) for (let i = 0; i < J[n].length; i += 2) for (let t = J[n][i] * 3, e = t + J[n][i + 1] * 3; t < e; t++) o.push(a[t]); m.visible = o.length > 0; G.setIndex(new T.BufferAttribute(new Uint16Array(o), 1)); };
   m.visible = false; const hide = B.hide; B.hide = h => { hide.call(B, h); m.visible = !h && last !== ''; };
-  return { mesh: m, pants(w) { on.pants = !w; draw(); }, boot(w) { on.boot = !w; draw(); }, lids(s) { on.lids = !!s; draw(); }, get bare() { return { ...on }; } };
+  return { mesh: m, pants(w) { on.pants = !w; draw(); }, boot(w) { on.boot = !w; draw(); }, lids(s) { if (B.mug) { /* the new head has lids of its own */ B.mug.sleep = !!s; return; } on.lids = !!s; draw(); }, get bare() { return { ...on }; } };
 }

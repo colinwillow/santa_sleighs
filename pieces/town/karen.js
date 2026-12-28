@@ -8,6 +8,7 @@ import { person, wrap } from '../corner/people/person.js';
 import { rig } from '../corner/santa/rig.js';
 import { studio, say, EAR } from '../../assets/sound.js';
 import { jaw } from '../../assets/garage/mouth.js';
+import { SAYS } from '../../assets/says.js';
 import { film as finger } from '../../assets/scene.js';
 import { friend } from './pal.js';
 import { mug, dog, cookie } from './karen_things.js';
@@ -75,7 +76,7 @@ export async function karen(S, r, cam, H, { TW, G, now }) {
   async function load() { const s = studio(); if (!s || asked) return; asked = true; const ac = s.ac, c = ac.createDynamicsCompressor(); c.connect(ac.destination); bus = ac.createGain(); bus.gain.value = .8; bus.connect(c); low = ac.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = 20000; low.Q.value = .4; const g = low.out = ac.createGain(); low.connect(g); g.connect(bus);
     await Promise.all([...['a', 'b', 'c', 'd'].map(k => [k, HERS[k][0]]), ...Object.entries(HIS).map(([k, l]) => [k, l[0]])].map(async ([k, f]) => { try { const a = await fetch(s.url(f)); if (a.ok) buf[k] = await ac.decodeAudioData(await a.arrayBuffer()); } catch (e) { /* stays silent */ } }));
     for (const k of 'abcd') if (buf[k]) { const d = buf[k].getChannelData(0), n = Math.floor(buf[k].sampleRate / 30), l = Math.floor(d.length / n), e = env[k] = new Float32Array(l); let top = 1e-4; for (let i = 0; i < l; i++) { let x = 0; for (let h = 0; h < n; h += 4) x += d[i * n + h] ** 2; e[i] = Math.sqrt(x / n * 4); top = Math.max(top, e[i]); } for (let i = 0; i < l; i++) e[i] = Math.min(1, e[i] / top * 1.7); } loaded = true; }
-  let loaded = false; const play = (k, to, from = 0, len, vol = 1) => { const s = studio(); if (!s || !buf[k] || !bus) return; const n = s.ac.createBufferSource(), g = s.ac.createGain(); n.buffer = buf[k]; g.gain.value = vol; n.connect(g); g.connect(to === 'her' ? low : bus); if (len) n.start(0, from, len); else n.start(0, from); live.push({ n, g, k }); n.onended = () => { live = live.filter(x => x.n !== n); }; };
+  let loaded = false; const play = (k, to, from = 0, len, vol = 1) => { const s = studio(); if (!s || !buf[k] || !bus) return; const n = s.ac.createBufferSource(), g = s.ac.createGain(); n.buffer = buf[k]; g.gain.value = vol; n.connect(g); g.connect(to === 'her' ? low : bus); if (len) n.start(0, from, len); else n.start(0, from); if (to === 'him') SAYS.start(buf[k], { from, len }); live.push({ n, g, k }); n.onended = () => { live = live.filter(x => x.n !== n); }; };
   const cut = (all = true) => { const s = studio(); if (!s) return; for (const x of live) { if (!all && !HERS[x.k]) continue; x.g.gain.setTargetAtTime(0, s.ac.currentTime, .03); try { x.n.stop(s.ac.currentTime + .15); } catch (e) { /* over already */ } } };
   // dull: 0 clear, 1 under water. It sinks in two seconds and comes back at once
   const water = (k, quick) => { if (k === soft) return; const was = soft; soft = k; const s = studio(); if (!s || !low) return; const now = s.ac.currentTime, c = quick || k < was ? .012 : .06; low.frequency.setTargetAtTime(20000 * Math.pow(320 / 20000, Math.pow(k, .55)), now, c); low.out.gain.setTargetAtTime(1 - .25 * k, now, c); s.out.gain.setTargetAtTime(.8 * (1 - .72 * k), now, c); };
