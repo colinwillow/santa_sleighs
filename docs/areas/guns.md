@@ -1,6 +1,6 @@
 # ALL GUNS HAVE TO FEEL LIKE GUNS (Colin, Dec 28): what we have
 
-**State, Dec 28 (build 403, shipped unverified). What was mended, against the table below (that is how it was BEFORE):**
+**State, Dec 28 (build 404, shipped unverified). What was mended, against the table below (that is how it was BEFORE):**
 - The mounted guns of the sleigh and the titan (twin, small) have ONE running roar: `assets/fx/roar.js`. Shots, a low blow, a crack, a start, a tail, the motor up / running / down, cases. **One number per layer: `LAYER`; pitch and weight per gun: `GUNS`.** It ends the moment he lets go, reloads or the game stands still. In the game now 2 to 4 dB under the shotgun's loudest blow, but without a pause (before: 23 to 26). The truck's gun belongs to the chase; its lines are handed over.
 - Candy Gatling: the same roar, higher; every round kicks, long fire, smoke, motor loud up and down.
 - Bauble and wreath launchers: fire, smoke, a kick that pushes him, latch and spring; the wreath's hit is a real blast that throws whoever stands within 1.8 m (the direct hit is as strong as before).
