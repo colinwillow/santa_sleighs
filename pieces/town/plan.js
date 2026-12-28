@@ -25,7 +25,10 @@ export const CUTS = [
 // the woman across the road (karen.js, plowjob.js): the middle of her drive, her front window [x, z of the wall]. GAP: here the bank is open on purpose, this is where the snow goes
 export const HERS = { x: 13, window: [4.2, -15.2] }, GAP = [26, -12.2, 2.3];
 // ground the street may not fill by itself with houses, poles and cars [x0, x1, z0, z1]; mouths in the snowbank at the kerb [x, z, r]
+// THE PORCH HOUSE across from his gate, the one from the start page: the middle of its front, looking at the road
+export const PORCH = { x: -6.2, z: -15.1 };
 export const KEEP = [
+  [PORCH.x - 5.4, PORCH.x + 5.4, PORCH.z - 7, PORCH.z + 1.5],
   [ROOMW.x0 - 3.2, ROOMW.x1 + .5, GZ - 4.2, 13], [GATE.x0 - .6, GATE.x1 + .6, -9.4, GZ], [WALTER.x - 7, WALTER.x + 7, -4.2, 13], [WALTER.x - 1.6, WALTER.x + 1.6, -9.4, 0],
   [-16.8, -8.2, -9.4, 13], [-7.6, -3.2, -9.4, 3.4],
   [HERS.x - 2.2, HERS.x + 2.2, -22, -9.4], [GAP[0] - 3, GAP[0] + 3, -22, -9.4],
