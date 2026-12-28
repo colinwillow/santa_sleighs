@@ -7,7 +7,7 @@ import { box as hit, round as hitR } from './solids.js';
 const TR = { c: C.trim, t: 'paint' }, TIN = { c: C.tin, t: 'metal' };
 const wall = (B, x, z, ry, f) => { B.push(x, 0, z, ry); f(); B.pop(); };
 const LEFT = (B, f) => wall(B, -4.8, 0, Math.PI / 2, f), RIGHT = (B, f) => wall(B, 5.5, 0, -Math.PI / 2, f), END = (B, f) => wall(B, 0, -11.5, Math.PI, f), PEND = (B, f) => wall(B, 0, -10.3, Math.PI, f);
-function win(B, a, b, y0, y1, lit = .9) { B.quad([a, y0, .03], [b, y0, .03], [b, y1, .03], [a, y1, .03], { pl: 'win', c: lit ? 0xfff4dc : 0x5f6f66, e: lit, ink: .016 }); B.box(a - .1, b + .1, y0 - .1, y0, 0, .16, TR); B.box(a - .08, b + .08, y1, y1 + .11, 0, .1, TR); B.cap([a - .06, y0 - .01, .1], [b + .06, y0 - .01, .1], .15, .07, { drip: .9 }); }
+export function win(B, a, b, y0, y1, lit = .9) { B.quad([a, y0, .03], [b, y0, .03], [b, y1, .03], [a, y1, .03], { pl: 'win', c: lit ? 0xfff4dc : 0x5f6f66, e: lit, ink: .016 }); B.box(a - .1, b + .1, y0 - .1, y0, 0, .16, TR); B.box(a - .08, b + .08, y1, y1 + .11, 0, .1, TR); B.cap([a - .06, y0 - .01, .1], [b + .06, y0 - .01, .1], .15, .07, { drip: .9 }); }
 function shutters(B, a, b, y0, y1, c) { for (const [p, q] of [[a - .42, a - .06], [b + .06, b + .42]]) { B.box(p, q, y0, y1, 0, .05, { c, t: 'paint', ink: .014 }); for (let i = 1; i < 6; i++) { const y = y0 + (y1 - y0) * i / 6; B.seg([p + .05, y, .056], [q - .05, y, .056], .014); } } }
 function door(B, a, b, y0, c) { const h = 2.1; B.box(a - .1, b + .1, y0, y0 + h + .1, 0, .06, TR); B.quad([a, y0, .07], [b, y0, .07], [b, y0 + h, .07], [a, y0 + h, .07], { pl: 'door', c, ink: .018 }); B.box(a - .2, b + .2, y0 - .7, y0 - .02, 0, .75, { c: C.conc, t: 'metal' }); B.cap([a - .15, y0 - .03, .5], [b + .15, y0 - .03, .5], .42, .08, { drip: 1 }); hit(B, a - .2, b + .2, -.5, y0 - .02, 0, .75, 'step');
   B.push(0, y0 + h + .32, 0, 0, .38); B.box(a - .3, b + .3, 0, .06, 0, .75, { c: C.soffit, t: 'planks' }); B.cap([a - .28, .05, .4], [b + .28, .05, .4], .66, .12, { drip: .8 }); B.pop(); }
@@ -18,11 +18,15 @@ function bin(B, x, z, y, lid = 1) { hitR(B, x, z, .31, -.5, y + .85, 'bin'); let
 function ladder(B, x, y, len, out) { B.push(x, y, out, 0, -Math.asin((out - .04) / len)); const o = { c: 0x8a6440, t: 'wood', ink: .012 }; for (const s of [-.22, .22]) B.box(s - .03, s + .03, 0, len, -.035, .035, o); for (let q = .3; q < len - .1; q += .33) B.box(-.2, .2, q, q + .045, -.02, .03, o); B.pop(); }
 function hungLadder(B, x, y, len) { const o = { c: 0x8a6440, t: 'wood', ink: .012 }; for (const s of [0, .4]) B.box(x, x + len, y + s, y + s + .06, .05, .11, o); for (let q = .2; q < len - .1; q += .34) B.box(x + q, x + q + .045, y + .05, y + .42, .06, .1, o); for (const q of [.4, len - .4]) B.box(x + q, x + q + .05, y + .36, y + .52, 0, .13, TIN); B.cap([x, y + .455, .08], [x + len, y + .455, .08], .09, .05, { drip: .5 }); }
 const drift = (B, a, b, y, n, z = .22) => { for (let i = 0; i < n; i++) { const k = (i * 37 % 10) / 10, x = a + (b - a) * (i + .5) / n; B.lump(x, y - .12, z + k * .12, .34 + k * .2, .34 + .24 * ((i * 53 % 10) / 10), .4 + k * .14, 700 + i + Math.round(a * 10), 9); } };
-export function walls(B) {
+// the porch house's own side of it: here, and in the town (assets/homestreet/porch.js)
+export function porchFront(B) {
   LEFT(B, () => {
     B.box(.6, 5.3, .2, .95, 0, .035, { c: C.brick, t: 'brick' }); for (const [a, b] of [[.58, .74], [5.17, 5.31]]) B.box(a, b, .95, 3.78, 0, .045, TR);
     door(B, 1.0, 1.85, 1.15, 0xb9c4b0); win(B, 2.75, 4.35, 1.95, 3.15); shutters(B, 2.75, 4.35, 1.9, 3.2, 0x5f7a6c); drift(B, 2.0, 5.2, .7, 6);
   });
+}
+export function walls(B) {
+  porchFront(B);
   RIGHT(B, () => {
     B.box(-11.5, -3, 0, .75, 0, .035, { c: C.brick, t: 'brick' }); for (const [a, b] of [[-3.16, -2.98], [-11.52, -11.36]]) B.box(a, b, .75, 4.55, 0, .045, TR);
     win(B, -6.0, -4.3, 1.75, 3.15); shutters(B, -6.0, -4.3, 1.7, 3.2, 0x7d3f33); win(B, -7.75, -6.95, 2.2, 3.1, .85); drift(B, -8.6, -3.2, .42, 8);
@@ -33,8 +37,11 @@ export function walls(B) {
   });
   PEND(B, () => { B.box(5.84, 6.0, .5, 4.3, 0, .045, TR); win(B, 6.35, 7.35, 1.9, 3.1, .85); });
 }
-export function small(B) {
+export function porchSmall(B) {
   LEFT(B, () => { meter(B, 4.87, 1.75, 3.75); B.pipe([[2.2, 3.75, .06], [2.2, 1.3, .06]], .03, TIN, 6); bin(B, .75, .75, .7); B.box(1.12, 1.72, 3.42, 3.5, .02, .14, { c: C.tube, e: 1, ink: .01 }); });
+}
+export function small(B) {
+  porchSmall(B);
   RIGHT(B, () => { drain(B, -3.45, 4.6, .5); meter(B, -8.3, 1.75, 4.55); hungLadder(B, -8.6, 3.5, 2.5); bin(B, -3.75, .6, .42); bin(B, -4.4, .55, .42, 0); for (let i = 0; i < 14; i++) { const l = .1 + (i * 7 % 5) * .05, g = new T.ConeGeometry(.02, l, 4); g.rotateX(Math.PI); g.translate(-3.2 - i * .6, 4.55 - l / 2, .42); B.add(g, { c: 0x9adbcd, e: .75, ink: 0 }); } });
   END(B, () => { drain(B, -5.85, 4.6, .5); ladder(B, -7.85, .35, 3.3, .75); bin(B, -8.75, .6, .4); });
   // the vending machine's far side: a riveted panel with a grille, paint gone in patches, a cable into the snow

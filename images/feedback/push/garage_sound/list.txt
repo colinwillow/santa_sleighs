@@ -1,0 +1,216 @@
+== arm.mp4 (the film starts at second 0.8): second, recording, loudness it is played with
+  1.53 hm_switch              vol 0.04 rate 1.04 len 0.05
+  1.53 di_doorbell            vol 0.02 rate 1.60 len 0.69
+  2.10 fi_slosh               vol 0.02 rate 1.47 len 0.82
+  2.35 bd_wind_loop           vol 0.31 rate 1.00 len 22.20 LOOP until 10.0
+  2.68 bd_hum_loop            vol 0.25 rate 1.00 len 8.20 LOOP until 10.0
+  2.85 bd_factory_loop        vol 0.22 rate 1.00 len 18.20 LOOP until 10.0
+  2.85 bd_tube_loop           vol 0.19 rate 1.00 len 7.20 LOOP until 10.0
+  3.10 hm_switch              vol 0.12 rate 1.33 len 0.04
+  3.25 ca_rail                vol 0.02 rate 0.95 len 1.39
+  4.05 di_pump_loop           vol 0.08 rate 1.00 len 2.20 LOOP until 7.1
+  4.15 hm_switch              vol 0.04 rate 1.56 len 0.04
+  5.75 st_ratchet             vol 0.21 rate 1.40 len 0.38
+  6.18 ms_snap                vol 0.14 rate 1.44 len 0.74
+  6.18 sv2_ear_7              vol 0.30 rate 1.00 len 1.05
+  6.70 hm_switch              vol 0.12 rate 1.25 len 0.04
+  7.13 st_ratchet             vol 0.21 rate 1.36 len 0.39
+  7.22 st_ratchet             vol 0.10 rate 1.73 len 0.31
+  7.57 ck_crunch_1            vol 0.42 rate 0.97 len 0.51
+  7.72 hm_switch              vol 0.14 rate 1.53 len 0.04
+  7.80 sk_chew_1              vol 0.38 rate 0.97 len 0.59
+  7.88 st_ratchet             vol 0.10 rate 1.76 len 0.30
+  8.73 hm_switch              vol 0.09 rate 1.51 len 0.04
+mix, dB rms per .25 s:
+0.0:-65 0.2:-47 0.5:-42 0.8:-48 1.0:-41 1.2:-49 1.5:-41 1.8:-56 2.0:-40 2.2:-40 2.5:-34 2.8:-30 3.0:-28 3.2:-29 3.5:-30 3.8:-30 4.0:-29 4.2:-29 4.5:-29 4.8:-28 5.0:-28 5.2:-29 5.5:-28 5.8:-27 6.0:-27 6.2:-19 6.5:-19 6.8:-21 7.0:-24 7.2:-29 7.5:-29 7.8:-24 8.0:-26 8.2:-28 8.5:-28 8.8:-29 9.0:-29 9.2:-30 9.5:-29 9.8:-29 10.0:-28 10.2:-36 10.5:-54 10.8:-72
+== tv.mp4 (the film starts at second 0.5): second, recording, loudness it is played with
+  0.83 ms_snap                vol 0.25 rate 0.82 len 1.29
+  2.18 hm_switch              vol 0.15 rate 0.96 len 0.06
+  2.18 di_doorbell            vol 0.06 rate 1.53 len 0.72
+  2.22 st_spring_2            vol 0.03 rate 1.88 len 0.18
+  2.28 bd_wind_loop           vol 0.29 rate 1.00 len 22.20 LOOP until 8.0
+  2.43 sa_slide_loop          vol 0.13 rate 1.00 len 2.28 LOOP until 2.9
+  2.50 hm_static_loop         vol 1.83 rate 1.00 len 3.20 LOOP until 8.0
+  2.58 go_tap_2               vol 0.50 rate 1.00 len 0.12
+  2.58 sa_swing_2             vol 0.25 rate 0.88 len 0.32
+  2.75 bd_hum_loop            vol 0.23 rate 1.00 len 8.20 LOOP until 8.0
+  2.83 hm_switch              vol 0.25 rate 1.28 len 0.04
+  2.85 bd_tube_loop           vol 0.17 rate 1.00 len 7.20 LOOP until 8.0
+  2.88 sa_thump               vol 0.59 rate 0.91 len 0.93
+  2.88 ?                      vol 0.68 rate 1.05 len 0.28
+  2.88 st_wood_2              vol 1.00 rate 0.73 len 0.32
+  2.88 tv_clunk_3             vol 1.50 rate 0.77 len 0.58
+  2.88 bd_factory_loop        vol 0.22 rate 1.00 len 18.20 LOOP until 8.0
+  3.50 tv_show_1              vol 0.58 rate 1.04 len 3.67
+  6.43 hm_switch              vol 0.25 rate 1.28 len 0.04
+mix, dB rms per .25 s:
+0.0:-41 0.2:-37 0.5:-38 0.8:-32 1.0:-35 1.2:-36 1.5:-38 1.8:-34 2.0:-38 2.2:-34 2.5:-21 2.8:-17 3.0:-16 3.2:-22 3.5:-25 3.8:-24 4.0:-19 4.2:-21 4.5:-20 4.8:-24 5.0:-17 5.2:-18 5.5:-20 5.8:-22 6.0:-22 6.2:-21 6.5:-18 6.8:-21 7.0:-29 7.2:-29 7.5:-30 7.8:-29 8.0:-29 8.2:-36 8.5:-53 8.8:-72
+== pour.mp4 (the film starts at second 0.3): second, recording, loudness it is played with
+  0.27 ms_clink_2             vol 0.36 rate 1.33 len 0.15
+  0.33 ms_clink_2             vol 0.38 rate 1.20 len 0.17
+  0.35 st_bag_1               vol 0.73 rate 1.06 len 0.52
+  0.35 fi_cloth_1             vol 0.65 rate 0.92 len 0.84
+  0.52 ms_clink_2             vol 0.42 rate 1.22 len 0.17
+  0.63 fi_cloth_2             vol 0.38 rate 1.35 len 0.53
+  0.67 sb_road_5              vol 0.51 rate 1.00 len 0.30
+  0.75 bd_wind_loop           vol 0.25 rate 1.00 len 22.20 LOOP until 13.5
+  0.83 st_snow_down           vol 0.75 rate 0.83 len 1.41
+  0.83 ms_rattle              vol 0.47 rate 1.12 len 0.38
+  0.83 fi_cloth_1             vol 0.71 rate 0.85 len 0.91
+  1.05 bd_hum_loop            vol 0.22 rate 1.00 len 8.20 LOOP until 13.5
+  1.15 bd_factory_loop        vol 0.22 rate 1.00 len 18.20 LOOP until 13.5
+  1.15 bd_tube_loop           vol 0.16 rate 1.00 len 7.20 LOOP until 13.5
+  1.17 go_tap_1               vol 0.50 rate 1.00 len 0.12
+  1.17 st_bag_1               vol 0.80 rate 0.95 len 0.57
+  1.17 fi_cloth_1             vol 0.71 rate 0.89 len 0.87
+  1.32 st_snow_down           vol 0.26 rate 0.98 len 1.20
+  1.32 ms_rattle              vol 0.21 rate 1.00 len 0.43
+  1.40 fi_cloth_1             vol 0.50 rate 0.90 len 0.86
+  1.63 ms_rustle_1            vol 0.55 rate 0.90 len 0.63
+  1.73 hm_switch              vol 0.20 rate 1.24 len 0.04
+  1.88 fi_cloth_2             vol 0.60 rate 0.98 len 0.73
+  2.03 vat_mass_1             vol 0.78 rate 0.88 len 1.25
+  2.03 vat_toys_1             vol 0.54 rate 1.03 len 2.51
+  2.03 vat_pour_loop          vol 0.97 rate 1.00 len 3.70 LOOP until 4.2
+  2.03 vat_cars_loop          vol 0.62 rate 1.00 len 3.10 LOOP until 4.2
+  2.03 ms_clack_2             vol 0.59 rate 0.78 len 0.25
+  2.03 st_tin_3               vol 0.35 rate 1.21 len 0.14
+  2.23 ms_clack_1             vol 0.65 rate 1.00 len 0.21
+  2.32 ms_rustle_1            vol 0.43 rate 1.12 len 0.51
+  2.32 vat_bits_1             vol 0.52 rate 0.86 len 0.64
+  2.45 ms_clack_2             vol 0.53 rate 1.09 len 0.18
+  2.62 ms_rustle_1            vol 0.43 rate 0.83 len 0.68
+  2.62 vat_bits_1             vol 0.52 rate 1.05 len 0.52
+  2.70 ms_clack_1             vol 0.69 rate 1.28 len 0.16
+  2.70 st_tin_3               vol 0.35 rate 1.00 len 0.17
+  2.78 vat_squeak_3           vol 0.39 rate 0.83 len 0.58
+  2.90 ms_rustle_1            vol 0.43 rate 0.87 len 0.65
+  2.90 vat_heap_2             vol 0.52 rate 1.17 len 0.81
+  2.97 ms_clack_2             vol 0.63 rate 1.09 len 0.18
+  3.20 ms_rustle_1            vol 0.43 rate 0.98 len 0.58
+  3.20 vat_heap_2             vol 0.52 rate 0.84 len 1.14
+  3.37 st_tin_1               vol 0.35 rate 1.10 len 0.10
+  3.50 ms_rustle_1            vol 0.43 rate 0.84 len 0.68
+  3.50 vat_bits_1             vol 0.52 rate 0.81 len 0.68
+  3.53 ms_clack_2             vol 0.46 rate 1.15 len 0.17
+  3.78 ms_rustle_1            vol 0.43 rate 1.05 len 0.54
+  3.78 vat_heap_2             vol 0.52 rate 1.11 len 0.86
+  3.97 st_tin_3               vol 0.35 rate 0.83 len 0.20
+  4.08 ms_rustle_1            vol 0.43 rate 0.84 len 0.68
+  4.08 vat_heap_2             vol 0.52 rate 1.22 len 0.78
+  4.63 ci_vac_on              vol 0.43 rate 0.69 len 2.80
+  4.63 wh_gurgle_3            vol 0.69 rate 0.68 len 1.91
+  4.63 ci_vac_loop            vol 0.43 rate 1.00 len 4.20 LOOP until 10.7
+  4.67 ca_rail                vol 0.26 rate 1.21 len 1.09
+  4.78 vat_heap_2             vol 0.60 rate 1.02 len 0.93
+  4.78 bd_dog_2               vol 0.21 rate 0.92 len 2.95
+  4.80 ca_rail                vol 0.26 rate 1.22 len 1.08
+  4.92 ca_rail                vol 0.26 rate 1.26 len 1.05
+  5.02 ca_rail                vol 0.26 rate 1.33 len 0.99
+  5.08 ca_rail                vol 0.26 rate 1.32 len 1.00
+  5.13 ms_clack_1             vol 0.48 rate 1.00 len 0.21
+  5.17 sa_slide_loop          vol 0.63 rate 1.00 len 2.28 LOOP until 5.9
+  5.23 st_snow_down           vol 0.09 rate 0.95 len 1.23
+  5.33 hm_switch              vol 0.22 rate 1.35 len 0.04
+  5.35 ca_rail                vol 0.26 rate 1.32 len 1.00
+  5.42 ca_rail                vol 0.26 rate 1.15 len 1.15
+  5.58 sa_swing_1             vol 0.32 rate 0.85 len 0.29
+  5.88 fi_cloth_2             vol 0.29 rate 0.83 len 0.86
+  5.88 sa_thump               vol 0.55 rate 0.89 len 0.95
+  5.88 ?                      vol 0.81 rate 0.98 len 0.22
+  5.88 wh_suck                vol 0.78 rate 0.91 len 2.69
+  5.88 ci_vac_on              vol 0.69 rate 1.15 len 1.67
+  5.88 wh_boil_loop           vol 0.43 rate 1.00 len 7.20 LOOP until 12.8
+  6.13 ms_pop_1               vol 0.35 rate 0.85 len 0.33
+  6.15 vat_pour_loop          vol 0.30 rate 1.00 len 3.70 LOOP until 10.2
+  6.32 ms_pop_1               vol 0.35 rate 0.79 len 0.35
+  6.40 st_tin_3               vol 0.24 rate 1.37 len 0.12
+  6.50 ms_pop_1               vol 0.35 rate 0.97 len 0.29
+  6.58 st_tin_1               vol 0.24 rate 1.24 len 0.09
+  6.68 ms_pop_2               vol 0.27 rate 0.85 len 0.40
+  6.72 ms_clack_1             vol 0.24 rate 1.07 len 0.19
+  6.77 st_tin_2               vol 0.24 rate 1.10 len 0.13
+  6.87 ms_pop_2               vol 0.27 rate 0.77 len 0.44
+  6.90 st_tin_1               vol 0.24 rate 1.36 len 0.08
+  7.02 st_tin_3               vol 0.24 rate 1.02 len 0.16
+  7.05 ms_pop_2               vol 0.27 rate 0.79 len 0.42
+  7.08 ms_clack_2             vol 0.24 rate 1.48 len 0.13
+  7.13 st_tin_3               vol 0.24 rate 1.25 len 0.13
+  7.20 st_tin_3               vol 0.24 rate 1.08 len 0.15
+  7.23 ms_pop_1               vol 0.35 rate 0.83 len 0.34
+  7.27 st_tin_3               vol 0.24 rate 1.46 len 0.11
+  7.33 st_tin_1               vol 0.24 rate 0.97 len 0.12
+  7.42 ms_pop_2               vol 0.27 rate 0.75 len 0.45
+  7.45 st_tin_3               vol 0.24 rate 1.09 len 0.15
+  7.50 ms_clack_2             vol 0.24 rate 1.04 len 0.19
+  7.52 st_tin_2               vol 0.24 rate 1.18 len 0.12
+  7.60 ms_pop_2               vol 0.27 rate 0.77 len 0.44
+  7.63 st_tin_1               vol 0.24 rate 1.42 len 0.08
+  7.75 st_tin_1               vol 0.24 rate 1.59 len 0.07
+  7.78 ms_pop_1               vol 0.35 rate 0.98 len 0.29
+  7.82 st_tin_3               vol 0.24 rate 1.41 len 0.12
+  7.93 st_tin_1               vol 0.24 rate 1.18 len 0.10
+  7.97 ms_pop_1               vol 0.35 rate 0.90 len 0.31
+  7.98 wh_gurgle_3            vol 0.60 rate 0.81 len 1.61
+  8.02 st_tin_3               vol 0.24 rate 1.54 len 0.11
+  8.12 ms_clack_2             vol 0.24 rate 1.08 len 0.18
+  8.13 st_tin_2               vol 0.24 rate 1.27 len 0.11
+  8.18 ms_clack_1             vol 0.24 rate 1.18 len 0.18
+  8.23 st_tin_2               vol 0.24 rate 1.27 len 0.11
+  8.32 ms_clack_1             vol 0.24 rate 1.46 len 0.14
+  8.37 ms_clack_2             vol 0.24 rate 1.13 len 0.18
+  8.43 vat_heap_2             vol 0.56 rate 1.05 len 0.91
+  8.62 vat_heap_1             vol 0.60 rate 0.91 len 0.55
+  8.62 ms_clack_1             vol 0.50 rate 0.69 len 0.30
+  8.72 ms_pop_1               vol 1.04 rate 0.63 len 0.45
+  8.73 st_tin_1               vol 0.24 rate 1.29 len 0.09
+  8.80 vat_heap_1             vol 0.59 rate 0.82 len 0.61
+  8.80 ms_clack_1             vol 0.56 rate 0.84 len 0.25
+  8.82 st_tin_3               vol 0.24 rate 1.38 len 0.12
+  8.90 ms_clack_1             vol 0.24 rate 1.15 len 0.18
+  8.92 st_tin_1               vol 0.24 rate 1.05 len 0.11
+  8.93 hm_switch              vol 0.22 rate 1.27 len 0.04
+  8.97 st_tin_2               vol 0.24 rate 1.07 len 0.13
+  9.00 ms_clack_2             vol 0.24 rate 1.29 len 0.15
+  9.03 st_tin_3               vol 0.24 rate 1.05 len 0.16
+  9.10 st_tin_3               vol 0.24 rate 1.52 len 0.11
+  9.15 st_tin_1               vol 0.24 rate 1.62 len 0.07
+  9.25 ms_clack_1             vol 0.24 rate 1.53 len 0.14
+  9.25 st_tin_2               vol 0.24 rate 1.50 len 0.10
+  9.35 st_tin_3               vol 0.24 rate 1.10 len 0.15
+  9.43 st_tin_3               vol 0.24 rate 1.26 len 0.13
+  9.48 st_tin_1               vol 0.24 rate 1.21 len 0.09
+  9.50 ms_clack_2             vol 0.24 rate 1.48 len 0.13
+  9.53 st_tin_3               vol 0.24 rate 1.60 len 0.10
+  9.60 ms_clack_1             vol 0.24 rate 1.46 len 0.14
+  9.62 vat_heap_1             vol 0.76 rate 0.84 len 0.60
+  9.68 vat_heap_3             vol 0.72 rate 0.91 len 0.55
+  9.68 ms_clack_2             vol 0.56 rate 1.00 len 0.20
+  9.68 st_tin_3               vol 0.24 rate 1.31 len 0.13
+  9.73 ms_clack_2             vol 0.24 rate 1.37 len 0.14
+  9.78 vat_heap_2             vol 0.67 rate 0.89 len 1.07
+  9.78 ms_clack_1             vol 0.47 rate 0.91 len 0.23
+  9.78 st_tin_3               vol 0.24 rate 1.41 len 0.12
+  9.88 vat_heap_3             vol 0.58 rate 0.92 len 0.55
+  9.97 vat_heap_1             vol 0.61 rate 1.04 len 0.48
+  9.98 st_tin_2               vol 0.24 rate 1.44 len 0.10
+ 10.07 vat_heap_2             vol 0.72 rate 0.91 len 1.04
+ 10.07 ms_clack_1             vol 0.54 rate 0.80 len 0.26
+ 10.15 vat_heap_2             vol 0.58 rate 0.99 len 0.96
+ 10.15 ms_clack_2             vol 0.59 rate 0.85 len 0.23
+ 10.25 vat_heap_3             vol 0.74 rate 0.81 len 0.62
+ 10.70 vat_heap_1             vol 0.56 rate 0.84 len 0.60
+ 10.70 ms_clack_2             vol 0.51 rate 0.88 len 0.23
+ 11.07 hm_switch              vol 1.04 rate 0.93 len 0.06
+ 11.33 st_bell                vol 0.95 rate 1.02 len 0.25
+ 11.43 vat_whistle            vol 0.69 rate 1.07 len 0.70
+ 12.02 sk_burp_1              vol 0.95 rate 0.74 len 0.90
+ 12.38 st_tin_1               vol 0.35 rate 1.12 len 0.10
+ 12.48 ms_clink_1             vol 0.45 rate 0.90 len 0.17
+ 12.52 go_up_1                vol 0.34 rate 1.00 len 0.20
+ 12.53 hm_switch              vol 0.22 rate 1.30 len 0.04
+ 12.57 ms_clink_2             vol 0.49 rate 0.90 len 0.23
+ 12.80 go_gold_1              vol 0.50 rate 1.00 len 0.85
+ 12.89 go_gold_1              vol 0.50 rate 1.06 len 0.80
+mix, dB rms per .25 s:
+0.0:-100 0.2:-27 0.5:-24 0.8:-16 1.0:-16 1.2:-18 1.5:-21 1.8:-23 2.0:-14 2.2:-11 2.5:-11 2.8:-11 3.0:-12 3.2:-14 3.5:-13 3.8:-13 4.0:-16 4.2:-16 4.5:-20 4.8:-20 5.0:-17 5.2:-16 5.5:-16 5.8:-15 6.0:-16 6.2:-18 6.5:-19 6.8:-18 7.0:-19 7.2:-20 7.5:-19 7.8:-18 8.0:-18 8.2:-18 8.5:-18 8.8:-15 9.0:-16 9.2:-19 9.5:-19 9.8:-15 10.0:-15 10.2:-17 10.5:-17 10.8:-18 11.0:-19 11.2:-22 11.5:-18 11.8:-19 12.0:-17 12.2:-15 12.5:-20 12.8:-15 13.0:-18 13.2:-29 13.5:-32 13.8:-37 14.0:-55 14.2:-74

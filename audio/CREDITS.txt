@@ -366,6 +366,7 @@ THE SNOW CANNON (audio/sc_*.mp3, built by tools/sfx_snowcannon.py) -- nothing ne
 
 THE CAR THAT WON'T START (audio/car_*.mp3) -- recorded, CC0, cut and made louder: "Car engine start 01" by looneybits, https://opengameart.org/content/car-engine-start-01 (car_crank_1, car_crank_2); "Car engine Start Up 02" by looneybits, https://opengameart.org/content/car-engine-start-up-02 (car_catch)
 
+EDDIE THE MAILMAN (audio/ed_*.mp3, 14 lines): generated with ElevenLabs on Colin's account, voice FsVkQ2z79pxeSWYSGTep (mailman_8, Colin picked it Dec 28); only the silence at both ends is cut off (images/feedback/push/eddie/lines has the originals); used by pieces/corner/mailman/voice.js
 THE GREEN TRUCK'S ENGINE (audio/tr_engine_loop.mp3, built by tools/sfx_truck.py) -- recorded, CC0: "racing car engine sound loops", loop_0 (cut from a public domain recording of a real car, http://www.pdsounds.org/sounds/start_up_car_with_seat_belt_warning_beep), https://opengameart.org/content/racing-car-engine-sound-loops, under the plough's engine (credited above), both slowed down
 
 THE GARAGE, LOUDER (Dec 28; assets/garage/swallow.js, poke.js, feed.js) -- recorded, CC0 on Freesound (each looked up on its own page), cut, some of it compressed, no synthesis:
