@@ -55,3 +55,21 @@ Picture: images/feedback/push/club/13_sad.
 **THE COSTUME IS A CHRISTMAS BIKINI (Colin, Dec 26, night):** "None of the dancers have their bikinis on, that's the whole point." Two-piece with white fur trim, high-waisted, bellies out, fishnets, open robes over it: red Gloria, green Ivy, gold Joy. No dress, no skirt. Models for Ivy and Joy from 16_ivy and 17_joy (14 and 15 are out of date). Sad and funny, covering like at a public pool, never a close-up of a body.
 
 **NAMES (Colin, Dec 27): GLORIA, NOEL, HOLLY.** NOEL = the dark-skinned one with the tall black hair and green (until now IVY). HOLLY = copper hair, gold (until now JOY). Anything a player can see or hear uses the new names; file names may stay.
+
+## THE LAP ROOM GETS BUILT, AND GLORIA'S NUMBER FOR HIM (Colin, Dec 28)
+**Colin:** "We should build the lap dance room for the North Pole ... for the video a good scene of Gloria doing a little number on Santa, that doesn't have to be in the lap dance room, it could just be in a chair ... a little shimmy ... maybe there's some elves in the booth in the background, maybe the other ladies."
+Our version, within the line above (comedy, costumes and robe on, no grinding, no hand on a body, camera on faces and shoulders):
+1. **The number (trailer 2 to 3 s, in the game about 15 s).** He sits in a worn armchair, milk in hand, stone face. Gloria before him with a feather boa of tinsel: the opposite-shoulder shimmy, dead serious, exactly on the beat. The boa goes round his neck; it sheds, he picks tinsel out of his milk. She takes his hat and puts it on. Then she drops down sideways on his knee like a kid on a department store Santa: the chair gives way under both, dust. Neither changes expression. The milk is unspilled. She pulls out her wish list.
+2. **Behind them:** a booth with Bernie and Lenny and a third elf, holding up score cards (4, 3, 9) or fast asleep; Noel and Holly at the bar, not looking, one files her nails, the other counts along.
+3. **The room:** picture 11_lap_room. Bead curtain, red bulb, velvet rope, the worn visit-Santa set. Everybody expects something else. HE has to sit on the throne, SHE reads him her list (new knees, a dishwasher). Flash: his eyes are closed. The photo goes into his bag. Each dancer has her own list.
+
+## THE BARTENDER (brainstorm Dec 28, Colin hasn't chosen; pictures images/feedback/push/bartender)
+1. **Retired reindeer.** Old, one antler taped, hooves, breaks every third glass. Knows every one of the team. Looks out of the window at Santa's truck with something on the roof. "Is that Gary?" (goes with docs/REINDEER_DRIVE.md). Producer's favorite.
+2. **Old elf woman on milk crates.** Was foreman in the factory until Santa bought the machine. Serves him skim. He comes every night anyway, neither ever says why.
+3. **Snowman.** Ice from his own shoulder. Smaller every hour; at closing time he is a hat on the bar, goes out to the alley, comes back big.
+4. **The tooth fairy.** Huge, tiny wings, a tab can be paid in teeth. Knows after every fight who lost what.
+
+### Bartender, round 2 (Dec 28)
+**Colin on round 1:** not sold on "anthropomorphized animals", a snowman neither: "those kinds of things feel almost like a different genre of fantasy". An elf would be possible. His favorite is the man with the tiara ("toothless sailor hillbilly guy", "he's a human", "just play with that kind of trashy"), though "he looks like he's a customer".
+**RULE FOR THE WORLD from it (producer's reading, not Colin's own wording): people, elves, living toys. No talking or upright animals, no talking snowmen as townsfolk.** The reindeer are real animals.
+Four humans, images/feedback/push/bartender/all2.jpg: 5 the tiara man in an apron (nobody ever mentions the wings; every night another explanation); 6 the department store Santa on his second job, tells the real one how to do it; 7 neck brace, fell off the roof putting up lights, still has the string round his cast; 8 Barb, eye patch, bat with tinsel.
