@@ -6,7 +6,7 @@
   ["places/road_tee", -78.5, -9, 180, 100],
   ["places/scrapyard", -104.5, -9, 0, 100],
   ["places/road_tee", 51.5, -9, 270, 100],
-  ["places/road_sign", 51.5, 17, 0, 100],
+  ["places/sign_road", 51.5, 17, 0, 100],
   ["places/road_sign", 51.5, 43, 0, 100],
   ["places/road_sign", 51.5, 69, 0, 100],
   ["places/road_straight", 51.5, -35, 0, 100],

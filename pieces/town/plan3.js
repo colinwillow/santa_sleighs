@@ -29,8 +29,8 @@ export const TRUCK = [7.7, -5.95, Math.PI / 2];
 export const KEEP = [[SIGN.x0, SIGN.x1, SIGN.z0 + .5, SIGN.z1 + 9], [TRUCK[0] - 3.6, TRUCK[0] + 3.6, -9.4, -4.9], ...K2.filter(k => !Object.values(ENDS).some(e => k[0] === e - 3.6)), c.keep, g.keep, [-104, -91, -13, -5], /* the pond */ [POND.x - 6.8, POND.x + 6.8, POND.z - 5.2, POND.z + 5.4], [-104, -91, -65, -57], [-82.5, -74.5, -88, -74], [-41, -38, -58, -12], [-15, -12, -58, -12],
   /* no car on the verge of Main Street and none in the corner */ [54.3, 56.9, -47, -20], [46, 48.7, -58, -20], [50.6, 56.5, -21.5, -11]];
 // the back street and the hill are wider than the rest (metres more on each side of the road's middle): two cars pass, and he can drift. [road along z, road along x] for the square whose middle is x, z
-// THE WORKS stands straight behind the hill: who comes over the top has it before him
-export const WORKS = WEST + 7;
+// THE WORKS stands behind the head of Main Street, large (works.js): he has it before him from the sign on. (Behind the hill, where it was, the slope goes down now)
+export const WORKS = MAIN + 7;
 export const wider = (x, z) => [Math.abs(x - WEST) < 1 && z < 1 ? 1.25 : /* Main Street: as much as the shops leave */ Math.abs(x - MAIN) < 1 && z < -20 ? .7 : 0, Math.abs(z - BACK) < 1 && x < MAIN - 1 || Math.abs(z - HOME) < 1 && x < PLOUGHED ? 1.25 : 0];
 // 2 = the street with the sign, its own road. where the road is an old winter road: slush, tracks, patches, manholes. Not on home street, that one is ploughed
 const run = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
@@ -50,6 +50,7 @@ export const RING = [[-4, -9], [10, -9], [30, -9], [41, -9.6], [48.5, -13.5], [5
 // the mail truck: where it stops, how fast it goes (m/s), how far from the middle of the road it drives and stands, seconds at a stop, see, ahead: it sees his car from see + ahead x its speed away (metres, seconds), hurry: so many times quicker it then goes over, rush: how fast it drives to the next gap between the parked cars; far, man: metres from which on van and man are drawn; seat: where the man sits in it
 export const MAIL = { /* he runs into it in the car. at: full force from so many m/s; push: m/s sideways; on, keeps: share of his speed the truck takes along, and he keeps; far: off the middle at most */ bump: { at: 15, push: 5.5, on: .75, keeps: .62, far: 4.2, rock: .07, sound: 'mr_crash' }, stops: [[-33.5, -9], [51.5, -29], [14, -61], [-30, -61], [-78.5, -38]], fast: 3.4, lane: .35, over: 3.0, stay: 26, see: 20, ahead: 4, hurry: 2.2, rush: 6.5, far: 70, man: 30, seat: [-.42, .62, .24] };
 // the few monsters: which one, x, z, which way it looks. None on Home Street
-export const FOES = [['gnome', -15.2, -66.5, 0], ['gnome', -57, -57.6, .6], ['snowman', -74.4, -74.6, .8], ['stocking', -29.5, -36, 1.2], ['tree', 33.5, -70, 0], ['present', 82.5, -39.5, -1.2], ['present', 77, -29, -.6], ['nutcracker', 98.5, -53, -1.4]];
+export const FOES = [['gnome', -15.2, -66.5, 0], ['gnome', -57, -57.6, .6], ['snowman', -74.4, -74.6, .8], ['stocking', -29.5, -36, 1.2], ['tree', 33.5, -70, 0], ['present', 82.5, -39.5, -1.2], ['present', 77, -29, -.6], ['nutcracker', 98.5, -53, -1.4],
+  /* the first stretch, from the sign to the corner: two of the gnomes nobody has ever seen move, and a parcel somebody forgot */ ['gnome', 49.5, 32.6, .7], ['gnome', 54.5, 16.2, -.6], ['present', 49.9, 12.4, .5]];
 // where the houses he can't go into are visibly barred (closed.js): x0, x1, z0, z1. all of them. LIVED: x, z of those that are only locked, no boards: people live here
 export const CLOSED = [[-110, 130, -90, 12]], LIVED = [[60.4, -69.6]];

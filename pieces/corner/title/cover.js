@@ -16,8 +16,8 @@ export async function cover(r, S) {
   // on the start scene there is nothing but the scene and the glass box: the round buttons come with the tap
   const css = document.createElement('style'); css.textContent = 'body.rest .gl,body.rest .pl,body.rest #fps,body.rest #pad,body.rest #mn-b{visibility:hidden!important}'; document.head.append(css); document.body.classList.add('rest'); addEventListener('santa-go', () => { document.body.classList.remove('rest'); css.remove(); }, { once: true });
   const files = Promise.all(LATER.map(f => f.endsWith('.js') ? import('../../../' + f).catch(() => {}) : fetch(new URL('../../../' + f, import.meta.url)).then(r => r.arrayBuffer()).catch(() => {})));
-  await until(() => window.OPEN ? window.OPEN.stocked : /* the start in the town: what is near him stands */ window.PLACE?.TN?.ready && !window.PLACE.TN.busy, Infinity); mark('stocked'); window.GUARD?.sure?.(); say(.35); await until(() => window.ROGER || stuck()); mark('roger');
-  await Promise.race([Promise.all([window.OPEN?.ARM?.later, window.BOTTLE, window.REACTS, window.STRIKES, files, beforehand()].map(p => Promise.resolve(p).catch(() => {}))), until(stuck)]); mark('files'); say(.5);
+  await until(() => window.OPEN ? window.OPEN.stocked : /* the start in the town: what is near him stands */ window.PLACE?.TN?.near && !window.PLACE.TN.busy, Infinity); mark('stocked'); window.GUARD?.sure?.(); say(.35); await until(() => window.ROGER || stuck()); mark('roger');
+  await Promise.race([Promise.all([window.OPEN?.ARM?.later, window.BOTTLE, window.REACTS, window.STRIKES, files, /* in the town they come while the title stands, 6 MB */ S.sign ? null : beforehand()].map(p => Promise.resolve(p).catch(() => {}))), until(stuck)]); mark('files'); say(.5);
   const end = Math.max(performance.now() + LEAST, Math.min(performance.now() + GRAPHICS, LONGEST + GRAPHICS)); await warm(r, S.scene, end, p => say(.5 + p / 2)).catch(e => console.warn('warm', e)); mark('warm');
   // the simple shapes of what is far away (afar.js), so that the first picture is as light as it will be
   // The real picture, in a corner of a few points: only a picture says which shapes are wanted
@@ -25,7 +25,7 @@ export async function cover(r, S) {
   await settle(6000); mark('sharp');
   // two real frames before anybody looks
   window.COVER = false; LOOK.play = true; await sleep(120); await new Promise(k => requestAnimationFrame(() => requestAnimationFrame(k)));
-  document.body.classList.remove('ld'); mark('open'); dispatchEvent(new Event('santa-rest'));
+  document.body.classList.remove('ld'); mark('open'); dispatchEvent(new Event('santa-rest')); if (S.sign) setTimeout(beforehand, 1500);
 }
 // every single thing once, hidden ones too, one after the other so that no phone chokes on it
 async function warm(r, scene, end, say) {

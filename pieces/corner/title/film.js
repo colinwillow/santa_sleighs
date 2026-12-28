@@ -76,5 +76,5 @@
   F.mine = !!mine; if (mine) { name = turn(); make(); fit(); setTimeout(free, MOST); } else free();
   // the next one: at once when he is in the box with the test scenes, else when the game stands and has had a moment for itself
   if (S) document.addEventListener('toggle', function (e) { if (e.target.open && e.target.classList.contains('box')) F.first.then(F.next); }, true);
-  var t = setInterval(function () { if (!window.READY) return; clearInterval(t); setTimeout(F.next, 3000); }, 1000);
+  var t = setInterval(function () { if (!window.READY || window.COVER) return; clearInterval(t); setTimeout(F.next, 3000); }, 1000);
 })();

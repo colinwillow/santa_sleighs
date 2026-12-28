@@ -1,0 +1,4 @@
+{ "name": "The street with the sign, the stretch before the corner", "ground": "bare", "road": "one", "things": [
+  ["yard/snow_sly", 2.35, -1.2, 335, 100],
+  ["yard/snow_kid", -2.75, -3.6, 30, 100]
+] }
