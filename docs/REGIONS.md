@@ -1,0 +1,20 @@
+# FIVE REGIONS, BUILT AROUND THE FIGHT (producer's proposal, Dec 28; drawings images/feedback/push/regions/)
+**Every region is built for two (docs/TWO.md): Santa and Murray, alone with a swap button or with a friend.**
+**Colin:** "brainstorm four or five larger themes for regions ... a big factory, maybe Skip's ... a mountain with some abominable snowman ... fantastical places where you're flying in the sleigh, shooting a giant toy titan, where you gotta multitask, flying the sleigh, shooting it and then putting it on autopilot and launching rockets and then moving in ... little towers that you get to rest on and then he topples them and you gotta get off just in time ... building some of the combat mechanics levels would give me more inspiration ... now it's all story and we haven't really developed many levels." On the look: "I love the aesthetic. It's very indie, illustrated."
+**So from now on: levels and fights first, story second.** Rough and playable before pretty. Each region = ONE thing one does nowhere else.
+
+| region | the one thing | small enemies | the big one | what one takes home |
+|---|---|---|---|---|
+| 1 Skip's factory | the ROOM is the weapon: belts, presses, claws, furnace; levers turn them against the toys | wind-up toys by the dozen, soldiers | the packing machine that wraps everything, him too | machine parts for the workshop |
+| 2 The titan over the town | SLEIGH FIGHT: fly, let go of the wheel (autopilot circles), shoot rockets, jump over onto it; towers to land on, it topples them | flying toys, paratroopers | the titan itself: shoulder, knee, winding key, one after another | rocket engines |
+| 3 The mountain | FREEZE AND BREAK, on a slope: everything slides, he too | snow goblins out of the gondola | the mountain monster made of ski lift parts (perhaps only angry because someone woke it up) | snow cannon upgrades, the gondola |
+| 4 The woods | THE HUNT: quiet, tracks, wind, headlights; what one hunts watches back | tree monsters that stand still until one looks away | the old buck in the trench coat | reindeer for the sleigh, firewood |
+| 5 The fairground | RIDES: roller coaster car as a gun seat, Ferris wheel rolling through, carousel | rocking horses, spinning tops, cymbal bears | the jack-in-the-box | music, lights, prizes |
+
+**The hunt (Colin: "make it actually somewhat challenging, like they run from you"):** it hears and smells him: wind direction from his cigar smoke, crunching snow, engine and lights scare it off. Follow tracks, cut off its way with the truck, set traps with carrots, one good shot with the net. It is clever: walks back in its own tracks, hides behind tree monsters, steals the truck. Whether he wants to eat them or get them back to work is OPEN (docs/TOWN_PLAN.md).
+
+**The titan fight in steps (first rough test, proposal):** the flyable sleigh and the nutcracker are there already, the nutcracker 40 m tall stands in for the titan. (a) Fly round it, it swings slowly, one sees every blow coming. (b) One button = autopilot circles it, both hands free for the launcher. (c) Hit the glowing gear in the shoulder: the arm drops, for a few seconds one can jump over onto it. (d) On its back: hit the winding key, it shakes him off, sleigh catches him. (e) Three towers to land on for milk and rockets; it sees him there and knocks them over after a few seconds. Everything grey and rough until it is fun.
+
+**New enemies out of the minigun film (Colin: "fun enemies I think we should build"), picture 6:** RABBIT with the winding key (leaps, bites on, loses ears and plush until the tin skeleton runs on; 3 hits), SPINNING TOP (fast, bounces off walls, topples when hit from the side; 1 hit, or 2), ROCKING HORSE (charges in a straight line, cannot turn; 3), CYMBAL BEAR (claps = a shock wave, calls others; 4). Colin models, breaking lines decided first (docs/HITS.md).
+
+**Loading films:** the first one is always the car (Colin, Dec 28). The minigun one he is not sure about. Later one per region, showing how far one has come.

@@ -15,7 +15,7 @@ const NAMES = ['old', 'globes', 'billow', 'curls'], page = typeof document !== '
 // the sheet for whoever else makes smoke of it (weapons/fx.js, cars/drive/coupefire.js): .value is null until it is there
 export const SHEET = MAP;
 export const kinds = { now: 'old' };
-if (page) { const k = new URLSearchParams(location.search).get('smoke'); kinds.now = NAMES.includes(k) ? k : 'globes'; if (kinds.now !== 'old') { TINT.value.fromArray(DRAWN.light[kinds.now]); picture(src(kinds.now)).then(t => { MAP.value = t; }).catch(() => { kinds.now = 'old'; }); } }
+if (page) { const k = new URLSearchParams(location.search).get('smoke'); kinds.now = NAMES.includes(k) ? k : 'globes'; if (kinds.now !== 'old') { TINT.value.fromArray(DRAWN.light[kinds.now]); picture(src(kinds.now), window.LEAN ? { type: T.UnsignedShort4444Type } : {}).then(t => { MAP.value = t; }).catch(() => { kinds.now = 'old'; }); } }
 // n: puffs in the air at most, every: seconds between two, life: how long one lasts, hurry: how much shorter when he walks (per m/s), along: the share of his speed it keeps, up, wind, curl: how it climbs, apart: how fast they drift from each other, wide: radius at the tip and at the end, swell: the lower, the sooner it is round and fat
 export const SMOKE = { n: 44, every: .062, life: 1.8, hurry: .36, along: .55, up: .40, wind: .08, curl: .13, apart: .085, wide: [.020, .125], swell: .62, ember: .0135,
   // the globes of one puff: [how far from its middle, how big, turned by], shares of its radius

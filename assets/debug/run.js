@@ -1,6 +1,7 @@
 // WHAT GOD MODE AND THE DEBUG PAGES DO IN THE GAME (docs/areas/god.md). The lists: places.js; what is seen of it: pages.js. Loaded by assets/god.js when we are building or god mode is on.
 //   window.DEBUG = { go(place), car(vehicle), again(), foes(on), send(), light(k), fps(on), can(what) }
 //   The town (street.html?town=3) is one page: go and car work in it without loading. From anywhere else, and from the rooms that stand for themselves (the hall under the garage, Walter's), the town is loaded: &go=id or x,z,yaw, &car=id.
+import { perf } from './perf.js';
 import { GOD } from '../god.js';
 import { PLACES, VEHICLES, EXITS } from './places.js';
 import { day, SUN } from '../../pieces/corner/day.js';
@@ -20,7 +21,7 @@ export function run(S, H) {
   const blocked = (x, z, r = .45) => S.solids.some(s => { if (s.y1 < P.y + .3 || s.y0 > P.y + 1.6 || s.hx === undefined && s.r === undefined) return false; const c = Math.cos(s.yaw || 0), n = Math.sin(s.yaw || 0), a = x - s.x, b = z - s.z; return Math.abs(c * a - n * b) < (s.r ?? s.hx) + r && Math.abs(n * a + c * b) < (s.r ?? s.hz) + r; });
   const built = (x, z) => ![...(PL().TN?.G.values() || [])].some(g => !g.poured && g.items.some(t => Math.hypot(t.X - x, t.Z - z) < D.near));
   // a room has a floor of its own (up): the house itself must stand there, not its light version, and know that he is in it
-  const real = (x, z) => [...PL().V.values()].some(({ A }) => /_whole$/.test(A?.item?.id || '') && Math.hypot(A.root.position.x - x, A.root.position.z - z) < 7 && (A.inside === true || S.indoors));
+  const real = (x, z) => !!S.indoors || [...PL().V.values()].some(({ A }) => /_whole$/.test(A?.item?.id || '') && Math.hypot(A.root.position.x - x, A.root.position.z - z) < 7 && A.inside === true);
   // exact: into the middle of a house of which only the box stands there so far
   function put(x, z, yaw, exact, up = 0) { P.y = S.ground(x, z) + up; for (let i = 0; !exact && i < 90 && blocked(x, z); i++) { const a = i * 2.4, d = .3 * Math.sqrt(i + 1) * 1.4; if (!blocked(x + Math.sin(a) * d, z + Math.cos(a) * d)) { x += Math.sin(a) * d; z += Math.cos(a) * d; break; } } P.pos.set(x, S.ground(x, z) + up, z); P.y = P.pos.y; P.yv = 0; P.vel.set(0, 0, 0); P.grounded = true; P.yaw = yaw; H.C.face(yaw - Math.PI); H.C.snap(P); }
   async function jump([x, z, yaw, up = 0], then) {
@@ -82,7 +83,7 @@ export function run(S, H) {
   const api = window.DEBUG = { go, car, places: PLACES, vehicles: VEHICLES, mine, room, D, get busy() { return busy; }, get town() { return whole(); },
     again: () => { if (whole()) load(`${TOWN}&go=${[P.pos.x, P.pos.z, P.yaw].map(n => +n.toFixed(2)).join()}${SUN.k ? '&day=' + SUN.k : ''}`); else location.reload(); },
     get foes() { return foes; }, setFoes(v) { foes = !!v; keep('santa.dev.foes', foes); if (!foes) clear(); }, send, get sends() { const O = PL()?.GO; return !!O?.on && !S.indoors && !S.shut; }, get hasFoes() { return !!PL()?.GO; },
-    get light() { return SUN.k; }, setLight(k) { day(k); PL()?.shade(); }, get fps() { return kept('santa.dev.fps', true); }, setFps: fps };
+    get light() { return SUN.k; }, setLight(k) { day(k); PL()?.shade(); }, get fps() { return kept('santa.dev.fps', true); }, setFps: fps, perf: perf(S, H) };
   // --- the address: where he begins
   const to = q.get('go'), id = q.get('car'); if (q.get('town') === '3' && (to || id)) (async () => { const p = PLACES.find(o => o.id === to)?.at || (/^-?[\d.]+,-?[\d.]+,-?[\d.]+$/.test(to || '') ? to.split(',').map(Number) : null), v = VEHICLES.find(o => o.id === id); while (!window.READY || !free()) await wait(100); if (p) await jump(p, v ? () => bring(v) : null); else if (v) await bring(v); })();
   return api;

@@ -4,7 +4,7 @@
   "box": [-372, -392, 336, 312],
   "start": { "road": "loop", "at": 40 },
   "row": { "spot": "start", "step": 3.9, "cars": ["mail", "tinker", "coupe", "truck", "small", "plow", "icecream", "sleigh"], "first": "truck" },
-  "gate": { "road": "loop", "at": 0, "to": "street.html?town=3" },
+  "gate": { "road": "home", "back": 12, "to": "street.html?town=3" },
   "town": [-470, 420, 2],
   "roads": [
     { "id": "loop", "closed": true, "w": 7, "p": [
@@ -22,6 +22,7 @@
     ] },
     { "id": "logging", "w": 5, "kind": "track", "from": ["loop", 122, 160], "to": ["loop", -90, 60], "p": [[74, 140, 14.5], [24, 112, 22], [-18, 84, 29.5], [-56, 66, 36]] },
     { "id": "river", "w": 13, "kind": "river", "from": ["loop", 160, -112], "to": ["loop", -282, 206], "p": [[112, -98, 9.4], [60, -90, 9.1], [2, -82, 8.8], [-62, -88, 8.4], [-132, -100, 8], [-200, -88, 7.6], [-258, -46, 7.2], [-304, 26, 6.8], [-316, 100, 6.5], [-306, 164, 6.4]] },
+    { "id": "home", "w": 6.6, "from": ["loop", -262, 232], "p": [[-296, 247, 6.4], [-326, 262, 7.4], [-350, 274, 8.4]] },
     { "id": "jump", "w": 5, "kind": "ramp", "from": ["loop", -128, -168], "to": ["loop", -112, 4], "gap": [-172, -107, -172, -92.5], "p": [[-156, -154, 64], [-171, -134, 61.4], [-172, -120, 60.4], [-172, -107, 60], [-172, -92.5, 54.6, "landing"], [-172, -72, 52.4, "landing"], [-168, -58, 51.8, "ramp"], [-146, -30, 50.4]] }
   ],
   "lakes": [{ "x": 190, "z": -92, "rx": 74, "rz": 58, "y": 9.5 }],
@@ -37,7 +38,7 @@
   ],
   "labels": [["TOWN", -330, 262], ["START and RUNWAY", -110, 262], ["FOREST, fast bends", 176, 150], ["LAKE, drifting", 206, -62], ["SWITCHBACKS", 140, -240], ["PASS, view over the town", -40, -322], ["BRIDGE", -92, -106], ["JUMP", -200, -98], ["LONG DOWNHILL", -190, 60], ["LOGGING TRACK, bumps", 40, 80], ["ON THE ICE, under the bridge", 10, -112]],
   "spots": [
-    { "what": "start", "road": "loop", "x": -176, "z": 236, "off": -11, "deep": 5.5, "long": 17, "open": 1 },
+    { "what": "start", "road": "loop", "x": -176, "z": 236, "off": 11, "deep": 5.5, "long": 17, "open": 1 },
     { "what": "cabin", "name": "hunting cabin", "road": "loop", "x": 236, "z": 84, "off": 15 },
     { "what": "clearing", "name": "tree monsters", "road": "logging", "x": 24, "z": 112, "off": 24 },
     { "what": "gas", "name": "gas station", "road": "loop", "x": 40, "z": 232, "off": -15 },

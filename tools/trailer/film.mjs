@@ -1,0 +1,74 @@
+// THE FILM CAMERA (docs/TRAILER.md). One shot = one file in tools/trailer/shots/, filmed for real in the game: every picture is one step of 1/30 s, however long the machine needs to draw it.
+//   node tools/trailer/film.mjs <shot> [out=dir] [try=1] [size=1920x1080] [still=.5,1.2] [q=90]
+//     out: <shot>.mp4 (picture and the game's own sound, in time), <shot>.wav, <shot>_sheet.jpg (six moments).  still = only these moments as pictures, quick
+//     size=640x360 = a quick look; the cut only takes 1920x1080
+// A shot:  export default { q: 'town=3&at=street', sec: 3, pre: 1, warm: async F => {}, each: (t, F) => {}, cam: (t, F) => ({ at: [x, y, z], look: [x, y, z], fov: 35, roll: 0 }), speed: t => 1, mute: /^mu_/, far: false }
+//   q      the address after street.html? (shot=1 and dpr=1 are added: no buttons, no menu)
+//   warm   gets the scene to where the shot begins (not filmed, no sound). F.run(seconds), F.rest(ms), F.put(x, z, yaw)
+//   pre    so many seconds go by before the first picture, with sound, so that wind and engines are already there and the town has fetched what is near the film's camera (.8 or more in the town, or things change in the picture)
+//   each   before every step, t = seconds of the shot (below 0 during pre). F.go(yaw, 0..1, sprint) walks him, F.key('KeyF', down) presses, F.tap() = the hand button,
+//          F.do('jump') F.do('slide') F.do('roll', ...) F.do('upEnd', .02) = one stroke of the right thumb (santa/thumbs.js)
+//   cam    where the camera stands, what it looks at. fov = degrees of the picture's height. Without cam: the game's own camera
+//   F.tick = a function called before every step of the game, two of them to a picture (a car's driver)
+//   speed  slow motion: 1 = as in the game, .3 = slow. The sound goes on in real time
+//   mute   sound files that are not to be heard (the cut brings its own music)
+//   real   false = the town may show its simple versions as on a phone; otherwise everything is the real thing much further out
+//   All of these run inside the page: nothing from outside the function is known there. What they share goes into F.
+// F: H (Santa), P (his body), S (the scene), cam, T (three), V(x, y, z), path(t, [[t, at, look, fov], ...]) a soft ride through these places, hand(t, k) a hand that is not quite still, ease(x), mix(a, b, k), seed
+import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path'; import { execFileSync } from 'child_process'; import { fileURLToPath, pathToFileURL } from 'url';
+let chromium; for (const at of [import.meta.url, '/tmp/x.js']) try { ({ chromium } = createRequire(at)('playwright')); break; } catch { }
+const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, '../..'), [, , name, ...rest] = process.argv, opt = Object.fromEntries(rest.map(x => x.split('=')));
+const shot = (await import(pathToFileURL(path.resolve(fs.existsSync(name) ? name : path.join(HERE, 'shots', name + '.mjs'))))).default, id = path.basename(name, '.mjs'), out = opt.out || path.join(ROOT, 'tools/trailer/out'), [W, H] = (opt.size || '1920x1080').split('x').map(Number), seed = +(opt.try || shot.seed || 1), stills = opt.still ? opt.still.split(',').map(Number) : null;
+const file = path.join(out, id + (opt.try ? '_' + opt.try : '')); fs.mkdirSync(out, { recursive: true });
+const TY = { js: 'text/javascript', mjs: 'text/javascript', html: 'text/html', json: 'application/json', css: 'text/css', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', mp3: 'audio/mpeg' };
+const srv = http.createServer((q, s) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { if (e) { s.writeHead(404); s.end(); return; } s.writeHead(200, { 'content-type': TY[f.split('.').pop()] || 'application/octet-stream' }); s.end(d); }); }).listen(0); await new Promise(k => srv.on('listening', k));
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: W, height: H } }), errs = [];
+p.on('pageerror', e => errs.push(e.message.slice(0, 300) + (e.stack || '').slice(0, 300))); if (shot.mute) await p.route('**/audio/*', r => shot.mute.test(r.request().url().split('/').pop().split('?')[0]) ? r.abort() : r.continue());
+const t0 = Date.now(), since = () => ((Date.now() - t0) / 1000).toFixed(0) + 's', LONG = 60;
+// chance is the same every time for the same try; the page's own endless loop stands still; the sound is worked out step by step with the picture
+await p.addInitScript(({ seed, LONG }) => {
+  let a = seed * 7919 >>> 0; Math.random = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => /^(loop|frame|tick)$/.test(f.name) ? 0 : raf(f);
+  const all = [], AU = window.AUD = { all, live: false, async on() { await Promise.all(all.map(async q => { q.n++; const at = q.o.suspendAt(q.n / 30); if (q.run) q.o.goOn(); else q.run = q.o.startRendering(); await at; })); }, async end() { return Promise.all(all.filter(q => q.run).map(async q => { q.o.goOn(); const f = await q.run; return [q.from, f.getChannelData(0), f.getChannelData(1)]; })); }, frames: 0 };
+  window.AudioContext = window.webkitAudioContext = function () { const o = new OfflineAudioContext(2, 48000 * LONG, 48000); o.suspendAt = OfflineAudioContext.prototype.suspend.bind(o); o.goOn = OfflineAudioContext.prototype.resume.bind(o); o.suspend = o.resume = o.close = async () => { }; Object.defineProperty(o, 'state', { get: () => AU.live ? 'running' : 'suspended' }); all.push({ o, n: 0, run: null, from: AU.frames }); return o; };
+}, { seed, LONG });
+await p.goto(`http://localhost:${srv.address().port}/street.html?${shot.q}&shot=1&dpr=1`); try { await p.waitForFunction('window.READY || window.CORNER || window.FILMPAGE', null, { timeout: 100000 }); await p.waitForFunction('window.READY || window.FILMPAGE', null, { timeout: 60000 }); } catch (e) { console.log('not ready', errs.join('\n')); await b.close(); process.exit(1); }
+console.log(id, 'ready', since());
+const f = k => shot[k] ? String(shot[k]) : null;
+await p.evaluate(async ({ fs, real, seed }) => {
+  const T = await import('three'), C = window.CORNER || {}, U = window.UU = (await import('/assets/use.js')).uses, code = s => s ? (0, eval)('(' + s.replace(/^(async\s+)?(each|cam|warm|speed)\s*\(/, (m, a) => (a || '') + 'function (') + ')') : null;
+  const F = window.F = { ...C, H: C.H, P: C.H?.P, S: C.S, cam: C.cam, T, seed, uses: U, V: (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), each: code(fs.each), look: code(fs.cam), speed: code(fs.speed), warm: code(fs.warm), t: 0, stick: null, now: {}, do(k, v = true) { F.now[k] = v; },
+    rest: ms => new Promise(k => setTimeout(k, ms)), mix: (a, b, k) => a + (b - a) * k, ease: x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); },
+    run(s, fn) { for (let i = 0, n = Math.round(s * 30); i < n; i++) { fn?.(i / 30); F.one(1 / 60, true); F.one(1 / 60, true); } }, one(dt, blind) { F.tick?.(F); (window.FILMPAGE?.step || C.step)(dt, blind); },
+    put(x, z, yaw, cy) { const { H, P, S } = F; P.pos.set(x, S.ground(x, z), z); P.y = P.pos.y; P.vel.set(0, 0, 0); P.yaw = yaw; H.C.face((cy ?? yaw) + Math.PI); H.C.snap(P); },
+    go(yaw, k = 1, sprint = false) { F.stick = k ? [Math.sin(yaw) * k, Math.cos(yaw) * k, sprint] : null; }, key(code, down = true) { dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code })); }, tap() { const u = U.now; u?.go?.(F.H); return u?.icon; },
+    hand: (t, k = 1) => [Math.sin(t * 1.7 + 1) * .5 + Math.sin(t * 2.9) * .3, Math.sin(t * 1.3 + 4) * .5 + Math.sin(t * 3.7 + 2) * .25, Math.sin(t * 2.1 + 2) * .4].map(x => x * .02 * k),
+    path(t, l) { let i = 0; while (i < l.length - 2 && t > l[i + 1][0]) i++; const n = j => l[Math.min(l.length - 1, Math.max(0, j))], [p0, p1, p2, p3] = [n(i - 1), n(i), n(i + 1), n(i + 2)], u = Math.min(1, Math.max(0, (t - p1[0]) / (p2[0] - p1[0] || 1))), cr = (a, b, c, d) => .5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u), on = k => p1[k].map((_, j) => cr(p0[k][j], p1[k][j], p2[k][j], p3[k][j])); return { at: on(1), look: on(2), fov: cr(p0[3] ?? 40, p1[3] ?? 40, p2[3] ?? 40, p3[3] ?? 40) }; } };
+  // his legs, from the shot instead of the thumb: a way in the world, whatever the game's camera does
+  if (F.H?.I) { const rd = F.H.I.read; F.H.I.read = dt => { rd(dt); for (const k in F.now) { F.H.I[k] = F.now[k]; delete F.now[k]; } if (F.stick) { const [x, z, s] = F.stick, y = F.H.C.yaw, c = Math.cos(y), n = Math.sin(y); F.H.I.x = x * c - z * n; F.H.I.y = x * n + z * c; if (s) F.H.I.sprint = true; } }; }
+  // the film's lens: put in place whenever somebody asks where the camera is; the game's own is handed back before the next step
+  if (F.cam) { const c = F.cam, um = c.updateMatrixWorld.bind(c), keep = { p: new T.Vector3(), q: new T.Quaternion() }, m = new T.Matrix4(); let mine = null, put = null; F.lens = v => { mine = v; c.updateMatrixWorld(); }; F.back = () => { if (mine) { c.position.copy(keep.p); c.quaternion.copy(keep.q); } mine = put = null; };
+    c.updateMatrixWorld = (...a) => { if (mine) { if (!put || c.position.distanceToSquared(put) > 1e-10) { keep.p.copy(c.position); keep.q.copy(c.quaternion); } c.position.fromArray(mine.at); put = c.position.clone(); m.lookAt(c.position, new T.Vector3().fromArray(mine.look), c.up); c.quaternion.setFromRotationMatrix(m); if (mine.roll) c.rotateZ(mine.roll); const n = mine.near || .05, h = n * Math.tan((mine.fov || 40) * Math.PI / 360), w = h * innerWidth / innerHeight; c.projectionMatrix.makePerspective(-w, w, h, -h, n, 400); c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); } um(...a); }; }
+  if (real && F.S) { try { const { NEAR } = await import('/pieces/corner/place/town.js'); Object.assign(NEAR, { tris: 700000, draws: 900, real: 45, plain: 60, none: 260, car: 50, first: 80 }); for (const k in F.S.only || {}) if (F.S.only[k] < 90) F.S.only[k] = 90; } catch (e) { } }
+  // the game's own aids are for whoever plays: no window of dots before him, no cut walls (clear.js), no see-through shape of him
+  F.plain = () => { const seen = new Set(), v4 = () => new T.Vector4(); (F.S?.scene || F.scene)?.traverse(o => { for (const m of [].concat(o.material || [])) if (m.uniforms) for (const k of ['uCd', 'uCn', 'uCo']) { const u = m.uniforms[k]; if (u && !seen.has(u)) { seen.add(u); const z = v4(); Object.defineProperty(u, 'value', { get: () => z.set(0, 0, 0, 0), set() { }, configurable: true }); } } }); return seen.size; };
+  window.CORNER?.play?.(); dispatchEvent(new KeyboardEvent('keydown', { code: 'F13' })); dispatchEvent(new PointerEvent('pointerup')); await F.rest(1500);
+  if (F.warm) await F.warm(F);
+  F.run(.1); F.one(1 / 60, false); F.dots = F.plain();
+  dispatchEvent(new KeyboardEvent('keydown', { code: 'F13' })); await F.rest(2500);
+  // one picture: back = the game's camera, one step, the film's camera, the drawing; then the sound of the same thirtieth of a second
+  F.pic = async (t, show, q) => { F.t = t; F.dots ||= F.plain(); F.back?.(); F.each?.(t, F); F.one((F.speed ? F.speed(t, F) : 1) / 30 * .5, true); const half = (F.speed ? F.speed(t, F) : 1) / 30 * .5; const v = F.look ? F.look(t, F) : null; if (v && F.lens) F.lens(v); F.one(half, !show); if (v && F.lens && show) { /* the picture belongs to where everything is now */ } const pic = show ? document.querySelector('canvas').toDataURL('image/jpeg', q) : null; AUD.frames++; await AUD.on(); await F.rest(t < 0 ? 90 : 0); return pic && pic.slice(23); };
+  AUD.live = true;
+}, { fs: { each: f('each'), cam: f('cam'), speed: f('speed'), warm: f('warm') }, real: shot.real !== false, seed });
+console.log(id, 'warm', since());
+const pre = Math.round((shot.pre ?? 1) * 30), n = Math.round(shot.sec * 30), dir = file + '_f'; fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir); const want = stills?.map(s => Math.round(s * 30)); let got = 0;
+for (let i = -pre; i < (want ? Math.max(...want) + 1 : n); i++) { /* the last picture before the first is drawn too: some paint is only made when it is seen */ const show = i === -1 || i >= 0 && (!want || want.includes(i)), d = await p.evaluate(([t, s, q]) => F.pic(t, s, q), [i / 30, show, +(opt.q || 94) / 100]); if (d && i >= 0) { fs.writeFileSync(`${dir}/${String(got++).padStart(4, '0')}.jpg`, Buffer.from(d, 'base64')); if (want) fs.copyFileSync(`${dir}/${String(got - 1).padStart(4, '0')}.jpg`, `${file}_${(i / 30).toFixed(2)}.jpg`); } }
+if (!want) {
+  // the sound of all the ears the game has, one on the other
+  const wav = await p.evaluate(async ({ pre, n }) => { AUD.live = false; const l = await AUD.end(), N = n * 1600, o = new Int16Array(N * 2); let top = 0; for (let i = 0; i < N; i++) for (let c = 0; c < 2; c++) { let v = 0; for (const q of l) { const j = i + pre * 1600 - q[0] * 1600; if (j >= 0 && j < q[1].length) v += q[1 + c][j]; } top = Math.max(top, Math.abs(v)); o[i * 2 + c] = Math.max(-1, Math.min(1, v * .8)) * 32767; } const u = new Uint8Array(o.buffer); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return [btoa(s), top, l.length]; }, { pre, n });
+  const pcm = Buffer.from(wav[0], 'base64'), h = Buffer.alloc(44); h.write('RIFF', 0); h.writeUInt32LE(36 + pcm.length, 4); h.write('WAVEfmt ', 8); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(2, 22); h.writeUInt32LE(48000, 24); h.writeUInt32LE(192000, 28); h.writeUInt16LE(4, 32); h.writeUInt16LE(16, 34); h.write('data', 36); h.writeUInt32LE(pcm.length, 40); fs.writeFileSync(file + '.wav', Buffer.concat([h, pcm]));
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '30', '-i', dir + '/%04d.jpg', '-i', file + '.wav', '-c:v', 'libx264', '-crf', '14', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', file + '.mp4']);
+  const at = [0, .2, .4, .6, .8, 1].map(k => Math.min(got - 1, Math.round(k * (got - 1)))); execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...at.flatMap(k => ['-i', `${dir}/${String(k).padStart(4, '0')}.jpg`]), '-filter_complex', at.map((_, k) => `[${k}]scale=640:-1[s${k}]`).join(';') + ';[s0][s1][s2]hstack=3[a];[s3][s4][s5]hstack=3[b];[a][b]vstack', file + '_sheet.jpg']);
+  console.log(id, 'sound: loudest', wav[1].toFixed(2), 'from', wav[2], 'ears');
+}
+fs.rmSync(dir, { recursive: true, force: true }); console.log(id, got, 'pictures', since(), JSON.stringify(await p.evaluate(() => F.note ?? null)), [...new Set(errs)].slice(0, 4).join('\n')); await b.close(); srv.close();

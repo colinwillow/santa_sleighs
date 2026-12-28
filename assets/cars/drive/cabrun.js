@@ -6,7 +6,7 @@
 //     back: how far he leans back in the seat
 //     aft: and that much further back; chin: how far his head comes up; elbow: his left arm is somebody else's business (couperun.js)
 //     low: he sits that much lower than the clip has it
-//     also may have: first(enter) = true: something comes before he gets in, it calls enter itself; after() = he is out (truckrun.js: his bag)
+//     also may have: lead(i, yaw, dt) = true: he is being led somewhere on foot, i = the stick; first(enter) = true: something comes before he gets in, it calls enter itself; after() = he is out (truckrun.js: his bag)
 //     left, right: where his fists are on the rim at the angle a (holds.js); whole: the wheels lean with the car; tips: only when it goes up on two of them; track: half the distance between the wheels; side: how far to the side he has to be to find the door; also: the car's own people (mailrun.js ...), who do their own things
 import * as T from 'three';
 import { V, clamp } from '../rig.js';
@@ -49,7 +49,7 @@ export const cab = X => async (S, H, A, J, snow, snd, o) => {
   E.enter = () => { if (more?.first?.(E.enter)) return; if (E.walk > 0) { E.fast = true; begin(); return; } if (blocked()) return knock(); E.fast = foe(); E.walk = 1.3; };
   E.exit = () => { if (blocked()) { knock(); return false; } E.fast = foe(); E.wait = 1; return true; }; E.hurry = () => { if (J.state === 'in' || J.state === 'out') E.fast = true; };
   // the last steps to the door he walks himself: the stick is only held for him, and his own thumb takes it back
-  E.ask = (i, yaw, dt) => { if (!(E.walk > 0) || J.state !== 'park') return; const x = i.x, y = i.y; if (Math.hypot(x, y) > .35 && E.walk < 1.1) { E.walk = 0; return; } E.walk -= dt; v.set(FIT.stand[0], 0, FIT.stand[1]).applyMatrix4(A.root.matrixWorld).sub(P.pos); const d = Math.hypot(v.x, v.z); if (d < .16 || E.walk <= 0) { if (d < .75) begin(); E.walk = 0; return; } const a = Math.atan2(v.x, v.z) - yaw - Math.PI, k = clamp(.35 + d * .5, 0, .8); i.x = -Math.sin(a) * k; i.y = -Math.cos(a) * k; };
+  E.ask = (i, yaw, dt) => { if (J.state === 'park' && more?.lead?.(i, yaw, dt)) return; if (!(E.walk > 0) || J.state !== 'park') return; const x = i.x, y = i.y; if (Math.hypot(x, y) > .35 && E.walk < 1.1) { E.walk = 0; return; } E.walk -= dt; v.set(FIT.stand[0], 0, FIT.stand[1]).applyMatrix4(A.root.matrixWorld).sub(P.pos); const d = Math.hypot(v.x, v.z); if (d < .16 || E.walk <= 0) { if (d < .75) begin(); E.walk = 0; return; } const a = Math.atan2(v.x, v.z) - yaw - Math.PI, k = clamp(.35 + d * .5, 0, .8); i.x = -Math.sin(a) * k; i.y = -Math.cos(a) * k; };
   const begin = (t0 = 0) => { E.walk = 0; if (!dud && fails()) dud = { ph: 'in', t: 0, short: Math.random() >= DUD.long }; if (dud?.ph === 'in') E.fast = true; if (!dud || dud.ph === 'in') { RIDES.n++; RIDES.last = !!dud; try { localStorage.setItem('santa.rides', RIDES.n); } catch { } } was = all.map(b => [b, b.quaternion.clone(), b.position.clone()]); to('in'); still(false); t = t0; fade(t0 ? .16 : .28); };
   // ---- pictures of the moves
   const fade = s => { B.root.updateMatrixWorld(true); old = { h: hips.matrixWorld.clone(), q: Object.keys(IN.tr).map(k => [k, B.bones[k]?.quaternion.clone()]) }; mixed = 0; mix0 = s; };
