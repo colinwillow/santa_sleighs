@@ -374,9 +374,11 @@ THE GARAGE, LOUDER (Dec 28; assets/garage/swallow.js, poke.js, feed.js) -- recor
 - vat_cars_loop, vat_mass_1: "Dumping toy cars#1" by SoundsForHim, https://freesound.org/s/413021/
 - vat_toys_1, vat_heap_1..3: "dumping toys into basket" by energyzonesounds, https://freesound.org/s/350693/
 - vat_bits_1: "Small Metal Objects Falling" by VeronicaStratton, https://freesound.org/s/388494/
-- vat_squeak_1..3: "Pet squeak toy.mp3" by Caitlin_100, https://freesound.org/s/365517/
+- vat_squeak_1..3: "Pet squeak toy.mp3" by Caitlin_100, https://freesound.org/s/365517/ (also every rubber duck of the town)
 - tv_clunk_1..3: "Analog TV Switches" by CHallSmith, https://freesound.org/s/870771/
 - tv_show_1..3: a few seconds of our own mu_lounge, mu_brawl, mu_dream (credited above), without lows and highs, as out of a small old set. The static is hm_static_loop (credited above)
 - sv2_ear_1..8: Santa's own voice (as all sv2_*), a short AH; only the silence is cut off (images/feedback/push/ear)
+THE GIANT'S STEP (audio/ti_step_1..3, ti_lift_1..2, ti_panes_1..2, built by tools/sfx_titan.py) -- nothing new, only recordings credited in this file, cut, slowed and laid over each other: sa_thump, xboom_1, xboom_3, br_woodfall_1..2, st_snow_down, st_snow_plop, br_rockfall_1..3, hm_creak_1..2, st_creak, ms_rattle, st_wood_1..2, br_glassfall_1..2
 HIS SCREAMS (ro_scream_1..4.mp3): from images/feedback/push/murray, generated with ElevenLabs on Colin's account, ends cut and evened out for the titan fight (assets/titan/scream.js).
 MURRAY IN THE SLEIGH (mu_*.mp3): the takes from images/feedback/push/murray (yelp_b, b5, a1, a2, a6), generated with ElevenLabs on Colin's account, unchanged.
+THE HATS (assets/garage/hats.js): ro_hats_1 (Roger) and sv2_hats_1 (Santa) are the two lines from images/feedback/push/dark/1_hats.mp3, only cut apart, generated with ElevenLabs on Colin's account like the other voices. No new noises: di_slide, ms_drag, ms_box, ms_nuts, fi_cloth, cl_scratch, ms_clink (all listed above).

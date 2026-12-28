@@ -8,21 +8,21 @@ FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 def T(b): return float(b[1:]) if isinstance(b, str) else FIRST + b * P
 GUIDE = json.load(open(G + 'guide_2.json')); SAYS = {k[:2]: t for t, k, _ in GUIDE['voice']}
 # Karen's take, shifted so that her mouth runs with her voice (v = where the voice begins in the take)
-karen = lambda n, v=.4: (f'santa_ka{n}', dict(says=(v, SAYS[n]), db=-60))
+karen = lambda n, v=.4, take=None: (take or f'santa_ka{n}', dict(says=(v, SAYS[n]), db=-60))
 card = lambda w, who='': ('card', w, who); her = lambda w: ('her', w, ''); draw = lambda n, z0=1.0, z1=1.06, x=.5, y=.5: ('draw', n, (z0, z1, x, y))
 GRUMBLE = ('sv2_ka_1.mp3', FIRST + 64.3 * P, 0)
 L = [
- (0, 'bag_drag', dict(at=.45)), (4, 'calm_lamp', dict(hit=(1.571, 5))), (8, 'cookie', dict(at=1.3)),
+ (0, 'walk_open', dict(at=.1)), (4, 'calm_lamp', dict(hit=(1.571, 5))), (8, 'cookie', dict(at=1.3)),
  (12, *karen('01', .2)), (24, 'santa_tired', dict(says=(.4, SAYS['02']))),
- (30, 'fight_slam', dict(hit=(.848, 31))), (32, 'santa_row', dict(hit=(.7, 33))), (34, 'santa_beat', dict(hit=(.93, 35))), (36, 'santa_army_gloves', dict(hit=(1.437, 36))), (37, 'santa_army_pistols', dict(hit=(1.312, 37))), (38, 'santa_pin', dict(hit=(.6, 39))), (40, 'santa_blast', dict(hit=(.215, 40))),
- (42, *karen('03')),
- (48, 'titan_foot', dict(hit=(1.25, 49))), (50, 'titan_murray', dict(at=.05)), (52, 'titan_tub', dict(hit=(1.487, 53))), (54, 'titan_arm', dict(hit=(1.5, 55))), (56, 'titan_burst', dict(hit=(.903, 57), db=-7)),
- (58, *karen('04')), (64, 'santa_grumble', dict(says=(.6, GRUMBLE[1]), db=-60)), (68, *karen('05', .5)),
+ (30, 'fight_slam', dict(hit=(.848, 31))), (32, 'santa_row', dict(hit=(.673, 33))), (34, 'santa_beat', dict(hit=(.908, 35))), (36, 'santa_army_gloves', dict(hit=(1.437, 36))), (37, 'santa_army_pistols', dict(hit=(1.312, 37))), (38, 'santa_pin', dict(hit=(.574, 39))), (40, 'santa_blast', dict(hit=(.215, 40))),
+ (42, *karen('03', take='karen_03_close')),
+ (48, 'titan_foot', dict(hit=(1.656, 49))), (50, 'titan_murray', dict(at=.05)), (52, 'titan_tub', dict(hit=(1.252, 53))), (54, 'titan_arm', dict(hit=(1.527, 55))), (56, 'titan_burst', dict(hit=(.903, 57), db=-7)),
+ (58, *karen('04')), (64, 'grumble_side', dict(says=(.6, GRUMBLE[1]), db=-60)), (68, *karen('05', .5, 'karen_05_side')),
  (72, 'truck_go', dict(at=.5)), (74, 'car_drift', dict(hit=(1.906, 78))), (80, 'drift_wheel', dict(at=1.45)), (83, 'coupe_open', dict(hit=(.8, 84))),
- (86, *karen('06')), (91, 'gloria_shimmy', dict(hit=(.67, 92))),
- (96, 'slope_jump', dict(hit=(.5, 97))), (98, 'gloria_chair', dict(hit=(1.63, 100))), (103, 'santa_eddie', dict(hit=(.5, 103.4))), (104, 'santa_walter', dict(hit=(.5, 104.2))), (105, 'santa_skip', dict(hit=(.5, 105.3))),
- (106, *karen('07', .3)), (110, 'truck_bag', dict(hit=(1.242, 111))), (112, 'santa_milk', dict(hit=(.5, 113))),
- (120, *karen('09')), (125, 'santa_look', dict(at=2.4)), (126, *karen('10')), (130, 'santa_annoyed', dict(at=1.3)),
+ (86, *karen('06')), (91, 'gloria_front_own', dict(hit=(1.4, 94))),
+ (96, 'slope_jump', dict(hit=(.5, 97))), (98, 'gloria_nick', dict(hit=(.75, 99))), (100, 'santa_eddie', dict(hit=(.5, 101))), (102, 'santa_walter', dict(hit=(.5, 103))), (104, 'santa_skip', dict(hit=(.5, 105))),
+ (106, *karen('07', .3, 'karen_07_dog')), (110, 'truck_bag', dict(hit=(1.242, 111))), (112, 'santa_milk', dict(hit=(.519, 113))),
+ (120, *karen('09')), (125, 'santa_eyes', dict(at=.3, db=-20)), (126, *karen('10', take='karen_10_close')), (130, 'santa_annoyed', dict(at=1.3)),
  (134, 'santa_strings', dict(hit=(.7, 135))), (136, 'santa_plug', dict(hit=(1.5, 137))), (139, 'santa_scratch', dict(at=.8)), (141, 'santa_kick', dict(hit=(.87, 142))),
  ('s61.76', 'house_stand', dict(at=.2)), (150, 'santa_yep', dict(says=(.65, GUIDE['yep'] + .15), db=-30)), (154, 'walk_boom', dict(says=(0, 65.9), db=-1)),
  (175, 'santa_eyes', dict(says=(.4, SAYS['12']), db=-4)), (178, 'walk_boom', dict(says=(0, 65.9), db=-1)), ('s77.6', 'sign', dict(at=1.9, db=8)), ('s82.64', None)]
