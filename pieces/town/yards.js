@@ -3,7 +3,8 @@
 // marks(S) = what only lies on the ground or hangs: tyre tracks, trodden and swept snow, the oil, his chain of lights (half of it dead), the number on Walter's letter box.
 import * as T from 'three';
 import { Build, rnd } from '../corner/build.js';
-import { ROOMW as R, GATE as G, GX, GZ, WALTER as W, HERS } from './plan.js';
+import { EYES } from '../../assets/homestreet/porch.js';
+import { ROOMW as R, GATE as G, GX, GZ, WALTER as W, HERS, PORCH } from './plan.js';
 const F = -4.25;
 export const THINGS = [
   // his
@@ -12,13 +13,16 @@ export const THINGS = [
   ['yard/fence_post', W.x + 1.5, F, 0], ['yard/fence', W.x - 1.52, -3.35, 90, 60], ['yard/fence', W.x + 1.52, -3.35, 270, 60], ['yard/fence', 9.22, F, 180], ['yard/fence', 6.5, F, 180], ['yard/fence', 14.98, F, 180], ['yard/fence', 17.7, F, 180], ['yard/fence', 5.12, F + 1.4, 90], ['yard/fence', 19.08, F + 1.4, 270],
   ['yard/hedge_full', 8.35, -1.15, 180], ['yard/hedge_full', 15.85, -1.15, 180], ['yard/gnome', 7.4, -2.7, 180], ['yard/gnome_blue', 8.3, -2.7, 180], ['yard/gnome', 9.2, -2.7, 180], ['yard/gnome_blue', 15.0, -2.7, 180], ['yard/gnome', 15.9, -2.7, 180], ['yard/gnome_blue', 16.8, -2.7, 180], ['yard/soldier', 10.35, -1.0, 180], ['yard/soldier', 13.85, -1.0, 180], ['yard/pot_ball', 9.95, -3.45, 0], ['yard/pot_ball', 14.25, -3.45, 0], ['yard/postbox', 10.2, -4.95, 180],
   // across the road
-  ['yard/fence', -10.2, -13.75, 0], ['yard/fence_broken', -3.9, -13.75, 0], ['yard/birdhouse', -3.3, -15.1, 20], ['yard/pine_small', -11.9, -15.4, 0], ['yard/reindeer', 9.9, -14.9, 25], ['yard/cane', 4.0, -13.9, 0], ['yard/cane_bent', 8.2, -13.9, 0], ['yard/gnome', 2.7, -14.6, 10], ['cars/round_mint', HERS.x, -17.5, 0],
+  ['homestreet/porch', PORCH.x, PORCH.z, 0], ['yard/fence', -10.2, -13.75, 0], ['yard/fence_broken', -7.45, -13.75, 0], ['yard/birdhouse', -.3, -14.9, 20], ['yard/pine_small', -13.3, -15.4, 0], ['yard/reindeer', 9.9, -14.9, 25], ['yard/cane', 4.0, -13.9, 0], ['yard/cane_bent', 8.2, -13.9, 0], ['yard/gnome', 2.7, -14.6, 10], ['cars/round_mint', HERS.x, -17.5, 0],
 ];
+// the wires of the porch house: from the pole at the kerb and from across the road. [x, y above the ground there, z] to one of its EYES, how far it hangs, how thick
+const WIRES = [[[-7, 5.9, -12.7], 0, .35, .03], [[-7, 5.6, -12.7], 1, .7, .026], [[-7, 5.9, -12.7], 1, 1.1, .02], [[-7, 5.3, -12.7], 4, .5, .02], [[-7, 5.4, -12.7], 3, .4, .022], [[6, 5.9, -12.6], 1, 1.0, .028], [[6, 5.6, -12.6], 2, 1.3, .02], [[6, 5.7, -12.6], 1, 1.6, .016], [[1.6, 3.6, .1], 1, 1.1, .024], [[1.8, 3.6, .1], 2, 1.5, .018]];
 export const things = () => THINGS.map(([k, x, z, a, s = 100]) => ({ k, x, z, a, s }));
 export function marks(S) {
   const B = new Build(), D = rnd(77), flat = { snow: 1, ink: 0 }, y = (x, z) => S.ground(x, z) + .012;
   // a band along points with a ragged edge: [x, z, half width]
   const band = (P, c, lift = 0, rough = .25) => { let a = null; for (let i = 0; i < P.length - 1; i++) { const [x0, z0, w0] = P[i], [x1, z1, w1] = P[i + 1], l = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(l / .34)), nx = (z1 - z0) / l, nz = -(x1 - x0) / l; for (let j = i ? 1 : 0; j <= n; j++) { const t = j / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t, w = w0 + (w1 - w0) * t, u = w * (1 - rough * D()), v = w * (1 - rough * D()), L = [x + nx * u, 0, z + nz * u], Q = [x - nx * v, 0, z - nz * v]; L[1] = y(L[0], L[2]) + lift; Q[1] = y(Q[0], Q[2]) + lift; if (a) B.quad(a[1], Q, L, a[0], { ...flat, c }); a = [L, Q]; } } };
+  for (const [a, i, sag, w] of WIRES) { const e = EYES[i]; B.cable([a[0], S.ground(a[0], a[2]) + a[1], a[2]], [PORCH.x + e[0], S.ground(PORCH.x, PORCH.z) + e[1], PORCH.z + e[2]], sag, w, .05, 14); }
   const curve = (dx, w) => { const l = []; for (let i = 0; i <= 9; i++) { const t = i / 9; l.push([GX + dx + .55 * t * t * (dx < 0 ? 1.1 : .9), GZ - .3 - 9.2 * t, w]); } return l; };
   // tyres: in and out, never in the same place; a sleigh was dragged out once
   for (const o of [-.78, .78]) { band(curve(o, .17), 0x77918b, .004); band(curve(o * .86 - .2, .13).slice(0, 7), 0x9fae9f, .002); }
