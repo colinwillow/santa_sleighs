@@ -5,15 +5,34 @@ z=np.load(S+'cull.npz');n=len(BODY);v,b=z['v'],z['b'];c=OB['P'][BODY].mean(1)
 fo=ids[(b[:n]>45)&(abs(c[:,0])>.14)&(abs(c[:,0])<.29)&(c[:,1]>-.17)&(c[:,1]<.03)&(c[:,2]>-.12)&(c[:,2]<.16)]
 cn=P1[I].mean(1);fnw=(b[n:]>250)&((cn[:,2]<-.04)|(abs(cn[:,0])>.15)|(abs(cn[:,1]-.05)<.04)&(abs(cn[:,0])>.09));keep=v[n:]>14
 F1=I[keep];FL=I[fnw&keep][:,::-1]
+# ---- hair in the gap between his head and his collar, all the way round behind his beard: one looked down into it, and it was hollow and black. Rows from his head down under the collar's edge.
+# angle from the front, how far out and how high the collar's edge is there, how high on his head it begins
+NECK=np.array([[36,.235,-.165,-.09],[48,.235,-.15,-.075],[60,.20,-.105,-.045],[72,.180,-.07,-.015],[84,.165,-.03,.0],[96,.160,-.02,.01],[108,.18,-.015,.015],[120,.17,.0,.015],[132,.185,-.008,.015],[144,.17,-.0,.015],[156,.17,-.005,.015],[168,.17,-.01,.015],[180,.18,-.025,.015]])
+def neck():
+    global P1,U,N2,WT,side,press,shut,wide,up,down
+    T_=P1[F1][side[F1].max(1)==0];an=np.r_[NECK[:,0],360-NECK[-2::-1,0]];tb=np.r_[NECK,NECK[-2::-1]];ov=np.unique(OF);ov=ov[(OB['cig'][ov]<.1)&(OB['P'][ov][:,1]<.05)];p0,w0=[],[];sm_=lambda x,a,b:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
+    for a_,(_,r1,y1,y0) in zip(np.radians(an),tb):
+        d=np.array([np.sin(a_),0,np.cos(a_)]);o=np.array([0,y0,-.03]);e1,e2=T_[:,1]-T_[:,0],T_[:,2]-T_[:,0];h=np.cross(d,e2);q=(e1*h).sum(1);q[abs(q)<1e-12]=1e-12;s_=o-T_[:,0];uu=(s_*h).sum(1)/q;qq=np.cross(s_,e1);vv=(qq@d)/q;t=(e2*qq).sum(1)/q;k=(uu>=0)&(vv>=0)&(uu+vv<=1)&(t>.02);r0=min(max((t[k].min() if k.any() else .11)-.012,.07),r1-.03)
+        for r_,y_,hw in((r0,y0,1),((r0+r1)/2-.006,(y0+y1)/2-.012,.75),(r1-.012,y1-.016,None),(r1+.004,y1-.060,0)):
+            p=o*[1,0,1]+d*r_+[0,y_,0];p0.append(p);b=OW[ov[np.argsort(np.linalg.norm(OB['P'][ov]-p,axis=1))[:3]]].mean(0);b=b*np.array(['Spine' in x or 'Neck' in x or 'Head' in x for x in JN]);b[JN.index('mixamorig_Spine2')]+=1e-6;h0=b[hd]/b.sum();b[hd]=0;b/=b.sum()+1e-9
+            if hw is None: g_=.82*sm_(y1,-.05,.005)*sm_(-p[2],0,.06);hw=h0*(1-g_/.82)+g_
+            b=b*(1-hw);b[hd]=hw;w0.append(b)
+    n0=len(P1);R_=4;C_=len(an);F=[]
+    for i in range(C_-1):
+        for j in range(R_-1):
+            a,b,c,d=[n0+x for x in(i*R_+j,i*R_+j+1,(i+1)*R_+j,(i+1)*R_+j+1)];F+=[[a,b,d],[a,d,c]]
+    p0=np.array(p0);m_=len(p0);k=np.argmin(np.linalg.norm(P1-np.array([.02,.0,-.11]),axis=1)+9*(side!=0));nm=p0-[0,-.12,-.03];nm/=np.linalg.norm(nm,axis=1)[:,None];z3=np.zeros((m_,3))
+    P1=np.r_[P1,p0];U=np.r_[U,np.repeat(U[[k]],m_,0)];N2=np.r_[N2,nm];WT=np.r_[WT,np.array(w0)];side=np.r_[side,np.zeros(m_,int)];press,shut,wide,up,down=[np.r_[x,z3] for x in(press,shut,wide,up,down)];return np.array(F)
+FN=neck()
 # drop unused vertices
-allF=np.r_[F1,FL];used=np.unique(allF);mp_=-np.ones(len(P1),int);mp_[used]=np.arange(len(used))
+allF=np.r_[F1,FL,FN];used=np.unique(allF);mp_=-np.ones(len(P1),int);mp_[used]=np.arange(len(used))
 # ---- ink: welded by place and piece, no teeth, no inside of the mouth, no patches under the brows; then thinned to points it already has
-w2=wid;ok=~((S1>.2)&(abs(P1[:,0])<.115))[F1].all(1)&~(isT|floor_&(ry>.45)|cap)[F1].any(1);K=w2[F1[ok]];first={}
-for i in used: first.setdefault(w2[i],i)
+w2=wid;ok=~((S1>.2)&(abs(P1[:len(S1),0])<.115))[F1].all(1)&~(isT|floor_&(ry>.45)|cap)[F1].any(1);K=w2[F1[ok]];first={}
+for i in used[used<len(w2)]: first.setdefault(w2[i],i)
 faces={k:tuple(t) for k,t in enumerate(K) if len(set(t))==3};vf=collections.defaultdict(set)
 for k,t in faces.items():
     for a in t: vf[a].add(k)
-Pw={a:P1[first[a]] for a in vf};moves=(abs(shut)+abs(wide)).sum(1)>0
+Pw={a:P1[first[a]] for a in vf};
 def plane(t): p=[Pw[a] for a in t];m=np.cross(p[1]-p[0],p[2]-p[0]);l=np.linalg.norm(m);m=m/(l+1e-15);return m,-(m@p[0]),l
 Qd=collections.defaultdict(lambda:np.zeros((4,4)))
 ec=collections.Counter()
@@ -66,6 +85,12 @@ BAD=np.array([[.197,-.129,.122],[.131,-.106,.166],[.181,-.008,-.164],[.182,-.075
 NB_=np.array([[.176,.03,-.091],[.157,-.022,.078]]);NB_=np.r_[NB_,NB_*[-1,1,1]];KF=KF[cKDTree(NB_).query(P1[KF].mean(1))[0]>.004]
 rimof=lambda M,K,H_:(M['head'][M['I']].mean(1)>.5)&~K&~H_&(M['cig'][M['I']].max(1)<.1)&(M['P'][M['I']].mean(1)[:,1]>.0)
 out=dict(strap=RING,body=[len(OB['I']),runs(np.where(KB)[0])],inkGone=[len(OK['I']),runs(np.where(KK)[0])],back=[int(x) for x in fo],rim=runs(np.where(rimof(OB,KB,HB))[0]),inkRim=runs(np.where(rimof(OK,KK,HK))[0]),p=q4(P1[used],1e4).ravel().tolist(),n=q4(N2[used],100).ravel().tolist(),u=q4(U[used],1e4).ravel().tolist(),i=mp_[allF].ravel().tolist(),ink=dict(v=mp_[kv].tolist(),n=q4(KN[kv],100).ravel().tolist(),i=[km[a] for a in KF.ravel()]),bones=[JN[i] for i in bones],w=sk_,side=[int(x) for x in np.where(side[used]==1,1,np.where(side[used]==2,2,0))],press=sparse(press),shut=sparse(shut),wide=sparse(wide),up=sparse(up),down=sparse(down))
+# eyelids, only drawn while his eyes are shut (head.js): for every column how far out (m), upper and lower line of the eye, and how far forward the eye is there in five heights; the other eye is its mirror image
+LX=np.linspace(.0245,.0895,10);LOW=np.interp(LX,[.0245,.029,.035,.041,.047,.053,.059,.065,.071,.077,.083,.0895],[.0325,.0288,.0239,.0213,.0200,.0189,.0186,.0189,.0199,.0229,.0300,.0345]);TOPL=np.full(10,.0445);TOPL[[0,-1]]=[.040,.041]
+EZ=field(P1,I,(P1[I][:,:,2].min(1)>.05)&(side[I].max(1)==0));lz=np.array([np.maximum(at(EZ,[x]*5,np.linspace(t_,l_,5)),at(EZ,[-x]*5,np.linspace(t_,l_,5))) for x,t_,l_ in zip(LX,TOPL,LOW)])
+def paint_(c): d=((HT2[::8,::8]-np.array(c))**2).sum(2);y_,x_=np.unravel_index(np.argmin(nd.uniform_filter(d,3)),d.shape);return [round(float((x_*8+4)/2048),4),round(float((y_*8+4)/2048),4)]
+HT2=np.asarray(Image.open(S+'headT.png').convert('RGB')).astype(float)
+out['lids']=dict(x=q4(LX,1e4).tolist(),top=q4(TOPL,1e4).tolist(),low=q4(LOW,1e4).tolist(),z=q4(lz,1e4).tolist(),skin=paint_([214,132,92]),line=paint_([62,30,24]))
 D='pieces/corner/santa/head/';os.makedirs(D,exist_ok=True);json.dump(out,open(D+'head.json','w'),separators=(',',':'))
 for f in('head.webp','head_lit.webp'): open(D+f,'wb').write(open(S+f,'rb').read())
 print('body +',len(allF),'-',KB.sum(),'back',len(fo),'ink +',len(KF),'-',KK.sum(),'verts',len(used),len(kv),'bones',out['bones'],os.path.getsize(D+'head.json'))
