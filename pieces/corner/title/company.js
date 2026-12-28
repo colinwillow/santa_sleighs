@@ -22,7 +22,7 @@ export function company(S, H) {
   return {
     stuff, place(x, z, yaw) { const y = S.ground(x, z), P = H.P; if (stuff.position.x === x && stuff.position.z === z) return false; P.pos.set(x, y, z); P.y = y; P.yv = 0; P.vel.set(0, 0, 0); P.yaw = yaw; stuff.position.set(x, y, z); return true; },
     // on an upright phone the snowman waits next to him, smaller and nearer, so that both fit whole; null = back by the porch
-    man(m) { const [x, y, z, yaw, k] = m || HOME; S.man.position.set(x, y, z); S.man.rotation.y = yaw; S.man.userData.bored ? S.man.scale.setScalar(k) : S.man.scale.set(1.04 * k, .88 * k, 1.04 * k); const s = S.solids.find(s => s.n === 'snowman'); s.x = x; s.z = z; s.r = 1.3 * k; s.y1 = 3.8 * k; },
+    man(m) { if (S.at && !S.solids.some(s => s.n === 'snowman')) return; const [x0, y, z0, yaw, k] = m || HOME, x = x0 + (S.at?.[0] || 0), z = z0 + (S.at?.[1] || 0); S.man.position.set(x, y, z); S.man.rotation.y = yaw; S.man.userData.bored ? S.man.scale.setScalar(k) : S.man.scale.set(1.04 * k, .88 * k, 1.04 * k); const s = S.solids.find(s => s.n === 'snowman'); s.x = x; s.z = z; s.r = 1.3 * k; s.y1 = 3.8 * k; },
     look(k) { to = at = k; wait = 9; put(); }, ease(k) { slump = k; },
     step(dt) { look(dt); for (const x of bend) { if (!x.set || !x.b.quaternion.equals(x.set)) x.base.copy(x.b.quaternion); x.b.quaternion.copy(x.base).multiply(q.setFromAxisAngle(X, x.a * slump)); x.set = (x.set || new T.Quaternion()).copy(x.b.quaternion); } H.B.root.updateMatrixWorld(true); },
   };

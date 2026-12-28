@@ -59,8 +59,8 @@ void main(){ vec2 B=vB.xy; float L=length(B), d;
   const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
   const before = S.scene.onBeforeRender; S.scene.onBeforeRender = function (r, s, c, t) { before.call(this, r, s, c, t); if (!baking && !s.overrideMaterial) step(c); };
   // a car of the old street that has not been touched yet
-  for (const t of S.loose || []) if (t.name !== 'pole') { const s = t.solids?.[0]; if (!s) continue; const w = s.r ?? s.hx ?? Math.abs(s.x1 - s.x0) / 2, d = s.r ?? s.hz ?? Math.abs(s.z1 - s.z0) / 2; const f = { root: null, r: [w, d], h: s.y1 - Math.max(0, s.y0), at: f => { f.root = t.root || null; if (t.root) { read(f, t.root); f.yaw += s.yaw || 0; } else { f.x = s.x ?? (s.x0 + s.x1) / 2; f.z = s.z ?? (s.z0 + s.z1) / 2; f.y = S.ground(f.x, f.z); f.yaw = s.yaw || 0; } }, on: () => !S.indoors && !S.shut }; f.tall = f.h; F.add(f); }
+  F.street = () => { for (const t of S.loose || []) if (t.name !== 'pole') { const s = t.solids?.[0]; if (!s) continue; const w = s.r ?? s.hx ?? Math.abs(s.x1 - s.x0) / 2, d = s.r ?? s.hz ?? Math.abs(s.z1 - s.z0) / 2; const f = { root: null, r: [w, d], h: s.y1 - Math.max(0, s.y0), at: f => { f.root = t.root || null; if (t.root) { read(f, t.root); f.yaw += s.yaw || 0; } else { f.x = s.x ?? (s.x0 + s.x1) / 2; f.z = s.z ?? (s.z0 + s.z1) / 2; f.y = S.ground(f.x, f.z); f.yaw = s.yaw || 0; } }, on: () => !S.indoors && !S.shut }; f.tall = f.h; F.add(f); }
   // the snowman everybody knows; asleep, a tall one throws a long one
-  if (S.man) F.add({ root: S.man, r: [1.15, 1.05], h: 3.7, round: 1, long: FLAT.tall });
+  if (S.man) F.add({ root: S.man, r: [1.15, 1.05], h: 3.7, round: 1, long: FLAT.tall }); }; F.street();
   S.scene.userData.flat = F; return S.flat = F;
 }
