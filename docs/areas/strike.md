@@ -26,3 +26,6 @@ Sizes and tails of the strokes: `SLASH` at the top of the file. The strokes run 
 - The drawn star is left only where a fist, foot or cane meets, and only one of it. Bullets, blasts and deaths: `S.fire` (`assets/fx/boom.js`). `slam` and a hard landing have no drawn ring, snow rolls outwards instead (`S.fire.sweep`).
 - `assets/weapons/fx.js`: `ring` draws nothing any more; a `flash` is a gulp of white fire (bluish: of snow).
 - Guns: a tongue of the same fire out of the mouth, the way the shot goes (`F.flash(at, size, seconds, dir)` in `assets/weapons/shots.js`, `tongue()` in `assets/fx/boom.js`); where a shot lands a small one, pale dust for a blow with something held. The torn paper stars are gone. The house that blows up keeps its two frames of flash (`X.stars`).
+
+## Muzzle fire for every gun: `assets/fx/muzzle.js` (Dec 28)
+`const M = muzzle(X, { under })`, `M.shot(mouth, size, {...})` once a shot, `M.step(dt)` once a picture before `X.step(dt)`; all of it is written at the top of the file. `size` = metres of the long tongue (pistol .7, shotgun 1.9, minigun 2.6). Rolling white core, long torn tongue, ragged crown, sparks, smoke, light, snow blown away under the mouth. No extra draw: it uses the page's own `fx`. Seen along the barrel the torn tongues stand behind the core.
