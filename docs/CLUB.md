@@ -62,3 +62,9 @@ Our version, within the line above (comedy, costumes and robe on, no grinding, n
 1. **The number (trailer 2 to 3 s, in the game about 15 s).** He sits in a worn armchair, milk in hand, stone face. Gloria before him with a feather boa of tinsel: the opposite-shoulder shimmy, dead serious, exactly on the beat. The boa goes round his neck; it sheds, he picks tinsel out of his milk. She takes his hat and puts it on. Then she drops down sideways on his knee like a kid on a department store Santa: the chair gives way under both, dust. Neither changes expression. The milk is unspilled. She pulls out her wish list.
 2. **Behind them:** a booth with Bernie and Lenny and a third elf, holding up score cards (4, 3, 9) or fast asleep; Noel and Holly at the bar, not looking, one files her nails, the other counts along.
 3. **The room:** picture 11_lap_room. Bead curtain, red bulb, velvet rope, the worn visit-Santa set. Everybody expects something else. HE has to sit on the throne, SHE reads him her list (new knees, a dishwasher). Flash: his eyes are closed. The photo goes into his bag. Each dancer has her own list.
+
+## THE BARTENDER (brainstorm Dec 28, Colin hasn't chosen; pictures images/feedback/push/bartender)
+1. **Retired reindeer.** Old, one antler taped, hooves, breaks every third glass. Knows every one of the team. Looks out of the window at Santa's truck with something on the roof. "Is that Gary?" (goes with docs/REINDEER_DRIVE.md). Producer's favorite.
+2. **Old elf woman on milk crates.** Was foreman in the factory until Santa bought the machine. Serves him skim. He comes every night anyway, neither ever says why.
+3. **Snowman.** Ice from his own shoulder. Smaller every hour; at closing time he is a hat on the bar, goes out to the alley, comes back big.
+4. **The tooth fairy.** Huge, tiny wings, a tab can be paid in teeth. Knows after every fight who lost what.
