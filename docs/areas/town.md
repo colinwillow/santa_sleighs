@@ -219,6 +219,10 @@ The most in the picture while he walks and the camera turns, 844 x 390, headless
 - Over the limit in one spot: day, standing at x -37 and looking east, 179,461 upright (night 167,841).
 - Sheet: `images/feedback/push/homestreet/street.jpg`.
 
+## Second prize (Dec 28)
+- The gingerbread house (31.6, -42.4), front to the park, behind the tree lot. God mode: "Second prize". `ROOM` in `place/town.js`: it is real from 9 m on like the shops, before that its simple form, which stops nobody. A new house he can go into has to be in that list too.
+- `layouts/backyard_d.json`: middle panel of the fence out, one pine moved from before the door. From Home Street through the gardens to the tree lot nothing stops him there now.
+
 ## The way to the mountains: the covered bridge (Dec 28)
 - **West end of Play Street, no barrier any more.** A red covered bridge with a bend in it leads into the back country, on foot or in any car, with bag and weapon, there and back. No loading, no other page, nothing jumps: the country lies next to the town, turned by half a circle, so that the end of its road meets the end of the bridge. Try it: `street.html?town=3&at=bridge`.
 - **What is drawn** changes in the bend, by where the camera looks; **what counts** (ground, walls, people, light, box, how a car drives and is followed) changes when he passes the middle. `pieces/town/bridge.js` = the shape, `pieces/town/outside.js` = the change, numbers in `OUT`; `window.OUTSIDE` for tests (`out`, `show`, `ready`, `load()`).

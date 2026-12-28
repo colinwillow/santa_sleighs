@@ -37,7 +37,7 @@
 ## START = THE WHOLE WORLD (Colin, Dec 28, the most important job)
 "I wanna be able to just press start, put me on that street like it already does, but now I can just run down the street and keep going and go everywhere and explore." Like an open world map, nothing barred, god mode on; the progression comes much later. The opening street becomes a street of town 3; every barrier goes; the back country is joined through a tunnel or covered bridge. Ordered from STREET.
 **Step 1 is in (Dec 28, shipped unverified):** the street with the sign joins the corner of Home Street and Main Street from the south, START begins there (`?town=3&begin=1`, `docs/areas/town.md`). 
-**Step 2, first half is in (Dec 28, shipped unverified):** the covered bridge into the back country, both ways, without loading. Next: test slope, scrapyard, a spot for the gingerbread house, the garden fence by the tree lot.
+**Step 2, first half is in (Dec 28, shipped unverified):** the covered bridge into the back country, both ways, without loading. Also in: the gingerbread house stands in the garden behind the tree lot, seen from the park, one walks in and it breaks (`layouts/town3.json`); the fence between the gardens and the tree lot has a gap. Next: test slope, scrapyard.
 
 ## What is missing
 1. The gardens between the streets are rough: fences to climb, more alleys, roofs as a second way through the town.

@@ -3,7 +3,6 @@
   ["yard/fence", -8.6, -9, 0, 100],
   ["yard/fence_broken", -5.9, -9, 0, 100],
   ["yard/fence", -3.2, -9, 0, 100],
-  ["yard/fence", -0.5, -9, 0, 100],
   ["yard/fence", 2.2, -9, 0, 100],
   ["yard/fence_broken", 4.9, -9, 0, 100],
   ["yard/fence", 7.6, -9, 0, 100],
@@ -11,6 +10,6 @@
   ["yard/tree", -7, -4, 0, 100],
   ["yard/washing_walks", -6, -13, 0, 100],
   ["yard/pine_big", -11, -14, 0, 110],
-  ["yard/pine", -1, -15.5, 0, 120],
+  ["yard/pine", -5.5, -20.2, 0, 120],
   ["yard/woodpile", -3, -7.8, 0, 100]
 ] }

@@ -12,7 +12,7 @@ import { alone, ends, H2 } from './empty.js';
 import { dress, trim, KEYS } from './dress.js';
 import { beacon } from './beacon.js';
 // real at any distance: light that calls from afar, and its glow in the air (metres above the ground)
-const CAR = /^cars\//, MAN = /_man$/, ROOM = /_whole$/, CALLS = { 'diner/roadsign': 5.2 };
+const CAR = /^cars\//, MAN = /_man$/, ROOM = /_whole$|\/gingerbread$/, CALLS = { 'diner/roadsign': 5.2 };
 export const isPlace = o => !!o && o.k.startsWith('places/'), ROADS = { road_straight: 'one', road_bend: 'bend', road_cross: 'cross', road_end: 'end', road_lot: 'lot', road_lotx: 'lotx', road_tee: 'tee', road_field: 'field' }, YARD = { w: TILE / 2, x0: -13, x1: -3 };
 // how near (metres, to the edge of the thing) it becomes the real one, car: there a car always is the real one, how far the simplest version begins, where even a house is left out (small things much earlier, by their size), and what all of it together may cost
 export const NEAR = { car: BLEND.hold, hand: 2.4, first: 40, real: 13, plain: 13, none: 76, tris: 146000, draws: 178 };

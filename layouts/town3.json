@@ -62,5 +62,6 @@
   ["street/pole_town", 68.2, -61.6, 0, 100],
   ["street/pole_town", 89.2, -46.4, 0, 100],
   ["houses/shop", 42.4, -52.6, 90, 100],
+  ["houses/gingerbread", 31.6, -42.4, 270, 100],
   ["houses/hall", 61.7, -53.2, 270, 100]
 ] }
