@@ -337,6 +337,7 @@
 "assets/weapons/ears.js",
 "assets/weapons/splash.js",
 "assets/weapons/ornament.js",
+"assets/fx/boom.js",
 "assets/weapons/bang.js",
 "assets/weapons/cream.js",
 "assets/weapons/swig.js",
