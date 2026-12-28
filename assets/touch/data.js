@@ -1,6 +1,7 @@
 // What a hand has to know about a thing, and nothing else: numbers, no code per thing (docs/TOUCH.md).
 //   grips: [{ kind, at, axis | n, r, hand }]   in the thing's own axes, metres
 //     kind   round (bottle, handle), ball (knob), can, pinch, book, flat, palm: how the fingers lie is worked out in pieces/corner/santa/fist.js, nothing of it here
+//     shape.x  where the middle of a box lies across, 0 if not said (the brim of a hat: assets/garage/hats.js)
 //     at     the point he takes it by. round, ball, can: its middle. pinch: on its upper side. flat, palm: on its skin
 //     axis   what runs through the fist, thumb side up: round, can. The hand may go round it as the forearm likes
 //     n      where the palm looks: flat, palm, pinch, book. The hand may turn about it as the forearm likes. mirror: the other way round for the left hand
