@@ -29,6 +29,7 @@ export const PLACES = [
   { id: 'hill', name: 'The hill', at: [-78.5, -50, 0] },
   { id: 'works', name: 'North Pole works', at: [-78.5, -56, PI] },
   // --- with a page of their own
+  { id: 'begin', name: 'The start, in the town', pic: 'begin', url: 'town=3&begin=1' },
   { id: 'opening', name: 'The opening', pic: 'opening', url: 'opening=1' },
   { id: 'morning', name: 'He wakes up', pic: 'garage', url: 'town=3' },
   { id: 'talk', name: 'Karen talks', pic: 'karen', url: 'town=3&karen=1' },

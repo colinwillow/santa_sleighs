@@ -17,7 +17,8 @@
 
 ## THE START IS TITLE (Colin, Dec 27)
 - "we already had a perfect start screen. that WASN'T being used as the start screen" / "we just need an artful LOADING screen that can make sure everything loads so that that start screen can be the real 3D scene like it was"
-- The main address = `start.html` = the scene of `street.html?opening=1`: the sign, the grumpy snowman, Santa with the milk crate; the arrow's bulbs run; a tap, the sign dies, the camera goes behind him, he plays. Nothing about the scene was changed.
+- **Since Dec 28 the start is IN THE TOWN:** `where.js` says `town=3&begin=1`. Same picture, same tap, but the street is one of the town (`pieces/town/signstreet.js`): he runs on into Main Street. What he holds before the tap: `title/hands.js`. The story with house, bottle and first round is still `?opening=1`.
+- Until then: the main address = `start.html` = the scene of `street.html?opening=1`: the sign, the grumpy snowman, Santa with the milk crate; the arrow's bulbs run; a tap, the sign dies, the camera goes behind him, he plays. Nothing about the scene was changed.
 - In front of it only a LOADING PICTURE (the dark walk, `images/load/start.webp`: snow falls, the F goes out, `start_f.webp`). No button, no words; taps and keys do nothing. The box works meanwhile, the loading goes on behind it. It goes with the tap that starts the game.
 - `title/cover.js` decides when the picture goes: people, monsters, weapons, Roger, his way out, sounds, the files of the first fight (`title/later.js`), then every thing is drawn once behind the picture, also with the paint that has holes (`santa/clear.js`). So nothing is prepared after the tap. Something new that is fetched only in the first minute goes into `later.js`. 
 - While `window.COVER` is on, nothing is made in slices and nothing waits for a drawn frame: only one frame in fifteen is drawn. New loading code that counts frames has to ask for it (as `assets/home/inside.js` does).
