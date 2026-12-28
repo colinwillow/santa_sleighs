@@ -7,13 +7,19 @@ import { addSounds, say } from '../sound.js';
 export const PLACES = {
   back: { time: .45, at: [-.30, 1.56, -.44], way: [.52, -.85, 0], flat: [0, 0, -1], over: [-.62, 2.02, .02], twist: .26, say: ['dw_cloth', 'dw_metal'] },
   // out of the bag, or from as deep down behind him: it only comes out of there, it never hangs there
-  bag: { time: .6, at: [-.24, 1.60, -.46], way: [.40, -.90, 0], flat: [0, 0, -1], over: [-.66, 2.12, .0], twist: .34, say: ['dw_bag', 'dw_metal'] },
+  bag: { time: .45, at: [-.24, 1.60, -.46], way: [.40, -.90, 0], flat: [0, 0, -1], over: [-.66, 2.12, .0], twist: .34, say: ['dw_bag', 'dw_metal'] },
   // the holsters (holster.js), and a loop on the belt for the other hand guns
   hip: { time: .3, at: [-.46, .84, -.12], way: [0, -1, .1], flat: [-1, 0, 0], over: [-.62, 1.10, .02], twist: .10, say: ['dw_cloth', 'dw_gun'] },
   // pulled on: one tug each
   glove: { time: .6, say: ['dw_cloth', 'dw_cloth'] } };
 // which weapon comes from where. [place, see, roll, off, down]: roll = turned round its own length (radians), off = so much further from his back, down = so much further along its way. see: put away it may hang there to be seen (long and thin enough to lie on his back)
 export const FROM = { shotgun: ['back', 1], rifle: ['back', 1, 0, 0, .15], crossbow: ['back'], hook: ['back', 1, 1.57, -.05], hook_green: ['back', 1, 1.57, -.05], bell: ['back', 1, 0, .06], icicle: ['back', 1], bat: ['back', 1], lumber: ['back', 1, 0, .04], gatling: ['bag'], belt: ['bag'], snowblower: ['bag'], bauble: ['bag'], wreath: ['bag'], toaster: ['bag'], sack: ['bag'], pistol: ['hip', 1], cannon: ['hip'], stitch: ['hip'], tape: ['hip'], grapple: ['hip'], gloves: ['glove'] };
+// LONG GUNS OVER THE SHOULDER (Colin, Dec 28: "when his arm goes to put away or take out a weapon it bends crazy"): no solver on the way, it goes from pose to pose joint by joint. The gun = where his hand is on it when he reaches past his ear (at, rot as in hold.js), and exactly so it lies on his back; over = half way: the elbow out at the height of his shoulder, the hand above it, the muzzle up.
+// Searched for with numbers: the upper arm no higher than 110 degrees, the elbow before the plane of his back, the wrist under 35, the gun clear of head, back and sleeve
+export const REACH = { over: { at: [-.74, 1.78, .18], rot: [-1.35, 0, 0], elbowR: [-.6, -.8, .1] },
+  rifle: { at: [-.51, 1.55, -.20], rot: [.78, 2.44, 1.63], elbowR: [-.85, .20, .48] },
+  shotgun: { at: [-.51, 1.58, -.22], rot: [.83, 2.33, 1.81], elbowR: [-.60, .10, .79] } };
+REACH.belt = REACH.rifle;
 // grip = share of the time after which he has it; away = putting it away takes this share of taking it out; both = seconds for changing one for the other; cut = a shot: all that is left of it takes this many seconds (a blow does not wait for it at all); back = seconds until an empty hand is his clip's again
 export const DRAW = { on: new URLSearchParams(location.search).get('draw') !== '0', grip: .42, away: .75, both: .8, cut: .06, back: .16 };
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), c01 = x => Math.max(0, Math.min(1, x)), sm = (x, a = 0, b = 1) => { x = c01((x - a) / (b - a)); return x * x * (3 - 2 * x); };
@@ -24,7 +30,8 @@ export function drawn(o) {
   const at = a => V(LH ? -a[0] : a[0], a[1], a[2]);
   // where it lies, once for all: in the chest's space
   const lie = { p: V(), q: new T.Quaternion() }, m = new T.Matrix4(), v = V(), v2 = V(), p1 = V(), p2 = V(), q = new T.Quaternion(), q2 = new T.Quaternion(), q3 = new T.Quaternion(), hp = V(), hq = new T.Quaternion(), hs = V();
-  if (W.at) { const D = at(W.way).normalize(), N = at(W.flat); N.addScaledVector(D, -N.dot(D)).normalize(); let X, Y, Z; if (o.axis) { Y = D; Z = N; X = V().crossVectors(Y, Z); } else { Z = D; X = N.clone().multiplyScalar(-x); Y = V().crossVectors(Z, X); }
+  const way = o.way, arm = way && ['Arm', 'ForeArm', 'Hand'].map(n => H.B.bones['mixamorig_' + SD + n]), qa = new T.Quaternion(), qb = new T.Quaternion();
+  if (way) { lie.p.copy(way[0].p); lie.q.copy(way[0].r); } else if (W.at) { const D = at(W.way).normalize(), N = at(W.flat); N.addScaledVector(D, -N.dot(D)).normalize(); let X, Y, Z; if (o.axis) { Y = D; Z = N; X = V().crossVectors(Y, Z); } else { Z = D; X = N.clone().multiplyScalar(-x); Y = V().crossVectors(Z, X); }
     q.setFromRotationMatrix(m.makeBasis(X, Y, Z)); if (o.axis) { /* its own handle may run a little askew */ const y = o.axis.clone().normalize(), z = o.face.clone().addScaledVector(y, -o.face.dot(y)).normalize(); q.multiply(q2.setFromRotationMatrix(m.makeBasis(V().crossVectors(y, z), y, z)).invert()); }
     if (roll) q.multiply(q2.setFromAxisAngle((o.axis || v.set(0, 0, 1)).clone().normalize(), roll));
     lie.p.copy(at(W.at)); lie.p.z -= off; lie.p.addScaledVector(D, down); lie.p.multiplyScalar(s).sub(v.copy(o.handle).multiplyScalar(K.s).applyQuaternion(q)); o.toChest(lie.p); lie.q.copy(q); o.turnChest(lie.q); }
@@ -47,7 +54,8 @@ export function drawn(o) {
     jerk *= Math.exp(-13 * dt); o.twist?.(u < 1 || jerk > .01 ? x * ((W.twist || 0) * (1 - u) - .22 * jerk) : 0);
     step0(dt, now); if (name === 'glove') { gloves(c); return; }
     const holds = got && (mode || u < 1); G.deep = worn ? 1 : 0;
-    if (u < 1) { chest.updateWorldMatrix(true, false); hand.updateWorldMatrix(true, false); hand.matrixWorld.decompose(hp, hq, hs); o.fist(v, q2); place(p1, q); q.multiply(q2.invert()); p1.sub(v.multiplyScalar(hs.x).applyQuaternion(q));
+    if (u < 1 && way) { const e = 1 - u; arm.forEach((B, i) => { qa.copy(B.quaternion).slerp(way[1].q[i], e); qb.copy(way[1].q[i]).slerp(way[0].q[i], e); B.quaternion.copy(qa.slerp(qb, e)); }); arm[0].updateMatrixWorld(true); RI.fixed[SD] = 1; }
+    else if (u < 1) { chest.updateWorldMatrix(true, false); hand.updateWorldMatrix(true, false); hand.matrixWorld.decompose(hp, hq, hs); o.fist(v, q2); place(p1, q); q.multiply(q2.invert()); p1.sub(v.multiplyScalar(hs.x).applyQuaternion(q));
       // from the place over the shoulder (or up along the hip) to where the clip or the hold has this hand
       const e = u, a = (1 - e) * (1 - e), b = 2 * e * (1 - e), k = e * e; p2.copy(at(W.over)).multiplyScalar(s); H.B.model.localToWorld(p2); p1.multiplyScalar(a).addScaledVector(p2, b).addScaledVector(hp, k); q.slerp(hq, sm(e, .15, 1)); const fade = mode ? 1 : 1 - u;
       RI.hand(SD, p1, { k: mode ? sm(1 - e, 0, .12) : fade, at: 'wrist', turn: q, lean: 0, free: true }); }
