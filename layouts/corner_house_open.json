@@ -1,1 +1,1 @@
-{ "name": "Corner house, road open", "ground": "empty", "road": "one", "of": "corner_house", "without": ["cars/sedan"], "things": [] }
+{ "name": "Corner house, road open", "ground": "empty", "road": "one", "of": "corner_house", "without": ["cars/sedan", "yard/inflatable"], "things": [] }

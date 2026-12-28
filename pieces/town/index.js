@@ -25,6 +25,7 @@ import { ride } from '../../assets/lift/ride.js';
 import { classic } from './classic.js';
 import { greentruck } from './greentruck.js';
 import { pass } from './pass.js';
+import { ducks, icy } from './ducks.js';
 import { homeward } from './homeward.js';
 import * as LOOP from '../../assets/loop/plan.js';
 // what takes longer than a few milliseconds goes on in the next frame
@@ -33,7 +34,7 @@ export function begin(S) {
   // ?day=1: morning (../corner/day.js); in his rooms the lamps burn as at night
   { const d = new URLSearchParams(location.search).get('day'); if (d !== null) day(+d || 0); SUN.inside = () => !!(S.indoors || S.shut); }
   // ?town=3: all of it, one ring (plan3.js); ?town=2: only his own street, a bank at each end
-  const W3 = new URLSearchParams(location.search).get('town') === '3' ? P3 : null; if (W3) hills(S); carve(W3 ? W3.CUTS : CUTS); S.keep = W3 ? W3.KEEP : KEEP; S.gaps = W3 ? W3.GAPS : GAPS; if (W3) { S.wider = W3.wider; S.works = W3.WORKS; S.worn = W3.worn; if (S.scene) S.steam = steam(S.scene); } S.heavy = {}; if (W3) S.rooms = 9; S.yards = things(); if (W3) S.yards.push({ k: 'cars/truck', x: W3.TRUCK[0], z: W3.TRUCK[1], a: W3.TRUCK[2] * 57.2958, s: 100 }); S.trail = 5; S.hall = ROOMW; S.holds = 3.4; S.plain = 10; S.spare = 29000;
+  const W3 = new URLSearchParams(location.search).get('town') === '3' ? P3 : null; if (W3) hills(S); carve(W3 ? W3.CUTS : CUTS); S.keep = W3 ? W3.KEEP : KEEP; S.gaps = W3 ? W3.GAPS : GAPS; if (W3) { S.wider = W3.wider; S.works = W3.WORKS; S.worn = W3.worn; if (S.scene) S.steam = steam(S.scene); } S.heavy = {}; if (W3) icy(S); if (W3) S.rooms = 9; S.yards = things(); if (W3) S.yards.push({ k: 'summer/duck_pond', x: W3.POND.x, z: W3.POND.z, a: W3.POND.a * 57.2958, s: 100 }, { k: 'cars/truck', x: W3.TRUCK[0], z: W3.TRUCK[1], a: W3.TRUCK[2] * 57.2958, s: 100 }); S.trail = 5; S.hall = ROOMW; S.holds = 3.4; S.plain = 10; S.spare = 29000;
   if (W3 && LOOP.on()) LOOP.prepare(S);
   const TW = { out: false, step() { }, before(dt) { TW.LP?.before(dt); TW.LI?.before(dt); if (TW.LI?.in) return; TW.WA?.before(); if (TW.late && window.FIRST.done) { TW.late = false; TW.JOB.start(); } if (TW.now && TW.KA !== undefined) { TW.now = false; if (TW.KA) TW.KA.skip(); else TW.plowJob(); } TW.car?.step(dt); TW.CL?.step(dt); TW.GT?.step(dt); TW.PS?.before(dt); TW.KA?.before(dt); }, async join(r, cam, H, q, G, PL) {
     const P = H.P, E = ends(S, W3 ? [] : ['west', 'east'], !W3); S.scene.add(E.root); const MK = marks(S); S.scene.add(MK); S.heavy.marks = [2, -2, 9, 2600, 3]; for (const l of E.L) S.heavy[l.id] = [ENDS[l.id], -9, 12, 4100, 4]; if (!W3) for (const z of [-31, 13]) S.heavy['fence' + z] = [2, z, 26, 900, 2];
@@ -50,9 +51,10 @@ export function begin(S) {
     // the conversation in his drive (karen.js): there at once with ?karen=1, else fetched while he dresses; not with ?at=street, not with ?karen=0
     const KA = now => import('./karen.js').then(m => m.karen(S, r, cam, H, { TW, G, now })).then(k => { TW.KA = k; /* while she talks or does her part of the job no blow meets her (../corner/people/struck.js) */ k.p.deaf = () => k.mode !== 'watch' || !!k.job || !!k.home; }).catch(e => console.warn(e)); let asked = q.get('karen') === '0' || TW.out; if (q.get('karen') === '1') await KA(true); if (q.get('plow') === '1') { if (q.get('karen') !== '0') await KA(false); TW.KA ||= null; TW.now = true; }
     const BARS = TW.BARS = W3 ? closed(S, PL.TN) : null;
+    const DU = TW.DU = W3 ? ducks(S, H, { TW }) : null;
     const LF = TW.LF = W3 && !LOOP.on() && q.get('life') !== '0' ? life(S, H, r, { PL, cars: () => [TW.car?.D.J, TW.CL?.D?.J, TW.GT?.D?.J].filter(Boolean) }) : null;
     if (W3 && LOOP.on()) TW.LP = await (await import('../../assets/loop/run.js')).loop(S, H, cam, { G, PL });
-    Z.begin(P.pos); PL.shade(); Object.defineProperties(TW, Object.getOwnPropertyDescriptors({ Z, E, get in() { return WA.inside || LI.in; }, step(dt) { LI.step(dt); if (LI.in) return; TW.LP?.step(dt); if (WA.inside) { WA.M.step(dt); return; } Z.step(dt, P.pos); HW.step(dt); /* behind the wheel the eye is as high as the wires over the road: none of them right before it */ if (W3) U.uWn.value = S.ride ? 10 : 0; if (S.steam) { if (S.indoors || S.shut) S.steam.root.visible = false; else S.steam.step(dt, P.pos); } LF?.step(dt); BARS?.step(P.pos); TW.KA?.step(dt); TW.JOB.step(dt); if (!asked && G.mode === 'play') { asked = true; KA(false); } if (!armed && G.Q.gate > .9) { armed = true; PL.GO.take(true).catch(e => console.warn(e)); } } })); window.TOWN2 = TW; return TW; } };
+    Z.begin(P.pos); PL.shade(); Object.defineProperties(TW, Object.getOwnPropertyDescriptors({ Z, E, get in() { return WA.inside || LI.in; }, step(dt) { LI.step(dt); if (LI.in) return; TW.LP?.step(dt); if (WA.inside) { WA.M.step(dt); return; } Z.step(dt, P.pos); HW.step(dt); /* behind the wheel the eye is as high as the wires over the road: none of them right before it */ if (W3) U.uWn.value = S.ride ? 10 : 0; if (S.steam) { if (S.indoors || S.shut) S.steam.root.visible = false; else S.steam.step(dt, P.pos); } LF?.step(dt); DU?.step(dt); BARS?.step(P.pos); TW.KA?.step(dt); TW.JOB.step(dt); if (!asked && G.mode === 'play') { asked = true; KA(false); } if (!armed && G.Q.gate > .9) { armed = true; PL.GO.take(true).catch(e => console.warn(e)); } } })); window.TOWN2 = TW; return TW; } };
   return TW;
 }
 // what the first minutes in the garage come to (docs/STORY.md, beat 1), without playing them
