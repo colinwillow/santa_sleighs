@@ -115,3 +115,49 @@ With steps 1 and 2 in it. Walked round the club's stage rail: straight from (51.
 | his end of it | 17.8 | 4.5 | 1.4 | 27.5 | 53 | 1891 | 1866 | 1219 | 629 | 81 | 106 | 123 | 1859 | 93 | 219 | 94 | 202 | 856 | 226 | 0.7 |
 | back at the corner | 18.1 | 4.8 | 1.5 | 26.5 | 50 | 1999 | 1973 | 1384 | 603 | 77 | 97 | 85 | 1789 | 98 | 228 | 94 | 204 | 732 | 229 | 0.6 |
 | where he began | 16.2 | 4.3 | 1.2 | 24.8 | 47 | 1822 | 1793 | 1272 | 472 | 70 | 75 | 75 | 1369 | 96 | 230 | 99 | 199 | 759 | 202 | 0.6 |
+
+## Step 5: the long single pictures
+Goal: nothing over 50 ms on the lap. NOT reached: the longest at a place is now 35 to 140 ms here, with the sampler on.
+
+| cause | before | now |
+|---|---|---|
+| shaders built in the middle of the picture on going into the club | 18 | 3 (the women, who are made in the moment they are shown) |
+| the renderer reading the log of every new shader | always | only for pictures and with `?shaders=1` |
+| `afar.js` measures a house | 73 ms in one | in slices of a few ms; until then it counts as visible |
+| `thin.js` makes the simple forms of a street | 23 to 31 ms in one | 2 ms a picture (same triangles, compared on 12 random shapes) |
+| the street's shadow is drawn anew | everything put in its place by force, then again for each sheet: 30 ms and more, several times a lap | once, 11 to 20 ms |
+| `sign.webp` | twice in the memory, over in one go, 26 and 33 ms | once; on a phone in strips |
+| `strike.webp` | 25 ms at the first blow | behind the loading picture |
+| `clear.js` measures a box | 25 to 33 ms | grows while it reads |
+
+New: `pieces/corner/warm.js` looks for materials nobody has drawn yet and has one shader built per picture (`?warm=0` = off). The mailman rests when he is over 25 m away and out of sight.
+
+**The garbage collector is mostly Chrome's habit.** After clearing up the script holds 111 MB at the start, 147 before the club, 154 in it, 159 after it. The 500 to 770 MB in the column "heap" are garbage Chrome had not fetched yet, and fetching them is the 30 to 100 ms. How Safari does that is not known from here. (`--live` prints what is left.)
+
+**Still over 50 ms, with the owner:** `closed.js` build 60 (STREET, in slices with `share()`); the women's shaders 40 (STREET, made before the door); `fade.js` compiles all at once 24; the fist finding its grip on a new weapon 34; the garbage collector.
+
+The rows of the old street in two runs on Dec 28 (6.3 and 6.5 ms) were too low: a mistake of mine had thrown the mailman out of it for an hour, never pushed.
+
+### The whole lap with STREET's step 4 and this one together
+The machine's speed changes from run to run (the old street: 6 to 11 ms), so only "x the old street" can be compared with other runs. He stands still in the old street and walks on most of the lap.
+
+| place | script ms | x the old street | objects | draws | k tris | longest ms |
+|---|---|---|---|---|---|---|
+| THE OLD STREET ALONE | 9.2 | 1.0 | 1891 | 161 | 154 | 27 |
+| start, just tapped | 20.7 | 2.2 | 1089 | 167 | 168 | 88 |
+| start, 20 s later | 10.9 | 1.2 | 1089 | 165 | 158 | 37 |
+| the sign street | 14.9 | 1.6 | 1349 | 126 | 109 | 42 |
+| corner of Home Street | 15.6 | 1.7 | 1529 | 123 | 157 | 36 |
+| Main Street | 25.2 | 2.7 | 1715 | 106 | 152 | 104 |
+| before the club | 22.9 | 2.5 | 1634 | 103 | 131 | 119 |
+| in the club | 18.0 | 2.0 | 1897 | 124 | 150 | 136 |
+| out again | 19.0 | 2.1 | 2089 | 194 | 188 | 73 |
+| Main Street, back | 17.0 | 1.8 | 1581 | 167 | 154 | 71 |
+| Home Street | 15.4 | 1.7 | 1945 | 140 | 138 | 47 |
+| his end of it | 14.7 | 1.6 | 1997 | 112 | 131 | 49 |
+| back at the corner | 16.1 | 1.8 | 2000 | 94 | 84 | 37 |
+| where he began | 11.2 | 1.2 | 1820 | 76 | 76 | 76 |
+
+The limit of 1.3 x is reached in two rows, standing at the start and at the end. The rest is at 1.6 to 2.7, worst on Main Street, before the club and just after the tap. Over the limits for draws and triangles: only coming out of the club (194 / 188,000), looking down Main Street; STREET is on it.
+
+The tool: two monsters often wait right on the route before the club's door, and he does not fight here. After three seconds he is put past them (the tool says how often). Rows "out again" from before that can have been measured inside the door.

@@ -20,11 +20,11 @@ Megabytes and triangles were inside their limits and it still crawled. On this m
 
 | what | limit | where it stands (Dec 28, step 3) |
 |---|---|---|
-| script a frame, anywhere on the lap | 1.3 x the old street alone (`?street=1`, same machine, same run) | about 2.7 to 3.9 x: NOT there yet |
-| objects hanging in the scene | 3,000 | 2,100 at the tap, up to 7,850 |
-| people whose bones move | 6, nobody beyond 25 m or out of sight | 1 to 4; the hidden mailman 135 m off still moves |
-| draws / triangles | 170 / 170,000 | 191 / 181,000 on coming out of the club: 62 draws and 34,000 of it are the street with the sign, 65 m and more away |
-| shaders made for the first time while he plays | none that takes more than one frame | 90 ms on going into the club |
+| script a frame, anywhere on the lap | 1.3 x the old street alone (`?street=1`, same machine, same run) | 1.2 to 2.7 x: NOT there yet |
+| objects hanging in the scene | 3,000 | 1,100 to 2,200 with STREET's shelf |
+| people whose bones move | 6, nobody beyond 25 m or out of sight | 1 to 4 |
+| draws / triangles | 170 / 170,000 | 194 / 188,000 on coming out of the club (Main Street seen from there), else inside |
+| shaders made for the first time while he plays | none that takes more than one frame | 40 ms on going into the club (the women), the rest beforehand: `warm.js` |
 | work beside the loop (building, loading) | 2.5 ms a frame altogether, nothing in a fight | STREET, `pieces/corner/share.js` |
 
 - What isn't in his zone or the one next to it is OUT of the scene, not invisible. Its solids, lamps and people go with it.

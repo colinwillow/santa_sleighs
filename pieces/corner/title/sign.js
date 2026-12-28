@@ -4,6 +4,7 @@ import { Build, PL, RIM, INK, rnd } from '../build.js';
 import { materials, U } from '../look.js';
 import { C } from '../porch.js';
 import { round as hitR } from '../solids.js';
+import { shared } from '../strips.js';
 import { loops, area } from './letters.js';
 import { WORDS, AT, YAW, FRONT, DEPTH, TUBE, ARROW, MOON, DRIFTS, outline, letters, tubes, faces, ridge } from './data.js';
 export { WORDS, AT, YAW };
@@ -30,7 +31,7 @@ function drift(B, a, b, y, h, hang, seed, o = {}) {
 }
 // ?loose=1 (the film's last picture): the lowest board with its arrow is a thing of its own, out.loose, that can come off its bracket
 export async function sign(scene, loose = LOOSE) {
-  const tex = new T.Texture(await load('./art/sign.webp')); tex.flipY = false; tex.minFilter = T.LinearMipmapLinearFilter; tex.anisotropy = 8; tex.needsUpdate = true;
+  const tex = await shared(new URL('./art/sign.webp', import.meta.url).href, { anisotropy: 8 });
   let B = new Build(), N = new Neon(); const LET = letters(), idx = {}, words = [], all = [B, N], low = loose ? [new Build(), new Neon()] : all, take = k => { [B, N] = k ? low : all; };
   if (loose) low[0].push(...AT, YAW); B.push(...AT, YAW); const BASE = B.m.clone();
   // posts at the kerbs, riveted bands, feet in the snow
