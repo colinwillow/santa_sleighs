@@ -16,6 +16,8 @@ Colin: "I really want more places to drive. We get these new vehicles and I don'
 | `spots` | a landmark: `what` (a name in `assets/road/marks.js`), at which road, `off` metres beside it (+ right, - left). It gets level ground |
 | `row` | who stands at the start and where; `town` where the lit town lies; `gate` the arch: drive through it and `to` opens |
 
+More keys, all optional: `wild` how thick trees stand where no wood is named, `rim` and `wall` how wide and high the edge of the world is, `him` `[x, z, yaw]` where Santa begins, `herd` reindeer (`docs/REINDEER.md`).
+
 **What the game adds:** ruts, snow banks, ground on both sides, rails where it drops, wooden bridges with pillars, trees (never on a road or in the line one looks through a bend), poles with wire, lanterns, fences, a yellow board 40 m before each sharp bend and red arrows in it, sticks on the lake that he can run over, mist in the woods. Numbers: `DRESS` in `assets/road/dress.js`.
 - Trees have three forms (near, simple, only a shape); they change over in dots while one drives.
 - Landmarks are plain stand-ins, one function each in `marks.js`: replace the function, the place stays.

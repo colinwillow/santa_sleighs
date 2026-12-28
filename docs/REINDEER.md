@@ -1,0 +1,10 @@
+# THE REINDEER IN THE GAME (Dec 28)
+Colin's own model ("one of our best models"), rigged by `tools/deer` (`models/raw/reindeer_rig.glb`, never changed). Shipped unverified, nothing seen on a phone.
+- **Try:** `street.html?deer=1` = a clearing with five of them. `street.html?country=1&deer=1&car=truck` = the green truck with the dead one on its roof, to drive.
+- **Look:** `pieces/corner/people/deer.py` (how to make it again stands at its top), row `deer` in `santa/body.js`: self-lit paint, ink, two far forms. 2 m to the tips of the antlers. One picture for the whole herd; every animal has a tint, belly, size and antlers of its own (`HERD` in `herd.js`).
+- **Moves:** `assets/deer/deer.js`, numbers `DEER`, `BELLS`. The clips play at the speed he goes, each hoof finds its own ground, he leans with a slope, back, neck and head go into a bend first. Eating: hips, back and neck go further down than the clip and the forelegs fold, till the muzzle is in the snow. The three bells hang on threads and ring only when he moves (`sl_bells_loop`, a recording).
+- **Herd:** `assets/deer/herd.js`, numbers `FEAR`, `LIFE`. Grazing, one keeps watch, wandering; Santa within some 7.5 m (more if he runs at them) or any shot (`S.loud`): a start, then off, round trees and each other; 34 m away they stop, look back, and slowly drift home. Nobody is hunted: a shot goes through them.
+- **On the roof:** `assets/deer/ride.js`, numbers `ROOF`; rack and rope `assets/deer/index.js` (`deer/ropes`). Head, legs, ears and bells hang on springs that the truck's own movement pushes.
+- **Film:** `tools/trailer/shots/deer_road.mjs` (he comes and passes), `deer_bump.mjs` (close, over holes), driver `tools/trailer/deerdrive.js`.
+- **The clearing** is an area of the road kit: `assets/road/areas/clearing.json` (new keys `herd`, `him`, `wild`, `rim`, `wall`).
+- **Open:** dusk (the back country only has its night), the tongue (not in the model), the shot from inside and the one with the watching team, whether they are ever hunted.

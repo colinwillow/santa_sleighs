@@ -22,8 +22,8 @@ const VS = `in vec2 aF; out vec3 vP,vN; out vec2 vU,vF; out float vD; void main(
 // light on the cloth is the same as on everything in the street (look.js); height() is what the points are too coarse for: gathers at the rope, folds where the cloth has too much room
 const LIGHT = `vec3 light(vec3 a,vec3 N,vec3 G,float g){ vec3 V=normalize(cameraPosition-vP); vec2 q=vec2(vU.x*2.2,vU.y*1.4); float j=mix(texture(uNo,q*.9).g*.75+texture(uNo,q*2.7+.3).g*.25,.5,smoothstep(.02,.06,fwidth(vU.x))); float rt=smoothstep(.3,2.4,vP.x); vec3 L=normalize(vec3(LAMP.x-vP.x-3.6*rt,LAMP.y-vP.y,mix(clamp(LAMP.z-vP.z,-6.,2.6),1.8,rt))); float nl=dot(N,L), sh=vP.z>-14.45&&nl>0.?shade(vP,N,j):1., hm=him(vP+N*.05), lit=st(.26,nl+(j-.5)*.16)*sh*hm;
   vec3 sd=a*vec3(.44,.545,.54); if(N.y<-.45) sd*=vec3(.74,.70,.66); vec3 c=mix(sd,a,lit); c=mix(c,min(a*1.22+vec3(.07,.06,.03),1.),lit*st(.84,nl+(j-.5)*.1)*.6);
-  c*=mix(vec3(1.),night(),.7);
-  for(int i=0;i<6;i++){ vec3 r=uP[i].xyz-vP; float d=length(r)+(j-.5)*.3; float f=st(.05,dot(N,r/d))*(st(d,uP[i].w)*.5+st(d,uP[i].w*.8)*.5); c=max(c,mix(c,warm(a,uC[i]),f)); }
+  c*=mix(vec3(1.),night(),.7)*inroom(vP);
+  bool R=roomed(vP); for(int i=0;i<6;i++){ vec4 lp=R?uLP[i]:uP[i]; vec3 r=lp.xyz-vP; float d=length(r)+(j-.5)*.3; float f=st(.05,dot(N,r/d))*(st(d,lp.w)*.5+st(d,lp.w*.8)*.5); c=max(c,mix(c,warm(a,R?uLC[i]:uC[i]),f)); }
   float fr=1.-max(dot(G,V),0.); c=mix(c,vec3(.29,.80,.73),st(.90,fr)*st(.02,G.y+.35*G.x*sign(vP.x))*.8*g*smoothstep(.6,1.,uLine)); return ownPaint(c,a,1.); }`;
 const FS = COMMON + `uniform sampler2D uMap,uBump; uniform float uFull; in vec3 vP,vN; in vec2 vU,vF; in float vD; out vec4 o; ${LIGHT}
 float height(vec2 u,float g,float s){ float n=textureLod(uNo,u*vec2(1.,.6),4.).g-.5, m=textureLod(uNo,u*vec2(3.,.5)+.37,4.).g-.5; s*=1.-min(1.,g*1.6); float e=1.-smoothstep(.05,.2,fwidth(u.x*13.)); return e*g*.011*cos(6.2832*(u.x*13.+n*1.6))+s*.05*m*(1.-smoothstep(.02,.06,fwidth(u.x)))+texture(uBump,u).r*.09*uFull; }

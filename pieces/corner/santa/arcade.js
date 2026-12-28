@@ -27,6 +27,11 @@ export const ARC = {
   spinC:  { act: 'c_spin', near: 1.15, side: 1, spin: 1.9, ccw: true },
   smash:  { act: 'c_smash', near: 1.2, side: 'above', last: true, fx: 'smash', line: [[0, 2.7, -.7], [0, 1.1, 1.3], [0, .4, 1.9]] },
   smashB: { act: 'e_smash', near: 1.2, side: 'above', last: true, fx: 'smash', line: [[0, 2.7, -.7], [0, 1.1, 1.3], [0, .4, 1.9]] },
+  // bat and four-by-four (act/timber.py)
+  crack:  { act: 'l_crack', near: 1.12, side: 1, fx: 'hook', line: [[-1.3, 1.6, -.1], [-.3, .05, 1.1], [1.0, 1.0, 1.1]] },
+  crackL: { act: 'l_crackL', near: 1.05, side: -1, fx: 'hook', line: [[1.15, 1.4, .3], [.3, 0, 1.1], [-1.35, 1.1, .5]] },
+  bash:   { act: 'l_smash', near: 1.2, side: 'above', last: true, fx: 'haymaker', line: [[0, 2.7, -.7], [0, 1.1, 1.3], [0, .4, 1.9]] },
+  homer:  { act: 'l_homer', near: 1.3, side: 1, last: true, fx: 'haymaker', line: [[-1.7, 1.1, -.7], [-.4, -.1, 1.7], [1.5, 1.9, .1]] },
   // in the air
   swat:    { act: 'a_sweep', near: .72, side: 1, line: [[-.95, 1.35, -.1], [-.35, .15, .95], [.6, 1.1, 1.0]] },
   swatL:   { act: 'a_back', near: .68, side: -1, line: [[.55, 1.35, .75], [.2, .1, .8], [-1.15, 1.3, .35]] },

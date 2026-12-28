@@ -12,11 +12,11 @@ karen = lambda n, v=.4, take=None: (take or f'santa_ka{n}', dict(says=(v, SAYS[n
 card = lambda w, who='': ('card', w, who); her = lambda w: ('her', w, ''); draw = lambda n, z0=1.0, z1=1.06, x=.5, y=.5: ('draw', n, (z0, z1, x, y))
 GRUMBLE = ('sv2_ka_1.mp3', FIRST + 64.3 * P, 0)
 L = [
- (0, 'walk_open', dict(at=.1)), (4, 'calm_lamp', dict(hit=(1.571, 5))), (8, 'bar_slump', dict(at=1.6)),
+ (0, 'walk_open', dict(at=.1)), (4, 'calm_lamp', dict(hit=(1.571, 5))), (8, 'bar_pint', dict(at=.6)),
  (12, *karen('01', .2, 'on_ka01')), (24, 'tired_dog', dict(says=(.4, SAYS['02']))),
- (30, 'fight_slam', dict(hit=(.848, 31))), (32, 'on_row', dict(hit=(.673, 33))), (34, 'santa_beat', dict(hit=(.908, 35))), (36, 'santa_army_gloves', dict(hit=(1.437, 36))), (37, 'santa_army_pistols', dict(hit=(1.312, 37))), (38, 'santa_pin', dict(hit=(.574, 39))), (40, 'santa_blast', dict(hit=(.215, 40))),
- (42, *karen('03', take='karen_03_close')),
- (48, 'titan_foot', dict(hit=(1.656, 49))), (50, 'roger_close', dict(at=1.2)), (52, 'titan_tub', dict(hit=(1.252, 53))), (54, 'titan_arm', dict(hit=(1.527, 55))), (56, 'titan_burst', dict(hit=(.903, 57), db=-7)),
+ (30, 'lot_crowd', dict(hit=(1.3, 31), db=-11)), (32, 'lot_sweep', dict(hit=(1.05, 33), db=-9)), (34, 'lot_gloves', dict(hit=(1.0, 35))), (36, 'lot_jump', dict(hit=(.6, 37))), (38, 'santa_pin', dict(hit=(.574, 39))), (40, 'lot_bomb', dict(hit=(1.97, 41))),
+ (42, 'karen_pin', dict(at=.2, db=-60)),
+ (48, 'titan_foot', dict(hit=(1.656, 49))), (50, 'roger_close', dict(at=1.2)), (52, 'titan_tub', dict(hit=(1.252, 53))), (54, 'titan_rocket', dict(hit=(2.0, 55))), (56, 'titan_burst', dict(hit=(.903, 57), db=-7)),
  (58, *karen('04', take='on_ka04')), (64, 'on_grumble', dict(says=(.6, GRUMBLE[1]), db=-60)), (68, *karen('05', .5, 'on_ka05')),
  (72, 'truck_go', dict(at=.5)), (74, 'car_drift', dict(hit=(1.906, 78))), (80, 'drift_wheel', dict(at=1.45)), (83, 'coupe_open', dict(hit=(.8, 84))),
  (86, *karen('06', take='on_ka06')), (91, 'gloria_dance', dict(at=.5)),
@@ -27,10 +27,13 @@ L = [
  ('s61.76', 'on_stand', dict(at=.2)), (150, 'santa_yep', dict(says=(.65, GUIDE['yep'] + .15), db=-30)), (154, 'walk_boom', dict(says=(0, 65.9), db=-1)),
  (175, 'santa_eyes', dict(says=(.4, SAYS['12']), db=-4)), (178, 'walk_boom', dict(says=(0, 65.9), db=-1)), ('s77.6', 'on_sign', dict(at=1.9, db=8)), ('s82.64', None)]
 # the song by itself, softer while somebody speaks; it stops and starts again with the sign. Every voice stays its own file: exchange one in SAID
-SAID = [(f'ka2_{k}', t, d, 0 if t < 61 else -3) for t, k, d in GUIDE['voice']] + [('santa_yep', GUIDE['yep'], 1.4, 0)]
+# Colin, Dec 28: "I slept like a baby. It was so quiet last night." instead of "Did you sleep?", the second runs over the cut into the slam; the hedge is out, a pin drops instead
+NEW = [('ka3_hedge_5', 10.6, 1.85, 0), ('ka3_hedge_1', 12.25, 2.05, 2), ('ka3_quiet_pin', 18.4, 1.95, 0)]
+SAID = [(f'ka2_{k}', t, d, 0 if t < 61 else -3) for t, k, d in GUIDE['voice'] if k[:2] not in ('02', '03')] + NEW + [('santa_yep', GUIDE['yep'], 1.4, 0)]
 def song():
+    # the pin drops (20.35): for half a second nearly nothing, then the giant's foot lands on beat 49 (21.03) with the whole song
     talk = '+'.join(f'min(clip((t-{t - .15:.3f})/.15,0,1),clip(({t + d + .2:.3f}-t)/.2,0,1))' for _, t, d, _ in SAID); stop, on = GUIDE['marks']['music_stops'], GUIDE['sign']
-    run('-i', 'audio/mu_dream.mp3', '-af', f"volume='pow(10,(-5-8*min(1,{talk}))/20)*(lt(t,{stop})+gte(t,{on}))':eval=frame", '-t', '83', '-c:a', 'libmp3lame', '-b:a', '256k', f'{D}/an_song.mp3')
+    run('-i', 'audio/mu_dream.mp3', '-af', f"volume='pow(10,(-5-8*min(1,{talk}))/20)*(lt(t,{stop})+gte(t,{on}))*(1-.88*clip((t-20.25)/.15,0,1)*lt(t,21.03))':eval=frame", '-t', '83', '-c:a', 'libmp3lame', '-b:a', '256k', f'{D}/an_song.mp3')
 def run(*a): subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *a], check=True)
 def picture(k, c, n):
     out = f'{D}/an_{k:02d}.mp4'; kind, w, x = c; tail = ['-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-frames:v', str(n), '-t', f'{n / 30:.4f}', '-c:v', 'libx264', '-crf', '16', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-c:a', 'aac', out]

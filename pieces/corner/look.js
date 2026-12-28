@@ -23,6 +23,8 @@ export const U = {
   // DARKER, for the shots of the start and of the loading pictures (Colin's drawings): 1 = street, sky and snow a good step darker; lamps, windows and neon stay as they are, so they glow. 0 in the game
   uNight: { value: 0 },
   // 0 = night, 1 = morning (day.js); where the sun stands
+  // the room he is in, if it has lamps of its own (assets/roomlook.js): its floor plan, and how much darker everybody in it stands outside the lamps' pools
+  uRm: { value: new T.Vector4(0, 0, 0, 0) }, uRk: { value: 0 }, /* its lamps: inside they stand in the place of the street's six */ uLP: { value: Array.from({ length: 6 }, () => new T.Vector4(0, -99, 0, .001)) }, uLC: { value: Array.from({ length: 6 }, () => new T.Vector3()) },
   uDay: { get value() { return SUN.now; } }, uSun: { value: SUN.dir },
   // where wires are left out: a slanted box in the picture (middle, then what turns pixels into -1..1), see clearWires in title/sign.js
   uWn: { value: 0 }, uWm: { value: new T.Vector2() }, uWb: { value: new T.Vector4(1e6, 1e6, 1e6, 1e6) },
@@ -33,7 +35,9 @@ export const U = {
   uP: { value: [] }, uC: { value: [] }, uR: { value: [] }, uRC: { value: [] },
 };
 export const COMMON = `precision highp float; precision highp sampler2DArray; uniform float uLine;
-uniform sampler2DArray uTiles; uniform sampler2D uPl,uNo; uniform highp sampler2DShadow uSh,uSs; uniform mat4 uShM,uSsM; uniform float uT; uniform float uSelf; uniform float uAir; uniform float uDusk; uniform float uNight; uniform float uDay; uniform vec3 uSun; uniform vec3 uPx; uniform vec4 uP[6]; uniform vec3 uC[6]; uniform vec4 uTw,uTs[5]; uniform vec2 uTn;
+uniform sampler2DArray uTiles; uniform sampler2D uPl,uNo; uniform highp sampler2DShadow uSh,uSs; uniform mat4 uShM,uSsM; uniform float uT; uniform float uSelf; uniform float uAir; uniform float uDusk; uniform float uNight; uniform float uDay; uniform vec3 uSun; uniform vec3 uPx; uniform vec4 uP[6]; uniform vec3 uC[6]; uniform vec4 uTw,uTs[5]; uniform vec2 uTn; uniform vec4 uRm; uniform float uRk; uniform vec4 uLP[6]; uniform vec3 uLC[6];
+bool roomed(vec3 p){ return uRk>0.&&p.x>uRm.x&&p.x<uRm.y&&p.z>uRm.z&&p.z<uRm.w&&p.y<5.&&p.y>-1.; }
+vec3 inroom(vec3 p){ return roomed(p)?mix(vec3(1.),vec3(.20,.29,.30),uRk):vec3(1.); }
 vec2 tile(vec3 p){ return clamp(floor((p.xz-vec2(-.5,-9.))/26.+.5),uTw.xy,uTw.zw); }
 ${GLSL}
 // the snow's light and shadow, and grey smoke, by day (for shaders of their own)
@@ -87,8 +91,9 @@ void main(){
   }
   // on ground that lies in the street's shadow already his own still shows, a step darker, so his feet always stand on something
   c*=mix(vec3(1.),vec3(.64,.74,.78),deep);
-  c*=night();
-  for(int i=0;i<6;i++){ vec3 r=uP[i].xyz-vP; float d=length(r)+(j-.5)*.3; float f=st(.05,dot(N,r/d))*(st(d,uP[i].w)*.5+st(d,uP[i].w*.8)*.5); c=max(c,mix(c,warm(a,uC[i])*mix(1.,${DAY.lamp.toFixed(2)},uDay),f)); }
+  c*=night()*inroom(vP);
+  bool R=roomed(vP);
+  for(int i=0;i<6;i++){ vec4 lp=R?uLP[i]:uP[i]; vec3 r=lp.xyz-vP; float d=length(r)+(j-.5)*.3; float f=st(.05,dot(N,r/d))*(st(d,lp.w)*.5+st(d,lp.w*.8)*.5); c=max(c,mix(c,warm(a,R?uLC[i]:uC[i])*mix(1.,${DAY.lamp.toFixed(2)},uDay),f)); }
   float fr=1.-max(dot(N,V),0.); c=mix(c,mix(vec3(.29,.80,.73)*night(),c*1.12+.03,uDay),st((snow?.87:.80)-.10*(j-.5),fr)*st(.02,N.y+.35*N.x*sign(vP.x-ti.x*26.))*vK.z*.01);
   float fl=e>1.5?st(.12,fract(sin(floor(uT*9.+vCol.r*40.+floor(vP.z*2.2)*3.7)*12.9)*43758.5)):1.;
   // by day most windows are grey glass, bulbs and signs are only their own paint
