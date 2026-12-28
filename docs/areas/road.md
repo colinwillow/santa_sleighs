@@ -37,3 +37,4 @@ A plain grey stretch of the new town road, to find out one thing: is it fun to d
 - **Check:** `node assets/road/check.mjs` (`-v`: every second). A driver with a late thumb drives it there, back and over the ice: where it leaves the road, how long, how far it jumps, whether the road ahead is hidden from the camera.
 - **Thumb:** that way, seen from the car; pulled back = brake, then reverse.
 - The principles of the ride (drive only with wheels on the ground, springs, small steps of time, back on the road by itself) are Cyanide's; the look is not.
+- **From and to the town (Dec 28):** `&in=1` = he comes in through the arch at the wheel of `&car=`; the way back passes his car on as `&ride=`. The town's side: `pieces/town/pass.js`.

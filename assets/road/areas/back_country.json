@@ -4,7 +4,7 @@
   "box": [-372, -392, 336, 312],
   "start": { "road": "loop", "at": 40 },
   "row": { "spot": "start", "step": 3.9, "cars": ["mail", "tinker", "coupe", "truck", "small", "plow", "icecream", "sleigh"], "first": "truck" },
-  "gate": { "road": "home", "back": 12, "to": "street.html?town=3" },
+  "gate": { "road": "home", "back": 12, "to": "street.html?town=3&at=street&karen=0&from=country&film=car" },
   "town": [-470, 420, 2],
   "roads": [
     { "id": "loop", "closed": true, "w": 7, "p": [
