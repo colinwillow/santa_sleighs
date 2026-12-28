@@ -9,13 +9,14 @@ import { rifle } from './rifle.js'; import { pistol } from './pistol.js'; import
 import { toaster, slice } from './toaster.js';
 import { worn } from './worn.js';
 import { lit } from './lit.js';
-import { ornament } from './ornament.js';
+import { ornament } from './ornament.js'; import { body as nogBody } from './nog.js';
 export default {
   title: 'Weapons', plates: 'plates.webp',
   items: [
     { id: 'gatling', name: 'Candy cane gatling', tags: ['weapon', 'gun', 'two hands'], size: [.65, .95, 1.55], build: worn(gatling, { chips: 8, top: .6 }) },
     { id: 'ornament', name: 'Christmas ball with a pin', tags: ['weapon', 'thrown'], size: [.33, .36, .27], build: worn(ornament, { soot: 0, chips: 0, dirt: .05 }) },
     { id: 'milk', name: 'Milk bottle grenade', tags: ['weapon', 'thrown'], size: [.25, .47, .2], build: worn(P => milk(P)) },
+    { id: 'nog', name: 'Burning eggnog, the rag not lit yet', tags: ['weapon', 'thrown'], size: [.25, .47, .2], build: worn(P => nogBody(P.part('bottle', { mat: 'glass' })), { soot: 0, chips: 0, dirt: 0 }) },
     { id: 'milk_sour', name: 'Milk bottle, gone off', tags: ['weapon', 'thrown'], size: [.25, .47, .2], build: worn(P => milk(P, { sour: 1 })) },
     { id: 'shotgun', name: 'Shotgun, two barrels', tags: ['weapon', 'gun', 'two hands'], size: [.2, .5, 1.15], build: worn(shotgun, { chips: 0, soot: .4, reach: .16, top: .5 }) },
     { id: 'rifle', name: 'Automatic rifle, a tin of rounds', tags: ['weapon', 'gun', 'two hands'], size: [.36, .62, 1.44], build: worn(rifle, { chips: 0, soot: .4, reach: .16, top: .5 }) },

@@ -5,6 +5,7 @@ import { kick } from './kick.js';
 import * as T from 'three';
 import { GLTFLoader } from '../../../vendor/GLTFLoader.js';
 import { picture, glb, LOOK } from '../strips.js';
+import { sunlit, sunhigh } from '../day.js';
 import { U, COMMON, LAMP } from '../look.js';
 import { FIX } from './drunk.js';
 import { floorAt } from '../../../assets/monsters/path.js';
@@ -58,11 +59,11 @@ const FS = COMMON + `uniform sampler2D uMap,uLit; uniform vec4 uKey,uWarm; unifo
 void main(){
   vec3 a=texture(uMap,vU).rgb, N=normalize(vN), V=normalize(cameraPosition-vP), L=normalize(uKey.xyz*.75+vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0])*.55+normalize(V+vec3(0,.001,0))*.95); if(!gl_FrontFacing) N=-N;
   float red=st(.22,a.r-a.g)*st(.3,a.r-a.b)*step(.75,length(vN)), dark=1.-st(.25,a.r), nl=dot(N,L), sh=nl>-.1?shade(vP,N,.5)*him(vP+N*.03):1., lit=st(.13,nl)*sh;
-  vec3 c=mix(texture(uLit,vU).rgb,a,lit), H=normalize(L+V); c=mix(c,min(a*1.22+vec3(.09,.07,.05),1.),lit*st(.955,dot(N,H))*max(red,dark));
+  vec3 dk=texture(uLit,vU).rgb; if(uDay>0.) dk=mix(dk,a*vec3(.68,.74,.82),.62*uDay); vec3 c=mix(dk,a*(1.+.07*uDay),lit), H=normalize(L+V); c=mix(c,min(a*1.22+vec3(.09,.07,.05),1.),lit*st(.955,dot(N,H))*max(red,dark));
   c*=mix(vec3(1.),night(),.9);
   for(int i=0;i<6;i++){ vec3 r=uP[i].xyz-vP; float d=length(r); float f=st(.05,dot(N,r/d))*(st(d,uP[i].w)*.5+st(d,uP[i].w*.8)*.5); c=max(c,mix(c,a*uC[i],f)); }
   if(uWarm.w>0.){ vec3 r=uWarm.xyz-vP; float d=length(r); c=max(c,mix(c,a*vec3(1.12,.66,.34)+vec3(.05,.015,0.),st(-.1,dot(N,r/d))*(st(d,.25)*.35+st(d,.17)*.65)*uWarm.w)); }
-  vec3 Nv=mat3(viewMatrix)*N, Vv=mat3(viewMatrix)*V; float nv=max(dot(N,V),0.), px=nv/max(fwidth(nv),1e-4), wd=clamp(.020*projMatY*uPx.y*.5/vD,1.6*uPx.z,9.*uPx.z); c=mix(c,vec3(.29,.80,.73),smoothstep(.6,1.,uLine)*clamp(wd-px+.5,0.,1.)*st(.70,1.-nv)*step(2.2,fwidth(nv)*projMatY*uPx.y*.5/vD)*st(.35,dot(Nv,normalize(vec3(-.86,.42,-.3)))));
+  vec3 Nv=mat3(viewMatrix)*N, Vv=mat3(viewMatrix)*V; float nv=max(dot(N,V),0.), px=nv/max(fwidth(nv),1e-4), wd=clamp(.020*projMatY*uPx.y*.5/vD,1.6*uPx.z,9.*uPx.z); c=mix(c,mix(vec3(.29,.80,.73),vec3(.98,.93,.80),uDay),(1.-.35*uDay)*smoothstep(.6,1.,uLine)*clamp(wd-px+.5,0.,1.)*st(.70,1.-nv)*step(2.2,fwidth(nv)*projMatY*uPx.y*.5/vD)*st(.35,dot(Nv,normalize(vec3(-.86,.42,-.3)))));
   o=vec4(paper(fog(c,vD,0.)),1.); }`;
 const HV = SK + `uniform vec3 uPx; uniform float uInk,uLine; out float vD; void main(){ ${POS} vec4 q=viewMatrix*w; vec3 n=mat3(viewMatrix)*wn; vD=-q.z; float k=clamp(uInk*uLine*projectionMatrix[1][1]*uPx.y*.5/max(vD,.1),.8*uPx.z,4.4*uLine*uPx.z); vec4 p=projectionMatrix*q; p.xy+=normalize(n.xy+1e-5)*k/uPx.xy*2.*p.w; p.z+=.0004*p.w*max(1.,projectionMatrix[3][2]*projectionMatrix[2][3]*6.25); p.z+=(p.x-projectionMatrix[0][0]*q.x-projectionMatrix[2][0]*q.z)/projectionMatrix[0][0]*projectionMatrix[0][2]+(p.y-projectionMatrix[1][1]*q.y-projectionMatrix[2][1]*q.z)/projectionMatrix[1][1]*projectionMatrix[1][2]; gl_Position=p; ${WHOLE} }`;
 // What stands between him and the camera turns into a screen of dots where he is: first mark the holes, then empty them, then he is drawn as usual. Things closer than NEAR to him (snow round his boots) stay whole.
@@ -106,8 +107,8 @@ export async function body(scene, who = ASK) {
   root.updateMatrixWorld(true); const head = new T.Vector3().setFromMatrixPosition(bones.mixamorig_Head?.matrixWorld || root.matrixWorld).y - root.position.y, tall = Math.max(.8, head * 1.16), wide = [0, 1].map(i => Math.max(LEAST[i], tall * WIDE[i])), S0 = scene.userData.flat?.S, flat = scene.userData.flat?.add({ root, round: 1, r: [...wide], h: tall * WIDE[2],
     at: f => { const p = root.position, y = root.rotation.y; f.x = p.x; f.z = p.z; f.yaw = y; f.y = floorAt(S0, p.x, p.z, p.y + .05); f.lift = Math.max(0, p.y - f.y); if (f.lift < .3) { f.y = p.y; f.lift = 0; } const k = 1 - LESS * Math.min(1, f.lift / HIGH); f.r[0] = wide[0] * k; f.r[1] = wide[1] * k; f.h = tall * WIDE[2] * k; }, on: () => root.parent && root.visible && skin.visible && !mine }); let mine = false;
   const me = { flat, who, kick: KI, jolt: thrown.jolt, kit: { skin, ink, glass, more: [...ghosts, cast], mk, VR, HR, FS, HF }, root, model, skin, bones, cast: sc, clips: g.animations.map(c => old.find(o => o.name === c.name) || c), W, key: uni.uKey.value, beard: uni.uBeard.value, hide(h) { skin.visible = !h; if (ink) ink.visible = !h; if (glass) glass.visible = !h; }, ghost(g) { uni.uGhost.value = g; const v = g > .02 || warm-- > 0; for (const m of ghosts) m.visible = v; },
-    shadow(r) { mid.setFromMatrixPosition(root.matrixWorld); mid.y += .8; dir.set(LAMP.x - mid.x, 8.5, Math.max(-5, Math.min(5, LAMP.z - mid.z))).normalize(); sun.position.copy(mid).addScaledVector(dir, 6); sun.up.set(0, 0, 1); sun.lookAt(mid); sun.updateMatrixWorld();
-      uni.uKey.value.set(dir.x, dir.y * .62, dir.z, 0).normalize(); cast.matrixWorld.copy(ink.matrixWorld); cast.bindMatrixInverse.copy(ink.bindMatrixInverse); mine = true; if (!root.visible) { U.uSsM.value.multiplyScalar(0); return; }
+    shadow(r) { mid.setFromMatrixPosition(root.matrixWorld); mid.y += .8; dir.set(LAMP.x - mid.x, 8.5, Math.max(-5, Math.min(5, LAMP.z - mid.z))).normalize(); sunhigh(dir); sun.position.copy(mid).addScaledVector(dir, 6); sun.up.set(0, 0, 1); sun.lookAt(mid); sun.updateMatrixWorld();
+      sunlit(dir); uni.uKey.value.set(dir.x, dir.y * .62, dir.z, 0).normalize(); cast.matrixWorld.copy(ink.matrixWorld); cast.bindMatrixInverse.copy(ink.bindMatrixInverse); mine = true; if (!root.visible) { U.uSsM.value.multiplyScalar(0); return; }
       r.setRenderTarget(rt); r.clear(); r.render(sc, sun); r.setRenderTarget(null); U.uSs.value = rt.depthTexture; U.uSsM.value.multiplyMatrices(sun.projectionMatrix, sun.matrixWorldInverse); } };
   // the people of the street, for afar.js
   if (who !== ASK) (scene.userData.folk ||= new Set()).add(me); return me;

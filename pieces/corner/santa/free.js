@@ -9,8 +9,7 @@ const walks = !has('shot', 'title', 'opening', 'who', 'place', 'town', 'lot', 'l
 const plain = walks && !has('arm', 'hunt', 'horde', 'night', 'try', 'chimney', 'kitchen', 'clockin', 'machines', 'float', 'gingerbread');
 export const wants = { get arm() { return FREE.on && walks && !has('arm', 'horde', 'night'); }, get bag() { return FREE.on && plain && !has('sack'); }, get foes() { return FREE.on && plain && !has('workshop', 'guns'); } };
 // THE BAG THAT LIES THERE. far: metres away from it, then coming back counts; back: seconds beside it then, wait: seconds he stands beside one he has just lost or let go to shoot; calm: seconds without a shot or a blow before he takes it; foe: metres; touch: this near he has it when he comes back
-export const BAG = { fill: .5, wait: 1.2, back: .05, far: 1.7, foe: 5, calm: .7, touch: 1.4, /* seconds */ ahead: .22,
-  /* the picture at the edge of the screen when he is far away without it (icon: metres; Colin, Dec 27: yes), ?bagicon=0 without */ icon: q.get('bagicon') === '0' ? 0 : 14 };
+export const BAG = { fill: .5, wait: 1.2, back: .05, far: 1.7, foe: 5, calm: .7, touch: 1.4, /* seconds */ ahead: .22 };
 // further away than `real` metres and asleep, the simple gnome stands there (monsters/gnome_far, some 10,000 triangles less each)
 const real = 13, GNOMES = { street: [[-1.5, -23, .5], [1.6, -27, -.5], [-1.3, -32, .3]], /* the walk of the start comes up the street: they stand along the kerb he does not look at */ start: [[2.1, -5.2, -.9], [2.2, -1, -1], [-2.7, 1.5, .8]], opening: [[1.5, -25.5, -.5], [-1.5, -28.5, .5], [1.3, -32, -.4]] };
 // his weapons, every one of them his, his hands empty until he takes one
@@ -24,17 +23,14 @@ export async function gnomes(S, r, cam, H, where = q.has('start') ? 'start' : 's
 // Put down on purpose it stays down until he has been away from it (BAG.far). Lost, or let go to shoot, standing beside it for a moment is enough. Never while he shoots or strikes; with somebody awake near only when his left hand has nothing to fight with, else it would go to and fro
 // all: () => every bag counts as lost, also the one he let go of himself (the end of the opening) or that toppled in the lift; stay: () => only coming back to it counts, not standing there; may: () => false = not now
 export function pickup(S, H, o = {}) {
-  const { P, I } = H; let was = null, t = 0, rest = 0, lost = false, away = false, quiet = 9, icon = null;
+  const { P, I } = H; let was = null, t = 0, rest = 0, lost = false, away = false, quiet = 9;
   const near = () => (S.foes || []).some(f => f.alive && !f.thing && f.pos.y > -50 && Math.hypot(f.pos.x - P.pos.x, f.pos.z - P.pos.z) < BAG.foe), left = () => { const X = window.ARM; return !!X && !X.put && !!(X.hands.l || X.off || X.G?.K?.both || X.id === 'snowball'); };
   return { get lost() { return lost; }, step(dt) {
     const K = S.sack, F = H.F; if (!K || !F) return; const busy = F.busy || F.sore || P.slideT > 0 || P.rollT > 0 || !!P.evade; quiet = busy || I.up || window.ARM?.firing ? 0 : quiet + dt;
-    if (K.state !== was) { if (K.state === 'down' && was !== null) { t = 0; lost = false; away = false; } was = K.state; } if (BAG.icon) { icon ||= edge(H); icon(K); }
+    if (K.state !== was) { if (K.state === 'down' && was !== null) { t = 0; lost = false; away = false; } was = K.state; }
     if (K.state !== 'down' || K.shown === false) return; t += dt; if (t < .5 && (quiet < .5 || o.all?.())) lost = true;
     const at = K.at, d = Math.hypot(at.x - P.pos.x, at.z - P.pos.z); if (d > BAG.far) away = true; if (!lost && !away) return;
     /* the left pistol goes onto his hip first: he starts with that on the way there, so that the hand is empty when he comes by */ const to = d > .1 ? ((at.x - P.pos.x) * P.vel.x + (at.z - P.pos.z) * P.vel.z) / d : 0, soon = window.ARM?.hands?.l === 'pistol' && to > .5 ? Math.min(1.7, to * BAG.ahead) : 0;
     const free = quiet > (away && !window.ARM?.gun ? 0 : BAG.calm) && P.grounded && !I.down && !S.calm && !S.down && !window.MILK?.throwing && !(o.may && !o.may()) && (!near() || away && !left()); rest = free ? rest + dt : 0;
     if (rest > (away ? BAG.back : o.stay?.() ? 1e9 : BAG.wait) && (away ? d < BAG.touch + soon && Math.abs(at.y - P.pos.y) < 1.6 : K.near) && K.take()) { rest = 0; lost = false; } } };
 }
-// where it lies when he is far away without it: its picture on a small glass disc at the edge of the screen, on that side. No text, no arrow
-function edge(H) { let e = null, on = false, v = null; import('../../../assets/glass.js').then(({ ICON }) => { e = document.createElement('div'); e.style.cssText = 'position:fixed;left:0;top:0;width:44px;height:44px;margin:-22px;border-radius:50%;z-index:4;pointer-events:none;opacity:0;transition:opacity .35s;background:rgba(18,34,32,.38);display:grid;place-items:center'; e.innerHTML = `<svg viewBox="0 0 32 32" width="28" height="28" fill="#f3e9d2">${ICON.sack}</svg>`; document.body.append(e); });
-  return K => { if (!e) return; const cam = window.CORNER?.cam, at = K.at, far = Math.hypot(at.x - H.P.pos.x, at.z - H.P.pos.z), show = !!cam && K.state === 'down' && K.shown !== false && far > BAG.icon * (on ? .8 : 1) && !window.LOCK; if (show !== on) { on = show; e.style.opacity = on ? 1 : 0; } if (!show) return; v = at.applyMatrix4(cam.matrixWorldInverse); const w = innerWidth / 2 - 34, h = innerHeight * .5 - 150, a = Math.atan2(v.x, -v.z), front = -v.z > .1, k = 1 / Math.tan(cam.fov * Math.PI / 360) * innerHeight / 2; let x = front ? v.x / -v.z * k : Math.sign(v.x || 1) * 1e4, y = front ? -v.y / -v.z * k : h * Math.min(1, (Math.abs(a) - 1.57) / 1.2); x = Math.max(-w, Math.min(w, x)); y = Math.max(-h, Math.min(h, y)); e.style.transform = `translate(${innerWidth / 2 + x}px,${innerHeight / 2 + y}px)`; }; }
