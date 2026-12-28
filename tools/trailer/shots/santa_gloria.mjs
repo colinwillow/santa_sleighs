@@ -1,0 +1,4 @@
+// CALM. He stands at the end of the catwalk, Gloria squeezes past him onto the stage, he looks straight ahead and smokes. Best from .8 on
+export default { q: 'club=1&santa=1', sec: 3, pre: .5,
+  async warm(F) { Object.assign(F, (await import('/tools/trailer/santa.js')).santa(F)); await F.rest(5000); F.run(4); const w = (window.FOLK || []).filter(w => /gloria|noel|holly/i.test(w.solid?.n || w.who || '')); TRY.A.club?.evening?.jump(0, 30); F.run(2); F.note = [(window.FOLK || []).map(w => [w.solid?.n || w.who, (w.pos || w.p?.pos || w.p)?.x, (w.pos || w.p?.pos || w.p)?.z])]; const R = TRY.A.root, p = R.localToWorld(F.V(-1.0, .3, 3.1)); F.put(p.x, p.z, Math.PI + R.rotation.y); F.a = R.localToWorld(F.V(.95, 1.8, .8)).toArray(); F.b = R.localToWorld(F.V(-.95, 1.72, 2.55)).toArray(); },
+  cam(t, F) { const h = F.hand(t, .5); return { at: [F.a[0] + h[0], F.a[1] + h[1], F.a[2]], look: F.b, fov: 44 }; } };

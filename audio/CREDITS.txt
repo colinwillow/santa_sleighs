@@ -378,3 +378,4 @@ THE GARAGE, LOUDER (Dec 28; assets/garage/swallow.js, poke.js, feed.js) -- recor
 - tv_clunk_1..3: "Analog TV Switches" by CHallSmith, https://freesound.org/s/870771/
 - tv_show_1..3: a few seconds of our own mu_lounge, mu_brawl, mu_dream (credited above), without lows and highs, as out of a small old set. The static is hm_static_loop (credited above)
 - sv2_ear_1..8: Santa's own voice (as all sv2_*), a short AH; only the silence is cut off (images/feedback/push/ear)
+MURRAY IN THE SLEIGH (mu_*.mp3): the takes from images/feedback/push/murray (yelp_b, b5, a1, a2, a6), generated with ElevenLabs on Colin's account, unchanged.
