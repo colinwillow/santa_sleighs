@@ -34,6 +34,9 @@
 | 16 | The new roads | test road built, plain grey (`docs/areas/road.md`) | driving: hills, ice, a jump |
 | 17 | THE BACK COUNTRY | built, `street.html?country=1`; landmarks are stand-ins; behind the DRIFT barrier, not joined in the town yet | driving and flying: forest, lake, switchbacks, bridge, jump, two shortcuts |
 
+## START = THE WHOLE WORLD (Colin, Dec 28, the most important job)
+"I wanna be able to just press start, put me on that street like it already does, but now I can just run down the street and keep going and go everywhere and explore." Like an open world map, nothing barred, god mode on; the progression comes much later. The opening street becomes a street of town 3; every barrier goes; the back country is joined through a tunnel or covered bridge. Ordered from STREET.
+
 ## What is missing
 1. The gardens between the streets are rough: fences to climb, more alleys, roofs as a second way through the town.
 2. In `?town=3`: load (doors, driving, people and monsters are in).
