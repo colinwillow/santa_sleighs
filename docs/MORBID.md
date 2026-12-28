@@ -1,13 +1,18 @@
-# MORBID AND CUTE, AND NOBODY BATS AN EYE (Colin, Dec 28). The tone from here on
-**Colin:** "When I say profane I didn't mean profanity ... that genre of games where it's like morbid cute shit ... the way that show does it is a perfect example of the direction: so nonchalant and charming, and yet an alien will bite the head off of something and ooze will come out, cause that makes sense."
-(The show he names is a reference for TONE only. Our own world, characters, jokes.)
-Drawings images/feedback/push/morbid (docs/vision/gen_morbid.py): 1 gingerbread man with jam, 2 teddy with organs, 3 snowman and rabbit, 4 toy hen and eggs.
+# THE TONE: DARK HUMOR, CASUALLY INSANE (Colin, Dec 28)
+**Colin:** "It's not that it's cute and gross. It's funny, it's dry humor, it's casually insane, it's explosive, it's like dominating a galaxy ... I'm not trying to be gross, I'm not looking for gore ... dark humor there we go, it's dark humor. I'm looking for dark humor."
+Earlier: "so nonchalant and it's charming." The show he names (Rick and Morty) is a reference for TONE only; world, characters and jokes are ours.
 
-**Five rules**
-1. **Cute first.** Round, friendly, button eyes. Only then the gross thing.
-2. **It has a biology that makes sense.** Everything alive is made of what it is made of INSIDE too: gingerbread bleeds jam, teddies have squeaker hearts and scarf intestines, snowmen are layered like fruit ice, wind-up toys have warm oil and springs that twitch. Once set, always the same.
-3. **Nobody is impressed.** No scream, no music sting, no close-up for effect. The conversation simply goes on. Often the victim is the politest one.
-4. **It happens on the side.** Best in the background while two people talk about gutters.
-5. **Goo is the one bright color** in the picture: jam red, slime green, slush blue, cotton pink. Never realistic blood, never real people or real animals torn up, nothing cruel for its own sake.
+**NOT this:** the drawings in images/feedback/push/morbid (jam, guts, slime). Colin on them: none of these are it. No toy insides, no goo, no gore.
 
-**What it means for the game:** hits on toys show what is in them (docs/HITS.md: pieces come off anyway, now with filling, strings, a heart that goes on squeaking in the snow). Filling sticks to boots, weapon and beard for a while. Swearing is NOT the point (Colin: not yet).
+**What it is**
+1. **Enormous things handled like errands.** The end of the world is a chore between milk and gutters.
+2. **The joke is what it MEANS, not what it looks like.** One line or one object, and you understand something terrible. Nobody explains it.
+3. **Genius and complete indifference in one man.** Nick can do anything and is bothered by all of it.
+4. **It has consequences and nobody deals with them.** Said once, dry, then on to something else.
+5. **Explosive and huge beside small and petty**, cut hard against each other.
+6. Under it, very rarely, one honest second. Then it's gone again.
+
+**Three samples (producer, not approved yet)**
+- **THE HATS.** Roger looks for a screwdriver and finds a drawer full of little green hats, sewn with numbers, 1 to 46. He takes off his own. 47. "Nick? What's this?" - "Laundry." Drawer shut.
+- **THE SKI RESORT.** A giant toy on the horizon. Nick, on the porch, presses a button on something homemade without getting up. White light. The mountain is gone. Karen: "Was that the ski resort?" - "Off-season." - "It's December, Nick." He drinks his milk.
+- **THE LIST.** Nick goes through the list at the kitchen table, crosses out a name. Far off a church bell begins. Roger: "Does that... when you do that..." - "No." Looks at the pencil. Goes on, with the eraser end.

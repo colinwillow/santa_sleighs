@@ -1,4 +1,4 @@
-"""Morbid and cute, nobody bats an eye (Colin, Dec 28). python3 docs/vision/gen_morbid.py"""
+"""REJECTED direction, kept as a record (Colin, Dec 28): not gross, dark humor. See docs/MORBID.md"""
 import base64,json,subprocess,io,concurrent.futures as cf
 from PIL import Image
 O='images/feedback/push/morbid/';A='images/feedback/push/santa_ref/three_quarter.png';K='images/feedback/push/karen/b_tall.jpg';M='images/feedback/push/loading2/roger_ref.jpg'
