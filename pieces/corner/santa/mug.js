@@ -9,14 +9,17 @@ const FACE = { talk: .30, grunt: -.18, hurt: [.62, .42], heavy: [1, .6], big: [.
   // brows: he strikes, he is struck, he speaks, he sleeps; ask: one goes up when others talk and talk: [that one, the other one], after so many seconds, for so long, and rest until the next
   strike: -.55, struck: .55, say: -.22, asleep: -.12, ask: [.95, -.30], after: 1.1, hold: [1.4, 2.6], rest: [3.5, 7], brow: 11 };
 // in the axes of his head: the middle of the open mouth, a little below the teeth; his ear: out to the side, height, forwards
-const AT = { lips: [0, -.086, .172], ear: [.168, .012, .010] };
+const AT = { lips: [0, -.086, .172], /* his two lips in the middle: the upper one stays, the lower one shut, a finger open, wide; and how far ahead */ gap: [-.045, -.051, -.080, -.120, .156], ear: [.168, .012, .010] };
 const c01 = x => Math.min(1, Math.max(0, x)), sm = (x, a, b) => { x = c01((x - a) / (b - a)); return x * x * (3 - 2 * x); }, near = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), among = ([a, b]) => a + Math.random() * (b - a);
 export function mug(B) {
   const head = B.bones.mixamorig_Head, N = B.newhead, fed = [], q = new T.Quaternion(); let open = -1, left = 0, right = 0, lids = 0, t = 0, hurt = 9, heavy = false, sore = false, blow = '', big = 9, heard = 0, up = 0, rest = 0, side = 1;
   // somebody else has the word near him: the mailman, a scene with others (their files say so)
   const others = () => !SAYS.on && !!(window.EDDIE?.on || document.body.dataset.karen || (EAR.talk || 0) > (studio()?.ac.currentTime ?? 1e9));
   const M = { sleep: false, yawn: 0, want: null, get open() { return open; },
-    jaw() { const me = { open: 0, chew: 0 }; fed.push(me); return { set(o, c = 0) { me.open = o; me.chew = c; }, lips(p, n) { head.updateWorldMatrix(true, false); head.getWorldQuaternion(q); p.set(...AT.lips).applyMatrix4(head.matrixWorld); n?.set(0, .16, 1).normalize().applyQuaternion(q); return p; }, ear(s, p, n) { head.updateWorldMatrix(true, false); head.getWorldQuaternion(q); p.set(s * AT.ear[0], AT.ear[1], AT.ear[2]).applyMatrix4(head.matrixWorld); n?.set(s, 0, .12).normalize().applyQuaternion(q); return p; } }; },
+    jaw() { const me = { open: 0, chew: 0 }; fed.push(me); return { set(o, c = 0) { me.open = o; me.chew = c; }, lips(p, n) { head.updateWorldMatrix(true, false); head.getWorldQuaternion(q); p.set(...AT.lips).applyMatrix4(head.matrixWorld); n?.set(0, .16, 1).normalize().applyQuaternion(q); return p; }, 
+      // round something he drinks from: the middle between his two lips as they are now; gives back how far they are apart, in metres of his head
+      glass(tip, d, k) { head.updateWorldMatrix(true, false); const m = im.copy(head.matrixWorld).invert(); gl.k = k; gl.tip.copy(tip).applyMatrix4(m); gl.d.copy(d).transformDirection(m); },
+      gap(p) { const [u, a, b, c, z] = AT.gap, l = open < 0 ? b + (a - b) * -open : b + (c - b) * open; head.updateWorldMatrix(true, false); p.set(0, (u + l) / 2, z).applyMatrix4(head.matrixWorld); return u - l; }, ear(s, p, n) { head.updateWorldMatrix(true, false); head.getWorldQuaternion(q); p.set(s * AT.ear[0], AT.ear[1], AT.ear[2]).applyMatrix4(head.matrixWorld); n?.set(s, 0, .12).normalize().applyQuaternion(q); return p; } }; },
     step(dt) { if (!(dt > 0)) return; dt = Math.min(dt, .1); t += dt; const F = window.FIGHT, H = B.mug.H, i = F?.info?.() || {}, now = i.now || '';
       // what happens to him
       const s = !!F?.sore; if (s && !sore) { hurt = 0; heavy = !!i.big; } sore = s; hurt += dt; if (now && now !== blow && /smash|haymaker|belly|spin|gunS|hammer|giant|slam/i.test(now)) big = 0; blow = now; big += dt;
@@ -31,6 +34,6 @@ export function mug(B) {
       // one of them talks and talks
       const calm = !now && hurt > 1 && !M.sleep && y < .01; heard = calm && others() ? heard + dt : 0; rest -= dt; if (up > 0) { up -= dt; if (up <= 0) { rest = among(FACE.rest); side = -side; } } else if (heard > FACE.after && rest <= 0) up = among(FACE.hold); if (!calm) up = 0; if (up > 0) { const [a, b] = FACE.ask; if (side > 0) { l += a; r += b; } else { r += a; l += b; } }
       const W = M.want; /* for a picture or a scene that wants its own face */ if (W) { o = W.open ?? o; l = W.left ?? l; r = W.right ?? r; shut = W.lids ?? shut; }
-      open = near(open, o, o > open ? FACE.open : FACE.shut, dt); left = near(left, l, FACE.brow, dt); right = near(right, r, FACE.brow, dt); lids = near(lids, shut, 9, dt); N.set({ open, left, right }); N.lids(lids < .03 ? 0 : lids > .97 ? 1 : lids); } };
-  return M;
+      open = near(open, o, o > open ? FACE.open : FACE.shut, dt); left = near(left, l, FACE.brow, dt); right = near(right, r, FACE.brow, dt); lids = near(lids, shut, 9, dt); N.set({ open, left, right }); N.glass?.(gl.tip, gl.d, /* a scene that shuts his mouth has taken the bottle away */ M.want?.open < 0 ? 0 : gl.k); gl.k = 0; N.lids(lids < .03 ? 0 : lids > .97 ? 1 : lids); } };
+  const gl = { k: 0, tip: new T.Vector3(), d: new T.Vector3() }, im = new T.Matrix4(); return M;
 }

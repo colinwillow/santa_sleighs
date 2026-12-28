@@ -35,7 +35,7 @@ function collect(A) {
 }
 function paint(g, on) { if (g.on === on) return; g.on = on; for (const [G, l] of g.m) { const K = G.attributes.aK, c = G.attributes.color || G.attributes.aC, u = G.attributes.uv; for (const [i, lit, dark] of l) { const s = on ? lit : dark; c.array[i * 4] = s[0]; c.array[i * 4 + 1] = s[1]; c.array[i * 4 + 2] = s[2]; if (K) { K.array[i * 4] = s[6]; K.array[i * 4 + 1] = s[3]; u.setXY(i, s[4], s[5]); } } c.needsUpdate = true; if (K) K.needsUpdate = u.needsUpdate = true; } }
 const lamp = (l, k) => { if (l.k !== k) { l.k = k; l.l.color = l.color.map(c => c * k); } };
-const folk = A => Object.keys(A.parts).filter(n => /^(curtain\d+M|spark)$/.test(n)).map(n => A.parts[n]);
+const folk = A => Object.keys(A.parts).filter(n => /^(curtain\d+M|spark2?)$/.test(n)).map(n => A.parts[n]);
 export function asleep(A) { return !A.given && prepare(A, true); }
 function prepare(A, dark) {
   if (A.sleeps || !A.house?.lit || /^black/.test(A.item.id)) return false; const D = A.sleeps = collect(A), step = A.step, act = A.act; D.t = -1; D.awake = !dark; if (D.awake) for (const g of D.list) g.t -= D.end; if (D.awake) { D.end = 0; D.total = 2.5; }

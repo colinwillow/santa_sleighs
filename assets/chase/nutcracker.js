@@ -8,7 +8,7 @@ import { V, clamp, lerp, sm, damp, rnd } from './chaser.js';
 const LIMBS = ['arm0', 'arm1', 'leg0', 'leg1'];
 // when each limb is on the ground in one stride, 0..1: fists first, then the boots
 const PH = { arm0: 0, arm1: .16, leg0: .52, leg1: .66 }, HIP = .84, LEG = .64, UP = .34, LOW = .50, m = new T.Matrix4(), inv = new T.Matrix4(), q = new T.Quaternion(), a = V(), h = V(), e = V(), kn = V(), dir = V(), pole = V(), x = V(), y = V(), z = V();
-export const nutcracker = coat => ({ id: 'nutcracker', opt: { coat, size: 1, jaw: 1.17 }, limbs: LIMBS, skip: /^base$/, ...KIND.nutcracker, aim: { arm0: 'fore0', arm1: 'fore1', leg0: 'leg0', leg1: 'leg1', head: 'head' }, right: n => /1$/.test(n),
+export const nutcracker = coat => ({ id: 'nutcracker', opt: { coat, size: 1, jaw: 1.17 }, limbs: LIMBS, ways: coat === 'red' ? ['stand', 'leap'] : ['leap', 'stand'], first: coat === 'red' ? 0 : 1, skip: /^base$/, ...KIND.nutcracker, aim: { arm0: 'fore0', arm1: 'fore1', leg0: 'leg0', leg1: 'leg1', head: 'head' }, right: n => /1$/.test(n),
   zones: { arm0: { shell: ['sl0', 'ep0', 'cu0'], end: ['fore0'] }, arm1: { shell: ['ep1', 'sl1', 'cu1'], end: ['fore1'] }, leg0: { shell: ['tr0'], end: ['leg0', 'boot0'] }, leg1: { shell: ['tr1'], end: ['leg1', 'boot1'] }, head: { shell: ['hat', 'plate', 'mo0', 'mo1', 'hs0', 'hb', 'hs1'], end: [] }, body: { shell: ['cA', 'cB', 'cC', 'coatB', 'coatF', 'gear1'], end: [] } },
   whose: n => /^(arm|ep|sl|fore|cu)/.test(n) ? 'arm' + n.slice(-1) : /^(leg|tr|boot)/.test(n) ? 'leg' + n.slice(-1) : /^(head|fc|mo|hs|hb|ey|lid|brow|hat|gear2|gear3|jaw|plate|lever)/.test(n) ? 'head' : 'body',
   // in this order it comes off him, whoever is hit where

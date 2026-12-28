@@ -3,6 +3,7 @@
 // const C = cover(S); C.at(x, z); C.mark(x, z, yaw, w, l, deep); C.pile(x, z, r, h); C.blade(...); C.step() once a frame
 import * as T from 'three';
 import { U, COMMON } from '../../../pieces/corner/look.js';
+import { tubed } from '../../../pieces/corner/tubelook.js';
 const X0 = -3.8, C = .0625, NX = 106, LX = NX * C, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 // l = the road's own axes, the street's: middle line at x -.5
 const VS = (Z0, LZ) => `uniform sampler2D uH; uniform vec4 uRo; out vec3 vP; out vec2 vL; out float vD; void main(){ vec2 u=(position.xz-vec2(${X0.toFixed(2)},${Z0.toFixed(3)}))/vec2(${LX.toFixed(4)},${LZ.toFixed(4)}); vL=position.xz; vec2 l=vL+vec2(.5,0.); vP=vec3(uRo.x+uRo.z*l.x+uRo.w*l.y,textureLod(uH,u,0.).r-.012,uRo.y-uRo.w*l.x+uRo.z*l.y); vec4 q=viewMatrix*vec4(vP,1.); vD=-q.z; gl_Position=projectionMatrix*q; }`;
@@ -36,7 +37,7 @@ export function cover(S, depth = .2, on = null) {
   // fine rows round the one who drives, coarse ones before and behind; the rows move along with him
   const NF = on ? 40 : 66, FINE = .35, NE = on ? 8 : 12, NW = on ? 14 : 20, g = new T.PlaneGeometry(LX - .1, 1, NW, NF + NE * 2); g.rotateX(-Math.PI / 2); g.translate(X0 + LX / 2, 0, 0); const Zp = g.attributes.position, A0 = Z0 + .05, A1 = Z0 + LZ - .05; let mid = 1e9;
   const rows = z => { const c = Math.round(z / FINE) * FINE; if (c === mid) return; mid = c; const lo = clamp(c - NF * FINE * .6, A0, A1), hi = clamp(c + NF * FINE * .4, A0, A1), n = NF + NE * 2; for (let j = 0; j <= n; j++) { const y = j < NE ? A0 + (lo - A0) * j / NE : j <= NE + NF ? lo + (hi - lo) * (j - NE) / NF : hi + (A1 - hi) * (j - NE - NF) / NE; for (let i = 0; i <= NW; i++) Zp.setZ(j * (NW + 1) + i, y); } Zp.needsUpdate = true; }; rows(on ? 0 : -6);
-  const m = new T.Mesh(g, new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: { ...U, uH: { value: tex }, uRo: { value: new T.Vector4(ox, oz, co, si) } }, vertexShader: VS(Z0, LZ), fragmentShader: FS(Z0, LZ) })); m.frustumCulled = false; m.userData.noShadow = 1; m.renderOrder = 1; S.scene.add(m);
+  const m = new T.Mesh(g, new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: { ...U, uH: { value: tex }, uRo: { value: new T.Vector4(ox, oz, co, si) } }, vertexShader: VS(Z0, LZ), fragmentShader: tubed(FS(Z0, LZ), 'snow') })); m.frustumCulled = false; m.userData.noShadow = 1; m.renderOrder = 1; S.scene.add(m);
   // further on, where nobody drives, it just lies there
   if (!on) for (const [a, e] of [[Z0 - 85, Z0 + .06], [Z0 + LZ - .06, 52]]) { const f = new T.PlaneGeometry(LX - .1, e - a, 28, 1); f.rotateX(-Math.PI / 2); f.translate(X0 + LX / 2, 0, (a + e) / 2); const o = new T.Mesh(f, m.material); o.userData.noShadow = 1; o.renderOrder = 1; S.scene.add(o); }
   const at = (x, z) => { const i = Math.floor((inX(x, z) - X0) / C), j = Math.floor((inZ(x, z) - Z0) / C); return i < 0 || j < 0 || i >= NX || j >= NZ ? 0 : H[j * NX + i]; };

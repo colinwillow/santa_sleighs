@@ -64,9 +64,11 @@ export function lights(P, opt) {
   H.at(0, z0, Math.PI, () => { H.crack(B, .4, 5.6, .8); }); H.at((x1 + xe) / 2, zb, Math.PI, () => { H.stairs(B, 0, fl, 1.3, 0, 2, .3); H.hood(B, 0, 3.4, 1.6, .55, .28); }); H.at(xe, (z1 + zb) / 2, Math.PI / 2, () => { H.meter(B, -1.1, 1.4, 2.9); H.crack(B, 1.3, 4.4, .8); H.scar(B, 1.1, 1.6, .2); });
   H.twigs(-3.9, 1.6, 1.4, 4); H.drift(x0 - .05, xe + .05, z0 - .05, 2.3, [[-.5, 1.5, 2.3, 4], [-2.4, -.5, 2.2, 3.4], [2.1, 2.8, 2.6, 3.4], [1.5, 2.9, -4, -2.9]]);
   if (H.lit && !far) {
-    H.fail(box);
+    H.fail(box, ['smoke', 'smoke2', 'spark', 'spark2']);
     // sparks at the box while it dies
-    const K = P.part('spark', { at: [x0 - .62, .72, -.9], rot: [0, -Math.PI / 2, 0], mat: 'glass' }); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283, r = .22 + (i * 37 % 5) * .07, w = .13; K.poly([[Math.cos(a - w) * .1, Math.sin(a - w) * .1, 0], [Math.cos(a) * r, Math.sin(a) * r, .05], [Math.cos(a + w) * .1, Math.sin(a + w) * .1, 0]], { free: 1, c: i % 2 ? 0xfff3b0 : 0xffc84a, e: 1, ink: 0 }); } H.power = (k, p, t) => { H.dead = k > .42; const s = p.spark, q = k > .001 && k < .42 && Math.sin(t * 47) + Math.sin(t * 31) > -.4; s.visible = q; s.rotation.z = Math.floor(t * 14) * 1.3; s.scale.setScalar(.9 + .9 * Math.abs(Math.sin(t * 23))); }; const mv = H.acts.fail.move; H.acts.fail.move = (k, p, t) => { if (!k) p.spark.visible = false; mv(k, p, t); };
+    const AT = [x0 - .62, .72, -.9], SP = ['spark', 'spark2']; SP.forEach((n, m) => { const K = P.part(n, { at: AT, mat: 'glass' }); for (let i = 0; i < 5; i++) { const g = new T.SphereGeometry(.018 + (i * 37 % 4) * .005, 6, 5), a = (i + m * .5) / 5 * 6.283; g.translate(-.05 - (i * 53 % 7) * .035, Math.cos(a) * .16, Math.sin(a) * .24); K.add(g, { free: 1, c: [0xfff3b0, 0xffc84a, 0xff9a3a][(i + m) % 3], e: 1, ink: 0 }); } });
+    // small round ones, two handfuls in turn: they jump out of the box, spread and fall into the snow
+    H.power = (k, p, t) => { H.dead = k > .42; const q = k > .001 && k < .42; SP.forEach((n, m) => { const s = p[n], c = t / .62 + m * .5, u = c - Math.floor(c), j = Math.floor(c) * 7 + m * 3; s.visible = q && (j * 13 % 5) > 0; s.position.set(AT[0] - .22 * u, AT[1] + .5 * u - 1.35 * u * u, AT[2] + ((j * 29 % 7) - 3) * .05 * u); s.rotation.x = j * 1.7; s.scale.setScalar(.25 + 1.3 * u); }); }; const mv = H.acts.fail.move; H.acts.fail.move = (k, p, t) => { if (!k) for (const n of SP) p[n].visible = false; mv(k, p, t); };
   }
   H.bent = { tol: .02, lean: [-.022, 0], curve: .4, sag: .3, settle: .06 };
   return H.done();
