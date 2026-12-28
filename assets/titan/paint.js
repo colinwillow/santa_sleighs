@@ -5,7 +5,7 @@ import { TX } from '../../pieces/corner/build.js';
 import { U } from '../../pieces/corner/look.js';
 import { LOOK } from '../../pieces/corner/strips.js';
 // name -> layer, metres per repeat (tred, tgold, tcream, tiron: in the giant's units of ten metres, see model.js)
-export const PAINT = { tboards: [20, 3.7], troof: [21, 5.6], tbrick: [22, 3.4], twood: [23, 2.4], tred: [24, .62], tgold: [25, .50], tcream: [26, .55], tiron: [27, .60], tplate: [28, 1], tsole: [23, .5], ttrim: [26, 3], tsteel: [27, 3], tfir: [26, .42] };
+export const PAINT = { tboards: [20, 3.7], troof: [21, 5.6], tbrick: [22, 3.4], twood: [23, 2.4], tlocks: [29, .62], tred: [24, .58], tgold: [25, .56], tcream: [26, .55], tiron: [27, .60], tplate: [28, 1], tsole: [23, .5], ttrim: [26, 3], tsteel: [27, 3], tfir: [26, .42] };
 Object.assign(TX, PAINT); U.uPaint = { value: null };
 export async function paint() {
   if (U.uPaint.value) return; const im = new Image(); im.src = new URL('./paint.webp', import.meta.url).href; await im.decode(); const N = im.width, L = im.height / N, cv = document.createElement('canvas'); cv.width = N; cv.height = N; const cx = cv.getContext('2d', { willReadFrequently: true }), slim = LOOK.lean, px = slim ? new Uint16Array(N * N * L) : new Uint8Array(N * N * L * 4), B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -14,7 +14,8 @@ export async function paint() {
   const a = new T.DataArrayTexture(px, N, N, L); if (slim) { a.type = T.UnsignedShort5551Type; a.unpackAlignment = 2; } a.wrapS = a.wrapT = T.RepeatWrapping; a.minFilter = T.LinearMipmapLinearFilter; a.magFilter = T.LinearFilter; a.generateMipmaps = true; a.anisotropy = 4; a.needsUpdate = true; U.uPaint.value = a; cv.width = 1;
 }
 // large worn patches on top, so that no two walls are alike; in a window only the light shines, not its frame
-const LOOKUP = `if(k<20.) a*=texture(uTiles,vec3(vU,k)).rgb; else if(k<40.){ vec3 pt=texture(uPaint,vec3(vU,k-20.)).rgb; a=k==21.||k==28.?pt:min(a*pt*2.,vec3(.93,.90,.80)); if(k!=28.) a*=1.+(texture(uNo,vU*.17+.2).g-.5)*.42; else if(e>0.) e*=smoothstep(.16,.42,pt.r-pt.b); }`;
+// the sleigh's plain metal (a shared tile with specks all over) wears the painted iron here
+const LOOKUP = `if(k==2.) a*=texture(uPaint,vec3(vU*0.591,7.)).rgb*1.9; else if(k<20.) a*=texture(uTiles,vec3(vU,k)).rgb; else if(k<40.){ vec3 pt=texture(uPaint,vec3(vU,k-20.)).rgb; a=k==21.||k==28.?pt:min(a*pt*2.,vec3(.93,.90,.80)); if(k!=28.) a*=1.+(texture(uNo,vU*.17+.2).g-.5)*.42; else if(e>0.) e*=smoothstep(.16,.42,pt.r-pt.b); /* the giant: what looks down has its shadow painted on, with a torn edge */ if(k>23.&&k!=28.&&k!=26.){ float q=smoothstep(.0,.05,-normalize(vN).y-.12+(texture(uNo,vU*.9+.4).r-.5)*.7); a*=mix(vec3(1.),vec3(.60,.62,.72),q); } }`;
 export function coat(M) { for (const n in M) { const m = M[n]; if (!m?.fragmentShader?.includes('if(k<20.) a*=')) continue; m.fragmentShader = m.fragmentShader.replace('if(k<20.) a*=texture(uTiles,vec3(vU,k)).rgb;', LOOKUP).replace('void main(){', 'uniform sampler2DArray uPaint; void main(){'); } return M; }
 // ---- A HOUSE UNDER A SOLE. aQ: where the sole is in the house's own metres (x, z), how high it still is, the house's number (99 high = nobody there). aR: which way the sole points (cos, sin), 0, 0. aD: half width, half depth, eaves, ridge
 // Every column of the house is pressed down to what is left under the sole; next to it the roof hangs down into the hole. What is pressed away goes outwards: first the walls bulge, then they fold flat onto the snow.
