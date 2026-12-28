@@ -23,7 +23,7 @@ void main(){ vec2 p=vP.xz; vec3 N=normalize(vN), V=normalize(cameraPosition-vP);
       float k=st(.76+(n2.g-.5)*.26+(n3.g-.5)*.1,1.-N.y+.56); a=mix(a,mix(vec3(.30,.335,.30),vec3(.40,.43,.375),st(.5,n3.r*.5+n2.r*.5)),k); }
     vec3 sd=mix(a*vec3(.42,.66,.71),a*vec3(.34,.56,.625),st(t,.30)); c=mix(sd,mix(a,vec3(.905,.89,.78),st(.74,t)*(1.-step(2.5,kind))*step(.72,N.y)),lit); if(kind<.5&&vG.w<1.) c=mix(c,c*vec3(.86,.89,.88),st(.5,n1.r*.6+n2.g*.4)); }
   vec3 h=vP-uHd.xyz; float hl=dot(h,uHv), hs=length(h-uHv*hl); float cone=st(hs+(n3.g-.5)*.5,.7+hl*.36)*step(0.,hl)*(st(hl+(j-.5)*3.,13.)*.5+st(hl+(j-.5)*4.,24.)*.5)*uHd.w; c=mix(c,mix(a*vec3(1.05,.86,.50),a*vec3(1.34,1.16,.74),st(.44,t)),cone*.8);
-  for(int i=0;i<${NEARLAMPS};i++){ vec3 r=uLa[i].xyz-vP; float d=length(r)+(j-.5)*1.2; float f=st(.05,dot(N,r/d))*(st(d,uLa[i].w)*.5+st(d,uLa[i].w*.62)*.5); c=mix(c,max(c,a*vec3(1.22,.92,.50)),f*.9); }
+  for(int i=0;i<${NEARLAMPS};i++){ vec3 r=uLa[i].xyz-vP; float d=length(r)+(j-.5)*1.2; float f=st(.05,dot(N,r/d))*(st(d,uLa[i].w)*.5+st(d,uLa[i].w*.62)*.5); c=mix(c,a*vec3(1.17,.93,.53),f*.82); }
   for(int i=0;i<6;i++){ vec3 r=uP[i].xyz-vP; float d=length(r)+(j-.5)*.6; float f=st(.05,dot(N,r/d))*(st(d,uP[i].w)*.5+st(d,uP[i].w*.7)*.5); c=max(c,mix(c,warm(a,uC[i]),f)); }
   o=vec4(paper(fog(c,vD,0.)),1.); }`;
 // flat pictures far away, without fog
