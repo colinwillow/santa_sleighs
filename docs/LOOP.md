@@ -1,4 +1,9 @@
 # THE GAME LOOP (proposal, Dec 25; Colin has not chosen yet)
+
+## THE LOOP IS ONE PART, NOT THE GAME (Colin, Dec 28, after the first film of "One night, one present")
+His words: "It's one thing, it's one aspect. If that's the whole game, I mean, that needs a lot more variety than that. Big intricate battles, levels, puzzles, driving mechanics, new scenes, places to go."
+So: the night on the street is the way HOME between the big things, never the main course. Each big thing is a PLACE of its own with its own idea (a battle, a puzzle, a drive, a scene), built by hand, and it changes something at home (garage, street, people). No place is the same job again with other toys. Don't build out the street loop further before the first of these places stands.
+
 Colin: "as isolated things are fun ... we need to start adding more complexity into the game loop and putting some of these pieces together". He likes: flying in on the sleigh, it stays up in the air, he zip-lines down, does a mission; breaking into toy factories; protecting neighborhoods; angry neighbors; sneaking in with presents; rescuing kids; diners, bars, people; "mostly combat, story, cinematic, fun little interesting moments". Not a huge open world, not procedural.
 
 ## THE BAG IS THE HEART OF IT (Colin, Dec 25, decided)
