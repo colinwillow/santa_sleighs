@@ -1,0 +1,5 @@
+// INSANE, then still. After the blast: his crown falls out of the sky and sticks on the church spire. Hit: see the note of the take
+export default { q: 'titan=1&fps=0', sec: 2.4, pre: .4,
+  async warm(F) { const { J, g } = F; F.F.round = 2; F.F.light(); g.stand(10, 50, 0); J.pos.set(19, 22, 2); g.wait = 99; F.run(.3); F.F.hitGlow(g.targets()[0], 999, g.key); F.run(.3); F.F.keyHit(); let n = 0; while (n++ < 600 && !(F.F.phase === 'gone' && F.F.t > 2.5 + .30)) F.run(1 / 30); F.c = F.L.steeples.slice().sort((p, q) => Math.hypot(p.x - 10, p.z - 50) - Math.hypot(q.x - 10, q.z - 50))[0]; F.note = { t: F.F.t, y: g.parts.crown.position.y }; },
+  each(t, F) { const y = F.g.parts.crown.position.y; if (y < 26.7 && F.note.hit == null) F.note.hit = +t.toFixed(2); },
+  cam(t, F) { const c = F.c, h = F.hand(t, 2), w = F.w ?? 1.0, r = 33, k = F.note.hit != null && t > F.note.hit ? Math.exp(-(t - F.note.hit) * 5) * .25 : 0; return { at: [c.x + Math.sin(w) * r + h[0], 1.6 + h[1] + k * Math.sin(t * 50), c.z + Math.cos(w) * r], look: [c.x, F.mix(17.5, 19, F.ease(t / 2.4)), c.z], fov: 50, roll: .035 }; } };
