@@ -3,7 +3,7 @@
 //   const R = ripple();  R.add(point, k, metres)  k 0..1 how strong   R.step(real)   R.draw(r, cam) right after the picture   R.warm = draw it once unseen
 import * as T from 'three';
 // life: seconds; size: metres it grows to; bend: how far it pushes the picture (share of its height); wide: how wide the band is (of its radius); split: how far the colours part; line: how much of the brush line is seen (0 since Dec 28: Colin does not like drawn rings, only the air may shiver); near: two that close (metres, seconds) are one
-export const RIPPLE = { life: .44, size: 3.4, bend: .034, wide: .42, split: .2, line: 0, near: [4, .14], most: 2 };
+export const RIPPLE = { on: false, /* Dec 28: out, no ring runs over the picture any more; snow and dust fly instead */ life: .44, size: 3.4, bend: .034, wide: .42, split: .2, line: 0, near: [4, .14], most: 2 };
 export function ripple() {
   const on = [], v = new T.Vector3(), size = new T.Vector2(), box = new T.Vector4(), scene = new T.Scene(), eye = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); let tex = null, warm = true;
   const u = { tC: { value: null }, uR: { value: [new T.Vector4(), new T.Vector4()] }, uK: { value: [new T.Vector4(), new T.Vector4()] }, uP: { value: new T.Vector2() }, uB: { value: box } };
@@ -17,7 +17,7 @@ void main(){ vec2 s=gl_FragCoord.xy/uP, asp=vec2(uP.x/uP.y,1.), off=vec2(0.); fl
   m.frustumCulled = false; scene.add(m);
   return {
     get on() { return on.length > 0; },
-    add(at, k = 1, metres = RIPPLE.size) { if (k <= 0) return; const e = on.find(x => x.t < RIPPLE.near[1] && x.p.distanceTo(at) < RIPPLE.near[0]); if (e) { e.k = Math.max(e.k, k); e.m = Math.max(e.m, metres); return; } if (on.length >= RIPPLE.most) on.shift(); on.push({ p: at.clone(), t: 0, k, m: metres, a: Math.random() * 6.28 }); },
+    add(at, k = 1, metres = RIPPLE.size) { if (!RIPPLE.on || k <= 0) return; const e = on.find(x => x.t < RIPPLE.near[1] && x.p.distanceTo(at) < RIPPLE.near[0]); if (e) { e.k = Math.max(e.k, k); e.m = Math.max(e.m, metres); return; } if (on.length >= RIPPLE.most) on.shift(); on.push({ p: at.clone(), t: 0, k, m: metres, a: Math.random() * 6.28 }); },
     step(real) { for (let i = on.length; i--;) if ((on[i].t += real) >= RIPPLE.life) on.splice(i, 1); },
     draw(r, cam) {
       if (!on.length && !warm) return; r.getDrawingBufferSize(size); const w = size.x | 0, h = size.y | 0, asp = w / h, e5 = cam.projectionMatrix.elements[5]; box.set(9, 9, -9, -9); let n = 0;
