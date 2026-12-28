@@ -8,7 +8,7 @@ export const FU = { uGr: { value: one }, uGb: { value: new T.Vector4(0, 0, 0, 0)
 // the switch 'Snow detail' on the performance page (assets/debug/perf.js) holds over a reload and on the slope as well
 try { if ((JSON.parse(localStorage.getItem('santa.dev.perf') || '{}').off || []).includes('fine')) FU.uRich.value = 0; } catch (e) {}
 // metres: ridge = where the plough leaves its ridge, beside = the boots along the road, sled = the runners beyond; near, far: between these the marks fade out; free: from here on trails run where they like
-export const TAB = { ridge: 3.42, beside: 4.75, sled: 6.35, near: 22, far: 38, free: 5.6, rise: 1.15, deep: 2.1 };
+export const TAB = { ridge: 3.42, beside: 4.75, sled: 6.35, near: 17, far: 29, free: 5.6, rise: 1.15, deep: 2.1 };
 const f = v => v.toFixed(3);
 export const FIELD = `uniform sampler2D uGr; uniform vec4 uGb; uniform float uRich;
 vec4 chart(vec2 p){ return texture(uGr,(p-uGb.xy)*uGb.zw); }
@@ -30,9 +30,9 @@ export const FIELD_MAIN = `
     float see=smoothstep(${f(TAB.far)},${f(TAB.near)},vD)*step(.5,N.y); if(see>0.){ float m=.5, way=g.g>.5?1.:0., sure=smoothstep(.72,.96,abs(g.g-.5)*2.); vec2 q=way>.5?p:p.yx; vec2 ax=way>.5?gx:gx.yx, ay=way>.5?gy:gy.yx; float v=q.y, u=d+sin(v*.21)*.16+sin(v*.67+1.)*.06;
       // medium: along the road the plough's ridge, boots, runners; further out trails that cross each other
       if(sure>0.&&d<8.2){ float x=u-${f(TAB.ridge)}, on=smoothstep(.30,.42,h0+.22*sin(v*.23)); if(abs(x)<.4) m=.5+(strip(3.,x,v,ax,ay)-.5)*on; else { float b=u+sin(v*.11+2.)*.45-${f(TAB.beside)}, c=u+sin(v*.083)*.5-${f(TAB.sled)}; if(abs(b)<.4) m=.5+(strip(0.,b,v,ax,ay)-.5)*smoothstep(-.3,.0,sin(v*.17)+.2); else if(abs(c)<.4) m=.5+(strip(1.,c,v,ax,ay)-.5)*smoothstep(-.1,.2,sin(v*.09+4.)); } m=.5+(m-.5)*sure; }
-      float fr=smoothstep(.93,.985,N.y)*smoothstep(${f(TAB.free)},${f(TAB.free + 1.6)},d+3.*(1.-sure)); if(fr>0.){ m=more(m,.5+(trail(p,gx,gy,vec2(.44,.898),4.7,1.7)-.5)*fr); m=more(m,.5+(trail(p,gx,gy,vec2(-.86,.51),7.1,5.1)-.5)*fr);
+      float fr=smoothstep(.93,.985,N.y)*smoothstep(${f(TAB.free)},${f(TAB.free + 1.6)},d+3.*(1.-sure)); if(fr>0.){ /* one mark to a spot: what lies on top is read, the rest is left alone (.5 = nothing there) */ if(m==.5) m=.5+(trail(p,gx,gy,vec2(.44,.898),4.7,1.7)-.5)*fr; if(m==.5) m=.5+(trail(p,gx,gy,vec2(-.86,.51),7.1,5.1)-.5)*fr;
         // wind lines on the light side of a drift
-        float wi=smoothstep(-.05,.10,s)*smoothstep(3.5,5.5,d); if(wi>0.){ vec2 e=vec2(.88*p.x-.47*p.y,.47*p.x+.88*p.y); float i=floor(e.x/.8), z=fract(sin(i*37.1)*917.3); m=more(m,.5+(strip(6.,e.x-(i+.5)*.8,e.y+z*6.4,vec2(.88*gx.x-.47*gx.y,.47*gx.x+.88*gx.y),vec2(.88*gy.x-.47*gy.y,.47*gy.x+.88*gy.y))-.5)*wi*.9*step(.38,z)); } }
+        float wi=smoothstep(-.05,.10,s)*smoothstep(3.5,5.5,d); if(m==.5&&wi>0.){ vec2 e=vec2(.88*p.x-.47*p.y,.47*p.x+.88*p.y); float i=floor(e.x/.8), z=fract(sin(i*37.1)*917.3); if(z>.38) m=.5+(strip(6.,e.x-(i+.5)*.8,e.y+z*6.4,vec2(.88*gx.x-.47*gx.y,.47*gx.x+.88*gx.y),vec2(.88*gy.x-.47*gy.y,.47*gy.x+.88*gy.y))-.5)*wi*.9; } }
       // small, in groups: twigs and grass tips, clods near the road
       float cl=smoothstep(.60,.70,n1.r)*smoothstep(4.,5.2,d), cr=smoothstep(4.8,3.0,d)*smoothstep(.46,.58,n1.r); if(max(cl,cr)>0.){ vec2 c=vec2(p.x,p.y); float i=floor(c.x/.8), z=fract(sin(i*61.7)*733.1); if(z>.35||cr>0.){ float t1=strip(cr>cl?7.:4.,c.x-(i+.5)*.8,c.y+z*6.4,gx,gy); t1=.5+(t1-.5)*max(cl,cr); fI=(1.-st(.27,t1))*see; m=more(m,max(t1,.5)); } }
       m=.5+(m-.5)*see*own*quiet; fI*=own*quiet; fD=1.-st(.42,m); fU=st(.60,m); }
