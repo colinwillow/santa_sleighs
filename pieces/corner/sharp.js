@@ -7,9 +7,9 @@ import { LOOK, room } from './strips.js';
 export const SHARP = {
   steps: [2, 1.75, 1.5, 1.25, 1], near: 9, many: 3,
   // slow = longer than this per frame on average (ms), fine = shorter than this; look = seconds measured each time; wait = seconds it must run fine before a step up is tried, doubled each time that was too early, halved when it held
-  slow: 19.6, fine: 17.6, look: 1, wait: 6, most: 180,
-  // the smallest picture has to bring this much (share of the frame time). If not, it is not the pixels (a phone that saves power shows 30 a second whatever one does): back to where it was, and quiet for this many seconds, twice as long each time
-  gain: .1, quiet: 60,
+  slow: 19.6, fine: 17.6, look: 1, wait: 10, most: 180,
+  // goal: ms a frame it aims at. From how much too slow it is follows how small the picture has to be: it goes there in ONE step. It never goes back up because smaller did not help enough (it did, on his phone, Dec 28: 27 a second at full density); only when it has run fine for a while
+  goal: 16,
   // laying it over: how much of the crispness lost is given back; how far the thinnest ink line and the paper's grain shrink with the picture (1 = all the way, 0 = not at all, then lines get fat)
   crisp: .3, ink: .6 }; window.SHC = SHARP;
 const KEY = 'santa.sharp', ASK = new URLSearchParams(location.search).get('sharp'), ALL = /all/.test(ASK || ''), FIX = ASK === null || ASK === 'all' ? null : parseFloat(ASK);
@@ -46,17 +46,15 @@ export function sharp(r, q) {
   const saved = () => { if (q.has('shot')) return 9; try { return +localStorage.getItem(KEY) || 9; } catch (e) { return 9; } }; let seen = false;
   r.info.autoReset = false;
   // --- the clock: frames come in, the step comes out
-  let t = 0, n = 0, sum = 0, worst = 0, calm = 0, rest = 2, wait = SHARP.wait, up = 0, from = 0, base = 0, dull = 0, quiet = SHARP.quiet; const log = [];
+  let t = 0, n = 0, sum = 0, worst = 0, calm = 0, rest = 2, wait = SHARP.wait, up = 0; const log = [];
   const go = (j, why) => { i = Math.max(0, Math.min(L.length - 1, j)); seen = true; calm = 0; rest = .3; log.push([+(performance.now() / 1000).toFixed(1), L[i], why]); if (log.length > 40) log.shift(); try { localStorage.setItem(KEY, L[i]); } catch (e) {} A.changed?.(); };
   function tick(ms) { if (FIX !== null || L.length < 2 || document.hidden) return; if (ms > 250) { t = n = sum = worst = 0; return; } if (rest > 0) { rest -= ms / 1000; return; }
     // one hitch is not a slow second: the longest frame does not count
     t += ms / 1000; n++; sum += ms; worst = Math.max(worst, ms); if (t < SHARP.look || n < 8) return; const avg = (sum - worst) / (n - 1); t = n = sum = worst = 0; if (up > 0 && (up -= SHARP.look) <= 0) up = -1;
     if (avg > SHARP.slow) { calm = 0;
-      if (up > 0) { wait = Math.min(SHARP.most, wait * 2); up = 0; go(i + 1, 'too early'); base = 0; dull = 0; return; }
-      // a screen shows 60 or 30 a second, hardly anything between: whether smaller helps is only known at the bottom
-      if (!base) { base = avg; from = i; } if (i < L.length - 1) { go(i + 1, 'slow'); return; }
-      if (!dull) { dull = 1; if (from < i && avg > base * (1 - SHARP.gain)) { go(from, 'not the pixels'); rest = quiet; quiet = Math.min(900, quiet * 2); base = dull = 0; } } return; }
-    base = dull = 0; if (up < 0) { up = 0; wait = Math.max(SHARP.wait, wait / 2); } if (avg > SHARP.fine) { calm = 0; return; } calm += SHARP.look; if (i > 0 && calm >= wait) { up = 5; go(i - 1, 'fine'); } }
+      if (up > 0) { wait = Math.min(SHARP.most, wait * 2); up = 0; go(i + 1, 'too early'); return; }
+      if (i < L.length - 1) { const k = L[i] * Math.sqrt(SHARP.goal / avg); let j = i + 1; while (j < L.length - 1 && L[j] > k + .01) j++; go(j, 'slow'); } return; }
+    if (up < 0) { up = 0; wait = Math.max(SHARP.wait, wait / 2); } if (avg > SHARP.fine) { calm = 0; return; } calm += SHARP.look; if (i > 0 && calm >= wait) { up = 5; go(i - 1, 'fine'); } }
   able(); const A = { draw, fit, tick, log, able, get step() { return L[i]; }, get top() { return d; }, get steps() { return L; }, set(k) { i = L.reduce((b, s, n) => Math.abs(s - k) < Math.abs(L[b] - k) ? n : b, 0); }, get whole() { return !able(); }, heroes: () => hero.length,
     // for a look at the phone: step and size of the world's picture, frames a second now / slowest second of the last ten / longest frame of the last ten seconds, triangles and draws of a frame, how often it changed; below, the last changes
     panel(still) { const b = document.createElement('div'), s = []; b.id = 'sharp'; b.style.cssText = 'position:fixed;z-index:6;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));font:600 13px/1.35 ui-monospace,monospace;color:#f1ead2;background:#15180fb8;padding:6px 9px;border-radius:6px;pointer-events:none;white-space:pre;text-align:right'; document.body.append(b); let c = 0, m = 0, t0 = performance.now(), l = t0;
