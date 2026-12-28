@@ -219,10 +219,14 @@ The most in the picture while he walks and the camera turns, 844 x 390, headless
 - Over the limit in one spot: day, standing at x -37 and looking east, 179,461 upright (night 167,841).
 - Sheet: `images/feedback/push/homestreet/street.jpg`.
 
-## The way to the mountains (Dec 28)
-- **The barrier across the drift road** (`DRIFT` in `plan3.js`, west end of Play Street) gives way to whoever drives at it: boards fly, bank bursts, the car film's first picture comes over it, and `street.html?country=1&car=<his car>&in=1` begins with him at the wheel, in through the arch. On foot it stays shut. All of it: `pass.js`, numbers in `PASS`.
-- **Back:** out through the arch (`gate` in `assets/road/areas/back_country.json`) he arrives at the same barrier in the same car, already rolling (`from=country&ride=<car>`, `L.arrive()`). Any car works, one of the debug ones too; the sleigh or on foot: he comes back on foot. The barrier is up again.
-- God mode no longer opens it (`EXITS` in `assets/debug/places.js`). The drift scene is reached by its own link.
+## The way to the mountains: the covered bridge (Dec 28)
+- **West end of Play Street, no barrier any more.** A red covered bridge with a bend in it leads into the back country, on foot or in any car, with bag and weapon, there and back. No loading, no other page, nothing jumps: the country lies next to the town, turned by half a circle, so that the end of its road meets the end of the bridge. Try it: `street.html?town=3&at=bridge`.
+- **What is drawn** changes in the bend, by where the camera looks; **what counts** (ground, walls, people, light, box, how a car drives and is followed) changes when he passes the middle. `pieces/town/bridge.js` = the shape, `pieces/town/outside.js` = the change, numbers in `OUT`; `window.OUTSIDE` for tests (`out`, `show`, `ready`, `load()`).
+- The country is made in slices while he plays: 14 s after the start, or when he comes within 95 m. Until it is there the far half of the bridge shows the town's own snow.
+- The camera ducks under the beams (`OUT.eye`) and goes over softly from the town's way of following a car to the open road's (`OUT.glide`).
+- A car left out there stands in the lane by the bridge again when he is back.
+- Measured (software picture, not a phone), coupe, truck and sack car both ways: slowest frame at the change 71 ms against 26 usual; at most 126,000 triangles / 173 draws. Phone textures 136 to 141 MB out there and after coming back, so the country needs none of its own; the highest moment of the whole session stays 157 MB, in town, as before.
+- What the bridge replaced in `pass.js` still answers old links (`from=country&ride=<car>`).
 - `assets/cars/drive/seat.js`: put him at the wheel while a loading picture lies over it.
 - Cars are made one after the other now (`assets/cars/drive/index.js`, by CARS): the truck and the coupe loading at the same moment took each other's place, and he hung in the truck's door for ever.
 - **The green truck from afar:** standing where it was parked and more than 36 m away, it is the town's light one again (`TOWNTRUCK.light`): 16,000 triangles less, back to the real one at 32 m.

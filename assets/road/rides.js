@@ -1,0 +1,2 @@
+// every car on open road: top speed (m/s), how quickly it gets there; high, long: metres, for the camera (chase.js). The rest of how it drives is its own
+export const RIDES = { truck: { top: 14, acc: .5, high: 1.9, long: 4.4 }, coupe: { top: 17, acc: .55, high: 1.4, long: 4.9 }, plow: { top: 11, acc: .5, high: 1.8, long: 4.8 }, mail: { top: 13.5, acc: .55, high: 2.5, long: 4.6 }, icecream: { top: 12, acc: .5, high: 2.35, long: 4.6 }, tinker: { top: 12.5, acc: .55, high: 1.5, long: 4.6 }, small: { top: 15, acc: .6, high: 1.4, long: 3.6 } };

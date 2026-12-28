@@ -69,7 +69,7 @@ export async function dress(S, A, L, { add, solid }) {
   const things = L.things.map(m => { m.geometry.boundingSphere || m.geometry.computeBoundingSphere(); const b = m.geometry.boundingSphere; return { m, x: b.center.x, z: b.center.z, far: b.radius + (m.material === M.solid || m.material === M.cut ? D.gone : D.ink) }; });
   // ---- each picture
   X.trees = trees.length; X.sticks = sticks; X.mists = mists; X.step = (dt, f, cam, T0, me) => {
-    foc.value.copy(f); px.value = globalThis.COUNTRY?.r.getPixelRatio() || 1; pick(f);
+    foc.value.copy(f); px.value = (globalThis.COUNTRY || globalThis.CORNER)?.r.getPixelRatio() || 1; pick(f);
     for (const e of far) { const d = Math.hypot(e.x - f.x, e.z - f.z); e.m.visible = d - e.r < D.mid + D.over && d + e.r > D.near; e.s.visible = d + e.r > D.mid; }
     for (const t of things) t.m.visible = Math.hypot(t.x - f.x, t.z - f.z) < t.far;
     if (lm.length) { for (const l of lm) l.d = Math.hypot(l.x - f.x, l.z - f.z); order.sort((a, b) => lm[a].d - lm[b].d); const end = order.length > NEARLAMPS ? lm[order[NEARLAMPS]].d : 1e9; for (let i = 0; i < NEARLAMPS; i++) { const l = lm[order[i]], o = LA.uLa.value[i]; if (l) o.set(l.x, l.y, l.z, Math.max(.01, l.r * (1 - sm(end * .82, end * .99, l.d)))); else o.set(0, -999, 0, .01); } }

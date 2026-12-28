@@ -20,6 +20,9 @@ export const REACH = { over: { at: [-.74, 1.78, .18], rot: [-1.35, 0, 0], elbowR
   rifle: { at: [-.51, 1.55, -.20], rot: [.78, 2.44, 1.63], elbowR: [-.85, .20, .48] },
   shotgun: { at: [-.51, 1.58, -.22], rot: [.83, 2.33, 1.81], elbowR: [-.60, .10, .79] } };
 REACH.belt = REACH.rifle;
+// what has a shaft (bat, block, bell, icicle, cane): [on his back, half way]. line = which way its head is, over = which way it faces, as in HOLD
+{ const up = { at: [-.75, 1.72, .20], line: [.21, .7, .68], over: [-.35, .71, -.61], elbowR: [.2, -.8, .5] }, back = { at: [-.40, 1.59, -.30], line: [.55, -.64, .53], over: [.35, -.40, -.85], elbowR: [-1.34, -.3, .5] };
+  REACH.stick = { lumber: [back, up], bat: [back, up], icicle: [back, up], bell: [{ ...back, at: [-.46, 1.59, -.38] }, up], hook: [{ at: [-.41, 1.59, -.30], line: [.62, -.57, .54], over: [.23, -.53, -.82], elbowR: [-.8, .1, .5] }, { at: [-.72, 1.72, .14], line: [.11, .47, .87], over: [.19, .85, -.49], elbowR: [-.2, -.8, .5] }] }; REACH.stick.hook_green = REACH.stick.hook; }
 // grip = share of the time after which he has it; away = putting it away takes this share of taking it out; both = seconds for changing one for the other; cut = a shot: all that is left of it takes this many seconds (a blow does not wait for it at all); back = seconds until an empty hand is his clip's again
 export const DRAW = { on: new URLSearchParams(location.search).get('draw') !== '0', grip: .42, away: .75, both: .8, cut: .06, back: .16 };
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), c01 = x => Math.max(0, Math.min(1, x)), sm = (x, a = 0, b = 1) => { x = c01((x - a) / (b - a)); return x * x * (3 - 2 * x); };

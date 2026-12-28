@@ -15,16 +15,19 @@ export function outline(l) {
   run(Z.length - 1, X.length - 1, (a, b, d) => inn(b, d > 0 ? a - 1 : a) && !inn(b, d > 0 ? a : a - 1)); for (const [a, b0, b1, d] of out) res.push({ z0: Z[a], z1: Z[a], x0: X[b0], x1: X[b1], n: [0, d] });
   return res.map(q => ({ ...q, x0: q.x0 + MID[0], x1: q.x1 + MID[0], z0: q.z0 + MID[1], z1: q.z1 + MID[1] }));
 }
-export function rim(l, ground, M, solids) {
+// free: [[x, z, half the width], ...]: here the bank has a gap and no barrier, the road goes on (pieces/town/outside.js)
+export function rim(l, ground, M, solids, free = []) {
   const has = new Set(l.map(s => s.x + ',' + s.z)), exits = []; for (const s of l) for (const [dx, dz] of ends(s.road, s.a)) { const x = Math.round(dx), z = Math.round(dz); if (!has.has(s.x + x + ',' + (s.z + z))) exits.push([MID[0] + s.x * TILE + x * (H + GAP), MID[1] + s.z * TILE + z * (H + GAP), x, z]); }
   const R = rnd(31), meshes = [], road = (x, z) => { let k = 0; for (const [a, b] of exits) k = Math.max(k, 1 - Math.min(1, Math.max(0, (Math.hypot(x - a, z - b) - 2.4) / 3.2))); return k * k * (3 - 2 * k); };
   // across the bank: how far out, how high; its foot lies a little inside the wall
   const CUT = [[-1.0, -.12], [-.25, .55], [.55, 1.35], [1.5, 1.9], [2.7, 1.75], [4.4, .9], [6.4, -.15]], wave = (x, z) => .82 + .20 * Math.sin(x * .41 + z * .27) + .14 * Math.sin(x * .97 - z * 1.13 + 2) + .08 * Math.sin(x * 2.3 + z * 1.9), lump = (x, z) => .5 * Math.sin(x * .73 + z * .61 + 1) + .35 * Math.sin(x * 1.61 - z * 1.37);
-  for (const q of outline(l)) {
+  const opened = (x, z) => free.some(f => Math.hypot(f[0] - x, f[1] - z) < f[2]), parts = q => { const f = free.find(f => q.n[0] ? Math.abs(q.x0 - f[0]) < 1 && f[1] > q.z0 && f[1] < q.z1 : Math.abs(q.z0 - f[1]) < 1 && f[0] > q.x0 && f[0] < q.x1); if (!f) return [q]; return q.n[0] ? [{ ...q, z1: f[1] - f[2], cut1: 1 }, { ...q, z0: f[1] + f[2], cut0: 1 }] : [{ ...q, x1: f[0] - f[2], cut1: 1 }, { ...q, x0: f[0] + f[2], cut0: 1 }]; };
+  for (let i = exits.length; i--;) if (opened(exits[i][0], exits[i][1])) exits.splice(i, 1);
+  for (const q of outline(l).flatMap(parts)) {
     const L = Math.hypot(q.x1 - q.x0, q.z1 - q.z0), tx = (q.x1 - q.x0) / L, tz = (q.z1 - q.z0) / L, [nx, nz] = q.n, n = Math.max(1, Math.round((L + 5) / 1.5));
-    solids.push({ x: (q.x0 + q.x1) / 2 + nx * 1.5, z: (q.z0 + q.z1) / 2 + nz * 1.5, hx: nx ? 1.5 : L / 2 + 1, hz: nz ? 1.5 : L / 2 + 1, yaw: 0, y0: -1, y1: 20, n: 'edge', land: 1 });
+    solids.push({ x: (q.x0 + q.x1) / 2 + nx * 1.5, z: (q.z0 + q.z1) / 2 + nz * 1.5, hx: nx ? 1.5 : L / 2 + (q.cut0 || q.cut1 ? 0 : 1), hz: nz ? 1.5 : L / 2 + (q.cut0 || q.cut1 ? 0 : 1), yaw: 0, y0: -1, y1: 20, n: 'edge', land: 1 });
     // in lengths of about 25 metres, so that only what is in the picture is drawn. It runs on a little round the corner
-    const per = 17; for (let a = 0; a < n; a += per) { const b = Math.min(n, a + per), P = [], ix = [], w = CUT.length; for (let i = a; i <= b; i++) { const t = -2.5 + (L + 5) * i / n, x = q.x0 + tx * t, z = q.z0 + tz * t, k = road(x, z), end = Math.min(1, .35 + Math.min(i, n - i) / 3); for (const [o, h] of CUT) { const f = o + lump(x, z) * (o > 0 ? .55 : .22), X = x + nx * f, Z = z + nz * f; P.push(X, ground(X, Z) * (h < 0 ? 1 : .6) + h * (h > 0 ? wave(X, Z) * (1 + k * .55) * end : 1), Z); } }
+    const per = 17; for (let a = 0; a < n; a += per) { const b = Math.min(n, a + per), P = [], ix = [], w = CUT.length; for (let i = a; i <= b; i++) { const t = Math.min(q.cut1 ? L : 1e9, Math.max(q.cut0 ? 0 : -1e9, -2.5 + (L + 5) * i / n)), x = q.x0 + tx * t, z = q.z0 + tz * t, k = road(x, z), end = Math.min(1, .35 + Math.min(i, n - i) / 3); for (const [o, h] of CUT) { const f = o + lump(x, z) * (o > 0 ? .55 : .22), X = x + nx * f, Z = z + nz * f; P.push(X, ground(X, Z) * (h < 0 ? 1 : .6) + h * (h > 0 ? wave(X, Z) * (1 + k * .55) * end : 1), Z); } }
       for (let i = 0; i < b - a; i++) for (let j = 0; j < w - 1; j++) { const c = i * w + j; ix.push(c, c + w, c + 1, c + 1, c + w, c + w + 1); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); g.setIndex(nx * tz - nz * tx > 0 ? ix.flatMap((v, i) => i % 3 ? [] : [v, ix[i + 2], ix[i + 1]]) : ix); g.computeVertexNormals(); if (g.attributes.normal.getY(3) < 0) { const I = g.index.array; for (let i = 0; i < I.length; i += 3) [I[i + 1], I[i + 2]] = [I[i + 2], I[i + 1]]; g.computeVertexNormals(); }
       const B = new Build(); B.add(g, SNOW); meshes.push(...B.meshes(M)); }
   }
