@@ -28,3 +28,9 @@ Idea, shot list and rules: `docs/TRAILER.md`.
 - **Titan** (Dec 28): `titan_foot_2` (2.2 s, foot down at .888), `titan_murray_2` (2 s, shot at .793), `titan_tub` (2.2 s, shots at .349 and 1.487), `titan_arm_2` (5 s: jump at .92, running up from 1.6, at the key 2.4, the blow 3.62), `titan_burst` (6.4 s, the game's own ending and camera: burst .903, crown on the spire 4.505). The giant throws houses at whoever is further than 30 m off: `F.g.wait = 9` in `F.tick` keeps him walking.
 - **The end in one take** (Dec 28): `house_boom_beat` = house_boom with every stage on the seconds of the guide; the lens backs off and gets longer while he walks, so he stays the same size and the house grows behind him. `house_night` = house_light at night.
 - **The cut on guide_2** (Dec 28): `images/feedback/push/trailer/animatic2.mp4`, 82.6 s, no card left, first and last picture of every shot in `animatic2.jpg`. Same script (`cuts/animatic.py`), now on `guide_2.json`: `karen('04')` shifts her take until her mouth runs with her voice; every voice is its own file in `SAID`, the song is ducked by itself (`song()`). Measured in the finished file: all 45 cuts within 16 ms of the beat.
+
+
+## CUT 3 (Dec 28): `images/feedback/push/trailer/animatic3.mp4` (82.6 s, 720p; sheet animatic3.jpg), list `tools/trailer/cuts/animatic.py`
+- "There's no start or stop in the cut": movement measured at both ends of all 47 shots. A recipe can carry `move: [right, up, forward]` (metres a second, an even drift that has already begun) and `early: .4` (Karen's gestures begin that much sooner). The `on_*` recipes are takes of others with these two.
+- Still on purpose: santa_tired, santa_annoyed, santa_plug, santa_yep. Nearly still, a very slow drift: on_stand, on_sign.
+- To be exchanged: slope_jump, as soon as the painted snow is on main.
