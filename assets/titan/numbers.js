@@ -21,3 +21,5 @@ export const FOOT = { window: 7.5, stay: 9, reach: 62, leap: 34, key: 18, run: 1
 export const REST = { seen: 3.2, again: 40, push: .15, weight: 1.15, rack: 8, milk: { time: 16, hurt: 1.7 } };
 // what the one at the wheel can do. graze: so near past a shining wheel (metres) tears tin off and hurts so much, again after `wait`; roll: a blow or a house that comes so near during the dodge goes past; legs: between his feet: the push, how long he looks for the sleigh down there, again after `wait`
 export const TRICK = { graze: { near: 9.5, hurt: 15, fast: 24, wait: 1.5 }, roll: { slow: .34, off: 1.5 }, legs: { push: 26, lost: 2.6, hurt: 14, wait: 3, slow: .30 } };
+// the ending. wind: seconds he winds up, hush: nothing at all; near, low: where the eye is; past: pieces that fly past it; ring: how fast the windows light up (metres a second); church: seconds after the bang until the spire, last: how long it is seen; spire: how high the crown sits; skip: seconds held
+export const END = { wind: 3.7, hush: .5, near: 25, low: 2.2, past: 14, ring: 62, church: 2.5, last: 2.3, far: 27, spire: 26.6, skip: 1 };

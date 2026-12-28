@@ -42,3 +42,7 @@ Controls: left stick flies; right thumb down = boost, resting still too; flick o
 - Bigger: houses and trees a fifth smaller, longer and slower steps that come down hard, roofs hop and lose their snow within 46 m of a foot, cloud rags round his crown, near him the eye sinks and looks up along him.
 - Close past a shining wheel (9.5 m): tears tin off and hurts it (15, at speed 24). Between his feet: a push, he bends down and looks for the sleigh there for 2.6 s and does not hit. The roll (flick of the left stick) at the last moment: fist or house goes past, he loses his balance.
 - Turret, upright: the eye is higher and to the side so that the sleigh does not hide him.
+
+## The ending (`finale.js`, numbers `END`)
+- About 0.9 s after the third key the eye goes close and low in front of him (it looks for a place with no house in the way). 3.7 s winding up (trunk and arms turn, ratchet faster and faster, steam from the ears), 0.5 s of silence, the blast: all his parts, the lost ones too, past the lens and onto the roofs, windows light up in a ring, the sleigh is blown past. 2.5 s later: the church, his crown falls on the spire. A thumb put down during it and held 1 s skips.
+- On a tower Santa stands to the side of the tank, towards the giant; the eye is beside the tank, never behind it.
