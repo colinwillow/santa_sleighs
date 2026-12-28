@@ -139,3 +139,12 @@ Producer's proposal, NOT decided: **MURRAY SITS IN THE BAG.** Officially there a
 - Before he joins (beat 13), the bag is silent, Nick mutters to himself. Afterwards it is noticeably less lonely, without anybody saying so.
 - Few and short: silence is normal; never the same line twice; quiet in fights except one-word remarks. He can climb out: vacuum, crawl into holes, be thrown.
 Samples: images/feedback/push/murray/1_too_big.mp3, 2_nobody.mp3 (voices: Murray, Nick B, Karen).
+
+### Murray hides when people come (Colin, 2026-12-28; likes both dialogs, "we could probably tweak them a little")
+"Maybe the elf runs and hides when there's humans around ... tucking into random objects, a bush or a pot or a snowman or a bale of hay ... you're talking to him and then somebody shows up and he kind of screams, or he's hiding behind a thing ... it would imply that the elf isn't just right there, and then he pops out when they turn around."
+So: he walks along openly, sees a person, squeaks "Human!", dives into the NEAREST thing. (The bag from the proposal above is then just one of the hiding places, the one that is always there.)
+- Hides badly, in deadly earnest: boots stick out, eyes in the gap. People look twice and believe it anyway. Santa never helps: "Yep."
+- Works by itself with things that are there: trash can, snow pile, snowman, garden gnomes, mailbox, tree, bag; each thing one entry point and one pose. He peeks, ducks when they look, comes out when they've turned round or gone, with a remark.
+- Also a game thing: where he hides he sometimes finds something, and he can listen in on people when Santa isn't there.
+- Not from Rosie, Mabel and the North Pole: they know.
+Drawings: images/feedback/push/hiding/1_snowman, 2_places. Sample: images/feedback/push/murray/3_snowman.mp3. Nothing built yet.
