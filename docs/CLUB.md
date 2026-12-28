@@ -83,3 +83,10 @@ So: the pink robe goes. She does the number in her show costume as Colin modelle
 One shot, one idea: she sits sideways across his knees in her show costume and shimmies, shoulders and boa, to the slow beat. No collapse, no list, no score cards. The gag version stays in the game. Burlesque, not explicit: costume on, she sits sideways, the dance is in shoulders, arms and boa, no grinding, no hands on bodies, whole figures in the picture.
 
 **STOPPED (Dec 28): no lap dance.** The two chapters above about the number in the two-piece and the shimmy on his lap are NOT built. The club worker declined it as sexual content, and the producer agrees: a lap dance in a two-piece is over the line at the top of this file. The producer should not have passed it on. The stage show stays as it is. For Gloria's spot in the trailer Colin chooses: A her stage number cut against Nick in the armchair, or B side by side in the chair with one boa.
+
+## GLORIA IN THE TRAILER, FINAL (Colin, Dec 28). Wins over everything above about her number
+**Colin, third time:** "She's still wearing the entire outfit. I'm looking for her under outfit ... I told you no list and not the overcoat."
+- **NO coat, NO robe, NO sweater, NO skirt over it. NO list. NO collapsing chair.** (13_number_takes is out of the trailer.)
+- She wears **her show costume exactly as Colin modelled it** (models/raw/gloria.glb: red sequins, white fur, fishnets, red heels, tiny hat). Nothing gets painted over it or hung around it.
+- **She is ON STAGE doing her number**, big, proud and dead serious; Nick sits in his armchair at the edge of the stage with his milk and is alive (breathes, sips, a nod on the beat).
+- Stays as before: a comedy revue number. Not on his lap, she doesn't touch him, nothing comes off, whole figures in the picture, no camera on single body parts. All clearly over fifty.
