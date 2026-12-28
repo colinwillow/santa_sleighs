@@ -15,4 +15,6 @@
 **Sentence for the prompt:** "Exactly the drawing manner of the reindeer picture (style only): simple big clean shapes, broad flat areas of one colour, whole sections shaded in one darker flat tone with a hard edge, only a few small accents of highlight and dark, a few short tapered ink strokes at the important folds. No stippling, no dots, no pores, no fine wrinkle lines, no single hairs: hair is a few chunky solid tufts."
 
 **Models Colin wants redone:** he says some older ones do. He names them, nobody replaces one on his own.
-**First case:** Roger's head (`docs/vision/gen_rogerhead2.py`, wider and shorter); the first drawing in `rogerhead/` has far too many fine lines.
+**Roger's head:** Colin's model (`models/raw/roger_head.glb`) is taken as it is, hair scraps cut off, wider and shorter (`roger_head_clean.glb`). The simpler drawing was not made.
+**Hair:** painted on the head beats modeled strands; scraps of hair get cut off (Colin's own idea).
+**His motion:** "The reindeer is great. His little trot, his everything is hilarious. It's great for stylized games." Movements for funny animals: by hand, short legs, hoofs planted (`tools/deer`).

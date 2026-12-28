@@ -67,8 +67,9 @@ void main(){
   vec3 a=texture(uMap,vU).rgb, N=normalize(vN), V=normalize(cameraPosition-vP), L=normalize(uKey.xyz*.75+vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0])*.55+normalize(V+vec3(0,.001,0))*.95); if(!gl_FrontFacing) N=-N;
   float red=st(.22,a.r-a.g)*st(.3,a.r-a.b)*step(.75,length(vN)), dark=1.-st(.25,a.r), nl=dot(N,L), sh=nl>-.1?shade(vP,N,.5)*him(vP+N*.03):1., lit=st(.13,nl)*sh;
   vec3 dk=texture(uLit,vU).rgb; if(uDay>0.) dk=mix(dk,a*vec3(.68,.74,.82),.62*uDay); vec3 c=mix(dk,a*(1.+.07*uDay),lit), H=normalize(L+V); c=mix(c,min(a*1.22+vec3(.09,.07,.05),1.),lit*st(.955,dot(N,H))*max(red,dark));
-  c*=mix(vec3(1.),night(),.9);
-  for(int i=0;i<6;i++){ vec3 r=uP[i].xyz-vP; float d=length(r); float f=st(.05,dot(N,r/d))*(st(d,uP[i].w)*.5+st(d,uP[i].w*.8)*.5); c=max(c,mix(c,a*uC[i],f)); }
+  c*=mix(vec3(1.),night(),.9)*inroom(vP);
+  bool R=roomed(vP);
+  for(int i=0;i<6;i++){ vec4 lp=R?uLP[i]:uP[i]; vec3 r=lp.xyz-vP; float d=length(r); float f=st(.05,dot(N,r/d))*(st(d,lp.w)*.5+st(d,lp.w*.8)*.5); c=max(c,mix(c,a*(R?uLC[i]:uC[i]),f)); }
   if(uWarm.w>0.){ vec3 r=uWarm.xyz-vP; float d=length(r); c=max(c,mix(c,a*vec3(1.12,.66,.34)+vec3(.05,.015,0.),st(-.1,dot(N,r/d))*(st(d,.25)*.35+st(d,.17)*.65)*uWarm.w)); }
   vec3 Nv=mat3(viewMatrix)*N, Vv=mat3(viewMatrix)*V; float nv=max(dot(N,V),0.), px=nv/max(fwidth(nv),1e-4), wd=clamp(.020*projMatY*uPx.y*.5/vD,1.6*uPx.z,9.*uPx.z); c=mix(c,mix(vec3(.29,.80,.73),vec3(.98,.93,.80),uDay),(1.-.35*uDay)*smoothstep(.6,1.,uLine)*clamp(wd-px+.5,0.,1.)*st(.70,1.-nv)*step(2.2,fwidth(nv)*projMatY*uPx.y*.5/vD)*st(.35,dot(Nv,normalize(vec3(-.86,.42,-.3)))));
   o=vec4(paper(fog(c,vD,0.)),1.); }`;
