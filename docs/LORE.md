@@ -1,4 +1,6 @@
 # OLD CHRISTMAS LORE FOR OUR TOWN (Colin, Dec 28; collection, nothing chosen yet)
+**PARKED (Colin, Dec 28): nobody builds from this.** "I don't need them right now ... I like this vibe, it being somewhat just a normal neighborhood. It's just people rather than being super fantastic ... I feel an aversion to just casually putting in these extra fantasy characters, despite elves being pretty fantastic. It would probably be good, it adds intrigue. I'm just not ready yet."
+**So for now: a normal neighborhood with normal people. The only strange things are Santa, his elves and the toys he is to blame for.** New townsfolk are human.
 **Colin:** "Any lore that we could play with for other characters, like Krampus ... classical kind of Christmas characters that probably have a lot of wiggle room."
 Folklore is old and free; the drawing and the jokes are ours (never a film's or game's version). Pictures images/feedback/push/lore (docs/vision/gen_lore.py).
 **The thought that holds it together:** they all once worked the same season. Santa is the only one who got famous. Now they live here, laid off, bitter, or still at it.
