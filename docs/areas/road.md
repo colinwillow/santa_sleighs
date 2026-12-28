@@ -20,6 +20,7 @@ Colin: "I really want more places to drive. We get these new vehicles and I don'
 - Trees have three forms (near, simple, only a shape); they change over in dots while one drives.
 - Landmarks are plain stand-ins, one function each in `marks.js`: replace the function, the place stays.
 - **Cars** are used as they are (`assets/cars/drive`): `hills.js` adds slope, air, landing and ice after the car's own step. Speeds: `RIDES` in `country.js`.
+- **Jet car in the air:** may go anywhere up to 12 m from the edge (`S.box`); checked over the pass, over and under the bridge, landing on road and ice. The row at the start looks into the country, so nobody flies off over the near edge.
 - **Sleigh:** 42 m over the ground at most, it looks two seconds ahead and climbs over hills; near the edge it turns round by itself.
 
 ---

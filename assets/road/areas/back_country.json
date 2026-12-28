@@ -38,7 +38,7 @@
   ],
   "labels": [["TOWN", -330, 262], ["START and RUNWAY", -110, 262], ["FOREST, fast bends", 176, 150], ["LAKE, drifting", 206, -62], ["SWITCHBACKS", 140, -240], ["PASS, view over the town", -40, -322], ["BRIDGE", -92, -106], ["JUMP", -200, -98], ["LONG DOWNHILL", -190, 60], ["LOGGING TRACK, bumps", 40, 80], ["ON THE ICE, under the bridge", 10, -112]],
   "spots": [
-    { "what": "start", "road": "loop", "x": -176, "z": 236, "off": -11, "deep": 5.5, "long": 17, "open": 1 },
+    { "what": "start", "road": "loop", "x": -176, "z": 236, "off": 11, "deep": 5.5, "long": 17, "open": 1 },
     { "what": "cabin", "name": "hunting cabin", "road": "loop", "x": 236, "z": 84, "off": 15 },
     { "what": "clearing", "name": "tree monsters", "road": "logging", "x": 24, "z": 112, "off": 24 },
     { "what": "gas", "name": "gas station", "road": "loop", "x": 40, "z": 232, "off": -15 },
