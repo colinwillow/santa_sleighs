@@ -23,3 +23,5 @@ images/feedback/push/hats/1..6.jpg, storyboard.jpg (docs/vision/gen_hats.py). So
 4. Cut on the look: he looks, cut to what he sees, cut back to his face. Never both in one picture.
 5. Poses one reads as a silhouette. Anticipate, act, settle; no small fumbling in between.
 6. Storyboard first, then a film of the drawings with sound (animatic) for the timing, only then the acting in 3D.
+
+**State of version 3 in the game (Dec 28):** place, props, two lamps and the six cameras stand, characters in a rough key pose: `street.html?town=3&hats=2` goes through the pictures, `&beat=1..6` holds one. Beside the drawings: images/feedback/push/hats/stills_beside.jpg, upright: stills_upright.jpg. Files: assets/garage/hatset.js (set), hats2.js (one line per picture: BEATS). No acting, no sound, no way out yet. `?hats=1` is still the first version, until this one plays.
