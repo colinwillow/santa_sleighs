@@ -42,7 +42,7 @@ export function pieces(B, at0, sides, M, G) {
     const all = new T.Group(), fine = new T.Group(), box = new T.Box3();
     for (const b of [l.B, l.fine]) for (const [p, w] of [[b.solid.p, 3], [b.free.p, 3], [b.cut.p, 3], [b.hull.p, 3], [b.L.a, 4], [b.L.b, 4]]) for (let i = 0; i < p.length; i += w) box.expandByPoint(at.set(p[i], p[i + 1], p[i + 2]));
     put(all, some(l.B.meshes(M))); const F = some(l.fine.meshes(M)), shell = new T.Group(), ink = new T.Group(); for (const m of F) (m.geometry.attributes.aA ? ink : shell).add(m); put(fine, [shell, ink].filter(g => g.children.length)); if (!all.children.length && !fine.children.length) continue;
-    for (const m of [...all.children, ...F]) m.frustumCulled = false; box.expandByScalar(.15); all.add(fine); G.add(all); const one = { all, fine, shell, box, d: 0 }; L.push(one); PIECES.push(one);
+    for (const m of [...all.children, ...F]) m.frustumCulled = false; box.expandByScalar(.15); all.add(fine); G.add(all); /* hidden here means only: not in the picture (assets/weapons/shots.js) */ for (const g of [all, fine, shell, ink]) g.userData.culled = 1; const one = { all, fine, shell, box, d: 0 }; L.push(one); PIECES.push(one);
   }
   return (PV, eye) => { for (const l of L) { const e = l.all.matrixWorld; if (!(l.all.visible = seen(l.box, M4.multiplyMatrices(PV, e)))) continue; const d = l.d = l.box.distanceToPoint(at.set(eye.x - e.elements[12], eye.y - e.elements[13], eye.z - e.elements[14])); l.fine.visible = l.fine.children.length > 0; if (!l.fine.visible) continue; for (const g of l.fine.children) g.visible = l.ruled /* afar.js decides, from Santa, and exchanges softly */ || d < (g === l.shell ? FAR.shell : FAR.from); } };
 }
