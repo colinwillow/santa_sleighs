@@ -6,38 +6,44 @@
 // The space: his mesh as he stands with his arms out, 1 = half his height (.85 m), x to his left, y from his middle, z forward
 import * as T from 'three';
 import { fist } from '../santa/fist.js';
-// drop: how far the chin goes down; wide: half the opening; top, side, low: height of its upper edge in the middle, of its corners, and how far the lower lip lies under the upper one when shut; line: the dark edge; lip: the band under it
-export const MOUTH = { drop: .055, wide: .050, top: .6365, side: .620, low: .010, line: .0036, lip: .012, crook: .0035, cavity: [.13, .045, .035], teeth: [.90, .80, .54], tongue: [.62, .24, .21],
+// He scolds, he never laughs (Colin's producer, Dec 28): the corners go DOWN with the cheeks, the upper edge is an arch, the lower lip is pushed up in the middle, wide open it is square.
+// drop: how far the chin goes down; pull: how far the corners do; push: how much less the lower lip goes down in the middle; wide: half the opening; top: its upper edge in the middle, side: at the corners when shut; low: how far the lower lip lies under it when shut; line: the dark edge; lip: the band under it; brow: how far the inner ends of his brows come down
+export const MOUTH = { drop: .074, pull: .044, push: .16, wide: .052, top: .6365, side: .6225, low: .010, line: .0036, lip: .012, crook: .0025, brow: .016, cavity: [.13, .045, .035], teeth: [.90, .80, .54], tongue: [.62, .24, .21],
   // each tooth: middle, half width, lower end
-  tooth: [[-.0150, .0120, .6090], [.0125, .0112, .6150]], speed: 16 };
+  tooth: [[-.0150, .0125, .6005], [.0125, .0118, .6075]], speed: 16 };
 // the fist: how much bigger the hand gets with it, so that one reads it from across the street; turn: the wrist turns the fingers to whoever he scolds (his clip shows them only the edge of the hand)
 export const FIST = { big: 1.3, turn: -1.7 };
 const f = x => x.toFixed(5), v3 = a => `vec3(${a.map(f).join(',')})`, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-const M = MOUTH, VERT = `in float aMo; in float aJaw; uniform float uJaw; out vec3 vR; out float vMo;
-vec3 jawed(vec3 p){ p.y-=aJaw*uJaw*${f(M.drop)}; p.z-=aJaw*uJaw*${f(M.drop * .18)}; return p; }\n`;
+const M = MOUTH, VERT = `in float aMo; in float aJaw; in float aBrow; uniform float uJaw,uMad; out vec3 vR; out float vMo;
+vec3 jawed(vec3 p){ p.y-=aJaw*uJaw*${f(M.drop)}; p.z-=aJaw*uJaw*${f(M.drop * .18)}; p.y+=aBrow*uMad*${f(M.brow)}; return p; }\n`;
 // > 0 inside the opening, < 0 outside: how far to its edge
 const HOLE = `in vec3 vR; in float vMo; uniform float uJaw;
-float hole(){ if(uJaw<.01||vMo>.5||vR.z<.07) return -1.; float ax=abs(vR.x); /* what is left of the fold behind the lips */ if(ax<.066&&vR.y<.632&&vR.y>.545&&vR.z<.146-.041*pow(ax/.056,3.)) return 1.; float w=(vR.x-.002)/${f(M.wide)}; if(abs(w)>1.06) return -1.; float q=1.-w*w, top=${f(M.side)}+${f(M.top - M.side)}*(1.-w*w*w*w)+${f(M.crook)}*w*q, low=${f(M.side)}-(uJaw*${f(M.drop)}-${f(M.low)})*q+${f(M.crook)}*w*q; low=mix(top,low,smoothstep(.0,.14,uJaw)); return min(top-vR.y,vR.y-low)*mix(.7,1.,clamp(q*2.,0.,1.)); }\n`;
+float hole(){ if(uJaw<.01||vMo>.5||vR.z<.07) return -1.; float ax=abs(vR.x-.001), w=ax/${f(M.wide)}; if(w>1.06) return -1.; float w4=w*w*w*w, rest=${f(M.top)}-${f(M.top - M.side)}*w4, tilt=${f(M.crook)}*vR.x/${f(M.wide)}*uJaw, top=rest-uJaw*${f(M.pull)}*smoothstep(.006,.050,ax)+tilt, low=rest-${f(M.low)}-uJaw*${f(M.drop)}*(1.-.08*w4)*(1.-${f(M.push)}*exp(-ax*ax/.0005))+tilt; low=mix(top,low,smoothstep(0.,.14,uJaw));
+/* what is left of the fold behind the lips */ if(w<.98&&vR.y<top&&vR.y>low&&vR.z<.146-.041*pow(ax/.056,3.)) return 1.;
+vec3 e=vec3(top-vR.y,vR.y-low,${f(M.wide)}-ax); float m=min(e.x,min(e.y,e.z)), k=.005; vec2 c=max(k-vec2(min(e.x,e.y),e.z),0.); return min(m,k-length(c)); }\n`;
 const once = (s, a, b) => { if (!s.includes(a)) console.warn('walter_mouth: no place for', a.slice(0, 40)); return s.replace(a, b); };
 export function cut({ VS, FS, HV, HF }) {
   const v = s => once(once(s, 'void main(){', VERT + 'void main(){ vMo=aMo;'), 'vec3 transformed=position,', 'vec3 transformed=jawed(position); vR=transformed; vec3');
-  let fs = once(FS, 'void main(){', HOLE + 'void main(){ float ho=hole(); if(ho>0.) discard;'); const EDGE = `float he=ho>-.9?smoothstep(${f(-M.line - .0009)},${f(-M.line)},ho):0., hl=ho>-.9&&vR.y<${f(M.side + .004)}?smoothstep(${f(-M.lip)},${f(-M.line)},ho)*(1.-he)*smoothstep(.02,.25,uJaw):0.;`;
+  let fs = once(FS, 'void main(){', HOLE + 'void main(){ float ho=hole(); if(ho>0.) discard;'); const EDGE = `float he=ho>-.9?smoothstep(${f(-M.line - .0009)},${f(-M.line)},ho):0., hl=ho>-.9&&vR.y<${f(M.side - .004)}-uJaw*${f(M.pull)}?smoothstep(${f(-M.lip)},${f(-M.line)},ho)*(1.-he)*smoothstep(.02,.25,uJaw):0.;`;
   const own = (x, k) => `if(vMo>.5) ${x}=(vMo<1.5?${v3(M.cavity)}:vMo<2.5?${v3(M.teeth)}:${v3(M.tongue)})*${k}; else { ${x}=mix(${x},${x}*vec3(.84,.66,.62),hl); ${x}=mix(${x},vec3(.16,.07,.05),he); }`;
   fs = once(fs, 'N=normalize(vN),', 'N0=normalize(vN),'); fs = once(fs, 'if(!gl_FrontFacing) N=-N;', `${EDGE} ${own('a', '1.')} vec3 N=N0; if(!gl_FrontFacing) N=-N;`); fs = fs.replace('L=normalize(uKey', 'L=normalize(uKey');
   fs = once(fs, 'vec3 dk=texture(uLit,vU).rgb;', `vec3 dk=texture(uLit,vU).rgb; ${own('dk', '.74')}`);
   // the light along his edge: not on the fingers (it lay in flecks all over them) and not in the mouth
-  fs = once(fs, 'smoothstep(.6,1.,uLine)*', 'smoothstep(.6,1.,uLine)*step(abs(vMo),.25)*');
+  fs = once(fs, 'smoothstep(.6,1.,uLine)*', 'smoothstep(.6,1.,uLine)*step(abs(vMo),.25)*(1.-step(.02,uJaw)*step(abs(vR.y-.600),.045)*step(vR.z,.138)*step(.07,vR.z)*step(abs(vR.x),.07))*');
   const hf = once(HF, 'void main(){', HOLE + `void main(){ if(hole()>${f(-M.line * .5)}) discard;`);
   return { VS: v(VS), FS: fs, HV: v(HV), HF: hf };
 }
-// how much a point goes along with the chin
-function weight(x, y, z) { const w = x / .070, line = .6335 - .0285 * w * w, inside = Math.abs(w) < 1 && y < line - .0025 && z > .075 ? 1 - w * w : 0, t = sm(.612, .535, y); return sm(.012, .13, z) * (inside + (1 - inside) * t) * (1 - .2 * sm(.57, .50, y)); }
+// how much a point goes along with the chin; the corners and the cheek over them go down by `pull`
+function weight(x, y, z) { const ax = Math.abs(x), w = x / .070, line = .6335 - .0285 * w * w, front = sm(.012, .13, z), pull = M.pull / M.drop * sm(.006, .050, ax) * sm(.115, .070, ax), up = pull * sm(.715, .640, y); if (!(Math.abs(w) < 1 && y < line - .0025 && z > .075)) return front * (Math.abs(w) < 1 && y > line - .0025 ? up : Math.max(up * sm(.50, .60, y), sm(.612, .535, y) * (1 - .2 * sm(.57, .50, y))));
+  const q = (ax / M.wide) ** 4, full = (1 - .08 * q) * (1 - M.push * Math.exp(-ax * ax / .0005)), edge = sm(.046, .061, ax), lip = full * (1 - edge) + pull * edge, t = sm(.612, .535, y); return front * (lip + (Math.max(lip, .9) - lip) * t) * (1 - .2 * sm(.57, .50, y)); }
+// his brows: the inner ends come down, the outer ends go up a little
+const brow = (x, y, z) => sm(.05, .10, z) * sm(.800, .822, y) * sm(.935, .875, y) * (Math.abs(x) < .02 ? -.8 : -1 + 1.25 * sm(.03, .13, Math.abs(x)));
 export function build(skin, ink) {
   const names = skin.skeleton.bones.map(b => b.name), head = names.indexOf('mixamorig_Head'), neck = names.indexOf('mixamorig_Neck');
   const more = (g, parts) => { const n = g.attributes.position.count, add = parts.reduce((s, p) => s + p.p.length / 3, 0), G = new T.BufferGeometry(); for (const k in g.attributes) { const a = g.attributes[k], s = a.itemSize, A = new (k === 'skinIndex' ? Uint16Array : Float32Array)((n + add) * s); for (let i = 0; i < n; i++) for (let j = 0; j < s; j++) A[i * s + j] = a.getComponent(i, j); G.setAttribute(k, new T.BufferAttribute(A, s)); }
-    const mo = new Float32Array(n + add), jw = new Float32Array(n + add), p = G.attributes.position, si = G.attributes.skinIndex, sw = G.attributes.skinWeight, tail = []; for (let i = 0; i < n; i++) { let h = 0, fi = 0; for (let j = 0; j < 4; j++) { const b = si.getComponent(i, j), w = sw.getComponent(i, j); if (b === head || b === neck) h += w; if (/Hand(Index|Middle|Ring|Pinky|Thumb)/.test(names[b])) fi += w; } if (h > .5 && p.getY(i) > .47) jw[i] = weight(p.getX(i), p.getY(i), p.getZ(i)); if (fi > .3) mo[i] = -1; }
+    const mo = new Float32Array(n + add), jw = new Float32Array(n + add), br = new Float32Array(n + add), p = G.attributes.position, si = G.attributes.skinIndex, sw = G.attributes.skinWeight, tail = []; for (let i = 0; i < n; i++) { let h = 0, fi = 0; for (let j = 0; j < 4; j++) { const b = si.getComponent(i, j), w = sw.getComponent(i, j); if (b === head || b === neck) h += w; if (/Hand(Index|Middle|Ring|Pinky|Thumb)/.test(names[b])) fi += w; } if (h > .5 && p.getY(i) > .47) { const q = [p.getX(i), p.getY(i), p.getZ(i)]; jw[i] = weight(...q); br[i] = brow(...q); } if (fi > .3) mo[i] = -1; }
     let o = n; for (const q of parts) { p.array.set(q.p, o * 3); G.attributes.normal.array.set(q.n, o * 3); for (let i = 0; i < q.p.length / 3; i++) { si.setXYZW(o + i, head, 0, 0, 0); sw.setXYZW(o + i, 1, 0, 0, 0); mo[o + i] = q.id; jw[o + i] = q.id === 3 ? .82 : 0; } for (const i of q.i) tail.push(o + i); o += q.p.length / 3; }
-    G.setAttribute('aMo', new T.BufferAttribute(mo, 1)); G.setAttribute('aJaw', new T.BufferAttribute(jw, 1)); G.setIndex([...g.index.array, ...tail]);
+    G.setAttribute('aMo', new T.BufferAttribute(mo, 1)); G.setAttribute('aJaw', new T.BufferAttribute(jw, 1)); G.setAttribute('aBrow', new T.BufferAttribute(br, 1)); G.setIndex([...g.index.array, ...tail]);
     // far off he is made of fewer triangles, worked out for an open hand: closed, its outline stood out as black bars. So his right hand stays whole
     const whole = new Uint8Array(n), I = g.index.array; for (let i = 0; i < n; i++) { let h = 0; for (let j = 0; j < 4; j++) if (/RightHand/.test(names[si.getComponent(i, j)])) h += sw.getComponent(i, j); whole[i] = h > .5 ? 1 : 0; } let hand = 0; for (let i = 0; i < I.length; i += 3) if (whole[I[i]] && whole[I[i + 1]] && whole[I[i + 2]]) { tail.push(I[i], I[i + 1], I[i + 2]); hand++; }
     G.userData = { ...g.userData, plain: n, tail, whole, hand }; return G; };
@@ -50,7 +56,7 @@ export function build(skin, ink) {
   skin.geometry = more(skin.geometry, parts); if (ink) ink.geometry = more(ink.geometry, []);
 }
 export function walter(B) {
-  const F = fist(B, 'Right'), shut = F.round(), hand = B.bones.mixamorig_RightHand, bone = n => B.bones['mixamorig_RightHand' + n]; let left = 0, t = 0, open = 0;
+  const F = fist(B, 'Right'), shut = F.round(), hand = B.bones.mixamorig_RightHand, bone = n => B.bones['mixamorig_RightHand' + n]; let left = 0, t = 0, open = 0, mad = 0;
   // his thumb lies across the first three fingers: each of its joints looks at a point on top of them, in the space of the hand
   { const all = ['Index', 'Middle', 'Ring', 'Pinky', 'Thumb'].flatMap(n => [1, 2, 3].map(i => bone(n + i))), was = all.map(o => o.quaternion.clone()); F.lay(shut); const inv = new T.Matrix4(), V = () => new T.Vector3(), at = o => { o.updateWorldMatrix(true, false); return V().setFromMatrixPosition(o.matrixWorld).applyMatrix4(inv); }; hand.updateWorldMatrix(true, false); inv.copy(hand.matrixWorld).invert();
     const mid = (n, k) => at(bone(n + 2)).lerp(at(bone(n + 3)), k), out = z => V().set(0, 0, -z * F.L), goal = [mid('Index', .45).add(out(.62)), mid('Middle', .5).add(out(.60)), mid('Ring', .5).add(out(.55))], q = new T.Quaternion(), r = new T.Quaternion(), th = [1, 2, 3].map(i => bone('Thumb' + i));
@@ -58,6 +64,6 @@ export function walter(B) {
     shut.thumb = th.map(o => o.quaternion.clone()); all.forEach((o, i) => o.quaternion.copy(was[i])); }
   const tw = new T.Quaternion(), UP = new T.Vector3(0, 1, 0);
   return { talk(s) { left = Math.max(left, s); }, quiet() { left = 0; },
-    step(dt, k) { t += dt; left -= dt; const to = left > 0 ? .16 + .72 * Math.abs(Math.sin(t * 8.3) * Math.sin(t * 3.1 + .6)) : 0; open += (to - open) * (1 - Math.exp(-M.speed * dt)); if (B.jaw && dt > 0) B.jaw.value = open < .008 ? 0 : open;
+    step(dt, k) { t += dt; left -= dt; /* he scolds with his fist up, heard or not */ const on = left > 0 || k > .6, to = on ? .16 + .72 * Math.abs(Math.sin(t * 8.3) * Math.sin(t * 3.1 + .6)) : 0; open += (to - open) * (1 - Math.exp(-M.speed * dt)); if (B.jaw && dt > 0) { B.jaw.value = open < .008 ? 0 : open; mad += ((on ? 1 : 0) - mad) * (1 - Math.exp(-6 * dt)); B.mad.value = mad; }
       const u = k * k * (3 - 2 * k); F.lay(shut, u); hand.scale.setScalar(1 + (FIST.big - 1) * u); if (u > 0) hand.quaternion.multiply(tw.setFromAxisAngle(UP, FIST.turn * u)); } };
 }
