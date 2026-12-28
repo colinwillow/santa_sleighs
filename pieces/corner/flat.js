@@ -3,7 +3,7 @@
 // under its feet and a little way off from the lamp, never longer than it is tall. From its first moment to its last it is the same one, so nothing jumps, and nothing has to be drawn again in the middle of a fight.
 //   const F = flats(S);  made with the place (street.js, place/empty.js), it runs by itself
 //   const f = F.add({ root, r: [half width, half length], h, round, at, on });  f.end()
-//     root: left out of the street's shadow for good. at(f): sets f.x, f.y, f.z, f.yaw, f.h itself (otherwise from root). on(): 0..1, how much of it is there. long: it may be so many times its height long
+//     root: left out of the street's shadow for good. at(f): sets f.x, f.y, f.z, f.yaw, f.h itself (otherwise from root). on(): 0..1, how much of it is there. long: it may be so many times its height long; slope: [how the ground rises towards x, towards z], for something large on a hill
 //   Things out of the kit are found by themselves: assets/sorts.js says which of them can move. pics(): the same for things that are only pictures at the moment (place/town.js)
 import * as T from 'three';
 import { SUN, DAY } from './day.js';
@@ -16,11 +16,11 @@ export const TIP = id => /^(gnome|soldier)/.test(id) ? .36 : /^(tree|sale|cut_tr
 const MONSTER = /^(gnome|present|stocking|wreath|snake|nutcracker|tree|puffer)(_(?!far)|$)/, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export function flats(S) {
   if (S.flat) return S.flat; const n = FLAT.most, own = [], things = new Map(), inv = new T.InstancedBufferGeometry();
-  inv.setAttribute('position', new T.BufferAttribute(new Float32Array([0, 0, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0]), 3)); inv.setIndex([0, 1, 2, 0, 2, 3]); const buf = k => { const a = new T.InstancedBufferAttribute(new Float32Array(n * 4), 4); a.setUsage(T.DynamicDrawUsage); inv.setAttribute(k, a); return a; }, iP = buf('iP'), iA = buf('iA'), iB = buf('iB'); inv.instanceCount = 0;
+  inv.setAttribute('position', new T.BufferAttribute(new Float32Array([0, 0, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0]), 3)); inv.setIndex([0, 1, 2, 0, 2, 3]); const buf = k => { const a = new T.InstancedBufferAttribute(new Float32Array(n * 4), 4); a.setUsage(T.DynamicDrawUsage); inv.setAttribute(k, a); return a; }, iP = buf('iP'), iA = buf('iA'), iB = buf('iB'), iG = buf('iG'); inv.instanceCount = 0;
   // iP: middle and how dark; iA: its two half axes on the ground; iB: how far the top of it is thrown (in half axes), how much narrower it is there (0 = a box), how the ground rises that way
   const mesh = new T.Mesh(inv, new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: U, transparent: true, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, blending: T.CustomBlending, blendSrc: T.ZeroFactor, blendDst: T.SrcColorFactor,
-    vertexShader: `in vec4 iP,iA,iB; out vec2 q; out vec3 vP; flat out vec4 vB; flat out float vK;
-void main(){ vec2 lo=min(vec2(-1.),iB.xy-1.)-.06, hi=max(vec2(1.),iB.xy+1.)+.06; q=mix(lo,hi,position.xy); vec2 w=iA.xy*q.x+iA.zw*q.y; float t=clamp(dot(q,iB.xy)/max(dot(iB.xy,iB.xy),1e-4),0.,1.); vP=iP.xyz+vec3(w.x,.025+iB.w*t,w.y); vB=iB; vK=iP.w; vec4 v=viewMatrix*vec4(vP,1.); v.xyz*=.997; gl_Position=projectionMatrix*v; }`,
+    vertexShader: `in vec4 iP,iA,iB,iG; out vec2 q; out vec3 vP; flat out vec4 vB; flat out float vK;
+void main(){ vec2 lo=min(vec2(-1.),iB.xy-1.)-.06, hi=max(vec2(1.),iB.xy+1.)+.06; q=mix(lo,hi,position.xy); vec2 w=iA.xy*q.x+iA.zw*q.y; float t=clamp(dot(q,iB.xy)/max(dot(iB.xy,iB.xy),1e-4),0.,1.); vP=iP.xyz+vec3(w.x,.025+iB.w*t+dot(w,iG.xy),w.y); vB=iB; vK=iP.w; vec4 v=viewMatrix*vec4(vP,1.); v.xyz*=.997; gl_Position=projectionMatrix*v; }`,
     fragmentShader: COMMON + `in vec2 q; in vec3 vP; flat in vec4 vB; flat in float vK; out vec4 o;
 void main(){ vec2 B=vB.xy; float L=length(B), d;
   if(vB.z>0.){ float t=clamp(dot(q,B)/max(L*L,1e-4),0.,1.); d=length(q-B*t)-mix(1.,vB.z,t); }
@@ -32,9 +32,9 @@ void main(){ vec2 B=vB.xy; float L=length(B), d;
   let made = 0; function put(f, k, dt) {
     const c = Math.cos(f.yaw), s = Math.sin(f.yaw), [a, b] = f.r, m = (f.long || 1) * FLAT.len; f.len = f.len === undefined ? m : m > f.len ? m : f.len + (m - f.len) * (1 - Math.exp(-FLAT.slow * dt));
     let { x, z } = away(f.x, f.z, f.h); const l = Math.hypot(x, z), most = f.h * Math.max(f.len, SUN.now * DAY.most); if (l > most) { x *= most / l; z *= most / l; } if (S.indoors) { x *= .3; z *= .3; } x += f.lx || 0; z += f.lz || 0;
-    const g = S.ground(f.x, f.z), up = f.y - g > .3 ? 0 : clamp(S.ground(f.x + x, f.z + z) - f.y, -.4, .4), i = made++ * 4;
+    const g = S.ground(f.x, f.z), up = f.y - g > .3 ? 0 : clamp(S.ground(f.x + x, f.z + z) - f.y, -.4, .4), i = made++ * 4; iG.array[i] = f.slope ? f.slope[0] : 0; iG.array[i + 1] = f.slope ? f.slope[1] : 0;
     iP.array[i] = f.x; iP.array[i + 1] = f.y; iP.array[i + 2] = f.z; iP.array[i + 3] = k; iA.array[i] = a * c; iA.array[i + 1] = -a * s; iA.array[i + 2] = b * s; iA.array[i + 3] = b * c;
-    iB.array[i] = (x * c - z * s) / a; iB.array[i + 1] = (x * s + z * c) / b; iB.array[i + 2] = f.round ? f.tip || FLAT.head : 0; iB.array[i + 3] = up; }
+    iB.array[i] = (x * c - z * s) / a; iB.array[i + 1] = (x * s + z * c) / b; iB.array[i + 2] = f.round ? f.tip || FLAT.head : 0; iB.array[i + 3] = f.slope ? 0 : up; }
   // where a thing stands and how it lies, from its root: tipped over, its shadow lies along it
   const read = (f, root) => { const e = root.matrixWorld.elements, sy = Math.hypot(e[4], e[5], e[6]) || 1, uy = e[5] / sy, h = f.tall * sy, y = e[13], g = S.ground(e[12], e[14]); f.yaw = Math.atan2(e[8], e[10]); if (Math.abs(uy) < .5) f.yaw = Math.atan2(-e[2], e[0]); f.h = Math.max(.12, h * Math.abs(uy)); f.lx = e[4] / sy * h; f.lz = e[6] / sy * h; f.x = e[12]; f.z = e[14]; f.y = y - g > .3 ? (f.floor ? y : g) : Math.max(g, y - .1); f.lift = y - g; };
   // ---- things out of the kit
@@ -55,7 +55,7 @@ void main(){ vec2 B=vB.xy; float L=length(B), d;
     for (const f of own) { if (f.at) f.at(f); else read(f, f.root); go(f, f.on ? +f.on() : +shown(f.root)); }
     if (!S.indoors && !S.shut) { const w = S.scene; for (const f of things.values()) { if (!f) continue; const R = f.A.root; if (R.parent !== w || !R.visible || f.A.sort0 === '' || f.A.driven) { f.k = 1; continue; } const e = R.matrixWorld.elements; if (Math.hypot(e[12] - eye.x, e[14] - eye.z) > FLAT.far) continue; read(f, R); go(f, f.A.root.userData.held ? 0 : 1); }
       const L = F.pics?.(); if (L) for (const f of L) if (made < n && near(f.x, f.z) > 0) put(f, near(f.x, f.z), dt); }
-    inv.instanceCount = made; mesh.visible = made > 0; for (const a of [iP, iA, iB]) { a.clearUpdateRanges(); a.addUpdateRange(0, made * 4); a.needsUpdate = true; } }
+    inv.instanceCount = made; mesh.visible = made > 0; for (const a of [iP, iA, iB, iG]) { a.clearUpdateRanges(); a.addUpdateRange(0, made * 4); a.needsUpdate = true; } }
   const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
   const before = S.scene.onBeforeRender; S.scene.onBeforeRender = function (r, s, c, t) { before.call(this, r, s, c, t); if (!baking && !s.overrideMaterial) step(c); };
   // a car of the old street that has not been touched yet
