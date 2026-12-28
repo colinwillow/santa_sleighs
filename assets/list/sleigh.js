@@ -72,7 +72,7 @@ export function sleigh(P) {
   { const H = P.part('hand', { at: [AT.radar[0], AT.radar[1], AT.radar[2]], rot: [AT.tilt, Math.PI, 0] }); H.push(-.335, .205, .05); H.box(-.006, .006, -.01, .056, 0, .004, { c: 0x3a1a12, ink: 0 }); H.pop(); }
   // what he has in his hands
   for (const k of [0, 1, 2]) rocket(P.part('load' + k, { at: [0, -50, 0] }), k, .80);
-  P.spot('jet', AT.jet); P.spot('mouth', AT.mouth); return { acts: {} };
+  P.spot('jet', AT.jet); P.spot('mouth', AT.mouth); return { acts: {}, ready(A) { for (const n in A.parts) if (/^(rk|load)/.test(n)) A.parts[n].userData.cell = 'rockets'; } };
 }
 // ---- his old headphones: far too big, taped, on the elf's head bone (metres, 0 = middle of his head, y up, z where he looks)
 export function phones(P) { const B = P.part('body'), C = { c: 0x6a6448, t: 'liron' }; for (const s of [1, -1]) { cyl(B, s * .205, 0, -.02, .125, .14, .07, { ...C, ink: 0, hull: 1 }, 12, 'x'); cyl(B, s * .255, 0, -.02, .10, .085, .05, { ...DARK, ink: 0, hull: 1 }, 12, 'x'); cyl(B, s * .284, 0, -.02, .04, .04, .012, { ...GOLD, ink: 0 }, 8, 'x'); B.push(s * .285, .03, -.02, 0, s * .5, 0); B.box(-.004, .006, -.06, .06, -.025, .025, TAPE); B.pop(); B.pipe([[s * .235, .10, -.02], [s * .245, .20, -.02]], .015, { ...GOLD, ink: 0 }, 5); } const p = Array.from({ length: 9 }, (_, i) => { const a = i / 8 * Math.PI; return [Math.cos(a) * .245, .20 + Math.sin(a) * .20, -.02]; }); for (let i = 0; i < 8; i++) { const a = p[i], b = p[i + 1]; for (const [z0, z1, f] of [[-.05, .01, 1]]) { const q = [[a[0], a[1], z0], [b[0], b[1], z0], [b[0], b[1], z1], [a[0], a[1], z1]]; B.quad(...q, { ...IRON, ink: 0, hull: 1 }); B.quad(...q.reverse(), { ...IRON, ink: 0, hull: 0 }); } } tube(B, p, .014, IRON, 5); return { acts: {} }; }
