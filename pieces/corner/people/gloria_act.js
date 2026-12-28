@@ -10,6 +10,6 @@ export async function act(A, H, E) {
   const root = A.root, p = await gloria(H.S, { at: [0, -50, 0], yaw: 0, alone: 1 }), RS = rig(H.B), b = new T.Vector3(), c = new T.Vector3(); p.seat = true; p.deaf = () => true; p.B.root.visible = false; const D = await girls(A, H, p, E); H.S.solids.push(p.solid);
   // his hands lie on the arms of the chair while somebody sits on his knee
   const rest5 = () => { const i = D.chair, k = D.hold; if (i < 0 || k <= 0 || !A.inside) return; const [x, z, r] = CHAIRS5[i]; for (const [n, m] of SIDE) { const s = m * .40, f = .20; root.localToWorld(c.set(x + Math.cos(r) * s + Math.sin(r) * f, FY + .70, z - Math.sin(r) * s + Math.cos(r) * f)); RS.hand(n, c, { k, at: 'palm', palm: b.set(0, -1, 0), lean: 0 }); } };
-  const step0 = H.step; H.step = (dt, ...r) => { step0(dt, ...r); if (dt > 0) rest5(); };
+  const step0 = H.step; H.step = (dt, ...r) => { D.LP.before(); step0(dt, ...r); if (dt > 0) rest5(); D.LP.him(dt); }; { const h0 = H.hand; H.hand = () => D.LP.on && D.LP.b > -1.5 || !!h0?.(); }
   return { D, p, get lit() { return D.star?.p.pos || null; }, get close() { return D.star?.G.N.close || 0; }, get part() { return D.part; }, visit(i) { D.visit(i); }, leave() { D.leave(); }, idle(dt, seen, rate = 1) { if (dt > 0) D.step(dt, seen, rate); } };
 }
