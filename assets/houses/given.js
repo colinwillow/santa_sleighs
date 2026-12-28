@@ -25,15 +25,15 @@ function collect(A) {
       // a triangle belongs together
       for (let i = 0; i < K.count; i += 3) { if (!K.array[i * 4 + 1]) continue; mid.set(0, 0, 0); let ux = 0, uy = 0; for (let j = 0; j < 3; j++) { mid.add(at.fromBufferAttribute(P, i + j)); ux += u.getX(i + j) * 2048 / 3; uy += u.getY(i + j) * 2048 / 3; } const t = when(mid.divideScalar(3).applyMatrix4(M)), r = K.array[i * 4] === 100 && ROOMS.find(p => ux >= p[0] && ux <= p[0] + p[2] && uy >= p[1] && uy <= p[1] + p[3]);
         for (let j = i; j < i + 3; j++) { const x = u.getX(j), y = u.getY(j), e = K.array[j * 4 + 1], C = c.array, a = C[j * 4], b = C[j * 4 + 1], d = C[j * 4 + 2], own = !r && (K.array[j * 4] === 100 || n === 'lights' || t > end); let D;
-          if (r) D = [58, 66, 60]; else if (e < 10 || own) D = [a * .5, b * .58, d * .66]; else D = [a * .12, b * .3, d * .22 + b * .14];
-          put(t, g, [j, [a, b, d, e, x, y], [...D, own ? 0 : e, r ? (DK[0] + (x * 2048 - r[0]) / r[2] * DK[2]) / 2048 : x, r ? (DK[1] + (y * 2048 - r[1]) / r[3] * DK[3]) / 2048 : y]]); } } }
+          if (r) D = [235, 255, 250]; else if (e < 10 || own) D = [a * .5, b * .58, d * .66]; else D = [a * .12, b * .3, d * .22 + b * .14];
+          put(t, g, [j, [a, b, d, e, x, y, K.array[j * 4]], [...D, own ? 0 : e, r ? (DK[0] + (x * 2048 - r[0]) / r[2] * DK[2]) / 2048 : x, r ? (DK[1] + (y * 2048 - r[1]) / r[3] * DK[3]) / 2048 : y, r ? 120 : K.array[j * 4]]]); } } }
     else if (L && n === 'lights') { const a = g.attributes.aA; for (let i = 0; i < L.count; i++) if (L.array[i * 4] > 200) { const C = L.array, k = [C[i * 4], C[i * 4 + 1], C[i * 4 + 2]]; put(when(v.set(a.getX(i), a.getY(i), a.getZ(i)).applyMatrix4(M)), g, [i, k, [k[0] * .36, k[1] * .4, k[2] * .45]]); } }
   }
   const list = [...groups.values()].sort((a, b) => a.t - b.t), lights = A.lights.map(l => ({ l, color: l.color, t: when(v.set(...l.at)), k: 1 }));
   const dead = Object.keys(A.parts).filter(n => /^dead\d+$/.test(n)).map(n => { const o = A.parts[n].children.find(o => o.geometry?.attributes.aK); return { g: A.parts[n], t: o ? when(v.fromBufferAttribute(o.geometry.attributes.position, 0).applyMatrix4(M.multiplyMatrices(inv, A.parts[n].parent.matrixWorld).multiply(new T.Matrix4().compose(A.parts[n].position, A.parts[n].quaternion, new T.Vector3(1, 1, 1))))) : .12 }; });
   return { list, lights, dead, end, lamps: H.lamps, total: Math.max(end + 1.6, 4) };
 }
-function paint(g, on) { if (g.on === on) return; g.on = on; for (const [G, l] of g.m) { const K = G.attributes.aK, c = G.attributes.color || G.attributes.aC, u = G.attributes.uv; for (const [i, lit, dark] of l) { const s = on ? lit : dark; c.array[i * 4] = s[0]; c.array[i * 4 + 1] = s[1]; c.array[i * 4 + 2] = s[2]; if (K) { K.array[i * 4 + 1] = s[3]; u.setXY(i, s[4], s[5]); } } c.needsUpdate = true; if (K) K.needsUpdate = u.needsUpdate = true; } }
+function paint(g, on) { if (g.on === on) return; g.on = on; for (const [G, l] of g.m) { const K = G.attributes.aK, c = G.attributes.color || G.attributes.aC, u = G.attributes.uv; for (const [i, lit, dark] of l) { const s = on ? lit : dark; c.array[i * 4] = s[0]; c.array[i * 4 + 1] = s[1]; c.array[i * 4 + 2] = s[2]; if (K) { K.array[i * 4] = s[6]; K.array[i * 4 + 1] = s[3]; u.setXY(i, s[4], s[5]); } } c.needsUpdate = true; if (K) K.needsUpdate = u.needsUpdate = true; } }
 const lamp = (l, k) => { if (l.k !== k) { l.k = k; l.l.color = l.color.map(c => c * k); } };
 const folk = A => Object.keys(A.parts).filter(n => /^(curtain\d+M|spark)$/.test(n)).map(n => A.parts[n]);
 export function asleep(A) { return !A.given && prepare(A, true); }

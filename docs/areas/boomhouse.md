@@ -11,3 +11,12 @@ Colin, Dec 28: "a beautiful giant ... the house blows, the pieces of it, the fir
 - `debris` = bathtub (left), green sofa (right) and four strings of burning lights past the lens (new: `finds/bathtub`, `finds/greensofa`, `finds/bathduck`). `late` = the duck; `B.go('late', [x, y, z])` says where it lands.
 - What is left (`houses/ruin`): door in its frame, stump, black hole, burnt studs, one string that goes on blinking.
 - Cost upright on the phone's way of drawing: about 130k triangles and 94 draws at the worst moment (97k and 66 before it).
+- **Third round (Dec 28):** the shot of the film is `tools/trailer/shots/walk_boom.mjs` (SANTA's walk and camera, the stages on the beats of guide_2.json, seconds 65.9 to 77.6). New stage `breath`: the second before the bang, all lights die at once.
+- Slabs: siding outside, bare boards, splinters along the break, torn flowered paper inside (`paper`, `tile` per wall in PLANS, names from assets/home/atlas.js). 34 single boards (`planks`). The lit pane goes when its window bursts. Undersides of roofs are boards.
+- `BLAST.stand` = seconds the ruin stands in flames. Nine slabs go straight up and come down late. `B.go('late', 'sofa')` = the duck lands on the sofa.
+- Upright at the worst moment about 145k triangles, 95 draws: at the limit (150k, 100). Anything more must take something away.
+- **Fourth round (Dec 28), Colin: "It needs to be built from pieces that actually shred, fracture: walls, beams, windows, instead of the entire house going up in the air and then just shrinking."** Rule: nothing gets smaller and nothing fades. A piece falls, leaves the picture, or lies in the snow until `B.back()`.
+- Roof and gable are walls like the others (`gf`, `gb` gables, `sl`, `sr` slopes in PLANS): the ridge cracks, two halves lift, tear into lumps (`big`), the lumps into slabs, in the air or on landing. `studs` = studs or rafters behind the slabs. `beams` = single long beams, `bones` = the burning skeleton, which stands for `BLAST.bones` seconds and folds. All numbers of the roof: `BLAST.roof`.
+- `beam0` comes down beside him, stands in the snow and trembles. `yard` = where the late slabs land (right and left of the way to the door). `unseen` = pieces behind the fire that are taken away at the bang.
+- Upright at the worst moment 149k triangles, 97 draws, 143k afterwards: still at the limit.
+- Film: `images/feedback/push/boomhouse/5_shred.mp4`.

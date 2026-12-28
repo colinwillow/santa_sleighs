@@ -31,9 +31,9 @@ export const ROGER = { a: [3.80, 3.10], b: [3.80, 3.36], back: .21, away: [3.55,
 // Nick at the vise [x, z, yaw]; strokes of the file in a second; how far his back is bent, how far his head; where he stands [x, z] to open the drawer with the hats himself, beside it, so that it does not run into his belly, and where its button is [z]
 export const NICK = { at: [3.60, 4.16, 1.95], file: 1.5, back: .10, head: .34, pull: { b: [3.90, 4.06, 3.84] } };
 // a hat held before one's belly: middle of its brim, how far it is tipped over (0 = as on a head, PI = upside down), how wide the brim stands open
-export const HELD = { r: { at: [3.85, 1.05, 3.53], tip: 2.80, yaw: .16 }, l: { at: [3.84, 1.05, 3.17], tip: 2.80, yaw: -.10 }, open: .42, /* a soft hat upside down sinks into itself */ deep: .70, /* before his face they come down: metres, seconds */ low: [.29, 6.10, 6.65] };
+export const HELD = { r: { at: [3.85, 1.05, 3.53], tip: 2.80, yaw: .16 }, l: { at: [3.84, 1.05, 3.17], tip: 2.80, yaw: -.10 }, open: .42, /* a soft hat upside down sinks into itself */ deep: .70, /* for his face they are lower, on the cut: metres, seconds */ low: [.29, BEAT.face - .02, BEAT.face - .01] };
 // where his face looks: [second, to his right (radians), down, seconds it takes]
-const LOOK = [[0, -.12, .42, .01], [BEAT.shutA[1], .10, .42, .35], [BEAT.take[0], .20, .50, .3], [BEAT.lift[0], .16, .30, .5], [BEAT.own[0], .02, .26, .5], [BEAT.off[1] - .3, -.10, .36, .4], [HELD.low[1], 0, .10, .4], [BEAT.ask + .05, .62, .02, .8], [BEAT.lay[0] - .2, .25, .35, .35], [BEAT.on[0] - .1, .30, .06, .4]];
+const LOOK = [[0, -.12, .42, .01], [BEAT.shutA[1], .10, .42, .35], [BEAT.take[0], .20, .50, .3], [BEAT.lift[0], .16, .30, .5], [BEAT.own[0], .02, .26, .5], [BEAT.off[1] - .3, -.10, .36, .4], [BEAT.face - .4, 0, .10, .35], [BEAT.ask + .05, .62, .02, .8], [BEAT.lay[0] - .2, .25, .35, .35], [BEAT.on[0] - .1, .30, .06, .4]];
 // each of the three pieces of a hat's tail turns down by so much (radians)
 const HANG = .62;
 // an outline that has grown so many times over is torn

@@ -3,4 +3,4 @@
 export default { q: 'club=1&santa=1', sec: 3, pre: .4,
   async warm(F) { const G = F.G5 = await import('/tools/trailer/gloria.js'); await G.number(F, .55); },
   each(t, F) { F.G5.count(F, t); },
-  cam(t, F) { const j = F.hand(t, .5), k = F.ease((t + .4) / 3.4), a = F.w(-.78 + .06 * k, 1.78, -2.92 + .10 * k), l = F.w(.52, 1.42, -1.02); return { at: a.map((v, i) => v + j[i]), look: l, fov: 37 - 2 * k }; } };
+  cam(t, F) { const j = F.hand(t, .5), k = F.ease((t + .4) / 3.4), a = F.w(.02, 1.50, -3.36 + .18 * k), l = F.w(.56, 1.27, -1.1); return { at: a.map((v, i) => v + j[i]), look: l, fov: 43 - k }; } };

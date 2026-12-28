@@ -22,7 +22,7 @@ export const THINGS = [
   ['yard/fence', -43.9, -12.6, 0], ['yard/fence_broken', -49.2, -12.6, 0], ['yard/pine_small', -51.6, -16.4, 0], ['yard/postbox_full', -45.6, -12.7, 6], ['yard/tree', -40.0, -21.5, 0],
   ['yard/snow_merry', -19.3, -3.2, 170], ['yard/shovel', -17.7, -1.0, 200], ['yard/postbox_full', -21.2, -5.0, 184], ['yard/swings', -29.0, 3.6, 160], ['yard/fence_broken', -25.0, -4.3, 180],
   ['yard/pine', 20.6, 2.2, 0], ['yard/pine_small', 28.0, -.6, 0], ['yard/sled', 21.4, -3.3, 60], ['yard/postbox', 21.0, -4.9, 176],
-  ['yard/dish', -46.6, -2.9, 200], ['yard/snowmen_shifty', -39.6, -3.0, 180], ['yard/fence_broken', -44.4, -4.3, 180], ['yard/pine_small', 37.6, -1.2, 0], ['yard/hedge_dead', 38.6, -3.5, 180],
+  /* SUMMER at the trailer (docs/DUCKS.md): the man with the neck brace lives here. His chair stays free until he is modelled */ ['summer/kiddie_pool', -45.3, -2.75, 170], ['summer/lawn_chair', -42.75, -2.85, 165], ['summer/flamingo', -41.35, -3.75, 235], ['summer/palm', -39.5, -2.5, 190], ['summer/barbecue', -43.95, -1.2, 200], ['yard/fence_broken', -38.6, -4.4, 172], ['yard/pine_small', 37.6, -1.2, 0], ['yard/hedge_dead', 38.6, -3.5, 180],
 ];
 // the wires of the porch house: from the pole at the kerb and from across the road. [x, y above the ground there, z] to one of its EYES, how far it hangs, how thick
 const WIRES = [[[-7, 5.9, -12.7], 0, .35, .03], [[-7, 5.6, -12.7], 1, .7, .026], [[-7, 5.9, -12.7], 1, 1.1, .02], [[-7, 5.3, -12.7], 4, .5, .02], [[-7, 5.4, -12.7], 3, .4, .022], [[6, 5.9, -12.6], 1, 1.0, .028], [[6, 5.6, -12.6], 2, 1.3, .02], [[6, 5.7, -12.6], 1, 1.6, .016], [[1.6, 3.6, .1], 1, 1.1, .024], [[1.8, 3.6, .1], 2, 1.5, .018]];
