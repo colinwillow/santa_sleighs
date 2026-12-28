@@ -13,6 +13,8 @@ images/feedback/push/hats/1..6.jpg, storyboard.jpg (docs/vision/gen_hats.py). So
 
 **State Dec 28:** a first playable version is in the game (`?town=3&hats=1`, film `images/feedback/push/hats/hats.mp4`), staged BEFORE this storyboard was read. The same: beats, sounds, the drawer with the rows and the bells, 46 / 47, the look, the hat deeper. Different from the drawings: Nick stands at the vise instead of lying under the sleigh, his HAND shuts the drawer and not his boot, two drawers under the workbench instead of the cabinet, no crate under Roger, the hat sits deeper but not over his eyes, no work lamp, the hats are held side by side and seen from above instead of 47 from the front.
 
+**VERSION 2, the timing (replaces everything above):** images/feedback/push/hats/animatic.mp4, 22.9 s (tools/trailer/cuts/hats_animatic.py). Start of each picture: 1 rummages 0.0 | 2 next drawer 2.2 | 3 hats 3.6 | 3b 44 burnt, 45 bitten, 46 stepped on, EMPTY PLACE already labelled 47: 5.3 | 4a hat off 7.9 | 4 his own: 47, push in 8.8 | 4b only the eyes 10.6 | 5 "Nick... what's this?" 12.2 | Nick alone, nothing 15.5 | "Laundry." 17.2 | 6a boot 18.15 | 6b plate on the shut drawer: HELPERS 18.6 | 6 hat over the eyes 20.7. The empty place and the plate explain the joke without a word.
+
 ## THE BEATS ARE CRUCIAL (Colin, Dec 28, on the first version of THE HATS)
 "If I hadn't already read the script I don't know that I would have got it at all. Completely redo it, use the storyboard, really emphasize the beats. We're looking for Family Guy, Rick and Morty level storytelling beats."
 1. TEST: somebody who knows nothing tells the joke back after one viewing WITHOUT sound. If not, it isn't done.
