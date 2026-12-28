@@ -10,7 +10,7 @@ import { Build } from '../../pieces/corner/build.js';
 import { copies } from '../slope/land.js';
 import { plate } from './houses.js';
 export function show(S, cam, snd, L0) {
-  const most = CLOUD.most; CLOUD.most = 760; const X = fx(S); CLOUD.most = most; paint(X.C.body.material); const W = ripple(), p = V(), v = V(), m = new T.Matrix4(), q = new T.Quaternion(), s = V(), ax = V(), c = new T.Color(), up = V(0, 1, 0);
+  const most = CLOUD.most; CLOUD.most = L0?.balls || 760; const X = fx(S); CLOUD.most = most; paint(X.C.body.material); const W = ripple(), p = V(), v = V(), m = new T.Matrix4(), q = new T.Quaternion(), s = V(), ax = V(), c = new T.Color(), up = V(0, 1, 0);
   // big things that fly and come down: clods of snow, planks, bricks, tin
   const N = 190, bits = Array.from({ length: N }, () => ({ t: 0, L: 1, p: V(), v: V(), s: V(1, 1, 1), a: V(1, 0, 0), w: 0 })), rock = pool(S, new T.IcosahedronGeometry(1, 0), N, 0), plank = pool(S, new T.BoxGeometry(1, 1, 1), N, 0); let bi = 0;
   const lump = (x, y, z, vx, vy, vz, r, col, L = 2.4, box = false) => { const b = bits[bi]; b.t = b.L = L * rnd(.7, 1.1); b.f = 0; b.box = box; b.p.set(x, y, z); b.v.set(vx, vy, vz); box ? b.s.set(r * rnd(.25, .5), r * rnd(.12, .3), r * rnd(1, 2.4)) : b.s.set(r, r * rnd(.6, 1), r * rnd(.7, 1.1)); b.a.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize(); b.w = rnd(-6, 6); const k = rnd(.82, 1.05); (box ? plank : rock).setColorAt(bi, c.setRGB(col[0] * k, col[1] * k, col[2] * k)); (box ? plank : rock).instanceColor.needsUpdate = true; bi = (bi + 1) % N; };
