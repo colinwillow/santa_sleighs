@@ -1,6 +1,6 @@
 // CALM. THE BAR (Colin, Dec 28: "I could see him just taking down a pint of milk casually, sort of wobbling a little bit while there's a nice dancer doing a little shimmy in the background. Just a quick little cut"). Framed like the first santa_bar: he right of the middle, the red room and the stage open on the left, Gloria up there in her number, small.
 // He lifts a pint, elbow on the counter, drinks it down in long swallows, the milk sinks, he sways on the stool and does not look at the stage. Good from .5 to 3.2
-export default { q: 'club=1&santa=1', sec: 4, pre: .8,
+export default { tall: { k: 1.8, side: .5, aim: [-.33, 0] }, q: 'club=1&santa=1', sec: 4, pre: .8,
   async warm(F) { Object.assign(F, (await import('/tools/trailer/santa.js')).santa(F)); await F.rest(5000); F.run(4); const T = F.T, A = TRY.A, R = A.root, V = F.V; await F.until(() => A.club.star?.D?.LP, 30);
     const { seatOf } = await import('/assets/club/bar.js'), { TAKEN } = await import('/assets/club/guests.js'), I = [2, 3, 4, 1, 0, 5].find(i => !TAKEN.includes(i)), q = seatOf(I), p = R.localToWorld(V(q.x + q.nx * .45, .3, q.z + q.nz * .45)); F.put(p.x, p.z, q.ry + R.rotation.y); F.run(.5); for (let i = 0; i < 60 && !F.uses.now; i++) { F.put(p.x + (i % 6 - 3) * .1, p.z + ((i / 6 | 0) - 4) * .1, q.ry + R.rotation.y); F.run(.2); } F.tap(); F.run(7); 
     /* she: her own costume, her number, on the spot of the stage that is seen past him. The two others sit */

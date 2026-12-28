@@ -44,3 +44,19 @@ Sheet: `images/feedback/push/trailer/lot_1.jpg`. Shared: `tools/trailer/lot.js` 
 `lot_crowd` they all come | `lot_sweep` gatling across a row | `lot_jump` shotgun, spider present | `lot_bomb` one ball, five gone (bang at 1.97) | `lot_gloves` one on every beat while he runs | `lot_pistols` to both sides | `lot_snowman` loses its snow and still comes.
 - The new bursts (25115f2e) are in: they can be filmed for good.
 - **Every take before Dec 28, 08:15 shows bursts and markers twice as long as the game does** (the page moved them on only in a step that is drawn, the film draws every second one). Put right in `street.html` (`owes` by WEAPONS, `FXS.step` by YARD). Fight takes from before have to be filmed again.
+
+## THE SOUND (Colin, Dec 28, on cut 4): "the audio doesn't cut right on the visual cut"
+His words: "What makes cuts feel like cuts instead of seamless is when the audio cuts with them instead of blending ... a woman is talking, the picture cuts, the talking continues a bit into the next clip, then you fade it out." And: "pick an audio clip for some section and play it all the way through. If he's saying something he needs to finish what he's saying."
+
+**The rules, for every cut:**
+1. The sound is a track of its own (`tools/trailer/sound.py`), never the clips' sound glued together. One bed (wind, far town) runs under the whole film.
+2. Every clip's sound runs on after its picture (tail: .5 s; shots 1.1, explosions 2.4, motors 1.2) and begins before it (lead: .2 s, up to .6).
+3. One leading sound for a section, from its first to its last sound; the pictures are cut over it. **Whoever starts a sentence finishes it.** If the face comes back, its mouth is at that place of the same take (`says=(where the voice begins in the take, where it begins in the film)`).
+4. Voices are files of their own, always whole, never faded or cut. Everything else goes down 6 dB under them, slowly.
+5. One song, no gaps. Hard silence only where it is the joke: the plug is out.
+6. It builds: calm at the start, the loudest thing is Karen's house. `build` = how loud what happens may be along the film; every clip is brought to that by itself, `db` = more or less than that for one clip.
+
+**How:** `film.mjs <shot> out=<takes>/../ears sound=2.5` = only the sound of a take, quick (about 20 s), 2.5 s longer, without the street's own wind and hum, without Roger's voice (it is laid by hand). In the list: `lead`, `tail`, `kind`, `db`, `mute`, `whole`; around it `bed`, `build`, `ride` (the song's level), `dips`, `stop`, `events` (single sounds laid by hand: the plug, the sign). `cut.py` does the mix, then measures: falls of more than 9 dB within .1 s of a cut, and the loudness every two seconds.
+Before a cut goes out: write down what is heard in the finished sound (speech to text) and look whether every sentence is whole.
+
+**The end, two shots** (Dec 28): `sign_far` (words come on at .6, 1.03, 1.46, 1.89) and `sign_close` (the F pops at 2.0, the board hits at 2.87). Shared: `tools/trailer/signs.js`; `street.html?title=1&loose=1` makes the lowest board a thing of its own.
