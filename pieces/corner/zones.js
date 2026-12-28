@@ -5,14 +5,14 @@ import { Build } from './build.js';
 export const FAR = { from: 21, shell: 13, thin: .0125 };
 const KIND = { solid: [['p', 3], ['n', 4], ['c', 4], ['u', 2], ['k', 4]] }; KIND.free = KIND.cut = KIND.solid;
 // cuts builder B at these z (falling), and down the middle of the road if sides (2: but not the last one: santa's footprints need its flat snow in one, mush.js find()); gives { B, fine } for each piece
-export function cut(B, at, sides) {
-  const L = Array.from({ length: (at.length + 1) * 2 }, () => ({ B: new Build(), fine: new Build() })), zone = (x, z) => { let i = 0; while (i < at.length && z < at[i]) i++; return L[i * 2 + (sides && x > 0 && !(sides === 2 && i === at.length) ? 1 : 0)]; };
+export function cut(B, at, sides, mid = 0) {
+  const L = Array.from({ length: (at.length + 1) * 2 }, () => ({ B: new Build(), fine: new Build() })), zone = (x, z) => { let i = 0; while (i < at.length && z < at[i]) i++; return L[i * 2 + (sides && x > mid * 3 && !(sides === 2 && i === at.length) ? 1 : 0)]; };
   // which thing (Build.tag) or cable a triangle or stroke belongs to, and where it goes: runs of { D, key, from, n }
   const mark = key => { const l = [...B.tags.map(t => [t.from[key], t.to[key], t]), ...(key === 'L' ? B.cables.map(c => [c.from, c.from + c.k, c]) : [])].filter(q => q[1] > q[0]).sort((a, b) => a[0] - b[0]); let i = 0; return (t, D, size) => { while (i < l.length && t >= l[i][1]) i++; if (i === l.length || t < l[i][0]) return; const at = (key === 'L' ? D[key].a.length : D[key].p.length) / size, r = l[i][2].runs, e = r.findLast(q => q.D === D && q.key === key); if (e && e.from + e.n === at) e.n++; else r.push({ D, key, from: at, n: 1 }); }; };
   const add = (to, from, n0, n) => { for (let i = n0; i < n0 + n; i++) to.push(from[i]); }, of = (p, t) => zone(p[t * 9] + p[t * 9 + 3] + p[t * 9 + 6], (p[t * 9 + 2] + p[t * 9 + 5] + p[t * 9 + 8]) / 3);
   for (const k in KIND) { const S = B[k], own = mark(k); for (let t = 0, n = S.p.length / 9; t < n; t++) { const to = of(S.p, t).B, D = to[k]; own(t, to, 9); for (const [a, w] of KIND[k]) add(D[a], S[a], t * 3 * w, 3 * w); } }
   { const S = B.hull, own = mark('hull'); for (let t = 0, n = S.p.length / 9; t < n; t++) { const to = of(S.p, t).fine, D = to.hull; own(t, to, 9); add(D.p, S.p, t * 9, 9); add(D.n, S.n, t * 12, 12); } }
-  { const S = B.L, own = mark('L'); for (let t = 0, n = S.a.length / 4; t < n; t++) { const l = zone(S.a[t * 4] + S.b[t * 4], (S.a[t * 4 + 2] + S.b[t * 4 + 2]) / 2), to = S.a[t * 4 + 3] <= FAR.thin ? l.fine : l.B, D = to.L; own(t, to, 4); add(D.a, S.a, t * 4, 4); add(D.b, S.b, t * 4, 4); add(D.c, S.c, t * 4, 4); add(D.s, S.s, t * 2, 2); } }
+  { const S = B.L, own = mark('L'); for (let t = 0, n = S.a.length / 4; t < n; t++) { const l = zone((S.a[t * 4] + S.b[t * 4]) * 1.5, (S.a[t * 4 + 2] + S.b[t * 4 + 2]) / 2), to = S.a[t * 4 + 3] <= FAR.thin ? l.fine : l.B, D = to.L; own(t, to, 4); add(D.a, S.a, t * 4, 4); add(D.b, S.b, t * 4, 4); add(D.c, S.c, t * 4, 4); add(D.s, S.s, t * 2, 2); } }
   return L;
 }
 // takes a tagged thing out of the big meshes: a group of its own with its middle at `at`, nothing of it is left behind. Nothing is copied before somebody asks
@@ -36,9 +36,10 @@ function seen(b, M) { let l = 0, r = 0, d = 0, u = 0, n = 0; for (let i = 0; i <
 const put = (g, l) => { for (const m of l) g.add(m); };
 // every piece there is, for afar.js: { all, box, d = how far the camera was from it when the last picture was drawn }
 export const PIECES = [];
-export function pieces(B, at0, sides, M, G) {
+// o.x: the middle of the road when the street stands somewhere else, o.last: what lies beyond the last cut is left out (pieces/town/signstreet.js)
+export function pieces(B, at0, sides, M, G, o = {}) {
   const some = l => l.filter(m => m.geometry.attributes.aA ? m.geometry.instanceCount : m.geometry.attributes.position.count), L = [];
-  for (const l of cut(B, at0, sides)) {
+  for (const l of o.last ? cut(B, at0, sides, o.x).slice(0, -2) : cut(B, at0, sides, o.x)) {
     const all = new T.Group(), fine = new T.Group(), box = new T.Box3();
     for (const b of [l.B, l.fine]) for (const [p, w] of [[b.solid.p, 3], [b.free.p, 3], [b.cut.p, 3], [b.hull.p, 3], [b.L.a, 4], [b.L.b, 4]]) for (let i = 0; i < p.length; i += w) box.expandByPoint(at.set(p[i], p[i + 1], p[i + 2]));
     put(all, some(l.B.meshes(M))); const F = some(l.fine.meshes(M)), shell = new T.Group(), ink = new T.Group(); for (const m of F) (m.geometry.attributes.aA ? ink : shell).add(m); put(fine, [shell, ink].filter(g => g.children.length)); if (!all.children.length && !fine.children.length) continue;

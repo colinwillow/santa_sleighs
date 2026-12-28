@@ -24,7 +24,9 @@ export const ends = (road, a) => (LOTTY(road) || road === 'field' ? [] : road ==
 // how far a spot is from the middle of the nearest road of its square
 export const roadOff = (x, z) => { const s = at.get(Math.floor((x - AREA.x0) / TILE) + ',' + Math.floor((z - AREA.z0) / TILE)); return s ? off(s.road, ...home(s, x, z), s.e) : 99; };
 // height you stand on: road 0, pavement and yards under a hand of snow, from the edge on a very gentle rise
-export function ground(x, z) { return CUTS.length ? cut(x, z, plain(x, z)) : plain(x, z); }
+export function ground(x, z) { const y = CUTS.length ? cut(x, z, plain(x, z)) : plain(x, z); return OWN ? OWN(x, z, y) : y; }
+// a street that brings its own ground (pieces/town/signstreet.js): f(x, z, how high it would lie) = how high it lies
+let OWN = null; export const own = f => { OWN = f; };
 function plain(x, z) {
   const i = Math.floor((x - AREA.x0) / TILE), j = Math.floor((z - AREA.z0) / TILE), s = at.get(i + ',' + j); if (s) return side(s, x, z);
   let best = sq[0], d = 1e9; for (const s of sq) { const e = Math.max(Math.abs(x - MID[0] - s.x * TILE), Math.abs(z - MID[1] - s.z * TILE)) - H2; if (e < d) { d = e; best = s; } } d = Math.max(0, d); return side(best, x, z) * (1 - sm(0, 3, d)) + .16 * sm(0, 3, d) + sm(0, 10, d) * .6;
@@ -81,9 +83,9 @@ export async function empty(r) {
     wipe(kerbs); for (const s of l) if (!s.bare && s.road !== 'field') { const K = new Build(); edge(K, s); kerbs.add(...K.meshes(M).filter(m => m.geometry.attributes.position.count)); }
     // nobody walks off, and one can see why: GAP metres beyond the last square lies the snow the ploughs have pushed out of the place, higher than he is, all the way round (rim.js). It is what stops him, at its foot
     for (let i = solids.length; i--;) if (solids[i].land) solids.splice(i, 1); wipe(bank); for (const m of rim(l, ground, M, solids)) bank.add(m);
-    HZ.at(box, S.works);
+    HZ.at(S.skyline ? S.skyline(box) : box, S.works);
     // the lids painted into the road (look.js: every 26 m, in a wide road left of the middle): these steam
-    if (S.worn && S.steam) { const out = []; for (const s of l) { if (s.road !== 'one' && s.road !== 'cross' && s.road !== 'tee') continue; const cx = MID[0] + s.x * TILE, cz = MID[1] + s.z * TILE; for (const [a, b] of ends(s.road, s.a)) for (let k = -12; k < 12; k++) { const along = Math.abs(b) > .5, e = s.e?.[along ? s.a % 2 : (1 + s.a) % 2] || 0, o = e > .1 ? -1.75 : .1, x = along ? cx + o : 14.5 - 26 * k, z = along ? 2 + 26 * k : cz + o, u = along ? (z - cz) * Math.sign(b) : (x - cx) * Math.sign(a); if (u < 0 || u > H2 || S.worn(x, z) < .5 || meet(x, z) > .06) continue; out.push([x, z]); } } S.steam.at(out); }
+    if (S.worn && S.steam) { const out = []; for (const s of l) { if (s.road !== 'one' && s.road !== 'cross' && s.road !== 'tee') continue; const cx = MID[0] + s.x * TILE, cz = MID[1] + s.z * TILE; for (const [a, b] of ends(s.road, s.a)) for (let k = -12; k < 12; k++) { const along = Math.abs(b) > .5, e = s.e?.[along ? s.a % 2 : (1 + s.a) % 2] || 0, o = e > .1 ? -1.75 : .1, x = along ? cx + o : 14.5 - 26 * k, z = along ? 2 + 26 * k : cz + o, u = along ? (z - cz) * Math.sign(b) : (x - cx) * Math.sign(a); if (u < 0 || u > H2 || S.worn(x, z) < .5 || S.worn(x, z) > 1.05 || meet(x, z) > .06) continue; out.push([x, z]); } } S.steam.at(out); }
     scene.updateMatrixWorld(true); return true;
   };
   // points along the middle of a road: x, z, and which way is right (own axes)
