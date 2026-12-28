@@ -29,6 +29,8 @@ export const BOX = {
   rosie: { x0: -104, x1: -38, z0: -26, z1: 13 }, west: { x0: -104, x1: -62, z0: -86, z1: -18 }, play: { x0: -68, x1: -26, z0: -86, z1: -44 }, park: { x0: -30, x1: 42, z0: -86, z1: -44 }, yards: { x0: -68, x1: 40, z0: -48, z1: -20 },
   main: { x0: 36, x1: 68, z0: -86, z1: 6, next: ['club', 'guns'] }, lot: { x0: 60, x1: 128, z0: -86, z1: -10, next: [] },
 };
+// the barrier across the drift road, the one that gives way (pass.js): where it stands, and where he comes back: x, z, yaw
+export const DRIFT = { at: [-100.5, -61], back: [-92, -61, Math.PI / 2] };
 export const OPEN = ['rosie', 'west', 'play', 'park', 'yards', 'main', 'lot'];
 // the middle of the road, once round (the mail truck drives it, tests too)
 export const RING = [[-4, -9], [10, -9], [30, -9], [41, -9.6], [48.5, -13.5], [51.5, -21], [51.5, -40], [51.5, -54], [48.5, -59.5], [43, -61], [20, -61], [0, -61], [-25, -61], [-50, -61], [-68, -61], [-75.5, -58.5], [-78.5, -52], [-78.5, -30], [-78.5, -18], [-75.5, -11.5], [-69, -9], [-50, -9], [-30, -9]];

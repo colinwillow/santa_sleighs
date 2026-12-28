@@ -71,5 +71,5 @@ export const VEHICLES = [
   { id: 'swan', name: 'Swan sleigh', sleigh: 'sleigh_swan', len: 6, wide: 3 },
 ];
 // the barriers across the three roads out of town: where, and which place lies behind. No place yet = it stays shut, there is only a snowbank behind it
-export const EXITS = [{ at: [-100.5, -9], to: null }, { at: [-100.5, -61], to: 'drift' }, { at: [-78.5, -83], to: 'slope' }];
+export const EXITS = [{ at: [-100.5, -9], to: null }, { at: [-100.5, -61], /* the way to the mountains: opens by itself, god mode or not (pieces/town/pass.js) */ to: null }, { at: [-78.5, -83], to: 'slope' }];
 export const picOf = p => `images/start/${p.pic || 'go_' + p.id}.webp`;

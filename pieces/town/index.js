@@ -24,6 +24,7 @@ import * as P3 from './plan3.js';
 import { ride } from '../../assets/lift/ride.js';
 import { classic } from './classic.js';
 import { greentruck } from './greentruck.js';
+import { pass } from './pass.js';
 import { homeward } from './homeward.js';
 import * as LOOP from '../../assets/loop/plan.js';
 // what takes longer than a few milliseconds goes on in the next frame
@@ -34,7 +35,7 @@ export function begin(S) {
   // ?town=3: all of it, one ring (plan3.js); ?town=2: only his own street, a bank at each end
   const W3 = new URLSearchParams(location.search).get('town') === '3' ? P3 : null; if (W3) hills(S); carve(W3 ? W3.CUTS : CUTS); S.keep = W3 ? W3.KEEP : KEEP; S.gaps = W3 ? W3.GAPS : GAPS; if (W3) { S.wider = W3.wider; S.works = W3.WORKS; S.worn = W3.worn; if (S.scene) S.steam = steam(S.scene); } S.heavy = {}; if (W3) S.rooms = 9; S.yards = things(); if (W3) S.yards.push({ k: 'cars/truck', x: W3.TRUCK[0], z: W3.TRUCK[1], a: W3.TRUCK[2] * 57.2958, s: 100 }); S.trail = 5; S.hall = ROOMW; S.holds = 3.4; S.plain = 10; S.spare = 29000;
   if (W3 && LOOP.on()) LOOP.prepare(S);
-  const TW = { out: false, step() { }, before(dt) { TW.LP?.before(dt); TW.LI?.before(dt); if (TW.LI?.in) return; TW.WA?.before(); if (TW.late && window.FIRST.done) { TW.late = false; TW.JOB.start(); } if (TW.now && TW.KA !== undefined) { TW.now = false; if (TW.KA) TW.KA.skip(); else TW.plowJob(); } TW.car?.step(dt); TW.CL?.step(dt); TW.GT?.step(dt); TW.KA?.before(dt); }, async join(r, cam, H, q, G, PL) {
+  const TW = { out: false, step() { }, before(dt) { TW.LP?.before(dt); TW.LI?.before(dt); if (TW.LI?.in) return; TW.WA?.before(); if (TW.late && window.FIRST.done) { TW.late = false; TW.JOB.start(); } if (TW.now && TW.KA !== undefined) { TW.now = false; if (TW.KA) TW.KA.skip(); else TW.plowJob(); } TW.car?.step(dt); TW.CL?.step(dt); TW.GT?.step(dt); TW.PS?.before(dt); TW.KA?.before(dt); }, async join(r, cam, H, q, G, PL) {
     const P = H.P, E = ends(S, W3 ? [] : ['west', 'east'], !W3); S.scene.add(E.root); const MK = marks(S); S.scene.add(MK); S.heavy.marks = [2, -2, 9, 2600, 3]; for (const l of E.L) S.heavy[l.id] = [ENDS[l.id], -9, 12, 4100, 4]; if (!W3) for (const z of [-31, 13]) S.heavy['fence' + z] = [2, z, 26, 900, 2];
     const ROOMS = W3 ? [await club(S, H, r, cam, W3.CLUB, ['main']), await guns(S, H, r, cam, W3.GUNSHOP, ['main'])] : []; if (W3) S.guests = () => ROOMS.filter(z => z.now === 'awake').map(z => z.A);
     const WA = await walter(S, H, r, cam), Z = zones([garage(S, r, cam, H, G, rest, () => PL.shade()), WA, { id: 'street', box: W3 ? W3.BOX.street : BOX.street, step: dt => E.step(dt, P.pos), always() { MK.visible = E.root.visible = !S.shut; for (const l of E.L) l.g.visible = !S.thin; E.fences.visible = !S.thin; } }, ...(W3 ? [...ROOMS, ...W3.OPEN.map(id => ({ id, box: W3.BOX[id] }))] : [{ id: 'west', box: BOX.west, most: 1 }, { id: 'east', box: BOX.east, most: 1 }])]);
@@ -44,7 +45,7 @@ export function begin(S) {
     else { G.T = 0; }
     // the way down to the workshop: his lamp in the garage (assets/lift). While he is under the ground nothing up here goes on
     const LI = TW.LI = await ride(S, H, r, cam, { G, idle: () => !TW.KA?.busy }), up = G.step; G.step = dt => { if (!LI.in) up(dt); }; if (q.get('at') === 'lamp') { P.pos.set(GX - .95, .035, 5.45); P.y = .035; P.yaw = Math.PI; H.C.face(0); H.C.snap(P); }
-    const HW = TW.HW = await homeward(S, H, cam, { LI, car: TW.car, idle: () => !TW.KA?.busy && !TW.KA?.home, begin: q.get('at') === 'tunnel' }); TW.CL = classic(S, r, cam, H, q, { car: TW.car, idle: () => !TW.KA?.busy && !TW.KA?.home }); if (W3) TW.GT = greentruck(S, r, cam, H, { car: TW.car, idle: () => !TW.KA?.busy && !TW.KA?.home });
+    const HW = TW.HW = await homeward(S, H, cam, { LI, car: TW.car, idle: () => !TW.KA?.busy && !TW.KA?.home, begin: q.get('at') === 'tunnel' }); TW.CL = classic(S, r, cam, H, q, { car: TW.car, idle: () => !TW.KA?.busy && !TW.KA?.home }); if (W3) TW.GT = greentruck(S, r, cam, H, { car: TW.car, idle: () => !TW.KA?.busy && !TW.KA?.home }); /* the way to the mountains */ if (W3 && !LOOP.on()) TW.PS = pass(S, r, cam, H, TW);
     let armed = false;
     // the conversation in his drive (karen.js): there at once with ?karen=1, else fetched while he dresses; not with ?at=street, not with ?karen=0
     const KA = now => import('./karen.js').then(m => m.karen(S, r, cam, H, { TW, G, now })).then(k => { TW.KA = k; /* while she talks or does her part of the job no blow meets her (../corner/people/struck.js) */ k.p.deaf = () => k.mode !== 'watch' || !!k.job || !!k.home; }).catch(e => console.warn(e)); let asked = q.get('karen') === '0' || TW.out; if (q.get('karen') === '1') await KA(true); if (q.get('plow') === '1') { if (q.get('karen') !== '0') await KA(false); TW.KA ||= null; TW.now = true; }
