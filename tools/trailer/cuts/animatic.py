@@ -11,21 +11,22 @@ GUIDE = json.load(open(G + 'guide_2.json')); SAYS = {k[:2]: t for t, k, _ in GUI
 karen = lambda n, v=.4, take=None: (take or f'santa_ka{n}', dict(says=(v, SAYS[n]), db=-60))
 card = lambda w, who='': ('card', w, who); her = lambda w: ('her', w, ''); draw = lambda n, z0=1.0, z1=1.06, x=.5, y=.5: ('draw', n, (z0, z1, x, y))
 GRUMBLE = ('sv2_ka_1.mp3', FIRST + 64.3 * P, 0)
+END = 's81.1'
 L = [
  (0, 'walk_open', dict(at=.1)), (4, 'calm_lamp', dict(hit=(1.571, 5))), (8, 'bar_pint', dict(at=.6)),
  (12, *karen('01', .2, 'on_ka01')), (24, 'tired_dog', dict(says=(.4, SAYS['02']))),
- (30, 'lot_crowd', dict(hit=(1.3, 31), db=-11)), (32, 'lot_sweep', dict(hit=(1.05, 33), db=-9)), (34, 'lot_gloves', dict(hit=(1.0, 35))), (36, 'lot_jump', dict(hit=(.6, 37))), (38, 'santa_pin', dict(hit=(.574, 39))), (40, 'lot_bomb', dict(hit=(1.97, 41))),
+ (30, 'lot_crowd', dict(hit=(1.3, 31), db=-11)), (32, 'lot_sweep', dict(at=.95, db=-9)), (33, 'lot_bat', dict(hit=(.6, 34))), (35, 'lot_gloves', dict(at=.9)), (36, 'lot_jump', dict(hit=(.6, 37))), (38, 'santa_pin', dict(hit=(.574, 39))), (40, 'lot_bomb', dict(hit=(1.97, 41))),
  (42, 'karen_pin', dict(at=.2, db=-60)),
  (48, 'titan_foot', dict(hit=(1.656, 49))), (50, 'roger_close', dict(at=1.2)), (52, 'titan_tub', dict(hit=(1.252, 53))), (54, 'titan_rocket', dict(hit=(2.0, 55))), (56, 'titan_burst', dict(hit=(.903, 57), db=-7)),
- (58, *karen('04', take='on_ka04')), (64, 'on_grumble', dict(says=(.6, GRUMBLE[1]), db=-60)), (68, *karen('05', .5, 'on_ka05')),
- (72, 'truck_go', dict(at=.5)), (74, 'car_drift', dict(hit=(1.906, 78))), (80, 'drift_wheel', dict(at=1.45)), (83, 'coupe_open', dict(hit=(.8, 84))),
- (86, *karen('06', take='on_ka06')), (91, 'gloria_dance', dict(at=.5)),
- (98, 'slope_jump', dict(at=.75)), (100, 'on_eddie', dict(hit=(.5, 101))), (102, 'santa_walter', dict(hit=(.5, 103))), (104, 'santa_skip', dict(hit=(.5, 105))),
- (106, *karen('07', .3, 'on_ka07')), (110, 'truck_bag', dict(hit=(1.242, 111))), (112, 'on_milk', dict(hit=(.519, 113))),
+ (58, *karen('04', take='on_ka04')), (60.5, 'list_first', dict(at=.35)), (64, 'on_grumble', dict(says=(.6, GRUMBLE[1]), db=-60)), (68, *karen('05', .5, 'on_ka05')),
+ (71.5, 'deer_road', dict(at=3.4)), (75, 'deer_lean', dict(at=2.4)), (80, 'car_drift', dict(hit=(1.906, 84))),
+ (86, *karen('06', take='on_ka06')), (88, 'drift_wheel', dict(at=1.45)), (91, 'gloria_dance', dict(at=.5)),
+ (98, 'slope_jump', dict(at=.75)), (100, 'list_owner', dict(at=.75)), (103, 'list_owner', dict(at=5.1)),
+ (106, *karen('07', .3, 'on_ka07')), (108, 'on_eddie', dict(hit=(.5, 109))), (110, 'truck_bag', dict(hit=(1.242, 111))), (112, 'on_milk', dict(hit=(.519, 113))),
  (120, *karen('09')), (125, 'santa_eyes', dict(at=.3, db=-20)), (126, *karen('10', take='on_ka10')), (130, 'santa_annoyed', dict(at=1.3)),
  (134, 'on_strings', dict(hit=(.7, 135))), (136, 'santa_plug', dict(hit=(1.5, 137))), (139, 'santa_scratch', dict(at=.8)), (141, 'on_kick', dict(hit=(.87, 142))),
  ('s61.76', 'on_stand', dict(at=.2)), (150, 'santa_yep', dict(says=(.65, GUIDE['yep'] + .15), db=-30)), (154, 'walk_boom', dict(says=(0, 65.9), db=-1)),
- (175, 'santa_eyes', dict(says=(.4, SAYS['12']), db=-4)), (178, 'walk_boom', dict(says=(0, 65.9), db=-1)), ('s77.6', 'on_sign', dict(at=1.9, db=8)), ('s82.64', None)]
+ (175, 'santa_eyes', dict(says=(.4, SAYS['12']), db=-4)), (178, 'walk_boom', dict(says=(0, 65.9), db=-1)), ('s77.6', 'on_sign', dict(at=2.3, db=8)), (END, None)]
 # the song by itself, softer while somebody speaks; it stops and starts again with the sign. Every voice stays its own file: exchange one in SAID
 # Colin, Dec 28: "I slept like a baby. It was so quiet last night." instead of "Did you sleep?", the second runs over the cut into the slam; the hedge is out, a pin drops instead
 NEW = [('ka3_hedge_5', 10.6, 1.85, 0), ('ka3_hedge_1', 12.25, 2.05, 2), ('ka3_quiet_pin', 18.4, 1.95, 0)]
@@ -62,4 +63,4 @@ for k, l in enumerate(L[:-1]):
         f = round(a * 30); o.setdefault('db', -5); shots.append([l[1], f / 30, (f + n) / 30, {**o, 'a': round(a, 4)}]); note = f'{l[1]} from {a:.3f} {note}'
     print(f'{t0:8.3f} {l[0]:>6} {off:5.0f}ms {n / 30:5.2f}s {note}')
 song(); A = lambda f: os.path.relpath(f, 'audio')
-json.dump({'shots': shots, 'music': [['an_song', 0, 0, 82.64, 0, 0, .1]], 'sounds': [[A(f'{G}{n}.mp3'), round(t, 3), db] for n, t, _, db in SAID] + [list(GRUMBLE)], 'crf': 29, 'preset': 'fast'}, open(f'{HERE}/animatic.json', 'w'), indent=1); print('all on the beat' if not bad else f'{bad} WRONG'); sys.exit(bad > 0)
+json.dump({'shots': shots, 'music': [['an_song', 0, 0, T(END), 0, 0, .5]], 'sounds': [[A(f'{G}{n}.mp3'), round(t, 3), db] for n, t, _, db in SAID] + [list(GRUMBLE)], 'crf': 29, 'preset': 'fast'}, open(f'{HERE}/animatic.json', 'w'), indent=1); print('all on the beat' if not bad else f'{bad} WRONG'); sys.exit(bad > 0)
