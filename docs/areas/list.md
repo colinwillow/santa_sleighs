@@ -21,3 +21,4 @@ Left flies. Right up: rocket. Right down: parcel. They load apart, so both hands
 - The screen shakes only for a whole house (and a little for a rocket into a green one).
 - Limit 170,000 triangles: a house behind the lens is not drawn, from 32 m on it has no thin lines, from 60 m on no outline (`far` in page.js).
 - Skip and Pat have no voice yet (Colin has not picked one): they only shake the fist.
+- Fire: `assets/fx/boom.js` (`Z.F.at`, `Z.F.small`), the same as everywhere. No drawn stars, rings or discs.
