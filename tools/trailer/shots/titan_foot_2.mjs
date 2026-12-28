@@ -1,0 +1,7 @@
+// INSANE. The titan's foot comes down right before the lens, the lens at the height of a mailbox. It lands about 1.1 s in
+export default { q: 'titan=1', sec: 2.2, pre: .3,
+  async warm(F) { const G = F.g, J = F.J; F.hits = []; const f = F.Z.foot; F.Z.foot = (x, z, ...a) => { F.hits.push([F.t, x, z]); return f(x, z, ...a); };
+    F.tick = () => { const s = Math.sin(G.yaw), c = Math.cos(G.yaw); G.wait = 9; G.hurry = 1; J.pos.set(G.pos.x + s * 95, 34, G.pos.z + c * 95); }; const step = () => { const n = F.hits.length; for (let i = 0; i < 150 && F.hits.length === n; i++) F.run(1 / 30); }; step(); step(); step();
+    const [, x, z] = F.hits.at(-1), s = Math.sin(G.yaw), c = Math.cos(G.yaw), was = (x - G.pos.x) * c - (z - G.pos.z) * s, side = was > 0 ? -1 : 1; const at = F.at = [G.pos.x + s * 16.5 + c * 9.2 * side, G.pos.z + c * 16.5 - s * 9.2 * side];
+    const px = at[0] + s * 10.5 - c * 4 * side, pz = at[1] + c * 10.5 + s * 4 * side; F.c = [px, F.L.floor(px, pz) + 1.2, pz]; F.n0 = F.hits.length; F.note = [G.pos.toArray(), G.yaw, side, F.hits, F.c]; F.run(.85); },
+  cam(t, F) { const h = F.hand(t, 3), g = F.g, hit = F.hits[F.n0], k = hit ? Math.exp(-5 * (t - hit[0])) : 0, j = Math.sin(t * 70) * .45 * k; if (hit) F.note = hit; return { at: [F.c[0] + h[0], F.c[1] + h[1] + j, F.c[2]], look: [F.mix(F.at[0], g.pos.x, .4), 8.5 + j, F.mix(F.at[1], g.pos.z, .4)], fov: 68, near: .1, far: 4200, roll: .04 }; } };
