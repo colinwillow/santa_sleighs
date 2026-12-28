@@ -11,9 +11,9 @@ export const CLUB = { x: MAIN, z: -73.2, a: 0 }, GUNSHOP = { x: 42.5, z: -30.2, 
 const c = clubGround(CLUB, -64), g = gunsGround(GUNSHOP);
 export const CUTS = [...C2, ...c.cuts, ...g.cuts];
 // what no house, pole or car may take: all of the home street's but its two ends; the rooms on Main Street; the three roads that go on one day (scrapyard, drift road, test slope), a barrier stands there; the way through between the gardens
-// where the green truck stands parked: x, z, yaw (greentruck.js)
-export const TRUCK = [38, -15, 0];
-export const KEEP = [[35.8, 40.8, -19, -11.5], ...K2.filter(k => !Object.values(ENDS).some(e => k[0] === e - 3.6)), c.keep, g.keep, [-104, -91, -13, -5], [-104, -91, -65, -57], [-82.5, -74.5, -88, -74], [-41, -38, -58, -12], [-15, -12, -58, -12],
+// where the green truck stands parked: at the kerb right beside his drive, nose to the east. x, z, yaw (greentruck.js)
+export const TRUCK = [6.4, -6.45, Math.PI / 2];
+export const KEEP = [[TRUCK[0] - 3.6, TRUCK[0] + 3.6, -9.4, -4.9], ...K2.filter(k => !Object.values(ENDS).some(e => k[0] === e - 3.6)), c.keep, g.keep, [-104, -91, -13, -5], [-104, -91, -65, -57], [-82.5, -74.5, -88, -74], [-41, -38, -58, -12], [-15, -12, -58, -12],
   /* no car on the verge of Main Street and none in the corner */ [54.3, 56.9, -47, -20], [46, 48.7, -58, -20], [50.6, 56.5, -21.5, -11]];
 // the back street and the hill are wider than the rest (metres more on each side of the road's middle): two cars pass, and he can drift. [road along z, road along x] for the square whose middle is x, z
 // THE WORKS stands straight behind the hill: who comes over the top has it before him
@@ -22,7 +22,7 @@ export const wider = (x, z) => [Math.abs(x - WEST) < 1 && z < 1 ? 1.25 : /* Main
 // where the road is an old winter road: slush, tracks, patches, manholes. Not on home street, that one is ploughed
 const run = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
 export const worn = (x, z) => Math.max(run(40, 48, x), run(-14, -20, z), run(PLOUGHED + 5, PLOUGHED - 3, x));
-export const GAPS = [...G2, [TRUCK[0], -12, 2.3], c.gap, [MAIN - 3, GUNSHOP.z - DOOR.x, 2], [-39.5, -12, 1.9], [-13.5, -12, 1.9], [-39.5, -56.6, 2.2], [-13.5, -56.6, 2.2]];
+export const GAPS = [...G2, [TRUCK[0], -6, 3.3], c.gap, [MAIN - 3, GUNSHOP.z - DOOR.x, 2], [-39.5, -12, 1.9], [-13.5, -12, 1.9], [-39.5, -56.6, 2.2], [-13.5, -56.6, 2.2]];
 // where he has to be for things to wake; the boxes overlap where one goes over into the next
 export const BOX = {
   street: { x0: -42, x1: 42, z0: -31, z1: B2.street.z1, back: B2.street.back, next: ['garage', 'walter'] },
