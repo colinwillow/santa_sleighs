@@ -1,0 +1,8 @@
+{ "name": "Eight houses to break", "ground": "empty", "things": [
+  ["places/road_end",-0.5,-9,0,100],
+  ["places/road_straight",-0.5,17,0,100],
+  ["places/road_straight",-0.5,43,0,100],
+  ["street/pole",4.6,33,0,100],
+  ["yard/pine",-9.6,35,40,100],
+  ["yard/pine",10.4,-14.6,150,100]
+] }
