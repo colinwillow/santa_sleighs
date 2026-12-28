@@ -11,6 +11,8 @@ export const FACE = {
   // where in his paint the colours are taken: [x, y] on the same face
   paint: { white: [.072, .170], black: [.0880, .2335], lid: [-.030, .205], dark: [.140, .0790], tooth: [.1175, .0760] } };
 export function elfFace(B) {
+  // his new head (rogerhead.js) moves by itself, the same handle
+  if (B.rhead) return B.rhead.face;
   const LIFT = .0018, skin = B.kit?.skin || B.skin, sk = skin.skeleton, head = B.bones.mixamorig_Head, hi = sk.bones.indexOf(head), G = skin.geometry, P = G.attributes.position, up = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().extractRotation(sk.boneInverses[hi].clone().invert())), to = new T.Matrix4().makeRotationFromQuaternion(up).multiply(new T.Matrix4().multiplyMatrices(sk.boneInverses[hi], skin.bindMatrix)), back = to.clone().invert();
   const v = new T.Vector3(), at = []; for (let i = 0; i < P.count; i++) at.push(new T.Vector3().fromBufferAttribute(P, i).applyMatrix4(to)); const I = G.index.array, tri = []; for (let i = 0; i < I.length; i += 3) { const t = [I[i], I[i + 1], I[i + 2]], q = t.map(k => at[k]); if (q.every(p => Math.abs(p.x) < .24 && p.y > .0 && p.y < .26 && p.z > 0)) tri.push([t, ...q]); }
   // the skin of his face there, not his nose in front of it: the hindmost there; above the eyes his brow, which hangs over them

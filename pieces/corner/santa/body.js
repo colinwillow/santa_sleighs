@@ -10,6 +10,7 @@ import { U, COMMON, LAMP } from '../look.js';
 import { FIX } from './drunk.js';
 import { head as newHead, NEWHEAD } from './head.js';
 import { mug } from './mug.js';
+import { rogerhead, RHEAD } from '../people/rogerhead.js';
 import { floorAt } from '../../../assets/monsters/path.js';
 // how wide, how deep and how high his short shadow counts, as parts of how tall he is; LEAST: never narrower than this, somebody small is broad; HIGH: so many metres up it is at its smallest, which is LESS smaller
 const WIDE = [.2, .15, .8], HIGH = 2, LESS = .45, LEAST = [.36, .3];
@@ -91,7 +92,7 @@ export function steady(k) { if (!k || k.steady) return k; const u = k.update, hi
   k.update = function () { u.call(k); if (n !== k.bones.length) { n = k.bones.length; good = new Float32Array(n * 16); live = false; } const a = k.boneMatrices, H = k.bones[hips].matrixWorld.elements, ok = H[12] - H[12] === 0 && H[0] - H[0] === 0; let bad = 0; for (let i = 0; i < n; i++) { const e = k.bones[i].matrixWorld.elements, j = i * 16; let sum = 0; for (let q = 0; q < 16; q++) sum += a[j + q]; const x = e[12] - H[12], y = e[13] - H[13], z = e[14] - H[14]; if (ok && sum - sum === 0 && x * x + y * y + z * z < STRAY * STRAY) continue;
       if (!bad++) { if (live && ok) go.fromArray(a, hips * 16).multiply(m.copy(was).invert()); else go.identity(); } k.steady.hits++; k.steady.last = k.bones[i].name; if (live) m.fromArray(good, j).premultiply(go).toArray(a, j); else if (ok) for (let q = 0; q < 16; q++) a[j + q] = a[hips * 16 + q]; }
     if (!bad) { good.set(a.length > n * 16 ? a.subarray(0, n * 16) : a); was.fromArray(a, hips * 16); live = true; } }; return k; }
-const KEPT = new Map(); export async function body(scene, who = ASK) {
+const KEPT = new Map(); export async function body(scene, who = ASK, plain = false) {
   // the solved arms are only fetched to compare (?fix=arms, ?fix=1)
   const W = WHO[who], old = FIX.arms && W.arms ? (await new GLTFLoader().loadAsync(at(W.arms))).animations : [], pic0 = f => picture(at(f), { type: T.UnsignedShort5551Type }), pic = f => W.many ? KEPT.get(f) || (KEPT.set(f, pic0(f)), KEPT.get(f)) : pic0(f), [g, map, glow] = await Promise.all([glb(new GLTFLoader(), at(W.file)), pic(W.map), pic(W.map.replace('.webp', '_lit.webp'))]);
   // his new head (?head=old: the one before) brings a paint of its own: points of it have their place in it from 2 on
@@ -125,6 +126,8 @@ const KEPT = new Map(); export async function body(scene, who = ASK) {
       sunlit(dir); uni.uKey.value.set(dir.x, dir.y * .62, dir.z, 0).normalize(); cast.matrixWorld.copy(ink.matrixWorld); cast.bindMatrixInverse.copy(ink.bindMatrixInverse); mine = true; if (!root.visible) { U.uSsM.value.multiplyScalar(0); return; }
       r.setRenderTarget(rt); r.clear(); r.render(sc, sun); r.setRenderTarget(null); U.uSs.value = rt.depthTexture; U.uSsM.value.multiplyMatrices(sun.projectionMatrix, sun.matrixWorldInverse); } };
   if (NH) me.mug = mug(me);
+  // Roger has a head of his own (?rhead=old: the one before); plain: an elf who is somebody else
+  if (who === 'elf' && RHEAD && !plain) me.rhead = await rogerhead(me);
   // the people of the street, for afar.js
   if (who !== ASK) (scene.userData.folk ||= new Set()).add(me); return me;
 }
