@@ -24,7 +24,7 @@ export const WHO = { santa: { file: './santa2.glb', map: './santa2.webp', hat: [
   // Colin's own model (people/gloria.py); hat, earrings, belly and seat have bones of their own (people/gloria.js)
   gloria: { file: '../people/gloria.glb', map: '../people/gloria.webp', hat: [], ink: .013 },
   // Karen, Colin's own model (people/karen.py): bones `jaw` and `specs` of her own, lens = the glass of her spectacles, a pure tint
-  karen: { file: '../people/karen.glb', map: '../people/karen.webp', hat: [], ink: .013, lens: [1, .92, .68] },
+  karen: { file: '../people/karen.glb', map: '../people/karen.webp', hat: [], ink: .013, lens: [1, .92, .68], mouths: { map: '../people/karen_mouths.webp', at: [1008 / 1792, 165 / 1792, 132 / 1792, 96 / 1792], grid: [4, 2] } },
   // her friend Pat, Colin's own model (people/pat.py): a bone `jaw` that closes the mouth she always has open; her mittens are pieces/town/pal.js
   pat: { file: '../people/pat.glb', map: '../people/pat.webp', hat: [], ink: .013 },
   // Skip Merriweather, the rival, Colin's own model (people/skip.py); brows: people/face.js with skip_face.json; mouths drawn, B.mouth(0 grin .. 8), people/mouths.js
