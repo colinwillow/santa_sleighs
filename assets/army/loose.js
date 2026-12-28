@@ -7,7 +7,7 @@
 import * as T from 'three';
 import { PART, N, boxes } from './man.js';
 // big: a loose piece is so much larger than on him, so that one sees on a phone what flies there. fall: gravity. keep: these stay and can be collected. sink: after so many seconds the others go, in so many. fill, gap: what one is worth in the bag, seconds between two that take off
-export const LOOSE = { big: 1.4, grow: .07, fall: 17, bounce: .36, keep: ['body', 'head'], sink: [4.5, 1.1], fill: .003, gap: [.025, .055], up: [.112, .02] };
+export const LOOSE = { big: 1.4, grow: .07, fall: 15, bounce: .36, keep: ['body', 'head'], sink: [4.5, 1.1], fill: .003, gap: [.025, .055], up: [.112, .02] };
 const V = () => new T.Vector3(), R = Math.random, rnd = (a, b) => a + R() * (b - a), BOX = boxes(), KEEP = LOOSE.keep.map(k => PART.indexOf(k)), sm = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 // how high the snow one sees lies on this ground: the ploughed road has none
 export const snow = (S, x, z) => { const g = S.ground(x, z); return g + (g > .08 ? LOOSE.up[0] : LOOSE.up[1]); };

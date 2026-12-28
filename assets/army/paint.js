@@ -1,9 +1,9 @@
-// The painted sheet of the rifleman, drawn here with lines and all: left half the red ones with the shako, right half the teal ones with the helmet. Chips in the paint are not on it, each man gets his own in the shader (crowd.js). Places on it: SHEET in man.js.
+// The painted sheet of the rifleman, drawn here with lines and all: left half the red ones with the shako, right half the green ones with the helmet: warm and light, or they are lost on the snow's teal shadows. Chips in the paint are not on it, each man gets his own in the shader (crowd.js). Places on it: SHEET in man.js.
 import * as T from 'three';
 import { SHEET } from './man.js';
 const INK = '#15180f', C = {
   red: { coat: '#a8372a', dark: '#7c251e', strap: '#d8cba4', cuff: '#d8cba4', leg: '#cdbf98', legs: '#a3946d', boot: '#24241d', hat: '#25271f', hatl: '#3f4136', band: '#a8372a', stand: '#c3a878', standl: '#8f7750', skin: '#dfa27a', cheek: '#c4553d', hair: '#3b2418' },
-  teal: { coat: '#3d6a5f', dark: '#28493f', strap: '#b9ae86', cuff: '#28493f', leg: '#4c7568', legs: '#33564b', boot: '#1f2923', hat: '#3f6d61', hatl: '#5d8d7e', band: '#28493f', stand: '#3a5f54', standl: '#27443b', skin: '#d99b74', cheek: '#b9503a', hair: '#2f1f16' } };
+  teal: { coat: '#a9b03c', dark: '#6f7626', strap: '#efe2b6', cuff: '#efe2b6', leg: '#e2d5a6', legs: '#b3a674', boot: '#2b2a1c', hat: '#8f9a2e', hatl: '#c6cb5c', band: '#5f6622', stand: '#7f8a2c', standl: '#565e1e', skin: '#e3a67e', cheek: '#c4553d', hair: '#3b2418' } };
 export function paint(size = 512) {
   const cv = document.createElement('canvas'); cv.width = size * 2; cv.height = size; const x = cv.getContext('2d', { willReadFrequently: true });
   ['red', 'teal'].forEach((team, half) => { const c = C[team], red = !half;
