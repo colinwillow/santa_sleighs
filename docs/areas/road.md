@@ -21,6 +21,8 @@ Colin: "I really want more places to drive. We get these new vehicles and I don'
 - Landmarks are plain stand-ins, one function each in `marks.js`: replace the function, the place stays.
 - **Cars** are used as they are (`assets/cars/drive`): `hills.js` adds slope, air, landing and ice after the car's own step. Speeds: `RIDES` in `country.js`.
 - **Jet car in the air:** may go anywhere up to 12 m from the edge (`S.box`); checked over the pass, over and under the bridge, landing on road and ice. The row at the start looks into the country, so nobody flies off over the near edge.
+- **Camera at the wheel:** `chase.js`, one table `CHASE` for every car, only out here (the town keeps `assets/cars/drive/view.js`). Low behind the car, horizon in the upper third, further back and wider with speed and boost; it takes over a slope with a delay, so a crest first hides the view and then opens it; dips on a landing, looks into a bend, stays out of trunks, banks and the bridge. How high and long each car is for it: `RIDES` in `country.js`.
+- **Speed:** `rush.js` (flakes streaming past, snow blown over the road, strokes at the edge only with the boosters), reflector posts every `DRESS.flick` metres on both banks (they fall when hit), trees nearer the road. While he drives, the other vehicles are simple from 2.5 m on.
 - **Sleigh:** 42 m over the ground at most, it looks two seconds ahead and climbs over hills; near the edge it turns round by itself.
 
 ---

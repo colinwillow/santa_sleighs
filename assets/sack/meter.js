@@ -1,5 +1,5 @@
 // THE BAG'S BUTTON SHOWS HOW FULL IT IS (Colin, Dec 27: "a little sack button ... when you're collecting toy pieces it's like filling up"). One steady shape on the glass: the sack's outline, white in it from below as high as K.fill. A piece goes in: it hops and what is in it sloshes. Limp when empty, round and stuffed when full, then it shifts now and then. The bag lies somewhere else: only the outline, and it tugs towards where it lies; a tap finds it (find.js), brighter as long as that is on. No number, no word.
-import { glass, GLASS } from '../glass.js';
+import { glass, GLASS, tapped } from '../glass.js';
 // slosh = [how stiff, how fast it calms], hop the same; per = push per piece; far: metres from him, then it counts as left behind; tug: pixels it leans that way and swings; full: from there on it is stuffed, wobble = seconds between two shifts; run: how fast the level follows
 export const METER = { slosh: [150, 5], hop: [260, 13], per: [5, 46], far: 3, tug: [2.2, 1.5], full: .985, wobble: [3.5, 7], run: 7, /* seconds it slides to the left hand's place and back */ slide: .24 };
 // the bag at `u` (0 limp .. 1 stuffed), b = moving in and out like something soft. Its body and where it is lowest and highest
@@ -9,7 +9,7 @@ export function meter(H, press) {
   const { P, C } = H, b = glass({ slot: 'bag', label: 'sack' }), box = b.el.querySelector('b'), id = 'sk' + ids++; b.el.style.pointerEvents = 'none';
   box.innerHTML = `<svg viewBox="0 0 32 32" width="33" height="33" style="position:static;display:block;overflow:visible;filter:drop-shadow(0 0 .8px rgba(6,10,8,1)) drop-shadow(0 0 2px rgba(6,10,8,.6))"><defs><clipPath id="${id}"><path/></clipPath></defs><g><path class="n" fill="#fff" d="M12.700 9.400 L10.600 4.600 Q13 6 16 4.400 Q19 6 21.400 4.600 L19.300 9.400 Z"/><path class="i" fill="#fff" clip-path="url(#${id})"/><path class="o" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/></g></svg>`;
   const g = box.querySelector('g'), clip = box.querySelector('clipPath path'), inside = box.querySelector('.i'), line = box.querySelector('.o'); let shown = null, can = false, seen = null, last = null, s = 0, sv = 0, hop = 0, hv = 0, wait = 4, t = 0, away = 0, drawn = '', lean = 0;
-  b.show(false); b.el.addEventListener('pointerdown', e => { if (!press) return; e.preventDefault(); e.stopPropagation(); if (!can) return; b.pop(.86); press(); });
+  b.show(false); tapped(b.el, () => { if (!press || !can) return; b.pop(.86); press(); });
   // IN HIS LEFT HAND IT SITS IN THE LEFT HAND'S PLACE (Colin, Dec 28), let go it slides back to its own. There the weapon button under it takes the finger (weapons/arm.js, bagged)
   let lit = false, low = null; const put = () => { b.el.style.transform = low ? `translateY(${innerWidth > innerHeight ? -GLASS.gap1 : 3 * GLASS.gap}px)` : ''; }; b.el.style.transition = `opacity .16s, transform ${METER.slide}s cubic-bezier(.3,1.25,.5,1)`; addEventListener('resize', put);
   return { b, get low() { return low; }, press() { if (can) { b.pop(.86); press(); } }, step(K, dt, next, find) {
