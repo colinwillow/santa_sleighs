@@ -12,7 +12,7 @@ const c = clubGround(CLUB, -64), g = gunsGround(GUNSHOP);
 export const CUTS = [...C2, ...c.cuts, ...g.cuts];
 // what no house, pole or car may take: all of the home street's but its two ends; the rooms on Main Street; the three roads that go on one day (scrapyard, drift road, test slope), a barrier stands there; the way through between the gardens
 // where the green truck stands parked: at the kerb right beside his drive, nose to the east. x, z, yaw (greentruck.js)
-export const TRUCK = [6.4, -6.45, Math.PI / 2];
+export const TRUCK = [7.7, -5.95, Math.PI / 2];
 export const KEEP = [[TRUCK[0] - 3.6, TRUCK[0] + 3.6, -9.4, -4.9], ...K2.filter(k => !Object.values(ENDS).some(e => k[0] === e - 3.6)), c.keep, g.keep, [-104, -91, -13, -5], [-104, -91, -65, -57], [-82.5, -74.5, -88, -74], [-41, -38, -58, -12], [-15, -12, -58, -12],
   /* no car on the verge of Main Street and none in the corner */ [54.3, 56.9, -47, -20], [46, 48.7, -58, -20], [50.6, 56.5, -21.5, -11]];
 // the back street and the hill are wider than the rest (metres more on each side of the road's middle): two cars pass, and he can drift. [road along z, road along x] for the square whose middle is x, z
