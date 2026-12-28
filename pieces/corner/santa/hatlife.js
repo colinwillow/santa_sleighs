@@ -4,6 +4,7 @@
 //   mode: head (on it) | off (in the air; why: sprint fall dash shot hit storm throw) | hand (hatthrow.js has it)
 //   L.take(), L.give()  the long throw takes it and gives it back; whoever has it may set O.hold(head), called here last before the picture, and null it again (monsters/hollowfight.js: flat on his head)      L.storm(on, heat), L.kick()  the snowballs (assets/weapons/snowballs.js)      L.shot(strength, yaw)  he shoots      L.struck(dir, bite, big)  he is hit      L.home()  come now      L.sit()  on his head at once, only where nobody sees it
 // ?hat=1 or the hat on the pause menu: three sliders (hattune.js)
+import { floor as snowTop } from '../people/floor.js';
 import * as T from 'three';
 import { hatOff } from './hatoff.js';
 import { say } from '../../../assets/sound.js';
@@ -96,7 +97,7 @@ export async function hatLife(S, H, X) {
     if (back > 0) { inPic(A.p, c); const d = Math.max(.6, c.z), x = side * K.far.side; n.copy(hv); inPic(n, n); const ex = (x - c.x) * tx * d, ey = (Math.min(.75, n.y + K.far.up) - c.y) * ty * d; want.addScaledVector(cr, clamp(ex * 1.8, -1.6, 1.6) * back); if (D > .8) want.y += clamp(ey * 1.8, -1.2, 1.2) * back; }
     // ---- its speed goes there softly
     const g = sm(Math.max(0, loose) / K.loose), most = T0 / K.soft * (.3 + .7 * g) * h; b.subVectors(want, A.v).multiplyScalar(1 - Math.exp(-(5 + 17 * g) * h)); const dv = want.y - A.v.y, down = why === 'flip' && spinT > K.fling.wait && (dv < 0 || A.v.y < -.8) ? dv * (1 - Math.exp(-K.fling.after[3] * (dv < 0 ? 1 : 2) * h)) : null; if (b.length() > most) b.setLength(most); if (down !== null) b.y = down; A.v.add(b); A.p.addScaledVector(A.v, h); if (!ghost) walls(h);
-    const low = S.ground(A.p.x, A.p.z) + O.sill * small + .02; if (A.p.y < low && low - A.p.y < 1) { A.p.y = low; A.v.y = Math.max(A.v.y, 0); }
+    const low = snowTop(S, A.p.x, A.p.z) + O.sill * small + .02; if (A.p.y < low && low - A.p.y < 1) { A.p.y = low; A.v.y = Math.max(A.v.y, 0); }
     // ---- how it stands: level, leaning a little into its way, one slow wide sway; upright and still as it comes near
     const W = K.sway, k = sm((full3 - .3) / .9) * FEEL.sway * sm(t / .5), ph = swing * 6.2832 / W.every, sw = Math.sin(ph) * k; yaw += Math.atan2(Math.sin(P.yaw - yaw), Math.cos(P.yaw - yaw)) * (1 - Math.exp(-3 * h)); const rx = cr.x, rz = cr.z, ln = .022, tl = W.deg * rad * Math.cos(ph) * k; if (O.wind) { const N = K.wind, v1 = Math.hypot(A.v.x, A.v.z), g1 = N.deg * rad * sm((v1 - N.from) / (N.full - N.from)) * sm((full3 - N.off[0]) / N.off[1]) / (v1 || 1), s1 = 1 - .6 * Math.min(1, g1 * v1); stands(yaw, -A.v.x * g1 + rx * tl * s1, -A.v.z * g1 + rz * tl * s1, N.deg * rad * 1.1); } else stands(yaw, A.v.x * ln + rx * tl, A.v.z * ln + rz * tl); q.slerp(qa, 1 - Math.exp(-7 * h)); at.set(rx * W.wide * sw, -Math.abs(sw) * W.wide * .22, rz * W.wide * sw);
     brim(h, 0);

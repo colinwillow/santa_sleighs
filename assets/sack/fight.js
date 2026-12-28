@@ -1,5 +1,6 @@
 // The sack in a fight: what the round swing meets, small ones that fly, and the things that roll out when he is bitten. Used by index.js only.
 // Monsters are S.foes (assets/monsters/hunt.js): { pos, r, h, alive, hit(power, point, dir), take, fly, put, hold, shove }.
+import { floor as snowTop } from '../../pieces/corner/people/floor.js';
 import * as T from 'three';
 import { make } from '../kit.js';
 // power, throw and push: [empty, full]. small: up to this size they fly. near: from here on he swings instead of letting go
@@ -25,7 +26,7 @@ export function fight(S, H, C, sound, refill) {
   function spill(from, dir, n) { for (let i = 0; i < n && pool.length && C.fill > LOST; i++) { const o = pool.shift(), y = (Math.random() - .5) * 1.8, c = Math.cos(y), s = Math.sin(y); S.scene.add(o.A.root); things.push({ o, p: from.clone(), v: V(dir.x * c + dir.z * s, 0, dir.z * c - dir.x * s).multiplyScalar(2.2 + Math.random() * 1.6).setY(3 + Math.random()), q: new T.Quaternion().random(), t: 0, back: 0 }); refill(-LOST); } }
   // it rolls about its middle until it lies; then he only has to walk over it
   function roll(o, dt, home) { o.t += dt; const r = o.o.r; if (o.back) { o.back += dt / .42; const k = Math.min(1, o.back); home(a); o.p.lerpVectors(o.from, a, k * k * (3 - 2 * k)); o.p.y += Math.sin(k * Math.PI) * .8; if (k >= 1) { o.o.A.root.removeFromParent(); pool.push(o.o); refill(LOST); sound('sk_cloth', .6, 1.2); sound('sk_rattle', .3, 1.3); return false; } }
-    else { o.v.y -= BLOW.fall * dt; b.copy(o.p).addScaledVector(o.v, dt); if (wall(b.setY(b.y - r), r)) { o.v.x *= -.4; o.v.z *= -.4; } o.p.addScaledVector(o.v, dt); const h = S.ground(o.p.x, o.p.z) + r; if (o.p.y < h) { if (o.v.y < -1.2) { sound('sk_tok', Math.min(.7, -o.v.y * .14), 1.1); o.v.y *= -.35; } else o.v.y = 0; o.p.y = h; const s = Math.exp(-1.9 * dt); o.v.x *= s; o.v.z *= s; } const l = Math.hypot(o.v.x, o.v.z); if (l > .12) o.q.premultiply(q.setFromAxisAngle(d.set(o.v.z / l, 0, -o.v.x / l), l * dt / r)); else o.v.x = o.v.z = 0;
+    else { o.v.y -= BLOW.fall * dt; b.copy(o.p).addScaledVector(o.v, dt); if (wall(b.setY(b.y - r), r)) { o.v.x *= -.4; o.v.z *= -.4; } o.p.addScaledVector(o.v, dt); const h = snowTop(S, o.p.x, o.p.z) + r; if (o.p.y < h) { if (o.v.y < -1.2) { sound('sk_tok', Math.min(.7, -o.v.y * .14), 1.1); o.v.y *= -.35; } else o.v.y = 0; o.p.y = h; const s = Math.exp(-1.9 * dt); o.v.x *= s; o.v.z *= s; } const l = Math.hypot(o.v.x, o.v.z); if (l > .12) o.q.premultiply(q.setFromAxisAngle(d.set(o.v.z / l, 0, -o.v.x / l), l * dt / r)); else o.v.x = o.v.z = 0;
       if (o.t > .9 && !S.down && Math.hypot(o.p.x - P.pos.x, o.p.z - P.pos.z) < PICK && Math.abs(o.p.y - P.pos.y) < 1) { o.back = 1e-3; o.from = o.p.clone(); } }
     const g = o.o.A.root; g.quaternion.copy(o.q); g.position.copy(o.p).sub(a.copy(o.o.mid).applyQuaternion(o.q)); return true; }
   function step(dt, home) { if (!asked && S.foes?.length) fetchThings();

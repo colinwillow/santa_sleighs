@@ -116,3 +116,12 @@ Drawings: images/feedback/push/places/1_cave.jpg, 2_company.jpg. Nothing of this
 ## WHEN HE LOSES THE BAG (Colin, 2026-12-27, NOT settled)
 "I don't want it to be annoying ... he has it more, but then if he gets hit, he drops it, rather than him just dropping it by jumping or whatever. I like the dynamic where he picks it up and drops it on his own, it feels good."
 Being built for him to try (`?bagkeep=0` = as before): his own moves never cost him the bag, it goes onto his back; he lets go when he wants to or shoots with both hands; only a BIG hit knocks it off, not again for about 10 s.
+
+## TOO BIG FOR NOW (Colin, 2026-12-28, thinking aloud; nothing built)
+"Things that you try to do that you're unable to do ... some of the bigger titan toys are unconquerable unless you have something equivalent to a rocket launcher ... they try it and then they can't, and there's some sort of hint, Santa says maybe I should go back to the drawing board or need heavier artillery."
+Producer's rules so that it is fun and not unfair:
+- You SEE at once that it does nothing: shot bounces off with a clang, not one scratch, the titan doesn't even turn round, or flicks him away. Never a health bar that goes down slowly.
+- It costs nothing: no game over. He is thrown over three roofs, lands in the snow near home, hat comes after him.
+- You see WHY, and that is the hint: a riveted belly plate (something explosive), a wind-up key in the back too high up (the truck's winch), hot coal inside (snow cannon). The thing that helps already exists somewhere in town, seen before.
+- Then the hint in words, from Murray (docs/STORY.md), as a suggestion, never an order; a clearer one only after the second and third try.
+- He may stomp through the background nights before. When you come back with the right thing, it falls fast and BIG.
