@@ -6,3 +6,5 @@ Drawings images/feedback/push/ducks: 1_yard, 2_pond, 3_bomb (docs/vision/gen_duc
 3. **Everywhere:** one single duck in places where it has no business. Every one squeaks when stepped on or hit. No counter on the screen.
 4. **The duck bomb** (idea, only on Colin's word): thrown, squeaks; toys come closer, curious; it swells up; bang, feathers. A LURE, which neither ornament nor Molotov is.
 5. More summer in winter, one per street at most: sprinkler frozen in full spray, sun umbrella as a snow roof, wading pool as a sled, tanning reflector, water slide of ice. People are cheerful there, never the butt of the joke.
+
+**THE MAN IN THE LAWN CHAIR (Colin: "that was pretty good", wants to model him):** images/feedback/push/ducks/lawn_sheet.jpg (front, side, back; standing) and lawn_extras.jpg (swim ring, sunglasses, chair, milk with umbrella, duck, flamingo: these WE build, also as reference for the yard). Name open. Mouth closed and smooth, drawn mouths later.
