@@ -7,6 +7,7 @@ import * as T from 'three';
 import { Build } from '../corner/build.js';
 import { duck, crown, CROWN, WATER, SIZE } from '../../assets/summer/duck.js';
 import { POND as ICE, inHole, inIce, spots } from '../../assets/summer/pond.js';
+import { loadSet, materialsFor } from '../../assets/kit.js';
 import { addSounds, say } from '../../assets/sound.js';
 import { floor } from '../corner/people/floor.js';
 import { POND, LONE } from './plan3.js';
@@ -26,7 +27,9 @@ const level = (x, z) => { if (Math.abs(x - POND.x) > 6.4 || Math.abs(z - POND.z)
 export function icy(S) { const was = S.ground; S.ground = (x, z) => level(x, z) ?? was(x, z); }
 export function ducks(S, H, { TW }) {
   addSounds('ducks', { one: { duck: ['vat_squeak_1', 'vat_squeak_2', 'vat_squeak_3'], duck_wet: ['st_splash_1', 'st_splash_2'] } });
-  const { P } = H, M = S.mats, MANY = [many(M.solid), many(M.hull)], N = DUCK.many + LONE.length, root = new T.Group(), L = []; root.name = 'ducks'; root.userData.unread = true; S.scene.add(root);
+  const { P } = H, M = S.mats, MANY = [many(M.solid), many(M.hull)], N = DUCK.many + LONE.length, root = new T.Group(), L = []; root.name = 'ducks'; root.userData.unread = true; S.scene.add(root); root.visible = false;
+  // their paint is the sheet of the summer things; until it is there nobody sees them
+  loadSet('summer').then(s => materialsFor(s)).then(X => { const m = many(X.solid); for (const c of root.children) if (c.material === MANY[0]) c.material = m; root.visible = true; }).catch(e => console.warn('ducks', e));
   const forms = (low, n) => { const B = new Build(); duck(B, { low, mid: !low }); const ms = B.meshes(M).filter(m => m !== B.made.L), out = []; for (const m of ms) { const h = m === B.made.hull; if (h && low) continue; const c = new T.InstancedMesh(m.geometry, MANY[+h], n); c.frustumCulled = false; c.userData.noShadow = 1; c.visible = false; if (h) c.userData.ink = 1; root.add(c); out.push(c); } return out; };
   const FINE = forms(false, N), FAR = forms(true, N), CR = new T.Group(); { const B = new Build(); crown(B); for (const m of B.meshes(M)) if (m.geometry.attributes.position.count) { m.userData.noShadow = 1; CR.add(m); } CR.matrixAutoUpdate = false; CR.visible = false; root.add(CR); }
   const m4 = new T.Matrix4(), m2 = new T.Matrix4(), q = new T.Quaternion(), q2 = new T.Quaternion(), sc = V(), a = V(), b = V(), eye = V(), ear = new T.Object3D(); S.scene.add(ear);

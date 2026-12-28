@@ -1,6 +1,14 @@
 // What the summer things share.
 import { TAU, SNOW, limb, lerp, geo } from '../yard/util.js';
 import * as T from 'three';
+// the painted sheet of the set (plates.py): [x, y, w, h] in points of 2048
+export const PL = { yellow: [0, 0, 512, 512], pink: [512, 0, 512, 512], feathers: [1024, 0, 768, 512], vinyl: [0, 512, 1024, 512], ice: [1024, 512, 1024, 1024], leaf: [0, 1024, 512, 341], trunk: [512, 1024, 512, 341], ring: [0, 1365, 768, 341], rust: [0, 1706, 512, 341], alu: [512, 1706, 512, 341], pale: [768, 1365, 256, 341], web_red: [1024, 1536, 512, 256], web_cream: [1536, 1536, 512, 256] };
+// paint(B, 'pink', (x, y, z, u, v) => [across, up]) = the same builder, but whatever is made with it wears that picture, laid on as the function says (0 .. 1, held inside). c: 0xffffff = as painted
+export function paint(B, name, f, c = 0xffffff, e = .1) { const Q = Object.create(B); Q.add = (g, o = {}) => { const P = g.attributes.position, W = g.attributes.uv, n = new Float32Array(P.count * 2); for (let i = 0; i < P.count; i++) { const [a, b] = f(P.getX(i), P.getY(i), P.getZ(i), W ? W.getX(i) : 0, W ? W.getY(i) : 0); n[i * 2] = Math.min(1, Math.max(0, a)); n[i * 2 + 1] = Math.min(1, Math.max(0, b)); } g.setAttribute('uv', new T.BufferAttribute(n, 2)); B.add(g, { ...o, t: undefined, snow: 0, pl: PL[name], c, e: Math.max(e, o.e || 0) }); return Q; }; return Q; }
+// back and forth between 0 and 1: a picture that repeats without a seam
+export const fold = x => { x = Math.abs(x % 2); return x > 1 ? 2 - x : x; };
+// tubes of worn aluminium
+export const tubes = B => paint(B, 'alu', (x, y, z, u, v) => [fold(v * .9 + x), .30 + u * .35], 0xffffff, .12);
 export const ALU = { c: 0xaab4ae, t: 'metal', gloss: 1 }, ICE = { c: 0xa9d8cb, e: .35, ink: 0 };
 export function icicle(B, x, y, z, l, r = .014) { const g = new T.ConeGeometry(r, l, 5); g.rotateX(Math.PI); g.translate(x, y - l / 2, z); B.add(g, ICE); }
 export const ring = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n * TAU, i));
