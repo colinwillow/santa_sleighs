@@ -113,7 +113,7 @@ export function room(P, o = {}) {
     m.off = Math.max(0, Math.min(1, (m.off || 0) + (m.aside > 0 && m.want !== null ? dt / .38 : -dt / .6))); if (m.aside > 0 && m.ph !== 'in') m.aside -= dt; m.who?.aside(m.off);
     if (m.rest > 0 && (m.rest -= dt) <= 0 && m.want === null && m.ph === 'there') send('back'); m.flow = Math.max(0, m.flow - dt); p.jug_stream.scale.setScalar(m.flow > 0 ? 1 : .0001); p.milk_in.visible = m.lv > .01; p.milk_in.scale.y = Math.max(.01, m.lv * BIG * .9); p.milk_air.position.y = m.lv * BIG * .9; p.milk_air.scale.y = .21 - m.lv * BIG * .9;
     dish.x += (dish.to - dish.x) * (1 - Math.exp(-4 * dt)); p.cakes.position.x = dish.x; };
-  let was = null, me = null; const show = (p, on) => { for (const n of ['guests', 'gaze', 'gaze_body', 'gaze_deer', 'gaze_eyes', 'gaze_mug']) if (p[n]) p[n].visible = !on; for (const n in p) if (!OUTER.has(n) && !/^puff/.test(n)) p[n].visible = on; };
+  let was = null, me = null; const show = (p, on) => { for (const n of ['guests', 'gaze', 'gaze_body', 'gaze_deer', 'gaze_eyes', 'gaze_mug']) if (p[n]) p[n].visible = !on; for (const n in p) if (!OUTER.has(n) && !/^(puff|gaze)/.test(n)) p[n].visible = on; };
   // everything in here that can move answers the hand button: [part of the name, where, how near his finger, how far he may stand]
   const does = [['coffee_pour', [-3.2, y + 1.25, zb + .4], .42, 2.9], ['till_ring', [.25, on + .25, CZ], .3, 2.7], ['hatch_ring', [2.95, y + 1.4, zb], .5, 3.4], ['wc_knock', [5.3, y + 1.1, -1.75], .6, 1.8], ['gum_turn', [-2.3, y + .9, 2.5], .32, 1.6], ['coats_swing', [5.86, y + 1.2, -.5], .4, 1.6]].filter(d => acts[d[0]]);
   // the piece that gets the light edge of the hand button

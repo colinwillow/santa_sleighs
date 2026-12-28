@@ -26,7 +26,7 @@ export function sweep(B, w, a, b, prof, o = {}) {
   return B.add(geo(pos, nor, uv, ix), { keepUV: [1, 1], ...o });
 }
 // polished half round bars, one above the other: light on top, dull front, dark below
-export function ribs(B, w, a, b, y, h, n, d = .05, o = {}) { const k = h / n, z = o.off || 0; for (let i = 0; i < n; i++) { const q = y + i * k; sweep(B, w, a, b, [[z, q], [z + d, q + k * .28]], { c: CH.lo, ink: 0, ...o }); sweep(B, w, a, b, [[z + d, q + k * .28], [z + d, q + k * .70]], { c: CH.mid, t: 'metal', ink: 0, ...o }); sweep(B, w, a, b, [[z + d, q + k * .70], [z, q + k]], { c: CH.hi, e: .25, ink: 0, ...o }); } }
+export function ribs(B, w, a, b, y, h, n, d = .05, o = {}) { const k = h / n, z = o.off || 0; for (let i = 0; i < n; i++) { const q = y + i * k; sweep(B, w, a, b, [[z, q], [z + d, q + k * .28]], { c: CH.lo, ink: 0, ...o }); sweep(B, w, a, b, [[z + d, q + k * .28], [z + d, q + k * .70]], { c: CH.mid, t: 'car', ink: 0, ...o }); sweep(B, w, a, b, [[z + d, q + k * .70], [z, q + k]], { c: CH.hi, e: .25, ink: 0, ...o }); } }
 // a loop round a hole with soft corners, as [s, y] points, and its partner on the edge of the panel
 export function hole(w, a, b, y0, y1, q, box) {
   const [A, Bb, Y0, Y1] = box, H = [], O = [], add = (s, y, S, Y) => { H.push([s, y]); O.push([S, Y]); }, mid = (p, r) => w.cuts.filter(c => c > p + .01 && c < r - .01), K = [0, .25, .5, .75, 1];
@@ -40,8 +40,8 @@ const grow = (H, cx, cy, d) => H.map(([s, y]) => { const x = s - cx[0], z = y - 
 // a wall panel with one window in it: panel, proud frame, reveal. face = off of the panel, deep = off where the reveal ends (smaller = towards the inside)
 export function pane(B, w, box, win, q, face, deep, o = {}) {
   const [a, b, y0, y1] = win, { H, O } = hole(w, a, b, y0, y1, q, box), M = (L, f) => L.map(([s, y]) => pt(w, s, f, y)), c = [(a + b) / 2, (y0 + y1) / 2], sg = Math.sign(face - deep) || 1, fr = o.frame ?? .055, G = grow(H, c, 0, fr), pr = face + sg * .03;
-  skin(B, M(H, face), M(O, face), { c: CH.steel, t: 'metal', ink: 0, ...o.wall });
-  if (fr) { skin(B, M(H, pr), M(G, pr), { c: CH.hi, t: 'metal', ink: .011, ang: 60, ...o.trim }); skin(B, M(G, pr), M(G, face), { c: CH.lo, ink: 0, ...o.trimSide }); }
+  skin(B, M(H, face), M(O, face), { c: CH.steel, t: 'car', ink: 0, ...o.wall });
+  if (fr) { skin(B, M(H, pr), M(G, pr), { c: CH.hi, t: 'car', ink: .011, ang: 60, ...o.trim }); skin(B, M(G, pr), M(G, face), { c: CH.lo, ink: 0, ...o.trimSide }); }
   skin(B, M(H, deep), M(H, pr), { c: 0x5b5848, ink: .008, ang: 60, ...o.reveal }); return H;
 }
 // flat pane filling a hole loop at depth off
