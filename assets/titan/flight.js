@@ -17,7 +17,7 @@ export function flight(L, g) {
     let up = -Math.sign(y) * Math.abs(y) ** 1.25 * FLY.climb; up = Math.min(up, clamp((ARENA.high - J.pos.y) * .06, -.4, 1)); const s0 = J.slope; J.slope = damp(J.slope, up, FLY.pitchIn, dt);
     // a sideways dodge, once round itself
     if (W.roll && J.wait <= 0) { J.rollT = FLY.roll.time; J.rollD = W.roll > 0 ? 1 : -1; J.wait = FLY.roll.time + FLY.roll.wait; J.events.push(['roll', J.rollD]); } let side = 0; if (J.rollT > 0) { J.rollT = Math.max(0, J.rollT - dt); const k = 1 - J.rollT / FLY.roll.time; J.roll = -J.rollD * sm(0, 1, k) * 6.2832; side = J.rollD * FLY.roll.side * Math.sin(Math.PI * Math.min(1, k * 1.1 + .05)); if (!J.rollT) J.roll = 0; }
-    const cp = Math.cos(J.slope), fx = Math.sin(J.yaw), fz = Math.cos(J.yaw); J.vel.set(fx * cp * J.v - fz * side, Math.sin(J.slope) * J.v, fz * cp * J.v + fx * side).add(J.kick); J.kick.multiplyScalar(Math.exp(-2.1 * dt)); J.pos.addScaledVector(J.vel, dt);
+    const cp = Math.cos(J.slope), fx = Math.sin(J.yaw), fz = Math.cos(J.yaw); J.vel.set(fx * cp * J.v - fz * side, Math.sin(J.slope) * J.v, fz * cp * J.v + fx * side).add(J.kick.clampLength(0, 60)); J.kick.multiplyScalar(Math.exp(-2.1 * dt)); J.pos.addScaledVector(J.vel, dt);
     // roofs and snow: it is lifted over them, just so
     const f = Math.max(L.floor(J.pos.x, J.pos.z), L.floor(J.pos.x + J.vel.x * .22, J.pos.z + J.vel.z * .22) - 1) + ARENA.low; J.skim = clamp(1 - (J.pos.y - f) / 3, 0, 1); if (J.pos.y < f) { if (J.vel.y < -9 && J.bump <= 0) { J.events.push(['skim', -J.vel.y]); J.bump = .3; } J.pos.y = damp(J.pos.y, f, 16, dt); if (J.slope < 0) J.slope = damp(J.slope, .03, 12, dt); if (J.kick.y < 0) J.kick.y = 0; }
     // the giant himself, towers, steeples
