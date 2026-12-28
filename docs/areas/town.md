@@ -185,6 +185,12 @@ Where the built part stops there is a reason one can see (`ends.js`): west a fal
 - **Still visible, because of the model:** camper (red stripe, door, wreath are missing in the simple one), pickup (grille, bumper, lamps), cocoa cart and barrel organ (wheels), the meek snowman's little fence: `images/feedback/push/pop/worst.jpg`.
 - Film: `images/feedback/push/pop/no_pop.mp4`. Not on a phone yet.
 
+### Lighter sideways (Dec 28)
+The most in the picture while he walks and the camera turns, 844 x 390, headless, no phone: his drive 183,000 -> 166,000 triangles, Home Street 199,000 -> 155,000, Main Street up to 212,000 -> 177,000. All in `pieces/corner/afar.js`:
+- A house was drawn whole until its simple form had been worked out. What stands farthest off is worked out first now, and houses that are there but not looked at yet are done in idle frames.
+- Snow banks from 20 m on (`AFAR.drift`) and the look into the garage through its open gate (`AFAR.inside`) have simple forms, only in a wide picture.
+- Tried and dropped: leaving out the smallest triangles of the room. The armchair and the things on the shelf went with them.
+
 ## The houses of Home Street (Dec 28): `assets/homestreet/`
 - The porch house of the start page as a house of its own (`porch.js`): built by the same code as there, plus sides, back and lean-to roof. It stands across from his gate (`PORCH` in `plan.js`), in place of the tower house; its wires: `WIRES` in `yards.js`. Real one 15,308 triangles and 5 draws, simple ones 5,637 and 4,312 inside the mesh of the square.
 - Picture, night and day: `images/feedback/push/pop/porch_house.jpg`. More houses only when there is a yes for this one.
