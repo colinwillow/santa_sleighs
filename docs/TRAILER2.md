@@ -72,3 +72,14 @@ GLORIA = `gloria_dance.mjs`, one shot of 4 s, camera slowly round them, dancing 
   k1 "(yawn) Nick... Hi. I haven't had my coffee." -> over HIS tired face "I slept like a baby." (ka3_hedge_5, from 10.60 s) and "It was so quiet last night." (ka3_hedge_1, from 12.25 s), which runs over the cut into the slam and the shotgun -> raccoons (ka3_hedge_3) in the hedge's place -> the giant foot. OUT: "Did you sleep? I didn't sleep." and the hedge. No beat of the picture moves.
 - **CORRECTION (Colin): NO RACCOONS.** "I slept like a baby. It was so quiet last night. Those made sense together, but the raccoons imply the opposite." The first two stay as placed. In the hedge's place now, proposal of the producer: "You could hear a pin drop." (ka3_quiet_pin, from 18.40 s) -> giant foot. Hear: trailer2/new_lines_2.mp4. Spares: ka3_quiet_peep, ka3_quiet_peace (too long for the gap). Rule: what she says stays consistent; only the PICTURES contradict her.
 - **BAR SHOT, decided by Colin:** framing of the first santa_bar (trailer/bar_stills.jpg, top). Nick casually takes down a pint of milk, wobbles a little; on the stage in the background a dancer does her number, small, just there. "A perfect way to show that trashy vibe without showing too much." His arm must be right (it was twisted and huge). A quick cut.
+
+---
+# CUT 6: THE LIST (producer, Dec 28, after looking at cut 5 in stills). Nothing is rebuilt before Colin has spoken about cut 5
+Cut 5 is `animatic5.mp4` and `animatic5_barlate.mp4` WITHOUT the truck chase (4249c6b6).
+1. **Truck chase** (`chase_side`): goes in once WEAPONS has the new muzzle fire and CLUB the repaired ground (it was broken from .75 to 2.2 s). Its place: beats 93 to 98, at 39.9 s, second 2.0 of the take (the fireball) on beat 96. For it coupe_open 88 to 90, Gloria 90 to 93, snowboard 98, Walter's house 100 (from second 1.1 of the take), Walter 102. Bar late: Gloria from 89.5, bar 91.5 to 93.
+2. **Flat stars out** (Colin: none, anywhere). Red and white on every blow (14.5 and 15 s, all the parking lot shots): `assets/fx/strike.js`, `FX.hit`, the card `C.star`, in the drawing `strike.webp`; the large red and white pieces round it are `add` in `WHAT`. Yellow spiky star at 68 s, one picture long: `assets/houses/blast.js`, `X.add('flash', ...)` where the bulb goes. Then film the parking lot shots and `walk_boom` again.
+3. **Old fireballs** with large flat round blobs: 16 s, 49.5 to 50 s (behind the milk). WEAPONS is remaking the fire; film again after that.
+4. **Walter** (43 s): a new head by Colin, SANTA is putting it on; then `walter_fist` again.
+5. **The level middle**: after Colin's word clearly louder and denser from 38 to 50 s, then a breath before "You never did my lights".
+6. **Snowboard** (41 s): he is a dot in the sky. Closer, from below, board and face filling the picture.
+7. **New muzzle fire** in every shot in which a gun fires.
