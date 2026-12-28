@@ -31,7 +31,7 @@ if S3:
     q=P/H;sel=np.where((q[:,0]<-.13)&(q[:,0]>-.23)&(q[:,2]>.868)&(q[:,1]>.12))[0];bc3=(q[sel].min(0)+q[sel].max(0))/2;print('BOB',len(sel),bc3,q[sel].min(0),q[sel].max(0))
     HP=[(-.035,.06,.965),(-.085,.125,.968),(-.135,.17,.940),tuple(bc3),tuple(bc3+np.array([-.005,.005,-.04]))]
 bpy.context.view_layer.objects.active=arm;arm.select_set(True);bpy.ops.object.mode_set(mode='EDIT');eb=arm.data.edit_bones
-root=eb.new('root');root.head=(0,0,0);root.tail=(0,.15,0);root.use_deform=False;eb['mixamorig_Hips'].parent=root;eb['mixamorig_Hips'].use_connect=False
+root=eb.get('root') or eb.new('root');root.parent=None;root.head=(0,0,0);root.tail=(0,.15,0);root.use_deform=False;eb['mixamorig_Hips'].parent=root;eb['mixamorig_Hips'].use_connect=False
 def chain(par,names,pts):
     p=eb[par]
     for i,n in enumerate(names): b=eb.new(n);b.head=Vector(pts[i])*H;b.tail=Vector(pts[i+1])*H;b.parent=p;p=b
