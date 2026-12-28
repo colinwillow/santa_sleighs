@@ -216,3 +216,5 @@ The most in the picture while he walks and the camera turns, 844 x 390, headless
 - **Camper and pickup from afar** (`assets/cars`) have stripe, door with wreath, lamps, grille; a few flat pieces each, no new shape.
 - **Lighter upright too:** `AFAR.slush` (snow banks further off), `AFAR.inside` (the look into the garage), from 14 m down the street only the outermost metres of the garage are sent (`z_garage.js`).
 - **Measured walking with the camera turning** (no phone, no graphics card): upright drive 139,608, to the east 160,422, to the west 149,434 triangles, at most 138 draws; sideways 179,155 / 175,718 / 155,110, at most 170 draws.
+- Over the limit in one spot: day, standing at x -37 and looking east, 179,461 upright (night 167,841).
+- Sheet: `images/feedback/push/homestreet/street.jpg`.
