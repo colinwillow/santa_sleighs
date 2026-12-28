@@ -42,3 +42,23 @@ Standing before the club 84 -> 36 ms; Santa himself there 30 -> 8 ms. Compared a
 | 1. out | 29.6 | 6.3 | 5.6 | 44.5 | 93 | 8256 | 8044 | 5448 | 762 | 361 | 177 | 164 | 1236 | 97 | 205 | 120 | 143 | 952 | 943 | 0.9 |
 | 2. in | 28.3 | 7.3 | 5.5 | 47.6 | 104 | 7771 | 7557 | 5212 | 667 | 370 | 120 | 119 | 1267 | 96 | 212 | 131 | 154 | 751 | 960 | 1.2 |
 | 2. out | 27.7 | 5.8 | 5.4 | 39.8 | 71 | 8258 | 8044 | 5450 | 735 | 363 | 179 | 159 | 1276 | 97 | 221 | 111 | 154 | 713 | 943 | 0.4 |
+
+The whole lap after step 1 (same tool, same machine):
+| place | step ms | of it render | matrices | p95 | longest | nodes | auto | meshes | visible | skinned | draws | k tris | geometries | textures | shaders | MB pic | MB buf | heap | solids | ground us |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| start, just tapped | 18.7 | 5.0 | 1.3 | 32.9 | 92 | 2138 | 2117 | 1384 | 383 | 100 | 166 | 187 | 374 | 60 | 118 | 98 | 43 | 320 | 232 | 0.7 |
+| start, 20 s later | 23.7 | 5.7 | 2.6 | 48.7 | 177 | 5047 | 5022 | 3477 | 487 | 274 | 179 | 194 | 617 | 81 | 148 | 99 | 76 | 510 | 619 | 0.4 |
+| the sign street | 29.9 | 6.1 | 5.1 | 51.1 | 101 | 6374 | 6348 | 4274 | 557 | 311 | 144 | 184 | 787 | 93 | 151 | 99 | 99 | 656 | 892 | 0.7 |
+| corner of Home Street | 26.6 | 5.7 | 5.4 | 41.8 | 97 | 6339 | 6312 | 4249 | 559 | 306 | 143 | 168 | 800 | 91 | 156 | 94 | 103 | 695 | 890 | 0.6 |
+| Main Street | 34.9 | 7.7 | 5.2 | 54.5 | 154 | 6988 | 6797 | 4701 | 598 | 322 | 122 | 140 | 934 | 92 | 179 | 113 | 114 | 662 | 892 | 0.6 |
+| before the club | 34.5 | 7.1 | 5.5 | 51.9 | 87 | 7634 | 7423 | 5044 | 589 | 341 | 99 | 140 | 1038 | 97 | 179 | 113 | 124 | 886 | 961 | 1.2 |
+| in the club | 26.0 | 5.4 | 5.6 | 38.2 | 137 | 7746 | 7535 | 5191 | 685 | 361 | 121 | 115 | 1106 | 100 | 199 | 131 | 135 | 701 | 961 | 0.8 |
+| out again | 29.9 | 6.3 | 6.2 | 42.6 | 172 | 7851 | 7640 | 5201 | 679 | 370 | 143 | 148 | 1232 | 101 | 199 | 137 | 146 | 806 | 962 | 0.5 |
+| Main Street, back | 27.7 | 5.5 | 5.3 | 39.2 | 66 | 7350 | 7139 | 4856 | 659 | 346 | 167 | 154 | 1266 | 103 | 201 | 109 | 156 | 702 | 898 | 0.5 |
+| Home Street | 31.7 | 7.9 | 5.8 | 48.3 | 128 | 7544 | 7333 | 5053 | 670 | 351 | 140 | 148 | 1337 | 108 | 213 | 94 | 175 | 776 | 908 | 0.4 |
+| his end of it | 26.1 | 4.9 | 5.7 | 36.7 | 45 | 7561 | 7350 | 5043 | 564 | 362 | 110 | 129 | 1387 | 111 | 220 | 94 | 191 | 809 | 902 | 0.6 |
+| back at the corner | 25.8 | 5.2 | 5.7 | 38.0 | 74 | 7685 | 7474 | 5140 | 600 | 359 | 92 | 84 | 1411 | 111 | 220 | 94 | 197 | 892 | 918 | 0.5 |
+| where he began | 23.1 | 4.5 | 5.4 | 33.6 | 56 | 7370 | 7159 | 4974 | 468 | 341 | 71 | 65 | 1462 | 110 | 220 | 99 | 198 | 923 | 892 | 0.5 |
+
+**Tried and thrown away:** remembering every object's place and only working out what has moved (7,700 of 7,750 a frame saved, not one place different in 5.9 million). It wins 0.3 ms of 5: what costs is WALKING through thousands of objects, not the sums. Only fewer objects in the scene help.
+The overlay behind the pulse now also says how many objects hang in the scene, how long the game has been up, and "rest": what of a picture's time is neither script nor drawing calls (the graphics chip, the screen's beat, loading and building beside the loop).
