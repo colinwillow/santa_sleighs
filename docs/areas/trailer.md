@@ -40,4 +40,4 @@ Idea, shot list and rules: `docs/TRAILER.md`.
 Sheet: `images/feedback/push/trailer/lot_1.jpg`. Shared: `tools/trailer/lot.js` (the real waves' enemies; only when and where each one comes is decided there). One recipe each in `tools/trailer/shots/`:
 `lot_crowd` they all come | `lot_sweep` gatling across a row | `lot_jump` shotgun, spider present | `lot_bomb` one ball, five gone (bang at 1.97) | `lot_gloves` one on every beat while he runs | `lot_pistols` to both sides | `lot_snowman` loses its snow and still comes.
 - The new bursts (25115f2e) are in: they can be filmed for good.
-- **Every take before Dec 28, 08:15 shows bursts and markers twice as long as the game does** (the page moved them on only in a step that is drawn, the film draws every second one). Put right by WEAPONS in `street.html` (`owes`). Fight takes from before have to be filmed again.
+- **Every take before Dec 28, 08:15 shows bursts and markers twice as long as the game does** (the page moved them on only in a step that is drawn, the film draws every second one). Put right in `street.html` (`owes` by WEAPONS, `FXS.step` by YARD). Fight takes from before have to be filmed again.
