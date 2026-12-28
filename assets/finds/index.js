@@ -1,4 +1,5 @@
 // Small things to pick up, wear, shake and read. Texts: texts.js, printed into plates.webp by pages.mjs. How to write one: docs/areas/assets.md
+import { bathtub, greensofa, bathduck } from './blown.js';
 import { newspaper, letter, matchbook, cassette } from './paper.js'; import { globe, mouse, keys, photo } from './toys.js'; import { sweater, scarf, mitten, hat } from './wear.js'; import { antlers, crown, tin, bottles, cookie } from './kitchen.js';
 import { list, calendar, drawing, walkie } from './more.js'; import { keysLight, mouseLight, globeLight } from './light.js'; import { cat } from './cat.js'; import { worn } from '../weapons/worn.js';
 const old = { low: .12, big: .3, chips: 14, dark: .88, dirt: .25, mats: /./, soot: 0 };
@@ -30,6 +31,10 @@ export default {
     { id: 'calendar', name: 'Advent calendar, one door open', tags: ['read', 'opens'], size: [.44, .06, .32], read: [.44, .234], build: calendar },
     { id: 'drawing', name: 'Drawing of the street', tags: ['read'], size: [.38, .04, .2], read: [.38, .19], build: drawing },
     { id: 'walkie', name: 'Walkie-talkie', tags: ['read', 'music'], size: [.2, .08, .46], read: [.12, .24], build: worn(walkie, { ...old, chips: 8, big: .25 }) },
+    { id: 'bathtub', name: 'Bathtub on lion\'s feet', tags: ['flies'], size: [2, 1.6, .9], build: bathtub },
+    // the one out of that bathtub: yellow in the dark too
+    { id: 'bathduck', name: 'The duck from the bathtub', tags: ['flies', 'toy'], size: [.22, .24, .27], build: bathduck },
+    { id: 'greensofa', name: 'Green sofa with buttons', tags: ['flies', 'seat'], size: [2.4, 1.05, 1], build: greensofa },
     // for lying on the ground, far away or many at once. of = what to load when he picks it up
     { id: 'keys_light', of: 'keys', name: 'Bunch of keys, light', tags: ['light'], size: [.14, .03, .2], build: keysLight },
     { id: 'mouse_light', of: 'mouse', name: 'Wind-up mouse, light', tags: ['light'], size: [.12, .14, .28], build: mouseLight },
