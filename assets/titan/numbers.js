@@ -17,3 +17,5 @@ export const SWAP = { time: .55 };
 export const PILOT = { ring: [20, 29], change: [5, 9], late: [.62, .80], wobble: .28, flee: 1.0 };
 // on foot. window: how long an arm is a bridge, stay: how long more once he is on it; reach: from how far the sleigh a jump finds it; leap: metres a second of the jump; key: from how far he jumps at the key; run: faster than in the street
 export const FOOT = { window: 7.5, stay: 9, reach: 62, leap: 34, key: 16, run: 1.4, step: .9, fling: [18, 17], fall: 19, chute: { down: 4.6, side: 9 }, cam: { back: 8.2, tall: 11, up: 4.3, fov: 66, fovTall: 80 }, catch: { near: 3.4, speed: 78 }, whistle: 1.1 };
+// up on a tower. seen: seconds until he notices; again: until milk and rockets lie there again; push, weight: how a tower tips (slowly first); rack: rockets one takes along; milk: so long and so much stronger is every shot
+export const REST = { seen: 3.2, again: 40, push: .15, weight: 1.15, rack: 8, milk: { time: 16, hurt: 1.7 } };

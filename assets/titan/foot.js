@@ -7,20 +7,22 @@ import { act } from '../../pieces/corner/santa/act/act.js';
 import { straight } from '../weapons/hold.js';
 import { make } from '../kit.js';
 import { SET } from './model.js';
-import { FOOT, K } from './numbers.js';
+import { milk } from '../../pieces/corner/santa/milk/index.js';
+import { FOOT, K, REST } from './numbers.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = T.MathUtils.clamp, damp = (a, b, k, dt) => b + (a - b) * Math.exp(-k * dt), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-export async function foot(S, B, M, g, L, J, F, tell) {
+export async function foot(S, B, W, g, L, J, F, tell) {
   // what one can stand on of him: a few plain shapes in the places of his sleeves, epaulettes, shoulders and the box of the key. Rays only see these
   const mat = new T.MeshBasicMaterial({ side: T.DoubleSide }), walk = [], P0 = g.parts, add = (part, geo, n) => { const m = new T.Mesh(geo, mat); m.visible = false; m.name = n; P0[part].add(m); m.userData.noShadow = 1; walk.push(m); return m; };
   const tubeOf = (r0, r1, y0, y1) => new T.CylinderGeometry(r0, r1, y0 - y1, 14, 1).translate(0, (y0 + y1) / 2, 0); for (const N of ['L', 'R']) { add('up' + N, tubeOf(.22, .245, 0, -.76), 'arm' + N); add('fore' + N, tubeOf(.24, .29, .04, -.60), 'fore' + N); add('fore' + N, new T.BoxGeometry(.50, .44, .46).translate(0, -.83, 0), 'fist' + N); add('torso', new T.SphereGeometry(.40, 12, 7, 0, 6.2832, 0, 1.6).scale(1, .72, 1).translate((N === 'L' ? 1 : -1) * .87, .90, 0), 'top' + N); }
   add('torso', new T.CylinderGeometry(.36, .70, .26, 14, 1).scale(1, 1, .8).translate(0, .95, 0), 'top'); add('torso', new T.BoxGeometry(1.0, .06, .95).translate(0, .81, -.56), 'box');
-  const ray = new T.Raycaster(), from = V(), dn = V(0, -1, 0), a = V(), b = V(), c = V(), q = new T.Quaternion(), hits = []; let under = null;
+  const all = [...walk, ...W.decks]; const ray = new T.Raycaster(), from = V(), dn = V(0, -1, 0), a = V(), b = V(), c = V(), q = new T.Quaternion(), hits = []; let under = null;
   // tower decks belong to the ground as well
-  const base = (x, z, y) => { let f = Math.max(0, L.floor(x, z) - 0); for (const t of L.towers) if (t.state !== 'down' && y > t.top - 2 && Math.hypot(x - t.x, z - t.z) < t.deck) f = Math.max(f, t.top); return f; };
-  const top = (x, z, y) => { let f = base(x, z, y), on = null; if (Math.hypot(x - g.pos.x, z - g.pos.z) < 34 && F.phase !== 'gone') { from.set(x, y + FOOT.step, z); ray.set(from, dn); ray.far = 60; hits.length = 0; ray.intersectObjects(walk, false, hits); if (hits.length && hits[0].point.y > f) { f = hits[0].point.y; on = hits[0].object; } } under = on; return f; };
-  const world = { solids: [], ground: (x, z) => top(x, z, P.pos.y) }, MV = mover(B, world), P = MV.P, legs = dangle(B, P), cane = await make(SET, 'cane'), chute = await make(SET, 'chute'), blow = await act(MV, 'smash'), cut = await act(MV, 'sweep'), hand = B.bones.weapon_root_right, tip = B.bones.weapon_tip_2;
+  const base = (x, z, y) => { let f = Math.max(0, L.floor(x, z) - 0); return f; };
+  const top = (x, z, y) => { let f = base(x, z, y), on = null; const tw = L.towers.some(t => t.state !== 'down' && Math.hypot(x - t.x, z - t.z) < (t.state === 'up' ? 9 : 45)), him = Math.hypot(x - g.pos.x, z - g.pos.z) < 34 && F.phase !== 'gone'; if (tw || him) { from.set(x, y + FOOT.step, z); ray.set(from, dn); ray.far = 60; hits.length = 0; ray.intersectObjects(tw ? him ? all : W.decks : walk, false, hits); if (hits.length && hits[0].point.y > f) { f = hits[0].point.y; on = hits[0].object; } } under = on; return f; };
+  const world = { get solids() { return W.solids; }, ground: (x, z) => top(x, z, P.pos.y) }, MV = mover(B, world), P = MV.P, legs = dangle(B, P), cane = await make(SET, 'cane'), chute = await make(SET, 'chute'), blow = await act(MV, 'smash'), cut = await act(MV, 'sweep'), hand = B.bones.weapon_root_right, tip = B.bones.weapon_tip_2;
   // the cane lies along his closed fist
   hand.add(cane.root); { const d = tip.position.clone().normalize(); cane.root.quaternion.setFromUnitVectors(V(0, 1, 0), d); hand.updateWorldMatrix(true, false); cane.root.scale.setScalar(1 / hand.getWorldScale(a).x); } cane.root.visible = false; S.scene.add(chute.root); chute.root.visible = false;
+  const ML = await milk(B); ML.bottle.visible = false; ML.holds = true; let sip = 0;
   const E = { mode: null, P, MV, t: 0, yaw: 0, cane, chute, canopy: 0, camY: 0, near: null }, start = V(), to = V(), v0 = V(), held = { o: null, p: V() }; let T1 = 1, goal = null, spin = 0, up = 0, sits = null, didHit = false, was = false;
   E.sits = x => { sits = x; };
   const enter = mode => { E.mode = mode; E.t = 0; };
@@ -52,13 +54,15 @@ export async function foot(S, B, M, g, L, J, F, tell) {
       under = null; if (P.grounded) { const f = top(P.pos.x, P.pos.z, P.pos.y); if (under && /^(arm|fore)/.test(under.name)) { a.copy(P.pos); under.worldToLocal(a); a.x *= Math.exp(-2.2 * dt); a.z *= Math.exp(-2.2 * dt); under.localToWorld(a); P.pos.x = a.x; P.pos.z = a.z; } else if (under && E.bridge() && Math.hypot(v.x, v.z) > 1) { a.subVectors(g.key, P.pos).setY(0); const l = a.length(); if (l > 3) P.pos.addScaledVector(a, 1.6 * dt / l); } }
       // his head is a wall
       { const h = g.caps.find(x => x.n === 'head'); if (h && P.pos.y > h.a.y - 5) { const dx = P.pos.x - h.a.x, dz = P.pos.z - h.a.z, l = Math.hypot(dx, dz) || 1; if (l < 4.3) { P.pos.x += dx / l * (4.3 - l); P.pos.z += dz / l * (4.3 - l); } } }
-      if (air && P.grounded) { E.fell = false; tell.land(P.pos, Math.min(2, Math.abs(vy) / 11), under ? 'tin' : 'snow'); } E.on = P.grounded ? (under ? under.name : P.pos.y < .5 ? 'snow' : 'roof') : null; if (E.on && !under) F.rider = false; if (!P.grounded && P.pos.y < g.pos.y + 6) F.rider = false; }
+      if (air && P.grounded) { E.fell = false; tell.land(P.pos, Math.min(2, Math.abs(vy) / 11), under ? under.name === 'deck' ? 'wood' : 'tin' : 'snow'); } E.on = P.grounded ? (under ? under.name : P.pos.y < .5 ? 'snow' : 'roof') : null; if (E.on && (!under || under.name === 'deck')) F.rider = false; E.deck = E.on === 'deck' ? under.userData.tower : P.grounded ? null : E.deck; E.high = P.pos.y - top(P.pos.x, P.pos.z, P.pos.y); if (E.deck && P.grounded) deck(dt); if (!P.grounded && P.pos.y < g.pos.y + 6) F.rider = false; }
     // the picture of him
-    const x = E.mode === 'strike' || E.mode === 'leap' || E.mode === 'aboard' || E.mode === 'fling'; if (x) { P.grounded = false; P.y = P.pos.y; P.air = .3; P.jumpT = 9; } blow.run(dt); cut.run(dt) && tell.swing(P.pos); MV.pose(dt); legs(dt, false); straight(B, 'Right', .1); B.root.updateMatrixWorld(true);
+    const x = E.mode === 'strike' || E.mode === 'leap' || E.mode === 'aboard' || E.mode === 'fling'; if (x) { P.grounded = false; P.y = P.pos.y; P.air = .3; P.jumpT = 9; } blow.run(dt); cut.run(dt) && tell.swing(P.pos); MV.pose(dt); legs(dt, false); const calm = E.drink && E.mode === 'free' && E.deck && P.grounded; if (E.drink && !E.deck) { E.drink = 0; ML.stop(); } if (calm && ML.at < 0 && !sip) { ML.drink(); } ML.bottle.visible = !!calm; cane.root.visible = !calm; if (calm || ML.at >= 0) ML.step(dt, P); if (ML.at > 2.2 && !sip) { sip = 1; tell.milk(); } if (sip && (ML.at < 0 || ML.at > 4.7)) { sip = 0; E.drink = 0; ML.stop(); } if (!calm) straight(B, 'Right', .1); B.root.updateMatrixWorld(true);
     chute.root.visible = E.canopy > 0; if (E.canopy) { const e = E.canopy; chute.root.position.copy(P.pos).setY(P.y + 1.35); chute.root.scale.set(.25 + .75 * e, .5 + .5 * e, .25 + .75 * e); chute.root.rotation.set(clamp(v.z * .03, -.3, .3), P.yaw, -clamp(v.x * .03, -.3, .3)); } };
   // a blow: near the key it is a jump at the key
   E.nearKey = () => E.bridge() && P.pos.distanceTo(g.key) < FOOT.key;
   function swing() { if (E.nearKey() && E.mode === 'free') { start.copy(P.pos); T1 = clamp(start.distanceTo(g.key) / 20, .5, .8); didHit = false; blow.go(); blow.t = .12; enter('strike'); held.o = null; tell.leap(); return; } if (!cut.on || cut.t > .7) { cut.go(); tell.whoosh(); } }
+  // up there: the rockets at once, the milk for whoever stands still a moment. A tower that tips is a slope that grows
+  function deck(dt) { const t = E.deck; if (t.state === 'fall') { P.pos.addScaledVector(t.dir, t.a ** 1.4 * 11 * dt); E.fell = true; if (t.a > .95) { ML.stop(); E.fling(t.dir, .72); } return; } if (t.full >= 1 && E.t > .25) { t.full = 0; tell.rockets(t); E.drink = 1; } }
   E.aboard = aboard; E.base = base;
   // ---- the lens: behind him, he small, the giant large
   const eye = V(), look = V(), o = V(); E.lens = (dt, cam, shake, t) => { const tall = clamp((1.25 - cam.aspect) / .75, 0, 1), mix = (p, r) => p + (r - p) * tall, C = FOOT.cam, sp = Math.hypot(P.vel.x, P.vel.z), fly = E.mode !== 'free' || E.canopy > 0 || (!P.grounded && E.fell); if (E.cut) { E.cut = false; eye.copy(cam.position); E.camY = P.pos.y; }
