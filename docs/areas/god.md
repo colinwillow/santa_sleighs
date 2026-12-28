@@ -5,7 +5,7 @@ Colin, Dec 28: "We're gonna need a way for me to debug things and also a God mod
 **One line switches it all off for everybody:** `DEV = true` in `assets/god.js`. False = no god mode by default, no pages in the pause menu, what was saved in his phone doesn't count. `?god=0` / `?god=1` for one visit.
 
 ## What it means
-- On: every weapon and thrown thing, the garage door open, barriers in town open (drive or walk through: the test slope, no longer the drift road: that barrier opens by itself for a car, `pieces/town/pass.js`), the bag comes back to his fist when he is more than 24 m away from it.
+- On: every weapon and thrown thing, the garage door open, barriers in town open (drive or walk through: the test slope, the drift road has none any more: `pieces/town/bridge.js`), the bag comes back to his fist when he is more than 24 m away from it.
 - He can still be hit and fall over. "Nothing hurts" beside it is a switch of its own, off.
 - Stays shut: boarded houses and the scrapyard barrier (there is nothing behind them yet). Karen's talk still comes.
 

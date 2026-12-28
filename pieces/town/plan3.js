@@ -19,7 +19,9 @@ export const LONE = [
 const c = clubGround(CLUB, -64), g = gunsGround(GUNSHOP);
 // THE STREET WITH THE SIGN (signstreet.js) runs from the corner of Home Street south: there its own snow lies, not the town's
 export const SIGN = { x0: MAIN - 13, x1: MAIN + 13, z0: 4, z1: 82, hole: [MAIN - 9.4, MAIN + 9.3, 9.6, 90.5] };
-export const CUTS = [...C2, ...c.cuts, ...g.cuts, { x0: SIGN.hole[0], x1: SIGN.hole[1], z0: SIGN.hole[2], z1: SIGN.hole[3], h: 9, e: 0, hole: 1 }, wet(4.7, 1.5), wet(3.7, 2.8), wet(2.1, 3.6)];
+// the road out of the town to the covered bridge (outside.js): no snow on it, and none in there
+export const WAYOUT = [{ x0: -139, x1: -91, z0: -63.4, z1: -58.6, h: 0, e: .5 }, { x0: -139, x1: -101.3, z0: -64.6, z1: -46, h: 0, e: 0 }];
+export const CUTS = [...C2, ...c.cuts, ...g.cuts, ...WAYOUT, { x0: SIGN.hole[0], x1: SIGN.hole[1], z0: SIGN.hole[2], z1: SIGN.hole[3], h: 9, e: 0, hole: 1 }, wet(4.7, 1.5), wet(3.7, 2.8), wet(2.1, 3.6)];
 // what no house, pole or car may take: all of the home street's but its two ends; the rooms on Main Street; the three roads that go on one day (scrapyard, drift road, test slope), a barrier stands there; the way through between the gardens
 // where the green truck stands parked: at the kerb right beside his drive, nose to the east. x, z, yaw (greentruck.js)
 export const TRUCK = [7.7, -5.95, Math.PI / 2];

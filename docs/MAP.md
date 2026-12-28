@@ -12,7 +12,7 @@
 ```
 - Squares of 26 m, `layouts/town3.json`. Positions of rooms, closed roads, zones: `pieces/town/plan3.js`. Heights: `pieces/town/hills.js` (only the picture is lifted, everything is still built and reckoned level; Main Street, home street and every room one enters lie at 0).
 - The ring is about 365 m, a good minute at a run (reckoned at 5.8 m/s), and nothing stands in the way.
-- Closed by a barrier until they are joined: test slope, drift road, scrapyard.
+- The drift road is joined: a covered bridge at the west end of Play Street leads into the back country (`docs/areas/town.md`). Still closed until they are joined: test slope, scrapyard.
 
 | # | Place | State | What one does there |
 |---|---|---|---|
@@ -32,11 +32,12 @@
 | 14 | THE WORKS | only on the horizon; look decided: golden, majestic, soup kitchen right across the street (docs/SOUP_KITCHEN.md) | the big climb: belts, presses, crane, break in |
 | 15 | Mountain | test slope built | downhill ride |
 | 16 | The new roads | test road built, plain grey (`docs/areas/road.md`) | driving: hills, ice, a jump |
-| 17 | THE BACK COUNTRY | built, `street.html?country=1`; landmarks are stand-ins; behind the DRIFT barrier, not joined in the town yet | driving and flying: forest, lake, switchbacks, bridge, jump, two shortcuts |
+| 17 | THE BACK COUNTRY | built, `street.html?country=1`; landmarks are stand-ins; joined to the town by the covered bridge | driving and flying: forest, lake, switchbacks, bridge, jump, two shortcuts |
 
 ## START = THE WHOLE WORLD (Colin, Dec 28, the most important job)
 "I wanna be able to just press start, put me on that street like it already does, but now I can just run down the street and keep going and go everywhere and explore." Like an open world map, nothing barred, god mode on; the progression comes much later. The opening street becomes a street of town 3; every barrier goes; the back country is joined through a tunnel or covered bridge. Ordered from STREET.
-**Step 1 is in (Dec 28, shipped unverified):** the street with the sign joins the corner of Home Street and Main Street from the south, START begins there (`?town=3&begin=1`, `docs/areas/town.md`). Next: the barriers, then the way to the back country.
+**Step 1 is in (Dec 28, shipped unverified):** the street with the sign joins the corner of Home Street and Main Street from the south, START begins there (`?town=3&begin=1`, `docs/areas/town.md`). 
+**Step 2, first half is in (Dec 28, shipped unverified):** the covered bridge into the back country, both ways, without loading. Next: test slope, scrapyard, a spot for the gingerbread house, the garden fence by the tree lot.
 
 ## What is missing
 1. The gardens between the streets are rough: fences to climb, more alleys, roofs as a second way through the town.

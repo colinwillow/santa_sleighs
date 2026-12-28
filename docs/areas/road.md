@@ -2,6 +2,7 @@
 Colin: "I really want more places to drive. We get these new vehicles and I don't have anywhere to take them." The roads are drawn by hand, everything else the game makes itself.
 
 **`street.html?country=1`** = `assets/road/areas/back_country.json`. **A new area = a new file there**, `street.html?country=<name>` drives it. Same file and seed = the same place.
+- The same country hangs on the town behind the covered bridge (`pieces/town/outside.js`): `area.js` `turned()` turns the file, `roam.js` is what both have in common (walls, tracks, snow, hills under his feet), `rides.js` how each car goes out here. A change here changes both.
 - For tests: `&car=coupe` starts beside that car, `&cars=1` loads only the first one, `&dress=0` bare roads, `&afar=0` no simple far forms.
 - Check without a screen: `node assets/road/areacheck.mjs` (slopes, bends, edges, ground above a road). Plan from above: `node assets/road/plan.mjs`.
 
