@@ -14,9 +14,9 @@ export const RUN_MAIN = `
   float rT=0.,rH=0.,rC=0.,rD=0.,rU=0.,rI=0.,rR=0.; if(uRich>.5&&own>.01){ vec2 q=vG.zw, gx=dFdx(q), gy=dFdy(q); float bend=(texture(uNo,q*vec2(.011,.0047)+.3).r-.5)*9.;
     vec2 w=vec2((q.x+bend)*.050,q.y*.0083), w2=vec2((q.x+bend*.6)*.121+.4,q.y*.0171); float h0=texture(uNo,w).r+texture(uNo,w2).r*.45, h1=texture(uNo,w+vec2(.052,-.004)).r+texture(uNo,w2+vec2(.058,-.006)).r*.45, s=(h0-h1)*1.9+(n3.g-.5)*.10*clamp(14./vD,.3,1.); float off1=1.-smoothstep(120.,220.,vD);
     rT=clamp(s,-.30,.20)*.55*own; rH=st(.13,-s)*own*off1; rC=st(.15,s)*own*off1;
-    float see=smoothstep(${f(RUN.far)},${f(RUN.near)},vD)*own; if(see>0.){ float m=ride(q,gx,gy,.035,${f(RUN.wide)},1.3); m=more(m,ride(q,gx,gy,-.075,${f(RUN.wide * 1.7)},4.1));
+    float see=smoothstep(${f(RUN.far)},${f(RUN.near)},vD)*own; if(see>0.){ float m=ride(q,gx,gy,.035,${f(RUN.wide)},1.3); /* one mark to a spot, .5 = nothing there */ if(m==.5) m=ride(q,gx,gy,-.075,${f(RUN.wide * 1.7)},4.1);
       // wind lines, on the back of the drifts
-      float wi=smoothstep(-.02,.14,s); if(wi>0.){ float i=floor(q.x/.8), z=fract(sin(i*37.1)*917.3); m=more(m,.5+(strip(6.,q.x-(i+.5)*.8,q.y*.55+z*6.4,gx*vec2(1.,.55),gy*vec2(1.,.55))-.5)*wi*.9*step(.45,z)); }
+      float wi=smoothstep(-.02,.14,s); if(m==.5&&wi>0.){ float i=floor(q.x/.8), z=fract(sin(i*37.1)*917.3); if(z>.45) m=.5+(strip(6.,q.x-(i+.5)*.8,q.y*.55+z*6.4,gx*vec2(1.,.55),gy*vec2(1.,.55))-.5)*wi*.9; }
       float out1=smoothstep(${f(RUN.bank)},${f(RUN.bank + 5)},abs(q.x)), c0=texture(uNo,q*.037+.6).r, cl=smoothstep(.57,.66,c0)*out1; if(cl>0.){ float i=floor(q.x/.8), z=fract(sin(i*61.7)*733.1); if(z>.45) { float t1=strip(4.,q.x-(i+.5)*.8,-q.y+z*6.4,gx,-gy); rI=(1.-st(.27,.5+(t1-.5)*cl))*see; } }
       m=.5+(m-.5)*see; rD=1.-st(.42,m); rU=st(.60,m); }
     // rock tips look out of the bank, in groups, snow on the side of the wind
