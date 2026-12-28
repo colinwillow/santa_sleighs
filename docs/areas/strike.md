@@ -21,3 +21,7 @@ Sizes and tails of the strokes: `SLASH` at the top of the file. The strokes run 
 
 ## Snow off his heels when he sprints (Dec 27)
 `FX.stride(pos, k, vel)`: two or three crumbs a step (`STEP`), no two alike, they tumble, flatten where they fall and are gone within .85 s. Before, every step threw five upright puffs of one drawing: they stood on the road like mushrooms. The puffs of jump and landing (`puffs`) are now flatter, tilted and of mixed size too.
+
+## No star and no ring where something explodes (Dec 28)
+- The drawn star is left only where a fist, foot or cane meets, and only one of it. Bullets, blasts and deaths: `S.fire` (`assets/fx/boom.js`). `slam` and a hard landing have no drawn ring, snow rolls outwards instead (`S.fire.sweep`).
+- `assets/weapons/fx.js`: `ring` draws nothing any more; a `flash` larger than 1.1 m is a gulp of white fire (bluish: of snow). Small muzzle flashes stay. The house that blows up keeps its two frames of flash (`X.stars`).
