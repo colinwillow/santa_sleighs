@@ -10,7 +10,7 @@
   // FILMS: upright t and sideways w; '' = only the stills. The still must be the film's own first frame, or the picture jumps: always swap both together
   // PART: which part a screen of another shape shows (object-position)
   var FILMS = { car: 'tw', gun: 'tw' }, PART = { car: { t: '50% 50%', w: '50% 35%' }, gun: { t: '50% 50%', w: '50% 30%' } };
-  // TURNS: one after the other, a different one each time something loads. By address: ?film=car | gun. car: tools/loadloop/draw, gun: tools/loadloop/gun
+  // TURNS: one after the other, a different one each time something loads (the first: see early). By address: ?film=car | gun. car: tools/loadloop/draw, gun: tools/loadloop/gun
   var TURNS = ['car', 'gun'];
   // LOOK: so long the line is watched, then the game waits on only if the whole film takes no longer than MOST (ms)
   var LOOK = 1200, MOST = 5000, SIZE = 2.75e6;
@@ -27,7 +27,9 @@
   F.which = function (q) { if (q.has('shot') || q.get('tap') === '0') return null; if (q.has('start')) return 'start'; if (q.has('fight') && q.get('layout') === 'diner_lot') return 'diner'; if (q.get('town') === '1' && q.get('at') === 'diner') return 'diner_town'; if (q.get('town') === '2' && q.get('at') === 'street' && q.get('karen') !== '1') return q.get('plow') === '1' ? 'street_plow' : 'street'; if (q.get('garage') === '1' && !q.has('town') || q.get('town') === '2' && !q.has('at') && q.get('karen') !== '1') return 'garage'; return null; };
   function saved() { try { return (+localStorage.getItem('santa.film') || 0) % TURNS.length; } catch (e) { return 0; } }
   function asked() { var n = q.get('film'); return FILMS[n] ? n : ''; }
-  function turn() { if (asked()) return asked(); var n = saved(); try { localStorage.setItem('santa.film', (n + 1) % TURNS.length); } catch (e) { n = Math.random() * TURNS.length | 0; } return TURNS[n]; }
+  // THE FIRST ONE IS ALWAYS THE CAR (Colin, Dec 28: "the first loading screen should always be the one of them in the car"): the start page, and whatever loads first in a tab. Then in turns
+  function early() { try { var e = !!window.START || !sessionStorage.getItem('santa.film1'); sessionStorage.setItem('santa.film1', 1); return e; } catch (e) { return true; } }
+  function turn() { if (asked()) return asked(); var n = early() ? 0 : saved(); try { localStorage.setItem('santa.film', (n + 1) % TURNS.length); } catch (e) { n = Math.random() * TURNS.length | 0; } return TURNS[n]; }
   function way() { return innerWidth > innerHeight ? 'w' : 't'; }
   var KEEP = 'serviceWorker' in navigator && window.caches && window.crypto && crypto.subtle && (/\.github\.io$/.test(location.hostname) || window.FRESH) && !/[?&]fresh=0(&|$)/.test(location.search);
   // into sw.js's store, under the name it looks for: address and fingerprint

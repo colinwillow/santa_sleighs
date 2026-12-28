@@ -18,7 +18,7 @@ export async function tryout(S, r, cam, H, q) {
   A.him = H;
   // &spot=name: he starts on one of its spots, looking the way the spot says
   { const s = A.spots?.[q.get('spot')]; if (s) { const y = at[2] || 0, c = Math.cos(y), n = Math.sin(y), [a, b, e] = s.at, g = A.root.position.y; P.pos.set(at[0] + c * a + n * e, g + b, at[1] - n * a + c * e); P.y = P.pos.y; P.yaw = y + (Array.isArray(s.rot) ? s.rot[1] : s.rot || 0); H.C.face(P.yaw - Math.PI); H.C.snap(P); } }
-  const rt = new T.WebGLRenderTarget(2048, 2048, { format: T.RedFormat, depthTexture: Object.assign(new T.DepthTexture(2048, 2048, T.UnsignedIntType), { compareFunction: T.LessEqualCompare, minFilter: T.LinearFilter, magFilter: T.LinearFilter }), minFilter: T.NearestFilter, magFilter: T.NearestFilter });
+  const rt = new T.WebGLRenderTarget(2048, 2048, { format: T.RedFormat, depthTexture: Object.assign(new T.DepthTexture(2048, 2048, window.LEAN ? T.UnsignedShortType : T.UnsignedIntType), { compareFunction: T.LessEqualCompare, minFilter: T.LinearFilter, magFilter: T.LinearFilter }), minFilter: T.NearestFilter, magFilter: T.NearestFilter });
   // the street's shadow again, with it; Santa brings his own
   const bake = () => { if (S.indoors) return; const v = H.B.root.visible, old = U.uSs.value; H.B.root.visible = false; U.rt = rt; U.uSh.value = null; S.scene.updateMatrixWorld(true); bakeShadow(r, S.scene); H.B.root.visible = v; U.uSs.value = old; }; bake();
   const inv = new T.Matrix4(), p = new T.Vector3(), ray = new T.Raycaster(); let was = false, wait = 0, t = 0, down = null, skip = false;

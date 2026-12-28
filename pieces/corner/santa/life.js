@@ -4,7 +4,7 @@ import * as T from 'three';
 import { smoke } from './smoke.js';
 import { pipe } from './pipe.js';
 export { smoke };
-const TIP = [.117, -.046, .185], GRUMBLE = { every: [3.5, 8], long: 1.1, hz: 5.5, up: .16, side: .10 }, CORNER = { yaw: .75, down: .12, x: .035, z: -.012 }, BACK = 9;
+const TIP = [.117, -.046, .185], GRUMBLE = { every: [3.5, 8], long: 1.1, hz: 5.5, up: .16, side: .10 }, CORNER = { yaw: .75, down: .12, x: .035, z: -.012 }, BACK = 9, LIP = { down: .10, low: .010 };
 // HOW HE SMOKES (Colin, Dec 27: puffs of different size, with pauses; no thin thread, no long trail): he draws, the tip glows, he lets go, then there is a real gap with nothing at all.
 // draw: seconds he draws; pause: seconds between two; what: how often which (fat, big, few = two or three small ones); fat, big, small: seconds each one lasts; k: how thick. aside: metres a second it goes off to the side the cigar hangs on while he stands still, so that it does not cover his face and hat (Colin, Dec 26); over: the same while he walks and runs, so that it comes back over his left shoulder and is seen from behind; shooting twice that, out of the aim
 const HABIT = { aside: .62, over: .55, fat: [.45, .7], big: [.9, 1.3], small: [.14, .22],
@@ -22,6 +22,7 @@ function balls(B) {
 }
 export function life(B, M, scene, drink) {
   const cig = B.bones.cigar, bot = [B.bones.bottle_1, B.bones.bottle_2].filter(Boolean); if (!cig) return null;
+  const lip = () => B.newhead ? Math.max(0, B.newhead.open + .6) / 1.6 : 0;
   const q0 = cig.quaternion.clone(), p0 = cig.position.clone(), head = cig.parent, inHead = new T.Quaternion(), e = new T.Euler(0, 0, 0, 'YXZ'), q = new T.Quaternion(), v = new T.Vector3(), gone = bot.map(() => 0), full = bot.map(b => b.scale.clone()); inHead.copy(q0);
   // on the lift: v: how fast, up = +; slides: how fast the shaft slides past him while the floor itself stands still in the world
   let deck = null; const lift = dt => { const W = window.TOWN2?.LI; if (!W?.phase || !(dt > 0)) { deck = null; return null; } const v = (W.at === 'up' ? 1 : -1) * W.v, y = W.y, by = deck === null ? v : (y - deck) / dt; deck = y; return { v, slides: Math.abs(by) < .01 ? -v : 0 }; };
@@ -33,7 +34,7 @@ export function life(B, M, scene, drink) {
     take(cam) { eye = cam; let i = gone.findIndex(x => x <= 0); if (i < 0) i = gone.indexOf(Math.min(...gone)); gone[i] = BACK; return bot[i]; },
     step(dt) { t += dt; if ((next -= dt) < 0) { mood = GRUMBLE.long; next = GRUMBLE.every[0] + Math.random() * (GRUMBLE.every[1] - GRUMBLE.every[0]); } mood = Math.max(0, mood - dt);
       let sip = L.drinks || L.aside || (drink && drink.at > .2 && drink.at < 4.6); for (const a of M.sits || []) if (a.glass && a.getEffectiveWeight() > .3 && a.at > .05 && a.at < .82) sip = true; corner += ((sip ? 1 : 0) - corner) * (1 - Math.exp(-(sip ? 9 : 5) * dt));
-      const k = Math.sin(Math.PI * Math.min(1, mood / GRUMBLE.long)), a = t * GRUMBLE.hz * 2 * Math.PI; e.set(-k * GRUMBLE.up * Math.sin(a) + CORNER.down * corner + .025 * Math.sin(t * 1.7), CORNER.yaw * corner + k * GRUMBLE.side * Math.sin(a * .5 + 1), 0); cig.quaternion.copy(inHead).multiply(q.setFromEuler(e)); cig.position.copy(p0).add(v.set(CORNER.x, 0, CORNER.z).multiplyScalar(corner).applyQuaternion(inHead));
+      const k = Math.sin(Math.PI * Math.min(1, mood / GRUMBLE.long)), a = t * GRUMBLE.hz * 2 * Math.PI; e.set(-k * GRUMBLE.up * Math.sin(a) + CORNER.down * corner + .025 * Math.sin(t * 1.7) + LIP.down * lip(), /* it sits on his lower lip */ CORNER.yaw * corner + k * GRUMBLE.side * Math.sin(a * .5 + 1), 0); cig.quaternion.copy(inHead).multiply(q.setFromEuler(e)); cig.position.copy(p0).add(v.set(CORNER.x, 0, CORNER.z).multiplyScalar(corner).applyQuaternion(inHead)); cig.position.y -= LIP.low * lip();
       bot.forEach((b, i) => { gone[i] = Math.max(gone[i] > .3 && seen() ? .3 : 0, gone[i] - dt); const s = gone[i] > .25 ? 1e-4 : 1 - gone[i] / .25; b.scale.copy(full[i]).multiplyScalar(Math.max(1e-4, s * (1 + .5 * Math.sin(Math.PI * s) * (gone[i] > 0 ? 1 : 0)))); }); cig.updateWorldMatrix(true, false);
       if (B.root.visible) { round ??= balls(B); for (const o of round) o.c.copy(o.at).applyMatrix4(o.b.matrixWorld); }
       const seenAll = B.root.visible && B.skin.visible && !B.nosmoke /* somebody on a stage is to be seen past him */ && cig.scale.x > size0 * .05 /* no cigar in his mouth (the garage), no smoke */, v2 = Math.hypot(M.P.vel.x, M.P.vel.z), ride = lift(dt); PI?.step(dt, glowing); (PI?.on ? tip.copy(PI.tip) : tip.fromArray(TIP)).applyMatrix4(cig.matrixWorld);

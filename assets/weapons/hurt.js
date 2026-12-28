@@ -6,6 +6,7 @@ import * as T from 'three';
 import { flask, GRIP } from '../../pieces/corner/santa/milk/index.js';
 import { bottleGrip } from '../../pieces/corner/santa/milk/grip.js';
 import { hatter } from '../houses/hat.js';
+import { GOD } from '../god.js';
 import { sitting } from '../../pieces/corner/santa/sit/sit.js';
 export const HURT = { gap: .9, sit: .27, legs: .88, back: -.16, drop: .3, milk: .45, quick: 1.25, up: 3.3, pace: 1.2, late: .34, safe: 1.6, fetch: .62, daze: 2.4 };
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), c01 = x => Math.max(0, Math.min(1, x)), ease = x => { x = c01(x); return x * x * (3 - 2 * x); }, UP = V(0, 1, 0);
@@ -58,7 +59,7 @@ export async function hurt(S, H, F, snd, busy) {
       right.setFromMatrixColumn(B.root.matrixWorld, 0).normalize(); q.setFromAxisAngle(right, -HURT.legs * k); for (const x of thigh) { x.parent.getWorldQuaternion(q1); x.quaternion.premultiply(q1.clone().invert().multiply(q).multiply(q1)); } B.model.position.y = HURT.sit - (a.setFromMatrixPosition(hips.matrixWorld).y - P.y); bottle.root.visible = t > HURT.milk * .7; }
     if (from < .22) { from += dt; const k = ease(from / .22); all.forEach((x, i) => { x.quaternion.slerpQuaternions(was[i].q, x.quaternion, k); x.position.lerpVectors(was[i].p, x.position, k); }); } if (down || from < .3) B.root.updateMatrixWorld(true); if (down && bottle.root.visible) fist.step(1); };
   // --- bitten, and fed
-  S.hurt = (n, pos, d) => { if (down || safe > 0 || last < HURT.gap) return; last = 0; harm = Math.min(3, harm + 1); snd.go('thud', .8, .8); if (harm === 1) hatOff(d); else if (harm === 2) { F.spray(V(P.pos.x, P.y + 1.1, P.pos.z), 22, [F.cols.CREAM, F.cols.WHITE, F.cols.CREAM], .042, 3.4, d.clone(), 2); snd.go('snap', .6, .6); } else wait = true; };
+  S.hurt = (n, pos, d) => { if (GOD.safe || down || safe > 0 || last < HURT.gap) return; last = 0; harm = Math.min(3, harm + 1); snd.go('thud', .8, .8); if (harm === 1) hatOff(d); else if (harm === 2) { F.spray(V(P.pos.x, P.y + 1.1, P.pos.z), 22, [F.cols.CREAM, F.cols.WHITE, F.cols.CREAM], .042, 3.4, d.clone(), 2); snd.go('snap', .6, .6); } else wait = true; };
   const eat = S.onEat; S.onEat = n => { eat?.(n); S.onEat0(); }; S.onEat0 = () => { if (down || wait) return; if (harm === 2) { F.spray(V(P.pos.x, P.y + 1.1, P.pos.z), 10, [F.cols.GOLD, F.cols.CREAM], .035, 1.6, UP); } else if (harm === 1) hatOn(); harm = Math.max(0, harm - 1); };
   // a third back (a swig, swig.js): first the shirt, then the hat
   const heal = () => { if (down || wait || !harm) return false; S.onEat0(); return true; };

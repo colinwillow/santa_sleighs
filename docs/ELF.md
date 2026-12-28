@@ -7,6 +7,8 @@ Pictures: images/feedback/push/elfvac (1_vacuum, 2_throw, 3_snowgun, 4_snowball)
 - **BERNIE:** the oldest, heavy, bad back, kind, tells stories nobody asked for.
 - **LENNY:** tall, thin, shifty, always has an angle, owes everybody money.
 
+Until Colin's models are there: one body, a table of clothes, hair and build, `pieces/corner/people/sets.js` (a new elf = a new line; `person(S, 'elf', { as: 'lenny' })`). The elf with the present in the street is BERNIE (hand on his bad back, ACHE in `elf.js`), in the booth at The North Pole sit Lenny, Bernie and two more. MURRAY is only the one who goes with Santa (roger.js, helper.js, beside.js). Sheet: images/feedback/push/opening4/4_elves.jpg
+
 
 **Colin:** "Your little elf guy could be semi-autonomous, he follows you around, but he's on his own little leash and he's got a little backpack on and he's vacuuming up spare toy parts." "Those old vacuums where the bag was flimsy, but when you turned it on, the bag would inflate." "You can grab him and throw him, at enemies but like dynamically, there will be parts of the game where you got to get up to something and you can't." "Maybe there are times where you can switch to be him, you crawl in a crawl space that you can't fit in."
 

@@ -1,7 +1,7 @@
 // MABEL TALKS (docs/DINER_SCENE.md). Who says what is there; here is when. Files audio/mb_1..14 (hers) and sv2_di_1..7 (his, through his own mouth, santa/voice.js).
 //   const T = scene({ she, H });  T.cue('tap') = this exchange is next, once per visit;  T.busy = somebody is speaking or about to;  T.step(dt) every frame;  T.fresh() = a new visit
 // A line is never cut off by the next. An exchange whose voice files are missing is left out without a sound, and nothing waits for it.
-import { studio } from '../sound.js';
+import { studio, EAR } from '../sound.js';
 const m = n => ['mb', n], s = n => ['di', n];
 // alone: works without her voice too. late: after so many seconds in the queue it is stale and left out. on: what else happens with that line
 export const TALK = {
@@ -17,7 +17,7 @@ export function scene(o) {
   const quiet = on => { const V = window.VOICE; if (!V) return; if (on && !hushed) { hushed = { was: V.hush }; V.hush = ['kill', 'idle', 'hello', 'drink', 'start', 'throw', 'hit', 'jump', 'land', 'hurt', 'big']; } else if (!on && hushed) { V.hush = hushed.was; hushed = null; } };
   const speak = ([k, n]) => { const st = studio();
     if (k === 'di') return window.VOICE?.line?.('di', n) ? 'his' : null;
-    const b = buf[n]; if (!b) return null; if (st && b.numberOfChannels) { const x = st.ac.createBufferSource(), g = st.ac.createGain(); x.buffer = b; g.gain.value = VOL; if (!meter || meter.context !== st.ac) { meter = st.ac.createAnalyser(); meter.fftSize = 256; bits = new Uint8Array(256); } x.connect(g).connect(st.out); g.connect(meter); x.start(); live = x; } end = t + b.duration; return 'hers'; };
+    const b = buf[n]; if (!b) return null; if (st && b.numberOfChannels) { const x = st.ac.createBufferSource(), g = st.ac.createGain(); x.buffer = b; g.gain.value = VOL; if (!meter || meter.context !== st.ac) { meter = st.ac.createAnalyser(); meter.fftSize = 256; bits = new Uint8Array(256); } x.connect(g).connect(st.out); g.connect(meter); x.start(); live = x; /* Santa hears her: pieces/corner/santa/mug.js */ EAR.talk = Math.max(EAR.talk || 0, st.ac.currentTime + b.duration); } end = t + b.duration; return 'hers'; };
   const T = { buf, heard: [], get busy() { return !!now || queue.length > 0; }, get now() { return now?.k || null; }, get hers() { return !!now && now.who === 'hers' && t < end; }, said: k => said.has(k),
     cue(k) { if (said.has(k)) return false; said.add(k); if (!can(TALK[k])) return false; queue.push({ k, t0: t }); return true; },
     fresh() { said = new Set(); queue = []; },
