@@ -14,7 +14,7 @@ export const LAMPS = [
 export const DIM = { k: 1 };
 export const LIGHT = {
   dim: DIM,
-  cells: [{ x0: R.x0, x1: R.x1, y1: R.h + 1.1, z0: 0, z1: R.d }], lamps: LAMPS, key: ['bench', 'chair'], ambient: [.085, .135, .140], self: .20, figures: .75, hole: RECT, floor: .035,
+  cells: [{ x0: R.x0, x1: R.x1, y1: R.h + 1.1, z0: 0, z1: R.d }], lamps: LAMPS, key: ['bench', 'chair'], ambient: [.085, .135, .140], self: .20, figures: .65, hole: RECT, floor: .035,
   // the lit wall over the bench, the green tube, the bulbs on their cables
   shine: [{ at: [4.7, 3.4], h: [.9, 2.0], w: 1.5, k: .5, c: 0x9a5a26, by: 'bench' }, { at: [-3.6, 2.4], h: [1.0, 1.3], w: .28, k: .6, c: 0x6fa08a }, { at: [1.35, .61], h: [3.1, 3.3], w: .22, k: .6, c: 0xd8a03a }, { at: [-2.0, .61], h: [3.1, 3.3], w: .22, k: .6, c: 0xc23a28 }, { at: [2.5, 3.6], h: [3.4, 3.6], w: .22, k: .55, c: 0xc23a28 }, { at: [-1.7, 3.7], h: [3.4, 3.6], w: .22, k: .55, c: 0xd8a03a }],
   split: ['north', 'south', 'west', 'east', 'floor', 'ceiling'], fine: [.42, 1.4, .55],
