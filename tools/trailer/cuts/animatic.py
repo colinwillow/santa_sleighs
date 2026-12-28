@@ -29,7 +29,7 @@ L = [
 # the song by itself, softer while somebody speaks; it stops and starts again with the sign. Every voice stays its own file: exchange one in SAID
 SAID = [(f'ka2_{k}', t, d, 0 if t < 61 else -3) for t, k, d in GUIDE['voice']] + [('santa_yep', GUIDE['yep'], 1.4, 0)]
 def song():
-    talk = '+'.join(f'min(clip((t-{t - .15:.3f})/.15,0,1),clip(({t + d + .2:.3f}-t)/.2,0,1))' for _, t, d, _ in SAID); stop, on = GUIDE['marks']['music_stops'], GUIDE['on_sign']
+    talk = '+'.join(f'min(clip((t-{t - .15:.3f})/.15,0,1),clip(({t + d + .2:.3f}-t)/.2,0,1))' for _, t, d, _ in SAID); stop, on = GUIDE['marks']['music_stops'], GUIDE['sign']
     run('-i', 'audio/mu_dream.mp3', '-af', f"volume='pow(10,(-5-8*min(1,{talk}))/20)*(lt(t,{stop})+gte(t,{on}))':eval=frame", '-t', '83', '-c:a', 'libmp3lame', '-b:a', '256k', f'{D}/an_song.mp3')
 def run(*a): subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *a], check=True)
 def picture(k, c, n):
