@@ -269,4 +269,5 @@ START leads into the town: `?town=3&begin=1`, and in every other `?town=3` the s
 - **The shelf** (`pieces/town/shelf.js`): what has been invisible for 1.6 s leaves the scene, what stops him there goes beyond 26 m. Making it `visible` again brings it back at once; nobody has to know about it. `root.userData.unshelved = true` keeps a thing in; `?shelf=0` switches it off.
 - **Club and gun shop** (`pieces/town/room.js`): the front with a shut door stands until the room with its people is complete; then the door can open.
 - **Garage seen from outside:** hidden triangles from `garage_seen.json` (`node tools/garage_seen.mjs`, again after a change to the garage).
-- **Lap before and after:** `docs/areas/frame.md`. Still over the limits: before the diner looking down Main Street, and right after the club.
+- **Lap before and after:** `docs/areas/frame.md`. Still over the limits: right after the club, 194,000 triangles.
+- **The street with the sign from afar** (`pieces/town/signfar.js`, `signfar.bin`): from 44 m on (Santa AND the camera) it is one small shape in 4 draws, back to itself at 40 m. `node tools/signfar.mjs` writes it, again after a change to that street. Whoever wants to know whether the street shows asks `S.sign.shown`, not `S.sign.root.visible`. Its snowman is left out when he is gone; other broken things in there look whole again from that far.
