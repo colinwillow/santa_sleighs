@@ -15,7 +15,7 @@ export function wreck(S, A, h, i, Z, L, snd, tell) {
   // ---- the bang itself
   function boom() { const c = W.at; W.state = 'gone'; W.boomed = 1; W.sep = BLOW.whole; Z.go('boom', c.x, c.y, c.z, 2, .62); Z.go('big', c.x, c.y, c.z, 2, .7); Z.go('house', c.x, c.y, c.z, 1.6, .8); Z.go('wood', c.x, c.y, c.z, 1.7, .75); L.wave(c.x, c.z, 1); tell.boom(W);
     // the fire everybody in this game burns with (assets/fx/boom.js), and it goes up through the roof
-    Z.F.at(c, 7.5, { pieces: 5, up: 1.5 }); Z.W.add(c, 1.5, 30);
+    Z.F.at(c, 7.5, { pieces: 5, up: 1.5 }); Z.W.add(c, .8, 22);
     for (let k = 0; k < 26; k++) { const w = k / 26 * 6.283; Z.X.ball({ p: a.set(c.x + Math.cos(w) * 6, .5, c.z + Math.sin(w) * 6), v: V(Math.cos(w) * rnd(15, 24), rnd(1, 4), Math.sin(w) * rnd(15, 24)), life: rnd(.9, 1.5), r: rnd(1.0, 1.9), c: SNOW, drag: 1.9, g: 1.5, fast: 1.5, wait: .04 }); }
     Z.X.sent();
     for (const o of win) A.parts[o.p].visible = false; W.lamp = 0; A.parts.warm.visible = false;
@@ -30,7 +30,9 @@ export function wreck(S, A, h, i, Z, L, snd, tell) {
   W.fed = () => { h.done = h.nice ? 'given' : 'spoilt'; W.warm = 1; Z.cloud(W.top.x, W.top.y, W.top.z, 7, .8, 2.4, { up: 3, high: .3, life: .8, ball: 1.1, c: ASH }); };
   W.back = () => { for (const d of D) { d.on = 0; d.lie = null; d.g.position.copy(d.p0); d.g.quaternion.copy(d.q0); } for (const o of win) A.parts[o.p].visible = true; W.state = 'whole'; W.lamp = 1; W.fire = W.t = 0; W.boomed = W.up = 0; A.parts.warm.visible = true; W.to = W.swing = W.sv = 0; h.done = null; W.warm = 0; W.owner = 0; G.uHq.value[i].y = 0; G.uHq.value[i].x = K.t * .62; };
   const cx = V(), low = r => .10 + Math.min(.35, r * .06);
-  function fall(d, dt) { const g = d.g, y0 = low(d.r); if (d.lie) { if (d.set < 1) { d.set = Math.min(1, d.set + dt * 6); g.quaternion.slerp(d.lie, 1 - Math.exp(-15 * dt)); } return; } d.v.y -= BLOW.grav * dt; g.position.addScaledVector(d.v, dt); g.quaternion.premultiply(q.setFromAxisAngle(d.w, d.rate * dt)); const inside = Math.abs(g.position.x) < K.w / 2 && Math.abs(g.position.z) < K.d / 2, y = y0 + (inside ? .35 : 0);
+  // where the owner rolls and stands nothing stays: it skids to the side
+  const patch = (d, dt) => { const g = d.g, x = g.position.x - K.door, z = g.position.z - K.d / 2, m = 3.0 + d.r; if (!h.who || z < 2.6 - d.r * .4 || z > 9 + d.r || Math.abs(x) > m || g.position.y > 2.5) return; g.position.x += (x < 0 ? -1 : 1) * Math.min(9, 1.5 + (m - Math.abs(x)) * 5) * dt; };
+  function fall(d, dt) { patch(d, dt); const g = d.g, y0 = low(d.r); if (d.lie) { if (d.set < 1) { d.set = Math.min(1, d.set + dt * 6); g.quaternion.slerp(d.lie, 1 - Math.exp(-15 * dt)); } return; } d.v.y -= BLOW.grav * dt; g.position.addScaledVector(d.v, dt); g.quaternion.premultiply(q.setFromAxisAngle(d.w, d.rate * dt)); const inside = Math.abs(g.position.x) < K.w / 2 && Math.abs(g.position.z) < K.d / 2, y = y0 + (inside ? .35 : 0);
     if (g.position.y < y) { g.position.y = y; if (d.v.y < -5) { world(g.position, a); if (d.r > .7 && Math.random() < .7) { Z.X.ball({ p: a, v: V(rnd(-2, 2), 2.5, rnd(-2, 2)), life: .9, r: .5 + d.r * .6, c: SNOW, drag: 1.8, g: 2, fast: 1.6 }); if (Math.random() < .35) Z.go(d.k === 'c' ? 'thud' : 'wood', a.x, 0, a.z, .35, rnd(.9, 1.4)); } d.v.y *= -.26; d.v.x *= .52; d.v.z *= .52; d.rate *= .5; } else { // it lies: its flat side down, whichever is nearer
           a.set(0, d.thin ? 1 : 0, d.thin ? 0 : 1).applyQuaternion(g.quaternion); b.set(0, a.y < 0 ? -1 : 1, 0); d.lie = q.setFromUnitVectors(a, b).clone().multiply(g.quaternion); d.set = 0; } } }
   W.step = dt => { W.t += dt; const Q = G.uHq.value[i];

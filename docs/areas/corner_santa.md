@@ -227,6 +227,13 @@ Three moves for `act.js`, for Santa and the elf (`act/three`, `act/elf`); not ye
 - The elf also has `belt` now (a bottle from his side; before, `?santa=elf` asked for a file that wasn't there).
 Rebuild: `python3 -B act/grapple.py <glb with rest or calm, swig> <folder>`.
 
+## The bat and the block of wood (Dec 28, Colin: "a bat, like a big old block of wood or a baseball bat"; sheet `bat_lumber.jpg`)
+- Models `assets/weapons/timber.js`, rows `bat` and `lumber` in `list.js` (`extra: 1`: so far only the wheel in god mode has them). Try: `street.html?lot=1&god=1&arm=bat` (or `lumber`).
+- One set of moves for both, string `timber` in `fight.js`: crack from the right, crack from the left, overhead smash; held and let go = `homer`. Poses: `act/timber.py` writes `act/three|elf/l_*.json` and `u_timber.json` (the stance while he charges). Both hands for the smash and the home run: the bag in his hand drops for that, on his back it stays.
+- `homer` is `batted`: small toys keep a rest of life in the air, knock over whom they meet and break where they land (`flown`, `lands()` in `assets/monsters/hunt.js`).
+- What is thrown at him goes back when the wood meets it (`swats()`, table SWAT): the tree lot's baubles. Nothing throws rockets at him on foot yet.
+- Splinters: table SPLINTER, only the block of wood loses them. Sounds `tb_crack_1..3`, `tb_big_1..2` from `tools/sfx_timber.py`, credits in `audio/CREDITS.txt`.
+
 ## The melee (`santa/fight.js`, Dec 25, docs/PLAY.md)
 All numbers in tables at the top: `BLOWS`, `STRING`, `MEL`, `STOP`, `CHARGE`, `RISE`, `SLIDE`. `window.FIGHT.info()` says what he is doing. `?fight=0` without it.
 - Up, short: the next blow of the string (fists: hook, left, belly bump; cane: sweep, other side, smash; bell: smash), a blow every .4 s, goes on if the last hit was less than 1.05 s ago. Up, held: he winds up and walks slowly, trembles faster the fuller it is (full after 1 s); let go = haymaker / smash. Down, held: crouch, let go = up with 7 to 27 m/s, fist first, whoever stands beside him comes along. The slide knocks over what it meets, each one once.

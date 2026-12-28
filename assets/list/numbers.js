@@ -8,7 +8,7 @@ export const CAM = { back: 3.5, backTall: 4.9, up: 3.45, upTall: 4.3, fov: 64, f
 export const LOCK = { cone: .62, reach: 82, near: 21, stick: .10, take: .22 };
 export const ROCKET = { load: 1.15, from: 20, top: 62, acc: 60, turn: 2.6, curl: 2.1, curls: 15, near: 1.7, life: 5 };
 // a parcel falls, the parachute opens after `open`, then it sinks and is drawn to a chimney within `reach`. Let go with the ring on a house nearer than `lock`: it sails to that chimney, `sail` m/s
-export const PARCEL = { load: .85, open: .32, down: 5.2, reach: 11, pull: 3.4, slow: 2.6, sail: 13, lock: 34 };
+export const PARCEL = { load: .85, open: .26, down: 5.2, reach: 11, pull: 3.4, slow: 2.6, sail: 21, lock: 36 };
 // a red house: seconds after the hit. out: the owner comes flying; porch, boom; whole: so long the two halves of the roof stay in one piece
 export const BLOW = { out: .10, porch: .26, boom: .66, whole: .32, grav: 19, slow: .34, smoke: 60 };
 // the eight. n: number in the list, x: which side, z: along the street, kind: house.js, paint: walls, nice: green lamp, who: the owner of a red one

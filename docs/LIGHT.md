@@ -12,3 +12,13 @@ Yardstick as always: images/feedback/push/look/yardstick.jpg; indoors also the l
 7. Phones: no real lights per lamp. Pools and shadows painted or baked, reflections with the street's trick, one moving light at most. Limits stay (170,000 triangles, 200 draws, 150 MB). Self-lit figures must get darker outside the pools, or they look pasted in.
 8. Lamps may act: swing, flicker, go on when he pulls a cord. In a cut scene light leads the eye from beat to beat.
 **Order:** garage, club, diner, workshop, gun shop, houses.
+
+## Built: the garage, the sample (Dec 28, shipped unverified; waiting for Colin's word before the other rooms)
+Pictures: `images/feedback/push/light/garage.jpg` (before / after beside yardstick and storyboard), `garage_thumbs.png` (squint test), `garage_wide.jpg`.
+- **The machinery is `assets/roomlook.js`, a room is a list** (`assets/garage/lamps.js` is the example): lamps, what mirrors in the floor, what is made of what, which shelves step back, which bulbs are out. Next room: write its list, call `roomlook` where it called `indoors`, call `L.step(on)` every step.
+- Lamps here: bench (brightest), chair (half as strong), heater, lamp over the toy swallower, the glow in its hose, the cold of the street at the gate. The long tube is dead.
+- Pools with an edge are painted into the room once (`cone` in `houses/roomlight.js`; the walls get small pieces only where an edge runs). The hard patches that also fall on people stand in the place of the street's six (`uLP` in `look.js`), so a pixel does no more than outside. One draw more: the floor's mirror (`wet.js`, `room: 1`), the strokes of the wet road without its slush.
+- People, bag and smoke in the room are darker outside the patches (`inroom` in `look.js`; `figures` in the list says how much: 0 = as bright as on the street; the garage has .65, he has to be found at once on a phone in daylight).
+- A scene can turn it all down (`DIM.k` in `lamps.js`) and bring two lamps of its own (`GARAGE.LOOK.lend(name, [x, y, z, reach, strength, colour])`, `null` = gone).
+- Weight, sideways 844 x 390, 6 spots x 8 directions, no phone: at most 156,500 triangles and 149 draws. The green truck outside is no longer sent when the open gate does not show it, and is simple when it does (`afar.js`). After building in there: `node tools/garage_behind.mjs 900`.
+- Not done: the lift and the workshop below still have their old light; seen from the drive the far picture of the room has painted light only.
