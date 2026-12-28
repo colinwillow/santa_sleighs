@@ -34,4 +34,4 @@ Left flies. Right up: rocket. Right down: parcel. They load apart, so both hands
 
 ## Streets, levels, again
 `?list=1&seed=7&level=3`. Seed, level, score, best: `assets/arcade/`. Twelve houses are built once (`POOL`), a street puts 8 to 10 of them on ten plots; the next one stands in about 10 ms, nothing is loaded. Always four red ones, because we have four grown-ups. Levels turn one screw each, in turn: faster, one house more, 10 seconds less (`SCREW`, `level`). Porch lights only; clues in the yard from level 4 are not decided, their place would be `deal.js`.
-The clipboard: ticks, crosses with the name ringed, a question mark for whoever was left out, the sum, three stamps (60 %, 85 %, everything without a mistake). One tap writes the rest at once, the next tap is the next street; with no stamp it is the same street again.
+The clipboard: ticks, crosses with the name ringed, a question mark for whoever was left out, the sum, three stamps (60 %, 85 %, everything without a mistake). One tap writes the rest at once, the next tap is the next street; with no stamp it is another street of the same level.
