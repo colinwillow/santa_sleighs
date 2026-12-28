@@ -5,7 +5,9 @@
 - Candy Gatling: the same roar, higher; every round kicks, long fire, smoke, motor loud up and down.
 - Bauble and wreath launchers: fire, smoke, a kick that pushes him, latch and spring; the wreath's hit is a real blast that throws whoever stands within 1.8 m (the direct hit is as strong as before).
 - Clock cannon: a crack on top. Crossbow: string, limbs, ratchet.
-- Muzzle fire (`assets/fx/muzzle.js`) on all of them, its size in `list.js` as `fire: [metres, thickness]`: pistol small, shotgun wide and short, gatling long.
+- Muzzle fire (`assets/fx/muzzle.js`) on all of them, `fire: [how strong, how far to the sides, length of the gun in metres]` in `list.js`. **Colin, Dec 28** ("two muzzle flashes ... the longer ones are just too much ... I like them going outward and I want a little bit of one going forward"): one fire of rolling balls, no torn tongue; short flames out of the sides, others every shot; forward at most half the gun; never wider than 15 % of the picture (minigun), 13 % the others. Place and direction are the barrel as it is drawn in that picture (`BK.fires()` is the last thing in `ARM.step`), so it stays on the mouth through the kick.
+- Fire balls near the camera are drawn lumpy, shaded and tearing open (`rough()` in `assets/weapons/fx.js`); all blasts through that file have it. `flash` and `jet` there are rows of such balls. Small blasts (1 to 3 m): more and smaller balls (`boom.js`).
+- The gun sounds are final (Colin, Dec 28: "all the sounds were good").
 - Not touched, Colin decides whether they go: sewing machine, tape gun.
 
 
