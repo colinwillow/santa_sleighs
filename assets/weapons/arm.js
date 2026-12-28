@@ -48,7 +48,7 @@ export async function arm(S, r, cam, H, q, lazy = GOD.on) {
   const out1 = s => s === 'l' ? !putL && hL : !putR && hR;
   let paint = null; G.A.root.traverse(m => { const u = m.isMesh && m.material.uniforms; if (u?.uPl && m.geometry.attributes.aK && !m.userData.packed && !/t\.a<\.5/.test(m.material.fragmentShader)) paint ||= m.material; });
   B.root.userData.unread = 1;
-  const F = await shots(S, cam, { solid: paint, cut: paint, hull: hullOf(G.A.root), line: null }, assets, snd);
+  const F = await shots(S, cam, { solid: paint, cut: paint, hull: hullOf(G.A.root), line: null }, assets, snd); F.him = P;
   // blows and throws: the clips move him, the weapon hangs in his fist
   const acts = {}; for (const n of ['smash', 'sweep', 'throw', 'throw_run']) acts[n] = await act(H.M, n); acts.sweepL = await act(H.M, 'sweep', true); let doing = null, stopT = 0, met = false, reach = 0, turnNo = 0, sinceBlow = 9, blow = null, asked = false, was = false;
   const strike = () => { if (doing) doing.stop(); asked = false; if (GU.combo) { turnNo = sinceBlow < .45 ? (turnNo + 1) % GU.combo.length : 0; blow = GU.combo[turnNo]; } else blow = { act: GU.run && Math.hypot(P.vel.x, P.vel.z) > .4 ? GU.run : GU.act, from: GU.from, pace: GU.pace }; doing = acts[blow.act]; doing.go(); doing.t = blow.from; G.fist(true, blow.act === 'sweepL'); reach = 0; };

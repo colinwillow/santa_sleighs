@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { U, COMMON } from '../../look.js';
 import { bottleGrip } from './grip.js';
+import { drinker } from '../drink.js';
 // what it looks like is said there, for every milk bottle in the game
 import { SHAPE, CAP, HAND, level } from '../../../../assets/milkbottle.js';
 // first: seconds of standing before the first swig, again: until the next. on, off: how fast the arm goes over into the clip and back out when he walks off
@@ -24,10 +25,10 @@ export function flask(B) {
 export async function milk(B) {
   const J = await (await fetch(new URL(`./${B.W.own || ''}swig.json`, import.meta.url))).json(), bones = J.bones.map(n => B.bones[n]), finger = J.bones.map(n => /Hand(Thumb|Index|Middle|Ring|Pinky)/.test(n)), N = J.q.length, a = new T.Quaternion(), b = new T.Quaternion(), hand = B.bones.mixamorig_RightHand;
   const { bottle, top, profile, gold, cap, full } = flask(B), dir = new T.Vector3(...GRIP.neck).normalize(), base = { q: new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), dir), p: new T.Vector3(...GRIP.at).addScaledVector(dir, GRIP.under - top) };
-  const fist = bottleGrip(B, bottle, { profile, top, neck: GRIP.hang, belly: GRIP.belly, base }), ramp = x => (x = Math.max(0, Math.min(1, x))) * x * (3 - 2 * x); let lifted = 0;
+  const DR = drinker(B), fist = bottleGrip(B, bottle, { profile, top, neck: GRIP.hang, belly: GRIP.belly, base }), ramp = x => (x = Math.max(0, Math.min(1, x))) * x * (3 - 2 * x); let lifted = 0;
   // in normal play (index.js) `calm` lets him drink only when drink() is called (drunk.js does, every other time he has stood long), `done` is what it does to him; without them it is the story's quick rhythm
   let w = 0, t = 0, still = 0, next = SWIG.first, on = false, quick = 0;
   const M = { bottle, fist, cap, full, holds: true, profile, get at() { return on ? t : -1; }, drink() { still = next; M.asked = true; }, stop() { on = false; still = 0; next = SWIG.again; M.asked = false; quick = .2; }, gold(on) { gold.value = on ? 1 : 0; }, step(dt, P) { const quiet = Math.hypot(P.vel.x, P.vel.z) < .15 && Math.abs(P.vel.y) < .1 && !P.flip && !globalThis.READER?.on && !B.led; still = quiet ? still + dt : 0; if (!quiet) { on = false; next = SWIG.first; M.asked = false; } if (!on && w === 0 && (M.calm ? M.asked : still >= next)) { M.asked = false; on = true; t = 0; } if (on) { t += dt; if (t >= (N - 1) / J.fps - SWIG.on) { on = false; still = 0; next = SWIG.again; M.done?.(); } } else if (w > 0) t = Math.min(t + dt, (N - 1) / J.fps); w = Math.max(0, Math.min(1, w + dt / (on ? SWIG.on : quiet && (quick -= dt) <= 0 ? -SWIG.on : -SWIG.off)));
-    const f = Math.min(N - 1.001, t * J.fps), i = Math.floor(f), k = f - i, e = w * w * (3 - 2 * w); bones.forEach((x, j) => { const u = finger[j] && !B.led ? 1 : e; if (!x || !u) return; a.fromArray(J.q[i][j]).slerp(b.fromArray(J.q[i + 1][j]), k); x.quaternion.slerp(a, u); }); B.root.updateMatrixWorld(true); lifted = e * ramp((t - .1) / .8) * ramp((4.9 - t) / .8); if (M.holds && bottle.visible && bottle.parent === hand) { cap(lifted < .06); fist.G.dt = dt; fist.step(lifted); } } };
+    const f = Math.min(N - 1.001, t * J.fps), i = Math.floor(f), k = f - i, e = w * w * (3 - 2 * w); bones.forEach((x, j) => { const u = finger[j] && !B.led ? 1 : e; if (!x || !u || /(Head|Neck)$/.test(x.name)) return; a.fromArray(J.q[i][j]).slerp(b.fromArray(J.q[i + 1][j]), k); x.quaternion.slerp(a, u); }); B.root.updateMatrixWorld(true); lifted = e * ramp((t - .1) / .8) * ramp((4.9 - t) / .8); if (M.holds && bottle.visible && bottle.parent === hand) { cap(lifted < .06); fist.G.dt = dt; DR.head(lifted); fist.step(lifted, 1, 1, DR.lips('Right')); } } };
   return M;
 }

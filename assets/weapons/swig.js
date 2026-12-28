@@ -7,9 +7,10 @@ import * as T from 'three';
 import { glass, thumb, tapped, ICON } from '../glass.js';
 import { addSounds, say } from '../sound.js';
 import { CAM } from '../../pieces/corner/santa/camera.js';
+import { drinker } from '../../pieces/corner/santa/drink.js';
 import { flask } from '../../pieces/corner/santa/milk/index.js';
 // seconds of the swig: belt = his hand is there, grab, lips = the bottle is at his mouth, gulp = swallowed (that heals), off = it leaves his mouth, from there on TOSS. clip: from, to = the part of the long swig (milk/swig.json) that is played at his lips; wait: a tap that comes too early is kept so long
-export const SIP = { belt: .12, grab: .15, lips: .34, gulp: .50, off: .53, clip: [1.3, 2.9], wait: .5, tilt: .2 };
+export const SIP = { belt: .12, grab: .15, lips: .34, gulp: .50, off: .53, clip: [1.3, 2.9], wait: .5 };
 // THE EMPTY ONE (Colin, Dec 27: "maybe we should just do the one where he throws it behind him. The variation could be that he throws it in different directions: sometimes off to the left, sometimes farther back, sometimes just up in the air, sometimes back to the right slightly"): over his shoulder, careless, without looking, always the same arm. go = it leaves his hand, back = his arm is free again, seconds after his mouth; keys of the arm (milk.js HURL): when each is reached. A shot cuts it short: he just lets go
 // ways: metres a second [back, up, to his right], late = so much later out of his hand, wrist = the hand turned after it (radians, + = to his right). Never the same one twice in a row. eye = it stays so many metres off the camera
 export const TOSS = { go: .20, back: .52, keys: [.09, .19, .30], g: 14, eye: 1.1, ways: { back: { v: [1.9, 5.2, -.15] }, far: { v: [7.4, 6.2, .9], late: .015 }, high: { v: [1.1, 9.6, .25], late: -.03 }, left: { v: [1.8, 5.6, -1.35], wrist: -.5 }, right: { v: [1.8, 5, .55], wrist: .3 } } };
@@ -27,7 +28,7 @@ const swap = n => n.replace(/Left|Right/, x => x === 'Left' ? 'Right' : 'Left'),
 export async function swigs({ S, H, r, cam, own, other, left, belt, side, may, loose, fly, hurl }) {
   const { P, I, M, B } = H, J = await (await fetch(new URL(`../../pieces/corner/santa/milk/${B.W.own || ''}swig.json`, import.meta.url))).json(), a = new T.Quaternion(), b = new T.Quaternion(), q = new T.Quaternion(), hq = new T.Quaternion(), bend = new T.Quaternion(), eu = new T.Euler(0, 0, 0, 'YXZ'), still = matchMedia('(prefers-reduced-motion: reduce)');
   // the clip for either hand, without the fingers (they close round the glass by themselves) and without the shoulders
-  const set = other => J.bones.map((n, i) => ({ i, o: B.bones[other ? swap(n) : n], n })).filter(x => x.o && /(Head|Neck|Hand|ForeArm|[tT]Arm)$/.test(x.n)), arm = { Right: set(false), Left: set(true) };
+  const set = other => J.bones.map((n, i) => ({ i, o: B.bones[other ? swap(n) : n], n })).filter(x => x.o && /(Hand|ForeArm|[tT]Arm)$/.test(x.n)), arm = { Right: set(false), Left: set(true) };
   addSounds('swig', { one: { sw_gulp: ['hm_gulp_1', 'hm_gulp_2'], sw_hic: ['cl_hic_1', 'cl_hic_2', 'cl_hic_3'], sw_clink: ['ms_clink_1', 'ms_clink_2', 'ms_clink_3'], sw_break: 'ms_glassfall', sw_smash: ['br_glass_1', 'br_glass_3', 'br_glass_5'], sw_splash: ['st_splash_1', 'st_splash_2'] } });
   const HU = () => window.ARM?.HU || null;
   // --- his bottles: the two at his belt (life.js). One without a belt (the elf) has two that come back just as slowly
@@ -51,8 +52,8 @@ export async function swigs({ S, H, r, cam, own, other, left, belt, side, may, l
   function falls(dt) { for (const o of lost) { if (!o.g.visible) continue; o.t += dt; if (o.down) { const k = 1 - sm(o.t, 3.4, 3.9); o.g.scale.setScalar(Math.max(1e-4, k)); if (k <= 0) o.g.visible = false; continue; } o.v.y -= TOSS.g * dt; o.g.position.addScaledVector(o.v, dt); o.g.quaternion.premultiply(q.setFromAxisAngle(m.copy(o.w).normalize(), o.w.length() * dt)); const y = snowTop(S, o.g.position.x, o.g.position.z) + .05; if (o.g.position.y > y || o.v.y > 0) { if (o.t > 4) o.g.visible = false; continue; } o.g.position.y = y;
       if (o.breaks) { smash(o); continue; }
       o.down = true; o.t = 3.4 - 2.6; m.set(0, 1, 0).applyQuaternion(o.g.quaternion).setY(.05).normalize(); o.g.quaternion.premultiply(q.setFromUnitVectors(hop3.set(0, 1, 0).applyQuaternion(o.g.quaternion), m)); say(o.g, 'sw_clink', .35, .8); } }
-  // his mouth, in the bone of his head: where the cigar sits
-  const hop3 = V(), lips = { at: V(), up: V() }, mouth = B.bones.cigar ? B.bones.cigar.position.clone() : V(0, .05, .14);
+  // how his arm, his head and the bottle come together: drink.js
+  const hop3 = V(), DR = drinker(B);
   // --- turning a bone in the direction he looks: pitch forward, round, sideways
   const turn = (name, x, y, z) => { const o = B.bones['mixamorig_' + name]; if (!o) return; B.model.getWorldQuaternion(hq); bend.setFromEuler(eu.set(x, y, z)).premultiply(hq).multiply(hq.invert()); o.parent.getWorldQuaternion(b); o.quaternion.premultiply(q.copy(b).invert().multiply(bend).multiply(b)); o.updateMatrixWorld(true); };
   function pose(dt) { const K = HU(), busy = !!H.F?.busy, v = Math.hypot(P.vel.x, P.vel.z), free = P.grounded && !busy && !loose() && !K?.on;
@@ -63,9 +64,9 @@ export async function swigs({ S, H, r, cam, own, other, left, belt, side, may, l
     if (lurch > 0) { const u = Math.sin(c01(1 - lurch / DRUNK.wild.long) ** .6 * Math.PI); turn('Spine', .22 * u, 0, .10 * u); turn('Spine1', .12 * u, 0, .08 * u); lurch = Math.max(0, lurch - dt); }
     if (t < 0) return; w += ((loose() ? 0 : 1) - w) * (1 - Math.exp(-(loose() ? 22 : 14) * dt));
     const down = sm(t, 0, SIP.belt) * (1 - sm(t, SIP.grab, SIP.lips - .05)) * w, up = sm(t, SIP.grab, SIP.lips) * (1 - sm(t, SIP.off, SIP.off + .1)) * w; if (down > .002) belt[sd]?.(down);
-    if (up > .002) { const u = c01((t - SIP.lips) / (SIP.off - SIP.lips)), f = Math.min(J.q.length - 1.001, (SIP.clip[0] + (SIP.clip[1] - SIP.clip[0]) * u) * J.fps), i = Math.floor(f), k = f - i; for (const x of arm[sd]) { const g = n => sd === 'Left' ? flip(J.q[n][x.i]) : J.q[n][x.i]; a.fromArray(g(i)).slerp(b.fromArray(g(i + 1)), k); x.o.quaternion.slerp(a, up); } turn('Head', -SIP.tilt * up, 0, 0); }
+    if (up > .002) { const u = c01((t - SIP.lips) / (SIP.off - SIP.lips)), f = Math.min(J.q.length - 1.001, (SIP.clip[0] + (SIP.clip[1] - SIP.clip[0]) * u) * J.fps), i = Math.floor(f), k = f - i; for (const x of arm[sd]) { const g = n => sd === 'Left' ? flip(J.q[n][x.i]) : J.q[n][x.i]; a.fromArray(g(i)).slerp(b.fromArray(g(i + 1)), k); x.o.quaternion.slerp(a, up); } DR.head(up); }
     if (tossT >= 0) { const K = TOSS, T1 = K.keys, i = tossT < T1[0] ? 0 : tossT < T1[1] ? 1 : 2, a0 = i ? T1[i - 1] : 0, f = sm(tossT, a0, T1[i]); const e = sm(tossT, 0, .08) * (1 - sm(tossT, T1[2], K.back)) * w, wr = TOSS.ways[kind].wrist; hurl('back', i, f, e); if (wr) turn(sd + 'Hand', 0, -wr * e * sm(tossT, T1[0], goAt() + .03), 0); }
-    if (down > .002 || up > .002 || tossT >= 0) B.root.updateMatrixWorld(true); if (held) { const h = B.bones.mixamorig_Head, z = sd === 'Right' ? -1 : 1; h.updateWorldMatrix(true, false); B.model.getWorldQuaternion(hq); lips.at.copy(mouth).applyMatrix4(h.matrixWorld); lips.up.set(-z * .42, -.42, -.80).normalize().applyQuaternion(hq); (sd === 'Right' ? own : other).cap(up < .06); (sd === 'Right' ? own.fist : left).step(tossT >= 0 ? up * (1 - sm(tossT, 0, .05)) : up, 1, 1, lips); } }
+    if (down > .002 || up > .002 || tossT >= 0) B.root.updateMatrixWorld(true); if (held) { (sd === 'Right' ? own : other).cap(up < .06); (sd === 'Right' ? own.fist : left).step(tossT >= 0 ? up * (1 - sm(tossT, 0, .05)) : up, 1, 1, DR.lips(sd)); } }
   // --- drunk: the thumb's way wanders and comes late. Only his steps; camera, aim and blows stay as sharp as sober. Standing against something the wandering stops, so that he gets out of every corner
   { const ask = M.ask, s = { x: 0, y: 0 }; M.ask = (i, yaw) => { const k = level > 2 && !S.calm ? amp : 0; if (k < .01 || i.jump || i.roll || i.slide) { s.x = i.x; s.y = i.y; return ask(i, yaw); } const j = Math.min(level, 5) - 2, x = i.x, y = i.y, l = Math.hypot(x, y), late = l < .05 ? 16 : DRUNK.late[j] / Math.max(.3, k), e = 1 - Math.exp(-late * dt0); s.x += (x - s.x) * e; s.y += (y - s.y) * e; const go = c01(Math.hypot(P.vel.x, P.vel.z) / Math.max(.6, l * 2)), d = DRUNK.drift[j] * Math.PI / 180 * k * go * Math.sin(clock * 6.2832 / DRUNK.turn); if (l < .05 && Math.hypot(s.x, s.y) < .12) s.x = s.y = 0; i.x = s.x; i.y = s.y; ask(i, yaw + d); i.x = x; i.y = y; }; }
   let dt0 = 1 / 60;
