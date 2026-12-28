@@ -1,4 +1,4 @@
-// THE GREEN TRUCK ON HOME STREET (docs/TRUCK.md): far side, east end, nose to the road (plan3.js, TRUCK). From afar it is a thing of the town like any parked car; when he comes near the one that drives is made and takes its place, the same picture.
+// THE GREEN TRUCK ON HOME STREET (docs/TRUCK.md): at the kerb beside his drive (plan3.js, TRUCK). From afar it is a thing of the town like any parked car; when he comes near the one that drives is made and takes its place, the same picture.
 //   const L = greentruck(S, r, cam, H, { car: the plow, idle }); L.step(dt) once a frame before H.step, after classic's
 import { drive } from '../../assets/cars/drive/index.js';
 import { shoves } from './shoves.js';

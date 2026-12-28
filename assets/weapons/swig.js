@@ -4,7 +4,7 @@
 // Button beside the grenade, key M, RB on a pad. Reduced motion (the phone's own setting): no blur, no double picture, no swaying picture.
 import { floor as snowTop } from '../../pieces/corner/people/floor.js';
 import * as T from 'three';
-import { glass, thumb, ICON } from '../glass.js';
+import { glass, thumb, tapped, ICON } from '../glass.js';
 import { addSounds, say } from '../sound.js';
 import { CAM } from '../../pieces/corner/santa/camera.js';
 import { flask } from '../../pieces/corner/santa/milk/index.js';
@@ -32,8 +32,8 @@ export async function swigs({ S, H, r, cam, own, other, left, belt, side, may, l
   const HU = () => window.ARM?.HU || null;
   // --- his bottles: the two at his belt (life.js). One without a belt (the elf) has two that come back just as slowly
   const stock = H.life ? null : [0, 0], full = () => H.life ? H.life.full : stock.filter(x => x <= 0).length, soon = () => H.life ? H.life.soon : 1 - Math.min(...stock) / 9, take = () => { if (H.life) return H.life.bottle(); const i = stock.findIndex(x => x <= 0); if (i < 0) return false; stock[i] = 9; return true; };
-  const B1 = glass({ size: 42, icon: 'swig', label: 'milk' }); thumb(B1.el, [30, 50], 71); B1.show(false); let shown = false;
-  B1.el.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); want(); }); addEventListener('keydown', e => { if (e.code === 'KeyM' && !e.repeat) want(); });
+  const B1 = glass({ icon: 'swig', label: 'milk' }); thumb(B1.el, 0, 0, true); B1.show(false); let shown = false;
+  tapped(B1.el, () => want()); addEventListener('keydown', e => { if (e.code === 'KeyM' && !e.repeat) want(); });
   let t = -1, asked = 0, sd = 'Right', held = false, w = 1, h0 = 0, drunkT = 0, len = 1, level = 0, amp = 0, clock = 0, hicT = 0, hop = 0, lurch = 0, sinceWild = 9, swam = false, low = 0, breath = 0; const sips = [];
   function want() { /* the bottle of the opening still in his hand: he drinks as soon as it is away */ if (!shown) { if (!S.calm && B.root.visible && window.MILK?.have !== undefined) asked = 2.5; return false; } asked = SIP.wait; return true; }
   function begin() { if (!take()) { asked = 0; B1.pop(1.08); return; } asked = 0; t = 0; sd = side(); held = false; h0 = HU()?.harm || 0; B1.pop(); H.life && (H.life.drinks = true); }

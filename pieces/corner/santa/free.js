@@ -30,7 +30,7 @@ export function pickup(S, H, o = {}) {
   return { get lost() { return lost; }, step(dt) {
     const K = S.sack, F = H.F; if (!K || !F) return; const busy = F.busy || F.sore || P.slideT > 0 || P.rollT > 0 || !!P.evade; quiet = busy || I.up || window.ARM?.firing ? 0 : quiet + dt;
     if (K.state !== was) { if (K.state === 'down' && was !== null) { t = 0; lost = false; away = false; } was = K.state; }
-    if (K.state !== 'down' || K.shown === false) return; t += dt; if (t < .5 && (quiet < .5 || o.all?.())) lost = true;
+    if (K.state !== 'down' || K.shown === false) return; t += dt; /* a gun for both hands, or whatever the bag fell for (weapons/arm.js): only the bag's button now (Dec 28) */ if (window.ARM?.blocks) { lost = true; rest = 0; return; } if (t < .5 && (quiet < .5 || o.all?.())) lost = true;
     const at = K.at, d = Math.hypot(at.x - P.pos.x, at.z - P.pos.z); if (d > BAG.far) away = true; if (!lost && !away) return;
     /* the left pistol goes onto his hip first: he starts with that on the way there, so that the hand is empty when he comes by */ const to = d > .1 ? ((at.x - P.pos.x) * P.vel.x + (at.z - P.pos.z) * P.vel.z) / d : 0, soon = window.ARM?.hands?.l === 'pistol' && to > .5 ? Math.min(1.7, to * BAG.ahead) : 0;
     const free = quiet > (away && !window.ARM?.gun ? 0 : BAG.calm) && P.grounded && !I.down && !S.calm && !S.down && !window.MILK?.throwing && !(o.may && !o.may()) && (!near() || away && !left()); rest = free ? rest + dt : 0;

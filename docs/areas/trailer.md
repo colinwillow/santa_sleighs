@@ -10,3 +10,4 @@ Idea, shot list and rules: `docs/TRAILER.md`.
 - Finished takes stay out of the repository (`tools/trailer/out/` is ignored).
 
 - **The first thirteen takes** (Dec 28), four moments each: `images/feedback/push/trailer/takes_1.jpg`, `takes_2.jpg`. Every full take was also searched for jumps between two pictures (the picture's change against its neighbours); looked at as single pictures, not running.
+- **Santa's shots** (`santa_*.mjs`, what they share: `tools/trailer/santa.js`): line 1 of each says calm or insane, which way it goes and the best part. `&santa=1` in the address brings his throwing hand (milk, eggnog, Christmas ball), which `shot=1` leaves out; `&afar=0` when a monster blinks in and out before the film's lens. Mouths go by the film's own time (`SAYS.clock` in film.mjs).
