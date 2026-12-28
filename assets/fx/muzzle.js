@@ -18,7 +18,7 @@ export function muzzle(X, { under = null } = {}) {
   const lift = (k = 1) => { const e = X.C.eye; if (e) p.addScaledVector(a.copy(e.position).sub(p).normalize(), MOUTH.lift * k); };
   const jig = q => q.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1));
   function bloom(o) { const eye = X.C.eye; ask(o.mouth); lift(2); const k = o.k * BLOOM.on[Math.min(BLOOM.on.length - 1, o.n++)], full = o.gun * .50 * o.wide, W = Math.min(full, eye ? eye.position.distanceTo(p) / eye.projectionMatrix.elements[0] * o.most : full) * k, A = Math.min(o.gun * BLOOM.ahead * k, W * 1.25);
-    const put = (R, z) => { const x = X.ball({ p: b, r: R, c: HOT, flat: true, once: .16, heat: .16 / (1 - Math.min(.97, z)) }); x.s = o.seed + R * 40; };
+    const put = (R, z) => { const x = X.ball({ p: b, r: R, c: HOT, once: .16, heat: .16 / (1 - Math.min(.97, z)) }); x.s = o.seed + R * 40; };
     // the white heart at the mouth, one roll forward
     for (let i = 0; i < 4; i++) { const w = i / 3, R = W * (.44 - .20 * w); b.copy(p).addScaledVector(d, Math.max(R * .5, (A - R) * w)).addScaledVector(jig(a), R * .18); put(R, .97 - .12 * w); }
     // petals: a fat ball, a smaller one farther out, a scrap at the end
@@ -28,7 +28,7 @@ export function muzzle(X, { under = null } = {}) {
     let A = o.gun * MOUTH.ahead * o.k, W = o.gun * MOUTH.side * o.wide * o.k; /* the very first picture has no camera yet */ W = Math.min(W, !eye ? o.gun * .25 : eye.position.distanceTo(p) / eye.projectionMatrix.elements[0] * o.most * (.93 + .10 * o.k));
     // the forward flame counts too: with the barrel kicked up or turned aside it lies across the picture
     if (eye) { a.copy(p).sub(eye.position).normalize(); const c = a.dot(d); A = Math.min(A, 1.15 * W / Math.max(.25, Math.sqrt(Math.max(0, 1 - c * c)))); }
-    const grow = .80 + .20 * Math.min(1, u * 2), thin = 1 - .34 * u, put = (R, z) => { const x = X.ball({ p: b, r: R * thin, c: HOT, flat: true, once: .16, heat: .16 / (1 - Math.min(.97, z - .16 * u)) }); x.s = o.seed + R * 40; };
+    const grow = .80 + .20 * Math.min(1, u * 2), thin = 1 - .34 * u, put = (R, z) => { const x = X.ball({ p: b, r: R * thin, c: HOT, once: .16, heat: .16 / (1 - Math.min(.97, z - .16 * u)) }); x.s = o.seed + R * 40; };
     // white in the mouth, a short roll forward that gets smaller
     for (let i = 0; i < 6; i++) { const w = i / 5, R = Math.min(A * .32, W * .72) * (1 - .55 * w); b.copy(p).addScaledVector(d, Math.min(A - R, A * (.06 + .9 * w) * grow)).addScaledVector(jig(a), R * .22); put(R, .97 - .24 * w); }
     // out of the sides: fat at the mouth, small and orange at their tips

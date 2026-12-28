@@ -8,7 +8,7 @@ import { PAUSE } from '../kit.js';
 import { bow, C, pl, post } from './bits.js';
 import { cane } from './blades.js';
 import { fx, CLOUD } from './fx.js';
-import { boom } from '../fx/boom.js';
+import { boom, paint } from '../fx/boom.js';
 import { bauble } from './bauble.js';
 import { wreath } from './wreath.js';
 import { clod, CLOD } from './snowball.js';
@@ -127,7 +127,7 @@ export async function shots(S, cam, M, assets, sound) {
   kinds.button = { v: 100, g: 0, r: .05, n: 40, spin: 30, build: B => { const g = new T.CylinderGeometry(.06, .06, .022, 12); B.add(g, { c: 0xe8b24a, t: 'metal', hull: 1, ink: 0, e: .35 }); for (const s of [-1, 1]) { const r = new T.TorusGeometry(.049, .011, 4, 12); r.rotateX(Math.PI / 2); r.translate(0, s * .011, 0); B.add(r, { c: 0xc8503a, t: 'metal', hull: 0, ink: 0, e: .2 }); for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) B.box(x * .015 - .006, x * .015 + .006, s * .0125 - .001, s * .0125 + .001, z * .015 - .006, z * .015 + .006, { c: 0x191b15, ink: 0 }); } } };
   for (const k in kinds) kinds[k].F = flock(scene, M, kinds[k].n, kinds[k].build, k === 'jug');
   // where a shot lands: a lick of fire (assets/fx/boom.js), of what is white a puff of it. The street's own fire if there are enemies, else one of ours
-  let own = null; const fire = () => { if (S.fire) return S.fire; if (!own) { const n = CLOUD.most; CLOUD.most = 160; own = boom(fx(S)); CLOUD.most = n; } return own; }, pop = (at, n, size, c = null) => { const f = fire(); f.tongue(V().copy(at).addScaledVector(n, .02), n, size * 1.3, .05, c); f.X.sent(); };
+  let own = null; const fire = () => { if (S.fire) return S.fire; if (!own) { const n = CLOUD.most; CLOUD.most = 160; const X9 = fx(S); paint(X9.C.body.material); own = boom(X9); CLOUD.most = n; } return own; }, pop = (at, n, size, c = null) => { const f = fire(); f.tongue(V().copy(at).addScaledVector(n, .02), n, size * 1.3, .05, c); f.X.sent(); };
   const bows = flock(scene, M, 26, B => bow(B, .085, { c: 0xd8543e, fine: 3 })), bit = flock(scene, M, 150, B => B.add(new T.IcosahedronGeometry(1, 0), { c: 0xffffff, t: 'cloth', ink: 0, hull: 0 })), K = marks(scene), KP = marks(scene, 96), KM = marks(scene, 30), FL = { p: V(), t: 0, size: 1, lamp: -1, fresh: false };
   const strokes = [], live = [], stuck = [], crumbs = [], m = new T.Matrix4(), q = new T.Quaternion(), q2 = new T.Quaternion(), p = V(), s = V(), o = V(), Z = V(0, 0, 1), Y = V(0, 1, 0), inv = new T.Matrix4(), col = new T.Color(), RED = [.72, .23, .17], CREAM = [.98, .92, .76], WHITE = [1, .97, .88], GOLD = [.85, .6, .2], GREEN = [.3, .42, .26], GLASS = [.82, .27, .2];
   // crumbs: they fly, fall on the snow, and are gone
