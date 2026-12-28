@@ -1,16 +1,19 @@
-// The elf: a metre fifteen, big nose, one tooth, a pencil behind his ear, and he has worked too long. He carries a present as big as himself through the street and sees nothing at all behind it.
+// BERNIE (sets.js; the elf who follows Santa is MURRAY, roger.js): a metre ten, heavy, big nose, one tooth, a pencil behind his ear, and he has worked too long. He carries a present as big as himself through the street and sees nothing at all behind it.
 // So he trips, or walks into Santa: the present flies ahead and rolls over, he lands flat behind it. He gets up, kicks it, the kick puts it back on its feet, he heaves it up and goes on. At the end of the road it was the wrong address: he comes back.
 import * as T from 'three';
 import { person, shade, wrap } from './person.js';
 import { pencil } from './pencil.js';
 import { cover, round, reach, bump } from './hide.js';
 import { hat } from '../santa/hat.js';
+import { rig } from '../santa/rig.js';
 import { make } from '../../../assets/kit.js';
 import { addSounds, say, hum } from '../../../assets/sound.js';
 import { floor as snow } from './floor.js';
 export const MOVES = ['dwarf', 'carry', 'peek', 'trip', 'up', 'kick', 'dis', 'sigh', 'angry', 'heave', 'hold', 'toss', 'flee', 'cower', 'spy', 'walk', 'pockets', 'belly', 'note', 'point'], LOOPS = ['dwarf', 'carry', 'peek', 'hold', 'walk', 'pockets', 'flee', 'cower'], RATE = { flee: 1.7, peek: 1.35, toss: 1.1, walk: 1.5, carry: 1.35, trip: 1.15, heave: .85 }, FAST = { flee: .18, cower: .2, spy: .25, peek: .25, toss: .2, trip: .14, kick: .2, carry: .25, hold: .25 };
 // the way he goes, left of the middle of the road; TRIPS = seconds of carrying until his feet get mixed up, FALL = when the present leaves his hands (seconds of the clip), how far he slides, KICK = when his boot arrives and when he has had enough, TOSS = when it leaves his hands, PENCIL = from when to when he has the pencil in his hand
 const WAY = [[-1.55, -5.2], [-1.75, -12], [-1.45, -21]], TRIPS = [7, 13], FALL = [.30, .95, .42], KICK = [1.18, 1.8], STEP = .39, TOSS = .62, PENCIL = [.45, 4.0];
+// his bad back: how he stands whenever he may. One hand wipes his brow (the clip `dwarf`), the other goes to the small of his back and he straightens up against it, slowly, twice. at: from his hips, to his left, up, forward; bend: radians backwards; long: seconds; ease: seconds until the hand is there
+export const ACHE = { at: [.17, .17, -.35], bend: .17, long: 4.2, ease: .7 };
 // the present: how much bigger than the ones in the homes, and where its middle is from the middle between his wrists: when he carries it from below, and when he takes hold of its sides on the ground
 export const BIG = 1.95, HELD = [0, .395, .375], LOW = [0, .19, .355], G = 9.8;
 // while he looks past it the present slides over to the other side on his hands: [seconds of the clip, metres to his right]
@@ -34,7 +37,11 @@ export function box(S, A, free) {
   S.scene.add(o); if (!free) S.solids.push(B.solid); return B;
 }
 export async function elf(S, H, o = {}) {
-  const way = o.way || WAY, A = await make('home/present', null, { wrap: 2 }); A.root.scale.setScalar(BIG); const p = await person(S, 'elf', { at: [way[0][0], S.ground(...way[0]), way[0][1]], yaw: Math.PI, loops: LOOPS, pace: { walk: STEP, carry: STEP, peek: STEP, flee: 1.58 }, rate: RATE, fast: FAST, alone: o.alone }), tail = hat(p.B), pen = pencil(S.scene, p.B.bones), b = box(S, A), L = p.B.bones.mixamorig_LeftHand, R = p.B.bones.mixamorig_RightHand, u = new T.Vector3(), v = new T.Vector3(), f = new T.Vector3();
+  const way = o.way || WAY, A = await make('home/present', null, { wrap: 2 }); A.root.scale.setScalar(BIG); const p = await person(S, 'elf', { as: o.as === undefined ? 'bernie' : o.as, at: [way[0][0], S.ground(...way[0]), way[0][1]], yaw: Math.PI, loops: LOOPS, pace: { walk: STEP, carry: STEP, peek: STEP, flee: 1.58 }, rate: RATE, fast: FAST, alone: o.alone }), tail = hat(p.B), pen = pencil(S.scene, p.B.bones), b = box(S, A), L = p.B.bones.mixamorig_LeftHand, R = p.B.bones.mixamorig_RightHand, u = new T.Vector3(), v = new T.Vector3(), f = new T.Vector3();
+  let ache = 0, hurt = 0; const R0 = rig(p.B), bent = new T.Quaternion(), side = new T.Vector3(), spine = p.B.bones.mixamorig_Spine, keep = new T.Quaternion(); let kept = false;
+  const back = dt => { const k0 = p.now === 'dwarf' && state === 'look' ? 1 : 0; hurt = k0 ? hurt + dt : 0; ache = Math.max(0, Math.min(1, ache + (k0 && hurt < ACHE.long - ACHE.ease ? dt : -dt) / ACHE.ease)); if (ache <= 0) return; const k = sm(ache), c = Math.cos(p.yaw), s = Math.sin(p.yaw), [a, h, f0] = ACHE.at; keep.copy(spine.quaternion); kept = true;
+    side.set(c, 0, -s); spine.parent.getWorldQuaternion(bent).invert(); side.applyQuaternion(bent); bent.setFromAxisAngle(side, -ACHE.bend * k * (.55 + .45 * Math.sin(hurt * 3.1 - 1.2))); spine.quaternion.premultiply(bent); p.B.root.updateMatrixWorld(true);
+    u.setFromMatrixPosition(p.B.bones.mixamorig_Hips.matrixWorld); u.set(u.x + c * a + s * f0, u.y + h, u.z - s * a + c * f0); R0.hand('Left', u, { k, at: 'palm', palm: f.set(s * .9 - c * .35, 0, c * .9 + s * .35).normalize().clone(), fingers: v.set(-c * .75, -.65, s * .75).normalize().clone(), lean: 0 }); p.B.root.updateMatrixWorld(true); };
   let state = 'carry', to = 1, dir = 1, left = 5, done = false, calm = 0, tries = 0, next = 2.5; p.solid.y1 = p.pos.y + 1.15; p.go('carry');
   const sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }, rnd = (x, y) => x + Math.random() * (y - x), ring = (k = .5) => say(p.B.root, 'elf_bell', k, 1.5); b.onland = k => say(b.o, 'elf_thud', Math.min(.9, .25 + k * .16), 1.15);
   // the present goes where his two hands are
@@ -63,15 +70,15 @@ export async function elf(S, H, o = {}) {
     else if (state === 'spy') { if (p.done) { state = 'hide'; p.go('cower'); calm = looks < 2 ? 1.3 : .5; } }
     else if (state === 'back') { if (!way2) way2 = reach(S, p.pos.x, p.pos.z, b.c.x, b.c.z, 1.1); p.go('walk'); if (along(dt, 'walk')) state = 'near'; }
     else if (state === 'lie') { if (calm < 0) { state = 'up'; p.go('up'); } }
-    else if (state === 'up') { if (p.done) { state = 'look'; p.go(['dis', 'pockets', 'sigh', 'belly'][tries++ % 4]); } }
-    else if (state === 'look') { if (p.done || ((p.now === 'dis' || p.now === 'pockets') && p.t > 2.4)) state = 'near'; }
+    else if (state === 'up') { if (p.done) { state = 'look'; p.go(['dwarf', 'dis', 'dwarf', 'sigh', 'dwarf', 'belly'][tries++ % 6]); } }
+    else if (state === 'look') { if (p.done || ((p.now === 'dis' || p.now === 'pockets') && p.t > 2.4) || (p.now === 'dwarf' && hurt > ACHE.long)) state = 'near'; }
     // to the present: near enough for his boot, later near enough for his hands
     else if (state === 'near' || state === 'grab') { const far = (state === 'near' ? .80 : LOW[2] + .245), dx = b.c.x - p.pos.x, dz = b.c.z - p.pos.z, d = Math.hypot(dx, dz), a = Math.atan2(dx, dz); if (d > far + .08) { p.go('walk'); p.walk(b.c.x - dx / d * far, b.c.z - dz / d * far, dt); } else if (d < far - .06) { p.go('walk'); p.face(a, dt); p.pos.x -= dx / d * dt * .3; p.pos.z -= dz / d * dt * .3; } else { p.go('dwarf'); if (Math.abs(p.face(a, dt, 5)) < .06) { if (state === 'near') { state = 'kick'; done = false; p.go('kick'); p.A.kick.time = .45; } else { state = 'heave'; p.go('heave'); } } } }
     else if (state === 'kick') { if (!done && p.t > KICK[0]) { done = true; b.fly(p.yaw, 1.5, 3.3, 3); say(b.o, 'elf_thud', .8, .9); ring(.7); } if (p.t > KICK[1]) { state = 'grab0'; p.go(tries % 2 ? 'note' : 'sigh'); } }
     else if (state === 'grab0') { if ((p.now === 'note' ? p.done : p.t > 1.6) && b.rests) state = 'grab'; }
     else if (state === 'heave') { if (p.done) { state = 'carry'; left = rnd(...TRIPS); calm = 2.5; p.go('carry'); detour = (round(S, p.pos.x, p.pos.z, ...way[to]) || []).slice(0, -1); } }
     if (['walk', 'carry', 'peek', 'flee'].includes(p.now)) hum(p.B.root, 'elf_bells', .10, 1.5);
-    p.pos.y += (snow(S, p.pos.x, p.pos.z) - p.pos.y) * (1 - Math.exp(-14 * dt)); p.step(dt); if (dt > 0) tail(dt); pen(p.now === 'note' && p.t > PENCIL[0] && p.t < PENCIL[1]);
+    p.pos.y += (snow(S, p.pos.x, p.pos.z) - p.pos.y) * (1 - Math.exp(-14 * dt)); if (kept) { spine.quaternion.copy(keep); kept = false; } p.step(dt); back(dt); if (dt > 0) tail(dt); pen(p.now === 'note' && p.t > PENCIL[0] && p.t < PENCIL[1]);
     if (state === 'carry' || state === 'wait' || ((state === 'trip' || state === 'toss') && !done) || (state === 'heave' && p.t > .72)) inhands(); else b.step(dt); } };
 }
 // ?who=elf: only he and his present, close to the camera. A drag turns the picture, a tap makes him fall.

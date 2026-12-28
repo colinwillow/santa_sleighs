@@ -42,7 +42,7 @@ export function hopeful(P, o = {}) {
   return { ...c, step(dt, t, p, s) {
     const m = santa(p), g = root(p), P = him(), q = p.chair; if (!m || !P) { h.x = h.z = h.yaw = h.sad = 0; h.k = 1; h.on = 'home'; q.position.set(0, 0, 0); q.rotation.set(0, 0, 0); return; }
     if (!asked) { asked = true; Promise.all([import('../diner/sit.js'), import('../../pieces/corner/santa/sit/sit.js').then(v => v.sitting(globalThis.CORNER.H.M, 'sit_booth')).catch(() => null)]).then(([v]) => { sit = v.sitter(globalThis.CORNER.H); }).catch(e => console.warn('chair', e)); }
-    const d = Math.hypot(m.x - h.x, m.z - h.z), v = Math.hypot(P.vel.x, P.vel.z), out = m.x < R[0][0] - 2 || m.x > R[0][1] + 2 || m.z > R[1][1] + 1.9 || m.y > 1.2 || m.y < -.6, f = facing(g); h.joy = Math.max(0, h.joy - dt); h.still = v < .3 && !out ? h.still + dt : 0;
+    const d = Math.hypot(m.x - h.x, m.z - h.z), v = Math.hypot(P.vel.x, P.vel.z), out = m.x < R[0][0] - 2 || m.x > R[0][1] + 2 || m.z > R[1][1] + 1.9 || m.y > 1.2 || m.y < -.6, f = facing(g); h.joy = Math.max(0, h.joy - dt); h.still = v < .3 && !out && !globalThis.CORNER?.S.sack?.tossing && !globalThis.CORNER?.S.sack?.soon ? h.still + dt : 0;
     // the first touch of the stick and he is up
     if (busy && sit.on) { const I = globalThis.CORNER.H.I; if (Math.hypot(I.x, I.y) > .06) sit.up(); }
     if (d > 9) h.sat = false; if (busy) { q.rotation.set(0, h.yaw, Math.sin(t * 16) * .012 * h.joy, 'YXZ'); return; }

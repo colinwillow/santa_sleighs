@@ -5,3 +5,5 @@ Drawings: `images/feedback/push/truck/` 1_classic, 2_camper, 3_unfolded (docs/vi
 Producer's idea: ONE truck, three states. Plain at first; the camper is built on later and is his place to sleep and skip time far from home (mountains, the toy company); then it unfolds (rockets, plow, legs). The bed takes the real bag, and more than the red car can carry; the winch pulls things. He sits INSIDE, like in every car.
 
 WHERE IT STANDS (Dec 28): the classic is built and drives (`street.html?drive=truck`, start page "The green truck"), shipped unverified. How: docs/areas/vehicles.md. It stands parked on Home Street, far side, east end. Open: camper, winch, unfolding.
+
+HUNTING TRUCK (Dec 28, his words: "I love the truck"): plate, sticker, shotguns and rack are built, the trophy (tree monster and antlers) is a part he earns later; nothing in the game gives it to him yet, god mode shows it. Picture 6 (harpoon turret, saws) is only an idea. 25,600 triangles with everything he can see at once.

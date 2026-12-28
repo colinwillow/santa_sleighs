@@ -1,0 +1,17 @@
+"""Santa and Murray as two players in one game (Colin, Dec 28). python3 docs/vision/gen_two.py"""
+import base64,json,subprocess,io,concurrent.futures as cf
+from PIL import Image
+O='images/feedback/push/two/';S='images/feedback/push/santa_ref/three_quarter.png';M='images/feedback/push/loading2/roger_ref.jpg'
+C=" First reference picture: Santa, heavy, boxy, stubby, goggles on the hat, white shirt with rolled sleeves, brown suspenders, red gloves, cigar. Second reference picture: the small tired grumpy elf, reaching up to Santa's belt; keep his face and clothes exactly. Hand-inked adult animated film look, dark outlines, flat cel shading, few muted colors: pine green night, worn red, off-white, dirty teal, one warm light. Seen like in a third-person action video game. Retro-futuristic home-inventor machines, late 1970s. Dry deadpan humor. No user interface, no text, no logos, no blood."
+G={
+'1_turret':"Night sky over a snowy small town, seen from behind and above: the riveted rocket sleigh at full speed. The elf sits at the steering wheel on a stack of phone books, goggles on, clenched teeth, terrified but doing it. Santa sits behind him in a rotating brass gun turret built from a bathtub and a dentist chair, firing two thick barrels backwards at a swarm of evil flying wind-up toys. Shell casings and smoke trails in curves, one toy bursting into gears.",
+'2_bombs':"The other way round: Santa steers the rocket sleigh in a steep curve with one hand, bored, cigar. The elf hangs by a rope upside down out of the open hatch in the sleigh's belly and drops round present-shaped bombs with fuses onto a column of evil toy tanks on a snowy road far below; one is already exploding. The next present is handed to him by a small mechanical grabber arm.",
+'3_throw':"A puzzle room in an old toy factory, clear side view like a stage with two levels: on the lower floor Santa has just thrown the elf like a football with full force; a dotted trail of small snow puffs shows the flight arc. The elf flies with arms and legs spread, screaming, towards a small round vent hole high in the wall on the upper level. Behind the vent one sees, cut open, a narrow crawl space with a big red lever at its end. The lever is connected by pipes and gears to a huge closed iron gate on the lower floor in front of Santa. A pressure plate on the lower floor is held down by his huge brown patched sack.",
+'4_together':"Two players fighting together in a snowy scrapyard at night: the elf stands on Santa's broad shoulders and fires a much too big blunderbuss, whose recoil nearly throws him off, while Santa below swings an anchor-sized candy cane through a crowd of evil toy robots. Both look in opposite directions, back to back, a circle of broken toys around them."}
+def go(k):
+    c=['curl','-s','-m','108','https://api.openai.com/v1/images/edits','-H','Authorization: Bearer x','--form-string','model=gpt-image-2.6-sunburst','--form-string','size=1536x1024','--form-string','quality=medium','-F','image[]=@'+S,'-F','image[]=@'+M,'--form-string','prompt='+G[k]+C]
+    d=json.loads(subprocess.run(c,capture_output=True,text=True).stdout or '{}')
+    if 'data' not in d: return k,str(d)[:250]
+    Image.open(io.BytesIO(base64.b64decode(d['data'][0]['b64_json']))).convert('RGB').save(O+k+'.jpg',quality=92);return k,'ok'
+with cf.ThreadPoolExecutor(4) as e:
+    for r in e.map(go,G): print(*r,flush=True)
