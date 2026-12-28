@@ -19,7 +19,9 @@ export async function offer(S, H, G, { took }) {
   await Promise.all([add('cannon', 'weapons/snowblower', .85, [0, -Math.PI / 2, 0]), add('present', 'home/present', K, [0, 0, 0], BOX)]);
   const seat = (k, o) => { const [u, y] = OFFER.seats[k]; return o.copy(rack).addScaledVector(side, u).setY(rack.y + y); };
   let shut = false, on = false, slide = 0, ask = null, askT = 0, body = null, clap = false; const TH = H.TH, live = () => Object.values(things).filter(q => q.s);
-  for (const k in things) { const q = things[k]; q.use = use({ at: () => q.s === 'there' ? q.at : null, r: 1.45, up: 2.2, icon: 'hand', lead: k === 'cannon' ? 0 : .02, edge: () => k === 'present' ? q.A.root : null, when: () => q.s === 'there' && !ask && G.free() && !G.CHB?.() && !TH?.busy && !TH?.held && Math.hypot(H.P.vel.x, H.P.vel.z) < 9, go: () => { ask = q; askT = 0; } }); }
+  // the one he stands before, not the one the button had first: a wrong gift can't be put back
+  const off = q => Math.abs((H.P.pos.x - q.at.x) * side.x + (H.P.pos.z - q.at.z) * side.z), before = q => Object.values(things).every(o => o === q || o.s !== 'there' || off(q) < off(o) + (uses.now === q.use ? .06 : 0));
+  for (const k in things) { const q = things[k]; q.use = use({ at: () => q.s === 'there' ? q.at : null, r: 1.45, up: 2.2, icon: 'hand', lead: k === 'cannon' ? 0 : .02, edge: () => k === 'present' ? q.A.root : null, when: () => q.s === 'there' && !ask && before(q) && G.free() && !G.CHB?.() && !TH?.busy && !TH?.held && Math.hypot(H.P.vel.x, H.P.vel.z) < 9, go: () => { ask = q; askT = 0; } }); }
   // the others go back where they came from
   const rest = q => { for (const o of live()) if (o !== q && o.s !== 'back') { o.s = 'back'; o.t = 0; o.from.copy(o.g.position); } q.s = 'his'; q.L.visible = false; took(q.k, q); };
   function take(dt) { const q = ask; askT += dt; if (q.k === 'cannon') { if (!S.give) { ask = null; return; } q.g.visible = false; S.give('snowblower', V(q.at.x, q.at.y + .35, q.at.z), ra); ask = null; rest(q); return; }
