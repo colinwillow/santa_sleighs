@@ -5,8 +5,11 @@ import * as T from 'three';
 import { V, clamp, mix } from '../rig.js';
 import { K } from '../car.js';
 import { body } from '../../../pieces/corner/santa/body.js';
+import { eddie } from '../../../pieces/corner/mailman/voice.js';
 import { sm } from '../../../pieces/corner/santa/moves.js';
 const MAN = { ground: [-1.75, 1.0], sill: [-.90, .40, .50], turn: -.35, frame: [-.90, 1.62, .90], hop: .55 }, REAR = -1.95;
+// he talks (mailman/voice.js). fast: above this speed for so many seconds; ran: a sign or a thing goes over, or somebody is run into, at this speed; after: he lets it crash first; near, far: metres, a meeting begins and is over
+const TALK = { fast: [4.6, 1.8], ran: 2.2, after: .55, near: 4.2, far: 10 };
 export async function crew(S, H, A, J, snow, snd) {
   const M = await body(S.scene, 'mailman'), b = M.bones, mixer = new T.AnimationMixer(M.model), act = n => { const a = mixer.clipAction(M.clips.find(c => c.name === n)); a.play(); a.paused = true; return a; }, idle = act('idle'), look = act('look'); look.setEffectiveWeight(0);
   const p = A.parts, v = V(0, 0, 0), w = V(0, 0, 0), a = V(0, 0, 0), c = V(0, 0, 0), e = V(0, 0, 0), q = new T.Quaternion(), q2 = new T.Quaternion(), m4 = new T.Matrix4(), one = V(1, 1, 1), eu = new T.Euler(0, 0, 0, 'YXZ'), UP = V(0, 1, 0), at = (o, x, y, z) => o.set(x * K, y * K, z * K).applyMatrix4(A.root.matrixWorld), wp = (o, n) => o.setFromMatrixPosition(b[n].matrixWorld);
@@ -22,8 +25,11 @@ export async function crew(S, H, A, J, snow, snd) {
     spot.visible = k < .4; spot.position.set(M.root.position.x + .06, S.ground(M.root.position.x, M.root.position.z) + .03, M.root.position.z); spot.scale.set(1 - k * 2, 1, 1.25 - k * 2.5);
     // he hangs outward in the curve and leans back when it goes fast
     const face = Math.atan2(H.P.pos.x - g0.x, H.P.pos.z - g0.z); q.setFromEuler(eu.set(0, face, 0)); A.root.getWorldQuaternion(q2); q2.multiply(new T.Quaternion().setFromEuler(eu.set(-.10 * fast, MAN.turn, clamp(lag, -.32, .32) + .10 * fast))); M.root.quaternion.copy(q).slerp(q2, k);
-    idle.time = (idle.time + dt * (1 + fast)) % idle.getClip().duration; look.time = (look.time + dt) % look.getClip().duration; const lk = k > 0 ? 0 : .5 + .5 * Math.sin(t * .4); look.setEffectiveWeight(lk); idle.setEffectiveWeight(1 - lk); mixer.update(0); for (const n of ['mixamorig_Neck', 'mixamorig_Head']) b[n].quaternion.multiply(q.setFromEuler(eu.set(-.18, 0, k * Math.sin(t * 23) * .02 * fast))); M.root.updateMatrixWorld(true);
+    idle.time = (idle.time + dt * (1 + fast)) % idle.getClip().duration; look.time = (look.time + dt) % look.getClip().duration; const lk = k > 0 ? 0 : .5 + .5 * Math.sin(t * .4); look.setEffectiveWeight(lk); idle.setEffectiveWeight(1 - lk); E.undo(M); mixer.update(0); for (const n of ['mixamorig_Neck', 'mixamorig_Head']) b[n].quaternion.multiply(q.setFromEuler(eu.set(-.18, 0, k * Math.sin(t * 23) * .02 * fast))); M.root.updateMatrixWorld(true); E.pose(M, dt);
     if (k > .3) { const h = sm(k, .3, 1); at(tgt, ...MAN.frame); out.set(0, -1, 0).applyQuaternion(A.root.quaternion); arm('Left', tgt, out, h); wp(tgt, 'mixamorig_Head'); out.set(-.9, .25, .2).applyQuaternion(A.root.quaternion).normalize(); v.set(-.09, .20, .02).applyQuaternion(M.root.quaternion); arm('Right', tgt.add(v), out, h); } };
+  const E = eddie(H); let quick = 0, met = false, felled = null, due = 0; const chat = dt => { E.step(); const d = Math.hypot(H.P.pos.x - M.root.position.x, H.P.pos.z - M.root.position.z); E.near(d); if (J.state !== 'drive' || up < 1) { quick = 0; felled = J.felled; if (d > TALK.far) met = false; else if (d < TALK.near && !met && J.state === 'park') { met = true; E.say('hello', M, 1.5); } return; }
+    if (due > 0 && (due -= dt) <= 0) { due = 0; E.say('fence', M, 2); }
+    quick = Math.abs(J.v) > TALK.fast[0] ? quick + dt : 0; if (J.felled !== felled) { felled = J.felled; if (/fence/.test(felled.n)) due ||= TALK.after; else if (felled.v > TALK.ran) E.say('stop', M, 1); } else if (quick > TALK.fast[1]) { quick = 0; E.say('fast', M); } };
   // the letters: each a part of the van, but lying in the world
   const row = (c, n) => Array.from({ length: n }, (_, i) => c + i), l0 = [...row('l', 26), ...row('k', 14)], names = row('m', 44).flatMap((n, i) => [n, l0[i]]).filter(n => p[n]), L = names.map(() => null), R = Math.random;
   let was = 'park', gust = 0, leaf = 0;
@@ -40,5 +46,5 @@ export async function crew(S, H, A, J, snow, snd) {
       if (!o.h) q.setFromEuler(o.on ? eu.set(o.r, o.r * .7, Math.sin(o.r) * .5) : eu.set(.10, o.r, .08)); g.visible = true; m4.copy(A.root.matrixWorld).invert().multiply(m4b.compose(o.p, q, big.setScalar(o.big || 1))).decompose(g.position, g.quaternion, g.scale); }); };
   const m4b = new T.Matrix4(), big = V(1, 1, 1);
   for (const n of names) p[n].visible = false;
-  A.act('doorR', 1); const inks = []; M.model.traverse(o => { if (o.isSkinnedMesh && o.name === 'ink') inks.push(o); }); return { man: M, inks, letters: L, meet: bury, step(dt) { t += dt; noise(dt); man(dt); mail(dt); } };
+  A.act('doorR', 1); const inks = []; M.model.traverse(o => { if (o.isSkinnedMesh && o.name === 'ink') inks.push(o); }); return { man: M, inks, letters: L, meet(f) { if (Math.abs(J.v) > TALK.ran) E.say('stop', M, 1); bury(f); }, step(dt) { t += dt; noise(dt); chat(dt); man(dt); mail(dt); } };
 }

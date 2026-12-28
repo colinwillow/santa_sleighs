@@ -6,7 +6,7 @@
 //   M.dodge = on => ...      he is never met, he goes out of the way (Mabel behind her counter). Children and animals: CHILD below, they hop aside
 //   M.seat = true            he sits and his own file poses him: after that it calls M.lay(dt), only his upper body takes it
 // The poses are Santa's own (hurt_f, _b, _l, _r, sit_snow), written down as turns since the bind pose in struck.json and laid onto each body once when he comes (bake): any Mixamo skeleton of any size, his seat and his soles are put on the ground by his own skin.
-// A voice for each: audio/fo_<who>_light_1 .. 3, _hard_1 .. 3, _cross_1 .. 3 (who = oldman, neighbour, waitress, karen, mailman); add them to SAYS. What is not there stays silent.
+// A voice for each: audio/fo_<who>_light_1 .. 3, _hard_1 .. 3, _cross_1 .. 3 (who = oldman, neighbour, waitress, karen, mailman); add them to SAYS. What is not there stays silent. Whoever has a voice of his own brings M.voice(kind) (mailman/voice.js).
 import * as T from 'three';
 import { materials } from '../look.js';
 import { rig } from '../santa/rig.js';
@@ -90,7 +90,7 @@ export function struck(S, M, o) {
   M.headRest = o.bind || bind(B);
   let H = null, L = null, ready = false, lights = 0, since = 9, dodging = 0, hop = null, jolt = null; const curl = [], bent = [], offs = V(), base = V(), wrote = V();
   POSES.then(J0 => { if (!J0) return; const { fist, ...J } = J0; for (const k in fist) { const x = B.bones[NAME + k]; if (x?.userData.rest) curl.push([x, x.userData.rest.clone().multiply(Q().fromArray(fist[k]))]); } const at = pos.clone(); try { bake(M, J); (o.fast ||= {}); for (const k in J) o.fast['s_' + k] = k === 'down' ? .09 : .06; const K = LOOSE[M.who]; L = K ? loosen(S, M, K) : null; ready = true; } catch (e) { console.warn('struck', M.who, e); } pos.copy(at); });
-  const spray = (p, k, v) => { const F = window.ARM?.F || window.MILK?.F; F?.spray?.(p, k, [[.93, .91, .82], [.80, .87, .86]], .04, v, UP, 1.6); }, voice = k => say(B.root, `fo_${M.who}_${k}`, 1, 1), ouch = big => { for (const [k, vol, rate] of MADE[M.who] || MADE.all) say(B.root, k, vol, rate); if (big) say(B.root, 'fo_thump', .6, 1.1); };
+  const spray = (p, k, v) => { const F = window.ARM?.F || window.MILK?.F; F?.spray?.(p, k, [[.93, .91, .82], [.80, .87, .86]], .04, v, UP, 1.6); }, voice = k => M.voice ? M.voice(k) : say(B.root, `fo_${M.who}_${k}`, 1, 1), ouch = big => { for (const [k, vol, rate] of MADE[M.who] || MADE.all) say(B.root, k, vol, rate); if (big) say(B.root, 'fo_thump', .6, 1.1); };
   // may his feet be there: no wall, no car, no edge deeper than a step
   const floor = (x, z, y) => (globalThis.CORNER?.H?.M?.floor ? CORNER.H.M.floor(x, z, y) : S.ground(x, z)), clear = (x, z) => { for (const s of S.solids) { if (s === M.solid || s.y1 <= base.y + .4 || s.y0 >= base.y + 1.5) continue; const e = Math.cos(s.yaw || 0), f = Math.sin(s.yaw || 0), dx = x - s.x, dz = z - s.z, d = s.r != null ? Math.hypot(dx, dz) - s.r : Math.hypot(Math.max(0, Math.abs(e * dx - f * dz) - s.hx), Math.max(0, Math.abs(f * dx + e * dz) - s.hz)); const x0 = base.x - s.x, z0 = base.z - s.z, was = s.r != null ? Math.hypot(x0, z0) - s.r : Math.hypot(Math.max(0, Math.abs(e * x0 - f * z0) - s.hx), Math.max(0, Math.abs(f * x0 + e * z0) - s.hz)); if (d < .28 && d < was - .01) return false; } return Math.abs(floor(x, z, base.y + .1) - floor(base.x, base.z, base.y + .1)) < .5; };
   const busy = () => !!H, wish = () => H.wish;
