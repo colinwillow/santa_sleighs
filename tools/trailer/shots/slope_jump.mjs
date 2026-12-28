@@ -1,5 +1,5 @@
 // INSANE. Snowboard: off the lip, right over the lens, a back flip, the lens flies after him, down into the deep snow with the town far below. The game's own first jump, steered by a small driver. Comes at the lens, then flies away from it. STRONGEST: 0.50 s, the board fills the picture; second beat 2.3 s, the landing
-export default { q: 'slope=1&fps=0&sack=fly', sec: 3, pre: .4,
+export default { tall: { k: .8 }, q: 'slope=1&fps=0&sack=fly', sec: 3, pre: .4,
   async warm(F) { window.EYE = () => { }; const C = CORNER, { mid, ground } = await import('/assets/slope/course.js'), R = F.R = C.R, h = C.hold; C.top(); let hop = false, flip = false; F.ground = ground; F.mid = mid;
     F.tick = () => { const a = Math.atan2(mid(R.s + 14) - R.pos.x, 14) - Math.atan2(R.vel.x, -R.vel.z); h.x = Math.max(-1, Math.min(1, a * 3)); h.y = R.on && !hop ? -1 : 0; if (!hop && R.s >= 469.1) { hop = true; h.jump = .3; } if (hop && !flip && !R.on && R.s > 478) { flip = true; h.fl = { x: 0, y: 1 }; } };
     for (let i = 0; i < 900 && R.s < 455; i++) F.run(1 / 30); },
