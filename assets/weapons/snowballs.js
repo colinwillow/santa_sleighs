@@ -6,6 +6,7 @@
 //   No ammunition where there is snow; under a roof he has what is in his pockets (POCKET), a refrigerator's frost fills them again. Nothing left = he pats them.
 //   const SB = await snowballs(S, H, F, snd, { on, aim, G });   SB.read(dt) after the thumbs, SB.step(dt) after the pose.   SB.aims = he throws: arm.js looks for the sight's target and turns him there
 // The moves: pieces/corner/santa/act/snow.py. The balls themselves: snowball.js. Real snow: lumps and powder, a white blot that slides down a wall and falls off it. Nothing here is milk.
+import { SIDE } from '../../pieces/corner/santa/sidetune.js';
 import { quiet, HIT as TOWNSFOLK } from '../../pieces/corner/people/struck.js';
 import { ouch } from '../monsters/ouch.js';
 import * as T from 'three';
@@ -192,7 +193,7 @@ export async function snowballs(S, H, F, snd, o) {
   function where() { /* a lamp or a wire is no roof: something has to be over him on both sides */ const over = (x, z) => F.ray(a.set(P.pos.x + x, P.pos.y + 1.5, P.pos.z + z), Y, 7), up = over(0, 0) && over(.9, .7) && over(-.9, -.7), was = roofed; roofed = !!up && S.ground(P.pos.x, P.pos.z) < .035 || !!S.indoors || !!CAM.small || CAM.halls.some(R => P.pos.x > R.x0 && P.pos.x < R.x1 && P.pos.z > R.z0 && P.pos.z < R.z1); if (!roofed) stock = POCKET; else if (stock < POCKET) { const R = /fridge|icebox|icecream/, f = S.solids.find(o => R.test(o.n || '') && Math.hypot(o.x - P.pos.x, o.z - P.pos.z) < .95 + Math.max(o.r || 0, o.hx || 0, o.hz || 0) && Math.abs((o.y0 || 0) - P.pos.y) < 1.5) || [...S.here || []].find(x => R.test(x.item?.id || '') && x.root.position.distanceTo(P.pos) < 1.7)?.root.position; if (f) { stock = POCKET; snd.go('snow', .5, 1.3); X.add('puff', { p: a.set(f.x, P.pos.y + 1, f.z), v: V(0, .5, 0), life: .6, size: .3, c: POWDER, drag: 2 }); for (let i = 0; i < 8; i++) X.add('shard', { p: a.set(f.x, P.pos.y + 1.1, f.z).lerp(b.set(P.pos.x, P.pos.y + .9, P.pos.z), rnd(.4, .8)), v: V(rnd(-1, 1), rnd(.5, 2), rnd(-1, 1)), life: .7, size: rnd(.03, .06), c: WHITE, g: 12, spin: 6, floor: P.pos.y + .02 }); } }
   }
   // ---- every frame, after the pose
-  let was = 0; function step(dt) { ran = 0; if ((look -= dt) < 0) { look = .3; if (on()) where(); } idleT += dt; if (o.flicks) I.chain = I.chain || on() && since < 1.05;
+  let was = 0; function step(dt) { ran = 0; if ((look -= dt) < 0) { look = .3; if (on()) where(); } idleT += dt; if (o.flicks) I.chain = I.chain || on() && since < SIDE.time;
     // what lies in his hands: gone in the hand that has just thrown, there again when it has scooped, and gone while he hits somebody
     { const G = o.G(), pat = life()?.pat; if (G.r || G.l) { const one = only(), h = state === 'storm' ? phase % 2 : -1, none = !on() || state === 'push' || state === 'leave' || state === 'lift' || state === 'pat' || !have(1), r = none || h > HIT && h < 1.05, l = none || (h > 1 + HIT || h >= 0 && h < .05 && row > 0); G.r?.away(r || pat === 'Right'); G.l?.away(l || pat === 'Left' || roofed && !one && stock < 2); } }
     if (state === 'storm') { const n = Math.floor(phase + .4); if (n !== was) { was = n; const sd = phase % 2 < .5 || phase % 2 > 1.5 ? 'Left' : 'Right', one = only(); if (phase < goal && (!one || one === sd)) scoop(sd); } }
