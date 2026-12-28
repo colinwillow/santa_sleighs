@@ -28,16 +28,17 @@ function drift(B, a, b, y, h, hang, seed, o = {}) {
   // the crown of the drift is turned to the light the snow shader uses, the lip away from it: a cream top and a teal underside with a torn edge, however high it lies
   const D = B.solid, p0 = D.p.length - ix.length * 3, n0 = D.n.length - ix.length * 4; ix.forEach((v, i) => { const j = v % n, x = D.p[p0 + i * 3], h = D.p[p0 + i * 3 + 1], L = [.8 - x, 10.5 - h, -3.2], l = Math.hypot(...L), f = [1, 1, 1, 1, .97, .78, .1, -.3, -.6][j], g = Math.sqrt(1 - f * f), o = Math.hypot(L[2], L[1]); [L[0] / l * f, L[1] / l * f + g * -L[2] / o * -.2, L[2] / l * f + g * L[1] / o].forEach((q, k) => { D.n[n0 + i * 4 + k] = q; }); });
 }
-export async function sign(scene) {
+// ?loose=1 (the film's last picture): the lowest board with its arrow is a thing of its own, out.loose, that can come off its bracket
+export async function sign(scene, loose = typeof location !== 'undefined' && new URLSearchParams(location.search).has('loose')) {
   const tex = new T.Texture(await load('./art/sign.webp')); tex.flipY = false; tex.minFilter = T.LinearMipmapLinearFilter; tex.anisotropy = 8; tex.needsUpdate = true;
-  const B = new Build(), N = new Neon(), LET = letters(), idx = {}, words = [];
-  B.push(...AT, YAW); const BASE = B.m.clone();
+  let B = new Build(), N = new Neon(); const LET = letters(), idx = {}, words = [], all = [B, N], low = loose ? [new Build(), new Neon()] : all, take = k => { [B, N] = k ? low : all; };
+  if (loose) low[0].push(...AT, YAW); B.push(...AT, YAW); const BASE = B.m.clone();
   // posts at the kerbs, riveted bands, feet in the snow
   for (const [x, lean] of [[-2.72, .012], [2.62, -.02]]) { B.push(x, 0, -.32, 0, 0, lean); hitR(B, 0, 0, .24, -.5, 7, 'pole sign'); const p = (r0, r1, y0, y1, o) => { const g = new T.CylinderGeometry(r1, r0, y1 - y0, 12, 1, false); g.translate(0, (y0 + y1) / 2, 0); B.add(g, { t: 'metal', hull: 1, ink: .012, ang: 50, keepUV: [1.2, y1 - y0], ...o }); }; p(.17, .16, -1.6, 6.3, { c: 0x9c6a4a }); p(.21, .205, .1, 1.15, { c: 0x8d8a76 }); for (const y of [1.15, 2.3, 3.05, 4.55, 6.1]) p(.215, .215, y, y + .13, { c: 0x83674e }); for (let k = 0; k < 6; k++) { const a = .3 + k * .5; B.box(Math.cos(a) * .22 - .015, Math.cos(a) * .22 + .015, 2.35, 2.38, Math.sin(a) * .22 - .015, Math.sin(a) * .22 + .015, { c: 0x3a2c20, ink: 0 }); } B.pop(); B.lump(x, .02, -.3, .55, .5, .5, 31 + (x | 0), 10); B.lump(x + .4, 0, -.05, .4, .26, .36, 41 + (x | 0), 8); }
   // iron between the posts, behind the boards
   for (const [a, b] of [[[-2.7, 6.0], [2.6, 5.7]], [[-2.7, 4.6], [2.6, 4.4]], [[-1.3, 3.4], [-1.3, 7.2]], [[1.4, 3.4], [1.4, 7.2]]]) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); B.push(a[0], a[1], -.3, 0, 0, Math.atan2(b[1] - a[1], b[0] - a[0])); B.box(0, l, -.06, .06, -.05, .05, { c: 0x6b4a36, t: 'metal', ink: .014 }); B.pop(); }
   for (const W of WORDS) {
-    B.push(W.x, W.y, 0, 0, 0, W.rot); const M = BASE.clone().multiply(new T.Matrix4().makeTranslation(W.x, W.y, 0)).multiply(new T.Matrix4().makeRotationZ(W.rot)), w = W.w / 2, h = W.h / 2, k = W.nose || 0;
+    take(W === WORDS[2]); B.push(W.x, W.y, 0, 0, 0, W.rot); const M = BASE.clone().multiply(new T.Matrix4().makeTranslation(W.x, W.y, 0)).multiply(new T.Matrix4().makeRotationZ(W.rot)), w = W.w / 2, h = W.h / 2, k = W.nose || 0;
     const pts = outline(W);
     board(B, pts, W.pl, W.col ? 0xe6dcc8 : 0xe0d2c4, W.col ? 0x7a5636 : 0xa07b3c); if (k) for (const s of [-1, 1]) B.box(s * (w - k * 1.12) - .02, s * (w - k * 1.12) + .02, -h + .06, h - .06, FRONT, FRONT + .025, { c: 0x6b4a30, t: 'metal', ink: .01 });
     idx[W.text] = []; W.box = [];
@@ -51,14 +52,14 @@ export async function sign(scene) {
     B.pop();
   }
   // snow on the boards: never tidy, thin over the warm middle, one slab about to go
-  const on = (W, f) => { B.push(W.x, W.y, 0, 0, 0, W.rot); f(W.w / 2, W.h / 2); B.pop(); }, [SI, NI, SH] = WORDS;
+  take(0); const on = (W, f) => { take(W === WORDS[2]); B.push(W.x, W.y, 0, 0, 0, W.rot); f(W.w / 2, W.h / 2); B.pop(); take(0); }, [SI, NI, SH] = WORDS;
   const snow = k => DRIFTS.filter(d => d.on === k).forEach(d => { if (d.at) B.push(...d.at); drift(B, d.a, d.b, d.y, d.h, d.hang, d.seed, d); if (d.at) B.pop(); }); WORDS.forEach((W, k) => on(W, () => snow(k)));
   // icicles under everything, in families
   for (const [W, list] of [[SI, [-2.35, -2.2, 1.4, 1.52, 2.2]], [NI, [-3.1, -2.95, -2.7, -1.9, -1.78, 2.6, 2.75, 2.95, 3.05]], [SH, [-2.0, -1.0, -.9, -.78, .4, 1.6, 1.75]]]) on(W, (w, h) => list.forEach((x, i) => { const e = Math.max(0, Math.abs(x) - (w - .84)); icicle(B, x, -h + (W.nose ? e * .85 : 0), .1 - (i % 2) * .1, .12 + (i * 37 % 10) * .045); }));
   // the arrow: runs out of the lowest board to the right, with bulbs that chase each other
-  B.push(ARROW.x, ARROW.y, ARROW.z, 0, 0, ARROW.rot); N.m.copy(BASE).multiply(new T.Matrix4().makeTranslation(ARROW.x, ARROW.y, ARROW.z)).multiply(new T.Matrix4().makeRotationZ(ARROW.rot));
+  take(1); B.push(ARROW.x, ARROW.y, ARROW.z, 0, 0, ARROW.rot); N.m.copy(BASE).multiply(new T.Matrix4().makeTranslation(ARROW.x, ARROW.y, ARROW.z)).multiply(new T.Matrix4().makeRotationZ(ARROW.rot));
   { board(B, ARROW.pts, 'tRed', 0xe0d2c4, 0xc09a3e, .28); ARROW.bulbs.forEach(([x, y], i) => { const g = new T.CircleGeometry(.088, 10); g.translate(x, y, FRONT + .014); B.add(g, { c: 0x4a3220, ink: 0 }); N.bulb(x, y, FRONT + .04, .062, 24 + i % 3); N.glow((a, b) => Math.max(0, Math.hypot(a - x, b - y) - .062), [x - .24, y - .24, x + .24, y + .24], .2, FRONT + .012, 24 + i % 3, 1, .9); }); }
-  snow(3); for (const [x, l] of [[.24, .34], [.33, .2], [-.6, .16], [-.5, .28]]) icicle(B, x, x > 0 ? -.74 : -.3, .06, l); B.pop();
+  snow(3); for (const [x, l] of [[.24, .34], [.33, .2], [-.6, .16], [-.5, .28]]) icicle(B, x, x > 0 ? -.74 : -.3, .06, l); B.pop(); take(0);
   // the moon, half asleep, in a hat
   const { x: mx, y: my, s: ms, hat: MH } = MOON; B.push(mx, my, 0, 0, 0, MOON.rot); N.m.copy(BASE).multiply(new T.Matrix4().makeTranslation(mx, my, 0)).multiply(new T.Matrix4().makeRotationZ(MOON.rot));
   const ha = MH.rot, hc = MH.at, up = [-Math.sin(ha), Math.cos(ha)];
@@ -78,8 +79,8 @@ export async function sign(scene) {
   B.pipe([[2.62, 2.9, -.05], [2.85, 2.7, -.05], [2.88, .3, -.1]], .035, { c: 0x7a6a4e, t: 'metal' }, 6);
   B.pop();
   const map = new Uint8Array(128 * 3 * 4); WORDS.forEach((W, k) => { const r = 2 - k; for (const L of W.box) for (let a = Math.max(0, Math.round((L[1] + 4) * 16)); a <= Math.min(127, Math.round((L[2] + 4) * 16)); a++) { const o = (r * 128 + a) * 4; map[o] = (L[0] + 1.5) / 31.9 * 255; map[o + 1] = 255 * (a / 16 - 4 - L[1]) / (L[2] - L[1] + 1e-3); map[o + 3] = 255; } }); const road = new T.DataTexture(map, 128, 3); road.needsUpdate = true;
-  const M = materials(); for (const k of ['solid', 'cut']) M[k].uniforms = { ...U, uPl: { value: tex } }; const g = new T.Group(); g.add(...B.meshes(M), ...N.meshes(tex)); scene.add(g);
-  return { group: g, road, words, ids: idx, moon: 20, bulbs: [24, 25, 26] };
+  const M = materials(); for (const k of ['solid', 'cut']) M[k].uniforms = { ...U, uPl: { value: tex } }; const g = new T.Group(); g.add(...B.meshes(M), ...N.meshes(tex)); scene.add(g); let off = null; if (loose) { off = new T.Group(); low[0].pop(); off.add(...low[0].meshes(M), ...low[1].meshes(tex)); g.add(off); }
+  return { group: g, loose: off, road, words, ids: idx, moon: 20, bulbs: [24, 25, 26] };
 }
 // NO WIRES ACROSS THE LETTERS: the street's cables end at the edge of the boards, as if they ran behind the sign. Call it before every picture (scene.onBeforeRender): G = sign(), m = where its group stands, cam. clearWires(null) = all wires back
 export function clearWires(G, m, cam) {
