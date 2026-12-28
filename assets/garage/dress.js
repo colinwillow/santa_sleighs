@@ -1,5 +1,6 @@
 // He gets dressed: trousers off their peg, the other boot out of the ice, the hat off the machine under the ceiling, his bag; and the gate, which lets nobody out in long johns.
 //   const D = await dress(S, H, G); D.step(dt)       G = what run.js gives it
+import { boot as kicks } from '../touch/boot.js';
 import * as T from 'three';
 import { use, uses } from '../use.js';
 import { act } from '../../pieces/corner/santa/act/act.js';
@@ -10,7 +11,7 @@ import { wear } from './wear.js';
 import { ICE, LEVER } from './props.js';
 import { ROOM as R, sm, wob } from './plan.js';
 export async function dress(S, H, G) {
-  const { M, P, B } = H, { K, Q, UN, wears, out, free } = G, L = limbs(B), V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clips = {}; for (const n of ['slap', 'kick']) clips[n] = await act(M, n); const p = K.parts, UP = V(0, 1, 0);
+  const { M, P, B } = H, { K, Q, UN, wears, out, free } = G, L = limbs(B), V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clips = {}; const BT = await kicks(H); for (const n of ['slap']) clips[n] = await act(M, n); const p = K.parts, UP = V(0, 1, 0);
   let cold = 0, done = false; const can = () => free() && !WR.busy && !H.TH?.busy;
   // ---- the trousers, the boot
   const WR = await wear(S, H, G);
@@ -19,7 +20,7 @@ export async function dress(S, H, G) {
   // ---- the ice: three blows, whatever he hits it with; the hand button is a kick
   let ice = 3, shake = 9; const bits = Array.from({ length: 9 }, (_, i) => ({ g: p['shard' + i], v: V(), w: 0, y: 0 })), sx = out(V(ICE[0], 0, ICE[1])), foe = { id: 'ice', pos: V(sx.x, .035, sx.z), r: .30, h: .5, alive: true, calm: true, hit: () => { blow(); return true; } }; S.foes ||= []; const wall = { x: sx.x, z: sx.z, r: .27, y0: 0, y1: .34, n: 'ice' }; S.solids.push(wall); let armed = false;
   const blow = () => { if (ice <= 0 || shake < .16) return; ice--; shake = 0; K.say(ice ? 'ga_crack' : 'ga_ice', 1, ice ? 1 : 1.1); if (ice) return; p.ice.visible = false; foe.alive = false; for (const l of [S.foes, S.solids]) { const i = l.indexOf(l === S.foes ? foe : wall); if (i >= 0) l.splice(i, 1); } bits.forEach((b, i) => { const a = i * .7; b.g.position.set(ICE[0] + Math.cos(a) * .15, .15, ICE[1] + Math.sin(a) * .15); b.v.set(Math.cos(a) * 1.7, 2 + (i % 3) * .7, Math.sin(a) * 1.7 + .5); b.w = 5 + i; }); };
-  let kick = 0; use({ at: () => out(boot), r: 1.35, icon: 'kick', edge: () => p.ice, stand: () => { const dx = P.pos.x - sx.x, dz = P.pos.z - sx.z, l = Math.hypot(dx, dz) || 1, a = Math.max(-1.2, Math.min(1.2, Math.atan2(dx, dz))); return [sx.x + Math.sin(a) * .78, sx.z + Math.cos(a) * .78, a + Math.PI]; }, when: () => can() && ice > 0 && kick <= 0, go: () => { clips.kick.go(); kick = 1.15; } });
+  let kick = 0; use({ at: () => out(boot), r: 1.35, icon: 'kick', edge: () => p.ice, stand: () => { const dx = P.pos.x - sx.x, dz = P.pos.z - sx.z, l = Math.hypot(dx, dz) || 1, a = Math.max(-1.2, Math.min(1.2, Math.atan2(dx, dz))); return [sx.x + Math.sin(a) * .78, sx.z + Math.cos(a) * .78, a + Math.PI]; }, when: () => can() && ice > 0 && kick <= 0, go: () => { kick = .6; if (!BT.kick({ at: V(sx.x + (P.pos.x - sx.x) * .3, P.y + .14, sx.z + (P.pos.z - sx.z) * .3), strength: .55, style: 'toe', mat: 'glass', hit: () => blow() })) blow(); } });
   use({ at: () => out(boot), r: 1.3, icon: 'wear', lead: .1, edge: () => p.boot, when: () => can() && ice <= 0 && shake > .5 && !wears.boot && !H.TH?.held, go: () => WR.boot() });
   // ---- the hat rides on the crane under the ceiling. He has to jump for it
   const hatAt = V(); const grab = () => { if (wears.hat || !G.hat || !free()) return; hatAt.copy(G.hat.position); const up = P.y - .035; if (up < .7 || Math.hypot(hatAt.x - P.pos.x, hatAt.z - P.pos.z) > 1.15 || hatAt.y - P.y > 2.35) return; wears.hat = true; G.hat.removeFromParent(); G.W.on(); K.say('ga_pop', 1); K.say('ga_cloth', 1, 1.2); G.voice('hello'); };
@@ -48,7 +49,7 @@ export async function dress(S, H, G) {
   // the cold goes through him
   const pose = M.pose; M.pose = dt => { pose(dt); if (cold > .01) { const w = Math.sin(Q.t * 46) * .022 * cold; B.model.position.x += w * .6; B.root.updateMatrixWorld(true); const c = V(); for (const s of ['Left', 'Right']) { const o = s === 'Left' ? 1 : -1, y = P.yaw; c.set(Math.cos(y) * -o * .08 + Math.sin(y) * .30, 0, -Math.sin(y) * -o * .08 + Math.cos(y) * .30).add(P.pos); c.y = P.y + 1.22 + w; L.arm(s, c, .9 * cold); } } puzzled(); };
   const read = H.I.read; H.I.read = dt => { read(dt); if (kick > .2) { H.I.x = H.I.y = 0; H.I.jump = H.I.slide = false; H.I.roll = null; } };
-  return { ready, lost, forgot, blow, melt() { ice = 0; bits.length = 0; p.ice.visible = false; const i = S.solids.indexOf(wall); if (i >= 0) S.solids.splice(i, 1); }, clips, get busy() { return WR.busy; }, WR, get ice() { return ice; }, get open() { return done; }, before(dt) { for (const n in clips) { const hit = clips[n].run(dt); if (hit && n === 'kick' && kick > 0) blow(); } },
+  return { ready, lost, forgot, blow, melt() { ice = 0; bits.length = 0; p.ice.visible = false; const i = S.solids.indexOf(wall); if (i >= 0) S.solids.splice(i, 1); }, clips, get busy() { return WR.busy; }, WR, get ice() { return ice; }, get open() { return done; }, before(dt) { for (const n in clips) { clips[n].run(dt); } },
     step(dt) {
       WR.step(dt); kick -= dt; shake += dt; const inside = free(); if (inside !== armed && ice > 0) { armed = inside; if (armed) S.foes.push(foe); else { const i = S.foes.indexOf(foe); if (i >= 0) S.foes.splice(i, 1); } }
       p.ice.rotation.y = .05 * wob(shake, 0, 60, 9); p.boot.rotation.z = ice > 0 ? .06 * wob(shake, 0, 50, 8) : 0; for (const n of [0, 1]) p['crack' + n].visible = ice > 0 && ice <= 2 - n; for (const b of bits) if (ice <= 0 && b.g.position.y > -1) { b.v.y -= 9 * dt; b.g.position.addScaledVector(b.v, dt); if (b.g.position.y < .04) { b.g.position.y = .04; b.v.multiplyScalar(.35); b.v.y = Math.abs(b.v.y) * .4; b.w *= .4; } b.g.rotation.x += b.w * dt; b.g.scale.setScalar(Math.max(.001, 1 - sm(shake, 6, 9))); }

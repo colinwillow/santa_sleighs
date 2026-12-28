@@ -112,3 +112,7 @@ His words: "we might switch it up because it's not just like streets ... a snow 
 - **The neighbor's toy company**: cheap toys that break on the first day, made to be bought again. Satire of greed, junk, everlasting sales, no parties and no real companies. He sells smiles, Santa makes real things and hates it.
 - The snow monster in the cave does not have to be an enemy.
 Drawings: images/feedback/push/places/1_cave.jpg, 2_company.jpg. Nothing of this is being built yet.
+
+## WHEN HE LOSES THE BAG (Colin, 2026-12-27, NOT settled)
+"I don't want it to be annoying ... he has it more, but then if he gets hit, he drops it, rather than him just dropping it by jumping or whatever. I like the dynamic where he picks it up and drops it on his own, it feels good."
+Being built for him to try (`?bagkeep=0` = as before): his own moves never cost him the bag, it goes onto his back; he lets go when he wants to or shoots with both hands; only a BIG hit knocks it off, not again for about 10 s.

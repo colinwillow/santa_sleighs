@@ -5,6 +5,7 @@
 //     bang    (at, force) => {}  when it was a bang: who is inside looks up
 //     locked  () => true: the same lean, a dull thud, it gives a finger's width, he bounces back half a step and grunts. gag() then. Whoever leans on after that just leans
 //     opens   f => {}  whenever he opens it; f = 0 pushed gently .. 1 at a full run (who sleeps in there?)
+//     kick    he kicks it open when he comes running or has both hands full (assets/touch/boot.js). 'run': only when he runs; false: never, here he behaves
 //     lens    seconds it waits for the camera (DOOR.lens)        stay  this leaf belongs to a house that is taken off the stage while he is in its rooms: it goes on
 // ONE DOOR, TWO LEAVES (the house in the street and the room behind it are two models, swapped at the threshold): swings() on both, and at the swap  inner.take(outer): same angle, same speed, nothing jumps. The other one is off meanwhile
 //     L.slam()  somebody shuts it, hard      L.hold = true  somebody holds it open      L.off = true  it doesn't answer him
@@ -18,9 +19,11 @@ import { CAM } from '../pieces/corner/santa/camera.js';
 addSounds('swingdoor', { one: { sd_creak: ['hm_creak_1', 'hm_creak_2'], sd_thud: ['impact_thud_a_1.jxa', 'impact_thud_a_2.jxa'], sd_wood: ['br_wood_1', 'br_wood_2', 'br_wood_3', 'br_wood_4'], sd_hip: ['sa_thump'], sd_swing: ['sa_swing_1', 'sa_swing_2', 'sa_swing_3'], sd_latch: ['pad_latch_1.jxa', 'pad_latch_2.jxa'], sd_rattle: ['st_wood_1', 'st_wood_2'], sd_snow: ['br_snow_1', 'br_snow_2'] } });
 // metres, seconds, radians.  hold: how long it resists, at a run; quick: that much less at a full sprint. creep: how fast he still gets on meanwhile (never 0). give: how far it bends in that time. slow: below this speed he only pushes it open. fast: from here on it is a bang
 // kick: how hard it flies, times his speed. most: how far it opens. spring, drag, rub: what brings it back and to rest (FEEL.swing makes it slower and longer, FEEL.damping stops it sooner). body: how much room he takes, reach: that much more in front of him at a full sprint (he leans far ahead). ahead, back: the same for the moment it bursts open, and how fast (m/s) that fades. bounce: m/s, how he comes back from a locked one. early: seconds before it he begins to lean
-export const DOOR = { hold: .13, quick: .4, creep: .75, give: .13, slow: 2.4, fast: 6.6, kick: 1.1, most: 1.66, spring: 21, drag: 1.7, rub: .3, stop: 420, body: .33, reach: .38, ahead: .34, back: 1.1, early: .13, lens: 1.2, bounce: 2.5, foe: { shove: .5, from: 2.2 } };
+export const DOOR = { hold: .13, quick: .4, creep: .75, give: .13, slow: 2.4, fast: 6.6, kick: 1.1, most: 1.66, spring: 21, drag: 1.7, rub: .3, stop: 420, body: .33, reach: .38, ahead: .34, back: 1.1, early: .13, lens: 1.2, bounce: 2.5, foe: { shove: .5, from: 2.2 },
+  // the boot: from which speed on; reach: that far before the leaf his boot meets it; y: how high on it; gone: speed it flies with when he only walks; k: how hard
+  boot: { from: 4.6, reach: .74, y: .70, gone: 5.6, k: .9 } };
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), v = new T.Vector3(), d = new T.Vector3(), one = new T.Vector3(1, 1, 1), m = new T.Matrix4(), SNOW = [0xffffff, 0xe6f0f2, 0xcfe0e4].map(c => new T.Color(c));
-export function swings(A, { part = 'door', act = 'open', bell = null, ring = null, shakes = [], bang = null, locked = null, gag = null, opens = null, lens = DOOR.lens, stay = false } = {}) {
+export function swings(A, { part = 'door', act = 'open', bell = null, ring = null, shakes = [], bang = null, locked = null, gag = null, opens = null, lens = DOOR.lens, stay = false, kick = true } = {}) {
   const D = A.parts[part], st = A.state[act]; if (!D || !st) return null; A.root.updateMatrixWorld(true);
   const q0 = D.quaternion.clone(), y0 = D.rotation.y, home = D.position.clone(), inv = new T.Matrix4(), out = new T.Matrix4(), b = new T.Box3(), k = new T.Box3();
   // its own size, from what is drawn: which side the hinge is on, how wide, how high
@@ -39,6 +42,12 @@ export function swings(A, { part = 'door', act = 'open', bell = null, ring = nul
     slam = false; say(D, 'sd_swing', .25 + .4 * f, .8 + .15 * f); say(D, 'sd_wood', .25 + .55 * f, .75 + .1 * Math.random()); if (sp > DOOR.slow + 1) say(D, 'sd_thud', .3 + .5 * f, 1); say(D, 'sd_creak', .3, 1.25); if (bell) say(D, bell, .5 + .5 * f, 1);
     if (hard) { jolt = 1; const at = mid(H + .12), F = window.ARM?.F, C = window.CORNER?.H?.C; if (F?.spray) for (let i = 0; i < 4; i++) F.spray(at.clone().add(v.set((i / 3 - .5) * W * e, 0, 0).applyQuaternion(A.root.quaternion)), 6, SNOW, .045, .7, d.set(0, -.3, 0), .8); say(D, 'sd_snow', .7, 1); if (C) C.punch = Math.max(C.punch || 0, .012); }
     if (sp > DOOR.slow + 1.5) bang?.(mid(1.4), f); opens?.(f); }
+  // his boot (assets/touch/boot.js): it is lifted in time to meet the leaf just before he does
+  let boots = 0; const spot = new T.Vector3(), face = new T.Vector3(), full = H1 => { const h = H1.TH?.held; return !!h && (h.T.carry === 'both' || h.T.grips.some(g => g.hand)); };
+  const boot = (x, z, into, vx, dt) => { const H1 = window.CORNER?.H, BT = H1?.BT; if (boots > 0) { boots -= dt; return true; } if (!H1 || !kick) return false; if (!BT) { if (!H1.BT1) { H1.BT1 = true; import('./touch/boot.js').then(m => m.boot(H1)); } return false; }
+    const X = DOOR.boot, arms = kick !== 'run' && full(H1); if (BT.busy || !P.grounded || P.rollT > 0 || P.slideT > 0 || into < (arms ? 1 : X.from) || H1.F?.busy || locked?.()) return false; const lead = BT.lead(X.k, 'sole'), away = s * z - X.reach, xp = x + vx * Math.max(0, away) / into; if (away > into * lead || away < into * lead * .45 || xp < .12 || xp > W - .08) return false;
+    const y = Math.min(X.y, H * .5), near = () => here(P.pos) && s * v.z < 1.5 && s * v.z > -.1 && v.x > -.1 && v.x < W + .15 && Math.abs(a) < .35, on = () => { here(P.pos); return spot.set(e * clamp(v.x, .22, W - .14), y, 0).applyMatrix4(out); };
+    if (!BT.kick({ at: on, out: () => face.set(0, 0, s).transformDirection(out), strength: X.k, style: 'sole', mat: 'wood', run: true, ok: near, hit: () => { boots = 0; lean = null; eased = true; const sp = Math.max(X.gone, Math.hypot(P.vel.x, P.vel.z) * 1.1); here(P.pos); flies(s, sp, W * .6); jolt = 1; } })) return false; boots = lead + .05; return true; };
   const L = { A, part, get angle() { return a; }, get speed() { return w; }, get leans() { return !!lean; }, get still() { return still; }, W, hold: false, off: false, get normal() { frame(); return new T.Vector3(0, 0, 1).transformDirection(out); }, get raw() { return { a, w, s, still, R }; },
     take(M) { seen = -1; const n = L.normal.dot(M.normal) < 0 ? -1 : 1, o = M.raw; a = n * o.a; w = n * o.w; s = n * o.s; still = o.still; R = o.R; lean = null; slam = false; L.hold = M.hold; M.hold = false; M.off = true; L.off = false; M.rest(); write(0); },
     rest() { a = w = 0; still = true; lean = null; s = 0; write(0); }, set(x) { a = x; w = 0; still = false; write(0); },
@@ -48,6 +57,7 @@ export function swings(A, { part = 'door', act = 'open', bell = null, ring = nul
       const x = v.x, z = v.z, l = Math.hypot(x, z); d.set(P.vel.x, 0, P.vel.z).transformDirection(inv); const sp = Math.hypot(P.vel.x, P.vel.z), into0 = d.z * sp; if (l > W + R + .02 || !s) { eased = false; s = Math.abs(a) < .2 ? Math.sign(z) || 1 : Math.sign(z * Math.cos(a) - x * Math.sin(a)) || 1; }
       if (back > 0) { back -= dt; const o = s * (DOOR.bounce * Math.min(1, back / .12) * dt) - d.z * sp * dt; v.set(0, 0, 1).transformDirection(out).multiplyScalar(o); P.pos.x += v.x; P.pos.z += v.z; tell(.6); return; }
       const into = -s * into0; if (!lean) R = Math.max(DOOR.body + DOOR.reach * clamp((into - 3) / 5, 0, 1), Math.min(R, DOOR.body + DOOR.ahead) - DOOR.back * dt); const shut = Math.abs(a) < .3 && Math.abs(w) < 2.5, gap = s * z - R, inside = x > -.05 && x < W + .12;
+      if (boots > 0 || shut && still && !lean && !eased && gap < 3.4 && into > .9) { if (boot(x, z, into, d.x * e * sp, dt)) return; }
       // he sees it coming: the shoulder goes ahead a moment before he meets it
       if (inside && into > 1 && gap > -.7 && gap < into * DOOR.early) tell(clamp(.45 + into / 9, 0, 1) * (shut || lean ? 1 : .5));
       const to = room(x, z, R, s);
