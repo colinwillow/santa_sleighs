@@ -25,5 +25,15 @@ Controls: left stick flies; right thumb down = boost, resting still too; flick o
 - **In the bathtub:** left or right stick turns it, left stick up and down, right thumb up = twin barrels, down = a rocket, held = the next (four in the rack, one comes back every 1.25 s). Murray flies: circles at 20 to 29 m, changes his mind, sees every blow and dodges late, yells.
 - **What shines is what counts:** a shining wheel takes 96, a rocket 13 to 16, a barrel shot 1.25, the small gun 1, Murray .5. Everything else is tin: it rings, loosens and comes off piece by piece (46 each; a rocket nearly takes one).
 - Far away (over 30 m) he tears out a house and throws it. It can be dodged or shot to pieces (9).
-- Broken wheel: the arm sags or he goes down on one knee for 6.5 s, then the next pair lights up. The climbing is step 3.
+- Broken wheel: the arm sags or he goes down on one knee for 7.5 s: that is the way up (step 3).
 - `shots.js` what flies, `turret.js` guns and aim help, `seats.js` the two bodies, `fight.js` the whole state, `toss.js` the houses.
+
+## Step 3: up the arm, and the three rounds of step 5 (`foot.js`, `fight.js`)
+- Second button on the left edge (a jumping man; LB, F). It lights up and beats while an arm is a bridge. He jumps from up to 62 m, lands on the arm (9 s from then on, it trembles before it goes), runs up; right thumb up near the key = he leaps at it with the cane.
+- Then he is flung off, Murray comes under him and he drops into his seat. Anybody who falls: Murray tries to catch him; tap in the air = the sack as a parachute; in the snow he whistles after a second and the sleigh comes. The same button outside = whistle at once.
+- What one can stand on are plain unseen shapes in the giant's parts, seen by one ray (`walk` in foot.js), so feet go with every movement of his. Santa's moves are those of the street (`moves.js`), 1.4 times as fast.
+- Rounds: left shoulder, right knee, the key on his back (one has to get behind him). After each blow on the key he loses big pieces and is .22 faster. Not up there in time: the wheel shines again with half its strength. Third time: 3.6 s wound too tight, then he flies apart over the town; 15 s later the next one falls out of the sky.
+
+## Step 4: the towers (`towers.js`)
+- The same jump button finds a water tower's deck (within 46 m) when no arm is down. Up there: rockets at once (8 in the rack instead of 4), and whoever stands still drinks milk: 16 s every shot 1.7 times as strong, thicker strokes. Again after 40 s.
+- After 3.2 s he notices, comes twice as fast and knocks it over with his fist or throws a house at it; walking into it does it too. It tips slowly first (about 3 s), the deck becomes a slope, at the end one is thrown off and Murray catches him. They stand again for the next giant.
