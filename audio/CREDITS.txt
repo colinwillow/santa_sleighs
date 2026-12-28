@@ -382,3 +382,5 @@ THE GIANT'S STEP (audio/ti_step_1..3, ti_lift_1..2, ti_panes_1..2, built by tool
 HIS SCREAMS (ro_scream_1..4.mp3): from images/feedback/push/murray, generated with ElevenLabs on Colin's account, ends cut and evened out for the titan fight (assets/titan/scream.js).
 MURRAY IN THE SLEIGH (mu_*.mp3): the takes from images/feedback/push/murray (yelp_b, b5, a1, a2, a6), generated with ElevenLabs on Colin's account, unchanged.
 THE HATS (assets/garage/hats.js): ro_hats_2 (Roger, the question with a shorter pause) and sv2_hats_1 (Santa) are the two lines from images/feedback/push/dark/1_hats.mp3, only cut apart, generated with ElevenLabs on Colin's account like the other voices. No new noises: di_slide, fi_cloth, ms_clink, st_ratchet, bd_hum_loop (all listed above).
+
+THE LIST (audio/li_*.mp3, assets/list/): Roger li_ro_* (elf_roger_02), Walter li_wa_* (walter_try_36), Karen li_ka_* (neighbor_karen_01), one long take each, generated with ElevenLabs (eleven_v3) on Colin's account and cut; no new noises: everything else is listed above.

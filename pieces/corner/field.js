@@ -4,11 +4,13 @@
 // Ground that carries all this has the paint key 61 (build.js: snow: 2), every other snow stays 60: roofs, caps, lumps
 import * as T from 'three';
 const one = new T.DataTexture(new Uint8Array([255, 128, 0, 128]), 1, 1); one.needsUpdate = true;
-export const FU = { uGr: { value: one }, uGb: { value: new T.Vector4(0, 0, 0, 0) } };
+export const FU = { uGr: { value: one }, uGb: { value: new T.Vector4(0, 0, 0, 0) }, uRich: { value: 1 } };
+// the switch 'Snow detail' on the performance page (assets/debug/perf.js) holds over a reload and on the slope as well
+try { if ((JSON.parse(localStorage.getItem('santa.dev.perf') || '{}').off || []).includes('fine')) FU.uRich.value = 0; } catch (e) {}
 // metres: ridge = where the plough leaves its ridge, beside = the boots along the road, sled = the runners beyond; near, far: between these the marks fade out; free: from here on trails run where they like
 export const TAB = { ridge: 3.42, beside: 4.75, sled: 6.35, near: 22, far: 38, free: 5.6, rise: 1.15, deep: 2.1 };
 const f = v => v.toFixed(3);
-export const FIELD = `uniform sampler2D uGr; uniform vec4 uGb;
+export const FIELD = `uniform sampler2D uGr; uniform vec4 uGb; uniform float uRich;
 vec4 chart(vec2 p){ return texture(uGr,(p-uGb.xy)*uGb.zw); }
 // one strip: x metres beside its middle, y metres along it
 float strip(float k,float x,float y,vec2 gx,vec2 gy){ return abs(x)>.39?.5:textureGrad(uNo,vec2((k+.5)/8.+x/6.4,y/6.4),gx/6.4,gy/6.4).a; }
@@ -20,7 +22,7 @@ float trail(vec2 p,vec2 gx,vec2 gy,vec2 d,float wide,float s){ vec2 q=vec2(d.y*p
 `;
 // in the main of the paint, for key 61: n = the coarse noise already read, own = 1 on the land itself, 0 on the furrow of his sack. Gives fT (more or less light), fH (hollow), fD pressed in, fU thrown up, fI ink, fE earth
 export const FIELD_MAIN = `
-  float fT=0.,fH=0.,fC=0.,fD=0.,fU=0.,fI=0.,fE=0.,fS=0.; bool field=k>60.5&&k<61.5&&uGb.z>0.;
+  float fT=0.,fH=0.,fC=0.,fD=0.,fU=0.,fI=0.,fE=0.,fS=0.; bool field=k>60.5&&k<61.5&&uGb.z>0.&&uRich>.5;
   if(field){ vec2 p=vP.xz, gx=dFdx(p), gy=dFdy(p); vec4 g=chart(p); float d=g.r*12.75, own=step(vCol.r,.82);
     // large: drifts, each with a light and a shaded side, and long calm hollows between them
     vec2 w=p*mat2(.88,.47,-.47,.88)*vec2(.043,.019), l=(uDay>.5?normalize(uSun.xz+1e-4):vec2(.55,-.83))*mat2(.88,.47,-.47,.88)*vec2(.043,.019)*1.25; float h0=texture(uNo,w).r, h1=texture(uNo,w+l).r, s=(h0-h1)*${f(TAB.rise)}*3.2+(j-.5)*.075*clamp(12./vD,.35,1.);
