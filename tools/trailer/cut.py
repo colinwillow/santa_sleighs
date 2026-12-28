@@ -14,8 +14,12 @@ for i, (n, a0, a1, *o) in enumerate(L['shots']):
 k = len(L['shots']); f.append(''.join(f'[v{i}][a{i}]' for i in range(k)) + f'concat=n={k}:v=1:a=1[v][game]'); mix = ['[game]']
 for n, at, fr, d, db, fi, fo in L.get('music', []): own = os.path.join(D, n + '.mp3'); ins += ['-i', own if os.path.exists(own) else f'audio/{n}.mp3']; f.append(f'[{k}:a]atrim={fr}:{fr + d},asetpts=PTS-STARTPTS,volume={10 ** (db / 20):.3f},afade=t=in:d={max(fi, .005)},afade=t=out:st={d - fo}:d={max(fo, .005)},aresample=48000,aformat=channel_layouts=stereo,adelay={int(at * 1000)}:all=1[m{k}]'); mix.append(f'[m{k}]'); k += 1
 for n, at, db in L.get('sounds', []): ins += ['-i', f'audio/{n}']; f.append(f'[{k}:a]volume={10 ** (db / 20):.3f},aresample=48000,aformat=channel_layouts=stereo,adelay={int(at * 1000)}:all=1[m{k}]'); mix.append(f'[m{k}]'); k += 1
-f.append(''.join(mix) + f'amix=inputs={len(mix)}:duration=first:normalize=0,alimiter=limit=.89:level=0[a]')
+if 'bed' in L:
+    # the sound is a track of its own: tools/trailer/sound.py
+    import sound; wav = out + '.wav'; cuts, _ = sound.mix(L, D, wav); f = [x for x in f if ':v]' in x[:8]] + [''.join(f'[v{i}]' for i in range(len(L['shots']))) + f'concat=n={len(L["shots"])}:v=1:a=0[v]', f'[{k}:a]anull[a]']; ins += ['-i', wav]
+else: f.append(''.join(mix) + f'amix=inputs={len(mix)}:duration=first:normalize=0,alimiter=limit=.89:level=0[a]')
 subprocess.run(['ffmpeg', *W, *ins, '-filter_complex', ';'.join(f), '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-crf', str(L.get('crf', 20)), '-preset', L.get('preset', 'slow'), '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out], check=True)
+if 'bed' in L: sound.check(wav, L, cuts)
 print(round(t, 2), 'seconds, cuts at', starts)
 n = int(subprocess.run(['ffprobe', '-v', 'error', '-count_packets', '-select_streams', 'v', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', out], capture_output=True, text=True).stdout.strip().strip(','))
 if n != round(t * 30): sys.exit(f'WRONG: {n} pictures, should be {round(t * 30)}: a take is shorter than its shot')
