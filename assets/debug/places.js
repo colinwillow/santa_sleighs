@@ -39,6 +39,7 @@ export const PLACES = [
   { id: 'tunnel', name: 'Tunnel', pic: 'tunnel', url: 'town=3&at=tunnel&karen=0' },
   { id: 'slope', name: 'Test slope', pic: 'slope', url: 'slope=1' },
   { id: 'drift', name: 'Drift road', pic: 'drift', url: 'drift=1' },
+  { id: 'country', name: 'Mountains', pic: 'country', url: 'country=1' },
   { id: 'road', name: 'Test road', pic: 'road', url: 'road=1' },
   { id: 'dinerfight', name: 'Diner fight', pic: 'diner', url: 'layout=diner_lot&fight=1' },
   { id: 'horde', name: 'Horde', pic: 'horde', url: 'horde=1' },
