@@ -6,21 +6,31 @@ import json, os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); D = sys.argv[1]; G = 'images/feedback/push/trailer2/'; FIRST, P = .058, 60 / 140.02
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 def T(b): return float(b[1:]) if isinstance(b, str) else FIRST + b * P
+GUIDE = json.load(open(G + 'guide_2.json')); SAYS = {k[:2]: t for t, k, _ in GUIDE['voice']}
+# Karen's take, shifted so that her mouth runs with her voice (v = where the voice begins in the take)
+karen = lambda n, v=.4, take=None: (take or f'santa_ka{n}', dict(says=(v, SAYS[n]), db=-60))
 card = lambda w, who='': ('card', w, who); her = lambda w: ('her', w, ''); draw = lambda n, z0=1.0, z1=1.06, x=.5, y=.5: ('draw', n, (z0, z1, x, y))
+GRUMBLE = ('sv2_ka_1.mp3', FIRST + 64.3 * P, 0)
 L = [
- (0, 'bag_drag', dict(at=.45)), (4, 'calm_lamp', dict(hit=(1.571, 5))), (8, 'santa_look', dict(at=.3)), (10, 'cookie', dict(at=1.7)),
- (12, 'santa_karen', dict(at=0, db=-60)), (15, 'santa_karen', dict(at=1.5, db=-60)), (18, her('"Do you have a second?\nIt\'s about the noise."')),
- (24, 'fight_slam', dict(hit=(.848, 25))), (26, 'santa_army_shotgun', dict(hit=(.773, 27))), (28, 'santa_army_cane', dict(hit=(.713, 28))), (29, card('GLOVES', 'Santa')), (30, 'santa_army_pistols', dict(hit=(1.312, 30))), (31, 'santa_nog', dict(hit=(1.172, 31))),
- (32, her('"Linda heard something\non her roof."')), (38, card('ROOF: SNOW TRICKLES', 'street')), (41, card('A SHADOW OVER IT', 'titan')), (45, her('"...raccoons."')),
- (48, card('HIS FOOT COMES DOWN', 'titan')), (50, card('MURRAY AT THE WHEEL,\nSCREAMING', 'Santa')), (52, card('BATHTUB FIRES', 'titan')), (54, card('UP THE ARM', 'titan')),
- (56, her('"And now there\'s a hole\nin the church."')), (64, card('A HOUSE OVER HIS CROWN', 'titan')), (68, her('"In the CHURCH."')), (73, card('CROWN STUCK ON THE SPIRE', 'titan')),
- (76, 'car_drift', dict(hit=(1.906, 80))), (81, 'sleigh_unfold', dict(hit=(1.277, 82))), (83, card('SNOWBOARD JUMP', 'club')), (84, 'truck_bag', dict(hit=(1.242, 85))), (86, card('MURRAY', 'Santa')), (87, card('EDDIE DUCKS', 'Santa')), (88, 'gloria_face', dict(at=.1)), (89, card("WALTER'S FIST", 'Santa')), (90, card("SKIP'S GRIN", 'Santa')), (91, 'santa_bar', dict(at=2.0)),
- (92, her('"I\'m not saying it\'s you.\nNobody\'s saying it\'s you."')), (100, 'santa_karen', dict(at=1.65, db=-60)), (104, her('"Linda\'s saying it\'s you."')),
- (108, her('"Anyway! While you\'re here.\nMy Christmas lights won\'t turn on,"')), (118, 'santa_look', dict(at=1.0)), (121, draw('1_plug')),
- (124, 'house_light', dict(hit=(4.21, 125))), (128, card('HALF OF IT GOES OUT.\nHE SCRATCHES HIS HEAD', 'house, Santa')), (131, card('KICK', 'Santa')),
- (132, 'house_light', dict(at=4.9)), (137, draw('2_lights', 1.0, 1.1, .5, .4)), ('s63.26', draw('2_lights', 2.4, 3.0, .7, .02)),
- ('s64.16', card('1  BULB POPS', 'house')), ('s64.59', card('2  WINDOW', 'house')), ('s64.80', card('3  WINDOW', 'house')), ('s65.02', card('4  WINDOW', 'house')), ('s65.88', card('5  PORCH', 'house')), ('s66.73', card('6  CHIMNEY', 'house')), ('s67.16', card('7  LIKE A ROCKET', 'house')),
- ('s68.87', draw('5_walk_away', 1.0, 1.18, .5, .45)), ('s72.07', draw('4_after', 1.0, 1.05)), ('s76.42', 'sign', dict(at=1.9, db=8)), ('s81.42', None)]
+ (0, 'walk_open', dict(at=.1)), (4, 'calm_lamp', dict(hit=(1.571, 5))), (8, 'cookie', dict(at=1.3)),
+ (12, *karen('01', .2)), (24, 'santa_tired', dict(says=(.4, SAYS['02']))),
+ (30, 'fight_slam', dict(hit=(.848, 31))), (32, 'santa_row', dict(hit=(.673, 33))), (34, 'santa_beat', dict(hit=(.908, 35))), (36, 'santa_army_gloves', dict(hit=(1.437, 36))), (37, 'santa_army_pistols', dict(hit=(1.312, 37))), (38, 'santa_pin', dict(hit=(.574, 39))), (40, 'santa_blast', dict(hit=(.215, 40))),
+ (42, *karen('03', take='karen_03_close')),
+ (48, 'titan_foot', dict(hit=(1.25, 49))), (50, 'titan_murray', dict(at=.05)), (52, 'titan_tub', dict(hit=(1.252, 53))), (54, 'titan_arm', dict(hit=(1.5, 55))), (56, 'titan_burst', dict(hit=(.903, 57), db=-7)),
+ (58, *karen('04')), (64, 'grumble_side', dict(says=(.6, GRUMBLE[1]), db=-60)), (68, *karen('05', .5, 'karen_05_side')),
+ (72, 'truck_go', dict(at=.5)), (74, 'car_drift', dict(hit=(1.906, 78))), (80, 'drift_wheel', dict(at=1.45)), (83, 'coupe_open', dict(hit=(.8, 84))),
+ (86, *karen('06')), (91, card('GLORIA ON STAGE,\nPAST HIS SHOULDER', 'club')),
+ (96, 'slope_jump', dict(hit=(.5, 97))), (98, card('HIS FACE', 'club')), (100, 'santa_eddie', dict(hit=(.5, 101))), (102, 'santa_walter', dict(hit=(.5, 103))), (104, 'santa_skip', dict(hit=(.5, 105))),
+ (106, *karen('07', .3, 'karen_07_dog')), (110, 'truck_bag', dict(hit=(1.242, 111))), (112, 'santa_milk', dict(hit=(.519, 113))),
+ (120, *karen('09')), (125, 'santa_eyes', dict(at=.3, db=-20)), (126, *karen('10', take='karen_10_close')), (130, 'santa_annoyed', dict(at=1.3)),
+ (134, 'santa_strings', dict(hit=(.7, 135))), (136, 'santa_plug', dict(hit=(1.5, 137))), (139, 'santa_scratch', dict(at=.8)), (141, 'santa_kick', dict(hit=(.87, 142))),
+ ('s61.76', 'house_stand', dict(at=.2)), (150, 'santa_yep', dict(says=(.65, GUIDE['yep'] + .15), db=-30)), (154, 'walk_boom', dict(says=(0, 65.9), db=-1)),
+ (175, 'santa_eyes', dict(says=(.4, SAYS['12']), db=-4)), (178, 'walk_boom', dict(says=(0, 65.9), db=-1)), ('s77.6', 'sign', dict(at=1.9, db=8)), ('s82.64', None)]
+# the song by itself, softer while somebody speaks; it stops and starts again with the sign. Every voice stays its own file: exchange one in SAID
+SAID = [(f'ka2_{k}', t, d, 0 if t < 61 else -3) for t, k, d in GUIDE['voice']] + [('santa_yep', GUIDE['yep'], 1.4, 0)]
+def song():
+    talk = '+'.join(f'min(clip((t-{t - .15:.3f})/.15,0,1),clip(({t + d + .2:.3f}-t)/.2,0,1))' for _, t, d, _ in SAID); stop, on = GUIDE['marks']['music_stops'], GUIDE['sign']
+    run('-i', 'audio/mu_dream.mp3', '-af', f"volume='pow(10,(-5-8*min(1,{talk}))/20)*(lt(t,{stop})+gte(t,{on}))':eval=frame", '-t', '83', '-c:a', 'libmp3lame', '-b:a', '256k', f'{D}/an_song.mp3')
 def run(*a): subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *a], check=True)
 def picture(k, c, n):
     out = f'{D}/an_{k:02d}.mp4'; kind, w, x = c; tail = ['-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-frames:v', str(n), '-t', f'{n / 30:.4f}', '-c:v', 'libx264', '-crf', '16', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-c:a', 'aac', out]
@@ -41,8 +51,12 @@ for k, l in enumerate(L[:-1]):
     if isinstance(l[1], tuple): picture(k, l[1], n); shots.append([f'an_{k:02d}', 0, n / 30, {}]); note = l[1][1].replace('\n', ' ')
     else:
         o = dict(l[2]); a = o.pop('at', None)
+        if 'says' in o: v, s = o.pop('says'); a = t0 - s + v; note = 'her mouth on her voice'
         if 'hit' in o: h, b = o.pop('hit'); a = h - (T(b) - t0); note = f'hit on beat {b}'
         if a < 0: bad += 1; note += ' STARTS BEFORE THE TAKE'
+        long = int(subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=nb_frames', '-of', 'csv=p=0', f'{D}/{l[1]}.mp4'], capture_output=True, text=True).stdout.strip() or 0)
+        if round(a * 30) + n > long: bad += 1; note += f' TAKE ENDS {round(a * 30) + n - long} PICTURES TOO SOON'
         f = round(a * 30); o.setdefault('db', -5); shots.append([l[1], f / 30, (f + n) / 30, {**o, 'a': round(a, 4)}]); note = f'{l[1]} from {a:.3f} {note}'
     print(f'{t0:8.3f} {l[0]:>6} {off:5.0f}ms {n / 30:5.2f}s {note}')
-json.dump({'shots': shots, 'music': [['../' + G + 'guide_1', 0, 0, 81.42, 0, 0, .1]], 'crf': 23, 'preset': 'veryfast'}, open(f'{HERE}/animatic.json', 'w'), indent=1); print('all on the beat' if not bad else f'{bad} WRONG'); sys.exit(bad > 0)
+song(); A = lambda f: os.path.relpath(f, 'audio')
+json.dump({'shots': shots, 'music': [['an_song', 0, 0, 82.64, 0, 0, .1]], 'sounds': [[A(f'{G}{n}.mp3'), round(t, 3), db] for n, t, _, db in SAID] + [list(GRUMBLE)], 'crf': 29, 'preset': 'fast'}, open(f'{HERE}/animatic.json', 'w'), indent=1); print('all on the beat' if not bad else f'{bad} WRONG'); sys.exit(bad > 0)

@@ -1,4 +1,5 @@
 # HOW IT PLAYS (Colin's first long play test, Dec 24 evening). Goes before every new place or machine.
+**HOW IT MUST LOOK: docs/YARDSTICK.md. One picture Colin chose, and the freeze frame test for everything we show.**
 **TWO OF THEM (Colin, Dec 28): every level and vehicle has a job for Santa AND Murray; one player swaps, a friend can drop in. Read docs/TWO.md before building a level, vehicle or control.**
 
 **Memory: under 150 MB of pictures on a phone, always. Run `node tools/mem/gpu.mjs '<address>' --phone` before pushing anything with a new texture: `docs/MEMORY.md`.**
@@ -159,3 +160,5 @@ Whatever flies or trots after somebody gets a speed of its own, a top speed and 
 - **DRIVING HAS ITS OWN CAMERA**: behind the car, looking ahead, still when he drives straight, following at once when he turns. No slow circling, no drifting, never while the player steers.
 - **THE CAMERA NEVER LOOKS THROUGH SOMETHING.** Nothing stands between it and Santa: buildings, walls, door posts, trees. It comes nearer, goes up and over, or the thing dissolves in dots, in this order of what looks calmest. Indoors it knows it is indoors (nearer, higher, inside the room), and it changes once at the door.
 - **READING IS PART OF THIS** (Colin's pictures, Dec 26: `images/feedback/push/corner/read_garage.jpg`, `read_mail.jpg`): whenever he holds something up to read, takes something or is handed something, the lens must have nothing of HIMSELF in front of it either: head, beard, hat, sack, arms. The page is whole, big and readable, upright and sideways; a bit of glove at its edges is all that shows of him. Camera places like this are measured on the Santa who is there now, never written down as numbers for an older one.
+
+**Before you choose a sound: `docs/SOUND_RULES.md`** (never a laser, plasma or beam for a hit, a step or a slam).

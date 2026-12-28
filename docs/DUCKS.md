@@ -7,6 +7,8 @@ Drawings images/feedback/push/ducks: 1_yard, 2_pond, 3_bomb (docs/vision/gen_duc
 4. **The duck bomb** (idea, only on Colin's word): thrown, squeaks; toys come closer, curious; it swells up; bang, feathers. A LURE, which neither ornament nor Molotov is.
 5. More summer in winter, one per street at most: sprinkler frozen in full spray, sun umbrella as a snow roof, wading pool as a sled, tanning reflector, water slide of ice. People are cheerful there, never the butt of the joke.
 
+**THE MAN IN THE LAWN CHAIR (Colin: "that was pretty good", wants to model him):** images/feedback/push/ducks/lawn_sheet.jpg (front, side, back; standing) and lawn_extras.jpg (swim ring, sunglasses, chair, milk with umbrella, duck, flamingo: these WE build, also as reference for the yard). Name open. Mouth closed and smooth, drawn mouths later.
+
 ## Built (points 1 to 3, Dec 28; shipped unverified, never on a phone)
 - **Models:** set `summer` (`assets/summer/`): duck, crown, pool, chair, flamingo, palm, barbecue, pond. Numbers: `SUMMER` in `yard.js`, `SLAM` in `util.js`, `POND` in `pond.js`.
 - **The yard** is the one of the TRAILER on Home Street (-42.6, .4), `pieces/town/yards.js`. A slam beside it goes through everything (`quake`): the ice of the pool breaks in three steps, the chair folds up (and open again), the flamingo springs back, the palm goes limp and rises again in about 3 s, the lid of the barbecue jumps. The chair stands free for the man with the neck brace (spot `seat`). The big inflatable Santa that lay in the pool is gone from `layouts/corner_house_open.json`.

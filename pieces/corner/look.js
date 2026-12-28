@@ -44,6 +44,10 @@ vec3 warm(vec3 a, vec3 C){ return mix(a*C, dot(a,vec3(.3,.6,.1))*C*vec3(.88,.92,
 vec3 ownPaint(vec3 c,vec3 a,float k){ const vec3 G=vec3(.3,.6,.1); float w=max(dot(a,G),.004); return c+(a*.80+vec3(.022,.029,.026))*(1.-smoothstep(.10,.80,w))*k*uSelf*(1.-.45*uNight)*(1.-.6*uDay)*(1.-.8*min(dot(c,G)/w,1.)); }
 vec3 night(){ return mix(vec3(1.),vec3(.52,.58,.64),uNight); }
 float st(float a,float x){ return clamp((x-a)/max(fwidth(x-a),1e-5)+.5,0.,1.); }
+// aK.x 120 = a dark room behind real glass (assets/houses/given.js): the snow of the street lies in the pane, slanting
+vec3 glint(vec3 a,vec3 p){ float s=fract((p.x+p.z)*.36+p.y*.52+(texture(uNo,(p.xy+p.z)*.5).g-.5)*.07); return mix(a*1.15,vec3(.20,.33,.31),max(st(.70,s)*.62,st(.0,.045-abs(s-.50))*.55)); }
+// aK.x 110 = the painted window with nobody home: frame, cross and folds as painted, the glass dark; low in it lies the snow of the street, above it a strip of sky, frost in the corners
+vec3 asleep(vec3 a,vec2 u){ vec2 q=(u*2048.-vec2(1704.,256.))/256.; float l=dot(a,vec3(.3,.6,.1)), n=texture(uNo,u*9.).g-.5, g=smoothstep(.16,.34,a.r-a.b), s=q.x*.62+q.y; vec3 c=mix(vec3(.055,.095,.088),vec3(.135,.205,.185),smoothstep(.40,.72,l)); c=mix(c,vec3(.20,.33,.31),st(.92,s+n*.16)*.8); c=mix(c,vec3(.24,.38,.355),st(.0,.05-abs(s-.56+n*.03))*.7); c=mix(c,vec3(.52,.62,.56),st(.86,length((q-.5)*vec2(1.42,1.42))+n*.22)*.75); vec2 b=min(q,1.-q); float f=1.-st(.062,min(b.x,b.y)); return mix(mix(a*vec3(.62,.70,.68),c*min(1.,l*3.+.35),g),vec3(.60,.62,.54)*min(1.,l*1.05+.06),f); }
 vec3 paper(vec3 c){ vec2 q=gl_FragCoord.xy/uPx.z; float g=texture(uNo,q/380.).b-.5, m=texture(uNo,q/900.).r-.5; return c*(1.+g*.2+m*.09)+g*.018; }
 vec3 fog(vec3 c,float d,float e){ vec3 fg=mix(FOG*night(),${v3('air')},uDay); c*=1.-uDusk*(1.-uDay)*smoothstep(15.,55.,d)*(.26+.22*min(e,1.)); return mix(c,fg,(1.-exp(-max(d-13.-uAir,0.)/mix(62.,85.,uDay)))*(1.-.8*min(e,1.)*(1.-uDay))); }
 // his own moving shadow (santa/body.js); a matrix of zeros = nobody there
@@ -55,7 +59,7 @@ void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vN=mat3(modelMatrix
 const FS = cut => COMMON + `in vec3 vP,vN,vCol; in vec2 vU; flat in vec4 vK; in float vD; out vec4 o;
 void main(){
   float k=vK.x, e=vK.y*.01; vec3 a=vCol; bool snow=k>55.&&k<65.;
-  if(k<20.) a*=texture(uTiles,vec3(vU,k)).rgb; else if(k>90.){ vec4 t=texture(uPl,vU); ${cut ? 'if(t.a<.5) discard;' : ''} a=t.rgb; a.g+=.09*a.r*st(.25,a.r-a.g); a*=mix(vCol,vec3(1.),st(.38,t.r-t.b)*st(.3,t.g)); }
+  if(k<20.) a*=texture(uTiles,vec3(vU,k)).rgb; else if(k>90.){ vec4 t=texture(uPl,vU); ${cut ? 'if(t.a<.5) discard;' : ''} a=t.rgb; a.g+=.09*a.r*st(.25,a.r-a.g); if(k>115.) a=glint(a*vCol,vP); else if(k>105.) a=asleep(t.rgb,vU); else a*=mix(vCol,vec3(1.),st(.38,t.r-t.b)*st(.3,t.g)); }
   vec3 N=normalize(vN), V=normalize(cameraPosition-vP);
   vec2 q=vec2(vP.x+vP.z*.83+vP.y*.21, vP.y*1.15-vP.x*.31+vP.z*.27);
   if(snow) q=vU;
