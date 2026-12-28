@@ -374,7 +374,7 @@ THE GARAGE, LOUDER (Dec 28; assets/garage/swallow.js, poke.js, feed.js) -- recor
 - vat_cars_loop, vat_mass_1: "Dumping toy cars#1" by SoundsForHim, https://freesound.org/s/413021/
 - vat_toys_1, vat_heap_1..3: "dumping toys into basket" by energyzonesounds, https://freesound.org/s/350693/
 - vat_bits_1: "Small Metal Objects Falling" by VeronicaStratton, https://freesound.org/s/388494/
-- vat_squeak_1..3: "Pet squeak toy.mp3" by Caitlin_100, https://freesound.org/s/365517/
+- vat_squeak_1..3: "Pet squeak toy.mp3" by Caitlin_100, https://freesound.org/s/365517/ (also every rubber duck of the town)
 - tv_clunk_1..3: "Analog TV Switches" by CHallSmith, https://freesound.org/s/870771/
 - tv_show_1..3: a few seconds of our own mu_lounge, mu_brawl, mu_dream (credited above), without lows and highs, as out of a small old set. The static is hm_static_loop (credited above)
 - sv2_ear_1..8: Santa's own voice (as all sv2_*), a short AH; only the silence is cut off (images/feedback/push/ear)
