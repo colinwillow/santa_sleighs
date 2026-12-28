@@ -2,7 +2,9 @@
 //   const t = await picture(url, { anisotropy: 4, type })      t = an ordinary three.js texture to look at, no flip, clamped
 // Before the street stands (LOOK.play is false) nobody sees a stop: then in one go, that is quicker. A browser that lacks something gets it the old way.
 import * as T from 'three';
-export const LOOK = { r: null, play: false, soft: false, lean: false, calm: null };
+// lean = a phone cannot hold the painted sheets all sharp (docs/MEMORY.md). Decided HERE and only here: every page loads this file before its first picture, the street as well as the pages of their own (assets/*/page.js). Pictures for looking at (?shot, robots) are always sharp; ?small=1 / ?small=0 by hand
+const ASK = new URLSearchParams(location.search), LESS = !!window.LEAN && (ASK.has('small') ? ASK.get('small') !== '0' : !ASK.has('shot') && !navigator.webdriver);
+export const LOOK = { r: null, play: false, soft: false, lean: LESS, calm: null, scene: null, cam: null };
 const frame = () => new Promise(k => { let on = true; const go = () => { if (on) { on = false; k(); } }; requestAnimationFrame(go); setTimeout(go, 200); });
 const WORK = `onmessage = async e => { const { id, src, step } = e.data; try { const n = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }, a = await fetch(src); if (!a.ok) throw a.status; const b = await createImageBitmap(await a.blob(), n), l = []; for (let y = 0; y < b.height; y += step) l.push(await createImageBitmap(b, 0, y, b.width, Math.min(step, b.height - y), n)); postMessage({ id, W: b.width, H: b.height, l }, l); b.close(); } catch (x) { postMessage({ id, bad: String(x) }); } }`;
 let job = null, no = 0; const wait = new Map();
@@ -46,7 +48,7 @@ function later(src, o) {
 }
 
 // The painted sheet of a set (plates.webp, 2048 x 2048) into u.value. ON A COMPUTER with LOOK.soft (street.html, never for the shooting tools; ?small=1 / ?small=0) the start takes the small copy (tools/small.py), a tenth of the size, and sharpen() puts the real ones in its place as soon as he plays, one after the other. Every material has to share the one u.
-// ON A PHONE (LOOK.lean, set in street.html from assets/vitals.js) they never all become sharp, that was 200 MB and the iPhone closed the page: the small one always stays there (1.5 MB), and the sharp one (10.7 MB, 16 bits a point) comes only for the sheets whose things stand nearest to the camera, as many as fit under SHEETS.most.
+// ON A PHONE (LOOK.lean, top of this file) they never all become sharp, that was 200 MB and the iPhone closed the page: the small one always stays there (1.5 MB), and the sharp one (10.7 MB, 16 bits a point) comes only for the sheets whose things stand nearest to the camera, as many as fit under SHEETS.most.
 //   most: MB of pictures altogether up to which another one may become sharp;   near: metres, further away the small one is as good;   stay: so much nearer (m) somebody else has to be before one that is sharp gives way
 export const SHEETS = window.SHEETS = { most: window.LEANER ? 100 : 138, one: 10.7, near: 16, stay: 1.5, every: 700, list: [] };
 const due = [], lean = () => LOOK.lean, PHONE = { type: T.UnsignedShort5551Type };

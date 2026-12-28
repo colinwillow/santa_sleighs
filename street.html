@@ -13,8 +13,6 @@ const [T, { U }, { street }, { santa }, { LOOK, sharpen, settle }, { sharp }] = 
 const r = new T.WebGLRenderer({ antialias: true, stencil: true, powerPreference: 'high-performance' }); r.outputColorSpace = T.LinearSRGBColorSpace; document.body.append(r.domElement); if (q.get('town') === '3') (await import('./pieces/town/hills.js')).lift(r);
 // small painted sheets first, the sharp ones once he plays (strips.js). Pictures for looking at are always taken sharp
 LOOK.soft = q.has('small') ? q.get('small') !== '0' : !window.COVER && !q.has('shot') && !navigator.webdriver;
-// a phone cannot hold them all sharp (docs/MEMORY.md): only what is near, behind the start's picture too
-LOOK.lean = !!window.LEAN && (q.has('small') ? q.get('small') !== '0' : !q.has('shot') && !navigator.webdriver);
 // the world's picture gets a step smaller when the phone is too slow, Santa stays sharp (sharp.js)
 const SH = sharp(r, q); SH.changed = () => { if (SH.whole) fit(); };
 const cam = new T.PerspectiveCamera(50, 1, .08, 400), eye = new T.Vector3(0, .75, 0); let yaw = innerWidth < innerHeight ? .3 : 0, pit = 0; cam.rotation.order = 'YXZ';
