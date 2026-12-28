@@ -56,3 +56,7 @@ Guide: images/feedback/push/trailer2/guide_2.mp3 + .json. Clean voices ka2_*.mp3
 - "50 seconds is a long time": the guide is a frame, not a must. Rather shorter: her words may run on over the pictures. No shot in the fights over a second except the drift.
 - From rough1 keep: the walk, the drift, the house lighting up, his face, the machine, the bar.
 - She is never hurt: soot, hair, mug. Club: face and entrance only.
+
+## RULE FOR EVERY SHOT (Colin, Dec 28)
+"There's no start or stop in the cut. The start starts before the beginning and the stop ends after the end of the cut." Whatever moves is already moving in the first picture and still moving in the last; the camera too (no easing in or out inside the cut). Exceptions only where the stop IS the joke (his face, the plug, "Yep.").
+GLORIA = `gloria_dance.mjs`, one shot of 4 s, camera slowly round them, dancing all the way. The cut to Nick's face after her is OUT.

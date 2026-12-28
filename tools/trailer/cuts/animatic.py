@@ -13,19 +13,19 @@ card = lambda w, who='': ('card', w, who); her = lambda w: ('her', w, ''); draw 
 GRUMBLE = ('sv2_ka_1.mp3', FIRST + 64.3 * P, 0)
 L = [
  (0, 'walk_open', dict(at=.1)), (4, 'calm_lamp', dict(hit=(1.571, 5))), (8, 'cookie', dict(at=1.3)),
- (12, *karen('01', .2)), (24, 'santa_tired', dict(says=(.4, SAYS['02']))),
- (30, 'fight_slam', dict(hit=(.848, 31))), (32, 'santa_row', dict(hit=(.673, 33))), (34, 'santa_beat', dict(hit=(.908, 35))), (36, 'santa_army_gloves', dict(hit=(1.437, 36))), (37, 'santa_army_pistols', dict(hit=(1.312, 37))), (38, 'santa_pin', dict(hit=(.574, 39))), (40, 'santa_blast', dict(hit=(.215, 40))),
+ (12, *karen('01', .2, 'on_ka01')), (24, 'santa_tired', dict(says=(.4, SAYS['02']))),
+ (30, 'fight_slam', dict(hit=(.848, 31))), (32, 'on_row', dict(hit=(.673, 33))), (34, 'santa_beat', dict(hit=(.908, 35))), (36, 'santa_army_gloves', dict(hit=(1.437, 36))), (37, 'santa_army_pistols', dict(hit=(1.312, 37))), (38, 'santa_pin', dict(hit=(.574, 39))), (40, 'santa_blast', dict(hit=(.215, 40))),
  (42, *karen('03', take='karen_03_close')),
  (48, 'titan_foot', dict(hit=(1.656, 49))), (50, 'titan_murray', dict(at=.05)), (52, 'titan_tub', dict(hit=(1.252, 53))), (54, 'titan_arm', dict(hit=(1.527, 55))), (56, 'titan_burst', dict(hit=(.903, 57), db=-7)),
- (58, *karen('04')), (64, 'grumble_side', dict(says=(.6, GRUMBLE[1]), db=-60)), (68, *karen('05', .5, 'karen_05_side')),
+ (58, *karen('04', take='on_ka04')), (64, 'on_grumble', dict(says=(.6, GRUMBLE[1]), db=-60)), (68, *karen('05', .5, 'on_ka05')),
  (72, 'truck_go', dict(at=.5)), (74, 'car_drift', dict(hit=(1.906, 78))), (80, 'drift_wheel', dict(at=1.45)), (83, 'coupe_open', dict(hit=(.8, 84))),
- (86, *karen('06')), (91, 'gloria_front_own', dict(hit=(1.4, 94))),
- (96, 'slope_jump', dict(hit=(.5, 97))), (98, 'gloria_nick', dict(hit=(.75, 99))), (100, 'santa_eddie', dict(hit=(.5, 101))), (102, 'santa_walter', dict(hit=(.5, 103))), (104, 'santa_skip', dict(hit=(.5, 105))),
- (106, *karen('07', .3, 'karen_07_dog')), (110, 'truck_bag', dict(hit=(1.242, 111))), (112, 'santa_milk', dict(hit=(.519, 113))),
- (120, *karen('09')), (125, 'santa_eyes', dict(at=.3, db=-20)), (126, *karen('10', take='karen_10_close')), (130, 'santa_annoyed', dict(at=1.3)),
- (134, 'santa_strings', dict(hit=(.7, 135))), (136, 'santa_plug', dict(hit=(1.5, 137))), (139, 'santa_scratch', dict(at=.8)), (141, 'santa_kick', dict(hit=(.87, 142))),
- ('s61.76', 'house_stand', dict(at=.2)), (150, 'santa_yep', dict(says=(.65, GUIDE['yep'] + .15), db=-30)), (154, 'walk_boom', dict(says=(0, 65.9), db=-1)),
- (175, 'santa_eyes', dict(says=(.4, SAYS['12']), db=-4)), (178, 'walk_boom', dict(says=(0, 65.9), db=-1)), ('s77.6', 'sign', dict(at=1.9, db=8)), ('s82.64', None)]
+ (86, *karen('06', take='on_ka06')), (91, 'gloria_dance', dict(at=.5)),
+ (98, 'slope_jump', dict(at=.75)), (100, 'on_eddie', dict(hit=(.5, 101))), (102, 'santa_walter', dict(hit=(.5, 103))), (104, 'santa_skip', dict(hit=(.5, 105))),
+ (106, *karen('07', .3, 'on_ka07')), (110, 'truck_bag', dict(hit=(1.242, 111))), (112, 'on_milk', dict(hit=(.519, 113))),
+ (120, *karen('09')), (125, 'santa_eyes', dict(at=.3, db=-20)), (126, *karen('10', take='on_ka10')), (130, 'santa_annoyed', dict(at=1.3)),
+ (134, 'on_strings', dict(hit=(.7, 135))), (136, 'santa_plug', dict(hit=(1.5, 137))), (139, 'santa_scratch', dict(at=.8)), (141, 'on_kick', dict(hit=(.87, 142))),
+ ('s61.76', 'on_stand', dict(at=.2)), (150, 'santa_yep', dict(says=(.65, GUIDE['yep'] + .15), db=-30)), (154, 'walk_boom', dict(says=(0, 65.9), db=-1)),
+ (175, 'santa_eyes', dict(says=(.4, SAYS['12']), db=-4)), (178, 'walk_boom', dict(says=(0, 65.9), db=-1)), ('s77.6', 'on_sign', dict(at=1.9, db=8)), ('s82.64', None)]
 # the song by itself, softer while somebody speaks; it stops and starts again with the sign. Every voice stays its own file: exchange one in SAID
 SAID = [(f'ka2_{k}', t, d, 0 if t < 61 else -3) for t, k, d in GUIDE['voice']] + [('santa_yep', GUIDE['yep'], 1.4, 0)]
 def song():
