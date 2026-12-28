@@ -34,3 +34,4 @@ Idea, shot list and rules: `docs/TRAILER.md`.
 - "There's no start or stop in the cut": movement measured at both ends of all 47 shots. A recipe can carry `move: [right, up, forward]` (metres a second, an even drift that has already begun) and `early: .4` (Karen's gestures begin that much sooner). The `on_*` recipes are takes of others with these two.
 - Still on purpose: santa_tired, santa_annoyed, santa_plug, santa_yep. Nearly still, a very slow drift: on_stand, on_sign.
 - To be exchanged: slope_jump, as soon as the painted snow is on main.
+- Next cut also takes roger_close (21.5 s) and tired_dog (10.3 s). roger_up not used: a strap of his vacuum runs across his open mouth (stills in roger_1.jpg, rows 3 and 4). FAULT IN THE GAME TOO, to be repaired later.
