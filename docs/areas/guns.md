@@ -1,63 +1,32 @@
-# SILENT NIGHT GUNS & TACKLE
+# ALL GUNS HAVE TO FEEL LIKE GUNS (Colin, Dec 28): what we have
 
-`street.html?guns=1` (`&spot=inside`, `&spot=door`, `&spot=street`). Set `assets/guns/`, zone `pieces/town/z_guns.js` (not joined to the town yet). Pictures it is built after: `images/feedback/push/block/1_block.jpg` (the leftmost shop), `2_guns.jpg` (inside). Sheets: `block/guns_1.jpg`, `block/guns_2.jpg` (the stuffed room, the lady, things that answer, the range). It stays a small shop you squeeze through: 7 x 6.2 m, counter at a third, one way about 1.5 m wide round everything in the middle.
+"Tink, pink, mini sounds ... The guns need to be big, loud and effective: recoil, shock, sounds, muzzle flash, smoke, mechanical noises, wind down, charge up."
+Measured from the files as the game mixes them (volume, speed, layers), one shot. **Quieter** = loudest tenth of a second against the shotgun; 10 dB less sounds about half as loud. **Low** = share of the energy below 200 Hz. Read from the code, not heard on a phone.
 
-| file | what |
-|---|---|
-| `plan.js` | every measure: doors, window, counter, board, trophies, roof, places for the lady and the reindeer |
-| `shell.js` | walls (one part each: the camera takes away the one it stands behind), floor, ceiling, two doors, what stops you |
-| `things.js` | everything that stands and hangs in there; what a hand can move is a part of its own |
-| `stuff.js` | what stands in the way and hangs over his head: double shelf, carousel of lures, bin of snowballs, snowman half out of air, crates, sledge, runner, wet prints; canoe with lights, net, snowshoes |
-| `lady.js` | the lady: sits, knits, looks |
-| `front.js` | the house from the street, roof, sign, deer, a bit of street (`o.street === 0` leaves that out), `front()` = the simple form for far away |
-| `light.js` | the painted light: `LIGHTS` inside, `LAMPS` outside |
-| `yard.js` | THE NUGGET, the shooting range out the back: yard, targets, chalk, crank |
-| `touch.js` | what answers in the room, the guns he takes off the board |
-| `room.js` | puts it together; what is shown when |
-| `plates_ask.py`, `plates.py` | the painted surfaces |
+| gun | quieter | low | sound files | recoil | muzzle fire | smoke | mechanics | a hit | |
+|---|---|---|---|---|---|---|---|---|---|
+| **SHOTGUN** (yardstick) | 0 | 45 % | sg_shot + sg_low + xboom + echo, 1.2 s long | whole body, pushed back | big | yes | open, cases out, in, shut, cock | he flies, holes, splinters | good |
+| automatic rifle | 5 dB | 25 to 29 % | ar_shot, sg_low every third, echo at the end | shoulder, small | middle | a little | magazine out, in, bolt | flesh, stagger | good |
+| belt gun | 5 dB | 27 to 35 % | mb_shot, sg_low, own echo | strong, pushes him | middle | yes, hot barrel | lid, chain, bolt | flesh, stagger | good |
+| fat pistols | 3 dB | 32 % | fp_shot, a little sg_low, echo | arm up | middle | little | magazine out, in, slide | flesh | good |
+| snow cannon | 3 dB | 35 % | sc_shot + sg_low | yes | snow, on purpose | snow | motor up and down | freezes, bursts | good |
+| clock cannon | 3 dB | 76 % | ob_bang + sa_thump + a bell on top | arm far up, pushed | middle | yes | clack, clack | he flies | nearly: a bang without a crack, and the bell makes it small |
+| wreath launcher | 8 dB | 76 % | launch + sa_thump | pushed a little | small | none, a few leaves | hardly any | weak: flesh, thump, no blast | WEAK |
+| bauble launcher | 9 dB | 73 % | launch + sa_thump | pushed a little | small | none, a few crumbs | hardly any | glass burst | WEAK |
+| crossbow | 11 dB | 60 % | rs_snap + sa_thump | hardly | none, right for it | none | snap | pins him with ice | middle: string and bolt are missing |
+| candy Gatling | 17 dB | 67 % | mg_b loop at .6 | next to none | small | none | spin up, spin, spin down, all at .3 or less | small slap, small paper crumbs | VERY WEAK |
+| sewing machine | 11 dB | 3 % | pistol_shot + ms_clack | next to none | tiny | none | clack | very small | VERY WEAK, "tink" |
+| tape gun | 19 dB | 0 % | rs_snap alone | none | none | none | none | tape sticks to him | VERY WEAK, "tink" |
+| minigun on the truck | 23 dB | 34 % | gat_shot at .34, .04 s long | gun 3 cm | was small, new kit ready | none | spin, cases | limbs come off | VERY WEAK in sound |
+| the sleigh's gun in the street | 23 dB | 34 % | the same at .34 | none | small | none | a drill | snow, splinters | VERY WEAK |
+| titan: twin gun | 23 dB | 38 % | the same at .34 | barrel 10 cm | one tongue | none | cases | sparks | VERY WEAK in sound |
+| titan: small guns in front | 26 dB | 33 % | the same at .26 | none | one tongue | none | none | sparks | VERY WEAK |
+| titan: rocket | 8 dB | 64 % | launch + sc_shot | strong | tongue backwards | yes | latch | big explosion | good, could be louder |
 
-- **Walk in without loading:** front and room are one asset. The room is hidden while the door is shut and he is outside.
-- **Side walls are blind**: neighbours of Main Street may stand right against them.
-- **The guns on the board are his own** (`GUNS5`: bauble launcher, icicle crossbow, toaster, snow blower), from `assets/weapons`. There is no cork gun in there (`cork.js` is the chimney).
-- **Light:** the counter is the brightest place in the room, read from the door. Many lamps near each other: `bake` (`assets/diner/light.js`) stops at 1.6, above that its curve went dark again.
-- **Who comes later:** spot `deer` (before the counter, looking at the board). No stand-in. `A.come('lady' | 'deer', body, { step })` stands a body in its place, gives back what sends it away.
-- The snow and the wet road come from `assets/club/ground.js`: `grounds({ wall, snow, glow, mirror })` makes them for any house.
+Cyanide beside it (each file at full volume): pistol 3 dB, rifle 4 dB, automatic 5 dB, machine gun loop 13 dB, launch 12 dB quieter than our shotgun. Its shots are long (.3 to .8 s); of ours only the shotgun's is.
 
-## What answers (`touch.js`)
-Tap, his hand is on it first (`assets/touch/reach.js`), recorded sounds. Numbers at the top of the file.
-- **Bell**: palm on the knob. `A.answers.rung` counts; the lady may listen to it later.
-- **Trout**: pushed in, half a second of nothing, then he sings one line and beats time (`SONG` = when the mouth opens; `audio/gu_trout`, `tools/sfx_guns.py`).
-- **Box of floats**: dragged over the edge, nine floats roll away, his boots kick them. Back on the counter after 40 s, when he is not in the room.
-- **Seat**: shut and open.
-- **One gnome** turns his head after him while out of the picture; back in it he hangs there as ever. Another one every time.
-- **Guns on the board**: ONE gun all the way (`TAKE`): his right hand closes round its carrying handle, lifts it off, turns it on the way to him, the left hand comes to the foregrip, he weighs it, lets it down to his side. There the weapons take it over at exactly that place: `ARM.adopt(name, matrix, 'Body')`, asked between two pictures, when his bones are as they were last seen. Measured with all four, one after the other: hand-over under .1 cm and .1 degrees, never more than 2.2 cm and 1.8 degrees from one 60th to the next. The hook stays empty (`A.taken`).
-- **Rifle, pair of pistols, belt gun** (from WEAPONS, Dec 27): rifle and pistols hang where the two stand-ins (`irons.js`, gone) hung; the pistols come off together, one in each hand, the sack goes down first (`PAIR` in `plan.js`; `ARM.adopt` takes a second matrix for the left hand). The belt gun lies in the right bay of the counter on red cloth, its pane stands pushed aside; he takes it out from the front, first towards him, then up (`IN`). No price on these three. The shotgun (from WEAPONS, `shotgun.js`) hangs lower left and is taken like the four; he stands a little to its right (`ASIDE`), the bauble gun hangs over it at the height of his head. Hand-over .4 cm, 1.5 degrees.
-
-## The lady (`lady.js`, body `pieces/corner/people/gunlady.py`)
-Colin's own model. No clips: seat, back, head, arms and ten fingers are set every frame, numbers in `KNIT`. Arms begin at `Arm`, the shoulder joints are never turned. She never gets up. The option `lady: 0` leaves her out.
-
-| he | she |
-|---|---|
-| comes in | head up, needles go on |
-| touches something | needles stop, she looks, they go on |
-| rings the bell | a long look (3.6 s) |
-| takes a gun off the board | a needle points at the back door, her eyes stay on the knitting |
-| has hit all gnomes and comes back in | one nod |
-| swings, throws, shoots at her | she ducks, the little rack beside her takes it; she looks at the rack, then at him |
-
-- The scarf hangs over the counter and grows .6 of its length in four minutes. It starts anew with every load of the page.
-- She is in `FOLK` with `dodge`: nobody aims at her, nothing meets her. No voice yet; it would hang on the same moments.
-
-- **Never still** (`KNIT`, `CURL`, `THUMB`): every joint of every finger has its own angle in every frame. Between two rows one of these: she drums on the counter, little finger first; holds the piece up; pulls more wool. Breath, weight from one side of the stool to the other, the head with its hair a little late. Her eyes are painted, there are no bones in them: she looks with her head.
-- She sits at the end of the counter by the door (`LADY`), so that he does not cover her when he comes in.
-
-## The camera in here
-`CAM.small.box.tight = true` (numbers `TIGHT` in `pieces/corner/santa/camera.js`): the lens never leaves the room, it comes closer and up over his shoulder. `solid: true` in `see()` keeps the walls. Both are switches, another room gets it with these two words. The yard has the first one too. **He never leaves the picture** (`TIGHT`, `HOLD`): the tighter the place, the higher and the wider the lens, looking down on him, and his head is held inside the picture whatever moves the lens. The walls of a tight room never get holes (`clear.js`). `box.gates` = its doors (`{ at, open }`): while one is open the lens goes through it, after him or backwards before him, below the lintel; a wall with `kept: () => true` in `see()` stays meanwhile. Checked in all four corners and at both doors, upright and sideways: he stays in it; the lens uses the front door only when it looks about straight through (`street: true`), and folds behind him on the way in from the street.
-
-## The Nugget (`yard.js`, item `guns/yard`)
-- An asset of its own, laid with the shop (`o.yard === 0` leaves it out), drawn only while its door is open or he is in it. The camera comes out with him, so nothing of the shop has to vanish. The street's own snow is pushed under the yard's (`sink` in `room.js`, `ground()` in `z_guns.js`).
-- Five gnomes, six cans, five baubles on a wire, a tin deer on a rail: `AIMS` in `plan.js`; how they fall: `RULE` in `yard.js`.
-- It answers shots itself: `A.ray` (where one goes in), `A.strike` (what it does). `A.aims()` tells the guns what is worth aiming at (one line in `assets/weapons/shots.js`, any asset may have it).
-- Every hit is a chalk stroke on the slate, 45 fit, then it is wiped. Nothing on the screen. One gnome left standing for a second: he lifts his hands.
-- **Crank** at the right end of the plank: his hand goes round with it, everything comes up again. Its button is there only when something lies.
-- Not saved: score and guns taken are gone after loading the page again.
+What it comes down to:
+1. All four mounted guns (truck, sleigh, both of the titan) use one short recording, .04 s long, at a third of its volume. One sound for all four, built like the shotgun (crack + low blow + body + echo), mends four guns at once.
+2. The candy Gatling plays a loop that is 17 dB under the shotgun; it could get the belt gun's way: every round its own shot, a low blow every third, the echo at the end, motor up and down loud.
+3. Not guns, left out: toaster, grapple, snowballs, throwing star, bag, all blows by hand.
+Muzzle fire for all of them: `assets/fx/muzzle.js`.
