@@ -19,7 +19,7 @@ function hat(B, r, k) {
   lathe(B, [[R + .004, -.004], [R + .018, .002], [R + .024, .034], [R + .020, .068], [R + .004, .074]], { c: shade(CUFF, t * 1.12), t: 'cloth', hull: 1, ink: .0055 }, 18);
   // three folds where it bends
   for (const [v, a, b] of [[.40, .05, .30], [.52, -.12, .20], [.63, .02, .28]]) B.path(Array.from({ length: 5 }, (_, n) => { const p = skin((a + (b - a) * n / 4 + 1) % 1, v + .015 * Math.sin(n + i)); return [p[0] * 1.03 + .001, p[1], p[2]]; }), .0030, shade(OLIVE, .42), .001);
-  { const [y, z, a] = bend(i, 1), c = [0, y + Math.cos(a) * .018, z - Math.sin(a) * .018]; ball(B, ...c, .0245, { c: shade(BRASS, 1.15), t: 'none', gloss: 1, ink: 0 }, 10); B.seg([c[0] + .020, c[1] - .006, c[2] - .011], [c[0] + .020, c[1] - .006, c[2] + .011], .0045, INK, 0); }
+  { const [y, z, a] = bend(i, 1), c = [0, y + Math.cos(a) * .018, z - Math.sin(a) * .018]; ball(B, ...c, .0245, { c: shade(BRASS, 1.15), t: 'none', gloss: 1, ink: 0 }, 10); B.seg([c[0] + .0275, c[1] - .012, c[2]], [c[0] + .0275, c[1] - .003, c[2]], .009, INK, 0); }
   B.pop();
 }
 // the label of row r as a surface: q -1 .. 1 from his left to his right, k -1 .. 1 from its lower to its upper edge, in the axes of the drawer. Sewn round the turned-up brim of the front hat; in the empty place on a slip that leans there
@@ -34,7 +34,7 @@ function own(P) { const { r: R, deep: D, long: L, brim: H } = OWN, B = P.part('h
   for (const [v, a, b] of [[.42, .08, .28], [.50, -.10, .18], [.58, .02, .28], [.68, -.08, .20]]) B.path(Array.from({ length: 7 }, (_, n) => skin((a + (b - a) * n / 6 + 1) % 1, v + .012 * Math.sin(n * 1.3 + v * 20), .002)), .0036, shade(OLIVE, .42), .001);
   // a patch, sewn on
   { const f = (u, v) => skin((.02 + .085 * u + 1) % 1, .245 + .10 * v, .003); sheet(B, f, 4, 4, { c: 0x8a6a34, t: 'cloth', hull: 1, ink: .004, flip: true }); for (let i = 0; i < 5; i++) for (const e of [0, 1]) { const t = (i + .5) / 5; B.seg(f(t, e - .10), f(t, e + .10), .0040, INK, 0); B.seg(f(e - .10, t), f(e + .10, t), .0040, INK, 0); } }
-  { const [y, z, a] = mid(1), c = [.05, y + Math.cos(a) * .026, z - Math.sin(a) * .026]; ball(B, ...c, .0345, { c: shade(BRASS, 1.2), t: 'none', gloss: 1, ink: 0 }, 14); B.seg([c[0] + .031, c[1] - .010, c[2] - .016], [c[0] + .031, c[1] - .010, c[2] + .016], .0065, INK, 0); }
+  { const [y, z, a] = mid(1), c = [.05, y + Math.cos(a) * .026, z - Math.sin(a) * .026]; ball(B, ...c, .0345, { c: shade(BRASS, 1.2), t: 'none', gloss: 1, ink: 0 }, 14); B.seg([c[0] + .037, c[1] - .018, c[2]], [c[0] + .037, c[1] - .003, c[2]], .012, INK, 0); }
   // the brim: a part of its own that turns up (its height goes from -1 to 1)
   const C = P.part('hs_brim', { parent: 'hs_own', mat: 'cloth' }), pr = [[.002, 0], [.017, .004], [.025, .034], [.025, .070], [.016, .094], [.001, H]]; sheet(C, (u, v) => { const i = Math.min(4, Math.floor(v * 5)), t = v * 5 - i, e = pr[i][0] + (pr[i + 1][0] - pr[i][0]) * t, [x, z] = lens(u, R + e, D + e, 2.3); return [x, pr[i][1] + (pr[i + 1][1] - pr[i][1]) * t, z]; }, 30, 5, { c: shade(CUFF, 1.30), t: 'cloth', hull: 1, ink: .007, flip: true }); }
 export function hatset(P) {
