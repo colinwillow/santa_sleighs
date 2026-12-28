@@ -32,7 +32,7 @@ export const PLACES = [
   { id: 'opening', name: 'The opening', pic: 'opening', url: 'opening=1' },
   { id: 'morning', name: 'He wakes up', pic: 'garage', url: 'town=3' },
   { id: 'talk', name: 'Karen talks', pic: 'karen', url: 'town=3&karen=1' },
-  { id: 'hats', name: 'The hats', pic: 'hats', url: 'town=3&hats=1' },
+  { id: 'hats', name: 'The hats', pic: 'hats', url: 'town=3&gag=hats' },
   { id: 'plowing', name: 'Plowing', pic: 'plowing', url: 'town=3&at=street&plow=1' },
   { id: 'loop', name: 'One night, one present', pic: 'loop', url: 'town=3&loop=1' },
   { id: 'lift', name: 'The way down', pic: 'lift', url: 'town=3&at=lamp&karen=0' },
