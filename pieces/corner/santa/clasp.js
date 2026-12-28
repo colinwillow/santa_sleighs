@@ -1,7 +1,7 @@
 // His hands on something that is fixed to a car, a sleigh, a machine: a lever's bar, a steering wheel's rim, a rein. The clip brings the hands near, this lays them on it.
 //   const C = clasp(H.B);
 //   C.tick(dt)                                       before the pose of the frame, only where his own M.pose (santa/index.js) does not run; where it does: C.loose()
-//   C.bar('Left', node, [x, y, z], [dx, dy, dz], r)  after the pose, every frame: the middle of the bar, which way it runs, half its thickness, in the axes of `node` (or of a matrix in it). keep: `way` is where his thumb points, otherwise the hand takes the bar the way round it is nearest to; a vector there: also where his elbow goes, in the world (rig.js, pole). The arm goes there (rig.js), fingers and thumb close on it (fist.js)
+//   C.bar('Left', node, [x, y, z], [dx, dy, dz], r)  after the pose, every frame: the middle of the bar, which way it runs, half its thickness, in the axes of `node` (or of a matrix in it). keep: `way` is where his thumb points, otherwise the hand takes the bar the way round it is nearest to; a vector there: also where his elbow goes, in the world (rig.js, pole; its .own = rig's own). The arm goes there (rig.js), fingers and thumb close on it (fist.js)
 //   C.rim('Left', node, middle, axis, R, r)          the same on a wheel: he holds it there where his hand is nearest
 //   C.rein('Left', v, lift)                        he only closes his fist on a strap; v = where the strap runs through it, in the world; lift: he holds the hand that much further that way than the clip
 // Fingers are worked out once for each thickness. Without the gloves (the elf, ?santa=old) the clip's hands stay, and rein() gives the hand's bone
@@ -18,7 +18,7 @@ function build(B) {
   // p, d, r in the world
   function put(side, r, k, keep) { const h = S[side]; if (!h.F || !(k > 0)) return 0; h.hand.updateWorldMatrix(true, false); const size = h.hand.matrixWorld.getMaxScaleOnAxis(), r1 = r / size; a.copy(h.thumb).transformDirection(h.hand.matrixWorld); if (!keep && d.dot(a) < 0) d.negate();
     // what the rig calls the middle of a fist is not exactly where a bar of this thickness lies: the rest is carried over from the frame before; the first time it is done three times over. Out of reach it must not add up: never more than 8 cm
-    let miss = 0; for (let i = h.seen < frame - 1 ? 3 : 1; i > 0; i--) { if (h.seen < frame - 1 && i === 3) h.off.set(0, 0, 0); to.copy(p).add(h.off); R.hand(side, to, { k, along: d, pole: keep?.isVector3 ? keep : undefined }); b.copy(h.F.bar(r1)); h.hand.localToWorld(b); n.subVectors(p, b); miss = n.length(); if (miss < .25) h.off.add(n).clampLength(0, .08); }
+    let miss = 0; for (let i = h.seen < frame - 1 ? 3 : 1; i > 0; i--) { if (h.seen < frame - 1 && i === 3) h.off.set(0, 0, 0); to.copy(p).add(h.off); R.hand(side, to, { k, along: d, pole: keep?.isVector3 ? keep : undefined, own: keep?.own }); b.copy(h.F.bar(r1)); h.hand.localToWorld(b); n.subVectors(p, b); miss = n.length(); if (miss < .25) h.off.add(n).clampLength(0, .08); }
     h.seen = frame; close(h, r1); return miss; }
   const place = (node, at, way, mat) => { node.updateWorldMatrix(true, false); m.copy(node.matrixWorld); if (mat) m.multiply(mat); p.fromArray(at).applyMatrix4(m); d.fromArray(way).transformDirection(m); return m.getMaxScaleOnAxis(); };
   const loose = () => { frame++; if (laid) { laid = false; for (const [o, q] of kept) o.quaternion.copy(q); } };

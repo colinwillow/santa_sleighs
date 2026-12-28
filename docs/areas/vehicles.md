@@ -18,11 +18,14 @@
 **THE GREEN TRUCK** (`?drive=truck`, Dec 28, docs/TRUCK.md; drawing beside the game: `images/feedback/push/truck/sheet_2.jpg`). Shipped unverified.
 - `assets/cars/truck.js`: every part its own (doors, hood, gate, bed, wheels, bumpers, springs, axles). `TALL` and `LIFT` make the body higher without the round things getting egg-shaped (`bigger` in `car.js`); the cab numbers in `cabs.js` and `cab/moves.py` are world metres and must follow when these change.
 - `assets/cars/drive/truckrun.js` (`RUN`): each wheel goes over the snow by itself, springs and axles stretch, the body heaves, the antenna whips, the snow on the roof slides off once in a curve or when braking and stays off, tree and milk crate shift a little.
-- **The bed carries his real bag:** he throws it in before he gets in and pulls it out after he got out (`first`, `after` in `cabrun.js`, any car may have them).
+- **The bed carries his real bag (Dec 28: "take a moment, throw the bag in the back of the truck and then get in"):** he walks to the side of the bed, swings it back once with both hands, throws it over the wall, it lands (springs dip, snow jumps, thump), a breath, then the door. Out the other way round, a step back with the weight. The stick away from the middle cancels it. Table `TOSS` in `assets/sack/toss.js`, the recorded swing in `toss.json` (`clip_toss.py`). The sleighs use the same through `K.load` / `K.unload`.
+- A car with an open back says where: `S.sleigh = { A, J, wall, neck, box, in, out }` (`RUN.toss` in `truckrun.js`); who leads him there: `first`, `after`, `lead` (`cabrun.js`).
+- **The hand on the door handle:** `DOWN`, `DOWNR` in `cabs.js`: the elbow outside and down, `firm` = there and nowhere else. A new car takes `grip()` and has it.
+- **The hunting truck** (`assets/cars/hunting.js`; drawings `images/feedback/push/truck/4_hunting_front.jpg`, `5_hunting_back.jpg`): dented plate HO HO NO, sticker, two shotguns in the back window, rack on the front bumper. The trophy (tree monster on the rack, antlers on the bonnet) is only on the truck he drives and off until earned: `DRIVE.crew.trophy(true)` keeps it (`santa.trophy`), god mode shows it. The wreath makes room for it. Letters are flat strokes (`letters()`), no picture.
 - **It pushes parked cars** (`shoves()` in `pieces/town/shoves.js`, the plow's, with a fourth argument for other cars).
 - Numbers: `CARS.truck` in `drive/index.js`: `lug` = slow to start, `soft` = how it nods and leans, `climb` = how little snow holds it back.
 - **In the town (`?town=3`)** it stands on Home Street, far side, east end (`TRUCK` in `pieces/town/plan3.js`), as a parked car; `pieces/town/greentruck.js` makes the one that drives when he comes near and takes the parked one away. Speeds there: `TOWNTRUCK`.
-- Film: `images/feedback/push/truck/drive_1.mp4`.
+- Films: `images/feedback/push/truck/drive_1.mp4`, `hunting_1.mp4` (bag, hunting parts), `hunting_arm.jpg`.
 - Engine: `tools/sfx_truck.py` (two real recordings, `audio/CREDITS.txt`).
 
 **The high cabs** (Dec 26: the plow first): he pulls the door open, holds on to its edge and to the cab, climbs the two steps, squeezes in behind the wheel, the car sinks, the door shuts. Out is the same backwards.
