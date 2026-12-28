@@ -8,8 +8,8 @@ export const LOOKS = {
   // the house: threshold of the front door in the world, how high its porch lies
   at: [12.1, 2.6], floor: .43, tube: [0, 2.60, 1.10],
   // how far the bright patch reaches and the weak one, both with an edge; how strong; how dark it is outside, for things and for people (he must be found at once); how far round the house it goes, and where it is over
-  core: 2.45, near: 4.5, k: [.46, .54], dark: [.38, .46, .47], people: .62, reach: [6.5, 12],
-  cold: [1.52, 1.64, 1.50], skin: [.94, 1.06, 1.02], bulbs: .30, wall: .88, snow: 1.0 };
+  core: 2.45, near: 4.5, k: [.46, .54], dark: [.33, .45, .49], people: .62, reach: [6.5, 12],
+  cold: [1.52, 1.64, 1.50], skin: [.94, 1.06, 1.02], bulbs: .62, wall: .88, snow: 1.0 };
 // below 0 = none of it: no tube hangs in this street, or he is inside
 export const TB = { uTb: { value: -1 } };
 const f = v => v.toFixed(3), v3 = a => `vec3(${a.map(f).join()})`;
@@ -28,7 +28,7 @@ void tube9(vec2 k0,vec3 n0){ if(uDay>.5||uTb<0.||roomed(vP)) return; vec3 h9=vec
   // snow nearly white, and between it the dark ground: big worn places first, broken edges after
   if(sn9&&n0.y>.35){ float l=dot(o.rgb,vec3(.3,.6,.1)); vec3 wh=mix(vec3(.47,.55,.55),vec3(.90,.925,.865),st(.60,l)); float yard=step(2.9,h9.z)*step(h9.y,-.20)*(1.-smoothstep(5.6,8.2,h9.z)); if(yard>0.){ float a=texture(uNo,vP.xz*.085+.31).g, b=texture(uNo,vP.xz*vec2(.42,.55)).g, c=texture(uNo,vP.xz*1.7).g, m=a*.50+b*.35+c*.15-.10*(1.-smoothstep(.5,2.0,abs(h9.x+.2)))+.20*(1.-yard); float bare=1.-st(.445,m), rim=(1.-st(.470,m))*(1.-bare); vec2 j=vP.xz*vec2(1.25,1.25); j.x+=.5*floor(mod(floor(j.y),2.)); vec2 fr=abs(fract(j)-.5); float jo=step(.475,max(fr.x,fr.y)); vec3 gr=mix(vec3(.165,.20,.18),vec3(.225,.262,.235),st(.5,c*.6+b*.4)); gr*=1.-.45*jo; wh=mix(wh,vec3(.40,.485,.485),rim); wh=mix(wh,gr*(.75+.5*l),bare); } wh*=mix(vec3(1.),vec3(.76,.71,.75),k9); o.rgb=mix(o.rgb,wh,(1.-far9)*${f(L.snow)}); }` : ''}
   float g9=max(max(o.r,o.g),o.b), w9=${solid ? 'st(.30,e9)' : '0.'};
-  ${solid ? `if(w9>0.&&h9.z>1.9&&h9.z<2.7&&h9.y>2.3) o.rgb*=mix(1.,${f(L.bulbs)},1.-far9);` : ''}
+  ${solid ? `if(h9.z>2.&&h9.z<2.3&&h9.y>2.35&&h9.y<2.78&&max(o.r,o.g)>.2){ if(w9<.5) k9*=.12; o.rgb*=mix(1.,w9>.5?${f(L.bulbs)}:.62,1.-far9); }` : ''}
   vec3 dk=mix(${people ? v3([L.people, L.people * 1.08, L.people * 1.06]) : v3(L.dark)},vec3(1.),far9), li=${v3(people ? L.skin : L.cold)};
   ${solid ? 'if(sn9) dk*=mix(1.28,1.,far9);' : ''} vec3 m9=mix(dk,li,k9*(1.-far9)); ${people ? 'o.rgb=mix(o.rgb,vec3(dot(o.rgb,vec3(.3,.6,.1)))*vec3(.88,1.04,.93),.34*k9*(1.-far9));' : 'float gy=.42*(1.-w9)*k9*step(max(o.r,.01),o.g*1.7); o.rgb=mix(o.rgb,vec3(dot(o.rgb,vec3(.3,.6,.1)))*vec3(.90,1.05,.92),gy);'}
   o.rgb*=mix(m9,vec3(1.),w9*.85);

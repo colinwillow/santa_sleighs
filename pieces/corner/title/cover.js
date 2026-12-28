@@ -9,16 +9,19 @@ import { waiting } from '../../../assets/kit.js';
 // what is fetched only in the first minute after the tap (tools/start_weight.mjs ... or the network list of a visit): fetched here already
 import { LATER } from './later.js';
 // counted from the opening of the page. Once the scene stands, nothing keeps it closed for good: LONGEST: what is only wanted, not needed, is waited for no longer, nor when nothing has moved for 8 s; GRAPHICS: the most that drawing everything once may take, always at least LEAST of it. If the scene itself never comes, guard.js opens the page once more
-const LONGEST = 45000, GRAPHICS = 20000, LEAST = 4000, sleep = ms => new Promise(k => setTimeout(k, ms));
+const LONGEST = 45000, GRAPHICS = 20000, LEAST = 4000, SHAPES = 5000, sleep = ms => new Promise(k => setTimeout(k, ms));
 export async function cover(r, S) {
   const T0 = window.COVERED = { log: {} }, mark = k => { T0.log[k] = Math.round(performance.now()); }, until = async (f, end = LONGEST) => { while (!f() && performance.now() < end) await sleep(50); }, say = p => window.GUARD?.stage(p), stuck = () => (window.GUARD?.idle?.() || 0) > 8;
   document.body.classList.add('ld');
   // on the start scene there is nothing but the scene and the glass box: the round buttons come with the tap
   const css = document.createElement('style'); css.textContent = 'body.rest .gl,body.rest .pl,body.rest #fps,body.rest #pad,body.rest #mn-b{visibility:hidden!important}'; document.head.append(css); document.body.classList.add('rest'); addEventListener('santa-go', () => { document.body.classList.remove('rest'); css.remove(); }, { once: true });
   const files = Promise.all(LATER.map(f => f.endsWith('.js') ? import('../../../' + f).catch(() => {}) : fetch(new URL('../../../' + f, import.meta.url)).then(r => r.arrayBuffer()).catch(() => {})));
-  await until(() => window.OPEN?.stocked, Infinity); mark('stocked'); window.GUARD?.sure?.(); say(.35); await until(() => window.ROGER || stuck()); mark('roger');
+  await until(() => window.OPEN ? window.OPEN.stocked : /* the start in the town: what is near him stands */ window.PLACE?.TN?.ready && !window.PLACE.TN.busy, Infinity); mark('stocked'); window.GUARD?.sure?.(); say(.35); await until(() => window.ROGER || stuck()); mark('roger');
   await Promise.race([Promise.all([window.OPEN?.ARM?.later, window.BOTTLE, window.REACTS, window.STRIKES, files, beforehand()].map(p => Promise.resolve(p).catch(() => {}))), until(stuck)]); mark('files'); say(.5);
   const end = Math.max(performance.now() + LEAST, Math.min(performance.now() + GRAPHICS, LONGEST + GRAPHICS)); await warm(r, S.scene, end, p => say(.5 + p / 2)).catch(e => console.warn('warm', e)); mark('warm');
+  // the simple shapes of what is far away (afar.js), so that the first picture is as light as it will be
+  // The real picture, in a corner of a few points: only a picture says which shapes are wanted
+  if (S.simple && LOOK.cam) { const vp = r.getViewport(new T.Vector4()), stop = performance.now() + SHAPES; let last = 0; for (let i = 0; i < 40 && performance.now() < stop; i++) { S.blend?.step(); r.setRenderTarget(null); r.setViewport(0, 0, 8, 8); r.render(S.scene, LOOK.cam); r.setViewport(vp); const n = S.simple.left, t = r.info.render.triangles; S.simple.all(); if (!n && t === last && i > 8) break; last = t; await sleep(0); } } mark('shapes');
   await settle(6000); mark('sharp');
   // two real frames before anybody looks
   window.COVER = false; LOOK.play = true; await sleep(120); await new Promise(k => requestAnimationFrame(() => requestAnimationFrame(k)));

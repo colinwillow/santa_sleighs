@@ -231,3 +231,12 @@ The most in the picture while he walks and the camera turns, 844 x 390, headless
 
 ## Rubber ducks (Dec 28)
 Pond at the west end of Home Street, summer yard at the trailer, ten single ducks: `docs/DUCKS.md`, last section. Heaviest of ten directions there: 156,720 triangles and 165 draws upright, 158,323 and 180 sideways.
+
+## The street with the sign (STREET, Dec 28)
+START leads into the town: `?town=3&begin=1`, and in every other `?town=3` the street is there too. South of the corner of Home Street and Main Street, x 51.5, z 4 to 92, ending in front of a house behind a snow bank.
+- **`pieces/town/signstreet.js`**: the corner street of the opening (porch, snow, things, walls, wires), moved by two whole squares (`AT`), so lamps, shadows and road repeat as they did. Its ground is its own (`own` in `place/empty.js`); near the sign the six lamps belong to it, farther off to the town (`S.lampsTaken`, `PLACE.dark()`). `S.sign` = handle, `S.at` = how far it was moved.
+- **Title** (`pieces/corner/title`): takes `S.at`; without `begin` it stands there quiet, sign lit, snowman at his place.
+- **Road**: `worn` = 2 there: the road as it was painted for the opening (`OW` in `look.js`).
+- **Weight** (software renderer, through start.html): title 164,700 triangles, 160 draws upright; 161,800 and 156 sideways; running into Main Street at most 159,000 and 162; textures 107 MB in phone mode. What the houses hide of the town is left out of the picture while he is in the street (`HIDE`); its stretches and the sign get the simple shapes of `afar.js` now.
+- **Loading**: 1,373 files, 26.5 MB zipped, before 933 and 15.9: the town's near part is in it. Behind the picture nothing fades and all simple shapes are made (`shapes` in `cover.js`).
+- **Different from the old picture**: at the end of the road stand Main Street and the diner's red sign, not the painted factory and the house with two windows.

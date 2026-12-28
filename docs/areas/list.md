@@ -55,4 +55,4 @@ Start: all houses done, or 20 seconds left, and no rocket in the air and no hous
 - **Stand-ins:** the kids (big head, small body, open face, scarf under the chin) and the four grown-ups (`grown`). Colin models the real ones; a new kid goes into `kid()` with the same parts (body, head, armL/R, legL/R, scarf, gift, mug, wrap, heap).
 
 ## Pictures in the graphics card
-On a phone 132 MB by `VITALS.tex` (peak the same; limit 150). It was 193: `LOOK.lean` is only set in `street.html` for the street itself, the pages of their own (list, slope, titan, road, chase, drift) have to set it themselves; the list does now. Count with `VITALS`, never from the scene: phones let the picture go once it is uploaded.
+On a phone 132 MB by `VITALS.tex` (peak the same; limit 150). It was 193, because `LOOK.lean` was only set for the street; it is now set for every page in `pieces/corner/strips.js`. Count with `VITALS`, never from the scene: phones let the picture go once it is uploaded.

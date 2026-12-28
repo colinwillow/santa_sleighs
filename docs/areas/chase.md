@@ -14,6 +14,7 @@ Plan and his words: `docs/CHASE.md`. Code: `assets/chase/`. Everything one may w
 | `assets/fx/roar.js` (WEAPONS') | the gun's sound: `GUNS.truck`. page.js calls `ear.step(a round left, motor)` every picture; under the bang of a nutcracker it dips (`BURST.dip`) |
 | `glow.js` | the barrels glow when hot. The fire at the mouth is WEAPONS' `assets/fx/muzzle.js`, size = `GUN.fire` (metres) |
 | `frame.js` | the iron frame that is left of the nutcracker |
+| `come.js` | THE WAYS IN. Nobody pops into the picture (Colin, Dec 28): `leap` out of the woods, `roll` the shut present, `snow` under the bank and out, `stand` like decoration beside the road. Always from outside the picture (`hidden` in page.js) or from under the ground; beside a bridge nobody comes. `ways` in each toy's file, numbers `COME`. A third toy only where the picture has room (`HORDE.room`) |
 | `fireworks.js` | toy rockets out of the burst nutcracker, some land on the road |
 | `BURST` in numbers.js | the fire when one bursts: nine small ones, one after the other. After a nutcracker: `HORDE.breath` seconds in which nobody new comes and the others drop back. He rolls to `GIANT.fall` metres behind the tailgate. Upright the lens turns to the group (`EYE.tall.see`) |
 
