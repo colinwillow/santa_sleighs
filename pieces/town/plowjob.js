@@ -20,7 +20,7 @@ export const DRIVES = { walter: [WALTER.x - 5, WALTER.x + 5, -6.9, 1], hers: [HE
 // his bank across her drive: where, how wide, high and deep (shares of the mound), and how full the blade has to be when he goes past
 export const BANK = { z: -12.7, wide: 1, high: 1.1, deep: 1, load: .12 };
 // the last two pictures. her: at the glass, until `cut` ("Well."); drive: along the kerb over his heap at her car ("That was my driveway."). eye, looks at, fov upright and on its side; voice: when she says it; len: seconds in all; back: seconds back to him
-export const SHOT = { her: [[3.5, 2.0, -10.9], [4.15, 1.84, -14.6], [38, 33]], drive: [[18.4, 2.75, -12.4], [11.4, .95, -14.1], [60, 43]], voice: 1.1, cut: 1.95, len: 5.6, back: 1.1 };
+export const SHOT = { her: [[HERS.window[0] - .7, 2.0, -10.9], [HERS.window[0] - .05, 1.84, -14.6], [38, 33]], drive: [[8.2, 2.5, -9.6], [15.2, 1.45, -14.6], [60, 43]], voice: 1.1, cut: 1.95, len: 5.6, back: 1.1 };
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (x, a, b) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const SOUNDS = { one: { pj_spot: ['kn_6'], pj_there: ['kn_7'], pj_mine: ['kn_8'], pj_glass: ['ms_clink_1', 'ms_clink_2'], pj_knock: ['impact_knock_a.jxa'], pj_starter: ['mech_conv_start.jxa'], pj_sputter: ['mech_conv_stop.jxa'], pj_paper: ['st_paper'], pj_pencil: ['ms_rustle_1', 'ms_rustle_2'], pj_box: ['br_wood_1.jxa', 'br_wood_2.jxa'], pj_thud: ['impact_thud_a_1.jxa', 'impact_thud_a_2.jxa'] } };
 const town = g => { g.traverse(o => { o.userData.town = true; }); return g; }, made = (B, S) => { const g = new T.Group(); g.add(...B.meshes(S.mats).filter(m => m.geometry.attributes.position?.count)); return town(g); };
@@ -28,7 +28,7 @@ const town = g => { g.traverse(o => { o.userData.town = true; }); return g; }, m
 // ---- her window: a bay built on in front of the big one of the house across the road, lit, with curtains and a sill for her elbows. [x, z of the wall]
 const W = HERS.window, BAY = { floor: .50, w: 1.12, d: 1.02, y0: 1.02, y1: 2.86 };
 function bay(S) {
-  const B = new Build(), wall = { c: 0x56655c, t: 'wood', ink: .012 }, trim = { c: 0xcfc6a6, t: 'paint', ink: .012 }, warm = { c: 0xe8a63a, e: .85, ink: 0 }, { w, d, y0, y1 } = BAY, c = .30; B.push(W[0], 0, W[1]);
+  const B = new Build(), wall = { c: 0xa8a386, t: 'siding', ink: .012 }, trim = { c: 0xcfc6a6, t: 'paint', ink: .012 }, warm = { c: 0xe8a63a, e: .85, ink: 0 }, { w, d, y0, y1 } = BAY, c = .30; B.push(W[0], 0, W[1]);
   // three sides: front from -a to a, a slanted one on either side
   const a = w - c, P = [[-w, 0], [-w, d - c], [-a, d], [a, d], [w, d - c], [w, 0]], side = (i, lo, hi, o) => { const p = P[i], q = P[i + 1]; B.quad([p[0], lo, p[1]], [q[0], lo, q[1]], [q[0], hi, q[1]], [p[0], hi, p[1]], o); };
   for (let i = 0; i < 5; i++) { side(i, -.1, y0, wall); side(i, y1, y1 + .20, wall); const p = P[i]; if (i) B.box(p[0] - .035, p[0] + .035, y0, y1, p[1] - .035, p[1] + .035, trim); }
