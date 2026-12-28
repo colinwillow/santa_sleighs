@@ -15,6 +15,24 @@
 - Sound: a minute in mono is 10 MB once unpacked. Every recording is unpacked only once, whoever asks (`assets/vitals.js`).
 - Live numbers: `VITALS.tex`, `.buf`, `.rb`, `.audio` (MB), `VITALS.textures()`. `?lean=0` = as on a computer, `?lean=1` = as on a phone.
 
+## What a frame may cost (Dec 28, after 16 to 20 pictures a second on Colin's iPhone in the town)
+Megabytes and triangles were inside their limits and it still crawled: the time went into script, for things nobody saw. So a frame has limits of its own. Measured with `node tools/frame/lap.mjs --base`, whole lap, numbers and history in `docs/areas/frame.md`.
+
+| what | limit | where it stands (Dec 28, step 3) |
+|---|---|---|
+| script a frame, anywhere on the lap | 1.3 x the old street alone (`?street=1`, same machine, same run) | about 2.7 to 3.9 x: NOT there yet |
+| objects hanging in the scene | 3,000 | 2,100 at the tap, up to 7,850 |
+| people whose bones move | 6, nobody beyond 25 m or out of sight | not counted yet |
+| draws / triangles | 170 / 170,000 | 202 / 199,000 on coming out of the club |
+| shaders made for the first time while he plays | none that takes more than one frame | 90 ms on going into the club |
+| work beside the loop (building, loading) | 2.5 ms a frame altogether, nothing in a fight | STREET, `pieces/corner/share.js` |
+
+- What isn't in his zone or the one next to it is OUT of the scene, not invisible. Its solids, lamps and people go with it.
+- Whoever asks all of `S.solids` looks first how far away a thing is (one subtraction), before sine and cosine.
+- `S.ground` is asked hundreds of times a frame. Nothing in that row may reckon noise or loop over a list: a table.
+- Never `scene.traverse` in every frame; if it must be, each material only once.
+- `scene.updateMatrixWorld(true)` goes through everything and is for loading only.
+
 ## After a crash: the log (`assets/alive.js`)
 The page writes a small record about once a second (`localStorage santa.alive`): address, version, seconds, last steps, fps, draws, triangles, shaders, MB of pictures / buffers / sound, heap where the browser tells (not on the iPhone), mistakes, graphics lost. Closing, reloading, leaving or hiding the page marks it as fine. If it was not marked, the phone killed it: the record goes into `santa.crashlog` (the last 6), the pause menu shows a small cracked bauble at the top right, a tap on it opens the log, COPY copies all of it.
 The next three good visits (a minute of play each) run leaner by themselves: `window.LEANER`, 100 MB instead of 138 before a sheet may become sharp, the picture at 1.5 instead of 2. `?leaner=0` / `?leaner=1` by hand, `?crash=1` shows the bauble for a try.

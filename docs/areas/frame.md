@@ -82,3 +82,18 @@ The sack asks for the ground under a point again only once that point has gone a
 | his end of it | 19.9 | 4.7 | 2.2 | 30.4 | 43 | 7563 | 7350 | 5045 | 566 | 364 | 108 | 118 | 1407 | 109 | 222 | 94 | 190 | 943 | 903 | 0.8 |
 | back at the corner | 22.1 | 6.2 | 2.4 | 32.6 | 45 | 7687 | 7474 | 5142 | 598 | 361 | 92 | 84 | 1429 | 108 | 222 | 94 | 195 | 1013 | 918 | 0.4 |
 | where he began | 16.0 | 3.8 | 1.8 | 22.7 | 43 | 7442 | 7229 | 4981 | 472 | 347 | 75 | 75 | 1484 | 107 | 222 | 99 | 197 | 1036 | 893 | 0.4 |
+
+## Step 3: near first
+Santa's bumping looks only through what stands within a metre (`moves.js`), monsters measure the distance before they turn anything (`hunt.js clear`), and which faces are near is asked once for each material instead of each of 5,000 meshes (`strips.js dress`).
+From here on with the old street in the same run. This run had the sampler on and the machine was slower, so only the ratio counts:
+
+| place | step ms | of it render | matrices | p95 | longest | nodes | auto | meshes | visible | skinned | draws | k tris | geometries | textures | shaders | MB pic | MB buf | heap | solids | ground us |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| THE OLD STREET ALONE | 8.6 | 2.8 | 0.7 | 11.4 | 19 | 1891 | 1873 | 910 | 583 | 113 | 162 | 154 | 276 | 61 | 117 | 126 | 26 | 279 | 104 | 0.1 |
+| allowed (x 1.3) | 11.2 |
+| start, 20 s later | 22.9 | 6.2 | 1.6 | 46.4 | 118 | 4466 | 4442 | 3101 | 482 | 200 | 183 | 191 | 642 | 71 | 132 | 98 | 75 | 506 | 560 | 0.5 |
+| before the club | 33.5 | 8.5 | 2.9 | 53.5 | 157 | 7806 | 7595 | 5186 | 600 | 356 | 102 | 138 | 1051 | 92 | 164 | 119 | 124 | 746 | 962 | 1.2 |
+| 1. in | 23.7 | 6.4 | 3.0 | 33.9 | 212 | 7752 | 7541 | 5197 | 621 | 367 | 135 | 142 | 1131 | 95 | 190 | 131 | 143 | 694 | 961 | 0.8 |
+| 1. out | 25.8 | 6.3 | 3.4 | 39.7 | 168 | 7350 | 7139 | 4856 | 716 | 346 | 176 | 165 | 1276 | 98 | 195 | 103 | 163 | 702 | 898 | 0.4 |
+
+**The longest pictures** (`--long`): in the club 160 ms, 90 of it shaders seen for the first time; before the club 89 ms (36 of it the garbage collector), 73 ms where `afar.js` measures the house for the first time; coming out 130 ms, 97 of it the garbage collector; at the start 101 ms (`thin.js`, `swap`), 73 ms (`closed.js` builds).
