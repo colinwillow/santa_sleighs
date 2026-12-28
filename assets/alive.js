@@ -2,7 +2,7 @@
 // About once a second, and at every step of the loading, one small record goes into localStorage santa.alive: address, seconds, what came last, fps, draws, triangles, memory (assets/vitals.js), the last mistakes. Closing, leaving or hiding the page says so in the record. A record that says nothing of the kind when the page is opened again = the last visit was killed: it goes into santa.crashlog (the last 6).
 //   ALIVE.crashed       the record of the last visit if it was killed, else null         ALIVE.text()   all of it as text, to paste (pause menu: assets/crashview.js)
 //   ALIVE.note('...')   a step worth remembering (a big picture, a stage of the loading)    ALIVE.now()    everything as it is just now
-//   window.LEANER       true for the next LEANER_RUNS good visits after a crash: fewer sharp sheets, a slightly coarser picture. ?leaner=1 / ?leaner=0
+//   window.LEANER       true for the next three good visits (RUNS) after a crash: fewer sharp sheets, a slightly coarser picture. ?leaner=1 / ?leaner=0
 // Try it: ?crash=1 in the address writes a record as if the last visit had been killed.
 (function () {
   var RUNS = 3, GOOD = 60, KEEP = 6, K = 'santa.alive', LOG = 'santa.crashlog', LN = 'santa.leaner', t0 = performance.now(), Q = location.search;
@@ -40,6 +40,7 @@
   // which version: the fingerprint list of the site (files.json) has one name for each upload
   if (/github\.io$/.test(location.hostname)) fetch(document.currentScript.src.replace(/assets\/.*$/, 'files.json')).then(function (r) { return r.json(); }).then(function (j) { R.build = String(j.version || '').slice(0, 12); }).catch(function () { });
   function one(c) {
+    c = Object.assign({ stage: '?', screen: '?', fps: '?', ms: '?', draws: '?', tris: '?', progs: '?', tex: '?', peak: '?', buf: '?', rb: '?', audio: '?', files: '?', last: '?' }, c);
     return [(c.tryout ? 'TRY-OUT ' : '') + new Date(c.at).toISOString().slice(0, 19).replace('T', ' ') + ' UTC, after ' + c.s + ' s' + (c.leaner ? ', leaner' : ''), c.url, 'version ' + (c.build || '?') + ', uploaded ' + (c.made || '?'), 'stage ' + c.stage + (c.scene ? ' / ' + c.scene : '') + ', place ' + (c.place || '?') + ', screen ' + c.screen,
       c.fps + ' fps (longest ' + c.ms + ' ms), ' + c.draws + ' draws, ' + c.tris + ' triangles, ' + c.progs + ' shaders', 'MB: pictures ' + c.tex + ' (most ' + c.peak + '), buffers ' + c.buf + ', targets ' + c.rb + ', sound ' + c.audio + ', heap ' + (c.heap == null ? '?' : c.heap), 'files ' + c.files + ', last ' + c.last + (c.lost ? ', GRAPHICS LOST ' + c.lost + 'x' : ''),
       'steps:', '  ' + (c.came || []).join('\n  '), 'mistakes:' + (c.mist && c.mist.length ? '' : ' none')].concat((c.mist || []).map(function (m) { return '  ' + m.s + ' ' + m.w + (m.n > 1 ? ' x' + m.n : ''); }), ['s / pictures / buffers / sound / heap / fps:', '  ' + (c.line || []).map(function (l) { return l.map(function (x) { return x == null ? '?' : x; }).join(' / '); }).join('\n  ')]).join('\n');
