@@ -1,5 +1,6 @@
 // What of a room can never be seen through its gate, because something else stands before it. For the picture of the room (peek.js): it is taken with the room at rest, so what is hidden from everywhere out there need not be sent at all.
 //   const V = hidden(gate, eyes); V.add(ax, ay, az, bx ...) = a front that covers what is behind it; await V.look(tris, rest) -> Uint8Array, 1 = seen from somewhere.  tris: Float32Array, nine numbers each
+// The reckoning goes on beside the game (a worker, this same file): 6 ms of every picture while the town was being built, some of them 30 at once. Where there is none it is done here, a bit a picture.
 // Reckoned by hand on a small grid lying in the opening, no graphics card: depth from many places along the street. Edges of what covers are drawn in by a few cells, so a step to the side between two of those places shows no gap; whatever is large is always sent.
 export const GRID = { cell: .02, more: .3, edge: 2, back: .05, large: .32, /* so many places between two eyes that stand side by side */ between: 2 };
 export function hidden(gate, eyes) {
@@ -13,7 +14,11 @@ export function hidden(gate, eyes) {
   const shrink = () => { const r = GRID.edge; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let m = 1e9; for (let k = -r; k <= r; k++) { const v = D[y * w + Math.min(w - 1, Math.max(0, x + k))]; if (v < m) m = v; } E[y * w + x] = m; } for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let m = 1e9; for (let k = -r; k <= r; k++) { const v = E[Math.min(h - 1, Math.max(0, y + k)) * w + x]; if (v < m) m = v; } F[y * w + x] = m; } };
   const open = (x, y, q) => { const i = Math.floor(x), j = Math.floor(y); if (i < 0 || j < 0 || i >= w || j >= h) return false; const f = F[j * w + i]; return !(f > 0) || 1 / q <= 1 / f + GRID.back; };
   return { add(...p) { for (const v of p) fronts.push(v); }, async look(T, rest) {
+    if (rest && globalThis.Worker) try { return await beside(gate, eyes, fronts, T); } catch { /* here, then */ }
     const n = T.length / 9, S = new Uint8Array(n); for (let i = 0; i < n; i++) { const o = i * 9; if (Math.min(T[o + 2], T[o + 5], T[o + 8]) < gate.z + .1 || Math.hypot(T[o + 3] - T[o], T[o + 4] - T[o + 1], T[o + 5] - T[o + 2]) > GRID.large || Math.hypot(T[o + 6] - T[o], T[o + 7] - T[o + 1], T[o + 8] - T[o + 2]) > GRID.large) S[i] = 1; } const C = Float32Array.from(fronts); 
     for (const e of all) { D.fill(0); for (let o = 0; o < C.length; o += 9) if (Math.min(C[o + 2], C[o + 5], C[o + 8]) > gate.z) { cast(e, C, o); draw(); } shrink(); for (let i = 0; i < n; i++) { if (S[i]) continue; cast(e, T, i * 9); if (open(u[0], u[1], u[2]) || open(u[3], u[4], u[5]) || open(u[6], u[7], u[8]) || open((u[0] + u[3] + u[6]) / 3, (u[1] + u[4] + u[7]) / 3, (u[2] + u[5] + u[8]) / 3)) S[i] = 1; } await rest?.(); }
     return S; } };
 }
+// one job, one worker, gone after it. The lists are copied over, whoever asked keeps his
+const beside = (gate, eyes, fronts, T) => new Promise((ok, no) => { const w = new Worker(new URL(import.meta.url), { type: 'module' }), end = f => v => { clearTimeout(late); w.terminate(); f(v); }, late = setTimeout(() => end(no)(), 60000); w.onmessage = e => end(ok)(e.data); w.onerror = end(no); const F = Float32Array.from(fronts), C = T.slice(); w.postMessage({ hidden: 1, gate: { x0: gate.x0, x1: gate.x1, y1: gate.y1, z: gate.z }, eyes, F, C }, [F.buffer, C.buffer]); });
+if (typeof window === 'undefined' && globalThis.postMessage) globalThis.onmessage = async e => { const d = e.data; if (!d?.hidden) return; const V = hidden(d.gate, d.eyes); for (let i = 0; i < d.F.length; i += 9000) V.add(...d.F.subarray(i, i + 9000)); const S = await V.look(d.C); globalThis.postMessage(S, [S.buffer]); };

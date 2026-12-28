@@ -29,3 +29,16 @@ In and out of the club twice:
 | 1. out | 35.3 | 6.9 | 5.4 | 53.4 | 113 | 7741 | 7527 | 5195 | 692 | 366 | 193 | 176 | 1226 | 94 | 205 | 137 | 140 | 822 |
 | 2. in | 29.3 | 5.7 | 5.2 | 36.5 | 152 | 7746 | 7532 | 5200 | 667 | 371 | 145 | 142 | 1275 | 93 | 208 | 131 | 149 | 668 |
 | 2. out | 29.6 | 6.1 | 5.1 | 40.3 | 91 | 7750 | 7536 | 5203 | 666 | 371 | 192 | 178 | 1278 | 94 | 209 | 137 | 149 | 664 |
+
+## Step 1: the ground is not reckoned anew for every question
+The club's snow comes out of a table (`assets/club/ground.js`), snow of houses hangs in one place in the row of S.ground (`S.snows`, `S.laid`), whatever asks all of S.solids looks first whether a thing is near at all (moves.js, camera.js, path.js), and what is hidden behind the garage gate is reckoned in a worker (`hidden.js`).
+Standing before the club 84 -> 36 ms; Santa himself there 30 -> 8 ms. Compared at 16,720 places: the ground is the same but for 30 torn snow edges, 3 cm at most; the dozing garage has the same triangles.
+
+| place | step ms | of it render | matrices | p95 | longest | nodes | auto | meshes | visible | skinned | draws | k tris | geometries | textures | shaders | MB pic | MB buf | heap | solids | ground us |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| start, 20 s later | 22.3 | 6.0 | 2.0 | 43.3 | 136 | 4913 | 4888 | 3377 | 527 | 251 | 179 | 194 | 604 | 77 | 148 | 99 | 68 | 485 | 603 | 0.4 |
+| before the club | 35.9 | 9.5 | 5.0 | 55.5 | 339 | 7807 | 7595 | 5187 | 613 | 357 | 116 | 149 | 956 | 90 | 187 | 129 | 111 | 705 | 962 | 0.8 |
+| 1. in | 29.7 | 6.5 | 5.9 | 43.1 | 203 | 7747 | 7535 | 5192 | 682 | 362 | 121 | 116 | 1099 | 95 | 204 | 131 | 126 | 788 | 961 | 0.5 |
+| 1. out | 29.6 | 6.3 | 5.6 | 44.5 | 93 | 8256 | 8044 | 5448 | 762 | 361 | 177 | 164 | 1236 | 97 | 205 | 120 | 143 | 952 | 943 | 0.9 |
+| 2. in | 28.3 | 7.3 | 5.5 | 47.6 | 104 | 7771 | 7557 | 5212 | 667 | 370 | 120 | 119 | 1267 | 96 | 212 | 131 | 154 | 751 | 960 | 1.2 |
+| 2. out | 27.7 | 5.8 | 5.4 | 39.8 | 71 | 8258 | 8044 | 5450 | 735 | 363 | 179 | 159 | 1276 | 97 | 221 | 111 | 154 | 713 | 943 | 0.4 |
