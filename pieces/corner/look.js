@@ -204,7 +204,7 @@ ${SG}  // slush: long torn tongues between the wheel tracks, thicker at the kerb
 #ifdef TOWN
   float under=0.;
   // where a road just stops it runs out under the snow with a torn edge: from there on this is snow, lit like the snow beside it
-  if(stop>.01){ vec2 ti=tile(vP); vec3 L=normalize(vec3(LAMP.x-vP.x+ti.x*26.,LAMP.y,-3.2)); vec2 u=vec2(vP.x*.6+vP.z*.22,vP.x*.1); vec4 n1=texture(uNo,u*.33); float j=n1.g*.75+texture(uNo,u*1.9+.3).g*.25, li=st(.68,L.y+(j-.5)*.13+(n1.r-.5)*.08)*shade(vP,vec3(0.,1.,0.),j)*him(vP); vec3 sn=vec3(.804,.765,.651); sn=mix(sn*mix(vec3(.43,.665,.70),${v3('snowS')},uDay),sn*mix(vec3(1.),${v3('snow')},uDay),li)*sk; float e=stop*1.5+(b-.5)*.9+(c3-.5)*.35; c=mix(c,mix(vec3(.40,.515,.465)*sk,${v3('slush')},uDay),st(.62,e)); under=st(.86,e); c=mix(c,sn,under); }
+  if(stop>.01){ vec2 ti=tile(vP); vec3 L=normalize(vec3(LAMP.x-vP.x+ti.x*26.,LAMP.y,-3.2)); vec2 u=vec2(vP.x*.6+vP.z*.22,vP.x*.1); vec4 n1=texture(uNo,u*.33); float j=n1.g*.75+texture(uNo,u*1.9+.3).g*.25, am=clamp(9./vD,.4,1.), wx=u.x*1.25+(n1.r-.5)*1.6, sc=max(abs(sin(wx*3.14)),.8*abs(sin(wx*5.3+1.))), li=st(.68,L.y+(j-.5)*.13*am+(n1.r-.5)*.08+(sc-.72)*.10*am)*shade(vP,vec3(0.,1.,0.),j)*him(vP); vec3 sn=vec3(.804,.765,.651); sn=mix(sn*mix(vec3(.43,.665,.70),${v3('snowS')},uDay),sn*mix(vec3(1.),${v3('snow')},uDay),li)*sk; float e=stop*1.5+(b-.5)*.9+(c3-.5)*.35; c=mix(c,mix(vec3(.40,.515,.465)*sk,${v3('slush')},uDay),st(.62,e)); under=st(.86,e); c=mix(c,sn,under); }
 #endif
   float hr=him(vP);
 #ifdef TOWN
