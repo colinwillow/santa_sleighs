@@ -26,6 +26,8 @@ export const WHO = { santa: { file: './santa2.glb', map: './santa2.webp', hat: [
   karen: { file: '../people/karen.glb', map: '../people/karen.webp', hat: [], ink: .013, lens: [1, .92, .68] },
   // her friend Pat, Colin's own model (people/pat.py): a bone `jaw` that closes the mouth she always has open; her mittens are pieces/town/pal.js
   pat: { file: '../people/pat.glb', map: '../people/pat.webp', hat: [], ink: .013 },
+  // Skip Merriweather, the rival, Colin's own model (people/skip.py); his face: people/face.js with skip_face.json
+  skip: { file: '../people/skip.glb', map: '../people/skip.webp', hat: [], ink: .013 },
   // the lady of the gun shop, Colin's own model (people/gunlady.py); she sits and knits: assets/guns/lady.js
   gunlady: { file: '../people/gunlady.glb', map: '../people/gunlady.webp', hat: [], ink: .012 },
   elf: { file: '../people/elf.glb', map: '../people/elf.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .012, skull: .14 },
