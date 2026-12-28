@@ -24,7 +24,7 @@ L = [
  (48, 'titan_foot', dict(hit=(1.656, 49), kind='boom', lead=.6)), (50, 'roger_close', dict(says=(YELL, SCREAM), mute=True)), (54, 'titan_tub', dict(hit=(1.252, 55), kind='shot', db=-2)), (56, 'titan_rocket', dict(hit=(2.0, 57), kind='shot')), (58, 'titan_burst', dict(hit=(.903, 59), kind='boom')), (60, 'roger_close', dict(says=(YELL, SCREAM), mute=True)),
  (62, *karen('04', take='on_ka04')), (64.5, 'list_first', dict(hit=(1.35, 66), kind='boom', lead=.4)), (68, 'on_grumble', dict(says=(.6, GRUMBLE[1]), mute=True)), (72, *karen('05', .5, 'on_ka05')),
  (75.5, 'deer_road', dict(at=3.4, kind='motor', lead=.4, db=-3)), (79, 'deer_lean', dict(at=2.4, kind='motor', db=-3)), (82, 'car_drift', dict(hit=(1.42, 84), kind='motor', lead=.4)),
- (86, *karen('06', take='on_ka06')), (88, 'coupe_open', dict(hit=(.8, 89))), (91, 'gloria_dance', dict(at=.5, mute=True)), *([(93, 'bar_pint', dict(at=.5, mute=True))] if LATE else []),
+ (86, *karen('06', take='on_ka06')), (88, 'coupe_open', dict(hit=(.8, 89))), (89.5 if LATE else 90, 'gloria_dance', dict(at=.5, mute=True)), *([(91.5, 'bar_pint', dict(at=.5, mute=True))] if LATE else []), (93, 'chase_side', dict(hit=(1.34, 95), kind='boom', lead=.3)),
  (96, 'slope_jump', dict(at=.75, kind='motor', lead=.4)), (98, 'list_owner', dict(at=.75, kind='boom')), (101, 'walter_fist', dict(at=6.25, db=-6)), (104, 'santa_skip', dict(hit=(.5, 105), mute=True)),
  (106, *karen('07', .3, 'on_ka07')), (108, 'on_eddie', dict(hit=(.5, 109), mute=True)), (110, 'truck_bag', dict(hit=(1.242, 111), kind='shot')), (112, 'on_milk', dict(hit=(.519, 113), kind='shot')),
  (120, *karen('09')), (125, 'santa_eyes', dict(at=.3, mute=True)), (126, *karen('10', take='on_ka10')), (130, 'santa_annoyed', dict(at=1.3, mute=True)),
@@ -36,11 +36,11 @@ L = [
 NEW = [('ka3_hedge_5', 10.6, 1.85, 0), ('ka3_hedge_1', 12.25, 2.05, 2), ('ka3_quiet_pin', PIN, 1.95, 0)]
 SAID = [(f'ka2_{k}', late(t), d, 0 if t < 61 else -3) for t, k, d in GUIDE['voice'] if k[:2] not in ('02', '03')] + NEW + [('santa_yep', GUIDE['yep'], 1.4, 0), ('/audio/ro_scream_4', SCREAM, 3.0, -5)]
 # THE SOUND (docs/areas/trailer.md): what runs under everything, how loud what happens may be along the film, where it is silent
-STOP, ON = GUIDE['marks']['music_stops'], T(181); room = lambda a, b: [[a - .5, 0], [a + .05, 1], [b, 1], [b + .5, 0]]; BAR1, CLUB = (T(8), T(12)), (T(91), T(96)); out = lambda *l: [[0, 1]] + [q for a, b in l for q in ([a - .5, 1], [a + .05, .15], [b, .15], [b + .5, 1])]
+STOP, ON = GUIDE['marks']['music_stops'], T(181); room = lambda a, b: [[a - .5, 0], [a + .05, 1], [b, 1], [b + .5, 0]]; BAR1, CLUB = (T(8), T(12)), (T(89.5 if LATE else 90), T(93)); out = lambda *l: [[0, 1]] + [q for a, b in l for q in ([a - .5, 1], [a + .05, .15], [b, .15], [b + .5, 1])]
 # what is laid by hand. The two plugs: click, clunk, the hum of the current, the bulbs one after the other. The sign: every word its own clunk, tubes that hum, a pop, a strap that tears, the clank on the last beat
 def clunk(t, db): return [['hm_switch.mp3', t - .03, db - 3], ['pl_relay.mp3', t, db], ['pad_latch_1.jxa', t + .02, db - 1, dict(rate=.72)]]
 PLUG, POP, CLANK = T(137), T(190), T(192)
-EVENTS = [['sa_whoosh_2.mp3', T(109) - .10, -20], ['ca_letters.mp3', T(109) + .06, -24], ['hm_gulp_1.mp3', T(94.5 if LATE else 10), -30 if LATE else -36], ['cl_murmur_loop.mp3', CLUB[0] - .4, -40, dict(long=CLUB[1] - CLUB[0] + 1, fade=.6) | {'in': .4}],
+EVENTS = [['sa_whoosh_2.mp3', T(109) - .10, -20], ['ca_letters.mp3', T(109) + .06, -24], ['hm_gulp_1.mp3', T(92.3 if LATE else 10), -30 if LATE else -36], ['cl_murmur_loop.mp3', CLUB[0] - .4, -40, dict(long=CLUB[1] - CLUB[0] + 1, fade=.6) | {'in': .4}],
  *clunk(PLUG, -15), ['st_lid_1.mp3', PLUG + .03, -20, dict(rate=.8)], ['el_spark_1.mp3', PLUG + .05, -22], ['bd_tube_loop.mp3', PLUG + .10, -25, dict(long=1.5, fade=.7)], *[[f'hm_tick_{i % 4 + 1}.jxa', PLUG + .16 + .085 * i, -25 - i % 3] for i in range(9)],
  *[e for k in range(4) for e in clunk(T(182 + k), -19)], *[['dn_zap.mp3', T(182 + k) + .03, -28 - 2 * (k > 2)] for k in range(4)], ['bd_tube_loop.mp3', T(182), -29, dict(long=84 - T(182), fade=.3) | {'in': 1.4}],
  ['el_spark_2.mp3', POP - .78, -27], ['el_spark_1.mp3', POP - .36, -26], ['el_spark_1.mp3', POP, -15], ['br_glass_2.mp3', POP + .01, -17], ['ms_glassfall.mp3', POP + .10, -27],

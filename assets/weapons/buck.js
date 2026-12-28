@@ -4,7 +4,7 @@
 // A pellet does not fly, it is there. The eight are counted together for everyone they meet: most of them = he is thrown, some = he is knocked back, one or two = a sting.
 import * as T from 'three';
 import { muzzle } from '../fx/muzzle.js';
-import { fx } from './fx.js';
+import { fx } from './fx.js'; import { paint } from '../fx/boom.js';
 import { REL, shell } from './shotgun.js'; import { brass } from './rifle.js'; import { debris } from '../monsters/debris.js';
 // near: metres; lens: metres the picture jumps back; stop: seconds the world stands when it lands [some, most, most of them on a big one]; back: metres a second he slides
 export const BUCK = { big: .55, some: .25, stop: [.045, .075, .1], lens: .13, gust: 210, force: [8, 17], up: [2, 4.8], stun: [.5, .95], lie: 26, hold: 30 };
@@ -17,7 +17,7 @@ const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rnd = (a = 0, b = 1) 
 const SNOW = [.93, .92, .82], SMOKE = [.74, .76, .68], SOOT = [.40, .38, .32], GOLD = [1, .72, .28], CREAM = [1, .93, .72], WOODS = [0xc99a5c, 0xa9713b, 0xe0c08a, 0x7c8a78];
 const METAL = /car|sedan|van|truck|plough|dumpster|bin|lamp|mailbox|booth|machine|sled|tin|heater|pump|can|kettle|bucket|sign|meter|fridge|stove|bell|plate|pan/;
 export function buck(S, H, F, snd) {
-  const { P, C, B } = H, X = fx(S), chips = debris(S), a = V(), b = V(), o = V(), q = new T.Quaternion(), q2 = new T.Quaternion(), m = new T.Matrix4(), m2 = new T.Matrix4(), s = V(), late = [], after = (t, f) => late.push({ t, f }); B.gust = V(); let lens = 0, wisp = 0, r0 = 0, G0 = null; X.m.visible = false;
+  const { P, C, B } = H, X = fx(S), chips = debris(S), a = V(), b = V(), o = V(), q = new T.Quaternion(), q2 = new T.Quaternion(), m = new T.Matrix4(), m2 = new T.Matrix4(), s = V(), late = [], after = (t, f) => late.push({ t, f }); paint(X.C.body.material); B.gust = V(); let lens = 0, wisp = 0, r0 = 0, G0 = null; X.m.visible = false;
   // --- what lies about: the empties. They fly, ring where they fall, roll out and stay
   const SH = F.flock(BUCK.lie, B1 => shell(B1, 0, 0, -.08, true)), BR = F.flock(ROUND.lie, B1 => brass(B1, 0, 0, -.042, false, 5)), lies = [];
   // one empty case out of the window on his right: up, aside, a little back, spinning

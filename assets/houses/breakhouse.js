@@ -87,7 +87,7 @@ function shoal(S, shape, most) {
 
 // ---------------------------------------------------------------- breaking
 export async function wrecks(S, cam, { snd = null, X = null, houses = WRECK.houses } = {}) {
-  if (!X) { const most = CLOUD.most; CLOUD.most = WRECK.balls; X = fx(S); X.C.broad = 0; CLOUD.most = most; paint(X.C.body.material); }
+  if (!X) { const most = CLOUD.most; CLOUD.most = WRECK.balls; X = fx(S); CLOUD.most = most; paint(X.C.body.material); }
   const G = shapes(), H = { half: shoal(S, G.half, houses * WRECK.most * 2), stick: shoal(S, G.stick, houses * 60 + 240), frame: shoal(S, G.frame, houses * 10), block: shoal(S, G.block, houses * 5), door: shoal(S, G.door, houses) }, known = new WeakMap(), all = new Set(), a = V(), b = V(), q = new T.Quaternion(), ball = new T.Sphere(), F = new T.Frustum(), m4 = new T.Matrix4(); let shake = 0;
   const say = (k, v, r) => snd?.go(k, v, r), ready = h => { let L = known.get(h.root); if (L === undefined) { L = looks(h.root); known.set(h.root, L); } return L; };
   const sparks = (at, n, v) => { for (let i = 0; i < n; i++) X.add('spark', { p: at, v: V(rnd(-1, 1), rnd(-.2, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(v * .4, v)), life: rnd(.5, 1.4), size: rnd(.07, .13), c: pick([GOLD, CREAM, [1.05, .5, .18]]), drag: 1.8, g: 7, long: .3 }); }, chips = (at, n, v, c) => { for (let i = 0; i < n; i++) X.add('shard', { p: at, v: V(rnd(-1, 1), rnd(0, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(v * .4, v)), life: 60, size: rnd(.09, .2), c: c || pick(WOOD), drag: .5, g: 9, spin: rnd(-9, 9), floor: S.ground(at.x, at.z) + .04 }); };

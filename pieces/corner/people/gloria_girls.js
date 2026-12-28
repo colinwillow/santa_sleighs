@@ -3,7 +3,9 @@
 //   const D = await girls(A, H, p0, E);  p0 = Gloria (gloria.js), E = the clock    D.step(dt, seen, rate);  D.visit(i), D.leave() = he sits in armchair i;  D.star = the one whose number it is, once she is up there;  D.part = 0..1 the tinsel opens;  D.applaud() = the others clap twice
 import * as T from 'three';
 import { gloria, RATE } from './gloria.js';
-import { picture } from '../strips.js';
+import { picture, release } from '../strips.js';
+// another robe: the paint she came with is given back, or it stays in the phone's memory, worn by nobody
+const paint = async (u, map) => { const was = [u.uMap.value, u.uLit.value]; [u.uMap.value, u.uLit.value] = await Promise.all(['.webp', '_lit.webp'].map(e => picture(at('./' + map + e)))); was.forEach(release); };
 import { smoke } from '../santa/life.js';
 import { smoker } from './gloria_smoke.js';
 import { tools } from './gloria_body.js';
@@ -34,8 +36,8 @@ const NONE = { on() {}, far() {}, shut() {}, flab() {} }, SOFT = { big: 1.22, ki
 const WHO = [{ map: 'gloria_granny', mouth: 0, rate: 1, late: 0 }, { map: 'gloria_ivy', mouth: 1, rate: .93, late: 2.1 }, { map: 'gloria_joy', mouth: 1, rate: 1.06, late: 4.4 }];
 export async function girls(A, H, p0, E) {
   const S = H.S, me = H.P, ry = A.root.rotation.y, w = (x, y, z, o = V()) => A.root.localToWorld(o.set(x, y, z)), say = (n, v, r) => A.say(n, v, r), SLOW = RATE.walk, Q = clock(), cloth = await robes(p0);
-  const lone = [p0, ...await Promise.all([1, 2].map(async i => { if (WHO[i].own) { const p = await (await WHO[i].own()).dancer(S, { at: [0, -50, 0], yaw: 0, alone: 1, i, cloth }); S.solids.push(p.solid); return p; } const p = await gloria(S, { at: [0, -50, 0], yaw: 0, alone: 1 }), k = p.B.kit, u = k.skin.material.uniforms; [u.uMap.value, u.uLit.value] = await Promise.all(['.webp', '_lit.webp'].map(e => picture(at('./' + WHO[i].map + e)))); const old = [k.skin.geometry, k.ink.geometry]; k.skin.geometry = p0.B.kit.skin.geometry; k.ink.geometry = p0.B.kit.ink.geometry; for (const g of old) g.dispose(); S.solids.push(p.solid); return p; }))];
-  { const u = p0.B.kit.skin.material.uniforms; [u.uMap.value, u.uLit.value] = await Promise.all(['.webp', '_lit.webp'].map(e => picture(at('./' + WHO[0].map + e)))); }
+  const lone = [p0, ...await Promise.all([1, 2].map(async i => { if (WHO[i].own) { const p = await (await WHO[i].own()).dancer(S, { at: [0, -50, 0], yaw: 0, alone: 1, i, cloth }); S.solids.push(p.solid); return p; } const p = await gloria(S, { at: [0, -50, 0], yaw: 0, alone: 1 }), k = p.B.kit, u = k.skin.material.uniforms; await paint(u, WHO[i].map); const old = [k.skin.geometry, k.ink.geometry]; k.skin.geometry = p0.B.kit.skin.geometry; k.ink.geometry = p0.B.kit.ink.geometry; for (const g of old) g.dispose(); S.solids.push(p.solid); return p; }))];
+  { const u = p0.B.kit.skin.material.uniforms; await paint(u, WHO[0].map); }
   // THE LIGHT on them: the lamps of the room hang to the left and right, so one straight line ran down the middle of face and belly, as if she were painted in two halves. For the three every lamp comes from the front as well (LIGHT5.front = how much), then the edge goes round the side and follows her curves; what lies in shadow is a step lighter and warmer (LIGHT5.glow). On the last note of her number the light is only on her face: uFace = where, and how much; what lies outside is dark (night)
   for (const p of lone) { const m = p.B.kit?.skin.material; if (!m || m.fragmentShader.includes('front5')) continue; m.uniforms.uFace = { value: new T.Vector4() }; let fs = m.fragmentShader; const swap = (x, y) => { if (fs === null || !fs.includes(x)) { console.warn('gloria: the body shader has changed', x); fs = null; } else fs = fs.replace(x, y); }; fs = fs.replace(/void main\s*\(/, 'uniform vec4 uFace;\nvoid main('); swap('o=vec4(paper(', `c*=mix(vec3(1.),vec3(${LIGHT5.night.map(x => x.toFixed(3))}),uFace.w*smoothstep(${LIGHT5.face[0].toFixed(2)},${LIGHT5.face[1].toFixed(2)},length((vP-uFace.xyz)*vec3(1.,.9,1.))));\n  o=vec4(paper(`); swap('dot(N,r/d)', `dot(N,normalize(r/d+/*front5*/V*${LIGHT5.front.toFixed(2)}))`); swap('for(int i=0;i<6;i++){', `c=max(c,a*vec3(${LIGHT5.glow.map(x => x.toFixed(3))}));\n  for(int i=0;i<6;i++){`); if (fs) { m.fragmentShader = fs; m.needsUpdate = true; } }
   // ---- one of them

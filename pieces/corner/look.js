@@ -248,16 +248,18 @@ export async function textures(r) {
 }
 // the one shadow: drawn once from the lamp over the street, then only looked up. With several squares: a sheet twice as wide, half of it for the square Santa is in, an eighth for each of four others (TOWN.quick: only his)
 const sheet = (w, h) => new T.WebGLRenderTarget(w, h, { format: T.RedFormat, depthTexture: Object.assign(new T.DepthTexture(w, h, window.LEAN ? T.UnsignedShortType : T.UnsignedIntType), { compareFunction: T.LessEqualCompare, minFilter: T.LinearFilter, magFilter: T.LinearFilter }), minFilter: T.NearestFilter, magFilter: T.NearestFilter });
+// only its depth is ever looked at. three.js insists on a colour picture beside it (4 MB, in the town 8): taken off and thrown away before the first use
+function bare(r, rt) { if (rt.bare) return; rt.bare = 1; rt.addEventListener('dispose', () => { rt.bare = 0; }); const gl = r.getContext(), t = r.properties.get(rt.texture).__webglTexture; if (!t) return; gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, null, 0); if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) { gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return; } gl.deleteTexture(t); }
 export function bakeShadow(r, scene) {
   const many = TOWN.cells.length > 1, near = TOWN.at, sun = many && SUN.on, cam = sun ? new T.OrthographicCamera(-20, 20, 20, -20, 2, 110) : new T.PerspectiveCamera(128, 1, 3, 40), look = ([x, z]) => { if (sun) { const c = [MID[0] + x * TILE, 2, MID[1] + z * TILE]; cam.position.set(...c).addScaledVector(SUN.dir, 60); cam.up.set(0, 1, 0); cam.lookAt(...c); cam.updateMatrixWorld(); return; } cam.position.set(L0.x + x * TILE, L0.y, L0.z + z * TILE); cam.up.set(0, 0, -1); cam.lookAt(cam.position.x, 0, cam.position.z); cam.updateMatrixWorld(); };
-  const rt = many ? TOWN.rt ||= sheet(4096, 2048) : U.rt || sheet(2048, 2048), off = []; delete U.rt;
+  const rt = many ? TOWN.rt ||= sheet(4096, 2048) : U.rt || /* a page of its own bakes an empty scene, only to have something in the slot: 4 points instead of 12 MB */ (scene.children.length ? sheet(2048, 2048) : sheet(4, 4)), off = []; delete U.rt;
   // only one sheet at a time: the one before (12 to 20 MB) would stay in the memory. Whoever brought it (U.rt) may use it again, it is then made anew
   if (TOWN.one && TOWN.one !== rt) TOWN.one.dispose(); TOWN.one = many ? null : rt;
   // what can move is left out, it has its own (flat.js)
   const F = scene.userData.flat; F?.hide(); TOWN.bakes = (TOWN.bakes || 0) + 1;
   scene.traverse(o => { if (o.isMesh && (o.userData.noShadow) && o.visible) { o.visible = false; off.push(o); } }); scene.overrideMaterial = new T.MeshBasicMaterial({ side: T.DoubleSide, colorWrite: false });
   const l = [near, ...TOWN.cells.filter(c => c[0] !== near[0] || c[1] !== near[1]).sort((a, b) => Math.hypot(a[0] - near[0], a[1] - near[1]) - Math.hypot(b[0] - near[0], b[1] - near[1])).slice(0, 4)];
-  for (let i = 0; i < 5; i++) { const c = l[i]; U.uTs.value[i].set(...(c || [99, 99]), i ? .5 + .25 * ((i - 1) % 2) : 0, i > 2 ? .5 : 0); if (!c || (i && TOWN.quick)) continue; look(c); if (many) { const v = i ? [2048 + 1024 * ((i - 1) % 2), i > 2 ? 1024 : 0, 1024, 1024] : [0, 0, 2048, 2048]; rt.viewport.set(...v); rt.scissor.set(...v); rt.scissorTest = true; } r.setRenderTarget(rt); r.clear(); r.render(scene, cam); }
+  for (let i = 0; i < 5; i++) { const c = l[i]; U.uTs.value[i].set(...(c || [99, 99]), i ? .5 + .25 * ((i - 1) % 2) : 0, i > 2 ? .5 : 0); if (!c || (i && TOWN.quick)) continue; look(c); if (many) { const v = i ? [2048 + 1024 * ((i - 1) % 2), i > 2 ? 1024 : 0, 1024, 1024] : [0, 0, 2048, 2048]; rt.viewport.set(...v); rt.scissor.set(...v); rt.scissorTest = true; } r.setRenderTarget(rt); bare(r, rt); r.clear(); r.render(scene, cam); }
   r.setRenderTarget(null); scene.overrideMaterial = null; off.forEach(o => o.visible = true); F?.show(); U.uTn.value.set(many ? .5 : 0, 0);
   U.uSh.value = rt.depthTexture; look([0, 0]); U.uShM.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
 }
