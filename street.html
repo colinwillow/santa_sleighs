@@ -74,7 +74,10 @@ step(0);
 const { rescue } = await import('./assets/use.js'), broke = e => { rescue(); (window.reportError || console.error)(e); };
 // what is switched off is not walked through before every picture (corner/unseen.js)
 (await import('./pieces/corner/unseen.js')).unseen(S.scene, () => [H?.B?.root, S.sack?.root]);
-let unseen = 0; if (!q.has('shot')) (function loop(n) { requestAnimationFrame(loop); const ms = n - last, dt = Math.min(.1, Math.max(0, ms / 1000)); last = n; /* behind the loading picture nobody sees it: one frame in fifteen, the time belongs to what is still being fetched */ const hid = FS?.still || window.COVER; if ((!MENU.open || window.COVER) && !(hid && ++unseen % 15)) { if (!window.COVER) SH.tick(ms); try { step(hid ? 0 : window.WHEEL ? WHEEL.time(dt) : dt, !!window.COVER); } catch (e) { broke(e); } } })(last);
+// shaders before they are seen (corner/warm.js); the renderer does not wait for the log of each one, only for pictures and with ?shaders=1
+if (!q.has('shot') && !q.has('shaders')) r.debug.checkShaderErrors = false;
+const WARM = window.WARM = (await import('./pieces/corner/warm.js')).warm(S.scene, r, cam);
+let unseen = 0; if (!q.has('shot')) (function loop(n) { requestAnimationFrame(loop); const ms = n - last, dt = Math.min(.1, Math.max(0, ms / 1000)); last = n; /* behind the loading picture nobody sees it: one frame in fifteen, the time belongs to what is still being fetched */ const hid = FS?.still || window.COVER; if ((!MENU.open || window.COVER) && !(hid && ++unseen % 15)) { if (!window.COVER) SH.tick(ms); try { WARM.step(); step(hid ? 0 : window.WHEEL ? WHEEL.time(dt) : dt, !!window.COVER); } catch (e) { broke(e); } } })(last);
 // ?fps=1: everything about the speed in one screenshot (sharp.js)
 if (q.get('fps') !== '0' && !q.has('shot')) import('./assets/fps.js').then(m => m.counter(() => MENU?.open || document.body.classList.contains('ld')));
 if (q.has('fps') && q.get('fps') !== '0') SH.panel(() => MENU.open);

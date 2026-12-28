@@ -2,6 +2,7 @@
 //   node tools/frame/lap.mjs                  the lap, about 4 minutes: a table, one line for each place
 //   --who          who takes the time in every place (sampled, everything called out of step() by file and function; script only)
 //   --tree         who calls whom, everything over half a millisecond
+//   --live         the script's memory at every place after the garbage collector has run
 //   --long         the longest pictures of every place and what was in them
 //   --door         with --club: he stays before the door when he comes out
 //   --base         first the old street alone (?street=1), standing 15 s: its row, and x 1.3 = what the lap may cost
@@ -21,7 +22,7 @@ const TURNS = [['start, 20 s later', [], 20], ['before the club', [[51.5, 40], [
 const git = (...a) => execFileSync('git', ['-C', ROOT, ...a], { maxBuffer: 1 << 28 }), OLD = new Set(AT ? String(git('diff', '--name-only', AT)).split('\n').filter(Boolean) : []);
 const s = http.createServer(async (a, r) => { try { const f = decodeURIComponent(new URL(a.url, 'http://x').pathname), b = OLD.has(f.slice(1)) ? git('show', AT + ':' + f.slice(1)) : await readFile(ROOT + f); r.writeHead(200, { 'content-type': M[extname(f)] || 'application/octet-stream' }); r.end(b); } catch { r.writeHead(404); r.end(); } }); await new Promise(k => s.listen(0, k));
 const b = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--enable-precise-memory-info', '--autoplay-policy=no-user-gesture-required'] }), c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true }), p = await c.newPage(), cdp = await c.newCDPSession(p), errs = new Set();
-p.on('pageerror', e => errs.add(e.message.slice(0, 200)));
+p.on('pageerror', e => errs.add(String(e.stack || e.message).slice(0, 600)));
 await p.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }); const P = WebGL2RenderingContext.prototype; for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) { const o = P[n]; P[n] = function (...a) { if (!window.BLIND) o.apply(this, a); }; }
   // the clock round the game's own loop: one whole frame of script
   const L = window.LAP = { js: [], gl: [], mx: [], gap: [], on: false, go: [], v: 5.5 }; let last = 0, gl = 0, mx = 0, deep = 0, dm = 0; const raf = window.requestAnimationFrame; window.requestAnimationFrame = f => raf(f.name === 'loop' ? n => { L.walk?.(Math.min(.1, (n - last) / 1000)); gl = mx = 0; const a = performance.now(); f(n); const e = performance.now(); if (L.on) { L.js.push(e - a); L.gl.push(gl); L.mx.push(mx); L.gap.push(n - last); } last = n; } : f);
@@ -57,6 +58,7 @@ for (const [name, way, stay] of WAY) {
   if (WHO || SELF) { const { profile } = await cdp.send('Profiler.stop'); const o = owners(profile, n); R.own = o.own.slice(0, 40); R.self = o.self.slice(0, 40); R.tree = o.tree; R.longest = o.long; }
   if (ALLOC) { const { profile } = await cdp.send('HeapProfiler.stopSampling'), m = new Map(); const w = x => { const z = x.selfSize, k = `${short(x.callFrame.url)} ${x.callFrame.functionName}:${x.callFrame.lineNumber + 1}`; if (z) m.set(k, (m.get(k) || 0) + z); x.children.forEach(w); }; w(profile.head); R.alloc = [...m].sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => [k, v / 1024 / n]); R.kb = [...m.values()].reduce((a, b) => a + b, 0) / 1024 / n; }
   rows.push(R);
+  if (has('live')) { await cdp.send('HeapProfiler.collectGarbage'); console.log(`  what is left of the heap after clearing up: ${((await cdp.send('Runtime.getHeapUsage')).usedSize / 1048576).toFixed(0)} MB`); }
   if (opt('ask', '')) console.log('  ask:', JSON.stringify(await p.evaluate(opt('ask', ''))));
   if (PICS) { mkdirSync(PICS, { recursive: true }); await p.evaluate(() => { window.BLIND = 0; }); await sleep(3500); await p.screenshot({ path: `${PICS}/${name.replace(/[^a-z0-9]+/gi, '_')}.jpg`, type: 'jpeg', quality: 85, scale: 'css', timeout: 90000 }).catch(() => { }); await p.evaluate(() => { window.BLIND = 1; }); await sleep(800); }
 }

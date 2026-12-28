@@ -97,3 +97,25 @@ From here on with the old street in the same run. This run had the sampler on an
 | 1. out | 25.8 | 6.3 | 3.4 | 39.7 | 168 | 7350 | 7139 | 4856 | 716 | 346 | 176 | 165 | 1276 | 98 | 195 | 103 | 163 | 702 | 898 | 0.4 |
 
 **The longest pictures** (`--long`): in the club 160 ms, 90 of it shaders seen for the first time; before the club 89 ms (36 of it the garbage collector), 73 ms where `afar.js` measures the house for the first time; coming out 130 ms, 97 of it the garbage collector; at the start 101 ms (`thin.js`, `swap`), 73 ms (`closed.js` builds).
+
+## Step 4: the long single pictures
+Goal: nothing over 50 ms on the lap. NOT reached: the longest at a place is now 35 to 140 ms here, with the sampler on.
+
+| cause | before | now |
+|---|---|---|
+| shaders built in the middle of the picture on going into the club | 18 | 3 (the women, who are made in the moment they are shown) |
+| the renderer reading the log of every new shader | always | only for pictures and with `?shaders=1` |
+| `afar.js` measures a house | 73 ms in one | in slices of a few ms; until then it counts as visible |
+| `thin.js` makes the simple forms of a street | 23 to 31 ms in one | 2 ms a picture (same triangles, compared on 12 random shapes) |
+| the street's shadow is drawn anew | everything put in its place by force, then again for each sheet: 30 ms and more, several times a lap | once, 11 to 20 ms |
+| `sign.webp` | twice in the memory, over in one go, 26 and 33 ms | once; on a phone in strips |
+| `strike.webp` | 25 ms at the first blow | behind the loading picture |
+| `clear.js` measures a box | 25 to 33 ms | grows while it reads |
+
+New: `pieces/corner/warm.js` looks for materials nobody has drawn yet and has one shader built per picture (`?warm=0` = off). The mailman rests when he is over 25 m away and out of sight.
+
+**The garbage collector is mostly Chrome's habit.** After clearing up the script holds 111 MB at the start, 147 before the club, 154 in it, 159 after it. The 500 to 770 MB in the column "heap" are garbage Chrome had not fetched yet, and fetching them is the 30 to 100 ms. How Safari does that is not known from here. (`--live` prints what is left.)
+
+**Still over 50 ms, with the owner:** `closed.js` build 60 (STREET, in slices with `share()`); the women's shaders 40 (STREET, made before the door); `fade.js` compiles all at once 24; the fist finding its grip on a new weapon 34; the garbage collector.
+
+The rows of the old street in two runs on Dec 28 (6.3 and 6.5 ms) were too low: a mistake of mine had thrown the mailman out of it for an hour, never pushed.
