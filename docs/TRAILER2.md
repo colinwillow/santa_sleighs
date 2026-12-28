@@ -97,3 +97,4 @@ Cut 5 is `animatic5.mp4` and `animatic5_barlate.mp4` WITHOUT the truck chase (42
 - Done from the list above: 1, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14; 2 in every moment looked at. Open: 5 (louder and denser from 38 to 50 s), only after his word.
 - `on_milk`: the glitter in the smoke is small sparks in the film (`KIND.star = 0` in `santa_milk.mjs`): one four-pointed star stood right before the lens. In the game it still glitters.
 - House: a new take with the round fire (try=2 of three looked at); the frame stands in it, his head is free.
+- For cut 7 (producer, after stills), only after Colin has spoken; all three upright: `car_drift`, the nose does not fill the picture; `lot_bat`, Santa bigger; `coupe_open`, a little further back (jet and snow are cut off at the left).
