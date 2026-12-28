@@ -56,3 +56,15 @@ Guide: images/feedback/push/trailer2/guide_2.mp3 + .json. Clean voices ka2_*.mp3
 - "50 seconds is a long time": the guide is a frame, not a must. Rather shorter: her words may run on over the pictures. No shot in the fights over a second except the drift.
 - From rough1 keep: the walk, the drift, the house lighting up, his face, the machine, the bar.
 - She is never hurt: soot, hair, mug. Club: face and entrance only.
+
+## RULE FOR EVERY SHOT (Colin, Dec 28)
+"There's no start or stop in the cut. The start starts before the beginning and the stop ends after the end of the cut." Whatever moves is already moving in the first picture and still moving in the last; the camera too (no easing in or out inside the cut). Exceptions only where the stop IS the joke (his face, the plug, "Yep.").
+GLORIA = `gloria_dance.mjs`, one shot of 4 s, camera slowly round them, dancing all the way. The cut to Nick's face after her is OUT.
+
+---
+# COLIN'S NOTES ON animatic3 (Dec 28), WIN over everything above
+- "Somebody stepped on my hedge" is OUT ("just a stupid line"). Six to choose from: trailer2/ka3_hedge_1..6.mp3 (It was so quiet last night / Something got in my trash / I think we have raccoons / Did you hear a little thump / I slept like a baby / Linda says there was a noise. Linda.). He wants to think the whole script through again.
+- Cookie machine shot out; instead Nick like a drunk at the bar, with milk.
+- Karen: neck attached to the body; no jumping head; mouth moves from the first sound.
+- NO flat star, ring or disc explosions, anywhere ("horrendous", "never been fond of them"). Yardstick: the house explosion, ornament bombs, Molotovs.
+- Roger: eyes wide open, but his own, with an upper lid. No popping cartoon eyeballs.

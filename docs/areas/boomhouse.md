@@ -20,3 +20,11 @@ Colin, Dec 28: "a beautiful giant ... the house blows, the pieces of it, the fir
 - `beam0` comes down beside him, stands in the snow and trembles. `yard` = where the late slabs land (right and left of the way to the door). `unseen` = pieces behind the fire that are taken away at the bang.
 - Upright at the worst moment 149k triangles, 97 draws, 143k afterwards: still at the limit.
 - Film: `images/feedback/push/boomhouse/5_shred.mp4`.
+
+## The light one, for the sleigh run (Dec 28): `assets/houses/breakhouse.js`
+- Try it: `street.html?boomhouse=row`, eight houses of the town. A tap on a house and it goes, several at once; when all lies still, the next tap puts them back up. Film shot: `tools/trailer/shots/break_row.mjs`.
+- `const W = await wrecks(S, cam, { snd })` once, `W.ready(house)` while loading, `const w = W.breakHouse(house, from)` at the hit, `W.step(dt)` every step, `W.shake` for the camera, `W.back()` at the end of the round.
+- `w.door = { at, out }` = where the owner comes flying out, `w.on('bang', f)`, `wait` = seconds from hit to bang (.55). The house is hidden at the bang, not before.
+- Works on every house of the kit without a plan: it is looked at from above and from four sides, and torn slabs in its own paint are laid where its walls and roofs are. A house that is only part of a light mesh: hand over `{ root, hide(), show() }`.
+- Stages: glowing cracks from the spot that was hit, windows burst, bang, roof lifts in halves and tears, every slab breaks in two, burning skeleton 1.3 s, folds, burns 9 s, then smoke. Door, wall stumps, foot of the chimney and burnt ground stay. Nothing shrinks or fades.
+- Cost: about 125 pieces a house, five shapes in ten draws for all houses together, two houses at once about 6,000 triangles (the big one: some 60,000), plus fire (up to 430 puffs, one draw) and one draw of burnt ground each. Room for six wrecks (`WRECK.houses`).
