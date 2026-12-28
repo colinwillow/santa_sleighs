@@ -12,7 +12,7 @@
 ```
 - Squares of 26 m, `layouts/town3.json`. Positions of rooms, closed roads, zones: `pieces/town/plan3.js`. Heights: `pieces/town/hills.js` (only the picture is lifted, everything is still built and reckoned level; Main Street, home street and every room one enters lie at 0).
 - The ring is about 365 m, a good minute at a run (reckoned at 5.8 m/s), and nothing stands in the way.
-- The drift road is joined: a covered bridge at the west end of Play Street leads into the back country (`docs/areas/town.md`). Still closed until they are joined: test slope, scrapyard.
+- The drift road is joined: a covered bridge at the west end of Play Street leads into the back country (`docs/areas/town.md`). The scrapyard lies at the west end of Home Street. Still closed until it is joined: the test slope.
 
 | # | Place | State | What one does there |
 |---|---|---|---|
@@ -26,7 +26,7 @@
 | 8 | Park and pond | built | find things; gondola starts here later |
 | 9 | Tree lot | built | fight between trees that are not trees |
 | 10 | Toy shop | built | fight indoors |
-| 11 | Scrapyard | models built, not played | parts, crane, jumping |
+| 11 | Scrapyard | stands, drive or walk in, climb the stacks (Dec 28, shipped unverified) | parts, crane |
 | 12 | The North Pole | built | Gloria, Roger |
 | 13 | Play street | built | things to push over |
 | 14 | THE WORKS | only on the horizon; look decided: golden, majestic, soup kitchen right across the street (docs/SOUP_KITCHEN.md) | the big climb: belts, presses, crane, break in |

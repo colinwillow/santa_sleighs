@@ -38,7 +38,7 @@ export const GAPS = [...G2, /* the summer yard */ [-43.4, -6, 2.9], [TRUCK[0], -
 // where he has to be for things to wake; the boxes overlap where one goes over into the next
 export const BOX = {
   street: { x0: -42, x1: 42, z0: -31, z1: B2.street.z1, back: B2.street.back, next: ['garage', 'walter'] },
-  rosie: { x0: -104, x1: -38, z0: -26, z1: 13 }, west: { x0: -104, x1: -62, z0: -86, z1: -18 }, play: { x0: -68, x1: -26, z0: -86, z1: -44 }, park: { x0: -30, x1: 42, z0: -86, z1: -44 }, yards: { x0: -68, x1: 40, z0: -48, z1: -20 },
+  rosie: { x0: -130, x1: -38, z0: -26, z1: 13 }, west: { x0: -104, x1: -62, z0: -86, z1: -18 }, play: { x0: -68, x1: -26, z0: -86, z1: -44 }, park: { x0: -30, x1: 42, z0: -86, z1: -44 }, yards: { x0: -68, x1: 40, z0: -48, z1: -20 },
   main: { x0: 36, x1: 68, z0: -86, z1: 6, next: ['club', 'guns'] }, sign: { x0: 36, x1: 68, z0: -6, z1: 94 }, lot: { x0: 60, x1: 128, z0: -86, z1: -10, next: [] },
 };
 // the barrier across the drift road, the one that gives way (pass.js): where it stands, and where he comes back: x, z, yaw

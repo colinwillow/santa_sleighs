@@ -7,7 +7,7 @@ Colin, Dec 28: "We're gonna need a way for me to debug things and also a God mod
 ## What it means
 - On: every weapon and thrown thing, the garage door open, barriers in town open (drive or walk through: the test slope, the drift road has none any more: `pieces/town/bridge.js`), the bag comes back to his fist when he is more than 24 m away from it.
 - He can still be hit and fall over. "Nothing hurts" beside it is a switch of its own, off.
-- Stays shut: boarded houses and the scrapyard barrier (there is nothing behind them yet). Karen's talk still comes.
+- Stays shut: boarded houses (there is nothing behind them yet). Karen's talk still comes.
 
 ## The pages (pause button, the small round buttons)
 - **Go to**: `PLACES` in `assets/debug/places.js`. In town: no reload, he stands there with weapon and bag behind a loading picture until the houses round him are there. Everything with a `url` loads its own page.

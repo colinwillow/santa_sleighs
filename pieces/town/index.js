@@ -6,6 +6,8 @@ import { carve } from '../corner/place/empty.js';
 import { U } from '../corner/look.js';
 import { steam } from '../corner/place/steam.js';
 import { CUTS, KEEP, GAPS, BOX, GX, ENDS } from './plan.js';
+// ?at=...: start at one of the ways out of the town: x, z, yaw
+const WAYS = { bridge: [-84, -62.6, -Math.PI / 2], scrap: [-88, -9, -Math.PI / 2] };
 import { zones, AWAKE } from './zones.js';
 import { hills } from './hills.js';
 import { club } from './z_club.js';
@@ -43,7 +45,7 @@ export function begin(S) {
     const WA = await walter(S, H, r, cam), Z = zones([garage(S, r, cam, H, G, rest, () => PL.shade()), WA, { id: 'street', box: W3 ? W3.BOX.street : BOX.street, step: dt => E.step(dt, P.pos), always() { MK.visible = E.root.visible = !S.shut; for (const l of E.L) l.g.visible = !S.thin; E.fences.visible = !S.thin; } }, ...(W3 ? [...ROOMS, ...W3.OPEN.map(id => ({ id, box: W3.BOX[id] }))] : [{ id: 'west', box: BOX.west, most: 1 }, { id: 'east', box: BOX.east, most: 1 }])]);
     TW.WA = WA; TW.car = await plough(S, r, cam, H, q); wide(S, cam, { fences: E.fences, plow: () => TW.car?.D.A?.root }); if (W3) through(S, cam, { room: ROOMW, gate: GATE, not: new Set([H.B.root, G.A.root, G.K.root, G.SK?.root]) }); TW.JOB = plowjob(S, H, r, cam, { TW, CAR: TW.car }); /* his list and the lamp only when he is the player's (corner/title/first.js) */ TW.plowJob = () => { if (window.FIRST && !window.FIRST.done) TW.late = true; else TW.JOB.start(); }; S.dull = (x, z) => Z.over(x, z) < AWAKE;
     // straight into the street: everything he does in there has been done
-    if (LOOP.on() || q.has('begin') || q.get('at') === 'street' || q.get('at') === 'lamp' || q.get('at') === 'tunnel' || q.get('at') === 'bridge' || q.get('karen') === '1' || q.has('hats') || q.has('gag')) { TW.out = true; dressed(S, H, G); /* the start: he stands under the sign (../corner/title) */ if (!q.has('begin')) { const [x, z, a] = q.get('at') === 'bridge' ? [-84, -62.6, -Math.PI / 2] : [GX, 1, Math.PI]; P.pos.set(x, S.ground(x, z), z); P.y = P.pos.y; P.yaw = a; H.C.face(a - Math.PI); H.C.snap(P); } }
+    if (LOOP.on() || q.has('begin') || q.get('at') === 'street' || q.get('at') === 'lamp' || q.get('at') === 'tunnel' || WAYS[q.get('at')] || q.get('karen') === '1' || q.has('hats') || q.has('gag')) { TW.out = true; dressed(S, H, G); /* the start: he stands under the sign (../corner/title) */ if (!q.has('begin')) { const [x, z, a] = WAYS[q.get('at')] || [GX, 1, Math.PI]; P.pos.set(x, S.ground(x, z), z); P.y = P.pos.y; P.yaw = a; H.C.face(a - Math.PI); H.C.snap(P); } }
     else { G.T = 0; }
     // the way down to the workshop: his lamp in the garage (assets/lift). While he is under the ground nothing up here goes on
     const LI = TW.LI = await ride(S, H, r, cam, { G, idle: () => !TW.KA?.busy }), up = G.step; G.step = dt => { if (!LI.in) up(dt); }; if (q.get('at') === 'lamp') { P.pos.set(GX - .95, .035, 5.45); P.y = .035; P.yaw = Math.PI; H.C.face(0); H.C.snap(P); }
