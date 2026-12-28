@@ -2,12 +2,13 @@
 import { House, C } from '../parts.js';
 import { FL, WALTER } from './plan.js';
 import { stripes } from './inside.js';
+import { ON as TUBE } from '../../../pieces/corner/tubelook.js';
 const WALL = 0xc9b27a, TRIM = 0x6b4a2c;
 export function outside(P, opt = {}) {
   const H = new House(P, opt, { number: 11, seed: 8, wall: WALL, door: 0xc96a35, snow: .8, straight: 1, room: 1 }), B = H.B, [x0, x1, z0, z1] = WALTER.body, zp = WALTER.porch, fl = FL, ye = 4.0, yp = 5.9, zm = (z0 + z1) / 2, D = z1 - z0, W = x1 - x0, { w, h } = WALTER.door, b = WALTER.outs.back.out[0]; H.straight = true; H.tr = { c: TRIM, t: 'paint' };
   H.base(x0, x1, z0, z1, .2); if (!H.far) B.box(x0 + .06, x1 - .06, .2, fl - .02, z0 + .06, z1 - .06, { c: 0x2a2f26 });
   const win = (x, o = {}) => ({ x, y: 1.35, w: 1.9, h: 1.45, level: 1, bars: [2, 1], ...o });
-  H.wall('front', 0, z1, 0, W, fl - .1, ye, [win(-3.0, { room: 'lamp', deep: .9, curtains: H.far, kid: false, w: 1.7 }), { kind: 'door', x: 0, y: fl, w, h, wreath: true, room: false }, win(3.0, { room: 'gifts', w: 1.7 })], { gable: yp });
+  H.wall('front', 0, z1, 0, W, fl - .1, ye, [win(-3.0, { room: 'lamp', deep: .9, curtains: H.far, kid: false, w: 1.7 }), { kind: 'door', x: 0, y: fl, w, h, wreath: !TUBE, room: false }, win(3.0, { room: 'gifts', w: 1.7 })], { gable: yp });
   H.wall('left', x0, zm, -Math.PI / 2, D - .4, fl - .1, ye, [win(-1.4, { room: 'pots', w: 1.3 }), win(1.4, { w: 1.3, look: 'warm', blinds: .5, curtains: false })]);
   H.wall('right', x1, zm, Math.PI / 2, D - .4, fl - .1, ye, [win(-1.4, { room: 'lamp', w: 1.3 }), win(1.4, { room: 'gifts', w: 1.3 })]);
   H.wall('back', 0, z0, Math.PI, W, fl - .1, ye, [{ kind: 'door', name: 'back', x: -b, y: fl, w, h, style: 'doorglass', hinge: 'R', room: false }, win(-2.2, { room: 'pots', w: 1.5 })], { gable: yp });
@@ -29,7 +30,8 @@ export function outside(P, opt = {}) {
   B.box(-4.1, -3.4, fl, fl + .42, .2, .6, { c: 0xe0d2a4, t: 'paint', ink: .011 }); B.box(-4.13, -3.37, fl + .42, fl + .47, .17, .63, { c: 0xc96a35, t: 'paint', ink: .010 }); P.box(-4.1, -3.4, fl, fl + .47, .2, .6, undefined, 'box');
   B.box(-.62, .62, fl + .002, fl + .02, .22, .82, { c: 0x7a4a2a, t: 'cloth', ink: .008 }); for (const x of [-.5, .5]) B.seg([x, fl + .024, .26], [x, fl + .024, .78], .014, 0xd9a84a, 0);
   // bulbs, each exactly as far from the next one; all warm, no colour out of line
-  { const n = 19; H.string(B, [[-4.3, 3.12, zp + .02], [4.3, 3.12, zp + .02]], 8.6 / n, 1.0, 0); }
+  // (in the trial with the tube nobody has changed a bulb for years: two of nineteen still burn)
+  { const n = 19, was = H.lit; let i = 0; if (TUBE) H.bulb = function (...a) { this.lit = was && (i === 5 || i === 16); i++; House.prototype.bulb.apply(this, a); this.lit = was; }; H.string(B, [[-4.3, 3.12, zp + .02], [4.3, 3.12, zp + .02]], 8.6 / n, 1.0, 0); }
   // snow, cut with a spade along the path
   for (const s of [-1, 1]) B.rbox(Math.min(s * 1.62, s * 4.4), Math.max(s * 1.62, s * 4.4), 0, .34, zp + .12, zp + .78, .07, { c: 0xd3d8c6, snow: 1, ink: .012 });
   // the porch light: a lantern on the wall beside the door; `pl_on` goes out when he has had enough

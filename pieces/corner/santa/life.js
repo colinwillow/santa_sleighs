@@ -4,7 +4,7 @@ import * as T from 'three';
 import { smoke } from './smoke.js';
 import { pipe } from './pipe.js';
 export { smoke };
-const TIP = [.117, -.046, .185], GRUMBLE = { every: [3.5, 8], long: 1.1, hz: 5.5, up: .16, side: .10 }, CORNER = { yaw: .75, down: .12, x: .035, z: -.012 }, BACK = 9, LIP = { down: .10, low: .010 };
+const TIP = [.117, -.046, .185], GRUMBLE = { every: [3.5, 8], long: 1.1, hz: 5.5, up: .16, side: .10 }, CORNER = { yaw: .85, down: .12, x: .052, z: -.016 }, BACK = 9, LIP = { down: .10, low: .010 };
 // HOW HE SMOKES (Colin, Dec 27: puffs of different size, with pauses; no thin thread, no long trail): he draws, the tip glows, he lets go, then there is a real gap with nothing at all.
 // draw: seconds he draws; pause: seconds between two; what: how often which (fat, big, few = two or three small ones); fat, big, small: seconds each one lasts; k: how thick. aside: metres a second it goes off to the side the cigar hangs on while he stands still, so that it does not cover his face and hat (Colin, Dec 26); over: the same while he walks and runs, so that it comes back over his left shoulder and is seen from behind; shooting twice that, out of the aim
 const HABIT = { aside: .62, over: .55, fat: [.45, .7], big: [.9, 1.3], small: [.14, .22],

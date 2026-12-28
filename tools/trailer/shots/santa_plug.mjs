@@ -1,5 +1,5 @@
 // CALM, then sparks. He squats at the side of the house, two plugs far too big, pushes them together: they meet at 1.5, the lights flicker, half of them go out again. He looks up. Drawing 1_plug
-export default { q: 'town=3&at=street&karen=0&bed=1', sec: 4.2, pre: .8,
+export default { tall: { k: 1.25, aim: [.05, -.03] }, q: 'town=3&at=street&karen=0&bed=1', sec: 4.2, pre: .8,
   async warm(F) { Object.assign(F, (await import('/tools/trailer/santa.js')).santa(F)); const { plugs, PLUG } = await import('/tools/trailer/plugs.js'); F.S.calm = true; const W = F.W = await F.house(5.6, -17.4); W.power(0); for (let i = 0; i < 150; i++) W.step(1 / 30); const at = W.P(-4.15, 0, 2.55); F.put(at.x, at.z, 0); F.run(.5); await F.rest(4000); F.run(.5); F.put(at.x, at.z, 0);
     const G = F.G = plugs(F.S.mats); for (const k in G) F.S.scene.add(G[k]); const p = F.P.pos; G.heap.position.set(p.x - 1.35, p.y - .04, p.z + .25); F.y1 = p.y + PLUG.r - .02; F.z1 = p.z + .66; F.K = await F.squat(); F.K.k = 1; F.gap = 0.62; const L = F.V, q = PLUG;
     const pos = () => { G.left.position.set(p.x - .232 - F.gap / 2, F.y1, F.z1); G.right.position.set(p.x + .232 + F.gap / 2, F.y1, F.z1); for (const g of [G.left, G.right]) g.updateMatrixWorld(true); }; F.pos = pos; pos();

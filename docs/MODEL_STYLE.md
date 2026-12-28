@@ -24,3 +24,6 @@
 - WHO TALKS IN WORDS: model with CLOSED, SMOOTH mouth, 8 drawn mouths on it (Karen, Skip, Roger, bartender, Gloria, Pat, Eddie, shop lady).
 - WHO ONLY YELLS OR GRUMBLES: real open mouth (Walter, Nick under his beard).
 - Eyes, lids and brows are always real.
+
+## Walter: the FIRST game model stays (Colin, Dec 28)
+He had his head from the original drawing modelled, saw it on the body and decided: "I kinda liked our first Walter better … I think we just go back to it." His mouth had already been repaired (6a43645f). The new head stays behind `?whead=new`. So the drawings in images/feedback/push/walterhead/ are not the goal for the model.

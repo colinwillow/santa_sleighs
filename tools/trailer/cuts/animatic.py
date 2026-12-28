@@ -34,7 +34,7 @@ L = [
 # the voices, each its own file from its first word to its last: [file, second of the film, how long, dB]. Exchange one here
 # Colin, Dec 28: "I slept like a baby. It was so quiet last night." instead of "Did you sleep?", the second runs over the cut into the slam; the hedge is out for good, a pin drops instead
 NEW = [('ka3_hedge_5', 10.6, 1.85, 0), ('ka3_hedge_1', 12.25, 2.05, 2), ('ka3_quiet_pin', PIN, 1.95, 0)]
-SAID = [(f'ka2_{k}', late(t), d, 0 if t < 61 else -3) for t, k, d in GUIDE['voice'] if k[:2] not in ('02', '03')] + NEW + [('santa_yep', GUIDE['yep'], 1.4, 0), ('/audio/ro_scream_4', SCREAM, 4.81, -5)]
+SAID = [(f'ka2_{k}', late(t), d, 0 if t < 61 else -3) for t, k, d in GUIDE['voice'] if k[:2] not in ('02', '03')] + NEW + [('santa_yep', GUIDE['yep'], 1.4, 0), ('/audio/ro_scream_4', SCREAM, 3.0, -5)]
 # THE SOUND (docs/areas/trailer.md): what runs under everything, how loud what happens may be along the film, where it is silent
 STOP, ON = GUIDE['marks']['music_stops'], T(181); room = lambda a, b: [[a - .5, 0], [a + .05, 1], [b, 1], [b + .5, 0]]; BAR1, CLUB = (T(8), T(12)), (T(91), T(96)); out = lambda *l: [[0, 1]] + [q for a, b in l for q in ([a - .5, 1], [a + .05, .15], [b, .15], [b + .5, 1])]
 # what is laid by hand. The two plugs: click, clunk, the hum of the current, the bulbs one after the other. The sign: every word its own clunk, tubes that hum, a pop, a strap that tears, the clank on the last beat

@@ -1,5 +1,5 @@
 // THE REINDEER RIDE, 3: from the hood through the windscreen. The antlers hang exactly in front of him. He leans over to see the road, they swing after him, he leans back. His face stays as it is: that is the joke
-export default { q: 'country=1&cars=1&car=truck&deer=1', sec: 5, pre: 1, mute: /^mu_/,
+export default { tall: { k: 1.8, aim: [0, .02] }, q: 'country=1&cars=1&car=truck&deer=1', sec: 5, pre: 1, mute: /^mu_/,
   async warm(F) { const D = F.D = (await import('/tools/trailer/deerdrive.js')).deerdrive(F), T = F.T; F.J = D.J; D.v = 8; await D.sit(1490, -.4); D.ride(3);
     // over: how far he leans, + = to his left (radians, back and neck together); the head stays upright and looks at the road
     const M = F.H.M, p0 = M.pose, bones = F.H.B.bones, was = new Map(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), ax = F.V();

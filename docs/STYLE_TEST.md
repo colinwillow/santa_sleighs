@@ -40,3 +40,12 @@ Picture in the game's normal light: `images/feedback/push/style/tube.jpg`. Dente
 6. PAINT: skin and cloth in two tones with drawn folds; a cream shirt instead of so much brown apron.
 
 Not measured: triangles, speed, phone. One camera, one still: from another side the cut-away parts and the stretched neck would show.
+
+## TRIAL IN THE GAME: `?town=3&look=tube` (Dec 28)
+The picture's light for real, at Walter's porch and yard, as one walks through them; without the address nothing changes. File: `pieces/corner/tubelook.js`, all numbers in its table `LOOKS`. Stills `images/feedback/push/style/walk_{a,b}_{before,after}.jpg`, film `walk_tube.mp4`, shot `tools/trailer/shots/walter_tube.mjs` (`LOOK=tube node tools/trailer/film.mjs walter_tube`).
+- ONE LAMP: the tube over his door lights wall, floor, steps, snow and whoever stands there, with a broken hard edge; posts, rail and floor edge throw shadows into the yard; everything else round the house a good step darker, fading out 6.5 to 12 m away. The lantern is out, of the nineteen bulbs two still burn, no wreath on his door; windows and door glass stay warm. It flickers and hums; when Walter puts his porch light out, the tube goes out.
+- NO real-time lamp: every pixel near the house works out its distance to the tube, with a few lookups in the noise. Nothing at his address costs more triangles (+800, the tube) or draws (+3).
+- WALL: calm gray, the flaking paint nearly gone. SNOW: near white with dark worn stone between, thinning out to the street.
+- Counted in the yard, looking at the house: upright 81,800 triangles / 77 draws (before 81,200 / 74), sideways 117,200 / 108 (before 116,000 / 106). Drawing time in software here: about 6 to 7 % more in that view. Not on a phone.
+- Still wrong: the old edge between lit and dark half of the gable stays (the street lamp's shadow); beyond 12 m the street is as bright as ever, so the hill beside the house glows; by day the tube hangs there but changes nothing.
+- For another house: the same file with a second place; each place costs its own few lines per pixel, so better the whole street darker once (docs/LIGHT.md) and small tubes on top.
