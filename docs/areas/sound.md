@@ -1455,3 +1455,9 @@ yv_light_2.jxa -18.3 -3.7 0 42 0.27
 yv_light_3.jxa -16.8 -3.2 0 36 0.31
 
 </details>
+
+## The garage (Dec 28)
+- **What he does himself is louder than what the room does.** The feeding arm goes through `say` / `hush` in `assets/garage/feed.js`: quieter with the distance, nearly nothing while he works at something.
+- **The arm comes seldom** (Colin, Dec 27: "constantly trying to put it in his mouth"): `FEED`: first after 20 s, then 60 to 90 s, only when he has done nothing for 8 s; one ear at most, then the mouth; walks he 1.8 m off or hits at it, 150 to 240 s of peace. No spoken line about the ear any more, a short AH (`EAR` in `lines.js`; strike a take with `off: [n]`), now and then he rubs it with the hand on that side, if it is empty.
+- **The pouring** (`LOUD` in `swallow.js`): cloth and rustle, the avalanche (as loud and as heavy as the bag is full, 14 pieces = all of it), a squeak, the last single ones, then blower, glass tube, heap, bell. Measured in the finished mix (12 pieces, an eighth of a second): avalanche -11 dB at its loudest and -13 in the middle, everything after it -13 at the most; a melee in the street -9 at its loudest, -12 for its loud tenth.
+
