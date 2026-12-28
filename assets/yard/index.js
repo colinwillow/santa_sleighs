@@ -16,6 +16,7 @@ import { sitter, bare, slide, seesaw, cart } from './park2.js';
 import { railing, treeline, rise } from './edge.js';
 import { cut, rail, lights, trailer, netter, netted, board, barrel, gone } from './lot.js';
 import { hisMan, itsMan } from './men.js';
+import { tube } from './tube.js';
 import { sounds, SAYS } from './sound.js';
 import { grump, chair as hisChair, pile, signs, you, square, snake, bell, meek, safe, tins, feud } from './feud.js';
 import { yard, PIECES } from './yards.js';
@@ -26,6 +27,7 @@ import { float, ribbon, floatFar } from './float.js';
 import { washing, swings, pool, oldTree, trampoline } from './play.js';
 const it = (id, name, tags, build, opt = {}) => ({ id, name, tags: ['yard', ...tags], build: (P, o) => build(P, { ...opt, ...o }) });
 const items = [
+    it('tube', 'Bare tube, porch or garage', ['lamp'], tube),
     it('pine_lights', 'Pine, big bulbs', ['tree', 'lights', 'bump'], pine, { h: 3.5, lights: 1, n: 12, seed: 2, dead: [3, 9] }),
     it('pine_big', 'Pine, tall, big bulbs', ['tree', 'lights', 'bump'], pine, { h: 5.2, lights: 1, seed: 5, n: 11, turns: 3.2, dead: [7] }),
     it('pine', 'Pine, bare', ['tree', 'bump'], pine, { h: 3.5, seed: 8 }),

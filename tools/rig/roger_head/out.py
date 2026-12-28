@@ -1,5 +1,8 @@
 # all pieces together, a function that lays the shapes as rogerhead.js does, and the files
-from tex import *
+import os
+DRAWN=os.environ.get('ROGER_MOUTH')=='drawn'
+if DRAWN: from drawn import *
+else: from tex import *
 names=list(D);off=[n0];PA,UA,TA,inkT=[P],[A['U']],[I],[~(A['inn'][I].min(1)>.5)]
 DA={k:[D[k]] for k in names};BW=[np.stack([np.zeros(n0),1-sm(P[:,1],.02,.12)*1.],1)];where={}
 BW[0]=np.stack([0*x,(1-sm(y,.03,.13))*.8],1)
@@ -13,7 +16,7 @@ LK=np.where(LV<n0,A['lid'][np.minimum(LV,n0-1)]>.3,np.array([1. if LINEV[0][0]==
 for t,v in LINEV: LK[(LV>=where[t][0])&(LV<sum(where[t]))]=t=='line'
 LOWER=.026   # the pupil goes down with a heavy lid, so one still sees where he looks
 def face(s={},look=(0,0),size=1.):
-    s={'press':1,**s};p=PA.copy()
+    s={k:v for k,v in {'press':1,**s}.items() if k in DA};p=PA.copy()
     for k,v in s.items(): p+=DA[k]*v
     q=p[LV];a=abs(q[:,0]);m=(a>.012)&(a<.172);z_=eyez(a,q[:,1])+.0065+.004*LK-.046*(1-bow(np.clip(a,.0165,.1615)))**2;q[:,2]=np.where(m,np.maximum(q[:,2],z_),q[:,2]);p[LV]=q
     for sd,k in((1,'L'),(-1,'R')):
@@ -30,7 +33,7 @@ FACES={'sour (rest)':dict(s=SOUR),'grumpy':dict(s=dict(shut_=1,angryL=1.2,angryR
 if __name__=='__main__':
     print('triangles',len(I),'with pieces',len(TA),'ink',inkT.sum(),'points',len(PA))
     import subprocess
-    D_='pieces/corner/people/rogerhead/';os.makedirs(D_,exist_ok=True);Q=place(PA);N_=nrm(face(FACES['sour (rest)']['s']),TA);soft_=np.zeros(len(PA));soft_[:n0]=np.where(inn,.92,np.where(A['lid']>.08,.55,0));N_=N_*(1-soft_[:,None])+np.array([0,.25,.97])*soft_[:,None];N_/=np.linalg.norm(N_,axis=1)[:,None];wet=np.zeros(len(PA));wet[:n0]=np.clip(A['inn']+A['top']+A['low'],0,1);N_*=(1-.45*wet)[:,None];blob=b'';J={}
+    D_='pieces/corner/people/rogerhead/'+('drawn/' if DRAWN else '');os.makedirs(D_,exist_ok=True);Q=place(PA);N_=nrm(face(FACES['sour (rest)']['s']),TA);soft_=np.zeros(len(PA));soft_[:n0]=np.where(inn,.92,np.where(A['lid']>.08,.55,0));N_=N_*(1-soft_[:,None])+np.array([0,.25,.97])*soft_[:,None];N_/=np.linalg.norm(N_,axis=1)[:,None];wet=np.zeros(len(PA));wet[:n0]=np.clip(A['inn']+A['top']+A['low'],0,1);N_*=(1-.45*wet)[:,None];blob=b'';J={}
     def put_(k,a,t):
         global blob
         a=np.asarray(a);blob+=b'\0'*(-len(blob)%4);J[k]=[len(blob),int(a.size),t];blob+=a.astype(dict(s='<i2',S='<u2',b='i1',B='u1')[t]).tobytes()
@@ -38,6 +41,6 @@ if __name__=='__main__':
     for k in names:
         d=(DA[k]*SCALE*1e4).round();m=np.where(np.abs(d).max(1)>=1)[0];put_('s_'+k,m,'S');put_('d_'+k,d[m].ravel(),'s')
     put_('lid',LV,'S');put_('lidk',(LK*1).astype(int),'B');put_('gb',GB,'S');put_('gk',GK,'S');put_('xb',scraps(OB,HB,GB,HVB).ravel(),'S');put_('xk',scraps(OK,HK,GK,HVK).ravel(),'S');print('scraps',len(scraps(OB,HB,GB,HVB)),len(scraps(OK,HK,GK,HVK)));put_('hb',HVB,'S');put_('hk',HVK,'S')
-    J=dict(bin=J,shapes=names,n=len(PA),tris=[len(OB['I']),len(OK['I'])],scale=SCALE,at=AT.tolist(),eye=[float(v) for v in EYEP],pupil={k:where[k] for k in('pupilL','gleamL','pupilR','gleamR')},lining=where['lining'],spot=SPOT.tolist(),hat=dict(c=HATC.tolist(),turn=5.,move=HATM.tolist()))
+    J=dict(bin=J,shapes=names,n=len(PA),tris=[len(OB['I']),len(OK['I'])],scale=SCALE,at=AT.tolist(),eye=[float(v) for v in EYEP],pupil={k:where[k] for k in('pupilL','gleamL','pupilR','gleamR')},lining=where['lining'],spot=SPOT.tolist(),hat=dict(c=HATC.tolist(),turn=5.,move=HATM.tolist()),**(dict(mouth=where['mouth'],pose=POSE,grid=GRID) if DRAWN else {}))
     open(D_+'head.json','w').write(json.dumps(J,separators=(',',':')));open(D_+'head.bin','wb').write(blob);Image.fromarray(SHEET.astype('u1')).save(D_+'head.webp',quality=90,method=6);subprocess.run([sys.executable,'pieces/corner/santa/lit.py',D_+'head.webp'],check=True)
-    subprocess.run(['node','tools/rig/roger_head/far.mjs'],check=True)
+    subprocess.run(['node','tools/rig/roger_head/far.mjs',D_],check=True)

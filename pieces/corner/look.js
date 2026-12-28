@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { LOOK, sheet as painted } from './strips.js';
 import { DAY, SUN, GLSL, v3 } from './day.js';
+import { ON as TUBE, TB, tubed } from './tubelook.js';
 import { FU, FIELD, FIELD_MAIN, FIELD_MIX } from './field.js';
 const S = (c) => '#version 300 es\n' + c;
 export const LAMP = new T.Vector3(.8, 10.5, -9);
@@ -31,7 +32,7 @@ export const U = {
   // squares: first and last one; which square has which part of the shadow sheet; how much of the sheet the near one leaves free
   uTw: { value: new T.Vector4(0, 0, 0, 0) }, uTs: { value: [0, 99, 99, 99, 99].map(i => new T.Vector4(i, i, 0, 0)) }, uTn: { value: new T.Vector2() },
   // the small map of the ground (field.js)
-  ...FU,
+  ...FU, ...(TUBE ? TB : {}),
   uP: { value: [] }, uC: { value: [] }, uR: { value: [] }, uRC: { value: [] },
 };
 export const COMMON = `precision highp float; precision highp sampler2DArray; uniform float uLine;
@@ -231,7 +232,7 @@ const SF = COMMON + `uniform float uSky; in vec3 vP; out vec4 o; void main(){ ve
   o=vec4(paper(c),1.); }`;
 export function materials() {
   const mk = (v, f, x = {}) => new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: U, vertexShader: v.replace('precision highp float;', ''), fragmentShader: f, ...x });
-  return { solid: mk(VS, FS(false), { side: T.DoubleSide }), cut: mk(VS, FS(true), { side: T.DoubleSide }), hull: mk(HV, HF, { side: T.BackSide }), line: mk(LV, LF, { side: T.DoubleSide }), road: mk(RV, RF), sky: mk(SV, SF, { side: T.BackSide, depthWrite: false }) };
+  return { solid: mk(VS, tubed(FS(false), 'solid'), { side: T.DoubleSide }), cut: mk(VS, tubed(FS(true), 'solid'), { side: T.DoubleSide }), hull: mk(HV, HF, { side: T.BackSide }), line: mk(LV, LF, { side: T.DoubleSide }), road: mk(RV, tubed(RF, 'road')), sky: mk(SV, SF, { side: T.BackSide, depthWrite: false }) };
 }
 const img = u => new Promise((k, x) => { const i = new Image(); i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => k(i)); i.onerror = x; i.src = new URL('./art/' + u, import.meta.url).href; });
 export async function textures(r) {

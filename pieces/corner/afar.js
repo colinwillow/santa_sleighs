@@ -82,7 +82,7 @@ let job = null; function work(ms) {
 export async function afar(S, cam) {
   if (!AFAR.on) return null;
   const list = await fetch(new URL('./people/far.bin', import.meta.url)).then(r => r.arrayBuffer()).catch(() => null), short = {}; if (list) { const D = new DataView(list), n = D.getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(list, 4, n))); let o = 4 + n; o += o % 2; for (const [who, body, ink, points, inked] of head) { (short[who] ||= []).push({ body: new Uint16Array(list, o, body), ink: new Uint16Array(list, o + body * 2, ink), points, inked }); o += (body + ink) * 2; } }
-  const few = new WeakMap(), shorter = (g, ids, n) => { let f = few.get(ids); if (!f) { if ((g.userData.plain ?? g.attributes.position.count) !== n) return g; const ids0 = ids; if (g.userData.tail?.length) { const { tail, whole } = g.userData, l = []; /* whole = points of a part that stays as it is, its triangles are in tail (walter_mouth.js: a hand that closes) */ for (let i = 0; i < ids0.length; i += 3) if (!(whole[ids0[i]] && whole[ids0[i + 1]] && whole[ids0[i + 2]])) l.push(ids0[i], ids0[i + 1], ids0[i + 2]); ids = new Uint32Array(l.length + tail.length); ids.set(l); ids.set(tail, l.length); } f = new T.BufferGeometry(); for (const k in g.attributes) f.setAttribute(k, g.attributes[k]); f.setIndex(new T.BufferAttribute(ids, 1)); few.set(ids0, f); } return f; };
+  const few = new WeakMap(), shorter = (g, ids, n) => { let f = few.get(ids); if (!f) { if ((g.userData.plain ?? g.attributes.position.count) !== n) return g; const ids0 = ids; if (g.userData.tail?.length) { const { tail, whole } = g.userData, l = []; /* whole = points of a part that stays as it is, its triangles are in tail (walter_mouth.js: a hand that closes) */ for (let i = 0; i < ids0.length; i += 3) if (!(whole[ids0[i]] && whole[ids0[i + 1]] && whole[ids0[i + 2]])) l.push(ids0[i], ids0[i + 1], ids0[i + 2]); ids = new Uint32Array(l.length + tail.length); ids.set(l); ids.set(tail, l.length); } if (g.userData.fix) ids = g.userData.fix(ids); f = new T.BufferGeometry(); for (const k in g.attributes) f.setAttribute(k, g.attributes[k]); f.setIndex(new T.BufferAttribute(ids, 1)); few.set(ids0, f); } return f; };
   const F = new T.Frustum(), M = new T.Matrix4(), ball = new T.Sphere(), eye = new T.Vector3(), mid = new T.Vector3(), was = [], at = new T.Vector3(); let near = 1; const state = new WeakMap();
   const lend = (m, g) => { was.push([m, m.geometry, m.layers.mask]); if (g) m.geometry = g; else m.layers.mask = 0; };
   // what mesh m is drawn as: undefined = as it is, null = not at all, WAIT = its simple shape is still being made
@@ -169,7 +169,7 @@ export async function afar(S, cam) {
     if (!F.intersectsSphere(ball)) { if (L) turn(R, want, false, forms); for (const m of all) if (m.layers.mask) lend(m, null); return; } if (!L || B.kit.trim /* part of the body lies under clothes and is not drawn (people/gloria_sweater.js) */) return;
     // his shadow on the ground is flat: the shortest list always does
     if (ink) for (const m of all) if (m !== ink && m.geometry === ink.geometry && m.isSkinnedMesh && m.layers.mask && m.visible) lend(m, shorter(m.geometry, L[1].ink, L[1].inked));
-    turn(R, want, true, forms);
+    B.whead?.far(want > 2 ? 2 : +(want > 0)); turn(R, want, true, forms);
   }
   const before = S.scene.onBeforeRender, after = S.scene.onAfterRender; let frame = 0, still = null, falling = 0, full = 0, cost = 0, calm = 0; const CALM = 50;
   S.scene.onBeforeRender = function (r, s, c, t) {

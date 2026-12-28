@@ -40,7 +40,7 @@ The clipboard: ticks, crosses with the name ringed, a question mark for whoever 
 ## Fuller street, steadier bangs (Dec 28, producer)
 - The red ones are spread along the whole street (`even` in deal.js). Every house that goes up warms Murray: he loads faster, from 1.65 s down to 1.15 (`ROCKET.warm`, `least`). An autopilot hits a house every 2.2 s on average; between two bangs there are 1.5 to 7 s, between any two hits never more than 5, most when it has to turn round at the end of the street.
 - **What pays for it** (`shell` in house.js): while a house stands, its insides, cut faces and the beams for afterwards are not sent to the graphics chip, nor what looks down or lies against a wall; far away also no crumbs; pieces that have come to rest go without the side they lie on. Same mesh, only another list of corners, so nothing is swapped that one could see. People from 3 m on in fewer triangles (`fewer.js`).
-- Measured at 390x844: two houses at once 150,000 triangles, 67 draws; four at once 162,000; with the kids 160,000 to 166,000 at level 1, for moments 174,000 from level 5 on (seven kids, eight ruins).
+- Measured at 390x844: two houses at once 150,000 triangles, 67 draws; four at once 162,000; with the kids mostly under 170,000, for moments 176,000 (level 1, two houses still burning) and 171,000 (level 6); houses at level 6 once 180,000 for a moment (two houses going up and an owner close by); brought home 130,000. Let the page run 2.5 s before measuring: the lighter people are loaded late.
 
 ## The kids (`kids.js`, `KIDS`)
 Start: all houses done, or 20 seconds left, and no rocket in the air and no house about to go. Then no rocket leaves the pipe any more: Murray shakes his head, a quilt with pillows lies over the crate, beside it stands the pot of cocoa. Seconds left over count as points.
@@ -48,4 +48,11 @@ Start: all houses done, or 20 seconds left, and no rocket in the air and no hous
 - He flies past, within 3.3 m they hop aboard; from 14 m on they paddle towards him. Aboard: blanket, mug, they sip, wave, bounce at every new one. Murray turns round and counts. The lens goes back a little so that all fit.
 - Whoever is missed comes down in the yard of a green house, sits in deep snow and waves. The cloth lies down beside him.
 - The clipboard counts them in hats: ticked, or up to the chin in snow.
-- **Stand-ins:** coat, hat, scarf to the nose. Colin models the real ones; a new model goes into `kid()` with the same parts (body, head, armL/R, legL/R, scarf, gift, mug, wrap, heap).
+- **Why they are in the air:** toys hold those roofs. A soldier with a key in his back and a bear close in on the kid that stands there with the cloth over its head (a lantern, a blip on the radar); it lifts off as the sleigh comes flying, they jump after it, look up, reach too far and slide down over the side into the snow (`roofs()` in `home.js`, `TOYS`).
+- **Where they sit:** low in the stern under the quilt, backs against the bench; Nick and Murray always stay in sight over their heads. The crate is taken away under the quilt.
+- **Brought home** (`home.js`, `HOME`): a cut to the diner. The sleigh comes in low, one after the other hops down into the heap of snow before the lit door, grown-ups with open arms and hot mugs, the sleigh goes on empty, the lens goes nearer, then the clipboard. About 3.5 s; nobody stays aboard. Nobody caught = no such scene.
+- Further than `KIDS.far` a kid is a plain figure (`kidfar`), owners are not drawn beyond 70 m.
+- **Stand-ins:** the kids (big head, small body, open face, scarf under the chin) and the four grown-ups (`grown`). Colin models the real ones; a new kid goes into `kid()` with the same parts (body, head, armL/R, legL/R, scarf, gift, mug, wrap, heap).
+
+## Pictures in the graphics card
+On a phone 132 MB by `VITALS.tex` (peak the same; limit 150). It was 193, because `LOOK.lean` was only set for the street; it is now set for every page in `pieces/corner/strips.js`. Count with `VITALS`, never from the scene: phones let the picture go once it is uploaded.
