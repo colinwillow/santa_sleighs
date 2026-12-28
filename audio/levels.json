@@ -446,7 +446,6 @@
 "k_plasma_hit.jxa":[-10.2,-13.6,1,0,"shots",null],
 "k_pop.jxa":[-10.3,-21.2,1,0,"small things",null],
 "k_powerup.jxa":[-7.3,-21.2,1,0,"small things",null],
-"k_slam.jxa":[-3.4,-22.8,1,0,"hits",null],
 "k_swoosh_1.jxa":[-15.8,-16.8,0.51,0,"swishes",["cars","drift","houses","slope"]],
 "k_swoosh_2.jxa":[-13.6,-16.8,0.6,0,"swishes",["cars","drift","slope"]],
 "k_swoosh_3.jxa":[-18,-16.8,0.5,0,"swishes",["cars","slope"]],
