@@ -7,6 +7,7 @@ import { U, materials } from '../pieces/corner/look.js';
 import { say, hum, soon, playing, addSounds, EAR } from './sound.js';
 import { voice } from './voices.js';
 import { sheet, LOOK } from '../pieces/corner/strips.js';
+import { share } from '../pieces/corner/share.js';
 import { pack } from './pack.js';
 
 export const SETS = ['street', 'yard', 'houses', 'homestreet', 'home', 'diner', 'club', 'guns', 'cars', 'monsters', 'snowmen', 'weapons', 'finds', 'junk', 'read', 'wear', 'summer', 'deer'];
@@ -36,8 +37,8 @@ export async function materialsFor(set, self = 1) {
 
 // making something big while he plays: PAUSE.on = async () => { wait for the next frame when this one has had enough }. null = all at once
 export const PAUSE = { on: null };
-// without PAUSE.on: nothing waits before the first picture, and once he plays every frame gives at most 6 ms to building
-let begun = 0; const rest = () => PAUSE.on ? PAUSE.on() : !LOOK.play || performance.now() - begun < 6 ? null : new Promise(k => requestAnimationFrame(() => { begun = performance.now(); k(); }));
+// without PAUSE.on: nothing waits before the first picture, and once he plays all builders together get one small share of a frame (pieces/corner/share.js)
+const rest = () => PAUSE.on ? PAUSE.on() : share();
 class Parts {
   constructor() { this.list = new Map(); this.solids = []; this.lights = []; this.spots = {}; this.puts = []; this.panes = []; }
   // a part that can move: its own origin (the hinge) at `at`, in the axes of `parent`
@@ -147,9 +148,11 @@ export function place(S, A, x, z, yaw = 0, o = {}) {
   const B = list.filter(l => l.bump), Z = Object.keys(A.acts).filter(k => A.acts[k].near).map(k => ({ k, on: false })), w = new T.Vector3(); let vx = 0, vz = 0;
   A.bumps = B.length || Z.length ? (P, dt) => { if (Z.length) { A.root.worldToLocal(w.copy(P.pos)); for (const z of Z) { const [x, d, R] = A.acts[z.k].near, on = Math.hypot(w.x - x, w.z - d) < R + (z.on ? .15 : 0); if (on !== z.on) { z.on = on; A.act(z.k, on); } } } for (const l of B) { const e = l.e, C = Math.cos(e.yaw || 0), N = Math.sin(e.yaw || 0), dx = P.pos.x - e.x, dz = P.pos.z - e.z; let nx = dx, nz = dz, gap; if (e.r != null) gap = Math.hypot(dx, dz) - e.r; else { const u = C * dx - N * dz, w = N * dx + C * dz, a = u - T.MathUtils.clamp(u, -e.hx, e.hx), b = w - T.MathUtils.clamp(w, -e.hz, e.hz); gap = Math.hypot(a, b); nx = C * a + N * b; nz = -N * a + C * b; } const d = Math.hypot(nx, nz) || 1, on = l.in && gap < .36 && P.pos.y < e.y1 && P.pos.y + 1.7 > e.y0; l.wait -= dt; if (on && !l.on && l.wait <= 0 && -(vx * nx + vz * nz) / d > 1 && (!l.then ? A.hit(l.bump) : A.state[l.bump].to ? A.state[l.bump].k === 1 && A.hit(l.then) : (A.act(l.bump, 1), true))) l.wait = 1; l.on = on; } vx = P.vel.x; vz = P.vel.z; } : null;
   // something that goes places by itself (a cart): roam({ A, P, S, dt, own, go, H }) from build() is called every frame; go(x, z, yaw, y, solid) stands it somewhere else, stops and all; own = its stops in S.solids
+  // off the stage for a while, and back (pieces/town/shelf.js)
+  let kept5 = null; A.root.userData.stops = on => { if (!on && !kept5) { kept5 = list.filter(l => S.solids.includes(l.e)); for (const l of kept5) out(l.e); } else if (on && kept5) { for (const l of kept5) if (!S.solids.includes(l.e)) S.solids.push(l.e); kept5 = null; } };
   const own = new Set(list.map(l => l.e)), go = A.go = (X, Zz, w, Y = S.ground(X, Zz), solid = true) => { const k = A.root.scale.x, C = Math.cos(w) * k, N = Math.sin(w) * k; A.root.position.set(X, Y, Zz); A.root.rotation.y = w; for (const l of list) { const s = l.s, a = s.r != null || s.hx != null ? s.x : (s.x0 + s.x1) / 2, d = s.r != null || s.hx != null ? s.z : (s.z0 + s.z1) / 2; l.e.x = X + C * a + N * d; l.e.z = Zz - N * a + C * d; l.e.y0 = Y + s.y0 * k - .5; l.e.y1 = Y + s.y1 * k; if (s.r == null) l.e.yaw = w + (s.yaw || 0); if (solid !== S.solids.includes(l.e)) solid ? S.solids.push(l.e) : out(l.e); } };
   A.roam = A.got.roam ? (P, dt, H) => A.got.roam({ A, P, S, dt, own, go, H }) : null;
-  return () => { lift?.(); dark(); A.drift?.off(); S.here.delete(A); S.scene.remove(A.root); for (const l of list) out(l.e); A.stops = A.bumps = A.roam = A.go = null; };
+  return () => { delete A.root.userData.stops; lift?.(); dark(); A.drift?.off(); S.here.delete(A); S.scene.remove(A.root); for (const l of list) out(l.e); A.stops = A.bumps = A.roam = A.go = null; };
 }
 
 // Once a frame, after Santa and the camera have moved, for everything that stands in the street: list = the assets, who = Santa: what santa() gives back (with it he can hold on to things, ride.js), or only his P (pos, vel; still: true = nobody walks there, only the walls are put back); eye = the camera's position.

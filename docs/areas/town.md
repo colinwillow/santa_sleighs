@@ -262,3 +262,11 @@ START leads into the town: `?town=3&begin=1`, and in every other `?town=3` the s
 - **The back country's camera** (`CHASE.bank`, assets/road/chase.js): higher when a tight turn swings it out over the bank; at least 2 m above the snow there, 1.3 before.
 - **Entries** `at=scrap`, `at=slope`, `at=bridge`: he arrives looking at what is there, and what stands round that spot loads first (`BEGIN` in place/index.js, `WAYS` in town/index.js); the slope waits until its run lies there.
 - **Counting triangles:** only frames where every step is drawn. `CORNER.step(dt, true)` adds the skipped one to the next, which is how 186,000 on Home Street came about; walked past the mail truck it is at most 164,000.
+
+## What is built when, and what leaves (STREET, Dec 28, for the frame rate on his phone)
+- **One share of a frame for all builders:** `await share()` (`pieces/corner/share.js`): 2.5 ms a frame on a phone, 1.5 when it is behind, 5 for what he stands before, nothing while somebody is after him. Never a budget of one's own. `SHARE.rush.<name> = true` = pressing.
+- **Light versions first, from files:** the 40 things placed by hand in `layouts/town3.json` have their light version in `place/light/one/` too (`thumbs.mjs layouts` makes them; ship.sh does it when the layout changes). They stand from the start. The real one is made from 36 m on (`OWN` in place/index.js), places from 84 m on (`NEAR.make`). `TN.ready` therefore stays false for long: ask `TN.near`.
+- **The shelf** (`pieces/town/shelf.js`): what has been invisible for 1.6 s leaves the scene, what stops him there goes beyond 26 m. Making it `visible` again brings it back at once; nobody has to know about it. `root.userData.unshelved = true` keeps a thing in; `?shelf=0` switches it off.
+- **Club and gun shop** (`pieces/town/room.js`): the front with a shut door stands until the room with its people is complete; then the door can open.
+- **Garage seen from outside:** hidden triangles from `garage_seen.json` (`node tools/garage_seen.mjs`, again after a change to the garage).
+- **Lap before and after:** `docs/areas/frame.md`. Still over the limits: before the diner looking down Main Street, and right after the club.

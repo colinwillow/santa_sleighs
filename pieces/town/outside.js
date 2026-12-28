@@ -11,9 +11,10 @@ import { sounds } from '../../assets/cars/fly/sound.js';
 import { shift } from '../../assets/cars/drive/seat.js';
 import { BRIDGE, LONG, MID, way, along, bridge } from './bridge.js';
 import { level } from './hills.js';
+import { share } from '../corner/share.js';
 import { DRIFT } from './plan3.js';
-// load: so near the bridge the country is made; early: or so many seconds after the start; bit: ms of work a picture; air: how clear the night is out there, far: metres one sees; past: metres past the middle before it changes (and back); arch: metres from the end of the bridge to the arch; room: how far beside the middle still counts as inside
-export const OUT = { load: 95, early: 14, bit: 5, air: 105, far: 950, past: .6, arch: 13, room: BRIDGE.half + .5, near: 34, gone: 150, lamps: 3, lamp: 3.4, /* the eye: this high at most under the beams, it begins to sink so many metres before the mouth; seconds from the town's camera at the wheel to the open road's and back */ eye: 3.05, sink: 15, glide: 1.1 };
+// load: so near the bridge the country is made, a little every picture (../corner/share.js), and from `soon` metres on it goes first; hang: only so near the bridge it is in the scene at all; air: how clear the night is out there, far: metres one sees; past: metres past the middle before it changes (and back); arch: metres from the end of the bridge to the arch; room: how far beside the middle still counts as inside
+export const OUT = { load: 95, soon: 40, hang: 45, air: 105, far: 950, past: .6, arch: 13, room: BRIDGE.half + .5, near: 34, gone: 150, lamps: 3, lamp: 3.4, /* the eye: this high at most under the beams, it begins to sink so many metres before the mouth; seconds from the town's camera at the wheel to the open road's and back */ eye: 3.05, sink: 15, glide: 1.1 };
 // the camera ducks under the beams, and goes over softly from one way of following a car to the other
 function eyes(cam, him) {
   const off = new T.Vector3(), q0 = new T.Quaternion(), e0 = new Float32Array(16), last = { off: new T.Vector3(), q: new T.Quaternion(), e: new Float32Array(16) }, a = new T.Vector3(), b = new T.Vector3(), q = new T.Quaternion(), own = new Float64Array(16); let t = 0, lent = false;
@@ -30,20 +31,20 @@ let X0 = null; export function prepare(S) {
   const base = S.ground; S.ground = (x, z) => inside(x, z) ? .035 : X0?.out ? X0.A.at(x, z, X0.lev).y : base(x, z);
 }
 export function outside(S, r, cam, H, TW) {
-  const { P, B, C } = H, PL = globalThis.PLACE, X = X0 = { out: false, show: 'town', ready: false, lev: 1e9, A: null, home() { flip(false); } }, BR = bridge(S.mats); S.scene.add(BR.root); S.solids.push(...BR.solids);
-  let step = false, root = null, L = null, RO = null, DS = null, moonless = null, job = null, t0 = 0, gone = [], keep = null, T0 = 0, air = U.uAir.value, lit = false; const focus = new T.Vector3(), v = new T.Vector3(), w = new T.Vector3(), lamp0 = new T.Vector3(), dir = new T.Vector3();
+  const { P, B, C } = H, PL = globalThis.PLACE, X = X0 = { out: false, d: 1e9, show: 'town', ready: false, lev: 1e9, A: null, home() { flip(false); } }, BR = bridge(S.mats); S.scene.add(BR.root); S.solids.push(...BR.solids);
+  let step = false, root = null, L = null, RO = null, DS = null, moonless = null, job = null, gone = [], keep = null, T0 = 0, air = U.uAir.value, lit = false; const focus = new T.Vector3(), v = new T.Vector3(), w = new T.Vector3(), lamp0 = new T.Vector3(), dir = new T.Vector3();
   // ---- the country, made while he is still in the town, a few milliseconds a picture
-  const rest = async () => { if (performance.now() - t0 > OUT.bit) { await nap(); t0 = performance.now(); } };
+  const rest = () => share(X.d < OUT.soon);
   X.load = () => job ||= (async () => {
     const [{ area, turned }, { view }, { roam }, { moon, MOON, W }, { RIDES }] = await Promise.all([import('../../assets/road/area.js'), import('../../assets/road/view.js'), import('../../assets/road/roam.js'), import('../../assets/slope/land.js'), import('../../assets/road/rides.js')]), J0 = await (await fetch(new URL('../../assets/road/areas/back_country.json', import.meta.url))).json();
     // the end of its road comes to lie at the end of the bridge, and the road runs on into it as far as the bend
     const p = J0.roads.find(q => q.id === J0.gate.road).p, [ex, ez, ey] = p[p.length - 1], E = way(LONG), on = []; for (let s = LONG - 5; s > MID - 5; s -= 5) { const q = way(s); on.push([q.x, q.z, -.2]); /* under the boards */ } let far = 0; for (let i = 0, a = [E.x, E.z]; i < on.length; i++) { far += Math.hypot(on[i][0] - a[0], on[i][1] - a[1]); a = on[i]; }
-    const A = X.A = area(turned(J0, { x: E.x + ex, z: E.z + ez, y: -ey }, on, far + OUT.arch - J0.gate.back)); { const at = A.at; /* the boards of the bridge lie over it */ A.at = (...q) => { const o = at(...q); if (q[0] > BRIDGE.at[0] || q[0] < -150) return o; const l = along(q[0], q[1]); if (l.s > 0 && l.s < LONG + 7 && Math.abs(l.u) < OUT.room) { /* no step at its end, or a car flies off it */ const k = clamp((LONG + 7 - l.s) / 14); o.y += (.035 - o.y) * k * k * (3 - 2 * k); o.ice = 0; } return o; }; } await nap(); t0 = performance.now(); Object.assign(X, { W, MOON, RIDES, moonless: null });
+    const A = X.A = area(turned(J0, { x: E.x + ex, z: E.z + ez, y: -ey }, on, far + OUT.arch - J0.gate.back)); { const at = A.at; /* the boards of the bridge lie over it */ A.at = (...q) => { const o = at(...q); if (q[0] > BRIDGE.at[0] || q[0] < -150) return o; const l = along(q[0], q[1]); if (l.s > 0 && l.s < LONG + 7 && Math.abs(l.u) < OUT.room) { /* no step at its end, or a car flies off it */ const k = clamp((LONG + 7 - l.s) / 14); o.y += (.035 - o.y) * k * k * (3 - 2 * k); o.ice = 0; } return o; }; } await nap(); Object.assign(X, { W, MOON, RIDES, moonless: null });
     root = X.root = new T.Group(); root.name = 'backcountry'; root.userData.keep = true; root.visible = false; const stage = X.stage = Object.create(S, { scene: { value: root } });
     L = X.L = await view(stage, A, { rest }); const snd = sounds(cam, {}, { thud: ['impact_thud_a_1.jxa', 'impact_thud_a_2.jxa'], clang: ['imp_metal_hit_03.jxa', 'imp_metal_hit_04.jxa'], snow: ['br_snow_1.jxa', 'br_snow_2.jxa', 'br_snow_3.jxa'] });
     RO = X.RO = roam(stage, A, L, H, cam, snd); /* only during his own step: whoever hangs something new onto his step meanwhile gets the plain one */ RO.on = () => X.out && step; for (const s of BR.solids) RO.add(s); const { dress } = await import('../../assets/road/dress.js'); await rest(); DS = X.DS = await dress(stage, A, L, { add: RO.add, solid: () => RO.fresh() }); await nap();
     // everything once through the graphics chip, a few things a picture
-    S.scene.add(root); await Promise.race([r.compileAsync(root, cam, S.scene).catch(() => {}), new Promise(k => setTimeout(k, 4000))]); const aside = new T.WebGLRenderTarget(4, 4), list = []; root.traverse(m => { if (m.isMesh) list.push(m); }); t0 = performance.now();
+    S.scene.add(root); await Promise.race([r.compileAsync(root, cam, S.scene).catch(() => {}), new Promise(k => setTimeout(k, 4000))]); const aside = new T.WebGLRenderTarget(4, 4), list = []; root.traverse(m => { if (m.isMesh) list.push(m); });
     for (const m of list) { await rest(); const f = m.frustumCulled, k = m.layers.mask, l = cam.layers.mask, vis = []; for (let o = m; o; o = o.parent) { vis.push([o, o.visible]); o.visible = true; } m.frustumCulled = false; m.layers.set(9); cam.layers.set(9); r.setRenderTarget(aside); r.render(S.scene, cam); r.setRenderTarget(null); cam.layers.mask = l; m.layers.mask = k; m.frustumCulled = f; for (const [o, q] of vis) o.visible = q; }
     aside.dispose(); X.ready = true; })().catch(e => { console.warn('back country', e); X.broken = true; });
   // ---- which land is drawn
@@ -78,7 +79,8 @@ export function outside(S, r, cam, H, TW) {
   const him = () => { const D = window.DRIVE; return D?.riding?.() && (D.J.state === 'drive') ? D.J.pos : P.pos; };
   const EY = eyes(cam, him);
   X.before = dt => { EY.back();
-    T0 += dt; const p = him(), a = inside(p.x, p.z), d = Math.hypot(p.x - BRIDGE.at[0], p.z - BRIDGE.at[1]); if (!job && window.READY && (d < OUT.load || T0 > OUT.early && !window.OPEN && !document.body.classList.contains('ttl'))) X.load();
+    T0 += dt; const p = him(), a = inside(p.x, p.z), d = Math.hypot(p.x - BRIDGE.at[0], p.z - BRIDGE.at[1]); X.d = d; if (!job && window.READY && d < OUT.load && !document.body.classList.contains('ttl')) X.load();
+    if (X.ready) { const on = X.out || X.show === 'out' || d < OUT.hang; if (on !== !!root.parent) on ? S.scene.add(root) : root.removeFromParent(); }
     if (a) { if (!X.out && a.s > MID + OUT.past) { if (X.ready) flip(true); else { /* not made yet: he gets no farther for this moment */ const q = way(MID); p.x = q.x; p.z = q.z; const D = window.DRIVE; if (D?.riding?.()) D.J.v = Math.min(D.J.v, 0); else P.vel.set(0, 0, 0); } } else if (X.out && a.s < MID - OUT.past) flip(false); }
     else if (X.out && p.x > BRIDGE.at[0] + 6) flip(false); else if (!X.out && X.ready && p.x < BRIDGE.at[0] - 30) flip(true);
     if (!X.out) return false; const D = window.DRIVE, on = D?.riding?.() ? D : cars().find(D => D.riding?.()); if (on && own?.D !== on) { on.outside = true; own = car(on); } S.ride = !!on; S.trail = on ? 9 : 5; RO.me = on ? own : null; if (on) { RO.act = on.J; S.drive = on.J; if (window.DRIVE !== on) window.DRIVE = on; }

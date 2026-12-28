@@ -98,7 +98,25 @@ From here on with the old street in the same run. This run had the sampler on an
 
 **The longest pictures** (`--long`): in the club 160 ms, 90 of it shaders seen for the first time; before the club 89 ms (36 of it the garbage collector), 73 ms where `afar.js` measures the house for the first time; coming out 130 ms, 97 of it the garbage collector; at the start 101 ms (`thin.js`, `swap`), 73 ms (`closed.js` builds).
 
-## Step 4: the long single pictures
+## Step 4: building, loading and zones (STREET, Dec 28)
+With steps 1 and 2 in it. Walked round the club's stage rail: straight from (51.5, -72.5) to the door the walker hangs on its corner until the 90 s are over, now and then for the rest of the lap (rows with the same count of nodes: throw that run away). A person walks round it, the way to the door is free.
+| place | step ms | of it render | matrices | p95 | longest | nodes | auto | meshes | visible | skinned | draws | k tris | geometries | textures | shaders | MB pic | MB buf | heap | solids | ground us |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| start, just tapped | 15.5 | 4.6 | 0.6 | 26.5 | 79 | 1086 | 1069 | 727 | 414 | 45 | 165 | 158 | 431 | 63 | 118 | 98 | 55 | 352 | 177 | 0.4 |
+| start, 20 s later | 9.9 | 3.2 | 0.5 | 13.2 | 20 | 1086 | 1069 | 727 | 414 | 45 | 165 | 158 | 431 | 63 | 118 | 98 | 55 | 343 | 177 | 0.7 |
+| the sign street | 14.9 | 4.1 | 0.8 | 23.4 | 36 | 1350 | 1329 | 829 | 414 | 60 | 126 | 109 | 468 | 65 | 126 | 98 | 66 | 426 | 182 | 0.9 |
+| corner of Home Street | 18.1 | 5.0 | 1.1 | 36.9 | 73 | 1608 | 1587 | 958 | 523 | 72 | 126 | 158 | 493 | 69 | 132 | 93 | 76 | 557 | 205 | 0.7 |
+| Main Street | 24.5 | 6.3 | 1.4 | 44.5 | 126 | 1652 | 1628 | 990 | 549 | 79 | 115 | 135 | 572 | 77 | 146 | 104 | 86 | 641 | 412 | 0.4 |
+| before the club | 24.1 | 5.9 | 1.2 | 41.4 | 62 | 1920 | 1895 | 1115 | 556 | 96 | 106 | 138 | 867 | 77 | 147 | 118 | 97 | 806 | 408 | 0.7 |
+| in the club | 20.5 | 6.2 | 1.3 | 29.9 | 199 | 1898 | 1875 | 1127 | 646 | 116 | 128 | 150 | 1540 | 86 | 173 | 137 | 140 | 721 | 470 | 0.8 |
+| out again | 25.1 | 7.4 | 1.7 | 36.2 | 85 | 2124 | 2099 | 1388 | 669 | 107 | 197 | 196 | 1651 | 88 | 173 | 109 | 155 | 645 | 700 | 0.7 |
+| Main Street, back | 21.7 | 6.0 | 1.6 | 35.8 | 77 | 1715 | 1690 | 1040 | 599 | 79 | 168 | 154 | 1676 | 89 | 187 | 99 | 167 | 727 | 266 | 0.4 |
+| Home Street | 21.5 | 6.2 | 1.5 | 38.1 | 74 | 2210 | 2185 | 1447 | 758 | 94 | 137 | 139 | 1777 | 92 | 201 | 94 | 196 | 749 | 293 | 0.6 |
+| his end of it | 17.8 | 4.5 | 1.4 | 27.5 | 53 | 1891 | 1866 | 1219 | 629 | 81 | 106 | 123 | 1859 | 93 | 219 | 94 | 202 | 856 | 226 | 0.7 |
+| back at the corner | 18.1 | 4.8 | 1.5 | 26.5 | 50 | 1999 | 1973 | 1384 | 603 | 77 | 97 | 85 | 1789 | 98 | 228 | 94 | 204 | 732 | 229 | 0.6 |
+| where he began | 16.2 | 4.3 | 1.2 | 24.8 | 47 | 1822 | 1793 | 1272 | 472 | 70 | 75 | 75 | 1369 | 96 | 230 | 99 | 199 | 759 | 202 | 0.6 |
+
+## Step 5: the long single pictures
 Goal: nothing over 50 ms on the lap. NOT reached: the longest at a place is now 35 to 140 ms here, with the sampler on.
 
 | cause | before | now |
@@ -119,3 +137,27 @@ New: `pieces/corner/warm.js` looks for materials nobody has drawn yet and has on
 **Still over 50 ms, with the owner:** `closed.js` build 60 (STREET, in slices with `share()`); the women's shaders 40 (STREET, made before the door); `fade.js` compiles all at once 24; the fist finding its grip on a new weapon 34; the garbage collector.
 
 The rows of the old street in two runs on Dec 28 (6.3 and 6.5 ms) were too low: a mistake of mine had thrown the mailman out of it for an hour, never pushed.
+
+### The whole lap with STREET's step 4 and this one together
+The machine's speed changes from run to run (the old street: 6 to 11 ms), so only "x the old street" can be compared with other runs. He stands still in the old street and walks on most of the lap.
+
+| place | script ms | x the old street | objects | draws | k tris | longest ms |
+|---|---|---|---|---|---|---|
+| THE OLD STREET ALONE | 9.2 | 1.0 | 1891 | 161 | 154 | 27 |
+| start, just tapped | 20.7 | 2.2 | 1089 | 167 | 168 | 88 |
+| start, 20 s later | 10.9 | 1.2 | 1089 | 165 | 158 | 37 |
+| the sign street | 14.9 | 1.6 | 1349 | 126 | 109 | 42 |
+| corner of Home Street | 15.6 | 1.7 | 1529 | 123 | 157 | 36 |
+| Main Street | 25.2 | 2.7 | 1715 | 106 | 152 | 104 |
+| before the club | 22.9 | 2.5 | 1634 | 103 | 131 | 119 |
+| in the club | 18.0 | 2.0 | 1897 | 124 | 150 | 136 |
+| out again | 19.0 | 2.1 | 2089 | 194 | 188 | 73 |
+| Main Street, back | 17.0 | 1.8 | 1581 | 167 | 154 | 71 |
+| Home Street | 15.4 | 1.7 | 1945 | 140 | 138 | 47 |
+| his end of it | 14.7 | 1.6 | 1997 | 112 | 131 | 49 |
+| back at the corner | 16.1 | 1.8 | 2000 | 94 | 84 | 37 |
+| where he began | 11.2 | 1.2 | 1820 | 76 | 76 | 76 |
+
+The limit of 1.3 x is reached in two rows, standing at the start and at the end. The rest is at 1.6 to 2.7, worst on Main Street, before the club and just after the tap. Over the limits for draws and triangles: only coming out of the club (194 / 188,000), looking down Main Street; STREET is on it.
+
+The tool: two monsters often wait right on the route before the club's door, and he does not fight here. After three seconds he is put past them (the tool says how often). Rows "out again" from before that can have been measured inside the door.
