@@ -2,6 +2,7 @@
 //   const g = await peek(roots, gate, ring, rest)   a group in the world's axes, not in the scene yet;   drop(g) = its memory back
 // gate = { x0, x1, y1, z }: the opening, the street lies at smaller z. ring = { eyes: [[x, y, z] ...], near: z of the nearest eye, px: what is smaller than that seen from there is left out }. rest() = a pause between two pieces, so that no frame waits for it.
 import * as T from 'three';
+import { hidden } from './hidden.js';
 // what is a lot of triangles is poured into blocks of the room, so many across and so many deep, and see(g, camera) sends only those in the picture and in the slice behind the open gate: from beside it that is a part of them. most = below that many triangles one block does
 const BLOCK = { across: 4, deep: 2, most: 2500, room: .12 }, sight = new T.Frustum(), look4 = new T.Matrix4(), from = new T.Vector3();
 // what of the gate is in the picture, as a polygon; a block has to lie behind that. Nothing of the gate in the picture: nothing of the room either
@@ -15,9 +16,10 @@ export const see = (g, cam, gate) => {
 };
 const KEYS = ['position', 'normal', 'color', 'uv', 'aK'], INK = ['aA', 'aB', 'aC', 'aS'];
 export const drop = g => { g?.traverse(m => m.geometry?.dispose()); g?.removeFromParent(); };
+//   thin: also leave out what is hidden behind other things in there (hidden.js); takes a few seconds, spread over the pictures
 //   prep(): called just before everything is read, gives back what undoes it (parts that only step aside for the camera are put back that long)
-export async function peek(roots, gate, ring, rest, prep) {
-  const a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3(), n = new T.Vector3(), n3 = new T.Matrix3(), bag = new Map(), out = new T.Group(), { eyes, px, near } = ring;
+export async function peek(roots, gate, ring, rest, prep, thin) {
+  const a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3(), n = new T.Vector3(), c0 = new T.Vector3(), n3 = new T.Matrix3(), bag = new Map(), out = new T.Group(), { eyes, px, near } = ring;
   const through = (e, x, y, z, r) => { if (z < gate.z - .25) return true; const t = (gate.z - e[2]) / (z - e[2] || 1e-6), X = e[0] + (x - e[0]) * t, Y = e[1] + (y - e[1]) * t, q = r * t + .06; return X > gate.x0 - q && X < gate.x1 + q && Y < gate.y1 + q; };
   // the kit's packed meshes (assets/pack.js) only draw what these hold
   const all = [], undo = prep?.(); for (const o of roots) { o.updateMatrixWorld(true); o.traverseVisible(m => { if (m.isMesh && !m.isSkinnedMesh && !m.userData.packed && m.geometry.attributes.position) all.push({ m, W: m.matrixWorld.clone() }); }); }
@@ -31,6 +33,9 @@ export async function peek(roots, gate, ring, rest, prep) {
         if (eyes.some(e => { if (!two) { const dx = e[0] - x, dy = e[1] - y, dz = e[2] - z; if (n.x * dx + n.y * dy + n.z * dz < -.03 * Math.hypot(dx, dy, dz)) return false; } return through(e, x, y, z, r); })) put(x, z, ...l); } }
     keep.forEach((l, i) => { (B.cells[i] ||= []).push([m, l, W]); }); await rest?.();
   }
+  // what stands behind something else from everywhere out there goes; a line shorter than its room is wide goes with it
+  if (thin) { const V = hidden(gate, eyes), flat = [], at = []; for (const B of bag.values()) { const clear = B.m.material.transparent || B.m.material.side === T.BackSide || B.m.renderOrder > 0; for (const c of B.cells) for (const e of c || []) { const [m, l, W] = e, g = m.geometry, p = g.attributes.position, A = g.attributes.aA, Z = g.attributes.aB; if (B.ink) for (const i of l) { a.fromBufferAttribute(A, i).applyMatrix4(W); b.fromBufferAttribute(Z, i).applyMatrix4(W); c0.copy(a).lerp(b, .5); flat.push(a.x, a.y, a.z, b.x, b.y, b.z, c0.x, c0.y, c0.z); } else for (let i = 0; i < l.length; i += 3) { const o = flat.length; for (let k = 0; k < 3; k++) { a.fromBufferAttribute(p, l[i + k]).applyMatrix4(W); flat.push(a.x, a.y, a.z); } if (!clear) V.add(...flat.slice(o)); } at.push([B, e]); } await rest?.(); }
+    const S = await V.look(Float32Array.from(flat), rest); let o = 0; for (const [B, e] of at) { const l = e[1], z = B.ink ? 1 : 3, keep = []; for (let i = 0; i < l.length; i += z) if (S[o++]) for (let k = 0; k < z; k++) keep.push(l[i + k]); B.n -= (l.length - keep.length) / z * (B.ink ? 2 : 1); e[1] = keep; } }
   const pour = []; for (const B of bag.values()) { const l = B.cells.filter(Boolean), sill = B.cells[BLOCK.across * BLOCK.deep]; if (B.n < BLOCK.most) { if (l.length) pour.push({ ...B, list: l.flat(), block: !sill }); } else for (const list of l) pour.push({ ...B, list, block: list !== sill }); }
   for (const { m, ink, list, k, block } of pour) { const count = list.reduce((s, l) => s + l[1].length, 0); if (!count) continue; const g = ink ? new T.InstancedBufferGeometry() : new T.BufferGeometry(), box = new T.Box3();
     for (const name of k) { const like = list[0][0].geometry.attributes[name], size = like.itemSize, norm = like.normalized, arr = new like.array.constructor(count * size); let o = 0; for (const [q, keep, W] of list) { const at = q.geometry.attributes[name], z = at.itemSize, s = W.getMaxScaleOnAxis(); n3.getNormalMatrix(W);

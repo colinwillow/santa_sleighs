@@ -1,0 +1,13 @@
+{ "name": "End of the road", "ground": "empty", "things": [
+  ["places/road_end",-0.5,-9,0,100],
+  ["places/road_straight",-0.5,17,0,100],
+  ["houses/stairs",-9.4,-4.5,90,100],
+  ["houses/narrow",8.6,-6.0,270,100],
+  ["houses/bungalow",-9.6,12,90,100],
+  ["houses/tower",9.6,11,270,100],
+  ["cars/sedan",5.4,1.5,196,100],
+  ["street/pole",4.6,2.4,0,100],
+  ["street/pole",-4.6,-8.6,0,100],
+  ["yard/pine",-9.6,-14.8,40,100],
+  ["yard/pine",10.4,-15.6,150,100]
+] }

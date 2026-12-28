@@ -18,7 +18,9 @@ const s = new T.Vector3();
 // v = the direction the lamp gives, already of length 1
 export function sunlit(v) { const k = SUN.now; if (k > 0) { s.copy(SUN.dir); v.lerp(s, k).normalize(); } return v; }
 // for a shadow that is drawn from a camera close by: never flatter than DAY.most
-export function sunhigh(v) { const k = SUN.now; if (k > 0) { s.copy(SUN.dir); s.y = Math.max(s.y, Math.hypot(s.x, s.z) / DAY.most); v.lerp(s.normalize(), k).normalize(); } return v; }
+// a great fire near him (assets/houses/blast.js): his shadow falls away from it, long. dir = towards the fire, k = how strongly, 0..1
+export const BLAZE = { dir: new T.Vector3(0, .4, -1).normalize(), k: 0 };
+export function sunhigh(v) { if (BLAZE.k > 0) return v.lerp(BLAZE.dir, BLAZE.k).normalize(); const k = SUN.now; if (k > 0) { s.copy(SUN.dir); s.y = Math.max(s.y, Math.hypot(s.x, s.z) / DAY.most); v.lerp(s.normalize(), k).normalize(); } return v; }
 const f = n => n.toFixed(3); export const v3 = n => `vec3(${DAY[n].map(f).join(',')})`;
 // for the shaders, after uDay and uSun are there
 export const GLSL = `
