@@ -11,4 +11,7 @@ h=np.array([r[2][0] for r in R])+.0045;h=(h+h[::-1])/2;o=np.array([np.hypot(np.s
 a=np.minimum(np.arange(41),40-np.arange(41));f=sm(a,2.5,5.5);h=np.minimum(h,.146);h=o*(1-f)+h*f
 for _ in range(2): h[1:-1]=np.maximum(h[1:-1],(h[:-2]+h[2:])/2)
 RING=[round(float(x),4) for x in h]
+# his hair lies under the strap, not through it: what stands out there is tied down to it
+_v=P1-at_;_a=np.arctan2(_v@X,_v@Z)/(2*np.pi)%1*40;_r=np.hypot(_v@X,_v@Z);_h=abs(_v@Q);_k=(1-sm(_h,.020,.050))*sm(np.minimum(_a,40-_a),9.5,11)*(side==0)*(P1[:,1]>.0);_t=np.interp(_a,np.arange(41),RING)-.005;_n=np.where(_r>_t,1+(_t/np.maximum(_r,1e-6)-1)*_k,1.)
+P1[:]=P1+(_n-1)[:,None]*((_v@X)[:,None]*X+(_v@Z)[:,None]*Z)
 if __name__=='__main__': print(RING)

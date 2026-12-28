@@ -52,6 +52,7 @@ Where the built part stops there is a reason one can see (`ends.js`): west a fal
 - `santa/body.js` (shared): where the camera cuts a wall away, an elbow that reached behind the cut was drawn as a black hole. He is never cut any more. What he holds still is (`look.js`, everybody's material): with his back to the door the end of the cane can be missing.
 
 ## The conversation (Dec 26): `pieces/town/karen.js`
+- HER MOUTH IS DRAWN (Colin, Dec 28: flat mouths for most characters, like Skip): eight drawings (docs/vision/gen_karenmouths.py), laid on her own paint by tools/talk/mouths_on.py (karen.json), shown by people/mouths.js; the bone `jaw` stays shut. Which mouth when: tools/talk/lips.py <audio names> writes people/lips.json from the recording, for any voice. A new character: closed smooth mouth, front picture, eight edits, mouths_on.py, `mouths` in WHO (santa/body.js).
 - She stands in his drive the first time he comes out through the open gate. `street.html?town=2&karen=1` begins right there; `?karen=0`: never; `?at=street`: without her. Once per visit.
 - **Taps** (`assets/scene.js`, the same for every scene with speech, the garage opening uses it too): without sound the scene waits, alive, until the first tap; that one only switches the sound on. After that a tap does nothing. Skipping = a finger (Space, Enter) held for a second, a ring fills round it.
 - **Her friend** (`pal.js`): a stand-in out of simple shapes, 1.45 m, looks up and nods too late at everything. Colin's model: a row in `WHO`, its name in `PAL.who`. Mittens, strings and cookies are ours and hang on whatever hands are there. Her place and his step to the cookie: `PALS` in `karen.js`.
@@ -183,6 +184,12 @@ Where the built part stops there is a reason one can see (`ends.js`): west a fal
 - **The simple forms are folded, not melted** (`fold` in `place/light.js`): fences keep their boards, windows their frames, faces their eyes. Worked out by `node pieces/corner/place/thumbs.mjs light` (about 13 minutes); one set only: `thumbs.mjs <set> light`. `fine` in an item keeps more (for the few he always sees).
 - **Still visible, because of the model:** camper (red stripe, door, wreath are missing in the simple one), pickup (grille, bumper, lamps), cocoa cart and barrel organ (wheels), the meek snowman's little fence: `images/feedback/push/pop/worst.jpg`.
 - Film: `images/feedback/push/pop/no_pop.mp4`. Not on a phone yet.
+
+### Lighter sideways (Dec 28)
+The most in the picture while he walks and the camera turns, 844 x 390, headless, no phone: his drive 183,000 -> 166,000 triangles, Home Street 199,000 -> 155,000, Main Street up to 212,000 -> 177,000. All in `pieces/corner/afar.js`:
+- A house was drawn whole until its simple form had been worked out. What stands farthest off is worked out first now, and houses that are there but not looked at yet are done in idle frames.
+- Snow banks from 20 m on (`AFAR.drift`) and the look into the garage through its open gate (`AFAR.inside`) have simple forms, only in a wide picture.
+- Tried and dropped: leaving out the smallest triangles of the room. The armchair and the things on the shelf went with them.
 
 ## The houses of Home Street (Dec 28): `assets/homestreet/`
 - The porch house of the start page as a house of its own (`porch.js`): built by the same code as there, plus sides, back and lean-to roof. It stands across from his gate (`PORCH` in `plan.js`), in place of the tower house; its wires: `WIRES` in `yards.js`. Real one 15,308 triangles and 5 draws, simple ones 5,637 and 4,312 inside the mesh of the square.

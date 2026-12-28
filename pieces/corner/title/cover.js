@@ -2,7 +2,7 @@
 // It waits until the scene AND its first minute are there: people, monsters, weapons, Roger, his way out, the sounds, the files of the first fight. Then everything is drawn once, very small and out of sight, so that every shader, picture and model is on the graphics card. Only then the picture goes: COVER = false, 'santa-rest'.
 // While COVER is on, time stands still in the scene, nothing is built in slices (nobody sees a stop) and the pictures come sharp at once.
 import * as T from 'three';
-import { LOOK } from '../strips.js';
+import { LOOK, settle } from '../strips.js';
 import { beforehand } from '../../../assets/sound.js';
 import { holed, rim } from '../santa/clear.js';
 import { waiting } from '../../../assets/kit.js';
@@ -19,6 +19,7 @@ export async function cover(r, S) {
   await until(() => window.OPEN?.stocked, Infinity); mark('stocked'); window.GUARD?.sure?.(); say(.35); await until(() => window.ROGER || stuck()); mark('roger');
   await Promise.race([Promise.all([window.OPEN?.ARM?.later, window.BOTTLE, window.REACTS, window.STRIKES, files, beforehand()].map(p => Promise.resolve(p).catch(() => {}))), until(stuck)]); mark('files'); say(.5);
   const end = Math.max(performance.now() + LEAST, Math.min(performance.now() + GRAPHICS, LONGEST + GRAPHICS)); await warm(r, S.scene, end, p => say(.5 + p / 2)).catch(e => console.warn('warm', e)); mark('warm');
+  await settle(6000); mark('sharp');
   // two real frames before anybody looks
   window.COVER = false; LOOK.play = true; await sleep(120); await new Promise(k => requestAnimationFrame(() => requestAnimationFrame(k)));
   document.body.classList.remove('ld'); mark('open'); dispatchEvent(new Event('santa-rest'));

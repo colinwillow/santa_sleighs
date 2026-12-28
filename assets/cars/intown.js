@@ -5,7 +5,8 @@ import { materials } from '../../pieces/corner/look.js';
 import { Build } from '../../pieces/corner/build.js';
 import * as T from 'three';
 import { space } from './fly/space.js';
-export async function intown(S, r, cam, H, q) {
+// o: a sleigh somewhere else than on the nearest road (assets/debug/run.js): at [x, z, yaw], which model
+export async function intown(S, r, cam, H, q, o = {}) {
   const P = H.P, A = globalThis.PLACE, TN = A?.TN; let list = S.solids, n = -1, t = 0, far = [];
   // everything solid: what really stands there, and boxes for houses that are only pictures while he is fast
   let fast = null, push = null; const all = () => { const p = fast?.J.pos || P.pos; if ((t -= 1) < 0) { t = 12; far = TN?.squares.length > 1 ? TN.boxes(p.x, p.z, 26) : []; n = -1; } if (n !== S.solids.length) { n = S.solids.length; list = far.length ? S.solids.concat(far) : S.solids; } return push?.cars.length ? list.filter(s => !push.free(s)) : list; };
@@ -29,8 +30,8 @@ export async function intown(S, r, cam, H, q) {
     const fight = ['plough', 'mail', 'icecream', 'tinker'].includes(id) && q.get('hunt') !== '0' ? await (await import('./drive/pack.js')).pack(S, r, cam, H, q, id, Math.round(Z - 2)) : null; A.shade();
     return { D, fight, step(dt) { const on = D.riding(); if (A.extra) A.extra.car = on || Math.hypot(P.pos.x - D.J.pos.x, P.pos.z - D.J.pos.z) < 40 ? [D.A.tris + 7000 + (fight ? id === 'plough' ? 32000 : 15000 : 0), D.A.draws + 6 + (fight ? 10 : 0)] : null; snow.show(!S.indoors); falls(dt); SH?.step(dt, D.J, on); D.A.root.visible = !S.indoors; D.step(dt); } };
   }
-  const { fly } = await import('./fly/index.js'), stage = { A: null, dark: { visible: false }, still: true }, at = spot(6.6), F = await fly(S, r, cam, H, { at, town: { town: 1, all, off: roadOff }, still: still(stage) }); stage.A = F.A; (S.hunts ||= []).push(stage); fast = F;
+  const { fly } = await import('./fly/index.js'), stage = { A: null, dark: { visible: false }, still: true }, at = o.at || spot(6.6), F = await fly(S, r, cam, H, { at, which: o.which, town: { town: 1, all, off: roadOff }, still: still(stage) }); stage.A = F.A; (S.hunts ||= []).push(stage); fast = F;
   const elf = q.get('sleigh') === '2' && q.get('elf') !== '0' && q.get('santa') !== 'elf' ? await (await import('../../pieces/corner/people/beside.js')).company(S, F) : null;
-  Object.assign(F.W.range, horizon()); A.shade();
+  Object.assign(F.W.range, S.horizon ||= horizon()); A.shade();
   return { F, fight: null, step(dt) { if (A.extra) A.extra.car = [F.A.tris, F.A.draws]; F.A.root.visible = !S.indoors; F.step(dt); elf?.step(dt); } };
 }

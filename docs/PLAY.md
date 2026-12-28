@@ -1,4 +1,7 @@
 # HOW IT PLAYS (Colin's first long play test, Dec 24 evening). Goes before every new place or machine.
+**TWO OF THEM (Colin, Dec 28): every level and vehicle has a job for Santa AND Murray; one player swaps, a friend can drop in. Read docs/TWO.md before building a level, vehicle or control.**
+
+**Memory: under 150 MB of pictures on a phone, always. Run `node tools/mem/gpu.mjs '<address>' --phone` before pushing anything with a new texture: `docs/MEMORY.md`.**
 
 The point: the look, the puzzles and the contraptions stay. But it has to be a really fun SHOOTER and BRAWLER, and that was already
 solved and tuned in Cyanide. "I don't necessarily want to reinvent the wheel." So: take Cyanide's controller, guns, throw and hit
