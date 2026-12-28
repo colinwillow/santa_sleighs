@@ -21,5 +21,5 @@ Idea, shot list and rules: `docs/TRAILER.md`.
   - `titan_arm` 3.4 s: the run 0 to .9 (the giant's face), the jump .9, the cane hits the key at 1.5; the star fills the picture until 2.1.
   - `titan_house` 2.4 s: the house is over the crown from 1.2 to 1.7, thrown at 1.71, fills the picture at 2.3.
   - `titan_spire` 2.7 s: the crown lands at .60; still from 1.9 on ("Kids"). When filming the ending let F13 go (first line of `each`): a key held for a second skips it.
-  - `coupe_open` 2.0 s: slow motion for the first 1.1 s, the engine points down at about .5, the wheels are flat at .8.
+  - `coupe_open` 2.0 s: slow motion for the first 1.1 s, the engine points down at about .7, the wheels are flat at .9; it rises off the road from there on.
 - **Snowboard, second drift, workshop** (Dec 28): `slope_jump` (3 s, best at 0.50, landing 2.3), `drift_town` (2.4 s, best at 1.20), `drift_wheel` (2.9 s, best 1.6 to 2.0), `workshop` (5 s, calm, he drinks at 1.9). Sheet, one row each: `images/feedback/push/trailer/takes_6.jpg`. A shot's `cam` may return `far` (5200 = the lights of the town far below are seen). `?slope=1&sack=fly` = the full sack flies behind him (`BODY.fly`), only for film. `drift_town` ices the pass of the back country over and borrows the drift road's wall of snow: the game itself has no drift out there.
