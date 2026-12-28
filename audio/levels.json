@@ -754,7 +754,7 @@
 "ro_hang_3.mp3":[-17.8,-21,1,0,"small things",null],
 "ro_hang_4.mp3":[-13.9,-21,1,0,"small things",null],
 "ro_hang_5.mp3":[-17.3,-21,1,0,"small things",null],
-"ro_hats_1.mp3":[-13.4,-21,1.35,0,"small things",["garage"]],
+"ro_hats_2.mp3":[-13.4,-21,1.35,0,"small things",["garage"]],
 "ro_hit_1.mp3":[-18.4,-22.9,1,0,"hits",["titan"]],
 "ro_hit_2.mp3":[-13.5,-22.9,1,0,"hits",null],
 "ro_hit_3.mp3":[-13.1,-22.9,1,0,"hits",null],

@@ -409,7 +409,7 @@ Only in the paused old game (280), by family: am, bh_*, build_*, bv_*, crate_*, 
 | ob_milk_1.jxa | -12.4 | -0.7 | 0 | 432 | 1.26 | 0.9 |  | -13.3 | loud | weapons |
 | ro_up_2 | -13.3 | -1.9 | 30 | 60 | 1.05 | 1 |  | -13.3 | loud | titan |
 | wv_sleep_1 | -11.4 | -2.8 | 120 | 0 | 4.08 | 0.8 |  | -13.3 | loud | houses |
-| ro_hats_1 | -16 | -2.6 | 39 | 135 | 3.1 | 1.35 |  | -13.4 | loud | garage |
+| ro_hats_2 | -16 | -2.6 | 39 | 135 | 3.1 | 1.35 |  | -13.4 | loud | garage |
 | vat_whistle_long | -14.3 | -4.2 | 39 | 99 | 2.94 | 1.1 |  | -13.5 | loud | garage |
 | sa_whoosh_4 | -11.7 | 2.3 | 45 | 57 | 0.38 | 0.8 |  | -13.6 | loud | santa |
 | vat_toys_1 | -5.2 | 3.9 | 12 | 30 | 2.6 | 0.36 |  | -14.1 | loud | garage |

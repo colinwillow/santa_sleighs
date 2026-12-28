@@ -39,5 +39,5 @@ Idea, shot list and rules: `docs/TRAILER.md`.
 ## FIGHTS IN THE PARKING LOT (Dec 28, wanted by Colin: "a great place to record some combat was the parking lot")
 Sheet: `images/feedback/push/trailer/lot_1.jpg`. Shared: `tools/trailer/lot.js` (the real waves' enemies; only when and where each one comes is decided there). One recipe each in `tools/trailer/shots/`:
 `lot_crowd` they all come | `lot_sweep` gatling across a row | `lot_jump` shotgun, spider present | `lot_bomb` one ball, five gone (bang at 1.97) | `lot_gloves` one on every beat while he runs | `lot_pistols` to both sides | `lot_snowman` loses its snow and still comes.
-- Film them for good only when the new bursts (instead of `assets/fx/blast.js`) are in.
-- **Every take before this one shows stars, muzzle fire and markers twice as long as the game does**: the page moved them on only in a step that is drawn, the film draws every second one. Put right in `street.html` (`step`). Fight takes from before have to be filmed again anyway.
+- The new bursts (25115f2e) are in: they can be filmed for good.
+- **Every take before Dec 28, 08:15 shows bursts and markers twice as long as the game does** (the page moved them on only in a step that is drawn, the film draws every second one). Put right by WEAPONS in `street.html` (`owes`). Fight takes from before have to be filmed again.

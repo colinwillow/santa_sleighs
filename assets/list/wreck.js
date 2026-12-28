@@ -15,7 +15,7 @@ export function wreck(S, A, h, i, Z, L, snd, tell) {
   // ---- the bang itself
   function boom() { const c = W.at; W.state = 'gone'; W.boomed = 1; W.sep = BLOW.whole; Z.go('boom', c.x, c.y, c.z, 2, .62); Z.go('big', c.x, c.y, c.z, 2, .7); Z.go('house', c.x, c.y, c.z, 1.6, .8); Z.go('wood', c.x, c.y, c.z, 1.7, .75); L.wave(c.x, c.z, 1); tell.boom(W);
     // the fire everybody in this game burns with (assets/fx/boom.js), and it goes up through the roof
-    Z.F.at(c, 7.5, { pieces: 5, up: 1.5 }); Z.W.add(c, 1.5, 30);
+    Z.F.at(c, 7.5, { pieces: 5, up: 1.5 }); Z.W.add(c, .8, 22);
     for (let k = 0; k < 26; k++) { const w = k / 26 * 6.283; Z.X.ball({ p: a.set(c.x + Math.cos(w) * 6, .5, c.z + Math.sin(w) * 6), v: V(Math.cos(w) * rnd(15, 24), rnd(1, 4), Math.sin(w) * rnd(15, 24)), life: rnd(.9, 1.5), r: rnd(1.0, 1.9), c: SNOW, drag: 1.9, g: 1.5, fast: 1.5, wait: .04 }); }
     Z.X.sent();
     for (const o of win) A.parts[o.p].visible = false; W.lamp = 0; A.parts.warm.visible = false;
