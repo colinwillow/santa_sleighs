@@ -15,6 +15,21 @@
 - Sound: a minute in mono is 10 MB once unpacked. Every recording is unpacked only once, whoever asks (`assets/vitals.js`).
 - Live numbers: `VITALS.tex`, `.buf`, `.rb`, `.audio` (MB), `VITALS.textures()`. `?lean=0` = as on a computer, `?lean=1` = as on a phone.
 
+## BUFFERS: the shapes on the graphics chip (Dec 28, after his iPhone closed the page on Main Street with 145 MB of them)
+**Limit on the lap: 80 MB, and the third lap like the first.** `node tools/mem/buf.mjs` walks three laps as a phone (about nine minutes), a line for each place, and takes the highest moment apart: who owns how much, in which kind of numbers. `--laps=1 --at='Main Street'` = the owners there.
+
+| | before (3d881add) | now |
+|---|---|---|
+| Main Street, first time | 136 | 68, on the way 77 |
+| in the club | 162 | 50 |
+| after one lap | 188 | 52 |
+| after three laps | climbing up to 192 | 52, highest of all three laps 78 |
+
+- `pieces/corner/chip.js`: three.js keeps every shape it has drawn once. Now a shape nobody has drawn for 3 seconds and that isn't near him comes down as soon as more than 52 MB are up, what isn't in the scene first, then what has not been seen for longest. The numbers stay in ordinary memory: broken stays broken, it goes up again by itself when drawn, and what he comes near to goes up beforehand, half a MB a frame. **Nobody has to call dispose() for a zone, and nobody may throw away an attribute's `array` after it has gone up.** `?chip=0` = off, to compare.
+- A room behind a shut door: `S.chip.keep(root, () => metres)` (`pieces/town/room.js`).
+- `warm()` goes through meshes that are drawn (`layers.mask`), not through the parts they were poured from: the gun shop was up there twice.
+- What is left to save: positions and picture coordinates are 32-bit (42 of the 78 MB); in 16 bits the same would be half.
+
 ## What a frame may cost (Dec 28, after 16 to 20 pictures a second on Colin's iPhone in the town)
 Megabytes and triangles were inside their limits and it still crawled. On this machine the time goes into script, mostly for things nobody sees; whether that is all of it on his phone only his overlay can say (row `rest`). So a frame has limits of its own. Measured with `node tools/frame/lap.mjs --base`, whole lap, numbers and history in `docs/areas/frame.md`.
 
