@@ -21,8 +21,8 @@ function shape(g, belly, [size, lean]) { const p = g.attributes.position, c = Ma
     const w = belly * sm(-.42, -.12, z) * (1 - sm(-.06, .24, z)) * sm(.22, .38, y) * (1 - sm(.44, .62, y)); if (w) { x += (x + .01) * w * .42; y -= w * .055 * (1 - sm(.36, .46, y)); }
     const h = sm(.735, .79, y) * (Math.abs(x + .01) > .03 || y > .8 ? 1 : 0); if (h) { const dx = (x + .01) * size, dy = (y - .74) * size; x += (-.01 + dx * c - dy * s - x) * h; y += (.74 + dx * s + dy * c - y) * h; z = z * (1 + (size - 1) * .4 * h); }
     p.setXYZ(i, clamp(x * 2, -1, 1), Math.min(1, (y - .5) * 2), z * 2); } p.needsUpdate = true; }
-export async function deer(S, { at = [0, 0, 0], size = 1, belly = 0, horn = [1, 0], tint = [1, 1, 1], ground = S.ground, seed = 1 } = {}) {
-  const B = await body(S.scene, 'deer'), H = DEER.tall * size, b = B.bones, root = B.root, mix = new T.AnimationMixer(B.model), act = {}; root.rotation.order = 'YXZ'; root.scale.setScalar(H); B.tint.set(...tint); for (const m of [B.kit.skin, B.kit.ink]) shape(m.geometry, belly, horn);
+export async function deer(S, { at = [0, 0, 0], size = 1, belly = 0, horn = [1, 0], tint = [1, 1, 1], ground = S.ground, seed = 1, shut = false } = {}) {
+  const B = await body(S.scene, shut ? 'deer_shut' : 'deer'), H = DEER.tall * size, b = B.bones, root = B.root, mix = new T.AnimationMixer(B.model), act = {}; root.rotation.order = 'YXZ'; root.scale.setScalar(H); B.tint.set(...tint); for (const m of [B.kit.skin, B.kit.ink]) shape(m.geometry, belly, horn);
   // the bells hang by themselves; their keys in the clips go
   for (const c of B.clips) { const k = c.clone(); k.tracks = k.tracks.filter(t => !/^bell/.test(t.name)); const a = act[c.name] = mix.clipAction(k); a.play(); a.setEffectiveWeight(0); a.time = seed * 1.7 % c.duration; }
   const D = { B, root, H, size, pos: V(at[0], 0, at[1]), yaw: at[2] || 0, v: 0, turn: 0, want: { v: 0, yaw: at[2] || 0 }, stand: 'Idle', look: null, act, still: false, ring: 0 }, w = { Idle: 1 }; let gait = 'Walk', pitch = 0, drop = 0, hy = 0, hp = 0, hush = 0, age = seed; D.pos.y = ground(at[0], at[1]);
