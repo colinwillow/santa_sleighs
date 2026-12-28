@@ -29,7 +29,7 @@
 | 11 | Scrapyard | models built, not played | parts, crane, jumping |
 | 12 | The North Pole | built | Gloria, Roger |
 | 13 | Play street | built | things to push over |
-| 14 | THE WORKS | only on the horizon | the big climb: belts, presses, crane, break in |
+| 14 | THE WORKS | only on the horizon; look decided: golden, majestic, soup kitchen right across the street (docs/SOUP_KITCHEN.md) | the big climb: belts, presses, crane, break in |
 | 15 | Mountain | test slope built | downhill ride |
 | 16 | The new roads | test road built, plain grey (`docs/areas/road.md`) | driving: hills, ice, a jump |
 | 17 | THE BACK COUNTRY | built, `street.html?country=1`; landmarks are stand-ins; behind the DRIFT barrier, not joined in the town yet | driving and flying: forest, lake, switchbacks, bridge, jump, two shortcuts |

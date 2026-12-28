@@ -1,4 +1,9 @@
 # THE SOUP KITCHEN (Colin's reading of a drawing, Dec 28)
+**DECIDED (Colin, Dec 28): "Yeah, that's really good. A giant, beautiful majestic factory with operating arms, steam coming out, lit up, clearly majestic, kind of like the chocolate factory thing, and then RIGHT ACROSS THE STREET is a soup kitchen with all the elves that are just out of a job. Love it."** Yes also to winning the elves back there.
+**TARGET PICTURES: images/feedback/push/lore/7_street_wide.jpg and 8_street_upright.jpg** (docs/vision/gen_factory_street.py). The factory is place 14, THE WORKS, in docs/MAP.md: from now on golden, majestic, working, not a dark ruin. Its light falls on the elves; that contrast is the whole joke and the whole sadness.
+Build only on Colin's word. Order then: 1. the street with facade, gate, two moving arms, steam, light; 2. soup kitchen front and the line (existing elf body, many hats and sweaters); 3. basement inside; 4. first silent scene; 5. winning back Bernie.
+For the phone: the facade is mostly one painted, self-lit picture on simple shapes; only arms, gears, conveyor and steam really move.
+
 **Colin:** "I do like that image though, with all of the homeless elves in that soup kitchen looking place, that's pretty incredible." (He meant the Yule Lads picture in docs/LORE.md, which is parked; what stays is THIS: our own elves.)
 Drawings images/feedback/push/lore: 5_soup_kitchen, 6_line, mood 3_yule_lads (docs/vision/gen_soup.py).
 **The place:** church basement, at the foot of the hill with the factory. The elves he replaced with a machine eat here. The factory glows above them.
