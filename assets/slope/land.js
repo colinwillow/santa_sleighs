@@ -20,6 +20,8 @@ export function copies(M, B, n, ink = true) { const root = new T.Group(), ms = [
 const GV = `in vec2 aG; out vec3 vP,vN; out vec2 vG; out float vD; void main(){ vP=position; vN=normal; vG=aG; vec4 q=viewMatrix*vec4(position,1.); vD=-q.z; gl_Position=projectionMatrix*q; }`;
 const GF = COMMON + `in vec3 vP,vN; in vec2 vG; in float vD; out vec4 o; uniform vec4 uHd; uniform vec3 uHv; uniform float uV;
 void main(){ vec2 p=vP.xz; vec3 N=normalize(vN), V=normalize(cameraPosition-vP); float near=clamp(14./vD,.0,1.);
+  // the steep front of a jump: painted from the side, in the layers in which the snow was packed; from above it would be drawn out into stripes
+  vec3 gN=normalize(cross(dFdx(vP),dFdy(vP))); if(dot(gN,V)<0.) gN=-gN; if(abs(gN.y)<.42){ N=gN; float al=abs(gN.x)>abs(gN.z)?vP.z:vP.x; p=vec2(vP.y*2.6+sin(al*.7)*.35,al*1.5); }
   vec4 n1=texture(uNo,p*.021), n2=texture(uNo,vec2(p.x*.16,p.y*.045)), n3=texture(uNo,vec2(p.x*.55,p.y*.21)+.37); float j=n1.g*.55+n2.g*.45;
   // long ripples the wind has drawn down the hill: they are what one sees the speed by
   float rip=(n2.g-.5)*clamp(46./vD,.25,1.)+(n3.g-.5)*.55*near; vec3 a=vec3(.80,.765,.65); float t=dot(N,${M3})+rip*.22+(n1.r-.5)*.16;

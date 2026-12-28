@@ -1,4 +1,5 @@
 # HOW IT PLAYS (Colin's first long play test, Dec 24 evening). Goes before every new place or machine.
+**HOW IT MUST LOOK: docs/YARDSTICK.md. One picture Colin chose, and the freeze frame test for everything we show.**
 **TWO OF THEM (Colin, Dec 28): every level and vehicle has a job for Santa AND Murray; one player swaps, a friend can drop in. Read docs/TWO.md before building a level, vehicle or control.**
 
 **Memory: under 150 MB of pictures on a phone, always. Run `node tools/mem/gpu.mjs '<address>' --phone` before pushing anything with a new texture: `docs/MEMORY.md`.**
