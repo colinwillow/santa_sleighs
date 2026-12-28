@@ -29,3 +29,17 @@ OUT: boot, slam, brass plate HELPERS, hat over the eyes, the whole beginning wit
 4. Short means no fat, not no steps.
 5. Hands hold still or do one thing. Twitching fingers kill every pause.
 **THE HATS, version 4, only sound so far** (images/feedback/push/listen/hats_ear.mp3, tools/trailer/cuts/hats_ear.py): "Screwdriver... screwdriver..." next drawer. "Hm." "Forty-four... forty-five... forty-six." Stops. Takes off his own. "...Forty-seven." Nothing. "Nick?... What's this?" Nothing. "Laundry." Goes on turning his bolt. NOT chosen by Colin yet, nobody films it.
+
+## THE HATS, VERSION 4 = COLIN'S OWN (Dec 28). This one is built. Version 3 and the audio play above are history.
+**Colin:** "You could almost do the entire skit without any words. If the shots are very clear, what you're showing, you don't even have to say it, and then you just end on one line: NIIIIIIICK? You don't need Nick's response, and then it just cuts... You have a tendency to spell everything out. Good comedy, good cinema knows what it's implying and knows what the viewer is going to assume."
+| shot | what we see | time, about |
+|---|---|---|
+| 1 | Roger rummages in a drawer of screwdrivers, bored, doesn't find his, pushes it shut | 2.5 s |
+| 2 | He pulls the next one open and stops. Only his face, looking down | 1.2 s |
+| 3 | What he sees: little green hats in a row, plainly HATS (points and bells), labels ...44, 45, 46, and an empty place 47 | 2 s |
+| 4 | His hand goes up to his own head and slowly takes his hat off | 1.5 s |
+| 5 | New shot: his hands bring the hat INTO the frame, turn the brim over, the camera pulls focus on the label: 47 | 2 s |
+| 6 | His face. Nothing moves, then only the eyebrows go up | 1.5 s |
+| 7 | Still on his face: "Niiiiiiiick?" CUT, right on the end of the word | 1.5 s |
+No other word. No Nick in the picture, no answer, no "Laundry", no music sting. Only the drawer, cloth, his little bell, a lamp.
+**THE RULE FOR EVERY JOKE:** show it clearly, then trust the viewer. The last thing he works out himself is the joke. If a line says what the picture has already said, the line goes. Cut before the answer.
