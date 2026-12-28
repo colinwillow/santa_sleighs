@@ -132,6 +132,7 @@ Worst view upright: 115,600 triangles / 50 draws outside, 169,855 inside. Before
 - Pictures: `images/feedback/push/club/13_number_upright.jpg`, `13_number_takes.jpg`, films `13_number_upright.mp4`, `13_number_takes.mp4` (12_ = with the bathrobe).
 
 ## The stage number for the trailer (Dec 28)
+- **`gloria_front.mjs`** (Colin: "What if she's just doing a dance in front of him, not on his lap"): both whole figures in one picture, from the side; same timing. The other angle:
 - Takes: `tools/trailer/shots/gloria_stage.mjs` (arm up and hold at 1.4 s, he nods at 1.9) and `gloria_nick.mjs` (his face, 1.36 s). Set up in `tools/trailer/gloria.js`: `stage`, `milk` (he breathes, drinks, nods), `strand` (tinsel, her shadow).
 - Costume: `gloria_show.webp`, painted by `gloria_show.py` after picture 6_gloria_showgirl: closed sequin suit, belt, fur, gloves, tights. No coat, no robe. It is NOT the two-piece of Colin's model: the club worker does not do her number in that. Only the two takes use it; in the game she still wears the robe until Colin has chosen.
 - **USED IN THE TRAILER: `gloria_own.mjs`** (same take, `stage(F, t, 0, true)`): her two-piece as it is in the game, without the painted suit. That is Colin's choice; the suit take stays as a spare. Film: images/feedback/push/club/19_stage_own.mp4.
