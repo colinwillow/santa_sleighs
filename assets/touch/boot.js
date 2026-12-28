@@ -25,6 +25,8 @@ export const KICKS = {
 export const BOOT = { on: .15, off: .17, pause: [.035, .085], pace: [1.0, 1.35], slip: .50, room: .03, /* running: the recording begins that much later */ skip: .11, turn: 14, jump: [.012, .05], after: .30, /* is the thing out of reach, his hips go along, at most that far */ lunge: .22 };
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), c01 = x => Math.max(0, Math.min(1, x)), sm = (x, a, b) => { x = c01((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (p, k) => p[0] + (p[1] - p[0]) * k, turn = a => Math.atan2(Math.sin(a), Math.cos(a)), UP = V(0, 1, 0), SNOW = [0xffffff, 0xe6f0f2, 0xcfe0e4].map(c => new T.Color(c));
 export async function boot(H) {
+  // a page on which he only sits in a car has no legs that kick
+  if (!H.M?.mix) return null;
   if (H.BT) return H.BT; const { M, P, B, I } = H, R = rig(B), bone = n => B.bones['mixamorig_' + n], C = {};
   await Promise.all(Object.entries(KICKS).flatMap(([n, k]) => [false, true].map(async o => { C[n + (o ? k.own === 'Left' ? 'Right' : 'Left' : k.own)] = await act(M, k.act, o); })));
   if (H.BT) return H.BT;

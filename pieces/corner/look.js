@@ -196,7 +196,7 @@ export async function textures(r) {
   LOOK.r = r; const [t, n] = await Promise.all([...['tiles.webp', 'noise.webp'].map(img), painted(new URL('./art/plates.webp', import.meta.url).href, U.uPl)]), N = 512, L = 9, cv = document.createElement('canvas'); cv.width = N; cv.height = N * L; const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(t, 0, 0);
   let px = new Uint8Array(cx.getImageData(0, 0, N, N * L).data.buffer);
   // on a phone 16 bits a point (6 MB instead of 12), the step between two tones broken up by a fine pattern of 4 x 4 points
-  const slim = window.LEAN && LOOK.soft; if (slim) { const B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], w = new Uint16Array(N * N * L); for (let i = 0; i < w.length; i++) { const d = (B[(i >> 9 & 3) * 4 + (i & 3)] + .5) / 16, k = i * 4; w[i] = Math.min(31, px[k] / 8.2258 + d | 0) << 11 | Math.min(31, px[k + 1] / 8.2258 + d | 0) << 6 | Math.min(31, px[k + 2] / 8.2258 + d | 0) << 1 | 1; } px = w; }
+  const slim = LOOK.lean; if (slim) { const B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], w = new Uint16Array(N * N * L); for (let i = 0; i < w.length; i++) { const d = (B[(i >> 9 & 3) * 4 + (i & 3)] + .5) / 16, k = i * 4; w[i] = Math.min(31, px[k] / 8.2258 + d | 0) << 11 | Math.min(31, px[k + 1] / 8.2258 + d | 0) << 6 | Math.min(31, px[k + 2] / 8.2258 + d | 0) << 1 | 1; } px = w; }
   const a = new T.DataArrayTexture(px, N, N, L); if (slim) { a.type = T.UnsignedShort5551Type; a.unpackAlignment = 2; } a.wrapS = a.wrapT = T.RepeatWrapping; a.minFilter = T.LinearMipmapLinearFilter; a.magFilter = T.LinearFilter; a.generateMipmaps = true; a.anisotropy = 4; a.needsUpdate = true;
   // the noise: its red, green and blue lie one under the other as three grey pictures (no colour in the file: half the size)
   cv.width = N; cv.height = N * 3; cx.drawImage(n, 0, 0); const g = cx.getImageData(0, 0, N, N * 3).data, o = new Uint8Array(N * N * 4), q = N * N * 4; for (let i = 0; i < q; i += 4) { o[i] = g[i]; o[i + 1] = g[i + q]; o[i + 2] = g[i + 2 * q]; o[i + 3] = 255; } cv.width = 1;
@@ -208,8 +208,8 @@ const sheet = (w, h) => new T.WebGLRenderTarget(w, h, { format: T.RedFormat, dep
 export function bakeShadow(r, scene) {
   const many = TOWN.cells.length > 1, near = TOWN.at, sun = many && SUN.on, cam = sun ? new T.OrthographicCamera(-20, 20, 20, -20, 2, 110) : new T.PerspectiveCamera(128, 1, 3, 40), look = ([x, z]) => { if (sun) { const c = [MID[0] + x * TILE, 2, MID[1] + z * TILE]; cam.position.set(...c).addScaledVector(SUN.dir, 60); cam.up.set(0, 1, 0); cam.lookAt(...c); cam.updateMatrixWorld(); return; } cam.position.set(L0.x + x * TILE, L0.y, L0.z + z * TILE); cam.up.set(0, 0, -1); cam.lookAt(cam.position.x, 0, cam.position.z); cam.updateMatrixWorld(); };
   const rt = many ? TOWN.rt ||= sheet(4096, 2048) : U.rt || sheet(2048, 2048), off = []; delete U.rt;
-  // the sheet of the single street is not needed any more once there is a town (it would stay in the memory: 20 MB)
-  if (many) { if (TOWN.one) { TOWN.one.dispose(); TOWN.one = null; } } else TOWN.one = rt;
+  // only one sheet at a time: the one before (12 to 20 MB) would stay in the memory. Whoever brought it (U.rt) may use it again, it is then made anew
+  if (TOWN.one && TOWN.one !== rt) TOWN.one.dispose(); TOWN.one = many ? null : rt;
   // what can move is left out, it has its own (flat.js)
   const F = scene.userData.flat; F?.hide(); TOWN.bakes = (TOWN.bakes || 0) + 1;
   scene.traverse(o => { if (o.isMesh && (o.userData.noShadow) && o.visible) { o.visible = false; off.push(o); } }); scene.overrideMaterial = new T.MeshBasicMaterial({ side: T.DoubleSide, colorWrite: false });

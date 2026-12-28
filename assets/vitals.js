@@ -4,11 +4,11 @@
 const q = new URLSearchParams(location.search), M = 1048576;
 export const LEAN = window.LEAN = q.has('lean') ? q.get('lean') !== '0' : matchMedia('(pointer: coarse)').matches;
 const n = { tex: 0, buf: 0, rb: 0, audio: 0, peak: 0, at: 0 }, list = new Set();
-export const VITALS = window.VITALS = { get tex() { return n.tex / M; }, get buf() { return n.buf / M; }, get rb() { return n.rb / M; }, get audio() { return n.audio / M; }, get peak() { return n.peak / M; }, get peakAt() { return n.at; }, get lean() { return LEAN; },
+export const VITALS = window.VITALS = { now: () => window.ALIVE?.now(), get log() { return window.ALIVE; }, get tex() { return n.tex / M; }, get buf() { return n.buf / M; }, get rb() { return n.rb / M; }, get audio() { return n.audio / M; }, get peak() { return n.peak / M; }, get peakAt() { return n.at; }, get lean() { return LEAN; },
   textures: () => [...list].map(r => r.deref()).filter(t => t?.mb).map(t => [+(t.mb / M).toFixed(1), (t.src || '?').split('?')[0].split('/').slice(-2).join('/')]).sort((a, b) => b[0] - a[0]) };
 const BPP = { 0x8058: 4, 0x8C43: 4, 0x8D62: 2, 0x8056: 2, 0x8057: 2, 0x881A: 8, 0x8814: 16, 0x8229: 1, 0x822B: 2, 0x81A5: 2, 0x81A6: 4, 0x8CAC: 4, 0x88F0: 4, 0x1907: 3, 0x822D: 2, 0x822E: 4, 0x8CAD: 8 }, HELD = { 0x0DE1: 0x8069, 0x8513: 0x8514, 0x806F: 0x806A, 0x8C1A: 0x8C1D, 0x8892: 0x8894, 0x8893: 0x8895, 0x8A11: 0x8A28, 0x88EB: 0x88ED, 0x88EC: 0x88EF, 0x8F36: 0x8F36, 0x8F37: 0x8F37 };
 const cube = t => t >= 0x8515 && t <= 0x851A, bound = (g, t) => { const k = HELD[cube(t) ? 0x8513 : t]; return k ? g.getParameter(k) : null; };
-const count = (t, bytes, k) => { if (!t) return; const L = t.lv ||= {}, d = bytes - (L[k] || 0); L[k] = bytes; if (!t.mb) list.add(new WeakRef(t)); t.mb = (t.mb || 0) + d; n.tex += d; if (n.tex > n.peak) { n.peak = n.tex; n.at = performance.now() / 1000; } };
+const count = (t, bytes, k) => { if (!t) return; const L = t.lv ||= {}, d = bytes - (L[k] || 0); L[k] = bytes; if (!t.mb) list.add(new WeakRef(t)); t.mb = (t.mb || 0) + d; n.tex += d; if (d > 4 * M && window.ALIVE) queueMicrotask(() => ALIVE.note((bytes / M).toFixed(0) + ' MB picture ' + (t.src || '').split('?')[0].split('/').slice(-2).join('/') + ' -> ' + (n.tex / M).toFixed(0))); if (n.tex > n.peak) { n.peak = n.tex; n.at = performance.now() / 1000; } };
 const P = window.WebGL2RenderingContext?.prototype;
 if (P && !P.vitals) {
   P.vitals = 1; const on = (name, f) => { const o = P[name]; P[name] = function (...a) { try { f(this, a); } catch (e) { } return o.apply(this, a); }; };

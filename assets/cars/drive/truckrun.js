@@ -5,6 +5,7 @@ import * as T from 'three';
 import { V, clamp } from '../rig.js';
 import { K } from '../car.js';
 import { REST } from '../truck.js';
+import { GOD } from '../../god.js';
 // travel: how far a wheel comes up and hangs down (m); pack: how much of loose snow is left under a tyre; ahead: so far before the hub it meets it; heave: the body on its springs (k, damping)
 export const RUN = { up: .15, down: .17, pack: .62, ahead: .34, heave: [46, .17], give: .55,
   // the whip: how quickly it swings, how long, how far the wind presses it back
@@ -12,7 +13,9 @@ export const RUN = { up: .15, down: .17, pack: .62, ahead: .34, heave: [46, .17]
   // the snow on the roof: after so many seconds' driving, or a hard curve / a hard brake (m/s2)
   snow: { first: 2.0, last: 11, curve: 3.4, brake: 3.2 },
   // loose things: from which pull on they begin to slide, how strongly it brakes them (m/s2); where they can go [x0, x1, z0, z1], car's own metres, seen from where they stand
-  grip: 1.5, rub: 1.1, crate: [-.05, .16, -.10, .10], tree: [-.10, .06, -.08, .10], bag: [-.17, .17, -.16, .22] };
+  grip: 1.5, rub: 1.1, crate: [-.16, .05, -.10, .10], tree: [-.06, .10, -.08, .10], bag: [-.17, .04, -.10, .22],
+  // his bag (assets/sack/toss.js), metres in the truck's axes: how far out the side wall is and how high, where the bag's neck comes to lie (seen from the bag), where he stands to throw it and to pull it out: on his side, a little behind the door. come: how long he may take to get there
+  toss: { wall: { x: 1.07, y: 1.70 }, neck: [.52, .62, .10], box: [-.90, .90, -2.62, -.78], in: [2.46, -1.42], out: [1.78, -1.55] }, come: 2.2, thump: 1.7 };
 export async function crew(S, H, A, J, snow, snd, { fling, D }) {
   const p = A.parts, v = V(0, 0, 0), m4 = new T.Matrix4(), q = new T.Quaternion(), WH = ['wheelFL', 'wheelFR', 'wheelBL', 'wheelBR'], off = [0, 0, 0, 0], R = Math.random;
   const rest = (REST.top - REST.axle - .05) * K, top = REST.top * K, half = .60 * K;
@@ -41,12 +44,18 @@ export async function crew(S, H, A, J, snow, snd, { fling, D }) {
   const SP = A.spots?.cargo, spot = SP?.at || SP, bagHome = spot && [...spot], bag = spot && thing(RUN.bag, V(0, 0, 0), o => { spot[0] = bagHome[0] + o.x; spot[2] = bagHome[2] + o.z; }, h => { snd.go('thump', Math.min(.7, h * .5), .9); J.vl += Math.sign(lat) * -.12 * h; });
   const drift = (o, dt) => { const step1 = (a, v0) => { if (Math.abs(v0) < .02 && Math.abs(a) < RUN.grip) return 0; const f = Math.sign(v0 || a) * RUN.rub; let w = v0 + (a * .55 - f) * dt; if (v0 && Math.sign(w) !== Math.sign(v0) && Math.abs(a) < RUN.grip) w = 0; return w; }; o.vx = step1(-lat, o.vx); o.vz = step1(-lon, o.vz); o.x += o.vx * dt; o.z += o.vz * dt; const [a, b, c, d] = o.box; const wall = (k, w, lo, hi) => { if (o[k] < lo || o[k] > hi) { const h = Math.abs(o[w]); o[k] = clamp(o[k], lo, hi); o[w] *= -.18; if (h > .28) o.hit(h); } }; wall('x', 'vx', a * K, b * K); wall('z', 'vz', c * K, d * K); o.set(o, dt); };
   // ---- his bag
-  const sack = () => S.sack, mineBag = () => sack()?.state === 'cargo' && S.sleigh?.A === A; if (spot) S.sleigh ||= { A, J }; let put = false;
+  const sack = () => S.sack, mineBag = () => sack()?.state === 'cargo' && S.sleigh?.A === A; if (spot) S.sleigh ||= { A, J, ...RUN.toss };
+  // the few steps to where he throws it or pulls it out: the stick is held for him, his own thumb takes it back and it is off
+  let way = null, put = false; const go = (at, done, off) => { way = { at, done, off, t: RUN.come, free: false }; }, quit = () => { const w = way; way = null; put = false; if (sack()) sack().soon = false; w?.off?.(); };
   const E = { off, get sag() { return sag; }, get snowed() { return fall ? fall.ph : 'gone'; }, bag, loose,
-    first(go) { const K2 = sack(); if (put || !K2 || S.sleigh?.A !== A || J.state !== 'park' || K2.state === 'cargo') return false; put = true; const r = !!K2.load(() => { go(); put = false; }); if (!r) put = false; return r; },
-    after() { if (mineBag()) setTimeout(() => sack()?.unload?.(), 0); },
+    first(enter) { const K2 = sack(); if (put) return true; if (!K2?.held || !K2.keeps && K2.state === 'pocket' || S.sleigh?.A !== A || J.state !== 'park' || K2.state === 'cargo') return false; put = true; K2.soon = true; if (K2.state === 'back') K2.slip(); go(RUN.toss.in, () => { const r = K2.load(() => { put = false; K2.soon = false; enter(); }); if (!r) quit(); }); return true; },
+    after() { if (mineBag()) go(RUN.toss.out, () => { quit(); sack()?.unload?.(); }); },
+    // true: he is led
+    lead(i, yaw, dt) { if (!way) { if (put && !sack()?.tossing && sack()?.state !== 'cargo' && sack()?.state !== 'blow') quit(); return put; } const x = i.x, y = i.y, l = Math.hypot(x, y); if (l < .2) way.free = true; if (l > .35 && (way.free || way.t < RUN.come - .5)) { quit(); return false; } way.t -= dt; v.set(way.at[0], 0, way.at[1]).applyMatrix4(A.root.matrixWorld).sub(H.P.pos); const d = Math.hypot(v.x, v.z), hangs = sack()?.state === 'slip' || sack()?.state === 'back'; if (d < .22 || way.t <= 0) { i.x = i.y = 0; if (hangs && way.t > -.6) return true; const w = way; way = null; if (d < .85) w.done(); else { way = w; quit(); } return true; } const a = Math.atan2(v.x, v.z) - yaw - Math.PI, k = clamp(.30 + d * .6, 0, .85); i.x = -Math.sin(a) * k; i.y = -Math.cos(a) * k; return true; },
     step(dt) { if (dt <= 0) return; J.sagv = vs; { const w = clamp(J.turn ? J.turn * J.v : 0, -9, 9), a = J.state === 'drive' ? clamp(J.acc || 0, -9, 9) : 0; lat += ((J.state === 'drive' ? w : 0) - lat) * (1 - Math.exp(-7 * dt)); lon += (a - lon) * (1 - Math.exp(-9 * dt)); }
       
-      legs(dt); whip(dt); slide(dt); for (const o of loose) drift(o, dt); const has = mineBag(); if (has && !on) { /* it has just come down in there */ vs += 1.0; J.vp -= .10; snd.go('thump', .9, .7); } on = has; if (bag) { if (has) { drift(bag, dt); A.root.updateMatrixWorld(true); sack().ride(dt); } else { bag.x = bag.z = bag.vx = bag.vz = 0; bag.set(bag); } } } };
+      legs(dt); whip(dt); slide(dt); for (const o of loose) drift(o, dt); const has = mineBag(); if (has && !on) { /* it has just come down in there: the springs go down with it and the snow jumps off the edges */ vs += RUN.thump; J.vp -= .16; J.vl += .16; snd.go('thump', 1, .62); snd.go('thud', .5, .7); for (const [x, y, z, n] of [[.90, 1.22, -1.0, 6], [.90, 1.22, -1.7, 8], [-.90, 1.22, -1.4, 6], [0, 1.22, -2.36, 7], [.2, .95, -1.72, 9]]) { v.set(x, (y * 1.13 + .12), z).multiplyScalar(K).applyMatrix4(A.root.matrixWorld); fling(v.x, v.y, v.z, n, x * .8, 1.5, 0, .07); } } on = has; if (bag) { if (has) { drift(bag, dt); A.root.updateMatrixWorld(true); sack().ride(dt); } else { bag.x = bag.z = bag.vx = bag.vz = 0; bag.set(bag); } } } };
+  // what he got on the hunt, strapped on in front and on the bonnet (hunting.js): there once he has earned it (santa.trophy, E.trophy(true)), and in god mode. The wreath hangs where it lies, so it is one or the other
+  let got = false; try { got = localStorage.getItem('santa.trophy') === '1'; } catch { } const wears = () => { const k = got || GOD.on; for (const n of ['trophy', 'antlers']) if (p[n]) p[n].visible = k; if (p.wreath) p.wreath.visible = !k; }; E.trophy = v => { got = !!v; try { localStorage.setItem('santa.trophy', got ? '1' : '0'); } catch { } wears(); }; wears(); GOD.watch(wears);
   return E;
 }
