@@ -223,7 +223,8 @@ The most in the picture while he walks and the camera turns, 844 x 390, headless
 - **West end of Play Street, no barrier any more.** A red covered bridge with a bend in it leads into the back country, on foot or in any car, with bag and weapon, there and back. No loading, no other page, nothing jumps: the country lies next to the town, turned by half a circle, so that the end of its road meets the end of the bridge. Try it: `street.html?town=3&at=bridge`.
 - **What is drawn** changes in the bend, by where the camera looks; **what counts** (ground, walls, people, light, box, how a car drives and is followed) changes when he passes the middle. `pieces/town/bridge.js` = the shape, `pieces/town/outside.js` = the change, numbers in `OUT`; `window.OUTSIDE` for tests (`out`, `show`, `ready`, `load()`).
 - The country is made in slices while he plays: 14 s after the start, or when he comes within 95 m. Until it is there the far half of the bridge shows the town's own snow.
-- The camera ducks under the beams (`OUT.eye`) and goes over softly from the town's way of following a car to the open road's (`OUT.glide`).
+- The camera ducks under the beams (`OUT.eye`) and goes over softly from the town's way of following a car to the open road's (`OUT.glide`). Film: `images/feedback/push/start/bridge.mp4`.
+- The lens is only lent for the picture during that glide (`EY.back()`): the car camera reckons from the lens it finds.
 - A car left out there stands in the lane by the bridge again when he is back.
 - Measured (software picture, not a phone), coupe, truck and sack car both ways: slowest frame at the change 71 ms against 26 usual; at most 126,000 triangles / 173 draws. Phone textures 136 to 141 MB out there and after coming back, so the country needs none of its own; the highest moment of the whole session stays 157 MB, in town, as before.
 - What the bridge replaced in `pass.js` still answers old links (`from=country&ride=<car>`).

@@ -16,9 +16,10 @@ import { DRIFT } from './plan3.js';
 export const OUT = { load: 95, early: 14, bit: 5, air: 105, far: 950, past: .6, arch: 13, room: BRIDGE.half + .5, near: 34, gone: 150, lamps: 3, lamp: 3.4, /* the eye: this high at most under the beams, it begins to sink so many metres before the mouth; seconds from the town's camera at the wheel to the open road's and back */ eye: 3.05, sink: 15, glide: 1.1 };
 // the camera ducks under the beams, and goes over softly from one way of following a car to the other
 function eyes(cam, him) {
-  const off = new T.Vector3(), q0 = new T.Quaternion(), e0 = new Float32Array(16), last = { off: new T.Vector3(), q: new T.Quaternion(), e: new Float32Array(16) }, a = new T.Vector3(), b = new T.Vector3(), q = new T.Quaternion(); let t = 0;
-  return { go() { t = OUT.glide; off.copy(last.off); q0.copy(last.q); e0.set(last.e); }, step(dt) {
-    const p = him(); if (t > 0) { t = Math.max(0, t - dt); const k = 1 - t / OUT.glide, w = k * k * (3 - 2 * k), e = cam.projectionMatrix.elements; cam.position.lerpVectors(a.copy(p).add(off), b.copy(cam.position), w); q.copy(cam.quaternion); cam.quaternion.copy(q0).slerp(q, w); for (const i of [0, 5, 8, 9]) e[i] = e0[i] + (e[i] - e0[i]) * w; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); }
+  const off = new T.Vector3(), q0 = new T.Quaternion(), e0 = new Float32Array(16), last = { off: new T.Vector3(), q: new T.Quaternion(), e: new Float32Array(16) }, a = new T.Vector3(), b = new T.Vector3(), q = new T.Quaternion(), own = new Float64Array(16); let t = 0, lent = false;
+  // the lens is only lent for the picture: the car's camera reckons from what it finds in there, so it gets its own back before it goes on
+  return { back() { if (!lent) return; lent = false; cam.projectionMatrix.fromArray(own); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); }, go() { t = OUT.glide; off.copy(last.off); q0.copy(last.q); e0.set(last.e); }, step(dt) {
+    const p = him(); if (t > 0) { t = Math.max(0, t - dt); const k = 1 - t / OUT.glide, w = k * k * (3 - 2 * k), e = cam.projectionMatrix.elements; cam.position.lerpVectors(a.copy(p).add(off), b.copy(cam.position), w); q.copy(cam.quaternion); cam.quaternion.copy(q0).slerp(q, w); cam.projectionMatrix.toArray(own); lent = true; for (const i of [0, 5, 8, 9]) e[i] = e0[i] + (e[i] - e0[i]) * w; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); }
     const c = cam.position; if (c.x < BRIDGE.at[0] + OUT.sink && c.x > -150) { const l = along(c.x, c.z), k = clamp(Math.min((l.s + OUT.sink) / (OUT.sink - 2), (LONG + 6 - l.s) / 5)), top = OUT.eye + (1 - k * k * (3 - 2 * k)) * 7; if (k > 0 && Math.abs(l.u) < OUT.room + 2 && c.y > top && Math.hypot(p.x - c.x, p.z - c.z) > 1) { a.copy(p); a.y += 1; b.copy(a).sub(c).normalize(); c.y = top; a.sub(c).normalize(); cam.quaternion.premultiply(q.setFromUnitVectors(b, a)); } }
     last.off.copy(c).sub(p); last.q.copy(cam.quaternion); last.e.set(cam.projectionMatrix.elements); } };
 }
@@ -60,7 +61,7 @@ export function outside(S, r, cam, H, TW) {
   // ---- which land counts
   const snow = () => TW.car?.snow; let own = null, rides = null;
   function flip(out) {
-    if (out === X.out) return; X.out = out; const D = window.DRIVE, on = D?.riding?.() ? D : null; if (on) EY.go();
+    if (out === X.out) return; X.out = out; const D = window.DRIVE, on = D?.riding?.() ? D : null; if (on) { EY.go(); /* at the wheel nobody sets the lens anew, so the town's camera would go on from the one out there */ if (!out) H.C.lens(innerWidth, innerHeight); }
     if (out) {
       keep = { solids: S.solids.slice(), foes: S.foes, halls: CAM.halls.slice(), box: S.box, p: U.uP.value.map(q => q.clone()), c: U.uC.value.map(q => q.clone()), sh: U.uSh.value }; lamp0.copy(LAMP); S.solids.length = 0; S.foes = []; CAM.halls.length = 0; S.box = { x0: X.A.X0 + 12, x1: BRIDGE.at[0] + 12, z0: X.A.Z0 + 12, z1: X.A.Z1 - 12 }; for (const q of U.uP.value) q.set(-99, 0, 0, 1); U.uSh.value = empty.depthTexture; U.uMoon.value.set(X.MOON.x, X.MOON.y, X.MOON.z, 1); RO.fresh();
       if (on) { on.outside = true; own = car(on); const Q = X.RIDES[own.id]; if (Q && on.D) { rides = [on.D, on.D.fwd, on.D.acc]; on.D.fwd = Math.max(on.D.fwd, Q.top); on.D.acc = Q.acc; } }
@@ -76,7 +77,7 @@ export function outside(S, r, cam, H, TW) {
   { const wrap = s => { for (const n of ['ground', 'at', 'off', 'mark', 'pile', 'blade', 'step', 'show']) { const f = s[n]; if (!f) continue; s[n] = (...a) => { if ((n === 'ground' || n === 'at') && inside(a[0], a[1])) return n === 'at' ? 0 : .035; if (n === 'off' && a[0] < DRIFT.at[0] + 3 && a[0] > -150 && Math.abs(along(a[0], a[1]).u) < OUT.room) return 0; if (!X.out) return f(...a); return own ? own.snow[n](...a) : n === 'ground' ? S.ground(...a) : 0; }; } }; if (snow()) wrap(snow()); }
   const him = () => { const D = window.DRIVE; return D?.riding?.() && (D.J.state === 'drive') ? D.J.pos : P.pos; };
   const EY = eyes(cam, him);
-  X.before = dt => {
+  X.before = dt => { EY.back();
     T0 += dt; const p = him(), a = inside(p.x, p.z), d = Math.hypot(p.x - BRIDGE.at[0], p.z - BRIDGE.at[1]); if (!job && window.READY && (d < OUT.load || T0 > OUT.early && !window.OPEN && !document.body.classList.contains('ttl'))) X.load();
     if (a) { if (!X.out && a.s > MID + OUT.past) { if (X.ready) flip(true); else { /* not made yet: he gets no farther for this moment */ const q = way(MID); p.x = q.x; p.z = q.z; const D = window.DRIVE; if (D?.riding?.()) D.J.v = Math.min(D.J.v, 0); else P.vel.set(0, 0, 0); } } else if (X.out && a.s < MID - OUT.past) flip(false); }
     else if (X.out && p.x > BRIDGE.at[0] + 6) flip(false); else if (!X.out && X.ready && p.x < BRIDGE.at[0] - 30) flip(true);
