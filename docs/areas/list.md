@@ -12,6 +12,7 @@ What it has to be: `docs/THE_LIST.md`, the pictures in `images/feedback/push/nau
 | `owner.js` | who comes flying out of the door |
 | `deal.js` | a street out of a number: houses, plots, names, what they did |
 | `board.js` | the clipboard at the end |
+| `kids.js` | the last twenty seconds: kids, quilts, stockings, the seats on the stern |
 | `street.js` | ground, lamps' light on the snow, trees, the rows behind, the diner |
 
 ## Thumbs
@@ -33,5 +34,18 @@ Left flies. Right up: rocket. Right down: parcel. They load apart, so both hands
 - Two houses at once: about 170,000 triangles, 62 draws at 390x844, measured.
 
 ## Streets, levels, again
-`?list=1&seed=7&level=3`. Seed, level, score, best: `assets/arcade/`. Twelve houses are built once (`POOL`), a street puts 8 to 10 of them on ten plots; the next one stands in about 10 ms, nothing is loaded. Always four red ones, because we have four grown-ups. Levels turn one screw each, in turn: faster, one house more, 10 seconds less (`SCREW`, `level`). Porch lights only; clues in the yard from level 4 are not decided, their place would be `deal.js`.
+`?list=1&seed=7&level=3`. Seed, level, score, best: `assets/arcade/`. Sixteen houses are built once (`POOL`), a street puts 13 or 14 of them on fourteen plots, seven or eight of them red; nothing is loaded in between. We have four grown-ups, so each red house beyond the fourth is somebody's second one (`SECOND`: "Karen's guest house: no guests. ever"), and nobody is home there. Levels turn one screw each, in turn: faster, one house more, 10 seconds less (`SCREW`, `level`). Porch lights only; clues in the yard from level 4 are not decided, their place would be `deal.js`.
 The clipboard: ticks, crosses with the name ringed, a question mark for whoever was left out, the sum, three stamps (60 %, 85 %, everything without a mistake). One tap writes the rest at once, the next tap is the next street; with no stamp it is another street of the same level.
+
+## Fuller street, steadier bangs (Dec 28, producer)
+- The red ones are spread along the whole street (`even` in deal.js). Every house that goes up warms Murray: he loads faster, from 1.65 s down to 1.15 (`ROCKET.warm`, `least`). An autopilot hits a house every 2.2 s on average; between two bangs there are 1.5 to 7 s, between any two hits never more than 5, most when it has to turn round at the end of the street.
+- **What pays for it** (`shell` in house.js): while a house stands, its insides, cut faces and the beams for afterwards are not sent to the graphics chip, nor what looks down or lies against a wall; far away also no crumbs; pieces that have come to rest go without the side they lie on. Same mesh, only another list of corners, so nothing is swapped that one could see. People from 3 m on in fewer triangles (`fewer.js`).
+- Measured at 390x844: two houses at once 150,000 triangles, 67 draws; four at once 162,000; with the kids 160,000 to 166,000 at level 1, for moments 174,000 from level 5 on (seven kids, eight ruins).
+
+## The kids (`kids.js`, `KIDS`)
+Start: all houses done, or 20 seconds left, and no rocket in the air and no house about to go. Then no rocket leaves the pipe any more: Murray shakes his head, a quilt with pillows lies over the crate, beside it stands the pot of cocoa. Seconds left over count as points.
+- Up to four come off the roofs of green houses that stand at least 15 m from a burning one: the warm air over the roof fills the cloth. The others drift in from the hill. A lantern hangs in the ropes, so one finds them.
+- He flies past, within 3.3 m they hop aboard; from 14 m on they paddle towards him. Aboard: blanket, mug, they sip, wave, bounce at every new one. Murray turns round and counts. The lens goes back a little so that all fit.
+- Whoever is missed comes down in the yard of a green house, sits in deep snow and waves. The cloth lies down beside him.
+- The clipboard counts them in hats: ticked, or up to the chin in snow.
+- **Stand-ins:** coat, hat, scarf to the nose. Colin models the real ones; a new model goes into `kid()` with the same parts (body, head, armL/R, legL/R, scarf, gift, mug, wrap, heap).
