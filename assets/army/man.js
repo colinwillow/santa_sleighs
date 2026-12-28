@@ -1,11 +1,11 @@
 // THE RIFLEMAN of the toy army, his shape and his poses (docs/LOOP.md; drawings images/feedback/push/soldiers). 1 hit.
-// He is made of nine stiff parts, like a toy: stand, two legs, body, head with hat, two arms, rifle, key. Every corner knows its part; where each part is in each pose stands in a small texture (poses()), so a hundred of him are one mesh.
+// He is made of ten stiff parts, like a toy: stand, two legs, body, head with hat, two arms, rifle, key, and the spring inside him that one only sees when he bursts. Every corner knows its part; where each part is in each pose stands in a small texture (poses()), so a hundred of him are one mesh.
 // Metres, soles of the stand at y 0, he looks along +z. shape(level): 0 = near, 1 = a few metres off, 2 = far away.
 import * as T from 'three';
-export const PART = ['stand', 'legL', 'legR', 'body', 'head', 'armL', 'armR', 'rifle', 'key'], HIGH = .575;
+export const PART = ['stand', 'legL', 'legR', 'body', 'head', 'armL', 'armR', 'rifle', 'key', 'spring'], HIGH = .575;
 // where each part turns
-export const PIVOT = { stand: [0, 0, 0], legL: [.028, .20, 0], legR: [-.028, .20, 0], body: [0, .20, 0], head: [0, .352, 0], armL: [.062, .328, 0], armR: [-.062, .328, 0], rifle: [-.035, .27, .05], key: [0, .275, -.05] };
-const PARENT = { stand: null, legL: 'stand', legR: 'stand', body: 'stand', head: 'body', armL: 'body', armR: 'body', rifle: 'body', key: 'body' };
+export const PIVOT = { stand: [0, 0, 0], legL: [.028, .20, 0], legR: [-.028, .20, 0], body: [0, .20, 0], head: [0, .352, 0], armL: [.062, .328, 0], armR: [-.062, .328, 0], rifle: [-.035, .27, .05], key: [0, .275, -.05], spring: [0, .27, 0] };
+const PARENT = { stand: null, legL: 'stand', legR: 'stand', body: 'stand', head: 'body', armL: 'body', armR: 'body', rifle: 'body', key: 'body', spring: 'body' };
 // the painted sheet (paint.js): where each thing lies on it [u0, v0, u1, v1]
 export const SHEET = { coat: [0, 0, .5, .375], face: [.5, 0, 1, .25], hat: [.5, .25, 1, .5], leg: [0, .375, .25, .75], sleeve: [.25, .375, .5, .75], gun: [.5, .5, 1, .5625], brass: [.5, .5625, .625, .6875], stand: [.625, .5625, .75, .6875], top: [.75, .5625, .875, .6875], cork: [.875, .5625, 1, .6875], under: [.5, .6875, .625, .8125] };
 const V = (x, y, z) => new T.Vector3(x, y, z);
@@ -56,6 +56,8 @@ export function shape(level) {
   { const at = (t, dy = 0) => [-.052 + .094 * t, .250 + .046 * t + dy, -.030 + .236 * t]; if (f) { S.bar('rifle', 4, [[...at(-.08, -.016), .021, .5], [...at(.2, -.004), .012, .8], [...at(.62), .011, .8]], 'gun', { flip: true, along: [0, .3, .6] }); S.bar('rifle', L(5, 4), [[...at(.5, .008), .0075], [...at(1.02, .008), .0085]], 'gun', { lo: false, along: [.66, 1] }); S.bar('rifle', L(6, 4), [[...at(1.0, .008), .012], [...at(1.10, .008), .015]], 'cork', { lo: false }); } else S.bar('rifle', 3, [[...at(-.06), .017], [...at(1.08), .010]], 'gun', { lo: false, hi: false }); }
   // the key in his back: two eyes on a stem. It turns round z
   { const z = -.108, y = PIVOT.key[1]; if (f) S.bar('key', 4, [[0, y, -.040, .008], [0, y, z + .012, .008]], 'brass', { lo: false, hi: false }); for (const s of [1, -1]) { const m = L(7, 5, 3), P = []; for (let i = 0; i < m; i++) { const a = i / m * Math.PI * 2; P.push(V(0, y + s * .026 + Math.sin(a) * .027, z + Math.cos(a) * .025)); } S.plate('key', P, [1, 0, 0], .010, 'brass'); } }
+  // the spring he is driven by, wound up inside his body
+  if (f) S.bar('spring', 3, Array.from({ length: L(10, 6) }, (_, i, m = L(9, 5)) => [Math.sin(i * L(1.7, 2.4)) * .024, .205 + .115 * i / m, Math.cos(i * L(1.7, 2.4)) * .020, .0065]), 'brass', { lo: false, hi: false });
   return S.done();
 }
 // ---- the poses. Eight a second, each stands still until the next: that is how a toy walks, and it costs nothing
@@ -71,8 +73,13 @@ export const CLIPS = {
 };
 export const ROW = {}, N = PART.length; let rows = 0; for (const k in CLIPS) { ROW[k] = [rows, CLIPS[k].length]; rows += CLIPS[k].length; }
 // two points of the texture for each part: its turn, its shift
-export function poses() {
-  const D = new Float32Array(rows * N * 2 * 4), M = {}, e = new T.Euler(0, 0, 0, 'YXZ'), q = new T.Quaternion(), s = V(1, 1, 1), p = V(), a = new T.Matrix4();
-  for (const c in CLIPS) CLIPS[c].forEach((P, f) => { PART.forEach((k, j) => { const t = P[k] || [0, 0, 0], v = PIVOT[k], m = M[k] ||= new T.Matrix4(); e.set(t[0], t[1], t[2]); m.compose(p.set(v[0] + (t[3] || 0), v[1] + (t[4] || 0), v[2] + (t[5] || 0)), q.setFromEuler(e), s).multiply(a.makeTranslation(-v[0], -v[1], -v[2])); if (PARENT[k]) m.premultiply(M[PARENT[k]]); m.decompose(p, q, s); const o = ((ROW[c][0] + f) * N + j) * 8; q.toArray(D, o); p.toArray(D, o + 4); s.set(1, 1, 1); }); });
-  const t = new T.DataTexture(D, N * 2, rows, T.RGBAFormat, T.FloatType); t.minFilter = t.magFilter = T.NearestFilter; t.needsUpdate = true; return t;
+// own: so many more rows for men who are not in any of these poses (falling, thrown, in pieces): crowd.js writes them. The fourth number of the shift is the size of the part
+export const ROWS = () => rows;
+export function poses(own = 0) {
+  const D = new Float32Array((rows + own) * N * 2 * 4), M = {}, e = new T.Euler(0, 0, 0, 'YXZ'), q = new T.Quaternion(), s = V(1, 1, 1), p = V(), a = new T.Matrix4();
+  for (const c in CLIPS) CLIPS[c].forEach((P, f) => { PART.forEach((k, j) => { const t = P[k] || [0, 0, 0], v = PIVOT[k], m = M[k] ||= new T.Matrix4(); e.set(t[0], t[1], t[2]); m.compose(p.set(v[0] + (t[3] || 0), v[1] + (t[4] || 0), v[2] + (t[5] || 0)), q.setFromEuler(e), s).multiply(a.makeTranslation(-v[0], -v[1], -v[2])); if (PARENT[k]) m.premultiply(M[PARENT[k]]); m.decompose(p, q, s); const o = ((ROW[c][0] + f) * N + j) * 8; q.toArray(D, o); p.toArray(D, o + 4); D[o + 7] = 1; s.set(1, 1, 1); }); });
+  const t = new T.DataTexture(D, N * 2, rows + own, T.RGBAFormat, T.FloatType); t.minFilter = t.magFilter = T.NearestFilter; t.needsUpdate = true; return t;
 }
+
+// the box round each part, as he is built: { c: its middle, h: half its sides }
+export function boxes() { const g = shape(0), p = g.attributes.position.array, b = g.attributes.aPart.array; return PART.map((_, j) => { const lo = V(9, 9, 9), hi = V(-9, -9, -9), a = V(); for (let i = 0; i < b.length; i++) if (b[i] === j) { a.fromArray(p, i * 3); lo.min(a); hi.max(a); } return { c: lo.clone().add(hi).multiplyScalar(.5), h: hi.sub(lo).multiplyScalar(.5) }; }); }

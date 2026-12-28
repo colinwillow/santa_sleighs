@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { peek, drop, see } from './peek.js';
 import { front } from './front.js';
+import { THROUGH } from './through.js';
 import { BOX, ROOMW as R, GATE, GX, GZ } from './plan.js';
 const TAN = [[-.5, .4], [-1.5, 1.8], [-4, 2.4], [-9, 2.8], [-18, 3.4]], eyes = l => l.flatMap(([z, k]) => [-3, -1.4, 0, 1.4, 3].flatMap(x => [.9, 2.7].map(y => [GX + x * k, y, GZ + z])));
 const RINGS = [{ eyes: eyes(TAN), near: GZ - 1.5, px: .009 }, { eyes: eyes([[-5, 3.4], [-8, 2.6], [-13, 3.2], [-20, 3.6]]), near: GZ - 8, px: .008 }, /* from the neighbours' yards, slanting in, one from the east and one from the west: only the strip of the room one sees from there */ ...[1, -1].map(s => ({ eyes: [[-2.5, 9, 19], [-5, 8, 21], [-8.5, 7.5, 23], [-13, 9.5, 26]].flatMap(([z, a, b]) => [0, .25, .5, .75, 1].flatMap(k => [.9, 2.7].map(y => [GX + s * (a + (b - a) * k), y, GZ + z]))), near: GZ - 11, px: .008 }))], AWAY = 9, SLANT = 3, YARD = 11;
@@ -16,10 +17,10 @@ export function garage(S, r, cam, H, G, rest, shade) {
   // from inside, through the open gate: is this ball of the street in sight from where the camera is? Generous by what the camera can move until it is asked again
   // wide pictures only: they hold half the street besides, an upright one stays as it is
   const slant = (x, far) => { const a = Math.abs(x), i = x > 0 ? 2 : 3, on = mode === i; return cam.aspect > 1 && a > Math.max(8.5, far * .8) - (on ? .5 : 0) && Math.hypot(x, far) > YARD - (on ? .5 : 0) ? i : 0; };
-  let deep = false, away = false; const seen = (x, y, c, d) => { const p = cam.position, k = Math.min(1, Math.max(0, (GZ - p.z) / Math.min(-.01, c - p.z))), px = p.x + (x - p.x) * k, py = p.y + (y - p.y) * k, q = d * k + .55; return px > GATE.x0 - q && px < GATE.x1 + q && py < GATE.y1 + q; };
-  S.behind = t => deep && !(t.b ? seen((t.b[0] + t.b[1]) / 2, 1.5, (t.b[2] + t.b[3]) / 2, (t.r || 1) + 1.5) : seen(t.X, 1.5, t.Z, (t.r || 1) + 1.5)); S.seen = (x, z, d) => !deep || !away && seen(x, 1.5, z, d);
+  /* beyond: just outside one of its walls, and nothing but the room before the lens */ let deep = false, away = false, beyond = false; const seen = (x, y, c, d) => { const p = cam.position, k = Math.min(1, Math.max(0, (GZ - p.z) / Math.min(-.01, c - p.z))), px = p.x + (x - p.x) * k, py = p.y + (y - p.y) * k, q = d * k + .55; return px > GATE.x0 - q && px < GATE.x1 + q && py < GATE.y1 + q; };
+  S.behind = t => (deep || beyond) && !(t.b ? seen((t.b[0] + t.b[1]) / 2, 1.5, (t.b[2] + t.b[3]) / 2, (t.r || 1) + 1.5) : seen(t.X, 1.5, t.Z, (t.r || 1) + 1.5)); S.seen = (x, z, d) => !deep || !away && seen(x, 1.5, z, d);
   // looking away from the gate, nothing at all of the street is drawn: what stood here before the zones came, and by S.shut what the street has laid since
-  const own = new Set(Object.values(G.PK?.papers || {}).map(p => p.root)), street = S.scene.children.filter(o => o.isGroup && !roots.includes(o) && o !== H.B.root && o !== G.SK?.root && o !== F && !o.isLight && !/* his list, the calendar, the photo: they hang in here */own.has(o)); let gone = false;
+  const own = new Set(Object.values(G.PK?.papers || {}).map(p => p.root)), street = S.scene.children.filter(o => o.isGroup && !roots.includes(o) && o !== H.B.root && o !== H.B.kit?.one?.hat /* his hat is his, not the street's */ && o !== G.SK?.root && o !== F && !o.isLight && !/* his list, the calendar, the photo: they hang in here */own.has(o)); let gone = false;
   // the picture of the room: the first one as soon as the gate is up (the camera may be out there before he is), a new one each time he has walked out
   let taken = false; const photo = async () => { taken = true; const l = []; for (const ring of RINGS) l.push(await peek(roots, GATE, ring, rest, prep)); pics.forEach(drop); pics.length = 0; for (const p of l) { p.visible = false; p.name = 'garage_dozing'; p.userData.tris = 0; p.traverse(m => { if (m.geometry) p.userData.tris += (m.geometry.index?.count || m.geometry.attributes.position.count) / 3; }); S.scene.add(p); pics.push(p); } mode = 'new'; };
   // every piece of the street beside the opening, hidden by the wall, is left out as long as the camera is in the room
@@ -28,7 +29,7 @@ export function garage(S, r, cam, H, G, rest, shade) {
   return z = { id: 'garage', box: BOX.garage, get mode() { return mode; }, pics,
     async doze() { if (Q.gate < .5) return; await photo(); },
     sleep() { if (pics.length) { mode = ''; show('none'); } },
-    always() { const c = cam.position, him = inn(P.pos), in1 = inn(c), far = GZ - c.z, side = Math.abs(c.x - GX) - (GATE.x1 - GATE.x0) / 2; deep = in1 && c.z > GZ + .3; S.thin = him || in1;
+    always() { const c = cam.position, him = inn(P.pos), in1 = inn(c), far = GZ - c.z, side = Math.abs(c.x - GX) - (GATE.x1 - GATE.x0) / 2; deep = in1 && c.z > GZ + .3; beyond = him && !in1 && !!THROUGH.now && c.z > GZ + .3; S.thin = him || in1; S.deep = (in1 || him) && c.z > GZ + (S.deep ? 1.6 : 2.2);
       cam.updateMatrixWorld(); away = deep && !hull.setFromProjectionMatrix(view.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)).intersectsBox(hole); S.shut = him && Q.gate < .02 || away;
       if (away !== gone) { gone = away; for (const o of street) { if (away) { o.userData.was = o.visible; o.visible = false; } else o.visible = o.userData.was; } if (!away) shade(); }
       if (deep) { if (!away) cull(); } else if (masked.size) bare(); if (!taken && Q.gate > .95) photo();

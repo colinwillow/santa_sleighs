@@ -5,13 +5,13 @@
 //   SNOW: a kick, and four flakes come instead of three.
 //   THE EVENING (evening.js): one of the three is on the stage nearly always, by the clock and not by a button. Here it gets its music, its light and its tinsel; the women are pieces/corner/people/gloria_girls.js, gloria_floor.js.   THE PIANOLA only plays along: its keys go with every song, and in the breaks its roll takes over from the loudspeaker, if somebody has set it going.
 import * as T from 'three';
-import { act } from '../../pieces/corner/santa/act/act.js';
 import { CAM } from '../../pieces/corner/santa/camera.js';
 import { use } from '../use.js';
 import { say } from '../sound.js';
 import { seats, sitter } from '../diner/sit.js';
 import { fight } from '../diner/fight.js';
 import { meet } from '../diner/near.js';
+import { boot as kicker } from '../touch/boot.js';
 import { swings } from '../swingdoor.js';
 import { burst } from '../burst.js';
 import { lifter } from './arm.js';
@@ -100,7 +100,7 @@ export function play({ aim, flakes }) {
   }
   // ---- the snow machine
   let jolt = 0, blown = false; const snow = n => { if (flakes.t >= 0 && flakes.t < 1) { flakes.n = n; return; } flakes.t = 0; flakes.n = n; blown = false; }; const machine = (dt, p) => { jolt = Math.max(0, jolt - dt * 1.4); const run = flakes.t >= 0 && flakes.t < 3.6; if (run) A.hum('ms_fan_loop', .35 * sm(flakes.t, 0, .3) * (1 - sm(flakes.t, 3.2, 3.6)), .8 + .3 * sm(flakes.t, 0, .6) - .4 * sm(flakes.t, 2.6, 3.6)); if (!blown && flakes.t > 3.4) { blown = true; jolt = Math.max(jolt, .45); A.say('ms_cough', .7, 1.05); } p.snowbox.rotation.z = Math.sin(jolt * 34) * .05 * jolt; p.snowbox.rotation.x = -.05 * jolt * Math.abs(Math.cos(jolt * 21)); };
-  const boot = H => { if (kick === false) return; const hit = K => { K.go(); kicks = { K, H, t: 0 }; }; if (kick) hit(kick); else { kick = false; act(H.M, 'kick').then(K => { kick = K; hit(K); }); } }; let kicks = null;
+  const boot = H => { if (kick) return; kick = true; kicker(H).then(BT => { const q = wp(SNOW.at[0], SNOW.at[1] + .26); q.y = H.P.y + .45; kicks = { BT, t: 0 }; if (!BT.kick({ at: q, strength: .6, mat: 'metal', hit: thump })) thump(); }); }; let kicks = null;
   const thump = () => { jolt = 1; A.say('imp_metal', 1, .7); A.say('st_tin', .8, .7); snow(4); };
   // ---- blows
   const war = fight({ y, on, HX: HX - .1, HZ: HZ - .1, CEIL, bar: [BX - .3, BX + RB + L2, -4.1, BZ + RB + .3], tables: [], door: [DOOR.x, HZ], shown: () => true, puddle: null, wet: '', sticky: /^$/, brittle: /^l_(milk|glass|jug)/, open() { }, lamps: [],
@@ -121,8 +121,8 @@ export function play({ aim, flakes }) {
       const wp = (x, z) => { const v = A.root.localToWorld(V(x, y, z)); return v; }, ry = () => A.root.rotation.y;
       use({ of: A, icon: 'hand', r: 1.15, up: 1.2, at: () => { const q = rod(w); return wp(q.x, q.z); }, edge: () => A.parts.spot, when: H => { me = H.P; return !sitter(H).busy; }, run: swing });
       use({ of: A, icon: 'kick', r: 1.25, at: () => wp(SNOW.at[0], SNOW.at[1] + .3), edge: () => A.parts.snowbox, when: H => !kicks && !sitter(H).busy, stand: () => { const q = wp(SNOW.at[0] - .05, SNOW.at[1] + 1.02); return [q.x, q.z, ry() + Math.PI]; }, go: boot });
-      swings(A); burst(A, { part: 'door', act: 'open' }); },
-    roam(x) { me = x.P; if (kicks) { kicks.t += x.dt; if (kicks.K.run(x.dt)) thump(); if (kicks.t > 1.6) kicks = null; } },
+      swings(A, { kick: 'run' }); burst(A, { part: 'door', act: 'open' }); },
+    roam(x) { me = x.P; if (kicks) { kicks.t += x.dt; if (kicks.t > 1.2) { kicks = null; kick = false; } } },
     step(dt, p) { if (!A) return; E.step(dt, C?.sad?.rate ?? 1, A.playing); BG.step(dt, A); dt = Math.min(dt, .05); seatD += (seatK - seatD) * (1 - Math.exp(-2.6 * dt)); if (CAM.small?.of === A) CAM.small.dist = VIEW.far + (VIEW.near - VIEW.far) * seatD; milk(dt, p); bits.step(dt); light(dt); music(dt, p); stage(dt, p); machine(dt, p); war.step(dt, p);
       // the pole has not been oiled since it was put up
       squeak -= dt; if (squeak < 0) { squeak = 5.2; say(p.pole, 'st_creak', .3, 1.7); } } }; }
