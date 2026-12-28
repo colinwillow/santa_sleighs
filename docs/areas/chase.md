@@ -15,7 +15,6 @@ Plan and his words: `docs/CHASE.md`. Code: `assets/chase/`. Everything one may w
 | `glow.js` | the barrels glow when hot. The fire at the mouth is WEAPONS' `assets/fx/muzzle.js`, size = `GUN.fire` (metres) |
 | `frame.js` | the iron frame that is left of the nutcracker |
 | `fireworks.js` | toy rockets out of the burst nutcracker, some land on the road |
-| `pairs.js` | joins ground tiles two by two: fewer draws, same picture |
 
 - **Thumbs:** right one sideways = turns the gun, up = fires. Left one sideways = he leans, up and down = higher and lower. While he fires, the help pulls to the nearest limb.
 - **The gun is a machine:** half a second to wind up, then it blasts: Nick is pushed back and fights it, the tail of the truck is pushed, the barrels glow, brass everywhere. Let go: it runs down and smokes. Too hot: a blast of steam, he kicks the post.
