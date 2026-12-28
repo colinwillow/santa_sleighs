@@ -35,3 +35,9 @@ Idea, shot list and rules: `docs/TRAILER.md`.
 - Still on purpose: santa_tired, santa_annoyed, santa_plug, santa_yep. Nearly still, a very slow drift: on_stand, on_sign.
 - To be exchanged: slope_jump, as soon as the painted snow is on main.
 - Next cut also takes roger_close (21.5 s) and tired_dog (10.3 s). roger_up not used: a strap of his vacuum runs across his open mouth (stills in roger_1.jpg, rows 3 and 4). FAULT IN THE GAME TOO, to be repaired later.
+
+## FIGHTS IN THE PARKING LOT (Dec 28, wanted by Colin: "a great place to record some combat was the parking lot")
+Sheet: `images/feedback/push/trailer/lot_1.jpg`. Shared: `tools/trailer/lot.js` (the real waves' enemies; only when and where each one comes is decided there). One recipe each in `tools/trailer/shots/`:
+`lot_crowd` they all come | `lot_sweep` gatling across a row | `lot_jump` shotgun, spider present | `lot_bomb` one ball, five gone (bang at 1.97) | `lot_gloves` one on every beat while he runs | `lot_pistols` to both sides | `lot_snowman` loses its snow and still comes.
+- Film them for good only when the new bursts (instead of `assets/fx/blast.js`) are in.
+- **Every take before this one shows stars, muzzle fire and markers twice as long as the game does**: the page moved them on only in a step that is drawn, the film draws every second one. Put right in `street.html` (`step`). Fight takes from before have to be filmed again anyway.
