@@ -1,0 +1,4 @@
+// INSANE: low beside the wheel, the whole hairpin long: the lens runs along a hand above the snow, the wheels throw it up behind. The same drive as car_drift. Lens looks back, the snow stands on the left. STRONGEST: 1.6 to 2.0 s, the wall of snow is highest
+export default { q: 'drift=1&fps=0', sec: 2.9, pre: .5,
+  async warm(F) { const { drive } = await import('/assets/drift/check.mjs'); F.tape = []; drive({ boost: 3, time: 14, tape: F.tape }); F.top(); F.i = 0; F.tick = F => { Object.assign(F.hold, F.tape[F.i++]); }; F.run(6.0); },
+  cam(t, F) { const p = F.R.pos, y = F.R.yaw, s = Math.sin(y), c = Math.cos(y), h = F.hand(t, 2), on = (r, u, f) => [p.x - c * r + s * f, p.y + u, p.z + s * r + c * f]; const a = on(1.95 + h[0], .42 + h[1], 2.9), l = on(.75, .55, -1.6); return { at: a, look: l, fov: 62, near: .05, far: 5200, roll: -.06 }; } };
