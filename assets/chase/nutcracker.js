@@ -2,6 +2,8 @@
 import * as T from 'three';
 import { GIANT as G, KIND } from './numbers.js';
 import { along } from '../monsters/rig.js';
+import { make } from '../kit.js';
+import { SET as FRAME } from './frame.js';
 import { V, clamp, lerp, sm, damp, rnd } from './chaser.js';
 const LIMBS = ['arm0', 'arm1', 'leg0', 'leg1'];
 // when each limb is on the ground in one stride, 0..1: fists first, then the boots
@@ -9,8 +11,14 @@ const PH = { arm0: 0, arm1: .16, leg0: .52, leg1: .66 }, HIP = .84, LEG = .64, U
 export const nutcracker = coat => ({ id: 'nutcracker', opt: { coat, size: 1, jaw: 1.17 }, limbs: LIMBS, skip: /^base$/, ...KIND.nutcracker, aim: { arm0: 'fore0', arm1: 'fore1', leg0: 'leg0', leg1: 'leg1', head: 'head' }, right: n => /1$/.test(n),
   zones: { arm0: { shell: ['sl0', 'ep0', 'cu0'], end: ['fore0'] }, arm1: { shell: ['ep1', 'sl1', 'cu1'], end: ['fore1'] }, leg0: { shell: ['tr0'], end: ['leg0', 'boot0'] }, leg1: { shell: ['tr1'], end: ['leg1', 'boot1'] }, head: { shell: ['hat', 'plate', 'mo0', 'mo1', 'hs0', 'hb', 'hs1'], end: [] }, body: { shell: ['cA', 'cB', 'cC', 'coatB', 'coatF', 'gear1'], end: [] } },
   whose: n => /^(arm|ep|sl|fore|cu)/.test(n) ? 'arm' + n.slice(-1) : /^(leg|tr|boot)/.test(n) ? 'leg' + n.slice(-1) : /^(head|fc|mo|hs|hb|ey|lid|brow|hat|gear2|gear3|jaw|plate|lever)/.test(n) ? 'head' : 'body',
-  setup(M) { M.pitch = 1.2; M.feet = {}; }, foot: (M, n, o) => M.feet[n] && o.copy(M.feet[n]), mouth(M, open, kick) { const j = M.b.S.jaw; j.to = open; if (!open) j.v = kick ? -26 : -12; }, jolt(M, w) { const S = M.b.S; S.hr.v += rnd(-1, 1) * 1.6; S.hat.v += 1.4; S.jaw.v += .8; if (w === 'body') S.br.v += rnd(-1, 1) * .7; },
-  pose(M, dt, t) { const { b, p } = M, S1 = b.S, run = M.state === 'run', foot = M.feet; b.state = 'go'; if (!run) S1.jaw.to = .95; S1.brow.to = 1; S1.lid.to = M.hurt > 0 ? .6 : .05; S1.hr.to = Math.sin(t * 2.1) * .08; S1.bp.to = S1.br.to = S1.bw.to = 0; b.pose(dt, t, 0, 0, 0);
+  // in this order it comes off him, whoever is hit where
+  pieces: ['ep0', 'hat', 'cA', 'sl1', 'plate', 'coatF', 'tr0', 'mo1', 'ep1', 'cB', 'sl0', 'hs0', 'coatB', 'tr1', 'mo0', 'cC', 'hs1', 'hb', 'key', 'cu0', 'cu1', 'gear1'],
+  // what is left then: the iron frame, his head, his bare limbs
+  async ready(M) { M.frame = await make(FRAME, 'frame'); M.p.body.add(M.frame.root); M.frame.root.visible = false; for (const o of M.frame.pack?.meshes || []) o.frustumCulled = false; }, bare(M) { M.fold(['body', 'fc', 'gear2', 'gear3', 'lever'], ['head', 'jaw', 'arm0', 'arm1', 'fore0', 'fore1', 'leg0', 'leg1', 'boot0', 'boot1', 'brow0', 'brow1', 'lid0', 'lid1']); M.frame.root.visible = true; }, empty(M) { M.frame.root.visible = false; },
+  // he trips, goes over three times, every time he hits the road something happens, and then he lies there and goes up
+  mid: .86, burst: 1.55, tumble(M, dt) { const T1 = 1.5, u = Math.min(1, M.t / T1), was = M.roll, beat = Math.floor(u * 4.5 + .25), r = .62 * KIND.nutcracker.size; M.roll = 6.2832 * 2.25 * (1 - (1 - u) ** 1.35); M.high = r + Math.abs(Math.sin((u * 4.5 + .25) * Math.PI)) * 2.0 * (1 - u) + (1 - Math.min(1, M.t * 5)) * .8; if (M.beat !== undefined && beat > M.beat && M.t < T1) M.thud = true; M.beat = M.t < .02 ? 0 : beat; if (M.t < .02) M.thud = false; },
+  setup(M) { M.beat = 0; if (M.frame) M.frame.root.visible = false; M.pitch = 1.2; M.feet = {}; }, foot: (M, n, o) => M.feet[n] && o.copy(M.feet[n]), mouth(M, open, kick) { const j = M.b.S.jaw; j.to = open; if (!open) j.v = kick ? -26 : -12; }, jolt(M, w) { const S = M.b.S; S.hr.v += rnd(-1, 1) * 1.6; S.hat.v += 1.4; S.jaw.v += .8; if (w === 'body') S.br.v += rnd(-1, 1) * .7; },
+  pose(M, dt, t) { const { b, p } = M, S1 = b.S, run = M.state === 'run', foot = M.feet; b.state = 'go'; if (!run) S1.jaw.to = .95; if (M.framed && run) { S1.hr.v += rnd(-1, 1) * 30 * dt; } S1.brow.to = 1; S1.lid.to = M.hurt > 0 ? .6 : .05; S1.hr.to = Math.sin(t * 2.1) * .08; S1.bp.to = S1.br.to = S1.bw.to = 0; b.pose(dt, t, 0, 0, 0);
   // where a limb wants to be in his own axes: on the ground it goes back as fast as the road, in the air it swings to the front
     const wants = (n, o) => { const s = /1$/.test(n) ? 1 : -1, arm = n[0] === 'a', D = G.duty, k = M.stride(n, PH[n], D), R = arm ? G.reach : G.reach * .72, z0 = arm ? 1.12 : .10; let zz, yy = 0; if (k < D) zz = lerp(R, -R, k / D); else { const f = (k - D) / (1 - D); zz = lerp(-R, R, sm(0, 1, f)); yy = Math.sin(f * Math.PI) * (arm ? .55 : .34); } return o.set(s * (arm ? .74 : .36), yy, z0 + zz); };
   // an arm of two pieces from the shoulder to a fist; everything in the axes of his trunk
@@ -19,8 +27,8 @@ export const nutcracker = coat => ({ id: 'nutcracker', opt: { coat, size: 1, jaw
     p.base.scale.setScalar(.0001); const k = M.k, front = (M.lost('arm0') ? 1 : 0) + (M.lost('arm1') ? 1 : 0), hop = Math.sin(M.ph * 6.2832 + .6), one = LIMBS.find(M.lost), sd = one ? (/1$/.test(one) ? 1 : -1) : 0;
     // trunk: hips and shoulders go up and down against each other; with a limb gone he dips onto that corner every stride
     const pitch = M.pitch = damp(M.pitch, 1.18 + (front && run ? .12 : 0), 6, dt); const dip = M.limp * (run ? 1 : 0) * Math.max(0, Math.sin(M.ph * 6.2832 + (one?.[0] === 'a' ? 0 : 3))), B = p.body; let hy = HIP * .98 + hop * .10 - dip * (one?.[0] === 'l' ? .26 : .08), rx = pitch - hop * .13 + dip * (one?.[0] === 'a' ? .22 : -.10), rz = S1.br.x + sd * -dip * .22;
-    if (!run) { const w = M.t; hy = lerp(hy, .46 + Math.max(0, Math.sin(w * 9)) * .14 * Math.exp(-w * 1.6), k); rx = lerp(rx, 1.52, k); rz += M.side * -(k * .55 + Math.sin(w * 7) * .12 * Math.exp(-w * 1.4)); } B.position.set(0, hy, -.10); B.rotation.set(rx, S1.bw.x * .4, rz, 'YXZ'); B.updateMatrix();
+    if (!run) { hy = lerp(hy, .78, k); rx = lerp(rx, .55, k); rz += Math.sin(M.t * 9) * .15 * k; } B.position.set(0, hy, -.10); B.rotation.set(rx, S1.bw.x * .4, rz, 'YXZ'); B.updateMatrix();
     p.head.rotation.set(-rx * .93 + S1.hp.x - S1.jaw.x * .24 + (run ? 0 : -.1), S1.hr.x * .4, S1.hr.x + rz * -.6, 'YXZ'); p.head.position.y = b.rest.head.p.y + .04;
-    for (const n of LIMBS) { const f = foot[n] ||= V(); wants(n, f); if (!run) { const s = /1$/.test(n) ? 1 : -1; a.set(s * (n[0] === 'a' ? 1.0 : .5), .12 + .25 * Math.abs(Math.sin(M.t * 6 + s)) * Math.exp(-M.t), n[0] === 'a' ? 1.5 : -.75); f.lerp(a, k); } } for (const [i, s] of [[0, -1], [1, 1]]) arm(i, s);
+    for (const n of LIMBS) { const f = foot[n] ||= V(); wants(n, f); if (!run) { const s = /1$/.test(n) ? 1 : -1; const w = M.t * 15 + s + (n[0] === 'a' ? 0 : 2); a.set(s * (n[0] === 'a' ? 1.15 : .55), (n[0] === 'a' ? .95 : .15) + .35 * Math.sin(w), (n[0] === 'a' ? .95 : -.35) + .35 * Math.cos(w)); f.lerp(a, k); } } for (const [i, s] of [[0, -1], [1, 1]]) arm(i, s);
     for (const l of b.legs) { const n = 'leg' + l.i, Lg = p[n], F = p['boot' + l.i], f = foot[n]; if (M.lost(n)) continue; h.set(l.s * .27, -.05, 0).applyMatrix4(B.matrix); F.position.copy(f); const air = f.y / .34; F.rotation.set(.25 + air * .7 + (run ? 0 : k * 1.1), l.s * .16, 0, 'YXZ'); F.scale.setScalar(1.15); e.set(0, .2, -.02).applyEuler(F.rotation).add(f); dir.subVectors(h, e); const D = dir.length(); dir.normalize(); x.set(1, 0, 0); along(Lg, e, dir, x); Lg.scale.set(1.12, clamp(D / LEG, .5, 1.7), 1.12); }
   } });
