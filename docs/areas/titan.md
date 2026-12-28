@@ -1,0 +1,20 @@
+# The titan fight (`street.html?titan=1`)
+
+A rough playable test, a page of its own, nothing of the town is loaded. Colin: "flying in the fricking sleigh and shooting a giant toy titan, where you gotta multitask". The drawing: `images/feedback/push/regions/2_titan.jpg`. Two places in the sleigh: `docs/TWO.md`.
+
+## Files (`assets/titan/`)
+- `numbers.js` every number: sleigh, camera, giant.
+- `model.js` the giant (ten-metre units, 60 or so parts that move and can come off one by one) and the bathtub turret.
+- `giant.js` how it walks (one planted foot after the other, both legs and arms worked out from where foot and fist should be), looks, winds up, strikes. It knows only a point it is after. `g.pose` = hook for a sagging arm or a knee on the ground.
+- `flight.js` the sleigh and the camera. It never stops; the thumb says where. The camera keeps the giant in the picture by itself, also upright.
+- `crew.js` the two places, wheel and turret, and what each is told to do. Nothing asks who sits there.
+- `land.js` the town: 114 houses, trees, three water towers, two steeples. Houses go flat under his foot.
+- `show.js` snow, planks, wind, bangs. `page.js` puts it together.
+
+## Not the nutcracker
+The first idea was `assets/monsters/nutcracker.js` at 40 m. Its legs are one piece without a knee and stand 1.4 m apart at that size: no kneeling, no flying through. So the giant is a model of its own, with the nutcracker's face and colours.
+
+## Step 1: the giant
+He walks towards the sleigh, turns with every step, up slowly and down like something dropped. A blow is seen coming for 1.55 s (the fist goes far back, the gear on that shoulder swells, the eyes open, the key stops), then it takes .46 s. Below 11 m in front of him he strikes the ground instead. Where he strikes is fixed .2 s before the blow. Counted with a pilot that circles at 25 m and never dodges: about one blow in five hits, the others push the sleigh with their wind.
+
+Controls: left stick flies; right thumb down = boost, resting still too; flick of the left stick to the side = roll out of the way. Gamepad: left stick, LT, L3. Keys: WASD, V or Shift, Q.
