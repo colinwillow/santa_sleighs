@@ -62,3 +62,23 @@ The whole lap after step 1 (same tool, same machine):
 
 **Tried and thrown away:** remembering every object's place and only working out what has moved (7,700 of 7,750 a frame saved, not one place different in 5.9 million). It wins 0.3 ms of 5: what costs is WALKING through thousands of objects, not the sums. Only fewer objects in the scene help.
 The overlay behind the pulse now also says how many objects hang in the scene, how long the game has been up, and "rest": what of a picture's time is neither script nor drawing calls (the graphics chip, the screen's beat, loading and building beside the loop).
+
+## Step 2: what is switched off is not walked through
+At the end of the lap 6,036 of 7,350 objects belonged to something hidden (gingerbread house 875, toy shop 675, a group of 484, half the diner ...) and were gone through before every picture. Now only every eighth time (`pieces/corner/unseen.js`, `?unseen=0` = as before). Whatever has bones, moves as a whole, or was hidden only just now is always gone through, and what is shown is right before it is drawn: compared in 671 pictures, nothing visible was off, hidden parts by 3 cm at most.
+The sack asks for the ground under a point again only once that point has gone a centimetre (`assets/sack/cloth.js`).
+
+| place | step ms | of it render | matrices | p95 | longest | nodes | auto | meshes | visible | skinned | draws | k tris | geometries | textures | shaders | MB pic | MB buf | heap | solids | ground us |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| start, just tapped | 16.4 | 4.5 | 0.9 | 25.2 | 72 | 2149 | 2128 | 1395 | 388 | 100 | 160 | 183 | 372 | 60 | 118 | 98 | 42 | 409 | 232 | 0.5 |
+| start, 20 s later | 19.6 | 5.1 | 1.5 | 38.3 | 95 | 6039 | 6017 | 4118 | 455 | 287 | 176 | 186 | 696 | 81 | 144 | 99 | 77 | 564 | 869 | 0.5 |
+| the sign street | 17.6 | 4.2 | 1.5 | 24.4 | 43 | 6194 | 6168 | 4159 | 440 | 304 | 130 | 115 | 772 | 85 | 150 | 99 | 86 | 659 | 876 | 0.6 |
+| corner of Home Street | 18.9 | 5.3 | 1.7 | 31.3 | 106 | 6754 | 6727 | 4535 | 569 | 314 | 139 | 173 | 970 | 90 | 164 | 94 | 106 | 723 | 890 | 0.8 |
+| Main Street | 24.4 | 6.6 | 2.2 | 41.1 | 149 | 6990 | 6797 | 4703 | 579 | 324 | 118 | 170 | 1026 | 90 | 175 | 113 | 112 | 689 | 892 | 0.4 |
+| before the club | 29.2 | 7.5 | 2.4 | 40.6 | 251 | 7804 | 7591 | 5163 | 591 | 354 | 109 | 182 | 1064 | 93 | 180 | 116 | 123 | 948 | 962 | 0.6 |
+| in the club | 18.4 | 4.8 | 2.1 | 25.7 | 196 | 7855 | 7642 | 5205 | 679 | 374 | 128 | 113 | 1140 | 97 | 203 | 147 | 139 | 718 | 962 | 0.7 |
+| out again | 21.4 | 6.0 | 2.6 | 28.9 | 53 | 7857 | 7644 | 5207 | 663 | 376 | 190 | 176 | 1258 | 99 | 203 | 152 | 145 | 873 | 962 | 0.7 |
+| Main Street, back | 23.7 | 5.2 | 2.6 | 39.0 | 125 | 7352 | 7139 | 4858 | 627 | 348 | 170 | 155 | 1279 | 100 | 203 | 109 | 152 | 728 | 898 | 0.6 |
+| Home Street | 24.1 | 5.6 | 2.5 | 39.2 | 85 | 7540 | 7327 | 5049 | 634 | 353 | 140 | 143 | 1347 | 105 | 215 | 94 | 173 | 925 | 908 | 0.5 |
+| his end of it | 19.9 | 4.7 | 2.2 | 30.4 | 43 | 7563 | 7350 | 5045 | 566 | 364 | 108 | 118 | 1407 | 109 | 222 | 94 | 190 | 943 | 903 | 0.8 |
+| back at the corner | 22.1 | 6.2 | 2.4 | 32.6 | 45 | 7687 | 7474 | 5142 | 598 | 361 | 92 | 84 | 1429 | 108 | 222 | 94 | 195 | 1013 | 918 | 0.4 |
+| where he began | 16.0 | 3.8 | 1.8 | 22.7 | 43 | 7442 | 7229 | 4981 | 472 | 347 | 75 | 75 | 1484 | 107 | 222 | 99 | 197 | 1036 | 893 | 0.4 |
