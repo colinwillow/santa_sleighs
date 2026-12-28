@@ -33,6 +33,8 @@ function light(S, scene, lamps) {
   for (const o of lamps) for (const s of [-1, 1]) { const h = 4.35, x = o.x - .3 + s * 1.4, c = new T.Mesh(cone, beam), p = new T.Mesh(disc, pool), y = S.ground(o.x, o.z); c.position.set(x, y + .05, o.z); c.scale.set(1.9, h, 1.9); p.position.set(x, y + .17, o.z); p.scale.set(2.5, 1, 2.2); for (const m of [c, p]) { m.renderOrder = 3; m.userData.noShadow = 1; m.userData.town = true; g.add(m); } }
   scene.add(g);
 }
+// the lot is a wide dark place and its night swallows whatever stands far off: the row of houses behind it gets that back in its paint, snow roofs most of all
+function paler(scene) { const row = scene.children.find(o => o.name === 'horizon'); if (!row || row.userData.pale) return; row.userData.pale = 1; row.traverse(m => { const c = m.isMesh && m.geometry.attributes.color; if (!c) return; for (let i = 0; i < c.count; i++) { const j = i * 4, l = (c.array[j] * .3 + c.array[j + 1] * .6 + c.array[j + 2] * .1) / 255, k = 1.24 + .60 * Math.max(0, Math.min(1, (l - .3) / .3)); for (let n = 0; n < 3; n++) c.array[j + n] = Math.min(255, c.array[j + n] * k); } c.needsUpdate = true; }); }
 export async function lot(S, H, things) {
   const B = new Build(), root = new T.Group(), poles = things.filter(o => o.k === 'street/pole_town').sort((a, b) => a.x - b.x || a.z - b.z); snow(S, B); { const g = S.ground; S.ground = (x, z) => g(x, z) + heapAt(x, z); S.stand = (x, z) => S.ground(x, z) + lipAt(x, z) * .85; }
   // the arms of the lamps, too thin for the light version
@@ -40,7 +42,7 @@ export async function lot(S, H, things) {
   light(S, S.scene, things.filter(o => o.k === 'street/lamp_two')); const over = [[-37.2, -22], [-9.8, -35.6], [11.2, -20.4], [36.2, -22]];
   for (let i = 1; i < 4; i++) { const [p, q] = [over[i - 1], over[i]]; for (const [x, y] of [[-.58, 5.9], [-.24, 5.93], [.82, 5.9], [1.16, 5.88]]) B.cable([p[0], S.ground(...p) + y, p[1] + x], [q[0], S.ground(...q) + y, q[1] + x], .7 + hash(i, x) * .5, .026, .03, 12); }
   for (let i = 1; i < poles.length; i++) { const p = poles[i - 1], q = poles[i]; if (Math.abs(p.x - q.x) > 1 || Math.abs(p.x) < 30) continue; for (const [x, y] of [[-.58, 5.9], [-.24, 5.93], [.82, 5.9], [1.16, 5.88], [.2, 4.5]]) B.cable([p.x + x, S.ground(p.x, p.z) + y, p.z + .13], [q.x + x, S.ground(q.x, q.z) + y, q.z + .13], .8 + hash(i, x) * .5, .024, .03, 10); }
-  root.add(...B.meshes(S.mats).filter(m => m.geometry.attributes.position?.count || m.geometry.instanceCount).flatMap(m => m.geometry.isInstancedBufferGeometry || m.geometry.attributes.position.count < 9000 ? [m] : squares(m, 20))); S.scene.add(root); PLACE.shade?.();
+  root.add(...B.meshes(S.mats).filter(m => m.geometry.attributes.position?.count || m.geometry.instanceCount).flatMap(m => m.geometry.isInstancedBufferGeometry || m.geometry.attributes.position.count < 9000 ? [m] : squares(m, 20))); S.scene.add(root); paler(S.scene); PLACE.shade?.();
   // the weapons: their own bodies, one after the other, so that he can walk meanwhile
   while (!window.ARM?.CA) await new Promise(k => setTimeout(k, 200)); S.laid = new Set(ROW.all); ARM.again(S.box);
   for (const [i, k] of ROW.all.entries()) { if (ARM.own.has(k)) continue; try { await ARM.ready(k); const L = ARM.CA.lay(k), o = L.G.A.root, x = ROW.x + (i - (ROW.all.length - 1) / 2) * ROW.gap, z = ROW.z + (i % 2) * .5; o.position.set(x - L.mid.x, S.ground(x, z) - L.low - .05, z - L.mid.z); L.down = L.left = true; L.v.set(0, 0, 0); } catch (e) { console.warn(k, e); } }

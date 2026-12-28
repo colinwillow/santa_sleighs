@@ -5,7 +5,7 @@ import { Build, rnd } from '../build.js';
 import { TILE, MID } from '../look.js';
 import { ends } from './empty.js';
 export const GAP = 9;
-const H = TILE / 2, SNOW = { c: 0xcdc3a6, snow: 1, ink: 0 }, RED = { c: 0xa8402e, t: 'paint', ink: .012 }, PALE = { c: 0xe4dcc2, t: 'paint', ink: .012 }, IRON = { c: 0x4c564f, t: 'metal', ink: .012 };
+const H = TILE / 2, SNOW = { c: 0xcdc3a6, snow: 2, ink: 0 }, RED = { c: 0xa8402e, t: 'paint', ink: .012 }, PALE = { c: 0xe4dcc2, t: 'paint', ink: .012 }, IRON = { c: 0x4c564f, t: 'metal', ink: .012 };
 // the outline: every square grown by GAP to all sides, as straight pieces { x0, z0, x1, z1, n: outwards }
 export function outline(l) {
   const lines = k => [...new Set(l.flatMap(s => [s[k] * TILE - H - GAP, s[k] * TILE + H + GAP]))].sort((a, b) => a - b), X = lines('x'), Z = lines('z'), inn = (i, j) => { if (i < 0 || j < 0 || i >= X.length - 1 || j >= Z.length - 1) return false; const x = (X[i] + X[i + 1]) / 2, z = (Z[j] + Z[j + 1]) / 2; return l.some(s => Math.max(Math.abs(x - s.x * TILE), Math.abs(z - s.z * TILE)) < H + GAP); }, out = [];

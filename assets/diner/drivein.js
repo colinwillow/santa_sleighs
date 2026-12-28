@@ -9,6 +9,7 @@ import { layout } from '../../pieces/corner/title/letters.js';
 import { stand, turned, soft, icicles } from './geo.js';
 import { speaker, tray } from './lot.js';
 import { meals } from './meals.js';
+import { yard } from './yard.js';
 import { waiting } from './waiting.js';
 import { carhop } from './carhop.js';
 import { machine, WIN } from './machine.js';
@@ -24,7 +25,7 @@ const top = (x, z) => 2.86 + .075 * (z - ZW) - .16 * Math.exp(-(((x - 2.1) / 1.5
 export function drivein(P, o = {}) {
   const K = stand(P), B = K.B, far = o.far, mach = !far && !o.dead && !o.plain, R = P.part('roof', { mat: 'metal', hp: 100 }), rn = rnd(21), H = 2.80;
   // ---- the ground: scraped, oily, lines nobody keeps to
-  { const G = P.part('ground', { mat: 'brick' }), q = rnd(9), L = []; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.2832, c = Math.cos(a), s = Math.sin(a), k = 1 / Math.max(Math.abs(c) / 5.6, Math.abs(s) / 3.35) * (.95 + q() * .08); L.push([c * k, .014, s * k - .1]); } G.poly(L.reverse(), { c: 0x3c4a43, t: 'paint', ink: 0 }); if (!far) { for (const x of [-BW * 1.5, -BW / 2, BW / 2, BW * 1.5]) for (const [a, b] of [[-2.4, -1.1 - q()], [-.3 + q() * .4, 1.1], [1.6, 2.8]]) G.quad([x - .05, .022, b], [x + .05, .022, b], [x + .05, .022, a], [x - .05, .022, a], { c: 0xb3aa88, ...no }); for (const [x, z, r] of [[.25, .1, .34], [.55, -.9, .2], [-.2, 1.7, .16]]) G.poly(Array.from({ length: 9 }, (_, k) => { const a = -k / 9 * 6.2832, w = r * (1 + .2 * Math.sin(k * 3 + x)); return [x + Math.cos(a) * w * 1.3, .021, z + Math.sin(a) * w]; }), { c: 0x222b27, ...no }); } }
+  yard(P, [-BW - .05, 0, BW + .1], BW, { far });
   // ---- the wall: a lean-to with the kitchen in it
   const D0 = DX - .48, D1 = DX + .48, DH = 2.08, wall = (x0, x1, y0, y1, c, z = ZW) => B.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], { c, t: 'metal', ink: 0 }); if (far) { wall(-X, X, 0, H, GREEN); B.box(D0, D1, 0, DH, ZW, ZW + .03, { c: 0x8a3c2b, ink: .01 }); } else {
     const { x0: wa, x1: wb, y0: wc, y1: wd } = WIN; for (const [a, b, y, h] of [[-X, D0, 0, H], [D0, D1, DH, H], ...(mach ? [[D1, wa, 0, H], [wa, wb, 0, wc], [wa, wb, wd, H], [wb, X, 0, H]] : [[D1, X, 0, H]])]) wall(a, b, y, h, GREEN); for (const [a, b] of mach ? [[D1, X]] : []) B.box(a, b, .0, .24, ZW, ZW + .05, { ...TIN, c: 0x6a6c5c, ink: .010 }); for (const [a, b] of [[-X, D0], [mach ? wb + .1 : D1, X]]) { if (!mach || a < 0) B.box(a, b, .0, .24, ZW, ZW + .05, { ...TIN, c: 0x6a6c5c, ink: .010 }); B.quad([a, 1.04, ZW + .008], [b, 1.04, ZW + .008], [b, 1.22, ZW + .008], [a, 1.22, ZW + .008], { c: 0x963829, t: 'metal', ink: .008 }); B.quad([a, 1.25, ZW + .008], [b, 1.25, ZW + .008], [b, 1.30, ZW + .008], [a, 1.30, ZW + .008], { c: 0xb9ad86, t: 'metal', ...no }); }
