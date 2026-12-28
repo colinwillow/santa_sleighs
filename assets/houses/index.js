@@ -12,6 +12,7 @@ import { trailer } from './trailer.js';
 import { kitchenroom } from './kitchenroom.js';
 import { stairhouse } from './stairs.js';
 import { lights } from './lights.js';
+import { ruin } from './ruin.js';
 import { shop } from './shop.js';
 import { garage } from './garage.js';
 import { hall } from './hall.js';
@@ -54,6 +55,7 @@ export default {
     { id: 'lights', name: 'Far too many lights', tags: ['house', 'opens', 'power fails in waves'], size: [8.4, 8, 8], build: lights },
     { id: 'lights_night', name: 'Too many lights, bill not paid', tags: ['house'], size: [8.4, 8, 8], build: (P, o) => lights(P, { wall: WALLS.sage, lights: false, snow: 1.2, number: 101, seed: 19, ...o }) },
     { id: 'lights_far', name: 'Too many lights, far away', tags: ['house', 'far'], size: [8.4, 8, 8], build: (P, o) => lights(P, { far: true, ...o }) },
+    { id: 'ruin', name: 'What is left of too many lights', tags: ['house', 'after the blast'], size: [7.2, 2.6, 4.6], build: ruin },
     { id: 'shop', name: 'Corner shop with the teapot', tags: ['house', 'opens', 'teapot smokes'], size: [7.4, 8.4, 7], build: shop },
     { id: 'shop_night', name: 'Corner shop with the teapot, shut', tags: ['house'], size: [7.4, 8.4, 7], build: (P, o) => shop(P, { lights: false, wall: WALLS.clay, seed: 5, snow: 1.3, ...o }) },
     { id: 'shop_far', name: 'Corner shop with the teapot, far away', tags: ['house', 'far'], size: [7.4, 8.4, 7], build: (P, o) => shop(P, { far: true, ...o }) },
