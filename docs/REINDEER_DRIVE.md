@@ -3,6 +3,7 @@
 Drawings: images/feedback/push/reindeer_drive (docs/vision/gen_reindeer_drive.py): 1_road the scene itself, 2_watching, 3_inside, 4_model (reference for Colin's model).
 
 **The joke is on the truck already:** the bumper says MY OTHER CAR HAS REINDEER. Nobody says a word about it.
+**Built (Dec 28):** shots 1 and 3, see `docs/REINDEER.md`.
 Shots (15 to 20 s, all on ?country=1, dusk):
 1. Wide, quiet, beautiful: road, mountains, factory far below. The truck comes. Only then one sees what is on the roof: on its back, four legs straight up, tongue out, harness still on. The bells jingle at every bump: that IS the music.
 2. Inside: he steers with one finger, hums, milk between his legs. The head swings upside down in the windshield. Murray stares straight ahead behind a map.

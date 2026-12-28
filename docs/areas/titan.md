@@ -57,4 +57,5 @@ Controls: left stick flies; right thumb down = boost, resting still too; flick o
 - Rocket: fire 5.4 m (`ROCKET.big`). A gear breaks: 1.7 times that. The end: eight fires one after another (`END.fires`), eleven large pieces of him with smoke trails, black smoke over the place.
 - The glowing gears are red-hot worn iron instead of one flat yellow.
 - Lumps and house pieces no longer shrink away: they lie, then sink into the snow. The air still shivers (`ripple.js`), without its drawn line, in the whole game.
-- To look at it: `tools/trailer/shots/titan_rocket.mjs`, `titan_burst.mjs`. At most about 620 balls, 60 draws, 206,000 triangles (the town and the giant are most of that).
+- To look at it: `tools/trailer/shots/titan_rocket.mjs`, `titan_burst.mjs`. At most about 620 balls, two triangles each.
+- Triangles: the whole fight stood at 200,000 to 238,000, long before the first rocket; the fire is about 1,000 of them. `scene.onBeforeRender` in `land.js` now leaves out the firs and the near houses the lens does not see (the pictures are the same to the pixel). Rocket shot at most 148,000 upright / 170,000 sideways, the end 159,000 / 176,000, up to 73 draws.
