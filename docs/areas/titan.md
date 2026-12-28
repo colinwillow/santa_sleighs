@@ -51,3 +51,10 @@ Controls: left stick flies; right thumb down = boost, resting still too; flick o
 - **Houses** (`houses.js`, numbers `HOUSE`): within 62 m of the lens the full one, further away a simple one with the same paint.
 - **A house under his foot** (`crush` in paint.js, `sole` in land.js): it is pressed exactly as low as the sole is, ridge first, walls bulge and fold outwards, boards and windows burst out sideways, only low snow dust. It stays there flat. For such a step he lifts the foot over the roof, takes a third longer (`BIG.crush`) and steps beside the chimney.
 - **Sounds of the step** (Dec 28, Colin hates the laser that was in it): `ti_lift` (his leg creaks while the foot is up), `ti_step` (blow, planks and snow falling after it, 1.6 s, a step takes 2.2), `ti_panes` (windows rattle, only if a house within 34 m still stands). From recordings, `tools/sfx_titan.py`. Checked by origin: also out of the fight are `goal_boom` (Kenney's sci-fi set) and `k_boom` (Korajin, no source named).
+
+## Explosions (Dec 28, Colin on animatic3: the ring and star explosions "look so 2-D ... horrendous")
+- No drawn stars, rings or discs any more. Everything that bursts is `assets/fx/boom.js`, made of the same balls and sparks as the house that blows up: `Z.F.at(point, metres)` a real explosion, `Z.F.small(point, metres)` a shot that hits, `Z.F.trail(...)` smoke behind something that flies, `Z.roofs(x, z, r)` snow swept off the roofs one house after the other.
+- Rocket: fire 5.4 m (`ROCKET.big`). A gear breaks: 1.7 times that. The end: eight fires one after another (`END.fires`), eleven large pieces of him with smoke trails, black smoke over the place.
+- The glowing gears are red-hot worn iron instead of one flat yellow.
+- Lumps and house pieces no longer shrink away: they lie, then sink into the snow. The air still shivers (`ripple.js`), without its drawn line, in the whole game.
+- To look at it: `tools/trailer/shots/titan_rocket.mjs`, `titan_burst.mjs`. At most about 620 balls, 60 draws, 206,000 triangles (the town and the giant are most of that).

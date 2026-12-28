@@ -3,6 +3,7 @@
 //   B.go('windows')  one stage by itself, whenever somebody wants it: STAGES.   B.play(times)  all of them by a table of seconds.   B.step(dt)   B.back() = the house stands again
 // Look: big shapes first (roof, chimney, slabs), then boards, then sparks. Drawn fire (weapons/fx.js), light on the snow, no confetti.
 import * as T from 'three';
+import { paint } from '../fx/boom.js';
 import { fx, CLOUD } from '../weapons/fx.js';
 import { U, COMMON } from '../../pieces/corner/look.js';
 import { BLAZE } from '../../pieces/corner/day.js';
@@ -48,7 +49,7 @@ export const PLANS = {
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rnd = (a = 0, b = 1) => a + Math.random() * (b - a), TAU = Math.PI * 2, pick = l => l[Math.random() * l.length | 0];
 const SOOT = [.40, .36, .30], SOOT2 = [.50, .47, .41], SMOKE = [.44, .45, .41], DUST = [.93, .92, .82], WOOD = [[.55, .40, .24], [.68, .62, .50], [.38, .27, .18]], FIRE = [1.42, .86, .40], GOLD = [1.05, .72, .24], CREAM = [1.1, 1, .78];
 export async function blast(S, cam, A, { plan = PLANS[A.item.set ? A.item.set + '/' + A.item.id : 'houses/' + A.item.id], snd = null, opt = {}, balls = BLAST.balls, him = null } = {}) {
-  const K = await shards('houses/' + A.item.id, { opt, zones: plan.zones, walls: plan.walls, beams: plan.beams, bones: plan.bones }), P = K.parts, most = CLOUD.most; CLOUD.most = balls; const X = fx(S); CLOUD.most = most; paint(X.C.body.material);
+  const K = await shards('houses/' + A.item.id, { opt, zones: plan.zones, walls: plan.walls, beams: plan.beams, bones: plan.bones }), P = K.parts, most = CLOUD.most; CLOUD.most = balls; const X = fx(S); X.stars = true; CLOUD.most = most; paint(X.C.body.material);
   const root = K.root, a = V(), b = V(), q = new T.Quaternion(), late = [], after = (t, f) => late.push({ t, f }), fires = [], fly = []; let t = 0, on = false, big = 0, shake = 0;
   A.root.updateMatrixWorld(true); root.position.copy(A.root.position); root.quaternion.copy(A.root.quaternion); root.scale.copy(A.root.scale); root.visible = false; S.scene.add(root); root.updateMatrixWorld(true);
   const W = (x, y, z) => root.localToWorld(V(x, y, z)), D = v => v.clone().applyQuaternion(root.quaternion), say = (k, v, r) => snd?.go(k, v, r), home = Object.values(P).map(x => ({ x, p: x.g.position.clone(), q: x.g.quaternion.clone() }));
@@ -161,8 +162,6 @@ export async function blast(S, cam, A, { plan = PLANS[A.item.set ? A.item.set + 
   return B;
 }
 // fire as big as a house wants more yellow than a candle: a hot middle, orange lobes, each with a dark red side of its own
-function paint(m) { const a = 'float k=z*1.75-.35-up*.42+n*.5-(1.-s)*.10;', b = 'c=k>.98?vec3(1.18,1.08,.76):k>.66?vec3(1.10,.72,.22):k>.36?vec3(.88,.33,.11):k>.16?vec3(.42,.15,.08):c;'; if (!m.fragmentShader.includes(a) || !m.fragmentShader.includes(b)) { console.warn('blast.js: fx.js has changed'); return; }
-  m.fragmentShader = m.fragmentShader.replace(a, 'float k=sqrt(z)*1.42-.20-up*.30+n*.55-(1.-s)*.27;').replace(b, 'c=k>.90?vec3(1.20,1.10,.72):k>.66?vec3(1.16,.84,.30):k>.40?vec3(1.05,.50,.14):k>.18?vec3(.70,.22,.09):k>.02?vec3(.34,.13,.08):c;'); }
 function onRoad(uG) { return new T.ShaderMaterial({ glslVersion: T.GLSL3, transparent: true, depthWrite: false, uniforms: { ...U, uG }, vertexShader: `precision highp float; in vec2 a; out vec2 vA; out vec3 vP; out float vD; void main(){ vA=a; vP=position; vec4 v=viewMatrix*vec4(position+vec3(0.,.015,0.),1.); v.xyz*=1.-.03/max(length(v.xyz),.3); vD=-v.z; gl_Position=projectionMatrix*v; }`,
   fragmentShader: COMMON + `in vec2 vA; in vec3 vP; in float vD; out vec4 o; uniform float uG; void main(){ if(vA.x<.5) discard; float n=texture(uNo,vP.xz*vec2(.23,.055)).g*.6+texture(uNo,vP.xz*vec2(.9,.26)+.3).g*.4, near=clamp(1.-(vA.y-3.)/26.,0.,1.), k=uG*(.35+.95*near)+(n-.5)*1.3, h=him(vP); if(h<.5) discard; float s=k>.80?.80:k>.52?.52:k>.30?.26:0.; if(s<=0.) discard; vec3 c=k>.80?vec3(1.0,.60,.24):vec3(.92,.42,.16); o=vec4(paper(fog(c,vD,.5)),s); }` }); }
 // the burning room, seen through a hole in the wall: flames in three flat tones that run upwards

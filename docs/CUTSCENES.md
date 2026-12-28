@@ -11,9 +11,9 @@ The same for single moves: hit, flip, throw, with a side view and a front view.
 images/feedback/push/hats/1..6.jpg, storyboard.jpg (docs/vision/gen_hats.py). Sound images/feedback/push/dark/1_hats.mp3.
 1 wide, Roger rummages, Nick under the sleigh. 2 he opens the next drawer, stops. 3 over his shoulder: hats, 46, 45, 44. 4 he looks into his own: 47. 5 "Nick?... What's this?" 6 "Laundry." Boot shuts the drawer, Roger pulls the hat down over his eyes.
 
-**State Dec 28:** a first playable version is in the game (`?town=3&hats=1`, film `images/feedback/push/hats/hats.mp4`), staged BEFORE this storyboard was read. The same: beats, sounds, the drawer with the rows and the bells, 46 / 47, the look, the hat deeper. Different from the drawings: Nick stands at the vise instead of lying under the sleigh, his HAND shuts the drawer and not his boot, two drawers under the workbench instead of the cabinet, no crate under Roger, the hat sits deeper but not over his eyes, no work lamp, the hats are held side by side and seen from above instead of 47 from the front.
+**State Dec 28:** the first version (23 s, screws, boot) is gone from the game. Version 3 plays, see below.
 
-**VERSION 2, the timing (replaces everything above):** images/feedback/push/hats/animatic.mp4, 22.9 s (tools/trailer/cuts/hats_animatic.py). Start of each picture: 1 rummages 0.0 | 2 next drawer 2.2 | 3 hats 3.6 | 3b 44 burnt, 45 bitten, 46 stepped on, EMPTY PLACE already labelled 47: 5.3 | 4a hat off 7.9 | 4 his own: 47, push in 8.8 | 4b only the eyes 10.6 | 5 "Nick... what's this?" 12.2 | Nick alone, nothing 15.5 | "Laundry." 17.2 | 6a boot 18.15 | 6b plate on the shut drawer: HELPERS 18.6 | 6 hat over the eyes 20.7. The empty place and the plate explain the joke without a word.
+**VERSION 3 COUNTS: docs/BEATS.md, 9.85 s, no boot, no slam, no plate (Colin).** Version 2, only for history: images/feedback/push/hats/animatic.mp4, 22.9 s (tools/trailer/cuts/hats_animatic.py). Start of each picture: 1 rummages 0.0 | 2 next drawer 2.2 | 3 hats 3.6 | 3b 44 burnt, 45 bitten, 46 stepped on, EMPTY PLACE already labelled 47: 5.3 | 4a hat off 7.9 | 4 his own: 47, push in 8.8 | 4b only the eyes 10.6 | 5 "Nick... what's this?" 12.2 | Nick alone, nothing 15.5 | "Laundry." 17.2 | 6a boot 18.15 | 6b plate on the shut drawer: HELPERS 18.6 | 6 hat over the eyes 20.7. The empty place and the plate explain the joke without a word.
 
 ## THE BEATS ARE CRUCIAL (Colin, Dec 28, on the first version of THE HATS)
 "If I hadn't already read the script I don't know that I would have got it at all. Completely redo it, use the storyboard, really emphasize the beats. We're looking for Family Guy, Rick and Morty level storytelling beats."
@@ -23,3 +23,7 @@ images/feedback/push/hats/1..6.jpg, storyboard.jpg (docs/vision/gen_hats.py). So
 4. Cut on the look: he looks, cut to what he sees, cut back to his face. Never both in one picture.
 5. Poses one reads as a silhouette. Anticipate, act, settle; no small fumbling in between.
 6. Storyboard first, then a film of the drawings with sound (animatic) for the timing, only then the acting in 3D.
+
+**State of version 3 in the game (Dec 28):** plays, 9.85 s, shipped unverified: `street.html?town=3&gag=hats`, start page "The drawer", debug menu "The hats"; `&beat=1..6` holds one picture. A second of holding skips it. Files: `assets/garage/hats.js` (one line per picture: BEATS; times of the voices: ASK, SAYS), `hatset.js` (set), `pieces/corner/people/elfbald.js` (his bald head). Wide eyes: `wide` in elfface.js (SANTA). Open: the room's lamps turned down by one number (INSPECTOR; until then only `U.uSelf` goes down).
+
+**A NEW GAG:** one entry in `assets/gags/index.js` and one file with place, figures and BEATS; clock, cameras for upright and sideways, sounds, lines, skipping, hidden thumbs and putting everything back are in `assets/gags/gag.js` (its head explains the fields). By name: `?town=3&gag=<name>`.

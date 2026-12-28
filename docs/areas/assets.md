@@ -10,7 +10,7 @@ Colin, Dec 24: "start developing assets that we can use later ... think of like 
 |---|---|---|
 | street | assets/street | street_things.jpg (this worker also looks after kit.js, assets.html, shot.mjs) |
 | yard | assets/yard | yard_things.jpg |
-| summer | assets/summer | docs/DUCKS.md, images/feedback/push/ducks/built.jpg |
+| summer | assets/summer | docs/DUCKS.md, images/feedback/push/ducks/built2.jpg |
 | houses | assets/houses | houses.jpg |
 | home | assets/home | home_things.jpg, living_room.jpg |
 | diner | assets/diner | diner_out.jpg, diner_in.jpg |

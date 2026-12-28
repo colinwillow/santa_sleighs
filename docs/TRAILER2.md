@@ -60,3 +60,15 @@ Guide: images/feedback/push/trailer2/guide_2.mp3 + .json. Clean voices ka2_*.mp3
 ## RULE FOR EVERY SHOT (Colin, Dec 28)
 "There's no start or stop in the cut. The start starts before the beginning and the stop ends after the end of the cut." Whatever moves is already moving in the first picture and still moving in the last; the camera too (no easing in or out inside the cut). Exceptions only where the stop IS the joke (his face, the plug, "Yep.").
 GLORIA = `gloria_dance.mjs`, one shot of 4 s, camera slowly round them, dancing all the way. The cut to Nick's face after her is OUT.
+
+---
+# COLIN'S NOTES ON animatic3 (Dec 28), WIN over everything above
+- "Somebody stepped on my hedge" is OUT ("just a stupid line"). Six to choose from: trailer2/ka3_hedge_1..6.mp3 (It was so quiet last night / Something got in my trash / I think we have raccoons / Did you hear a little thump / I slept like a baby / Linda says there was a noise. Linda.). He wants to think the whole script through again.
+- Cookie machine shot out; instead Nick like a drunk at the bar, with milk.
+- Karen: neck attached to the body; no jumping head; mouth moves from the first sound.
+- NO flat star, ring or disc explosions, anywhere ("horrendous", "never been fond of them"). Yardstick: the house explosion, ornament bombs, Molotovs.
+- Roger: eyes wide open, but his own, with an upper lid. No popping cartoon eyeballs.
+- **HER LINES, CHOSEN by Colin ("I slept like a baby", "it was so quiet last night", "I think we have raccoons"), all three, placed by the producer; hear it in trailer2/new_lines.mp4:**
+  k1 "(yawn) Nick... Hi. I haven't had my coffee." -> over HIS tired face "I slept like a baby." (ka3_hedge_5, from 10.60 s) and "It was so quiet last night." (ka3_hedge_1, from 12.25 s), which runs over the cut into the slam and the shotgun -> raccoons (ka3_hedge_3) in the hedge's place -> the giant foot. OUT: "Did you sleep? I didn't sleep." and the hedge. No beat of the picture moves.
+- **CORRECTION (Colin): NO RACCOONS.** "I slept like a baby. It was so quiet last night. Those made sense together, but the raccoons imply the opposite." The first two stay as placed. In the hedge's place now, proposal of the producer: "You could hear a pin drop." (ka3_quiet_pin, from 18.40 s) -> giant foot. Hear: trailer2/new_lines_2.mp4. Spares: ka3_quiet_peep, ka3_quiet_peace (too long for the gap). Rule: what she says stays consistent; only the PICTURES contradict her.
+- **BAR SHOT, decided by Colin:** framing of the first santa_bar (trailer/bar_stills.jpg, top). Nick casually takes down a pint of milk, wobbles a little; on the stage in the background a dancer does her number, small, just there. "A perfect way to show that trashy vibe without showing too much." His arm must be right (it was twisted and huge). A quick cut.

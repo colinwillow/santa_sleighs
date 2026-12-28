@@ -1,0 +1,5 @@
+// THE PARKING LOT. The spider present jumps at him, the candy shotgun takes it out of the air right before the lens
+export default { q: 'lot=1&horde=1&arm=shotgun', sec: 3, pre: .6,
+  async warm(F) { await (await import('/tools/trailer/lot.js')).lot(F); F.J = F.come('present', 6.2, 0); F.crowd9([['gnome', 9, 1.6, { wait: 1 }], ['gnome', 9.6, 3, { wait: 1 }], ['gnome', 9.4, .4, { wait: 1 }], ['present', 9, 2.6, { wait: 1 }], ['wreath', 10.4, 1.2, { wait: 1 }], ['gnome', 11, -.2, { wait: 1 }]]); F.shot = F.track({ f: 2.9, r: -1.75, y: 1.0, lf: 1.3, lr: .35, ly: 1.25, fov: 58, move: t => ({ f: 2.9 - t * .22 }) }); },
+  each(t, F) { for (const e of HORDE.all) if (e.on && e !== F.J && F.shot9 === undefined) { e.turn = false; e.wait = 9; } const b = F.J.h.A.beast; if (b.state === 'attack' && F.shot9 === undefined && (F.w9 = (F.w9 || 0) + 1) > 7) F.shot9 = t; F.fire(F.shot9 !== undefined && (t - F.shot9) % (F.beat * 2) < .2); F.aim(0); F.note = [F.shot9, F.left(), F.fell(), b.state, F.J.h.info().D]; },
+  cam(t, F) { return F.shot(t); } };
