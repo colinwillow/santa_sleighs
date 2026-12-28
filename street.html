@@ -2,6 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no,shrink-to-fit=no"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><script src="pieces/corner/screen.js"></script>
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#2d4e44;touch-action:none;-webkit-user-select:none;user-select:none}html.arrive,html.arrive body{background:#cfc6aa}canvas{position:fixed;inset:0;width:100%;height:100%;display:block}</style>
 <script>if (/[?&]arrive/.test(location.search)) document.documentElement.classList.add("arrive")</script><script src="pieces/corner/title/film.js"></script><script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body><script>if (FILM.mine) FILM.put()</script><script type="module">
+import './assets/vitals.js';
 import { menu, MENU } from './pieces/corner/menu.js';
 // ?opening=1: the whole opening, from the title to the first monster (assets/home/opening.js)
 // the flat neon sign first (light, no three.js), one letter more for every bit that has come, then everything else. ?title=1: it stays and becomes the real one
@@ -59,7 +60,7 @@ function step(dt, blind) {
 }
 // what stands far away is drawn in a simpler form (pieces/corner/afar.js): ?afar=0 without
 if (q.get('town') === '3') S.only = { club_far: 0, club: 0, shop_far: 0, shop: 0, coupe: 24, tinker: 24, roadsign: 14, toyshop_whole: 0, diner_whole: 0, /* his garage */ room: 99, machine: 99, sleigh: 99 }; const AF = S.pieces || S.only || q.has('workshop') ? await (await import('./pieces/corner/afar.js')).afar(S, cam) : null;
-window.CORNER = { AF, H, cam, step, eye, S, r, play: () => { window.LOCK = 0; H.B.root.visible = true; fit(); }, set: (x, y, z, a = 0, p = 0) => { window.LOCK = 1; fit(); eye.set(x, y, z); yaw = a; pit = p; }, info: () => ({ ...r.info.render }) };
+LOOK.scene = S.scene; LOOK.cam = cam; window.CORNER = { AF, H, cam, step, eye, S, r, play: () => { window.LOCK = 0; H.B.root.visible = true; fit(); }, set: (x, y, z, a = 0, p = 0) => { window.LOCK = 1; fit(); eye.set(x, y, z); yaw = a; pit = p; }, info: () => ({ ...r.info.render }) };
 // the small button that shows and hides the two sticks (assets/sticks.js)
 if (!q.has('shot')) import('./assets/sticks.js').then(m => m.sticks(H));
 // god mode (switch on the pause menu, or ?god=1): every weapon there is in the wheel

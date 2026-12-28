@@ -20,10 +20,12 @@ const load = (src, again) => new Promise((k, x) => { const i = new Image(); i.on
 const whole = async (src, o) => {
   let t = null, dead = false; const t0 = performance.now(), p = load(src, 1), i = await Promise.race([p.catch(() => 0), new Promise(k => { const w = setInterval(() => { if (t) clearInterval(w); else if (late(t0)) { clearInterval(w); k(0); } }, 500); })]);
   t = new T.Texture(i || paint()); if (!i) { console.warn('no picture yet', src); t.addEventListener('dispose', () => { if (!swap) dead = true; }); } let swap = false; if (!i) p.then(n => { if (dead) return; swap = true; t.dispose(); swap = false; t.image = n; t.needsUpdate = true; }).catch(() => {});
-  t.flipY = false; t.premultiplyAlpha = false; t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = o.anisotropy || 4; if (o.type) t.type = o.type; t.needsUpdate = true; return t; };
+  t.flipY = false; t.premultiplyAlpha = false; t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = o.anisotropy || 4; if (o.type) t.type = o.type; t.needsUpdate = true;
+  // in the graphics card: the unpacked picture itself (as big again) can go
+  if (window.LEAN && i) t.onUpdate = () => { t.onUpdate = null; const im = t.image; t.source.data = null; if (im?.src) { im.onload = im.onerror = null; im.src = 'data:,'; } }; return t; };
 async function strips(src, o) {
   const r = LOOK.r, gl = r.getContext(), G = gl.TEXTURE_2D, next = o.gently ? quiet : frame; if (o.gently) await quiet(); const m = await ask(src, 128); if (m.bad) throw m.bad;
-  const small = o.type === T.UnsignedShort5551Type, kind = small ? gl.UNSIGNED_SHORT_5_5_5_1 : gl.UNSIGNED_BYTE; let t = gl.createTexture();
+  const small = o.type === T.UnsignedShort5551Type, kind = small ? gl.UNSIGNED_SHORT_5_5_5_1 : gl.UNSIGNED_BYTE; let t = gl.createTexture(); t.src = src;
   const bind = () => { r.state.activeTexture(gl.TEXTURE0); r.state.bindTexture(G, t); for (const [k, v] of [[gl.UNPACK_FLIP_Y_WEBGL, false], [gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false], [gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE], [gl.UNPACK_ALIGNMENT, 4]]) gl.pixelStorei(k, v); };
   try {
     bind(); gl.texStorage2D(G, Math.floor(Math.log2(Math.max(m.W, m.H))) + 1, small ? gl.RGB5_A1 : gl.RGBA8, m.W, m.H);
@@ -44,16 +46,36 @@ function later(src, o) {
 }
 
 // The painted sheet of a set (plates.webp, 2048 x 2048) into u.value. With LOOK.soft (street.html, never for the shooting tools; ?small=1 / ?small=0) the start takes the small copy (tools/small.py), a tenth of the size, and sharpen() puts the real ones in its place as soon as he plays, one after the other. Every material has to share the one u.
-const due = [];
+// ON A PHONE (window.LEAN, assets/vitals.js) they never all become sharp, that was 200 MB and the iPhone closed the page: the small one always stays there (1.5 MB), and the sharp one (10.7 MB, 16 bits a point) comes only for the sheets whose things stand nearest to the camera, as many as fit under SHEETS.most.
+//   most: MB of pictures altogether up to which another one may become sharp;   near: metres, further away the small one is as good;   stay: so much nearer (m) somebody else has to be before one that is sharp gives way
+export const SHEETS = window.SHEETS = { most: 138, one: 10.7, near: 16, stay: 1.5, every: 700, list: [] };
+const due = [], lean = () => window.LEAN && LOOK.soft, PHONE = { type: T.UnsignedShort5551Type };
 export async function sheet(src, u) {
+  if (lean()) try { const small = u.value = await picture(src.replace('.webp', '_s.webp'), PHONE); SHEETS.list.push({ src, u, small, sharp: null, d: 1e3, bad: 0 }); if (LOOK.play) sharpen(); return; } catch { }
   if (LOOK.soft && !LOOK.play && !await kept(src)) try { u.value = await picture(src.replace('.webp', '_s.webp')); due.push([src, u]); if (LOOK.play) sharpen(); return; } catch { }
   u.value = await picture(src);
 }
 // already on his phone from last time: then sharp at once
 const kept = src => Promise.race([fetch(src, { cache: 'only-if-cached', mode: 'same-origin' }).then(r => { r.body?.cancel(); return r.ok; }).catch(() => false), new Promise(k => setTimeout(k, 300, false))]);
+// how near is the nearest thing painted from each sheet: up to 160 of its painted points (aK.x over 90) a mesh, chosen once
+const spots = new WeakMap(), eye = new T.Vector3(), way = new T.Vector3(), p0 = new T.Vector3(), inv = new T.Matrix4();
+function points(g) { let l = spots.get(g); if (l) return l; const k = g.attributes.aK, p = g.attributes.position, at = []; if (k && p) for (let i = 0; i < k.count; i++) if (k.getX(i) > 90) at.push(i); const step = Math.max(1, at.length / 160); l = []; for (let i = 0; i < at.length; i += step) { const n = at[Math.floor(i)]; l.push(p.getX(n), p.getY(n), p.getZ(n)); } spots.set(g, l); return l; }
+function measure() {
+  const of = new Map(SHEETS.list.map(s => [s.u, s])); for (const s of SHEETS.list) s.d = LOOK.scene ? 1e3 : 0; if (!LOOK.scene) return; LOOK.cam.getWorldPosition(eye); LOOK.cam.getWorldDirection(way);
+  LOOK.scene.traverseVisible(o => { const s = o.isMesh && of.get(o.material?.uniforms?.uPl); if (!s) return; const e = o.matrixWorld.elements, l = points(o.geometry); for (let i = 0; i < l.length; i += 3) { p0.set(l[i], l[i + 1], l[i + 2]); if (o.isInstancedMesh) { o.getMatrixAt(0, inv); p0.applyMatrix4(inv); } const x = e[0] * p0.x + e[4] * p0.y + e[8] * p0.z + e[12] - eye.x, y = e[1] * p0.x + e[5] * p0.y + e[9] * p0.z + e[13] - eye.y, z = e[2] * p0.x + e[6] * p0.y + e[10] * p0.z + e[14] - eye.z, d = Math.hypot(x, y, z) + (x * way.x + y * way.y + z * way.z < -.5 ? 8 : 0); if (d < s.d) s.d = d; } });
+}
+const drop = s => { const t = s.sharp; s.sharp = null; s.u.value = s.small; t.dispose(); };
+async function tend() {
+  measure(); const L = SHEETS.list.filter(s => s.bad < 3), have = L.filter(s => s.sharp), rest = (window.VITALS?.tex ?? 80) - have.length * SHEETS.one, room = Math.max(0, Math.floor((SHEETS.most - rest) / SHEETS.one));
+  const rank = s => s.d - (s.sharp ? SHEETS.stay : 0), want = L.filter(s => rank(s) < SHEETS.near).sort((a, b) => rank(a) - rank(b)).slice(0, room), next = want.find(s => !s.sharp), idle = have.filter(s => !want.includes(s)).sort((a, b) => b.d - a.d);
+  // one that nobody needs may stay as long as there is room
+  if (idle.length && (have.length > room || next && have.length >= room)) { drop(idle[0]); return; }
+  if (next) try { const t = await strips(next.src, { ...PHONE, gently: true }); next.sharp = t; next.u.value = t; } catch { next.bad++; }
+}
 let busy = false;
 export async function sharpen() {
   if (busy) return; busy = true;
+  if (lean()) { for (;;) { try { await tend(); } catch (e) { console.warn(e); } await new Promise(k => setTimeout(k, SHEETS.every)); } }
   for (let d; d = due.shift();) { const [src, u] = d, was = u.value; try { const can = LOOK.r && T.ExternalTexture && self.createImageBitmap && self.Worker, t = await (can ? strips(src, { gently: true }).catch(() => strips(src, { gently: true })) : whole(src, {})); if (u.value === was) { u.value = t; was.dispose(); } else t.dispose(); } catch { } }
   busy = false;
 }
