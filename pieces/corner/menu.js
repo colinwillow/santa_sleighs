@@ -16,6 +16,7 @@ const PIC = {
   pin: area('M50 82 C40 66 28 56 28 41 A22 22 0 1 1 72 41 C72 56 60 66 50 82 Z', RED, 5) + `<circle cx="50" cy="41" r="9" fill="${SNOW}" stroke="${INK}" stroke-width="4"/>`,
   car: area('M20 62 L20 50 L31 47 L39 32 L64 32 L72 47 L81 50 L81 62 Z', RED, 5) + area('M37 46 L42 37 L49 37 L49 46 Z M54 46 L54 37 L61 37 L66 46 Z', SNOW, 3) + ['35', '66'].map(x => `<circle cx="${x}" cy="64" r="8.5" fill="${CREAM}" stroke="${INK}" stroke-width="5"/>`).join(''),
   tool: line('M32 70 L58 44', 17) + line('M32 70 L58 44', 9, CREAM) + area('M54 47 C48 36 55 23 68 24 L61 33 L66 40 L76 36 C77 49 65 56 54 47 Z', RED, 5),
+  pulse: line('M20 53 H34 L42 33 L55 70 L63 46 L67 53 H80', 12) + line('M20 53 H34 L42 33 L55 70 L63 46 L67 53 H80', 5, RED),
   go: area('M35 24 L77 50 L35 77 Z', RED, 5) + area('M31 31 C30 21 38 19 44 24 C52 29 60 33 67 39 C72 43 69 48 64 45 C60 43 58 47 54 44 C50 40 47 45 43 41 C40 38 36 43 33 39 Z', SNOW, 3.6),
   again: candy('M68.500 34.500 A24.500 24.500 0 1 0 74.500 51', 9) + area('M56 37 L79 41 L75 18 Z', RED, 4),
   home: house,
@@ -28,7 +29,7 @@ const CSS = `#mn,#mn *{box-sizing:border-box;touch-action:none;-webkit-tap-highl
 #mn-s button.try{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:64px;height:64px}#mn-s button.try~button.try{right:calc(max(16px,env(safe-area-inset-right)) + 76px)}
 #mn-s .pk{position:absolute;left:50%;top:calc(50% + min(18vw,78px) + 22px);margin-left:-36px;width:72px!important;height:72px!important;opacity:.5;filter:grayscale(.85)}#mn-s .pk.y{opacity:1;filter:drop-shadow(0 0 9px #e9ae3c)}
 /* the row at the bottom while we are building: god mode, where to, a car, the tools */
-#mn-s.dev .pk,#mn-s .dv{position:absolute;margin:0;left:calc(50% - 141px + var(--i)*74px);top:calc(50% + min(18vw,78px) + 22px);width:60px!important;height:60px!important}@media (orientation:landscape){#mn-s.dev .pk,#mn-s .dv{left:calc(max(16px,env(safe-area-inset-left)) + var(--i)*74px);top:auto;bottom:max(16px,env(safe-area-inset-bottom))}}
+#mn-s.dev .pk,#mn-s .dv{position:absolute;margin:0;left:calc(50% - 170px + var(--i)*70px);top:calc(50% + min(18vw,78px) + 22px);width:60px!important;height:60px!important}@media (orientation:landscape){#mn-s.dev .pk,#mn-s .dv{left:calc(max(16px,env(safe-area-inset-left)) + var(--i)*70px);top:auto;bottom:max(16px,env(safe-area-inset-bottom))}}
 #mn button:focus-visible{outline:3px solid ${WARM};border-radius:50%}
 /* while he builds, the top left belongs to the building buttons: underneath them */
 body:has(#pl-l:not(.off)) #mn-b{top:calc(max(10px,env(safe-area-inset-top)) + 52px)}body:has(.pile) #mn-b{display:none}`;
@@ -60,7 +61,7 @@ function set(on, s = on ? document.getElementById('mn-s') : up) { if (MENU.open 
 function put() { const st = document.createElement('style'); st.textContent = CSS; document.head.append(st); root = document.createElement('div'); root.id = 'mn'; document.body.append(root); }
 export function menu() {
   if (root) return; put(); const b = make(root, 'mn-b', 'stop', 'menu', 0, 'gl'); b.innerHTML = inner('stop'); const s = document.createElement('div'); s.id = 'mn-s'; root.append(s); const again = make(s, '', 'again', 'again from the start', 1), on = make(s, '', 'go', 'go on', 1, 'go'), home = make(s, '', 'home', 'start page', 1), pack = make(s, '', 'pack', 'god mode', 1, 'pk'); GOD.watch(v => { pack.classList.toggle('y', v); pack.setAttribute('aria-pressed', v); });
-  if (DEV) { s.classList.add('dev'); pack.style.setProperty('--i', 0); [['pin', 'go to', 'go'], ['car', 'give me a car', 'car'], ['tool', 'testing', 'test']].forEach(([p, n, k], i) => { const d = make(s, '', p, n, 1, 'dv'); d.style.setProperty('--i', i + 1); d.pick = () => import('../../assets/debug/pages.js').then(m => m.open(k, sheet)).catch(e => console.warn(e)); }); } else if (!GOD.on) pack.remove();
+  if (DEV) { s.classList.add('dev'); pack.style.setProperty('--i', 0); [['pin', 'go to', 'go'], ['car', 'give me a car', 'car'], ['tool', 'testing', 'test'], ['pulse', 'performance', 'perf']].forEach(([p, n, k], i) => { const d = make(s, '', p, n, 1, 'dv'); d.style.setProperty('--i', i + 1); d.pick = () => import('../../assets/debug/pages.js').then(m => m.open(k, sheet)).catch(e => console.warn(e)); }); } else if (!GOD.on) pack.remove();
   todo = x => { press(x === b ? 'out' : x === on ? 'in' : 'tap', true); if (x === b) set(true); else if (x === on) set(false); else if (x === again) location.reload(); else if (x === home) go(START); else if (x === pack) GOD.set(!GOD.on); else x?.pick?.(); };
   // keys: while it is open the game hears nothing. Letting go it still hears, or a key would stay down
   addEventListener('keydown', e => { if (e.code === 'Escape' && !e.repeat) { e.stopImmediatePropagation(); if (MENU.open && up?.back) up.back(); else set(!MENU.open); } else if (MENU.open) { e.stopImmediatePropagation(); const w = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code]; if (w) { e.preventDefault(); move(...w); } } }, true);
