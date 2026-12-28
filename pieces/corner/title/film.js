@@ -16,6 +16,14 @@
   var LOOK = 1200, MOST = 5000, SIZE = 2.75e6;
   var F = window.FILM = {}, name = '', im, v, sn, now = '', url = '', over = false, free, box = null, ahead = '';
   F.first = new Promise(function (k) { free = k; });
+  // NOTHING OF THE GAME'S UI LIES OVER A LOADING PICTURE (Colin, Dec 27: "a couple of the buttons from the UI"). Until every picture has gone (.wait: film or load.js; #pic: the start page) buttons and the like are not to be seen nor to be pressed, then they come in softly (SOFT, seconds).
+  // UI: something new that lies on the screen belongs in here. The start page's own things are in main and stay. Things of a scene (the dark bars of the opening) stay too: they have to stand there already when the picture melts
+  var UI = '.gl .pl .whl .sk-find #fps #pad #sticks #mn #mn-b #todo #bite #sharp'.split(' '), SOFT = .5, LONG = 120000, H = document.documentElement;
+  if (!q.has('shot')) (function () {
+    var css = document.createElement('style'), all = function (c) { return UI.map(function (u) { return 'html.' + c + ' ' + u; }).join(); }, seen = false;
+    css.textContent = all('film') + '{opacity:0!important;pointer-events:none!important;transition:none!important}' + all('soft') + '{transition:opacity ' + SOFT + 's linear!important}'; document.head.append(css); H.classList.add('film');
+    var t = setInterval(function () { var on = document.querySelector('.wait,#pic'); if (on) seen = true; if (performance.now() < LONG && (on || !seen && !window.READY)) return; clearInterval(t); H.classList.add('soft'); H.classList.remove('film'); setTimeout(function () { H.classList.remove('soft'); }, SOFT * 1000 + 100); }, 60);
+  })();
   F.which = function (q) { if (q.has('shot') || q.get('tap') === '0') return null; if (q.has('start')) return 'start'; if (q.has('fight') && q.get('layout') === 'diner_lot') return 'diner'; if (q.get('town') === '1' && q.get('at') === 'diner') return 'diner_town'; if (q.get('town') === '2' && q.get('at') === 'street' && q.get('karen') !== '1') return q.get('plow') === '1' ? 'street_plow' : 'street'; if (q.get('garage') === '1' && !q.has('town') || q.get('town') === '2' && !q.has('at') && q.get('karen') !== '1') return 'garage'; return null; };
   function saved() { try { return (+localStorage.getItem('santa.film') || 0) % TURNS.length; } catch (e) { return 0; } }
   function asked() { var n = q.get('film'); return FILMS[n] ? n : ''; }
@@ -56,7 +64,7 @@
   F.stop = function () { if (over || !v) return; over = true; free(); v.pause(); v.removeAttribute('src'); v.load(); drop(); removeEventListener('resize', fit); };
   F.put = function (to) {
     if (!v) { name = name || turn(); make(); fit(); }
-    if (!to && !box) { to = F.box = document.createElement('div'); to.style.cssText = 'position:fixed;inset:0;z-index:5;pointer-events:none;background:#284c44;transition:opacity .55s linear'; document.body.append(to); }
+    if (!to && !box) { to = F.box = document.createElement('div'); to.className = 'wait'; to.style.cssText = 'position:fixed;inset:0;z-index:5;pointer-events:none;background:#284c44;transition:opacity .55s linear'; document.body.append(to); }
     if (to && !box) { box = to; box.append(im, v, sn); if (url) play(); } return fit;
   };
   // the still comes along; both are asked for quietly

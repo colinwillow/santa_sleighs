@@ -6,7 +6,9 @@ CABS = dict(
   plough=dict(seat=(.52, 1.47, -.17), stand=(1.66, -.46), steps=((1.12, .41, -.24), (1.06, .78, .14)), floor=1.127, lean=-.022, drop=.012, low=16, sit=(-8, 2, 8), hat=.8, feet=(.36, .34, .70, .36), swing=1.2),
   # the mail van: one step, then the floor; the door slides (swing 1 = all the way back)
   mail=dict(seat=(.47, 1.31, .20), stand=(1.60, .45), steps=((1.10, .305, .22), (.84, .598, .56)), floor=.598, lean=-.030, drop=.022, low=16, sit=(-6, 2, 8), hat=1, feet=(.33, .66, .66, .68), swing=1.0),
-  icecream=dict(seat=(.50, 1.18, .64), stand=(1.66, .37), steps=((1.14, .305, .62), (.92, .575, .94)), floor=.575, lean=-.055, drop=.03, low=20, sit=(-6, 2, 8), hat=1, feet=(.26, 1.10, .60, 1.12), swing=1.2))
+  icecream=dict(seat=(.50, 1.18, .64), stand=(1.66, .37), steps=((1.14, .305, .62), (.92, .575, .94)), floor=.575, lean=-.055, drop=.03, low=20, sit=(-6, 2, 8), hat=1, feet=(.26, 1.10, .60, 1.12), swing=1.2),
+  # the green truck: one bar to step on, then the floor
+  truck=dict(seat=(.47, 1.307, -.17), stand=(1.72, -.50), steps=((1.15, 0.581, -.16), (.92, 0.94, .16)), floor=0.94, lean=-.045, drop=.03, low=20, sit=(-8, 2, 8), hat=1, feet=(.34, .42, .64, .44), swing=1.15))
 def climb(s):
     (sx, sy, sz), (px, pz), (a, b), fl = s['seat'], s['stand'], s['steps'], s['floor']; lo, sb = s['low'], s['sit']; r = lambda *k: (*k,); G = .70; L, DR, SW = s['lean'], s['drop'], s['swing']; rx, rz, lx, lz = s['feet']; my = (a[2] + b[2]) / 2
     SIT = (0, sb[0], 0, sb[1], 0, sb[2], 0)
