@@ -1,0 +1,15 @@
+// HOW LONG A STROKE TO THE SIDE IS STILL A BLOW (Colin, Dec 28: "the time window that it allows for you to string another attack is a little bit too long ... I'll try to just turn and it keeps doing an attack"), and one slider to feel it on the phone: a tool for Colin, not a part of the game. The clock on the pause menu switches it on and off, ?string=1 too. What he sets stays on this phone (santa.string.*); a tap on the picture puts it back. What he likes becomes SIDE here.
+//   time: seconds after a blow is over. From then on only a swipe up begins again. While a blow runs every quick stroke counts. The air has its own time (fight.js MEL.window)
+export const SIDE = { time: .35 };
+const RANGE = { time: [.15, .8] }, first = { ...SIDE }, get = k => { try { return localStorage.getItem('santa.string.' + k); } catch { return null; } }, set = (k, v) => { try { v === null ? localStorage.removeItem('santa.string.' + k) : localStorage.setItem('santa.string.' + k, v); } catch {} };
+for (const k in RANGE) { const v = parseFloat(get(k)); if (v >= RANGE[k][0] && v <= RANGE[k][1]) SIDE[k] = v; }
+const s = (d, w = 2.4) => `<path fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" d="${d}"/>`;
+// a clock, and a stroke to the side
+const PIC = { time: s('M12 24 A9 9 0 1 1 12.1 24 M12 15 V9 M12 15 L16 17') + s('M16 27 H29 M25 23 L29 27 L25 31') };
+let box = null;
+export const tuning = { get on() { return !!box; }, show(on = !box) { set('sliders', on ? '1' : null); if (!on) { box?.remove(); box = null; return; } if (box) return;
+  box = document.createElement('div'); box.id = 'sidetune'; box.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 62px);transform:translateX(-50%);z-index:7;display:grid;gap:4px;padding:8px 12px;border-radius:16px;background:rgba(18,34,32,.55);touch-action:none';
+  for (const n of ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove']) box.addEventListener(n, e => e.stopPropagation());
+  for (const k in RANGE) { const row = document.createElement('div'); row.style.cssText = 'display:flex;align-items:center;gap:10px'; row.innerHTML = `<svg viewBox="0 0 32 32" width="30" height="30">${PIC[k]}</svg><input type="range" aria-label="${k}" min="${RANGE[k][0]}" max="${RANGE[k][1]}" step=".05" value="${SIDE[k]}" style="width:180px;height:32px;accent-color:#c8432f">`; const [pic, bar] = row.children; bar.addEventListener('input', () => { SIDE[k] = +bar.value; set(k, bar.value); }); pic.addEventListener('pointerup', () => { SIDE[k] = first[k]; bar.value = first[k]; set(k, null); }); box.append(row); } document.body.append(box); } };
+if (typeof document !== 'undefined' && (new URLSearchParams(location.search).get('string') === '1' || get('sliders') === '1')) tuning.show(true);
+if (typeof document !== 'undefined') import('../menu.js').then(({ trial }) => trial?.('blows to the side: how long', g => g.area('M50 14 C72 14 88 30 88 52 C88 74 72 88 50 88 C28 88 12 74 12 52 C12 30 28 14 50 14 Z', tuning.on ? g.RED : '#6d7f78') + g.line('M50 52 L50 28 M50 52 L68 60', 7, g.CREAM), () => tuning.show())).catch(() => {});
