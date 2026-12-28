@@ -68,3 +68,8 @@ Our version, within the line above (comedy, costumes and robe on, no grinding, n
 2. **Old elf woman on milk crates.** Was foreman in the factory until Santa bought the machine. Serves him skim. He comes every night anyway, neither ever says why.
 3. **Snowman.** Ice from his own shoulder. Smaller every hour; at closing time he is a hat on the bar, goes out to the alley, comes back big.
 4. **The tooth fairy.** Huge, tiny wings, a tab can be paid in teeth. Knows after every fight who lost what.
+
+### Bartender, round 2 (Dec 28)
+**Colin on round 1:** not sold on "anthropomorphized animals", a snowman neither: "those kinds of things feel almost like a different genre of fantasy". An elf would be possible. His favorite is the man with the tiara ("toothless sailor hillbilly guy", "he's a human", "just play with that kind of trashy"), though "he looks like he's a customer".
+**RULE FOR THE WORLD from it (producer's reading, not Colin's own wording): people, elves, living toys. No talking or upright animals, no talking snowmen as townsfolk.** The reindeer are real animals.
+Four humans, images/feedback/push/bartender/all2.jpg: 5 the tiara man in an apron (nobody ever mentions the wings; every night another explanation); 6 the department store Santa on his second job, tells the real one how to do it; 7 neck brace, fell off the roof putting up lights, still has the string round his cast; 8 Barb, eye patch, bat with tinsel.
