@@ -3,7 +3,7 @@
 
 Pictures: images/feedback/push/naughty/1_from_the_sleigh, 2_the_owner, 3_kids_down (docs/vision/gen_naughty.py). In 3 Nick laughs: wrong, in the game he keeps his face.
 
-**STILL BEING THOUGHT THROUGH, BUILD NOTHING YET (Dec 28).** Colin: Santa brings presents to KIDS, so blowing up houses can be read the wrong way: "I'm not trying to toe that line." He had meant the rescue of children and the naughty list as TWO SEPARATE modes. So picture 1 (rockets and parcels in one flight over homes) is out. My proposal, not decided: list = grown-ups only, he knocks first, on foot, never from the air; presents = quiet mode without weapons; rescue = from toys only; rockets from the sleigh only at toys. Where the text below says otherwise, this paragraph wins.
+**DECIDED (Colin, Dec 28): BUILD IT AS IT WAS.** "Go back to literally the images you made, the initial game mode. You should build it as it was." The careful version in between (he knocks first, no rockets, modes without weapons) is OUT: "convoluted", "none of it was interesting". The three pictures and the rules below are the brief.
 
 **Rules**
 1. NOBODY DIES. Everybody always gets out, furious, smoking, in pajamas. It is the HOUSE that gets it. Never a child in a naughty house.
@@ -26,4 +26,10 @@ Pictures: images/feedback/push/naughty/1_from_the_sleigh, 2_the_owner, 3_kids_do
 
 **Jokes to use:** somebody is on the list for something tiny (returned a fruitcake). A name is crossed out and written back in. Same first name, wrong house. Skip bribes. Karen wants to know who reported her. Nick finds his own name.
 
-**First test (only after Colin's word):** one street from the sleigh, 8 houses, 90 seconds, rocket and parcel.
+**THE FIRST TEST:** `street.html?list=1`. One street of the town from the sleigh, 8 houses, 90 seconds.
+- GREEN porch light = parcel on a parachute, aim for the chimney. RED = gift-wrapped rocket, heat seeking. Both hands full at once; mixing them up is the fun (a rocket in a green house: Roger: "...That was a green one."; a parcel in a red one: Nick grunts).
+- The aiming device: taped submarine radar on the dashboard, targets blink on it, lock-on click. Roger loads the stove pipe behind him.
+- A red house goes up like ?boomhouse=1 (real pieces, nothing shrinks). The owner is ALWAYS out first or in the same moment: door flies open, pajamas, seat of the pants smoking, rolls in the snow, shakes his fist. Grown-ups only in red houses.
+- Last 20 seconds: the kids. Picked up from a roof the toys hold, and down on quilt and stocking parachutes into the yard with the mattresses.
+- End: the clipboard. Ticked names, wrong houses, "again" in one tap.
+- Nick keeps his straight face, also where picture 3 has him laughing.
