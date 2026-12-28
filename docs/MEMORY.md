@@ -16,14 +16,14 @@
 - Live numbers: `VITALS.tex`, `.buf`, `.rb`, `.audio` (MB), `VITALS.textures()`. `?lean=0` = as on a computer, `?lean=1` = as on a phone.
 
 ## What a frame may cost (Dec 28, after 16 to 20 pictures a second on Colin's iPhone in the town)
-Megabytes and triangles were inside their limits and it still crawled: the time went into script, for things nobody saw. So a frame has limits of its own. Measured with `node tools/frame/lap.mjs --base`, whole lap, numbers and history in `docs/areas/frame.md`.
+Megabytes and triangles were inside their limits and it still crawled. On this machine the time goes into script, mostly for things nobody sees; whether that is all of it on his phone only his overlay can say (row `rest`). So a frame has limits of its own. Measured with `node tools/frame/lap.mjs --base`, whole lap, numbers and history in `docs/areas/frame.md`.
 
 | what | limit | where it stands (Dec 28, step 3) |
 |---|---|---|
 | script a frame, anywhere on the lap | 1.3 x the old street alone (`?street=1`, same machine, same run) | about 2.7 to 3.9 x: NOT there yet |
 | objects hanging in the scene | 3,000 | 2,100 at the tap, up to 7,850 |
-| people whose bones move | 6, nobody beyond 25 m or out of sight | not counted yet |
-| draws / triangles | 170 / 170,000 | 202 / 199,000 on coming out of the club |
+| people whose bones move | 6, nobody beyond 25 m or out of sight | 1 to 4; the hidden mailman 135 m off still moves |
+| draws / triangles | 170 / 170,000 | 191 / 181,000 on coming out of the club: 62 draws and 34,000 of it are the street with the sign, 65 m and more away |
 | shaders made for the first time while he plays | none that takes more than one frame | 90 ms on going into the club |
 | work beside the loop (building, loading) | 2.5 ms a frame altogether, nothing in a fight | STREET, `pieces/corner/share.js` |
 

@@ -3,6 +3,7 @@
 //   --who          who takes the time in every place (sampled, everything called out of step() by file and function; script only)
 //   --tree         who calls whom, everything over half a millisecond
 //   --long         the longest pictures of every place and what was in them
+//   --door         with --club: he stays before the door when he comes out
 //   --base         first the old street alone (?street=1), standing 15 s: its row, and x 1.3 = what the lap may cost
 //   --self         the functions themselves, dearest first       --alloc   what is thrown away for the garbage collector, by function (slower, so no times in that run)
 //   --club=3       only the start, then in and out of the club three times: the numbers have to come back
@@ -16,7 +17,7 @@ const Q = opt('q', 'town=3&begin=1'), AT = opt('at', ''), PICS = opt('pics', '')
 // where he goes: [name, points, seconds to stand there at the end]. 5.5 m a second, a straight line from point to point
 const DOOR = [[49.6, -61], [49, -66.5]], IN = [[49, -70], [51.5, -72.5]], OUT = [[49, -70], [49, -66.5], [49.6, -60]];
 const LAP = [['start, just tapped', [], 8], ['start, 20 s later', [], 12], ['the sign street', [[51.5, 40], [51.5, 6]], 3], ['corner of Home Street', [[51.5, -9]], 4], ['Main Street', [[51.5, -38], [50.5, -56]], 4], ['before the club', DOOR, 5], ['in the club', IN, 20], ['out again', OUT, 8], ['Main Street, back', [[51.5, -38], [51.5, -12]], 4], ['Home Street', [[25, -9], [0, -9]], 6], ['his end of it', [[-33, -9], [-60, -9]], 4], ['back at the corner', [[-33, -9], [0, -9], [40, -9], [51.5, -9]], 5], ['where he began', [[51.5, 6], [51.5, 40], [51.5, 74]], 10]];
-const TURNS = [['start, 20 s later', [], 20], ['before the club', [[51.5, 40], [51.5, -38], ...DOOR], 12], ...Array.from({ length: CLUB }, (_, i) => [[`${i + 1}. in`, IN, 15], [`${i + 1}. out`, [...OUT, [51.5, -50], [51.5, -22]], 15]]).flat()], WAY = CLUB ? TURNS : LAP;
+const TURNS = [['start, 20 s later', [], 20], ['before the club', [[51.5, 40], [51.5, -38], ...DOOR], 12], ...Array.from({ length: CLUB }, (_, i) => [[`${i + 1}. in`, IN, 15], [`${i + 1}. out`, [...OUT, ...(has('door') ? [] : [[51.5, -50], [51.5, -22]])], 15]]).flat()], WAY = CLUB ? TURNS : LAP;
 const git = (...a) => execFileSync('git', ['-C', ROOT, ...a], { maxBuffer: 1 << 28 }), OLD = new Set(AT ? String(git('diff', '--name-only', AT)).split('\n').filter(Boolean) : []);
 const s = http.createServer(async (a, r) => { try { const f = decodeURIComponent(new URL(a.url, 'http://x').pathname), b = OLD.has(f.slice(1)) ? git('show', AT + ':' + f.slice(1)) : await readFile(ROOT + f); r.writeHead(200, { 'content-type': M[extname(f)] || 'application/octet-stream' }); r.end(b); } catch { r.writeHead(404); r.end(); } }); await new Promise(k => s.listen(0, k));
 const b = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--enable-precise-memory-info', '--autoplay-policy=no-user-gesture-required'] }), c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true }), p = await c.newPage(), cdp = await c.newCDPSession(p), errs = new Set();
