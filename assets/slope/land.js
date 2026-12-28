@@ -3,6 +3,7 @@ import * as T from 'three';
 import { Build, rnd, INK } from '../../pieces/corner/build.js';
 import { U, COMMON, materials } from '../../pieces/corner/look.js';
 import { ground, mid, wide, base, ice, trees, ROCKS, CABIN, cabinY, GULLY, LAST } from './course.js';
+import { RUN_HEAD, RUN_MAIN, RUN_MIX } from './snowpaint.js';
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 // the moon stands ahead of him to the right, low: every hump has a light and a dark side
 export const MOON = new T.Vector3(.62, .50, -.34).normalize(), W = { uHd: { value: new T.Vector4(0, -999, 0, 0) }, uHv: { value: new T.Vector3(0, 0, -1) }, uV: { value: 0 } };
@@ -17,16 +18,16 @@ export function paints() {
 }
 // n copies of one thing: its paint and its ink, each one draw. set(i, matrix) or hide(i)
 export function copies(M, B, n, ink = true) { const root = new T.Group(), ms = [], b = B.meshes(M).filter(m => m !== B.made.L); for (const m of b) { const hull = m === B.made.hull; if (hull && !ink) continue; const c = new T.InstancedMesh(m.geometry, hull ? M.hullN : M.solidN, n); c.instanceMatrix.array.fill(0); c.frustumCulled = false; if (hull) c.userData.ink = 1; ms.push(c); root.add(c); } const Z = new T.Matrix4().makeScale(0, 0, 0); return { root, ms, set(i, m) { for (const c of ms) { c.setMatrixAt(i, m); c.instanceMatrix.needsUpdate = true; } }, hide(i) { for (const c of ms) { c.setMatrixAt(i, Z); c.instanceMatrix.needsUpdate = true; } } }; }
-const GV = `in vec2 aG; out vec3 vP,vN; out vec2 vG; out float vD; void main(){ vP=position; vN=normal; vG=aG; vec4 q=viewMatrix*vec4(position,1.); vD=-q.z; gl_Position=projectionMatrix*q; }`;
-const GF = COMMON + `in vec3 vP,vN; in vec2 vG; in float vD; out vec4 o; uniform vec4 uHd; uniform vec3 uHv; uniform float uV;
-void main(){ vec2 p=vP.xz; vec3 N=normalize(vN), V=normalize(cameraPosition-vP); float near=clamp(14./vD,.0,1.);
+const GV = `in vec4 aG; out vec3 vP,vN; out vec4 vG; out float vD; void main(){ vP=position; vN=normal; vG=aG; vec4 q=viewMatrix*vec4(position,1.); vD=-q.z; gl_Position=projectionMatrix*q; }`;
+const GF = COMMON + RUN_HEAD + `in vec3 vP,vN; in vec4 vG; in float vD; out vec4 o; uniform vec4 uHd; uniform vec3 uHv; uniform float uV;
+void main(){ vec2 p=vG.zw*vec2(1.,-1.); float own=1.-st(.5,vG.y); vec3 N=normalize(vN), V=normalize(cameraPosition-vP); float near=clamp(14./vD,.0,1.);
   // the steep front of a jump: painted from the side, in the layers in which the snow was packed; from above it would be drawn out into stripes
-  vec3 gN=normalize(cross(dFdx(vP),dFdy(vP))); if(dot(gN,V)<0.) gN=-gN; if(abs(gN.y)<.42){ N=gN; float al=abs(gN.x)>abs(gN.z)?vP.z:vP.x; p=vec2(vP.y*2.6+sin(al*.7)*.35,al*1.5); }
-  vec4 n1=texture(uNo,p*.021), n2=texture(uNo,vec2(p.x*.16,p.y*.045)), n3=texture(uNo,vec2(p.x*.55,p.y*.21)+.37); float j=n1.g*.55+n2.g*.45;
+  vec3 gN=normalize(cross(dFdx(vP),dFdy(vP))); if(dot(gN,V)<0.) gN=-gN; if(abs(gN.y)<.42){ N=gN; own=0.; float al=abs(gN.x)>abs(gN.z)?vP.z:vP.x; p=vec2(vP.y*2.6+sin(al*.7)*.35,al*1.5); }
+  vec4 n1=texture(uNo,p*.021), n2=texture(uNo,vec2(p.x*.16,p.y*.045)), n3=texture(uNo,vec2(p.x*.55,p.y*.21)+.37); float j=n1.g*.55+n2.g*.45;${RUN_MAIN}
   // long ripples the wind has drawn down the hill: they are what one sees the speed by
-  float rip=(n2.g-.5)*clamp(46./vD,.25,1.)+(n3.g-.5)*.55*near; vec3 a=vec3(.80,.765,.65); float t=dot(N,${M3})+rip*.22+(n1.r-.5)*.16;
+  float rip=(n2.g-.5)*clamp(46./vD,.25,1.)+(n3.g-.5)*.55*near; vec3 a=vec3(.80,.765,.65); float t=dot(N,${M3})+rip*.22+(n1.r-.5)*.16+rT;
   float sh=st(.44,vG.x+(n3.g-.5)*.5+(n2.r-.5)*.25), hm=him(vP+N*.03), lit=st(.592,t)*(1.-sh)*hm;
-  vec3 sd=mix(a*vec3(.42,.66,.71),a*vec3(.34,.56,.625),st(t,.50)); sd=mix(sd,a*vec3(.30,.50,.565),max(sh*st(.35,j),(1.-hm)*.85)); vec3 c=mix(sd,mix(a,vec3(.905,.89,.78),st(.70,t)),lit);
+  vec3 sd=mix(a*vec3(.42,.66,.71),a*vec3(.34,.56,.625),st(t,.50)); sd=mix(sd,a*vec3(.30,.50,.565),max(sh*st(.35,j),(1.-hm)*.85)); vec3 c=mix(sd,mix(a,vec3(.905,.89,.78),st(.70,t)),lit); ${RUN_MIX}
   // glazed ice: dark teal, long white scratches, the sky in it
   float ic=st(.5,vG.y+(n2.g-.5)*.5); if(ic>0.){ vec3 r=reflect(-V,N); vec3 k=mix(vec3(.17,.36,.37),vec3(.27,.50,.49),st(.5,n1.g*.6+n2.r*.4)); k=mix(k,vec3(.60,.80,.75),st(.66,n2.g*.55+n3.g*.45)); k=mix(k,vec3(.86,.90,.80),st(.80,dot(normalize(r+vec3(n2.r-.5,0.,n2.g-.5)*.4),${M3}))); k*=mix(vec3(.6),vec3(1.),hm); c=mix(c,k,ic); }
   // his headlights on the snow
@@ -41,9 +42,13 @@ export function land(S) {
   const drawer = new Map(); for (const c of cast) { const k = Math.floor(-c[1] / 20); for (const i of [k - 1, k, k + 1]) { if (!drawer.has(i)) drawer.set(i, []); drawer.get(i).push(c); } }
   const dark = (x, z) => { let b = 0; for (const [cx, cz, h, r] of drawer.get(Math.floor(-z / 20)) || []) { const lx = h * sx, lz = h * sz, l = Math.hypot(lx, lz), dx = x - cx, dz = z - cz, u = (dx * lx + dz * lz) / l, q = Math.abs(dx * lz - dz * lx) / l, t = u / l; if (t < -.3 || t > 1.15) continue; const w = r * (1 - .75 * Math.max(0, t)); b = Math.max(b, 1 - Math.max(0, q - w * .5) / (w * .7) - Math.max(0, t - .9) * 3); } return b; };
   const lots = []; const net = (s0, s1, step) => { const rows = []; for (let s = s0; s < s1 - 1e-6; s += step) rows.push(s); rows.push(s1); for (const e of [470, 985, 1345]) if (s0 < e && e < s1) { let i = rows.findIndex(s => s >= e); if (Math.abs(rows[i] - e) > .01) rows.splice(i, 0, e); rows.splice(rows.findIndex(s => Math.abs(s - e) < .02) + 1, 0, e + .06); }
-    const nx = XS.length, pos = [], nor = [], g = [], ix = []; for (const s of rows) for (const d of XS) { const x = mid(s) + d, z = -s, y = snowAt(s, d), e = .35; pos.push(x, y, z); const hx = (snowAt(s, d + e) - snowAt(s, d - e)) / (2 * e), hz = (ground2(x, z + e) - ground2(x, z - e)) / (2 * e), l = 1 / Math.sqrt(1 + hx * hx + hz * hz); nor.push(-hx * l, l, -hz * l); g.push(Math.max(0, dark(x, z)), ice(s, d)); }
+    const nx = XS.length, pos = [], nor = [], g = [], ix = []; for (const s of rows) for (const d of XS) { const x = mid(s) + d, z = -s, y = snowAt(s, d), e = .35; pos.push(x, y, z); const hx = (snowAt(s, d + e) - snowAt(s, d - e)) / (2 * e), hz = (ground2(x, z + e) - ground2(x, z - e)) / (2 * e), l = 1 / Math.sqrt(1 + hx * hx + hz * hz); nor.push(-hx * l, l, -hz * l); g.push(Math.max(0, dark(x, z)), ice(s, d), 0, along(s)); }
+    // metres across, measured over the snow from the middle outwards
+    for (let r = 0; r < rows.length; r++) for (const q of [-1, 1]) for (let i = (nx - 1) / 2, u = 0; i + q >= 0 && i + q < nx; i += q) { const a = (r * nx + i) * 3, b = a + q * 3; u += Math.hypot(pos[b] - pos[a], pos[b + 1] - pos[a + 1]); g[(r * nx + i + q) * 4 + 2] = q * u; }
     for (let r = 0; r < rows.length - 1; r++) for (let i = 0; i < nx - 1; i++) { const a = r * nx + i, b = a + nx; ix.push(a, a + 1, b, a + 1, b + 1, b); }
-    const G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); G.setAttribute('normal', new T.BufferAttribute(new Float32Array(nor), 3)); G.setAttribute('aG', new T.BufferAttribute(new Float32Array(g), 2)); G.setIndex(ix); G.computeBoundingSphere(); const m = new T.Mesh(G, mat); scene.add(m); return m; };
+    const G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); G.setAttribute('normal', new T.BufferAttribute(new Float32Array(nor), 3)); G.setAttribute('aG', new T.BufferAttribute(new Float32Array(g), 4)); G.setIndex(ix); G.computeBoundingSphere(); const m = new T.Mesh(G, mat); scene.add(m); return m; };
+  // metres along the run, measured down the hill
+  const LONG = [0]; for (let s = -39; s <= LAST + 1; s++) LONG.push(LONG[LONG.length - 1] + Math.hypot(1, base(s) - base(s - 1), mid(s) - mid(s - 1))); const along = s => { const f = Math.max(0, s + 40), i = Math.min(LONG.length - 2, Math.floor(f)); return LONG[i] + (LONG[i + 1] - LONG[i]) * (f - i); };
   const snowAt = (s, d) => bare(mid(s) + d, -s), ground2 = (x, z) => bare(x, z);
   for (let s = -40; s < LAST; s += LOT) lots.push({ s0: s, s1: s + LOT, far: net(s, s + LOT, 8), near: net(s, s + LOT, 1.25) });
   // ---- firs: three sorts, snow on every branch
