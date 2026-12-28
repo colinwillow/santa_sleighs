@@ -1,0 +1,5 @@
+// The jet car unfolds and lifts off, snow in a ring, before the grey cliff of the back country
+export default { q: 'country=1&fps=0', sec: 3.4, pre: .6,
+  async warm(F) { const C = CORNER; F.run(.5); await F.rest(6000); F.run(.5); const J = F.J = C.cars.find(k => k.id === 'coupe').J, c = Math.cos(J.yaw), n = Math.sin(J.yaw); F.on = (x, y, z) => [J.pos.x + x * c + z * n, J.pos.y + y, J.pos.z - x * n + z * c]; F.put(...[0, 2].map(i => F.on(1.9, 0, .4)[i]), J.yaw - 1.57); F.run(.4); const L = ['tap ' + F.tap()]; for (let i = 0; i < 80 && J.state !== 'drive'; i++) F.run(.2); L.push(J.state); F.run(1.6, () => F.go(J.yaw, 1)); F.go(0, 0); F.run(3.2); L.push(J.pos.toArray()); F.note = L; },
+  each(t, F) { const f = Math.round(t * 30); if (f === -12) F.key('KeyQ'); if (f === -9) F.key('KeyQ', false); if (f === 40) F.key('Space'); },
+  cam(t, F) { const h = F.hand(t, 2); F.c ??= F.on(-3.4, .5, 5.6); return { at: [F.c[0] + h[0], F.c[1] + h[1], F.c[2]], look: [F.J.pos.x, F.J.pos.y + .8, F.J.pos.z], fov: 46, roll: .03 }; } };

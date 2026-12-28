@@ -194,3 +194,27 @@ The most in the picture while he walks and the camera turns, 844 x 390, headless
 ## The houses of Home Street (Dec 28): `assets/homestreet/`
 - The porch house of the start page as a house of its own (`porch.js`): built by the same code as there, plus sides, back and lean-to roof. It stands across from his gate (`PORCH` in `plan.js`), in place of the tower house; its wires: `WIRES` in `yards.js`. Real one 15,308 triangles and 5 draws, simple ones 5,637 and 4,312 inside the mesh of the square.
 - Picture, night and day: `images/feedback/push/pop/porch_house.jpg`. More houses only when there is a yes for this one.
+
+## Home Street is full (Dec 28)
+- **Six new houses**, `assets/homestreet/people.js` (helpers in `lib.js`), each with one thing that tells who lives there. Where: `HOMES` in `pieces/town/plan.js`; what stands before the doors: `yards.js`. Simple forms are baked: after a change `node pieces/corner/place/thumbs.mjs homestreet light`.
+
+| house | where | who, and by what one sees it | door |
+|---|---|---|---|
+| porch | far, x -6 | the neighbour across from his gate | later |
+| **SKIP's plot** | far, x .8 to 10.4 | FREE: Skip Merriweather's house, straight in view from his drive (`SKIP` in `plan.js`; `KEEP` holds the ground) | must open |
+| `list` | far, x 19 | Karen: a list so long that it comes out of the door and down the steps, bins on chains, straight hedge; her bay window (`HERS`) and her drive | should open |
+| `halves` | far, x 32 | two who no longer talk: one house, two halves, half a wreath each | later, one half |
+| `pilot` | far, x 45 | a pilot: tin hut with the tail of his plane in the roof | should open |
+| `birds` | far, x -46 | the bird lady: bird houses all over the front, a cat in the window | later |
+| `eight` | his side, x -21 | eight children: eight sleds, eight snowsuits on a line | later |
+| `fish` | his side, x 24 | a man who once caught one fish | no |
+| trailer | his side, x -43 | an inflatable Santa bigger than the home | no |
+
+- All doors are painted and shut, no light behind them. No two alike side by side; the tower house stands once (x -33).
+- **The green truck** stands at the kerb right beside his drive, nose to the east: `TRUCK` in `plan3.js` = [7.7, -5.95, 90 degrees].
+- **The end of the plow job** looks from the west now, so that Karen stands in her window behind her blocked drive (`SHOT.drive`).
+- **Camper and pickup from afar** (`assets/cars`) have stripe, door with wreath, lamps, grille; a few flat pieces each, no new shape.
+- **Lighter upright too:** `AFAR.slush` (snow banks further off), `AFAR.inside` (the look into the garage), from 14 m down the street only the outermost metres of the garage are sent (`z_garage.js`).
+- **Measured walking with the camera turning** (no phone, no graphics card): upright drive 139,608, to the east 160,422, to the west 149,434 triangles, at most 138 draws; sideways 179,155 / 175,718 / 155,110, at most 170 draws.
+- Over the limit in one spot: day, standing at x -37 and looking east, 179,461 upright (night 167,841).
+- Sheet: `images/feedback/push/homestreet/street.jpg`.

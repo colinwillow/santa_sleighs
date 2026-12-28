@@ -19,23 +19,29 @@ const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), rnd = (a = 0, b = 1) 
 const CELL = .5, AREA = { x0: -17, x1: 17, z0: -62, z1: 13 };
 // A window of the street is one flat picture of 3 x 2 panes (art/plates.webp): where they lie in it, from the left and from below
 const WIN = [1704, 256, 256, 256], PX = [[.105, .355], [.38, .62], [.648, .893]], PY = [[.147, .492], [.52, .865]];
-export async function world(S, skip = [], area = AREA) {
+// was = the world this one takes the place of (its forget): it is let go, or the whole street is held twice (docs/MEMORY_NEXT.md)
+export async function world(S, skip = [], area = AREA, was = null) {
   const X0 = area.x0, Z0 = area.z0, NX = Math.min(400, Math.ceil((area.x1 - X0) / CELL)), NZ = Math.min(400, Math.ceil((area.z1 - Z0) / CELL));
-  const G2 = new Map(), tower = [], P = [], K = [], v = V(), out = new Set(skip); S.scene.updateMatrixWorld(true);
+  const G2 = new Map(), tower = [], v = V(), out = new Set(skip); S.scene.updateMatrixWorld(true);
   // plain numbers, and a rest now and then (PAUSE in kit.js): this is every triangle of the street, while he plays
   const L = [], find = o => { if (out.has(o) || o.userData.town || o.userData.unread) return; const g = o.geometry, a = g?.attributes; if (o.isMesh && a.aK && !g.index && !o.isSkinnedMesh && !o.isInstancedMesh && !/t\.a<\.5/.test(o.material.fragmentShader)) L.push([a, o.matrixWorld.elements.slice()]); o.children.forEach(find); }; find(S.scene);
-  const grab = (a, E, from, to) => { const X = a.position.array, k4 = a.aK.array; for (let i = from; i < to; i += 3) {
-    const k = k4[i * 4], at = P.length; let y = -9; for (let j = i * 3; j < i * 3 + 9; j += 3) { const p = X[j], q = X[j + 1], r = X[j + 2], h = E[1] * p + E[5] * q + E[9] * r + E[13]; P.push(E[0] * p + E[4] * q + E[8] * r + E[12], h, E[2] * p + E[6] * q + E[10] * r + E[14]); if (h > y) y = h; }
-    if (y < -2) { P.length = at; continue; }
+  // nine numbers a triangle in one block that is as long as the street needs, m = how many triangles are in it
+  let m = 0, P = new Float32Array(L.reduce((t, l) => t + l[0].position.count * 3, 0)), K = new Uint8Array(P.length / 9 + 1);
+  const room = more => { if ((m + more) * 9 <= P.length) return; const p = new Float32Array((m + more) * 9 * 1.2 | 0), k = new Uint8Array(p.length / 9 + 1 | 0); p.set(P); k.set(K); P = p; K = k; };
+  const grab = (a, E, from, to) => { const X = a.position.array, k4 = a.aK.array; room((to - from) / 3 + 1 | 0); for (let i = from; i < to; i += 3) {
+    const k = k4[i * 4], at = m * 9; let to9 = at; let y = -9; for (let j = i * 3; j < i * 3 + 9; j += 3) { const p = X[j], q = X[j + 1], r = X[j + 2], h = E[1] * p + E[5] * q + E[9] * r + E[13]; P[to9++] = E[0] * p + E[4] * q + E[8] * r + E[12]; P[to9++] = h; P[to9++] = E[2] * p + E[6] * q + E[10] * r + E[14]; if (h > y) y = h; }
+    if (y < -2) continue;
     if (k === 4 && P[at + 1] > 3.4) { const x = P[at], z = P[at + 2]; let b = tower.find(b => x > b.x1 - 1.4 && x < b.x0 + 1.4 && z > b.z1 - 1.4 && z < b.z0 + 1.4); if (!b) tower.push(b = { x0: x, x1: x, z0: z, z1: z, y0: 99, y1: 0 }); for (let j = at; j < at + 9; j += 3) { const x = P[j], w = P[j + 1], z = P[j + 2]; b.x0 = Math.min(b.x0, x); b.x1 = Math.max(b.x1, x); b.z0 = Math.min(b.z0, z); b.z1 = Math.max(b.z1, z); b.y0 = Math.min(b.y0, w); b.y1 = Math.max(b.y1, w); } }
-    if (k === 100) { const u = a.uv.getX(i) * 2048, w = a.uv.getY(i) * 2048; if (u >= WIN[0] && u <= WIN[0] + WIN[2] && w >= WIN[1] && w <= WIN[1] + WIN[3]) G2.set(K.length, { lit: k4[i * 4 + 1] > 45, uv: [0, 1, 2].map(j => [(a.uv.getX(i + j) * 2048 - WIN[0] - 1) / (WIN[2] - 2), 1 - (a.uv.getY(i + j) * 2048 - WIN[1] - 1) / (WIN[3] - 2)]) }); }
-    K.push(k > 55 && k < 65 ? 1 : k4[i * 4 + 1] > 45 ? 2 : 0); } };
+    if (k === 100) { const u = a.uv.getX(i) * 2048, w = a.uv.getY(i) * 2048; if (u >= WIN[0] && u <= WIN[0] + WIN[2] && w >= WIN[1] && w <= WIN[1] + WIN[3]) G2.set(m, { lit: k4[i * 4 + 1] > 45, uv: [0, 1, 2].map(j => [(a.uv.getX(i + j) * 2048 - WIN[0] - 1) / (WIN[2] - 2), 1 - (a.uv.getY(i + j) * 2048 - WIN[1] - 1) / (WIN[3] - 2)]) }); }
+    K[m++] = k > 55 && k < 65 ? 1 : k4[i * 4 + 1] > 45 ? 2 : 0; } };
   // (the loops are functions of their own: inside a function that waits they run several times slower)
   for (const [a, E] of L) for (let i = 0, n = a.position.count; i < n; i += 6000) { if (PAUSE.on) await PAUSE.on(); grab(a, E, i, Math.min(n, i + 6000)); }
   // which triangles lie in which square: box of each triangle first, then counted, then filled in
-  const Q = new Float32Array(P), n = K.length, count = new Int32Array(NX * NZ + 1), B = new Int16Array(n * 4);
+  const n = m, Q = P.length > n * 9 * 1.05 ? P.slice(0, n * 9) : P, count = new Int32Array(NX * NZ + 1); let B = new Int16Array(n * 4); P = null;
   const box = (from, to) => { for (let i = from; i < to; i++) { const a = i * 9, b = i * 4, x0 = Math.floor((Math.min(Q[a], Q[a + 3], Q[a + 6]) - X0) / CELL), x1 = Math.floor((Math.max(Q[a], Q[a + 3], Q[a + 6]) - X0) / CELL), z0 = Math.floor((Math.min(Q[a + 2], Q[a + 5], Q[a + 8]) - Z0) / CELL), z1 = Math.floor((Math.max(Q[a + 2], Q[a + 5], Q[a + 8]) - Z0) / CELL); B[b] = Math.max(0, x0); B[b + 1] = Math.min(NX - 1, x1); B[b + 2] = Math.max(0, z0); B[b + 3] = Math.min(NZ - 1, z1); for (let z = B[b + 2]; z <= B[b + 3]; z++) for (let x = B[b]; x <= B[b + 1]; x++) count[z * NX + x + 1]++; } }; for (let i = 0; i < n; i += 8000) { if (PAUSE.on) await PAUSE.on(); box(i, Math.min(n, i + 8000)); }
-  for (let i = 0; i < NX * NZ; i++) count[i + 1] += count[i]; const list = new Int32Array(count[NX * NZ]), fill = count.slice(); const sort = (from, to) => { for (let i = from; i < to; i++) { const b = i * 4; for (let z = B[b + 2]; z <= B[b + 3]; z++) for (let x = B[b]; x <= B[b + 1]; x++) list[fill[z * NX + x]++] = i; } }; for (let i = 0; i < n; i += 16000) { if (PAUSE.on) await PAUSE.on(); sort(i, Math.min(n, i + 16000)); }
+  for (let i = 0; i < NX * NZ; i++) count[i + 1] += count[i]; const list = new Int32Array(count[NX * NZ]); let fill = count.slice(); const sort = (from, to) => { for (let i = from; i < to; i++) { const b = i * 4; for (let z = B[b + 2]; z <= B[b + 3]; z++) for (let x = B[b]; x <= B[b + 1]; x++) list[fill[z * NX + x]++] = i; } }; for (let i = 0; i < n; i += 16000) { if (PAUSE.on) await PAUSE.on(); sort(i, Math.min(n, i + 16000)); }
+  // only needed for the building: whatever ray() can see stays in memory with it
+  B = fill = null; L.length = 0; out.clear();
   const ray = (o, d, max) => { let best = max, hit = -1; if (d.y < -1e-5) { const t = -o.y / d.y; if (t > 0 && t < best) { best = t; hit = -2; } }
     let cx = Math.floor((o.x - X0) / CELL), cz = Math.floor((o.z - Z0) / CELL); const sx = d.x > 0 ? 1 : -1, sz = d.z > 0 ? 1 : -1, ix = Math.abs(d.x) < 1e-6 ? 1e6 : 1 / Math.abs(d.x), iz = Math.abs(d.z) < 1e-6 ? 1e6 : 1 / Math.abs(d.z); let tx = (d.x > 0 ? X0 + (cx + 1) * CELL - o.x : o.x - X0 - cx * CELL) * ix, tz = (d.z > 0 ? Z0 + (cz + 1) * CELL - o.z : o.z - Z0 - cz * CELL) * iz, t = 0;
     while (t <= best) { if (cx >= 0 && cz >= 0 && cx < NX && cz < NZ) for (let q = count[cz * NX + cx], e = count[cz * NX + cx + 1]; q < e; q++) { const i = list[q] * 9, ax = Q[i], ay = Q[i + 1], az = Q[i + 2], ux = Q[i + 3] - ax, uy = Q[i + 4] - ay, uz = Q[i + 5] - az, wx = Q[i + 6] - ax, wy = Q[i + 7] - ay, wz = Q[i + 8] - az, px = d.y * wz - d.z * wy, py = d.z * wx - d.x * wz, pz = d.x * wy - d.y * wx, det = ux * px + uy * py + uz * pz; if (det > -1e-9 && det < 1e-9) continue; const f = 1 / det, sx = o.x - ax, sy = o.y - ay, sz = o.z - az, u = (sx * px + sy * py + sz * pz) * f; if (u < 0 || u > 1) continue; const qx = sy * uz - sz * uy, qy = sz * ux - sx * uz, qz = sx * uy - sy * ux, w = (d.x * qx + d.y * qy + d.z * qz) * f; if (w < 0 || u + w > 1) continue; const r = (wx * qx + wy * qy + wz * qz) * f; if (r > .001 && r < best) { best = r; hit = i / 9; } }
@@ -47,8 +53,9 @@ export async function world(S, skip = [], area = AREA) {
   const stacks = tower.filter(b => b.y1 - b.y0 > .7 && b.x1 - b.x0 < 1.8 && b.z1 - b.z0 < 1.8 && b.x1 - b.x0 > .35 && b.z1 - b.z0 > .35).map(b => ({ x: (b.x0 + b.x1) / 2, z: (b.z0 + b.z1) / 2, r: Math.min(b.x1 - b.x0, b.z1 - b.z0) / 2, y0: b.y0, y1: b.y1 }));
   // something of the street has come loose (assets/react.js): the triangles inside this stop (grown by `more`) are not there any more
   const forget = (s, more = .1) => { const C = Math.cos(s.yaw || 0), N = Math.sin(s.yaw || 0), hx = (s.r ?? s.hx) + more, hz = (s.r ?? s.hz) + more; for (let i = 0; i < n; i++) { const a = i * 9; let all = true; for (let j = a; j < a + 9 && all; j += 3) { const dx = Q[j] - s.x, dz = Q[j + 2] - s.z; all = Math.abs(C * dx - N * dz) <= hx && Math.abs(N * dx + C * dz) <= hz && Q[j + 1] > s.y0 - .2 && Q[j + 1] < s.y1 + .3; } if (all && K[i] !== 1) Q.fill(Q[a], a, a + 9); } };
-  S.worlds = [...(S.worlds || []).slice(-1), { forget }];
-  return { ray, panes, stacks, tris: n };
+  S.worlds = [...(S.worlds || []).filter(w => w.forget !== was).slice(-1), { forget }];
+  was = null;
+  return { ray, panes, stacks, tris: n, forget };
 }
 
 // many copies of one small model, two draws. put(matrix) each frame, then done(). his = he holds, wears or throws it: drawn as sharp as he is when the phone makes the street's picture smaller (pieces/corner/sharp.js), or it lies pale and coarse beside his sharp glove; his = 2: also his thick ink and his teal rim light (santa/body.js)

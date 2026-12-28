@@ -4,7 +4,7 @@
 import * as T from 'three';
 import { Build, rnd } from '../corner/build.js';
 import { EYES } from '../../assets/homestreet/porch.js';
-import { ROOMW as R, GATE as G, GX, GZ, WALTER as W, HERS, PORCH } from './plan.js';
+import { ROOMW as R, GATE as G, GX, GZ, WALTER as W, HERS, PORCH, HOMES } from './plan.js';
 const F = -4.25;
 export const THINGS = [
   // his
@@ -13,7 +13,16 @@ export const THINGS = [
   ['yard/fence_post', W.x + 1.5, F, 0], ['yard/fence', W.x - 1.52, -3.35, 90, 60], ['yard/fence', W.x + 1.52, -3.35, 270, 60], ['yard/fence', 9.22, F, 180], ['yard/fence', 6.5, F, 180], ['yard/fence', 14.98, F, 180], ['yard/fence', 17.7, F, 180], ['yard/fence', 5.12, F + 1.4, 90], ['yard/fence', 19.08, F + 1.4, 270],
   ['yard/hedge_full', 8.35, -1.15, 180], ['yard/hedge_full', 15.85, -1.15, 180], ['yard/gnome', 7.4, -2.7, 180], ['yard/gnome_blue', 8.3, -2.7, 180], ['yard/gnome', 9.2, -2.7, 180], ['yard/gnome_blue', 15.0, -2.7, 180], ['yard/gnome', 15.9, -2.7, 180], ['yard/gnome_blue', 16.8, -2.7, 180], ['yard/soldier', 10.35, -1.0, 180], ['yard/soldier', 13.85, -1.0, 180], ['yard/pot_ball', 9.95, -3.45, 0], ['yard/pot_ball', 14.25, -3.45, 0], ['yard/postbox', 10.2, -4.95, 180],
   // across the road
-  ['homestreet/porch', PORCH.x, PORCH.z, 0], ['yard/fence', -10.2, -13.75, 0], ['yard/fence_broken', -7.45, -13.75, 0], ['yard/birdhouse', -.3, -14.9, 20], ['yard/pine_small', -13.3, -15.4, 0], ['yard/reindeer', 9.9, -14.9, 25], ['yard/cane', 4.0, -13.9, 0], ['yard/cane_bent', 8.2, -13.9, 0], ['yard/gnome', 2.7, -14.6, 10], ['cars/round_mint', HERS.x, -17.5, 0],
+  ['homestreet/porch', PORCH.x, PORCH.z, 0], ['yard/fence', -10.2, -13.75, 0], ['yard/fence_broken', -7.45, -13.75, 0], ['yard/pine_small', -13.3, -15.4, 0], ['cars/round_mint', HERS.x, -17.5, 0],
+  // the others, and what lies before their doors. The one with the list: straight fence, letter box. The two halves: a letter box each, his is bursting
+  ...HOMES.map(h => [...h]),
+  ['yard/fence', 16.9, -12.9, 0], ['yard/postbox', 21.1, -12.75, 0], ['yard/fence', 22.6, -13.4, 90, 60],
+  ['yard/postbox', 31.5, -12.7, 0], ['yard/postbox_full', 33.4, -12.7, 14], ['yard/pot_ball', 30.2, -13.4, 0], ['yard/sled_broken', 35.0, -13.7, 70], ['yard/hedge_full', 29.6, -14.2, 0], ['yard/hedge_dead', 35.3, -14.4, 0],
+  ['yard/pine_small', 38.4, -15.8, 40], ['yard/pine', 39.0, -19.5, 0], ['yard/barrow', 41.9, -13.5, 200], ['yard/postbox', 46.6, -12.9, 170], ['yard/pine_small', 27.6, -20.5, 0],
+  ['yard/fence', -43.9, -12.6, 0], ['yard/fence_broken', -49.2, -12.6, 0], ['yard/pine_small', -51.6, -16.4, 0], ['yard/postbox_full', -45.6, -12.7, 6], ['yard/tree', -40.0, -21.5, 0],
+  ['yard/snow_merry', -19.3, -3.2, 170], ['yard/shovel', -17.7, -1.0, 200], ['yard/postbox_full', -21.2, -5.0, 184], ['yard/swings', -29.0, 3.6, 160], ['yard/fence_broken', -25.0, -4.3, 180],
+  ['yard/pine', 20.6, 2.2, 0], ['yard/pine_small', 28.0, -.6, 0], ['yard/sled', 21.4, -3.3, 60], ['yard/postbox', 21.0, -4.9, 176],
+  ['yard/dish', -46.6, -2.9, 200], ['yard/snowmen_shifty', -39.6, -3.0, 180], ['yard/fence_broken', -44.4, -4.3, 180], ['yard/pine_small', 37.6, -1.2, 0], ['yard/hedge_dead', 38.6, -3.5, 180],
 ];
 // the wires of the porch house: from the pole at the kerb and from across the road. [x, y above the ground there, z] to one of its EYES, how far it hangs, how thick
 const WIRES = [[[-7, 5.9, -12.7], 0, .35, .03], [[-7, 5.6, -12.7], 1, .7, .026], [[-7, 5.9, -12.7], 1, 1.1, .02], [[-7, 5.3, -12.7], 4, .5, .02], [[-7, 5.4, -12.7], 3, .4, .022], [[6, 5.9, -12.6], 1, 1.0, .028], [[6, 5.6, -12.6], 2, 1.3, .02], [[6, 5.7, -12.6], 1, 1.6, .016], [[1.6, 3.6, .1], 1, 1.1, .024], [[1.8, 3.6, .1], 2, 1.5, .018]];

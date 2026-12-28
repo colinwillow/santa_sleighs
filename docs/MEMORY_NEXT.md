@@ -1,4 +1,4 @@
-# The next step for memory: a PROPOSAL, nothing of it is built
+# The next step for memory: a PROPOSAL (only the triangle list, point 1 of part 3, is built)
 Measured in the test browser set up as a phone, in the Karen scene (`town=3&karen=1`), and with trial files made from our own sheets. Not measured on an iPhone.
 
 ## 1. Compressed pictures
@@ -42,7 +42,7 @@ The browser showed 300 to 440 MB. **About 285 MB of it is really in use** (95 MB
 Also outside this count: the service worker (`sw.js`) holds the packs it has fetched for up to 45 s, up to 43 MB, exactly while the game loads. Letting each pack go as soon as its files are handed out would end that. Whether the iPhone counts it against the page is not known.
 
 ## 3. In which order
-1. **The triangle list: about 30 MB for a small change** (one file). The cheapest by far.
+1. ~~The triangle list: about 30 MB for a small change~~ **Done (Dec 28): in use 287 -> 254 MB** in the Karen scene. The list is held once; the old one goes when the new one is ready (`world(..., was)` in `assets/weapons/shots.js`). Careful there: whatever a function next to `ray` uses stays in memory with it, so building material is set to null at the end.
 2. The packs of the service worker: up to 43 MB during loading, one file.
 3. ASTC 6x6: about 37 MB less and all sheets sharp.
 4. Colour, uv and normals after upload: about 35 MB, but it touches everything that changes models; needs the most care.

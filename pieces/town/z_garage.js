@@ -15,8 +15,8 @@ export function garage(S, r, cam, H, G, rest, shade) {
   const show = k => { if (k === mode) return; mode = k; for (const o of roots) k === 'full' ? S.scene.add(o) : S.scene.remove(o); pics.forEach((p, i) => { if (p) p.visible = k === i; }); };
   const inn = (p, m = 0) => p.x > R.x0 - m && p.x < R.x1 + m && p.z > R.z0 - m && p.z < R.z1 + m;
   // from inside, through the open gate: is this ball of the street in sight from where the camera is? Generous by what the camera can move until it is asked again
-  // wide pictures only: they hold half the street besides, an upright one stays as it is
-  const slant = (x, far) => { const a = Math.abs(x), i = x > 0 ? 2 : 3, on = mode === i; return cam.aspect > 1 && a > Math.max(8.5, far * .8) - (on ? .5 : 0) && Math.hypot(x, far) > YARD - (on ? .5 : 0) ? i : 0; };
+  // wide pictures only: they hold half the street besides, an upright one stays as it is until he is 14 m down the street
+  const slant = (x, far) => { const a = Math.abs(x), i = x > 0 ? 2 : 3, on = mode === i; return (cam.aspect > 1 || a > 14) && a > Math.max(8.5, far * .8) - (on ? .5 : 0) && Math.hypot(x, far) > YARD - (on ? .5 : 0) ? i : 0; };
   /* beyond: just outside one of its walls, and nothing but the room before the lens */ let deep = false, away = false, beyond = false; const seen = (x, y, c, d) => { const p = cam.position, k = Math.min(1, Math.max(0, (GZ - p.z) / Math.min(-.01, c - p.z))), px = p.x + (x - p.x) * k, py = p.y + (y - p.y) * k, q = d * k + .55; return px > GATE.x0 - q && px < GATE.x1 + q && py < GATE.y1 + q; };
   S.behind = t => (deep || beyond) && !(t.b ? seen((t.b[0] + t.b[1]) / 2, 1.5, (t.b[2] + t.b[3]) / 2, (t.r || 1) + 1.5) : seen(t.X, 1.5, t.Z, (t.r || 1) + 1.5)); S.seen = (x, z, d) => !deep || !away && seen(x, 1.5, z, d);
   // looking away from the gate, nothing at all of the street is drawn: what stood here before the zones came, and by S.shut what the street has laid since
