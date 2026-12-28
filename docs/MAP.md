@@ -32,6 +32,7 @@
 | 14 | THE WORKS | only on the horizon | the big climb: belts, presses, crane, break in |
 | 15 | Mountain | test slope built | downhill ride |
 | 16 | The new roads | test road built, plain grey (`docs/areas/road.md`) | driving: hills, ice, a jump |
+| 17 | THE BACK COUNTRY | built, `street.html?country=1`; landmarks are stand-ins; behind the DRIFT barrier, not joined in the town yet | driving and flying: forest, lake, switchbacks, bridge, jump, two shortcuts |
 
 ## What is missing
 1. The gardens between the streets are rough: fences to climb, more alleys, roofs as a second way through the town.

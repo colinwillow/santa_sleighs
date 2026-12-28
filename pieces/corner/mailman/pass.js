@@ -1,0 +1,25 @@
+// THE LETTER GOES FROM HAND TO HAND (Colin, Dec 28: "his hand goes through him or through the letter"). docs/TOUCH.md: the thing leads. The recorded `take` brings the arm there, the last inches are reached for:
+// from outside to the letter's free edge, never past it, elbow out; the fingers close on it; only then does the mailman's hand open.
+//   const X = pass(H, B, letter);  X.home() = the letter between the mailman's finger tips;  X.hold(k) = his fingers on it, every frame after his clip
+//   X.spot(o, yaw) = where Santa stands for it;  X.near, X.shy, X.shut (0..1 each) = how much he reaches, how far outside he still is, how closed his fingers are;  X.miss = metres his fingers are off it;  X.take() = it is his;  X.stop()
+import * as T from 'three';
+import { hands } from '../../../assets/touch/hand.js';
+import { fist } from '../santa/fist.js';
+// half the letter's length and width, how deep the mailman has it between his fingers and how deep Santa. stand: how far in front of Santa's feet the edge is, in lengths of his arm, and how far to his right (metres); out: from how far outside he comes to it; back: seconds until his arm is the recorded one's again; PULL: first he draws it straight out of the other one's fingers, so many metres in so many seconds, only after `wait` does the hand turn away with it
+const HALF = [.075, .11, .004], IN = [.022, .014], STAND = { ahead: .80, right: .10 }, OUT = .13, BACK = .45, PULL = { len: .13, t: .24, wait: .17 };
+const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), UP = V(0, 1, 0), sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+export function pass(H, B, letter) {
+  const { M, P } = H, HD = hands(H.B), S = 'Right', F = HD.arms[S], FE = fist(B, S), grip = { kind: 'pinch', at: [0, HALF[1] - IN[1], HALF[2]], n: [0, 0, -1], r: HALF[2], shape: { box: [HALF[0], -HALF[1], HALF[1], HALF[2]] } };
+  // between the tips of the mailman's fingers, its long side going on where they point. The written side looks to Santa
+  const sp = FE.spot('pinch', HALF[2]), c = Math.cos(sp.pitch), s = Math.sin(sp.pitch), y = V(0, c, -s), z = V(0, -s, -c), m0 = new T.Matrix4().makeBasis(V(-1, 0, 0), y, z), q0 = new T.Quaternion().setFromRotationMatrix(m0), p0 = sp.p.clone().addScaledVector(y, HALF[1] - IN[0]).addScaledVector(z, HALF[2]);
+  const home = () => { letter.position.copy(p0); letter.quaternion.copy(q0); }, inv = m0.clone().setPosition(p0).invert(), l = V(), sd = p => { l.copy(p).applyMatrix4(inv); const a = Math.abs(l.x) - HALF[0], b = Math.abs(l.y) - HALF[1], d = Math.abs(l.z) - HALF[2]; return Math.min(Math.max(a, b, d), 0) + Math.hypot(Math.max(a, 0), Math.max(b, 0), Math.max(d, 0)); }, his = FE.hold('pinch', { at: sp.p.clone(), n: z, half: HALF[2], sd }, 'letter');
+  const kept = []; H.B.bones.mixamorig_RightHand.traverse(o => { if (/Hand(Thumb|Index|Middle|Ring|Pinky)/.test(o.name)) kept.push([o, new T.Quaternion()]); });
+  const X = { near: 0, shy: 0, shut: 0, miss: 9, mine: false, free: 9 }, m = new T.Matrix4(), g = V(), off = V(), pole = V(), fw = V(), rt = V(), q = new T.Quaternion(); let laid = false, drawn = 0;
+  const pose = M.pose; M.pose = dt => { if (laid) { for (const [o, k] of kept) o.quaternion.copy(k); laid = false; } pose(dt); if (X.mine) { X.free += dt; if (X.free > PULL.wait) X.near = Math.max(0, X.near - dt / BACK); } if (X.near <= 0 && X.shut <= 0) return; for (const [o, k] of kept) k.copy(o.quaternion); laid = true;
+    if (!X.mine) m.copy(letter.matrixWorld); else { const e = PULL.len * sm(X.free / PULL.t), n = m.elements, d = e - drawn; drawn = e; n[12] += n[4] * d; n[13] += n[5] * d; n[14] += n[6] * d; }
+    if (X.near > 0) { fw.set(Math.sin(P.yaw), 0, Math.cos(P.yaw)); rt.set(-fw.z, 0, fw.x); pole.copy(rt).multiplyScalar(.80).addScaledVector(UP, -.42).addScaledVector(fw, -.42).normalize(); off.setFromMatrixColumn(m, 1).multiplyScalar(OUT * X.shy); HD.dt = dt; HD.soft = X.shy; const was = [F.up, F.low, F.hand].map(o => o.quaternion.clone()), d = HD.arm(S, grip, m, pole, off, X.shut > .01); if (!X.mine) X.miss = d; const k = sm(X.near); if (k < .9995) { [F.up, F.low, F.hand].forEach((o, i) => { q.copy(o.quaternion); o.quaternion.copy(was[i]).slerp(q, k); }); F.up.updateMatrixWorld(true); } }
+    if (X.shut < 1 && X.near > 0 && !X.mine) HD.lay(S, 'open', Math.min(1, X.near * 1.6)); if (X.shut > 0) HD.close(S, grip, m, sm(X.shut)); };
+  return Object.assign(X, { home, hold(k) { if (k > .002) FE.lay(his, sm(k)); },
+    spot(o, yaw) { g.set(0, HALF[1] - IN[1], 0).applyMatrix4(letter.matrixWorld); const a = HD.len(S) * STAND.ahead, r = STAND.right, sy = Math.sin(yaw), cy = Math.cos(yaw); /* he looks at the mailman: his ahead is -yaw, his right the mailman's left */ return o.set(g.x + sy * a - cy * r, 0, g.z + cy * a + sy * r); },
+    begin() { HD.loose(S); X.mine = false; X.near = X.shut = 0; X.shy = 1; X.miss = 9; }, take() { X.mine = true; X.free = drawn = 0; }, get wait() { return X.mine && X.free < PULL.wait; }, stop() { X.mine = true; X.free = 9; drawn = PULL.len; X.shut = 0; X.shy = 0; }, get short() { return HD.want; } });
+}

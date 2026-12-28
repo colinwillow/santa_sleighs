@@ -1,4 +1,9 @@
 # THE DIRECTION (Colin, Dec 24). Read this before anything else.
+
+## FANTASTIC FIRST, LOGIC LAST (Colin, Dec 28)
+His words: "I try to make it too logically coherent ... most video games are so fantastical, the story is just a loose threading ... I have a hard time bending that ... I want this game to be fantastic as fuck, very very fun, crazy, flashy, show, wild, mixed in with the low doldrum calmness ... I want the action to be really fun ... fast flying dynamics ... maybe a little bit of shock, like shooting a reindeer, and then silly stuff like the strip club and his humor."
+So: nobody asks "why would that be there" or "how would that work". The question is: is it fun, fast, big, funny? A reason may come afterwards in half a sentence, or never. Santa himself is the calm in it: the crazier the picture, the less he is impressed. Workers: if you are about to tone an idea down because it isn't plausible, don't.
+
 **Dec 26: the game starts and grows out of ONE place, the workshop under his garage: docs/WORKSHOP.md. The town around it: docs/MAP.md.**
 Status: **Santa Slays is paused.** This is Colin's spitballing plus concept pictures, not an order to build. Pictures: `images/feedback/push/vision/` (drawn by `docs/vision/gen.py`). He has not picked any yet.
 

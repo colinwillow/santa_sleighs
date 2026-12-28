@@ -1,3 +1,29 @@
+# THE ROAD KIT: a country from one text file (Dec 28)
+Colin: "I really want more places to drive. We get these new vehicles and I don't have anywhere to take them." The roads are drawn by hand, everything else the game makes itself.
+
+**`street.html?country=1`** = `assets/road/areas/back_country.json`. **A new area = a new file there**, `street.html?country=<name>` drives it. Same file and seed = the same place.
+- For tests: `&car=coupe` starts beside that car, `&cars=1` loads only the first one, `&dress=0` bare roads, `&afar=0` no simple far forms.
+- Check without a screen: `node assets/road/areacheck.mjs` (slopes, bends, edges, ground above a road). Plan from above: `node assets/road/plan.mjs`.
+
+**What the file says** (metres; x to the right, z down on the plan, y up)
+| key | what |
+|---|---|
+| `seed`, `box` | the dice; the edges x0, z0, x1, z1 (mountains rise there by themselves) |
+| `roads` | `id`, `w` width, `p`: points `[x, z, height, kind]`; the kind holds until the next one. `closed` = a loop. `from` / `to`: `["loop", x, z]` joins that road there. `gap`: `[x, z, x, z]` = from here to there no road: a jump |
+| kinds | `street`, `forest`, `mountain`, `track` (bumps), `ice`, `river` (ice in a gorge), `bridge` (the ground stays below), `ramp`, `landing`. Numbers: `assets/road/kinds.js` |
+| `lakes`, `hills` | `x, z, rx, rz, y`; a hill is `[x, z, height]`, the ground runs smoothly through all of them and gives way to every road |
+| `woods` | `[x, z, radius, how thick 0..1]` |
+| `spots` | a landmark: `what` (a name in `assets/road/marks.js`), at which road, `off` metres beside it (+ right, - left). It gets level ground |
+| `row` | who stands at the start and where; `town` where the lit town lies; `gate` the arch: drive through it and `to` opens |
+
+**What the game adds:** ruts, snow banks, ground on both sides, rails where it drops, wooden bridges with pillars, trees (never on a road or in the line one looks through a bend), poles with wire, lanterns, fences, a yellow board 40 m before each sharp bend and red arrows in it, sticks on the lake that he can run over, mist in the woods. Numbers: `DRESS` in `assets/road/dress.js`.
+- Trees have three forms (near, simple, only a shape); they change over in dots while one drives.
+- Landmarks are plain stand-ins, one function each in `marks.js`: replace the function, the place stays.
+- **Cars** are used as they are (`assets/cars/drive`): `hills.js` adds slope, air, landing and ice after the car's own step. Speeds: `RIDES` in `country.js`.
+- **Sleigh:** 42 m over the ground at most, it looks two seconds ahead and climbs over hills; near the edge it turns round by itself.
+
+---
+
 # The test road: `street.html?road=1`
 A plain grey stretch of the new town road, to find out one thing: is it fun to drive? No houses, nothing to do. A page of its own like the slope; one line in `street.html` hands over to it.
 
