@@ -10,7 +10,7 @@ import { works } from './works.js';
 import { downhill, prepare as hill1 } from './downhill.js';
 import { CUTS, KEEP, GAPS, BOX, GX, ENDS } from './plan.js';
 // ?at=...: start at one of the ways out of the town: x, z, yaw
-const WAYS = { bridge: [-84, -62.6, -Math.PI / 2], scrap: [-88, -9, -Math.PI / 2], slope: [-78.5, -76, Math.PI] };
+const WAYS = { bridge: [-84, -62.6, -Math.PI / 2], scrap: [-91, -6.4, -2.42], /* on the crest, the whole run before him */ slope: [-79.3, -96.5, Math.PI] };
 import { zones, AWAKE } from './zones.js';
 import { hills } from './hills.js';
 import { club } from './z_club.js';
@@ -52,7 +52,7 @@ export function begin(S) {
     else { G.T = 0; }
     // the way down to the workshop: his lamp in the garage (assets/lift). While he is under the ground nothing up here goes on
     const LI = TW.LI = await ride(S, H, r, cam, { G, idle: () => !TW.KA?.busy }), up = G.step; G.step = dt => { if (!LI.in) up(dt); }; if (q.get('at') === 'lamp') { P.pos.set(GX - .95, .035, 5.45); P.y = .035; P.yaw = Math.PI; H.C.face(0); H.C.snap(P); }
-    const HW = TW.HW = await homeward(S, H, cam, { LI, car: TW.car, idle: () => !TW.KA?.busy && !TW.KA?.home, begin: q.get('at') === 'tunnel' }); TW.CL = classic(S, r, cam, H, q, { car: TW.car, idle: () => !TW.KA?.busy && !TW.KA?.home }); if (W3) TW.GT = greentruck(S, r, cam, H, { car: TW.car, idle: () => !TW.KA?.busy && !TW.KA?.home }); /* the way to the mountains */ if (W3 && !LOOP.on()) { TW.PS = pass(S, r, cam, H, TW); TW.OUT = outside(S, r, cam, H, TW); TW.DOWN = downhill(S, r, cam, H, TW); } if (W3) works(S);
+    const HW = TW.HW = await homeward(S, H, cam, { LI, car: TW.car, idle: () => !TW.KA?.busy && !TW.KA?.home, begin: q.get('at') === 'tunnel' }); TW.CL = classic(S, r, cam, H, q, { car: TW.car, idle: () => !TW.KA?.busy && !TW.KA?.home }); if (W3) TW.GT = greentruck(S, r, cam, H, { car: TW.car, idle: () => !TW.KA?.busy && !TW.KA?.home }); /* the way to the mountains */ if (W3 && !LOOP.on()) { TW.PS = pass(S, r, cam, H, TW); TW.OUT = outside(S, r, cam, H, TW); TW.DOWN = downhill(S, r, cam, H, TW); /* he arrives on top of the run: it has to lie there, it is what he looks at */ if (q.get('at') === 'slope') await TW.DOWN?.load(); } if (W3) works(S);
     /* THE GAGS (docs/GAGS.md): short scenes, by name; assets/gags */ const gag = q.get('gag') || (q.has('hats') ? 'hats' : null); if (gag) { P.pos.set(GX + 1.6, .035, 6.0); P.y = .035; P.yaw = 2.2; H.C.face(0); H.C.snap(P); TW.HA = await (await import('../../assets/gags/index.js')).play(gag, S, H, cam, { G, ready: () => G.mode === 'play' && G.nap <= 0 && !G.D?.busy && !G.PK?.reading }); }
     let armed = false;
     // the conversation in his drive (karen.js): there at once with ?karen=1, else fetched while he dresses; not with ?at=street, not with ?karen=0
