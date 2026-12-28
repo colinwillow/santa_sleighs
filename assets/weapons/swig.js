@@ -2,6 +2,7 @@
 // Belongs to milk.js, which has his hand and his bottles; this is the swig, what it does to him, and how one sees that he can hardly take any more (health itself: hurt.js).
 //   const G = await swigs({ ... });  G.want()  G.on  G.shows = the bottle is in his hand  G.pose(dt) in his pose, G.step(dt) every frame  G.level = swigs of the last 20 s  G.wild() = this blow is a stumble, so much harder
 // Button beside the grenade, key M, RB on a pad. Reduced motion (the phone's own setting): no blur, no double picture, no swaying picture.
+import { floor as snowTop } from '../../pieces/corner/people/floor.js';
 import * as T from 'three';
 import { glass, thumb, ICON } from '../glass.js';
 import { addSounds, say } from '../sound.js';
@@ -47,7 +48,7 @@ export async function swigs({ S, H, r, cam, own, other, left, belt, side, may, l
   // --- a bottle that has left his hand: the empty one he throws away, or the full one that was knocked out of it
   const lost = [0, 1].map(() => { const F = flask(B), g = F.bottle; g.visible = false; /* out of his hand it stays as sharp as he is */ g.userData.sharp = 2; S.scene.add(g); return { g, F, top: F.top, v: V(), w: V(), t: 9, breaks: false, down: false }; }), m = V(), UP = V(0, 1, 0);
   function drop(hit) { const src = sd === 'Right' ? own.bottle : other.bottle, o = lost.reduce((x, y) => y.t > x.t ? y : x), s = sd === 'Right' ? -1 : 1, c = Math.cos(P.yaw), n = Math.sin(P.yaw); src.updateWorldMatrix(true, false); src.matrixWorld.decompose(o.g.position, o.g.quaternion, o.g.scale); o.g.visible = true; o.F.cap(hit); o.F.full(hit ? .85 : 0); (sd === 'Right' ? own : other).cap(1); o.t = 0; o.breaks = hit; o.down = false; const out = hit ? 1.6 : 1.9, back = hit ? .8 : -1.5; o.v.set(c * s * out + n * back, hit ? 3.4 : 2.7, -n * s * out + c * back).addScaledVector(P.vel, .5); o.w.set(5, 2 * s, 7 * s); held = false; if (hit) say(null, 'sw_clink', .9, .8); return o; }
-  function falls(dt) { for (const o of lost) { if (!o.g.visible) continue; o.t += dt; if (o.down) { const k = 1 - sm(o.t, 3.4, 3.9); o.g.scale.setScalar(Math.max(1e-4, k)); if (k <= 0) o.g.visible = false; continue; } o.v.y -= TOSS.g * dt; o.g.position.addScaledVector(o.v, dt); o.g.quaternion.premultiply(q.setFromAxisAngle(m.copy(o.w).normalize(), o.w.length() * dt)); const y = S.ground(o.g.position.x, o.g.position.z) + .05; if (o.g.position.y > y || o.v.y > 0) { if (o.t > 4) o.g.visible = false; continue; } o.g.position.y = y;
+  function falls(dt) { for (const o of lost) { if (!o.g.visible) continue; o.t += dt; if (o.down) { const k = 1 - sm(o.t, 3.4, 3.9); o.g.scale.setScalar(Math.max(1e-4, k)); if (k <= 0) o.g.visible = false; continue; } o.v.y -= TOSS.g * dt; o.g.position.addScaledVector(o.v, dt); o.g.quaternion.premultiply(q.setFromAxisAngle(m.copy(o.w).normalize(), o.w.length() * dt)); const y = snowTop(S, o.g.position.x, o.g.position.z) + .05; if (o.g.position.y > y || o.v.y > 0) { if (o.t > 4) o.g.visible = false; continue; } o.g.position.y = y;
       if (o.breaks) { smash(o); continue; }
       o.down = true; o.t = 3.4 - 2.6; m.set(0, 1, 0).applyQuaternion(o.g.quaternion).setY(.05).normalize(); o.g.quaternion.premultiply(q.setFromUnitVectors(hop3.set(0, 1, 0).applyQuaternion(o.g.quaternion), m)); say(o.g, 'sw_clink', .35, .8); } }
   // his mouth, in the bone of his head: where the cigar sits

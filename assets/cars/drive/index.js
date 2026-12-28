@@ -46,6 +46,9 @@ export const CARS = {
   coupe: { opt: { drive: 1 }, start: [-.35, -4.1, Math.PI], fwd: 7.2, back: 3, acc: 1.35, slow: 1.8, steer: .56, base: 3.16 * K, rear: -1.50 * K, seat: [.42, .55, -.12], heavy: -.03, sit: 'sit_sleigh', acts: ['lights'], half: 5.6, tip: .03, over: .13, depth: .09, lift: .12, fly: 1, tone: .82, crew: () => import('./cabs.js').then(m => m.coupe),
     loop: { jet: 'loop_jet.jxa', wind: 'loop_wind.jxa' }, once: { boom: ['k_boom.jxa'], drop: ['ca_open.mp3'], flap: ['ca_hood.mp3'], rail: ['ca_rail.mp3'], click: ['hm_switch.mp3'], jet: ['mech_conv_start.jxa'], gulp: ['hm_gulp_1.mp3', 'hm_gulp_2.mp3'] },
     body: [[0, 2.05, .98], [0, .9, 1.04], [0, -.5, 1.04], [0, -1.95, 1.02]] },
+  // the green truck (../truck.js): heavy, slow to get going, long soft springs, goes over what the others get stuck in
+  truck: { opt: { drive: 1 }, start: [-.35, -4.1, Math.PI], fwd: 6.8, back: 2.8, acc: .82, slow: 1.5, steer: .54, base: 3.06 * K, rear: -1.50 * K, seat: [.46, .9, -.17], heavy: -.02, sit: 'sit_sleigh', acts: ['lights'], half: 5.8, tip: .045, over: .15, depth: .13, tone: .70, crew: () => import('./cabs.js').then(m => m.truck),
+    body: [[0, 2.10, 1.10], [0, .9, 1.12], [0, -.6, 1.12], [0, -1.95, 1.10]] },
   // the small hatchback (../small.js): the one he really sits in, squeezed. Getting in, sitting, getting out: smallrun.js. It hangs on his side (heavy)
   small: { opt: {}, start: [-.35, -4.1, Math.PI], fwd: 6.6, back: 3, acc: 1.15, slow: 1.8, steer: .60, base: 1.94 * K, rear: -.95 * K, seat: [.35, .32, -.4], heavy: -.066, sit: 'sit_sleigh', acts: ['lights'], half: 3.6, over: .14, depth: .09, tone: 1.42, crew: () => import('./smallrun.js'),
     body: [[0, 1.05, .84], [0, 0, .86], [0, -.98, .84]] },
