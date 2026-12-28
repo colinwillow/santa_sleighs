@@ -16,8 +16,8 @@ Idea, shot list and rules: `docs/TRAILER.md`.
 - **Measure the finished film, don't trust the list:** `python3 tools/trailer/onbeat.py film.mp4 list.json [the same cut without music]` looks in the file where the picture jumps, where the song lies and where the hits sound.
 - **The titan's shots** (Dec 28, all with try 1; `images/feedback/push/trailer/titan_shots.mp4` = all in a row, `titan_shots.jpg`). Seconds in the take, for `hit=(second, beat)`:
   - `titan_shadow` 3.4 s: steps heard at .42 and 2.62, snow comes off the eaves with each; his crown's shadow is on the roof from about .8 to 2.6.
-  - `titan_foot` 2.6 s: the foot lands on the house at 1.08. From 1.4 on the snow cloud hides it: cut there.
-  - `titan_murray` 2.4 s: the scream begins at .1, the mouth is open from .2 to the end; Santa fires all the time.
+  - `titan_foot` 5.4 s: the sole meets the ridge at about 1.25, the house gives way, the foot is down at 1.63; from 2.0 the flat house beside its chimney, from 4.2 the foot goes up again and it lies there.
+  - `titan_murray` 5.2 s: his fourth scream ("PULL UP!") from .11 to 4.86, 8 dB over the guns, his jaw goes with it. Do not mute it, and keep the music low under it.
   - `titan_arm` 3.4 s: the run 0 to .9 (the giant's face), the jump .9, the cane hits the key at 1.5; the star fills the picture until 2.1.
   - `titan_house` 2.4 s: the house is over the crown from 1.2 to 1.7, thrown at 1.71, fills the picture at 2.3.
   - `titan_spire` 2.7 s: the crown lands at .60; still from 1.9 on ("Kids"). When filming the ending let F13 go (first line of `each`): a key held for a second skips it.
