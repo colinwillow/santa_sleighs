@@ -11,6 +11,7 @@ import { FIX } from './drunk.js';
 import { head as newHead, NEWHEAD } from './head.js';
 import { mug } from './mug.js';
 import { rogerhead, RHEAD } from '../people/rogerhead.js';
+import { walterhead, WHEAD } from '../people/walterhead.js';
 import { floorAt } from '../../../assets/monsters/path.js';
 // how wide, how deep and how high his short shadow counts, as parts of how tall he is; LEAST: never narrower than this, somebody small is broad; HIGH: so many metres up it is at its smallest, which is LESS smaller
 const WIDE = [.2, .15, .8], HIGH = 2, LESS = .45, LEAST = [.36, .3];
@@ -40,7 +41,7 @@ export const WHO = { santa: { file: './santa2.glb', map: './santa2.webp', hat: [
   deer: { file: '../people/deer.glb', map: '../people/deer.webp', hat: [], ink: .015, flat: [.19, .33, .6], tint: 1, many: 1 },
   // the same with his eyes shut, for the one on the roof (tools/deer/lids.py)
   deer_shut: { as: 'deer', file: '../people/deer.glb', map: '../people/deer_shut.webp', hat: [], ink: .015, flat: [.19, .33, .6], tint: 1, many: 1 },
-  oldman: { file: '../people/oldman.glb', map: '../people/oldman.webp', hat: [], ink: .015, jaw: 1 },
+  oldman: { file: '../people/oldman.glb', map: '../people/oldman.webp', hat: [], ink: .015, jaw: 1, whead: 1 },
   old: { file: './santa.glb', arms: './santa_arms.glb', map: './santa.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .016, beard: [.54, .22], sit: 'old/' } };
 // ?santa=2, 3, old or elf
 const ASK = { 2: 'santa', 3: 'three', old: 'old', elf: 'play' }[typeof location !== 'undefined' && new URLSearchParams(location.search).getAll('santa').find(k => /^(2|3|old|elf)$/.test(k))] || 'three';
@@ -101,7 +102,7 @@ const KEPT = new Map(); export async function body(scene, who = ASK, plain = fal
   const MO = W.mouths && await Promise.all([pic(W.mouths.map), pic(W.mouths.map.replace('.webp', '_lit.webp'))]);
   // two textures for everybody: his paint, and the self-illuminated one (lit.py), which is what shows where no light falls on him
   const uni = { ...U, uMap: { value: map }, uLit: { value: glow }, ...(NH ? { uFm: { value: NH.map }, uFl: { value: NH.lit } } : {}), ...(MO ? { uMm: { value: MO[0] }, uMl: { value: MO[1] }, uMr: { value: new T.Vector4(...W.mouths.at) }, uMc: { value: new T.Vector3(...W.mouths.grid, 0) } } : {}), ...(W.tint ? { uTint: { value: new T.Vector3(1, 1, 1) } } : {}), uKey: { value: new T.Vector4(0, 1, 0, 0) }, uWarm: { value: new T.Vector4() }, uInk: { value: W.ink }, projMatY: { value: 2 }, uBelly: { value: new T.Vector3() }, uBeard: { value: new T.Vector3() }, uSmear: { value: new T.Vector3() }, uTwirl: { value: new T.Vector3() }, uGhost: { value: 0 }, uHead: { value: 0 }, uHang: { value: new T.Vector2(...(W.beard || [.4, .17])) } }, mk = (v, f, x) => new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: uni, vertexShader: v, fragmentShader: f, ...x });
-  const root = new T.Group(), model = g.scene; root.add(model); root.userData.sharp = who === ASK ? 2 : 1; scene.add(root); let skin, ink, glass; model.traverse(o => { if (o.isSkinnedMesh) { if (o.name === 'ink') ink = o; else if (o.name === 'lenses') glass = o; else skin = o; steady(o.skeleton); } }); uni.uHead.value = skin.skeleton.bones.findIndex(b => b.name === 'mixamorig_Head'); /* a mouth that opens (people/walter_mouth.js) */ const JA = W.jaw && await import('../people/walter_mouth.js'), SH = JA ? JA.cut({ VS, FS, HV, HF }) : { VS, FS, HV, HF }; if (JA) { uni.uJaw = { value: 0 }; uni.uMad = { value: 0 }; JA.build(skin, ink); } skin.material = mk(SH.VS, SH.FS); skin.frustumCulled = false; skin.renderOrder = 8; skin.onBeforeRender = (r, s, c) => { uni.projMatY.value = c.projectionMatrix.elements[5]; skin.material.uniformsNeedUpdate = true; };
+  const root = new T.Group(), model = g.scene; root.add(model); root.userData.sharp = who === ASK ? 2 : 1; scene.add(root); let skin, ink, glass; model.traverse(o => { if (o.isSkinnedMesh) { if (o.name === 'ink') ink = o; else if (o.name === 'lenses') glass = o; else skin = o; steady(o.skeleton); } }); uni.uHead.value = skin.skeleton.bones.findIndex(b => b.name === 'mixamorig_Head'); /* a mouth that opens (people/walter_mouth.js) */ const JA = W.jaw && await import('../people/walter_mouth.js'), SH = JA ? JA.cut({ VS, FS, HV, HF }) : { VS, FS, HV, HF }; if (JA) { uni.uJaw = { value: 0 }; uni.uMad = { value: 0 }; JA.build(skin, ink, W.whead && WHEAD); } skin.material = mk(SH.VS, SH.FS); skin.frustumCulled = false; skin.renderOrder = 8; skin.onBeforeRender = (r, s, c) => { uni.projMatY.value = c.projectionMatrix.elements[5]; skin.material.uniformsNeedUpdate = true; };
     const thrown = { skin, ink }, KI = who === 'three' && ink ? kick(thrown, uni.uBelly) : null;
     // glass only takes colour away from what is behind it, so eyes stay as sharp as they are painted; far off it is not there
     if (glass) { glass.material = mk(SK + `out float vD; void main(){ ${POS} vec4 q=viewMatrix*w; vD=-q.z; gl_Position=projectionMatrix*q; ${WHOLE} }`, `in float vD; out vec4 o; void main(){ o=vec4(mix(vec3(${W.lens.map(x => x.toFixed(3))}),vec3(1.),smoothstep(4.,16.,vD)),1.); }`, { transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.ZeroFactor, blendDst: T.SrcColorFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor }); glass.renderOrder = 10; glass.frustumCulled = false; }
@@ -128,6 +129,8 @@ const KEPT = new Map(); export async function body(scene, who = ASK, plain = fal
   if (NH) me.mug = mug(me);
   // Roger has a head of his own (?rhead=old: the one before); plain: an elf who is somebody else
   if (who === 'elf' && RHEAD && !plain) me.rhead = await rogerhead(me);
+  // Walter too (?whead=old: the one before)
+  if (W.whead && WHEAD) me.whead = await walterhead(me);
   // the people of the street, for afar.js
   if (who !== ASK) (scene.userData.folk ||= new Set()).add(me); return me;
 }
