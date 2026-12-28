@@ -30,7 +30,7 @@ FACES={'sour (rest)':dict(s=SOUR),'grumpy':dict(s=dict(shut_=1,angryL=1.2,angryR
 if __name__=='__main__':
     print('triangles',len(I),'with pieces',len(TA),'ink',inkT.sum(),'points',len(PA))
     import subprocess
-    D_='pieces/corner/people/rogerhead/';os.makedirs(D_,exist_ok=True);Q=place(PA);N_=nrm(face(FACES['sour (rest)']['s']),TA);soft_=np.zeros(len(PA));soft_[:n0]=np.where(inn,.92,np.where(A['lid']>.08,.55,0));N_=N_*(1-soft_[:,None])+np.array([0,.25,.97])*soft_[:,None];N_/=np.linalg.norm(N_,axis=1)[:,None];blob=b'';J={}
+    D_='pieces/corner/people/rogerhead/';os.makedirs(D_,exist_ok=True);Q=place(PA);N_=nrm(face(FACES['sour (rest)']['s']),TA);soft_=np.zeros(len(PA));soft_[:n0]=np.where(inn,.92,np.where(A['lid']>.08,.55,0));N_=N_*(1-soft_[:,None])+np.array([0,.25,.97])*soft_[:,None];N_/=np.linalg.norm(N_,axis=1)[:,None];wet=np.zeros(len(PA));wet[:n0]=np.clip(A['inn']+A['top']+A['low'],0,1);N_*=(1-.45*wet)[:,None];blob=b'';J={}
     def put_(k,a,t):
         global blob
         a=np.asarray(a);blob+=b'\0'*(-len(blob)%4);J[k]=[len(blob),int(a.size),t];blob+=a.astype(dict(s='<i2',S='<u2',b='i1',B='u1')[t]).tobytes()
