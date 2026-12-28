@@ -15,9 +15,9 @@ export function muzzle(X, { under = null } = {}) {
   const on = [], p = V(), d = V(), r = V(), u1 = V(), a = V(), b = V(); let hot = 0;
   const ask = f => { f(p, d); d.normalize(); r.set(d.z, 0, -d.x); if (r.lengthSq() < 1e-4) r.set(1, 0, 0); r.normalize(); u1.crossVectors(d, r).normalize(); if (u1.y < 0) u1.negate(); };
   // a little towards the lens: whoever stands right before the mouth doesn't swallow the fire
-  const lift = () => { const e = X.C.eye; if (e) p.addScaledVector(a.copy(e.position).sub(p).normalize(), MOUTH.lift); };
+  const lift = (k = 1) => { const e = X.C.eye; if (e) p.addScaledVector(a.copy(e.position).sub(p).normalize(), MOUTH.lift * k); };
   const jig = q => q.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1));
-  function bloom(o) { const eye = X.C.eye; ask(o.mouth); lift(); const k = o.k * BLOOM.on[Math.min(BLOOM.on.length - 1, o.n++)], full = o.gun * .50 * o.wide, W = Math.min(full, eye ? eye.position.distanceTo(p) / eye.projectionMatrix.elements[0] * o.most : full) * k, A = Math.min(o.gun * BLOOM.ahead * k, W * 1.25);
+  function bloom(o) { const eye = X.C.eye; ask(o.mouth); lift(2); const k = o.k * BLOOM.on[Math.min(BLOOM.on.length - 1, o.n++)], full = o.gun * .50 * o.wide, W = Math.min(full, eye ? eye.position.distanceTo(p) / eye.projectionMatrix.elements[0] * o.most : full) * k, A = Math.min(o.gun * BLOOM.ahead * k, W * 1.25);
     const put = (R, z) => { const x = X.ball({ p: b, r: R, c: HOT, flat: true, once: .16, heat: .16 / (1 - Math.min(.97, z)) }); x.s = o.seed + R * 40; };
     // the white heart at the mouth, one roll forward
     for (let i = 0; i < 4; i++) { const w = i / 3, R = W * (.44 - .20 * w); b.copy(p).addScaledVector(d, Math.max(R * .5, (A - R) * w)).addScaledVector(jig(a), R * .18); put(R, .97 - .12 * w); }
