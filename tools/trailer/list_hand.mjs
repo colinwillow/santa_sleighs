@@ -1,0 +1,4 @@
+// a hand that can play THE LIST: flies to the nearest open house, rocket for red, parcel for green (the films use it)
+const far = (o, J) => Math.hypot(o.X - J.pos.x, o.z - J.pos.z), turn = (o, J) => { const a = Math.atan2(o.X * .7 - J.pos.x, o.z - J.pos.z) - J.yaw; return Math.atan2(Math.sin(a), Math.cos(a)); };
+export function hand(C, m, t) { const h = C.hold, K = C.K, J = C.J, open = o => !o.done && !((o.shot ?? -9) > t); h.rocket = h.parcel = 0; h.y = 0; let o = null, best = 1e9; for (const q of C.houses.filter(open)) { const d = far(q, J), s = d + Math.abs(turn(q, J)) * 45 + (d < 24 ? 60 : 0); if (s < best) { best = s; o = q; } } if (!o) { h.x = J.pos.x * .05; return; }
+  h.x = Math.max(-1, Math.min(1, -turn(o, J) * 1.8)); if (K.on && K.h && open(K.h) && t - (m.last ?? -9) > 1.4 && far(K.h, J) < (K.h.nice ? 34 : 50)) { if (K.h.nice) h.parcel = 1; else h.rocket = 1; m.last = t; K.h.shot = t + 4; } }
