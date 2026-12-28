@@ -6,11 +6,11 @@ import * as T from 'three';
 const ASK = new URLSearchParams(location.search), LESS = !!window.LEAN && (ASK.has('small') ? ASK.get('small') !== '0' : !ASK.has('shot') && !navigator.webdriver);
 export const LOOK = { r: null, play: false, soft: false, lean: LESS, calm: null, scene: null, cam: null };
 const frame = () => new Promise(k => { let on = true; const go = () => { if (on) { on = false; k(); } }; requestAnimationFrame(go); setTimeout(go, 200); });
-const WORK = `onmessage = async e => { const { id, src, step } = e.data; try { const n = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }, a = await fetch(src); if (!a.ok) throw a.status; const b = await createImageBitmap(await a.blob(), n), l = []; for (let y = 0; y < b.height; y += step) l.push(await createImageBitmap(b, 0, y, b.width, Math.min(step, b.height - y), n)); postMessage({ id, W: b.width, H: b.height, l }, l); b.close(); } catch (x) { postMessage({ id, bad: String(x) }); } }`;
+const WORK = `onmessage = async e => { const { id, src, step, fit } = e.data; try { const n = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }, a = await fetch(src); if (!a.ok) throw a.status; let b = await createImageBitmap(await a.blob(), n), l = []; if (fit) { const k = Math.min(1, fit / Math.max(b.width, b.height)), c = await createImageBitmap(b, { ...n, resizeWidth: Math.round(b.width * k), resizeHeight: Math.round(b.height * k), resizeQuality: 'high' }); b.close(); b = c; } for (let y = 0; y < b.height; y += step) l.push(await createImageBitmap(b, 0, y, b.width, Math.min(step, b.height - y), n)); postMessage({ id, W: b.width, H: b.height, l }, l); b.close(); } catch (x) { postMessage({ id, bad: String(x) }); } }`;
 let job = null, no = 0; const wait = new Map();
-function ask(src, step) {
+function ask(src, step, fit = 0) {
   if (!job) { job = new Worker(URL.createObjectURL(new Blob([WORK], { type: 'text/javascript' }))); job.onmessage = e => { const k = wait.get(e.data.id); wait.delete(e.data.id); k?.(e.data); }; job.onerror = () => { for (const k of wait.values()) k({ bad: 1 }); wait.clear(); }; }
-  return new Promise(k => { const id = ++no; wait.set(id, k); setTimeout(() => { if (wait.delete(id)) k({ bad: 'late' }); }, 20000); job.postMessage({ id, src, step }); });
+  return new Promise(k => { const id = ++no; wait.set(id, k); setTimeout(() => { if (wait.delete(id)) k({ bad: 'late' }); }, 20000); job.postMessage({ id, src, step, fit }); });
 }
 // for what is only nicer, not needed (sharpen): three frames apart, never in a fight, not while the camera turns (at most 3 s of waiting for that), and after everything somebody asked for
 let asked = 0; const quiet = async () => { const t = performance.now(); for (let ok = 0; ;) { await frame(); const c = LOOK.calm?.() || 0; ok = c || asked ? 0 : ok + 1; if (ok > 2 || !asked && c === 1 && performance.now() - t > 3000) return; } };
@@ -27,7 +27,7 @@ const whole = async (src, o) => {
   if (window.LEAN && i) t.onUpdate = () => { t.onUpdate = null; const im = t.image; t.source.data = null; if (im?.src) { im.onload = im.onerror = null; im.src = 'data:,'; } }; return t; };
 let coming = null;
 async function strips(src, o) {
-  const r = LOOK.r, gl = r.getContext(), G = gl.TEXTURE_2D, next = o.gently ? quiet : frame; if (o.gently) await quiet(); const m = await ask(src, 128); if (m.bad) throw m.bad;
+  const r = LOOK.r, gl = r.getContext(), G = gl.TEXTURE_2D, next = o.gently ? quiet : frame; if (o.gently) await quiet(); const m = await ask(src, o.fit || 128, o.fit); if (m.bad) throw m.bad;
   // reading it took a while: a sheet looks once more whether there is still room for it, anything else makes room
   if (!o.sheet) room(weigh(m.W, m.H, o)); else if ((window.VITALS?.tex || 0) + weigh(m.W, m.H, o) > SHEETS.top) { m.l.forEach(c => c.close()); throw 'room'; }
   const small = o.type === T.UnsignedShort5551Type, kind = small ? gl.UNSIGNED_SHORT_5_5_5_1 : gl.UNSIGNED_BYTE; let t = gl.createTexture(); t.src = src;
@@ -49,7 +49,8 @@ const weigh = (w, h, o) => w * h * (o.type ? 2 : 4) * 4 / 3 / 1048576;
 const WORN = new Map();
 export function shared(src, o) { let e = WORN.get(src); if (!e) { WORN.set(src, e = { n: 0, p: picture(src, o) }); e.p.then(t => { t.userData.worn = src; }, () => WORN.delete(src)); } e.n++; return e.p; }
 export function release(t) { const src = t?.userData?.worn, e = src && WORN.get(src); if (!e || --e.n > 0) return; WORN.delete(src); t.dispose(); }
-export function picture(src, o = {}) {
+export function picture(src, o = {}) { const p = bring(src, o); if (LOOK.lean && FOLK.what.test(src)) p.then(t => folk(t, src, o), () => {}); return p; }
+function bring(src, o) {
   const can = LOOK.r && T.ExternalTexture && self.createImageBitmap && self.Worker;
   // asked for while loading: over to the graphics card at once, not when it is first seen. If the game has begun meanwhile, in strips after all
   if (!LOOK.play || !can) return whole(src, o).then(t => { if (!LOOK.play) { room(weigh(t.image?.width || 0, t.image?.height || 0, o)); LOOK.r?.initTexture(t); return t; } if (!can) return t; t.dispose(); return later(src, o); });
@@ -90,10 +91,23 @@ async function tend(hurry) {
   if (idle.length && (have.length > room || next && have.length >= room)) { drop(idle[0]); return 1; }
   if (next) try { const t = await strips(next.src, { ...PHONE, gently: !hurry, sheet: 1 }); next.sharp = t; next.u.value = t; window.ALIVE?.note('sharp ' + next.src.split('/').at(-2)); return 1; } catch (e) { if (e !== 'room') next.bad++; }
 }
+// PEOPLE, on a phone: the same as with the sheets. Whoever is further away than `far`, or not in the world at all (the club once he has left Main Street), wears a small copy of his paint; it is sharp again before one comes near. Once round the town all of them had stayed: 134 MB became 184 (Dec 28).
+// Nobody who holds the texture notices: only what lies behind it in the graphics card is exchanged.   what: these files;   near, far: metres;   fit: the longer side of the small copy
+export const FOLK = { what: /\/(people|mailman)\/[^/]+\.webp$/, near: 17, far: 24, fit: 320, list: new Map() };
+const behind = (t, g) => { if (t.isExternalTexture) { if (g) t.sourceTexture = g; return t.sourceTexture; } const q = LOOK.r.properties.get(t); if (g) q.__webglTexture = g; return q.__webglTexture; };
+function folk(t, src, o) { if (!t || FOLK.list.has(t)) return; const e = { t, src, o, small: false, d: 0, bad: 0 }; FOLK.list.set(t, e); t.addEventListener('dispose', () => { if (t.isExternalTexture) LOOK.r.getContext().deleteTexture(t.sourceTexture); FOLK.list.delete(t); }); }
+async function dress() {
+  const L = FOLK.list; if (!L.size || !LOOK.play || !LOOK.scene || !LOOK.cam || !T.ExternalTexture || !self.createImageBitmap || !self.Worker) return; for (const e of L.values()) e.d = 1e3; LOOK.cam.getWorldPosition(eye);
+  LOOK.scene.traverse(m => { const u = m.isMesh && m.material?.uniforms; if (!u) return; let d = -1; for (const k in u) { const e = u[k]?.value?.isTexture && L.get(u[k].value); if (!e) continue; if (d < 0) { const q = m.matrixWorld.elements; d = Math.hypot(q[12] - eye.x, q[13] - eye.y, q[14] - eye.z); } if (d < e.d) e.d = d; } });
+  const l = [...L.values()].filter(e => e.bad < 2), next = l.filter(e => e.small && e.d < FOLK.near).sort((a, b) => a.d - b.d)[0] || l.filter(e => !e.small && e.d > FOLK.far && behind(e.t)).sort((a, b) => b.d - a.d)[0]; if (!next) return;
+  const small = !next.small; try { const x = await strips(next.src, small ? { ...next.o, fit: FOLK.fit } : next.o), g = x.sourceTexture; if (!L.has(next.t)) { x.dispose(); return 1; } const old = behind(next.t); behind(next.t, g); next.small = small; LOOK.r.getContext().deleteTexture(old); LOOK.r.state.unbindTexture(); return 1; } catch { next.bad++; }
+}
+// a round of its own: the sheets wait while he fights, a face right in front of him must not
+async function people() { for (;;) { let more = 0; try { more = await dress(); } catch (e) { console.warn(e); } if (!more) await new Promise(k => setTimeout(k, SHEETS.every / 2)); } }
 let busy = false;
 export async function sharpen() {
   if (busy) return; busy = true;
-  if (lean()) { for (;;) { try { await turn(); } catch (e) { console.warn(e); } await new Promise(k => setTimeout(k, SHEETS.every)); } }
+  if (lean()) { people(); for (;;) { try { await turn(); } catch (e) { console.warn(e); } await new Promise(k => setTimeout(k, SHEETS.every)); } }
   for (let d; d = due.shift();) { const [src, u] = d, was = u.value; try { const can = LOOK.r && T.ExternalTexture && self.createImageBitmap && self.Worker, t = await (can ? strips(src, { gently: true }).catch(() => strips(src, { gently: true })) : whole(src, {})); if (u.value === was) { u.value = t; was.dispose(); } else t.dispose(); } catch { } }
   busy = false;
 }

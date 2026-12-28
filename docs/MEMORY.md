@@ -10,6 +10,7 @@
 
 - 2048 x 2048 = 21 MB, with `{ type: T.UnsignedShort5551Type }` 10.7 MB; 1024 = 5.3 / 2.7 MB. Use the second for every picture without half-transparent parts.
 - A set's `plates.webp` goes through `sheet()` (`pieces/corner/strips.js`). On a phone the small copy always stays, and the sharp one is only there for the sets that stand nearest, as many as fit under `SHEETS.most`. Nothing to do for new sets, but they need their `plates_s.webp` (`tools/small.py`, `ship.sh` does it).
+- **People** (Dec 28): files under `people/` and `mailman/` that come through `picture()` or `shared()` are exchanged for a small copy by themselves as soon as nobody who wears them is within 24 m, and are sharp again from 17 m (`FOLK` in `pieces/corner/strips.js`). Once round the town: 137 MB at the highest, 184 before. **Walk the whole ring when measuring** (`--s=60` or more): a short walk at the start does not find such things.
 - Load a picture when it is wanted, `dispose()` it when it is not (`assets/garage/undress.js` shows how).
 - Sound: a minute in mono is 10 MB once unpacked. Every recording is unpacked only once, whoever asks (`assets/vitals.js`).
 - Live numbers: `VITALS.tex`, `.buf`, `.rb`, `.audio` (MB), `VITALS.textures()`. `?lean=0` = as on a computer, `?lean=1` = as on a phone.

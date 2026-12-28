@@ -39,6 +39,7 @@
 **Step 1 is in (Dec 28, shipped unverified):** the street with the sign joins the corner of Home Street and Main Street from the south, START begins there (`?town=3&begin=1`, `docs/areas/town.md`). 
 **Step 2, first half is in (Dec 28, shipped unverified):** the covered bridge into the back country, both ways, without loading. Also in: the gingerbread house stands in the garden behind the tree lot, seen from the park, one walks in and it breaks (`layouts/town3.json`); the fence between the gardens and the tree lot has a gap.
 **Step 2, second half is in (Dec 28, shipped unverified):** the scrapyard at the west end of Home Street (`layouts/scrapyard.json`, on foot or by car), and the test slope behind the gap at the north end of the west road (`pieces/town/downhill.js`, on foot: logs keep cars out). Every barrier at the end of a road is gone.
+**Step 3 is a proposal:** `docs/STARTS.md`, how chase, deer, list, titan, army and snowboard start from a place in the town.
 
 ## What is missing
 1. The gardens between the streets are rough: fences to climb, more alleys, roofs as a second way through the town.
