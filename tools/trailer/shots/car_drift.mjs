@@ -1,4 +1,4 @@
 // INSANE: the jet car comes sideways round the hairpin and past the lens, right to left. The driver is the one of the drift check, so it is the same drive every time
-export default { q: 'drift=1&fps=0', sec: 3, pre: .5,
+export default { tall: { k: 1.2, aim: [.05, -.03] }, q: 'drift=1&fps=0', sec: 3, pre: .5,
   async warm(F) { const { drive } = await import('/assets/drift/check.mjs'); F.tape = []; drive({ boost: 3, time: 14, tape: F.tape }); F.top(); F.i = 0; F.tick = F => { Object.assign(F.hold, F.tape[F.i++]); }; F.run(6.75); F.note = [F.R.s, F.R.pos.toArray?.() ?? [F.R.pos.x, F.R.pos.y, F.R.pos.z]]; },
   cam(t, F) { const p = F.R.pos, h = F.hand(t, 3), k = F.ease((t - .9) / .9), y = F.R.yaw; return { at: [148.5 + h[0], 40.35 + h[1], 188.2], look: [p.x + Math.sin(y) * k * .8, p.y + .75, p.z + Math.cos(y) * k * .8], fov: F.mix(27, 52, F.ease((t - .3) / 1.4)), roll: -.05 }; } };

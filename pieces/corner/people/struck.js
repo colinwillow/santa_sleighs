@@ -68,6 +68,8 @@ const props = {
 function loosen(S, M, K) {
   const B = M.B, head = B.bones[K.on] || B.bones[NAME + 'Head'], at = V(), ob = { K, head, at, body: null, bone: null, off: false, p: V(), v: V(), q: Q(), w: V(), down: false, k: 0 };
   if (K.part) { const L = new T.Bone(); L.name = 'struck_loose'; let any = 0; const box = K.part, rest = new T.Matrix4(), v = V();
+    // a new head (walterhead.js) knows which points are its glasses
+    if (B.whead) any = B.whead.loose(L, at); else
     for (const mesh of [B.skin, B.kit?.ink, B.kit?.glass]) { if (!mesh) continue; const g = mesh.geometry, sk = mesh.skeleton, P = g.attributes.position, I = g.index, par = Array.from({ length: P.count }, (_, i) => i), f = i => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; }, first = new Map(), h = sk.bones.indexOf(head); if (h < 0) continue;
       for (let i = 0; i < P.count; i++) { const k = [P.getX(i), P.getY(i), P.getZ(i)].map(x => Math.round(x * 2e4)).join(); if (first.has(k)) par[f(i)] = f(first.get(k)); else first.set(k, i); } for (let i = 0; i < (I?.count || 0); i += 3) { par[f(I.getX(i))] = f(I.getX(i + 1)); par[f(I.getX(i + 1))] = f(I.getX(i + 2)); }
       // where the corners stand in the bind pose, in metres from his soles: the head's rest from its inverse, his height from his own file

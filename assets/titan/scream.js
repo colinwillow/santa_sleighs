@@ -7,8 +7,8 @@ import { elfFace } from '../../pieces/corner/people/elfface.js';
 const SKIN = 0xb9654d, DARK = 0x2b0f10, WHITE = 0xe9e2c8, RED = 0xa8342c;
 // where on his face, in metres: x to his left, up, out of the face. He looks a little to one side in his own model
 export const FACE = { mouth: [.040, .046, .132], yaw: .16 };
-// how loud each of his four screams is (audio/ro_scream_1..4.mp3), twenty numbers a second from 0 to 9: his jaw goes with it
-export const LOUD = ['6999999999898999998888888888888888777777766', '18999887777777777877873000698998757789975889975899875599999998776654', '1117777522333322148899888875212222211111013898888888889999986520233433322211100000000399999999988889998887888777777654', '69898999961100002698899999971100001877832279988998538899988895110002789998888888888888888777753'];
+// how loud each of his four screams is (audio/ro_scream_1..4.mp3), twenty numbers a second from 0 to 9: his jaw goes with it. The fourth: "PULL UP! PULL UP!" and the scream, no more "I'm pulling up" (Colin, Dec 28: he gives himself a command and then answers)
+export const LOUD = ['6999999999898999998888888888888888777777766', '18999887777777777877873000698998757789975889975899875599999998776654', '1117777522333322148899888875212222211111013898888888889999986520233433322211100000000399999999988889998887888777777654', '698989999611000026988999999711002789998888888888888888777753'];
 export const VOICE = { loud: 1.4, /* everything else while he screams */ duck: .32, loops: .4 };
 export function scream(head, body) {
   const M = paints(), top = new T.Group(), jaw = new T.Group(), eyes = elfFace(body); top.rotation.x = Math.PI; head.add(top); let k = 0, v = 0, t = 0, m = .7;
