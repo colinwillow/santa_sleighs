@@ -39,3 +39,6 @@ Pictures: `images/feedback/push/loading/built_1.jpg`; since Dec 27 `images/feedb
 - Bus stop: all of it is `SET.stop` in `load_stage.js`, measured from the shelter (along, up, out). `R.foot` wants the turn of the foot BONE in the world, not the turn from its rest: `sole()` there does it.
 - Redone: bus stop, sack, both diners. The street before the garage was three-quarter already: only the thin line and a slight tilt. The garage is unchanged.
 - **Dark, with warm light** (start, bus stop and sack): `U.uNight = 1` (look.js) makes street, sky and snow a good step darker and lays the neon's red and yellow on the slush; lamps, windows and signs stay as they are. In a shot of first.js it is `night`, it fades during the swing and is 0 in the game. `clearWires` (title/sign.js) leaves out the wires that would cross the sign.
+
+## Buttons and the loading picture (Dec 28)
+While any loading picture is on the page, nothing of the game's UI is to be seen or pressed; when it has gone, it fades in over half a second (`UI`, `SOFT` in `pieces/corner/title/film.js`, both pages). A loading picture is `.wait` or `#pic`. Something new that lies on the screen and is not a `.gl` button: put its name into `UI`.

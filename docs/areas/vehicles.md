@@ -15,6 +15,14 @@
 - `assets/cars/drive/smallrun.js` plays them: button only at the driver's door, he walks the last steps himself, two tries at the door. Pressed again, or a monster within 7 m (`FIT.near`): about a second, one try. No room for the door: it knocks and he stays where he is. Driving: hands stay on the rim, elbow on the window edge, he nods when it brakes, the body hangs on his side while the wheels stay on the ground.
 - A car with its own way in and out only needs a `crew` with `near, at, enter, exit, pre, own` (see there); `index.js` then leaves the jump onto the roof out.
 
+**THE GREEN TRUCK** (`?drive=truck`, Dec 28, docs/TRUCK.md; drawing beside the game: `images/feedback/push/truck/sheet_2.jpg`). Shipped unverified.
+- `assets/cars/truck.js`: every part its own (doors, hood, gate, bed, wheels, bumpers, springs, axles). `TALL` and `LIFT` make the body higher without the round things getting egg-shaped (`bigger` in `car.js`); the cab numbers in `cabs.js` and `cab/moves.py` are world metres and must follow when these change.
+- `assets/cars/drive/truckrun.js` (`RUN`): each wheel goes over the snow by itself, springs and axles stretch, the body heaves, the antenna whips, the snow on the roof slides off once in a curve or when braking and stays off, tree and milk crate shift a little.
+- **The bed carries his real bag:** he throws it in before he gets in and pulls it out after he got out (`first`, `after` in `cabrun.js`, any car may have them).
+- **It pushes parked cars** (`shoves()` in `pieces/town/shoves.js`, the plow's, with a fourth argument for other cars).
+- Numbers: `CARS.truck` in `drive/index.js`: `lug` = slow to start, `soft` = how it nods and leans, `climb` = how little snow holds it back.
+- Engine: `tools/sfx_truck.py` (two real recordings, `audio/CREDITS.txt`).
+
 **The high cabs** (Dec 26: the plow first): he pulls the door open, holds on to its edge and to the cab, climbs the two steps, squeezes in behind the wheel, the car sinks, the door shuts. Out is the same backwards.
 - `assets/cars/drive/cabrun.js`: one runner for every car he sits in, the small one included. `assets/cars/drive/cabs.js` and `smallrun.js` are only tables: where he stands (`FIT`), what his hands hold (`HANDS`), how much room the door needs (`ROOM`).
 - `assets/cars/drive/cab/moves.py` writes the moves (`cab/<car>.json`) from the car's sizes in `CABS`: steps, floor, seat, wheel, door. `small/play.py` is what both bakers share.

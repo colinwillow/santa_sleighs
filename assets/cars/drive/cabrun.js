@@ -6,6 +6,7 @@
 //     back: how far he leans back in the seat
 //     aft: and that much further back; chin: how far his head comes up; elbow: his left arm is somebody else's business (couperun.js)
 //     low: he sits that much lower than the clip has it
+//     also may have: first(enter) = true: something comes before he gets in, it calls enter itself; after() = he is out (truckrun.js: his bag)
 //     left, right: where his fists are on the rim at the angle a (holds.js); whole: the wheels lean with the car; tips: only when it goes up on two of them; track: half the distance between the wheels; side: how far to the side he has to be to find the door; also: the car's own people (mailrun.js ...), who do their own things
 import * as T from 'three';
 import { V, clamp } from '../rig.js';
@@ -45,7 +46,7 @@ export const cab = X => async (S, H, A, J, snow, snd, o) => {
   // no room for the door: it goes open a hand's width and knocks
   const knock = () => { jig = 1; snd.go('latch', .7); snd.go('thud', .5, 1.3); };
   E.near = () => { const [x, z, r] = FIT.door; local(v.copy(P.pos)); return v.x > (X.side || .55) && Math.hypot(v.x - x, v.z - z) < r; }; E.at = o => { return o.set(FIT.door[0], 0, FIT.door[1]).applyMatrix4(A.root.matrixWorld); };
-  E.enter = () => { if (E.walk > 0) { E.fast = true; begin(); return; } if (blocked()) return knock(); E.fast = foe(); E.walk = 1.3; };
+  E.enter = () => { if (more?.first?.(E.enter)) return; if (E.walk > 0) { E.fast = true; begin(); return; } if (blocked()) return knock(); E.fast = foe(); E.walk = 1.3; };
   E.exit = () => { if (blocked()) { knock(); return false; } E.fast = foe(); E.wait = 1; return true; }; E.hurry = () => { if (J.state === 'in' || J.state === 'out') E.fast = true; };
   // the last steps to the door he walks himself: the stick is only held for him, and his own thumb takes it back
   E.ask = (i, yaw, dt) => { if (!(E.walk > 0) || J.state !== 'park') return; const x = i.x, y = i.y; if (Math.hypot(x, y) > .35 && E.walk < 1.1) { E.walk = 0; return; } E.walk -= dt; v.set(FIT.stand[0], 0, FIT.stand[1]).applyMatrix4(A.root.matrixWorld).sub(P.pos); const d = Math.hypot(v.x, v.z); if (d < .16 || E.walk <= 0) { if (d < .75) begin(); E.walk = 0; return; } const a = Math.atan2(v.x, v.z) - yaw - Math.PI, k = clamp(.35 + d * .5, 0, .8); i.x = -Math.sin(a) * k; i.y = -Math.cos(a) * k; };
@@ -86,7 +87,7 @@ export const cab = X => async (S, H, A, J, snow, snd, o) => {
     if (mixed < 1) { mixed = Math.min(1, mixed + dt / mix0 * (E.fast ? 1.6 : 1)); const k = 1 - sm(mixed, 0, 1); if (k > 0) { m.copy(hips.parent.matrixWorld).invert().multiply(old.h); m.decompose(v, q, w); hips.position.lerp(v, k); hips.quaternion.slerp(q, k); for (const [b, o] of old.q) if (o && B.bones[b] !== hips) B.bones[b].quaternion.slerp(o, k); B.root.updateMatrixWorld(true); } }
     if (J.state !== 'drive') { at(v, hips); P.pos.set(v.x, 0, v.z); P.y = P.pos.y = Math.max(S.ground(v.x, v.z), J.pos.y - .1); } if (dud?.short && J.state === 'in') { if (dud.ph === 'in' && t >= KEY) { dud.ph = 'whine'; dud.t = 0; } else if (dud.ph === 'whine' && dud.t > DUD.out + DUD.key.gone) { from.p.copy(P.pos); from.yaw = J.yaw - Math.PI / 2; dud.door = J.door; dud.ph = 'foot'; dud.t = 0; J.drop = 0; E.fast = E.busy = false; /* he goes on from how he stands now, not from the step he came with */ for (const [b, o, c] of was) { if (!IN.tr[b.name]) b.quaternion.copy(o); if (b !== hips) b.position.copy(c); } loose(); return true; } }
     if (dud?.ph === 'in' && !dud.short && J.state === 'in' && t >= (IN.frames - 1) / IN.fps) { dud.ph = 'whine'; dud.t = 0; } if (J.state === 'in' && (!dud || dud.ph === 'runs') && t >= (IN.frames - 1) / IN.fps) { const runs = !!dud; dud = null; J.lean = gl + FIT.lean; J.vl = 0; nod = nv = sway = sv = J.head = 0; to('drive'); if (!D.shy && !runs) snd.go('start', .7, .85); J.vp += .1; }
-    if (J.state === 'out' && !E.wait && t >= (OUT.frames - 1) / OUT.fps) { const [x, z, a] = FIT.leave; from.p.set(x, 0, z).applyMatrix4(A.root.matrixWorld); from.yaw = J.yaw + a * Math.PI / 180; J.door = 0; J.drop = 0; E.fast = E.busy = false; for (const [b, o, c] of was) { b.quaternion.copy(o); b.position.copy(c); } loose(); if (dud) { dud.ph = 'foot'; dud.t = 0; } return true; } return false; };
+    if (J.state === 'out' && !E.wait && t >= (OUT.frames - 1) / OUT.fps) { const [x, z, a] = FIT.leave; from.p.set(x, 0, z).applyMatrix4(A.root.matrixWorld); from.yaw = J.yaw + a * Math.PI / 180; J.door = 0; J.drop = 0; E.fast = E.busy = false; for (const [b, o, c] of was) { b.quaternion.copy(o); b.position.copy(c); } loose(); if (dud) { dud.ph = 'foot'; dud.t = 0; } else more?.after?.(); return true; } return false; };
   // out of it at once, without the way out (the picture is somewhere else by then: pieces/town/homeward.js)
   E.cut = () => { dud = null; J.door = J.drop = 0; E.fast = E.busy = false; E.wait = 0; th = nod = nv = sway = sv = 0; if (was) for (const [b, o, c] of was) { b.quaternion.copy(o); b.position.copy(c); } loose(); stand(); };
   // the car's own people go on with what they do
