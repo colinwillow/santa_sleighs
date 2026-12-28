@@ -1,0 +1,5 @@
+// INSANE. Santa in the bathtub on the sleigh fires both barrels at the titan. The lens rides along just behind his shoulder
+export default { q: 'titan=1', sec: 2.2, pre: .4,
+  async warm(F) { const T1 = window.TITAN; F.run(1); T1.swap(); F.run(1.2); F.aim = () => { const O = T1.O.turret, p = F.V().subVectors(F.g.chest, F.J.pos); O.yaw = Math.atan2(p.x, p.z); O.pitch = Math.atan2(p.y - 1, Math.hypot(p.x, p.z)); }; for (let i = 0; i < 400 && F.J.pos.distanceTo(F.g.chest) > 34; i++) F.run(1 / 30); F.tick = F.aim; T1.hold.x = 0; T1.hold.y = 0; F.note = [T1.place, F.J.pos.distanceTo(F.g.chest)]; },
+  each(t, F) { const f = Math.round(t * 30); window.TITAN.hold.fire = f % 13 < 7; },
+  cam(t, F) { const h = F.V(), B = F.H.B; B.bones.mixamorig_Head.getWorldPosition(h); const d = F.V().subVectors(F.g.chest, h).setY(0).normalize(), n = F.hand(t, 1.5); return { at: [h.x - d.x * 3.4 - d.z * 1.5 + n[0], h.y + .7 + n[1], h.z - d.z * 3.4 + d.x * 1.5], look: [h.x + d.x * 10, h.y + 1.8, h.z + d.z * 10], fov: 58, near: .1, far: 4200, roll: -.05 }; } };

@@ -16,8 +16,8 @@ Idea, shot list and rules: `docs/TRAILER.md`.
 - **Measure the finished film, don't trust the list:** `python3 tools/trailer/onbeat.py film.mp4 list.json [the same cut without music]` looks in the file where the picture jumps, where the song lies and where the hits sound.
 - **The titan's shots** (Dec 28, all with try 1; `images/feedback/push/trailer/titan_shots.mp4` = all in a row, `titan_shots.jpg`). Seconds in the take, for `hit=(second, beat)`:
   - `titan_shadow` 3.4 s: steps heard at .42 and 2.62, snow comes off the eaves with each; his crown's shadow is on the roof from about .8 to 2.6.
-  - `titan_foot` 2.6 s: the foot lands on the house at 1.08. From 1.4 on the snow cloud hides it: cut there.
-  - `titan_murray` 2.4 s: the scream begins at .1, the mouth is open from .2 to the end; Santa fires all the time.
+  - `titan_foot` 5.4 s: the sole meets the ridge at about 1.25, the house gives way, the foot is down at 1.63; from 2.0 the flat house beside its chimney, from 4.2 the foot goes up again and it lies there.
+  - `titan_murray` 5.2 s: his fourth scream ("PULL UP!") from .11 to 4.86, 8 dB over the guns, his jaw goes with it. Do not mute it, and keep the music low under it.
   - `titan_arm` 3.4 s: the run 0 to .9 (the giant's face), the jump .9, the cane hits the key at 1.5; the star fills the picture until 2.1.
   - `titan_house` 2.4 s: the house is over the crown from 1.2 to 1.7, thrown at 1.71, fills the picture at 2.3.
   - `titan_spire` 2.7 s: the crown lands at .60; still from 1.9 on ("Kids"). When filming the ending let F13 go (first line of `each`): a key held for a second skips it.
@@ -25,3 +25,5 @@ Idea, shot list and rules: `docs/TRAILER.md`.
 - **Snowboard, second drift, workshop** (Dec 28): `slope_jump` (3 s, best at 0.50, landing 2.3), `drift_town` (2.4 s, best at 1.20), `drift_wheel` (2.9 s, best 1.6 to 2.0), `workshop` (5 s, calm, he drinks at 1.9). Sheet, one row each: `images/feedback/push/trailer/takes_6.jpg`. A shot's `cam` may return `far` (5200 = the lights of the town far below are seen). `?slope=1&sack=fly` = the full sack flies behind him (`BODY.fly`), only for film. `drift_town` ices the pass of the back country over and borrows the drift road's wall of snow: the game itself has no drift out there.
 
 **Gloria's number (Dec 28):** `gloria_shimmy` (3 s, beats at .67, 1.53, 2.43) and `gloria_chair` (6.5 s, the chair gives way at 1.63, on a beat; list from 4.3). Set up by `tools/trailer/gloria.js`: `number(F, beat)` starts at any beat of it.
+- **Titan** (Dec 28): `titan_foot_2` (2.2 s, foot down at .888), `titan_murray_2` (2 s, shot at .793), `titan_tub` (2.2 s, shots at .349 and 1.487), `titan_arm_2` (5 s: jump at .92, running up from 1.6, at the key 2.4, the blow 3.62), `titan_burst` (6.4 s, the game's own ending and camera: burst .903, crown on the spire 4.505). The giant throws houses at whoever is further than 30 m off: `F.g.wait = 9` in `F.tick` keeps him walking.
+- **The end in one take** (Dec 28): `house_boom_beat` = house_boom with every stage on the seconds of the guide; the lens backs off and gets longer while he walks, so he stays the same size and the house grows behind him. `house_night` = house_light at night.
