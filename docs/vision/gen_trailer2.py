@@ -1,0 +1,21 @@
+"""The end of the trailer (Colin, Dec 28: he plugs in Karen's lights, it's beautiful, the house blows up). python3 docs/vision/gen_trailer2.py"""
+import base64,json,subprocess,io,concurrent.futures as cf
+from PIL import Image
+O='images/feedback/push/trailer2/';R=['images/feedback/push/santa_ref/three_quarter.png','images/feedback/push/karen/b_tall.jpg']
+C=" First reference picture: Santa, heavy, boxy, stubby, goggles on his hat, white shirt with rolled sleeves, brown suspenders, red gloves, cigar. Second reference picture: his neighbor, a tall thin elderly lady with a long neck, big pink hair curlers, huge round amber glasses, mustard yellow coat; keep her face and clothes exactly. Hand-inked adult animated film look, dark outlines, flat cel shading, few muted colors: pine green night, worn red, off-white, dirty teal, warm yellow light. Shabby snowy small town street, late 1970s. Film still, wide. Dry deadpan slapstick. Nobody is hurt, no blood. No text, no user interface, no logos."
+G={
+'1_plug':"Close to the ground at the side of a gray wooden house at dusk: Santa kneels in the snow, bored, cigar in his mouth, about to push together two huge cloth-covered plugs. On his side an absurd tangle of dozens of extension cords, plugged into each other, humming and already smoking slightly. In the background the lady stands with a travel mug and talks and talks without looking at him.",
+'2_lights':"The gray wooden house has just lit up: thousands of warm Christmas lights on roof, windows, fence and tree, golden glow on the snow, breathtakingly beautiful and quiet. Seen from behind, small in the foreground: Santa and the lady side by side looking at it, she has her hand on her heart. One single bulb at the gable glows far too bright.",
+'3_boom':"The same house at the same moment one second later explodes in an enormous orange and yellow blast filling the picture: roof flying up whole like a lid, boards, windows, a bathtub, a sofa, a garden gnome and thousands of still burning Christmas lights shooting past the camera. In front, small dark silhouettes from behind: Santa and the lady, not moving, her curlers and his hat blown straight back.",
+'4_after':"Right afterwards: only the front door in its frame and the smoking chimney are left standing in a black crater in the snow, one string of lights still blinking on the door. In front, facing the camera, stand Santa and the lady covered in soot, perfectly still, her curlers smoking and her glasses black with two wiped circles, the travel mug still in her hand, he looks sideways out of the corner of his eye, his red hat floats gently down towards his head like a feather."}
+G['5_walk_away']="THE shot of the film, very wide, camera low in the middle of the snowy street at dawn: Santa walks straight towards the camera, away from the house, completely unfazed, cigar in his mouth, eyes half closed, dragging a big brown patched sack behind him. Behind him, filling the whole picture, a gray wooden house covered in thousands of warm Christmas lights is blowing up in stages: the ground floor windows burst outwards in a row, the porch flies apart, the chimney shoots up like a rocket, the whole roof lifts off in one piece on a gigantic orange and yellow fireball, a bathtub and a green sofa fly, burning strings of lights whip through the air. Long shadow of Santa towards the camera, orange light on the snow, his hat just being blown forward off his head. Far back at the garden fence, small, the lady stands stiff as a post with her mug, curlers blown straight sideways."
+import sys
+if sys.argv[1:]: G={k:G[k] for k in sys.argv[1:]}
+def go(k):
+    c=['curl','-s','-m','108','https://api.openai.com/v1/images/edits','-H','Authorization: Bearer x','--form-string','model=gpt-image-2.6-sunburst','--form-string','size=1536x1024','--form-string','quality=medium']
+    for r in R: c+=['-F','image[]=@'+r]
+    d=json.loads(subprocess.run(c+['--form-string','prompt='+G[k]+C],capture_output=True,text=True).stdout or '{}')
+    if 'data' not in d: return k,str(d)[:250]
+    Image.open(io.BytesIO(base64.b64decode(d['data'][0]['b64_json']))).convert('RGB').save(O+k+'.jpg',quality=92);return k,'ok'
+with cf.ThreadPoolExecutor(4) as e:
+    for r in e.map(go,G): print(*r,flush=True)
