@@ -15,6 +15,7 @@ import { moon, MOON, W as HEAD } from '../slope/land.js';
 import { fx } from '../weapons/fx.js';
 import { load } from './bed.js';
 import { voice } from './voice.js';
+import { pairs } from './pairs.js';
 import { fireworks } from './fireworks.js';
 import { boom, paint } from '../fx/boom.js';
 import { area } from '../road/area.js';
@@ -39,7 +40,7 @@ export async function page(q) {
   function fit() { const w = innerWidth, h = innerHeight; let d = Math.min(q.has('dpr') ? +q.get('dpr') : devicePixelRatio || 1, 2); SH.fit(w, h, d); if (SH.step < d && SH.whole) d = SH.step; r.setPixelRatio(d); r.setSize(w, h, false); U.uPx.value.set(w * d, h * d, Math.max(.75, Math.min(w, h) * d / 1024)); cam.aspect = w / h; cam.fov = (w < h ? EYE.tall : EYE.wide).fov; cam.updateProjectionMatrix(); }
   // ---- the back country, as in ?country=1
   const JS = await (await fetch(new URL('../road/areas/back_country.json', import.meta.url))).json(), A = area(JS), S = await empty(r); for (const o of [S.road, S.kerbs, S.rim]) S.scene.remove(o); for (const o of [...S.scene.children]) if (/^(snow|bank|kerbs|horizon|road)$/.test(o.name)) S.scene.remove(o); if (LD) await LD.step(.86);
-  U.uAir.value = 105; bakeShadow(r, new T.Scene()); onMaterials(M => { moon(M.solid); moon(M.cut); }); const L = view(S, A), RU = rush(S, A); S.ground = (x, z) => A.at(x, z).y; if (LD) await LD.step(.90); for (const v of U.uP.value) v.set(-99, 0, 0, 1); HEAD.uHd.value.w = 0;
+  U.uAir.value = 105; bakeShadow(r, new T.Scene()); onMaterials(M => { moon(M.solid); moon(M.cut); }); const L = view(S, A), RU = rush(S, A); pairs(L.tiles); S.ground = (x, z) => A.at(x, z).y; if (LD) await LD.step(.90); for (const v of U.uP.value) v.set(-99, 0, 0, 1); HEAD.uHd.value.w = 0;
   // ---- the truck, its bed empty and open
   const car = await make('cars', 'truck', { drive: 1, load: 0 }); S.scene.add(car.root); for (const o of car.pack?.meshes || []) o.frustumCulled = false; const J = ride(A, car), lvl = {}; J.floor = (x, z, y) => A.at(x, z, y, lvl).y; car.act('lights', 1); const floorY = car.spots.camper.at[1], rear = -2.31 * CAR; if (LD) await LD.step(.93);
   const hands = {}, X = fx(S); paint(X.C.body.material); const F = boom(X, {}), snd = sounds(cam, LOOP, ONCE), ear = voice(), I = thumbs(r.domElement), HUD = ring(), p = V(), v = V(), w = V(), m = new T.Matrix4(), qt = new T.Quaternion(), sc = V(), n0 = V(), col = new T.Color();

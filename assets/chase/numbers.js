@@ -3,7 +3,7 @@
 export const DRIVE = { road: 'loop', from: 300, v: 14.5, acc: 3, bend: 60, least: 8, look: 26, wander: .45, k: 60, c: 6, roll: .0016, nod: .010, bump: .5 };
 // the gun: every: seconds from shot to shot at full spin, spin: until it gets there; hurt; speed of a stroke; cone, full: how far beside it the aim help still sees something, how near it is all his; heat, cool: a second; stop: how cool it has to be again
 // spin: seconds until the barrels are fast enough, down: how long they run on, turns: radians a second
-export const GUN = { every: .060, spin: .5, down: 1.6, turns: 34, hurt: 1, speed: 170, far: 95, spread: .012, cone: .30, full: .09, heat: .155, cool: .52, stop: .25, yaw: 1.05, low: -.42, high: .30, turn: 1.9, tilt: 1.1, magnet: 3.4, fire: 1.0, scale: 1.12 };
+export const GUN = { every: .060, spin: .5, down: 1.6, turns: 34, hurt: 1, speed: 170, far: 95, spread: .012, cone: .30, full: .09, heat: .155, cool: .52, stop: .25, yaw: 1.05, low: -.42, high: .30, turn: 1.9, tilt: 1.1, magnet: 3.4, fire: 3.3, scale: 1.12 };
 // where things stand in the bed, from the post: he stands `back` behind it
 export const BED = { post: .32, high: .84, x: .06, back: 1.24, grip: { x: .165, y: .05, z: -.80 }, lean: .30, tilt: .16, wide: .44, step: [.30, .13], down: .15,
   // what lies there: [which, [metres to his left, up, from the tailgate], turned, size]; cases: empty ones at most, lie: at the start
