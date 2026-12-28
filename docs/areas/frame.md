@@ -161,3 +161,12 @@ The machine's speed changes from run to run (the old street: 6 to 11 ms), so onl
 The limit of 1.3 x is reached in two rows, standing at the start and at the end. The rest is at 1.6 to 2.7, worst on Main Street, before the club and just after the tap. Over the limits for draws and triangles: only coming out of the club (194 / 188,000), looking down Main Street; STREET is on it.
 
 The tool: two monsters often wait right on the route before the club's door, and he does not fight here. After three seconds he is put past them (the tool says how often). Rows "out again" from before that can have been measured inside the door.
+
+## Dec 28, after Colin's own numbers (iPhone, 462 x 817 @3)
+Normal: 60 before the tap, 22 to 34 after it, closed by the phone after 78 s. The leaner visit after it: 58 to 60. Almost the same draws and triangles in both, so what differs is mostly the density, 2 against 1.5: the graphics chip, not the script. Not proven: the first was also the first load of a new version, and in the second he had not walked as far. The tool here cannot measure the chip.
+
+- A tap on the frame rate opens the numbers live (`assets/fps.js`, `assets/debug/perf.js`): Auto, 1, 1.5, Full, Leaner, Copy.
+- Phones start at density 1.5 (`fit()` in `street.html`; `window.DENSITY` = held by hand).
+- `sharp.js` goes to the size that should fit in one step, up again one step after 10 s of running fine. The old rule "smaller brought less than 10 %, so back to the top for a minute" is gone: it could hold a slow phone at full density.
+- The log has density and the world's step in every line.
+- Sound 142 -> 70 MB at the end of the lap, 94 -> 42 at the start (`docs/MEMORY.md`). Part of the 70 are slices already heard that the browser has not cleared away yet.
