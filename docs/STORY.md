@@ -130,3 +130,12 @@ For the game: TWO models with the same height and joints, he in the suit and he 
 
 ## He kicks things (Colin, 2026-12-27)
 "I love the idea that he kicks stuff, like kicks things open, kicks things when they don't work, kicks his car when it won't start." His answer to every machine. NOT: grabbing his foot, hopping, pain ("a little cheesy"). One short bored kick, he puts the foot down and waits, and it works. Later in the story: the one time a kick makes it worse; and something he does NOT kick, because it matters to him (producer's ideas, open).
+
+## The voice at his side: Murray (Colin, 2026-12-28)
+Colin wants somebody to have the dialog with, as many games do: "you can have directives that aren't direct orders, they're more suggestive ... you lose a battle, Santa says damn, looks like I need more firepower, and then the elf just has a subtle little 'you know, I heard there was TNT up in the mountains' ... I think that's probably gonna be the elf." He liked a companion who comments on everything, and townspeople asking who he is talking to: "a cheeky dynamic that kept things rolling."
+Producer's proposal, NOT decided: **MURRAY SITS IN THE BAG.** Officially there are no elves anymore (all let go), and nobody in town may know. So he rides in the bag, sticks his head out, comments, hands things out. In front of others he ducks: "Who are you talking to?" "Nobody."
+- They fit: Nick says three words, Murray says the rest. Murray never says "do", he says "I'm not saying anything. I'm just saying."
+- The bag gets even more important: when it's lost, his voice comes from the snow over there, insulted. That is also how you find it.
+- Before he joins (beat 13), the bag is silent, Nick mutters to himself. Afterwards it is noticeably less lonely, without anybody saying so.
+- Few and short: silence is normal; never the same line twice; quiet in fights except one-word remarks. He can climb out: vacuum, crawl into holes, be thrown.
+Samples: images/feedback/push/murray/1_too_big.mp3, 2_nobody.mp3 (voices: Murray, Nick B, Karen).
