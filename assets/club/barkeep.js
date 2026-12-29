@@ -18,7 +18,7 @@ const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), Q = () => new T.Quate
 // MUG: r, h; grip = from the closed hand to its middle, half = how high on it the hand is
 const MUG = { r: .064, h: .225, grip: .135, half: .115 };
 const on = TOP + .008, GLASS = [.31, on, KEEP.room - .17], SET = [.06, on, KEEP.room - .02], H = {
-  wipeL: { p: [.165, 1.235, .565], f: [-.05, .10, 1], u: [-.10, 1, .02], c: .9 }, wipeR: { p: [.015, 1.385, .56], f: [.72, -.42, .50], u: [.48, .12, -.86], c: .45 },
+  wipeL: { p: [.165, 1.235, .565], f: [-.05, .10, 1], u: [-.10, 1, .02], c: .9 }, wipeR: { p: [.015, 1.385, .56], f: [.72, -.42, .50], u: [.48, .12, -.86], c: .64 },
   lightL: { p: [.33, 1.80, .56], f: [-.22, .34, .92], u: [-.12, .95, -.20], c: .9 }, restR: { p: [-.40, on + .055, .52], f: [.25, -.12, .95], u: [.95, .05, -.2], c: .35 },
   fistL: { p: [.43, on + .052, .50], f: [.10, -.97, .16], u: [-.96, 0, .25], c: 1 }, fistR: { p: [-.43, on + .062, .50], f: [-.10, -.97, .16], u: [.96, 0, .25], c: 1 },
   putL: { p: [GLASS[0] + MUG.grip, on + MUG.half, GLASS[2]], f: [0, 0, 1], u: [0, 1, 0], c: .9 }, openL: { p: [GLASS[0] + MUG.grip + .03, on + .13, GLASS[2] - .05], f: [0, .05, 1], u: [.1, .98, 0], c: .22 },
@@ -83,13 +83,15 @@ export async function barkeep(A, S) {
       // from under his brows: they go up, the head hardly moves
       if (seen && !up && !X.job) { w.look = Math.max(-.55, Math.min(.55, Math.atan2(me.x, me.z))) * .75; w.nod = X.mode === 'lean' ? w.nod : .13; w.bl = w.br = 1; }
       if (X.jolt < 2.2) { w.bl = w.br = -1; w.nod = .06; w.look = Math.max(-.7, Math.min(.7, Math.atan2(me.x, me.z))); }
+      // over the edge: the eyes are what one is to see, so the face is level and the brows make room for them
+      if (dk > .35 && X.low > D.duck.eyes - .2) { w.nod = .02; w.bl = w.br = .55; w.look = Math.max(-.4, Math.min(.4, Math.atan2(me.x, me.z))) * .8; }
       // ---- there on springs: slow and heavy, quicker with something to do
       const f = down || dk > .02 ? 13 : X.job ? D.quick : D.heavy, spring = (k, to, f1) => { vel[k] += (f1 * f1 * (to - now[k]) - 2 * f1 * vel[k]) * dt; now[k] += vel[k] * dt; }; for (const k in N) spring(k, w[k], k[0] === 'b' && k !== 'bow' ? 11 : k === 'look' || k === 'nod' ? Math.min(f, 7) : f);
       if (dk > .02) { const T1 = { ...H.duckL, u: H.duckL.u }, T2 = H.duckR; for (const [h, q] of [[hl, T1], [hr, T2]]) { h.p = h.p.map((x, i) => x + (q.p[i] - x) * dk); h.f = h.f.map((x, i) => x + (q.f[i] - x) * dk); h.u = h.u.map((x, i) => x + (q.u[i] - x) * dk); } }
       for (const [s, h] of [['Left', hl], ['Right', hr]]) { const o = hand[s], k = 1 - Math.exp(-(wiping ? 9 : f) * dt), f1 = wiping && o.pv.length() < .5 ? 16 : f; v1.set(...h.p).sub(o.p).multiplyScalar(f1 * f1).addScaledVector(o.pv, -2 * f1); o.pv.addScaledVector(v1, dt); o.p.addScaledVector(o.pv, dt); o.f.lerp(v1.set(...h.f), k); o.u.lerp(v1.set(...h.u), k); o.c += (h.c - o.c) * k; }
       // ---- and now the body: nobody looks, nothing to reckon
       if (H5?.cam && !X.has) { fr.setFromProjectionMatrix(m1.multiplyMatrices(H5.cam.projectionMatrix, H5.cam.matrixWorldInverse)); ball.center.copy(M).setY(M.y + 1); ball.radius = 1.45; if (!(B.root.visible = fr.intersectsSphere(ball))) return; }
-      const V1 = D.duck, peek = down ? sm(X.low, V1.eyes, V1.eyes + .8) : 1, deep = dk * V1.sink * (1 - peek * .8), br = Math.sin(A.now5 = (A.now5 || 0) + dt * 1.35), jo = X.jolt < 1.8 ? X.jx * Math.exp(-3.2 * X.jolt) * Math.sin(X.jolt * 7.5) : 0; X.sway += dt; const sw = Math.tanh(1.6 * Math.sin(X.sway * .55)) * (1 - dk);
+      const V1 = D.duck, peek = down ? sm(X.low, V1.eyes, V1.eyes + .8) : 1, deep = dk * V1.sink * (1 - peek * .56), br = Math.sin(A.now5 = (A.now5 || 0) + dt * 1.35), jo = X.jolt < 1.8 ? X.jx * Math.exp(-3.2 * X.jolt) * Math.sin(X.jolt * 7.5) : 0; X.sway += dt; const sw = Math.tanh(1.6 * Math.sin(X.sway * .55)) * (1 - dk);
       R.tick(dt); all.forEach((o, i) => o.quaternion.copy(rest[i])); B.root.position.copy(M); B.root.position.y -= deep; B.root.rotation.y = yaw(); { const y = yaw(), z = now.pz - V1.back * dk; B.root.position.x += Math.sin(y) * z; B.root.position.z += Math.cos(y) * z; } hips.position.copy(hp0); hips.position.x += (now.px + .022 * sw) * up1; hips.position.y += (now.py - V1.down * dk - .004 * Math.abs(sw)) * up1; B.root.updateMatrixWorld(true);
       const bow = now.bow + V1.bow * dk - .14 * jo + .010 * br, spin = (n, x, y, z) => { const o = b(n); o.parent.getWorldQuaternion(q1); B.root.getWorldQuaternion(q2); q3.setFromEuler(e1.set(x, y, z, 'YXZ')); /* the turn in his own axes, laid on whatever the bone does */ q3.premultiply(q2).multiply(q2.invert()); o.quaternion.premultiply(q3.premultiply(v4.copy(q1).invert()).multiply(q1)); o.updateMatrixWorld(true); };
       spin('Hips', bow * .16, 0, .02 * sw); spin('Spine', bow * .26, now.turn * .4, now.tilt * .4 - .015 * sw); spin('Spine1', bow * .30, now.turn * .3, now.tilt * .3); spin('Spine2', bow * .28 - .012 * br, now.turn * .3, now.tilt * .3);
