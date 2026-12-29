@@ -1,7 +1,7 @@
 // WHAT GOD MODE AND THE DEBUG PAGES DO IN THE GAME (docs/areas/god.md). The lists: places.js; what is seen of it: pages.js. Loaded by assets/god.js when we are building or god mode is on.
 //   window.DEBUG = { go(place), car(vehicle), again(), foes(on), send(), light(k), fps(on), can(what) }
 //   The town (street.html?town=3) is one page: go and car work in it without loading. From anywhere else, and from the rooms that stand for themselves (the hall under the garage, Walter's), the town is loaded: &go=id or x,z,yaw, &car=id.
-import { perf } from './perf.js';
+import { perf } from './perf.js'; import { find } from './find.js';
 import { GOD } from '../god.js';
 import { PLACES, VEHICLES, EXITS } from './places.js';
 import { day, SUN } from '../../pieces/corner/day.js';
@@ -83,7 +83,7 @@ export function run(S, H) {
   const api = window.DEBUG = { go, car, places: PLACES, vehicles: VEHICLES, mine, room, D, get busy() { return busy; }, get town() { return whole(); },
     again: () => { if (whole()) load(`${TOWN}&go=${[P.pos.x, P.pos.z, P.yaw].map(n => +n.toFixed(2)).join()}${SUN.k ? '&day=' + SUN.k : ''}`); else location.reload(); },
     get foes() { return foes; }, setFoes(v) { foes = !!v; keep('santa.dev.foes', foes); if (!foes) clear(); }, send, get sends() { const O = PL()?.GO; return !!O?.on && !S.indoors && !S.shut; }, get hasFoes() { return !!PL()?.GO; },
-    get light() { return SUN.k; }, setLight(k) { day(k); PL()?.shade(); }, get fps() { return kept('santa.dev.fps', true); }, setFps: fps, perf: perf(S, H) };
+    get light() { return SUN.k; }, setLight(k) { day(k); PL()?.shade(); }, get fps() { return kept('santa.dev.fps', true); }, setFps: fps, perf: perf(S, H) }; find(S, H, api.perf);
   // --- the address: where he begins
   const to = q.get('go'), id = q.get('car'); if (q.get('town') === '3' && (to || id)) (async () => { const p = PLACES.find(o => o.id === to)?.at || (/^-?[\d.]+,-?[\d.]+,-?[\d.]+$/.test(to || '') ? to.split(',').map(Number) : null), v = VEHICLES.find(o => o.id === id); while (!window.READY || !free()) await wait(100); if (p) await jump(p, v ? () => bring(v) : null); else if (v) await bring(v); })();
   return api;
