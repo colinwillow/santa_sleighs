@@ -199,3 +199,9 @@ One lap (this machine; it was also a bit quicker in this lap, about a fifth in t
 |---|---|---|---|---|
 | Main Street | 22.5 | 13.9 | 5.4 s | 0.4 s |
 | before the club | 28.1 | 14.9 | 1.5 s | 0.1 s |
+
+## Dec 29, later: boards on the shut houses, and shaders before they are seen
+- `pieces/town/closed.js`: the boards of all 43 houses were nailed up in one go right after the tap, 72 ms here. Now house by house with `share()`, 18 squares, and only a square whose houses changed is done anew.
+- Shaders that were built in the middle of a picture, counted along the way from the sign street to the club and Home Street: 18 to 24 before (two runs), 8 now; at the door of the club 1 to 4 before, none now. Why they were late: `gloria_girls.js` rewrote the women's shader after `warm.js` had built it (`WARM.add(thing)` says so now, and a rewritten material counts as new); the fade (`blend.js`) and the holes before the lens (`santa/clear.js`) together make a shader of their own; and a mesh that was in two exchanges at once got the dots twice (now the second one waits).
+- The price: about 280 shaders at the end of the lap instead of 245, because those within 9 m of him are made with holes beforehand (`SOON` in `clear.js`). What that costs in a phone's memory cannot be measured here.
+- The lap's milliseconds are the same as before within what the machine varies (two runs each). Late still: about ten right after the tap, steam, a present, the truck's lamp.
