@@ -187,6 +187,7 @@ The lap only timed the work inside the loop. Whole buildings are made beside it,
 - All cars too (`cars/car.js`; a car's own pieces `front`, `house2`, `inside`, `extra` may be `function*` as well): the longest bite of the truck 118 -> 13 ms, coupe 78 -> 10, plough 29 -> under 8. All cars number by number as before.
 - Still over 40 ms in one bite here: gingerbread (83), club (75), toy shop (71).
 - The sack's cloth: the same result to the last digit, a fifth less time.
+- The sack hanging still (Dec 29): it reckons and draws only every third step (`REST` in `assets/sack/cloth.js`), 28 % less solving on his back and 45 % less in his hand while he stands. Walking, running and blows cost what they did. A push, his fist or a change of weight wakes it in the same step; it hangs in the same place as before.
 
 
 ### The simple shapes for far things are made beside the picture
