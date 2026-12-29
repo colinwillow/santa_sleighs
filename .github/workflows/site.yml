@@ -24,14 +24,16 @@ jobs:
       - name: Assemble site
         run: |
           node tools/pieces_index.mjs --lenient
+          # only what the running game and Colin's test pages need: story, notes, drawing scripts and raw models stay in the repo (Colin, Dec 29)
           mkdir -p _site
           rsync -a --exclude '.git' --exclude '.github' --exclude '_site' --exclude 'tools' \
                 --exclude 'v1/unity' --exclude 'v1/godot' --exclude 'v1/tools' \
-                --exclude 'images/reference' --exclude 'v1/images/reference' --exclude '/images/feedback' ./ _site/
+                --exclude 'images/reference' --exclude 'v1/images/reference' --exclude '/images/feedback' \
+                --exclude '/docs' --exclude 'v1/docs' --exclude '*.md' --exclude '*.py' --exclude '/models/raw' ./ _site/
           # /before/ = build 228, the last one before the Dec 23 push, so Colin can compare speed and feel on his phone
           git fetch -q --depth 1 origin 34095d441936032db36ee7ecfb7fcb438dbcb139
           mkdir -p _site/before
-          git archive 34095d441936032db36ee7ecfb7fcb438dbcb139 | tar -x -C _site/before --exclude='v1' --exclude='tools' --exclude='.github' --exclude='images/reference' --exclude='images/feedback'
+          git archive 34095d441936032db36ee7ecfb7fcb438dbcb139 | tar -x -C _site/before --exclude='v1' --exclude='tools' --exclude='.github' --exclude='images/reference' --exclude='images/feedback' --exclude='docs' --exclude='*.md' --exclude='*.py' --exclude='models/raw'
           # every file with the fingerprint of its content, so a phone loads the newest version and only what has changed (sw.js)
           node tools/fingerprints.mjs _site "$GITHUB_SHA"
       - uses: actions/upload-pages-artifact@v3
