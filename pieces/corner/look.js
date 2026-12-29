@@ -191,7 +191,11 @@ ${SG}  // slush: long torn tongues between the wheel tracks, thicker at the kerb
 #else
   float wn=0.;
 #endif
-  sl=mix(min(sl,.30)*.6+kb*(.10+.35*c3),sl,wn); c*=mix(vec3(.62,.64,.66),vec3(1.),wn);
+  float be=0.; if(wn<.99){ // scraped, not wiped: torn snow left lying along both kerbs with tongues into the lane, thin packed remains in long strokes the way the blade went, worn grey between them
+    float q1=KB+(texture(uNo,vec2(p.y*.075,sign(p.x+.5)*.21+.61)).r-.5)*1.3+(b-.5)*.75+(c3-.5)*.30, s1=texture(uNo,vec2(p.x*1.05+.2,p.y*.030)).g, s2=texture(uNo,vec2(p.x*2.9+.5,p.y*.085)).g, s3=texture(uNo,vec2(p.x*.33,p.y*.11)+.8).g;
+    be=1.10*smoothstep(1.12,.58,q1); float ice=smoothstep(.555,.60,s1*.62+s3*.38)*smoothstep(.40,.52,s2); be=max(be,.80*ice);
+    c*=mix(mix(.70,.95,st(.54,s1*.45+s2*.55)),1.,wn); }
+  sl=mix(max(min(sl,.30)*.6,be),sl,wn);
 #endif
 #ifdef TOWN
   // an old winter road: an edge the plough has bitten into, patches of snow it has missed, tarred cracks, a manhole here and there. It all comes from the noise that is read already
