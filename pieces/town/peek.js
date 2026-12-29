@@ -3,6 +3,7 @@
 // gate = { x0, x1, y1, z }: the opening, the street lies at smaller z. ring = { eyes: [[x, y, z] ...], near: z of the nearest eye, px: what is smaller than that seen from there is left out }. rest() = a pause between two pieces, so that no frame waits for it.
 import * as T from 'three';
 import { hidden } from './hidden.js';
+import { COLD } from '../corner/cold.js';
 // what is a lot of triangles is poured into blocks of the room, so many across and so many deep, and see(g, camera) sends only those in the picture and in the slice behind the open gate: from beside it that is a part of them. most = below that many triangles one block does
 const BLOCK = { across: 4, deep: 2, most: 2500, room: .12 }, sight = new T.Frustum(), look4 = new T.Matrix4(), from = new T.Vector3();
 // what of the gate is in the picture, as a polygon; a block has to lie behind that. Nothing of the gate in the picture: nothing of the room either
@@ -28,7 +29,7 @@ export async function peek(roots, gate, ring, rest, prep, thin) {
   const through = (e, x, y, z, r) => { if (z < gate.z - .25) return true; const t = (gate.z - e[2]) / (z - e[2] || 1e-6), X = e[0] + (x - e[0]) * t, Y = e[1] + (y - e[1]) * t, q = r * t + .06; return X > gate.x0 - q && X < gate.x1 + q && Y < gate.y1 + q; };
   // the kit's packed meshes (assets/pack.js) only draw what these hold
   const all = [], undo = prep?.(); for (const o of roots) { o.updateMatrixWorld(true); o.traverseVisible(m => { if (m.isMesh && !m.isSkinnedMesh && !m.userData.packed && m.geometry.attributes.position) all.push({ m, W: m.matrixWorld.clone(), id: where(o, m) }); }); }
-  undo?.();
+  undo?.(); { const l = all.map(o => COLD.soon(o.m.geometry)).filter(Boolean); if (l.length) await Promise.all(l); }
   for (const { m, W, id: at5 } of all) {
     const g = m.geometry, A = g.attributes.aA, p = g.attributes.position, e = W.elements; if (Math.hypot(e[0], e[1], e[2]) < .01 || e[13] < -1) continue;
     const key = m.material.uuid + (A ? 'i' : g.attributes.aK ? 'f' : 'h') + m.renderOrder, B = bag.get(key) || bag.set(key, { m, ink: !!A, cells: [], n: 0, k: (A ? INK : KEYS).filter(k => g.attributes[k]) }).get(key), keep = []; /* what lies on the sill or before it is seen past the gate as well: always sent */ const put = (x, z, tri, ...l) => { const c = z < gate.z + .05 ? BLOCK.across * BLOCK.deep : Math.min(BLOCK.across - 1, Math.max(0, Math.floor((x - gate.x0 + 1.2) / (gate.x1 - gate.x0 + 2.4) * BLOCK.across))) + BLOCK.across * Math.min(BLOCK.deep - 1, Math.max(0, Math.floor((z - gate.z) / 6.5 * BLOCK.deep))); const L = keep[c] ||= Object.assign([], { t: [] }); L.push(...l); L.t.push(tri); B.n += A ? 2 : 1; };

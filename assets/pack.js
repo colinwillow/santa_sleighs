@@ -1,6 +1,7 @@
 // Many moving parts, few draws. All parts of an asset are drawn together, one mesh per material (fill, cut-out, outline, ink: 1 to 4 draws), moving or not. kit.js does this for every asset by itself.
 // Each part's group is a bone: the meshes inside it stay where they were (switched off, layers = 0) and their numbers ARE a stretch of the big mesh's memory, so writing into an attribute and setting needsUpdate still works.
 // What cannot be drawn together takes itself out and is drawn alone again: a mesh that is hidden, turned, or given another material or geometry or its own onBeforeRender (hide or turn the PART instead, that is free).
+import { stretch, COLD } from '../pieces/corner/cold.js';
 import * as T from 'three';
 const made = new WeakMap(), swap = (s, a, b) => { if (!s.includes(a)) throw new Error('pack.js: look.js has changed at ' + a); return s.split(a).join(b); };
 function boned(m) {
@@ -46,19 +47,21 @@ export function pack(root, list) {
     const J = new (last > 255 ? Uint16Array : Uint8Array)(N * 4), W = new Uint8Array(N * 4); g.setAttribute('skinIndex', new At(J, 4)); g.setAttribute('skinWeight', new At(W, 4, true));
     if (ink) { g.setAttribute('position', m0.geometry.attributes.position.clone()); g.setIndex(m0.geometry.index.clone()); g.instanceCount = N; }
     const M = new T.SkinnedMesh(g, boned(L[0].mat)); M.userData.noShadow = m0.userData.noShadow; M.userData.packed = true; M.renderOrder = m0.renderOrder; M.bindMode = 'detached'; M.bind(bones, ONE); M.frustumCulled = !wide; /* whose stretch is where: afar.js draws only the parts the lens can see */ M.userData.runs = { kind, L, F, balls, shown }; let at = 0;
-    for (const s of L) { s.M = M; s.at = at; s.copy = !!again; s.vs = KEYS[kind].map(k => { const a = s.g.attributes[k], A = g.attributes[k], z = a.itemSize; A.array.set(a.array, at * z); if (!again) a.array = A.array.subarray(at * z, (at + s.n) * z); return [a, A, a.version, at * z, s.n * z, k]; }); for (let i = at; i < at + s.n; i++) { J[i * 4] = s.free || !s.vis ? last : s.b; W[i * 4] = 255; } at += s.n; }
+    for (const s of L) { s.M = M; s.at = at; s.copy = !!again; s.vs = KEYS[kind].map(k => { const a = s.g.attributes[k], A = g.attributes[k], z = a.itemSize; A.array.set(a.array, at * z); if (!again) stretch(a, A, at * z, (at + s.n) * z); return [a, A, a.version, at * z, s.n * z, k]; }); for (let i = at; i < at + s.n; i++) { J[i * 4] = s.free || !s.vis ? last : s.b; W[i * 4] = 255; } at += s.n; }
     M.boundingSphere = sph; M.boundingBox = box; g.boundingSphere = sph; g.boundingBox = box; g.computeBoundingBox = g.computeBoundingSphere = () => {}; root.add(M); return { M, L, kind, key: L[0].key };
   }
   for (const [key, ms] of bag) { const kind = kindOf(ms[0].geometry), one = kind === 'ink' ? 'aA' : 'position', L = ms.map(m => { const b = idx.get(m.parent), g = m.geometry; g.boundingSphere || g.computeBoundingSphere(); balls[b].union(g.boundingSphere); m.layers.mask = 0; return { m, g, b, kind, one, key, n: g.attributes[one].count, mat: m.material, vis: m.visible, free: false }; }); src.push(...L); segs.push(pour(L)); }
+  const ready = L => { const l = L.map(s => COLD.soon(s.g)).filter(Boolean); return l.length ? Promise.all(l) : null; };
   // hidden rooms, walls, lids: a mesh that is hidden altogether is skipped, one that is hidden for a good part is cut
   function sort() {
     for (const S of [...segs]) { const off = [], on = []; let n = 0; for (const s of S.L) if (s.free || !shown[s.b]) { off.push(s); n += s.n / (S.kind === 'ink' ? 1 : 3); } else on.push(s);
-      if (on.length && n >= CUT[S.kind] && segs.filter(q => q.key === S.key).length < MOST) { const wide = !S.M.frustumCulled; root.remove(S.M); S.M.geometry.dispose(); const a = pour(on, wide, true), b = pour(off, wide, true); segs.splice(segs.indexOf(S), 1, a, b); a.M.updateMatrixWorld(true); b.M.updateMatrixWorld(true); b.M.layers.mask = 0; } else S.M.layers.mask = on.length ? 1 : 0; }
+      const cut = on.length && n >= CUT[S.kind] && segs.filter(q => q.key === S.key).length < MOST, w = cut && ready(S.L); /* folded up: cut once it lies open, nobody sees the difference */ if (w) w.then(() => { late = true; });
+      if (cut && !w) { const wide = !S.M.frustumCulled; root.remove(S.M); S.M.geometry.dispose(); const a = pour(on, wide, true), b = pour(off, wide, true); segs.splice(segs.indexOf(S), 1, a, b); a.M.updateMatrixWorld(true); b.M.updateMatrixWorld(true); b.M.layers.mask = 0; } else S.M.layers.mask = on.length ? 1 : 0; }
   }
-  const was = new Float32Array(F.length).fill(NaN);
+  const was = new Float32Array(F.length).fill(NaN); let late = false;
   // where every part stands, seen from the asset; runs with the scene's own matrix update, so whoever moves a part need not know about this
   function sync() {
-    const live = root.matrixWorld.determinant() !== 0; if (live) inv.copy(root.matrixWorld).invert(); let ch = false, turn = false;
+    const live = root.matrixWorld.determinant() !== 0; if (live) inv.copy(root.matrixWorld).invert(); let ch = false, turn = late; late = false;
     for (let i = 0; i < last; i++) { let on = live; for (let g = parts[i]; g && g !== root; g = g.parent) if (!g.visible) { on = false; break; } if (shown[i] !== +on) { shown[i] = +on; turn = true; } if (on) rel.multiplyMatrices(inv, parts[i].matrixWorld); else rel.makeTranslation(0, FAR, 0); const e = rel.elements, o = i * 16; let d = false; for (let j = 0; j < 16; j++) if (!(Math.abs(e[j] - was[o + j]) < 1e-5)) { d = true; break; } if (d) { ch = true; for (let j = 0; j < 16; j++) F[o + j] = was[o + j] = e[j]; } }
     if (turn) sort();
     if (!ch) return; bones.boneTexture.needsUpdate = true; sph.makeEmpty(); for (let i = 0; i < last; i++) if (shown[i] && !balls[i].isEmpty()) sph.union(ball.copy(balls[i]).applyMatrix4(rel.fromArray(F, i * 16))); if (sph.isEmpty()) sph.set(sph.center.set(0, 0, 0), 0); sph.getBoundingBox(box);

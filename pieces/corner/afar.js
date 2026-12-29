@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { blend, BLEND } from './blend.js';
 import { fold, blocks, aside } from './fold.js';
+import { COLD } from './cold.js';
 // All metres are from Santa, not from the camera (blend.js), and whatever changes in the picture does so in dots. Nothing within BLEND.hold metres of him is ever simple, but for monsters (they come in crowds) and people.
 // from: metres to the middle of a thing, its own radius on top; going away it becomes simple BLEND.later times farther out. fight: the same for monsters and people, how near they are always themselves. shell, lines: how far the outlines and the finest strokes of the street's stretches go. cell: how coarse, a part of its size, between least and most (metres). stroke: the shortest line that stays.
 // mid: the step between: still with its outline, from `from` metres on plus `by` for every metre of its radius, never later than the far one. half: people
@@ -29,6 +30,7 @@ function pick(g, ids, ink, pos, uv) {
 // HOLD: said by a job that waits for the worker; hurry: somebody can't wait (all()), then it is done here
 const HOLD = {}; let hurry = false;
 export function* simpler(g, cell, stroke, part = AFAR.part[0], crumb = AFAR.crumb, asks = false) {
+  /* its numbers may lie folded up: unfolded on the side while others are made */ if (asks && !hurry) { let ok = false; const w = COLD.soon(g); if (w) { w.then(() => { ok = true; }); while (!ok && !hurry) yield HOLD; } }
   const kind = shapeOf(g), J = g.attributes.skinIndex?.array;
   if (kind === 'ink') { const A = g.attributes.aA.array, B = g.attributes.aB.array, n = g.instanceCount ?? A.length / 4, ids = []; for (let i = 0; i < n; i++) { const e = i * 4; if (Math.hypot(A[e] - B[e], A[e + 1] - B[e + 1], A[e + 2] - B[e + 2]) >= stroke) ids.push(i); } return ids.length > n * .85 ? null : pick(g, ids, true); }
   // the folding itself: fold.js, by a worker beside the picture. asks: whoever may wait for it; without it, it is done here
@@ -37,7 +39,7 @@ export function* simpler(g, cell, stroke, part = AFAR.part[0], crumb = AFAR.crum
 }
 // the simple shape of g, or null while it is not there yet. Somebody writes into g (a dent, a cable): the simple shape is made anew once it lies still, and not at all for what never does
 function lowOf(g, cell, stroke, lv = 0) {
-  const e = lows[lv].get(g); if (e && e.v === stamp(g)) return e.g; if (e && e.tries > 3) return null;
+  const e = lows[lv].get(g); if (e && e.v === stamp(g)) { /* made long before it is worn for the first time, it lies folded up by then */ if (e.g && !e.worn) { if (!hurry && COLD.soon(e.g)) return undefined; e.worn = true; } return e.g; } if (e && e.tries > 3) return null;
   if (e && e.last !== stamp(g)) { e.last = stamp(g); e.still = 0; return null; } if (e && ++e.still < 90) return null;
   if (!waiting[lv].has(g)) { waiting[lv].add(g); queue.push({ lv, g, cell, stroke, tries: (e?.tries || 0) + 1, rank }); } return e ? null : undefined; /* undefined: it is coming */
 }
@@ -75,6 +77,8 @@ export async function afar(S, cam) {
   const slim = new WeakMap(), W4 = new T.Matrix4(), WC = new T.Matrix4(), WB = new T.Matrix4(), S4 = new T.Sphere(), le = new T.Vector3(), MARGIN = .3, IDLE = .1, FINE = .06, bw = new T.Box3(), bh = new T.Vector3(), cage = { on: false, root: null, box: new T.Box3(), inv: new T.Matrix4() }, corner = new T.Vector3();
   // how big each part is in its own axes; a wall is long and thin, a ball round it reaches behind the lens
   const sized = new WeakMap(), sizeOf = q => { let b = sized.get(q.g); if (b) return b; sized.set(q.g, b = new T.Box3()); const a = q.g.attributes; for (const k of a.aA ? ['aA', 'aB'] : ['position']) for (let i = 0; i < q.n; i++) b.expandByPoint(bh.fromBufferAttribute(a[k], i)); return b; };
+  // measured as soon as it stands there, while its numbers still lie open, not in the picture that needs it
+  const gauged = new WeakSet(); let gm = null, gi = 0; const early5 = () => { const t0 = performance.now(); if (!gm) for (const A of S.here || []) for (const m of A.root.children) if (m.userData.packed && m.userData.runs && !gauged.has(m)) { gauged.add(m); gm = m; gi = 0; break; } if (!gm || COLD.soon(gm.geometry)) return; const L = gm.userData.runs.L; while (gi < L.length && performance.now() - t0 < 1) sizeOf(L[gi++]); if (gi >= L.length) gm = null; };
   const boxes = r => { if (r.boxes) return r.boxes; const B = r.boxes = []; for (const q of r.L) (B[q.b] ||= new T.Box3()).union(sizeOf(q)); return B; };
   // the lens is close before the front of the house he has gone into, and that front fills the picture: what lies wholly outside of the wedge between the lens and the wall is hidden by it
   function wedge(o, c) { const H = o.userData.holes; if (!H?.front || H.off?.() || cage.on) return; const [w, x0, x1, top] = H.front; if (le.z <= w + .02 || le.z > w + 6) return; cage.box.makeEmpty().expandByPoint(le); for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { corner.set(x, y, .5).unproject(c).applyMatrix4(WB).sub(le); if (corner.z > -1e-3) return; corner.multiplyScalar((w - le.z) / corner.z).add(le); if (corner.x < x0 || corner.x > x1 || corner.y > top) return; cage.box.expandByPoint(corner); } cage.box.min.z -= .1; cage.box.expandByScalar(.15); cage.inv.copy(WB); cage.root = o; cage.on = true; }
@@ -166,5 +170,5 @@ export async function afar(S, cam) {
     const n = r.info.render.triangles - BL.extra, P = BL.long ? null : BL.him, moved = !still || (P ? still.length !== 2 || Math.hypot(P.x - still[0], P.z - still[1]) > AFAR.walk : still.length === 2 || Math.hypot(e[12] - still[4], e[13] - still[5], e[14] - still[6]) > .5 || e[8] * still[0] + e[9] * still[1] + e[10] * still[2] < .99);
     if (k < near - .03) { if (!falling) full = n; falling = 8; calm = 0; near += (k - near) * .22; still = P ? [P.x, P.z] : e.slice(8, 15); } else { if (falling && !--falling) cost = Math.max(0, full - n);
       calm = !falling && n + cost < a ? calm + 1 : 0; if (k > near + .03 && (moved || !P && calm > CALM)) near += (k - near) * .06; } } after.call(this, r, s, c, t); };
-  return { units, step() { BL.step(); if (tape.length && !measure(AFAR.slice)) return; work(AFAR.slice); if (!tape.length) idle(); }, get near() { return near; }, get left() { return queue.length + jobs.length; }, all() { hurry = true; while (tape.length) measure(50); while (queue.length || jobs.length) work(50); hurry = false; } };
+  return { units, step() { BL.step(); early5(); if (tape.length && !measure(AFAR.slice)) return; work(AFAR.slice); if (!tape.length) idle(); }, get near() { return near; }, get left() { return queue.length + jobs.length; }, all() { hurry = true; while (tape.length) measure(50); while (queue.length || jobs.length) work(50); hurry = false; } };
 }

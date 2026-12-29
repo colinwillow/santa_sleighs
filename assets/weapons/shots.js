@@ -1,6 +1,7 @@
 // Everything that leaves a weapon: candies, snow lumps, baubles, wreaths, the star; what they hit, the marks they leave, the crumbs, the flash. Used by arm.js.
 //   const F = await shots(S, cam, materials of the weapons set, () => assets that may be hit);  F.fly(kind, from, dir, power);  F.flash(at, size, seconds, dir);  F.step(dt)
 import { floor as snowTop } from '../../pieces/corner/people/floor.js';
+import { COLD } from '../../pieces/corner/cold.js';
 import * as T from 'three';
 import { U, COMMON } from '../../pieces/corner/look.js';
 import { Build } from '../../pieces/corner/build.js';
@@ -53,7 +54,7 @@ export async function world(S, skip = [], area = AREA, was = null, calm = false)
     if (k === 100) { const u = a.uv.getX(i) * 2048, w = a.uv.getY(i) * 2048; if (u >= WIN[0] && u <= WIN[0] + WIN[2] && w >= WIN[1] && w <= WIN[1] + WIN[3]) G2.set(m, { lit: k4[i * 4 + 1] > 45, uv: [0, 1, 2].map(j => [(a.uv.getX(i + j) * 2048 - WIN[0] - 1) / (WIN[2] - 2), 1 - (a.uv.getY(i + j) * 2048 - WIN[1] - 1) / (WIN[3] - 2)]) }); }
     W[m] = id; sum[id]++; K[m++] = k > 55 && k < 65 ? 1 : k4[i * 4 + 1] > 45 ? 2 : 0; } };
   // (the loops are functions of their own: inside a function that waits they run several times slower)
-  for (const [id, [a, E, z, n]] of L.entries()) for (let i = z; i < n; i += 6000) { const w = pause(); if (w) await w; grab(a, E, i, Math.min(n, i + 6000), id); }
+  for (const [id, [a, E, z, n]] of L.entries()) { /* its numbers may lie folded up */ const q = calm && COLD.soon({ attributes: { position: a.position, aK: a.aK, uv: a.uv } }); if (q) await q; for (let i = z; i < n; i += 6000) { const w = pause(); if (w) await w; grab(a, E, i, Math.min(n, i + 6000), id); } }
   // which triangles lie in which square: box of each triangle first, then counted, then filled in
   const n = m, Q = P.length > n * 9 * 1.05 ? P.slice(0, n * 9) : P, count = new Int32Array(NX * NZ + 1); let B = new Int16Array(n * 4); P = null;
   const box = (from, to) => { for (let i = from; i < to; i++) { const a = i * 9, b = i * 4, x0 = Math.floor((Math.min(Q[a], Q[a + 3], Q[a + 6]) - X0) / CELL), x1 = Math.floor((Math.max(Q[a], Q[a + 3], Q[a + 6]) - X0) / CELL), z0 = Math.floor((Math.min(Q[a + 2], Q[a + 5], Q[a + 8]) - Z0) / CELL), z1 = Math.floor((Math.max(Q[a + 2], Q[a + 5], Q[a + 8]) - Z0) / CELL); B[b] = Math.max(0, x0); B[b + 1] = Math.min(NX - 1, x1); B[b + 2] = Math.max(0, z0); B[b + 3] = Math.min(NZ - 1, z1); for (let z = B[b + 2]; z <= B[b + 3]; z++) for (let x = B[b]; x <= B[b + 1]; x++) count[z * NX + x + 1]++; } }; for (let i = 0; i < n; i += 8000) { const w = pause(); if (w) await w; box(i, Math.min(n, i + 8000)); }
