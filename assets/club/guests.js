@@ -10,8 +10,8 @@ import { barkeep, things, HOME } from './barkeep.js';
 export const ROW = [2, 3, 4], TAKEN = ROW;
 // a monster out in the street does not count
 const at5 = new T.Vector3(), inRoom = (A, f) => { if (!f) return false; A.root.worldToLocal(at5.copy(f.pos)); return Math.abs(at5.x) < HX - .3 && Math.abs(at5.z) < HZ - .3; };
-// the far houses and the kerbs outside: from inside nobody sees them (what is behind the panes is painted), only through the open door. Away while he is deep in the room and the lens too (13,600 triangles, 6 draws)
-const away = []; const outside = (S, A, on) => { if (!on) { for (const o of away.splice(0)) o.visible = true; return; } if (!away.length) for (const o of S.scene.children) if ((o.name === 'horizon' || o.name === 'kerbs') && o.visible) { o.visible = false; away.push(o); } };
+// the far houses, the kerbs, and while the door is shut the ground and the banks of snow outside: from inside nobody sees them (what is behind the panes is painted), only through the open door. Away while he is deep in the room and the lens too (17,800 triangles, 14 draws)
+const away = []; let shut9 = false; const outside = (S, A, on) => { const sh = on && !(A.state?.open?.k > .001 || A.state?.open?.to || A.state?.kicked?.k > .001); if (!on || sh !== shut9) { shut9 = sh; for (const o of away.splice(0)) o.visible = true; if (!on) return; } if (!away.length) for (const o of S.scene.children) if ((o.name === 'horizon' || o.name === 'kerbs' || sh && (o.name === 'snow' || o.name === 'bank')) && o.visible) { o.visible = false; away.push(o); } };
 const deep = (A, p, y) => { if (!p) return false; A.root.worldToLocal(at5.copy(p)); return Math.abs(at5.x) < HX + (y ? 0 : 3) && at5.z < HZ && at5.z > -HZ - (y ? 0 : 3) && Math.hypot(at5.x - DOOR.x, at5.z - HZ) > y; };
 export function guests(P) { nook(P); things(P); P.round(HOME.x, HOME.z, .36, FY, FY + 1.9); }
 const sm = (x, a, b) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, tilt = new T.Vector3(), up5 = new T.Vector3(0, 1, 0), q5 = new T.Quaternion();
