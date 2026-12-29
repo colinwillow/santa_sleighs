@@ -969,6 +969,7 @@
 "assets/fx/strike.webp",
 "assets/summer/plates.webp",
 "pieces/corner/afar.js",
+"pieces/corner/fold.js",
 "pieces/corner/people/hide.js",
 "pieces/corner/people/feet.js",
 "pieces/corner/people/ways.js",
