@@ -6,14 +6,14 @@
 
 **And everything together on a phone: under 300 MB, pictures + buffers + sound + render targets, at every moment** (Dec 28: his iPhone closed the page at about 410, with the pictures at a permitted 130). The lap (`node tools/frame/lap.mjs`) prints it in the column "MB all" and writes TOO MUCH; on the phone it is in the numbers behind the frame rate. The screen's own picture comes on top and is in no count: by reckoning about 34 MB at density 1.5, 60 at 2. Shares: pictures 140, buffers 90, sound 55, targets 15.
 
-| whole lap, Dec 28 | pictures | buffers | sound before | sound now | all now |
+| whole lap, Dec 29 | pictures | buffers | sound | all | all before (Dec 28, evening) |
 |---|---|---|---|---|---|
-| the start | 101 | 61 | 94 | 42 | 214 |
-| before the club | 107 | 126 | 115 | 52 | 296 |
-| in the club | 140 | 147 | 142 | 60 | 357 |
-| where he began, at the end | 97 | 205 | 141 | 70 | 382 |
+| the start | 101 | 52 | 42 | 205 | 214 |
+| before the club | 108 | 42 | 53 | 214 | 296 |
+| in the club, the most | 140 | 52 | 60 | 262 | 357 |
+| where he began, at the end | 97 | 52 | 65 | 224 | 382 |
 
-Not there yet: the buffers. At the end of the lap 205 MB are held, about 117 of them for things that hang in the scene; the other 90 belong to what the shelf has taken out (STREET).
+Reached on this machine, in phone mode (sound: `assets/reel.js`; buffers: STREET's `pieces/corner/chip.js`). Not checked on an iPhone. Outside the count: the script's own memory.
 
 **Before anything with a new texture is pushed:** `node tools/mem/gpu.mjs 'town=3&karen=1' --phone` (about a minute). It behaves like his phone (finger, 3 points a pixel, small sheets), walks, waits until the number stands still, and prints now / highest / the biggest pictures by name. `small copies NO` in its line = the page loads the big pictures on a phone: wrong. `--all` = every address in `tools/mem/pages.txt` (about 25 min; add new addresses there), `--at=<commit>` = as it was then, `--pics=<folder>` = a still of each. Table of all: `docs/areas/speedtest.md`.
 

@@ -170,3 +170,6 @@ Normal: 60 before the tap, 22 to 34 after it, closed by the phone after 78 s. Th
 - `sharp.js` goes to the size that should fit in one step, up again one step after 10 s of running fine. The old rule "smaller brought less than 10 %, so back to the top for a minute" is gone: it could hold a slow phone at full density.
 - The log has density and the world's step in every line.
 - Sound 142 -> 70 MB at the end of the lap, 94 -> 42 at the start (`docs/MEMORY.md`). Part of the 70 are slices already heard that the browser has not cleared away yet.
+
+## Dec 29: the phone finds out by itself (`assets/debug/find.js`)
+Colin does not press test buttons. While god mode is on, a phone looks once a visit, below 45 pictures a second for 5 s, in the open, no fight, nobody talking: density 1, without outlines, without shadows, without far houses, without snow detail, all of it together, 0.85 s each, about 7 s. Then all is as before. A button in the overlay or a fight ends it. The log (Copy) has what each saved in ms, also on the chip alone (a WebGL fence, because pictures only come at 60 or 30 a second), the five worst seconds of the visit with script / drawing calls / waiting, one sentence whether the phone itself holds it at 30, and the findings of the visit before. `?find=0` never, `?find=1` on a computer too.

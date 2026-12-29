@@ -9,6 +9,7 @@ import { company } from './company.js';
 import { VIEW } from './data.js';
 import { blocks, seen } from './blocks.js';
 import { starter, sparks, clunk } from './start.js';
+import { tap } from './tap.js';
 // what the sign's light falls on: x, y, z, reach (the street shader's free lamps 2 to 5) and how it colours things
 const POOL = [
   { w: 0, p: [-.8, 6.8, -7.75], r: 2.1, c: [.98, .70, .58] }, { w: 1, p: [-.6, 5.3, -7.55], r: 2.5, c: [1.05, .90, .58] }, { w: 2, p: [-1.1, 3.7, -7.75], r: 2.2, c: [.98, .68, .55] }, { w: -1, p: [-.9, 2.5, -7.7], r: 3.7, c: [1.02, .80, .60] },
@@ -57,5 +58,5 @@ export async function title(S, r, cam, H, quiet = false) {
     since += dt; lights(dt); const d = clunk(since); if (d !== 1) for (let i = 0; i < v.length; i++) v[i] *= d; G.group.position.y = up - (since < 1 ? .07 * Math.exp(-7 * since) * Math.sin(since * 34) : 0);
     A.hands?.step(); if (A.on) { C.step(dt); H.B.hide(false); H.B.ghost(0); if (!window.FREE) look(); show(); return; }
     if (slump > 0) { slump = Math.max(0, slump - dt / .85); C.ease(slump * slump * (3 - 2 * slump)); } C.step(dt); Z.step(dt); show(); tidy(); } };
-  window.TITLE = A; if (quiet) { home = true; slump = 0; C.ease(0); C.stuff.position.set(.36 + OX, S.ground(.36 + OX, OZ - 3.2), -3.2 + OZ); up = 1.15; G.group.position.y = up; U.uTB.value.y = up; if (mine) pools(); } else { if (TOWN) A.hands = await (await import('./hands.js')).hands(S, H, A); look(); } return A;
+  window.TITLE = A; if (quiet) { home = true; slump = 0; C.ease(0); C.stuff.position.set(.36 + OX, S.ground(.36 + OX, OZ - 3.2), -3.2 + OZ); up = 1.15; G.group.position.y = up; U.uTB.value.y = up; if (mine) pools(); } else { if (TOWN) A.hands = await (await import('./hands.js')).hands(S, H, A); look(); tap(A); } return A;
 }
