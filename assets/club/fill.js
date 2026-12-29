@@ -53,7 +53,7 @@ export function round(P) {
 export function more(P, on) {
   const B = P.part('litter'), R = rnd(23); on(B, 2.75, -.12, .2, () => { turned(B, [[.075, 0], [.08, .012], [.07, .02]], { c: 0x3a2c1e, t: 'wood', ink: .005 }, 12); turned(B, [[.066, .022], [.058, .05], [.03, .072], [0, .078]], { c: 0xc79a34, t: 'metal', gloss: .8, ink: .006 }, 12); turned(B, [[.008, .078], [.012, .095], [0, .098]], { c: 0xe0c070, ink: .004 }, 7); });
   for (const s of [2.0]) on(B, s, -.02, .4, () => { turned(B, [[0, .004], [.07, 0], [.085, .03], [.07, .034], [.06, .012], [0, .01]], { c: 0x7ba3a6, gloss: .5, ink: .006 }, 12); for (let i = 0; i < 3; i++) { B.push((R() - .5) * .06, .018, (R() - .5) * .06, R() * 6, 0, .2); B.pipe([[0, 0, 0], [.05, 0, 0]], .006, { c: i % 2 ? 0xd8cfb4 : 0xa82f26, ink: 0, hull: 0 }, 5); B.pop(); } });
-  for (const [s, off] of [[.95, -.16], [3.3, -.15], [4.75, -.13]]) on(B, s, off, R() * 6, () => glass(B, R() < .35 ? .15 : 0)); for (const [s, off] of [[1.85, -.14], [4.2, -.16]]) on(B, s, off, R() * 6, () => milk(B, R() < .5 ? .7 : 0));
+  for (const [s, off] of [[.95, -.16], [3.3, -.15], [4.75, -.13]]) on(B, s, off, R() * 6, () => glass(B, R() < .35 ? .15 : 0)); for (const [s, off] of [[2.80, -.16], [4.2, -.16]]) on(B, s, off, R() * 6, () => milk(B, R() < .5 ? .7 : 0));
   // rings that wet glasses have left
   for (let i = 0; i < 8; i++) { const s = .4 + i * .66 + R() * .3, [x, , z] = pt(BAR, s, (R() - .5) * .36, 0), r = .044, n = 9, a0 = R() * 6; for (let j = 0; j < n - (i % 3); j++) B.seg([x + Math.cos(a0 + j / n * 6.283) * r, y + TOP + .008, z + Math.sin(a0 + j / n * 6.283) * r], [x + Math.cos(a0 + (j + 1) / n * 6.283) * r, y + TOP + .008, z + Math.sin(a0 + (j + 1) / n * 6.283) * r], .007, 0x4a1a12, 0); }
 }

@@ -26,7 +26,7 @@ const OUTP = ['face', 'yard', 'man', 'lid', 'sign', 'barber', 'board', 'awning',
 // the lens backs off into the street while he walks out: from .. to (his z in the room), how many metres
 const DOORWAY = [2.8, 4.4, 3.1], at5 = new T.Vector3();
 const EDGE = /^(hung|clawbox|shelf)$/;
-const DEEP = /^(shelf|hung|litter|coats|arm\d|booth|toupee|chair\d|plant|piano|mop|candy|stool_roger|right|lamp[4-7]|pics_[lfr]|juke|clawbox|pinball|deer|payphone|nook|dale|dalemenu|nookmilk|sadlamp|tables|disco|elves)$/;
+const DEEP = /^(shelf|hung|litter|coats|arm\d|booth|toupee|chair\d|plant|piano|mop|candy|stool_roger|right|lamp[4-7]|pics_[lfr]|juke|clawbox|pinball|deer|payphone|nook|dale|dalemenu|nookmilk|bk_glass|bk_rag|bk_rag2|sadlamp|tables|disco|elves)$/;
 export const on = (B, s, off, r, f) => { B.push(...pt(BAR, s, off, y + TOP + .008), r); f(); B.pop(); };
 export function* room(P, o = {}) {
   // very small things have no outline of their own in here: nobody sees it
