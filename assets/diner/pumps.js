@@ -45,7 +45,7 @@ export function pump(K, o = {}) {
 // the puddle dries when nobody looks
 const away = s => [{ at: s.at, r: 12, go(v) { if (!v) s.dry(); } }];
 // a weapon that lands on it (A.strike), a monster that brushes past (A.danger, among() in ../kit.js): the one that is hit answers. pumps = [[pump, where it stands]]
-const minds = pumps => A => { const v = new T.Vector3(), was = new Map(), pool = slips(); let full = false; const hit = (r, f) => { for (const [s, at] of pumps) if (Math.hypot(v.x - at[0], v.z - at[2]) < r) { s.burst(A); s.go(f); } };
+const minds = pumps => A => { const v = new T.Vector3(), was = new WeakMap(), pool = slips(); let full = false; const hit = (r, f) => { for (const [s, at] of pumps) if (Math.hypot(v.x - at[0], v.z - at[2]) < r) { s.burst(A); s.go(f); } };
   A.strike = (force, from, h) => { if (h?.p && force >= .4) { A.root.updateWorldMatrix(true, false); A.root.worldToLocal(v.copy(h.p)); hit(.62, true); } return false; };
   A.danger = (S, P, dt) => { let any = null; for (const [s, at] of pumps) { const w = s.wet(); if (w) any = [w[0] + at[0], w[1] + at[2], w[2]]; } if (any && !full) pool.at(...any); if (!any && full) pool.dry(); full = !!any; if (any) pool.grow(any[2]); pool.step(A, S, P, dt); for (const f of S.foes || []) { if (f.alive === false) continue; const o = was.get(f), sp = o ? Math.hypot(f.pos.x - o.x, f.pos.z - o.z) / Math.max(dt, .004) : 0; if (o) o.copy(f.pos); else was.set(f, f.pos.clone()); if (sp < .4 || sp > 20) continue; A.root.updateWorldMatrix(true, false); A.root.worldToLocal(v.copy(f.pos)); hit(.5 + f.r, true); } }; };
 // a tap on the milk pump fills a bottle; a tap when it is full: the next one. Santa's own (?milk=1) goes from his fist onto the ledge and comes back full

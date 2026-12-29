@@ -9,7 +9,7 @@ export function puddle(B, o = {}) {
   for (const [x, z, q] of [[.86, .28, .055], [-.70, .50, .04], [.30, -.76, .045]]) for (let i = 0; i < 8; i += 2) { const p = j => { const a = j / 8 * 6.2832; return [x + Math.cos(a) * q, .004, z + Math.sin(a) * q]; }; B.quad([x, .004, z], p(i + 2), p(i + 1), p(i), milk); }
 }
 export function slips() {
-  const v = new T.Vector3(), last = new T.Vector3(), was = new Map(); let o = null, k = 0, on = false;
+  const v = new T.Vector3(), last = new T.Vector3(), was = new WeakMap(); let o = null, k = 0, on = false;
   const inside = (A, p) => { A.root.worldToLocal(v.copy(p)); return Math.hypot((v.x - o.x) / 1.2, v.z - o.z) < o.r * k && v.y < o.y + 1; };
   return { get wet() { return !!o; }, at(x, z, r, y = 1) { o = { x, z, r, y }; k = .2; }, dry() { o = null; k = 0; }, grow(r) { if (o) { o.r = r; k = 1; } },
     show(g, dt) { if (!g) return; if (o) { k = Math.min(1, k + dt * 1.6); g.position.x = o.x; g.position.z = o.z; } g.scale.setScalar(o ? Math.max(.0001, 1 - (1 - k) ** 2) * (o.r / .6) : .0001); },

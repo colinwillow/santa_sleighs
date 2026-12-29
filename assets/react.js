@@ -15,7 +15,7 @@ const SOUNDS = { one: { rx_sheet: ['st_sheet_1', 'st_sheet_2', 'st_sheet_3'], rx
 // everything place() has put into the street, near x, z
 const near = (S, x, z, r) => { const l = []; for (const A of S.here || []) { const p = A.root.position; if (Math.abs(p.x - x) < r && Math.abs(p.z - z) < r && A.root.parent === S.scene && A.root.visible) l.push(A); } return l; };
 export function react(S, H, r) {
-  addSounds('react', SOUNDS); const { P, B: SB } = H, bodies = new Map(), awake = new Set(), mv = new T.Matrix4(), q = new T.Quaternion(), q2 = new T.Quaternion(), a = V(), b = V(), c = V(), UP = V(0, 1, 0); let clock = 0, rt = null;
+  addSounds('react', SOUNDS); const { P, B: SB } = H, bodies = new Map(), awake = new Set(), mv = new T.Matrix4(), q = new T.Quaternion(), q2 = new T.Quaternion(), a = V(), b = V(), c = V(), UP = V(0, 1, 0); let clock = 0, tidy = 3, rt = null;
   // ---- what it is
   const sortOf = A => A.fixed || A.driven ? null : sorts(A.item.id.split('/').pop(), A.set?.id || A.set || '', A.item.tags, () => span(A));
   // its size in its own axes: middle and halves
@@ -112,5 +112,5 @@ export function react(S, H, r) {
   // the one shadow of the street drawn again, for whoever asks
   function shadows() { const many = !U.uTn || U.uTn.value.x > 0, hid = [], hide = o => { if (o?.visible) { o.visible = false; hid.push(o); } }; hide(SB.root); for (const m of S.hunts || []) if (!m.still) hide(m.A?.root); S.scene.traverseVisible(o => { if (o.isSkinnedMesh) hid.push(o); }); for (const o of hid) o.visible = false; const old = U.uSs?.value; if (!many) { rt ||= new T.WebGLRenderTarget(2048, 2048, { format: T.RedFormat, depthTexture: Object.assign(new T.DepthTexture(2048, 2048, window.LEAN ? T.UnsignedShortType : T.UnsignedIntType), { compareFunction: T.LessEqualCompare, minFilter: T.LinearFilter, magFilter: T.LinearFilter }), minFilter: T.NearestFilter, magFilter: T.NearestFilter }); U.rt = rt; } U.uSh.value = null; S.scene.updateMatrixWorld(true); bakeShadow(r, S.scene); for (const o of hid) o.visible = true; if (U.uSs) U.uSs.value = old; }
   S.shove = shove;
-  return window.REACT = { S, bodies, awake, wires, poured, shove, sortOf, release, shadows, step(dt) { if (dt <= 0) return; clock += dt; for (const w of wires) if (w.pull > 0) w.pull = Math.max(0, w.pull - dt * .5); if (awake.size) for (const o of [...awake]) move(o, Math.min(dt, .05)); if (live.size) for (const w of [...live]) swing(w, Math.min(dt, .05)); spray(dt); } };
+  return window.REACT = { S, bodies, awake, wires, poured, shove, sortOf, release, shadows, step(dt) { if (dt <= 0) return; clock += dt; if ((tidy -= dt) < 0) { tidy = 3; for (const [A, o] of bodies) if (!A.root.parent && !S.here?.has(A)) { bodies.delete(A); awake.delete(o); } } for (const w of wires) if (w.pull > 0) w.pull = Math.max(0, w.pull - dt * .5); if (awake.size) for (const o of [...awake]) move(o, Math.min(dt, .05)); if (live.size) for (const w of [...live]) swing(w, Math.min(dt, .05)); spray(dt); } };
 }
