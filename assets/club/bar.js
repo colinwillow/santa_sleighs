@@ -9,7 +9,7 @@ export function bar(P) {
   const B = P.part('bar', { mat: 'wood', hp: 200 }), y = FY, n = 3, l = BAR.all / n;
   for (let i = 0; i < n; i++) { const a = i * l, b = a + l; sweep(B, BAR, a, b, [[.22, y + .06], [.22, y + .5], [.22, y + TOP - .06]], { pl: PL.front, c: W, ink: 0, step: .32 }); }
   sweep(B, BAR, 0, BAR.all, [[.17, y], [.17, y + .07]], { c: 0x1c1712, ink: 0, step: .5 });
-  // the side the barman would be on, if there was one
+  // the barkeep's side (barkeep.js)
   sweep(B, BAR, 0, BAR.all, [[-.24, y + TOP - .06], [-.24, y + .5], [-.24, y]], { c: 0x54402c, t: 'planks', ink: 0, step: .35 }); sweep(B, BAR, 0, BAR.all, [[-.235, y + .56], [-.10, y + .56]].reverse(), { c: 0x3a2c1e, ink: 0, step: .6 });
   const m = 5, q = BAR.all / m; for (let i = 0; i < m; i++) { const v = (i * .37) % .62; sweep(B, BAR, i * q, (i + 1) * q, [[BW, y + TOP], [0, y + TOP], [-BW, y + TOP]], { pl: PL.bartop, c: W, ink: 0, step: .24, uv: i % 2 ? [1, v, 0, v + .38] : [0, v, 1, v + .38] }); }
   for (const s of [1, -1]) { sweep(B, BAR, 0, BAR.all, s > 0 ? [[BW + .012, y + TOP - .065], [BW + .012, y + TOP + .006]] : [[-BW - .012, y + TOP + .006], [-BW - .012, y + TOP - .065]], { ...ST, ink: 0, step: .4 }); sweep(B, BAR, 0, BAR.all, [[BW * s + .012, y + TOP + .006], [BW * s - .012, y + TOP + .006]], { c: 0xc9c2a2, ink: 0, step: .4 }); sweep(B, BAR, 0, BAR.all, s > 0 ? [[.22, y + TOP - .065], [BW + .012, y + TOP - .065]] : [[-BW - .012, y + TOP - .065], [-.24, y + TOP - .065]], { c: 0x2a1c14, ink: 0, step: .5 }); }
@@ -48,11 +48,11 @@ export const TRAY = (() => { const [x, , z] = pt(BAR, STOOLS[3] + .40, BW * .5, 
 export function litter(P) {
   const B = P.part('litter', { mat: 'glass', hp: 2 }), y = FY + TOP + .008, on = (s, off, r, f) => { const q = pt(BAR, s, off, y); B.push(...q, r); f(); B.pop(); }, R = rnd(5);
   // empties, one milk moustache on the rim each
-  for (const [s, off] of [[.32, -.1], [2.0, -.04], [4.6, -.1]]) on(s, off, R() * 6, () => glass(B, R() < .3 ? .12 : 0));
+  for (const [s, off] of [[.32, -.1], [2.42, -.10], [4.6, -.1]]) on(s, off, R() * 6, () => glass(B, R() < .3 ? .12 : 0));
   // milk bottles in twos and threes, a tin jug
-  for (const [s, off] of [[1.1, -.08], [3.9, -.12]]) on(s, off, R() * 6, () => milk(B, R() < .3 ? 0 : .7));
+  for (const [s, off] of [[1.20, -.10], [3.9, -.12]]) on(s, off, R() * 6, () => milk(B, R() < .3 ? 0 : .7));
   // candles in glasses, an ash tray full of candy cane ends
-  for (const s of [1.3, 3.5, 4.95]) on(s, -.17, 0, () => { turned(B, [[.034, 0], [.045, .08]], { c: 0xb4452e, e: .75, ink: .005 }, 9); turned(B, [[.044, .078], [0, .05]], { c: 0xffd98a, e: 1, hull: 0, ink: 0 }, 9); });
+  for (const s of [.56, 3.5, 4.95]) on(s, -.17, 0, () => { turned(B, [[.034, 0], [.045, .08]], { c: 0xb4452e, e: .75, ink: .005 }, 9); turned(B, [[.044, .078], [0, .05]], { c: 0xffd98a, e: 1, hull: 0, ink: 0 }, 9); });
   on(TRAY.s, BW * .5, .3, () => { turned(B, [[0, .004], [.062, 0], [.076, .028], [.062, .031], [.053, .012], [0, .01]], { c: 0x8a5a2c, gloss: .5, ink: .006 }, 10); for (let i = 0; i < 5; i++) { B.push((R() - .5) * .05, .018 + i * .003, (R() - .5) * .05, R() * 6, 0, .25); B.pipe([[0, 0, 0], [.022, 0, 0]], .006, { c: i % 2 ? 0xc98a44 : 0xd8cfb4, ink: 0, hull: 0 }, 5); B.pop(); } });
   on(3.05, -.10, .4, () => { turned(B, [[0, .004], [.07, 0], [.085, .03], [.07, .034], [.06, .012], [0, .01]], { c: 0x4c6a63, gloss: .5, ink: .006 }, 12); for (let i = 0; i < 4; i++) { B.push((R() - .5) * .06, .016 + i * .004, (R() - .5) * .06, R() * 6, 0, .15); for (let j = 0; j < 4; j++) B.pipe([[j * .012, 0, 0], [j * .012 + .012, 0, 0]], .006, { c: j % 2 ? 0xd8cfb4 : 0xa82f26, ink: 0, hull: 0 }, 5); B.pop(); } });
 }

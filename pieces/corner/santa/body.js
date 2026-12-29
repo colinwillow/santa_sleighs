@@ -36,6 +36,8 @@ export const WHO = { santa: { file: './santa2.glb', map: './santa2.webp', hat: [
   skip: { file: '../people/skip.glb', map: '../people/skip.webp', hat: [], ink: .013, mouths: { map: '../people/skip_mouths.webp', at: [672 / 1792, 14 / 1792, 420 / 1792, 798 / 1792], grid: [4, 2] } },
   // the lady of the gun shop, Colin's own model (people/gunlady.py); she sits and knits: assets/guns/lady.js
   gunlady: { file: '../people/gunlady.glb', map: '../people/gunlady.webp', hat: [], ink: .012 },
+  // the barkeep of the North Pole, Colin's own model (people/barkeep.py), bones brow_l and brow_r; who moves him: assets/club/barkeep.js; his eight drawn mouths wait under `talk`
+  barkeep: { file: '../people/barkeep.glb', map: '../people/barkeep.webp', hat: [], ink: .015, /* becomes `mouths` on the day he has a voice: 12 MB of pictures until then for nothing */ talk: { map: '../people/barkeep_mouths.webp', at: [1338 / 2048, 1704 / 2048, 149 / 2048, 323 / 2048], grid: [4, 2] } },
   elf: { file: '../people/elf.glb', map: '../people/elf.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .012, skull: .14 },
   // the elf with Santa's own moves, to play him: ?santa=elf. Short legs, short fast steps; sober; look: how high the camera looks at him
   play: { file: '../people/elf_moves.glb', map: '../people/elf.webp', hat: ['hat_01', 'hat_02', 'hat_03', 'hat_tip'], ink: .012, skull: .14, gait: { walk: .52, jog: 1.45, legs_f: 1.4 }, under: { walk: .672, jog: .447 }, long: 1, sit: 'elf/', own: 'elf/', grip: [0, .075, -.045], letter: [-.06, .19, -.05], look: .85, elf: 1 },
